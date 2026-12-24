@@ -521,7 +521,7 @@
   function ngLife(K) {
     const { root, excluded, onSide, sStart } = K, R = rng(7411), w = T.w, gy = caGround, out = K.out;
     const roadOk = (x, z, m) => { const n = vrNear(x, z); return n.i < 0 || n.dd > m; };   // (beyond the barrier by m)
-    const A = [], groups = [], used = [], cnt = {};
+    const A = [], groups = [], used = K.keep.slice(), cnt = {};   // (used: the groups' places and the cars' park past the finish, 45 m apart)
     const okAt = (x, z, slMax, m) => roadOk(x, z, m) && !excluded(x, z) && caSlope(x, z) < slMax;
     for (const [sp, n0, n1, s0, e0, e1, kind] of NG_GROUPS) {
       const S = NG_SP[sp], sc0 = sStart + s0; if (sc0 > T.len - 30) continue;
@@ -1126,20 +1126,29 @@
       const RW = rng(4851), dark = [[0.4, 0.37, 0.33], [0.44, 0.4, 0.35], [0.36, 0.34, 0.31], [0.48, 0.44, 0.38]], red = [[0.48, 0.37, 0.3], [0.44, 0.34, 0.28]];
       const rockC = () => (RW() < 0.85 ? dark[Math.floor(RW() * dark.length)] : red[Math.floor(RW() * 2)]);
       API.ROCK_SMOOTH = false;
+      // a rock seated on the slope: rock()'s own shape turned as a whole about the ground under its middle until it lies in the slope's plane
+      // (its size stays), then pushed in by what its foot would still stand clear of the uneven ground; the same random numbers and faces
+      const seat = (g, x, cy, z, rx, ry, rz, ...q) => {
+        const y0 = caGround(x, z), e = Math.max(0.4, 0.86 * Math.max(rx, rz)), gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e);
+        const l = Math.hypot(gx, gz, 1), nx = -gx / l, ny = 1 / l, nz = -gz / l, f = 1 / (1 + ny); let sink = 0;
+        const m = (p) => { const X = p[0] - x, Y = p[1] - y0 - sink, Z = p[2] - z; return [x + X - (X * nx + Z * nz) * nx * f + Y * nx, y0 + Y * ny - (X * nx + Z * nz), z + Z - (X * nx + Z * nz) * nz * f + Y * nz]; };
+        let gap = 0; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, p = m([x + Math.cos(a) * e, cy - 0.4 * ry, z + Math.sin(a) * e]); gap = Math.max(gap, (p[1] - caGround(p[0], p[2])) * ny); }
+        sink = Math.min(gap + 0.12 * ry, 0.6 * ry);
+        rock({ quadO: (a, b, c, d, col, i) => g.quadO(m(a), m(b), m(c), m(d), col, m(i)), triO: (a, b, c, col, i) => g.triO(m(a), m(b), m(c), col, m(i)) }, x, cy, z, rx, ry, rz, ...q); };
       for (let s = 6; s < T.len - 6; s += 4.6) for (const side of [-1, 1]) {
         if (RW() > 0.34) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 34, [x, z] = onSide(s, side, o), sz = 0.18 + RW() * 0.45;
         if (vrNear(x, z).dd < sz + 0.5 || excluded(x, z)) continue;
-        rock(scen.get(x, z), x, caGround(x, z) + sz * 0.2, z, sz * 1.3, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.35);
+        seat(scen.get(x, z), x, caGround(x, z) + sz * 0.2, z, sz * 1.3, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.35);
       }
       for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {
         if (RW() > 0.3) continue;
         const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.3; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
         const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rock(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
+        seat(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
       }
       const crag = (x, z, n, rMax) => { const g = scen.get(x, z), b0 = vary(rockC(), RW, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 1.1 + RW() * rMax, qx = x + (RW() - 0.5) * 10, qz = z + (RW() - 0.5) * 10, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || excluded(qx, qz)) continue;
-          rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RW() * 0.9), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); } };
+          seat(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RW() * 0.9), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); } };
       for (let s = 16; s < T.len - 16; s += 12) for (const side of [-1, 1]) {
         if (RW() < 0.62) continue;
         const [x, z] = onSide(s, side, 12 + RW() * 120); if (excluded(x, z) || vrNear(x, z).dd < 10 || vrDist(x, z) > LOD.cap(110)) continue;
@@ -1153,7 +1162,7 @@
     }
 
     /* ---- the animals by the road (ngLife; out.dyn.ext poses them every frame) ---- */
-    const life = ngLife({ root, excluded, onSide, sStart, out });
+    const life = ngLife({ root, excluded, onSide, sStart, out, keep: [[padF.x, padF.z], onSide(sFin + 85, padF.sd, 6)] });   // (keep: the cars' park, the cabins and the water tank after it)
 
     /* ---- the roadside grass for the chase camera (ngTrava): the streams' green margins as class 6, nothing in their beds
        nor on the animals' places (each group's ground with 8 m to spare and, for a crossing herd, the far side it walks to) ---- */
