@@ -127,7 +127,20 @@
     12: [[C - 0.08, 0.045], [C + 0.08, 0.045]], 13: [[L_, 0.045], [R_, 0.045]], 14: [[L_ * 0.86, 0.032], [L_ * 1.14, 0.032], [R_ * 0.86, 0.032], [R_ * 1.14, 0.032]],
     15: [[C, 0.068]], 16: [[L_, 0.054], [R_, 0.054]] }; return T[n || 0] || []; };
   DELI.centreCut = (n) => n === 12 ? 0.16 : n === 15 ? 0.12 : 0;   // (a centre exit's cut-out round its tips: its half width; aero's diffuser parts beside it; none off the middle, mid)
+  // (cool: an electric car has no exhaust gas: the part is the drive's cooling, two flat outlets in the tail beside the diffuser (their duct,
+  // fins and rim in the option's metal), wider and with more fins the higher the option; 10 and up a third one in the middle. docs/deli/ev.md)
+  function hladilna(K, n, m) {
+    const C = m.cool, MET = [STEEL, CHR, CHR, DK, DK, STEEL, CF, TIB, CHR, CHR, STEEL, DK, TI, TIB, TIG, CF][n - 1], FIN = n === 5 || n === 12 ? RED : n >= 13 ? TIP : n % 2 ? STEEL : CHR;
+    const w = C.w * (0.62 + 0.024 * n), h = C.h * (n === 1 || n === 6 ? 0.75 : 1), f = 2 + Math.floor(n / 4), x = m.x, t = 0.009;
+    const outlet = (z, w) => {
+      K.rect(x - 0.002, m.y, z, w, h, HOLE, { dir: '-x' });
+      for (const s of [-1, 1]) { K.box(x - 0.012, m.y + s * (h + t) / 2 - t / 2, z, 0.03, t, w + t * 2, 0, MET); K.box(x - 0.012, m.y - h / 2, z + s * (w + t) / 2, 0.03, h, t, 0, MET); }
+      for (let i = 0; i < f; i++) K.box(x - 0.008, m.y - h / 2, z + ((i + 1) / (f + 1) - 0.5) * w, 0.02, h, 0.006, 0, FIN); };
+    K.part(m.part || 'body', () => { for (const s of [-1, 1]) outlet(s * m.z, w); if (n >= 10) outlet(0, w * 0.8); });
+  }
+
   function auspuh(K, n, m) {
+    if (m.cool) return hladilna(K, n, m);
     const X = m.x, Y = m.y, Z = m.z, r0 = m.r, L = m.len, q = seg(K, 14);
     K.part(m.part || 'body', () => {
       // a tip at z: radius r, its outer colour, the rim (its end) and, inside, a second wall (inner: its colour) a little out of it

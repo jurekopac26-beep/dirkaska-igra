@@ -11,7 +11,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
   // (the coilovers' mounts, foot and top, front and rear; r: their thickness: the springs' and the dampers' one place, js/deli/skriti.js)
   const TRUCK_D = { front: [[1.72, 0.56, 0.72], [1.9, 1.02, 0.72]], rear: [[-1.98, 1.22, 0.56], [-1.5, 1.66, 0.66]], r: 1.35 };
-  const LM_D = { front: [[1.8, 0.478, 0.17], [1.36, 0.548, 0.17]], rear: [[-1.45, 0.34, 0.4], [-1.95, 0.64, 0.4]], r: 0.8 }, LM_H = { x: [1.34, 1.83], w: 0.055, z: 0.17, y0: 0.54, y1: 0.462 };
+  const LM_D = { front: [[1.8, 0.478, 0.17], [1.36, 0.548, 0.17]], r: 0.8 }, LM_H = { x: [1.34, 1.83], w: 0.055, z: 0.17, y0: 0.54, y1: 0.462 };
   const FORMULA_D = { front: [[1.9, 0.23, 0.6], [1.84, 0.56, 0.19]], rear: [[-1.6, 0.2, 0.52], [-1.5, 0.58, 0.16]], r: 0.9 };
   // SAMUM 4x4 (truckGeometry): the cab from x -0.8 to 0.9, the bonnet to 2.6, the open bed with its cage behind; the sides at |z| 1.01,
   // the flares to 1.12, the floor 0.62 up. Its roof carries the stock light bar (x 0.2 to 0.6), the right A-pillar the snorkel
@@ -73,9 +73,9 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     nalepke: { side: [[-0.4, 0.2]], y: [0.2, 0.48], hood: { x: [1.4, 2.1], z: [0.04, 0.24] }, roof: { x: [-0.4, 0.18] } },
     zamasek: { x: -0.52, y: 0.42, z: 0.982, r: 0.045 },
     filter_zraka: { x: -0.9, y: 0.8, z: 0 }, turbo: { x: -1.6, y: 0.5, z: 0.3 }, cip: { x: 0.4, y: 0.4, z: 0.3 },
-    // in sight: the nose's service hatch ahead of the windscreen open over the front coilovers, the anti-roll bar and the battery; the rear
-    // coilovers in the gaps between the engine cover and the fenders
-    akumulator: { x: 1.45, y: 0.4, z: 0.0001, out: 'body', hatch: { x: [1.33, 1.57], w: 0.1, y0: 0.54, y1: 0.506 } },
+    // in sight: the nose's service hatch ahead of the windscreen open over the front coilovers, the anti-roll bar and the battery
+    // (the rear ones stay under the closed engine cover)
+    akumulator: { x: 1.45, y: 0.425, z: 0.0001, out: 'body', hatch: { x: [1.33, 1.57], w: 0.1, y0: 0.54, y1: 0.506 } },
     vzmeti: { ends: LM_D, out: 'body', hatch: LM_H }, amortizerji: { ends: LM_D, out: 'body', hatch: LM_H },
     stabilizatorji: { roll: [{ x: 1.93, y: 0.452, h: 0.24, to: [1.8, 0.475, 0.24], c: 0.12, ft: 0.43 }], out: 'body', hatch: { x: [1.86, 2.0], w: 0.26, y0: 0.455, y1: 0.427 } },
     zavore: { s: 1.1 },
