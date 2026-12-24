@@ -1263,10 +1263,16 @@
               box(g, wx, wy, wz, 1.0, 0.9, 0.06, b.ang, [0.14, 0.17, 0.2]); } }
           plLower(g, b, F0, lo, { SH: 2.9, sill: 1.0, w: 1.0, h: 0.9, col: [0.14, 0.17, 0.2], us: (len, long) => long ? (len < 7 ? [0] : [-len * 0.28, 0, len * 0.28]) : len < 6.5 ? [0] : [-len * 0.24, len * 0.24] });   // (the storeys under the floor on the downhill side: their windows, under the upper ones on the long sides, one or two on an end)
           if (L.hip && RB() < L.hip) hipRoof(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.32, b.ang, rf);   // (L.hip, Koror's: the share of houses under a hipped roof)
-          else gable(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, pl || wd);
-          if (L.eaves) {   // (L.eaves, Savusavu's: the roof's underside, which gable leaves out. The shadow map draws a surface's back faces alone, so without it the sun shone through the 0.4 m of eaves: a light strip along the wall in the house's shade)
-            const E = (u, v) => [b.x + c * u - s * v, F0 + H1, b.z + s * u + c * v], eu = b.L / 2 + 0.4, ev = b.W / 2 + 0.4;
-            g.quadO(E(-eu, -ev), E(eu, -ev), E(eu, ev), E(-eu, ev), (pl || wd).map(q => q * 0.8), [b.x, F0 + H1 + 1, b.z]);
+          else gable(g, b.x, F0 + H1, b.z, b.L + (L.eaves ? 0.16 : 0.8), b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, pl || wd);
+          if (L.eaves) {   // (L.eaves, Savusavu's: the roof's underside, which gable leaves out. The shadow map draws a surface's back faces alone, so without it the sun shone through the 0.4 m of eaves: a light strip along the wall in the house's shade.
+            // The roof ends 8 cm past the end walls (nearer, the sunlit top of the walls showed as a dotted line under the gable): under an overhang there the low moon's shadow blacked out the whole end wall in the headlights, and without its underside the light strip was back)
+            const E = (u, v, y = 0) => [b.x + c * u - s * v, F0 + H1 + y, b.z + s * u + c * v], eu = b.L / 2, ev = b.W / 2, uc = (pl || wd).map(q => q * 0.8);
+            const up = [b.x, F0 + H1 + 1, b.z], ei = eu - 0.2, es = eu + 0.06;
+            g.quadO(E(-ei, -ev), E(ei, -ev), E(ei, ev), E(-ei, ev), uc, up);   // (the ceiling, kept 0.2 m off the end walls: at them its edge drew a jagged shadow along their tops)
+            for (const f of [-1, 1]) {
+              g.quadO(E(-eu, f * ev), E(eu, f * ev), E(eu, f * (ev + 0.4)), E(-eu, f * (ev + 0.4)), uc, up);   // (the eaves)
+              g.quadO(E(f * es, -ev, -0.15), E(f * es, ev, -0.15), E(f * es, ev, 0.1), E(f * es, -ev, 0.1), pl || wd, [b.x, F0 + H1, b.z]);   // (a board over the seam of the end wall and its gable: no light through the gap)
+            }
           }
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
