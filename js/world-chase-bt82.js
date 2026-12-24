@@ -68,10 +68,10 @@
     lawnL: [[0.5, 0.64, 0.33], [0.54, 0.66, 0.35]], lawnD: [[0.36, 0.52, 0.25], [0.4, 0.55, 0.27]], earth: [[0.56, 0.48, 0.37], [0.6, 0.51, 0.39]],
     clover: [[0.36, 0.54, 0.26], [0.42, 0.58, 0.29]],
   };
-  const seoul = ({ scen, noTree, nearCross }) => {
+  const seoul = ({ scen, noTree, nearCross, tla }) => {
     const T = API.T, { nrGround, nrLC, nrNear } = API, st = { zlebovi: 0, krpe: 0, resetke: 0, plosce: 0, pokrovi: 0, trata: 0, sopi: 0 };
     if (!T || !T.br || !T.wAt || !T.hy || !nrGround || !nrLC || !nrNear || !scen) return st;
-    const N = T.px.length, ds = T.ds, R = rng(82101);
+    const N = T.px.length, ds = T.ds, R = rng(82101), krpa = tla ? tla.add : (...a) => soil(scen, ...a);   // (tla: js/world-seoul.js)
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
     const own = (x, z, i, sd) => { const q = nrNear(x, z); return q.i >= 0 && Math.abs(q.i - i) * ds < 6 && q.lat * sd > 0; };
     // the road's surface (js/world-seoul.js: the asphalt at +0.02, the lines' paint at +0.034); the verge's top from the kerb to the blocks
@@ -118,8 +118,8 @@
         const v = R(), col = C_(R, v < 0.45 ? SE.paveL : v < 0.8 ? SE.paveD : SE.paveR, 0.012), sz = (0.9 + R() * 1.1) * kk;
         slab(g, gr, x, z, T.tx[i], T.tz[i], sz * (1 + R() * 0.8), sz, col, null, 0.03); st.plosce++;
       } else if (c === 2 || c === 0) {
-        if (u < 0.15) { soil(scen, gr, x, z, (0.6 + R() * 0.8) * kk, C_(R, SE.earth), R, 0.045); st.trata++; continue; }
-        soil(scen, gr, x, z, (1.2 + R() * 1.6) * kk, C_(R, R() < 0.55 ? SE.lawnL : SE.lawnD, 0.012), R, 0.045); st.trata++;
+        if (u < 0.15) { krpa(gr, x, z, (0.6 + R() * 0.8) * kk, C_(R, SE.earth), R, 0.045); st.trata++; continue; }
+        krpa(gr, x, z, (1.2 + R() * 1.6) * kk, C_(R, R() < 0.55 ? SE.lawnL : SE.lawnD, 0.012), R, 0.045); st.trata++;
       }
     }
     return st;
