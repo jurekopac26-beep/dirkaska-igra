@@ -25,7 +25,7 @@
        its small nose): with them fitted, none in front; behindLip: true, the front point at the nose's foot where the kit's lip goes
        (aero with a lip or a splitter in front, DELI.frontLip; PEŠČENJAK's, a strap or a hook down through it): with one fitted, none in front; tube: [xf, xr], the tow points on tube bumpers clear of the body (GOZDAR's): the
        racing arrows on the body's faces behind them at those x (null: no face behind it, no arrow), the triangular plate no taller than the tube; partF, partR: the
-       tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body)
+       tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body); arrowTop: [xa, xb], the front arrow lying on the nose's top (HUDOURNIK's nose: lower than the arrow's plate)
      lovilci_blata: { x: [front, rear], z: [in, out], y: [top, foot], part, parts }   the flaps behind the wheels (x), across (|z|), up;
                   parts [front left, front right, rear left, rear right]: each flap in its own (a car's stock flaps' parts), else all in part */
 (function () {
@@ -263,7 +263,12 @@
       for (const sd of [-1, 1]) faceOut(K, Array.from({ length: q }, (_, i) => { const a = i / q * Math.PI * 2; return [x + d * (l - 0.012) + Math.cos(a) * 0.01, y + Math.sin(a) * 0.01, z + sd * 0.0065]; }), HOLE, [0, 0, sd]); };
     // the racing rules' arrow: a yellow triangle on the face over the tow point, pointing down; a white sticker behind it (sticker)
     const lampsF = m.underLamps && K.fitted && DELI.noseLamps && DELI.noseLamps(K.fitted.relijske_luci);   // (underLamps: none in front with them)
-    const arrow = (x0, y, z, d, sticker) => { if (d > 0 && lampsF) return; const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return; if (sticker) K.rect(x + d * 0.002, y + 0.075, z, 0.1, 0.065, WHT, { dir: d > 0 ? 'x' : '-x' });
+    const arrow = (x0, y, z, d, sticker) => { if (d > 0 && lampsF) return;
+      // (arrowTop [xa, xb]: a nose lower than the arrow over its tow point: the front arrow lying on the nose's top, from xa pointing forward to xb, either side of its ridge)
+      if (d > 0 && m.arrowTop) { const [xa, xb] = m.arrowTop, Y = (x, zz, l) => [x, K.topY(x, zz) + l, zz];
+        for (const sd of [-1, 1]) { if (sticker) faceOut(K, [Y(xa - 0.012, 0, 0.003), Y(xb + 0.012, 0, 0.003), Y(xb + 0.012, sd * 0.04, 0.003), Y(xa - 0.012, sd * 0.04, 0.003)], WHT, [0, 1, 0]);
+          faceOut(K, [Y(xb, 0, 0.005), Y(xa, 0, 0.005), Y(xa, sd * 0.03, 0.005)], YEL, [0, 1, 0]); } return; }
+      const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return; if (sticker) K.rect(x + d * 0.002, y + 0.075, z, 0.1, 0.065, WHT, { dir: d > 0 ? 'x' : '-x' });
       faceOut(K, [[x + d * 0.003, y + 0.05, z], [x + d * 0.003, y + 0.1, z - 0.035], [x + d * 0.003, y + 0.1, z + 0.035]], YEL, [d, 0, 0]); };
     const ORA = [0.95, 0.4, 0.06], BLU = [0.12, 0.3, 0.85], ANO = [0.85, 0.12, 0.1];
     switch (n) {

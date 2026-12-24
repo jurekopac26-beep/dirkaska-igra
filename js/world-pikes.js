@@ -3635,14 +3635,14 @@
       c2.beginPath(); c2.moveTo(16, -72); c2.lineTo(62, -40); c2.lineTo(16, -8); c2.fill(); });
     diamond(512, 768, () => { c2.lineWidth = 16; c2.beginPath(); c2.moveTo(-40, 84); c2.lineTo(-40, 40); c2.bezierCurveTo(-40, 6, 30, 30, 30, -4); c2.bezierCurveTo(30, -38, -36, -16, -36, -50); c2.lineTo(-36, -54); c2.stroke();   // switchbacks
       c2.beginPath(); c2.moveTo(-62, -48); c2.lineTo(-36, -86); c2.lineTo(-10, -48); c2.fill(); });
-    { // the hand-written results board: a whiteboard in a wooden frame, marker in black, blue and red (fictional drivers)
+    { // the hand-written results board: a whiteboard in a wooden frame, marker in black, blue and red (car numbers, no names)
       const x0 = 0, y0 = 512; c2.fillStyle = '#6b4a2c'; c2.fillRect(x0, y0, 512, 512); c2.fillStyle = '#f4f3ee'; c2.fillRect(x0 + 16, y0 + 16, 480, 480);
       c2.fillStyle = 'rgba(120,130,150,0.10)'; for (let k = 0; k < 8; k++) c2.fillRect(x0 + 16 + R() * 400, y0 + 16 + R() * 420, 40 + R() * 120, 6 + R() * 18);   // smudges of wiped marker
       const HW = (px) => 'italic 700 ' + px + 'px "Comic Sans MS", "Segoe Print", "Bradley Hand", cursive';
       c2.save(); c2.translate(x0 + 256, y0 + 54); c2.rotate(-0.015); txt('UNLIMITED  -  OFFICIAL', 0, 0, HW(36), '#c8231d', 460); c2.restore();
       c2.strokeStyle = '#c8231d'; c2.lineWidth = 3; c2.beginPath(); c2.moveTo(x0 + 50, y0 + 80); c2.lineTo(x0 + 462, y0 + 76); c2.stroke();
-      const rows = [['1.', 'T. HALVORSEN', '10:11.42'], ['2.', 'M. DUCHESNE', '10:19.87'], ['3.', 'J. OKAFOR', '10:27.15'], ['4.', 'B. KRANJC', '10:41.03'], ['5.', 'L. VANTERPOOL', '10:58.60'],
-        ['6.', 'D. MAREK', '11:06.21'], ['7.', 'K. ODEGAARD', '11:22.94'], ['8.', 'P. RENWICK', '11:40.08']];
+      const rows = [['1.', 'CAR 12', '10:11.42'], ['2.', 'CAR 27', '10:19.87'], ['3.', 'CAR 8', '10:27.15'], ['4.', 'CAR 35', '10:41.03'], ['5.', 'CAR 41', '10:58.60'],
+        ['6.', 'CAR 19', '11:06.21'], ['7.', 'CAR 53', '11:22.94'], ['8.', 'CAR 66', '11:40.08']];
       rows.forEach(([n, who, t], k) => { const y = y0 + 120 + k * 46, ink = k < 3 ? '#1b2a8a' : '#141414';
         c2.save(); c2.translate(0, y); c2.rotate((R() - 0.5) * 0.02); c2.fillStyle = ink; c2.font = HW(30); c2.textBaseline = 'middle';
         c2.textAlign = 'left'; c2.fillText(n, x0 + 34, 0); c2.fillText(who, x0 + 74, 0, 250); c2.textAlign = 'right'; c2.fillText(t, x0 + 482, 0); c2.restore(); });
