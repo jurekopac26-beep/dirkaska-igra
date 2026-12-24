@@ -18,6 +18,7 @@
                   w its half width; part: the lid's; face: [x, y0, y1], the lid on the tail's upright panel instead of the loft's top (its x, from
                   y0 up to y1; x0 then unused, x1 the window's foot: RAKETA's, whose loft ends in an upright cap); cells: a curved lid's pieces
                   along it, per unit of t (none: one; JASTREB's deck, 6: no chord under its crown)
+                  under: an element that lies over the lid ('zaluzije': MODRAS's louvres on its engine cover): with it fitted, the lid's ducktail off
      vlecne_kljuke: { f: [x, y, z], r: [x, y, z] }   the tow points on the bumpers' faces (front: bumperF, rear: bumperR); underLamps: true, the front
        arrow's place under the rally lamps in front of the nose (MIŠKA's, its tow point on an overrider): with them fitted, no front arrow;
        underPod: true, the front point behind a lamp pod over the bumper's face (relijske_luci 13-16, RAKETA's): with one fitted, none in front;
@@ -209,7 +210,8 @@
     const blank = (col, slot) => { if (!XG) return; patch(1.0, 2.0, -W + 0.004, W - 0.004, col, 0.0045); if (slot) patch(1.55, 1.85, -W * 0.55, W * 0.55, [0.3, 0.36, 0.44], 0.0055); };
     const stripe = (col) => { patch(0.04, 0.07, -W + 0.02, W - 0.02, col, 0.0055); patch(0.93, 0.96, -W + 0.02, W - 0.02, col, 0.0055); patch(0.07, 0.93, -W + 0.02, -W + 0.045, col, 0.0055); patch(0.07, 0.93, W - 0.045, W - 0.02, col, 0.0055); };
     const woodie = () => { const A = [0.6, 0.4, 0.21], B = [0.5, 0.32, 0.16]; grid(1, 8, (i, j) => j % 2 ? A : B); frame((i) => i % 2 ? A : B, 0.06); };
-    const big = (col) => { lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+    const big = (col) => { if (m.under && K.fitted[m.under]) return;   // (under: the element fitted over the lid, MODRAS's louvres on its engine cover: no ducktail up through it)
+      lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
     K.part(m.part || 'trunk', () => {
       switch (n) {
         case 1: iron([0.45, 0.46, 0.48]); garnish(DK); break;                                                       // jekleni: bare iron, welded

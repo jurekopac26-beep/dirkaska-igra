@@ -77,7 +77,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the louvres on the rear glass in place of the stock ones (the wing stands behind it, on the boot lid; their line 6 mm under the
       // glass's middle: the straight frame meets the crowned glass along its bars)
       streha: { x0: -0.7, x1: -0.06, xf: -0.1, xr: -0.5, back: -0.7 },
-      stresna_zajemalka: { x: -0.1, z: 0, back: -0.93 },
+      stresna_zajemalka: { x: -0.1, z: 0, back: -0.91 },   // (its tail 2 cm short of the rear glass)
       antena: { x: -0.5, z: 0.42, fin: [-0.5, 0.42], front: [-0.2, 0.5], whip: -0.28 },
       zaluzije: { x0: -1.245, y0: 0.994, x1: -0.92, y1: 1.324, w: 0.62, part: 'body' },
 

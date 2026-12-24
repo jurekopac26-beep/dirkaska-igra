@@ -74,7 +74,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // behind the rally lamps' bar), the louvres on the fastback's glass (its lower part, short of the roof's edge: their blade clear of
       // the whips), in the tailgate's part
       streha: { x0: -1.08, x1: -0.52, xf: -0.54, xr: -0.9, back: -1.08 },
-      stresna_zajemalka: { x: -0.54, z: 0, back: -1.08 },
+      stresna_zajemalka: { x: -0.54, z: 0, back: -1.06 },   // (its tail 2 cm short of the fastback's glass)
       antena: { x: -0.98, z: 0.6, fin: [-1.04, -0.3], side: true, front: [-0.66, 0.5], whip: -0.62 },
       zaluzije: { x0: -1.76, y0: 0.9985, x1: -1.2, y1: 1.2266, w: 0.57, part: 'trunk' },
 

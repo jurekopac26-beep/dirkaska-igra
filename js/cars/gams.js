@@ -40,7 +40,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // where the garage's parts go (js/deli.js, look units; the contract in docs/deli.md): the wing over the roof's rear edge, in the wing's part
     // (in place of the big wing on its endplates); the head lamps where the slim lamps are, in the lamps' parts; the rims on its wheels
     mounts: {
-      krilo: { x: -1.72, w: 0.6, part: 'wing' },
+      krilo: { x: -1.72, w: 0.6, part: 'wing', front: -1.22 },
       zarometi: { x: 2.122, y0: 0.62, lean: 0, zc: 0.53, yc: 0.62, s: 0.32, hosts: ['headL', 'headR'], depth: 0.04 },
       platisca: {},
       // (js/deli/spredaj.js) the bumpers' faces, the splitter's foot (the stock splitter), the sills between the box arches; the bonnet between
@@ -60,7 +60,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [0.86, -1.76], z: [0.67, 0.89], y: [0.32, 0.06], sill: [-0.9, 0.8, 0.28, 0.86], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
       // (js/deli/streha.js) the scoop in its part, up to the green lamp; the aerials beside the start number; the louvres on the
       // rear glass; the sunroof behind the green lamp (the start number under it), short of the wing over the roof's rear edge
-      streha: { x0: -1.6, x1: -0.66, xf: -0.7, xr: -1.2, back: -1.6 },
+      // (back: no window past the wing's feet, 1.4 m back; krilo's front: the prototype's fin no further forward than the longest window's rear edge)
+      streha: { x0: -1.6, x1: -0.66, xf: -0.7, xr: -1.2, back: -1.38 },
       stresna_zajemalka: { x: -0.06, z: 0, back: -0.58, part: 'scoop' },
       antena: { x: -1.42, z: 0.4, fin: [-1.3, -0.29], side: true, front: [-0.14, 0.46], part: 'body' },
       zaluzije: { x0: -2.0, y0: 1.062, x1: -1.76, y1: 1.326, w: 0.52 },

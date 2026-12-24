@@ -65,7 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the flat roof behind the light bar: the sunroof, the scoop, the aerials (the hardtop's)
       streha: { x0: -2.0, x1: 0.36, xf: 0.32, xr: -1.4, part: 'body' },
       stresna_zajemalka: { x: 0.22, z: 0, part: 'body' },
-      antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], front: [0.24, 0.62], whip: -0.6, part: 'body' },
+      antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], finW: -1.8, front: [0.24, 0.62], whip: -0.6, part: 'body' },   // (finW: with the garage's wing over the hardtop's rear edge the rear aerials ahead of its blade, between its feet)
       // the sides: the mirrors, the doors (both of a side one part; the front one's window frame), the filler's cap on the right quarter
       ogledala: { x: 0.72, y: 1.33, z: 0.98, w: 0.07, h: 0.14, d: 0.1, z0: 0.918 },
       vrata: { x: [-0.95, 0.75], y: [0.66, 1.2], handle: [0.5, 1.1, 0.937, 0.12, 0.03], win: [[-0.07, 0.01], [0.49, 0.01], [0.49, 0.99], [-0.07, 0.99]], frame: [-0.08, -0.04, 0.95, 1.0], rub: 0.84, crease: [0.74, 0.98], rubSide: true },
