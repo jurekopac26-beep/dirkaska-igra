@@ -17,9 +17,9 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'monaco', sound: 1 }, { width: 844, height: 390 });
   // 1. the crowds of every circuit's world (not an open road: its fans have their own sound)
   const pts = await page.evaluate(() => ['jezero', 'gozd', 'spa', 'rbring', 'suzuka', 'pikes', 'monaco'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (Monaco's last: the race below is there)
-  T.check('every circuit\'s world: where its crowds are (dozens of places), none on an open road', pts.every(([id, n]) => id === 'pikes' ? n === 0 : n >= 30), pts.map(p => p.join(' ')).join(', '));
+  T.check('every circuit\'s world: where its crowds are (dozens of places), none on an open road or at Monaco (no spectators there)', pts.every(([id, n]) => id === 'pikes' || id === 'monaco' ? n === 0 : n >= 30), pts.map(p => p.join(' ')).join(', '));
 
-  // 2. a race at Monaco with the sound on: the crowd's level, the tunnel's ring inside the tunnel only
+  // 2. a race at Monaco with the sound on: the tunnel's ring inside the tunnel only (the crowd's level: at Jezero, below)
   await page.evaluate(() => Sfx.resume());
   await startTrack(page, 'monaco');
   // (the autopilot also in the frames drawn between the steps, as in flags.test: without it the car had no one at the wheel there, on a
@@ -35,10 +35,9 @@ try {
       requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const P = g.race.player, tn = Render.world.dyn.tunnel;
         res({ s: P.q.s, s0: tn.s0, s1: tn.s1, inT: P.q.s > tn.s0 && P.q.s < tn.s1, lv: Sfx.levels() }); }, 300); })); }), t);
     const samples = [];
-    for (let k = 0, x = null; k < 45 && !(x && x.s > x.s1 + 120); k++) samples.push(x = await step(x && x.s > x.s0 - 400 ? 1.5 : 3));
+    for (let k = 0, x = null, been = false; k < 60 && !(been && x.s > x.s1 + 120); k++) { samples.push(x = await step(x && x.s > x.s0 - 400 && x.s < x.s1 + 120 ? 1.5 : 3)); been = been || x.inT; }   // (the grid is before the line, at the far end of the lap)
     const inside = samples.filter(x => x.inT), outside = samples.filter(x => x.s < x.s0 - 10 || x.s > x.s1 + 10);   // (its mouths: a few metres either way)
     T.check('the tunnel rings while the car is in it, and only then', inside.length >= 2 && inside.every(x => x.lv.tunnel > 0.5) && outside.every(x => x.lv.tunnel < 0.2), JSON.stringify(samples.map(x => [Math.round(x.s), +x.lv.tunnel.toFixed(2)])));
-    T.check('the crowd heard near the spectators', samples.some(x => x.lv.stands > 0.2 && x.lv.standsGain > 0.02), JSON.stringify(samples.map(x => +x.lv.stands.toFixed(2))));
   }
   // 3. the engines (the race at Monaco on autopilot, the rally car BURJA R7): its own type (a turbo four with anti-lag), the gears changed with
   // a clack, pops on the overrun and the blow-off; the nearest rivals' engines by their cars, with the Doppler shift as they pass
@@ -62,6 +61,11 @@ try {
     await startTrack(page, 'jezero');
     const f = await page.evaluate(() => new Promise(res => { const g = window.__game; g.sim(4, true); requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); const P = g.race.player; res({ e: Sfx.engines().player, r: P.rpm / P.m.redline }); })); }));
     T.check('the formula: a V10 (ten firings a cycle: several hundred Hz)', f.e.kind === 'v10' && f.e.f * 10 > 300, JSON.stringify(f));
+    // the crowd's level, a few seconds on at a time (Jezero has its spectators by the road)
+    const stands = [];
+    for (let k = 0; k < 20 && !stands.some(x => x[0] > 0.2 && x[1] > 0.02); k++) stands.push(await page.evaluate(() => new Promise(res => { const g = window.__game; g.pause(); g.sim(2, true); g.resume();
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const l = Sfx.levels(); res([l.stands, l.standsGain]); }, 300); })); })));
+    T.check('the crowd heard near the spectators', stands.some(x => x[0] > 0.2 && x[1] > 0.02), JSON.stringify(stands.map(x => x.map(v => +v.toFixed(2)))));
     // 4. every vehicle's engine (the player's car given each model in turn for a few sound frames): its preset (a registered vehicle's
     //    def.snd.kind; the 11 others keep their own engine type, Sfx's CAR_ENG), every frequency finite at idle and near the redline on
     //    the throttle; a frame of nonsense (no number for the revs, the speed, the throttle) throws nothing
