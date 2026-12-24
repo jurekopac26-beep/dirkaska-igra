@@ -744,11 +744,10 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       const s = await ev(page, 'const f = root.querySelector(".pad-focus"), h = root.querySelector(".where .w2"), D = Menu.debug(); return { screen: D.screen, sub: D.titleSub, focus: f ? (f.dataset.act || "") : "", name: h ? h.textContent : "", id: (D.list || [])[D.trackIdx] || "" };');
       s.seen = seen; return s;
     };
-    // (the first real track of Circuit race's list, the shortest: from the game, not named here, so a new shorter track does not break it)
-    const first = await page.evaluate(() => { const L = window.MENU.lens, ds = Core.TRACKS.filter(d => !d.variantOf && !d.test && !d.pending && (d.modes || (d.timeTrial ? ['tt'] : ['race'])).includes('race'));
-      ds.sort((a, b) => (L[a.id] - L[b.id]) || (a.id < b.id ? -1 : 1)); return ds[0].id; });
+    // (a new player's track, not the list's first: js/game.js firstTrackId)
+    const first = 'chapman';
     let g = await press(9);
-    T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step (no modes' window since 14. 12. 2026; the first real track of the list, the shortest: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));
+    T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step (no modes' window since 14. 12. 2026; a new player's track: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));
     g = await press(5);
     const next = g.id;
     g = await press(4);

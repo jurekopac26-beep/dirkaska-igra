@@ -598,6 +598,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 ## Odločitve 24. 12. 2026 (po odločitvi uporabnika)
 
 - **London, Anglija, gre na `main`** (#1753). Uporabnik: »Ta podalsan london naj gre na main«. To je izrecna odmrznitev Londona (`pending` odpade) in razveljavi »ne« z 21. 12. 2026. Sprejeta znana odstopanja: ostri obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m od ceste. Crystal Palace ostane na odločanju (`pending: true`).
+- **Začetna proga** (`zacetna-proga` = A; #2263): nov igralec začne na progi Chapman's Peak, Južna Afrika. Določena je po imenu (`FIRST` v `js/game.js`), ne več po najkrajši dolžini.
 
 ## Odločitve 23. in 24. 12. 2026, tretji sklop (po odločitvi uporabnika)
 
