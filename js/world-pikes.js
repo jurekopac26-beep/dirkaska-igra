@@ -4130,7 +4130,7 @@
     // the historic gravel road (def.roadSurface 'makadam': 'pikesg', the Highway as it was until 2011): the same road mesh, in a material of its own: the gravel
     // picture (an own copy of the texture: the season code keeps it uncovered, like the asphalt, and the rain darkens it: userData.wear) half greyed, the pink of
     // the granite from the vertex colours; from the raw uv (lateral offset, s; the vertex shader is highp): two packed wheel ruts in each lane, smoother and
-    // darker, wandering a little; a windrow of loose stones along each edge; washboard ripples across the road in stretches. No paint but the checkpoints'
+    // darker, wandering a little; a windrow of loose stones along each edge; washboard ripples across the road in stretches. No paint, no line at the checkpoints either (the player's choice, 24. 12.): only the start's and finish's
     const mk = T.def.roadSurface === 'makadam';
     let gMat = null;
     if (mk) {
@@ -4244,7 +4244,7 @@
               flatAt(a[0], a[2])[0].quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        cpI.forEach((ic, k) => { if (ic < c0 || ic >= c0 + RC) return; const s0 = T.cpS[k], z4 = [[0, 0], [0, 0], [0, 0], [0, 0]];   // a white line at the checkpoint
+        cpI.forEach((ic, k) => { if (mk || ic < c0 || ic >= c0 + RC) return; const s0 = T.cpS[k], z4 = [[0, 0], [0, 0], [0, 0], [0, 0]];   // a white line at the checkpoint (not on gravel)
           decal(gl, [[s0 - 0.25, -w + 0.1], [s0 - 0.25, w - 0.1], [s0 + 0.25, w - 0.1], [s0 + 0.25, -w + 0.1]], wht, 0.018, z4, 0.004); });
         if (!gr.empty) {   // the asphalt, its patches and crack seals and its paint: one mesh
           const L = [gr, xP[c0 / RC], xC[c0 / RC], gl], n = L.map(q => q.P.length / 3), g = new THREE.BufferGeometry(), paint = new Float32Array(n[0] + n[1] + n[2] + n[3]).fill(1);

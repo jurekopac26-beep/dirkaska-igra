@@ -168,18 +168,19 @@
       const sl = slope(x, z); if (sl > 1.4) continue;
       const c = lc ? lc(x, z) : 0; if (skip(c)) continue;
       const u = R(), h = R(), kk = 1.1 + 0.9 * Math.min(1, (oo - bar) / 55), g = soft.get(x, z); let kind;
+      const zapl = (r, col, h) => soil(brez(x, z, r) ? brez.kam : soft, gT, x, z, r, col, R, h);   // (a patch that would reach the snow field or the footpath is not drawn)
       if (sl > 0.75) {   // the steeper slopes: the scree's patches and the granite's blocks
         if (u < 0.5) { cushion(g, x, y + 0.04, z, (0.3 + h * 0.55) * kk, 0.22 + h * 0.3, C_(R, PG.granite, 0.02), R); kind = 'bloki'; }
-        else { soil(soft, gT, x, z, (1.0 + R() * 1.3) * kk, C_(R, PG.scree, 0.02), R, 0.06); kind = 'grusc'; }
+        else { zapl((1.0 + R() * 1.3) * kk, C_(R, PG.scree, 0.02), 0.06); kind = 'grusc'; }
       } else if (c === 1 || c === 2) {   // under and between the trees: the needle litter, low pines, a boulder now and then
-        if (u < 0.3) { soil(soft, gT, x, z, (0.7 + R() * 0.9) * kk, C_(R, PG.needle), R, 0.05); kind = 'iglice'; }
+        if (u < 0.3) { zapl((0.7 + R() * 0.9) * kk, C_(R, PG.needle), 0.05); kind = 'iglice'; }
         else if (u < 0.75) { cushion(g, x, y, z, (0.5 + h * 0.6) * kk, 0.45 + h * 0.5, C_(R, R() < 0.6 ? PG.pine : PG.bristle, 0.02), R); kind = 'bori'; }
         else { cushion(g, x, y + 0.04, z, (0.35 + h * 0.5) * kk, 0.25 + h * 0.3, C_(R, PG.granite, 0.02), R); kind = 'skale'; }
       } else {   // the open ground and the tundra: low cushions, dry tufts, the granite's boulders
         if (u < 0.3) { cushion(g, x, y, z, (0.3 + h * 0.35) * kk, 0.14 + h * 0.12, C_(R, R() < 0.6 ? PG.cush : PG.tundra, 0.02), R); kind = 'blazine'; }
         else if (u < 0.58) { tuft(g, x, y, z, (0.25 + h * 0.25) * kk, 0.25 + h * 0.3, C_(R, PG.dry, 0.03), R, 5); kind = 'sopi'; }
         else if (u < 0.78) { cushion(g, x, y + 0.04, z, (0.3 + h * 0.6) * kk, 0.22 + h * 0.35, C_(R, PG.granite, 0.02), R); kind = 'skale'; }
-        else { soil(soft, gT, x, z, (0.8 + R() * 1.0) * kk, C_(R, R() < 0.5 ? PG.tundra : PG.scree), R, 0.055); kind = 'zaplate'; }
+        else { zapl((0.8 + R() * 1.0) * kk, C_(R, R() < 0.5 ? PG.tundra : PG.scree), 0.055); kind = 'zaplate'; }
       }
       pas[kind] = (pas[kind] || 0) + 1;
     }
