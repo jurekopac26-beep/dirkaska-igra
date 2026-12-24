@@ -21,7 +21,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, NRN, NRT, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdPut, crowdRun, crowdUV,
-    cyl, gable, ico, lerp, nrAUV, nrDist, nrEdge, nrGCol, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
+    cyl, gable, ico, lerp, nrAUV, nrDist, nrEdge, nrGCol, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPN, nrPodCono, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, parkedCar, pitExcl, pitKerbs, pitLaneScenery, pitOpen, pixAvg, propFloorTable, rng, roadsideProps, sstep, vary
   } = API;
   let T;   // (World's, for the build under way)
@@ -247,6 +247,7 @@
     /* ---- run-offs: pale asphalt from the kerb (or the edge) to just before the barrier where the barriers stand far out (Core: T.gravL /
        gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green painted band along the track limit ---- */
     {
+      const nazaj = nrPodCono();   // (level run-offs: not up the bank where the barrier closes in)
       const rc = new Chunks(256, true), gb = new Chunks(256), grn = [0.2, 0.52, 0.3];
       const roC = (p) => { const k = 1.02 + (P.n4(p[0], p[2]) - 0.5) * 0.06; return [k, k, k * 1.02]; };
       const uvp = (p) => [p[0] / 8, -p[2] / 8], put = (g, a, b, c, d, col) => { if (col) g.get(a[0], a[2]).quadUp(a, b, c, d, [col, col, col, col]); else g.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a), roC(b), roC(c), roC(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
@@ -269,6 +270,7 @@
           for (let k = 0; k + 1 < ro[0].length; k++) put(k === 1 ? gb : rc, ro[0][k], ro[0][k + 1], ro[1][k + 1], ro[1][k], k === 1 ? grn : null);
         }
       }
+      nazaj();
       rc.addTo(root, new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), false, true); gb.addTo(root, lMat, false, true);
     }
     // the chequered start / finish line and the grid boxes (a box for every car, staggered)
@@ -766,6 +768,7 @@
     let nTiles = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const nazaj = nrPodCono();   // (as under the run-offs)
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vA = [0.96, 1.08, 0.92], vB = [0.92, 1.04, 0.88];
       for (let c0 = 0; c0 < N; c0 += CH) {
@@ -783,6 +786,7 @@
         }
         addM(gv, gMat);
       }
+      nazaj();
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
