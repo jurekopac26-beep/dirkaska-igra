@@ -287,3 +287,19 @@ Samo videz in samo asfalt (`pikes`). Os, višina in širina ceste, fizika, ograj
 **Meritve** (`tests/browser/perf.test.mjs`): največ 163 klicev risanja in 520 tisoč oglišč na sličico (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) ter `pikesg` (2700 m) so na slikah enaki stanju pred 1. krogom; `pikesg` pri 5900 m ima samo vrnjeno ograjo iz 1. kroga. Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
 
 Slike (prej = 1. krog pri 5b883a01e, potem): suho [150 m](../slike/pikes-demo-2-2412/150m-prej-potem.webp), [900 m](../slike/pikes-demo-2-2412/900m-prej-potem.webp), [2000 m](../slike/pikes-demo-2-2412/2000m-prej-potem.webp), [2550 m](../slike/pikes-demo-2-2412/2550m-prej-potem.webp), [4200 m](../slike/pikes-demo-2-2412/4200m-prej-potem.webp), [4500 m](../slike/pikes-demo-2-2412/4500m-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-prej-potem.webp), [5700 m](../slike/pikes-demo-2-2412/5700m-prej-potem.webp), [5980 m](../slike/pikes-demo-2-2412/5980m-prej-potem.webp), [6050 m](../slike/pikes-demo-2-2412/6050m-prej-potem.webp), [6112 m](../slike/pikes-demo-2-2412/6112m-prej-potem.webp); dež [900 m](../slike/pikes-demo-2-2412/900m-dez-prej-potem.webp), [2550 m](../slike/pikes-demo-2-2412/2550m-dez-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-dez-prej-potem.webp), [6050 m](../slike/pikes-demo-2-2412/6050m-dez-prej-potem.webp); noč [900 m](../slike/pikes-demo-2-2412/900m-noc-prej-potem.webp), [5250 m](../slike/pikes-demo-2-2412/5250m-noc-prej-potem.webp), [6112 m](../slike/pikes-demo-2-2412/6112m-noc-prej-potem.webp).
+
+## Tretji krog videza (24. 12. 2026, veja `proge/pikes-demo-3-2412`)
+
+Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, širina, višine, oprijem in rob trka so enaki. Cela proga je pregledana od zadaj na 100 m v suhem, izbrana mesta tudi v dežju in ponoči.
+
+- **Gledalci** stojijo v skupinah po nekaj ljudi s praznim prostorom vmes, ne več v strnjenih vrstah. Od 2341 mest jih ostane 846; tabori, redarji in osebje ostanejo. Razporeditev je ocena, ne meritev.
+- **Makadamske stranske ceste in odstavališča** (300–360, 540, 1040–1060, 1520–1560, 1980–2040, 2940–2960, 3100–3120, 3980–4020 m; lega iz OSM) so vidne kot pesek z mehkim robom. Prej je čeznje segal vzorec trave.
+- **Ribnik** pri 240 m: mehka obala in voda v barvi neba; belih lis v suhem ni več.
+- **Oblak** med 4140 in 4440 m ne leži več čez cesto.
+- **Fotoaparati** ob cesti brez človeka so odstranjeni.
+
+**Čaka odločitev uporabnika**: potok pri 3564 m (A ostane, B suho melišče; predlog B); viseče skale ob cesti (kartica, zato nedotaknjene).
+
+**Vir**: lega cest, odstavališč in ribnika © OpenStreetMap contributors (ODbL 1.0), zasluge so v `README.md`. Barve so ocena.
+
+Slike (prej = 2. krog pri 72fe4f0fa, potem) so na veji `slike/pikes-demo-3-2412`.
