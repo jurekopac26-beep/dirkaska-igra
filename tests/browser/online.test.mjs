@@ -180,6 +180,10 @@ try {
   await B.ctx.close();
   const gone = await until(A.page, () => { const n = window.__game.net; return n && n.race && n.race.left ? { toast: document.getElementById('toast').textContent, dist: window.__game.race.remote.dist, state: window.__game.race.state } : null; }, null, 40000);
   T.check('the friend leaves mid-race: the host is told, the race goes on, the friend is out of the way', /Prijatelj|prekinjena/.test(gone.toast) && gone.dist < -1e8 && gone.state === 'racing', JSON.stringify(gone));
+  // (the host's page has no part in what follows, and it would draw its race, and its view after the finish, at full rate under the
+  // six pages below: on one core the four open in 69 s without it and 89 s with it, the race of three starts 25 s after the track
+  // is chosen and not 38 s. Closed like the friend's; its errors are kept for the last check)
+  await A.ctx.close();
   // 7. quick match: no code, one button
   const big = 'window.__netBig = 2;';   // (a grid of three is big here: the batches of a big grid)
   C = await open('Cene', 0, 0, big); D = await open('Dana', 1, 1, big); E = await open('Eva', 2, 2, big); F = await open('Fani', 3, 3, big);
