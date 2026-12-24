@@ -11,7 +11,7 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
-const { policeOpts, finite, since, autoRun, sideRun } = require('./lib/police.js');
+const { policeOpts, finite, since, autoRun, sideRun, roadRun } = require('./lib/police.js');
 
 const C = loadCore();
 const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
@@ -330,28 +330,14 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
 
 // 20. a road without a checkpoint or a building (Los Caracoles: no def.polCheck, no def.hideout): the chase from the start (a patrol car on the
 //     grid behind the player, off after 2 s), over the finish at Portillo is the escape; whole runs on autopilot at the easy level: the patrol
-//     cars after it up the ladder of hairpins through the trucks, the autopilot gets away now and then (one of three runs at least)
+//     cars after it up the ladder of hairpins through the trucks, the escape or the arrest at the end. How often it gets away: over 32 seeds in
+//     tests/police-caracoles.test.js (9 of 32 before the wall along the mountain, 8 of 32 with it, 24. 12. 2026; three seeds say nothing of it:
+//     until then one of these three had to get away, and they went from one to none by chance)
 {
   const CT = new C.Track(C.TRACKS.find(d => d.id === 'caracoles'));
-  const runs = [11, 12, 13].map(seed => {
-    Math.random = seeded(3);
-    const r = new C.Race(CT, opts({ seed, difficulty: 0 })), P = r.player, pol = r.pol, pc = pol.cars[0];
-    const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, n: pol.cars.length, chase: pc && pc.pol.mode === 'chase', back: pc ? P.q.s - pc.q.s : 0, locked: pc && pc.locked };
-    r.start();
-    let t = 0, k = 0, ev = 0, nan = false, off2 = null; const evs = {};
-    while (t < 900 && !P.finished) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
-      if (off2 == null && pc && !pc.locked) off2 = t;
-      if (pol.ev !== ev) { for (const e of pol.log) if (e.n > ev) evs[e.k] = (evs[e.k] || 0) + 1; ev = pol.ev; }
-      if (k % 60 === 0 && !finite(r)) nan = true;
-    }
-    Math.random = orig;
-    return { seed, st, off2, evs, nan, t, escaped: pol.escaped && !pol.busted && P.finished && evs.escaped === 1 && !evs.hideout, busted: pol.busted && pol.arrestK === 'chase', at: P.q.s - CT.startS };
-  });
-  check('a road without a checkpoint (Los Caracoles): the chase from the start (a patrol car on the grid behind the player, off after 2 s), the escape over the finish (no building); on autopilot at the easy level it gets away now and then',
-    runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.n === 1 && r.st.chase && r.st.back > 10 && r.st.back < 45 && r.st.locked && r.off2 > 1.9 && r.off2 < 2.2 && !r.nan && (r.evs.join || 0) >= 1 && (r.escaped || r.busted)) && runs.some(r => r.escaped),
+  const runs = [11, 12, 13].map(seed => roadRun(C, CT, seed));
+  check('a road without a checkpoint (Los Caracoles): the chase from the start (a patrol car on the grid behind the player, off after 2 s), more of them join, the end is the arrest or the escape over the finish (no building)',
+    runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.n === 1 && r.st.chase && r.st.back > 10 && r.st.back < 45 && r.st.locked && r.off2 > 1.9 && r.off2 < 2.2 && !r.nan && (r.evs.join || 0) >= 1 && (r.escaped || r.busted)),
     runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m (a patrol car ${r.st.back.toFixed(0)} m behind at the start, off at ${r.off2 != null ? r.off2.toFixed(1) : '-'} s)`).join('; '));
 }
 

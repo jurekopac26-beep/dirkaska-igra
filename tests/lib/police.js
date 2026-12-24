@@ -1,6 +1,7 @@
-// The whole runs from the police on Vršič, one seed at a time (tests/police.test.js with the old contacts, tests/police-cv6-2.test.js and -3 with
-// Realistična over many seeds): autoRun the autopilot from the start to the building at the top or its arrest, sideRun the player down the
-// side road past Šumica with the police after them. The same seed always gives the same run.
+// The whole runs from the police, one seed at a time: autoRun the autopilot on Vršič from the start to the building at the top or its arrest,
+// sideRun the player there down the side road past Šumica with the police after them (tests/police.test.js with the old contacts,
+// tests/police-cv6-2.test.js and -3 with Realistična over many seeds); roadRun the autopilot on a road without a checkpoint or a building (Los
+// Caracoles: tests/police.test.js, tests/police-caracoles.test.js over many seeds). The same seed always gives the same run.
 'use strict';
 const { DT, seeded } = require('./sim.js');
 const orig = Math.random;
@@ -22,6 +23,25 @@ function autoRun(C, T, seed) {
   }
   Math.random = orig;
   return { seed, evs, nan, heat: pol.heatMax, rams: pol.rams, wrecked: pol.wrecked, escaped: pol.escaped && !pol.busted && P.finished && evs.hideout === 1 && evs.fled === 1, busted: pol.busted, flat: P.flat || 0, t, at: P.q.s - T.startS, resc };
+}
+
+// a road without a checkpoint or a building: st how it stands on the grid, off2 when the patrol car behind the player drives off
+function roadRun(C, T, seed) {
+  Math.random = seeded(3);
+  const r = new C.Race(T, policeOpts(C, { seed, difficulty: 0 })), P = r.player, pol = r.pol, pc = pol.cars[0];
+  const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, n: pol.cars.length, chase: pc && pc.pol.mode === 'chase', back: pc ? P.q.s - pc.q.s : 0, locked: pc && pc.locked };
+  r.start();
+  let t = 0, k = 0, ev = 0, nan = false, off2 = null; const evs = {};
+  while (t < 900 && !P.finished) {
+    Math.random = seeded(5000 + (++k));
+    C.aiControl(P, r, DT); r.step(DT); t += DT;
+    if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
+    if (off2 == null && pc && !pc.locked) off2 = t;
+    if (pol.ev !== ev) { for (const e of pol.log) if (e.n > ev) evs[e.k] = (evs[e.k] || 0) + 1; ev = pol.ev; }
+    if (k % 60 === 0 && !finite(r)) nan = true;
+  }
+  Math.random = orig;
+  return { seed, st, off2, evs, nan, t, escaped: pol.escaped && !pol.busted && P.finished && evs.escaped === 1 && !evs.hideout, busted: pol.busted && pol.arrestK === 'chase', at: P.q.s - T.startS };
 }
 
 // { ok: the whole of it happened, entered: the player got to the road (not caught before it), txt }
@@ -47,4 +67,4 @@ function sideRun(C, T, seed) {
     ok: ins.length === 1 && ins[0].stub === S.name && since(r, n0, 'stubEnd').length === 1 && inMax >= 2 && back && mouth && pol.busted && tEnd > 0 && r.time - tEnd < 40,
     txt: `${S.name || 'a forest road'} at ${(S.s0 - T.startS).toFixed(0)} m (${S.L.toFixed(0)} m to its rail): ${ins.length} stubIn, ${inMax} after them in it, backed up to it: ${back}; in its mouth: ${blk ? `${(blk.q.st - S.tb).toFixed(1)} m in, ${blk.q.u.toFixed(1)} m to the side, ${blk.speed.toFixed(1)} m/s` : '-'}; at the end at ${tEnd.toFixed(1)} s, busted ${pol.busted} at ${r.time.toFixed(1)} s` };
 }
-module.exports = { policeOpts, finite, since, autoRun, sideRun };
+module.exports = { policeOpts, finite, since, autoRun, sideRun, roadRun };
