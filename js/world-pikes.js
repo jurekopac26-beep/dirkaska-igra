@@ -66,15 +66,16 @@
           for (let m = 0; m < nk; m++) { const b = A[k0 * nk + m] * (1 - t) + A[(k0 + 1) * nk + m] * t, db = D.d[m]; if (d <= db || m === nk - 1) { v = a + (b - a) * Math.min(1, (d - da) / (db - da)); break; } a = b; da = db; }
           pr[k * 62 + sd * 31 + j] = v; } }
     }
+    const tk = PK_REDKO ? new Float32Array(tnx * tnz) : null, kk = tk && Array.from({ length: S }, (_, k) => sstep(3190, 3310, k * 5 * T.ds - T.startS));   // (asphalt road: how much of the ground is scree. OSM way 418797484, natural=scree: both sides of the road from ~3260 m of the climb up to the summit)
     const ts = new Float32Array(tnx * tnz);   // the ground beside the road above (+) or below (-) the road's trend th: the samples' cross-profiles under a sharper kernel than th, so that each stretch keeps its own side slopes
     for (let j = 0; j < tnz; j++) for (let i = 0; i < tnx; i++) {
-      const x = x0 + i * tc, z = z0 + j * tc; let ws = 0, hs = 0, ss = 0, w3 = 0, dm = 1e18;
-      for (let k = 0; k < S; k++) { const dx = x - sx[k], dz = z - sz[k], d2 = dx * dx + dz * dz; if (d2 < dm) dm = d2; const q = 1 / (d2 + 900), wq = q * q; ws += wq; hs += wq * sy[k];
+      const x = x0 + i * tc, z = z0 + j * tc; let ws = 0, hs = 0, ss = 0, w3 = 0, ks = 0, dm = 1e18;
+      for (let k = 0; k < S; k++) { const dx = x - sx[k], dz = z - sz[k], d2 = dx * dx + dz * dz; if (d2 < dm) dm = d2; const q = 1 / (d2 + 900), wq = q * q; ws += wq; hs += wq * sy[k]; if (tk) ks += wq * kk[k];
         const d = Math.sqrt(d2), u = d > 0.01 ? clamp(0.5 + 0.75 * (dx * snx[k] + dz * snz[k]) / d, 0, 1) : 0.5, g = Math.min(29.999, d * 0.1), g0 = g | 0, o = k * 62 + g0, gt = g - g0;   // (u: 0 left of the sample, 1 right of it, blended ahead of it and behind)
         const q3 = 1 / (d2 + 400), wc = q3 * q3 * q3; w3 += wc; ss += wc * ((pr[o] + (pr[o + 1] - pr[o]) * gt) * (1 - u) + (pr[o + 31] + (pr[o + 32] - pr[o + 31]) * gt) * u); }
-      th[j * tnx + i] = hs / ws; ts[j * tnx + i] = ss / w3; td[j * tnx + i] = Math.sqrt(dm);
+      th[j * tnx + i] = hs / ws; ts[j * tnx + i] = ss / w3; td[j * tnx + i] = Math.sqrt(dm); if (tk) tk[j * tnx + i] = ks / ws;
     }
-    Object.assign(P, { tc, tnx, tnz, th, ts, td });
+    Object.assign(P, { tc, tnx, tnz, th, ts, td, tk });
     P.n1 = valueNoise2(301, 110); P.n2 = valueNoise2(302, 38); P.n3 = valueNoise2(303, 60); P.n4 = valueNoise2(304, 24);
     P.sx = T.px[0]; P.sz = T.pz[0]; P.stx = T.tx[0]; P.stz = T.tz[0]; P.ex = T.px[N - 1]; P.ez = T.pz[N - 1]; P.etx = T.tx[N - 1]; P.etz = T.tz[N - 1];
     // terrain height grid (filled lazily, NaN = not computed yet) and the distance beyond the nearest barrier at each vertex
@@ -200,20 +201,25 @@
     if (u + v <= 1) { const a = pkGH(2 * i, 2 * j); return a + u * (pkGH(2 * i + 2, 2 * j) - a) + v * (pkGH(2 * i, 2 * j + 2) - a); }
     const d = pkGH(2 * i + 2, 2 * j + 2); return d + (1 - u) * (pkGH(2 * i, 2 * j + 2) - d) + (1 - v) * (pkGH(2 * i + 2, 2 * j) - d);
   }
+  function pkCover(x, z, h, ny) {   // (asphalt road) what lies on the ground, for pkGroundMat's grain: [scree 0..1, forest floor 0..1]
+    const P = PK, tl = pkTreeline(x, z), k = pkTG(P.tk, x, z), q = P.n6(x, z), n = P.n4(x, z);
+    return [clamp(k * (0.42 + 0.5 * sstep(0.25, 0.7, q) + 0.35 * sstep(0.97, 0.82, ny) + (n - 0.5) * 0.5), 0, 1), 1 - sstep(tl - 14, tl + 22, h)];
+  }
   function pkTileGeo(ti, tj, st, xs) {   // one 100 m terrain tile (every st-th grid vertex; st 0: none): indexed, normals from the shared grid (no seams between tiles);
     // xs: [textured GB (the verge), plain GB (far scenery: no grit, its colours divided by the grit's mean grey; casts no shadow)] merged in
     const G = PK.G, m = st ? PKT / st : 0, n = st ? m + 1 : 0, nb = n * n, na = xs ? xs[0].P.length / 3 : 0, nf = xs ? xs[1].P.length / 3 : 0, nv = nb + na + nf;
-    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), stp = new Float32Array(nv), i0 = ti * PKT, j0 = tj * PKT;
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), stp = new Float32Array(nv), cov = PK.tk ? new Float32Array(nv * 2) : null, i0 = ti * PKT, j0 = tj * PKT;
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * PKC, z = G.z0 + j * PKC, h = pkGH(i, j);
       let nx = -(pkGH(i + st, j) - pkGH(i - st, j)) / (2 * PKC * st), nz = -(pkGH(i, j + st) - pkGH(i, j - st)) / (2 * PKC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const c = pkCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
-      uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);   // 0 up to ~39 deg, 1 from 60 deg (the texture fades out there)
+      uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny); if (cov) { const v = pkCover(x, z, h, ny); cov[k * 2] = v[0]; cov[k * 2 + 1] = v[1]; }   // 0 up to ~39 deg, 1 from 60 deg (the texture fades out there)
     }
     if (xs) { const [v, f] = xs, o = nb + na, M = 1 / +pkGMean.toFixed(3);   // (the shader's own rounding of the mean)
       pos.set(v.P, nb * 3); nor.set(v.N, nb * 3); col.set(v.C, nb * 3); uv.set(v.U, nb * 2);
+      if (cov) for (let q = 0; q < na; q++) { const x = v.P[q * 3], z = v.P[q * 3 + 2], c = pkCover(x, z, v.P[q * 3 + 1], v.N[q * 3 + 1]), d = pkNear(x, z).d - PK.vw; cov[(nb + q) * 2] = c[0] * sstep(0.1, 3.2, d); cov[(nb + q) * 2 + 1] = c[1]; }   // (the verge: graded gravel by the road, the slope's own stones at its outer edge)
       pos.set(f.P, o * 3); nor.set(f.N, o * 3); for (let q = 0; q < nf * 3; q++) col[o * 3 + q] = f.C[q] * M; stp.fill(2, o); }   // (steep 2: plain, no grit, no relief)
     const idx = nv > 65535 ? new Uint32Array(m * m * 6 + na + nf) : new Uint16Array(m * m * 6 + na + nf); k = 0;
     for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = b * n + a, q = p + 1, c = p + n, d = c + 1; idx[k++] = p; idx[k++] = c; idx[k++] = q; idx[k++] = q; idx[k++] = c; idx[k++] = d; }
@@ -221,6 +227,7 @@
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    if (cov) g.setAttribute('cover', new THREE.BufferAttribute(cov, 2));
     g.computeBoundingSphere(); return g;
   }
   let pkGTex = null, pkGMean = 0.9, pkATex = null, pkAKey = '';   // the ground and board textures are made once and reused by every Pikes build (the world teardown frees materials, not maps)
@@ -243,17 +250,60 @@
     pkGMean = sum / (S * S) / 255;   // steep faces fade to this (pkGroundMat)
     return (pkGTex = t);
   }
+  let pkRTex = null;
+  /* (asphalt road, in the ground's fragment shader) blotches of needle litter under the trees and of dry grass or tundra in the open, instead of flat patches laid on the ground; above
+     the scree's edge broken rock at two sizes, its stones shaded by their height towards the sun */
+  const PKLEZI = `
+  {
+    vec4 pkK1 = texture2D( pkRub, vUv * 1.25 ), pkK2 = texture2D( pkRub, vUv * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 );
+    float pkB = pkK2.b * 0.6 + pkK1.b * 0.4, pkOn = ( 1.0 - pkSc ) * ( 1.0 - pkSt );
+    float pkSn = smoothstep( 0.46, 0.64, min( vColor.r, min( vColor.g, vColor.b ) ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.7, 0.62, 0.52 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
+    #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
+      vec3 pkLs = directionalLights[ 0 ].color;
+      diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.764, 0.722, 0.738 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( vColor, vec3( 0.05 ) ) );
+    #endif
+    float pkHt = max( pkK1.g * 0.62, pkK2.g );
+    float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSn * 1.02 - 0.22, pkSn * 1.02 - 0.06, pkHt );
+    float pkZ = mix( pkK1.r, pkK2.r, 0.35 + 0.4 * smoothstep( 0.3, 0.5, pkK2.g ) );
+    vec3 pkBc = min( vColor, vec3( 0.66, 0.6, 0.55 ) ); float pkLu = dot( pkBc, vec3( 0.299, 0.587, 0.114 ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.08, 0.99, 0.93 ) * pkLu, 0.55 ) * pkZ * PKMEAN * 1.5 * ( 1.0 - 0.45 * pkSn ) / max( vColor, vec3( 0.05 ) ), pkQ );   // (the vertex colour is multiplied in after this)
+    #if NUM_DIR_LIGHTS > 0
+      vec2 pkOd = pkO / max( pkOl, 1e-3 );
+      float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
+      pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ );
+    #endif
+  }`;
+  function pkRubTex() {   // (asphalt road) broken rock, 8 m, tileable: r the stones' tone, g their height (angular stones 0.2-1.2 m, the big ones lying on the small), b soft blotches (where litter, grass or tundra shows)
+    if (pkRTex) return pkRTex;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(7751);
+    const A = new Float32Array(S * S), H = new Float32Array(S * S);
+    for (let k = 0; k < S * S; k++) { A[k] = 0.5 + r() * 0.16; H[k] = 0.04 + r() * 0.1; }   // grit between the stones
+    for (const [n, r0, r1, h] of [[1500, 1.6, 4, 0.2], [230, 4.5, 9, 0.4], [34, 11, 21, 0.75]]) for (let q = 0; q < n; q++) {   // three sizes of stone, each an angular outline with a tilted flat top and broken edges, a dark line along its foot
+      const cx = r() * S, cy = r() * S, R = lerp(r0, r1, r() * r()), m = 5 + Math.floor(r() * 3), ph = r() * TAU, pl = Array.from({ length: m }, (_, i) => { const a = ph + (i + (r() - 0.5) * 0.7) / m * TAU; return [Math.cos(a), Math.sin(a), R * (0.68 + r() * 0.32)]; }), t = 0.62 + r() * 0.36, gx = (r() - 0.5) * 0.7, gy = (r() - 0.5) * 0.7, hh = h * (0.75 + r() * 0.25), e = Math.ceil(R + 2);
+      for (let j = -e; j <= e; j++) for (let i = -e; i <= e; i++) { let d = 1e9; for (const [c, s, w] of pl) d = Math.min(d, w - i * c - j * s);
+        if (d < -1.4) continue; const k = (((Math.floor(cy) + j) % S + S) % S) * S + ((Math.floor(cx) + i) % S + S) % S;
+        if (d < 0) { A[k] = Math.min(A[k], 0.45); H[k] *= 0.6; continue; } const ed = clamp(d / (R * 0.35 + 0.8), 0, 1); A[k] = t * (0.9 + 0.1 * ed) + (r() - 0.5) * 0.05; H[k] = hh * (0.62 + 0.38 * ed + (i * gx + j * gy) / R * 0.5); } }
+    { let q = 0; for (let k = 0; k < S * S; k++) q += A[k]; q = 0.7 * S * S / q; for (let k = 0; k < S * S; k++) A[k] = 0.7 + (A[k] * q - 0.7) * 0.9; }   // (mean 0.7: the ground keeps its brightness)
+    const B = new Float32Array(S * S);
+    for (const [n, a] of [[4, 0.42], [9, 0.3], [21, 0.18], [50, 0.1]]) { const V = Array.from({ length: n * n }, () => r()), w = S / n;
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / w, v = j / w, a0 = Math.floor(u), b0 = Math.floor(v), f = sstep(0, 1, u - a0), g = sstep(0, 1, v - b0), P = (p, q) => V[(q % n) * n + p % n]; B[j * S + i] += a * lerp(lerp(P(a0, b0), P(a0 + 1, b0), f), lerp(P(a0, b0 + 1), P(a0 + 1, b0 + 1), f), g); } }
+    for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 255; d[o + 2] = clamp(B[k], 0, 1) * 255; d[o + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    return (pkRTex = t);
+  }
   function pkGroundMat() {   // terrain tiles (one material): the grit (map r) times a second, ~58 m copy of it (breaks up the 10 m repeat); on steep faces (attribute 'steep', where the top-down
     // UVs would smear it) the grit projected sideways instead, stretched along the face like the granite's joints; the merged scenery (steep 2) takes the plain mean grey.
     // Relief: the grit's height (map g) against its height a little towards the sun: the stones' sun side lit, their far side dark (strong under the low sun, none in shadow).
     // Glints: bright, near-white ground (snow, ice; the winter's snow too) sparkles where the map's sparse b dots, shifted with the view, face the sun
     const t = pkTex(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), mean = pkGMean.toFixed(3);
     const lit = PK_REDKO;   // (Pikes Peak on asphalt only, below; every other road that takes this material keeps its shader and its key, which js/world-realizem3.js looks for)
-    m.onBeforeCompile = (sh) => { if (lit) sh.uniforms.pkFill = { value: 2.0 };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float steep;\nvarying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSteep = steep; vPkY = position.y;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvPkN = transformedNormal;')
+    m.onBeforeCompile = (sh) => { if (lit) { sh.uniforms.pkFill = { value: 2.0 }; sh.uniforms.pkRub = { value: pkRubTex() }; }
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (lit ? 'attribute vec2 cover;\nvarying vec2 vCover;\n' : '') + 'attribute float steep;\nvarying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (lit ? 'vCover = cover; ' : '') + 'vSteep = steep; vPkY = position.y;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvPkN = transformedNormal;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvPkV = -mvPosition.xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lit ? 'uniform float pkFill;\n' : '') + 'varying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;').replace('#include <map_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lit ? 'uniform float pkFill;\nuniform sampler2D pkRub;\nvarying vec2 vCover;\n' : '') + 'varying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;').replace('#include <map_fragment>', [
         'float pkE = 0.0, pkSc = step( 1.5, vSteep ), pkSt = min( vSteep, 1.0 ), pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) * mix( 1.0, ' + mean + ', pkSc ) );   // pkW: snow',
         '#ifdef USE_MAP',
         '  vec4 pkT = texture2D( map, vUv );',
@@ -268,6 +318,7 @@
         '    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );',
         '    pkE = ( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pkOl / max( pkL.y, 0.2 ), 2.5 ) * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * ( 1.0 - 0.85 * pkW );',
         '  #endif',
+        lit ? PKLEZI.replace('PKMEAN', mean) : '',
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 );' + (!lit ? '' : '\n' +
           // (demo 24. 12., pkFill, the paved course only) the slopes turned from the low sun took the sky's light alone and came out near black: the light the sunlit ground and
@@ -283,7 +334,7 @@
         '  }',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => lit ? 'pkGround3' : 'pkGround2';
+    m.customProgramCacheKey = () => lit ? 'pkGround6' : 'pkGround2';
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -927,7 +978,8 @@
 
     /* Pikes Peak Highway mile posts: the race starts at Mile 7, the real course is 19.99 km; small green boards on the right going up, facing the cars */
     for (let m = 8; m <= 19; m++) {
-      const p = spot(sStart + (m - 7) * 1609.34 * (sFin - sStart) / 19990, [1], [0.05, 0.6], 1, 1, 24, 0.6); if (!p) continue;
+      const osm = PK_REDKO && { 8: 581, 9: 1094, 10: 1573, 11: 2052, 12: 2531, 13: 2892 }[m];   // (asphalt road: where OpenStreetMap has the mileposts 8, 9, 12 and 13; 10 and 11 evenly between them, the rest by the course's length)
+      const p = spot(sStart + (osm || (m - 7) * 1609.34 * (sFin - sStart) / 19990), [1], [0.05, 0.6], 1, 1, 24, 0.6); if (!p) continue;
       const [fx, fz] = nrm(-p.tx * 0.7 - p.nx * 0.7, -p.tz * 0.7 - p.nz * 0.7), k = m - 8, g = scen.get(p.x, p.z);
       const mid = board(p.x, p.hi + 1.2, p.z, fx, fz, 1.3, 1.625, 0.55, q((k % 8) * 128, 384 + Math.floor(k / 8) * 160, 128, 160), [0.12, 0.3, 0.18]);
       box(g, mid[0] - fx * 0.08, p.lo - 0.2, mid[2] - fz * 0.08, 0.12, mid[1] - p.lo + 0.2, 0.12, Math.atan2(fz, fx), [0.62, 0.63, 0.66], null, true);
@@ -996,13 +1048,13 @@
         const up = pkGround(T.px[i] + T.nx[i] * side * (bar + 5), T.pz[i] + T.nz[i] * side * (bar + 5)) > T.hy[i] + 0.1;
         let sec = null;
         if (run > 0) {   // inside a piece: its cross-section here (tapered at both ends, lumpy along)
-          const t = (s - s0) / len, env = Math.pow(Math.sin(Math.PI * clamp(t, 0.05, 0.95)), 0.5), b0 = bar + 0.8 + lump(s, side * 7) * 0.4 + R() * 0.15, W = (1.9 + lump(s * 0.7, side * 3 + 20) * 1.3) * (0.55 + 0.45 * env), H = Math.min(W * 0.38, e * env * (0.5 + lump(s * 2.5, side + 40) * 0.6 + R() * 0.3));   // (no steeper than ~40 deg: taller reads as a wall)
+          const t = (s - s0) / len, env = Math.pow(Math.sin(Math.PI * clamp(t, 0.05, 0.95)), 0.5), b0 = bar + 0.8 + lump(s, side * 7) * 0.4 + R() * 0.15, W = (1.9 + lump(s * 0.7, side * 3 + 20) * 1.3) * (0.55 + 0.45 * env), H = (PK_REDKO ? 0.45 : 1) * Math.min(W * 0.38, e * env * (0.5 + lump(s * 2.5, side + 40) * 0.6 + R() * 0.3));   // (no steeper than ~40 deg: taller reads as a wall)
           const pts = [P(i, side * b0, -0.2), P(i, side * (b0 + W * (0.18 + R() * 0.08)), H * (0.5 + R() * 0.2)), P(i, side * (b0 + W * (0.42 + R() * 0.12)), H), P(i, side * (b0 + W * (0.72 + R() * 0.08)), H * (0.55 + R() * 0.25)), P(i, side * (b0 + W), -0.25)];
           if (pts.every(p => pkNear(p[0], p[2]).dd >= 0.6) && !excluded(pts[2][0], pts[2][2]) && !busy(s)) sec = pts; else run = 0;
           if (sec) { const q = P(i, side * (b0 + W + (0.5 + lump(s * 0.35, side * 5 + 60) * 2.0) * env), -0.12); if (pkNear(q[0], q[2]).dd >= 0.6 && !excluded(q[0], q[2])) sec[4] = q; }   // (demo 24. 12.: the back of the bank runs out over the ground as a thin ragged skirt of old snow instead of ending in a second steep face: a drift, not a sausage; placed after the checks and without a roll, so the pieces stay where they were)
           if (sec) { run -= ds; sec.k = tone * (0.95 + R() * 0.08); if (Math.floor((s - s0) / 8) !== Math.floor((s - s0 - ds) / 8)) mine.push({ x: pts[2][0], z: pts[2][2], r: 3.2 }); }
         } else if (sn > 0 && (gap -= ds) <= 0 && !busy(s) && R() < sn * (up ? 0.95 : 0.35)) { run = len = 8 + R() * 18; s0 = s; e = 0.45 + R() * 0.75; gap = 3 + R() * 10; tone = 0.93 + R() * 0.08; }
-        const cs = (k) => [sh(foot, k), sh(dirt, k), sh(top, k), sh(back, k), sh(backF, k)];
+        const cs = (k) => PK_REDKO ? [sh([0.74, 0.69, 0.65], k), sh([1.12, 1.09, 1.08], k), sh(top, k), sh([1.04, 1.04, 1.07], k), sh([1.0, 1.0, 1.04], k)] : [sh(foot, k), sh(dirt, k), sh(top, k), sh(back, k), sh(backF, k)];   // (asphalt road: a flank in the shade is lit by the snow around it, not blue-grey like concrete)
         if (sec && prev) {   // road-facing flank dirty grey fading up to white, bright crest, blue-white back
           const g = scen.get(sec[2][0], sec[2][2]), a = cs(prev.k), b = cs(sec.k), inn = [(sec[0][0] + sec[4][0] + prev[0][0] + prev[4][0]) / 4, Math.min(sec[0][1], prev[0][1], sec[4][1], prev[4][1]) - 0.8, (sec[0][2] + sec[4][2] + prev[0][2] + prev[4][2]) / 4];
           for (let k = 0; k < 4; k++) g.quadO(prev[k], sec[k], sec[k + 1], prev[k + 1], a[k], inn, null, [a[k], b[k], b[k + 1], a[k + 1]]);
@@ -2808,7 +2860,8 @@
     4020: { s: 4050, sd: 1 },
   };
   const pkJN = () => PK_JN.filter(J => PK_JN_OSM[J.s] !== null).map(J => Object.assign({}, J, PK_JN_OSM[J.s]))
-    .concat({ s: 400, sd: -1, a: 1.95, L: 46, W: 4.2, fl: 2.5, gravel: 1, close: 'gate', name: 'FOREST ROAD 334C', sub: 'Service road', col: '#1f5a3a' }).sort((a, b) => a.s - b.s);
+    .concat({ s: 400, sd: -1, a: 1.95, L: 46, W: 4.2, fl: 2.5, gravel: 1, close: 'gate', name: 'FOREST ROAD 334C', sub: 'Service road', col: '#1f5a3a' }).concat(T.def.id !== 'pikes' ? [] : [2834, 2866].map(d => ({ s: T.startS + d, sd: 1, a: Math.PI / 2, apron: 0.9, W: 5.2, fl: 2, close: 'tape', open: 1, asph: [0.3, 0.305, 0.342] })))   // (the two mouths of Glen Cove's surfaced car park, js/world-pikes-osm.js)
+      .sort((a, b) => a.s - b.s);
   // the mouths of the side roads marked open on one side, [from, to] along the course where each crosses the barrier line (w: the road's half width):
   // nothing for the look stands across them (the barrier line itself, what the cars touch, stays as it is)
   const pkMouths = (side, w) => pkJN().filter(J => J.open && J.sd === side).map(J => {
@@ -2862,7 +2915,7 @@
       const nb = Math.ceil(((hm + J.fl + 0.8) * ca / sa + 1) / 2), P = [], dN = (F.nx * h0x + F.nz * h0z) * sd;   // (nb sections start inside the road: the mouth's corners slide out onto its edge)
       for (let q = nb; q > 0; q--) P.push([r.P[0][0] - h0x * 2 * q, r.P[0][1] - h0z * 2 * q]);
       P.push(...r.P);
-      const n = P.length, Lf = r.tM + 1, S = [], base = J.dirt ? dirtC : J.gravel ? gravC : asphC;
+      const n = P.length, Lf = r.tM + 1, S = [], base = J.dirt ? dirtC : J.gravel ? gravC : J.asph || asphC;
       for (let k = 0; k < n; k++) {
         const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, mx = -hz, mz = hx, t = (k - nb) * 2;
         let hw = hm + J.fl * Math.max(0, 1 - Math.max(0, t) / Lf) ** 2; if (J.lot) hw += J.lot * sstep(r.t - 16, r.t - 11, t);
@@ -3010,7 +3063,7 @@
     const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4; out.ownTex.push(tx);
     if (!tb.empty) { const m = new THREE.Mesh(tb.geometry(), new THREE.MeshLambertMaterial({ map: tx, alphaTest: 0.5 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); K.root.add(m); }
     out.pkJnStats = st;
-    if (World.ext.pikesOsm) World.ext.pikesOsm(K, { gy, near, slope: pkSlope, gcol, rail });   // the restrooms, boards, parking bays, power line and footpaths from OpenStreetMap (js/world-pikes-osm.js)
+    if (World.ext.pikesOsm) World.ext.pikesOsm(K, { gy, near, slope: pkSlope, gcol, rail, under });   // the restrooms, boards, parking bays, power line and footpaths from OpenStreetMap (js/world-pikes-osm.js)
     // for the render's sun shafts (pkRays): -1 on the road and its verge (within 1 m of the barrier line), else pkForest's tree density there (0 above the tree line, in the car parks, the camps ...)
     const P = K.P;
     out.pkWood = (x, z, road) => { if (PK !== P) return 0; const n = pkNear(x, z); if (n.i >= 0 && n.dd < 1) return -1; if (road) return 0;   // (road: only that)
@@ -4179,6 +4232,7 @@
       const yel = [0.98, 0.74, 0.1], wht = [0.95, 0.95, 0.92], gc = [0.92, 0.84, 0.78], sw = 0.9;
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       // verge cross-section per sample and side: [offset, height above the road] from the gravel strip out past the barrier, lifted onto the ground where the slope starts to rise
+      P.vw = w + sw;
       const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = pkGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.05 - y; return [o, Math.max(h, g)]; };
         a.push([[w + sw, -0.02], lift(Math.max(w + sw + 0.6, bar - 2.5), -0.02 - 0.2 * (1 - 2.5 / Math.max(2.6, bar - w - sw))), lift(bar, -0.22), lift(bar + 1.4, -0.62)]); } return a; });
       // verge colours per cross-section point = the ground's there (dusty near the road; the outer edge takes the terrain mesh's colour there, snow patches included, so no seam)
@@ -4545,7 +4599,9 @@
         const L = r * (1.8 + Q() * 1.4), w = r * (0.75 + Q() * 0.3), cx = x + L * 0.45, pts = [];
         for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, ca = Math.cos(a), f = 0.85 + Q() * 0.3; pts.push([cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]); }   // (a teardrop, tapering downwind)
         if (pts.some(([a, b]) => pkNear(a, b).dd < 1.5 || excluded(a, b))) return;
-        patch(cx, z, pts, 0.07, [0.97, 0.99, 1.05], 0.5); nat.lee++;
+        const rag = !PK_REDKO ? pts : pts.flatMap(([a, b], k) => { const [c, d] = pts[(k + 1) % 8], h = (q) => { const v = Math.sin(a * 12.9898 + b * 78.233 + q * 37.7) * 43758.5453; return v - Math.floor(v); };   // (asphalt road: a melting edge, ragged between the stones, not a smooth oval; no draws from Q)
+          return [[a, b], ...[1, 2, 3].map(j => { const t = j / 4, f = 0.74 + h(j) * 0.34, x1 = a + (c - a) * t, z1 = b + (d - b) * t; return [cx + (x1 - cx) * f, z + (z1 - z) * f]; })]; });
+        patch(cx, z, rag, 0.07, PK_REDKO ? [0.9, 0.885, 0.9] : [0.97, 0.99, 1.05], 0.5); nat.lee++;
       };
       const scree = (x, z, r, far) => {   // a talus fan below a crag: pale granite gravel down the fall line, the stones getting bigger towards its foot
         const gx = pkGround(x + 3, z) - pkGround(x - 3, z), gz = pkGround(x, z + 3) - pkGround(x, z - 3), l = Math.hypot(gx, gz); if (l < 1.2) return;
@@ -4553,7 +4609,7 @@
         for (let k = 0; k <= 6; k++) { const a = Math.atan2(uz, ux) + (k / 6 - 0.5) * 2 * sp, d = L * (k === 0 || k === 6 ? 0.55 : 0.85 + Q() * 0.25); pts.push([ox + Math.cos(a) * d, oz + Math.sin(a) * d]); }
         pts.push([ox - uz * r * 0.6, oz + ux * r * 0.6]); pts.unshift([ox + uz * r * 0.6, oz - ux * r * 0.6]);
         let ok = pts.every(([a, b]) => pkNear(a, b).dd >= 1.5 && !excluded(a, b)); if (!ok) return;
-        patch(ox + ux * L * 0.3, oz + uz * L * 0.3, pts, 0.09, vary([0.64, 0.57, 0.53], Q, 0.08), 0.25);
+        { const cs = vary([0.64, 0.57, 0.53], Q, 0.08); if (!PK_REDKO) patch(ox + ux * L * 0.3, oz + uz * L * 0.3, pts, 0.09, cs, 0.25); }   // (asphalt road: the ground under it is broken rock already)
         const g = noShadow(ox, oz), nS = far ? 4 : 9; nat.scree++;
         for (let k = 0; k < nS; k++) { const f = Math.pow(Q(), 0.7), a = Math.atan2(uz, ux) + (Q() - 0.5) * 2 * sp * 0.9, d = L * f * 0.9, px = ox + Math.cos(a) * d, pz = oz + Math.sin(a) * d, rs = 0.18 + f * 0.55 + Q() * 0.2;
           const py = pkGround(px, pz) - rs * 0.25, a0 = Q() * TAU, col = vary(graniteC[Math.floor(Q() * 3)], Q, 0.16), tp = [px + (Q() - 0.5) * rs * 0.4, py + rs * (0.6 + Q() * 0.5), pz + (Q() - 0.5) * rs * 0.4];   // (a jagged stone: a tetrahedron, 12 vertices)
@@ -4663,7 +4719,7 @@
         if (L.length === 1) { add(L[0]); continue; }
         let nv = 0, ni = 0; for (const g of L) { nv += g.attributes.position.count; ni += g.index.count; }
         const m = new THREE.BufferGeometry(), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, oi = 0;
-        for (const [a, n] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2], ['steep', 1]]) { const A = new Float32Array(nv * n); let q = 0; for (const g of L) { A.set(g.attributes[a].array, q); q += g.attributes[a].array.length; } m.setAttribute(a, new THREE.BufferAttribute(A, n)); }
+        for (const [a, n] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2], ['steep', 1], ...(P.tk ? [['cover', 2]] : [])]) { const A = new Float32Array(nv * n); let q = 0; for (const g of L) { A.set(g.attributes[a].array, q); q += g.attributes[a].array.length; } m.setAttribute(a, new THREE.BufferAttribute(A, n)); }
         for (const g of L) { const I = g.index.array; for (let q = 0; q < I.length; q++) idx[oi++] = I[q] + o; o += g.attributes.position.count; g.dispose(); }
         m.setIndex(new THREE.BufferAttribute(idx, 1)); m.computeBoundingSphere(); add(m); }
       for (const f of flat.values()) add(pkTileGeo(0, 0, 0, f)); }   // (on a tile that is not built: a mesh of its own)
@@ -4705,7 +4761,9 @@
     yield;
 
     if (rastje) out.rastje = rastje;   // (Realizem G: read by the tests and the docs)
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear });   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
+    const chB = PK_REDKO ? API.chaseBt : null; if (chB) chB.mehka = () => {};   // (asphalt road: no flat patches of litter, gravel and tundra: the ground's own material has them, PKLEZI; the same random draws)
+    try { if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear }); }
+    finally { if (chB) chB.mehka = null; }   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3) };   // (read by the tests)
     return out;
   }

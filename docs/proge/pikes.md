@@ -119,9 +119,9 @@ Odločitev (tabla #2098, 24. 12.): teren ob cesti po javnem višinskem modelu, c
 
 Kar resničnemu kraju še manjka in v tej veji ni spremenjeno:
 
-- **Desno parkirišče pri Glen Cove** (kartica 318): odločeno pogojno »ko je teren urejen«; teren je zdaj urejen (spodaj), parkirišče je naslednji korak.
+- **Desno parkirišče pri Glen Cove** (kartica 318): izvedeno na asfaltu, glej »Cela proga proti virom«.
 - **Center za obiskovalce na vrhu** ostane levo: na desni strani za ciljem stoji postaja zobate železnice, pod centrom je poravnana ploščad terena, na isto mesto so vezani časomerilni stolp, parkirišče, obiskovalci in stara hiša na makadamu. Premik je preureditev celega vrha, ne popravek videza.
-- **Melišča** (OSM `natural=scree`: desno pri približno 2946, 3112 in 3400 m, levo pri 3625 m): poskus z obstoječimi pahljačami grušča je od 20 mest postavil 2; drugod so ograje in tabori gledalcev ali pa je teren raven. Ni v kodi; naslednji korak po terenu.
+- **Melišča**: izvedena na asfaltu kot tla iz lomljene skale, glej »Cela proga proti virom«.
 - **Gozdna meja po meritvah** je v odprtem #1581, ki ga v osnovi te veje ni.
 - **Golden**: zaradi barve zametov in napisov je potreben `pikes` in `pikesg` (svet je skupen); samo `golden.yml`.
 
@@ -154,4 +154,59 @@ Ni spremenjeno: »črn madež« desno pri 3050 m so sence skal čez cesto; »vrs
 
 Samo asfaltna proga `pikes`, za stikalom proge v `js/render.js` (nastavitev noči): svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal `0x06080b` → `0x0e1420`. Drevesa in tla pod gozdno mejo so ponoči vidna, tundra nad njo se loči od asfalta. Meritev razlike slik ponoči: `pikes` 300 m 12,6 %, 1500 m 14,6 %, 3000 m 2,5 %, 3300 m 37,8 %; `pikesg` 300, 3000, 3300, 4200 m 0 %; Spa 1500 m 0 %; `pikes` podnevi 0 %. Slike prej/potem (kamera za avtom): `docs/slike/pikes-demo-2412/noc-B-izvedeno-300m-prej-potem.webp`, `…-1500m-…`, `…-3000m-…`.
 
-Odprta vprašanja za uporabnika (ni izvedeno): ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni; **noč 0–3900 m** (odločeno B in izvedeno, glej zgoraj; prvotno vprašanje:) (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom). B ni izveden: nočna svetloba je v skupnem `js/render.js` in velja za vse proge, zato bi jo po odločitvi dodali z zastavico proge.
+Odprta vprašanja za uporabnika (ni izvedeno): tabla in jasa pri 1959 m ter potok pri 3564 m (slike A in B: »Cela proga proti virom«); **noč 0–3900 m** (odločeno B in izvedeno, glej zgoraj; prvotno vprašanje:) (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom).
+
+### Cela proga proti virom (24. 12. 2026)
+
+Samo videz in samo asfaltna proga (`pikes`, stikalo `PK_REDKO`); makadam, Chapman in Vršič so po slikah enaki osnovi 13a5634c4 (0 %). Mere so metri po startu; `shot.mjs --m` jim prišteje 40. Proga je 3,27-krat krajša od resnične ceste, zato so mesta iz OSM prenesena po deležu poti in so lahko zamaknjena.
+
+Od najbolj do najmanj vidne razlike:
+
+| # | Razlika | Vir | Stanje |
+|---|---|---|---|
+| 1 | Ravne enobarvne ploskve zemlje, trave in grušča na tleh | opazovanje v igri | odstranjene; iste odtenke ima zdaj material tal |
+| 2 | Nad gozdno mejo gola prst namesto lomljene skale (od 3256 m do vrha) | OSM, pot 418797484, `natural=scree` | tla iz lomljenih kamnov v dveh velikostih po poligonu iz OSM, ob cesti pas prsti |
+| 3 | Sneg na soncu ožgan v čisto belo (4300–6100 m) | opazovanje v igri; obseg snega konec junija je **ocena** | sneg na soncu ima spet obliko in sence; dež in noč ohranita prejšnjo belino |
+| 4 | Zameti ob cesti kot betonski nosilci, gladke zaplate za skalami | **ocena**, vira za obliko ni | nižji in svetlejši zameti, nazobčan rob zaplat |
+| 5 | Glen Cove brez desnega parkirišča | OSM, asfaltno parkirišče 2799–2849 m, 9 m od ceste | zgrajeno 2828–2872 m, dva uvoza, črte, parkirani avti |
+| 6 | Center za obiskovalce na vrhu stoji levo, v OSM 57 m desno | OSM | **ni spremenjeno**: na mesto so vezani postaja železnice, ploščad, stolp in parkirišče |
+| 7 | Rjav oglat stožec pri 3500 m desno | v virih ga ni | odstranjen |
+| 8 | Potok s prepustom in tablo pri 3564 m | v OSM ga ni (Glen Cove Creek teče levo med 1692 in 2381 m) | vprašanje, sliki A in B |
+| 9 | Obledela tabla in jasa žičnice pri 1959 m | v OSM ju ni | vprašanje, sliki A in B |
+| 10 | Miljniki 8, 9, 12 in 13 na napačnih mestih | OSM, `highway=milestone` | 581, 1094, 2531 in 2892 m; 10 in 11 enakomerno vmes, 14–19 kot prej |
+| 11 | Veliko zastav, šotorov in avtodomov med 3000 in 3400 m | dan dirke, ni v OSM | ni spremenjeno |
+
+Kamera za avtom, levo prej (b2b4d7b06), desno potem:
+
+| Mesto | Suho |
+|---|---|
+| 2855 m, Glen Cove | ![suho](../slike/pikes-demo-2412/realizem-2855m-prej-potem.webp) |
+| 3400 m, začetek melišča | ![suho](../slike/pikes-demo-2412/realizem-3400m-prej-potem.webp) |
+| 3800 m, melišče | ![suho](../slike/pikes-demo-2412/realizem-3800m-prej-potem.webp) |
+| 4500 m, melišče in sneg | ![suho](../slike/pikes-demo-2412/realizem-4500m-prej-potem.webp) |
+| 5200 m, sneg | ![suho](../slike/pikes-demo-2412/realizem-5200m-prej-potem.webp) |
+| 5500 m, lasnica | ![suho](../slike/pikes-demo-2412/realizem-5500m-prej-potem.webp) |
+| 5900 m, pod vrhom | ![suho](../slike/pikes-demo-2412/realizem-5900m-prej-potem.webp) |
+| 6060 m, vrh | ![suho](../slike/pikes-demo-2412/realizem-6060m-prej-potem.webp) |
+
+| Mesto | Dež | Noč |
+|---|---|---|
+| 2855 m | ![dež](../slike/pikes-demo-2412/realizem-2855m-dez-prej-potem.webp) | ![noč](../slike/pikes-demo-2412/realizem-2855m-noc-prej-potem.webp) |
+| 3500 m | ![dež](../slike/pikes-demo-2412/realizem-3500m-dez-prej-potem.webp) | ![noč](../slike/pikes-demo-2412/realizem-3500m-noc-prej-potem.webp) |
+| 5900 m | ![dež](../slike/pikes-demo-2412/realizem-5900m-dez-prej-potem.webp) | ![noč](../slike/pikes-demo-2412/realizem-5900m-noc-prej-potem.webp) |
+
+**Vprašanji za uporabnika** (ni izvedeno, v igri je A):
+
+1. Potok pri 3564 m, ki ga v OSM ni. A: potok, prepust in tabla ostanejo. B: suho melišče. Predlog: B, ker resnični kraj potoka tam nima.
+2. Tabla in jasa žičnice pri 1959 m, ki ju v OSM ni. A: ostaneta. B: gozd. Razlika je majhna, tabla se s kamero za avtom na teh mestih ne vidi. Predlog: B.
+
+| | A, sedanje | B |
+|---|---|---|
+| potok 3565 m | ![A](../slike/pikes-demo-2412/potok-3565m-A.webp) | ![B](../slike/pikes-demo-2412/potok-3565m-B.webp) |
+| potok 3585 m | ![A](../slike/pikes-demo-2412/potok-3585m-A.webp) | ![B](../slike/pikes-demo-2412/potok-3585m-B.webp) |
+| jasa 1920 m | ![A](../slike/pikes-demo-2412/jasa-1920m-A.webp) | ![B](../slike/pikes-demo-2412/jasa-1920m-B.webp) |
+| jasa 1950 m | ![A](../slike/pikes-demo-2412/jasa-1950m-A.webp) | ![B](../slike/pikes-demo-2412/jasa-1950m-B.webp) |
+
+Meritev (telefon, `perf.test.mjs`): 128 klicev risanja (največ 165) in 374 tisoč oglišč (največ 473 tisoč), prej 134 (170) in 389 (486).
+
+Ni preverjeno: fotografije z licenco (Wikimedia Commons je zavrnil poizvedbe, HTTP 429), zato barve in oblika skal, snega in zametov niso primerjane s sliko kraja; igranje na pravem telefonu. Golden za `pikes` je treba obnoviti prek `golden.yml`.

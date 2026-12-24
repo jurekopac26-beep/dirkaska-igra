@@ -17,7 +17,7 @@
   const PI = Math.PI;
   const C = {
     wood: [0.47, 0.32, 0.19], woodD: [0.31, 0.21, 0.13], pole: [0.36, 0.27, 0.19], wall: [0.56, 0.47, 0.37], roof: [0.3, 0.25, 0.2], conc: [0.6, 0.59, 0.56],
-    door: [0.33, 0.24, 0.16], vent: [0.36, 0.36, 0.36], gravel: [0.44, 0.39, 0.33], path: [0.6, 0.52, 0.42], wire: [0.3, 0.31, 0.33], steel: [0.62, 0.64, 0.66],
+    door: [0.33, 0.24, 0.16], vent: [0.36, 0.36, 0.36], gravel: [0.44, 0.39, 0.33], path: [0.53, 0.45, 0.37], wire: [0.3, 0.31, 0.33], steel: [0.62, 0.64, 0.66],
     board: [0.86, 0.83, 0.72], map: [0.45, 0.58, 0.42], sky: [0.55, 0.68, 0.78],
   };
   const carC = [[0.86, 0.86, 0.87], [0.55, 0.13, 0.11], [0.2, 0.3, 0.5], [0.7, 0.62, 0.45], [0.24, 0.42, 0.35], [0.62, 0.64, 0.66]];
@@ -86,6 +86,20 @@
       for (let a = -L / 2; a <= L / 2; a += 4) keep(fr(best.d + a, best.sd), 0, W / 2, W / 2 + 0.9);
       st.bays++; return best; };
     bay('parking 5911', 1572, 1, 30, 3); bay('parking 7225', 1986, -1, 18, 2, 4.4); bay('parking Boulder Park', 5350, 1, 18, 2, 4.4);
+    /* ---- Glen Cove's surfaced car park across the road from the inn (OSM: amenity=parking, parking=surface, on the right going up, 2799-2849 m, 9 m from the road): asphalt on
+       the level shoulder beyond the guardrail, its two mouths are side-road entries (PK_JN, d 2834 and 2866), cars in marked stalls. Only the asphalt track; its own random numbers ---- */
+    if (T.def.id === 'pikes') { const Q = rng(4127), L = 44, W = 9.2, d0 = 2828, asph = [0.3, 0.305, 0.342], line = [0.84, 0.84, 0.8];
+      const at = (u, v) => fr(d0 + u, 1).at(0, v), vs = [0.4, 0.9, 3.4, 6, W - 0.5, W];
+      let ok = true; for (let u = 1; u < L && ok; u += 3) for (const v of [2, W - 1]) { const [x, z] = at(u, v), F = fr(d0 + u, 1); if (near(x, z).dd < 0.9 || Math.abs(gy(x, z) - F.hy) > 2.2) ok = false; }
+      if (!ok) st.miss.push('parking Glen Cove'); else { st.at.push(['parking Glen Cove', d0 + L / 2, 1]);
+        const quad = (p, cs, lift) => { const q = p.map(([u, v]) => { const [x, z] = at(u, v); return [x, fn.under(x, z) + lift, z]; }); K.noShadow(q[0][0], q[0][2]).quadUp(q[0], q[1], q[2], q[3], cs); };
+        const inM = (u) => [6, 38].some(m => Math.abs(u - m) < 3), col = (u, v) => { if (u === 0 || u === L || v === W || (v === vs[0] && !inM(u))) return gcol(...at(u, v)); const k = 0.94 + 0.1 * Math.abs(Math.sin(u * 1.7 + v * 2.3)); return asph.map(c => c * k); };
+        for (let u = 0; u < L; u += 2) for (let b = 0; b + 1 < vs.length; b++) { const p = [[u, vs[b]], [u + 2, vs[b]], [u + 2, vs[b + 1]], [u, vs[b + 1]]]; quad(p, p.map(q => col(...q)), 0.07); }
+        // stalls 2.75 m wide along the outer edge, two thirds of them taken
+        for (let u = 1.4; u <= L - 1; u += 2.75) { quad([[u, W - 5.2], [u + 0.17, W - 5.2], [u + 0.17, W - 0.7], [u, W - 0.7]], [line, line, line, line], 0.16);
+          if (u + 2.75 > L - 1 || Q() > 0.68) continue; const F = fr(d0 + u + 1.43, 1), [x, z] = F.at(0, W - 3 + Q() * 0.3); K.carPk(x, z, F.rot + (Q() < 0.8 ? 1 : -1) * PI / 2 + (Q() - 0.5) * 0.06, vary(carC[Math.floor(Q() * carC.length)], Q, 0.12)); st.cars++; }
+        for (let u = 0; u <= L; u += 4) for (const v of [2.5, 7]) keep(fr(d0 + u, 1), 0, v, 3.4);
+        st.bays++; } }
     /* the viewpoint above the creek: a short gravel pull-out with a log rail on its outer edge */
     { const b = bay('viewpoint', 1525, -1, 14, 0, 4.6);
       if (b) { for (let a = -6; a <= 6; a += 3) { const F = fr(b.d + a, b.sd), [x, z] = F.at(0, 4.7), y = gy(x, z); put(F, 0, 4.7, y - 0.3, 0.2, 1.25, 0.2, C.woodD);
