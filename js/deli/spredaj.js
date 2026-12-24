@@ -131,7 +131,7 @@
   // ================================================================ hauba: the bonnet's top in its own material, its vents, scoops and pins
   // (in place of the stock scoop; in the bonnet's part, it opens and flies off with it)
   function hauba(K, n, m) {
-    const P = m.paint ? m.paint(K) : K.paint, X0 = m.x0, X1 = m.x1, W = m.w, up = [0, 1, 0];   // (paint: a vehicle in a colour of its own, not the player's: ZRCALNI VLAK's black tractor)
+    const P = m.paint ? m.paint(K) : K.paint, X0 = m.x0, X1 = m.x1, W = m.w, up = [0, 1, 0];   // (paint: a vehicle in a colour of its own, not the player's; none has one since the ZRCALNI VLAK's tractor took the paint, K224)
     // (top: the bonnet a loft of its own, not the main one (a truck's tilting front): its top's rows [x, wt, yt, cr] from the cowl to the nose)
     const own = (x, z) => { const R = m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), v = (k) => a[k] + (b[k] - a[k]) * t;
       return v(2) + v(3) * Math.max(0, Math.min(1, (v(1) - Math.abs(z)) / (v(1) * 0.62))); };

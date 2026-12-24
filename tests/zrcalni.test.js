@@ -1,4 +1,4 @@
-// The ZRCALNI VLAK in a race (no browser; docs/zrcalni-vlak.md, sklop d): a road train with two joints (the black cab, tank 1 on the fifth
+// The ZRCALNI VLAK in a race (no browser; docs/zrcalni-vlak.md, sklop d): a road train with two joints (the cab, tank 1 on the fifth
 // wheel, the B-dolly rigidly on tank 1, tank 2 on the dolly's fifth wheel). A field of four trains (the player on the autopilot, 3 rivals) for
 // 120 s on real tracks, in both driving physics (classic cs and nova): Bathurst (a circuit, the grid), Vršič and Caracoles (open roads, the
 // flying start). Every step: every number of a tractor and of both tanks finite; tank 1 on the tractor's fifth wheel and tank 2 on the dolly's
