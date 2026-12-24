@@ -55,5 +55,17 @@ for (const id of IDS) { const K = R.kitTry(id); if (!K || K.status !== 'ok') { n
   if (g < 12) noGlass.push(id + ' ' + g); }
 check('NOSOROG MT, SKAKAČ, TIGER and ŠKORPIJON H have glass the tint finds (the glass\'s colour within 0.05)', !noGlass.length, noGlass.join(', ') || 'all');
 
+// (a body without a kit, TAIFUN LM's: the tint alone goes on its material, every one of the 16, in the garage and in a race; no other part does)
+{ const M = C.MODELS.find(m => m.id === 'lm'), mk = () => { const m = new THREE.MeshPhongMaterial({ vertexColors: true }); m.userData.dirt = { value: 0 }; return m; };
+  const dress = (deli, mat) => D.dress({ car: { deli }, M, E: null, mat, body: null, bodyG: null, grp: null }), miss = [];
+  for (let k = 1; k <= 16; k++) { const mat = mk(), d = dress({ zatemnitev: k, barva: 5 }, mat), sh = { uniforms: {}, vertexShader: '#include <common>\n#include <begin_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>\n#include <specularmap_fragment>\n#include <emissivemap_fragment>' };
+    mat.onBeforeCompile(sh); const G = sh.uniforms.uDlG && sh.uniforms.uDlG.value;
+    if (!d || d.low !== 0 || typeof d.step !== 'function' || !G || Math.abs(G.w - T[k].a) > 1e-9 || Math.abs(G.x - T[k].c[0]) > 1e-9 || !/step\(0\.020, min\(distance/.test(sh.fragmentShader)) miss.push(k); }
+  check('TAIFUN LM (no kit): each of the 16 tints goes on its glass, not on its black parts (the glass\'s colour within 0.02)', !!M && !M.kit && !miss.length, miss.join(', ') || 'all');
+  const m0 = new THREE.MeshPhongMaterial(), k0 = m0.onBeforeCompile;
+  check('and nothing without a tint, nor on the shared material', dress({ barva: 5 }, mk()) === null && dress({ zatemnitev: 4 }, m0) === null && m0.onBeforeCompile === k0);
+  check('render.js dresses a body without a kit when it has a tint', /car\.deli && \(KE \? KE\.deli : car\.deli\.zatemnitev\)/.test(fs.readFileSync(path.join(ROOT, 'js/render.js'), 'utf8')));
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
