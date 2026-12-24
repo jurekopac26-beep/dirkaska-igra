@@ -165,20 +165,18 @@
       g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, L[0].material); m.receiveShadow = true; m.matrixAutoUpdate = false; for (const q of L) { grp.remove(q); q.geometry.dispose(); } grp.add(m); }
   }
-  function chLedge(m, st, yq, col) {   // a rock ledge (st: stations of [back top, front top, front foot, back foot, a point inside]) added to a terrain tile's mesh: top, front, underside
+  function chLedge(m, st, cols) {   // a rock ledge (st: stations of a rounded section, six points from the back of its top over the nose to the back of its underside, then a point inside; cols: the face's colour at each station) added to a terrain tile's mesh
     if (!m) return;
-    const g = m.geometry, n0 = g.attributes.position.count, P3 = [], N3 = [], C3 = [], U2 = [], S1 = [], I = [];
-    for (const [a, b, f] of [[0, 1, 1.05], [1, 2, 0.98], [2, 3, 0.66]]) {
-      const k0 = n0 + S1.length, nr = st.map(() => [0, 0, 0]);
-      for (let n = 0; n < st.length - 1; n++) {
-        const A = st[n][a], B = st[n + 1][a], E = st[n][b], q = st[n][4], u = [0, 1, 2].map(c => B[c] - A[c]), v = [0, 1, 2].map(c => E[c] - A[c]);
-        let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        const flip = N[0] * (A[0] - q[0]) + N[1] * (A[1] - (a === 2 ? yq + 2 : yq)) + N[2] * (A[2] - q[2]) < 0; if (flip) N = N.map(c => -c);
-        for (const w of [n, n + 1]) for (let c = 0; c < 3; c++) nr[w][c] += N[c];
-        const p = k0 + n * 2, t = [p, p + 2, p + 1, p + 2, p + 3, p + 1]; if (flip) t.reverse(); I.push(...t);
-      }
-      st.forEach((S, n) => { const l = Math.hypot(...nr[n]) || 1; for (const e of [a, b]) { const V = S[e]; P3.push(...V); N3.push(...nr[n].map(c => c / l)); C3.push(col[0] * f, col[1] * f, col[2] * f); U2.push(V[0] / 10, -V[2] / 10); S1.push(1); } });
+    const g = m.geometry, n0 = g.attributes.position.count, K = 6, P3 = [], N3 = [], C3 = [], U2 = [], S1 = [], I = [], F = [1.03, 1.04, 1.03, 0.97, 0.8, 0.7], nr = st.map(() => F.map(() => [0, 0, 0]));
+    // (one skin with its normals smoothed both ways: three flat strips with hard edges between them read from the chase camera as boards leaned on the face)
+    for (let n = 0; n < st.length - 1; n++) for (let a = 0; a < K - 1; a++) {
+      const A = st[n][a], B = st[n + 1][a], E = st[n][a + 1], D = st[n + 1][a + 1], u = [0, 1, 2].map(c => B[c] + D[c] - A[c] - E[c]), v = [0, 1, 2].map(c => E[c] + D[c] - A[c] - B[c]);
+      let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const flip = [0, 1, 2].reduce((o, c) => o + N[c] * (A[c] + B[c] + E[c] + D[c] - 2 * st[n][K][c] - 2 * st[n + 1][K][c]), 0) < 0; if (flip) N = N.map(c => -c);
+      for (const w of [n, n + 1]) for (const e of [a, a + 1]) for (let c = 0; c < 3; c++) nr[w][e][c] += N[c];
+      const p = n0 + n * K + a, t = [p, p + K, p + 1, p + K, p + K + 1, p + 1]; if (flip) t.reverse(); I.push(...t);
     }
+    st.forEach((S, n) => F.forEach((f, e) => { const V = S[e], q = nr[n][e], l = Math.hypot(...q) || 1; P3.push(...V); N3.push(...q.map(c => c / l)); C3.push(...cols[n].map(c => c * f)); U2.push(V[0] / 10, -V[2] / 10); S1.push(1); }));
     const add = (k, A, w) => { const o = g.attributes[k].array, r = new Float32Array(o.length + A.length); r.set(o); r.set(A, o.length); g.setAttribute(k, new THREE.BufferAttribute(r, w)); };
     add('position', P3, 3); add('normal', N3, 3); add('color', C3, 3); add('uv', U2, 2); add('steep', S1, 1);
     const o = g.index.array, r = new Uint16Array(o.length + I.length); r.set(o); r.set(I, o.length); g.setIndex(new THREE.BufferAttribute(r, 1)); g.computeBoundingSphere();
@@ -1010,15 +1008,16 @@
           let u0 = 0, made = 0;
           for (let q = 0; q < 3; q++) { const hl = L * (0.55 + RO() * 0.4), dep = (1.3 - q * 0.2) * (0.8 + RO() * 0.4), th = bedded ? 0.6 + RO() * 0.5 : 1.3 + RO() * 0.7, yq = y0 + q * (bedded ? 1.35 : 2.1) + RO() * 0.3, M = 10; u0 = clamp(u0 + (RO() < 0.5 ? -1 : 1) * L * (0.12 + RO() * 0.2), -L * 0.4, L * 0.4);
             const st = []; let ok = true;
-            for (let n = 0; n <= M && ok; n++) { const u = (n / M * 2 - 1), k = T.idx(s + u0 + u * hl), gO = (o) => chGround(T.px[k] + T.nx[k] * side * o, T.pz[k] + T.nz[k] * side * o);
-              const pr = Math.sqrt(Math.max(0, 1 - u * u * u * u)) * (0.88 + RO() * 0.24), tk = Math.min(1, 0.12 + pr), yB = yq - th * 0.5 * tk + RO() * 0.1, yT = yq + th * 0.5 * tk + RO() * 0.1; let oB = w + 4.2; while (oB < w + 30 && gO(oB) < yB) oB += 0.25; let oT = oB; while (oT < w + 34 && gO(oT) < yT) oT += 0.25;
+            for (let n = 0; n <= M && ok; n++) { const u = Math.sin((n / M - 0.5) * Math.PI), k = T.idx(s + u0 + u * hl), gO = (o) => chGround(T.px[k] + T.nx[k] * side * o, T.pz[k] + T.nz[k] * side * o);
+              const pr = Math.pow(Math.max(0, 1 - u * u), 0.7) * (0.82 + RO() * 0.36), tk = 0.25 + 0.75 * Math.min(1, pr), yB = yq - th * 0.5 * tk + RO() * 0.1, yT = yq + th * 0.5 * tk + RO() * 0.1; let oB = w + 4.2; while (oB < w + 30 && gO(oB) < yB) oB += 0.25; let oT = oB; while (oT < w + 34 && gO(oT) < yT) oT += 0.25;
               if (oB >= w + 30 || oT >= w + 34 || oT - oB > 2.4) { ok = false; break; }
-              const oF = Math.max(w + 3.75, oB - dep * pr), at3 = (o, y) => [T.px[k] + T.nx[k] * side * o, y, T.pz[k] + T.nz[k] * side * o];
-              st.push([at3(oT + 0.5, yT), at3(oF, yT - 0.06), at3(Math.min(oB, oF + 0.12 + dep * pr * 0.2), yB + 0.05), at3(oB + 0.5, yB), at3(oT + 1.5, yq)]); }
+              // (the nose slides back into the slope at both ends, so the ledge runs out into the face instead of ending in a point in the air; its top falls outwards)
+              const oF = Math.max(w + 3.75, oB + 0.35 - (dep + 0.35) * pr), h = yT - yB, dn = (1 - Math.min(1, pr)) * h * 0.75, at3 = (o, y) => [T.px[k] + T.nx[k] * side * o, y, T.pz[k] + T.nz[k] * side * o];
+              st.push([at3(oT + 0.6, yT + 0.1), at3(lerp(oF, oT, 0.5), yT - h * 0.16 - dn), at3(lerp(oF, oT, 0.12), yT - h * 0.42 - dn), at3(oF, yB + h * 0.3 - dn), at3(lerp(oF, oB, 0.3), yB), at3(oB + 0.6, yB + 0.05), at3(oT + 0.3, yq)]); }
             if (!ok) continue;
-            const mid = st[M >> 1][3], cw = chGCol(mid[0], mid[2]), cq = vary([0, 1, 2].map(c => lerp(cw[c], b0[c], 0.35)), RO, 0.04); made++;
+            const mid = st[M >> 1][5], tint = vary(b0, RO, 0.04), cq = st.map(S => { const cw = chGCol(S[0][0], S[0][2]); return [0, 1, 2].map(c => lerp(cw[c], tint[c], 0.05)); }); made++;
             // (part of the terrain tile it stands in: the face's own grit, cracks and wet look, no draw call of its own; smooth along its length)
-            if (bedded) chLedge(tileM.get(Math.floor((mid[0] - P.G.x0) / (VRC * VRT)) + ',' + Math.floor((mid[2] - P.G.z0) / (VRC * VRT))), st, yq, cq); }
+            if (bedded) chLedge(tileM.get(Math.floor((mid[0] - P.G.x0) / (VRC * VRT)) + ',' + Math.floor((mid[2] - P.G.z0) / (VRC * VRT))), st, cq); }
           if (!made) continue;
           if (bedded) nOver++; last = s; break;
         }
