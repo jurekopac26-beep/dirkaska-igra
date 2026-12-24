@@ -2545,10 +2545,12 @@ const Core = (function () {
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
     capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
-    lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
+    lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02, knW: 0.05, knT: 0.6, knA: 0.3, knM: 0.45,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
                        // same press gives the same turn: in by lag x tIn at a crawl to lagV x at 120 km/h and over (the tyres' own build-up comes on top),
                        // out by lagO x (lagOl x at a crawl), a falling ask leading as cs's does (CSK.leadOut on the ask's rate, smoothed over leadT s: the
-                       // autopilot that drives the player's car easing off the wheel is followed as in cs); the AI's is at once (its lines and gaps are tuned to that)
+                       // autopilot that drives the player's car easing off the wheel is followed as in cs); the AI's is at once (its lines and gaps are tuned to that).
+                       // A knock (the yaw rate changed from outside by over knW rad/s): for knT s the nose shows the car's own turn and its slide into the
+                       // path's (knA s x the path rate, up to knM rad), not the eased turn of the wheel
     scrub: 0.3,        // the slide scrubs the speed as cs's does (CSK.scrub; the tyres' own drag is the rest)
     stMax: 0.6,        // the wheels' most lock (rad)
     vLo: 2.5, vHi: 7,  // below vLo the car turns kinematically (parking), blended into the tyres' forces up to vHi
@@ -3228,7 +3230,7 @@ const Core = (function () {
       this.drsA = this.drsEv = this.fall = this.falls = this.fenceN = this.fenceT = this.fl = this.flat = this.flt = this.flyA = this.flyG0 = this.flyP = 0;
       this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
       this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
-      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvAn = this.nvAr = this.nvAt = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = this.nvTi = this.nvW = this.nvWd = this.nvWr = 0;
+      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvAn = this.nvAr = this.nvAt = this.nvG = this.nvH = this.nvKb = this.nvKt = this.nvP = this.nvR = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;
       this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
@@ -3344,7 +3346,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvTi = this.nvW = this.nvWd = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvKt = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -3632,7 +3634,8 @@ const Core = (function () {
       if (trk.hill && trk.hasElev) hillGround(this, trk);   // (Chapman's Peak: on a hill's foot behind the barrier line, Track.hill)
       if (this.rl) { this.xRollStep(dt); return; }
       if (this.csKc) { this.w += this.csKc * K.kick; this.csKc = 0; }   // (cs's attitude kick from the traffic, debris or the police: a turn of the yaw here)
-      if (this.nvAt === undefined) this.nvAn = this.nvAr = this.nvAt = this.nvTi = this.nvW = this.nvWd = this.nvWr = 0;
+      if (this.nvAt === undefined) { this.nvAn = this.nvAr = this.nvAt = this.nvKt = this.nvTi = this.nvW = this.nvWd = this.nvWr = 0; this.nvWo = this.w; }
+      if (!this.tl && Math.abs(this.w - this.nvWo) > K.knW) this.nvKt = K.knT;   // (the yaw rate changed from outside: a knock. Not with a semi-trailer, whose hitch turns the tractor every step)
       if (this.nvH !== this.h) { this.nvA = this.nvAn = this.nvAt = 0; this.nvAr = this.w; }   // (the heading set from outside, e.g. put back on the road: no slide carried over)
       const nA = this.nvA || 0, ch = Math.cos(this.h - nA), sh = Math.sin(this.h - nA);   // (the tyres' frame: the body turned back by its slide nA)
       const cb = Math.cos(this.h), sb = Math.sin(this.h);
@@ -3865,7 +3868,9 @@ const Core = (function () {
         nA2 = nA + (r1 - this.w) * dt; this.nvAr = r1; this.nvAn = nT;
         if (fwd && spd < K.vHi) { const f = Math.min(1, (1 - sstep(K.vLo, K.vHi, spd)) * dt / K.attLo); nLo = this.nvAt * f; this.nvAt -= nLo; this.nvAn -= nLo; } }   // (at a crawl the travel comes round to the nose, as cs's: the slide shown goes into the heading and the travel, K.attLo)
       if (SL || !grounded) { this.nvAr = this.w; this.nvAn = nA2; }
-      this.h += nA2 - nA; this.nvA = nA2 - nLo; this.nvH = this.h;
+      else if (this.nvKt > 0) { const aM = Math.max(0, K.knM + 0.2 - ab), aT = fwd ? clamp(K.knA * this.wPath, -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (knocked: for K.knT the nose goes where the knock turns the car and slides into the turn of its path, K.knA s x the path rate up to K.knM, as before; a knock is not a turn of the wheel to ease into)
+        this.nvKt -= dt; nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag); nLo = 0; this.nvAr = this.w + (nA2 - nA) / dt; this.nvAn = nA2; }
+      this.h += nA2 - nA; this.nvA = nA2 - nLo; this.nvH = this.h; this.nvWo = this.w;
       if (nLo) { const c = Math.cos(nLo), sn = Math.sin(nLo), x = this.vx; this.vx = x * c - this.vz * sn; this.vz = x * sn + this.vz * c; if (this.vAngP != null) this.vAngP += nLo; }   // (K.attLo: the travel turned to the nose, not a turn of the path the yaw is to follow)
       if (trk.hasElev || trk.ground2) {
         if (this.air) {
