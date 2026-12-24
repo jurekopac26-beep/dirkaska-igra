@@ -81,3 +81,30 @@ Slike s kamero za avtom, prej in potem:
 | 1940 m, žičnica | ![prej](../slike/pikes-faza-3/zicnica-1940m-pred.webp) | ![potem](../slike/pikes-faza-3/zicnica-1940m-po.webp) |
 | 5200 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5200m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5200m-po.webp) |
 | 5900 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5900m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5900m-po.webp) |
+
+## Demo posodobitev (24. 12. 2026, veja `proge/pikes-demo-2412`)
+
+Proga je ena od štirih za brezplačno različico, zato je bila vsa prevožena še enkrat s kamero za avtom: posnetek na 50 m (123 mest) podnevi, na 100 m v dežju, ponoči in na telefonu, pogled nazaj na 150 m in prelet proge (18 sličic). Cesta, črte, bankine, ograje, zidovi, zbiralnik, heliport, vrh in dan dirke so brez lukenj, lebdenja in predmetov na cesti. Fizika, os, višina, širina in rob trka so nespremenjeni.
+
+Popravljeno (`js/world-pikes.js`):
+
+- **Snežni zameti ob cesti nad 3900 m** (`pkSnow`): bili so sivi (hrbet 0,86/0,90/0,99, umazana stran 0,60) in so se s kamero za avtom brali kot betonski nosilci na tleh. Zdaj so beli z modrikasto senco (hrbet 0,93/0,95/1,01, stran ob cesti 0,86) in zadnji prerez se izteče v tla, namesto da se konča z ravnim čelom. Število kosov, mesta, klici risanja in oglišča so enaki (isti tok naključnih števil). Vir za videz: plužni zameti ob gorski cesti konec junija so star, uležan sneg, svetlejši od granitnega grušča; natančne barve ni v nobenem viru, zato je odtenek **ocena**.
+- **Reševalni vozili** (ob progi na obeh različicah in pri Glen Cove na asfaltu): rdeči križ na strehi je zamenjan z dvema rdečima progama. Rdeči križ je zaščiten znak.
+- **Transparenta navijačev**: »PIKES 2026« je zdaj »PIKES PEAK«, »KING OF THE HILL« je »TO THE TOP!« (brez namiga na prireditev in njen naziv).
+
+Meritev risanja, kamera za avtom, 123 mest na 50 m, suho: prej največ 154 klicev in 498 tisoč oglišč (oboje pri 3200 m), povprečno 109 in 320 tisoč; potem enako. Dež največ 142 in 458 tisoč, noč 156 in 487 tisoč, telefon 124 in 401 tisoč, pogled nazaj 157 in 539 tisoč, prelet 133 in 514 tisoč.
+
+| | prej | potem |
+|---|---|---|
+| 5200 m, zameti | ![prej](../slike/pikes-demo-2412/zameti-5200m-pred.webp) | ![potem](../slike/pikes-demo-2412/zameti-5200m-po.webp) |
+| 5500 m, zameti | ![prej](../slike/pikes-demo-2412/zameti-5500m-pred.webp) | ![potem](../slike/pikes-demo-2412/zameti-5500m-po.webp) |
+
+Kar resničnemu kraju še manjka in v tej veji ni spremenjeno:
+
+- **Teren ob cesti** (d12-pikes-teren, čaka odločitev) in z njim desno parkirišče pri Glen Cove (kartica 318).
+- **Gozdna meja po meritvah** je v odprtem #1581, ki ga v osnovi te veje ni.
+- **Melišča** pri približno 2791–3423 m in **center za obiskovalce na vrhu** (stran ceste) ostajata odprta kot zgoraj.
+- **Slika v meniju** (`assets/tracks/pikes.webp`) je stara: sredi gore ima temno liso in ne kaže sedanjega snega; nova se naredi, ko so popravki na `main`.
+- **Golden**: zaradi barve zametov je potreben `pikes` (in `pikesg`, ker je svet skupen); samo `golden.yml`.
+
+Odprta vprašanja za uporabnika (ni izvedeno): ali je navijaških šotorov, zastav in gledalcev med Glen Cove in The W's (2700–3450 m) preveč glede na pravilo »gledalcev čim manj«; ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni.
