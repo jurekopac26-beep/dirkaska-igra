@@ -13,7 +13,10 @@
      hauba: { x0, x1: the bonnet's top from the cowl to its front edge, w: its half width (its shut lines), bulge: the power bulge's length
        (options 5, 6; 0.7, a short bonnet's less: it stops before the cowl), rel: true (the louvres, bulges and stripe where KOLIBRI's are from
        its front edge, across as wide for its half width), cells: a curved top's (the louvres' panels, their frames and the stripe in that
-       many times the cells along it: they follow it; 1) }: in the bonnet's part
+       many times the cells along it: they follow it; 1), top: [[x, wt, yt, cr] ...] (a bonnet that is a loft of its own, a truck's
+       tilting front: its top's rows from the cowl to the nose, in place of the main loft's K.topY), twin: { z, k, vz, vx } (something stands
+       through the bonnet's middle, GOLJAT's blower: the scoops and bulges a pair at +-z, k times as wide; vz: the louvres' middle across
+       in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint) }: in the bonnet's part
      maska: { x, y0, lean: the face between the lamps (x at y0, leaning back lean per metre up), yc: the grille's middle, w, h: its room,
        comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts) }
      zmigavci: { front: { x, y, z, w, h, part, parts: [left, right] }, side: { x, y, z, host, hosts: [left, right] }, rear: { x, y, z, part, hosts: [left, right] }, mirror: { x, y, z, w, parts } }: the
@@ -183,16 +186,35 @@
   }
   function hauba(K, n, m) {
     if (m.hatch) return haubaHatch(K, n, m);
-    const P = K.paint, X0 = m.x0, X1 = m.x1, W = m.w, T = (x, z) => K.topY(x, z), up = [0, 1, 0];
+    const P = m.paint ? m.paint(K) : K.paint, X0 = m.x0, X1 = m.x1, W = m.w, up = [0, 1, 0];   // (paint: a vehicle in a colour of its own, not the player's: ZRCALNI VLAK's black tractor)
+    // (top: the bonnet a loft of its own, not the main one (a truck's tilting front): its top's rows [x, wt, yt, cr] from the cowl to the nose)
+    const own = (x, z) => { const R = m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), v = (k) => a[k] + (b[k] - a[k]) * t;
+      return v(2) + v(3) * Math.max(0, Math.min(1, (v(1) - Math.abs(z)) / (v(1) * 0.62))); };
+    const T = m.top ? own : (x, z) => K.topY(x, z);
+    const TW = m.twin || null;   // (twin { z, k, vz, vx }: the scoops and bulges a pair at +-z, k as wide; vz, vx: the louvres' middle across, along, clear of them)
+    const SX = m.sx != null ? m.sx : null;   // (sx, slen: the scoops, the bulges and the louvres from sx in place of the front edge, behind what lies on the top there (a start number); the scoops no longer than slen)
     const rx = (x) => m.rel ? X1 - 1.63 + x : x, rz = (z) => m.rel ? z * W / 0.645 : z;   // (rel: the louvres where KOLIBRI's are from its bonnet's front edge, across as wide for its width)
     const NC = m.cells || 1;   // (cells: a curved top's: the louvres' panels, their frames and the stripe in NC times as many cells along it, to follow it)
-    const pt = (x, z, l) => [x, T(x, z) + l, z];
+    // (tone { w, dry, line }: on a near-black bonnet the options' dark patterns a little lighter, else they are not seen: the weave's second
+    // shade, the dry carbon's two shades, the racing stripe)
+    const TN = m.tone || {}, CW = TN.w || CFW, DRY = TN.dry || [[0.12, 0.125, 0.135], [0.085, 0.088, 0.096]];
+    const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
+    const pt = (x, z, l) => [x, T(x, z) + l + L, z];
+    // (ribs [[x, z ...] ...]: the top's kinks across, rows from the back to the front, between them straight; z from the middle, 0 a ridge:
+    // a skin's cell would bridge under a ridge or a crown's edge: the skin's cells cut along them, as at the knees along x)
+    const RB = m.ribs || null;
+    const ribs = (x) => { let i = 0; while (i < RB.length - 2 && x > RB[i + 1][0]) i++; const a = RB[i], b = RB[i + 1] || a, t = b === a ? 0 : Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0])));
+      const o = []; for (let k = a.length - 1; k >= 1; k--) { const v = a[k] + (b[k] - a[k]) * t; if (v > 1e-9) o.push(-v); } for (let k = 1; k < a.length; k++) { const v = a[k] + (b[k] - a[k]) * t; o.push(v > 1e-9 ? v : 0); } return o; };
     // a skin of the bonnet's top over [xa, xb] x [za, zb] (nx by nz cells, col(i, j)), lift off the paint
     // (c2: each cell's two triangles in two shades, alternating: carbon's twill)
+    // (knees [x ...]: the top's kinks along x, a loft's sections a skin's cell would bridge under the paint: the skin cut there)
+    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => { const kn = m.knees ? m.knees.filter(k => k > xa + 1e-6 && k < xb - 1e-6) : [];
+      if (kn.length) { const c = [xa, ...kn, xb]; for (let s = 0; s + 1 < c.length; s++) top1(c[s], c[s + 1], za, zb, col, lift, Math.max(1, Math.round(nx * (c[s + 1] - c[s]) / (xb - xa))), nz, c2); }
+      else top1(xa, xb, za, zb, col, lift, nx, nz, c2); };
     // (m.bends: the x of the top's own bends inside the bonnet: the nearest line across moves onto each, the nearest ones along onto the
     // crown's edges, |z| 0.38 of the top's half width (as K.topY bends): as many cells, none of them a chord under the paint)
     const near = (a, b, n, v) => { const i = Math.round((v - a) / (b - a) * n); return i > 0 && i < n ? i : -1; };
-    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => {
+    const top1 = (xa, xb, za, zb, col, lift, nx, nz, c2) => { if (RB) return topR(xa, xb, za, zb, col, lift, nx, nz, c2);
       const Xs = Array.from({ length: nx + 1 }, (_, i) => xa + (xb - xa) * i / nx), Zs = Xs.map(() => Array.from({ length: nz + 1 }, (_, j) => za + (zb - za) * j / nz));
       if (m.bends) { for (const v of m.bends) { const i = v > xa && v < xb ? near(xa, xb, nx, v) : -1; if (i > 0) Xs[i] = v; }
         const LD = K.mainDecal(), xm = (xa + xb) / 2; for (const s of [-1, 1]) { const j = near(za, zb, nz, s * LD.prop(xm, 'wt') * 0.38); if (j > 0) Zs.forEach((Z, i) => { Z[j] = s * LD.prop(Xs[i], 'wt') * 0.38; }); } }
@@ -200,42 +222,66 @@
       const x0 = Xs[i], x1 = Xs[i + 1], A = pt(x0, Zs[i][j], lift), B = pt(x1, Zs[i + 1][j], lift), C = pt(x1, Zs[i + 1][j + 1], lift), D = pt(x0, Zs[i][j + 1], lift);
       if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
       const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
+    const topR = (xa, xb, za, zb, col, lift, nx, nz, c2) => { const ra = ribs(xa), rb = ribs(xb), keep = ra.map((v, k) => v > za + 1e-4 && v < zb - 1e-4 && rb[k] > za + 1e-4 && rb[k] < zb - 1e-4);
+      const brk = (x) => [za, ...ribs(x).filter((v, k) => keep[k]), zb], bm = brk((xa + xb) / 2), lines = [];   // (the lines across: z at x, along the kinks)
+      for (let s = 0; s + 1 < bm.length; s++) { const ns = Math.max(1, Math.round(nz * (bm[s + 1] - bm[s]) / (zb - za))); for (let j = s ? 1 : 0; j <= ns; j++) lines.push([s, j / ns]); }
+      const zl = (q, x) => { const b = brk(x); return b[q[0]] + (b[q[0] + 1] - b[q[0]]) * q[1]; };
+      for (let i = 0; i < nx; i++) for (let j = 0; j + 1 < lines.length; j++) { const x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx;
+        const A = pt(x0, zl(lines[j], x0), lift), B = pt(x1, zl(lines[j], x1), lift), C = pt(x1, zl(lines[j + 1], x1), lift), D = pt(x0, zl(lines[j + 1], x0), lift);
+        if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
+        const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
     // the whole bonnet: carbon's weave (finer on Visoki), a bare metal's in one shade
-    const panel = (c1, c2) => top(X0, X1, -W, W, c1, 0.005, K.hi ? 10 : 5, K.hi ? 8 : 4, c2);
+    // (num [xa, xb, zw, r]: a start number lying on the bonnet: the panel around its field, not over it; r: up to its disc, round,
+    // where the bonnet's top comes up to the disc's height)
+    const panel = (c1, c2) => { const NX = K.hi ? 10 : 5, NZ = K.hi ? 8 : 4, N = m.num; if (!N) return top(X0, X1, -W, W, c1, 0.005, NX, NZ, c2);
+      const nx = (a, b) => Math.max(1, Math.round(NX * (b - a) / (X1 - X0))), nz = Math.max(1, Math.round(NZ * (W - N[2]) / (2 * W)));
+      top(X0, N[0], -W, W, c1, 0.005, nx(X0, N[0]), NZ, c2); top(N[1], X1, -W, W, c1, 0.005, nx(N[1], X1), NZ, c2);
+      top(N[0], N[1], -W, -N[2], c1, 0.005, nx(N[0], N[1]), nz, c2); top(N[0], N[1], N[2], W, c1, 0.005, nx(N[0], N[1]), nz, c2);
+      if (N[3]) { const xm = (N[0] + N[1]) / 2, k = K.hi ? 24 : 16, q = (i) => { const a = i / k * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), e = Math.max(Math.abs(c), Math.abs(s));
+          return [pt(xm + N[3] * c, N[3] * s, 0.005), pt(xm + ((N[1] - N[0]) / 2 + 0.008) * c / e, (N[2] + 0.008) * s / e, 0.0042)]; };   // (its outer edge just under the panel's: no gap at the joint)
+        for (let i = 0; i < k; i++) { const [a, d] = q(i), [b, e] = q(i + 1); if (c2) { fc(K, [a, b, e], i % 2 ? c1 : c2, up); fc(K, [a, e, d], i % 2 ? c2 : c1, up); } else fc(K, [a, b, e, d], c1, up); } } };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat) => { xc = rx(xc); zc = rz(zc); wid = rz(wid); for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+      if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
+      for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
         fc(K, [pt(x + d, z - wid / 2 + 0.008, 0.009), pt(x - d, z - wid / 2 + 0.008, 0.02), pt(x - d, z + wid / 2 - 0.008, 0.02), pt(x + d, z + wid / 2 - 0.008, 0.009)], slat || col, up); }
       if (K.hi) for (const e of [-1, 1]) top(xc - len / 2, xc + len / 2, z + e * wid / 2 - 0.006, z + e * wid / 2 + 0.006, slat || col, 0.011, NC, 1); } };   // (its frame's sides)
     // a scoop (its black mouth forward, as the stock one) or a closed bulge: xf its front, len back from there, h tall, w its half width
-    const scoop = (xf, len, h, w, col, mouth) => { w = rz(w); const ring = (x, hh, ww) => { const y = T(x, 0); return [[x, y - 0.012, -ww], [x, y + hh * 0.72, -ww + 0.012], [x, y + hh, -ww + 0.05], [x, y + hh, ww - 0.05], [x, y + hh * 0.72, ww - 0.012], [x, y - 0.012, ww]]; };
+    // (twin: a pair, one either side of what stands through the bonnet's middle)
+    const scoop = (xf, len, h, w, col, mouth) => { if (SX != null) xf += SX - X1; if (m.slen) len = Math.min(len, m.slen); w = rz(w) * (TW ? TW.k : 1); for (const zc of TW ? [-TW.z, TW.z] : [0]) { const e = TW ? 0.5 : 1;
+      const ring = (x, hh, ww) => { const y = T(x, zc); return [[x, y - 0.012, zc - ww], [x, y + hh * 0.72, zc - ww + 0.012 * e], [x, y + hh, zc - ww + 0.05 * e], [x, y + hh, zc + ww - 0.05 * e], [x, y + hh * 0.72, zc + ww - 0.012 * e], [x, y - 0.012, zc + ww]]; };
       const xs = [xf, xf - len * 0.07, xf - len * 0.35, xf - len], hs = mouth ? [h, h * 1.05, h * 0.9, 0.006] : [0.004, h * 0.75, h, 0.006], wk = [1, 0.99, 0.96, 0.85];
       K.skin(xs.map((x, i) => ring(x, hs[i], w * wk[i])), col, mouth ? BP : col, col);
-      if (mouth) K.grille(xf + 0.002, T(xf, 0) + h * 0.46, 0, (w - 0.04) * 2, h * 0.62, { slats: K.hi ? 3 : 2, col: BP, slatCol: DK }); };
+      if (mouth) K.grille(xf + 0.002, T(xf, zc) + h * 0.46, zc, (w - 0.04 * e) * 2, h * 0.62, { slats: K.hi ? 3 : 2, col: BP, slatCol: DK }); } };
     // the quick-release pins at the bonnet's front corners: a chrome disc lying flat, its clip
-    const pins = (clip) => { for (const sd of [-1, 1]) { const x = X1 - 0.07, z = sd * (W - 0.1), c = pt(x, z, 0.006);
+    // (pin: their z from the middle, on a top narrower than their place; lying on its slope there, not flat)
+    const pins = (clip) => { for (const sd of [-1, 1]) { const x = X1 - 0.07, z = sd * (m.pin != null ? m.pin : W - 0.1), c = pt(x, z, 0.006);
+      if (m.pin != null) { const e = 0.01, gx = (T(x + e, z) - T(x - e, z)) / (2 * e), gz = (T(x, z + sd * 2 * e) - T(x, z)) / (sd * 2 * e), q = Math.hypot(gx, 1, gz), nn = [-gx / q, 1 / q, -gz / q];
+        disc(K, c, nn, 0.022, 8, K.chrome); disc(K, add3(c, nn, 0.002), nn, 0.009, 6, DK);
+        K.bar(add3(c, nn, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012 + L, z + sd * 0.03], 0.0035, clip, { n: 3 }); continue; }
       disc(K, c, up, 0.022, 8, K.chrome); disc(K, add3(c, up, 0.002), up, 0.009, 6, DK);
       K.bar(add3(c, up, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012, z + sd * 0.03], 0.0035, clip, { n: 3 }); } };
     // a stripe along the middle
-    const stripe = (w, col) => top(X0 + 0.02, X1 - 0.01, -rz(w), rz(w), col, 0.007, 2 * NC, 1);
+    const stripe = (w, col) => { for (const [a, b] of m.num ? [[X0 + 0.02, m.num[0]], [m.num[1], X1 - 0.01]] : [[X0 + 0.02, X1 - 0.01]]) top(a, b, -rz(w), rz(w), col, 0.007, m.num ? NC : 2 * NC, 1); };   // (num: before and behind the number's field)
     switch (n) {
       case 1: scoop(X1 - 0.12, 0.55, 0.02, 0.24, P, false); break;                                                   // jeklena, nadomestna: a low flat bulge
       case 2: vents(1.4, 0.22, 0.42, 0.18, 5, P); break;                                                              // jeklena z režami
       case 3: panel(ALB); break;                                                                                      // aluminijasta (bare)
       case 4: panel(ALB); vents(1.4, 0.22, 0.42, 0.18, 5, ALB); break;                                                 // aluminijasta z režami
       case 5: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); break;                                                    // iz steklenih vlaken: a power bulge
-      case 6: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); vents(1.38, 0.24, 0.47, 0.12, 6, P); break;                // z režami
+      case 6: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); vents(1.38, 0.24, 0.47, 0.12, 6, P, null, 1); break;                // z režami
       case 7: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); break;                                                       // z zajemalko (a tall one)
-      case 8: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); vents(1.32, 0.24, 0.47, 0.12, 6, P); break;                  // z režami in zajemalko
-      case 9: panel(CF, CFW); break;                                                                                 // karbonska
-      case 10: panel(CF, CFW); vents(1.4, 0.22, 0.42, 0.18, 5, CF); break;                                             // karbonska z režami
-      case 11: panel(CF, CFW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, CF, true); break;                                 // karbonska z zajemalko
-      case 12: panel([0.12, 0.125, 0.135], [0.085, 0.088, 0.096]); break;                                          // karbonska, suha (glossier, its weave crisper)
-      case 13: stripe(0.2, BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
+      case 8: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); vents(1.32, 0.24, 0.47, 0.12, 6, P, null, 1); break;                  // z režami in zajemalko
+      case 9: panel(CF, CW); break;                                                                                 // karbonska
+      case 10: panel(CF, CW); vents(1.4, 0.22, 0.42, 0.18, 5, CF); break;                                             // karbonska z režami
+      case 11: panel(CF, CW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, CF, true); break;                                 // karbonska z zajemalko
+      case 12: panel(DRY[0], DRY[1]); break;                                          // karbonska, suha (glossier, its weave crisper)
+      case 13: stripe(0.2, TN.line || BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
       case 14: vents(1.36, 0.3, 0.38, 0.22, 7, GR); pins(RED); break;                                             // dirkalna z režami: the big extractors
       case 15: scoop(X1 - 0.12, 0.5, 0.11, 0.27, BP, true); pins(RED); break;                                        // dirkalna z zajemalko
-      case 16: panel(CF, CFW); vents(1.3, 0.26, 0.4, 0.16, 6, CF); scoop(X1 - 0.12, 0.42, 0.09, 0.2, CF, true); pins(RED); break;   // motošport
+      case 16: panel(CF, CW); vents(1.3, 0.26, 0.4, 0.16, 6, CF, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, CF, true); pins(RED); break;   // motošport
     }
   }
 

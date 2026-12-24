@@ -25,7 +25,7 @@
        its small nose): with them fitted, none in front; behindLip: true, the front point at the nose's foot where the kit's lip goes
        (aero with a lip or a splitter in front, DELI.frontLip; PEŠČENJAK's, a strap or a hook down through it): with one fitted, none in front; tube: [xf, xr], the tow points on tube bumpers clear of the body (GOZDAR's): the
        racing arrows on the body's faces behind them at those x (null: no face behind it, no arrow), the triangular plate no taller than the tube; partF, partR: the
-       tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body)
+       tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body); arrowTop: [xa, xb], the front arrow lying on the nose's top (HUDOURNIK's nose: lower than the arrow's plate)
      lovilci_blata: { x: [front, rear], z: [in, out], y: [top, foot], part, parts }   the flaps behind the wheels (x), across (|z|), up;
                   parts [front left, front right, rear left, rear right]: each flap in its own (a car's stock flaps' parts), else all in part */
 (function () {
@@ -128,7 +128,7 @@
     const O = { 1: ['straight', CHR], 2: ['slant', CHR], 3: ['flap', CHR], 4: ['bell', CHR], 5: ['straight', BLK], 6: ['slant', STEEL], 7: ['turn', CHR], 8: ['twin', CHR],
       9: ['straight', CHR, CHR], 10: ['slant', STEEL, BLK], 11: ['bell', CHR, CHR], 12: ['turn', CHR, CF], 13: ['straight', TI], 14: ['mega', TI], 15: ['twin', TI, CF], 16: ['mega', TI, CF2] }[n];
     if (!O) return;
-    const [type, col, sh] = O, ti = col === TI, R = r + 0.007;
+    const [type, col, sh] = O, ti = col === TI, R = r + 0.004;
     K.part(m.part || 'body', () => { for (const sd of [-1, 1]) { const z = sd * S.zs, x = S.x, P = (y, dx, dz) => [x + (dx || 0), y, z + (dz || 0)];
       const tube = (a, b, ra, rb, c) => { K.cyl(a, b, ra, c || col, { n: 8, r2: rb, capA: null, capB: HOLE }); };
       if (type === 'straight') tube(P(y0), P(y0 + 0.17), R, R);
@@ -316,7 +316,12 @@
       for (const sd of [-1, 1]) faceOut(K, Array.from({ length: q }, (_, i) => { const a = i / q * Math.PI * 2; return [x + d * (l - 0.012) + Math.cos(a) * 0.01, y + Math.sin(a) * 0.01, z + sd * 0.0065]; }), HOLE, [0, 0, sd]); };
     // the racing rules' arrow: a yellow triangle on the face over the tow point, pointing down; a white sticker behind it (sticker)
     const lampsF = m.underLamps && K.fitted && DELI.noseLamps && DELI.noseLamps(K.fitted.relijske_luci);   // (underLamps: none in front with them)
-    const arrow = (x0, y, z, d, sticker) => { if (d > 0 && lampsF) return; const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return; if (sticker) K.rect(x + d * 0.002, y + 0.075, z, 0.1, 0.065, WHT, { dir: d > 0 ? 'x' : '-x' });
+    const arrow = (x0, y, z, d, sticker) => { if (d > 0 && lampsF) return;
+      // (arrowTop [xa, xb]: a nose lower than the arrow over its tow point: the front arrow lying on the nose's top, from xa pointing forward to xb, either side of its ridge)
+      if (d > 0 && m.arrowTop) { const [xa, xb] = m.arrowTop, Y = (x, zz, l) => [x, K.topY(x, zz) + l, zz];
+        for (const sd of [-1, 1]) { if (sticker) faceOut(K, [Y(xa - 0.012, 0, 0.003), Y(xb + 0.012, 0, 0.003), Y(xb + 0.012, sd * 0.04, 0.003), Y(xa - 0.012, sd * 0.04, 0.003)], WHT, [0, 1, 0]);
+          faceOut(K, [Y(xb, 0, 0.005), Y(xa, 0, 0.005), Y(xa, sd * 0.03, 0.005)], YEL, [0, 1, 0]); } return; }
+      const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return; if (sticker) K.rect(x + d * 0.002, y + 0.075, z, 0.1, 0.065, WHT, { dir: d > 0 ? 'x' : '-x' });
       faceOut(K, [[x + d * 0.003, y + 0.05, z], [x + d * 0.003, y + 0.1, z - 0.035], [x + d * 0.003, y + 0.1, z + 0.035]], YEL, [d, 0, 0]); };
     const ORA = [0.95, 0.4, 0.06], BLU = [0.12, 0.3, 0.85], ANO = [0.85, 0.12, 0.1];
     switch (n) {
@@ -340,6 +345,7 @@
   }
 
   // ================================================================ lovilci_blata: the flaps behind the wheels (the rear ones; 11 .. 16 all four)
+  // (zF, yF: the front flaps' own place across and heights, none: the rear's z, y; HROŠČ's short wings end low behind the front wheels, high behind the rear)
   function lovilciBlata(K, n, m, M) {
     const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.aero;
     const xF = DELI.skirts && DELI.skirts(K.fitted.aero) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the aero kit's skirts)
@@ -348,7 +354,7 @@
     K.part(m.part || 'body', () => {
       for (const [ax, x] of [[0, xF], [1, m.x[1]]]) { if (ax === 0 && !all) continue;
         for (const sd of [-1, 1]) fp(ax, sd, () => {
-          const z0 = m.z[0], z1 = m.z[1], top = m.y[0], foot = m.y[1], zc = sd * (z0 + z1) / 2, wz = z1 - z0, F = x - 0.006, o = { dir: '-x' };
+          const Z = ax === 0 && m.zF || m.z, Y = ax === 0 && m.yF || m.y, z0 = Z[0], z1 = Z[1], top = Y[0], foot = Y[1], zc = sd * (z0 + z1) / 2, wz = z1 - z0, F = x - 0.006, o = { dir: '-x' };
           // the flap: a slab th thick, its foot at f (the rally ones lower), across wd; a band on its back (v0..v1 up from its foot)
           const flap = (col, th, f, wd) => K.box(x, f, zc, th, top - f, wd || wz, 0, col, col, false);
           const band = (col, v0, v1, f, th) => K.rect(x - (th || 0.008) / 2 - 0.001, f + (v0 + v1) / 2, zc, wz - 0.012, v1 - v0, col, o);

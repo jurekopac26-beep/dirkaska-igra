@@ -45,20 +45,24 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zarometi: { x: 2.465, y0: 1.84, lean: 0, zc: 0.84, yc: 1.84, s: 0.9, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
       // (sklop 2, js/deli/spredaj.js) no kit round the foot (aero: the body rides 1.3 m up on the tube chassis, its bumpers chrome bars,
-      // the tyres out past the sides under the flares: no lip, splitter, skirt or diffuser to sit on) and no bonnet top (hauba: the
-      // blower's stack stands through its middle, every option's bulge and scoop along the middle would run into it); the grille's face
+      // the tyres out past the sides under the flares: no lip, splitter, skirt or diffuser to sit on); the bonnet's top round the
+      // blower's stack (hauba.twin: the bulges and scoops a pair, one either side of the stack, the louvres outside them); the grille's face
       // between the head lamps (in place of the stock one), the indicators in place of the stock ones under the lamps, the repeaters on
-      // the front fenders over the flares (under the flames), the rear's on the rear bumper (no mirrors: none on them); the rally lamps on
+      // the front fenders over the flares (under the flames), the rear's on the rear bumper (the garage's mirrors on the doors: ogledala; none stock); the rally lamps on
       // the front bumper, in front of the grille (their tube's feet on the bumper's top), a bar in the bumper's face, on the roof's front
       // edge, a pod on the nose over the grille
+      hauba: { x0: 0.99, x1: 2.44, w: 0.86, rel: true, bulge: 0.5, cells: 2, knees: [1.72, 2.365], twin: { z: 0.42, k: 0.5, vz: 0.75 } },   // (knees: the loft's sections over the axle and at the arch's front end)
       maska: { x: 2.462, y0: 1.84, lean: 0, yc: 1.84, w: 1.18, h: 0.36, comb: 2 },
       zmigavci: { front: { x: 2.463, y: 1.64, z: 0.84, w: 0.3, h: 0.06, part: 'body' }, side: { x: 2.2, y: 1.83, z: 1.145, host: 'body' }, rear: { x: -2.52, y: 1.43, z: 0.8, part: 'bumperR' } },
       relijske_luci: { bumper: [2.514, 1.43, 0.5], nose: [2.462, 1.84], foot: 1.56, intake: [2.52, 1.455, 1.2, 0.05], roof: [0.37, 0.6], pod: [2.476, 1.62, 2.08, 0.62], part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps in the place of the stock ones with their black surrounds (each in its room on the tailgate), a
       // bar across the tailgate between them over the name; no exhaust (auspuh: the stock one is the blower V8's open headers up through
-      // the front fenders, a tail pipe would hang in the open tube chassis among the rear axle's links), no boot lid (prtljaznik: the
-      // pickup's open bed) and no mudflaps (lovilci_blata: the tyres stand out past the sides under the flares); the tow points on the
+      // the front fenders, a tail pipe would hang in the open tube chassis among the rear axle's links), the lid a panel on the bed's tailgate (prtljaznik: the
+      // pickup's open bed has no boot lid) and no mudflaps (lovilci_blata: the tyres stand out past the sides under the flares); the tow points on the
       // bumpers' faces
+      // (the garage's tailgate panel on the bed's tailgate, between the lamps: face; the door mirrors on the doors' sills at the windows' front corners)
+      prtljaznik: { x: [-2.5, -2.46], w: 0.8, face: [-2.5, 1.58, 1.78], part: 'tailgate' },   // (under the name, not over it)
+      ogledala: { x: 0.86, y: 2.33, z: 1.225, w: 0.09, h: 0.16, d: 0.14, z0: 1.137, parts: ['doorL', 'doorR'] },
       zadnje_luci: { x: -2.482, zc: 0.94, yc: 1.98, w: 0.14, h: 0.3, s: 1.4, shape: [[-0.11, -0.21], [0.11, -0.21], [0.11, 0.21], [-0.11, 0.21]], hosts: ['tailL', 'tailR'], bar: { x: -2.5, y: 2.13, w: 0.82, part: 'tailgate' } },
       vlecne_kljuke: { f: [2.52, 1.43, 0.75], r: [-2.52, 1.43, 0.5] },
       // (js/deli/streha.js) the sunroof on the cab's short roof (its rear end clear of the wing), the roof scoop at its front (back: the
@@ -69,7 +73,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       stresna_zajemalka: { x: 0.32, z: 0, back: -0.22, part: 'body' },
       antena: { x: 0.0, z: 0.62, fin: [-0.07, -0.62], side: true, lane: true, front: [0.22, 0.66], whip: 0.3, part: 'body' },
       zaluzije: { x0: -0.457, y0: 2.48, x1: -0.457, y1: 2.92, w: 0.68, part: 'body' },
-      // (js/deli/bok.js) no mirrors (ogledala: none stock); the doors' skins under their open windows (the window nets and the light
+      // (js/deli/bok.js) the mirrors on the doors' sills (ogledala: none stock); the doors' skins under their open windows (the window nets and the light
       // glass in them, 9 mm nearer the window's face: netIn), the handles; the brakes behind the monster rims, the nuts on them
       vrata: { x: [-0.27, 0.938], y: [1.39, 2.2], handle: [-0.16, 2.2, 1.137, 0.18, 0.04], win: [[-0.27, 0.06], [0.92, 0.06], [0.92, 0.88], [-0.27, 0.88]], rub: 1.55, crease: [1.5, 1.6], netIn: 0.009 },
       zavore: { s: 1 }, matice: { k: 8, r: 0.24 },
@@ -177,6 +181,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             (k, e) => e === 1 ? [0.82, 0.83, 0.86] : ALU, ALU, B);
         });
         K.rect(1.72, 2.256, 0, 0.6, 0.44, B, { dir: 'y', part: 'hood' });
+        K.part('hood', () => K.deli('hauba', () => {}));   // (the garage's bonnet top round the stack: mounts.hauba; none stock)
         K.part('body', () => K.deli('krilo', () => {}));   // (the garage's wing on the cab roof's rear edge: mounts.krilo; none stock)
         K.part('body', () => { for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const x = 1.36 + i * 0.15;   // the headers: four open pipes a side up through the fender's top (zoomies)
           K.cyl([x, 2.12, sd * 1.06], [x - 0.08, 2.44, sd * 1.12], 0.04, CH, { n: 4, capA: null, capB: [0.04, 0.04, 0.045] }); } });
@@ -217,7 +222,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperR', () => K.box(-2.485, 1.3, 0, 0.07, 0.26, 2.26, 0, CH), { hinge: [[-2.45, 1.4, -1.0], [-2.45, 1.4, 1.0]] });
         // (the garage's parts with none stock: the rally lamps, the tow points, the roof's sunroof and scoop, the aerials, the louvres on
         // the rear window, the stripes, the decals, the sun strip, the fuel cap, the calipers; their places: mounts)
-        for (const id of ['relijske_luci', 'vlecne_kljuke']) K.deli(id, () => {});
+        for (const id of ['relijske_luci', 'vlecne_kljuke', 'ogledala']) K.deli(id, () => {});
+        K.part('tailgate', () => K.deli('prtljaznik', () => {}));
         K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
         for (const id of ['antena', 'zaluzije', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- the front flares (the fenders stay with the body) ----

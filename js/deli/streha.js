@@ -56,7 +56,7 @@
     const quad = (x0, x1, z0, z1, l0, l1, col) => face(K, [[x0, ty(x0) + l0, z0], [x1, ty(x1) + (l1 == null ? l0 : l1), z0], [x1, ty(x1) + (l1 == null ? l0 : l1), z1], [x0, ty(x0) + l0, z1]], col, [0, 1, 0]);
     K.part(m.part || 'body', () => { for (const [x0, x1, z0, z1] of panes) { const e = 0.014;
       quad(x0, x1, z0, z1, 0.0125, null, RUB);
-      if (cat === 1) { const up = 0.022; quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0125 + up, 0.0155, glass);   // (tilted: the rear edge up, its sides and back closed)
+      if (cat === 1) { const up = 0.014; quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0125 + up, 0.0155, glass);   // (tilted: the rear edge up, its sides and back closed)
         for (const z of [z0 + e, z1 - e]) face(K, [[x0 + e, ty(x0 + e) + 0.0125, z], [x1 - e, ty(x1 - e) + 0.0125, z], [x0 + e, ty(x0 + e) + 0.0125 + up, z]], RUB, [0, 0, z > (z0 + z1) / 2 ? 1 : -1]);
         face(K, [[x0 + e, ty(x0 + e) + 0.0125, z0 + e], [x0 + e, ty(x0 + e) + 0.0125 + up, z0 + e], [x0 + e, ty(x0 + e) + 0.0125 + up, z1 - e], [x0 + e, ty(x0 + e) + 0.0125, z1 - e]], HOLE, [-1, 0, 0]);
       } else if (cat === 2) { const xm = x0 + (x1 - x0) * 0.45; quad(xm, x1 - e, z0 + e, z1 - e, 0.0155, null, HOLE); quad(x0 + e, xm + 0.02, z0 + e, z1 - e, 0.0185, null, glass); }   // (slid back, open ahead of it)
@@ -133,7 +133,7 @@
   function zajemalkaSnorkel(K, n, m) {
     const S = m.snorkel, x = S.x, z = S.z, r = S.r, [y0, y1] = S.y, k = (n - 1) % 4, cat = (n - 1) >> 2, P = K.paint, col = [MAT, P, CF, P][cat], hc = [BLK, cat === 1 ? WHT : BLK, CF2, K.shade(P, 0.85)][cat];
     K.part(m.part || 'body', () => {
-      if (cat === 3) { K.box(x, y0, z, 0.1, y1 - y0, 0.2, 0, col, K.shade(col, 1.08)); for (let i = 0; i < 3; i++) K.rect(x - 0.052, y0 + 0.3 + i * (y1 - y0 - 0.6) / 2, z, 0.14, 0.02, K.shade(col, 0.6), { dir: '-x' }); }
+      if (cat === 3) { K.box(x, y0, z, 0.124, y1 - y0, 0.2, 0, col, K.shade(col, 1.08)); for (let i = 0; i < 3; i++) K.rect(x - 0.064, y0 + 0.3 + i * (y1 - y0 - 0.6) / 2, z, 0.14, 0.02, K.shade(col, 0.6), { dir: '-x' }); }
       else if (cat === 2) for (let i = 0; i < 6; i++) K.cyl([x, y0 + (y1 - y0) * i / 6, z], [x, y0 + (y1 - y0) * (i + 1) / 6, z], r, i % 2 ? CF : CF2, { n: 8, capA: i ? null : CF, capB: null });
       else K.cyl([x, y0, z], [x, y1, z], r, col, { n: 8, capB: null });
       if (cat < 3) for (const y of [y0 + 0.25, (y0 + y1) / 2 - 0.1, 2.5]) K.box(x + 0.012, y, z, r * 2 + 0.03, 0.03, r * 2 + 0.024, 0, cat === 1 ? AL : BLK);   // (the clamps to the cab's wall)
@@ -207,6 +207,28 @@
     const puck = (x, z, r, h, col) => { const y = TY(x, z), q = DELI.seg(K, 12);
       K.cyl([x, y - 0.003, z], [x, y + h * 0.6, z], r, col, { n: q, r2: r * 0.92, capA: null, capB: null });
       K.cyl([x, y + h * 0.6, z], [x, y + h, z], r * 0.92, col, { n: q, r2: r * 0.55, capA: null, capB: col }); };
+    // rods: a car with no roof for a fin (MEDVED's rack and tent over it; its aerial on the front wing by the cowl, at x, z): every option
+    // a rod there, by its name: its length, its rake, its thickness, its colour, its tip (the fins: stubs)
+    if (m.rods) { const x = m.x, z = m.z, ST = [0.55, 0.56, 0.6], G = [0.2, 0.21, 0.23];
+      switch (n) {
+        case 1: rod(x, z, 0.4, 14, 0.0065, 0.0045, BLK, BLK); break;
+        case 2: rod(x, z, 0.11, 14, 0.006, 0.005, BLK, K.chrome, K.chrome); break;
+        case 3: rod(x, z, 0.16, 14, 0.007, 0.006, CF2, CF); break;
+        case 4: rod(x, z, 0.62, 10, 0.0028, 0.002, ST, BLK, RED); break;
+        case 5: rod(x, z, 0.3, 18, 0.004, 0.003, BLK, BLK); break;
+        case 6: rod(x, z, 0.09, 30, 0.01, 0.005, P, P); break;
+        case 7: rod(x, z, 0.13, 30, 0.007, 0.004, K.chrome, K.chrome); break;
+        case 8: rod(x, z, 0.075, 30, 0.012, 0.007, CF2, CF); break;
+        case 9: rod(x, z, 0.1, 30, 0.01, 0.005, BLK, DK); rod(x - 0.05, z, 0.24, 20, 0.0025, 0.002, BLK, BLK); break;
+        case 10: rod(x, z, 0.1, 30, 0.009, 0.005, G, G); rod(x - 0.06, z, 0.08, 30, 0.008, 0.005, G, G); break;
+        case 11: rod(x, z, 0.19, 30, 0.011, 0.005, CF2, DK); break;
+        case 12: rod(x, z, 0.1, 30, 0.01, 0.006, BLK, DK, K.chrome); break;
+        case 13: rod(x, z, 0.12, 30, 0.009, 0.005, BLK, BLK); break;
+        case 14: rod(x, z, 0.12, 30, 0.009, 0.005, P, P, P); break;
+        case 15: rod(x, z, 0.15, 30, 0.008, 0.004, CF, CF2, CF2); break;
+        case 16: rod(x, z, 0.72, 8, 0.003, 0.002, ST, AL, WRAP); break;
+      }
+      return; }
     const wg = K.fitted.krilo, FX = m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)
     switch (n) {
       case 1: rod(m.x, m.z, 0.4, wg ? 25 : 72, 0.0065, 0.0045, BLK, BLK); break;                                        // (rubber: thick, black, raked back)

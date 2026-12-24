@@ -71,8 +71,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       auspuh: { x: -2.25, y: 0.26, z: 0.55, r: 0.045, len: 0.16, part: 'body', drum: 0.412, pipe: 0.442, valve: true, hang: 0.636 },
       vlecne_kljuke: { f: [2.4, 0.5, 0.42], r: [-2.26, 0.5, 0.45] },
       lovilci_blata: { x: [1.03, -1.8], z: [0.715, 0.985], y: [0.44, 0.1], part: 'body' },
-      // (js/deli/streha.js) no sunroof, roof scoop or aerial: the rack over the whole roof; the louvres over the tailgate's window between
+      // (js/deli/streha.js) no sunroof or roof scoop: the rack over the whole roof; the aerial on the left front wing by the cowl (the
+      // snorkel on the right one), every option a rod there (rods: no roof for a fin); the louvres over the tailgate's window between
       // the ladder's rails (the rear wiper goes with them)
+      antena: { x: 1.2, z: -0.87, rods: true, part: 'fenderL' },
       zaluzije: { x0: -2.163, y0: 1.47, x1: -2.163, y1: 1.73, w: 0.43, part: 'tailgate' },
       // (js/deli/bok.js) the mirrors where the stock ones are; the doors' skins over both doors (one part a side), the front door's glass
       // from the B-pillar to the A-pillar's foot (the quarter-light under the windscreen's edge: the band's decals off its long triangles), its handle (the rear door's stays), the rubbing strip on its own height (the stock one
@@ -436,6 +438,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // (none stock: the garage's exhaust, tow points, kit, stripes, decals, sun strip and calipers where mounts has them; the hidden parts)
         for (const id of ['auspuh', 'vlecne_kljuke', 'aero', 'crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
+        K.part('fenderL', () => K.deli('antena', () => {}));   // (the garage's aerial on the left front wing: none stock)
       },
     },
   });
