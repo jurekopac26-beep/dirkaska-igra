@@ -110,6 +110,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         LD.band([[-0.11, 0], [0.01, 0], [0.01, 0.98], [-0.11, 0.98]], B, null, 0.009);                  // the B-pillar (split at the doors' edge)
         LD.band([[-1.62, 0], [XC, 0], [XC, 1], [-1.62, 1]], B, null, 0.009);                            // the C-pillar's edges: each window in its own frame,
         LD.band([[XQ, 0], [-1.42, 0], [-1.42, 1], [XQ, 1]], B, null, 0.009);                            // the pillar between them in paint: it stays when the panes break
+        LD.band([[-1.08, 0], [-1.02, 0], [-1.02, 0.98], [-1.08, 0.98]], B, null, 0.009);                // the frame between the sliding door's glass and the window behind it (they break apart)
         LD.band([[-2.24, 0], [-2.17, 0], [-2.17, 1], [-2.24, 1]], B, null, 0.009);                      // the D-pillar (black)
         LD.band([[0.8, 0.88], [1.0, 0.04], [1.0, 1], [0.75, 1]], P, null, 0.01);                        // the A-pillar (paint, over the glass's edge)
         // ---- the roof's beads (the drip rail's moulding, down the A-pillar to the cowl) and the cowl's scuttle ----
