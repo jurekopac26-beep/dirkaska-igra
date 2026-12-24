@@ -17,6 +17,7 @@
      empty (hashed by the place); marshals, crews and photographers stay. Every caller goes on as if the fan stood there and the random numbers are
      drawn as before, so the spectators elsewhere are the same (rocks and tufts may take the room of the rows left out). */
   let pkSkip = false;
+  const PK_VRH = 63;   // (spectators at the paved road's summit: as many as stood there in the rows)
   let PK_REDKO = false;   // (set for the build under way, below)
   const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
   const crowdPut = (C, x, y, z, fx, fz, o, row) => !PK_REDKO ? crowdPut0(C, x, y, z, fx, fz, o, row) : pkSkip || ((!o || (!o.staff && o.flag !== 0)) && pkRedko(x, z)) ? true : crowdPut0(C, x, y, z, fx, fz, o, row);   // (true: the caller goes on as if the fan stood there, so nothing else moves)
@@ -263,6 +264,14 @@
     float pkB = pkK2.b * 0.6 + pkK1.b * 0.4, pkOn = ( 1.0 - pkSc ) * ( 1.0 - pkSt );
     float pkSn = smoothstep( 0.46, 0.64, min( vColor.r, min( vColor.g, vColor.b ) ) );
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.7, 0.62, 0.52 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
+    // the forest floor: a brown carpet of needles, patches of pale dry grass and of green (moss, juniper mats, grouse whortleberry) between them, and bare light gravel where it wore through
+    float pkFl = smoothstep( 0.35, 0.8, vCover.y ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.85 * smoothstep( 0.2, 0.6, vCover.x ) );
+    vec4 pkK3 = texture2D( pkRub, vUv * mat2( 0.13, 0.08, -0.08, 0.13 ) + 0.61 );
+    float pkGv = pkK3.b * 0.62 + pkK2.b * 0.38, pkFi = 0.86 + 0.28 * texture2D( map, vUv * 3.1 ).r * pkK1.r;
+    vec3 pkFc = mix( vec3( 0.9, 0.8, 0.7 ), vec3( 1.2, 1.15, 0.94 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
+    pkFc = mix( pkFc, vec3( 0.72, 0.9, 0.62 ), smoothstep( 0.44, 0.34, pkGv + ( pkK1.r - 0.7 ) * 0.25 ) * 0.85 );
+    pkFc = mix( pkFc, vec3( 1.42, 1.34, 1.24 ), smoothstep( 0.6, 0.72, pkK2.b * 0.5 + pkK1.b * 0.5 ) * 0.6 );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
       diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.764, 0.722, 0.738 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( vColor, vec3( 0.05 ) ) );
@@ -338,7 +347,7 @@
         '  }',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => lit ? 'pkGround6' : 'pkGround2';
+    m.customProgramCacheKey = () => lit ? 'pkGround7' : 'pkGround2';
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -357,6 +366,17 @@
     x.fillStyle = '#1d4f9a'; x.fillRect(0, 896, 1024, 128); txt('VZPON NA PIKES PEAK', 512, 964, 84, '#fff', 960);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (pkATex = t);
   }
+  function pkCrown(g, x, y, z, rh, rv, col, H, n, sn) {   // (near the road on Pikes Peak) a crown of n overlapping tufts round (x, y, z), each its own size and shade; the light falls on them as on one crown (normals from its middle)
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, el = 1 - 2 * u, ro = Math.sqrt(1 - el * el), a = i * 2.39996 + H() * 0.9, d = 0.52 + H() * 0.26;
+      const cx = x + Math.cos(a) * ro * rh * d, cy = y + el * rv * 0.68, cz = z + Math.sin(a) * ro * rh * d, r = rh * (0.33 + H() * 0.18), rt = Math.min(r * 1.05, rv * 0.5), v = 0.84 + H() * 0.3 + el * 0.1, c = [col[0] * v, col[1] * v, col[2] * v];
+      const nr = (p) => { const X = (p[0] - x) / rh, Y = (p[1] - y) / rv + 0.25, Z = (p[2] - z) / rh, l = Math.hypot(X, Y, Z) || 1; return [X / l, Y / l, Z / l]; };
+      const ct = [lerp(c[0] * 1.25, 0.9, sn), lerp(c[1] * 1.25, 0.93, sn), lerp(c[2] * 1.25, 0.98, sn)], cb = [c[0] * 0.52, c[1] * 0.52, c[2] * 0.52], A = H() * TAU, inn = [cx, cy, cz];
+      const T1 = [cx + (H() - 0.5) * r * 0.5, cy + rt, cz + (H() - 0.5) * r * 0.5], B1 = [cx, cy - rt * 0.8, cz], ps = [];
+      for (let k = 0; k < 5; k++) { const e = A + k / 5 * TAU, w = r * (0.78 + H() * 0.44); ps.push([cx + Math.cos(e) * w, cy + (H() - 0.5) * rt * 0.7, cz + Math.sin(e) * w]); }
+      for (let k = 0; k < 5; k++) { const p = ps[k], q = ps[(k + 1) % 5]; g.triON(p, T1, q, nr(p), nr(T1), nr(q), inn, c, ct, c); g.triON(p, q, B1, nr(p), nr(q), nr(B1), inn, c, c, cb); }
+    }
+  }
   function pkPine(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
     // sp (species; always the same 4 draws from R, the rest hashed from where it stands): 1 Engelmann spruce (narrow, pointed, dark blue-green), 2 Douglas fir (fuller),
     // 3 limber pine (rounder, lighter), 4 a dead grey snag, 5 krummholz (wind-stunted flag tree at the treeline: the branches stream east, away from the west wind)
@@ -370,6 +390,19 @@
       for (let i = 0; i < sides; i++) { const a0 = rot + i / sides * TAU, a1 = rot + (i + 1) / sides * TAU, am = (a0 + a1) / 2, cx1 = Math.cos(am) * nh, cz1 = Math.sin(am) * nh, l = Math.hypot(cx1 * 0.45, 0.9, cz1 * 0.45), fn = [cx1, ny, cz1];
         g.triON([cx + Math.cos(a0) * r, cy, cz + Math.sin(a0) * r], apex, [cx + Math.cos(a1) * r, cy, cz + Math.sin(a1) * r], fn, [cx1 * 0.45 / l, 0.9 / l, cz1 * 0.45 / l], fn, inn, cb, ct, cb); }
     };
+    // (Pikes Peak on asphalt, within 30 m of the road) a conifer of drooping boughs: whorls of 7-9 branches, light tips and dark gaps between them, instead of three smooth cones
+    const boughs = (rr, lo, n, c, H, ph) => {
+      const top = y + h * 1.02, m = 7 + Math.floor(H() * 3);
+      for (let i = 0; i < n; i++) {
+        const f = i / n, yb = y + h * (lo + (0.97 - lo) * Math.pow(f, 0.92)), rb = rr * (Math.pow(1 - f, 0.8) + 0.05) * (0.88 + H() * 0.24), ap = i === n - 1 ? top : Math.min(top, yb + h * (0.3 - 0.1 * f)), k = i > n - 3 ? m - 2 : m;
+        const ox = (H() - 0.5) * rb * 0.16, oz = (H() - 0.5) * rb * 0.16, a0 = ph + H() * TAU, apex = [x, ap, z], v = 0.9 + H() * 0.2, cd = tnv(c, 0.5 * v), cm = tnv(c, 0.74 * v), cl = snw([c[0] * 1.42 * v, c[1] * 1.36 * v, c[2] * 1.22 * v], 1), ps = [];
+        for (let q = 0; q < k * 2; q++) { const tip = !(q & 1), a = a0 + (q + (H() - 0.5) * 0.5) / (k * 2) * TAU, w = rb * (tip ? 0.86 + H() * 0.34 : 0.5 + H() * 0.14), cs = Math.cos(a), sn1 = Math.sin(a);
+          ps.push([[x + ox + cs * w, yb + (tip ? -rb * (0.12 + H() * 0.2) : (ap - yb) * 0.2), z + oz + sn1 * w], tip ? [cs * 0.42, 0.9, sn1 * 0.42] : [cs * 0.86, 0.5, sn1 * 0.86], tip ? cl : cd]); }
+        const inn = [x, yb + (ap - yb) * 0.3, z], mid = (yb + ap) / 2;
+        for (let q = 0; q < k * 2; q++) { const p = ps[q], e = ps[(q + 1) % (k * 2)], am = a0 + (q + 0.5) / (k * 2) * TAU; g.triON(p[0], apex, e[0], p[1], [Math.cos(am) * 0.82, 0.57, Math.sin(am) * 0.82], e[1], inn, p[2], cm, e[2]); }
+      }
+    };
+    const tnv = (c, k) => [c[0] * k, c[1] * k, c[2] * k], bgh = PK_REDKO && !far;
     if (sp) {
       const rot = R() * TAU, r0 = h * (0.24 + R() * 0.05), v1 = vary([1, 1, 1], R, 0.08), v2 = vary([1, 1, 1], R, 0.08), H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 4099);
       const tn = (c, a, b, d) => [c[0] * a, c[1] * b, c[2] * d], lit = (c) => [c[0] * 1.3, c[1] * 1.28, c[2] * 1.2], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], bark = [0.3, 0.21, 0.14];
@@ -384,6 +417,7 @@
         if (far === 3) { tier(g, x, y + h * 0.1, z, rr * 0.95, h * 0.9, 6, c, lit(c), rot); return; }
         if (far === 2) { tier(g, x, y + h * 0.1, z, rr, h * 0.5, 6, c, lit(c), rot); tier(g, x, y + h * 0.4, z, rr * 0.62, h * 0.6, 5, tn(c, v1[0], v1[0], v1[0]), lit(c), rot + 0.5); return; }
         if (!far) tier(g, x, y - 0.3, z, h * 0.025 + 0.1, h * 0.3, 3, bark, null, rot);
+        if (bgh) { boughs(rr * 1.12, 0.07, 6, sh(c, v1[0]), H, rot); return; }
         tier(g, x, y + h * 0.08, z, rr, h * 0.38, 6, c, lit(c), rot);
         tier(g, x, y + h * 0.3, z, rr * 0.78, h * 0.36, 6, sh(c, v1[0]), lit(c), rot + 0.5);
         tier(g, x, y + h * 0.5, z, rr * 0.52, h * 0.5, 5, sh(c, v2[0]), lit(c), rot + 1); return;
@@ -393,12 +427,14 @@
         if (far === 3) { tier(g, x, y + h * 0.12, z, rr * 0.92, h * 0.88, 6, c, lit(c), rot); return; }
         if (far === 2) { tier(g, x, y + h * 0.12, z, rr, h * 0.48, 6, c, lit(c), rot); tier(g, x, y + h * 0.4, z, rr * 0.68, h * 0.6, 6, sh(c, v1[0]), lit(c), rot + 0.5); return; }
         if (!far) tier(g, x, y - 0.3, z, h * 0.03 + 0.14, h * 0.3, 3, bark, null, rot);
+        if (bgh) { boughs(rr * 1.05, 0.11, 6, sh(c, v1[0]), H, rot); return; }
         tier(g, x, y + h * 0.1, z, rr, h * 0.44, 6, sh(c, 0.92), lit(c), rot);
         tier(g, x, y + h * 0.34, z, rr * 0.8, h * 0.4, 6, sh(c, v1[0]), lit(c), rot + 0.5);
         tier(g, x, y + h * 0.56, z, rr * 0.54, h * 0.44, 5, sh(c, v2[0] * 1.04), lit(c), rot + 1); return;
       }
       if (sp === 3) {   // limber pine: a rounded, lighter crown on a longer bare trunk (a bicone), often a side lobe
         const c = tn(col, 1.45, 1.22, 1.15), rr = r0 * 1.02, yc = y + h * 0.5;
+        if (bgh) { tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.75, 3, [0.36, 0.3, 0.24], null, rot); pkCrown(g, x, y + h * 0.62, z, rr * 1.02, h * 0.36, c, H, 13, sn); return; }
         tier(g, x, yc, z, rr, h * 0.48, 6, sh(c, v1[0]), lit(c), rot);
         if (far === 3) return;
         tier(g, x, yc, z, rr, -h * 0.26, 6, sh(c, 0.72), null, rot);
@@ -430,6 +466,7 @@
     if (far === 3) { tier(g, x, y + h * 0.13, z, rr * 0.9, h * 0.87, 6, col, ct, rot); vary(col, R, 0.08); vary(col, R, 0.08); return; }   // (3: one cone, 18 vertices, deep in the haze)
     if (far === 2) { tier(g, x, y + h * 0.13, z, rr, h * 0.47, 6, col, ct, rot); tier(g, x, y + h * 0.42, z, rr * 0.64, h * 0.58, 5, vary(col, R, 0.08), ct, rot + 0.5); vary(col, R, 0.08); return; }
     if (!far) tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.3, 3, [0.3, 0.21, 0.14], null, rot);
+    if (bgh) { vary(col, R, 0.08); vary(col, R, 0.08); boughs(rr, 0.12, 6, col, rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 4099), rot); return; }
     tier(g, x, y + h * 0.13, z, rr, h * 0.42, 6, col, ct, rot);
     tier(g, x, y + h * 0.37, z, rr * 0.76, h * 0.38, 6, vary(col, R, 0.08), ct, rot + 0.5);
     tier(g, x, y + h * 0.59, z, rr * 0.5, h * 0.41, 5, vary(col, R, 0.08), ct, rot + 1);
@@ -466,6 +503,8 @@
     const aspen = (g, x, y, z, h, far) => {   // quaking aspen: one slender whitish trunk (dark at the foot, a dark band where it enters the crown), a rounded crown, some golden, some with a second lobe
       const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : aspC[Math.floor(A() * 3)], A, 0.12);
       if (!far) spike(g, [x, y - 0.3, z], rb, [x, y + h * 0.8, z], a0, knotA, barkA);
+      const nr = PK_REDKO && !far;   // (near the road on Pikes Peak: the crown of tufts; the plain one goes into a dummy, so stream A keeps its place)
+      if (nr) { const H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5171); pkCrown(g, x, y + h * 0.7, z, h * 0.19, h * 0.3, col, H, 12, 0); g = { triO() {}, triON() {} }; }
       ball(g, x, y + h * 0.72, z, h * 0.16, 1.7, col);
       if (A() < 0.4) { const a = A() * TAU, o = h * 0.12; blob(g, x + Math.cos(a) * o, y + h * (0.52 + A() * 0.12), z + Math.sin(a) * o, h * 0.11, 1.3, 1.1, 4, vary(col, A, 0.1)); }
     };
@@ -3103,7 +3142,7 @@
     const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4; out.ownTex.push(tx);
     if (!tb.empty) { const m = new THREE.Mesh(tb.geometry(), new THREE.MeshLambertMaterial({ map: tx, alphaTest: 0.5 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); K.root.add(m); }
     out.pkJnStats = st;
-    if (World.ext.pikesOsm) World.ext.pikesOsm(K, { gy, near, slope: pkSlope, gcol, rail, under });   // the restrooms, boards, parking bays, power line and footpaths from OpenStreetMap (js/world-pikes-osm.js)
+    if (World.ext.pikesOsm) World.ext.pikesOsm(K, { gy, near, slope: pkSlope, gcol, rail, under, gMean: pkGMean });   // the restrooms, boards, parking bays, power line and footpaths from OpenStreetMap (js/world-pikes-osm.js)
     // for the render's sun shafts (pkRays): -1 on the road and its verge (within 1 m of the barrier line), else pkForest's tree density there (0 above the tree line, in the car parks, the camps ...)
     const P = K.P;
     out.pkWood = (x, z, road) => { if (PK !== P) return 0; const n = pkNear(x, z); if (n.i >= 0 && n.dd < 1) return -1; if (road) return 0;   // (road: only that)
@@ -4280,6 +4319,12 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, sl = k === 2 ? pkSlope(x, z) : 0; if (k === 3) return pkGCol(x, z); const c = pkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice();
           if (k === 0) for (let q = 0; q < 3; q++) c[q] = lerp(c[q], [0.56, 0.45, 0.35][q], 0.35);   // (gravel dust spilt onto the verge's inner edge: a soft transition)
           return c; })); } return a; });
+      // (the paved road) the verge's normals: smooth along and across it, the outer edge's the terrain's own, so its strips are not lit triangle by triangle beside the smooth ground
+      const vN = !PK_REDKO ? null : [-1, 1].map((side, si) => { const a = [], W = (i, k) => { const q = vp[si][i][k]; return Pt(i, side * q[0], q[1]); };
+        for (let i = 0; i < N; i++) { const i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2); a.push([0, 1, 2, 3].map(k => {
+          if (k === 3) { const q = W(i, 3), gx = pkGroundS(q[0] + 3, q[2]) - pkGroundS(q[0] - 3, q[2]), gz = pkGroundS(q[0], q[2] + 3) - pkGroundS(q[0], q[2] - 3), l = Math.hypot(gx, 6, gz); return [-gx / l, 6 / l, -gz / l]; }
+          const A = W(i0, k), B = W(i1, k), C = W(i, Math.max(0, k - 1)), D = W(i, k + 1), u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [D[0] - C[0], D[1] - C[1], D[2] - C[2]];
+          let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = (Math.hypot(n[0], n[1], n[2]) || 1) * (n[1] < 0 ? -1 : 1); return [n[0] / l, n[1] / l, n[2] / l]; })); } return a; });
       const RC = 75, cpI = T.cpS.map(s => T.idx(s));   // (samples per chunk; the checkpoints' samples)
       // a worn public road: dark fresh patches (pothole patches, trenches across a lane, strips along the edge) and black crack-seal lines (across the road,
       // along the centre joint and the wheel tracks) as thin quads just above the asphalt, in its chunk's mesh; faded paint in places and on the inside of the
@@ -4357,6 +4402,7 @@
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gai, ga, gb, gbi], [[0, s0 * 6 / 7], [sw / 7, s0 * 6 / 7], [sw / 7, s1 * 6 / 7], [0, s1 * 6 / 7]]);
             const qi = vp[side > 0 ? 1 : 0][i], qj = vp[side > 0 ? 1 : 0][j];
             for (let k = 0; k < 3; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+              if (vN) { const ni = vN[side > 0 ? 1 : 0][i], nj = vN[side > 0 ? 1 : 0][j]; flatAt(a[0], a[2])[0].quadON(a, b, c, d, ni[k], ni[k + 1], nj[k + 1], nj[k], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]); continue; }
               flatAt(a[0], a[2])[0].quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
@@ -4386,10 +4432,11 @@
     const fans = [[0.9, 0.2, 0.15], [0.96, 0.82, 0.2], [0.2, 0.45, 0.9], [0.95, 0.95, 0.95], [0.2, 0.7, 0.3], [1, 0.55, 0.1], [0.15, 0.5, 0.55], [0.7, 0.2, 0.5], [0.12, 0.14, 0.2]];
     const CR = crowdCtx({ gH: pkGround, near: (x, z) => pkNear(x, z).dd, excluded, maxSlope: 0.6 }), crSoft = new Set();   // spectators (instanced); crSoft: tree-only exclusions (crowds, gantries)
     const person = (x, z, ro) => { const sc = fans[Math.floor(R() * fans.length)]; R(); crowdPut(CR, x, pkGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: sc }, 1); };   // (two draws, as the old merged figure)
+    let vrhN = -1;   // (the paved road's summit, >= 0: these spectators are only counted here and stand in small groups along the finish instead, below)
     const crowd = (sa, sb, side, rows, dens0, extra) => {   // spectators on the ground behind the barrier, facing the road
       for (let s = sa; s < sb; s += 1.1) for (let row = 0; row < rows; row++) { if (R() > dens0 - row * 0.12) continue;
         const ex = (extra || 2.6) + row * 1.1 + (R() - 0.5) * 0.4, [x, z] = onSide(s, side, ex); if (pkNear(x, z).dd < 1.2) continue;
-        const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2); }
+        const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; if (vrhN >= 0) { vrhN++; continue; } crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2); }
       const [x, z] = onSide((sa + sb) / 2, side, 5), e = { x, z, r: (sb - sa) / 2 + 6 }; excl.push(e); crSoft.add(e);
     };
     const carPk = (x, z, rot, col) => { const g = scen.get(x, z), y = pkGround(x, z), c = Math.cos(rot), s = Math.sin(rot);   // parked car
@@ -4455,7 +4502,7 @@
       for (const side of [-1, 1]) for (let s = sFin - 30; s < sFin + 12; s += 7) { const [px, pz, ii] = onSide(s, side, 1.5), py = pkGround(px, pz), gg = scen.get(px, pz);
         cyl(gg, px, py, pz, 0.06, 5, 5, [0.9, 0.9, 0.92]);
         const K0 = [0.08, 0.08, 0.08], W0 = [0.96, 0.96, 0.96]; (out.pkFl || (out.pkFl = [])).push([px + T.tx[ii] * 0.085, py + 4.9, pz + T.tz[ii] * 0.085, T.hd[ii], [[K0, W0, K0], [W0, K0, W0]], 1.65, 1.1]); }   // chequered flags (pkAmbient's waving flags)
-      crowd(sFin - 40, sFin + 14, 1, 3, 0.6); crowd(sFin - 36, sFin + 10, -1, 2, 0.5);
+      { if (PK_REDKO) vrhN = 0; crowd(sFin - 40, sFin + 14, 1, 3, 0.6); crowd(sFin - 36, sFin + 10, -1, 2, 0.5); if (PK_REDKO) { out.pkVrhN = vrhN; vrhN = -1; } }
       // end of the road: a row of granite boulders
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.2) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; rock(scen.get(bx, bz), bx, T.hy[iE] + 0.2, bz, 1.0, 0.8, 0.9, R() * TAU, vary([0.58, 0.5, 0.45], R, 0.1), R, 0.3); }
@@ -4584,7 +4631,15 @@
       for (const sd of [-1, 1]) run(sStart + 2640, sStart + 3400, sd, { rows: 2, dens: 0.2, clump: 0.8, label: "PK W's" });
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 26, s0 + 22, side, { first: 4.9, rows: 2, dens: 0.6, label: 'PK cp+' }); run(s0 - 22, s0 + 18, -side, { first: 3.8, rows: 2, dens: 0.5, label: 'PK cp-' }); });
       for (const sd of [-1, 1]) run(sStart + 3700, sStart + 4450, sd, { rows: 2, dens: sd > 0 ? 0.1 : 0.3, clump: 0.95, below: 0.2, label: 'PK ridge' });   // (the right side: after the height model it is the high side for longer; thinner, so that the groups stay as few as they were)
-      for (const sd of [-1, 1]) { crowdRun(CR, sStart + 60, sStart + 120, sd, Object.assign({}, M, { rows: 3, dens: 0.55, label: 'PK after start' })); crowdRun(CR, sFin - 90, sFin - 40, sd, Object.assign({}, M, { rows: 3, dens: 0.6, label: 'PK before finish' })); crowdRun(CR, sFin - 40, sFin + 12, sd, Object.assign({}, M, { first: 6.2, rows: 2, dens: 0.55, label: 'PK finish back' })); }
+      for (const sd of [-1, 1]) { crowdRun(CR, sStart + 60, sStart + 120, sd, Object.assign({}, M, { rows: 3, dens: 0.55, label: 'PK after start' })); if (PK_REDKO) { CR.runs += 2; continue; }   // (the summit's own groups, below; the runs' numbers go on as before)
+        crowdRun(CR, sFin - 90, sFin - 40, sd, Object.assign({}, M, { rows: 3, dens: 0.6, label: 'PK before finish' })); crowdRun(CR, sFin - 40, sFin + 12, sd, Object.assign({}, M, { first: 6.2, rows: 2, dens: 0.55, label: 'PK finish back' })); }
+      if (PK_REDKO) {   // the paved road's summit: as many spectators as before (PK_VRH), but in twos, threes and fours and alone along both sides of the last ~100 m (staff: kept, not thinned out block by block), some back from the road, not one dense block
+        let n = 0; for (let g = 0; g < 900 && n < PK_VRH; g++) { const h = (k) => crH(g, k, 2412), sd = h(1) < 0.5 ? -1 : 1, s0 = sFin - 92 + h(2) * 108, v0 = 2.2 + Math.pow(h(3), 1.7) * 9, m = h(4) < 0.2 ? 1 : h(4) < 0.55 ? 2 : h(4) < 0.85 ? 3 : 4;
+          for (let k = 0; k < m && n < PK_VRH; k++) { const q = crAt(s0 + (k - (m - 1) / 2) * 0.85 + (h(10 + k) - 0.5) * 0.4); if (!q) continue; const o = (sd > 0 ? q.br : q.bl) + v0 + (h(20 + k) - 0.5) * 0.9, x = q.px + q.nx * sd * o, z = q.pz + q.nz * sd * o;
+            if (pkNear(x, z).dd < 1.5 || hard(x, z) || pkSlope(x, z) > 0.55) continue; const lk = 0.15 + 0.5 * h(5);   // (looking down the road, where the cars come from)
+            if (crowdPut0(CR, x, pkGround(x, z), z, -sd * q.nx - q.tx * lk, -sd * q.nz - q.tz * lk, { sit: v0 < 4 ? 0.2 : 0, flag: 0.06, staff: true }, k)) n++; } }
+        out.pkVrh = n;
+      }
     }
 
     if (K.mk) for (const e of K.out.pkHist.off) excl.push(e);   // (the gravel road's bales, fences and parked cars: nothing grows through them)
@@ -4606,17 +4661,19 @@
         return [r, g, b];
       };
       const h3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }, gry = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return [lerp(c[0], m * 1.04, 0.5), lerp(c[1], m * 0.99, 0.5), lerp(c[2], m * 0.97, 0.5)]; };   // (weathered Pikes Peak granite: grey with a pink cast, not brown)
+      const cap = (x, y, z) => { if (!PK_REDKO) return 0; const h = h3(x, z, 5); return h < 0.6 ? sstep(335, 352, y) * (0.65 + 0.55 * h) : 0; },   // (the paved road) above ~335 m old snow lies on the tops of some of the rocks, fading out over their shoulders, a little more on the lee side (east)
+        onTop = (c, k, up, ex, h) => { if (!k) return c; const a = k * sstep(0.42, 0.86, up + ex * 0.16 + (h - 0.5) * 0.34); return [lerp(c[0], 0.88, a), lerp(c[1], 0.89, a), lerp(c[2], 0.92, a)]; };
       const rock = (g, cx, cy, cz, r, sy, col) => {   // (the paved road, near it) a boulder broken along its joints: a finer ball cut by a few planes, each face its own tone, dirt at the foot; 240 vertices, 12 draws from Q as round()
         const yb = cy - r * sy * 0.75, q = []; for (let k = 0; k < 12; k++) q.push(Q()); const pl = [], inn = [cx, cy, cz], yt = cy + r * sy, c0 = gry(col);
         for (let k = 0; k < 6; k++) { const a = (k + q[k]) / 6 * TAU * 1.0, e = (q[k + 6] - 0.35) * 1.3, ce = Math.cos(e); pl.push([Math.cos(a) * ce, Math.sin(e), Math.sin(a) * ce, 0.66 + 0.24 * q[(k * 5 + 3) % 12]]); }
         const vs = ICO1.V.map((v, k) => { const j = 0.93 + 0.17 * h3(cx + k, cz, k); let p = [v[0] * j * 1.08, v[1] * j * 1.08, v[2] * j * 1.08]; for (const [a, b, c, d] of pl) { const t = p[0] * a + p[1] * b + p[2] * c - d; if (t > 0) p = [p[0] - a * t, p[1] - b * t, p[2] - c * t]; } return [cx + p[0] * r, Math.max(yb, cy + p[1] * r * sy), cz + p[2] * r]; });
-        const cs = vs.map((p, k) => sh(sc(p, yb, yt, c0, ICO1.V[k][1]), 0.9 + 0.2 * h3(k, cx, cz)));
+        const sn = cap(cx, cy, cz), cs = vs.map((p, k) => onTop(sh(sc(p, yb, yt, c0, ICO1.V[k][1]), 0.9 + 0.2 * h3(k, cx, cz)), sn, ICO1.V[k][1], ICO1.V[k][0], h3(cz, k, cx)));
         ICO1.F.forEach((f, k) => { const t = 0.9 + 0.2 * h3(k, cz, cx); g.triO(vs[f[0]], vs[f[1]], vs[f[2]], sh(cs[f[0]], t), inn, sh(cs[f[1]], t), sh(cs[f[2]], t)); });
       };
       const round = (g, cx, cy, cz, r, sy, col) => {
         if (PK_REDKO) { if (r > 0.55 && pkNear(cx, cz).dd < 26) return rock(g, cx, cy, cz, r, sy, col); col = gry(col); }   // a rounded granite boulder (an icosahedron, jittered, flat-bottomed; 60 vertices)
         const yb = cy - r * sy * 0.75, vs = ICO_V.map(v => { const k = 1 + (Q() - 0.5) * 0.4; return [cx + v[0] * r * k, Math.max(yb, cy + v[1] * r * sy * k), cz + v[2] * r * k]; }), inn = [cx, cy, cz], yt = cy + r * sy;
-        const cs = vs.map((p, k) => sc(p, yb, yt, col, ICO_V[k][1]));
+        const sn = cap(cx, cy, cz), cs = vs.map((p, k) => onTop(sc(p, yb, yt, col, ICO_V[k][1]), sn, ICO_V[k][1], ICO_V[k][0], h3(cz, k, cx)));
         for (const f of ICO_F) g.triO(vs[f[0]], vs[f[1]], vs[f[2]], cs[f[0]], inn, cs[f[1]], cs[f[2]]);
       };
       const block = (g, cx, y0, cz, sx, sy, sz, rot, col, tip) => {   // a weathered granite block: 5 sunk foot corners on a rounded box outline, a bulging middle ring, an inset domed top (75 vertices); tip: lean of the top (x, z per m of height)
@@ -4624,8 +4681,8 @@
         for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (Q() - 0.5) * 0.3, ca = Math.cos(a), sa = Math.sin(a); cor.push([Math.sign(ca) * Math.pow(Math.abs(ca), 0.55), Math.sign(sa) * Math.pow(Math.abs(sa), 0.55)]); }   // (a squarish outline with rounded corners)
         const P = (a, b, y, f, ly) => { const lx = a * sx / 2 * f * (1 + (Q() - 0.5) * 0.16), lz = b * sz / 2 * f * (1 + (Q() - 0.5) * 0.16); return [cx + lx * c - lz * s + tx * ly, y, cz + lx * s + lz * c + tz * ly]; };
         const yt = y0 + sy, B = cor.map(([a, b]) => P(a, b, y0 - 0.3, 0.88, 0)), M = cor.map(([a, b]) => P(a, b, y0 + sy * (0.5 + (Q() - 0.5) * 0.2), 1, 0.5)), Tp = cor.map(([a, b]) => P(a, b, yt - sy * (0.08 + Q() * 0.14), 0.66, 0.92));
-        const inn = [cx + tx * 0.5, y0 + sy * 0.45, cz + tz * 0.5], cl = (p, u) => sc(p, y0, yt, col, u), top = [cx + tx, yt, cz + tz], dn = [cx, y0 - 5, cz], ct = cl(top, 1);
-        if (PK_REDKO) { for (let k = 0; k < n; k++) { const j = (k + 1) % n, ft = (q) => 0.86 + 0.28 * h3(cx + k, cz, q), F = (p, u, t) => sh(cl(p, u), t), a = ft(1), b = ft(2), d = ft(3);   // (each face its own tone, darker at the foot)
+        const inn = [cx + tx * 0.5, y0 + sy * 0.45, cz + tz * 0.5], cl = (p, u) => sc(p, y0, yt, col, u), top = [cx + tx, yt, cz + tz], dn = [cx, y0 - 5, cz], sn = cap(cx, yt, cz), ct = onTop(cl(top, 1), sn, 1, 0, 0.5);
+        if (PK_REDKO) { for (let k = 0; k < n; k++) { const j = (k + 1) % n, ft = (q) => 0.86 + 0.28 * h3(cx + k, cz, q), F = (p, u, t) => onTop(sh(cl(p, u), t), u === 1 ? sn : 0, 0.7, (p[0] - cx) / sx, h3(p[0], p[2], 7)), a = ft(1), b = ft(2), d = ft(3);   // (each face its own tone, darker at the foot)
           g.quadO(B[k], B[j], M[j], M[k], null, inn, null, [F(B[k], 0, a * 0.72), F(B[j], 0, a * 0.72), F(M[j], 0, a), F(M[k], 0, a)]); g.quadO(M[k], M[j], Tp[j], Tp[k], null, inn, null, [F(M[k], 0.5, b), F(M[j], 0.5, b), F(Tp[j], 1, b), F(Tp[k], 1, b)]); g.triO(Tp[k], Tp[j], top, F(Tp[k], 1, d), dn, F(Tp[j], 1, d), sh(ct, d)); } return; }
         for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.quadO(B[k], B[j], M[j], M[k], null, inn, null, [cl(B[k], 0), cl(B[j], 0), cl(M[j], 0), cl(M[k], 0)]); g.quadO(M[k], M[j], Tp[j], Tp[k], null, inn, null, [cl(M[k], 0.5), cl(M[j], 0.5), cl(Tp[j], 1), cl(Tp[k], 1)]);
           g.triO(Tp[k], Tp[j], top, cl(Tp[k], 1), dn, cl(Tp[j], 1), ct); }
@@ -4653,12 +4710,11 @@
       };
       const clearRing = (x, z, r, n) => { for (let k = 0; k < n; k++) { const a = k / n * TAU; if (pkNear(x + Math.cos(a) * r, z + Math.sin(a) * r).dd < 1.5) return false; } return true; };
       const leeSnow = (x, z, r) => {   // snow lying in the lee (east, x+) of a rock above ~335 m: a tapering drift on the ground
-        const L = r * (1.8 + Q() * 1.4), w = r * (0.75 + Q() * 0.3), cx = x + L * 0.45, pts = [];
-        for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, ca = Math.cos(a), f = 0.85 + Q() * 0.3; pts.push([cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]); }   // (a teardrop, tapering downwind)
+        const L = r * (1.8 + Q() * 1.4), w = r * (0.75 + Q() * 0.3), cx = x + L * 0.45, pts = [], fs = [];
+        for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, ca = Math.cos(a), f = 0.85 + Q() * 0.3; fs.push(f); pts.push([cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]); }   // (a teardrop, tapering downwind)
         if (pts.some(([a, b]) => pkNear(a, b).dd < 1.5 || excluded(a, b))) return;
-        const rag = !PK_REDKO ? pts : pts.flatMap(([a, b], k) => { const [c, d] = pts[(k + 1) % 8], h = (q) => { const v = Math.sin(a * 12.9898 + b * 78.233 + q * 37.7) * 43758.5453; return v - Math.floor(v); };   // (asphalt road: a melting edge, ragged between the stones, not a smooth oval; no draws from Q)
-          return [[a, b], ...[1, 2, 3].map(j => { const t = j / 4, f = 0.74 + h(j) * 0.34, x1 = a + (c - a) * t, z1 = b + (d - b) * t; return [cx + (x1 - cx) * f, z + (z1 - z) * f]; })]; });
-        if (PK_REDKO) matG(cx, z, rag.map(([a, b]) => [cx + (a - cx) * 0.9, z + (b - z) * 0.9]), 0.06, [0.93, 0.925, 0.94], 0, 0.7); else patch(cx, z, rag, 0.07, [0.97, 0.99, 1.05], 0.5);
+        if (PK_REDKO) matG(cx, z, Array.from({ length: 20 }, (_, k) => { const u = k / 20 * 8, i = Math.floor(u), t = 0.5 - 0.5 * Math.cos((u - i) * Math.PI), a = k / 20 * TAU, ca = Math.cos(a), f = lerp(fs[i], fs[(i + 1) % 8], t) * (0.8 + 0.14 * h3(k, cx, z));   // (asphalt road: a melting drift with a soft, uneven edge; no draws from Q)
+          return [cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]; }), 0.06, [0.93, 0.925, 0.94], 0, 0.62); else patch(cx, z, pts, 0.07, [0.97, 0.99, 1.05], 0.5);
         nat.lee++;
       };
       const scree = (x, z, r, far) => {   // a talus fan below a crag: pale granite gravel down the fall line, the stones getting bigger towards its foot

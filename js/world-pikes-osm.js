@@ -12,12 +12,12 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext) return;
-  const API = World.api, { box, cyl, gable, crAt, rng, vary } = API;
+  const API = World.api, { box, cyl, gable, crAt, rng, vary, lerp } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const PI = Math.PI;
   const C = {
     wood: [0.47, 0.32, 0.19], woodD: [0.31, 0.21, 0.13], pole: [0.36, 0.27, 0.19], wall: [0.56, 0.47, 0.37], roof: [0.3, 0.25, 0.2], conc: [0.6, 0.59, 0.56],
-    door: [0.33, 0.24, 0.16], vent: [0.36, 0.36, 0.36], gravel: [0.44, 0.39, 0.33], path: [0.53, 0.45, 0.37], wire: [0.3, 0.31, 0.33], steel: [0.62, 0.64, 0.66],
+    door: [0.33, 0.24, 0.16], vent: [0.36, 0.36, 0.36], gravel: [0.44, 0.39, 0.33], path: [0.53, 0.45, 0.37], trod: [0.79, 0.65, 0.53], wire: [0.3, 0.31, 0.33], steel: [0.62, 0.64, 0.66],
     board: [0.86, 0.83, 0.72], map: [0.45, 0.58, 0.42], sky: [0.55, 0.68, 0.78],
   };
   const carC = [[0.86, 0.86, 0.87], [0.55, 0.13, 0.11], [0.2, 0.3, 0.5], [0.7, 0.62, 0.45], [0.24, 0.42, 0.35], [0.62, 0.64, 0.66]];
@@ -122,17 +122,31 @@
 
     /* ---- the footpaths: a strip of packed fine gravel 1.2 m wide, draped on the ground beside the road; it breaks off where the ground is too steep,
        at other things and where another leg of the road is nearer. Its verge is not kept clear of anything (so no tree or spectator moves) ---- */
+    // the paved road's paths lie in the ground's own material: trodden earth in the middle, out to a rim of uneven width in the ground's own colour (no ribbon edge), small stones kicked aside along it
+    const trail = (a, b, p, nx, nz, w, k, m, hs) => { const gM = fn.gMean, up = (x, z) => { const gx = gy(x + 2, z) - gy(x - 2, z), gz = gy(x, z + 2) - gy(x, z - 2), l = Math.hypot(gx, 4, gz); return [-gx / l, 4 / l, -gz / l]; };
+      b.w = [-1, 1].map(s => w * (1.25 + 0.95 * hs(p[0], p[1], s))); b.n = [nx / w, nz / w]; b.q = b.w.map((v, i) => v * (0.38 + 0.2 * hs(p[1], p[0], i))); b.k = k; b.m = m; if (!a) return;
+      const L = Math.hypot(p[0] - a.p[0], p[1] - a.p[1]), n = Math.max(1, Math.round(L / 0.8)); let A = null;
+      for (let i = 0; i <= n; i++) { const t = i / n, mix = (u, v) => u + (v - u) * t, x = mix(a.p[0], p[0]), z = mix(a.p[1], p[1]), ux = mix(a.n[0], b.n[0]), uz = mix(a.n[1], b.n[1]), e = i % n ? 1 : 0;
+        const o = [-mix(a.w[0], b.w[0]) - e * 0.3 * (hs(x, z, 3) - 0.4), -mix(a.q[0], b.q[0]), mix(a.q[1], b.q[1]), mix(a.w[1], b.w[1]) + e * 0.3 * (hs(x, z, 4) - 0.4)], mm = mix(a.m, b.m), kk = mix(a.k, b.k);
+        const B = o.map((v, q) => { const X = x + ux * v, Z = z + uz * v, g = gcol(X, Z), rim = q === 0 || q === 3, f = kk * (0.9 + 0.2 * hs(X, Z, 5)); return { P: [X, gy(X, Z) + (rim ? 0.03 : 0.055), Z], N: up(X, Z), U: [X / 3.4, -Z / 3.4], C: g.map((c, j) => (rim ? c : (C.trod[j] * (1 - mm) + c * mm) * f) / gM) }; });
+        if (A) for (let q = 0; q < 3; q++) { const c = [A[q], A[q + 1], B[q + 1], B[q]], P = c.map(v => v.P); K.flatAt(x, z)[0].quadON(...P, ...c.map(v => v.N), [x, Math.min(...P.map(v => v[1])) - 5, z], ...c.map(v => v.C), c.map(v => v.U)); }
+        A = B;
+        if (i) for (const s of [0, 3]) { if (hs(x, z, 10 + s) > 0.42) continue; const v = o[s] * (0.72 + 0.5 * hs(z, x, s)), X = x + ux * v, Z = z + uz * v, r = 0.06 + 0.17 * Math.pow(hs(X, Z, 6), 2.2), y = gy(X, Z) + r * 0.25, c0 = hs(X, Z, 7), f = 0.8 + 0.45 * hs(X, Z, 8), col = [lerp(0.46, 0.56, c0) * f, lerp(0.43, 0.46, c0) * f, lerp(0.41, 0.41, c0) * f];
+          const vs = API.ICO_V.map((q, j) => { const h = 0.78 + 0.44 * hs(X + j, Z, 9); return [X + q[0] * r * h * 1.2, y + q[1] * r * h * 0.75, Z + q[2] * r * h]; }), cv = API.ICO_V.map((q) => { const t = 0.68 + 0.36 * Math.max(0, q[1]); return [col[0] * t, col[1] * t, col[2] * t]; });
+          const G = K.noShadow(X, Z); for (const q of API.ICO_F) G.triO(vs[q[0]], vs[q[1]], vs[q[2]], cv[q[0]], [X, y, Z], cv[q[1]], cv[q[2]]); st.stones = (st.stones || 0) + 1; } } };
     const path = (d0, d1, side, vOf, step) => { const w2 = 0.6, runs = []; let run = null;
       for (let d = d0; d <= d1; d += step || 2.5) { const F = fr(d, side), v = vOf(d), [x, z] = F.at(0, v), i = T.idx(sStart + d), n = near(x, z), q = run && run[run.length - 1];
         if (n.dd < 2.2 || Math.abs(n.i - i) * T.ds > 60 || K.excluded(x, z) || slope(x, z) > 0.6 || Math.abs(gy(x, z) - F.hy) > 9) { run = null; continue; }
         if (q && Math.hypot(x - q[0], z - q[1]) < 0.9) continue;   // (the inside of a bend: the places bunch up)
         if (!q || Math.hypot(x - q[0], z - q[1]) > 8) runs.push(run = []);
         run.push([x, z]); }
+      const redko = T.def.id === 'pikes' && fn.gMean, hs = (x, z, q) => { const v = Math.sin(x * 12.9898 + z * 78.233 + q * 37.719) * 43758.5453; return v - Math.floor(v); };
       for (let P of runs) { if (P.length < 5) continue;
         for (let k = 0; k < 6; k++) P = P.map((p, i) => i && i < P.length - 1 ? [0, 1].map(j => (P[i - 1][j] + 2 * p[j] + P[i + 1][j]) / 4) : p);   // (rounded: no kinks)
         let a = null; P.forEach((p, i) => { const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, w = i && i < P.length - 1 ? w2 : 0.15, nx = -(r[1] - q[1]) / L * w, nz = (r[0] - q[0]) / L * w;
           const e = (s) => { const X = p[0] + nx * s, Z = p[1] + nz * s; return [X, gy(X, Z) + 0.06, Z]; }, mx = gcol(p[0], p[1]), m = (mx[0] + mx[1] + mx[2]) / 3 > 0.6 ? 0.7 : 0.3, k = 0.95 + R() * 0.1;   // (snow lies on it too)
           const b = { l: e(-1), r: e(1), c: [0, 1, 2].map(j => (C.path[j] * (1 - m) + mx[j] * m) * k), p };
+          if (redko) { trail(a, b, p, nx, nz, w, k, m, hs); if (a) st.path += Math.hypot(p[0] - a.p[0], p[1] - a.p[1]); a = b; return; }
           if (a) { K.noShadow(p[0], p[1]).quadUp(a.l, b.l, b.r, a.r, [a.c, b.c, b.c, a.c]); st.path += Math.hypot(p[0] - a.p[0], p[1] - a.p[1]); } a = b; }); } };
     const wob = (d) => 1.6 * Math.sin(d / 23) + 0.9 * Math.sin(d / 9.1 + 1);
     // both on the left; the ridge path is beside the road only on these stretches (in between it runs 85-240 m away)
