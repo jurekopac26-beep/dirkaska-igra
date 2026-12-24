@@ -670,7 +670,8 @@
               rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [u(a), u(b), u(c), u(d)]); continue; } }
           const KB = kerb[side > 0 ? 1 : 0], ke = LK.roEnd && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
           let outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj); if (RND) { outI = Math.max(inI + 0.1, outI); outJ = Math.max(inJ + 0.1, outJ); }   // (the arc runs on where the barrier may stand close)
-          const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
+          const roH = (k, o) => { if (!LK.roRise) return 0.028; const V = rbVerge(k, side); return Math.max(0.028, lerp(V[1][1], V[2][1], clamp((o - V[1][0]) / (V[2][0] - V[1][0]), 0, 1)) + 0.05); };   // (LK.roRise, Silkeborg: the outer edge rides over the verge where that rises onto the ground by the barrier, else tongues of grass came through the sand; the drawing only)
+          const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, roH(i, outI)), c = Pt(j, side * outJ, roH(j, outJ)), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           if (LK.roCuts) {   // (a wide run-off inside a bend, its strips closing to a point: cut across every LK.roCuts m, as the band and the sand below, else on a slope their triangles show through each other)
             const n = Math.max(1, Math.ceil(Math.max(outI - inI, outJ - inJ) / LK.roCuts)); for (let k = 0; k < n; k++) { const P = [Pt(i, side * lerp(inI, outI, k / n), 0.028), Pt(i, side * lerp(inI, outI, (k + 1) / n), 0.028), Pt(j, side * lerp(inJ, outJ, (k + 1) / n), 0.028), Pt(j, side * lerp(inJ, outJ, k / n), 0.028)];
               rc.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], [roC, roC, roC, roC], P.map(uvp)); }
@@ -957,6 +958,8 @@
         if (odprto(side, i) || odprto(side, (i + 1) % N) || odprto(side, j)) continue;
         const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, bar = side > 0 ? T.br : T.bl, o = (ii) => side * (bar[ii] + 0.1);
         const di = dvigI(i, side), dj = dvigI(j, side), A = Pt(i, o(i), 0.14 + di), B = Pt(j, o(j), 0.14 + dj), C = Pt(j, o(j), 0.96 + dj), D = Pt(i, o(i), 0.96 + di), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;
+        if (LK.adBend) { const m = (i + 1) % N, dm = dvigI(m, side), M = Pt(m, o(m), 0.14 + dm), U = Pt(m, o(m), 0.96 + dm), uM = (uL + uR) / 2, G = sb.get(A[0], A[2]), q = Pt(i, side * (bar[i] + 2), 0.5);   // (Silkeborg: the board bent at the middle like the wall it is on; a straight one went into the wall on the inside of the bends and lost its letters)
+          G.quadO(A, M, U, D, W1, q, [[uL, v1 - 0.25], [uM, v1 - 0.25], [uM, v1], [uL, v1]]); G.quadO(M, B, C, U, W1, q, [[uM, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uM, v1]]); continue; }
         sb.get(A[0], A[2]).quadO(A, B, C, D, W1, Pt(i, side * (bar[i] + 2), 0.5), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); }
       sb.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def) }), false, true); }
     // debris fences (chain link on posts) behind the walls and the tyre walls
@@ -1023,8 +1026,9 @@
          over the verge to the road's edge (the kerb's outer edge where there is one), so another layout's asphalt meets the lap as asphalt
          and not as grey grass: a row inside the barriers lies on the verge's profile and its points over the road are drawn back to the
          road's edge. Where it only runs along the barrier, its points inside are drawn back to the barrier's foot. A row all over the road,
-         on the level pits or by the pit lane, and a stub past the road with no way out, are left out as before. Only the picture: the
-         barrier and the crash edge stay where they are. */
+         on the level pits or by the pit lane, and a stub past the road with no way out, are left out as before. Between the last row on
+         the verge and the first one all over the road (up to 3 m on) one more row lies right at the road's edge (JE), so no strip of
+         verge is left between the two asphalts. Only the picture: the barrier and the crash edge stay where they are. */
       const JOIN = !!LK.padJoin, jq = (ex, ez) => { const nn = nrNear(ex, ez), i = nn.i; if (i < 0) return { out: 1 }; const sd = nn.lat > 0 ? 1 : -1, d = Math.abs(nn.lat), we = T.w + (kerb[sd > 0 ? 1 : 0][i] ? (T.curbW || 0) : 0); return { i, sd, d, we, on: d < we, bar: sd > 0 ? T.br[i] : T.bl[i] }; };
       const jpit = (q) => !!PD && q.sd === PSD && !!T.pitAt && (T.pitAt(q.i * T.ds) || T.pitAt(q.i * T.ds + 25) || T.pitAt(q.i * T.ds - 25));
       const jrow = (E, Q, reach) => { const ref = Q.find(q => !q.out && !q.on); if (!ref) return null;
@@ -1038,18 +1042,22 @@
         for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], bx = p[j + 2], bz = p[j + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = j ? 1 : 0; q <= n; q++) pts.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n, w ? w[j / 2] + (w[j / 2 + 1] - w[j / 2]) * q / n : hw0]); }
         const EE = pts.map(([x, z, hw], j) => { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl, nz = (b[0] - a[0]) / tl; return [-hw, 0, hw].map(o => [x + nx * o, z + nz * o]); });
         const cut = EE.map(E => E.some(([ex, ez]) => { const nn = nrNear(ex, ez); return (nn.i >= 0 && nn.dd < 1.2) || P.pad(ex, ez, 0) !== 0; }));
-        const JR = new Array(pts.length).fill(null);   // (the rows kept by LK.padJoin)
+        const JR = new Array(pts.length).fill(null), JE = [{}, {}];   // (the rows kept by LK.padJoin; the rows at the road's edge before and after row j: { E, t })
+        const jedge = (j, jo) => { let tt = 0; const F = [0, 1, 2].map(k => { const A = EE[j][k], B = EE[jo][k], at = (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; let lo = 0, hi = 1; if (!jq(...A).on) for (let n = 0; n < 9; n++) { const t = (lo + hi) / 2; if (jq(...at(t)).on) hi = t; else lo = t; } tt += lo / 3; return at(lo); }); return { E: jrow(F, F.map(f => jq(...f)), true) || JR[j], t: tt }; };
         if (JOIN) { const QQ = EE.map((E, j) => (cut[j] && !E.some(([ex, ez]) => P.pad(ex, ez, 0) !== 0) ? E.map(([ex, ez]) => jq(ex, ez)) : null)), nr = (j) => !!QQ[j] && !QQ[j].every(q => q.on || q.out) && !QQ[j].some(q => !q.out && jpit(q));
           for (let a = 0; a < pts.length; a++) { if (!nr(a)) continue; let b = a; while (b + 1 < pts.length && nr(b + 1)) b++;
             const free = (j) => j >= 0 && j < pts.length && !cut[j], onr = (j) => j >= 0 && j < pts.length && !!QQ[j] && QQ[j].every(q => q.on);
-            if (free(a - 1) || free(b + 1)) { let reach = onr(a - 1) || onr(b + 1); for (let j = a; j <= b && !reach; j++) reach = QQ[j].some(q => q.on); for (let j = a; j <= b; j++) JR[j] = jrow(EE[j], QQ[j], reach); }
+            if (free(a - 1) || free(b + 1)) { let reach = onr(a - 1) || onr(b + 1); for (let j = a; j <= b && !reach; j++) reach = QQ[j].some(q => q.on); for (let j = a; j <= b; j++) JR[j] = jrow(EE[j], QQ[j], reach);
+              if (onr(a - 1)) JE[0][a] = jedge(a, a - 1); if (onr(b + 1)) JE[1][b] = jedge(b, b + 1); }
             a = b; } }
         for (let j = 0; j < pts.length; j++) {
           const [x, z, hw] = pts[j], E = EE[j];
           if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / tileL;
           if (cut[j] && !JR[j]) { pr = -1; continue; }
-          const r = gp.row(JR[j] || E.map(([ex, ez]) => [ex, nrGround(ex, ez) + 0.06, ez]), [kc, kc * 0.95, kc].map(q => [q, q, q * 1.02]), [-hw, 0, hw].map(o => [(o + hw) / tileL, v]));
-          if (pr >= 0) gp.link(pr, r, 0, 2); pr = r;
+          const put = (R, dv) => { const r = gp.row(R, [kc, kc * 0.95, kc].map(q => [q, q, q * 1.02]), [-hw, 0, hw].map(o => [(o + hw) / tileL, v + dv])); if (pr >= 0) gp.link(pr, r, 0, 2); pr = r; };
+          if (JE[0][j]) { pr = -1; put(JE[0][j].E, -JE[0][j].t * 3 / tileL); }
+          put(JR[j] || E.map(([ex, ez]) => [ex, nrGround(ex, ez) + 0.06, ez]), 0);
+          if (JE[1][j]) put(JE[1][j].E, JE[1][j].t * 3 / tileL);
           exclPush(x, z, hw + 4); CR.avoid(x, z, hw + 2);
         }
       }
