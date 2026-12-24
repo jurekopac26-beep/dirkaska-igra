@@ -107,7 +107,7 @@ function smooth(lh, ln, ds, open0) {
 // limit; why, per sample on a hill: [sample, why its limit found is where it is (0 the height, 1 a net, 2 lmax, 3 the tilt), it, the limit];
 // st: beside a side road (nothing drawn at its limit across: no wall to hit, only the slope farther on), the slope's foot anywhere within 6 m
 // (not 0.6 m up 3 m out: a flat strip of grass between it and the slope, the car stopped softly on it) and runs from RUN_ST samples on
-function sideHills(g, net, lmax, ds, st, lv, fl) {
+function sideHills(g, net, lmax, ds, st, lv, fl, run) {
   const N = g.length, on = new Uint8Array(N), H = new Array(N), wy = new Array(N), out = [], why = [], at = (v, d) => v[DL.indexOf(d)];
   for (let i = 0; i < N; i++) { const v = g[i]; if (!v) continue; const flat = !!(fl && fl[i]);
     const Y = [], q = [];   // (the heights as 5 cm steps; the first three as before (the verge drawn to 2.1 m), the rest just above the ground)
@@ -121,7 +121,7 @@ function sideHills(g, net, lmax, ds, st, lv, fl) {
     H[i] = q.map((n, j) => DIG[n - (j ? q[j - 1] : 0)]).join(''); wy[i] = [w, Math.min(L, Ln), L, Ln];
     if (rise || lvl) on[i] = 1; }
   for (let i = 0, last = -1; i < N; i++) if (on[i]) { if (last >= 0 && i - last > 1 && i - last <= 5) for (let k = last + 1; k < i; k++) if (H[k]) on[k] = 1; last = i; }   // (gaps up to 8 m)
-  for (let i = 0; i < N;) { if (!on[i]) { i++; continue; } let j = i; while (j < N && on[j]) j++; if (j - i < (st ? RUN_ST : RUN)) for (let k = i; k < j; k++) on[k] = 0; i = j; }   // (runs under 24 m: too short to drive up, the barrier as elsewhere)
+  for (let i = 0; i < N;) { if (!on[i]) { i++; continue; } let j = i; while (j < N && on[j]) j++; if (j - i < (st ? RUN_ST : run || RUN)) for (let k = i; k < j; k++) on[k] = 0; i = j; }   // (runs under 24 m: too short to drive up, the barrier as elsewhere)
   for (let i = 0; i < N;) { if (!on[i]) { i++; continue; } let j = i; while (j < N && on[j]) j++;
     const open0 = st && !g.slice(0, i).some(v => v);   // (beside a side road, from the first sample read on: its mouth's side)
     const lim = smooth(Float64Array.from({ length: j - i }, (_, k) => wy[i + k][2]), Float64Array.from({ length: j - i }, (_, k) => wy[i + k][3]), ds, open0);
@@ -139,7 +139,7 @@ export function hills(raw) {
   const N = raw.n, out = [[], []], stats = [], why = [], S = [], sst = [], swhy = [];
   const net = [new Float32Array(N).fill(-1), new Float32Array(N).fill(-1)];
   for (const [sd, i, j, off] of raw.nets || []) for (let k = Math.max(0, i - 2); k < Math.min(N, j + 2); k++) { const n = net[sd > 0 ? 1 : 0]; n[k] = n[k] < 0 ? off : Math.min(n[k], off); }   // (a net's run and a sample on: its end post)
-  for (const si of [0, 1]) { const r = sideHills(raw.g[si], net[si], L_MAX, raw.ds, false, raw.lv ? raw.lv[si] : null, !si && raw.fl ? raw.fl : null); out[si] = r.out;
+  for (const si of [0, 1]) { const r = sideHills(raw.g[si], net[si], L_MAX, raw.ds, false, raw.lv ? raw.lv[si] : null, !si && raw.fl ? raw.fl : null, raw.run); out[si] = r.out;   // (raw.run: another shortest run, in samples: tools/ograja-hribi.mjs)
     for (const [i, s] of r.out) stats.push([si ? 1 : -1, Math.round(i * raw.ds - raw.startS), Math.round(s.length / (D.length + 1) * raw.ds)]);
     for (const x of r.why) why.push([si, ...x]); }
   for (const st of raw.st || []) for (const si of [0, 1]) { const r = sideHills(st.g[si], new Float32Array(st.n).fill(-1), L_ST, st.ds, true, st.lv ? new Uint8Array(st.n).fill(1) : null);
