@@ -59,8 +59,10 @@ export async function vozila(del) {
         for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= R.laps && P.q.s > R.track.len * 0.5); k++) { g.sim(1, true); if (P.stuckT > 3 || P.wrongT > 3) R.rescue(P); }
         await raf();
         const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0, live = () => g.phase !== 'done' && g.screen !== 'over';
-        for (let n = 0; n < 8 && !hit() && live(); n++) { g.sim(n ? 3 : 1, true); const f = Math.min(1, 14 / Math.max(1, P.speed)); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7;
-          for (let t = 0; t < 1.5 && !hit() && live(); t += 0.05) g.sim(0.05, false);
+        // (from the ninth try on faster and for longer: the CISTERNA, long and heavy, mostly does not reach the barrier in 1.5 s, and its eight
+        // tries left it at 0.03-0.08 of damage, on either side of the 0.05 asked below)
+        for (let n = 0; n < 16 && !hit() && live(); n++) { const dalj = n >= 8; g.sim(n ? 3 : 1, true); const f = Math.min(1, (dalj ? 22 : 14) / Math.max(1, P.speed)); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7;
+          for (let t = 0; t < (dalj ? 3 : 1.5) && !hit() && live(); t += 0.05) g.sim(0.05, false);
           await raf(); if (live() && (hit() || P.stuckT > 1 || P.wrongT > 1)) R.rescue(P); }
         if (live()) g.sim(1, true); await raf();
         for (let k = 0; k < 300 && live(); k++) { g.sim(1, true); if (!P.finished && (P.stuckT > 3 || P.wrongT > 3)) R.rescue(P); if (k % 20 === 19) await raf(); }
