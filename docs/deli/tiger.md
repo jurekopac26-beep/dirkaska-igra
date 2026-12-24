@@ -14,5 +14,5 @@ Kategorija: Dirkalni. Skupni dogovor: [`docs/deli.md`](../deli.md); kar velja za
 KOLIBRI ima 38 mest (`def.mounts`). Imena in vrednosti fizike so nespremenjena; serijski avto je enak (odtis `tools/deli-odtis.js`).
 
 - Mest: 34 → 38 od 38.
-- Dodano: `streha` (ozka plošča v strehi med lokoma kletke, 0,36 m), `stresna_zajemalka` (na sprednjem robu strehe), `prtljaznik` (krov pod krilom je pokrov; s krilom iz garaže brez svojega spojlerja, `wing: true`), `zamasek` (čep goriva na desnem boku za vrati).
+- Dodano: `streha` (ozka plošča v strehi med lokoma kletke, 0,36 m), `stresna_zajemalka` (na sprednjem robu strehe), `prtljaznik` (krov pod krilom je pokrov; s krilom iz garaže brez svojega spojlerja, `wing: true`), `zamasek` (čep goriva na desnem boku za vrati; K153, 24. 12. 2026: bok se tam v tlorisu oži z 1,000 m pri x −1,15 na 0,910 m pri −0,62, zato zamašek leži v ravnini boka, `tilt: −0,17`, pri x −1,02, y 0,75; vseh 16 možnosti 1,5 mm nad pločevino, prej zadaj do 7 mm pod njo in spredaj 10 mm stran).
 - Nič ni izpuščeno.

@@ -69,11 +69,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -0.9, z: 0.45, fin: [-1.1, -0.28], side: true, front: [-0.72, 0.4], whip: -0.7 },
       zaluzije: { x0: -1.8, y0: 0.9986, x1: -1.3, y1: 1.1458, w: 0.4, part: 'trunk' },
       // (K115) the short roof's hatch and scoop (back, wr: no longer or wider than the 0.53 m roof), the deck lid under the wing, the
-      // road filler's cap on the right rear quarter (the quick-fill valves on the sails stay)
+      // road filler's cap on the right rear quarter, laid on its taper in plan (tilt: the side 1.000 m at x -1.15 to 0.910 at -0.62; the quick-fill
+      // valves on the sails stay)
       streha: { x0: -1.15, x1: -0.7, xf: -0.72, xr: -1.0, back: -1.12, wr: 0.5 },
       stresna_zajemalka: { x: -0.66, z: 0, back: -1.12, wr: 0.3 },
       prtljaznik: { x: [-2.28, -1.92], w: 0.72, wing: true, part: 'trunk' },
-      zamasek: { x: -1.0, y: 0.74, z: 0.975, r: 0.04 },
+      zamasek: { x: -1.02, y: 0.75, z: 0.9779, r: 0.04, tilt: -0.17 },
       // (sklop 2 · bok) the mirrors on their stalks, the doors (the start number on them stays; no glass of
       // the garage's: the stock windows curve with the tumblehome), the brakes, the nuts (a centre lock)
       ogledala: { x: 0.0, y: 0.95, z: 1.0, w: 0.17, h: 0.07, d: 0.12, z0: 0.92 },

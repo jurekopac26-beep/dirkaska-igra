@@ -11,5 +11,5 @@ Kategorija: Športni. Skupni dogovor: [`docs/deli.md`](../deli.md); kar velja za
 KOLIBRI ima 38 mest (`def.mounts`). Imena in vrednosti fizike so nespremenjena; serijski avto je enak (odtis `tools/deli-odtis.js`).
 
 - Mest: 35 → 36 od 38.
-- Dodano: `prtljaznik` (krov za steklenimi vrati, pod krilom, je pokrov; s krilom iz garaže brez svojega spojlerja).
+- Dodano: `prtljaznik` (krov za steklenimi vrati, pod krilom, je pokrov; s krilom iz garaže brez svojega spojlerja; K153, 24. 12. 2026: pokrov se konča pred nogo serijskega račjega repa, x −2,02 namesto −2,10, in se pregiba po temenu krova, `crease: 0,28`, da lak ne gleda skozenj).
 - Ne more biti: `streha` in `stresna_zajemalka`. Streho pokrivata izboklini nad čeladama (dvojni mehurček) od vetrobrana do zadnjih vrat; ravne ploskve za strešno okno ali zajemalko ni, med izboklinama je samo 12 cm širok žleb. Predlog namesto njiju (čaka na odločitev): različice izboklin (nižji, višji, karbonski mehurček) kot del strehe.
