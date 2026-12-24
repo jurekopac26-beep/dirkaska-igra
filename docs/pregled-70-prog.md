@@ -145,7 +145,7 @@ Po združitvi enega ali več PR izvedi **en ukaz**: `git fetch origin && node to
 | 108 | Tuzla, Turčija | `tuzla` | main | 5,3 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 109 | Ujarrás, Kostarika | `ujarras` | main | 0,7 km | da | da | da | **ne** | da | da | da | ni omenjena | da | lang.js; izletna cona ni opisana |
 | 110 | Uncompahgre, ZDA | `uncompahgre` | zamrznjena (test) | 4,9 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
-| 111 | Vaoala, Samoa | `vaoala` | main | 1,9 km | da | da | da | da | da | da | da | v opisu | da | — |
+| 111 | Vaoala, Samoa | `vaoala` | main | 3,3 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 112 | Vršič, Slovenija | `vrsic` | zamrznjena (test) | 12,3 km | **ne** | **ne** | da | da | da | da | da | ni omenjena | da | slika; slika v dežju; izletna cona ni opisana |
 | 113 | Zandvoort, Nizozemska | `zandvoort` | main | 4,3 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 114 | Zürich, Švica | `zurich` | zamrznjena (test) | 4,5 km | da | da | da | **ne** | da | da | da | v opisu | da | lang.js |
