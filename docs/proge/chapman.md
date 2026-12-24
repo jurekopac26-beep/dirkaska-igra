@@ -85,7 +85,7 @@ Okolica:
     7. **Stena pri 1150 m ponoči** je bila skoraj črna, zdaj se v mesečini vidi oblika skale.
     8. **Police v steni** (najbolj vidne pri 3664, 4080 in 4480 m) so bile ravne plošče z ostrimi robovi in koničastimi konci. Zdaj so zaobljene, na koncih se iztečejo v pobočje in imajo barvo stene ob sebi (`docs/slike/chapman-krog-5-police-prej-zdaj.webp`: 3664, 4050, 4080 in 4480 m).
     9. **Gladka rdečerjava balvana** desno pod cesto (4050–4062 m) sta izginila: bila sta del iste napake terena in stare barve plasti (točki 3 in 4).
-    - **Meritve** (vsakih 200 m, en avto): nizka podrobnost največ 695 tisoč oglišč (800 m) in 179 klicev (0 m); visoka največ 1009 tisoč oglišč in 271 klicev (4200 m). Gneča 22 avtov v tem krogu ni ponovno izmerjena.
+    - **Meritve** (nizka vsakih 50 m, visoka vsakih 200 m, en avto): nizka podrobnost največ 743 tisoč oglišč (1350 m) in 199 klicev (450 m); visoka največ 1010 tisoč oglišč in 271 klicev (4200 m). Gneča 22 avtov pri 4200–4250 m: nizka 262 klicev in 742 tisoč oglišč, visoka 436 klicev (nad 300; prej 415) in 1128 tisoč oglišč.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
