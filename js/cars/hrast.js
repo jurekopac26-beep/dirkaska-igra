@@ -60,7 +60,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   }
 
   // the train's tractor in the player's paint: its one always-black colour (the cab's and the bonnet's) the paint instead
-  function painted(K) { const Q = Object.create(K); Q.rgb = (h) => h === 0x0c0d0f ? K.paint : K.rgb(h); return Q; }
+  function painted(K) { const Q = Object.create(K); Q.lightIn = true; Q.rgb = (h) => h === 0x0c0d0f ? K.paint : K.rgb(h); return Q; }
 
   VEHICLE_DEFS.push({
     id: 'hrast', name: 'HRAST', cat: 'tovornjaki', ord: 7, drive: 'AWD',

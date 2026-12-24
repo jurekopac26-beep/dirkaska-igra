@@ -908,7 +908,7 @@ V igri je **64 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 
 ### Novi tovornjaki
 
-Štirje tovornjaki za 1.0 (13. 11. 2026). Vsi imajo mesta za dele iz garaže, nobeden nima rezervne gume, napisov ali znamk.
+Pet tovornjakov za 1.0 (13. 11. 2026). Vsi imajo mesta za dele iz garaže, nobeden nima rezervne gume, napisov ali znamk.
 
 - **TITAN AVTOVOZ** je TITAN z avtovozom na sedlu: nizko korito, paluba nad osmi in zgornja paluba na rdečih stebrih, na njih pet avtov iz igre (SOKOL, PANTER, KUNA, JELEN, RAKETA), vsak v svoji barvi. Tvoja prikolica pelje prave avte, prikolice tekmecev njihove poenostavljene obrise. Ves tovornjak je dolg 17,5 m in visok 3,8 m. Od 0 do 100 km/h ~9,8 s, najhitreje ~148 km/h, s 100 km/h se ustavi na ~43 m. Z njim dirkajo do 4 tekmeci v enakih avtovozih.
 - **KRILO VETRNICE** je TITAN z enim krilom vetrnice: rumen okvir drži koren krila za kabino, tanka hrbtenica vodi do treh osi z ležiščem, belo krilo z rdečo konico pa sega 11,8 m čez rep prikolice (od nosu kabine do konice 31,7 m). Previs je samo videz: ograje in vozila se dotaknejo prikolice (16 m), tekmeci in štartna mreža pa držijo razdaljo do konice. Od 0 do 100 km/h ~8,9 s, najhitreje ~148 km/h, s 100 km/h se ustavi na ~43 m. Z njim dirkajo do 3 tekmeci.

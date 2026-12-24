@@ -5103,7 +5103,7 @@ const Render = (function () {
           quad(a, b, c, d, n, r ? col(o.faceK || [1, 1, 1]) : K, r ? [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] : null, lamp);
         }
       },
-      // a cylinder from a to b ([x, y, z]), its radius (o.r2 at b), o.n sides, its ends closed (o.caps false: open; o.capK their colour)
+      // a cylinder from a to b ([x, y, z]), its radius (o.r2 at b), o.n sides, its ends closed (o.caps false: open; o.openA: the end at a left out, one nobody sees; o.capK their colour)
       cyl(a, b, r, k, o) {
         const K = col(k), KC = o && o.capK != null ? col(o.capK) : K, n = (o && o.n) || 10, r2 = o && o.r2 != null ? o.r2 : r, caps = !(o && o.caps === false);
         const d = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), rf = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], dt = rf[0] * d[0] + rf[1] * d[1] + rf[2] * d[2];
@@ -5113,7 +5113,7 @@ const Render = (function () {
         for (let i = 0; i < n; i++) {
           const n0 = nr(i), n1 = nr(i + 1), p0 = at(a, r, n0), p1 = at(a, r, n1), q0 = at(b, r2, n0), q1 = at(b, r2, n1);
           tri(p0, p1, q1, n0, n1, n1, K); tri(p0, q1, q0, n0, n1, n0, K);
-          if (caps) { tri(a, p0, p1, na, na, na, KC); tri(b, q1, q0, d, d, d, KC); }
+          if (caps) { if (!(o && o.openA)) tri(a, p0, p1, na, na, na, KC); tri(b, q1, q0, d, d, d, KC); }
         }
       },
       // the tank: an elliptic cylinder along x from x0 (its rear) to x1, its middle yc, half its height ry, half its width rz, o.n sides;
@@ -5185,26 +5185,35 @@ const Render = (function () {
           for (let i = 0, nv = E.geo.userData.outerN; i < nv; i++) { const j = Math.max(0, Math.min(n, Math.round((pa[i * 3] - Q.x0) / L * n))); if (pa[i * 3 + 1] > T[j] && Math.abs(pa[i * 3 + 2]) < W2 * 0.7) T[j] = pa[i * 3 + 1]; }
           const kc = col(k), KS = [kc[0] * 0.86, kc[1] * 0.86, kc[2] * 0.86], GL = [GLASS[0], GLASS[1], GLASS[2]], X = (j) => x + s * (Q.x0 + L * j / n - xm);
           const top = (xa, ya, xb, yb2, w, kk) => { const nn = unit([-(yb2 - ya) * Math.sign(xb - xa), Math.abs(xb - xa), 0]); quad([xa, ya, z - w], [xb, yb2, z - w], [xb, yb2, z + w], [xa, ya, z + w], nn, kk); };
+          let run = -1;
+          const waist = (j1) => { if (run < 0) return; const xa = X(run), xb = X(j1); run = -1;
+            for (const sd of [-1, 1]) quad([xa, y + yb, z + sd * W2], [xb, y + yb, z + sd * W2], [xb, y + belt, z + sd * W2], [xa, y + belt, z + sd * W2], [0, 0, sd], KS);
+            top(xa, y + belt, xb, y + belt, W2, kc); };
           for (let j = 0; j < n; j++) { const xa = X(j), xb = X(j + 1), t0 = Math.max(T[j], yb + 0.3), t1 = Math.max(T[j + 1], yb + 0.3), l0 = Math.min(t0, belt), l1 = Math.min(t1, belt);
-            for (const sd of [-1, 1]) quad([xa, y + yb, z + sd * W2], [xb, y + yb, z + sd * W2], [xb, y + l1, z + sd * W2], [xa, y + l0, z + sd * W2], [0, 0, sd], KS);
-            top(xa, y + l0, xb, y + l1, W2, kc);
+            if (l0 === belt && l1 === belt) { if (run < 0) run = j; if (j === n - 1) waist(j + 1); }   // (up to the waist: one long piece, not one a slice)
+            else { waist(j); for (const sd of [-1, 1]) quad([xa, y + yb, z + sd * W2], [xb, y + yb, z + sd * W2], [xb, y + l1, z + sd * W2], [xa, y + l0, z + sd * W2], [0, 0, sd], KS);
+              top(xa, y + l0, xb, y + l1, W2, kc); }
             if (t0 > belt + 0.04 || t1 > belt + 0.04) { const g0 = Math.max(t0, belt), g1 = Math.max(t1, belt);
               for (const sd of [-1, 1]) quad([xa, y + belt, z + sd * G2], [xb, y + belt, z + sd * G2], [xb, y + g1, z + sd * G2], [xa, y + g0, z + sd * G2], [0, 0, sd], GL);
               top(xa, y + g0, xb, y + g1, G2, Math.abs(g1 - g0) > 0.1 ? GL : kc); } }
           for (const [j, sx] of [[0, -s], [n, s]]) { const xx = X(j), t = Math.min(Math.max(T[j], yb + 0.3), belt); quad([xx, y + yb, z - W2], [xx, y + yb, z + W2], [xx, y + t, z + W2], [xx, y + t, z - W2], [sx, 0, 0], KS); }
-          for (const ax of [Mc.a, -Mc.b]) for (const sd of [-1, 1]) B.cyl([x + s * (ax - xm), y + Mc.rw, z + sd * (hw - 0.12)], [x + s * (ax - xm), y + Mc.rw, z + sd * (hw + 0.1)], Mc.rw, 0x141414, { n: 6, capK: 0x7d8186 });
+          for (const ax of [Mc.a, -Mc.b]) for (const sd of [-1, 1]) B.cyl([x + s * (ax - xm), y + Mc.rw, z + sd * (hw - 0.12)], [x + s * (ax - xm), y + Mc.rw, z + sd * (hw + 0.1)], Mc.rw, 0x141414, { n: 6, capK: 0x7d8186, openA: true });
           return true;
         }
         // (each corner as it is: its colour its own, the left wheels mirrored, their winding turned with them)
-        const put = (g, cnt, ox, oy, oz, mz, kf) => { const pa = g.attributes.position.array, na = g.attributes.normal && g.attributes.normal.array, ca = !kf && g.attributes.color && g.attributes.color.array, ix = g.index && g.index.array, nn = ix ? ix.length : cnt != null ? cnt : pa.length / 3, kk = kf || [0.08, 0.08, 0.08];
-          for (let t = 0; t + 2 < nn; t += 3) for (let c = 0; c < 3; c++) { const q = t + (mz < 0 && c ? 3 - c : c), v = (ix ? ix[q] : q) * 3;
+        const put = (g, cnt, ox, oy, oz, mz, kf, hid) => { const pa = g.attributes.position.array, na = g.attributes.normal && g.attributes.normal.array, ca = !kf && g.attributes.color && g.attributes.color.array, ix = g.index && g.index.array, nn = ix ? ix.length : cnt != null ? cnt : pa.length / 3, kk = kf || [0.08, 0.08, 0.08];
+          for (let t = 0; t + 2 < nn; t += 3) { if (hid && na && hid(pa, na, (ix ? ix[t] : t) * 3, (ix ? ix[t + 1] : t + 1) * 3, (ix ? ix[t + 2] : t + 2) * 3)) continue;
+            for (let c = 0; c < 3; c++) { const q = t + (mz < 0 && c ? 3 - c : c), v = (ix ? ix[q] : q) * 3;
             P.push(x + s * (pa[v] + ox - xm), y + pa[v + 1] + oy, z + s * (mz * pa[v + 2] + oz));
             if (na) N.push(s * na[v], na[v + 1], s * mz * na[v + 2]); else N.push(0, 1, 0);
-            if (ca) C.push(ca[v], ca[v + 1], ca[v + 2]); else C.push(kk[0], kk[1], kk[2]); UV.push(-1, -1); } };
+            if (ca) C.push(ca[v], ca[v + 1], ca[v + 2]); else C.push(kk[0], kk[1], kk[2]); UV.push(-1, -1); } } };
+        // (left out, as nobody sees them on a deck: the body's floor and its arches' roofs over the tyres, turned down to it; the wheels' sides turned in to the car's middle)
+        const under = (pa, na, a, b, c) => pa[a + 1] < 0.8 && pa[b + 1] < 0.8 && pa[c + 1] < 0.8 && na[a + 1] + na[b + 1] + na[c + 1] < -2.1;
+        const inward = (pa, na, a, b, c) => na[a + 2] + na[b + 2] + na[c + 2] < -2.1;
         const g = kitRecolour(E.geo.clone(), k, true, 0), W = kitWheels(E, false);
-        put(g, g.userData.outerN, 0, 0, 0, 1); g.dispose();
+        put(g, g.userData.outerN, 0, 0, 0, 1, null, under); g.dispose();
         if (E.tail && E.tail.attributes && E.tail.attributes.position) put(E.tail, null, 0, 0, 0, 1, colArr(0x6a1212));
-        for (const sd of [-1, 1]) { put(W.f, null, Mc.a, Mc.rw, sd * hw, sd); put(W.r, null, -Mc.b, Mc.rw, sd * hw, sd); }
+        for (const sd of [-1, 1]) { put(W.f, null, Mc.a, Mc.rw, sd * hw, sd, null, inward); put(W.r, null, -Mc.b, Mc.rw, sd * hw, sd, null, inward); }
         return true;
       },
       rgb: colArr,

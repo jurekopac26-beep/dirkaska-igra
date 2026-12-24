@@ -38,17 +38,17 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       for (const sd of [-1, 1]) for (const x of [TOP.x0 - 0.03, TOP.x1 + 0.03]) B.box(x, TOP.y + 0.05, sd * 0.78, 0.06, 0.1, 0.66, POST); }
     // its posts (from the neck, the well's rails and the rear deck), the rams that lift it (the look's only)
     if (!sh) for (const [x, yb] of [[0.72, 1.3], [-2.1, WELL.y], [-5.2, WELL.y], [-8.2, WELL.y], [-10.5, REAR.y], [-12.55, REAR.y]])
-      for (const sd of [-1, 1]) B.box(x, (yb + TOP.y - 0.2) / 2, sd * 1.2, 0.12, TOP.y - 0.2 - yb, 0.1, POST);
+      for (const sd of [-1, 1]) B.box(x, (yb + TOP.y - 0.2) / 2, sd * 1.2, 0.12, TOP.y - 0.2 - yb, 0.1, POST, { skip: ['+y', '-y'] });   // (their ends in the decks: not drawn)
     if (full) for (const sd of [-1, 1]) for (const [xa, ya, xb] of [[-0.9, 1.3, 0.5], [-3.4, WELL.y + 0.2, -2.3], [-7.0, WELL.y + 0.2, -8.0], [-11.3, REAR.y, -10.7]]) {
-      B.cyl([xa, ya, sd * 1.2], [(xa + xb) / 2, (ya + TOP.y - 0.2) / 2, sd * 1.2], 0.045, DK, { n: 6 }); B.cyl([(xa + xb) / 2, (ya + TOP.y - 0.2) / 2, sd * 1.2], [xb, TOP.y - 0.2, sd * 1.2], 0.028, 0xc9ccd0, { n: 6 }); }
+      B.cyl([xa, ya, sd * 1.2], [(xa + xb) / 2, (ya + TOP.y - 0.2) / 2, sd * 1.2], 0.045, DK, { n: 6, openA: true }); B.cyl([(xa + xb) / 2, (ya + TOP.y - 0.2) / 2, sd * 1.2], [xb, TOP.y - 0.2, sd * 1.2], 0.028, 0xc9ccd0, { n: 6, openA: true }); }
     // the landing gear under the neck
     if (!sh) for (const sd of [-1, 1]) { B.box(-1.5, 0.62, sd * 0.55, 0.14, 0.78, 0.14, 0x2a2a2c); if (full) B.box(-1.5, 0.2, sd * 0.55, 0.32, 0.05, 0.32, DK); }
-    // the small wheels on their three axles under the rear deck
+    // the small wheels on their three axles under the rear deck (openA: their inner ends, under the deck, not drawn)
     for (const ax of [-9.9, -11.0, -12.1]) {
       if (!sh) B.box(ax, RW, 0, 0.12, 0.12, 1.72, DK);
       for (const sd of [-1, 1]) {
-        if (full) { B.cyl([ax, RW, sd * 0.86], [ax, RW, sd * 1.22], RW, TYRE, { n: 14 }); B.cyl([ax, RW, sd * 1.22], [ax, RW, sd * 1.235], RW * 0.6, RIM, { n: 12 }); B.cyl([ax, RW, sd * 1.235], [ax, RW, sd * 1.25], 0.08, DK, { n: 8 }); }
-        else B.cyl([ax, RW, sd * 0.86], [ax, RW, sd * 1.23], RW, TYRE, { n: sh ? 6 : 8, capK: RIM });
+        if (full) { B.cyl([ax, RW, sd * 0.86], [ax, RW, sd * 1.22], RW, TYRE, { n: 14, openA: true }); B.cyl([ax, RW, sd * 1.22], [ax, RW, sd * 1.235], RW * 0.6, RIM, { n: 12, openA: true }); B.cyl([ax, RW, sd * 1.235], [ax, RW, sd * 1.25], 0.08, DK, { n: 8, openA: true }); }
+        else B.cyl([ax, RW, sd * 0.86], [ax, RW, sd * 1.23], RW, TYRE, { n: sh ? 6 : 8, capK: RIM, openA: !sh });
       }
     }
     // the rear: the folded ramps standing on the deck's end (the look's only), the under-run bar, the mud flaps, the tail lamps
