@@ -5613,12 +5613,16 @@ const Render = (function () {
   // past it (no flicker). A shot (no far meshes in it: a TV lens brings a far car close) only when it asks for the rule (shot.crowd: the
   // jets' shot over the grid before the start, game.js), then every rival in front of the camera counts
   const CROWD_N = 22, CROWD_K = 10, CROWD_R = 30, _crowd = [], _crD = new THREE.Vector3();
+  // (a field of 22 or fewer too, but only in the jets' shot and only on these tracks: how many of the nearest stay in full. Sepang's 22 cars
+  // and its main stand in one view: 331 draw calls of the 300, with this and the joining 281)
+  const CROWD_SHOT = { sepang: 10 };
   let crowd2 = Infinity;
   function crowdCut() {
-    crowd2 = Infinity; if (!curRace || !curRace.cars || curRace.cars.length <= CROWD_N || lastMode === 'tv' || (cam.shot && !cam.shot.crowd)) return;   // (the race's own cars: the safety car's view does not count)
+    crowd2 = Infinity; const KS = (cam.shot && curTrack && CROWD_SHOT[curTrack.def.id]) || Infinity;
+    if (!curRace || !curRace.cars || curRace.cars.length <= Math.min(CROWD_N, KS) || lastMode === 'tv' || (cam.shot && !cam.shot.crowd)) return;   // (the race's own cars: the safety car's view does not count)
     const cp = camera.position, R = (cam.vd || 40) + 35, R2 = cam.shot ? Infinity : R * R; _crowd.length = 0; camera.getWorldDirection(_crD);
     for (const v of views) { const c = v.car; if (c.isPlayer || !v.far || !v.far.ok || v.cull) continue; const dx = c.x - cp.x, dy = (c.y || 0) - cp.y, dz = c.z - cp.z, d = dx * dx + dy * dy + dz * dz; if (d <= R2 && dx * _crD.x + dy * _crD.y + dz * _crD.z > 0) _crowd.push(d); }
-    const K = dbg.crowdK != null ? dbg.crowdK : CROWD_K;   // (dbg.crowdK: the tests, the rule measured off and on)
+    const K = dbg.crowdK != null ? dbg.crowdK : curRace.cars.length > CROWD_N ? CROWD_K : KS;   // (dbg.crowdK: the tests, the rule measured off and on)
     if (_crowd.length <= K) return;
     _crowd.sort((a, b) => a - b); crowd2 = Math.max(_crowd[K - 1], CROWD_R * CROWD_R / 0.81);
   }
