@@ -381,7 +381,7 @@ try {
     T.check('the fuel cap on the regal (in the horn\'s place: the game has no horn): its menu, the game\'s 16 (4 tabs, 4 tiles; the anodised red one chosen)', mz && mz.el === 'zamasek' && dz.tabs.length === 4
       && dz.tiles.length === 4 && dz.tiles.filter(t => t.sel).length === 1 && dz.tiles[2].sel && dz.tiles[2].n === 'Eloksiran rdeč' && dz.tabs[1][2], JSON.stringify({ mz, dz }));
     const m = await tap('rgl:TURBO'), d = await menuDom(), mk = await page.evaluate(() => ({ marks: Garage3D._dbg.marks, ghost: Garage3D.ghosted, dim: Garage3D._dbg.dim }));
-    T.check('the turbo tapped: its menu (4 tabs: name and prices, its own tab chosen; 4 tiles, Turbo · 2.700 🪙 blue: the muscle car's parts 8 % dearer than the shop's 2.500, B665), at the bottom; the turbo marked blue in the picture, the rest of the garage darkened, the engine\'s new parts seen through on the car',
+    T.check('the turbo tapped: its menu (4 tabs: name and prices, its own tab chosen; 4 tiles, Turbo · 2.700 🪙 blue: the parts of this car 8 % dearer than the base 2.500, B665), at the bottom; the turbo marked blue in the picture, the rest of the garage darkened, the engine\'s new parts seen through on the car',
       m && m.el === 'turbo' && d.on && d.bot && d.tabs.length === 4 && d.tabs[1][2] && d.tabs[0][1] === '540–1.750 🪙' && d.tiles.length === 4 && d.tiles.filter(t => t.sel).length === 1 && d.tiles[1].sel && d.tiles[1].n === 'Turbo' && d.tiles[1].p === '2.700 🪙'
       && /KUPI IN NAMESTI · 2\.700 🪙/.test(d.buy) && d.can && !d.stock && mk.marks >= 3 && mk.ghost === 'motor' && mk.dim, JSON.stringify({ m, d, mk }));
     const m0 = (await ui()).S.money;
@@ -695,7 +695,7 @@ try {
     await page.evaluate(() => __garage.onAct('lang'));
     await tap('rgl:TURBO'); const d = await menuDom();
     const t = await page.evaluate(() => ({ go: document.getElementById('g-go').textContent, track: document.getElementById('g-track').getAttribute('aria-label'), html: document.documentElement.lang }));
-    T.check('English: Choose, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 4,800 🪙 (the rally car's, B665; the coins as the game writes them)', t.go === 'Choose' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 4,800 🪙/.test(d.buy) && d.tabs[0][1] === '960–3,050 🪙', JSON.stringify({ t, d }));
+    T.check('English: Choose, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 4,800 🪙 (for the rally car, B665; the coins as the game writes them)', t.go === 'Choose' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 4,800 🪙/.test(d.buy) && d.tabs[0][1] === '960–3,050 🪙', JSON.stringify({ t, d }));
     await page.evaluate(() => { __garage.closeMenu(); __garage.onAct('lang'); });
     const sl = await page.evaluate(() => document.getElementById('g-go').textContent);
     T.check('back in Slovenian', sl === 'Izberi', sl);
