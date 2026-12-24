@@ -404,30 +404,27 @@
   // few pixels there); 2. the pasture's tufts of grass past the same 60 m with three blades for nine, each three times as wide at its
   // foot (the same area of grass); 3. the roadside's tufts and cushions (js/world-chase-bt6.js softScen: 256 m chunks named 'rob', never
   // hidden) in the list Render hides by distance, as the pasture's tufts beside them are: a chunk gone only when all of it is past the
-  // detail's distance (its own sphere). A second review (driving, every step counted: over it between 190 and 240 m) added: 4. each such
-  // chunk as cells of 128 m, a cell of more than 4500 vertices as cells of 64 m (the same triangles; a cell is drawn, shadowed and hidden
-  // by its own sphere, where the whole chunk was drawn for one near corner); 5. the road's dark edges and the painted tyre marks (World's
-  // 'ao' and 'tyremarks', laid after the look, so listed at the first frame) hidden by distance as well; 6. the small stones hidden 45 m
-  // nearer than the list's distance (octahedra of a pixel or two there). FAR: the chunks of each, in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
-  const FAR = { stones: 0, tufts: 0, rob: 0, cells: 0, marks: 0, near: 0 }, FAR_D = 60, TUFT_N = 3, QQ = (k, d) => +(typeof location !== 'undefined' && (new RegExp('[?&]' + k + '=(\\d+)').exec(location.search || '') || [])[1] || d), ROB_C = QQ('robc', 64), NEAR = QQ('near', 45);
-  const robSpan = (m) => {   // (a 256 m chunk of the roadside's tufts with its triangles in the order of its cells of ROB_C m, the cells as a chain of neighbours: one mesh and one call as before, drawn from its first cell in reach to its last)
-    const g = m.geometry, P = g.attributes.position, A = P.array; if (g.index || P.count % 3) return null;
-    const map = new Map();
-    for (let t = 0; t < P.count; t += 3) { const i = t * 3, x = (A[i] + A[i + 3] + A[i + 6]) / 3, z = (A[i + 2] + A[i + 5] + A[i + 8]) / 3, k = Math.floor(x / ROB_C) + ',' + Math.floor(z / ROB_C);
-      let c = map.get(k); if (!c) map.set(k, c = { T: [], x: 0, z: 0, r: 0 }); c.T.push(t); c.x += x; c.z += z; }
-    const left = [...map.values()]; if (left.length < 2) return null;
-    let mx = 0, mz = 0; for (const c of left) { c.x /= c.T.length; c.z /= c.T.length; mx += c.x / left.length; mz += c.z / left.length; }
-    for (const c of left) for (const t of c.T) for (let v = 0; v < 3; v++) c.r = Math.max(c.r, Math.hypot(A[(t + v) * 3] - c.x, A[(t + v) * 3 + 2] - c.z));
-    const far = (c, x, z) => (c.x - x) * (c.x - x) + (c.z - z) * (c.z - z), cells = [];
-    let cur = left.reduce((a, b) => far(b, mx, mz) > far(a, mx, mz) ? b : a);   // (from the cell farthest out, each time to the nearest one left)
-    while (cur) { cells.push(cur); left.splice(left.indexOf(cur), 1); const q = cur; cur = left.length ? left.reduce((a, b) => far(b, q.x, q.z) < far(a, q.x, q.z) ? b : a) : null; }
-    const order = [].concat(...cells.map(c => c.T)); let at = 0;
-    for (const c of cells) { c.at = at; at += c.T.length * 3; c.T = null; }
-    for (const n in g.attributes) { const a = g.attributes[n], w = a.itemSize, B = new a.array.constructor(a.array.length);
-      for (let k = 0; k < order.length; k++) B.set(a.array.subarray(order[k] * w, (order[k] + 3) * w), k * 3 * w);
-      a.array.set(B); a.needsUpdate = true; }
+  // detail's distance (its own sphere). A second review (driving, every step counted: over it between 190 and 240 m) added: 4. of each such
+  // chunk only what is within the detail's distance (the whole chunk was drawn for one near corner): its triangles listed twice in one
+  // index, in strips of 16 m across x and then across z, each frame the strips whose box is in reach, of the shorter of the two lists,
+  // as one draw range, so one mesh and one call as before (cells as meshes of their own, the first try: 15 to 20 calls more, over the
+  // 300 at night in a crowd at the hairpins); 5. the road's dark edges and the painted tyre marks (World's 'ao' and 'tyremarks', laid
+  // after the look, so listed at the first frame) hidden by distance as well; 6. the small stones hidden 45 m nearer than the list's
+  // distance (octahedra of a pixel or two there). FAR: the chunks of each (cells: the strips), in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
+  const FAR = { stones: 0, tufts: 0, rob: 0, cells: 0, marks: 0, near: 0 }, FAR_D = 60, TUFT_N = 3, ROB_C = 16, NEAR = 45;
+  const robSpan = (m) => {   // (a 256 m chunk of the roadside's tufts: its triangles listed twice in one index, in strips of ROB_C m across x and then across z, each strip with its box; one mesh and one call as before, drawn over the strips in reach of the shorter of the two lists)
+    const g = m.geometry, P = g.attributes.position, A = P.array, n = P.count; if (g.index || n % 3 || n < 6) return null;
+    const I = new Uint32Array(n * 2), ax = [];
+    for (let a = 0; a < 2; a++) { const map = new Map();
+      for (let t = 0; t < n; t += 3) { const i = t * 3 + a * 2, k = Math.floor((A[i] + A[i + 3] + A[i + 6]) / 3 / ROB_C);
+        let c = map.get(k); if (!c) map.set(k, c = { k, T: [], x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }); c.T.push(t);
+        for (let v = 0; v < 3; v++) { const x = A[(t + v) * 3], z = A[(t + v) * 3 + 2]; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (z < c.z0) c.z0 = z; if (z > c.z1) c.z1 = z; } }
+      const S = [...map.values()].sort((p, q) => p.k - q.k); let at = a * n;
+      for (const c of S) { c.at = at; for (const t of c.T) { I[at++] = t; I[at++] = t + 1; I[at++] = t + 2; } c.T = null; }
+      ax.push(S); }
+    g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, n);
     if (!g.boundingSphere) g.computeBoundingSphere();
-    return { m, g, cells, n: P.count, x: g.boundingSphere.center.x, z: g.boundingSphere.center.z, r: g.boundingSphere.radius, e: null };
+    return { m, g, ax, n, x: g.boundingSphere.center.x, z: g.boundingSphere.center.z, r: g.boundingSphere.radius, e: null, part: false };
   };
   const tuftFar = (g) => {   // (a blade: six vertices, its two sides; the foot's two points at y 0)
     const P = g.attributes.position, nB = P.count / 6; if (g.index || nB !== Math.round(nB) || nB < TUFT_N * 2) return null;
@@ -471,23 +468,26 @@
     const robs = []; root.traverse(m => { if (m.isMesh && m.name === 'rob' && m.userData.rob) robs.push(m); });
     const spans = [];
     for (const m of robs) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-      API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.rob++;
-      const sp = on && ROB_C ? robSpan(m) : null; if (sp) { spans.push(sp); FAR.cells += sp.cells.length; } }
+      API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.rob++; }
     if (!on) return;
     const prevCam = out.dyn.afterCam; let late = false;   // (the road's dark edges and the tyre marks are laid after the look: World's finish; at the first frame they are there)
     out.dyn.afterCam = (cam, car) => {
       if (prevCam) prevCam(cam, car);
       if (!out.cull) return;
       const d = typeof Render !== 'undefined' && Render.getDetailDist ? Render.getDetailDist() : Infinity, cx = cam.position.x, cz = cam.position.z;
-      if (late) for (const sp of spans) {   // (each frame: the cells within the detail's distance, as Render's list has it for whole chunks)
-        if (d === Infinity) { if (sp.part) { sp.g.setDrawRange(0, Infinity); sp.e.x = sp.x; sp.part = false; } continue; }
+      if (late) for (const sp of spans) {   // (each frame: what of a chunk is within the detail's distance, as Render's list has it for whole chunks)
+        if (d === Infinity) { if (sp.part) { sp.g.setDrawRange(0, sp.n); sp.e.x = sp.x; sp.part = false; } continue; }
         const rr = d + sp.r; if ((sp.x - cx) * (sp.x - cx) + (sp.z - cz) * (sp.z - cz) > rr * rr) continue;   // (the whole chunk out of reach: Render hides it)
-        let lo = -1, hi = -1; for (let i = 0; i < sp.cells.length; i++) { const c = sp.cells[i], q = d + c.r; if ((c.x - cx) * (c.x - cx) + (c.z - cz) * (c.z - cz) <= q * q) { if (lo < 0) lo = i; hi = i; } }
-        sp.part = true; sp.e.x = lo < 0 ? 1e9 : sp.x;   // (no cell in reach: out of the list's reach as well, not a call of no vertices)
-        if (lo >= 0) sp.g.setDrawRange(sp.cells[lo].at, (hi + 1 < sp.cells.length ? sp.cells[hi + 1].at : sp.n) - sp.cells[lo].at);
+        let from = 0, count = -1;
+        for (let a = 0; a < 2; a++) { const S = sp.ax[a]; let lo = -1, hi = -1;
+          for (let i = 0; i < S.length; i++) { const c = S[i], dx = Math.max(c.x0 - cx, 0, cx - c.x1), dz = Math.max(c.z0 - cz, 0, cz - c.z1); if (dx * dx + dz * dz <= d * d) { if (lo < 0) lo = i; hi = i; } }
+          const cnt = lo < 0 ? 0 : (hi + 1 < S.length ? S[hi + 1].at : (a + 1) * sp.n) - S[lo].at;
+          if (count < 0 || cnt < count) { count = cnt; from = lo < 0 ? 0 : S[lo].at; } }
+        sp.part = true; sp.e.x = count ? sp.x : 1e9;   // (no strip in reach: out of the list's reach as well, not a call of no vertices)
+        if (count) sp.g.setDrawRange(from, count);
       }
       if (late) return; late = true;
-      for (const c of out.cull) for (const sp of spans) if (sp.m === c.m) sp.e = c;
+      for (const c of out.cull) if (c.m.name === 'rob' && robs.includes(c.m)) { const sp = robSpan(c.m); if (sp) { sp.e = c; spans.push(sp); FAR.cells += sp.ax[0].length + sp.ax[1].length; } }   // (listed here, at the first frame: the world as built is as it was)
       if (NEAR) for (const c of out.cull) if (smalls.has(c.m)) { c.r -= NEAR; FAR.near++; }
       root.traverse(m => { if (!m.isMesh || (m.name !== 'ao' && m.name !== 'tyremarks')) return;
         const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
