@@ -418,7 +418,7 @@ Naslovi `/*  <naslov>`: telesa avtov `car body definitions`, nova vozila `the ne
 | medeu | Medeu, Kazahstan | medeu | `js/world-prelaz.js` (`buildPrelaz`, videz `PL_LOOK.medeu`) in `js/world-medeu.js` (znamenitosti prek `L.pre`/`L.extra`: drsališče iz delov stavbe OSM, drogovi luči, paviljoni na jezu, prelivi, gobe postajališča, spomenika, spominski kamen, kabine gondole) |
 | medvode | Medvode, Slovenija | medvode | `js/world-medvode.js` (`buildMedvode`) |
 | *moki* | *Moki Dugway, ZDA (test)* | moki | `js/world-moki.js` (`buildMoki`) |
-| monaco | Monte Carlo, Monako (testna, `test: true`) | monaco | splošni `build()` (`MC_TER`) |
+| monaco | Monte Carlo, Monako (testna, `test: true`) | monaco | splošni `build()` (`MC_TER`) in `js/world-monaco.js` (`World.monaco.build`: mesto po OpenStreetMap, podatki `js/data/monaco.js` iz `tools/monaco/build.py`) |
 | *monterey* | *Monterey, ZDA (test)* | monterey | `js/world-monterey.js` (`buildMonterey`; boksi levo ob ciljni ravnini po `def.pit`: šotori ekip `CAN0`–`CAN1`, ravna tla pod njimi `pitW` prek `P.pad`, `out.pitBoxes`; pas ob progi in šopi trave v barvi suhe trave: `colMod`, `out.lawn` za `verge` v `js/world.js`) |
 | montreal | Montréal, Kanada | montreal | `js/world-montreal.js` |
 | *mountbuller* | *Mount Buller, Avstralija (test)* | mountbuller | `js/world-mountbuller.js` (`World.gore` iz `js/world-gore.js`, slog proge) |

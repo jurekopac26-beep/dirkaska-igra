@@ -98,7 +98,7 @@ Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
 - Jezero Ring (opis še ni napisan)
 - Riviera, Francija (opis še ni napisan)
-- Monte Carlo, Monako (opis še ni napisan; od 29. 10. 2026 testna, se ne posodablja več)
+- [Monte Carlo, Monako](docs/proge/monaco.md) (od 29. 10. 2026 testna; 24. 12. 2026 posodobljena okolica)
 - Gorski reli (opis še ni napisan)
 - Bakreni gozd (opis še ni napisan)
 - [Toskana, Italija](docs/proge/toskana.md)
@@ -548,6 +548,8 @@ Razdelek sestavi `node tools/zasluge.mjs` iz [`docs/zasluge/`](docs/zasluge/) (e
 - Drevesa Mombase (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Svetilnik Ras Serani v Mombasi (luč, višina, oblika stolpa): NGA Pub. 112 *List of Lights* (ameriška vladna publikacija, javna domena).
 - Raba tal Mombase: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Mesto ob progi Monte Carlo (`js/data/monaco.js`, od 24. 12. 2026: obala in pristanišče, pomoli, privezi, obrisi in višine stavb, ulice, stopnice, zidovi, bazeni, parki in drevesa, svetilke; tudi primerjava osi proge z relacijo dirkališča): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); iz njih izpeljani podatki v `js/data/monaco.js` so na voljo pod ODbL 1.0. Os, širina in višine ceste ostajajo ročno vpisane (vrstica zamrznjene proge spodaj).
+- Višine in teren Monte Carla (pobočja nad mestom, obzorje): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Proga Montréal (sredinska črta): [TUMFTM racetrack-database](https://github.com/TUMFTM/racetrack-database) (Tehniška univerza v Münchnu, licenca LGPL-3.0), izpeljana iz OpenStreetMap, umeščena na ceste iz OpenStreetMap in preverjena z drugo odprto zbirko sredinskih črt (licenca MIT; iz nje v igri ni podatkov). Stavbe, ceste, poti, mostovi, voda, parkirišča, zidovi, boksi, drevesa in oprema ulic (semafor, luči, hidranti): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), prek [Overture Maps Foundation](https://overturemaps.org) (izdaja 2026-09-23.1); obrisi tribun (`leisure=bleachers`), posamezna drevesa, klopi, mize, zapornice, vrata, postaji, stojala in postaje za izposojo koles, ograje, živa meja in verige v parku pa neposredno iz OpenStreetMap (izvoz 21. 12. 2026). Iz njih izpeljani podatki v `js/tracks/montreal.js` in `js/data/montreal.js` so na voljo pod ODbL 1.0 (sredinska črta tudi pod LGPL-3.0).
 - Daljni teren Montréala: Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Montréala: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
