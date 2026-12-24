@@ -2522,7 +2522,7 @@ const Core = (function () {
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
     capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
-    lag: 1.1, lagV: 0.45, lagO: 0.85,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
+    lag: 1.6, lagD: 16, lagV: 0.45, lagO: 0.85, lagOl: 1.25, leadO: 0.06,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
                        // same press gives the same turn: in by lag x tIn at a crawl to lagV x at 120 km/h and over (the tyres' own build-up comes on top),
                        // out by lagO x; the AI's is at once (its lines and gaps are tuned to that)
     scrub: 0.3,        // the slide scrubs the speed as cs's does (CSK.scrub; the tyres' own drag is the rest)
@@ -2534,7 +2534,7 @@ const Core = (function () {
                        // closed in yawTb s, the yaw rate in yawTw s, by a yaw torque of up to yawAcc rad/s^2 (x the assist's ys); not on the handbrake,
                        // in the air or spun past ~30 deg; below the highest assist it lets go as the drive passes yawPw of the rear's grip (NA.yp)
     brkS: 1.0,         // on the brakes with the steer on, this share of the front's extra brake share (brkF, NA.bb) is given back: the nose keeps its side grip
-    tlI: 1.5, tlMax: 0.6, tlLag: 1.7, attT: 0.3, attV: 0.3, attLead: 0.6, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
+    tlI: 1.5, tlMax: 0.6, tlLag: 1.7, attD: [0.12, 0.35], attC: 0.4, attLag: 0.05, attLo: 0.1, dragK: 1, brP: 2,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
                        // own slide, in phase with the turn): the body turned into the corner by attT x the path rate (s; <= attMax rad), lagging it by
                        // attLag s, on top of the tyres' own slip (Car.nvA; the tyres' forces work in the frame turned back by it, so the grip, the
                        // steer and the assists stay as tuned); attLead: this share of it by the turn asked for, ahead of the path (the slide comes in
@@ -3204,7 +3204,7 @@ const Core = (function () {
       this.drsA = this.drsEv = this.fall = this.falls = this.fenceN = this.fenceT = this.fl = this.flat = this.flt = this.flyA = this.flyG0 = this.flyP = 0;
       this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
       this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
-      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = 0;
+      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvAn = this.nvAr = this.nvAt = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = this.nvTi = this.nvW = 0;
       this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
@@ -3320,7 +3320,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0;
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvTi = this.nvW = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -3608,7 +3608,8 @@ const Core = (function () {
       if (trk.hill && trk.hasElev) hillGround(this, trk);   // (Chapman's Peak: on a hill's foot behind the barrier line, Track.hill)
       if (this.rl) { this.xRollStep(dt); return; }
       if (this.csKc) { this.w += this.csKc * K.kick; this.csKc = 0; }   // (cs's attitude kick from the traffic, debris or the police: a turn of the yaw here)
-      if (this.nvH !== this.h) this.nvA = 0;   // (the heading set from outside, e.g. put back on the road: no slide carried over)
+      if (this.nvAt === undefined) this.nvAn = this.nvAr = this.nvAt = this.nvTi = this.nvW = 0;
+      if (this.nvH !== this.h) { this.nvA = this.nvAn = this.nvAt = 0; this.nvAr = this.w; }   // (the heading set from outside, e.g. put back on the road: no slide carried over)
       const nA = this.nvA || 0, ch = Math.cos(this.h - nA), sh = Math.sin(this.h - nA);   // (the tyres' frame: the body turned back by its slide nA)
       const cb = Math.cos(this.h), sb = Math.sin(this.h);
       const vl = this.vx * ch + this.vz * sh, vt = -this.vx * sh + this.vz * ch;
@@ -3726,10 +3727,11 @@ const Core = (function () {
       const wD1 = clamp(s * wCap, -aLs * kB / v, aLs * kB / v);   // (on the brakes the turn asked for is what they leave)
       // (the turn asked for builds and unwinds as cs's slide does, by cs's own times: in over tIn, out over ~0.8 tau_v, a quick flick to the other side; K.lag)
       let wF = this.nvW || 0;
-      { const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;
-        const er = wD1 - wF, bld = wD1 * wF >= 0 && Math.abs(wD1) > Math.abs(wF), tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-wD1 * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
-        const tlL = this.tl ? K.tlLag : 1, lg = (K.lag + (K.lagV - K.lag) * sstep(8, 33, v)) * tlL, dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * K.lagO), -rt, rt) * dt;   // (K.tlLag: a semi-trailer behind, the turn builds slower, as cs's does)
-        wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wD1 : wF + dW; this.nvW = wF; }
+      const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
+      { const er = wD1 - wF, bld = wD1 * wF >= 0 && Math.abs(wD1) > Math.abs(wF), tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-wD1 * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
+        const tlL = this.tl ? K.tlLag : 1, lg = clamp(K.lagD / v, K.lagV, K.lag) * tlL, dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * (K.lagO + (K.lagOl - K.lagO) * (1 - sstep(11, 22, v)))), -rt, rt) * dt, w0 = wF;   // (K.tlLag: a semi-trailer behind, the turn builds slower, as cs's does)
+        wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wD1 : wF + dW; this.nvW = wF;
+        if (wF * w0 > 0 && Math.abs(wF) < Math.abs(w0)) wF = clamp(wF + K.leadO * sstep(22, 44, v) * (wF - w0) / dt, Math.min(wD1, wF), Math.max(wD1, wF)); }   // (unwinding at speed: ahead by what the tyres take to follow, K.leadO)
       const wD = wF, aD = Math.abs(wD) * v, sg = Math.sign(wD);
       const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G * kB), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR * kB), K.aPkR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
@@ -3739,6 +3741,7 @@ const Core = (function () {
         this.nvTi = fwd && spd > K.vHi && grounded && !this.tl.fall ? clamp((this.nvTi || 0) + (wD - this.wPath) * K.tlI * dt, -mx, mx) : 0;
         dl += lo * L * this.nvTi / v;
       }
+      if (fwd && spd > K.vLo && grounded && bF > 0 && !this.tl) dl += lo * K.brP * Math.min(1, bF / 0.3) * L * sg * Math.min(0, sg * (wD - this.wPath)) / v;   // (on the brakes the travel swings round faster than the turn asked for as the speed falls: steered back to it, K.brP)
       if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
       const vlA = Math.max(vl, 1);
       if (fwd && spd > 3) { const a0 = Math.atan2(vt + a * this.w, vlA), sx = K.slipX * K.aPk + (1 - lo) * K.stMax; dl = clamp(dl, a0 - sx, a0 + sx); }   // (not past the front tyres' peak: K.slipX)
@@ -3747,6 +3750,8 @@ const Core = (function () {
       const alF = Math.atan2(vt + a * this.w, vlA) - dl, alR = Math.atan2(vt - b * this.w, vlA);
       const dF = M.drive === 'FF' ? 1 : M.drive === 'AWD' ? 0.4 : 0;
       const exF = Math.max(1, capF * K.comb), exR = Math.max(1, capR * K.comb);
+      const kD = K.dragK * lo * (1 - sstep(K.attD[0], K.attD[1], Math.abs(bSS - beta)));   // (while the tyres grip their side forces take no speed and the slide that is seen scrubs it as cs's: K.dragK; past that the tyres' own drag)
+      const F0 = F; let xF = 0;
       if (F > 0 && fwd && grounded) {   // traction control (the drift assist's tc): the drive gets what the cornering leaves its axle(s), as in cs
         const aY = Math.max(aD, Math.abs(this.csAn)), left = (cap, ex, l0) => { const e = ex * Math.sqrt(Math.max(0, 1 - Math.min(1, m * aY * l0 / Math.max(1, cap)) ** 2)); return (e + (Math.sqrt(Math.max(0, ex * ex - Math.min(cap, m * aY * l0) ** 2)) - e) * NA.yp) * NA.tc; };
         if (dF < 1) F = Math.min(F, left(capR, exR, lR0) / (1 - dF));
@@ -3754,6 +3759,7 @@ const Core = (function () {
         const sR = Math.abs(alR) / K.aPkR;   // (and the rear tyres' slip: past NA.ts of their peak the drive is cut back, the tail does not run away)
         if (dF < 1 && sR > NA.ts) F *= 1 - lo * (1 - Math.max(0.1, 1 - (sR - NA.ts) / 0.4));   // (not when parking or pulling away: lo)
       }
+      if (F0 > 0 && fwd && grounded && kD > 0) { const aC = KC.comb * aLs, aN = Math.min(aLs, Math.max(aD, Math.abs(this.csAn))), cb = Math.cos(Math.min(1.2, Math.abs(beta - nA))); xF = kD * (Math.min(F0, m * Math.sqrt(Math.max(0, aC * aC - aN * aN))) * cb - F); F += Math.min(0, xF); xF = Math.max(0, xF); }   // (while they grip the drive is cs's: what the whole car's turn leaves, along the body as it is seen; what the driven axle cannot take of it, xF, goes to the speed)
       const bS = clamp(lF + (K.brkF + NA.bb) * (1 - K.brkS * sA), 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
       const FxF = clamp(F * dF - (fwd ? fb : 0) * bS, -exF, exF), FxR = clamp(F * (1 - dF) - (fwd ? fb : 0) * (1 - bS), -exR, exR);
       const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
@@ -3769,8 +3775,10 @@ const Core = (function () {
         Fx += FxF * cd - FyF * sd + FxR; Fy += FxF * sd + FyF * cd + FyR;
         Mz += a * (FxF * sd + FyF * cd) - b * FyR;
       } else { Fx += F; if (fb > 0) { Fx -= ux * fb; Fy -= uy * fb; } }
+      if (xF > 0) { Fx += ux * xF; Fy += uy * xF; }
+      if (fwd && grounded && kD > 0) { const Dy = (-FyF * sd) * ux + (FyF * cd + FyR) * uy; if (Dy < 0) { Fx -= ux * Dy * kD; Fy -= uy * Dy * kD; } }
       if (gb && fwd && grounded) { const fb2 = K.grB * m * G * 0.25 * Math.min(1, spd / 10); Fy += (gF + gR) * fb2; Mz += (a * gF - b * gR) * fb2; }   // (the grass's bumps knock the wheels on it sideways: the car fidgets, K.grB)
-      if (fwd && grounded && spd > 1.5) { const sc = m * K.scrub * Math.abs(this.csAn) * Math.tan(Math.min(1.1, Math.abs(beta - nA))); Fx -= ux * sc; Fy -= uy * sc; }   // (the slide scrubs the speed, as cs's: K.scrub)
+      if (fwd && grounded && spd > 1.5) { const sc = m * (K.scrub + (KC.scrub - K.scrub) * kD) * Math.abs(this.csAn) * Math.min(2, Math.tan(Math.min(1.1, Math.abs(beta - nA)))); Fx -= ux * sc; Fy -= uy * sc; }   // (the slide scrubs the speed, as cs's: K.scrub)
       const lowGrip = 1 - lo;
       if ((lowGrip > 0 || !fwd) && grounded) Fy += clamp(-vt * m / dt, -G * m * 1.5, G * m * 1.5) * (fwd ? lowGrip : 1);
       if (gl > 0 && grounded && fwd) Fy += clamp(-vt * m / dt, -G * m * CRASH.slide, G * m * CRASH.slide) * gl * lo;   // (the tyres scrub the slide)
@@ -3805,11 +3813,29 @@ const Core = (function () {
       const ax = (Fx * ch - Fy * sh) / m, az = (Fx * sh + Fy * ch) / m;
       this.vx += ax * dt; this.vz += az * dt;
       this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
-      // ---- the body's slide in a corner (K.attT): into the turn with the path rate, in phase with it; none when parking, reversing or spinning ----
-      const aM = Math.max(0, (SL ? SL.attMax : K.attMax) + 0.2 - ab);   // (less of it the more the tyres slide themselves)
-      const aT = !grounded ? nA : fwd ? clamp((SL ? SL.attT * wD : K.attT * (1 + K.attV * sstep(38, 46, v)) * (this.wPath + K.attLead * (wD - this.wPath))), -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for, ahead of the path; K.attLead, attV)
-      const nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag);
-      this.h += nA2 - nA; this.nvA = nA2; this.nvH = this.h;
+      // ---- the body's slide in a corner: cs's own attitude law, so the nose turns as cs's does (the camera follows it). The nose leads the
+      // travel by tau_v x the turn asked for, the brakes', the lift's and the throttle's share on top (CSP), in over tIn and out over
+      // ~0.8 tau_v (Car.nvAt). The tyres' own small slip is taken out of it (the nose is cs's, not cs's plus the tyres'); a real slide,
+      // past K.attD of the steady one, shows on top; none when parking, reversing or spinning ----
+      let nA2 = nA, nLo = 0;
+      if (SL) { const aM = Math.max(0, SL.attMax + 0.2 - ab), aT = !grounded ? nA : fwd ? clamp(SL.attT * wD, -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for)
+        nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag); this.nvAt = nA2; }
+      else if (grounded) { const loC = sstep(2.5, 8, spd), dir = s > 0.01 ? 1 : s < -0.01 ? -1 : 0, wA = s * wCap, dwA = (wA - this.csWd) / dt; this.csWd = wA;
+        const bxT = CP.bx * CA.bx * (this.isPlayer ? 1 : KC.aiBx) * Math.min(1, bF / KC.bxFull) * sA * sstep(8, 16, spd) * dir;
+        this.csBx += (bxT - this.csBx) * Math.min(1, dt / (Math.abs(bxT) > Math.abs(this.csBx) ? KC.bxOn : KC.bxOff));
+        this.csCo += ((thr < 0.1 && bF < 0.05 ? 1 : 0) - this.csCo) * Math.min(1, dt / KC.coastT);
+        const aSS = tv * wA * loC, lIn = wA * dwA > 0 ? tv * KC.lead * dwA * loC : 0, lOut = wA * dwA < 0 ? clamp(tv * KC.leadOut * dwA, -0.8 * Math.abs(aSS), 0.8 * Math.abs(aSS)) * loC : 0;
+        const aU = fwd ? aSS + lOut + this.csBx + dir * sA * (CP.coast * this.csCo + CP.thr * thr) * loC + lIn : 0, c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil;
+        const aT = Math.abs(aU) < c7 ? aU : Math.sign(aU) * (c7 + c3 * Math.tanh((Math.abs(aU) - c7) / c3)), a0 = this.nvAt, er = aT - a0, bld = aT * a0 >= 0 && Math.abs(aT) > Math.abs(a0);
+        const rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT, tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-aT * Math.sign(a0) / 0.05, 0, 1), dA = clamp(bld ? er * cpT / KC.tIn : er / (tO + (KC.tRev - tO) * kR), -rt, rt) * dt;
+        this.nvAt = Math.abs(dA) >= Math.abs(er) ? aT : a0 + dA;
+        const nT = fwd ? (this.nvAt + (bSS - att * (1 - sstep(K.attD[0], K.attD[1], Math.abs(att)))) * sstep(K.vLo, K.vHi, spd)) * (1 - sstep(0.5, 1, ab)) : 0;
+        const rA = (bF > 0.3 ? KC.rAccB : KC.rAcc) * dt, rT = this.w + (nT - this.nvAn) / dt + (this.nvAn - nA) / K.attC, r1 = this.nvAr + clamp((rT - this.nvAr) * Math.min(1, dt / KC.tR), -rA, rA);   // (the nose's yaw rate follows as cs's does: tR, rAcc; what that leaves behind closes gently, K.attC)
+        nA2 = nA + (r1 - this.w) * dt; this.nvAr = r1; this.nvAn = nT;
+        if (fwd && spd < K.vHi) { const f = Math.min(1, (1 - sstep(K.vLo, K.vHi, spd)) * dt / K.attLo); nLo = this.nvAt * f; this.nvAt -= nLo; this.nvAn -= nLo; } }   // (at a crawl the travel comes round to the nose, as cs's: the slide shown goes into the heading and the travel, K.attLo)
+      if (SL || !grounded) { this.nvAr = this.w; this.nvAn = nA2; }
+      this.h += nA2 - nA; this.nvA = nA2 - nLo; this.nvH = this.h;
+      if (nLo) { const c = Math.cos(nLo), sn = Math.sin(nLo), x = this.vx; this.vx = x * c - this.vz * sn; this.vz = x * sn + this.vz * c; if (this.vAngP != null) this.vAngP += nLo; }   // (K.attLo: the travel turned to the nose, not a turn of the path the yaw is to follow)
       if (trk.hasElev || trk.ground2) {
         if (this.air) {
           this.airT += dt; this.vy -= JUMP_G * dt; this.y += this.vy * dt;
