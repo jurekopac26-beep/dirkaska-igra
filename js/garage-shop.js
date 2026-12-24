@@ -22,7 +22,11 @@
     // (the car's own panels, tapped on the car: they open on their hinge, looks only)
     hauba: [['Hauba', 'Bonnet'], ''], vrata: [['Vrata', 'Doors'], ''], prtljaznik: [['Pokrov prtljažnika', 'Boot lid'], ''], ogledala: [['Ogledala', 'Mirrors'], ''],
     // (the windows: a tap on a door's window, A2 #382 15. 12.; looks only)
-    zatemnitev: [['Šipe', 'Windows'], ''] };
+    zatemnitev: [['Šipe', 'Windows'], ''],
+    // (the rest of a car's mounts, tapped at their place on the car (js/garage3d.js spotsOf), the wheel nuts out of the rims' menu: looks only;
+    // the user's wish 24. 12. 2026, »menjaš vse elemente na vseh vozilih«. A car without the mount: no menu (shows, js/garage.js))
+    relijske_luci: [['Relijske luči', 'Rally lights'], ''], vlecne_kljuke: [['Vlečne kljuke', 'Tow hooks'], ''], lovilci_blata: [['Lovilci blata', 'Mud flaps'], ''], antena: [['Antena', 'Antenna'], ''],
+    zaluzije: [['Žaluzije', 'Louvres'], ''], matice: [['Matice', 'Wheel nuts'], ''], crte: [['Dirkalne črte', 'Racing stripes'], ''], soncni_pas: [['Senčni pas', 'Sun strip'], ''] };
   // (an option's number: the first per cent of power, grip or braking in what it gives)
   const pct = (s) => { const m = /(?:moč|oprijem(?: v ovinku)?)\s*\+([0-9]+(?:,[0-9]+)?)\s*%|\+([0-9]+(?:,[0-9]+)?)\s*% zavorne/.exec(s || ''); return m ? +(m[1] || m[2]).replace(',', '.') : 0; };
   const EL = {}, DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] };
