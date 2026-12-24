@@ -338,7 +338,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cage([[[0.95, 0.5, -0.5], [2.2, 0.56, -0.5]], [[0.95, 0.5, 0.5], [2.2, 0.56, 0.5]], [[2.2, 0.56, -0.5], [2.2, 0.56, 0.5]],   // the frame's front under the
           [[1.3, 0.52, -0.5], [1.48, 0.92, -0.6]], [[1.3, 0.52, 0.5], [1.48, 0.92, 0.6]], [[1.48, 0.92, -0.6], [1.48, 0.92, 0.6]],      // nose: the rails, the shock
           [[0.95, 0.92, -0.6], [1.48, 0.92, -0.6]], [[0.95, 0.92, 0.6], [1.48, 0.92, 0.6]]], 0.03, [0.62, 0.63, 0.66], { inner: true, part: 'body' });   // towers
-        K.box(-1.62, 0.44, 0, 0.5, 0.3, 0.44, 0, [0.3, 0.31, 0.33], null, false, { inner: true, part: 'body' });
+        K.part('body', () => K.box(-1.62, 0.44, 0, 0.5, 0.3, 0.44, 0, [0.3, 0.31, 0.33], null, false, { inner: true, part: 'body' }), { inner: true, bay: true });
         for (const id of ['aero', 'zmigavci', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});   // (none stock: mounts)
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         // ---- the underside (the garage's lift: the car seen from below). A buggy's: aluminium skid pans under the cockpit, the fuel cell
@@ -411,7 +411,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      on the engine's side, its hoses over and beside the gearbox; the dry sump's oil tank on the deck's right, the coolant's
         //      tank in the tail, the battery ahead of the engine. The garage's hidden parts' places (mounts) stay free: the turbo's snails
         //      beside the valve covers over the collectors, the intercooler over the gearbox, the control box ahead of the filter ----
-        { const IN = { inner: true, part: 'body' }, io = (x) => Object.assign({}, IN, x), q = Math.SQRT1_2, Y0 = 0.54;
+        // (bay: true: the car's own engine bay behind the cabin; the garage lifts the engine cover over it as others' bonnet)
+        K.part('body', () => { const IN = { inner: true, part: 'body' }, io = (x) => Object.assign({}, IN, x), q = Math.SQRT1_2, Y0 = 0.54;
           const EB = [0.36, 0.37, 0.39], VC = [0.6, 0.12, 0.1], PL = [0.7, 0.71, 0.74], HOT = [0.44, 0.31, 0.25], HS = [0.09, 0.09, 0.1], TK = [0.85, 0.84, 0.76], ST = [0.5, 0.51, 0.54];
           const ib = (x, y, z, l, h, w, col, top, nb) => K.box(x, y, z, l, h, w, 0, col, top || null, !!nb, IN);
           const tube = (a, b, r, col, n) => K.bar(a, b, r, col, io({ n: n || 4 }));
@@ -483,7 +484,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             tube([-1.4, 0.76, 0.05], [-0.44, 0.785, 0.05], 0.008, ST, 3); tube([-0.44, 0.785, 0.05], [-0.08, 0.72, 0.05], 0.008, ST, 3);   // the gear linkage's rod forward through the V under the plenum
             K.discX(-1.871, 0.59, 0, 0.1, 6, ST, -1, IN);                                                     // the gearbox's end cover
           }
-        }
+        }, { inner: true, bay: true });
       },
     },
   });
