@@ -8419,8 +8419,8 @@ const Garage3D = (function () {
       const ok = [to('y', g.y, vy), to('pitch', g.pitch, va)], de = g.ext - A.ext, ve = 6 * dt; A.ext += Math.abs(de) <= ve ? de : Math.sign(de) * ve;
       track = r >= 1 && ya <= va && ok[0] && ok[1] && Math.abs(de) <= ve; };
     D.run = function* () { yield* armTool(0, 'reach', 4); BRG.free = true; let dt = 0;
-      while (!D.stop) { if (cur !== cv || A.tool !== 'reach') { D.held = false; D.off = true; return; } step(dt); dt = yield; }   // (another car, the arms sent home (armsRest): no more of it)
-      D.held = false; if (cur === cv && A.tool === 'reach') yield* armRest(0, 1.6); D.off = true; };
+      while (!D.stop && cur === cv && A.tool === 'reach') { step(dt); dt = yield; }   // (another car, the arms sent home (armsRest): no more of it)
+      D.held = false; if (A.tool === 'reach') yield* armRest(0, 1.6); D.off = true; };
     return D;
   }
   function* fitPart(el, spec, o) {
