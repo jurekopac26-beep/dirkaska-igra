@@ -486,6 +486,18 @@
     {
       let nWalk = 0;
       const gs = new Chunks(256), asp = [0.42, 0.42, 0.43];
+      // a flat shape laid on the ground: cut along the terrain's own triangles (8 m cells, one diagonal each), so that no crease of the hill comes through it
+      const NG = API.NR.G, clip = (P, f) => { const r = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], u = f(a), v = f(b); if (u >= 0) r.push(a); if ((u > 0 && v < 0) || (u < 0 && v > 0)) { const t = u / (u - v); r.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return r; };
+      const drape = (g, P, lift, col) => {
+        const X = P.map(p => (p[0] - NG.x0) / NRC), Z = P.map(p => (p[1] - NG.z0) / NRC);
+        for (let j = Math.floor(Math.min(...Z)); j <= Math.max(...Z); j++) for (let i = Math.floor(Math.min(...X)); i <= Math.max(...X); i++) {
+          let C = X.map((x, k) => [x - i, Z[k] - j]); for (const f of [p => p[0], p => 1 - p[0], p => p[1], p => 1 - p[1]]) if (C.length > 2) C = clip(C, f);
+          if (C.length > 2) for (const f of [p => 1 - p[0] - p[1], p => p[0] + p[1] - 1]) {
+            const D = clip(C, f).map(p => { const x = NG.x0 + (i + p[0]) * NRC, z = NG.z0 + (j + p[1]) * NRC; return [x, nrGround(x, z) + lift, z]; });
+            for (let k = 1; k + 1 < D.length; k++) { const [a, b, c] = [D[0], D[k], D[k + 1]]; if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) > 0.002) g.triUp(a, b, c, [col, col, col]); }
+          }
+        }
+      };
       for (const [hw, lanes, wd, brg, fl] of SD.roads) {
         if (brg || /foot|path|cycle|steps|pedestrian|track|corridor/.test(hw)) continue;
         const pts = flat2(fl), W = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2, lift = 0.05 + crH(pts[0][0], pts[0][1], 4) * 0.02;
@@ -494,9 +506,7 @@
           const tx = (bx - ax) / len, tz = (bz - az) / len, nx = -tz * W, nz = tx * W;
           for (let t = 0; t < len; t += 3) { const t1 = Math.min(len, t + 3.2), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             if (nrDist(mx, mz) > 70) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; if (naCesti(mx, mz, -1.8)) continue;   // (none on a side road's strip)
-            const y = (x, z) => nrGround(x, z) + lift, A = [x0 + nx, 0, z0 + nz], B2 = [x0 - nx, 0, z0 - nz], C = [x1 - nx, 0, z1 - nz], D = [x1 + nx, 0, z1 + nz];
-            for (const p of [A, B2, C, D]) p[1] = y(p[0], p[2]);
-            gs.get(mx, mz).quadUp(A, B2, C, D, [asp, asp, asp, asp]); }
+            drape(gs.get(mx, mz), [[x0 + nx, z0 + nz], [x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz]], lift, asp); }
         }
       }
       /* the pavements by the city street (OSM footway=sidewalk, ~2650-2708 m right; OSM gives no width: 2.4 m, an assumption): a paler ribbon
@@ -508,9 +518,9 @@
           const tx = (bx - ax) / len, tz = (bz - az) / len, nx = -tz * 1.2, nz = tx * 1.2;
           for (let t = 0; t < len; t += 3) { const t1 = Math.min(len, t + 3.2), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             if (nrDist(mx, mz) > 70 || inBld(mx, mz)) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1.7) continue;
-            const A = [x0 + nx, 0, z0 + nz], B2 = [x0 - nx, 0, z0 - nz], C = [x1 - nx, 0, z1 - nz], D = [x1 + nx, 0, z1 + nz];
-            for (const p of [A, B2, C, D]) p[1] = nrGround(p[0], p[2]) + 0.09;
-            gs.get(mx, mz).quadUp(A, B2, C, D, [pav, pav, pav, pav]); nWalk++; }
+            const Q4 = [[x0 + nx, z0 + nz], [x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz]];
+            if (Q4.some(p => { const q = nrNear(p[0], p[1]); return q.i >= 0 && q.dd < 0.6; })) continue;   // (none that runs half under the race's verge: a sharp sliver was left)
+            drape(gs.get(mx, mz), Q4, 0.09, pav); nWalk++; }
         } }
       gs.addTo(root, matV, false, true); out.walkQuads = nWalk;
     }
