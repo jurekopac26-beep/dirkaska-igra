@@ -133,7 +133,11 @@ export async function vozila(del) {
       g.advance(0.5); const c = g.G.cur, a2 = eval(POS)(c.v), a1 = window.__a1, d = []; window.__a1 = null;
       if (a1 && a1.length === a2.length) for (let i = 0; i < a1.length; i++) { const x = a1[i] - a2[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); }
       const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda || {};
-      return Object.assign(eval(VI)(c.v), { d: a1 && a1.length === a2.length ? d : null, id: c.M.id, pop: !document.getElementById('g-popravi').hidden, gone: gone(), cel: GarazaOsnova.stanje(c.spec.skoda).cel, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, id]);
+      // (the old bodies' rear wheels are meshes of their own in the garage: the body's own ones lie folded into their hubs, unseen, 100 and more corners
+      // on one spot; they are left out of the comparison of the bodies)
+      const kup = new Map(), st = []; for (let i = 0; i < a2.length; i += 3) { const q = a2[i] + ',' + a2[i + 1] + ',' + a2[i + 2]; if (!kup.has(q)) kup.set(q, []); kup.get(q).push(i); }
+      if (c.v.wr.length) for (const l of kup.values()) if (l.length >= 100) st.push(...l);
+      return Object.assign(eval(VI)(c.v), { st, d: a1 && a1.length === a2.length ? d : null, id: c.M.id, pop: !document.getElementById('g-popravi').hidden, gone: gone(), cel: GarazaOsnova.stanje(c.spec.skoda).cel, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, id]);
     if (dirkane.length) await odpri(dirkane[0]);
     let prvi = true;
     for (const id of dirkane) { const C = cilj[id], ostali = dirkane.slice(dirkane.indexOf(id) + 1);
@@ -144,7 +148,7 @@ export async function vozila(del) {
       T.check(id + ': the garage: lamps, glass, wheels, parts, roof, scratches, dirt, soot as at the finish', !ne.length, ne.join('; ').slice(0, 400));
       if (SHOTS) { await page.evaluate(() => __garage.advance(1)); await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/${id}-2-garaza.png` }); }
       await page.click('#g-popravi'); ura(id + ' clicked');
-      const Z = await popravljen(id); ura(id + ' repaired'); const mx = Z.d && C.d ? razlika(C.d, Z.d) : -1, cist = !Z.luc.some(Boolean) && !Z.okna.some(Boolean) && !Z.kolesa.some(Boolean) && !Z.deli.length && Z.wvis.every(Boolean) && !Z.char && !Z.scr;
+      const Z = await popravljen(id); ura(id + ' repaired'); const brez = (d) => { const n = new Set(Z.st); return d.filter((_, i) => !n.has(Math.floor(d[i & ~1] / 3) * 3)); }, mx = Z.d && C.d ? razlika(brez(C.d), brez(Z.d)) : -1, cist = !Z.luc.some(Boolean) && !Z.okna.some(Boolean) && !Z.kolesa.some(Boolean) && !Z.deli.length && Z.wvis.every(Boolean) && !Z.char && !Z.scr;
       T.check(id + ': Popravi: the car whole, its state gone, the others\' kept', Z.id === id && Z.gone && !Z.pop && Z.cel === true && cist && ostali.every(n => Z.zapisi.includes(n)) && !Z.zapisi.includes(id),
         JSON.stringify({ gone: Z.gone, pop: Z.pop, cel: Z.cel, luc: Z.luc, okna: Z.okna, kolesa: Z.kolesa, deli: Z.deli, wvis: Z.wvis, char: Z.char, scr: Z.scr, manjka: ostali.filter(n => !Z.zapisi.includes(n)) }).slice(0, 400));
       T.check(id + ': the garage\'s dents are the race\'s (damaged - repaired = finish - start, within 2 cm)', mx >= 0 && mx < 0.02, 'mx ' + mx.toFixed(4) + ', the race\'s ' + najvec(C.d).toFixed(3));

@@ -2651,6 +2651,7 @@ const Render = (function () {
     if (n) { W = oldWheelSet(M, on, deli, !!o.hi, v.band); if (!W && !o.show) return false; }
     let G = G0; if (!o.own) { G = G0.clone(); b.geometry = G; } G.userData = Object.assign({}, G0.userData); delete G.userData.wr;
     const own = W || M.id === 'kaze' ? null : L.map(e => oldRear(G0, e));   // (the stock rear wheels as the body draws them)
+    if (!G.boundingBox) G.computeBoundingBox();   // (with its rear wheels still in it: the dents' heights are taken from it, applyDent, crumpleRoof, in the garage as in the race)
     const pa = G.attributes.position.array; for (const e of L) for (let i = e.a * 3; i < e.b * 3; i += 3) { pa[i] = e.x; pa[i + 1] = e.y; pa[i + 2] = e.z; } G.attributes.position.needsUpdate = true;
     const F = v.wf.slice(), g = W ? W(v.band) : null, put = (w, x, y, z, k) => { w.position.set(x, y, z); if (W && z < 0) w.scale.z = -1; w.castShadow = !!o.shadow; v.grp.add(w); v[k].push(w); };
     if (W) { v.wf.length = 0; for (const f of F) { v.grp.remove(f); put(kitWheelMesh(g.f, f.material), f.position.x, f.position.y, f.position.z + Math.sign(f.position.z) * oldOut(M, 0), 'wf'); } v.bandGeo = W; }
