@@ -25,7 +25,8 @@ check('no test or pending track on the path or in a class cup', !nu.length, nu.j
 // (PRVENSTVA: and room for the tracks left over from its championships, a single race each; one more when none has medals)
 const velikost = (s, i) => { const ob = s.pokali.length + P.razredi.filter(r => r.stopnja === s.n).length, cupT = new Set(P.pokali.filter(c => c.vrsta !== 'finale').flatMap(c => c.tracks));
   const ost = P.posamezne.filter(e => e.stopnja === s.n && !cupT.has(e.tracks[0]) && !byId.get(e.tracks[0]).ice && !P.posamezne.some(x => x.stopnja < s.n && x.tracks[0] === e.tracks[0]));
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
+  const led = P.posamezne.filter(e => e.stopnja === s.n && byId.get(e.tracks[0]).ice).length;   // (an ice track takes a place of its own beside the leftovers)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + led + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
 check('5 stages of ' + K.VELIKOST.join('/') + ' events at least (' + P.vse.length + '), room for 3 single events, stages 1–4 with 2 cups at least, stage 5 the final', P.stopnje.length === 5
   && P.vse.length === P.stopnje.reduce((a, s) => a + s.dogodki.length, 0)
   && P.stopnje.every((s, i) => s.dogodki.length === velikost(s, i) && (s.n === 5 ? s.pokali.join() === 's4-finale' : s.pokali.length >= 2)), P.stopnje.map(s => s.dogodki.length + ':' + s.pokali.length).join('/'));
@@ -82,7 +83,7 @@ for (const id of ['kildare', 'tianmen', 'livorno']) {
 {
   const base = byId.get('montreal'), nova = Object.assign({}, base, { id: 'nova-x', en: { name: 'Nova, Canada' } });
   const P2 = K.pot(C.TRACKS.concat([nova]), C.CATS);
-  check('a new real track joins the path', P2.pokali.some(c => c.tracks.includes('nova-x')));
+  check('a new real track joins the path', P2.pokali.concat(P2.posamezne).some(c => c.tracks.includes('nova-x')));   // (in a cup, or a single race when left over from the championships)
   const P3 = K.pot(C.TRACKS.concat([Object.assign({}, nova, { test: true }), Object.assign({}, nova, { id: 'nova-y', pending: true })]), C.CATS);
   check('a new test or pending track does not', !P3.vse.some(c => c.tracks.includes('nova-x') || c.tracks.includes('nova-y')));
   // seven more tracks of one stage: another cup of the same stage, the cups still 3 to the stage size
