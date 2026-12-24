@@ -134,6 +134,32 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check('a car with no pane out: its kept wear has no panes (as before)', !C.wreckOf(whole) || C.wreckOf(whole).po === undefined);
 }
 
+// 2b. the traffic's twelve everyday cars (js/cars/promet.js and their -x.js files, #2098 K136): each its own list of six panes (one for each
+// pane picture: the windscreen, the rear window, a front door window and the rear side glass a side), in the order they stand along the car;
+// the order they break in goes by the blow's direction; all six out after six big knocks, the vehicle far from a wreck
+{
+  const IDS = ['pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina'];
+  const L = IDS.map(id => C.MODELS.find(M => M.id === id)), BIG = C.PANE.big + 0.2, by = (M) => { const o = {}; for (const q of M.panes) o[q.id] = q; return o; };
+  check('the traffic\'s twelve cars are in the game', L.every(Boolean), IDS.filter((id, i) => !L[i]).join(' '));
+  const G = L.filter(Boolean);
+  const list = G.filter(M => !(M.panes && M.panes.length === 6 && M.panes.map(q => q.id + q.g + q.k).join(' ') === 'W0W R1R DL2DL DR3DR QL2QL QR3QR')).map(M => M.id);
+  check('each of them names its six panes, a pane picture each', !list.length, few(list));
+  const ok = G.filter(M => M.panes && M.panes.length === 6);
+  const place = ok.filter(M => { const q = by(M); return !(q.W.lx > q.DL.lx && q.DL.lx > q.QL.lx && q.QL.lx > q.R.lx && q.W.lx > 0 && q.W.lx < 0.6 && q.R.lx < -0.5 && q.W.lz === 0 && q.R.lz === 0 &&
+    q.DL.lz === -1 && q.QL.lz === -1 && q.DR.lz === 1 && q.QR.lz === 1 && q.DL.lx === q.DR.lx && q.QL.lx === q.QR.lx); }).map(M => M.id);
+  check('their panes stand as on the car: windscreen, front doors, rear side glass, rear window; left and right alike', !place.length, few(place));
+  // six big knocks at one place: the order the panes go in
+  const order = (M, u, w) => { const c = car(C, M), o = []; for (let k = 0; k < 6; k++) { knock(C, c, BIG, u, w); const i = c.pane.out.findIndex((v, j) => v && o.indexOf(j) < 0); if (i < 0 || out(c) !== k + 1) return { o: o.map(j => M.panes[j].id).join(' ') + ' ?', c }; o.push(i); } return { o: o.map(j => M.panes[j].id).join(' '), c }; };
+  const wrong = [], hurt = [];
+  for (const M of ok) {
+    const T = [[1, 0, /^W D[LR] D[LR] (Q[LR] Q[LR] R|R Q[LR] Q[LR])$/], [-1, 0, /^R Q[LR] Q[LR] (W D[LR] D[LR]|D[LR] D[LR] W)$/], [0.3, -1, /^DL QL (W R|R W) DR QR$/], [0.3, 1, /^DR QR (W R|R W) DL QL$/], [-0.9, -1, /^QL (R DL|DL R) /], [0.9, 1, /^(W DR|DR W) /]];
+    for (const [u, w, re] of T) { const r = order(M, u, w); if (!re.test(r.o)) wrong.push(`${M.id} (${u}, ${w}): ${r.o}`);
+      if (out(r.c) < 6 || r.c.dmg >= PM_WRECK || wheelOff(r.c)) hurt.push(`${M.id} (${u}, ${w}): ${out(r.c)}/6 at ${(r.c.dmg * 100).toFixed(0)} %`); }
+  }
+  check('the order by the blow: at the nose the windscreen and the front doors first, at the tail the rear window and the rear side glass first, at a side that side first', !wrong.length, few(wrong));
+  check('six big knocks: all six panes out, the vehicle still far from a wreck, no wheel off', !hurt.length, few(hurt));
+}
+
 // 3. the looks only
 // everything the car drives by and the damage shows, after a row of knocks (the panes' own state is not in it)
 const state = (c) => JSON.stringify([c.dmg, c.dz, c.cd, c.winOut, c.lightOut, c.roofDmg, Object.keys(c.lost).sort(), c.detach, c.dents.length, c.wreck && c.wreck.wl, c.wreck && c.wreck.nL, c.aeroK, c.glassN, c.lamp1,
