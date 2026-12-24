@@ -96,7 +96,7 @@
     const L = LOOK[id], vrLC = o.lc || API.vrLC, vrNear = o.near || API.vrNear, vrWater = o.lc ? o.water : API.vrWater, gH = o.gH || API.vrGround, vrSlope = o.slope || API.vrSlope, st = {};
     if (!L) return st; for (const k of L.st) st[k] = 0;
     if (!vrLC || !gH || !vrNear || !API.T || !ctx.root || !ctx.out || !ctx.out.matV) return st;
-    const { excluded, root } = ctx, soft = softScen(root, ctx.out.matV), tla = L.fade && BT.fadeSoil ? BT.fadeSoil(root, L.fade === true ? 512 : L.fade) : null, bare = o.tla ? (g, ...a) => o.tla.add(...a) : tla ? (g, ...a) => tla.add(...a) : soil, riv = L.river ? riverTest(API.T.def) : null;
+    const { excluded, root } = ctx, soft = softScen(root, ctx.out.matV), tla = L.fade && BT.fadeSoil ? BT.fadeSoil(root, typeof L.fade === 'object' ? L.fade : 512) : null, bare = o.tla ? (g, ...a) => o.tla.add(...a) : tla ? (g, ...a) => tla.add(...a) : soil, riv = L.river ? riverTest(API.T.def) : null;
     const bad = (x, z) => excluded(x, z) || (riv && riv(x, z, 5)) || (vrWater && vrWater(x, z).e > -1) || (o.bad && o.bad(x, z));
     const env = { near: vrNear, excluded: bad }, sl = (x, z) => vrSlope(x, z);
     const wood = (x, z) => { let a = 0; for (const [u, v] of [[12, 0], [-12, 0], [0, 12], [0, -12], [9, 9], [-9, -9], [9, -9], [-9, 9]]) if (vrLC(x + u, z + v) === 1) a++; return a / 8; };
