@@ -704,9 +704,11 @@
       // densify, drop the parts on the circuit's corridor or in a junction's leg
       const P = []; for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let q = 0; q < n; q++) P.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]); }
       P.push(pts[pts.length - 1]);
-      let run = [];
-      const flush = () => {
-        if (run.length >= 2) {
+      let run = [], byC = false;
+      const MT_STUB = 30;   // (m: a path that OSM leads onto the circuit's road, its rest behind the barrier shorter than this, would be a scrap going nowhere: not drawn; its ground stays kept free, so no tree moves)
+      const flush = (atC) => {   // (atC: the run ends at the circuit's barrier, byC: it began there)
+        const stub = isPath && (atC || byC) && run.reduce((a, p, k) => k ? a + Math.hypot(p[0] - run[k - 1][0], p[1] - run[k - 1][1]) : 0, 0) < MT_STUB;
+        if (run.length >= 2 && !stub) {
           let acc = 0, prevL = null, prevR = null;
           for (let k = 0; k < run.length; k++) {
             const a = run[Math.max(0, k - 1)], b = run[Math.min(run.length - 1, k + 1)], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l, p = run[k];
@@ -723,8 +725,8 @@
         run = [];
       };
       for (const p of P) {
-        const q = near(p[0], p[1]), bad = q.d < (isPath ? 1.5 : 1.0) || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]) || mtGround(p[0], p[1]) < WL + 0.2;
-        if (bad) flush(); else { run.push(p); mk(p[0], p[1], half + 1); }
+        const q = near(p[0], p[1]), atC = q.d < (isPath ? 1.5 : 1.0), bad = atC || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]) || mtGround(p[0], p[1]) < WL + 0.2;
+        if (bad) { flush(atC); byC = atC; } else { run.push(p); mk(p[0], p[1], half + 1); }
       }
       flush();
     }
@@ -886,7 +888,7 @@
     const g = new GB(), R = rng(900 + kind), lf = [0.3, 0.46, 0.22], lfD = [0.24, 0.38, 0.18], bk = [0.36, 0.3, 0.24];
     if (kind === 0) { cyl(g, 0, 0, 0, 0.022, 0.42, 5, bk, null, 0.015); K.puff(g, 0, 0.62, 0, 0.3, 0.82, lf, R, 0.22, 0.55, 1.12, true); K.nrLump(g, 0.12, 0.7, 0.06, 0.2, 0.85, lfD, R, 0.2); K.nrLump(g, -0.12, 0.72, -0.08, 0.19, 0.85, lf, R, 0.2); }   // maple
     else if (kind === 1) { cyl(g, 0, 0, 0, 0.03, 0.3, 5, bk, null, 0.022); ico(g, 0, 0.6, 0, 0.13, 3.2, [0.28, 0.44, 0.2], R, 0.15); }   // poplar
-    else if (kind === 2) { cyl(g, 0, 0, 0, 0.026, 0.4, 5, bk, null, 0.02); K.puff(g, 0, 0.55, 0, 0.36, 0.7, [0.42, 0.55, 0.28], R, 0.25, 0.6, 1.1); ico(g, 0, 0.36, 0, 0.4, 0.55, [0.38, 0.5, 0.25], R, 0.3); }   // willow: wide, drooping
+    else if (kind === 2) { cyl(g, 0, 0, 0, 0.034, 0.5, 5, bk, null, 0.024); K.puff(g, 0, 0.68, 0, 0.33, 0.78, [0.42, 0.55, 0.28], R, 0.22, 0.6, 1.1); ico(g, 0, 0.55, 0, 0.35, 0.55, [0.38, 0.5, 0.25], R, 0.2); }   // willow: wide, drooping, its crown clear of the ground (from the camera behind the car a crown down to 0.14 of the height hid the trunk)
     else { cyl(g, 0, 0, 0, 0.03, 0.2, 5, bk, null, 0.02); cone(g, 0, 0.12, 0, 0.28, 0.5, 7, [0.16, 0.3, 0.2], [0.2, 0.36, 0.24], 0); cone(g, 0, 0.42, 0, 0.2, 0.58, 7, [0.17, 0.32, 0.21], [0.22, 0.38, 0.25], 0); }   // spruce
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
