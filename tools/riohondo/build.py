@@ -107,9 +107,16 @@ WALLS = [[-200, 175, -1, 2.5]]   # the pit wall along the lane
 # and more from the centre line, the run-off between)
 WIDE = [[350, 465, -1, 16]]
 # grandstands [from, to, side, rows, roof, sections, orange, name, front] (OSM: the two building=grandstand on the outside of Turns 1-2): their names
-# places of the province and of the plain round the lake; front: m from the centre line, as OSM has them (ways 768690357: 63-79 m, about
-# concentric with the bend, 104 m long; 768690358: 82-115 m, a straight 104 m, here following the bend at 92 m, about its middle)
-STANDS = [[354, 402, -1, 12, 0, 2, 0, 'LAS TERMAS', 92], [406, 455, -1, 14, 1, 2, 0, 'SANTIAGO', 65]]
+# places of the province and of the plain round the lake; both straight and 104 m long, on OSM's own front lines (the tenth element: x, z,
+# x, z in the game's frame, in the race direction; ways 768690358 and 768690357), clear of the service road (way 385349333: 12.5 m and
+# 4.4 m from them); until 24. 12. 2026 they followed the bend at 92 and 65 m from the centre line, 48 m long, the service road through the
+# first and against the second. from, to and front: the road's range beside them (the barriers there), the front's old distance (not used)
+STANDS = [[354, 402, -1, 12, 0, 2, 0, 'LAS TERMAS', 92, [-432.0, -127.4, -383.9, -219.1]],
+          [406, 455, -1, 14, 1, 2, 0, 'SANTIAGO', 65, [-380.8, -222.8, -300.5, -290.6]]]
+# the pavers in front of SANTIAGO 1.4 m wide, not 3.5 m (World.people's standWalk): the service road's edge passes 1.8 m from its front
+STAND_WALK = [[405, 460, [[0, 1.4]]]]
+# the path from the paving behind a stand to its gate 20 m long, not 26 m: SANTIAGO's gate stood on the service road behind it (0.5 m from its middle)
+STAND_GATE = 20
 SECTORS = [1300, 3250]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 60 m before Turn
 # 14, open from 60 m after it along the main straight to Turn 1; detection 100 m before Turn 4, open from 80 m after it down the long
@@ -303,8 +310,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.riohondo.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barriers back behind a wide run-off by the grandstands on the outside of Turns 1-2
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line)]: the two on the outside of Turns 1-2
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line), its front edge (x, z, x, z)]: the two on the outside of Turns 1-2, straight, on their outlines' front lines (OSM)
     stands: %(stands)s,
+    standWalk: %(standWalk)s,   // the pavers in front of the second one: 1.4 m, the service road's edge passes 1.8 m from it
+    standGate: %(standGate)s,   // the path to a stand's gate: ends 5 m before the service road behind the second one
     zaslon: { d: 28, side: 1, off: 18 },   // the big screen (js/world-zaslon.js) across from the pits on the right of the main straight, turned towards the cars coming down it (node tools/zaslon-mesto.mjs riohondo)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 14 to Turn 1, the long straight from Turn 4 to the hairpin
     sectors: %(sectors)s,   // the three sectors of the timing screens: the first corners to the long straight, the long straight and the east side, the infield and the main straight
@@ -317,7 +326,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), brh=brh, h0='%.1f' % H0, hmin='%.0f' % H.min(), hmax='%.0f' % H.max(), desc=json.dumps(DESC, ensure_ascii=False),
            desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), comm=json.dumps(COMM, ensure_ascii=False), turns=turns,
-           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
+           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), standWalk=json.dumps(STAND_WALK), standGate=STAND_GATE, drs=json.dumps(DRS),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'riohondo.js'); open(path, 'w').write(src)
     L = SK['lake']
