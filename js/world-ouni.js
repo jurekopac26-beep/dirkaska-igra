@@ -15,7 +15,7 @@
   API.sync.push(() => { ({ T } = API); });
 
   /* ================= OUNINPOHJA (theme 'ouni') =================
-     A scaled Rally Finland special stage: an open ~6 km gravel road (s = 0 at the pre-start end) through the lake district. As on Pikes Peak
+     A scaled Finnish gravel special stage: an open ~6 km gravel road (s = 0 at the pre-start end) through the lake district. As on Pikes Peak
      only a corridor around the road is built: a 5 m height grid in 100 m tiles; near the road the road's own height (blended from the nearby
      samples), farther out low rolling hills (the road's height trend plus noise), flat open fields (def.fields) and basins for the lakes
      (def.lakes, the water a little below the road). A dense forest of spruce, pine and birch stands right behind the ditch (instanced in 96 m
