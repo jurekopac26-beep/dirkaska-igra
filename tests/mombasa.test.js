@@ -114,5 +114,16 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     six.map(q => `${q[0]}: ${q[1].toFixed(2)} m`).join(', '));
 }
 
+// ---- the sea just off OSM's coastline (P307, 24. 12. 2026; the world built here, tests/lib/svet.js): the height model's noise makes no islets in it ----
+{
+  const { ctx } = require('./lib/svet.js').buildWorld(C, 'mombasa'), A = ctx.World.api, LD = require('vm').runInContext('MO_DATA', ctx), CO = [], c = A.NRC;
+  for (const f of LD.coast) for (let k = 0; k + 3 < f.length; k += 2) CO.push([f[k], f[k + 1], f[k + 2], f[k + 3]]);
+  const sea = (x, z) => { let bd = 1e9, bs = 1; for (const [ax, az, bx, bz] of CO) { const vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
+    if (d < bd) { bd = d; bs = dx * vz - dz * vx > 0 ? -1 : 1; } } return bd * bs; };   // (+ on the sea, metres off the coastline)
+  let cells = 0; const up = [];
+  for (let x = A.NR.x0; x < A.NR.x1; x += c) for (let z = A.NR.z0; z < A.NR.z1; z += c) { const d = sea(x, z); if (d < 12 || d > 45 || A.nrDem(x, z) >= 2) continue; cells++; if (A.nrGround(x, z) > -0.2) up.push([x, z]); }
+  check('the sea 12-45 m off the coastline lies over its floor everywhere (no islets that OSM does not have, e.g. at 3156 m, left)', cells > 200 && !up.length, `${cells} cells, above the water ${up.length}${up.length ? ': ' + up.slice(0, 3).map(p => p.map(Math.round).join('/')).join(', ') : ''}`);
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
