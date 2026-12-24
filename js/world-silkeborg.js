@@ -25,7 +25,6 @@
   let SAND = () => 0;   // (the sand's mask of the build under way: colMod makes it, the verges use it)
   API.skSand = (x, z) => SAND(x, z);   // (the sand's mask for the roadside tufts of js/world-chase-bt47.js: nothing grows on the sand)
   const SK_SANDC = [2.1, 1.46, 2.3];   // (the sand's colour over the grass picture: pale, not green, so the grass shader leaves it)
-  const SK_TARC = [1.04, 0.79, 1.5];   // (the asphalt's colour over the grass picture: a neutral grey)
   const SK_PADK = [0.9, 0.74];   // (the asphalt off the lap: the circuit's own a little paler than the lap, the service roads worn grey)
   // is (x, z) on one of the lines ([[kind, half width, [x, z, ...]], ...]), m metres wider: the lines' own boxes first
   function onLines(L) {
@@ -68,13 +67,14 @@
       return { p: p.flatMap(q => [q[0], q[1]]), w: p.map(q => q[2]), hw: Math.max(...p.map(q => q[2])), k: SK_PADK[kind] };
     });
   }
-  let TAR = () => false;   // (the circuit's asphalt off the lap, of the build under way: LK.pads makes it, the verges use it)
   const nordic = (f, c, u0, u1, v0, v1) => ({ grid: [[0, u0, u1, 1], [0, v0, v1, 1], [[f, c, f], [c, c, c], [f, c, f]]] });   // (a Nordic cross: World.flagMesh's grid, the cross c from u0 to u1 along the flag (0 at the pole) and from v0 to v1 down it, the field f)
   const DK = nordic([0.78, 0.06, 0.16], [0.95, 0.95, 0.94], 12 / 37, 16 / 37, 12 / 28, 16 / 28);   // the Danish flag: a white Nordic cross on red
 
-  // the sand round the circuit (def.sk.sand: OSM outlines) as a soft mask, 4 m cells: 0 outside .. 1 inside, a cell's blur at the edges
-  function skSand(def) {
-    const polys = (def.sk && def.sk.sand) || []; if (!polys.length) return () => 0;
+  // the sand round the circuit (def.sk.sand: OSM outlines) as a soft mask, 4 m cells: 0 outside .. 1 inside, a cell's blur at the edges;
+  // the heath by the lap (def.sk.resa: OSM's natural=heath) the same way: its own edge, finer than the land cover's 16 m cells
+  const skSand = (def) => skMask((def.sk && def.sk.sand) || []), skHeath = (def) => skMask((def.sk && def.sk.resa) || []);
+  function skMask(polys) {
+    if (!polys.length) return () => 0;
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (const p of polys) for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); }
     const C = 4; x0 -= 2 * C; z0 -= 2 * C; const nx = Math.ceil((x1 - x0) / C) + 3, nz = Math.ceil((z1 - z0) / C) + 3, M = new Float32Array(nx * nz);
@@ -95,8 +95,29 @@
   // the trees (LK.woods, on the builder's land cover: 0 open, 1 the plantations, 2 the heath, 3 built-up): unit trees of js/world-harju.js
   // (0 Norway spruce, 1 Scots pine, 2 silver birch; 3-5 the plainer ones far from the road); the plantations in blocks of one kind (the
   // noise), a birch here and there; on the heath low pines and birches seeded in it, lone ones on the open land and round the buildings
+  // a bush of the scrub (unit height and width 1): three clumps of willow and young birch leaves, one clump far from the road (36 / 12 vertices)
+  function skBushGeo(far) {
+    const b = new API.AB(), R = rng(far ? 5273 : 5261);
+    for (const [x, y, z, r, sy, c] of far ? [[0, 0.46, 0, 0.47, 1.08, [0.2, 0.3, 0.13]]] : [[0.02, 0.52, 0, 0.38, 1.2, [0.2, 0.3, 0.13]], [0.24, 0.36, 0.13, 0.26, 1.25, [0.25, 0.34, 0.14]], [-0.22, 0.38, -0.15, 0.28, 1.2, [0.17, 0.27, 0.12]]])
+      API.aPuff(b, x, y, z, r, sy, c, R, 0.3, 0.55, 1.12, -0.5);
+    return b.geometry();
+  }
   const SK_WOODS = {
-    n: 3, geo: (k) => API.hjTreeGeo(k % 3, k >= 3), cr: [0.26, 0.33, 0.3], p: [0.014, 0.9, 0.1, 0.03],
+    n: 4, geo: (k) => (k % 4 === 3 ? skBushGeo(k >= 4) : API.hjTreeGeo(k % 4, k >= 4)), cr: [0.26, 0.33, 0.3, 0.5], p: [0.014, 0.9, 0.1, 0.03],
+    at() {   // the scrub by the lap (def.sk.grm: OSM's natural=scrub outlines): bushes 1.3-3 m high in them, close together, thinner far from the road; not inside the barriers
+      const sk = API.T.def.sk || {}, R = rng(7723), out = [];
+      for (const f of sk.grm || []) {
+        let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = 0; k < f.length; k += 2) { x0 = Math.min(x0, f[k]); x1 = Math.max(x1, f[k]); z0 = Math.min(z0, f[k + 1]); z1 = Math.max(z1, f[k + 1]); }
+        const inside = (x, z) => { let c = false; for (let k = 0, n = f.length; k < n; k += 2) { const ax = f[k], az = f[k + 1], bx = f[(k + 2) % n], bz = f[(k + 3) % n]; if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) c = !c; } return c; };
+        for (let zz = z0; zz < z1; zz += 3.3) for (let xx = x0; xx < x1; xx += 3.3) {
+          const x = xx + (R() - 0.5) * 3, z = zz + (R() - 0.5) * 3, r = R(), r2 = R(), r3 = R();
+          if (!inside(x, z)) continue;
+          const nn = API.nrNear(x, z), rd = nn.i < 0 ? 999 : nn.d; if (rd > 105 || (nn.i >= 0 && nn.dd < 2.5) || r > lerp(0.82, 0.3, sstep(45, 105, rd))) continue;
+          const h = 1.3 + r2 * 1.7; out.push([x, z, 3, h, h * (1.4 + r3 * 0.7)]);
+        }
+      }
+      return out;
+    },
     pick(cl, R, far, x, z) {
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.7 + 410, z * 0.7 - 230); sp = r < 0.1 ? 2 : blk < 0.44 ? 0 : 1; h = sp === 0 ? 15 + r2 * 7 : sp === 1 ? 13 + r2 * 6 : 11 + r2 * 4; }
@@ -108,7 +129,7 @@
   };
 
   // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines as boxes), its fences (chain link
-  // on posts; not where they would stand in the circuit's barriers or run-offs, open where a side road, the asphalt or a path goes through), the dirt
+  // on posts; not where they would stand in the circuit's barriers or run-offs or run through a grandstand, open where a side road, the asphalt or a path goes through), the dirt
   // tracks and paths (one mesh) and the open gate; before
   // the crowds and the trees, which keep clear of them
   function skExtra(ctx) {
@@ -121,11 +142,12 @@
         for (let k = 0; k < S; k++) { const k1 = (k + 1) % S; g.quadO(A[k], A[k1], Bq[k1], Bq[k], c0, [x, y - 4 * r, z], null, [c0, c0, c1, c1]); } }
       exclPush(x, z, r + 2); CR.avoid(x, z, r + 1); st.mounds++;
     }
-    const b6 = sk.bld || [], WALL = [[0.9, 0.88, 0.84], [0.84, 0.8, 0.72], [0.62, 0.32, 0.24], [0.76, 0.77, 0.78]], ROOF = [[0.24, 0.25, 0.27], [0.36, 0.37, 0.4], [0.5, 0.22, 0.16]];
+    const CLAD = [0.4, 0.42, 0.44];   // (the 43 x 18 m hall on the right at 2080-2123 m: darker grey cladding, so it stands out less; the user's choice, 23. 12. 2026; an estimate, there is no source for its colour)
+    const b6 = sk.bld || [], WALL = [[0.8, 0.78, 0.74], [0.76, 0.72, 0.64], [0.56, 0.33, 0.27], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.34, 0.35, 0.37], [0.44, 0.24, 0.19]];   // (quiet tones: nothing brighter than the road's own white lines)
     for (let k = 0; k < b6.length; k += 6) {   // a building: walls of white render, yellow or red brick or grey cladding, a flat or low roof
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
+      const wc = h > 6 ? (L > 40 ? CLAD : WALL[3]) : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -156,7 +178,12 @@
       exclPush(x, z, 3); st.vrata++;
     }
     const open = (x, z) => (naCesti && naCesti(x, z, 0.3)) || tar(x, z, 0.3) || dirt(x, z, 0.3);   // (a fence opens where a side road, the circuit's asphalt or a path goes through)
-    const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds); };
+    const inStand = (i, o) => {   // (in a grandstand's plan, def.stands: from its front, 2.6 m behind the barrier, to 2.5 m behind its last row, 3 m past its ends)
+      const m = ((i * T.ds - T.startS) % T.len + T.len) % T.len, bar = o > 0 ? T.br[i] : T.bl[i], d = Math.abs(o) - bar;
+      for (const [sa, sb, side, rows, , , , , front] of T.def.stands || []) if (side * o > 0 && m > sa - 3 && m < sb + 3 && d > Math.max(2.6, (front || 0) - bar) - 1.6 && d < Math.max(2.6, (front || 0) - bar) + rows * 0.95 + 2.5) return true;
+      return false;
+    };
+    const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds) && !inStand(i, o); };
     for (const f of sk.fence || []) {   // a fence: chain link 2 m high (the debris fences' picture), a post every 3 m
       let acc = 0;
       for (let k = 2; k < f.length; k += 2) {
@@ -178,23 +205,26 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true,
-      pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit building on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
-      woods: SK_WOODS, extra: skExtra,
-      pads: (def) => { const L = (def.sk && def.sk.pads) || []; TAR = onLines(L.filter(q => !q[0])); return ribbons(L); },   // the asphalt off the lap
+    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true, padJoin: true, tableEnkrat: true,
+      padBar: [[495, 530, -1], [1890, 1925, -1], [2015, 2105, -1]],   // (low movable barriers on the asphalt of the other layouts where it crosses the barrier line on the left (the user's choice, 23. 12. 2026): only the picture, the crash edge as before; js/world-rbring.js)
+      // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit; softEdge: the worn edge by the asphalt as soft bands, js/world-chase-bt69.js)
+      pitGap: [40], noTower: true, pitTower: 0,   // (two pit buildings 10 m apart, as in OSM (the gap about 37-43 m past the line), in step with the boxes every 10 m: no garage at 40-50 m; no race control tower on the map: the name on the first one's roof edge)
+      pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit buildings on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
+      zima: {}, woods: SK_WOODS, extra: skExtra,
+      pads: (def) => ribbons((def.sk && def.sk.pads) || []),   // the asphalt off the lap (padJoin: on to the road's edge where another layout joins the lap, js/world-rbring.js)
       fl: { dk: DK }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ dk: 0.7, tm: 0.3 }, { dk: 0.55, tm: 0.25, rb: 0.2 }], ga: { dk: 0.6, tm: 0.25, rb: 0.15 }, camp: { dk: 0.7, tm: 0.3 }, pole: 'dk', podium: 'dk' },
       vid: [], poles: [-150, 150, -1], runoff: ['SILKEBORG', 'JYLLAND', 'DANMARK'], straight: [-150, 120, -1],
       farm: { wall: [0.93, 0.84, 0.58], roof: [0.6, 0.24, 0.16], end: [0.91, 0.82, 0.56], barn: [0.56, 0.2, 0.15], barnRoof: [0.22, 0.22, 0.24], barnEnd: [0.54, 0.19, 0.14] },   // a yellow farmhouse under red tiles, a red barn under a dark roof
       tvSkip: [1, 5, 7, 12], recov: [0, 3, 10], photo: [0, 3, 8, 13], jets: [[0.97, 0.97, 0.97], [0.97, 0.97, 0.97], [0.97, 0.97, 0.97]],
       colMod: (P) => {   // late summer on the sandy heath: the grass drier and paler, the heather in bloom in purple patches, brown where it is old, the sand
-        const sand = SAND = skSand(API.T.def);
+        const sand = SAND = skSand(API.T.def), heath = skHeath(API.T.def);
         return (x, z, c) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.93 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
           c[0] *= k * 1.02; c[1] *= k * 0.97; c[2] *= k * 0.9;
           { const fm = nrLCf(x, z, 0), dry = sstep(0.5, 0.74, P.n3(x * 0.8 + 90, z * 0.8 - 40)) * 0.55 * fm;   // (the open land: patches burnt straw-yellow by the summer)
             c[0] = lerp(c[0], c[0] * 1.22 + 0.04, dry); c[1] = lerp(c[1], c[1] * 1.06 + 0.02, dry); c[2] = lerp(c[2], c[2] * 1.02, dry); }
-          const hf = nrLCf(x, z, 2);
+          const hf = Math.max(nrLCf(x, z, 2), heath(x, z) * (1 - nrLCf(x, z, 1)));   // (the land cover's heath and scrub; the heath of OSM to its own edge, not under the plantations)
           if (hf > 0) { const bl = sstep(0.38, 0.66, P.n1(x * 0.9 + 40, z * 0.9 - 60)), dk = 0.92 + 0.16 * m;   // the heather: purple in bloom, brown where it is old
             c[0] = lerp(c[0], lerp(1.34, 1.52, bl) * dk, hf * 0.8); c[1] = lerp(c[1], lerp(0.84, 0.74, bl) * dk, hf * 0.8); c[2] = lerp(c[2], lerp(1.26, 1.96, bl) * dk, hf * 0.8); }
           const sa = sand(x, z);
@@ -204,7 +234,6 @@
       verge: (cols, pr, nb, i, side) => {   // the verges inside the barriers sandy where OSM has sand there (the run-offs without a sand trap of the game's)
         const T = API.T;
         for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, sa = SAND(x, z);
-          if (TAR(x, z, 0.4)) { cols[k] = SK_TARC; continue; }   // (grey where the circuit's asphalt off the lap joins the road; only the colour)
           if (!(sa > 0)) continue;
           const c = cols[k]; cols[k] = [lerp(c[0], SK_SANDC[0], sa), lerp(c[1], SK_SANDC[1], sa), lerp(c[2], SK_SANDC[2], sa)]; }
       } },

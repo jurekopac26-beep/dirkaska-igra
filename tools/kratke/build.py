@@ -42,7 +42,7 @@ PAR = {
     'sanssouci': dict(gmax=0.13, gtip=0.5, ncp=2, bare=0.8, resid=0.3, lanes=True),   # (the village's houses among the rainforest's trees: OSM's residential land a third of the corridor)
     'banaue': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8),
     'atitlan': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8, farBox=(14000, 9000, 9000, 22500), lanes=True, hpDeg=130),   # (the lake and its three volcanoes south of the road, ~3-20 km; the streets of Sololá and the hospital's drives; the second hairpin turns 133 deg, 8.8 m round)
-    'tatev': dict(gmax=0.12, gtip=0.5, ncp=3, bare=0.6, sea=False, rows=True),   # (Armenia: no sea; the gorge's rock faces and scree on the steeper slopes)
+    'tatev': dict(gmax=0.12, gtip=0.5, ncp=3, bare=0.6, sea=False, rows=True, ownroad=24),   # (Armenia: no sea; the gorge's rock faces and scree on the steeper slopes)
 }[ID]
 GMAX, GTIP = PAR['gmax'], PAR['gtip']
 
@@ -329,6 +329,13 @@ def landcover(X, Z, ox, oz):
     if E.get('scrub'): votes[2] += 3 * poly_mask(E['scrub'], ox, oz, x0, z0, nx, nz, cell)
     votes[5] += 4 * poly_mask(E['water'], ox, oz, x0, z0, nx, nz, cell)
     cls = votes.argmax(0).astype(np.uint8)
+    for a, b in E.get('clear', []): cls[int((b - oz - z0) // cell), int((a - ox - x0) // cell)] = 0   # (open land the data tool took for wood: OSM's forest relations reaching past the download, closed by a straight line)
+    if E.get('scree'):   # (OSM's scree: at least 0.3 of the cell's 4 x 4 samples inside an outline; exact, poly_mask rounds the corners to whole cells)
+        inside = lambda P, x, z: np.logical_xor.reduce([((c > z) != (d > z)) & (x < (b - a) * (z - c) / (d - c if d != c else 1) + a) for (a, c), (b, d) in zip(P, np.roll(P, -1, axis=0))])
+        PS = [np.array(p).reshape(-1, 2) - [ox, oz] for p in E['scree']]
+        cls[np.mean([np.any([inside(P, GX + a, GZ + b) for P in PS], axis=0) for a in (-6, -2, 2, 6) for b in (-6, -2, 2, 6)], axis=0) >= 0.3] = 4
+    if PAR.get('ownroad'):   # (the built-up cells that are only the road's own asphalt seen by the satellite: grass)
+        D = np.min([np.hypot(GX - a, GZ - b) for a, b in zip(X, Z)], axis=0); cls[(cls == 3) & (D < PAR['ownroad'])] = 0
     cnt = np.bincount(cls.ravel(), minlength=8)
     log('land cover (16 m): ' + ', '.join('%s %d' % (n, cnt[k]) for k, n in enumerate(['grass', 'trees', 'shrubs', 'built', 'bare', 'water', 'fields'])))
     return {'x0': float(x0), 'z0': float(z0), 'nx': nx, 'nz': nz, 'cell': cell, 'rle': rle64(cls)}
@@ -394,6 +401,7 @@ def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of th
         if d.min() < 120: rocks.append([v for q in P for v in (r1(q[0]), r1(q[1]))])
     out['rocks'] = rocks
     out['cliffs'] = [sh(c) for c in J['cliffs']]
+    if E.get('scree'): out['scree'] = [sh(c) for c in E['scree']]
     out['trees'] = [[r1(t[0] - ox), r1(t[1] - oz)] for t in J['trees']]
     if PAR.get('rows'):   # (OSM's tree rows, a tree every ~7 m: [x, z, 1], 1: one of a row, let nearer the road)
         for _, p in J['treeRows']:
@@ -449,7 +457,7 @@ def main():
             'cps': cps, 'curves': curves, 'dem': terrain(X, Z, ox, oz, base), 'lc': landcover(X, Z, ox, oz), 'farDem': far(X, Z, ox, oz)}
     data.update(scenery(X, Z, ox, oz, u, s, i0))
     data['points'] = pts
-    keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'dem', 'lc', 'farDem', 'views', 'boards', 'marks', 'paths', 'bld', 'rocks', 'cliffs', 'trees', 'stops'] + (['bridges'] if data['bridges'] else []) + (['lanes'] if data['lanes'] else []) + [k_ for k_ in ('power', 'pitches', 'eat', 'gates') if data[k_]] + ['points']   # (bridges, lanes, power lines and pitches only where the road has some)
+    keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'dem', 'lc', 'farDem', 'views', 'boards', 'marks', 'paths', 'bld', 'rocks'] + (['scree'] if data.get('scree') else []) + ['cliffs', 'trees', 'stops'] + (['bridges'] if data['bridges'] else []) + (['lanes'] if data['lanes'] else []) + [k_ for k_ in ('power', 'pitches', 'eat', 'gates') if data[k_]] + ['points']   # (bridges, lanes, power lines and pitches only where the road has some)
     A, B = '    // ---- podatki (tools/kratke/build.py) ----\n', '    // ---- konec podatkov ----\n'
     blk = A + ''.join('    %s: %s,\n' % (k_, jsval(data[k_])) for k_ in keys) + B
     src = open(TRACK).read(); i, j = src.index(A), src.index(B) + len(B); src = src[:i] + blk + src[j:]

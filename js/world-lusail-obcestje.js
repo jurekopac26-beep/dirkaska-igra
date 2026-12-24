@@ -108,7 +108,35 @@
   };
 
   const base = LK.extra;
-  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
+  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; footShade(o.out); lifeOff(o.out); return st; };
+
+  // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
+  // the dark edge lies out on the ground and the foot is clear. Turned round on this track's own strips, once, before the first frame (as
+  // js/world-kagerod.js; nothing to do once the shared picture is put right)
+  function footShade(out) {
+    const d = out.dyn, e0 = d.ext; let done = false;
+    d.ext = (t, car, cam, race) => {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) e0(t, car, cam, race);
+    };
+  }
+  // the animals of js/world-zivali.js keep off the service roads (def.sk.svc: flat on the ground, its cells do not show them) and off the
+  // pits' side of the straight, along the lane, its apron and the buildings behind
+  function lifeOff(out) {
+    const T = A.T, S = (T.def.sk || {}).svc || [], way = [], [q0, q1, sd] = LK.pitBox;
+    for (let k = 0; k < S.length; k += 1 + S[k] * 2) for (let q = 0; q + 1 < S[k]; q++) {
+      const ax = S[k + 1 + q * 2], az = S[k + 2 + q * 2], bx = S[k + 3 + q * 2], bz = S[k + 4 + q * 2], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4));
+      for (let t = 0; t < m; t++) way.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
+    }
+    out.lifeAvoid = (x, z, r) => {
+      const n = A.nrNear(x, z);
+      if (n.i >= 0 && n.dd < 45 && ((x - T.px[n.i]) * T.nx[n.i] + (z - T.pz[n.i]) * T.nz[n.i]) * sd > 0) {
+        let q = n.i * T.ds - (T.startS || 0); if (q > T.len / 2) q -= T.len; if (q > q0 - 30 && q < q1 + 30) return true;
+      }
+      const d2 = (r + 2) * (r + 2); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true;
+      return false;
+    };
+  }
 
   function lay(o) {
     const { root, scen, exclPush: exPush, excluded, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
