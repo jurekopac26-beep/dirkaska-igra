@@ -4471,6 +4471,7 @@ const Render = (function () {
     '  totalEmissiveRadiance += wc * wg * step( 0.56, wh ) * ( 0.42 + 0.38 * fract( wh * 13.7 ) ) * uWinK; }'].join('\n');
   function litWindows() {
     winU.value = (todK >= 1 ? 1 : todK <= 0.5 ? 0.8 * todK : 0.4 + 1.2 * (todK - 0.5)) * (dawn ? 0.75 : 1);   // (day 0, dusk 0.4, night 1: with the time of day, also as it moves on in an endurance race; in the morning a few)
+    if (world && world.nightK) world.nightK(winU.value);   // (a town's own lights of the evening: Zürich's, js/world-zurich.js)
     if (!winU.value || !world || !world.root || world.winLit) return;
     world.winLit = true;
     const maps = [tex.facade, tex.facadeBal].concat(world.winMaps || []).filter(Boolean);   // (world.winMaps: a world's own facades)

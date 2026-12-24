@@ -195,6 +195,18 @@
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
+    // the night in a town: the street lamps' and shop fronts' warm light on the paving and on the lower floors (nightLit: k its strength; mode 1 a
+    // facade, falling off floor by floor, 2 the ground, weaker on grass), and the lamps on the water, on the paving and round their lanterns (NL, the
+    // night mesh below). Both come on with the windows (out.nightK from Render's litWindows: 0 by day, when nothing of it shows), no light of three.js
+    const uCity = { value: 0 }, NL = []; let nightM = null;
+    out.nightK = (k) => { uCity.value = k; if (nightM) nightM.visible = k > 0.02; };
+    const nightLit = (m, k, mode) => { const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+      m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uCity = uCity;
+        const f = mode === 1 ? 'exp( - max( vUv.y, 0.0 ) * 0.5 )' : mode === 2 ? 'mix( 1.0, 0.4, smoothstep( 0.0, 0.08, diffuseColor.g - diffuseColor.r ) )' : '1.0';
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCity;').replace('#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.7, 0.4 ) * ( uCity * ' + k.toFixed(3) + ' * ' + f + ' );' +
+          (mode === 3 ? '\nif ( vUv.y > ' + gRow(4)[0].toFixed(4) + ' && vUv.y < ' + gRow(4)[1].toFixed(4) + ' ) { vec4 cw = texture2D( map, vUv ); totalEmissiveRadiance += vec3( 1.0, 0.76, 0.46 ) * ( 0.36 * uCity * smoothstep( 0.05, 0.13, cw.b - cw.r ) ); }' : '')); };   // (3: the ground floors; the station's great windows all lit from its hall)
+      m.customProgramCacheKey = () => key + '|city' + k + (mode || 0); return m; };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) }, uA: { value: new THREE.Vector4(0, 0, -1e6, 1) }, uB: { value: new THREE.Vector4(0, 0, -1e6, 1) } };   // (hjCutMat: what of a building hides the car or the road just ahead of it on the screen fades)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -276,7 +288,7 @@
       r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.6 + m * 0.06, gr); b = lerp(b, 0.32, gr);
       if (dd < 6) { const t = sstep(6, 1, dd); r = lerp(r, 0.8, t); g = lerp(g, 0.79, t); b = lerp(b, 0.76, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(zhGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true });
+    const gTex = ownTex(zhGroundTex()), gMat = nightLit(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), 0.13, 2);
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -288,8 +300,8 @@
        it); the lane lines as OSM's lanes, in Swiss practice (white, dashed 3 m / 6 m, solid between the two directions of a road of four lanes
        or a divided one; a cycle lane's line and a bus lane's yellow); OSM's marked crossings, yellow bars along the road; the trams' grooved
        rails, metre gauge, where OSM's tracks run (all flush with the asphalt: only drawn) ---- */
-    const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const aMat = nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13); out.asphaltMat = aMat;
+    const lMat = nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13);
     const RC = 128, tileL = 8, secT = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 41) * 50), t = 0.9 + crH(k, 5, 41) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.8 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
@@ -1152,11 +1164,12 @@
       nPart++;
     }
     const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
+    const wMat = (t) => nightLit(fMat(t), 0.26, 1);
     for (const t of [ZF.alt, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
     for (const [k, g] of [...flC.map]) { const r = roofs.map.get(k); if (!r || g.P.length > 750) continue;   // (a chunk with only a few flat roofs: they go in with the tiled ones, plain, a draw call less)
       for (const q of ['P', 'N', 'C']) for (const v of g[q]) r[q].push(v); for (let q = 0; q < g.P.length / 3; q++) r.U.push(ZRW[0], ZRW[1]); flC.map.delete(k); }
-    facC.addTo(root, fMat(tex.facade), true, true); FA.addTo(root, fMat(ZF.alt), true, true); FH.addTo(root, fMat(ZF.hist), true, true); FM.addTo(root, fMat(ZF.com), true, true);
-    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
+    facC.addTo(root, wMat(tex.facade), true, true); FA.addTo(root, wMat(ZF.alt), true, true); FH.addTo(root, wMat(ZF.hist), true, true); FM.addTo(root, wMat(ZF.com), true, true);
+    gfl.addTo(root, nightLit(fMat(ZF.gnd), 0.3, 3), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
     flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);   // (the flat roofs' gravel, zhGravelTex)
 
     /* ---- the side streets: OSM's whole (tools/zurich/side.py, ZD.side: within 230 m of the line, each on to 250 m, so none ends in the open
@@ -1426,6 +1439,17 @@
           drew = true; }
         if (drew && !sq) nPed++;
       }
+      // the opera's front steps (OSM way 1577985059, a stone area of steps; the way 1577985058 up them: 11 steps): from the area's outer edge up to
+      // its inner one, 0.15 m a step (the height is not in OSM: Približki), a landing from there to the front
+      { const O = [[48.8, 0.8], [46.6, -3.6], [44.8, -7.9], [56.9, -13.9]], I = [[52.3, -0.9], [50.9, -3.75], [49.5, -6.6], [55.4, -9.4]], N = 11, H = 0.15, g = gk.get(50, -7), gy = Math.max(...O.concat(I).map(([x, z]) => surfY(x, z, 0.05)));
+        const P = (k, j, y) => [O[j][0] + (I[j][0] - O[j][0]) * k / N, y, O[j][1] + (I[j][1] - O[j][1]) * k / N];
+        // (a riser or an end, its normal away from the landing's middle (60, 0))
+        const wall = (a, b, c, d, col) => { let nx = -(b[2] - a[2]), nz = b[0] - a[0]; const l = Math.hypot(nx, nz) || 1, s = nx * (a[0] - 60) + nz * a[2] < 0 ? -1 : 1, M = [nx * s / l, 0, nz * s / l], q = s > 0 ? [a, b, c, d] : [b, a, d, c];
+          g.triN(q[0], q[2], q[1], M, M, M, col, col, col); g.triN(q[0], q[3], q[2], M, M, M, col, col, col); };
+        for (let k = 0; k < N; k++) for (let j = 0; j < 3; j++) { const y0 = k ? gy + H * k : gy - 0.4, y1 = gy + H * (k + 1), a = P(k, j, y0), b = P(k, j + 1, y0), c = P(k, j + 1, y1), d = P(k, j, y1);
+          wall(a, b, c, d, NOSE); qUp(g, [d, c, P(k + 1, j + 1, y1), P(k + 1, j, y1)], STEP); }
+        for (const j of [0, 3]) for (let k = 0; k < N; k++) { const y1 = gy + H * (k + 1), a = P(k, j, gy - 0.4), b = P(k + 1, j, gy - 0.4), c = P(k + 1, j, y1), d = P(k, j, y1); wall(a, b, c, d, STEP); }
+        const L = [I[0], I[2], I[3], [57.1, -7.3], [59.4, -6.2], [62.4, -6.3], [64, -5.4], [72, 4], [60, 12]].map(([x, z]) => [x, gy + H * N, z]); for (let k = 1; k + 1 < L.length; k++) tUp(g, L[0], L[k], L[k + 1], STEP, STEP, STEP); }
       ga.addTo(root, aMat, false, true); gk.addTo(root, lMat, false, true); sideGp = gp;   // (the paving: added with the quays' below, in the same cells)
     }
 
@@ -1471,9 +1495,9 @@
         for (const sd of [-1, 1]) { const tx = -nz * 0.025, tz = nx * 0.025, A = [wx + nx * 0.06, y - 0.5, wz + nz * 0.06], B = [wx + nx * 0.6, y, wz + nz * 0.6];
           g.quadO([A[0] - tx, A[1], A[2] - tz], [B[0] - tx, B[1], B[2] - tz], [B[0] + tx, B[1], B[2] + tz], [A[0] + tx, A[1], A[2] + tz], LG, [wx + nx * 0.33 - sd * nx * 0.2, y - 0.25 + sd * 0.2, wz + nz * 0.33 - sd * nz * 0.2]); }
         box(g, lx, y - 0.62, lz, 0.28, 0.46, 0.28, a, GL, LG, true); cyl(g, lx, y - 0.16, lz, 0.22, 0.14, 4, LG, LG, 0.04);
-        WL.push([x, z]); nWallL++; } }
+        WL.push([x, z]); nWallL++; NL.push([lx, y - 0.4, lz, y - 4.8]); } }
     for (const [x, z] of ZD.lamps.concat(SDL)) { if (nrDist(x, z) > 150 || isWater(x, z) || HANG.some(h => Math.hypot(h[0] - x, h[1] - z) < 1) || WL.some(h => Math.hypot(h[0] - x, h[1] - z) < 1)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
-      const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y, z, 0.09, 5, 5, [0.2, 0.26, 0.22]); box(g, x, y + 5, z, 0.4, 0.6, 0.4, 0, [0.9, 0.88, 0.76], [0.2, 0.26, 0.22]); CR.avoid(x, z, 0.4); }
+      const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y, z, 0.09, 5, 5, [0.2, 0.26, 0.22]); box(g, x, y + 5, z, 0.4, 0.6, 0.4, 0, [0.9, 0.88, 0.76], [0.2, 0.26, 0.22]); CR.avoid(x, z, 0.4); NL.push([x, y + 5.3, z, y]); }
     { const wc = [0.16, 0.16, 0.17], pc = [0.42, 0.44, 0.45], LB = [0.58, 0.6, 0.62], GLW = [0.96, 0.93, 0.8];
       const wire = (g, a, b, r) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, ux = -dz / l * r, uz = dx / l * r, inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
         const P = (p, su, sv) => [p[0] + ux * su, p[1] + r * sv, p[2] + uz * su];
@@ -1491,7 +1515,7 @@
         cyl(g, x, yl + 0.22, z, 0.03, 0.35, 4, wc);   // (the drop from the wire, the luminaire's flat dome and its glowing underside)
         cyl(g, x, yl, z, 0.42, 0.24, 10, LB, LB, 0.16);
         for (let k = 0; k < 10; k++) { const a0 = k / 10 * TAU, a1 = (k + 1) / 10 * TAU; g.triO([x, yl - 0.01, z], [x + Math.cos(a0) * 0.4, yl - 0.01, z + Math.sin(a0) * 0.4], [x + Math.cos(a1) * 0.4, yl - 0.01, z + Math.sin(a1) * 0.4], GLW, [x, yl + 1, z]); }
-        nHang++; }
+        nHang++; NL.push([x, yl - 0.05, z, onR ? null : y]); }
     }
 
     /* ---- the benches and the drinking fountains of OSM within 150 m (ZD.street; none on a side street's carriageway): wooden slats on dark iron legs with a back, along the nearest
@@ -1738,6 +1762,59 @@
       nBoat++;
     }
 
+    /* ---- the lamps at night: one instanced additive mesh, one draw call, none by day (out.nightK) nor on the lowest tier. Kinds: 0 a soft pool on
+       the paving under a lamp of OSM (in the ground's plane; the race's own lamps have theirs from Render), 1 the glow round its lantern, 2 a light's
+       streak on the water: about the point where flat water mirrors it (lamp h above the water, the eye c: h / (h + c) of the way to the eye), drawn
+       out by the ripples; the quays and the houses hide it as they hide the water. Lights by the water: the race's lamps, OSM's, and, weaker, the
+       lit windows of the houses within 22 m of the bank (one each 9 m of it) ---- */
+    const nightMesh = () => {
+      const I = [], put = (x, y, z, kind, size, a, seed, gx, gz, c) => I.push([x, y, z, kind, size, a, seed, gx, gz, c]), hs = (q) => { const v = Math.sin(q * 91.37 + 17.1) * 43758.5453; return v - Math.floor(v); };
+      const byWater = (x, z, d) => isWater(x, z) || edgeD(x, z) < d;
+      for (const [x, y, z, g] of NL) {
+        put(x, y, z, 1, 2.6, 0.5, 0, 0, 0, 0); if (byWater(x, z, 30)) put(x, y, z, 2, 1, 0.8, hs(x + z), 0, 0, 0);
+        if (g == null || isWater(x, z)) continue;
+        const r = Math.min(6.5, Math.max(0, edgeD(x, z) - 0.4)); if (r < 2) continue;
+        const gx = (nrGround(x + 2, z) - nrGround(x - 2, z)) / 4, gz = (nrGround(x, z + 2) - nrGround(x, z - 2)) / 4; if (Math.hypot(gx, gz) > 0.35) continue;
+        put(x, g + 0.1, z, 0, r * 2, 0.42, 0, gx, gz, 0); }
+      for (let k = 0, n = Math.floor(L / 30); k < n; k++) { const i = T.idx(k * 30 + 10), sd = k % 2 ? 1 : -1, d = sd * (Math.max(T.w, Math.min(sd > 0 ? T.br[i] : T.bl[i], T.w + 6)) + 1.2), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;   // (as Render's floodlights place them)
+        if (byWater(x, z, 30)) put(x, T.hy[i] + 8.7, z, 2, 1.2, 1, hs(k), 0, 0, 0); }
+      let run = 0, nWin = 0;
+      for (const [ax, az, bx, bz] of ED) { const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz); if (l < 0.01) continue; run += l; if (run < 9) continue; run = 0; if (nrDist(ax, az) > 200) continue;
+        for (const s of [1, -1]) { let o = 1; while (o <= 22 && !inBld(ax - dz / l * s * o, az + dx / l * s * o)) o += 1.5; if (o > 22) continue;
+          const x = ax - dz / l * s * o, z = az + dx / l * s * o, h = hs(x * 1.3 + z); if (h < 0.25) break;
+          put(x, nrGround(x, z) + 2 + h * 9, z, 2, 0.9, 0.3 + 0.25 * hs(z), h, 0, 0, hs(x) < 0.12 ? 1 : 0); nWin++; break; } }
+      if (!I.length) return;
+      const g = new THREE.InstancedBufferGeometry(), at = (name, n, f) => g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array([].concat(...I.map(f))), n));
+      g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+      at('iPos', 3, q => q.slice(0, 3)); at('iA', 4, q => q.slice(3, 7)); at('iB', 3, q => q.slice(7, 10)); g.instanceCount = I.length;
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uK: uCity, uT: { get value() { return tex.water.offset.x; } } },
+        vertexShader: ['attribute vec3 iPos; attribute vec4 iA; attribute vec3 iB; varying vec2 vQ; varying vec4 vI; varying vec2 vM;',
+          'void main(){',
+          '  vec3 w = iPos; vec2 d = cameraPosition.xz - iPos.xz; float D = max(length(d), 0.01); d /= D; float a = iA.z; vM = vec2(0.0);',
+          '  if (iA.x < 0.5) { vec2 o = position.xy * iA.y; w += vec3(o.x, dot(o, iB.xy), -o.y); }',
+          '  else if (iA.x < 1.5) { vec4 v = viewMatrix * vec4(w, 1.0); v.xy += position.xy * iA.y; v.z += 0.4; w = (inverse(viewMatrix) * v).xyz; }',
+          '  else { float h = iPos.y - ' + LAKE.toFixed(3) + ', c = max(cameraPosition.y - ' + LAKE.toFixed(3) + ', 0.5), f = h / (h + c), t0 = D * f * 0.62, t1 = D * min(f * 1.75, 0.5 + f * 0.5);',
+          '    float t = mix(t0, t1, position.y + 0.5), W = iA.y * (0.55 + 0.014 * (D - t));',
+          '    w = vec3(iPos.x + d.x * t - d.y * position.x * W, ' + (LAKE + 0.05).toFixed(3) + ', iPos.z + d.y * t + d.x * position.x * W); vM = vec2(t, W); }',
+          '  vec4 mv = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mv;',
+          '  vQ = position.xy; vI = vec4(iA.x, a * (1.0 - smoothstep(160.0, 420.0, -mv.z)), iA.w, iB.z);',
+          '}'].join('\n'),
+        fragmentShader: ['uniform float uK; uniform float uT; varying vec2 vQ; varying vec4 vI; varying vec2 vM;',
+          'void main(){',
+          '  float a, r = length(vQ) * 2.0;',
+          '  if (vI.x < 0.5) a = pow(max(1.0 - r, 0.0), 1.5) * 0.9;',
+          '  else if (vI.x < 1.5) { a = max(1.0 - r, 0.0); a = a * a * a + smoothstep(0.24, 0.1, r) * 0.6; }',
+          '  else { float y = vQ.y + 0.5, p = 6.2831853 * uT;',
+          '    a = exp(-vQ.x * vQ.x * 15.0) * smoothstep(0.0, 0.3, y) * pow(1.0 - y, 0.8);',
+          '    float wv = sin(vM.x * 2.3 + vQ.x * 2.4 + vI.z * 40.0 + p * 37.0) * 0.6 + sin(vM.x * 1.07 - vQ.x * 3.1 + vI.z * 23.0 + p * 23.0) * 0.5;',
+          '    a *= 0.42 + 0.58 * smoothstep(-0.25, 0.6, wv); }',   // (the ripples break it into bars)
+          '  gl_FragColor = vec4(mix(vec3(1.0, 0.72, 0.42), vec3(0.62, 0.76, 1.0), vI.w), a * vI.y * uK);',
+          '}'].join('\n'),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+      nightM = new THREE.Mesh(g, mat); nightM.name = 'zhNight'; nightM.frustumCulled = false; nightM.matrixAutoUpdate = false; nightM.renderOrder = 2; nightM.visible = uCity.value > 0.02; root.add(nightM);
+      out.nightN = [NL.length, I.length, nWin]; };
+
     /* ---- the lake and the river to the horizon ---- */
     {
       const WO = { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
@@ -1752,6 +1829,7 @@
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, LAKE + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, LAKE), 18, { F: 4 });
         if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WB);
       }
+      if (LOD.tier > 0) nightMesh();
     }
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the town on the hills round the lake ---- */
