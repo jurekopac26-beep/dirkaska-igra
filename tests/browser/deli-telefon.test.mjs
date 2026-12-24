@@ -78,6 +78,10 @@ const HELP = () => {
         s += q + m.elements[12] * 3 + m.elements[13] * 5 + m.elements[14] * 7 + m.elements[0] + m.elements[5]; });
       bg0.rotation.z = pose[0]; bg0.rotation.x = pose[1]; bg0.position.y = pose[2]; cv.wheels.forEach((w, i) => { if (w.obj) { w.obj.rotation.z = wr[i][0]; w.obj.rotation.y = wr[i][1]; } });
       return n + ':' + v + ':' + s.toFixed(1); },
+    // the part itself has a mesh on this car (else an undrawn part under the bonnet passes: the stock one is gone, so the car's meshes changed); the tyres, the glow under
+    // the car and the tint are not drawn by the parts' code (DELI.mesh has none for them on any car)
+    own(el, id) { if (['gume', 'luc_pod_avtom', 'zatemnitev'].includes(el)) return true; const sp = Garage3D.cur.spec, g = DELI.mesh(el, (sp.deli || {})[el] || 0, Core.MODELS.find(m => m.id === id), sp.color); let v = 0;
+      if (g) g.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) v += o.geometry.attributes.position.count; }); return v > 0; },
     keep: {},
   };
 };
@@ -156,13 +160,13 @@ try {
         if (!await tap('#g-menu .g-mb .buy')) { row.bad.push('the buy button cannot be touched'); await force('#g-menu .g-mb .buy'); }
         await settle();
         const b = await page.evaluate(([id, el]) => { const g = __garage, K = __dt.keep; K.s1 = __dt.shots(); K.g1 = __dt.sig();
-          return { money: g.S.money, part: g.S.cars[id].parts[el] || null, deli: (Garage3D.cur.spec.deli || {})[el] || 0, lv: g.levels(g.S.cars[id].parts), busy: Garage3D.busy, menu: !!g.menu, d: __dt.diff(K.s0, K.s1), geo: K.g1 !== K.g0 }; }, [id, el]);
+          return { money: g.S.money, part: g.S.cars[id].parts[el] || null, deli: (Garage3D.cur.spec.deli || {})[el] || 0, lv: g.levels(g.S.cars[id].parts), busy: Garage3D.busy, menu: !!g.menu, d: __dt.diff(K.s0, K.s1), geo: K.g1 !== K.g0, own: __dt.own(el, id) }; }, [id, el]);
         row.paid = m.money - b.money; row.seen = b.d; row.geo = b.geo;
         if (b.busy) row.bad.push('the fitting\'s show does not end');
         if (row.paid !== m.gar) row.bad.push(`coins taken ${row.paid}, the price ${m.gar}`);
         if (!b.part || b.part[0] !== t || b.part[1] !== j || b.deli !== row.opt) row.bad.push(`the car does not have the part (saved ${JSON.stringify(b.part)}, on the table ${b.deli})`);
         const px = Math.max(...b.d);
-        if (px < 4) { if (b.geo) row.note.push('seen from no side (the car\'s meshes changed: under the bonnet or covered)'); else (info.kit ? row.bad : row.vis).push('not seen on the car (no picture and no mesh of the car changed)'); }
+        if (px < 4) { if (b.geo && b.own) row.note.push('seen from no side (the car\'s meshes changed: under the bonnet or covered)'); else (info.kit ? row.bad : row.vis).push(b.geo ? 'not drawn on the car (the stock part is gone, the new one has no mesh)' : 'not seen on the car (no picture and no mesh of the car changed)'); }
         // 3. back to stock
         await page.evaluate(([el]) => { __garage.closeMenu(); __garage.openMenu({ el }); }, [el]);
         await page.evaluate(() => __garage.advance(0.6)); await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 15000 }).catch(() => {});
