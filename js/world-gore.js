@@ -802,8 +802,11 @@
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
           const hd = vrDist(x, z); if (hd > S.tileR) continue;
           if (hd > 90 && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
-          const c = vrLC(x, z), p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
-          let young = youngG && r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (c === 1 || c === 2 ? 2 : 1);
+          const c = vrLC(x, z), p0 = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0, y0 = TR.young * (c === 1 || c === 2 ? 2 : 1);
+          // (S.trees.at(x, z, class, distance, p, young): the track's own shares there, [trees, young ones, how far from the road the young ones go], or
+          // nothing for the land cover's; the random numbers are drawn as before, so everything else stays where it was: Isuna, js/world-isuna-redek.js)
+          const o = TR.at ? TR.at(x, z, c, hd, p0, y0) : null, p = o ? o[0] : p0;
+          let young = youngG && r1 > p && hd < (o ? o[2] : 50) && c !== 6 && c !== 5 && r1 < p + (o ? o[1] : y0);
           if (r1 > p && !young) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < TR.near) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (TR.nearK && !young && nn.i >= 0 && nn.dd < TR.near + TR.nearK * widOf(TK[Math.floor(r3 * TK.length)], TR.h[0] + r4 * (TR.h[1] - TR.h[0]), r2)) { if (!youngG) continue; young = true; }
