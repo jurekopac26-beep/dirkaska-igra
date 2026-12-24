@@ -15,6 +15,11 @@ Odločitev 24. 12. (»Da, dokončaj«). Koda: `js/garage3d.js`, `DUO` in `duoHan
 - Menjava avta, »Preskoči«, hitri kliki in izhod: roka 1 del takoj izpusti in gre domov; del ostane pri roki 2, ki ga pospravi po starem. Preverjeno: po koncu nobena roka ne drži ničesar, obe sta doma.
 - Ena roka: del, ki ima polovico širine ali višine pod 6 cm (`DUO.MIN`); na osnovnem avtu takega med deli z regala ni. Deli pod pokrovom motorja, izpuh, spojler ter gume in platišča obdržijo svoje dosedanje animacije (tam vsaka roka že nosi svoj del).
 
+## Popravek po pregledu (B709)
+- Roka 1 je šla pri nekaterih avtih (KAZE, MEDVED) na poti skozi steber dvigala. Zdaj se vsak njen korak preveri: ob stebru in regalu drsi okrog (najmanj 0,11 m od stebra v testu), če ne gre, obstane in ne drži.
+- Sledenje delu je počasnejše (12 m/s namesto 30), največji premik roke 1 na sličico 0,49 m; kadar za delom zaostaja, se ne šteje, da ga drži.
+- Test: `tests/browser/garage-dve-roki.test.mjs` (KAZE pokrovček goriva in ploščice, MEDVED blažilniki); brez zaščite (`DUO.guard = false`) pade na vseh treh.
+
 ## Vprašanja
 1. **Vmes ena roka.** Mimo stebra dvigala in nad avtom roka 1 za trenutek izpusti (sicer bi šla skozi steber ali streho) in pri avtu spet prime (`vprasanje-vmes-ena-roka.webp`). Je to v redu ali naj del raje ves čas nosita dve roki, tudi če bi bila pot za kakšno sekundo daljša?
 2. **Stara veja** je mislila drugače: vsaka roka svoj del (dva kosa hkrati). Narejeno je po odločitvi: en del med dvema rokama.

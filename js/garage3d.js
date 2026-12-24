@@ -8373,7 +8373,13 @@ const Garage3D = (function () {
   // part's box (never in it), its wrist ARM.gap from the other's, clear of the car, the regal and the lift's post; where no such hold is
   // (a spot deep by the body, the bay itself) it lets go and waits above. Too small for two claws (DUO.MIN: its half width or height):
   // one arm as before. D.stop: off home; a show cut short: armsRest() (the bridge and both arms at once, what they hold gone).
-  const DUO = { MIN: 0.06, PH: [0.6, 0.8, 0.4, 1, 0.2], on: true };
+  const DUO = { MIN: 0.06, PH: [0.6, 0.8, 0.4, 1, 0.2], on: true, guard: true };
+  // (an arm's axis (its mast from the wrist up, its forearm and tool out to the tip) to the lift's post and, less m, to the regal's boxes:
+  // how far the nearest of it is (below 0: in it); pregled B709: roka 1 went through the post on its way across)
+  function duoClear(s, ext, tl, m) { const LB = LIFT.piece.box, wy = s.y - 0.07, sp = Math.sin(s.pitch), dx = -sp * Math.cos(s.yaw), dy = -Math.cos(s.pitch), dz = sp * Math.sin(s.yaw), L = ARM.FA + tl + ext;
+    let d = 9; for (let n = 0; n <= 8; n++) { const y = lerp(wy, ARM.Y0, n / 8); d = Math.min(d, bxd(LB, s.x, y, s.z)); if (m != null) for (const ob of FX.obst) d = Math.min(d, bxd(ob.b, s.x, y, s.z) - m); }
+    for (let n = 1; n <= 8; n++) { const q = L * n / 8, x = s.x + dx * q, y = wy + dy * q, z = s.z + dz * q; d = Math.min(d, bxd(LB, x, y, z)); if (m != null && n <= 6) for (const ob of FX.obst) d = Math.min(d, bxd(ob.b, x, y, z) - m); }
+    return d; }
   function duoHand(hs, grab, to1) {
     const cv = cur, A = RB[0], P = RB[1], L0 = ARM.FA + TL.reach, yHi = ARM.Y0 - 0.05, C = { G: bodyGrid(cv), cx: cv.root.position.x, ly: lift }, LB = LIFT.piece.box, H3 = [hs.x, hs.y, hs.z];
     const D = { held: false, stop: false, off: false, n: 0, miss: 0, lock: 0, g: null, real: false, up: false }, F = new THREE.Matrix4(), c = new V3(), a3 = [new V3(), new V3(), new V3()], u = new V3();
@@ -8400,7 +8406,15 @@ const Garage3D = (function () {
       let n = 0; for (let j = 0; j <= 6; j++) { const ps = at(j / 6); F.copy(tipM(ps, TL.reach)).multiply(grab.off); for (const sg of [1, -1]) if (DUO.PH.some(ph => solve(ps, sg, ph))) n += sg * (j ? 1 : 3); }
       side = n > 0 ? 1 : n < 0 ? -1 : 0; prev = null; const ps = at(0); F.copy(tipM(ps, TL.reach)).multiply(grab.off); const g = pick(ps); return (pre = g ? { g, p: prev } : null); };
     const to = (n, v, r) => { const d = v - A.s[n]; A.s[n] += Math.abs(d) <= r ? d : Math.sign(d) * r; return Math.abs(d) <= r; };
-    const step = (dt) => { const H = P.held, p0 = prev; let g = null, real = false; C.ly = lift;
+    // (a step kept only where roka 1 stays clear of the post and the regal (0.1 m; or no nearer than it was): else along x alone, along z
+    // alone, or along z away from the post (round it, as a hand along a wall); none: it stays and holds nothing)
+    const CL = 0.1, clr = () => duoClear(A.s, A.ext, TL.reach, -0.07) - CL, o = {};
+    const step = (dt) => { if (!DUO.guard) return step0(dt); Object.assign(o, A.s); const e0 = A.ext, c0 = clr(); step0(dt); if (Math.min(clr(), 0) >= Math.min(c0, 0)) return;
+      const n = { x: A.s.x, z: A.s.z }, ok = () => Math.min(clr(), 0) >= Math.min(c0, 0), mz = Math.max(Math.abs(n.x - o.x), Math.abs(n.z - o.z)) * (o.z >= LIFT.z ? 1 : -1);
+      track = D.held = false; D.blk = (D.blk || 0) + 1;
+      for (const [x, z] of [[n.x, o.z], [o.x, n.z], [o.x, o.z + mz], [o.x, o.z]]) { A.s.x = x; A.s.z = z; clampArm(0, A.s); if (ok()) return; }
+      Object.assign(A.s, o); A.ext = e0; };
+    const step0 = (dt) => { const H = P.held, p0 = prev; let g = null, real = false; C.ly = lift;
       if (H) { F.copy(tipM(P.s, tipLen(P))).multiply(holdOff(H)); g = pick(P.s); D.n++; real = !!g; if (!g) D.miss++; }
       if (!g && !D.lock && grab.pre && first()) { g = pre.g; prev = pre.p; }
       const vx = 14 * dt, vy = 9 * dt, va = 16 * dt; A.rest = false; A.dirty = true; D.g = g;
@@ -8408,8 +8422,8 @@ const Garage3D = (function () {
       const dx = g.x - A.s.x, dz = g.z - A.s.z, far = Math.hypot(dx, dz), ya = Math.abs(angTo(0, g.yaw - A.s.yaw, 1));
       if (track && (p0 && prev && p0[0] !== prev[0] || real !== D.real && (far > 0.15 || ya > 0.2))) track = false;   // (the other side, or the part not where it was to be: not there in a step)
       D.real = real; D.up = false;
-      if (track) { const m = 30 * dt, r = Math.min(1, m / (far || 1)); A.s.x += dx * r; A.s.z += dz * r; A.s.yaw = angTo(A.s.yaw, g.yaw, Math.min(1, m / (ya || 1))); to('y', g.y, m); to('pitch', g.pitch, m);   // (its hold: as one with the part)
-        const de = g.ext - A.ext; A.ext += Math.abs(de) <= m ? de : Math.sign(de) * m; D.held = real; if (real) D.lock++; return; }
+      if (track) { const m = 12 * dt, r = Math.min(1, m / (far || 1)); A.s.x += dx * r; A.s.z += dz * r; A.s.yaw = angTo(A.s.yaw, g.yaw, Math.min(1, m / (ya || 1))); to('y', g.y, m); to('pitch', g.pitch, m);   // (its hold: as one with the part)
+        const de = g.ext - A.ext; A.ext += Math.abs(de) <= m ? de : Math.sign(de) * m; D.held = real && r >= 1 && ya <= m; if (D.held) D.lock++; return; }   // (behind the part by more than a step: not held till it is there)
       D.held = false;
       if (far > 0.6) {   // (on its way: up (its tubes in, its tool down), across, then down to its hold)
         if (A.s.y < yHi - 0.02 || A.s.pitch > 0.05 || A.ext > 0.01) { to('y', Math.max(A.s.y, yHi), vy); to('pitch', 0, va); A.ext = Math.max(0, A.ext - 6 * dt); }
@@ -10017,7 +10031,7 @@ const Garage3D = (function () {
     lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, lift: +lift.toFixed(3), ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { ownBottom, ownIn, und: UND, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { DUO, duoPost: () => duoClear(RB[0].s, RB[0].tool === 'reach' ? RB[0].ext : 0, TL[RB[0].tool] || 0), ownBottom, ownIn, und: UND, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the lift: one column, where it stands, its piece's box; the arms (0 stowed .. 1 at the pads), the carriage's level, the table's
