@@ -97,6 +97,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // skirts, the stacks, the mirrors, the bare chassis behind the cab with its rear bumper bar, in their parts. The livery: the cab in the
     // paint, the bumper, deflector and skirts' stripes in the stripe colour; the start number on the deflector and on both doors (K.number)
     look: {
+      // (B664, the user 24. 12.: »Cela kabina se nagne naprej, vidi se motor«: the garage turns the whole cab forward on the hinge across
+      // its front foot (garage3d.js cabTilt; this truck alone, the trucks built on its cab have their own look). The cab: all of the body
+      // from its rear wall (x0) at or over its foot (y0), but the bumper's parts (keep) and the engine's pieces that stand up into the
+      // cab (stay: the radiator, its two hoses' ends, the parts between the seats); box: where a separate mesh counts as the cab's)
+      cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],
+        stay: [[2.6, 2.76, 1.19, 1.92, -0.87, 0.87], [2.05, 2.76, 1.1, 1.27, 0.04, 0.58], [2.4, 2.76, 1.1, 1.27, -0.58, -0.15], [1.2, 1.8, 1.19, 1.46, -0.26, 0.3]],
+        box: [0.66, 3.1, 1.3, 3.2], floor: 0x5a6068, cam: { at: [2.0, 1.45, 0], back: 1, side: -0.2, pitch: 0.5, wide: 1.6, high: 1.9, dist: 4.0 } },
       body: { len: 5.9, wid: 2.5, roofY: 2.69, wz: 0.2,
         //       x     w     yb    ybelt  wt    yt    cr    kind  tuck
         // (soft edges, the user's: the cab's four upright corners round from the roof down (in plan, r 0.18 at the rear, 0.24 at the
