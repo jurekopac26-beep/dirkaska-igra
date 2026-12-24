@@ -3461,6 +3461,13 @@ const Render = (function () {
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
           for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); }   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
+        // (def.viewCull, Trebević: the plant chunks that cast their own shadows, cullByDistance: one out of the view is drawn into the shadow
+        // map while one of its boxes is in the sun's shadow box, one in the view only then too; after the pass each as the view left it)
+        if (on) { if (world && world.cull && viewCullOn() && !castOn()) {   // (SREDNJA: castCut, below, does it)
+            sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum();
+            for (const c of world.cull) { const m = c.m, u = m.userData; if (!m.castShadow || !u.vb || !(m.visible || u.ov)) continue;
+              if (boxesIn(m, fr) !== m.visible) { m.visible = !m.visible; shFlip.push(m); } } } }
+        else if (shFlip.length) { for (const m of shFlip) m.visible = !m.visible; shFlip.length = 0; }
         castCut(on, cam); };   // (SREDNJA: the plants whose shadow can be seen)
       sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene(); scene.autoUpdate = false;   // (its world matrices: worldMats, before each render of it)
@@ -5100,13 +5107,22 @@ const Render = (function () {
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
       for (const c of world.cullFog) { const s = c.geometry.boundingSphere; c.visible = s.center.distanceTo(p) - s.radius < f; }
     }
-    if (detailDist === Infinity || !world || !world.cull) return;
+    const vc = viewCullOn();
+    if ((detailDist === Infinity && !vc) || !world || !world.cull) return;
     const cx = camera.position.x, cz = camera.position.z;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const cast1 = castOn();   // (SREDNJA: the casting ones too, castCut)
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
-      if (m.visible && m.userData.vb && (!m.castShadow || cast1) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
+      if (m.visible && m.userData.vb && (vc || !m.castShadow || cast1) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
   }
+  // def.viewCull (Trebević, 23. 12. 2026: 1.8 million vertices a frame on VISOKA, nearly all of them the forest's plant chunks, more than half
+  // of those in chunks three.js drew for their bounding sphere with not a plant in the picture): the view test of the lower tiers on every
+  // tier and for the chunks that cast their own shadows too (the shadow map's pass shows those in the sun's shadow box, init). What the camera
+  // sees and the shadows that fall in the shadow box are as before. (No test of its own past the haze's end: the haze goes by the view's depth,
+  // a distance over the ground hid trees still in it off the picture's middle, and by the depth the camera's far plane, just past the haze,
+  // leaves it 0.6 % of the vertices: K128, 24. 12. 2026)
+  const shFlip = [];
+  function viewCullOn() { return !!(curTrack && curTrack.def && curTrack.def.viewCull) && !dbg.noViewCull; }
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow
   // copy (NIZKA) is drawn while one of them is in the sun's shadow box (init: the shadow map's show); after the frame they are shown again
   // (unviewCull), so between frames everything is as the distance alone left it
