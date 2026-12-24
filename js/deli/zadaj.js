@@ -139,9 +139,9 @@
         if (type === 'flap') { const q = ring(0.152, 0).map(p => [p[0], p[1] + (p[0] - x + R) * 0.55, p[2]]); faceOut(K, q, col, [0, 1, 0]); faceOut(K, q.map(p => [p[0], p[1] - 0.004, p[2]]), K.shade(col, 0.6), [0, -1, 0]);
           K.box(x - R - 0.012, y0 + 0.1, z, 0.03, 0.03, 0.03, 0, STEEL); } }
       if (type === 'turn') { tube(P(y0), P(y0 + 0.09), R, R); tube(P(y0 + 0.07), P(y0 + 0.18, -0.1, sd * 0.07), R, R + 0.006); }
-      if (type === 'twin') { tube(P(y0), P(y0 + 0.06), R, R); for (const dx of [-0.045, 0.045]) tube(P(y0 + 0.05, dx), P(y0 + 0.2, dx), 0.042, 0.042); }
-      if (ti) { K.cyl(P(y0 + 0.012), P(y0 + 0.03), R + 0.0015, TIB, { n: 8, capA: null, capB: null }); K.cyl(P(y0 + 0.03), P(y0 + 0.045), R + 0.0015, TIP, { n: 8, capA: null, capB: null }); K.cyl(P(y0 + 0.045), P(y0 + 0.058), R + 0.0015, TIG, { n: 8, capA: null, capB: null }); }
-      if (sh) { if (sh === CF || sh === CF2) for (let i = 0; i < 5; i++) K.cyl(P(1.7 + i * 0.15), P(1.85 + i * 0.15), r + 0.02, weave(i), { n: 8, capA: i ? null : sh, capB: i < 4 ? null : sh });
+      if (type === 'twin') { tube(P(y0), P(y0 + 0.06), R, R); for (const dx of [-0.045, 0.045]) K.cyl(P(y0 + 0.05, dx), P(y0 + 0.2, dx), 0.042, col, { n: 6, capA: null, capB: HOLE }); }
+      if (ti) { K.cyl(P(y0 + 0.012), P(y0 + 0.03), R + 0.0015, TIB, { n: 6, capA: null, capB: null }); K.cyl(P(y0 + 0.03), P(y0 + 0.045), R + 0.0015, TIP, { n: 6, capA: null, capB: null }); K.cyl(P(y0 + 0.045), P(y0 + 0.058), R + 0.0015, TIG, { n: 6, capA: null, capB: null }); }
+      if (sh) { if (sh === CF || sh === CF2) for (let i = 0; i < 3; i++) K.cyl(P(1.7 + i * 0.25), P(1.95 + i * 0.25), r + 0.02, weave(i), { n: 6, capA: i ? null : sh, capB: i < 2 ? null : sh });
         else K.cyl(P(1.7), P(2.45), r + 0.02, sh, { n: 8 });
         if (sh === CHR || sh === BLK) for (let i = 0; i < 5; i++) K.box(x, 1.8 + i * 0.14, z + sd * (r + 0.012), 0.05, 0.018, 0.02, 0, HOLE); }
     } });
@@ -202,20 +202,21 @@
     const O = { 1: [0.26, 0.7, BLK, STEEL, ''], 2: [0.36, 1, BLK, STEEL, 'latch'], 3: [0.3, 1, P, P, 'latch'], 4: [0.4, 1, STEEL, AL2, 'latch ribs'],
       5: [0.26, 0.7, AL, AL2, 'latch'], 6: [0.34, 1, AL, AL2, 'ribs'], 7: [0.4, 1, AL, AL, 'latch ribs'], 8: [0.42, 1, AL2, CHR, 'latch chrome'],
       9: [0.26, 0.7, 'cf', CF, 'latch'], 10: [0.34, 1, 'cf', CF2, 'latch'], 11: [0.4, 1, 'cf', AL, 'latch'], 12: [0.42, 1, 'cf', CF, 'latch chrome'],
-      13: [0.2, 1, BLK, STEEL, 'bottle'], 14: [0.2, 1, AL, AL2, 'cans'], 15: [0.3, 1, 'cf', CF, 'bottle latch'], 16: [0.3, 1, 'cf', TI, 'bottle cans latch'] }[n];
+      13: [0.2, 1, BLK, STEEL, 'bottle'], 14: [0.2, 1, AL, AL2, 'cans'], 15: [0.3, 1, 'cf', CF, 'bottle latch'], 16: [0.3, 1, 'cf', TI, 'bottle cans'] }[n];
     if (!O) return;
     const [h, share, col, lid, what] = O, has = (w) => what.split(' ').includes(w), len = (x1 - x0) * share, xc = x1 - len / 2, w = z1 - z0 - 0.03, flat = col === 'cf' ? CF : col;
     K.part(m.part || 'body', () => { for (const sd of [-1, 1]) { const zc = sd * (z0 + w / 2), zo = sd * (z0 + w + 0.004), o = { dir: sd < 0 ? '-z' : 'z' };
       for (const dx of [-len * 0.3, len * 0.3]) { K.box(xc + dx, ry, sd * rz, 0.05, Y - ry - 0.05, 0.05, 0, BLK); K.box(xc + dx, Y - 0.05, sd * (rz + (z0 + w - rz) / 2 - 0.02), 0.05, 0.05, z0 + w - rz, 0, BLK); }   // (the brackets off the frame rail)
-      if (col === 'cf') for (let i = 0; i < 4; i++) K.box(xc - len / 2 + (i + 0.5) * len / 4, Y, zc, len / 4, h, w, 0, weave(i)); else K.box(xc, Y, zc, len, h, w, 0, col, K.shade(col, 1.08));
+      const NW = has('cans') && has('bottle') ? 1 : 2;
+      if (col === 'cf') for (let i = 0; i < NW; i++) K.box(xc - len / 2 + (i + 0.5) * len / NW, Y, zc, len / NW, h, w, 0, weave(i)); else K.box(xc, Y, zc, len, h, w, 0, col, K.shade(col, 1.08));
       K.box(xc, Y + h, zc, len + 0.016, 0.02, w + 0.016, 0, lid);   // (the lid)
       if (has('ribs')) for (let i = 0; i < 5; i++) K.rect(xc - len / 2 + (i + 0.5) * len / 5, Y + h * 0.5, zo, 0.016, h * 0.7, K.shade(flat, 0.8), o);
       if (has('latch')) for (const dx of [-len * 0.28, len * 0.28]) K.rect(xc + dx, Y + h - 0.04, zo, 0.04, 0.05, has('chrome') ? CHR : STEEL, o);
       if (has('chrome')) K.rect(xc, Y + 0.03, zo, len, 0.02, CHR, o);
-      if (has('bottle')) { const yb = Y + h + 0.02 + 0.06, xb = has('cans') ? xc + len * 0.22 : xc; K.cyl([xb - 0.17, yb, zc], [xb + 0.13, yb, zc], 0.06, RED, { n: 8 }); K.cyl([xb + 0.13, yb, zc], [xb + 0.19, yb, zc], 0.022, BLK, { n: 6 });
-        for (const dx of [-0.1, 0.06]) K.box(xb + dx, Y + h + 0.02, zc, 0.02, 0.125, 0.13, 0, STEEL); }
+      if (has('bottle')) { const yb = Y + h + 0.02 + 0.06, xb = has('cans') ? xc + len * 0.22 : xc; K.cyl([xb - 0.17, yb, zc], [xb + 0.13, yb, zc], 0.06, RED, { n: 6 }); K.cyl([xb + 0.13, yb, zc], [xb + 0.19, yb, zc], 0.022, BLK, { n: 4 });
+        for (const dx of [-0.02]) K.box(xb + dx, Y + h + 0.02, zc, 0.02, 0.125, 0.13, 0, STEEL); }
       if (has('cans')) { const xs = has('bottle') ? [xc - len * 0.3] : [xc - len * 0.24, xc + len * 0.24]; xs.forEach((xb, i) => { K.box(xb, Y + h + 0.02, zc, 0.15, 0.3, 0.34, 0, i ? YEL : RED); K.box(xb, Y + h + 0.32, zc + sd * 0.1, 0.05, 0.035, 0.05, 0, BLK);
-          K.box(xb, Y + h + 0.1, zc, 0.158, 0.03, 0.348, 0, BLK); }); }
+          if (!has('bottle')) K.box(xb, Y + h + 0.1, zc, 0.158, 0.03, 0.348, 0, BLK); }); }
     } });
   }
   function prtljaznik(K, n, m) {
