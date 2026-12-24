@@ -2397,18 +2397,18 @@ const Render = (function () {
     return grp;
   }
   // ---- an old body's garage parts (K110: FORMULA ORKAN, TAIFUN LM, SAMUM 4x4; no kit, js/deli/stara.js gives each its mounts) ----
-  // The parts are the kit's own builders (DELI.build) run on a ghost: a look whose main loft (the old body's outline: BODIES' sections, or mounts.lupina.secs, metres) is built and thrown away, so K.topY, K.mainDecal and the arches answer as on a kit car;
+  // The parts are the kit's own builders (DELI.build) run on a ghost: a look whose main loft (the old body's outline: BODIES' sections, or def.lupina.secs, metres) is built and thrown away, so K.topY, K.mainDecal and the arches answer as on a kit car;
   // only what K.deli drew is kept (geo.userData.deli). The garage alone draws them (js/garage3d.js, makeCar: one mesh over the body, a
   // second for tail lamps); the race draws the old body as ever. Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts
   // the caller draws itself (the garage's bonnet on the body's own top): fitted for the others (K.fitted), not drawn here)
   const OLD_HIDDEN = ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], oldDeliCache = new Map();
-  const oldDeliSecs = (M) => { const L = M.def.mounts.lupina; return L.secs || (BODIES[M.body] && BODIES[M.body].secs) || null; };
-  const oldDeliHas = (M) => !!(M && !M.kit && M.def && M.def.mounts && M.def.mounts.lupina && oldDeliSecs(M));
+  const oldDeliSecs = (M) => { const L = M.def.lupina; return L.secs || (BODIES[M.body] && BODIES[M.body].secs) || null; };
+  const oldDeliHas = (M) => !!(M && !M.kit && M.def && M.def.mounts && M.def.lupina && oldDeliSecs(M));
   function oldDeliEntry(M, deli, lo, own) {
     if (!oldDeliHas(M) || typeof DELI === 'undefined') return null;
     const cl = DELI.clean(deli, M), dk = DELI.key(cl, M); if (!dk || !Object.keys(cl).some(id => !own || own.indexOf(id) < 0)) return null;
     const key = M.id + '|' + dk + (lo ? '|n' : '') + (own && own.length ? '|-' + own.join('.') : ''); let E = oldDeliCache.get(key); if (E !== undefined) { oldDeliCache.delete(key); oldDeliCache.set(key, E); return E; }
-    const L = M.def.mounts.lupina, secs = oldDeliSecs(M);
+    const L = M.def.lupina, secs = oldDeliSecs(M);
     const look = { ghost: true, body: { len: M.len, wid: M.wid, secs, wz: L.wz != null ? L.wz : 0.1, eye: { x: 0, y: 1, style: 'closed' }, decalX: 0, decalY: 1, crush: { x0: 0, x1: 0, z: 0 }, lamps: [[1, 0.6, 0.5], [-1, 0.6, 0.5]], engine: [0, 0.5] },
       wheels: Object.assign({ style: 'std', arch: false }, L.wheels || {}), regions: 'none', budget: { outer: 99999, inner: 99999 }, budgetHi: { outer: 99999, inner: 99999 },
       build(K) {
@@ -2453,12 +2453,12 @@ const Render = (function () {
   // ---- the old loft bodies (BURJA R7, VIHAR V8, STRELA EV: rallyGeometry, muscleGeometry, evGeometry) with places for the garage's parts
   // (their def.mounts, js/core.js OLD_MOUNTS; docs/deli/rally.md, muscle.md, ev.md): the options are the kit's (DELI.build), built on a
   // stand-in look of the body's own sections (BODIES[M.body].secs, its axles where the old wheels stand) and only their triangles kept
-  // (K.deli's tags, as deliMesh): one geometry to lay over the old body, the garage's (js/garage3d.js oldMountFit; the bodies with mounts.lupina are Render.oldDeli's, above). skip: elements drawn
+  // (K.deli's tags, as deliMesh): one geometry to lay over the old body, the garage's (js/garage3d.js oldMountFit; the bodies with def.lupina are Render.oldDeli's, above). skip: elements drawn
   // elsewhere (the bonnet: LOFT_HOOD). Returns { geo, tail, ids: { id: [[a, b], ...] } } (vertex ranges per element), or null: nothing fitted
   function oldMountDeli(M, deli, color, skip, own) {   // (own: the options' triangles alone, without the housing round them, as deliMesh's)
     if (typeof M === 'string') M = Core.MODELS.find(m => m.id === M);
     const B = M && !M.kit && BODIES[M.body], MO = M && M.def && M.def.mounts;
-    if (!B || !B.secs || !MO || MO.lupina || typeof DELI === 'undefined' || !deli) return null;
+    if (!B || !B.secs || !MO || M.def.lupina || typeof DELI === 'undefined' || !deli) return null;
     const sc = M.len / 4.4, P0 = Core.partsOf(M), PT = Object.assign({}, P0), fit = {};
     for (const sd of ['L', 'R']) if (!PT['door' + sd] && P0['fender' + sd]) PT['door' + sd] = Object.assign({}, P0['fender' + sd], { lx: 0 });   // (the door the mirror's sail and the door trim sit on: the stand-in's alone)
     const Mx = Object.assign(Object.create(M), { a: M.a * sc * 0.98 + 0.05, b: M.b * sc * 0.98, parts: PT });
@@ -2511,7 +2511,7 @@ const Render = (function () {
   const OLD_TAIL = { rally: ['zadnje_luci'], muscle: ['zadnje_luci'], ev: ['zadnje_luci'] };
   function oldMountFit(v, M, deli, color, o) {
     const b = v && v.body, G0 = b && b.geometry; o = o || {};
-    if (!M || M.kit || !M.def || !M.def.mounts || M.def.mounts.lupina || !deli || !G0 || G0.index) return null;
+    if (!M || M.kit || !M.def || !M.def.mounts || M.def.lupina || !deli || !G0 || G0.index) return null;
     if (typeof DELI !== 'undefined' && !v.dl) {
       const gw = deli.luc_pod_avtom && M.def.mounts.luc_pod_avtom && DELI.glow ? DELI.glow({ n: deli.luc_pod_avtom, M, grp: v.grp, wf: v.wf, wr: v.wr, wm: v.wm }) : null;
       const sm = o.smoke && deli.dim_gum && M.def.mounts.dim_gum && DELI.dim ? DELI.dim(deli.dim_gum) : null;   // (a race's alone: the garage burns no tyres)
