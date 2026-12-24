@@ -289,6 +289,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           onBand([[[[-1.895, 0.12], [-1.895, 0.98], [-1.84, 0.92], [-1.76, 0.78], [-1.69, 0.64], [-1.65, 0.55], [-1.69, 0.45], [-1.76, 0.31], [-1.84, 0.16]], B, 0.006],
             [[[-1.895, 0.2], [-1.895, 0.92], [-1.84, 0.86], [-1.76, 0.74], [-1.7, 0.62], [-1.67, 0.55], [-1.7, 0.48], [-1.76, 0.36], [-1.84, 0.24]], zn ? [0.12, 0.05, 0.055] : LENS, 0.01]], sd, [-0.4, 0.3, sd * 0.85], LO(sd)); } });
         K.rect(fX(0.79) - 0.004, 0.79, 0, 0.6, 0.05, B, { dir: '-x', part: 'body' });          // the garnish
+        K.rect(-0.85, 0.645, 0, 1.66, 0.71, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the back of the bulkhead behind the seats: with the boot lid up no cockpit through it)
         K.hinge('trunk', [-0.86, 1.02, -0.6], [-0.86, 1.02, 0.6]);
         K.part('trunk', () => K.deli('krilo', () => {}));   // (the garage's wing on the deck's trailing edge: mounts.krilo; none stock)
         K.part('trunk', () => { K.deli('prtljaznik', () => {}); K.deli('antena', () => {}); });   // (the garage's lid and aerials on the deck: mounts.prtljaznik, antena; none stock)
@@ -305,6 +306,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // (none stock: the garage's aero, extra lamps, tow points and mud flaps: K.deli, their mounts)
         for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});
         // ---- the hinges: the doors at their front edges ----
+        for (const sd of [-1, 1]) { const q = [[0.45, 0.23, sd * 0.8], [0.725, 0.23, sd * 0.8], [0.725, 0.9, sd * 0.8], [0.45, 0.9, sd * 0.8]];   // (the doors' jambs ahead of the dashboard, the doors' front ends lie along them: with a door open no wheel house and no engine past the dashboard's end)
+          K.face(sd > 0 ? q : q.reverse(), [0.1, 0.1, 0.11], { part: 'body' }); }
         K.hinge('doorL', [0.71, 0.4, -0.82], [0.71, 0.85, -0.82]); K.hinge('doorR', [0.71, 0.4, 0.82], [0.71, 0.85, 0.82]);
         // ---- the cockpit (in sight): the two seats (the head rests in their backs; the cushions' tops in the inserts' cloth), the dashboard,
         //      the console, the steering wheel's rim and column; the cabin's detail below, in the inner block; the roll hoops behind the

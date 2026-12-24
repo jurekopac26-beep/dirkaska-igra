@@ -243,6 +243,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const z of [-0.5, 0.05]) K.bar([0.6, L.topY(0.6, z) + 0.012, z], [0.5, L.topY(0.5, z + 0.5) + 0.012, z + 0.5], 0.009, B, { n: 4, part: 'wiperFront' });
         // ---- the hinges: the bonnet at the cowl, the hatch at the roof, the doors at their front edges; the ducktail at the lip (a loose one
         //      sinks at the glass's foot: no lip dropping into the tail) ----
+        for (const sd of [-1, 1]) K.rect(0.612, 0.555, sd * 0.79, 0.141, 0.53, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
         K.hinge('hood', [0.63, 0.83, -0.5], [0.63, 0.83, 0.5]);
         K.hinge('trunk', [-0.84, 1.2, -0.45], [-0.84, 1.2, 0.45]);
         K.hinge('doorL', [0.62, 0.35, -0.86], [0.62, 0.8, -0.86]); K.hinge('doorR', [0.62, 0.35, 0.86], [0.62, 0.8, 0.86]);
@@ -291,7 +292,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o || IN); };
           // the carpet, the toe board under the dashboard, the bulkhead and the shelf behind the seats (under the glass hatch); the tunnel
           face([[-0.9, 0.212, 0.76], [0.62, 0.212, 0.76], [0.62, 0.212, -0.76], [-0.9, 0.212, -0.76]], CARP, UP);
-          face([[0.48, 0.212, -0.76], [0.48, 0.212, 0.76], [0.62, 0.5, 0.76], [0.62, 0.5, -0.76]], CARP, [-1, 0.4, 0]);
+          face([[0.48, 0.212, -0.8], [0.48, 0.212, 0.8], [0.61, 0.62, 0.8], [0.61, 0.62, -0.8]], CARP, [-1, 0.4, 0]);   // (up to the dashboard's block: no slot under it into the engine bay)
           face([[-0.93, 0.212, -0.7], [-0.93, 0.212, 0.7], [-0.97, 0.52, 0.7], [-0.97, 0.52, -0.7]], CARP, [1, 0.1, 0]);
           face([[-0.97, 0.52, 0.7], [-0.97, 0.52, -0.7], [-1.5, 0.52, -0.6], [-1.5, 0.52, 0.6]], CARP, UP);
           face([[-0.88, 0.405, -0.11], [-0.88, 0.405, 0.11], [0.6, 0.405, 0.11], [0.6, 0.405, -0.11]], PL2, UP);

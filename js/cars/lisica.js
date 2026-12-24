@@ -304,6 +304,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('hood', () => K.deli('hauba', () => {}));   // (the garage's bonnet top: none stock)
         for (const id of ['crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});   // (the garage's stripes, decals, sun strip, calipers: none stock)
         // ---- the hinges: the bonnet at the windscreen, the boot lid at the deck, the doors at their front edges ----
+        for (const sd of [-1, 1]) K.rect(0.542, 0.485, sd * 0.728, 0.216, 0.43, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
         K.hinge('hood', [0.56, 0.83, -0.6], [0.56, 0.83, 0.6]);
         K.hinge('trunk', [-1.115, 0.86, -0.6], [-1.115, 0.86, 0.6]);
         K.hinge('doorL', [0.55, 0.3, -0.84], [0.55, 0.75, -0.84]); K.hinge('doorR', [0.55, 0.3, 0.84], [0.55, 0.75, 0.84]);

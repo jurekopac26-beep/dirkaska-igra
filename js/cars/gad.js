@@ -242,8 +242,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(0.06, 0.29, -0.22, 0.045, 0.12, AL, { dir: '-x', part: 'body' });
         // the doors' cards (each its door's: it swings and falls with it): the leather panel, the map pocket, the chrome pull
         for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', dir = sd < 0 ? 'z' : '-z';
-          K.rect(-0.16, 0.45, sd * 0.648, 0.74, 0.36, LE, { dir, host }); K.rect(-0.2, 0.35, sd * 0.644, 0.42, 0.11, LE2, { dir, host });
-          K.bar([-0.3, 0.57, sd * 0.635], [-0.1, 0.57, sd * 0.635], 0.008, CH, { n: 3, host }); }
+          K.rect(-0.16, 0.45, sd * 0.762, 0.74, 0.36, LE, { dir, host }); K.rect(-0.2, 0.35, sd * 0.758, 0.42, 0.11, LE2, { dir, host });   // (on the door's metal: no gap behind it once the door is open)
+          K.bar([-0.3, 0.57, sd * 0.749], [-0.1, 0.57, sd * 0.749], 0.008, CH, { n: 3, host }); }
         K.part('body', () => {
           const z = -0.32, SU = [0.1, 0.14, 0.32], HC = [0.95, 0.95, 0.93];
           K.box(-0.44, 0.48, z, 0.24, 0.4, 0.4, 0.0, SU, null, true);                                 // the torso (the shoulders at 0.88)
@@ -267,6 +267,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cage([[[-0.8, 0.8, -0.56], [-0.8, 1.06, -0.54]], [[-0.8, 1.06, -0.54], [-0.8, 1.13, -0.46]], [[-0.8, 1.13, -0.46], [-0.8, 1.13, -0.18]], [[-0.8, 1.13, -0.18], [-0.8, 1.06, -0.1]],
           [[-0.8, 1.06, -0.1], [-0.8, 0.8, -0.08]], [[-0.8, 1.1, -0.5], [-1.2, 0.88, -0.52]]], 0.024, [0.8, 0.81, 0.84], { n: 5, noCrush: true, noDent: true });
         // ---- the hinges: the bonnet at the windscreen, the boot lid at the roll bar's deck, the doors at their front edges, the pipes ----
+        // (the doors' pillars: the footwell's end out from the firewall and the jamb along the door's front end, so with a door open no engine
+        // shows behind its hinge; the boot's floor between the arches and across the tail, the bulkhead's back: with the lid up no axle, no cockpit)
+        for (const sd of [-1, 1]) { const a = [[0.118, 0.19, sd * 0.6], [0.118, 0.19, sd * 0.757], [0.118, 0.71, sd * 0.757], [0.118, 0.82, sd * 0.6]], b = [[0.118, 0.19, sd * 0.757], [0.262, 0.19, sd * 0.806], [0.262, 0.69, sd * 0.806], [0.118, 0.69, sd * 0.757]];
+          K.face(sd > 0 ? a : a.reverse(), [0.1, 0.1, 0.11], { part: 'body' }); K.face(sd > 0 ? b.reverse() : b, [0.1, 0.1, 0.11], { part: 'body' });
+          const c = [[0.118, 0.69, sd * 0.757], [0.262, 0.69, sd * 0.806], [0.262, 0.82, sd * 0.675], [0.118, 0.82, sd * 0.655]]; K.face(sd > 0 ? c.reverse() : c, [0.1, 0.1, 0.11], { part: 'body' }); }   // (under the shoulder)
+        K.rect(-1.095, 0.5, 0, 0.75, 1.1, [0.1, 0.1, 0.11], { dir: 'y', part: 'body' }); K.rect(-1.7, 0.5, 0, 0.46, 1.46, [0.1, 0.1, 0.11], { dir: 'y', part: 'body' });
+        for (const sd of [-1, 1]) { K.rect(-1.095, 0.61, sd * 0.548, 0.75, 0.22, [0.1, 0.1, 0.11], { dir: sd < 0 ? 'z' : '-z', part: 'body' });   // (the arches' boxes in the boot: no wheels beside it)
+          K.rect(-1.095, 0.72, sd * 0.665, 0.75, 0.235, [0.1, 0.1, 0.11], { dir: 'y', part: 'body' }); }
+        K.rect(-0.715, 0.67, 0, 1.1, 0.34, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });
         K.hinge('hood', [0.28, 0.84, -0.6], [0.28, 0.84, 0.6]);
         K.hinge('trunk', [-1.1, 0.88, -0.6], [-1.1, 0.88, 0.6]);
         K.hinge('doorL', [0.25, 0.3, -0.8], [0.25, 0.75, -0.8]); K.hinge('doorR', [0.25, 0.3, 0.8], [0.25, 0.75, 0.8]);
@@ -428,11 +437,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             aft(0.116, 0.4, sd * 0.36, 0.5, 0.36, [0.17, 0.17, 0.18]); aft(0.114, 0.4, sd * 0.36, 0.008, 0.36, RB);
             K.rect(-0.7, 0.52, sd * 0.335, 0.6, 0.58, CP, { dir: 'x', ...IN }); K.rect(-0.698, 0.56, sd * 0.335, 0.6, 0.008, PI, { dir: 'x', ...IN });
             // the door's card: the piping round it, the pleats over the pocket, the pocket's edge, the latch handle on its plate, the strap
-            const host = sd < 0 ? 'doorL' : 'doorR', DO = { dir: sd < 0 ? 'z' : '-z', host, inner: true }, z = sd * 0.645, z2 = sd * 0.642;
+            const host = sd < 0 ? 'doorL' : 'doorR', DO = { dir: sd < 0 ? 'z' : '-z', host, inner: true }, z = sd * 0.759, z2 = sd * 0.756;
             for (const y of [0.275, 0.625]) K.rect(-0.16, y, z, 0.74, 0.009, PI, DO);
             for (let i = 0; i < 4; i++) K.rect(-0.44 + i * 0.16, 0.485, z, 0.008, 0.13, LE2, DO);
             K.rect(-0.2, 0.406, z2, 0.42, 0.012, PI, DO);
-            K.rect(0.12, 0.56, z2, 0.075, 0.045, CH, DO); K.bar([0.14, 0.56, sd * 0.632], [0.05, 0.545, sd * 0.624], 0.008, AL, { n: 3, host, inner: true });
+            K.rect(0.12, 0.56, z2, 0.075, 0.045, CH, DO); K.bar([0.14, 0.56, sd * 0.746], [0.05, 0.545, sd * 0.738], 0.008, AL, { n: 3, host, inner: true });
             K.rect(0.15, 0.4, z2, 0.07, 0.022, LE2, DO); }
           // the passenger's lap belt: its ends down to the floor beside the cushion; the footrest's ribbed plate; the ashtray's lid on the tunnel
           for (const z of [0.093, 0.551]) face([[-0.47, 0.21, z], [-0.42, 0.21, z], [-0.42, 0.396, z], [-0.47, 0.396, z]], BL, [0, 0, z > 0.3 ? 1 : -1], IN);

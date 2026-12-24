@@ -198,6 +198,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek']) K.deli(id, () => {});
         K.bar([0.95, 0.86, -0.5], [0.9, 0.875, 0.24], 0.01, B, { n: 4, part: 'wiperFront' });
         // ---- the hinges: the bonnet at the cowl, the engine cover at the rear window's foot, the doors at their front edges, the bumpers ----
+        for (const sd of [-1, 1]) K.rect(0.942, 0.515, sd * 0.911, 0.143, 0.57, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
         K.hinge('hood', [0.99, 0.85, -0.6], [0.99, 0.85, 0.6]);
         K.hinge('trunk', [-0.96, 1.03, -0.5], [-0.96, 1.03, 0.5]);
         for (const s of [-1, 1]) K.hinge(s < 0 ? 'doorL' : 'doorR', [0.95, 0.25, s * 0.98], [0.95, 0.8, s * 0.98]);

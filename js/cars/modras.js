@@ -232,6 +232,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      none goes on into the nose; from outside the glass hides it ----
         face([[0.2, 0.62, -0.74], [0.2, 0.62, 0.74], [0.895, 0.846, 0.74], [0.895, 0.846, -0.74]], K.lining, [-0.3, 1, 0], { part: 'body' });
         for (const id of ['vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts: mounts; the turbo, the filter, the battery and the control box in the bays below)
+        for (const sd of [-1, 1]) K.rect(0.882, 0.49, sd * 0.86, 0.16, 0.56, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
         K.hinge('hood', [0.91, 0.85, -0.6], [0.91, 0.85, 0.6]);
         K.hinge('trunk', [-0.8, 1.0, -0.5], [-0.8, 1.0, 0.5]);
         for (const sd of [-1, 1]) K.hinge(sd < 0 ? 'doorL' : 'doorR', [0.89, 0.3, sd * 0.93], [0.89, 0.8, sd * 0.93]);

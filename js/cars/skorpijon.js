@@ -198,6 +198,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('vrata', () => {});   // (stock: no handles (dihedral doors); the garage's doors: mounts.vrata)
         for (const id of ['crte', 'nalepke', 'celjusti', 'zamasek', 'soncni_pas']) K.deli(id, () => {});   // (stock: none; the garage's over the paint, the fuel cap, the windscreen's top)
         // ---- hinges: the front lid at the cowl, the engine cover at the cabin, the doors up the A-pillar (dihedral) ----
+        for (const sd of [-1, 1]) K.rect(0.942, 0.47, sd * 0.806, 0.212, 0.52, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to the skin: with a door open nothing shows past the dashboard; behind the closed door's card)
         K.hinge('hood', [0.97, 0.78, -0.5], [0.97, 0.78, 0.5]);
         K.hinge('trunk', [-0.86, 0.98, -0.4], [-0.86, 0.98, 0.4]);
         for (const sd of [-1, 1]) K.hinge(sd < 0 ? 'doorL' : 'doorR', [0.95, 0.25, sd * 0.96], [0.6, 0.95, sd * 0.7]);

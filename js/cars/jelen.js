@@ -219,6 +219,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => K.deli('antena', () => {}));   // (stock: none; the garage's on the roof)
         // ---- the hinges: the bonnet at the cowl, the tailgate at the roof's edge, the doors at their front edges ----
         K.hinge('hood', [0.18, 0.94, -0.7], [0.18, 0.94, 0.7]);
+        // (the wall behind the seats, from the luggage floor up to under the backs' tops: its two faces, the cabin not seen from the open tailgate)
+        for (const d of ['-x', 'x']) K.rect(-1.35, 0.62, 0, 1.56, 0.36, [0.2, 0.13, 0.09], { dir: d, part: 'body' });
         K.hinge('trunk', [-1.08, 1.26, -0.6], [-1.08, 1.26, 0.6]);
         K.hinge('doorL', [0.12, 0.4, -0.92], [0.12, 0.82, -0.92]); K.hinge('doorR', [0.12, 0.4, 0.92], [0.12, 0.82, 0.92]);
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): a grand tourer's cabin for two, low and
