@@ -1386,7 +1386,7 @@
         nTrees++; }
       clump.addTo(root, true); }
     tk.forEach((t, k) => t.addTo(root, !((L.shrubShadow === 0 || L.shrubShadowHi === 0 && LOD.tier >= 2) && (k === 1 || k === 2)), L.treeShadowLo === 2 ? 2 : !!L.treeShadowLo));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
-    treeLod(root, out, tMatT, L.treeLodHi, L.treeLodFar, L.treeLodMed);   // (the trees' LOD past 60 m on NIZKA: below; L.treeLodHi: on VISOKA too, past its own distance, Trebević's)
+    treeLod(root, out, tMatT, L.treeLodHi, L.treeLodFar, L.treeLodMed, L.treeLodCone);   // (the trees' LOD past 60 m on NIZKA: below; L.treeLodHi: on VISOKA too, past its own distance, Trebević's)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
@@ -1551,10 +1551,11 @@
      90 m, B 90 m and a second level past 180 m: docs/optimizacija-lod-dreves.md). Not on the frozen tracks (test: true, pending: true:
      CLAUDE.md keeps them as they are); ?lodd=0 off (for the pictures before and after) ---- */
   const TREE_LOD_D = 60;   // (m)
+  const TREE_LOD_HYS = 6, CONE_N = 6, CONE_K = 0.86;   // (m: a look's own distances (VISOKA, SREDNJA) give a chunk back its nearer shape at the distance and take it past the distance and this much more, so it does not flicker at the line; the sides of the light spruce's tiers; their width of the full tier's, whose tips stand out of a narrower ring)
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
   const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
   const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
-  function treeLite(base, far) {   // the light shape of an IChunks base (indexed or not), the same attributes; far: the far shape (treeLod's second level)
+  function treeLite(base, far, cone) {   // the light shape of an IChunks base (indexed or not), the same attributes; far: the far shape (treeLod's second level); cone: a lump that is a tier of a conifer (one top, the widest at its foot) a pyramid of CONE_N sides instead of an octahedron, the far shape of such a tree one pyramid from its foot to its top (K206: the spruces spires in the distance too, not chains of lumps)
     const P = base.attributes.position.array, nV = base.attributes.position.count, I = base.index ? base.index.array : null, nI = I ? I.length : nV;
     const up = new Int32Array(nV); for (let k = 0; k < nV; k++) up[k] = k;
     const find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
@@ -1566,7 +1567,31 @@
     const idx = [], put = (src, pos, nrm) => { for (const n of names) { const a = base.attributes[n], s = a.itemSize; for (let j = 0; j < s; j++) A[n].push(a.array[src * s + j]); }
       const k = A.position.length / 3 - 1; if (pos) { A.position[k * 3] = pos[0]; A.position[k * 3 + 1] = pos[1]; A.position[k * 3 + 2] = pos[2]; }
       if (nrm && A.normal) { A.normal[k * 3] = nrm[0]; A.normal[k * 3 + 1] = nrm[1]; A.normal[k * 3 + 2] = nrm[2]; } return k; };
-    if (far) {   // (the far shape: the whole plant one spindle of 8 faces, from its foot to its top, its waist at the height of its widest lump and as wide as the plant)
+    const tier = (vs) => {   // (a conifer's tier: its top one point on its axis, its widest point in its lower third; else null)
+      const b = box(vs), hgt = b[4] - b[1]; if (!(hgt > 0)) return null;
+      let top = -1; for (const v of vs) if (top < 0 || P[v * 3 + 1] > P[top * 3 + 1]) top = v;
+      const ax = P[top * 3], az = P[top * 3 + 2]; let r = 0, ry = 0, ra = 0;
+      for (const v of vs) { const dx = P[v * 3] - ax, dz = P[v * 3 + 2] - az, d = Math.hypot(dx, dz), y = P[v * 3 + 1];
+        if (y > b[4] - hgt * 0.1 && d > 1e-4) return null;
+        if (d > r) { r = d; ry = y; ra = Math.atan2(dz, dx); } }
+      if (!(r > 0) || ry > b[1] + hgt / 3 || Math.hypot(ax - (b[0] + b[3]) / 2, az - (b[2] + b[5]) / 2) > r * 0.25) return null;
+      return { top, ax, az, r, ra, y0: b[1], y1: b[4] }; };
+    const pyramid = (vs, c) => {   // (CONE_N sides from the ring at the tier's foot, a corner at its widest point, to its top; no floor: the camera is above the ground. Each corner the attributes of the tier's own vertex farthest that way)
+      const k0 = A.position.length / 3;
+      for (let q = 0; q < CONE_N; q++) { const a = c.ra + q / CONE_N * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a); let best = -1, bv = -Infinity;
+        for (const v of vs) { const s = (P[v * 3] - c.ax) * cx + (P[v * 3 + 2] - c.az) * cz - (P[v * 3 + 1] - c.y0) * 0.01; if (s > bv) { bv = s; best = v; } }
+        put(best, [c.ax + cx * c.r * CONE_K, c.y0, c.az + cz * c.r * CONE_K], [cx, 0, cz]); }   // (the normals level: the full tier's faces, drooping and folded, take less of the sun than a smooth cone's would)
+      put(c.top, [c.ax, c.y1, c.az], [0, 1, 0]);
+      for (let q = 0; q < CONE_N; q++) idx.push(k0 + q, k0 + CONE_N, k0 + (q + 1) % CONE_N); };
+    const tiers = cone ? [...parts.values()].filter(p => p.tris.length > 24).map(p => ({ p, c: tier(p.vs) })).filter(e => e.c) : [];
+    if (far && tiers.length) {   // (a conifer's far shape: one pyramid, from the foot of its lowest tier, as wide as its widest, to the tree's top)
+      const all = new Set(); for (const p of parts.values()) for (const v of p.vs) all.add(v);
+      let top = -1; for (const v of all) if (top < 0 || P[v * 3 + 1] > P[top * 3 + 1]) top = v;
+      let low = tiers[0], wide = tiers[0]; for (const e of tiers) { if (e.c.y0 < low.c.y0) low = e; if (e.c.r > wide.c.r) wide = e; }
+      const vs = new Set(); for (const e of tiers) for (const v of e.p.vs) vs.add(v);
+      pyramid(vs, { top, ax: low.c.ax, az: low.c.az, r: wide.c.r, ra: wide.c.ra, y0: low.c.y0, y1: P[top * 3 + 1] });
+    }
+    else if (far) {   // (the far shape: the whole plant one spindle of 8 faces, from its foot to its top, its waist at the height of its widest lump and as wide as the plant)
       const all = new Set(); let wide = null, ww = -1;
       for (const p of parts.values()) { for (const v of p.vs) all.add(v); if (p.tris.length <= 24) continue; const b = box(p.vs), w = b[3] - b[0] + b[5] - b[2]; if (w > ww) { ww = w; wide = b; } }
       const b = box(all), c = [(b[0] + b[3]) / 2, wide ? (wide[1] + wide[4]) / 2 : (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], hx = (b[3] - b[0]) / 2 * OCT_K, hz = (b[5] - b[2]) / 2 * OCT_K;
@@ -1576,6 +1601,7 @@
     }
     else for (const p of parts.values()) {
       if (p.tris.length <= 24) { const map = new Map(); for (const v of p.tris) { if (!map.has(v)) map.set(v, put(v)); idx.push(map.get(v)); } continue; }   // (8 faces or fewer: as it was)
+      const tc = cone ? tier(p.vs) : null; if (tc) { pyramid(p.vs, tc); continue; }
       const b = box(p.vs), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], h = [(b[3] - b[0]) / 2 * OCT_K, (b[4] - b[1]) / 2 * OCT_K, (b[5] - b[2]) / 2 * OCT_K];
       const k0 = A.position.length / 3;
       for (const d of OCT_V) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
@@ -1586,24 +1612,24 @@
     for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
     g.setIndex(idx); return g;
   }
-  function treeLod(root, out, mat, dHi, dFar, dMed) {   // (dFar: a look's second level above NIZKA, the far shape past it, m; dMed: its distance on SREDNJA) after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material); dHi: a look's own distance on VISOKA (m), where there is none without it
+  function treeLod(root, out, mat, dHi, dFar, dMed, cone) {   // (cone: a look's own shapes above NIZKA, treeLite's; dFar: a look's second level above NIZKA, the far shape past it, m; dMed: its distance on SREDNJA) after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material); dHi: a look's own distance on VISOKA (m), where there is none without it
     out.treeLod = 0;
     const dLod = LOD.tier === 0 ? TREE_LOD_D : LOD.tier >= 2 && dHi > 0 ? dHi : LOD.tier === 1 && dMed > 0 ? dMed : 0;
-    const dF = LOD.tier > 0 && dFar > dLod ? dFar : 0;
+    const dF = LOD.tier > 0 && dFar > dLod ? dFar : 0, hys = LOD.tier > 0 ? TREE_LOD_HYS : 0, cn = !!cone && LOD.tier > 0;   // (NIZKA as it was: 60 m sharp, the octahedra)
     if (!root || !dLod || frozen() || treeLodOff()) return;
     const lite = new Map(), farG = new Map(), L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
       const g = m.geometry, key = g.attributes.position;
-      if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g)));
+      if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g, false, cn)));
       const own = (lg) => API.ownRnd(() => { const lo = new THREE.BufferGeometry(); for (const n in lg.attributes) lo.setAttribute(n, lg.attributes[n]); lo.setIndex(lg.index);
         lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; });
       const lo = own(lite.get(key)); let fr = null;
-      if (dF) { if (!farG.has(key)) farG.set(key, API.ownRnd(() => treeLite(g, true))); fr = own(farG.get(key)); }
+      if (dF) { if (!farG.has(key)) farG.set(key, API.ownRnd(() => treeLite(g, true, cn))); fr = own(farG.get(key)); }
       const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0;
       for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; cx += xz[k * 2]; cz += xz[k * 2 + 1]; }
       cx /= m.count; cz /= m.count; for (let k = 0; k < m.count; k++) rr = Math.max(rr, Math.hypot(xz[k * 2] - cx, xz[k * 2 + 1] - cz));
-      L.push({ m, full: g, lo, fr, xz, cx, cz, rr });
+      L.push({ m, full: g, lo, fr, xz, cx, cz, rr, lv: 2 });
     }
     out.treeLod = L.length;
     if (!L.length) return;
@@ -1613,7 +1639,9 @@
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
       const px = cam.position.x, pz = cam.position.z;
-      for (const c of L) { const g = nearer(c, dLod, px, pz) ? c.full : c.fr && !nearer(c, dF, px, pz) ? c.fr : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+      for (const c of L) {   // (lv: 0 full, 1 light, 2 far. A nearer shape as soon as a tree is inside its distance, a farther one only when all are hys beyond it)
+        const lv = nearer(c, dLod + (c.lv < 1 ? hys : 0), px, pz) ? 0 : c.fr && !nearer(c, dF + (c.lv < 2 ? hys : 0), px, pz) ? 2 : 1, g = lv === 0 ? c.full : lv === 2 ? c.fr : c.lo;
+        c.lv = lv; if (c.m.geometry !== g) c.m.geometry = g; }
     };
   }
 

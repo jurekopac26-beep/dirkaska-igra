@@ -4,7 +4,7 @@
 // forest is kept under it by the look's switches (js/world-trebevic.js): treeShadowLo 2 (the trees' shadows from a hull over the crown, cast by
 // its faces away from the sun, its waist 0.65 of the crown's: the crowns no darker than under their own shadows), treeFarHi (the forest far
 // from the road one spot in four on VISOKA), treeLodHi / treeLodMed (the light tree past 90 m from the camera on VISOKA / SREDNJA), treeLodFar
-// (the far shape, one spindle of 8 faces, past 170 m) and shrubShadowHi (the low mats without shadows on VISOKA). Here the game is opened as a
+// (the far shape past 170 m; treeLodCone, K206: the light spruce's tiers pyramids and the far shape one pyramid, spires as the full trees) and shrubShadowHi (the low mats without shadows on VISOKA). Here the game is opened as a
 // player with a large screen has it (1600x900, zoom 1.4, behind the car), the car put at the lap's heaviest places and one frame's WebGL work
 // counted (all passes). Fails when a place needs more than 900 thousand vertices or 300 draw calls: so when one of the switches is taken out.
 // And the switches themselves: in the look, and at work in the built world (the shadow copies with the hull's material, the trees' chunks
@@ -18,7 +18,7 @@ const T = checker('Trebević: VISOKA and SREDNJA within the budget');
 const PLACES = [1080, 1360, 2160, 2320, 3960], MAX_V = 900e3, MAX_C = 300;   // (m from the start: the heaviest of the 116 places 40 m apart, before and after the switches)
 const look = fs.readFileSync(path.join(REPO, 'js', 'world-trebevic.js'), 'utf8');
 for (const [k, re] of [['treeShadowLo', /treeShadowLo: 2\b/], ['treeFarHi', /treeFarHi: [1-9]\d*\b/], ['treeLodHi', /treeLodHi: [1-9]\d*\b/], ['treeLodFar', /treeLodFar: [1-9]\d*\b/],
-  ['treeLodMed', /treeLodMed: [1-9]\d*\b/], ['shrubShadowHi', /shrubShadowHi: 0\b/]]) T.check(`the look has the switch ${k}`, re.test(look));
+  ['treeLodMed', /treeLodMed: [1-9]\d*\b/], ['treeLodCone', /treeLodCone: 1\b/], ['shrubShadowHi', /shrubShadowHi: 0\b/]]) T.check(`the look has the switch ${k}`, re.test(look));
 
 const srv = await serve(), browser = await launch();
 try {

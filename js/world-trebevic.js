@@ -34,9 +34,11 @@
     // from the camera on VISOKA (treeLodHi), the low mats of dwarf pine and juniper without shadows on VISOKA (shrubShadowHi); NIZKA as it was.
     // K187, after the review B671 (the whole lap, 116 places 40 m apart, 1600x900: every place under 900 thousand): treeShadowLo 2: the
     // shadow from a hull over the crown that casts from its far faces alone, its waist 0.65 of the crown's (the crowns no darker than under
-    // their own shadows); treeLodFar: past 170 m from the camera the far shape (one spindle of 8 faces); treeLodMed: the light tree and
-    // the far shape on SREDNJA too. tests/browser/trebevic-visoka.test.mjs and tests/lod-dreves.test.js fail when one is taken out)
-    treeShadowLo: 2, treeFarHi: 70, treeLodHi: 90, treeLodFar: 170, treeLodMed: 90, shrubShadowHi: 0,
+    // their own shadows); treeLodFar: past 170 m from the camera the far shape (one spindle of 8 faces; K206: one pyramid of 6); treeLodMed: the light tree and
+    // the far shape on SREDNJA too. K206, after the review B705 (the light spruces were chains of six-sided lumps from the chase camera):
+    // treeLodCone: the light spruce's tiers pyramids of six sides, the far shape one pyramid, so spires as the full ones; the shapes held
+    // 6 m past 90 m and 170 m (no flicker at the line). tests/browser/trebevic-visoka.test.mjs and tests/lod-dreves.test.js fail when one is taken out)
+    treeShadowLo: 2, treeFarHi: 70, treeLodHi: 90, treeLodFar: 170, treeLodMed: 90, treeLodCone: 1, shrubShadowHi: 0,
     sheep: 0, portal: 0, far: { lo: [0.16, 0.3, 0.14], hi: [0.4, 0.46, 0.34], dw: [0.12, 0.24, 0.1], snow: 9000 },
   };
 
