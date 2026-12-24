@@ -3302,7 +3302,7 @@ const World = (function () {
 
     /* ================= MONACO (real circuit layout; origin Sainte-Dévote, x east, z south) ================= */
     if (THEME === 'monaco') {
-      if (MCD) World.monaco.build({ root, out, tex, opts, scen, gH: groundH, gmAt, HYi, B, MC_ISLAND, excl, excluded, GM });   // the town after OpenStreetMap (js/world-monaco.js)
+      if (MCD) World.monaco.build({ root, out, tex, opts, scen, gH: groundH, gmAt, HYi, B, MC_ISLAND, excl, excluded, GM, CR });   // the town after OpenStreetMap (js/world-monaco.js)
       else {
       const gH = groundH, fac = new GB(true), facB = new GB(true), tun = new GB();
       const sF = (f) => ((T.startS + f * T.len) % T.len + T.len) % T.len;   // track distance at a lap fraction measured from the start line

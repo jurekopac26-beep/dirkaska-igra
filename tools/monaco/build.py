@@ -123,7 +123,7 @@ for k, rv in RELS.items():
         for ty, ref, role in rv['m']:
             wv = WAYS.get(str(ref))
             if ty == 'way' and role == 'outer' and wv and len(wv['n']) > 3 and wv['n'][0] == wv['n'][-1]: outl.append((rv['t'], xy(wv['n'])))
-RAX = LineString(np.vstack([RL, RL[:1]])); cand = []; stat = dict(far=0, small=0, road=0, moved=0, overlap=0, water=0, tall=0, lev=0, est=0, dflt=0)
+RAX = LineString(np.vstack([RL, RL[:1]])); cand = []; stat = dict(far=0, small=0, road=0, moved=0, overlap=0, water=0, tall=0, lev=0, est=0, dflt=0, roof=0)
 for t, P in outl:
     if len(P) < 4: continue
     rp = Polygon(P).buffer(0)
@@ -153,6 +153,7 @@ for area, t, rp, gp, over, c in cand:
         est = float(dem(c, DSM)[0] - dem(c, DTM)[0]); dflt = 9.5 if area < 90 else 13 if area < 260 else 19 if area < 700 else 25
         if est > dflt + 8 and area > 200: h = min(est * 0.9, 90); stat['est'] += 1
         else: h = dflt + (hash(round(area * 7)) % 3) * 3.1; stat['dflt'] += 1
+    if t.get('building') == 'roof' and not tagh(t): h = 4.5; stat['roof'] += 1   # a canopy on posts, not a house: no height tag, so a plain single storey
     kind = 1 if t.get('building') in ('church', 'chapel', 'cathedral') or t.get('amenity') == 'place_of_worship' else 3 if t.get('building') == 'roof' else 2 if h > 45 else 0
     g2 = gp.simplify(0.7)
     if not isinstance(g2, Polygon) or g2.is_empty or len(g2.exterior.coords) < 4: continue

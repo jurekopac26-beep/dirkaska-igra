@@ -2,7 +2,7 @@
    Podatki: js/data/monaco.js (MC_DATA, zgradi tools/monaco/build.py; mesto je upognjeno na os igre, ki ostane nespremenjena).
    World.monaco.H(x, z): višina tal (ob progi višina ceste, dlje relief); World.monaco.lc(x, z): raba tal (1 trata, 2 gozd, 3 plaža, 4 skala);
    World.monaco.build(ctx): stavbe, ulice, stopnice, zidovi, drevje, obala, pomoli, čolni, bazeni, predor, svetilke, daljni relief.
-   Os, širina in višina ceste ter fizika se tu ne spreminjajo. Brez tribun, gledalcev, napisov in imen. */
+   Os, širina in višina ceste ter fizika se tu ne spreminjajo. Brez napisov in imen; dan dirke (redarji, zapore ulic) je v js/world-monaco-dan.js. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
@@ -105,6 +105,8 @@
       const gw = inT ? tun : k === 2 ? facB : k === 1 || k === 3 ? (near ? scen : far).get(p.cx, p.cz) : (near ? facN : facF).get(p.cx, p.cz);
       const floors = Math.max(1, Math.round((top - bot) / 3.1));
       for (let e = 0; e < n; e++) { const a = p.pts[e], b = p.pts[(e + 1) % n], ex = b[0] - a[0], ez = b[1] - a[1], len = Math.hypot(ex, ez); if (len < 0.25) continue;
+        if (k === 3 && !inT) { const wb = top - 0.45; gw.quadO([a[0], wb, a[1]], [b[0], wb, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], col, [(a[0] + b[0]) / 2 + (p.cx - (a[0] + b[0]) / 2) * 0.5, top, (a[1] + b[1]) / 2 + (p.cz - (a[1] + b[1]) / 2) * 0.5]);   // nadstrešek (building=roof): venec in stebri, spodaj odprt
+          const qx = a[0] + (p.cx - a[0]) * 0.04, qz = a[1] + (p.cz - a[1]) * 0.04; box(gw, qx, bot, qz, 0.3, wb - bot, 0.3, Math.atan2(ez, ex), [0.6, 0.6, 0.6], null, true); continue; }
         const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, nx = -ez / len * 0.4, nz = ex / len * 0.4, sI = inPoly(p.pts, mx + nx, mz + nz) ? 1 : -1, bays = Math.max(1, Math.round(len / 3.3));
         gw.quadO([a[0], bot, a[1]], [b[0], bot, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], col, [mx + nx * sI * 5, (top + bot) / 2, mz + nz * sI * 5], [[0, 0], [bays, 0], [bays, floors], [0, floors]]);
         if (inT) for (let f = 1; f < floors; f++) { const y = bot + f * 3.1 + 0.9, o = -sI * 0.12 / 0.4; tun.quadO([a[0] + nx * o, y, a[1] + nz * o], [b[0] + nx * o, y, b[1] + nz * o], [b[0] + nx * o, y + 1.2, b[1] + nz * o], [a[0] + nx * o, y + 1.2, a[1] + nz * o], [0.26, 0.31, 0.38], [mx + nx * sI * 5, y, mz + nz * sI * 5]); } }
@@ -113,7 +115,8 @@
       if ((low || k === 1) && n <= 8 && convex(p.pts)) { const ap = [p.cx, top + (k === 1 ? 4.5 : Math.min(2.4, Math.sqrt((p.x1 - p.x0) * (p.z1 - p.z0)) * 0.16)), p.cz];
         for (let e = 0; e < n; e++) { const a = p.pts[e], b = p.pts[(e + 1) % n]; gr.triO([a[0], top, a[1]], [b[0], top, b[1]], ap, rc, [p.cx, top - 3, p.cz]); } }
       else { const sh = p.pts.map((q) => new THREE.Vector2(q[0], q[1])), fs = THREE.ShapeUtils.triangulateShape(sh, []);
-        for (const f of fs) gr.triUp([p.pts[f[0]][0], top, p.pts[f[0]][1]], [p.pts[f[1]][0], top, p.pts[f[1]][1]], [p.pts[f[2]][0], top, p.pts[f[2]][1]], [rc, rc, rc]); }
+        for (const f of fs) gr.triUp([p.pts[f[0]][0], top, p.pts[f[0]][1]], [p.pts[f[1]][0], top, p.pts[f[1]][1]], [p.pts[f[2]][0], top, p.pts[f[2]][1]], [rc, rc, rc]);
+          if (k === 3 && !inT) for (const f of fs) gr.triO([p.pts[f[0]][0], top - 0.45, p.pts[f[0]][1]], [p.pts[f[1]][0], top - 0.45, p.pts[f[1]][1]], [p.pts[f[2]][0], top - 0.45, p.pts[f[2]][1]], [0.52, 0.52, 0.52], [p.cx, top + 6, p.cz]); }
     }
 
     /* ---- ulice in stopnice: trakovi po tleh (ne mečejo sence) ---- */
@@ -190,6 +193,7 @@
     if (D.furn) for (let k = 0; k + 2 < D.furn.length; k += 3) { const x = D.furn[k] / 10, z = D.furn[k + 1] / 10, kind = D.furn[k + 2];
       if (dg(x, z) > 150 || !inB(x, z, 0) || clr(x, z) < 0.8 || overTun(x, z, 38) || inBld(x, z, 0) || gy(x, z) < 0.7) continue;
       const g = scen.get(x, z), y = gy(x, z), n = nearest(x, z), rot = n.i >= 0 ? Math.atan2(T.nz[n.i], T.nx[n.i]) : 0;
+      if (kind !== 2 && kind !== 4) excl.push({ x, z, r: 0.9 });
       if (kind === 0) cyl(g, x, y, z, 0.11, 0.9, 5, [0.3, 0.31, 0.33]);
       else if (kind === 1) { box(g, x, y + 0.42, z, 1.7, 0.08, 0.45, rot, [0.5, 0.36, 0.22]); box(g, x, y + 0.2, z, 1.5, 0.4, 0.08, rot, [0.3, 0.3, 0.32]); }
       else if (kind === 2) { box(g, x, y + 2.45, z, 4.2, 0.1, 1.6, rot, [0.62, 0.66, 0.7]); box(g, x, y + 1.2, z, 4.0, 2.4, 0.06, rot, [0.6, 0.72, 0.78]); excl.push({ x, z, r: 2.4 }); }
@@ -215,6 +219,9 @@
         const ob = sg < 0 ? -(T.bl[i] + 0.55) : (T.br[i] + 0.55), obj = sg < 0 ? -(T.bl[j] + 0.55) : (T.br[j] + 0.55), sgn = Math.sign(ob);
         g.quadO(Q(i, ob, yi + 1.0), Q(j, obj, yj + 1.0), Q(j, obj, yi - 9), Q(i, ob, yi - 9), col, Q(i, ob - sgn * 3, yi));
         g.quadO(Q(i, ob, yi + 1.0), Q(j, obj, yj + 1.0), Q(j, obj + sgn * 0.6, yj + 1.0), Q(i, ob + sgn * 0.6, yi + 1.0), [0.86, 0.82, 0.74], Q(i, ob, yi - 3)); } }
+
+    /* ---- dan dirke ob progi (js/world-monaco-dan.js): zapore stranskih ulic, redarji, nadstreški; za ograjo, brez trkov ---- */
+    if (World.monaco.dan) out.monacoDan = World.monaco.dan({ scen, CR: ctx.CR, D, excl, excluded, inBld, gy, clr, nearest, ts0: P.ts0, ts1: P.ts1, island: MC_ISLAND });
 
     /* ---- predor: stene, strop, luči (kot prej) in pobočje čez cev s portaloma; vse zbledi, ko je avto v predoru ---- */
     { const s0 = P.ts0, s1 = P.ts1, Lw = (k, o, yy) => [T.px[k] + T.nx[k] * o, yy, T.pz[k] + T.nz[k] * o], gc = [0.6, 0.62, 0.52], sc = [0.8, 0.76, 0.68];
