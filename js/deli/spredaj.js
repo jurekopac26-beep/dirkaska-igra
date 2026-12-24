@@ -189,9 +189,12 @@
           return [pt(xm + N[3] * c, N[3] * s, 0.005), pt(xm + ((N[1] - N[0]) / 2 + 0.008) * c / e, (N[2] + 0.008) * s / e, 0.0042)]; };   // (its outer edge just under the panel's: no gap at the joint)
         for (let i = 0; i < k; i++) { const [a, d] = q(i), [b, e] = q(i + 1); if (c2) { fc(K, [a, b, e], i % 2 ? c1 : c2, up); fc(K, [a, e, d], i % 2 ? c2 : c1, up); } else fc(K, [a, b, e, d], c1, up); } } };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => { const NC0 = NC; xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
       if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
       for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
+      // (a top bowed along the panel, its middle over 3 mm above the panel's chord: the panel and its frame in as many cells along it
+      // (up to 4) as keep it on the paint, the slats over its middle on it instead of in the air over a panel sunk under the paint)
+      const sag = Math.max(...[z - wid / 2, z + wid / 2].map(q => T(xc, q) - (T(xc - len / 2, q) + T(xc + len / 2, q)) / 2)), NC = Math.max(NC0, Math.min(4, Math.ceil(Math.sqrt(Math.max(0, sag) / 0.003))));
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
         fc(K, [pt(x + d, z - wid / 2 + 0.008, 0.009), pt(x - d, z - wid / 2 + 0.008, 0.02), pt(x - d, z + wid / 2 - 0.008, 0.02), pt(x + d, z + wid / 2 - 0.008, 0.009)], slat || col, up); }
