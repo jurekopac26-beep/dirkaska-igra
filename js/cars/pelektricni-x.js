@@ -21,7 +21,7 @@
     const K2 = Object.create(K);
     K2.engine = () => K.engine(a, clr + 0.06, 0, { l: 0.36, w: 0.62, h: 0.3, col: ALU, cover: [0.3, 0.31, 0.33] });
     base.call(this, K2);
-    const fit = K.deliOn || {};   // (the garage's parts fitted: their options in the place of this file's own pieces)
+    const fit = K2.deliOn || {};   // (the garage's parts fitted: their options in the place of this file's own pieces; the shared build notes them on its own kit, K2)
     // the nose: the lamps joined by a smoked band with a light line through it (the head lamps' own surrounds stay their parts)
     K.rect(N + 0.0035, hlY, 0, 2 * (hlZ - 0.21), 0.075, SMOKE);
     for (const sd of [-1, 1]) K.rect(N + 0.0055, hlY, sd * (hlZ - 0.2) / 2, hlZ - 0.2, 0.018, K.lampHead, { part: sd < 0 ? 'headL' : 'headR' });   // goes with its lamp
@@ -43,8 +43,8 @@
         K.face([[xa, y(xa, za), za], [xa, y(xa, zb), zb], [xb, y(xb, zb), zb], [xb, y(xb, za), za]], G);
       }
     }
-    // the charging flap on the left rear quarter, over the wheel
-    if (!fit.zamasek) { K.rect(-b - 0.05, 0.92, -(w + 0.004), 0.17, 0.12, K.shade(P, 0.45), { dir: '-z' });
+    // the charging flap on the left rear quarter, over the wheel (it stays under the garage's cap: the cap stands on it, tests/deli-pregled)
+    { K.rect(-b - 0.05, 0.92, -(w + 0.004), 0.17, 0.12, K.shade(P, 0.45), { dir: '-z' });
       K.rect(-b - 0.05, 0.92, -(w + 0.007), 0.15, 0.1, K.shade(P, 0.95), { dir: '-z' }); }
     // the battery under the floor, between the axles
     K.box((a - b) / 2 - 0.05, clr - 0.005, 0, a + b - 0.9, 0.07, w * 1.45, 0, [0.2, 0.21, 0.22]);
@@ -82,7 +82,7 @@
     for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
       K.rect(xB + 0.24, 0.928, sd * (w + 0.011), 0.14, 0.007, DK, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
       K.rect(N + 0.0075, hlY - 0.022, sd * (hlZ + 0.15), 0.09, 0.02, AMB, { part: hp });
-      K.rect(T - 0.0095, tlY - 0.035, sd * (tlZ + 0.1), 0.1, 0.022, AMB, { dir: '-x', part: tp }); }
+      if (!fit.zadnje_luci) K.rect(T - 0.0095, tlY - 0.035, sd * (tlZ + 0.1), 0.1, 0.022, AMB, { dir: '-x', part: tp }); }   // (the garage's lamps bring their own)
     // the shark-fin aerial behind the glass roof
     if (!fit.antena) { const xf = xRoofR + 0.06, yf = K.topY(xf, 0) - 0.01;
       K.plate([[xf - 0.09, yf, 0], [xf + 0.07, yf, 0], [xf - 0.05, yf + 0.075, 0], [xf - 0.08, yf + 0.07, 0]], 0.045, [0.5, 0.52, 0.55]); }
@@ -90,7 +90,7 @@
       for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
         for (let k = -1; k <= 1; k++) K.rect(N + 0.009, hlY + 0.008, sd * (hlZ + k * 0.1 - 0.02), 0.06, 0.028, [0.93, 0.96, 1], { part: hp });
         K.rect(N + 0.0085, hlY + 0.03, sd * hlZ, 0.36, 0.008, [0.8, 0.86, 0.92], { part: hp });
-        for (const dy of [0.02, -0.005]) K.rect(T - 0.011, tlY + dy, sd * tlZ, 0.3, 0.012, [1, 0.22, 0.16], { dir: '-x', part: tp });
+        if (!fit.zadnje_luci) for (const dy of [0.02, -0.005]) K.rect(T - 0.011, tlY + dy, sd * tlZ, 0.3, 0.012, [1, 0.22, 0.16], { dir: '-x', part: tp });
         for (const zz of [0.18, 0.62]) K.rect(N + 0.002, ybE + 0.22, sd * zz, 0.026, 0.026, K.shade(P, 0.75), { part: 'bumperF' });
         for (const zz of [0.2, 0.6]) K.rect(T - 0.003, ybE + 0.12, sd * zz, 0.026, 0.026, K.shade(P, 0.75), { dir: '-x', part: 'bumperR' }); }
       for (const zz of [-0.19, 0.19]) K.rect(N + 0.0065, ybE + 0.2, zz, 0.014, 0.014, [0.6, 0.62, 0.65], { part: 'bumperF' });

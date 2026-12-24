@@ -317,7 +317,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const dOkrogli = (m, v) => { const { N, w, hlY, hlZ, s } = v; dSkupno(m, v);
     Object.assign(m.maska, { x: r3(N + 0.008), y0: r3(hlY - 0.005), yc: r3(hlY - 0.005), w: r3(2 * (hlZ - s.hlH - 0.045)), h: 0.13 });
     m.zmigavci.front = { x: r3(N + 0.004), y: r3(hlY - 0.17), z: hlZ, w: 0.08, h: 0.08, parts: ['headL', 'headR'] };
-    m.zamasek = { x: -1.156, y: 0.8, z: r3(w + 0.002), r: 0.05 }; delete m.prtljaznik; };   // (a hatch of glass down to the lamps: no lid for a rack)
+    m.zamasek = { x: -1.156, y: 0.8, z: r3(w + 0.002), r: 0.05 }; delete m.prtljaznik;   // (a hatch of glass down to the lamps: no lid for a rack)
+    m.zadnje_luci.bar.x = r3(m.zadnje_luci.bar.x - 0.003); };   // (the garage's lit band 3 mm behind the chrome strip over the plate, not in its plane)
   const dLimuzina = (m, v) => { dSkupno(m, v); Object.assign(m.antena, { fin: [-1.15, 0], part: 'aerial' }); };   // (its fin aerial is a part of its own: plimuzina-x.js)
   const dElektricni = (m, v) => { const { N, w, wt, xScr, xRoofR } = v; dSkupno(m, v);
     for (const id of ['turbo', 'filter_zraka', 'auspuh', 'streha', 'stresna_zajemalka', 'prtljaznik', 'antena', 'zaluzije']) delete m[id];   // (no engine; the glass roof and the glass hatch: no rack, no scoop, no lid, its aerial the fin)
@@ -607,7 +608,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const x of [xH1, xH0]) { const z = wt(x) - 0.07; for (let i = 0; i < 6; i++) { const a = r3(-z + 2 * z * i / 6), b = r3(-z + 2 * z * (i + 1) / 6); DC.top([[x - 0.005, a], [x + 0.005, a], [x + 0.005, b], [x - 0.005, b]], LN, 0.004); } }
         K.rect(T - 0.037, yP - 0.08, 0, 2 * zH, 0.01, LN, { dir: '-x', part: 'trunk' });
         for (const sd of [-1, 1]) { K.rect(T - 0.037, r3((yP - 0.08 + s.tailH - 0.12) / 2), sd * zH, 0.01, r3(s.tailH - 0.12 - yP + 0.08), LN, { dir: '-x', part: 'trunk' });
-          K.rect(T - 0.034, tlY, sd * (tlZ + 0.115), 0.1, s.tlH - 0.01, K.rgb(0xff9a1e), { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }); }
+          if (!c.fit.zadnje_luci) K.rect(T - 0.034, tlY, sd * (tlZ + 0.115), 0.1, s.tlH - 0.01, K.rgb(0xff9a1e), { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }); }   // (the garage's lamps bring their own)
         DC.band([[xRD + 0.05, 0.955], [xScr + 0.05, 0.955], [xScr + 0.05, 1], [xRD + 0.05, 1]], CH, null, 0.012);
         K.bar([xCowl + 0.005, hd + 0.005, -(wt(xCowl) - 0.05)], [xCowl + 0.005, hd + 0.005, wt(xCowl) - 0.05], 0.009, RUB, { n: 4, part: 'body' });
         const xA = r3(xCowl + 0.14), zA = r3(wt(xA) - 0.03), yA = r3(DC.topY(xA, zA));
@@ -620,9 +621,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR', z = sd * hlZ;
             K.discX(N + 0.012, hlY, z, 0.024, 8, [0.95, 0.95, 0.9], 1, { part: hp });
             for (const d of [-0.035, 0.035]) { K.rect(N + 0.011, hlY + d, z, s.hlH * 1.5, 0.004, LENS, { part: hp }); K.rect(N + 0.011, hlY, z + d, 0.004, s.hlH * 1.5, LENS, { part: hp }); }
-            K.rect(T - 0.035, tlY, sd * (tlZ + 0.06), 0.008, s.tlH, CELL, { dir: '-x', host: tp });
-            K.rect(T - 0.035, tlY, sd * (tlZ - 0.055), 0.008, s.tlH, CELL, { dir: '-x', host: tp });
-            K.rect(T - 0.035, tlY, sd * (tlZ - 0.055), 0.22, 0.006, CELL, { dir: '-x', host: tp });
+            if (!c.fit.zadnje_luci) { K.rect(T - 0.035, tlY, sd * (tlZ + 0.06), 0.008, s.tlH, CELL, { dir: '-x', host: tp });
+              K.rect(T - 0.035, tlY, sd * (tlZ - 0.055), 0.008, s.tlH, CELL, { dir: '-x', host: tp });
+              K.rect(T - 0.035, tlY, sd * (tlZ - 0.055), 0.22, 0.006, CELL, { dir: '-x', host: tp }); }
             K.rect(xB + 0.36, s.B - 0.1, sd * (w + 0.01), 0.022, 0.022, CH, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); }
           const gW = 2 * (hlZ - s.hlH - 0.045);
           for (let i = 1; i < 12; i++) K.rect(N + 0.011, hlY - 0.005, -gW / 2 + gW * i / 12, 0.005, 0.12, K.shade(CH, 0.85), { part: 'bumperF' });
