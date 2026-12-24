@@ -92,12 +92,15 @@ const Garage3D = (function () {
     if (held()) j.run(); else WK.jobs.push(j); return j;
   }
   // a task's share: the most urgent job's steps, 22 ms, 14 ms for the pictures during a show; the next share after the next frame, with
-  // nothing moving (no finger, no show, no taps) a few ms later: a slow phone draws few frames, the pictures would come late
+  // nothing moving (no finger, no show, no taps) a few ms later: a slow phone draws few frames, the pictures would come late. What a tap
+  // waits for goes on at once, one share after another (only while the finger turns the car after the next frame)
   function workStep() {
     WK.on = false; const t0 = performance.now(), tc = touching();
     for (;;) { let j = null; for (const q of WK.jobs) if (q.at < THB.n && q.t <= t0 && !(tc && q.rank >= 1) && (!j || q.rank < j.rank)) j = q;
       if (!j) break; j.step(); if (performance.now() - t0 > (j.rank && (busy || user.drag) ? 14 : 22)) break; }
-    if (WK.jobs.length && !tc && !busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 5); }
+    if (tc || !WK.jobs.length) return;
+    if (WK.jobs.some(j => !j.rank && j.at < THB.n && j.t <= performance.now())) { WK.on = true; setTimeout(workStep, 0); }
+    else if (!busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 5); }
   }
   // the render target just drawn read into px: by WebGL 2 into a buffer, fetched when the graphics are done with it (no wait in a frame)
   function* readG(rt, W, H, px, back) {
@@ -6262,7 +6265,7 @@ const Garage3D = (function () {
     e.p = play(function* () {
       // (the new car built in steps, the old one standing meanwhile; another car tapped before it is there: that one instead)
       const same = (spec) => !spec.again && cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec);
-      let nw = null; while (!same(e.spec)) { const q = e.spec, j = work(makeCarG(q), 0); while (!j.done && e.spec === q) yield; if (e.spec === q) { nw = j.v; break; } if (j.done) freeCar(j.v); else j.stop(); }
+      let nw = null; while (!same(e.spec)) { const q = e.spec, j = work(makeCarG(q), 0); WK.swap = j; while (!j.done && e.spec === q) yield; if (e.spec === q) { nw = j.v; break; } if (j.done) freeCar(j.v); else j.stop(); }
       const spec = e.spec; swapQ.splice(swapQ.indexOf(e), 1); speed = 1;
       if (!nw && same(spec)) { svcStop(); openShut(); return; }   // (the same car: it stays)
       show(spec, true, nw); hud('arrived', cur.spec);
@@ -9712,7 +9715,7 @@ const Garage3D = (function () {
     WK.still = false; if (WK.jobs.length && !WK.on) { WK.on = true; setTimeout(workStep, 0); }   // (the steps of what is being built: in a task of their own after this frame)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
-    if (noDraw) return;
+    if (noDraw || (WK.swap && !WK.swap.done && !tc && performance.now() - swapT < 250)) return;   // (another car being built and nothing turning: the same picture not drawn once more, a slow phone's time goes to the car)
     const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
     if (shadowDirty > 0) shadowDirty--;
     // the mirror first, with the last frame's shadow map; then the main pass draws the shadow map when it is due (with the main camera's
