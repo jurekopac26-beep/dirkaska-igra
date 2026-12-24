@@ -177,20 +177,56 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     same && at.every(q => q.d > 2855 && q.d < 2872 && q.lat > T.w + 1.5 && q.lat < 15 && q.in > 9) && T._pillars.length === 4 && T._round.length === 4 && A0.past && A0.hit === 0 && !A1.past && A1.hit > 8,
     `${at.map(q => `${q.d.toFixed(0)} m/${q.lat.toFixed(1)} m`).join(', ')}; without: hit ${A0.hit.toFixed(1)}, through ${A0.past}; with: hit ${A1.hit.toFixed(1)} m/s, through ${A1.past}`);
 }
+// 5g. the sand traps (the user's choice 24. 12. 2026: by their outlines in OpenStreetMap, and the cars grip less on them): def.sand, seven traps
+// (tools/bikernieki/pesek.py); gravel (3) inside them from the kerb's line to the barrier, the same figures the world draws (js/world-rbring.js,
+// T.sand); the other wide verges mown grass (2, def.runoffGrass) with Core's flags as they were (what the builders place by them stays)
+{
+  const S = def.sand || [], inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[i]) * (z - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; return c; };
+  const at = (m, sd, o) => { const i = T.idx(T.startS + m); return T.surface(T.query(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o, i, {})); };
+  // every point between the kerb's line and the barrier that lies 0.5 m inside an outline is sand, 0.5 m outside all of them is not
+  let n = 0, dif = 0;
+  for (const [a, b, side] of S) { const i0 = T.idx(T.startS + a - 10), m = Math.round((b - a + 20) / T.ds);
+    for (let k = 0; k <= m; k++) { const i = (i0 + k) % T.N, bar = (side > 0 ? T.br : T.bl)[i];
+      for (let o = T.w + T.curbW + 0.55; o <= bar - 0.55; o += 0.5) { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
+        const c = [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([u, v]) => S.some(r => r[2] === side && inP(r[3], x + u, z + v))), all = c.every(Boolean); if (!all && c.some(Boolean)) continue;
+        n++; if ((T.surface(T.query(x, z, i, {})) === 3) !== all) dif++; } } }
+  const mid = [[430, -1], [600, -1], [1400, 1], [1980, -1], [2460, -1], [2960, 1], [3480, 1]].map(([m, sd]) => { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0]; return G[2 * i + 1] > G[2 * i] ? at(m, sd, (G[2 * i] + G[2 * i + 1]) / 2) : -1; });
+  const rob = [[430, -1], [1400, 1], [2460, -1]].map(([m, sd]) => at(m, sd, T.w + T.curbW - 0.2)), trava = [[1000, -1, 14], [1230, -1, 12], [2750, -1, 12], [3260, -1, 12], [660, 1, 12], [2870, 1, 12]].map(([m, sd, o]) => at(m, sd, o));
+  const flags = [0, 0]; for (let i = 0; i < T.N; i++) { flags[0] += T.gravL[i] ? 1 : 0; flags[1] += T.gravR[i] ? 1 : 0; }
+  check('sand: seven traps by their OSM outlines (def.sand), gravel (3) in each, within 0.5 m of the outlines (under 0.5 % of the points differ, at the pointed ends); not beside the kerb; the other wide verges mown grass (2); Core\'s flags as before',
+    S.length === 7 && mid.every(k => k === 3) && rob.every(k => k !== 3) && trava.every(k => k === 2) && n > 5000 && dif < n * 0.005 && def.runoffGrass === true && flags[0] === 643 && flags[1] === 275 && !def.recId,
+    `${S.length} traps; ${mid.join('')}; kerb ${rob.join('')}; grass ${trava.join('')}; ${dif} of ${n} points differ; flags ${flags.join(' / ')}`);
+  // out of the sand: standing almost still in the middle of each trap, turned away from the road; back to the road under its own power
+  const orig = Math.random;
+  try {
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 9, playerModel: C.MODELS[4], assist: 0, phys: 'cs', seed: 11, difficulty: 1, damage: 0 }), P = r.player; r.start();
+    let k = 0; const step = (st, thr, brk) => { Math.random = seeded(5000 + (++k)); P.digitalSteer = false; P.inSteer = st; P.inThr = thr; P.inBrk = brk; P.inHand = 0; r.step(DT); };
+    while (r.state !== 'race' && k < 2000) step(0, 0, 1);
+    const put = (x, z, h, v, i) => { P.place(x, z, h); P.q = T.query(x, z, i, {}); P.y = P.py = P.roadY = T.yAt(P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; P.w = 0; P.stuckT = P.wrongT = 0; };
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => P.vx * Math.cos(P.h) + P.vz * Math.sin(P.h), rs = [];
+    for (const [m, sd] of [[430, -1], [600, -1], [1400, 1], [1980, -1], [2460, -1], [2960, 1], [3480, 1]]) { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0], o = (G[2 * i] + G[2 * i + 1]) / 2, x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+      put(x, z, T.hd[i] + sd * 0.5, 2, i); const kod = T.surface(P.q); let t = 0;
+      while (t < 25 && Math.abs(P.q.d) > T.w - 1) { const la = T.idx(P.q.s + 25), h = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); step(Math.max(-1, Math.min(1, wrap(h - P.h) * 2.5)), V() < 12 ? 0.8 : 0, 0); t += DT; }
+      rs.push({ m, kod, t }); }
+    check('sand: from the middle of each trap a car drives itself back to the road (under 25 s)', rs.every(x => x.kod === 3 && x.t < 25), rs.map(x => `${x.m} m: ${x.kod}, ${x.t.toFixed(1)} s`).join('; '));
+  } finally { Math.random = orig; }
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
   try {
     const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, rain });
-    r.start(); const P = r.player; let t = 0, k = 0, resc = 0;
-    while (t < 600 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } }
+    r.start(); const P = r.player; let t = 0, k = 0, resc = 0, st = 0, pesek = 0;
+    while (t < 600 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } for (const c of r.cars) if (!c.finished) { st++; if (T.surface(c.q) === 3) pesek++; } }
     const fin = r.cars.filter(c => c.finished).sort((a, b) => a.finishTime - b.finishTime);
-    return { fin: fin.length, cars: r.cars.length, win: fin[0] && fin[0].finishTime, resc };
+    return { fin: fin.length, cars: r.cars.length, win: fin[0] && fin[0].finishTime, resc, st, pesek };
   } finally { Math.random = orig; }
 };
 {
   const d = race(0), w = race(1);
   check('race: 13 cars, 2 laps, all to the finish, no rescue; the winner in 2.5-5 min', d.fin === 13 && d.cars === 13 && !d.resc && d.win > 150 && d.win < 300, `${d.fin}/${d.cars}, winner ${d.win && d.win.toFixed(2)} s, ${d.resc} rescues`);
+  check('race, dry and in the rain: no car drives onto the sand (at most a slide: under 0.5 % of the steps)', d.pesek < d.st * 0.005 && w.pesek < w.st * 0.005, `${d.pesek} of ${d.st} steps dry, ${w.pesek} of ${w.st} in the rain`);
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower)`);
 }
 

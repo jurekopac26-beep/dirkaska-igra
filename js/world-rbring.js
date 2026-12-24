@@ -682,11 +682,13 @@
       rc.addTo(root, roMat, false, true); gb.addTo(root, lMat, false, true);
     }
     if (T.sand) {   // sand traps inside the barriers (def.sand: Core, Track._buildSand, the same figures the cars drive on), over the run-off's asphalt
-      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [0.76 * k, 0.72 * k, 0.76 * k]; };
+      // (LK.sandVerge, Biķernieki: the traps lie in the mown verge (def.runoffGrass), so the sand rides on the verge's own heights as def.traps' does, in the look's sand colour; without it as before)
+      const sV = LK.sandVerge, sC = sV ? [0.84, 0.8, 0.7] : [0.76, 0.72, 0.76], sY = (k, side, o) => { if (!sV) return 0.042; const V = rbVerge(k, side), a = o > V[1][0] ? 1 : 0, b = a + 1; return V[a][1] + (V[b][1] - V[a][1]) * clamp((o - V[a][0]) / (V[b][0] - V[a][0]), 0, 1) + 0.028; };
+      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [sC[0] * k, sC[1] * k, sC[2] * k]; };
       for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
         if (!i1 || !j1 || (i1 <= i0 && j1 <= j0) || i1 < 0 || j1 < 0) continue;
         const n = LK.roCuts ? Math.max(2, Math.ceil(Math.max(i1 - i0, j1 - j0) / LK.roCuts)) : 2;
-        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, P = [Pt(i, side * at(i0, i1, k / n), 0.042), Pt(i, side * at(i0, i1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, k / n), 0.042)];
+        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, pt = (q, o) => Pt(q, side * o, sY(q, side, o)), P = [pt(i, at(i0, i1, k / n)), pt(i, at(i0, i1, (k + 1) / n)), pt(j, at(j0, j1, (k + 1) / n)), pt(j, at(j0, j1, k / n))];
           sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } } }
       sg.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
     }
