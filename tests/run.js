@@ -90,6 +90,8 @@ const SECS = {
   'browser/m49.test.mjs': 15, 'browser/m19.test.mjs': 13,
   'browser/najboljse.test.mjs': 80,   // (Najboljše vožnje, docs/najboljse-voznje.md: 55 s on 11. 11. 2026 here, a run up Bâlea and tools/voznja.mjs)
   'browser/replay-cilj.test.mjs': 20,   // (the race behind the results after a replay: 17 s on 27. 11. 2026 here, a race round Jezero to its end and two replays)
+  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 70, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
+  'browser/poskodbe.test.mjs': 300, 'browser/sled-zapah.test.mjs': 30,   // (the crashes' damage, and the latch of a knock's source while a rival's dents wait: docs/trki-realizem.md; measured in a session's container on M2, 7. 12. 2026, not yet in a round of main)
 };
 // The tests that go over every real track (trackIds: tests/lib/sim.js, tests/browser/lib.mjs): in the short round only over its tracks
 // (PROGE). Every test that calls trackIds is here (tests/shards.test.js checks). PROGA_SECS: [s besides the tracks, s a track] on GitHub, for
@@ -236,6 +238,8 @@ const RELATED = [
   [/^js\/avti-realizem\.js$/, ['browser/fleet.test.mjs', 'browser/kit.test.mjs', 'browser/garage.test.mjs', 'browser/cars-ui.test.mjs', 'browser/perf.test.mjs']],   // (the race cars' details over their looks: the kit's budgets, the draw calls, the fields' cost, the garage and the car screen)
   [/^js\/core\.js$|^js\/cars\//, ['rezervna-kolesa.test.js']],   // (the spare wheels: off at 80 % of the damage, docs/deli.md »Rezervno kolo«)
   [/^js\/core\.js$/, ['debris.test.js', 'odpadli-deli.test.js']],   // (the parts a car sheds: how they stop on the road, what they do to the cars; docs/trki-realizem.md »Odpadli deli«)
+  [/^js\/(core|game|render)\.js$|^index\.html$/, ['poskodbe.test.js', 'browser/poskodbe.test.mjs']],   // (the damage's looks by default: the settings of Podrobnosti poškodb, the draws of Math.random in a crash scene; the looks' load: docs/realizem/paket-p.md, P1.12 and P1.13)
+  [/^js\/render\.js$/, ['browser/sled-zapah.test.mjs']],   // (the latch of a contact's source and speed while a rival's dents wait: docs/trki-realizem.md, P4.1)
   [/^js\/game\.js$/, ['trki.test.js', 'browser/zvok-izklopljen.test.mjs']],   // (the online race's rule, js/game.js testOf: with a friend online the version of the knocks stays the default; the test reads it there)
   [/^js\/render\.js$|^js\/cars\/(kamen|pescenjak|medved|cisterna)\.js$/, ['browser/rezervna-kolesa.test.mjs']],   // (their rocking from 50 %, their pieces)
   [/^js\/deli\/(barve|skriti)\.js$/, ['deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-4.test.js', 'deli-5.test.js', 'deli-6.test.js', 'deli-barve.test.js', 'browser/deli-barve.test.mjs']],   // (the garage's parts, sklop 3)
