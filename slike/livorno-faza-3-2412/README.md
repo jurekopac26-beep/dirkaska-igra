@@ -14,3 +14,10 @@
 
 - **A:** ostane, kot je (ograja stoji točno na robu trka).
 - **B:** narisana črta se zgladi, nikoli bližje cesti od roba trka; na zglajenih mestih bi avto trčil do okoli 2 m pred narisano ograjo (ocena). Vožnja ostane enaka.
+
+**Odgovor uporabnika (24. 12.):** kjer je hrib, ni treba ograje, avto zapelje v hrib.
+
+## Ob hribu ni ograje (levo pred, desno po)
+
+- `hribi-1.jpg`: 3530 do 4815 m
+- `hribi-2.jpg`: 11065 do 11470 m; pri 11235 in 11255 m desno hriba ni (tla padajo proti nižjemu kraku), zato ograja ostane
