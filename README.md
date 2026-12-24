@@ -4,9 +4,9 @@ Kamera za avtom, ležeče. `…-pred.png` je `main` 9373beff, `…-po.png` veja 
 
 **`uporabljena/` (v veji):**
 - Pikes Peak, 2368 m levo: ljudje iz prtljažnikov petih vozil
-- Pikes Peak (makadam), 4672 m desno: na hlodih
+- Pikes Peak (makadam), 4428 m levo (prej 4672 m desno, med skalami in svizci): na hlodih
 - Los Caracoles, 5664 m desno: terasa na zabojnikih
-- Bâlea, 1456 m levo (novo mesto): na hlodih
+- Bâlea, 1456 m levo: na hlodih, romunske zastave
 
 **`izpuscena/` (stara mesta iz #785, v veji jih ni):**
 - Chapman's Peak, 4496 m: starodobniki na strmini nad morjem (naklon 4,1 m)
