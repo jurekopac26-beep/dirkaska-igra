@@ -2,7 +2,8 @@
 // (844x390, normal quality, shadows on), the game paused and stepped (g.sim), so every number is the same each run.
 //  - the kit: Render.kitStatus 'ok' for every vehicle with a look (a look that throws or breaks a rule falls back: a FAIL here), the
 //    place-holders (look null) drawn as the generic kit hatch; the body's outer shell and inner block within their triangle budgets (a car
-//    1400 / 800, a truck, the limousine, the monster truck 2400 / 1200; a look's own budget: look.budget, KOLIBRI's cabin), every part of
+//    1400 / 800, a truck, the limousine, the monster truck 2400 / 1200; a look's own budget: look.budget, KOLIBRI's cabin;
+//    STRELICA's outer 1480, for its open cockpit: izjema za ta avto po odločitvi uporabnika 23. 12. 2026), every part of
 //    the vehicle's table with geometry of its own (a non-empty range), the wheels' detail (the player's / the showroom's <= 400 triangles,
 //    a rival's <= 160); a look with Visoki details (look.hi, Nastavitve · Detajli avtov) builds them ok within 2400 / 1200 (or its
 //    look.budgetHi), its player's wheels <= 700 (the rest of the test: Normalni, a phone's)
@@ -19,7 +20,7 @@
 //    shadow); the four wheels exactly on the physics' hubs (the front ones at M.a, the rear at -M.b, at rw, at +-hw; the left
 //    ones mirrored), the player's casting shadows, a rival's not; the pit crew's hubs (crDims) on the wheel meshes (1 cm); the intact car
 //    drawn with its outer shell only; the materials the graphics test
-//    expects ('dirtyCarCg' bodies, 'carCg' paint); no colour that is not glass within 0.06 of a glass colour (the glass glints and breaks by
+//    expects ('dirtyCarCgX' bodies, 'carCg' paint); no colour that is not glass within 0.06 of a glass colour (the glass glints and breaks by
 //    its colour); the start number lit on every K.number panel; a part lost: the whole buffer; a crushed roof (roofDmg 1) only inside body.crush, its noCrush ranges moved whole, the lining with its shell (the twins),
 //    the cabin unmoved; dents never move a noDent range
 //  - the wreck (stage B2; sections 4b-4e): Core.wreckCar's parts off as pieces of their own (their ranges' copies, their own frozen copies
@@ -208,7 +209,7 @@ try {
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
   await startTrack(page, 'gozd');
   const R4 = [], SCR = new Set(['kolibri', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']),
-    bodyKey = (id) => SCR.has(id) ? 'body:dirtyCarCgS' : 'body:dirtyCarCg';   // (the KOLIBRI's body and the traffic's (render.js XT_MIN, they break as it): its side scrapes' own program, XT_SCR)
+    bodyKey = (id) => SCR.has(id) ? 'body:dirtyCarCgXS' : 'body:dirtyCarCgX';   // (the KOLIBRI's body and the traffic's (render.js XT_MIN, they break as it): its side scrapes' own program, XT_SCR; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
@@ -296,7 +297,7 @@ try {
     R4.every(r => r.lod.ok), R4.filter(r => !r.lod.ok).concat(R4).slice(0, 4).map(r => `${r.id} (${r.lod.lose} off): off / again / back ${r.lod.got.join(' / ')} of ${r.lod.want.join(' / ')}`).join(' | '));
   T.check('a crushed roof: nothing moves outside the roof\'s footprint (body.crush), a noCrush range only whole, the lining with its shell (each point by its twin), the cabin and floor stay; dents never move a noDent range',
     R4.every(r => r.crushOk), R4.filter(r => !r.crushOk).concat(R4.filter(r => r.cr.nc || r.cr.moved)).slice(0, 4).map(r => `${r.id}: ${r.cr.moved} moved, ${r.cr.outside} outside, noCrush ${r.cr.nc} (spread ${r.cr.spread.toFixed(4)}), lining off ${r.cr.lining}, stray ${r.cr.stray}, noDent moved ${r.ndMoved}`).join(' | '));
-  T.check('the materials the graphics test expects: the bodies \'dirtyCarCg\' (the KOLIBRI\'s \'dirtyCarCgS\': its side scrapes), any paint \'carCg\' (player and rival)', R4.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')),
+  T.check('the materials the graphics test expects: the bodies \'dirtyCarCgX\' (the KOLIBRI\'s \'dirtyCarCgXS\': its side scrapes), any paint \'carCg\' (player and rival)', R4.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')),
     R4.filter(r => !r.keys.length || r.keys.some(k => k !== bodyKey(r.id) && k !== 'paint:carCg')).slice(0, 3).map(r => r.id + ' ' + r.keys.join(',')).join(' | '));
   T.check('no colour that is not glass within 0.06 of a glass colour (the paint and the stripe aside)', R4.every(r => !r.near), R4.filter(r => r.near).slice(0, 3).map(r => `${r.id}: ${r.near} vertices, e.g. ${r.nearC.map(c => c.toFixed(3))}`).join(' | '));
   T.check('the start number lit on every K.number panel (as many bars as the car\'s number has)', R4.every(r => r.num !== false), lim(r => r.num === false) || R4.filter(r => r.num).map(r => r.id).join(', '));
@@ -330,13 +331,16 @@ try {
       // loose: the part with the biggest outer range, its zone at 65 % of its threshold (not one of the face or the tail, which hang loose
       // only once the car is 70 % gone: Core.maskHeld)
       // (not a spare wheel: it rocks by the car's damage, not by its zone, Core.SPARE: rezervna-kolesa.test.mjs; KAMEN's are its biggest)
+      // A part that carries downforce (df on a model with aero: the sports cars' wings, noses, bumpers) goes by its own zone, which takes the
+      // knocks' whole strength (Core.partDz, P.wings): the car's zone at that 65 % must leave it in place (early), its own then loosens it
       const parts = Object.keys(U.ranges).filter(n => n !== 'body' && PT[n] && !PT[n].spare && !Core.maskHeld(P, n, PT[n])), lp = parts.sort((a, b) => (U.ranges[b].o[1] - U.ranges[b].o[0]) - (U.ranges[a].o[1] - U.ranges[a].o[0]))[0], LR = U.ranges[lp];
-      const P0 = Float32Array.from(pa); P.dz[PT[lp].z] = Math.max(P.dz[PT[lp].z], 0.65 * PT[lp].th); F(1);
+      const PL = PT[lp], z65 = 0.65 * PL.th, P0 = Float32Array.from(pa); P.dz[PL.z] = Math.max(P.dz[PL.z], z65); F(1);
+      const wing = Core.partDz(P, lp, PL) < z65, early = wing && !!v.kit.ajar[lp]; if (wing) { P.wings.z[PL.z] = z65; F(1); }
       let lmx = 0, lrig = 0; const idx = []; for (const [s, e] of [LR.o, LR.i]) for (let i = s; i < e; i++) idx.push(i);
       for (const i of idx) lmx = Math.max(lmx, Math.hypot(pa[i * 3] - P0[i * 3], pa[i * 3 + 1] - P0[i * 3 + 1], pa[i * 3 + 2] - P0[i * 3 + 2]));
       for (let q = 0; q < 300; q++) { const i = idx[(q * 7919) % idx.length], j = idx[(q * 104729 + 17) % idx.length];
         lrig = Math.max(lrig, Math.abs(Math.hypot(P0[i * 3] - P0[j * 3], P0[i * 3 + 1] - P0[j * 3 + 1], P0[i * 3 + 2] - P0[j * 3 + 2]) - Math.hypot(pa[i * 3] - pa[j * 3], pa[i * 3 + 1] - pa[j * 3 + 1], pa[i * 3 + 2] - pa[j * 3 + 2]))); }
-      const loose = { part: lp, ajar: !!(v.kit.ajar[lp] && !P.lost[lp]), moved: +lmx.toFixed(3), rigid: lrig < 1e-4, full: geo.drawRange.count === U.N };   // (full: the inner block shows through the gap)
+      const loose = { part: lp, wing, early, df: !!(M.aero && PL.df > 0), ajar: !!(v.kit.ajar[lp] && !P.lost[lp]), moved: +lmx.toFixed(3), rigid: lrig < 1e-4, full: geo.drawRange.count === U.N };   // (full: the inner block shows through the gap)
       // the body's lowest point over the road (the car's frame, its sag applied: the live outer shell, not what it has lost) and its corners
       const hw = E.body.hw, X = [M.a, M.a, -M.b, -M.b], Z = [-hw, hw, -hw, hw], corner = () => X.map((x, k) => v.sagQ ? new THREE.Vector3(x, 0, Z[k]).applyQuaternion(v.sagQ).add(v.sagP).y : 0);
       const live = (f) => { const dv = v.kit.deadV, w = new THREE.Vector3(); let mn = 1e9; for (let i = 0; i < U.outerN; i++) { if (dv && dv[i]) continue; w.set(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]); if (f) w.applyQuaternion(v.sagQ).add(v.sagP); mn = Math.min(mn, w.y); } return mn; };
@@ -407,8 +411,11 @@ try {
   await page.setViewportSize({ width: 844, height: 390 });
   console.log(`info the wrecks: ${((Date.now() - t5) / 1000).toFixed(0)} s for ${R5.length} vehicles`);
   T.check('each part\'s range centroid within 0.35 m of where the core throws its piece from (the part table\'s lx, lz, y)', R5.every(r => !r.far.length), R5.filter(r => r.far.length).slice(0, 4).map(r => r.id + ': ' + r.far.slice(0, 4).join(', ')).join(' | '));
-  T.check('a part hanging loose (its zone at 65 % of its threshold): its ranges turned once, rigidly (the shell and its lining together), the inner block drawn (no gap into nothing)', R5.every(r => r.loose.ajar && r.loose.moved > 0.005 && r.loose.rigid && r.loose.full),
-    R5.map(r => `${r.id} ${r.loose.part} ${r.loose.ajar ? 'loose' : 'not loose'} ${r.loose.moved} m${r.loose.rigid ? '' : ' NOT RIGID'}${r.loose.full ? '' : ' (inner block not drawn)'}`).slice(0, 6).join(', '));
+  const lOk = (r) => r.loose.ajar && r.loose.moved > 0.005 && r.loose.rigid && r.loose.full, wOk = (r) => r.loose.wing === r.loose.df && !r.loose.early;   // (the ones that fail named first)
+  T.check('a part hanging loose (its zone at 65 % of its threshold): its ranges turned once, rigidly (the shell and its lining together), the inner block drawn (no gap into nothing)', R5.every(lOk),
+    R5.filter(r => !lOk(r)).concat(R5.filter(lOk)).map(r => `${r.id} ${r.loose.part} ${r.loose.ajar ? 'loose' : 'not loose'} ${r.loose.moved} m${r.loose.rigid ? '' : ' NOT RIGID'}${r.loose.full ? '' : ' (inner block not drawn)'}`).slice(0, 6).join(', '));
+  T.check('a part that carries downforce, and only such a part, goes by its own zone (the knocks\' whole strength): the car\'s zone at 65 % of its threshold leaves it in place', R5.every(wOk),
+    R5.filter(r => !wOk(r)).concat(R5.filter(r => wOk(r) && r.loose.wing)).map(r => `${r.id} ${r.loose.part}${r.loose.wing ? '' : ' by the car\'s zone'}${r.loose.df ? '' : ' (no downforce)'}${r.loose.early ? ' LOOSE by the car\'s zone' : ''}`).slice(0, 8).join(', ') || 'none among these vehicles');
   T.check('the rear bumper off alone: a tail lamp on the body (kitInfo tailHost: the part of the shell\'s surface nearest it) stays lit; the front left wheel off alone: that corner down, no point of the shell left on the car in the road (>= 7 mm over it)',
     R5.every(r => (!r.one.bumperR || r.one.tailOk) && (!r.one.wheel || ((r.one.fl < -0.01 || (!r.one.sag && r.one.rest <= 0.02)) && r.one.low >= 0.007))),
     R5.map(r => `${r.id} tail ${r.one.host.L}/${r.one.host.R} lit ${r.one.lit.join('') || '-'} of ${r.one.keep.join('') || '-'}${r.one.wheel ? `, FL ${r.one.fl.toFixed(3)} lowest ${r.one.low.toFixed(3)}${r.one.sag ? '' : ' (no room to sag: ' + r.one.rest.toFixed(3) + ')'}` : ''}`).slice(0, 6).join(' | '));
@@ -426,7 +433,7 @@ try {
     R5.map(r => `${r.id} crew ${r.crew}, shown ${r.shown}, bits ${r.burst} then ${r.after}`).slice(0, 6).join(', '));
   T.check('the marshals\' refit (wreck.fix): the wheels back on, the body up, no bare hubs, nothing of the sag\'s offset left (it limped through a corner on its hubs first)', R5.every(r => !r.sag.wl || (r.refit.shown === 4 && r.refit.sagGone && !r.refit.hubs && r.refit.xz < 1e-9)), R5.map(r => r.id + ' ' + JSON.stringify(r.refit)).slice(0, 4).join(', '));
   T.check('a repair: the car built afresh (whole, its outer shell, every wheel on), its pieces on the road still drawn', R5.every(r => r.rebuilt && r.onRoad === r.nPieces), R5.map(r => `${r.id} rebuilt ${r.rebuilt}, ${r.onRoad}/${r.nPieces} pieces drawn`).slice(0, 6).join(', '));
-  T.check('the wreck\'s materials keep their program keys (the body and its pieces \'dirtyCarCg\', the KOLIBRI\'s \'dirtyCarCgS\', any paint \'carCg\')', R5.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')), R5.filter(r => !r.keys.length || r.keys.some(k => k !== bodyKey(r.id) && k !== 'paint:carCg')).slice(0, 3).map(r => r.id + ' ' + r.keys.join(',')).join(' | ') || R5.map(r => r.id + ' ' + r.keys.join(',')).slice(0, 3).join(' | '));
+  T.check('the wreck\'s materials keep their program keys (the body and its pieces \'dirtyCarCgX\', the KOLIBRI\'s \'dirtyCarCgXS\', any paint \'carCg\')', R5.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')), R5.filter(r => !r.keys.length || r.keys.some(k => k !== bodyKey(r.id) && k !== 'paint:carCg')).slice(0, 3).map(r => r.id + ' ' + r.keys.join(',')).join(' | ') || R5.map(r => r.id + ' ' + r.keys.join(',')).slice(0, 3).join(' | '));
 
   // ---- 4d. the wreck as a player sees it (stage B2: pictures at 844x390, the chase camera at zoom 1.2), each vehicle (the 11 too: the wreck
   //          look is every vehicle's) as the player on Bakreni gozd, paused and stepped: the car whole, then Core.wreckCar and its fire

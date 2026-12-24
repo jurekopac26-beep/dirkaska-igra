@@ -1,21 +1,21 @@
 {
  "sim": {
   "tuzla/race/cs": {
-   "digest": "a9e8888c1b02a5bd77f369ac",
-   "lead": 2272.5,
+   "digest": "7ae47d44dfcd675754f130a1",
+   "lead": 2271.7,
    "car0": [
-    730.18,
-    -928.79
+    724.12,
+    -930.19
    ],
    "cover": {
-    "dmg": 0.03,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tuzla/demo/cs": {
-   "digest": "05618bbc4ea54a55ca1cf96d",
+   "digest": "dd75c813583e8cd39b0ca118",
    "lead": 2409.2,
    "car0": [
     909.67,
@@ -29,7 +29,7 @@
    }
   },
   "tuzla/upg/cs": {
-   "digest": "66c37c177c02654dd0cd075a",
+   "digest": "f2cb176888d47ab35eebe514",
    "lead": 2422.2,
    "car0": [
     914.52,
@@ -43,25 +43,25 @@
    }
   },
   "tuzla/crash/cs": {
-   "digest": "71823d7d36e59f57b6661506",
+   "digest": "3ffe4dbc2e8c919dd587efc0",
    "lead": 7947.3,
    "car0": [
-    869.5,
-    -598.12
+    849.9,
+    -665.23
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.77,
     "loose": 2,
     "rescues": 1,
     "repairs": 1
    }
   },
   "tuzla/formula/cs": {
-   "digest": "5bafa16d0a44de388f891930",
-   "lead": 10074.2,
+   "digest": "ef033443b3673968ed4b506b",
+   "lead": 10075.8,
    "car0": [
-    402.53,
-    -1078.32
+    312.27,
+    -1051.39
    ],
    "cover": {
     "dmg": 1,
@@ -71,30 +71,30 @@
    }
   },
   "tuzla/lm/cs": {
-   "digest": "87cdcf5f53a6d20072ea6aea",
-   "lead": 10013.6,
+   "digest": "439b675fd3a9c2d47a9dfa69",
+   "lead": 9996.1,
    "car0": [
-    453.39,
-    -1093.43
+    670.09,
+    -1157.02
    ],
    "cover": {
-    "dmg": 0.65,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 8,
     "rescues": 1,
     "repairs": 1
    }
   },
   "tuzla/car/cs": {
-   "digest": "c9b472703591fb8dc8e4b50a",
-   "lead": 8459.9,
+   "digest": "1a84528b27d21c2b9cb1c436",
+   "lead": 8452.6,
    "car0": [
-    684.95,
-    -755.62
+    519.5,
+    -843.3
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 7,
-    "rescues": 1,
+    "dmg": 0.7,
+    "loose": 5,
+    "rescues": 0,
     "repairs": 1
    }
   }
@@ -103,52 +103,52 @@
   "tuzla/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 250.94,
+   "winner": 254.3,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9ae34f8521d0bf64ca437403"
+   "digest": "2cdd15cf14b6fbd8a4e62340"
   },
   "tuzla/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 295.06,
+   "winner": 295.21,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d222f119d24f0e01d4a7a6a0"
+   "digest": "53eed71c686e7f048a70ef65"
   },
   "tuzla/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 218.76,
+   "winner": 218.98,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0cb9c60a85738d5e9cde3d6d"
+   "digest": "ddde5dfe733015949154cabb"
   },
   "tuzla/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 220.96,
+   "winner": 220.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b8ca94f1532c801205cc7358"
+   "digest": "fe3c0be46d1594d224e19182"
   },
   "tuzla/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 259.62,
+   "winner": 259.11,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "19347cd05671e95cbd0bf596"
+   "digest": "ac932b382fb6825f587cfe01"
   }
  },
  "world": {
