@@ -142,10 +142,10 @@ try {
   // of the venue), the edge lines whole as on Quezaltepeque (a circuit's). And on the roads of PR #788 (docs/realizem/paket-e.md »#788«):
   // Musandam and Darvaz (js/world-prelaz.js), Viñales (js/world-gore.js), Livingstone and Atimpoku (their own builders, js/world-livingstone.js
   // and js/world-atimpoku.js), 2, 1, 2, 11 and 24 rows (since the export of 8. 12. 2026: »prave širine« there), the edge line broken at each mouth as on the passes (no country's colours: Oman,
-  // Tajikistan, Cuba, Zambia and Ghana are not in CRTE)
+  // Tajikistan, Cuba, Zambia and Ghana are not in CRTE); Darvaz is a gravel road (def.roadSurface 'makadam', as OpenStreetMap has it) without an edge line: its strip and posts only
   for (const [id, name, rob, least] of [['koror', 'Koror', 0.375, 1], ['savusavu', 'Savusavu', 0.375, 12], ['quezaltepeque', 'Quezaltepeque', 0, 2],
     ['rbring', 'Štajerska', 0, 8], ['hiva', 'Hiva', 0.3, 17],
-    ['mogyorod', 'Mogyoród', 0, 4], ['tocancipa', 'Tocancipá', 0, 2], ['musandam', 'Musandam', 0.375, 2], ['darvaz', 'Darvaz', 0.375, 1],
+    ['mogyorod', 'Mogyoród', 0, 4], ['tocancipa', 'Tocancipá', 0, 2], ['musandam', 'Musandam', 0.375, 2], ['darvaz', 'Darvaz', 0, 1],
     ['vinales', 'Viñales', 0.375, 2], ['livingstone', 'Livingstone', 0.3, 11], ['atimpoku', 'Atimpoku', 0.3, 24]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
     await startTrack(page, id);
     const sx = await page.evaluate(([id, rob]) => {

@@ -18,8 +18,8 @@
     rock: [0.46, 0.42, 0.38], rockWarm: [0.56, 0.47, 0.37], lichen: [0.42, 0.4, 0.35], scree: [0.64, 0.6, 0.53],
     sat: 0.52, satV: 1.2, snowLine: 4600, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.5, 0.46, 0.41], [0.56, 0.5, 0.43], [0.44, 0.41, 0.38], [0.6, 0.54, 0.46], [0.48, 0.43, 0.37], [0.53, 0.49, 0.45]],   // (schist and sandstone: grey-brown, ochre in places)
-    centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line: dashed 3 m / 9 m, solid through the tight bends)
-    chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.53, 0.47],
+    centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (a white centre line's values, not drawn: the road is gravel, def.roadSurface 'makadam', without paint)
+    chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.53, 0.47], gravel: [0.84, 0.86, 0.9],
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.3, 0.62], [0.98, 0.8, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.14, 0.14, 0.18], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.62, 0.62, 0.6], [0.16, 0.16, 0.18], [0.56, 0.14, 0.12], [0.2, 0.3, 0.5], [0.76, 0.72, 0.62]],
     roofs: [[0.6, 0.6, 0.58], [0.5, 0.42, 0.34], [0.36, 0.38, 0.4], [0.56, 0.3, 0.2]],

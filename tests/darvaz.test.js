@@ -5,7 +5,7 @@
 // cover's run-length code (8 classes: rock and scree most of it), the satellite colours, the Panj beside the road, the far view's grid. The
 // open road's traffic is its own mix (def.traffic): lorries, cars and minibuses both ways. A whole race up the gorge (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the finish
-// and the traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot.
+// and the traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot, on the gravel (in winter under snow).
 //   node tests/darvaz.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -19,8 +19,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 3.9 km; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.name === 'Darvaz, Tadžikistan' && def.en.name === 'Darvaz, Tajikistan',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide and gravel (def.roadSurface, as OpenStreetMap has it), named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.roadSurface === 'makadam' && def.name === 'Darvaz, Tadžikistan' && def.en.name === 'Darvaz, Tajikistan',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: ~1505 m all the way, 3.8-4.1 km', Math.abs(def.alt[0] - 1504) < 10 && Math.abs(def.alt[1] - 1507) < 10 && T.raceLen > 3800 && T.raceLen <= 4100 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
@@ -132,13 +132,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
-  // in winter (the cold tarmac, docs/dez-sneg.md): its own set, slower than the summer's, the snow slower still; gold = the same car's winter run x 1.01
+  // in winter (the gravel under snow, docs/dez-sneg.md: Core's makadam is snow in winter, with or without snowfall): its own set, slower than the summer's and
+  // than the rain's, the snow's set no faster; gold = the same car's winter run x 1.01
   const Z = M.winter; Math.random = seeded(3);
   const rz = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, winter: true })), Pz = rz.player; rz.start();
   t = 0; k = 0; while (!Pz.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(Pz, rz, DT); rz.step(DT); t += DT; if (Pz.stuckT > 3 || Pz.wrongT > 3) rz.rescue(Pz); }
   Math.random = orig;
-  check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s winter run x 1.01',
-    !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
+  check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s and the rain\'s, the snow no faster; gold = the stock rally car\'s winter run x 1.01',
+    !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.wet.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
