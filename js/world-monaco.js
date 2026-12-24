@@ -125,6 +125,7 @@
 
     /* ---- ulice in stopnice: trakovi po tleh (ne mečejo sence). Ulice: asfalt z robnima črtama, pri širših (od 6 m) še prekinjena sredinska;
        stopnice: kamen s črtami stopnic. Čez strmo brežino (višinski model s celico 30 m ne pozna opornih zidov) se ulica ne riše. Robniki ulic: spodaj. ---- */
+    const quay = new Chunks(440, true), QU = (p) => [p[0] / 4, p[2] / 4];   // obala in pomoli: beton s fugami na 4 m
     const strC = new Chunks(440, true), rGrid = new Map(), rEdge = [], RG = 12; let rId = 0;
     const ribbon = (flat, w, col, lift, st) => { const pts = [], id = ++rId, L = [0];
       for (let k = 0; k + 3 < flat.length; k += 2) { const ax = flat[k] / 10, az = flat[k + 1] / 10, bx = flat[k + 2] / 10, bz = flat[k + 3] / 10, m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(ax, bx, q / m), lerp(az, bz, q / m)]); }
@@ -209,7 +210,7 @@
         for (let s = 0; s < m; s++) { const x = lerp(ax, bx, (s + 0.5) / m), z = lerp(az, bz, (s + 0.5) / m); if (dg(x, z) > 240 || clr(x, z) < 0.9 || overTun(x, z, 38)) continue; const y = gy(x, z); if (y < 0.6) continue;
           box((dg(x, z) < 70 && inB(x, z, 0) ? scen : far).get(x, z), x, y - 1.2, z, L / m + 0.05, k[0] + 1.2, k[1], rot, k[2], null, true); } } }
 
-    /* ---- obala: rob obale s steno do vode (pokrije stopničasti rob mreže tal) ---- */
+    /* ---- obala: betonski rob obale s steno do vode (pokrije stopničasti rob mreže tal); ob vodi dvignjen rob, pod skalo brez njega ---- */
     { const S = P.sea, n = S.length, [bx0, bz0, bx1, bz1] = P.sb, onB = (q) => Math.abs(q[0] - bx0) < 3 || Math.abs(q[0] - bx1) < 3 || Math.abs(q[1] - bz0) < 3 || Math.abs(q[1] - bz1) < 3;
       // normala v vsakem oglišču obroča (povprečje sosednjih robov, proti kopnemu): trak je sklenjen tudi v vogalih
       const en = []; for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez) || 1; let nx = -ez / L, nz = ex / L; if (inSea(a[0] + ex / 2 + nx * 2.5, a[1] + ez / 2 + nz * 2.5)) { nx = -nx; nz = -nz; } en.push([nx, nz]); }
@@ -221,19 +222,23 @@
         for (let s = e && prev ? 1 : 0; s <= m; s++) { const t = s / m, x = a[0] + ex * t, z = a[1] + ez * t; let nx = lerp(vn[e][0], vn[(e + 1) % n][0], t), nz = lerp(vn[e][1], vn[(e + 1) % n][1], t); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
           let w = 9.5; while (w > 1 && (clr(x + nx * w, z + nz * w) < 0.8 || inSea(x + nx * w, z + nz * w))) w -= 2.1;
           const yc = Math.max(1.4, H(x + nx * 1.2, z + nz * 1.2)) + 0.05, yi = Math.max(1.4, H(x + nx * w, z + nz * w)) + 0.05, rock = yc > 9 || lcAt(x + nx * 4, z + nz * 4) === 4;
-          const cur = { o: [x - nx * 1.6, yc, z - nz * 1.6], i: [x + nx * w, yi, z + nz * w], b: [x - nx * 1.6, -1.6, z - nz * 1.6], rock, ok: dg(x, z) < 760 };
-          if (prev && prev.ok && cur.ok) { const g = far.get(x, z), ct = rock ? [0.66, 0.62, 0.56] : [0.76, 0.73, 0.66], cw = rock ? [0.58, 0.54, 0.48] : [0.64, 0.62, 0.58];
-            g.quadUp(prev.o, cur.o, cur.i, prev.i, [ct, ct, ct, ct]); g.quadO(prev.o, cur.o, cur.b, prev.b, cw, [x + nx * 6, 0, z + nz * 6]); }
+          const lip = rock ? 0 : 0.32, cur = { o: [x - nx * 1.6, yc + lip, z - nz * 1.6], l: [x - nx * 1.05, yc + lip, z - nz * 1.05], l0: [x - nx * 1.05, yc, z - nz * 1.05], i: [x + nx * w, yi, z + nz * w], b: [x - nx * 1.6, -1.6, z - nz * 1.6], rock, ok: dg(x, z) < 760, v: 0 };
+          if (prev) cur.v = prev.v + Math.hypot(cur.o[0] - prev.o[0], cur.o[2] - prev.o[2]) / 4;
+          if (prev && prev.ok && cur.ok) { const g = quay.get(x, z), ct = rock ? [0.8, 0.75, 0.68] : [0.93, 0.9, 0.83], cl = [1, 0.98, 0.93], cw = rock ? [0.7, 0.65, 0.58] : [0.78, 0.76, 0.71], ins = [x + nx * 6, 0, z + nz * 6];
+            g.quadUp(prev.l0, cur.l0, cur.i, prev.i, [ct, ct, ct, ct], [QU(prev.l0), QU(cur.l0), QU(cur.i), QU(prev.i)]);
+            if (!rock && !prev.rock) { g.quadUp(prev.o, cur.o, cur.l, prev.l, [cl, cl, cl, cl], [[0.03, prev.v], [0.03, cur.v], [0.16, cur.v], [0.16, prev.v]]); g.quadO(prev.l, cur.l, cur.l0, prev.l0, cl, [x - nx * 6, 0, z - nz * 6], [[0.03, prev.v], [0.03, cur.v], [0.11, cur.v], [0.11, prev.v]]); }
+            else g.quadUp(prev.o, cur.o, cur.l0, prev.l0, [ct, ct, ct, ct], [QU(prev.o), QU(cur.o), QU(cur.l0), QU(prev.l0)]);
+            g.quadO(prev.o, cur.o, cur.b, prev.b, cw, ins, [[prev.v, prev.o[1] / 4], [cur.v, cur.o[1] / 4], [cur.v, -0.4], [prev.v, -0.4]]); }
           prev = cur; } } }
 
     /* ---- pomoli in valobrani, bazeni ---- */
     const tops = [];   // (svetila za nočni sij: svetilke ob ograji in po OSM, pomoli, jahte)
     const slab = (flat, yTop, yBot, colT, colS) => { const pts = []; for (let k = 0; k < flat.length; k += 2) pts.push([flat[k] / 10, flat[k + 1] / 10]); if (pts.length < 3) return;
-      let cx = 0, cz = 0; for (const q of pts) { cx += q[0]; cz += q[1]; } cx /= pts.length; cz /= pts.length; if (dg(cx, cz) > 700) return; const g = far.get(cx, cz), y = typeof yTop === 'function' ? yTop(cx, cz) : yTop;
-      for (const f of THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), [])) g.triUp([pts[f[0]][0], y, pts[f[0]][1]], [pts[f[1]][0], y, pts[f[1]][1]], [pts[f[2]][0], y, pts[f[2]][1]], [colT, colT, colT]);
+      let cx = 0, cz = 0; for (const q of pts) { cx += q[0]; cz += q[1]; } cx /= pts.length; cz /= pts.length; if (dg(cx, cz) > 700) return; const g = quay.get(cx, cz), y = typeof yTop === 'function' ? yTop(cx, cz) : yTop;
+      for (const f of THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), [])) g.triUp([pts[f[0]][0], y, pts[f[0]][1]], [pts[f[1]][0], y, pts[f[1]][1]], [pts[f[2]][0], y, pts[f[2]][1]], [colT, colT, colT], [[pts[f[0]][0] / 4, pts[f[0]][1] / 4], [pts[f[1]][0] / 4, pts[f[1]][1] / 4], [pts[f[2]][0] / 4, pts[f[2]][1] / 4]]);
       if (colS) for (let e = 0; e < pts.length; e++) { const a = pts[e], b = pts[(e + 1) % pts.length], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, sI = inPoly(pts, mx + nx * 0.3, mz + nz * 0.3) ? 1 : -1;
-        g.quadO([a[0], yBot, a[1]], [b[0], yBot, b[1]], [b[0], y, b[1]], [a[0], y, a[1]], colS, [mx + nx * sI * 4, y - 0.5, mz + nz * sI * 4]); } };
-    for (const pr of D.piers) slab(pr[1], pr[0] === 1 ? 2.6 : 1.3, -1.6, [0.8, 0.78, 0.73], [0.62, 0.61, 0.58]);
+        g.quadO([a[0], yBot, a[1]], [b[0], yBot, b[1]], [b[0], y, b[1]], [a[0], y, a[1]], colS, [mx + nx * sI * 4, y - 0.5, mz + nz * sI * 4], [[0, yBot / 4], [l / 4, yBot / 4], [l / 4, y / 4], [0, y / 4]]); } };
+    for (const pr of D.piers) slab(pr[1], pr[0] === 1 ? 2.6 : 1.3, -1.6, [0.96, 0.94, 0.88], [0.76, 0.75, 0.71]);
     // bazeni: raven rob iz svetlega kamna nad najvišjimi tlemi, voda malo pod robom v svojem materialu (barva po uri in vremenu); skakalni stolp po OSM
     const poolC = [];
     for (const pl of D.pools) { const pts = []; for (let k = 0; k < pl.length; k += 2) pts.push([pl[k] / 10, pl[k + 1] / 10]); if (pts.length < 3) continue;
@@ -396,6 +401,13 @@
       for (let r = 0; r < 8; r++) { g2.fillStyle = '#9d978a'; g2.fillRect(128, r * 32, 128, 5); g2.fillStyle = '#f4efe4'; g2.fillRect(128, r * 32 + 5, 128, 2); }
       const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
       const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; strC.addTo(grp, m, false, true); }
+    { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), Rt = rng(7717);   // beton obale in pomolov: plošče 4 m s fugo
+      g2.fillStyle = '#cfcbc2'; g2.fillRect(0, 0, 128, 128);
+      for (let k = 0; k < 2600; k++) { g2.fillStyle = Rt() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'; g2.fillRect(Rt() * 128, Rt() * 128, 1 + Rt() * 4, 1 + Rt() * 2); }
+      for (let k = 0; k < 14; k++) { g2.fillStyle = 'rgba(90,84,74,0.07)'; g2.fillRect(Rt() * 128, Rt() * 128, 6 + Rt() * 18, 4 + Rt() * 12); }
+      g2.fillStyle = '#8f8a80'; g2.fillRect(0, 0, 128, 2); g2.fillRect(0, 0, 2, 128); g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(2, 2, 126, 1); g2.fillRect(2, 2, 1, 126);
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
+      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; quay.addTo(grp, m, false, true); }
     if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = new THREE.MeshLambertMaterial({ color: 0x55b6da })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
     if (!facB.empty) { const m = new THREE.Mesh(facB.geometry(), new THREE.MeshLambertMaterial({ map: tex.facadeBal || tex.facade, vertexColors: true })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
   }
