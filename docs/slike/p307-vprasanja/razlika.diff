@@ -151,3 +151,38 @@ index 5f9c7f6c..5582f3e9 100644
      if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
      if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
 
+
+##### PORTOMONIZ A: dolgi snop ostane, svetle ploskve ne pregorijo (osnova 0c2b3ede) #####
+diff --git a/js/render.js b/js/render.js
+index 85364fdf..2063dc91 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -3841,6 +3841,28 @@ const Render = (function () {
+   // middle and four corners a radius apart, the soft edge kept at ~30 % of PCF's 17 look-ups per pixel, into a 1024 map (NIZKA's box
+   // fitted to the view, fitShadow: as many texels a metre as Visoka's 2048 on its 160 m). The shadow-map type is part of three.js's
+   // program key, so the switch builds the shaders again (applySettings' needsUpdate) and the two kinds never share one
++  // the far beam (farBeam) on pale walls, fences and boards: only its own share of the light is held back, and only where it would burn out (up to
++  // FAR_K nothing changes, above it the light flattens out towards FAR_M, in the surface's own colour). In every lit (Lambert) material; without the
++  // far light (by day, on circuits, on a frozen track: farShow) NUM_SPOT_LIGHTS is 0 and the shader is the same as before
++  const FAR_K = '0.16', FAR_M = '0.42';
++  { const L = THREE.ShaderLib.lambert, C = THREE.ShaderChunk, V = '#if NUM_SPOT_LIGHTS > 0\nvarying vec3 vFarF;\nvarying vec3 vFarB;\n#endif\n';
++    const swap = (t, a, b) => { if (!t.includes(a)) throw new Error('farBeam: ' + a); return t.replace(a, () => b); };
++    const at = C.lights_lambert_vertex.indexOf('#if NUM_SPOT_LIGHTS > 0'), add = 'directLightColor_Diffuse = PI * directLight.color;';
++    C.lights_lambert_vertex = C.lights_lambert_vertex.slice(0, at) + swap(swap(C.lights_lambert_vertex.slice(at), '#if NUM_SPOT_LIGHTS > 0', '#if NUM_SPOT_LIGHTS > 0\n\tvFarF = vec3( 0.0 ); vFarB = vec3( 0.0 );'),
++      add, add + '\n\t\tvFarF += saturate( dotNL ) * directLightColor_Diffuse; vFarB += saturate( -dotNL ) * directLightColor_Diffuse;');
++    L.vertexShader = V + L.vertexShader;
++    const line = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';   // (left as it is: other materials replace it, the asphalt's asSm)
++    L.fragmentShader = V + swap(L.fragmentShader, line, `#if NUM_SPOT_LIGHTS > 0
++	#ifdef DOUBLE_SIDED
++		vec3 farL = gl_FrontFacing ? vFarF : vFarB;
++	#else
++		vec3 farL = vFarF;
++	#endif
++	vec3 farC = farL * BRDF_Diffuse_Lambert( diffuseColor.rgb );
++	float farY = max( farC.r, max( farC.g, farC.b ) );
++	if ( farY > ${FAR_K} ) reflectedLight.directDiffuse -= farL * ( 1.0 - ( ${FAR_M} - ( ${FAR_M} - ${FAR_K} ) * exp( ( ${FAR_K} - farY ) / ( ${FAR_M} - ${FAR_K} ) ) ) / farY );
++	#endif
++	` + line); }
+   THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#else\n\t\t\tshadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );',
+     '#else\n\t\t\tvec2 lt = shadowRadius * 0.75 / shadowMapSize;\n\t\t\tshadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0 +\n' +
+     '\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( -lt.x, -lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( lt.x, -lt.y ), shadowCoord.z ) +\n' +
