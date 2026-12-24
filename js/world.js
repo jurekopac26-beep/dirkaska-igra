@@ -1653,7 +1653,7 @@ const World = (function () {
         g.quadUp([a[0], HY(a) + 0.036, a[1]], [b[0], HY(b) + 0.036, b[1]], [c[0], HY(c) + 0.036, c[1]], [d[0], HY(d) + 0.036, d[1]], [wc, wc, wc, wc]);
       }
       if (THEME === 'monaco') {   // everyday street markings: zebra crossings where the public roads cross (it is a normal town road outside race week)
-        for (const f of [0.035, 0.07, 0.17, 0.25, 0.34, 0.47, 0.76, 0.84, 0.9]) {
+        for (const f of MCD && MCD.cross ? MCD.cross.map((m) => m / T.len) : [0.035, 0.07, 0.17, 0.25, 0.34, 0.47, 0.76, 0.84, 0.9]) {   // (the mapped crossings of the town, js/data/monaco.js; else the older sketch)
           const sc = (T.startS + f * T.len) % T.len;
           for (let o = -w + 0.9; o < w - 0.7; o += 1.15) { const a = atS(sc - 1.6, o), b = atS(sc - 1.6, o + 0.55), c = atS(sc + 1.6, o + 0.55), d = atS(sc + 1.6, o);
             g.quadUp([a[0], HY(a) + 0.037, a[1]], [b[0], HY(b) + 0.037, b[1]], [c[0], HY(c) + 0.037, c[1]], [d[0], HY(d) + 0.037, d[1]], [wc, wc, wc, wc]); }
