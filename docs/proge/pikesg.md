@@ -5,7 +5,7 @@
 Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil večji del ceste na vrh neasfaltiran. Cesta je ista kot na asfaltni različici: postavitev, višine od 2862 m do vrha na 4301 m, kraji, ovinki, kontrolne točke CP1–CP4 in okolica (svet `js/world-pikes.js`). Drugačna je podlaga: rožnato siv granitni gramoz s kolesnicami in valovi, brez robnikov, z manj oprijema; za avtom se dvigata prah in kamenje. Svoje ima tudi rastje ob cesti (prašni pas, `js/world-pikesg.js`), vreme, komentatorja in živali.
 
 - **V meniju** proga nima svoje kartice: izbereš jo na kartici Pikes Peak z možnostjo *Road · Gravel*. Takrat ploščica *Single race* na naslovnici pokaže maketo makadama (`assets/tracks/pikesg.webp`, v dežju `pikesg-rain.webp`); kartica proge kaže zemljevid od zgoraj, skupen obema različicama.
-- **Načini** so isti kot na asfaltu (kronometer in dirka z 21 tekmeci), rekordi, duhovi in lestvice razredov pa so ločeni (svoj `id`; od 23. 12. 2026 `recId: 'pikesg2'`, ker se je z asfaltno cesto spremenil višinski profil).
+- **Načini** so isti kot na asfaltu (kronometer in dirka z 21 tekmeci), rekordi, duhovi in lestvice razredov pa so ločeni (svoj `id`; od 24. 12. 2026 `recId: 'pikesg3'` (relief čez cesto), prej od 23. 12. 2026 `'pikesg2'`, ker se je z asfaltno cesto spremenil višinski profil).
 - Zemljevid od zgoraj, prelet in uvod so skupni z asfaltno različico.
 
 ## Kraj (raziskava)
@@ -87,6 +87,16 @@ Teren ob cesti ni ocenjen: na več odsekih je levo in desno obrnjen, odločitev 
 1. Katero obdobje kaže okolica? Zdaj je mešano: stari avti in hiša na vrhu, a današnje pešpoti, parkirišča in stranišča iz OSM. Predlog: današnje predmete obdržati, za starejše stanje ni vira z odprto licenco.
 2. Na kateri strani se s ceste vidi zbiralnik? Po OSM je levo, najmanj 441 m stran, v igri pa je ob cesti desno (skupno s `pikes`).
 3. Rumeni bori med 180 in 700 m: vrste drevja v virih ni; ostanejo, dokler ni vira.
+
+## Relief čez cesto (24. 12. 2026)
+
+- **Želja uporabnika:** vse makadamske ceste naj bodo nagubane kot Killar. Makadamska cesta ima zato pod kolesi isto vrsto površine (`js/makadam-relief.js`, `def.cross` v `js/tracks/pikesg.js`, moč `K: 0.85`, seme 4301); asfaltna `pikes` ostane gladka. **Vožnja se spremeni prek podatkov proge**, koda fizike je nedotaknjena.
+- **Površina:** 65 kolotekov, kotanj, grebenov in prečnih žlebov; globina do 0,36 m, prečni nagib v srednjih 60 % širine do 7 %, več kot 5 cm odmika na 91 % dolžine; v ovinkih blag nagib v ovinek (do 2 %). Relief se umakne na štartu, cilju, kontrolnih točkah in ustjih stranskih cest (ravno do 2 mm); v ovinkih s polmerom pod 60 m in tik pred njimi ni prečnih žlebov in kotanj.
+- **Risanje:** ista površina kot pod kolesi (odmik največ 5 cm, pod 2 cm na 99,99 % trikotnikov), osenčena kot na Killarju; na telefonu 129 klicev risanja in 429 tisoč oglišč (prej 130 in 437 tisoč, v mejah).
+- **Vožnja** (`node tools/makadam-relief.mjs pikesg`, 80 avtov, suho in dež): na cilj pride 159 od 160 voženj (cisterna v dežju ne pride ne prej ne potem), povprečni čas 261,4 s (prej 259,5 s), voženj z več kot 2 m čez rob 19 (prej 16), padcev 0. Edina nova zabeležka: en avto v dežju pri 5218 m 2,4 m čez rob za 4,1 s; pojavi se že pri 5 % moči reliefa, torej občutljivost samodejnega pilota.
+- **Rekordi:** nov ključ `recId: 'pikesg3'`. Proga nima svojih medalj; reli avto na samodejnem pilotu 200,2 s suho (prej 199,2 s) in 254,6 s v dežju (prej 252,6 s).
+- **Slika** (kamera za avtom, prej/potem, suho, dež, noč, 3235 m): `docs/slike/makadam-relief-2412-pikesg.webp`.
+- **Predpostavka brez vira:** moč reliefa (blažja od Killarja: široka, redno gredirana cesta); številk o globini kolotekov viri ne dajejo.
 
 ## Vir
 
