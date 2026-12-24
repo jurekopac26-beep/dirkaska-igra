@@ -5403,6 +5403,7 @@ const Garage3D = (function () {
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
     loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
+    oldDeliFit(v, spec, izWreck);   // (FORMULA ORKAN, TAIFUN LM, SAMUM 4x4: the shop's other parts on the old body, K110)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
     const root = new THREE.Group(); root.add(v.grp);
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck };
@@ -7443,6 +7444,18 @@ const Garage3D = (function () {
   }
   // (in makeCar, before the car's materials are made its own: the option's mesh; a car that opens: its own copy of the body, the lid's
   // inside and the bay's tub)
+  // An old body's garage parts (K110; js/deli/stara.js: the mounts, render.js: Render.oldDeli builds them with the kit's builders): one mesh
+  // over the body in the body's material (a second for tail lamps' lit faces), none on the stock car: it stays as it was. The bonnet of a
+  // body with LOFT_HOOD is loftHoodFit's (not drawn twice). A tap goes through to the body under them
+  const oldDeliOf = (spec) => { let d = spec && spec.deli; if (!d || !spec.M || spec.M.kit || !Render.oldDeli) return null; if (d.hauba && loftDef(spec.M)) { d = Object.assign({}, d); delete d.hauba; } return d; };
+  function oldDeliFit(v, spec, wreck) {
+    const b = v.body, d = oldDeliOf(spec); if (!d || wreck || !b || !b.parent) return null;
+    const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe); if (!r) return null;
+    const add = (g, mat) => { const o = new THREE.Mesh(g, mat); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.oldDeli = true; b.parent.add(o); return o; };
+    const out = { body: r.geo ? add(r.geo, b.material) : null, tail: null, tris: r.tris };
+    if (r.tail) { out.tail = add(r.tail, v.tail && v.tail.material ? v.tail.material : b.material); out.tail.name = 'deli:tail'; }
+    v.oldDeli = out; return out;
+  }
   function loftHoodFit(v, spec, wreck) {
     const D = loftDef(spec.M), b = v.body, G0 = b && b.geometry; if (!D || wreck || !G0 || G0.index || !G0.attributes.normal || !G0.attributes.color || typeof DELI === 'undefined' || !DELI.build) return null;
     const n = spec.deli ? Math.round(+spec.deli.hauba || 0) : 0, fit = n >= 1 && n <= 16; if (!fit && !D.open) return null;
