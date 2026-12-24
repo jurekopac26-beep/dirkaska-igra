@@ -81,6 +81,7 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   delete global.document;
   const g = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
   check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && /career\.rent = \{ id: Core\.MODELS\[T\]\.id \}/.test(g) && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g));
+  check('the bridge: the car and the rent before the race kept in the career (career.depo), given back at the game\'s start and by the garage', /career\.depo = \{ avto: Core\.MODELS\[T\]\.id, prej: Core\.MODELS\[S\.car\]\.id \}/.test(g) && /\n  depoZapis\(true\);/.test(g) && /Shramba\.depoNajem\(c\)/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'garage.js'), 'utf8')));
   check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
   check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;

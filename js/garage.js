@@ -178,6 +178,8 @@
     let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || 'null'); } catch (_) { c = null; }
     // (v 1 and v 2: the career with the path of 1.0, career.pot of js/kariera.js; kept as it is, toCareer writes back only its own fields;
     // what the garage kept of a retired model: its heir's, Core.heirGarage)
+    // (a truck depot's race in it, closed in the middle or on in another tab: its lent truck is not a rent of the garage's to pay back)
+    if (c && typeof c === 'object' && typeof Shramba !== 'undefined') Shramba.depoNajem(c);
     return c && typeof c === 'object' && (c.v === 1 || c.v === 2) ? Core.heirGarage(c) : { v: 1, on: false, money: Core.CAREER.start, cars: [CAR0], upg: {}, earned: 0, races: 0, wins: 0 };
   }
   // (a car's four levels in the career: its own (a retired model's: its heir's; both: the better of each), 0 .. 3)

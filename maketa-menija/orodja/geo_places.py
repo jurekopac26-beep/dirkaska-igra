@@ -86,7 +86,7 @@ CFG = {
     'santoantao': dict(kind='real', start='Delgadim', finish='Ribeira Grande', country='Cape Verde', region='Santo Antão', l1='capeverde'),
     'savusavu': dict(kind='real', start='Savusavu airfield', finish='Savusavu', country='Fiji', region='Vanua Levu', l1='fiji'),
     'ujarras': dict(kind='real', start='Ujarrás', finish='Orosi Valley', country='Costa Rica', region='Cartago', l1='costarica'),
-    'vaoala': dict(kind='real', start='Letava', finish='Tiapapata', country='Samoa', region='Upolu', l1='samoa'),
+    'vaoala': dict(kind='real', start='Letava', finish='Malololelei turn-off', country='Samoa', region='Upolu', l1='samoa'),
     # (croatiadata, kamere serija 1, 8. 12.: the origin from tools/<id>/<id>.json, held by HOLD in geo_match.py)
     'lombok': dict(kind='real', start='Kuta', country='Indonesia', region='Lombok', l1='lombok'),
     'luanda': dict(kind='real', start='Samba Bay', finish='Luanda', country='Angola', region='Luanda', l1='angola'),
