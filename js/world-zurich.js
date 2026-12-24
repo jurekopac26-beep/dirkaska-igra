@@ -977,6 +977,7 @@
       // wherever the point is off the asphalt; on the race's verge (paving out to 3 m behind the barrier, at road height) laid on top of it
       const keep = (x, z, tx, tz) => { if (isWater(x, z)) return false; const nn = nrNear(x, z); if (nn.i < 0 || nn.dd >= 3.0) return true;
         return Math.abs(nn.lat) > T.wAt(nn.i) + 0.05 && Math.abs(tx * T.tx[nn.i] + tz * T.tz[nn.i]) < 0.8; };
+      const inFront = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 0.6; };   // (on the race's side of its barrier, or in it)
       const DSV = T.len / T.N * 0.6 + 0.05;   // (half a sample's step along the race: the verge's row a point lies on)
       const surfY = (x, z, y) => { const gy = nrGround(x, z) + y, nn = nrNear(x, z); if (nn.i < 0) return gy;
         const i = nn.i, o = Math.abs(nn.lat), bar = nn.lat > 0 ? T.br[i] : T.bl[i], hn = nn.hn; if (o > bar + 3.0) return gy;
@@ -1060,6 +1061,7 @@
             nStreet++;
             if (!r.kerb || dl > FD) continue;
             for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in
+              if (inFront(x0 + NN[0] * sd * r.W, z0 + NN[1] * sd * r.W) || inFront(x1 + NN[2] * sd * r.W, z1 + NN[3] * sd * r.W)) continue;   // (none on the run-off: the paving alone goes on under the barrier)
               if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.16)], r.lift + 0.014, [GRAN], 0, hf);
               else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.12), sd * (r.W - 0.16), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf);
               nKerbS++; }

@@ -2,8 +2,8 @@
 // tools/proga-podatki.py, tools/zurich/build.py), no browser. The track: a closed circuit named after the place, not a test track any more (the
 // user's choice 14. 12. 2026: the new course and back in the game), one lap of 7.03 km, the quay by the lake and the climb of ~78 m up the hill,
 // the places in the order of the lap, no names of people, the widths, the two bridges (Walchebrücke, Quaibrücke), the bends rounded to at least
-// 13 m; then the world built here (its flat roofs, no wall in
-// front of the barriers) and the game's race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
+// 13 m; then the world built here (its flat roofs, no wall and no
+// side street's kerb in front of the barriers) and the game's race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
 //   node tests/zurich.test.js
 'use strict';
 const fs = require('fs');
@@ -76,13 +76,20 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   // the houses tagged with a flat roof in OSM, by the cell of their centre (the world leaves out outlines under 20 m²)
   const houses = ZD.bld.filter((b, k) => ZD.roof[k] === '4' && b[2] * b[3] >= 20).map(b => ({ x: b[0], z: b[1], lo: 1e9, up: [] }));
   for (const h of houses) { const k = key(h.x, h.z); (flat.get(k) || flat.set(k, []).get(k)).push(h); }
-  const front = new Map();
+  const front = new Map(), kerbs = new Map(), KERB = [[0.72, 0.71, 0.68], [0.36, 0.36, 0.35], [0.47, 0.46, 0.44]];   // (a side street's kerb: its granite, face and setts, js/world-zurich.js)
+  const place = (i, lat) => Math.round(((i - W.idx(W.startS)) * W.ds + W.len) % W.len / 5) * 5 + (lat > 0 ? ' right' : ' left');
   scene.traverse(m => {
     if (!m.isMesh || m.isInstancedMesh || m.name === 'brakeBoards') return;   // (the braking boards, js/world.js: every circuit's, hung over the barrier)
     const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, e = m.matrixWorld.elements;
     const at = (k) => { const q = ix ? ix.getX(k) : k, x = p.getX(q), y = p.getY(q), z = p.getZ(q); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
+    const col = m.geometry.attributes.color;
     for (let t = 0; t + 2 < n; t += 3) {
       const A = at(t), B = at(t + 1), D = at(t + 2);
+      if (col) { const q = ix ? ix.getX(t) : t, c = [col.getX(q), col.getY(q), col.getZ(q)];
+        if (KERB.some(K => K.every((v, k) => Math.abs(v - c[k]) < 0.012))) { const x = (A[0] + B[0] + D[0]) / 3, z = (A[2] + B[2] + D[2]) / 3, y = (A[1] + B[1] + D[1]) / 3, i = near(x, z);
+          if (i >= 0) { const lat = (x - W.px[i]) * W.nx[i] + (z - W.pz[i]) * W.nz[i], bar = lat > 0 ? W.br[i] : W.bl[i], o = Math.abs(lat);
+            // (from 0.6 m off the race's asphalt, past the race's own kerb, to the barrier)
+            if (o < bar - 0.1 && o > W.wAt(i) + 0.6 && Math.abs(y - W.hy[i]) < 1) kerbs.set(place(i, lat), o); } } }
       const nx = (B[1] - A[1]) * (D[2] - A[2]) - (B[2] - A[2]) * (D[1] - A[1]), ny = (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]), nz = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
       const l = Math.hypot(nx, ny, nz); if (l < 1e-3) continue;
       if (Math.abs(ny) / l > 0.6) {   // (a face that covers a house's centre: the lowest is the ground, a level one well above it its roof)
@@ -100,13 +107,14 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
         for (let q = 0; q <= c; q++) { const x = P[0] + (Q[0] - P[0]) * q / c, z = P[2] + (Q[2] - P[2]) * q / c, i = near(x, z); if (i < 0) continue;
           const lat = (x - W.px[i]) * W.nx[i] + (z - W.pz[i]) * W.nz[i], bar = lat > 0 ? W.br[i] : W.bl[i];
           if (Math.abs(lat) >= bar - 0.1 || lo - W.hy[i] > 4 || hi < W.hy[i]) continue;   // (overhead: the wires, the gantries; below the road: the bridges' own sides)
-          const k = Math.round(((i - W.idx(W.startS)) * W.ds + W.len) % W.len / 5) * 5 + (lat > 0 ? ' right' : ' left'), v = front.get(k); if (!v || v[0] > Math.abs(lat)) front.set(k, [Math.abs(lat), bar]); } }
+          const k = place(i, lat), v = front.get(k); if (!v || v[0] > Math.abs(lat)) front.set(k, [Math.abs(lat), bar]); } }
     }
   });
   const roofed = houses.filter(h => h.up.some(y => y > h.lo + 2.5)).length;
   check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9, `${roofed} of ${houses.length}`);
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
+  check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));
 }
 
 // ---- 3. the race: the field over 3 laps ----
