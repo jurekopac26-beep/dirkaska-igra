@@ -61,6 +61,17 @@ try {
     const b = await page.evaluate(() => ({ yaw: Garage3D._dbg.user.yaw, link: __n.link, ray: __n.ray }));
     await page.mouse.move(bx[0] + 121, bx[1]); await page.waitForTimeout(400); await page.mouse.up();
     T.check('turning the car: it turns, no ray cast, no shadow pass, no program made', turning && Math.abs(b.yaw - a.yaw) > 0.05 && b.ray === a.ray && b.link === a.link && sh === 0, JSON.stringify({ a, b, sh, turning })); }
+  // the car changed just before the turn: the hologram's and the maquettes' cars wait for the turn's end too
+  { const r = await page.evaluate(() => new Promise(res => { const g = __garage, u = Garage3D._dbg.user; g.openMenu({ el: 'gume', key: null, car: true });
+      const m = g.menu, of = () => Garage3D.carKey(Garage3D.cur.spec), k0 = of(); g.tile(m.sel ? m.sel[0] : 0, ((m.sel ? m.sel[1] : 0) + 3) % 4);
+      let key = null, ray0 = 0, read0 = 0, t0 = 0, n = 0, end = 0, w = 0, o = null;
+      const f = () => { const b = Garage3D._dbg.big;
+        if (key === null) { if (of() === k0 && ++w < 900) return requestAnimationFrame(f); key = of(); u.drag = true; ray0 = __n.ray; read0 = __n.read; t0 = performance.now(); }   // (the tap's own car, made in steps, on the table: from now on the finger turns it)
+        n++;
+        if (!end && n >= 12 && performance.now() - t0 > 2500) { o = { ray: __n.ray - ray0, read: __n.read - read0, job: !!b.job, n, put: key !== k0 }; u.drag = false; end = n; }
+        if (end && (b.key === key || n - end > 900)) { g.closeMenu(); res(Object.assign(o, { made: b.key === key })); } else requestAnimationFrame(f); };
+      requestAnimationFrame(f); }));
+    T.check('the car changed, then turned: no other car built meanwhile (no ray, no picture, no hologram begun), the hologram made after the turn', r.put && r.ray === 0 && r.read === 0 && !r.job && r.made, JSON.stringify(r)); await frames(4); await still(); }
   // the hologram after a part's preview (an option not seen yet: a car not drawn before): the most pictures read back in one frame
   { await frames(4); await still();
     const r = await page.evaluate(() => new Promise(res => { const g = __garage; g.openMenu({ el: 'gume', key: null, car: true });

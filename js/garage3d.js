@@ -81,7 +81,7 @@ const Garage3D = (function () {
      on only after the next frame; yield 2: waiting (the graphics card, a worker), asked again a few ms later. With the clock held by the
      tests (__garage.hold) and in a frame not drawn everything is done at once ---------------- */
   const WK = { jobs: [], on: false, sync: false, still: false };
-  const held = () => WK.still || !!(window.__garage && window.__garage.hold), touching = () => !!user.drag || Math.abs(user.vy) > 0.2;
+  const held = () => WK.still || !!(window.__garage && window.__garage.hold), touching = () => !!user.drag || Math.abs(user.vy) > 0.2;   // (touching: the finger turning the car, or the car still turning on from it)
   function runAll(g) { const o = WK.sync; WK.sync = true; try { let r = g.next(); while (!r.done) r = g.next(); return r.value; } finally { WK.sync = o; } }
   function work(g, rank, then) {
     const j = { rank, at: -1, t: 0, done: false, v: null, k: null }, off = () => { j.done = true; const i = WK.jobs.indexOf(j); if (i >= 0) WK.jobs.splice(i, 1); };
@@ -2888,7 +2888,7 @@ const Garage3D = (function () {
   }
   function drawBig(t) {
     if (!big) return; const cv = cur;
-    if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want) { big.want = k; big.at = t; }
+    if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want || touching()) { big.want = k; big.at = t; }
       else if (!big.F) { big.key = k; const q = runAll(bigTop(cv, { more: Array.from({ length: BIG.N }, (_, i) => bigTurn(i)) })); q.more = q.more.map(bigTint); big.F = bigMake(cv, q); }
       else if (t - big.at > 0.6 && !big.job && !touching()) { const j = work(bigG(cv), 3, (F) => { big.job = null; big.key = k; if (F) big.F = F; }); if (!j.done) { j.k = k; big.job = j; } } } }   // (made once the car on the table stays a moment)
     const g = big.g, F = big.F, C = BIG.C;
@@ -5213,12 +5213,13 @@ const Garage3D = (function () {
     const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth);
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) { moved += 10; return; }   // (a second finger: no tap, and no zoom)
-      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.vy = 0; });
+      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.mv = false; user.vy = 0; });
     el.addEventListener('pointermove', (e) => {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) { user.vy = 0; return; }   // (a pinch: the camera stays where it is)
       if (e.pointerId !== id) return;
       const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx) + Math.abs(e.clientY - lastY); lastY = e.clientY;   // (a drag up or down is no tap either)
+      if (moved >= 8) user.mv = true;   // (the car truly turned, no tap: only now may the resolution go down, adrStep)
       user.yaw -= dx * k(); user.vy = -dx * k() * 60 * 0.5; tm = performance.now();
     });
     // (let go: it swings on as it was flicked; held still first (no moves for a while), it stays; a pinch over: the finger left turns on)
@@ -9525,7 +9526,7 @@ const Garage3D = (function () {
     fxScale(); sizePost();
   }
   function adrStep(gap) {
-    if (!(user.drag || Math.abs(user.vy) > 0.2) || ADR.off) { if (ADR.k < 1) adrSet(1); ADR.n = 0; ADR.sum = 0; return; }
+    if (!user.mv || !(user.drag || Math.abs(user.vy) > 0.2) || ADR.off) { if (ADR.k < 1) adrSet(1); ADR.n = 0; ADR.sum = 0; return; }
     if (!ADR.n && !ADR.sum && ADR.k === 1 && ADR.want + ADR.STEP < 1 - 1e-6) adrSet(Math.round((ADR.want + ADR.STEP) * 100) / 100);   // (a turn begun: from a step above the last one's)
     if (++ADR.n <= 0) return;
     ADR.sum += Math.min(gap, 0.1); if (ADR.n < ADR.N) return;
@@ -9949,7 +9950,7 @@ const Garage3D = (function () {
     get swapping() { return swapQ.length > 0 || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
-    get turning() { return !!user.drag || Math.abs(user.vy) > 0.2; },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
+    get turning() { return touching(); },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
     get idle() { return !WK.jobs.length && !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
