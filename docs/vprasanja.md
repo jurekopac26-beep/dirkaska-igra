@@ -678,6 +678,13 @@ Narisan je prod v izteku na zunanji strani ovinka 4 (levo, 1382–1434 m; OSM w8
 2. **Pesek desno pri 2410–2441 m** (OSM w1359423141, 18–44 m od osi, znotraj ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
 3. **Pesek levo pri 1292–1336 m** (OSM w1487574426, `natural=sand`, 21–32 m od osi, znotraj leve ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
 
+### `srednja-sencna-skatla` (23. 12. 2026, jure.kopac26, veja `popravek/srednja-obremenitev-2312`)
+Srednja kakovost grafike: kako velik kos sveta zajame senca sonca. Slike (katu 321 m; izreza katu in izoard 1877 m): `docs/slike/srednja-obremenitev/skatla-{a,b}.webp` in `skatla-{a,b}-izrez.webp`.
+- **A** ostane kot zdaj: stalen kvadrat 160 m (priporočeno).
+- **B** tesna škatla okoli vidnega dela, kot na nizki stopnji: sence segajo dlje v daljavo in so nekoliko ostrejše, daleč na pobočju so progaste. Spremeni se do 12 % slikovnih točk, oglišč je v povprečju samo še za okoli 2 % manj. V gibanju ni preverjeno.
+
+Krajša razdalja risanja rastlinja (320 → 240 m) prihrani do 6 %, a na medeu spremeni 176 točk slike; ni predlagana.
+
 ## Izoard: odločitve 23. 12. 2026
 Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (**B**), več dreves po BD TOPO (**B**), stavbe brez vira pri 4871–4923 m odstranjene (**A**): veja `dodelava/izoard-odgovori-2312`. Serpentina 1040–1200 m po državnem zemljevidu (**B**, spremeni vožnjo; kraka 17 m narazen namesto pravih 10,6 m, ker je cesta v igri široka 10 m; nove medalje in rekordi): veja `dodelava/izoard-serpentina-2312`. Vse štiri odločitve so izvedene.
 ### `savusavu-obala` (23. 12. 2026, po PR #2129, jure.kopac26) — **odločeno 23. 12.: B**

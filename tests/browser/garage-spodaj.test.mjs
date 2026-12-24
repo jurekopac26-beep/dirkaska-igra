@@ -23,8 +23,17 @@ try {
   await page.waitForTimeout(800);
   await page.evaluate(() => { const el = document.getElementById('g-guide'); for (let i = 0; i < 8 && el.classList.contains('on'); i++) el.querySelector('[data-guide]').click(); __garage.hold = true; });
   // (the animations to their end: the clock stepped half a second at a time while a show plays or waits)
-  const run = (on = page) => on.evaluate(async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await new Promise(r => setTimeout(r, 0)); } while (Garage3D.busy && t < 200); return t; });
-  const viewport = async (w, h, ms) => { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(ms); await page.evaluate(() => { __garage.advance(0.1); }); };
+  // (drawn: every advance leaves a whole picture for the graphics process to draw, and the software renderer draws slower than the page
+  // asks (20 pictures asked at once: the page's next frame 6.7 s later, 60: 16 s; K80, 23. 12. 2026). A click waits for the page's frames
+  // (Playwright's »stable«: requestAnimationFrame) at most 30 s, so what is still to be drawn is waited for here, where nothing is timed:
+  // reading one pixel back returns when all of it is drawn)
+  const run = (on = page) => on.evaluate(async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await new Promise(r => setTimeout(r, 0)); } while (Garage3D.busy && t < 200);
+    const gl = Garage3D.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return t; });
+  // (the phone turned: till the page itself has the new size and the garage's picture is fitted to it (its resize done), not a fixed
+  // wait: on a loaded machine the resize came after it, in the middle of the click that follows; asked by a timer, not by the page's frames)
+  const viewport = async (w, h) => { await page.setViewportSize({ width: w, height: h });
+    await page.waitForFunction(([w, h]) => { const cv = Garage3D.renderer.domElement, r = document.getElementById('g-stage').getBoundingClientRect(); return innerWidth === w && innerHeight === h && Math.abs(cv.width - r.width * Garage3D.renderer.getPixelRatio()) < 1.5 && Math.abs(cv.height - r.height * Garage3D.renderer.getPixelRatio()) < 1.5; }, [w, h], { polling: 50, timeout: 60000 });
+    await page.evaluate(() => { __garage.advance(0.1); const gl = Garage3D.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }); };
   const pick = async (id) => { await page.evaluate((id) => { if (__garage.S.car !== id) __garage.pickCar(id); }, id); await run(); await page.waitForFunction((id) => Garage3D.info && Garage3D.info.car === id && !Garage3D.swapping, id, { timeout: 60000 }); await run(); };
   // (where the camera is by the car: in the turntable's own space, the car's box is measured there)
   const st = (on = page) => on.evaluate(() => { const c = Garage3D.camera, d = c.getWorldDirection(new THREE.Vector3()), k = Garage3D._dbg.carBox(), r = Garage3D._dbg.rig, B = document.getElementById('g-pod'), q = B.getBoundingClientRect();
@@ -71,7 +80,7 @@ try {
     const leave = async (k, f) => { await page.click('#g-pod'); await run(); out['in_' + k] = seen(await st()); await f(); await page.waitForFunction(() => !Garage3D.under, null, { timeout: 30000 }); await run(); out[k] = await st(); };
     await leave('back', () => page.click('.g-foot .g-btn-back')); await leave('escape', () => page.keyboard.press('Escape')); await leave('phone', () => page.evaluate(() => { history.back(); }));
     T.check('the view from below: a tap under the car beside its parts opens no menu; left by the same button, the back button, Escape and the phone\'s Back: the car down, the camera where it was, the garage still there', out.tap.under && !out.tap.menu && home(out.button) && out.in_back && home(out.back) && out.in_escape && home(out.escape) && out.in_phone && home(out.phone) && /garaza\.html/.test(page.url()), JSON.stringify(out));
-    await viewport(915, 412, 100); await page.click('#g-pod'); await run(); const w = await st(); await viewport(412, 915, 100); await page.evaluate(() => { __garage.advance(0.1); }); const t = await st();
+    await viewport(915, 412); await page.click('#g-pod'); await run(); const w = await st(); await viewport(412, 915); await page.evaluate(() => { __garage.advance(0.1); }); const t = await st();
     await page.evaluate(() => { __garage.pickCar('raketa'); }); await run(); await page.waitForFunction(() => Garage3D.info.car === 'raketa' && !Garage3D.swapping, null, { timeout: 60000 }); await run(); const v = await st();
     T.check('the view from below lying down too, aimed again when the phone is turned; another car chosen: first out of it, then the swap', seen(w) && w.top && w.w >= 40 && seen(t) && v.car === 'raketa' && !v.under && v.lift < 0.001 && v.on === 'false' && v.cam[1] > 1, JSON.stringify({ w, t, v }));
   }
@@ -101,7 +110,7 @@ try {
     await leave('back', () => page.click('.g-foot .g-btn-back')); await leave('escape', () => page.keyboard.press('Escape')); await leave('phone', () => page.evaluate(() => { history.back(); }));
     T.check(`the KOLIBRI: the same plain view from below (the camera under it, no schematic view, no parts\' tags), its own modelled underside (${b.down} triangles facing down in the inner block), neither the plain plate nor the garage\'s bottom; a tap beside its parts opens no menu`,
       homeK(k0) && seenK(u) && b.marks === 0 && b.own === true && b.plate === false && !b.dno && b.N > b.outerN && b.down >= 20 && out.tap.under && !out.tap.menu && out.tap.kind !== 'und', JSON.stringify({ k0, u, b, tap: out.tap }));
-    T.check('the KOLIBRI: left by the button, the back button, Escape and the phone\'s Back: the car down, the camera where it was, the garage still there', homeK(out.button) && out.in_back && homeK(out.back) && out.in_escape && homeK(out.escape) && out.in_phone && homeK(out.phone) && /garaza\.html/.test(page.url()), JSON.stringify(out));
+    T.check('the KOLIBRI: left by the button, the back button, Escape and the phone\'s Back: the car down, the camera where it was, the garage still there', homeK(out.button) && out.in_back && homeK(out.back) && out.in_escape && homeK(out.escape) && out.in_phone && homeK(out.phone) && /garaza\.html/.test(page.url()), JSON.stringify({ home: k0.rig, url: page.url(), out }));
   }
 
   // 3. a car whose model has no bottom of its own keeps the plain plate (ownBottom false), one with it does not: every vehicle whose
