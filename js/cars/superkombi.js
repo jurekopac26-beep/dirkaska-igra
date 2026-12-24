@@ -190,8 +190,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }, { hinge: [[2.2, 0.3, -0.8], [2.2, 0.3, 0.8]] });
         K.part('hood', () => K.deli('hauba', () => {}));                                            // (the garage's bonnet: mounts.hauba)
         for (const z of [-0.42, 0.28]) K.bar([1.34, 1.04, z - 0.3], [1.31, 1.06, z + 0.3], 0.01, B, { n: 4, part: 'wiperFront' });   // the wipers
-        for (const sd of [-1, 1]) K.rect(1.092, 0.67, sd * 0.81025, 0.0995, 0.64, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to 15 mm short of the skin, their feet above the skin's lower edge: with a door open nothing shows past the dashboard; behind the closed door's card)
-        for (const sd of [-1, 1]) { K.rect(0.955, 0.5, sd * 0.843, 0.034, 0.34, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the kick panels under the dashboard's ends, over the arches' flares where they come in through the skin; 15 mm short of the skin themselves)
+        for (const sd of [-1, 1]) K.rect(1.092, 0.67, sd * 0.81025, 0.0995, 0.64, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the doors' pillars, from the dashboard's ends out to 40 mm short of the skin (nearer, they show through the hairline joints of the skin's panels), their feet above the skin's lower edge: with a door open nothing shows past the dashboard; behind the closed door's card)
+        for (const sd of [-1, 1]) { K.rect(0.955, 0.5, sd * 0.843, 0.034, 0.34, [0.1, 0.1, 0.11], { dir: '-x', part: 'body' });   // (the kick panels under the dashboard's ends, over the arches' flares where they come in through the skin; 40 mm short of the skin (nearer, they show through the hairline joints of the skin's panels) themselves)
           K.rect(1.0235, 0.5, sd * 0.826, 0.137, 0.34, [0.1, 0.1, 0.11], { dir: sd < 0 ? 'z' : '-z', part: 'body' }); }
         K.hinge('hood', [1.31, 1.02, -0.7], [1.31, 1.02, 0.7]);
         // ---- the tail: the tail lamps up the corner posts (they stay on the body when the tailgate goes), a black band across the

@@ -289,7 +289,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           onBand([[[[-1.895, 0.12], [-1.895, 0.98], [-1.84, 0.92], [-1.76, 0.78], [-1.69, 0.64], [-1.65, 0.55], [-1.69, 0.45], [-1.76, 0.31], [-1.84, 0.16]], B, 0.006],
             [[[-1.895, 0.2], [-1.895, 0.92], [-1.84, 0.86], [-1.76, 0.74], [-1.7, 0.62], [-1.67, 0.55], [-1.7, 0.48], [-1.76, 0.36], [-1.84, 0.24]], zn ? [0.12, 0.05, 0.055] : LENS, 0.01]], sd, [-0.4, 0.3, sd * 0.85], LO(sd)); } });
         K.rect(fX(0.79) - 0.004, 0.79, 0, 0.6, 0.05, B, { dir: '-x', part: 'body' });          // the garnish
-        K.face([[-0.79, 0.43], [0.79, 0.43], [0.79, 0.88], [0.76, 0.915], [0.69, 0.945], [-0.69, 0.945], [-0.76, 0.915], [-0.79, 0.88]].map(q => [-0.85, q[1], q[0]]), [0.1, 0.1, 0.11], { part: 'body' });   // (the back of the bulkhead behind the seats: with the boot lid up no cockpit through it; its outline 15 mm and more inside the skin's section there: none of it out past the quarters or the deck)
+        K.face([[-0.79, 0.43], [0.79, 0.43], [0.79, 0.88], [0.76, 0.915], [0.69, 0.945], [-0.69, 0.945], [-0.76, 0.915], [-0.79, 0.88]].map(q => [-0.85, q[1], q[0]]), [0.1, 0.1, 0.11], { part: 'body' });   // (the back of the bulkhead behind the seats: with the boot lid up no cockpit through it; its outline 40 mm and more inside the skin's section there: none of it out past the quarters or the deck)
         K.hinge('trunk', [-0.86, 1.02, -0.6], [-0.86, 1.02, 0.6]);
         K.part('trunk', () => K.deli('krilo', () => {}));   // (the garage's wing on the deck's trailing edge: mounts.krilo; none stock)
         K.part('trunk', () => { K.deli('prtljaznik', () => {}); K.deli('antena', () => {}); });   // (the garage's lid and aerials on the deck: mounts.prtljaznik, antena; none stock)
