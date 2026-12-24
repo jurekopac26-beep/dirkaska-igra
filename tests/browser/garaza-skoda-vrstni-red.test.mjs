@@ -6,6 +6,9 @@
 //     same knocks (so the check sees the order), and the car is still drawn
 //  2. the state laid on the same car twice (the garage does, when the detailed model loads), then taken off: as once, as before
 //  3. the next race with the unrepaired car (skodaOf): its order after the old one's, no part and no roof step twice; bad entries out
+//  4. every zone battered to just under the first of its parts coming loose, then to it: the garage hangs open the parts the race did, no
+//     others, and its body is the race's within 2 cm (rounded in the record, the zone just under it hung a mirror or a door open there only:
+//     tests/browser/garaza-skoda-vozila*.test.mjs, some runs only)
 //   node tests/browser/garaza-skoda-vrstni-red.test.mjs
 // @run 120 s
 // @run with ^js\/garaza-detajl\/|^js\/(game|render)\.js$
@@ -40,6 +43,24 @@ try {
   T.check('2. the state laid on twice as once; taken off: the car as before', r.dvakrat >= 0 && r.dvakrat < 1e-4 && r.nazaj >= 0 && r.nazaj < 1e-4, s({ twice: r.dvakrat, off: r.nazaj }));
   T.check('3. the next race, unrepaired: the old order first, only the new parts and roof steps after it', s(r.zdr) === s([[1, 'splitter', 1], [2, '#streha', 0], [3, '#streha', 3], [4, 'bumperR', 2]]) && r.zn === 4, s(r.zdr));
   T.check('3. one race: its own order, the bad entries out; a knock left out (over 96): the order moved with it', s(r.sam) === s([[0, 'splitter', 1], [1, '#streha', 0], [2, '#streha', 3], [3, 'bumperR', 2]]) && r.vn === 96 && s(r.veliko) === s([[0, 'a', 0], [96, 'b', 0]]), s([r.sam, r.veliko]));
+  for (const id of ['kamen', 'zlatica', 'zrcalni']) {
+    const q = await page.evaluate(async (id) => {
+      const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === id), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array), SC = Render.setShowCar;
+      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); await raf(); const P = g.race.player; if (P.m.id !== id) return { err: P.m.id };
+      const v = Render.viewOf(P), a0 = pos(v), PT = Core.partsOf(M), rn = v.body.geometry.userData.ranges, meja = [9, 9, 9, 9], visi = (v) => Object.keys(v.kit.ajar).sort().join();
+      for (const n in PT) { const q = PT[n]; if (q.th != null && q.wh == null && !q.spare && rn[n] && !Core.maskHeld(P, n, q)) meja[q.z] = Math.min(meja[q.z], 0.6 * q.th); }
+      const out = { meja };
+      for (const [ime, manj] of [['pod', 0.0003], ['na', 0]]) {
+        for (let z = 0; z < 4; z++) if (meja[z] < 1) P.dz[z] = meja[z] - manj;
+        P.dmg = 0.3; P.dents.push({ lx: M.len * 0.4, lz: 0, amt: 0.3 }); await raf(); await raf();
+        const a1 = pos(v), d = JSON.parse(JSON.stringify(g.skodaOf(P, null, Render.stanjeOf(P)).dirka)); SC(M, 0, 1, null); const w0 = pos(SC.car); SC(M, 0, 1, null, d); const w = SC.car, w1 = pos(w);
+        let mx = a0.length === w0.length ? 0 : -1, velik = 0; for (let i = 0; i < a0.length && mx >= 0; i++) { mx = Math.max(mx, Math.abs((w1[i] - w0[i]) - (a1[i] - a0[i]))); velik = Math.max(velik, Math.abs(a1[i] - a0[i])); }
+        out[ime] = { dirka: visi(v), garaza: visi(w), mx, velik }; }
+      return out;
+    }, id);
+    T.check('4. ' + id + ': just under the limit no part hangs open, in the race nor in the garage; body within 2 cm', !!q.pod && q.pod.dirka === '' && q.pod.garaza === '' && q.pod.velik > 0.01 && q.pod.mx >= 0 && q.pod.mx < 0.02, s(q.err || q.pod));
+    T.check('4. ' + id + ': at the limit the same parts hang open in both; body within 2 cm', !!q.na && q.na.dirka !== '' && q.na.garaza === q.na.dirka && q.na.mx >= 0 && q.na.mx < 0.02, s(q.err || q.na));
+  }
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
