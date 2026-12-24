@@ -2,7 +2,7 @@
 
 Skupni dogovor in elementi: [`docs/deli.md`](../deli.md), razdelek »Stare karoserije (K110)«. FORMULA ORKAN nima kita (`formulaGeometry` v `js/render.js`); nosilci so v `js/deli/stara.js`, dele riše samo garaža (`Render.oldDeli`). Dirka in serijski avto sta kot prej. Sliki: `docs/slike/garaza/k110/formula-pred.webp`, `formula-po.webp`.
 
-- **Nosilci (11 od 38):** `antena` (na nosu pred kokpitom), `crte` (vrh školjke pred kokpitom, boki stranskih zabojev), `nalepke` (stranska zaboja, vrh školjke), `filter_zraka`, `akumulator`, `turbo`, `cip`, `vzmeti`, `amortizerji`, `stabilizatorji` `zavore` (`filter_zraka`, `turbo` in `cip` pod karoserijo: učinek in ključ).
+- **Nosilci (11 od 38):** `antena` (na nosu pred kokpitom), `crte` (vrh školjke pred kokpitom, boki stranskih zabojev), `nalepke` (stranska zaboja, vrh školjke), `filter_zraka`, `akumulator`, `turbo`, `cip`, `vzmeti`, `amortizerji`, `stabilizatorji`, `zavore`. Pod karoserijo je samo `turbo`; `filter_zraka` (v ohišju za voznikovo glavo, pokrov snet) in `cip` (odprta loputa desnega bočnega zaboja) sta od zunaj vidna (B799).
 - **Vidni na karoseriji (B775):** `vzmeti` in `amortizerji` (vzmetni nosilci ob vseh štirih kolesih), `stabilizatorji` (drog spredaj in zadaj), `akumulator` (v odprti servisni loputi na nosu, pred voznikovimi nogami), `zavore` (diski s čeljustmi na vseh štirih kolesih: disk se vrti s kolesom, čeljust miruje; `Render.oldBrakeFit`). Serijski avto teh mrež nima; SERIJSKO jih odstrani.
 - **Brez nosilca, ker dirkalnik z odprtimi kolesi tega nima:**
   - `krilo`, `aero`, `hauba`, `ogledala`: sprednje in zadnje krilo z gibljivo loputo, dno z difuzorjem, nos, pokrov motorja s plavutjo in ogledali na nosilcih so serijski deli; drugega krila ni (`WINGED`).

@@ -13,6 +13,7 @@
    vzmeti seat: the coils' foot, a number or [front, rear] (K.rw + 0.04 if not given; a high body over low arms, GOZDAR's: on the arm, on the axle);
    stabilizatorji floor: the height of the floor under the bars, a number or [front, rear], K.rw - 0.06 if not given;
    stabilizatorji at: [[x, y, half], [x, y, half]] (front, rear) a kart's bars between the frame's tubes instead; filter_zraka to: [x, y, z] the intake's end,
+   far: how far ahead of the place the cold air kit's cone (10) stands, 0.3 if not given;
    twin: [dz1, dz2] the twin cones' (7) places across, from z;
    vzmeti, amortizerji ends, stabilizatorji roll, hatch: the old bodies' parts in sight (below, js/deli/stara.js);
    dim_gum w: the rear tyre's width, its inner wall the band's place (none: look.wheels.w; MRAVLJA's wider rear tyres)) */
@@ -27,7 +28,7 @@
 
   // ================================================================ filter_zraka: in its box, a cone on a pipe, a carbon airbox
   function filter_zraka(K, n, m) {
-    const { x, y } = m, P = [WHT, RED, GRN, BLU][n - 1], to = m.to;
+    const { x, y } = m, P = [WHT, RED, GRN, BLU][n - 1], to = m.to, far = m.far || 0.3;
     // a box w wide: its outer side where the stock drum's is (r 0.085: on the inner wing, not through it into the wheel well)
     const zb = (w) => Math.sign(m.z) * (Math.abs(m.z) + 0.08 - w / 2), z = m.z;
     // to: [x, y, z] where the intake ends on this engine (none: towards the engine's top, as ever): every option's duct ends there, the
@@ -42,7 +43,8 @@
       case 6: cone(x, z, RED, 1); duct(z, AL); break;
       case 7: { const [d1, d2] = m.twin || [-0.06, 0.08], zm = m.twin ? z + (d1 + d2) / 2 : z + 0.01; cone(x, z + d1, RED, 0.8); cone(x, z + d2, RED, 0.8); box(K, x + 0.14, y + 0.055, zm, 0.05, 0.09, 0.26, AL); duct(zm, AL); break; }   // (both into one plenum)
       case 8: cone(x, z, BLU, 1); K.box(x - 0.03, y, z + 0.11, 0.24, 0.2, 0.01, 0, AL, AL, false, IN); duct(z, AL); break;
-      case 9: case 10: cone(n === 10 ? x + 0.3 : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 && to ? x + 0.44 : 0); break;
+      case 9: case 10: if (n === 9 && m.out) cyl(K, [x + 0.05, y + 0.1, z], [x + 0.09, y + 0.1, z], 0.046, BLK);   // (in sight: the intake kit's rubber sleeve)
+        cone(n === 10 ? x + far : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 && to ? x + far + 0.14 : 0); break;
       case 11: box(K, x, y, zb(0.2), 0.26, 0.12, 0.2, AL); if (to) pipe(zb(0.2), 0.12, 0.2, 0.035, AL); else cyl(K, [x + 0.13, y + 0.06, zb(0.2)], [x + 0.3, y + 0.08, z * 0.4], 0.035, AL); break;
       case 12: box(K, x, y, zb(0.24), 0.32, 0.15, 0.24, BLK); if (to) pipe(zb(0.24), 0.15, 0.24, 0.04, BLK); else cyl(K, [x + 0.16, y + 0.08, zb(0.24)], [x + 0.32, y + 0.08, z * 0.4], 0.04, BLK); break;
       case 13: cone(x, z, RED, 1); duct(z, CF, 0.04); break;
@@ -60,6 +62,9 @@
     if (n >= 10 && n <= 12) box(K, x, y + 0.04, z, 0.05, 0.006, 0.03, n === 11 ? GRN : BLU);
     cyl(K, [x + (big ? 0.08 : 0.04), y + 0.015, z], [x + 0.2, y + 0.04, z - 0.1], 0.01, BLK, { n: 4 });   // (its lead to the engine)
     if (n >= 14) for (const dz of [-0.03, 0, 0.03]) cyl(K, [x - 0.08, y + 0.02, z + dz], [x - 0.25, y - 0.05, z + dz * 2], 0.008, n === 14 ? RED : BLU, { n: 4 });   // (a new loom)
+    // (in sight, m.out: each its own label, by its kind, and its plugs)
+    if (m.out) { const top = y + (big ? 0.04 : 0.03), h = big ? 0.06 : 0.03; K.box(x + h * 0.6, top, z, 0.02, 0.004, h, 0, [WHT, YEL, GRN, ORA][(n - 1) >> 2], [WHT, YEL, GRN, ORA][(n - 1) >> 2], false, IN);
+      for (let i = 0; i <= (n - 1) % 4; i++) box(K, x - h * 0.9, top, z + (i - 1.5) * h * 0.42, 0.018, 0.012, h * 0.24, DK); }
     if (n === 15) cyl(K, [x, y + 0.04, z + 0.05], [x, y + 0.14, z + 0.05], 0.004, BLK, { n: 4 });   // (the telemetry's aerial)
   }
   // ================================================================ turbo: the snail (the compressor and the turbine), the intercooler's pipe
@@ -160,8 +165,8 @@
   // out: the mount's part of the outer shell (a car whose engine stands bare, no bay to hide it in: HROŠČ's flat four): the option drawn
   // in it, in sight on the whole car; none: in the inner block, as ever
   const outer = (b) => (K, n, m, M) => { if (!m.out) return b(K, n, m, M); IN = {}; try { K.part(m.out, () => { if (m.hatch) hatch(K, m.hatch); b(K, n, m, M); }); } finally { IN = IN0; } };
-  // hatch: { x: [x0, x1], w: half width, z: its middle, y0, y1: the skin at x0, x1 }: the body's service hatch open under the part (dark, a thin bright edge)
-  const hatch = (K, H) => { const zc = H.z || 0, q = (e, up, col) => { const P = [[H.x[0] - e, H.y0 + up], [H.x[1] + e, H.y1 + up]]; for (const zs of H.z ? [-1, 1] : [1]) K.face([[P[0][0], P[0][1], zs * zc - H.w - e], [P[0][0], P[0][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc - H.w - e]], col); };
+  // hatch: { x: [x0, x1], w: half width, z: its middle (both sides; one: that side alone), y0, y1: the skin at x0, x1 }: the body's service hatch open under the part (dark, a thin bright edge)
+  const hatch = (K, H) => { const zc = H.z || 0, q = (e, up, col) => { const P = [[H.x[0] - e, H.y0 + up], [H.x[1] + e, H.y1 + up]]; for (const zs of H.z && !H.one ? [-1, 1] : [1]) K.face([[P[0][0], P[0][1], zs * zc - H.w - e], [P[0][0], P[0][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc + H.w + e], [P[1][0], P[1][1], zs * zc - H.w - e]], col); };
     q(0.012, 0.004, AL); q(0, 0.006, [0.05, 0.05, 0.055]); };
   for (const [id, b] of [['filter_zraka', filter_zraka], ['cip', cip], ['turbo', turbo], ['akumulator', akumulator], ['vzmeti', vzmeti], ['amortizerji', amortizerji], ['stabilizatorji', stabilizatorji], ['dim_gum', dim_gum]]) DELI.add(id, outer(b));
 })();

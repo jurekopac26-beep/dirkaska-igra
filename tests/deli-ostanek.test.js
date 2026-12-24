@@ -3,7 +3,7 @@
  * 16 options another one, none without it.
  *   1. BURJA R7, VIHAR V8, STRELA EV: the wheels' parts turn the four wheels out like the kits' (Render.oldWheelFit), within the car's width
  *   2. STRELA EV: the exhaust's place has the drive's cooling outlets (docs/deli/ev.md)
- *   3. SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers and the anti-roll bars in the outer layer
+ *   3. SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the air filter, the chip, the battery, the springs, the dampers and the anti-roll bars in the outer layer
  *   4. the same three: the brakes on every wheel (Render.oldBrakeFit), the discs turning with it, the calipers still; none on the stock car
  * That they are seen on the car (pictures): tests/browser/garaza-ostanek-deli.test.mjs
  * node tests/deli-ostanek.test.js
@@ -28,7 +28,7 @@ for (const id of ['rally', 'muscle', 'ev']) { const M = model(id);
 { const M = model('ev'); all16('ev: the exhaust\'s place: the cooling outlets, every option its own', (k) => { const r = R.oldMountDeli(M, { auspuh: k }, 0xc0392b); return r ? sign([r.geo]) : ''; }); }
 
 for (const id of ['truck', 'lm', 'formula']) { const M = model(id);
-  for (const el of ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji']) { let most = 0;   // (their ceilings: tests/deli-stara.test.js)
+  for (const el of ['filter_zraka', 'cip', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji']) { let most = 0;   // (their ceilings: tests/deli-stara.test.js)
     all16(`${id}: ${el}: in the outer layer, every option its own`, (k) => { const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true); if (!r || !r.geo) return ''; most = Math.max(most, r.geo.attributes.position.count / 3); return sign([r.geo]); }, () => `most ${most} triangles`); }
   // (the wheels as built: two in front, the rear ones too or in the body)
   const car = () => { const r = id === 'truck' ? 0.46 : 0.35, wh = (x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.36, 16).rotateX(Math.PI / 2)); m.position.set(x, r, z); return m; }, body = new THREE.Mesh(new THREE.BufferGeometry());

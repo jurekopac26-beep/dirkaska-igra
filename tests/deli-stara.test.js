@@ -18,7 +18,7 @@ const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
 const STARA = { formula: 11, lm: 17, truck: 28 };   // (elements with a mount: docs/deli/<id>.md)
-const HIDDEN = ['filter_zraka', 'cip', 'turbo'];
+const HIDDEN = ['turbo'];
 const KOLESA = ['zavore'];   // (on the wheels, Render.oldBrakeFit: tests/deli-ostanek.test.js)
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 // (B775: four coilovers in sight, each coil and body a tube of its own)

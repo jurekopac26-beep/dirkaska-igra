@@ -47,8 +47,10 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     crte: { z: [0.2, 0.44], x: [[1.1, 2.5], [-0.72, 0.16]], dy: 0.5, up: 0.002 },
     nalepke: { side: [[-0.6, 0.6], [-2.4, -2.0]], y: [0.9, 1.2], hood: { x: [1.2, 2.0], z: [0.6, 0.9] }, roof: { x: [-0.6, 0.1] }, up: 0.002 },
     zamasek: { x: -1.0, y: 1.08, z: 1.012, r: 0.05 },
-    // (js/deli/skriti.js) under the bonnet: unseen on the whole car, the garage shows the part alone as it is fitted
-    filter_zraka: { x: 2.0, y: 0.92, z: 0.6 }, turbo: { x: 1.7, y: 0.9, z: 0.5 }, cip: { x: 1.2, y: 1.0, z: 0.3 },
+    // (js/deli/skriti.js) the turbo under the bonnet: unseen on the whole car, the garage shows the part alone as it is fitted; the air
+    // cleaner and the engine's computer up in the bed behind the cab, out of the dust and the water, as on desert race trucks: the
+    // filter's pipe goes through the cab's back wall
+    turbo: { x: 1.7, y: 0.9, z: 0.5 }, filter_zraka: { x: -1.06, y: 1.243, z: 0.56, to: [-0.82, 1.36, 0.5], far: -0.2, out: 'body' }, cip: { x: -1.02, y: 1.243, z: 0.24, out: 'body' },
     // in sight, as on a trophy truck: the rear coilovers through the open bed's floor, leaning forward to the cage, the front ones over the
     // axle in the arches; the anti-roll bar across the bed's tail, the battery strapped to the bed's floor beside the spare wheel
     akumulator: { x: -1.08, y: 1.243, z: -0.6, out: 'body' },
@@ -72,7 +74,10 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     crte: { z: [0.1, 0.24], x: [[-0.43, 0.2], [1.32, 2.18]], w: 0.26, fit: true, dy: -0.3, sx: [-0.45, 0.22] },
     nalepke: { side: [[-0.4, 0.2]], y: [0.2, 0.48], hood: { x: [1.4, 2.1], z: [0.04, 0.24] }, roof: { x: [-0.4, 0.18] } },
     zamasek: { x: -0.52, y: 0.42, z: 0.982, r: 0.045 },
-    filter_zraka: { x: -0.9, y: 0.8, z: 0 }, turbo: { x: -1.6, y: 0.5, z: 0.3 }, cip: { x: 0.4, y: 0.4, z: 0.3 },
+    turbo: { x: -1.6, y: 0.5, z: 0.3 },
+    // in sight: the engine cover's hatch behind the roof's intake open over the air filter, the right pontoon's over the computer
+    filter_zraka: { x: -0.85, y: 0.9, z: 0.0001, to: [-0.42, 1.045, 0], far: 0.24, out: 'body', hatch: { x: [-1.0, -0.44], w: 0.13, y0: 0.889, y1: 1.051 } },
+    cip: { x: 0.34, y: 0.592, z: 0.75, out: 'body', hatch: { x: [0.2, 0.56], w: 0.085, z: 0.75, one: true, y0: 0.609, y1: 0.596 } },
     // in sight: the nose's service hatch ahead of the windscreen open over the front coilovers, the anti-roll bar and the battery
     // (the rear ones stay under the closed engine cover)
     akumulator: { x: 1.45, y: 0.425, z: 0.0001, out: 'body', hatch: { x: [1.33, 1.57], w: 0.1, y0: 0.54, y1: 0.506 } },
@@ -92,7 +97,10 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     antena: { x: 1.3, z: 0, fin: [1.1, 0], front: [1.6, 0], whip: 1.0, y: 0.57, part: 'body' },
     crte: { z: [0.05, 0.13], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },
-    filter_zraka: { x: -0.75, y: 0.8, z: 0 }, turbo: { x: -1.6, y: 0.35, z: 0 }, cip: { x: -0.5, y: 0.3, z: 0.25 },
+    turbo: { x: -1.6, y: 0.35, z: 0 },
+    // in sight: the air filter in the airbox behind the driver's head, its lid off; the computer in the right sidepod's open hatch
+    filter_zraka: { x: -0.78, y: 0.89, z: 0.0001, to: [-0.62, 0.92, 0], far: -0.06, out: 'body' },
+    cip: { x: 0.08, y: 0.505, z: 0.45, out: 'body', hatch: { x: [-0.02, 0.3], w: 0.075, z: 0.45, one: true, y0: 0.511, y1: 0.527 } },
     // in sight: the coilovers between the wishbones, the anti-roll bars over the nose and the gearbox, the battery in the nose's open hatch ahead of the driver's feet
     akumulator: { x: 1.42, y: 0.475, z: 0.0001, out: 'body', hatch: { x: [1.31, 1.53], w: 0.09, y0: 0.572, y1: 0.562 } },
     vzmeti: { ends: FORMULA_D, out: 'body' }, amortizerji: { ends: FORMULA_D, out: 'body' },
