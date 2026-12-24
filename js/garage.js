@@ -125,10 +125,37 @@
   // not): the mockup's profiles show it on any car, the real one on a car not bought (its own cars: the career's record); Popravi and
   // Pranje take it off again (vidOut, with each save)
   const VKEY = 'tdgp-skoda', vidRead = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
-  const vidIn = (d, all) => { const V = vidRead(); for (const id of ORDER) { const k = d.cars[id]; if (k && (all || !k.own) && V[id] && typeof V[id] === 'object') k.skoda = V[id]; } return d; };
-  function vidOut() { const V = vidRead(); let n = 0; for (const id of ORDER) { const k = S.cars[id]; if (!V[id]) continue; if (!k.skoda) { delete V[id]; n++; } else if (S.mode !== 'game' || !k.own) { if (V[id] !== k.skoda && JSON.stringify(V[id]) !== JSON.stringify(k.skoda)) { V[id] = k.skoda; n++; } } }
+  const skodaIz = (s) => typeof Shramba !== 'undefined' ? Shramba.skodaCista(s) : null;   // (a record as read, safe to draw)
+  const vidIn = (d, all) => { const V = vidRead(); for (const id of ORDER) { const k = d.cars[id]; if (k && (all || !k.own) && skodaIz(V[id])) k.skoda = skodaIz(V[id]); } return d; };
+  function vidOut() { const V = vidRead(); let n = 0; for (const id of ORDER) { const k = S.cars[id]; if (!V[id] || k.kar) continue; if (!k.skoda) { delete V[id]; n++; } else if (S.mode !== 'game' || !k.own) { if (V[id] !== k.skoda && JSON.stringify(V[id]) !== JSON.stringify(k.skoda)) { V[id] = k.skoda; n++; } } }
     if (n) keepItem(VKEY, JSON.stringify(V)); }
-  function profile(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
+  // a test profile with the career ON: the career's cars wear the career's damage here too (its cond, wreck and last race's record), as the
+  // menu shows them and the race drives them; Popravi and SERVIS repair them in the career, for the career's price and from its coins
+  // (karOut). kar: the profile's own state of the car, kept for save(); the career off: nothing of it, the profile's own damage alone
+  function karIn(d) {
+    const c = careerRead(); if (!c.on || !Array.isArray(c.cars)) return d;
+    const gc = c.garage && c.garage.cars && typeof c.garage.cars === 'object' ? c.garage.cars : {}, sk = c.skoda && typeof c.skoda === 'object' ? c.skoda : {};
+    for (const id of new Set(c.cars.map(heirId))) { const k = d.cars[id], g = gc[id] && typeof gc[id] === 'object' ? gc[id] : {}; if (!k) continue;
+      k.kar = { cond: k.cond, wreck: k.wreck || null }; k.cond = { clean: 1, body: 1, engine: 1 };
+      for (const q in k.cond) if (g.cond && Number.isFinite(g.cond[q])) k.cond[q] = Math.min(1, Math.max(0, g.cond[q]));
+      if (g.wreck && typeof g.wreck === 'object') k.wreck = g.wreck; else delete k.wreck;
+      const s = skodaIz(sk[id]); if (s) k.skoda = s; else delete k.skoda; }
+    return d;
+  }
+  // and the repair back into the career (p: its price): the coins, the car's cond, wreck and record; the look's record with it (tdgp-skoda), so
+  // that the garage, the menu and the race all have it repaired. Nothing else of the career changes
+  function karOut(id, p) {
+    const k = S.cars[id], c = careerRead(), g = c.garage && c.garage.cars && c.garage.cars[id]; if (!k || !k.kar) return;
+    if (p > 0) c.money = Math.max(0, Math.round(c.money) - p);
+    if (g && typeof g === 'object') { g.cond = Object.assign({}, k.cond); if (k.wreck) g.wreck = k.wreck; else delete g.wreck; }
+    const sk = c.skoda && typeof c.skoda === 'object' ? c.skoda : {}, V = vidRead(); if (k.skoda) sk[id] = V[id] = k.skoda; else { delete sk[id]; delete V[id]; }
+    if (Object.keys(sk).length) c.skoda = sk; else delete c.skoda;
+    keepItem(CKEY, JSON.stringify(c)); keepItem(VKEY, JSON.stringify(V));
+  }
+  const imam = (c) => c.own || !!c.kar;   // (a car to service: the profile's own, or the career's)
+  const denarZa = (c) => { if (!c.kar) return S.money; const m = careerRead().money; return Number.isFinite(m) ? Math.max(0, Math.floor(m)) : 0; };   // (whose coins pay its service)
+  const profile = (mode) => karIn(profil0(mode));
+  function profil0(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
     const S = { v: 2, mode, money: 11500, car: 'levs', cars: {}, rent: null, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
     for (const id of ORDER) S.cars[id] = carNew(id, id === 'levs');
     S.cars.levs.cond = { clean: 0.35, body: 0.6, engine: 0.42 };
@@ -159,20 +186,20 @@
     // (the test money in the address, js/denar.js: the real profile, to show it)
     if (!s || s.v !== 2 || !s.g || s.mode === 'game' || (typeof Denar !== 'undefined' && Denar.set)) { const d = fromCareer(); if (s && s.v === 2) pageOwn(d, s); else if (s && s.lang === 'en') d.lang = 'en'; return d; }
     if (!s.cars || !s.mode) { const d = profile(s.mode || 'full'); if (s.lang === 'en') d.lang = 'en'; return d; }
-    const d = profile(s.mode);
+    const d = profil0(s.mode);
     const own = Object.keys(s.cars).filter(id => s.cars[id] && s.cars[id].own), owns = new Set(own.map(heirId)); Core.heirGarage({ cars: own, garage: { cars: s.cars } });   // (a retired model's: its heir's)
     for (const id of ORDER) { const c = s.cars[id], o = d.cars[id]; if (!c || typeof c !== 'object') continue; o.own = owns.has(id); carFrom(o, c); }
     d.money = Number.isFinite(s.money) ? Math.max(0, Math.round(s.money)) : d.money; d.car = ORDER.includes(heirId(s.car)) ? heirId(s.car) : d.car; pageOwn(d, s);
     if (d.mode === 'vet' && s.vm !== VET_V) d.money = Math.max(d.money, vetMoney());   // (a veteran saved before 9. 11. 2026: the new test money)
     if (!d.cars.levs.own) d.cars.levs.own = true;
     d.rent = rentFrom(s.rent, d); for (const id of ORDER) haveFitted(d.cars[id]);
-    return d;
+    return karIn(d);
   }
   // (saved with each car's parts as the game's contract has them: deli; the real profile's in the career, apex-garage only the page's own)
   function save() { try {
     vidOut();
     if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag })); return; }
-    const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; delete c.skoda; cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
+    const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; delete c.skoda; if (c.kar) { c.cond = c.kar.cond; if (c.kar.wreck) c.wreck = c.kar.wreck; else delete c.wreck; delete c.kar; } cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
 
   /* ---------------- the real profile: the career's (its coins, cars, upgrade levels) ---------------- */
   // (the career as saved; none yet: a new one, not started (on: false; the game starts it from here, js/game.js careerNew))
@@ -203,7 +230,7 @@
     const has = new Set((Array.isArray(c.cars) ? c.cars : []).map(heirId)); has.add(CAR0);
     const sk = c.skoda && typeof c.skoda === 'object' ? c.skoda : {};   // (the damage of the car's last races, for the garage to show: docs/garaza-detajl.md)
     for (const id of ORDER) { const k = d.cars[id] = carNew(id, has.has(id)); if (gc[id] && typeof gc[id] === 'object') carFrom(k, gc[id]); else if (k.own) k.color = S0color();
-      if (k.own && sk[id] && typeof sk[id] === 'object') k.skoda = sk[id];
+      if (k.own && skodaIz(sk[id])) k.skoda = skodaIz(sk[id]);
       if (!k.own) continue; const want = careerUpg(c, id);
       for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) k.parts = levelParts(k.parts, u, want[u]); }
     if (ORDER.includes(heirId(g.car))) d.car = heirId(g.car);
@@ -237,9 +264,9 @@
   const stripeOf = (c) => c.stripe === false ? false : c.sc >= 0 && COLORS[c.sc] ? COLORS[c.sc][0] : true;   // (the stripes as render.js kitRecolour takes them: off, the garage's colour, or auto)
   const numOf = (id) => S.cars[id].num || model(id).num || 1;
   const GO = () => typeof GarazaOsnova !== 'undefined' ? GarazaOsnova : null;
-  const skodaJe = (c) => !!((c.own && c.wreck) || (c.skoda && !(GO() && GO().prazen(c.skoda))));   // (damage to repair, on a car not bought too; a snapshot of dirt alone is washed, not repaired)
+  const skodaJe = (c) => !!((imam(c) && c.wreck) || (c.skoda && !(GO() && GO().prazen(c.skoda))));   // (damage to repair, on a car not bought too; a snapshot of dirt alone is washed, not repaired)
   // (the race's dirt alone on a car the service has no wash for (not bought, or a trial profile's, clean by its own state): Pranje from the car's view, free; the player's own is washed by the service: after Popravi its dirt stays, no button)
-  const umazanJe = (c) => { const d = GO() && c.skoda && GO().prazen(c.skoda) ? GO().dirkaOf(c.skoda) : null; return !!d && d.k >= 0.005 && !(c.own && (S.mode === 'game' || svcCost(c, ['clean']).list.length)); };
+  const umazanJe = (c) => { const d = GO() && c.skoda && GO().prazen(c.skoda) ? GO().dirkaOf(c.skoda) : null; return !!d && d.k >= 0.005 && !c.kar && !(c.own && (S.mode === 'game' || svcCost(c, ['clean']).list.length)); };
   const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), wreck: c.wreck || null, num: 0, skoda: c.skoda || null }; };
   // (the aero kits' RACE tab is locked till the SPORT kit or more is fitted)
   const raceLocked = (c) => { const p = c.parts.aero; return !p || (p[0] < 1 || (p[0] === 1 && p[1] < 2)); };
@@ -376,7 +403,7 @@
     $('g-sub').textContent = own ? '' : rented ? tr('NAJET ZA ENO DIRKO') : locked(S.car) ? tr('V POLNI IGRI') : eur(PRICE[S.car] || 0);
     // the go button: choose this car (the player's, or rented), buy it, or it comes with the full game; the RENT A CAR maquette's car
     // can be rented for one race too (its own button before it)
-    const pb = $('g-popravi'); if (pb) { const je = skodaJe(c), cena = je && c.own ? svcCost(c, ['body']).p : 0; pb.hidden = !je && !umazanJe(c); if (!pb.hidden) pb.innerHTML = esc(tr(je ? 'Popravi' : 'Pranje')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
+    const pb = $('g-popravi'); if (pb) { const je = skodaJe(c), cena = je && imam(c) ? svcCost(c, ['body']).p : 0; pb.hidden = !je && !umazanJe(c); if (!pb.hidden) pb.innerHTML = esc(tr(je ? 'Popravi' : 'Pranje')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
     const go = $('g-go'), rb = $('g-rent'), rentable = !own && !rented && !locked(S.car) && cab[1] === S.car; go.className = 'g-btn g-btn-go';
     rb.hidden = !rentable; rb.parentElement.classList.toggle('two', rentable);
     if (rentable) rb.innerHTML = esc(tr('Najemi')) + '<small>' + esc(eur(rentOf(S.car))) + '</small>';   // (two buttons: each its word over its price)
@@ -487,7 +514,7 @@
       html += '<div class="g-mh"><h3>' + esc(tr('Servis')) + '</h3><span>' + esc(tr('Stanje {0} %', Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100))) + '</span></div><div class="g-mg">' +
         GarageShop.SERVICE.map((q, i) => { const p = i < 3 ? ps[i] : all, done = !p; return '<button class="g-tl' + (m.sel[1] === i ? ' sel' : '') + (done ? ' fit' : '') + '" data-tile="0,' + i + '"><span class="pi">' + ICON.servis(i) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(i < 3 ? tr('Stanje {0} %', Math.round(c.cond[SRV[i].id] * 100)) : L2(q[1])) + '</small><i>' + (done ? '✓' : eur(p)) + '</i></div></button>'; }).join('') + '</div>';
       const p = m.sel[1] < 3 ? ps[m.sel[1]] : all; ok = !p; buy = ok ? tr('KOT NOV ✓') : tr('SERVIS · {0}', eur(p)); can = !ok;
-      if (!ok && p > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
+      if (!ok && p > denarZa(c)) note = tr('premalo denarja · imaš {0}', eur(denarZa(c)));
     } else if (D4[el]) {   // (P861: a light drawer's four kinds, no tabs; the tray out of the drawer)
       const E = EL[el], cur = c.parts[el] || null;
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + D4[el].map((q, k) => { const v = q[3] || null, st = !k;
@@ -568,8 +595,8 @@
   // buying the chosen option: paid, fitted, the menu closed; the car's upgrade played when one of its four levels changes, else a word
   // that it is done (the paint: the chamber; the service: the arms)
   function buyMenu() {
-    const m = menu, c = C(); if (!m) return; if (!c.own) { toast(tr('Najprej kupi avto.'), true); return; } const el = m.el;   // (the menu of a car not bought looks as for one bought; only its button says so)
-    if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (S.money < p) { pay(p); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
+    const m = menu, c = C(); if (!m) return; if (!c.own && !(c.kar && m.el === 'servis')) { toast(tr('Najprej kupi avto.'), true); return; } const el = m.el;   // (the menu of a car not bought looks as for one bought; only its button says so)
+    if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (denarZa(c) < p) { premalo(p, denarZa(c)); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
     const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from);
@@ -618,8 +645,9 @@
   let lastChip = null;
   function chip(small, big, icon, cost) { const el = $('g-chip'); lastChip = { small, big: big.replace(/<[^>]+>/g, ''), icon: icon || '', cost: cost || '' };   // (cost: what it cost, under it)
     el.innerHTML = '<small>' + (icon ? '<i>' + CHIP_I[icon] + '</i>' : '') + esc(small) + '</small><b>' + big + '</b>' + (cost ? '<small class="c">' + esc(cost) + '</small>' : ''); el.className = 'g-chip on'; clearTimeout(chipT); chipT = setTimeout(() => { el.className = 'g-chip'; }, 2400); }
+  function premalo(p, ima) { const el = $('g-cr'); el.classList.remove('poor'); void el.offsetWidth; el.classList.add('poor'); setTimeout(() => el.classList.remove('poor'), 500); toast(tr('Premalo denarja: potrebuješ {0}, imaš {1}.', eur(p), eur(ima)), true); return false; }
   function pay(p) {
-    if (S.money < p) { const el = $('g-cr'); el.classList.remove('poor'); void el.offsetWidth; el.classList.add('poor'); setTimeout(() => el.classList.remove('poor'), 500); toast(tr('Premalo denarja: potrebuješ {0}, imaš {1}.', eur(p), eur(S.money)), true); return false; }
+    if (S.money < p) return premalo(p, S.money);
     if (p > 0) { const from = S.money; S.money -= p; countMoney(from, S.money); const el = $('g-cr'); el.classList.remove('pay'); void el.offsetWidth; el.classList.add('pay'); G.sfx('coin'); }
     return true;
   }
@@ -640,17 +668,18 @@
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
   function popravi() { const c = C(); if (!skodaJe(c)) { if (umazanJe(c)) { pustiSkodo(c, GO().oprano(c.skoda)); save(); render(); if (G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } return; }   // (setCond: the model's dirt and scratches anew, the wash seen at once)
-    if (c.own && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
+    if (imam(c) && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); karOut(S.car, 0); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
   function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {
-    const c = C(); if (!c.own) return;
+    const c = C(); if (!imam(c)) return;
     const { list, p } = svcCost(c, ids);
     if (!list.length) return;
-    if (!pay(p)) return;
+    if (c.kar ? denarZa(c) < p && !premalo(p, denarZa(c)) : !pay(p)) return;   // (a career's car: from the career's coins, karOut)
     const a = condPc(c); for (const s of list) c.cond[s.id] = 1;
     if (list.some(s => s.id === 'body')) delete c.wreck;   // (Karoserija, Popoln: the dents, the glass, the lamps, the parts mended too)
     if (list.some(s => s.id === 'body')) pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null);   // (the bodywork service repairs the race's damage too; the garage shows it gone at the service's end)
     if (c.skoda && list.some(s => s.id === 'clean')) pustiSkodo(c, GO() ? GO().oprano(c.skoda) : null);   // (washed: the race's dirt is gone, its damage stays)
+    if (c.kar) { karOut(S.car, p); if (p > 0) { G.sfx('coin'); toast(tr('Plačano iz kariere: {0}.', eur(p))); } }
     svcChip = { a, b: condPc(c), left: list.length };   // (its end on the chip: the state before → after, as the power after an upgrade)
     save(); render();
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
@@ -659,7 +688,7 @@
   function doPaint(col) {
     const c = C(); if (!c || !COLORS[col] || col === c.color) return;
     if (!c.own) { ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.paint(COLORS[col][0], stripeOf(c)); return; }   // (a car not bought: the same paint show, free, nothing else changed; user 18. 12. 2026: »vrni animacijo«)
-    lastCost = 0; ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; delete c.wreck; delete c.skoda; save(); render(); queueThumbs([S.car]);
+    lastCost = 0; ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; delete c.wreck; delete c.skoda; karOut(S.car, 0); save(); render(); queueThumbs([S.car]);
     G.paint(COLORS[col][0], stripeOf(c));
   }
   // (the car at once in that colour, no show: N5, 15. 12. 2026; the tests' and a car's not owned)
@@ -678,7 +707,7 @@
     const id = S.car, p = PRICE[id] || 0;
     if (S.cars[id].own || !pay(p)) return;
     S.cars[id].own = true; if (S.rent === id) S.rent = null;
-    if (S.cars[id].skoda) { delete S.cars[id].skoda; if (GO() && G.cur && G.cur.M.id === id) GO().skoda(THREE, G.cur, null); }   // (bought: a new car, without the look of the race driven in it before)
+    if (S.cars[id].skoda && !S.cars[id].kar) { delete S.cars[id].skoda; if (GO() && G.cur && G.cur.M.id === id) GO().skoda(THREE, G.cur, null); }   // (bought: a new car, without the look of the race driven in it before)
     save(); render(); G.sfx('ping');
     chip(tr('NOV AVTO V GARAŽI'), esc(M().name));
   }

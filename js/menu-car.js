@@ -124,8 +124,8 @@ window.MenuCar = (function () {
     const M0 = Core.MODELS.find(m => m.id === spec.id); if (!M0) return false;
     const M = Core.heirOf ? Core.heirOf(M0) : M0;
     drop();
-    const v = Render.garageCar(M, spec.color, spec.num || 0, true);
-    if (spec.skoda) Render.garageQuiet(v, spec.skoda, { m: M, color: spec.color, num: spec.num || 0, stripe: spec.stripe !== false });   // (as its last race left it, till the garage repairs or washes it)
+    const v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe === undefined ? true : spec.stripe, spec.deli);   // (the garage's parts and stripes on it)
+    if (spec.skoda && Render.garageQuiet) Render.garageQuiet(v, spec.skoda, { m: M, color: spec.color, num: spec.num || 0, stripe: spec.stripe !== false });   // (as its last race left it, till the garage repairs or washes it)
     if (!spec.num && v.dec) v.dec.visible = false;
     if (v.blob) v.blob.visible = false;   // (the race's blob: the menu's own shadow instead, shade)
     const rig = Render.garageTrailer ? Render.garageTrailer(v, M) : null;   // (a semi-trailer straight behind it, the TITAN CISTERNA's tank: the rig in the button, docs/titan-cisterna.md)

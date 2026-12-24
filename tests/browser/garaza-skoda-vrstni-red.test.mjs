@@ -11,6 +11,8 @@
 //  4. every zone battered to just under the first of its parts coming loose, then to it: the garage hangs open the parts the race did, no
 //     others, and its body is the race's within 2 cm (rounded in the record, the zone just under it hung a mirror or a door open there only:
 //     tests/browser/garaza-skoda-vozila*.test.mjs, some runs only)
+//  4. a broken save's `lost` (a number, not a list), straight into garageState: no error, the car as with no part lost
+//     and an old body (KAZE, its panels and lenses v.det shown only with damage) with every list of a wrong type: as without damage
 //   node tests/browser/garaza-skoda-vrstni-red.test.mjs
 // @run 120 s
 // @run with ^js\/garaza-detajl\/|^js\/(game|render)\.js$
@@ -32,6 +34,8 @@ try {
     const o = { m: M, color: 0, num: 1, stripe: true }, SC = Render.setShowCar;
     SC(M, 0, 1, null); const w = SC.car, b0 = pos(w); Render.garageState(w, d, o); const b1 = pos(w);
     Render.garageState(w, d, o); const b2 = pos(w); Render.garageState(w, null, o); const b3 = pos(w); Render.garageState(w, brez, o); const c1 = pos(w); Render.garageState(w, null, o);
+    let pokv = ''; try { Render.garageState(w, Object.assign({}, d, { lost: [] }), o); const e0 = pos(w); Render.garageState(w, null, o); Render.garageState(w, Object.assign({}, d, { lost: 7 }), o); pokv = diff(e0, e0, e0, pos(w)); } catch (e) { pokv = String(e && e.message || e); } Render.garageState(w, null, o);
+    let pokvK = ''; try { const mk = Core.MODELS.find(q => q.id === 'kaze'), ok = Object.assign({}, o, { m: mk }); SC(mk, 0, 1, null); const k = SC.car, f0 = pos(k); Render.garageState(k, { dmg: 0, dz: 7, cd: 7, lost: 7, luc: 7, okna: 7, udarci: 7, char: 7, red: 7 }, ok); pokvK = k.det ? diff(f0, f0, f0, pos(k)) + (k.det.visible ? 1 : 0) : 'no v.det'; } catch (e) { pokvK = String(e && e.message || e); }
     // 3. the next race: careerWear's old knock first, then two of its own
     const K = (amt, x) => Object.assign({ lx: 1, lz: 0, amt }, x), pd = { k: 0, udarci: [K(0.3), K(0.4)], red: [[1, 'splitter', 1], [2, '#streha', 0]], lost: [] };
     const st2 = { k: 0, blato: 0, scr: 0, udarci: [K(0.2, { old: 1 }), K(0.5), K(0.6)], red: [[0, 'splitter', 1], [1, '#streha', 0], [2, '#streha', 3], [3, 'bumperR', 2], [-1, 'x', 0], ['1', 'y', 0], null, [1, 'z'.repeat(50), 0]] };
@@ -44,7 +48,7 @@ try {
     const Z = (o2) => Object.assign({ k: 0, blato: 0, scr: 0, udarci: [], red: [] }, o2), prej = { dirka: { k: 0, udarci: [], lost: [], okna: [1, 0, 0, 0], sledi: [[1, 0.5, 0.8, 0.4], [-1, 0.5, 0.8, 0.9]], strgi: [0.5, 0, -1, 1, 1000, -1000] } };
     const dvoje = g.skodaOf(P, prej, Z({ sledi: [[1.1, 0.5, 0.8, 0.7], [0, 0.5, -0.8, 0.3]], strgi: [0.3, 0.2, -0.5, 1.5, -0.4, 0.4] })).dirka, star = g.skodaOf(P, null, Z({ strgi: [0.5, 0] })).dirka;
     const cel = { dmg: 0, m: M, lost: {}, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0] }, samo = g.skodaOf(cel, null, Z({ sledi: [[1, 0.5, 0.8, 0.4]] })), nic = g.skodaOf(cel, null, Z({ sledi: null, strgi: [0, 0, 1000, -1000, 1000, -1000] }));
-    return { sl, men, gar, dvoje: [dvoje.sledi, dvoje.strgi, dvoje.okna], star: star.strgi, samo: !!(samo && samo.dirka && samo.dirka.sledi), nic: nic === null, n: d.udarci.length, red: d.red, race: diff(a0, a1, b0, b1), brez: diff(a0, a1, b0, c1), velik: diff(a0, a1, a0, a0), dvakrat: diff(b1, b1, b1, b2), nazaj: diff(b0, b0, b0, b3), zdr: zdr.red, zn: zdr.udarci.length, sam: sam.red, veliko: veliko.red, vn: veliko.udarci.length };
+    return { sl, men, gar, dvoje: [dvoje.sledi, dvoje.strgi, dvoje.okna], star: star.strgi, samo: !!(samo && samo.dirka && samo.dirka.sledi), nic: nic === null, n: d.udarci.length, red: d.red, race: diff(a0, a1, b0, b1), brez: diff(a0, a1, b0, c1), velik: diff(a0, a1, a0, a0), dvakrat: diff(b1, b1, b1, b2), nazaj: diff(b0, b0, b0, b3), pokv, pokvK, zdr: zdr.red, zn: zdr.udarci.length, sam: sam.red, veliko: veliko.red, vn: veliko.udarci.length };
   }, ID);
   const s = JSON.stringify;
   T.check('1. parts loose and the roof sunk among the knocks, noted in their order', r.n === 14 && r.red.some(q => q[1] !== '#streha' && q[0] < 14) && r.red.some(q => q[1] === '#streha') && r.red.every((q, i) => !i || q[0] >= r.red[i - 1][0]), s({ n: r.n, red: r.red }));
@@ -78,6 +82,8 @@ try {
     T.check('4. ' + id + ': just under the limit no part hangs open, in the race nor in the garage; body within 2 cm', !!q.pod && q.pod.dirka === '' && q.pod.garaza === '' && q.pod.velik > 0.01 && q.pod.mx >= 0 && q.pod.mx < 0.02, s(q.err || q.pod));
     T.check('4. ' + id + ': at the limit the same parts hang open in both; body within 2 cm', !!q.na && q.na.dirka !== '' && q.na.garaza === q.na.dirka && q.na.mx >= 0 && q.na.mx < 0.02, s(q.err || q.na));
   }
+  T.check('4. a broken `lost` (7) laid on: no error, the car as with no part lost', typeof r.pokv === 'number' && r.pokv >= 0 && r.pokv < 1e-4, s(r.pokv));
+  T.check('4. an old body, every list of a wrong type: no error, the car as without damage, its panels and lenses hidden', typeof r.pokvK === 'number' && r.pokvK >= 0 && r.pokvK < 1e-4, s(r.pokvK));
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
