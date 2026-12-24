@@ -19,7 +19,8 @@
   // 598k, 446k, with no more calls but portomoniz: 262 of 300; ngorongoro 494k to 457k, mapileng 664k to 601k, santoantao 646k of 632k to 599k;
   // portomoniz with pieces of 3000 indices 867k and 267 calls, of 1500 876k; tianmen not joined at all: 835k, at 200 m 829k, of 821k, without 813k and 250 calls)
   const BY = { caracoles: { cell: 200 }, rastro: { cell: 200 }, portomoniz: { cell: 200, maxV: 3000 }, balea: { cell: 200 }, kanaba: { cell: 200 }, koror: { cell: 200 }, trebevic: { cell: 200 },
-    santoantao: { cell: 200 }, tianmen: { off: true }, ngorongoro: { cell: 200 }, mapileng: { cell: 200 } };
+    santoantao: { cell: 200 }, tianmen: { off: true }, ngorongoro: { cell: 200 }, mapileng: { cell: 200 },
+    sepang: { maxV: 26000 } };   // (sepang: its ground's tiles and scenery too, up to 26000 vertices each: the jets' shot 330 to 314 calls)
   const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: MAXV, min: 0 }, BY, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
   const _v = new THREE.Vector3(), _n = new THREE.Matrix3(), _c = new THREE.Vector3();
 
