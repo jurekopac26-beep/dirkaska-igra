@@ -2538,11 +2538,19 @@ const Render = (function () {
   // their own (v.wr). In a race only on a car with one of them fitted: another keeps its body and its wheels as they are. o.show (the
   // garage's car, the menu's): always all four meshes of their own, the stock ones too, so a stock wheel comes off for a fitted one.
   // The look only. Returns true if the wheels are now meshes of their own (the body's geometry then without its rear ones, a copy but o.own)
-  // (rw, wd: the stock wheels' radius and width, wz: how far their middle lies in from the body's half width)
-  const OLD_WHEELS = { kaze: { rw: 0.31, wd: 0.24 }, rally: { rw: 0.31, wd: 0.26 }, muscle: { rw: 0.34, wd: 0.3, wz: 0.13 }, ev: { rw: 0.35, wd: 0.3, wz: 0.13 } }, OLD_WHEEL_IDS = ['platisca', 'gume', 'zavore', 'matice', 'celjusti'];
+  // (rw, wd: the stock wheels' radius and width, wz: how far their middle lies in from the body's half width; rim: the stock rim's look under a garage's tyre, nuts or brakes)
+  const OLD_WHEELS = { kaze: { rw: 0.31, wd: 0.24 }, rally: { rw: 0.31, wd: 0.26 }, muscle: { rw: 0.34, wd: 0.3, wz: 0.13, rim: { rim: [0.8, 0.81, 0.84] } }, ev: { rw: 0.35, wd: 0.3, wz: 0.13, rim: { rim: [0.66, 0.67, 0.7], rimK: 0.75, dishC: [0.15, 0.16, 0.18], face: evBlades } } }, OLD_WHEEL_IDS = ['platisca', 'gume', 'zavore', 'matice', 'celjusti'];
+  function evBlades(f) {   // (the EV's stock face on a kit wheel: aeroWheelInto's five swept cyan blades and its cap)
+    const w = f.rr * 0.067, r0 = f.rr * 0.23, r1 = f.r1;
+    for (let k = 0; k < 5; k++) {
+      const a = k / 5 * Math.PI * 2, b = a + 0.45, c0 = Math.cos(a), s0 = Math.sin(a), c1 = Math.cos(b), s1 = Math.sin(b);
+      f.g.quadO([c0 * r0 - s0 * w, s0 * r0 + c0 * w, f.z0], [c1 * r1 - s1 * w, s1 * r1 + c1 * w, f.top], [c1 * r1 + s1 * w, s1 * r1 - c1 * w, f.top], [c0 * r0 + s0 * w, s0 * r0 - c0 * w, f.z0], EV_CYAN, f.out);
+    }
+    f.capF(f.rr * 0.2, 8, [0.66, 0.67, 0.7], f.zd + 0.012, 0.016);
+  }
   function oldWheelSpec(M, deli) {   // (the wheel of an old body with these options, as a kit's K.wheels)
     const S = OLD_WHEELS[M.id], w = { style: 'std', w: S.wd, wR: S.wd };
-    if (deli.platisca) Object.assign(w, DELI.wheel(deli.platisca)); if (deli.gume && DELI.tyreLook) Object.assign(w, DELI.tyreLook(deli.gume)); return w;
+    Object.assign(w, deli.platisca ? DELI.wheel(deli.platisca) : S.rim); if (deli.gume && DELI.tyreLook) Object.assign(w, DELI.tyreLook(deli.gume)); return w;
   }
   function oldWheelSet(M, on, deli, hi, band) {   // (its wheels with the options on: a function of the compound's band, { f, r } as kitWheels'; null: the build failed)
     const w = oldWheelSpec(M, on), MO = M.def.mounts; if (hi && w.segHi) w.seg = w.segHi;
@@ -2560,11 +2568,17 @@ const Render = (function () {
     let W = null;
     if (n) { W = oldWheelSet(M, on, deli, !!o.hi, v.band); if (!W && !o.show) return false; }
     let G = G0; if (!o.own) { G = G0.clone(); b.geometry = G; } G.userData = Object.assign({}, G0.userData); delete G.userData.wr;
+    const own = W || M.id === 'kaze' ? null : L.map(e => oldRear(G0, e));   // (the stock rear wheels as the body draws them)
     const pa = G.attributes.position.array; for (const e of L) for (let i = e.a * 3; i < e.b * 3; i += 3) { pa[i] = e.x; pa[i + 1] = e.y; pa[i + 2] = e.z; } G.attributes.position.needsUpdate = true;
     const F = v.wf.slice(), g = W ? W(v.band) : null, put = (w, x, y, z, k) => { w.position.set(x, y, z); if (W && z < 0) w.scale.z = -1; w.castShadow = !!o.shadow; v.grp.add(w); v[k].push(w); };
     if (W) { v.wf.length = 0; for (const f of F) { v.grp.remove(f); put(kitWheelMesh(g.f, f.material), f.position.x, f.position.y, f.position.z, 'wf'); } v.bandGeo = W; }
-    for (const e of L) put(W ? kitWheelMesh(g.r, F[0].material) : new THREE.Mesh(F[0].geometry, F[0].material), e.x, e.y, e.z, 'wr');
+    L.forEach((e, i) => put(W ? kitWheelMesh(g.r, F[0].material) : own ? new THREE.Mesh(own[i], b.material) : new THREE.Mesh(F[0].geometry, F[0].material), e.x, e.y, e.z, 'wr'));
     return true;
+  }
+  // a stock rear wheel cut out of the body's mesh, about its own middle: the same corners, normals and colours, so the car looks as before
+  function oldRear(G0, e) {
+    const g = new THREE.BufferGeometry(); for (const k in G0.attributes) { const A = G0.attributes[k], q = A.itemSize; g.setAttribute(k, new THREE.BufferAttribute(A.array.slice(e.a * q, e.b * q), q, A.normalized)); }
+    return g.translate(-e.x, -e.y, -e.z);
   }
   // the body's drop on its springs (vzmeti, a race's: the garage's car stands as a kit car's does there), the paint's finish and the
   // glass's tint (barva, zatemnitev, the stripes' sheen: DELI.finish) of an old body whose wheels are its own (OLD_WHEELS)

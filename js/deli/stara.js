@@ -93,8 +93,8 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     crte: { z: [0.05, 0.13], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },
     nalepke: { side: [[-0.18, 0.38]], y: [0.18, 0.4], hood: { x: [0.7, 1.15], z: [0.02, 0.15] } },
     filter_zraka: { x: -0.75, y: 0.8, z: 0 }, turbo: { x: -1.6, y: 0.35, z: 0 }, cip: { x: -0.5, y: 0.3, z: 0.25 },
-    // in sight: the coilovers between the wishbones, the anti-roll bars over the nose and the gearbox, the battery on the floor behind the left sidepod
-    akumulator: { x: -1.36, y: 0.095, z: -0.4, out: 'body' },
+    // in sight: the coilovers between the wishbones, the anti-roll bars over the nose and the gearbox, the battery in the nose's open hatch ahead of the driver's feet
+    akumulator: { x: 1.42, y: 0.475, z: 0.0001, out: 'body', hatch: { x: [1.31, 1.53], w: 0.09, y0: 0.572, y1: 0.562 } },
     vzmeti: { ends: FORMULA_D, out: 'body' }, amortizerji: { ends: FORMULA_D, out: 'body' },
     stabilizatorji: { roll: [{ x: 1.62, y: 0.58, h: 0.24, to: [1.76, 0.5, 0.24], c: 0.07, ft: 0.545 }, { x: -1.93, y: 0.44, h: 0.32, to: [-1.74, 0.38, 0.32] }], r: 1.1, out: 'body' },
     zavore: { s: 1.15 },
