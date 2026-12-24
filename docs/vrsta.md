@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: vsa vrata in vse šipe vseh vozil se odprejo s klikom (`js/garage-odpiranje.js`) | jure.kopac26 | `garaza/vrata-sipe-2412` | osnutek | v delu 24. 12.: nad `zbirna/havbe-2-2412`; samo garaža, modeli in dirka nespremenjeni. |
+| Garaža: vsa vrata in vse šipe vseh vozil se odprejo s klikom (`js/garage-odpiranje.js`) | jure.kopac26 | `garaza/vrata-sipe-2412` | #2279 (osnutek) | v delu 24. 12.: nad `zbirna/havbe-2-2412`; samo garaža, modeli in dirka nespremenjeni. |
 | Biķernieki, Latvija: ograje parka, zidovi, drevoredi in drobne stvari po OSM (do ~62 m) | jure.kopac26 | `dodelava/bikernieki-resnica` | #1832 (osnutek) | v delu 21. 12.: samo nove datoteke; trasa, obcestje in golden so v #1267, #1534 in #1548 |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
