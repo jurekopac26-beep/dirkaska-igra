@@ -5675,7 +5675,8 @@ const Garage3D = (function () {
     return t;
   }
   function dropParts(grp) { if (!grp) return; for (const o of grp.userData.extra || []) disposeTree(o); disposeTree(grp); }   // (the rings on the wheels of their own too)
-  function buildParts(cv) { for (const k of ['motor', 'gume', 'zavore', 'aero']) { if (cv.parts[k]) dropParts(cv.parts[k]); cv.parts[k] = partsFor(cv, k, (cv.spec.upg || {})[k] || 0); } haubaOld(cv); }
+  function buildParts(cv) { for (const k of ['motor', 'gume', 'zavore', 'aero']) { if (cv.parts[k]) dropParts(cv.parts[k]); cv.parts[k] = partsFor(cv, k, (cv.spec.upg || {})[k] || 0); } haubaOld(cv);
+    const kz = kzSkin(cv); if (kz) cv.parts.hauba = kz; }   // (K82: KAZE RS's garage bonnet; haubaOld has dropped the old one)
   // ---- the bonnet's options (docs/deli.md's hauba 1 .. 16) on the old bodies, which have no kit and no mounts (js/deli.js draws nothing on
   // them): drawn here, on the garage's car only, as the levels' parts above are; a body's own builder each (HAUBA_OLD), its group in
   // cv.parts.hauba. The stock car (no option) as before: nothing added. The car's key gets the option (deliKey): the car and its
@@ -7365,10 +7366,129 @@ const Garage3D = (function () {
       close() { L.set(0); } };
     return L;
   }
+  /* ---------------- K82 (23. 12. 2026): KAZE RS, the bonnet of a car without a kit ----------------
+     KAZE RS is drawn from the old coupe loft (BODIES.coupe, js/render.js): no kit, no ranges, no bay of its own. In the garage only
+     (the look in the race and on the page as ever): its bonnet's top (the loft's twelve triangles from the cowl to the nose, within the
+     shut lines) turns on a hinge across at the cowl as a kit's does (the same L as bonnet(): set, close, loc, bay, edge, lid), its
+     underside and a tub under it (the inner wings over the tyres, the walls, the floor: bayBuild's parts and bayDecor's engine stand on
+     it) drawn while it is up; the garage's bonnets (DELI's hauba, js/deli/spredaj.js) drawn on it by a small K of its own (kzSkin:
+     face, skin, bar, grille into one mesh in the body's material), turning with it. ring: the opening's edge [x, z, y] round, from
+     the loft's rows; m: the mount (docs/deli.md), its top the loft's own rows */
+  const KZ = { id: 'kaze', x0: 0.98, x1: 2.18, w: 0.8, yb: 0.5, ye: 0.87, k: 0.79, mat: null,
+    ring: [[0.98, -0.8, 0.84], [1.75, -0.8, 0.76], [2.18, -0.72, 0.62], [2.18, -0.274, 0.63], [2.18, 0.274, 0.63], [2.18, 0.72, 0.62], [1.75, 0.8, 0.76], [0.98, 0.8, 0.84], [0.98, 0.304, 0.87], [0.98, -0.304, 0.87]],
+    m: { x0: 1.0, x1: 2.15, w: 0.7, rel: true, cells: 2, bulge: 0.7, knees: [1.75], top: [[0.98, 0.8, 0.84, 0.03], [1.75, 0.8, 0.76, 0.03], [2.18, 0.72, 0.62, 0.01]], ribs: [[0.98, 0.304], [1.75, 0.304], [2.18, 0.274]] } };
+  // (its bonnet's triangles in the body: their first vertices' offsets (T: found on the body as built, before the race's knocks:
+  // garageState's own record of it, the garage's dents' rest, else the body as it stands), and each body's own rest of them (KZG, by
+  // its geometry: a damaged car's body is a copy of the model's whose userData is the model's own object, so nothing of one car's is
+  // kept there; K125, 24. 12. 2026). P, N: the bonnet shut as it stands, its dents in it; W: what set() last wrote, turned)
+  const KZG = new WeakMap();
+  function kzOf(cv) {
+    const v = cv && cv.M && cv.M.id === KZ.id && cv.v, b = v && v.body, G = b && b.geometry, U = G && G.userData; if (!U || U.kit || G.index || !G.attributes.normal || !G.attributes.color) return null;
+    let C = KZG.get(G);
+    if (!C) { const pa = G.attributes.position.array, na = G.attributes.normal.array, u = v.gsUndo && v.gsUndo.geos && v.gsUndo.geos.get(G), cp = (u && u.a.position) || U.gdP || pa, cn = (u && u.a.normal) || U.gdN || na;
+      let T = U.__kzT; if (!T) { T = []; const e = 0.005;
+        for (let i = 0; i + 9 <= cp.length; i += 9) { let ok = cn[i + 1] + cn[i + 4] + cn[i + 7] > 1.5;
+          for (let k = 0; ok && k < 9; k += 3) ok = cp[i + k] > KZ.x0 - e && cp[i + k] < KZ.x1 + e && Math.abs(cp[i + k + 2]) < KZ.w + e && cp[i + k + 1] > 0.6;
+          if (ok) T.push(i); }
+        if (cp !== pa || !v.ownGeo) U.__kzT = T; }   // (the offsets, the same on every copy: kept with the model only when read off a body as built)
+      C = { T, P: null, N: null, W: null }; KZG.set(G, C); }
+    return C.T.length === 12 ? C : null;   // (a body bent out of its rows: no bonnet, as before)
+  }
+  // (the bonnet's rest: turned by set() and untouched since: back to what it was shut; else (shut, or the body laid anew meanwhile: the
+  // race's state, a repair) what stands is its rest, taken anew: the dents stay)
+  function kzRest(C, pa, na) {
+    let own = !!C.W && !!C.P; for (let t = 0; own && t < C.T.length; t++) for (let k = 0; own && k < 9; k++) own = pa[C.T[t] + k] === C.W[t][k];
+    if (own) C.T.forEach((i, t) => { pa.set(C.P[t], i); na.set(C.N[t], i); }); else { C.P = C.T.map(i => pa.slice(i, i + 9)); C.N = C.T.map(i => na.slice(i, i + 9)); }
+    C.W = null;
+  }
+  // (the race's own panel over it (render.js buildParts: a car without a kit with the race's state on it, garageState): null: none)
+  const kzBox = (cv) => (cv.v.parts && cv.v.parts.hood) || null;
+  const kzHit = (cv, vi) => { const C = kzOf(cv); return !!C && C.T.includes(Math.floor(vi / 3) * 9); };
+  const kzTop = (x, z) => { const R = KZ.m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = clamp((x - a[0]) / (b[0] - a[0]), 0, 1), v = (k) => a[k] + (b[k] - a[k]) * t;
+    return v(2) + v(3) * clamp((v(1) - Math.abs(z)) / (v(1) * 0.62), 0, 1); };
+  function kzMesh(P, N, C, mat) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+    if (C) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere(); const q = new THREE.Mesh(g, mat); q.raycast = () => { }; return q; }
+  // (what is drawn while it is up: lid, its underside (the bonnet's triangles turned over, a little under the paint, darker), turning
+  // with it; the tub: the inner wings from the opening's edge in and down, the walls to the floor)
+  function kzInside(cv, C) {
+    const b = cv.v.body, ca = b.geometry.attributes.color.array, g = new THREE.Group(), lid = new THREE.Group(), P = [], N = [], Cc = [];
+    C.T.forEach((i0, t) => { for (const k of [0, 6, 3]) for (let j = 0; j < 3; j++) { P.push(C.P[t][k + j] - C.N[t][k + j] * 0.012); N.push(-C.N[t][k + j]); Cc.push(ca[i0 + k + j] * 0.42); } });
+    lid.add(kzMesh(P, N, Cc, b.material)); lid.matrixAutoUpdate = false; g.add(lid);
+    const O = KZ.ring.map(q => [q[0], q[2] - 0.004, q[1]]), I = KZ.ring.map(q => [q[0] + (q[0] < 1.5 ? 0.02 : -0.03), q[2] - 0.035, q[1] * KZ.k]), F = I.map(q => [q[0], KZ.yb - 0.02, q[2]]), TP = [], TN = [];
+    const quad = (a, c, d, e) => { const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(n[0], n[1], n[2]) || 1;
+      for (const p of [a, c, d, a, d, e]) { TP.push(p[0], p[1], p[2]); TN.push(n[0] / l, n[1] / l, n[2] / l); } };
+    for (let i = 0; i < O.length; i++) { const j = (i + 1) % O.length; quad(O[i], I[i], I[j], O[j]); quad(I[i], F[i], F[j], I[j]); }
+    if (!KZ.mat) { KZ.mat = new THREE.MeshLambertMaterial({ color: 0x2c2f36, side: THREE.DoubleSide }); }
+    g.add(kzMesh(TP, TN, null, KZ.mat)); g.userData.lid = lid; g.matrixAutoUpdate = false; g.matrix.copy(b.matrix); g.matrixWorldNeedsUpdate = true; b.parent.add(g); return g;
+  }
+  function kzLid(cv) {
+    const C = kzOf(cv), bx0 = C && kzBox(cv); if (!C || (bx0 && !bx0.visible)) return null;   // (the bonnet lost in the race: none to open)
+    const v = cv.v, b = v.body, G = b.geometry, pa = G.attributes.position.array, na = G.attributes.normal.array, A = [KZ.x0, KZ.ye, 0], Ua = new V3(0, 0, 1), Av = new V3(A[0], A[1], A[2]);
+    const back = () => kzRest(C, pa, na);
+    back(); b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), hx = KZ.x0, fx = KZ.x1, zm = KZ.w * KZ.k, xc = hx + (fx - hx) * 0.55, zc = 0.12, xp = hx + (fx - hx) * 0.85, zp = -0.6 * zm, yt = kzTop(xp, zp);
+    const turnM = (t) => new THREE.Matrix4().makeTranslation(A[0], A[1], A[2]).multiply(new THREE.Matrix4().makeRotationAxis(Ua, t)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], -A[2]));
+    const items = () => { const g = cv.parts && cv.parts.motor; return g ? g.userData.items.filter(q => q.from === 'up').map(q => [q, g]) : []; };
+    let X = null;
+    const L = { th: 0, sd: 1, kz: true, hx, fx, z: zm, yb: KZ.yb, ye: KZ.ye, rm: Math.hypot(fx - hx, 0.25), G, Mb,
+      // (K151: the body laid anew under the open bonnet (the garage's repair, the wash: garageState): what set() wrote is gone from it;
+      // relay(): the bonnet up again on the body as it stands now, its underside built anew (no dent of the old one in it))
+      stale: () => { if (!(L.th > 0) || !C.W) return false; for (let t = 0; t < C.T.length; t++) for (let k = 0; k < 9; k++) if (pa[C.T[t] + k] !== C.W[t][k]) return true; return false; },
+      relay() { if (X) { disposeTree(X); X = null; } L.set(L.th); },
+      pr: [new V3(xp, yt - 0.07, zp).applyMatrix4(Mb), new V3(xp, yt - 0.03, zp).applyMatrix4(Mb), new V3(xp, yt - 0.07, zp + 0.5).applyMatrix4(Mb)],
+      loc: (x, y, z) => new V3(x, y, z).applyMatrix4(Mb),
+      bay: (W) => new V3(xc, KZ.yb, zc).applyMatrix4(Mb).applyMatrix4(W),
+      edge: (zq) => new V3(fx, kzTop(fx, zq), zq).applyMatrix4(Mb),
+      lid: (P, th) => new V3(P[0], P[1], P[2]).applyMatrix4(Mi).sub(Av).applyAxisAngle(Ua, th == null ? L.th : th).add(Av).applyMatrix4(Mb),
+      set(th) { L.th = th; back(); const cs = Math.cos(th), sn = Math.sin(th);
+        if (th > 0) for (const i0 of C.T) for (let i = i0; i < i0 + 9; i += 3) { const qx = pa[i] - A[0], qy = pa[i + 1] - A[1], nx = na[i], ny = na[i + 1];
+          pa[i] = A[0] + qx * cs - qy * sn; pa[i + 1] = A[1] + qx * sn + qy * cs; na[i] = nx * cs - ny * sn; na[i + 1] = nx * sn + ny * cs; }
+        C.W = th > 0 ? C.T.map(i => pa.slice(i, i + 9)) : null;
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true;
+        const T = turnM(th), Lb = Mb.clone().multiply(T).multiply(Mi);
+        // (the race's panel over the bonnet turns with it: one bonnet, not one up and one shut)
+        const bx = kzBox(cv); if (bx && bx.parent) { const dt = bx.parent; bx.updateMatrix(); if (th > 0) { dt.updateMatrix(); bx.matrixAutoUpdate = false; bx.matrix.premultiply(dt.matrix.clone().invert().multiply(Lb).multiply(dt.matrix)); } else bx.matrixAutoUpdate = true; bx.matrixWorldNeedsUpdate = true; }
+        if (th > 0 && !X && b.parent) X = kzInside(cv, C); else if (!(th > 0) && X) { disposeTree(X); X = null; }
+        if (X) { X.userData.lid.matrix.copy(T); X.userData.lid.matrixWorldNeedsUpdate = true; }
+        const sk = cv.parts && cv.parts.hauba; if (sk) { sk.matrix.copy(Mb).multiply(T); sk.matrixWorldNeedsUpdate = true; }
+        for (const [q, g] of items()) { g.updateMatrix(); const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.position.copy(q.home); o.rotation.copy(q.rot); o.updateMatrix(); o.matrix.premultiply(g.matrix.clone().invert().multiply(Lb).multiply(g.matrix)); o.matrixWorldNeedsUpdate = true; }
+          else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } } },
+      close() { L.set(0); } };
+    return L;
+  }
+  // (K151, each frame (openStep's caller): the garage's bonnet (kzSkin's scoop and slots) is drawn only while the race's panel under
+  // it is (the bonnet lost in the race: nothing of it hangs over the opening; repaired: back); an open bonnet whose body was laid anew
+  // under it (repair, wash) goes up again on it, the race's panel with it)
+  function kzStep() {
+    const cv = cur; if (!cv || !cv.M || cv.M.id !== KZ.id || !cv.v) return;
+    const sk = cv.parts && cv.parts.hauba, bx = kzBox(cv), on = !(bx && !bx.visible);
+    if (sk) for (const m of sk.children) if (m.visible !== on) { m.visible = on; shadowDirty = 2; }
+    const Q = OPN.cv === cv && OPN.P.hood; if (Q && Q.L.kz && Q.L.stale()) { Q.L.relay(); shadowDirty = 2; }
+  }
+  // (the garage's bonnet on it (the car's deli.hauba, 1 .. 16): DELI's own shapes through a K of four calls, one mesh in the body's
+  // material, a group of the body's (cv.parts.hauba: freed and hidden with the car's other parts))
+  function kzSkin(cv) {
+    const C = kzOf(cv), n = C && cv.spec && cv.spec.deli && cv.spec.deli.hauba; if (!n || typeof DELI === 'undefined' || !DELI.has('hauba')) return null;
+    const b = cv.v.body, ca = b.geometry.attributes.color.array, i0 = C.T[0], P = [], N = [], Cc = [], sub = (a, c) => [a[0] - c[0], a[1] - c[1], a[2] - c[2]];
+    const tri = (a, c, d, col, out) => { const u = sub(c, a), w = sub(d, a); let nn = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(nn[0], nn[1], nn[2]); if (!(l > 1e-12)) return;
+      const fl = out && nn[0] * out[0] + nn[1] * out[1] + nn[2] * out[2] < 0, s = fl ? -1 / l : 1 / l; for (const p of fl ? [a, d, c] : [a, c, d]) { P.push(p[0], p[1], p[2]); N.push(nn[0] * s, nn[1] * s, nn[2] * s); Cc.push(col[0], col[1], col[2]); } };
+    const poly = (pts, col, from) => { const m = [0, 0, 0]; for (const p of pts) for (let k = 0; k < 3; k++) m[k] += p[k] / pts.length; const out = from ? sub(m, from) : null; for (let i = 1; i + 1 < pts.length; i++) tri(pts[0], pts[i], pts[i + 1], col, out); };
+    const skin = (rings, col, capA, capB) => { const m = [0, 0, 0], k = rings[0].length, cnt = rings.length * k, cl = typeof col === 'function' ? col(0, 0) : col; for (const R of rings) for (const p of R) for (let j = 0; j < 3; j++) m[j] += p[j] / cnt;
+      for (let r = 0; r + 1 < rings.length; r++) for (let j = 0; j < k; j++) poly([rings[r][j], rings[r + 1][j], rings[r + 1][(j + 1) % k], rings[r][(j + 1) % k]], cl, m);
+      if (capA) poly(rings[0], capA, m); if (capB) poly(rings[rings.length - 1], capB, m); };
+    const K = { hi: true, paint: [ca[i0], ca[i0 + 1], ca[i0 + 2]], chrome: [0.8, 0.82, 0.86], black: [0.03, 0.03, 0.035], face: (pts, col) => poly(pts, col), skin,
+      bar: (a, c, r, col) => { const d = sub(c, a), s = Math.abs(d[1]) < 0.9 * Math.hypot(d[0], d[1], d[2]) ? [0, 1, 0] : [1, 0, 0], e1 = new V3(d[0], d[1], d[2]).cross(new V3(s[0], s[1], s[2])).normalize(), e2 = new V3(d[0], d[1], d[2]).cross(e1).normalize();
+        const ring = (o) => [0, 1, 2].map(i => { const an = i * 2.0944; return [o[0] + (e1.x * Math.cos(an) + e2.x * Math.sin(an)) * r, o[1] + (e1.y * Math.cos(an) + e2.y * Math.sin(an)) * r, o[2] + (e1.z * Math.cos(an) + e2.z * Math.sin(an)) * r]; }); skin([ring(a), ring(c)], col); },
+      grille: (x, y, z, w, h, o) => { o = o || {}; const F = (xx, yy, ww, hh, c) => poly([[xx, yy - hh / 2, z + ww / 2], [xx, yy - hh / 2, z - ww / 2], [xx, yy + hh / 2, z - ww / 2], [xx, yy + hh / 2, z + ww / 2]], c, [xx - 1, yy, z]), sl = o.slats == null ? 3 : o.slats;
+        F(x + 0.003, y, w, h, o.col || K.black); for (let i = 1; i <= sl; i++) F(x + 0.006, y - h / 2 + h * i / (sl + 1), w * 0.96, 0.014, o.slatCol || [0.16, 0.16, 0.17]); } };
+    if (!DELI.build(K, 'hauba', n, KZ.m, cv.M) || !P.length) return null;
+    const grp = new THREE.Group(); grp.userData.lv = n; grp.userData.kind = 'hauba'; grp.userData.items = []; grp.add(kzMesh(P, N, Cc, b.material));
+    grp.matrixAutoUpdate = false; b.updateMatrix(); grp.matrix.copy(b.matrix); cv.v.bodyG.add(grp); return grp;
+  }
   // A PANEL OPENED BY A TAP (the garage's menu of the hood, the doors, the boot lid, garage.js onTap): of a car drawn from a kit the range a
   // vertex of its body is in: [the tap's key, the range's name] (a boot lid or a tailgate: car:trunk); null: none of those (or no kit)
   const OPEN_KEY = { hood: 'car:hood', doorL: 'car:door', doorR: 'car:door', door2L: 'car:door', door2R: 'car:door', trunk: 'car:trunk', tailgate: 'car:trunk' };   // (24. 12.: the rear side doors too, garage-odpiranje.js)
   function partAt(cv, vi) {
+    if (kzHit(cv, vi)) return ['car:hood', 'hood'];   // (K82: KAZE RS's bonnet, a car without a kit)
     const G = cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !U.kit || !U.ranges || G.index) return null;
     const inR = (R) => R && ((vi >= R.o[0] && vi < R.o[1]) || (R.i && vi >= R.i[0] && vi < R.i[1]));
     { const vd = U.__vd; if (vd) for (const n in vd) if (inR(vd[n]) || vd[n].x.some(q => vi >= q[0] && vi < q[1])) return ['car:door', n]; }   // (24. 12.: a door that is no range of its own (GarOdp.virt): found once, winOf)
@@ -7395,6 +7515,7 @@ const Garage3D = (function () {
   function partGuess(cv, P) {
     const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U, cv) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
     const g = partZone(b, G, P); if (g && g[0] === 'car:hood' && cv.v.loft && cv.v.loft.tub) return ['car:hood', 'hood'];   // (a loft's bonnet that opens: loftBonnet)
+    if (g && g[0] === 'car:hood' && !has(g[0]) && kzOf(cv)) return ['car:hood', 'hood'];   // (K82: KAZE RS's bonnet)
     return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
   function partZone(b, G, P) {
@@ -7467,7 +7588,7 @@ const Garage3D = (function () {
   };
   LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv) || fLid(cv) || lidOld(cv) || loftBonnet(cv);
+    if (name === 'hood') return bonnet(cv) || fLid(cv) || lidOld(cv) || loftBonnet(cv) || kzLid(cv);   // (kzLid, K82: KAZE RS's, a car without a kit)
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && (U.__vd && U.__vd[name] || U.ranges[name]);   // (24. 12.: U.__vd, a door picked by its triangles: its runs o and x, its hinge, the part that carries it (src))
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal || (v.kit && v.kit.dead && v.kit.dead[R.src || name])) return null;   // (a panel torn off does not open)
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -9674,7 +9795,7 @@ const Garage3D = (function () {
     for (let k = 0; k < ns; k++) runTasks(dts);
     if (cur) idleSmoke(cur, dt);
     for (const cv of liveCars()) poseCar(cv, dt);
-    openStep(dt); wheelsOut(dt); winStep(dt); pvStep(dt);
+    openStep(dt); kzStep(); wheelsOut(dt); winStep(dt); pvStep(dt);
     for (let k = 0; k < ns; k++) { stepFixtures(dt / ns, dts); svcFx(dt / ns, dts); }
     engFrame(dt);
     puffs.update(dt); sparks.update(dt); stepFlames(dt);
