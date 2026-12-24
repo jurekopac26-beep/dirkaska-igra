@@ -423,26 +423,28 @@
     + '<circle cx="21" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/><circle cx="43" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/></svg>');
   function partPic(el, t, j) { if (!model(S.car).kit) return WIP; const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
     if (!pthQ.some(q => q[0] === k)) pthQ.push([k, S.car, el, t, j, C().color]); return null; }
-  // (24. 12. 2026: drawn in steps between the frames, G.work; it stays at the queue's head till it is there)
-  let ptJ = null, thJ = null;
+  // (24. 12. 2026: drawn in steps between the frames, G.work, up to three at a time: while one waits for the graphics card or its PNG
+  // the next is built; the tiles in sight first; each stays in the queue (q[6]: begun) till it is there)
+  let ptN = 0; const thOn = [];
   function partStep() {
-    if (ptJ || !pthQ.length || !G.ready || !G.partThumb) return;
-    const [k, id, el, t, j, col] = pthQ[0];
-    const w = G.work(G.partThumbG(model(id), el, t * 4 + j + 1, COLORS[col][0]), 1, (u) => {
-      ptJ = null; pthQ.shift(); pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
+    if (ptN > 2 || !pthQ.length || !G.ready || !G.partThumb) return;
+    const q = (menu && pthQ.find(q => !q[6] && q[2] === menu.el && q[1] === S.car && (menu.tab === q[3] || D4[q[2]]))) || pthQ.find(q => !q[6]); if (!q) return;
+    const [k, id, el, t, j, col] = q; q[6] = true; ptN++;
+    G.work(G.partThumbG(model(id), el, t * 4 + j + 1, COLORS[col][0]), 1, (u) => {
+      ptN--; pthQ.splice(pthQ.indexOf(q), 1); pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
       const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
     });
-    ptJ = w.done ? null : w;
   }
   function thumbStep(now) {   // (now: at once, the hidden garage's drawing ahead)
     // (P864: quick taps: none drawn while the cars change but the buttons' own, and those only once the taps stop)
-    if (thJ && thumbQ.length && thumbQ[0][2]) thJ.rank = 1;   // (a button's own waits behind it)
-    if (thJ || !thumbQ.length || (now && G.thumbed) || ((G.busy || G.swapping) && !thumbQ[0][2]) || (G.swapping && G.tapAgo < 400)) return;
+    if (!thumbQ.length || (now && G.thumbed) || ((G.busy || G.swapping) && !thumbQ[0][2]) || (G.swapping && G.tapAgo < 400)) return;
+    if (thOn.length > (thumbQ[0][2] ? 1 + thOn.filter(o => !o.first).length : 0)) return;   // (the two buttons' own together, the others one at a time)
     while (near && thumbQ.length && !near.has(thumbQ[0][0])) thumbQ.shift(); if (!thumbQ.length) return;
     const [id, col, first] = thumbQ.shift(); if (thumbOf(id, col)) return;
     if (now) { try { drawThumb(id, col); } catch (e) { console.error(e); return; } head(); return; }
-    const sg = tsig(id), w = G.work(G.thumbG(...thumbArg(id, col)), first ? 1 : 2.5, (u) => { thJ = null; if (!u) return; keepThumb(id, col, sg, u); head(); });
-    thJ = w.done ? null : w;
+    const sg = tsig(id), was = thOn.find(o => o.id === id && o.col === col && o.sg === sg); if (was) { if (first && was.w) { was.first = 1; was.w.rank = 1; } return; }   // (begun already: now it is a button's own)
+    const o = { id, col, sg, first, w: null }; thOn.push(o);
+    o.w = G.work(G.thumbG(...thumbArg(id, col)), first ? 1 : 2.5, (u) => { thOn.splice(thOn.indexOf(o), 1); if (!u) return; keepThumb(id, col, sg, u); head(); });
   }
 
   /* ---------------- the menu of a tapped part: four tabs (its categories: the name and the prices), four tiles (the options: the chosen
@@ -956,7 +958,7 @@
     save();
   }
 
-  let last = 0, hold = false, skip = 0;   // (hold: the tests step the clock themselves, advance)
+  let last = 0, hold = false, skip = 0, odd = false;   // (hold: the tests step the clock themselves, advance)
   let run = true, looping = false;   // (run: the loop goes on; in the game's frame only while the garage is shown)
   /* the engine bay's tags (the user's choice, 15. 12.): with the bonnet up every part that can be changed has its numbered tag in its own
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
@@ -1041,7 +1043,8 @@
     if (!run) { looping = false; return; }
     const dt = last ? (t - last) / 1000 : 0.016; last = t;
     // idle (nothing moving but the dust in the light): about 30 frames a second, for the battery
-    if (G.idle && !thumbQ.length && !pthQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
+    // (24. 12.: still, with pictures or the screens' work waiting: every other frame's time is theirs, a slow phone would spend it all on the dust)
+    if (!hold && G.calm && ((skip += dt) < 1 / 31 || (!G.idle && (odd = !odd)))) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
     if (BAY_TAGS) bayTags(); underTags(); bayRoom();
