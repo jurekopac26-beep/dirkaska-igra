@@ -9543,8 +9543,8 @@ const Garage3D = (function () {
     ringGlow.material.uniforms.uK.value = GLOW.ring * (0.16 + 0.03 * Math.sin(time * 1.6));   // (the ring's halo breathing: within about 0.4 m)
     if (signGlow) signGlow.material.userData.op = GLOW.sign * (0.94 + 0.08 * Math.sin(time * 2.3));
     if ((time * 4 | 0) !== ((time - dt) * 4 | 0)) drawScreen(time);   // (the big screen four times a second)
-    if (big && big.job) bigStep(noDraw);
     if ((time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
+    if (big && big.job) bigStep(noDraw);   // (after it: a frame not drawn leaves no car of the hologram's behind)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     if (noDraw) return;
