@@ -1,23 +1,28 @@
-// Razbijanje · nov način (Nastavitve: xBody, xGlass, xPaint; Detajli avtov carDet: Normalni the player's body dense, Visoki every car's; render only, off by default):
+// Razbijanje · nov način (Nastavitve: xBody, xPaint; Detajli avtov carDet: Normalni the player's body dense, Visoki every car's; render only, off by default):
 // 1. off (the default): no car is built dense, the dents go the old way (applyDent), nothing new on the road
 // 2. on, Normalni: the player's car dense (its outer shell split, its ranges, paint list and drawn block consistent), the rivals as built;
 //    blow after blow on the nose the crush goes deeper (each hit deepens the same cluster), no deeper than 0.3 m till the car is 70 % gone
 //    (nothing torn: the face keeps its shape), then on, and stops short of the windscreen (its cap);
 //    a deep front crush tears the bonnet open and the grey engine shows; nothing NaN
-// 3. the glass: each blow breaks the unbroken pane nearest to it, never one on the other side of the car; glass on the road after
+// 3. the glass, one rule for every car with panes (XC.pane): a side's panes whole till its damage breaks its glass (the core's winOut), then all of
+//    them at once, their upper half out, and more of them as that side's damage grows (glassWant); glass on the road after
 // 4. the mirrors: the first side blow knocks that side's mirror off, it lies on the road and stays there while the car drives on
 // 5. repeated side blows: the roof sinks on that side (its edge lower than the other side's); the rear door swung open, its window broken
+//    (the computed rear door: a car with four doors drawn and no rear door part of its own, the Tornado; not on a two-door car)
 // 6. one of the 11 (the rally car) dense too; switched off during a race the cars are built again as before
 // 7. the phone's load (NIZKA tier, as perf.test.mjs counts it, one track): Normalni within 6 % more vertices than off, Visoki within 30 %
 // 8. xParts, xDust, xDrag: a rear bumper knocked loose (the car 70 % gone: the tail hangs loose only from then) drags on the road throwing sparks; a hard knock throws dust and bits; the bumper
 //    knocked off lies on the road and, pushed out of the core's 40 pieces, stays drawn there; off: none of it (the piece freed as before);
 //    rolling over: the car's black underside (floor, subframes, tunnel, exhaust, tank) drawn while it rolls, not before nor after
-// 9. the Kolibri's damage table (12 directions x 3 strengths): its glass in stages, lamps, parts hanging and off; the bonnet's ridge, the
-//    V from behind; from behind again and again the user's order; a mirror off, its door window 75 %; only the Kolibri, only switched on.
+// 9. the Kolibri's damage table (12 directions x 3 strengths): its lamps, parts hanging and off; the bonnet's ridge, the
+//    V from behind; from behind again and again the user's order; its glass by the rule of 3, no table's; only the Kolibri, only switched on.
 //    The user's rules over the table (1B, 2B, 3B): the first knock on an end breaks one of its lamps; the face and the tail (bumpers, bonnet,
 //    spoiler) neither hang nor come off till the car is 70 % gone, then as the table has it; an end crushed no deeper than 0.3 m till then
 // 10. the Medved, the Kozorog, the Lev R: the table theirs too, the user's rules over it as the Kolibri's; a crushed end caves the roof in,
-//    the harder the knock the deeper
+//    the harder the knock the deeper. The doors by their drawn shut lines (docs/trki-realizem.md, »Vrata v poškodbah«): the four-door Medved and
+//    Kozorog have a rear door of their own (door2L / door2R): a blow ahead of the shut line is the front door's, behind it the rear door's;
+//    the two-door Lev R and Ris have one door a side and nothing is cut out of the quarter behind it
+//    (a door's glass is its side's pane whichever way a triangle of it faces: none of it in the windscreen's or the rear window's group)
 // 11. the roof field: every knock (any side, a rollover's roof contact, a landing) caves the roof in more, never past its limit, never
 //    through the seats, the driver, a cage (Goljat's outer one too), the posts' tops never through it (a rival's coarse body too); a
 //    wreck's start number and a patrol car's light bar gone; open cars and karts none, their drivers and hoops never lifted; the roof's
@@ -26,6 +31,7 @@
 //    round them, to a brown-black, 40 % darker or more in the dent's deep half; a reddish black's too); a pit stop's repair brings its
 //    colour back (black paint walked back along its way: at none of the 16 steps newly glass to the shader); an open car's paint never
 //    darkened so
+// 12. P6 · the crumple zone: a head-on knock over 50 km/h shortens the nose 0.4-0.7 m, the bonnet bows, the front wheels go back; the cabin as it was
 //   node tests/browser/crash.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -44,6 +50,17 @@ try {
     await ctx.close();
     return { r, errors };
   };
+  // the rule of the glass (point 3), written here apart from the game's own: of a scene's { win, dz, dmg } the panes and their shares it asks for
+  // (open: a side whose rear door swung open has that door's window broken without its side's damage)
+  const glassWant = (q, open) => { const W = [0.55, 0.55, 0.42, 0.42], K = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']], o = {};
+    const sh = (k) => { const d = q.dz[k] - W[k]; return q.dmg >= 0.92 || d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
+    for (let k = 0; k < 4; k++) if (q.win[k]) for (const n of K[k]) o[n] = sh(k);
+    for (const k of open || []) o[K[k][1]] = o[K[k][1]] || sh(k);
+    return o; };
+  const eq = (o, w) => !!o && Object.keys(w).every(k => Math.abs((o[k] || 0) - w[k]) < 1e-6) && Object.keys(o).every(k => (w[k] || 0) === (o[k] || 0));
+  // (a door knocked off takes its window with it: that pane no longer there (no key at all), a front door's DL/DR, a rear door's DL/DR or QL/QR)
+  const ruled = (q, open) => { const w = glassWant(q, open), L = [...(q.lost || []), ...(q.dead || [])]; for (const k of ['DL', 'DR', 'QL', 'QR']) if (q.panes && Object.keys(q.panes).length && !(k in q.panes) && L.some(n => new RegExp('^door2?' + k[1] + '$').test(n))) delete w[k]; return eq(q.panes, w); };
+  const gls = (q) => q && ({ win: q.win.join(''), dz: q.dz.map(d => +d.toFixed(2)).join(), dmg: +q.dmg.toFixed(2), panes: q.panes });
   const hitFn = `(P, h) => { Core.applyDamage(P, h[0], h[1] * P.m.len / 2, h[2] * P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {}); }`;
   // the paint's own colour of a body point (v, its xc, XC.paint), as xPaint makes it without the roof's darkening: the intact colour, darker
   // in a fold (its facet turned from its normal as built), scraped to bare metal or rust with xPaint on; what a point's colour is held to
@@ -122,12 +139,12 @@ try {
     Core.applyDamage(P, 0.12, P.m.len / 2, 0); Render.frame(0.016, 1, P, 'chase', {});
     const I2 = Render.crashInfo(), me2 = I2.cars.find(q => q.player);
     return { XC: I.XC, XR: Object.assign({}, Core.XR), xOn: me.xOn, xd: me.xd, dense: I.cars.filter(q => q.xd).length, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, cl: me2.cl.length, shards: I2.shards, ground: I2.ground }; });
-  T.check('off by default: no switch on (Core: roll, bump, ai, handle, glass; Render: body, glass, paint, parts, drag, dust), no car dense, the body as the kit built it', JSON.stringify(off.r.XR) === '{"roll":0,"bump":0,"ai":0,"handle":0,"glass":0}' && !off.r.XC.parts && !off.r.XC.drag && !off.r.XC.dust && !off.r.XC.body && !off.r.XC.glass && !off.r.XC.paint && !off.r.xOn && off.r.dense === 0 && off.r.outerN === off.r.kit, JSON.stringify(off.r));
+  T.check('off by default: no switch on (Core: roll, bump, ai, handle; glass laid always, P5: it takes grip only with damage Vklop; Render: body, glass, paint, parts, drag, dust), no car dense, the body as the kit built it', JSON.stringify(off.r.XR) === '{"roll":0,"bump":0,"ai":0,"handle":0,"glass":1}' && !off.r.XC.parts && !off.r.XC.drag && !off.r.XC.dust && !off.r.XC.body && !off.r.XC.glass && !off.r.XC.paint && !off.r.xOn && off.r.dense === 0 && off.r.outerN === off.r.kit, JSON.stringify(off.r));
   T.check('off: a dent the old way (no clusters), nothing on the road', off.r.cl === 0 && off.r.shards === 0 && off.r.ground === 0, JSON.stringify(off.r));
   T.check('off: no page errors', !off.errors.length, off.errors.slice(0, 3).join(' | '));
 
   // 2.-5. on (Normalni)
-  const on = await run({ xBody: 1, xGlass: 1, xPaint: 1, carDet: 'normal' }, (hs) => {
+  const on = await run({ xBody: 1, xPaint: 1, carDet: 'normal' }, (hs) => {
     const hit = eval(hs), g = window.__game, P = g.race.player, info = () => Render.crashInfo().cars.find(q => q.player), out = {};
     const me = info(), v = Render.viewOf(P), geo = v.body.geometry, U = geo.userData;
     out.dense = { xd: me.xd, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, rivals: Render.crashInfo().cars.filter(q => !q.player && q.xd).length };
@@ -147,13 +164,15 @@ try {
   T.check('on: no NaN in the body', D.nan === 0, 'NaN ' + D.nan);
   T.check('on: no page errors', !on.errors.length, on.errors.slice(0, 3).join(' | '));
 
-  const gl = await run({ xBody: 1, xGlass: 1, xPaint: 1, carDet: 'normal' }, (hs) => {
+  const gl = await run({ xBody: 1, xPaint: 1, carDet: 'normal' }, (hs) => {
     const hit = eval(hs), P = window.__game.race.player, me = () => Render.crashInfo().cars.find(q => q.player), out = { steps: [] };
     const v = Render.viewOf(P), g0 = Render.crashInfo().ground, s0 = Render.crashInfo().shards;   // (what the race's first seconds left on the road)
-    const panes = () => me().panes || [0, 0, 0, 0, 0, 0];
-    for (const h of [[0.1, 0.3, 1], [0.1, -0.4, 1], [0.1, 0.25, 1]]) { hit(P, h); out.steps.push(panes().slice()); }
-    out.sides = (v.xP || []).map(q => q.side); out.shards = Render.crashInfo().shards - s0;
+    const snap = () => ({ panes: Object.assign({}, me().panes), win: P.winOut.slice(), dz: P.dz.slice(), dmg: P.dmg, rd: v.kit.xRD ? v.kit.xRD.slice() : [0, 0] });
+    for (const h of [[0.1, 0.3, 1], [0.1, -0.4, 1], [0.1, 0.25, 1]]) { hit(P, h); out.steps.push(snap()); }
     out.mir = me().mirrors.slice(); out.ground = Render.crashInfo().ground - g0;
+    for (let k = 0; k < 12 && !P.winOut[3]; k++) { hit(P, [0.1, 0.1, 1]); out.steps.push(snap()); }   // (till the right side's glass breaks)
+    out.shards = Render.crashInfo().shards - s0;
+    out.gone = ['DR', 'QR'].map(n => { const Q = v.xtP && v.xtP[n]; return Q ? { st: Q.st, cut: Q.tris.every(t => v.body.geometry.attributes.color.array[t * 9] === -1) } : null; }).filter(Boolean);
     // the car drives on: the mirror stays where it fell
     for (let k = 0; k < 30; k++) { P.x += Math.cos(P.h) * 0.5; P.z += Math.sin(P.h) * 0.5; P.px = P.x; P.pz = P.z; Render.frame(1 / 30, 1, P, 'chase', {}); }
     out.ground2 = Render.crashInfo().ground - g0;
@@ -165,27 +184,27 @@ try {
         out.run.push(Render.xShOn(gx, gz, 3)); }
       P.vx = P.vz = 0; P.speed = 0; P.x = P.px = x1; P.z = P.pz = z1; Render.frame(1 / 30, 1, P, 'chase', {}); }
     // the left side again and again: the roof sinks on the left
-    for (let k = 0; k < 5; k++) hit(P, [0.12, [0.1, -0.05, 0.15, 0, 0.05][k], -1]);
+    for (let k = 0; k < 10 && P.dmg < 0.9; k++) hit(P, [0.12, [0.1, -0.05, 0.15, 0, 0.05][k % 5], -1]);
     const xc = v.xc, R = xc.rest, a = v.body.geometry.attributes.position.array, B = xc.B; let sL = 0, nL = 0, sR = 0, nR = 0;
     for (let i = 0; i < xc.on; i++) { const y = R[i * 3 + 1], z = R[i * 3 + 2], x = R[i * 3]; if (y < B.y0 + B.H * 0.85 || Math.abs(x) > 1 || (v.kit.deadV && v.kit.deadV[i])) continue; const d = a[i * 3 + 1] - y; if (z < -0.2) { sL += d; nL++; } else if (z > 0.2) { sR += d; nR++; } }
     out.roofL = nL ? sL / nL : 0; out.roofR = nR ? sR / nR : 0;
-    out.rd = v.kit.xRD ? v.kit.xRD.slice() : [0, 0]; out.leftPanes = (v.xP || []).filter(q => q.side === -1).map(q => q.broken);
+    out.rd = v.kit.xRD ? v.kit.xRD.slice() : [0, 0]; out.left = snap();
     return out; }, hitFn);
-  const Gs = gl.r, side = (k) => Gs.sides[k];
-  const newIdx = Gs.steps.map((s, j) => s.findIndex((b, k) => b && !(j ? Gs.steps[j - 1][k] : 0)));
-  T.check('glass: each blow on the right breaks one more pane, on the right or the windscreen / rear window, never on the left',
-    Gs.steps.every((s, j) => s.filter(Boolean).length === j + 1) && newIdx.every(k => k >= 0 && side(k) !== -1), JSON.stringify({ steps: Gs.steps, sides: Gs.sides }));
+  const Gs = gl.r, gLast = Gs.steps[Gs.steps.length - 1];
+  T.check('glass: blows on the right break nothing (but the window of a rear door swung open) till that side\'s glass gives (the core\'s winOut), then all its panes at once, the upper half out; never one on the left, the windscreen or the rear window',
+    Gs.steps.length > 1 && Gs.steps.every(q => ruled(q, q.rd[1] ? [3] : [])) && Gs.steps.slice(0, -1).every(q => !q.win[3] && Object.keys(q.panes).every(k => !q.panes[k] || (k === 'QR' && q.rd[1]))) && gLast.win[3] && !gLast.win[2] && gLast.panes.DR >= 0.5 && !gLast.panes.DL && !gLast.panes.W && !gLast.panes.R, JSON.stringify(Gs.steps.map(gls)));
   T.check('glass: pieces lie on the road after', Gs.shards > 10, 'shards ' + Gs.shards);
+  T.check('glass: a broken pane is cut out of the body whole and drawn apart (what is left of it and its hole)', Gs.gone.length >= 1 && Gs.gone.every(q => q.st >= 0.5 && q.cut), JSON.stringify(Gs.gone));
   T.check('glass driven over three times through its middle: each pass less of it (some off, the rest aside and smaller), after three passes at most 85 % of the pieces and 80 % of their size left',
     Gs.run[0].n > 10 && Gs.run[1].n < Gs.run[0].n && Gs.run.every((q, k) => !k || (q.n <= Gs.run[k - 1].n && q.sc <= Gs.run[k - 1].sc + 1e-6)) && Gs.run[3].n <= 0.85 * Gs.run[0].n && Gs.run[3].sc <= 0.8 * Gs.run[0].sc, JSON.stringify(Gs.run.map(q => ({ n: q.n, sc: q.sc })))); 
   T.check('mirrors: the first right blow knocks the right one off, the left one stays', !Gs.mir[0] && Gs.mir[1] && Gs.ground === 1, JSON.stringify({ mir: Gs.mir, ground: Gs.ground }));
   T.check('mirrors: it stays on the road while the car drives on', Gs.ground2 === 1, 'ground ' + Gs.ground2);
   T.check('roof: after blows on the left again and again it sinks on the left (the shell; more than the right, hit three times first: the Tornado\'s cage holds both sides\' rails within some 4 cm)', Gs.roofL < -0.03 && Gs.roofL < Gs.roofR - 0.005, 'left ' + Gs.roofL.toFixed(3) + ' right ' + Gs.roofR.toFixed(3));
-  T.check('glass: a rear door swung open has its window broken (both panes on that side)', Gs.rd[0] && Gs.leftPanes.length === 2 && Gs.leftPanes.every(Boolean), JSON.stringify({ rearDoors: Gs.rd, leftPanes: Gs.leftPanes }));
+  T.check('glass: a rear door swung open has its window broken; the panes by the rule', Gs.rd[0] && Gs.left.panes.QL >= 0.5 && ruled(Gs.left, [2]), JSON.stringify({ rearDoors: Gs.rd, left: gls(Gs.left) }));
   T.check('glass / mirrors / roof: no page errors', !gl.errors.length, gl.errors.slice(0, 3).join(' | '));
 
   // 6. one of the 11, and switching off during a race
-  const lg = await run({ xBody: 1, xGlass: 1, xPaint: 0, carDet: 'normal', carId: 'rally' }, (hs) => {
+  const lg = await run({ xBody: 1, xPaint: 0, carDet: 'normal', carId: 'rally' }, (hs) => {
     const hit = eval(hs), P = window.__game.race.player, me = () => Render.crashInfo().cars.find(q => q.player), out = {};
     out.kit = !!P.m.kit; out.xd = me().xd; for (const h of [[0.12, 1, -0.9], [0.12, 1, -0.8], [0.1, 0.2, 1]]) hit(P, h);
     const a = Render.viewOf(P).body.geometry.attributes.position.array; let bad = 0; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) bad++; out.nan = bad; out.cl = me().cl.length;
@@ -233,16 +252,20 @@ try {
   T.check('parts / dust / drag: no page errors', !pd.on.errors.length && !pd.off.errors.length, pd.on.errors.concat(pd.off.errors).slice(0, 3).join(' | '));
 
   // 9. the Kolibri's damage table (the user's: 12 directions x 3 strengths; Render xTabHit), each scene on the car built afresh
-  const kt = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carDet: 'normal', carId: 'kolibri' }, (hs) => {
+  const kt = await run({ xBody: 1, xPaint: 1, xParts: 1, carDet: 'normal', carId: 'kolibri' }, (hs) => {
     const hit = eval(hs), g = window.__game, R = g.race, P = R.player, out = {}, me = () => Render.crashInfo().cars.find(q => q.player);
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
     const settle = (n) => { for (let k = 0; k < (n || 12); k++) Render.frame(0.05, 1, P, 'chase', {}); };
-    const scene = (hits, d0) => { R.repairCar(P); if (d0) P.dmg = d0; Render.frame(0.016, 1, P, 'chase', {}); const g0 = Render.crashInfo().ground; for (const h of hits) { hit(P, h); settle(); } const x = me().xt; return Object.assign({}, x, { ground: Render.crashInfo().ground - g0, lost: Object.keys(P.lost) }); };
+    const scene = (hits, d0) => { R.repairCar(P); if (d0) P.dmg = d0; Render.frame(0.016, 1, P, 'chase', {}); const g0 = Render.crashInfo().ground; for (const h of hits) { hit(P, h); settle(); } const x = me().xt; return Object.assign({}, x, { ground: Render.crashInfo().ground - g0, lost: Object.keys(P.lost), win: P.winOut.slice(), dz: P.dz.slice(), dmg: P.dmg }); };
+    // knock after knock at one place till that side's damage breaks its glass (at most 30), then on to 12 more: the glass after each
+    const till = (h, k0) => { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); const o = []; for (let k = 0, b = 0; k < 30 && b < 12; k++) { hit(P, h); settle(3); if (P.winOut[k0]) b++; o.push({ panes: Object.assign({}, me().xt.panes), win: P.winOut.slice(), dz: P.dz.slice(), dmg: P.dmg }); if (P.dmg >= 0.99) break; } return o; };
     // (from 70 %, d0: the table's parts hang and come off as it has them; under it the face and the tail stay, Core.maskHeld)
     out.fs = scene([[0.3, 1, 0]]); out.fm = scene([[0.15, 1, 0]]); out.fl = scene([[0.05, 1, 0]]);
+    out.till = [till([0.1, 1, 0], 0), till([0.1, -1, 0], 1), till([0.1, 0, -1], 2), till([0.1, 0, 1], 3)];
+    R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); for (let k = 0; k < 30 && !P.winOut[0]; k++) { hit(P, [0.1, 1, 0]); settle(3); } settle();
     { const v = Render.viewOf(P), Q = v.xtP && v.xtP.W, D = Q && v.xtO ? v.xtO.cx.getImageData(Q.ox, Q.oy, Q.W, Q.H).data : null; let top = 0, bot = 0;   // (its hole: in the picture the top half's, not the bottom's)
       if (D) for (let y = 0; y < Q.H; y++) for (let x = 0; x < Q.W; x++) if (D[(y * Q.W + x) * 4 + 3] < 128) { if (y < Q.H / 2) top++; else bot++; }
-      out.hole = { top, bot }; }
+      out.hole = { top, bot, st: Q && Q.st }; }
     out.fs7 = scene([[0.3, 1, 0]], 0.7); out.fm7 = scene([[0.15, 1, 0]], 0.7);
     // the nose knocked again and again to ~60 %: its end no deeper than 0.3 m (the roof field's own points apart), nothing of the face loose,
     // the bonnet whole; then at 70 % one more: deeper
@@ -259,66 +282,81 @@ try {
     { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); const v = Render.viewOf(P), U = v.body.geometry.userData, Rm = U.ranges.mirrorL, a = v.body.geometry.attributes.position.array, M = U.ranges.mirrorL.mir;
       const ext = () => { let zo = 1e9; for (let i = Rm.o[0]; i < Rm.o[1]; i++) zo = Math.min(zo, a[i * 3 + 2]); return zo; };   // (its outermost point: the left's most negative z)
       const z0 = ext(); hit(P, [0.3, 0.45, -1]); settle(); out.press = { before: +z0.toFixed(3), after: +ext().toFixed(3), mir: !!M, nan: Array.from(a.subarray(Rm.o[0] * 3, Rm.o[1] * 3)).some(q => !Number.isFinite(q)) }; }
-    // again and again from behind (light, apart): the rear window a stage on each time; 2. the rear lamp, 3. the spoiler hangs, 4. off (the
+    // again and again from behind (light, apart): 2. the rear lamp, 3. the spoiler hangs, 4. off (the
     // spoiler from 70 %, d0; under it it stays: the user's 2B; the first knock breaks the nearer rear lamp: 1B)
     for (const [key, d0] of [['rear', 0], ['rear7', 0.7]]) {
       R.repairCar(P); if (d0) P.dmg = d0; Render.frame(0.016, 1, P, 'chase', {}); out[key] = []; const g0 = Render.crashInfo().ground;
-      for (let k = 0; k < 4; k++) { hit(P, [0.05, -1, 0.1]); settle(); const x = me().xt; out[key].push({ R: x.panes.R, lamp2: x.lamps[2], lamp3: x.lamps[3], hang: x.ajar.includes('spoiler'), off: x.dead.includes('spoiler') }); }
+      for (let k = 0; k < 4; k++) { hit(P, [0.05, -1, 0.1]); settle(); const x = me().xt; out[key].push({ panes: Object.assign({}, x.panes), win: P.winOut.slice(), dz: P.dz.slice(), dmg: P.dmg, lamp2: x.lamps[2], lamp3: x.lamps[3], hang: x.ajar.includes('spoiler'), off: x.dead.includes('spoiler') }); }
       out[key + 'Ground'] = Render.crashInfo().ground - g0; }
-    // the windscreen only ever more broken; again on the nose, a stage on
-    R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); out.ws = [];
-    for (const a of [0.05, 0.05, 0.05]) { hit(P, [a, 1, 0]); settle(); out.ws.push(me().xt.panes.W); }
-    hit(P, [0.3, 1, 0]); settle(); out.ws.push(me().xt.panes.W); hit(P, [0.05, 1, 0]); settle(); out.ws.push(me().xt.panes.W);
-    // a mirror the core knocks off: its door window 75 % at least
-    R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); P.lost.mirrorL = 1; settle(); out.mir = me().xt;
+    // a mirror the core knocks off breaks no glass by itself
+    R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); P.lost.mirrorL = 1; settle(); out.mir = Object.assign({}, me().xt, { win: P.winOut.slice(), dz: P.dz.slice(), dmg: P.dmg });
     // its broken glass: one mesh of its own, the body's triangles of those panes left out of the body (their colour's red -1)
-    R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); hit(P, [0.15, 1, 0]); settle(); const v = Render.viewOf(P), col = v.body.geometry.attributes.color.array, W = v.xtP && v.xtP.W;
+    R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); for (let k = 0; k < 30 && !P.winOut[0]; k++) hit(P, [0.1, 1, 0]); settle(); const v = Render.viewOf(P), col = v.body.geometry.attributes.color.array, W = v.xtP && v.xtP.W;
     out.mesh = { idx: me().xt.idx, cut: me().xt.cut, out: W ? W.tris.every(t => col[t * 9] === -1) : false, meshes: v.xtO ? v.bodyG.children.filter(m => m === v.xtO.mesh).length : 0, full: v.body.geometry.drawRange.count === v.body.geometry.userData.N };
     let bad = 0; const a = v.body.geometry.attributes.position.array; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) bad++; out.nan = bad;
     return out; }, hitFn);
-  const KT = kt.r, eq = (o, w) => Object.keys(w).every(k => Math.abs((o[k] || 0) - w[k]) < 1e-6) && Object.keys(o).every(k => (w[k] || 0) === (o[k] || 0));
-  T.check('Kolibri: front, strong: windscreen 100 %, door windows 75 %, rear side windows 50 %, rear window whole; both head lamps, off; from 70 % the bonnet hangs and the bumper is off, under it both stay on (the user\'s 2B)',
-    eq(KT.fs.panes, { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }) && KT.fs.lamps[0] && KT.fs.lamps[1] && ['headL', 'headR'].every(n => KT.fs.dead.includes(n)) && !KT.fs.ajar.includes('hood') && !KT.fs.dead.includes('bumperF')
+  const KT = kt.r;
+  T.check('Kolibri: front, strong: both head lamps, off; from 70 % the bonnet hangs and the bumper is off, under it both stay on (the user\'s 2B)',
+    ruled(KT.fs) && KT.fs.lamps[0] && KT.fs.lamps[1] && ['headL', 'headR'].every(n => KT.fs.dead.includes(n)) && !KT.fs.ajar.includes('hood') && !KT.fs.dead.includes('bumperF')
     && KT.fs7.ajar.includes('hood') && ['bumperF', 'headL', 'headR'].every(n => KT.fs7.dead.includes(n)), JSON.stringify({ fs: KT.fs, fs7: KT.fs7 }));
-  T.check('Kolibri: front, medium: windscreen 70 %, door windows 50 %; both head lamps; from 70 % the bumper hangs, under it it stays on', eq(KT.fm.panes, { W: 0.7, DL: 0.5, DR: 0.5 }) && !KT.fm.ajar.length && KT.fm.lamps[0] && KT.fm.lamps[1] && !KT.fm.dead.length && KT.fm7.ajar.includes('bumperF') && !KT.fm7.dead.length, JSON.stringify({ fm: KT.fm, fm7: KT.fm7 }));
-  T.check('Kolibri: front, light: only the windscreen, 50 %; nothing hangs; one head lamp broken, the nearer one (the first knock on the front: the user\'s 1B)', eq(KT.fl.panes, { W: 0.5 }) && !KT.fl.ajar.length && KT.fl.lamps.slice(0, 2).filter(Boolean).length === 1 && KT.fl.lamps[1] && !KT.fl.lamps[2] && !KT.fl.lamps[3], JSON.stringify(KT.fl));
+  T.check('Kolibri: front, medium: both head lamps; from 70 % the bumper hangs, under it it stays on', ruled(KT.fm) && !KT.fm.ajar.length && KT.fm.lamps[0] && KT.fm.lamps[1] && !KT.fm.dead.length && KT.fm7.ajar.includes('bumperF') && !KT.fm7.dead.length, JSON.stringify({ fm: KT.fm, fm7: KT.fm7 }));
+  T.check('Kolibri: front, light: no glass broken; nothing hangs; one head lamp broken, the nearer one (the first knock on the front: the user\'s 1B)', ruled(KT.fl) && !Object.keys(KT.fl.panes).length && !KT.fl.ajar.length && KT.fl.lamps.slice(0, 2).filter(Boolean).length === 1 && KT.fl.lamps[1] && !KT.fl.lamps[2] && !KT.fl.lamps[3], JSON.stringify(KT.fl));
   T.check('Kolibri: the nose knocked again and again to ~60 %: its end no deeper than 0.3 m, nothing of the face loose, the bonnet whole (the user\'s 3B); at 70 % the next knock deeper',
     KT.n6.every(q => q.dmg < 0.7 && q.end <= 0.3 + 1e-3 && q.d <= 0.3 + 1e-6 && !q.ajar.some(n => /^(bumperF|hood)$/.test(n)) && !q.dead.some(n => /^(bumperF|hood)$/.test(n)) && !q.torn) && KT.n6[5].dmg >= 0.5 && KT.n6[5].end > 0.2 && KT.n7.d > 0.3 + 1e-3 && KT.n7.end > KT.n6[5].end + 0.02,
     JSON.stringify({ n6: KT.n6, n7: KT.n7 }));
-  T.check('Kolibri: a broken pane\'s glass gone from its top, its lower part still in the frame', KT.hole.top > 500 && KT.hole.top > KT.hole.bot * 3, JSON.stringify(KT.hole));
+  T.check('Kolibri: a broken pane\'s glass gone from its top, its lower part still in the frame', KT.hole.st === 0.5 && KT.hole.top > 500 && KT.hole.top > KT.hole.bot * 3, JSON.stringify(KT.hole));
   T.check('Kolibri: the bonnet\'s ridge: a strong front hit higher than a medium one, none on a light one', KT.fs.rg === 1 && KT.fm.rg === 0.5 && KT.fl.rg === 0 && KT.fm.bent.hoodUp > 0.04 && KT.fs.bent.hoodUp > KT.fm.bent.hoodUp + 0.03 && KT.fl.bent.hoodUp < 0.02, JSON.stringify({ strong: KT.fs.bent.hoodUp, medium: KT.fm.bent.hoodUp, light: KT.fl.bent.hoodUp }));
-  T.check('Kolibri: rear, light: only the rear window, 50 %; the bumper in a V (~10 cm in the middle), the spoiler bent down in the middle',
-    eq(KT.bl.panes, { R: 0.5 }) && KT.bl.bent.bumper[0] > 0.07 && KT.bl.bent.bumper[0] > KT.bl.bent.bumper[1] + 0.05 && KT.bl.bent.spoiler[0] > 0.06 && KT.bl.bent.spoiler[0] > KT.bl.bent.spoiler[1] + 0.04, JSON.stringify(KT.bl));
-  T.check('Kolibri: a side hit never breaks the rear window; the right side the left\'s mirrored (front side, strong: its door window 100 %, windscreen 75 %, its mirror off, its head lamp)',
-    !KT.slm.panes.R && !KT.srf.panes.R && !KT.slf.panes.R && eq(KT.srf.panes, { W: 0.75, DR: 1, QR: 0.5 }) && KT.srf.mir.fold.mirrorR === 90 && KT.srf.mir.glass.R === 1 && KT.srf.lamps[1] && eq(KT.slm.panes, { W: 0.5, DL: 1, QL: 0.75 }) && ['doorL', 'mirrorL'].every(n => KT.slm.dead.includes(n)), JSON.stringify({ srf: KT.srf, slm: KT.slm }));
-  T.check('Kolibri: left side by the mirror, medium: windscreen 50 %, door window 70 %, the mirror\'s glass broken, the mirror half folded back (the door stays shut)', eq(KT.slf.panes, { W: 0.5, DL: 0.7 }) && KT.slf.mir.glass.L === 1 && KT.slf.mir.fold.mirrorL === 45 && !KT.slf.ajar.includes('doorL'), JSON.stringify(KT.slf));
+  T.check('Kolibri: rear, light: no glass broken; the bumper in a V (~10 cm in the middle), the spoiler bent down in the middle',
+    ruled(KT.bl) && !Object.keys(KT.bl.panes).length && KT.bl.bent.bumper[0] > 0.07 && KT.bl.bent.bumper[0] > KT.bl.bent.bumper[1] + 0.05 && KT.bl.bent.spoiler[0] > 0.06 && KT.bl.bent.spoiler[0] > KT.bl.bent.spoiler[1] + 0.04, JSON.stringify(KT.bl));
+  T.check('Kolibri: a side hit never breaks the rear window; the right side the left\'s mirrored (front side, strong: its mirror off, its head lamp)',
+    !KT.slm.panes.R && !KT.srf.panes.R && !KT.slf.panes.R && ruled(KT.srf) && KT.srf.mir.fold.mirrorR === 90 && KT.srf.mir.glass.R === 1 && KT.srf.lamps[1] && ruled(KT.slm) && ['doorL', 'mirrorL'].every(n => KT.slm.dead.includes(n)), JSON.stringify({ srf: KT.srf, slm: KT.slm }));
+  T.check('Kolibri: left side by the mirror, medium: the mirror\'s glass broken, the mirror half folded back (the door stays shut)', ruled(KT.slf) && KT.slf.mir.glass.L === 1 && KT.slf.mir.fold.mirrorL === 45 && !KT.slf.ajar.includes('doorL'), JSON.stringify(KT.slf));
   T.check('Kolibri: the mirrors: a light hit by one cracks its glass (the mirror stays out); a hard one presses it flat in against the body (its outer end 6 cm or more nearer the car); struck as hard there again it comes off',
     KT.ml.mir.glass.L === 0.5 && !KT.ml.mir.fold.mirrorL && KT.press.mir && KT.press.after > KT.press.before + 0.06 && !KT.press.nan && KT.mf.dead.includes('mirrorL'), JSON.stringify({ light: KT.ml.mir, press: KT.press, twice: KT.mf.dead }));
-  T.check('Kolibri: from behind again and again: the rear window a stage on each time; the right rear lamp at the first (the nearer one, the user\'s 1B), the left one whole; the spoiler stays on under 70 % (2B)',
-    KT.rear.map(q => q.R).join() === '0.5,0.7,0.75,1' && KT.rear.every(q => q.lamp3 && !q.lamp2 && !q.hang && !q.off) && KT.rearGround === 0, JSON.stringify(KT.rear) + ' ground ' + KT.rearGround);
+  T.check('Kolibri: from behind again and again (light): the glass by the rule; the right rear lamp at the first (the nearer one, the user\'s 1B), the left one whole; the spoiler stays on under 70 % (2B)',
+    KT.rear.every(q => ruled(q)) && KT.rear.every(q => q.lamp3 && !q.lamp2 && !q.hang && !q.off) && KT.rearGround === 0, JSON.stringify(KT.rear) + ' ground ' + KT.rearGround);
   T.check('Kolibri: from behind again and again from 70 %: 3. the spoiler hangs, 4. it is off and on the road',
-    KT.rear7.map(q => q.R).join() === '0.5,0.7,0.75,1' && !KT.rear7[1].hang && KT.rear7[2].hang && !KT.rear7[2].off && KT.rear7[3].off && KT.rear7Ground >= 1, JSON.stringify(KT.rear7) + ' ground ' + KT.rear7Ground);
-  T.check('Kolibri: the windscreen only ever more broken (again on the nose: a stage on)', KT.ws.join() === '0.5,0.7,0.75,1,1', KT.ws.join());
-  T.check('Kolibri: a mirror the core knocks off: its door window 75 %', KT.mir.panes.DL === 0.75 && KT.mir.dead.includes('mirrorL'), JSON.stringify(KT.mir));
+    KT.rear7.every(q => ruled(q)) && !KT.rear7[1].hang && KT.rear7[2].hang && !KT.rear7[2].off && KT.rear7[3].off && KT.rear7Ground >= 1, JSON.stringify(KT.rear7) + ' ground ' + KT.rear7Ground);
+  T.check('Kolibri: knock after knock on one side: no pane of it broken till that side\'s glass gives, then all its panes at once, the upper half out; with its damage on to three quarters and the whole; the other sides\' whole till theirs',
+    KT.till.every((L, k) => { const K = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k], b = L.findIndex(q => q.win[k]), st = L.slice(b).map(q => q.panes[K[0]]);
+      return b > 0 && L.every(q => ruled(q)) && L.slice(0, b).every(q => K.every(n => !q.panes[n])) && K.every(n => L[b].panes[n] >= 0.5) && st.every((q, j) => !j || q >= st[j - 1]) && st[st.length - 1] === 1; }),
+    JSON.stringify(KT.till.map((L, k) => L.map(q => q.dz[k].toFixed(2) + ':' + Object.entries(q.panes).map(e => e.join('')).join(' ')))));
+  T.check('Kolibri: a mirror the core knocks off breaks no glass by itself', ruled(KT.mir) && !Object.keys(KT.mir.panes).length && KT.mir.dead.includes('mirrorL'), JSON.stringify(KT.mir));
   T.check('Kolibri: its broken glass one mesh of its own (the panes out of the body, the inside drawn), no NaN', KT.mesh.idx > 0 && KT.mesh.cut && KT.mesh.out && KT.mesh.meshes === 1 && KT.mesh.full && KT.nan === 0, JSON.stringify(KT.mesh) + ' NaN ' + KT.nan);
   T.check('Kolibri: no page errors', !kt.errors.length, kt.errors.slice(0, 3).join(' | '));
   // the table only the Kolibri's, only with its switches on
   const ko = await run({ carId: 'kolibri' }, () => { const P = window.__game.race.player, v = Render.viewOf(P); Core.applyDamage(P, 0.3, P.m.len / 2, 0); for (let k = 0; k < 6; k++) Render.frame(0.05, 1, P, 'chase', {});
     return { xt: Render.crashInfo().cars.find(q => q.player).xt, key: v.body.material.customProgramCacheKey(), mesh: !!v.xtO }; });
-  const tt = await run({ xBody: 1, xGlass: 1 }, () => { const P = window.__game.race.player; return { xt: Render.crashInfo().cars.find(q => q.player).xt, key: Render.viewOf(P).body.material.customProgramCacheKey() }; });
-  T.check('Kolibri off (the default): no table, the body\'s material as ever but for its side scrapes and its broken panes cut out (dirtyCarCgXS: XC.pane, on by default since 14. 12.; kolibri.test.mjs); another car with the switches on: no table either', ko.r.xt === null && ko.r.key === 'dirtyCarCgXS' && !ko.r.mesh && tt.r.xt === null && tt.r.key === 'dirtyCarCg' && !ko.errors.length && !tt.errors.length, JSON.stringify({ off: ko.r, tornado: tt.r }));
+  const tt = await run({ xBody: 1 }, () => { const P = window.__game.race.player; return { xt: Render.crashInfo().cars.find(q => q.player).xt, key: Render.viewOf(P).body.material.customProgramCacheKey() }; });
+  T.check('Kolibri off (the default): no table, the body\'s material as ever but for its side scrapes and its broken panes cut out (dirtyCarCgXS: XC.pane, on by default since 14. 12.; kolibri.test.mjs); another car with the switches on: no table either (its side scrapes and its own panes all the same)', ko.r.xt === null && ko.r.key === 'dirtyCarCgXS' && !ko.r.mesh && tt.r.xt === null && tt.r.key === 'dirtyCarCgXS' && !ko.errors.length && !tt.errors.length, JSON.stringify({ off: ko.r, tornado: tt.r }));
 
   // 10. the cars being reworked (the Medved, the Kozorog, the Lev R): the table theirs too (the spoiler: a wing where the car has one);
-  // a crushed end caves the roof in, the harder the knock the deeper (the roof's own top, what lies on it left out)
+  // a crushed end caves the roof in, the harder the knock the deeper (the roof's own top, what lies on it left out); the doors by their
+  // drawn shut lines (four on the Medved and the Kozorog, two on the Lev R)
   for (const id of ['kozorog', 'lev', 'medved']) {
-    const ct = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carDet: 'normal', carId: id }, (hs) => {
+    const ct = await run({ xBody: 1, xPaint: 1, xParts: 1, carDet: 'normal', carId: id }, (hs) => {
       const hit = eval(hs), g = window.__game, R = g.race, P = R.player, out = {}, me = () => Render.crashInfo().cars.find(q => q.player);
       for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      // a door's glass is its side's pane whichever way a triangle of it faces (render.js findGlass: the wedge of a door window's warped front quad faces
+      // up or forward, by its normal a triangle of the windscreen or of the rear window, yet it swings and falls with the door): of the glass in the doors'
+      // ranges none in the windscreen's or the rear window's group (the view as built: nothing knocked yet, no part off)
+      { const v = Render.viewOf(P), U = v.body.geometry.userData.ranges, where = new Map(), gl = { all: 0, own: 0, wr: 0, other: 0 }; v.glassTris.forEach((G, k) => { for (const t of G) where.set(t, k); });
+        for (const n in U) { if (!/^door/.test(n)) continue; for (const q of [U[n].o, U[n].i]) if (q && q[1] > q[0]) for (let t = q[0] / 3; t < q[1] / 3; t++) { const k = where.get(t); if (k === undefined) continue;
+          gl.all++; if (k < 2) gl.wr++; else if (k === (/L$/.test(n) ? 2 : 3)) gl.own++; else gl.other++; } }
+        out.gl = gl; }
       const settle = () => { for (let k = 0; k < 12; k++) Render.frame(0.05, 1, P, 'chase', {}); };
-      const scene = (h, d0) => { R.repairCar(P); if (d0) P.dmg = d0; Render.frame(0.016, 1, P, 'chase', {}); hit(P, h); settle(); const x = me(); return { panes: x.xt && x.xt.panes, ajar: x.xt && x.xt.ajar, dead: x.xt && x.xt.dead, lamps: x.xt && x.xt.lamps, roof: x.roof, rf: x.rf && { lref: x.rf.lref, rlim: x.rf.rlim } }; };
+      const scene = (h, d0) => { R.repairCar(P); if (d0) P.dmg = d0; Render.frame(0.016, 1, P, 'chase', {}); hit(P, h); settle(); const x = me(); return { panes: x.xt && x.xt.panes, win: P.winOut.slice(), dz: P.dz.slice(), dmg: P.dmg, ajar: x.xt && x.xt.ajar, dead: x.xt && x.xt.dead, lamps: x.xt && x.xt.lamps, roof: x.roof, rf: x.rf && { lref: x.rf.lref, rlim: x.rf.rlim } }; };
       out.fs = scene([0.3, 1, 0]); out.bl = scene([0.05, -1, 0]); out.bm = scene([0.15, -1, 0]); out.bs = scene([0.3, -1, 0]); out.bm7 = scene([0.15, -1, 0], 0.7);
       out.fl = scene([0.05, 1, 0.3]); out.rl = scene([0.05, -1, -0.3]);   // (the first knock on an end: its nearer lamp, the user's 1B)
       out.wing = !!Render.viewOf(P).body.geometry.userData.ranges.wing;
+      // the doors (docs/trki-realizem.md, »Vrata v poškodbah«): a blow on the middle of the side ahead of the drawn shut line is the front door's,
+      // behind it the rear door's (a four-door car: door2L / door2R, whole, with its own glass); a two-door car has its one door for both
+      out.d2 = !!Render.viewOf(P).body.geometry.userData.ranges.door2L;
+      out.df = scene([0.15, 0.1, -1]); out.dr = scene([0.15, -0.2, -1]);
+      if (out.d2) { out.dfs = scene([0.3, 0.1, -1]); out.drs = scene([0.3, -0.2, -1]); out.drR = scene([0.15, -0.2, 1]); }
+      // both sides knocked on both doors: every door open, nothing cut out of a quarter (the computed rear door is not for these cars)
+      { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); for (const w of [-1, 1]) for (const u of [0.1, -0.2]) { hit(P, [0.15, u, w]); settle(); }
+        const K = Render.viewOf(P).kit; out.sd = { ajar: Object.keys(K.ajar), dead: Object.keys(K.dead), xOpen: !!K.xOpen, rearDoors: me().rearDoors }; }
       // the nose knocked again and again to ~60 %: its end no deeper than 0.3 m (the roof field's own points apart), nothing of the face loose (3B, 2B)
       { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); out.n6 = [];
         const endMax = () => { const v = Render.viewOf(P), xc = v.xc, a = v.body.geometry.attributes.position.array, Rr = xc.rest, n = Rr.length / 3, skip = new Uint8Array(n), G = xc.rf && xc.rf.G, dv = v.kit && v.kit.deadV;
@@ -328,13 +366,136 @@ try {
       const a = Render.viewOf(P).body.geometry.attributes.position.array; let bad = 0; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) bad++; out.nan = bad;
       return out; }, hitFn);
     const C = ct.r, rf = [C.bl, C.bm, C.bs].map(q => q.roof.mean);
-    T.check(`${id}: the table (front strong: windscreen 100 %, door windows 75 %; rear light: only the rear window 50 %)` + (C.wing ? '; rear medium: its wing hangs from 70 %, under it it stays on (the user\'s 2B, a wing for downforce too)' : ''),
-      eq(C.fs.panes, { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }) && eq(C.bl.panes, { R: 0.5 }) && (!C.wing || (C.bm7.ajar.includes('wing') && !C.bm.ajar.includes('wing') && !C.bm.dead.includes('wing'))), JSON.stringify({ fs: C.fs.panes, bl: C.bl.panes, bm: C.bm.ajar, bm7: C.bm7.ajar }));
+    T.check(`${id}: the glass by the rule on a strong knock on the front and a light one on the rear (none broken)` + (C.wing ? '; rear medium: its wing hangs from 70 %, under it it stays on (the user\'s 2B, a wing for downforce too)' : ''),
+      ruled(C.fs) && ruled(C.bl) && !Object.keys(C.bl.panes).length && (!C.wing || (C.bm7.ajar.includes('wing') && !C.bm.ajar.includes('wing') && !C.bm.dead.includes('wing'))), JSON.stringify({ fs: gls(C.fs), bl: gls(C.bl), bm: C.bm.ajar, bm7: C.bm7.ajar }));
     T.check(`${id}: the first knock on the front breaks its nearer head lamp, on the rear its nearer rear lamp (the user's 1B)`, C.fl.lamps[1] && !C.fl.lamps[0] && C.rl.lamps[2] && !C.rl.lamps[3], JSON.stringify({ front: C.fl.lamps, rear: C.rl.lamps }));
     T.check(`${id}: the nose knocked again and again to ~60 %: its end no deeper than 0.3 m, the bumper and the bonnet neither hang nor off, the bonnet not torn (the user's 2B, 3B)`,
       C.n6.every(q => q.dmg < 0.7 && q.end <= 0.3 + 1e-3 && !q.ajar.some(n => /^(bumperF|hood)$/.test(n)) && !q.dead.some(n => /^(bumperF|hood)$/.test(n)) && !q.torn) && C.n6[5].dmg >= 0.5, JSON.stringify(C.n6));
     T.check(`${id}: from behind the roof caves in, the harder the knock the deeper (mean drop light < medium < strong, the strong one 3 cm or more; a caged roof 15 % of the deepest it can go)`, rf[0] > 0 && rf[0] < rf[1] && rf[1] < rf[2] && rf[2] >= Math.min(0.03, 0.15 * C.bs.rf.rlim) && C.bs.roof.max < 0.3, JSON.stringify([C.bl.roof, C.bm.roof, C.bs.roof, C.bs.rf]));
+    T.check(`${id}: the doors: ${C.d2 ? 'four (a rear door of its own a side, door2L / door2R)' : 'two (no rear door)'}; a medium blow on the middle of the side ahead of the shut line: the front door hangs` + (C.d2 ? '; behind the shut line: the rear door hangs, the front door shut; the same on the right' : '; further back still its one door'),
+      C.d2 === (id !== 'lev') && ruled(C.df) && C.df.ajar.includes('doorL') && !C.df.ajar.includes('door2L') && !C.df.dead.some(n => /^door/.test(n))
+        && (C.d2 ? ruled(C.dr, C.dr.panes.QL ? [2] : []) && C.dr.ajar.includes('door2L') && !C.dr.ajar.includes('doorL') && !C.dr.dead.some(n => /^door/.test(n)) && ruled(C.drR, C.drR.panes.QR ? [3] : []) && C.drR.ajar.includes('door2R') && !C.drR.ajar.includes('doorR')
+          : ruled(C.dr) && C.dr.ajar.includes('doorL') && !C.dr.dead.some(n => /^door/.test(n))), JSON.stringify({ d2: C.d2, df: [gls(C.df), C.df.ajar, C.df.dead], dr: [gls(C.dr), C.dr.ajar, C.dr.dead], drR: C.drR && [gls(C.drR), C.drR.ajar] }));
+    if (C.d2) T.check(`${id}: a strong blow on a door takes that door off, the glass by the rule, the other door of that side stays on`,
+      ruled(C.dfs) && C.dfs.dead.includes('doorL') && !C.dfs.dead.includes('door2L') && ruled(C.drs) && C.drs.dead.includes('door2L') && !C.drs.dead.includes('doorL'), JSON.stringify({ dfs: [gls(C.dfs), C.dfs.dead], drs: [gls(C.drs), C.drs.dead] }));
+    T.check(`${id}: both sides knocked on both doors: every door open, none off, nothing cut out of a quarter (no computed rear door)`,
+      (C.d2 ? ['doorL', 'door2L', 'doorR', 'door2R'] : ['doorL', 'doorR']).every(n => C.sd.ajar.includes(n)) && !C.sd.dead.some(n => /^door/.test(n)) && !C.sd.xOpen && C.sd.rearDoors === null, JSON.stringify(C.sd));
+    T.check(`${id}: a door's glass is its side's pane whichever way a triangle of it faces: none of it in the windscreen's or the rear window's group`,
+      C.gl.all >= 2 * (C.d2 ? 4 : 2) && C.gl.own === C.gl.all && !C.gl.wr && !C.gl.other, JSON.stringify(C.gl));
     T.check(`${id}: no NaN, no page errors`, C.nan === 0 && !ct.errors.length, ct.errors.slice(0, 3).join(' | '));
+  }
+
+  // the computed rear door of a view drawn afresh in a race under way (Render.attachRace on a damaged car): the front door swings open
+  // in the view's first frame, before the car has a damage field (one car a frame gets it: xInit) and before the field made later, which
+  // has the door swung; the rear door all the same turns about the front door's rear edge as shut (kitLoosen keeps it), where a knock's does
+  {
+    const fr = await run({ xBody: 1, xParts: 1, carDet: 'normal' }, (hs) => {
+      const hit = eval(hs), g = window.__game, R = g.race, P = R.player;
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      const door = () => { const v = Render.viewOf(P), K = v.kit, U = v.body.geometry.userData, Q = U.ranges.quarterL, a = v.body.geometry.attributes.position.array, dv = K.deadV, b = [1e9, -1e9, 1e9, -1e9]; let n = 0;
+        if (dv) for (let i = Q.o[0]; i < Q.o[1]; i++) if (dv[i]) { n++; b[0] = Math.min(b[0], a[i * 3]); b[1] = Math.max(b[1], a[i * 3]); b[2] = Math.min(b[2], a[i * 3 + 2]); b[3] = Math.max(b[3], a[i * 3 + 2]); }
+        return { xc: !!v.xc, rd: K.xRD ? K.xRD.slice() : [0, 0], n, b: b.map(q => +q.toFixed(3)), sh: Render.crashInfo().shards, panes: v.xtP && v.xtP.QL ? v.xtP.QL.st : 0 }; };
+      { const D = Render.viewOf(P).body.geometry, Q = D.userData.ranges.doorL, a = D.attributes.position.array; var edge = 1e9; for (let i = Q.o[0]; i < Q.o[1]; i++) edge = Math.min(edge, a[i * 3]); }
+      for (let k = 0; k < 8 && !door().rd[0]; k++) { hit(P, [0.15, 0.1, -1]); for (let j = 0; j < 6; j++) Render.frame(0.05, 1, P, 'chase', {}); }
+      const out = { edge: +edge.toFixed(3), live: door() };
+      Render.attachRace(R); Render.frame(0.016, 1, P, 'chase', {}); out.f1 = door();
+      for (let j = 0; j < 30; j++) Render.frame(0.016, 1, P, 'chase', {}); out.f30 = door();
+      return out; }, hitFn);
+    const F = fr.r, near = (A, B) => A.every((q, k) => Math.abs(q - B[k]) < 0.03);
+    T.check('rear door of a view drawn afresh mid-race (the front door open before the damage field is made): cut out and turned where a knock\'s is, about the front door\'s rear edge as shut; the same after the field is made',
+      F.live.rd[0] === 1 && F.live.n > 50 && F.f1.rd[0] === 1 && !F.f1.xc && F.f30.xc && F.f1.n === F.live.n && near(F.f1.b, F.live.b) && near(F.f30.b, F.live.b) && Math.abs(F.f1.b[1] - F.edge) < 0.02 && !fr.errors.length, JSON.stringify(F) + ' ' + fr.errors.slice(0, 3).join(' | '));
+    T.check('a view drawn afresh mid-race: its rear door\'s pane broken again, no glass laid on the road again (what it had broken already is no news)',
+      F.live.sh > 0 && F.f1.sh === 0 && F.f30.sh === 0 && F.f30.panes >= 0.5 && F.f30.panes === F.live.panes, JSON.stringify({ live: F.live.sh, f1: F.f1.sh, f30: F.f30.sh, panes: [F.live.panes, F.f30.panes] }));
+  }
+
+  // the pit crew's repair shuts the computed rear door with the front one (repTrim: its panel as built again), before the car is built
+  // afresh at the end; a pane fallen out of it stays out till then (its facets collapsed: left out here)
+  {
+    const rp = await run({ xBody: 1, xParts: 1, carDet: 'normal' }, (hs) => {
+      const hit = eval(hs), g = window.__game, R = g.race, P = R.player;
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      const st = () => { const v = Render.viewOf(P), K = v.kit, Q = v.body.geometry.userData.ranges.quarterL, a = v.body.geometry.attributes.position.array, dv = K.deadV; let z = 0, n = 0;
+        for (let t = Q.o[0] / 3; t < Q.o[1] / 3; t++) { const o = t * 9; if (a[o] === a[o + 3] && a[o] === a[o + 6] && a[o + 2] === a[o + 5] && a[o + 2] === a[o + 8]) continue;
+          for (let q = 0; q < 3; q++) { z = Math.min(z, a[o + q * 3 + 2]); if (dv && dv[t * 3 + q]) n++; } }
+        return { rd: K.xRD ? K.xRD.slice() : null, xOpen: !!K.xOpen, ajar: Object.keys(K.ajar).filter(q => /door/.test(q)), n, z: +z.toFixed(3), rep: !!v.rep }; };
+      const out = { intact: st() }, v0 = Render.viewOf(P);
+      for (let k = 0; k < 8 && !st().xOpen; k++) { hit(P, [0.15, 0.1, -1]); for (let j = 0; j < 6; j++) Render.frame(0.05, 1, P, 'chase', {}); }
+      out.live = st(); P.pitState = 'repair'; P.pitDur = 10;
+      for (let k = 0; k <= 99 && !out.shut; k++) { P.pitT = k / 10; Render.frame(0.016, 1, P, 'chase', {}); const s = st(); if (k === 80) out.u80 = s; if (!s.ajar.length) { out.shut = s; out.u = Core.repairU(P); } }
+      out.same = Render.viewOf(P) === v0; out.trim = Core.REPAIR.trim; return out; }, hitFn);
+    const Q = rp.r;
+    T.check('pit repair: the computed rear door shuts with the front one (its panel as built again, nothing of it left turned out), before the car is built afresh',
+      Q.live.xOpen && Q.live.rd[0] === 1 && Q.live.z < Q.intact.z - 0.2 && Q.live.n > 50 && Q.u80 && Q.u80.xOpen && Q.shut && Q.same && Q.shut.rep && Q.u >= Q.trim && Q.u < 1 && Q.shut.rd === null && !Q.shut.xOpen && Q.shut.n === 0 && Math.abs(Q.shut.z - Q.intact.z) < 0.01 && !rp.errors.length, JSON.stringify(Q) + ' ' + rp.errors.slice(0, 3).join(' | '));
+  }
+
+  // a narrow quarter (the Jezek: under 0.55 m from the front door's rear edge to the rear arch) is no door: the front door opens, nothing
+  // is cut out of the quarter behind it (the Tornado's 0.56 m is: the checks above)
+  {
+    const nq = await run({ xBody: 1, xParts: 1, carDet: 'normal', carId: 'jezek' }, (hs) => {
+      const hit = eval(hs), g = window.__game, R = g.race, P = R.player;
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      for (let k = 0; k < 8 && !Render.viewOf(P).kit.ajar.doorL; k++) { hit(P, [0.15, 0.1, -1]); for (let j = 0; j < 6; j++) Render.frame(0.05, 1, P, 'chase', {}); }
+      for (let j = 0; j < 6; j++) Render.frame(0.05, 1, P, 'chase', {});
+      const v = Render.viewOf(P), K = v.kit, Q = v.body.geometry.userData.ranges.quarterL, dv = K.deadV; let n = 0; if (dv && Q) for (let i = Q.o[0]; i < Q.o[1]; i++) if (dv[i]) n++;
+      return { ajar: Object.keys(K.ajar), xOpen: !!K.xOpen, q: !!Q, d2: !!v.body.geometry.userData.ranges.door2L, n }; }, hitFn);
+    const Q = nq.r;
+    T.check('Jezek (a narrow quarter): its front door opens, nothing cut out of the quarter behind it (xOpen false, none of its points turned)',
+      Q.q && !Q.d2 && Q.ajar.includes('doorL') && !Q.xOpen && Q.n === 0 && !nq.errors.length, JSON.stringify(Q) + ' ' + nq.errors.slice(0, 3).join(' | '));
+  }
+
+  // the Gams (a narrow quarter too): its side window reaches behind the front door's shut line, so the facets of that pane fallen out
+  // lie in the quarter's range (collapsed, K.deadV: broken glass, 12 facets = 36 points); none of the quarter's dead points is anything
+  // else (no panel cut out or turned: xOpen false, no list of a rear door's facets)
+  {
+    const gq = await run({ xBody: 1, xParts: 1, carDet: 'normal', carId: 'gams' }, (hs) => {
+      const hit = eval(hs), g = window.__game, R = g.race, P = R.player;
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      for (let k = 0; k < 8 && !Render.viewOf(P).kit.ajar.doorL; k++) { hit(P, [0.15, 0.1, -1]); for (let j = 0; j < 6; j++) Render.frame(0.05, 1, P, 'chase', {}); }
+      for (let j = 0; j < 6; j++) Render.frame(0.05, 1, P, 'chase', {});
+      const v = Render.viewOf(P), K = v.kit, Q = v.body.geometry.userData.ranges.quarterL, dv = K.deadV, a = v.body.geometry.attributes.position.array, pt = new Set(); let n = 0, glass = 0, flat = 0;
+      for (const p of Object.values(v.xtP || {})) if (p.st) for (const t of p.tris) pt.add(t);
+      if (dv && Q) for (let t = Q.o[0] / 3; t < Q.o[1] / 3; t++) { if (!dv[t * 3]) continue; const o = t * 9; n++; if (pt.has(t)) glass++; if (a[o] === a[o + 3] && a[o] === a[o + 6] && a[o + 1] === a[o + 4] && a[o + 1] === a[o + 7] && a[o + 2] === a[o + 5] && a[o + 2] === a[o + 8]) flat++; }
+      return { ajar: Object.keys(K.ajar), xOpen: !!K.xOpen, rdt: !!(K.xRDt && K.xRDt[0]), q: !!Q, n, glass, flat }; }, hitFn);
+    const Q = gq.r;
+    T.check('Gams (a narrow quarter, its side window reaching into it): its front door opens, nothing cut out of the quarter; the quarter\'s only dead points are a broken pane\'s fallen facets (collapsed, none turned out)',
+      Q.q && Q.ajar.includes('doorL') && !Q.xOpen && !Q.rdt && Q.glass === Q.n && Q.flat === Q.n && Q.n <= 40 && !gq.errors.length, JSON.stringify(Q) + ' ' + gq.errors.slice(0, 3).join(' | '));
+  }
+
+  // P4 · a knock's mark: against a wall grey (XSRC_WALL), against a car its paint, with Iskre izklop (c.fxQ) too; a view built again
+  // mid-race (Render.setCrash: Detajli avtov) takes its dents again with their marks and its crumple zone (the dent log's xcol, xsp)
+  {
+    const pm = await run({ xBody: 1, xPaint: 1, xParts: 1, carDet: 'normal' }, () => {
+      const g = window.__game, R = g.race, P = R.player, O = R.cars.find(c => c !== P && c.color != null && c.color !== P.color), out = {};
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      const mark = (sd) => { const xc = Render.viewOf(P).xc, r = xc.rest; let b = -1, n = 0; if (xc.tw) for (let i = 0; i < xc.tw.length; i++) if (xc.tw[i] > 0 && r[i * 3 + 2] * sd > 0.35 * P.m.wid && Math.abs(r[i * 3] - 0.05 * P.m.len) < 0.15 * P.m.len) { n++;   /* (about the side knock: the head-on one after it marks the nose) */ if (b < 0 || xc.tw[i] > xc.tw[b]) b = i; }
+        return { n, c: b < 0 ? null : [xc.tc[b * 3], xc.tc[b * 3 + 1], xc.tc[b * 3 + 2]] }; };
+      const col = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+      P.fxWall = 8; Core.applyDamage(P, 0.12, 0.1 * P.m.len / 2, -P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {}); out.wall = mark(-1); out.grey = col(0x9c9c98);
+      P.fxCar = 8; P.fxQ = 1; P.contactX = O.contactX = P.x + 0.37; P.contactZ = O.contactZ = P.z + 0.41; Core.applyDamage(P, 0.12, 0.1 * P.m.len / 2, P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {}); out.car = mark(1); out.paint = col(O.color);
+      P.fxWall = 16; Core.applyDamage(P, 0.15, P.m.len / 2, 0.3 * P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {});
+      const v0 = Render.viewOf(P); out.cz0 = v0.xc.cz ? +v0.xc.cz.Lt.toFixed(3) : 0;
+      Render.setCrash({ body: 1, paint: 1, parts: 1, detail: 'full' }); for (let j = 0; j < 40; j++) Render.frame(0.016, 1, P, 'chase', {});
+      const v1 = Render.viewOf(P); out.again = v1 !== v0; out.left = v1.dRe ? v1.dRe.length : 0; out.cz1 = v1.xc && v1.xc.cz ? +v1.xc.cz.Lt.toFixed(3) : 0; out.wall1 = v1.xc ? mark(-1) : null; out.car1 = v1.xc ? mark(1) : null;
+      return out; });
+    const M = pm.r, same = (a, b) => !!a && a.every((q, k) => Math.abs(q - b[k]) < 0.02);
+    T.check('P4 mark: a knock against a wall leaves its grey on the points it moved; a knock against a car that car\'s paint, with Iskre izklop too',
+      M.wall.n > 10 && same(M.wall.c, M.grey) && M.car.n > 10 && same(M.car.c, M.paint) && !same(M.paint, M.grey), JSON.stringify(M));
+    T.check('P4, P6: a view built again mid-race keeps its dents\' marks and its crumple zone',
+      M.cz0 >= 0.4 && M.again && M.left === 0 && Math.abs(M.cz1 - M.cz0) < 0.01 && M.wall1 && M.wall1.n > 10 && same(M.wall1.c, M.grey) && M.car1.n > 10 && same(M.car1.c, M.paint) && !pm.errors.length, JSON.stringify(M) + ' ' + pm.errors.slice(0, 3).join(' | '));
+  }
+
+  // the two-door Ris (not a table car): both sides knocked on the door and behind it: its one door a side opens, nothing is cut out of its
+  // quarter (the computed rear door is not for a two-door car: the user's decision of 16. 11. 2026, docs/trki-realizem.md, »Vrata v poškodbah«)
+  {
+    const rr = await run({ xBody: 1, xParts: 1, carDet: 'normal', carId: 'ris' }, (hs) => {
+      const hit = eval(hs), g = window.__game, R = g.race, P = R.player;
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      for (const w of [-1, 1]) for (const u of [0.1, -0.2]) { hit(P, [0.15, u, w]); for (let k = 0; k < 12; k++) Render.frame(0.05, 1, P, 'chase', {}); }
+      const v = Render.viewOf(P), K = v.kit, a = v.body.geometry.attributes.position.array; let bad = 0; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) bad++;
+      return { ajar: Object.keys(K.ajar), xOpen: !!K.xOpen, rearDoors: Render.crashInfo().cars.find(q => q.player).rearDoors, d2: !!v.body.geometry.userData.ranges.door2L, nan: bad }; }, hitFn);
+    const Q = rr.r;
+    T.check('Ris (two doors): both sides knocked on the door and behind it: its doors open, nothing cut out of a quarter (no rear door, xOpen false), no NaN, no page errors',
+      !Q.d2 && Q.ajar.includes('doorL') && Q.ajar.includes('doorR') && !Q.xOpen && Q.rearDoors === null && Q.nan === 0 && !rr.errors.length, JSON.stringify(Q) + ' ' + rr.errors.slice(0, 3).join(' | '));
   }
 
   // 11. the roof field (the user's: seen from above, the roof more caved in after every crash, on every closed car, never through the
@@ -385,7 +546,7 @@ try {
   // edge or held back with its facet, never lighter, no nearer the glass colours than 0.066 or than it was)
   const bkOk = (DK) => DK.bk === 0 || (DK.offWay < 1e-4 && DK.bkErr < 1e-4 && DK.bkStopBad === 0 && DK.bkUp === 0 && (DK.bkFar === null || DK.bkFar >= 0.066 - 1e-4) && (DK.bkNear === null || DK.bkNear >= -1e-4));
   for (const [id, det, rival] of [['kolibri', 'normal'], ['kolibri', 'high'], ['kolibri', 'normal', 1], ['medved', 'normal'], ['kozorog', 'normal'], ['lev', 'normal'], ['goljat', 'normal'], ['rally', 'normal'], ['truck', 'normal']]) {
-    const rr = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carDet: det, carId: rival ? 'tornado' : id }, (A) => {
+    const rr = await run({ xBody: 1, xPaint: 1, xParts: 1, carDet: det, carId: rival ? 'tornado' : id }, (A) => {
       const SEQ = A[0], g = window.__game, R = g.race, P = R.player;
       for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
       let Q = P;
@@ -413,12 +574,19 @@ try {
     const need = S.map((q, k) => { const h = RSEQ[k % NK]; return h === 'top' || q.eff >= 0.1 ? 0.003 : q.eff >= 0.03 ? 0.0015 : -0.001; }), side = !rival && (id === 'kolibri' || id === 'medved' || id === 'rally' || id === 'truck');
     T.check(`roof field, ${name}: a field with a limit (lref ${F && F.lref})` + (rival ? ', the coarse body' : ''), !!F && F.lref >= 0.02 && (!rival || S[0].xd === 0), JSON.stringify(F) + ' xd ' + S[0].xd);
     const fill = S.map(q => q.rf.rlim ? q.roof.mean / q.rf.rlim : 0);   // (how near the deepest the roof's top can go)
-    T.check(`roof field, ${name}: after every knock the roof more caved in (its mean drop up 3 mm or more, 1.5 on the light one (a knock the field takes: 0.03 or more as the core makes it), while under 70 % of its limit; 1.5 mm while under 90 %; its deepest never less)`,
-      inc.every((d, k) => { const f = k ? fill[k - 1] : 0; return d >= (f < 0.7 || need[k] < 0 ? need[k] : f < 0.9 ? 0.0015 : -0.001) - 1e-9; }) && S.every((q, k) => !k || q.roof.max >= S[k - 1].roof.max - 1e-4), 'mean ' + mean.join(' ') + ' | max ' + S.map(q => q.roof.max).join(' ') + ' | fill ' + fill.map(f => f.toFixed(2)).join(' '));
+    T.check(`roof field, ${name}: after every knock the roof more caved in (its mean drop up 3 mm or more, 1.5 on the light one (a knock the field takes: 0.03 or more as the core makes it), while under 70 % of its limit; 1.5 mm, 1 mm on the light one, while under 88 %; its deepest never less)`,
+      inc.every((d, k) => { const f = k ? fill[k - 1] : 0; return d >= (f < 0.7 || need[k] < 0 ? need[k] : f < 0.88 ? (need[k] >= 0.003 ? 0.0015 : 0.001) : -0.001) - 1e-9; }) && S.every((q, k) => !k || q.roof.max >= S[k - 1].roof.max - 1e-4), 'mean ' + mean.join(' ') + ' | max ' + S.map(q => q.roof.max).join(' ') + ' | fill ' + fill.map(f => f.toFixed(2)).join(' '));
     // (the Kolibri's roof follows its damage, core.js roofOf (roof0 0) and render.js's kind 3: at its limit as the car is gone. These knocks,
     // unscaled (Core.applyDamage: none of its knockK), take it to 100 % by the 6th: its budget at the last knock that leaves it under 90 %)
-    const kb = id === 'kolibri' ? Math.max(0, S.findIndex(q => q.dmg >= 0.9 - 1e-9) - 1) : 5;
-    T.check(`roof field, ${name}: the budget lasts (after 6 knocks under 88 % of its limit${id === 'kolibri' ? '; the Kolibri: while under 90 % gone' : ''})`, kb >= 3 && fill[kb] < 0.88, 'at ' + kb + ': ' + fill.map(f => f.toFixed(2)).join(' ') + ' | dmg ' + S.map(q => q.dmg.toFixed(2)).join(' '));
+    // (every car's field fed as the Kolibri's since the user's 1. 12. (render.js: kind 3, XT_RMK): the same budget for all of them; the Goljat's
+    // frame takes half (dmgK), it never gets to 90 % here: its budget after 6 knocks as before. A step asked while under 88 %, the budget's own
+    // share (90 % before). M2's core has neither the default KNOCK_K nor roof0 0 of that round (tools/trki/m2-razrez.md): a car with no roof0
+    // of its own sinks its roof from 40 % gone (roofOf), so the Goljat's roofDmg starts at the 5th knock and its roof contact takes the roof
+    // to 77 % of its limit (89 % with roof0 0: measured, there the knocks after it are past the band). Its two light knocks after it (0.075
+    // each as the core makes them, the field's quarter step) add some 1.5 mm each, 2 and 1 on the mean's millimetre: in the band 1 mm asked
+    // of a light knock, 1.5 of a strong one or a roof contact)
+    const k9 = S.findIndex(q => q.dmg >= 0.9 - 1e-9), kb = k9 < 0 ? 5 : Math.max(0, k9 - 1);
+    T.check(`roof field, ${name}: the budget lasts (after 6 knocks, or at the last that leaves the car under 90 % gone, under 88 % of its limit)`, kb >= 3 && fill[kb] < 0.88, 'at ' + kb + ': ' + fill.map(f => f.toFixed(2)).join(' ') + ' | dmg ' + S.map(q => q.dmg.toFixed(2)).join(' '));
     T.check(`roof field, ${name}: never past a limit, no facet over, the roof clear of what is in the way (5 mm, or as near as it was built), the headliner too, the posts' tops under it, nothing in the way lifted, no NaN`,
       S.every(q => q.rf && q.rf.over === 0 && q.rf.flip === 0 && (q.rf.clear === null || q.rf.clear >= Math.min(0.005, q.rf.clear0) - 1e-4) && (q.rf.clearL === null || q.rf.clearL >= 0) && (q.rf.clearF === null || q.rf.clearF >= -1e-4) && q.rf.obsUp <= 1e-5 && q.nan === 0),
       JSON.stringify(S.map(q => q.rf && [q.rf.over, q.rf.flip, q.rf.clear, q.rf.clear0, q.rf.clearL, q.rf.clearF, q.rf.obsUp, q.nan])));
@@ -451,7 +619,7 @@ try {
   // more on average and warm (red >= blue); the rest as any colour (-60 % q, at the edge where the guard stops it). A pit stop's repair
   // walks it back along its way (no point nor facet newly glass at any of its steps: straight back it crossed KIT_GL2 midway). Then a
   // reddish black (0x2b1f1c: its way lighter at first) the same way, never lighter, and its repair (the way's lighter stretch: its paint)
-  const bk = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carId: 'kolibri', color: 4 }, (A) => {
+  const bk = await run({ xBody: 1, xPaint: 1, xParts: 1, carId: 'kolibri', color: 4 }, (A) => {
     const g = window.__game, R = g.race, P = R.player, frames = (k) => { for (let j = 0; j < k; j++) { P.vx = P.vz = 0; Render.frame(j ? 0.05 : 0.016, 1, P, 'chase', {}); } };
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
     const knock = () => { R.repairCar(P); frames(1);
@@ -470,7 +638,7 @@ try {
     JSON.stringify(BR) + ' ' + pitGlass(bk.r.red.pit));
   // the run from the police in the new way: a patrol car wrecked, its light bar gone with its crushed roof (no blue flashes over a wreck;
   // fleet.test.mjs 4c's, the old way's)
-  const po = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1 }, async () => {
+  const po = await run({ xBody: 1, xPaint: 1, xParts: 1 }, async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.resume(); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
       document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
     await mode('police');
@@ -484,6 +652,68 @@ try {
     const v = Render.viewOf(pc); Object.assign(out, { roofDmg: +pc.roofDmg.toFixed(3), bar: v && v.polBar ? v.polBar.visible : null });
     await mode('race'); return out; });
   T.check('new way: a wrecked patrol car\'s light bar gone with its crushed roof (no blue flashes over a wreck)', po.r.cars > 0 && po.r.xOn && po.r.bar0 === true && po.r.roofDmg >= 0.5 && po.r.bar === false && !po.errors.length, JSON.stringify(po.r) + ' ' + po.errors.slice(0, 2).join(' | '));
+  // P6 · the crumple zone: a head-on knock against a wall over 50 km/h (14 m/s) shortens the nose 0.4-0.7 m (the zone's own length
+  // at most), the bonnet bows up, the front wheels go back with it; the cabin (behind the firewall) moves no more than the knock's own
+  // dent already moved it (under 2 cm more); under 50 km/h none of it; nothing NaN
+  const kits = [];
+  for (const id of ['tornado', 'rally']) {
+    const cz = await run({ xBody: 1, xPaint: 1, carDet: 'normal', carId: id }, () => {
+      const g = window.__game, R = g.race, P = R.player, out = {};
+      for (const sp of [0, 12, 15, 20]) { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); Render.frame(0.016, 1, P, 'chase', {});
+        const v = Render.viewOf(P); P.fxWall = sp; Core.applyDamage(P, 0.15, P.m.len / 2, 0.3 * P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {});
+        const xc = v.xc, B = xc.B, a = v.body.geometry.attributes.position.array, Rr = xc.rest, xf = B.x1 - B.capF, cab = []; let nose = -Infinity, nan = 0;
+        for (let i = 0; i < xc.on; i++) nose = Math.max(nose, a[i * 3]);
+        for (let i = 0; i < Rr.length / 3; i++) if (Rr[i * 3] < xf - 0.02) cab.push([a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]);
+        for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) nan++;
+        out[sp] = { short: B.x1 - nose, cab, nan, cz: !!xc.cz, up: xc.cz ? Math.max(...xc.cz.dy) : 0, Lt: xc.cz ? xc.cz.Lt : 0, kit: !!v.kit, capF: B.capF, wf: Math.min(...v.wf.map(w => w.position.x - w.userData.xp0.x)) }; }
+      const moved = (s) => { let m = 0; out[s].cab.forEach((p, i) => { const q = out[0].cab[i]; m = Math.max(m, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])); }); return m; };
+      const r = {}; for (const s of [0, 12, 15, 20]) r[s] = { short: +out[s].short.toFixed(3), nan: out[s].nan, cz: out[s].cz, up: +out[s].up.toFixed(3), Lt: +out[s].Lt.toFixed(3), kit: out[s].kit, wf: +out[s].wf.toFixed(3), cab: +moved(s).toFixed(4) };
+      r.capF = +out[0].capF.toFixed(2); return r; });
+    const Z = cz.r;
+    T.check(`P6 crumple zone, ${id}: a head-on knock at 54 and 72 km/h shortens the nose 0.4-0.7 m, the harder the more; the front wheels back with it; under 50 km/h none of it`,
+      !Z[0].cz && !Z[12].cz && Z[15].cz && Z[15].short >= 0.4 && Z[20].short <= 0.7 && Z[20].short > Z[15].short && Z[15].wf < -0.05 && Z[12].short < 0.1, JSON.stringify(Z));
+    T.check(`P6 crumple zone, ${id}: the cabin behind the firewall moves under 2 cm more than the knock's own dent; nothing NaN; no page errors`,
+      Z[15].cab < 0.02 && Z[20].cab < 0.02 && !Z[15].nan && !Z[20].nan && !cz.errors.length, JSON.stringify(Z) + ' ' + cz.errors.slice(0, 3).join(' | '));
+    const up = (q) => q.up >= 0.3 * q.Lt && q.up <= 0.5 * q.Lt + 1e-3;
+    if (Z[0].kit) T.check(`P6 crumple zone, ${id}: the bonnet rises as the nose shortens, its crest 0.3-0.5 of the shortening, the harder the higher; under 50 km/h not at all`,
+      Z[0].up === 0 && Z[12].up === 0 && up(Z[15]) && up(Z[20]) && Z[20].up >= Z[15].up, JSON.stringify(Z));
+    else T.check(`P6 crumple zone, ${id} (an older body, no kit): its bonnet is its own panel over the skin, the skin under it does not bow (it would stand through the panel)`,
+      Z[0].up === 0 && Z[12].up === 0 && Z[15].up === 0 && Z[20].up === 0, JSON.stringify(Z));
+    kits.push(Z[0].kit);
+  }
+  T.check('P6 crumple zone: one of the bodies above is an older one without a kit (the fallback covered)', kits.includes(false), JSON.stringify(kits));
+  // an older body's panels (boxes over the skin: the bonnet, the front bumper, the front wings) go back with the nose the crumple zone
+  // shortened: none stands out ahead of the skin more than as built, the bonnet's rear edge at the windscreen where it was (shorter and
+  // steeper, not pushed into the screen); a pit repair has them as built before the car is built afresh; a kit car and the LM: none of it
+  for (const id of ['rally', 'kaze', 'tornado', 'lm']) {   // (the Kaze's bonnet starts ahead of its firewall)
+    const on = await run({ xBody: 1, xPaint: 1, carDet: 'normal', carId: id }, () => {
+      const g = window.__game, R = g.race, P = R.player, out = {};
+      const fresh = () => { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); Render.frame(0.016, 1, P, 'chase', {}); return Render.viewOf(P); };
+      const knock = (sp) => { P.fxWall = sp; Core.applyDamage(P, 0.15, P.m.len / 2, 0.3 * P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {}); };
+      let v = fresh(), parts = v.parts || {};
+      const ext = (m) => { const a = m.geometry.attributes.position.array, c = Math.cos(m.rotation.z), s = Math.sin(m.rotation.z); let lo = Infinity, hi = -Infinity, top = -Infinity, sum = 0;
+        for (let j = 0; j < a.length; j += 3) { const x = m.position.x + a[j] * c - a[j + 1] * s, y = m.position.y + a[j] * s + a[j + 1] * c; lo = Math.min(lo, x); hi = Math.max(hi, x); top = Math.max(top, y); sum += Math.abs(a[j]) + Math.abs(a[j + 1]) + Math.abs(a[j + 2]); }
+        return { lo, hi, top, sum }; };
+      const st = () => { const a = v.body.geometry.attributes.position.array; let nose = -Infinity; for (let i = 0, n = v.xc ? v.xc.on : a.length / 3; i < n; i++) nose = Math.max(nose, a[i * 3]);
+        let front = -Infinity, sum = 0; for (const n in parts) { if (!parts[n].isMesh) continue; const e = ext(parts[n]); sum += e.sum; if (parts[n].visible) front = Math.max(front, e.hi); }
+        const h = parts.hood && parts.hood.isMesh ? ext(parts.hood) : null;
+        const eg = v.under && v.under.hood && v.under.hood.children[1], ea = eg && eg.geometry.attributes.position.array; let e0 = Infinity, e1 = -Infinity; if (ea) for (let j = 0; j < ea.length; j += 3) { e0 = Math.min(e0, ea[j]); e1 = Math.max(e1, ea[j]); }   // (the engine under the bonnet: its length)
+        return { nose, front, sum, eng: ea ? e1 - e0 : 0, hood: h ? [h.lo, h.hi, h.top] : null, hoodOn: !!(parts.hood && parts.hood.visible), rz: parts.hood ? parts.hood.rotation.z : 0, n: v.oNose ? v.oNose.size : 0, cz: !!(v.xc && v.xc.cz), calls: v.det ? v.det.children.length : 0 }; };
+      out.kit = !!v.kit; out.fp = !!v.fp; knock(0); out.new = st();   // (the same knock under 50 km/h: its dent without the zone)
+      v = fresh(); parts = v.parts || {}; knock(20); out.hit = st();
+      for (let k = 0; k < 20; k++) Render.frame(0.05, 1, P, 'chase', {}); out.later = st();   // (the bonnet ajar meanwhile, if it is: turned on its hinge, its points as the knock left them)
+      P.pitState = 'repair'; P.pitDur = 10;
+      for (let k = 0; k <= 99 && !out.rep; k++) { P.pitT = k / 10; Render.frame(0.016, 1, P, 'chase', {}); if (Render.viewOf(P) === v && v.rep && Core.repairU(P) >= Core.REPAIR.trim) out.rep = st(); }
+      out.same = Render.viewOf(P) === v; return out; });
+    const Q = on.r, f = (o) => o && JSON.stringify(o, (k, x) => typeof x === 'number' ? +x.toFixed(3) : x);
+    if (!Q.kit && !Q.fp) {
+      T.check(`P6 crumple zone, ${id}: the bonnet, bumper and wings of an older body go back with the shortened nose (none ahead of the skin more than as built, the bonnet's front edge not ahead of the nose: 3 cm), the bonnet's rear edge where it was; the engine under it shorter with it, not pressed flat`,
+        Q.hit.cz && Q.new.n === 0 && Q.hit.n > 0 && Q.hit.hoodOn && Q.new.nose - Q.hit.nose >= 0.4 && Q.hit.front - Q.hit.nose <= Q.new.front - Q.new.nose + 0.03 && Q.hit.hood[1] <= Q.hit.nose + 0.03
+        && Q.new.hood[1] - Q.hit.hood[1] >= 0.3 && Math.abs(Q.hit.hood[0] - Q.new.hood[0]) < 0.03 && Q.new.eng > 0.2 && Q.hit.eng < Q.new.eng && Q.hit.eng > 0.25 * Q.new.eng && Q.hit.calls === Q.new.calls && !on.errors.length, f(Q) + ' ' + on.errors.slice(0, 3).join(' | '));
+      T.check(`P6 crumple zone, ${id}: the shortened bonnet stays so as it stands (and opens on its hinge as before); a pit repair has the panels as built again before the car is built afresh`,
+        Math.abs(Q.later.sum - Q.hit.sum) < 1e-3 && Q.later.hood[1] <= Q.later.nose + 0.03 && Q.rep && Q.same && Q.rep.n === 0 && Math.abs(Q.rep.sum - Q.new.sum) < 1e-3 && Math.abs(Q.rep.front - Q.new.front) < 1e-3 && Math.abs(Q.rep.eng - Q.new.eng) < 1e-3, f(Q));
+    } else T.check(`P6 crumple zone, ${id} (${Q.kit ? 'a kit' : 'its own body'}): no panel of it touched by the older bodies' follow-the-nose`, Q.new.n === 0 && Q.hit.n === 0 && Q.later.n === 0 && Math.abs(Q.hit.sum - Q.new.sum) < 1e-6 && !on.errors.length, f(Q) + ' ' + on.errors.slice(0, 3).join(' | '));
+  }
   // open cars, a kart: no roof field; a rollover's roof contact moves nothing; blows on the ends never lift the driver, a hoop, a roll bar
   // (xStand: they stand, as a roofed car's seats and driver)
   for (const id of ['lisica', 'blisk', 'mravlja']) {
@@ -516,8 +746,8 @@ try {
     const meas = () => { Render.frame(1 / 60, 1, P, 'chase', {}); const v0 = __gl.verts; Render.frame(1 / 60, 1, P, 'chase', {}); return __gl.verts - v0; };
     for (let k = 0; k < 6; k++) { for (let i = 0; i < 10; i++) g.sim(1, true);
       Render.resetCam(); for (let i = 0; i < 10; i++) Render.frame(1 / 60, 1, P, 'chase', {});   // (after the 10 s jump the camera there at once and settled, as perf.test.mjs: off, Normalni and Visoki from the same place)
-      set('xBody', 0); set('xGlass', 0); out.off += meas(); set('xBody', 1); set('xGlass', 1); set('carDet', 'normal'); out.lite += meas(); set('carDet', 'high'); out.full += meas(); }
-    set('xBody', 0); set('xGlass', 0); set('carDet', 'normal');
+      set('xBody', 0); out.off += meas(); set('xBody', 1); set('carDet', 'normal'); out.lite += meas(); set('carDet', 'high'); out.full += meas(); }
+    set('xBody', 0); set('carDet', 'normal');
     for (const k in out) out[k] = Math.round(out[k] / 6); return out; });
   await lc.close();
   T.check('the load: Normalni within 6 % more vertices than off', load.lite <= load.off * 1.06, JSON.stringify(load));
