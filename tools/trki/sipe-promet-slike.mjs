@@ -8,7 +8,7 @@ const ids = args[0].split(','), files = fs.readdirSync(path.join(GAME, 'js', 'pr
 fs.mkdirSync(OUT, { recursive: true });
 const srv = await serve(GAME), browser = await launch();
 try {
-  for (const id of ids) {
+  for (const id of ids) { try {
     const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, weather: 'dry', carDet: 'high' }, { width: 960, height: 540 }, { seed: 7 });
     await page.evaluate(async ({ files, id }) => { for (const f of files) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'js/promet/' + f; sc.async = false; sc.onload = sc.onerror = ok; document.head.appendChild(sc); }); Core.prometAdd(); if (Render.prometBodies) Render.prometBodies();
       const M = Core.PROMET.find(m => m.id === id); if (Core.MODELS.indexOf(M) < 0) Core.MODELS.push(M); const g = window.__game; g.S.car = Core.MODELS.indexOf(M); g.S.camera = 'chase'; }, { files, id });
@@ -43,5 +43,5 @@ try {
     fs.writeFileSync(path.join(OUT, id + '.webp'), Buffer.from(res.sheet.split(',')[1], 'base64'));
     console.log(id, res.ms + ' ms', res.labels.join(' | '), res.all ? '' : 'NISO VSE', res.wheel ? 'KOLO' : '', errors.length ? 'NAPAKE: ' + errors.slice(0, 2).join(' ; ') : '');
     await page.close();
-  }
+  } catch (e) { console.log(id, 'NI SLIKE: ' + String(e && e.message).split('\n')[0]); for (const c of browser.contexts()) for (const p of c.pages()) await p.close().catch(() => { }); } }
 } finally { await browser.close(); srv.close(); }
