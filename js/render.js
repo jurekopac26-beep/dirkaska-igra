@@ -2702,12 +2702,14 @@ const Render = (function () {
   // draw), the driver's visor dark as the tint (mounts.zatemnitev.vizir: the formula has no windows; a shade off the panes', so findGlass
   // leaves it alone), the paint's finish and the glass's tint
   const OLD_VISOR = [0.26, 0.17, 0.06];   // (fHelmet's)
+  function oldVisor(g) { const A = g.attributes.color, c = A.array;
+    for (let i = 0; i < c.length; i += 3) if (Math.hypot(c[i] - OLD_VISOR[0], c[i + 1] - OLD_VISOR[1], c[i + 2] - OLD_VISOR[2]) < 0.004) { c[i] = GLASS[0]; c[i + 1] = GLASS[1]; c[i + 2] = GLASS[2] - 0.025; } A.needsUpdate = true; }
   function oldBodyFit(v, M, deli, color, o) {
     if (typeof DELI === 'undefined' || !deli || !oldDeliHas(M) || !v.body) return;
     const MO = M.def.mounts, b = v.body; oldGlow(v, M, deli, o.smoke);
     if (o.own && (deli.barva || deli.zatemnitev || deli.crte || deli.soncni_pas)) b.geometry = Object.assign(b.geometry.clone(), { userData: Object.assign({}, b.geometry.userData) });   // (the garage's body geometry may be the shared one: a copy to write on)
-    if (deli.zatemnitev && MO.zatemnitev && MO.zatemnitev.vizir) { const A = b.geometry.attributes.color, c = A.array;
-      for (let i = 0; i < c.length; i += 3) if (Math.hypot(c[i] - OLD_VISOR[0], c[i + 1] - OLD_VISOR[1], c[i + 2] - OLD_VISOR[2]) < 0.004) { c[i] = GLASS[0]; c[i + 1] = GLASS[1]; c[i + 2] = GLASS[2] - 0.025; } A.needsUpdate = true; }
+    if (deli.zatemnitev && MO.zatemnitev && MO.zatemnitev.vizir) { oldVisor(b.geometry);
+      if (v.src) { const S = v.src; v.src = S.clone(); if (v.srcOwn) S.dispose(); v.srcOwn = true; oldVisor(v.src); } }   // (the race: the body as new too, what a pit repair goes back to: else the stock visor while it lasts)
     const lid = deli.prtljaznik && MO.prtljaznik && MO.prtljaznik.lid && v.fp && v.fp.parts.trunk, E = lid ? oldDeliEntry(M, { prtljaznik: deli.prtljaznik }, o.lo) : null;
     if (E && E.deli.prtljaznik) { const q = oldDeliCut(E, E.deli.prtljaznik.map(([x, y]) => [Math.min(x, E.outerN), Math.min(y, E.outerN)]).filter(([x, y]) => y > x), color, o.stripe), G = lid.geometry.index ? lid.geometry.toNonIndexed() : lid.geometry;
       if (q) { q.translate(-lid.position.x, -lid.position.y, -lid.position.z); const J = new THREE.BufferGeometry();

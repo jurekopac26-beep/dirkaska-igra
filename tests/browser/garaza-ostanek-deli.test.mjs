@@ -4,7 +4,8 @@
 //  - STRELA EV: the cabin's air filter in the bonnet's open hatch (B799)
 //  - SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers, the anti-roll bars, the brakes; the rims, the tyres, the
 //    nuts, the calipers, the aero parts, the air filter, the chip (B799)
-// And in a race (B799): each part that is seen from outside changes the player's car, a part behind a shut hatch does not, no parts: the car as ever
+// And in a race (B799): each part that is seen from outside changes the player's car, a part behind a shut hatch does not, no parts: the car as ever;
+// a pit repair leaves the formula driver's visor as dark as the tint made it
 //  (rims, tyres, nuts of the first three in a race: garaza-ostanek-dirka)
 //   node tests/browser/garaza-ostanek-deli.test.mjs [car id | dirka]   (that car, or the race, alone; else two at once, each in a page of its own)
 // @run with ^js\/(garage3d|garage|garage-shop|render|core)\.js$|^js\/deli\/|^js\/data\/deli\.js$
@@ -36,12 +37,20 @@ const dirka = async (page) => {
       for (const el of CARS[id][0]) { const a = shot(M, { [el]: 6 }), b = shot(M, { [el]: 15 }); o.seen[el] = Math.min(diff(s0, a), diff(s0, b)); o.two[el] = diff(a, b); }
       for (const el of CARS[id][1]) o.hid[el] = diff(s0, shot(M, { [el]: 6 }));
       const meshes = () => { let n = 0; Render.viewOf(P).grp.traverse(q => { if (q.isMesh && q.visible) n++; }); return n; };
-      o.back = diff(s0, shot(M, {})); const m0 = meshes(); shot(M, { barva: 6, zatemnitev: 6, prtljaznik: 6, dim_gum: 6 }); o.meshes = meshes() - m0; const D = Render.viewOf(P).dl; o.smoke = !!(D && D.smoke && D.smoke(0.5, 1)); const A = Render.viewOf(P).body.geometry.attributes.aDl; o.dark = A ? [0, -1].map(k => { let n = 0; for (let i = 0; i < A.count; i++) if (A.getX(i) === k) n++; return n; }) : null; shot(M, { luc_pod_avtom: 6 }); o.light = meshes() - m0; out.push(o); }
+      o.back = diff(s0, shot(M, {})); const m0 = meshes(); shot(M, { barva: 6, zatemnitev: 6, prtljaznik: 6, dim_gum: 6 }); o.meshes = meshes() - m0; const D = Render.viewOf(P).dl; o.smoke = !!(D && D.smoke && D.smoke(0.5, 1)); const A = Render.viewOf(P).body.geometry.attributes.aDl; o.dark = A ? [0, -1].map(k => { let n = 0; for (let i = 0; i < A.count; i++) if (A.getX(i) === k) n++; return n; }) : null; shot(M, { luc_pod_avtom: 6 }); o.light = meshes() - m0;
+      if (id === 'formula') {   // (a pit repair, half done: the driver's visor keeps the tint, no stock gold one in between)
+        shot(M, { zatemnitev: 6 }); const V0 = Render.viewOf(P), seen = (c) => { const a = V0.body.geometry.attributes.color.array; let n = 0; for (let i = 0; i < a.length; i += 3) if (Math.hypot(a[i] - c[0], a[i + 1] - c[1], a[i + 2] - c[2]) < 0.01) n++; return n; }, gold = [0.26, 0.17, 0.06];
+        let t = null; { const a = V0.body.geometry.attributes.color.array, sh = Render.carGeometry(M.body, M, 0xc0392b, true, null, 0).attributes.color.array; for (let i = 0; i < sh.length && !t; i += 3) if (Math.hypot(sh[i] - gold[0], sh[i + 1] - gold[1], sh[i + 2] - gold[2]) < 0.004) t = [a[i], a[i + 1], a[i + 2]]; }
+        const s1 = [P.dmg, P.pitState, P.pitT, P.pitDur]; P.dmg = 0.5; P.pitState = 'repair'; P.pitDur = 4; o.fix = [[t ? seen(t) : 0, seen(gold)]];
+        for (const u of [0.1, 0.4, 0.6, 0.95]) { P.pitT = u * 4; Render.frame(1 / 60, 1, P, __game.S.camera, {}); const V = Render.viewOf(P); o.fix.push([V === V0 && !!V.rep && !!V.rep.P && t ? seen(t) : -1, seen(gold)]); }
+        [P.dmg, P.pitState, P.pitT, P.pitDur] = s1; }
+      out.push(o); }
     R.dispose(); return out; }, DIRKA);
   for (const o of A) { console.log('race', JSON.stringify(o)); const v = (q) => Object.values(q);
     T.check('the race: ' + o.id + ': each part seen from outside is on the car', v(o.seen).every(d => d > 5), JSON.stringify(o.seen));
     T.check('the race: ' + o.id + ': another option, another look', v(o.two).every(d => d > 8), JSON.stringify(o.two));
     T.check('the race: ' + o.id + ': under a shut cover: not drawn; no parts: the car as ever', v(o.hid).every(d => d === 0) && o.back === 0, JSON.stringify([o.hid, o.back]));
+    if (o.id === 'formula') T.check('the race: formula: the visor keeps the tint all through a pit repair', o.fix.every(q => q[0] > 0 && q[0] === o.fix[0][0] && q[1] === o.fix[0][1]), JSON.stringify(o.fix));
     if (CARS[o.id] === SPO) T.check('the race: ' + o.id + ': the finish, the tint, the lid add no mesh but the overlay\'s one, the light its own one; the smoke has its colour; the tint on the glass alone', o.meshes <= 1 && o.light === 1 && o.smoke && !!o.dark && o.dark[0] > 0 && o.dark[1] > o.dark[0], JSON.stringify([o.meshes, o.light, o.smoke, o.dark])); }
 };
 const todo = ONLY ? [ONLY] : ['dirka', ...Object.keys(CARS)], errs = [];
