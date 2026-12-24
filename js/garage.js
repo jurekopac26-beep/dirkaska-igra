@@ -679,7 +679,7 @@
     const h = G.pick(x, y); G.sound(S.sound);
     if (h && h.kind === 'pod') { closeMenu(); return; }   // (seen from below, no part by the finger: nothing but an open menu shut; the view stays)
     if (!h) { closeMenu(); return; }
-    if (G.under && h.key === 'car:el' && G.underSel !== h.el && underEls().includes(h.el)) { closeMenu(); G.underPick(h.el); return; }   // (K161: seen from below a part's first tap chooses it (its colour only), the next one opens its menu)
+    if (G.under && (h.key === 'car:el' || h.key === 'car:wheel')) { const el = h.key === 'car:wheel' ? 'gume' : h.el; if (G.underSel !== el && underEls().includes(el)) G.underPick(el); }   // (K192, the user 24. 12. 2026: seen from below a part's first tap chooses it and opens its menu at once, one tap)
     if (h.kind === 'zaslon') { closeMenu(); const V = window.GarageVidez; if (V && V.mon) V.mon.setClassic(!V.classic()); return; }   // (a monitor: both screens 3D <-> classic, nothing to open)
     if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.below(!G.under); return; }   // (the lift: the car up, seen from below; again: down. Under the car with a menu open: the tap closes the menu first)
     if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
@@ -979,7 +979,7 @@
     if (!ulBox) { ulBox = document.createElement('div'); ulBox.className = 'g-ul'; $('g-menu').parentNode.insertBefore(ulBox, $('g-menu'));
       for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) ulBox.addEventListener(ev, (e) => { if (e.target.closest('[data-ul]')) e.stopPropagation(); });
       ulBox.addEventListener('click', (e) => { const b = e.target.closest('[data-ul]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const el = b.dataset.ul; G.sound(S.sound);
-        if (el !== G.underSel) G.underPick(el); else if (EL[el]) openMenu({ el, key: null, car: true }); }); }
+        if (el !== G.underSel) G.underPick(el); if (EL[el]) openMenu({ el, key: null, car: true }); }); }   // (K192: a name's first tap too: chosen and its menu open at once)
     const pod = $('g-pod').getBoundingClientRect(), c = ulBox.parentNode.getBoundingClientRect(), top = Math.round(pod.bottom - c.top + 8), sel = G.underSel;
     const room = Math.max(120, (UFREE.bot > top + 60 ? UFREE.bot : c.height - 150) - top - 6), sig = els.join() + '|' + sel + Lang.cur + top + ':' + room;
     if (sig === ulSig) return; ulSig = sig;
