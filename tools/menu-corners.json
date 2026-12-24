@@ -357,8 +357,8 @@
   ]
  },
  "london": {
-  "s": 1388,
-  "o": "Desni pri Westminstrskem mostu, Urni stolp",
+  "s": 3770,
+  "o": "Levi na Westminstrski most, Urni stolp",
   "cam": [
    222,
    42,
@@ -662,15 +662,15 @@
   ]
  },
  "ujarras": {
-  "s": 1062,
+  "s": 2058,
   "o": "Levi ovinek",
   "cam": [
-   -847.6,
-   146.4,
-   -296.0,
-   -755.9,
-   101.8,
-   -320.5,
+   -1209.4,
+   252.3,
+   -172.9,
+   -1117.7,
+   207.7,
+   -197.4,
    45.2
   ]
  },
@@ -1054,6 +1054,19 @@
    49.9
   ]
  },
+ "sipka": {
+  "s": 4338,
+  "o": "Serpentina 2, lasnica na grebenu pod vrhom Šipka",
+  "cam": [
+   1254.5,
+   218.7,
+   2294,
+   1219.5,
+   204,
+   2294,
+   59.8
+  ]
+ },
  "giza": {
   "s": 950,
   "o": "Pod Veliko piramido",
@@ -1066,6 +1079,19 @@
    63.1,
    -381.9,
    51.7
+  ]
+ },
+ "zurich": {
+  "s": 4840,
+  "o": "Walchebrücke čez Limmat",
+  "cam": [
+   -175.2,
+   44,
+   -1411.9,
+   -242.3,
+   3.5,
+   -1479,
+   41.2
   ]
  }
 }

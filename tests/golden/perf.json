@@ -7,18 +7,18 @@
   "jsMs": 1.15
  },
  "pikes": {
-  "calls": 136,
-  "maxCalls": 170,
-  "kverts": 328,
+  "calls": 137,
+  "maxCalls": 171,
+  "kverts": 331,
   "maxKverts": 402,
-  "jsMs": 0.94
+  "jsMs": 0.91
  },
  "pikesg": {
-  "calls": 158,
-  "maxCalls": 178,
-  "kverts": 531,
-  "maxKverts": 618,
-  "jsMs": 1.07
+  "calls": 159,
+  "maxCalls": 179,
+  "kverts": 530,
+  "maxKverts": 614,
+  "jsMs": 0.9
  },
  "nring": {
   "calls": 176,
@@ -70,11 +70,11 @@
   "jsMs": 1.71
  },
  "chapman": {
-  "calls": 163,
-  "maxCalls": 212,
-  "kverts": 509,
-  "maxKverts": 590,
-  "jsMs": 1.27
+  "calls": 170,
+  "maxCalls": 214,
+  "kverts": 502,
+  "maxKverts": 591,
+  "jsMs": 1.33
  },
  "tianmen": {
   "calls": 190,
@@ -105,11 +105,11 @@
   "jsMs": 3.34
  },
  "balea": {
-  "calls": 175,
-  "maxCalls": 208,
-  "kverts": 483,
-  "maxKverts": 609,
-  "jsMs": 1.78
+  "calls": 167,
+  "maxCalls": 186,
+  "kverts": 455,
+  "maxKverts": 521,
+  "jsMs": 1.56
  },
  "silkeborg": {
   "calls": 232,
@@ -168,11 +168,11 @@
   "jsMs": 0.91
  },
  "bikernieki": {
-  "calls": 199,
-  "maxCalls": 245,
-  "kverts": 489,
-  "maxKverts": 579,
-  "jsMs": 1.31
+  "calls": 205,
+  "maxCalls": 254,
+  "kverts": 546,
+  "maxKverts": 690,
+  "jsMs": 2.17
  },
  "zandvoort": {
   "calls": 204,
@@ -190,10 +190,10 @@
  },
  "gudauri": {
   "calls": 174,
-  "maxCalls": 197,
-  "kverts": 556,
-  "maxKverts": 705,
-  "jsMs": 1.31
+  "maxCalls": 196,
+  "kverts": 553,
+  "maxKverts": 693,
+  "jsMs": 1.12
  },
  "ngorongoro": {
   "calls": 148,
@@ -203,18 +203,18 @@
   "jsMs": 1.31
  },
  "medeu": {
-  "calls": 167,
-  "maxCalls": 198,
-  "kverts": 483,
-  "maxKverts": 558,
-  "jsMs": 1.92
+  "calls": 164,
+  "maxCalls": 211,
+  "kverts": 476,
+  "maxKverts": 561,
+  "jsMs": 1.44
  },
  "ella": {
-  "calls": 178,
-  "maxCalls": 219,
-  "kverts": 423,
-  "maxKverts": 573,
-  "jsMs": 1.43
+  "calls": 180,
+  "maxCalls": 229,
+  "kverts": 433,
+  "maxKverts": 594,
+  "jsMs": 2.12
  },
  "llogara": {
   "calls": 176,
@@ -259,11 +259,11 @@
   "jsMs": 1.93
  },
  "buriram": {
-  "calls": 185,
-  "maxCalls": 239,
-  "kverts": 392,
-  "maxKverts": 498,
-  "jsMs": 1.78
+  "calls": 186,
+  "maxCalls": 240,
+  "kverts": 399,
+  "maxKverts": 500,
+  "jsMs": 1.66
  },
  "sakhir": {
   "calls": 186,
@@ -308,11 +308,11 @@
   "jsMs": 0.54
  },
  "ujarras": {
-  "calls": 161,
-  "maxCalls": 200,
-  "kverts": 400,
-  "maxKverts": 495,
-  "jsMs": 1.28
+  "calls": 151,
+  "maxCalls": 179,
+  "kverts": 414,
+  "maxKverts": 510,
+  "jsMs": 1.04
  },
  "ghoufi": {
   "calls": 142,
@@ -350,11 +350,11 @@
   "jsMs": 0.6
  },
  "eljem": {
-  "calls": 139,
-  "maxCalls": 162,
-  "kverts": 263,
-  "maxKverts": 398,
-  "jsMs": 0.78
+  "calls": 133,
+  "maxCalls": 150,
+  "kverts": 256,
+  "maxKverts": 393,
+  "jsMs": 1.12
  },
  "isuna": {
   "calls": 143,
@@ -406,11 +406,11 @@
   "jsMs": 0.78
  },
  "kanaba": {
-  "calls": 204,
-  "maxCalls": 257,
-  "kverts": 565,
-  "maxKverts": 754,
-  "jsMs": 1.51
+  "calls": 216,
+  "maxCalls": 283,
+  "kverts": 609,
+  "maxKverts": 832,
+  "jsMs": 1.93
  },
  "tapini": {
   "calls": 119,
@@ -462,11 +462,11 @@
   "jsMs": 1.49
  },
  "chamarel": {
-  "calls": 174,
-  "maxCalls": 203,
-  "kverts": 491,
-  "maxKverts": 691,
-  "jsMs": 1.41
+  "calls": 180,
+  "maxCalls": 210,
+  "kverts": 553,
+  "maxKverts": 792,
+  "jsMs": 1.8
  },
  "tatev": {
   "calls": 178,
@@ -525,11 +525,11 @@
   "jsMs": 1.35
  },
  "london": {
-  "calls": 169,
-  "maxCalls": 205,
-  "kverts": 321,
-  "maxKverts": 359,
-  "jsMs": 0.65
+  "calls": 143,
+  "maxCalls": 187,
+  "kverts": 300,
+  "maxKverts": 349,
+  "jsMs": 0.41
  },
  "dades": {
   "calls": 141,
@@ -614,5 +614,19 @@
   "maxCalls": 293,
   "maxKverts": 1078,
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
+ },
+ "sipka": {
+  "calls": 171,
+  "maxCalls": 185,
+  "kverts": 407,
+  "maxKverts": 504,
+  "jsMs": 1.59
+ },
+ "zurich": {
+  "calls": 168,
+  "maxCalls": 210,
+  "kverts": 524,
+  "maxKverts": 674,
+  "jsMs": 0.65
  }
 }
