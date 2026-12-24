@@ -32,6 +32,7 @@ WATER_OUT = {'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal',
 STRIP_M = {'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'monaco': 420}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
 BEACH = {'bangsaen', 'mombasa', 'portobelo'}   # (a beach between the road and the sea: the island goes on to the shore there, no rim cut; the painted sea flat, no seabed in its shading)
 SEA_BARE = {'portobelo'}   # (the land cover's bare cells joined to the sea are sea: WorldCover's strips along the shore, under the seabed's depths)
+SEA_GAME = {'monaco'}   # (where the game's own sea is, its shore from OpenStreetMap, the painted land is sea too: the land cover's 10 m cells take a harbour's boats and piers for town)
 H_SMOOTH = {'rastro': 5.0, 'tianmen': 6.0, 'bangsaen': 2.0, 'balea': 6.0, 'tapini': 8.0}   # (output pixels: where the heights are coarse for the tile's scale, their steps would show in the shading)
 THEME = {'vrsic': 'vrsic', 'pikes': 'pikes', 'ouninpohja': 'ouni', 'nring': 'nring', 'spa': 'spa', 'rbring': 'rbring', 'suzuka': 'suzuka', 'monaco': 'monaco', 'riviera': 'city'}
 # the sun of each theme (routemap_page.js: THEMES sunOff, default [-80, 96, 70]; x east, y up, z south), its strength and the sky light
@@ -124,6 +125,13 @@ def paint_land(F):
             _, (iy, ix) = ndimage.distance_transform_edt(den[..., 0] < 0.02, return_indices=True); fill = (num / np.maximum(den, 1e-3))[iy, ix]
             alb = alb.copy(); alb[fix] = fill[fix]
         h = np.where(fix | (h < 0), 0.0, h).astype(np.float32)
+    if F.tid in SEA_GAME:
+        wat = np.isin(lc, (0, 80)); fix = game_sea(F) & ~wat; near = ndimage.binary_dilation(fix, iterations=3); fix |= near & wat   # (and the painted foam round them)
+        wf = (wat & ~fix).astype(np.float32); num = lowpass(alb * wf[..., None], 12); den = lowpass(wf, 12)[..., None]
+        _, (iy, ix) = ndimage.distance_transform_edt(den[..., 0] < 0.02, return_indices=True); fill = (num / np.maximum(den, 1e-3))[iy, ix]
+        k = ndimage.gaussian_filter(fix.astype(np.float32), 0.8)[..., None]; alb = (alb * (1 - k) + fill * k).astype(np.float32)
+        lc = np.where(fix, 80, lc).astype(np.uint8); h0 = np.where(fix, 0.0, h)
+        k = np.clip(1 - ndimage.distance_transform_edt(~fix) / 12, 0, 1); h = (h0 * (1 - k) + ndimage.gaussian_filter(h0, 4.0) * k).astype(np.float32)   # (no wall of shadow along the new shore)
     if F.tid in BEACH: h = np.where(np.isin(lc, (0, 80)), 0.0, h).astype(np.float32)
     if F.tid in H_SMOOTH: h = ndimage.gaussian_filter(h, H_SMOOTH[F.tid])
     # the sun in the output grid's axes: x right, z down in the tile; the world's vector (sx east, sz south) turned by the tile's fit
@@ -132,6 +140,12 @@ def paint_land(F):
     # (a shortened copy of a road has its world squeezed: the slopes are shaded as the real land's, not the squeezed ones)
     sh = shade(h, F.mpp / F.f * F.scale, [su, sy, sv_], sunI, hemiI)
     return alb, h, sh, lc
+
+def game_sea(F):
+    """The game's sea (the blue plane in the island's render) in the output grid, its boats and narrow piers closed over; none in the margin."""
+    c, _ = island(F.tid, False); w = (c[..., 2] > 110) & (c[..., 2] > c[..., 0] + 45) & (c[..., 2] > c[..., 1] + 20)
+    r = max(2, int(round(14 / F.mpp))); w = ndimage.binary_closing(np.pad(w, r + 2), iterations=r)[r + 2:-r - 2, r + 2:-r - 2]
+    return ndimage.zoom(np.pad(w.astype(np.float32), F.ext), (F.ho / (F.H + 2 * F.ext), F.wo / (F.W + 2 * F.ext)), order=1)[:F.ho, :F.wo] > 0.5
 
 def _paint_land(F):
     """The painted land in the tile's frame (output grid): the colours by land cover (season and snow as the game shows them) and the heights."""

@@ -16,7 +16,7 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 - **Sponzorske table** starega sveta se v novem ne rišejo.
 - **Prehodi za pešce in nadstreški**: 22 prehodov je na mestih iz OpenStreetMap; stavbe z oznako `building=roof` so narisane kot nadstreški na stebrih (višina 4,5 m je ocena).
 - **Dan dirke** (`js/world-monaco-dan.js`, `?monacodan=A|B|C|0`, privzeto A): ulice, ki se po OpenStreetMap stikajo s progo, so zaprte. **A**: 32 zapor, 133 pregrad, 64 stožcev, 4 nadstreški, 2 kombija, 32 redarjev, brez gledalcev. **B**: A in še 6 nadstreškov, 7 tribun in 75 gledalcev. **C**: samo 32 zapor in 15 redarjev. **0**: nič. Da se za dirko postavijo tribune, boksi in ograje, je po članku »Circuit de Monaco« (Wikipedia); leg tribun in števila redarjev vir ne navaja, zato so lege ocena (vprašanje 5).
-- **Meni**: slika proge (suho, dež), prelet in zemljevid od zgoraj so posneti iz novega sveta (`maketa-menija/orodja`: `dio2.mjs`, `flyover.mjs`, `routes.py`, `wide_map.py`). Okolica na zemljevidu je naslikana po rabi tal in višinah kot pri drugih progah; mesto iz igre je nanjo položeno v pasu 420 m ob progi. Slika, prelet, zemljevid, posnetek iz helikopterja (`heli-monaco.*`) in potek proge v meniju še kažejo **staro os**; prenova sledi (vprašanji 7 in 8).
+- **Meni**: slika proge (suho, dež), prelet in zemljevid od zgoraj so posneti iz novega sveta (`maketa-menija/orodja`: `dio2.mjs`, `flyover.mjs`, `routes.py`, `wide_map.py`). Okolica na zemljevidu je naslikana po rabi tal in višinah kot pri drugih progah; mesto iz igre je nanjo položeno v pasu 420 m ob progi. Slika, prelet, zemljevid, obris, število ovinkov in višine v meniju kažejo **pravo os**; višina štarta 3,7 m je iz RGE ALTI (odmik višin 0). Različici sta suha in deževna, nočne orodja ne delajo. Posnetek iz helikopterja (`heli-monaco.*`) še kaže **staro os** (vprašanje 7).
 
 ## Meritve (24. 12. 2026)
 
@@ -51,6 +51,18 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 ![Prelet v meniju: 11 sličic novega, zadnja je stari](../slike/monaco/meni-prelet.webp)
 
 ![Zemljevid v meniju: star, nov](../slike/monaco/meni-zemljevid.webp)
+
+Zgornje tri slike so še s stare osi. Po pravi osi: zemljevid (suho, dež), slika proge (stara, nova suha, nova deževna) in 12 sličic preleta:
+
+![Meni po pravi osi](../slike/monaco/meni-nova-os.webp)
+
+Pristanišče na zemljevidu je zdaj morje: obala okolice je vzeta iz igre (OSM), ne iz 10-metrske pokrovnosti tal (ESA WorldCover), ki je čolne in pomole štela za pozidano (`SEA_GAME` v `maketa-menija/orodja/wide_map.py`).
+
+Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
+
+![Suho](../slike/monaco/smeri-suho.webp)
+![Dež](../slike/monaco/smeri-dez.webp)
+![Noč](../slike/monaco/smeri-noc.webp)
 
 7. **Posnetek iz helikopterja** (`assets/maps/heli-monaco.*`) še kaže stari svet. **A**: posname se znova iz novega sveta. **B**: ostane.
 8. **Prelet pred startom** (tema 2.0) za Monako ni narejen. **A**: počaka na 2.0. **B**: naredi se zdaj.

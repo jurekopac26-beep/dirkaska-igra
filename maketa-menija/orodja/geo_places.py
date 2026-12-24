@@ -167,7 +167,7 @@ for tid, c in CFG.items():
     dlat = (la.max() - la.min()) / 2 + 0.05; dlon = (lo.max() - lo.min()) / 2 + 0.07
     dem = DEM(la.min() - 0.05, lo.min() - 0.07, la.max() + 0.05, lo.max() + 0.07, 12)
     h = dem.sample(la, lo)
-    off = M[tid]['offset'] if c['kind'] == 'real' and tid in M and 'offset' in M[tid] and tid != 'monaco' else float(np.median(h - P[:, 2]))
+    off = M[tid]['offset'] if c['kind'] == 'real' and tid in M and 'offset' in M[tid] else float(np.median(h - P[:, 2]))
     start = (float(la[si]), float(lo[si])); finish = (float(la[fi]), float(lo[fi]))
     if c['kind'] == 'scaled' and 'f' in c: finish = c['f']
     alt = lambda p: float(dem.sample(np.array([p[0]]), np.array([p[1]]))[0]) if abs(p[0] - la.mean()) < dlat + 0.04 else float(DEM(p[0] - 0.01, p[1] - 0.01, p[0] + 0.01, p[1] + 0.01, 12).sample(np.array([p[0]]), np.array([p[1]]))[0])
