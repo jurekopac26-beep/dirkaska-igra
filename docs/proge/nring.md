@@ -153,6 +153,12 @@ Odgovori uporabnika na vprašanja 1–10 druge faze (#1627), veja `dodelava/nrin
 
 **Golden**: potreben slikovni za `nring` (`golden.yml`, samo Združevanje); tu ni osvežen. Dirke `races --only=nring` se ujemajo z referenco.
 
+**Pregled 24. 12. (samo izris, vožnja enaka)**: slika na 50 m v obe smeri (832), dan povsod, dež in noč na 16 mestih; v ustjih izhodov izmerjena višina izrisa nad vozno površino na 2 m.
+- Robnik se začne tam kot v fiziki (tudi v ustju 8,1 km, 8092 m): zanka po `KR` iz »Znano, ostane« je odstranjena, ostanek je rešen. Konec robnika ob travi se spusti do trave (prej odprt rob 8 cm nad njo).
+- Izhod 8,1 km: asfalt izhoda je bil pri 8076–8092 m izrisan 14–38 cm nad vozno površino (iskanje višine se je začelo pri napačnem vzorcu osi), avto se je vanj pogreznil in jezik je prekril začetek robnika. Zdaj je povsod 5–6 cm (`js/world-nring.js`, po `SB.emit`; skupna koda enaka).
+- Pravokoten zob trave med cesto in vogalom izhoda 6,1 km (in krajši pri 7,8 km) je asfaltiran.
+- Meritve: 171 klicev, 382 tisoč oglišč na sliko (največ 189 / 402), ves svet +1109 oglišč. Os, širina, višine, robniki v fiziki in odprtine ograje so enaki. Povezani testi zeleni, razen `world.test.mjs` (golden): pade enako že na izhodišču `0d77bc90`; golden za `nring` osveži Združevanje. Slike: veja `slike/nring-faza-3-2412`.
+
 ## Dan dirke
 
 Svoj graditelj `js/world-nring-dan.js` (`World.ext.nringDan`, kliče ga `js/world-nring.js` pred gozdom), po zgledu Pikes Peaka (#1702). Javnih slik z licenco z dneva dirke ali zapore nismo našli, zato po opisih: pri vsaki redarski postaji redar v oranžnem kombinezonu z zastavo (drugi v kočici, neviden: meja 600 ljudi ob progi v `tests/browser/ljudje.test.mjs`), gasilni aparat; vozila za vleko in reševanje čakajo za ograjami (javni opisi: ~960 redarjev v 17 odsekih, ekipa za vleko z vlečnimi vozili); dovozi zaprti; ob velikih taborih premične gradbene ograje, prenosna stranišča.

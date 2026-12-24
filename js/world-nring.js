@@ -96,7 +96,6 @@
     const bowl = (i) => T.bank && T.bank[i] > 0.08;
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (bowl(i) && side === T.bankSide[i]) continue; if (inside || Math.abs(k) > 1 / 55) kerb[side > 0 ? 1 : 0][i] = 1; } }
-    for (const { S } of KR) { const si = S.side > 0 ? 1 : 0, K = kerb[si]; for (let i = S.i0 - 60; i < S.i0 + 60; i++) if (T.gap[si][i] && !K[i] && K[i + 1]) { K[i + 1] = K[i + 2] = 0; i += 2; } }   // (a kerb that begins in a closed road's mouth: past the corner of its asphalt)
     const CH = 128, offs = (i) => { const h = T.wAt(i); return [-h, -h * 2 / 3, -h / 3, 0, h / 3, h * 2 / 3, h]; }, tileL = 8;   // (the road's width changes along the lap: def.widths, T.wAt)
     // asphalt tone: resurfaced sections of 120-260 m (seams across the road), the rubbered racing line, darker still in the braking zones of the slower corners
     const secT = new Float32Array(N), brk = new Float32Array(N);
@@ -133,7 +132,7 @@
         for (const side of [-1, 1]) {
           const si = side > 0 ? 1 : 0;
           if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip
-            const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, T.gap && T.gap[si][i] ? 0.075 : 0.03]], v = ii * ds / 2;   // (level with a closed road's asphalt in its mouth)
+            const cw = T.curbW, yo = T.gap && T.gap[si][i] ? 0.075 : 0.03, konec = yo < 0.05 && !(kerb[si][(i + N - 1) % N] && kerb[si][(i + 1) % N]), pf = [[w - 0.02, 0.035], [w + 0.14, konec ? lerp(0.035, yo, 0.1) : 0.078], [w + cw - 0.12, konec ? lerp(0.035, yo, 0.9) : 0.085], [w + cw + 0.02, yo]], v = ii * ds / 2;   // (yo: level with a closed road's asphalt in its mouth; konec: a kerb's first and last metres run down to the grass, not in a mouth)
             const sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
             const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], v]));
             if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk;
@@ -633,13 +632,24 @@
     /* ---- the closed roads' asphalt (def.odcepi): the strip with its rounded corners (stubGeo), the gap between it and the road's own edge (narrower there than T.w)
        filled, mown grass from its edge past the rail and down to the land ---- */
     if (KR.length) { const ga = new GB(true), gs = new GB(true), gl = new GB(), gf = new RB(true), gt = new RB(true); SB.emit(0, N, ga, gs, gl, null);
+      { const g0 = { P: ga.P, C: ga.C, U: ga.U }; ga.P = []; ga.N = []; ga.C = []; ga.U = [];   // (a mouth that runs along the road, 8.08 km: the strip's lookup starts too far on there and took the height of the road metres further, a tongue up to 0.38 m over the asphalt driven on: down onto it, and its long triangles cut so that they follow the dip)
+        const na = (p) => { for (const { S } of KR) { if (Math.hypot(p[0] - T.px[S.i0], p[2] - T.pz[S.i0]) > 60) continue; const [f, o] = kLat(S, p[0], p[2]), i = Math.round(f); if (o >= 0 && o <= 12 && T.gap[S.side > 0 ? 1 : 0][i]) return T.yAt(T.query(p[0], p[2], i, {})) + 0.055; } return NaN; };
+        const mid = (a, b) => a.map((q, k) => (q + b[k]) / 2), d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2;   // (a corner: x, y, z, colour, uv)
+        const put = (a, b, c, n) => { const ab = d2(a, b), bc = d2(b, c), ca = d2(c, a), m = Math.max(ab, bc, ca); if (n < 1 || m < 9) { ga.tri(a, b, c, a.slice(3, 6), b.slice(3, 6), c.slice(3, 6), a.slice(6), b.slice(6), c.slice(6)); return; }
+          const [u, v, w] = m === ab ? [a, b, c] : m === bc ? [b, c, a] : [c, a, b], h = mid(u, v), y = na(h); if (y === y) h[1] = y; put(u, h, w, n - 1); put(h, v, w, n - 1); };
+        for (let t = 0; t < g0.P.length / 9; t++) { let m = 0; const V = [0, 1, 2].map(k => { const j = t * 9 + k * 3, p = [...g0.P.slice(j, j + 3), ...g0.C.slice(j, j + 3), ...g0.U.slice(t * 6 + k * 2, t * 6 + k * 2 + 2)], y = na(p); if (p[1] > y + 0.03 && p[1] < y + 1.2) { p[1] = y; m = 1; } return p; });
+          put(V[0], V[1], V[2], m ? 6 : 0); } }
       for (const { S } of KR) { const si = S.side > 0 ? 1 : 0; let pv = -1;
-        for (let i = S.i0 - 80; i <= S.i0 + 80; i++) { const w = T.wAt(i), b = Pt(i, S.side * (T.w + 0.35), 0); if ((kerb[si][i] && kerb[si][i - 1] && kerb[si][i + 1]) || kDist(KR[S.k], b[0], b[2]) + S.lim > 0.1) { pv = -1; continue; } const o = [w - 0.04, (w + T.w) / 2, T.w + 0.1]; if (S.side < 0) o.reverse();
+        const near = []; for (let j = 0; j < ga.P.length; j += 9) if (Math.hypot(ga.P[j] - T.px[S.i0], ga.P[j + 2] - T.pz[S.i0]) < 80) near.push(j);
+        const nad = (x, z) => near.some(j => { const P = ga.P, e = (a, b) => (P[b] - P[a]) * (z - P[a + 2]) - (P[b + 2] - P[a + 2]) * (x - P[a]), u = e(j, j + 3), v = e(j + 3, j + 6), w = e(j + 6, j); return (u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0); });
+        const poln = (i) => { if (kerb[si][i] && kerb[si][i - 1] && kerb[si][i + 1]) return false; const b = Pt(i, S.side * (T.w + 0.35), 0); return kDist(KR[S.k], b[0], b[2]) + S.lim <= 0.1 || [0.35, 0.6].some(e => { const c = Pt(i, S.side * (T.w + e), 0); return nad(c[0], c[2]); }); };   // (also beside the corners' tips: no square of grass between them and the road)
+        for (let i = S.i0 - 80; i <= S.i0 + 80; i++) { const w = T.wAt(i), f = poln(i); if (!f && (kerb[si][i] || !(poln(i - 1) || poln(i + 1)))) { pv = -1; continue; } const o = f ? [w - 0.04, (w + T.w) / 2, T.w + 0.1] : [w - 0.04, w, w + 0.04];   // (its last metres run to a point)
+          if (S.side < 0) o.reverse();
           const c = [0.72, 0.72, 0.735], r = gf.row(o.map((q, k) => Pt(i, S.side * q, 0.022 + 0.034 * (S.side > 0 ? k : 2 - k) / 2)), [c, c, c], o.map(q => [(q + T.w) / 8, i * ds / 8])); if (pv >= 0) gf.link(pv, r, 0, 2); pv = r; }
         for (const sg of [-1, 1]) { const n = sg > 0 ? 1 : 0; let pu = -1;   // under both edges past the corners: no slit between the strip and its corners' fans
           for (let t = Math.max(0, S.te - 6), e = Math.min(S.L, S.tv[n] + S.lt[n] + 2); t <= e; t += 0.5) { const p = T.stubPt(S.k, t, {}), h = T.stubHw(S, t, sg), R = [], c = [0.74, 0.74, 0.755];
             for (let k = 0; k <= 6; k++) { const u = sg * lerp(S.hw - 0.6, h - 0.02, k / 6); let x = p.x - p.tz * u, z = p.z + p.tx * u; const [f, o] = kLat(S, x, z), i = Math.round(f), g = T.w + 0.05 - o; if (g > 0) { x += T.nx[i] * S.side * g; z += T.nz[i] * S.side * g; }
-              R.push([x, T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), {})) + 0.047, z]); }
+              const [f2, o2] = kLat(S, x, z), i2 = Math.round(f2); R.push([x, T.yAt(o2 < 12 && T.gap[S.side > 0 ? 1 : 0][i2] ? T.query(x, z, i2, {}) : T.queryLook(x, z, T.stubHint(S.k, t), {})) + 0.047, z]); }
             if (sg < 0) R.reverse(); const r = gf.row(R, R.map(() => c), R.map(q => [q[0] / 8, -q[2] / 8])); if (pu >= 0) gf.link(pu, r, 0, 6); pu = r; } }
         const F = {}, Q = {}, vg = [0.96, 1.0, 0.9], pr = [[0.55, 0.03], [1.5, 0], [2.9, -0.12], [5.5, -0.3]];   // [metres past the asphalt's edge, height over its surface]
         const line = (x, z, nx, nz, y) => pr.map(([o, h], k) => { const X = x + nx * o, Z = z + nz * o; return [X, k < 2 ? y + h : Math.max(y + h, nrGround(X, Z) + (k === 3 ? 0.02 : 0.06)), Z]; });
