@@ -1760,7 +1760,7 @@
           if (L.cragSeat) {   // (L.cragSeat, Šipka's: the same crags stand as at full size (the same draws: nothing else moves), and each sits down to the lowest ground under it, no gap on its lower side)
             const ry = r0 * (0.4 + RV() * 0.3), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, col = vary(b0, RV, 0.06), rr = Math.max(r0 * 1.3, rz) * 0.95; let lo = 1e9;
             for (let k = 0; k < 8; k++) lo = Math.min(lo, caGround(qx + Math.cos(k * PI / 4) * rr, qz + Math.sin(k * PI / 4) * rr));
-            rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : g, qx, Math.min(qy + r0 * 0.15, lo + ry * 0.6 - 0.1), qz, r0 * 1.3, ry, rz, rot, col, RV, 0.22); continue; }
+            rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, Math.min(qy + r0 * 0.15, lo + ry * 0.6 - 0.1), qz, r0 * 1.3, ry, rz, rot, col, RV, 0.22); continue; }
           const ry = r0 * Math.max(0.4 + RV() * 0.3, qs), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, [cy, ry1] = sit(qx, qy + r0 * 0.15, qz, r0 * 1.3, ry, rz, rot, 0.22, 2.2);
           rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, cy, qz, r0 * 1.3, ry1, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
       }
