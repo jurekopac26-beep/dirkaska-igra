@@ -20,6 +20,7 @@
   const PK_VRH = 63;   // (spectators at the paved road's summit: as many as stood there in the rows)
   let PK_REDKO = false;   // (set for the build under way, below)
   const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
+  const pkBliz = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 && q.dd < 15; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };   // (right by the road, where a tree is seen whole and near: its full detail; the caller's last answer of pkNear stays)
   const crowdPut = (C, x, y, z, fx, fz, o, row) => !PK_REDKO ? crowdPut0(C, x, y, z, fx, fz, o, row) : pkSkip || ((!o || (!o.staff && o.flag !== 0)) && pkRedko(x, z)) ? true : crowdPut0(C, x, y, z, fx, fz, o, row);   // (true: the caller goes on as if the fan stood there, so nothing else moves)
   API.sync.push(() => { ({ T } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; });   // (by its id: this file's material and helpers serve other paved roads too)
 
@@ -366,15 +367,16 @@
     x.fillStyle = '#1d4f9a'; x.fillRect(0, 896, 1024, 128); txt('VZPON NA PIKES PEAK', 512, 964, 84, '#fff', 960);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (pkATex = t);
   }
-  function pkCrown(g, x, y, z, rh, rv, col, H, n, sn) {   // (near the road on Pikes Peak) a crown of n overlapping tufts round (x, y, z), each its own size and shade; the light falls on them as on one crown (normals from its middle)
+  function pkCrown(g, x, y, z, rh, rv, col, H, n, sn) {   // (near the road on Pikes Peak) a crown of n overlapping tufts round (x, y, z), each its own size and shade; the light falls on them as on one crown (normals from its middle); past 15 m from the road fewer tufts; on aspens (n 8) and there each of 4 sides, not 5
+    const near = pkBliz(x, z), K = near && n > 8 ? 5 : 4; if (!near) n = Math.round(n * 0.7);
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n, el = 1 - 2 * u, ro = Math.sqrt(1 - el * el), a = i * 2.39996 + H() * 0.9, d = 0.52 + H() * 0.26;
-      const cx = x + Math.cos(a) * ro * rh * d, cy = y + el * rv * 0.68, cz = z + Math.sin(a) * ro * rh * d, r = rh * (0.33 + H() * 0.18), rt = Math.min(r * 1.05, rv * 0.5), v = 0.84 + H() * 0.3 + el * 0.1, c = [col[0] * v, col[1] * v, col[2] * v];
+      const cx = x + Math.cos(a) * ro * rh * d, cy = y + el * rv * 0.68, cz = z + Math.sin(a) * ro * rh * d, r = rh * (0.33 + H() * 0.18) * (n > 8 ? 1 : 1.3), rt = Math.min(r * 1.05, rv * 0.5), v = 0.84 + H() * 0.3 + el * 0.1, c = [col[0] * v, col[1] * v, col[2] * v];
       const nr = (p) => { const X = (p[0] - x) / rh, Y = (p[1] - y) / rv + 0.25, Z = (p[2] - z) / rh, l = Math.hypot(X, Y, Z) || 1; return [X / l, Y / l, Z / l]; };
       const ct = [lerp(c[0] * 1.25, 0.9, sn), lerp(c[1] * 1.25, 0.93, sn), lerp(c[2] * 1.25, 0.98, sn)], cb = [c[0] * 0.52, c[1] * 0.52, c[2] * 0.52], A = H() * TAU, inn = [cx, cy, cz];
       const T1 = [cx + (H() - 0.5) * r * 0.5, cy + rt, cz + (H() - 0.5) * r * 0.5], B1 = [cx, cy - rt * 0.8, cz], ps = [];
-      for (let k = 0; k < 5; k++) { const e = A + k / 5 * TAU, w = r * (0.78 + H() * 0.44); ps.push([cx + Math.cos(e) * w, cy + (H() - 0.5) * rt * 0.7, cz + Math.sin(e) * w]); }
-      for (let k = 0; k < 5; k++) { const p = ps[k], q = ps[(k + 1) % 5]; g.triON(p, T1, q, nr(p), nr(T1), nr(q), inn, c, ct, c); g.triON(p, q, B1, nr(p), nr(q), nr(B1), inn, c, c, cb); }
+      for (let k = 0; k < K; k++) { const e = A + k / K * TAU, w = r * (0.78 + H() * 0.44); ps.push([cx + Math.cos(e) * w, cy + (H() - 0.5) * rt * 0.7, cz + Math.sin(e) * w]); }
+      for (let k = 0; k < K; k++) { const p = ps[k], q = ps[(k + 1) % K]; g.triON(p, T1, q, nr(p), nr(T1), nr(q), inn, c, ct, c); g.triON(p, q, B1, nr(p), nr(q), nr(B1), inn, c, c, cb); }
     }
   }
   function pkPine(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
@@ -390,9 +392,9 @@
       for (let i = 0; i < sides; i++) { const a0 = rot + i / sides * TAU, a1 = rot + (i + 1) / sides * TAU, am = (a0 + a1) / 2, cx1 = Math.cos(am) * nh, cz1 = Math.sin(am) * nh, l = Math.hypot(cx1 * 0.45, 0.9, cz1 * 0.45), fn = [cx1, ny, cz1];
         g.triON([cx + Math.cos(a0) * r, cy, cz + Math.sin(a0) * r], apex, [cx + Math.cos(a1) * r, cy, cz + Math.sin(a1) * r], fn, [cx1 * 0.45 / l, 0.9 / l, cz1 * 0.45 / l], fn, inn, cb, ct, cb); }
     };
-    // (Pikes Peak on asphalt, within 30 m of the road) a conifer of drooping boughs: whorls of 7-9 branches, light tips and dark gaps between them, instead of three smooth cones
+    // (Pikes Peak on asphalt, within 30 m of the road) a conifer of drooping boughs: whorls of 6-7 branches (beyond 15 m fewer), light tips and dark gaps between them, instead of three smooth cones
     const boughs = (rr, lo, n, c, H, ph) => {
-      const top = y + h * 1.02, m = 7 + Math.floor(H() * 3);
+      const top = y + h * 1.02, nb = pkBliz(x, z), m = (nb ? 6 : 5) + Math.floor(H() * (nb ? 2 : 1.4)); n = nb ? 5 : 4;
       for (let i = 0; i < n; i++) {
         const f = i / n, yb = y + h * (lo + (0.97 - lo) * Math.pow(f, 0.92)), rb = rr * (Math.pow(1 - f, 0.8) + 0.05) * (0.88 + H() * 0.24), ap = i === n - 1 ? top : Math.min(top, yb + h * (0.3 - 0.1 * f)), k = i > n - 3 ? m - 2 : m;
         const ox = (H() - 0.5) * rb * 0.16, oz = (H() - 0.5) * rb * 0.16, a0 = ph + H() * TAU, apex = [x, ap, z], v = 0.9 + H() * 0.2, cd = tnv(c, 0.5 * v), cm = tnv(c, 0.74 * v), cl = snw([c[0] * 1.42 * v, c[1] * 1.36 * v, c[2] * 1.22 * v], 1), ps = [];
@@ -434,7 +436,7 @@
       }
       if (sp === 3) {   // limber pine: a rounded, lighter crown on a longer bare trunk (a bicone), often a side lobe
         const c = tn(col, 1.45, 1.22, 1.15), rr = r0 * 1.02, yc = y + h * 0.5;
-        if (bgh) { tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.75, 3, [0.36, 0.3, 0.24], null, rot); pkCrown(g, x, y + h * 0.62, z, rr * 1.02, h * 0.36, c, H, 13, sn); return; }
+        if (bgh) { tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.75, 3, [0.36, 0.3, 0.24], null, rot); pkCrown(g, x, y + h * 0.62, z, rr * 1.02, h * 0.36, c, H, 11, sn); return; }
         tier(g, x, yc, z, rr, h * 0.48, 6, sh(c, v1[0]), lit(c), rot);
         if (far === 3) return;
         tier(g, x, yc, z, rr, -h * 0.26, 6, sh(c, 0.72), null, rot);
@@ -503,8 +505,8 @@
     const aspen = (g, x, y, z, h, far) => {   // quaking aspen: one slender whitish trunk (dark at the foot, a dark band where it enters the crown), a rounded crown, some golden, some with a second lobe
       const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : aspC[Math.floor(A() * 3)], A, 0.12);
       if (!far) spike(g, [x, y - 0.3, z], rb, [x, y + h * 0.8, z], a0, knotA, barkA);
-      const nr = PK_REDKO && !far;   // (near the road on Pikes Peak: the crown of tufts; the plain one goes into a dummy, so stream A keeps its place)
-      if (nr) { const H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5171); pkCrown(g, x, y + h * 0.7, z, h * 0.19, h * 0.3, col, H, 12, 0); g = { triO() {}, triON() {} }; }
+      const nr = PK_REDKO && !far && pkBliz(x, z);   // (within 15 m of the road on Pikes Peak: the crown of tufts; the plain one goes into a dummy, so stream A keeps its place)
+      if (nr) { const H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5171); pkCrown(g, x, y + h * 0.7, z, h * 0.19, h * 0.3, col, H, 8, 0); g = { triO() {}, triON() {} }; }
       ball(g, x, y + h * 0.72, z, h * 0.16, 1.7, col);
       if (A() < 0.4) { const a = A() * TAU, o = h * 0.12; blob(g, x + Math.cos(a) * o, y + h * (0.52 + A() * 0.12), z + Math.sin(a) * o, h * 0.11, 1.3, 1.1, 4, vary(col, A, 0.1)); }
     };
@@ -4692,7 +4694,7 @@
         ICO1.F.forEach((f, k) => { const t = 0.9 + 0.2 * h3(k, cz, cx); g.triO(vs[f[0]], vs[f[1]], vs[f[2]], sh(cs[f[0]], t), inn, sh(cs[f[1]], t), sh(cs[f[2]], t)); });
       };
       const round = (g, cx, cy, cz, r, sy, col) => {
-        if (PK_REDKO) { if (r > 0.55 && pkNear(cx, cz).dd < 26) return rock(g, cx, cy, cz, r, sy, col); col = gry(col); }   // a rounded granite boulder (an icosahedron, jittered, flat-bottomed; 60 vertices)
+        if (PK_REDKO) { if (r > 0.55 && pkNear(cx, cz).dd < 16) return rock(g, cx, cy, cz, r, sy, col); col = gry(col); }   // a rounded granite boulder (an icosahedron, jittered, flat-bottomed; 60 vertices)
         const yb = cy - r * sy * 0.75, vs = ICO_V.map(v => { const k = 1 + (Q() - 0.5) * 0.4; return [cx + v[0] * r * k, Math.max(yb, cy + v[1] * r * sy * k), cz + v[2] * r * k]; }), inn = [cx, cy, cz], yt = cy + r * sy;
         const sn = cap(cx, cy, cz), cs = vs.map((p, k) => onTop(sc(p, yb, yt, col, ICO_V[k][1]), sn, ICO_V[k][1], ICO_V[k][0], h3(cz, k, cx)));
         for (const f of ICO_F) g.triO(vs[f[0]], vs[f[1]], vs[f[2]], cs[f[0]], inn, cs[f[1]], cs[f[2]]);
@@ -4751,7 +4753,9 @@
           const b = [0, 1, 2].map(q => [px + Math.cos(a0 + q * 2.1) * rs, py, pz + Math.sin(a0 + q * 2.1) * rs]), inn = [px, py + rs * 0.2, pz], ct = sc(tp, py, tp[1], col, 1), cb = sh(col, 0.72);
           for (let q = 0; q < 3; q++) g.triO(b[q], b[(q + 1) % 3], tp, cb, inn, cb, ct); }
       };
+      if (PK_REDKO) R = rng(2994860591);   // (and here: the boulders and shrubs along the road stay where they were when the forest changes)
       for (let s = 2; s < T.len - 2; s += 3.2) for (const side of [-1, 1]) {
+        if (PK_REDKO && side < 0 && s > 2038 && s - 3.2 <= 2038) { R = rng(1037500448); Q = rng(3266757368); }   // (the same again past the forest at 1959 m, where a clearing used to be)
         const i = T.idx(s), y0 = T.hy[i], tl = pkTreeline(T.px[i], T.pz[i]), above = y0 > tl, boulderPark = s > 5150 && s < 5980;
         const r = R();
         if (!above && r < 0.25) {   // shrubs and young firs right behind the barrier
