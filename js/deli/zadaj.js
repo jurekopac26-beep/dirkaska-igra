@@ -172,7 +172,7 @@
   // ================================================================ prtljaznik: the lid (a hatch: the tailgate) over the stock one's paint
   // The lid's skin laid on the main loft's top a few mm out (K.topY): from its rear edge x0 to x1, across its width; the window above it (a
   // hatch's: glass) framed, edged, its lexan's border; the lid's own lip spoiler at x1; quick-release pins; the garnish (the stock's dark band)
-  function prtljaznik(K, n, m, M) {
+  function prtljaznik(K, n, m) {
     const X0 = m.x[0], X1 = m.x[1], XG = m.glass, W = m.w, P = K.paint, F = m.face;
     // a point of the top at t (0: X0 .. 1: X1; 1 .. 2 the window up to XG) and z, lifted along the surface's normal (face: t 0 .. 1 up the
     // upright panel, facing back; its 'up' along the surface, as the top's, toward t 0)
@@ -200,12 +200,8 @@
     const frame = (col, k) => { if (!XG) return; patch(1.02, 1.98, -W + 0.004, -W + 0.004 + k, col, 0.005); patch(1.02, 1.98, W - 0.004 - k, W - 0.004, col, 0.005); patch(1.9, 1.98, -W + 0.004, W - 0.004, col, 0.005); };
     const rivets = (col) => { if (!XG) return; for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) { const p = pt(1.12 + i * 0.24, sd * (W - 0.03), 0.007); K.rect(p[0], p[1], p[2], 0.012, 0.012, col, { dir: '-x' }); } };
     // its lip spoiler at the lid's front edge (a hatch: the window's foot), across, its ends tapered
-    // (a wing fitted on the same panel, standing within 0.3 m behind the lip, a short lid's: its legs and plates come down through the
-    // ducktail; both stay on the car: the lip low and short under the wing, 17 mm, its rear edge not sunk into the
-    // panel where their feet stand, without its endplates)
-    const km = M && M.def && M.def.mounts && M.def.mounts.krilo, wing = K.fitted && K.fitted.krilo >= 3 && km && !F && (km.part || 'trunk') === (m.part || 'trunk') && km.x > xs(0.97) - 0.3 && km.x < xs(0.97) + 0.1;
-    const lip = (col, big) => { const k = wing ? 0.21 : big ? 1.6 : 1.2, kc = wing ? 0.75 : k, c3 = wing ? 0.027 : 0.045, rings = [-W + 0.01, -W + 0.06, W - 0.06, W - 0.01].map((z, i) => { const e = i % 3 ? 1 : 0.5, b = pt(0.97, z, 0.002), nn = nrm(0.97), up = [-nn[1], nn[0]];
-      return [[b[0] + up[0] * 0.02, b[1] + up[1] * 0.02], [b[0] + nn[0] * 0.05 * k * e, b[1] + nn[1] * 0.05 * k * e + 0.012 * k], [b[0] + nn[0] * 0.044 * k * e + up[0] * 0.03 * kc, b[1] + nn[1] * 0.044 * k * e + up[1] * 0.03 * kc], [b[0] + up[0] * c3, b[1] + up[1] * c3]].map(([x, y]) => [x, y, z]); });
+    const lip = (col, big) => { const k = big ? 1.6 : 1.2, rings = [-W + 0.01, -W + 0.06, W - 0.06, W - 0.01].map((z, i) => { const e = i % 3 ? 1 : 0.5, b = pt(0.97, z, 0.002), nn = nrm(0.97), up = [-nn[1], nn[0]];
+      return [[b[0] + up[0] * 0.02, b[1] + up[1] * 0.02], [b[0] + nn[0] * 0.05 * k * e, b[1] + nn[1] * 0.05 * k * e + 0.012 * k], [b[0] + nn[0] * 0.044 * k * e + up[0] * 0.03 * k, b[1] + nn[1] * 0.044 * k * e + up[1] * 0.03 * k], [b[0] + up[0] * 0.045, b[1] + up[1] * 0.045]].map(([x, y]) => [x, y, z]); });
       K.skin(rings, col, col, col); };
     // the quick-release pins: a disc and its clip at the lid's lower corners (and the window's upper ones)
     const pins = () => { for (const t of XG && !F ? [0.12, 1.86] : [0.12, 0.88]) for (const sd of [-1, 1]) { const p = pt(t, sd * (W - 0.07), 0.006);
@@ -219,7 +215,7 @@
     const blank = (col, slot) => { if (!XG) return; patch(1.0, 2.0, -W + 0.004, W - 0.004, col, 0.0045); if (slot) patch(1.55, 1.85, -W * 0.55, W * 0.55, [0.3, 0.36, 0.44], 0.0055); };
     const stripe = (col) => { patch(0.04, 0.07, -W + 0.02, W - 0.02, col, 0.0055); patch(0.93, 0.96, -W + 0.02, W - 0.02, col, 0.0055); patch(0.07, 0.93, -W + 0.02, -W + 0.045, col, 0.0055); patch(0.07, 0.93, W - 0.045, W - 0.02, col, 0.0055); };
     const woodie = () => { const A = [0.6, 0.4, 0.21], B = [0.5, 0.32, 0.16]; grid(1, 8, (i, j) => j % 2 ? A : B); frame((i) => i % 2 ? A : B, 0.06); };
-    const big = (col) => { lip(col, true); if (!wing) for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+    const big = (col) => { lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
     K.part(m.part || 'trunk', () => {
       switch (n) {
         case 1: iron([0.45, 0.46, 0.48]); garnish(DK); break;                                                       // jekleni: bare iron, welded
