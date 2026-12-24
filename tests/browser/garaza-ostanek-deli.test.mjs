@@ -5,6 +5,7 @@
 //  - SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers, the anti-roll bars, the brakes; the rims, the tyres, the
 //    nuts, the calipers, the aero parts, the air filter, the chip (B799)
 // And in a race (B799): each part that is seen from outside changes the player's car, a part behind a shut hatch does not, no parts: the car as ever
+//  (rims, tyres, nuts of the first three in a race: garaza-ostanek-dirka)
 //   node tests/browser/garaza-ostanek-deli.test.mjs [car id | dirka]   (that car, or the race, alone; else two at once, each in a page of its own)
 // @run with ^js\/(garage3d|garage|garage-shop|render|core)\.js$|^js\/deli\/|^js\/data\/deli\.js$
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
