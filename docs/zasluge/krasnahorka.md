@@ -4,3 +4,4 @@
 - Višine in teren Krásne Hôrke: Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Krásne Hôrke: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Višine dreves Krásne Hôrke (višina krošenj): Canopy Height Map v2 (Meta in World Resources Institute), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Opis kraja in požara na progi Krásnohorské Podhradie (`docs/proge/krasnahorka.md`): samo dejstva (brez prevzetih besedil in slik) iz javnih opisov (stran državnega muzeja, časopisni članki, spletni popis znamenitosti).
