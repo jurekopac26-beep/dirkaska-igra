@@ -696,7 +696,7 @@
     else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en), rgl: true }; }   // (rgl: a shelf's part opens its menu as on main, user 18. 12. 2026)
     if (!m) { closeMenu(); return; }
-    if (!m.rgl && !shows(m.el)) { closeMenu(); toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)
+    if (!m.rgl && !shows(m.el)) { closeMenu(); if (m.lit !== undefined || m.panel && m.part && G.openPart(m.part)) return; toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)   // (24. 12.: a panel the shop sells no other of for this car still opens on its hinge (the boot door of the Kozorog, Vran ...), no word; nor a word for a window, it has moved)
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; openMenu(m);
     if (menu && m.part) G.openPart(m.part);
