@@ -152,6 +152,15 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); return g;
   }
+  function chJoin(grp, k, at) {   // the terrain tiles (100 m) joined k x k into one mesh each, the near and the coarse ones apart: the same triangles in fewer draw calls
+    const by = new Map(); for (const [key, m] of at) { const [i, j, st] = key.split(',').map(Number), n = k[st - 1], q = Math.floor(i / n) + ',' + Math.floor(j / n) + ',' + st; (by.get(q) || by.set(q, []).get(q)).push(m); }
+    for (const L of by.values()) { if (L.length < 2) continue;
+      const nv = L.reduce((a, m) => a + m.geometry.attributes.position.count, 0), ni = L.reduce((a, m) => a + m.geometry.index.count, 0), g = new THREE.BufferGeometry(), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+      for (const name in L[0].geometry.attributes) { const z = L[0].geometry.attributes[name].itemSize, A = new Float32Array(nv * z); let o = 0; for (const m of L) { const a = m.geometry.attributes[name].array; A.set(a, o); o += a.length; } g.setAttribute(name, new THREE.BufferAttribute(A, z)); }
+      let o = 0, v = 0; for (const m of L) { const a = m.geometry.index.array; for (let q = 0; q < a.length; q++) I[o++] = a[q] + v; v += m.geometry.attributes.position.count; }
+      g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, L[0].material); m.receiveShadow = true; m.matrixAutoUpdate = false; for (const q of L) { grp.remove(q); q.geometry.dispose(); } grp.add(m); }
+  }
   function chLedge(m, st, yq, col) {   // a rock ledge (st: stations of [back top, front top, front foot, back foot, a point inside]) added to a terrain tile's mesh: top, front, underside
     if (!m) return;
     const g = m.geometry, n0 = g.attributes.position.count, P3 = [], N3 = [], C3 = [], U2 = [], S1 = [], I = [];
@@ -253,9 +262,18 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  function chPineFar() {   // the stone pine from afar: its own three lumps without the faces that look at the ground (one flat dome instead of them changed the crown's outline in plain sight on the lower tiers, where the shapes change from 30 m)
+    const n = chPlantGeo(5), G = n.index ? n.toNonIndexed() : n, p = G.attributes.position.array, keep = [];
+    for (let t = 0; t < p.length / 9; t++) { const q = t * 9, ax = p[q + 3] - p[q], ay = p[q + 4] - p[q + 1], az = p[q + 5] - p[q + 2], bx = p[q + 6] - p[q], by = p[q + 7] - p[q + 1], bz = p[q + 8] - p[q + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      if (ny / (Math.hypot(nx, ny, nz) || 1) > -0.72) keep.push(t); }
+    const f = new THREE.BufferGeometry();
+    for (const a in G.attributes) { const A = G.attributes[a], c = A.itemSize * 3, out = new A.array.constructor(keep.length * c); keep.forEach((t, k) => out.set(A.array.subarray(t * c, t * c + c), k * c)); f.setAttribute(a, new THREE.BufferAttribute(out, A.itemSize, A.normalized)); }
+    return f;
+  }
   function chPlantFar(kind, very) {   // the same plants from afar (a chunk's instances drawn with this shape beyond ~70 m from the camera): the same size, colours and
-    // outline from a third of the faces. A restio of four broad stems, the bushes one five-sided dome open at the foot with the flowers' colour on its crown, a stone
-    // pine's trunk and one flat dome, two of the three stones; very: beyond ~170 m, where a bush is a few points high, a ridge of six faces
+    // outline from a third of the faces. A restio of four broad stems, the bushes one five-sided dome open at the foot with the flowers' colour on its crown,
+    // two of the three stones; very: beyond ~170 m, where a bush is a few points high, a ridge of six faces
+    if (kind === 5 && !very) return chPineFar();
     const g = new GB(), R = rng(790 + kind);
     if (kind === 0) { const base = [0.36, 0.4, 0.2], tip = [0.6, 0.46, 0.26];
       const nS = very ? 2 : 4; for (let k = 0; k < nS; k++) { const a = k / nS * TAU + R() * 0.6, lean = 0.14 + R() * 0.14, hh = 0.78 + R() * 0.2, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * (very ? 0.13 : 0.075), oz = Math.cos(a) * (very ? 0.13 : 0.075);
@@ -264,7 +282,7 @@
         for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.quadO(p[k], t[k], t[j], p[j], c0, inn); } g.quadO(t[0], t[1], t[2], t[3], c1, inn); };   // (a cobble and the flat block at the places of the full shape's; the pebble is too small to see)
       const Q = rng(764), w0 = 0.2 + Q() * 0.05, a1 = Q() * TAU; tent(0, 0, w0, w0 * 0.9, 0.16, [0.52, 0.51, 0.49], C[0]); tent(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.11, 0.14, C[1], C[2]);
     } else {
-      if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);
+      if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);   // (very: a stone pine's trunk and one flat dome, beyond ~170 m on the highest detail only)
       // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
       const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [-0.03, 0, 0.75, 0.38, 0.23, [0.28, 0.38, 0.2], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.39, 0.44, 0.29], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.36, 0.2], [0.62, 0.46, 0.42]]
         : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.24, 0.32, 0.18], [0.64, 0.33, 0.5]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.4, 0.22], [0.72, 0.52, 0.18]];
@@ -322,13 +340,13 @@
     /* ---- terrain tiles, the sea (one plane at height 0: turquoise over the sand near the shore, deep blue farther out) ---- */
     CHT = null;   // (the game's own colours first: World.rastje measures them on the fynbos 8–60 m from the road, off the rock of the steep slopes, then the ground's vertex colours take the measured hue of the open land)
     if (World.rastje) CHT = World.rastje.tla(def, { lc: (x, z) => (vrLC(x, z) === 1 && chSlope(x, z) < 0.75 ? 0 : 1), dist: vrDist, gcol: chGCol, x0: P.G.x0, z0: P.G.z0, x1: P.G.x0 + P.G.ntx * VRC * VRT, z1: P.G.z0 + P.G.ntz * VRC * VRT }, null, 'odprto');
-    let nFar = 0, nOver = 0; const tileM = new Map();
+    let nFar = 0, nOver = 0; const tileM = new Map(), tileS = [];
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = chTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(chTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); tileM.set(ti + ',' + tj, m);
+        const m = new THREE.Mesh(chTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); tileM.set(ti + ',' + tj, m); tileS.push([ti + ',' + tj + ',' + on, m]);
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x334a58 });
       const sc = new Chunks(480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.3, 0.62, 0.6], foam = [0.86, 0.9, 0.9];   // (480 m chunks: culled out of view)
@@ -348,10 +366,11 @@
       for (const [a, b, c2, d2] of [[X0 - 3000, Z0 - 3000, X0, Z1 + 3000], [X0, Z1, X1 + 3000, Z1 + 3000]]) {   // the open ocean beyond the model: west and south of it
         const A = [a, seaY, b], B = [c2, seaY, b], C = [c2, seaY, d2], E = [a, seaY, d2]; sc.get(-1e5, -1e5).quadUp(A, B, C, E, [deep, deep, deep, deep], [uv(a, b), uv(c2, b), uv(c2, d2), uv(a, d2)]); }
       // in the rain the sea mirrors the grey overcast instead of the blue sky: its colour drawn towards a grey green, the sun's glitter gone (js/world-realizem3.js hands over the water on the road, 0..1)
-      { const W = { value: 0 }, sp = wMat.specular.clone(); out.dyn.seaWet = (w) => { W.value = w; wMat.specular.copy(sp).multiplyScalar(1 - 0.75 * w); };
+      { const W = { value: 0 }, sp = wMat.specular.clone(); let sN = 0; const spec = () => { wMat.specular.copy(sp).multiplyScalar((1 - 0.75 * W.value) * (1 - 0.86 * sN)); wMat.shininess = lerp(70, 26, sN); };
+        out.dyn.seaWet = (w) => { W.value = w; spec(); }; out.dyn.seaNight = (n) => { if (n !== sN) { sN = n; spec(); } };   // (by night the low moon's glint: wide and faint; with the day's gloss it was one bright blue disc on the bay)
         wMat.onBeforeCompile = (sh) => { sh.uniforms.chWet = W; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet;')
           .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.88, 1.03, 1.02 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.95 + 0.02 ), 0.72 * chWet );'); };
-        wMat.customProgramCacheKey = () => 'chSea'; }
+        wMat.customProgramCacheKey = () => 'chSea'; out.dyn.seaW = W; }
       sc.addTo(root, wMat, false, true); out.dyn.water = tex.water; out.sea = seaY;
       // the haze over the bay: 4 x the reach of the track's own (about 750 m instead of 190 m), so that from the road 25-135 m above the
       // water the blue surface shows wherever it is in the frame and fades into a soft horizon (with the short haze the whole right side
@@ -370,7 +389,10 @@
           const y = seaY + 0.06, q = 0.6 * rpHash(Math.round(x0), Math.round(z0)), A = [x0, y, z0], B = [x0 + cs, y, z0], C = [x0 + cs, y, z0 + cs], E = [x0, y, z0 + cs], c = F(al * (0.7 + q));
           const gq = fc.get(x0, z0); gq.A = true; gq.quadUp(A, B, C, E, [c, c, c, c], [uv(x0 * 3, z0 * 3), uv((x0 + cs) * 3, z0 * 3), uv((x0 + cs) * 3, (z0 + cs) * 3), uv(x0 * 3, (z0 + cs) * 3)]);
         }
-        out.dyn.foam = fm; fc.addTo(root, fm, false, false); }
+        // (its picture is the blue water's: in the rain the band stayed vivid blue along the grey sea: there it is drawn to a dull grey white)
+        fm.onBeforeCompile = (sh) => { sh.uniforms.chWet = out.dyn.seaW; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.96, 1.02, 1.01 ) * dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.85, 0.9 * chWet );'); };
+        fm.customProgramCacheKey = () => 'chFoam'; out.dyn.foam = fm; fc.addTo(root, fm, false, false); }
       // the land beyond the corridor (the bay's shores, The Sentinel, the mountain behind): a coarse 32 m mesh of the model, sunk under the corridor's tiles
       const fg = new GB(true), fc = (x, z, h) => { const c = chCol(x, z, h, 0.8, 999); return [c[0] * 0.92, c[1] * 0.94, c[2] * 0.98]; }, cs = D.cell;
       const fh = (x, z) => chFar(x, z) - 40 * sstep(480, 380, vrDist(x, z));
@@ -499,7 +521,7 @@
         const Le = (T.stubs || []).map(S => S.Lend); (T.stubs || []).forEach((S, n) => { S.Lend = stubFins[n][0]; });
         SB.emit(c0, c0 + 60, gr, gs, gl);   // (the side roads whose junctions are in this chunk)
         (T.stubs || []).forEach((S, n) => { S.Lend = Le[n]; if (stubFins[n][1] && S.end !== 2 && S.i0 >= c0 && S.i0 < c0 + 60) stubEnd(S, stubFins[n][0], gv, wuv, stubFins[n][2]); });
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); { const m = addM(gv, gMat); if (m) m.name = 'chVerge'; }
       }
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -604,26 +626,32 @@
       }
       const cx = x + T.nx[i] * (L2 - L1) / 2, cz = z + T.nz[i] * (L2 - L1) / 2;
       { const cg = new GB(), W = L1 + L2 + 3, c = Math.cos(hd), sn = Math.sin(hd), steel = [0.6, 0.62, 0.64], at = (u, v) => [cx + c * u - sn * v, cz + sn * u + c * v];
-        /* the canopy: a steel frame that stays (the edge beams on the columns, a fascia across the road at each end, three girders, the lamps under the middle one: opaque, in the
-           scenery) and one thin roof sheet in its own material, which fades while the followed car is under it (dyn.tunnel). It was a thick white slab, a blue slab under it and
-           glass panels on top, all in the fading material: three see-through layers over the road read as one big blue plate across the car */
-        for (const v of [-W / 2 + 0.2, W / 2 - 0.2]) { const q = at(0, v); box(g, q[0], y + 5.9, q[1], 15, 0.55, 0.4, hd, blue, blue, true); }
-        for (const u of [-7.3, 7.3]) { const q = at(u, 0); box(g, q[0], y + 5.9, q[1], 0.4, 0.55, W, hd, blue, blue, true); }
-        for (const u of [-3.65, 0, 3.65]) { const q = at(u, 0); box(g, q[0], y + 5.95, q[1], 0.25, 0.42, W - 0.8, hd, steel, null, true); }
-        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(g, q[0], y + 5.83, q[1], 1.6, 0.12, 0.5, hd, [1, 0.97, 0.86], null, true); }
+        /* the canopy: the steel beams on the columns stay (opaque, in the scenery); the roof itself (a fascia along each edge, three girders, the lamps under the middle one and
+           one thin sheet) is one mesh in its own material, which fades while the followed car is under it (dyn.tunnel). In the scenery's material the fascia got that
+           material's screen-door hole in front of the car: a dotted front edge */
+        for (const v of [-(L1 + L2) / 2, (L1 + L2) / 2]) { const q = at(0, v); box(g, q[0], y + 5.5, q[1], 12.5, 0.4, 0.3, hd, steel, null, true); }
+        for (const v of [-W / 2 + 0.2, W / 2 - 0.2]) { const q = at(0, v); box(cg, q[0], y + 5.9, q[1], 14.2, 0.55, 0.4, hd, blue, blue, true); }
+        for (const u of [-7.3, 7.3]) { const q = at(u, 0); box(cg, q[0], y + 5.9, q[1], 0.4, 0.55, W, hd, blue, blue, true); }
+        for (const u of [-3.65, 0, 3.65]) { const q = at(u, 0); box(cg, q[0], y + 5.95, q[1], 0.25, 0.42, W - 0.8, hd, steel, null, true); }
+        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(cg, q[0], y + 5.83, q[1], 1.6, 0.12, 0.5, hd, [1, 0.97, 0.86], null, true); }
         box(cg, cx, y + 6.38, cz, 14.5, 0.1, W - 0.5, hd, [0.74, 0.76, 0.77], [0.86, 0.87, 0.86], true);   // the roof sheet
         const gm = new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: 0.2 }), m = new THREE.Mesh(cg.geometry(), gm);   // (alphaTest: faded under 0.2 the sheet is gone, not a pale pane over the car)
         m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 3; root.add(m);   // (renderOrder: while it fades it is drawn after the night's light under it)
         out.dyn.tunnel = { mat: gm, s0: s0 - 8, s1: s0 + 8, ranges: [[s0 - 8, s0 + 8]] };
         /* the plaza at night (the only lit place of the real road: no street lamps along the drive): the lamps under the canopy and the booths' windows glow, their light lies on
-           the road under the canopy as a band that fades out 9 m each way. One additive mesh, shown only at night (chNight below) */
-        const ng = new GB(), warm = [1, 0.9, 0.7], I = (u) => { const k = sstep(9, 0, Math.abs(u)); return [0.34 * k * k, 0.29 * k * k, 0.2 * k * k]; };
-        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(ng, q[0], y + 5.8, q[1], 1.64, 0.14, 0.54, hd, warm, null, false); }
+           the ground as a pool: a lamp's light on the flat, (h2 / (h2 + d2))2, brought to nothing at 21 m along the road and 7 m beyond its edges. The falloff's window is set for the
+           eye and then raised to 2.2: these colours are added before the screen's own curve, on which a light of 0.02 still shows, so a window in plain numbers ended in a hard edge.
+           Additive, shown only at night (below); the lamps in a mesh of their own: they fade with the roof they hang from */
+        const ng = new GB(), nl = new GB(), warm = [1, 0.9, 0.7], h2 = 5.8 * 5.8, eL = T.bl[i], eR = T.br[i];
+        const I = (u, o) => { const d = Math.max(0, o - eR, -eL - o), a = Math.pow(sstep(21, 5, Math.abs(u)) * sstep(7, 0, d), 2.2), e = h2 / (h2 + u * u + d * d), k = 0.3 * a * e * e; return [k, 0.85 * k, 0.6 * k]; };
+        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(nl, q[0], y + 5.8, q[1], 1.64, 0.14, 0.54, hd, warm, null, false); }
         for (const [sd, L] of [[-1, L1], [1, L2]]) box(ng, x + T.nx[i] * sd * L, y + 1.0, z + T.nz[i] * sd * L, 3.29, 1.0, 2.09, hd, [0.42, 0.36, 0.22], null, true);
-        for (let u = -9; u < 9; u += 1.5) { const ia = T.idx(s0 + u), ib = T.idx(s0 + u + 1.5), ca = I(u), cb = I(u + 1.5), O = [-(T.bl[i] + 0.4), -(T.bl[i] - 1.4), T.br[i] - 1.4, T.br[i] + 0.4], Z0 = [0, 0, 0];   // (to the road's edges, fading over the last 1.8 m: the hill's foot stands over the road just beyond)
-          for (let k = 0; k < 3; k++) ng.quadUp(Pt(ia, O[k], 0.06), Pt(ia, O[k + 1], 0.06), Pt(ib, O[k + 1], 0.06), Pt(ib, O[k], 0.06), [k === 0 ? Z0 : ca, k === 2 ? Z0 : ca, k === 2 ? Z0 : cb, k === 0 ? Z0 : cb]); }
-        const nm = new THREE.Mesh(ng.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-        nm.name = 'chTollNight'; nm.visible = false; nm.matrixAutoUpdate = false; nm.renderOrder = 1; root.add(nm); out.dyn.tollNight = nm; }
+        { const nU = 42, nO = 30, rows = [], ds = T.ds;   // (laid on what is there: the road, and beyond it the hill's foot, which stands over the road's height; between the road's points, as rows put on the nearest point fell together and the light changed in steps across the road)
+          for (let a = 0; a <= nU; a++) { const u = -21 + a, f = i + u / ds, ia = Math.min(N - 2, Math.floor(f)), t = f - ia, row = []; for (let b = 0; b <= nO; b++) { const o = lerp(-eL - 7, eR + 7, b / nO), p = Pt(ia, o, 0.06), p2 = Pt(ia + 1, o, 0.06); for (let k = 0; k < 3; k++) p[k] = lerp(p[k], p2[k], t); if (o < -w || o > w) p[1] = Math.max(p[1], chGround(p[0], p[2]) + 0.08); row.push([p, I(u, o)]); } rows.push(row); }
+          for (let a = 0; a < nU; a++) for (let b = 0; b < nO; b++) { const A = rows[a][b], B = rows[a][b + 1], C = rows[a + 1][b + 1], D = rows[a + 1][b]; ng.quadUp(A[0], B[0], C[0], D[0], [A[1], B[1], C[1], D[1]]); } }
+        const nm = new THREE.Mesh(ng.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+        nm.name = 'chTollNight'; nm.visible = false; nm.matrixAutoUpdate = false; nm.renderOrder = 1; root.add(nm); out.dyn.tollNight = nm;
+        const lm = new THREE.Mesh(nl.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); lm.name = 'chTollLamps'; lm.visible = false; lm.matrixAutoUpdate = false; lm.renderOrder = 4; root.add(lm); out.dyn.tollLamps = lm; }
       const gl2 = new GB(); for (const o of [-40, -34, -28]) for (let k = 0; k < 2; k++) { const s = s0 + o + k * 0.6; gl2.quadUp(Pt(T.idx(s), -w + 0.5, 0.04), Pt(T.idx(s), w - 0.5, 0.04), Pt(T.idx(s + 0.3), w - 0.5, 0.04), Pt(T.idx(s + 0.3), -w + 0.5, 0.04), [W1, W1, W1, W1]); }
       addM(gl2, lMat); out.marks = { toll: [x, z] };
     }
@@ -904,15 +932,33 @@
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
     }
     { // the chunks farther than ~70 m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls
-      const sw = [], D = [LOD.radius(70), LOD.radius(170)], v = new THREE.Vector3();
+      const sw = [], D = [LOD.radius(70), LOD.radius(170)].map(r => LOD.tier > 1 ? r * 0.88 : r), v = new THREE.Vector3();
       pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry] }); });
-      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
+      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } });
+      // (VISOKA alone: where all the chunks of a 240 m square stand in their farthest shape, one mesh of the same instances draws them instead, a quarter of the draw calls; made at the first
+      // picture, when the world is finished. The lower tiers hide the far chunks one by one: Render's cull)
+      let far = null; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere();
+      const farSets = (sw) => { const by = new Map(), res = []; for (const e of sw) { const q = e.k + ',' + Math.floor(e.m.position.x / 240) + ',' + Math.floor(e.m.position.z / 240); (by.get(q) || by.set(q, []).get(q)).push(e); }
+        for (const of of by.values()) { if (of.length < 3) continue;
+          const n = of.reduce((a, e) => a + e.m.count, 0), x = of.reduce((a, e) => a + e.m.position.x, 0) / of.length, z = of.reduce((a, e) => a + e.m.position.z, 0) / of.length, b = of[0].g[of[0].g.length - 1], g = new THREE.BufferGeometry();
+          for (const a in b.attributes) g.setAttribute(a, b.attributes[a]); if (b.index) g.setIndex(b.index);
+          const m = new THREE.InstancedMesh(g, of[0].m.material, n), M = m.instanceMatrix.array, C = new Float32Array(n * 3).fill(1); let o = 0, r = 0, y0 = 1e9, y1 = -1e9;
+          for (const e of of) { const c = e.m.count, s = e.g[0].boundingSphere, dx = e.m.position.x - x, dz = e.m.position.z - z; M.set(e.m.instanceMatrix.array.subarray(0, c * 16), o * 16); if (e.m.instanceColor) C.set(e.m.instanceColor.array.subarray(0, c * 3), o * 3);
+            for (let k = o; k < o + c; k++) { M[k * 16 + 12] += dx; M[k * 16 + 14] += dz; } o += c; y0 = Math.min(y0, s.center.y - s.radius); y1 = Math.max(y1, s.center.y + s.radius); }
+          for (const e of of) { const s = e.g[0].boundingSphere; r = Math.max(r, Math.hypot(e.m.position.x - x, s.center.y - (y0 + y1) / 2, e.m.position.z - z) + s.radius); }
+          m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (y0 + y1) / 2, 0), r);
+          m.position.set(x, 0, z); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; root.add(m); m.updateMatrixWorld(true); for (const e of of) e.ly = e.m.layers.mask; res.push({ m, of, on: false }); }
+        return res; };
       const prev = out.dyn.afterCam;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld);
         for (const e of sw) { const m = e.m, d = Math.hypot(v.x - m.position.x, v.z - m.position.z) - e.g[0].boundingSphere.radius; let L = 0;
           while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
-          if (L !== e.L) { e.L = L; m.geometry = e.g[L]; } } };
+          if (L !== e.L) { e.L = L; m.geometry = e.g[L]; } }
+        if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) e.m.layers.mask = e.ly; } return; }
+        if (!far) far = API.ownRnd(() => farSets(sw));
+        fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));   // (only where three or more of them are in the picture: with fewer the joined mesh saves next to nothing and draws the rest of the square for nothing)
+        for (const f of far) { let q = 0; const on = f.of.every(e => e.L === e.g.length - 1 && e.m.visible) && (f.of.forEach(e => { sp.copy(e.g[0].boundingSphere); sp.center.add(e.m.position); if (fr.intersectsSphere(sp)) q++; }), q > 2); if (on === f.on) continue; f.on = f.m.visible = on; for (const e of f.of) e.m.layers.mask = on ? 0 : e.ly; } };
       out.plantLod = sw;
     }
 
@@ -1059,6 +1105,22 @@
        low moon over the open ocean west of the bay, the track's own light. It lights the cuts and the mountain's faces, which look out to sea, and glints on the water (the sea's
        Phong material); none by day (its strength follows the night: the fog's colour, the game's own measure of the hour), fainter under the rain's overcast (the cloud shadows'
        strength, which the rain takes away). The plaza's lamps come on with it ---- */
+    // the plaza's pool of light laid on the drawn verge and the fillets at its foot (js/world-chase-bt15.js), which stand up to 0.6 m over the ground's own height and cut its edge
+    // into teeth round the booths: once, the first time it is lit (the fillets are made last); each point is lifted to the highest triangle over it, by 1 m at most
+    const chLay = (m, root) => { const G = m.geometry, P = G.attributes.position, y = Float32Array.from({ length: P.count }, (_, i) => P.getY(i)), top = y.slice(), v = new THREE.Vector3(), B = new Map(), key = (x, z) => Math.floor(x / 2) * 65536 + Math.floor(z / 2);
+      for (let i = 0; i < P.count; i++) { const k = key(P.getX(i), P.getZ(i)); if (B.has(k)) B.get(k).push(i); else B.set(k, [i]); }
+      G.computeBoundingBox(); const bb = G.boundingBox, q = new Float64Array(9);
+      root.updateMatrixWorld(true);
+      root.traverse(o => { if (!o.isMesh || (o.name !== 'chVerge' && o.name !== 'rob' && o.parent.name !== 'rob')) return; const g = o.geometry, a = g.attributes.position, ix = g.index, n = ix ? ix.count : a.count;
+        if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingBox.clone().applyMatrix4(o.matrixWorld).intersectsBox(new THREE.Box3(new THREE.Vector3(bb.min.x, -1e4, bb.min.z), new THREE.Vector3(bb.max.x, 1e4, bb.max.z)))) return;
+        for (let t = 0; t + 2 < n; t += 3) { for (let k = 0; k < 3; k++) { v.fromBufferAttribute(a, ix ? ix.getX(t + k) : t + k).applyMatrix4(o.matrixWorld); q[k * 3] = v.x; q[k * 3 + 1] = v.y; q[k * 3 + 2] = v.z; }
+          const x0 = Math.min(q[0], q[3], q[6]), x1 = Math.max(q[0], q[3], q[6]), z0 = Math.min(q[2], q[5], q[8]), z1 = Math.max(q[2], q[5], q[8]);
+          if (x1 < bb.min.x || x0 > bb.max.x || z1 < bb.min.z || z0 > bb.max.z) continue;
+          const D = (q[5] - q[8]) * (q[0] - q[6]) + (q[6] - q[3]) * (q[2] - q[8]); if (Math.abs(D) < 1e-6) continue;
+          for (let X = Math.floor(x0 / 2); X <= Math.floor(x1 / 2); X++) for (let Z = Math.floor(z0 / 2); Z <= Math.floor(z1 / 2); Z++) for (const i of B.get(X * 65536 + Z) || []) { const x = P.getX(i) - q[6], z = P.getZ(i) - q[8];
+            const l0 = ((q[5] - q[8]) * x + (q[6] - q[3]) * z) / D, l1 = ((q[8] - q[2]) * x + (q[0] - q[6]) * z) / D, l2 = 1 - l0 - l1; if (l0 < -1e-3 || l1 < -1e-3 || l2 < -1e-3) continue;
+            const h = l0 * q[1] + l1 * q[4] + l2 * q[7] + 0.06; if (h > top[i] && h < y[i] + 1) top[i] = h; } } });
+      for (let i = 0; i < P.count; i++) P.setY(i, top[i]); P.needsUpdate = true; };
     { const moon = new THREE.DirectionalLight(0xa4b8ff, 0); moon.position.set(-117, 52, -57); moon.name = 'chMoon'; root.add(moon); out.dyn.moon = moon;   // (west by north-west, 22 degrees up: the road's sea side looks between west and north here, so all its cuts but the one at 1.2 km face it)
       const prev = out.dyn.afterCam, fc = new THREE.Color();
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
@@ -1066,8 +1128,10 @@
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.62 * nk * (1 - 0.65 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk);
         if (nk > 0.25) { moon.color.setHex(0xa4b8ff); moon.position.set(-117, 52, -57); } else { moon.color.setHex(0xf0ece4); moon.position.set(92, 46, 60); }   // (by day the light thrown back by the sky and the bright sea, against the sun's own side: the cuts turned away from the sun were blue-black)
-        if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
-        const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; tn.material.color.setScalar(nk); } }; }
+        out.dyn.seaNight(nk); if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
+        const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; if (tn.visible && !tn.userData.laid) { tn.userData.laid = true; chLay(tn, root); } tn.material.color.setScalar(nk);
+          const lm = out.dyn.tollLamps, q = out.dyn.tunnel.mat.opacity; lm.visible = tn.visible && q > 0.2; lm.material.opacity = nk * q; } }; }
+    API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }
