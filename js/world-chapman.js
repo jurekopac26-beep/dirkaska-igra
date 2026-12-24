@@ -72,9 +72,10 @@
     let R = 0.42 + (m - 0.5) * 0.08, G = 0.45 + (m - 0.5) * 0.07, B = 0.31 + (m - 0.5) * 0.04;   // fynbos: grey-green
     const dk = sstep(0.46, 0.66, P.c3(x, z) * 0.45 + mid * 0.55); R = lerp(R, 0.22, dk * 0.85); G = lerp(G, 0.3, dk * 0.85); B = lerp(B, 0.17, dk * 0.85);   // dense, dark olive thickets
     const rs = sstep(0.56, 0.8, q * 0.55 + f * 0.45) * (1 - dk); R = lerp(R, 0.56, rs * 0.8); G = lerp(G, 0.38, rs * 0.8); B = lerp(B, 0.22, rs * 0.8);   // restio beds: rusty brown
-    const sv = sstep(0.62, 0.84, P.n5(x * 1.3, z * 1.3)) * (1 - dk); R = lerp(R, 0.62, sv * 0.65); G = lerp(G, 0.63, sv * 0.65); B = lerp(B, 0.55, sv * 0.65);   // silvery leaves
-    const och = sstep(0.6, 0.86, P.n3(x * 1.2, z * 1.2)) * (1 - dk); R = lerp(R, 0.62, och * 0.5); G = lerp(G, 0.53, och * 0.5); B = lerp(B, 0.34, och * 0.5);   // dry, ochre ground
-    const soil = sstep(0.62, 0.84, fine * 0.55 + f * 0.45) * sstep(0.8, 0.92, ny) * (1 - dk) * 0.7; R = lerp(R, 0.68, soil); G = lerp(G, 0.63, soil); B = lerp(B, 0.54, soil);   // sandy grey soil between the bushes
+    const nr = 1 - 0.6 * sstep(40, 10, dd);   // (the pale patches at 40 % within 10 m of the road, whole from 40 m: by the road, seen from 10 m, each lay on the green as a round pale sticker)
+    const sv = sstep(0.62, 0.84, P.n5(x * 1.3, z * 1.3)) * (1 - dk) * nr; R = lerp(R, 0.62, sv * 0.65); G = lerp(G, 0.63, sv * 0.65); B = lerp(B, 0.55, sv * 0.65);   // silvery leaves
+    const och = sstep(0.6, 0.86, P.n3(x * 1.2, z * 1.2)) * (1 - dk) * nr; R = lerp(R, 0.62, och * 0.5); G = lerp(G, 0.53, och * 0.5); B = lerp(B, 0.34, och * 0.5);   // dry, ochre ground
+    const soil = sstep(0.62, 0.84, fine * 0.55 + f * 0.45) * sstep(0.8, 0.92, ny) * (1 - dk) * 0.7 * nr; R = lerp(R, 0.68, soil); G = lerp(G, 0.63, soil); B = lerp(B, 0.54, soil);   // sandy grey soil between the bushes
     const mo = (fine - 0.5) * 0.16 + (f - 0.5) * 0.07; R += mo; G += mo * 0.95; B += mo * 0.7;   // the bushes' own light and shade (the 5 m grid's mottle)
     R = lerp(R, 0.22, tr * 0.8); G = lerp(G, 0.3, tr * 0.8); B = lerp(B, 0.17, tr * 0.8);
     const hm = CHT || CH1; R *= hm[0]; G *= hm[1]; B *= hm[2];   // (the fynbos and the ground under the trees; not the gardens, the rock, the sand and the trodden verge below)
@@ -188,9 +189,12 @@
       API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.48, 0.9, [0.26, 0.36, 0.2], R, 0.25);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R(), d = 0.16 + R() * 0.16; dot(Math.cos(a) * d, 0.8 + R() * 0.1, Math.sin(a) * d, 0.13, k % 2 ? [0.92, 0.5, 0.6] : [0.9, 0.66, 0.7]); }
     } else if (kind === 3) { API.ROCK_SMOOTH = true; rock(g, 0, 0.3, 0, 0.6, 0.55, 0.5, 0, [0.62, 0.61, 0.58], R, 0.18); }
-    else if (kind === 4) {   // three stones, sunk in the ground: grey granite, ochre sandstone
-      const C = [[0.6, 0.59, 0.56], [0.66, 0.5, 0.36], [0.52, 0.5, 0.48]];
-      for (let k = 0; k < 3; k++) { const a = R() * TAU, d = k ? 0.25 + R() * 0.25 : 0; API.ROCK_SMOOTH = false; rock(g, Math.cos(a) * d, 0.05, Math.sin(a) * d, 0.14 + R() * 0.1, 0.1 + R() * 0.06, 0.12 + R() * 0.08, R() * TAU, C[k], R, 0.3); }
+    else if (kind === 4) {   // three stones, sunk in the ground, each of another shape (three seven-sided lumps with a point on top read as the same
+      // little pyramid everywhere): a rounded grey granite cobble, an angular block of ochre sandstone lying flat, a small round pebble
+      const C = [[0.6, 0.59, 0.56], [0.66, 0.5, 0.36], [0.52, 0.5, 0.48]], a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.05, 0, 0.2 + R() * 0.05, 0.62, C[0], R, 0.3);
+      box(g, Math.cos(a1) * 0.44, -0.06, Math.sin(a1) * 0.44, 0.3 + R() * 0.1, 0.2, 0.2 + R() * 0.06, R() * TAU, [C[1][0] * 0.82, C[1][1] * 0.82, C[1][2] * 0.82], C[1], true);
+      ico(g, Math.cos(a2) * 0.32, 0.02, Math.sin(a2) * 0.32, 0.1 + R() * 0.03, 0.65, C[2], R, 0.3);
     } else if (kind === 5) {   // a stone pine: a leaning trunk, a broad flat crown of three lumps
       API.ROCK_SMOOTH = true; cyl(g, 0, 0, 0, 0.035, 0.62, 4, [0.36, 0.28, 0.22]);
       ico(g, 0.03, 0.78, 0, 0.34, 0.45, [0.2, 0.3, 0.17], R, 0.25); ico(g, -0.16, 0.73, -0.1, 0.26, 0.45, [0.17, 0.27, 0.15], R, 0.25);
@@ -273,6 +277,10 @@
       for (const [a, b, c2, d2] of [[X0 - 3000, Z0 - 3000, X0, Z1 + 3000], [X0, Z1, X1 + 3000, Z1 + 3000]]) {   // the open ocean beyond the model: west and south of it
         const A = [a, seaY, b], B = [c2, seaY, b], C = [c2, seaY, d2], E = [a, seaY, d2]; sc.get(-1e5, -1e5).quadUp(A, B, C, E, [deep, deep, deep, deep], [uv(a, b), uv(c2, b), uv(c2, d2), uv(a, d2)]); }
       sc.addTo(root, wMat, false, true); out.dyn.water = tex.water; out.sea = seaY;
+      // the haze over the bay: 4 x the reach of the track's own (about 750 m instead of 190 m), so that from the road 25-135 m above the
+      // water the blue surface shows wherever it is in the frame and fades into a soft horizon (with the short haze the whole right side
+      // ended in a pale grey void); a constant over the whole drive, the camera's place is not needed (x, z of the camera; js/render.js, the fog)
+      out.fogAt = () => 4;
       // the surf: a band of white foam along the shore within 420 m of the road (4 m cells where the water line runs, a fainter one a cell out to sea),
       // in the water's own moving picture (dyn.water scrolls it); 480 m chunks
       { const fc = new Chunks(480, true), fm = new THREE.MeshBasicMaterial({ map: tex.water, vertexColors: true, transparent: true, depthWrite: false }), cs = 4;
@@ -359,12 +367,19 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k * 0.99, k * 0.97]; };
       const wht = [0.95, 0.95, 0.92], ylw = [0.97, 0.78, 0.15], gc = [0.74, 0.68, 0.58], deck = [0.64, 0.63, 0.6];
+      // the roadside pull-ins of OpenStreetMap (def.osm.parkirisca): the flat verge is gravel from the shoulder's edge out to their width (the game's road is wider than the real one: moved out by as much). In the verge's own colour, as the
+      // view points' plots (chCol): a sheet of the shoulder's dark macadam laid over the grass was a dark brown rectangle with sharp edges (3750 m)
+      const pk = [0, 1].map(() => new Float32Array(N));
+      for (const [side, ...q] of (def.osm && def.osm.parkirisca) || []) for (let k = 0; k + 1 < q.length; k++) for (let i = T.idx(sStart + q[k][0]); i <= T.idx(sStart + q[k + 1][0]); i++) { const si = side > 0 ? 1 : 0;
+        pk[si][i] = clamp(lerp(q[k][1], q[k + 1][1], clamp((i * T.ds - sStart - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1)), 0, vp[si][i][4][0] - w - sw - 0.3); }
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 6 ? deck : [0.52, 0.51, 0.49];
           const wl = vp[si][i][5][1] < -2.6; if (wl && (k === 4 || k === 5)) { const q = 0.9 + 0.14 * rpHash(i >> 2, 51 + si); return k === 4 ? [0.66 * q, 0.6 * q, 0.5 * q] : [0.56 * q, 0.5 * q, 0.42 * q]; }   // (the retaining wall: dressed sandstone)
           if (k === 7 || (k > 4 && !wl)) return chGCol(x, z);   // (past the barrier line the ground's own colour: no band along the hill's foot)
-          const sl = k === 5 ? chSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return chCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
+          const sl = k === 5 ? chSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), col = chCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(), Wp = pk[si][i];
+          if (Wp > 0 && k <= 4) { const t = sstep(Wp + 1, Wp - 1, o - w - sw) * sstep(0, 1.5, Wp), gm = (rpHash(i, 60 + k) - 0.5) * 0.05; col[0] = lerp(col[0], 0.7 + gm, t); col[1] = lerp(col[1], 0.64 + gm, t); col[2] = lerp(col[2], 0.54 + gm * 0.8, t); }
+          return col; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       // the verge's smooth normals, at its outer edge the terrain's own (flat ones drew every 2 m step of it as a light or dark bar beside the smooth ground); a retaining wall keeps its edges
       const vn = [-1, 1].map((side, si) => vp[si].map((Q, i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), wl = vWall(Q);
@@ -376,10 +391,6 @@
         // (the gutter runs on: a gap up to 60 m between two runs, where the ground only dips to the road's level, is closed; it stays open at a bridge, a side road's mouth and where the ground falls away)
         for (let i = 1, p = 0; i < N; i++) if (a[i]) { if (p && i - p > 1 && (i - p) * T.ds <= 60) { let ok = true; for (let k = p + 1; k < i; k++) if (onBr[k] || SB.mouthV[si][k] || vp0[si][k][7][1] < -0.2) ok = false; if (ok) a.fill(1, p, i); } p = i; }
         return a; });   // (the mountain side: where the ground rises beside the road, over a few samples: the grid's steps)
-      // the roadside pull-ins of OpenStreetMap (def.osm.parkirisca): gravel laid on the flat verge, from the shoulder's edge out (the game's road is wider than the real one: moved out by as much)
-      const pk = [0, 1].map(() => new Float32Array(N));
-      for (const [side, ...q] of (def.osm && def.osm.parkirisca) || []) for (let k = 0; k + 1 < q.length; k++) for (let i = T.idx(sStart + q[k][0]); i <= T.idx(sStart + q[k + 1][0]); i++) { const si = side > 0 ? 1 : 0;
-        pk[si][i] = clamp(lerp(q[k][1], q[k + 1][1], clamp((i * T.ds - sStart - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1)), 0, vp[si][i][4][0] - w - sw - 0.3); }
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -395,8 +406,7 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             const W0 = pk[si][i], W1 = pk[si][j];
-            if (W0 > 0 || W1 > 0) { const e = w + sw, yp = (q, o) => q[0][1] + (q[4][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[4][0] - q[0][0]) + 0.03;
-              gs.quadUp(Pt(i, side * e, yp(qi, e)), Pt(i, side * (e + W0), yp(qi, e + W0)), Pt(j, side * (e + W1), yp(qj, e + W1)), Pt(j, side * e, yp(qj, e)), [gc, gc, gc, gc], [[sw / 4, s0], [(sw + W0) / 4, s0], [(sw + W1) / 4, s1], [sw / 4, s1]]); }
+            if (W0 > 0 || W1 > 0) { /* a pull-in: no gutter (its gravel: the verge's colour, vc) */ }
             else if (gut[si][i] && gut[si][j]) for (const [f0, f1, gk] of [[0.05, 0.45, 0.9], [0.45, 0.85, 0.7]]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade)
               const yv = (q, o) => q[0][1] + (q[1][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[1][0] - q[0][0]) + 0.045, o0 = w + sw + f0, o1 = w + sw + f1, cc = [0.74 * gk, 0.73 * gk, 0.7 * gk];
               gl.quadUp(Pt(i, side * o0, yv(qi, o0)), Pt(i, side * o1, yv(qi, o1)), Pt(j, side * o1, yv(qj, o1)), Pt(j, side * o0, yv(qj, o0)), [cc, cc, cc, cc]); }
@@ -440,7 +450,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro) => crowdPut(CR, x, chGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: shirts[Math.floor(R() * shirts.length)] }, 1);
-    const carCols = [[0.92, 0.92, 0.9], [0.7, 0.72, 0.74], [0.5, 0.52, 0.55], [0.62, 0.12, 0.1], [0.16, 0.3, 0.55], [0.85, 0.85, 0.82], [0.45, 0.5, 0.52]];
+    const carCols = [[0.92, 0.92, 0.9], [0.76, 0.78, 0.8], [0.88, 0.76, 0.42], [0.86, 0.3, 0.22], [0.36, 0.58, 0.86], [0.9, 0.86, 0.74], [0.6, 0.78, 0.68]];   // (light colours only: the grey, dark red and dark blue ones read as black blocks on the gravel)
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
@@ -509,11 +519,16 @@
         exclPush(bx, bz, 10); CR.block(bx, bz, 16, 3, hd);
       }
       const cx = x + T.nx[i] * (L2 - L1) / 2, cz = z + T.nz[i] * (L2 - L1) / 2;
-      { const cg = new GB(), W = L1 + L2 + 3, c = Math.cos(hd), sn = Math.sin(hd);   // the canopy (its own material: it fades while the followed car is under it, dyn.tunnel)
-        box(cg, cx, y + 5.8, cz, 15, 0.7, W, hd, [0.92, 0.92, 0.9], [0.66, 0.68, 0.7], true); box(cg, cx, y + 5.6, cz, 15.1, 0.3, W + 0.1, hd, blue, null, true);
-        for (let u = -6; u <= 6; u += 4) for (let v = -W / 2 + 2; v < W / 2 - 1; v += 3.2) box(cg, cx + c * u - sn * v, y + 6.5, cz + sn * u + c * v, 2.6, 0.06, 2.2, hd, [0.5, 0.62, 0.72], null, true);   // the skylight panels on top
-        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) box(cg, cx - sn * v, y + 5.45, cz + c * v, 1.6, 0.12, 0.5, hd, [1, 0.97, 0.86], null, true);   // the lamps under it
-        const gm = new THREE.MeshLambertMaterial({ vertexColors: true }), m = new THREE.Mesh(cg.geometry(), gm); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
+      { const cg = new GB(), W = L1 + L2 + 3, c = Math.cos(hd), sn = Math.sin(hd), steel = [0.6, 0.62, 0.64], at = (u, v) => [cx + c * u - sn * v, cz + sn * u + c * v];
+        /* the canopy: a steel frame that stays (the edge beams on the columns, a fascia across the road at each end, three girders, the lamps under the middle one: opaque, in the
+           scenery) and one thin roof sheet in its own material, which fades while the followed car is under it (dyn.tunnel). It was a thick white slab, a blue slab under it and
+           glass panels on top, all in the fading material: three see-through layers over the road read as one big blue plate across the car */
+        for (const v of [-W / 2 + 0.2, W / 2 - 0.2]) { const q = at(0, v); box(g, q[0], y + 5.9, q[1], 15, 0.55, 0.4, hd, blue, blue, true); }
+        for (const u of [-7.3, 7.3]) { const q = at(u, 0); box(g, q[0], y + 5.9, q[1], 0.4, 0.55, W, hd, blue, blue, true); }
+        for (const u of [-3.65, 0, 3.65]) { const q = at(u, 0); box(g, q[0], y + 5.95, q[1], 0.25, 0.42, W - 0.8, hd, steel, null, true); }
+        for (let v = -W / 2 + 3; v < W / 2 - 2; v += 4) { const q = at(0, v); box(g, q[0], y + 5.83, q[1], 1.6, 0.12, 0.5, hd, [1, 0.97, 0.86], null, true); }
+        box(cg, cx, y + 6.38, cz, 14.5, 0.1, W - 0.5, hd, [0.74, 0.76, 0.77], [0.86, 0.87, 0.86], true);   // the roof sheet
+        const gm = new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: 0.2 }), m = new THREE.Mesh(cg.geometry(), gm);   // (alphaTest: faded under 0.2 the sheet is gone, not a pale pane over the car) m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
         out.dyn.tunnel = { mat: gm, s0: s0 - 8, s1: s0 + 8, ranges: [[s0 - 8, s0 + 8]] }; }
       const gl2 = new GB(); for (const o of [-40, -34, -28]) for (let k = 0; k < 2; k++) { const s = s0 + o + k * 0.6; gl2.quadUp(Pt(T.idx(s), -w + 0.5, 0.04), Pt(T.idx(s), w - 0.5, 0.04), Pt(T.idx(s + 0.3), w - 0.5, 0.04), Pt(T.idx(s + 0.3), -w + 0.5, 0.04), [W1, W1, W1, W1]); }
       addM(gl2, lMat); out.marks = { toll: [x, z] };
@@ -727,7 +742,7 @@
           else if (kind === 6) pk[6].add(x, y0 - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
           else if (kind === 7) pk[7].add(x, y0 - 0.08, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, tint);
           else if (kind === 2) pk[2].add(x, y0 - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
-          else if (kind === 3) { const k = 0.85 + r3 * 0.3; pk[3].add(x, y0 - 0.2, z, r4 * TAU, 0.6 + r3 * 1.6, 0.5 + r4 * 1.1, [k, k, k * 0.98]); }
+          else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.12 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
           else if (nn.i < 0 || nn.dd > 4) pk[5].add(x, y0 - 0.1, z, r2 * TAU, 5 + r3 * 5, 5 + r4 * 4, tint);
           if (++nPlants >= maxT) break grid;
         }
@@ -762,7 +777,7 @@
         const o = 1.7 + Math.pow(RS(), 2) * 30, [x, z] = onSide(s, side, o), r1 = RS(), r2 = RS(), r3 = RS();
         const nv = vrNear(x, z); if (nv.dd < 1.2 || hillIn(nv) || excluded(x, z) || sea(x, z) || chGround(x, z) + base < 4) continue;
         const y0 = chGround(x, z), sl = chSlope(x, z); if (sl > 1.2 || (vrLC(x, z) === 1 && r1 < 0.5)) continue;
-        const k = 0.84 + r3 * 0.28, sc = 0.8 + r1 * 1.2 - 0.008 * o; pk[4].add(x, y0 - 0.04, z, r2 * TAU, sc, sc * (0.8 + r3 * 0.5), [k, k, k]);
+        const k = 0.84 + r3 * 0.28, sc = clamp(0.55 + r1 * r1 * 1.7 - 0.008 * o, 0.5, 2); pk[4].add(x, y0 - 0.04, z, r2 * TAU, sc, sc * (0.7 + r3 * 0.7), [k, k, k]);   // (sizes: many small, a few big)
         if (++nS >= maxS) break edge;
       }
     }
@@ -774,7 +789,7 @@
 
     /* ---- the cliffs: crags where the slope beside the road is steep (granite boulders low down, the orange sandstone higher up) ---- */
     {
-      const RV = rng(3051), gran = [[0.6, 0.59, 0.56], [0.53, 0.53, 0.51], [0.58, 0.56, 0.5]], sand = [[0.58, 0.47, 0.37], [0.5, 0.41, 0.33], [0.64, 0.54, 0.43], [0.47, 0.43, 0.38]], graaf = [[0.5, 0.34, 0.31], [0.44, 0.3, 0.31], [0.53, 0.37, 0.31], [0.47, 0.33, 0.28]];
+      const RV = rng(3051), RS = rng(3053), gran = [[0.6, 0.59, 0.56], [0.53, 0.53, 0.51], [0.58, 0.56, 0.5]], sand = [[0.58, 0.47, 0.37], [0.5, 0.41, 0.33], [0.64, 0.54, 0.43], [0.47, 0.43, 0.38]], graaf = [[0.5, 0.34, 0.31], [0.44, 0.3, 0.31], [0.53, 0.37, 0.31], [0.47, 0.33, 0.28]];
       // (the rock at a place, as the ground's colour: granite below the ragged contact, the reddish Graafwater beds in the first tens of metres above it, the sandstone higher up)
       const rockOf = (x, z, A) => { const line = 110 + (P.c4(x, z) - 0.5) * 50; return A < line ? gran : A < line + 28 ? graaf : sand; };
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
@@ -782,11 +797,15 @@
         const [x, z] = onSide(s, side, 6 + RV() * 60); if (excluded(x, z) || vrNear(x, z).dd < 5 || sea(x, z)) continue;
         const sl = chSlope(x, z); if (sl < 0.75) continue;
         const y = chGround(x, z), A = y + base, L = rockOf(x, z, A), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(L[Math.floor(RV() * L.length)], RV, 0.08);
-        for (let q = 0; q < n; q++) { const r0 = 1.1 + RV() * 2.2, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = chGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || sea(qx, qz)) continue;
+        for (let q = 0; q < n; q++) { const r0 = 1.1 + RV() * 2.2, kS = 0.6 + RS() * 0.55, shp = RS(), qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = chGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || sea(qx, qz)) continue;
           // (its foot down to the lowest ground under it, its top lowered by half as much: on these slopes a foot level with the middle hung in the air on the valley side)
           let lo = qy; for (let k = 0; k < 8; k++) lo = Math.min(lo, chGround(qx + Math.cos(k * TAU / 8) * r0 * 0.95, qz + Math.sin(k * TAU / 8) * r0 * 0.95));
           const ry = r0 * (A > 110 ? 0.6 + RV() * 0.4 : 0.8 + RV() * 0.6), yb = Math.min(qy + r0 * 0.35 - 0.4 * ry, lo - 0.3), yt = Math.max(qy + r0 * 0.35 + (A > 110 ? ry : 0) - (qy - lo) * 0.5, yb + 0.6);
-          rock(g, qx, yb + 0.4 * (yt - yb), qz, r0, yt - yb, r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, A > 110 ? 0.2 : 0.35, 0.6); }
+          // (one of three shapes and its own size, from a sequence of its own: the same seven-sided lump with a narrow top everywhere read from the chase camera as a
+          // field of pyramids. A rounded boulder, a low five-sided slab lying on the slope, and the crag as it was; the places are the same)
+          const rz = r0 * (0.7 + RV() * 0.4), rt = RV() * TAU, cq = vary(b0, RV, 0.08), jt = A > 110 ? 0.2 : 0.35, hq = (yt - yb) * (shp < 0.4 ? 0.62 : shp < 0.72 ? 0.42 : 0.85) * kS, rq = kS * (shp < 0.4 ? 1 : shp < 0.72 ? 1.25 : 0.9);
+          if (shp < 0.4) API.ROCK_SMOOTH = true;
+          rock(g, qx, yb + 0.4 * hq, qz, r0 * rq, hq, rz * rq, rt, cq, RV, jt, 0.6, shp < 0.4 ? 7 : shp < 0.72 ? 5 : 6); API.ROCK_SMOOTH = false; }
       }
       // the overhangs: where the road is cut deep into the mountain, ledges of the banded sandstone jut out of the cut face above the verge (as the
       // road's famous overhanging rock), layered slabs, their backs in the slope; at least 400 m apart
@@ -881,7 +900,20 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: chAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
+    /* the fynbos shrubs of the roadside bands (js/world-chase-bt15.js, -bt25.js, -bt71.js) were six-sided cones: from the camera behind
+       the car pointed pyramids, all of one shape. Here each is a low rounded bush: an uneven ring on the ground, a narrower ring at its
+       shoulder and a low crown off its middle, in three builds (round, wide and flat, taller) and sizes by its place. One R() as the cone. */
+    const chBush = (g, x, y, z, w, h, col, R) => {
+      const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), h0 = rpHash(ix, iz), h1 = rpHash(iz + 11, ix - 5), kind = h0 < 0.4 ? 0 : h0 < 0.75 ? 1 : 2, n = w * (0.75 + h1 * 0.6) > 0.55 ? 5 : 4;
+      const ww = w * (0.75 + h1 * 0.6) * (kind === 1 ? 1.25 : kind === 2 ? 0.85 : 1), hh = h * (kind === 1 ? 0.55 : kind === 2 ? 1.25 : 0.9) * (0.8 + h1 * 0.4), tr = kind === 1 ? 0.72 : kind === 2 ? 0.5 : 0.6;
+      const lo = [col[0] * 0.66, col[1] * 0.68, col[2] * 0.64], hi = [col[0] * 1.04, col[1] * 1.06, col[2] * 1.0], top = [col[0] * 1.14, col[1] * 1.16, col[2] * 1.06], inn = [x, y, z];
+      const ax = [x + (h0 - 0.5) * ww * 0.35, y + hh, z + (h1 - 0.5) * ww * 0.35], B = [], S = [];
+      for (let i = 0; i < n; i++) { const a = rot + i / n * TAU, f = 0.8 + 0.4 * rpHash(ix + i * 3, iz - i), c = Math.cos(a), sn = Math.sin(a);
+        B.push([x + c * ww * f, y - 0.1, z + sn * ww * f]); S.push([x + c * ww * f * tr, y + hh * (0.62 + 0.2 * rpHash(iz + i, ix + 2 * i)), z + sn * ww * f * tr]); }
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.triO(B[i], S[i], B[j], lo, inn, hi, lo); g.triO(B[j], S[i], S[j], lo, inn, hi, hi); g.triO(S[i], ax, S[j], hi, inn, top, hi); }
+    };
+    if (World.ext && World.ext.goreRob) { const BT = API.chaseBt; if (BT) BT.bush = chBush;
+      try { World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 }); } finally { if (BT) BT.bush = null; } }   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }

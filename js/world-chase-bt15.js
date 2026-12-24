@@ -33,7 +33,7 @@
      zaplat in suhih okrastih tal s peščeno potjo med grmi«. At the barrier's foot the restios in rusty and olive tufts; behind them the
      low grey-green, silvery and darker fynbos cushions with the restio tufts between, the sandy grey soil in patches; further out the
      darker thickets. Nothing on the granite and sandstone faces (slope), in the sea, on the beach or in Hout Bay's gardens. */
-  LOOK.chapman = { seed: 15201, st: ['restija', 'grm', 'pesek'],
+  LOOK.chapman = { seed: 15201, st: ['restija', 'grm', 'pesek'], fade: true,   // (fade: the sand patches with a soft edge, not a hard rim)
     edge: { ok: (c, sl) => (c === 1 || c === 2) && sl < 1.1 ? 0.8 : c === 0 && sl < 0.9 ? 0.35 : 0, n: [3, 4],
       put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.26 + h * 0.2, 0.36 + h * 0.3, vary(mix3(S.c.restio, S.c.olive, R()), R, 0.03), R, 5); S.st.restija++; } },
     mid: { ok: (c, sl) => c === 1 && sl < 1.2 ? 0.85 : c === 2 && sl < 1.1 ? 0.5 : c === 0 && sl < 0.9 ? 0.25 : 0, n: [3, 5], litter: 0.35, lit: 'sand', lr: [0.6, 1.2], ln: 'pesek',
