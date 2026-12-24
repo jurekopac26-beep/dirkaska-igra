@@ -1950,8 +1950,8 @@ const Core = (function () {
     gears: [3.1, 2.05, 1.5, 1.17, 0.95, 0.8], final: 4.2, rw: 0.31,
     gripF: 1.03, gripR: 1.1, cDrag: 0.44, down: 0.22, brake: 12.2, steerMax: 0.64,
     driftLoss: 0.3, len: 3.95, wid: 1.80, body: 'rally', num: 7, stats: { power: 9, grip: 8, weight: 8, drift: 9 },
-    // (its four panes where its body has them, PANE: the windscreen, the hatch's rear window, a side's glass one band)
-    panes: [{ id: 'W', g: 0, lx: 0.28, lz: 0 }, { id: 'R', g: 1, lx: -0.87, lz: 0 }, { id: 'L', g: 2, lx: -0.3, lz: -1 }, { id: 'D', g: 3, lx: -0.3, lz: 1 }] });
+    // (its three panes, PANE: the windscreen, a side's glass one band; no rear window, the engine's black louvred cover is there)
+    panes: [{ id: 'W', g: 0, lx: 0.28, lz: 0 }, { id: 'L', g: 2, lx: -0.3, lz: -1 }, { id: 'D', g: 3, lx: -0.3, lz: 1 }] });
   // the retired model at index 5 (retired: in no menu, garage, picker or AI field; kept in its place, its physics as they were, so old
   // saves, records and ghosts still find it and still drive). heir: the vehicle that took its place, the LEV S (js/cars/levs.js): a
   // stored id or index of this one loads as that one, a career that owned it owns that one, its records and ghosts are that one's, the
@@ -1983,8 +1983,8 @@ const Core = (function () {
     gripF: 1.18, gripR: 1.24, cDrag: 0.52, down: 1.0, brake: 15, steerMax: 0.5,
     driftLoss: 0.22, len: 4.95, wid: 2.0, body: 'lm', aero: 0.00012, brakeK: 1.22, tracK: 1.3, loose: 0.66, engHz: 1.3, spinK: 0.12, oneMake: true, aiGap: 5, aiPass: 3.9, aiEdge: 1.6,
     stats: { power: 10, grip: 10, weight: 9, drift: 3 },
-    // (its four panes where its canopy has them, PANE: the windscreen, the rear window over the engine bay, a door's glass a side)
-    panes: [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.3, lz: 0 }, { id: 'L', g: 2, lx: 0.07, lz: -0.45 }, { id: 'D', g: 3, lx: 0.07, lz: 0.45 }] });
+    // (its three panes, PANE: the windscreen, a door's glass a side; no rear window, the canopy's back is the engine's cover)
+    panes: [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'L', g: 2, lx: 0.07, lz: -0.45 }, { id: 'D', g: 3, lx: 0.07, lz: 0.45 }] });
   // 1970 fastback muscle car: a big V8 (engHz lower, snd 'v8': the burble), heavy and long, the least grip of the road cars. spinK > 1:
   // its wheelspin shows (and swings the tail: the power rotation) to a higher speed than the others': the drift car of the lot
   MODELS.push({ id: 'muscle', name: 'VIHAR V8', drive: 'FR', desc: 'Ameriški muscle car z velikim V8',
