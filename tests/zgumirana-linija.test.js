@@ -1,7 +1,7 @@
 // The rubbered-in line by the player's driving (docs/zgumirana-linija.md; Core only, no browser): Track.voznjaLinija gives a track the
 // rubber's line, where the LOOK of its rubber goes (Track gl: the layer that builds up, the marbles beside it, the worlds' darker band and
 // marks), and how hard the tyres work along it (gld, the layer's weight). On a road the player has driven it is their measured line
-// (js/data/voznja.js, VOZNJA_PROFILI: Tianmen), elsewhere the line of their style (VOZNJA_SLOG: Spa), always on the road; without a dry
+// (js/data/voznja.js, VOZNJA_PROFILI: Tianmen), elsewhere the line of their style (VOZNJA_SLOG_LINIJA, frozen for the look: Spa), always on the road; without a dry
 // profile of theirs the track keeps the computed line (gl is rl itself, the same array). The look only: the grip of the rubber and of the
 // marbles stays on the computed line, and a race on a track with the player's line is the same to the last bit as on one without it
 // (the driving physics is not changed). In the page: tests/browser/zgumirana-linija.test.mjs.
@@ -17,7 +17,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const cx = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'data', 'voznja.js'), 'utf8') + '\n;this.L = VOZNJA_PROFILI; this.S = VOZNJA_SLOG;', cx, { filename: 'js/data/voznja.js' });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'data', 'voznja.js'), 'utf8') + '\n;this.L = VOZNJA_PROFILI; this.S = VOZNJA_SLOG_LINIJA;', cx, { filename: 'js/data/voznja.js' });
 const L = Array.from(cx.L), S = cx.S;
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
 const mine = (T) => L.filter(p => p.proga === T.def.id).concat(S ? [S] : []);   // (what js/game.js getTrack gives a real track)

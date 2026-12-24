@@ -270,7 +270,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const getTrack = (id) => {
     if (!trackCache.has(id)) {
       const T = new Core.Track(Core.TRACKS.find(d => d.id === id) || Core.TRACKS[0]), d = T.def;
-      if (!d.test && !d.pending && !GUMA_BREZ[d.id] && typeof VOZNJA_PROFILI !== 'undefined') T.voznjaLinija(VOZNJA_PROFILI.filter(p => p.proga === d.id).concat(typeof VOZNJA_SLOG !== 'undefined' && VOZNJA_SLOG ? [VOZNJA_SLOG] : []));
+      if (!d.test && !d.pending && !GUMA_BREZ[d.id] && typeof VOZNJA_PROFILI !== 'undefined') T.voznjaLinija(VOZNJA_PROFILI.filter(p => p.proga === d.id).concat(typeof VOZNJA_SLOG_LINIJA !== 'undefined' && VOZNJA_SLOG_LINIJA ? [VOZNJA_SLOG_LINIJA] : []));
       trackCache.set(id, T);
     }
     return trackCache.get(id);

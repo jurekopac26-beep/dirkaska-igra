@@ -640,6 +640,8 @@ export function gameDataJs(list, date, slog) {
     'var VOZNJA_PROFILI = ' + (list.length ? '[\n' + list.map(p => '  ' + JSON.stringify(p)).join(',\n') + '\n]' : '[]') + ';\n' +
     'var VOZNJA_SLOG = ' + (slog ? '{\n' + Object.keys(slog).map(k => '  ' + JSON.stringify(k) + ': ' + (k === 'razredi' ? '[\n' + slog.razredi.map(c => '    ' + JSON.stringify(c)).join(',\n') + '\n  ]' : JSON.stringify(slog[k]))).join(',\n') + '\n}' : 'null') + ';\n';
 }
+// the frozen style for the look of the rubbered line (VOZNJA_SLOG_LINIJA, the tail of js/data/voznja.js): kept as it is when the file is written anew
+export function linijaTail(file) { const m = fs.existsSync(file) && /\n\/\* VOZNJA_SLOG_LINIJA[\s\S]*$/.exec(fs.readFileSync(file, 'utf8')); return m ? m[0].slice(1) : ''; }
 // the profiles of a game data file (VOZNJA_PROFILI of js/data/voznja.js; --slog without recordings)
 export function readGameData(file) {
   const cx = vm.createContext({}); vm.runInContext(fs.readFileSync(file, 'utf8') + '\n;this.L = typeof VOZNJA_PROFILI === "undefined" ? null : VOZNJA_PROFILI;', cx);
@@ -657,7 +659,7 @@ if (import.meta.url === url.pathToFileURL(process.argv[1] || '').href) {
   if (slogArg && !files.length && !bad.length && !jsArg) {   // (the style anew from a game data file's own profiles: written back into it)
     const f = path.resolve(slogArg); if (!fs.existsSync(f)) { console.log('no such file: ' + slogArg); process.exit(2); }
     let L; try { L = readGameData(f); } catch (e) { console.log(String(e.message || e)); process.exit(2); }
-    const S = slogOf(L, null, { previdno: pv }); fs.writeFileSync(f, gameDataJs(L, today, S));
+    const S = slogOf(L, null, { previdno: pv }); fs.writeFileSync(f, gameDataJs(L, today, S) + linijaTail(f));
     console.log(S ? `→ ${rel(f)}: VOZNJA_SLOG iz ${S.iz.join(', ')} (${S.razredi.map(c => 'r ' + c.r + ' m, ' + c.ovinkov + ' ovinkov' + '').join('; ')})` : `→ ${rel(f)}: ni suhega profila, VOZNJA_SLOG null`);
     process.exit(S ? 0 : 1);
   }
@@ -674,7 +676,7 @@ if (import.meta.url === url.pathToFileURL(process.argv[1] || '').href) {
   fs.writeFileSync(json, JSON.stringify(r.profil)); fs.writeFileSync(sumFile, r.text + '\n');
   let jsNote = '';
   if (jsArg) { const nov = gameData(r.profil, { k0: k0 != null ? +k0 : 0, ks: ks != null ? +ks : 0 }), staro = fs.existsSync(path.resolve(jsArg)) ? readGameData(path.resolve(jsArg)) : [],
-      L = staro.filter(o => !nov.some(p => p.proga === o.proga && p.vreme === o.vreme)).concat(nov), S = slogOf(L, null, { previdno: pv }); fs.writeFileSync(path.resolve(jsArg), gameDataJs(L, today, S)); jsNote = ', ' + rel(path.resolve(jsArg)) + ' (' + L.map(p => p.proga + ' ' + p.vreme + ' ' + p.krogov).join('; ') + (S ? '; slog iz ' + S.iz.join(', ') : '') + ')'; }
+      L = staro.filter(o => !nov.some(p => p.proga === o.proga && p.vreme === o.vreme)).concat(nov), S = slogOf(L, null, { previdno: pv }); fs.writeFileSync(path.resolve(jsArg), gameDataJs(L, today, S) + linijaTail(path.resolve(jsArg))); jsNote = ', ' + rel(path.resolve(jsArg)) + ' (' + L.map(p => p.proga + ' ' + p.vreme + ' ' + p.krogov).join('; ') + (S ? '; slog iz ' + S.iz.join(', ') : '') + ')'; }
   console.log(r.text + '\n\n→ ' + rel(json) + ', ' + rel(sumFile) + jsNote);
   process.exit(r.profil.proge.some(p => p.krogi.uporabljeni.length) ? 0 : 1);
 }

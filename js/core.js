@@ -5317,7 +5317,7 @@ const Core = (function () {
     const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
     let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1)) * (c.isPlayer || c.sc || race.diff !== DIFF[3] ? 1 : race.supPace);   // (super težka: x DIFF_SUP.pace by the kind of track; def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
-    let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * (!c.isPlayer && !c.sc && race.diff === DIFF[3] ? 1 : sstep(11, 24, vpA)));   // (super težka: its rivals at their skill in the hairpins too, 15. 11. 2026; the player's autopilot, the safety car and the others as before)
+    let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));   // (super težka at its full skill in the hairpins from 15. 11. to 24. 12. 2026: back, its rivals overdrove them)
     if (c.uT) {   // the player's driving (Race._voznja): their pace here (uT), on the line up to VZ_CAP over its profile; off it as its own skill's
       const u = c.uT[ia], cap = 1 + ((c.skCap || 1.14) - 1) * sstep(11, 24, vpA), rb = c.rubber > 1 ? 1 + (c.rubber - 1) * sstep(11, 24, vpA) : c.rubber;   // (the catch-up: none in the slowest hairpins)
       if (u === u) vT = Math.min(u * rb, race.diff === DIFF[2] || race.diff === DIFF[3] ? Math.max(u, vpA * cap) : Infinity, vpA * (offLine ? 1 + (cap - 1) * 0.3 : VZ_CAP));   // (NaN: no measurement there, its own pace; the catch-up on hard and super hard as without it: not past its cap, the player's pace may be there already; easy and medium as before)
@@ -7505,14 +7505,14 @@ const Core = (function () {
   const DIFF = [
     [0.78, 0.86, 0.06, 60, 0.05, 40],    // lahka
     [0.88, 0.97, 0.04, 90, 0.05, 40],    // srednja
-    [1.03, 1.12, 0.01, 200, 0.06, 30, 1.11],   // težka: the front runners near the limit, they hardly wait for anyone (cap 1.09 to 1.11, 15. 11. 2026)
-    [1.12, 1.20, 0, 200, 0.06, 30, 1.20],   // super težka (a race of its own since 9. 11. 2026, before as težka): past the autopilot's limit
+    [1.03, 1.12, 0.01, 200, 0.06, 30, 1.09],   // težka: the front runners near the limit, they hardly wait for anyone (cap 1.09; 1.11 from 15. 11. to 24. 12. 2026: back, težka stays as it was, O-7-24)
+    [1.08, 1.14, 0, 200, 0.06, 30, 1.14],   // super težka (a race of its own since 9. 11. 2026, before as težka): past the autopilot's limit
                                             // (15. 11. 2026, the user: a good player fights for 3rd; Tianmen: the winner ~190.3 s, 3rd ~193.4 s), never waiting for anyone
   ];
   // super težka besides (DIFF[3]): its drivers' mistakes under pressure (opts.chars) err x the others', their reactions at the start re s
   // (LAUNCH.ai: the others'), the player's driving (Race._voznja) up to lam (1: the player's quicker laps; on their own profile of the track
   // past it toward their best lap, tools/voznja.mjs keeps no best lap: qh carried on); the pico's cap by difficulty (DIFF[d][6]: none over its own 1.0 below)
-  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, pace: { krog: 1.03, klanec: 1.02 }, vod: { n: 3, err: 0.3, brk: 0.1 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, pace: { krog: 1.01, klanec: 0.997 }, vod: { n: 3, err: 0.3, brk: 0.1 } }, DIFF_PICO = [1, 1, 1, 1.03];
   // (vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer mistakes
   // under pressure and their braking later: their profile's braking x 1 + vod.brk (12.5 m/s2 to 13.75 at the quickest: still under the
   // car's own brakes, ~15.8; more, or looking less far ahead, was slower on Spa: they slide wide); the player's own driving and the others as before)
