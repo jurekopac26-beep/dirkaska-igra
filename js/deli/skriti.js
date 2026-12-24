@@ -94,7 +94,7 @@
     wheels(K, (x, sd) => { const z = sd * (K.hw - ti), y0 = K.rw + 0.02;
       cyl(K, [x, y0, z], [x, y0 + (top - y0) * 0.6, z], 0.032, col, { capA: null });
       cyl(K, [x, y0 + (top - y0) * 0.6, z], [x, top + 0.02, z], 0.012, CHR, { n: 4, capA: null, capB: null });
-      if (n >= 6) box(K, x, top - 0.02, z, 0.06, 0.03, 0.06, n >= 13 ? GOLD : AL);   // (its top mount, adjustable)
+      if (n >= 6) box(K, x, top - 0.02, z, 0.06, 0.03, 0.06, n >= 13 ? GOLD : AL, { n: q });   // (its top mount, adjustable)
       if (n === 10 || n >= 15) cyl(K, [x + 0.038, y0 + 0.08, z - sd * 0.038], [x + 0.038, y0 + 0.2, z - sd * 0.038], 0.022, col, { n: 5, capA: null, capB: AL }); });   // (a reservoir, against the body)
   }
   function stabilizatorji(K, n, m) {
@@ -133,19 +133,20 @@
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const corners = (m, fn) => { for (const k of ['front', 'rear']) if (m.ends[k]) for (const sd of [-1, 1]) { const [a, b] = m.ends[k].map(p => [p[0], p[1], p[2] * sd]); fn(a, b, sd, m.ends.r || 1); } };
   function vzmetEnds(K, n, m) {
-    const col = [AL, RED, AL, AL, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, GOLD][n - 1], k = 4 + n % 3, two = n >= 12;   // (two: a helper spring in silver over the main one)
+    const col = [AL, RED, AL, AL, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, GOLD][n - 1], k = [5, 5, 4, 6, 5, 6, 4, 5, 4, 5, 6, 5, 6, 5, 4, 5][n - 1], q = K.hi ? 10 : 6, two = n >= 12;   // (two: a helper spring in silver over the main one)
     corners(m, (a, b, sd, r) => { const t0 = 0.46, st = (0.94 - t0) / (k * 2 - 1);
       cyl(K, a, b, 0.016 * r, DK, { n: 5, capA: null, capB: null });
-      cyl(K, lerp(a, b, t0 - 0.03), lerp(a, b, t0), 0.058 * r, AL);   // (its seat)
-      for (let i = 0; i < k; i++) cyl(K, lerp(a, b, t0 + i * 2 * st), lerp(a, b, t0 + (i * 2 + 1) * st), 0.052 * r, two && i === k - 1 ? AL : col); });
+      cyl(K, lerp(a, b, t0 - 0.03), lerp(a, b, t0), 0.058 * r, AL, { n: q });   // (its seat)
+      for (let i = 0; i < k; i++) cyl(K, lerp(a, b, t0 + i * 2 * st), lerp(a, b, t0 + (i * 2 + 1) * st), 0.052 * r, two && i === k - 1 ? AL : col, { n: q }); });
   }
   function blazEnds(K, n, m) {
-    const col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, RED][n - 1];
+    const col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, RED][n - 1], q = K.hi ? 10 : 6;
     corners(m, (a, b, sd, r) => {
-      cyl(K, lerp(a, b, 0.02), lerp(a, b, 0.42), 0.036 * r, col, { capB: AL }); cyl(K, lerp(a, b, 0.42), b, 0.014 * r, CHR, { n: 5, capA: null });
-      if (n % 2 === 0) cyl(K, lerp(a, b, 0.3), lerp(a, b, 0.35), 0.041 * r, AL);   // (its adjusting ring)
+      cyl(K, lerp(a, b, 0.02), lerp(a, b, 0.42), 0.036 * r, col, { n: q, capB: AL }); cyl(K, lerp(a, b, 0.42), b, 0.014 * r, CHR, { n: 5, capA: null });
+      if (n % 2 === 0) cyl(K, lerp(a, b, 0.3), lerp(a, b, 0.35), 0.041 * r, AL, { n: q });   // (its adjusting ring, the dearer ones' second one)
+      if (n % 2 === 0 && n >= 9) cyl(K, lerp(a, b, 0.2), lerp(a, b, 0.25), 0.041 * r, AL, { n: q });
       cyl(K, lerp(a, b, 0.95), b, 0.03 * r, n >= 13 ? GOLD : AL);   // (its top mount)
-      if (n >= 6) { const o = (p) => [p[0] + 0.062 * r, p[1] + 0.012 * r, p[2]], q = n >= 11 ? 0.44 : 0.34; cyl(K, o(lerp(a, b, 0.06)), o(lerp(a, b, q)), 0.024 * r, n >= 13 ? AL : col, { capB: AL }); } });   // (its reservoir beside it)
+      if (n >= 6) { const o = (p) => [p[0] + 0.062 * r, p[1] + 0.012 * r, p[2]], q = n >= 11 ? 0.44 : 0.34; cyl(K, o(lerp(a, b, 0.06)), o(lerp(a, b, q)), 0.024 * r, n >= 13 ? AL : col, { n: q, capB: AL }); } });   // (its reservoir beside it)
   }
   // roll: [{ x, y, h, to: [x, y, z], c: z of the clamps, ft: their foot }, ...] (front, rear): the bar across at x, half h long, its arms to the links at to
   function rollBars(K, n, m) {

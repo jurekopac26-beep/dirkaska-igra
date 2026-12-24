@@ -10,5 +10,5 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 
 Velja za vsa tri stara vozila (24. 12. 2026, biketraveler, K109):
 - Deli so narisani kot sloj nad staro karoserijo, v garaži in v dirki (K201): z izgubljenim delom karoserije gredo z avta, po popravilu se vrnejo.
-- `platisca`, `gume`, `zavore`, `matice` imajo mesto (meni, cena, številke), na starih kolesih pa se še ne narišejo: stara kolesa niso kolesa novega kompleta.
+- `platisca`, `gume`, `zavore`, `matice` (B775): ob izbranem kolesnem delu dobi vozilo štiri kolesa novega kompleta (`Render.oldWheelFit`, `OLD_WHEELS`), v garaži in v dirki; SERIJSKO vrne stara. Test: `tests/deli-ostanek.test.js`, `tests/browser/garaza-ostanek-deli.test.mjs`.
 - Imena in vrednosti fizike so nespremenjene.
