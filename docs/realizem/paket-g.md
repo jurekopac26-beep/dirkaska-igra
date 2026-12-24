@@ -122,7 +122,8 @@ Pikes Peak je merilo za vse proge. Poleg barv (kos 2–4) zdaj meritev določa t
 - **Odtenki**: tla in krošnje dobijo odtenek svojega pasu proti povprečju ceste (moč 35 %, svetlost ostane).
 - **Vrste dreves** in kje katera raste (po višini in legi pobočja): po virih v #1641 (`docs/proge/pikes.md`, »Rastje in pokrajina«); gozdna meja tam ~3470 m ± 55, meritev tu ~3510 m, se ujema.
 - **Brez vira, ostane po igri**: delitev trava/tundra, sneg, velikost zaplat (šum 18–65 m).
-- **Meje**: 137 klicev risanja, 345 tisoč oglišč na sličico; trkljivi predmeti in tla enaki. Gledalcev 433 (prej 428): stranski učinek, uporabnik ga je 11. 12. 2026 sprejel (izbira B).
+- **Meje**: 137 klicev risanja, 345 tisoč oglišč na sličico; trkljivi predmeti in tla enaki. Gledalcev 433 (prej 428): stranski učinek, uporabnik ga je 11. 12. 2026 sprejel (izbira B). Od 24. 12. 2026 (`zbirna/majhni-6-2412`) so ljudje in robni kamni vezani na staro mejo (`pkTreeline0`), zato pasovi števila gledalcev ne spremenijo več (685 na `pikes`, 438 na `pikesg`).
+- **Slike pred/po** (24. 12. 2026, brez pasov in z njimi): `docs/slike/pikes-pasovi/pikes-2850m-pred-po.webp` (gozd ob cesti, prej golo), `pikes-5300m-pred-po.webp` (nad gozdom, drugače razporejene skale).
 
 ### Odločitev: moč 35 % (14. 11. 2026)
 
