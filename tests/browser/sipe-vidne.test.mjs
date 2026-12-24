@@ -9,8 +9,6 @@ import path from 'node:path';
 import { serve, launch, openGame, checker, ROOT } from './lib.mjs';
 
 const T = checker('sipe-vidne'), MIN = 100;   // (cm2; the smallest kept by eye is about 135)
-// still to be mended by sipe/panes0-1-b-2412 (K239): once it is in, this check fails until the list here is emptied
-const WAIT = ['agama', 'bobak', 'gnu', 'jak', 'jazbec'];
 const only = (process.argv[2] || '').split(',').filter(Boolean);
 const srv = await serve(), browser = await launch();
 try {
@@ -47,10 +45,8 @@ try {
   }, only);
   if (only.length || process.env.SIPE_VSE) for (const q of res) console.log(q.id, JSON.stringify(q.panes), 'izven seznama', JSON.stringify(q.other));
   if (!only.length) {
-    const bad = res.flatMap(q => q.panes.filter(x => WAIT.indexOf(q.id) < 0 && x[1] < MIN).map(x => q.id + ' ' + x[0] + ' ' + x[1]));
+    const bad = res.flatMap(q => q.panes.filter(x => x[1] < MIN).map(x => q.id + ' ' + x[0] + ' ' + x[1]));
     T.check(`every side pane of ${res.length} vehicles' lists shows from outside (at least ${MIN} cm2)`, res.length > 150 && !bad.length, bad.join(', '));
-    const done = WAIT.filter(id => !res.some(q => q.id === id && q.panes.some(x => x[1] < MIN)));
-    T.check('the vehicles still waiting for K239 do have an unseen pane', !done.length, 'mended, off the list: ' + done.join(', '));
     const lab = await page.evaluate(() => Core.panesOf(Core.PROMET.find(m => m.id === 'labod')).map(q => q.id).join(' '));
     T.check('LABOD: four panes; the small ones before its doors are behind the mirrors', lab === 'W R DL DR', lab);
   }

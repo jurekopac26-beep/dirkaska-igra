@@ -14,7 +14,7 @@ Skupne lupine prometa (`rdBusGeo`, `rdTruckGeo`, `rdBoxTruckGeo`; seznami `PM_GE
 
 ## Vsa vozila (merjeno)
 
-Vozil: 264, šip: 1547. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odmik: največja razlika med lx in težiščem stekla (prazno: do 0,04; »–«: ta šipa v meritvi nima svojega stekla). Orodje: `node tools/trki/sipe-seznam.mjs --meri`, nato `--tabela`.
+Vozil: 264, šip: 1535. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odmik: največja razlika med lx in težiščem stekla (prazno: do 0,04; »–«: ta šipa v meritvi nima svojega stekla). Orodje: `node tools/trki/sipe-seznam.mjs --meri`, nato `--tabela`.
 
 | Vozilo | Ime | Šip | Šipe in mesta | Odmik |
 |---|---|---|---|---|
@@ -99,13 +99,13 @@ Vozil: 264, šip: 1547. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | pelektricni | ELEKTRICNI | 7 | W 0.41, R -0.79, DL 0.16, DR 0.16, QL -0.38, QR -0.38, S -0.21 | R 0.33; S – |
 | plimuzina | LIMUZINA | 6 | W 0.29, R -0.59, DL 0.15, DR 0.15, QL -0.29, QR -0.29 | QR 0.04 |
 | adaks | ADAKS | 4 | W 0.41, R -0.98, DL 0.29, DR 0.29 |  |
-| agama | AGAMA | 6 | W 0.27, R -0.17, DL 0.15, DR 0.15, QL -0.09, QR -0.09 |  |
+| agama | AGAMA | 4 | W 0.27, R -0.17, DL 0.15, DR 0.15 |  |
 | aguti | AGUTI | 6 | W 0.28, R -0.92, DL 0.11, DR 0.11, QL -0.4, QR -0.4 |  |
 | aksolotl | AKSOLOTL | 8 | W 0.29, R -1, DL 0.13, DR 0.13, QL -0.79, QR -0.79, EL -0.25, ER -0.25 |  |
 | aligator | ALIGATOR | 4 | W 0.41, R -1, DL 0.39, DR 0.39 | R 0.05 |
 | alpaka | ALPAKA | 6 | W 0.28, R -0.92, DL 0.11, DR 0.11, QL -0.4, QR -0.4 |  |
 | anoa | ANOA | 6 | W 0.26, R -0.39, DL 0.14, DR 0.14, QL -0.2, QR -0.2 |  |
-| ara | ARA | 8 | W 0.29, R -0.7, DL 0.13, DR 0.13, QL -0.52, QR -0.52, EL -0.26, ER -0.26 |  |
+| ara | ARA | 6 | W 0.29, R -0.7, DL 0.13, DR 0.13, EL -0.26, ER -0.26 |  |
 | argali | ARGALI | 6 | W 0.21, R -0.86, DL -0.02, DR -0.02, QL -0.48, QR -0.48 |  |
 | arui | ARUI | 6 | W 0.26, R -0.39, DL 0.14, DR 0.14, QL -0.2, QR -0.2 |  |
 | bandikut | BANDIKUT | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
@@ -114,7 +114,7 @@ Vozil: 264, šip: 1547. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | belka | BELKA | 6 | W 0.45, R -0.98, DL 0.14, DR 0.14, QL 0.44, QR 0.44 |  |
 | binturong | BINTURONG | 6 | W 0.63, R -0.98, DL 0.5, DR 0.5, QL -0.29, QR -0.29 |  |
 | bivol | BIVOL | 6 | W 0.29, R -0.96, DL 0.19, DR 0.19, QL -0.43, QR -0.43 |  |
-| bobak | BOBAK | 8 | W 0.3, R -0.62, DL 0.14, DR 0.14, QL -0.42, QR -0.42, EL -0.23, ER -0.23 |  |
+| bobak | BOBAK | 6 | W 0.3, R -0.62, DL 0.14, DR 0.14, EL -0.23, ER -0.23 |  |
 | bober | BOBER | 6 | W 0.23, R -0.95, DL 0.07, DR 0.07, QL -0.45, QR -0.45 |  |
 | bongo | BONGO | 6 | W 0.28, R -0.38, DL 0.14, DR 0.14, QL -0.19, QR -0.19 |  |
 | bubal | BUBAL | 6 | W 0.25, R -0.38, DL 0.14, DR 0.14, QL -0.19, QR -0.19 |  |
@@ -149,7 +149,7 @@ Vozil: 264, šip: 1547. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | geneta | GENETA | 8 | W 0.27, R -0.89, DL 0.14, DR 0.14, QL -0.59, QR -0.59, EL -0.26, ER -0.26 |  |
 | gepard | GEPARD | 8 | W 0.33, R -0.93, DL 0.09, DR 0.09, QL -0.58, QR -0.58, EL -0.34, ER -0.34 |  |
 | gibon | GIBON | 1 | W 0.45 |  |
-| gnu | GNU | 6 | W 0.29, R -0.18, DL 0.13, DR 0.13, QL -0.12, QR -0.12 |  |
+| gnu | GNU | 4 | W 0.29, R -0.18, DL 0.13, DR 0.13 |  |
 | goral | GORAL | 6 | W 0.28, R -0.92, DL 0.11, DR 0.11, QL -0.4, QR -0.4 |  |
 | grizli | GRIZLI | 6 | W 0.23, R -0.94, DL 0.07, DR 0.07, QL -0.45, QR -0.45 |  |
 | gvanako | GVANAKO | 6 | W 0.27, R -0.39, DL 0.15, DR 0.15, QL -0.2, QR -0.2 |  |
@@ -162,8 +162,8 @@ Vozil: 264, šip: 1547. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | impala | IMPALA | 8 | W 0.3, R -0.96, DL 0.08, DR 0.08, QL -0.63, QR -0.63, EL -0.35, ER -0.35 |  |
 | irbis | IRBIS | 6 | W 0.26, R -0.59, DL 0.13, DR 0.13, EL -0.19, ER -0.19 |  |
 | irvas | IRVAS | 8 | W 0.28, R -0.96, DL 0.08, DR 0.08, QL -0.64, QR -0.64, EL -0.39, ER -0.39 |  |
-| jak | JAK | 6 | W 0.79, R 0.19, DL 0.51, DR 0.51, QL 0.23, QR 0.23 |  |
-| jazbec | JAZBEC | 8 | W 0.32, R -0.89, DL 0.12, DR 0.12, QL -0.17, QR -0.17, EL -0.36, ER -0.36 |  |
+| jak | JAK | 4 | W 0.79, R 0.19, DL 0.51, DR 0.51 |  |
+| jazbec | JAZBEC | 6 | W 0.32, R -0.89, DL 0.12, DR 0.12, EL -0.36, ER -0.36 |  |
 | kajman | KAJMAN | 4 | W 0.3, R -0.09, DL 0.13, DR 0.13 |  |
 | kakadu | KAKADU | 6 | W 0.24, R -0.63, DL 0.13, DR 0.13, EL -0.21, ER -0.21 |  |
 | kameleon | KAMELEON | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |

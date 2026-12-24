@@ -50,13 +50,13 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | hudournik | `js/cars/hudournik.js` | P0 | brez stekla |
 | srsen | `js/cars/srsen.js` | P0 | brez stekla |
 | adaks | `js/promet/adaks.js` | P4 | W 0.41, R -0.98, DL 0.29 |
-| agama | `js/promet/agama.js` | P6 | W 0.27, R -0.17, DL 0.15, QL -0.09 |
+| agama | `js/promet/agama.js` | P4 | W 0.27, R -0.17, DL 0.15 |
 | aguti | `js/promet/aguti.js` | P6 | W 0.28, R -0.92, DL 0.11, QL -0.4 |
 | aksolotl | `js/promet/aksolotl.js` | P8 | W 0.29, R -1, DL 0.13, QL -0.79, EL -0.25 |
 | aligator | `js/promet/aligator.js` | P4 | W 0.41, R -1, DL 0.39 |
 | alpaka | `js/promet/alpaka.js` | P6 | W 0.28, R -0.92, DL 0.11, QL -0.4 |
 | anoa | `js/promet/anoa.js` | P6 | W 0.26, R -0.39, DL 0.14, QL -0.2 |
-| ara | `js/promet/ara.js` | P8 | W 0.29, R -0.7, DL 0.13, QL -0.52, EL -0.26 |
+| ara | `js/promet/ara.js` | P6E | W 0.29, R -0.7, DL 0.13, EL -0.26 |
 | argali | `js/promet/argali.js` | P6 | W 0.21, R -0.86, DL -0.02, QL -0.48 |
 | arui | `js/promet/arui.js` | P6 | W 0.26, R -0.39, DL 0.14, QL -0.2 |
 | bandikut | `js/promet/bandikut.js` | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
@@ -65,7 +65,7 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | belka | `js/promet/belka.js` | P6 | W 0.45, R -0.98, DL 0.14, QL 0.44 |
 | binturong | `js/promet/binturong.js` | P6 | W 0.63, R -0.98, DL 0.5, QL -0.29 |
 | bivol | `js/promet/bivol.js` | P6 | W 0.29, R -0.96, DL 0.19, QL -0.43 |
-| bobak | `js/promet/bobak.js` | P8 | W 0.3, R -0.62, DL 0.14, QL -0.42, EL -0.23 |
+| bobak | `js/promet/bobak.js` | P6E | W 0.3, R -0.62, DL 0.14, EL -0.23 |
 | bober | `js/promet/bober.js` | P6 | W 0.23, R -0.95, DL 0.07, QL -0.45 |
 | bongo | `js/promet/bongo.js` | P6 | W 0.28, R -0.38, DL 0.14, QL -0.19 |
 | bubal | `js/promet/bubal.js` | P6 | W 0.25, R -0.38, DL 0.14, QL -0.19 |
@@ -105,7 +105,7 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | geneta | `js/promet/geneta.js` | P8 | W 0.27, R -0.89, DL 0.14, QL -0.59, EL -0.26 |
 | gepard | `js/promet/gepard.js` | P8 | W 0.33, R -0.93, DL 0.09, QL -0.58, EL -0.34 |
 | gibon | `js/promet/gibon.js` | P1 | W 0.45 |
-| gnu | `js/promet/gnu.js` | P6 | W 0.29, R -0.18, DL 0.13, QL -0.12 |
+| gnu | `js/promet/gnu.js` | P4 | W 0.29, R -0.18, DL 0.13 |
 | goral | `js/promet/goral.js` | P6 | W 0.28, R -0.92, DL 0.11, QL -0.4 |
 | grizli | `js/promet/grizli.js` | P6 | W 0.23, R -0.94, DL 0.07, QL -0.45 |
 | gvanako | `js/promet/gvanako.js` | P6 | W 0.27, R -0.39, DL 0.15, QL -0.2 |
@@ -118,8 +118,8 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | impala | `js/promet/impala.js` | P8 | W 0.3, R -0.96, DL 0.08, QL -0.63, EL -0.35 |
 | irbis | `js/promet/irbis.js` | P6E | W 0.26, R -0.59, DL 0.13, EL -0.19 |
 | irvas | `js/promet/irvas.js` | P8 | W 0.28, R -0.96, DL 0.08, QL -0.64, EL -0.39 |
-| jak | `js/promet/jak.js` | P6 | W 0.79, R 0.19, DL 0.51, QL 0.23 |
-| jazbec | `js/promet/jazbec.js` | P8 | W 0.32, R -0.89, DL 0.12, QL -0.17, EL -0.36 |
+| jak | `js/promet/jak.js` | P4 | W 0.79, R 0.19, DL 0.51 |
+| jazbec | `js/promet/jazbec.js` | P6E | W 0.32, R -0.89, DL 0.12, EL -0.36 |
 | kajman | `js/promet/kajman.js` | P4 | W 0.3, R -0.09, DL 0.13 |
 | kakadu | `js/promet/kakadu.js` | P6E | W 0.24, R -0.63, DL 0.13, EL -0.21 |
 | kameleon | `js/promet/kameleon.js` | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
@@ -249,4 +249,4 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | zuber | `js/promet/zuber.js` | P6 | W 0.23, R -0.93, DL 0.1, QL -0.4 |
 | zvizgac | `js/promet/zvizgac.js` | P6 | W 0.31, R -0.96, DL 0.05, QL -0.52 |
 
-Po predlogah: P0 3, P1 2, P4 14, P6 125, P6E 20, P8 41, S4 7.
+Po predlogah: P0 3, P1 2, P4 17, P6 122, P6E 23, P8 38, S3 2, S4 4, ogledali 1.
