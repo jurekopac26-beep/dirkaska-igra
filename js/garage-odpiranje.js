@@ -50,8 +50,8 @@
   };
   const E_VR = 0.045, POP_CM = 0.06;   // (rob navideznih vrat sme čez šiv toliko; zadnji rob odklopljene šipe gre toliko navzven)
   const sideOf = (k) => /L\d*$/.test(k) ? -1 : 1;
-  const glassIx = (k) => sideOf(k) < 0 ? 2 : 3;   // (v.glassTris in car.winOut: 0 vetrobransko, 1 zadnje, 2 leva stran, 3 desna)
-  const sipaId = (k) => k === 'doorL' ? 'DL' : k === 'doorR' ? 'DR' : /^door2/.test(k) ? 'D2' + k.slice(-1) : k;
+  const glassIx = (k) => LID.test(k) ? 1 : sideOf(k) < 0 ? 2 : 3;   // (v.glassTris in car.winOut: 0 vetrobransko, 1 zadnje, 2 leva stran, 3 desna)
+  const sipaId = (k) => LID.test(k) ? 'R' : k === 'doorL' ? 'DL' : k === 'doorR' ? 'DR' : /^door2/.test(k) ? 'D2' + k.slice(-1) : k;
   function rangeList(R) { const L = []; if (R) for (const n in R) { const r = R[n]; if (r.o && r.o[1] > r.o[0]) L.push([r.o[0], r.o[1], n]); if (r.i && r.i[1] > r.i[0]) L.push([r.i[0], r.i[1], n]); } return L; }
   const rangeAt = (L, i) => { for (const r of L) if (i >= r[0] && i < r[1]) return r[2]; return L.length ? null : 'body'; };
   const inX = (p, o, x0, x1) => { for (let q = 0; q < 9; q += 3) if (p[o + q] < x0 || p[o + q] > x1) return false; return true; };
@@ -81,7 +81,7 @@
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
       const ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(ay * bz - az * by, ny, nz) || 1;
       const cx = (p[o] + p[o + 3] + p[o + 6]) / 3, cz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
-      if (LID.test(rn)) { fix.RV++; continue; }
+      if (LID.test(rn)) { fix.RV++; continue; }   // (zadnje steklo gre z vrati, tudi pri bočno obešenih: na modelih je vdelano vanje)
       if (Math.abs(ny / l) > 0.93 && cx > da && cx < db) { fix.S++; continue; }
       if (Math.abs(nz / l) < 0.45 || /^door/.test(rn)) { if (cx > mid) fix.W++; else fix.R++; continue; }
       const s = cz < 0 ? -1 : 1;
@@ -233,7 +233,96 @@
       if (!Object.keys(W.s).length && !F.D) out.sipe.push({ id: 'bočne', nacin: null, razlog: RAZLOG.brezSip, n: 0 }); }
     return out;
   }
-  const api = { VOZ, RAZLOG, POP, isGl, panes, pop, virt, virtAll, virtAt, split, cutApply, cutAt, sipeOf, popis, sideOf, glassIx, sipaId };
+  /* (24. 12., the cabin for the garage only: five cars (the three monster trucks, the Los 4x4, the Mrož dirka) have a bare shell behind their
+     doors in the race model, which stays as it is. notr(id) builds what an opened door shows, as flat arrays for one more mesh: the floor and
+     its mats, the dashboard's binnacle, switches and vents, the steering wheel on its column, the seats' bolsters, head restraints and stands,
+     the doors' trim (own: the door that carries a vertex, the garage turns it with that door). Shapes likely for the kind of car: no marks,
+     no logos. Lengths in metres, x forward, y up, the left side at -z; a seat as K.seat has it (x, y, z, w, l, back, tilt))
+     tla: the floor's panels [x0, x1, half width]; pred: the mats [x0, x1, z0, z1] (mirrored); arm: the dashboard [x0, x1, y0, y1, half width]
+     (nova: the car has none, built whole); vol: the wheel [x, y, z, rake in degrees]; sed: the seats (dirk: a race seat, wings by the helmet);
+     vr: the doors' panels below the glass [x0, x1, y0, y1] of the left side (the right mirrored), zi: the inner skin's |z|) */
+  const NOTR = {
+    nosorogmt: { fl: 1.335, tla: [[-0.86, 0.9, 1.08], [0.9, 1.5, 0.62], [-2.44, -0.86, 0.62]], pred: [[0.72, 1.2, -0.3, 0.3]], arm: [1.26, 1.54, 2.0, 2.29, 0.95], sred: true,
+      vol: [0.97, 2.36, 0, 20], sed: [[0.45, 2.14, 0, 0.56, 0.48, 0.8, 0.16]], dirk: true, zi: 1.12, d: 0.05,
+      vr: { doorL: [[0.26, 1.0, 1.42, 2.26], [1.0, 1.56, 1.75, 2.26]], door2L: [[-0.94, 0.14, 1.42, 2.26]] } },
+    slonmt: { fl: 1.335, tla: [[-0.72, 0.78, 1.075], [0.78, 1.04, 0.62]], pred: [[0.16, 0.7, -0.3, 0.3]], arm: [0.76, 1.04, 1.9, 2.16, 0.95], sred: true,
+      vol: [0.4, 2.22, 0, 20], sed: [[-0.12, 2.0, 0, 0.56, 0.48, 0.8, 0.16]], dirk: true, zi: 1.12, d: 0.05, vr: { doorL: [[-0.64, 0.99, 1.42, 2.16]] } },
+    mamut: { fl: 1.33, tla: [], pred: [[0.27, 0.63, -0.3, 0.3]], arm: [0.66, 0.94, 1.95, 2.24, 0.95], sred: true,
+      vol: [0.52, 2.36, 0, 35], sed: [[0.0, 2.14, 0, 0.56, 0.48, 0.8, 0.16]], dirk: true, zi: 1.12, d: 0.05, vr: { doorL: [[-0.24, 0.9, 1.42, 2.26]] } },
+    los4x4: { fl: 0.63, tla: [], pred: [[0.28, 0.54, 0.2, 0.66], [-0.7, -0.3, 0.2, 0.66]], arm: [0.56, 0.84, 0.86, 1.17, 0.84], nova: true, kon: [-0.3, 0.56, 0.88, 0.1],
+      vol: [0.36, 1.13, -0.42, 25], sed: [[0.0, 0.98, 0.42, 0.5, 0.5, 0.74, 0.2], [-1.0, 0.98, 0, 1.3, 0.5, 0.7, 0.2]], st: true, zi: 0.89, d: 0.04,
+      vr: { doorL: [[-0.12, 0.76, 0.76, 1.15]], door2L: [[-1.06, -0.2, 0.76, 1.15]] } },
+    mrozdirka: { fl: 0.63, tla: [], pred: [[0.6, 1.2, 0.2, 0.72]], arm: [1.25, 1.55, 1.0, 1.22, 0.9], kon: [0.05, 1.25, 0.86, 0.12], zaslon: true,
+      vol: [0.9, 1.1, -0.45, 14], sed: [[0.3, 0.76, 0.45, 0.55, 0.5, 0.72, 0.22], [-0.4, 0.76, 0, 1.6, 0.5, 0.66, 0.22]], st: true, zi: 1.0, d: 0.045,
+      vr: { doorL: [[0.06, 1.44, 0.74, 1.19]], door2L: [[-0.68, -0.06, 0.74, 1.19]] } },
+  };
+  const NB = { tla: [0.34, 0.34, 0.35], pred: [0.25, 0.25, 0.26], obl: [0.31, 0.31, 0.33], vlo: [0.42, 0.42, 0.44], nasl: [0.36, 0.35, 0.35], kov: [0.58, 0.59, 0.61], ura: [0.76, 0.77, 0.74], sed: [0.28, 0.28, 0.3], vol: [0.24, 0.24, 0.25], zasl: [0.26, 0.36, 0.48] };   // (dark greys, none of them black)
+  function notr(id) {
+    const D = NOTR[id]; if (!D) return null;
+    const P = [], N = [], C = [], O = [];
+    const tri = (a, b, c, col, own) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      for (const p of [a, b, c]) { P.push(p[0], p[1], p[2]); N.push(nx, ny, nz); C.push(col[0], col[1], col[2]); O.push(own || null); } };
+    const quad = (a, b, c, d, col, own) => { tri(a, b, c, col, own); tri(a, c, d, col, own); };
+    // (a box in its own frame: the middle o, the half axes e1, e2, e3; skip: the faces left out ('x' the -e1 one, 'X' the +e1 one, y, Y, z, Z))
+    const fbox = (o, e1, e2, e3, col, own, skip) => { skip = skip || '';
+      const det = e1[0] * (e2[1] * e3[2] - e2[2] * e3[1]) - e1[1] * (e2[0] * e3[2] - e2[2] * e3[0]) + e1[2] * (e2[0] * e3[1] - e2[1] * e3[0]); if (det < 0) { e3 = [-e3[0], -e3[1], -e3[2]]; skip = skip.replace(/[zZ]/g, m => m === 'z' ? 'Z' : 'z'); }
+      const p = (a, b, c) => [o[0] + a * e1[0] + b * e2[0] + c * e3[0], o[1] + a * e1[1] + b * e2[1] + c * e3[1], o[2] + a * e1[2] + b * e2[2] + c * e3[2]];
+      if (!skip.includes('X')) quad(p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), p(1, -1, 1), col, own); if (!skip.includes('x')) quad(p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1), col, own);
+      if (!skip.includes('Y')) quad(p(-1, 1, -1), p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), col, own); if (!skip.includes('y')) quad(p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1), col, own);
+      if (!skip.includes('Z')) quad(p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1), col, own); if (!skip.includes('z')) quad(p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1), p(1, -1, -1), col, own); };
+    const box = (x0, x1, y0, y1, z0, z1, col, own, skip) => fbox([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [Math.abs(x1 - x0) / 2, 0, 0], [0, Math.abs(y1 - y0) / 2, 0], [0, 0, Math.abs(z1 - z0) / 2], col, own, skip);
+    // (a box leaning in the car's long plane: l along the lean t (0: forward), h across it, w across the car)
+    const obox = (cx, cy, cz, l, h, w, t, col, own, skip) => { const c = Math.cos(t), s = Math.sin(t); fbox([cx, cy, cz], [c * l / 2, s * l / 2, 0], [-s * h / 2, c * h / 2, 0], [0, 0, w / 2], col, own, skip); };
+    const fl = D.fl, A = D.arm, [ax0, ax1, ay0, ay1, aw] = A;
+    // the floor (its top only: under it the shell's own) and the mats
+    for (const [x0, x1, w] of D.tla) quad([x0, fl, -w], [x0, fl, w], [x1, fl, w], [x1, fl, -w], NB.tla);
+    for (const [x0, x1, z0, z1] of D.pred) for (const sd of z0 < 0 ? [1] : [-1, 1]) { const a = Math.min(sd * z0, sd * z1), b = Math.max(sd * z0, sd * z1), y = fl + 0.008;
+      quad([x0, y, a], [x0, y, b], [x1, y, b], [x1, y, a], NB.pred); for (let k = 1; k < 4; k++) { const x = x0 + (x1 - x0) * k / 4; quad([x - 0.015, y + 0.004, a + 0.04], [x - 0.015, y + 0.004, b - 0.04], [x + 0.015, y + 0.004, b - 0.04], [x + 0.015, y + 0.004, a + 0.04], NB.obl); } }
+    // the dashboard: the binnacle with its two dials before the wheel, the switches, the vents, the glovebox; the car without one: the whole of it
+    const vz = D.vol[2];
+    if (D.nova) { box(ax0, ax1, ay0, ay1, -aw, aw, NB.obl, null, 'X'); box(ax0 + 0.06, ax1, fl, ay0, -aw, aw, NB.pred, null, 'XyY'); }
+    box(ax0 - 0.05, ax0 + 0.15, ay1 - 0.01, ay1 + 0.085, vz - 0.2, vz + 0.2, NB.obl, null, 'y');
+    for (const s of [-1, 1]) box(ax0 - 0.056, ax0 - 0.05, ay1 + 0.002, ay1 + 0.074, vz + s * 0.1 - 0.075, vz + s * 0.1 + 0.075, NB.ura, null, 'X');
+    for (const zc of D.sred ? [-0.56, 0.56] : [0]) { box(ax0 - 0.035, ax0, ay0 + 0.03, ay1 - 0.03, zc - 0.15, zc + 0.15, NB.pred, null, 'X');
+      for (let k = -1; k <= 1; k++) box(ax0 - 0.047, ax0 - 0.035, ay0 + 0.06, ay0 + 0.1, zc + k * 0.09 - 0.03, zc + k * 0.09 + 0.03, NB.kov, null, 'X');
+      box(ax0 - 0.041, ax0 - 0.035, ay0 + 0.13, ay1 - 0.05, zc - 0.11, zc + 0.11, NB.vlo, null, 'X'); }
+    for (const s of [-1, 1]) box(ax0 - 0.012, ax0, ay1 - 0.1, ay1 - 0.035, s * (aw - 0.2) - 0.07, s * (aw - 0.2) + 0.07, NB.vlo, null, 'X');
+    if (!D.sred) { const s = vz < 0 ? 1 : -1; box(ax0 - 0.012, ax0, ay0 + 0.03, ay1 - 0.13, s * 0.48 - 0.2, s * 0.48 + 0.2, NB.vlo, null, 'X'); box(ax0 - 0.022, ax0 - 0.012, ay1 - 0.17, ay1 - 0.15, s * 0.48 - 0.05, s * 0.48 + 0.05, NB.kov, null, 'X'); }
+    if (D.zaslon) { box(ax0 - 0.05, ax0 - 0.02, ay1 - 0.03, ay1 + 0.15, -0.17, 0.17, NB.pred); box(ax0 - 0.054, ax0 - 0.05, ay1 - 0.015, ay1 + 0.135, -0.155, 0.155, NB.zasl, null, 'X'); }
+    // the console between the seats and its lever
+    if (D.kon) { const [x0, x1, y1, w] = D.kon; box(x0, x1, fl, y1, -w, w, NB.obl, null, 'y'); box(x0 + 0.06, x0 + 0.36, y1, y1 + 0.03, -w + 0.02, w - 0.02, NB.nasl, null, 'y');
+      const lx = x1 - 0.3; obox(lx, y1 + 0.08, 0, 0.022, 0.16, 0.022, -0.2, NB.kov, null, 'y'); box(lx - 0.012, lx + 0.048, y1 + 0.15, y1 + 0.2, -0.03, 0.03, NB.vol); }
+    // the steering wheel (a ring of 14, three spokes, the hub) on its column into the dashboard
+    { const [cx, cy, cz, rk] = D.vol, e = rk * Math.PI / 180, a = [-Math.cos(e), Math.sin(e), 0], u = [0, 0, 1], v = [Math.sin(e), Math.cos(e), 0], R = 0.2, t = 0.02, n = 14;
+      const at = (f, r, d) => [cx + (Math.cos(f) * u[0] + Math.sin(f) * v[0]) * r + a[0] * d, cy + (Math.cos(f) * u[1] + Math.sin(f) * v[1]) * r + a[1] * d, cz + (Math.cos(f) * u[2] + Math.sin(f) * v[2]) * r + a[2] * d];
+      for (let k = 0; k < n; k++) { const f0 = k / n * 2 * Math.PI, f1 = (k + 1) / n * 2 * Math.PI, o0 = R + t, i0 = R - t;
+        quad(at(f0, o0, t), at(f1, o0, t), at(f1, o0, -t), at(f0, o0, -t), NB.vol); quad(at(f0, i0, t), at(f0, i0, -t), at(f1, i0, -t), at(f1, i0, t), NB.vol);
+        quad(at(f0, i0, t), at(f1, i0, t), at(f1, o0, t), at(f0, o0, t), NB.vol); quad(at(f0, i0, -t), at(f0, o0, -t), at(f1, o0, -t), at(f1, i0, -t), NB.vol); }
+      for (const f of [0, Math.PI, -Math.PI / 2]) { const d = [Math.cos(f) * u[0] + Math.sin(f) * v[0], Math.cos(f) * u[1] + Math.sin(f) * v[1], Math.cos(f) * u[2] + Math.sin(f) * v[2]], q = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]], m = (R - t) / 2;
+        fbox([cx + d[0] * m, cy + d[1] * m, cz + d[2] * m], [d[0] * m, d[1] * m, d[2] * m], [q[0] * 0.022, q[1] * 0.022, q[2] * 0.022], [a[0] * 0.012, a[1] * 0.012, a[2] * 0.012], NB.obl); }
+      fbox([cx, cy, cz], [u[0] * 0.055, u[1] * 0.055, u[2] * 0.055], [v[0] * 0.045, v[1] * 0.045, v[2] * 0.045], [a[0] * 0.026, a[1] * 0.026, a[2] * 0.026], NB.vlo);
+      const L = (ax0 + 0.08 - cx) / Math.cos(e) / 2; fbox([cx - a[0] * L, cy - a[1] * L, cz], [a[0] * L, a[1] * L, 0], [0, 0, 0.035], [v[0] * 0.035, v[1] * 0.035, 0], NB.pred); }
+    // the seats: the bolsters by the cushion and the back, the head restraints (a race seat: the wings by the helmet), the stand under the cushion
+    for (const [x, y, z, w, l, bh, tl] of D.sed) for (const sd of z ? [-1, 1] : [1]) { const zc = sd * z, bx = x - l / 2 + 0.05, by = y - 0.02, sn = Math.sin(tl), cs = Math.cos(tl), kl = Math.PI / 2 + tl;
+      for (const s of [-1, 1]) { const zb = zc + s * (w / 2 + 0.03);
+        box(x - l / 2 + 0.02, x + l / 2, y - 0.1, y + 0.04, zb - 0.03, zb + 0.03, NB.sed, null, s < 0 ? 'Z' : 'z');
+        obox(bx - sn * bh * 0.45 + cs * 0.03, by + cs * bh * 0.45 + sn * 0.03, zb, bh * 0.74, 0.17, 0.06, kl, NB.sed, null, s < 0 ? 'Z' : 'z');
+        if (D.dirk) obox(bx - sn * (bh - 0.14) + cs * 0.12, by + cs * (bh - 0.14) + sn * 0.12, zc + s * (w / 2 - 0.07), 0.24, 0.2, 0.05, kl, NB.sed); }
+      if (!D.dirk) for (const hz of w > 1 ? [-w / 4 - 0.04, w / 4 + 0.04] : [0]) { obox(bx - sn * (bh + 0.13), by + cs * (bh + 0.13), zc + hz, 0.2, 0.09, 0.26, kl, NB.sed);
+        for (const s of [-1, 1]) obox(bx - sn * (bh + 0.01), by + cs * (bh + 0.01), zc + hz + s * 0.07, 0.08, 0.02, 0.02, kl, NB.kov, null, 'xX'); }
+      if (D.st) box(x - 0.2, x + 0.2, fl, y - 0.12, zc - w / 2 + 0.05, zc + w / 2 - 0.05, NB.pred, null, 'yY'); }
+    // the doors' trim below the glass: the panel, its cloth, the armrest, the pocket, the pull; each vertex its door's
+    for (const nm in D.vr) for (const sd of [-1, 1]) { const own = sd < 0 ? nm : nm.replace(/L$/, 'R'), zi = sd * D.zi, zd = sd * (D.zi - D.d), far = sd < 0 ? 'z' : 'Z', Q = D.vr[nm], z = (k) => sd * (D.zi - D.d - k);
+      for (const [x0, x1, y0, y1] of Q) box(x0, x1, y0, y1, zi, zd, NB.obl, own, far);
+      const [x0, x1, y0, y1] = Q[0], w = x1 - x0, h = y1 - y0, ya = y0 + h * 0.58;
+      box(x0 + 0.07, x1 - 0.07, ya + 0.09, y1 - 0.04, zd, z(0.006), NB.vlo, own, far);
+      box(x0 + w * 0.12, x0 + w * 0.8, ya, ya + 0.055, zd, z(0.055), NB.nasl, own, far);
+      box(x0 + w * 0.1, x0 + w * 0.78, y0 + 0.04, y0 + 0.04 + h * 0.24, zd, z(0.03), NB.pred, own, far);
+      box(x1 - 0.2, x1 - 0.09, ya + 0.13, ya + 0.16, zd, z(0.022), NB.kov, own, far); }
+    const n = P.length / 3; return { n, tri: n / 3, pos: new Float32Array(P), nor: new Float32Array(N), col: new Float32Array(C), own: O };
+  }
+  const api = { VOZ, RAZLOG, POP, isGl, panes, pop, virt, virtAll, virtAt, split, cutApply, cutAt, sipeOf, popis, sideOf, glassIx, sipaId, NOTR, notr };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GarOdp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
