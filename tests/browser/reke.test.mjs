@@ -34,8 +34,8 @@ try {
     if (id === 'isuna') T.check('isuna: its houses drawn by the track itself (S.ownBld)', r.buildings === 0, `${r.buildings} of the shared ones`);
   }
   await startTrack(page, 'krasnahorka');
-  const h = await page.evaluate(() => World.api.vrGround(-1430, 1357.4));
-  T.check("krasnahorka: the castle's hilltop level (S.pads), not over the castle", Math.abs(h + 139.2) < 0.5, h.toFixed(1) + ' m');
+  const h = await page.evaluate(() => World.api.vrGround(-1430, 1357.4) + World.api.T.def.dem.base);   // (metres over the sea: the start's own height, dem.base, moves with a new import)
+  T.check("krasnahorka: the castle's hilltop level (S.pads), not over the castle", Math.abs(h - 484.6) < 0.5, h.toFixed(1) + ' m over the sea');
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
