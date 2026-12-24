@@ -15,7 +15,7 @@ Nove proge niso več ustavljene za te proge; delata jih partyslo in croatiadata 
 - **4 proge s prepadom** (ob ~4.30): Kali Gandaki (Nepal), Musandam (Oman), Limalimo (Etiopija) in Darvaz (Tadžikistan). So izjema od izletne cone; ker je padec čez rob samo na Killarju, imajo ograjo (vidno ali nevidno) na strani prepada.
 - **Ena okrogla proga** (ob ~4.30, »Naredi samo 1 okroglo progo in to je mehika in jo potrjujem«): **Aguascalientes, Mehika** (zamenja Espinazo). Rafaela in Klettwitz odpadeta; Termas de Río Hondo in Nürburg ostaneta.
 - **Proge z ledom** (ob ~4.35, »Potrjujem finska koli in norveska«): **Koli, Finska** (namesto Harju) in **Longyearbyen, Norveška** (od 24. 11. 2026 testna); **Envalira, Andora** je preložena na 1. 12. (24. 11. 2026: »zgradi takoj; rok 1. 12. ne velja več«, zgrajena v #791).
-- **Švica** (ob ~4.30): ostane **Furka** (prava proga); Zürich je testna od 7. 11.
+- **Švica** (ob ~4.30): ostane **Furka** (prava proga); Zürich je bila testna od 7. 11., **14. 12. 2026 odmrznjena** (nova trasa po uporabnikovi risbi, `docs/proge/zurich.md`).
 - **Zadnji dve mesti** (ob ~5.00, »Naredi Mujib, Jordanija … Irishtown, Jamajka … ok«): **Mujib, Jordanija** in **Irishtown, Jamajka**. Načrt je s tem 70 od 70; **rezervi** sta Chamarel (Mavricij) in El Castaño (Venezuela).
 
 ## Nove proge za 1.0 (odločitve uporabnika 7. 11. 2026)
@@ -170,7 +170,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Francija | Pau (Nove proge); stara veja: Montvernier (ni v načrtu) | Pau: **ne začni** (brez izletne cone, 5. 11. 2026) |
 | Nova Zelandija | Cromwell (dirkališče, Nove proge za 1.0, A17); odpadejo Milford Sound (kratke, B), Wellington (zavite, 4), Crown Range in Coronet Peak | po vrsti (odločitev uporabnika 8. 11. 2026 ob 20.05; izletno cono najprej preveri njegova seja) |
 | Bolivija | Yungas v dveh verigah (kratke, C1, in Nove proge; ista cesta) | **ne začni** (brez izletne cone, 5. 11. 2026) |
-| Švica | Furka (Nove proge) | po vrsti; Furka ostane prava proga, Zürich je testna od 7. 11. 2026 (potrditev 13. 11. 2026 ob ~4.30) |
+| Švica | Furka (Nove proge) | po vrsti; Furka ostane prava proga (potrditev 13. 11. 2026 ob ~4.30); Zürich je bila testna od 7. 11. 2026, 14. 12. 2026 odmrznjena |
 | Gruzija | Gudauri (narejena, PR #523) | po vrsti |
 | Albanija | Llogara (Nove proge) | narejena v PR #545 (B9, skupina N5): na `main` z zbirno vejo N5 |
 | Portugalska | Porto Moniz (Nove proge) | po vrsti |
