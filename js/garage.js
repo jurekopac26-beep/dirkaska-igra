@@ -93,11 +93,12 @@
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
   const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
   // (24. 12. 2026: what no tap finds on a car, by a link too, out of its tyres' menu (every car has it): no mirrors or bumper as sold, no
-  // glass in the doors, no filter in the bay, the grille one with the tilting bonnet)
+  // glass in the doors, no filter in the bay, the grille one with the tilting bonnet, no roof part to tap on a body without a kit)
   const REL_GUME = { aero: ['formula', 'lm', 'truck', 'muscle', 'kaze', 'ev', 'rally', 'hudournik', 'pescenjak', 'srsen', 'bizon'],
     filter_zraka: ['formula', 'lm', 'muscle', 'kaze', 'ev', 'rally', 'srsen', 'titan', 'cisterna'],
     ogledala: ['truck', 'muscle', 'kaze', 'ev', 'rally', 'slonmt', 'nosorogmt', 'mamut', 'goljat', 'strelica', 'hudournik', 'pescenjak', 'hrosc', 'srsen', 'blisk', 'bizon', 'titan'],
-    zatemnitev: ['levk', 'goljat', 'strelica', 'pescenjak', 'sovadirka', 'gad', 'blisk', 'bizon', 'lisica'], maska: ['kamen', 'zrcalni'] };
+    zatemnitev: ['levk', 'goljat', 'strelica', 'pescenjak', 'sovadirka', 'gad', 'blisk', 'bizon', 'lisica'], maska: ['kamen', 'zrcalni'],
+    streha: ['muscle', 'kaze', 'ev', 'rally'], stresna_zajemalka: ['muscle', 'kaze', 'ev', 'rally'] };
   const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el)
     .concat(el === 'gume' ? Object.keys(REL_GUME).filter(e => EL[e] && REL_GUME[e].includes((model(id || S.car) || {}).id) && shows(e, id)) : []);
   const D4P = {};
