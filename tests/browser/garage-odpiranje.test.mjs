@@ -9,11 +9,13 @@
 //  2. real taps: a tap on a rear door opens it and a tap on a pop-out window opens it (the garage's own onTap), another tap shuts it;
 //     a cut rear door (the Kozorog): the tap opens it alone, the front door stays shut; a tap on its window lowers it, another raises it
 //  2c. the Vran (a side-hung rear door, nothing across its glass): its rear glass lifts alone on its top edge, with the door shut or open, and comes back exactly
+//  2d. a real tap on the boot door of five cars the shop sells no other boot door for: it opens (no word), a second tap shuts it
+//  2e. the rear doors of the Zlatica and the Mrmot open with every aero kit that has sills (the sills cross the doors' edge)
 //  3. damage and parts: a broken window does not move, a torn-off door does not open; a tint stays on the moved glass
 //  Zero page errors.
 //   node tests/browser/garage-odpiranje.test.mjs
-// @run 420 s
-// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|vran)\.js$|^garaza\.html$
+// @run 600 s
+// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|vran|mrozdirka|tur|mrmot)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garage-odpiranje');
@@ -103,7 +105,7 @@ try {
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
     const R = {}; await adv(1.5); const v = Garage3D.cur.v, G = v.body.geometry, p = G.attributes.position.array, n = G.attributes.normal.array, p0 = Float32Array.from(p), n0 = Float32Array.from(n);
     const calls = () => { Garage3D.renderer.info.reset && Garage3D.renderer.info.reset(); g.advance(0.02); return Garage3D.renderer.info.render.calls; }, moved = () => { let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++; return d; };
-    R.car = Garage3D.cur.M.id; R.c0 = calls();
+    R.car = Garage3D.cur.M.id; R.c0 = calls(); for (let k = 0; k < 12; k++) { await adv(0.5); const c = calls(); if (c === R.c0) break; R.c0 = c; }   // (the car just put on the table: the scene at rest first)
     v.winBroken = v.winBroken || [0, 0, 0, 0]; const b0 = v.winBroken[1]; v.winBroken[1] = 1; R.broken = Garage3D.win('tailgate'); v.winBroken[1] = b0;
     const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.win('tailgate'); dead.tailgate = d0;
     R.up = Garage3D.win('tailgate'); await adv(1.5); R.s1 = Garage3D.winState.tailgate; R.m1 = moved(); R.c1 = calls();
@@ -112,6 +114,32 @@ try {
     Garage3D.openPart(null); await adv(2.5); R.c2 = calls(); let dp = 0, dn = 0; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) dp++; if (n[i] !== n0[i]) dn++; } R.dp = dp; R.dn2 = dn; return R; });
   T.check('the Vran: the rear glass lifts alone (the door shut), no draw call more; a broken glass and the glass of a door torn off stay', md.car === 'vran' && md.broken == null && md.dead == null && md.up === 1 && md.s1 === 1 && md.m1 > 0 && md.c1 === md.c0, JSON.stringify(md));
   T.check('the Vran: the door opens with its glass lifted, the glass comes down in the open door; all shut, every vertex and normal as they were', md.door === true && md.o1 === 1 && md.s2 === 1 && md.m2 > md.m1 && md.dn === 0 && md.s3 === 0 && md.o3 === 1 && md.dp === 0 && md.dn2 === 0, JSON.stringify(md));
+
+  // 2d. real taps on the boot door of the cars the shop sells no other boot door for (review of #2279, B): the door opens on its hinge,
+  // no word »tega dela nima«; a second tap shuts it
+  for (const id of ['kozorog', 'medved', 'mrozdirka', 'tur', 'vran']) {
+    const bt = await page.evaluate(async (id) => { const g = __garage; g.S.cars[id].own = true; g.pickCar(id);
+      const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
+      const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
+      const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5); const el = document.getElementById('g-toast'); el.className = 'g-toast'; el.textContent = '';
+      const tap = async () => { g.closeMenu(); await adv(0.75); const p = find(h => h.key === 'car:trunk' && /^(trunk|tailgate)$/.test(h.part || '')); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2.5); return h.part; };
+      R.car = Garage3D.cur.M.id; R.t1 = await tap(); R.o1 = Garage3D.openAll; R.word = /\bon\b/.test(el.className) ? el.textContent : '';
+      R.t2 = await tap(); R.o2 = Garage3D.openAll; g.closeMenu(); Garage3D.openPart(null); await adv(2.5); return R; }, id);
+    T.check(id + ': a tap on the boot door opens it (no word that the car has no such part), a second tap shuts it', bt.car === id && !!bt.t1 && bt.o1[bt.t1] === 1 && !bt.word && bt.t2 === bt.t1 && !(bt.o2[bt.t1] > 0), JSON.stringify(bt));
+  }
+
+  // 2e. the rear doors of the Zlatica and the Mrmot (no range of their own) with each aero kit that has sills (review of #2279, A): the
+  // sills' triangles cross the doors' edge, the doors are cut out and open all the same; shut again, the body as it was
+  for (const id of ['zlatica', 'mrmot']) {
+    const ar = await page.evaluate(async (id) => { const g = __garage, M = Core.MODELS.find(m => m.id === id), out = [];
+      for (const ae of [2, 3, 5, 6, 7]) { Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M, deli: Object.assign({}, Garage3D.cur.spec.deli, { aero: ae }) })); g.advance(0.5);
+        const G = Garage3D.cur.v.body.geometry, p = G.attributes.position.array, p0 = Float32Array.from(p), drawn = DELI.clean({ aero: ae }, M).aero || 0;
+        const a = !!Garage3D.openPart('door2L'), b = !!Garage3D.openPart('door2R'); g.advance(2.5); const o = Garage3D.openAll, cut = G.userData.__cut ? G.userData.__cut.src.length : 0;
+        Garage3D.openPart(null); g.advance(2.5); let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++;
+        out.push({ ae, drawn, a, b, L: o.door2L, R: o.door2R, cut, d }); }
+      return out; }, id);
+    T.check(id + ': both rear doors open with every aero kit that has sills (2, 3, 5, 6, 7), cut out of the shell; shut, every vertex where it was', ar.length === 5 && ar.every(q => q.drawn === q.ae && q.a && q.b && q.L === 1 && q.R === 1 && q.cut > 0 && q.d === 0), JSON.stringify(ar));
+  }
 
   T.check('zero page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
