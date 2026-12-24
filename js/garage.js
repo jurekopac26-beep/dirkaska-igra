@@ -121,6 +121,13 @@
     let s = (PRICE[top] || 0) + paintPrice(top);
     for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j); }));
     return Math.ceil(s / 100000) * 100000; }
+  // the race's damage for the look alone (the game's tdgp-skoda, js/game.js skodaVid: every car the player ended a race in, bought or
+  // not): the mockup's profiles show it on any car, the real one on a car not bought (its own cars: the career's record); Popravi and
+  // Pranje take it off again (vidOut, with each save)
+  const VKEY = 'tdgp-skoda', vidRead = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
+  const vidIn = (d, all) => { const V = vidRead(); for (const id of ORDER) { const k = d.cars[id]; if (k && (all || !k.own) && V[id] && typeof V[id] === 'object') k.skoda = V[id]; } return d; };
+  function vidOut() { const V = vidRead(); let n = 0; for (const id of ORDER) { const k = S.cars[id]; if (!V[id]) continue; if (!k.skoda) { delete V[id]; n++; } else if (S.mode !== 'game' || !k.own) { if (V[id] !== k.skoda && JSON.stringify(V[id]) !== JSON.stringify(k.skoda)) { V[id] = k.skoda; n++; } } }
+    if (n) keepItem(VKEY, JSON.stringify(V)); }
   function profile(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
     const S = { v: 2, mode, money: 11500, car: 'levs', cars: {}, rent: null, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
     for (const id of ORDER) S.cars[id] = carNew(id, id === 'levs');
@@ -132,7 +139,7 @@
       set('kaze', { turbo: 'Turbo kit', cip: 'Stage 3 map', auspuh: 'Titanium', gume: 'Track Slick', zavore: 'Racing discs', aero: 'Sport', krilo: 'GT wing' }, { clean: 0.55, body: 0.72, engine: 0.66 });
       set('muscle', { auspuh: 'Dual', gume: 'Premium Summer' }); set('merjasec', { aero: 'Street', gume: 'Street Semi-slick' }); set('ris', {}); set('rally', { gume: 'Rally Gravel', zavore: 'Slotted discs' }, { clean: 0.2, body: 0.5, engine: 0.7 }); set('ev', { cip: 'Stage 1 map' });
     }
-    return S;
+    return vidIn(S, true);
   }
   // (the game's colour (its car screen's, tdgp-settings; none: its first, red): an owned car the garage has not saved yet is drawn in it)
   function S0color() { try { const s = JSON.parse(localStorage.getItem('tdgp-settings') || 'null'), k = s && s.color; if (Number.isInteger(k) && k >= 0 && k < COLORS.length) return k; } catch (_) { } return 0; }
@@ -163,8 +170,9 @@
   }
   // (saved with each car's parts as the game's contract has them: deli; the real profile's in the career, apex-garage only the page's own)
   function save() { try {
+    vidOut();
     if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag })); return; }
-    const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
+    const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; delete c.skoda; cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
 
   /* ---------------- the real profile: the career's (its coins, cars, upgrade levels) ---------------- */
   // (the career as saved; none yet: a new one, not started (on: false; the game starts it from here, js/game.js careerNew))
@@ -200,7 +208,7 @@
       for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) k.parts = levelParts(k.parts, u, want[u]); }
     if (ORDER.includes(heirId(g.car))) d.car = heirId(g.car);
     d.rent = rentFrom(c.rent, d); for (const id of ORDER) haveFitted(d.cars[id]);
-    return d;
+    return vidIn(d, false);
   }
   // and back into it: the coins, the cars (the career's order, a new one after them), their levels from their parts, the garage's own of
   // each car (bought, or not as new: its parts, colour); the rest of the career (its races, wins, rival, on or not) as it was
@@ -229,8 +237,10 @@
   const stripeOf = (c) => c.stripe === false ? false : c.sc >= 0 && COLORS[c.sc] ? COLORS[c.sc][0] : true;   // (the stripes as render.js kitRecolour takes them: off, the garage's colour, or auto)
   const numOf = (id) => S.cars[id].num || model(id).num || 1;
   const GO = () => typeof GarazaOsnova !== 'undefined' ? GarazaOsnova : null;
-  const skodaJe = (c) => !!c.own && !!(c.wreck || (c.skoda && !(GO() && GO().prazen(c.skoda))));   // (damage to repair; a snapshot of dirt alone is washed, not repaired)
-  const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), wreck: c.wreck || null, num: 0, skoda: c.own && c.skoda || null }; };
+  const skodaJe = (c) => !!((c.own && c.wreck) || (c.skoda && !(GO() && GO().prazen(c.skoda))));   // (damage to repair, on a car not bought too; a snapshot of dirt alone is washed, not repaired)
+  // (the race's dirt alone on a car the service has no wash for (not bought, or a trial profile's, clean by its own state): Pranje from the car's view, free; the player's own is washed by the service: after Popravi its dirt stays, no button)
+  const umazanJe = (c) => { const d = GO() && c.skoda && GO().prazen(c.skoda) ? GO().dirkaOf(c.skoda) : null; return !!d && d.k >= 0.005 && !(c.own && (S.mode === 'game' || svcCost(c, ['clean']).list.length)); };
+  const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), wreck: c.wreck || null, num: 0, skoda: c.skoda || null }; };
   // (the aero kits' RACE tab is locked till the SPORT kit or more is fitted)
   const raceLocked = (c) => { const p = c.parts.aero; return !p || (p[0] < 1 || (p[0] === 1 && p[1] < 2)); };
 
@@ -289,6 +299,11 @@
     vrata: (t) => '<svg viewBox="0 0 44 44"><path d="M8 36V14l8-8h18v30z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><path d="M11 18l7-8h13v8z" fill="#8fc3ef"/><rect x="24" y="22" width="7" height="2.6" rx="1.3" fill="#e0e4ea"/></svg>',
     prtljaznik: (t) => '<svg viewBox="0 0 44 44"><path d="M3 31v-6l6-2 6-7h12l8 6 6 2v7z" fill="#9aa2ae"/><path d="M9 23L4 12 1 13l5 11z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><circle cx="11" cy="32" r="4" fill="#1d1f24"/><circle cx="33" cy="32" r="4" fill="#1d1f24"/></svg>',
     zatemnitev: (t, j) => '<svg viewBox="0 0 44 44"><path d="M6 34V18l10-10h22v26z" fill="#8fc3ef"/><path d="M6 34V18l10-10h22v26z" fill="' + ['#1d1f24', '#6b7380', '#2b2e35', '#3a4a5c'][t] + '" opacity="' + [0.2, 0.4, 0.6, 0.8][j] + '"/><path d="M6 34V18l10-10h22v26z" fill="none" stroke="#c8ced8" stroke-width="2.5"/></svg>',   // (a window, darker tile by tile; A2 15. 12.)
+    // (the roof's two, seen from above, the nose up: the sunroof's glass (fixed, tilting, sliding, panoramic: bigger by the tab), the scoop
+    // on the roof's front (stuck on, rally, carbon, shaped: its colour by the tab))
+    streha: (t) => '<svg viewBox="0 0 44 44"><rect x="8" y="5" width="28" height="34" rx="7" fill="#9aa2ae"/><rect x="' + [15, 13, 12, 11][t] + '" y="' + [12, 11, 10, 8][t] + '" width="' + [14, 18, 20, 22][t] + '" height="' + [9, 12, 16, 28][t] + '" rx="3" fill="#8fc3ef"/>' +
+      (t === 2 ? '<path d="M12 28h20" stroke="#4a5160" stroke-width="2"/>' : '') + '</svg>',
+    stresna_zajemalka: (t) => '<svg viewBox="0 0 44 44"><rect x="8" y="5" width="28" height="34" rx="7" fill="#9aa2ae"/><path d="M15 10h14l-2 14h-10z" fill="' + ['#c8ced8', '#e8ebf0', '#4a5160', '#d8261d'][t] + '"/><rect x="16" y="9" width="12" height="4" rx="1.5" fill="#1d1f24"/></svg>',
     ogledala: (t) => '<svg viewBox="0 0 44 44"><path d="M6 30l6-4h4v6h-6z" fill="#6b7380"/><path d="M14 12h20a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H18a8 8 0 0 1-8-8v-6a4 4 0 0 1 4-4z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><path d="M16 15h17a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H19a5 5 0 0 1-5-5v-5a2 2 0 0 1 2-2z" fill="#8fc3ef"/></svg>',   // (the mirrors: a housing in the tab's shade, its glass; garaza-klik-deli, 24. 11.)
     // (the rest of a car's mounts, 24. 12. 2026: the tab's tone on each)
     relijske_luci: (t) => '<svg viewBox="0 0 44 44"><rect x="3" y="27" width="38" height="5" rx="2.5" fill="#4a5160"/>' + [9, 22, 35].map(x => '<circle cx="' + x + '" cy="19" r="6.5" fill="#fff1c4" stroke="' + TONE[t] + '" stroke-width="2.6"/>').join('') + '</svg>',
@@ -361,7 +376,7 @@
     $('g-sub').textContent = own ? '' : rented ? tr('NAJET ZA ENO DIRKO') : locked(S.car) ? tr('V POLNI IGRI') : eur(PRICE[S.car] || 0);
     // the go button: choose this car (the player's, or rented), buy it, or it comes with the full game; the RENT A CAR maquette's car
     // can be rented for one race too (its own button before it)
-    const pb = $('g-popravi'); if (pb) { const cena = skodaJe(c) ? svcCost(c, ['body']).p : 0; pb.hidden = !skodaJe(c); if (!pb.hidden) pb.innerHTML = esc(tr('Popravi')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
+    const pb = $('g-popravi'); if (pb) { const je = skodaJe(c), cena = je && c.own ? svcCost(c, ['body']).p : 0; pb.hidden = !je && !umazanJe(c); if (!pb.hidden) pb.innerHTML = esc(tr(je ? 'Popravi' : 'Pranje')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
     const go = $('g-go'), rb = $('g-rent'), rentable = !own && !rented && !locked(S.car) && cab[1] === S.car; go.className = 'g-btn g-btn-go';
     rb.hidden = !rentable; rb.parentElement.classList.toggle('two', rentable);
     if (rentable) rb.innerHTML = esc(tr('Najemi')) + '<small>' + esc(eur(rentOf(S.car))) + '</small>';   // (two buttons: each its word over its price)
@@ -538,7 +553,7 @@
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
   const LONG_FIT = { on: true };   // (predaja 18. 12.: animacije montaže spet kot na main, z rokami; kratka (fitQuick, D 15. 12.) samo še s __garage.longFit = false)
-  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
+  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume', 'streha', 'stresna_zajemalka'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
   let pvK = null;
   function pvOn(el, v, stk) {
     const c = C(); if (!PV_EL.includes(el) || !v) { pvOff(); return; }
@@ -627,7 +642,8 @@
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
-  function popravi() { const c = C(); if (!skodaJe(c)) return; if (svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) GO().skoda(THREE, G.cur, c.skoda || null); } }
+  function popravi() { const c = C(); if (!skodaJe(c)) { if (umazanJe(c)) { pustiSkodo(c, GO().oprano(c.skoda)); save(); render(); if (G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } return; }   // (setCond: the model's dirt and scratches anew, the wash seen at once)
+    if (c.own && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
   function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {
     const c = C(); if (!c.own) return;
@@ -664,7 +680,9 @@
   function buy() {
     const id = S.car, p = PRICE[id] || 0;
     if (S.cars[id].own || !pay(p)) return;
-    S.cars[id].own = true; if (S.rent === id) S.rent = null; save(); render(); G.sfx('ping');
+    S.cars[id].own = true; if (S.rent === id) S.rent = null;
+    if (S.cars[id].skoda) { delete S.cars[id].skoda; if (GO() && G.cur && G.cur.M.id === id) GO().skoda(THREE, G.cur, null); }   // (bought: a new car, without the look of the race driven in it before)
+    save(); render(); G.sfx('ping');
     chip(tr('NOV AVTO V GARAŽI'), esc(M().name));
   }
   // RENT A CAR: the car for one race (its rent paid now; another rented before is given back), driven as it is, no service after
