@@ -4931,8 +4931,9 @@ const Render = (function () {
     if ((detailDist === Infinity && !vc) || !world || !world.cull) return;
     const cx = camera.position.x, cz = camera.position.z, ff = vc && scene.fog ? scene.fog.far + 20 : Infinity;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    if (ff < Infinity) camera.getWorldDirection(_vFw);
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
-      if (m.visible && m.userData.vb && vc && Math.sqrt(dx * dx + dz * dz) - c.r > ff) { m.visible = false; m.userData.ov = 2; offView.push(m); }   // (def.viewCull: wholly past the haze's end, as far as the camera draws)
+      if (m.visible && m.userData.vb && ff < Infinity && boxesPast(m, camera.position, _vFw, ff)) { m.visible = false; m.userData.ov = 2; offView.push(m); }   // (def.viewCull: wholly past the haze's end by the view's depth, as the haze itself is measured (not by the distance over the ground: off the picture's middle the depth is the shorter, and trees still in the haze went missing))
       else if (m.visible && m.userData.vb && (vc || !m.castShadow) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
   }
   // def.viewCull (Trebević, 23. 12. 2026: 1.8 million vertices a frame on VISOKA, nearly all of them the forest's plant chunks, more than half
@@ -4944,11 +4945,18 @@ const Render = (function () {
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow
   // copy (NIZKA) is drawn while one of them is in the sun's shadow box (init: the shadow map's show); after the frame they are shown again
   // (unviewCull), so between frames everything is as the distance alone left it
-  const _vFr = new THREE.Frustum(), _vPm = new THREE.Matrix4(), offView = [];
+  const _vFr = new THREE.Frustum(), _vPm = new THREE.Matrix4(), _vFw = new THREE.Vector3(), offView = [];
+  function worldBoxes(m) { let B = m.userData.vbw; if (!B) { m.updateWorldMatrix(true, false); B = m.userData.vbw = m.userData.vb.map(b => b.clone().applyMatrix4(m.matrixWorld)); } return B; }
   function boxesIn(m, fr) {
-    let B = m.userData.vbw; if (!B) { m.updateWorldMatrix(true, false); B = m.userData.vbw = m.userData.vb.map(b => b.clone().applyMatrix4(m.matrixWorld)); }
+    const B = worldBoxes(m);
     for (let k = 0; k < B.length; k++) if (fr.intersectsBox(B[k])) return true;
     return false;
+  }
+  // every box of the chunk deeper in the view from p along f (the camera's forward) than d: the nearest corner of each, as the haze's depth
+  function boxesPast(m, p, f, d) {
+    const B = worldBoxes(m), d0 = d + f.x * p.x + f.y * p.y + f.z * p.z;
+    for (let k = 0; k < B.length; k++) { const a = B[k].min, b = B[k].max; if (f.x * (f.x > 0 ? a.x : b.x) + f.y * (f.y > 0 ? a.y : b.y) + f.z * (f.z > 0 ? a.z : b.z) <= d0) return false; }
+    return true;
   }
   function unviewCull() { for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the
