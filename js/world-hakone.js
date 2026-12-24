@@ -225,6 +225,7 @@
     for (const s of L) { const ex = s[3] - s[0], ez = s[4] - s[1], t = clamp(((x - s[0]) * ex + (z - s[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1); b = Math.min(b, Math.hypot(s[0] + ex * t - x, s[1] + ez * t - z)); }
     return b;
   }
+  const HK_TOE = 4.5;   // how far past the track (from the road) the ground stays under a high bed: behind the wall, not seen from the road
   function hkBench(x, z, h, dd) {
     const L = HKR.cells.get(Math.floor(x / 16) * 65536 + Math.floor(z / 16)); if (!L) return h;
     let best = 1e9, y = 0, bx = x, bz = z;
@@ -234,8 +235,13 @@
     // (nothing at the barrier: the bed's height there would lift the road's verge into teeth, ~490-510 m; with room up to the track the rise starts
     // farther out, so that the ground's 5 m cells do not carry it in over the barrier; the room is the track's own distance past the barrier, so that
     // the bank beyond the track stays whole)
-    const q = vrNear(bx, bz), e = clamp(q.i >= 0 ? q.dd - 0.6 : 8.5, 4, 8.5);
-    return lerp(h, y - 0.32, (1 - sstep(2.6, 10.6, d)) * sstep(Math.max(1.2, e - 3), e, dd));
+    const q = vrNear(bx, bz), qi = q.i, qd = q.dd, e = clamp(qi >= 0 ? qd - 0.6 : 8.5, 4, 8.5);
+    const r = lerp(h, y - 0.32, (1 - sstep(2.6, 10.6, d)) * sstep(Math.max(1.2, e - 3), e, dd));
+    // (a bed high over the road and close to it, ~450-540, ~4900-5060 and ~5400-5700 m: past hkLimit's 7.1 m the ground jumped to the bed from one grid
+    // vertex to the next, a row of teeth along the road. The bank rises evenly instead, 3 in 2, up to the bed and under it; the bed's own wall
+    // (`conc`, nRailWall) stands on it)
+    if (r <= h || qi < 0 || qd > 18 || dd >= 24 || (dd > qd && d > HK_TOE)) return r;
+    const o = vrNear(x, z); return o.i < 0 ? r : Math.max(h, Math.min(r, T.hy[o.i] + 3.7 + 1.5 * Math.max(0, dd - 7.1)));
   }
 
   /* ---- the unit plants (height 1; the instances scale and tint them): 0 Japanese cedar (sugi: a straight trunk, a tall narrow crown in drooping
@@ -442,7 +448,7 @@
     const rectPush = (x, z, Lb, Wb, a) => { const e = { x, z, c: Math.cos(a), s: Math.sin(a), hl: Lb / 2 + 1.5, hw: Wb / 2 + 1.5 }, r = Math.hypot(e.hl, e.hw);
       for (let i = Math.floor((x - r) / EHC); i <= Math.floor((x + r) / EHC); i++) for (let j = Math.floor((z - r) / EHC); j <= Math.floor((z + r) / EHC); j++) { const k = i + ',' + j; let Lq = rects.get(k); if (!Lq) rects.set(k, Lq = []); Lq.push(e); } };
     const inRect = (x, z) => { const Lq = rects.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lq) return false; for (const e of Lq) { const dx = x - e.x, dz = z - e.z, u = dx * e.c + dz * e.s, v = -dx * e.s + dz * e.c; if (Math.abs(u) < e.hl && Math.abs(v) < e.hw) return true; } return false; };
-    out.marks = {}; out.bldBoxes = [];   // (where the landmarks stand, the buildings' boxes: the tests look for them)
+    out.marks = {}; out.bldBoxes = []; out.bldY = [];   // (where the landmarks stand, the buildings' boxes: the tests look for them)
 
     /* ---- the railway: its lines (HK_DATA.rail) in the game's frame, every ~3 m, the heights above the start line; where a line on the ground
        crosses the road it meets the road's own height (the level crossing at Kowakidani, eased over 45 m either side), where a bridge passes
@@ -689,15 +695,34 @@
       const WALL = [[0.92, 0.9, 0.85], [0.86, 0.82, 0.73], [0.94, 0.94, 0.92], [0.64, 0.63, 0.6], [0.4, 0.31, 0.24], [0.56, 0.46, 0.37], [0.74, 0.69, 0.6], [0.52, 0.57, 0.6]];
       const ROOF = [[0.23, 0.25, 0.29], [0.24, 0.26, 0.3], [0.37, 0.39, 0.43], [0.41, 0.31, 0.25], [0.26, 0.34, 0.47], [0.48, 0.25, 0.2], [0.3, 0.37, 0.31]];
       const CONC = [[0.88, 0.87, 0.83], [0.82, 0.79, 0.72], [0.92, 0.92, 0.9], [0.76, 0.74, 0.7], [0.86, 0.8, 0.7]], glass = [0.24, 0.29, 0.34], plinth = [0.55, 0.54, 0.52];
-      const B = D.bld;
-      for (let k = 0; k < B.length; k += 7) {
+      const B = D.bld, late = [], nB = B.length / 7;
+      // (the largest rectangle of a footprint, along its sides, clear of the barrier line by 1.2 m, of the side roads by 0.5 m, of the railway, the
+      // water and the other houses: [x, z, length, width], or null when less than a quarter of it is left. For the buildings the shift below cannot
+      // place: it asks only the road beside the footprint's middle, so on a bend a long one's corner stayed over the barrier and the whole building
+      // was left out, the biggest hotels and stations first, 24. 12. 2026)
+      const inHouse = (x, z) => { const Lq = rects.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (Lq) for (const e of Lq) { const dx = x - e.x, dz = z - e.z; if (Math.abs(dx * e.c + dz * e.s) < e.hl - 1.3 && Math.abs(-dx * e.s + dz * e.c) < e.hw - 1.3) return true; } return false; };
+      const fit = (x, z, Lb, Wb, a) => {
+        const ca = Math.cos(a), sa = Math.sin(a), nu = Math.min(48, Math.ceil(Lb / 1.2)), nv = Math.min(48, Math.ceil(Wb / 1.2)), du = Lb / nu, dv = Wb / nv, run = new Int16Array(nv + 1);
+        let best = null, area = 0;
+        for (let iu = 0; iu <= nu; iu++) {
+          for (let iv = 0; iv <= nv; iv++) { const u = iu * du - Lb / 2, v = iv * dv - Wb / 2, px = x + ca * u - sa * v, pz = z + sa * u + ca * v, q = vrNear(px, pz);
+            run[iv] = (q.i >= 0 && q.dd < 1.2) || (SC && naCesti(px, pz, 0.5)) || hkRailD(px, pz) < 3.2 || vrWater(px, pz).e > -1 || inHouse(px, pz) ? 0 : run[iv] + 1; }
+          for (let v0 = 0; v0 < nv; v0++) for (let v1 = v0, m = 1e4; v1 <= nv; v1++) { m = Math.min(m, run[v1]); if (m < 2) break; const A = (v1 - v0) * dv * (m - 1) * du; if (A > area) { area = A; best = [iu - m + 1, iu, v0, v1]; } }
+        }
+        if (!best || area < Math.max(24, Lb * Wb * 0.25)) return null;
+        const u = (best[0] + best[1]) / 2 * du - Lb / 2, v = (best[2] + best[3]) / 2 * dv - Wb / 2, l = (best[1] - best[0]) * du, w = (best[3] - best[2]) * dv;
+        return l < 4 || w < 4 ? null : [x + ca * u - sa * v, z + sa * u + ca * v, l, w];
+      };
+      for (let q = 0; q < nB + late.length; q++) {
+        const again = q >= nB, k = again ? late[q - nB] : q * 7;
         let x = B[k] / 10, z = B[k + 1] / 10, Lb = B[k + 2] / 10, Wb = B[k + 3] / 10; const a = B[k + 4] / 1000, kind = B[k + 6], hr = rng(B[k] * 31 + B[k + 1] * 17);
         let hb = B[k + 5] / 10;
         if (Lb < 2.5 || Wb < 2) continue;
         const ca = Math.cos(a), sa = Math.sin(a), corners = () => [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([u, v]) => [x + ca * u - sa * v, z + sa * u + ca * v]);
+        if (again) { const f = fit(x, z, Lb, Wb, a); if (!f) continue; [x, z, Lb, Wb] = f; }
         // off the road: the side towards the nearest road sample moved back to 1.2 m past the barrier line
         let nn = vrNear(x, z);
-        if (nn.i >= 0) {
+        if (nn.i >= 0 && !again) {
           const i = nn.i, sd = Math.sign(nn.lat) || 1, nx = T.nx[i] * sd, nz = T.nz[i] * sd, bar = (sd > 0 ? T.br[i] : T.bl[i]) + 1.2;
           let mn = 1e9; for (const [cx, cz] of corners()) mn = Math.min(mn, (cx - T.px[i]) * nx + (cz - T.pz[i]) * nz);
           if (mn < bar) {   // (cut back by up to 40 % of its depth, the rest of the way moved back: the street's front row stays, a little deeper in)
@@ -710,19 +735,28 @@
         }
         let bad = false, y0 = 1e9, y1 = -1e9;
         for (const [cx, cz] of corners().concat([[x, z]])) { const q = vrNear(cx, cz); if (q.i >= 0 && q.dd < 0.9) bad = true; const gy = vrGround(cx, cz); y0 = Math.min(y0, gy); y1 = Math.max(y1, gy); }
-        if (bad || vrWater(x, z).e > -1) continue;
+        if (bad || vrWater(x, z).e > -1) { if (!again) late.push(k); continue; }
         if (SC) { const nu = Math.max(2, Math.ceil(Lb / 2.5)), nv = Math.max(2, Math.ceil(Wb / 2.5)); let on = false;   // (none on a side road: a house moved back off the main road onto one, or one that comes within 0.5 m of its strip, is dropped)
           for (let iu = 0; iu <= nu && !on; iu++) for (let iv = 0; iv <= nv && !on; iv++) { const u = (iu / nu - 0.5) * Lb, v = (iv / nv - 0.5) * Wb; on = naCesti(x + ca * u - sa * v, z + sa * u + ca * v, 0.5); }
-          if (on) continue; }
+          if (on) { if (!again) late.push(k); continue; } }
         let ang = a; if (Lb < Wb) { const t = Lb; Lb = Wb; Wb = t; ang += Math.PI / 2; }   // (cut back across its length: the long side is the other one now)
         const ca2 = Math.cos(ang), sa2 = Math.sin(ang);
         const g = scen.get(x, z); nBld++; rectPush(x, z, Lb, Wb, ang); CR.block(x, z, Lb, Wb, ang); out.bldBoxes.push([x, z, Lb, Wb, ang]);
         { const key = Math.floor(x / 20) * 65536 + Math.floor(z / 20); bldAt.set(key, (bldAt.get(key) || 0) + 1); }
-        const fy = y0 - 0.5, up = y1 - y0;   // (the plinth from the lowest ground; the building stands on the highest corner less a little: on a slope its low side shows its concrete base)
-        const yb = y1 - Math.min(up, 0.6) * 0.5;
+        const fy = y0 - 0.5, up = y1 - y0;   // (the plinth from the lowest ground up to the floor)
+        // the floor and the roof on a slope: OpenStreetMap's height is measured from the lowest ground beside a building (its `ele` lies there: -0.2 to -1.2 m
+        // from the lowest corner, but 12.6 m under the highest one on the steep ground, 3033 buildings against GSI's heights). So the roof is that high over
+        // the lowest corner (2.9 m over the highest one at least): the storeys of a hotel or of another big high building go down the slope to its low side, a
+        // small house stands as low as its roof lets it. (Before: the whole building on its highest corner, too high by the slope, up to 20 m of bare concrete
+        // under it, 24. 12. 2026)
+        const hf = kind === 0 ? (hb > 2 ? Math.max(1, Math.min(3, Math.round(hb / 3.1))) : (hr() < 0.7 ? 2 : 1)) : 0, hu = kind === 1 ? (hb > 2 ? hb : 9 + hr() * 9) : hf * 2.9 + 0.3;
+        const top = Math.max(y0 + (hb > 2 ? hb : hu), y1 + 2.9), blk = kind === 1 || (kind === 0 && Lb * Wb > 160 && top - y0 > 11);
+        let yb = y1 - Math.min(up, 0.6) * 0.5;
+        if (up > 1.2) { if (blk) yb = y0 + 0.2; else if (kind === 0) yb = Math.max(y0 + 0.2, Math.min(yb, top - hu)); }
+        out.bldY.push([y0, y1, yb, blk ? 1 : 0, kind]);
         if (up > 0.25) box(g, x, fy, z, Lb, yb - fy + 0.05, Wb, ang, plinth, null, true);
-        if (kind === 1) {   // a hotel or a big building
-          const hh = hb > 2 ? hb : 9 + hr() * 9, fl = Math.max(1, Math.round(hh / 3.3)), col = CONC[Math.floor(hr() * CONC.length)];
+        if (blk) {   // a hotel or a big building
+          const hh = up > 1.2 || kind === 0 ? top - yb : hu, fl = Math.max(1, Math.round(hh / 3.3)), col = CONC[Math.floor(hr() * CONC.length)];
           if (hh < 13 && Lb < 46 && hr() < 0.45) {   // an old inn: a timber and plaster block under a big hipped roof of dark tiles
             box(g, x, yb, z, Lb, hh - 2.2, Wb, ang, hr() < 0.5 ? [0.9, 0.88, 0.82] : [0.46, 0.36, 0.28], null, true);
             for (let f = 0; f < Math.max(1, fl - 1); f++) box(g, x, yb + 1.1 + f * 3.3, z, Lb + 0.06, 1.1, Wb + 0.06, ang, glass, null, true);
@@ -750,7 +784,7 @@
           const hh = Math.max(2.4, Math.min(hb > 2 ? hb : 2.8, 4.5));
           box(g, x, yb, z, Lb, hh, Wb, ang, hr() < 0.5 ? [0.62, 0.64, 0.66] : [0.5, 0.42, 0.34], hr() < 0.5 ? [0.45, 0.47, 0.5] : [0.52, 0.28, 0.22], true);
         } else {   // a house
-          const fl = hb > 2 ? Math.max(1, Math.min(3, Math.round(hb / 3.1))) : (hr() < 0.7 ? 2 : 1), hh = fl * 2.9 + 0.3, wall = vary(WALL[Math.floor(hr() * WALL.length)], hr, 0.06), roof = ROOF[Math.floor(hr() * ROOF.length)];
+          const fl = hf, hh = hu, wall = vary(WALL[Math.floor(hr() * WALL.length)], hr, 0.06), roof = ROOF[Math.floor(hr() * ROOF.length)];
           const flat = Lb * Wb > 240 || hr() < 0.07;
           box(g, x, yb, z, Lb, hh, Wb, ang, wall, flat ? [0.56, 0.56, 0.55] : null, true);
           if (fl >= 2 && !flat && hr() < 0.55) box(g, x, yb + 2.85, z, Lb + 0.7, 0.18, Wb + 0.7, ang, [roof[0] * 0.9, roof[1] * 0.9, roof[2] * 0.9], null);   // (the eave of the ground floor's roof)
@@ -842,14 +876,14 @@
             const cb = [balD, bal, bal, balD], prof = (p, n) => { const e = [-1, 1].map(sd => { let o = 2.3; if (p.dd < 7) while (o > 1.05) { const q = vrNear(p.x + n[0] * o * sd, p.z + n[1] * o * sd); if (q.i < 0 || q.dd >= 0.35) break; o -= 0.25; } return o; }), y = (o) => o > 1.6 ? -0.786 * (o - 1.6) : 0;
               return [[-e[0], y(e[0])], [-Math.min(1.6, e[0]), 0], [Math.min(1.6, e[1]), 0], [e[1], y(e[1])]]; }, sa = prof(a, na), sb = prof(b, nb);
             for (let j = 0; j < 3; j++) g.quadUp(Pm(a, sa[j][0], sa[j][1]), Pm(a, sa[j + 1][0], sa[j + 1][1]), Pm(b, sb[j + 1][0], sb[j + 1][1]), Pm(b, sb[j][0], sb[j][1]), [cb[j], cb[j + 1], cb[j + 1], cb[j]]);
-            if (Math.min(a.dd, b.dd) < 12) for (const j of [0, 3]) {
+            if (Math.min(a.dd, b.dd) < 18) for (const j of [0, 3]) {   // (as far as the even bank of hkBench)
               const A = Pm(a, sa[j][0], sa[j][1]), B = Pm(b, sb[j][0], sb[j][1]), ga = vrGround(A[0], A[2]), gb = vrGround(B[0], B[2]); if (ga > A[1] - 0.25 && gb > B[1] - 0.25) continue;
               g.quadO(A, B, [B[0], Math.min(B[1], gb) - 0.3, B[2]], [A[0], Math.min(A[1], ga) - 0.3, A[2]], conc, inn); nRailWall += l;
             }
-            // (the wall's end where the bed stops: a bridge, the verge of the road)
+            // (the wall's end where the bed stops: a bridge, the verge of the road, the end of a siding)
             const bed = (c, d) => !!d && c.g === 0 && Math.min(c.dd, d.dd) >= 0.3;
-            for (const [P, sP, open, o] of [[a, sa, k > 0 && q[k - 1].g !== 2 && !bed(q[k - 1], a), b], [b, sb, k + 2 < q.length && b.g !== 2 && !bed(b, q[k + 2]), a]]) {
-              if (!open || P.dd > 12) continue; const A = Pm(P, sP[0][0], sP[0][1]), B = Pm(P, sP[3][0], sP[3][1]), C = Pm(P, sP[1][0], 0), E = Pm(P, sP[2][0], 0), ga = vrGround(A[0], A[2]), gb = vrGround(B[0], B[2]);
+            for (const [P, sP, open, o] of [[a, sa, k === 0 || (q[k - 1].g !== 2 && !bed(q[k - 1], a)), b], [b, sb, b.g !== 2 && (k + 2 === q.length || !bed(b, q[k + 2])), a]]) {
+              if (!open || P.dd > 18) continue; const A = Pm(P, sP[0][0], sP[0][1]), B = Pm(P, sP[3][0], sP[3][1]), C = Pm(P, sP[1][0], 0), E = Pm(P, sP[2][0], 0), ga = vrGround(A[0], A[2]), gb = vrGround(B[0], B[2]);
               if (Math.min(ga - A[1], gb - B[1]) > -0.25) continue;
               g.quadO(A, B, [B[0], Math.min(B[1], gb) - 0.3, B[2]], [A[0], Math.min(A[1], ga) - 0.3, A[2]], conc, [o.x, A[1] - 0.5, o.z]); g.quadO(A, C, E, B, conc, [o.x, A[1] - 0.5, o.z]);
             }
