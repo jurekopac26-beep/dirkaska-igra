@@ -83,7 +83,7 @@ try {
     st0.strat && st0.plans.every(p => /^[SMH]{2,3}@\d+(,\d+)?$/.test(p)) && st0.told.length === 1 && lt.head === 'Postanki · gume' && lt.cells.length === st0.plans.length + 1 && lt.cells.every((t, i) => okCell(t, lt.chips[i])) && lt.cells.some(t => /^[12] · /.test(t)) && lt.key === 'Gume: S mehke, M srednje, H trde, W dežne.',
     JSON.stringify({ st0, cells: lt.cells, head: lt.head, key: lt.key }));
   const rec1 = await page.evaluate(() => (JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {})['toskana@cs'] || null);
-  T.check('to the line: the lap record counts, the best race time and place only for a race of the usual length', rec1 && rec1.bestLap > 0 && (rec0 ? rec1.bestRace === rec0.bestRace : !rec1.bestRace) && (rec0 ? rec1.bestPos === rec0.bestPos : !rec1.bestPos), JSON.stringify({ rec0, rec1 }));
+  T.check('to the line: the lap record counts, the best place too, the best race time only for a race of the usual length', rec1 && rec1.bestLap > 0 && (rec0 ? rec1.bestRace === rec0.bestRace : !rec1.bestRace) && rec1.bestPos > 0 && (!rec0 || !rec0.bestPos || rec1.bestPos <= rec0.bestPos), JSON.stringify({ rec0, rec1 }));
 
   // 5. the title after it: the usual light again (the chosen time of day)
   await page.evaluate(() => window.__game.onAction('to-title')); await frames(3);
