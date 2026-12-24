@@ -7471,6 +7471,7 @@ const Garage3D = (function () {
   // the bonnet a plain engine: boxes in one mesh each, gone when the last panel shuts.
   const stareOn = (cv) => typeof GarStare !== 'undefined' && !!(cv && cv.M && GarStare.SPEC[cv.M.id]);
   function stareVd(cv, name) { const G = cv && cv.v && cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || U.kit || G.index || typeof GarStare === 'undefined' || !cv.M || !GarStare.SPEC[cv.M.id]) return null;
+    if (name === 'hood' && cv.v.parts && cv.v.parts.hood && !cv.v.parts.hood.visible) return null;   // (the bonnet lost in the race: nothing to open, as loftBonnet)
     winOf(cv); const R = U.__vd && U.__vd[name]; return R && R.stara ? R : null; }
   function stareLid(cv, L, R, name) {
     const b = cv.v.body, G = b.geometry, U = G.userData, ST = U.__st || (U.__st = { open: new Set(), g: null, mat: null, mi: null, m: {} }), set = L.set, hood = name === 'hood', k = hood ? 'bay' : 'cab';
@@ -7486,8 +7487,14 @@ const Garage3D = (function () {
       if (ST.m[k] && !others) { ST.g.remove(ST.m[k]); ST.m[k].geometry.dispose(); delete ST.m[k]; }
       if (!ST.open.size && ST.g) { if (ST.g.parent) ST.g.parent.remove(ST.g); for (const n in ST.m) ST.m[n].geometry.dispose(); ST.mat.dispose(); ST.mi.dispose();
         const cm = U.__cut && U.__cut.mesh; if (cm && cm.userData.stL) { cm.remove(cm.userData.stL); cm.userData.stL = null; } ST.g = null; ST.m = {}; } shadowDirty = 2; };
-    L.set = (th) => { set(th); if (th > 0) { ST.open.add(name); show(); } };
-    L.close = () => { set(0); hide(); }; L.drop = hide;
+    // (the race's panel over the bonnet and its under-part turn with it, as loftBonnet's: else the panel stayed over the open bay)
+    const pan = (th) => { const v = cv.v; for (const o of [v.parts && v.parts.hood, v.under && v.under.hood]) { if (!o || !o.isObject3D) continue;
+      if (th > 0) { const g = o.parent; g.updateMatrixWorld(true); b.updateMatrixWorld(true); const Gp = b.matrixWorld.clone().invert().multiply(g.matrixWorld), [xa, , , hy] = R.box;
+        const Lb = new THREE.Matrix4().makeTranslation(xa, hy, 0).multiply(new THREE.Matrix4().makeRotationZ(th)).multiply(new THREE.Matrix4().makeTranslation(-xa, -hy, 0));
+        o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixAutoUpdate = false; o.matrix.premultiply(Gp.clone().invert().multiply(Lb).multiply(Gp)); o.matrixWorldNeedsUpdate = true; }
+      else if (!o.matrixAutoUpdate) { o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixWorldNeedsUpdate = true; } } };
+    L.set = (th) => { set(th); if (hood) pan(th); if (th > 0) { ST.open.add(name); show(); } };
+    L.close = () => { set(0); if (hood) pan(0); hide(); }; L.drop = hide;
     if (hood) { const [xa, xb, , hy, zh] = R.box, at = (x, y, z) => { const t = L.th * (L.akuK || 1), dx = x - xa, dy = y - hy; return new V3(xa + dx * Math.cos(t) - dy * Math.sin(t), hy + dx * Math.sin(t) + dy * Math.cos(t), z); };
       Object.assign(L, { old: true, sd: 1, hx: xa, fx: xb, z: zh, yb: hy - 0.45, ye: hy, rm: xb - xa, Mb: new THREE.Matrix4(), loc: (x, y, z) => new V3(x, y, z), bay: (W) => new V3((xa + xb) / 2, hy - 0.28, 0).applyMatrix4(W), edge: (zq) => at(xb, hy, zq), lid: (P) => at(P[0], P[1], P[2]) }); }
     return L;

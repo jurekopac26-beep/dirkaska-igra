@@ -13,9 +13,9 @@
     kaze:   { door: { r: [-0.30, 0.98, 0.25, 0.76], zm: 0.62, zin: 0.74 }, hood: {} },
     rally:  { door: { r: [-0.10, 0.75, 0.25, 0.82], zm: 0.62, zin: 0.76 }, hood: {} },
     muscle: { door: { r: [-0.12, 0.86, 0.25, 0.86], zm: 0.62, zin: 0.72 }, hood: {} },
-    ev:     { door: { r: [-0.30, 1.05, 0.25, 0.73], zm: 0.60, zin: 0.78 }, hood: { el: true } },
-    truck:  { door: { r: [-0.80, 1.02, 0.45, 1.20], zm: 0.80, zin: 0.84 }, hood: {} },
-    lm:     { door: { r: [-0.45, 0.80, 0.70, 1.08], zm: 0.20, zin: 0.40, nz: 0.25, cb: 0.50, hr: 0.14, cz: 0.30, nw: 1 }, hood: null },   // (pokrov motorja ima že: LID_OLD.lm)
+    ev:     { door: { r: [-0.30, 1.05, 0.25, 0.73], zm: 0.60, zin: 0.78 }, hood: null },   // (ev, truck: pokrov odpre loftBonnet v js/garage3d.js, kot zgrajen v v.loft)
+    truck:  { door: { r: [-0.80, 1.02, 0.45, 1.20], zm: 0.80, zin: 0.84 }, hood: null },
+    lm:     { door: { r: [-0.45, 0.80, 0.70, 1.08], zm: 0.20, zin: 0.40, nz: 0.25, cb: 0.50, hr: 0.05, cz: 0.30, nw: 1 }, hood: null },   // (pokrov motorja ima že: LID_OLD.lm)
     formula: { door: null, hood: null },   // (brez vrat; obloga motorja: LID_OLD.formula v js/garage3d.js)
   };
   const polyOf = (p, t) => { const o = t * 9; return [[p[o], p[o + 1], p[o + 2], 1, 0, 0], [p[o + 3], p[o + 4], p[o + 5], 0, 1, 0], [p[o + 6], p[o + 7], p[o + 8], 0, 0, 1]]; };
@@ -83,7 +83,7 @@
     for (const s of [-1, 1]) { const zc = s * z * 0.5, w = Math.min(0.26, z * 0.42);
       L.push([a + 0.02, a + 0.56, fl, st, zc - w, zc + w, C_SED]); L.push([a - 0.12, a + 0.04, st - 0.04, yb + nh, zc - w, zc + w, C_SED]); L.push([a - 0.1, a + 0.02, yb + nh, yb + hr, zc - w * 0.6, zc + w * 0.6, C_SED]); }
     L.push([b - 0.2, b + 0.1, st + 0.1, yb - 0.02, -z, z, C_ARM]); L.push([-0.1 + (a + b) / 2, b - 0.2, fl, st - 0.05, -0.09, 0.09, C_ARM]);   // (armatura, sredinska konzola)
-    { const wx = b - 0.36, wy = yb - 0.02, wz = -z * 0.5, r = 0.15; L.push([wx, b - 0.2, wy - 0.025, wy + 0.025, wz - 0.025, wz + 0.025, C_VOL]);
+    { const wx = b - 0.36, wy = yb - (hr < 0.1 ? 0.1 : 0.02), wz = -z * 0.5, r = 0.15; L.push([wx, b - 0.2, wy - 0.025, wy + 0.025, wz - 0.025, wz + 0.025, C_VOL]);
       for (let k = 0; k < 12; k++) { const f = k * Math.PI / 6, y = wy + r * Math.sin(f), q = wz + r * Math.cos(f); L.push([wx - 0.02, wx + 0.02, y - 0.03, y + 0.03, q - 0.03, q + 0.03, C_VOL]); } }
     return L;
   }
@@ -107,6 +107,7 @@
     if (H && x >= H[0] - 0.02 && x <= H[1] + 0.02 && Math.abs(z) <= H[4] + 0.02 && y >= H[2] - 0.06) return 'hood';
     if (D && x >= D.r[0] && x <= D.r[1] + 0.13 && y >= D.r[2] && Math.abs(z) >= D.zm - 0.04) { const n = z < 0 ? 'doorL' : 'doorR'; return vd[n] ? n : null; }
     return null; }
-  function popis(id) { const S = SPEC[id]; return S ? { vrata: !!S.door, pokrov: !!S.hood || id === 'lm' || id === 'formula', kako: S.hood ? 'izrez' : 'pokrov motorja zadaj' } : null; }
+  const DRUGJE = { ev: 'loft', truck: 'loft', lm: 'pokrov motorja zadaj', formula: 'pokrov motorja zadaj' };   // (pokrov, ki ga odpre js/garage3d.js: loftBonnet, LID_OLD)
+  function popis(id) { const S = SPEC[id]; return S ? { vrata: !!S.door, pokrov: !!S.hood || !!DRUGJE[id], kako: S.hood ? 'izrez' : DRUGJE[id] } : null; }
   return { SPEC, build, glass, boxes, cabin, bay, at, popis };
 });

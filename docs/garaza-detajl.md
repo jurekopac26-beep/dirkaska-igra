@@ -101,14 +101,14 @@ Karoserije iz enega kosa (`[stara]` v spodnji tabeli, ki je izpis preizkusa in o
 
 | Vozilo | Vrata | Pokrov | Šipe |
 |---|---|---|---|
-| kaze, rally, muscle, truck | leva in desna (izrez, notranjost) | pokrov motorja spredaj (izrez, motor) | šipi vrat se spustita |
-| ev | leva in desna (izrez, notranjost) | sprednji pokrov (izrez, korito) | šipi vrat se spustita |
+| kaze, rally, muscle | leva in desna (izrez, notranjost) | pokrov motorja spredaj (izrez, motor) | šipi vrat se spustita |
+| ev, truck | leva in desna (izrez, notranjost) | sprednji pokrov, zgrajen posebej (`loftBonnet`, brez izreza) | šipi vrat se spustita |
 | lm | boka kupole (izrez, približek) | pokrov motorja zadaj (kot prej) | šipi vrat se spustita |
 | formula | nima vrat | obloga motorja se dvigne | nima stranskih šip |
 | vortex, pico, strega, p206 | v garaži se rišejo s kitom: vrata delujejo že prej | pokrov deluje že prej | po zgornji tabeli |
 | kamen | vrata zaboja ostanejo `[ne]` (zadnja stena je del razpona lupine) | – | – |
 
-Klici risanja z vsem odprtim (kader avta): +5 do +6 pri petih, +9 pri formuli, +29 pri lm (večino doda že prej dvignjeni pokrov z motorjem). Preizkusa: `tests/garage-odpiranje-stare.test.js`, `tests/browser/garage-odpiranje-stare.test.mjs`.
+Klici risanja z vsem odprtim (kader avta): +6 pri kaze, rally in muscle, okoli +36 pri ev in +59 pri truck (večino doda zgrajeni motorni prostor), +9 pri formuli, +29 pri lm (večino doda že prej dvignjeni pokrov z motorjem). V dirki izgubljen pokrov se ne odpre (tako kot `loftBonnet`), vrata teh vozil se v dirki ne odtrgajo; pri umazanem ali poškodovanem avtu se plošča iz dirke odpre skupaj s pokrovom. Preizkusa: `tests/garage-odpiranje-stare.test.js`, `tests/browser/garage-odpiranje-stare.test.mjs`.
 
 ![kaze](slike/vrata-stare-2412/kaze.webp) ![rally](slike/vrata-stare-2412/rally.webp) ![muscle](slike/vrata-stare-2412/muscle.webp) ![ev](slike/vrata-stare-2412/ev.webp) ![truck](slike/vrata-stare-2412/truck.webp) ![lm](slike/vrata-stare-2412/lm.webp) ![formula](slike/vrata-stare-2412/formula.webp)
 

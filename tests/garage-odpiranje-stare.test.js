@@ -1,6 +1,7 @@
 // Garaža: vrata, pokrov motorja in šipe vrat pri starih karoserijah brez kita (js/garage-odpiranje-stare.js, 24. 12. 2026;
 // docs/garaza-detajl.md, »Stare karoserije brez kita«). Brez brskalnika:
-//  1. popis: pet vozil z vrati in pokrovom iz izreza (kaze, rally, muscle, ev, truck), prototip (lm: boka kupole, pokrov motorja kot
+//  1. popis: pet vozil z vrati iz izreza (kaze, rally, muscle, ev, truck); pokrov iz izreza imajo kaze, rally in muscle, ev in truck
+//     svojega (loftBonnet, zato tu nimata okvirja pokrova: sicer bi imela dva); prototip (lm: boka kupole, pokrov motorja kot
 //     prej), enosed (formula: brez vrat, samo obloga motorja)
 //  2. notranjost samo za garažo (tla, sedeža, armatura, volan): kvadri znotraj karoserije, barve nikoli črne; motorni prostor v okviru pokrova
 //  3. kam sodi klik (at): točka na boku v območju vrat so vrata tiste strani, točka v okviru pokrova je pokrov
@@ -20,7 +21,8 @@ const Z_VRATI = ['kaze', 'rally', 'muscle', 'ev', 'truck'];
 
 // 1. popis
 check('popis: sedem starih karoserij', Object.keys(S.SPEC).sort().join() === ['ev', 'formula', 'kaze', 'lm', 'muscle', 'rally', 'truck'].join(), Object.keys(S.SPEC).join());
-for (const id of Z_VRATI) { const P = S.popis(id); check(`${id}: vrata in pokrov iz izreza`, P.vrata === true && P.pokrov === true && P.kako === 'izrez', JSON.stringify(P)); }
+for (const id of Z_VRATI) { const P = S.popis(id); const loft = id === 'ev' || id === 'truck';
+  check(`${id}: vrata iz izreza, pokrov ${loft ? 'samo svoj (loftBonnet)' : 'iz izreza'}`, P.vrata === true && P.pokrov === true && P.kako === (loft ? 'loft' : 'izrez') && !!S.SPEC[id].hood === !loft, JSON.stringify(P)); }
 check('lm: vrata sta boka kupole, pokrov motorja zadaj', S.popis('lm').vrata === true && S.popis('lm').pokrov === true && !S.SPEC.lm.hood, JSON.stringify(S.popis('lm')));
 check('formula: brez vrat, samo obloga motorja', S.popis('formula').vrata === false && S.popis('formula').pokrov === true && S.cabin('formula') == null, JSON.stringify(S.popis('formula')));
 check('peterice z drugo notranjostjo tu ni', !['nosorogmt', 'slonmt', 'los4x4', 'mrozdirka', 'mamut'].some(id => S.SPEC[id]));
@@ -50,7 +52,8 @@ for (const id of Z_VRATI.concat('lm')) {
   for (const f of ['index.html', 'js/game.js', 'js/render.js']) check(`${f}: datoteke ne omenja`, !/garage-odpiranje-stare|GarStare/.test(read(f)));
   const g = read('js/garage3d.js');
   for (const [ime, re] of [['winOf zgradi izrez', /GarStare\.build\(cv\.M\.id, U, p, \{/], ['hinged: stara vrata in pokrov', /return st \? stareLid\(cv, L, st, name\) : L;/], ['klik: partGuess', /GarStare\.at\(cv\.M\.id, U, q\.x, q\.y, q\.z\)/],
-    ['notranjost in motor samo ob odprtju', /GarStare\.cabin\(/], ['obloga formule', /LID_OLD\.formula\.is = /], ['brez GarStare garaža dela naprej', /typeof GarStare !== 'undefined'/]])
+    ['notranjost in motor samo ob odprtju', /GarStare\.cabin\(/], ['obloga formule', /LID_OLD\.formula\.is = /], ['v dirki izgubljen pokrov se ne odpre', /name === 'hood' && cv\.v\.parts && cv\.v\.parts\.hood && !cv\.v\.parts\.hood\.visible\) return null;/],
+    ['plošča iz dirke gre s pokrovom', /if \(hood\) pan\(th\);/], ['brez GarStare garaža dela naprej', /typeof GarStare !== 'undefined'/]])
     check(`js/garage3d.js: ${ime}`, re.test(g)); }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
