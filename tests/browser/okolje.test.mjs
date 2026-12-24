@@ -96,7 +96,10 @@ async function speech() {
     return { herd: ahead[0], from: Math.round(P.q.s), steps: k, n0: SfxOkolje.levels().n }; });
   const H = []; if (h0) for (let k = 0; k < 14; k++) H.push(await frame(0.4));
   const hl = H.length ? H[H.length - 1].L.n : {};
-  T.check('Spa: the cows\' bells as the car passes a herd', !!h0 && H.some(x => x.L.herd) && hl.herds > h0.n0.herds && hl.strikes > h0.n0.strikes, JSON.stringify({ h0, at: H.map(x => [x.s, x.L.herd ? 1 : 0]), n: hl }));
+  const bare = await page.evaluate(() => World.noAnimals(window.__game.race.track.def));   // (a circuit without animals: the user's choice of 24. 11. 2026, docs/ptice.md)
+  const cows = JSON.stringify({ h0, at: H.map(x => [x.s, x.L.herd ? 1 : 0]), n: hl });
+  if (bare) T.check('Spa, a circuit without animals: no herd by the road, so no cows\' bells', !h0 && !H.length, cows);
+  else T.check('Spa: the cows\' bells as the car passes a herd', !!h0 && H.some(x => x.L.herd) && hl.herds > h0.n0.herds && hl.strikes > h0.n0.strikes, cows);
 
   // Marrakesh: its traffic, its pigeons (now and then: the test's chance)
   await startTrack(page, 'marrakesh');
@@ -149,7 +152,9 @@ try {
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
   // (Arifjan and Khubayb ar Rim, zbirna proge-15 B: the desert, no trees (under 0.35 of a wood), no water, no village, no wind (0), not in GEO:
   // the same, their own follow-up)
-  const BARE = ['ghoufi', 'longyearbyen', 'krasnahorka', 'arifjan', 'khubayb'];
+  // (Kildare since its third phase, docs/proge/kildare.md: wild animals only, so no herds, and no def.stands, so no crowd's announcer; no
+  // water, wood or village by the road either)
+  const BARE = ['ghoufi', 'longyearbyen', 'krasnahorka', 'kildare', 'arifjan', 'khubayb'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
   const frozen = await page.evaluate(() => Core.TRACKS.filter(d => d.test || SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]));
   T.check('the test tracks (and the roads counted with them): no zones', frozen.length >= 12 && frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
@@ -162,7 +167,8 @@ try {
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
-  T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
+  const no = await page.evaluate(() => Object.fromEntries(['spa', 'rbring'].map(id => [id, World.noAnimals(Core.TRACKS.find(d => d.id === id))])));
+  T.check('Spa: the announcer by the stands; the cows by the road at Spa and Styria, none where the circuit is without animals', has('spa', 'razglas') && (no.spa ? !has('spa', 'krave') : cnt('spa', 'krave') >= 3) && has('rbring', 'krave') !== no.rbring, JSON.stringify(no) + ' ' + sets);
   T.check('Ngorongoro: its own herds by the road (js/world-ngorongoro.js ngLife): the gnus, the zebras, the buffalo, the crowned cranes', cnt('ngorongoro', 'gnuji') >= 2 && cnt('ngorongoro', 'zebre') >= 2 && has('ngorongoro', 'bivoli') && has('ngorongoro', 'žerjavi'), JSON.stringify(Z.ngorongoro && Z.ngorongoro.rows.filter(r => /gnuji|zebre|bivoli|žerjavi/.test(r[2]))));
   T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);

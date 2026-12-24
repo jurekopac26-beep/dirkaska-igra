@@ -25,12 +25,13 @@ try {
     const D = window.HK_DATA, base = W.stats.base, rs = [];
     for (const r of D.rail) { const p = r.p, n = p.length / 3; for (let k = 0; k + 1 < n; k++) if (r.g[k] !== 2) rs.push([p[k * 3] / 10, p[k * 3 + 1] / 10, p[k * 3 + 3] / 10, p[k * 3 + 4] / 10]); }
     const railD = (x, z) => { let b = 1e9; for (const s of rs) { if (x < Math.min(s[0], s[2]) - 5 || x > Math.max(s[0], s[2]) + 5 || z < Math.min(s[1], s[3]) - 5 || z > Math.max(s[1], s[3]) + 5) continue; const ex = s[2] - s[0], ez = s[3] - s[1], t = Math.max(0, Math.min(1, ((x - s[0]) * ex + (z - s[1]) * ez) / (ex * ex + ez * ez || 1))); b = Math.min(b, Math.hypot(s[0] + ex * t - x, s[1] + ez * t - z)); } return b; };
-    // the lines' ends: each either at another line, in a tunnel, or finished by a stop or a portal (W.marks.railEnds)
-    let open = 0; const ends = W.marks.railEnds || [];
-    for (const [li, r] of D.rail.entries()) { const p = r.p, n = p.length / 3;
-      for (const k of [0, n - 1]) { const x = p[k * 3] / 10, z = p[k * 3 + 1] / 10, g = r.g[k ? n - 2 : 0]; if (g === 2) continue;
-        const joined = D.rail.some((r2, lj) => lj !== li && (() => { const q = r2.p; for (let j = 0; j + 1 < q.length / 3; j++) { const ax = q[j * 3] / 10, az = q[j * 3 + 1] / 10, bx = q[j * 3 + 3] / 10, bz = q[j * 3 + 4] / 10, ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(ax + ex * t - x, az + ez * t - z) < 4) return true; } return false; })());
-        if (!joined && !ends.some(e => Math.hypot(e[0] - x, e[1] - z) < 3)) open++; } }
+    // the lines' ends: each either at another line, in a tunnel, or finished by a stop or a portal (W.marks.railEnds); the lines as the game lays them (W.railLines)
+    let open = 0; const ends = W.marks.railEnds || [], L = W.railLines;
+    const onLine = (q, x, z) => { for (let j = 0; j + 1 < q.length; j++) { const a = q[j], ex = q[j + 1].x - a.x, ez = q[j + 1].z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(a.x + ex * t - x, a.z + ez * t - z) < 4) return true; } return false; };
+    for (const [li, r] of D.rail.entries()) for (const e of [0, 1]) {
+      const q = L[li], p = q[e ? q.length - 1 : 0]; if (r.g[e ? r.g.length - 1 : 0] === 2) continue;
+      if (!L.some((o, lj) => lj !== li && onLine(o, p.x, p.z)) && !ends.some(w => Math.hypot(w[0] - p.x, w[1] - p.z) < 3)) open++;
+    }
     // the plants (the trees of the forest and the sasa): within 64 m of the road's centre line, past the barrier line (those taken out for the
     // life in the woods' glades, World.life: scaled to nothing, counted apart)
     let plants = 0, far = 0, onRoad = 0, cut = 0, onRail = 0; const badF = [], badR = [], badB = [];
@@ -62,13 +63,23 @@ try {
     if (dy) for (let o = -50; o <= 250 && !bridge; o += 2) { const i = Tr.idx(at(dy.d + o)); ray.set(new THREE.Vector3(Tr.px[i], Tr.hy[i] + 40, Tr.pz[i]), new THREE.Vector3(0, -1, 0));
       const h = ray.intersectObject(W.root, true).find(q => q.object.isMesh && q.point.y > Tr.hy[i] + 1.5 && q.object.name !== 'hkFar' && q.object.name !== 'hkFuji'); if (h) bridge = { d: Math.round(o + dy.d), clear: +(h.point.y - Tr.hy[i]).toFixed(1) }; }
     let fuji = null, farTris = 0, farN = 0; W.root.traverse(o => { if (o.name === 'hkFuji') fuji = o; if (o.name === 'hkFar') { farTris += o.geometry.index.count / 3; farN++; } });
+    // the hairpins (17.78-19.95 km): the ground from the middle to the barrier, every 2 m on both sides, over the road's height (an upper leg's
+    // bank spilled up to 9 m over the verge and the white line, 23. 12. 2026)
+    let hpV = -9, hpR = -9; const hpBad = [];
+    for (let d = 17780; d <= 19950; d += 2) { const i = Tr.idx(at(d));
+      for (const sd of [-1, 1]) { const bar = sd > 0 ? Tr.br[i] : Tr.bl[i], w = Tr.wAt(i); let m = -9;
+        for (let o = 0; o <= bar; o += 0.25) { const h = A.vrGround(Tr.px[i] + Tr.nx[i] * sd * o, Tr.pz[i] + Tr.nz[i] * sd * o) - Tr.hy[i]; m = Math.max(m, h); if (o <= w) hpR = Math.max(hpR, h); }
+        hpV = Math.max(hpV, m); if (m > 0.3 && hpBad.length < 4) hpBad.push([d, sd, +m.toFixed(2)]); } }
     // the small things and the signals' posts off the asphalt, each signal's head over it (js/world-hakone-okolica.js, its out.okolica.at)
     const things = W.okolica;
     let thOn = 0, hdOff = 0, sig = 0; const thBad = [];
     for (const [k, x, z, hx, hz] of (things && things.at) || []) { const n = A.vrNear(x, z);
       if (n.d < Tr.wAt(n.i) + 0.5) { thOn++; if (thBad.length < 4) thBad.push([k, +n.lat.toFixed(1)]); }
       if (k === 'signal') { sig++; const h = A.vrNear(hx, hz); if (h.d > Tr.wAt(h.i) - 1 || h.d < 1 || h.lat * n.lat < 0) hdOff++; } }
-    return { S, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, tiles, tileFar, dK, dH, water, bridge,
+    // the railway beside the road at Sokokura and from 26.29 km past the start line: the ground over a track (not at the level crossing)
+    let over = -9; for (const q of W.railLines) for (const o of q) { const m = o.i * Tr.ds - Tr.startS; if (o.g !== 0 || o.dd > 20 || !((m > 7480 && m < 7760) || m > 26290 || m < 60) || Math.hypot(o.x - cr[0], o.z - cr[1]) < 24) continue;
+      over = Math.max(over, A.vrGround(o.x, o.z) - o.y); }
+    return { S, over, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, tiles, tileFar, dK, dH, water, bridge,
       fuji: fuji ? { depthTest: fuji.material.depthTest, ro: fuji.renderOrder, tris: fuji.geometry.index.count / 3, culled: fuji.frustumCulled } : null, farTris, farN };
   });
   const S = r.S;
@@ -79,9 +90,13 @@ try {
     `${S.trees} + ${S.fill} trees (${S.cedars} cedars), ${S.sasa} sasa, ${r.plants} drawn (${r.cut} taken out for the glades, ${r.thin} left out by the road's thinning, W.thinned); ${r.far} beyond 64 m ${JSON.stringify(r.badF)}, ${r.onRoad} on the road ${JSON.stringify(r.badR)}, ${r.onRail} on the railway ${JSON.stringify(r.badB)}`);
   T.check('the mountain railway: ~5.8 km of it (all its data, out to ~170 m from the road), the one level crossing, within 300 m of Kowakidani, hydrangeas along it, the stations\' platforms',
     S.railM > 5000 && S.crossings === 1 && r.dK < 300 && S.hydrangeas > 500, `${S.railM} m, ${S.crossings} crossings (${Math.round(r.dK)} m from Kowakidani), ${S.hydrangeas} hydrangeas`);
+  T.check('the railway is whole beside the road (7.5 km and 26.3 km to the start line, right): only the rails across the level crossing are left out, and the ground nowhere covers the track there',
+    r.gaps.length > 0 && r.gaps.every(g => Math.abs(g[0] - 7662) < 12) && r.over < 0.25, `left out at ${[...new Set(r.gaps.map(g => g[0]))].join(', ')} m; the ground at most ${r.over.toFixed(2)} m over a track`);
   T.check('the railway finished: every free end of a line has a buffer stop (by the road) or a tunnel\'s portal in a hill (farther out), none ends in the open',
     r.open === 0 && S.stops >= 2 && S.portals >= 6 && r.ends === S.stops + S.portals, `${S.stops} stops, ${S.portals} portals, ${r.open} open ends`);
   T.check('the railway\'s bridge at Deyama over the road, 5.5 m above it at least (a car passes under it)', !!r.bridge && r.bridge.clear >= 5.5 && r.bridge.clear < 20, JSON.stringify(r.bridge));
+  T.check('the hairpins (17.78-19.95 km): the ground under the asphalt and no more than 0.3 m over the road inside the barriers (no upper leg\'s bank over the verge)', r.hpR < 0 && r.hpV <= 0.3,
+    `${r.hpV.toFixed(2)} m over the road at most, ${r.hpR.toFixed(2)} on the asphalt ${JSON.stringify(r.hpBad)}`);
   T.check('the small things of the map (phone boxes, boards, shelters) and the traffic signals\' posts beside the asphalt, none on it; every signal\'s head over its own half of the road',
     r.nThings > 60 && r.sig >= 6 && r.thOn === 0 && r.hdOff === 0, `${r.nThings} things, ${r.sig} signals, ${r.thOn} on the asphalt ${JSON.stringify(r.thBad)}, ${r.hdOff} heads off their half`);
   T.check('the villages\' utility poles, the old road\'s stones, the torii at Hatajuku (within 400 m of the place on the HUD)', S.poles > 50 && S.paving > 500 && r.dH < 400,
