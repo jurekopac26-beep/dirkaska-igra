@@ -449,6 +449,13 @@
     step(0, null, 0, 0, false); return { mesh: gl.mesh, step };
   };
 
+  // the finish and the tint alone, in the material of a car with no kit (KAZE RS: render.js oldFinish, which writes aDl on its meshes): o
+  // { deli (clean), mat (its own, dirtyCarMat's) }; returns the night's uniform (its value 0..1), or null: neither fitted
+  DELI.finish = function (o) {
+    const D = o.deli, U = o.mat && o.mat.userData; if (!U || !U.dirt || !(D.barva || D.crte || D.zatemnitev || D.soncni_pas === 13 || D.soncni_pas === 16)) return null;
+    return dressMat(o.mat, D.barva ? FIN[D.barva] || {} : {}, D.crte ? SFIN[D.crte] || {} : {}, D.zatemnitev ? TINT[D.zatemnitev] : null, []);
+  };
+
   // the dress of a car with parts (render.js makeCarMesh): o { car, M, E (its kit entry), grp, bodyG, body, mat, dec, wf, wr, wm (wheels.mid's), show }
   DELI.dress = function (o) {
     const D = DELI.clean(o.car.deli, o.M); if (!Object.keys(D).length) return null;

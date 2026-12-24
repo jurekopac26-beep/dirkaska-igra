@@ -30,7 +30,7 @@ for (const f of fs.readdirSync(CARS).filter(f => f.endsWith('.js'))) {
 const promet = new Map();
 for (const m of fs.readFileSync(path.join(CARS, 'promet.js'), 'utf8').matchAll(/^\s*\['(p[a-z0-9]+)', '([^']+)', '/gm)) promet.set(m[1], m[2]);
 // the old loft bodies have no file in js/cars (tests/fleet.test.js): their line is in js/core.js, their places in its OLD_MOUNTS
-const STARI = ['rally', 'p206', 'muscle', 'ev'], jedro = fs.readFileSync(path.join(__dirname, '..', 'js', 'core.js'), 'utf8');
+const STARI = ['rally', 'p206', 'muscle', 'ev', 'kaze'], jedro = fs.readFileSync(path.join(__dirname, '..', 'js', 'core.js'), 'utf8');
 for (const id of STARI) { const m = new RegExp("MODELS\\.push\\(\\{ id: '" + id + "', name: '([^']+)'").exec(jedro); if (m && !ime.has(id)) ime.set(id, m[1]); }
 const datoteke = fs.readdirSync(DELI).filter(f => f.endsWith('.md')), zapisi = datoteke.map(f => f.slice(0, -3));
 

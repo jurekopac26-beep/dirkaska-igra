@@ -7243,14 +7243,14 @@ const Garage3D = (function () {
       L.tub = add(K2.geo()); L.tub.visible = false; }
     v.loft = L; return L;
   }
-  // ---- THE SHOP'S PARTS ON THE OLD LOFT BODIES (BURJA R7, VIHAR V8, STRELA EV; docs/deli/rally.md, muscle.md, ev.md): the places are
+  // ---- THE SHOP'S PARTS ON THE OLD LOFT BODIES (BURJA R7, VIHAR V8, STRELA EV, KAZE RS; docs/deli/rally.md, muscle.md, ev.md, kaze.md): the places are
   // the model's (def.mounts, js/core.js OLD_MOUNTS), the options the kits' own, built by Render.oldMountDeli on the body's sections and laid
   // over the body as one more mesh (the body's material, a tap goes through) by Render.oldMountFit: the same on a race's car (js/render.js
   // makeView), with the stock detail an option stands in for folded away (OLD_HIDE), the tail lamps (OLD_TAIL) and the underglow
   function oldMountFit(v, spec, wreck) {
     const M = spec.M, b = v.body, G0 = b && b.geometry;
     if (wreck || !M || M.kit || !M.def || !M.def.mounts || M.def.mounts.lupina || !spec.deli || !G0 || G0.index || typeof Render === 'undefined' || !Render.oldMountFit) return null;   // (lupina: oldDeliFit's bodies)
-    return Render.oldMountFit(v, M, spec.deli, spec.color, { skip: loftDef(M) ? ['hauba'] : null });
+    return Render.oldMountFit(v, M, spec.deli, spec.color, { skip: loftDef(M) || M.id === KZ.id ? ['hauba'] : null });   // (KAZE RS: its bonnet is kzSkin's)
   }
   // (the loft's bonnet on its hinge: across at the windscreen's foot, the nose up; as bonnet()'s for the bay, the prop and the camera)
   function loftBonnet(cv) {
@@ -7407,7 +7407,7 @@ const Garage3D = (function () {
   const kzTop = (x, z) => { const R = KZ.m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = clamp((x - a[0]) / (b[0] - a[0]), 0, 1), v = (k) => a[k] + (b[k] - a[k]) * t;
     return v(2) + v(3) * clamp((v(1) - Math.abs(z)) / (v(1) * 0.62), 0, 1); };
   function kzMesh(P, N, C, mat) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-    if (C) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere(); const q = new THREE.Mesh(g, mat); q.raycast = () => { }; return q; }
+    if (C) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere(); if (window.Render && Render.oldDl) Render.oldDl(g, mat); const q = new THREE.Mesh(g, mat); q.raycast = () => { }; return q; }
   // (what is drawn while it is up: lid, its underside (the bonnet's triangles turned over, a little under the paint, darker), turning
   // with it; the tub: the inner wings from the opening's edge in and down, the walls to the floor)
   function kzInside(cv, C) {

@@ -1,0 +1,17 @@
+# KAZE RS: zamenljivi deli iz garaže
+
+Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_MOUNTS` (staro vozilo nima datoteke v `js/cars`); risanje: `Render.oldMountDeli`, `Render.oldMountFit`, `Render.oldWheelFit` (`js/render.js`), `oldMountFit` (`js/garage3d.js`). Slike pred/po: [`kaze-rs-pred-po.webp`](../slike/garaza-deli-stari/kaze-rs-pred-po.webp).
+
+**KAZE RS na ravni KOLIBRIJA** (24. 12. 2026): 38 elementov (prej 0: kupljen del se je shranil, narisal pa se ni). Mere so iz oblike samega avta (`BODIES.coupe`). Brez mesta sta `stevilke` (ukinjene, številka je del avta) in `servis` (ni del, ki bi se videl).
+
+- **Kolesa**: `platisca`, `gume`, `zavore`, `celjusti`, `matice` in `dim_gum` delujejo z razliko od drugih starih vozil: ko je izbran kateri od njih (ali znižanje), dobi avto štiri kolesa novega kompleta (`oldWheelFit`), zadnji kolesi pa nista več del karoserije. Brez dodatkov je v dirki enak kot prej (isti odtis, 1288 trikotnikov).
+- **Hauba**: v garaži jo riše `kzSkin` (`js/garage3d.js`, z odpiranjem pokrova), v dirki mesto `hauba` (`oldMountFit`).
+- Serijsko krilo, ogledali in drugi deli, ki jih nov del zamenja, se skrijejo (`OLD_HIDE`), svetli del zadnjih luči zamenja nova luč (`OLD_TAIL`).
+- Deli so sloj nad staro karoserijo, v garaži in v dirki: z izgubljenim delom karoserije gredo z avta, po popravilu se vrnejo.
+- `barva` (sijaj laka), `zatemnitev` in `vzmeti` (znižanje, samo v dirki) delujejo na stari karoseriji in na delih.
+- Mehanik ima v roki pravi del, ne sivega kvadrata (`oldMountMesh`; od zdaj tudi pri BURJI R7, VIHARJU V8 in STRELI EV).
+- Imena, cene in vrednosti fizike so nespremenjene.
+
+**Slika avta v meniju:** meni (`js/menu-car.js`) v tej osnovi delov ne riše pri nobenem avtu. Ko bo združen PR #2288 (meni kot garaža), je treba v `js/menu-car.js` takoj za `Render.garageCar(…, spec.deli)` in pred `garageQuiet` dodati `if (spec.deli && Render.oldMountFit) Render.oldMountFit(v, M, spec.deli, spec.color);` (KAZE RS, BURJA R7, VIHAR V8, STRELA EV); kolesa KAZE RS pridejo že iz `garageCar`.
+
+Testi: `tests/deli-kaze.test.js`, `tests/browser/garaza-kaze-deli.test.mjs` (`garaza` ali `dirka`).
