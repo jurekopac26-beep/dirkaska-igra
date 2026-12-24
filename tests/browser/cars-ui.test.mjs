@@ -404,6 +404,7 @@ try {
     const st0 = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(9, true); return g.stats; });
     const w = await page.evaluate(async () => {
       const g = window.__game, r = g.race, P = r.player; window.__said.length = 0;
+      if (P.wreck) P.wreck.rule = null;   // (since 24. 12. 2026 the 11 older cars are under the wheel rule too: taken off here, the screen of a race without it, a time trial's)
       Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await new Promise(q => requestAnimationFrame(q));
       const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire');
       return { car: P.m.id, show: el.classList.contains('show') && getComputedStyle(el).display !== 'none', title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent,

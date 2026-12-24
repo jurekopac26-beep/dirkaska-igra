@@ -75,7 +75,7 @@ const trial = async (page) => {
 const until = async (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
 
 try {
-  const A = await openGame(browser, srv.base + '/index.html', { name: 'Lisica', intro: 2 }, { width: 360, height: 640 }, { menu: true });
+  const A = await openGame(browser, srv.base + '/index.html', { name: 'Lisica', intro: 2 }, { width: 360, height: 640 }, { menu: true, context: { serviceWorkers: 'block' } });
   const pa = A.page; await route(pa);
   pa.on('dialog', d => d.accept());
   await ready(pa);
@@ -89,7 +89,7 @@ try {
   const v1 = await view(pa);
   F.key = d1.key || '';
   T.check('1. no server address: nothing of the world leaderboard (no World tab in the Friends view, the Settings box hidden, no world table); the time trial on Pikes Peak has a world key',
-    !d1.on && /^pikes@[a-z]+$/.test(d1.key || '') && d1.box && !d1.board && d1.w === null && !v1.tabs.length && !v1.world, J({ d1, v1 }));
+    !d1.on && /^pikes2@[a-z]+$/.test(d1.key || '') && d1.box && !d1.board && d1.w === null && !v1.tabs.length && !v1.world, J({ d1, v1 }));
 
   // 2. the address set: the tabs, the World before joining
   F.rows = others();
@@ -150,7 +150,7 @@ try {
   const v5 = await view(pa);
   T.check('5. the server down, the table kept: the kept rows, Lisica lit, "as of HH.MM"', v5.rows.length === 5 && v5.me >= 0 && /as of \d\d[.:]\d\d/.test(v5.line), J(v5));
   await pa.evaluate(() => { localStorage.removeItem(Svet.CACHE); });
-  const B = await openGame(browser, srv.base + '/index.html', { name: 'Megla', intro: 2 }, { width: 360, height: 640 }, { menu: true });
+  const B = await openGame(browser, srv.base + '/index.html', { name: 'Megla', intro: 2 }, { width: 360, height: 640 }, { menu: true, context: { serviceWorkers: 'block' } });
   const pb = B.page; await route(pb); await ready(pb);
   await pb.evaluate((u) => { Svet.CFG.url = u; Svet.join(); }, URL0);
   await trial(pb);

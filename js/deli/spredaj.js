@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   if (typeof DELI === 'undefined') return;
-  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], CFW = [0.094, 0.097, 0.106], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.06, 0.06, 0.065], GR = [0.16, 0.16, 0.17];
+  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.06, 0.06, 0.065], GR = [0.16, 0.16, 0.17];
   const RED = [0.78, 0.09, 0.07], AMB = [1, 0.6, 0.1], AMB2 = [0.62, 0.34, 0.05], WHITE = [1, 1, 1], ICE = [0.78, 0.9, 1];
   const seg = (K, k) => DELI.seg(K, k);
   // a flat convex polygon facing out (its winding turned to the side out points to)
@@ -142,7 +142,10 @@
     const NC = m.cells || 1;   // (cells: a curved top's: the louvres' panels, their frames and the stripe in NC times as many cells along it, to follow it)
     // (tone { w, dry, line }: on a near-black bonnet the options' dark patterns a little lighter, else they are not seen: the weave's second
     // shade, the dry carbon's two shades, the racing stripe)
-    const TN = m.tone || {}, CW = TN.w || CFW, DRY = TN.dry || [[0.12, 0.125, 0.135], [0.085, 0.088, 0.096]];
+    // (24. 12. 2026, the user, card 454 A: a carbon bonnet is dark grey, not black, on every car: its weave's two shades around 0.21 where
+    // they were around 0.08, the dry one's pair wider apart around the same; a car's own tone only where it is lighter still)
+    const TN = m.tone || {}, lt = (a, b) => a && a[1] > b[1] ? a : b, HC = [0.195, 0.2, 0.215], CW = lt(TN.w, [0.225, 0.232, 0.25]);
+    const DRY = [lt(TN.dry && TN.dry[0], [0.25, 0.257, 0.277]), lt(TN.dry && TN.dry[1], [0.17, 0.175, 0.19])];
     const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
     const pt = (x, z, l) => [x, T(x, z) + l + L, z];
     // (ribs [[x, z ...] ...]: the top's kinks across, rows from the back to the front, between them straight; z from the middle, 0 a ridge:
@@ -186,9 +189,12 @@
           return [pt(xm + N[3] * c, N[3] * s, 0.005), pt(xm + ((N[1] - N[0]) / 2 + 0.008) * c / e, (N[2] + 0.008) * s / e, 0.0042)]; };   // (its outer edge just under the panel's: no gap at the joint)
         for (let i = 0; i < k; i++) { const [a, d] = q(i), [b, e] = q(i + 1); if (c2) { fc(K, [a, b, e], i % 2 ? c1 : c2, up); fc(K, [a, e, d], i % 2 ? c2 : c1, up); } else fc(K, [a, b, e, d], c1, up); } } };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => { const NC0 = NC; xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
       if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
       for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
+      // (a top bowed along the panel, its middle over 3 mm above the panel's chord: the panel and its frame in as many cells along it
+      // (up to 4) as keep it on the paint, the slats over its middle on it instead of in the air over a panel sunk under the paint)
+      const sag = Math.max(...[z - wid / 2, z + wid / 2].map(q => T(xc, q) - (T(xc - len / 2, q) + T(xc + len / 2, q)) / 2)), NC = Math.max(NC0, Math.min(4, Math.ceil(Math.sqrt(Math.max(0, sag) / 0.003))));
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
         fc(K, [pt(x + d, z - wid / 2 + 0.008, 0.009), pt(x - d, z - wid / 2 + 0.008, 0.02), pt(x - d, z + wid / 2 - 0.008, 0.02), pt(x + d, z + wid / 2 - 0.008, 0.009)], slat || col, up); }
@@ -219,14 +225,14 @@
       case 6: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); vents(1.38, 0.24, 0.47, 0.12, 6, P, null, 1); break;                // z režami
       case 7: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); break;                                                       // z zajemalko (a tall one)
       case 8: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); vents(1.32, 0.24, 0.47, 0.12, 6, P, null, 1); break;                  // z režami in zajemalko
-      case 9: panel(CF, CW); break;                                                                                 // karbonska
-      case 10: panel(CF, CW); vents(1.4, 0.22, 0.42, 0.18, 5, CF); break;                                             // karbonska z režami
-      case 11: panel(CF, CW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, CF, true); break;                                 // karbonska z zajemalko
+      case 9: panel(HC, CW); break;                                                                                 // karbonska
+      case 10: panel(HC, CW); vents(1.4, 0.22, 0.42, 0.18, 5, HC); break;                                             // karbonska z režami
+      case 11: panel(HC, CW); scoop(X1 - 0.13, 0.48, 0.085, 0.24, HC, true); break;                                 // karbonska z zajemalko
       case 12: panel(DRY[0], DRY[1]); break;                                          // karbonska, suha (glossier, its weave crisper)
       case 13: stripe(0.2, TN.line || BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
       case 14: vents(1.36, 0.3, 0.38, 0.22, 7, GR); pins(RED); break;                                             // dirkalna z režami: the big extractors
       case 15: scoop(X1 - 0.12, 0.5, 0.11, 0.27, BP, true); pins(RED); break;                                        // dirkalna z zajemalko
-      case 16: panel(CF, CW); vents(1.3, 0.26, 0.4, 0.16, 6, CF, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, CF, true); pins(RED); break;   // motošport
+      case 16: panel(HC, CW); vents(1.3, 0.26, 0.4, 0.16, 6, HC, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, HC, true); pins(RED); break;   // motošport
     }
   }
 
