@@ -387,9 +387,7 @@
 
     const scen = new Chunks(256), scenN = new Chunks(256), scenW = LOD.tier === 0 ? scenN : scen;   // (scenN: the small street furniture, casting no shadow: from the chase camera's height it would be a speck; scenW: the tram's poles and wires, with it on NIZKA)
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
-    // (a prototype's switch, off unless the address asks: ?zhatt=1 the gables' ends and the walls up to a cut roof in the house's plaster with
-    // attic windows, atticW; ?zhfar=1 generated houses beyond OSM's outlines, for the menu's picture; questions for the user, docs/slike/zurich-demo-2-2412/)
-    const ZQ = typeof location !== 'undefined' && location.search || '', ZH_ATT = /[?&]zhatt=1/.test(ZQ), ZH_FAR = /[?&]zhfar=1/.test(ZQ), ZH_VODA = /[?&]zhvoda=1/.test(ZQ); let nAttW = 0, nFar = 0;
+    let nAttW = 0, nFar = 0;
     let nBld = 0, nPolyR = 0, nFitR = 0, nMark = 0, nCan = 0, nEnd = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
 
     /* ---- the quays: stone walls along the Limmat and the lake within ~90 m of the road, a paved strip behind them over the terrain's slope ---- */
@@ -686,7 +684,7 @@
         g.quadO(P(-L / 2, h * t0, sd * D / 2 * (1 - t0)), P(-L / 2, h * t1, sd * D / 2 * (1 - t1)), P(L / 2, h * t1, sd * D / 2 * (1 - t1)), P(L / 2, h * t0, sd * D / 2 * (1 - t0)), cb, inn,
           [tu(-L / 2, Ls * t0), tu(-L / 2, Ls * t1), tu(L / 2, Ls * t1), tu(L / 2, Ls * t0)]);
       }
-      if (fg && bay && ZH_ATT) { const pf = [[0, 0], [0.5, h], [1, 0]]; atticW(fg, b0, b3, pf, colEnd || col, inn, bay); atticW(fg, b1, b2, pf, colEnd || col, inn, bay); }
+      if (fg && bay) { const pf = [[0, 0], [0.5, h], [1, 0]]; atticW(fg, b0, b3, pf, colEnd || col, inn, bay); atticW(fg, b1, b2, pf, colEnd || col, inn, bay); }
       else if (fg) { const ce = colEnd || col, u0 = [0, 0], u1 = [0, h / 2.8]; fg.triO(b0, b3, r0, ce, inn, ce, ce, u0, u0, u1); fg.triO(b1, r1, b2, ce, inn, ce, ce, u0, u1, u0); }   // (the gable ends in the facade's own plaster: its pier's column of the texture, no bare triangle in the roof's chunk)
       else { g.triO(b0, b3, r0, colEnd || col, inn); g.triO(b1, r1, b2, colEnd || col, inn); }
       if (L * D > 70 && L > 5 && hr() < 0.6) {   // (gable()'s chimney: on one slope near the ridge, its top black with soot)
@@ -810,7 +808,7 @@
           for (let i = 0; i < Q.length; i++) {   // (the wall up to the roof where the outline stands inside the box)
             const j = (i + 1) % Q.length, p = Q[i], r = Q[j], l = Math.hypot(r[0] - p[0], r[1] - p[1]); if (Math.max(hs[i], hs[j]) < 0.05 || l < 0.05 || !onEdge((p[0] + r[0]) / 2, (p[1] + r[1]) / 2)) continue;
             const sg = ar > 0 ? 1 : -1, inn = W3((p[0] + r[0]) / 2 - (r[1] - p[1]) / l * sg, hs[i] / 2, (p[1] + r[1]) / 2 + (r[0] - p[0]) / l * sg);
-            if (fg && bay && ZH_ATT) atticW(fg, W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), [[0, Math.max(0, hs[i])], [1, Math.max(0, hs[j])]], wall, inn, bay);
+            if (fg && bay) atticW(fg, W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), [[0, Math.max(0, hs[i])], [1, Math.max(0, hs[j])]], wall, inn, bay);
             else { const wg = fg || g, u0 = [0, 0], ui = [0, hs[i] / 2.8], uj = [0, hs[j] / 2.8];   // (in the facade's plaster, as the gable ends)
               if (hs[i] < 0.05) wg.triO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[j], wall, inn, wall, wall, u0, u0, uj); else if (hs[j] < 0.05) wg.triO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[i], wall, inn, wall, wall, u0, u0, ui);
               else wg.quadO(W3(p[0], 0, p[1]), W3(r[0], 0, r[1]), V[j], V[i], wall, inn, [u0, u0, uj, ui]); } } };
@@ -987,20 +985,30 @@
       nRoof[rs]++;
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
-    // (the prototype ?zhfar=1, for the menu's picture: generated houses on the land cover's town cells (ZD.lc, class 3) beyond the 140 m that
-    // OSM's outlines reach here, on a 22 m lattice, each block of 110 m at its own angle: not real outlines, the final ones would be OSM's)
-    if (ZH_FAR) { const LC = ZD.lc, ST = 22;
-      for (let gz = LC.z0 + ST / 2; gz < LC.z0 + LC.nz * LC.cell; gz += ST) for (let gx = LC.x0 + ST / 2; gx < LC.x0 + LC.nx * LC.cell; gx += ST) {
-        const d = nrDist(gx, gz); if (d < 152 || d > 900 || nrLC(gx, gz) !== 3 || isWater(gx, gz) || inMark(gx, gz) || crH(gx, gz, 41) > 0.66) continue;
-        const h = crH(gx, gz, 42), h2 = crH(gx, gz, 43), bkx = Math.floor(gx / 110), bkz = Math.floor(gz / 110), ang = crH(bkx, bkz, 44) * Math.PI / 2;
-        const x = gx + (crH(gx, gz, 45) - 0.5) * 2, z = gz + (crH(gx, gz, 46) - 0.5) * 2, Lf = 11 + h * 5, Wf = 9 + h2 * 3, ca = Math.cos(ang), sa = Math.sin(ang);
-        const pts = [[Lf / 2, Wf / 2], [-Lf / 2, Wf / 2], [-Lf / 2, -Wf / 2], [Lf / 2, -Wf / 2]].map(([a, b]) => [x + ca * a - sa * b, z + sa * a + ca * b]);
-        if (pts.some(p => nrLC(p[0], p[1]) !== 3 || isWater(p[0], p[1]))) continue;
+    // (the menu's picture only: OSM's houses wholly beyond the 140 m of ZD.bld, inside the loop, in their outlines (tools/zurich/maketa.py ->
+    // tools/zurich/zurich-maketa.js, which the picture's tool loads before it builds the world, maketa-menija/orodja/proge_igra.json: pre; the game
+    // never loads it, so the race does not draw them). Height: OSM's where tagged, else the median of the tagged within 60 m, else 13-18 m; plaster
+    // and roof by the block of 110 m (not in OSM here): tiles, the mix of roofOf)
+    const FARB = typeof ZH_MAKETA !== 'undefined' && ZH_MAKETA && ZH_MAKETA.bld;
+    if (FARB) { const FK = new Map();
+      for (const r of FARB) if (r[0] > 3) { const k = Math.floor(r[1] / KHC) + ',' + Math.floor(r[2] / KHC); let Lc = FK.get(k); if (!Lc) FK.set(k, Lc = []); Lc.push(r[1], r[2], r[0]); }
+      const farH = (x, z) => { const hs = [], cx = Math.floor(x / KHC), cz = Math.floor(z / KHC);
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const Lc = FK.get((cx + a) + ',' + (cz + b)); if (Lc) for (let q = 0; q < Lc.length; q += 3) if ((Lc[q] - x) ** 2 + (Lc[q + 1] - z) ** 2 < KHC * KHC) hs.push(Lc[q + 2]); }
+        if (hs.length < 3) return 0; hs.sort((p, q) => p - q); return hs[hs.length >> 1]; };
+      for (const r of FARB) { const pts = flat2(r.slice(1)), o = obb(pts), x = o.x, z = o.z;
+        if (pts.length < 3 || o.L < 2.5 || o.W < 2.5 || isWater(x, z) || inMark(x, z)) continue;
         let y0 = 1e9; for (const p of pts) y0 = Math.min(y0, nrGround(p[0], p[1])); y0 -= 0.2;
-        const st = crH(bkx, bkz, 47) < 0.6 ? 0 : 1, PS = PALS[st], col = PS[Math.floor(crH(gx, gz, 48) * PS.length)], H = 10 + crH(bkx, bkz, 49) * 5 + h * 3, fg = FS[st].get(x, z), rg = rget(x, z), rc = RF[Math.floor(h2 * 4)];
+        const hk = crH(x, z, 42), bkx = Math.floor(x / 110), bkz = Math.floor(z / 110), area = Math.abs(areaP(pts)), small = area < 60, hN = r[0] > 3 || small ? 0 : farH(x, z);
+        const H = r[0] > 3 ? r[0] : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : 13 + crH(bkx, bkz, 49) * 5;
+        const st = crH(bkx, bkz, 47) < 0.6 ? 0 : 1, PS = PALS[st], col = PS[Math.floor(crH(x, z, 48) * PS.length)], fg = FS[st].get(x, z), rg = rget(x, z), rc = RF[Math.floor(crH(x, z, 43) * 4)];
+        const hr = crH(x, z, 50), rs = area > 900 ? 4 : small ? 1 : hr < 0.36 ? 1 : hr < 0.66 ? 3 : hr < 0.9 ? 2 : 4, rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12)), gh = Math.min(8, o.W * (0.38 + hk * 0.12));
         wallsOf(fg, pts, y0, H, col, 3.4, -1, 0);
-        if (crH(gx, gz, 50) < 0.3) hipR(rg, x, y0 + H, z, Lf + 0.5, Wf + 0.5, Math.min(Lf, Wf) * 0.42, ang, rc, RUV[0], fg, null);
-        else gableT(rg, fg, x, y0 + H, z, Lf + 0.5, Wf + 0.5, Wf * 0.42, ang, rc, col, RUV[0], null, 3.4);
+        if (rs === 4 && flatR(rg, fg, pts, y0 + H, col, x, z, null, st)) { }
+        else if (rs === 4) box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), [0.5, 0.5, 0.5]);
+        else if (clipR(rg, fg, pts, o, y0 + H, rs, rs === 1 ? gh : rh, rc, col, RUV[0], null, x, z, 3.4) >= 0) { }
+        else if (rs === 2) hipR(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, rh, o.ang, rc, RUV[0], fg, null);
+        else if (rs === 3) mansR(rg, fg, o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col, RUV[0]);
+        else gableT(rg, fg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, gh, o.ang, rc, col, RUV[0], null, 3.4);
         nFar++; } }
     /* ---- the landmarks OSM draws in parts (ZD.parts; the opera house: its wings, the stage house with the mansard roof, the corner pavilions'
        domes): each part's walls from its min_height up to its eaves (OSM's beige plaster, tall windows), its roof by roof:shape (none: flat) ---- */
@@ -1592,30 +1600,18 @@
 
     /* ---- the lake and the river to the horizon ---- */
     {
-      // (?zhvoda=1, a prototype for a question: one calm grey-green without the picture's drawn waves, the same on the open water and along the quays, so no
-      // seam between the two; darker and greyer in the rain: World.update's race.rain through out.dyn.ext)
-      const WO = ZH_VODA ? { plain: true, len: 2.2, amp: 0.6, refl: 0.5, shal: 0, lap: 0.3, surf: 0 } : { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      // (with it the open water is a grid, 250 m by the town and wide beyond, not one 40 km quad: the view and the world position, interpolated over one, are
-      // too coarse there and the waves and the sky's mirror step against the band's)
-      if (ZH_VODA) { const xs = [-20000, -6000, -3000], zs = [-20000, -12000, -9200], pos = [], uv = [], nr = [], idx = [];
-        for (let v = -2000; v <= 2500; v += 250) xs.push(v); xs.push(4000, 8000, 20000); for (let v = -8500; v <= -4250; v += 250) zs.push(v); zs.push(-3000, 0, 6000, 20000);
-        for (const z of zs) for (const x of xs) { pos.push(x, 0, z); nr.push(0, 1, 0); uv.push(x / 40000 + 0.5, 0.5 - z / 40000); }
-        const nx = xs.length; for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) { const q = j * nx + i; idx.push(q, q + nx, q + 1, q + 1, q + nx, q + nx + 1); }
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere(); }
-      const WDRY = 0x566e62, WWET = 0x3d4f4a, wMats = [];
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: ZH_VODA ? WDRY : 0x4f8a9e }, WO))); wMats.push(sea.material); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      const WO = { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f8a9e }, WO))); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       // the band along the quay walls where the lake comes within 250 m of the road (the water lapping at the stone: little foam)
-      const WB = Object.assign({}, WO, ZH_VODA ? { lap: 0.25 } : { surf: 0.15, lap: 0.35 });
+      const WB = Object.assign({}, WO, { surf: 0.15, lap: 0.35 });
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const e of ED) if (e[0] >= x - 40 && e[0] < x + 552 && e[1] >= z - 40 && e[1] < z + 552 && nrDist(e[0], e[1]) < 250) { near = true; break; }
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, LAKE + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, LAKE), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) { const bm = addShore(root, band, ZH_VODA ? { map: tex.water, color: sea.material.color } : sea.material, WB); if (bm) wMats.push(bm.material); }
+        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WB);
       }
-      if (ZH_VODA) { const c0 = new THREE.Color(WDRY), c1 = new THREE.Color(WWET); let last = -1;
-        out.dyn.ext = (t, car, cam, race) => { const r = clamp(race ? +race.rain || 0 : 0, 0, 1); if (r === last) return; last = r; for (const m of wMats) m.color.copy(c0).lerp(c1, r); }; }
     }
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the town on the hills round the lake ---- */
