@@ -101,10 +101,22 @@ Meritev risanja, kamera za avtom, 123 mest na 50 m, suho: prej največ 154 klice
 
 Kar resničnemu kraju še manjka in v tej veji ni spremenjeno:
 
-- **Teren ob cesti** (d12-pikes-teren, čaka odločitev) in z njim desno parkirišče pri Glen Cove (kartica 318).
+- **Teren ob cesti** (d12-pikes-teren): odločitve ni v `docs/vprasanja.md` ne v `docs/odlocitve.md`, zato ni izveden. Slik A/B ni mogoče narediti brez izvedbe: stranski nagibi so v igri narejeni ročno, izmerjenih prerezov iz javnega višinskega modela v repozitoriju ni.
+- **Desno parkirišče pri Glen Cove** (kartica 318): odločeno pogojno »ko je teren urejen«, zato čaka na teren.
+- **Center za obiskovalce na vrhu** ostane levo: na desni strani za ciljem stoji postaja zobate železnice, pod centrom je poravnana ploščad terena, na isto mesto so vezani časomerilni stolp, parkirišče, obiskovalci in stara hiša na makadamu. Premik je preureditev celega vrha, ne popravek videza.
+- **Melišča** (OSM `natural=scree`: desno pri približno 2946, 3112 in 3400 m, levo pri 3625 m): poskus z obstoječimi pahljačami grušča je od 20 mest postavil 2; drugod so ograje in tabori gledalcev ali pa je teren raven. Ni v kodi; pride s terenom.
 - **Gozdna meja po meritvah** je v odprtem #1581, ki ga v osnovi te veje ni.
-- **Melišča** pri približno 2791–3423 m in **center za obiskovalce na vrhu** (stran ceste) ostajata odprta kot zgoraj.
-- **Slika v meniju** (`assets/tracks/pikes.webp`) je stara: sredi gore ima temno liso in ne kaže sedanjega snega; nova se naredi, ko so popravki na `main`.
-- **Golden**: zaradi barve zametov je potreben `pikes` (in `pikesg`, ker je svet skupen); samo `golden.yml`.
+- **Golden**: zaradi barve zametov in napisov je potreben `pikes` in `pikesg` (svet je skupen); samo `golden.yml`.
 
-Odprta vprašanja za uporabnika (ni izvedeno): ali je navijaških šotorov, zastav in gledalcev med Glen Cove in The W's (2700–3450 m) preveč glede na pravilo »gledalcev čim manj«; ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni.
+Dodano 24. 12. po prvem pregledu:
+
+- **Napisi na makadamu** (`pikesg`): table s kraticami radijske postaje in izmišljenih lokalov so zamenjane s splošnimi (»HOT COFFEE«, »TV«, »LIVE«, »SATELLITE«, »RESULTS · CLASS A«).
+- **Slika v meniju** (`assets/tracks/pikes.webp`, `pikes-rain.webp`) je narejena na novo iz sedanje igre (sivkast granit, tundra, zaplate snega). Po združitvi #1581 jo je treba ponoviti zaradi gozdne meje.
+- **Prototip redkejše množice** med Glen Cove in The W's (2700–3450 m), privzeto izklopljen, vklop z `?pkredko=1`: vsak drugi tabor brez šotora, zastave in avta, približno polovica gledalcev v pasu izostane, osebje ostane. Štetje: vseh gledalcev 685 → 626, v pasu 186 → 127, drugod enako. Risanje na štirih mestih: sedanje največ 127 klicev in 408 tisoč oglišč, redkeje 126 in 418 tisoč. Kjer vrsta gledalcev izostane, se lahko pojavi skala ali izgine kos njihove ograje. Odloči uporabnik; do odločitve je igra brez parametra nespremenjena.
+
+| | A, sedanje | B, redkeje |
+|---|---|---|
+| 3050 m | ![A](../slike/pikes-demo-2412/mnozica-3050m-a-sedanje.webp) | ![B](../slike/pikes-demo-2412/mnozica-3050m-b-redkeje.webp) |
+| 3200 m | ![A](../slike/pikes-demo-2412/mnozica-3200m-a-sedanje.webp) | ![B](../slike/pikes-demo-2412/mnozica-3200m-b-redkeje.webp) |
+
+Odprta vprašanja za uporabnika (ni izvedeno): ali je navijaških šotorov, zastav in gledalcev med Glen Cove in The W's (2700–3450 m) preveč glede na pravilo »gledalcev čim manj« (sliki A/B zgoraj); ali ostaneta obledela tabla in jasa nekdanje žičnice pri 1959 m; ali ostane potok pri 3564 m, ki ga v OSM ni.
