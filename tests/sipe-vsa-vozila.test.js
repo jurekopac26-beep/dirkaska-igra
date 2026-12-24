@@ -306,5 +306,20 @@ function drive(K, tid, secs) {
   check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
 }
 
+// 7. K209 (#2098): the FORMULA ORKAN. An open cockpit under a halo: no windscreen, no window; its only glass the two mirrors', each a
+// pane of its own where its mirror is (ML on the left, MR on the right; the renderer's fMirGlass, a piece of glass on each mirror)
+{
+  const M = C.MODELS.find(m => m.id === 'formula'), PL = (M && M.panes) || [], BIG = C.PANE.big + 0.2;
+  check('K209: the ORKAN names its two panes, the mirrors\' glass: ML on the left, MR on the right, mirrored', PL.map(q => q.id).join(' ') === 'ML MR' && PL[0].g === 2 && PL[1].g === 3 && PL[0].lz < 0 && PL[0].lz === -PL[1].lz && PL[0].lx === PL[1].lx && PL.every(q => q.k == null), JSON.stringify(PL));
+  if (PL.length === 2) {
+    const row = (u, w) => { const c = car(C, M), L = []; for (let k = 0; k < 2; k++) { const b = c.pane.out.slice(); knock(C, c, BIG, u, w); L.push(PL.filter((q, i) => c.pane.out[i] && !b[i]).map(q => q.id).join('+')); } return { L: L.join(' '), dmg: c.dmg, wheel: wheelOff(c), out: !!(c.wreck && c.wreck.out) }; };
+    const Lf = row(0.1, -1), Rt = row(0.1, 1), F = row(1, 0), B = row(-1, 0), FL = row(1, -0.6), BR = row(-1, 0.6), all = [Lf, Rt, F, B, FL, BR];
+    check('K209: a blow on the left breaks the left mirror\'s glass first, on the right the right one\'s; the next big knock the other', Lf.L === 'ML MR' && Rt.L === 'MR ML' && FL.L === 'ML MR' && BR.L === 'MR ML', [Lf, Rt, FL, BR].map(q => q.L).join(' / '));
+    check('K209: from the nose or the tail too: one pane a big knock, both out after two, no wheel off, the car far from a wreck', all.every(q => q.L.split(' ').length === 2 && q.L.indexOf('+') < 0 && !q.L.split(' ').some(p => !p) && !q.wheel && !q.out && q.dmg < PM_WRECK), all.map(q => `${q.L} ${(q.dmg * 100).toFixed(0)} %`).join(' / '));
+    const c = car(C, M), S = spots(9, 3000); let k = 0, first = -1; while (c.dmg < C.PANE.end - 0.02 && k < 3000 && !wheelOff(c)) { knock(C, c, 0.5, S[k][0], S[k][1]); k++; if (first < 0 && out(c)) first = c.dmg; }
+    check('K209: small knocks alone: the first pane from half the damage, both out before the car can lose a wheel (PANE.end)', out(c) === 2 && first >= C.PANE.d0 && !wheelOff(c), `${out(c)}/2 at ${(c.dmg * 100).toFixed(0)} %, the first at ${(first * 100).toFixed(0)} %`);
+  }
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
