@@ -7,3 +7,10 @@
 - `livorno-7385.jpg`: strehe hiš, ki se stikajo
 - `livorno-7880.jpg`: potok se konča v prepustu
 - `livorno-16605.jpg`: prečni zid ne seka več zidu ob cesti
+
+## Vprašanje
+
+`vprasanje-ograja.jpg`: pri 11,27 in 11,45 km desno je ograja cikcakasta, ker sledi robu trka.
+
+- **A:** ostane, kot je (ograja stoji točno na robu trka).
+- **B:** narisana črta se zgladi, nikoli bližje cesti od roba trka; na zglajenih mestih bi avto trčil do okoli 2 m pred narisano ograjo (ocena). Vožnja ostane enaka.
