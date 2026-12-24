@@ -7,6 +7,7 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { hillTests } = require('./lib/ograja-hrib.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -53,6 +54,10 @@ for (const d of [def, gravel]) {
     past.every(p => p > 20 && p < T.len - T.finishS) && near > 4 && still < 0.5 && r.cars.every(c => Math.abs(c.q.d) > 3 && Math.abs(c.q.d) < T.w),
     `nearest two ${near.toFixed(1)} m apart, ${Math.round(Math.min(...past))}-${Math.round(Math.max(...past))} m past the line`);
 }
+
+// 4. the hills without a rail (def.hillAt, the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«): driven into
+// each of the 25, on the asphalt and on the gravel road
+for (const d of [def, gravel]) { console.log(d.id + ':'); hillTests({ C, T: new C.Track(d), def: d, opts, check, seeded, DT }, [650, 1012]); }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);

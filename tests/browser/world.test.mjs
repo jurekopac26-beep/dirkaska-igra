@@ -15,6 +15,7 @@
 import { serve, launch, openGame, startTrack, trackIds, checker, pwNote } from './lib.mjs';
 import { DL as HILL_DL, probe as hillProbe, hills, line as hillsLine, fileLine as hillsFile } from '../../tools/chapman-hribi.mjs';
 import { probe as saProbe, fileLine as saFile } from '../../tools/sacalobra-hribi.mjs';
+import { read as piRead, both as piBoth, fileLine as piFile } from '../../tools/pikes-hribi.mjs';
 import G from '../lib/golden.js';
 
 const update = process.argv.includes('--update');
@@ -37,6 +38,13 @@ try {
         for (const si of [0, 1]) for (let i = e; i < T.N - e; i++) { const h = T.hill.on[si][i]; if (h && P.rail[si][i]) both++; if (!h && !P.skip(i, si ? 1 : -1)) none++; }
         return { both, none }; });
       T.check('sacalobra: no hill at a drawn wall, no invisible wall where none is drawn (but the closed ends, the knot\'s arch)', r.both === 0 && r.none <= 40, `${r.both} samples of a hill at a wall, ${r.none} without a wall or hill`); }
+    if ((id === 'pikes' || id === 'pikesg') && !update) {   // (Pikes Peak: the hills behind the road, def.hillAt: no rail there, the user's word of 24. 12. 2026; one def.hills for the asphalt and the gravel road)
+      if (id === 'pikes') { const h = hills(piBoth(await piRead(browser, srv.base))), have = piFile();
+        T.check('pikes: def.hills as the terrain of both roads gives them inside def.hillAt (else node tools/pikes-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills'); }
+      const r = await page.evaluate(() => { const T = window.__game.race.track, W = Render.world, H = T.hill; let both = 0, n = 0, rail = 0;
+        for (const si of [0, 1]) for (let i = 0; i < T.N; i++) { const k = W.barKind(i, si ? 1 : -1) >= 0; if (H && H.on[si][i]) { n++; if (k) both++; } else if (k) rail++; }
+        return { both, n, rail }; });
+      T.check(`${id}: no rail drawn on a hill, the rails above the drops there`, r.n > 700 && r.both === 0 && r.rail > 300, `${r.n} samples of a hill, ${r.both} with a rail; ${r.rail} with a rail elsewhere`); }
     if (id === 'chapman' && !update) { const h = hills(await page.evaluate(hillProbe, HILL_DL)), have = hillsFile();   // (Chapman's Peak's hills behind the barrier line, def.hills: as its terrain gives them now)
       T.check('chapman: def.hills as its terrain gives them (else node tools/chapman-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
       const nc = await page.evaluate(() => { const T = window.__game.race.track, H = T.hill; let worst = 99, n = 0;   // (the rockfall nets the world built: the cars' soft limit short of each, its posts 0.3 m nearer the road)
