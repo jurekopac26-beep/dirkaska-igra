@@ -247,6 +247,13 @@
     if (u + v <= 1) { const a = nrGH(i, j); return a + u * (b - a) + v * (c - a); }
     const d = nrGH(i + 4, j + 4); return d + (1 - u) * (c - d) + (1 - v) * (b - d);
   }
+  // the height of the shared builder's verge just past the barrier (rbVerge in js/world-rbring.js, to 3.2 m from it), -1e9 elsewhere
+  function tzVergeY(x, z) {
+    const T = API.T, nn = nrNear(x, z), i = nn.i, lat = nn.lat; if (i < 0) return -1e9;
+    const sd = lat > 0 ? 1 : -1, bar = sd > 0 ? T.br[i] : T.bl[i], e = Math.abs(lat) - bar; if (e < 0 || e > 3.2) return -1e9;
+    const h = (o, low) => Math.max(low, nrGround(T.px[i] + T.nx[i] * sd * (bar + o), T.pz[i] + T.nz[i] * sd * (bar + o)) + 0.06 - T.hy[i]), a = h(0.8, -0.16);
+    return T.hy[i] + (e < 0.8 ? Math.max(a, h(-0.4, -0.1)) : lerp(a, h(3.2, -99), (e - 0.8) / 2.4));
+  }
   function tzRoads({ root, tex, exclPush, CR }, st) {
     const T = API.T, rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
     const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
@@ -292,18 +299,21 @@
     const CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
     for (const [P, hw, cl] of [[TZ_LINK, TZ_LW, false], [TZ_DRIFT, TZ_DW, true]]) {
       const pts = tzPts(P, cl), n = pts.length, O = [-hw, -hw / 2, 0, hw / 2, hw], LO = [-(hw - 0.2), -(hw - 0.5), hw - 0.5, hw - 0.2];
-      let prev = -1, lp = -1, along = 0;
+      let prev = -1, lp = -1, along = 0, pL = false, pR = false;
       for (let q = 0; q < n; q++) {
         const [x, z] = pts[q], a = pts[q ? q - 1 : cl ? n - 2 : 0], b = pts[q < n - 1 ? q + 1 : cl ? 1 : q], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nx = -dz / dl, nz = dx / dl, up = 0.1 + (cl ? 0.04 * q / (n - 1) : 0);
-        const row = O.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + up, pz]; });
-        if (row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; })) { prev = lp = -1; continue; }
-        const r = rb.row(row, [ED, CE, CE, CE, ED], O.map(o => [(o + hw) / 8, along / 8]));
+        // (the link meets the track at a slant: a row by the barrier keeps the part of its width past it, so the asphalt runs up to the barrier's foot, not cut square short of it)
+        let a0 = -hw, a1 = hw; if (!cl) { let b0 = 0, on = false; a0 = 0; a1 = 0; for (let k = 0; k <= hw * 8; k++) { const o = -hw + k / 4, nn = nrNear(x + nx * o, z + nz * o), ok = nn.i < 0 || nn.dd >= 0.3; if (ok && !on) b0 = o; if (ok && o - b0 > a1 - a0) { a0 = b0; a1 = o; } on = ok; } }
+        const wd = a1 - a0, U = O.map((o, k) => a0 + wd * k / 4);
+        const row = U.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, Math.max(nrGround(px, pz), tzVergeY(px, pz)) + up, pz]; });
+        if (cl ? row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; }) : wd < 0.75) { prev = lp = -1; continue; }
+        const r = rb.row(row, [ED, CE, CE, CE, ED], U.map(o => [(o + hw) / 8, along / 8]));
         if (prev >= 0) rb.link(prev, r, 0, 4); prev = r;
         if (!cl) {   // (on the asphalt between its points across)
-          const ln = LO.map(o => { const j = Math.min(3, Math.floor((o + hw) / (hw / 2))), t = (o - O[j]) / (hw / 2); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
-          const l = lb.row(ln, [LC, LC, LC, LC]); if (lp >= 0) { lb.link(lp, l, 0, 1); lb.link(lp, l, 2, 3); } lp = l;
+          const ln = LO.map(o => { const j = clamp(Math.floor((o - a0) / (wd / 4)), 0, 3), t = clamp((o - U[j]) / (wd / 4), 0, 1); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
+          const l = lb.row(ln, [LC, LC, LC, LC]), eL = a0 < 0.3 - hw, eR = a1 > hw - 0.3; if (lp >= 0) { if (eL && pL) lb.link(lp, l, 0, 1); if (eR && pR) lb.link(lp, l, 2, 3); } lp = l; pL = eL; pR = eR;   // (an edge's line only where the row keeps that edge)
         }
         st[cl ? 'drift' : 'link'] += 4;
       }
@@ -729,7 +739,7 @@
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
       vid: [], poles: [-240, 120, 1], runoff: ['TUZLA', 'İSTANBUL', 'TÜRKİYE'], straight: [-300, 130, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.32, 0.22], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.32, 0.22], barnEnd: [0.52, 0.42, 0.32] },
-      tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners)
+      tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], tvAt: { 0: [30, 102] }, photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners; tvAt: Turn 1's recovery truck 32 m further on: at the shared 70 m the bend put the medical car behind it into the fence)
       colMod: (P) => (x, z, c, dd) => {   // Istanbul at the end of the summer: the hills' grass burnt golden, in paler and browner patches; the circuit's watered lawns green by the track; the maquis dark olive
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
         const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
