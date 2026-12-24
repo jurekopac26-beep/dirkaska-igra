@@ -59,7 +59,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 10, grip: 10, weight: 10, drift: 3 },
     expect: { t100: [2.38, 2.7], vmax: [259, 273], latG: [2.82, 2.94], d100: [17.6, 19.2] },   // (measured 2.52 / 266 / 2.88 / 18.3)
     price: 480000, pk: 'unl', field: ['hudournik'],
-    // (no `sipe` list: the car has no glass at all, no screen either; the core's four pane groups are then a state nothing draws, core.js PANE)
+    // (no `sipe` list: the car has no glass at all, no screen either; the core's four pane groups are then a state nothing draws, core.js PANE.
+    // #2098 K211: counted on the body as built, not one glass triangle, and none is added: docs/sipe-tabela.md, tests/sipe-vsa-vozila.test.js 5b)
     snd: { kind: 'v8hi', hz: 1.7, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod', cover: 'engine cover' },
     parts: { set: 'none', ht: 0.98, y0: 0.05,

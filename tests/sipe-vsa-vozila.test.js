@@ -284,6 +284,31 @@ function drive(K, tid, secs) {
   console.log('     (from the nose: ' + rows.join('; ') + ')');
 }
 
+// 5b. K211 (#2098): the SRŠEN 3 and the HUDOURNIK 26, the two Formula cars. Neither has glass in truth (an open cockpit under a halo, no
+// windscreen, no aero screen, no side or rear window), so neither gets a pane added: no list of their own, and their bodies as the game
+// builds them (the outer shell and the inner block, Normalni and Visoki) have not one triangle in a glass colour. The core's four groups stay
+// a state nothing draws; the rule holds on it all the same (a pane a big knock, all out long before the wreck), and the looks only
+{
+  const BARE = ['srsen', 'hudournik'], BIG = C.PANE.big + 0.2, byId = (id) => C.MODELS.find(M => M.id === id);
+  check('K211: the two Formula cars have no glass, so no list of panes of their own (the four groups, a state nothing draws)', BARE.every(id => byId(id) && !byId(id).panes && C.panesOf(byId(id)).length === 4), few(BARE.filter(id => !byId(id) || byId(id).panes)));
+  const noGlassParts = BARE.filter(id => { const M = byId(id), m = (M && M.def && M.def.mounts) || null; return !m || !m.barva || !!m.zatemnitev; });
+  check('K211: no place for the garage\'s glass on them (the mounts name no window tint, zatemnitev)', !noGlassParts.length, few(noGlassParts));
+  let R = null; try { R = require('./lib/deli-geo.js').loadRender(C).Render; } catch (e) { R = null; }
+  const glassOf = (id, hi) => { const T = R.kitTry(id, null, {}, hi); if (!T || T.status !== 'ok') return -1; const c = T.geo.attributes.color.array; let g = 0;
+    const is = (o) => (Math.abs(c[o] - 0.1) < 0.02 && Math.abs(c[o + 1] - 0.13) < 0.02 && Math.abs(c[o + 2] - 0.19) < 0.02) || (Math.abs(c[o] - 0.04) < 0.02 && Math.abs(c[o + 1] - 0.05) < 0.02 && Math.abs(c[o + 2] - 0.08) < 0.02);   // (the renderer's glass colours, findGlass)
+    for (let o = 0; o < c.length; o += 9) if (is(o) && is(o + 3) && is(o + 6)) g++; return g; };
+  const cnt = R ? BARE.map(id => [id, glassOf(id, 0), glassOf(id, 1)]) : [];
+  check('K211: their bodies as built have no glass triangle (the renderer\'s glass colours; Normalni and Visoki)', !!R && cnt.every(q => q[1] === 0 && q[2] === 0), cnt.map(q => q.join(' ')).join('; '));
+  const ctl = R ? glassOf('kolibri', 0) : 0;
+  check('K211: the same count finds the Kolibri\'s glass (the check sees glass where there is some)', ctl > 0, ctl + ' triangles');
+  const rule = [];
+  for (const id of BARE) { const M = byId(id); if (!M) continue;
+    for (const [nm, u, w] of [['nose', 1, 0], ['tail', -1, 0], ['left', 0, -1], ['right', 0, 1]]) { const c = car(C, M), L = [];
+      while (out(c) < 4 && L.length < 8) { const b = out(c); knock(C, c, BIG, u, w); L.push(out(c) - b); }
+      if (L.join('') !== '1111' || c.dmg >= C.PANE.end || wheelOff(c) || (c.wreck && c.wreck.out)) rule.push(`${id} ${nm}: ${L.join('')} at ${(c.dmg * 100).toFixed(0)} %`); } }
+  check('K211: the rule on the state nothing draws: one a big knock, all four out before 70 %, no wheel off, the car driving', !rule.length, few(rule));
+}
+
 // 6. the vehicles one by one (#2098 K135: the panes each of them really has, counted on its body; the order by where the blow lands)
 {
   // id: its panes in the order of its list; then the first pane out for a blow on the nose, the tail, the left, the right
