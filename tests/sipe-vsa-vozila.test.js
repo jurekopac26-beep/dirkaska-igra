@@ -362,10 +362,11 @@ function drive(K, tid, secs) {
   check('K219: a car object with its old groups alone (the garage\'s): no glass on a vehicle without any, the groups as they are on one with glass', C.paneG({ m: byId(C, 'mravlja'), winOut: [1, 1, 1, 1] }).join('') === '0000' && C.paneG({ m: byId(C, 'kolibri'), winOut: [1, 0, 0, 1] }).join('') === '1001');
 
   // the copy before
-  const dir = process.env.SIPE_BASE || '';
-  if (!dir) console.log('     (SIPE_BASE not set: K219, the copy before is not compared here)');
+  const dir = process.env.SIPE_BASE || '', B = dir ? loadCore(dir) : null;
+  if (!B) console.log('     (SIPE_BASE not set: K219, the copy before is not compared here)');
+  else if (!B.panesOf) console.log('     (SIPE_BASE is a copy from before the panes: K219 is not compared with it, only part 3)');
   else {
-    const B = loadCore(dir), BALL = B.MODELS.concat(B.PROMET || []);
+    const BALL = B.MODELS.concat(B.PROMET || []);
     // everything of section 3's state and the panes: each pane, the big knocks counted, the garage's groups, the kept wear
     const full = (K, c) => state(c) + JSON.stringify([c.pane.out, c.pane.n, K.paneG(c), K.wreckOf(c)]);
     const rowF = (K, M, seed, withPanes) => { const c = car(K, M), r = seeded(seed), L = []; let k = 0;
