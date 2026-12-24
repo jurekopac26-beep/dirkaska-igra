@@ -1795,7 +1795,28 @@ const Core = (function () {
       if (this.def.pitWall) br = Math.min(br, this.def.pitWall);   // (def.pitWall: the pit wall's line (m from the centre) where the track's own wall still stands far out beside the way in: Bathurst)
       const full = Math.max(P[0] * sd, br + 5), t = Math.min(sstep(P[1], P[1] + (P[4] || 60), d), sstep(P[2], P[2] - 30, d)), o = lerp(this.w + 3.6, full, t);   // a long, gentle way in
       const S = this.pitStands, e = S ? Math.min(sstep(S[0] - 26, S[0] - 1, d), sstep(S[1] + 26, S[1] + 1, d)) : 0, wall = br + 0.25, lin = o - 3.5;
-      return { d, o, t, br, sd, gap: o - 3.5 < br + 0.8, wall, lin, lout: o + 3.5, inner: wall + 0.12 + Math.max(0, lin - 0.3 - wall - 0.12) * e };
+      const eo = this.def.pitEdge ? this.pitEdge(d) : null;
+      return { d, o, t, br, sd, gap: o - 3.5 < br + 0.8, wall, lin, lout: eo == null ? o + 3.5 : eo, inner: wall + 0.12 + Math.max(0, lin - 0.3 - wall - 0.12) * e };
+    }
+    // def.pitEdge [a, b] (m from the start line, Aguascalientes): the pit road's outer edge in one even curve, from the circuit's edge where
+    // the deceleration lane opens to the lane's own edge at a, and from the lane's edge at b to where the acceleration lane closes: a parabola
+    // that leaves the lane's edge in its own direction, instead of the lane's S and the lane beside the circuit's one after the other. One line
+    // for the asphalt (_pave), the white line, the wheels and the walls. -> metres from the centre; null: nothing changed there
+    pitEdge(d) {
+      const E = this.def.pitEdge; if (!E || this._pe0) return null;
+      if (!this._pe) { this._pe0 = true;   // (its ends and slopes: from the lane as it is without it, pitAt and pitJ meanwhile get null)
+        const J = this.pitJ(), lane = (q) => this.pitAt(this.startS + q).o + 3.5, w0 = this.w + 0.1;
+        const part = (tip, q) => { const y = lane(q), m = lane(q + 0.5) - lane(q - 0.5), h = tip - q; return { tip, q, y, m, c: (w0 - y - m * h) / (h * h) }; };
+        this._pe = J ? [part(J.a, E[0]), part(J.b, E[1])] : []; this._pe0 = false; }
+      if (!this._pe.length) return null;
+      const [A, B] = this._pe, C = d < A.q && d >= A.tip ? A : d > B.q && d <= B.tip ? B : null; if (!C) return null;
+      const h = d - C.q; return C.y + C.m * h + C.c * h * h;
+    }
+    // def.pitPave [from, to, taper] (Aguascalientes): the paving past the pit lane narrows over its last taper m from full (m from the centre) to
+    // the lane's own edge lout, not cut off square (js/world-rbring.js draws it, _pave drives it). -> its outer edge at d (null: no pitPave)
+    pitPaveEnd(d, lout, full) {
+      const P = this.def.pitPave; if (!P) return null;
+      return lerp(lout, Math.max(lout, full), clamp(Math.min(d - P[0], P[1] - d) / P[2], 0, 1));
     }
     // the pit lane's junctions with the circuit: before the way in (def.pit[1]) a deceleration lane beside the circuit, after the way out
     // (def.pit[2]) an acceleration lane, 7 m wide like the pit lane (its centre where pitAt starts and ends, w + 3.6), each widening out of
@@ -1819,6 +1840,7 @@ const Core = (function () {
     pitLead(s) {
       const J = this._pj !== undefined ? this._pj : this.pitJ(); if (!J) return -1;
       const L = this.len, P = this.def.pit; let d = s - this.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
+      if (this.def.pitEdge) return (d >= J.a && d < P[1]) || (d > P[2] && d <= J.b) ? Math.max(0, (this.pitEdge(d) - this.w - 0.1) / 7) : -1;
       if (d >= J.a && d < P[1]) return sstep(J.a, J.a + J.ta, d);
       if (d > P[2] && d <= J.b) return sstep(J.b, J.b - J.tb, d);
       return -1;
@@ -1836,6 +1858,7 @@ const Core = (function () {
         if (u >= 0) V[k + 1] = V[k + 2] = this.w + 0.1 + 7 * u;
         else if (p && (d < J.ga + this.ds || d > J.gb - this.ds)) V[k + 1] = V[k + 2] = p.lout;   // (the gore to the sample past the nose: no grass between the samples there)
         else if (p) { V[k] = p.lin; V[k + 1] = p.lout; V[k + 2] = p.lout + (p.t >= 0.999 ? A : 0); }
+        if (p && this.def.pitPave) V[k + 2] = Math.max(V[k + 1], this.pitPaveEnd(d, p.lout, Math.max(Math.abs(this.def.pit[0]), p.br + 5) + 3.5 + A));
       }
       return V;
     }
