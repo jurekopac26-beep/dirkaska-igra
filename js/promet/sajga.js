@@ -18,6 +18,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.15, pwr: 0.1, out: 1.4, turn: 0.95, w: 1, tv: 1.15 },   // (the FR layer, as bobak's)
     stats: { power: 1, grip: 3, weight: 9, drift: 4 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.8, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.97, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.48, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.48, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.36, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.36, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'i3', hz: 1.0, turbo: 0, loud: 0.8 },
     partNames: { grille: 'front grille', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },

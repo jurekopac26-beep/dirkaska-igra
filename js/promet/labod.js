@@ -21,6 +21,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },
     stats: { power: 2, grip: 4, weight: 9, drift: 3 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.45, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.98, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.14, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.14, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: 0.37, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: 0.37, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'diesel', hz: 0.9, turbo: 0.7, loud: 0.85 },
     partNames: { spoiler: 'roof lip', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
@@ -90,7 +91,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
             if (kind === 'r') return k === 5 ? G : P;
             return P;
           }
-          return kind === 'gf' || kind === 'gr' ? G : P;
+          return kind === 'gf' ? G : P;               // (zadnja stena v laku: vogala za lucema nista steklo; okno vrat spodaj)
         }, { caps: { front: { col: P, low: 'bumperF', high: 'bumperF' }, rear: { col: P, low: 'bumperR', high: 'bumperR' } }, glassBend: [20, 38],
           glassBendTop: { gf: [20, 38], gr: [0, 40] } });
         const LD = L.decal;
@@ -169,6 +170,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           else { K.rect(RX + 0.001, TL.y, z - sd * TL.w * 0.36, 0.07, TL.h - 0.005, AMB, { dir: '-x', host: tp });
             for (const y of [TL.y - 0.015, TL.y + 0.015]) K.rect(RX - 0.005, y, z, TL.w, 0.008, [0.26, 0.03, 0.03], { dir: '-x', host: tp }); }
         } });
+        K.part('trunk', () => { K.rect(RX + 0.0015, 1.46, 0, 1.28, 0.48, B, { dir: '-x' }); K.rect(RX + 0.0005, 1.46, 0, 1.2, 0.42, G, { dir: '-x' }); });   // (okno zadnjih vrat v crnem okvirju med lucema)
         K.part('trunk', () => K.deli('prtljaznik', () => { K.rect(RX - 0.0005, 1.12, 0, 0.012, 1.4, D, { dir: '-x' }); K.rect(RX - 0.001, 1.08, 0.1, 0.05, 0.18, B, { dir: '-x' }); K.rect(RX - 0.001, 1.75, 0, 0.36, 0.03, [0.5, 0.05, 0.05], { dir: '-x' }); }));
         K.box(RX - 0.003, 0.76, 0, 0.006, 0.11, 0.34, 0, WH, null, true, { part: 'plate' });
         K.part('trunk', () => K.deli('zaluzije', () => {}, (n) => K.bar([RX - 0.004, 1.27, 0], n ? [RX - 0.004, 1.276, 0.4] : [RX - 0.03, 1.62, 0.4], 0.01, B, { n: 4, part: 'wiperRear' })));
