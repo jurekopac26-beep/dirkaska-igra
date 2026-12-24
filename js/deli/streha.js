@@ -56,7 +56,7 @@
     const quad = (x0, x1, z0, z1, l0, l1, col) => face(K, [[x0, ty(x0) + l0, z0], [x1, ty(x1) + (l1 == null ? l0 : l1), z0], [x1, ty(x1) + (l1 == null ? l0 : l1), z1], [x0, ty(x0) + l0, z1]], col, [0, 1, 0]);
     K.part(m.part || 'body', () => { for (const [x0, x1, z0, z1] of panes) { const e = 0.014;
       quad(x0, x1, z0, z1, 0.0125, null, RUB);
-      if (cat === 1) { const up = 0.014; quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0125 + up, 0.0155, glass);   // (tilted: the rear edge up, its sides and back closed)
+      if (cat === 1) { const up = K.fitted.krilo ? 0.004 : 0.014; quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0125 + up, 0.0155, glass);   // (tilted: the rear edge up, its sides and back closed)
         for (const z of [z0 + e, z1 - e]) face(K, [[x0 + e, ty(x0 + e) + 0.0125, z], [x1 - e, ty(x1 - e) + 0.0125, z], [x0 + e, ty(x0 + e) + 0.0125 + up, z]], RUB, [0, 0, z > (z0 + z1) / 2 ? 1 : -1]);
         face(K, [[x0 + e, ty(x0 + e) + 0.0125, z0 + e], [x0 + e, ty(x0 + e) + 0.0125 + up, z0 + e], [x0 + e, ty(x0 + e) + 0.0125 + up, z1 - e], [x0 + e, ty(x0 + e) + 0.0125, z1 - e]], HOLE, [-1, 0, 0]);
       } else if (cat === 2) { const xm = x0 + (x1 - x0) * 0.45; quad(xm, x1 - e, z0 + e, z1 - e, 0.0155, null, HOLE); quad(x0 + e, xm + 0.02, z0 + e, z1 - e, 0.0185, null, glass); }   // (slid back, open ahead of it)
@@ -131,17 +131,17 @@
   // the cab's rear wall at x, z, radius r, from y[0] to y[1], its head over the roof's line): the head a cap, a ram, a cyclone's bowl or
   // twin caps; black, a rally team's in the paint, carbon, a formed duct in the body's colour
   function zajemalkaSnorkel(K, n, m) {
-    const S = m.snorkel, x = S.x, z = S.z, r = S.r, [y0, y1] = S.y, k = (n - 1) % 4, cat = (n - 1) >> 2, P = K.paint, col = [MAT, P, CF, P][cat], hc = [BLK, cat === 1 ? WHT : BLK, CF2, K.shade(P, 0.85)][cat];
+    const S = m.snorkel, x = S.x, z = S.z, r = S.r, y0 = S.y[0], y1 = S.y[1] - (K.fitted.krilo ? 0.4 : 0), k = (n - 1) % 4, cat = (n - 1) >> 2, P = K.paint, col = [MAT, P, CF, P][cat], hc = [BLK, cat === 1 ? WHT : BLK, CF2, K.shade(P, 0.85)][cat];
     K.part(m.part || 'body', () => {
-      if (cat === 3) { K.box(x, y0, z, 0.124, y1 - y0, 0.2, 0, col, K.shade(col, 1.08)); for (let i = 0; i < 3; i++) K.rect(x - 0.064, y0 + 0.3 + i * (y1 - y0 - 0.6) / 2, z, 0.14, 0.02, K.shade(col, 0.6), { dir: '-x' }); }
+      if (cat === 3) { K.box(x, y0, z, 0.124, y1 - y0, 0.16, 0, col, K.shade(col, 1.08)); for (let i = 0; i < 3; i++) K.rect(x - 0.064, y0 + 0.3 + i * (y1 - y0 - 0.6) / 2, z, 0.11, 0.02, K.shade(col, 0.6), { dir: '-x' }); }
       else if (cat === 2) for (let i = 0; i < 6; i++) K.cyl([x, y0 + (y1 - y0) * i / 6, z], [x, y0 + (y1 - y0) * (i + 1) / 6, z], r, i % 2 ? CF : CF2, { n: 8, capA: i ? null : CF, capB: null });
       else K.cyl([x, y0, z], [x, y1, z], r, col, { n: 8, capB: null });
-      if (cat < 3) for (const y of [y0 + 0.25, (y0 + y1) / 2 - 0.1, 2.5]) K.box(x + 0.012, y, z, r * 2 + 0.03, 0.03, r * 2 + 0.024, 0, cat === 1 ? AL : BLK);   // (the clamps to the cab's wall)
-      const hw = cat === 3 ? 0.1 : r;
+      if (cat < 3) for (const y of [y0 + 0.25, (y0 + y1) / 2 - 0.1, y1 - 0.3]) K.box(x + 0.012, y, z, r * 2 + 0.03, 0.03, r * 2 + 0.024, 0, cat === 1 ? AL : BLK);   // (the clamps to the cab's wall)
+      const hw = cat === 3 ? 0.08 : r;
       if (k === 0) { K.cyl([x, y1 - 0.02, z], [x, y1 + 0.05, z], hw + 0.004, BLK, { n: 8 }); K.cyl([x, y1 + 0.05, z], [x, y1 + 0.1, z], hw + 0.05, hc, { n: 8, r2: hw + 0.01 }); }
       if (k === 1) { K.box(x + 0.04, y1, z, 0.2, 0.15, hw * 2 + 0.05, 0, hc, K.shade(hc, 1.1)); K.rect(x + 0.142, y1 + 0.075, z, hw * 2 + 0.02, 0.11, HOLE, { dir: 'x' }); }
       if (k === 2) { K.cyl([x, y1, z], [x, y1 + 0.03, z], hw + 0.03, hc, { n: 8 }); K.cyl([x, y1 + 0.03, z], [x, y1 + 0.13, z], hw + 0.022, GL, { n: 8 }); K.cyl([x, y1 + 0.13, z], [x, y1 + 0.16, z], hw + 0.035, hc, { n: 8 }); }
-      if (k === 3) { K.box(x, y1, z, 0.08, 0.04, hw * 2 + 0.16, 0, hc); for (const dz of [-0.075, 0.075]) { K.cyl([x, y1 + 0.04, z + dz], [x, y1 + 0.09, z + dz], 0.04, BLK, { n: 6 }); K.cyl([x, y1 + 0.09, z + dz], [x, y1 + 0.13, z + dz], 0.065, hc, { n: 6, r2: 0.03 }); } }
+      if (k === 3) { K.box(x, y1, z, 0.08, 0.04, 0.22, 0, hc); for (const dz of [-0.058, 0.058]) { K.cyl([x, y1 + 0.04, z + dz], [x, y1 + 0.09, z + dz], 0.035, BLK, { n: 6 }); K.cyl([x, y1 + 0.09, z + dz], [x, y1 + 0.13, z + dz], 0.052, hc, { n: 6, r2: 0.028 }); } }
     });
   }
   function zajemalka(K, n, m, M) { if (m.snorkel) return zajemalkaSnorkel(K, n, m); m = laneOf(K, m, M);

@@ -402,7 +402,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { truck: { lip: [2.75, 0.33, 1.15], face: 2.95, side: 1.24, skirt: [-0.36, 2.12, 0.38, 1.12, 1.2, 0.05] }, partF: 'bumperF', parts: ['skirtL', 'skirtR'] },
       hauba: { hatch: { x: 2.803, y: [1.895, 1.962], low: [1.175, 1.262], w: 0.9 }, part: 'grille' },
       streha: { deck: [[0.74, 3.0], [2.3, 2.78]], x: [1.06, 2.2], z: [0.4, 0.52], num: [1.1, 1.9, 0.36], part: 'deflector' },
-      stresna_zajemalka: { snorkel: { x: 0.6, z: 0.78, y: [1.3, 3.0], r: 0.06 }, part: 'body' },
+      stresna_zajemalka: { snorkel: { x: 0.6, z: 0.78, y: [1.3, 2.8], r: 0.06 }, part: 'body' },
       auspuh: { stacks: { x: 0.5, zs: 0.98, r: 0.075, top: 3.0 }, part: 'body' },
       prtljaznik: { boxes: { x: [-0.36, 0.36], y: 1.12, z: [0.62, 1.2], rail: [0.495, 0.9] }, part: 'body' },
       crte: { deck: [[0.74, 3.0], [2.3, 2.78]], x: [0.78, 2.26], w: 0.74, z: [0.36, 0.52], num: [1.1, 1.9, 0.36], part: 'deflector', sx: [-0.45, 0.95], sdx: 1.5, dy: 0.58, slash: 0.8 },

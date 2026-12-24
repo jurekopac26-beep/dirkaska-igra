@@ -128,7 +128,7 @@
     const O = { 1: ['straight', CHR], 2: ['slant', CHR], 3: ['flap', CHR], 4: ['bell', CHR], 5: ['straight', BLK], 6: ['slant', STEEL], 7: ['turn', CHR], 8: ['twin', CHR],
       9: ['straight', CHR, CHR], 10: ['slant', STEEL, BLK], 11: ['bell', CHR, CHR], 12: ['turn', CHR, CF], 13: ['straight', TI], 14: ['mega', TI], 15: ['twin', TI, CF], 16: ['mega', TI, CF2] }[n];
     if (!O) return;
-    const [type, col, sh] = O, ti = col === TI, R = r + 0.004;
+    const [t0, col, sh] = O, ti = col === TI, R = r + 0.004, type = K.fitted.krilo === 16 && ['flap', 'bell', 'twin', 'mega'].includes(t0) ? 'straight' : t0;   // (the widest wing's end plates over the stacks: a plain tip under them)
     K.part(m.part || 'body', () => { for (const sd of [-1, 1]) { const z = sd * S.zs, x = S.x, P = (y, dx, dz) => [x + (dx || 0), y, z + (dz || 0)];
       const tube = (a, b, ra, rb, c) => { K.cyl(a, b, ra, c || col, { n: 8, r2: rb, capA: null, capB: HOLE }); };
       if (type === 'straight') tube(P(y0), P(y0 + 0.17), R, R);
@@ -143,7 +143,7 @@
       if (ti) { K.cyl(P(y0 + 0.012), P(y0 + 0.03), R + 0.0015, TIB, { n: 8, capA: null, capB: null }); K.cyl(P(y0 + 0.03), P(y0 + 0.045), R + 0.0015, TIP, { n: 8, capA: null, capB: null }); K.cyl(P(y0 + 0.045), P(y0 + 0.058), R + 0.0015, TIG, { n: 8, capA: null, capB: null }); }
       if (sh) { if (sh === CF || sh === CF2) for (let i = 0; i < 5; i++) K.cyl(P(1.7 + i * 0.15), P(1.85 + i * 0.15), r + 0.02, weave(i), { n: 8, capA: i ? null : sh, capB: i < 4 ? null : sh });
         else K.cyl(P(1.7), P(2.45), r + 0.02, sh, { n: 8 });
-        if (sh === CHR || sh === BLK) for (let i = 0; i < 5; i++) K.rect(x, 1.8 + i * 0.14, z + sd * (r + 0.0215), 0.05, 0.018, HOLE, { dir: sd < 0 ? '-z' : 'z' }); }
+        if (sh === CHR || sh === BLK) for (let i = 0; i < 5; i++) K.box(x, 1.8 + i * 0.14, z + sd * (r + 0.012), 0.05, 0.018, 0.02, 0, HOLE); }
     } });
   }
   function auspuh(K, n, m) {
@@ -210,7 +210,7 @@
       if (col === 'cf') for (let i = 0; i < 4; i++) K.box(xc - len / 2 + (i + 0.5) * len / 4, Y, zc, len / 4, h, w, 0, weave(i)); else K.box(xc, Y, zc, len, h, w, 0, col, K.shade(col, 1.08));
       K.box(xc, Y + h, zc, len + 0.016, 0.02, w + 0.016, 0, lid);   // (the lid)
       if (has('ribs')) for (let i = 0; i < 5; i++) K.rect(xc - len / 2 + (i + 0.5) * len / 5, Y + h * 0.5, zo, 0.016, h * 0.7, K.shade(flat, 0.8), o);
-      if (has('latch')) for (const dx of [-len * 0.28, len * 0.28]) K.rect(xc + dx, Y + h - 0.04, zo + sd * 0.002, 0.04, 0.05, has('chrome') ? CHR : STEEL, o);
+      if (has('latch')) for (const dx of [-len * 0.28, len * 0.28]) K.rect(xc + dx, Y + h - 0.04, zo, 0.04, 0.05, has('chrome') ? CHR : STEEL, o);
       if (has('chrome')) K.rect(xc, Y + 0.03, zo, len, 0.02, CHR, o);
       if (has('bottle')) { const yb = Y + h + 0.02 + 0.06, xb = has('cans') ? xc + len * 0.22 : xc; K.cyl([xb - 0.17, yb, zc], [xb + 0.13, yb, zc], 0.06, RED, { n: 8 }); K.cyl([xb + 0.13, yb, zc], [xb + 0.19, yb, zc], 0.022, BLK, { n: 6 });
         for (const dx of [-0.1, 0.06]) K.box(xb + dx, Y + h + 0.02, zc, 0.02, 0.125, 0.13, 0, STEEL); }

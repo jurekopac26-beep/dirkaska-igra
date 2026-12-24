@@ -48,7 +48,7 @@ Zgornjih 7 mest je zdaj **v igri** z delom vlačilca (odločitev uporabnika: vsa
 | `aero` | `truck` | spojler in cepilnik pod odbijačem, krilca na vogalih, letve in plošče na bočnih oblogah (`skirtL`, `skirtR`) | `js/deli/spredaj.js` |
 | `hauba` | `hatch` | servisna loputa v čelu kabine: plošči nad masko in pod njo (del `grille`) | `js/deli/spredaj.js` |
 | `streha` | `deck` | strešna okna v ravnem vrhu deflektorja (fiksna, nagibna, drsna, panoramska); startna številka se s strešnim oknom skrije kot pri avtih | `js/deli/streha.js` |
-| `stresna_zajemalka` | `snorkel` | dvignjen zajem zraka: cev ob zadnji steni kabine z glavo nad streho | `js/deli/streha.js` |
+| `stresna_zajemalka` | `snorkel` | dvignjen zajem zraka: cev ob zadnji steni kabine z glavo tik pod robom strehe (ob krilcu nižje) | `js/deli/streha.js` |
 | `auspuh` | `stacks` | konci dimnikov (ravni, poševni, z loputo, zvon, zavihani, dvojni, megafon), od 9 naprej ščitniki, 13–16 titan | `js/deli/zadaj.js` |
 | `prtljaznik` | `boxes` | bočna zaboja za orodje na okvirju za kabino (jeklo, aluminij, karbon, dirkalna z gasilnikom in posodama), zunaj dosega vogalov prikolice v ovinku | `js/deli/zadaj.js` |
 | `crte` | `deck` | črte po vrhu deflektorja, izrezane okoli startne številke; bočne črte na vratih | `js/deli/barve.js` |
