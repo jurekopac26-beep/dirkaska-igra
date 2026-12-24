@@ -77,9 +77,11 @@
   // ---- the facades (64 px = one window bay by one storey, tileable; near white, tinted by the walls' vertex colours; the glass bluish, so that
   // Render's litWindows lights some of it at night: out.winMaps): alt the old town's plaster with sandstone window surrounds and white
   // casements (no shutters), hist the 19th century's blocks (ashlar lines, tall windows under a cornice, sills on brackets), com the shops' and
-  // offices' stone piers between wide windows; gnd the ground floors, four rows of 64 px (clamped: one storey): 0 a shop front (a stone
+  // offices' stone piers between wide windows; gnd the ground floors, GR rows of 64 px (clamped: one storey): 0 a shop front (a stone
   // fascia and piers, a wide window), 1 an arcade's arch (the shop's window inside it in the shade), 2 rusticated stone with an arched
-  // window, 3 a house's ground floor (a stone plinth, a smaller window) ----
+  // window, 3 a house's ground floor (a stone plinth, a smaller window); 4 the main station's upper wall: a great half-round window with stone
+  // mullions under an ashlar arch and a cornice ----
+  const GR = 8, gRow = (k) => [1 - (k + 1) / GR + 0.002, 1 - k / GR - 0.002];   // (gnd's rows, 512 px; a row's v)
   function zhFacadeTex() {
     const mk = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = rng(1230 + h + w);
       const f = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(a, b, ww, hh); };
@@ -107,7 +109,7 @@
       f('rgba(0,0,0,0.07)', 7, 51, 50, 10); f('rgba(0,0,0,0.18)', 6, 49, 52, 2);   // the spandrel, the sill
       f('rgba(0,0,0,0.06)', 0, 0, 3, 64); f('rgba(255,255,255,0.18)', 61, 0, 3, 64);   // the piers' edges
     }, true);
-    const gnd = mk(64, 256, (x, f, r) => {
+    const gnd = mk(64, 64 * GR, (x, f, r) => {
       // 0: a shop front
       f('#dad4c7', 0, 0, 64, 64); f('#3d3f43', 5, 10, 54, 50); glass(x, f, 8, 13, 48, 44); f('#3d3f43', 31, 13, 2, 44);
       f('rgba(0,0,0,0.25)', 0, 9, 64, 2); f('#8e8a83', 0, 58, 64, 6);
@@ -122,6 +124,13 @@
       // 3: a house's ground floor
       f('#f2efe8', 0, 192, 64, 64); speck(f, r, 80, 0.035, 192, 64); f('#d3ccbd', 21, 192 + 12, 22, 30); glass(x, f, 24, 192 + 15, 16, 24); f('#eeebe3', 31, 192 + 15, 2, 24);
       f('#c8c0ae', 19, 192 + 42, 26, 3); f('#b5aea0', 0, 192 + 50, 64, 14); f('rgba(0,0,0,0.2)', 0, 192 + 50, 64, 2);
+      // 4: the main station's great window
+      f('#efeade', 0, 256, 64, 64); speck(f, r, 90, 0.035, 256, 64); for (let y = 256 + 9; y < 320; y += 6) f('rgba(0,0,0,0.09)', 0, y, 64, 1);
+      const arc = (R, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(32 - R, 256 + 44); x.arc(32, 256 + 44, R, Math.PI, 0); x.closePath(); x.fill(); };
+      arc(29, '#f6f1e6'); arc(25, '#8f8876'); arc(23.5, '#5d748e'); f('#7f97b0', 14, 256 + 32, 10, 8);
+      for (const a of [20, 31, 42]) f('#d9d2c2', a, 256 + 19, 2, 25); f('#d9d2c2', 10, 256 + 32, 44, 1);
+      f('#f6f1e6', 29, 256 + 13, 6, 7); f('#f6f1e6', 4, 256 + 44, 56, 3); f('rgba(0,0,0,0.25)', 4, 256 + 47, 56, 2);
+      f('#f8f4ea', 0, 256, 64, 5); f('rgba(0,0,0,0.3)', 0, 256 + 5, 64, 2);
     }, false);
     return { alt, hist, com, gnd };
   }
@@ -399,8 +408,8 @@
     let nAttW = 0, nFar = 0;
     let nBld = 0, nPolyR = 0, nFitR = 0, nMark = 0, nCan = 0, nEnd = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
 
-    /* ---- the quays: stone walls along the Limmat and the lake within ~90 m of the road, a paved strip behind them over the terrain's slope ---- */
-    let nQuay = 0; const quayStrips = [];   // (the paving behind the quay walls: built with the terrain tiles, in their colours)
+    /* ---- the quays: stone walls along the Limmat and the lake within ~110 m of the road, a paved strip behind them over the terrain's slope ---- */
+    let nQuay = 0; const quayE = [], quayStrips = [];   // (the paving behind the quay walls: built with the terrain tiles, in their colours)
     {
       const st = [0.7, 0.67, 0.6], stD = [0.56, 0.53, 0.48], cop = [0.8, 0.78, 0.74], gq = new Chunks(256);
       // (near a bridge the edges are cut into pieces of ~4 m: those under its deck only up to the deck)
@@ -412,14 +421,15 @@
       const jn = (x, z, nx, nz) => { const v = jN.get(jK(x, z)), l = v ? Math.hypot(v[0], v[1]) : 0; if (l < 0.3) return [nx, nz];
         const ux = v[0] / l, uz = v[1] / l, c = Math.max(0.6, ux * nx + uz * nz); return [ux / c, uz / c]; };
       for (const [ex, ez, fx, fz, ls] of ED) {
-        if (nrDist((ex + fx) / 2, (ez + fz) / 2) > 90 + Math.hypot(fx - ex, fz - ez) / 2) continue;
+        if (nrDist((ex + fx) / 2, (ez + fz) / 2) > 110 + Math.hypot(fx - ex, fz - ez) / 2) continue;
         const np = nearBr(ex, ez) || nearBr(fx, fz) || nearBr((ex + fx) / 2, (ez + fz) / 2) ? Math.max(1, Math.ceil(Math.hypot(fx - ex, fz - ez) / 4)) : 1;
         for (let q = 0; q < np; q++) {
         const ax = ex + (fx - ex) * q / np, az = ez + (fz - ez) * q / np, bx = ex + (fx - ex) * (q + 1) / np, bz = ez + (fz - ez) * (q + 1) / np;
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 90) continue;
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 110) continue;
         const nm = nrNear(mx, mz); if (underBridge(nm) && nm.dd < 2) continue;
         const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len * ls, nz = (bx - ax) / len * ls;   // (n toward the land)
         // under a bridge's deck the wall runs on as its abutment, up to the deck's underside (no parapet; its paving under the deck, out to its end)
+        quayE.push([ax, az, nx, nz, bx, bz]);
         const under = inDeck(nm), cap = under ? T.hy[nm.i] - 1.45 : 1e9;
         const yl = (x, z) => Math.min(cap, Math.max(1.0, nrGround(x + nx * 9, z + nz * 9)) + 0.04);
         const ya = yl(ax, az), yb = yl(bx, bz), g = gq.get(mx, mz);
@@ -631,7 +641,7 @@
       for (let k = 0; k < pts.length; k++) {
         const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.4) continue;
         const bays = Math.max(1, Math.round(len / bay));
-        if (gf >= 0) { const row = ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, v0 = 1 - (row + 1) / 4 + 0.004, v1 = 1 - row / 4 - 0.004, gb = Math.max(1, Math.round(len / (row === 1 ? 3.8 : bay)));
+        if (gf >= 0) { const row = ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, [v0, v1] = gRow(row), gb = Math.max(1, Math.round(len / (row === 1 ? 3.8 : bay)));
           if (row === 1) nArc++;
           gfl.get(cx, cz).quadO([a[0], y0 - 0.5, a[1]], [b[0], y0 - 0.5, b[1]], [b[0], y0 + G0, b[1]], [a[0], y0 + G0, a[1]], gc, inside, [[0, v0], [gb, v0], [gb, v1], [0, v1]]); }
         g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[0, 0], [bays, 0], [bays, fl], [0, fl]]);
@@ -978,7 +988,7 @@
       const nxt = new Map(), V = M.V; for (const e of M.out) { let l = nxt.get(e[1]); if (!l) nxt.set(e[1], l = []); l.push(e); }
       const left = new Set(M.out), hs = M.out.map(([q, a, b]) => [Math.min(M.F[q].h(a), M.F[q].h(b)), Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1])]).sort((p, q) => p[0] - q[0]);
       let tl = 0, H = 3; for (const h of hs) tl += h[1]; let ac = 0; for (const h of hs) { ac += h[1]; if (ac > tl * 0.5) { H = h[0]; break; } }   // (the eaves' height: the median)
-      if (H < 6.8 && gf !== 0) gf = -1; const G0 = gf < 0 ? 0 : gf === 3 ? 3.6 : 4.2, nf = lv > 0 ? lv - (G0 > 0 ? 1 : 0) : 0, sh0 = (H - G0) / Math.max(1, nf), sh = nf > 0 && sh0 > 2.4 && sh0 < 5.5 ? sh0 : Math.max(2.6, (H - G0) / Math.max(1, Math.round((H - G0) / 3.3)));
+      if (H < 6.8 && gf !== 0) gf = -1; const G0 = gf < 0 ? 0 : gf === 4 ? 5.4 : gf === 3 ? 3.6 : 4.2, nf = lv > 0 ? lv - (G0 > 0 ? 1 : 0) : 0, sh0 = (H - G0) / Math.max(1, nf), sh = nf > 0 && sh0 > 2.4 && sh0 < 5.5 ? sh0 : Math.max(2.6, (H - G0) / Math.max(1, Math.round((H - G0) / 3.3)));
       const run = (es) => {
         const a = V[es[0][1]], b = V[es[es.length - 1][2]], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.15) return;
         const tx = (b[0] - a[0]) / len, tz = (b[1] - a[1]) / len, I = [(a[0] + b[0]) / 2 - tz, 0, (a[1] + b[1]) / 2 + tx], P = (t, y) => [a[0] + tx * t, y0 + y, a[1] + tz * t];
@@ -986,9 +996,13 @@
         for (const [q, i, j] of es) { const f = M.F[q], ha = Math.max(1.5, f.h(i)), hb = Math.max(1.5, f.h(j)), fl = f.gr < 0.08 ? 0.45 : 0; prof.push([tAt(i) / len, ha + fl], [tAt(j) / len, hb + fl]); lo = Math.min(lo, ha + fl, hb + fl); hi = Math.max(hi, ha + fl, hb + fl); }
         const flat = hi - lo < 0.35; if (flat) lo = (lo + hi) / 2;
         const bays = Math.max(1, Math.round(len / bay)), pl = len < 1.3; let g0 = 0; I[1] = y0 + lo / 2;
-        if (gf >= 0 && lo > G0 + 1 && !pl) { const row = ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, v0 = 1 - (row + 1) / 4 + 0.004, v1 = 1 - row / 4 - 0.004, gb = Math.max(1, Math.round(len / (row === 1 ? 3.8 : bay))); g0 = G0; if (row === 1) nArc++;
+        if (gf >= 0 && lo > G0 + 1 && !pl) { const row = gf === 4 || ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, [v0, v1] = gRow(row), gb = Math.max(1, Math.round(len / (gf === 4 ? 4.6 : row === 1 ? 3.8 : bay))); g0 = G0; if (row === 1) nArc++;
           gfl.get(a[0], a[1]).quadO(P(0, -0.5), P(len, -0.5), P(len, G0), P(0, G0), gf === 0 ? col.map(v => Math.min(1, v * 0.97)) : col, I, [[0, v0], [gb, v0], [gb, v1], [0, v1]]); }
-        const fl = pl ? 0 : Math.max(1, Math.round((lo - g0) / sh)), u = pl ? 0 : bays; fg.quadO(P(0, g0 || -0.5), P(len, g0 || -0.5), P(len, lo), P(0, lo), col, I, [[0, 0], [u, 0], [u, fl], [0, fl]]);
+        if (gf === 4 && g0 && lo - g0 > 3.6 && len > 7) {   // (the main station: its great windows over the arcade, a cornice, plain ashlar above)
+          const [v0, v1] = gRow(4), gb = Math.round(len / 8.6), h = Math.min(lo, g0 + 9); gfl.get(a[0], a[1]).quadO(P(0, g0), P(len, g0), P(len, h), P(0, h), col, I, [[0, v0], [gb, v0], [gb, v1], [0, v1]]);
+          for (const y of [g0, h]) { const c = col.map(v => Math.min(1, v * 1.12)), n = (t) => { const q = P(t, y); return [q[0] + tz * 0.5, q[1], q[2] - tx * 0.5]; }; fg.quadUp(P(0, y + 0.1), P(len, y + 0.1), n(len), n(0), [c, c, c, c]); }
+          g0 = h; if (lo - g0 < 0.1) g0 = lo - 0.1; }
+        const fl = pl ? 0 : Math.max(1, Math.round((lo - g0) / sh)), u = pl || gf === 4 && g0 > G0 ? 0 : bays; fg.quadO(P(0, g0 || -0.5), P(len, g0 || -0.5), P(len, lo), P(0, lo), col, I, [[0, 0], [u, 0], [u, fl], [0, fl]]);
         if (flat) return;
         let up = true, uni = true; for (let k = 1; k < prof.length; k++) { const d = prof[k][1] - prof[k - 1][1]; if (d < -0.05) up = false; else if (d > 0.05 && !up) uni = false; if (prof[k][0] - prof[k - 1][0] < 1e-4 && Math.abs(d) > 0.2) uni = false; }
         if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, col, I, bay); }
@@ -1035,6 +1049,9 @@
         box(rg, x, y - 0.5, z, 0.7, 1.9, 0.9, Math.atan2(f.gx, -f.gz), [0.62, 0.55, 0.5], [0.17, 0.16, 0.16]); }
       return n3;
     }
+    // (the main station, OSM's building=train_station by the Bahnhofquai: its sandstone, arcades, great half-round windows and dark sheet-metal hall
+    // roof as on the photographs listed in README's credits)
+    const HBF = ZD.bld.findIndex(b => Math.hypot(b[0] + 410, b[1] + 1413) < 8 && b[2] > 140);
     let nRf = 0, nRfB = 0; const GUT = [0.3, 0.29, 0.27];
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz) || isWater(bx, bz)) return;
@@ -1061,9 +1078,9 @@
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 30;
       const hN = Hb > 3 || small || !homeK(kind) ? 0 : nbH(bx, bz); if (hN) nNbH++;
       const H = Hb > 3 ? Hb : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
-      const st = styleOf(n, bx, bz, kind), oc = hexC(FCOL[n]), mt = FMAT[n], q = +FQ[n] || 0, PS = PALS[st], lv = lvOf(n), hg = crH(bx, bz, 32);
+      const hb = n === HBF && M, st = hb ? 2 : styleOf(n, bx, bz, kind), oc = hb ? [0.83, 0.785, 0.68] : hexC(FCOL[n]), mt = FMAT[n], q = +FQ[n] || 0, PS = PALS[st], lv = lvOf(n), hg = crH(bx, bz, 32);
       const col = oc ? oc : mt === 4 ? vary([0.7, 0.44, 0.34], R, 0.04) : vary(PS[Math.floor(crH(bx, bz, 12) * PS.length)], R, 0.03), fg = FS[st].get(bx, bz);
-      const gf = small ? -1 : kind === 5 ? 0 : nrDist(bx, bz) < 30 && q !== 5 ? (st === 2 && hg < 0.4 ? 2 : 0) : st === 2 ? 2 : st === 3 ? 0 : 3;
+      const gf = hb ? 4 : small ? -1 : kind === 5 ? 0 : nrDist(bx, bz) < 30 && q !== 5 ? (st === 2 && hg < 0.4 ? 2 : 0) : st === 2 ? 2 : st === 3 ? 0 : 3;
       if (oc) nCol++; if (lv) nLv++; nSty[st]++;
       const bay = kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4;
       y0 -= 0.2; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
@@ -1075,7 +1092,7 @@
         let rc = orc ? orc.map((v, i) => (v + RF[0][i]) / 2) : slM ? vary(RF[4], R, 0.03) : RF[ri], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12)), gh = Math.min(8, o.W * (0.38 + hk * 0.12));
         // the roof's covering (tk: 0 the tiles, 1 slate, 2 sheet metal's standing seams): OSM's roof:material where tagged, else as its colour (the
         // 19th century's mansards in slate, the copper green in seams, the rest in plain tiles: Zürich's roofs are tiled but for the Gründerzeit's mansards)
-        let tk = slM || ri === 4 ? 1 : ri === 5 ? 2 : 0; const rm = FRM[n] || 0, rl = rlOf(n);
+        let tk = slM || ri === 4 ? 1 : ri === 5 ? 2 : 0; if (hb) { rc = [0.4, 0.42, 0.44]; tk = 2; } const rm = FRM[n] || 0, rl = rlOf(n);
         if (rm) { nRm++; if (rm === 1) { if (tk) rc = RF[Math.floor(crH(bx, bz, 14) * 4)]; tk = 0; } else if (rm === 2) { if (!orc) rc = RF[4]; tk = 1; } else if (rm === 3 || rm === 4) { if (!orc) rc = rm === 4 ? RF[5] : [0.56, 0.58, 0.6]; tk = 2; } }
         // the attic: OSM's roof:levels (its storeys under the roof: the roof as high as they need, ~2.7 m each, a row of shed dormers); in the old
         // town (OSM's quarters of the Altstadt) half of the old houses untagged with dormers too (Približki)
@@ -1224,7 +1241,12 @@
         return Math.abs(nn.lat) > T.wAt(nn.i) + 0.05 && Math.abs(tx * T.tx[nn.i] + tz * T.tz[nn.i]) < 0.8; };
       const inFront = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 0.6; };   // (on the race's side of its barrier, or in it)
       const DSV = T.len / T.N * 0.6 + 0.05;   // (half a sample's step along the race: the verge's row a point lies on)
-      const surfY = (x, z, y) => { const gy = nrGround(x, z) + y, nn = nrNear(x, z); if (nn.i < 0) return gy;
+      // (the ground's grid slopes down to the water over its last cell: a street along a quay stays level up to the wall, at the height of the land behind it)
+      const landY = (x, z) => { const y = nrGround(x, z); let m = y, E = null, bd = 100; if (y > LAKE + 6) return y;
+        for (const k of chash.get(Math.floor(x / CH) + ',' + Math.floor(z / CH)) || []) { const e = ED[k], vx = e[2] - e[0], vz = e[3] - e[1], t = clamp(((x - e[0]) * vx + (z - e[1]) * vz) / (vx * vx + vz * vz), 0, 1), d = (x - e[0] - vx * t) ** 2 + (z - e[1] - vz * t) ** 2; if (d < bd) { bd = d; E = e; } }
+        if (E) { const l = Math.hypot(E[2] - E[0], E[3] - E[1]), h = nrGround(x - (E[3] - E[1]) / l * E[4] * 9, z + (E[2] - E[0]) / l * E[4] * 9); if (h - y < 3 || y < LAKE) m = Math.max(m, h); }
+        return m; };
+      const surfY = (x, z, y) => { const gy = landY(x, z) + y, nn = nrNear(x, z); if (nn.i < 0) return gy;
         const i = nn.i, o = Math.abs(nn.lat), bar = nn.lat > 0 ? T.br[i] : T.bl[i], hn = nn.hn; if (o > bar + 4.4) return gy;   // (the paving ends at 3.0: a street's 1 m pieces across its edge stay above it to their far corners)
         if (o < T.wAt(i)) return hn - 0.25;   // (a corner over the race's asphalt: tucked under it)
         let vy = Math.max(hn + (o <= bar + 0.8 ? 0 : -0.12 * (o - bar - 0.8) / 2.2), nrGround(x, z) + 0.06);   // (the verge's height, as vergeRow)
@@ -1519,18 +1541,23 @@
           for (const v of [-0.33, 0.33]) box(g, px - s * v, y - 0.05, pz + c * v, 0.05, 0.85, 0.05, a, GV, GV, true);
           box(g, px, y + 0.76, pz, 0.05, 0.05, 0.71, a, GV, GV, true); }
         CR.avoid(x, z, Math.max(1, L / 2 + 0.5)); nBike++; }
+      // (a platform lies on the plane through the ground under its edge: level at the lowest corner, a long one ran into the rising street as a pale wedge)
+      const slab = (P) => { let cx = 0, cz = 0, cy = 0, n = 0; const S = [];
+        for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let q = 0; q < m; q++) { const x = lerp(a[0], b[0], q / m), z = lerp(a[1], b[1], q / m), y = nrGround(x, z); S.push([x, z, y]); cx += x; cz += z; cy += y; n++; } }
+        cx /= n; cz /= n; cy /= n; let xx = 1e-3, xz = 0, zz = 1e-3, xy = 0, zy = 0; for (const [x, z, y] of S) { const u = x - cx, v = z - cz, h = y - cy; xx += u * u; xz += u * v; zz += v * v; xy += u * h; zy += v * h; }
+        const de = xx * zz - xz * xz, ok = de > 1e-3 * xx * zz, gx = ok ? (xy * zz - zy * xz) / de : 0, gz = ok ? (zy * xx - xy * xz) / de : 0; let up = -1e9; for (const [x, z, y] of S) up = Math.max(up, y - cy - gx * (x - cx) - gz * (z - cz));
+        const Y = (p) => cy + gx * (p[0] - cx) + gz * (p[1] - cz) + clamp(up + 0.05, 0.27, 0.45), g = scen.get(cx, cz), ix = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []), v3 = (p, d) => [p[0], Y(p) - d, p[1]];
+        for (const f of ix) g.triUp(v3(P[f[0]], 0), v3(P[f[1]], 0), v3(P[f[2]], 0), [PCt, PCt, PCt]);
+        for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; g.quadO(v3(a, 0.5), v3(b, 0.5), v3(b, 0), v3(a, 0), PC, [cx, cy, cz]); } };
       const PA = (SD.plat || []).filter(p => p[0] === 1).map(p => cleanP(flat2(p.slice(1)))).filter(P => P.length > 2);
       for (const P of PA) { if (!P.every(([x, z]) => off(x, z, 1.2))) continue;
-        let y = 1e9; for (const [x, z] of P) y = Math.min(y, nrGround(x, z)); const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length, g = scen.get(cx, cz);
-        capP(g, P, y + 0.27, PCt);
-        for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; g.quadO([a[0], y - 0.15, a[1]], [b[0], y - 0.15, b[1]], [b[0], y + 0.27, b[1]], [a[0], y + 0.27, a[1]], PC, [cx, y, cz]); }
-        nPlat++; }
+        slab(P);         nPlat++; }
       for (const p of SD.plat || []) { if (p[0] === 1) continue; const P = flat2(p.slice(1)); let drew = false;
         for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(l / 2)); let t0 = -1;
           for (let q = 0; q <= m; q++) { const t = q / m, x = ax + (bx - ax) * t, z = az + (bz - az) * t, ok = off(x, z, 1.2) && !PA.some(Q => inPoly(Q, x, z)) && freeAt(x, z, 1.3);
             if (ok && t0 < 0) t0 = t; if ((!ok || q === m) && t0 >= 0) { const t1 = ok ? t : (q - 1) / m; if ((t1 - t0) * l >= 3) {
-              const x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1, y = Math.min(nrGround(x0, z0), nrGround(x1, z1));
-              box(scen.get((x0 + x1) / 2, (z0 + z1) / 2), (x0 + x1) / 2, y - 0.15, (z0 + z1) / 2, (t1 - t0) * l, 0.42, 2.6, Math.atan2(bz - az, bx - ax), PC, PCt, true); drew = true; }
+              const x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1, ox = -(bz - az) / l * 1.3, oz = (bx - ax) / l * 1.3;
+              slab([[x0 + ox, z0 + oz], [x1 + ox, z1 + oz], [x1 - ox, z1 - oz], [x0 - ox, z0 - oz]]); drew = true; }
               t0 = -1; } } }
         if (drew) nPlat++; }
       // the waste baskets (a grey steel drum on its post), the post boxes (OSM's colour: yellow; a box on a short post, its slot toward the
@@ -1755,7 +1782,31 @@
     let nTiles = 0; const nVs = [0, 0, 0, 0, 0];
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      // (the grid's 8 m slope from the land to the lake's bed must not come out in front of a quay's wall: the triangles that cross a wall are
+      // cut at it, the land's side kept; and a triangle wholly under the opaque water is left out)
+      const QH = new Map(); quayE.forEach((e) => { for (let i = Math.floor((Math.min(e[0], e[4]) - 1) / 8); i <= Math.floor((Math.max(e[0], e[4]) + 1) / 8); i++) for (let j = Math.floor((Math.min(e[1], e[5]) - 1) / 8); j <= Math.floor((Math.max(e[1], e[5]) + 1) / 8); j++) {
+        const k = i + ',' + j, L = QH.get(k); if (L) L.push(e); else QH.set(k, [e]); } });
+      const crossT = (e, P) => { let s0 = 0, s1 = 1; const w = P.reduce((v, p, k) => v + p[0] * P[(k + 1) % 3][2] - P[(k + 1) % 3][0] * p[2], 0) > 0 ? 1 : -1;   // (does the wall's line run through the triangle)
+        for (let k = 0; k < 3; k++) { const a = P[k], b = P[(k + 1) % 3], f = (x, z) => ((b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0])) * w, f0 = f(e[0], e[1]), f1 = f(e[4], e[5]);
+          if (f0 < 0 && f1 < 0) return false; if (f0 < 0) s0 = Math.max(s0, f0 / (f0 - f1)); else if (f1 < 0) s1 = Math.min(s1, f0 / (f0 - f1)); }
+        return s1 - s0 > 1e-3; };
+      const tileG = (i, j, st) => { const g = nrTileGeo(i, j, st), at = g.attributes, A = at.position.array, I = g.index.array, K = [], NV = [], n0 = A.length / 3; let cut = false;
+        for (let k = 0; k < I.length; k += 3) { const ya = A[I[k] * 3 + 1], yb = A[I[k + 1] * 3 + 1], yc = A[I[k + 2] * 3 + 1]; if (Math.max(ya, yb, yc) <= LAKE - 0.4) { cut = true; continue; }
+          let ES = null;
+          if (st === 1 && Math.min(ya, yb, yc) < LAKE - 0.2) { const P = [0, 1, 2].map(q => [A[I[k + q] * 3], 0, A[I[k + q] * 3 + 2]]), x0 = Math.floor(Math.min(P[0][0], P[1][0], P[2][0]) / 8), x1 = Math.floor(Math.max(P[0][0], P[1][0], P[2][0]) / 8), z0 = Math.floor(Math.min(P[0][2], P[1][2], P[2][2]) / 8), z1 = Math.floor(Math.max(P[0][2], P[1][2], P[2][2]) / 8);
+            for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) for (const e of QH.get(u + ',' + v) || []) if (!(ES && ES.includes(e)) && crossT(e, P)) (ES = ES || []).push(e); }
+          if (!ES) { if (st === 1 && Math.min(ya, yb, yc) < LAKE - 0.2 && [0, 1, 2].every(q => { const x = A[I[k + q] * 3], z = A[I[k + q] * 3 + 2]; return isWater(x, z) || edgeD(x, z) < 1.2; })) { cut = true; continue; }   // (all over the water, a corner of it just off the wall)
+            K.push(I[k], I[k + 1], I[k + 2]); continue; }
+          cut = true; const V = (q) => { const m = I[k + q]; return [A[m * 3], A[m * 3 + 1], A[m * 3 + 2], ...at.normal.array.subarray(m * 3, m * 3 + 3), ...at.color.array.subarray(m * 3, m * 3 + 3), at.uv.array[m * 2], at.uv.array[m * 2 + 1]]; };
+          let Q = [V(0), V(1), V(2)];
+          for (const e of ES) { const f = (p) => (p[0] - e[0]) * e[2] + (p[2] - e[1]) * e[3] + 0.3, R = [];
+            for (let q = 0; q < Q.length; q++) { const a = Q[q], b = Q[(q + 1) % Q.length], fa = f(a), fb = f(b); if (fa >= 0) R.push(a); if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); R.push(a.map((c, w) => c + (b[w] - c) * u)); } }
+            Q = R; if (Q.length < 3) break; }
+          if (Q.length < 3) continue; const b0 = n0 + NV.length; NV.push(...Q); for (let q = 1; q + 1 < Q.length; q++) K.push(b0, b0 + q, b0 + q + 1); }
+        if (!K.length) return null; if (!cut) return g;
+        if (NV.length) for (const [nm, o, w] of [['position', 0, 3], ['normal', 3, 3], ['color', 6, 3], ['uv', 9, 2]]) { const old = at[nm].array, a = new Float32Array(old.length + NV.length * w); a.set(old); NV.forEach((v, q) => { for (let c = 0; c < w; c++) a[old.length + q * w + c] = v[o + c]; }); g.setAttribute(nm, new THREE.BufferAttribute(a, w)); }
+        g.setIndex(new THREE.BufferAttribute(new Uint16Array(K), 1)); return g; };
+      for (let k = 0; k < tiles.length; k += 3) { const tg = tileG(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4); if (!tg) continue; const m = new THREE.Mesh(tg, gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       // the pavements beside the race in OSM's surface (footway=sidewalk ways along the route, 0.5-9 m beyond the asphalt's edge, voted per
       // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
       // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
