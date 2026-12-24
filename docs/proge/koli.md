@@ -167,3 +167,5 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): mreža tal ima 5 m korak, zato ima strmina gube in nazobčan rob. Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga.
 
 **Potreben golden**: `world` za `koli` (razrez kosov); osveži ga Združevanje. Devet izpuščenih stavb OSM ostaja ločena naloga.
+
+**Testi**: test Koli 14/14, povezani lokalni 5/5, `perf` za Koli uspe. Kratki brskalniški krog za Koli: 8 od 11; `world` (golden za Koli), `smoke` (»next race dry« po dežju v meniju) in `perf` (`gneca-killar`, dim in prah) padejo enako na izhodišču `93a3ca5e` brez te spremembe.
