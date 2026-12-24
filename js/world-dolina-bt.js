@@ -30,7 +30,9 @@
       const R = def.creeks && def.creeks[1]; if (R && lineD(R, 1, x, z) < 34) c = [0.44, 0.52, 0.5];   // (the Chenab: grey-green with silt)
       return c; } },
     // Tianmen: dense subtropical forest, the limestone walls grey (the colours of the world's own far mountains)
-    tianmen: { hz: [0.3, 0.5], col(A, sl, q) { const k = 0.92 + q * 0.2, rk = sstep(0.7, 1.3, sl); return [lerp(0.2, 0.58, rk) * k, lerp(0.3, 0.58, rk) * k, lerp(0.16, 0.54, rk) * k]; } },
+    // (megla: the haze's [floor, rise] by the camera's reach, m, the shorter in rain: with the common floor the hills stood clear and sharp-edged
+    // right behind a road and slopes already gone in the fog, and in rain a piece of one hung in the air)
+    tianmen: { hz: [0.3, 0.5], megla: [[204, 0.95, 0.05], [271, 0.72, 0.2]], col(A, sl, q) { const k = 0.92 + q * 0.2, rk = sstep(0.7, 1.3, sl); return [lerp(0.2, 0.58, rk) * k, lerp(0.3, 0.58, rk) * k, lerp(0.16, 0.54, rk) * k]; } },
     // Katu-Yaryk (the Chulyshman's canyon): steppe and straw grass on the sunny slopes, grey-brown rock walls, larches on the floor, the
     // glacial river green-blue inside its banks (def.river)
     katu: { hz: [0.3, 0.5], flat: 0.6, col(A, sl, q, x, z, def) {
@@ -118,12 +120,14 @@
     if (def.dolinaZadaj) behind(m, mesh);
     out.root.add(mesh);
     const hz = (F && F.hz) || (land && land.hz) || [0.3, 0.5];
-    return { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz, bel: land && land.bel };
+    return { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz, bel: land && land.bel, megla: land && land.megla };
   }
 
   /* the haze of a node D m from the camera: the fog's own colour where the near world's fog ends (cam.far - 40, js/render.js), clearing
      over the next 260 m to the far views' haze (its floor and its rise with the distance) */
   const haze = (D, far, H0, H1, B) => { const s = B ? sstep(far + B[1], far + B[2], D) : sstep(far - 90, far + 170, D), t = B ? B[0] : 1; return t - s * (t - (H0 + H1 * (1 - Math.exp(-Math.max(0, D - 500) / 5000)))); };
+
+  const hzAt = (V, far) => { const M = V.megla; if (!M) return V.hz; const t = clamp((far - M[0][0]) / (M[1][0] - M[0][0]), 0, 1); return [lerp(M[0][1], M[1][1], t), lerp(M[0][2], M[1][2], t)]; };
 
   // each frame (World.update): the nodes onto the camera's lines of sight, 5 m in front of where the far view puts a node as far away
   function update(V, cam) {
@@ -131,7 +135,7 @@
     V.mesh.visible = true;
     const c = cam.position; if (Math.abs(c.x - V.cx) + Math.abs(c.y - V.cy) + Math.abs(c.z - V.cz) < 0.5 && cam.far === V.cf) return;
     V.cx = c.x; V.cy = c.y; V.cz = c.z; V.cf = cam.far;
-    const g = V.mesh.geometry, p = g.attributes.position.array, hz = g.attributes.aHz.array, P0 = V.P0, R0 = cam.far - 75, R1 = cam.far - 11, H0 = V.hz[0], H1 = V.hz[1];
+    const g = V.mesh.geometry, p = g.attributes.position.array, hz = g.attributes.aHz.array, P0 = V.P0, R0 = cam.far - 75, R1 = cam.far - 11, [H0, H1] = hzAt(V, cam.far);
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz));
       if (D < 170) { p[k] = c.x; p[k + 1] = c.y - R0; p[k + 2] = c.z; hz[v] = 1; continue; }   // (round the camera, where the near world stands: gathered into one point under it, all haze; else a cell under the camera, its corners on every side, would cut across the view)
       const r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
@@ -153,7 +157,7 @@
       if (!V) return;
       update(V, cam);
       if (F.cx !== a || F.cy !== b || F.cz !== c || F.cf !== f) {   // (the far view moved its nodes and set their haze anew)
-        const hz = F.mesh.geometry.attributes.aHz.array, P0 = F.P0, p = cam.position, H0 = V.hz[0], H1 = V.hz[1];
+        const hz = F.mesh.geometry.attributes.aHz.array, P0 = F.P0, p = cam.position, [H0, H1] = hzAt(V, cam.far);
         for (const k of near) { const D = Math.hypot(P0[k * 3] - p.x, P0[k * 3 + 1] - p.y, P0[k * 3 + 2] - p.z); hz[k] = Math.max(hz[k], haze(D, cam.far, H0, H1, V.bel)); }
         F.mesh.geometry.attributes.aHz.needsUpdate = true; }
     };

@@ -1,6 +1,9 @@
 // A track's world built in Node, no browser: js/data/drzave.js, js/world.js, js/tex.js and every js/world-*.js of index.html in a context of their own, with a canvas
 // that draws nothing (the textures are blank, the geometry is the game's). For the tests of what stands where (tests/zurich.test.js).
 //   const { T, scene, out, THREE, ctx } = buildWorld(C, 'zurich');
+// The track's own file runs last, so the files that wrap its builder (js/world-realizem1.js, js/world-dolina-bt.js …) leave it alone; with
+// poVrsti all of them run in the page's order and the world is the whole one the game shows:
+//   buildWorld(C, 'tianmen', null, true)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -8,8 +11,6 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-// poVrsti: the world files in the order of index.html, so the track's additions that wrap its own builder (js/world-realizem15-*.js) are in it too;
-// without it the track's own file comes last and they are not.
 function buildWorld(C, id, opts, poVrsti) {
   const THREE = require(path.join(ROOT, 'js/vendor/three.r128.min.js'));
   const g2d = () => new Proxy({}, {
