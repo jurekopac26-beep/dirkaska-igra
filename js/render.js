@@ -4441,8 +4441,10 @@ const Render = (function () {
   // dusk and night on an open road, where no street lamps light it: the far light of the followed car's own head lamps, ~10-60 m ahead (beams, the glow
   // on the ground right before the car, ends at 22 m). One light without a shadow, from a little above and behind the car, so that the road is lit
   // evenly. Shown or hidden only with the time of day (todLights): the number of lights is part of every lit shader. On circuits: none; a frozen track
-  // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit)
-  const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending);
+  // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit). THAWED: the frozen tracks that are
+  // being brought up to date for the menu; they get the night of every other track (MENU.ohranjene is no such list: suzuka, dades, kudowa, sogeri stay as they were)
+  const THAWED = ['vrsic', 'hafit', 'ouninpohja', 'rio', 'monaco'];
+  const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending) && !THAWED.includes(curTrack.def.id);
   function farShow() { farL.visible = atmos.tod !== 'day' && !!(curTrack && curTrack.open) && !frozenT(); }
   function farBeam(car) {
     if (!farL.visible) return;
@@ -4601,37 +4603,43 @@ const Render = (function () {
   // signs: rsGlints, rsGlow); a street lamp of the world's own there (Medvode's) lights the road under it, the poles every 30 m fill the rest
   const _flQ = new THREE.Quaternion(), _flC = new THREE.Color();
   // the pools on a track with relief: each laid on the road and its verge (banked bends, dips and crests), not one flat plane, which a banked
-  // road cuts through along a hard curved edge (Zandvoort's Hugenholtz, the Nordschleife's Karussell). All of them one mesh, one draw call,
-  // built once with the lamps; a pool gets only as many cells as its ground needs: 1 x 1 where it is even, up to LG x LG (its corners, where
-  // the texture is empty, left out). LUP over the ground: clear of the kerbs (drawn up to 0.085 m over the road) and of LTOL. L: [x, z, the sample under it, metres along the road, across, strength]
-  const LG = 12, LCELL = [1, 2, 3, 4, 6, 12], LTOL = 0.04, LUP = 0.15, _ldQ = {}, _ldE = {}, _ldK = {};
+  // road cuts through along a hard curved edge (Zandvoort's Hugenholtz, the Nordschleife's Karussell). Built once with the lamps, along the road,
+  // in pieces of about LMAX vertices (a lap one, a long mountain road a few): only the pieces in view are drawn; a pool gets only as many cells as its ground needs: one where it is even, split (LCELL) down to 1 / LG where it is not
+  // (its corners, where the texture is empty, left out). LUP over the ground: clear of the kerbs (drawn up to 0.085 m over the road) and of LTOL;
+  // past the kerbs LTOLV will do, and no cell under 1 / 6 (a wall, a bank's foot: no grid meets it, only more triangles). L: [x, z, the sample under it, metres along the road, across, strength]
+  const LG = 12, LCELL = [1, 2, 4, 12], LTOL = 0.04, LTOLV = 0.12, LUP = 0.15, LFALL = 0.6, LMAX = 9000, _ldQ = {}, _ldE = {}, _ldK = {};
   function laidY(T, F, x, z, i) {   // (the surface under (x, z), as the cars and the props have it: Core's own sum, the banking counted once)
     const q = T.query(x, z, i, _ldQ), y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s, _ldE).y : 0) + (F ? F(q) : T.bank ? T.bankAt(q.s, q.d, _ldK).dy : 0);
     return T.def.ringH ? T.ringY(x, z, y) : y;
   }
   function laidPools(T, F, L) {
-    const pos = [], uv = [], col = [], idx = [], G1 = LG + 1, H = new Float32Array(G1 * G1), id = new Int32Array(G1 * G1);
+    let pos = [], uv = [], col = [], idx = []; const G = [], G1 = LG + 1, H = new Float32Array(G1 * G1), id = new Int32Array(G1 * G1), tol = new Float32Array(G1 * G1);
     const out = (a, b) => (a / LG - 0.5) ** 2 + (b / LG - 0.5) ** 2 > 0.2025;   // (a grid point past 0.9 of the pool's radius: next to no light there)
-    for (const [cx, cz, i, al, ac, st] of L) {
+    const done = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); G.push(g); pos = []; uv = []; col = []; idx = []; };
+    for (const [cx, cz, i, al, ac, st] of L.slice().sort((a, b) => a[2] - b[2])) {
+      if (idx.length > LMAX) done();
       const tx = T.tx[i], tz = T.tz[i], X = (a, b) => cx + tx * (a / LG - 0.5) * al - tz * (b / LG - 0.5) * ac, Z = (a, b) => cz + tz * (a / LG - 0.5) * al + tx * (b / LG - 0.5) * ac;
-      for (let a = 0; a < G1; a++) for (let b = 0; b < G1; b++) H[a * G1 + b] = laidY(T, F, X(a, b), Z(a, b), i);
-      let g = LG;
-      for (const n of LCELL) { const c = LG / n; let ok = true;   // (the coarsest grid whose triangles stay within LTOL of the ground)
-        for (let a = 0; a < G1 && ok; a++) for (let b = 0; b < G1; b++) { if (out(a, b)) continue;
-          const a0 = Math.min(n - 1, Math.floor(a / c)) * c, b0 = Math.min(n - 1, Math.floor(b / c)) * c, u = (a - a0) / c, v = (b - b0) / c, h0 = H[a0 * G1 + b0], h1 = H[(a0 + c) * G1 + b0], h2 = H[a0 * G1 + b0 + c], h3 = H[(a0 + c) * G1 + b0 + c];
-          if (Math.abs((u + v <= 1 ? h0 + (h1 - h0) * u + (h2 - h0) * v : h3 + (h2 - h3) * (1 - u) + (h1 - h3) * (1 - v)) - H[a * G1 + b]) > LTOL) { ok = false; break; } }
-        if (ok) { g = n; break; } }
-      const c = LG / g; id.fill(-1);
+      for (let a = 0; a < G1; a++) for (let b = 0; b < G1; b++) { const k = a * G1 + b; H[k] = laidY(T, F, X(a, b), Z(a, b), i); tol[k] = Math.abs(_ldQ.d) > T.w + 1.6 ? LTOLV : LTOL; }
+      // (from the middle out: where the ground falls away steeper than LFALL, over a wall's edge or down to a hairpin's lower leg, the light goes on
+      // level and fades out in the air, instead of its cells dipping under the verge, which is drawn a little further out than Core's ground falls)
+      const m = LG / 2, da = LFALL * al / LG, db = LFALL * ac / LG, fall = (k, k0, d) => { if (H[k] < H[k0] - d) H[k] = H[k0]; };
+      for (let a = 1; a <= m; a++) { fall((m + a) * G1 + m, (m + a - 1) * G1 + m, da); fall((m - a) * G1 + m, (m - a + 1) * G1 + m, da); }
+      for (let a = 0; a < G1; a++) for (let b = 1; b <= m; b++) { fall(a * G1 + m + b, a * G1 + m + b - 1, db); fall(a * G1 + m - b, a * G1 + m - b + 1, db); }
+      id.fill(-1);
       const V = (a, b) => { const k = a * G1 + b; if (id[k] < 0) { id[k] = pos.length / 3; pos.push(X(a, b), H[k] + LUP, Z(a, b)); uv.push(b / LG, a / LG); col.push(st, st, st); } return id[k]; };
-      for (let a = 0; a < LG; a += c) for (let b = 0; b < LG; b += c) {
-        const da = Math.max(0, a / LG - 0.5, 0.5 - (a + c) / LG), db = Math.max(0, b / LG - 0.5, 0.5 - (b + c) / LG); if (da * da + db * db >= 0.25) continue;
-        const v0 = V(a, b), v1 = V(a + c, b), v2 = V(a, b + c), v3 = V(a + c, b + c); idx.push(v0, v2, v1, v1, v2, v3); }
+      const cell = (a, b, n) => {   // (a cell n steps wide: two triangles where they stay within the tolerance of the ground, else split)
+        const c = LCELL[n], da = Math.max(0, a / LG - 0.5, 0.5 - (a + c) / LG), db = Math.max(0, b / LG - 0.5, 0.5 - (b + c) / LG); if (da * da + db * db >= 0.25) return;
+        if (n) { const h0 = H[a * G1 + b], h1 = H[(a + c) * G1 + b], h2 = H[a * G1 + b + c], h3 = H[(a + c) * G1 + b + c]; let ok = true;
+          for (let u = 0; u <= c && ok; u++) for (let v = 0; v <= c; v++) { const k = (a + u) * G1 + b + v; if (out(a + u, b + v) || (n < 2 && tol[k] > LTOL)) continue;
+            if (Math.abs((u + v <= c ? h0 + ((h1 - h0) * u + (h2 - h0) * v) / c : h3 + ((h2 - h3) * (c - u) + (h1 - h3) * (c - v)) / c) - H[k]) > tol[k]) { ok = false; break; } }
+          if (!ok) { const e = LCELL[n - 1]; for (let u = 0; u < c; u += e) for (let v = 0; v < c; v += e) cell(a + u, b + v, n - 1); return; } }
+        const v0 = V(a, b), v1 = V(a + c, b), v2 = V(a, b + c), v3 = V(a + c, b + c); idx.push(v0, v2, v1, v1, v2, v3); };
+      cell(0, 0, LCELL.length - 1);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-    return g;
+    done(); return G;
   }
   function floodlights() {
-    if (flood) { for (const o of [flood.pools, flood.poles, flood.heads, flood.halo]) { scene.remove(o); o.geometry.dispose(); } flood = null; }
+    if (flood) { for (const o of flood.pools.children) o.geometry.dispose(); for (const o of [flood.pools, flood.poles, flood.heads, flood.halo]) { scene.remove(o); o.geometry.dispose(); } flood = null; }
     rsGlowAll();
     const T = curTrack; if (lampK() <= 0 || !T || !world) return;
     if (!lampTex) lampTex = radialTex([[0, 1], [0.18, 0.86], [0.42, 0.46], [0.68, 0.16], [1, 0]]);
@@ -4668,7 +4676,7 @@ const Render = (function () {
     const k0 = spots.length + own.length;
     // the stands' lamps (js/render-vecer.js): their pools on the road in front of the stand, the glows (along a roof's edge, on an open stand's masts), the masts
     SL.pool.forEach((P, j) => { const k = k0 + j, i = P[0]; pool(k, i, P[1], P[2]); if (laid) { laid[k] = [P[1], P[2], i, P[3], P[4], P[5]]; return; } q.setFromUnitVectors(up, rn).multiply(_flQ.setFromAxisAngle(up, Math.atan2(T.tx[i], T.tz[i]))); sc.set(P[4], 1, P[3]); m4.compose(p, q, sc); pools.setMatrixAt(k, m4); q.identity(); });   // (stretched along the road: a band of light)
-    if (laid) pools = new THREE.Mesh(laidPools(T, world.propFloor, laid), pm); else if (SL.pool.length) for (let k = 0; k < n; k++) pools.setColorAt(k, _flC.setScalar(k < k0 ? 1 : SL.pool[k - k0][5]));
+    if (laid) laidPools(T, world.propFloor, laid).forEach((g, j) => { const o = new THREE.Mesh(g, pm); o.name = 'floodPools'; o.renderOrder = 1; if (j) pools.add(o); else pools = o; }); else if (SL.pool.length) for (let k = 0; k < n; k++) pools.setColorAt(k, _flC.setScalar(k < k0 ? 1 : SL.pool[k - k0][5]));
     SL.glow.forEach((g, j) => { const k = k0 + j; hp[k * 3] = g[0]; hp[k * 3 + 1] = g[1]; hp[k * 3 + 2] = g[2]; hc[k * 4] = 1; hc[k * 4 + 1] = 0.9; hc[k * 4 + 2] = 0.74; hc[k * 4 + 3] = 0.42; hs[k] = g[3]; });
     SL.mast.forEach((M, j) => { const k = np + j; p.set(M[0], M[1], M[2]); q.setFromAxisAngle(up, -Math.atan2(M[5], M[4])); sc.set(1, M[3] / 9, 1); m4.compose(p, q, sc); poles.setMatrixAt(k, m4);
       p.y += M[3]; sc.set(1, 1, 1); m4.compose(p, q, sc); heads.setMatrixAt(k, m4); });
@@ -4676,7 +4684,7 @@ const Render = (function () {
     pools.count = n; poles.count = heads.count = np + SL.mast.length;
     const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('pcolor', new THREE.BufferAttribute(hc, 4)); hg.setAttribute('psize', new THREE.BufferAttribute(hs, 1));
     const halo = new THREE.Points(hg, glows.mat); halo.renderOrder = 7;   // (the car lights' glow material: no program of its own)
-    pools.renderOrder = 1; pools.frustumCulled = false; poles.frustumCulled = false; heads.frustumCulled = false; halo.frustumCulled = false;
+    pools.renderOrder = 1; pools.frustumCulled = !!laid; poles.frustumCulled = false; heads.frustumCulled = false; halo.frustumCulled = false;
     pools.name = 'floodPools'; poles.name = 'floodPoles'; heads.name = 'floodHeads'; halo.name = 'floodGlows';   // (tests: browser/vecer.test.mjs)
     scene.add(pools); scene.add(poles); scene.add(heads); scene.add(halo); flood = { pools, poles, heads, halo, fp, ha: hc.filter((_, j) => j % 4 === 3) }; floodLook();
   }
