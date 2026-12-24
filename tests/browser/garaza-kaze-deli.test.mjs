@@ -55,6 +55,13 @@ try {
   T.check('each part bought: paid for once, on the car', A.res.every(r => r.on && r.price > 0 && r.paid === r.price && r.again), JSON.stringify(A.res.filter(r => !(r.on && r.price > 0 && r.paid === r.price && r.again))));
   T.check('each part drawn on the car', A.res.every(r => r.d > 25), JSON.stringify(A.res.map(r => [r.el, r.d])));
   T.check('SERIJSKO: off again, the car as it was', A.res.every(r => r.off && r.back <= 3), JSON.stringify(A.res.map(r => [r.el, r.back])));
+  // (the arms' show, both ways: the stock lamps are the car's own pieces in the gripper too (OLD_LAMP, js/garage3d.js), no grey parts case)
+  const L = await page.evaluate(async () => { const G = __garage, F = Garage3D._dbg.FIT, out = []; G.longFit = true;
+    for (const el of ['zarometi', 'zadnje_luci']) for (const to of [[1, 1], null]) { if (to) { G.openMenu({ el, key: null, car: true, sel: to.slice(), tab: to[0] }); G.buyMenu(); G.closeMenu(); } else G.fit(el, null);
+      for (let i = 0; i < 700; i++) { G.advance(0.05); await new Promise(r => setTimeout(r, 0)); if (i > 9 && !Garage3D.busy) break; }
+      const st = (k) => F.log.find(q => q.step === k) || {}; out.push({ el, to: !!to, real: st('plan').real, old: st('swap').old, two: !!F.lamp, on: !!G.S.cars.kaze.parts[el], busy: Garage3D.busy }); }
+    return out; });
+  T.check('the lamps by the arms, on and SERIJSKO again: the real lamp in the gripper, the stock one too', L.every(r => r.real === true && r.old === 'real' && r.two && r.on === r.to && !r.busy), JSON.stringify(L));
   }
   if (ONLY !== 'garaza') {
   const race = async (deli) => {
