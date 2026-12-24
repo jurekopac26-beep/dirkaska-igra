@@ -120,3 +120,13 @@ Najdeno, a nespremenjeno:
 - `def.hills` se ne ujema z izračunom `tools/sacalobra-hribi.mjs` (preizkus v `world.test.mjs` pade enako na osnovi `zbirna/noc-3-2312`). Vpliva na vožnjo, zato čaka odločitev.
 - Še velja iz druge faze: skale kot ravne prizme (600 m levo, 1360 in 2590 m desno), reža ob koncu zidu pri 636 m desno, grmi skozi zidec pri 3600 m desno.
 - Ni bilo primerjano: položaj posameznih znakov za nevaren ovinek, podporni zidovi iz OSM (3590–4066 in 4625–4772 m levo), narisani teren z višinskim modelom.
+
+## Razgibane skale 24. 12. 2026 (odločitev uporabnika, možnost B)
+
+Velike skale ob cesti niso več gladke in ravno odrezane. [560 m](../slike/sacalobra-faza-3-2412/skale-560m-pred-po.webp), [580 m](../slike/sacalobra-faza-3-2412/skale-580m-pred-po.webp)
+
+- **Pečine iz OSM** (`cliffs` v `js/world-sacalobra.js`): stene, visoke vsaj 6 m (17 od 18), imajo eno ali dve polici (dve od 10 m), navpične razpoke (143, umaknjene 1–2,2 m v steno) in neraven vrh z bloki. Korak vzdolž stene je 2,1 m namesto 3,2 m. Vznožje stoji, kjer je stalo; nobena točka ni bliže cesti kot prej.
+- **Balvani** (`crag`, stikalo `L.crag` v `js/world-prelaz.js`, samo Sa Calobra): balvani s polmerom vsaj 1,9 m do 22 m od ceste (105 od 577 pri nizkih podrobnostih) imajo polico, dve razpoki in neraven vrh. Obris je znotraj prejšnjega (izmerjeno: razlika najmanjše razdalje do ceste 0 m); lege, velikosti in naključno zaporedje so enaki.
+- **Poenostavljeno zaradi meje risanja**: prva izvedba (vsi balvani do 60 m, 14 točk na obroč) je imela na najtežjem mestu 966 tisoč oglišč (meja 900 tisoč). Zdaj balvan 243 oglišč (prej 99), samo ob cesti. Manjši in bolj oddaljeni balvani ostajajo gladki.
+- Obremenitev (šest vzorcev, telefon, pred → po): klici povprečno 211 → 215, največ 234 → 237; oglišča povprečno 750k → 770k, največ 872k → 889k.
+- Oblika polic in razpok je približek brez vira za posamezno skalo; lege in višine pečin so iz OSM in višinskega modela kot prej. Fizika, trki, os, višina in širina ceste so nespremenjeni.
