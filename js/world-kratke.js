@@ -391,7 +391,7 @@
         c = [lerp(c[0], 0.42 + q * 0.06, fld * 0.7), lerp(c[1], 0.45 + q * 0.05, fld * 0.7), lerp(c[2], 0.27 + q * 0.04, fld * 0.7)];   // (the maize on the gentler ground of the plateau and the shores)
         c = [lerp(c[0], 0.31, top * 0.55), lerp(c[1], 0.32, top * 0.55), lerp(c[2], 0.27, top * 0.55)];   // (the volcanoes' tops: scrub, grass and ash)
         return [lerp(c[0], 0.42 + q * 0.04, rk), lerp(c[1], 0.4 + q * 0.04, rk), lerp(c[2], 0.36 + q * 0.03, rk)]; },   // (the crater's walls round the lake)
-      farWet: [0.1, 0.24, 0.37],
+      farWet: [0.05, 0.2, 0.42], farHz: [0.1, 0.42], farHole: 120,   // (farHz: clear mountain air; farHole: the far land up to this near the road, without the haze round its edge: farClose)
       lines: { centre: [0.93, 0.76, 0.16], edge: [0.9, 0.9, 0.86], double: true },
       para: { stone: [0.72, 0.71, 0.68], top: [0.85, 0.84, 0.81], hp: [0.93, 0.77, 0.15], back: [0.6, 0.6, 0.57], wall: [0.58, 0.57, 0.54], cope: [0.74, 0.73, 0.7] },
       rocks: { main: [[0.42, 0.4, 0.38], [0.48, 0.46, 0.43], [0.37, 0.36, 0.34], [0.52, 0.5, 0.46]], alt: [[0.62, 0.58, 0.52], [0.56, 0.53, 0.48]], karst: 0, crag: 1.0 },
@@ -783,6 +783,14 @@
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
 
+  // the far land's hole round the road made smaller (irFar leaves out all within 470 m of it: from high over a steep slope the sky shows
+  // through), and no haze round its edge: the near land is always drawn before it
+  function farClose(FAR, hole) {
+    const F = T.def.farDem, nx = F.nx, nz = F.nz, near = new Uint8Array(nx * nz), I = [], g = FAR.mesh.geometry;
+    for (let k = 0; k < near.length; k++) { const x = F.x0 + (k % nx) * F.cell, z = F.z0 + Math.floor(k / nx) * F.cell; for (let q = 0; q < T.N && !near[k]; q += 5) if (Math.hypot(x - T.px[q], z - T.pz[q]) < hole) near[k] = 1; }
+    for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (!(near[a] || near[b] || near[c] || near[d])) I.push(a, c, b, b, c, d); }
+    g.setIndex(I); g.computeVertexNormals(); FAR.rim.fill(0);
+  }
   function buildKratke(scene, tex, opts, look) {
     LK = look;
     const R = rng(LK.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
@@ -1578,7 +1586,7 @@
 
     /* ---- the view beyond the corridor (def.farDem: the hills and the valleys round; irFar, World.update moves it with the camera); finish
        the meshes ---- */
-    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }
+    const FAR = API.irFar ? API.irFar(LK.farWet ? Object.assign((A, sl, q) => LK.far(A, sl, q), { wet: LK.farWet, hz: LK.farHz }) : LK.far) : null; if (FAR) { if (LK.farHole) farClose(FAR, LK.farHole); FAR.th = 4; FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }
     if (FAR && LK.farX) FAR.nX = LK.farX(FAR);   // (a look's own far landmarks merged into the far mesh: Tatev's monastery and cable car)   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
