@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js'), { DT, seeded } = require('./lib/sim.js');
 const Core = loadCore(), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'render.js'), 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + a.length); if (i < 0 || j < 0) throw new Error('js/render.js: not found: ' + a); return src.slice(i, j); };
-const mk = new Function('Core', 'curRace', 'dents', `let time = 0; const tierNow = 1, clamp = Core.clamp, xDent = (v, d) => dents.push(d), applyDent = xDent;
+const mk = new Function('Core', 'curRace', 'dents', 'log', `let time = 0; const tierNow = 1, clamp = Core.clamp, xDent = (v, d) => dents.push(d), applyDent = xDent, udLog = (v, d) => log.push(d);
 ${cut('const XT_SCR = ', '\n')}\n${cut('function hillOn(', '\n')}\n${cut('function xtScrape(', '\n  }\n')}\n  }\nreturn (v, c, dt) => { time += dt; xtScrape(v, c, dt); };`);
 let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log(`${c ? 'ok  ' : 'FAIL'} ${n}${x ? ' · ' + x : ''}`); };
 
@@ -16,7 +16,7 @@ const run = (tid, place, cv, ang, secs) => {
   const T = new Core.Track(Core.TRACKS.find(d => d.id === tid)), r = new Core.Race(T, { numAI: 0, playerGrid: 1, laps: 9, playerModel: Core.MODELS.find(m => m.id === 'kolibri'), assist: 0, seed: 9, difficulty: 1, damage: 2, phys: 'cs' });
   r.start(); const c = r.player, P = T.def.pit, sM = T.startS + (P[1] + P[2]) / 2, i = Math.round((((sM % T.len) + T.len) % T.len) / T.ds) % T.N, pz = T.pitAt(i * T.ds), d = place(T, i, pz, c.m.wid / 2), h = T.hd[i] + ang * Math.PI / 180, v = 14;
   c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); c.locked = false; c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; c.gear = 2; c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.inPit = Math.abs(d) > pz.wall && d * pz.sd > 0;
-  const view = { xOn: true }, dents = [], frame = mk(Core, r, dents); let hits = 0, pit = 0, L = 0, R = 0; const n = Math.round(secs / DT / 2);
+  const view = { xOn: true }, dents = [], log = [], frame = mk(Core, r, dents, log); let hits = 0, pit = 0, L = 0, R = 0; const n = Math.round(secs / DT / 2);
   for (let k = 0; k < n; k++) {
     for (let j = 0; j < 2; j++) { c.inSteer = c.inThr = c.inBrk = c.inHand = 0; r.step(DT); }
     if (c.fxWall > 0) { hits++; const lz = -(c.wallX - c.x) * Math.sin(c.h) + (c.wallZ - c.z) * Math.cos(c.h); if (lz < 0) L++; else R++; }
@@ -24,6 +24,7 @@ const run = (tid, place, cv, ang, secs) => {
     frame(view, c, 2 * DT); c.fxWall = c.fxCar = 0;
   }
   Math.random = rnd; Core.setTest(null);
+  if (log.length !== dents.length || log.some((d, k) => d !== dents[k])) ok(`${tid}: every dent of a scrape kept for the garage too (udLog)`, false, `${log.length} of ${dents.length}`);
   return { a: view.xtSc.a, dents, hits, L, R, pit: pit / n };
 };
 const txt = (o) => `touches ${o.hits} (left ${o.L}, right ${o.R}), scrapes ${o.a.map(x => x.toFixed(3)).join(' / ')}, dents ${o.dents.length}`;
