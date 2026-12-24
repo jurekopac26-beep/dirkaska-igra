@@ -7,7 +7,6 @@
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/gako.test.js
 'use strict';
-const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
@@ -16,7 +15,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'gako'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = require('./lib/lang-vir.js')();
 
 // 1. the track
 check('track: »Gako, Ruanda« (English »Gako, Rwanda«), its own world (theme gako), an open road on gravel with four ways to drive it, right-hand traffic',
@@ -31,7 +30,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the track widened to 8-10 m', ws.length > 0 && ws.every(w => w >= 4 && w <= 5), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the sharp left in the first third of the race',
+  check('road: the places on the HUD in their order along the road, each with its English (js/lang.js, js/lang/), the sharp left in the first third of the race',
     ns.length >= 5 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) && lang.includes(`'${def.escTo || 'Na sleme'}':`) &&
     T.names.some(q => q.n === 'Ostri levi' && (q.d - T.startS) / T.raceLen > 0.2 && (q.d - T.startS) / T.raceLen < 0.4),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

@@ -5,7 +5,6 @@
 // (12 AI + the player): every car reaches the line; a whole duel in the traffic. The medal times: the stock rally car on the autopilot.
 //   node tests/matebeng.test.js
 'use strict';
-const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
@@ -14,7 +13,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'matebeng'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = require('./lib/lang-vir.js')();
 
 // 1. the track
 check('track: »Matebeng, Lesoto« (English »Matebeng, Lesotho«), its own world (theme matebeng), an open road on the left with four ways to drive it, 4 checkpoints',
@@ -30,7 +29,7 @@ check('track: no fall over the edge (def.unfenced and def.drops belong to Killar
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the single track widened to 9 m, to 10-11 m in the tight hairpins', ws.length > 0 && ws.every(w => w >= 4.5 && w <= 5.5) && ws.filter(w => w > 4.5).length >= 20, ws.length + ' keys');
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the saddle between a quarter and three quarters of the race',
+  check('road: the places on the HUD in their order along the road, each with its English (js/lang.js, js/lang/), the saddle between a quarter and three quarters of the race',
     ns.length >= 4 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
     T.names.some(q => q.n === 'Lekhalo la Matebeng' && (q.d - T.startS) / T.raceLen > 0.25 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

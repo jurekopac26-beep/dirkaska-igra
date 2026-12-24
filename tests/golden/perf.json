@@ -628,5 +628,47 @@
   "kverts": 524,
   "maxKverts": 674,
   "jsMs": 0.65
+ },
+ "parand": {
+  "calls": 215,
+  "maxCalls": 297,
+  "kverts": 644,
+  "maxKverts": 793,
+  "jsMs": 1.52
+ },
+ "matebeng": {
+  "calls": 110,
+  "maxCalls": 131,
+  "kverts": 405,
+  "maxKverts": 572,
+  "jsMs": 0.98
+ },
+ "moldoashuu": {
+  "calls": 145,
+  "maxCalls": 166,
+  "kverts": 423,
+  "maxKverts": 509,
+  "jsMs": 1.58
+ },
+ "arifjan": {
+  "calls": 175,
+  "maxCalls": 218,
+  "kverts": 580,
+  "maxKverts": 758,
+  "jsMs": 1.68
+ },
+ "gako": {
+  "calls": 94,
+  "maxCalls": 109,
+  "kverts": 397,
+  "maxKverts": 486,
+  "jsMs": 0.99
+ },
+ "khubayb": {
+  "calls": 191,
+  "maxCalls": 219,
+  "kverts": 578,
+  "maxKverts": 624,
+  "jsMs": 0.72
  }
 }
