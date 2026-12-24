@@ -163,7 +163,7 @@
     // Savusavu (the south coast of Vanua Levu, Fiji): the coast road over a low ridge of wet tropical forest, coconut palms and gardens by the
     // houses, red-brown volcanic soil in the cuttings, dark basalt in the few crags; no snow, no sheep, no tunnel; a steel rail only by the drop
     savusavu: {
-      seed: 6790, board: 'SAVUSAVU', sub: 'VANUA LEVU', banner: ['SAVUSAVU', 'VANUA LEVU'], trop: 1,
+      seed: 6790, board: 'SAVUSAVU', sub: 'VANUA LEVU', banner: ['SAVUSAVU', 'VANUA LEVU'], trop: 1, eaves: 1,
       grass: [0.3, 0.5, 0.17], grassDry: [0.46, 0.5, 0.24], grassLush: [0.22, 0.47, 0.14], shrub: [0.13, 0.29, 0.1],
       rock: [0.4, 0.37, 0.34], rockWarm: [0.52, 0.38, 0.28], lichen: [0.34, 0.34, 0.28], scree: [0.56, 0.44, 0.34],
       sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
@@ -1246,6 +1246,10 @@
           plLower(g, b, F0, lo, { SH: 2.9, sill: 1.0, w: 1.0, h: 0.9, col: [0.14, 0.17, 0.2], us: (len, long) => long ? (len < 7 ? [0] : [-len * 0.28, 0, len * 0.28]) : len < 6.5 ? [0] : [-len * 0.24, len * 0.24] });   // (the storeys under the floor on the downhill side: their windows, under the upper ones on the long sides, one or two on an end)
           if (L.hip && RB() < L.hip) hipRoof(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.32, b.ang, rf);   // (L.hip, Koror's: the share of houses under a hipped roof)
           else gable(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, pl || wd);
+          if (L.eaves) {   // (L.eaves, Savusavu's: the roof's underside, which gable leaves out. The shadow map draws a surface's back faces alone, so without it the sun shone through the 0.4 m of eaves: a light strip along the wall in the house's shade)
+            const E = (u, v) => [b.x + c * u - s * v, F0 + H1, b.z + s * u + c * v], eu = b.L / 2 + 0.4, ev = b.W / 2 + 0.4;
+            g.quadO(E(-eu, -ev), E(eu, -ev), E(eu, ev), E(-eu, ev), (pl || wd).map(q => q * 0.8), [b.x, F0 + H1 + 1, b.z]);
+          }
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }

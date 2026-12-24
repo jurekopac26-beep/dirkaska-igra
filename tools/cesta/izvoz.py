@@ -173,7 +173,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # no opening in the barrier for it. The street to the houses on the point (108 m right) and the two ways of the park under the bridge
          # (783 m left, 799 m right) longer than the 64 m (the user's decision of 24. 12. 2026): to the house, and to the edge of the slope
          # down to the laid ground, where the game's own ground falls away
-         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)], podaljsaj=[(108, 1, 100.0), (783, -1, 104.0), (799, 1, 126.0)]), 'savusavu': dict(predmeti=False, izpusti=[(653, -1), (810, 1)]),
+         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)], podaljsaj=[(108, 1, 100.0), (783, -1, 104.0), (799, 1, 126.0)]),
+         # (Savusavu: the start's 150 m cut to 40 m, the user's decision, 24. 12. 2026: the two streets on the left at ~47 and ~130 m)
+         'savusavu': dict(start=(40, 330), predmeti=False, izpusti=[(653, -1), (810, 1)]),
          'quezaltepeque': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1940, -1), (2119, 1)]),
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(start=(20, 40), predmeti=False),   # (the service roads at the start, ~35, 2922 and 2956 m left, open the white wall: the user's decision, 23. 12. 2026)
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
