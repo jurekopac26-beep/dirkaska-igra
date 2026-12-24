@@ -35,7 +35,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // rail (docs/ograja-hrib.md): [from, to (m after the start), side -1 left / 1 right]. No rail and no ditch there, the car runs up into the bank:
     // def.hills, written by tools/ograja-hribi.mjs from the terrain inside these stretches only)
     hillAt: [[872, 918, 1]],
-    hills: { n: 2637, d: [0.3,1.2,2.1,3,4,5,6], L: [], R: [[516,"0297788V005BCCCa000EHHHp0009POPv0013GPTq04456SWs387976Wu047EHIIt00GORRIr011ARUTn898ABNQg0DDGHJMZ00ANPONRC758CPPK087EKKJD077JLLL9998ABBC7007GIII65AACHII86BACDCDA023DDDD508BDEEEB27ADDD6Q"]] },
+    hills: { n: 2637, d: [0.3,1.2,2.1,3,4,5,6], L: [], R: [[516,"0297788V005BCCCa000EHHHl0009POPo0013GPTi04456SWi387976Wj047EHIIj00GORRIj011ARUTi898ABNQh0DDGHJMe00ANPONZC758CPPV087EKKJO077JLLLJ998ABBCE007GIIIC5AACHIIB6BACDCDB023DDDD508BDEEEB27ADDD6Q"]] },
     zivali: { a: ['chamois'], t: ['signPost'], open: true, gost: 0.5 },   // chamois on the open slopes over the larches (Queyras, Briançonnais), a hiking signpost by the road (the GR 5 crosses the col: OSM); half the glades (the vertex budget, #1248)
     id: 'izoard', name: 'Izoard, Francija', theme: 'izoard', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     recId: 'izoard3',   // (the road's heights after the public height model and the hairpin at 1010-1190 m in its right place since 23. 12. 2026: its records and ghost apart from the old road's)
