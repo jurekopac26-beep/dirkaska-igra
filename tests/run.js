@@ -103,12 +103,14 @@ let nProg = 0;   // (--kratek: how many tracks)
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
 // (deli in three parts: the whole took 1198 s there on 22. 12. 2026, a part here 304–374 s of 1026 s together)
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 500, 'deli-2.test.js': 500, 'deli-3.test.js': 500, 'police.test.js': 224, 'police-cv6.test.js': 224, 'police-cv6-2.test.js': 330, 'police-cv6-3.test.js': 155, 'browser/fleet.test.mjs': 620, 'browser/fleet-2.test.mjs': 610, 'browser/fleet-3.test.mjs': 540, 'browser/cars-ui.test.mjs': 186 };
+let memProg = 0;   // (the quick round's memory tests: how many tracks each half drives, below)
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
 // (the tests over every car, only on the changed ones (AVTI, tests/lib/avti.js): [s besides the cars, s a car] on GitHub)
 const AVTO_SECS = { 'deli.test.js': [20, 20], 'deli-2.test.js': [20, 20], 'deli-3.test.js': [20, 20], 'fleet.test.js': [60, 10], 'browser/garage.test.mjs': [110, 10], 'browser/garage-2.test.mjs': [70, 0], 'browser/garage-3.test.mjs': [65, 5], 'browser/garage-4.test.mjs': [85, 20], 'browser/garage-5.test.mjs': [65, 0] };
 let nAvtov = 0, vGarazi = {};   // (vGarazi: the garage's parts whose own sections use a changed car: they run whole, their whole time)
 const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] && !vGarazi[f] ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
   : f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
+  : memProg && /^browser\/memory2?\.test/.test(f) ? 474 + memProg * 74
   : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || NABOR.secs[f] || DEF_SECS);
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
 // then in the list's own order; the same list always gives the same shares
@@ -433,6 +435,13 @@ if (opt.related) {
     }
     process.env.PERF_TEZKE = '2'; process.env.PERF_ONLY = [...ids].join(','); perfProg = ids.size + 2;
     console.log(`browser/perf.test.mjs (the quick round): the 2 heaviest by perf.json and ${[...ids].join(', ')}; every track at night`);
+  }
+  // the memory tests there too (23. 12. 2026, #2262: a half of the tracks takes 56 min, TEST_MEJA_MIN stops every test at 38, so a change of
+  // the test itself could never pass): each half on 8 of its tracks, spread over the list (MEM_PROG, memory.test.mjs), the same rounds and
+  // the same limits; every track at night and in the full round. PROGE or MEM_PROG given: as given
+  if (opt.files && +process.env.TEST_MEJA_MIN > 0 && list.some(f => /^browser\/memory2?\.test/.test(f)) && !process.env.PROGE && !process.env.MEM_PROG) {
+    process.env.MEM_PROG = '8'; memProg = 8;
+    console.log('browser/memory.test.mjs, memory2.test.mjs (the quick round): 8 tracks each; every track at night');
   }
   // the barriers' material, file = world (browser/ograje.test.mjs): besides its standing sample also every track of the changed files, so a
   // stale entry of a track in a mixed change (code and a track's world) is seen (pregled #2153). PROGE or OGRAJE_PROGE given: as given

@@ -843,6 +843,19 @@ try {
       ok, JSON.stringify(R));
   }
 
+  // 8b-1. a wide vehicle with its high wing (top 3.77 m) under the door's curtain, up at 3.90 m (the user, 23. 12. 2026): in and out by a
+  // clear way (js/garage3d.js laneWay: with none a console error and straight on, the wing through the curtain)
+  if (DEL === 4 && VSE) {
+    const n0 = errors.length, R = await page.evaluate(async () => { const g = __garage, G = Garage3D, D = G._dbg, last = g.S.car, C = g.S.cars.goljat, own = C.own, parts = C.parts;
+      const go = async (id) => { g.pickCar(id); await new Promise(r => setTimeout(r, 0)); for (let f = 0; f < 900; f++) { G.frame(1 / 30, true); if (!G.busy && f > 10) break; if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); } };
+      C.own = true; C.parts = { ...parts, krilo: [3, 3] };
+      await go('goljat'); const b = new THREE.Box3(), out = { car: G.cur.M.id }; G.cur.root.updateWorldMatrix(true, true);
+      G.cur.root.traverse(o => { if (o.isMesh && o.visible) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+      out.top = +b.max.y.toFixed(2); out.inWay = !!D.laneWay(-1).way; out.outWay = !!D.laneWay(1).way;
+      await go(last); C.own = own; C.parts = parts; out.back = G.cur.M.id === last; return out; });
+    T.check('the GOLJAT with its high wing: in and out under the door\'s curtain by a clear way', R.car === 'goljat' && R.top > 3.6 && R.top < 3.9 && R.back && errors.length === n0, JSON.stringify({ R, err: errors.slice(n0, n0 + 3) }));
+  }
+
   // 8b-2. N31: the cars that left drive on along the road outside, flat out at their own top speed, round the bend to the right,
   // the faster past the slower; with quick swaps ten or more at once, inside the drawing budget
   if (DEL === 4 && VSE) {
