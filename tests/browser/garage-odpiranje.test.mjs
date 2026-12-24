@@ -1,18 +1,22 @@
 // The garage: every door and every window opened by a tap (js/garage-odpiranje.js, 24. 12. 2026; docs/garaza-detajl.md, »Vrata in šipe«).
-// Nine vehicles of different kinds (a small car, a five-door hatch with rear doors cut out of the shell, a saloon with rear doors of its
-// own, a car with quarter lights, an off-roader, two lorries, a van, a car whose rear doors stay shut):
+// Twelve vehicles of different kinds (a small car, a five-door hatch whose rear doors are whole pieces of the shell, a saloon with rear
+// doors of its own, a car with quarter lights, an off-roader, two lorries, a van, and four whose rear doors are cut out of the shell in
+// the garage only: a saloon, a van with sliding doors, an off-roader with front and rear doors in one range, a car from the traffic):
 //  1. every door of the list opens and every window goes down or pops out; a door that stays shut has its reason; the draw calls stay
-//     the same, opened or shut; all shut again, every vertex of the body is exactly where it was
-//  2. real taps: a tap on a rear door opens it and a tap on a pop-out window opens it (the garage's own onTap), another tap shuts it
+//     the same, opened or shut (a cut door open: one more mesh, two calls with its shadow; shut: the mesh gone); all shut again, every
+//     vertex of the body is exactly where it was
+//  2. real taps: a tap on a rear door opens it and a tap on a pop-out window opens it (the garage's own onTap), another tap shuts it;
+//     a cut rear door (the Kozorog): the tap opens it alone, the front door stays shut; a tap on its window lowers it, another raises it
 //  3. damage and parts: a broken window does not move, a torn-off door does not open; a tint stays on the moved glass
 //  Zero page errors.
 //   node tests/browser/garage-odpiranje.test.mjs
-// @run 300 s
-// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog)\.js$|^garaza\.html$
+// @run 420 s
+// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|pmestni)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garage-odpiranje');
-const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog'];
+const IDS = ['miska', 'zlatica', 'predsednik', 'osa', 'hrosc', 'titan', 'cisterna', 'mamut', 'kozorog', 'superkombi', 'medved', 'pmestni'];
+const CUT = ['kozorog', 'superkombi', 'medved', 'pmestni'];
 const srv = await serve();
 const browser = await launch();
 try {
@@ -37,11 +41,13 @@ try {
       out.sipe = P.sipe.filter(s => s.nacin === 'spust' || s.nacin === 'odklop').length; out.keys = keys.length;
       Garage3D.openPart(null); for (const k of keys) if (Garage3D.winState[k] > 0) Garage3D.win(k); __garage.advance(3);
       let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; out.diff = diff; out.ws2 = Garage3D.winState; out.open2 = Garage3D.openAll; out.calls2 = Garage3D.renderer.info.render.calls;
+      out.cut = !!U.__cut; out.left = cv.v.body.children.filter(m => m.isMesh && m.geometry && m.geometry.attributes.aIn && m.material === cv.v.body.material).length; out.vd = Object.keys(U.__vd || {});
       return out; }, id);
     const dn = Object.keys(r.doors), wn = Object.keys(r.wins);
     T.check(`${id}: every door opens (${dn.join(', ')})${r.shut.length ? '; shut with a reason: ' + r.shut.map(s => s[0]).join(', ') : ''}`, dn.length >= 2 && dn.every(n => r.doors[n] === true && r.open[n] === 1) && r.shut.every(s => s[1]), JSON.stringify([r.doors, r.open, r.shut]));
     T.check(`${id}: every window opens (${wn.join(', ')}), as many as the list has`, wn.length >= 2 && wn.every(k => r.wins[k] === 1 && r.ws[k] === 1) && r.keys === r.sipe && r.mv > 100, JSON.stringify([r.wins, r.ws, r.keys, r.sipe, r.mv]));
-    T.check(`${id}: the draw calls the same, opened and shut (${r.calls0})`, r.calls1 === r.calls0 && r.calls2 === r.calls0, `${r.calls0} ${r.calls1} ${r.calls2}`);
+    T.check(`${id}: the draw calls the same, opened and shut (${r.calls0}${r.cut ? '; the cut doors open: ' + r.calls1 : ''})`, (r.cut ? r.calls1 > r.calls0 && r.calls1 <= r.calls0 + 2 : r.calls1 === r.calls0) && r.calls2 === r.calls0 && r.cut === CUT.includes(id) && !r.left, `${r.calls0} ${r.calls1} ${r.calls2} ${r.cut} ${r.left}`);
+    if (CUT.includes(id)) T.check(`${id}: the rear doors open on their own (door2L, door2R)`, r.doors.door2L === true && r.doors.door2R === true && r.vd.includes('door2L') && r.ws.door2L === 1 && r.ws.door2R === 1, JSON.stringify([r.doors, r.vd, r.ws]));
     T.check(`${id}: all shut again, every vertex where it was`, r.diff === 0 && Object.keys(r.ws2).every(k => k === 'tint' || r.ws2[k] === 0) && !Object.values(r.open2).some(k => k > 0), JSON.stringify([r.diff, r.ws2, r.open2]));
   }
 
@@ -74,6 +80,21 @@ try {
   T.check('a broken window does not move (the left side broken: its three windows stay, the right one opens)', dm.brokenL.every(x => x == null) && dm.okR === 1 && dm.sr === 1, JSON.stringify(dm));
   T.check('a torn-off door does not open, the other does; all shut, every vertex where it was', dm.deadL === false && dm.liveR === true && dm.diff === 0, JSON.stringify([dm.deadL, dm.liveR, dm.diff]));
   T.check('the tinted glass: its windows open, the tint stays on the glass moved and put back', !!dm.tint && dm.tint.on > 0.2 && dm.tint.up[0] === 1 && dm.tint.up[1] === 1 && dm.tint.cd === 0, JSON.stringify(dm.tint || null));
+
+  // 2b. real taps on the Kozorog: a rear door cut out of the shell opens alone; its window goes down and up
+  const kz = await page.evaluate(async () => { const g = __garage; g.S.cars.kozorog.own = true; g.pickCar('kozorog');
+    const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
+    const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
+    const R = {}; await adv(1.5);
+    const tap = async (f) => { g.closeMenu(); await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2); return { key: h.key, part: h.part }; };
+    const p0 = Float32Array.from(Garage3D.cur.v.body.geometry.attributes.position.array);
+    R.car = Garage3D.cur.M.id; R.w1 = await tap(h => h.key === 'car:win' && /^door2/.test(h.part || '')); R.s1 = Garage3D.winState; R.w2 = await tap(h => h.key === 'car:win' && /^door2/.test(h.part || '')); R.s2 = Garage3D.winState;
+    R.d1 = await tap(h => h.key === 'car:door' && /^door2/.test(h.part || '')); R.o1 = Garage3D.openAll; R.f1 = await tap(h => h.key === 'car:door' && /^door[LR]$/.test(h.part || '')); R.o2 = Garage3D.openAll;
+    g.closeMenu(); Garage3D.openPart(null); await adv(2.5); R.o3 = Garage3D.openAll; const p = Garage3D.cur.v.body.geometry.attributes.position.array; let diff = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) diff++; R.diff = diff;
+    g.closeMenu(); await adv(1); return R; });
+  T.check('a tap on a rear window of the Kozorog (cut out of the shell): it goes down, a second tap raises it', kz.car === 'kozorog' && !!kz.w1 && kz.s1[kz.w1.part] === 1 && !!kz.w2 && kz.s2[kz.w1.part] === 0, JSON.stringify([kz.w1, kz.s1, kz.w2, kz.s2]));
+  T.check('a tap on a rear door of the Kozorog: it opens alone, the front doors stay shut; a tap on a front door opens that one too', !!kz.d1 && kz.o1[kz.d1.part] === 1 && !(kz.o1.doorL > 0) && !(kz.o1.doorR > 0) && !!kz.f1 && kz.o2[kz.f1.part] === 1 && kz.o2[kz.d1.part] === 1, JSON.stringify([kz.d1, kz.o1, kz.f1, kz.o2]));
+  T.check('the Kozorog shut again: every vertex of the body exactly where it was', kz.diff === 0 && !Object.values(kz.o3).some(k => k > 0), JSON.stringify([kz.diff, kz.o3]));
 
   T.check('zero page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }

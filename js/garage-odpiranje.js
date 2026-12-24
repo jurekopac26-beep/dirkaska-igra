@@ -33,8 +33,8 @@
   };
   /* Podatki na vozilo (samo kjer skupno pravilo ne zadošča; metri, x naprej):
        zadnja: [x0, x1]   zadnja stranska vrata, ki so na modelu šiv na lupini (četrt ali lupina): steklo v tem območju se spusti kot v
-                          vratih; vrata se odprejo kot navidezna (virt), če se rob da čisto izrezati, sicer ostanejo zaprta z razlogom
-       drsna: true        ta vrata so v resnici drsna (ostanejo zaprta, razlog)
+                          vratih; vrata se odprejo kot navidezna (virt): kjer rob seka trikotnike lupine, se ti v garaži razrežejo (izrez, cut*)
+       drsna: true        ta vrata so v resnici drsna: 11 cm ven in nazaj vzdolž vozila
        siv: x             sprednja in zadnja vrata sta en razpon door*: šiv med njimi; vsaka se odprejo posebej (virt)
        ne: { kaj: razlog } kar vozilo ima, a se ne odpre */
   const VOZ = {
