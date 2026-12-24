@@ -3724,30 +3724,21 @@ const Core = (function () {
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
       const kB = fwd ? Math.min(1, Math.sqrt(Math.max(0.04, K.comb * K.comb - (fb / m / Math.max(0.1, mu0 * G * Math.min(latF, latB * balR))) ** 2))) : 1;   // (the side grip the brakes leave: the friction ellipse, as cs's aN)
-      const wD1 = clamp(s * wCap, -aLs * kB / v, aLs * kB / v);   // (on the brakes the turn asked for is what they leave)
+      const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
+      let kC = 1;   // (cs's soft ceiling of the slide, KC.ceil: past 0.7 of it the nose and with it the travel turn less than the steer asks for; the same share here)
+      if (fwd && grounded) { const loC = sstep(2.5, 8, spd), aU = Math.abs(tv * s * wCap * loC + (this.csBx || 0) + Math.sign(s) * sA * (CP.coast * (this.csCo || 0) + CP.thr * thr) * loC), c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil; if (aU > c7) kC = 1 - loC * (1 - (c7 + c3 * Math.tanh((aU - c7) / c3)) / aU); }
+      const wD1 = clamp(s * wCap * kC, -aLs * kB / v, aLs * kB / v);   // (on the brakes the turn asked for is what they leave)
       // (the turn asked for builds and unwinds as cs's slide does, by cs's own times: in over tIn, out over ~0.8 tau_v, a quick flick to the other side; K.lag)
       let wF = this.nvW || 0;
-      const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
       { const er = wD1 - wF, bld = wD1 * wF >= 0 && Math.abs(wD1) > Math.abs(wF), tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-wD1 * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
         const tlL = this.tl ? K.tlLag : 1, lg = clamp(K.lagD / v, K.lagV, K.lag) * tlL, dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * (K.lagO + (K.lagOl - K.lagO) * (1 - sstep(11, 22, v)))), -rt, rt) * dt, w0 = wF;   // (K.tlLag: a semi-trailer behind, the turn builds slower, as cs's does)
         wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wD1 : wF + dW; this.nvW = wF;
         if (wF * w0 > 0 && Math.abs(wF) < Math.abs(w0)) wF = clamp(wF + K.leadO * sstep(22, 44, v) * (wF - w0) / dt, Math.min(wD1, wF), Math.max(wD1, wF)); }   // (unwinding at speed: ahead by what the tyres take to follow, K.leadO)
       const wD = wF, aD = Math.abs(wD) * v, sg = Math.sign(wD);
-      const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G * kB), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR * kB), K.aPkR);
+      const alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR * kB), K.aPkR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
-      let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA) * sstep(0.85, 1, aD / Math.max(0.1, aLs * kB)))) + (1 - lo) * Math.atan(L * wD / v);
-      if (this.tl) {   // (a semi-trailer on the kingpin holds the tractor's turn back: what is missing of the turn asked for is steered in, K.tlI)
-        const mx = K.tlMax * Math.abs(wD);
-        this.nvTi = fwd && spd > K.vHi && grounded && !this.tl.fall ? clamp((this.nvTi || 0) + (wD - this.wPath) * K.tlI * dt, -mx, mx) : 0;
-        dl += lo * L * this.nvTi / v;
-      }
-      if (fwd && spd > K.vLo && grounded && bF > 0 && !this.tl) dl += lo * K.brP * Math.min(1, bF / 0.3) * L * sg * Math.min(0, sg * (wD - this.wPath)) / v;   // (on the brakes the travel swings round faster than the turn asked for as the speed falls: steered back to it, K.brP)
-      if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
-      const vlA = Math.max(vl, 1);
-      if (fwd && spd > 3) { const a0 = Math.atan2(vt + a * this.w, vlA), sx = K.slipX * K.aPk + (1 - lo) * K.stMax; dl = clamp(dl, a0 - sx, a0 + sx); }   // (not past the front tyres' peak: K.slipX)
-      dl = clamp(dl, -K.stMax, K.stMax);
-      // ---- the tyres: slip angles, the drive and brakes on the axles, the friction ellipse, the side forces ----
-      const alF = Math.atan2(vt + a * this.w, vlA) - dl, alR = Math.atan2(vt - b * this.w, vlA);
+      // ---- the drive on the axles (before the wheels are turned: what the front ones pull into the turn is theirs) ----
+      const vlA = Math.max(vl, 1), alR = Math.atan2(vt - b * this.w, vlA);
       const dF = M.drive === 'FF' ? 1 : M.drive === 'AWD' ? 0.4 : 0;
       const exF = Math.max(1, capF * K.comb), exR = Math.max(1, capR * K.comb);
       const kD = K.dragK * lo * (1 - sstep(K.attD[0], K.attD[1], Math.abs(bSS - beta)));   // (while the tyres grip their side forces take no speed and the slide that is seen scrubs it as cs's: K.dragK; past that the tyres' own drag)
@@ -3760,6 +3751,20 @@ const Core = (function () {
         if (dF < 1 && sR > NA.ts) F *= 1 - lo * (1 - Math.max(0.1, 1 - (sR - NA.ts) / 0.4));   // (not when parking or pulling away: lo)
       }
       if (F0 > 0 && fwd && grounded && kD > 0) { const aC = KC.comb * aLs, aN = Math.min(aLs, Math.max(aD, Math.abs(this.csAn))), cb = Math.cos(Math.min(1.2, Math.abs(beta - nA))); xF = kD * (Math.min(F0, m * Math.sqrt(Math.max(0, aC * aC - aN * aN))) * cb - F); F += Math.min(0, xF); xF = Math.max(0, xF); }   // (while they grip the drive is cs's: what the whole car's turn leaves, along the body as it is seen; what the driven axle cannot take of it, xF, goes to the speed)
+      const uF = aD / Math.max(0.1, mu0 * latF * G * kB), dl0 = Math.min(K.stMax, L * aD / (v * v) + Math.max(0, nvSlip(uF, K.aPk) - alRn));
+      const alFn = nvSlip(Math.max(0, uF - (F > 0 && fwd && grounded ? lo * F * dF * Math.sin(dl0) / Math.max(1, capF * kB) : 0)), K.aPk);   // (driven front wheels pull the car into the turn by their own share: the tyres are asked for that much less, the turn stays the one asked for)
+      let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA) * sstep(0.93, 1, kC) * sstep(0.85, 1, aD / Math.max(0.1, aLs * kB)))) + (1 - lo) * Math.atan(L * wD / v);
+      if (this.tl) {   // (a semi-trailer on the kingpin holds the tractor's turn back: what is missing of the turn asked for is steered in, K.tlI)
+        const mx = K.tlMax * Math.abs(wD);
+        this.nvTi = fwd && spd > K.vHi && grounded && !this.tl.fall ? clamp((this.nvTi || 0) + (wD - this.wPath) * K.tlI * dt, -mx, mx) : 0;
+        dl += lo * L * this.nvTi / v;
+      }
+      if (fwd && spd > K.vLo && grounded && bF > 0 && !this.tl) dl += lo * K.brP * Math.min(1, bF / 0.3) * L * sg * Math.min(0, sg * (wD - this.wPath)) / v;   // (on the brakes the travel swings round faster than the turn asked for as the speed falls: steered back to it, K.brP)
+      if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
+      if (fwd && spd > 3) { const a0 = Math.atan2(vt + a * this.w, vlA), sx = K.slipX * K.aPk + (1 - lo) * K.stMax; dl = clamp(dl, a0 - sx, a0 + sx); }   // (not past the front tyres' peak: K.slipX)
+      dl = clamp(dl, -K.stMax, K.stMax);
+      // ---- the tyres: slip angles, the drive and brakes on the axles, the friction ellipse, the side forces ----
+      const alF = Math.atan2(vt + a * this.w, vlA) - dl;
       const bS = clamp(lF + (K.brkF + NA.bb) * (1 - K.brkS * sA), 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
       const FxF = clamp(F * dF - (fwd ? fb : 0) * bS, -exF, exF), FxR = clamp(F * (1 - dF) - (fwd ? fb : 0) * (1 - bS), -exR, exR);
       const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
