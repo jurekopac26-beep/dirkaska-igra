@@ -82,7 +82,7 @@
       const fx = -post.ox, fz = -post.oz; st.at.push(['post', Math.round(post.x), Math.round(post.z)]);
       for (const [a, ex] of [[-3.4, 1.5], [3.6, 1.4], [-4.4, 2.6]]) { const q = pt(s, side, ex, a); marshal(q.x, q.z, fx, fz); }
       for (const a of [-3.0, 3.1]) { const q = pt(s, side, 0.7, a); if (nrNear(q.x, q.z).dd >= 0.4) extinguisher(q.x, q.z); }
-      if (more) { const c = spot(s, side, [4.6, 6], [7, -7.5, 9], 2.2, 3); if (c) { canopy(c); if (R() < 0.7) marshal(c.x + c.tx * 0.6, c.z + c.tz * 0.6, fx, fz); } }
+      if (more) { const c = spot(s, side, [4.6, 6, 9, 11], [7, -7.5, 9], 2.2, 3); if (c) { canopy(c); if (R() < 0.7) marshal(c.x + c.tx * 0.6, c.z + c.tz * 0.6, fx, fz); } }
     }
     if (!more) return st;
 
@@ -101,7 +101,7 @@
     (def.turns || []).forEach(([x0, z0], k) => {
       const n = k === 0 ? 2 : k === 3 || k === 9 ? 1 : 0; if (!n) return;
       const i0 = T.nearestIdx(x0, z0), side = T.k[i0] > 0 ? 1 : -1, s = (i0 * ds + 110) % L;   // (the inside of the corner: the run-offs are outside)
-      for (let j = 0; j < n; j++) { const p = spot((s + j * 9) % L, side, [9, 12, 15], [0, 6, -6], 3.0, 3); if (!p) continue; ambulance(p, p.rot + (j ? PI : 0));
+      for (let j = 0; j < n; j++) { const p = spot((s + j * 9) % L, side, [9, 12, 15, 17.5, 20], [0, 6, -6], 3.0, 3); if (!p) continue; ambulance(p, p.rot + (j ? PI : 0));
         for (let w = 0; w < 4; w++) { const q = pt((s + j * 9) % L, side, 2.2, -5 + w * 2.05); if (!excluded(q.x, q.z) && nrNear(q.x, q.z).dd >= 0.5) water(q, w); } }
       for (let w = 0; w < 3; w++) { const q = pt(s, side, 1.1, 6 + w * 1.6); if (!excluded(q.x, q.z) && nrNear(q.x, q.z).dd >= 0.3) tcone(q); }
     });
