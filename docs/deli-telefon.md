@@ -4,7 +4,7 @@ Test `tests/browser/deli-telefon.test.mjs` na zaslonu 412×915 z dotiki za vsak 
 
 - Privzeto: Kolibri, Mravlja, Kaze. Vsa vozila: `DELI_AVTI=vsi` (več kot 2 uri; raje po delih z `DELI_AVTI=<seznam>` ali `DELI_BREZ=<seznam>`, 2 strani: `DELI_STRANI=2`). Samo nekateri deli: `DELI_DELI=zatemnitev,barva`.
 - `DELI_SLIKE=<mapa>` shrani slike (vrstice: serijsko, z delom, spet serijsko), `DELI_IZPIS=<datoteka>` tabelo po vsakem avtu.
-- Test podrejo: cena, kovanci, dotik, shranjen del; na vozilu s svojimi deli (`kit`) nenarisan del ali barva; povsod drugačen videz po »↺ SERIJSKO«. Del pod pokrovom, ki ga slike ne pokažejo, mora imeti svojo mrežo (`DELI.mesh`).
+- Test podrejo: cena, kovanci, dotik, shranjen del; na vozilu s svojimi deli (`kit`) nenarisan del ali barva; povsod drugačen videz po »↺ SERIJSKO«. Na vozilu s `kit` mora imeti vsak del svojo mrežo (`Render.deliMesh`, brez ohišja, ki ga nariše avto), tudi če se slike razlikujejo: razlika je lahko samo izginuli serijski del. Izjeme, ki jih koda delov ne riše: gume, luč pod avtom, zatemnitev.
 - Test samo našteje: nenarisan del na vozilu brez svojih delov in, dokler K223 ni na `main`, žaromete po »↺ SERIJSKO« (izjema se izklopi sama, ko pride `garaza-zarometi-serijsko.test.mjs`). Cena, drugačna od cenika, je samo opomba.
 - Pri 4 straneh hkrati meni zamuja in dotiki padajo: to je obremenitev, ne napaka igre.
 

@@ -1,5 +1,5 @@
 // @run 600 s
-// @run with ^js/(garage|garage-shop|garage3d|garage-anim-deli|deli|render|core)\.js$|^js/(deli|cars)/|^js/data/deli\.js$|^garaza\.html$
+// @run with ^js/(garage|garage-shop|garage3d|garage-anim-deli|deli|render)\.js$|^js/(deli|cars)/|^js/data/deli\.js$|^garaza\.html$
 // The garage's parts changed on a phone (412 × 915, touch, deviceScaleFactor 1; K164, 24. 12. 2026), for every part a car's garage offers
 // (__garage.shows; GarageShop.EL without the paint, which has no menu):
 //  - the menu opens, its tile and its buy button are tapped as on a phone (a real touch on the button's middle)
@@ -7,7 +7,8 @@
 //  - after the buy the car on the table has the part (Garage3D.cur.spec.deli) and it is seen: the car alone, drawn from five sides
 //    (front left, rear right, the side, from above, from below), differs from the stock car's pictures; a part seen from no side but
 //    with the car's meshes changed (under the bonnet, behind the rims) is noted apart. Neither: a failure on a car with a kit of its own
-//    (M.kit), only listed on the cars without one (K186, K195, K201 and jure's KAZE give them their parts)
+//    (M.kit), as is a part that is seen changed but has no mesh of its own (the stock one gone, nothing in its place);
+//    only listed on the cars without one (K186, K195, K201 and jure's KAZE give them their parts)
 //  - ↺ SERIJSKO (a light drawer: its stock tile and the button) is tapped: no coins taken or given back, the car has no part, its
 //    pictures are the stock car's again: a failure if not, on every car (the head lamps only listed until K223 is in, see K223 below)
 //  - the garage's price other than the list's: a note only (the list itself is checked by the Node tests of the garage's shop)
@@ -80,7 +81,8 @@ const HELP = () => {
       return n + ':' + v + ':' + s.toFixed(1); },
     // the part itself has a mesh on this car (else an undrawn part under the bonnet passes: the stock one is gone, so the car's meshes changed); the tyres, the glow under
     // the car and the tint are not drawn by the parts' code (DELI.mesh has none for them on any car)
-    own(el, id) { if (['gume', 'luc_pod_avtom', 'zatemnitev'].includes(el)) return true; const sp = Garage3D.cur.spec, g = DELI.mesh(el, (sp.deli || {})[el] || 0, Core.MODELS.find(m => m.id === id), sp.color); let v = 0;
+    // (true: the option's own triangles alone, without the car's housing round it, which is drawn also when the option is not)
+    own(el, id) { if (['gume', 'luc_pod_avtom', 'zatemnitev'].includes(el)) return true; const sp = Garage3D.cur.spec, g = Render.deliMesh(Core.MODELS.find(m => m.id === id), el, (sp.deli || {})[el] || 0, sp.color, true); let v = 0;
       if (g) g.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) v += o.geometry.attributes.position.count; }); return v > 0; },
     keep: {},
   };
@@ -167,6 +169,8 @@ try {
         if (!b.part || b.part[0] !== t || b.part[1] !== j || b.deli !== row.opt) row.bad.push(`the car does not have the part (saved ${JSON.stringify(b.part)}, on the table ${b.deli})`);
         const px = Math.max(...b.d);
         if (px < 4) { if (b.geo && b.own) row.note.push('seen from no side (the car\'s meshes changed: under the bonnet or covered)'); else (info.kit ? row.bad : row.vis).push(b.geo ? 'not drawn on the car (the stock part is gone, the new one has no mesh)' : 'not seen on the car (no picture and no mesh of the car changed)'); }
+        // (the pictures differ also when only the stock part is gone: the new one has to have a mesh of its own)
+        else if (info.kit && !b.own) row.bad.push('not drawn on the car (the stock part is gone, the new one has no mesh)');
         // 3. back to stock
         await page.evaluate(([el]) => { __garage.closeMenu(); __garage.openMenu({ el }); }, [el]);
         await page.evaluate(() => __garage.advance(0.6)); await page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 15000 }).catch(() => {});
