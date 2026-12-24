@@ -100,7 +100,7 @@ Vprašanja druge faze (priporočena je možnost a):
 
 Dokaz: os, širina, višine, rob trka, podrti predmeti (172) in poizvedbe po mreži so enaki kot prej (1836 točk). Poraba na telefonski stopnji: največ 131 klicev in 575 tisoč oglišč na merjenih mestih.
 
-**Vprašanje za uporabnika** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/stebricek-2680m.png)): v ustju servisne ceste pri 2680 m stoji smerni stebriček, ki se ob trku podre. a) ostane, ker bi premik spremenil trke; b) stebriček se prestavi ob ustje.
+**Stebriček pri 2680 m** (odločitev uporabnika 24. 12. 2026; [prej in potem](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/stebricek-prej-potem.png)): smerni stebriček, ki se ob trku podre, je stal v ustju servisne ceste; zdaj je 1,9 m naprej ob cesti, 0,6 m od roba ustja, enako daleč od osi (5,7 m). Mesto trka z njim se je premaknilo, drugih 171 predmetov ob progi, os, širina, višine in rob trka so enaki. Časi `CRASH_AT` in `recId` se ne spremenijo: `CRASH_AT` (`rally` 6,5 s) velja za vožnjo brez predmetov ob progi, `recId` proga nima in ga zaradi enega stebrička ne potrebuje (dirkalna cesta je enaka).
 
 Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Potrebni so novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json`.
 
