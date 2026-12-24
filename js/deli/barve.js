@@ -307,7 +307,20 @@
   // ================================================================ celjusti: the brake calipers behind each rim's spokes
   const CAL = { 1: [0.75, 0.06, 0.05], 2: [0.95, 0.76, 0.08], 3: [0.8, 0.62, 0.2], 4: 'p', 5: [0.86, 0.08, 0.06], 6: [1, 0.84, 0.1], 7: [0.9, 0.7, 0.25], 8: 'p',
     9: [0.66, 0.06, 0.05], 10: [0.86, 0.7, 0.07], 11: [0.72, 0.56, 0.18], 12: [0.78, 0.07, 0.06], 13: [0.95, 0.12, 0.2], 14: [0.12, 0.36, 0.95], 15: [0.98, 0.76, 0.26], 16: [0.9, 0.91, 0.94] };
+  // on a wheel (h: the wheel's face helper, h.still: js/render.js, the old bodies' wheels): the caliper on the dish's rear edge, in the option's
+  // colour (m.paint: the car's), a light flash on it from 5 up (12: black and red halves), its three open edges darker
+  function wheelCaliper(h, n, m) {
+    const col0 = CAL[n]; if (!col0 || (h.fitted && h.fitted.zavore)) return; const pl = h.fitted && h.fitted.platisca, PW = pl ? DELI.wheel(pl) || {} : {}; if (PW.dish === 'rim' || PW.cover) return;
+    const col = col0 === 'p' ? m.paint : col0, G = h.still, r0 = h.rr * 0.45, r1 = h.rr * 0.84, z0 = h.zd - 0.004, z1 = h.zd + 0.0085, A = [128, 190], q = 6, dk = [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6];
+    const at = (d, z, r) => h.p(rad(d), z, r), mid = at((A[0] + A[1]) / 2, z0, (r0 + r1) / 2);
+    for (let i = 0; i < q; i++) { const a0 = A[0] + (A[1] - A[0]) * i / q, a1 = A[0] + (A[1] - A[0]) * (i + 1) / q, c = n === 12 && i >= q / 2 ? BLK : col;
+      G.quadO(at(a0, z1, r0), at(a1, z1, r0), at(a1, z1, r1), at(a0, z1, r1), c, h.out);
+      G.quadO(at(a0, z0, r1), at(a1, z0, r1), at(a1, z1, r1), at(a0, z1, r1), dk, mid); G.quadO(at(a0, z0, r0), at(a1, z0, r0), at(a1, z1, r0), at(a0, z1, r0), dk, mid); }
+    for (const a of A) G.quadO(at(a, z0, r0), at(a, z1, r0), at(a, z1, r1), at(a, z0, r1), dk, mid);
+    if (n >= 5) { const l = n === 12 ? BLK : [0.95, 0.95, 0.93], a = 159, w = 14, e = r0 + (r1 - r0) * 0.6, f = r0 + (r1 - r0) * 0.8; G.quadO(at(a - w, z1 + 0.0012, e), at(a + w, z1 + 0.0012, e), at(a + w, z1 + 0.0012, f), at(a - w, z1 + 0.0012, f), l, h.out); }
+  }
   function celjusti(K, n, m) {
+    if (K.still) return wheelCaliper(K, n, m);
     const col0 = CAL[n]; if (!col0) return; const col = col0 === 'p' ? K.paint : col0, W = K.wheels || {}, R = m.r || [0.075, 0.14], A = m.a || [70, 125];
     if (W.dish === 'rim') return;   // (a steel wheel's solid face or a hubcap (platisca 1-4) hides them, as the brakes: js/deli/bok.js FIXED)
     if (K.fitted && K.fitted.zavore) return;   // (a brake kit fitted: its own caliper wears this colour, DELI.calColour; no second one beside it)

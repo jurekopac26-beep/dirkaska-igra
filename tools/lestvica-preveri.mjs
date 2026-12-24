@@ -304,7 +304,7 @@ export function preveriCas(c, rec, K, T) {
   if (P.phys !== I.phys) return ne('fizika');
   if (!P.m || P.m.id !== c.avto) return ne('avto');   // (the car drives a copy of its model: upgrades, set-up, parts and wear made by the core from the options checked above)
   const deli = isObj(P.deli) && Object.keys(P.deli).length ? P.deli : null;
-  if (deli && !(M.def && M.def.mounts && Object.keys(deli).every(k => own(M.def.mounts, k) && M.def.mounts[k] && !M.def.mounts[k].cool))) return ne('deli');   // (cool: STRELA EV's cooling outlets, drawn where an exhaust would be: an electric still has no exhaust, B775)
+  if (deli && !(M.def && M.def.mounts && Object.keys(deli).every(k => own(M.def.mounts, k) && M.def.mounts[k] && !M.def.mounts[k].cool && !M.def.mounts[k].videz))) return ne('deli');   // (videz: a part the old bodies draw since B799, its look alone; cool: STRELA EV's cooling outlets, drawn where an exhaust would be: an electric still has no exhaust, B775)
   const crash = Object.keys(rec.pf).some(k => k !== 'p') || !!res.tla || !!res.mr;   // (index keys: a prop knocked over; 'p': setProps only)
   const strict = !crash && STROGO.test(rec.eng);
   const ms = P.finished && fin(P.finishTime) ? Math.round(P.finishTime * 1000) : null;

@@ -7,7 +7,7 @@
  *   3. every visible element's 16 options build (geometry of their own, finite); a hidden one's (under the skin) draw no outer triangle
  *   4. the triangles of one element at the Normal detail <= 300 (docs/deli.md, point 6), but the listed, measured ones (VEC)
  *   5. the stock car as before: no parts, no overlay; the parts change no number of the car's (Core.applyDeli does not read mounts)
- *   6. what a body has not has no mount (the record's reasons): the wheels' parts, the paint's, each body's own
+ *   6. what a body has not has no mount (the record's reasons): the paint's, each body's own
  * node tests/deli-stara.test.js
  */
 'use strict';
@@ -17,14 +17,14 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 11, lm: 17, truck: 28 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 15, lm: 21, truck: 32 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['turbo'];
-const KOLESA = ['zavore'];   // (on the wheels, Render.oldBrakeFit: tests/deli-ostanek.test.js)
+const KOLESA = ['zavore', 'platisca', 'gume', 'matice', 'celjusti'];   // (on the wheels, Render.oldLupinaWheels: tests/deli-ostanek.test.js)
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 // (B775: four coilovers in sight, each coil and body a tube of its own)
 const VEC = { 'truck nalepke': 344, 'truck vzmeti': 712, 'formula vzmeti': 712, 'lm vzmeti': 364, 'truck amortizerji': 504, 'formula amortizerji': 504 };
-// (never on an old body: the wheels' parts are the kit wheels', the paint and the glass's tint the kit's material, the glow the kit's)
-const NIKOLI = ['platisca', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
+// (never on an old body: the paint and the glass's tint the kit's material, the glow the kit's)
+const NIKOLI = ['barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
 const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
   lm: ['krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
 

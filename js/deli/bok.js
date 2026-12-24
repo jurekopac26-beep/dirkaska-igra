@@ -311,7 +311,7 @@
       else fan(c, pts, zt, burnt ? RB[1] : top, dome ? z1 - zt : 0);   // (its top: flat, the acorn's dome, the chamfer's low cone)
       if (lock) fan(c, poly(cx, cy, R * 0.5, 10, 0, R * 0.25), z1 + 0.0008, [0.03, 0.03, 0.035]);   // (the lock's key pattern, dark)
     };
-    if (lockR) { nut(0, 0, rr * 0.17, h.zd + 0.05, h.zd + 0.07, null); return; }   // (a centre lock: one big nut over the rim's own)
+    if (lockR) { nut(0, 0, rr * 0.17, h.zd + 0.05, h.zd + 0.07, m && m.key && O.lock || null); return; }   // (a centre lock: one big nut over the rim's own; m.key: a locking one shows its key pattern, the old bodies')
     const k = (m && m.k) || 4, pr = rr * ((m && m.r) || 0.2), R = rr * (O.r || 0.062), tall = O.tall || 1;
     for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + Math.PI / 4;
       nut(Math.cos(a) * pr, Math.sin(a) * pr, R, h.zd + seat, h.zd + seat + 0.024 * tall, O.lock && i === 0 ? O.lock : null); }

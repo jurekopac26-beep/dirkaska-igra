@@ -3,9 +3,10 @@
    model (core.js, registerVehicles): where a part of docs/deli.md goes on it, in metres (x forward, y up, z right; measured from the
    body's geometry). Only what such a vehicle has: what it has not is left out, with the reason in docs/deli/<id>.md.
 
-   Who draws: the garage alone (js/garage3d.js, oldDeliFit): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
+   Who draws: the garage (js/garage3d.js, oldDeliFit) and the race (Render's view): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
    body (mounts.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
-   the old body as one mesh. The stock car and the race are as before.
+   the old body as one mesh. The wheels' parts go on the wheels
+   (Render.oldLupinaWheels). The stock car is as before.
    lupina is no element (DELI.has: false): the menus never see it. */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
@@ -57,6 +58,8 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     vzmeti: { ends: TRUCK_D, out: 'body' }, amortizerji: { ends: TRUCK_D, out: 'body' },
     stabilizatorji: { roll: [{ x: 2.3, y: 0.56, h: 0.7, to: [2.0, 0.56, 0.7] }, { x: -2.36, y: 1.3, h: 0.66, to: [-2.08, 1.25, 0.66], c: 0.4, ft: 1.243 }], r: 1.5, out: 'body' },
     zavore: { s: 1.12 },
+    // (their look alone, B799: videz) the rims, the tyres, the nuts (six studs) and the calipers on the stock wheels: Render.oldLupinaWheels
+    platisca: { videz: true }, gume: { videz: true }, matice: { k: 6, r: 0.42, key: true, videz: true }, celjusti: { videz: true },
   } });
 
   // TAIFUN LM, a closed prototype: its wing with the DRS flap, splitter, diffuser, mirrors, the nose, the engine cover and the fenders'
@@ -84,6 +87,8 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     vzmeti: { ends: LM_D, out: 'body', hatch: LM_H }, amortizerji: { ends: LM_D, out: 'body', hatch: LM_H },
     stabilizatorji: { roll: [{ x: 1.93, y: 0.452, h: 0.24, to: [1.8, 0.475, 0.24], c: 0.12, ft: 0.43 }], out: 'body', hatch: { x: [1.86, 2.0], w: 0.26, y0: 0.455, y1: 0.427 } },
     zavore: { s: 1.1 },
+    // (their look alone, B799: videz) the wheel parts on the stock wheels (one centre nut): Render.oldLupinaWheels
+    platisca: { videz: true }, gume: { videz: true }, matice: { lock: true, key: true, videz: true }, celjusti: { videz: true },
   } });
 
   // FORMULA ORKAN, an open-wheel single-seater: both wings, the nose, the engine cover, the halo, the mirrors on their stalks and the
@@ -106,5 +111,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     vzmeti: { ends: FORMULA_D, out: 'body' }, amortizerji: { ends: FORMULA_D, out: 'body' },
     stabilizatorji: { roll: [{ x: 1.62, y: 0.58, h: 0.24, to: [1.76, 0.5, 0.24], c: 0.07, ft: 0.545 }, { x: -1.93, y: 0.44, h: 0.32, to: [-1.74, 0.38, 0.32] }], r: 1.1, out: 'body' },
     zavore: { s: 1.15 },
+    // (their look alone, B799: videz) the wheel parts on the stock wheels (one centre nut; the brakes' calipers on the inner face, the covers closed): Render.oldLupinaWheels
+    platisca: { videz: true }, gume: { videz: true }, matice: { lock: true, key: true, videz: true }, celjusti: { videz: true },
   } });
 })();

@@ -31,8 +31,12 @@ for (const id of ['truck', 'lm', 'formula']) { const M = model(id);
   for (const el of ['filter_zraka', 'cip', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji']) { let most = 0;   // (their ceilings: tests/deli-stara.test.js)
     all16(`${id}: ${el}: in the outer layer, every option its own`, (k) => { const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true); if (!r || !r.geo) return ''; most = Math.max(most, r.geo.attributes.position.count / 3); return sign([r.geo]); }, () => `most ${most} triangles`); }
   // (the wheels as built: two in front, the rear ones too or in the body)
-  const car = () => { const r = id === 'truck' ? 0.46 : 0.35, wh = (x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.36, 16).rotateX(Math.PI / 2)); m.position.set(x, r, z); return m; }, body = new THREE.Mesh(new THREE.BufferGeometry());
-    body.geometry.userData.wr = id === 'truck' ? [1, -1].map(sd => ({ sd, x: -1.7, y: r, z: sd * 0.9, r, wd: 0.36 })) : null; return { body, wf: [wh(1.6, 0.8), wh(1.6, -0.8)], wr: id === 'truck' ? [] : [wh(-1.6, 0.8), wh(-1.6, -0.8)] }; };
+  const car = () => { const r = id === 'truck' ? 0.46 : 0.35, wh = (x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.36, 16).rotateX(Math.PI / 2)); m.position.set(x, r, z); return m; }, body = new THREE.Mesh(wh(0, 0).geometry.toNonIndexed());
+    body.geometry.userData.wr = id === 'truck' ? [1, -1].map(sd => ({ sd, x: -1.7, y: r, z: sd * 0.9, r, wd: 0.36, a: 0, b: body.geometry.attributes.position.count })) : null; const v = { body, grp: new THREE.Group(), wf: [wh(1.6, 0.8), wh(1.6, -0.8)], wr: id === 'truck' ? [] : [wh(-1.6, 0.8), wh(-1.6, -0.8)] }; v.grp.add(v.body, ...v.wf, ...v.wr); return v; };
+  for (const el of ['platisca', 'gume', 'matice', 'celjusti']) { let four = true, most = 0;   // (B799: on the stock wheels or in their place)
+    all16(`${id}: ${el}: on the wheels, every option its own`, (k) => { const v = car(), o = R.oldBrakeFit(v, M, { [el]: k }, 0xc0392b), gs = []; if (!o || !o.length) return ''; if (o.length !== 4) four = false;
+      let t = 0; for (const w of o) w.traverse(q => { if (q.isMesh) { gs.push(q.geometry); const p = q.geometry.attributes.position; if (p) t += (q.geometry.index || p).count / 3; } }); most = Math.max(most, t); return sign(gs); }, () => `most ${most} triangles`);
+    check(`${id}: ${el}: on all four wheels`, four); }
   let four = true, still = true;
   all16(`${id}: the brakes: every option its own`, (k) => { const v = car(), o = R.oldBrakeFit(v, M, { zavore: k }); if (!o || !o.length) return ''; if (o.length !== 4) four = false; const gs = [];
     for (const w of o) { gs.push(w.geometry); if (!w.children.length) still = false; for (const c of w.children) gs.push(c.geometry); }
