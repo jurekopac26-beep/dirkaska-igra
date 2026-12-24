@@ -36,6 +36,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
   - 550, 1800, 2100, 2850, 3850 m: konci podpornih zidov se iztečejo v teren (`bkEnd`, `wlEnd`); 4250 m: brez temne plošče ob vznožju zidu (`footSteep`).
   - 2000 in 4900 m: steber portala sega ob zidu do tal, 4950 m: zastavice ob cilju stojijo nad zidom (`archFoot`).
   - 1100, 1150, 3050, 4200, 4250 m: brez raztegnjenih bledih skal na robu strmega nasipa (`ribFlat` v `js/world-chase-bt6.js`).
+  - Spremenila so se tla, na katera padejo podrti predmeti in odlomljeni deli (`propFloor`): ob koncih zidov sledijo narisani bankini, ki je tam zdaj bliže višini ceste (2 % točk do 12 m od ceste, razlika do 1,9 m navzgor). Avto teh tal ne uporablja.
   - Odprto za uporabnika (nič spremenjeno): nizki zidec tik ob podpornem zidu ali vanj (600, 850, 1050, 1200, 1500, 2150, 4900 m) in table s puščico za nizkim zidcem ali pod njim (850, 1150, 1500, 1700, 1750, 2250, 2400, 3750, 4900 m; zakopane table rešuje #2236).
   - Slike pred in po: veja `slike/kotor-faza-3-2412`.
 - **Znani približki druge faze**: cesta je v OpenStreetMap široka 3 m (`width=3`), v igri 9 m med robovoma (del fizike, se ne spreminja); parkirišče ob serpentini 6 ima `capacity=4`, skupna okolica postavi do tri avte; neuradna pešpot pri 550 m (22 m, `informal=yes`) leži na terasi razgledišča znotraj pregrade in ni narisana.
