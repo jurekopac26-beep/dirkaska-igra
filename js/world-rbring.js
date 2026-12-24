@@ -883,6 +883,8 @@
         const A = at(sAt(dS(s) - a), o, y0), Bq = at(sAt(dS(s) + a), o, y0), C = at(sAt(dS(s) + a), o, y1), D = at(sAt(dS(s) - a), o, y1), bays = Math.max(1, Math.round(a * 2 / 3.3)), fl = Math.max(1, Math.round((y1 - y0) / 3.2));
         fac.quadO(A, Bq, C, D, FC, at(s, o + 3, (y0 + y1) / 2), [[0, 0], [bays, 0], [bays, fl], [0, fl]]); };
       for (let q = q0 - 20; q < q1 + 20; q += 2) { const s0 = sAt(q), s1 = sAt(q + 2); strip(gq, s0, s1, bw(s0) + 0.45, bw(s0) + F, bw(s1) + 0.45, bw(s1) + F, 0.03, one, true); }   // the apron
+      if (PD && LK.pitKlin) for (let q = q1 + 20; q < q1 + 20 + LK.pitKlin; q += 2) {   // (LK.pitKlin: past its end the apron narrows over so many metres to the lane alone, no corner cut square across the grass; Mogyoród)
+        const e = (qq) => { const s = sAt(qq), p = T.pitAt(s), k = sstep(q1 + 20, q1 + 20 + LK.pitKlin, qq); return p && [s, lerp(bw(s) + 0.45, p.o - 3.5, k), lerp(bw(s) + F, p.o + 3.5, k)]; }, a = e(q), b = e(q + 2); if (a && b) strip(gq, a[0], b[0], a[1], a[2], b[1], b[2], 0.03, one, true); }
       if (PD) for (let q = PD[1]; q < PD[2]; q += 2) {   // the lane: its asphalt where it leaves and joins the circuit, a solid line on its outer edge, a dashed one on the inner
         const s0 = sAt(q), s1 = sAt(q + 2), pi = T.pitAt(s0), pj = T.pitAt(s1); if (!pi || !pj) continue;
         if (pi.t < 0.999 || pj.t < 0.999 || (LK.lane && (q < q0 - 20 || q >= q1 + 20))) strip(gq, s0, s1, pi.o - 3.5, pi.o + 3.5, pj.o - 3.5, pj.o + 3.5, 0.025, one, true);   // (LK.lane: past the apron too, Kågeröd)

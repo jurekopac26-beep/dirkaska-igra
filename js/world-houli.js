@@ -477,8 +477,8 @@
     if (PP) {
       const gp = new RB(true), pc = [1, 1, 1]; let pr = -1;
       const at = (d, o) => [S0[0] + mtx * d + mnx * o, S0[1] + mtz * d + mnz * o];   // (the straight's frame)
-      for (let d = PAD.d0; d <= PAD.d1 + 0.01; d += 4) { const ps = [PAD.o0 - 1, (PAD.o0 + PAD.o1) / 2, PAD.o1].map(o => { const [x, z] = at(d, o); return [x, nrGround(x, z) + 0.05, z]; });
-        const r = gp.row(ps, [pc, pc, pc], ps.map(p => [p[0] / 8, -p[2] / 8])); if (pr >= 0) gp.link(pr, r, 0, 2); pr = r; }
+      for (let d = PAD.d0; d <= PAD.d1 + 0.01; d += 4) { const ps = Array.from({ length: 11 }, (_, k) => PAD.o0 - 1 + (PAD.o1 - PAD.o0 + 1) * k / 10).map(o => { const [x, z] = at(d, o); return [x, nrGround(x, z) + 0.05, z]; });
+        const r = gp.row(ps, ps.map(() => pc), ps.map(p => [p[0] / 8, -p[2] / 8])); if (pr >= 0) gp.link(pr, r, 0, ps.length - 1); pr = r; }   // (a point every 5 m across: it follows the ground, which rises along the paddock's edge)
       addM(gp, new THREE.MeshLambertMaterial({ map: tex.asphalt, color: 0xc8c8c4 }));
       const hdM = Math.atan2(mtz, mtx);
       const truck = (d, o, col) => {   // a tractor and its trailer, its side towards the building: the awning out over a table and chairs on that side

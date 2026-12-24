@@ -310,9 +310,9 @@
             if (!gr) gr = new RB();
             const Q = (o, dy) => { const qx = x + nx * o, qz = z + nz * o; return [qx, nrGround(qx, qz) + dy, qz]; };
             const yG = Math.max(nrGround(x, z), nrGround(x + nx * 1.5, z + nz * 1.5), nrGround(x - nx * 1.5, z - nz * 1.5)) + 0.32, yT = kR < 1 ? lerp(hR + 0.012, Math.max(yG, hR - 0.1), kR) : yG;
-            // the bed's row, cut off along the asphalt's edge
+            // the bed's row, cut off along the asphalt's edge (its shoulders narrower up to the road: it ends in a point, not in a blunt edge)
             const zun = (o) => { const m = nrNear(x + nx * o, z + nz * o); return m.i < 0 || m.d > T.wAt(m.i) + 0.02; };
-            let a = -2.7, b = 2.7; const za = d > wR + 4 || zun(a), zb = d > wR + 4 || zun(b);
+            const sh = lerp(1.6, 2.7, kR); let a = -sh, b = sh; const za = d > wR + 4 || zun(a), zb = d > wR + 4 || zun(b);
             if (za || zb) {
               if (!za || !zb) { let i = za ? a : b, o = za ? b : a; for (let t = 0; t < 10; t++) { const m = (i + o) / 2; if (zun(m)) i = m; else o = m; } if (za) b = i; else a = i; }
               const R0 = (o) => { const oo = clamp(o, a, b), p = Q(oo, -0.2); if (Math.abs(oo) <= 1.5 || kR < 1) p[1] = Math.abs(oo) <= 1.5 ? yT : lerp(hR - 0.12, p[1], kR); return p; };
@@ -449,8 +449,12 @@
         for (let t = 0; t < len; t += 4) {
           const x = ax + (bx - ax) * t / len, z = az + (bz - az) * t / len; if (nrDist(x, z) > 60 || crH(x, z, 31) > 0.5) continue;
           const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 3 || brW[nn.i] > 0.5 && nn.dd < 8)) continue;
-          const r0 = 1.2 + crH(x, z, 32) * 2.2, y = nrGround(x, z) - r0 * 0.35;
-          nrLump(scen.get(x, z), x, y, z, r0, 0.62, vary(rk, R, 0.1), R, 0.25); nR++;
+          const r0 = 1.2 + crH(x, z, 32) * 2.2, y0 = nrGround(x, z); let yL = y0;
+          for (let a = 0; a < 8; a++) { const y = nrGround(x + Math.cos(a * Math.PI / 4) * r0, z + Math.sin(a * Math.PI / 4) * r0); yL = Math.min(yL, y); }
+          // (set by the lowest ground under it: the lump is open below, its lower rim must be in the ground all round. Where the rim falls away
+          // steeper than the rock is high none is drawn; the random draws the same, so that the rest of the scenery stays)
+          const y = Math.min(y0 - r0 * 0.35, yL + r0 * 0.1), vis = y > y0 - r0 * 0.52, g = vis ? scen.get(x, z) : new GB();
+          nrLump(g, x, y, z, r0, 0.62, vary(rk, R, 0.1), R, 0.25); if (vis) nR++;
         }
       }
       out.rocks = nR; nStone += nR > 0 ? 1 : 0;

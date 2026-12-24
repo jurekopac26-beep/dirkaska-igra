@@ -263,7 +263,7 @@
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)];
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] ? T.curbW : 0.05), inJ = w + (K[j] ? T.curbW : 0.05);
+          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, kb = K[i] && K[j], inI = w + (kb ? T.curbW : 0.05), inJ = w + (kb ? T.curbW : 0.05);   // (at a kerb's end the asphalt runs in under it, up to the road's edge: no wedge of grass beside the kerb's last sample)
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           if (outI < inI + 0.05 && outJ < inJ + 0.05) continue;
           const uvp = (p) => [p[0] / 8, -p[2] / 8], a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028);
@@ -272,7 +272,8 @@
           if (fi && fj && outI > g0 + 0.6 && outJ > g0 + 0.6) gb.get(a[0], a[2]).quadUp(Pt(i, side * g0, 0.034), Pt(i, side * Math.min(outI, g0 + 1.3), 0.034), Pt(j, side * Math.min(outJ, g0 + 1.3), 0.034), Pt(j, side * g0, 0.034), [grn, grn, grn, grn]);
         }
       }
-      rc.addTo(root, new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), false, true); gb.addTo(root, lMat, false, true);
+      rc.addTo(root, new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), false, true);
+      gb.addTo(root, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), false, true);   // (6 mm over the asphalt: drawn in front of it far away too, without flicker)
     }
     // the chequered start / finish line and the grid boxes (a box for every car, staggered)
     {
@@ -598,15 +599,17 @@
     // white edges and red and white kerbs in its bends
     let nKart = 0, nLink = 0, nDirt = 0;
     { const gr = new GB(true), gd = new GB(true), one = [0.92, 0.92, 0.9], dirt = [0.98, 0.8, 0.62];
-      const strip = (g, xs, k0, hw, col, y) => {   // a ribbon along the points xs[k0], xs[k0 + 1], ... (half width hw), cut where it meets the circuit
+      const strip = (g, xs, k0, hw, col, y, lMin) => {   // a ribbon along the points xs[k0], xs[k0 + 1], ... (half width hw), cut where it meets the circuit; (lMin: what the cuts leave shorter than this lies alone in the grass, not drawn)
+        let run = []; const put = () => { if (run.reduce((a, r) => a + r[2], 0) >= lMin) for (const [q, u] of run) g.quadUp(...q, [col, col, col, col], u); run = []; };
         for (let k = k0; k + 3 < xs.length; k += 2) { const ax = xs[k], az = xs[k + 1], bx = xs[k + 2], bz = xs[k + 3], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 6));
           for (let m = 0; m < n; m++) { const x0 = ax + (bx - ax) * m / n, z0 = az + (bz - az) * m / n, x1 = ax + (bx - ax) * (m + 1) / n, z1 = az + (bz - az) * (m + 1) / n, nx = -(z1 - z0) / (l / n), nz = (x1 - x0) / (l / n);
-            if (nrNear(x0, z0).dd < 1.5 || nrNear(x1, z1).dd < 1.5 || paddock(x0, z0)) continue;
+            if (nrNear(x0, z0).dd < 1.5 || nrNear(x1, z1).dd < 1.5 || paddock(x0, z0)) { if (lMin) put(); continue; }
             const P0 = [x0 - nx * hw, nrGround(x0 - nx * hw, z0 - nz * hw) + y, z0 - nz * hw], P1 = [x0 + nx * hw, nrGround(x0 + nx * hw, z0 + nz * hw) + y, z0 + nz * hw], P2 = [x1 + nx * hw, nrGround(x1 + nx * hw, z1 + nz * hw) + y, z1 + nz * hw], P3 = [x1 - nx * hw, nrGround(x1 - nx * hw, z1 - nz * hw) + y, z1 - nz * hw];
-            const uv = (p) => [p[0] / 8, -p[2] / 8]; g.quadUp(P0, P1, P2, P3, [col, col, col, col], [uv(P0), uv(P1), uv(P2), uv(P3)]);
-            if (m % 3 === 0) { exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 2.5); CR.block((x0 + x1) / 2, (z0 + z1) / 2, l / n + 1, hw * 2 + 2, Math.atan2(z1 - z0, x1 - x0)); } } } };
+            const uv = (p) => [p[0] / 8, -p[2] / 8], U4 = [uv(P0), uv(P1), uv(P2), uv(P3)]; if (lMin) run.push([[P0, P1, P2, P3], U4, l / n]); else g.quadUp(P0, P1, P2, P3, [col, col, col, col], U4);
+            if (m % 3 === 0) { exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 2.5); CR.block((x0 + x1) / 2, (z0 + z1) / 2, l / n + 1, hw * 2 + 2, Math.atan2(z1 - z0, x1 - x0)); } } }
+        if (lMin) put(); };
       for (const rr of sk.road || []) strip(gr, rr, 1, rr[0] / 2, one, 0.06);
-      for (const l of sk.lk || []) { strip(gr, l, 0, 4.6, one, 0.07); nLink++; }
+      for (const l of sk.lk || []) { strip(gr, l, 0, 4.6, one, 0.07, 30); nLink++; }
       for (const l of sk.dt || []) { strip(gd, l, 0, 3.2, dirt, 0.05); nDirt++; }
       const gl = new GB(), gk = new GB(true), wl = [0.95, 0.95, 0.92];
       for (const kt of sk.kart || []) {

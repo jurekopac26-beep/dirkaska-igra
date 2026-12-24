@@ -175,15 +175,16 @@
     const brk = new Float32Array(N);
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-60, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
     const shade = (i, o) => { const rl = T.rl[i]; let k = 0.82 - (0.12 + 0.12 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5); if (Math.abs(o) > w * 0.92) k -= 0.04; return [k * 1.01, k, k * 0.99]; };
+    const pitR = (i) => { if (!PP) return false; const p = T.pitAt(i * ds); return p ? !!p.gap : T.pitLead(i * ds) >= 0; };   // (where the pit lane leaves and joins the circuit the line on the right is pitJunction's own, broken or solid: not two side by side)
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(true), gl = new RB(), gk = new RB(true);
-      let pr = -1, pl = -1; const pk = [-1, -1];
+      let pr = -1, pl = -1, pj = false; const pk = [-1, -1];
       for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
         const i = ii % N, v = ii * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
         if (pr >= 0) gr.link(pr, r, 0, offs.length - 1); pr = r;
         const wl = [0.95, 0.95, 0.92], l = gl.row([Pt(i, -w + 0.15, 0.034), Pt(i, -w + 0.45, 0.034), Pt(i, w - 0.45, 0.034), Pt(i, w - 0.15, 0.034)], [wl, wl, wl, wl]);
-        if (pl >= 0) { gl.link(pl, l, 0, 1); gl.link(pl, l, 2, 3); } pl = l;
+        const jn = pitR(i); if (pl >= 0) { gl.link(pl, l, 0, 1); if (!(jn && pj)) gl.link(pl, l, 2, 3); } pl = l; pj = jn;
         for (const side of [-1, 1]) {
           const si = side2(side);
           if (kerb[si][i]) {   // a red and white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip
@@ -477,10 +478,13 @@
     }
     // the service roads (OSM: the paddock's lanes, the ways round the circuit; not on the track itself): asphalt ribbons on the ground
     { const gr = new GB(true), one = [0.94, 0.94, 0.92];
+      const naBoksih = (x, z, nx, nz) => {   // (OSM's way along the pit lane: the lane itself is drawn already, its way out too; the ribbon beside it would end in a corner past the lane's edge)
+        const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; if (!PP || o < 0 || Math.abs(nx * T.nx[i] + nz * T.nz[i]) < 0.9) return false;
+        const p = T.pitAt(i * ds); return p ? Math.abs(o - p.o) < 4.5 : T.pitLead(i * ds) >= 0 && o < w + 10; };
       for (const r of sk.road || []) { const hw = r[0] / 2;
         for (let k = 1; k + 3 < r.length; k += 2) { const ax = r[k], az = r[k + 1], bx = r[k + 2], bz = r[k + 3], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 6));
           for (let m = 0; m < n; m++) { const x0 = ax + (bx - ax) * m / n, z0 = az + (bz - az) * m / n, x1 = ax + (bx - ax) * (m + 1) / n, z1 = az + (bz - az) * (m + 1) / n, nx = -(z1 - z0) / (l / n), nz = (x1 - x0) / (l / n);
-            if (nrNear(x0, z0).dd < 1.5 || nrNear(x1, z1).dd < 1.5 || paddock(x0, z0)) continue;
+            if (nrNear(x0, z0).dd < 1.5 || nrNear(x1, z1).dd < 1.5 || paddock(x0, z0) || naBoksih((x0 + x1) / 2, (z0 + z1) / 2, nx, nz)) continue;
             const P0 = [x0 - nx * hw, nrGround(x0 - nx * hw, z0 - nz * hw) + 0.06, z0 - nz * hw], P1 = [x0 + nx * hw, nrGround(x0 + nx * hw, z0 + nz * hw) + 0.06, z0 + nz * hw], P2 = [x1 + nx * hw, nrGround(x1 + nx * hw, z1 + nz * hw) + 0.06, z1 + nz * hw], P3 = [x1 - nx * hw, nrGround(x1 - nx * hw, z1 - nz * hw) + 0.06, z1 - nz * hw];
             const uv = (p) => [p[0] / 8, -p[2] / 8]; gr.quadUp(P0, P1, P2, P3, [one, one, one, one], [uv(P0), uv(P1), uv(P2), uv(P3)]);
             if (m % 3 === 0) exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 2.5); } } }

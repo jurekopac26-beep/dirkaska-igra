@@ -41,7 +41,7 @@
   // LK.extra: the buildings by the circuit (OSM outlines as boxes: white or cream render, brick, grey cladding on the big halls; flat or
   // low roofs), its fences (chain link on posts; not where they would stand in the circuit's barriers or run-offs); before the crowds and
   // the trees, which keep clear of them
-  function mgExtra({ root, tex, scen, exclPush, CR }) {
+  function mgExtra({ root, tex, scen, exclPush, CR, out }) {
     const T = API.T, sk = T.def.sk || {}, R = rng(4381), st = { buildings: 0, fence: 0 };
     const b6 = sk.bld || [], WALL = [[0.93, 0.91, 0.86], [0.9, 0.84, 0.7], [0.66, 0.4, 0.3], [0.74, 0.75, 0.76]], ROOF = [[0.26, 0.27, 0.29], [0.42, 0.42, 0.44], [0.58, 0.3, 0.2]];
     for (let k = 0; k < b6.length; k += 6) {
@@ -71,6 +71,9 @@
       }
       put();
     }
+    if (T.def.pit) out.lifeAvoid = (x, z, r) => {   // the animals of js/world-zivali.js keep off the pit lane, its ways in and out and the apron (flat on the ground: its cells do not show them)
+      const i = T.nearestIdx(x, z), s = i * T.ds, f = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; if (f < 0) return false;
+      const p = T.pitAt(s); return p ? f < Math.max(p.o + 3.5, T.br[i] + 14) + r + 4 : T.pitLead(s) >= 0 && f < T.w + 8 + r + 4; };
     mgBridges({ root, scen, exclPush, CR });
     if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
     st.fence = Math.round(st.fence);
@@ -126,7 +129,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     mogyorod: { ban: MG_BAN, at: MG_AT, nums: 0, shirts: MG_SHIRTS, smoke: false, camps: 0, seC: [1.16, 1.04, 0.82], gravel: true, noVid: true,
       pitBox: [-38, 273, 1], vg: [0.98, 0.98, 0.8], edge: [1.12, 1.0, 0.86], mow: 0.6,   // (the long pit building on the right of the straight; the verge drier in the summer heat; fainter mowing stripes)
-      woods: MG_WOODS, extra: mgExtra, lane: true, fl: { hu: HU }, ck: 2, potRobnik: true, brezZarez: true, podCono: true, brezGum: [[2600, 2690, 1]],   // (lane: the pit lane's asphalt past the pit building too, 690 m of it; ck: chunks twice as big: fewer draws where much of the circuit's bowl is in view)
+      woods: MG_WOODS, extra: mgExtra, lane: true, pitKlin: 24, fl: { hu: HU }, ck: 2, potRobnik: true, brezZarez: true, podCono: true, brezGum: [[2600, 2690, 1]],   // (lane: the pit lane's asphalt past the pit building too, 690 m of it; ck: chunks twice as big: fewer draws where much of the circuit's bowl is in view)
       flags: { stand: [{ hu: 0.7, tm: 0.3 }, { hu: 0.55, tm: 0.25, or: 0.2 }], ga: { hu: 0.6, tm: 0.25, or: 0.15 }, camp: { hu: 0.7, tm: 0.3 }, pole: 'hu', podium: 'hu' },
       vid: [], poles: [-200, 200, -1], runoff: ['MOGYORÓD', 'PEST', 'MAGYARORSZÁG'], straight: [-220, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.62, 0.3, 0.2], end: [0.92, 0.9, 0.84], barn: [0.72, 0.62, 0.46], barnRoof: [0.5, 0.28, 0.2], barnEnd: [0.7, 0.6, 0.44] },   // a white farmhouse under red tiles, a barn of pale brick
