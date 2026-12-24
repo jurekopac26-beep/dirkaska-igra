@@ -665,7 +665,7 @@
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;   // the end of the road: logs across it, the service cars beyond
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.2) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; ouLog(scen.get(bx, bz), bx, T.hy[iE] - 0.2, bz, T.hd[iE] + PI / 2, 0.35, 2.1, [0.46, 0.34, 0.22], [0.78, 0.66, 0.46]); }
       const hh = T.hd[iE], c = Math.cos(hh), sn = Math.sin(hh);
-      for (let k = 0; k < 6; k++) { const a = -12 + (k % 3) * 8, b = k < 3 ? -7 : 4, px = padE.x + c * b - sn * a, pz = padE.z + sn * b + c * a; if (ouNear(px, pz).dd < 1.5) continue; if (k % 3 === 1) van(px, pz, hh + PI / 2, fans[k % fans.length]); else carPk(px, pz, hh + PI / 2, vary(fans[(k * 3) % fans.length], R, 0.2)); }
+      for (let k = 0; k < 6; k++) { const a = -12 + (k % 3) * 8, b = k < 3 ? -7 : 4, px = padE.x + c * b - sn * a, pz = padE.z + sn * b + c * a; if (ouNear(px, pz).dd < 1.5) continue; if (k % 3 === 1) van(px, pz, hh + PI / 2, fans[k % fans.length]); else carPk(px, pz, hh + PI / 2, vary(k === 2 ? [0.5, 0.56, 0.5] : fans[(k * 3) % fans.length], R, 0.2)); }   // (k = 2 would take the very dark blue)
       exclPush(padE.x, padE.z, padE.r + 8);
       for (const side of [-1, 1]) for (let s = sFin - 25; s < sFin + 10; s += 8) { const [px, pz, ii] = onSide(s, side, 1.5); flagAt(px, pz, T.hd[ii], 6); }
     }
@@ -774,7 +774,7 @@
 
     /* ---- the fans' cars parked in rows on the fields by the Yellow House and at Kakaristo, a parking sign at the gate ---- */
     {
-      const CARC = [[0.92, 0.92, 0.92], [0.7, 0.72, 0.74], [0.12, 0.12, 0.13], [0.16, 0.24, 0.45], [0.6, 0.1, 0.08], [0.42, 0.44, 0.46], [0.75, 0.62, 0.35]];
+      const CARC = [[0.92, 0.92, 0.92], [0.7, 0.72, 0.74], [0.5, 0.56, 0.5], [0.16, 0.24, 0.45], [0.6, 0.1, 0.08], [0.42, 0.44, 0.46], [0.75, 0.62, 0.35]];   // (no black or very dark paint: the rule for the cars' colours)
       const park = (d0, d1, side, o0, o1, seed) => { const RP = rng(seed); let n = 0;
         for (let d = d0; d < d1; d += 2.7) for (let o = o0; o < o1; o += 7.5) { const i = T.idx(sStart + d), x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, r1 = RP(), r2 = RP(), r3 = RP();
           if (r1 < 0.2 || ouField(x, z) < 3 || ouNear(x, z).dd < 5 || excluded(x, z)) continue;

@@ -29,6 +29,7 @@ Na poti so štiri kontrolne točke (CP1–CP4, modre table kot radijske točke n
   - Vožnja (`node tools/makadam-relief.mjs ouninpohja`, 80 avtov, suho in dež): vseh 160 voženj pride na cilj brez reševanja (prej enako), povprečni čas 298,4 s (prej 297,1 s), najdlje čez rob 4,9 m (prej 6,7 m), voženj z več kot 2 m čez rob 5 (prej 4), nobena nova po merilu orodja (s ceste, kjer je avto prej ostal na njej, ali 2 m dlje; orodje konča z 0); padcev 0. Cisterna: suho 465,9 s (prej 463,6 s), dež 712,7 s (prej 703,7 s), brez reševanja.
   - Medalje po meritvi reli avta (231,2 s suho, 284,1 s dež; prej 230,6 in 282,9 s): suho 234 / 245 / 264 s (prej 233 / 244 / 263), dež 287 / 301 / 324 s (prej 286 / 300 / 323). Ključ rekordov `ouninpohja3` ostane (profil z njim še ni na `main`).
   - **Predpostavka brez vira:** moč reliefa (blažja od Killarja: hitra, utrjena in vzdrževana gozdna cesta); številk o globini kolotekov viri ne dajejo.
+- **Parkirani avti** (24. 12. 2026, slika `docs/slike/ouninpohja/parkirani-avti-2412-pred-po.webp`): črna barva okrasnih avtov na parkiriščih navijačev in ena zelo temna za ciljem sta zdaj svetlo sivozeleni (pravilo: brez črnih in zelo temnih avtov); lege avtov so enake.
 - **Zvok**: hrustanje makadama (glasnejše v drsenju) in kamenčki, ki tolčejo po podvozju; v dežju šumenje vode izpod koles, pljusk v vsaki luži in dež. Navijači ob cesti vzklikajo in trobijo s trobljami, ko pripelješ mimo (glasneje, ko skočiš pred njimi), nad avtom pa brni TV helikopter.
 
 Okolica:
