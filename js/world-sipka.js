@@ -68,6 +68,10 @@
   LOOK.pre = ({ P, exclPush }) => {
     PP = P; st = { beech: 0, edge: 0, conifer: 0, towers: 0, parks: 0, walls: [] };
     st.cannons = 0; st.flag = 0; st.steps = 0; st.memorials = 0; st.spring = 0;
+    // (nothing grows or stands on the car parks: their outlines covered with circles on a 5 m grid, kept apart as the side roads' are (sc), so
+    //  that what the roadside's random sequences would put there is still drawn, unseen, and nothing after it moves)
+    for (const pk of PARKS) { const xs = pk.p.map(q => q[0]), zs = pk.p.map(q => q[1]), ins = (x, z) => { let c = false; for (let a = 0, b = pk.p.length - 1; a < pk.p.length; b = a++) { const [xa, za] = pk.p[a], [xb, zb] = pk.p[b]; if ((za > z) !== (zb > z) && x < xa + (z - za) / (zb - za) * (xb - xa)) c = !c; } return c; };
+      for (let x = Math.floor(Math.min(...xs) / 5) * 5 + 2.5; x < Math.max(...xs); x += 5) for (let z = Math.floor(Math.min(...zs) / 5) * 5 + 2.5; z < Math.max(...zs); z += 5) if (ins(x, z)) exclPush(x, z, 3.6).sc = 1; }
     exclPush(TOWER[0], TOWER[1], TW * 0.75 + 3);   // (the summit clear of trees round the tower)
     for (const [cx, cz] of CANNONS) exclPush(cx, cz, 4);
     for (const [mx, mz] of MEMORIALS) exclPush(mx, mz, 3);
@@ -141,7 +145,7 @@
     { way: 228197124, s: [3536, 3612], p: [[774.08, 1947.85], [776.85, 1948.72], [780.7, 1947.98], [785.53, 1944.13], [799.28, 1930.54], [803.08, 1927.27], [809.3, 1922.57], [813.84, 1920.79], [816.2, 1920.5]] },
     { way: 228197120, s: [4590, 4624], p: [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]] },
   ];
-  const PARK_SLOPE = 0.18, WALL_H = 1.0, WALL_T = 0.45;   // (a guess: OpenStreetMap gives no height)
+  const WALL_H = 1.0, WALL_T = 0.45;   // (a guess: OpenStreetMap gives no height)
   function parks({ scen, root, out, T, vp, addM, settTex, sStart }) {
     const VR = API.VR, G = VR.G, C = API.VRC, w = T.w, EDGE = w + 0.45, UP = 0.05, N = T.N;
     const ears = (p) => {   // (a simple polygon's triangles: ear clipping)
@@ -182,8 +186,6 @@
           for (const t of [[[xa, za], [xb, za], [xa, zb]], [[xb, zb], [xa, zb], [xb, za]]]) {
             const mx = (t[0][0] + t[1][0] + t[2][0]) / 3, mz = (t[0][1] + t[1][1] + t[2][1]) / 3; if (m > 1 && near(mx, mz, i0, i1).d < EDGE + 0.25) continue;   // (not over the asphalt and its shoulder)
             const V = t.map(([x, z]) => [x, caGround(x, z), z]);
-            // (a car park is level ground: where the model's ground is steeper than PARK_SLOPE it is left as it is, no paving draped down a bank)
-            { const d1x = V[1][0] - V[0][0], d1z = V[1][2] - V[0][2], d2x = V[2][0] - V[0][0], d2z = V[2][2] - V[0][2], det = d1x * d2z - d2x * d1z, h1 = V[1][1] - V[0][1], h2 = V[2][1] - V[0][1]; if (Math.abs(det) < 1e-9 || Math.hypot((h1 * d2z - h2 * d1z) / det, (h2 * d1x - h1 * d2x) / det) > PARK_SLOPE) continue; }
             for (const pt of tris) put(g, clip(pt, t), V[0], V[1], V[2], tone(mx, mz)); } } }
       // the verge's strips under it (the same two triangles per strip as the verge's own mesh)
       for (const si of [0, 1]) { const side = si ? 1 : -1, q = vp[si];
