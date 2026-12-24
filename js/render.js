@@ -7844,7 +7844,7 @@ const Render = (function () {
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
   // the glass knocked out of a bus or a truck (rdGone), once a pane (v.ud[3]: bit 0 the windscreen, 1 and 2 the left and the right front window; put back with the vehicle, Core's _whole):
-  // the race cars' own spray and shards (xGlassFall), before the face and beside the cab
+  // spray and shards on the road as the race cars' (xGlassFall), before the face and beside the cab
   function rdGlassOut(T, v, m) {
     const W = m && m.geometry.userData.panes, ch = Math.cos(v.h), sh = Math.sin(v.h), t = v.ud[1], s = v.st > 0 ? 0 : v.v || 0, vx = v.st > 0 ? v.vx || 0 : ch * s, vz = v.st > 0 ? v.vz || 0 : sh * s; if (!W) return;
     for (const [k, b, on] of [[RD_WS, 1, true], [RD_WL, 2, t < -0.3], [RD_WL + 1, 4, t > 0.3]]) { const w = W[k]; if (!w || !on || v.ud[3] & b) continue; v.ud[3] |= b;
@@ -9959,7 +9959,7 @@ const Render = (function () {
     const cd = c.cd; if (!cd || c.net) return;
     for (let k = 0; k < 4; k++) if (cd[k] >= 0.08 && !v.lightBroken[k] && !(v.lCr && v.lCr[k])) { (v.lCr || (v.lCr = [0, 0, 0, 0]))[k] = Math.min(1, cd[k] / 0.16); if (k < 2 && v.beam) beams(v); }
   }
-  // n pieces of a pane at wx, wz, cy over the road (y): the spray and the shards on the road, out from it (a race car's, a bus's or a truck's: rdGlassOut)
+  // n pieces of a pane at wx, wz, cy over the road (y): the spray and the shards on the road, out from it (a bus's, a truck's or a container's: rdGlassOut; the race cars' panes: xtInit)
   function xGlassFall(n, wx, y, wz, cy, out, vx, vz, rnd, sl) {
     for (let i = 0; i < n; i++) particles.emit(wx, y + cy, wz, vx * 0.5 + (rnd() - 0.5) * 5, 1 + rnd() * 3, vz * 0.5 + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     xShards(n, wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, vx, vz, null, sl);
