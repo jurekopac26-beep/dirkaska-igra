@@ -72,6 +72,28 @@
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    /* the inside of a tight bend: a strip wider than the bend's radius would fold back over the road, so there everything drawn beside the road ends on
+       the line half way to the bend's other arm: lim = how far out from the road's middle that line is (99 = no other arm within reach), limJ = the
+       other arm's sample there; both arms meet on it at their mean height (armY, tilt). Only what is drawn: the driving is Core's */
+    const REACH = 4.2, barAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]);
+    const lim = [new Float32Array(N).fill(99), new Float32Array(N).fill(99)], limJ = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)];
+    {
+      const HW = Math.round(300 / ds), near = (i, o) => { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; let m = 1e18, mj = i; for (let j = Math.max(0, i - HW); j <= Math.min(iE, i + HW); j++) { const q = (T.px[j] - x) ** 2 + (T.pz[j] - z) ** 2; if (q < m) { m = q; mj = j; } } return [Math.sqrt(m), mj]; };
+      for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
+        const si = side > 0 ? 1 : 0, far = barAt(i, side) + REACH, own = (o) => near(i, side * o)[0] > o - 0.12; if (own(far)) continue;
+        let a = 0.5, b = far; for (let k = 0; k < 9; k++) { const m = (a + b) / 2; if (own(m)) a = m; else b = m; }
+        lim[si][i] = a; limJ[si][i] = near(i, side * b)[1];
+      }
+    }
+    const limAt = (i, side) => lim[side > 0 ? 1 : 0][i], armY = (i, side) => { const j = limJ[side > 0 ? 1 : 0][i]; return j < 0 ? 0 : (T.hy[j] - T.hy[i]) / 2; };
+    const tilt = (i, o) => { const side = o < 0 ? -1 : 1, l = limAt(i, side); return l >= 99 ? 0 : armY(i, side) * sstep(l - 1.5, l, Math.abs(o)); };
+    const cutO = (i, o) => clamp(o, -limAt(i, -1), limAt(i, 1)), Pr = (i, o, y) => { const c = cutO(i, o); return Pt(i, c, y + tilt(i, c)); };   // (a point of the road's own strip)
+    const cutRow = (i, side, v) => {   // a verge's profile [[offset, height, ...]] cut on that line; where the arms part it goes over into the uncut one
+      const l = limAt(i, side); if (l >= 99) return v;
+      const far = barAt(i, side) + REACH, m = armY(i, side) - 0.03, q = side * l, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i] + 0.05;
+      const h = lerp(l > T.wAt(i) + 1 ? Math.max(m, g) : m, v[v.length - 1][1], sstep(far - 2.4, far, l));
+      return v.map(([o, y, ...c]) => (o < l ? [o, y + tilt(i, side * o), ...c] : [l, h, ...c]));
+    };
     const W1 = [1, 1, 1];
     // what keeps the trees off (the picnic site, the pond, the brooks, the tracks, the start), hashed circles
     const eh = new Map(), EHC = 32;
@@ -133,11 +155,11 @@
         const gg = new GB(true), gs = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
           const j = i + 1, v0 = i * ds / tileG, v1 = j * ds / tileG, oi = colsG(i), oj = colsG(j), wi = T.wAt(i), wj = T.wAt(j);
-          for (let c = 0; c < oi.length - 1; c++) { const a0 = oi[c], a1 = oi[c + 1], b0 = oj[c], b1 = oj[c + 1];
-            gg.quadUp(Pt(i, a0, 0.02), Pt(i, a1, 0.02), Pt(j, b1, 0.02), Pt(j, b0, 0.02), [shadeG(i, a0), shadeG(i, a1), shadeG(j, b1), shadeG(j, b0)], [[(a0 + wi) / tileG, v0], [(a1 + wi) / tileG, v0], [(b1 + wj) / tileG, v1], [(b0 + wj) / tileG, v1]]); }
+          for (let c = 0; c < oi.length - 1; c++) { const a0 = cutO(i, oi[c]), a1 = cutO(i, oi[c + 1]), b0 = cutO(j, oj[c]), b1 = cutO(j, oj[c + 1]);
+            gg.quadUp(Pr(i, a0, 0.02), Pr(i, a1, 0.02), Pr(j, b1, 0.02), Pr(j, b0, 0.02), [shadeG(i, a0), shadeG(i, a1), shadeG(j, b1), shadeG(j, b0)], [[(a0 + wi) / tileG, v0], [(a1 + wi) / tileG, v0], [(b1 + wj) / tileG, v1], [(b0 + wj) / tileG, v1]]); }
           const s0 = i * ds / 6, s1 = j * ds / 6;
           for (const side of [-1, 1]) {
-            const p = [Pt(i, side * wi, 0.012), Pt(i, side * (wi + sw), -0.02), Pt(j, side * (wj + sw), -0.02), Pt(j, side * wj, 0.012)];
+            const p = [Pr(i, side * wi, 0.012), Pr(i, side * (wi + sw), -0.02), Pr(j, side * (wj + sw), -0.02), Pr(j, side * wj, 0.012)];
             if (side < 0) gs.quadUp(p[3], p[2], p[1], p[0], [gc, gc, gc, gc], [[0, s1], [sw / 4, s1], [sw / 4, s0], [0, s0]]);
             else gs.quadUp(p[0], p[1], p[2], p[3], [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
           }
@@ -166,7 +188,7 @@
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the low bank, 1 white wall and fence
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const bank = [0.88, 0.78, 0.56], bankT = [0.62, 0.64, 0.4], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
-    // (the inside of a tight hairpin: the bank may reach no further than 85 % of the bend's radius there, else it folds over itself)
+    // (the inside of a tight hairpin: the bank needs its whole width within 85 % of the bend's radius there, else it folds over itself)
     const rIn = [new Float32Array(N).fill(1e9), new Float32Array(N).fill(1e9)];
     for (let i = 6; i < N - 6; i++) {
       const ax = T.px[i + 6] - 2 * T.px[i] + T.px[i - 6], az = T.pz[i + 6] - 2 * T.pz[i] + T.pz[i - 6], a = Math.hypot(ax, az) / (36 * ds * ds);
@@ -176,16 +198,15 @@
     }
     // (where even that leaves no room, at the apex of the tightest hairpins, no bank at all: it sinks into the sand over ~10 m each side)
     const bankK = [0, 1].map(sd => { const g = new Float32Array(N), o = new Float32Array(N);
-      for (let i = 0; i < N; i++) g[i] = 0.85 * rIn[sd][i] >= (sd ? T.br[i] : T.bl[i]) + 2.4 ? 1 : 0;
+      for (let i = 0; i < N; i++) g[i] = Math.min(0.85 * rIn[sd][i], lim[sd][i]) >= (sd ? T.br[i] : T.bl[i]) + 2.4 ? 1 : 0;
       for (let i = 0; i < N; i++) { let m = 1; for (let j = Math.max(0, i - 5); j <= Math.min(N - 1, i + 5); j++) m = Math.min(m, g[j]); o[i] = m; }
       const q = new Float32Array(N); for (let i = 0; i < N; i++) { let a = 0, n = 0; for (let j = Math.max(0, i - 5); j <= Math.min(N - 1, i + 5); j++) { a += o[j]; n++; } q[i] = a / n; }
       return q; });
     const wallRow = (gr, i, side, k) => {
-      const bar = side > 0 ? T.br[i] : T.bl[i], tone = 0.94 + crH(i >> 3, side, 73) * 0.1, cap = Math.max(T.wAt(i) + 2, 0.85 * rIn[side > 0 ? 1 : 0][i]), hk = bankK[side > 0 ? 1 : 0][i];
-      let lo = 0; const cl = (o) => (lo = Math.max(Math.min(o, cap), lo + 0.3));
+      const bar = side > 0 ? T.br[i] : T.bl[i], tone = 0.94 + crH(i >> 3, side, 73) * 0.1, hk = bankK[side > 0 ? 1 : 0][i];
       let p, c;
       if (k === 1) { const o = side * (bar + 0.1), o2 = side * (bar + 0.5); p = [Pt(i, o, -0.5), Pt(i, o, 1.07), Pt(i, o, 1.15), Pt(i, o2, 1.15)]; c = [whD, wh, wh, wh]; }
-      else { const o = side * cl(bar - 0.4), o1 = side * cl(bar + 0.2), o2 = side * cl(bar + 1.4), o3 = side * cl(bar + 2.4); p = [Pt(i, o, -0.1), Pt(i, o1, -0.1 + 0.68 * hk), Pt(i, o2, -0.1 + 0.68 * hk), Pt(i, o3, -0.3)]; c = [bank.map(v => v * tone), bank.map(v => v * tone * 0.96), bankT.map(v => v * tone), bankT.map(v => v * tone * 0.9)]; }
+      else { const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4), o3 = side * (bar + 2.4); p = [Pt(i, o, -0.1), Pt(i, o1, -0.1 + 0.68 * hk), Pt(i, o2, -0.1 + 0.68 * hk), Pt(i, o3, -0.3)]; c = [bank.map(v => v * tone), bank.map(v => v * tone * 0.96), bankT.map(v => v * tone), bankT.map(v => v * tone * 0.9)]; }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
@@ -224,8 +245,7 @@
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i) + sw, bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      const cap = Math.max(w + 1.2, 0.85 * rIn[side > 0 ? 1 : 0][i]); let lo = w + 0.6; const cl = (o) => (lo = Math.max(Math.min(o, cap), lo + 0.3));   // (inside a hairpin: no fold)
-      return [[w, -0.02], [w + 0.6, -0.05], lift(cl(Math.max(w + 1.0, bar - 0.5)), -0.08), lift(cl(bar + 2.6), -0.2), lift(cl(bar + 4.2), -0.4)];
+      return cutRow(i, side, [[w, -0.02], [w + 0.6, -0.05], lift(Math.max(w + 1.0, bar - 0.5), -0.08), lift(bar + 2.6, -0.2), lift(bar + REACH, -0.4)]);
     };
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });

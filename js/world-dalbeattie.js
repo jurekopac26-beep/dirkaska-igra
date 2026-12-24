@@ -75,6 +75,28 @@
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    /* the inside of a tight bend: a strip wider than the bend's radius would fold back over the road, so there everything drawn beside the road ends on
+       the line half way to the bend's other arm: lim = how far out from the road's middle that line is (99 = no other arm within reach), limJ = the
+       other arm's sample there; both arms meet on it at their mean height (armY, tilt). Only what is drawn: the driving is Core's */
+    const REACH = 3.6, barAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]);
+    const lim = [new Float32Array(N).fill(99), new Float32Array(N).fill(99)], limJ = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)];
+    {
+      const HW = Math.round(300 / ds), near = (i, o) => { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; let m = 1e18, mj = i; for (let j = Math.max(0, i - HW); j <= Math.min(iE, i + HW); j++) { const q = (T.px[j] - x) ** 2 + (T.pz[j] - z) ** 2; if (q < m) { m = q; mj = j; } } return [Math.sqrt(m), mj]; };
+      for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
+        const si = side > 0 ? 1 : 0, far = barAt(i, side) + REACH, own = (o) => near(i, side * o)[0] > o - 0.12; if (own(far)) continue;
+        let a = 0.5, b = far; for (let k = 0; k < 9; k++) { const m = (a + b) / 2; if (own(m)) a = m; else b = m; }
+        lim[si][i] = a; limJ[si][i] = near(i, side * b)[1];
+      }
+    }
+    const limAt = (i, side) => lim[side > 0 ? 1 : 0][i], armY = (i, side) => { const j = limJ[side > 0 ? 1 : 0][i]; return j < 0 ? 0 : (T.hy[j] - T.hy[i]) / 2; };
+    const tilt = (i, o) => { const side = o < 0 ? -1 : 1, l = limAt(i, side); return l >= 99 ? 0 : armY(i, side) * sstep(l - 1.5, l, Math.abs(o)); };
+    const cutO = (i, o) => clamp(o, -limAt(i, -1), limAt(i, 1)), Pr = (i, o, y) => { const c = cutO(i, o); return Pt(i, c, y + tilt(i, c)); };   // (a point of the road's own strip)
+    const cutRow = (i, side, v) => {   // a verge's profile [[offset, height, ...]] cut on that line; where the arms part it goes over into the uncut one
+      const l = limAt(i, side); if (l >= 99) return v;
+      const far = barAt(i, side) + REACH, m = armY(i, side) - 0.03, q = side * l, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i] + 0.05;
+      const h = lerp(l > T.wAt(i) + 1 ? Math.max(m, g) : m, v[v.length - 1][1], sstep(far - 2.4, far, l));
+      return v.map(([o, y, ...c]) => (o < l ? [o, y + tilt(i, side * o), ...c] : [l, h, ...c]));
+    };
     // what keeps the trees and the rocks off (the totem, the crowds, the start, the side tracks), hashed circles
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
@@ -137,15 +159,15 @@
       return [grit[0] * k * (1 - 0.42 * pu), grit[1] * k * (1 - 0.4 * pu), grit[2] * k * (1 - 0.34 * pu)]; };
     const vProf = (i, side) => {   // [offset from the centre, height over the road]: the shoulder, the ditch, the bank up onto the ground
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], gAt = (o) => { const q = side * o; return nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; };
-      const lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)], dO = Math.max(w + sw + 0.9, bar - 0.5), dY = Math.max(-0.55, Math.min(-0.32, gAt(dO) - 0.3));
-      return [[w + sw, -0.03], [dO - 0.55, -0.12], [dO, dY], [dO + 0.6, Math.max(-0.14, dY + 0.3)], lift(bar + 1.6, -0.08), lift(bar + 3.6, -0.3)];
+      const lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)], dO = Math.max(w + sw + 0.9, bar - 0.5), dY = Math.max(-0.55, Math.min(-0.32, gAt(dO) - 0.3)) * lerp(0.4, 1, sstep(dO, dO + 1.8, limAt(i, side)));   // (the ditch runs out where the other arm leaves no room)
+      return cutRow(i, side, [[w + sw, -0.03], [dO - 0.55, -0.12], [dO, dY], [dO + 0.6, Math.max(-0.14, dY + 0.3)], lift(bar + 1.6, -0.08), lift(bar + REACH, -0.3)]);
     };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     {
       const tileG = 7, gc = [0.98, 0.92, 0.86], moss = [0.42, 0.48, 0.28], ditch = [0.3, 0.31, 0.22], bank = [0.48, 0.5, 0.3];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) {
         const wr = sstep(0.4, 0.85, P.n7(T.px[i] * 0.5, T.pz[i] * 0.5));
-        a.push(vp[si][i].map(([o], k) => { if (k === 0) return [0.62, 0.6, 0.54]; if (k === 1) return [lerp(moss[0], 0.56, wr), lerp(moss[1], 0.5, wr), lerp(moss[2], 0.34, wr)]; if (k === 2) return ditch; if (k === 3) return bank;
+        a.push(vp[si][i].map(([o], k) => { if (k === 0) return [0.62, 0.6, 0.54]; if (k === 1) return [lerp(moss[0], 0.56, wr), lerp(moss[1], 0.5, wr), lerp(moss[2], 0.34, wr)]; if (k === 2) return o < limAt(i, side) - 0.01 ? ditch : bank; if (k === 3) return bank;
           const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, c = API.nrGCol(x, z); return k === 4 ? [lerp(bank[0], c[0], 0.5), lerp(bank[1], c[1], 0.5), lerp(bank[2], c[2], 0.5)] : c; })); } return a; });
       out._vc = vc;
       const wuv = (p) => [p[0] / 14, -p[2] / 14];
@@ -153,12 +175,12 @@
         const gg = new GB(true), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
           const j = i + 1, v0 = i * ds / tileG, v1 = j * ds / tileG, oi = colsG(i), oj = colsG(j), wi = T.wAt(i), wj = T.wAt(j);
-          for (let c = 0; c < oi.length - 1; c++) { const a0 = oi[c], a1 = oi[c + 1], b0 = oj[c], b1 = oj[c + 1];
-            gg.quadUp(Pt(i, a0, 0.02), Pt(i, a1, 0.02), Pt(j, b1, 0.02), Pt(j, b0, 0.02), [shadeG(i, a0), shadeG(i, a1), shadeG(j, b1), shadeG(j, b0)], [[(a0 + wi) / tileG, v0], [(a1 + wi) / tileG, v0], [(b1 + wj) / tileG, v1], [(b0 + wj) / tileG, v1]]); }
+          for (let c = 0; c < oi.length - 1; c++) { const a0 = cutO(i, oi[c]), a1 = cutO(i, oi[c + 1]), b0 = cutO(j, oj[c]), b1 = cutO(j, oj[c + 1]);
+            gg.quadUp(Pr(i, a0, 0.02), Pr(i, a1, 0.02), Pr(j, b1, 0.02), Pr(j, b0, 0.02), [shadeG(i, a0), shadeG(i, a1), shadeG(j, b1), shadeG(j, b0)], [[(a0 + wi) / tileG, v0], [(a1 + wi) / tileG, v0], [(b1 + wj) / tileG, v1], [(b0 + wj) / tileG, v1]]); }
           const s0 = i * ds / 6, s1 = j * ds / 6;
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
-            gs.quadUp(Pt(i, side * wi, 0.012), Pt(i, side * (wi + sw), -0.03), Pt(j, side * (wj + sw), -0.03), Pt(j, side * wj, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            gs.quadUp(Pr(i, side * wi, 0.012), Pr(i, side * (wi + sw), -0.03), Pr(j, side * (wj + sw), -0.03), Pr(j, side * wj, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k + 1 < qi.length; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
@@ -181,6 +203,7 @@
        road at both its ends (Core's invisible end walls made visible) ---- */
     for (let d = 120, n = 0; d < L - sStart - 4; d += 50, n++) {
       const side = n % 2 ? 1 : -1, i = T.idx(sAt(d)), o = side * ((side > 0 ? T.br[i] : T.bl[i]) - 0.2), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = nrGround(x, z), g = scen.get(x, z);
+      if (limAt(i, side) < barAt(i, side) + 0.3) continue;   // (no room before the bend's other arm)
       box(g, x, y - 0.2, z, 0.14, 1.15, 0.14, T.hd[i], wood); box(g, x, y + 0.82, z, 0.15, 0.16, 0.15, T.hd[i], [0.93, 0.93, 0.9]);
     }
     for (const [i, dir] of [[0, -1], [iE, 1]]) {
