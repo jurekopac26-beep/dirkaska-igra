@@ -39,8 +39,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the boot lid's rear edge, in the boot lid (it opens and goes with
     // it); the head lamps in the place of the round lamps in the humps' ends (every option in their outline, ROUND), in the lamps' parts
-    // (the dark socket with them); the rims. 34 of the 38 (docs/deli.md, Klasika): no sunroof, roof scoop or louvres (an open car without
-    // a rear window), no exhaust (its short pipe under the left door is its own, none at the tail)
+    // (the dark socket with them); the rims. 34 of the 38 (docs/deli/sovadirka.md): no sunroof, roof scoop or louvres (an open car without
+    // a roof or a rear window); the exhaust under the tail in the place of its short pipe under the left door
     mounts: {
       krilo: { x: -1.83, w: 0.6, part: 'trunk' },
       zarometi: { x: 1.883, y0: 0.645, lean: 0, zc: 0.54, yc: 0.645, s: 0.35, hosts: ['headL', 'headR'], socket: 'host', shape: ROUND, bulge: 0, ringW: 0.008 },
@@ -62,6 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // behind the wheels (no sills' guards: the pipes)
       zadnje_luci: { x: -1.964, zc: 0.415, yc: 0.56, w: 0.14, h: 0.3, s: 0.75, shape: [[-0.107, 0.045], [-0.107, -0.045], [0.107, -0.045], [0.107, 0.045]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.982, y: 0.58, w: 0.29, h: 0.03, part: 'body' } },
+      auspuh: { x: -1.99, y: 0.235, z: 0.08, r: 0.03, len: 0.2, part: 'body', drum: 0.21, pipe: 0.2 },   // (under the tail's middle, in the place of the side pipe: a centre exit, the diffuser's gap round it)
       prtljaznik: { x: [-1.88, -1.13], w: 0.55, cells: 5, part: 'trunk' },
       vlecne_kljuke: { f: [1.98, 0.42, 0.44], r: [-1.98, 0.3, 0.2], behindLamps: true },
       lovilci_blata: { x: [0.78, -1.51], z: [0.62, 0.83], y: [0.33, 0.09], part: 'body' },
@@ -166,7 +167,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cyl([-1.52, 0.86, 0.36], [-1.52, 0.915, 0.36], 0.075, CH, { n: 8, part: 'body' });
         K.part('bumperR', () => {}, { hinge: [[-1.9, 0.3, -0.4], [-1.9, 0.3, 0.4]] });
         // ---- the short pipe out under the left door ----
-        K.cyl([0.35, 0.2, -0.74], [-0.45, 0.2, -0.84], 0.04, CH, { n: 6, part: 'body' });
+        K.deli('auspuh', () => K.cyl([0.35, 0.2, -0.74], [-0.45, 0.2, -0.84], 0.04, CH, { n: 6, part: 'body' }));   // (the garage's exhaust under the tail in its place: mounts.auspuh)
         // ---- the aeroscreen: a low pane across the cockpit, wrapping back at its ends, its chrome top; the mirrors on its ends ----
         K.part('screen', () => {
           K.face([[0.258, 0.835, 0.64], [0.258, 0.835, -0.64], [0.125, 0.99, -0.6], [0.125, 0.99, 0.6]], G);
@@ -312,7 +313,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             tube([-0.73, 0.235, sd * 0.42], [-1.13, 0.27, sd * 0.625], 0.018, IR, 3);
             face([[0.98, 0.186, sd * 0.36], [1.32, 0.186, sd * 0.36], [1.17, 0.19, sd * 0.62], [1.13, 0.19, sd * 0.62]], IR, [0, -1, 0], U); }
           // the pipe across, from the collector's foot to the stock one under the left door
-          tube([0.45, 0.2, 0.25], [0.45, 0.2, -0.45], 0.028, HX, 5); tube([0.45, 0.2, -0.45], [0.345, 0.2, -0.74], 0.028, HX, 5);
+          if (!K.fitted.auspuh) { tube([0.45, 0.2, 0.25], [0.45, 0.2, -0.45], 0.028, HX, 5); tube([0.45, 0.2, -0.45], [0.345, 0.2, -0.74], 0.028, HX, 5); }   // (the garage's exhaust: back under the floor instead)
           // the tank across the tail and its neck up to the filler
           K.box(-1.7, 0.2, 0, 0.34, 0.2, 0.9, 0, AL);
           K.bar([-1.6, 0.39, 0.36], [-1.52, 0.862, 0.36], 0.04, RB, { n: 5 });
