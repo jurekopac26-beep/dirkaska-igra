@@ -23,6 +23,13 @@ try {
   await simulate(page, 2);
   // on until one of them is near the player's car (the oncoming traffic)
   for (let k = 0; k < 40 && !(await page.evaluate(() => { const g = window.__game, P = g.race.player; return g.race.tf.veh.some(v => v.pm && !v.off && Math.hypot(v.x - P.x, v.z - P.z) < 60); })); k++) await simulate(page, 1);
+  // (the traffic of a race is by lot, and so is where it is after these 42 s: in 1 run of 18 none came within 60 m of the car (the
+  // nearest 407 m off; on GitHub 348 m, 24. 12.), and that far none is drawn and a hit one is no full view. Then the nearest one is set
+  // on the road 40 m ahead of the car (on the traffic's stretch of it), as the twelve below are set round it)
+  const set = await page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, tf = r.tf, T = r.track, d = v => Math.hypot(v.x - P.x, v.z - P.z);
+    const v = tf.veh.filter(v => v.pm && !v.off).sort((a, b) => d(a) - d(b))[0]; if (!v || d(v) < 60) return 0;
+    const d0 = Math.round(d(v)); v.s = Math.min(tf.s1 - 20, Math.max(tf.s0 + 20, P.q.i * T.ds + 40)); tf._pose(v, 0); return d0; });   // (s0, s1: the stretch the traffic uses, off it a vehicle is put back at once)
+  if (set) { console.log('      (none within 60 m: the nearest, ' + set + ' m off, set 40 m ahead)'); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); }
   const st = () => page.evaluate(() => { const g = window.__game, tf = g.race.tf, pm = new Set(tf.pm), I = Render.roadInfo().pm;
     return Object.assign({ veh: tf.veh.length, pmOnly: tf.veh.filter(v => v.kind === 0).every(v => pm.has(v.pm)) }, I); });
   const a = await st();
