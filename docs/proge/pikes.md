@@ -236,7 +236,7 @@ Lega roba trka je povsod ista. Spremeni se samo snov, ki jo ob trku upoštevata 
 
 ### Ograje v teren (24. 12. 2026)
 
-Odločitev uporabnika za vse proge: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib.« Zato na 25 odsekih (1662 m, asfalt in makadam enako) ni več ne ograje ne nevidne stene. Merilo: teren do 31 m za ograjo nikjer ne pade za več kot 1 m in je pri 31 m več kot 1,5 m višji. Kjer je za ograjo prepad ali strmina, ograja ostane; isto merilo velja za zunanje strani ostrih ovinkov.
+Odločitev uporabnika za vse proge: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib.« Zato na 31 odsekih (4526 m: levo 1930 m, desno 2596 m; asfalt in makadam enako) ni več ne ograje ne nevidne stene. V 1. krogu je bilo odsekov 25 (1662 m), samo tam, kjer je stala ograja; v 2. krogu je proč še nevidna stena tam, kjer ograje ni bilo. Merilo: teren do 31 m za ograjo nikjer ne pade za več kot 1 m in je pri 31 m več kot 1,5 m višji. Kjer je za ograjo prepad ali strmina, ograja ostane; isto merilo velja za zunanje strani ostrih ovinkov.
 
 Mere so metri od starta (vzorci od začetka podatkov proge so za 40 m večji):
 
@@ -245,10 +245,12 @@ Mere so metri od starta (vzorci od začetka podatkov proge so za 40 m večji):
 | levo | 1524–1536, 1994–2006, 2634–2646, 2716–2728, 4296–4302, 4542–4554, 4658–4670, 4976–5030, 5310–5322, 5390–5402, 5768–5780, 6032–6072 | 1494–1536, 1962–2006, 2634–2674, 2692–2728, 4542–4670, 5310–5324, 5356–5402, 5728–5780 |
 | desno | 104–142, 286–308, 338–394, 526–538, 602–614, 880–896, 1134–1150, 1328–1374, 1770–1774, 2160–2182, 2228–2480, 2960–2972, 3710–3734, 5110–5208, 5878–5978 | 526–614, 2950–2972, 5876–5978 |
 
-- **Kako**: `def.hillAt` v `js/tracks/pikes.js` našteje odseke, `node tools/pikes-hribi.mjs` iz narisanega terena obeh cest zapiše `def.hills` (`--check`, `--stats`). Skupna koda trkov, črta trka, os in višine so nespremenjene. Avto zapelje do 0,4–2,9 m čez nekdanjo ograjo in se mehko ustavi; meja je tam, kjer se začne strmina ali stoji kaj trdnega.
+- **Kako**: `def.hillAt` v `js/tracks/pikes.js` našteje odseke, `node tools/pikes-hribi.mjs` iz narisanega terena obeh cest zapiše `def.hills` (`--check`, `--stats`). Skupna koda trkov, črta trka, os in višine so nespremenjene. Avto zapelje do 0,4–4,1 m čez nekdanjo črto ograje in se mehko ustavi; meja je tam, kjer se začne strmina ali stoji kaj trdnega.
 - **Umaknjeno z brežin**: penaste stene, lovilne mreže, vreče z balastom, plastične pregrade in stožci; drogovi za sneg, smreke in gledalci so malo dlje od ceste.
-- **Preverjeno**: `tests/pikes.test.js` zapelje v vsako brežino na dveh mestih (10, 20, 30 m/s; 10°, 30°, 60°; 900 voženj): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal. `tests/browser/world.test.mjs` primerja `def.hills` s terenom in pregleda, da na brežini ni ograje.
-- **Ni spremenjeno**: kjer ograje že prej ni bilo, teren pa se za robom prav tako dviga, je nevidna stena ostala (približno 1,9 km levo in 1,9 km desno).
+- **Preverjeno**: `tests/pikes.test.js` zapelje v vsako brežino na dveh mestih (10, 20, 30 m/s; 10°, 30°, 60°; 1116 voženj): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal. `tests/browser/world.test.mjs` primerja `def.hills` s terenom in pregleda, da na brežini ni ograje.
+- **Nevidna stena proč** (metri od starta; konci odsekov so mehki, zato je prvih in zadnjih 8 m meja še pri črti): levo 1494–1724, 1962–2016, 2044–2110, 2370–2490, 2598–2676, 2692–2738, 2828–2882, 3250–3410, 3880–3918, 4044–4136, 4294–4834, 4976–5086, 5300–5336, 5354–5448, 5480–5542, 5728–5786, 6032–6110; desno 32–162, 268–312, 334–748, 878–1040, 1132–1228, 1326–1508, 1512–1548, 1768–1924, 2158–2680, 2932–3166, 3710–3860, 5108–5354, 5600–5732, 5874–5978.
+- **Stena je ostala, čeprav se teren dviga** (približno 0,7 km): levo 2016–2044, 2110–2154, 2548–2598, 2738–2828, 2882–2922, 3918–3954, 4136–4192, 5204–5300, 5448–5480, 6110–6148; desno od −30 do 32, 250–268, 1924–1958, 3960–4036. Tam tik za črto stojijo table, stebri, gledalci ali skale ali pa je takoj za njo jarek, zato bi se avto ustavil že na črti. Ob prepadu stena ostane povsod.
+- **Mehko ustavljanje skoraj na črti**: levo 2692–2720 in 4484–4508, desno 3048–3068; avto zapelje čez črto manj kot 0,3 m, brez udarca.
 
 Slika (prej, potem): [desno pri 520 m, levo pri 4560 m](../slike/pikes-demo-2412/ograje-v-teren-prej-potem.webp).
 
