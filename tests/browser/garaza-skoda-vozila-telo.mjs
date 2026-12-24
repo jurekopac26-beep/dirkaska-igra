@@ -71,8 +71,14 @@ export async function vozila(del) {
         const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0;
         // (from the ninth try on faster and for longer: the CISTERNA, long and heavy, mostly does not reach the barrier in 1.5 s, and its eight
         // tries left it at 0.03-0.08 of damage, on either side of the 0.05 asked below)
-        for (let n = 0; n < 16 && !hit() && live(); n++) { const dalj = n >= 8; g.sim(n ? 3 : 1, true); const f = Math.min(1, (dalj ? 22 : 14) / Math.max(1, P.speed)); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7;
-          for (let t = 0; t < (dalj ? 3 : 1.5) && !hit() && live(); t += 0.05) g.sim(0.05, false);
+        // (MRAVLJA, not 2 m long: most of those tries passed the barrier by or only touched it, and its damage of many small knocks left the body dented
+        // by 3 mm only, 6 races of 40, on the very limit asked below: driven straight at it, 22 m/s and 3 s from the first try on, a knock a try,
+        // until the body is dented by 6 mm)
+        const mala = M.len < 2, udrt = () => { if (!mala) return true; const p = Render.viewOf(P).body.geometry.attributes.position.array; for (let i = 0; i < a0.length; i++) if (Math.abs(p[i] - a0[i]) > 0.006) return true; return false; };
+        for (let n = 0; n < 16 && !(hit() && udrt()) && live(); n++) { const dalj = mala || n >= 8, d0 = P.dmg, zadet = () => mala ? P.dmg > d0 + 0.02 : hit();
+          g.sim(n ? 3 : 1, true); const f = Math.min(1, (dalj ? 22 : 14) / Math.max(1, P.speed)); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7;
+          if (mala) { P.vx = Math.cos(P.h) * 22; P.vz = Math.sin(P.h) * 22; }
+          for (let t = 0; t < (dalj ? 3 : 1.5) && !zadet() && live(); t += 0.05) g.sim(0.05, false);
           await raf(); if (live() && (hit() || P.stuckT > 1 || P.wrongT > 1)) R.rescue(P); }
         if (live()) g.sim(1, true); await raf();
         for (let k = 0; k < 300 && live(); k++) { g.sim(1, true); if (live() && !P.finished && (P.stuckT > 3 || P.wrongT > 3)) R.rescue(P); if (k % 20 === 19) await raf(); }
