@@ -101,7 +101,8 @@ let nProg = 0;   // (--kratek: how many tracks)
 // The node and fleet suites' long tests (over 3 min): s on GitHub (the jobs »Fizika, AI in dirke« and »Vozila«, 19. 11. 2026, 68 real
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
-// (deli in three parts: the whole took 1198 s there on 22. 12. 2026, a part here 304–374 s of 1026 s together)
+// (deli in three parts: the whole took 1198 s there on 22. 12. 2026, a part here 304–374 s of 1026 s together; in six since 24. 12. 2026:
+// 65 vehicles, a part 346–574 s here on a busy machine)
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 500, 'deli-2.test.js': 500, 'deli-3.test.js': 500, 'deli-4.test.js': 500, 'deli-5.test.js': 500, 'deli-6.test.js': 500, 'police.test.js': 224, 'police-cv6.test.js': 224, 'police-cv6-2.test.js': 330, 'police-cv6-3.test.js': 155, 'browser/fleet.test.mjs': 620, 'browser/fleet-2.test.mjs': 610, 'browser/fleet-3.test.mjs': 540, 'browser/cars-ui.test.mjs': 186 };
 let memProg = 0;   // (the quick round's memory tests: how many tracks each part drives, below)
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
