@@ -133,7 +133,7 @@ try {
   await startRace();
   const w6 = await page.evaluate(async () => { const g = window.__game, P = g.race.player, raf = () => new Promise(q => requestAnimationFrame(q));
     g.pause(); g.sim(5, true); Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await raf();
-    for (let i = 0; i < 150 && !document.getElementById('h-wreck').classList.contains('show'); i++) await raf();   // (a slow machine: the banner comes with the first HUD frame after the wreck, not always within six)
+    for (let i = 0; i < 150 && !document.getElementById('h-wreck').classList.contains('show'); i++) { P.vx = P.vz = 0; await raf(); }   // (a slow machine: the banner comes with the first HUD frame after the wreck, not always within six; the car held still: with damage »Samo videz« the banner comes only once it stands)
     return { car: P.m.id, title: document.getElementById('h-wreck-t').textContent, btn: document.getElementById('btn-retire').textContent, show: document.getElementById('h-wreck').classList.contains('show') }; });
   const sW = await slovene(['hud']);
   await page.evaluate(() => window.__game.pause()); await page.waitForTimeout(200);
@@ -167,6 +167,7 @@ try {
   // 8. the garage (garaza.html, a page of its own) in English: its top strip (Career / Free / Full game ..., Choose a track, the coins),
   // the car's buttons and labels; no Slovenian word on the page and no Slovenian text through tr() left as it is (the page's Lang.tr watched)
   {
+    await page.close();   // (the game left first, its errors are kept: drawing in the background it took the runner's two cores, garaza.html then did not load in 180 s; docs/nestabilni-testi.md 22)
     const gctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), gp = await gctx.newPage(), gerr = [];
     gp.on('pageerror', (e) => gerr.push(e.message));
     await gp.addInitScript(() => { try { localStorage.setItem('tdgp-settings', JSON.stringify({ lang: 'en', sound: 0 })); } catch (_) {}

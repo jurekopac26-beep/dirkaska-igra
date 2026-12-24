@@ -56,7 +56,7 @@
     keep: (d) => d < 20 ? 0.85 : 0.6,
     pick: (R, d, s) => { const r = R();
       if (s > 0.75) return r < 0.7 ? { k: 'p', r: 1.2 + R() * 2.4, col: vary(mix3([0.5, 0.49, 0.46], [0.55, 0.53, 0.49], R()), R, 0.015) } : null;   // (scree on the steep parts)
-      if (r < 0.52) return { k: 'p', r: 1.6 + R() * (d < 15 ? 2.2 : 4), col: R() < 0.65 ? vary(mix3([0.4, 0.47, 0.23], [0.45, 0.5, 0.26], R()), R, 0.015) : vary(mix3([0.5, 0.49, 0.32], [0.53, 0.51, 0.34], R()), R, 0.015) };   // (green pasture, straw)
+      if (r < 0.52) return { k: 'p', r: 1.6 + R() * (d < 15 ? 2.2 : 4), col: R() < 0.65 ? vary(mix3([0.46, 0.48, 0.28], [0.49, 0.5, 0.3], R()), R, 0.015) : vary(mix3([0.5, 0.49, 0.32], [0.53, 0.51, 0.34], R()), R, 0.015) };   // (green pasture, straw)
       if (r < 0.6) return { k: 'p', r: 0.9 + R() * 1.6, col: vary(mix3([0.5, 0.49, 0.46], [0.55, 0.53, 0.49], R()), R, 0.015) };   // (bare shale)
       if (r < 0.76) return { k: 't', w: 0.32, h: 0.4, col: vary(mix3([0.58, 0.55, 0.34], [0.64, 0.6, 0.38], R()), R, 0.025) };   // (yellowing tufts)
       return { k: 'g', w: d < 15 ? 0.7 : 1.0, h: 0.45, col: vary(mix3([0.26, 0.34, 0.19], [0.3, 0.36, 0.24], R()), R, 0.02) }; } };   // (rhododendron, juniper)

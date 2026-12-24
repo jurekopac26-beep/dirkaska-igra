@@ -39,6 +39,16 @@ try {
   T.check('a hit vehicle is a full view of its Car, a wreck with a wheel off', hit.car && hit.wreck === 1 && b.views >= 1, JSON.stringify([hit, b]));
   T.check('its Car drawn where the vehicle is (its previous place there too, not the origin)', hit.at >= 0 && hit.at < 1, JSON.stringify(hit));
   if (shots) await page.screenshot({ path: shots + '/promet-poskodovan.png' });
+  // the fire of a total wreck of the traffic: never while it slides, once it has slid to a stop; one not wrecked that stands: none
+  const fire = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player; g.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none';
+    const v = tf.pmCars.find(v => v.wreck), c = v.car, n0 = v.st, see = () => { for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, 'chase', {}); return Render.burning(c); };
+    for (let k = 0; k < 60 && c.dmg < 1; k++) tf._dent(v, 30, v.x + Math.cos(v.h) * v.len / 2, v.z + Math.sin(v.h) * v.len / 2);
+    v.st = 1; v.vx = Math.cos(v.h) * 8; v.vz = Math.sin(v.h) * 8; tf._pmSync(v); const slides = see();
+    let k = 0; for (; k < 600 && v.st === 1; k++) { tf._loose(v, 1 / 60); tf._pmSync(v); }
+    const w = v.wreck; v.wreck = 0; const whole = see(); v.wreck = w; const stands = see();
+    return { dmg: c.dmg, n0, st: v.st, k, slides, whole, stands }; });
+  if (shots) await page.screenshot({ path: shots + '/promet-ogenj.png' });
+  T.check('a total wreck of the traffic: no fire while it slides, on fire once it stands', fire.dmg >= 0.99 && fire.st === 2 && !fire.slides && !fire.whole && fire.stands, JSON.stringify(fire));
   // twelve of them put round the player's car, all hit in the front at 50 km/h of closing speed in one step (mo: the mass of the car that hit)
   const many = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, T = g.race.track, s0 = P.q.i * T.ds; g.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; let a = 10, b = 14;
     const L = tf.veh.filter(v => v.pm && !v.off && !v.dmg && v.kind === 0).slice(0, 12);

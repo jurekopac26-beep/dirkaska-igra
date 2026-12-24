@@ -1798,7 +1798,7 @@ Polno telo ima vsak avto: najslabši primer (vseh 22 razbitih) je 290 klicev, po
 - **Stari ključi:** `xBody` … `xDust` niso izbrisani, njihove vrstice so samo skrite. Tako testi `crash`, `kolibri` in `repair` ostanejo nespremenjeni. Na to se nanaša točka P1.13 zasnove.
 - **Privzeta vrednost:** `DEF.dmgDet` je 0, migracija v7 pa jo nastavi na 1. Za igralca je učinek enak kot v točki P1.1.
 - **Brez `X_NEAR`:** namesto omejitve na 5 najbližjih se tekmec razdruži ob prvem udarcu. Izmerjeno 290 < 300.
-- **Velikost drobcev:** drobci 1–3 cm (točka P1.11) gredo v P4 skupaj s pravimi delci. Zaradi 10-krat manjših kosov je treba spremeniti tudi njihovo število in prag v testih drobcev.
+- **Velikost drobcev:** drobci 1–3 cm (točka P1.11) gredo v P4 skupaj s pravimi delci. Zaradi 10-krat manjših kosov je treba spremeniti tudi njihovo število in prag v testih drobcev. **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): kosi ostanejo 10–25 cm.
 
 Korak K (odpadlo kolo) v tem P1 ni narejen.
 
@@ -1806,8 +1806,8 @@ Korak K (odpadlo kolo) v tem P1 ni narejen.
 
 Samo videz (`js/render.js`), samo s Podrobnimi (`v.xOn`); vožnja, jedro in `rand()` niso spremenjeni. Kaj je narejeno:
 - **Barva drugega:** udarna točka dobi barvo tega, v kar je avto udaril. V ograjo ali zid je to sivina kovine/betona (`XSRC_WALL`), v avto pa barva tistega tekmeca, ki ima isto točko dotika (`contactX/Z` sta pri obeh avtih enaka). Barva se po vozliščih tehta z globino udarca (`xc.tw`, `xc.tc`), prikaže se v `xPaint` in je močnejša, kjer je odrgnjen lak (`pn`). Star udarec (`d.old`) barve ne prenese.
-- **Drobci 1–3 cm:** kos je 10-krat manjši (prej 10–25 cm), zato je kosov stekla 3-krat več. Lak: `min(40, 6 + 80·amt)` luskic (prej `4 + 40·amt`, 10–25 cm).
-- **Črna plastika:** ob udarcu v vogal ali odbijač (`|lx| > 0,38·dolžine`) pade še `min(16, 2 + 30·amt)` kosov črne plastike velikosti 3–8 cm.
+- **Drobci 1–3 cm:** kos je 10-krat manjši (prej 10–25 cm), zato je kosov stekla 3-krat več. Lak: `min(40, 6 + 80·amt)` luskic (prej `4 + 40·amt`, 10–25 cm). **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): velikost, število in videz so spet kot na `main` (luč 12, šipa `6 + 30·df`, ogledalo `3 + 8·df`, lak `4 + 40·amt`), ker se tako dobro vidijo. Praske na boku (`praske-barve-1595-2312` = 1) ostanejo nove.
+- **Črna plastika:** ob udarcu v vogal ali odbijač (`|lx| > 0,38·dolžine`) pade še `min(16, 2 + 30·amt)` kosov črne plastike velikosti 3–8 cm. **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): črne plastike ni, ker je na `main` ni.
 - **Žleb v asfaltu:** gola pesta nad 15 m/s zareže tanko svetlo sled (`skids.add`, 5 cm). Iskre ob pesti in vlečenem odbijaču so že bile.
 - **Obremenitev:** nova je le sled v obstoječih skidih, drobci ostanejo v istem primerku (`xSh`, 6000), zato ni novih klicev risanja.
 
@@ -1831,7 +1831,7 @@ Za vse velja:
 
 ## Poškodbe P5: steklo in luči (13. 11. 2026)
 
-- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več.
+- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več. **Zamenjano z odločitvijo 14. 12.:** celo steklo poči naenkrat, zgornja polovica izpade (#1932).
 - **Zadnje in stranska stekla so kaljena:** razletijo se na drobne kocke in izpadejo, v okvirju ostane rob; drobci (`xShards`) ostanejo na cesti.
 - **Steklo na cesti** (`_glassStep`, `XR.glass`) se pri lokalni dirki položi vedno. Oprijem vzame samo pri Vklop, in to 5 % (`GLASS.mu` 0,05). Pri Samo videz je `glassK` 1, zato avto vozi kot prej. Na spletu (`net`) stekla ni.
 - **Luči:** od `cd` 0,08 do 0,16 je steklo luči počeno (`v.lCr`, `xLampCrack`). Sij pade na 0,6, snop počenega žarometa se zasuče navzven (do 12°) in skrajša (do 30 %). Pri `cd` 0,16 luč ugasne kot prej (`lightOut`).
@@ -1873,6 +1873,8 @@ Za vse velja:
 - Test: `browser/crash.test.mjs` 12 (tornado in rally).
 
 ## Poškodbe K: odpadlo kolo za vse avte (13. 11. 2026)
+
+**Ni na `main`** (preverjeno 23. 12. 2026): razdelek opisuje vejo `trki/realizem`. Na `main` 11 starejših modelov brez kolesnih delov (`kitParts`, `js/core.js:3836`) nima `wreck` (`js/core.js:3302`), pravilo koles pa dobi le avto z `wreck` (`js/core.js:8109`): guma jim ne zagori, kolo ne odpade in ni KONEC IGRE. Pri drugih avtih goreča guma tudi pri Samo videz vzame oprijem (`ktGrip`, `js/core.js:3954`), odpadlo krilo pa podtlak (`detachPart`, `js/core.js:4017`). Za `main` velja `docs/igra.md`.
 
 - **Pravilo koles** (Odpadlo kolo: Konec dirke) dobi igralčev avto vsakega modela; prej ga je dobil samo avto z deli, ki odpadejo (`wreck`), 11 starejših modelov (KAZE, VORTEX, PICO …) ni imelo ne ognja gume ne KONEC IGRE. Brez `wreck` ga priklop v `Race` ustvari (`wreck0`).
 - Starejši model ima kolo samo v izrisu: `ruleDrop` mu izbere samo sprednje kolo (`partOf`, brez novega `rand()`); izris skrije mrežo kolesa, na njeno mesto da golo pesto (`oldWheelOff`, `oldHubGeo` v `js/render.js`, en klic več), kolo odleti kot kos na cesto, pesto iskri.
@@ -2280,7 +2282,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 
 **Odgovori uporabnika 24. 11. (stran Odločitve) in kaj je narejeno.**
 - `trki-krog-24-11` = 1 (»Ok, vse gre naprej«): vse našteto ostane v veji, tudi `poseFit`.
-- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); `tests/golden/perf.json`, ključ `_wreck`, z razlogom; glej »Razbitina `ev`, klici risanja«.
+- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); zapisano v `tests/browser/fleet-telo.mjs` (`WRK`; ključ `_wreck` v `tests/golden/perf.json` se je ob spajanju izgubil), z razlogom; glej »Razbitina `ev`, klici risanja«.
 - `trki-f3-zavora` = 1: močnejša zavora uničenega izločenega avta in zaviranje za avtom na poti (`retireControl`, `retireBlocked`); meritev in obseg pri najdbi F3.
 - `trki-jezek-vrata` = 1: JEŽEK E ostane trivratni; kode ni treba.
 

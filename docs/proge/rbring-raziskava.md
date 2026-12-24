@@ -60,10 +60,12 @@ Izmerjeno 9. 12. 2026 iz OSM (`building=grandstand`, stavba boksov), projicirano
 | BERG | 372–880 | 413–845 | 22–79 m | v OSM dva dela (413–646, 654–845) |
 | T3 | 1196–1330 | 1278–1337 | 76–132 m | OSM »Tribüne 13« |
 | NORD | 1984–2104 | 2077–2102 | 113–150 m | daleč za izletno cono 4. zavoja |
-| — | — | 2466–3037 | 46–104 m | OSM »Tribüne Mitte«, v igri je ni (gledalci na travi `ga` so na desni) |
+| — (brez imena) | od 23. 12. po obrisu | 2466–3037 | 46–104 m | OSM »Tribüne Mitte«; v igri od 23. 12. (sprednji rob 56–70 m, vrste do 24) |
 | T9 | 3598–3702 | 3714–3773 | 52–89 m | OSM »Tribüne Ost« |
 | T10 | 3812–3928 | 3780–3876 | 31–69 m | |
 | stavba boksov (`pitBuilding`) | −235–65 | −162–141 | 19–47 m (desno) | OSM `name=Box`; premik vpliva na `pitRow` in krilo (−60) |
+
+**23. 12. 2026 (tribune možnost 1)**: vse tribune stojijo po teh obrisih (sprednji rob kot lomljena črta v `stands`, deseto polje); stolpec »zdaj« velja samo še za območja sten in obcestja.
 
 Vir: © OpenStreetMap contributors (ODbL), poti 312030921, 312030917, 118364945, 604402038, 1228485529, 565072384, 1077517159, 1077423719, 1077423720, 118364939.
 

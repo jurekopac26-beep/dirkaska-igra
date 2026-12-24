@@ -27,7 +27,7 @@
 //      at 15 Hz touched on extrapolated places, spun and closed the corners: 23-30 rivals stood 3 s or more, 12-19 rescued, the player
 //      still 235-280 m behind the line after 40 s (four seeds; on Trois-Rivières, the shortest circuit, a pile-up stays in some races)
 //   8. Spa, 101 cars from the grid (the lights), the player 50th, three seeds, 45 s, LOD on and off: the first corner does not stall the
-//      field (no safety car, no rivals in reverse by the dozen, the field as far as with LOD off). The stall: a jam in the first corner,
+//      field (the three races together: no safety car, no rivals in reverse by the dozen, the median of the field's distances as with LOD off). The stall: a jam in the first corner,
 //      a yellow, the safety car, the field brakes to a stop behind it and backs away. With the cars over LOD.r2 m ahead at 15 Hz (k2 8)
 //      in all three of these races (35-57 rivals in reverse at once, the field 52-85 km on instead of 128 km) and in 6 of 20 after 30 s
 //      (seeds 1-20); at 30 Hz there (k2 4) in none of the three and in 1 of 20; with LOD off in 1 of 20 too (another seed): the jam
@@ -263,12 +263,17 @@ for (const seed of [9, 1]) {   // (the longest a rival stood: 0.2 and 0.1 s; bef
     L.off = false;
     return { rev, sc, km: r.cars.reduce((a, c) => a + c.dist, 0) / 1000, p: P.dist, lod: !!(r._lod && r._lod.on), n: r.cars.length };
   };
-  for (const seed of [9, 10, 11]) {   // (k2 8: the safety car out in all three, 35-57 in reverse, 52.9, 51.6 and 84.7 km; k2 4: 128.7, 128.2, 129.9 km; off: 127.5, 127.9, 128.1 km)
-    const a = run(seed, false), b = run(seed, true);
-    check(`Spa, 101 cars from the grid, the player 50th, seed ${seed}, 45 s: no stall in the first corner (no safety car, at most 5 rivals in reverse at once, the field at least 0.95 of as far as with LOD off)`,
-      a.n === 101 && a.lod && !b.lod && !a.sc && a.rev <= 5 && a.km > 0.95 * b.km,
-      `LOD on: ${a.sc ? 'the safety car out, ' : ''}most in reverse ${a.rev}, the field ${a.km.toFixed(1)} km, the player at ${a.p.toFixed(0)} m; off: ${b.sc ? 'the safety car out, ' : ''}most in reverse ${b.rev}, ${b.km.toFixed(1)} km, the player at ${b.p.toFixed(0)} m`);
-  }
+  // The three races together (the user's decision of 23. 12.): the jam in La Source comes in a few races with LOD off as well (seeds 1-60: the field
+  // under 122 km in 5 with LOD on and in 5 with it off), so one race alone says nothing about the LOD. The medians of the three distances are
+  // compared; the safety car or more than 5 rivals in reverse at once is a stall when it comes in two of the three.
+  // (k2 8, till 29. 11.: the safety car out in all three, 35-57 in reverse, 52.9, 51.6 and 84.7 km; k2 4: 128.7, 128.2, 129.9 km; off: 127.5, 127.9, 128.1 km)
+  const seeds = [9, 10, 11], on = seeds.map((s) => run(s, false)), off = seeds.map((s) => run(s, true));
+  const median = (rs) => rs.map((r) => r.km).sort((x, y) => x - y)[1], count = (f) => on.filter(f).length;
+  const kmOn = median(on), kmOff = median(off), sc = count((r) => r.sc), rev = count((r) => r.rev > 5);
+  const say = (r) => `${r.km.toFixed(1)} km${r.sc ? ', the safety car out' : ''}, most in reverse ${r.rev}, the player at ${r.p.toFixed(0)} m`;
+  check(`Spa, 101 cars from the grid, the player 50th, seeds ${seeds.join(', ')}, 45 s: no stall in the first corner (the safety car in at most one of the three, more than 5 rivals in reverse at once in at most one, the median of the field's distances at least 0.95 of the one with LOD off)`,
+    on.every((r) => r.n === 101 && r.lod) && off.every((r) => !r.lod) && sc < 2 && rev < 2 && kmOn > 0.95 * kmOff,
+    `the median LOD on ${kmOn.toFixed(1)} km, off ${kmOff.toFixed(1)} km; ` + seeds.map((s, k) => `seed ${s} on: ${say(on[k])}; off: ${say(off[k])}`).join('; '));
 }
 
 // ---- 9. the player alone (the time trial's drive): the same trace to the bit with and without the LOD; the quick search of the samples ----

@@ -10,7 +10,9 @@
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
                    sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
-                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] } }
+                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] },
+                   band: [x0, x1] the ends of option 10's chequered band (none: from the rear stretch + 0.05 to the front one - 0.05; a
+                   band that would be cut by one section of the shell more than its triangles allow: MEDVED's, at its rear door) }
        soncni_pas  a band across the windscreen's top, edge to edge (texts in a 5 x 7 pixel font: generic or fictional);
                    mounts.soncni_pas { x: [top, foot], lift: more over a windscreen whose glass panels bulge over the top's line; pane:
                    [top inner, top corner, base inner, base corner], a windscreen that is a pane of its own (its right half), part: its part,
@@ -68,7 +70,9 @@
   const rnd = (seed) => { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
   // the layers: polygons (any simple polygon, or triangles) laid on the main loft's side (u = x, v = y) or top (u = x, v = z)
-  function layer(K) {
+  // o (a car whose own paint or start number lies where they go; without it all as is): lift: the side's pieces that much further off the
+  // paint (over the stock livery's layers, which are as high); num: [x0, x1, y0, y1] the start number on the side, the pieces cut round it
+  function layer(K, o) {
     const LD = K.mainDecal();
     const tris = (poly) => poly.length === 3 ? [poly] : poly.length === 4 && area(poly) !== 0 && convex(poly) ? [poly] : earcut(poly);
     // (on the top: a piece cut where the crown's edge starts across, |z| 0.38 of the top's half width (render.js kitDecal topY: flat in the
@@ -76,10 +80,15 @@
     const cutV = (P, v, keep) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ia = keep(a[1]), ib = keep(b[1]); if (ia) out.push(a); if (ia !== ib) { const t = (v - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * t, v]); } } return out; };
     const fine = (T) => { const out = []; for (const t of T) { const xc = t.reduce((q, p) => q + p[0], 0) / t.length, zk = LD.prop(xc, 'wt') * 0.38;
       for (const [lo, hi] of [[-9, -zk], [-zk, zk], [zk, 9]]) { const P = cutV(cutV(t, lo, (v) => v >= lo), hi, (v) => v <= hi); if (P.length >= 3 && Math.abs(area(P)) > 1e-9) out.push(P); } } return out; };
+    // a convex piece less the rectangle [x0, x1, y0, y1]: what is left of it behind, ahead, under and over it
+    const half = (P, i, v, s) => { const out = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], da = (a[i] - v) * s, db = (b[i] - v) * s; if (da >= 0) out.push(a);
+      if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+    const round = (P, [x0, x1, y0, y1]) => { const mid = half(half(P, 0, x0, 1), 0, x1, -1), U = [half(P, 0, x0, -1), half(P, 0, x1, 1), half(mid, 1, y0, -1), half(mid, 1, y1, 1)];
+      return half(half(mid, 1, y0, 1), 1, y1, -1).length < 3 ? [P] : U.filter(Q => Q.length >= 3 && Math.abs(area(Q)) > 1e-7); };
     const convex = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], c = P[(i + 2) % P.length], z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(z) < 1e-12) continue; if (s && Math.sign(z) !== s) return false; s = Math.sign(z); } return true; };
     return {
       LD,
-      side: (poly, col, lift, sides) => { for (const t of tris(poly)) LD.side(t, col, sides, lift || 0.009); },
+      side: (poly, col, lift, sides) => { for (const t of tris(poly)) for (const p of o && o.num ? round(t, o.num) : [t]) LD.side(p, col, sides, (lift || 0.009) + (o && o.lift || 0)); },
       top: (poly, col, lift) => { for (const t of fine(tris(poly))) LD.top(t, col, lift || 0.008); },
       topZ: (poly, col, lift) => { for (const t of fine(tris(poly))) { LD.top(t, col, lift || 0.008); LD.top(t.map(([u, v]) => [u, -v]).reverse(), col, lift || 0.008); } },   // (mirrored across)
     };
@@ -170,7 +179,7 @@
   // each in two layers (a dark outline a little bigger under it, or flames' yellow cores over their red), cut clean, laid flat on the paint
   const grow = (P, k, cu, cv) => { const n = P.length, c = cu != null ? [cu, cv] : [P.reduce((a, q) => a + q[0], 0) / n, P.reduce((a, q) => a + q[1], 0) / n]; return P.map(([u, v]) => [c[0] + (u - c[0]) * k, c[1] + (v - c[1]) * k]); };
   function nalepke(K, n, m) {
-    const ly = layer(K), S = K.strp, sd = m.side || [[-0.33, 0.77]], Y = m.y || [0.55, 0.84], H = m.hood, RF = m.roof, y0 = Y[0], y1 = Y[1], ym = (y0 + y1) / 2, yh = y1 - y0;
+    const ly = layer(K, m), S = K.strp, sd = m.side || [[-0.33, 0.77]], Y = m.y || [0.55, 0.84], H = m.hood, RF = m.roof, y0 = Y[0], y1 = Y[1], ym = (y0 + y1) / 2, yh = y1 - y0;
     const door = sd[0], fen = sd[1] || sd[0], qua = sd[2] || sd[0];
     const RD = [0.86, 0.14, 0.05], OR = [1, 0.5, 0.06], YE = [1, 0.88, 0.2];
     // flames: red tongues, a yellow core over each (scaled towards the tongue's root)
@@ -193,7 +202,7 @@
       case 7: hoodSide((x0, x1, z0, z1) => chq(topP, x1 - 0.16, x1 - 0.02, z0, z1, 3, 8)); break;   // šahovnica: a chequered band across the bonnet's nose
       case 8: hoodSide((x0, x1, z0, z1) => outlined(topP, [[x1 - 0.03, z0 + 0.02], [x1 - 0.03, z0 + 0.12], [(x0 + x1) / 2 + 0.04, z0 + 0.1], [(x0 + x1) / 2 + 0.06, z1 - 0.02], [x0 + 0.04, z1 - 0.03], [(x0 + x1) / 2 - 0.04, (z0 + z1) / 2 + 0.03], [(x0 + x1) / 2 - 0.06, z0 + 0.04]], YE, 1.08)); break;   // velika strela
       case 9: fire(sideP, door[1] - 0.02, door[0] + 0.02, y0 + 0.02, y1 - 0.02, 5, 1); break;   // plameni po bokih: flames along each side from the front of the door
-      case 10: { sideP(rect(qua[0] + 0.05, y1 - 0.15, fen[1] - 0.05, y1 - 0.14), S, 0.008); chq(sideP, qua[0] + 0.05, fen[1] - 0.05, y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it
+      case 10: { const b = m.band || [qua[0] + 0.05, fen[1] - 0.05]; sideP(rect(b[0], y1 - 0.15, b[1], y1 - 0.14), S, 0.008); chq(sideP, b[0], b[1], y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it (m.band: its ends)
       case 11: {   // dirkalni vzorec: a swoosh tapering back along each side, three speed lines at its nose, a wedge on the bonnet
         sideP([[fen[1] - 0.04, ym + 0.07], [qua[0] + 0.15, ym + 0.01], [qua[0] + 0.15, ym - 0.01], [fen[1] - 0.04, ym - 0.06]], S, 0.008);
         for (let i = 0; i < 3; i++) sideP([[fen[1] - 0.06 - i * 0.07, y1 - 0.03], [fen[1] - 0.1 - i * 0.07, y1 - 0.03], [fen[1] - 0.17 - i * 0.07, ym + 0.1], [fen[1] - 0.13 - i * 0.07, ym + 0.1]], BLK, 0.008);
