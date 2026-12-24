@@ -7,8 +7,8 @@
      and 4 lanes as OSM's lanes tag), the street to the east (tertiary, 4 lanes), the asphalt road without a class, the complex's service
      roads (no surface tag: asphalt, assumed; the one of paving stones, surface=paving_stones, paler) and the car parks' aisles
      (service=parking_aisle); the car parks (OSM amenity=parking, parking=surface or no tag, no building; no surface tag: asphalt, assumed);
-     the bus stop's grey pole with a blank plate (no text), its bench and its bin (OSM highway=bus_stop ~47 m from the circuit: bench=yes,
-     bin=yes, shelter=no).
+     the bus stops' grey poles with a blank plate (no text), a bench and a bin (OSM highway=bus_stop within 166 m of the circuit: bench=yes,
+     bin=yes; a shelter where shelter=yes, its size assumed).
      Widths (OSM has no width tags here): from OSM's lanes tag × the lane widths of the Latvian design recommendations (Latvijas Valsts
      ceļi, 2023, after LVS 190-2: 3.0 to 3.75 m lanes): the main street 3.5 m lanes and 0.5 m by the kerb each side (8, 11.5 and 15 m for 2,
      3 and 4 lanes), the street to the east 3.25 m and 0.5 m (14 m), the road without a class 3.0 m and 0.25 m (6.5 m); with no lanes tag
@@ -28,10 +28,10 @@
   const A = World.api, LK = A.rbLook && A.rbLook.bikernieki;
   if (!LK || typeof LK.extra !== 'function') return;
 
-  // the bus stop: x, z; the car parks: their outlines; the roads: [class, lanes, x0, z0, ...]: class 0 the city's main street to the south
+  // the bus stops: x, z; the car parks: their outlines; the roads: [class, lanes, x0, z0, ...]: class 0 the city's main street to the south
   // (OSM secondary), 1 the street to the east (tertiary), 2 the asphalt road without a class (unclassified), 3 the service roads, 4 the car
   // parks' aisles (service=parking_aisle), 5 the service roads of paving stones (surface=paving_stones); lanes as OSM's lanes tag (0: none)
-  const STOP = [138.3, 468.9];
+  const STOP = [138.3, 468.9, 206.6, 418.3, 79.1, 636.0, 60.4, -559.6], SHELTER = 2;   // (SHELTER: the stop with a shelter, OSM shelter=yes: the third)
   const PARK = [
     [85.2,-99.9,170.4,-136,99.9,-301.6,14.6,-265.5],
     [77,-358.6,31.6,-342.9,21.9,-346.2,21.9,-349.1,19.6,-363.3,16.7,-375.1,12.8,-385.9,21.6,-390.3,22.8,-391.9,23.3,-393.8,32.3,-396.8,36.4,-393.4,39,-392.3,42.9,-392.5,55.7,-396.7,59.4,-396.5,61,-395.4],
@@ -222,7 +222,7 @@
 
   function lay(o) {
     const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
-    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, meshes: 0 };
+    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, pois: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // what is laid on the ground goes into a mesh per 240 m square, so three.js leaves out of the frame what is out of view
@@ -307,7 +307,9 @@
     }
 
     // the car park: laid on the ground in 4 m cells (whole ones share their corners within a tile; the edge ones cut to the outline,
-    // Sutherland-Hodgman, and triangulated), each in the tile of its centre; none inside the barriers
+    // Sutherland-Hodgman, and triangulated), each in the tile of its centre; along a barrier they are cut on the line VERGE m behind it, just
+    // past the grass verge (js/world-rbring.js rbVerge: to 3.2 m), an even strip of grass (cells left out whole made teeth, and the two
+    // surfaces, almost level there, cut through each other)
     const area = (P) => { let s = 0; for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length; s += P[k] * P[j + 1] - P[j] * P[k + 1]; } return s / 2; };
     const clip = (Q, x0, z0, x1, z1) => {
       let P = Q;
@@ -323,15 +325,29 @@
       }
       return P;
     };
+    const VERGE = 3.3, behind = (x, z) => { const n = nrNear(x, z); return n.i < 0 ? 64 : n.dd; };
+    const offVerge = (P) => {   // (the crossing found by halving, from the same end whichever cell asks: neighbours meet without a gap)
+      const n = P.length / 2, D = [], R = []; let cut = false;
+      for (let k = 0; k < n; k++) { D.push(behind(P[2 * k], P[2 * k + 1]) >= VERGE); if (!D[k]) cut = true; }
+      if (!cut) return P;
+      for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n; if (D[k]) R.push(P[2 * k], P[2 * k + 1]); if (D[k] === D[j]) continue;
+        const i = D[k] ? k : j, o = D[k] ? j : k; let ax = P[2 * i], az = P[2 * i + 1], bx = P[2 * o], bz = P[2 * o + 1];
+        for (let q = 0; q < 10; q++) { const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (behind(mx, mz) >= VERGE) { ax = mx; az = mz; } else { bx = mx; bz = mz; } }
+        R.push(ax, az);
+      }
+      return R.length < 6 ? null : R;
+    };
     const C = 4, U = 3, vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + 0.08, z]], [tone(PK, x, z)], [[x / U, z / U]]);
     for (const Q of PARK) {
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
       const V = new Map(), cor = (rb, i, j) => { let M = V.get(rb); if (!M) V.set(rb, M = new Map()); const key = i * 100003 + j; let v = M.get(key); if (v === undefined) M.set(key, v = vtx(rb, i * C, j * C)); return v; };
       for (let j = Math.floor(z0 / C); j <= Math.floor(z1 / C); j++) for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) {
-        const P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
-        let cx = 0, cz = 0; for (let k = 0; k < P.length; k += 2) { cx += P[k]; cz += P[k + 1]; } cx /= P.length / 2; cz /= P.length / 2;
-        if (!past(cx, cz, 1.5)) continue;
+        const P0 = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P0 || Math.abs(area(P0)) < 0.01) continue;
+        let cx = 0, cz = 0; for (let k = 0; k < P0.length; k += 2) { cx += P0[k]; cz += P0[k + 1]; } cx /= P0.length / 2; cz /= P0.length / 2;
+        if (past(cx, cz, 1.5)) { exclPush(cx, cz, 3); st.parkCells++; }   // (what is kept clear of trees and mowing, as before the cut)
+        const P = offVerge(P0); if (!P) continue;
         const rb = rbAt(cx, cz);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3) { const a = cor(rb, i, j), b = cor(rb, i + 1, j), c = cor(rb, i + 1, j + 1), d = cor(rb, i, j + 1); rb.I.push(a, c, b, a, d, c); }
         else {
@@ -343,12 +359,11 @@
             if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);   // (up-facing: x east, z south)
           }
         }
-        exclPush(cx, cz, 3); st.parkCells++;
       }
     }
 
-    // the bus stop: a grey pole with a blank plate across the nearest road (no text), its bench facing the road and its bin (OSM bench=yes,
-    // bin=yes, shelter=no: no shelter)
+    // the bus stops: a grey pole with a blank plate across the nearest road (no text), its bench facing the road and its bin (OSM bench=yes,
+    // bin=yes; a shelter only where OSM has shelter=yes)
     for (let s = 0; s + 1 < STOP.length; s += 2) {
       const x = STOP[s], z = STOP[s + 1]; if (!cyl || !past(x, z, 2)) continue;
       let best = 1e9, ang = 0, rx = x, rz = z;
@@ -365,8 +380,34 @@
       box(g, sx, ys + 0.42, sz, 1.7, 0.05, 0.44, ang, SEAT, SEAT);
       box(g, sx + bx * 0.22, ys + 0.5, sz + bz * 0.22, 1.7, 0.4, 0.04, ang, SEAT, SEAT);
       cyl(g, x - ux * 1.1, nrGround(x - ux * 1.1, z - uz * 1.1) - 0.05, z - uz * 1.1, 0.22, 0.8, 8, BIN, BIN);
+      if (s / 2 === SHELTER) {   // its shelter over the bench: four posts, a back, a flat roof (its size assumed: 3.4 x 1.5 m, 2.4 m high)
+        for (const u of [-1.6, 1.6]) for (const v of [-0.65, 0.65]) box(g, sx + ux * u + bx * v, ys - 0.2, sz + uz * u + bz * v, 0.07, 2.6, 0.07, ang, POLE, POLE);
+        box(g, sx + bx * 0.65, ys + 0.3, sz + bz * 0.65, 3.2, 1.7, 0.04, ang, PLATE, PLATE);
+        box(g, sx, ys + 2.4, sz, 3.4, 0.1, 1.5, ang, POLE, POLE); exclPush(sx, sz, 2.6); CR.avoid(sx, sz, 2.4);
+      }
       exclPush(sx, sz, 1.4); CR.avoid(sx, sz, 1.2);
       exclPush(x, z, 1.2); CR.avoid(x, z, 1); st.stops++;
+    }
+
+    // the picnic site and the bird feeder by the lake (OSM leisure=picnic_table/picnic_site, the bird feeder; 28. 11. 2026; their shapes
+    // assumed, OSM has none): only past the barriers, within 60 m of the road; into the scenery batches. (The benches, bins, logs and the
+    // fitness station's bar: js/world-bikernieki-poti.js.)
+    if (cyl) {
+      const ok = (x, z, m) => past(x, z, m) && near(x, z, 60);
+      // the picnic site: three tables with their benches on both sides, around its OSM point
+      const PIC = [-327, -197];
+      if (ok(PIC[0], PIC[1], 4)) for (const [dx, dz, a] of [[0, 0, 0.3], [-4.5, 2.5, 1.1], [3.5, 4, -0.4]]) {
+        const x = PIC[0] + dx, z = PIC[1] + dz, g = scen.get(x, z), y = nrGround(x, z), ux = -Math.sin(a), uz = Math.cos(a), fx = Math.cos(a), fz = Math.sin(a);
+        for (const f of [-0.75, 0.75]) box(g, x + ux * f, y - 0.1, z + uz * f, 0.7, 0.85, 0.08, a, SEAT, SEAT);
+        box(g, x, y + 0.72, z, 0.8, 0.05, 1.9, a, SEAT, SEAT);
+        for (const sd of [-0.65, 0.65]) box(g, x + fx * sd, y + 0.4, z + fz * sd, 0.28, 0.05, 1.9, a, SEAT, SEAT);
+        exclPush(x, z, 1.8); CR.avoid(x, z, 1.6); st.pois++;
+      }
+      // the bird feeder: a post and a small roofed box (OSM has it 0.9 m behind the barrier, so not the tables' 4 m)
+      const BF = [-382, -254];
+      if (ok(BF[0], BF[1], 0.7)) { const [x, z] = BF, g = scen.get(x, z), y = nrGround(x, z);
+        cyl(g, x, y - 0.1, z, 0.05, 1.6, 6, SEAT, SEAT); box(g, x, y + 1.5, z, 0.4, 0.06, 0.4, 0, SEAT, SEAT);
+        box(g, x, y + 1.6, z, 0.06, 0.2, 0.06, 0, SEAT, SEAT); box(g, x, y + 1.78, z, 0.5, 0.05, 0.5, 0.785, SEAT, SEAT); exclPush(x, z, 0.6); st.pois++; }
     }
 
     const opt = { map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 };

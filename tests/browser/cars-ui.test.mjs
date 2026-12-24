@@ -199,7 +199,7 @@ try {
       JSON.stringify({ cats: S6.cats, strip: S6.strip, arrows: S6.arrows, panel: S6.panel, next: S6.next }));
     T.check('360×640: the car\'s tap there too, clear of the panel', garOk(S6), JSON.stringify({ gar: S6.gar, mid: S6.mid, hint: S6.hint, panel: S6.panel, on: S6.garOn }));
     await resize(page, 390, 844);
-    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices by class
+    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices the garage's, the same for every class
     const car = await page.evaluate(async () => {
       const g = window.__game;
       g.onAction('to-career'); g.onAction('career-toggle'); await window.__settled('career');
@@ -220,8 +220,8 @@ try {
       JSON.stringify(car.kids.slice(0, 8)));
     T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
-    T.check('the career\'s upgrade prices by class: the LEV S as before (4.000 coins, all three levels 23.000 coins), the MRAVLJA (5.000 coins) no cheaper than it (×1), the TITAN ×2 (8.000 coins; its real price over 100.000), ŠKORPIJON H ×2 (8.000 coins; all three levels 46.000 coins)',
-      /4\.000/.test(car.levs[1]) && /23\.000/.test(car.levs[3]) && /8\.000/.test(car.titan[1]) && /4\.000/.test(car.mravlja[1]) && /23\.000/.test(car.mravlja[3]) && /8\.000/.test(car.skorpijon[1]) && /46\.000/.test(car.skorpijon[3]),
+    T.check('the career\'s upgrade prices the garage\'s (B488), the same for every class: the LEV S, the MRAVLJA, the TITAN and the ŠKORPIJON H 580 coins for the engine\'s first level, 3.070 coins for its third',
+      [car.levs, car.titan, car.mravlja, car.skorpijon].every(c => /^Stopnja 1580\s/.test(c[1]) && /^Dirkalni3\.070\s/.test(c[3])),
       JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
     T.check('no page errors (390×844)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
@@ -322,11 +322,13 @@ try {
     // (Orodje za napake · Zadnji posnetki: a lap left once its recording has 2 s, js/napake.js RRP.min, asks first whether to keep it: Ne.
     // The 3 s simulated here end about there, so it asks or not by how long the frames after it took)
     const qb = await page.evaluate(async () => { const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)); g.pause(); g.sim(3, true); g.race.player.dmg = 0.99; g.resume(); for (let i = 0; i < 6; i++) await raf();
-      const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire'), o = { show: el.classList.contains('show'), title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent };
+      const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire'), P0 = g.race.player, drive = { show: el.classList.contains('show'), v: +P0.speed.toFixed(1) };
+      for (let i = 0; i < 8; i++) { P0.vx = P0.vz = 0; await raf(); }   // (»Samo videz«: the banner only once the car stands)
+      const o = { drive, show: el.classList.contains('show'), title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent };
       b.click(); const no = document.querySelector('#nk-vpr [data-v="ne"]'); if (no) no.click(); await raf();
       return Object.assign(o, { ask: !!no, quali: g.race.quali, dmg: g.race.player.dmg, back: Math.round(-g.race.player.dist), run: g.race.opts.qualiBack, banner: el.classList.contains('show') }); });
-    T.check('qualifying: a destroyed car gets "VOZILO UNIČENO" with "Ponovi krog", which drives the lap again (a new car on the run-up)',
-      qb.show && qb.title === 'VOZILO UNIČENO' && qb.btn === 'Ponovi krog' && qb.quali && qb.dmg === 0 && qb.back > 0.8 * qb.run && !qb.banner, JSON.stringify(qb));
+    T.check('qualifying, damage "Samo videz": a destroyed car still driving gets no banner; once it stands "VOZILO UNIČENO" with "Ponovi krog", which drives the lap again (a new car on the run-up)',
+      !qb.drive.show && qb.drive.v > 3 && qb.show && qb.title === 'VOZILO UNIČENO' && qb.btn === 'Ponovi krog' && qb.quali && qb.dmg === 0 && qb.back > 0.8 * qb.run && !qb.banner, JSON.stringify(qb));
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 300 && g.phase !== 'done'; i++) g.sim(1, true); g.resume(); });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 120000 });
     const qr = await page.evaluate(() => [...document.querySelectorAll('#res-table tbody tr')].map(r => r.children[2].textContent));
@@ -364,8 +366,8 @@ try {
       Core.detachPart(P, 'doorL'); g.sim(0.5, true);
       const near = r.cars.filter(c => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
       Core.detachPart(near[0], 'wheelFR'); g.sim(0.5, true);
-      near[1].dmg = 0.99; g.sim(0.5, true);   // (a total wreck: on fire at once, Render.burning; a hub's sparks need frames drawn, fire.test.mjs)
       r.retire(near[2]); g.sim(0.5, true);
+      near[1].dmg = 0.99; r.retire(near[1]); near[1].wreck.stop = true; near[1].vx = near[1].vz = 0; g.sim(0.5, true);   // (a total wreck, out and parked: on fire, Render.burning, never while it drives; its retirement's line rests, cool('rivalWreck'))
       return { names: near.slice(0, 3).map(c => c.name), d: near.slice(0, 3).map(c => Math.round(Math.hypot(c.x - P.x, c.z - P.z))) };
     });
     const k1 = await said();
@@ -401,13 +403,14 @@ try {
     const st0 = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(9, true); return g.stats; });
     const w = await page.evaluate(async () => {
       const g = window.__game, r = g.race, P = r.player; window.__said.length = 0;
+      if (P.wreck) P.wreck.rule = null;   // (since 24. 12. 2026 the 11 older cars are under the wheel rule too: taken off here, the screen of a race without it, a time trial's)
       Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await new Promise(q => requestAnimationFrame(q));
       const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire');
       return { car: P.m.id, show: el.classList.contains('show') && getComputedStyle(el).display !== 'none', title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent,
         rule: !!(P.wreck && P.wreck.rule), said: window.__said.map(s => s.k) };
     });
-    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck and the fire said',
-      w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && w.said.includes('fireMe'), JSON.stringify(w));
+    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck said, no fire while it still drives',
+      w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && !w.said.includes('fireMe'), JSON.stringify(w));
     const p0 = await page.evaluate(() => { window.__game.pause(); const b = document.getElementById('pause-retire'); const v = !b.classList.contains('off'); window.__game.resume(); return v; });
     // the pause over it (a phone 667×375 on its side: the banner's Odstopi sat right under the pause's "Ponovi dirko", which took the tap):
     // no banner seen through the pause; back in the race it is there again

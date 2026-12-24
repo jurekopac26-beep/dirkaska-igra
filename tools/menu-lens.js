@@ -8,17 +8,19 @@
 //               (Douglas-Peucker, 0.4 % of its size), as x, y pairs in a box whose longer side is 200 (the mockup's shapeOf,
 //               maketa-menija/izbira-proge/orodja/vse-proge.js)
 //   MENU.ncorners the corners of every real track (the game's Track: the row's Corners, the quick list's facts, without building it)
-//   Test tracks have no shape and no corners here (CLAUDE.md »Testne proge«: frozen, their entries in shared files too)
+//   Test tracks have no shape and no corners here (CLAUDE.md »Testne proge«: frozen), but the kept ones the menu shows as real tracks
+//   (MENU.ohranjene in js/menu-data.js, written there by hand)
 // Run after a track is added or its road changed; tests/menu-lens.test.js checks the tables against the game's tracks.
 //   node tools/menu-lens.js
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadCore, ROOT } = require('../tests/lib/core.js');
 // the start line's height above the sea of the real tracks without a route map (their files: js/tracks/<id>.js, the heights' comment)
-const BASE = { bathurst: 708, envalira: 2372.9, cpalace: 66.4, rio: 5.3, livorno: 3.8, silkeborg: 61.7, kagerod: 79.6, sosnova: 255.6, pembrey: 5.6, kildare: 90, bikernieki: 6.2, london: 6.0, zandvoort: 4.7, tuzla: 129.2, sepang: 39.1, lombok: 4.4, buriram: 176.3, sakhir: 7.8, lusail: 12.3, riohondo: 277.4, hakone: 97.3, zurich: 405.9, hiva: 95.3, batangas: 103.4, quezaltepeque: 518.0, aguascalientes: 1858.8, mogyorod: 236.4, sindia: 39.6, yahuarcocha: 2200.2, parnu: 3.3, houli: 236.7, tocancipa: 2563.1, cromwell: 216.2 };
+const BASE = { bathurst: 708, envalira: 2372.9, cpalace: 66.4, rio: 5.3, livorno: 3.8, silkeborg: 61.7, kagerod: 79.6, sosnova: 255.6, pembrey: 5.6, kildare: 90, bikernieki: 6.2, london: 5.6, zandvoort: 4.7, tuzla: 129.2, sepang: 39.1, lombok: 4.4, buriram: 176.3, sakhir: 7.8, lusail: 12.3, riohondo: 277.4, hakone: 97.3, zurich: 405.9, hiva: 95.3, batangas: 103.4, quezaltepeque: 518.0, aguascalientes: 1858.8, mogyorod: 236.4, sindia: 39.6, yahuarcocha: 2200.2, parnu: 3.3, houli: 236.7, tocancipa: 2563.1, cromwell: 216.2 };
 const C = loadCore(), lens = {}, profs = {};
 global.window = global; require(path.join(ROOT, 'js', 'routes.js'));
-const RT = global.ROUTES || {};
+require(path.join(ROOT, 'js', 'menu-data.js'));
+const RT = global.ROUTES || {}, KEPT = global.MENU.ohranjene;
 // the heights of a built track along its run: 121 samples from the start line (a circuit: round its lap), above the start line
 function profOf(d, T) {
   const L = d.open ? T.raceLen : T.len, N = T.N, out = [];
@@ -50,7 +52,7 @@ for (const d of C.TRACKS) {
   if (d.variantOf) continue;
   const T = new C.Track(d); lens[d.id] = Math.round(d.open ? T.raceLen : T.len);
   if (!RT[d.id]) { const base = BASE[d.id] != null ? BASE[d.id] : d.alt ? d.alt[0] : null; profs[d.id] = Object.assign({ len: lens[d.id] }, base != null ? { base } : {}, { prof: profOf(d, T) }); }
-  if (!d.test) { shapes[d.id] = shapeOf(T); ncorners[d.id] = T.corners.length; }
+  if (!d.test || KEPT.includes(d.id)) { shapes[d.id] = shapeOf(T); ncorners[d.id] = T.corners.length; }
 }
 const F = path.join(ROOT, 'js', 'menu-data.js');
 let src = fs.readFileSync(F, 'utf8');

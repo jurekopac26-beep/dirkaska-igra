@@ -53,7 +53,7 @@ Samo obstoječe vrste zvoka (`SND_KINDS` v `js/core.js`) z lastnimi nastavitvami
 
 ## Garaža in deli
 - `parts` po vzoru sorodnega vozila: OSA R po LEV S, LOS V8 po JELEN GT, NOSOROG E po MEDVED 4x4 in JEŽEK E (električni: brez menjalnika in turba), ŠAKAL D po SOKOL R, OREL GT3 po TIGER GT, GAMS RH po LEV R.
-- `mounts` (krilo, luči, platišča) po `docs/deli.md` in pregledu možnosti iz #315; barve delov po `deli-barve`.
+- `mounts` (krilo, luči, platišča) po `docs/deli.md` (zapis o avtu v `docs/deli/<id>.md`) in pregledu možnosti iz #315; barve delov po `deli-barve`.
 - Najem, škoda, predali, gume in nagrade po vrednosti (#297) delujejo sami iz `price` in `cat`; če #297 doda nova obvezna polja, jih dobi vsako novo vozilo.
 
 ## Prevodi

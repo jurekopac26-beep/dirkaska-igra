@@ -19,7 +19,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     price: 0, pk: 'ta1',
     snd: { kind: 'i3', hz: 1.15, turbo: 0.5, loud: 0.7 },
     partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
-      plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
+      plate: 'number plate', grille: 'front grille', plateF: 'front number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.62, y0: 0.21, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
@@ -30,6 +30,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.67, f: 0.44 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -0.76, f: 0.5 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: 0.76, f: 0.5 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.386, h: 0.05, lx: 0.987, lz: 0, y: 0.74 },   // (the grille, the front plate and the lamps off in a head-on hit from about 41 km/h closing, between two of one weight: the weights are in the damage itself, Traffic._dent, not in the thresholds)
+        plateF: { z: 0, th: 0.4, m: 1, r: 0.18, h: 0.02, lx: 1.002, lz: 0, y: 0.55 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.42, on: 'trunk' },
         wiperRear: { z: 1, th: 0.45, m: 0.5, r: 0.2, h: 0.03, lx: -0.96, lz: 0.2, f: 0.67, on: 'trunk' },
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.5, h: 0.03, lx: 0.41, lz: -0.05, f: 0.62 },
@@ -62,6 +64,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.84, XD1 = -0.3, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.45, 1.2], y: [0.8, 1.3], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.36, 1.6], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps: nothing of it left to cover the dark openings behind them in a dent; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.085, 2.11], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.085, 2.11], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.635, 2.6], bands: ['tuck', 'side'], y: [-1, 0.6] }, { part: 'bumperF', x: [2.11, 2.6], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.6, -1.705], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperR', x: [-2.6, -2.095], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 2.11], bands: ['tuck', 'side', 'window'], y: [-1, 1.1], side: s });   // (the front fenders: the body's, never off)
@@ -139,19 +144,25 @@ var PROMET_DEFS = PROMET_DEFS || [];
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], CL, [0, 0, sd]); } }, { part: 'body' });
         }
         // ---- the nose: the head lamps (parts of their own) on the tall lamp face, the grille between them (the body's) ----
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
+        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.11 - (y - 0.615) * 0.0758;
+          const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
+          for (let i = 0; i < 9; i++) face(q(0.565 + i * 0.0409, 0.565 + (i + 1) * 0.0409, 0.46, -0.035), i % 2 ? [0.3, 0.31, 0.34] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.565, 0.45], [0.565, 0.82], [0.933, 0.83], [0.933, 0.45]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6;
           {   // (slim lamps high on the face's corners, a bowl and a bulb at each end)
             K.headLamp(fx(0.87), 0.87, z, 0.06, { shape: 'rect', w: 0.3, h: 0.07, ring: B, host: hz });
-            K.rect(fx(0.87) - 0.004, 0.87, z, 0.32, 0.08, [0.05, 0.05, 0.055], { part: 'body' });
+            K.rect(fx(0.87) - 0.004, 0.87, z, 0.32, 0.08, [0.05, 0.05, 0.055], { host: hz });
             for (const dz of [-0.08, 0.08]) K.discX(fx(0.87) + 0.004, 0.87, z + dz, 0.025, 6, [1, 0.99, 0.94], 1, { host: hz });
           } } });
-        K.deli('maska', () => {
+        K.deli('maska', () => K.part('grille', () => {
           K.grille(fx(0.74), 0.74, 0, 0.92, 0.2, { slats: 3 }); K.rect(fx(0.88), 0.88, 0, 0.6, 0.022, [0.92, 0.9, 0.84]);   // (the grille, the light bar between the lamps over it)
-        });
+        }));
+        K.rect(fx(0.74) + 0.0006, 0.74, 0, 0.883, 0.184, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' });   // (the grille's back)
         // ---- the front bumper: the intake, the plate, the silver skid plate under it; the fog lamps / indicators, the repeaters ----
         K.part('bumperF', () => {
           K.grille(2.128, 0.44, 0, 0.82, 0.12, { slats: 2 });
-          K.rect(2.129, 0.55, 0, 0.36, 0.08, WH);
+          K.rect(2.129, 0.55, 0, 0.36, 0.08, WH, { part: 'plateF' }); K.rect(2.128, 0.55, 0, 0.36, 0.08, [0.6, 0.61, 0.62], { dir: '-x', part: 'plateF' });
           K.box(2.07, 0.33, 0, 0.1, 0.05, 0.9, 0, SIL, null, false);
           for (const sd of [-1, 1]) K.rect(2.129, 0.44, sd * 0.62, 0.16, 0.07, [0.85, 0.86, 0.88]);   // (the low lamps' lenses in the bumper's corners)
         });
@@ -218,7 +229,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           if (!vrata) for (const sd of [-1, 1]) K.box(-0.12, 0.962, sd * 0.907, 0.11, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: sd < 0 ? 'doorL' : 'doorR' });
           for (const sd of [-1, 1]) K.rect(-1.0, 0.97, sd * 0.9, 0.11, 0.026, B, { dir: fz(sd), host: 'body' });   // (the rear door's handle)
           for (const sd of [-1, 1]) LD.top([[0.9, sd * 0.8], [2.02, sd * 0.765], [2.02, sd * 0.772], [0.9, sd * 0.807]], D, 0.004);
-          for (const [x, y, dir, host, w, h] of [[2.129, 0.55, 1, 'bumperF', 0.34, 0.08], [rx(0.8) - 0.01, 0.8, -1, 'plate', 0.32, 0.1]]) {
+          for (const [x, y, dir, host, w, h] of [[2.129, 0.55, 1, 'plateF', 0.34, 0.08], [rx(0.8) - 0.01, 0.8, -1, 'plate', 0.32, 0.1]]) {
             K.rect(x - dir * 0.0008, y, 0, w + 0.024, h + 0.02, D, { dir: dir > 0 ? 'x' : '-x', host });
             for (let i = 0; i < 4; i++) K.rect(x + dir * 0.0012, y, (i - 1.5) * w * 0.21, w * 0.12, h * 0.48, [0.16, 0.17, 0.2], { dir: dir > 0 ? 'x' : '-x', host });
           }
@@ -303,7 +314,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      the posts and the inner aprons, the crash bars front and rear, the rear panel ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.98, 0.47, 0, 1.56, 0.32, K.shade(P, 0.62), od('x'));
-          K.box(2.02, 0.36, 0, 0.05, 0.44, 1.0, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.02, 0.36, 0, 0.05, 0.44, 1.0, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.44, 0.52, 0.6, 0.68]) K.rect(2.0465, y, 0, 0.96, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(2.01, 0.48, sd * 0.77, 0.07, 0.36, K.shade(P, 0.8), od('x'));

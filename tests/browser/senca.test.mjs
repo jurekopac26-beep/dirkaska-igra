@@ -32,6 +32,18 @@ const frame = (page, rob) => page.evaluate((rob) => {
   return { u: [S.uniform.value.x, S.uniform.value.y], calls, progs: I.programs.length, px };
 }, rob);
 const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++; return +(n / (a.length / 4) * 100).toFixed(3); };
+// a frame with the plants that cast drawn whole (all: as before castCut) or cut: the triangles, the draw calls, the picture's pixels, and
+// the plant chunks the frame left hidden or marked out of the view, against the ones before it
+const cast = (page, all) => page.evaluate((all) => {
+  const P = window.__game.race.player, I = Render.info(), W = Render.world.cull, vis = () => W.map(c => (c.m.visible ? 1 : 0) + (c.m.userData.ov ? 2 : 0)).join('');
+  Render.setDebug({ allCast: all }); Render.frame(0, 1, P, 'chase', {}); const v0 = vis();
+  I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls, tris = I.render.triangles; I.autoReset = true;
+  const src = document.querySelector('canvas'), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0); const px = Array.from(x.getImageData(0, 0, c.width, c.height).data);
+  Render.setDebug({ allCast: false });
+  return { calls, tris, px, vis: vis(), kept: vis() === v0, ov: W.filter(c => c.m.userData.ov).length, cast: W.filter(c => c.m.castShadow).length };
+}, all);
+const anyPx = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++; return n; };
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 844, height: 390 }, { seed: 11 });
   // 1. the shader part changed once, before any program; the title screen's uniform 0
@@ -51,11 +63,26 @@ try {
   T.check('Killar: the picture with the fade differs from the one without it (a little: the shadows at the box\'s edge), the same again with it', d > 0.01 && d < 25 && same === 0, JSON.stringify({ d, same }));
   T.check('Killar: no draw call and no shader program more for it', on.calls === off.calls && on.progs === off.progs && on2.progs === on.progs, JSON.stringify([on.calls, off.calls, on.progs, off.progs, on2.progs]));
 
+  const n0 = await cast(page, true), n1 = await cast(page, false);
+  T.check('Killar on NIZKA: castCut changes nothing (the same picture, triangles and draw calls)', anyPx(n0.px, n1.px) === 0 && n0.tris === n1.tris && n0.calls === n1.calls, JSON.stringify([n0.tris, n1.tris, n0.calls, n1.calls]));
+
   // 3. Jezero (frozen): the uniform 0, the picture the same as with H6 off
   await race(page, 'jezero', 600);
   const j = await frame(page, null), j0 = await frame(page, 0);
   T.check('Jezero (frozen): the uniform 0, the picture as with H6 off', j.u[0] === 0 && j.u[1] === 0 && diff(j.px, j0.px) === 0, JSON.stringify(j.u));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await page.context().close();
+
+  // 4. SREDNJA, Kanarski otoki at 2000 m (the most vertices of all the tracks) and by the forest at 333 m
+  const { page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { ...SET, detail: 'med' }, { width: 844, height: 390 }, { seed: 11 });
+  for (const m of [2000, 333]) {
+    await race(p2, 'canaries', m);
+    const a = await cast(p2, true), b = await cast(p2, false), px = anyPx(a.px, b.px), n = JSON.stringify({ px, tris: [a.tris, b.tris], calls: [a.calls, b.calls], cast: a.cast });
+    T.check(`Kanarski otoki on SREDNJA, ${m} m: without the plants whose shadow is not seen the same picture to the bit`, a.cast > 0 && px === 0, n);
+    T.check(`Kanarski otoki on SREDNJA, ${m} m: at least 10 % fewer triangles, fewer draw calls`, b.tris < a.tris * 0.9 && b.calls < a.calls, n);
+    T.check(`Kanarski otoki on SREDNJA, ${m} m: after the frame every plant chunk is shown as before it`, b.kept && b.ov === 0 && a.vis === b.vis);
+  }
+  T.check('no page errors on SREDNJA', e2.length === 0, e2.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
 } finally {

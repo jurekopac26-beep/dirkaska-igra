@@ -91,6 +91,16 @@ try {
       out[id] = { udrto: raz(cel, sk), vid: !!vid, potem: raz(cel, show(null)) }; }
     return out; });
   T.check('every kind of body: the damage shows, and the same model built whole after it is whole', Object.values(vsi).every(q => q.udrto > 50 && q.vid && q.potem === 0), JSON.stringify(vsi));
+  // 4b. the cars without a kit: the race's panels and lenses (Render.garageState, buildParts) only while damaged; the state Popravi leaves (popravljeno: nothing, or dirt alone) draws the whole car's meshes again (24. 12.: the panels stayed on it); damaged again: back
+  const plo = await page.evaluate(() => { const G = __garage.G, s0 = G.cur.spec, out = {}, GO = GarazaOsnova;
+    for (const id of ['kaze', 'muscle', 'rally', 'ev', 'truck', 'levs', 'formula']) { const M = Core.MODELS.find(m => m.id === id), L = M.len / 2, W = M.wid / 2;
+      G.show(Object.assign({}, s0, { M, deli: null, wreck: null, cond: { clean: 1, body: 1, engine: 1 }, skoda: null })); const c = G.cur, v = c.v;
+      const vid = () => { const A = []; v.grp.traverse(o => { if (!o.isMesh) return; for (let p = o; p && p !== v.grp; p = p.parent) if (!p.visible) return; A.push(o.id); }); return A.sort((a, b) => a - b).join(); }, n = (q) => q.split(',').length;
+      const sk = (k) => ({ dmg: 0.6, cona: { spredaj: 0.6 }, lost: ['pokrov-motorja'], kolesa: [0, 0, 0, 0], praske: 0.6, dirka: { k, blato: k / 2, scr: 0.6, udarci: [{ lx: L * 0.8, lz: -W * 0.6, amt: 0.3 }], lost: ['hood'], luc: [1, 0, 0, 1], okna: [1, 0, 0, 0], wl: 0, roof: 0, dmg: 0.6, dz: [0.3, 0.3, 0.3, 0.3], cd: [0.3, 0.3, 0.3, 0.3] } });
+      const cel = vid(), nov = (s) => { GO.skoda(THREE, c, s); return vid(); }, d1 = nov(sk(0)), p1 = nov(GO.popravljeno(sk(0))), d2 = nov(sk(0.6)), p2 = nov(GO.popravljeno(sk(0.6)));
+      out[id] = { cel: n(cel), skoda: [n(d1), n(d2)], popravljen: [n(p1), n(p2)], ok: p1 === cel && p2 === cel && d1 !== cel && n(d1) === n(d2) && (!!v.kit || !!v.fp || n(d1) > n(cel) + 5) }; }
+    return out; });
+  T.check('Popravi: no panel of the damage left on the car, the dirt kept or not; damaged again: they show', Object.values(plo).every(q => q.ok), JSON.stringify(plo));
   // 5. painted: the paint mends the body and washes it, so the race's exact state goes too (its save and the car shown; the #1766 paint did it for the wreck only)
   await page.goto(srv.base + '/garaza.html?car=jelen');
   await page.waitForFunction(() => window.__garage && Garage3D.ready && __garage.G.cur && __garage.G.cur.M.id === 'jelen', null, { timeout: 180000 });

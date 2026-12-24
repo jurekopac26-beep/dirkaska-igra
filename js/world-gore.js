@@ -52,7 +52,8 @@
     r = lerp(r, G.forest[0] + m * 0.05, fo); g = lerp(g, G.forest[1] + m * 0.04, fo); b = lerp(b, G.forest[2], fo);
     r = lerp(r, G.shrub[0], sh * 0.8); g = lerp(g, G.shrub[1], sh * 0.8); b = lerp(b, G.shrub[2], sh * 0.8);
     r = lerp(r, G.built[0], bu * 0.7); g = lerp(g, G.built[1], bu * 0.7); b = lerp(b, G.built[2], bu * 0.7);
-    const st = Math.max(rk * 0.85, sstep(0.78, 0.55, ny) * 0.95); r = lerp(r, G.rock[0] + m * 0.06, st); g = lerp(g, G.rock[1] + m * 0.05, st); b = lerp(b, G.rock[2] + m * 0.05, st);
+    // (G.woodSteep: 0..1, how far a steep face under the land cover's forest keeps the forest's floor instead of bare rock)
+    const st = Math.max(rk * 0.85, sstep(0.78, 0.55, ny) * 0.95 * (1 - fo * (G.woodSteep || 0))); r = lerp(r, G.rock[0] + m * 0.06, st); g = lerp(g, G.rock[1] + m * 0.05, st); b = lerp(b, G.rock[2] + m * 0.05, st);
     let sn = snowAt(x, z, A, ny);
     if (sn > 0) {   // the snow: a cool blue in the hollows and under the trees, groomed and brighter on the runs, trodden grey in the village
       const hol = sstep(0.58, 0.3, P.n7(x * 0.8, z * 0.8)) * 0.5 + fo * 0.35, k = 0.97 + (m - 0.5) * 0.04;
@@ -821,7 +822,7 @@
           if (r1 > p && !young) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < TR.near) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (TR.nearK && !young && nn.i >= 0 && nn.dd < TR.near + TR.nearK * widOf(TK[Math.floor(r3 * TK.length)], TR.h[0] + r4 * (TR.h[1] - TR.h[0]), r2)) { if (!youngG) continue; young = true; }
-          if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > 1.2) continue;
+          if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > (c === 1 && TR.steep || 1.2)) continue;   // (S.trees.steep: the steepest forest ground with trees)
           const tint = [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14];
           if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0; putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
           const sp = Math.floor(r3 * TK.length), far = hd > 90 ? 1.12 : 1, hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = widOf(TK[sp], hgt, r2);

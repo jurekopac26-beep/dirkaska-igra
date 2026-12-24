@@ -147,6 +147,9 @@ function raysThrough(res) {
   check('a closed loft keeps its lining, floor and caps\' linings in the inner block (RAKETA: none of the lining\'s colour in its outer shell, no openings)', E.status === 'ok' && lineOut === 0 && lineIn > 100 && !E.openings.length && U.tris.outer === E.tris.outer,
     `${lineOut} outer / ${lineIn} inner lining triangles, openings ${E.openings.length}`);
   G.geo.dispose();
+  const M = R.kitInfo('mravlja');   // (the kart: its cockpit in the outer shell, the engine and the underbody in the inner block; docs/deli.md)
+  check('stock MRAVLJA: built ok, within its budgets (outer 1750, Visoki 2400; the inner block with the engine and the underbody 1150, Visoki 1750)', M.status === 'ok' && M.budget.outer === 1750 && M.budget.inner === 1150 && M.tris.outer <= 1750 && M.tris.inner <= 1150 &&
+    M.hi.status === 'ok' && M.hi.budget.outer === 2400 && M.hi.budget.inner === 1750 && M.hi.tris.outer <= 2400 && M.hi.tris.inner <= 1750, `${M.tris.outer}/${M.tris.inner}, Visoki ${M.hi.tris.outer}/${M.hi.tris.inner}`);
 }
 {
   const fail = (look, re) => { const r = tryLook('lisica', look); if (r.geo) r.geo.dispose(); return re.test(r.status) ? '' : r.status; };

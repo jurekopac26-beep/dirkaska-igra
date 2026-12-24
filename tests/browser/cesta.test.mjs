@@ -579,6 +579,9 @@ try {
   }
   T.check('no errors (the road\'s and the paint\'s programs compile)', errors.length === 0, errors.slice(0, 3).join(' | '));
 
+  // the phone's tier on a page of its own, last, with the first page left: the game drawing there in the background took the runner's two
+  // cores (23. 12. 2026: these two tracks took 4 min of a green run on GitHub; docs/nestabilni-testi.md 22)
+  await page.close();
   const low = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
   await startTrack(low.page, 'spa');
   const spaL = await look(low.page);
