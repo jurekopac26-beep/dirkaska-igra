@@ -77,7 +77,7 @@ const SECS = {
   'browser/hud.test.mjs': 47, 'browser/pitsound.test.mjs': 45, 'browser/aipits.test.mjs': 44, 'browser/ostrenje.test.mjs': 44,
   'browser/pitstop.test.mjs': 43, 'browser/hakone.test.mjs': 42, 'browser/napake-samodejno.test.mjs': 42, 'browser/tower.test.mjs': 41,
   'browser/m29.test.mjs': 40, 'browser/pitout.test.mjs': 40, 'browser/napake-zastavice.test.mjs': 39, 'browser/townsville.test.mjs': 39, 'browser/mombasa-stavbe.test.mjs': 39,
-  'browser/vecer.test.mjs': 39, 'browser/m40.test.mjs': 38, 'browser/nvride.test.mjs': 38, 'browser/missions.test.mjs': 36,
+  'browser/soj.test.mjs': 110, 'browser/vecer.test.mjs': 39, 'browser/m40.test.mjs': 38, 'browser/nvride.test.mjs': 38, 'browser/missions.test.mjs': 36,
   'browser/champ.test.mjs': 35, 'browser/nvwater.test.mjs': 33, 'browser/haptics.test.mjs': 31, 'browser/pitfight.test.mjs': 30,
   'browser/padec.test.mjs': 25, 'browser/m39.test.mjs': 23, 'browser/m09.test.mjs': 22, 'browser/ngorongoro.test.mjs': 22,
   'browser/m04.test.mjs': 21, 'browser/kariera-pot.test.mjs': 20, 'browser/atlas-telefon.test.mjs': 70, 'browser/m02.test.mjs': 20, 'browser/m30.test.mjs': 20,
@@ -203,6 +203,7 @@ const RELATED = [
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
+  [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
   [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
