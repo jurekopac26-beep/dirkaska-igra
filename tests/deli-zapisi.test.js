@@ -2,7 +2,7 @@
 /* Zapisi delov avtov: every car's record of its garage parts is in its own file, docs/deli/<id>.md (docs/deli.md keeps only the shared
  * contract). Catches a record lost in a merge and a record without its car:
  *   1. every car of Z_ZAPISOM has docs/deli/<id>.md
- *   2. every docs/deli/<id>.md has its js/cars/<id>.js, and its heading begins with that car's name (its first word)
+ *   2. every docs/deli/<id>.md has its js/cars/<id>.js (or its row in js/cars/promet.js: the traffic's vehicles), and its heading begins with that car's name (its first word)
  * A new car needs no line here (branches of single cars do not meet in this test): its file is checked by rule 2 as soon as it is there;
  * a new car without a file is only named in the output, since cars come before their records (docs/deli.md: »Nov avto = nova datoteka«).
  * node tests/deli-zapisi.test.js
@@ -24,10 +24,9 @@ for (const f of fs.readdirSync(CARS).filter(f => f.endsWith('.js'))) {
   const m = /\bid: '([\w-]+)', name: (?:'([^']+)'|"([^"]+)"), cat: '/.exec(fs.readFileSync(path.join(CARS, f), 'utf8'));
   if (m && m[1] === f.slice(0, -3)) ime.set(m[1], m[2] || m[3]);
 }
-// the traffic's cars (rows of js/cars/promet.js: ['id', 'NAME', …]): a record may come once a car has the garage's parts (none is asked for)
+// the traffic's vehicles (js/cars/promet.js, a row each: ['<id>', '<NAME>', …]): a record of theirs is checked by rule 2 as a car's
 const promet = new Map();
 for (const m of fs.readFileSync(path.join(CARS, 'promet.js'), 'utf8').matchAll(/^\s*\['(p[a-z0-9]+)', '([^']+)', '/gm)) promet.set(m[1], m[2]);
-
 const datoteke = fs.readdirSync(DELI).filter(f => f.endsWith('.md')), zapisi = datoteke.map(f => f.slice(0, -3));
 
 const napake = [];
