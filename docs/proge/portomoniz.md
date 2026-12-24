@@ -65,11 +65,13 @@ Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), E
 | Stavbe | 2 | 4 | karta ima obris, redko višino; pročelja, barve in balkoni so tipični za otok, ne posneti |
 | Rastje in tla | 3 | 4 | vrste in lege dreves v gozdu niso na karti |
 
-**Novi približki**: hiše do 70 m od ceste imajo kamnite okvire oken, stekla, polkna, vrata s stopnico, venec, dimnik in ponekod balkon (razpored je naključen, ne resničen); širine ulic so po vrsti ceste (2,6–5 m), poti 1–1,6 m; ob cesti ležijo ulice in parkirišča v ravnini bankine. Okrogel in pravokoten bazen imata mere obrisa s karte. Kjer je cesta igre širša od prave, se ulica ali pot konča ob njenem robu; ostanki, krajši od 4 m, niso narisani. Spodnje parkirišče ima na bližnjem robu nizke stopnje, ker sledi terenu.
+**Novi približki**: hiše do 70 m od ceste imajo kamnite okvire oken, stekla, polkna, vrata s stopnico, venec, dimnik in ponekod balkon (razpored je naključen, ne resničen); širine ulic so po vrsti ceste (2,6–5 m), poti 1–1,6 m; ob cesti ležijo ulice in parkirišča v ravnini bankine. Okrogel in pravokoten bazen imata mere obrisa s karte. Kjer je cesta igre širša od prave, se ulica ali pot konča ob njenem robu; ostanki, krajši od 4 m, niso narisani. Parkirišči sta izravnani (glej »Popravek po pregledu P307«); nagib je približek, na karti višin ni.
 
 Slike pred in po: `docs/slike/portomoniz/podrobno-{1650,2590,3590}m-{pred,po}.webp`.
 
 **Popravek parkirišč (23. 12. 2026)**: spodnji rob parkirišča v mestu (~3628 m) je visel do 1,7 m nad tlemi, rob ob razgledišču (~1670 m) do 1,1 m; zdaj ga do tal zapira nizek kamnit zid (videz zidu je približek, na karti ga ni). Rjave lise v asfaltu pri ~1640 m niso bile teren, ampak makadamska pot s karte v isti višini; poti se zdaj končajo ob robu parkirišča. Slike: `docs/slike/portomoniz/parkirisce-{1640,3615}m-{pred,po}.webp`.
+
+**Popravek po pregledu P307 (24. 12. 2026)**, samo videz: (1) parkirišče v mestu (~3580–3620 m) je sledilo vsaki grbini terena, zato je imelo stopnje, luknjo v robu in navzdol zavihan zadnji rob; za ograjo ceste je zdaj izravnano (nagib največ 0,15 m na meter, samo navzgor od tal, ob cesti kot prej). Zareza v zadnjem robu ostane: to je vogal obrisa s karte. (2) Tri žice čez serpentine (~1800 m) so bile v daljavi tanjše od slikovne točke in zato pretrgane; skozi iste točke teče še črta, ki ni nikoli tanjša od ene točke (en klic risanja več). Slike: veja `slike/p307-portomoniz-2412`.
 
 ## Druga faza (23. 12. 2026): pregled po 100 m
 
