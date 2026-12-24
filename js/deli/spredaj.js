@@ -58,7 +58,40 @@
   // diffuser, the arches' flares), in place of the stock lips under the bumpers
   DELI.skirts = (n) => !!n && n !== 1 && n !== 4;   // (the aero options with skirts along the sills: lovilci_blata's front flaps ahead of them)
   DELI.frontLip = (n) => !!n && n !== 2 && n !== 4;   // (the aero options with a lip or a splitter under the front: vlecne_kljuke's behindLip)
+  // ---- a truck's kit (mounts.aero.truck: a cab-over's bumper module and side skirts, no sills; lip: the stock lip's [x, y under it, half
+  // width], face: the bumper's face, side: its half width, skirt: [x, length, y0, y1, z, thickness]): a chin under the lip, a splitter
+  // under it out past the bumper's face (stays up to the face, end plates), canards on the bumper's corners, strips under the side skirts
+  // and panels on them (in the skirts' parts: mounts.aero.parts). Sixteen as a car's: add-ons, road kits, racing, carbon
+  function aeroTruck(K, n, m) {
+    const T = m.truck, [lx, ly, lw] = T.lip, P = K.paint, cf = (i) => i % 2 ? CF : CF2;
+    //           chin: h, colour   splitter: out, colour   canards, colour   strips: h, colour   the skirts' panels, the splitter's edge
+    const O = { 1: [0.05, DK], 2: [0.07, P], 3: [0, 0, 0, 0, 1, DK], 4: [0, 0, 0, 0, 0, 0, 0.06, DK],
+      5: [0.06, P, 0, 0, 0, 0, 0.06, P], 6: [0.08, DK, 0, 0, 0, 0, 0.07, DK, 'line'], 7: [0.07, P, 0.03, AL, 0, 0, 0.06, P, 'edge'], 8: [0.09, P, 0, 0, 1, P, 0.08, P],
+      9: [0, 0, 0.12, AL, 0, 0, 0.06, DK], 10: [0.04, DK, 0.16, DK, 2, DK, 0.07, DK], 11: [0.06, P, 0.14, DK, 2, RED, 0.07, P, 'vents'], 12: [0.05, DK, 0.2, AL, 2, AL, 0.1, DK, 'vents'],
+      13: [0.06, CF], 14: [0, 0, 0.12, CF, 0, 0, 0.06, CF], 15: [0.04, CF, 0.15, CF, 1, CF, 0.07, CF, 'carbon'], 16: [0.05, CF, 0.2, CF, 2, CF, 0.1, CF, 'carbon', RED] }[n];
+    if (!O) return;
+    const [ch, cc, so, scol, cn, ccol, sh, shc, pan, edge] = O;
+    K.part(m.partF || 'bumperF', () => {
+      if (ch) K.box(lx, ly - ch, 0, 0.26, ch, lw * 2 + 0.04, 0, cc);
+      if (so) { const y = ly - (ch || 0) - 0.018, len = 0.26 + so, xe = lx + 0.13 + so;
+        K.box(xe - len / 2, y, 0, len, 0.018, lw * 2 + 0.06, 0, scol);
+        if (edge) K.box(xe + 0.005, y, 0, 0.012, 0.018, lw * 2 + 0.06, 0, edge);
+        if (so >= 0.12) for (const sd of [-1, 1]) { K.bar([xe - 0.03, y + 0.016, sd * 0.33], [T.face + 0.002, ly + 0.2, sd * 0.33], 0.008, AL, { n: 4 });   // (the stays)
+          if (so >= 0.16) K.box(xe - len / 2, y + 0.018, sd * (lw + 0.024), len, 0.07, 0.012, 0, scol); } }   // (the end plates)
+      for (let i = 0; i < (cn || 0); i++) for (const sd of [-1, 1]) { const y = 0.6 + i * 0.24, z0 = sd * (T.side - 0.004), z1 = sd * (T.side + 0.07);
+        const Q = [[2.54, y, z0], [2.8, y + 0.06, z0], [2.8, y + 0.06, z1], [2.58, y, z1]];
+        fc(K, Q, ccol, [0, 1, 0]); fc(K, Q.map(p => [p[0], p[1] - 0.008, p[2]]), K.shade(ccol, 0.7), [0, -1, 0]); }
+    });
+    if (sh || pan) for (const sd of [-1, 1]) K.part(m.parts ? m.parts[sd < 0 ? 0 : 1] : 'body', () => { const [sx, sl, y0, y1, sz, st] = T.skirt, zo = sd * (sz + st / 2 + 0.006), o = { dir: sd < 0 ? '-z' : 'z' };
+      if (sh) K.box(sx, y0 - sh, sd * sz, sl, sh, st + 0.01, 0, shc);
+      if (pan === 'line') K.rect(sx, y0 + 0.07, zo, sl - 0.12, 0.022, AL, o);
+      if (pan === 'edge') K.rect(sx, y0 + 0.02, zo, sl - 0.04, 0.03, AL, o);
+      if (pan === 'vents') for (let i = 0; i < 3; i++) K.rect(sx - sl / 2 + 0.2 + i * 0.26, (y0 + y1) / 2, zo, 0.2, 0.05, BP, o);
+      if (pan === 'carbon') for (let i = 0; i < 6; i++) K.rect(sx - sl / 2 + (i + 0.5) * sl / 6, y0 + (y1 - y0) * 0.24, zo, sl / 6, (y1 - y0) * 0.44, cf(i), o);
+    });
+  }
   function aero(K, n, m, M) {
+    if (m.truck) return aeroTruck(K, n, m);
     const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
     // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
     const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
@@ -130,7 +163,33 @@
 
   // ================================================================ hauba: the bonnet's top in its own material, its vents, scoops and pins
   // (in place of the stock scoop; in the bonnet's part, it opens and flies off with it)
+  const HCF = [0.195, 0.2, 0.215], HCW = [0.225, 0.232, 0.25];   // (a carbon bonnet's weave: its two shades of dark grey, card 454 A)
+  // ---- a cab-over's front flap (mounts.hauba.hatch: no bonnet, the engine under the cab; x: the cab's front face, y: the panel over the
+  // grille, low: the one under it, w: their half width; in the grille's part, the flap they tilt with): the two panels' skins with their
+  // shut lines, in steel and aluminium, glass fibre, carbon, racing (vents, a bulge, a stripe, handles, pins, pull tabs)
+  // (its carbon the same dark grey as every carbon bonnet's: card 454 A)
+  function haubaHatch(K, n, m) {
+    const H = m.hatch, X = H.x, W = H.w, P = K.paint, C = 'cf';
+    const O = { 1: [P, ''], 2: [P, 'handles'], 3: [AL, ''], 4: [ALB, 'vents'], 5: [P, 'bulge'], 6: [P, 'vents'], 7: [P, 'stripe'], 8: [P, 'bulge vents'],
+      9: [C, ''], 10: [C, 'stripe'], 11: [C, 'vents'], 12: [C, 'bulge'], 13: [P, 'pins'], 14: [BP, 'pins vents'], 15: [C, 'pins tabs'], 16: [C, 'pins vents bulge tabs'] }[n];
+    if (!O) return;
+    const col = O[0], has = (w) => O[1].split(' ').includes(w), flat = col === C ? HCF : col;
+    K.part(m.part || 'body', () => { [H.y, H.low].forEach(([y0, y1], j) => { const yc = (y0 + y1) / 2, h = y1 - y0;
+      // (the shut line round it: a sheet behind the panel; behind the carbon only its edges, no black sheet under the grey weave)
+      if (col !== C) K.rect(X + 0.004, yc, 0, W * 2 + 0.012, h + 0.012, col === BP ? GR : BP);
+      else for (const s of [-1, 1]) { K.rect(X + 0.004, yc + s * (h / 2 + 0.002), 0, W * 2 + 0.012, 0.008, BP); K.rect(X + 0.004, yc, s * (W + 0.002), 0.008, h, BP); }
+      if (col === C) for (let i = 0; i < 12; i++) K.rect(X + 0.007, yc, -W + (i + 0.5) * W / 6, W / 6, h, (i + j) % 2 ? HCF : HCW); else K.rect(X + 0.007, yc, 0, W * 2, h, col);
+      if (has('stripe')) K.rect(X + 0.0095, yc, 0, 0.3, h, K.strp);
+      if (has('pins')) for (const sd of [-1, 1]) { disc(K, [X + 0.0105, yc, sd * (W - 0.06)], [1, 0, 0], 0.016, 6, AL); K.rect(X + 0.012, yc, sd * (W - 0.06), 0.008, 0.008, BP); }
+      if (!j) { const bz = has('bulge') ? 0.26 : 0;
+        if (bz) K.box(X + 0.011, y0 + 0.008, 0, 0.022, h - 0.016, bz * 2, 0, flat, K.shade(flat, 1.1));
+        if (has('vents')) for (const z of [-0.7, -0.45, -0.2, 0.2, 0.45, 0.7]) if (Math.abs(z) > bz + 0.1) K.rect(X + 0.0095, yc, z, 0.17, h * 0.42, col === BP ? GR : BP);
+        if (has('handles')) for (const sd of [-1, 1]) K.box(X + 0.012, yc - 0.008, sd * 0.5, 0.016, 0.016, 0.12, 0, K.chrome);
+      } else if (has('tabs')) for (const sd of [-1, 1]) K.rect(X + 0.0095, y0 + 0.025, sd * (W - 0.18), 0.05, 0.03, RED);
+    }); });
+  }
   function hauba(K, n, m) {
+    if (m.hatch) return haubaHatch(K, n, m);
     const P = m.paint ? m.paint(K) : K.paint, X0 = m.x0, X1 = m.x1, W = m.w, up = [0, 1, 0];   // (paint: a vehicle in a colour of its own, not the player's: ZRCALNI VLAK's black tractor)
     // (top: the bonnet a loft of its own, not the main one (a truck's tilting front): its top's rows [x, wt, yt, cr] from the cowl to the nose)
     const own = (x, z) => { const R = m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), v = (k) => a[k] + (b[k] - a[k]) * t;
@@ -144,7 +203,7 @@
     // shade, the dry carbon's two shades, the racing stripe)
     // (24. 12. 2026, the user, card 454 A: a carbon bonnet is dark grey, not black, on every car: its weave's two shades around 0.21 where
     // they were around 0.08, the dry one's pair wider apart around the same; a car's own tone only where it is lighter still)
-    const TN = m.tone || {}, lt = (a, b) => a && a[1] > b[1] ? a : b, HC = [0.195, 0.2, 0.215], CW = lt(TN.w, [0.225, 0.232, 0.25]);
+    const TN = m.tone || {}, lt = (a, b) => a && a[1] > b[1] ? a : b, HC = HCF, CW = lt(TN.w, HCW);
     const DRY = [lt(TN.dry && TN.dry[0], [0.25, 0.257, 0.277]), lt(TN.dry && TN.dry[1], [0.17, 0.175, 0.19])];
     const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
     const pt = (x, z, l) => [x, T(x, z) + l + L, z];

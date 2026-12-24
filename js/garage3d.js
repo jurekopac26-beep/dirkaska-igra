@@ -4835,6 +4835,7 @@ const Garage3D = (function () {
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };
+        if (tiltUp(cv) && hit.object === cv.v.body) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (B664: the cab up: a tap on the truck brings it back)
         const wd = winBox(cv, _rc.ray, hit.distance) || (hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
@@ -7306,6 +7307,72 @@ const Garage3D = (function () {
       close() { L.set(0); } };
     return L;
   }
+  // THE CAB TILTED FORWARD (B664, the user's choice 24. 12. on the page Odločitve: »Cela kabina se nagne naprej, vidi se motor«): a truck with
+  // the cab over its engine (its look's cabTilt: TITAN and, B712, CISTERNA, AVTOVOZ, VETRNICA) has no bonnet: a tap on the cab turns the whole cab forward on the hinge
+  // across its front foot, as such trucks do, the engine under it in sight. The cab is every triangle of the body (the paint and the
+  // inside) wholly at or over the cab's foot (y0) from its rear wall on (x0), but the look's parts that stay with the chassis (keep, by
+  // their ranges) and the engine's own pieces that stand up into the cab (stay: boxes, a triangle wholly in one). Set by its vertices as
+  // the panels are (bonnet()), the body's separate meshes on the cab (the start number's decal, a part's own mesh there) turned with it.
+  const tiltOf = cv => { const d = cv && cv.M && cv.M.def, l = d && d.look; return l && l.cabTilt || null; };
+  const tiltUp = cv => { const Q = OPN.cv === cv && OPN.P.hood; return Q && Q.L.tilt ? Q : null; };
+  function cabTilt(cv) {
+    const T = tiltOf(cv), v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData;
+    if (!T || !U || !U.kit || G.index || !G.attributes.normal) return null;
+    const pa = G.attributes.position.array, na = G.attributes.normal.array, n = U.N || G.attributes.position.count, A = [T.hinge[0], T.hinge[1], 0];
+    // (which vertices: once a geometry, from the body as built (a dented one: its positions before the dents, Render.garageState's record))
+    let I = U.__cabI; if (!I) { const rec = v.gsUndo && v.gsUndo.geos && v.gsUndo.geos.get(G), cp = rec && rec.a.position || pa, keep = [], out = [];
+      for (const nm of T.keep || []) { const R = U.ranges && U.ranges[nm]; if (R) keep.push(R.o, R.i); }
+      const inBox = (i, B) => cp[i * 3] >= B[0] && cp[i * 3] <= B[1] && cp[i * 3 + 1] >= B[2] && cp[i * 3 + 1] <= B[3] && cp[i * 3 + 2] >= B[4] && cp[i * 3 + 2] <= B[5];
+      for (let i = 0; i + 2 < n; i += 3) { const y = Math.min(cp[i * 3 + 1], cp[i * 3 + 4], cp[i * 3 + 7]), x = (cp[i * 3] + cp[i * 3 + 3] + cp[i * 3 + 6]) / 3;
+        if (y < T.y0 || x < T.x0 || keep.some(r => r && i >= r[0] && i < r[1])) continue;
+        if ((T.stay || []).some(B => inBox(i, B) && inBox(i + 1, B) && inBox(i + 2, B))) continue; out.push(i, i + 1, i + 2); }
+      // (B712, the review of 24. 12.: a part bought in the garage (its triangles: geo.userData.deli, with its housing id + '+') is never
+      // torn: all of it with the cab or all of it on the frame. The look says which (parts.cab, parts.frame: { id: 1 all its options,
+      // [a, b] the options a .. b }); one it does not name goes where most of it is)
+      const D = U.deli || {}, PQ = T.parts || {}, fit = cv.spec && cv.spec.deli || {}; let sel = null;
+      const said = (L, id) => { const q = L && L[id], o = fit[id]; return !!q && (q === 1 || Array.isArray(q) && o >= q[0] && o <= q[1]); };
+      for (const k in D) { const id = k.replace(/\+$/, ''), R = D[k]; if (!R || !R.length) continue;
+        if (!sel) { sel = new Uint8Array(n); for (const i of out) sel[i] = 1; }
+        let on = said(PQ.cab, id) ? 1 : said(PQ.frame, id) ? 0 : -1;
+        if (on < 0) { let a = 0, t = 0; for (const [s, e] of R) for (let i = s; i < e && i < n; i++) { t++; a += sel[i]; } on = a * 2 > t ? 1 : 0; }
+        for (const [s, e] of R) sel.fill(on, s, Math.min(e, n)); }
+      if (sel) { out.length = 0; for (let i = 0; i < n; i++) if (sel[i]) out.push(i); }
+      I = U.__cabI = Uint32Array.from(out); }
+    if (!I.length) return null;
+    // (the cab's floor from below, in sight only while it is up: the underside's near-black there a bare sheet's grey (T.floor), put back shut)
+    const ca = G.attributes.color && T.floor ? G.attributes.color.array : null, F = [], fc = ca ? new THREE.Color(T.floor) : null;
+    if (ca) for (let k = 0; k + 2 < I.length; k += 3) { const i = I[k]; if (na[i * 3 + 1] < -0.9 && na[i * 3 + 4] < -0.9 && na[i * 3 + 7] < -0.9 && pa[i * 3 + 1] < T.y0 + 0.03) F.push(i, i + 1, i + 2); }
+    const F0 = F.map(i => [ca[i * 3], ca[i * 3 + 1], ca[i * 3 + 2]]), paint = (on) => { if (!F.length) return; for (let k = 0; k < F.length; k++) { const j = F[k] * 3; ca[j] = on ? fc.r : F0[k][0]; ca[j + 1] = on ? fc.g : F0[k][1]; ca[j + 2] = on ? fc.b : F0[k][2]; } G.attributes.color.needsUpdate = true; };
+    const C = { P: pa.slice(0, n * 3), N: na.slice(0, n * 3), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) }, back = () => { pa.set(C.P); na.set(C.N); };
+    b.updateMatrix(); const Mb = b.matrix.clone(), Mi = Mb.clone().invert(), Uz = new V3(0, 0, 1), Av = new V3(A[0], A[1], 0);
+    // (what else sits on the cab: the meshes of the car's own groups whose middle is in the cab's box; each with its own matrix while it is up)
+    cv.root.updateMatrixWorld(true); const car = [], bx = new THREE.Box3(), cc = new V3(), Wi = new THREE.Matrix4().copy(b.matrixWorld).invert(), skip = new Set();
+    for (const w of cv.wheels || []) if (w.grp) w.grp.traverse(o => skip.add(o)); if (cv.parts && cv.parts.motor) cv.parts.motor.traverse(o => skip.add(o));
+    cv.root.traverse(o => { if (o === b || skip.has(o) || !(o.isMesh || o.isSprite) || !o.geometry || !o.parent) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(Wi); bx.getCenter(cc); const z = T.box;
+      if (cc.x < z[0] || cc.x > z[1] || cc.y < z[2] || cc.y > z[3]) return; o.updateMatrix();
+      car.push({ o, m: o.matrix.clone(), auto: o.matrixAutoUpdate, rel: new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(b.matrixWorld) }); });
+    const L = { th: 0, tilt: T, G, Mb, n: I.length, car, hx: A[0], fx: T.x0, z: U.kit.hw || 1.2, yb: T.y0, ye: T.hinge[1],
+      loc: (x, y, z) => new V3(x, y, z).applyMatrix4(Mb),
+      set(th) { if ((th > 0) !== (L.th > 0) || !th) paint(th > 0); L.th = th; back(); const cs = Math.cos(th), sn = Math.sin(th);
+        if (th > 0) for (let k = 0; k < I.length; k++) { const j = I[k] * 3, x = pa[j] - A[0], y = pa[j + 1] - A[1], nx = na[j], ny = na[j + 1];
+          pa[j] = A[0] + x * cs + y * sn; pa[j + 1] = A[1] - x * sn + y * cs; na[j] = nx * cs + ny * sn; na[j + 1] = -nx * sn + ny * cs; }
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); G.computeBoundingSphere(); G.boundingBox = null;
+        const Tm = new THREE.Matrix4().makeTranslation(A[0], A[1], 0).multiply(new THREE.Matrix4().makeRotationAxis(Uz, -th)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], 0));
+        for (const q of car) { const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.matrix.copy(q.rel).multiply(Tm).multiply(new THREE.Matrix4().copy(q.rel).invert()).multiply(q.m); o.matrixWorldNeedsUpdate = true; }
+          else { o.matrix.copy(q.m); o.matrixAutoUpdate = q.auto; o.matrixWorldNeedsUpdate = true; } } },
+      close() { L.set(0); } };
+    return L;
+  }
+  // (its camera: from the side a little behind the cab's rear wall, a little above, in under the raised cab: the engine at the picture's
+  // middle; an upright screen: the lens wider, not the camera farther (the hall's wall and the shelves are near))
+  function tiltCam(cv, L) {
+    const T = L.tilt, c = T.cam || {}, at = c.at || [(T.x0 + T.hinge[0]) / 2, T.y0, 0], sd = c.side || 1; cv.root.updateMatrixWorld(true);
+    const P = L.loc(at[0], at[1], at[2]).applyMatrix4(cv.v.body.parent.matrixWorld), d = new V3(c.back != null ? -c.back : -0.5, 0, sd).applyQuaternion(cv.v.grp.getWorldQuaternion(new THREE.Quaternion())); d.y = 0; d.normalize();
+    const asp = Math.max(0.3, camera.aspect || 1), hw = (c.wide || 3) / 2, D0 = c.dist || 5.2, tv = clamp(Math.max(hw / asp, (c.high || 2.2) / 2) / D0, Math.tan(HOME.fov * Math.PI / 360), c.tv || 0.45), dist = Math.max(hw / asp, (c.high || 2.2) / 2) / tv;
+    const tok = ++CAMB.tok; CAMB.on = true; BAYC.on = false; autoSpin = false; viewTok++;
+    spawn(camTo(view({ at: [P.x, P.y, P.z], yaw: Math.atan2(d.x, d.z), pitch: c.pitch || 0.3, dist, fov: Math.atan(tv) * 360 / Math.PI }), 1.1, null, () => tok !== CAMB.tok || busy)); return true;
+  }
   // A PANEL OPENED BY A TAP (the garage's menu of the hood, the doors, the boot lid, garage.js onTap): of a car drawn from a kit the range a
   // vertex of its body is in: [the tap's key, the range's name] (a boot lid or a tailgate: car:trunk); null: none of those (or no kit)
   const OPEN_KEY = { hood: 'car:hood', doorL: 'car:door', doorR: 'car:door', door2L: 'car:door', door2R: 'car:door', trunk: 'car:trunk', tailgate: 'car:trunk' };   // (24. 12.: the rear side doors too, garage-odpiranje.js)
@@ -7335,6 +7402,7 @@ const Garage3D = (function () {
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
   function partGuess(cv, P) {
     const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => k === 'car:hood' && lidName(U, cv) === 'cover' || !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
+    const T = tiltOf(cv); if (T) { const q = b.worldToLocal(_pk.copy(P)); return q.x >= T.x0 && q.y >= T.y0 ? ['car:hood', 'hood'] : null; }   // (B664: a cab over the engine: its paint is the way to the engine)
     const g = partZone(b, G, P); if (g && g[0] === 'car:hood' && cv.v.loft && cv.v.loft.tub) return ['car:hood', 'hood'];   // (a loft's bonnet that opens: loftBonnet)
     return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
@@ -7387,7 +7455,7 @@ const Garage3D = (function () {
   };
   LID_OLD.lm.is = (cv, o) => !!(cv.v.fp && cv.v.fp.parts && o === cv.v.fp.parts.trunk);
   function hinged(cv, name) {
-    if (name === 'hood') return bonnet(cv) || loftBonnet(cv) || lidOld(cv);
+    if (name === 'hood') return tiltOf(cv) ? cabTilt(cv) : bonnet(cv) || loftBonnet(cv) || lidOld(cv);
     const v = cv.v, b = v.body, G = b && b.geometry, U = G && G.userData, R = U && U.ranges && (U.__vd && U.__vd[name] || U.ranges[name]);   // (24. 12.: U.__vd, a door picked by its triangles: its runs o and x, its hinge, the part that carries it (src))
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal || (v.kit && v.kit.dead && v.kit.dead[R.src || name])) return null;   // (a panel torn off does not open)
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
@@ -7431,9 +7499,10 @@ const Garage3D = (function () {
     const Q = OPN.P[name]; if (on === false) { if (Q) Q.to = 0; return false; }
     if (Q) { Q.to = 1; return true; }
     { const G = cur && cur.v && cur.v.body && cur.v.body.geometry, U = G && G.userData; if (U && U.__hg) delete U.__hg[name]; }   // (the hinge's rest taken anew: a lowered glass turns with its door inside it, the user 19. 12.)
+    if (cur && tiltOf(cur)) { if (name !== 'hood') { if (OPN.P.hood) return false; } else for (const q of Object.keys(OPN.P)) openDrop(q); }   // (B664: the cab turns as built: its doors shut first, none opens while it is up)
     const L = cur ? hinged(cur, name) : null; if (!L) return false;
-    if (name === 'hood') akuLid(cur, L);
-    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood' && !L.old) bayBuild(cur, L); return true;
+    if (name === 'hood' && !L.tilt) akuLid(cur, L);
+    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood' && !L.old && !L.tilt) bayBuild(cur, L); return true;
   }
   // (K92, 23. 12.: »dvignjena hauba delno zakrije akumulator«: a short bonnet that falls to the nose stands, up by the common 55 degrees,
   // across the bay camera's view of the parts by its hinge (the battery, the chip, the struts). Of these cars the tapped bonnet goes
@@ -7456,7 +7525,7 @@ const Garage3D = (function () {
   // odprta, prtljažnik ostane odprt«; #1766 12); cur is the new car already)
   function openMove(cv, nw) {
     if (OPN.cv !== cv) return; const kept = Object.keys(OPN.P).map(n => [n, OPN.P[n].k, OPN.P[n].to]); openShut(); if (!kept.length || cur !== nw) return;
-    for (const [n, k, to] of kept) if (openPart(n)) { const Q = OPN.P[n]; Q.k = k; Q.to = to; const e = k * k * (3 - 2 * k), deg = n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60; Q.L.set(e * deg * Math.PI / 180);
+    for (const [n, k, to] of kept) if (openPart(n)) { const Q = OPN.P[n]; Q.k = k; Q.to = to; const e = k * k * (3 - 2 * k), deg = Q.L.tilt ? Q.L.tilt.deg : n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60; Q.L.set(e * deg * Math.PI / 180);
       if (n === 'hood' && BAY.g) BAY.g.traverse(m => { if (m.isMesh) m.visible = k > 0.5; }); }
     openRange(); shadowDirty = 2;
   }
@@ -7777,7 +7846,8 @@ const Garage3D = (function () {
   const CAMB = { on: false, tok: 0 };
   function bayCam(on) {
     if (!on) { BAYC.on = false; if (!CAMB.on) return false; CAMB.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || busy)); return true; }
-    const cv = cur, HQ = opnHood(); if (CAMB.on || busy || !cv || !HQ || !HQ.L.bay) return false;
+    const cv = cur, HQ = opnHood(); if (HQ && HQ.L.tilt && !busy && cv) return tiltCam(cv, HQ.L);   // (B664: the tilted cab's own camera)
+    if (CAMB.on || busy || !cv || !HQ || !HQ.L.bay) return false;
     CAMB.tok++; CAMB.on = true; CAMB.bay = cv; BAYC.on = true; autoSpin = false; viewTok++; return true;
   }
   // (N20, the user 15. 12. late: »popravi kamera«: the camera over the open bay its own, not the rig's (the rig's distance goes with
@@ -7841,8 +7911,8 @@ const Garage3D = (function () {
   function openStep(dt) {
     if (!OPN.cv) return; if (OPN.cv !== cur) { openShut(); return; }
     let moved = false;
-    for (const n of Object.keys(OPN.P)) { const Q = OPN.P[n], k = Q.k + Math.sign(Q.to - Q.k) * dt / 0.4; if (k === Q.k) continue;
-      Q.k = Math.max(0, Math.min(1, k)); const e = Q.k * Q.k * (3 - 2 * Q.k), deg = n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60;
+    for (const n of Object.keys(OPN.P)) { const Q = OPN.P[n], k = Q.k + Math.sign(Q.to - Q.k) * dt / (Q.L.tilt ? Q.L.tilt.sec || 1.1 : 0.4); if (k === Q.k) continue;
+      Q.k = Math.max(0, Math.min(1, k)); const e = Q.k * Q.k * (3 - 2 * Q.k), deg = Q.L.tilt ? Q.L.tilt.deg : n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60;
       Q.L.set(e * deg * Math.PI / 180); moved = true; shadowDirty = 2;
       if (n === 'hood' && BAY.g) { const on = Q.k > 0.5; BAY.g.traverse(m => { if (m.isMesh) m.visible = on; }); }
       if (Q.k <= 0 && Q.to <= 0) openDrop(n); }
@@ -9134,9 +9204,12 @@ const Garage3D = (function () {
   }
   // (a car gone from the table (a swap, a car shown): the service's hold on it let go (its plans, its points))
   const svcForget = () => { if (SV.cv && SV.cv !== cur) { SV.cv = null; SV.P = {}; } };
+  // (B742: the service lays the damage and the dirt anew on the body as built: a cab still up comes down first, else it would jump)
+  function* tiltShut(cv) { const Q = cv && tiltUp(cv); if (!Q) return; Q.to = 0; while (tiltUp(cv) && tiltUp(cv).k > 0) yield; }
   function service(items, cond) {
     return play(function* () {
       const cv = cur; items = ['clean', 'body', 'engine'].filter(k => (items || []).includes(k)); if (!cv || !items.length) return;
+      yield* tiltShut(cv);
       yield* svcBegin(cv, items);
       try { yield* par(svcClock(), svcMain(cv, items, cond || { clean: 1, body: 1, engine: 1 }), svcNear(cv, items), svcFar(cv, items)); }
       finally { svcStop(); }
@@ -9766,7 +9839,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, get cabTilts() { return !!(cur && tiltOf(cur)); }, get cabUp() { const Q = cur && tiltUp(cur); return Q ? Q.k : 0; }, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)

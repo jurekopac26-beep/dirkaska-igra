@@ -73,6 +73,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     get partNames() { return copy('partNames'); }, get parts() { return copy('parts'); }, get mounts() { return copy('mounts'); },
     // the semi-trailer (Core: tlDefBad, tlStep): 13 t with its five cars; its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up)
     trailer: { mass: 13000, len: 13.6, wid: 2.5, ht: 3.8, f: 0.9, ax: [-9.9, -11.0, -12.1], kp: [-1.8, 0.98], rw: 0.4, mu: 1.5, brk: 7.5, look: { build } },
-    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); } },
+    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); },
+      // (B712, 24. 12., the user's decision: its cab tips forward over the engine like the TITAN's, garage3d.js cabTilt; its own hinge and
+      // bounds: the cab is the TITAN's, so are they; parts: the bought parts that go whole with the cab, or stay whole on the frame)
+      cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],
+        stay: [[2.6, 2.76, 1.19, 1.92, -0.87, 0.87], [2.05, 2.76, 1.1, 1.27, 0.04, 0.58], [2.4, 2.76, 1.1, 1.27, -0.58, -0.15], [1.2, 1.8, 1.19, 1.46, -0.26, 0.3]],
+        parts: { cab: { krilo: 1, zaluzije: 1, stresna_zajemalka: 1, relijske_luci: [5, 16] }, frame: { turbo: 1, cip: 1, filter_zraka: 1, akumulator: 1 } },
+        box: [0.66, 3.1, 1.3, 3.2], floor: 0x5a6068, cam: { at: [2.0, 1.45, 0], back: 1, side: -0.2, pitch: 0.5, wide: 1.6, high: 1.9, dist: 4.0 } },
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 } },   // (the TITAN's cabin, engine and underside whole, in its inner block's limits)
   });
 })();

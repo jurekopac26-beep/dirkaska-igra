@@ -38,9 +38,13 @@ for (const id of ['avtovoz', 'vetrnica', 'hrast', 'lastovka', 'gasilec']) {
 }
 check('lastovka: one body of 12 m, no trailer, its mounts its own (the garage shows it as a scale model: Render.garageK, tests/browser/garage.test.mjs)',
   COACH.len === 12 && !COACH.trailer && Object.keys(COACH.def.mounts || {}).length >= 8, `${COACH.len} m, ${Object.keys(COACH.def.mounts || {}).length} mounts`);
-{ const F = M('gasilec'), PT = C.partsOf(F), mt = Object.keys(F.def.mounts || {}).length;   // (the fire engine, the fiftieth car: docs/titan-cisterna.md, »GASILEC«)
-  check('gasilec: one body under the garage\'s door (3.3 m), no trailer, its ladder and its light bar parts of its own, a mount for every part the TITAN has one for',
-    F.len <= 6.4 && F.def.parts.ht < 3.3 && !F.trailer && !!PT.ladder && !!PT.lightbar && mt === Object.keys(M('titan').def.mounts).length, `${F.len} m long, ${F.def.parts.ht} m tall, ${mt} mounts`); }
+{ const F = M('gasilec'), PT = C.partsOf(F), FM = Object.keys(F.def.mounts || {}), TM = Object.keys(M('titan').def.mounts), mt = FM.length;
+  // (the TITAN's mounts by name, less those the GASILEC has not: the aerials, the louvres, the decals, and the TITAN's seven of a truck's own)
+  const NOT = ['antena', 'zaluzije', 'nalepke', 'aero', 'hauba', 'streha', 'stresna_zajemalka', 'auspuh', 'prtljaznik', 'crte'];
+  const miss = TM.filter(k => !NOT.includes(k) && !FM.includes(k)), extra = FM.filter(k => !TM.includes(k));   // (the fire engine, the fiftieth car: docs/titan-cisterna.md, »GASILEC«)
+  check('gasilec: one body under the garage\'s door (3.3 m), no trailer, its ladder and its light bar parts of its own, every mount of the TITAN\'s by name but the listed ones, none else',
+    F.len <= 6.4 && F.def.parts.ht < 3.3 && !F.trailer && !!PT.ladder && !!PT.lightbar && !miss.length && !extra.length,   // (the TITAN's 28 it began with; each of the two has gone on by itself since: docs/deli/titan.md, docs/deli/gasilec.md)
+    `${F.len} m long, ${F.def.parts.ht} m tall, ${mt} mounts${miss.length ? ', missing ' + miss.join(' ') : ''}${extra.length ? ', not the TITAN\'s ' + extra.join(' ') : ''}`); }
 
 // the trailer's kingpin against the tractor's fifth wheel (m)
 const pinGap = (c) => { const T = c.tl, k = T.D.kp[0]; return Math.hypot(c.x + Math.cos(c.h) * k - (T.x - Math.cos(T.h) * T.cx), c.z + Math.sin(c.h) * k - (T.z - Math.sin(T.h) * T.cx)); };

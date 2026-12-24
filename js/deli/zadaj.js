@@ -120,7 +120,34 @@
     12: [[C - 0.08, 0.045], [C + 0.08, 0.045]], 13: [[L_, 0.045], [R_, 0.045]], 14: [[L_ * 0.86, 0.032], [L_ * 1.14, 0.032], [R_ * 0.86, 0.032], [R_ * 1.14, 0.032]],
     15: [[C, 0.068]], 16: [[L_, 0.054], [R_, 0.054]] }; return T[n || 0] || []; };
   DELI.centreCut = (n) => n === 12 ? 0.16 : n === 15 ? 0.12 : 0;   // (a centre exit's cut-out round its tips: its half width; aero's diffuser parts beside it; none off the middle, mid)
+  // ---- a truck's stacks (mounts.auspuh.stacks: the two upright pipes behind the cab, x, zs: their z, r, top: where they end; no tail
+  // pipe under a bumper): a tip on each stack's end (straight, cut on a slant, with a rain flap, a bell, turned out, twin, a megaphone),
+  // from the third category a heat shield round each stack over the stock one, the last in titanium with its heat colours
+  function auspuhStacks(K, n, m) {
+    const S = m.stacks, r = S.r, y0 = S.top - 0.03;
+    const O = { 1: ['straight', CHR], 2: ['slant', CHR], 3: ['flap', CHR], 4: ['bell', CHR], 5: ['straight', BLK], 6: ['slant', STEEL], 7: ['turn', CHR], 8: ['twin', CHR],
+      9: ['straight', CHR, CHR], 10: ['slant', STEEL, BLK], 11: ['bell', CHR, CHR], 12: ['turn', CHR, CF], 13: ['straight', TI], 14: ['mega', TI], 15: ['twin', TI, CF], 16: ['mega', TI, CF2] }[n];
+    if (!O) return;
+    const [t0, col, sh] = O, ti = col === TI, R = r + 0.004, type = K.fitted.krilo === 16 && ['flap', 'bell', 'twin', 'mega'].includes(t0) ? 'straight' : t0;   // (the widest wing's end plates over the stacks: a plain tip under them)
+    K.part(m.part || 'body', () => { for (const sd of [-1, 1]) { const z = sd * S.zs, x = S.x, P = (y, dx, dz) => [x + (dx || 0), y, z + (dz || 0)];
+      const tube = (a, b, ra, rb, c) => { K.cyl(a, b, ra, c || col, { n: 8, r2: rb, capA: null, capB: HOLE }); };
+      if (type === 'straight') tube(P(y0), P(y0 + 0.17), R, R);
+      if (type === 'bell') { tube(P(y0), P(y0 + 0.08), R, R); tube(P(y0 + 0.08), P(y0 + 0.2), R, R + 0.028); }
+      if (type === 'mega') { tube(P(y0), P(y0 + 0.05), R, R); tube(P(y0 + 0.05), P(y0 + 0.22), R, R + 0.04); }
+      if (type === 'slant' || type === 'flap') { const k = 8, ring = (h, t) => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2; return [x + Math.cos(a) * R, y0 + h + t * Math.cos(a), z + Math.sin(a) * R]; });
+        const t = type === 'slant' ? 0.05 : 0, top = ring(0.15, t); K.skin([ring(0, 0), top], col); faceOut(K, top, HOLE, [0, 1, 0]);
+        if (type === 'flap') { const q = ring(0.152, 0).map(p => [p[0], p[1] + (p[0] - x + R) * 0.55, p[2]]); faceOut(K, q, col, [0, 1, 0]); faceOut(K, q.map(p => [p[0], p[1] - 0.004, p[2]]), K.shade(col, 0.6), [0, -1, 0]);
+          K.box(x - R - 0.012, y0 + 0.1, z, 0.03, 0.03, 0.03, 0, STEEL); } }
+      if (type === 'turn') { tube(P(y0), P(y0 + 0.09), R, R); tube(P(y0 + 0.07), P(y0 + 0.18, -0.1, sd * 0.07), R, R + 0.006); }
+      if (type === 'twin') { tube(P(y0), P(y0 + 0.06), R, R); for (const dx of [-0.045, 0.045]) K.cyl(P(y0 + 0.05, dx), P(y0 + 0.2, dx), 0.042, col, { n: 6, capA: null, capB: HOLE }); }
+      if (ti) { K.cyl(P(y0 + 0.012), P(y0 + 0.03), R + 0.0015, TIB, { n: 6, capA: null, capB: null }); K.cyl(P(y0 + 0.03), P(y0 + 0.045), R + 0.0015, TIP, { n: 6, capA: null, capB: null }); K.cyl(P(y0 + 0.045), P(y0 + 0.058), R + 0.0015, TIG, { n: 6, capA: null, capB: null }); }
+      if (sh) { if (sh === CF || sh === CF2) for (let i = 0; i < 3; i++) K.cyl(P(1.7 + i * 0.25), P(1.95 + i * 0.25), r + 0.02, weave(i), { n: 6, capA: i ? null : sh, capB: i < 2 ? null : sh });
+        else K.cyl(P(1.7), P(2.45), r + 0.02, sh, { n: 8 });
+        if (sh === CHR || sh === BLK) for (let i = 0; i < 5; i++) K.box(x, 1.8 + i * 0.14, z + sd * (r + 0.012), 0.05, 0.018, 0.02, 0, HOLE); }
+    } });
+  }
   function auspuh(K, n, m) {
+    if (m.stacks) return auspuhStacks(K, n, m);
     const X = m.x, Y = m.y, Z = m.z, r0 = m.r, L = m.len, q = seg(K, 14);
     K.part(m.part || 'body', () => {
       // a tip at z: radius r, its outer colour, the rim (its end) and, inside, a second wall (inner: its colour) a little out of it
@@ -166,7 +193,34 @@
   // ================================================================ prtljaznik: the lid (a hatch: the tailgate) over the stock one's paint
   // The lid's skin laid on the main loft's top a few mm out (K.topY): from its rear edge x0 to x1, across its width; the window above it (a
   // hatch's: glass) framed, edged, its lexan's border; the lid's own lip spoiler at x1; quick-release pins; the garnish (the stock's dark band)
+  // ---- a tractor unit's lockers (mounts.prtljaznik.boxes: no boot; x: their place along the frame behind the cab, clear of a trailer's
+  // front corners in a bend, y: the side skirts' tops they stand on, z: from the inner side to the outer, rail: the frame rail's [z, top]
+  // their brackets stand on): a locker on each side, in steel, aluminium, carbon and a racing team's (an extinguisher, cans)
+  function prtljaznikBoxes(K, n, m) {
+    const B = m.boxes, [x0, x1] = B.x, Y = B.y, [z0, z1] = B.z, [rz, ry] = B.rail, P = K.paint;
+    //            height, share of the length, colour, the lid's, what is on it
+    const O = { 1: [0.26, 0.7, BLK, STEEL, ''], 2: [0.36, 1, BLK, STEEL, 'latch'], 3: [0.3, 1, P, P, 'latch'], 4: [0.4, 1, STEEL, AL2, 'latch ribs'],
+      5: [0.26, 0.7, AL, AL2, 'latch'], 6: [0.34, 1, AL, AL2, 'ribs'], 7: [0.4, 1, AL, AL, 'latch ribs'], 8: [0.42, 1, AL2, CHR, 'latch chrome'],
+      9: [0.26, 0.7, 'cf', CF, 'latch'], 10: [0.34, 1, 'cf', CF2, 'latch'], 11: [0.4, 1, 'cf', AL, 'latch'], 12: [0.42, 1, 'cf', CF, 'latch chrome'],
+      13: [0.2, 1, BLK, STEEL, 'bottle'], 14: [0.2, 1, AL, AL2, 'cans'], 15: [0.3, 1, 'cf', CF, 'bottle latch'], 16: [0.3, 1, 'cf', TI, 'bottle cans'] }[n];
+    if (!O) return;
+    const [h, share, col, lid, what] = O, has = (w) => what.split(' ').includes(w), len = (x1 - x0) * share, xc = x1 - len / 2, w = z1 - z0 - 0.03, flat = col === 'cf' ? CF : col;
+    K.part(m.part || 'body', () => { for (const sd of [-1, 1]) { const zc = sd * (z0 + w / 2), zo = sd * (z0 + w + 0.004), o = { dir: sd < 0 ? '-z' : 'z' };
+      for (const dx of [-len * 0.3, len * 0.3]) { K.box(xc + dx, ry, sd * rz, 0.05, Y - ry - 0.05, 0.05, 0, BLK); K.box(xc + dx, Y - 0.05, sd * (rz + (z0 + w - rz) / 2 - 0.02), 0.05, 0.05, z0 + w - rz, 0, BLK); }   // (the brackets off the frame rail)
+      const NW = has('cans') && has('bottle') ? 1 : 2;
+      if (col === 'cf') for (let i = 0; i < NW; i++) K.box(xc - len / 2 + (i + 0.5) * len / NW, Y, zc, len / NW, h, w, 0, weave(i)); else K.box(xc, Y, zc, len, h, w, 0, col, K.shade(col, 1.08));
+      K.box(xc, Y + h, zc, len + 0.016, 0.02, w + 0.016, 0, lid);   // (the lid)
+      if (has('ribs')) for (let i = 0; i < 5; i++) K.rect(xc - len / 2 + (i + 0.5) * len / 5, Y + h * 0.5, zo, 0.016, h * 0.7, K.shade(flat, 0.8), o);
+      if (has('latch')) for (const dx of [-len * 0.28, len * 0.28]) K.rect(xc + dx, Y + h - 0.04, zo, 0.04, 0.05, has('chrome') ? CHR : STEEL, o);
+      if (has('chrome')) K.rect(xc, Y + 0.03, zo, len, 0.02, CHR, o);
+      if (has('bottle')) { const yb = Y + h + 0.02 + 0.06, xb = has('cans') ? xc + len * 0.22 : xc; K.cyl([xb - 0.17, yb, zc], [xb + 0.13, yb, zc], 0.06, RED, { n: 6 }); K.cyl([xb + 0.13, yb, zc], [xb + 0.19, yb, zc], 0.022, BLK, { n: 4 });
+        for (const dx of [-0.02]) K.box(xb + dx, Y + h + 0.02, zc, 0.02, 0.125, 0.13, 0, STEEL); }
+      if (has('cans')) { const xs = has('bottle') ? [xc - len * 0.3] : [xc - len * 0.24, xc + len * 0.24]; xs.forEach((xb, i) => { K.box(xb, Y + h + 0.02, zc, 0.15, 0.3, 0.34, 0, i ? YEL : RED); K.box(xb, Y + h + 0.32, zc + sd * 0.1, 0.05, 0.035, 0.05, 0, BLK);
+          if (!has('bottle')) K.box(xb, Y + h + 0.1, zc, 0.158, 0.03, 0.348, 0, BLK); }); }
+    } });
+  }
   function prtljaznik(K, n, m) {
+    if (m.boxes) return prtljaznikBoxes(K, n, m);
     const X0 = m.x[0], X1 = m.x[1], XG = m.glass, W = m.w, P = K.paint, F = m.face;
     // a point of the top at t (0: X0 .. 1: X1; 1 .. 2 the window up to XG) and z, lifted along the surface's normal (face: t 0 .. 1 up the
     // upright panel, facing back; its 'up' along the surface, as the top's, toward t 0)
@@ -292,6 +346,7 @@
   }
 
   // ================================================================ lovilci_blata: the flaps behind the wheels (the rear ones; 11 .. 16 all four)
+  // (zF, yF: the front flaps' own place across and heights, none: the rear's z, y; HROŠČ's short wings end low behind the front wheels, high behind the rear)
   function lovilciBlata(K, n, m, M) {
     const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.aero;
     const xF = DELI.skirts && DELI.skirts(K.fitted.aero) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the aero kit's skirts)
@@ -300,7 +355,7 @@
     K.part(m.part || 'body', () => {
       for (const [ax, x] of [[0, xF], [1, m.x[1]]]) { if (ax === 0 && !all) continue;
         for (const sd of [-1, 1]) fp(ax, sd, () => {
-          const z0 = m.z[0], z1 = m.z[1], top = m.y[0], foot = m.y[1], zc = sd * (z0 + z1) / 2, wz = z1 - z0, F = x - 0.006, o = { dir: '-x' };
+          const Z = ax === 0 && m.zF || m.z, Y = ax === 0 && m.yF || m.y, z0 = Z[0], z1 = Z[1], top = Y[0], foot = Y[1], zc = sd * (z0 + z1) / 2, wz = z1 - z0, F = x - 0.006, o = { dir: '-x' };
           // the flap: a slab th thick, its foot at f (the rally ones lower), across wd; a band on its back (v0..v1 up from its foot)
           const flap = (col, th, f, wd) => K.box(x, f, zc, th, top - f, wd || wz, 0, col, col, false);
           const band = (col, v0, v1, f, th) => K.rect(x - (th || 0.008) / 2 - 0.001, f + (v0 + v1) / 2, zc, wz - 0.012, v1 - v0, col, o);
