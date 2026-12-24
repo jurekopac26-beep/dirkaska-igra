@@ -256,7 +256,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const WH = [0.93, 0.93, 0.9], RED = [0.8, 0.12, 0.08], BLK = [0.04, 0.04, 0.045], BELT = [0.78, 0.1, 0.08], DZ = -0.3;
           // the floor's sheet, the heel plate under the pedals, the gearbox's hump and the shaft's tunnel; the firewall, the bulkhead
           // behind the seat with the shelf under the rear glass
-          face([[-1.02, 0.15, -0.925], [0.62, 0.15, -0.925], [0.62, 0.15, 0.925], [-1.02, 0.15, 0.925]], FLR, UP, IN);   // (out to the sills: no gap to the road with a door off)
+          face([[-1.02, 0.15, -0.975], [0.62, 0.15, -0.975], [0.62, 0.15, 0.975], [-1.02, 0.15, 0.975]], FLR, UP, IN);   // (out to the sills: no gap to the road with a door off)
           face([[0.14, 0.153, DZ - 0.2], [0.56, 0.153, DZ - 0.2], [0.56, 0.153, DZ + 0.2], [0.14, 0.153, DZ + 0.2]], ALU, UP, IN);
           bx(0.34, 0.15, 0, 0.56, 0.2, 0.3, 'btlr', FLR2, FLR, IN);
           bx(-0.48, 0.15, 0, 1.08, 0.12, 0.18, 'tlr', FLR2, FLR, IN);

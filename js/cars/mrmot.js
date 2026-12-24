@@ -77,7 +77,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block with its cabin, its engine bay round the boxer and its underbody, each of the faces one can see only: drawn once a door or the bonnet opens or a part is off, and from below on the garage's lift)
+      budget: { inner: 1420 }, budgetHi: { inner: 1770 },   // (20 over every car's 1400 / 1750 for the rear doors' cards, the user's decision 24. 12.; the inner block with its cabin, its engine bay round the boxer and its underbody, each of the faces one can see only: drawn once a door or the bonnet opens or a part is off, and from below on the garage's lift)
       body: {
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.17, 0.81, 0.27, 0.84, 0.74, 0.95, 0.01, 'b', 0.1],       // the tail's face (the end cap): the lamps, the plate in the bumper
@@ -377,8 +377,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const side = (x0, x1, y0, y1, z, col, d) => F([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, [0, 0, d], IN);                 // (its side, facing d)
           // (only the faces seen from the seats and through the open doors: the boxes' tops and sides, the dials flat discs)
           // the floor (narrower between the rear tubs), the toe board, the tunnel
-          top(-0.85, 0.62, 0.25, -0.78, 0.78, SH); top(-1.3, -0.85, 0.25, -0.6, 0.6, SH);
-          F([[0.62, 0.25, -0.78], [0.62, 0.25, 0.78], [0.82, 0.62, 0.78], [0.82, 0.62, -0.78]], SH, [-1, 0.5, 0], IN);
+          top(-0.85, 0.62, 0.25, -0.815, 0.815, SH); top(-1.3, -0.85, 0.25, -0.6, 0.6, SH);
+          F([[0.62, 0.25, -0.815], [0.62, 0.25, 0.815], [0.82, 0.62, 0.8], [0.82, 0.62, -0.8]], SH, [-1, 0.5, 0], IN);
           top(-0.85, 0.75, 0.38, -0.11, 0.11, SH); for (const s of [-1, 1]) side(-0.85, 0.75, 0.25, 0.38, s * 0.11, SH, s);
           // the dashboard under its top: a flocked shell across the car, a little higher in the middle
           { const prof = (z, h) => [[0.82, 0.885], [0.36, 0.775 + h], [0.335, 0.72], [0.4, 0.62]].map(([x, y]) => [x, y, z]), R = [prof(-0.79, 0), prof(-0.2, 0.04), prof(0.2, 0.04), prof(0.79, 0)];
@@ -450,8 +450,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the front doors' flat panels (each leaves with its door): the pocket, the red pull strap
           for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true, host: sd < 0 ? 'doorL' : 'doorR' };
             K.rect(0.3, 0.57, z, 0.94, 0.62, FL, oo); K.rect(0.42, 0.42, z - sd * 0.003, 0.42, 0.2, CF, oo); K.rect(0.02, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
-          // the rear doors' bare panels, the bulkhead behind the main hoop, the shelf under the rear glass
-          for (const sd of [-1, 1]) K.rect(-0.51, 0.57, sd * 0.8, 0.6, 0.62, FL, { dir: sd < 0 ? 'z' : '-z', inner: true });
+          // the rear doors' cards (the body's: these doors stay shut): the flat panel, a carbon plate low on it, the red pull strap; the
+          // bulkhead behind the main hoop, the shelf under the rear glass
+          for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true };
+            K.rect(-0.51, 0.57, z, 0.6, 0.62, FL, oo); K.rect(-0.5, 0.42, z - sd * 0.003, 0.4, 0.2, CF, oo); K.rect(-0.36, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
           K.rect(-1.3, 0.59, 0, 1.2, 0.68, SH, Object.assign({ dir: 'x' }, IN));
           F([[-1.3, 0.93, -0.76], [-1.3, 0.93, 0.76], [-1.62, 0.93, 0.74], [-1.62, 0.93, -0.74]], SH, UP, IN); }
         const CG = [0.78, 0.79, 0.82], cy = 1.3, xh = -0.75;
