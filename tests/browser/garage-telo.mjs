@@ -41,6 +41,8 @@ try {
       return !!(m && /^data:image\/png/.test(m.src) && t[id] && m.src === t[id][c]); }); });
   { const b = await btnPics(); T.check('the cars\' buttons: both pictures there at once, the page opened', b.every(Boolean), JSON.stringify(b)); }
   await page.waitForTimeout(800);
+  // (the guide comes 0.4 s after the first picture; that one alone takes some 4 s in software drawing: waited for, not a set time)
+  await page.waitForFunction(() => document.getElementById('g-guide').classList.contains('on'), null, { timeout: 60000 }).catch(() => {});
   // the guide on the first visit (a fresh profile): six steps, each a ring round what to tap and a bubble; done, it is not shown again
   {
     const g = await page.evaluate(async () => { const el = document.getElementById('g-guide'), out = { on: el.classList.contains('on'), steps: [] };
