@@ -58,6 +58,8 @@ Zgornje tri slike so še s stare osi. Po pravi osi: zemljevid (suho, dež), slik
 
 Pristanišče na zemljevidu je zdaj morje: obala okolice je vzeta iz igre (OSM), ne iz 10-metrske pokrovnosti tal (ESA WorldCover), ki je čolne in pomole štela za pozidano (`SEA_GAME` v `maketa-menija/orodja/wide_map.py`).
 
+Ko se odstrani `test: true`: `node tools/menu-lens.js` (oblika in ovinki proge za hitri seznam; dokler je zamrznjena, ju tabela ne sme imeti).
+
 Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 
 ![Suho](../slike/monaco/smeri-suho.webp)
