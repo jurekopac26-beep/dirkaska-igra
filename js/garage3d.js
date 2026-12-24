@@ -7401,10 +7401,12 @@ const Garage3D = (function () {
   // over the body as one more mesh (the body's material, a tap goes through). OLD_HIDE: the stock detail an option stands in for, by
   // element, boxes [x0, x1, y0, y1, |z|0, |z|1] in the body's metres: its triangles fold away on this car's own copy of the geometry
   const OLD_HIDE = {
-    rally: { krilo: [[-2.0, -1.3, 1.3, 1.75, 0, 1.05]], ogledala: [[0.5, 0.9, 0.78, 1.0, 0.9, 1.15]], stresna_zajemalka: [[-0.95, -0.3, 1.385, 1.6, 0, 0.3]], antena: [[-0.05, 0.15, 1.385, 2.2, 0.2, 0.4]] },
-    muscle: {},
-    ev: {},
+    rally: { krilo: [[-2.0, -1.3, 1.3, 1.75, 0, 1.05]], ogledala: [[0.5, 0.9, 0.78, 1.0, 0.9, 1.15]], stresna_zajemalka: [[-0.95, -0.3, 1.385, 1.6, 0, 0.3]], antena: [[-0.05, 0.15, 1.385, 2.2, 0.2, 0.4]],
+      lovilci_blata: [[0.6, 0.645, 0.16, 0.44, 0.7, 0.93], [-1.56, -1.52, 0.16, 0.44, 0.7, 0.93]], auspuh: [[-2.05, -1.94, 0.355, 0.445, 0.29, 0.43]] },   // (the stock flaps behind all four wheels, the two stock tail pipes)
+    muscle: { auspuh: [[-2.44, -2.1, 0.26, 0.36, 0.45, 0.67]] },   // (the four stock tail pipes)
+    ev: { zarometi: [[2.295, 2.335, 0.425, 0.493, 0.465, 0.775]] },   // (the stock dark lamp clusters under the light bar)
   };
+  const OLD_TAIL = { rally: ['zadnje_luci'] };   // (the stock tail lamps are a mesh of their own, v.tail: while an option stands in for them it shows the option's lit parts, Render.oldDeli's tail)
   function oldDeliFit(v, spec, wreck) {
     const M = spec.M, b = v.body, G0 = b && b.geometry;
     if (wreck || !M || M.kit || !M.def || !M.def.mounts || !spec.deli || !G0 || G0.index || typeof Render === 'undefined' || !Render.oldDeli) return null;
@@ -7414,6 +7416,7 @@ const Garage3D = (function () {
       for (let i = 0; i < pa.length / 3; i += 3) { const inB = (B) => { for (let j = i; j < i + 3; j++) { const x = pa[j * 3], y = pa[j * 3 + 1], z = Math.abs(pa[j * 3 + 2]); if (x < B[0] || x > B[1] || y < B[2] || y > B[3] || z < B[4] || z > B[5]) return false; } return true; };
         if (boxes.some(inB)) for (let j = i + 1; j < i + 3; j++) { pa[j * 3] = pa[i * 3]; pa[j * 3 + 1] = pa[i * 3 + 1]; pa[j * 3 + 2] = pa[i * 3 + 2]; } }
       G.attributes.position.needsUpdate = true; }
+    if (v.tail && (OLD_TAIL[M.id] || []).some(id => r.ids[id])) { if (r.tail) v.tail.geometry = r.tail; else v.tail.visible = false; } else if (r.tail) r.tail.dispose();
     const o = new THREE.Mesh(r.geo, b.material); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.loft = true; b.parent.add(o);
     v.oldDeli = { mesh: o, ids: r.ids }; return o;
   }

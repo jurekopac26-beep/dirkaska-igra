@@ -5,7 +5,7 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 **BURJA R7 na ravni KOLIBRIJA** (24. 12. 2026): 37 od 38 elementov (prej 0).
 
 - **Ni mogoče zdaj: `hauba`** (pokrov motorja). Lastni pokrov BURJE čaka odgovor uporabnika (naloga K84); do takrat mesta ni, ponujena pa sta `filter_zraka` in `turbo` v motornem prostoru.
-- Serijsko krilo, ogledali, strešna zajemalka in antena se ob vgradnji novega dela skrijejo (`OLD_HIDE`), da dela nista dva.
+- Serijsko krilo, ogledali, strešna zajemalka, antena, lovilci blata in izpušni cevi se ob vgradnji novega dela skrijejo (`OLD_HIDE`), da dela nista dva; serijski zadnji luči zamenja svetli del nove (`OLD_TAIL`, K150).
 
 Velja za vsa tri stara vozila (24. 12. 2026, biketraveler, K109):
 - Deli so narisani **samo v garaži** kot sloj nad staro karoserijo; v dirki jih stara karoserija še ne riše, številke delov pa veljajo (odprto vprašanje za uporabnika, #2098).

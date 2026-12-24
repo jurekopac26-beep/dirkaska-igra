@@ -6,6 +6,7 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 
 - **Ne more biti: `auspuh`, `filter_zraka`, `turbo`.** Električni avto nima izpušnih plinov ne sesalnega zraka motorja (enako JEŽEK in VIDRA). Namesto njih: `akumulator` (12-voltni za luči in krmilnike) in `cip` (krmilna enota pogona).
 - `hauba` riše `loftHoodFit` (sprednji prtljažnik, garaza/strela-samum-2312); sloj delov je ne podvaja.
+- K150: `vzmeti` in `amortizerji` ostanejo pod pokrovom (`top: 0.69`); `zamasek` je pred zadnjim kolesom; `soncni_pas` leži med stebričkoma kupole (`in`); temni serijski gruči zarometov se ob vgradnji `zarometi` skrijeta (`OLD_HIDE`).
 
 Velja za vsa tri stara vozila (24. 12. 2026, biketraveler, K109):
 - Deli so narisani **samo v garaži** kot sloj nad staro karoserijo; v dirki jih stara karoserija še ne riše, številke delov pa veljajo (odprto vprašanje za uporabnika, #2098).

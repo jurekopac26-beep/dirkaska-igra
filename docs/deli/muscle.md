@@ -5,6 +5,7 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 **VIHAR V8 na ravni KOLIBRIJA** (24. 12. 2026): 37 od 38 elementov (prej 0).
 
 - **Ni mogoče zdaj: `hauba`** (pokrov motorja). Lastni pokrov VIHARJA čaka odgovor uporabnika (naloga K85); do takrat mesta ni.
+- Serijski izpušni cevi se ob vgradnji `auspuh` skrijeta (`OLD_HIDE`, K150).
 - `zaluzije` ležijo nad serijskimi žaluzijami zadnjega stekla; serijske ostanejo (steklo pod njimi je del lupine).
 
 Velja za vsa tri stara vozila (24. 12. 2026, biketraveler, K109):

@@ -2372,7 +2372,7 @@ const Render = (function () {
   // (their def.mounts, js/core.js OLD_MOUNTS; docs/deli/rally.md, muscle.md, ev.md): the options are the kit's (DELI.build), built on a
   // stand-in look of the body's own sections (BODIES[M.body].secs, its axles where the old wheels stand) and only their triangles kept
   // (K.deli's tags, as deliMesh): one geometry to lay over the old body, the garage's (js/garage3d.js oldDeliFit). skip: elements drawn
-  // elsewhere (the bonnet: LOFT_HOOD). Returns { geo, ids: { id: [[a, b], ...] } } (vertex ranges per element), or null: nothing fitted
+  // elsewhere (the bonnet: LOFT_HOOD). Returns { geo, tail, ids: { id: [[a, b], ...] } } (vertex ranges per element), or null: nothing fitted
   function oldDeli(M, deli, color, skip) {
     if (typeof M === 'string') M = Core.MODELS.find(m => m.id === M);
     const B = M && !M.kit && BODIES[M.body], MO = M && M.def && M.def.mounts;
@@ -2396,9 +2396,11 @@ const Render = (function () {
     for (const at of ['position', 'normal', 'color']) { const A = g.attributes[at], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
       for (const [a, b] of keep) { arr.set(A.array.subarray(a * s, b * s), k); k += (b - a) * s; }
       out.setAttribute(at, new THREE.BufferAttribute(arr, s)); }
-    g.dispose(); if (r.tail) r.tail.dispose(); if (!N) { out.dispose(); return null; }
+    g.dispose(); if (!N) { if (r.tail) r.tail.dispose(); out.dispose(); return null; }
     out.computeBoundingSphere(); out.computeBoundingBox();
-    return { geo: out, ids, tris: N / 3 };
+    // (tail: the lit parts of the option's tail lamps, the stand-in's tail mesh, for the garage to show in place of the stock lamps; the caller's to dispose)
+    const tail = r.tail && ids.zadnje_luci && r.tail.attributes.position && r.tail.attributes.position.count ? r.tail : null; if (r.tail && !tail) r.tail.dispose();
+    return { geo: out, ids, tris: N / 3, tail };
   }
   // (tests, trying a look out) a look built on vehicle id's model as the build would (not cached, not registered: its status, the colour-
   // neutral geometry (the caller disposes it), the completed body, the triangles, the openings, the tubs); look null: the model's own; deli:
