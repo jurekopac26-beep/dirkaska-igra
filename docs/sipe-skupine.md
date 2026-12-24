@@ -149,7 +149,7 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | kuskus | `js/promet/kuskus.js` | P6 | W 0.29, R -0.96, DL 0.19, QL -0.43 |
 | kvezal | `js/promet/kvezal.js` | P6 | W 0.24, R -0.39, DL 0.14, QL -0.2 |
 | kvol | `js/promet/kvol.js` | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
-| labod | `js/promet/labod.js` | P6 | W 0.45, R -0.98, DL 0.14, QL 0.37 |
+| labod | `js/promet/labod.js` | P4 | W 0.45, R -0.98, DL 0.14 |
 | lama | `js/promet/lama.js` | P6 | W 0.3, R -0.94, DL 0.09, QL -0.45 |
 | lamantin | `js/promet/lamantin.js` | P6 | W 0.51, R -1, DL 0.49, QL -0.33 |
 | langur | `js/promet/langur.js` | P6E | W 0.24, R -0.67, DL 0.13, EL -0.21 |
@@ -249,4 +249,4 @@ Predloge (šipe po karoseriji, kot jih reže izrisovalnik; `node tools/trki/sipe
 | zuber | `js/promet/zuber.js` | P6 | W 0.23, R -0.93, DL 0.1, QL -0.4 |
 | zvizgac | `js/promet/zvizgac.js` | P6 | W 0.31, R -0.96, DL 0.05, QL -0.52 |
 
-Po predlogah: P0 3, P1 2, P4 13, P6 126, P6E 20, P8 41, S4 7.
+Po predlogah: P0 3, P1 2, P4 14, P6 125, P6E 20, P8 41, S4 7.

@@ -20,7 +20,7 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | kuskus | 6 | P6 | W 0.29, R -0.96, DL 0.19, QL -0.43 |
 | kvezal | 6 | P6 | W 0.24, R -0.39, DL 0.14, QL -0.2 |
 | kvol | 6 | P6 | W 0.23, R -0.94, DL 0.1, QL -0.4 |
-| labod | 6 | P6 | W 0.45, R -0.98, DL 0.14, QL 0.37 |
+| labod | 4 | P4 | W 0.45, R -0.98, DL 0.14 |
 | lama | 6 | P6 | W 0.3, R -0.94, DL 0.09, QL -0.45 |
 | lamantin | 6 | P6 | W 0.51, R -1, DL 0.49, QL -0.33 |
 | langur | 6 | P6E | W 0.24, R -0.67, DL 0.13, EL -0.21 |
@@ -120,4 +120,4 @@ Predloge: P8 = W R DL DR QL QR EL ER; P6 = W R DL DR QL QR; P6E = W R DL DR EL E
 | zuber | 6 | P6 | W 0.23, R -0.93, DL 0.1, QL -0.4 |
 | zvizgac | 6 | P6 | W 0.31, R -0.96, DL 0.05, QL -0.52 |
 
-Po predlogah: P4 9, P6 64, P6E 12, P8 21.
+Po predlogah: P4 10, P6 63, P6E 12, P8 21.

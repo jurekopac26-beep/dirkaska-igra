@@ -14,7 +14,7 @@ Skupne lupine prometa (`rdBusGeo`, `rdTruckGeo`, `rdBoxTruckGeo`; seznami `PM_GE
 
 ## Vsa vozila (merjeno)
 
-Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odmik: največja razlika med lx in težiščem stekla (prazno: do 0,04; »–«: ta šipa v meritvi nima svojega stekla). Orodje: `node tools/trki/sipe-seznam.mjs --meri`, nato `--tabela`.
+Vozil: 264, šip: 1547. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odmik: največja razlika med lx in težiščem stekla (prazno: do 0,04; »–«: ta šipa v meritvi nima svojega stekla). Orodje: `node tools/trki/sipe-seznam.mjs --meri`, nato `--tabela`.
 
 | Vozilo | Ime | Šip | Šipe in mesta | Odmik |
 |---|---|---|---|---|
@@ -180,7 +180,7 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | koala | KOALA | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
 | koati | KOATI | 8 | W 0.25, R -0.94, DL 0.12, DR 0.12, QL -0.56, QR -0.56, EL -0.25, ER -0.25 |  |
 | kojot | KOJOT | 6 | W 0.27, R -0.39, DL 0.14, DR 0.14, QL -0.2, QR -0.2 |  |
-| korsak | KORSAK | 6 | W 0.8, R 0.08, DL 0.49, DR 0.49, QL 0.13, QR 0.13 |  |
+| korsak | KORSAK | 4 | W 0.8, R 0.08, DL 0.49, DR 0.49 |  |
 | krt | KRT | 6 | W 0.25, R -0.9, DL 0.1, DR 0.1, QL -0.38, QR -0.38 |  |
 | kudu | KUDU | 6 | W 0.28, R -0.94, DL 0.15, DR 0.15, QL -0.46, QR -0.46 |  |
 | kukabura | KUKABURA | 8 | W 0.29, R -1, DL 0.13, DR 0.13, QL -0.8, QR -0.8, EL -0.25, ER -0.25 |  |
@@ -188,7 +188,7 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | kuskus | KUSKUS | 6 | W 0.29, R -0.96, DL 0.19, DR 0.19, QL -0.43, QR -0.43 |  |
 | kvezal | KVEZAL | 6 | W 0.24, R -0.39, DL 0.14, DR 0.14, QL -0.2, QR -0.2 |  |
 | kvol | KVOL | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
-| labod | LABOD | 6 | W 0.45, R -0.98, DL 0.14, DR 0.14, QL 0.37, QR 0.37 |  |
+| labod | LABOD | 4 | W 0.45, R -0.98, DL 0.14, DR 0.14 |  |
 | lama | LAMA | 6 | W 0.3, R -0.94, DL 0.09, DR 0.09, QL -0.45, QR -0.45 |  |
 | lamantin | LAMANTIN | 6 | W 0.51, R -1, DL 0.49, DR 0.49, QL -0.33, QR -0.33 | R 0.06 |
 | langur | LANGUR | 6 | W 0.24, R -0.67, DL 0.13, DR 0.13, EL -0.21, ER -0.21 |  |
@@ -213,11 +213,11 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | mroz | MROŽ | 6 | W 0.45, R -0.98, DL 0.14, DR 0.14, QL 0.37, QR 0.37 |  |
 | muflon | MUFLON | 6 | W 0.29, R -0.94, DL 0.12, DR 0.12, QL -0.44, QR -0.44 |  |
 | mungo | MUNGO | 6 | W 0.28, R -0.92, DL 0.11, DR 0.11, QL -0.45, QR -0.45 |  |
-| muntzak | MUNTŽAK | 8 | W 0.29, R -0.7, DL 0.13, DR 0.13, QL -0.52, QR -0.52, EL -0.26, ER -0.26 |  |
+| muntzak | MUNTŽAK | 6 | W 0.29, R -0.7, DL 0.13, DR 0.13, EL -0.26, ER -0.26 |  |
 | nandu | NANDU | 8 | W 0.28, R -0.92, DL 0.08, DR 0.08, QL -0.53, QR -0.53, EL -0.39, ER -0.39 |  |
 | nilgaj | NILGAJ | 6 | W 0.24, R -0.63, DL 0.13, DR 0.13, EL -0.21, ER -0.21 |  |
-| njala | NJALA | 8 | W 0.3, R -0.62, DL 0.08, DR 0.08, QL -0.15, QR -0.15, EL -0.33, ER -0.33 |  |
-| nosan | NOSAN | 6 | W 0.79, R 0.19, DL 0.52, DR 0.52, QL 0.23, QR 0.23 |  |
+| njala | NJALA | 6 | W 0.3, R -0.62, DL 0.08, DR 0.08, EL -0.33, ER -0.33 |  |
+| nosan | NOSAN | 4 | W 0.79, R 0.19, DL 0.52, DR 0.52 |  |
 | nosorog | NOSOROG | 6 | W 0.26, R -0.39, DL 0.14, DR 0.14, QL -0.2, QR -0.2 |  |
 | numbat | NUMBAT | 6 | W 0.26, R -0.39, DL 0.14, DR 0.14, QL -0.2, QR -0.2 |  |
 | ocelot | OCELOT | 6 | W 0.23, R -0.94, DL 0.07, DR 0.07, QL -0.45, QR -0.45 |  |
@@ -228,7 +228,7 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | orka | ORKA | 6 | W 0.23, R -0.95, DL 0.07, DR 0.07, QL -0.45, QR -0.45 |  |
 | orongo | ORONGO | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
 | papiga | PAPIGA | 6 | W 0.3, R -0.96, DL 0.16, DR 0.16, QL -0.41, QR -0.41 |  |
-| pasavec | PASAVEC | 6 | W 0.32, R -0.19, DL 0.1, DR 0.1, QL -0.16, QR -0.16 |  |
+| pasavec | PASAVEC | 4 | W 0.32, R -0.19, DL 0.1, DR 0.1 |  |
 | pavian | PAVIAN | 8 | W 0.32, R -0.93, DL 0.09, DR 0.09, QL -0.59, QR -0.59, EL -0.35, ER -0.35 |  |
 | pekari | PEKARI | 4 | W 0.3, R -0.09, DL 0.13, DR 0.13 |  |
 | pizmovka | PIŽMOVKA | 6 | W 0.23, R -0.94, DL 0.07, DR 0.07, QL -0.45, QR -0.45 |  |
@@ -248,7 +248,7 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | skunk | SKUNK | 6 | W 0.23, R -0.6, DL 0.07, DR 0.07, QL -0.29, QR -0.29 |  |
 | slon | SLON | 6 | W 0.29, R -0.94, DL 0.15, DR 0.15, QL -0.46, QR -0.46 |  |
 | sobolj | SOBOLJ | 8 | W 0.23, R -0.96, DL 0.12, DR 0.12, QL -0.64, QR -0.64, EL -0.25, ER -0.25 |  |
-| sova | SOVA | 6 | W 0.45, R -0.98, DL 0.13, DR 0.13, QL -0.1, QR -0.1 |  |
+| sova | SOVA | 4 | W 0.45, R -0.98, DL 0.13, DR 0.13 |  |
 | sraka | SRAKA | 6 | W 0.23, R -0.95, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
 | srna | SRNA | 6 | W 0.23, R -0.92, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
 | storklja | ŠTORKLJA | 8 | W 0.31, R -0.94, DL 0.12, DR 0.12, QL -0.63, QR -0.63, EL -0.35, ER -0.35 |  |
@@ -257,13 +257,13 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | svizec | SVIZEC | 8 | W 0.32, R -0.94, DL 0.13, DR 0.13, QL -0.51, QR -0.51, EL -0.37, ER -0.37 |  |
 | tajpan | TAJPAN | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
 | takin | TAKIN | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
-| tanuki | TANUKI | 6 | W 0.79, R 0.19, DL 0.52, DR 0.52, QL 0.33, QR 0.33 |  |
+| tanuki | TANUKI | 4 | W 0.79, R 0.19, DL 0.52, DR 0.52 |  |
 | tapir | TAPIR | 6 | W 0.29, R -0.94, DL 0.12, DR 0.12, QL -0.45, QR -0.45 |  |
 | tekunica | TEKUNICA | 6 | W 0.3, R -0.96, DL 0.16, DR 0.16, QL -0.41, QR -0.41 |  |
 | tetrev | TETREV | 6 | W 0.21, R -0.86, DL -0.02, DR -0.02, QL -0.48, QR -0.48 |  |
 | tinamu | TINAMU | 8 | W 0.25, R -0.94, DL 0.12, DR 0.12, QL -0.62, QR -0.62, EL -0.25, ER -0.25 |  |
 | tjulenj | TJULENJ | 6 | W 0.24, R -0.67, DL 0.13, DR 0.13, EL -0.21, ER -0.21 |  |
-| topi | TOPI | 8 | W 0.29, R -0.62, DL 0.08, DR 0.08, QL -0.15, QR -0.15, EL -0.34, ER -0.34 |  |
+| topi | TOPI | 6 | W 0.29, R -0.62, DL 0.08, DR 0.08, EL -0.34, ER -0.34 |  |
 | tukan | TUKAN | 8 | W 0.27, R -0.94, DL 0.14, DR 0.14, QL -0.62, QR -0.62, EL -0.26, ER -0.26 |  |
 | tupaja | TUPAJA | 6 | W 0.28, R -0.59, DL 0.14, DR 0.14, EL -0.19, ER -0.19 |  |
 | valabi | VALABI | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
@@ -271,7 +271,7 @@ Vozil: 264, šip: 1567. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | veverica | VEVERICA | 6 | W 0.25, R -0.9, DL 0.1, DR 0.1, QL -0.38, QR -0.38 |  |
 | vihuhol | VIHUHOL | 8 | W 0.25, R -0.92, DL 0.12, DR 0.12, QL -0.51, QR -0.51, EL -0.22, ER -0.22 |  |
 | vikunja | VIKUNJA | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
-| vilorog | VILOROG | 6 | W 0.26, R -0.16, DL 0.07, DR 0.07, QL -0.15, QR -0.15 |  |
+| vilorog | VILOROG | 4 | W 0.26, R -0.16, DL 0.07, DR 0.07 |  |
 | volk | VOLK | 6 | W 0.24, R -0.63, DL 0.13, DR 0.13, EL -0.21, ER -0.21 |  |
 | vombat | VOMBAT | 6 | W 0.23, R -0.94, DL 0.1, DR 0.1, QL -0.4, QR -0.4 |  |
 | vrabec | VRABEC | 6 | W 0.36, R -0.95, DL 0.13, DR 0.13, QL -0.34, QR -0.34 |  |
