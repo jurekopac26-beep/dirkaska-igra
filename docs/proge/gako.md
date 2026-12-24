@@ -11,3 +11,4 @@ Makadam iz rdeče zemlje (laterit) v Bugeseri na jugovzhodu Ruande: s štarta ob
 - **Medalje (vožnja proti uri):** suho 216 / 227 / 244 s, dež 266 / 279 / 301 s, zima 444 / 466 / 501 s (serijski reli avto na avtopilotu × 1,01 / 1,06 / 1,14).
 - **Približki:** enotna dirkalna širina, nasip namesto pravih jarkov, razporeditev njiv, dreves in grmovja, stebri daljnovoda samo do ~900 m od ceste.
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
+- **Golden (24. 12.):** `golden` in `races` sta na veji te proge rdeča iz dveh razlogov: (1) zaporedna številka proge v seznamu določa avto v postavitvi `car` (samo ta postavitev), z vključenim `main` pa se je številka spremenila; (2) spremembe `js/core.js` na `main` (#2140, #2268; verjetno, ni dokazano). Fizika vožnje na veji ni spremenjena; referenco osveži Združevanje.

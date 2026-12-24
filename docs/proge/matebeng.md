@@ -13,3 +13,4 @@ Ozka kamnita makadamska cesta čez prelaz Matebeng v gorovju Maloti na vzhodu Le
 - **Imena na zaslonu:** samo zemljepisna in opisna (Khoiting Likotase, Spodnje serpentine, Brod Matebenga, Zahodni serpentini, Lekhalo la Matebeng, Vzhodni serpentini).
 - **Približki:** dirkalna širina, ograja in nasip po samodejno najdeni strani doline (ne po pravih robovih), razporeditev trave, grmičevja in skal, oblika oddajnika in koče.
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0); glej `README.md`, »Zasluge«.
+- **Golden (24. 12.):** `golden` in `races` sta na veji te proge rdeča iz dveh razlogov: (1) zaporedna številka proge v seznamu določa avto v postavitvi `car` (samo ta postavitev), z vključenim `main` pa se je številka spremenila; (2) spremembe `js/core.js` na `main` (#2140, #2268; verjetno, ni dokazano). Fizika vožnje na veji ni spremenjena; referenco osveži Združevanje.

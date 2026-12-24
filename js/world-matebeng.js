@@ -293,10 +293,15 @@
     }
 
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
-    const vergeO = [(i) => T.wAt(i), (i, side) => cap(i, side, T.wAt(i) + 0.7), ...[0, 1, 2].map((k) => (i, side) => cap(i, side, vergeE(k, i, side)))], vergeLn = vergeO.map(along);
+    const vergeO = [(i) => T.wAt(i), (i, side) => cap(i, side, T.wAt(i) + 0.7), shelfO, ...[1, 2].map((k) => (i, side) => cap(i, side, vergeE(k, i, side)))], vergeLn = vergeO.map(along);
     function vergeE(k, i, side) { const w = T.wAt(i), bar = barAt(i, side); return k === 0 ? Math.max(w + 1.1, bar - 0.5) : bar + (k === 1 ? 2.6 : 4.2); }
+    /* where the ground at the end of a short cross-section (lim) lies lower than the road, the verge stays level right up to the barrier and
+       falls behind it (steep: true); from row to row alike, so no gaps open in the bank at a hairpin's inner side */
+    function steep(i, side) { const l = lim[side > 0 ? 1 : 0][i], q = side * l; return l - (railAt(i, side) ? 0.2 : 0.8) < vergeE(0, i, side) && nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i] < -0.6; }
+    function shelfO(i, side) { return steep(i, side) ? cap(i, side, Math.max(T.wAt(i) + 0.8, lim[side > 0 ? 1 : 0][i] - (railAt(i, side) ? 0.2 : 0.8))) : cap(i, side, vergeE(0, i, side)); }
     const vergeRow = (i, side) => vergeLn.map((ln, k) => {   // (the row's points)
       if (k < 2) return on(ln, i, side, () => (k ? -0.05 : 0));
+      if (k === 2 && steep(ln[side > 0 ? 1 : 0].at[i], side)) return on(ln, i, side, () => -0.1);
       const l = ln[side > 0 ? 1 : 0], j = l.at[i], e = vergeE(k - 2, j, side), o = cap(j, side, e), lH = limH[side > 0 ? 1 : 0][j], g = nrGround(l.x[i], l.z[i]) + 0.06 - T.hy[j];
       return [l.x[i], T.hy[j] + (o < e ? (lH < -0.4 ? Math.min(g, lH - 0.1) : Math.min(g, Math.max(0, o - T.wAt(j)) * 1.6 - 0.05)) : Math.max([-0.1, -0.25, -0.45][k - 2], g)), l.z[i]];   // (the upper leg's ends in a face down to the lower road)
     });

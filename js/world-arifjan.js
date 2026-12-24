@@ -14,7 +14,8 @@
    - the car parks and the paddock (def.sk.park) grey in the ground's colours, the buildings (def.sk.bld), the race control with its
      glazed upper floor (def.sk.rc) and the grandstand building behind the pits (def.sk.gs: its tiers facing the track, a canopy over
      them; no crowd in it), the complex's fence (def.sk.fence), the flags of Kuwait, and the far desert and the sea (def.far).
-   Only place names on its boards (no names of the circuit, its people, races or sponsors).
+   Only place names on its own banners and the gantry (no names of the circuit, its people or races); on the concrete walls the boards of
+   the shared builder: the game's own invented brands (tex.sponsors, js/tex.js), no real ones.
    ========================================================================= */
 (function () {
   'use strict';
