@@ -6,7 +6,7 @@
 // And where a track has the ground a falling car lands on (def.floor: Killar), it is the ground drawn there.
 // And where a track has drops (def.drops) but no such ground, the drawn ground falls away at least as fast as a car over the edge (Tapini had them by a level verge).
 // Chapman's Peak's hills behind the barrier line (def.hills) as its terrain gives them (tools/chapman-hribi.mjs); Sa Calobra's where no wall is
-// drawn (tools/sacalobra-hribi.mjs: every stretch without a rail or wall a hill, none at a wall).
+// drawn (tools/sacalobra-hribi.mjs: every stretch without a rail or wall a hill, none at a wall); Livorno's (tools/livorno-hribi.mjs: no rail on a hill).
 //   node tests/browser/world.test.mjs            check
 //   node tests/browser/world.test.mjs --update   write new reference values (only after an intended change!)
 //   WORLD_ONLY=medvode,spa node tests/browser/world.test.mjs [--update]   only these tracks (--update: the others' values kept)
@@ -15,6 +15,7 @@
 import { serve, launch, openGame, startTrack, trackIds, checker, pwNote } from './lib.mjs';
 import { DL as HILL_DL, probe as hillProbe, hills, line as hillsLine, fileLine as hillsFile } from '../../tools/chapman-hribi.mjs';
 import { probe as saProbe, fileLine as saFile } from '../../tools/sacalobra-hribi.mjs';
+import { probe as livProbe, joined as livJoined, fileLine as livFile } from '../../tools/livorno-hribi.mjs';
 import G from '../lib/golden.js';
 
 const update = process.argv.includes('--update');
@@ -37,6 +38,10 @@ try {
         for (const si of [0, 1]) for (let i = e; i < T.N - e; i++) { const h = T.hill.on[si][i]; if (h && P.rail[si][i]) both++; if (!h && !P.skip(i, si ? 1 : -1)) none++; }
         return { both, none }; });
       T.check('sacalobra: no hill at a drawn wall, no invisible wall where none is drawn (but the closed ends, the knot\'s arch)', r.both === 0 && r.none <= 40, `${r.both} samples of a hill at a wall, ${r.none} without a wall or hill`); }
+    if (id === 'livorno' && !update) { const h = livJoined(await page.evaluate(livProbe, HILL_DL)), have = livFile();   // (Livorno: no rail where the ground behind it is a hill, the user's answer of 24. 12. 2026)
+      T.check('livorno: def.hills as its terrain gives them (else node tools/livorno-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
+      const r = await page.evaluate(() => { const T = window.__game.race.track, B = Render.world.barKind; let on = 0, rail = 0; for (const si of [0, 1]) for (let i = 0; i < T.N; i++) if (T.hill.on[si][i]) { on++; if (B(i, si ? 1 : -1) >= 0) rail++; } return { on, rail }; });
+      T.check('livorno: no rail drawn on a hill', r.on > 0 && r.rail === 0, `${r.rail} of ${r.on} samples`); }
     if (id === 'chapman' && !update) { const h = hills(await page.evaluate(hillProbe, HILL_DL)), have = hillsFile();   // (Chapman's Peak's hills behind the barrier line, def.hills: as its terrain gives them now)
       T.check('chapman: def.hills as its terrain gives them (else node tools/chapman-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
       const nc = await page.evaluate(() => { const T = window.__game.race.track, H = T.hill; let worst = 99, n = 0;   // (the rockfall nets the world built: the cars' soft limit short of each, its posts 0.3 m nearer the road)
