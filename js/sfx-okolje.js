@@ -48,7 +48,8 @@
   // road, docs/proge/silkeborg-raziskava.md)
   const HEATH = new Set(['silkeborg']);
   // (Kildare: the grazed grassland round the circuit, ESA WorldCover 2021, the class most of its open land is in; skylarks across the grassland of the
-  // same county: Kildare County Council, The Curragh Plains Conservation Management Plan, 2024; docs/proge/kildare.md; a line of its own)
+  // same county: Kildare County Council, The Curragh Plains Conservation Management Plan, 2024, read only in a search summary, not the plan itself;
+  // docs/proge/kildare.md; a line of its own)
   HEATH.add('kildare');
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
