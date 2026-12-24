@@ -237,7 +237,7 @@ function drive(K, tid, secs) {
   check('the traffic\'s bus and trucks, small knocks alone: every pane out before the wreck', !sm.length, few(sm));
 }
 
-// 4. K132 (#2098): the sports group, each vehicle's panes as its body has them (the renderer's glass, counted in the game: the windscreen,
+// 5. K132 (#2098): the sports group, each vehicle's panes as its body has them (the renderer's glass, counted in the game: the windscreen,
 // the rear glass, a side's door window and the one behind it; the GAD a roadster with its windscreen alone, the BLISK's and the
 // STRELICA's aero screens in three pieces; the SRŠEN and the HUDOURNIK have no glass and no list), and the order they go in by the blow's side
 {
