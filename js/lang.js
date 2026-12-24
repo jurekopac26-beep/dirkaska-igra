@@ -482,8 +482,7 @@
     ...P('silkeborg'),
     ...P('kagerod'),
     ...P('sosnova'),
-    'Trafalgarski trg': 'Trafalgar Square', 'Proti reki': 'Down to the River', 'Nabrežje Temze': 'Thames Embankment', 'Westminstrski most': 'Westminster Bridge',
-    'Urni stolp': 'Clock Tower', 'Parlamentarni trg': 'Parliament Square',   // (London: Whitehall stays as it is)
+    ...P('london'),
     ...P('pembrey'),
     ...P('kildare'),
     ...P('izoard'),

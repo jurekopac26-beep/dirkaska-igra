@@ -17,6 +17,8 @@
 #                  "water": 100, "rail": 200, "roads": 60, "grid": 150, "lamps": 30}
 #        driveExtra (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["pedestrian"]: ulica brez avtov, ki je na dirki zaprta)
 #        drive     (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["track"] za zadnji makadamski del do znamenitosti)
+#        links     (neobvezno) kratke povezave med vozlišči OSM, ki jih OSM nima povezanih (npr. pešterasa trga do ceste, na dirki zaprta):
+#                  [[id vozlišča, id vozlišča, ime], ...]; v poti štejejo kot pot highway=pedestrian z id-jem "link<n>"
 #        osmStep   (neobvezno) velikost kosov OSM v stopinjah [dlat, dlon], privzeto [0.03, 0.025] (API: največ 50.000 točk na zahtevo)
 #        name      (za korak lang) ime proge »Kraj, Država« (glava js/lang/<id>.js)
 #        en        (za korak lang) angleščina besedil na HUD: {"oznaka kraja": "English", "Do cilja": "To the finish", ...}
@@ -132,6 +134,9 @@ def step_route(raw):
     """-> RAW/<id>-route.json: the OSM nodes in driving order [id, lat, lon], the runs of ways passed [way, name (only C.prefer's), highway,
     from, to, tags], the length. One-way streets count both ways (a race closes the roads); a road of C.prefer counts as 4 times shorter."""
     osm = os.path.join(raw, C['id'] + '-osm.json'); D = json.load(open(osm)); N, W = D['nodes'], D['ways']
+    for i, (a, b, nm) in enumerate(C.get('links', [])):   # (connectors OSM lacks: see links above)
+        if str(a) not in N or str(b) not in N: raise SystemExit('route: link %d: node not in the box' % i)
+        W['link%d' % i] = [[str(a), str(b)], {'highway': 'pedestrian', 'name': nm}]; C['allowWays'].add('link%d' % i)
     G, byname = {}, {}
     for wid, (refs, t) in W.items():
         if (t.get('highway') not in DRIVE | set(C.get('drive', [])) and t.get('highway') not in C.get('driveExtra', ()) and wid not in C['allowWays']) or t.get('area') == 'yes': continue
