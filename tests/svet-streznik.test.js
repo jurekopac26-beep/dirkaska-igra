@@ -457,9 +457,9 @@ const MEJE = {
   check('cleanName enak', imena2.every(x => Lestvica.cleanName(x) === O.cleanName(x)), imena2.map(x => JSON.stringify([Lestvica.cleanName(x), O.cleanName(x)])).join(' '));
   check('idOf enak', (await Lestvica.idOf(A.pub)) === A.id);
 
-  // 16. the bounds tool's file is valid for the server (Tapini, Papua Nova Gvineja)
-  const M = MJ.meje({ proge: ['tapini'], jedro: 'abc1234', C: loadCore() });
-  check('meje orodja veljavne za strežnik', PR.veljavneMeje(M) && Object.keys(M.kljuci).some(k => k.startsWith('tapini')), Object.keys(M.kljuci).join(','));
+  // 16. the bounds tool's file is valid for the server (Harju, Finska)
+  const M = MJ.meje({ proge: ['harju'], jedro: 'abc1234', C: loadCore() });
+  check('meje orodja veljavne za strežnik', PR.veljavneMeje(M) && Object.keys(M.kljuci).some(k => k.startsWith('harju')), Object.keys(M.kljuci).join(','));
 
   console.log(`${bad ? 'FAIL' : 'OK'} svet-streznik: ${n - bad}/${n}`);
   process.exit(bad ? 1 : 0);

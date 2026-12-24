@@ -15,7 +15,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Suzuka, Japonska](docs/proge/suzuka.md)
 - [Los Caracoles, Čile](docs/proge/caracoles.md)
 - [Katu-Jaryk, Rusija](docs/proge/katu.md)
-- [Harju, Finska](docs/proge/harju.md) (resnična pot; od 22. 12. 2026 testna, se ne posodablja več)
+- [Harju, Finska](docs/proge/harju.md)
 - [Bathurst, Avstralija](docs/proge/bathurst.md)
 - [Aguascalientes, Mehika](docs/proge/aguascalientes.md)
 - [Chapman's Peak, Južna Afrika](docs/proge/chapman.md)
