@@ -26,10 +26,11 @@ try {
   await page.addInitScript(() => { const N = window.__n = { link: 0, read: 0, ray: 0 };
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) { if (!C) continue; const P = C.prototype, l = P.linkProgram, r = P.readPixels;
       P.linkProgram = function (...a) { N.link++; return l.apply(this, a); }; P.readPixels = function (...a) { N.read++; return r.apply(this, a); }; } });
+  // (the guide of the first visit seen: it comes 0.4 s after the page is ready and would lie over the car, the taps caught by it)
+  await page.addInitScript(() => { try { if (!localStorage.getItem('apex-garage')) localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'kolibri', lang: 'sl', sound: true, guide: 1, flag: '' })); } catch (_) { } });
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-  await page.evaluate(() => { const el = document.getElementById('g-guide'); for (let i = 0; i < 8 && el && el.classList.contains('on'); i++) el.querySelector('[data-guide]').click();
-    for (const n of ['intersectObject', 'intersectObjects']) { const o = THREE.Raycaster.prototype[n]; THREE.Raycaster.prototype[n] = function (...a) { __n.ray++; return o.apply(this, a); }; } });
+  await page.evaluate(() => { for (const n of ['intersectObject', 'intersectObjects']) { const o = THREE.Raycaster.prototype[n]; THREE.Raycaster.prototype[n] = function (...a) { __n.ray++; return o.apply(this, a); }; } });
   const frames = (n) => page.evaluate((n) => new Promise(res => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : res()); f(); }), n);
   const still = () => page.waitForFunction(() => !Garage3D.busy && !__garage.partPics.q && Garage3D._dbg.stats.shadow === 0, null, { timeout: 120000 });
   await page.evaluate(() => { const g = __garage; g.S.money = 5e7; g.pickCar('kolibri'); g.S.cars.kolibri.own = true; });
@@ -61,6 +62,12 @@ try {
     const b = await page.evaluate(() => ({ yaw: Garage3D._dbg.user.yaw, link: __n.link, ray: __n.ray }));
     await page.mouse.move(bx[0] + 121, bx[1]); await page.waitForTimeout(400); await page.mouse.up();
     T.check('turning the car: it turns, no ray cast, no shadow pass, no program made', turning && Math.abs(b.yaw - a.yaw) > 0.05 && b.ray === a.ray && b.link === a.link && sh === 0, JSON.stringify({ a, b, sh, turning })); }
+  // a finger's tap on the car itself (the door, the lamp), not only the page's own functions: its menu opens, a turn just before it or not
+  { await frames(4); await still(); const r = {};
+    for (const [nm, key] of [['door', 'car:door'], ['lamp', 'zarometi']]) {
+      const at = await page.evaluate((key) => { const b = document.getElementById('g-gl').getBoundingClientRect(); for (let y = 270; y < 440; y += 8) for (let x = 40; x < 380; x += 8) { const hit = (dx, dy) => { const h = Garage3D.pick(x + dx, y + dy); return h && (h.key === key || h.el === key); }; if (hit(0, 0) && hit(6, 0) && hit(-6, 0)) return [b.left + x, b.top + y]; } return null; }, key);
+      if (at) await page.mouse.click(at[0], at[1]); await frames(3); r[nm] = await page.evaluate(() => (__garage.menu || {}).el || null); await page.evaluate(() => __garage.closeMenu()); await frames(4); await still(); }
+    T.check('a finger\'s tap on the car: the door opens the doors\' menu, a head lamp the lamps\'', r.door === 'vrata' && r.lamp === 'zarometi', JSON.stringify(r)); }
   // the car changed just before the turn: the hologram's and the maquettes' cars wait for the turn's end too
   { const r = await page.evaluate(() => new Promise(res => { const g = __garage, u = Garage3D._dbg.user; g.openMenu({ el: 'gume', key: null, car: true });
       const m = g.menu, of = () => Garage3D.carKey(Garage3D.cur.spec), k0 = of(); g.tile(m.sel ? m.sel[0] : 0, ((m.sel ? m.sel[1] : 0) + 3) % 4);
