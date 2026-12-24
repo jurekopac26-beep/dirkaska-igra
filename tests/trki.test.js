@@ -844,6 +844,59 @@ for (const tid of ['spa', 'bathurst']) {
       : `the rivals' first knock at step ${A.knock} (cv 6: ${B.knock}); the rubber sums first differ at step ${dM}${dM ? ` (${A.d[dM - 1]} / ${B.d[dM - 1]})` : ''}; the player first differs at step ${dB}${dB ? ` (${which(A.L[dB - 1], B.L[dB - 1])})` : ''}, to the end of the run by at most ${mp.toExponential(1)} m, ${mv.toExponential(1)} m/s and ${mw.toExponential(1)} of its grip; with the cv 1 race's sum the same over ${n} steps (${f(A.dist, 0)} m)`);
 }
 
+// ---- the source of the strongest knock of a step (fxK, Core fxSrc: the marks' paint, js/render.js xSrcCar) ----
+// Two cars knock a third in the same step, one from behind (9 m/s closing), one into its flank (2 m/s): the third's fxK is the stronger one's
+// paint in either order (its contact point is the last knock's, as before); each of the two has the third's; bookkeeping only: the
+// speeds after the knocks are the same to the bit with the paints swapped
+{
+  const two = (tx, strongFirst, swap) => test(tx, () => { const P = HC.mkCar('rally', { v: 0 }), A = HC.mkCar('rally', { v: 32 }), B = HC.mkCar('rally', { v: 14 });
+    P.color = 0x101010; A.color = swap ? 0x2040c0 : 0xc02020; B.color = swap ? 0xc02020 : 0x2040c0;
+    P.place(0, 0, 0); A.place(-(P.m.len - 0.02), 0, 0); A.vx = 9; B.place(0, P.m.wid * 0.5 + P.m.len * 0.5 - 0.02, -Math.PI / 2); B.vz = -2;
+    for (const c of [P, A, B]) { c.fxCar = 0; C.fxKOf(c, true); }
+    if (strongFirst) { C.carCollide(A, P); C.carCollide(B, P); } else { C.carCollide(B, P); C.carCollide(A, P); }
+    const last = strongFirst ? B : A;
+    return { k: C.fxKOf(P), fx: P.fxCar, a: C.fxKOf(A), b: C.fxKOf(B), plain: [P, A, B].every(c => !('fxK' in c)), A: A.color, B: B.color, pt: P.contactX === last.contactX && P.contactZ === last.contactZ, s: [P, A, B].map(c => [c.x, c.z, c.h, c.vx, c.vz, c.w].join()).join(';') }; });
+  for (const [nm, tx] of [['Simulacija', SIM], ['Realistična', REAL], ['Stara', { cv: 5 }]]) {
+    const r = [two(tx, true), two(tx, false)], s = [two(tx, true, true), two(tx, false, true)];
+    ok(`${nm}: two cars knock a third in one step: its fxK is the stronger one's paint in either order (the contact point the last knock's), theirs the third's; kept beside the car (no new field in a race's recorded state); the speeds the same whatever the paints`,
+      r.every(o => o.plain && o.fx > 3 && o.k === o.A && o.a === 0x101010 && o.b === 0x101010 && o.pt) && s.every(o => o.k === o.A) && r[0].s === s[0].s && r[1].s === s[1].s,
+      `strong first: fxK ${r[0].k && r[0].k.toString(16)}, fxCar ${r[0].fx.toFixed(1)}; weak first: fxK ${r[1].k && r[1].k.toString(16)}, fxCar ${r[1].fx.toFixed(1)} (the stronger car's paint ${r[0].A.toString(16)})`);
+  }
+  // an entry holds only for the fxCar it was set at (fxKOf: undefined, nothing known, once fxCar is cleared or raised without fxSrc: a contact
+  // set by hand, a trailer's after its tractor took it); null is only ever a paintless strongest knock; a tie keeps the first, a weaker later knock changes nothing
+  const knock = (tx) => test(tx, () => { const P = HC.mkCar('rally', { v: 0 }), A = HC.mkCar('rally', { v: 32 }); P.color = 0x808080; A.color = 0xc02020;
+    P.place(0, 0, 0); A.place(-(P.m.len - 0.02), 0, 0); A.vx = 9; C.carCollide(A, P); return { P, A }; });
+  for (const [nm, tx] of [['Simulacija', SIM], ['Realistična', REAL], ['Stara', { cv: 5 }]]) {
+    const { P, A } = knock(tx), k0 = C.fxKOf(P), f0 = P.fxCar; P.fxCar = 0; const z = C.fxKOf(P); P.fxCar = f0 + 4; const up = C.fxKOf(P); P.fxCar = f0; const back = C.fxKOf(P);
+    C.fxSrc(P, null, f0); const tie = C.fxKOf(P); C.fxSrc(P, null, f0 + 1); P.fxCar = f0 + 1; const thing = C.fxKOf(P);
+    C.fxSrc(P, A, f0 + 0.5); const weak = C.fxKOf(P), tk = C.fxKOf(P, true), gone = C.fxKOf(P);
+    ok(`${nm}: fxK holds only for the fxCar it was set at: nothing known (undefined) with fxCar cleared or raised by hand, the car's paint again at its own strength; a paintless thing as strong does not take it over (the first holds), a stronger one does (null), a weaker car after it does not; taken: nothing known`,
+      k0 === 0xc02020 && z === undefined && up === undefined && back === 0xc02020 && tie === 0xc02020 && thing === null && weak === null && tk === null && gone === undefined,
+      `fxCar ${f0.toFixed(1)}: ${[k0, z, up, back, tie, thing, weak, tk, gone].map(String).join(', ')}`);
+    const b = knock(tx); delete b.A.color; b.P.fxCar = 0; C.fxKOf(b.P, true); C.fxSrc(b.P, b.A, 5); b.P.fxCar = 5;
+    ok(`${nm}: a car without a colour is a knock without paint (null, not unknown: no search by the contact point)`, C.fxKOf(b.P) === null, String(C.fxKOf(b.P)));
+  }
+  // a trailer's knock is its tractor's (Race._tlStep, fxKFrom): a car into a tank's flank at 6 m/s: the tractor has that car's paint, the car
+  // null (a trailer has no paint), the trailer's fxCar and its entry cleared together (nothing known even with its fxCar put back by hand);
+  // a tractor with a stronger knock of its own keeps its own word, the trailer's entry cleared all the same
+  let spaT = null;
+  for (const [nm, tx] of [['Simulacija', SIM], ['Realistična', REAL], ['Stara', { cv: 5 }]]) {
+    const rig = (own) => test(tx, () => { const orig = Math.random; Math.random = seeded(7); try {
+      const T = spaT || (spaT = new C.Track(C.TRACKS.find(x => x.id === 'spa')));
+      const r = new C.Race(T, { numAI: 1, playerGrid: 1, laps: 1, playerModel: C.MODELS.find(m => m.id === 'cisterna'), assist: 0, phys: 'cs', seed: 5, difficulty: 1, damage: 1 }); r.start();
+      const c = r.player, O = r.cars.find(x => x !== c), R = c.tl; c.color = 0x2040c0;
+      for (const x of [c, R, O]) { x.fxCar = 0; C.fxKOf(x, true); }
+      if (own) { C.fxSrc(c, null, 20); c.fxCar = 20; }
+      const w = (R.m.wid + O.m.wid) * 0.5 - 0.05, s = 6; O.place(R.x - Math.sin(R.h) * w, R.z + Math.cos(R.h) * w, R.h); O.y = R.y; O.vx = Math.sin(R.h) * s; O.vz = -Math.cos(R.h) * s;
+      r._tlStep(DT, false);
+      const o = { c: C.fxKOf(c), cf: c.fxCar, O: C.fxKOf(O), of: O.fxCar, col: O.color, R: C.fxKOf(R), rf: R.fxCar }; R.fxCar = o.of; o.Rh = C.fxKOf(R); return o; } finally { Math.random = orig; } });
+    const a = rig(false), b = rig(true);
+    ok(`${nm}: a car knocks a trailer: the tractor's fxK is that car's paint, the car's null (a trailer has none), the trailer's fxCar and its entry cleared together (nothing known with its fxCar put back by hand); a tractor with a stronger knock of its own keeps its own (null), the trailer's cleared all the same`,
+      a.col != null && a.of > 3 && a.cf === a.of && a.c === a.col && a.O === null && a.rf === 0 && a.R === undefined && a.Rh === undefined && b.cf === 20 && b.c === null && b.O === null && b.rf === 0 && b.R === undefined && b.Rh === undefined,
+      `fxCar ${a.of.toFixed(1)}: the tractor ${String(a.c)}, the car ${String(a.O)}, the trailer ${String(a.R)} / ${String(a.Rh)}; with its own knock of 20: ${String(b.c)}, ${String(b.R)} / ${String(b.Rh)}`);
+  }
+}
+
 // Realistična and the traffic (Traffic._hitVeh -> _hitVehR, _runBikeR; docs/trki-realizem.md): one touch of the player's car (BURJA R7) and
 // a vehicle of the endless drive's traffic (Bathurst), Traffic._hitVeh called once on the two as placed (no step: neither drives). In cv 6:
 // the momentum of the car (with its fuel) and a vehicle knocked loose is kept to 1e-9 both ways, the kinetic energy with both turns never
@@ -984,6 +1037,80 @@ for (const tid of ['spa', 'bathurst']) {
     for (const o of [{ v: V }, { v: 60 / 3.6, off: 0.6 }]) { const a = hit(SIM, o), b = hit(OLD, o), s3 = hit(SOFT, o), n1 = hit(SIM, Object.assign({ net: 1 }, o)), n6 = hit(REAL, Object.assign({ net: 1 }, o));
       if (!(key(a) === key(b) && key(a) === key(s3) && key(n1) === key(n6) && Math.abs(n6.vc - o.v) < 1e-12)) { okAll = false; rows.push([key(a), key(b), key(s3), key(n1), key(n6)].join(' | ')); } }
     ok('the people, cv 1, 3 and 5 the same to the digit by the old rule; a friend\'s car online in Realistična as in cv 1 (its own phone slows it)', okAll, rows.join('; ')); }
+}
+
+// a car standing in the road and the rivals (Core AIF, #1932: the one rule for a much slower or a standing car, in every variant; the decision of
+// 23. 12. 2026, before it cv 6 had a rule of its own here, aiHazard). Beside the game a Core with AIF off (its one call cut to AIF_POL). A rival alone
+// on the road, 9 s into the race another car is stood across its racing line 160 m ahead (or lengthways, or facing back) and held there: without AIF
+// it drives into it at 41–44 m/s; with it, in cv 1, 5 and 6 alike, it sees it from over 60 m, is slower 25 m before it and goes round it without a touch
+{
+  const src = require('./lib/core.js').coreSource(), CALL = 'race.pol ? AIF_POL : AIF;', n1 = src.split(CALL).length - 1;
+  const B = n1 === 1 ? new Function('module', 'exports', 'require', src.replace(CALL, 'AIF_POL;') + '\n;return Core;')({ exports: {} }, {}, require) : null;
+  ok('a Core with the rule for a standing car (AIF) off: its one call is found once', !!B, `found ${n1}×`);
+  const both = (tx, fn) => { const orig = Math.random; C.setTest(tx); B.setTest(tx); try { return fn(); } finally { Math.random = orig; C.setTest(null); B.setTest(null); } };
+  const mk = (K, tid, sd, o) => { Math.random = seeded(sd); const r = new K.Race(new K.Track(K.TRACKS.find(x => x.id === tid)), { numAI: 12, playerGrid: 7, laps: 2, playerModel: K.MODELS[4], assist: 2, difficulty: 1, damage: 2, phys: 'cs', ...o }); r.start(); return r; };
+  const stand = (T, P, s, yaw) => { const i = T.idx(s), d = T.rl[i], at = { x: T.px[i] + T.nx[i] * d, z: T.pz[i] + T.nz[i] * d, h: T.hd[i] + yaw }; P.place(at.x, at.z, at.h); T.query(at.x, at.z, -1, P.q); return at; };
+  const hold = (P, at) => { P.x = at.x; P.z = at.z; P.h = at.h; P.vx = P.vz = P.w = 0; };
+  const lone = (K, tid, yawDeg) => {
+    const r = mk(K, tid, 64, { numAI: 1, playerGrid: 2, laps: 3, seed: 9 }), P = r.player, c = r.cars.find(x => x !== P);
+    let at = null, hit = 0, v25 = null, before = 0, seen = null, pd = 0, past = false;
+    for (let k = 1; k <= 60 / DT && !past; k++) {
+      Math.random = seeded(1000 + k);
+      if (!at && r.time > 9) { pd = c.dist + 160; at = stand(r.track, P, c.q.s + 160, yawDeg / D); }
+      if (at) { if (!(hit > 0)) hold(P, at); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; P.dist = pd; }
+      else { K.aiControl(P, r, DT); if (c.aiSlow || P.aiSlow) before++; }
+      c.hitCar = 0; r.step(DT);
+      if (at) { P.dist = pd; const gap = pd - c.dist; if (c.aiSlow === P && seen == null) seen = gap;
+        if (gap > 0) { if (c.hitCar > hit) hit = c.hitCar; if (v25 == null && gap <= 25) v25 = c.speed; } else past = true; }
+    }
+    return { v25, hit, before, seen, past, dmg: c.dmg || 0 }; };
+  if (B) for (const [nm, tx] of [['cv 1', SIM], ['cv 5', OLD], ['Realistična', REAL]]) for (const [tid, yaw] of [['spa', 90], ['cusco', 90], ['spa', 180], ['cusco', 0]]) {
+    const [a, q] = both(tx, () => [lone(B, tid, yaw), lone(C, tid, yaw)]);
+    ok(`${nm}, a car standing ${yaw === 90 ? 'across' : yaw ? 'facing back on' : 'lengthways on'} the racing line 160 m ahead (${tid}): the rival sees it from over 60 m, is under 0.9 of the speed without AIF 25 m before it and passes it without a touch or damage; without AIF at racing speed into it, unseen; nothing seen before it stands there`,
+      q.past && q.seen > 60 && q.before === 0 && q.hit === 0 && q.dmg === 0 && q.v25 < 0.9 * a.v25 && q.v25 > 5 && a.seen == null && a.before === 0 && a.hit > 15 && a.v25 > 35,
+      `25 m before it ${f(a.v25, 1)} without, ${f(q.v25, 1)} m/s with; the touch ${f(a.hit, 1)} / ${f(q.hit, 1)} m/s; seen from ${q.seen == null ? '-' : f(q.seen, 0)} m`);
+  }
+  // both Cores side by side: the first step they part, the first step a rival sees a much slower car ahead (aiSlow), and whether each one seen was
+  // closed on faster than AIF.dv
+  const pair = (tid, sd, o, sec, upToTouch) => { const ra = mk(B, tid, sd, o), rb = mk(C, tid, sd, o); let part = null, slow = null, least = Infinity, k = 0;
+    for (; k < sec / DT && !(upToTouch && rb.cars.some(c => c.hitCar > 0 || c.hitWall > 0)); k++) {
+      for (const [K, r] of [[B, ra], [C, rb]]) { Math.random = seeded(1000 + k + 1); K.aiControl(r.player, r, DT); r.step(DT); }
+      if (slow == null && rb.cars.some(c => c.aiSlow)) slow = k;
+      if (part == null && raceState(ra) !== raceState(rb)) part = k; }
+    return { part, slow, t: k * DT }; };
+  const at = (k) => k == null ? 'never' : f((k + 1) * DT, 2) + ' s';
+  // a full field, none of them standing: AIF does nothing until a rival comes on a car much slower than itself (one knocked, or slow in a hairpin):
+  // up to there the whole state of every car after every step is the same to the bit as without it
+  if (B) { const rows = []; let okAll = true;
+    for (const [tid, sec] of [['tianmen', 45], ['jezero', 20], ['cusco', 20], ['toskana', 20]]) { const p = both(REAL, () => pair(tid, 71, { seed: 3 }, sec));
+      if (p.part != null && !(p.slow != null && p.part >= p.slow)) okAll = false; if (p.slow != null && !(p.slow * DT > 1)) okAll = false;
+      rows.push(`${tid}: parted ${at(p.part)}, the first much slower car ${at(p.slow)}`); }
+    ok('Realistična, 13 cars 45 s up Tianmen\'s hairpins and 20 s on Jezero, Cusco and Toskana, none standing: up to the first much slower car ahead of a rival the whole state of every car is the same to the bit as a Core without AIF', okAll, rows.join('; ')); }
+  // the start: 13 cars from the grid as the recorded races start them (tests/lib/sim.js raceOpts: the player last), up to the first touch of any car:
+  // a car still pulling away is no car standing in the road (5 of 60 tracks had it so with the first form of aiHazard, 25. 11. 2026)
+  if (B) { const rows = []; let okAll = true;
+    for (const tid of ['rastro', 'vaoala', 'kotor']) { const p = both(REAL, () => pair(tid, 7, { playerGrid: 12, seed: 9 }, 6, true));
+      if (p.part != null || p.slow != null || !(p.t > 2)) okAll = false; rows.push(`${tid}: the first touch ${f(p.t, 2)} s, a much slower car ${at(p.slow)}, parted ${at(p.part)}`); }
+    ok('Realistična, the start: 13 cars from the grid (Rastro, Vaoala, Kotor) up to the first touch: no rival takes a car still pulling away for a standing one, the whole state of every car the same to the bit as a Core without AIF', okAll, rows.join('; ')); }
+  // the whole field behind it: 10 s into the race a car is stood across the road 400 m before the leader and held (tools/trki/pocez.js skoda). With
+  // AIF the rivals do not drive into it one after another: under half the damage. They get past it slower than those that knocked it out of the way:
+  // on Hiva all of them by 100 s. On Tianmen (the wall on both sides) a rival can stay at the held car: as many as without AIF at most. This is
+  // milder on Tianmen than the check of aiHazard before it (every one past by 55 s, but the damage only no more than without): with AIF a rival
+  // stops 4-8 m short, then has no speed left to steer round, and rescue puts it back on the same spot. main's own core does it as well (seed 72,
+  // 100 s: 10 of 12 past there, 11 here; without AIF 9 and 10). Once that is mended (a decision of its own): every one past on Tianmen too
+  if (B) { const rows = []; let okAll = true;
+    for (const [tid, sd, all] of [['hiva', 72, true], ['tianmen', 72, false]]) {
+      const go = (K) => { const r = mk(K, tid, sd, { seed: sd - 68 }), P = r.player, riv = r.cars.filter(c => c !== P); let at0 = null, pd = 0, d0 = null;
+        for (let k = 1; k <= 100 / DT; k++) { Math.random = seeded(1000 + k);
+          if (!at0 && r.time > 10) { const lead = riv.reduce((a, c) => c.dist > a.dist ? c : a); pd = lead.dist + 400; at0 = stand(r.track, P, lead.q.s + 400, Math.PI / 2); d0 = riv.map(c => c.dmg || 0); }
+          if (at0) { if (!(P.dmg > 0.3)) hold(P, at0); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; P.dist = pd; r.step(DT); P.dist = pd; }
+          else { K.aiControl(P, r, DT); r.step(DT); } }
+        const left = riv.filter(c => !(c.dist > pd + 10));
+        return { dmg: riv.reduce((s, c, i) => s + ((c.dmg || 0) - d0[i]) * 100, 0), n: riv.length, past: riv.length - left.length, left: left.map(c => `${f(pd - c.dist, 0)} m, ${f(c.speed, 1)} m/s`).join(', ') }; };
+      const [a, b] = both(REAL, () => [go(B), go(C)]);
+      if (!(b.dmg < 0.5 * a.dmg && (all ? b.past === b.n : b.past >= a.past))) okAll = false;
+      rows.push(`${tid}: the rivals' damage ${f(a.dmg, 0)} % without, ${f(b.dmg, 0)} % with AIF; past it ${a.past} / ${b.past} of ${b.n}${b.left ? ' (' + b.left + ')' : ''}`); }
+    ok('Realistična, a car held across the road before a full field, 100 s (Hiva, Tianmen): the rivals take under half the damage they take without AIF; on Hiva every one gets past it, on Tianmen no fewer than without AIF', okAll, rows.join('; ')); }
 }
 
 let bad = 0;

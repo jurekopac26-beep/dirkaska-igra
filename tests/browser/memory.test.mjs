@@ -69,8 +69,11 @@ try {
   // nothing a car still draws; the next race the rest. Its broken panes: since #1932 a kit car's are cut out of the body, what
   // is left of them drawn in a mesh and a picture of its own (Render's XC.pane, v.xtO; holes: the wrecks with one); one of the 11's keep
   // the crack decals (cracks: v.crack). clean: the repairs after which the car has neither
+  // (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, S.wheelOver 0: since 13. 11. 2026 (paket-p K) the 11 older models are under the wheel
+  // rule in a race at Vklop too, where a car at 80 % loses a wheel and the game is over (wheels.test.js 12); their wreck that burns and is
+  // repaired where it stands is one of a race without the rule. The RAKETA keeps the rule: Core.wreckCar takes its wheels, its fire the rule's)
   const kitWreck = async (id) => {
-    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
+    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.wheelOver = id === 'kaze' ? 0 : 1; return s; }, id);
     await startTrack(page, 'gozd');
     const r = await page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
@@ -86,7 +89,7 @@ try {
       dead = 3 * Object.keys(Core.partsOf(P.m)).length - g.race.debris.length; g.resume(); await raf();
       return { pieces, dead, fire, cracks, sooted, holes, clean, kit: !!Render.viewOf(P).kit };
     });
-    await page.evaluate((s) => { window.__game.S.car = s; }, S0);
+    await page.evaluate((s) => { const g = window.__game; g.S.car = s; g.S.wheelOver = 1; }, S0);
     return r;
   };
   // browse the car menu: through every car twice (each change builds a new showroom car); every car is drawn before the

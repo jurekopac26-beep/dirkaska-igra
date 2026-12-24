@@ -1798,7 +1798,7 @@ Polno telo ima vsak avto: najslabši primer (vseh 22 razbitih) je 290 klicev, po
 - **Stari ključi:** `xBody` … `xDust` niso izbrisani, njihove vrstice so samo skrite. Tako testi `crash`, `kolibri` in `repair` ostanejo nespremenjeni. Na to se nanaša točka P1.13 zasnove.
 - **Privzeta vrednost:** `DEF.dmgDet` je 0, migracija v7 pa jo nastavi na 1. Za igralca je učinek enak kot v točki P1.1.
 - **Brez `X_NEAR`:** namesto omejitve na 5 najbližjih se tekmec razdruži ob prvem udarcu. Izmerjeno 290 < 300.
-- **Velikost drobcev:** drobci 1–3 cm (točka P1.11) gredo v P4 skupaj s pravimi delci. Zaradi 10-krat manjših kosov je treba spremeniti tudi njihovo število in prag v testih drobcev.
+- **Velikost drobcev:** drobci 1–3 cm (točka P1.11) gredo v P4 skupaj s pravimi delci. Zaradi 10-krat manjših kosov je treba spremeniti tudi njihovo število in prag v testih drobcev. **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): kosi ostanejo 10–25 cm.
 
 Korak K (odpadlo kolo) v tem P1 ni narejen.
 
@@ -1806,8 +1806,8 @@ Korak K (odpadlo kolo) v tem P1 ni narejen.
 
 Samo videz (`js/render.js`), samo s Podrobnimi (`v.xOn`); vožnja, jedro in `rand()` niso spremenjeni. Kaj je narejeno:
 - **Barva drugega:** udarna točka dobi barvo tega, v kar je avto udaril. V ograjo ali zid je to sivina kovine/betona (`XSRC_WALL`), v avto pa barva tistega tekmeca, ki ima isto točko dotika (`contactX/Z` sta pri obeh avtih enaka). Barva se po vozliščih tehta z globino udarca (`xc.tw`, `xc.tc`), prikaže se v `xPaint` in je močnejša, kjer je odrgnjen lak (`pn`). Star udarec (`d.old`) barve ne prenese.
-- **Drobci 1–3 cm:** kos je 10-krat manjši (prej 10–25 cm), zato je kosov stekla 3-krat več. Lak: `min(40, 6 + 80·amt)` luskic (prej `4 + 40·amt`, 10–25 cm).
-- **Črna plastika:** ob udarcu v vogal ali odbijač (`|lx| > 0,38·dolžine`) pade še `min(16, 2 + 30·amt)` kosov črne plastike velikosti 3–8 cm.
+- **Drobci 1–3 cm:** kos je 10-krat manjši (prej 10–25 cm), zato je kosov stekla 3-krat več. Lak: `min(40, 6 + 80·amt)` luskic (prej `4 + 40·amt`, 10–25 cm). **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): velikost, število in videz so spet kot na `main` (luč 12, šipa `6 + 30·df`, ogledalo `3 + 8·df`, lak `4 + 40·amt`), ker se tako dobro vidijo. Praske na boku (`praske-barve-1595-2312` = 1) ostanejo nove.
+- **Črna plastika:** ob udarcu v vogal ali odbijač (`|lx| > 0,38·dolžine`) pade še `min(16, 2 + 30·amt)` kosov črne plastike velikosti 3–8 cm. **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): črne plastike ni, ker je na `main` ni.
 - **Žleb v asfaltu:** gola pesta nad 15 m/s zareže tanko svetlo sled (`skids.add`, 5 cm). Iskre ob pesti in vlečenem odbijaču so že bile.
 - **Obremenitev:** nova je le sled v obstoječih skidih, drobci ostanejo v istem primerku (`xSh`, 6000), zato ni novih klicev risanja.
 
@@ -1831,7 +1831,7 @@ Za vse velja:
 
 ## Poškodbe P5: steklo in luči (13. 11. 2026)
 
-- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več.
+- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več. **Zamenjano z odločitvijo 14. 12.:** celo steklo poči naenkrat, zgornja polovica izpade (#1932).
 - **Zadnje in stranska stekla so kaljena:** razletijo se na drobne kocke in izpadejo, v okvirju ostane rob; drobci (`xShards`) ostanejo na cesti.
 - **Steklo na cesti** (`_glassStep`, `XR.glass`) se pri lokalni dirki položi vedno. Oprijem vzame samo pri Vklop, in to 5 % (`GLASS.mu` 0,05). Pri Samo videz je `glassK` 1, zato avto vozi kot prej. Na spletu (`net`) stekla ni.
 - **Luči:** od `cd` 0,08 do 0,16 je steklo luči počeno (`v.lCr`, `xLampCrack`). Sij pade na 0,6, snop počenega žarometa se zasuče navzven (do 12°) in skrajša (do 30 %). Pri `cd` 0,16 luč ugasne kot prej (`lightOut`).
@@ -2228,7 +2228,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 - `trki-obremenitev-kup-19-11` = 2: pri več kot ~6 poškodovanih avtih oddaljeni rišejo lažje poškodbe (cilj pod 300 klicev).
 - `trki-tovornjak-20-11` = 1 + opomba: privzeto ostane na pasu; v Nastavitvah dodati druge možnosti. Izvedeno: Nastavitve »Trk s prometom« (Po masah privzeto, Tovornjak izbit od 120 km/h, Stari dotik; Core `TX.tf`, samo Realistična, nikoli v dirki s prijateljem).
 - `trki-ozke-proge-20-11` = 2: tekmeci se avtu počez bolje izognejo (zavirajo prej); vožnja brez ustavljenega ali poškodovanega avta na cesti ostane do števke enaka.
-  - Veja `trki/pocez` (`aiHazard`), po pregledu: redarji tekmeca, ki obstane tik za avtom počez, postavijo ob stran (na njegovo pot okoli) in stoječega, ne z 8 m/s v avto pred njim; avtopilot v boksih pravilo izgubi samo v boksih in tik pred uvozom. `pocez.js skoda` (cusco, hiva, tianmen, semeni 71/72, 50 s): škoda tekmecev 741 % → 467 %, mimo vsi 12/12; Cusco 71 »v druge« ostane 46 → 109 % (naleti v gneči pri avtu počez, odprto).
+  - Veja `trki/pocez` (`aiHazard`; od 23. 12. 2026 odstranjen, velja `AIF` iz #1932), po pregledu: redarji tekmeca, ki obstane tik za avtom počez, postavijo ob stran (na njegovo pot okoli) in stoječega, ne z 8 m/s v avto pred njim; avtopilot v boksih pravilo izgubi samo v boksih in tik pred uvozom. `pocez.js skoda` (cusco, hiva, tianmen, semeni 71/72, 50 s): škoda tekmecev 741 % → 467 %, mimo vsi 12/12; Cusco 71 »v druge« ostane 46 → 109 % (naleti v gneči pri avtu počez, odprto).
 
 **Čaka na uporabnika**
 - `trki-vrata-jezek-20-11`: JEŽEK E ostane trivratni (1, priporočeno), postane petvratni (2) ali vseh pet z ozkim zadnjim delom (3). **Odgovorjeno 24. 11. (`trki-jezek-vrata` = 1): trivratni.**
@@ -2282,7 +2282,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 
 **Odgovori uporabnika 24. 11. (stran Odločitve) in kaj je narejeno.**
 - `trki-krog-24-11` = 1 (»Ok, vse gre naprej«): vse našteto ostane v veji, tudi `poseFit`.
-- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); `tests/golden/perf.json`, ključ `_wreck`, z razlogom; glej »Razbitina `ev`, klici risanja«.
+- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); zapisano v `tests/browser/fleet-telo.mjs` (`WRK`; ključ `_wreck` v `tests/golden/perf.json` se je ob spajanju izgubil), z razlogom; glej »Razbitina `ev`, klici risanja«.
 - `trki-f3-zavora` = 1: močnejša zavora uničenega izločenega avta in zaviranje za avtom na poti (`retireControl`, `retireBlocked`); meritev in obseg pri najdbi F3.
 - `trki-jezek-vrata` = 1: JEŽEK E ostane trivratni; kode ni treba.
 
@@ -2401,7 +2401,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 
 **Uveljavljeno: fizika-2** (`c727c8d`, samo Realistična, cv 6; možnost A iz kroga 25. 11., `krog-25-11/f2/fizika-2.patch` se je nanesel brez sprememb):
 
-- Avto, ki od štarta še ni dosegel `HZ.vs` (3 m/s), za tekmece ni »obtičana ovira« (`_hzGo`, WeakSet ob avtu; v `aiHazard` pogoj `o.stuckT > HZ.st && _hzGo.has(o)`). Izpadel avto, avto proti smeri vožnje in avto, ki obtiči potem, ko je že peljal, ostanejo ovira.
+- Avto, ki od štarta še ni dosegel `HZ.vs` (3 m/s), za tekmece ni »obtičana ovira« (`_hzGo`, WeakSet ob avtu; v `aiHazard` pogoj `o.stuckT > HZ.st && _hzGo.has(o)`). Izpadel avto, avto proti smeri vožnje in avto, ki obtiči potem, ko je že peljal, ostanejo ovira. **Od 23. 12. 2026 ne velja več:** `aiHazard` je odstranjen, za stoječ ali razbit avto velja `AIF` (#1932).
 - Merilo je trdo pravilo veje, ne vir iz resničnih trkov: dokler se nihče ničesar ne dotakne, polje vozi do števke enako kot na `main`.
 - **Številke (pred `84d5950` → po `c727c8d`, proti `main` `a8cde61`):** štart 13 avtov do prvega dotika, prog z oviro pred prvim dotikom: nabor `race` 5 → 0 od 60 (rastro prej 1,22 m odmika od `main`), `upg` 2 → 0 od 60, `demo`, `formula`, `lm` 0 → 0; 13 avtov 20 s na 65 progah, razlika pred prvim dotikom 5 → 0; dež, zima, zima + dež in spremenljivo vreme (120 voženj po 90 s) 61 → 0; sam avto 60 s 65 od 65 enakih pred in po. Pogoj zamolči člen »obtičan« v 38 avto-korakih na 8 od 60 prog, vse 1,23–1,60 s po štartu, po prvem dotiku nikoli.
 - **Kaj je drugače v drugo smer:** avto, ki ob štartu sploh ne spelje (igralec brez plina na 4. mestu, 12 tekmecev, 8 s), ni več ovira, kot na `main`: tekmeci ga zadenejo po 3,33–4,71 s (prej 4,53–6,17 s, cusco in kotor nikoli), za njim pa nihče več ne obstane (cusco in kotor: v vožnji po 8 s 8 od 12 → 12 od 12). Po prvem dotiku je spet ovira.
