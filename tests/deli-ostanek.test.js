@@ -5,7 +5,7 @@
  *   2. STRELA EV: the exhaust's place has the drive's cooling outlets (docs/deli/ev.md)
  *   3. SAMUM 4x4, TAIFUN LM, FORMULA ORKAN: the battery, the springs, the dampers and the anti-roll bars in the outer layer
  *   4. the same three: the brakes on every wheel (Render.oldBrakeFit), the discs turning with it, the calipers still; none on the stock car
- * That they are seen on the car (pictures): tests/browser/garaza-ostanek-deli.test.mjs
+ * That they are seen on the car (pictures): tests/browser/garaza-ostanek-deli.test.mjs, garaza-ostanek-dirka.test.mjs
  * node tests/deli-ostanek.test.js
  */
 'use strict';
