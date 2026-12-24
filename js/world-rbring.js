@@ -467,7 +467,7 @@
     out.propFloor = T.bank ? propFloorTable(null, (i, side) => rbVerge(i, side, -0.4).map(([o, h]) => [o, h + nrBankY(i, side * o)]), { cap: (i, side, o) => 0.3 + Math.max(0, nrBankY(i, side * o)) })   // (a banked corner: the floor rides with it, as the Karussell's)
       : propFloorTable(null, (i, side) => rbVerge(i, side, -0.4));
     return out.propStats = roadsideProps(out.props, { post: per ? [150, 200] : [95, 130], postEdge: [1.6, 2.2], exits: per ? 0 : 8, apexes: per ? 0 : 2, wallEdge: [1.6, 2.2], stacks: [5, 7], rows2: 0.3,   // (per: the period look, no tyre stacks)
-      floor: out.propFloor, skip: (i, side) => skip(i, side) || !!(T.gravW ? T.gravW[side > 0 ? 1 : 0][i] : side > 0 ? T.gravR[i] : T.gravL[i]) });
+      floor: out.propFloor, skip: (i, side, x, z, rh) => skip(i, side, x, z, rh) || !!(T.gravW ? T.gravW[side > 0 ? 1 : 0][i] : side > 0 ? T.gravR[i] : T.gravL[i]) });
   }
 
   function* buildRbring(scene, tex, opts) {   // (a generator: it pauses (yield) between its parts, World.begin/step; a wrapper on its world: API.extThen)
@@ -1639,8 +1639,13 @@
       for (const k of LK.photo) {
         const tn = def.turns && def.turns[k]; if (!tn) continue;
         const i0 = T.nearestIdx(tn[0], tn[1]), out1 = T.k[i0] > 0 ? -1 : 1;
-        for (const [off, side] of [[-14, -out1], [-9, -out1], [-4, -out1], [18, out1], [24, out1], [44, out1]]) {
-          const s = i0 * ds + off, [x, z, i] = onSide(s, side, 2.1); if (excluded(x, z) || nrSlope(x, z) > 0.45 || (side === PSD && PD && T.pitAt(s))) continue;
+        // (LK.photoOff(x, z), Pembrey: true where no photographer may stand, the closed link's asphalt. A side's group with one of its spots
+        // there stands 10-30 m back along the lap, the first step that leaves every spot free; nothing changes on the other tracks)
+        const PG = [[-14, -out1], [-9, -out1], [-4, -out1], [18, out1], [24, out1], [44, out1]], nazaj = {};
+        if (LK.photoOff) for (const sd of [-1, 1]) { const on = (b) => PG.some(([off, side]) => { if (side !== sd) return false; const [x, z] = onSide(i0 * ds + off - b, sd, 2.1); return LK.photoOff(x, z); });
+          if (on(0)) for (let b = 10; b <= 30; b += 2) if (!on(b)) { nazaj[sd] = b; break; } }
+        for (const [off, side] of PG) {
+          const s = i0 * ds + off - (nazaj[side] || 0), [x, z, i] = onSide(s, side, 2.1); if (excluded(x, z) || nrSlope(x, z) > 0.45 || (side === PSD && PD && T.pitAt(s))) continue;
           const y = nrGround(x, z), g = scen.get(x, z), fx = -T.nx[i] * side, fz = -T.nz[i] * side, px = -fz, pz = fx, rot = Math.atan2(fz, fx), kn = RX() < 0.35, tb = TB[Math.floor(RX() * 3)], h = kn ? 0.42 : 0;
           if (kn) { box(g, x - fx * 0.12, y, z - fz * 0.12, 0.5, 0.45, 0.34, rot, dk, null, true); }   // (kneeling: the legs folded under)
           else for (const sd of [-1, 1]) box(g, x + px * sd * 0.1, y, z + pz * sd * 0.1, 0.15, 0.88, 0.15, rot, dk, null, true);
@@ -1931,7 +1936,7 @@
 
     yield;
     const vUstju = (i, side) => { if (PH) for (let o = -3; o <= 3; o++) if (PHO[side > 0 ? 1 : 0][((i + o) % N + N) % N]) return true; if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
-    rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
+    rbringProps(out, (i, side, x, z, rh) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side) || !!(LK.propSkip && LK.propSkip(x, z, rh)); }, PER);   // (LK.propSkip(x, z, rh), Pembrey: no post on the asphalt of the circuit's other loops)
     for (const [m, side] of LK.brezStebrov || []) {   // (LK.brezStebrov: [metres after the start, side] of single verge posts a world leaves out; the others stay where they were)
       let kP = -1, dP = 15; out.props.forEach((p, k) => { if (p.kind !== 'post') return; const q = nrNear(p.x, p.z), e = Math.abs(dS(q.i * ds) - m); if (q.i >= 0 && q.lat * side > 0 && e < dP) { dP = e; kP = k; } });
       if (kP >= 0) { out.props.splice(kP, 1); out.propStats.posts--; } }
