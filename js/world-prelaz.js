@@ -1649,7 +1649,7 @@
         nTrees++; }
       clump.addTo(root, true); }
     const lt = World.rastje ? World.rastje.listje(def, tk) : null;   // (Realizem G: the measured hue on the spruce's and the mats' green vertices)
-    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2)), L.treeShLo)); if (L.treeLodHi) out.treeLodHi = L.treeLodHi;   // (L.shrubShadow 0: the dwarf pine and the juniper cast none; L.treeShLo, Llogara's: their shadows from the coarser copies above NIZKA too; L.treeLodHi: treeLod below)
+    tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2)), L.treeShLo && treeShade)); if (L.treeLodHi) out.treeLodHi = L.treeLodHi;   // (L.shrubShadow 0: the dwarf pine and the juniper cast none; L.treeShLo, Llogara's: their shadows from the coarser copies above NIZKA too; L.treeLodHi: treeLod below)
     treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
@@ -1836,7 +1836,14 @@
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
   const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
   const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
-  function treeLite(base, top) {   // the light shape of an IChunks base (indexed or not), the same attributes (top: of each lump only the upper half, for what lies on the ground)
+  // the trees' shadow above NIZKA (L.treeShLo: Llogara): every lump of the crown that is no taller than wide as a flat hexagon at its middle, 4
+  // faces, as broad as the lump's outline (a taller one: a double pyramid on it); the trunk and the small parts as they are. (One octahedron over
+  // the whole crown, NIZKA's, throws a square on the road; the hexagons cost no more and throw the crown's round outline.)
+  const HEX_V = [], HEX_D = [0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 5, 4], HEX_F = [], HEX_G = new WeakMap();
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, n = (k + 1) % 6; HEX_V.push([Math.cos(a), 0, Math.sin(a)]); HEX_F.push(6, n, k, 7, k, n); }
+  HEX_V.push([0, 1, 0], [0, -1, 0]);
+  const treeShade = (base) => { if (!HEX_G.has(base)) HEX_G.set(base, treeLite(base, false, HEX_V, HEX_F, 1.07, HEX_D)); return HEX_G.get(base); };
+  function treeLite(base, top, SV = OCT_V, SF = OCT_F, SK = OCT_K, FLAT = null) {   // the light shape of an IChunks base (indexed or not), the same attributes (top: of each lump only the upper half, for what lies on the ground)
     const P = base.attributes.position.array, nV = base.attributes.position.count, I = base.index ? base.index.array : null, nI = I ? I.length : nV;
     const up = new Int32Array(nV); for (let k = 0; k < nV; k++) up[k] = k;
     const find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
@@ -1850,11 +1857,12 @@
       if (nrm && A.normal) { A.normal[k * 3] = nrm[0]; A.normal[k * 3 + 1] = nrm[1]; A.normal[k * 3 + 2] = nrm[2]; } return k; };
     for (const p of parts.values()) {
       if (p.tris.length <= 24) { const map = new Map(); for (const v of p.tris) { if (!map.has(v)) map.set(v, put(v)); idx.push(map.get(v)); } continue; }   // (8 faces or fewer: as it was)
-      const b = box(p.vs), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], h = [(b[3] - b[0]) / 2 * OCT_K, (b[4] - b[1]) / 2 * OCT_K, (b[5] - b[2]) / 2 * OCT_K];
+      const b = box(p.vs), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], h = [(b[3] - b[0]) / 2 * SK, (b[4] - b[1]) / 2 * SK, (b[5] - b[2]) / 2 * SK];
       const k0 = A.position.length / 3;
-      for (const d of OCT_V) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
+      for (const d of SV) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
         put(best, [c[0] + d[0] * h[0], c[1] + d[1] * h[1], c[2] + d[2] * h[2]], d); }
-      for (let q = 0; q < OCT_F.length; q += 3) if (!top || (OCT_F[q] !== 3 && OCT_F[q + 1] !== 3 && OCT_F[q + 2] !== 3)) idx.push(k0 + OCT_F[q], k0 + OCT_F[q + 1], k0 + OCT_F[q + 2]);
+      const F = FLAT && h[1] <= Math.max(h[0], h[2]) ? FLAT : SF;
+      for (let q = 0; q < F.length; q += 3) if (!top || (F[q] !== 3 && F[q + 1] !== 3 && F[q + 2] !== 3)) idx.push(k0 + F[q], k0 + F[q + 1], k0 + F[q + 2]);
     }
     const g = new THREE.BufferGeometry();
     for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
@@ -1888,7 +1896,7 @@
     };
   }
 
-  Object.assign(API, { PL_LOOK, buildPrelaz, plLower, treeLod });   // (what World and the other worlds use of this one)
+  Object.assign(API, { PL_LOOK, buildPrelaz, plLower, treeLod, treeShade });   // (what World and the other worlds use of this one)
   for (const th of Object.keys(PL_LOOK)) World.keep('caBank', th);   // (the walls' terrain kept between the passes' builds; World.build frees it for the other worlds: caBank.f's closure holds this build's whole world)
   for (const th of Object.keys(PL_LOOK)) World.ext[th] = (scene, tex, opts) => buildPrelaz(scene, tex, opts, PL_LOOK[th]);
 })();

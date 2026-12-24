@@ -286,7 +286,7 @@
           if (!(LOOK.flag && LOOK.flag(x, z, c, wid, hgt, tint, r3))) tp.add(x, G(x, z) - 0.2, z, ro, wid, hgt, tint);   // (a lone one at the open top: bent by the wind, js/world-llogara-obcestje.js)
         }
       }
-      tp.addTo(root, true, LOOK.treeShLo);
+      tp.addTo(root, true, LOOK.treeShLo && API.treeShade);
     }
 
     // the maquis: the dark bushes that speckle the south face's grass and limestone screes from the pass down to the line and beyond it (and
