@@ -249,11 +249,15 @@
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
       return lat > -(Math.max(T.bl[i] + 1.2, deckL[i])) && lat < Math.max(T.br[i] + 1.2, deckR[i]) ? hn - 0.05 : null; } return null; };
     const groundH = (x, z) => { const g = nrGround(x, z), d = BRC.length ? deckH(x, z) : null; return d != null ? Math.max(g, d) : g; };
+    // (on a bridge the lamps' pools of light end at the deck's edges: nothing lit in the air over the water)
+    out.floodLook.at = (i, sd) => { if (!onBridgeS(i * ds)) return null; const L = deckL[i], R = deckR[i], w = Math.min(T.w * out.floodLook.w, (L + R) * 0.98), r = w / 2; return [clamp(sd * T.w * out.floodLook.off, r - L, R - r), w]; };
     out.groundH = groundH; out.camFloor = (x, z) => Math.max(groundH(x, z), LAKE);
     // the ground's colours: the town's grey-beige paving, the lawns of the parks and under the limes, the quays' stone
+    const sideL = (x, z) => { const n = nrNear(x, z); return n.i >= 0 && n.lat < 0 && n.dd < 22; };
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.84 + (m - 0.5) * 0.08, g = 0.82 + (m - 0.5) * 0.08, b = 0.76 + (q - 0.5) * 0.06;
+      if (x > -48 && x < 26 && z > -145 && z < 16 && sideL(x, z)) { const k = m * 0.08; r = 0.67 + k; g = 0.68 + k; b = 0.66 + k; }   // (between the square's slabs and the cycle track along the race's road: its stone's grey)
       const gr = clamp(pk * 0.9 + fo * 0.6 - se * 0.3, 0, 1) * (1 - clamp(cov, 0, 1) * 0.4);
       r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.6 + m * 0.06, gr); b = lerp(b, 0.32, gr);
       if (dd < 6) { const t = sstep(6, 1, dd); r = lerp(r, 0.8, t); g = lerp(g, 0.79, t); b = lerp(b, 0.76, t); }
@@ -1253,10 +1257,9 @@
         box(gs, x + dx * 14, y - 0.3, z + dz * 14, 0.7, 1.4, 2 * w + 0.7, ang, CONC, CONC);
         nPortal++;
       }
-      // the square left of the start and of the last 150 m (OSM: no area of its own; the ring is the footways around it: the pavement along
-      // the race's road, the path before the low block and the opera, the far edge under the trees), one stone floor of large grey slabs
-      const SQ = [[-28.5, -130.5], [-30.3, -119.5], [-27.6, -109.2], [-17.5, -86.3], [-4.6, -56.1], [6.7, -31.4], [8.4, -27.6], [21.5, 1.1], [36.7, -6.5], [40.6, -8.5], [49.9, -13.1], [65.9, -20.9], [82.3, -28.6],
-        [98.3, -36.1], [96.6, -40], [91, -73.8], [87.6, -78.2], [81.6, -87.8], [36.7, -139.2], [11, -159.7], [-0.6, -152.1], [-10.3, -146.1], [-25, -136.9]];
+      // the square left of the start and of the last 150 m: OSM's own pedestrian area (relation 15900079, paving stones), its outline to 0.5 m,
+      // one stone floor of large grey slabs up to the cycle track along the race's road
+      const SQ = [[95.3, -15.5], [109.4, -22.4], [107, -27.4], [105.7, -27.7], [106.1, -30.3], [107.6, -29.9], [127.5, -47.1], [106.1, -65], [92.9, -77.9], [35.5, -144.4], [24.7, -155.8], [17.1, -162.6], [15, -163.3], [12.5, -163], [-26, -138.1], [-29.9, -133.1], [-32.5, -127], [-33.4, -120.4], [-32.6, -113.6], [13.9, 1.3], [10.9, 2.6], [17.8, 20.1], [38.6, 9.9], [36.9, 6.4], [40.1, 5.1], [40.9, 7], [49.4, 2.8], [48.5, 1.1], [52.7, -1], [56.8, 8.2], [60.3, 6.6], [66.2, 3.3], [64.3, -0.4], [65.4, -0.9], [63.5, -5.1], [68.2, -7.4], [67.9, -8.1], [71.2, -8.8], [70.8, -9.6], [72.4, -10.3], [72.8, -9.6], [75.4, -11.8], [75.7, -11.1], [80.5, -13.4], [82.5, -9.2], [83.7, -9.8], [85.5, -6], [91.5, -9], [102.4, 14.6], [103.3, 14.2], [116.9, 42.7], [121.4, 40.5]];
       const inSq = (x, z) => inPoly(SQ, x, z) && inPoly(SQ, x + 2.5, z) && inPoly(SQ, x - 2.5, z) && inPoly(SQ, x, z + 2.5) && inPoly(SQ, x, z - 2.5);   // (well inside: the paths across it are the floor itself)
       // the footways, the pavements, the cycle tracks (asphalt, or their paving) and the steps (stone, their noses), under the streets
       for (const [kd, wd, sf, pf] of SD.foot || []) {
