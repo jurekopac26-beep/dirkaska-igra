@@ -226,7 +226,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   X.rbring = () => ({ air: { jets } }); try { w = X.zandvoort(); } finally { X.rbring = rb; }
   check('the three jets before the start cast no shadow', w.air.jets === jets && jets.every(j => j.castShadow === false));
   // 6d. three of the builder's marshals' huts moved clear of the barriers (LK.postMv; until 23. 12. 2026 at 3080 m the hut touched the barrier where it bends back,
-  // at 3440 m it stood at the pond, then across the service road), clear of the ways (WAYS in js/world-zandvoort-obcestje.js) and the ponds too, the finish gantry's right leg on the pit wall (LK.gantryPit); both switches this track's only
+  // at 3440 m it stood at the pond, then across the service road), clear of the ways (WAYS in js/world-zandvoort-obcestje.js) and the ponds too, the finish gantry's right leg on the pit wall (LK.gantryPit); gantryPit this track's only, postMv this track's and Sakhir's
   const mv = LK.postMv || {}, seg = [], ways = [], wet = []; let gap = 1e9, road = 1e9, pond = 1e9;
   const far = (x, z, [ax, az, bx, bz]) => { const ux = bx - ax, uz = bz - az, f = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(x - ax - ux * f, z - az - uz * f); };
   { const S = fs.readFileSync(path.join(ROOT, 'js/world-zandvoort-obcestje.js'), 'utf8'), arr = (k) => { const a = S.indexOf(`const ${k} = [`) + 9 + k.length; return JSON.parse(S.slice(a, S.indexOf(']];', a) + 2)); };
@@ -241,8 +241,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       for (const w of ways) road = Math.min(road, far(x, z, w) - w[4]);
       for (const [wx, wz] of wet) pond = Math.min(pond, Math.hypot(Math.max(wx - x, 0, x - wx - def.sk.pond.cell), Math.max(wz - z, 0, z - wz - def.sk.pond.cell)));
       gap = Math.min(gap, Math.abs(q.lat) > (q.lat > 0 ? T.br : T.bl)[q.i] ? c : -c); } }
-  const only = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && /\b(postMv: \{ \d|gantryPit: true)/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
-  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall; the switches Zandvoort\'s only', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && only === 'world-zandvoort.js', `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}`);
+  const uses = (re) => fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && re.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
+  const only = [uses(/\bgantryPit: true/), uses(/\bpostMv: \{ \d/)].join(' | ');   // (LK.postMv also in Sakhir's look: two huts of its own, off its service road)
+  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall, Zandvoort\'s only; the huts\' switch in no look but Zandvoort\'s and Sakhir\'s', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && only === 'world-zandvoort.js | world-sakhir.js,world-zandvoort.js', `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}`);
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player
