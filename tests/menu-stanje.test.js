@@ -13,11 +13,12 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 global.window = global;
 require(path.join(ROOT, 'js', 'menu-data.js'));
-const M = global.MENU, KEEP = ['monaco', 'london', 'suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja', 'zurich'], GONE = ['giza', 'harju'];
+const M = global.MENU, KEEP = ['monaco', 'suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja'], GONE = ['giza', 'harju'];
 const by = (id) => C.TRACKS.find(d => d.id === id), flag = (d) => d.test ? 'test' : d.pending ? 'pending' : '';
 
-check('the kept tracks: the ten the user keeps, each in the game, still frozen by its own flag', JSON.stringify([...M.ohranjene].sort()) === JSON.stringify([...KEEP].sort()) && M.ohranjene.every(id => by(id) && flag(by(id))),
-  M.ohranjene.filter(id => !by(id) || !flag(by(id))).join(', '));
+const gone0 = KEEP.filter(id => !by(id));
+check(`the kept tracks: the ${KEEP.length} the user keeps, each in the game`, JSON.stringify([...M.ohranjene].sort()) === JSON.stringify([...KEEP].sort()) && !gone0.length, gone0.join(', '));
+check('a kept track may be unfrozen and stay on the list: a real one with its flags or without them', KEEP.every(id => [{ id, test: true }, { id, pending: true }, { id }].every(d => M.stanje(d) === '')) && M.stanje({ id: 'nova' }) === '');
 check('shown as real ones: neither TEST nor PENDING', KEEP.every(id => M.stanje(by(id)) === ''));
 const gone = GONE.filter(by);   // (deleted by #1756: then no longer in the game)
 check(`Giza and Harju (${gone.length} still in the game) hidden behind NEUPORABNO`, M.izbris.every(id => GONE.includes(id)) && gone.every(id => M.stanje(by(id)) === 'test'));
