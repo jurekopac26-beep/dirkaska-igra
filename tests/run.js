@@ -50,7 +50,7 @@ const SECS = {
   'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
   'browser/pitcam.test.mjs': 490, 'browser/okolje.test.mjs': 481, 'browser/pitkit.test.mjs': 418, 'browser/hudcol.test.mjs': 358,
-  'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 318, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
+  'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 1000, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
   'browser/pauseinfo.test.mjs': 309, 'browser/online.test.mjs': 267, 'browser/nova.test.mjs': 510, 'browser/pitahead.test.mjs': 242,
   'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/startcam.test.mjs': 227,
   'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 216, 'browser/look.test.mjs': 213,
@@ -103,12 +103,14 @@ let nProg = 0;   // (--kratek: how many tracks)
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
 // (deli in three parts: the whole took 1198 s there on 22. 12. 2026, a part here 304–374 s of 1026 s together)
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 500, 'deli-2.test.js': 500, 'deli-3.test.js': 500, 'police.test.js': 224, 'browser/fleet.test.mjs': 620, 'browser/fleet-2.test.mjs': 610, 'browser/fleet-3.test.mjs': 540, 'browser/cars-ui.test.mjs': 186 };
+let memProg = 0;   // (the quick round's memory tests: how many tracks each half drives, below)
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
 // (the tests over every car, only on the changed ones (AVTI, tests/lib/avti.js): [s besides the cars, s a car] on GitHub)
 const AVTO_SECS = { 'deli.test.js': [20, 20], 'deli-2.test.js': [20, 20], 'deli-3.test.js': [20, 20], 'fleet.test.js': [60, 10], 'browser/garage.test.mjs': [110, 10], 'browser/garage-2.test.mjs': [70, 0], 'browser/garage-3.test.mjs': [65, 5], 'browser/garage-4.test.mjs': [85, 20], 'browser/garage-5.test.mjs': [65, 0] };
 let nAvtov = 0, vGarazi = {};   // (vGarazi: the garage's parts whose own sections use a changed car: they run whole, their whole time)
 const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] && !vGarazi[f] ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
   : f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
+  : memProg && /^browser\/memory2?\.test/.test(f) ? 474 + memProg * 74
   : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || NABOR.secs[f] || DEF_SECS);
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
 // then in the list's own order; the same list always gives the same shares
@@ -422,6 +424,13 @@ if (opt.related) {
     }
     process.env.PERF_TEZKE = '2'; process.env.PERF_ONLY = [...ids].join(','); perfProg = ids.size + 2;
     console.log(`browser/perf.test.mjs (the quick round): the 2 heaviest by perf.json and ${[...ids].join(', ')}; every track at night`);
+  }
+  // the memory tests there too (23. 12. 2026, #2262: a half of the tracks takes 56 min, TEST_MEJA_MIN stops every test at 38, so a change of
+  // the test itself could never pass): each half on 8 of its tracks, spread over the list (MEM_PROG, memory.test.mjs), the same rounds and
+  // the same limits; every track at night and in the full round. PROGE or MEM_PROG given: as given
+  if (opt.files && +process.env.TEST_MEJA_MIN > 0 && list.some(f => /^browser\/memory2?\.test/.test(f)) && !process.env.PROGE && !process.env.MEM_PROG) {
+    process.env.MEM_PROG = '8'; memProg = 8;
+    console.log('browser/memory.test.mjs, memory2.test.mjs (the quick round): 8 tracks each; every track at night');
   }
 }
 if (opt.shard != null) {

@@ -375,8 +375,8 @@ window.MENU = {
    "start": "Chuzom",
    "finish": "Isuna",
    "alt": [
-    2144,
-    2181
+    2135,
+    2174
    ]
   },
   "medvode": {
@@ -455,7 +455,7 @@ window.MENU = {
    "finish": "Koror",
    "alt": [
     5,
-    56
+    62
    ]
   },
   "kotor": {
@@ -470,7 +470,7 @@ window.MENU = {
    "start": "Llogara National Park",
    "finish": "Llogara Pass",
    "alt": [
-    894,
+    574,
     905
    ]
   },
@@ -478,12 +478,9 @@ window.MENU = {
    "base": 10
   },
   "luanda": {
-   "start": "Praia do Bispo",
+   "start": "Samba Bay",
    "finish": "Luanda",
-   "alt": [
-    3,
-    4
-   ]
+   "base": 4
   },
   "lusail": {
    "base": 13
@@ -713,7 +710,7 @@ window.MENU = {
    "start": "Namsan",
    "finish": "Seoul",
    "alt": [
-    184,
+    146,
     107
    ]
   },

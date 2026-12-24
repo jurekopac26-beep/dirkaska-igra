@@ -162,12 +162,12 @@ try {
   // 8. the garage (garaza.html, a page of its own) in English: its top strip (Career / Free / Full game ..., Choose a track, the coins),
   // the car's buttons and labels; no Slovenian word on the page and no Slovenian text through tr() left as it is (the page's Lang.tr watched)
   {
+    await page.close();   // (the game left first, its errors are kept: drawing in the background it took the runner's two cores, garaza.html then did not load in 180 s; docs/nestabilni-testi.md 22)
     const gctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), gp = await gctx.newPage(), gerr = [];
     gp.on('pageerror', (e) => gerr.push(e.message));
     await gp.addInitScript(() => { try { localStorage.setItem('tdgp-settings', JSON.stringify({ lang: 'en', sound: 0 })); } catch (_) {}
       let L; Object.defineProperty(window, 'Lang', { configurable: true, get() { return L; }, set(v) { const o = v.tr; window.__miss = [];
         v.tr = function (s, ...a) { const r = o.call(this, s, ...a); if (v.cur === 'en' && typeof s === 'string' && /[čšžČŠŽ]/.test(s) && r === o.call(this, s) && r.replace(/\{\d\}/g, '') === s.replace(/\{\d\}/g, '') && !/^[A-ZČŠŽ\s.,·\d-]+$/.test(s) && !/^Vršič/.test(s)) window.__miss.push(s); return r; }; L = v; } }); });
-    await page.close();   // (the game is no longer needed: its drawing held the garage's load back past 180 s on the CI)
     await gp.goto(srv.base + '/garaza.html');   // (NAV_MS of lib.mjs's launch: 120 s were too few on 11. 12., two tests at once)
     await gp.waitForFunction(() => { const l = document.getElementById('g-load'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => {});
     await gp.waitForTimeout(1500);
