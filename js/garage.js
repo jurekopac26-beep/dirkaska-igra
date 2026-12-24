@@ -92,8 +92,9 @@
   const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el);
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
-  // (an option's price: the drawer's own, else the shop's, GarageShop.price: the tyres on the regal on offer, 20 % off)
-  const price = (el, t, j) => D4P[el + ':' + t + ',' + j] || GarageShop.price(el, t, j);
+  // (an option's price for a car (none: the one on the table): the drawer's own, else the shop's, GarageShop.price: the parts of the four
+  // upgrades dearer on a dear car, the tyres on the regal on offer, 20 % off)
+  const price = (el, t, j, id) => D4P[el + ':' + t + ',' + j] || GarageShop.price(el, t, j, id || S.car);
 
   /* ---------------- the state: money, the cars (bought or not), each car's parts, wear and colour ---------------- */
   // Two kinds of profile. The real one (mode 'game', the default: odlocitve denarnica-mockup 1) is the career's (tdgp-career, js/game.js):
@@ -121,7 +122,7 @@
   const VET_V = 2;
   function vetMoney() { const top = ORDER.reduce((a, id) => (PRICE[id] || 0) > (PRICE[a] || 0) ? id : a, ORDER[0]);
     let s = (PRICE[top] || 0) + paintPrice(top);
-    for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j); }));
+    for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j, top); }));
     return Math.ceil(s / 100000) * 100000; }
   function profile(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
     const S = { v: 2, mode, money: 11500, car: 'levs', cars: {}, rent: null, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
@@ -183,12 +184,12 @@
     for (const k in U) if (heirId(k) === id && U[k] && typeof U[k] === 'object') for (const u in L) { const v = U[k][u]; if (Number.isInteger(v) && v > L[u] && v <= 3) L[u] = v; }
     return L; }
   // the parts of a level the game set (bought in its upgrade screen): that upgrade's parts (the power: the filter, the chip, the turbo, the
-  // exhaust; the grip: the kit and the wing; the braking: the brakes; the tyres) replaced by a set that gives the level, the rest kept
-  const LEVEL_SET = { motor: [{}, { cip: 'Chip' }, { cip: 'Chip', turbo: 'Sport turbo' }, { cip: 'Chip', turbo: 'Turbo kit' }],   // (8, 16, 25 % of power)
-    aero: [{}, { aero: 'Street' }, { aero: 'Sport' }, { aero: 'Race' }], zavore: [{}, { zavore: 'Sport pads' }, { zavore: 'Racing discs' }, { zavore: 'Ceramic' }],
-    gume: [{}, { gume: 'Premium Summer' }, { gume: 'Street Semi-slick' }, { gume: 'Track Slick' }] };
-  function levelParts(parts, k, n) { const o = {}; for (const el in parts) if (!EL[el] || EL[el].k !== k) o[el] = parts[el];
-    const set = LEVEL_SET[k][n] || {}; for (const el in set) { const v = findOpt(el, set[el]); if (v) o[el] = v; } return o; }
+  // exhaust; the grip: the kit and the wing; the braking: the brakes; the tyres) replaced by those of GarageShop.levelSet, never worth more
+  // than was paid; the rest kept (a part given in exchange is no longer the car's)
+  function levelParts(k, id, u, n) { const on = {}, o = {}, from = levels(k.parts)[u]; for (const el in k.parts) (EL[el] && EL[el].k === u ? on : o)[el] = k.parts[el];
+    if (n > 0) { const q = GarageShop.levelSet(u, from, n, id, on, (el, t, j) => haveIt(k, el, [t, j])); Object.assign(o, q.parts);
+      for (const [el, v] of q.out) if (k.have[el]) { k.have[el] = k.have[el].filter(x => x !== optN(v)); if (!k.have[el].length) delete k.have[el]; } }
+    k.parts = o; haveFitted(k); }
   // the real profile from the career: its coins, the cars it has (a retired model's: its heir), each car's parts, colour and wear (the
   // garage's, kept in the career) with the game's levels: a level the game set (its upgrade screen) the parts of it
   function fromCareer() {
@@ -198,8 +199,8 @@
     const sk = c.skoda && typeof c.skoda === 'object' ? c.skoda : {};   // (the damage of the car's last races, for the garage to show: docs/garaza-detajl.md)
     for (const id of ORDER) { const k = d.cars[id] = carNew(id, has.has(id)); if (gc[id] && typeof gc[id] === 'object') carFrom(k, gc[id]); else if (k.own) k.color = S0color();
       if (k.own && sk[id] && typeof sk[id] === 'object') k.skoda = sk[id];
-      if (!k.own) continue; const want = careerUpg(c, id);
-      for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) k.parts = levelParts(k.parts, u, want[u]); }
+      if (!k.own) continue; haveFitted(k); const want = careerUpg(c, id);
+      for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) levelParts(k, id, u, want[u]); }
     if (ORDER.includes(heirId(g.car))) d.car = heirId(g.car);
     d.rent = rentFrom(c.rent, d); for (const id of ORDER) haveFitted(d.cars[id]);
     return d;
@@ -491,9 +492,9 @@
       html += '<div class="g-mt">' + E.c.map((q, i) => '<button class="' + (i === t ? 'sel' : '') + '" data-tab="' + i + '"><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div>';
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + E.c[t][1].map((o, j) => {
         const fit = !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
-        const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), promo = pr !== o[1], mine = !fit && haveIt(c, el, [t, j]);
+        const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), was = GarageShop.full(el, t, j, S.car), promo = pr !== was, mine = !fit && haveIt(c, el, [t, j]);
         return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(o[1]) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
+          (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       const [st, sj] = m.sel, fitSel = !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
       const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
       ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));

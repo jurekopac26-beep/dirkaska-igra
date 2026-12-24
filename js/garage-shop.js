@@ -6,8 +6,9 @@
    English] name, its price in euros, what it gives ([sl, en]), its number (the power, grip or braking it adds in %: from what it
    gives; the tyres none, their tab says it), 1 if it stands in the garage (the regal). An option's number in the list (docs/deli.md:
    1 .. 16) is its tab × 4 + its place + 1. Read by js/garage.js.
-   The prices of the game's four upgrade levels too (B488, the user's choice 23. 12. 2026: the garage's prices everywhere): price,
-   levelPrice, upgPrice below, read by js/garage.js and by the game's upgrade screen (js/game.js).
+   The prices of the game's four upgrade levels too (B488, the user's choice 23. 12. 2026: the garage's prices everywhere; B665, 24. 12.:
+   the parts of the four upgrades dearer on a dear car, carK; a level bought in the game fits parts worth no more than was paid,
+   levelSet): price, levelPrice, upgPrice below, read by js/garage.js and by the game's upgrade screen (js/game.js).
    ========================================================================= */
 (function () {
   'use strict';
@@ -51,27 +52,53 @@
   // (the game's four upgrades from the parts fitted: the tyres' category; the power, the grip of the aero kit and the wing, the braking
   // they add (%) past each level's threshold)
   const LV = { motor: [8, 16, 25], aero: [3, 6, 9], zavore: [8, 16, 25] };   // (the aero kits STREET, SPORT, RACE: levels 1, 2, 3)
-  // an option's price in the shop (el: the element, t: its tab, j: its place)
-  const price = (el, t, j) => { const o = EL[el].c[t][1][j]; return el === 'gume' && o[4] ? round(o[1] * PROMO) : o[1]; };
-  // the price of level n (0 .. 3) of an upgrade (motor, gume, zavore, aero): the cheapest parts of the shop that give it (the tyres: the
-  // cheapest of that category; the rest: at most one option of each element that counts toward it, their numbers summed past LV[k][n - 1]);
-  // 0 for the stock level or a shop without such parts
-  const LP = {};
-  function levelPrice(k, n) {
-    if (!(n > 0)) return 0; const key = k + n; if (LP[key] != null) return LP[key];
-    let best = Infinity;
-    if (k === 'gume') { if (EL.gume && EL.gume.c[n]) EL.gume.c[n][1].forEach((o, j) => { best = Math.min(best, price('gume', n, j)); }); }
-    else if (LV[k] && LV[k][n - 1] != null) {
-      let st = new Map([[0, 0]]);   // (the numbers' sum, in tenths → the cheapest parts that give it)
-      for (const el in EL) { if (EL[el].k !== k) continue; const nx = new Map(st);
-        EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { const p = price(el, t, j), d = Math.round(o[3] * 10); for (const [sum, cost] of st) { const q = sum + d; if (!(nx.get(q) <= cost + p)) nx.set(q, cost + p); } }));
-        st = nx; }
-      for (const [sum, cost] of st) if (sum >= LV[k][n - 1] * 10 && cost < best) best = cost;
-    }
-    return (LP[key] = Number.isFinite(best) ? best : 0);
+  // a dear car's upgrades cost more (B665, the user's choice 24. 12. 2026: »Dražji avti imajo dražje nadgradnje«): x1 for a car up to
+  // 50.000 coins, growing smoothly with the car's price to x3 (from 1.250.000). Half of what the prizes grow by (Core.careerCarK, x1 .. x5:
+  // the root of the car's price), so an upgrade never takes more races to earn in a dearer car than in a cheap one (docs/kariera-1-0.md)
+  const carK = (id) => id && typeof Core !== 'undefined' && Core.careerCarK ? 1 + (Core.careerCarK(id) - 1) / 2 : 1;
+  // an option's price in the shop (el: the element, t: its tab, j: its place) for the car id; full: without the offer. Only the parts that
+  // count toward an upgrade (k) grow with the car; the looks (rims, lights, decals ...) cost the same for every car
+  const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1], f = EL[el].k ? carK(id) : 1; return f > 1 ? Math.max(p, round(p * f)) : p; };
+  const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
+  // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:
+  // { element: [t, j] } }, or null (the tyres: the cheapest of that category; the rest: at most one option of each element that counts
+  // toward it, their numbers summed from LV[k][n - 1] up to the next level). own(el, t, j): a part the car has, free; on: the parts on the
+  // car, of sets that cost the same the one that changes the fewest of them
+  function cheapest(k, n, id, own, on) {
+    const at = (el, t, j) => own && own(el, t, j) ? 0 : price(el, t, j, id), same = (el, v) => { const w = on && on[el]; return !on || (v ? !!w && w[0] === v[0] && w[1] === v[1] : !w); };
+    let best = null; const take = (q) => { if (!best || q.cost < best.cost || (q.cost === best.cost && q.ch < best.ch)) best = q; };
+    if (k === 'gume') { if (EL.gume && EL.gume.c[n]) EL.gume.c[n][1].forEach((o, j) => take({ cost: at('gume', n, j), ch: same('gume', [n, j]) ? 0 : 1, parts: { gume: [n, j] } })); return best; }
+    if (!LV[k] || LV[k][n - 1] == null) return null;
+    let st = new Map([[0, { cost: 0, ch: 0, parts: {} }]]);   // (the numbers' sum, in tenths → the cheapest parts that give it)
+    for (const el in EL) { if (EL[el].k !== k) continue; const nx = new Map();
+      const put = (sum, a, v, p) => { const q = { cost: a.cost + p, ch: a.ch + (same(el, v) ? 0 : 1) }, w = nx.get(sum); if (w && (w.cost < q.cost || (w.cost === q.cost && w.ch <= q.ch))) return; q.parts = v ? Object.assign({}, a.parts, { [el]: v }) : a.parts; nx.set(sum, q); };
+      for (const [sum, a] of st) { put(sum, a, null, 0); EL[el].c.forEach((c, t) => c[1].forEach((o, j) => put(sum + Math.round(o[3] * 10), a, [t, j], at(el, t, j)))); }
+      st = nx; }
+    for (const [sum, a] of st) if (sum >= LV[k][n - 1] * 10 && !(sum >= LV[k][n] * 10)) take(a);
+    return best;
   }
-  // the price of an upgrade from level `from` to level `to`: what the higher level costs over the one the car has
-  const upgPrice = (k, from, to) => Math.max(0, levelPrice(k, to) - levelPrice(k, from));
+  // the price of level n (0 .. 3) of an upgrade on the car id: its cheapest parts; 0 for the stock level or a shop without such parts
+  const LP = {};
+  function levelPrice(k, n, id) {
+    if (!(n > 0)) return 0; const key = k + n + ':' + carK(id); if (LP[key] != null) return LP[key];
+    const q = cheapest(k, n, id); return (LP[key] = q ? q.cost : 0);
+  }
+  // the price of an upgrade of the car id from level `from` to level `to`: what the higher level costs over the one the car has
+  const upgPrice = (k, from, to, id) => Math.max(0, levelPrice(k, to, id) - levelPrice(k, from, id));
+  // the parts of an upgrade bought by its level (the game's upgrade screen) from level `from` to `to`, never worth more than was paid (B665,
+  // the user's choice 24. 12. 2026: »Vgradi cenejše dele po ceni, videz se spremeni«). on: the parts of that upgrade on the car; own(el, t, j):
+  // a part the car has. { parts: those to be on it, out: [[el, [t, j]], ...] the parts taken in exchange }. The parts the car has are used
+  // where the ones missing cost no more than was paid; else the level's cheapest set, and of the parts taken off the least worth that covers
+  // the rest goes in exchange (always enough: the parts on the car are worth at least the level they give). The tyres: always the level's
+  // cheapest (their grip on each surface is the part's, so the level drives as before)
+  function levelSet(k, from, to, id, on, own) {
+    const paid = upgPrice(k, from, to, id), a = cheapest(k, to, id, own, on); if (!a) return { parts: {}, out: [] };
+    if (k !== 'gume' && a.cost <= paid) return { parts: a.parts, out: [] };
+    const b = cheapest(k, to, id).parts; let need = -paid; for (const el in b) if (!own(el, b[el][0], b[el][1])) need += price(el, b[el][0], b[el][1], id);
+    let out = [], min = Infinity; const L = Object.entries(on).filter(([el, v]) => !(b[el] && b[el][0] === v[0] && b[el][1] === v[1]));
+    if (need > 0) for (let m = 1; m < 1 << L.length; m++) { const q = L.filter((_, i) => m >> i & 1), w = q.reduce((s, [el, v]) => s + price(el, v[0], v[1], id), 0); if (w >= need && w < min) { min = w; out = q; } }
+    return { parts: b, out };
+  }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, round, price, levelPrice, upgPrice };
+  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, round, carK, full, price, levelPrice, upgPrice, levelSet };
 })();

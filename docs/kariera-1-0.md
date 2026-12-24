@@ -60,7 +60,17 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Cene so v `CAREER.car`. Deset novejših avtov ima ceno samo v `d.price`.
   - Nakup je v `carBuy`.
   - Najem za eno dirko stane 5 % cene, najmanj 1.000 (`rentOf` v `js/garage.js`).
-  - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo, enako za vse avte (`GarageShop.upgPrice`, `js/garage-shop.js`); LEV S vse štiri do vrha 14.470.
+  - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo (`GarageShop.upgPrice`, `js/garage-shop.js`). Dražji avti imajo dražje nadgradnje (B665, odločitev 24. 12.): faktor `carK` = 1 + (`careerCarK` − 1) / 2, torej ×1 do 50.000 in gladko do ×3 pri 1,25 mio. in več; deli štirih nadgradenj v garaži imajo isti faktor, videzni deli ne.
+
+    | Avto (cena) | Faktor | Motor 1/2/3 | Gume | Zavore | Aerodinamika | Vse do vrha |
+    |---|---|---|---|---|---|---|
+    | MRAVLJA (7.500) | ×1,00 | 580 / 1.320 / 3.070 | 400 / 850 / 1.300 | 200 / 1.500 / 9.000 | 250 / 600 / 1.100 | 14.470 |
+    | STRELA EV (160.000) | ×1,39 | 810 / 1.850 / 4.290 | 560 / 1.200 / 1.800 | 280 / 2.100 / 12.550 | 350 / 840 / 1.550 | 20.190 |
+    | TITAN (500.000) | ×2,08 | 1.220 / 2.750 / 6.350 | 830 / 1.750 / 2.700 | 420 / 3.100 / 18.750 | 520 / 1.250 / 2.300 | 30.100 |
+    | ŠKORPIJON H (1.400.000) | ×3,00 | 1.740 / 3.960 / 9.210 | 1.200 / 2.550 / 3.850 | 600 / 4.500 / 27.000 | 750 / 1.800 / 3.300 | 43.360 |
+
+  - Zakaj največ ×3: nagrade rastejo s `careerCarK` do ×5, cena nadgradenj pa za polovico te rasti. Zato nadgradnja dražjega avta nikoli ne zahteva več dirk kot pri najcenejšem.
+  - Nadgradnja, kupljena v igri, vgradi dele, vredne največ toliko, kot je igralec plačal (`GarageShop.levelSet`; B665): če so manjkajoči deli dražji od plačila, gredo najmanj vredni vgrajeni deli v zameno. Vpliv stopnje na vožnjo je enak kot prej; prej shranjeni avti obdržijo svoje dele.
   - Avto se po dirki obrabi (`careerWear`, `careerCond`, `careerAfter`).
 - **Nagrade** (`Core.careerPrize`, `careerPay`):
   - Dirka: mesto (15.000 za zmago … 750) × dolžina (razdalja / 8 km, od 0,6 do 2,5) × težavnost (0,7–1,8) × faktor avta `careerCarK` = √(cena / 50.000), od 1 do 5.
