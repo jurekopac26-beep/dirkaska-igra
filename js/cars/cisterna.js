@@ -364,7 +364,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: 0.74, w: 0.8, part: 'deflector', s: 2, top: [[0.74, 3.0], [2.3, 2.78]] },
       zarometi: { x: 2.955, y0: 0.82, lean: 0, zc: 0.77, yc: 0.82, s: 1.35, hosts: ['headL', 'headR'] },
       platisca: {},
-      // (sklop 2 · spredaj) no kit (a truck's bumper) and no bonnet (the cab over the engine); the grille in the cab's front face (in place of
+      // (sklop 2 · spredaj) a car's kit and bonnet have no place (a truck's bumper, the cab over the engine: a truck's own below); the grille in the cab's front face (in place of
       // its slats), the indicators on the bumper's face over the outer lamps, on the bumper's sides in front of the wheels, on the lamp bar
       // beside the tail lamps; the rally lamps low on the bumper's face, on a bar over the bumper in front of the grille, in the grille, on
       // the roof's front edge before the deflector, a pod on the grille
@@ -372,7 +372,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 2.952, y: 1.0, z: 0.94, w: 0.2, h: 0.07, part: 'bumperF' }, side: { x: 2.62, y: 0.98, z: 1.24, host: 'bumperF' },
         rear: { x: -2.922, y: 0.98, z: 0.42, part: 'body' } },
       relijske_luci: { bumper: [2.944, 0.56, 0.25], nose: [2.8, 1.36], intake: [2.803, 1.58, 1.86, 0.62], roof: [2.535, 0.6], pod: [2.78, 1.86, 1.36, 0.6], foot: 1.18, part: 'bumperF' },
-      // (sklop 2 · streha) no sunroof and no scoop: the deflector covers the cab's roof from the windscreen's top to the rear wall (they
+      // (sklop 2 · streha) no sunroof or scoop in the cab's roof (a truck's own below): the deflector covers the cab's roof from the windscreen's top to the rear wall (they
       // would be in it). The aerials on the deflector's flat top (antena.top: its line along x, the feet on it; in its part, they go
       // with it): the rods on its right beside the paint line, the fins and the puck on its middle behind the start number. The louvres
       // over the cab's rear window (upright, between the stacks): a truck's guard over the glass behind the driver
@@ -389,11 +389,23 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       ogledala: { x: 2.54, y: 2.2, z: 1.29, w: 0.07, h: 0.12, d: 0.18, z0: 1.215 },
       vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: null, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
-      // (sklop 3 · barve) no stripes (the roof under the deflector, no bonnet: they would have no place); the decals on the doors only
+      // (sklop 3 · barve) the stripes on the deflector's top (below; the roof is under it, no bonnet); the decals on the doors only
       // (between the handle and the start number, over the livery's band; the bonnet's options on the doors' lower panels under the band:
       // hood.side; no free roof);
       // the sun strip across the windscreen's top; the fuel cap on the fuel cell's right side over the skirt; the calipers
-      nalepke: { side: [[1.24, 1.78]], y: [1.69, 1.93], hood: { x: [1.1, 1.62], z: [1.17, 1.35], side: true } },
+      nalepke: { side: [[1.24, 1.78]], y: [1.69, 1.93], hood: { x: [1.1, 1.62], z: [1.24, 1.40], side: true } },
+      // (a truck's own for the seven a cab-over has no place for as a car has them, js/deli/*.js: the kit under the bumper's lip, on its
+      // corners and along the skirts (aero.truck); the front flap's panels over and under the grille (hauba.hatch); skylights in the
+      // deflector's flat top beside the start number (streha.deck); a raised air intake up the cab's rear wall between the window and the
+      // stack (stresna_zajemalka.snorkel); the stacks' tips and heat shields (auspuh.stacks); tool boxes on the frame behind the stacks, over
+      // the skirts (prtljaznik.boxes); the stripes along the deflector's top round the number, the side ones low on the doors (crte.deck))
+      aero: { truck: { lip: [2.75, 0.33, 1.15], face: 2.95, side: 1.24, skirt: [-0.36, 2.12, 0.38, 1.12, 1.2, 0.05] }, partF: 'bumperF', parts: ['skirtL', 'skirtR'] },
+      hauba: { hatch: { x: 2.803, y: [1.895, 1.962], low: [1.175, 1.262], w: 0.9 }, part: 'grille' },
+      streha: { deck: [[0.74, 3.0], [2.3, 2.78]], x: [1.06, 2.2], z: [0.4, 0.52], num: [1.1, 1.9, 0.36], part: 'deflector' },
+      stresna_zajemalka: { snorkel: { x: 0.6, z: 0.78, y: [1.3, 3.0], r: 0.06 }, part: 'body' },
+      auspuh: { stacks: { x: 0.5, zs: 0.98, r: 0.075, top: 3.0 }, part: 'body' },
+      prtljaznik: { boxes: { x: [-0.36, 0.36], y: 1.12, z: [0.62, 1.2], rail: [0.495, 0.9] }, part: 'body' },
+      crte: { deck: [[0.74, 3.0], [2.3, 2.78]], x: [0.78, 2.26], w: 0.74, z: [0.36, 0.52], num: [1.1, 1.9, 0.36], part: 'deflector', sx: [-0.45, 0.95], sdx: 1.5, dy: 0.58, slash: 0.8 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       soncni_pas: { x: [2.592, 2.65] }, zamasek: { x: -0.62, y: 1.2, z: 0.311, r: 0.05 },
       celjusti: { r: [0.15, 0.27], a: [70, 125] },

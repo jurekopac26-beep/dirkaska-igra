@@ -43,7 +43,27 @@
   const laneOf = (K, m, M) => { const am = M && M.def.mounts && M.def.mounts.antena; return am && am.lane && FIN[K.fitted.antena] != null ? Object.assign({}, m, { wr: Math.min(m.wr || 9, Math.abs(am.fin[1]) - 0.07) }) : m; };
   const roofBack = (K, m, M) => { if (m.back == null) return -9; const am = M && M.def.mounts && M.def.mounts.antena, f = am && !am.lane && K.fitted.antena ? DELI.finFront(K.fitted.antena, am) : null;
     return f != null ? Math.max(m.back, f + 0.03) : m.back; };
-  function streha(K, n, m, M) { m = laneOf(K, m, M);
+  // ---- a cab-over truck's skylights (mounts.streha.deck: the roof deflector's flat top, its line [[x, y] rear, [x, y] front], the cab's
+  // roof under it; x: the stretch for them, z: a side pane's [inner, outer] beside the start number, num: the number's [x0, x1, half
+  // width] they stay off): panes let into the top, fixed, tilting (the rear edge up), sliding (open, the pane back over the top), panoramic
+  function strehaDeck(K, n, m) {
+    const [A, B] = m.deck, ty = (x) => A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0]), [X0, X1] = m.x, [Z0, Z1] = m.z, N = m.num, k = (n - 1) % 4, cat = (n - 1) >> 2;
+    const fx = N[1] + 0.05, mid = (N[0] + N[1]) / 2, sideS = [[mid - 0.2, mid + 0.2, Z0, Z1], [mid - 0.2, mid + 0.2, -Z1, -Z0]], sideL = [[X0, N[1], Z0, Z1], [X0, N[1], -Z1, -Z0]];
+    const three = [0, 1, 2].map(i => X0 + (N[1] - X0) * i / 3).reduce((a, x) => a.concat([[x, x + (N[1] - X0) / 3 - 0.03, Z0, Z1], [x, x + (N[1] - X0) / 3 - 0.03, -Z1, -Z0]]), []);
+    const panes = cat < 3 ? [sideS, sideL, [[fx, X1, -0.3, 0.3]], [[fx, X1, -Z1, Z1]]][k]
+      : [sideL.concat([[fx, X1, -0.3, 0.3]]), sideL.concat([[fx, X1, -Z1, Z1]]), three.concat([[fx, X1, -Z1, Z1]]), three.concat([[fx, (fx + X1) / 2 - 0.015, -Z1, Z1], [(fx + X1) / 2 + 0.015, X1, -Z1, Z1]])][k];
+    const glass = [GL, GT, GT, k % 2 ? GH : GT][cat];
+    const quad = (x0, x1, z0, z1, l0, l1, col) => face(K, [[x0, ty(x0) + l0, z0], [x1, ty(x1) + (l1 == null ? l0 : l1), z0], [x1, ty(x1) + (l1 == null ? l0 : l1), z1], [x0, ty(x0) + l0, z1]], col, [0, 1, 0]);
+    K.part(m.part || 'body', () => { for (const [x0, x1, z0, z1] of panes) { const e = 0.014;
+      quad(x0, x1, z0, z1, 0.0125, null, RUB);
+      if (cat === 1) { const up = 0.022; quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0125 + up, 0.0155, glass);   // (tilted: the rear edge up, its sides and back closed)
+        for (const z of [z0 + e, z1 - e]) face(K, [[x0 + e, ty(x0 + e) + 0.0125, z], [x1 - e, ty(x1 - e) + 0.0125, z], [x0 + e, ty(x0 + e) + 0.0125 + up, z]], RUB, [0, 0, z > (z0 + z1) / 2 ? 1 : -1]);
+        face(K, [[x0 + e, ty(x0 + e) + 0.0125, z0 + e], [x0 + e, ty(x0 + e) + 0.0125 + up, z0 + e], [x0 + e, ty(x0 + e) + 0.0125 + up, z1 - e], [x0 + e, ty(x0 + e) + 0.0125, z1 - e]], HOLE, [-1, 0, 0]);
+      } else if (cat === 2) { const xm = x0 + (x1 - x0) * 0.45; quad(xm, x1 - e, z0 + e, z1 - e, 0.0155, null, HOLE); quad(x0 + e, xm + 0.02, z0 + e, z1 - e, 0.0185, null, glass); }   // (slid back, open ahead of it)
+      else quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0155, null, glass);
+    } });
+  }
+  function streha(K, n, m, M) { if (m.deck) return strehaDeck(K, n, m); m = laneOf(K, m, M);
     const k = (n - 1) % 4, cat = (n - 1) >> 2;   // (fixed glass, tilting, sliding, panoramic; four options each)
     const XB = roofBack(K, m, M);   // (back: no window past it; -9: none such)
     const sc = !!K.fitted.stresna_zajemalka;   // (a scoop over it: the window shut (not tilted, not slid back), its deflector off)
@@ -107,7 +127,24 @@
 
   // ================================================================ stresna_zajemalka: scoops on the roof's front, their mouths forward
   // (the user's: sixteen that differ, with one, two or three inlets)
-  function zajemalka(K, n, m, M) { m = laneOf(K, m, M);
+  // ---- a truck's raised air intake (mounts.stresna_zajemalka.snorkel: no scoop on a cab-over's roof, the deflector is there; a pipe up
+  // the cab's rear wall at x, z, radius r, from y[0] to y[1], its head over the roof's line): the head a cap, a ram, a cyclone's bowl or
+  // twin caps; black, a rally team's in the paint, carbon, a formed duct in the body's colour
+  function zajemalkaSnorkel(K, n, m) {
+    const S = m.snorkel, x = S.x, z = S.z, r = S.r, [y0, y1] = S.y, k = (n - 1) % 4, cat = (n - 1) >> 2, P = K.paint, col = [MAT, P, CF, P][cat], hc = [BLK, cat === 1 ? WHT : BLK, CF2, K.shade(P, 0.85)][cat];
+    K.part(m.part || 'body', () => {
+      if (cat === 3) { K.box(x, y0, z, 0.1, y1 - y0, 0.2, 0, col, K.shade(col, 1.08)); for (let i = 0; i < 3; i++) K.rect(x - 0.052, y0 + 0.3 + i * (y1 - y0 - 0.6) / 2, z, 0.14, 0.02, K.shade(col, 0.6), { dir: '-x' }); }
+      else if (cat === 2) for (let i = 0; i < 6; i++) K.cyl([x, y0 + (y1 - y0) * i / 6, z], [x, y0 + (y1 - y0) * (i + 1) / 6, z], r, i % 2 ? CF : CF2, { n: 8, capA: i ? null : CF, capB: null });
+      else K.cyl([x, y0, z], [x, y1, z], r, col, { n: 8, capB: null });
+      if (cat < 3) for (const y of [y0 + 0.25, (y0 + y1) / 2 - 0.1, 2.5]) K.box(x + 0.012, y, z, r * 2 + 0.03, 0.03, r * 2 + 0.024, 0, cat === 1 ? AL : BLK);   // (the clamps to the cab's wall)
+      const hw = cat === 3 ? 0.1 : r;
+      if (k === 0) { K.cyl([x, y1 - 0.02, z], [x, y1 + 0.05, z], hw + 0.004, BLK, { n: 8 }); K.cyl([x, y1 + 0.05, z], [x, y1 + 0.1, z], hw + 0.05, hc, { n: 8, r2: hw + 0.01 }); }
+      if (k === 1) { K.box(x + 0.04, y1, z, 0.2, 0.15, hw * 2 + 0.05, 0, hc, K.shade(hc, 1.1)); K.rect(x + 0.142, y1 + 0.075, z, hw * 2 + 0.02, 0.11, HOLE, { dir: 'x' }); }
+      if (k === 2) { K.cyl([x, y1, z], [x, y1 + 0.03, z], hw + 0.03, hc, { n: 8 }); K.cyl([x, y1 + 0.03, z], [x, y1 + 0.13, z], hw + 0.022, GL, { n: 8 }); K.cyl([x, y1 + 0.13, z], [x, y1 + 0.16, z], hw + 0.035, hc, { n: 8 }); }
+      if (k === 3) { K.box(x, y1, z, 0.08, 0.04, hw * 2 + 0.16, 0, hc); for (const dz of [-0.075, 0.075]) { K.cyl([x, y1 + 0.04, z + dz], [x, y1 + 0.09, z + dz], 0.04, BLK, { n: 6 }); K.cyl([x, y1 + 0.09, z + dz], [x, y1 + 0.13, z + dz], 0.065, hc, { n: 6, r2: 0.03 }); } }
+    });
+  }
+  function zajemalka(K, n, m, M) { if (m.snorkel) return zajemalkaSnorkel(K, n, m); m = laneOf(K, m, M);
     const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2;
     const rl = [9, 11, 12].includes(K.fitted.relijske_luci) && M && M.def.mounts && M.def.mounts.relijske_luci, MX = rl && rl.roof ? Math.min(m.x, rl.roof[0] - 0.12) : m.x;   // (a light bar on the roof's front edge: the mouth behind its feet)
     const LB = m.back != null ? MX - roofBack(K, m, M) : 9;   // (back: the room on the roof behind the mouth, a fin's ahead of it; a longer scoop shortened to it)

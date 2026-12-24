@@ -125,12 +125,26 @@
     return R.map(([a, b]) => [Math.max(a, x0 == null ? -1e9 : x0), Math.min(b, x1 == null ? 1e9 : x1)]).filter(([a, b]) => b - a > 0.004);
   }
 
+  // a truck's deck for the stripes (mounts.crte.deck: the roof deflector's flat top, its line [[x, y] rear, [x, y] front]; the cab's roof is
+  // under it): the top's pieces laid on that line in the mount's part, less the start number's place (num: [x0, x1, half width]); the side
+  // ones on the main loft's side as a car's, moved along by sdx (the patterns' places are a car's: its doors round x 0)
+  function deckLayer(K, m) {
+    const [A, B] = m.deck, ty = (x) => A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0]), N = m.num, real = layer(K), o = { part: m.part || 'body' };
+    const half = (P, i, v, s) => { const out = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], da = (a[i] - v) * s, db = (b[i] - v) * s; if (da >= 0) out.push(a);
+      if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+    const cut = (P) => { if (!N) return [P]; const mid = half(half(P, 0, N[0], 1), 0, N[1], -1);
+      return half(half(mid, 1, -N[2], 1), 1, N[2], -1).length < 3 ? [P] : [half(P, 0, N[0], -1), half(P, 0, N[1], 1), half(mid, 1, -N[2], -1), half(mid, 1, N[2], 1)].filter(Q => Q.length >= 3 && Math.abs(area(Q)) > 1e-7); };
+    const top = (poly, col, lift) => { for (const P of cut(poly)) { const Q = P.map(([x, z]) => [x, ty(x) + (lift || 0.008) + 0.004, z]); K.face(area(P) > 0 ? Q.reverse() : Q, col, o); } };
+    return { LD: { prop: () => m.w || 0.7 }, top, topZ: (poly, col, lift) => { top(poly, col, lift); top(poly.map(([u, v]) => [u, -v]).reverse(), col, lift); },
+      side: (poly, col, lift, sides) => real.side(poly.map(([x, y]) => [x + (m.sdx || 0), y]), col, lift, sides) };
+  }
+
   // ================================================================ crte: racing stripes over the top
   // each option: its bands across [z0, z1] (mirrored), the colour of each (S: the stripes' own), the sheen (DELI.dress: STRIPE_FIN)
   function crte(K, n, m) {
     // (16 patterns that tell apart at a glance: centre, outboard, offset, tapered, full-width, bonnet-only, chequered, along the sides,
     // diagonal; mounts.crte.z the outboard band beside the bonnet's scoop, the centre ones run over it)
-    const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
+    const Z = m.z || [0.27, 0.47], S = K.strp, T = m.deck ? deckLayer(K, m) : null, ly = T || layer(K), runs = T ? [m.x] : m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
     const W = m.w, cz = (z) => W == null ? z : Math.max(-W, Math.min(W, z));   // (w: the top's half width, the bands cut to it)
     // fit: a piece (x, z) cut to |z| <= the top's half width less 1.2 cm, in pieces between the loft's sections (the width straight between them)
     const half = (P, f) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a);
@@ -179,6 +193,7 @@
   function nalepke(K, n, m) {
     const ly = layer(K, m), S = K.strp, sd = m.side || [[-0.33, 0.77]], Y = m.y || [0.55, 0.84], H = m.hood, RF = m.roof, y0 = Y[0], y1 = Y[1], ym = (y0 + y1) / 2, yh = y1 - y0;
     const door = sd[0], fen = sd[1] || sd[0], qua = sd[2] || sd[0];
+    const one = H && H.side ? 0.0015 : 0;   // (a cab-over truck: one stretch of the side for the door, the wing and the quarter, so the layers that would share a lift there each on its own)
     const RD = [0.86, 0.14, 0.05], OR = [1, 0.5, 0.06], YE = [1, 0.88, 0.2];
     // flames: red tongues, a yellow core over each (scaled towards the tongue's root)
     const fire = (put, u0, u1, v0, v1, k, seed) => flames(u0, u1, v0, v1, k, seed).forEach((P) => { const N = P.length, vc = (P[0][1] + P[N - 1][1]) / 2;
@@ -208,14 +223,14 @@
       case 12: for (const [a, b, col] of [[0.06, 0.1, RD], [0.13, 0.17, OR], [0.2, 0.24, YE]]) sideP([[qua[0] + 0.05, y0 + a * yh / 0.34], [fen[1] - 0.05, y0 + a * yh / 0.34], [fen[1] - 0.12, y0 + b * yh / 0.34], [qua[0] + 0.05, y0 + b * yh / 0.34]], col, 0.008); break;   // retro pasovi: three bands, slanted at the front
       case 13: {   // dirkalna podoba: big swept blocks along the sides, over the bonnet's sides and the roof
         sideP([[fen[1] - 0.02, y0 + 0.02], [fen[1] - 0.02, y1 - 0.02], [door[0] + 0.3, y1 - 0.02], [door[0] - 0.05, y0 + 0.02]], S, 0.008);
-        sideP([[door[0] - 0.1, y0 + 0.02], [door[0] + 0.25, y1 - 0.02], [door[0] + 0.12, y1 - 0.02], [door[0] - 0.23, y0 + 0.02]], BLK, 0.008);
-        sideP([[qua[0] + 0.05, y0 + 0.02], [qua[1] - 0.2, y0 + 0.02], [qua[1] - 0.45, y1 - 0.02], [qua[0] + 0.05, y1 - 0.02]], RD, 0.008);
+        sideP([[door[0] - 0.1, y0 + 0.02], [door[0] + 0.25, y1 - 0.02], [door[0] + 0.12, y1 - 0.02], [door[0] - 0.23, y0 + 0.02]], BLK, 0.008 + 2 * one);
+        sideP([[qua[0] + 0.05, y0 + 0.02], [qua[1] - 0.2, y0 + 0.02], [qua[1] - 0.45, y1 - 0.02], [qua[0] + 0.05, y1 - 0.02]], RD, 0.008 + one);
         hoodSide((x0, x1, z0, z1) => topP(rect(x0, z0, x1, z1), S, 0.008));
         if (RF) { ly.top(rect(RF.x[0], -0.22, RF.x[1], 0.22), S, 0.008); ly.topZ(rect(RF.x[0], 0.22, RF.x[1], 0.28), BLK, 0.008); } break; }
       case 14: {   // kamuflaža: blobs in greens and browns all over
         const R = rnd(14), C = [[0.24, 0.34, 0.14], [0.5, 0.4, 0.22], [0.08, 0.1, 0.06], [0.62, 0.62, 0.42]];
-        for (const [x0, x1] of [qua, door, fen]) for (let i = 0; i < 3; i++) { const u = x0 + 0.08 + R() * (x1 - x0 - 0.16), v = y0 + 0.06 + R() * (yh - 0.12); sideP(ell(u, v, 0.11 + R() * 0.08, 0.06 + R() * 0.05, 5, R() * 3), C[i % 4], 0.008); }
-        hoodSide((hx0, hx1, hz0, hz1) => { for (let i = 0; i < 3; i++) topP(ell(hx0 + 0.1 + R() * (hx1 - hx0 - 0.2), hz0 + 0.05 + R() * (hz1 - hz0 - 0.1), 0.08, 0.05, 7, R() * 3), C[(i + 1) % 4], 0.008); });
+        for (const [x0, x1] of one ? [door] : [qua, door, fen]) for (let i = 0; i < 3; i++) { const u = x0 + 0.08 + R() * (x1 - x0 - 0.16), v = y0 + 0.06 + R() * (yh - 0.12); sideP(ell(u, v, 0.11 + R() * 0.08, 0.06 + R() * 0.05, 5, R() * 3), C[i % 4], 0.008 + i * one); }
+        hoodSide((hx0, hx1, hz0, hz1) => { for (let i = 0; i < 3; i++) topP(ell(hx0 + 0.1 + R() * (hx1 - hx0 - 0.2), hz0 + 0.05 + R() * (hz1 - hz0 - 0.1), 0.08, 0.05, 7, R() * 3), C[(i + 1) % 4], 0.008 + i * one); });
         if (RF) for (let i = 0; i < 4; i++) ly.top(ell(RF.x[0] + 0.1 + R() * (RF.x[1] - RF.x[0] - 0.2), (R() - 0.5) * 0.7, 0.12, 0.07, 7, R() * 3), C[i % 4], 0.008); break; }
       case 15: {   // retro dirkalna: a broad band over the roof and the bonnet's sides, a cream disc on the doors, a gold pinstripe along
         if (RF) ly.top(rect(RF.x[0], -0.18, RF.x[1], 0.18), S, 0.008);

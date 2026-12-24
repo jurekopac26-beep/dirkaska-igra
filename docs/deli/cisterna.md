@@ -6,4 +6,4 @@ Kategorija: Tovornjaki. Skupni dogovor: [`docs/deli.md`](../deli.md).
 
 ## Raven KOLIBRIJA (K104, 24. 12. 2026)
 
-CISTERNA: **28 → 31 od 38** mest (nova `antena`, `zaluzije`, `nalepke`), pregled 15/15. Kabina, motor in podvozje so CISTERNINI lastni, nespremenjeni (1836 / 1347, Visoki 1704). Katerih 7 mest na vlačilcu ne more biti, razlogi in predlogi ustreznih delov: [`titan.md`](titan.md), »Raven KOLIBRIJA«. Slike: [`pred`](../slike/deli-tovornjaki/k104-pred.webp), [`po`](../slike/deli-tovornjaki/k104-po.webp).
+CISTERNA: **28 → 31 od 38** mest (nova `antena`, `zaluzije`, `nalepke`), pregled 15/15. K144 (24. 12.): **38 od 38**, sedem nadomestnih delov vlačilca ([`titan.md`](titan.md), »Popravek po pregledu«). Kabina, motor in podvozje so CISTERNINI lastni, nespremenjeni (1836 / 1347, Visoki 1704). Katerih 7 mest na vlačilcu ne more biti, razlogi in predlogi ustreznih delov: [`titan.md`](titan.md), »Raven KOLIBRIJA«. Slike: [`pred`](../slike/deli-tovornjaki/k104-pred.webp), [`po`](../slike/deli-tovornjaki/k104-po.webp).

@@ -37,3 +37,19 @@ Nova mesta (veljajo tudi za CISTERNO, TITAN AVTOVOZ in KRILO VETRNICE):
 | `crte` | črte tečejo po vrhu glavnega lofta: na TITANU je to streha kabine pod deflektorjem, 12 od 16 možnosti se ne bi videlo | črte po vrhu deflektorja (ob startni številki) |
 
 `tests/novi-tovornjaki.test.js`: GASILEC je moral imeti natanko toliko mest kot TITAN; zdaj vsaj 28 (vozili gresta naprej vsako zase, GASILEC ureja druga seja).
+
+## Popravek po pregledu in 7 nadomestnih delov (K144, 24. 12. 2026, veja `garaza/deli-titan-cisterna-avtovoz-vetrnica-b-2412`)
+
+Zgornjih 7 mest je zdaj **v igri** z delom vlačilca (odločitev uporabnika: vsa vozila na ravni KOLIBRIJA): **38 od 38** na TITANU, CISTERNI, TITAN AVTOVOZU in KRILU VETRNICE. Vsak gradnik se vklopi samo z novim poljem mesta, zato ostala vozila ostanejo enaka.
+
+| Mesto | Polje | Del vlačilca | Datoteka |
+|---|---|---|---|
+| `aero` | `truck` | spojler in cepilnik pod odbijačem, krilca na vogalih, letve in plošče na bočnih oblogah (`skirtL`, `skirtR`) | `js/deli/spredaj.js` |
+| `hauba` | `hatch` | servisna loputa v čelu kabine: plošči nad masko in pod njo (del `grille`) | `js/deli/spredaj.js` |
+| `streha` | `deck` | strešna okna v ravnem vrhu deflektorja (fiksna, nagibna, drsna, panoramska); startna številka se s strešnim oknom skrije kot pri avtih | `js/deli/streha.js` |
+| `stresna_zajemalka` | `snorkel` | dvignjen zajem zraka: cev ob zadnji steni kabine z glavo nad streho | `js/deli/streha.js` |
+| `auspuh` | `stacks` | konci dimnikov (ravni, poševni, z loputo, zvon, zavihani, dvojni, megafon), od 9 naprej ščitniki, 13–16 titan | `js/deli/zadaj.js` |
+| `prtljaznik` | `boxes` | bočna zaboja za orodje na okvirju za kabino (jeklo, aluminij, karbon, dirkalna z gasilnikom in posodama), zunaj dosega vogalov prikolice v ovinku | `js/deli/zadaj.js` |
+| `crte` | `deck` | črte po vrhu deflektorja, izrezane okoli startne številke; bočne črte na vratih | `js/deli/barve.js` |
+
+Popravki po pregledu: `nalepke.hood.z` [1,24, 1,40] (možnosti 5, 6, 8, 11, 14, 16 niso več odrezane spodaj); nalepki 13 in 14 imata plasti na ločenih dvigih (ne migotata); `tests/novi-tovornjaki.test.js` spet primerja imena mest GASILCA s TITANOVIMI z izrecnim seznamom izjem. Imena možnosti v garaži so skupna (avtomobilska).
