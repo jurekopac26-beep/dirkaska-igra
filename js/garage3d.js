@@ -7893,7 +7893,7 @@ const Garage3D = (function () {
     const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
     const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
     if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
-    else if (S.pl) { openRange(); if (S.rol) notrMesh(cv, sd, a > 0 ? () => {} : null); }   // (24. 12.: a panel cut out of the shell (GarOdp VOZ.plosce): its pieces alone move, odpMesh)
+    else if (S.pl) { openRange(); if (S.rol) notrMesh(cv, sd, a > 0 ? (S.pl === 'gor' ? () => {} : S.mv(a)) : null); }   // (24. 12.: a panel cut out of the shell (GarOdp VOZ.plosce): its pieces alone move, odpMesh)
     else if (S.pop) GarOdp.pop(S, p, a);   // (24. 12.: a pane outside the doors tilts out on its front edge)
     else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; if (S.cut && !Q) odpMesh(cv); G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
   }
@@ -7919,7 +7919,7 @@ const Garage3D = (function () {
     const S = U.__notr || (U.__notr = { mov: {}, mesh: null, D: null }); if (mv && (GarOdp.NOTR[cv.M.id].odp || /^(door|trunk|tailgate)/).test(name)) S.mov[name] = mv; else delete S.mov[name];   // (the back open: the cabin is seen through it too)
     const on = Object.keys(S.mov).length > 0; let m = S.mesh;
     if (m && (m.parent !== b || !on)) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m = S.mesh = null; shadowDirty = 2; }
-    if (!on) return; const D = S.D || (S.D = GarOdp.notr(cv.M.id));
+    if (!on) return; const D = S.D || (S.D = GarOdp.notr(cv.M.id, GK(cv.M)));
     if (!m) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(D.pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(D.nor), 3)); g.setAttribute('color', new THREE.BufferAttribute(D.col, 3));
       if (G.attributes.aIn) g.setAttribute('aIn', new THREE.BufferAttribute(new Uint8Array(D.n).fill(128), 1, true)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60);
       m = S.mesh = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = b.receiveShadow; m.renderOrder = b.renderOrder; m.layers.mask = b.layers.mask; m.raycast = () => {};
