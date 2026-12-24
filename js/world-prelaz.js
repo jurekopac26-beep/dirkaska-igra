@@ -794,6 +794,7 @@
       if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
+      if (L.vergeFlat) { const o1 = Math.max(e + sw + 0.6, bar - 0.7); return [[e + sw, -0.02], [o1, Math.max(-0.12, gAt(o1) + 0.12)], [bar + 0.45, gAt(bar + 0.45) + 0.14], [bar + 1.15, gAt(bar + 1.15) + 0.1], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; }   // (L.vergeFlat: no ditch: its bottom lay under the terrain and only its far edge showed, a dark broken line; the verge runs out on the ground itself)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
@@ -820,7 +821,7 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (kn[si][i] && k === 0) { const q = 0.92 + 0.1 * rpHash(i >> 1, 45 + si); return [0.6 * q, 0.58 * q, 0.54 * q]; }   // (the bridge's paved verge)
           const wl = vp[si][i][2][1] < -2.6 || bk[si][i] || kn[si][i]; if (wl && (k === 1 || k === 2)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
-          if (k === 4) return plGCol(x, z);
+          if (k === 4 || (L.vergeFlat && k === 3)) return plGCol(x, z);   // (L.vergeFlat: the ground's colour from 1.15 m past the barrier's line: where the terrain comes through, no edge of another colour)
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return plCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar), 0).slice(); })); } return a; });
       // the retaining walls (between the legs and wherever the ground drops away under the barrier): one mesh of masonry for the whole road, the
       // stones' picture on 3.5 m along the road and up the face, a little lighter at the coping and darker and damper at the foot
