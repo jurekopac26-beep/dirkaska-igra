@@ -28,6 +28,7 @@
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
     const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: gy(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side }; };
+    const hill = (p) => K.out.pkHill(clamp(Math.round(p.s / T.ds), 0, T.N - 1), p.side);   // (the bank the car drives up into, docs/proge/pikes.md, »Ograje v teren«: nothing solid by the line, the fences and the people farther up)
     const hard = (x, z) => { for (const e of K.excl) { if (K.crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // a landmark stands here
     const mine = [];   // own footprints: [x, z, r]
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
@@ -48,11 +49,11 @@
     const man = (x, z, fx, fz, col, pose, yUp) => { if (near(x, z).dd < 0.5) return false; return crowdPut(CR, x, gy(x, z) + (yUp || 0), z, fx, fz, pose == null ? { col, staff: true } : { col, staff: true, pose }, 1); };
     const fan = (x, z, fx, fz, sit) => man(x, z, fx, fz, pick(K.fans), sit ? 6 : R() < 0.12 ? 3 : R() < 0.5 ? 0 : 4);
     const marshal = (p, k) => man(p.x, p.z, -p.ox, -p.oz, k % 2 ? HIO : HIY, 0);
-    const bag = (p, lying) => { const g = G(p.x, p.z), y = lowY(p, 0.5) - 0.04, r = p.rot + (R() - 0.5) * 0.5;   // a white bulk bag of ballast, about a cubic metre
-      if (lying) box(g, p.x, y, p.z, 1.15, 0.62, 0.95, r, BAG, lite(BAG, 0.93), true); else box(g, p.x, y, p.z, 0.96, 0.92 + R() * 0.1, 0.96, r, BAG, WHITE, true); };
+    const bag = (p, lying) => { const g = G(p.x, p.z), y = lowY(p, 0.5) - 0.04, r = p.rot + (R() - 0.5) * 0.5, hs = lying ? 0 : R(); if (hill(p)) return;   // a white bulk bag of ballast, about a cubic metre
+      if (lying) box(g, p.x, y, p.z, 1.15, 0.62, 0.95, r, BAG, lite(BAG, 0.93), true); else box(g, p.x, y, p.z, 0.96, 0.92 + hs * 0.1, 0.96, r, BAG, WHITE, true); };
     const meshFence = (sa, sb, side, ex) => {   // orange plastic mesh on thin posts, 1.2 m
       let a = null;
-      for (let s = sa; s <= sb + 0.01; s += 2.6) { const p = pt(s, side, ex); if (near(p.x, p.z).dd < 0.4 || hard(p.x, p.z)) { a = null; continue; }
+      for (let s = sa; s <= sb + 0.01; s += 2.6) { let p = pt(s, side, ex); if (ex < 2.3 && hill(p)) p = pt(s, side, 2.3); if (near(p.x, p.z).dd < 0.4 || hard(p.x, p.z)) { a = null; continue; }
         const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.35, 0.05, p.rot, POLE, null, true);
         if (a) dq(g, [a.x, a.y + 0.08, a.z], [p.x, p.y + 0.08, p.z], [p.x, p.y + 1.2, p.z], [a.x, a.y + 1.2, a.z], ORANGE, [p.ox, p.oz], [lite(ORANGE, 0.8), lite(ORANGE, 0.8), ORANGE, ORANGE]);
         a = p; }
@@ -64,10 +65,10 @@
       for (let k = -3; k <= 3; k++) { const d = k * 0.3, x0 = p.x + c * (d - 0.02), z0 = p.z + s * (d - 0.02), x1 = p.x + c * (d + 0.02), z1 = p.z + s * (d + 0.02);
         dq(g, [x0, y + 0.2, z0], [x1, y + 0.2, z1], [x1, y + 1.06, z1], [x0, y + 1.06, z0], STEEL, [p.ox, p.oz]); }
     };
-    const steelRow = (sa, n, side, ex) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * 2.56, side, ex); if (near(p.x, p.z).dd >= 0.3 && !hard(p.x, p.z)) steelFence(p); } };
+    const steelRow = (sa, n, side, ex) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * 2.56, side, ex); if (near(p.x, p.z).dd >= 0.3 && !hard(p.x, p.z) && !(ex < 1.5 && hill(p))) steelFence(p); } };
     const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
     const clear = (p, dd) => near(p.x, p.z).dd >= dd && !hard(p.x, p.z);   // not on another leg of the road, not in a landmark
-    const plastic = (p, k) => { if (!clear(p, 0.4)) return; const g = G(p.x, p.z), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, lite(c, 1.05), true); };   // water-filled barrier, orange and white in turn
+    const plastic = (p, k) => { if (!clear(p, 0.4) || hill(p)) return; const g = G(p.x, p.z), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, lite(c, 1.05), true); };   // water-filled barrier, orange and white in turn
     const padded = (p) => { const g = G(p.x, p.z); box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 2.0, 1.0, 0.55, p.rot, BLUE, lite(BLUE, 1.15), true); };   // blue padded barrier
     const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
       const g = GS(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
@@ -125,7 +126,7 @@
         if (R() < 0.45) umbrella(p, pick(FLAGS)); if (R() < 0.6) cooler({ x: p.x + p.tx * 0.9, z: p.z + p.tz * 0.9, y: gy(p.x + p.tx * 0.9, p.z + p.tz * 0.9) }); }
     };
     const flagsRow = (sa, sb, side, ex, step) => { for (let s = sa, k = 0; s <= sb; s += step, k++) { const p = pt(s, side, ex); if (near(p.x, p.z).dd >= 0.6 && !hard(p.x, p.z) && !taken(p.x, p.z, 0.3)) feather(p, FLAGS[(k + (side > 0 ? 0 : 3)) % FLAGS.length]); } };
-    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex); if (near(p.x, p.z).dd >= 0.3) trafficCone(p); } };
+    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex); if (near(p.x, p.z).dd >= 0.3 && !hill(p)) trafficCone(p); } };
     // vehicles in a row parallel to the road (ang 0) or nose to the road at an angle (ang in rad)
     const vehicles = (sa, n, side, ex, ang, red) => { let m = 0;
       for (let s = sa, k = 0; k < n * 3 && m < n; k++, s += ang ? 3.6 : 6.2) { const p = pt(s, side, ex); if (!free(p, 2.3, 2.6, 0.95)) continue; claim(p, 2.3);
@@ -190,7 +191,7 @@
       const s1 = sFin, sd = calmer(s1 + 8, Math.min(sMax, s1 + 44), 6);
       for (const side of [-1, 1]) { meshFence(s1 - 74, s1 - 32, side, 1.05); flagsRow(s1 - 72, s1 - 36, side, 1.7, 9); rowsOf(s1 - 72, s1 - 34, side, 2.3, 2, side > 0 ? 0.42 : 0.34); }
       const b = pt(s1 + 3, 1, 0.75), bOk = block(b); block(pt(s1 + 5, 1, 0.75)); if (bOk) crowdPut(CR, b.x, lowY(b, 0.8) + 0.77, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: HIY, staff: true, pose: 5 }, 1);
-      for (const side of [-1, 1]) for (let k = 0; k < 8; k++) { const s = s1 + 15 + k * 2.06; if (s < sMax) padded(pt(s, side, 0.45)); }
+      for (const side of [-1, 1]) for (let k = 0; k < 8; k++) { const s = s1 + 15 + k * 2.06; const p = s < sMax && pt(s, side, 0.45); if (p && !hill(p)) padded(p); }
       for (let k = 0; k < 7; k++) { const p = pt(Math.min(sMax, s1 + 16 + (k % 4) * 1.5), -sd, 1.7 + Math.floor(k / 4) * 1.2 + R() * 0.3); marshal(p, k); }
       const sc = spot(s1 - 24, s1 - 6, -sd, [5.5, 7.5, 9.5], 1.6, 3, 1.3); if (sc) scaffold(sc);
       for (let k = 0, s = s1 + 14; k < 2; k++) { const p = spot(s, Math.min(sMax, s + 14), sd, [5.5, 7.5], 2.3, 3, 0.9); if (p) { canopy(p, TENTS[k ? 0 : 2]); s = p.s + 4.6; } }

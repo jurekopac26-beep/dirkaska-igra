@@ -234,6 +234,24 @@ Lega roba trka je povsod ista. Spremeni se samo snov, ki jo ob trku upoštevata 
 
 **Podrtljivi količki**: na obeh cestah jih je 33 manj (vseh podrtljivih predmetov je 332, prej 365; na `main` pred prenovo 350). Splošno pravilo jih ne postavi tja, kjer stoji ograja, ta pa je na teh mestih spet narisana. Drugi predmeti so ostali na istem mestu.
 
+### Ograje v teren (24. 12. 2026)
+
+Odločitev uporabnika za vse proge: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib.« Zato na 25 odsekih (1662 m, asfalt in makadam enako) ni več ne ograje ne nevidne stene. Merilo: teren do 31 m za ograjo nikjer ne pade za več kot 1 m in je pri 31 m več kot 1,5 m višji. Kjer je za ograjo prepad ali strmina, ograja ostane; isto merilo velja za zunanje strani ostrih ovinkov.
+
+Mere so metri od starta (vzorci od začetka podatkov proge so za 40 m večji):
+
+| Stran | Odstranjene ograje, asfalt | Še na makadamu |
+|---|---|---|
+| levo | 1524–1536, 1994–2006, 2634–2646, 2716–2728, 4296–4302, 4542–4554, 4658–4670, 4976–5030, 5310–5322, 5390–5402, 5768–5780, 6032–6072 | 1494–1536, 1962–2006, 2634–2674, 2692–2728, 4542–4670, 5310–5324, 5356–5402, 5728–5780 |
+| desno | 104–142, 286–308, 338–394, 526–538, 602–614, 880–896, 1134–1150, 1328–1374, 1770–1774, 2160–2182, 2228–2480, 2960–2972, 3710–3734, 5110–5208, 5878–5978 | 526–614, 2950–2972, 5876–5978 |
+
+- **Kako**: `def.hillAt` v `js/tracks/pikes.js` našteje odseke, `node tools/pikes-hribi.mjs` iz narisanega terena obeh cest zapiše `def.hills` (`--check`, `--stats`). Skupna koda trkov, črta trka, os in višine so nespremenjene. Avto zapelje do 0,4–2,9 m čez nekdanjo ograjo in se mehko ustavi; meja je tam, kjer se začne strmina ali stoji kaj trdnega.
+- **Umaknjeno z brežin**: penaste stene, lovilne mreže, vreče z balastom, plastične pregrade in stožci; drogovi za sneg, smreke in gledalci so malo dlje od ceste.
+- **Preverjeno**: `tests/pikes.test.js` zapelje v vsako brežino na dveh mestih (10, 20, 30 m/s; 10°, 30°, 60°; 900 voženj): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal. `tests/browser/world.test.mjs` primerja `def.hills` s terenom in pregleda, da na brežini ni ograje.
+- **Ni spremenjeno**: kjer ograje že prej ni bilo, teren pa se za robom prav tako dviga, je nevidna stena ostala (približno 1,9 km levo in 1,9 km desno).
+
+Slika (prej, potem): [desno pri 520 m, levo pri 4560 m](../slike/pikes-demo-2412/ograje-v-teren-prej-potem.webp).
+
 ### Vrh po OSM (24. 12. 2026)
 
 Samo asfalt (`pikes`); makadam ima vrh v prejšnji postavitvi. Mere so metri od ciljne črte naprej in levo ali desno od smeri ceste na cilju.
