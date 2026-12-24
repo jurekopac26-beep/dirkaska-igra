@@ -157,7 +157,7 @@ Odgovori uporabnika na vprašanja 1–10 druge faze (#1627), veja `dodelava/nrin
 - Robnik se začne tam kot v fiziki (tudi v ustju 8,1 km, 8092 m): zanka po `KR` iz »Znano, ostane« je odstranjena, ostanek je rešen. Konec robnika ob travi se spusti do trave (prej odprt rob 8 cm nad njo).
 - Izhod 8,1 km: asfalt izhoda je bil pri 8076–8092 m izrisan 14–38 cm nad vozno površino (iskanje višine se je začelo pri napačnem vzorcu osi), avto se je vanj pogreznil in jezik je prekril začetek robnika. Zdaj je povsod 5–6 cm (`js/world-nring.js`, po `SB.emit`; skupna koda enaka).
 - Travnata klina med robom ceste in vogaloma izhodov 6,1 in 7,8 km (široka do 0,75 m, dolga ~2 m) sta bila napaka izrisa: lok vogala se dotika roba vozne površine, cesta pa je izrisana ožje. Asfalt zdaj teče po pol metra do konice obeh lokov in se zvezno izteče v rob ceste; zaprta je tudi zelena lisa v ustju. Vir (OSM) da samo os izhodov, oblika vogalov je ocena.
-- Meritve: 171 klicev, 382 tisoč oglišč na sliko (največ 189 / 402), ves svet +1493 oglišč. Os, širina, višine, robniki v fiziki in odprtine ograje so enaki. Povezani testi zeleni, razen `world.test.mjs` (golden): pade enako že na izhodišču `0d77bc90`; golden za `nring` osveži Združevanje. Slike: veja `slike/nring-faza-3-2412`.
+- Meritve: 171 klicev, 383 tisoč oglišč na sliko (največ 189 / 402), ves svet +1493 oglišč. Os, širina, višine, robniki v fiziki in odprtine ograje so enaki. Povezani testi zeleni, razen `world.test.mjs` (golden): pade enako že na izhodišču `0d77bc90`; golden za `nring` osveži Združevanje. Slike: veja `slike/nring-faza-3-2412`.
 
 ## Dan dirke
 
