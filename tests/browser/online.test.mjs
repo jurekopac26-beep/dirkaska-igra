@@ -138,6 +138,11 @@ try {
   T.check('room, the pursuit: the host taps Pregon (row Način, an open road with traffic) and the friend for the patrol car (Po vrsti first); the friend sees both, locked',
     ui.vis && ui.sel && ui.row && ui.opts.length === 3 && /^Po vrsti/.test(ui.opts[0]) && uiB.locked, JSON.stringify(ui) + ' ' + JSON.stringify(uiB));
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = false; });
+  // (the test's machine draws with software: the rainy road with its traffic is built for seconds on each page, the friend's after the
+  // host's, and a page that builds sends nothing. The game's patience is a phone's: 30 s from the setup, then 10 s of silence (net.js);
+  // on GitHub it ran out while the friend's page still stood, »Povezava s prijateljem je prekinjena« on both (24. 12.; with the friend's
+  // page held 33 s at the start the same here, every time). For this race the watchdog of both pages waits 120 s; the checks are as they were)
+  for (const p of [A.page, B.page]) await p.evaluate(() => { const h = Net.hold; window.__patience = h; Net.hold = ms => h(Math.max(ms, 120000)); });
   await A.page.evaluate(() => window.__game.onAction('net-go'));
   await until(B.page, () => { const g = window.__game; return !!(g.race && g.race.state === 'racing'); }, null, 60000);
   const gA = await A.page.evaluate(() => [window.__game.race.player.grid, window.__game.race.remote.grid]), gB = await B.page.evaluate(() => [window.__game.race.player.grid, window.__game.race.remote.grid]);
@@ -162,6 +167,7 @@ try {
   const caught = await Promise.all([A.page, B.page].map(p => until(p, () => { const t = document.getElementById('res-title').textContent;
     return document.getElementById('s-results').classList.contains('show') && /Ulovljen|Ujel si/.test(t) ? { title: t, rows: [...document.querySelectorAll('#res-table tbody tr')].map(r => r.textContent), out: window.__game.race.isOut(window.__game.race.player), mine: window.__game.net.race.mine } : null; }, null, 90000)));
   await B.page.evaluate(() => clearInterval(window.__hold));
+  for (const p of [A.page, B.page]) await p.evaluate(() => { Net.hold = window.__patience; });   // (the game's own patience again)
   T.check('the pursuit: the patrol 8 m behind for 5 s: the host caught (Ulovljen!, pulled over, its finish 100000 s less the time), the friend\'s chase over (Ujel si 1 od 1); on both the patrol first, then the caught',
     caught[0].title === 'Ulovljen!' && caught[0].out && caught[0].mine > 99000 && caught[1].title === 'Ujel si 1 od 1' && caught.every(x => x.rows.length === 2 && /Bor/.test(x.rows[0]) && /Ujel 1 od 1/.test(x.rows[0]) && /Ana/.test(x.rows[1]) && /Ulovljen po/.test(x.rows[1])),
     caught.map(x => `${x.title}: ${x.rows.join(' / ')}`).join(' | '));
