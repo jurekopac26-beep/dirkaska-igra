@@ -252,7 +252,16 @@
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const edgeL = (f, si) => { const w = wF(f); return si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)]; };   // (an edge line's two points)
     const vergeAt = (i, side, d, bare) => { const pr = vergeRow(i, side, bare); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); const e = pr[pr.length - 1]; return FL[side > 0 ? 1 : 0][i] <= e[0] + 0.01 && d < e[0] + 3 ? e[1] : -9; };
-    const SC = World.cesta && World.cesta.stranske && LD.side ? World.cesta.stranske(T, LD.side, { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, drzava: 'Italija' }) : null;
+    // the way into the asphalt car park beside the road at 16.01 km, right (OpenStreetMap's car park reaches the road's edge there; def.okolica's
+    // polygon is cut at the fence line, so without a mouth it ended in a straight edge behind the rail): a row as LD.side's, asphalt, its end under the park
+    const UVOZI = [[16014, 1, 0, 4.6, 0, 0, [926.8, 2715.7, 933.8, 2712.7, 944, 2710.8], 0, 1]];
+    // the ground's colour where a side road fades out: on an unpaved car park of OpenStreetMap (def.okolica.osm, kind 0, surface 1) the car park's own brown earth
+    const MAK = ((def.okolica && def.okolica.osm) || []).filter((o) => o[0] === 0 && o[1] === 1).map((o) => o.slice(2));
+    const tlaBarva = (x, z) => {
+      for (const p of MAK) { let v = false; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) if ((p[a + 1] > z) !== (p[b + 1] > z) && x < (p[b] - p[a]) * (z - p[a + 1]) / (p[b + 1] - p[a + 1]) + p[a]) v = !v; if (v) return [0.92, 0.74, 0.53]; }
+      return API.nrGCol(x, z);
+    };
+    const SC = World.cesta && World.cesta.stranske && LD.side ? World.cesta.stranske(T, LD.side.concat(UVOZI), { zaobli: true, mehko: true, ustjeAsfalt: UVOZI.map((c) => c[0]), tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, drzava: 'Italija' }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     if (SC) { for (const u of SC.ustja) out.cestaRob.push(u); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.stranske = SC.n; }
 
@@ -305,7 +314,7 @@
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
     out.barKind = (i) => (kindAt(i) ? 1 : 0);   // (Render: what stands on the barrier line at sample i: 0 the steel guard rail, 1 masonry or concrete, the white wall at the start and the bridges' parapets: a wall strike breaks grit off 1 only)
-    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez, uv = (i, side) => UVOZI.some((c) => c[1] === side && Math.abs(i * T.ds - c[0]) < 12); out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 && !uv(i, side > 0 ? 1 : -1) ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)   // (the car park's way in, UVOZI, opens the drawn rail alone: the barrier there stays the steel rail it was, js/data/ograje.js)
     if (T.hill) { const bk1 = out.barKind; out.barKind = (i, side) => (onHill(i, side) ? -1 : bk1(i, side)); }   // (nor on a hill)
     // (tools/livorno-hribi.mjs reads the ground behind the barrier line from here to write def.hills: g, the ground's height above the road o m out
     // from the centre line; skip, where no hill may be: the bridges, the start's walls, the side roads' mouths, a hairpin's arms so near each
@@ -329,14 +338,15 @@
     const zn = [0.8, 0.82, 0.84], znD = [0.5, 0.52, 0.55], znE = [0.66, 0.68, 0.71], znP = [0.44, 0.46, 0.49], znV = [0.36, 0.38, 0.41], znT = [0.76, 0.78, 0.8];
     const RAIL = [[0.2, 0.43, znD], [0.1, 0.51, zn], [0.2, 0.595, znV], [0.1, 0.68, zn], [0.2, 0.76, znT]];   // ([beyond the barrier's line, above the ground, colour]: crests to the road, the valley and the lower edge in shade)
     const footF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, h = (q) => vergeAt(q, side, (side > 0 ? T.br[q] : T.bl[q]) + 0.2); return f - a < 1e-4 ? h(i) : lerp(h(i), h((i + 1) % N), f - a); };   // (the verge under the rail, over the road's height)
+    const spust = (f, side) => { let d = 9; for (let k = -5; k <= 5; k++) { const i = Math.floor(f) + k; if (onHill(((i % N) + N) % N, side)) d = Math.min(d, Math.abs(f - i)); } return 0.82 * (1 - sstep(1, 5, d)); };   // (where the rail stops at a hill it runs down into the ground over its last ~8 m: no free end; the look alone, the barrier stays)
     const railRow = (gr, f, side) => {
-      const bar = barF(f, side), ft = footF(f, side), tone = 0.95 + crH(Math.floor(f) >> 1, side, 73) * 0.1;
+      const bar = barF(f, side), ft = footF(f, side) - spust(f, side), tone = 0.95 + crH(Math.floor(f) >> 1, side, 73) * 0.1;
       const p = RAIL.map(q => PtF(f, side * (bar + q[0]), ft + q[1])), c = RAIL.map(q => q[2].map(v => v * tone));
       if (side < 0) { p.reverse(); c.reverse(); }
       return gr.row(p, c);
     };
     const railPost = (gr, f, side) => {   // (a post behind the rail: its face across the road and its face to the road)
-      const ft = footF(f, side), bar = barF(f, side), o1 = side * (bar + 0.2), o2 = side * (bar + 0.3), y0 = ft - 0.2, y1 = ft + 0.74, d = 0.03;
+      const ft = footF(f, side), bar = barF(f, side), o1 = side * (bar + 0.2), o2 = side * (bar + 0.3), y0 = ft - 0.2, y1 = ft + 0.74 - spust(f, side), d = 0.03;
       const A = gr.row([PtF(f - d, o2, y0), PtF(f - d, o2, y1)], [znP, znP]), B = gr.row([PtF(f - d, o1, y0), PtF(f - d, o1, y1)], [znP, znE]), C = gr.row([PtF(f + d, o1, y0), PtF(f + d, o1, y1)], [znP, znE]);
       gr.link(A, B, 0, 1); gr.link(B, C, 0, 1);
     };
@@ -827,12 +837,12 @@
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
           }
         }
-        if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N), API.nrGCol);
+        if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N), tlaBarva);
         addM(gv, gMat);
       }
       if (SC) {   // (the side roads' strips, the orange posts across their openings in the wall and the paint)
         const sMat = aMat.clone();
-        for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
+        for (const g of SC.asfalt(RB, tlaBarva)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
       {   // (OSM's street lamps and bus stops, for the look: behind the fence, off the side roads and the houses, not by a bridge or in the sea)
