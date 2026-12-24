@@ -5035,6 +5035,10 @@ const Render = (function () {
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
       for (const c of world.cullFog) { const s = c.geometry.boundingSphere; c.visible = s.center.distanceTo(p) - s.radius < f; }
     }
+    if (world && world.fogOut) {   // (Monaco: the world's still meshes, wholly in the fog's colour past its end: not drawn there, on every tier. By the depth in view, as the fog itself; by the layer, not visible: a mesh's first tile holds the others)
+      camera.updateMatrixWorld(); const e = camera.matrixWorld.elements, p = camera.position, f = scene.fog ? scene.fog.far + 2 : Infinity;
+      for (const c of world.fogOut) { const s = c.geometry.boundingSphere, q = s.center; c.layers.mask = (p.x - q.x) * e[8] + (p.y - q.y) * e[9] + (p.z - q.z) * e[10] - s.radius < f ? 1 : 0; }
+    }
     if (detailDist === Infinity || !world || !world.cull) return;
     const cx = camera.position.x, cz = camera.position.z;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));

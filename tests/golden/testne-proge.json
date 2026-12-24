@@ -184,8 +184,8 @@
   "assets/maps/heli-jezero.webm": "9ccbe1baacab346b",
   "assets/maps/heli-jezero.webp": "468d0c7ce3ef4c82",
   "assets/maps/heli-monaco.json": "0c8f5d2db66b55f7",
-  "assets/maps/heli-monaco.webm": "dae8adafdc310cf6",
-  "assets/maps/heli-monaco.webp": "8d0cc1b8827020a9",
+  "assets/maps/heli-monaco.webm": "0fdbc2941b13fc37",
+  "assets/maps/heli-monaco.webp": "f031a531c411b3dd",
   "assets/maps/heli-ouninpohja.json": "8ddf33e82b8e14c8",
   "assets/maps/heli-ouninpohja.webm": "139b1d8462eb1e40",
   "assets/maps/heli-ouninpohja.webp": "88433d3bfa37f945",
@@ -447,7 +447,7 @@
   "docs/proge/longyearbyen.md": "a3569c493ec86657",
   "docs/proge/maunakea.md": "33366d4f471bfe3e",
   "docs/proge/moki.md": "3bec1d9cce43253d",
-  "docs/proge/monaco.md": "5f38bfd01354744c",
+  "docs/proge/monaco.md": "5032a21b06a8bcb0",
   "docs/proge/monterey.md": "d73389fb5cea3ba9",
   "docs/proge/mountbuller.md": "aeb82462e7c402a4",
   "docs/proge/mulholland.md": "72f18c4ce9b13795",
@@ -472,7 +472,7 @@
   "docs/slike/monaco/ab-pomol.webp": "0dedd4ceb16c070e",
   "docs/slike/monaco/dan-dirke-abc.webp": "8dce8f53d09d7d59",
   "docs/slike/monaco/klanec-sila-ab.webp": "0d4a69e73e7adf76",
-  "docs/slike/monaco/meni-helikopter.webp": "fe10de9d9ce6515b",
+  "docs/slike/monaco/meni-helikopter.webp": "cdbac6611e2dc8f4",
   "docs/slike/monaco/meni-nova-os.webp": "d81ed9baa527d099",
   "docs/slike/monaco/meni-prelet.webp": "c275349dd3a6857a",
   "docs/slike/monaco/meni-slika.webp": "d7f5f49b70861040",
@@ -487,6 +487,7 @@
   "docs/slike/monaco/pred-po-noc.webp": "9a9130ea980c63df",
   "docs/slike/monaco/pred-po-suho.webp": "51f616a981ac2421",
   "docs/slike/monaco/predor-izhod.webp": "a18599bec273ca93",
+  "docs/slike/monaco/predor-tla.webp": "ab2e58078019c533",
   "docs/slike/monaco/smeri-dez.webp": "82ca55c4d7f2bfd3",
   "docs/slike/monaco/smeri-noc.webp": "1de0724fffa0730b",
   "docs/slike/monaco/smeri-suho.webp": "62a7e56ea8bbcc7c",
@@ -545,7 +546,7 @@
   "js/world-maunakea.js": "5998d618684893c7",
   "js/world-moki.js": "9d0b27c9a65a8ebf",
   "js/world-monaco-dan.js": "11964870d16790c5",
-  "js/world-monaco.js": "768c914ebc14b66f",
+  "js/world-monaco.js": "81d891ac540925a2",
   "js/world-monterey.js": "daeac3332ff8a5bd",
   "js/world-mountbuller.js": "989d8466538bd67f",
   "js/world-mulholland.js": "f7a5900740bccc8b",
@@ -1028,6 +1029,16 @@
    "datum": "2026-12-24",
    "proga": "monaco",
    "razlog": "Klici risanja pod 300 v dežju ponoči: sence ob vznožju, obraba in sledi gum za koncem megle se ne rišejo. Uporabnik je Monaco izrecno odprl za posodabljanje (24. 12. 2026, sporočila koordinacije)"
+  },
+  {
+   "datum": "2026-12-24",
+   "proga": "monaco",
+   "razlog": "posodobitev Monaka po izrecnem naročilu uporabnika 24. 12. 2026 (tla ob predoru, manj klicev risanja, posnetek iz helikopterja)"
+  },
+  {
+   "datum": "2026-12-24",
+   "proga": "monaco",
+   "razlog": "Uporabnik je odobril posodobitev Monaka (B: prava os in višine po OSM in javnem višinskem modelu); odobritev je sporočila koordinacijska seja, 24. 12. 2026"
   }
  ]
 }

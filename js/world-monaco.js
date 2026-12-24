@@ -252,11 +252,13 @@
         for (let k = 0; k < SD.length; k++) SD[k] = P.sm[k] ? 0 : 99;   // razdalja do morja (m), v dveh prehodih
         { const W = P.snx, rel = (k, q, d) => { if (SD[q] + d < SD[k]) SD[k] = SD[q] + d; }; for (let k = W; k < SD.length; k++) { rel(k, k - 1, 2); rel(k, k - W, 2); rel(k, k - W - 1, 2.8); rel(k, k - W + 1, 2.8); } for (let k = SD.length - W - 1; k >= 0; k--) { rel(k, k + 1, 2); rel(k, k + W, 2); rel(k, k + W + 1, 2.8); rel(k, k + W - 1, 2.8); } }
         // vogal celice: višina ploskve in koliko je tla pod njo; ploskev se odreže po plastnici tal in pod robom bankine (rob je gladek, ne nazobčan)
-        const vc = (i, j) => { const key = j * nx1 + i; let v = VC.get(key); if (v) return v; const x = x0 + i * c, z = z0 + j * c, y = Math.max(1.4, H(x, z)) + 0.02, yg = inB(x, z, 9) ? gmAt(x, z).y : -9; VC.set(key, v = [x, yg < y + 0.06 ? Math.max(y, yg + 0.04) : y, z, yg > -9 ? Math.min(y - yg + 0.06, clr(x, z) - 0.1, (34 - SD[Math.min(P.snz - 1, j) * P.snx + Math.min(P.snx - 1, i)]) * 0.05) : -1]); return v; };
+        // ob steni predora (tla nad 6 m) ploskev sledi mreži tal do 20 m od morja: med trakom obale in steno ni temnih trikotnikov
+        const sdAt = (i, j) => SD[Math.min(P.snz - 1, j) * P.snx + Math.min(P.snx - 1, i)], byTun = (i, j, x, z) => { if (sdAt(i, j) > 20) return false; const n = nearest(x, z), st = n.i * T.ds; return n.i >= 0 && st > P.ts0 - 4 && st < P.ts1; };
+        const vc = (i, j) => { const key = j * nx1 + i; let v = VC.get(key); if (v) return v; const x = x0 + i * c, z = z0 + j * c, y = Math.max(1.4, H(x, z)) + 0.02, yg = inB(x, z, 9) ? gmAt(x, z).y : -9; if (yg > 3 && byTun(i, j, x, z)) { VC.set(key, v = [x, Math.max(y, yg + 0.15), z, Math.min(clr(x, z) - 0.1, (20 - sdAt(i, j)) * 0.05 + 0.01)]); return v; } VC.set(key, v = [x, yg < y + 0.06 ? Math.max(y, yg + 0.04) : y, z, yg > -9 ? Math.min(y - yg + 0.06, clr(x, z) - 0.1, (34 - SD[Math.min(P.snz - 1, j) * P.snx + Math.min(P.snx - 1, i)]) * 0.05) : -1]); return v; };
         const flat = (p, q, r, t) => Math.abs(p[1] + (r[1] - p[1]) * t - q[1]) < 0.06;
         for (let j = 0; j < P.snz; j++) { let st = null; const flush = (i) => { if (st === null) return; const A = vc(st, j), B2 = vc(i, j), C2 = vc(i, j + 1), D2 = vc(st, j + 1); quay.get(A[0], A[2]).quadUp(A.slice(0, 3), B2.slice(0, 3), C2.slice(0, 3), D2.slice(0, 3), [cq, cq, cq, cq], [QU(A), QU(B2), QU(C2), QU(D2)]); st = null; };
           for (let i = 0; i < P.snx; i++) { const x = x0 + (i + 0.5) * c, z = z0 + (j + 0.5) * c;
-            if (P.sm[j * P.snx + i] || !inB(x, z, 9) || dg(x, z) > 150 || gmAt(x, z).y > 6) { flush(i); continue; }
+            if (P.sm[j * P.snx + i] || !inB(x, z, 9) || dg(x, z) > 150 || (gmAt(x, z).y > 6 && !byTun(i, j, x, z))) { flush(i); continue; }
             const Q = [vc(i, j), vc(i + 1, j), vc(i + 1, j + 1), vc(i, j + 1)]; let k = 0; for (const q of Q) if (q[3] > 0) k++;
             if (k === 4) { if (st !== null && (i - st > 23 || !flat(vc(st, j), Q[0], Q[1], (i - st) / (i + 1 - st)) || !flat(vc(st, j + 1), Q[3], Q[2], (i - st) / (i + 1 - st)))) flush(i); if (st === null) st = i; continue; }
             flush(i); if (!k) continue; const o = [];
@@ -272,10 +274,10 @@
           const ni = nearest(x + nx * w, z + nz * w), top = ni.i >= 0 && Math.abs(ni.lat) < ni.bar + 1 ? HYi(ni.i) - 0.04 : 1e9;
           let yc = Math.max(1.4, H(x + nx * 1.2, z + nz * 1.2)) + 0.05, yi = Math.min(Math.max(1.4, H(x + nx * w, z + nz * w)) + 0.05, top), up = 0;
           // mreža tal med robom in notranjo stranjo ne sme gledati skozi trak (temne konice): trak se dvigne za primanjkljaj, največ 0,4 m
-          for (let f = 0.1; f < 0.95; f += 0.16) { const px = x + nx * w * f, pz = z + nz * w * f; if (inB(px, pz, 9)) up = Math.max(up, gmAt(px, pz).y + 0.04 - lerp(yc, yi, f)); }
+          for (const u of [-3, 0, 3]) for (let f = 0.02; f < 1; f += 0.14) { const px = x + nx * w * f + ex / L * u, pz = z + nz * w * f + ez / L * u; if (inB(px, pz, 9)) up = Math.max(up, gmAt(px, pz).y + 0.06 - lerp(yc, yi, f)); }   // (tudi pol koraka naprej in nazaj)
           if (up > 0 && up < 1.2) { up = Math.min(up, 0.4); yc += up; yi = Math.min(yi + up, top); }
           const rock = yc > 9 || lcAt(x + nx * 4, z + nz * 4) === 4;
-          const lip = rock ? 0 : 0.32, cur = { o: [x - nx * 1.6, yc + lip, z - nz * 1.6], l: [x - nx * 1.05, yc + lip, z - nz * 1.05], l0: [x - nx * 1.05, yc, z - nz * 1.05], i: [x + nx * w, yi, z + nz * w], b: [x - nx * 1.6, -1.6, z - nz * 1.6], rock, ok: dg(x, z) < 760, v: 0 };
+          const lip = rock ? 0 : 0.32, cur = { o: [x - nx * 1.6, yc + lip, z - nz * 1.6], l: [x - nx * 1.05, yc + lip, z - nz * 1.05], l0: [x - nx * 1.05, yc, z - nz * 1.05], i: [x + nx * w, yi, z + nz * w], b: [x - nx * 1.6, -1.6, z - nz * 1.6], rock, ok: dg(x, z) < 520, v: 0 };   // (dlje v podatkih ni prave obale, samo sklenitev poligona)
           if (prev) cur.v = prev.v + Math.hypot(cur.o[0] - prev.o[0], cur.o[2] - prev.o[2]) / 4;
           if (prev && prev.ok && cur.ok) { const g = quay.get(x, z), ct = rock ? [0.8, 0.75, 0.68] : [0.93, 0.9, 0.83], cl = [1, 0.98, 0.93], cw = rock ? [0.7, 0.65, 0.58] : [0.78, 0.76, 0.71], ins = [x + nx * 6, 0, z + nz * 6];
             g.quadUp(prev.l0, cur.l0, cur.i, prev.i, [ct, ct, ct, ct], [QU(prev.l0), QU(cur.l0), QU(cur.i), QU(prev.i)]);
@@ -337,7 +339,7 @@
       const prev = out.dyn.ext, SEA = { day: 0x3f8fc4, rain: 0x7f8c8c, dusk: 0x4578a3, night: 0x355a7c }, POOL = { day: 0x55b6da, rain: 0x6f9aa8, dusk: 0x4a8db0, night: 0x1b3d58 }; let was = '';
       out.dyn.ext = (t, car, cam, race) => { if (prev) prev(t, car, cam, race);
         const m = out.dyn.mcSea, Rn = typeof Render !== 'undefined' ? Render : null, A = Rn && Rn.atmos, tod = A && A.tod, k = tod === 'night' ? 'night' : Rn && Rn.raining ? 'rain' : tod === 'dusk' || tod === 'dawn' ? 'dusk' : 'day';
-        if (m && k !== was) { was = k; m.color.setHex(SEA[k]); if (out.dyn.mcPool) out.dyn.mcPool.color.setHex(POOL[k]); } }; }
+        if (m && k !== was) { was = k; m.color.setHex(SEA[k]); if (out.dyn.mcShore) out.dyn.mcShore.color.setHex(SEA[k]); if (out.dyn.mcPool) out.dyn.mcPool.color.setHex(POOL[k]); } }; }
 
     /* ---- drevje: kartirana drevesa in nasadi v parkih po OSM; palme, listavci, bori ---- */
     const palm = (g, x, y, z, h) => { cyl(g, x, y, z, 0.28, h, 5, [0.52, 0.4, 0.26], null, 0.2); const top = [x, y + h, z];
@@ -416,7 +418,10 @@
       const NT = 6, reach = (k, sg, o) => { let e = 34; for (let d = 6; d <= 36; d += 2) { const q = Lw(k, o + sg * d, 0), n = nearest(q[0], q[2]); if (n.i < 0) continue; const u = n.i * T.ds; if ((u < s0 - 25 || u > s1 + 25) && Math.abs(n.lat) < n.bar + 11) { e = d - 5; break; } } return Math.max(2, e); };
       const RL = new Map(), rch = (k, sg, o) => { const key = k * 2 + (sg > 0 ? 1 : 0); let v = RL.get(key); if (v === undefined) RL.set(key, v = reach(k, sg, o)); return v; };
       const sm = (k, sg, o) => { let m = 99; for (let q = -8; q <= 8; q += 2) { const i = T.idx(k * T.ds + q), oo = sg * ((sg < 0 ? T.bl[i] : T.br[i]) + 1.6); m = Math.min(m, rch(i, sg, oo)); } return m; };
-      const prof = (k) => { const y = HYi(k), oL = -(T.bl[k] + 1.6), oR = T.br[k] + 1.6, eL = sm(k, -1, oL), eR = sm(k, 1, oR), top = [];
+      // rob pobočja zglajen vzdolž proge (povprečje najmanjših dosegov okoli mesta, nikoli čez doseg): senca pokrova ni nazobčana
+      const SL = new Map(), sm1 = (k, sg, o) => { const key = k * 2 + (sg > 0 ? 1 : 0); let v = SL.get(key); if (v === undefined) SL.set(key, v = sm(k, sg, o)); return v; };
+      const sme = (k, sg, o) => { let a = 0; for (let q = -8; q <= 8; q += 2) a += sm1(T.idx(k * T.ds + q), sg, o); return a / 9; };
+      const prof = (k) => { const y = HYi(k), oL = -(T.bl[k] + 1.6), oR = T.br[k] + 1.6, eL = sme(k, -1, oL), eR = sme(k, 1, oR), top = [];
         const pt = (o, d, e) => { const q = Lw(k, o, 0), g = inSea(q[0], q[2]) ? 1.4 : Math.max(gH(q[0], q[2]), gmAt(q[0], q[2]).y); q[1] = Math.max(g + 0.1, lerp(y + 7.2, g + 0.1, sstep(3, Math.max(4, e), d))); return q; };
         for (let q = NT; q >= 0; q--) top.push(pt(oL - eL * q / NT, eL * q / NT, eL)); for (let q = 0; q <= NT; q++) top.push(pt(oR + eR * q / NT, eR * q / NT, eR));
         return { y, oL, oR, top }; };
@@ -513,5 +518,22 @@
     if (!facB.empty) { const m = new THREE.Mesh(facB.geometry(), new THREE.MeshLambertMaterial({ map: tex.facadeBal || tex.facade, vertexColors: true })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
   }
 
-  World.monaco = { H, lc: lcAt, build };
+  // razdalja od črte vode (m, + na vodi) za obrežni pas s peno (js/world.js, shoreBand): stena obale stoji 1,6 m pred črto obale po OSM; samo do 260 m
+  // od ceste (dlje je s ceste ni videti) in brez robov izreza podatkov
+  function shore() {
+    if (!P) prep();
+    const S = P.sea, n = S.length, [bx0, bz0, bx1, bz1] = P.sb, C = 32, hash = new Map(), key = (a, b) => (a + 4096) * 8192 + b + 4096, far = 40;
+    const onB = (q) => Math.abs(q[0] - bx0) < 3 || Math.abs(q[0] - bx1) < 3 || Math.abs(q[1] - bz0) < 3 || Math.abs(q[1] - bz1) < 3;
+    const near = new Map(), ok = (x, z) => { const k = key(Math.floor(x / 40), Math.floor(z / 40)); let v = near.get(k); if (v === undefined) { v = false; for (let i = 0; i < T.N && !v; i += 8) v = Math.hypot(T.px[i] - x, T.pz[i] - z) < 260; near.set(k, v); } return v; };
+    for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n]; if (onB(a) && onB(b)) continue;
+      const m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16));
+      for (let s = 0; s < m; s++) { const ax = lerp(a[0], b[0], s / m), az = lerp(a[1], b[1], s / m), ex = lerp(a[0], b[0], (s + 1) / m), ez = lerp(a[1], b[1], (s + 1) / m); if (!ok(ax, az)) continue;
+        const k = key(Math.floor((ax + ex) / 2 / C), Math.floor((az + ez) / 2 / C)); let L = hash.get(k); if (!L) hash.set(k, L = []); L.push(ax, az, ex - ax, ez - az); } }
+    return (x, z) => { let best = far * far; const a0 = Math.floor(x / C), b0 = Math.floor(z / C);
+      for (let b = b0 - 2; b <= b0 + 2; b++) for (let a = a0 - 2; a <= a0 + 2; a++) { const L = hash.get(key(a, b)); if (!L) continue;
+        for (let q = 0; q < L.length; q += 4) { const vx = L[q + 2], vz = L[q + 3], t = clamp(((x - L[q]) * vx + (z - L[q + 1]) * vz) / (vx * vx + vz * vz || 1e-9), 0, 1), dx = x - L[q] - vx * t, dz = z - L[q + 1] - vz * t, dd = dx * dx + dz * dz; if (dd < best) best = dd; } }
+      let w = false; for (let a = 0, b = n - 1; a < n; b = a++) { const p = S[a], q = S[b]; if ((p[1] > z) !== (q[1] > z) && x < p[0] + (z - p[1]) / (q[1] - p[1]) * (q[0] - p[0])) w = !w; }
+      return Math.sqrt(best) * (w ? 1 : -1) - 1.6; };
+  }
+  World.monaco = { H, lc: lcAt, shore, build };
 })();

@@ -68,12 +68,29 @@ window.DR = (function () {
   }
   const LC = { 10: [0x34502a, 0x2c4624], 20: [0x5f6a3c], 30: [0x6f8a3e, 0x7b9444], 40: [0x9a9858, 0x8f9a50, 0xa69c5e], 50: [0x958b80, 0x8a8278], 60: [0x8e8a80, 0x9a958c], 70: [0xe8ecf0], 80: [0x3e6a8e], 90: [0x5c7650], 95: [0x2f5a40], 100: [0x84887a], 0: [0x3e6a8e] };
   const AUTUMN = [0xa8742e, 0xc08a2c, 0x8a5a2a, 0x2c4624];   // (Vršič in October: larches and beeches among the spruces)
+  // a world's own far relief trimmed (F.ownFar a number, m; Monaco): its triangles farther than that from the road left out, on an uneven
+  // line, so our land (painted from the open map, with houses and trees) starts there instead of a bare pale sheet with a straight edge.
+  // Only a coarse relief is trimmed (cells of 20 m and more, no texture)
+  let trimR = 0;
+  function trimOwn(o, R) {
+    const g = o.geometry, P = g.attributes.position, I = g.index; if (!I || !I.count || (o.material && o.material.map)) return false;
+    let ar = 0, m = 0; const st = Math.max(3, Math.floor(I.count / 600) * 3);
+    for (let t = 0; t + 2 < I.count; t += st) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); ar += Math.abs((P.getX(b) - P.getX(a)) * (P.getZ(c) - P.getZ(a)) - (P.getX(c) - P.getX(a)) * (P.getZ(b) - P.getZ(a))) / 2; m++; }
+    if (ar / m < 200) return false;
+    const rp = roadPts(20), keep = new Uint8Array(P.count), e = o.matrixWorld, v = new THREE.Vector3(), out = [];
+    for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(e); let d = 1e18; for (const r of rp) { const q = (r[0] - v.x) * (r[0] - v.x) + (r[1] - v.z) * (r[1] - v.z); if (q < d) d = q; }
+      keep[k] = Math.sqrt(d) < R + 55 * Math.sin(v.x / 61 + 1.3) * Math.sin(v.z / 47) ? 1 : 0; }
+    for (let t = 0; t + 2 < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (keep[a] || keep[b] || keep[c]) out.push(a, b, c); }
+    farOutN += (I.count - out.length) / 3; g.setIndex(out);   // (an emptied tile stays visible: the other tiles can hang on it)
+    return !out.length;
+  }
   function roadPts(step) { const out = []; for (let s = 0; s < T.len; s += step) { const i = T.idx(s); out.push([T.px[i], T.pz[i]]); } return out; }
   // where the world's own ground is: its big meshes' triangles (the terrain, the road, the water) marked on a grid of `c` m over the box,
   // and how far each cell is from it (m). Our land goes well under the world's ground wherever that is built (the two surfaces, nearly the
   // same heights from different samplings, would cut through each other in stripes) and meets it at its edge.
   function worldCover(x0, z0, c, nx, nz) {
     const W = Render.world, M = new Uint8Array(nx * nz), e = new THREE.Matrix4(), wtex = W.dyn && W.dyn.water;
+    if (W.fogOut) { for (const m of W.fogOut) m.layers.mask = 1; W.fogOut = null; }   // (the game's own leaving out past its fog, js/render.js cullByDistance: here cullFar does it, by the same layers)
     W.root.updateMatrixWorld(true);
     let val = 1; const wl = [];   // (val 2: the world's water, its meshes drawn with the world's water texture)
     const WY = new Float32Array(nx * nz); let wy = 0;   // (the water's level in each water cell)
@@ -87,7 +104,7 @@ window.DR = (function () {
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       if (!isFinite(bb.min.x) || Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < 80) return;
       const isW = !!(wtex && o.material && o.material.map === wtex); val = isW ? 2 : 1; wy = bb.max.y; if (isW) wl.push({ o, bb, area: (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) });
-      const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, m = o.matrixWorld.elements, X = new Float32Array(P.count), Z = new Float32Array(P.count);
+      const P = g.attributes.position, m = o.matrixWorld.elements; let I = g.index, n = I ? I.count : P.count; const X = new Float32Array(P.count), Z = new Float32Array(P.count);
       for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); X[k] = m[0] * x + m[4] * y + m[8] * z + m[12]; Z[k] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
       const Y = new Float32Array(P.count); for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); Y[k] = m[1] * x + m[5] * y + m[9] * z + m[13]; }
       let nG = 0, nT = 0, up = 0, all = 0;
@@ -97,6 +114,7 @@ window.DR = (function () {
       // (a world's own far land, much wider than its track: left out where asked, heli.json's ownFar false: a coarse land that floats
       // over ours or sinks under it, with holes between it and the near tiles; our land, the real place's, goes there instead)
       if (terrain && farOut && Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) > farOut) { o.visible = false; o.layers.mask = 0; farOutN++; return; }
+      if (terrain && trimR && trimOwn(o, trimR)) return; I = g.index; n = I ? I.count : P.count;
       for (let t = 0; t + 2 < n; t += 3) {
         nT++;
         const a = I ? I.getX(t) : t, b = I ? I.getX(t + 1) : t + 1, cc = I ? I.getX(t + 2) : t + 2, ax = X[a], az = Z[a], bx = X[b], bz = Z[b], cx = X[cc], cz = Z[cc];
@@ -165,6 +183,7 @@ window.DR = (function () {
     // rising from there to the land's own heights over 400 m
     if (F.ownFar === false) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of rp) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); }
       farOut = Math.max(6000, 1.6 * Math.max(b - a, d - c) + 2000); }   // (as the maps' far backdrop, routemap_page.js)
+    trimR = typeof F.ownFar === 'number' ? F.ownFar : 0;
     const WC = worldCover(x0 - cell, z0 - cell, 20, Math.ceil((nx + 2) * cell / 20), Math.ceil((nz + 2) * cell / 20));
     for (let k = 0; k < N; k++) {
       const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell, e = WC.at(x, z); if (e > 400) continue;
@@ -175,7 +194,7 @@ window.DR = (function () {
       else { const w = e / 400, s = w * w * (3 - 2 * w); H[k] = (gy - 1.5) * (1 - s) + H[k] * s; }
     }
     for (let k = 0; k < N; k++) { const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell; if (WC.at(x, z) < 0) continue; const yl = WC.level(x, z); if (Number.isFinite(yl)) H[k] = Math.min(H[k], yl - 6); }   // (under the world's water where no ground of its own is over it)
-    F.cover = +WC.share.toFixed(3); window.__WC = WC; wcov = WC; if (farOut) F.farOut = farOutN;
+    F.cover = +WC.share.toFixed(3); window.__WC = WC; wcov = WC; if (farOut || trimR) F.farOut = farOutN;
     // the sea round a coastal world (F.sea): the world's own sea goes on to the horizon (seaExtend); our land under it wherever the real
     // land cover has water, a little above it wherever it has land (outside the world's own ground)
     if (F.sea && WC.waters.length) {
