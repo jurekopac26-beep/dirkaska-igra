@@ -60,7 +60,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // panel, a band across it under the grille between them; the exhaust's tips where the stock four are at the valance's foot; no lid:
       // the stock wing's inner pylons stand on the engine cover (they would stand through it); the tow points on the faces (in front beside
       // the slot, none behind rally lamps before the nose; behind beside the plate); the mudflaps behind the wheels, the sills' guards
-      zadnje_luci: { x: -2.052, zc: 0.5, yc: 0.66, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.255, -0.065], [0.25, -0.065], [0.25, 0.065], [-0.255, 0.065]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -2.056, zc: 0.5, yc: 0.66, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.255, -0.065], [0.25, -0.065], [0.25, 0.065], [-0.255, 0.065]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.075, y: 0.545, w: 0.24, h: 0.035, part: 'body' } },
       auspuh: { x: -2.11, y: 0.26, z: 0.145, r: 0.038, len: 0.2, part: 'body', pipeX: -1.74, pipe: 0.252 },   // (pipeX: the engine behind the cabin, the pipes from its end, not forward under the gearbox)
       vlecne_kljuke: { f: [2.07, 0.37, -0.47], r: [-2.07, 0.42, 0.42], behindLamps: true },
