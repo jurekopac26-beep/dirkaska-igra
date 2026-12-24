@@ -169,6 +169,7 @@
     const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0 };
     for (const p of LOT_SKIP) exclPush(p[0], p[1], 11); LOT_SKIP.length = 0; lotN = 0;   // (the camp's lots left out: their cells stay clear)
     bkWater(o, st); bkReeds(o, st);
+    o.out.dust = [0.7, 0.69, 0.66];   // (the traps are gravel, LK.sandProd: the cloud off them grey as the stones, not the game's sandy one; Render: world.dust)
     const b6 = sk.bld || [], WALL = [[0.9, 0.89, 0.85], [0.78, 0.78, 0.76], [0.84, 0.74, 0.52], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.4, 0.41, 0.43], [0.32, 0.3, 0.28]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
@@ -185,7 +186,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    bikernieki: { ban: BK_BAN, at: BK_AT, nums: 0, shirts: BK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.9], gravel: true, sandVerge: true, noVid: true,
+    bikernieki: { ban: BK_BAN, at: BK_AT, nums: 0, shirts: BK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.9], gravel: true, sandVerge: true, sandProd: true, noVid: true,
       pitBox: [-55, 75, -1], mow: 0.6,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
       woods: BK_WOODS, extra: bkExtra, lotFar: bkLotFar, pad: bkPad, lane: true, fl: { lv: LV }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view; twice as big drew ~15 % more vertices on the phone for the same draws)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
