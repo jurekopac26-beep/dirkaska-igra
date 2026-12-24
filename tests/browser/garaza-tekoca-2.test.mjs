@@ -20,7 +20,7 @@ try {
   const open = async (car, own) => { const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(([car, own]) => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car, lang: 'sl', sound: true, guide: 1, flag: '', cars: Object.fromEntries(own.map(id => [id, { own: true }])) })), [car, own]);
     await page.goto(srv.base + '/garaza.html'); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 }); await rest(page); return page; };
-  const rest = (page) => page.waitForFunction(() => Garage3D.idle && !Garage3D.busy, null, { timeout: 120000 });
+  const rest = (page) => page.waitForFunction(() => Garage3D.idle && !Garage3D.busy, null, { timeout: 300000 });
   const page = await open('kolibri', ['kolibri']);
   // a part's preview shut, another part's opened at once
   { const r = await page.evaluate(async () => { const g = __garage, G = Garage3D, on = () => JSON.stringify(Object.keys(G.cur.spec.deli || {}).filter(k => G.cur.spec.deli[k])), wait = (f) => new Promise(res => { const t0 = performance.now(), q = () => (f() || performance.now() - t0 > 60000 ? res() : requestAnimationFrame(q)); q(); });

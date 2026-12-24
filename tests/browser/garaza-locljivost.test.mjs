@@ -42,6 +42,8 @@ try {
   T.check('a finger down that turns nothing (a tap), on a slow one: the resolution untouched', tap.ks.length === 1 && tap.k === 1 && tap.w === w0, JSON.stringify(tap));
   await run(1, 0.016, false);
   const box = await page.locator('#g-gl').boundingBox(), mx = box.x + box.width / 2, my = box.y + box.height / 2, mv = () => page.evaluate(() => { const u = Garage3D._dbg.user; return [!!u.drag, !!u.mv]; });
+  // (the loading screen lies over the canvas 0.4 s after the first frame, longer on a busy machine: the press only once it lets it through)
+  await page.waitForFunction(([x, y]) => (document.elementFromPoint(x, y) || {}).id === 'g-gl', [mx, my], { timeout: 60000 });
   await page.mouse.move(mx, my); await page.mouse.down(); const d0 = await mv();
   await page.mouse.move(mx + 3, my); const d1 = await mv(); await page.mouse.move(mx + 40, my, { steps: 4 }); const d2 = await mv(); await page.mouse.up();
   T.check('a real press: a turn only once the finger moved (3 px none, 40 px yes)', String([d0, d1, d2]) === 'true,false,true,false,true,true', JSON.stringify([d0, d1, d2]));
