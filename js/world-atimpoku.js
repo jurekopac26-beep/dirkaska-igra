@@ -90,6 +90,11 @@
       return lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v); };
     // ---- the Adomi bridge: its span on the road (AT_DATA.bridges: the s of its two ends), the arch over the middle of it (245 m), the deck's height ----
     const BR = (LD.bridges || [])[0] || [0, 0], sB0 = BR[0], sB1 = BR[1], onBridge = (s) => s > sB0 - 2 && s < sB1 + 2;
+    // the bridge's two sidewalks: raised concrete slabs with a kerb towards the carriageway, from the asphalt's edge to the parapet (the width as it was:
+    // OpenStreetMap has no width, sidewalk or kerb tags for the bridge, 24. 12. 2026), SWH high (a usual kerb), ramped down to the road over 4 m at both ends.
+    // Only a look: the grip and the barrier are Core's as before (the ground beside the asphalt); Render lifts a car's wheels onto it (out.avtoDvig below)
+    const SWH = 0.15, SWK = 0.22; let iB0 = -1, iB1 = -2; for (let i = 0; i < N; i++) if (onBridge(i * ds)) { if (iB0 < 0) iB0 = i; iB1 = i; }
+    const swH = (i) => (i < iB0 || i > iB1 ? 0.02 : 0.02 + (SWH - 0.02) * clamp(Math.min(i - iB0, iB1 - i) / 2, 0, 1));   // (the slab's top over the road's height at station i)
     let sW0 = 1e9, sW1 = -1e9; for (let s = sB0; s <= sB1; s += 2) { const p = atS(s, 0); if (seaD(p[0], p[1]) > 0) { sW0 = Math.min(sW0, s); sW1 = Math.max(sW1, s); } }
     if (sW1 < sW0) { sW0 = sB0 + 40; sW1 = sB1 - 40; }
     const sAc = clamp((sW0 + sW1) / 2, sB0 + 125, sB1 - 125), sA0 = sAc - 122.5, sA1 = sAc + 122.5;   // (the arch's two springings)
@@ -159,16 +164,10 @@
     let nStb = 0;
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]); out.stranske = SR.n; }
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(true), gl = new RB(), pd = [-1, -1]; let pr = -1, pl = -1, pc = 0;
+      const gr = new RB(true), gl = new RB(); let pr = -1, pl = -1, pc = 0;   // (on the bridge the sidewalks' slabs beside the asphalt, with the barriers below: no verge there)
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
-        for (const side of [-1, 1]) {   // (on the bridge the deck's asphalt goes on to the parapets: no verge there)
-          const si = side > 0 ? 1 : 0; if (!onBridge(i * ds)) { pd[si] = -1; continue; }
-          const bar = side > 0 ? T.br[i] : T.bl[i], od = [w, Math.max(w + 0.1, bar - 0.5), bar + 0.15], cd = od.map((o, k) => shade(i, side * o, w).map(v => v * [1, 0.95, 0.8][k]));
-          if (side < 0) { od.reverse(); cd.reverse(); }
-          const q = gr.row(od.map(o => Pt(i, side * o, 0.02)), cd, od.map(o => [(side * o + w) / tileL, v])); if (pd[si] >= 0) gr.link(pd[si], q, 0, 2); pd[si] = q;
-        }
         const wl = [0.9, 0.9, 0.86], cl = CL ? CL[i] : 0, e0 = SR ? 0 : 4, lp = SR ? [] : [Pt(i, -w + 0.22, 0.034), Pt(i, -w + 0.38, 0.034), Pt(i, w - 0.38, 0.034), Pt(i, w - 0.22, 0.034)];
         if (cl) lp.push(Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034));
         if (!lp.length) { pl = -1; pc = 0; continue; }
@@ -213,7 +212,29 @@
           const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
         }
       }
+      for (const side of [-1, 1]) {   // the bridge's sidewalks (swH above): the kerb's face, the kerb's top, the slab to the parapet's inner face (rows of their own: sharp edges)
+        const pv = [-1, -1, -1];
+        for (let i = Math.max(c0, iB0); i <= Math.min(c0 + RC, N - 1, iB1); i++) {
+          const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], h = swH(i), tone = 0.9 + crH(i >> 1, side, 73) * 0.06, cs = [0.6 * tone, 0.59 * tone, 0.56 * tone], ck = [0.76, 0.745, 0.71], cf = [0.46, 0.45, 0.43];
+          const rows = [[[Pt(i, side * w, 0), Pt(i, side * w, h)], [cf, cf]], [[Pt(i, side * w, h), Pt(i, side * (w + SWK), h)], [ck, ck]], [[Pt(i, side * (w + SWK), h), Pt(i, side * (bar + 0.1), h)], [cs, cs]]];
+          for (let k = 0; k < 3; k++) { const [p, c] = rows[k]; if (side < 0) { p.reverse(); c.reverse(); } const r = gr.row(p, c); if (pv[k] >= 0) gr.link(pv[k], r, 0, 1); pv[k] = r; }
+        }
+      }
       addM(gr, rMat, true);
+    }
+    // (only a look, for Render: how far a car's wheels stand above the road's height on the bridge's sidewalks, o = [lift, roll, pitch] as Car.nvY, nvR, nvP;
+    // a wheel rolls up the kerb's edge as a circle of 0.32 m; Core's grip, height and barrier are not touched)
+    { const Z = [0, 0, 0, 0], WR = 0.32;
+      out.avtoDvig = (c, o) => {
+        const W = c.wq, q0 = c.q; if (!W || !q0 || !(q0.i >= iB0 - 3 && q0.i <= iB1 + 3)) return false;
+        let any = 0;
+        for (let k = 0; k < 4; k++) { const q = W[k]; let z = 0;
+          if (q && q.i >= 0 && q.a >= 0 && q.a < N - 1) { const t = q.t || 0, H = lerp(swH(q.a), swH(q.a + 1), t) - 0.02, x = lerp(T.wAt(q.a), T.wAt(q.a + 1), t) - Math.abs(q.d);   // (x: how far the wheel's centre is before the kerb)
+            if (H > 0.004) z = x <= 0 ? H : x < WR ? Math.max(0, Math.sqrt(WR * WR - x * x) - (WR - H)) : 0; }
+          Z[k] = z; any += z; }
+        if (any <= 0) return false;
+        o[0] = any * 0.25; o[1] = ((Z[0] + Z[2]) - (Z[1] + Z[3])) * 0.25 / (c.tw || 0.8); o[2] = ((Z[0] + Z[1]) - (Z[2] + Z[3])) * 0.5 / ((c.m && c.m.a + c.m.b) || 2.6); return true;
+      };
     }
     const scen = new Chunks(128);
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
