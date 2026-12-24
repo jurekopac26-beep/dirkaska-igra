@@ -4,8 +4,8 @@
    (World.api: nrPrep's terrain from the track's dem and land cover, as Luanda) and the scenery data of js/data/hinboun.js (OpenStreetMap,
    Copernicus DEM, ESA WorldCover, Meta / WRI canopy).
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the tropical forest on the slopes
-   (round crowns, tall emergent trees, palms and bushes), the grey limestone boulders and outcrops of the karst, the road's low concrete
-   barriers, and by the lookout at the top of the climb the stone forest: a field of grey karst pinnacles (the model of
+   (round crowns, tall emergent trees, palms and bushes), the grey limestone boulders and outcrops of the karst, the road's steel
+   guardrail on posts, and by the lookout at the top of the climb the stone forest: a field of grey karst pinnacles (the model of
    assets/landmarks/hinboun.glb, made in Blender by tools/znamenitost/, World.znamenitost; until it has loaded, or if it cannot, the simpler
    one built here). Farther out only the terrain from the heights and the far land. Only geographic and plain names (no people, events,
    firms or brands).
@@ -142,10 +142,11 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
-    /* ---- the barriers (Core's T.bl / T.br) drawn as the mountain road's low concrete barriers; at the start and at the finish white walls with a catch
-       fence and the crowd behind it; a barrier across the road at both its ends ---- */
+    /* ---- the barriers (Core's T.bl / T.br) drawn as the mountain road's steel guardrail on posts (the decision 'hinboun-ovira' B of 24. 12. 2026: the
+       forest seen under and over it; its face where the low concrete wall's was, Core's barriers as they are); at the start and at the finish white
+       walls with a catch fence and the crowd behind it; a barrier across the road at both its ends ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
-    const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
+    const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the guardrail, 1 white wall and fence
     // where the wall stands: WE[side][i] = [the way to it from the road's centre (x, z), how far]. On the inside of a tight bend the offsets of
     // T.bl / T.br fold back over the road: those points (nearer to another part of the road than its own barrier, or running backwards) are left
     // out and the wall goes straight on between its neighbours. Only the drawing: Core's barriers stay as they are
@@ -173,27 +174,40 @@
     }
     const PtW = (i, side, o, y) => { const e = WE[side][i]; return [T.px[i] + e[0] * o, T.hy[i] + y, T.pz[i] + e[1] * o]; };   // (o: metres from the centre line towards the wall)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const conc = [0.62, 0.61, 0.56], concD = [0.44, 0.44, 0.38], concT = [0.68, 0.67, 0.62], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    const steel = [0.7, 0.72, 0.74], steelD = [0.43, 0.45, 0.48], steelT = [0.8, 0.82, 0.84], postC = [0.5, 0.51, 0.53], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    // the guardrail's foot above the road's own height: on the verge, and on the ground where it rises over it (smoothed along the road, never under it)
+    const RY = {};
+    for (const side of [-1, 1]) {
+      const Y = RY[side] = new Float32Array(N);
+      for (let i = 0; i < N; i++) { const p = PtW(i, side, WE[side][i][2] + 0.25, 0); Y[i] = Math.max(0, nrGround(p[0], p[2]) + 0.16 - T.hy[i]); }
+      for (let k = 0; k < 2; k++) { let pv = Y[0]; for (let i = 1; i < N - 1; i++) { const c = Y[i]; Y[i] = Math.max(c, (pv + 2 * c + Y[i + 1]) / 4); pv = c; } }
+    }
     const wallRow = (gr, i, side, k) => {
-      const bar = WE[side][i][2], o = bar + 0.1, o2 = bar + 0.5, h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(i >> 3, side, 71) * 0.1;
-      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
-      let p = [PtW(i, side, o, -0.5), PtW(i, side, o, h - 0.08), PtW(i, side, o, h), PtW(i, side, o2, h)], c = [c0, c1, c2, c2];
+      const bar = WE[side][i][2], o = bar + 0.1; let p, c;
+      if (k === 1) p = [PtW(i, side, o, -0.5), PtW(i, side, o, 1.07), PtW(i, side, o, 1.15), PtW(i, side, bar + 0.5, 1.15)], c = [whD, wh, wh, wh];
+      else {   // the W-beam: two ridges towards the road and the groove between them, 0.44 to 0.76 m over its foot
+        const y = RY[side][i], tone = 0.95 + crH(i >> 3, side, 71) * 0.08, t = (v) => v * tone;
+        p = [PtW(i, side, o + 0.05, y + 0.44), PtW(i, side, o, y + 0.52), PtW(i, side, o + 0.05, y + 0.6), PtW(i, side, o, y + 0.68), PtW(i, side, o + 0.05, y + 0.76)];
+        c = [steelD.map(t), steel.map(t), steelD.map(t), steelT.map(t), steel.map(t)];
+      }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
+    const scen = new Chunks(128);
+    const PS = Math.max(1, Math.round(4 / ds));
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) {
         let prev = -1, pk = -1;
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           const k = kindAt(i);
-          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, i, side, pk), 0, 3); prev = -1; }
-          const r = wallRow(gr, i, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
+          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, i, side, pk), 0, pk === 1 ? 3 : 4); prev = -1; }
+          const r = wallRow(gr, i, side, k); if (prev >= 0) gr.link(prev, r, 0, k === 1 ? 3 : 4); prev = r; pk = k;
+          if (k === 0 && i % PS === 0 && i < c0 + RC) { const y = RY[side][i], q = PtW(i, side, WE[side][i][2] + 0.2, y - 0.4); box(scen.get(q[0], q[2]), q[0], q[1], q[2], 0.1, 1.14, 0.12, T.hd[i], postC, steel, true); }   // (a post behind the beam every ~4 m)
         }
       }
       addM(gr, rMat, true);
     }
-    const scen = new Chunks(128);
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = eX + T.nx[i] * o, bz = eZ + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[i], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
