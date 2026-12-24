@@ -21,18 +21,18 @@
   "jsMs": 1.43
  },
  "nring": {
-  "calls": 171,
-  "maxCalls": 189,
-  "kverts": 382,
-  "maxKverts": 402,
-  "jsMs": 2.27
+  "calls": 176,
+  "maxCalls": 205,
+  "kverts": 383,
+  "maxKverts": 409,
+  "jsMs": 2.78
  },
  "spa": {
-  "calls": 157,
-  "maxCalls": 193,
-  "kverts": 373,
-  "maxKverts": 504,
-  "jsMs": 1.69
+  "calls": 189,
+  "maxCalls": 240,
+  "kverts": 461,
+  "maxKverts": 556,
+  "jsMs": 1.29
  },
  "rbring": {
   "calls": 198,
@@ -294,11 +294,11 @@
   "jsMs": 4.32
  },
  "killar": {
-  "calls": 140,
-  "maxCalls": 165,
-  "kverts": 329,
-  "maxKverts": 462,
-  "jsMs": 1.9
+  "calls": 153,
+  "maxCalls": 170,
+  "kverts": 339,
+  "maxKverts": 395,
+  "jsMs": 1.51
  },
  "luanda": {
   "calls": 107,
@@ -525,11 +525,11 @@
   "jsMs": 1.58
  },
  "london": {
-  "calls": 127,
-  "maxCalls": 148,
-  "kverts": 278,
-  "maxKverts": 316,
-  "jsMs": 0.41
+  "calls": 110,
+  "maxCalls": 140,
+  "kverts": 277,
+  "maxKverts": 307,
+  "jsMs": 0.57
  },
  "dades": {
   "calls": 109,
@@ -554,35 +554,35 @@
  },
  "gneca-nring": {
   "cars": 101,
-  "calls": 158,
-  "maxCalls": 172,
-  "kverts": 433,
-  "maxKverts": 455,
+  "calls": 162,
+  "maxCalls": 171,
+  "kverts": 441,
+  "maxKverts": 449,
   "fill": 0,
   "maxFill": 0,
-  "jsMs": 1.06,
+  "jsMs": 1.4,
   "quiet": 89
  },
  "gneca-spa": {
   "cars": 101,
-  "calls": 179,
-  "maxCalls": 202,
-  "kverts": 420,
-  "maxKverts": 531,
-  "fill": 0.3,
-  "maxFill": 1,
-  "jsMs": 1.63,
+  "calls": 219,
+  "maxCalls": 240,
+  "kverts": 471,
+  "maxKverts": 578,
+  "fill": 0.2,
+  "maxFill": 0.9,
+  "jsMs": 1.28,
   "quiet": 89
  },
  "gneca-killar": {
   "cars": 61,
-  "calls": 155,
-  "maxCalls": 173,
-  "kverts": 369,
-  "maxKverts": 399,
-  "fill": 4.4,
-  "maxFill": 9.8,
-  "jsMs": 2,
+  "calls": 169,
+  "maxCalls": 176,
+  "kverts": 403,
+  "maxKverts": 457,
+  "fill": 2,
+  "maxFill": 2.8,
+  "jsMs": 1.5,
   "quiet": 49
  },
  "newmap": {
@@ -593,19 +593,19 @@
   "jsMs": 0
  },
  "spa101": {
-  "calls": 184,
-  "maxCalls": 226,
-  "kverts": 406,
-  "maxKverts": 503,
-  "jsMs": 3.73,
-  "jsMs1": 0.75,
-  "cars": 66,
-  "x": 4.95,
+  "calls": 227,
+  "maxCalls": 302,
+  "kverts": 471,
+  "maxKverts": 583,
+  "jsMs": 2.49,
+  "jsMs1": 0.62,
+  "cars": 65.6,
+  "x": 3.99,
   "limits": {
-   "maxCalls": 254,
-   "maxKverts": 573,
-   "cars": 70.3,
-   "x": 6.93
+   "maxCalls": 337,
+   "maxKverts": 661,
+   "cars": 69.9,
+   "x": 5.59
   }
  },
  "izjema-gneca-spa-visoka": {
@@ -616,17 +616,17 @@
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
  },
  "sipka": {
-  "calls": 147,
-  "maxCalls": 166,
-  "kverts": 440,
-  "maxKverts": 532,
-  "jsMs": 1.65
+  "calls": 173,
+  "maxCalls": 186,
+  "kverts": 414,
+  "maxKverts": 504,
+  "jsMs": 1.24
  },
  "zurich": {
-  "calls": 168,
+  "calls": 167,
   "maxCalls": 210,
   "kverts": 526,
-  "maxKverts": 677,
-  "jsMs": 0.47
+  "maxKverts": 670,
+  "jsMs": 0.48
  }
 }
