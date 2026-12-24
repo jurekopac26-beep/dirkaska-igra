@@ -101,7 +101,22 @@ Odgovora uporabnika (#1627): `portobelo-dodatne-hise` **2**, `portobelo-travnik`
 - **Testi:** `npm run test:related` 33 od 33. `perf.test.mjs` za progo pade že v drugi fazi: 422 tisoč oglišč (zdaj 423 tisoč) nad dovoljenimi 382 tisoč iz stare reference.
 - **Golden** (ni osvežen, naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
 - **Slike** (kamera za avtom, levo prej, desno zdaj): veja `slike/portobelo-faza-3`, `docs/slike/portobelo-faza-3/`: `hise-1960.webp`, `hise-2080.webp`, `hise-2700.webp`.
-- **Odprto:** stranski cesti pri 2041 in 2526 m sta v `stranske` še skrajšani pred nekdanjima dodatnima hišama; podaljšanje po OSM je mogoče ob naslednjem izvozu iz `tools/cesta/izvoz.py`. Viri: © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
+- **Stranski cesti pri 2041 in 2526 m** (popravljeno 24. 12.): prva se konča skoraj natanko tam kot v OSM (do 7 m razlike), drugo ustavi hiša iz OSM, ki stoji na njeni črti; podaljšati ni kaj. Viri: © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
+
+## Tretja faza, podaljšana proga (24. 12., veja `proge/portobelo-faza-3-2412`)
+
+Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m tudi v dežju in ponoči; novi del 2570–3880 m primerjan s svežim izvozom OSM (potoki, hiše, gozd, travnik, stranske ceste).
+
+- **Popravljeno, konci potokov:** voda se je za ograjo odrezala sredi trave (~150, 1140, 1990, 2240, 2605 in 3966 m). Zdaj teče do nizkega betonskega čela prepusta z odprtino. V OSM so tam prepusti (poti 1348398317, 1348398321, 1554289313), pri ~1990 in ~2240 m mostova ceste; čelo je tam poenostavitev, ker potok pod cesto zakriva prevozna bankina. Mera čela (debelina 30 cm, 25 cm nad robom struge) je **ocena**, vir ima samo lego. Čelo stoji na strani potoka, najmanj 0,8 m za ograjo, brez trka (`js/world-realizem15-portobelo.js`).
+- **Brez napake:** ograja pri 3300 in 3800 m, streha pri 1750 m, stranska cesta 3213 m, gozd in travnik na novem delu. V cesti ni ničesar, lukenj in lebdečih delov ni videti.
+- **Vprašanji za uporabnika** (slike: `docs/slike/portobelo-faza-3-2412/`, v svojem commitu te veje):
+  - `portobelo-cesta-2260` (levo; `vprasanje-cesta-2260.webp`): v OSM je dolga 78 m in betonska, naša se konča po 16 m, ker z oceno širine 9 m ne gre med hiši. **A** ostane; **B** po OSM do konca, široka 4,8 m (ocena), brez napisa in stop črte.
+  - `portobelo-napis` (`vprasanje-napis.webp`): napis na ustjih je zdaj splošni STOP (odločitev 24. 11., #1025). Posredni viri navajajo, da je v Panami ALTO; besedila pravilnika (Decreto Ejecutivo 640 iz 2006) nisem mogel odpreti. **A** STOP ostane; **B** ALTO (vrstica Paname v `js/data/drzave.js` in črka L v skupnem `js/world-cesta.js`).
+- **Vožnja nespremenjena:** `js/tracks/portobelo.js` nedotaknjen; `T.px`, `T.pz`, `T.hy`, `T.hd`, `T.bl`, `T.br` in normali prej in potem enaki (16 624 vrednosti).
+- **Risanje** (telefon 844×390): prej in potem 119 klicev (največ 134), 326 tisoč oglišč (največ 407 tisoč). Meji 300 in 900 tisoč. `perf.test.mjs` pade že brez te spremembe: 407 tisoč nad dovoljenimi 387 tisoč iz stare reference.
+- **Testi:** `portobelo`, `stamp`, `testne-proge`, `razdelitev`, `viri`, `zasluge` in `fleet` (406 preverjanj) zeleni. Brskalniški povezani testi (`gfx`, `world`) tečejo v CI, tu niso bili pognani.
+- **Golden** ni osvežen (naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
+- **Viri:** © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
 
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
