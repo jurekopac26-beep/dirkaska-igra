@@ -16,3 +16,4 @@ KOLIBRI ima 38 mest (`def.mounts`). Imena in vrednosti fizike so nespremenjena; 
 - Mest: 35 → 38 od 38.
 - Dodano: `streha` (plošča v strehi za strešnimi lučmi, pred plavutjo), `stresna_zajemalka` (na sprednjem robu strehe, skrajšana do plavuti), `prtljaznik` (pokrov zadka pod krilom).
 - Nič ni izpuščeno.
+- Zadnje luči iz garaže (24. 12. 2026, K190): steklo je 4 mm pred črno obrobo luči (prej v isti ravnini, se je prebijalo); `mounts.zadnje_luci.x` premaknjen za 4 mm nazaj, serijski videz enak.

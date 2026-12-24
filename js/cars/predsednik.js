@@ -69,7 +69,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // pipes' tips (the silencer up under the boot's floor, a hanger to it); the boot lid between the vinyl's feet and the tail; the tow
       // points on the bars' faces, low enough for the arrows over them (the front one between the plate and an overrider, none behind
       // rally lamps); the flaps behind the wheels, the guards on the doors' sills (inside the aero kit's skirts)
-      zadnje_luci: { x: -3.03, zc: 0.655, yc: 0.71, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.215, -0.08], [0.215, -0.08], [0.215, 0.08], [-0.215, 0.08]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -3.034, zc: 0.655, yc: 0.71, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.215, -0.08], [0.215, -0.08], [0.215, 0.08], [-0.215, 0.08]], hosts: ['tailL', 'tailR'],
         bar: { x: -3.051, y: 0.71, w: 0.44, h: 0.04, part: 'body' } },
       auspuh: { x: -3.1, y: 0.26, z: 0.52, r: 0.032, len: 0.3, part: 'body', drum: 0.275, pipe: 0.28, hang: 0.34 },
       prtljaznik: { x: [-2.97, -2.16], w: 0.78, part: 'trunk' },

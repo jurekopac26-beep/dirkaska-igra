@@ -57,7 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [3.114, 1.0, 0.75], nose: [3.033, 1.95], intake: [3.033, 1.55, 1.24, 0.6], roof: [0.86, 0.6], pod: [3.1, 1.9, 1.52, 0.6], foot: 1.14, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels; the garage's exhaust under the frame's end on the left (in the place of the stock
       // silencer and tail pipe under the frame; the centre exits beside the hitch, mid); no boot; the tow points in place of the hooks and the hitch; the flaps in place of the stock ones behind the wheels
-      zadnje_luci: { x: -3.085, zc: 0.73, yc: 1.68, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.08, -0.09], [0.08, -0.09], [0.08, 0.09], [-0.08, 0.09]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -3.089, zc: 0.73, yc: 1.68, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.08, -0.09], [0.08, -0.09], [0.08, 0.09], [-0.08, 0.09]], hosts: ['tailL', 'tailR'] },
       auspuh: { x: -3.16, y: 1.12, z: -0.6, r: 0.06, len: 0.22, part: 'body', hang: 1.416, drum: 1.12, pipe: 1.1, pipeX: 0.3, mid: -0.6 },   // (under the box's floor, over the bumper bar, on the stock one's side)
       vlecne_kljuke: { f: [3.12, 0.93, 0.42], r: [-3.13, 0.9, 0.3] },
       lovilci_blata: { x: [1.24, -2.98], z: [0.82, 1.24], y: [1.42, 0.32], part: 'body' },
