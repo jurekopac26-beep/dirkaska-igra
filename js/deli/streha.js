@@ -170,6 +170,28 @@
     const puck = (x, z, r, h, col) => { const y = TY(x, z), q = DELI.seg(K, 12);
       K.cyl([x, y - 0.003, z], [x, y + h * 0.6, z], r, col, { n: q, r2: r * 0.92, capA: null, capB: null });
       K.cyl([x, y + h * 0.6, z], [x, y + h, z], r * 0.92, col, { n: q, r2: r * 0.55, capA: null, capB: col }); };
+    // rods: a car with no roof for a fin (MEDVED's rack and tent over it; its aerial on the front wing by the cowl, at x, z): every option
+    // a rod there, by its name: its length, its rake, its thickness, its colour, its tip (the fins: stubs)
+    if (m.rods) { const x = m.x, z = m.z, ST = [0.55, 0.56, 0.6], G = [0.2, 0.21, 0.23];
+      switch (n) {
+        case 1: rod(x, z, 0.4, 14, 0.0065, 0.0045, BLK, BLK); break;
+        case 2: rod(x, z, 0.11, 14, 0.006, 0.005, BLK, K.chrome, K.chrome); break;
+        case 3: rod(x, z, 0.16, 14, 0.007, 0.006, CF2, CF); break;
+        case 4: rod(x, z, 0.62, 10, 0.0028, 0.002, ST, BLK, RED); break;
+        case 5: rod(x, z, 0.3, 18, 0.004, 0.003, BLK, BLK); break;
+        case 6: rod(x, z, 0.09, 30, 0.01, 0.005, P, P); break;
+        case 7: rod(x, z, 0.13, 30, 0.007, 0.004, K.chrome, K.chrome); break;
+        case 8: rod(x, z, 0.075, 30, 0.012, 0.007, CF2, CF); break;
+        case 9: rod(x, z, 0.1, 30, 0.01, 0.005, BLK, DK); rod(x - 0.05, z, 0.24, 20, 0.0025, 0.002, BLK, BLK); break;
+        case 10: rod(x, z, 0.1, 30, 0.009, 0.005, G, G); rod(x - 0.06, z, 0.08, 30, 0.008, 0.005, G, G); break;
+        case 11: rod(x, z, 0.19, 30, 0.011, 0.005, CF2, DK); break;
+        case 12: rod(x, z, 0.1, 30, 0.01, 0.006, BLK, DK, K.chrome); break;
+        case 13: rod(x, z, 0.12, 30, 0.009, 0.005, BLK, BLK); break;
+        case 14: rod(x, z, 0.12, 30, 0.009, 0.005, P, P, P); break;
+        case 15: rod(x, z, 0.15, 30, 0.008, 0.004, CF, CF2, CF2); break;
+        case 16: rod(x, z, 0.72, 8, 0.003, 0.002, ST, AL, WRAP); break;
+      }
+      return; }
     const wg = K.fitted.krilo, FX = wg && m.finW != null ? m.finW : m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; finW: the rear ones' x with a wing fitted, ahead of its blade where it stands over them, VRAN's on the hardtop's rear edge; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)
     switch (n) {
       case 1: rod(m.x, m.z, 0.4, wg ? 25 : 72, 0.0065, 0.0045, BLK, BLK); break;                                        // (rubber: thick, black, raked back)
