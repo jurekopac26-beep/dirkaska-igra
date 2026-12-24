@@ -2521,14 +2521,24 @@ const Core = (function () {
     comb: 1.1,         // friction ellipse: the drive / brake force that leaves an axle no side grip, x its side peak
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
-    capK: 0.94,        // full lock asks for this share of the steady limit (a margin: the tail slides from the pedals, a kerb or a knock, not from the steer)
+    capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
+    lag: 1.1, lagV: 0.45, lagO: 0.85,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
+                       // same press gives the same turn: in by lag x tIn at a crawl to lagV x at 120 km/h and over (the tyres' own build-up comes on top),
+                       // out by lagO x; the AI's is at once (its lines and gaps are tuned to that)
+    scrub: 0.3,        // the slide scrubs the speed as cs's does (CSK.scrub; the tyres' own drag is the rest)
     stMax: 0.6,        // the wheels' most lock (rad)
     vLo: 2.5, vHi: 7,  // below vLo the car turns kinematically (parking), blended into the tyres' forces up to vHi
     rMax: 3.2,         // yaw rate cap (rad/s)
-    attT: 0.3, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
+    slipX: 1.5,        // the wheels are not turned past this x the front tyres' peak slip (on the brakes or sliding wide more lock only pushes the nose on)
+    yawTb: 0.15, yawTw: 0.05, yawAcc: 8, yawPw: 0.5,   // the yaw follow (cs's own law: the body turns with the path and toward the slide the steer asks for): the slide
+                       // closed in yawTb s, the yaw rate in yawTw s, by a yaw torque of up to yawAcc rad/s^2 (x the assist's ys); not on the handbrake,
+                       // in the air or spun past ~30 deg; below the highest assist it lets go as the drive passes yawPw of the rear's grip (NA.yp)
+    brkS: 1.0,         // on the brakes with the steer on, this share of the front's extra brake share (brkF, NA.bb) is given back: the nose keeps its side grip
+    attT: 0.3, attV: 0.3, attLead: 0.6, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
                        // own slide, in phase with the turn): the body turned into the corner by attT x the path rate (s; <= attMax rad), lagging it by
                        // attLag s, on top of the tyres' own slip (Car.nvA; the tyres' forces work in the frame turned back by it, so the grip, the
-                       // steer and the assists stay as tuned)
+                       // steer and the assists stay as tuned); attLead: this share of it by the turn asked for, ahead of the path (the slide comes in
+                       // with the steer, as cs's); attV: this much more past 140-165 km/h (cs's slide there)
     slide: { attT: 0.8, attMax: 0.75, balR: 1.0 },   // the sliding style (the player's choice, Car.nvSl; the reference video's other car: ~45 deg against the view
                        // in a quick corner, ahead of the turn): the body turned by attT x the turn the steer asks for, so it leads the path, up to
                        // attMax; the rear axle no stronger than the front (balR), the tail goes first on the pedals
@@ -2552,11 +2562,13 @@ const Core = (function () {
   // tc the traction control: the drive may take this share of what the cornering leaves the driven axle (more than 1: the tail steps out
   // on the throttle), ts: past this share of their peak slip the rear tyres' drive is cut back; sp: the driven wheels' side grip lost per
   // unit of wheelspin (Car.spin); bb: the brakes' front share above the load's (K.brkF); yf the yaw follow: the wheels turned
-  // further (or back) by this share of the yaw rate still missing against the path rate asked for
+  // further (or back) by this share of the yaw rate still missing against the path rate asked for; ys the share of the yaw follow's
+  // torque (K.yawTb); yp the drive in a corner as cs's (1: the side grip whole until the drive takes more than the circle leaves, the
+  // traction control to that circle, the yaw follow on under power; 0: the tyre's own ellipse, the tail steps out on the throttle)
   const NVASSIST = [
-    { cs: 0.35, att: 0.3, k: 35, tc: 1.6, ts: 2.0, sp: 0.12, bb: 0.04, yf: 0.3 },  // nizka
-    { cs: 0.65, att: 0.2, k: 45, tc: 1.25, ts: 1.3, sp: 0.06, bb: 0.05, yf: 0.6 }, // srednja
-    { cs: 0.9, att: 0.1, k: 60, tc: 1.0, ts: 0.9, sp: 0, bb: 0.06, yf: 1.0 },      // visoka (the AI's)
+    { cs: 0.35, att: 0.3, k: 35, tc: 1.6, ts: 2.0, sp: 0.12, bb: 0.04, yf: 0.3, ys: 0.5, yp: 0 },  // nizka
+    { cs: 0.65, att: 0.2, k: 45, tc: 1.25, ts: 1.3, sp: 0.06, bb: 0.05, yf: 0.6, ys: 0.75, yp: 0.5 }, // srednja
+    { cs: 0.9, att: 0.1, k: 60, tc: 1.0, ts: 0.9, sp: 0, bb: 0.06, yf: 1.0, ys: 1, yp: 1 },      // visoka (the AI's)
   ];
   // the side grip at slip angle al >= 0 (share of the peak): a quarter sine up to the peak pk, then down toward NVK.fall; and the slip angle
   // that gives share f (0..1) on the rising part
@@ -3710,31 +3722,41 @@ const Core = (function () {
       const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
-      const wD = s * wCap, aD = Math.abs(wD) * v, sg = Math.sign(wD);
-      const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR), K.aPkR);
+      const kB = fwd ? Math.min(1, Math.sqrt(Math.max(0.04, K.comb * K.comb - (fb / m / Math.max(0.1, mu0 * G * Math.min(latF, latB * balR))) ** 2))) : 1;   // (the side grip the brakes leave: the friction ellipse, as cs's aN)
+      const wD1 = clamp(s * wCap, -aLs * kB / v, aLs * kB / v);   // (on the brakes the turn asked for is what they leave)
+      // (the turn asked for builds and unwinds as cs's slide does, by cs's own times: in over tIn, out over ~0.8 tau_v, a quick flick to the other side; K.lag)
+      let wF = this.nvW || 0;
+      { const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;
+        const er = wD1 - wF, bld = wD1 * wF >= 0 && Math.abs(wD1) > Math.abs(wF), tO = KC.tOutK * CP.out * CA.out * tv, kR = clamp(-wD1 * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
+        const lg = K.lag + (K.lagV - K.lag) * sstep(8, 33, v), dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * K.lagO), -rt, rt) * dt;
+        wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wD1 : wF + dW; this.nvW = wF; }
+      const wD = wF, aD = Math.abs(wD) * v, sg = Math.sign(wD);
+      const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G * kB), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR * kB), K.aPkR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
-      let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA))) + (1 - lo) * Math.atan(L * wD / v);
+      let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA) * sstep(0.85, 1, aD / Math.max(0.1, aLs * kB)))) + (1 - lo) * Math.atan(L * wD / v);
       if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
+      const vlA = Math.max(vl, 1);
+      if (fwd && spd > 3) { const a0 = Math.atan2(vt + a * this.w, vlA), sx = K.slipX * K.aPk + (1 - lo) * K.stMax; dl = clamp(dl, a0 - sx, a0 + sx); }   // (not past the front tyres' peak: K.slipX)
       dl = clamp(dl, -K.stMax, K.stMax);
       // ---- the tyres: slip angles, the drive and brakes on the axles, the friction ellipse, the side forces ----
-      const vlA = Math.max(vl, 1);
       const alF = Math.atan2(vt + a * this.w, vlA) - dl, alR = Math.atan2(vt - b * this.w, vlA);
       const dF = M.drive === 'FF' ? 1 : M.drive === 'AWD' ? 0.4 : 0;
       const exF = Math.max(1, capF * K.comb), exR = Math.max(1, capR * K.comb);
       if (F > 0 && fwd && grounded) {   // traction control (the drift assist's tc): the drive gets what the cornering leaves its axle(s), as in cs
-        const aY = Math.max(aD, Math.abs(this.csAn)), left = (cap, ex, l0) => ex * Math.sqrt(Math.max(0, 1 - Math.min(1, m * aY * l0 / Math.max(1, cap)) ** 2)) * NA.tc;
+        const aY = Math.max(aD, Math.abs(this.csAn)), left = (cap, ex, l0) => { const e = ex * Math.sqrt(Math.max(0, 1 - Math.min(1, m * aY * l0 / Math.max(1, cap)) ** 2)); return (e + (Math.sqrt(Math.max(0, ex * ex - Math.min(cap, m * aY * l0) ** 2)) - e) * NA.yp) * NA.tc; };
         if (dF < 1) F = Math.min(F, left(capR, exR, lR0) / (1 - dF));
         if (dF > 0) F = Math.min(F, left(capF, exF, lF0) / dF);
         const sR = Math.abs(alR) / K.aPkR;   // (and the rear tyres' slip: past NA.ts of their peak the drive is cut back, the tail does not run away)
         if (dF < 1 && sR > NA.ts) F *= 1 - lo * (1 - Math.max(0.1, 1 - (sR - NA.ts) / 0.4));   // (not when parking or pulling away: lo)
       }
-      const bS = clamp(lF + K.brkF + NA.bb, 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
+      const bS = clamp(lF + (K.brkF + NA.bb) * (1 - K.brkS * sA), 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
       const FxF = clamp(F * dF - (fwd ? fb : 0) * bS, -exF, exF), FxR = clamp(F * (1 - dF) - (fwd ? fb : 0) * (1 - bS), -exR, exR);
       const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
       const yK = lo * (1 - gl);
       const wsp = F > 0 && fwd ? clamp(spin * NA.sp, 0, 0.45) : 0;   // (the driven wheels spinning: their side grip goes too; the low assists only)
-      const FyF = -Math.sign(alF) * capF * Math.sqrt(Math.max(0, 1 - (FxF / exF) ** 2)) * nvCurve(Math.abs(alF), K.aPk) * yK * (1 - wsp * dF);
-      const FyR = -Math.sign(alR) * capR * Math.sqrt(Math.max(0, 1 - (FxR / exR) ** 2)) * nvCurve(Math.abs(alR), K.aPkR) * yK * (1 - wsp * (1 - dF));
+      const nvEl = (cap, ex, Fx, cv) => { const e = Math.min(cap * cv, Math.sqrt(Math.max(0, ex * ex - Fx * Fx))); return Fx > 0 && NA.yp < 1 ? e + (cap * Math.sqrt(Math.max(0, 1 - (Fx / ex) ** 2)) * cv - e) * (1 - NA.yp) : e; };   // (the friction ellipse; on the brakes as cs's: the side peak whole until they take more than the circle of comb x it leaves; the drive by NA.yp)
+      const FyF = -Math.sign(alF) * nvEl(capF, exF, FxF, nvCurve(Math.abs(alF), K.aPk)) * yK * (1 - wsp * dF);
+      const FyR = -Math.sign(alR) * nvEl(capR, exR, FxR, nvCurve(Math.abs(alR), K.aPkR)) * yK * (1 - wsp * (1 - dF));
       // ---- forces (body frame) and the yaw torque ----
       let Fx = 0, Fy = 0, Mz = 0;
       const ux = spd > 0.05 ? vl / spd : 1, uy = spd > 0.05 ? vt / spd : 0, cd = Math.cos(dl), sd = Math.sin(dl);
@@ -3743,6 +3765,7 @@ const Core = (function () {
         Mz += a * (FxF * sd + FyF * cd) - b * FyR;
       } else { Fx += F; if (fb > 0) { Fx -= ux * fb; Fy -= uy * fb; } }
       if (gb && fwd && grounded) { const fb2 = K.grB * m * G * 0.25 * Math.min(1, spd / 10); Fy += (gF + gR) * fb2; Mz += (a * gF - b * gR) * fb2; }   // (the grass's bumps knock the wheels on it sideways: the car fidgets, K.grB)
+      if (fwd && grounded && spd > 1.5) { const sc = m * K.scrub * Math.abs(this.csAn) * Math.tan(Math.min(1.1, Math.abs(beta - nA))); Fx -= ux * sc; Fy -= uy * sc; }   // (the slide scrubs the speed, as cs's: K.scrub)
       const lowGrip = 1 - lo;
       if ((lowGrip > 0 || !fwd) && grounded) Fy += clamp(-vt * m / dt, -G * m * 1.5, G * m * 1.5) * (fwd ? lowGrip : 1);
       if (gl > 0 && grounded && fwd) Fy += clamp(-vt * m / dt, -G * m * CRASH.slide, G * m * CRASH.slide) * gl * lo;   // (the tyres scrub the slide)
@@ -3766,7 +3789,8 @@ const Core = (function () {
       if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
       // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
       const att = bSS - beta;   // (the slide beyond the steady one the steer asks for)
-      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * NA.k * ex * this.I * lo; }
+      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * NA.k * ex * this.I * lo;
+        Mz += clamp((this.wPath - att / K.yawTb - this.w) / K.yawTw, -K.yawAcc, K.yawAcc) * this.I * lo * NA.ys * (1 - hb) * (1 - gl) * (1 - sstep(0.5, 1, ab)) * (1 - (1 - NA.yp) * sstep(K.yawPw, K.yawPw + 0.2, FxR / exR)); }   // (the yaw follow, K.yawTb)
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
       else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
@@ -3778,7 +3802,7 @@ const Core = (function () {
       this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
       // ---- the body's slide in a corner (K.attT): into the turn with the path rate, in phase with it; none when parking, reversing or spinning ----
       const aM = Math.max(0, (SL ? SL.attMax : K.attMax) + 0.2 - ab);   // (less of it the more the tyres slide themselves)
-      const aT = !grounded ? nA : fwd ? clamp((SL ? SL.attT * wD : K.attT * this.wPath), -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for, ahead of the path)
+      const aT = !grounded ? nA : fwd ? clamp((SL ? SL.attT * wD : K.attT * (1 + K.attV * sstep(38, 46, v)) * (this.wPath + K.attLead * (wD - this.wPath))), -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for, ahead of the path; K.attLead, attV)
       const nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag);
       this.h += nA2 - nA; this.nvA = nA2; this.nvH = this.h;
       if (trk.hasElev || trk.ground2) {
