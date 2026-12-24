@@ -94,7 +94,7 @@
 
   const CONCRETE = [0.66, 0.65, 0.62], CONCRETE_EDGE = [0.5, 0.49, 0.47], PAVING = [0.63, 0.59, 0.53], PAVING_EDGE = [0.48, 0.45, 0.4], GOAL = [0.92, 0.92, 0.88];
   const DIRT = [0.52, 0.44, 0.33], STEEL = [0.62, 0.63, 0.63], PLATE = [0.82, 0.82, 0.78];
-  const WATER = [0.23, 0.33, 0.32], WET = [0.3, 0.29, 0.24], BANK = [0.45, 0.41, 0.33];
+  const WATER = [0.23, 0.33, 0.32], WET = [0.3, 0.29, 0.24], BANK = [0.45, 0.41, 0.33], MOUTH = [0.07, 0.07, 0.07];
 
   function add(out) {
     if (!out || !out.root || !out.matV) return;
@@ -136,14 +136,16 @@
     // the streams: six points across each 1.25 m (the banks' feet in the ground, their crests 20 cm over it, the water level between them),
     // drawn where the stream is on land and within 60 m of the road and all six are behind the barriers, in stretches of at least 7.5 m;
     // narrower where a mapped building stands closer than a bank's foot (to 0.3 of the width; closer than that the stream is not drawn)
-    const OFF = [-FOOT, -CREST, -HW, HW, CREST, FOOT];
+    const OFF = [-FOOT, -CREST, -HW, HW, CREST, FOOT], HEADS = [];
     for (const L of LINES) {
-      const n = L.length, rows = [];
+      const n = L.length, rows = [], cut = [];   // cut[k]: point k is left out only because the road is there
       for (let k = 0; k < n; k++) {
         const [x, z] = L[k], a = L[Math.max(0, k - 1)], b = L[Math.min(n - 1, k + 1)], dl = len(a, b) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl, y0 = nrGround(x, z);
         const f = Math.min(1, (bldD(x, z) - 0.1) / FOOT);
         let ok = f >= 0.3 && nrDist(x, z) <= 60 && y0 > 0.05;
+        const land = ok;
         const row = OFF.map((o) => { const px = x + nx * o * f, pz = z + nz * o * f; if (!clear(px, pz)) ok = false; return [px, nrGround(px, pz), pz]; });
+        cut.push(land && !ok);
         if (!ok) { rows.push(null); continue; }
         const w = Math.max(row[2][1], y0, row[3][1]) + 0.06;
         row[0][1] -= 0.12; row[5][1] -= 0.12; row[1][1] = Math.max(row[1][1] + 0.2, w + 0.12); row[4][1] = Math.max(row[4][1] + 0.2, w + 0.12); row[2][1] = row[3][1] = w;
@@ -153,7 +155,12 @@
         if (!rows[k]) continue;
         let e = k; while (e + 1 < n && rows[e + 1]) e++;
         if (e - k >= 6) {
-          for (const q of [k, e]) for (const p of rows[q]) p[1] = nrGround(p[0], p[2]) - 0.12;   // (a stretch begins and ends in the ground)
+          // a stretch begins and ends in the ground; where only the road stops it, its water runs to a culvert's headwall instead
+          for (const [q, o, i] of [[k, k - 1, k + 1], [e, e + 1, e - 1]]) {
+            if (!cut[o]) { for (const p of rows[q]) p[1] = nrGround(p[0], p[2]) - 0.12; continue; }
+            for (const [j, up] of [[q, 0.14], [i, 0.14], [2 * i - q, 0.07]]) for (let m = 1; m < 5; m++) rows[j][m][1] += up;   // (over the verge's slope, which rises between the last rows)
+            HEADS.push([rows[q], rows[i]]);
+          }
           const cb = []; for (let q = k; q <= e; q++) cb.push([vary(BANK, R, 0.12), vary(BANK, R, 0.12)]);
           for (let q = k; q < e; q++) {
             const r0 = rows[q], r1 = rows[q + 1], g = ch.get(r0[2][0], r0[2][2]), c0 = cb[q - k], c1 = cb[q + 1 - k];
@@ -166,6 +173,16 @@
         }
         k = e;
       }
+    }
+    // the headwalls (OSM: culverts, ways 1348398317, 1348398321 and 1554289313, and the road's two bridges): a low concrete wall across the
+    // stream's last row, 30 cm thick and 25 cm over its crests, wholly on the stream's side of that row (so no nearer the road than the
+    // stream), the pipe's dark mouth on the water. The size is an estimate: the map gives only the place.
+    for (const [r0, r1] of HEADS) {
+      const wx = r0[5][0] - r0[0][0], wz = r0[5][2] - r0[0][2], w = Math.hypot(wx, wz), rot = Math.atan2(wz, wx), mx = (r0[0][0] + r0[5][0]) / 2, mz = (r0[0][2] + r0[5][2]) / 2;
+      let ax = -wz / w, az = wx / w; if (ax * (r1[2][0] - r0[2][0]) + az * (r1[2][2] - r0[2][2]) < 0) { ax = -ax; az = -az; }
+      const y0 = Math.min(...r0.map((p) => p[1])) - 0.4, top = Math.max(r0[1][1], r0[4][1]) + 0.25, water = r0[2][1], g = ch.get(mx, mz);
+      box(g, mx + ax * 0.15, y0, mz + az * 0.15, w, top - y0, 0.3, rot, CONCRETE_EDGE, CONCRETE, true);
+      box(g, mx + ax * 0.31, water - 0.05, mz + az * 0.31, Math.min(0.9, w * 0.4), top - water - 0.08, 0.04, rot, MOUTH, MOUTH, true);
     }
     const R2 = rng(15508);   // (its own draws: the slabs and the streams above keep theirs)
 
