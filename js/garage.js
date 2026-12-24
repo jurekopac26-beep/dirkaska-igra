@@ -292,6 +292,11 @@
     vrata: (t) => '<svg viewBox="0 0 44 44"><path d="M8 36V14l8-8h18v30z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><path d="M11 18l7-8h13v8z" fill="#8fc3ef"/><rect x="24" y="22" width="7" height="2.6" rx="1.3" fill="#e0e4ea"/></svg>',
     prtljaznik: (t) => '<svg viewBox="0 0 44 44"><path d="M3 31v-6l6-2 6-7h12l8 6 6 2v7z" fill="#9aa2ae"/><path d="M9 23L4 12 1 13l5 11z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><circle cx="11" cy="32" r="4" fill="#1d1f24"/><circle cx="33" cy="32" r="4" fill="#1d1f24"/></svg>',
     zatemnitev: (t, j) => '<svg viewBox="0 0 44 44"><path d="M6 34V18l10-10h22v26z" fill="#8fc3ef"/><path d="M6 34V18l10-10h22v26z" fill="' + ['#1d1f24', '#6b7380', '#2b2e35', '#3a4a5c'][t] + '" opacity="' + [0.2, 0.4, 0.6, 0.8][j] + '"/><path d="M6 34V18l10-10h22v26z" fill="none" stroke="#c8ced8" stroke-width="2.5"/></svg>',   // (a window, darker tile by tile; A2 15. 12.)
+    // (the roof's two, seen from above, the nose up: the sunroof's glass (fixed, tilting, sliding, panoramic: bigger by the tab), the scoop
+    // on the roof's front (stuck on, rally, carbon, shaped: its colour by the tab))
+    streha: (t) => '<svg viewBox="0 0 44 44"><rect x="8" y="5" width="28" height="34" rx="7" fill="#9aa2ae"/><rect x="' + [15, 13, 12, 11][t] + '" y="' + [12, 11, 10, 8][t] + '" width="' + [14, 18, 20, 22][t] + '" height="' + [9, 12, 16, 28][t] + '" rx="3" fill="#8fc3ef"/>' +
+      (t === 2 ? '<path d="M12 28h20" stroke="#4a5160" stroke-width="2"/>' : '') + '</svg>',
+    stresna_zajemalka: (t) => '<svg viewBox="0 0 44 44"><rect x="8" y="5" width="28" height="34" rx="7" fill="#9aa2ae"/><path d="M15 10h14l-2 14h-10z" fill="' + ['#c8ced8', '#e8ebf0', '#4a5160', '#d8261d'][t] + '"/><rect x="16" y="9" width="12" height="4" rx="1.5" fill="#1d1f24"/></svg>',
     ogledala: (t) => '<svg viewBox="0 0 44 44"><path d="M6 30l6-4h4v6h-6z" fill="#6b7380"/><path d="M14 12h20a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H18a8 8 0 0 1-8-8v-6a4 4 0 0 1 4-4z" fill="' + ['#7d8796', '#c8ced8', '#2b2e35', '#d8261d'][t] + '"/><path d="M16 15h17a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H19a5 5 0 0 1-5-5v-5a2 2 0 0 1 2-2z" fill="#8fc3ef"/></svg>',   // (the mirrors: a housing in the tab's shade, its glass; garaza-klik-deli, 24. 11.)
     // (the rest of a car's mounts, 24. 12. 2026: the tab's tone on each)
     relijske_luci: (t) => '<svg viewBox="0 0 44 44"><rect x="3" y="27" width="38" height="5" rx="2.5" fill="#4a5160"/>' + [9, 22, 35].map(x => '<circle cx="' + x + '" cy="19" r="6.5" fill="#fff1c4" stroke="' + TONE[t] + '" stroke-width="2.6"/>').join('') + '</svg>',
@@ -541,7 +546,7 @@
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
   const LONG_FIT = { on: true };   // (predaja 18. 12.: animacije montaže spet kot na main, z rokami; kratka (fitQuick, D 15. 12.) samo še s __garage.longFit = false)
-  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
+  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume', 'streha', 'stresna_zajemalka'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
   let pvK = null;
   function pvOn(el, v, stk) {
     const c = C(); if (!PV_EL.includes(el) || !v) { pvOff(); return; }
@@ -699,7 +704,7 @@
     else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en), rgl: true }; }   // (rgl: a shelf's part opens its menu as on main, user 18. 12. 2026)
     if (!m) { closeMenu(); return; }
-    if (!m.rgl && !shows(m.el)) { closeMenu(); toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)
+    if (!m.rgl && !shows(m.el)) { closeMenu(); if (m.lit !== undefined || m.panel && m.part && G.openPart(m.part)) return; toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)   // (24. 12.: a panel the shop sells no other of for this car still opens on its hinge (the boot door of the Kozorog, Vran ...), no word; nor a word for a window, it has moved)
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; openMenu(m);
     if (menu && m.part) G.openPart(m.part);
@@ -1038,8 +1043,9 @@
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
     if (BAY_TAGS) bayTags(); underTags(); bayRoom();
-    if (thumbQ.length) thumbStep();
-    if (pthQ.length) partStep();
+    // (24. 12. 2026: no picture drawn while the finger turns the car (each builds a whole car: a long frame in the turn); they wait
+    // in their queues and come once the turn stops)
+    if (!G.turning) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); }
     requestAnimationFrame(loop);
   }
   // (hidden, the device idle: the maquettes on the cabinet (one a frame) and the buttons' car pictures drawn ahead, one a step, so the
@@ -1078,7 +1084,7 @@
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
     window.__garage = { shows, REL, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
-      set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
+      get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 
   /* ---------------- in the game's page (stran Odločitve, Matej 13. 11. 2026: the garage opens without loading) ---------------- */
