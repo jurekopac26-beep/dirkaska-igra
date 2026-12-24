@@ -306,5 +306,36 @@ function drive(K, tid, secs) {
   check('K135: as many big knocks as panes and all are out, the vehicle not a wreck yet', !all.length, few(all));
 }
 
+// 7. K225b (#2098): the traffic's bus, semi and box truck on the road, by Traffic._dent as the game's own touches call it: v.pn, the panes out
+// that the renderer opens on their shells (tests/browser/promet.test.mjs)
+{
+  const TR = ['caracoles', 'cusco', 'rastro', 'riohondo'].find(id => C.TRACKS.some(d => d.id === id)), was = Math.random, first = [], more = [], late = [], lose = [], full = [], whole = [], list = [], seen = [];
+  Math.random = seeded(3);
+  const r = new C.Race(new C.Track(C.TRACKS.find(d => d.id === TR)), { numAI: 1, playerGrid: 2, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, traffic: true }), tf = r.tf; r.start();
+  const box = tf.veh.filter(o => o.p === 2 && !o.pm)[1]; if (box && !tf.veh.some(o => o.p === 6)) { const B = C.PM.GEN[6]; Object.assign(box, { p: 6, len: B.len, wid: B.wid, mass: B.mass }); }   // (a rare one, 4 % of the traffic: none on this road, a bus made one)
+  const cnt = (v) => { let k = 0; for (let m = v.pn ? v.pn[0] : 0; m; m >>= 1) k += m & 1; return k; };
+  for (const p of [2, 5, 6]) for (const real of [0, 1]) {
+    const M = C.PM.GEN[p], v = tf.veh.find(o => o.p === p && !o.pm) || (p === 6 && box), N = M.panes.length, tag = `${M.id}${real ? ' Realistična' : ''}`; if (!v) { list.push(tag); continue; }
+    let u = 0; while (C.PM.amt(u, M.mass, 12500) < (C.PANE.big + 0.2) / C.hitsOf(M)) u += 0.05;   // (the closing speed of a knock just big enough, from a heavy vehicle)
+    const at = (a, b) => { const lx = a * v.len / 2, lz = b * v.wid / 2, c = Math.cos(v.h), s = Math.sin(v.h); tf._dent(v, u, v.x + lx * c - lz * s, v.z + lx * s + lz * c, 12500); };
+    C.setTest(real ? { cv: 6 } : null);
+    for (const q of tf.pmCars.slice()) tf._whole(q); tf._whole(v);
+    const S = spots(5, 60); let k = 0;
+    while (cnt(v) < N && k < 60) { const o = cnt(v); at(S[k][0], S[k][1]); k++; if (k === 1 && cnt(v) < 1) first.push(tag); if (cnt(v) <= o) more.push(`${tag} #${k}`);
+      if (k === 2) { const m = v.pn[0]; tf.pmCars.splice(tf.pmCars.indexOf(v), 1); v.car = null; at(S[k][0], S[k][1]); k++; if ((v.pn[0] & m) !== m || cnt(v) < Math.min(N, 3) || !v.car) lose.push(tag); } }
+    if (cnt(v) < N || v.wreck || v.dmg >= C.PANE.end) late.push(`${tag} ${cnt(v)}/${N} at ${(v.dmg * 100).toFixed(0)} %`); seen.push(`${tag} ${N} after ${k}, ${(v.dmg * 100).toFixed(0)} %`);
+    tf._whole(v); if (cnt(v) || v.pn[1]) whole.push(tag);
+    const keep = tf.pmCars, cl = tf.cl; tf.cl = [r.player]; tf.pmCars = Array.from({ length: C.PM.FULL }, () => ({ x: r.player.x, z: r.player.z, car: {} })); at(1, 0); const a = cnt(v), hadCar = !!v.car; at(1, 0); if (hadCar || a < 1 || cnt(v) <= a) full.push(`${tag} ${a} ${cnt(v)}`); tf.cl = cl; tf.pmCars = keep.filter(o => o !== v); tf._whole(v);
+  }
+  C.setTest(null); Math.random = was;
+  check('K225b: a bus, a semi and a box truck are on the road', !list.length, few(list));
+  check('K225b: the first big knock breaks a pane', !first.length, few(first));
+  check('K225b: every next one breaks one more', !more.length, few(more));
+  check('K225b: all of them out before the vehicle is a wreck (below 70 %)', !late.length, few(late) || seen.join('; '));
+  check('K225b: its Car lost to another vehicle: the panes stay out, the next knock breaks a whole one', !lose.length, few(lose));
+  check('K225b: no free Car: the panes break all the same', !full.length, few(full));
+  check('K225b: back on the road whole: every pane back', !whole.length, few(whole));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
