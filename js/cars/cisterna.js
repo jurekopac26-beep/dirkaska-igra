@@ -372,8 +372,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 2.952, y: 1.0, z: 0.94, w: 0.2, h: 0.07, part: 'bumperF' }, side: { x: 2.62, y: 0.98, z: 1.24, host: 'bumperF' },
         rear: { x: -2.922, y: 0.98, z: 0.42, part: 'body' } },
       relijske_luci: { bumper: [2.944, 0.56, 0.25], nose: [2.8, 1.36], intake: [2.803, 1.58, 1.86, 0.62], roof: [2.535, 0.6], pod: [2.78, 1.86, 1.36, 0.6], foot: 1.18, part: 'bumperF' },
-      // (sklop 2 · streha) none: the deflector covers the cab's roof from the windscreen's top to the rear wall (a sunroof, a scoop or the
-      // aerials would be in it); no rear window for the louvres
+      // (sklop 2 · streha) no sunroof and no scoop: the deflector covers the cab's roof from the windscreen's top to the rear wall (they
+      // would be in it). The aerials on the deflector's flat top (antena.top: its line along x, the feet on it; in its part, they go
+      // with it): the rods on its right beside the paint line, the fins and the puck on its middle behind the start number. The louvres
+      // over the cab's rear window (upright, between the stacks): a truck's guard over the glass behind the driver
+      antena: { x: 1.0, z: 0.7, fin: [1.0, 0], front: [2.15, 0.69], whip: 1.9, top: [[0.74, 3.0], [2.3, 2.78]], part: 'deflector' },
+      zaluzije: { x0: 0.655, y0: 2.04, x1: 0.655, y1: 2.36, w: 0.65, part: 'body' },
       // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels (on their side: the room's long way across); no
       // exhaust of the garage's (the stacks behind the cab) and no boot; the tow points in place of the towing eye and on the rear bar's tube;
       // the flaps behind the front wheels and on the rear bar (the rear mudguards end over the tyre's back: the bar's tube holds them)
@@ -385,8 +389,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       ogledala: { x: 2.54, y: 2.2, z: 1.29, w: 0.07, h: 0.12, d: 0.18, z0: 1.215 },
       vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: null, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
-      // (sklop 3 · barve) no stripes and no decals (the roof under the deflector, no bonnet: their bonnet's options would have no place);
+      // (sklop 3 · barve) no stripes (the roof under the deflector, no bonnet: they would have no place); the decals on the doors only
+      // (between the handle and the start number, over the livery's band; the bonnet's options on the doors' lower panels under the band:
+      // hood.side; no free roof);
       // the sun strip across the windscreen's top; the fuel cap on the fuel cell's right side over the skirt; the calipers
+      nalepke: { side: [[1.24, 1.78]], y: [1.69, 1.93], hood: { x: [1.1, 1.62], z: [1.17, 1.35], side: true } },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       soncni_pas: { x: [2.592, 2.65] }, zamasek: { x: -0.62, y: 1.2, z: 0.311, r: 0.05 },
       celjusti: { r: [0.15, 0.27], a: [70, 125] },

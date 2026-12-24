@@ -13,3 +13,27 @@ TITAN je imel mesta za dele od prvega sklopa (luči v odbijaču, brez razbijanja
   - Podvozje za pogled od spodaj (22. 12. 2026, veja `podvozje/titan`, zbirni PR #2004 z motorjem iz #1980): tovornjak s pogonom zadaj. Spodaj so talna plošča kabine z oblogami kolesnih ohišij, ščitnik pod koritom motorja, toga prednja prema z ležišči vzmeti, vodili in veznim drogom, vzdolžna vodila in V opora zadnje preme, pokrov diferenciala, zračni zavorni valji ter izpuh: cev od turba med nosilcema do lonca pod desnim zračnim rezervoarjem in prečna cev do obeh dimnikov. Na Visokih (`look.hi`) še bakreni zavorni vodi, krmilni mehanizem z drogom, premniki, obešala vodil in zavihani robovi ščitnika. Korito, okrov, zvonec sklopke in menjalnik so od motorja (en sam, viden od zgoraj in od spodaj; dno jih ne podvaja). Vse je ločen obseg `dno` dela `body` v notranjem bloku (`inner`, `noCrush`; odločitev uporabnika 22. 12.: dno ne gre v zunanjo lupino). Zunanja lupina je enaka kot prej (1766, Normalni in Visoki; splošna meja 2400). Mesta garaže (vzmeti, blažilniki, stabilizatorji) so prosta, 15/15.
   - Notranjost kabine (22. 12. 2026, ista veja; slike `docs/slike/notranjost-titan/`): sedeža na podstavkih do tal, nagnjena armatura z dvema merilnikoma in sredinskim zaslonom, tanek obroč volana s prečkama in drogom; na Visokih še prestavna ročica, stopalke in pokrov predala.
   - CISTERNA riše isti vlačilec (`K.lookOf('titan')`), a ima svojo mejo (1400, Visoki 1750) ter svojo kabino, motor in podvozje (#1891, #2012, #2035; [`cisterna.md`](cisterna.md)): videz TITANA drugemu vozilu (`K.def.id !== 'titan'`) da navadno kabino (sedeža, armatura, volan) in motor brez obsega `dno`; lupina 1836 enaka, TITANOV del notranjega bloka 662 → 1133. Bloka TITANA sta skoraj polna (1391 od 1400, 1744 od 1750).
+
+## Raven KOLIBRIJA (K104, 24. 12. 2026, veja `garaza/deli-titan-cisterna-avtovoz-vetrnica-2412`)
+
+Odločitev uporabnika (#2098, točka A): mesta do ravni KOLIBRIJA (38), po resnici; česar na vozilu ne more biti, je zapisano z razlogom in s predlogom dela tega vozila. **28 → 31 od 38**, pregled 15/15, serijski enak do trikotnika (1766 / 1391, Visoki 1744). Slike: [`pred`](../slike/deli-tovornjaki/k104-pred.webp), [`po`](../slike/deli-tovornjaki/k104-po.webp).
+
+Nova mesta (veljajo tudi za CISTERNO, TITAN AVTOVOZ in KRILO VETRNICE):
+
+- `antena`: na ravnem vrhu strešnega deflektorja, v delu `deflector` (gre z njim). Palice desno ob barvni črti, plavuti in ploščice na sredini za startno številko. Novo neobvezno polje `antena.top`.
+- `zaluzije`: čez zadnje okno kabine med dimnikoma (pokončno steklo; zaščitna rešetka za voznikom). Prejšnji zapis »ni zadnjega stekla« je bil napačen: okno je v videzu (`K.rect` na x 0,655).
+- `nalepke`: na vratih med kljuko in startno številko nad pasom podobe; možnosti za pokrov motorja na spodnjem polju vrat pod pasom (`hood.side`). Strehe za nalepke ni (pod deflektorjem).
+
+Česa na vlačilcu ne more biti (7 mest) in kaj bi bil ustrezen del:
+
+| Mesto | Zakaj ne | Ustrezen del vlačilca (predlog, potrebuje nov gradnik: vprašanje uporabniku na #2098) |
+|---|---|---|
+| `aero` | komplet s pragovi in difuzorjem je za osebni avto; vlačilec ima jekleni odbijač, zadaj odprt okvir s sedlom | spojler pod odbijačem in bočne obloge med osema |
+| `hauba` | kabina je nad motorjem, pokrova motorja ni | servisna loputa v čelu kabine nad masko (pogled v motor je že: skriti deli pod kabino) |
+| `streha` | streho kabine od vetrobranskega stekla do zadnje stene pokriva deflektor | strešna loputa kabine ali drugačen deflektor (nižji, višji, s stranicama) |
+| `stresna_zajemalka` | isto: zajemalka bi bila v deflektorju | dvignjen zajem zraka za kabino (cev ob zadnji steni) |
+| `auspuh` | gradnik riše vodoravne cevi na repu; vlačilec ima pokončna dimnika za kabino, na repu je okvir | konci in ščitniki dimnikov (ravni, poševni, zavihani, kromirani) |
+| `prtljaznik` | prtljažnika ni: za kabino sta okvir in sedlo | bočni zaboji za orodje na okvirju ali plošča sedla |
+| `crte` | črte tečejo po vrhu glavnega lofta: na TITANU je to streha kabine pod deflektorjem, 12 od 16 možnosti se ne bi videlo | črte po vrhu deflektorja (ob startni številki) |
+
+`tests/novi-tovornjaki.test.js`: GASILEC je moral imeti natanko toliko mest kot TITAN; zdaj vsaj 28 (vozili gresta naprej vsako zase, GASILEC ureja druga seja).

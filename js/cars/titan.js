@@ -50,8 +50,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 2.952, y: 1.0, z: 0.94, w: 0.2, h: 0.07, part: 'bumperF' }, side: { x: 2.62, y: 0.98, z: 1.24, host: 'bumperF' },
         rear: { x: -2.922, y: 0.98, z: 0.42, part: 'body' } },
       relijske_luci: { bumper: [2.944, 0.56, 0.25], nose: [2.8, 1.36], intake: [2.803, 1.58, 1.86, 0.62], roof: [2.535, 0.6], pod: [2.78, 1.86, 1.36, 0.6], foot: 1.18, part: 'bumperF' },
-      // (sklop 2 · streha) none: the deflector covers the cab's roof from the windscreen's top to the rear wall (a sunroof, a scoop or the
-      // aerials would be in it); no rear window for the louvres
+      // (sklop 2 · streha) no sunroof and no scoop: the deflector covers the cab's roof from the windscreen's top to the rear wall (they
+      // would be in it). The aerials on the deflector's flat top (antena.top: its line along x, the feet on it; in its part, they go
+      // with it): the rods on its right beside the paint line, the fins and the puck on its middle behind the start number. The louvres
+      // over the cab's rear window (upright, between the stacks): a truck's guard over the glass behind the driver
+      antena: { x: 1.0, z: 0.7, fin: [1.0, 0], front: [2.15, 0.69], whip: 1.9, top: [[0.74, 3.0], [2.3, 2.78]], part: 'deflector' },
+      zaluzije: { x0: 0.655, y0: 2.04, x1: 0.655, y1: 2.36, w: 0.65, part: 'body' },
       // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels (on their side: the room's long way across); no
       // exhaust of the garage's (the stacks behind the cab) and no boot; the tow points in place of the towing eye and on the rear bar's tube;
       // the flaps behind the front wheels and on the rear bar (the rear mudguards end over the tyre's back: the bar's tube holds them)
@@ -63,8 +67,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       ogledala: { x: 2.54, y: 2.2, z: 1.29, w: 0.07, h: 0.12, d: 0.18, z0: 1.215 },
       vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: null, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
-      // (sklop 3 · barve) no stripes and no decals (the roof under the deflector, no bonnet: their bonnet's options would have no place);
+      // (sklop 3 · barve) no stripes (the roof under the deflector, no bonnet: they would have no place); the decals on the doors only
+      // (between the handle and the start number, over the livery's band; the bonnet's options on the doors' lower panels under the band:
+      // hood.side; no free roof);
       // the sun strip across the windscreen's top; the fuel cap on the fuel cell's right side over the skirt; the calipers
+      nalepke: { side: [[1.24, 1.78]], y: [1.69, 1.93], hood: { x: [1.1, 1.62], z: [1.17, 1.35], side: true } },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       soncni_pas: { x: [2.592, 2.65] }, zamasek: { x: -0.62, y: 1.2, z: 0.311, r: 0.05 },
       celjusti: { r: [0.15, 0.27], a: [70, 125] },
@@ -127,6 +134,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }
         for (const z of [-0.55, 0.45]) K.bar([2.79, 2.02, z - 0.5], [2.78, 2.06, z + 0.5], 0.014, B, { n: 4, part: 'wiperFront' });   // the wipers
         K.rect(0.655, 2.2, 0, 1.3, 0.32, G, { dir: '-x', part: 'body' });                     // the rear window
+        K.part('body', () => K.deli('zaluzije', () => {}));                                   // (the garage's louvres over it: mounts.zaluzije; none stock)
         // ---- the grille: the front face (the cap) with a big black grille, chrome bars, and the place of a badge (none) ----
         K.part('grille', () => {
           K.deli('maska', () => K.grille(2.803, 1.58, 0, 1.86, 0.62, { slats: 5, slatCol: [0.55, 0.56, 0.6], frame: CH, frameH: 0.03 }));   // (the garage's grille in its place: mounts.maska)
@@ -155,6 +163,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin(rings, (k, e) => e === 2 ? P : S, S, D);
           K.face([[0.76, 3.002, -0.62], [2.28, 2.787, -0.62], [2.28, 2.787, -0.54], [0.76, 3.002, -0.54]].reverse(), P); K.face([[0.76, 3.002, 0.54], [2.28, 2.787, 0.54], [2.28, 2.787, 0.62], [0.76, 3.002, 0.62]].reverse(), P);   // (two paint lines along it)
           K.deli('krilo', () => {});   // (the garage's wing on its rear edge: mounts.krilo; none stock)
+          K.deli('antena', () => {});   // (the garage's aerials on its top: mounts.antena; none stock)
         }, { noCrush: true, hinge: [[2.4, 2.68, -0.9], [2.4, 2.68, 0.9]] });
         // ---- the mirrors on their arms ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(2.56, 2.22, sd * 1.42, { w: 0.07, h: 0.4, d: 0.18, col: B, arm: D, z0: sd * 1.22 }); });   // (the garage's: mounts.ogledala)
@@ -192,7 +201,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-2.924, 1.0, sd * 0.72, 0.32, 0.1, { host: sd < 0 ? 'tailL' : 'tailR' }); });
         // (the garage's parts with no stock piece: the indicators, the rally lamps, the flaps, the doors' skins, the sun strip, the fuel cap,
         // the calipers: mounts.zmigavci ...)
-        for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- the rear bumper bar (a tube across on two brackets, its reflectors) ----
         K.part('bumperR', () => {
           K.cyl([-2.875, 0.72, -1.18], [-2.875, 0.72, 1.18], 0.075, [0.85, 0.12, 0.1], { n: 8 });   // (its back at the frame's end)
@@ -204,7 +213,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      all the underside (the garage's view from below). One inner block for the three: 1400, Visoki 1750 (look.budget / budgetHi).
         //      A vehicle drawing this look as its own tractor (the CISTERNA, K.lookOf) gets the plain cabin and the engine only, within the
         //      big vehicles' 1200: its own cabin and underside are its own look's to draw ----
-        const own = K.def.id === 'titan', hi = K.hi && own;
+        const own = ['titan', 'avtovoz', 'vetrnica'].includes(K.def.id), hi = K.hi && own;   // (the two rigs that are the TITAN itself with a trailer: all of it, as the TITAN)
         if (own) { const IN = { inner: true, part: 'body' }, DZ = -0.55, SEAT = [0.3, 0.29, 0.28], BLK = [0.06, 0.06, 0.065], LIT = [0.42, 0.47, 0.5], SCR = [0.1, 0.24, 0.3];
           const F = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // (a flat face seen from the side `out` points to)
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];

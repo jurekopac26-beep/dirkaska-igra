@@ -73,6 +73,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     get partNames() { return copy('partNames'); }, get parts() { return copy('parts'); }, get mounts() { return copy('mounts'); },
     // the semi-trailer (Core: tlDefBad, tlStep): 13 t with its five cars; its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up)
     trailer: { mass: 13000, len: 13.6, wid: 2.5, ht: 3.8, f: 0.9, ax: [-9.9, -11.0, -12.1], kp: [-1.8, 0.98], rw: 0.4, mu: 1.5, brk: 7.5, look: { build } },
-    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); } },
+    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); },
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 } },   // (the TITAN's cabin, engine and underside whole, in its inner block's limits)
   });
 })();

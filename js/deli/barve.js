@@ -185,7 +185,7 @@
       put(P, RD, 0.006); put(grow(P, 0.6, u0, vc).map(([u, v]) => [u, vc + (v - vc) * 0.8]), YE, 0.008); });
     const outlined = (put, P, col, k) => { put(grow(P, k || 1.14), BLK, 0.006); put(P, col, 0.008); };
     const starO = (put, cu, cv, R, rot, col) => { for (const t of star(cu, cv, R * 1.16, rot)) put(t, BLK, 0.006); for (const t of star(cu, cv, R, rot)) put(t, col, 0.008); };
-    const sideP = (P, col, lift) => ly.side(P, col, lift), topP = (P, col, lift) => ly.topZ(P, col, lift);
+    const sideP = (P, col, lift) => ly.side(P, col, lift), topP = (P, col, lift) => H && H.side ? ly.side(P, col, lift) : ly.topZ(P, col, lift);   // (hood.side: the bonnet's options on the side instead, its z the heights there: a cab-over truck, no bonnet)
     const hoodSide = (fn) => { if (H) fn(H.x[0], H.x[1], H.z[0], H.z[1]); };
     const chq = (put, u0, u1, v0, v1, nu, nv, shear) => { const du = (u1 - u0) / nu, dv = (v1 - v0) / nv, sh = shear || 0;   // (a chequered field, its columns leaning by shear: a flag waving)
       put([[u0 - 0.008, v0 - 0.008], [u1 + 0.008 + sh * (v1 - v0), v0 - 0.008], [u1 + 0.008 + sh * (v1 - v0), v1 + 0.008], [u0 - 0.008, v1 + 0.008]].map(([u, v]) => [u + sh * (v - v0), v]), BLK, 0.006);

@@ -71,6 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the semi-trailer (Core: tlDefBad, tlStep): 11 t, a light load on a long wheelbase; its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up);
     // tail: the blade past the trailer's own end (the look's; the rivals behind and the grid keep clear of it)
     trailer: { mass: 11000, len: 16, wid: 2.5, ht: 3.35, f: 0.9, ax: AX, kp: [-1.8, 0.98], rw: 0.5, mu: 1.5, brk: 7.5, tail: END - TIP, look: { build } },
-    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); } },
+    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); },
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 } },   // (the TITAN's cabin, engine and underside whole, in its inner block's limits)
   });
 })();

@@ -152,7 +152,7 @@
   // ================================================================ antena: rods, fins, a puck, a whip (the user's: sixteen that differ in
   // shape, length, place and colour)
   function antena(K, n, m) {
-    const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2, TY = (x, z) => m.y != null ? m.y : K.topY(x, z);   // (y: the roof's height instead of the main loft's top: an open car's roof panel)
+    const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2, TY = (x, z) => m.top ? m.top[0][1] + (m.top[1][1] - m.top[0][1]) * (x - m.top[0][0]) / (m.top[1][0] - m.top[0][0]) : m.y != null ? m.y : K.topY(x, z);   // (y: the roof's height instead of the main loft's top: an open car's roof panel; top [[x, y], [x, y]]: a sloping panel's line along x instead, a truck's roof deflector)
     // a rod from its foot at (x, z), len long, raked back a degrees, r thick (r2 at its tip); base: its foot's colour; tip: a ball on it
     const rod = (x, z, len, a, r, r2, col, base, tip) => { const y = TY(x, z), ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
       K.cyl([x, y - 0.004, z], [x, y + 0.02, z], 0.018, base, { n: 8, r2: 0.012, capA: null, capB: base });
