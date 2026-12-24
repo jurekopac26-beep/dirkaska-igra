@@ -101,6 +101,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     trees: [],
     stops: [],
     gates: [[492.3,102.4,1.33]],
+    // the reservoir left of the road at the finish (OpenStreetMap way 285381863, landuse=reservoir, natural=water, 2,485 m2; ODbL; from
+    // tools/mapileng/extra.json, water[0], in the track's frame): its outline [x, z, ...]. Drawn since 24. 12. 2026 (the user's decision, option B)
+    zbiralnik: [[1867.1,813.0,1886.8,835.2,1920.6,842.7,1938.7,840.0,1943.9,829.1,1938.5,817.7,1921.1,802.4,1896.4,795.2,1874.8,797.4]],
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
     stranske: [[886,1,0,3.5,0,0,[487.7,75.1,492.5,102.3,497.2,114.0,501.6,125.8,522.0,187.8,523.6,193.8,533.7,242.1,536.0,250.1,542.6,268.7,543.6,273.5]],[1424,-1,0,3.5,0,0,[680.0,517.7,667.5,505.9,659.5,501.8,652.9,497.4,648.2,493.3,644.4,488.9,640.7,480.9]]],

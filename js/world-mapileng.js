@@ -367,6 +367,26 @@
     const padF = plotBeside(iF, gdF(1) < gdF(-1) ? 1 : -1, 12, 1, 0.25, 14, false, sFin + 25, T.len - 20); P.pads.push(padF);
     for (const p of views) exclPush(p.x, p.z, p.r + 2);
     exclPush(padF.x, padF.z, padF.r + 4);
+    /* ---- the reservoir beside the road (def.zbiralnik [x, z, ...]: OpenStreetMap's landuse=reservoir outline; the user's decision 24. 12. 2026,
+       option B): the water inside the map's outline, level, 2.3 m over the lowest ground under the outline (the 20 m height model has a hollow
+       there and the bank of the road across the outline's upper third), the ground inside levelled to its bed by level plots (circles inside
+       the outline, 1.5 m past it at most, none nearer than 7 m to the road's axis with its blend), a concrete wall round it (drawn below with
+       the scenery; its shape is an estimate: no source has the wall). No plant, rock, person or terrace on it; no random number drawn ---- */
+    const zbir = (def.zbiralnik || []).map((q) => {
+      const pts = []; for (let k = 0; k + 1 < q.length; k += 2) pts.push([q[k], q[k + 1]]);
+      const n = pts.length; let cx = 0, cz = 0, lo = 1e9, ar = 0; for (let k = 0; k < n; k++) { const [x, z] = pts[k], [x1, z1] = pts[(k + 1) % n]; cx += x / n; cz += z / n; lo = Math.min(lo, caH(x, z)); ar += x * z1 - x1 * z; }
+      const y = Math.min(lo, caH(cx, cz)) + 2.3, bed = y - 0.9;
+      const dEdge = (x, z) => { let m = 1e9; for (let k = 0; k < n; k++) { const [ax, az] = pts[k], [bx, bz] = pts[(k + 1) % n], ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1); m = Math.min(m, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return m; };
+      const inside = (x, z) => { let c = false; for (let k = 0, j = n - 1; k < n; j = k++) { const [ax, az] = pts[k], [bx, bz] = pts[j]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+      const xs = pts.map(v => v[0]), zs = pts.map(v => v[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), cand = [], need = [];
+      for (let z = z0; z <= z1; z += 4) for (let x = x0; x <= x1; x += 4) if (inside(x, z)) { const e = dEdge(x, z); if (e >= 4) cand.push([x, z, e + 1.5]); need.push([x, z]); }
+      for (let k = 0; k < n; k++) { const [ax, az] = pts[k], [bx, bz] = pts[(k + 1) % n], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2)); for (let j = 0; j < m; j++) need.push([ax + (bx - ax) * j / m, az + (bz - az) * j / m]); }
+      const circ = [], open = need.map(() => true);   // (the fewest circles over the outline and its inside: the one over the most points not yet under one, 14 at most)
+      for (let it = 0; it < 14 && open.some(Boolean); it++) { let best = null, bn = 0;
+        for (const c of cand) { let m = 0; for (let k = 0; k < need.length; k++) if (open[k] && Math.hypot(need[k][0] - c[0], need[k][1] - c[1]) <= c[2]) m++; if (m > bn) { bn = m; best = c; } }
+        if (!best) break; circ.push(best); for (let k = 0; k < need.length; k++) if (Math.hypot(need[k][0] - best[0], need[k][1] - best[1]) <= best[2]) open[k] = false; }
+      for (const [x, z, r] of circ) { const b = Math.min(9, vrNear(x, z).dd - r - 7); if (b < 2) continue; P.pads.push({ x, z, r, b, h: bed }); exclPush(x, z, r + 1); }
+      return { pts, y, bed, cx, cz, ccw: ar > 0, circ }; });
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const hutAt = onSide(sStart - 5, -1, 3.2), banAt = onSide(sStart + 16, 1, 1.6), brdAt = onSide(sFin + 18, padF.sd, 3.2);   // (the timing hut, the race's banner, the board at the finish: drawn below, kept clear from here on)
     exclPush(hutAt[0], hutAt[1], 5); exclPush(banAt[0], banAt[1], 4.5); exclPush(brdAt[0], brdAt[1], 5);
@@ -551,6 +571,7 @@
        they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is: 5.4 m past
        their edge, not the cell's diagonal: the terraces beside the way to the memorial stay, no step reaches the strip: 1340 points measured) ---- */
     const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => [k[0], k[1], k[2] - 1.8 + 5.4]) : []; let nLane = 0, nPlaza = 0;
+    for (const Z of zbir) for (const [x, z, r] of Z.circ) keepT.push([x, z, r + VRC * 1.42]);   // (the reservoir: no terrace's step on it)
     if ((def.lanes || []).length || (def.plazas || []).length) {
       const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
       const vAtQ = (q, o) => { for (let k = 0; k + 1 < q.length; k++) if (o <= q[k + 1][0]) { const t = clamp((o - q[k][0]) / Math.max(1e-3, q[k + 1][0] - q[k][0]), 0, 1); return q[k][1] + (q[k + 1][1] - q[k][1]) * t; } return q[q.length - 1][1]; };
@@ -808,6 +829,22 @@
     if (LK.extras) { const RX = rng(LK.seed + 60);   // (the look's own pieces: their own random numbers, the others' unchanged)
       nX = LK.extras({ scen, R: RX, onSide, excluded, exclPush, CR, views, sStart, sFin, marks: out.marks, root, person: (x, z, ro, own, y) => crowdPut(CR, x, y == null ? caGround(x, z) : y, z, -Math.sin(ro), Math.cos(ro), { col: fans[Math.floor(RX() * fans.length)], staff: !!own }, 1) }); }   // (own: the place's own people, not spectators; y: on a floor)
 
+    /* the reservoir's water and its wall (zbir above): the water one mesh of its own (API.waterMat, plain: a pond's grey green, small ripples);
+       the wall of concrete in the scenery's chunks, 0.35 m thick, its top 0.5 m over the water, its outer face down into the ground in ~4 m
+       pieces (the wall's shape is an estimate) */
+    if (zbir.length) { const gw = new GB(true), con = [0.66, 0.65, 0.61], top = [0.74, 0.73, 0.69], sh = [0.56, 0.55, 0.52];
+      for (const Z of zbir) { const { pts, y, cx, cz } = Z, n = pts.length, sg = Z.ccw ? 1 : -1, th = 0.35, yT = y + 0.5, mid = [cx, y - 3, cz];
+        const outer = pts.map(([x, z], k) => { const [ax, az] = pts[(k + n - 1) % n], [bx, bz] = pts[(k + 1) % n], l0 = Math.hypot(x - ax, z - az) || 1, l1 = Math.hypot(bx - x, bz - z) || 1;
+          const n0 = [(z - az) / l0 * sg, -(x - ax) / l0 * sg], n1 = [(bz - z) / l1 * sg, -(bx - x) / l1 * sg], mx = n0[0] + n1[0], mz = n0[1] + n1[1], q = Math.min(3, 2 / (mx * mx + mz * mz || 1)); return [x + mx * q * th, z + mz * q * th]; });   // (mitred)
+        for (let k = 0; k < n; k++) { const j = (k + 1) % n, A = pts[k], B = pts[j], oA = outer[k], oB = outer[j], m = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 4));
+          gw.triO([A[0], y, A[1]], [B[0], y, B[1]], [cx, y, cz], W1, mid, W1, W1, [A[0] / 6, A[1] / 6], [B[0] / 6, B[1] / 6], [cx / 6, cz / 6]);
+          for (let e = 0; e < m; e++) { const f0 = e / m, f1 = (e + 1) / m, at = (U, V, f) => [U[0] + (V[0] - U[0]) * f, U[1] + (V[1] - U[1]) * f], i0 = at(A, B, f0), i1 = at(A, B, f1), o0 = at(oA, oB, f0), o1 = at(oA, oB, f1);
+            const g = scen.get(i0[0], i0[1]), lo = Math.min(caGround(o0[0], o0[1]), caGround(o1[0], o1[1]), y) - 0.4, ins = [(i0[0] + i1[0] + o0[0] + o1[0]) / 4, yT - 1, (i0[1] + i1[1] + o0[1] + o1[1]) / 4];
+            g.quadO([i0[0], yT, i0[1]], [i1[0], yT, i1[1]], [o1[0], yT, o1[1]], [o0[0], yT, o0[1]], top, ins);
+            g.quadO([o0[0], yT, o0[1]], [o1[0], yT, o1[1]], [o1[0], lo, o1[1]], [o0[0], lo, o0[1]], con, ins);
+            g.quadO([i0[0], yT, i0[1]], [i1[0], yT, i1[1]], [i1[0], y - 0.3, i1[1]], [i0[0], y - 0.3, i0[1]], sh, ins); } } }
+      const wm = new THREE.Mesh(gw.geometry(), API.waterMat(tex, { plain: true, color: 0x4d6558, len: 0.5, amp: 0.35, refl: 0.4, land: 0.5, shal: 0, lap: 0, surf: 0 }));
+      wm.receiveShadow = true; wm.matrixAutoUpdate = false; root.add(wm); out.dyn.water = tex.water; }
     for (const [x, z, r] of plazaX) crSoft.add(exclPush(x, z, r));   // (the paved areas: no plant and no rock on them; the boards and the people above and the crowd stand there)
     /* ---- the low parapets where the ground falls away and round the outside of the bends (LK.para: the face, the top, its blocks round the
        hairpins in the warning colour; the ends of each run shut; before the start and past the finish only over the drops), a concrete one on the bridges, a marker post every ~50 m where there is none
@@ -1162,7 +1199,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: krAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
+    out.stats = { zbiralnik: zbir.length, trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
     if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
     if (LK.terr) Object.assign(out.stats, { terr: nTerr, terrWalls: nTerrW });
     if (LK.rocks.boulders) out.stats.granite = nGranite; if ((def.lanes || []).length) out.stats.lanes = nLane; if ((def.plazas || []).length) out.stats.plaza = nPlaza; if ((def.stops || []).length) out.stats.stops = nStops;
