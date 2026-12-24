@@ -63,7 +63,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     // (B845) the paint's finish, the cab's glass, the light under the car and the tyres' smoke (js/deli/barve.js; Render's oldBodyFit); the
     // bed's hard cover over the spare wheel, inside the cage (js/deli/zadaj.js: its own profile and walls down to the bed's floor)
     barva: {}, zatemnitev: {}, luc_pod_avtom: {}, dim_gum: {},
-    prtljaznik: { x: [-2.24, -1.24], w: 0.57, top: [[-2.24, 1.5, 0.57, 0.03], [-2.12, 1.605, 0.57, 0.03], [-1.24, 1.605, 0.57, 0.03]], flat: 0.85, cells: 8, tail: true, skirt: 1.243, part: 'trunk' },
+    prtljaznik: { x: [-2.24, -1.24], w: 0.57, top: [[-2.24, 1.5, 0.57, 0.03], [-2.12, 1.605, 0.57, 0.03], [-1.24, 1.605, 0.57, 0.03]], flat: 0.85, cells: 6, tail: true, skirt: 1.243, part: 'trunk' },
     // (their look alone, B799: videz) the rims, the tyres, the nuts (six studs) and the calipers on the stock wheels: Render.oldLupinaWheels
     platisca: { videz: true }, gume: { videz: true }, matice: { k: 6, r: 0.42, key: true, videz: true }, celjusti: { videz: true },
   } });

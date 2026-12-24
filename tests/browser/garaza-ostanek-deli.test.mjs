@@ -14,32 +14,35 @@ const T = checker('garaza-ostanek-deli');
 const srv = await serve();
 const browser = await launch();
 const ONLY = process.argv[2] || '';
-const KOL = ['platisca', 'gume', 'matice'], SPO = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'zavore'], DRUGI = ['celjusti', ...KOL, 'filter_zraka', 'cip', 'aero'];   // (DRUGI: bought one onto another, all off at the end)
+const KOL = ['platisca', 'gume', 'matice'], SPO = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'zavore'], DRUGI = ['celjusti', ...KOL, 'filter_zraka', 'cip', 'aero', 'zatemnitev', 'luc_pod_avtom', 'prtljaznik'];   // (DRUGI: bought one onto another, all off at the end; the paint's finish has no menu in the garage: the race below)
 const CARS = { rally: KOL, muscle: KOL, ev: KOL.concat('auspuh', 'filter_zraka'), truck: SPO, lm: SPO, formula: SPO };
 const SE = { truck: DRUGI, lm: DRUGI.concat('krilo'), formula: DRUGI.concat('krilo') };
 // (the race: [seen from outside, behind a shut hatch])
+const B845 = ['barva', 'zatemnitev', 'luc_pod_avtom', 'prtljaznik'];   // (the light under the car: lit as at night)
 const DIRKA = { rally: [['hauba', 'krilo', 'platisca'], ['cip']], muscle: [['hauba', 'crte', 'platisca'], ['cip']], ev: [['hauba', 'nalepke', 'platisca'], ['filter_zraka']],
-  truck: [['hauba', 'filter_zraka', 'cip', 'akumulator', 'vzmeti', 'stabilizatorji', 'platisca', 'matice', 'zavore', 'aero'], ['turbo']],
-  lm: [['krilo', 'aero', 'nalepke', 'platisca', 'matice', 'zavore'], ['filter_zraka', 'cip', 'akumulator', 'vzmeti']],
-  formula: [['krilo', 'aero', 'nalepke', 'vzmeti', 'stabilizatorji', 'platisca', 'matice', 'zavore'], ['filter_zraka', 'cip', 'akumulator']] };
+  truck: [['hauba', 'filter_zraka', 'cip', 'akumulator', 'vzmeti', 'stabilizatorji', 'platisca', 'matice', 'zavore', 'aero', ...B845], ['turbo']],
+  lm: [['krilo', 'aero', 'nalepke', 'platisca', 'matice', 'zavore', ...B845], ['filter_zraka', 'cip', 'akumulator', 'vzmeti']],
+  formula: [['krilo', 'aero', 'nalepke', 'vzmeti', 'stabilizatorji', 'platisca', 'matice', 'zavore', ...B845], ['filter_zraka', 'cip', 'akumulator']] };
 const dirka = async (page) => {
   await startTrack(page, 'jezero');
   const A = await page.evaluate((CARS) => {
     const race = __game.race, P = race.player, N = 260, R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }), gl = R.getContext(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200), out = []; R.setSize(N, N);
     const shot = (M, deli) => { P.m = M; P.deli = deli; P.color = 0xc0392b; P.stripe = true; Render.attachRace(race);
-      const g = Render.viewOf(P).grp, par = g.parent, sc = new THREE.Scene(), l = new THREE.DirectionalLight(0xffffff, 0.6), im = []; l.position.set(3, 6, 4); sc.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.8), l, g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.visible = true;
+      const g = Render.viewOf(P).grp, par = g.parent, sc = new THREE.Scene(), l = new THREE.DirectionalLight(0xffffff, 0.6), im = []; l.position.set(3, 6, 4); sc.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.8), l, g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.visible = true; const V = Render.viewOf(P); if (V.dl && V.dl.step) V.dl.step(0.1, P, 1, 1, 0);
       for (const d of [[0.85, 0.5, 0.7], [-0.85, 0.5, -0.7], [0.02, 1, 0.02]]) { cam.position.set(...d).normalize().multiplyScalar(10); cam.position.y += 0.5; cam.lookAt(0, 0.5, 0); R.render(sc, cam); const px = new Uint8Array(N * N * 4); gl.readPixels(0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, px); im.push(px); }
       if (par) par.add(g); return im; };
     const diff = (A, B) => { let n = 0; A.forEach((a, v) => { const b = B[v]; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 20) n++; }); return n; };
     for (const id in CARS) { const M = Core.MODELS.find(m => m.id === id), s0 = shot(M, null), o = { id, seen: {}, two: {}, hid: {} };
       for (const el of CARS[id][0]) { const a = shot(M, { [el]: 6 }), b = shot(M, { [el]: 15 }); o.seen[el] = Math.min(diff(s0, a), diff(s0, b)); o.two[el] = diff(a, b); }
       for (const el of CARS[id][1]) o.hid[el] = diff(s0, shot(M, { [el]: 6 }));
-      o.back = diff(s0, shot(M, {})); out.push(o); }
+      const meshes = () => { let n = 0; Render.viewOf(P).grp.traverse(q => { if (q.isMesh && q.visible) n++; }); return n; };
+      o.back = diff(s0, shot(M, {})); const m0 = meshes(); shot(M, { barva: 6, zatemnitev: 6, prtljaznik: 6, dim_gum: 6 }); o.meshes = meshes() - m0; const D = Render.viewOf(P).dl; o.smoke = !!(D && D.smoke && D.smoke(0.5, 1)); shot(M, { luc_pod_avtom: 6 }); o.light = meshes() - m0; out.push(o); }
     R.dispose(); return out; }, DIRKA);
   for (const o of A) { console.log('race', JSON.stringify(o)); const v = (q) => Object.values(q);
     T.check('the race: ' + o.id + ': each part seen from outside is on the car', v(o.seen).every(d => d > 5), JSON.stringify(o.seen));
     T.check('the race: ' + o.id + ': another option, another look', v(o.two).every(d => d > 8), JSON.stringify(o.two));
-    T.check('the race: ' + o.id + ': under a shut cover: not drawn; no parts: the car as ever', v(o.hid).every(d => d === 0) && o.back === 0, JSON.stringify([o.hid, o.back])); }
+    T.check('the race: ' + o.id + ': under a shut cover: not drawn; no parts: the car as ever', v(o.hid).every(d => d === 0) && o.back === 0, JSON.stringify([o.hid, o.back]));
+    if (CARS[o.id] === SPO) T.check('the race: ' + o.id + ': the finish, the tint, the lid add no mesh but the overlay\'s one, the light its own one; the smoke has its colour', o.meshes <= 1 && o.light === 1 && o.smoke, JSON.stringify([o.meshes, o.light, o.smoke])); }
 };
 const todo = ONLY ? [ONLY] : ['dirka', ...Object.keys(CARS)], errs = [];
 const lane = async () => {

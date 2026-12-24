@@ -44,6 +44,9 @@ export async function vozila(del) {
     await p0.goto(srv.base + '/garaza.html'); await p0.waitForFunction(() => window.__garage && typeof Core !== 'undefined', null, { timeout: 180000 });
     const { vsa, garaza } = await p0.evaluate(() => ({ vsa: Core.MODELS.filter(m => !m.retired).map(m => m.id), garaza: __garage.ORDER.slice() })); await c0.close();
     const ids = (only.length && del === 1 ? vsa : deliLib.mojDel(vsa, del)).filter(id => !only.length || only.includes(id));
+    // (the comparison itself, B845: a rear wheel lost on the left in the race and gone on the right in the garage is a difference, on the left none)
+    const kol = { luc: [], okna: [], deli: [], roof: 0, scr: 0, k: 0, blato: 0, char: 0, kolesa: [0, 0, 1, 0] };
+    T.check('the comparison sees the rear wheels swapped (a body with its rear wheels in the shell)', enako({ ...kol, wvis: [1, 1] }, { ...kol, wvis: [1, 1, 1, 0] }).length === 1 && !enako({ ...kol, wvis: [1, 1] }, { ...kol, wvis: [1, 1, 0, 1] }).length);
     T.check('every vehicle of the game is one of the garage\'s', vsa.every(id => garaza.includes(id)) && ids.length > 0, vsa.filter(id => !garaza.includes(id)).join(' ') + ' (' + ids.length + ' of ' + vsa.length + ' here)');
     // (realizem=0: without js/avti-realizem.js, the reflectors and the plate only the game adds: the garage's page does not load it, and the two
     // bodies are compared vertex by vertex; alone, rivals: 0: a rival running into the car put back on the road wrecked it now and then)
