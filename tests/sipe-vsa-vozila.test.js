@@ -123,7 +123,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   const ord = [];
   for (const M of six) for (const [nm, u, w, want] of [['nose', 1, 0, ['W']], ['tail', -1, 0, ['R']], ['left', 'D', -1, ['DL', 'QL']], ['right', 'D', 1, ['DR', 'QR']], ['left rear', -0.6, -1, ['QL', 'DL']], ['right rear', -0.6, 1, ['QR', 'DR']]]) {
     const r = seq(M, u === 'D' ? M.panes.find(q => q.id === 'DL').lx : u, w); if (want.some((id, i) => r.L[i] !== id) || new Set(r.L).size !== 6) ord.push(`${M.id}/${nm}: ${r.L.join(' ')}`); }
-  check('K134: a blow on the nose the windscreen first, on the tail the rear window, on a door its window and then the one behind it (from the rear quarter the other way round; the TUR's cab is far forward, so the door's own place along the body), every knock one pane more', !ord.length, few(ord));
+  check('K134: a blow on the nose the windscreen first, on the tail the rear window, on a door its window and then the one behind it (from the rear quarter the other way round; the cab of the TUR is far forward, so the own place of the door along the body), every knock one pane more', !ord.length, few(ord));
   const LI = L.find(M => M.id === 'lisica'), one = LI ? [[1, 0], [-1, 0], [0, -1], [0, 1]].filter(([u, w]) => seq(LI, u, w).L[0] !== 'W') : [[0]];
   check('K134: the LISICA: its windscreen with the first big knock, wherever it lands', !one.length, JSON.stringify(one));
   const late = [];
