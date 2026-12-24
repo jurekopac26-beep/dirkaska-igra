@@ -38,3 +38,9 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Rob trka je isti:** prstni odtisi osi, širine, roba, peska, črte in fizike so pred spremembo in po njej enaki (rob `47221f3b`, vse `bc7b8709`); najbližja krošnja je 0,46 m za ograjo. Skupne datoteke niso spremenjene.
   - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 126 klicev risanja in 410 tisoč oglišč na sličico, kot prej (meja telefona 142 in 485 tisoč).
   - **Golden:** potreben je `tests/golden/proge/isalo.json` (drevesa), ni pognan ne osvežen.
+- **Lise ob cesti** (24. 12. 2026; vožnja v pogledu za avtom na 50 m v obe smeri podnevi, izbrana mesta v dežju in ponoči; slike pred/po na veji `slike/isalo-faza-3-2412`), samo videz:
+  - **Rdeče, peščene in rumene lise** ob cesti in na travi niso več žive ploskve z ostrim mnogokotnim robom: vsaka vzame barvo in svetlost tal pod sabo, z delom (0,5) prejšnjega odtenka, rob pa se izgublja v tla. Enako šopi trave (0,6). Koda skupin `js/world-chase-bt11.js`, `bt14`, `bt31` in `bt72` barvo tal uporabi samo, če jo proga poda (podaja jo samo Isalo); druge proge so iste. S tem je rešen ostanek »živo rdeče lise« iz faz 23. 12.
+  - **Kraljica Isala (1894 m)** od blizu kaže podrobni model: prej se ni prikazal nikoli, ker se je razdalja merila od višine 0 namesto od tal na 829 m. `js/znamenitost.js` ima za to izbirno višino `y`; brez nje je vse kot prej.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` je pred spremembo in po njej isti (os `84784f23`, rob `47221f3b`, fizika `0a4c012a`, vse `bc7b8709`; 504 dreves). Odtis fizike se od zgornjega (`7f286ec4`) razlikuje že na izhodiščni veji.
+  - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 117 klicev risanja in 434 tisoč oglišč na sličico (meja telefona 144 in 494 tisoč; prej zapisano 126 in 410 tisoč).
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
