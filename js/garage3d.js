@@ -7418,21 +7418,27 @@ const Garage3D = (function () {
   // inside is drawn while it is open. set(th), close() as bonnet(); null: no such part)
   // FORMULA ORKAN (K84, 23. 12.): no bonnet to change (its nose is a crash structure, its engine cover one piece of the body behind the
   // driver: as the real ones), but its engine is looked at as the others': a tap on the engine cover (a mesh of its own, render.js
-  // fPartMeshes' trunk) raises it on its front edge by the airbox, the power unit under it (render.js fEngineGeo, the race's own) shown
+  // fPartMeshes' trunk) lifts it off and tips it up at its front edge by the airbox (K126), the power unit under it (render.js fEngineGeo, the race's own) shown
   // while it is up, the bay's camera over it (bayCam). No parts stand in this bay (bayBuild: none for L.bare). The same interface as bonnet()
   const fCover = (cv) => { const v = cv && cv.v, f = v && cv.M && cv.M.body === 'formula' && v.fp && !v.fp.lm ? v.fp.parts : null; return f && f.trunk && f.trunk.parent ? f.trunk : null; };
   function fLid(cv) {
     const m = fCover(cv); if (!m || !Render.fEngineGeo) return null;
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     const bb = m.geometry.boundingBox, P0 = m.userData.__p0 || (m.userData.__p0 = m.position.clone()), hx = P0.x + bb.max.x, fx = P0.x + bb.min.x, ye = P0.y + bb.max.y, zm = bb.max.z, yb = P0.y + 0.14, Mb = new THREE.Matrix4();
-    const A = new V3(hx, P0.y + bb.min.y + 0.3 * (bb.max.y - bb.min.y), 0), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat);
+    // (K126, 24. 12.: taken off as the real one, not swung on a hinge low on its front edge (its top went 0.45 m through the airbox towards
+    // the driver): lifted off its seat (UP, in the first 20 degrees: its tail then passes over the rear wing's pylon and main plane, not
+    // through them) and tipped up about the top of its front edge, where it meets the airbox: nothing of it goes forward of that edge, into
+    // the airbox or the cockpit; its front rim held clear over the power unit and the rear wishbones)
+    let yh = -Infinity; { const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getX(i) > bb.max.x - 1e-3) yh = Math.max(yh, pa.getY(i)); }
+    const UP = 0.3, up = (th) => { const k = Math.min(1, Math.max(0, th / 0.35)); return UP * k * k * (3 - 2 * k); };
+    const A = new V3(hx, P0.y + yh, 0), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), eng = new THREE.Mesh(Render.fEngineGeo(), mat);
     eng.position.set(P0.x, P0.y - 0.012, P0.z); eng.visible = false; eng.castShadow = true; m.parent.add(eng);
     const L = { th: 0, sd: 1, bare: true, hx, fx, z: zm, yb, ye, rm: hx - fx, G: cv.v.body.geometry, Mb, pr: null,
       loc: (x, y, z) => new V3(x, y, z),
       bay: (W) => new V3(hx + (fx - hx) * 0.55, yb, 0).applyMatrix4(W),
       edge: (zq) => new V3(fx, ye, zq),
-      lid: (P, th) => new V3(P[0], P[1], P[2]).sub(A).applyAxisAngle(_fZ, -(th == null ? L.th : th)).add(A),
-      set(th) { L.th = th; m.position.copy(P0).sub(A).applyAxisAngle(_fZ, -th).add(A); m.rotation.z = -th; eng.visible = th > 0.02; shadowDirty = 2; },
+      lid: (P, th) => { const q = th == null ? L.th : th, p = new V3(P[0], P[1], P[2]).sub(A).applyAxisAngle(_fZ, -q).add(A); p.y += up(q); return p; },
+      set(th) { L.th = th; m.position.copy(P0).sub(A).applyAxisAngle(_fZ, -th).add(A); m.position.y += up(th); m.rotation.z = -th; eng.visible = th > 0.02; shadowDirty = 2; },
       close() { L.set(0); if (eng.parent) eng.parent.remove(eng); eng.geometry.dispose(); mat.dispose(); } };
     return L;
   }
