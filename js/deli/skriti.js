@@ -32,6 +32,45 @@
   // a box or a drum w wide whose outer side stays where the stock part's is (e from its middle), against the inner wing: it grows towards the engine
   const wing = (m, e, w) => (Math.sign(m.z) || 1) * (Math.abs(m.z) + e - w / 2);
 
+  // ROOM: the cars whose bay leaves no room for the three options at the stock part's mount, or whose own part is a bigger one (a truck's battery, a filter on long
+  // pipes): { car: { element: [along, up, across, size] } }, metres from the mount and a scale; every corner of all three then lies under the shell and out of the
+  // wheel arches, each stands on something (measured: docs/deli-stirje.md). room(K, m, q): the kit's box and cyl through it, and the mount as they see it
+  const SOLD = { filter_zraka: [1, 8, 16], cip: [1, 3, 16], turbo: [1, 12, 16], akumulator: [4, 9, 16] }, ROOM = DELI.room = {
+    bizon: { filter_zraka: [-0.05, 0.052, 0, 1.29], akumulator: [0.16, 0, 0.1] }, blisk: { turbo: [-0.05, 0, 0, 0.92] }, cisterna: { turbo: [0, 0, -0.03] },
+    gad: { akumulator: [0.05, 0.104, 0.03] }, gams: { filter_zraka: [-0.05, 0, -0.2, 1.04], turbo: [0, 0, 0, 1.22] }, gozdar: { akumulator: [0.16, 0.043, -0.2] },
+    hrosc: { akumulator: [0, 0, 0.06] },
+    hudournik: { filter_zraka: [-0.05, 0, -0.06], cip: [0.3, 0, 0, 1.2], turbo: [0, 0, -0.03, 0.83], akumulator: [-0.16, 0, 0.03, 1.15] },
+    jelen: { filter_zraka: [0, 0.071, -0.03, 1.32] }, jezek: { akumulator: [-0.4, 0, -0.06, 1.03] },
+    kamen: { filter_zraka: [0, 0, 0, 1.59], turbo: [0, 0, 0, 1.6], akumulator: [0, 0, 0, 1.22] }, kolibri: { akumulator: [0, 0, -0.03] },
+    kondor: { filter_zraka: [-0.05, 0.076, 0.06, 1.05], cip: [-0.05, 0.076, -0.15, 1.2] },
+    kozorog: { filter_zraka: [0, 0, -0.03, 1.14], turbo: [-0.05, 0, 0, 1.18], akumulator: [0, -0.121, 0.03] }, kuna: { turbo: [0, 0, 0, 1.18], akumulator: [0.1, 0, 0.03] },
+    lev: { akumulator: [0, 0, -0.1] }, levk: { cip: [0.1, 0, 0.03, 1.03], akumulator: [-0.05, 0.108, -0.27, 0.76] }, levs: { turbo: [-0.05, 0, 0, 1.27] },
+    lisica: { filter_zraka: [0, 0.073, 0, 1.07], turbo: [-0.05, 0, 0, 1.56], akumulator: [0, 0.01, 0] },
+    los4x4: { filter_zraka: [0.16, 0.082, 0, 1.5], cip: [0, -0.006, 0], akumulator: [-0.22, 0.097, 0.1, 1.2] },
+    mamut: { filter_zraka: [0, 0.066, 0, 1.12], akumulator: [0, 0, 0, 1.27] }, medved: { turbo: [0, 0.064, -0.06] },
+    merjasec: { filter_zraka: [-0.1, 0, 0.06, 1.11], turbo: [0, 0.1, 0], akumulator: [0.16, 0, 0, 1.05] },
+    miska: { filter_zraka: [0.05, 0, 0.06], akumulator: [-0.05, 0.104, 0.1] },
+    modras: { filter_zraka: [0, 0, 0.06, 1.6], cip: [0, 0, -0.03, 1.39], turbo: [0, 0, -0.03, 1.6] }, mrmot: { turbo: [0, 0, 0, 1.25], akumulator: [0, 0.109, -0.06] },
+    mrozdirka: { akumulator: [0, 0.078, 0.1, 1.13] }, nosorogmt: { filter_zraka: [0.1, 0.027, 0, 1.15], cip: [0.1, 0, 0.2] },
+    osa: { filter_zraka: [0, 0, 0, 1.13], turbo: [0, 0, 0, 1.05], akumulator: [-0.16, 0, 0, 1.04] }, panter: { cip: [-0.05, 0, 0], akumulator: [0.1, 0, 0] },
+    pkompaktni: { akumulator: [-0.1, 0, 0.03] }, predsednik: { akumulator: [-0.4, -0.039, 0] }, raketa: { akumulator: [-0.16, -0.009, -0.1] },
+    ris: { turbo: [-0.22, 0, -0.03, 1.6], akumulator: [0.1, 0, 0] }, sakal: { cip: [0.05, 0, 0, 0.92], turbo: [-0.22, 0, 0, 1.6] }, skobec: { turbo: [0, 0, 0, 1.05] },
+    skorpijon: { turbo: [-0.05, 0, 0], akumulator: [-0.05, 0, 0] }, slonmt: { filter_zraka: [0.05, 0.027, -0.06, 1.25], akumulator: [0.1, 0, 0.03, 1.11] },
+    sokol: { turbo: [-0.55, 0, 0, 1.52], akumulator: [-0.16, 0.038, 0] }, sovadirka: { akumulator: [0.05, 0, 0] },
+    srsen: { cip: [0, 0, -0.35, 1.6], akumulator: [-0.4, 0.111, 0] }, strelica: { turbo: [0.1, 0, -0.03, 0.76], akumulator: [-0.4, 0, -0.1] },
+    superkombi: { cip: [0, 0, 0, 1.15], turbo: [0, 0, -0.03], akumulator: [-0.1, 0, -0.06] }, tiger: { filter_zraka: [0, 0, -0.03, 1.16] },
+    tornado: { filter_zraka: [0, 0.079, -0.06, 1.44], turbo: [0.05, 0, 0, 1.25] }, tur: { filter_zraka: [0.16, 0, 0, 1.2], akumulator: [-0.1, 0.028, 0.1, 1.27] },
+    vran: { filter_zraka: [0.05, -0.099, 0, 1.21], turbo: [0, 0, -0.03], akumulator: [-0.16, 0.008, 0.06] },
+    zlatica: { turbo: [0, 0, 0, 1.15], akumulator: [0, -0.091, -0.03] },
+    zmaj: { filter_zraka: [0, 0, -0.03, 1.11], turbo: [0, 0.078, -0.03, 1.41], akumulator: [-0.1, 0, -0.03] },
+    zrcalni: { filter_zraka: [0, 0, 0, 1.6], turbo: [0, 0, 0, 1.6], akumulator: [0.05, 0, -0.03, 1.21] }
+  };
+  const room = (K, m, q) => { const k = q[3] || 1, o = [m.x + q[0], m.y + q[1], m.z + q[2]], go = (p) => o.map((c, j) => c + (p[j] - c) * k), un = (p) => p && o.map((c, j) => c + (p[j] - c) / k), P = Object.create(K);
+    P.box = (x, y, z, l, h, w, ...r) => { const c = go([x, y, z]); return K.box(c[0], c[1], c[2], l * k, h * k, w * k, ...r); };
+    P.cyl = (a, b, r, col, s) => K.cyl(go(a), go(b), r * k, col, s && s.r2 ? Object.assign({}, s, { r2: s.r2 * k }) : s);
+    P.topY = (x, z) => o[1] + (K.topY(o[0] + (x - o[0]) * k, o[2] + (z - o[2]) * k) - o[1]) / k;
+    return [P, Object.assign({}, m, { x: o[0], y: o[1], z: o[2], to: un(m.to), ic: un(m.ic), twin: m.twin && m.twin.map(v => v / k) })]; };
+
   function filter3(K, n, m) {   // 1: a taller box, its red panel's rim between the halves; 8: a big cone in an open heat-shield tray; 16: a stepped carbon airbox with its ram scoop
     const { x, y } = m, to = m.to, sg = Math.sign(m.z) || 1, l = n === 1 ? 0.3 : n === 8 ? 0.35 : 0.44, w = n === 1 ? 0.22 : n === 8 ? 0.245 : 0.28, z = wing(m, 0.08, w), h = fit(K, x, y, z, l, w, n === 1 ? 0.155 : n === 8 ? 0.215 : 0.25), r = n === 1 ? 0.032 : n === 8 ? 0.045 : 0.056;
     const zi = z - sg * (w / 2 - r - 0.004), xs = x + l / 2 - r - 0.01;   // (the intake: from the inner front corner, on a riser if the engine's end stands higher)
@@ -186,5 +225,7 @@
   // out: the mount's part of the outer shell (a car whose engine stands bare, no bay to hide it in: HROŠČ's flat four): the option drawn
   // in it, in sight on the whole car; none: in the inner block, as ever
   const outer = (b) => (K, n, m, M) => { if (!m.out) return b(K, n, m, M); IN = {}; try { K.part(m.out, () => b(K, n, m, M)); } finally { IN = IN0; } };
-  for (const [id, b] of [['filter_zraka', filter_zraka], ['cip', cip], ['turbo', turbo], ['akumulator', akumulator], ['vzmeti', vzmeti], ['amortizerji', amortizerji], ['stabilizatorji', stabilizatorji], ['dim_gum', dim_gum]]) DELI.add(id, outer(b));
+  // its place in the bay: ROOM's (room below), for the three options the garage sells
+  const placed = (id, b) => (K, n, m, M) => { const q = M && (ROOM[M.id] || {})[id]; if (!q || !SOLD[id].includes(n)) return b(K, n, m, M); const [P, p] = room(K, m, q); return b(P, n, p, M); };
+  for (const [id, b] of [['filter_zraka', filter_zraka], ['cip', cip], ['turbo', turbo], ['akumulator', akumulator], ['vzmeti', vzmeti], ['amortizerji', amortizerji], ['stabilizatorji', stabilizatorji], ['dim_gum', dim_gum]]) DELI.add(id, outer(SOLD[id] ? placed(id, b) : b));
 })();
