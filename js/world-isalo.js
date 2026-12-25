@@ -27,26 +27,33 @@
   function isTreeGeo(kind) {
     const g = new GB(), R = rng(2210 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
-      const bark = [0.56, 0.54, 0.5], lf = [0.6, 0.68, 0.62], lfD = [0.48, 0.56, 0.5];
+      const bark = [0.56, 0.54, 0.5], lf = [0.5, 0.6, 0.52], lfD = [0.3, 0.38, 0.31];
       cyl(g, 0, -0.02, 0, 0.05, 0.62, 6, bark, null, 0.042);
-      const n = 14, ty = 0.66;
-      for (let k = 0; k < n; k++) {   // (the fans: stiff blades all round, a little drooping, bluish grey-green)
-        const a = k / n * TAU + R() * 0.2, el = (k % 3 - 1) * 0.35 + 0.25, Lf = 0.3 + R() * 0.05, c = k % 2 ? lf : lfD;
-        const dx = Math.cos(a) * Math.cos(el), dz = Math.sin(a) * Math.cos(el), dy = Math.sin(el), w = 0.14;
-        const base = [0, ty, 0], tip = [dx * Lf, ty + dy * Lf, dz * Lf], pl = [dx * Lf * 0.75 - dz * w, ty + dy * Lf * 0.75 + 0.03, dz * Lf * 0.75 + dx * w], pr = [dx * Lf * 0.75 + dz * w, ty + dy * Lf * 0.75 + 0.03, dz * Lf * 0.75 - dx * w];
-        const up = [0, ty - 1, 0]; g.triO(base, pl, tip, c, up); g.triO(base, tip, pr, c, up);
+      const n = 15, ty = 0.66, brn = [0.6, 0.5, 0.34];
+      for (let k = 0; k < n; k++) {   // (the leaves: each a stiff fan on its short stalk, blue-grey-green, the lowest ones hanging dry and brown)
+        const dry = k % 5 === 4, a = k * 2.4 + R() * 0.3, el = dry ? -0.75 : [0.95, 0.45, 0.05, 0.3][k % 5] + (R() - 0.5) * 0.15, ce = Math.cos(el), se = Math.sin(el), ca = Math.cos(a), sa = Math.sin(a);
+        const D = [ca * ce, se, sa * ce], T1 = [-sa, 0, ca], q = dry ? 0.1 : 0.15, rf = (dry ? 0.15 : 0.2) + R() * 0.03, b = [D[0] * q, ty + D[1] * q, D[2] * q], M = 8, rim = [], c0 = dry ? brn : lfD, c1 = dry ? [0.72, 0.62, 0.44] : k % 2 ? lf : [0.43, 0.54, 0.42];
+        const up = [-ca * se * 0.8 + ca * 0.25, ce * 0.8 + 0.3, -sa * se * 0.8 + sa * 0.25], lu = Math.hypot(up[0], up[1], up[2]), nn = up.map(v => v / lu);
+        for (let m = 0; m <= M; m++) { const t = (m / M - 0.5) * 2.7, rr = rf * (m % 2 ? 1 : 0.68), u = Math.cos(t) * rr, v = Math.sin(t) * rr, dr = -0.05 * Math.abs(Math.sin(t)); rim.push([b[0] + D[0] * u + T1[0] * v, b[1] + D[1] * u + dr, b[2] + D[2] * u + T1[2] * v]); }
+        const inn = [b[0] - nn[0], b[1] - nn[1], b[2] - nn[2]];
+        for (let m = 0; m < M; m++) g.triON(b, rim[m], rim[m + 1], nn, nn, nn, inn, c0, c1, c1);
       }
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.4; cyl(g, Math.cos(a) * 0.05, 0.46, Math.sin(a) * 0.05, 0.02, 0.2, 4, [0.62, 0.56, 0.44], null, 0.012); }   // (the old leaf bases under the head)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.04, 0.45, 5, [0.36, 0.3, 0.26], null, 0.028);
-      ico(g, 0, 0.66, 0, 0.42, 0.62, [0.3, 0.38, 0.18], R, 0.24); nrLump(g, 0.16, 0.7, 0.1, 0.24, 0.6, [0.34, 0.42, 0.2], R, 0.2);
-    } else if (kind === 2) {   // (a clump of the tall savanna grass: thin blades fanning out from the root, darker at the foot, the tips pale straw)
-      const ft = [0.62, 0.5, 0.3], tp = [0.9, 0.8, 0.52];
-      for (let k = 0; k < 13; k++) {
-        const a = k / 13 * TAU + R() * 0.5, lean = 0.18 + R() * 0.32, hh = 0.7 + R() * 0.3, w = 0.085, ca = Math.cos(a), sa = Math.sin(a);
-        const b0 = [-sa * w + ca * 0.05, 0, ca * w + sa * 0.05], b1 = [sa * w + ca * 0.05, 0, -ca * w + sa * 0.05], t = [ca * lean, hh, sa * lean], c = vary(tp, R, 0.06);
-        g.tri(b0, b1, t, ft, ft, c); g.tri(b1, b0, t, ft, ft, c);   // (both faces: the blade seen from either side)
+      // (the crown: a dark core and five leafy lumps round and on it, each of its own green, so its outline is broken as a real crown's is)
+      ico(g, 0, 0.62, 0, 0.33, 0.62, [0.25, 0.32, 0.16], R, 0.2);
+      for (let k = 0; k < 5; k++) { const a = k * 1.257 + R() * 0.5, d = k === 4 ? 0.04 : 0.2 + R() * 0.05, u = 0.9 + R() * 0.25; nrLump(g, Math.cos(a) * d, k === 4 ? 0.82 : 0.66 + R() * 0.09, Math.sin(a) * d, 0.2 + R() * 0.05, 0.72, [0.33 * u, 0.4 * u, 0.2 * u], R, 0.34); }
+    } else if (kind === 2) {   // (a clump of the savanna's dry grass: thin blades fanning out from the root, darker at the foot, the tips paler; unit colours, the
+      // instance brings the ground's colour at its place; lit from above as the ground, so the clumps run into one cover)
+      const ft = [0.66, 0.64, 0.6], up = (x, z) => { const l = Math.hypot(x, 1, z); return [x / l, 1 / l, z / l]; };
+      for (let k = 0; k < 10; k++) {
+        const a = k * 2.4 + R() * 0.4, lean = k < 4 ? 0.1 + R() * 0.12 : 0.26 + R() * 0.3, hh = (k < 4 ? 0.85 : 0.6) + R() * 0.25, w = 0.05 + R() * 0.02, ca = Math.cos(a), sa = Math.sin(a), rb = 0.03 + R() * 0.09;
+        const b0 = [-sa * w + ca * rb, 0, ca * w + sa * rb], b1 = [sa * w + ca * rb, 0, -ca * w + sa * rb], t = [ca * lean, hh, sa * lean], u = 1.12 + R() * 0.3, c = [u * 1.06, u, u * 0.86], n = up(ca * 0.25, sa * 0.25);
+        g.triON(b0, b1, t, n, n, n, [0, -9, 0], ft, ft, c);
       }
+    } else if (kind === 4) {   // (a low bush of the scrub: three uneven leafy lumps on the ground)
+      for (let k = 0; k < 3; k++) { const a = k * 2.1 + R() * 0.5, d = k ? 0.24 : 0.05; nrLump(g, Math.cos(a) * d, 0.34 + R() * 0.12, Math.sin(a) * d, 0.36 - k * 0.05, 1.05, [0.42 + k * 0.03, 0.47 + k * 0.03, 0.25], R, 0.4); }
     } else {   // (Pachypodium rosulatum on the sandstone: the swollen pale grey trunk, a few short thick arms, small leaf tufts and yellow flowers)
       const bk = [0.74, 0.72, 0.66], lf = [0.4, 0.5, 0.24], fl = [0.98, 0.84, 0.22];
       ico(g, 0, 0.26, 0, 0.3, 0.95, bk, R, 0.12);
@@ -60,14 +67,29 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function isGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): straw with streaks of the grass and red flecks
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(2213), img = x.createImageData(S, S), d = img.data;
-    const n1 = valueNoise2(2214, 40), n2 = valueNoise2(2215, 9), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.78 + wr(n1, i, j) * 0.16 + wr(n2, i, j) * 0.1 + (r() - 0.5) * 0.12;
-      d[o] = Math.min(255, 214 * k); d[o + 1] = Math.min(255, 196 * k); d[o + 2] = Math.min(255, 160 * k); d[o + 3] = 255; }
+  const TEXM = [0.75, 0.69, 0.56];   // (isGroundTex's mean: what the ground's vertex colours are multiplied by; the bank has no texture)
+  function isGroundTex() {   // the ground under the vertex colours (512 px = 14 m, tileable): the dry grass seen from above, tussock by tussock, each darker at its root, the bare earth here and there between them
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(2213), img = x.createImageData(S, S), d = img.data;
+    const n1 = valueNoise2(2214, 60), n2 = valueNoise2(2215, 14), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.72 + wr(n1, i, j) * 0.12 + wr(n2, i, j) * 0.14 + (r() - 0.5) * 0.1;
+      d[o] = 206 * k; d[o + 1] = 180 * k; d[o + 2] = 142 * k; d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
-    for (let k = 0; k < 900; k++) { const px = r() * S, py = r() * S, g = 150 + r() * 70; x.strokeStyle = `rgba(${g + 20},${g},${g - 50},0.35)`; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - 0.5) * 3, py - 2 - r() * 4); x.stroke(); }
-    for (let k = 0; k < 300; k++) { const px = r() * S, py = r() * S; x.fillStyle = `rgba(${150 + r() * 40},${70 + r() * 30},${40},0.3)`; x.fillRect(px, py, 1 + r() * 2, 1 + r() * 2); }
+    const tile = (px, py, m, f) => { for (const ox of px < m ? [0, S] : px > S - m ? [0, -S] : [0]) for (const oy of py < m ? [0, S] : py > S - m ? [0, -S] : [0]) f(px + ox, py + oy); };
+    x.lineWidth = 1.1;
+    for (let k = 0; k < 1500; k++) {
+      const px = r() * S, py = r() * S, R0 = 5 + r() * 8, g = 176 + r() * 54, a0 = r() * TAU, n = 9;
+      if (wr(n1, px, py) < 0.34 && r() < 0.7) continue;   // (thinner grass, the earth showing)
+      const ls = Array.from({ length: n }, (_, q) => [a0 + q / n * TAU + (r() - 0.5) * 0.5, R0 * (0.6 + r() * 0.5)]);
+      tile(px, py, 16, (u, v) => {
+        x.fillStyle = 'rgba(96,74,46,0.3)'; x.beginPath(); x.ellipse(u + 1.5, v + 1.5, R0 * 0.62, R0 * 0.5, a0, 0, TAU); x.fill();
+        ls.forEach(([a, l], q) => { x.strokeStyle = `rgba(${g + 22},${g + 2},${g - 44},${q % 2 ? 0.62 : 0.4})`; x.beginPath(); x.moveTo(u + Math.cos(a) * l * 0.2, v + Math.sin(a) * l * 0.2); x.lineTo(u + Math.cos(a) * l, v + Math.sin(a) * l); x.stroke(); });
+      });
+    }
+    for (let k = 0; k < 260; k++) { const px = r() * S, py = r() * S; x.fillStyle = `rgba(${150 + r() * 40},${84 + r() * 30},${52},0.28)`; x.fillRect(px, py, 1 + r() * 3, 1 + r() * 3); }
+    // brought to the mean above, so the vertex colours (the satellite's) stay the ground's colour
+    const im = x.getImageData(0, 0, S, S), e = im.data, sum = [0, 0, 0]; for (let k = 0; k < e.length; k += 4) for (let q = 0; q < 3; q++) sum[q] += e[k + q];
+    const kf = sum.map((v, q) => TEXM[q] * 255 * S * S / v); for (let k = 0; k < e.length; k += 4) for (let q = 0; q < 3; q++) e[k + q] = Math.min(255, e[k + q] * kf[q]);
+    x.putImageData(im, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
@@ -117,7 +139,6 @@
     const rdec = (c, t) => { c[0] *= 1 + 0.03 * t; c[1] *= 1 - 0.06 * t; c[2] *= 1 - 0.1 * t; return c; };
     { const f0 = P.colFn; P.colFn = (x, z, ny, dd, cov, o) => { f0(x, z, ny, dd < 4 ? 4 : dd, cov, o); return dd < 4 ? rdec(o, sstep(4, 0.5, dd)) : o; }; }
     const tlaC = (x, z, t) => rdec(P.colFn(x, z, 1, 9, 0, [0, 0, 0]), t);   // (the open flat ground's colour at (x, z), tinted)
-    const TEXM = [0.75, 0.69, 0.56];   // (isGroundTex's mean: what the ground's vertex colours are multiplied by; the bank has no texture)
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(isGroundTex()), vertexColors: true });
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
@@ -189,24 +210,26 @@
       else {
         const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4), h = (q) => lerp(-0.2, 0.62 - 0.08 * crH(i, side, q), vis), rd = 0.55 * crH(i, side, 76), gs = 0.5 * crH(i, side, 77);
         p = [PtF(f, o, lerp(-0.25, -0.1, vis)), PtF(f, o1, h(74)), PtF(f, o2, h(75)), PtF(f, side * (bar + 2.4 + 0.5 * crH(i, side, 78)), -0.3)];
-        c = p.map((q, n) => { const g = tlaC(q[0], q[2], n === 0 ? 0.6 + rd : n === 1 ? 0.4 + rd : n === 2 ? 0.4 + gs * 0.4 : 0.3), u = tone * (n === 3 ? 0.92 : n === 0 ? 0.97 : 1.03); return [g[0] * TEXM[0] * u, g[1] * TEXM[1] * u, g[2] * TEXM[2] * u]; });   // (the ground's colour, slightly red: the loose earth)
+        c = p.map((q, n) => { const g = tlaC(q[0], q[2], n === 0 ? 0.6 + rd : n === 1 ? 0.4 + rd : n === 2 ? 0.4 + gs * 0.4 : 0.3), u = tone * (n === 3 ? 0.92 : n === 0 ? 0.97 : 1.03); return [g[0] * u, g[1] * u, g[2] * u]; });   // (the ground's colour, slightly red: the loose earth; with the ground's texture, the grass on it: bMat)
       }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c);
+      return gr.row(p, c, p.map(q => [q[0] / 14, -q[2] / 14]));   // (the texture runs on from the ground: only bMat has it)
     };
+    const bMat = gMat.clone(); bMat.side = THREE.DoubleSide;   // (the bank: the ground's material, grown over as the plain beside it)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB();
+      const gw = new RB(), gb = new RB(true);
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
         let prev = -1, pk = -1;
         const f0 = run.z0 ? run[0] : -1e9, f1 = run.z1 ? run[run.length - 1] : 1e9, vis = (f) => sstep(0, 4, Math.min(f - f0, f1 - f) * ds);   // (the bank's end at a mouth: 4 m, one more station inside it)
         const fs = run.slice(); for (const x of [f0 + 2 / ds, f1 - 2 / ds]) if (x > run[0] && x < run[run.length - 1] && !run.includes(x)) fs.push(x); fs.sort((a, b) => a - b);
         for (const f of fs) {
           const i = fA(f) + (f >= N - 1 ? 1 : 0), k = kindAt(i);
-          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk, vis(f)), 0, 3); prev = -1; }
-          const r = wallRow(gr, f, side, k, vis(f)); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
+          if (prev >= 0 && k !== pk) { const gr = pk === 1 ? gw : gb; gr.link(prev, wallRow(gr, f, side, pk, vis(f)), 0, 3); prev = -1; }
+          const gr = k === 1 ? gw : gb, r = wallRow(gr, f, side, k, vis(f)); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
         }
       }
-      addM(gr, rMat, true);
+      if (!gw.empty) addM(gw, rMat, true);
+      if (!gb.empty) addM(gb, bMat, true);
     }
     { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kindAt(i) ? 1 : -1; out.barKind = (i) => bk[i]; }   // (Render: what stands on the barrier line at sample i: 1 the white wall at the start and the finish, -1 the low earth bank: a wall strike breaks grit off the wall only)
     if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
@@ -313,14 +336,32 @@
        gullies and on the scrub, tufts of the tall grass; the ground under the crowns turns darker (G.cov) ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
-    tMat.onBeforeCompile = (sh) => {
+    const windSh = tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
+    // the leaves: over the crowns' green a pattern of leaf clusters (0.3 and 0.1 m, fading out with the distance; in the camera's space, a Lambert material has no cameraPosition), and at a crown's outline the
+    // gaps between them, so a crown is leafy and not a smooth lump (no vertices of its own; the trunks and the dry leaves stay as they are)
+    tMat.onBeforeCompile = (sh) => { windSh(sh);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying float vLfN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+        '#ifdef USE_INSTANCING\nvec3 lfS = vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) );\nvec3 lfW = ( instanceMatrix * vec4( position, 1.0 ) ).xyz;\n' +
+        'vec3 lfV = - ( modelViewMatrix * vec4( lfW, 1.0 ) ).xyz;\nvLf = vec4( position * lfS + instanceMatrix[3].xyz * 0.37, smoothstep( 170.0, 70.0, length( lfV ) ) );\nvLfN = dot( normalize( normalMatrix * ( mat3( instanceMatrix ) * ( objectNormal / ( lfS * lfS ) ) ) ), normalize( lfV ) );\n' +
+        '#else\nvLf = vec4( 0.0 );\nvLfN = 1.0;\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying float vLfN;\n' +
+        'float lfH( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\n' +
+        'float lfQ( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( lfH( i ), lfH( i + vec3( 1, 0, 0 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 0 ) ), lfH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( lfH( i + vec3( 0, 0, 1 ) ), lfH( i + vec3( 1, 0, 1 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 1 ) ), lfH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vLf.w > 0.0 && vColor.g > vColor.r * 1.06 && vColor.g > vColor.b * 1.35 ) {\n' +
+          'float lq = lfQ( vLf.xyz * 3.4 ) * 0.55 + lfQ( vLf.xyz * 9.0 ) * 0.45;\nif ( vLfN < ( lq - 0.3 ) * 0.9 * vLf.w ) discard;\ndiffuseColor.rgb *= mix( 1.0, 0.5 + 0.8 * smoothstep( 0.2, 0.8, lq ), vLf.w );\n}');
+    };
     tMat.customProgramCacheKey = () => 'isTreeWind';
-    const TK = [new IChunks(isTreeGeo(0), tMat, 256), new IChunks(isTreeGeo(1), tMat, 256), new IChunks(isTreeGeo(2), tMat, 256), new IChunks(isTreeGeo(3), tMat, 256)];
+    const gsMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });   // (the grass: a blade is one triangle, both its faces lit as the front)
+    gsMat.onBeforeCompile = (sh) => { windSh(sh);
+      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront'); };
+    gsMat.customProgramCacheKey = () => 'isGrassWind';
+    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, 256));
+    const ggC = (x, z, k) => tlaC(x, z, 0).map((v, q) => v * TEXM[q] * k);   // (the ground's own colour as drawn at (x, z): the grass is what gives the ground its colour)
     let nTrees = 0;
     const NEAR = 60;
     // how much of the ground the crowns cover, in % (the canopy height map, its 10 m cells with crowns of 2 m and more; tools/isalo/primerjaj.py prints the
@@ -371,10 +412,11 @@
           if (kr >= 0) { if (tree) sp = hs < (kr < 0.06 ? 0.5 : 0.15) ? 0 : 1; else if (sp < 2) continue; }   // (lone fan palms on the grass, low trees in the thickets; the tufts as before)
           const bu = burnt(x, z);
           if (bu && sp === 1 && kr < 0.12) continue;   // (the fire leaves the fan palms, it takes the small trees of the open grass; where the map shows crowns, they stand)
-          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? (3 + hq * 3.5) * (1 + 0.2 * thick) : 4 + hq * 3) : 0.8 + hq * 0.7;   // (the map's crowns stand highest in the thicket)
+          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? (3 + hq * 3.5) * (1 + 0.2 * thick) : 4 + hq * 3) : 0.7 + hq * 0.5;   // (the map's crowns stand highest in the thicket)
           if (bu && sp === 2) { hgt *= 0.4; if (hs < 0.6) col[0] *= 0.5, col[1] *= 0.52, col[2] *= 0.62; else col[0] *= 0.75, col[1] *= 1.35, col[2] *= 0.95; }
           const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) * (1 + 0.45 * thick) : hgt * 1.4;   // (the crowns of the thicket close)
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 2) continue;   // (no crown over the barriers)
+          if (sp === 2) { const gc = ggC(x, z, 1); for (let q = 0; q < 3; q++) col[q] *= gc[q]; }
           plant(sp, x, z, hgt, wid, col);
         }
       }
@@ -388,31 +430,33 @@
         }
       }
     }
-    /* ---- the savanna near the road (the chase camera's ground): more clumps of the tall dry grass 4-34 m off the asphalt, and on the burnt
-       patches (the grass burnt off each dry season for the grazing, along the RN7) the black stubble with the fresh green shoots; the
-       Pachypodium by the rocks ---- */
-    let nClump = 0, nBurn = 0, nPachy = 0;
+    /* ---- the savanna near the road (the chase camera's ground): the dry grass grows everywhere (ESA WorldCover: grass on 89 % of the land within
+       500 m), from the bank itself outward, thinner with the distance from the road, in the ground's own colour; in it the scrub's low
+       bushes by the land cover; on the burnt patches (the grass burnt off each dry season for the grazing, along the RN7) the black stubble
+       with the fresh green shoots; the Pachypodium by the rocks ---- */
+    let nClump = 0, nBurn = 0, nPachy = 0, nBush = 0;
     {
-      const Lt = NRC * 32, maxC = Math.round(4200 * (opts.density || 1));
-      for (let tj = 0; tj < G.ntz && nClump < maxC; tj++) for (let ti = 0; ti < G.ntx && nClump < maxC; ti++) {
-        if (!G.on[tj * G.ntx + ti]) continue;
-        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
-        for (let zz = za; zz < za + Lt; zz += 3.5) for (let xx = xa; xx < xa + Lt; xx += 3.5) {
-          const x = xx + (crH(xx, zz, 81) - 0.5) * 3.2, z = zz + (crH(xx, zz, 82) - 0.5) * 3.2, rd = nrDist(x, z);
-          if (rd > 34) continue;
-          const bu = burnt(x, z), h1 = crH(x, z, 83);
-          if (h1 > (bu ? 0.8 : 0.2 + 0.25 * sstep(0.4, 0.8, P.n2(x, z)))) continue;
-          if (nrLC(x, z) > 2 || excluded(x, z)) continue;
-          const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4) continue;
-          const hq = crH(x, z, 84), hs = crH(x, z, 85), cv = 0.88 + crH(x, z, 86) * 0.24;
-          let col = [cv * (0.98 + hq * 0.08), cv, cv * (0.92 + hs * 0.1)], hgt = 1.0 + hq * 0.8, wid = hgt * (1.3 + hs * 0.5);
-          if (bu) { if (hs < 0.62) { col = [0.36, 0.34, 0.36]; hgt = 0.25 + hq * 0.2; } else { col = [0.7, 1.3, 0.9]; hgt = 0.3 + hq * 0.25; } wid = hgt * 2.2; nBurn++; }
-          plant(2, x, z, hgt, wid, col); nClump++;
-        }
+      const OFF = [0.25, 1.2, 2.3, 3.4, 4.8, 6.4, 8.4, 10.8, 13.6, 17, 21, 26, 32], stp = Math.max(1, Math.round(2.2 / ds)), dns = Math.min(1, opts.density || 1) * stp * ds / 2.2;
+      for (let i = 0; i < N; i += stp) for (const side of [-1, 1]) for (let b = 0; b < OFF.length; b++) for (let rep = 0; rep < (b < 3 ? 2 : 3); rep++) {
+        const bar = side > 0 ? T.br[i] : T.bl[i], hr = crH(i, b * 2 + (side > 0 ? 1 : 0), 81 + rep * 7), ha = crH(i, b * 2 + (side > 0 ? 1 : 0), 82 + rep * 7), gap = b + 1 < OFF.length ? OFF[b + 1] - OFF[b] : 6;
+        const o = bar + OFF[b] + hr * gap * 0.9, al = (ha - 0.5) * stp * ds, x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al;
+        const h1 = crH(x, z, 83), bu = burnt(x, z), pch = sstep(0.25, 0.7, P.n2(x, z)) * 0.5 + sstep(0.3, 0.7, P.n4(x, z)) * 0.5;   // (closer and thinner by turns)
+        if (h1 > (b < 3 ? 0.3 + 0.6 * pch : bu ? 0.6 : 0.3 + 0.7 * pch) * dns) continue;
+        if (excluded(x, z)) continue;
+        const lc = nrLC(x, z); if (lc > 2) continue;
+        const nn = nrNear(x, z), nd = nn.dd, ni = nn.i; if (ni < 0 || nd < (kindAt(ni) ? 4 : 0.2) || nd > 40) continue;
+        const hq = crH(x, z, 84), hs = crH(x, z, 85), cv = 0.9 + crH(x, z, 86) * 0.24;
+        if (b > 3 && !bu && hs < (lc === 2 ? 0.07 : lc === 1 ? 0.045 : 0.01)) {   // (a bush of the scrub)
+          const hb = 0.6 + hq * 0.9; TK[4].add(x, nrGround(x, z) - 0.06 * hb, z, h1 * 40, hb * (1.2 + hs), hb, [cv, cv, cv]); nrShade(x, z, hb * 0.6, 1); nBush++; continue; }
+        const near = sstep(0.5, 9, nd); let hgt = (0.42 + 0.26 * near) + hq * (0.25 + 0.3 * near), wid = hgt * (1.35 + hs * 0.5), col = ggC(x, z, cv);
+        if (hs > 0.93) col = [col[0] * 0.88, col[1] * 1.04, col[2] * 0.8];   // (one still green at the root)
+        if (bu && nd > 3) { if (hs < 0.62) { col = [0.2, 0.18, 0.17]; hgt = 0.22 + hq * 0.2; } else { col = [0.52, 0.66, 0.3]; hgt = 0.28 + hq * 0.22; } wid = hgt * 2.2; nBurn++; }
+        const y = nd < 2.6 ? Math.max(T.hy[ni] + lerp(0.5, -0.25, sstep(1.1, 2.6, nd)), nrGround(x, z)) : nrGround(x, z);   // (on the bank its crest and outer face: wallRow)
+        TK[2].add(x, y - 0.08 - 0.05 * hgt, z, h1 * 40, wid, hgt, col); nClump++;
       }
       for (const [x, z] of pachy) { if (nrDist(x, z) < 6) continue; const hq = crH(x, z, 87), hgt = 0.7 + hq * 0.8; plant(3, x, z, hgt, hgt * 0.9, [1, 1, 1]); nPachy++; }
     }
-    for (const t of TK) t.addTo(root, true);
+    TK.forEach((t, k) => t.addTo(root, k !== 2));   // (the grass casts no shadow of its own: its foot is dark)
 
     /* ---- the far land beyond the corridor (200 m cells): the golden plain and the massif's sandstone, a little lower so its edge hides under
        the near tiles ---- */
@@ -525,9 +569,9 @@
     const BT = API.chaseBt, F = BT && BT.fadeSoil ? BT.fadeSoil(root, 512) : null, svet = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
     const barva = (c, x, z, k) => { const t = tlaC(x, z, 0).map((v, q) => v * TEXM[q]), f = svet(t) / 0.64; return t.map((v, q) => v + (c[q] * f - v) * k); };
     const tla = F && { barva, add: (gH, x, z, r, c, R, lift) => F.add(gH, x, z, r, barva(c, x, z, 0.5), R, lift) };
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, tla });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, tla, bad: (x, z) => nrNear(x, z).dd > -0.2 });   // (past the barrier line the savanna above covers the ground: only the strip by the asphalt is theirs)
     if (F) F.done();
-    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, ridges: out.ridges };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, bush: nBush, ridges: out.ridges };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
   }
