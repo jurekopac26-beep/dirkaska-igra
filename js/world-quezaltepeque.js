@@ -4,9 +4,9 @@
    goes on API.rbLook; World.ext.quezaltepeque builds it with World.ext.rbring. Plan: docs/nove-proge-1-0.md, the track:
    docs/proge/quezaltepeque.md.
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl, LK.colMod): the trees of the valley (the broadleaf trees, the palms, the
-   bushes: qzTreeGeo), its grass green in the wet tropics with the dry season's yellow in patches, the old lava flow (def.sk.lava: OSM's
-   bare rock) black-brown and rough on the ground with only scrub on it, the volcano and the ranges on the horizon (def.far: Riverside's
-   rsFar), the service roads round the circuit (def.sk.svc: OpenStreetMap) with the surface OSM tags (def.sk.svs), the houses and the marshals'
+   bushes: qzTreeGeo), its grass green in the wet tropics, browner and barer where the satellite sees it so (qzSoil), the dense scrub
+   (qzScrub), the old lava flow (def.sk.lava: OSM's bare rock) broken grey-brown rock with low scrub on it (qzRock), the volcano and the
+   ranges on the horizon (def.far: Riverside's rsFar), the service roads round the circuit (def.sk.svc: OpenStreetMap) with the surface OSM tags (def.sk.svs), the houses and the marshals'
    huts by the circuit (def.sk.bld: OpenStreetMap), the flag of El Salvador among the fans' flags, blue turn numbers. Only place names on
    its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
