@@ -37,8 +37,8 @@
   // roof's front edge, 0 along its back): a roof's a glow every ROOF m; where a stand has no roof (none of its front edge's lamps within
   // ROOF_W m along it) a mast on its back every MAST m (MAST_H high, its lamp at the top facing the road, a glow round it); the road in
   // front of a stand a pool of light every POOL m (on the stand's half of it, up to REACH m from the lamps: a stand far from the track
-  // lights nothing on it); the pools long along the road and fainter than a pole's, so that they run together into a band of light. A real
-  // track's only.
+  // lights nothing on it); the pools long along the road and fainter than a pole's, so that they run together into a band of light; where
+  // stands are close together their pools must not add up to a white blot (SAME, even below; not on a frozen track, pending). A real track's only.
   // Out: { glow: [[x, y, z, size]], pool: [[i, x, z, along, across, strength]] (i: the track's sample under it), mast: [[x, y, z, h, nx, nz]] }
   const ROOF = 4, ROOF_W = 6, MAST = 15, MAST_H = 5, POOL = 16, REACH = 45;
   function stands(world, T) {
@@ -46,6 +46,7 @@
     if (!L || !L.length || !T || !real(T.def)) return out;
     const roofs = []; for (let k = 0; k + 5 < L.length; k += 6) if (L[k + 5] === 1) roofs.push(k);
     const under = (x, z, nx, nz) => roofs.some(r => { const dx = L[r] - x, dz = L[r + 2] - z; return Math.abs(dx * nz - dz * nx) < ROOF_W && Math.abs(dx * nx + dz * nz) < 60; });   // (a roof's lamp beside it along the stand: that part has a roof)
+    const one = !T.def.pending;   // (a frozen track (pending: on decision) stays as it was, its pools one on another too: not changed without an explicit request)
     let lastG = null, lastM = null, lastP = null;
     for (let k = 0; k + 5 < L.length; k += 6) {
       const x = L[k], y = L[k + 1], z = L[k + 2], nx = L[k + 3], nz = L[k + 4], roof = L[k + 5] === 1;
@@ -54,9 +55,38 @@
       if (lastP && Math.hypot(x - lastP[0], z - lastP[1]) < POOL) continue;
       const i = T.nearestIdx(x, z), dx = x - T.px[i], dz = z - T.pz[i]; if (Math.hypot(dx, dz) > REACH) continue;
       const sd = dx * T.nx[i] + dz * T.nz[i] >= 0 ? 1 : -1;   // (the stand's side of the road)
-      lastP = [x, z]; out.pool.push([i, T.px[i] + T.nx[i] * sd * T.w * 0.45, T.pz[i] + T.nz[i] * sd * T.w * 0.45, POOL * 1.8, T.w * 2.6, 0.6]);
+      const px = T.px[i] + T.nx[i] * sd * T.w * 0.45, pz = T.pz[i] + T.nz[i] * sd * T.w * 0.45; lastP = [x, z];
+      if (one && out.pool.some(q => Math.hypot(q[1] - px, q[2] - pz) < SAME)) continue;   // (another stand's pool is there already: that one lights this stretch too)
+      out.pool.push([i, px, pz, POOL * 1.8, T.w * 2.6, 0.6]);
     }
+    if (one) even(out.pool, T);
     return out;
+  }
+  // The pools are drawn added to the road (js/render.js floodlights: additive), so where stands are close together (tiers one behind
+  // another, stands end to end or round a bend, each with a row of pools of its own) the pools on top of each other add up to a white blot
+  // that hides the asphalt and its lines (the phone review 3, #1627: Batangas 588 m, Zandvoort 4236 m, three and four pools on one spot).
+  // A pool at the very place of an earlier one is left out (SAME m, stands above); here the pools that still overlap are dimmed until the
+  // light they add together is nowhere more than CAP of a single pool's middle (looked at in the middle of each pool and halfway between
+  // two whose middles lie in each other; a few rounds, each pool by its brightest such place). A pool alone, a stand's ordinary row (a pool
+  // every POOL m) and the two rows of stands on both sides of the road stay exactly as they were. Tests: tests/vecer-krogi.test.js.
+  const SAME = 4, CAP = 1.25, TEX = [[0, 1], [0.18, 0.86], [0.42, 0.46], [0.68, 0.16], [1, 0]];   // (TEX: the pools' picture, js/render.js lampTex: [radius 0..1, alpha])
+  const tex = (r) => { for (let k = 1; k < TEX.length; k++) if (r <= TEX[k][0]) return TEX[k - 1][1] + (TEX[k][1] - TEX[k - 1][1]) * (r - TEX[k - 1][0]) / (TEX[k][0] - TEX[k - 1][0]); return 0; };
+  // how much of its light the pool P (stands' pool, above: long along the road at its sample) adds at (x, z): 1 in its middle .. 0 outside
+  const share = (P, T, x, z) => { const i = P[0], dx = x - P[1], dz = z - P[2]; return tex(2 * Math.hypot((dx * T.tx[i] + dz * T.tz[i]) / P[3], (dx * T.nx[i] + dz * T.nz[i]) / P[4])); };
+  function even(pool, T) {
+    const n = pool.length; if (n < 2) return;
+    const near = pool.map((P, a) => pool.map((_, b) => b).filter(b => b !== a && Math.hypot(pool[b][1] - P[1], pool[b][2] - P[2]) < P[3] + pool[b][3]));   // (the pools that can reach it)
+    // the places looked at: each pool's middle, and halfway to every pool whose middle is in its light: [x, z, the pools looked at there, the pools lighting it]
+    const at = [];
+    pool.forEach((P, a) => { at.push([P[1], P[2], [a], near[a].concat(a)]);
+      for (const b of near[a]) if (b > a && (share(P, T, pool[b][1], pool[b][2]) > 0 || share(pool[b], T, P[1], P[2]) > 0)) at.push([(P[1] + pool[b][1]) / 2, (P[2] + pool[b][2]) / 2, [a, b], near[a].concat(a)]); });
+    const w = at.map(q => q[3].map(j => share(pool[j], T, q[0], q[1]))), top = pool.map(P => P[5] * CAP);
+    for (let round = 0; round < 4; round++) {
+      const k = pool.map(() => 1);
+      at.forEach((q, m) => { let sum = 0; q[3].forEach((j, c) => { sum += pool[j][5] * w[m][c]; }); for (const a of q[2]) if (sum > top[a]) k[a] = Math.min(k[a], top[a] / sum); });
+      let done = true; for (let a = 0; a < n; a++) if (k[a] < 0.999) { pool[a][5] *= k[a]; done = false; }
+      if (done) break;
+    }
   }
 
   // a real track's evening later than the golden hour, DUSK of the way to twilight (the dusk's light of applyTheme, K, changed): the sun

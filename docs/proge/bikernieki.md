@@ -2,18 +2,113 @@
 
 [← Vse proge](../../README.md#proge) · proga `bikernieki` (`js/tracks/bikernieki.js`, okolica `js/world-bikernieki.js` na skupnem graditelju `js/world-rbring.js`; načrt v [`docs/nove-proge-1-0.md`](../nove-proge-1-0.md), skupina N3)
 
-Dirkališče v gozdnem parku Biķernieki na vzhodnem robu Rige, med četrtmi Mežciems in Purvciems, v pravi postavitvi in pravem merilu: hitri krog (**3,65 km**, 3.654 m na naši črti), v smeri urinega kazalca, **4 krogi**, z boksi. Start in cilj sta na dolgi ciljni ravnini pred boksi. Potek je iz OpenStreetMap, višine iz višinskega modela Copernicus GLO-30 (brez krošenj dreves in stavb): ciljna ravnina leži nizko (start 6,2 m nad morjem), najnižje je ob jezeru Linezers (~1,3 km), za klancem od jezera se proga dvigne na peščene sipine (najvišje ~1,7 km, 21 m nad jezerom), s sipin se spusti po najstrmejšem delu (10,3 %, ~2,97 km). Med vožnjo se pod uro izpišejo opisna imena ovinkov (Desni pregib, Lasnica, Levi za lasnico, Vzpon skozi gozd, Desni v gozdu, Spust k jezeru, Levi ob jezeru, Klanec od jezera, Zahodni ovinek, Gozdna ravnina, Severni ovinek, Desni na klancu, Levi na vrhu, Spust, Desni pred ravnino, Levi na ravnino, Ciljna ravnina).
+Dirkališče v gozdnem parku Biķernieki na vzhodnem robu Rige, med četrtmi Mežciems in Purvciems, v pravi postavitvi in pravem merilu: hitri krog (**3,65 km**, 3.654 m na naši črti), v smeri urinega kazalca, **4 krogi**, z boksi. Start in cilj sta na dolgi ciljni ravnini pred boksi. Potek je iz OpenStreetMap, višine iz višinskega modela Copernicus GLO-30 (brez krošenj dreves in stavb): ciljna ravnina leži nizko (start 6,2 m nad morjem), najnižje je ob jezeru Linezers (~1,3 km), za klancem od jezera se proga dvigne na peščene sipine (najvišje ~1,7 km, 21 m nad jezerom), s sipin se spusti po najstrmejšem delu (10,3 %, ~2,97 km). Med vožnjo se pod uro izpišejo opisna imena ovinkov (Desni pregib, Lasnica, Levi za lasnico, Vzpon skozi gozd, Desni v gozdu, Spust k jezeru, Levi ob jezeru, Jezero Linezers, Klanec od jezera, Peščene sipine, Zahodni ovinek, Gozdna ravnina, Severni ovinek, Desni na klancu, Levi na vrhu, Spust, Desni pred ravnino, Levi na ravnino, Ciljna ravnina).
 
 - **Krog:** s ciljne ravnine skozi **desni pregib** v **lasnico** na južnem koncu (najožji polmer na naši črti 25,6 m), **levi za lasnico** in **vzpon skozi gozd**, **desni v gozdu**, **spust k jezeru** in **levi ob jezeru** (jezero Linezers na levi), **klanec od jezera** na sipine, dolgi desni **zahodni ovinek**, **gozdna ravnina**, **severni ovinek**, **desni na klancu**, **levi na vrhu**, **spust** s sipin, **desni pred ravnino** in **levi na ravnino** nazaj na ciljno ravnino. 12 ovinkov, zavitost na naši črti ~242 °/km.
 - **Cesta in boksi:** asfalt širine 11 m z rdeče-belimi robniki; v ovinkih peščeni izletni pasovi, drugod pokošena trava; ograje so večinoma več kot 3 m od roba ceste (95 % dolžine), bliže samo zid boksov (2,5 m). Boksarska steza je na levi strani ciljne ravnine (od 120 m pred črto do 240 m za njo), 13 garaž od 55 m pred črto do 65 m za njo (igralčev boks 10 m za črto), zid boksov z lovilno ograjo, startni portal s semaforjem.
 - **Okolica (do ~60 m od ceste):** borov gozd s smrekovimi sestoji in brezami (po rabi tal in višini krošenj), na odprtem pokošene trate s peščenimi zaplatami, v mokrih kotanjah visoka trava; **jezero Linezers** (OSM `natural=water`) levo ob cesti za levim ovinkom ob jezeru (najbliže ~6 m za ograjo, ~1,5 km), še pet ribnikov in jezerc v gozdu, ob bregovih in v dveh trstiščih (OSM `wetland=reedbed`) šopi trstja; stavbe ob progi iz OSM kot preproste stavbe z ravnimi strehami (beli in sivi omet, rumena opeka, siva obloga); pet tribun (MEŽCIEMS, BIĶERNIEKI, RĪGA, LATVIJA, VIDZEME), latvijske zastave na drogovih, TV stolpi, transparenti samo z imeni krajev in pokrajin (BIĶERNIEKI, RĪGA, STARTS · FINIŠS, LATVIJA, MEŽCIEMS, PURVCIEMS, LINEZERS, VIDZEME), redarji, snemalci, mehaniki in redke mirne skupine gledalcev, kot na drugih pravih progah. V gozdu srne, lisice in zajci, kupi hlodov in podrta drevesa; kmetij ni (mestni gozdni park).
-- **Obcestje (do ~165 m od ceste):** ceste iz OSM, kot tečejo in se stikajo (`js/world-bikernieki-obcestje.js`): mestna glavna ulica na jugu (2, 3 in 4 pasovi po OSM `lanes`), ulica na vzhodu (4 pasovi), asfaltna cesta brez razreda, dovozne ceste kompleksa (asfalt, privzeto; ena iz tlakovcev, svetlejša) in vozne poti parkirišč; parkirišča (OSM `amenity=parking`); avtobusno postajališče ~47 m od proge (drog s prazno tablo, klop in koš; OSM `bench=yes`, `bin=yes`, `shelter=no`). Širine (oznak širine OSM tu nima): število pasov krat širina pasu v razponu latvijskih priporočil za projektiranje cest (Latvijas Valsts ceļi 2023 po LVS 190-2: pasovi 3,0–3,75 m) in rob ob robniku na obeh straneh: glavna ulica pas 3,5 m in rob 0,5 m (8, 11,5 in 15 m), ulica na vzhodu 3,25 m in 0,5 m (14 m), cesta brez razreda 3,0 m in 0,25 m (6,5 m); brez oznake pasov po razredu (cesta brez razreda 5,5 m, dovozne ceste 3,5 m, vozne poti parkirišč 5,0 m); kjer se cesta nadaljuje v ožjo, se zoži na do 30 m. Podhodi pod progo (OSM `tunnel=yes`) niso narisani, ceste se ustavijo ob ograjah; pešpoti, kolesarska steza in gozdne poti so v `js/world-bikernieki-poti.js` (spodaj). Kamp navijačev (avtodomi in prikolice) se cestam umika. Perf: 190 klicev risanja (največ 237), 430 tisoč oglišč (največ 511 tisoč).
+- **Obcestje (do ~165 m od ceste):** ceste iz OSM, kot tečejo in se stikajo (`js/world-bikernieki-obcestje.js`): mestna glavna ulica na jugu (2, 3 in 4 pasovi po OSM `lanes`), ulica na vzhodu (4 pasovi), asfaltna cesta brez razreda, dovozne ceste kompleksa (asfalt, privzeto; ena iz tlakovcev, svetlejša) in vozne poti parkirišč; parkirišča (OSM `amenity=parking`); avtobusno postajališče ~47 m od proge (drog s prazno tablo, klop in koš; OSM `bench=yes`, `bin=yes`, `shelter=no`). Širine (oznak širine OSM tu nima): število pasov krat širina pasu v razponu latvijskih priporočil za projektiranje cest (Latvijas Valsts ceļi 2023 po LVS 190-2: pasovi 3,0–3,75 m) in rob ob robniku na obeh straneh: glavna ulica pas 3,5 m in rob 0,5 m (8, 11,5 in 15 m), ulica na vzhodu 3,25 m in 0,5 m (14 m), cesta brez razreda 3,0 m in 0,25 m (6,5 m); brez oznake pasov po razredu (cesta brez razreda 5,5 m, dovozne ceste 3,5 m, vozne poti parkirišč 5,0 m); kjer se cesta nadaljuje v ožjo, se zoži na do 30 m. Podhodi pod progo (OSM `tunnel=yes`) niso narisani, ceste se ustavijo ob ograjah; pešpoti, kolesarska steza in gozdne poti so v `js/world-bikernieki-poti.js` (spodaj). Kamp navijačev (avtodomi in prikolice) se cestam umika; narisane so samo parcele do 200 m od proge (druge s steze niso vidne, njihove celice ostanejo brez dreves). Perf: glej »Zmogljivost na telefonu«.
 - **Poti gozdnega parka (do ~62 m od proge):** steze, gozdne ceste in pešpoti iz OSM (`js/world-bikernieki-poti.js`, `tools/bikernieki/poti.py`, 8. 12. 2026; 85 odsekov, ~6,8 km): steze po tleh (`highway=path`, brez podlage ali `surface=ground`) 0,8 m, slabo vidne (`trail_visibility=bad`) 0,6 m in bledejše, gozdne ceste (`highway=track`) 2,5 m, asfaltne pešpoti in kolesarska steza 2,0 m, utrjena gozdna cesta, po kateri pozimi teče tekaška proga (`surface=compacted`, `piste:type=nordic`), 3,0 m, stopnice kot steza 1,2 m; od spajanja Realizma 15 (`js/world-realizem15-bikernieki.js`, iste poti iz OSM) ta datoteka riše samo slabo vidne steze, stopnice in opremo, ostale poti riše Realizem 15 (brez dvojnega risanja; podatki ostanejo za usmeritev klopi in debel); širine privzete (oznak širine OSM tu nima). Barva peščenih gozdnih tal (borov gozd na pesku), asfalta in utrjenega gramoza. Klopi z naslonom (10, obrnjene proti najbližji poti; tisti ob postajališču ostane obcestju), koši (6), debla čez pot (`barrier=log`, 4; dolžina ~3 m privzeta) in drog za zgibe (`fitness_station=horizontal_bar`; višina 2,2 m privzeta). Znotraj ograj nič: poti se tam prekinejo in v 20 m zbledijo. Zapornic (`barrier=gate`, brez vrste), stolpov, krmilnice in mesta za piknik ni (OSM nima oblike). Drevesa in gledalci se potem umikajo. Perf: 201 klic risanja (največ 250), 475 tisoč oglišč (največ 553 tisoč).
+- **Ograje in drobne stvari (do ~62 m od proge)** iz OSM (`js/world-bikernieki-ograje.js`, `tools/bikernieki/ograje.py`, 21. 12. 2026): žične ograje parka z odprtinami, kjer jih sekajo poti, stare dirkalne ceste in vrata (v podatkih 8,5 km, narisanih ~2 km: drugod tam že stoji ograja proge ali mreža ali pa so boksi), podporni zidovi, zidova iz gum (oboje samo za ograjo igre, gl. »Popravki po pregledu«), vrsta betonskih blokov, varovalna ograja, 11 drevoredov z brezami, svetilki, hidranta, omarici in zabojnik. Privzeto (OSM nima mer): ograja 2 m s stebrički na 3 m, zid 0,9 m, breze na 9 m in visoke 9–14 m, svetilka 7 m. Naključni gozd se sadi enako kot prej; ker pa živali (`js/world-zivali.js`) jas ne delajo ob ograjah, je nekaj jas (okrog 150 dreves) drugje. Del brez ob cesti izpusti skupno redčenje dreves. Robniki in izletni pasovi niso spremenjeni.
+- **Tribune, stavbe, daljnovod in gozd** po OSM in višini krošenj (`js/world-bikernieki-stavbe.js`, `tools/bikernieki/stavbe.py`, 23. 12. 2026): glavne tribune v treh delih in v pravi oddaljenosti (22–23,5 m od osi ceste), z belo streho čez vse sedeže, nagnjeno proti progi (OSM `roof:*`), pred njimi trava in v njej 3–4 m širok gramozni pas (OSM `landuse=grass`, `surface=gravel`; barva gramoza je privzeta), brez tlaka; nizke tribune pri desnem pred ravnino v treh delih in mala ob lasnici; 11 stavb v pravih tlorisih in višinah (prej so bile velike samo kvadri, male so manjkale); podlaga igrišča, močvirje, poseka in trije preseki; daljnovod 330 kV (10 stebrov); 4 avtobusna postajališča; višina dreves po mreži 40 m (P90 krošenj, 5–26 m). Tribuna 87–112 m levo od osi ni narisana (dlje od 60 m).
 - **Dan dirke** (`js/world-bikernieki-dan.js`, po vzoru Pikes Peaka): ob štirih zavojih (lasnica, levi ob jezeru, zahodni in severni) kovinske ograje za gledalce in po 3–6 gledalcev na sipinah, oranžni redarji ob osmih zavojih (barva privzeta); ob startu nasproti boksov rdeča gasilska cisterna in rumen rešilec (latvijske barve po virih), drugi rešilec pred lasnico; za boksi paddock s 6 šotori 3 × 3 m in kombiji ali poltovornjaki tekmovalcev, štirje stožci na vhodu; za tribunami prenosna stranišča in stojali za kolesa. Brez imen prireditev, sponzorjev in znamk. Drevesa in gledalci se umikajo. Slike možnosti: `docs/slike/bikernieki-dan-dirke/`.
 - **Dlje od ceste** (poceni za telefon): teren iz višin z gozdom in trati po rabi tal; oddaljeni griči.
 - **Sneg pozimi** (zima v igri, `js/world-sneg.js`): v Rigi se snežna odeja naredi novembra ali decembra in skopni do aprila, a je pogosto kratkotrajna, število dni s snegom pa se od zime do zime zelo razlikuje (Latvijski center za okolje, geologijo in meteorologijo, poročilo o snežni odeji 2018; satelitska študija snežne odeje v baltskih državah, EUMETRAIN). V igri je sneg na travi, tleh gozda in krošnjah borov in smrek; asfalt kroga ostane čist, nasipov pluga ni (dirkališče ni cesta, ki jo pluži zimska služba). Gozd po OpenStreetMap in ESA WorldCover 2021 (CC BY 4.0). Prej/potem s kamere za avtom: `docs/proge/sneg-bikernieki.webp`.
-- **Komentator:** vrstice ob 17 poimenovanih krajih (`names`) in lastne vrstice (`comm`): pozdrav dirke z enim krogom (`introOne`) ter pozdrav in start kronometra (`introTT`, `goTT`); samo dejstva iz tega opisa (gozdni park na vzhodu Rige, 3,65 km v smeri urinega kazalca, sipine, jezero). Dirka z več krogi ima skupni pozdrav vseh dirkališč.
+- **Komentator:** vrstice ob 19 poimenovanih krajih (`names`) in lastne vrstice (`comm`): pozdrav in start dirke (`intro`, `go`), pozdrav dirke z enim krogom (`introOne`) ter pozdrav in start kronometra (`introTT`, `goTT`); samo dejstva iz tega opisa (gozdni park na vzhodu Rige, 3,65 km v smeri urinega kazalca, sipine, jezero).
 - **Imena:** samo zemljepisna (gozdni park, četrti, mesto, pokrajina, država, jezero) in opisna. Imena dirkališča, podjetij in prireditev v igri ni.
 - **Približki:** ovinki so zglajeni (Gauss 5 m), zato je naša črta 3.654 m; višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb (±1 m), naklon je omejen na 10 % (presežek razdeljen na sosednje točke) in zglajen; gladina jezer je ocenjena (spodnja četrtina višin ob bregu, pod cesto), dno izkopano do 2 m; višine stavb so ocenjene, kjer jih OSM nima; drevesa so po rabi tal, ne po pravih legah; širine cest ob progi so ocenjene (OSM nima oznak širine; razpon pasov iz povzetka spletnega iskanja, izvirne tabele latvijskih priporočil nismo prebrali), asfalt dovoznih cest in parkirišč je privzet, talnih oznak na cestah ob progi ni, zožitve in razcepi so ocenjeni.
+- **Zmogljivost na telefonu, meritev pred optimizacijo (3. 12. 2026, `main` 7642d2a):** `tests/browser/perf.test.mjs` (844 × 390, podrobnosti nizke, sence, kamera za avtom, 6 točk kroga): povprečno **195 klicev risanja (največ 243)** in **471 tisoč oglišč (največ 563 tisoč)**. Po točkah (`tools/obremenitev.mjs`; svet / drugo = avti, nebo, učinki): 210 klicev, 526 tisoč (svet 97 / 428 tisoč); 243, 399 tisoč (87 / 263 tisoč; avti 156 klicev); 204, 501 tisoč (90 / 398 tisoč); 154, 399 tisoč (75 / 319 tisoč); 168, 427 tisoč (91 / 351 tisoč); 183, 561 tisoč (102 / 484 tisoč). Največji porabniki sveta: drevesa gozdnega parka (instancirana, s sencami; več kot polovica oglišč dlje od 60 m), ploskve tal s senčnim prehodom, zliti kosi pokrajine (stavbe, trsje) s senco, gladina jezer (12 tisoč oglišč), zastave, obcestni asfalt.
+- **Zmogljivost na telefonu, po optimizaciji (3. 12. 2026):** povprečno **196 klicev risanja (največ 236)** in **382 tisoč oglišč (največ 447 tisoč)**: oglišč 19 % manj (največ 21 % manj), klicev enako. Spremembe samo v datotekah proge: (1) kosi pokrajine 192 m namesto 256 m (`ck: 1.5`): manj oglišč zunaj pogleda in v senčnem prehodu, klicev enako (pri 128 m 355 tisoč (največ 395 tisoč) oglišč, a 202 (246) klicev); (2) parcele kampa navijačev dlje od 200 m od proge se ne rišejo (prej 220 parcel po ~480 oglišč 108–420 m od proge, s senco; kamera za avtom jih ne vidi: 13 primerjalnih slik brez razlike), njihove celice ostanejo proste, zato je gozd na istem mestu; (3) trsje ob jezerih v svojih kosih brez metanja sence (320 m kvadrati), dlje od 50 m od proge pol šopov, za 1,6-krat širših; (4) kratki prehodi obcestnih cest v kosih po 480 m. Videz: nekaj dreves in kamnov ob progi je na drugem mestu (drugačni kosi ali manj šopov trsja; kaj od tega, ni preverjeno), gostota in značaj enaka.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/bikernieki/config.json`) in `tools/bikernieki/build.py`.
 - **Test:** `tests/bikernieki.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, višine in strmine, boksi, izletne cone, okolica, jezero Linezers ob cesti, dirka v suhem in v dežju).
+
+## Dodelava (28. 11. 2026)
+Raziskava kraja z viri: [bikernieki-raziskava.md](bikernieki-raziskava.md). Dodano: dve imeni ob progi (Jezero Linezers, Peščene sipine), prelet pred startom po enem krogu (START, Lasnica, Borov gozd, Jezero Linezers, Peščene sipine, Severni ovinek, Spust s sipin, CILJ; prelet zdaj deluje tudi na krožnih progah), vrstice komentatorja (borov gozd, jezero, sipine), parkovna oprema po OSM do 60 m od proge (tri mize s klopmi na prostoru za piknik in krmilnica za ptice, oblika ocenjena; klopi, koše, hlode in drog trim steze riše `js/world-bikernieki-poti.js`). Slike: `docs/slike/dodelava/bikernieki-pred.webp`, `-po.webp`.
+
+## Drugi krog popisa (23. 12. 2026)
+
+Pregledano s kamero za avtom na vsakih 200 m in na spremenjenih mestih. Ocene 1–5; »vožnja« = cesta in rob, »ob cesti« = ograje in objekti.
+
+| Odsek (m) | Vožnja | Ob cesti | Stavbe in tribune | Rastje in tla | Opomba |
+|---|---|---|---|---|---|
+| 0–400 | 4 | 4 | 4 | 4 | hišici desno v pravem tlorisu |
+| 400–1000 | 4 | 4 | 4 | 4 | mala tribuna ob lasnici |
+| 1000–1600 | 4 | 4 | – | 4 | nižji gozd desno |
+| 1600–2200 | 4 | 4 | – | 4 | močvirje je za gozdom, s ceste se komaj vidi |
+| 2200–2900 | 4 | 4 | – | 4 | |
+| 2900–3250 | 4 | 4 | 4 | 4 | muzej in dvorana v pravih tlorisih; okna in barve niso dokazani |
+| 3250–3654 | 4 | 4 | 4 | 4 | tribune s pravo streho in odmikom |
+
+**Peska** ta ocena ne zajema: raba izletnih pasov čaka odločitev uporabnika (`d12-bikernieki-pesek`). Teren (ocena 2 v prvem popisu) ureja druga naloga (#2102).
+
+**Vprašanja (ni dokazano, zato privzeto):** natančna širina asfalta; višine zidov, ograj in svetilk; barve in okna stavb; višina treh nizkih hišic (3,2 m); barva podlage in oprema igrišča; velikost nadstreška na postajališču; širina presek (5 m); vrste dreves po odsekih.
+
+![Pred in potem: glavne tribune, stavbe](../slike/bikernieki/stavbe-pred-po.webp)
+
+![Pred in potem: tla pred pokritimi tribunami (3390, 3420, 3450 m)](../slike/bikernieki/tla-tribune-pred-po.webp)
+
+## Druga faza realizma (B390, 23. 12. 2026)
+
+Vsa proga pregledana s kamero za avtom na vsakih 100 m in primerjana z OSM in višino krošenj (Meta in WRI).
+
+- **Popravljeno:** objekt levo ob zahodnem ovinku (~1.925 m, OSM `building=roof`) je bil zaprta škatla; zdaj je odprta streha na štirih stebrih v pravem tlorisu. Ograja igre stoji dlje od ceste kot v resnici, zato streha z enim vogalom sega čez njo, stebri pa so za njo. Drevesa so ostala na istih mestih.
+- **Preverjeno, brez spremembe:** drevoredi, travniki do 62 m od proge (drevesa v njih so po večini OSM drevoredi), steze, betonski bloki in stavbe.
+
+**Nova vprašanja (ni dokazano ali čaka odločitev):**
+1. Druga odprta streha (OSM `building=roof`, 2.861–2.871 m desno, 8–15 m od osi) po OSM leži na mestu, kjer ima igra peščeno izletno cono (ograja je 24 m od osi). **Odločeno 23. 12. (kartica 328, možnost 3): narisana je, stebri imajo trk; glej »Tretja faza«.**
+2. Višina strehe (3 m), debelina in barva stebrov ter namen objekta: v OSM jih ni, privzeto.
+
+![Pred in potem: odprta streha ob zahodnem ovinku (kamera pri 1900 m)](../slike/bikernieki/streha-1900m-pred-po.webp)
+
+![Vprašanje 1: mesto druge strehe, desno v pesku (kamera pri 2845 m)](../slike/bikernieki/streha-2845m-vprasanje.webp)
+
+### Popravki po pregledu (B431, 23. 12. 2026)
+
+Ograja igre stoji ponekod dlje od ceste kot v resnici, zato del objektov iz OSM leži na površini, po kateri avti lahko peljejo. Teh delov spodnjih objektov ne rišemo, ker bi avto skoznje peljal brez trka. Trk, vožnja, os in širina ceste so nespremenjeni, drevesa in gledalci so na istih mestih.
+
+- **Odprta streha (~1.925 m levo):** vsak steber sega od svojih tal do strehe (prej so bili vsi enako visoki, tla pod njimi pa niso ravna).
+- **Hišica (2.391–2.404 m levo, OSM `building=yes`):** stala je skozi ograjo, do 5,8 m v pesku. Zdaj je na pravem mestu narisan samo del za ograjo.
+- **Zabojnik (1.536–1.540 m levo):** zdaj je narisan. Po OSM je 0,1 m za ograjo, v igri 0,5 m, da ne sega v odbojnik.
+- **Podporni zid (2.512–2.524 m desno):** narisana sta kraka za ograjo (okrog 4 m in 2 m). Srednji del, vzporeden s cesto, leži 0,3–1,1 m pred ograjo in **ni narisan**.
+- **Zid iz gum (2.414–2.444 m levo):** narisan je samo začetek za ograjo (okrog 3 m). Drugo leži do 11,6 m pred ograjo, v izletni coni, in **ni narisano**.
+
+**Najdeno, ni spremenjeno:** tudi 51 × 6 m velika stavba levo pri ~280 m (`sk.bld`, indeks 11) po podatkih sega do 6,4 m pred ograjo.
+
+![Pred in potem: hišica (kamera pri 2370 m)](../slike/bikernieki/hisica-2370m-pred-po.webp)
+
+![Pred in potem: zabojnik ob ograji, levo zgoraj (izrez, kamera pri 1505 m)](../slike/bikernieki/zabojnik-1505m-pred-po.webp)
+
+![Pred in potem: kraka podpornega zidu ob ograji (izrez, kamera pri 2490 m)](../slike/bikernieki/zid-2490m-pred-po.webp)
+
+## Strehe tribun in zobci trave (23. 12. 2026)
+
+- **Popravljeno: migotanje reber na strehah tribun** (`js/world-bikernieki.js`, `calmRoofs`). Rebra v sliki pločevine (vsakih 0,5 m, široka 5–10 cm) so bila od daleč ožja od pike in so med vožnjo drobno migotala. Zdaj preidejo v srednji ton pločevine; pri kameri za avtom izginejo tudi na bližnjih strehah, ostala bi samo čisto od blizu. Povprečno nihanje svetlosti pike med tremi zaporednimi slikami (0–255, kamera za avtom, korak 0,5 m): 3400 m 5,25 → 0,43, 3470 m 2,34 → 0,27, 3498 m 1,82 → 0,24.
+- **Popravljeno: zeleni zobci ob ograji (~3000 m levo)** (`js/world-bikernieki-obcestje.js`, `offVerge`). Asfalt parkirišča je iz celic 4 × 4 m; ob poševni ograji so bile izpuščene cele celice, zato je bil rob stopničast, ploskev pa se je sekala s skoraj enako visokim travnim robom (`js/world-rbring.js`, `rbVerge`, do 3,2 m za ograjo). Zdaj je asfalt odrezan po črti 3,3 m za ograjo: med njima je enakomeren pas trave. Drevesa, košnja, os, širina ceste in trki so nespremenjeni.
+
+**Popravek 24. 12. 2026:** umirjanje streh se po prehodu na gradnjo po rezinah ni več izvajalo (ovit je bil `World.people`, gradnja kliče `World.peopleSteps`). Zdaj je ovit `World.peopleSteps`; varuje ga `tests/browser/bikernieki-strehe.test.mjs`. Nihanje svetlosti strehe med tremi zaporednimi slikami pred → po: 3400 m 3,99 → 1,66, 3470 m 2,11 → 1,00, 3498 m 2,85 → 0,54. Slika: `docs/slike/bikernieki/strehe-tribun-3470m-pred-po.webp`.
+
+## Tretja faza: streha v izletni coni (kartica 328, 23. 12. 2026)
+
+Uporabnik je izbral možnost 3: streho narišemo v vsakem primeru, tudi pred ograjo, stebri dobijo trk.
+
+- **Narisano:** druga odprta streha (OSM `building=roof`) stoji na pravem mestu v desnem pesku, 2.860–2.868 m za štartom, 7,8–14,5 m desno od osi (rob asfalta je 5,5 m od osi, ograja 24,4 m; streha je torej 2,3 m od asfalta in 9,9 m pred ograjo). Tloris 6,4 × 10,5 m po OSM. Višina 3 m, plošča 0,2 m, stebri s polmerom 7 cm in barva so **ocena** (v OSM jih ni), enako kot pri prvi strehi.
+- **Trk:** štirje stebri so trdna ovira za vse avte (`pillars` v `js/tracks/bikernieki.js`, v jedru `Track._pillars`, isti preskus kot za sredino otoka v krožišču). Plošča strehe nima trka, avto pelje pod njo.
+- **Prva streha (~1.925 m levo) je nespremenjena:** stebri ostanejo za ograjo, brez trka.
+
+**Izmerjeno pred in po (avto v prostem teku naravnost v steber, pesek):**
+
+| Hitrost | Pred | Po |
+|---|---|---|
+| 8 m/s | pelje skozi, udarec 0 | ustavi se, udarec 6,3 m/s, škoda 11 % |
+| 15 m/s | pelje skozi, udarec 0 | ustavi se, udarec 13,6 m/s, škoda 31 % |
+| 30 m/s | pelje skozi, udarec 0 | ustavi se, udarec 28,7 m/s, škoda 73 % |
+
+Dirka 13 avtov na 2 kroga (isto seme): zmagovalec 172,642 s pred in po, zadnji 184,508 s pred in po; noben avto ne pride stebru bliže kot 7,9 m. Rob trka ob ograji, os, širina in naklon ceste so nespremenjeni; fizika vožnje nespremenjena. Avti, ki jih vodi računalnik, stebrov ne obvozijo sami (na idealni črti jih ni).
+
+Risanje: ena plošča in štirje stebri v obstoječem kosu okolice, brez novega klica risanja (pod 200 oglišč). Potreben golden: `tests/golden/proge/bikernieki.json` (svet) in `perf.json`; ni osvežen.
+
+![Pred in potem, kamera pri 2820 m](../slike/bikernieki-faza-3/streha-2820m-pred-po.webp)
+
+![Pred in potem, kamera pri 2845 m](../slike/bikernieki-faza-3/streha-2845m-pred-po.webp)
+
+![Pred in potem, kamera pri 2875 m](../slike/bikernieki-faza-3/streha-2875m-pred-po.webp)

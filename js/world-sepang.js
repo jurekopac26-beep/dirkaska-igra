@@ -7,13 +7,13 @@
    service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the buildings by the circuit (def.sk.bld:
    OpenStreetMap), the lone trees (def.sk.tr: OpenStreetMap: palms in the courtyard of the big grandstand, broadleaved trees along the
    roads), the further surroundings (def.okolica: OpenStreetMap, tools/sepang/okolica.py: spOkolica), the Malaysian flag among the fans' flags (World.flagMesh's grid and emblems), navy and gold turn numbers, sand-coloured gravel traps
-   (LK.gravel). Only place names on its boards (no names of the circuit, its people, races or sponsors).
+   in the mown grass where the map has them (LK.gravel; def.gravelStrips, runoffGrass). Only place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, RB, TAU, box, cone, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
+  const { GB, IChunks, RB, TAU, box, clamp, cone, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
   // the text boards: place names (the district, the state, the country, the towns round the circuit, the federal capital next door), the
   // grandstands' names (def.stands), the start line's (Malay), the DRS boards
   const SP_BAN = [['SEPANG', '#0b1f6b', '#fff', '#f5c400'], ['SELANGOR', '#c8102e', '#fff', '#f5c400'], ['MULA · TAMAT', '#16181c', '#fff', '#c8102e'], ['MALAYSIA', '#0b1f6b', '#f5c400', '#c8102e'],
@@ -81,26 +81,69 @@
     },
   };
 
-  // the service roads round the circuit (def.sk.svc: OSM's highway=service): plain asphalt 5 m wide on the ground, two points across at
-  // every bend of the way and every 8 m between (the terrain under it: the flat estate needs no more), 8 cm over it and drawn over it; not
+  // the height of what lies on top at a point: the terrain, or the builder's grass verge over it from the barrier to 3.2 m past it (rbVerge's last
+  // two rows, between two samples of the track; the asphalt laid on the terrain alone was under that grass)
+  function spTop(x, z) {
+    const y = nrGround(x, z), T = API.T, nn = nrNear(x, z), i = nn.i, d = nn.d, sd = nn.lat > 0 ? 1 : -1; if (i < 0) return y;   // (nrNear's result is one object, written over by the next call)
+    const N = T.px.length, bar = i => sd > 0 ? T.br[i] : T.bl[i]; if (d > bar(i) + 3.3 || d < bar(i)) return y;
+    const u = ((x - T.px[i]) * T.nz[i] - (z - T.pz[i]) * T.nx[i]) / T.ds, j = (i + (u > 0 ? 1 : N - 1)) % N;
+    const h = i => { const b = bar(i), at = (o, k) => Math.max(T.hy[i] - k, nrGround(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06); return lerp(at(b + 0.8, 0.16), at(b + 3.2, 0.4), clamp((d - b - 0.8) / 2.4, 0, 1)); };
+    return Math.max(y, lerp(h(i), h(j), clamp(Math.abs(u), 0, 1)));
+  }
+
+  // the points of a road's axis, more where the terrain between two rows comes within 3 cm of the asphalt (lift over it) or falls 12 cm more
+  // away from it: the piece halved, down to 0.75 m (a bank under a flat 8 m piece came through the road and cut it into pieces)
+  function spFit(pts, hw, lift) {
+    const at = (a, b, t, o) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return spTop(a[0] + dx * t - dz / l * o, a[1] + dz * t + dx / l * o); };
+    for (let q = 0; q + 1 < pts.length;) {
+      const a = pts[q], b = pts[q + 1]; let bad = false;
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5) for (const o of [-hw, 0, hw]) { const y0 = at(a, b, 0, o), y1 = at(a, b, 1, o); for (const t of [0.25, 0.5, 0.75]) { const e = at(a, b, t, o) - lerp(y0, y1, t); if (e > lift - 0.03 || e < -0.12) bad = true; } }
+      if (bad) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++;
+    }
+  }
+
+  // a row across a road: where the terrain between two of its points comes within 4 cm of the asphalt (a crease of the grid), both up, 20 cm at most
+  function spCrease(row) {
+    for (let j = 0; j + 1 < row.length; j++) {
+      const a = row[j], b = row[j + 1]; let e = 0; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < 1) continue;
+      for (const t of [0.25, 0.5, 0.75]) e = Math.max(e, spTop(lerp(a[0], b[0], t), lerp(a[2], b[2], t)) + 0.04 - lerp(a[1], b[1], t));
+      if (e > 0) { e = Math.min(e, 0.2); a[1] += e; b[1] += e; }
+    }
+  }
+  // the service roads round the circuit (def.sk.svc: OSM's highway=service): plain asphalt 5 m wide on the ground, three points across at
+  // every bend of the way and every 8 m between (more where the terrain bends: spFit), 8 cm over it and drawn over it; not
   // inside the barriers nor within 1 m past them (the run-offs are the builder's), the trees and the people off them (as Tuzla's; there
-  // every 4 m and three across: here the two straights side by side show most of the ~10 km of them at once, a third of the vertices)
+  // every 4 m: here the two straights side by side show most of the ~10 km of them at once). A way that crosses a run-off of the game (wider than the
+  // real one: OSM's way past 3200 m runs up to 4 m inside the barrier) runs out along the barrier (spPast, rows 2 m apart there), not cut off square in the grass
+  // a point inside the barriers moved out to 0.8 m past them (third: 1), so that a road along or across them ends at the barrier
+  function spPast(x, z) {
+    const T = API.T, nn = nrNear(x, z), i = nn.i, l = nn.lat; if (i < 0) return [x, z, 0];
+    const b = (l > 0 ? T.br[i] : T.bl[i]) + 0.8; if (nn.d >= b) return [x, z, 0];
+    const o = l > 0 ? b : -b; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 1];
+  }
+
   function spRoads({ root, tex, exclPush, CR, naCesti }, st) {
     const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rb = new RB(true), col = [0.88, 0.88, 0.9], HW = 2.5, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
-      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
+      const rob = ([x, z]) => { const nn = nrNear(x, z); return nn.i >= 0 && Math.abs(nn.dd) < 4 + HW; };   // (at a barrier)
+      for (let q = 0; q + 1 < pts.length;) { const a = pts[q], b = pts[q + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 2 && (rob(a) || rob(b))) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++; }
+      spFit(pts, HW, 0.08);
+      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null, sv = [0]; for (let q = 1; q < pts.length; q++) sv.push(sv[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
+      const naDolgo = q => { for (let j = q; j >= 0 && sv[q] - sv[j] < 8.01; j--) if (!on[j]) return false; for (let j = q; j < pts.length && sv[j] - sv[q] < 8.01; j++) if (!on[j]) return false; return true; };   // (on it for 8 m both ways: the same road; a road that only joins it goes on over it)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1 + HW) { prev = -1; continue; }
-        if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
-        exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5);
+        const nn = nrNear(x, z), near = nn.i >= 0, dd = nn.dd;
+        if (on && naDolgo(q)) { prev = -1; continue; }   // (the side road is drawn there already; 8 m over its end, no gap)
+        const nx = -dz / dl, nz = dx / dl, e = [-HW, 0, HW].map(o => spPast(x + nx * o, z + nz * o)); if (e[0][2] + e[1][2] + e[2][2] > 2) { prev = -1; continue; }   // (inside the barriers)
+        const row = e.map(([px, pz]) => [px, spTop(px, pz) + 0.08, pz]);   // (left to right in the way's direction: (nx, nz) its right)
+        spCrease(row);
+        const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
+        if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
+        exclPush(x, z, HW + 1.5); if (near && dd < 70) CR.avoid(x, z, HW + 0.5);
         if (q) st.road += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
       }
     }
@@ -116,12 +159,12 @@
   // The roads and paths one mesh, the fences one, the rest in the scenery's chunks
   function spOkolica({ root, tex, scen, exclPush, excluded, CR }, st) {
     const O = API.T.def.okolica; if (!O) return;
+    { const T = API.T; for (let d = T.def.pit[1]; d <= T.def.pit[2]; d += 4) { const p = T.pitAt(T.startS + d), i = T.idx(T.startS + d); if (p) exclPush(T.px[i] + T.nx[i] * p.o * p.sd, T.pz[i] + T.nz[i] * p.o * p.sd, 5.5); } }   // (no random tree on the pit lane or its exit road past the barrier)
     const lines = (S, f) => { for (let k = 0; S && k < S.length;) { const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2; f(p); } };
     const cut = (p, step) => { const r = []; for (let q = 0; q + 1 < p.length; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / step)); for (let t = 0; t < m; t++) r.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); } r.push(p[p.length - 1]); return r; };
     const dirAt = (p, q) => { const a = p[Math.max(0, q - 1)], b = p[Math.min(p.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
     const out = (x, z, m) => { const nn = nrNear(x, z); return nn.i < 0 || nn.dd >= m; };
-    // a point inside the barriers moved out to 0.8 m past them (third: 1), so that a road along or across them ends at the barrier
-    const past = (x, z) => { const T = API.T, nn = nrNear(x, z), i = nn.i, l = nn.lat; if (i < 0) return [x, z, 0]; const b = (l > 0 ? T.br[i] : T.bl[i]) + 0.8; if (nn.d >= b) return [x, z, 0]; const o = l > 0 ? b : -b; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 1]; };
+    const past = spPast;
     st.link = 0; st.path = 0; st.fence = 0; st.heli = 0;
     const rb = new RB(true), A = [0.8, 0.8, 0.83], E = [1.7, 1.7, 1.68], P = [1.32, 1.27, 1.16];
     // the link roads' junctions: a point on another link road's asphalt (within m of its axis) has no edge line, the rows there 1 m apart
@@ -132,12 +175,14 @@
     }));
     const cutLink = p => { const c = cut(p, 7), r = []; c.forEach((a, q) => { const b = c[q + 1]; if (b && (onOther(p, a[0], a[1], 16) || onOther(p, b[0], b[1], 16))) r.push(...cut([a, b], 1).slice(0, -1)); else r.push(a); }); return r; };
     const ribbon = (p, off, col, lift, hw, key) => {
-      const link = key === 'link', pts = link ? cutLink(p) : cut(p, 7); let prev = -1, along = 0;
+      const link = key === 'link', pts = link ? cutLink(p) : cut(p, 7); spFit(pts, hw, lift); let prev = -1, along = 0;
+      const inAt = (q, o) => { if (q < 0 || q >= pts.length) return 0; const [tx, tz] = dirAt(pts, q); return past(pts[q][0] - tz * o, pts[q][1] + tx * o)[2]; };
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], [tx, tz] = dirAt(pts, q); if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        let inn = 0; const row = off.map(o => { const e = past(x - tz * o, z + tx * o); inn += e[2]; return [e[0], nrGround(e[0], e[1]) + lift, e[1]]; });
+        let inn = 0; const row = off.map(o => { const e = past(x - tz * o, z + tx * o); inn += e[2]; return [e[0], spTop(e[0], e[1]) + lift, e[1]]; });
         if (inn === off.length || (key === 'path' && excluded(x, z))) { prev = -1; continue; }   // (a path ends at the road, the building it meets)
-        const r = rb.row(row, link ? col.map((c, j) => c === E && onOther(p, row[j][0], row[j][2], 5.6) ? A : c) : col, off.map(o => [o / 4, along / 4]));
+        spCrease(row);
+        const r = rb.row(row, link ? col.map((c, j) => c === E && (inAt(q - 1, off[j]) || inAt(q, off[j]) || inAt(q + 1, off[j]) || onOther(p, row[j][0], row[j][2], 5.6)) ? A : c) : col, off.map(o => [o / 4, along / 4]));   // (inAt: no edge line where the road ends at the barrier, nor in the rows beside it: a white wedge)
         if (prev >= 0) { rb.link(prev, r, 0, off.length - 1); st[key] += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]); }
         prev = r;
       }
@@ -171,7 +216,7 @@
       for (const [ax, az, bx, bz, r2] of way) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ex = x - ax - dx * t, ez = z - az - dz * t; if (ex * ex + ez * ez < r2) return true; }
       for (let k = 0; k + 5 < B.length; k += 6) { const dx = x - B[k], dz = z - B[k + 1], a = B[k + 4] * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); if (Math.abs(dx * c + dz * n) < B[k + 2] / 2 + 0.3 && Math.abs(dz * c - dx * n) < B[k + 3] / 2 + 0.3) return true; }
       const nn = nrNear(x, z); if (nn.i < 0) return false; const d0 = (((nn.i * T.ds - T.startS) % T.len) + T.len) % T.len;
-      for (const [a, b, sd, rows] of T.def.stands) for (const d of [d0, d0 - T.len]) if (nn.lat * sd > 0 && d > a - 6 && d < b + 6 && nn.dd < (rows > 10 ? 45 : 25)) return true;
+      for (const [a, b, sd, rows, , , , , front] of T.def.stands) for (const d of [d0, d0 - T.len]) if (nn.lat * sd > 0 && d > a - 6 && d < b + 6 && nn.dd < (front ? front + 25 : rows > 10 ? 45 : 25)) return true;
       return false;
     };
     lines(O.fence, p => {
@@ -310,8 +355,8 @@
       }
       return false;
     };
-    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40)));
-      for (let d = d0 + 20; d < d1 - 10; d += Math.max(60, (d1 - d0) / 2)) row(d, side, n, [26, 32, 40, 50]); }
+    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40))), exs = sd[8] ? [0, 12, 24, 36].map(e => sd[8] + e) : [26, 32, 40, 50];   // (a stand set back from the barrier: behind its rear edge)
+      for (let d = d0 + 20; d < d1 - 10; d += Math.max(60, (d1 - d0) / 2)) row(d, side, n, exs); }
 
     /* ---- the banks: small groups of fans on the grass (two to six, a few sitting), their umbrellas up, a run of crowd fences between them
        and the barrier, a canopy behind them now and then, one of the staff at the fence's end ---- */
@@ -366,7 +411,7 @@
   // cone, as big as fits behind the barrier there
   function spStandRoofs(o, st) {
     const { scen, exclPush, CR } = o, T = API.T, def = T.def, sk = def.sk || {}, RC = [0.93, 0.94, 0.95], RU = [0.62, 0.64, 0.68], RE = [0.85, 0.86, 0.88], COL = [0.86, 0.87, 0.9];
-    const big = (def.stands || []).filter(q => q[4] && q[3] >= 12), L = T.len, dOf = (s) => { let d = s - T.startS; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
+    const big = (def.stands || []).filter(q => q[4] && (q[3] >= 12 || q[8])), L = T.len, dOf = (s) => { let d = s - T.startS; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
     st.roofs = 0;
     for (const line0 of sk.gs || []) {
       const P = [], line = [];
@@ -377,7 +422,7 @@
         const x = line[k], z = line[k + 1], i = T.nearestIdx(x, z), s = i * T.ds, d = dOf(s);
         const sd = big.find(q => { const a = q[0], b = q[1]; return (d >= a - 2 && d <= b + 2) || (d + L >= a - 2 && d + L <= b + 2) || (d - L >= a - 2 && d - L <= b + 2); });
         if (!sd) { P.push(null); continue; }
-        const rows = sd[3], f0 = T.bl[i] + 2.6, oF = f0 + rows * 0.95 + 0.55, [fx, fz] = API.atSf(s, -oF), [gx, gz] = API.atSf(s, -f0);
+        const rows = sd[3], f0 = Math.max(T.bl[i] + 2.6, sd[8] || 0), oF = f0 + rows * 0.95 + 0.55, [fx, fz] = API.atSf(s, -oF), [gx, gz] = API.atSf(s, -f0);
         const top = nrGround(gx, gz) + 0.1 + 0.55 + (rows - 1) * 0.6 + 1.2 + 3.1 - 0.4, dep = Math.hypot(x - fx, z - fz);
         P.push({ x, z, fx, fz, yF: top, yR: top - 0.05 * dep, i });
       }
@@ -538,8 +583,8 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
-      pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps; no farms among the estates)
-      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
+      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.42, 0.44, 0.47], end: [0.9, 0.88, 0.84], barn: [0.55, 0.45, 0.35], barnRoof: [0.42, 0.44, 0.47], barnEnd: [0.52, 0.42, 0.32] },

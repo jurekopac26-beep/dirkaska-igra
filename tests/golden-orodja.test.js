@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { preveri, odmrznitev } = require('../tools/golden-seznam.js');
+const { preveri, odmrznitev, NE_GOLDEN } = require('../tools/golden-seznam.js');
 const { DELOV, razdeli, pripravi, zdruzi } = require('../tools/golden-deli.js');
 
 let bad = 0;
@@ -75,6 +75,10 @@ try {
     primer('izjema iz samih presledkov ne velja', vec('js/core.js'), 'aaa', { ok: false, skupne: 1 }, '  ');
     primer('meni, dokumenti in testi ne vplivajo', () => { vec('js/menu.js')(); put('docs/a.md', 'a'); put('tests/a.test.js', 'a'); put('tools/a.js', 'a'); }, 'aaa', { ok: true });
     primer('js/newmap.js (perf.json ga meri): skupna koda', () => put('js/newmap.js', '1\n'), 'aaa', { ok: false, skupne: 1 });
+    primer('  deli novega zemljevida (js/nv*.js): skupna koda', () => { put('js/nvbake.js', '1\n'); put('js/nvpark.js', '1\n'); }, 'aaa', { ok: false, skupne: 2 });
+    primer('  deli novega zemljevida s praznim seznamom: v redu', () => put('js/nvbake.js', '1\n'), '', { ok: true });
+    const deliNZ = (fs.readFileSync(path.join(KOREN, 'index.html'), 'utf8').match(/data-lazy="(newmap|nv[a-z]+)" href="[^"?]+/g) || []).map(s => s.split('href="')[1]);   // (pravi index.html: tudi prihodnji deli)
+    check('  noben del novega zemljevida iz index.html ni v NE_GOLDEN', deliNZ.length > 10 && !deliNZ.some(f => NE_GOLDEN.test(f)), deliNZ.filter(f => NE_GOLDEN.test(f)).join() || `${deliNZ.length} datotek`);
     primer('»trki« na seznamu ni proga: spremenjena proga še vedno manjka', vec('js/tracks/ccc.js'), 'trki', { ok: false, manjkajo: 'ccc' });
     primer('  brez spremenjenih prog zadošča »trki«', () => put('docs/a.md', 'a'), 'trki', { ok: true });
     primer('testna proga nima referenc', () => { vec('js/tracks/ttt.js')(); vec('js/world-kamp.js')(); }, 'aaa', { ok: true });
@@ -174,7 +178,8 @@ try {
     check('  posebni vnosi perf po enkrat, gneca-<id> in spa101 pri svoji progi', ['jezero', 'newmap', 'spa101', 'gneca-spa', 'gneca-nring', 'gneca-killar'].every(k => vsiPerf(V).filter(x => x === k).length === 1)
       && V.deli.every(d => ['spa101', 'gneca-spa'].every(k => d.perf.split(',').includes(k) === d.proge.split(',').includes('spa'))));
     check('  deli enako dolgi (razlika do 10 %)', Math.max(...min) <= Math.min(...min) * 1.1, min.join());
-    const ukaz = (...a) => spawnSync('node', ['tools/golden-deli.js', ...a], { cwd: KOREN, encoding: 'utf8' }), u = ukaz('razdeli', ''), n1 = ukaz('razdeli', 'nitake');
+    const { PROGE: _, ...okolje } = process.env;   // (načrt za to igro so vse prave proge, tudi kadar kratki krog s PROGE omeji ta test: tests/lib/sim.js)
+    const ukaz = (...a) => spawnSync('node', ['tools/golden-deli.js', ...a], { cwd: KOREN, encoding: 'utf8', env: okolje }), u = ukaz('razdeli', ''), n1 = ukaz('razdeli', 'nitake');
     check('  ukazna vrstica: načrt za to igro v eni vrstici, neznana proga izhod 1, brez ukaza 2', u.status === 0 && u.stdout.trim().split('\n').length === 1 && JSON.parse(u.stdout).deli.length === DELOV
       && n1.status === 1 && !n1.stdout && /nitake/.test(n1.stderr) && ukaz().status === 2, u.stderr);
     check('deli: ena in dve progi en del, ponovljena šteje enkrat', razdeli(prave, ['spa']).deli.length === 1 && razdeli(prave, ['spa', 'hakone']).deli.length === 1 && razdeli(prave, ['spa', 'spa']).deli[0].proge === 'spa');

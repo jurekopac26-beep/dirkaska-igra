@@ -6,8 +6,9 @@
    the grass picture taken out where the land is not green, a pale gravel plain with darker and lighter patches and pebbles near the camera,
    the drifts of sand warmer; luGround), the watered lawns and gardens by the buildings and the roads (def.lc: OpenStreetMap), the date
    palms in rows along the roads and in the gardens (def.sk.tr: OpenStreetMap), the shade trees, the garden shrubs and the desert's grey
-   scrub (luTreeGeo), the service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the buildings by the
-   circuit (def.sk.bld: OpenStreetMap), the paddock building behind the garages (def.sk.pitb) with its glass front, the Qatari flag among
+   scrub (luTreeGeo), the service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground at their class's width
+   (def.sk.svk), the buildings by the circuit (def.sk.bld: OpenStreetMap; those of no rectangle by their outline, def.sk.bldo), the low
+   flat roofs on posts over the footprints OSM draws as sculptures (def.sk.nad), the paddock building behind the garages (def.sk.pitb) with its glass front, the Qatari flag among
    the fans' flags (World.flagMesh's serrated band, look.serr), maroon turn numbers, the flat horizon with the towers of the new town by the
    sea (def.far: Riverside's rsFar). Only place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
@@ -15,7 +16,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, RB, TAU, box, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
+  const { GB, IChunks, RB, TAU, box, clamp, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
   // the text boards: place names (the town, the country, its capital, the municipality round the circuit, the towns of the coast and the
   // inland), the grandstands' names (def.stands), the start line's, the DRS boards
   const LU_BAN = [['LUSAIL', '#8a1538', '#fff', '#fff'], ['QATAR', '#8a1538', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#8a1538'], ['DOHA', '#2b2d33', '#fff', '#8a1538'],
@@ -48,7 +49,7 @@
       }
       if (!far) ico(g, 0, top - 0.01, 0, 0.05, 0.6, [0.4, 0.33, 0.22], R, 0.2);   // (the crown's heart, the old leaf bases)
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.05, 0.4, far ? 3 : 5, [0.42, 0.36, 0.29], null, 0.04);
+      cyl(g, 0, -0.02, 0, 0.05, 0.55, far ? 3 : 5, [0.42, 0.36, 0.29], null, 0.04);   // (up into the crown, whose underside is at ~0.43)
       ico(g, 0, 0.62, 0, 0.46, 0.42, [0.37, 0.42, 0.24], R, far ? 0.14 : 0.24);
       if (!far) { nrLump(g, 0.26, 0.64, 0.12, 0.26, 0.5, [0.4, 0.45, 0.26], R, 0.2); nrLump(g, -0.22, 0.66, -0.16, 0.24, 0.5, [0.34, 0.39, 0.22], R, 0.2); }
     } else if (kind === 2) {
@@ -113,16 +114,49 @@
     m.needsUpdate = true;
   }
 
-  // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, 8 cm
+  // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt on the ground, 3.5 m wide
+  // for a service road and 5.5 m for an unclassified one, its tar a little darker (def.sk.svk, 1 a way), 8 cm
   // over it and drawn over it; the way walked every 8 m, but two points across only at every bend and the points either side of it (its row
   // turned half way), at either end of a stretch and where the ground between would part from the straight line by more than 2 cm (the flat
-  // desert: most of the 8 m points are not needed); not inside the barriers nor within 4 m past them (the run-offs are the builder's), the
-  // trees and the people off them (at every 8 m point)
+  // desert: most of the 8 m points are not needed). A road that OSM takes over the lap runs up to the barrier on either side and ends
+  // along it, LU_GATE m short (the user's choice; nothing within the barriers, no underpass: OSM has them, their depth is not known): by
+  // the barrier walked every metre and laid over the lap's verge there (luTop). The trees and the people off them (at every 8 m point)
+  const LU_GATE = 0.35;
+  const luTop = (x, z) => {   // the ground as drawn: the terrain, or the lap's verge (rbVerge, to 3.2 m past the barrier) where that is higher
+    const g = nrGround(x, z), n = nrNear(x, z); if (n.i < 0 || n.dd > 3.2) return g;
+    const d = Math.abs(n.lat), v = API.rbVerge(n.i, n.lat > 0 ? 1 : -1); let k = 1; while (k < v.length - 1 && d > v[k][0]) k++;
+    const a = v[k - 1], b = v[k]; return Math.max(g, API.T.hy[n.i] + lerp(a[1], b[1], clamp((d - a[0]) / (b[0] - a[0] || 1), 0, 1)));
+  };
+  const LU_SVC_HW = [1.75, 2.75];   // (half the width of a service road and of an unclassified one)
   function luRoads({ root, tex, exclPush, CR }, st) {
-    const S = (API.T.def.sk || {}).svc || [], rb = new RB(true), col = [0.86, 0.85, 0.85], HW = 2.5;
+    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[0.86, 0.85, 0.85], [0.8, 0.79, 0.8]], HWS = LU_SVC_HW;
+    let col = COL[0], HW = HWS[0];
     const rowAt = (q, pts, al) => {   // (left to right in the way's direction: (nx, nz) its right)
-      const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
-      return { row: [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; }), al };
+      const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], la = Math.hypot(x - a[0], z - a[1]) || 1, lb = Math.hypot(b[0] - x, b[1] - z) || 1, even = Math.abs(la - lb) < 2, dx = even ? b[0] - a[0] : (x - a[0]) / la + (b[0] - x) / lb, dz = even ? b[1] - a[1] : (z - a[1]) / la + (b[1] - z) / lb, dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+      return { row: [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, luTop(px, pz) + 0.08, pz]; }), al };
+    };
+    const off = (x, z) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= LU_GATE; }, clear = (R) => R.row.every(e => off(e[0], e[2])) && off((R.row[0][0] + R.row[1][0]) / 2, (R.row[0][2] + R.row[1][2]) / 2);
+    // a row with one edge within the barrier: that edge at the barrier, if over 1.2 m of the road is left past it (it runs on along the barrier, narrower)
+    const byBar = (R) => {
+      const [a, b] = R.row, ia = off(a[0], a[2]), ib = off(b[0], b[2]); if (ia === ib) return R;
+      const A = ia ? a : b, B = ia ? b : a; let lo = 0, hi = 1;
+      for (let k = 0; k < 8; k++) { const t = (lo + hi) / 2; if (off(lerp(A[0], B[0], t), lerp(A[2], B[2], t))) lo = t; else hi = t; }
+      if (lo * HW * 2 < 1.2) return R;
+      const x = lerp(A[0], B[0], lo), z = lerp(A[2], B[2], lo), C = [x, luTop(x, z) + 0.08, z]; return { row: ia ? [a, C] : [C, b], al: R.al, cut: true };
+    };
+    // the end of a stretch at the barrier: from its last whole row (at q0) either edge on by itself (way dir) to the barrier, so that the road ends along it, not across
+    const tail = (rows, q0, dir) => {
+      const out = [], end = [null, null]; let cur = rows[q0];
+      for (let q = q0 + dir, s = 0; s < 9 && (!end[0] || !end[1]); q += dir, s++) {
+        const nx = rows[q]; if (!nx || Math.abs(nx.al - rows[q0].al) > 9) break;
+        const row = [0, 1].map(e => {
+          if (end[e]) return end[e];
+          const A = cur.row[e], B = nx.row[e]; if (off(B[0], B[2])) return B;
+          let lo = 0, hi = 1; for (let k = 0; k < 8; k++) { const t = (lo + hi) / 2; if (off(lerp(A[0], B[0], t), lerp(A[2], B[2], t))) lo = t; else hi = t; }
+          const x = lerp(A[0], B[0], lo), z = lerp(A[2], B[2], lo); return end[e] = [x, luTop(x, z) + 0.08, z]; });
+        out.push({ R: { row, al: nx.al }, bend: true }); cur = { row };
+      }
+      return out;
     };
     const emit = (run) => {   // a stretch of points off the barriers: its rows, the straight ones between bends thinned
       let prev = -1;
@@ -139,20 +173,31 @@
         put(run[j].R); i = j;
       }
     };
-    for (let k = 0; k < S.length;) {
-      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+    for (let k = 0, w = 0; k < S.length; w++) {
+      const n = S[k], p = [], cl = K[w] ? 1 : 0; col = COL[cl]; HW = HWS[cl]; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = [], bend = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) { pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); bend.push(t === 0); } }
       pts.push(p[n - 1]); bend.push(true);
-      let along = 0, run = [];
+      for (let q = pts.length - 2; q >= 0; q--) {   // (by the barrier every metre)
+        const [ax, az] = pts[q], [bx, bz] = pts[q + 1], L = Math.hypot(bx - ax, bz - az); let by = false;
+        for (let t = 0; t <= 4 && !by; t++) { const nn = nrNear(lerp(ax, bx, t / 4), lerp(az, bz, t / 4)); by = nn.i >= 0 && nn.dd < 4 + HW; }
+        if (by && L > 1.5) { const m = Math.ceil(L), add = []; for (let t = 1; t < m; t++) add.push([lerp(ax, bx, t / m), lerp(az, bz, t / m), 1]); pts.splice(q + 1, 0, ...add); bend.splice(q + 1, 0, ...add.map(() => false)); }
+      }
+      let along = 0, run = [], from = 0; const rows = [];
+      for (let q = 0; q < pts.length; q++) { if (q) along += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]); rows.push(byBar(rowAt(q, pts, along))); }
+      const done = (to) => {   // the stretch from..to of whole rows, with its ends at the barrier; none under 40 m between two barriers (a piece that leads nowhere), nor a stub under 2 m
+        const c0 = from > 0, c1 = to < pts.length - 1, L = run.length ? rows[to].al - rows[from].al : 0;
+        if (run.length && L >= (c0 && c1 ? 40 : c0 || c1 ? 2 : 0)) emit([...(c0 ? tail(rows, from, -1).reverse() : []), ...run, ...(c1 ? tail(rows, to, 1) : [])]);
+        run = [];
+      };
       for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q];
-        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { if (run.length) emit(run); run = []; continue; }
-        run.push({ R: rowAt(q, pts, along), bend: bend[q] || !!bend[q - 1] || !!bend[q + 1] });
-        exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5);
+        const [x, z, fine] = pts[q];
+        if (!clear(rows[q])) { done(q - 1); continue; }
+        if (!run.length) from = q;
+        run.push({ R: rows[q], bend: bend[q] || !!bend[q - 1] || !!bend[q + 1] || [q - 1, q, q + 1].some(e => rows[e] && rows[e].cut) });
+        if (!fine || q % 4 === 0) { exclPush(x, z, HW + 1.5); const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         if (q) st.road += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
       }
-      if (run.length) emit(run);
+      done(pts.length - 1);
     }
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
@@ -228,17 +273,72 @@
     st.buildings++;
   }
 
+  // the buildings OSM draws as no rectangle (def.sk.bldo: [height, n, x, z, ...]: an L, wings round a court) by their own outline: its walls
+  // straight up from the lowest ground under it, a flat roof over it (the outline cut into triangles), bands of windows on the walls long
+  // enough for them (the taller ones), as the boxes'; the ground kept clear along its walls
+  function luOutlines({ scen, exclPush, CR }, st, fac, R, WALL, ROOF, GLASS) {
+    const B = (API.T.def.sk || {}).bldo || [];
+    for (let k = 0; k < B.length;) {
+      const h = B[k], n = B[k + 1], P = []; for (let q = 0; q < n; q++) P.push([B[k + 2 + q * 2], B[k + 3 + q * 2]]); k += 2 + n * 2;
+      let y = 1e9, cx = 0, cz = 0, ar = 0;
+      for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n]; y = Math.min(y, nrGround(ax, az)); cx += ax / n; cz += az / n; ar += ax * bz - bx * az; }
+      const sg = ar > 0 ? 1 : -1, g = scen.get(cx, cz), wall = WALL[Math.floor(R() * 3)], roof = ROOF[Math.floor(R() * 2)], gl = GLASS[Math.floor(R() * 2)], y0 = y - 0.4, y1 = y + h;
+      for (let q = 0; q < n; q++) {   // (the inside of each wall: 1 m from its middle towards the outline's inside, by the outline's turning)
+        const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, mx = (ax + bx) / 2, mz = (az + bz) / 2;
+        const ix = mx - uz * sg, iz = mz + ux * sg;
+        g.quadO([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], wall, [ix, (y0 + y1) / 2, iz]);
+        if (h >= 5) luBand(fac, mx + uz * sg * 0.03, mz - ux * sg * 0.03, ux, uz, l / 2 - 2.5, y + 0.9, y1 - 1, ix, iz, gl);
+        for (let t = 0; t <= l; t += 12) { exclPush(ax + ux * t, az + uz * t, 3); CR.avoid(ax + ux * t, az + uz * t, 2); }
+      }
+      const tri = THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), []);
+      for (const [a, b, c] of tri) g.triO([P[a][0], y1, P[a][1]], [P[b][0], y1, P[b][1]], [P[c][0], y1, P[c][1]], roof, [cx, y1 - 1, cz]);
+      st.buildings++;
+    }
+  }
+
+  // the footprints OSM draws as sculptures (def.sk.nad: [height, n, x, z, ...], no form nor height there): each a low, thin, pale flat roof
+  // over its footprint (its top, its shaded underside, its edge) on slender posts 1.2 m in from the edge, some 9 m apart, none on a service
+  // road that runs under it (def.sk.svc: the post moved on along the edge to the road's side); the ground under it kept clear of the trees
+  // and the crowd
+  function luCanopies({ scen, exclPush, CR }, st) {
+    const sk = API.T.def.sk || {}, B = sk.nad || [], S = sk.svc || [], K = sk.svk || [], TOP = [0.9, 0.88, 0.83], EDGE = [0.94, 0.93, 0.9], UND = [0.58, 0.56, 0.52], POST = [0.82, 0.81, 0.78];
+    const onRoad = (x, z) => {   // (on a service road's asphalt or within 0.5 m of it)
+      for (let k = 0, w = 0; k < S.length; k += 1 + S[k] * 2, w++) for (let q = 0, hw = LU_SVC_HW[K[w] ? 1 : 0] + 0.5; q + 1 < S[k]; q++) {
+        const ax = S[k + 1 + q * 2], az = S[k + 2 + q * 2], dx = S[k + 3 + q * 2] - ax, dz = S[k + 4 + q * 2] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < hw) return true;
+      }
+      return false;
+    };
+    for (let k = 0; k < B.length;) {
+      const h = B[k], n = B[k + 1], P = []; for (let q = 0; q < n; q++) P.push([B[k + 2 + q * 2], B[k + 3 + q * 2]]); k += 2 + n * 2;
+      let y = 1e9, cx = 0, cz = 0, ar = 0;
+      for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n]; y = Math.min(y, nrGround(ax, az)); cx += ax / n; cz += az / n; ar += ax * bz - bx * az; }
+      const sg = ar > 0 ? 1 : -1, g = scen.get(cx, cz), y1 = y + h, y0 = y1 - 0.45; let acc = 9;
+      for (let q = 0; q < n; q++) {
+        const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, ix = -uz * sg, iz = ux * sg;   // (ix, iz: towards the outline's inside)
+        g.quadO([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], EDGE, [(ax + bx) / 2 + ix, (y0 + y1) / 2, (az + bz) / 2 + iz]);
+        for (let t = 1.2; t < l; t += 1) { if (acc >= 9 && l - t > 0.8) { const x = ax + ux * t + ix * 1.2, z = az + uz * t + iz * 1.2; if (!onRoad(x, z)) { const gy = nrGround(x, z); cyl(g, x, gy - 0.2, z, 0.14, y0 - gy + 0.2, 6, POST); acc = 0; } } acc += 1; }
+        acc += Math.min(1.2, l);
+      }
+      const tri = THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), []);
+      for (const [a, b, c] of tri) for (const [yy, col, iy] of [[y1, TOP, y1 - 1], [y0, UND, y0 + 1]]) g.triO([P[a][0], yy, P[a][1]], [P[b][0], yy, P[b][1]], [P[c][0], yy, P[c][1]], col, [cx, iy, cz]);
+      const inP = (x, z) => { let r = false; for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) r = !r; } return r; };
+      for (let x = Math.min(...P.map(p => p[0])) + 2; x < Math.max(...P.map(p => p[0])); x += 5) for (let z = Math.min(...P.map(p => p[1])) + 2; z < Math.max(...P.map(p => p[1])); z += 5) if (inP(x, z)) { exclPush(x, z, 4.5); CR.avoid(x, z, 4.5); }
+      st.canopies++;
+    }
+  }
+
   // the horizon (def.far, Riverside's rsFar): the flat desert in its pale haze, the new town's towers by the sea to the east greyer and bluer
   const luFarCol = (h, d) => {
     const c = h < 22 ? [0.72, 0.64, 0.5] : h < 50 ? [0.64, 0.61, 0.56] : [0.56, 0.59, 0.64], f = (1 - Math.exp(-d / 9000)) * 0.9;
     return c.map((v, k) => lerp(v, [0.88, 0.84, 0.78][k], f));
   };
 
-  // LK.extra: the service roads, the paddock building, the buildings by the circuit (OSM outlines as boxes: white, sand and stone-coloured
-  // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the palms and the lone
+  // LK.extra: the service roads, the paddock building, the buildings by the circuit (OSM outlines as boxes, those of no rectangle by their own outline: white, sand and stone-coloured
+  // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the low roofs over OSM's sculptures (luCanopies), the palms and the lone
   // trees, the horizon; before the crowds and the builder's trees, which keep clear of them. The glass of all of them one draw
   function luExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, trees: 0, far: 0 }, fac = new GB(true);
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
     luRoads(o, st);
     luPaddock(o, st, fac);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
@@ -252,6 +352,8 @@
       }
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    luOutlines(o, st, fac, R, WALL, ROOF, GLASS);
+    luCanopies(o, st);
     if (!fac.empty) { const m = new THREE.Mesh(fac.geometry(), new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true })); m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail glass fronts'; root.add(m); }
     luLoneTrees(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, luFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
@@ -263,7 +365,7 @@
       pitBox: [-290, 100, 1], mow: 0.25,   // (the pit building on the right of the main straight; the green verges by the track artificial, no mowing stripes to speak of; no farms in the desert)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
       flags: { stand: [{ qa: 0.8, tm: 0.2 }, { qa: 0.7, tm: 0.2, rb: 0.1 }], ga: { qa: 0.75, tm: 0.25 }, camp: { qa: 0.85, tm: 0.15 }, pole: 'qa', podium: 'qa' },
-      vid: [], poles: [-280, 115, -1], runoff: ['LUSAIL', 'QATAR', 'DOHA'], straight: [-560, -320, -1],
+      vid: [], poles: [-280, 115, -1], runoff: ['LUSAIL', 'QATAR', 'DOHA'], gbEase: 12, kerbMin: 8, straight: [-560, -320, -1],
       farm: { wall: [0.93, 0.9, 0.82], roof: [0.8, 0.79, 0.76], end: [0.9, 0.86, 0.78], barn: [0.7, 0.62, 0.5], barnRoof: [0.62, 0.63, 0.64], barnEnd: [0.66, 0.58, 0.46] },
       tvSkip: [2, 4, 7, 12], recov: [0, 5, 9], photo: [0, 5, 9, 15], jets: [[0.54, 0.08, 0.22], [0.96, 0.96, 0.95], [0.54, 0.08, 0.22]],   // (TV towers at the big corners, not at the kinks nor at the second parts of the double corners)
       colMod: (P) => (x, z, c, dd) => {   // the coastal desert: a pale grey-beige gravel plain in broad patches, the drifts of sand warmer and lighter, the car parks and the town grey; the watered lawns a fresh, even green

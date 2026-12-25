@@ -7,11 +7,10 @@
      yellow plates on a grey pole; blank, no text); the bus stops (shelter=no, departures_board=timetable: a pole, its plate and the
      timetable, blank). Not the milestone of km 55: the map has it set in a wall it does not map.
    - Izoard: the stone walls in the hairpins under the col (two retaining walls holding the road up: barrier=retaining_wall, their low side
-     away from the road by the ways' direction; one free-standing wall, barrier=wall: its height is not mapped, 1 m), the picnic tables and
-     the benches of wood (backrest=no), the cyclists' rack at the col (bicycle_parking=saddle_holder: a bar on two posts), the notice board,
-     the guideposts (wooden posts, light plates, blank), the steel mast (man_made=mast, height=9; no antennas mapped: a plain pole).
+     away from the road by the ways' direction; one free-standing wall, barrier=wall: its height is not mapped, 1 m). The picnic tables, the
+     benches, the rack, the board, the guideposts and the mast of the map are drawn by js/world-izoard-obcestje.js.
    Not drawn: what the passes already have (the houses, the parking places, the obelisk), the gates and the culverts (no side roads or
-   streams in the game). Placed along the road (the station from the track's first point, the side, the gap from the OSM road's own edge,
+   streams in the game; Izoard's culvert at ~150 m, way 837665593, ends under the game's wider verge). Placed along the road (the station from the track's first point, the side, the gap from the OSM road's own edge,
    counted beyond the game's barrier line: the game's road is wider than the real one), so they keep to the verge the game draws; the
    railway by the map's coordinates, pushed out to 2.5 m beyond the barrier line where it runs by the road. Nothing on the passes' own
    houses and level plots, nothing within 0.3 m of a barrier line (the other leg of a hairpin).
@@ -38,25 +37,17 @@
     },
     izoard: {
       walls: [   // [station, gap] every ~2 m along the way
-        { ret: 1, side: 1, p: [4300.4, 1.2, 4302.1, 1.65, 4304.0, 2.05, 4306.1, 2.41, 4308.2, 2.78, 4310.2, 2.87, 4311.9, 2.95, 4313.7, 2.9, 4315.3, 2.94,
-          4316.6, 2.79, 4318.7, 2.82, 4319.5, 2.77, 4321.5, 2.82, 4322.4, 2.75, 4323.2, 2.83, 4325.0, 2.69, 4325.6, 2.76, 4327.2, 2.74, 4327.8, 2.96,
-          4329.4, 2.85, 4330.0, 3.03, 4330.6, 2.97, 4332.3, 3.18, 4334.2, 3.17] },   // (way 587253384, barrier=retaining_wall)
-        { ret: 0, side: 1, p: [4338.9, 3.02, 4339.0, 2.95, 4340.5, 3.06, 4341.0, 2.88, 4342.7, 2.93, 4343.4, 2.81, 4345.2, 2.79, 4346.1, 2.75, 4347.4, 2.79,
-          4348.9, 2.81, 4350.8, 2.91, 4352.6, 3.06, 4354.7, 2.82, 4356.9, 2.86, 4358.9, 2.67, 4360.9, 2.48, 4362.7, 2.28, 4364.4, 2.1, 4366.2, 1.57,
-          4368.0, 1.41, 4370.1, 1.61, 4372.2, 1.61, 4374.4, 1.55, 4376.7, 1.36, 4379.2, 1.17, 4381.4, 1.02] },   // (way 1446932418, barrier=wall)
-        { ret: 1, side: 1, p: [4894.0, 2.01, 4896.2, 2.1, 4898.2, 2.18, 4900.2, 2.27, 4902.1, 2.39, 4903.8, 2.61, 4905.4, 2.82, 4906.9, 2.93, 4908.8, 3.15,
-          4909.6, 3.01, 4911.2, 2.88, 4912.3, 2.89, 4913.1, 2.74, 4915.5, 2.25, 4916.2, 2.16, 4917.1, 2.16, 4919.2, 2.02, 4920.3, 2.18, 4921.2, 1.96,
-          4923.1, 1.98, 4924.2, 1.93, 4925.4, 2.22] },   // (way 587253382, barrier=retaining_wall)
+        { ret: 1, side: 1, p: [4273.3, 1.2, 4275.0, 1.65, 4276.9, 2.05, 4279.0, 2.41, 4281.1, 2.78, 4283.1, 2.87, 4284.8, 2.95, 4286.6, 2.9, 4288.2, 2.94,
+          4289.5, 2.79, 4291.6, 2.82, 4292.4, 2.77, 4294.4, 2.82, 4295.3, 2.75, 4296.1, 2.83, 4297.9, 2.69, 4298.5, 2.76, 4300.1, 2.74, 4300.7, 2.96,
+          4302.3, 2.85, 4302.9, 3.03, 4303.5, 2.97, 4305.2, 3.18, 4307.1, 3.17] },   // (way 587253384, barrier=retaining_wall)
+        { ret: 0, side: 1, p: [4311.8, 3.02, 4311.9, 2.95, 4313.4, 3.06, 4313.9, 2.88, 4315.6, 2.93, 4316.3, 2.81, 4318.1, 2.79, 4319.0, 2.75, 4320.3, 2.79,
+          4321.8, 2.81, 4323.7, 2.91, 4325.5, 3.06, 4327.6, 2.82, 4329.8, 2.86, 4331.8, 2.67, 4333.8, 2.48, 4335.6, 2.28, 4337.3, 2.1, 4339.1, 1.57,
+          4340.9, 1.41, 4343.0, 1.61, 4345.1, 1.61, 4347.3, 1.55, 4349.6, 1.36, 4352.1, 1.17, 4354.3, 1.02] },   // (way 1446932418, barrier=wall)
+        { ret: 1, side: 1, p: [4866.9, 2.01, 4869.1, 2.1, 4871.1, 2.18, 4873.1, 2.27, 4875.0, 2.39, 4876.7, 2.61, 4878.3, 2.82, 4879.8, 2.93, 4881.7, 3.15,
+          4882.5, 3.01, 4884.1, 2.88, 4885.2, 2.89, 4886.0, 2.74, 4888.4, 2.25, 4889.1, 2.16, 4890.0, 2.16, 4892.1, 2.02, 4893.2, 2.18, 4894.1, 1.96,
+          4896.0, 1.98, 4897.1, 1.93, 4898.3, 2.22] },   // (way 587253382, barrier=retaining_wall)
       ],
-      pts: [
-        ['table', 308.6, 1, 0.75], ['table', 314.1, 1, 0.3],   // (nodes 5135009084, 5135009083: leisure=picnic_table, material=wood)
-        ['post', 3401.1, -1, 8.96, 'fr'],   // (node 4567183933, information=guidepost)
-        ['mast', 3953.6, 1, 48.79, 9],   // (node 9953436362, man_made=mast, height=9)
-        ['bench', 4936.9, 1, 41.65], ['bench', 5159.2, 1, 11.06],   // (nodes 13898763907, 13898731598: amenity=bench, backrest=no, material=wood)
-        ['post', 5096.3, -1, 37.72, 'fr'],   // (node 12143630607, information=guidepost)
-        ['rack', 5101.8, 1, 4.23],   // (node 13898761510, bicycle_parking=saddle_holder)
-        ['post', 5126.5, 1, 8.92, 'fr'], ['board', 5126.6, 1, 10.59],   // (nodes 11212859690, information=guidepost; 12326896488, board_type=notice)
-      ],
+      // (the map's tables, benches, guideposts, rack, board and mast: js/world-izoard-obcestje.js, by the map's coordinates; here they stood twice)
     },
   };
   // [half the depth across the road, the room kept round it, half the length along it]
@@ -133,6 +124,7 @@
         const yi = caGround(q.xi, q.zi), yo = caGround(q.xo, q.zo);
         q.top = W.ret ? Math.max(yi, q.y - 0.15) + 0.3 : Math.max(yi, yo) + 1.0;
         q.bi = Math.min(yi, q.top - 0.3) - 0.3; q.bo = Math.min(yo, q.top - 0.3) - 0.3;
+        if (W.ret && (q.top - yo > 4 || q.top - yi > 2)) q.ok = false;   // (over the bank down to the next leg the pass's own wall, at most 4 m high, holds the road up: this one would stand free in the air)
       }
       const joined = k => k >= 0 && k < S.length - 1 && S[k].ok && S[k + 1].ok && S[k + 1].s - S[k].s < 3.2;
       for (let k = 0; k < S.length - 1; k++) {

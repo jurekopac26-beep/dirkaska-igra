@@ -86,7 +86,16 @@
   function zvPad(pad0) {
     const T = API.T, NRN = API.NRN, pd = T.def.pit, sd = pd && pd[0] < 0 ? -1 : 1;
     return (x, z, h) => {   // (NRN: the nearest road sample of the point being built, its offset and its distance past the barriers: js/world.js nrH)
-      h = pad0(x, z, h);
+      const h0 = h; h = pad0(x, z, h);
+      // the banked corners (def.bank): the pit complex's level ground (the builder's pad, 11.5-125 m right of the straight) reaches the left
+      // behind the paddock (790-828 m), and there it stood up to 1.3 m over the inner half of the tilted road and its kerb. By a banked
+      // stretch the road's own ground wins: inside the barriers as World built it (under the banked surface), behind them back to the level
+      // ground over 16 m; only ever lower (the outside of the bank keeps the paddock's level). Drawn ground only: the cars ride Track's surface
+      // ... and where the bank twists in and out (22 + 6 m each end) the 8 m ground mesh can't follow the twisted road: it showed through the
+      // kerb's outer edge at the second banking's entry (3650-3654 m, 0.14 m). The ground inside the barriers a little lower there
+      if (T.bank && NRN.i >= 0) { const i = NRN.i, N = T.N, bk = T.bank[i], dd = NRN.dd;
+        if (bk > 0 && h > h0 && dd < 16) h = lerp(h, lerp(h0, h, sstep(0, 16, dd)), sstep(0, 0.03, bk));
+        if (dd < 3) { const tw = Math.abs(T.bank[(i + 1) % N] - T.bank[(i + N - 1) % N]) / (2 * T.ds); if (tw > 0) h -= Math.min(0.35, 24 * tw) * sstep(3, 1, dd); } }
       if (pd && NRN.i >= 0) {
         const s = NRN.i * T.ds, p = T.pitAt(s), q = NRN.lat * sd;
         if (p && q > 0) { const f = sstep(p.o + 14, p.o + 4, q); if (f > 0) h = lerp(h, T.elevAt(API.wrapS(s)).y - 0.14, f); }
@@ -246,18 +255,91 @@
 
   // LK.extra: the ponds, the dunes' grass and bushes, the buildings by the circuit (OSM outlines as boxes: red-brown brick, white render, grey
   // cladding on the big halls; dark tiles, orange pantiles, flat grey roofs); before the crowds and the trees, which keep clear of them
+  /* ---- the user's answers on the cards (#1627, 23. 12. 2026), the look only: the driving, the barriers' line and the surface under the
+     wheels stay Core's ----
+     def.mown (js/tracks/zandvoort.js, the same strips are grass to the tyres: Core's Track.surface): the builder's sand run-offs that no source has as gravel (OSM has no gravel, sand or run-off outline there): mown grass in
+       stripes along the track over the builder's sand, from the kerb (or the edge) to just before the barrier: [from m, to m, side];
+     ZV_PITWALL: the concrete wall of the pits with its mesh fence carried on along the inside of the first corner (OSM: the wall to
+       388 m), on the barrier's own line (Core's T.br as it is: the rail that stands there is inside it), where the builder has a rail. */
+  const ZV_PITWALL = [255, 388, 1];
+  function zvCards({ root, tex, scen, out }, st) {
+    const T = API.T, N = T.N, ds = T.ds, w = T.w, bankY = T.bank && API.nrBankY ? API.nrBankY : () => 0;
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + bankY(i, o), T.pz[i] + T.nz[i] * o];
+    const kerb = (i, side) => !!T.kerbLR[side > 0 ? 1 : 0][i];   // (def.kerbs: where the map has them, as the builder)
+    // the mown grass: 3 m bands, light and dark in turn (the verge's own colours and picture), 1.7 cm over the builder's sand
+    const g = new GB(true), VG = [0.9, 0.99, 0.86], MOW = 0.7, VD = [VG[0] * (1 - 0.22 * MOW), VG[1] * (1 - 0.15 * MOW), VG[2] * (1 - 0.18 * MOW)], Y = 0.045, FADE = 8, uv = (p) => [p[0] / 14, -p[2] / 14];
+    for (const [a, b, side] of T.def.mown || []) {
+      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, gm = T.trI && T.gmown ? T.gmown[side > 0 ? 1 : 0] : null;
+      let i0 = Math.round(a / ds), i1 = Math.round(b / ds); if (gm) { while (gm[(i0 - 1 + N) % N]) i0--; while (gm[(i1 + 1) % N]) i1++; }   // (def.traps: over the whole strip as Core has it)
+      const cut = !gm && !!flag[(i0 - 1 + N) % N];   // (cut: the sand goes on before it, the grass comes in aslant over FADE samples; with def.traps the sand ends on its own outline)
+      const edge = (k) => { const i = ((k % N) + N) % N, f = flag[i] ? 1 : 0, inn = w + (kerb(i, side) ? T.curbW : 0.05), o = inn + 0.1 + (bar[i] - 0.7 - inn - 0.1) * f + 0.06 * f;
+        return [cut ? o + (inn - o) * clamp((k - i0) / FADE, 0, 1) : inn, o, i]; };
+      for (let k = i0; k < i1; k++) {
+        const [nA, oA, i] = edge(k), [nB, oB, j] = edge(k + 1); if (!flag[i] && !flag[j]) continue;
+        for (let m = 0; m < 9; m++) {
+          const e0 = m ? w + 1.2 + m * 3 : 0, e1 = m < 8 ? w + 1.2 + (m + 1) * 3 : 99, a0 = clamp(e0, nA, oA), a1 = clamp(e1, nA, oA), b0 = clamp(e0, nB, oB), b1 = clamp(e1, nB, oB);
+          if (a1 - a0 < 0.01 && b1 - b0 < 0.01) continue;
+          const c = m % 2 ? VD : VG, P = [Pt(i, side * a0, Y), Pt(i, side * a1, Y), Pt(j, side * b1, Y), Pt(j, side * b0, Y)];
+          g.quadUp(P[0], P[1], P[2], P[3], [c, c, c, c], P.map(uv)); st.mown++;
+        }
+      }
+    }
+    if (!g.empty) { const gt = API.nrGrassTex ? API.nrGrassTex(tex.grass.anisotropy) : tex.grass; if (gt !== tex.grass && out.ownTex) out.ownTex.push(gt);   // (the verge's own grass picture: the builder's is its own, not handed on)
+      const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: gt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      m.name = 'zv-mown'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+    // the pits' wall carried on: a concrete wall round the rail (its face 6 cm behind the barrier's line), the mesh fence on posts behind it
+    const [wa, wb, ws] = ZV_PITWALL, bar = ws > 0 ? T.br : T.bl, bk0 = out.barKind, on = new Uint8Array(N), fg = new GB(true);
+    const CONC = [0.76, 0.76, 0.74], CONCD = [0.62, 0.62, 0.6], TOP = [0.88, 0.88, 0.86], H = 1.1, F0 = 0.06, F1 = 0.5;
+    if (bk0) for (let k = Math.round(wa / ds); k <= Math.round(wb / ds); k++) { const i = ((k % N) + N) % N; if (bk0(i, ws) === 0) on[i] = 1; }
+    let acc = 0;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N; if (!on[i]) continue;
+      if (!on[(i - 1 + N) % N] || !on[j]) {   // an end: closed
+        const e = (f, y) => Pt(i, ws * (bar[i] + f), y), n = on[j] ? j : (i - 1 + N) % N;
+        scen.get(T.px[i], T.pz[i]).quadO(e(F0, -0.4), e(F1, -0.4), e(F1, H), e(F0, H), CONCD, Pt(n, ws * (bar[n] + 0.28), 0.3)); }
+      if (!on[j]) continue;
+      const o = (ii, e) => ws * (bar[ii] + e), ins = Pt(i, o(i, 0.28), 0.3), gb = scen.get(ins[0], ins[2]);
+      gb.quadO(Pt(i, o(i, F0), -0.4), Pt(j, o(j, F0), -0.4), Pt(j, o(j, F0), H), Pt(i, o(i, F0), H), CONC, ins);   // the face to the road
+      gb.quadO(Pt(i, o(i, F1), -0.4), Pt(j, o(j, F1), -0.4), Pt(j, o(j, F1), H), Pt(i, o(i, F1), H), CONCD, ins);   // its back
+      gb.quadO(Pt(i, o(i, F0), H), Pt(j, o(j, F0), H), Pt(j, o(j, F1), H), Pt(i, o(i, F1), H), TOP, ins);   // its top
+      const Q = (ii, y) => Pt(ii, o(ii, 0.55), y), u0 = acc / 2.5, u1 = (acc + ds) / 2.5, fi = Q(i, 1); fi[0] += T.nx[i] * ws * 3; fi[2] += T.nz[i] * ws * 3;
+      fg.quadO(Q(i, 1.0), Q(j, 1.0), Q(j, 4.2), Q(i, 4.2), [1, 1, 1], fi, [[u0, 0], [u1, 0], [u1, 1.3], [u0, 1.3]]);
+      if (i % 3 === 0 || !on[(i - 1 + N) % N]) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, 4.45, 0.1, T.hd[i], [0.6, 0.61, 0.64]); }
+      acc += ds; st.pitWall += ds;
+    }
+    if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }));
+      m.name = 'zv-pitwall-fence'; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+    if (bk0 && st.pitWall) out.barKind = (i, side) => (side === ws && on[i] ? 1 : bk0(i, side));   // (Render: a knock breaks grit off it as off a concrete wall)
+    st.pitWall = Math.round(st.pitWall);
+  }
+
   function zvExtra(o) {
-    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0 };
+    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
     zvPonds(o, st, tu);
     zvDunes(o, st, tu);
     tu.addTo(root, false);
+    zvCards(o, st);   // (before the bins are made anew: the wall's parts are in them)
     zvRebin(o.scen);
     const b6 = sk.bld || [], WALL = [[0.56, 0.28, 0.2], [0.92, 0.91, 0.87], [0.48, 0.24, 0.18], [0.72, 0.73, 0.74]], ROOF = [[0.18, 0.18, 0.2], [0.62, 0.3, 0.16], [0.36, 0.37, 0.4]];
     for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      let [x, z, L, W, deg, h] = b6.slice(k, k + 6);
+      const rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      // the marshals' huts (OSM, under 40 m2) stand behind the fence: where the game's barrier runs wider than the real fence (the hut on the
+      // barrier's line at 1038 and 2244 m, in the gravel at 2018 m), the hut steps back along the road's normal till it is clear of the barrier
+      if (L * W < 40) {
+        const T = API.T, q = nrNear(x, z), i = q.i;
+        if (i >= 0) {
+          const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], sd = lat < 0 ? -1 : 1, B = sd < 0 ? T.bl : T.br;
+          let bar = 0; for (let d = -3; d <= 3; d++) bar = Math.max(bar, B[(i + d + T.N) % T.N]);
+          const half = (Math.abs(L * (c * T.nx[i] + s * T.nz[i])) + Math.abs(W * (c * T.nz[i] - s * T.nx[i]))) / 2, back = bar + half + 0.8 - Math.abs(lat);
+          if (back > 0 && back < 20) { x += T.nx[i] * sd * back; z += T.nz[i] * sd * back; st.hutsBack++; }
+        }
+      }
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 2 : Math.floor(R() * 2)];
+      if (!h) continue;   // (a house the data leaves out: height 0; after the colours: the other houses keep theirs)
+      if ((API.T.def.stavbe || []).some(B => World.ext.zandvoortStavbe && World.ext.zandvoortStavbe.inside(B, x, z))) continue;   // (on its real outline: js/world-zandvoort-stavbe.js; after the colours: the other houses keep theirs)
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -265,9 +347,10 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, noVid: true,
+    zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, tyresMap: true, noVid: true,
+      gantryPit: true, postMv: { 2720: [0, 4], 3080: [-12, 4], 3440: [-56, 4] },   // (the finish gantry's leg on the pit wall; three marshals' huts clear behind the barrier, off its bend at 3080 m, out of the pond and off the service road at 3440 m)
       pitBox: [0, 186, 1], mow: 0.7,   // (the pit building on the right of the straight; fainter mowing stripes)
-      woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2,   // (ck: chunks twice as big: from the dunes much of the circuit is in view)
+      woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: from the dunes much of the circuit is in view)
       flags: { stand: [{ nl: 0.45, or: 0.45, tm: 0.1 }, { nl: 0.5, or: 0.3, tm: 0.1, rb: 0.1 }], ga: { nl: 0.4, or: 0.5, tm: 0.1 }, camp: { nl: 0.5, or: 0.5 }, pole: 'nl', podium: 'nl' },   // (FL.nl, FL.or: the builder's own)
       vid: [], poles: [-100, 100, -1], runoff: ['ZANDVOORT', 'NOORD-HOLLAND', 'NEDERLAND'], straight: [-150, 120, -1],
       farm: { wall: [0.56, 0.28, 0.2], roof: [0.2, 0.2, 0.22], end: [0.54, 0.27, 0.19], barn: [0.3, 0.3, 0.3], barnRoof: [0.62, 0.3, 0.16], barnEnd: [0.29, 0.29, 0.29] },   // a brick house under dark tiles, a dark barn under orange pantiles
@@ -300,5 +383,10 @@
       } },
   });
   World.keep('NR', 'zandvoort');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.zandvoort = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.zandvoort = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    const out = World.ext.rbring(scene, tex, opts);
+    // the three jets before the start fly 48 m up, over the chase camera's frame: their shadows ran over the pit entry (~4100 m) with nothing to be seen above them
+    if (out && out.air) for (const m of out.air.jets) m.castShadow = false;
+    return out;
+  };
 })();

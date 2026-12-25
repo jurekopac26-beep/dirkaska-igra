@@ -119,7 +119,7 @@ try {
     await press(5); const rb = await now(); await press(4); const lb = await now();
     await press(12); const up = await page.evaluate(() => { const f = document.querySelector('.pad-focus'); return f ? f.dataset.act || f.dataset.v || f.dataset.col || f.textContent.trim() : ''; });
     T.check('gamepad: Start shows the car screen with the highlight on "Naprej"; Y the next category (Tovornjaki → Električni → Posebni), X the one before; RB the next car, LB back; up leaves "Naprej"',
-      f0.screen === 'car' && f0.focus === 'to-track' && y1.sel === 'elektricni' && y1.id === 'jezek' && y2.sel === 'posebni' && x1.sel === 'elektricni' && rb.id === 'vidra' && lb.id === 'jezek' && up && up !== 'to-track',
+      f0.screen === 'car' && f0.focus === 'to-track' && y1.sel === 'elektricni' && y1.id === 'jezek' && y2.sel === 'posebni' && x1.sel === 'elektricni' && rb.id === 'mrozdirka' && lb.id === 'jezek' && up && up !== 'to-track',
       JSON.stringify({ f0, y1: y1.id, y2: y2.id, x1: x1.id, rb: rb.id, lb: lb.id, up }));
 
     // 4. one order everywhere: the rule's, every car in turn on the arrows (forwards and back), the strip a slice of it
@@ -188,7 +188,7 @@ try {
       L.cats.t === 8 && L.cats.b === 42 && L.strip.t === 48 && L.strip.b === 92 && L.cats.l === 10 && L.cats.r === L.vw - 10 && L.strip.l === 10 && L.strip.r === L.vw - 10, JSON.stringify({ cats: L.cats, strip: L.strip }));
     T.check('390×844: nothing off the screen, the rows clear of the panel and the arrows, the panel as it was, the chosen chips in view (Dirkalni, TIGER GT)',
       !L.overflow && !overlap(L.cats, L.panel) && !overlap(L.strip, L.panel) && L.arrows.every(a => a.t >= L.strip.b && !overlap(a, L.cats)) && L.panelIds && L.next.b <= L.vh && L.catSel === 'dirkalni' && L.catIn && L.carIn &&
-      L.stripIds.join() === 'mravlja,kozorog,strelica,tornado,bizon,orel,tiger,lm,formula' && /^Dirkalni · 7\/9$/.test(L.cat),
+      L.stripIds.join() === 'mravlja,kozorog,strelica,srsen,tornado,hudournik,bizon,orel,tiger,lm,formula' && /^Dirkalni · 9\/11$/.test(L.cat),
       JSON.stringify({ panel: L.panel, arrows: L.arrows, catSel: L.catSel, catIn: L.catIn, carIn: L.carIn, strip: L.stripIds, cat: L.cat }));
     T.check('390×844: the car is the garage\'s button (over its place, under the strip, over the panel), its hint under it', garOk(L), JSON.stringify({ gar: L.gar, mid: L.mid, hint: L.hint, panel: L.panel, on: L.garOn }));
     // a short phone (360×640): the same rows, the arrows still below the strip, Naprej on the screen
@@ -199,7 +199,7 @@ try {
       JSON.stringify({ cats: S6.cats, strip: S6.strip, arrows: S6.arrows, panel: S6.panel, next: S6.next }));
     T.check('360×640: the car\'s tap there too, clear of the panel', garOk(S6), JSON.stringify({ gar: S6.gar, mid: S6.mid, hint: S6.hint, panel: S6.panel, on: S6.garOn }));
     await resize(page, 390, 844);
-    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices by class
+    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices the garage's, the same for every class
     const car = await page.evaluate(async () => {
       const g = window.__game;
       g.onAction('to-career'); g.onAction('career-toggle'); await window.__settled('career');
@@ -220,8 +220,8 @@ try {
       JSON.stringify(car.kids.slice(0, 8)));
     T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
-    T.check('the career\'s upgrade prices by class: the LEV S as before (4.000 coins, all three levels 23.000 coins), the MRAVLJA (5.000 coins) no cheaper than it (×1), the TITAN ×2 (8.000 coins; its real price over 100.000), ŠKORPIJON H ×2 (8.000 coins; all three levels 46.000 coins)',
-      /4\.000/.test(car.levs[1]) && /23\.000/.test(car.levs[3]) && /8\.000/.test(car.titan[1]) && /4\.000/.test(car.mravlja[1]) && /23\.000/.test(car.mravlja[3]) && /8\.000/.test(car.skorpijon[1]) && /46\.000/.test(car.skorpijon[3]),
+    T.check('the career\'s upgrade prices the garage\'s (B488), the same for every class: the LEV S, the MRAVLJA, the TITAN and the ŠKORPIJON H 580 coins for the engine\'s first level, 3.070 coins for its third',
+      [car.levs, car.titan, car.mravlja, car.skorpijon].every(c => /^Stopnja 1580\s/.test(c[1]) && /^Dirkalni3\.070\s/.test(c[3])),
       JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
     T.check('no page errors (390×844)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
@@ -269,7 +269,7 @@ try {
     T.check('the title demo: one category\'s vehicle picked, the AI in its field (a big vehicle\'s: its own cars and its fill\'s)', demo.ok && !!demo.cat, JSON.stringify(demo));
     // a record and a lap ghost of the retired model (stored by an older build): the LEV S's (its name on the boards, the ghost drawn as it)
     await page.evaluate(() => {
-      localStorage.setItem('tdgp-records', JSON.stringify({ tracks: { 'pikes@cs': { bestTime: 250.5, board: [{ name: 'Ana', car: 'STARO IME', carId: 'p206', time: 250.5, splits: [], date: 1700000000000, upg: {} }] } } }));
+      localStorage.setItem('tdgp-records', JSON.stringify({ tracks: { 'pikes2@cs': { bestTime: 250.5, board: [{ name: 'Ana', car: 'STARO IME', carId: 'p206', time: 250.5, splits: [], date: 1700000000000, upg: {} }] } } }));
       localStorage.setItem('tdgp-ghost-jezero@cs', JSON.stringify({ v: 1, dt: 0.1, n: 3, t: 61.5, car: 'p206', color: 0xd81f2a, stripe: true, lap: 1, q0: [0, 0, 0], d: btoa(String.fromCharCode(...new Uint8Array(3 * 7 * 2))) }));
     });
     await load(JSON.stringify({ carV: 3, carId: 'kaze', car: 0, sound: 0, comm: 0, quali: 0, track: 'pikes', mode: 'tt' }));   // (Pikes Peak's time trial: its board)
@@ -322,11 +322,13 @@ try {
     // (Orodje za napake · Zadnji posnetki: a lap left once its recording has 2 s, js/napake.js RRP.min, asks first whether to keep it: Ne.
     // The 3 s simulated here end about there, so it asks or not by how long the frames after it took)
     const qb = await page.evaluate(async () => { const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)); g.pause(); g.sim(3, true); g.race.player.dmg = 0.99; g.resume(); for (let i = 0; i < 6; i++) await raf();
-      const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire'), o = { show: el.classList.contains('show'), title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent };
+      const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire'), P0 = g.race.player, drive = { show: el.classList.contains('show'), v: +P0.speed.toFixed(1) };
+      for (let i = 0; i < 8; i++) { P0.vx = P0.vz = 0; await raf(); }   // (»Samo videz«: the banner only once the car stands)
+      const o = { drive, show: el.classList.contains('show'), title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent };
       b.click(); const no = document.querySelector('#nk-vpr [data-v="ne"]'); if (no) no.click(); await raf();
       return Object.assign(o, { ask: !!no, quali: g.race.quali, dmg: g.race.player.dmg, back: Math.round(-g.race.player.dist), run: g.race.opts.qualiBack, banner: el.classList.contains('show') }); });
-    T.check('qualifying: a destroyed car gets "VOZILO UNIČENO" with "Ponovi krog", which drives the lap again (a new car on the run-up)',
-      qb.show && qb.title === 'VOZILO UNIČENO' && qb.btn === 'Ponovi krog' && qb.quali && qb.dmg === 0 && qb.back > 0.8 * qb.run && !qb.banner, JSON.stringify(qb));
+    T.check('qualifying, damage "Samo videz": a destroyed car still driving gets no banner; once it stands "VOZILO UNIČENO" with "Ponovi krog", which drives the lap again (a new car on the run-up)',
+      !qb.drive.show && qb.drive.v > 3 && qb.show && qb.title === 'VOZILO UNIČENO' && qb.btn === 'Ponovi krog' && qb.quali && qb.dmg === 0 && qb.back > 0.8 * qb.run && !qb.banner, JSON.stringify(qb));
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 300 && g.phase !== 'done'; i++) g.sim(1, true); g.resume(); });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 120000 });
     const qr = await page.evaluate(() => [...document.querySelectorAll('#res-table tbody tr')].map(r => r.children[2].textContent));
@@ -364,8 +366,8 @@ try {
       Core.detachPart(P, 'doorL'); g.sim(0.5, true);
       const near = r.cars.filter(c => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
       Core.detachPart(near[0], 'wheelFR'); g.sim(0.5, true);
-      near[1].dmg = 0.99; g.sim(0.5, true);   // (a total wreck: on fire at once, Render.burning; a hub's sparks need frames drawn, fire.test.mjs)
       r.retire(near[2]); g.sim(0.5, true);
+      near[1].dmg = 0.99; r.retire(near[1]); near[1].wreck.stop = true; near[1].vx = near[1].vz = 0; g.sim(0.5, true);   // (a total wreck, out and parked: on fire, Render.burning, never while it drives; its retirement's line rests, cool('rivalWreck'))
       return { names: near.slice(0, 3).map(c => c.name), d: near.slice(0, 3).map(c => Math.round(Math.hypot(c.x - P.x, c.z - P.z))) };
     });
     const k1 = await said();
@@ -401,13 +403,14 @@ try {
     const st0 = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(9, true); return g.stats; });
     const w = await page.evaluate(async () => {
       const g = window.__game, r = g.race, P = r.player; window.__said.length = 0;
+      if (P.wreck) P.wreck.rule = null;   // (since 24. 12. 2026 the 11 older cars are under the wheel rule too: taken off here, the screen of a race without it, a time trial's)
       Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await new Promise(q => requestAnimationFrame(q));
       const el = document.getElementById('h-wreck'), b = document.getElementById('btn-retire');
       return { car: P.m.id, show: el.classList.contains('show') && getComputedStyle(el).display !== 'none', title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent,
         rule: !!(P.wreck && P.wreck.rule), said: window.__said.map(s => s.k) };
     });
-    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck and the fire said',
-      w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && w.said.includes('fireMe'), JSON.stringify(w));
+    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck said, no fire while it still drives',
+      w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && !w.said.includes('fireMe'), JSON.stringify(w));
     const p0 = await page.evaluate(() => { window.__game.pause(); const b = document.getElementById('pause-retire'); const v = !b.classList.contains('off'); window.__game.resume(); return v; });
     // the pause over it (a phone 667×375 on its side: the banner's Odstopi sat right under the pause's "Ponovi dirko", which took the tap):
     // no banner seen through the pause; back in the race it is there again
@@ -456,10 +459,10 @@ try {
     await resize(page, 844, 390);
     // every new pool of the commentator has its lines, the names filled in
     const pools = await page.evaluate(() => { Comm.setEnabled(true); Comm.setSpeech(true); const out = {};
-      for (const k of ['wheelLost', 'threeWheels', 'wreck', 'fireMe', 'retired', 'rivalWheel', 'rivalWreck', 'fire']) { const it = Comm.say(k, { a: 'M. Kovač', wheel: 'front left wheel' }, 9); out[k] = it ? it.text : null; }
+      for (const k of ['wheelLost', 'threeWheels', 'wreck', 'fireMe', 'retired', 'rivalWheel', 'rivalWreck', 'fire']) { const it = Comm.say(k, { a: 'Plazma', wheel: 'front left wheel' }, 9); out[k] = it ? it.text : null; }
       Comm.stop(); Comm.setEnabled(false); return { avail: Comm.available(), out }; });
     T.check('the commentator\'s new pools (wheelLost, threeWheels, wreck, fireMe, retired, rivalWheel, rivalWreck, fire): lines with the names filled in',
-      pools.avail && Object.values(pools.out).every(t => typeof t === 'string' && t.length > 12 && !/[{}]/.test(t)) && /front left wheel/.test(pools.out.wheelLost) && /M\. Kovač/.test(pools.out.rivalWreck), JSON.stringify(pools));
+      pools.avail && Object.values(pools.out).every(t => typeof t === 'string' && t.length > 12 && !/[{}]/.test(t)) && /front left wheel/.test(pools.out.wheelLost) && /Plazma/.test(pools.out.rivalWreck), JSON.stringify(pools));
     T.check('no page errors (retiring)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
   }

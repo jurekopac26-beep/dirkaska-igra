@@ -89,13 +89,13 @@ CFG = {
     'vaoala': dict(kind='real', start='Letava', finish='Tiapapata', country='Samoa', region='Upolu', l1='samoa'),
     # (croatiadata, kamere serija 1, 8. 12.: the origin from tools/<id>/<id>.json, held by HOLD in geo_match.py)
     'lombok': dict(kind='real', start='Kuta', country='Indonesia', region='Lombok', l1='lombok'),
-    'luanda': dict(kind='real', start='Praia do Bispo', finish='Luanda', country='Angola', region='Luanda', l1='angola'),
+    'luanda': dict(kind='real', start='Samba Bay', finish='Luanda', country='Angola', region='Luanda', l1='angola'),
     'lusail': dict(kind='real', start='Lusail', country='Qatar', region='Al Daayen', l1='qatar'),
     'mapileng': dict(kind='real', start='Đồng Văn', finish='Mã Pí Lèng', country='Vietnam', region='Hà Giang', l1='hagiang'),
     'mombasa': dict(kind='real', start='Mombasa', finish='Likoni Channel', country='Kenya', region='Coast', l1='kenyacoast'),
     'ngorongoro': dict(kind='real', start='Windy Gap', finish='Ngorongoro Crater', country='Tanzania', region='Arusha', l1='tanzania'),
     'pembrey': dict(kind='real', start='Pembrey', country='Wales', region='Carmarthenshire', l1='wales'),
-    'portobelo': dict(kind='real', start='Portobelo Bay', finish='Portobelo', country='Panama', region='Colón', l1='panama'),
+    'portobelo': dict(kind='real', start='Portobelo Bay', finish='Cascajal Valley', country='Panama', region='Colón', l1='panama'),
     'portomoniz': dict(kind='real', start='Santa', finish='Porto Moniz', country='Portugal', region='Madeira', l1='madeira'),
     'quezaltepeque': dict(kind='real', start='Quezaltepeque', country='El Salvador', region='La Libertad', l1='salvador'),
     # (croatiadata, kamere serija 3, 9. 12.)

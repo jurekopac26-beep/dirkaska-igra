@@ -1,9 +1,10 @@
 // Envalira, Andora: the ice circuit under the Port d'Envalira (0.73 km, ~2,370 m; docs/proge/envalira.md, data tools/envalira/).
 // The layout at its real length (the user's exception from 1-5 km), on ice (def.ice: the Ice category in the menu, the grip of ice in every
 // season and weather, docs/dez-sneg.md); its corners by plain descriptions in their order round the lap; nearly flat; the buildings by it;
-// a whole AI race to the finish on the ice, much slower than the same lap on dry tarmac, and the rain not counting on it.
+// a whole AI race to the finish on the ice, much slower than the same lap on dry tarmac, and the rain not counting on it; the banks of ploughed snow.
 //   node tests/envalira.test.js
 'use strict';
+const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
@@ -65,6 +66,98 @@ const race = (rain, ice) => {
   check('race on ice: 9 cars, 2 laps, all to the finish, no rescue', ice.fin === 9 && ice.cars === 9 && !ice.resc, `${ice.fin}/${ice.cars}, winner ${ice.win && ice.win.toFixed(2)} s, ${ice.resc} rescues`);
   check('race on ice: the winner at least 30 % slower than on the same layout in the dry', ice.win / dry.win > 1.3, `ice ${ice.win && ice.win.toFixed(2)} s, dry tarmac ${dry.win && dry.win.toFixed(2)} s (${((ice.win / dry.win - 1) * 100).toFixed(0)} % slower)`);
   check('race on ice in the rain: all to the finish, no rescue, within 5 % of the dry ice (the rain does not count on ice)', wet.fin === 9 && !wet.resc && Math.abs(wet.win / ice.win - 1) < 0.05, `${wet.win && wet.win.toFixed(2)} s (${((wet.win / ice.win - 1) * 100).toFixed(1)} %)`);
+}
+
+// 6. the banks of ploughed snow (js/world-envalira-okolica.js), built here without a browser on a stand-in for the scenery's chunks: a mound
+//    on both sides all round, no broken number, off the ice, the crest at the height docs/proge/envalira.md gives, the page loads the module
+{
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), World = { api: { rng: C.rng }, ext: {} };
+  new Function('World', read('js/world-envalira-okolica.js'))(World);
+  let quads = 0, broken = 0, ice = 1e9, lo = 1e9, hi = -1e9;
+  const g = { quadON(...a) { quads++;
+    if (!a.flat().every(Number.isFinite)) broken++;
+    if (quads % 5 === 1) { const [x, , z] = a[0], q = near(x, z); ice = Math.min(ice, q.off - T.wAt(q.i)); }   // (the toe on the ice side)
+    if (quads % 5 === 4) { const [x, y, z] = a[0], h = y - T.hy[near(x, z).i]; lo = Math.min(lo, h); hi = Math.max(hi, h); } } };   // (the crest)
+  const st = World.ext.envaliraOkolica({ scen: { get: () => g }, excluded: () => false, gy: (x, z) => T.hy[near(x, z).i], ringD: (x, z) => near(x, z).off, T });
+  check('banks: a mound of snow on both sides all round, whole numbers, its toe over 1 m off the ice, the crest 1.1-1.7 m high, loaded by index.html after js/world-envalira.js',
+    st.mound === 2 * T.N && quads === 10 * T.N && !broken && ice > 1 && lo > 1.05 && hi < 1.8 && /js\/world-envalira\.js"[\s\S]*js\/world-envalira-okolica\.js"/.test(read('index.html')),
+    `${st.mound} pieces, toe ${ice.toFixed(2)} m off the ice, crest ${lo.toFixed(2)}-${hi.toFixed(2)} m, ${broken} broken`);
+}
+
+// 7. the surroundings by OSM (js/world-envalira.js), built here without a browser on a stand-in for the scenery: the pass road beside
+//    the ring as 2+1 lanes with a cycle lane each side, the hotel on 3 floors, the fuel station as a canopy and a kiosk, the building with
+//    an L plan, a door on every building with its leaf down to the wall's foot (no contact shadow of its own on the snow)
+{
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), sk = def.sk, src = read('js/world-envalira.js');
+  const gy = (x, z) => T.hy[near(x, z).i] + 0.02 * (x + z), R = { quadO: [], quadUp: [], box: [], tri: 0 }; let cur = '';
+  const g = { quadO: (...a) => R.quadO.push({ a, at: cur }), quadUp: (...a) => R.quadUp.push(a), triO: () => R.tri++ };
+  const World = { keep() {}, ext: {}, api: { T, rng: C.rng, lerp: (a, b, t) => a + (b - a) * t, nrGround: gy, box: (...a) => R.box.push(a.slice(1)), cyl() {}, crowdPut: () => true, inPoly: () => false, hjTreeGeo: () => null } };
+  new Function('World', src)(World);
+  const st = World.api.rbLook.envalira.extra({ scen: { get: (x, z) => { cur = x + ',' + z; return g; } }, exclPush() {}, excluded: () => false, CR: { avoid() {} } });
+  const same = (c, d) => Array.isArray(c) && Math.abs(c[0] - d[0]) + Math.abs(c[1] - d[1]) + Math.abs(c[2] - d[2]) < 1e-6, pairs = (r, o) => { const P = []; for (let k = o; k + 1 < r.length; k += 2) P.push([r[k], r[k + 1]]); return P; };
+
+  // the lanes: OSM's lanes:forward 1, lanes:backward 2 and cycleway lane on the four ways of the CG-2 (sk.mark), 10.5 m wide; the first two run beside the ring
+  const mk = new Map(sk.mark.map((m) => [m[0], m[1] + '+' + m[2]])), wide = [0, 1, 2, 3].every((i) => sk.road[i][0] === 0 && sk.road[i][1] === 105 && mk.get(i) === '1+2');
+  const P0 = [0, 1].flatMap((i) => pairs(sk.road[i], 2)), sAt = P0.map(([x, z]) => near(x, z).i * T.len / T.N), s0 = Math.min(...sAt), s1 = Math.max(...sAt);
+  const off = new Map(), raw = [];   // (the lines painted on the first way, by their offset across it: length of paint per line)
+  { const Q = pairs(sk.road[0], 2);
+    for (const q of R.quadUp) { if (!same(q[4][0], [0.92, 0.92, 0.9])) continue;
+      const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cz = (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4; let best = null;
+      for (let k = 0; k + 1 < Q.length; k++) { const [ax, az] = Q[k], [bx, bz] = Q[k + 1], L = Math.hypot(bx - ax, bz - az), t = ((cx - ax) * (bx - ax) + (cz - az) * (bz - az)) / L / L;
+        if (t < 0.02 || t > 0.98) continue; const o = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / L; if (!best || Math.abs(o) < Math.abs(best)) best = o; }
+      if (best !== null && Math.abs(best) < 5.3) raw.push([best, Math.hypot(q[1][0] - q[0][0], q[1][2] - q[0][2])]); }
+    raw.sort((a, b) => a[0] - b[0]); let grp = [];   // (one line: offsets within 0.4 m of each other)
+    const flush = () => { if (grp.length) off.set(Math.round(grp.reduce((a, r) => a + r[0], 0) / grp.length * 100) / 100, grp.reduce((a, r) => a + r[1], 0)); grp = []; };
+    for (const r of raw) { if (grp.length && r[0] - grp[grp.length - 1][0] > 0.4) flush(); grp.push(r); } flush(); }
+  const offs = [...off.keys()].sort((a, b) => a - b), full = Math.max(...off.values()), solid = offs.filter((o) => off.get(o) > 0.8 * full), dashed = offs.filter((o) => off.get(o) < 0.4 * full && off.get(o) > 0.2 * full);
+  check('surroundings: the pass road beside the ring (480-630 m) is 10.5 m wide and painted as OSM tags it: 2+1 lanes (a solid line between the directions, a broken one between the two lanes) and a 1.1 m cycle lane inside each edge line',
+    wide && mk.get(4) === '1+1' && s0 < 490 && s1 > 620 && offs.length === 6 && solid.length === 5 && dashed.length === 1 && Math.abs(Math.abs(dashed[0]) - 1.3) < 0.11 && solid.some((o) => Math.abs(o + dashed[0]) < 0.11)
+      && [5.05, 3.95, -3.95, -5.05].every((w) => solid.some((o) => Math.abs(o - w) < 0.11)),
+    `ways 0-3 ${[0, 1, 2, 3].map((i) => mk.get(i)).join(' ')}, way 4 ${mk.get(4)}, beside the ring at ${s0.toFixed(0)}-${s1.toFixed(0)} m, lines at ${offs.join(' ')} m (solid ${solid.length}, broken ${dashed.length}; ${offs.map((o) => off.get(o).toFixed(0)).join(" ")} m of paint)`);
+
+  // the buildings: windows by floor (one floor per 3.2 m), a door each; the hotel (the largest outline, 10 m) on 3 floors
+  const B = []; for (let k = 0; k < sk.bld.length; k += 6) B.push(sk.bld.slice(k, k + 6));
+  const hi = B.reduce((a, b) => (b[2] * b[3] > a[2] * a[3] ? b : a)), wins = R.quadO.filter((q) => same(q.a[4], [0.3, 0.38, 0.47])), doors = R.quadO.filter((q) => same(q.a[4], [0.4, 0.33, 0.27]));
+  const hw = wins.filter((q) => q.at === hi[0] + ',' + hi[1]), rows = [...new Set(hw.map((q) => q.a[0][1].toFixed(2)))].map(Number).sort((a, b) => a - b);
+  const sAtH = near(hi[0], hi[1]).i * T.len / T.N, dH = near(hi[0], hi[1]).off, under = doors.map((q) => q.a[0][1] - gy((q.a[0][0] + q.a[1][0]) / 2, (q.a[0][2] + q.a[1][2]) / 2)), tall = doors.map((q) => q.a[2][1] - q.a[0][1]);
+  check('surroundings: the hotel (10 m by its OSM levels) has its windows in 3 rows 3.3 m apart; windows and a door on every building, and they are counted',
+    hi[5] === 10 && rows.length === 3 && Math.abs(rows[1] - rows[0] - 10 / 3) < 0.02 && Math.abs(rows[2] - rows[1] - 10 / 3) < 0.02 && hw.length > 60 && st.windows === wins.length && st.doors === doors.length && doors.length === st.buildings && new Set(doors.map((q) => q.at)).size === st.buildings,
+    `hotel ${hi[2]}x${hi[3]} m, ${hi[5]} m high, ${dH.toFixed(0)} m off the ring at ${sAtH.toFixed(0)} m: ${hw.length} windows in ${rows.length} rows; ${wins.length} windows and ${doors.length} doors on ${st.buildings} buildings`);
+  check("surroundings: every door's leaf reaches at least 0.5 m under the snow like the wall it is in (above that World's aoWorld lays a dark strip on the ground before it) and stands over 2 m above it",
+    under.length > 0 && Math.max(...under) < -0.5 && Math.min(...doors.map((q) => q.a[2][1] - gy(q.a[0][0], q.a[0][2]))) > 1.9 && Math.max(...tall) < 3.6 && /y0 - g0 > 0\.25 \|\| y0 - g0 < -0\.45/.test(read('js/world.js')),
+    `the foot ${Math.min(...under).toFixed(2)} to ${Math.max(...under).toFixed(2)} m under the ground, the leaf ${Math.min(...tall).toFixed(2)}-${Math.max(...tall).toFixed(2)} m`);
+
+  // the fuel station (OSM amenity=fuel with its roof): a canopy 4.2 m over the forecourt, an island with two pumps, a kiosk; no name, no brand
+  const f = sk.fuel[0], fb = B[f[0]], can = R.box.find((b) => b[0] === f[1] && b[2] === f[2] && b[3] === f[3] && b[5] === f[4]), kio = R.box.find((b) => b[0] === f[5] && b[2] === f[6] && b[3] === f[7] && b[5] === f[8]);
+  const pumps = R.box.filter((b) => b[3] === 0.6 && b[4] === 1.75 && Math.hypot(b[0] - f[1], b[2] - f[2]) < f[3] / 2), sF = near(f[1], f[2]).i * T.len / T.N;
+  check('surroundings: the fuel station is a canopy 4.2 m over its forecourt with two pumps under it and a kiosk beside it, on the building OSM has there; nothing written on it',
+    sk.fuel.length === 1 && st.fuel === 1 && !!fb && Math.hypot(fb[0] - f[5], fb[1] - f[6]) < 8 && !!can && !!kio && Math.abs(can[1] - (kio[1] + 0.6) - 4.2) < 1e-6 && can[4] === 0.6 && kio[4] === 3.8 && pumps.length === 2 && !/label|sign\(|logo|brand/i.test(src.slice(src.indexOf('if (fu)'), src.indexOf('else if (ol)'))),
+    `at ${sF.toFixed(0)} m, ${near(f[1], f[2]).off.toFixed(0)} m off the ring: canopy ${f[3]}x${f[4]} m, ${can && kio ? (can[1] - kio[1] - 0.6).toFixed(1) : '-'} m clear, kiosk ${f[7]}x${f[8]} m, ${pumps.length} pumps`);
+
+  // the L plan: one building by its OSM outline (sk.bldP), a prism with a reflex corner instead of a box
+  const ol = pairs(sk.bldP[0], 1), n = ol.length; let area = 0, reflex = 0;
+  for (let i = 0; i < n; i++) { const a = ol[i], b = ol[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+  for (let i = 0; i < n; i++) { const a = ol[(i + n - 1) % n], b = ol[i], c = ol[(i + 1) % n], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+    if (cr * area < 0) reflex++; }
+  const bl = B[sk.bldP[0][0]], boxes = R.box.filter((b) => B.some((q) => q[0] === b[0] && q[1] === b[2] && q[2] === b[3])).length;
+  check('surroundings: one building stands on its OSM outline, an L (a corner turned inwards, well smaller than its bounding box), built as a prism and not a box',
+    sk.bldP.length === 1 && n >= 6 && reflex >= 1 && Math.abs(area) / 2 < 0.9 * bl[2] * bl[3] && Math.abs(area) / 2 > 0.4 * bl[2] * bl[3] && boxes === st.buildings - 2 && R.tri > 0,
+    `building ${sk.bldP[0][0]}: ${n} corners, ${reflex} turned inwards, ${(Math.abs(area) / 2).toFixed(0)} m2 of the ${(bl[2] * bl[3]).toFixed(0)} m2 box; ${boxes} of ${st.buildings} buildings are boxes`);
+
+  // the car park at 303-442 m on the left (sk.berm): its bank 0.5 m high and an 8 m opening by its access, where neither its own bank nor the
+  // access road's (on the car park's side) stands; the road's other bank and the other car park's (0.9 m) stay
+  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.quadUp.filter((q) => same(q[4][0], [0.96, 0.97, 1.0]));
+  const e = lot.map((a, k) => [a, lot[(k + 1) % lot.length]]).sort((p, q) => Math.hypot((p[0][0] + p[1][0]) / 2 - ox, (p[0][1] + p[1][1]) / 2 - oz) - Math.hypot((q[0][0] + q[1][0]) / 2 - ox, (q[0][1] + q[1][1]) / 2 - oz))[0];
+  const eL = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), ux = (e[1][0] - e[0][0]) / eL, uz = (e[1][1] - e[0][1]) / eL;
+  const mid = [lot.reduce((a, v) => a + v[0], 0) / 4, lot.reduce((a, v) => a + v[1], 0) / 4], inw = Math.sign((mid[1] - oz) * ux - (mid[0] - ox) * uz);
+  const loc = (x, z) => [(x - ox) * ux + (z - oz) * uz, inw * ((z - oz) * ux - (x - ox) * uz)];   // ([along the edge from the opening's middle, into the car park])
+  const segD = (P, x, z) => Math.min(...P.map((a, k) => { const b = P[(k + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); }));
+  const topOf = (P, skip) => Math.max(...bank.flatMap((q) => q.slice(0, 4)).filter((v) => segD(P, v[0], v[2]) < 1.1 && !(skip && skip(v))).map((v) => v[1] - gy(v[0], v[2])));
+  const hLot = topOf(lot, (v) => loc(v[0], v[2])[1] < 3), hFar = topOf(far), cen = bank.map((q) => loc((q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4));
+  const inGap = cen.filter(([u, v]) => Math.abs(u) < ow / 20 - 0.3 && v > -3 && v < 6).length, beside = cen.filter(([u, v]) => Math.abs(u) > ow / 20 + 0.3 && Math.abs(u) < eL / 2 && v > -3 && v < 6).length, over = cen.filter(([u, v]) => Math.abs(u) < ow / 20 && v < -4 && v > -9).length;
+  check('surroundings: the car park beside the ring (303-442 m on the left) has a bank 0.5 m high with an 8 m opening by its access, the road opposite and the other car park keep theirs',
+    sk.berm.length === 1 && bh === 5 && ow === 80 && Math.abs(hLot - 0.5) < 0.01 && Math.abs(hFar - 0.9) < 0.01 && inGap === 0 && beside > 4 && over > 0,
+    `bank ${hLot.toFixed(2)} m, the other car park's ${hFar.toFixed(2)} m; in the opening ${inGap} pieces of bank, beside it ${beside}, across the road ${over}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

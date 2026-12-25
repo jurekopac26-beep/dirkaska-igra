@@ -1,11 +1,11 @@
 {
  "sim": {
   "tapini/race/cs": {
-   "digest": "c5eaaf90156d0cc89543a114",
+   "digest": "4598606a290c47a513e1e5ab",
    "lead": 1048.3,
    "car0": [
-    154.93,
-    -779.05
+    154.94,
+    -779.04
    ],
    "cover": {
     "dmg": 0,
@@ -15,25 +15,25 @@
    }
   },
   "tapini/demo/cs": {
-   "digest": "f93c34c6fc70dca372744a5b",
-   "lead": 750.4,
+   "digest": "65fbd65ecb9ace38e4e79225",
+   "lead": 750.1,
    "car0": [
-    142.01,
-    -495.16
+    141.98,
+    -494.9
    ],
    "cover": {
     "dmg": 0,
-    "loose": 7,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tapini/upg/cs": {
-   "digest": "afc42a3f17c4e4fdf871d121",
-   "lead": 1047.1,
+   "digest": "268e5a78e32b365d30427068",
+   "lead": 1047.2,
    "car0": [
-    155.74,
-    -778.19
+    155.68,
+    -778.17
    ],
    "cover": {
     "dmg": 0,
@@ -43,7 +43,7 @@
    }
   },
   "tapini/crash/cs": {
-   "digest": "667572963a189dae79e2042f",
+   "digest": "b78ba2ea6407438fbe8d11aa",
    "lead": 1048.3,
    "car0": [
     154.94,
@@ -57,39 +57,39 @@
    }
   },
   "tapini/formula/cs": {
-   "digest": "efcbb7fe3d711e33d6044898",
-   "lead": 1047.7,
+   "digest": "405c41651902fadcb22004b4",
+   "lead": 1047.8,
    "car0": [
     155.83,
-    -779.11
+    -779.17
    ],
    "cover": {
-    "dmg": 0.57,
+    "dmg": 0.28,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tapini/lm/cs": {
-   "digest": "7f574e123c87eddaf3d070b9",
-   "lead": 1048.6,
+   "digest": "6f6cca669b0628721c00d99d",
+   "lead": 1048.4,
    "car0": [
-    155.17,
-    -779.68
+    155.11,
+    -779.37
    ],
    "cover": {
-    "dmg": 0.86,
-    "loose": 1,
+    "dmg": 0.55,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tapini/car/cs": {
-   "digest": "38114df1e87c086c120b1150",
+   "digest": "a81a329be6e16cd2f2b8809d",
    "lead": 1048.6,
    "car0": [
-    154.75,
-    -779.24
+    154.73,
+    -779.26
    ],
    "cover": {
     "dmg": 0.29,
@@ -103,71 +103,71 @@
   "tapini/cs": {
    "finished": 1,
    "cars": 1,
-   "winner": 33.56,
+   "winner": 33.62,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6770e3b6367b1eb97b24472c"
+   "digest": "2f11ba2f278f090aaf2b8033"
   },
   "tapini/cs/rain": {
    "finished": 1,
    "cars": 1,
-   "winner": 38.73,
+   "winner": 38.9,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "42c1a7132d230ab6e0dca9b9"
+   "digest": "b76c20268ceef92311631c0c"
   },
   "tapini/cs/formula": {
    "finished": 1,
    "cars": 1,
-   "winner": 36.69,
+   "winner": 35.34,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f91aad05a600fda2484cabdf"
+   "digest": "6ca5d1cc64ce9f2649980bec"
   },
   "tapini/cs/lm": {
    "finished": 1,
    "cars": 1,
-   "winner": 39.05,
+   "winner": 35.68,
    "spins": 0,
-   "walls": 0,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "012122e5faef05c430df927e"
+   "digest": "b00b908b97eda6402842dc51"
   },
   "tapini/cs/car": {
    "finished": 1,
    "cars": 1,
-   "winner": 33.25,
+   "winner": 33.27,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3b9d5865cd4a99c9fb6982aa"
+   "digest": "e06eb6b99ea2f48e5f0a6a6c"
   }
  },
  "world": {
   "tapini": {
-   "meshes": 293,
-   "verts": 274178,
-   "instances": 5411,
+   "meshes": 356,
+   "verts": 484088,
+   "instances": 6106,
    "props": 0,
-   "crowd": 47,
-   "world": "3257b76e",
+   "crowd": 57,
+   "world": "2142c65f",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "81bf7ba9",
-    "-:MeshPhongMaterial": "132b4b20",
+    "-:MeshLambertMaterial": "a0a58fbe",
+    "-:MeshPhongMaterial": "78b3f48e",
     "-:MeshBasicMaterial": "fe38a663",
-    "crowd:MeshLambertMaterial": "d79ba95b",
-    "flags:MeshLambertMaterial": "afd6522d",
-    "ao:MeshBasicMaterial": "7fa2e4bf"
+    "crowd:MeshLambertMaterial": "7b4f5ce8",
+    "flags:MeshLambertMaterial": "adea57f2",
+    "ao:MeshBasicMaterial": "e708a279"
    }
   }
  }

@@ -1,21 +1,21 @@
 {
  "sim": {
   "sakhir/race/cs": {
-   "digest": "19ee36736c3055b11c800158",
-   "lead": 2210.4,
+   "digest": "03773e325607a17629cad4fd",
+   "lead": 2209.9,
    "car0": [
-    265.46,
-    21.81
+    263.37,
+    28.91
    ],
    "cover": {
-    "dmg": 0.03,
-    "loose": 1,
+    "dmg": 0,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "sakhir/demo/cs": {
-   "digest": "eac2a2bdb50021def11c7188",
+   "digest": "a2d2a0977c1804d2cf777009",
    "lead": 2362,
    "car0": [
     292.63,
@@ -29,7 +29,7 @@
    }
   },
   "sakhir/upg/cs": {
-   "digest": "1a8e76b2b689dccb6d000deb",
+   "digest": "c82e2d2b4a07ad580f9b34b5",
    "lead": 2346.5,
    "car0": [
     290.89,
@@ -43,25 +43,25 @@
    }
   },
   "sakhir/crash/cs": {
-   "digest": "f60bb8b35a9d9427333d1216",
+   "digest": "a9ad7442df25613ff690f089",
    "lead": 8027.1,
    "car0": [
-    580.51,
-    -445.23
+    518.37,
+    -456.94
    ],
    "cover": {
-    "dmg": 0.64,
-    "loose": 1,
+    "dmg": 0.76,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "sakhir/formula/cs": {
-   "digest": "573ce3d419140c2f6b1e7f0e",
+   "digest": "fb1871e5ab4f95a261a05942",
    "lead": 10155.7,
    "car0": [
-    243.6,
-    -361.54
+    240.2,
+    -362.64
    ],
    "cover": {
     "dmg": 0.98,
@@ -71,11 +71,11 @@
    }
   },
   "sakhir/lm/cs": {
-   "digest": "afd47eeb5c3d0aa936003174",
+   "digest": "5e9a4787f7d65094e10fc15e",
    "lead": 10086.3,
    "car0": [
-    295.62,
-    -305.01
+    286.11,
+    -323.76
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "sakhir/car/cs": {
-   "digest": "94b776800bade93a3d1614f2",
+   "digest": "6a6bd302a2accedfc3b4809a",
    "lead": 8551.2,
    "car0": [
-    579.29,
-    -150.82
+    635.93,
+    -227.76
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,87 +103,85 @@
   "sakhir/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 250.07,
+   "winner": 252.34,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "392011d158359f854a504366"
+   "digest": "457fd0097d9a9dd358bf00f9"
   },
   "sakhir/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 290.92,
+   "winner": 291.79,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "420b01b5685afa927bcfcfed"
+   "digest": "4df9d97c3fffa0ed7c3e4dc9"
   },
   "sakhir/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 217.79,
+   "winner": 218.27,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c89a531dede47353474e2020"
+   "digest": "208ff181fe2427e690b13f90"
   },
   "sakhir/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 218.53,
+   "winner": 217.8,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a29839604ae32c26b703b6c8"
+   "digest": "2334b794c6c87d67684eae08"
   },
   "sakhir/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 244.64,
+   "winner": 244.01,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "37d32fcb5ad39a5e8cafaf80"
+   "digest": "914d794e2a9a6b08ff822f7c"
   }
  },
  "world": {
   "sakhir": {
-   "meshes": 870,
-   "verts": 1094640,
-   "instances": 2954,
-   "props": 75,
-   "crowd": 63,
-   "world": "b3548dc",
-   "propsHash": "130da315",
+   "meshes": 682,
+   "verts": 1065204,
+   "instances": 2034,
+   "props": 82,
+   "crowd": 60,
+   "world": "c7e0a6e6",
+   "propsHash": "b67c0c8",
    "floor": "3ccb06c6/10808",
    "groups": {
-    "-:MeshLambertMaterial": "3c349f7f",
+    "-:MeshLambertMaterial": "4770eb05",
     "-:MeshBasicMaterial": "a6539ec3",
-    "osmFences:MeshLambertMaterial": "23714e0e",
-    "sakhir ways:MeshLambertMaterial": "643e595a",
+    "osmFences:MeshLambertMaterial": "f615f130",
+    "sakhir ways:MeshLambertMaterial": "d9fb101c",
     "sakhir ponds:MeshPhongMaterial": "e1684832",
     "-:MeshPhongMaterial": "f69af0ba",
-    "sakhir grandstand crowd:MeshLambertMaterial": "a6950710",
-    "sakhir grandstand names:MeshLambertMaterial": "bd38fb44",
+    "sakhir prod:MeshLambertMaterial": "f257f264",
+    "sakhir grandstand crowd:MeshLambertMaterial": "d275600",
+    "sakhir grandstand names:MeshLambertMaterial": "97f1313d",
     "rsFar:MeshBasicMaterial": "6aa86d4",
-    "rob:MeshLambertMaterial": "56cf81b9",
-    "crowd:MeshLambertMaterial": "fd3d565c",
+    "rob:MeshLambertMaterial": "dc2de53e",
+    "crowd:MeshLambertMaterial": "fcc545cf",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "3f7dace5",
-    "ao:MeshBasicMaterial": "be291254",
+    "flags:MeshLambertMaterial": "700ad8cf",
+    "ao:MeshBasicMaterial": "3172477f",
     "roadwear:MeshLambertMaterial": "85918bf3",
-    "brakeBoards:MeshLambertMaterial": "6a43abd6",
-    "life:MeshLambertMaterial": "d6cb3d64",
-    "lifeShadow:MeshBasicMaterial": "6556358f",
-    "life:MeshBasicMaterial": "3385e7e",
-    "people:MeshLambertMaterial": "94d0b108",
+    "brakeBoards:MeshLambertMaterial": "7bf63420",
+    "people:MeshLambertMaterial": "65170a4d",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "c6dd106f",
+    "standSteps:MeshLambertMaterial": "4312d1be",
     "zaslon-okvir:MeshLambertMaterial": "83a3db8b",
     "zaslon-slika:MeshBasicMaterial": "a9dabaef"
    }

@@ -42,8 +42,8 @@
      trodden earth shows bare here and there and low dark ribs of the shale come out along the hillside. */
   if (LK.gudauri) chain(LK.gudauri, (ctx) => {
     const L = LK.gudauri, f = patchy(API.VR, 95, 240);
-    ctx.out.rob = karst(ctx, 9629, { step: 3, reach: 22, rocky: 0.14, scree: 0.4, ribLen: 0.7, wood: 0.1, slab: 0.22, tufts: 4, scrub: 0.07, maxSl: 1.3, woodTufts: true, pale: 1.0, sides: 4, soft: true,
-      rock: L.rockCols, bare: [0.52, 0.46, 0.37], dry: [0.62, 0.6, 0.34], gold: [0.8, 0.7, 0.4], shrub: [0.2, 0.28, 0.15],
+    ctx.out.rob = karst(BT.hid(ctx), 9629, { step: 3, reach: 22, rocky: 0.14, scree: 0.4, ribLen: 0.7, wood: 0.1, slab: 0.22, tufts: 4, scrub: 0.07, maxSl: 1.3, woodTufts: true, pale: 1.0, sides: 4, soft: true,
+      rock: L.rockCols, bare: [0.52, 0.46, 0.37], dry: [0.62, 0.6, 0.34], gold: [0.64, 0.6, 0.36], shrub: [0.2, 0.28, 0.15],
       share: (c, x, z) => (c === 1 ? 0.3 : 0.8) * f(x, z) });
   });
   /* Porto Moniz: docs/proge/portomoniz.md: »Strmo pobočje je v terasah: suhi kamniti zidovi teras po plastnicah, med njimi pašniki
@@ -63,7 +63,7 @@
      weathered rock (little bare rock here). */
   if (LK.kanaba) chain(LK.kanaba, (ctx) => {
     const L = LK.kanaba, f = patchy(API.VR, 130, -210);
-    ctx.out.rob = karst(ctx, 9643, { step: 3, reach: 20, rocky: 0.07, wood: 0.04, slab: 0.3, tufts: 5, scrub: 0.1, maxSl: 1.2, woodTufts: true, pale: 1.0, sides: 4, soft: true,
+    ctx.out.rob = karst(ctx, 9643, { step: 3, reach: 20, rocky: 0.07, wood: 0.04, slab: 0.3, tufts: 5, scrub: 0.1, maxSl: 1.2, fade: true, woodTufts: true, pale: 1.0, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.4, 0.26, 0.19], dry: [0.36, 0.52, 0.2], gold: [0.52, 0.57, 0.27], shrub: [0.16, 0.27, 0.11],
       share: (c, x, z) => (c === 1 ? 0.3 : 0.8) * f(x, z) });
   });

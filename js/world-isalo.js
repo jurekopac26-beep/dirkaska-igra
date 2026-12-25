@@ -112,6 +112,12 @@
       o[0] = r; o[1] = g; o[2] = b; return o; };
     // another module's colours for the same structure (js/world-realizem9.js): World.isaloHooks.colFn(P, opts) returns a colFn or nothing
     { const H = World.isaloHooks; const f = H && typeof H.colFn === 'function' ? H.colFn(P, opts) : null; if (typeof f === 'function') P.colFn = f; }
+    // the verge and the bank (the answers of 23. 12.: »bankina: barva tal, rahlo rdeča«): the ground's own colour with a slight red tint, not
+    // the orange dust: the colours are asked as from 4 m out and then tinted (look only; the satellite's verge is as red as the grass around it)
+    const rdec = (c, t) => { c[0] *= 1 + 0.03 * t; c[1] *= 1 - 0.06 * t; c[2] *= 1 - 0.1 * t; return c; };
+    { const f0 = P.colFn; P.colFn = (x, z, ny, dd, cov, o) => { f0(x, z, ny, dd < 4 ? 4 : dd, cov, o); return dd < 4 ? rdec(o, sstep(4, 0.5, dd)) : o; }; }
+    const tlaC = (x, z, t) => rdec(P.colFn(x, z, 1, 9, 0, [0, 0, 0]), t);   // (the open flat ground's colour at (x, z), tinted)
+    const TEXM = [0.75, 0.69, 0.56];   // (isGroundTex's mean: what the ground's vertex colours are multiplied by; the bank has no texture)
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(isGroundTex()), vertexColors: true });
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
@@ -173,10 +179,9 @@
     const finA = dFin + 60, startArea = (i) => { const d = dS(i * ds); return d < 140 || (d > dFin - 100 && d < finA); };   // (the walls end 60 m past the line: the plain beyond it has the bank)
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the low bank, 1 white wall and fence
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const bank = [0.76, 0.54, 0.37], bankT = [0.8, 0.62, 0.43], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
-    // the earth of the bank is loose: from sample to sample its crest is up to 8 cm lower, its outer foot up to 0.5 m wider, its colour between
-    // the pale sand, the red earth and dry grass (look only: the barrier line stays); vis: 0 … 1, the bank sinks into the ground at a side road's mouth
-    const bankR = [0.78, 0.48, 0.32], bankG = [0.76, 0.66, 0.4], mixB = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    // the earth of the bank is loose: from sample to sample its crest is up to 8 cm lower, its outer foot up to 0.5 m wider, its colour the
+    // ground's beside it with a slight red tint, here redder, there paler (look only: the barrier line stays); vis: 0 … 1, the bank sinks into the ground at a side road's mouth
     const wallRow = (gr, f, side, k, vis = 1) => {
       const i = Math.floor(f), bar = barF(f, side), tone = 0.94 + crH(i >> 3, side, 73) * 0.1;
       let p, c;
@@ -184,7 +189,7 @@
       else {
         const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4), h = (q) => lerp(-0.2, 0.62 - 0.08 * crH(i, side, q), vis), rd = 0.55 * crH(i, side, 76), gs = 0.5 * crH(i, side, 77);
         p = [PtF(f, o, lerp(-0.25, -0.1, vis)), PtF(f, o1, h(74)), PtF(f, o2, h(75)), PtF(f, side * (bar + 2.4 + 0.5 * crH(i, side, 78)), -0.3)];
-        c = [mixB(bank, bankR, 0.4 + rd), mixB(bankT, bankR, rd), mixB(bankT, bankG, gs), mixB(bank, bankG, gs)].map((q, n) => q.map(v => v * tone * (n === 3 ? 0.9 : 1)));
+        c = p.map((q, n) => { const g = tlaC(q[0], q[2], n === 0 ? 0.6 + rd : n === 1 ? 0.4 + rd : n === 2 ? 0.4 + gs * 0.4 : 0.3), u = tone * (n === 3 ? 0.92 : n === 0 ? 0.97 : 1.03); return [g[0] * TEXM[0] * u, g[1] * TEXM[1] * u, g[2] * TEXM[2] * u]; });   // (the ground's colour, slightly red: the loose earth)
       }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
@@ -259,7 +264,7 @@
           const x = xx + (crH(xx, zz, 51) - 0.5) * 10, z = zz + (crH(xx, zz, 52) - 0.5) * 10, rd = nrDist(x, z);
           if (rd < 9 || rd > 60 || excluded(x, z)) continue;
           const e = 3, sl = Math.hypot(nrDem(x + e, z) - nrDem(x - e, z), nrDem(x, z + e) - nrDem(x, z - e)) / (2 * e);
-          const p = sl > 0.35 ? 0.8 : sl > 0.2 ? 0.35 : sstep(0.66, 0.9, P.n2(x, z)) * 0.18;
+          const p = sl > 0.35 ? 0.8 : sl > 0.2 ? 0.35 : 0;   // (on the slopes only: the sources have no rocks on the flat grass)
           if (crH(x, z, 53) > p) continue;
           const g = scen.get(x, z), big = sl > 0.25 && rd > 18, r0 = (big ? 2.2 : 1.0) + crH(x, z, 54) * (big ? 3.2 : 1.6), y = nrGround(x, z), c = RK[Math.floor(crH(x, z, 55) * RK.length)];
           nrLump(g, x, y - r0 * 0.3, z, r0, big ? 0.9 : 0.6, vary(c, R, 0.06), R, 0.28);
@@ -318,6 +323,26 @@
     const TK = [new IChunks(isTreeGeo(0), tMat, 256), new IChunks(isTreeGeo(1), tMat, 256), new IChunks(isTreeGeo(2), tMat, 256), new IChunks(isTreeGeo(3), tMat, 256)];
     let nTrees = 0;
     const NEAR = 60;
+    // how much of the ground the crowns cover, in % (the canopy height map, its 10 m cells with crowns of 2 m and more; tools/isalo/primerjaj.py prints the
+    // table and compares the game with it: docs/proge/isalo.md): a row for each 100 m of the road from the start, in it the bands 9-20, 20-30, 30-40, 40-50
+    // and 50-60 m off the axis, five to the left and five to the right; the rows left out are bare grass. The thicket of the gully stands 20 m and more
+    // off the road at 500-700 m on the left, lighter woods on both sides at 200-400 m; past the table as before
+    const KR_T = { 1: [0, 3, 8, 0, 0, 0, 0, 0, 0, 0], 2: [11, 46, 35, 25, 20, 31, 29, 24, 18, 0], 3: [0, 3, 5, 1, 2, 23, 20, 30, 13, 0], 4: [0, 0, 1, 26, 27, 0, 0, 0, 0, 0],
+      5: [13, 54, 72, 69, 85, 0, 0, 0, 0, 0], 6: [4, 46, 92, 100, 83, 0, 0, 0, 0, 0], 7: [2, 21, 26, 10, 8, 0, 0, 0, 0, 0], 8: [0, 0, 0, 0, 11, 0, 0, 0, 0, 0], 10: [0, 0, 6, 4, 0, 0, 0, 0, 0, 0],
+      18: [0, 0, 0, 0, 7, 7, 12, 0, 0, 0], 20: [1, 22, 20, 0, 0, 0, 0, 0, 0, 0] }, KR_0 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], KR_K = 2.6, KR_MAX = 0.95;
+    const krAt = (i, lat) => {   // (the rows meet over 40 m, the bands run into each other)
+      const d = dS(i * ds); if (d > 2520) return -1;
+      const u = clamp(d / 100 - 0.5, 0, 24), a = Math.floor(u), fa = sstep(0.3, 0.7, u - a), v = clamp((Math.abs(lat) - 15) / 10, 0, 3.999), b = Math.floor(v) + (lat > 0 ? 5 : 0), fb = sstep(0.2, 0.8, v - Math.floor(v));
+      const r0 = KR_T[a] || KR_0, r1 = KR_T[a + 1] || KR_0;
+      return lerp(lerp(r0[b], r0[b + 1], fb), lerp(r1[b], r1[b + 1], fb), fa) / 100; };
+    // right behind the bank, 9-30 m off the axis, the trees stand where the map has its crowns (the user's answer of 23. 12.: »drevesa bližje cesti, kot kaže
+    // karta krošenj«): the map's 10 m cells there [x, z of the middle, the mean height of the crowns in m], printed by tools/isalo/primerjaj.py. The table
+    // above is for the rest of the strip; four trees to a cell, their place in it and their tops over the mean height are an estimate
+    const KR_IN = 30, KR_C = [
+      [-225, 235, 2], [-235, 245, 3], [-245, 245, 2], [-245, 255, 4], [-255, 255, 4], [-255, 265, 2], [-285, 235, 2], [-295, 235, 2], [-295, 245, 2], [-315, 245, 2],
+      [-315, 265, 2], [-325, 255, 4], [-325, 265, 3], [-295, 305, 2], [-335, 265, 2], [-325, 275, 5], [-335, 275, 3], [-335, 285, 2], [-475, 465, 4], [-485, 465, 2],
+      [-485, 475, 2], [-495, 475, 3], [-505, 475, 2], [-505, 485, 4], [-515, 495, 4], [-525, 505, 2], [-535, 515, 3], [-575, 555, 3], [-585, 555, 2], [-585, 565, 3],
+      [-595, 565, 3], [-595, 575, 2], [-605, 575, 2], [-1645, 785, 3], [-1655, 785, 2], [-1795, 895, 2], [-1805, 895, 4], [-1815, 905, 2]];
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 fan palm, 1 round tree, 2 grass tuft
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 2) TK[sp].add(x, y - (sp === 2 ? 0.25 : 0.05) * hgt, z, rot, wid, hgt, c);
@@ -333,21 +358,33 @@
           if (rd > NEAR) continue;
           const cl = nrLC(x, z), h1 = crH(x, z, 24);
           const p = cl === 1 ? 0.45 : cl === 2 ? 0.25 : 0.1;
-          if (h1 > p) continue;
-          const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni >= 0 && ndd < 3) continue;
+          const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd, kr = ni >= 0 ? krAt(ni, nn.lat) : -1;
+          const tree = kr >= 0 && Math.abs(nn.lat) >= KR_IN && crH(x, z, 28) < Math.min(KR_MAX, kr * KR_K), thick = kr > 0 ? sstep(0.4, 0.9, kr) : 0;   // (a palm or a tree by the canopy map's share; thick: the closed thicket)
+          if (!tree && h1 > p) continue;
+          if (ni >= 0 && ndd < 3) continue;
           if (excluded(x, z)) continue;
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
           let sp;
           if (cl === 1) sp = hs < 0.35 ? 0 : hs < 0.8 ? 1 : 2;
           else if (cl === 2) sp = hs < 0.15 ? 0 : hs < 0.35 ? 1 : 2;
           else sp = hs < 0.06 ? 0 : hs < 0.12 ? 1 : 2;
+          if (kr >= 0) { if (tree) sp = hs < (kr < 0.06 ? 0.5 : 0.15) ? 0 : 1; else if (sp < 2) continue; }   // (lone fan palms on the grass, low trees in the thickets; the tufts as before)
           const bu = burnt(x, z);
-          if (bu && sp === 1) continue;   // (the fire leaves the fan palms, it takes the small trees)
-          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? 4 + hq * 3 : 0.8 + hq * 0.7;
+          if (bu && sp === 1 && kr < 0.12) continue;   // (the fire leaves the fan palms, it takes the small trees of the open grass; where the map shows crowns, they stand)
+          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? (3 + hq * 3.5) * (1 + 0.2 * thick) : 4 + hq * 3) : 0.8 + hq * 0.7;   // (the map's crowns stand highest in the thicket)
           if (bu && sp === 2) { hgt *= 0.4; if (hs < 0.6) col[0] *= 0.5, col[1] *= 0.52, col[2] *= 0.62; else col[0] *= 0.75, col[1] *= 1.35, col[2] *= 0.95; }
-          const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) : hgt * 1.4;
+          const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) * (1 + 0.45 * thick) : hgt * 1.4;   // (the crowns of the thicket close)
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 2) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
+        }
+      }
+      for (const [cx, cz, h] of KR_C) for (let q = 0; q < 4; q++) {   // (the map's cells by the road: a crown in each quarter of the cell)
+        for (let t = 0; t < 8; t++) {   // (the first place past the foot of the bank that the shared thinning by the road, IChunks' THIN, leaves: its hash 7.7 under keepNear)
+          const x = cx + (q % 2 ? 2.5 : -2.5) + (crH(cx + t, cz, 91 + q) - 0.5) * 3, z = cz + (q > 1 ? 2.5 : -2.5) + (crH(cx + t, cz, 95 + q) - 0.5) * 3, nn = nrNear(x, z);
+          if (nn.i < 0 || nn.dd < 2.2 || crH(x, z, 7.7) >= 0.5 || excluded(x, z)) continue;
+          const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, hgt = 1.4 + h * (1.15 + hq * 0.35);
+          const wid = Math.min(hgt * (1.05 + hs * 0.3) + 0.8, (nn.dd - 0.2) * 1.9);   // (no crown over the barriers: its radius is half the width)
+          plant(1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)]); break;
         }
       }
     }
@@ -441,13 +478,12 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.9, 0.72, 0.52], dirt = [0.94, 0.66, 0.46];
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
+          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i]));
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k < 3) return tlaC(p[0], p[2], k === 0 ? 0.6 + 0.5 * wr : 0.6); const gc = API.nrGCol(p[0], p[2]); return k === 3 ? rdec(gc, 0.3) : gc; });   // (the ground's colour, slightly red; redder where the edge is worn)
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
@@ -458,8 +494,8 @@
       }
       if (SR) {
         // the side roads here are dirt tracks (OpenStreetMap: highway=track, no surface given), not asphalt: the ground's material, each row of the strip
-        // widened to nine columns: soft edges in the ground's colour, two wheel ruts 1.5 m apart, dry grass between them away from the mouth
-        const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], rut = [1.04, 0.8, 0.58], loose = [0.92, 0.64, 0.44], hay = [0.8, 0.7, 0.42];
+        // widened to nine columns: soft edges in the ground's colour, two wheel ruts 1.5 m apart (the ground's own colour, slightly red as the verge's, the ruts darker), dry grass between them away from the mouth
+        const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], hay = [0.8, 0.7, 0.42];
         const ends = def.stranske.map(r => r[6].slice(-2));   // (a strip fades into the ground over its last 6 m)
         class Kolovoz extends RB {
           row(p) {
@@ -467,7 +503,7 @@
             const pts = E.map(v => { const t = (v + 1) * 2, k = Math.min(3, Math.floor(t)), q = t - k, a = p[k], b = p[k + 1]; return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), lerp(a[2], b[2], q)]; });
             const fd = Math.max(...ends.map(q => sstep(6, 0.5, Math.hypot(c[0] - q[0], c[2] - q[1])))), sredi = sstep(1, 5, nrDist(c[0], c[2]) - 7), h = crH(Math.round(c[0]), Math.round(c[2]), 79);
             const cols = pts.map((q, k) => {
-              const gc = API.nrGCol(q[0], q[2]), m = Math.min(k, 8 - k);
+              const gc = API.nrGCol(q[0], q[2]), m = Math.min(k, 8 - k), loose = tlaC(q[0], q[2], 0.8), rut = tlaC(q[0], q[2], 1.2).map(v => v * 0.84);
               const v = m === 0 ? mix(loose, gc, 0.75 * sredi) : m === 1 ? mix(loose, gc, 0.2 * sredi) : m === 2 ? rut : mix(loose, mix(hay, gc, 0.3), sredi * (m === 3 ? 0.35 : 0.65 + 0.3 * h));
               return mix(v, gc, fd); });
             return super.row(pts, cols, pts.map(q => [q[0] / 14, -q[2] / 14]));

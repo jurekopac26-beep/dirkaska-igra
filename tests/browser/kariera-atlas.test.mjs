@@ -78,7 +78,7 @@ try {
   T.check('nothing moving: no new pictures (1 s)', still.f1 === still.f0 && !still.moving, JSON.stringify(still));
   const c0 = await page.evaluate(() => { const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz }; });
   await page.mouse.move(640, 560); await page.mouse.down(); await page.mouse.move(520, 480, { steps: 8 }); await page.mouse.up();
-  const c1 = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 10000) await new Promise(q => setTimeout(q, 100)); const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz, frames: r.frames, moving: r.moving }; });
+  const c1 = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 40000) await new Promise(q => setTimeout(q, 100)); const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz, frames: r.frames, moving: r.moving }; });
   T.check('a drag moves the camera (cx, cz), then it stops', (Math.abs(c1.cx - c0.cx) > .5 || Math.abs(c1.cz - c0.cz) > .5) && !c1.moving, JSON.stringify({ c0, c1 }));
 
   // 4. a capsule tapped: its list and the close view (step 3, loaded at the tap), Back

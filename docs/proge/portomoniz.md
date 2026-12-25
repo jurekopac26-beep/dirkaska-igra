@@ -13,28 +13,138 @@ Zadnji del regionalne ceste ER101 na severozahodnem rtu Madeire, od vasi Santa p
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.portomoniz`, lastne znamenitosti in rastje v `js/world-portomoniz.js`, oprema ob cesti v `js/world-portomoniz-obcestje.js`, obala v `js/world-portomoniz-obala.js`):
 
-- **Severna obala Madeire poleti**: jasno popoldne, sonce z jugozahoda, nad morjem rahla meglica. Strmo pobočje je v terasah: suhi kamniti zidovi teras po plastnicah, med njimi pašniki in grmišča (raba tal iz ESA WorldCover, satelitskih posnetkov Sentinel-2 in karte višin krošenj; polovica grmišč je v igri trava pašnikov). Gozd so sestoji evkaliptov in lovorja (namesto smrek skupne okolice), ob robu ceste modri agapanti, v mestu palme. Barve tal so iz satelitskega posnetka Sentinel-2 (15. 8. 2025).
+- **Severna obala Madeire poleti**: jasno popoldne, sonce z jugozahoda, nad morjem rahla meglica. Strmo pobočje je v terasah: suhi kamniti zidovi teras po plastnicah, med njimi pašniki in grmišča (raba tal iz ESA WorldCover, satelitskih posnetkov Sentinel-2 in karte višin krošenj; polovica grmišč je v igri trava pašnikov). **Nizek gozd** (23. 12. 2026): na pobočju med serpentinami, ~1730–3400 m po startu, je po OpenStreetMap gozd (`natural=wood`, w134208099, © OpenStreetMap contributors, ODbL 1.0), zato tam namesto grmišč in vinogradov rastejo nizka drevesa (lovor in drevesna resa, 3–5 m, ob cesti gosto, dlje redkeje), od zidov teras pa ostane petina. Višji gozd so sestoji evkaliptov in lovorja (namesto smrek skupne okolice), ob robu ceste modri agapanti, v mestu palme. Barve tal so iz satelitskega posnetka Sentinel-2 (15. 8. 2025).
 - **Vinogradi**: na spodnjem delu pobočja majhne parcele v vetrobranih iz suhe rese (rjave ograje iz protja), trte v vrstah na nizkih latnikih.
 - **Hiše**: bele hiše z oranžnimi opečnimi strehami po obrisih stavb iz OpenStreetMap (namesto koč skupne okolice), z okni; brez imen in napisov.
 - **Morje**: Atlantik kot ena vodna ploskev na višini morja (morsko dno višinskega modela je pod njo poglobljeno), pljuskanje valov ob črni lavi obale, otoček s svetilnikom (bel stolp, galerija, svetilka pod rdečo kapo) pred rtom, galebi nad obalo; v pogledu v daljavo ocean v temno modri.
 - **Ob cesti**: razgledišče nad mestom in razgledišče nad obalo (tlakovana terasa ob cesti, nizek bel parapet z bazaltnim robom, klopi; kamnite plošče po odločitvi uporabnika 21. 12. 2026, samo videz), kapelica ob cesti, na cilju krožišče z vodnjakom in kipom (samo oblika, brez podobe resnične osebe). Po OSM (21. 12. 2026): 27 posameznih dreves in 3 palme na svojih mestih (prejšnjih 8 izmišljenih palm ni več), napeljava s tremi žicami čez serpentine med lesenim in jeklenim drogom (zgornji visok 15 m, da so žice nad asfaltom vsaj 6 m; višina je naša, na karti je ni), gredi in zid ob cilju, pipa s pitno vodo; 102 ulični svetilki ob vsej cesti (odločitev uporabnika 21. 12. 2026; cesta je na karti osvetljena, posameznih svetilk ni: razmik 30 m je pravilo, ne podatek; kjer so tla ob cesti več kot 2,5 m pod njo, pod opornim zidom ali v kotanji serpentine, svetilke ni).
-- **Oprema ob cesti** (po OpenStreetMap): v mestu trije prehodi za pešce (zebre) na ER101, tretji na izteku za ciljno črto; pločniki, kjer jih ima karta (nizek robnik ob asfaltu, za njim asfalt, ob cilju desno beton); štirje sivi koši za smeti pri razgledišču nad mestom in zelen pokrit koš ob trgu; cvetlična greda krožišča v vasi Santa (nizke rastline z modrimi in belimi cvetovi); tretje razgledišče na pobočju (majhna terasa, nizek bel parapet z bazaltnim robom proti morju, klop). Za možnost b (stikalo `SQUARE_B`, izbira uporabnika v PR #962) so pripravljeni še tlak trga ob cesti, prostor iz neobdelanega kamna pod njim in stopnice po pobočju. Samo grafika: vožnja, fizika, višine in promet (pešci ostanejo na cesti kot prej) se ne spremenijo.
+- **Oprema ob cesti** (po OpenStreetMap): v mestu trije prehodi za pešce (zebre) na ER101, tretji na izteku za ciljno črto; pločniki, kjer jih ima karta (tudi desno ob razgledišču nad mestom, ~1623–1734 m, oznaka `sidewalk:right=yes` na w204554573; nizek robnik ob asfaltu, za njim asfalt, ob cilju desno beton); štirje sivi koši za smeti pri razgledišču nad mestom in zelen pokrit koš ob trgu; cvetlična greda krožišča v vasi Santa (nizke rastline z modrimi in belimi cvetovi); tretje razgledišče na pobočju (majhna terasa, nizek bel parapet z bazaltnim robom proti morju, klop). Za možnost b (stikalo `SQUARE_B`, izbira uporabnika v PR #962) so pripravljeni še tlak trga ob cesti, prostor iz neobdelanega kamna pod njim in stopnice po pobočju. Samo grafika: vožnja, fizika, višine in promet (pešci ostanejo na cesti kot prej) se ne spremenijo.
 - **Obala** (po OpenStreetMap in Copernicus DEM): teren je odrezan na obalno črto OSM (onstran nje morje, na kopnem pas do ~22 m v steno; do 36 m od asfalta nič); bazaltne pečine s pasovi rdečkastega tufa, mokrim pasom ob vodi in skalami ob vznožju; naravni bazeni v obrisu kopališča (voda v kotanjah lave, betonske poti in beli zidovi po OSM, temne skale med njimi); lavine ploščadi (`natural=bare_rock`) in prodnata zaliva (`natural=shingle`) ob morju; otočki ostanejo, kot jih ima teren; hiše ob obali obdržijo svoja tla. Lava je hrapava in razlomljena (plošče na različnih višinah, mokra ob vodi, redke rjaste lise žlindre), ob njenem robu razsute kocke lave; ob pečinah, lavi, kopališču in otočkih pas pene, ki se proti morju zlije v modrino (samo ob obrisih z vodo zunaj), okoli skal v vodi pena; zidovi bazenov imajo ob vodi temen moker pas. Vse je ena mreža obale (en klic risanja).
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m) z morjem: pobočja z gozdom, planota nad njimi, bazaltne stene.
 - **Cesta**: bela prekinjena sredinska črta (4 m črte, 10 m presledka, v serpentinah neprekinjena), bele robne črte, jeklene varnostne ograje, kjer teren pada, rdeče-bele table s puščicami na zunanji strani serpentin, opozorilni trikotniki; nobenih imen podjetij ali znakov služb.
 - **Stranske ceste** (paket Realizem E, samo videz; OpenStreetMap, ODbL; `def.stranske`, `World.cesta.stranske` v `js/world-prelaz.js`): sedem cest se priključi glavni (pri ~693, ~2599, ~3375, ~3517, ~3568, ~3606 in ~3732 m): štiri ulice s stop črto, glavna cesta pri ~693 m s trikotniki, ozka tlakovana ulica in dovoz do parkirišča brez črt. Tri ulice v kraju (pri ~268, ~665 in ~3128 m levo) tečejo poševno ob cesti znotraj široke bankine in prečkajo črto ograje šele za 22 m, zato jih izvoz izpusti (`PROGE`, `izpusti`). Črte so po vzoru `CRTE.Italija`, ker portugalskih pravil (Regulamento de Sinalização do Trânsito) iz okolja ni bilo mogoče prebrati (`docs/realizem/paket-e.md`, »569d«). Na ustju ni ograje, zidu in bele robne črte, čez odprtino stoji vrsta oranžnih stebričkov. Avtobusni postajališči iz OSM (pri ~3628 m levo in ~4057 m desno) stojita za ograjo z nadstreškom in prazno tablo. Nevidna ograja ostane, nihče po njih ne vozi.
 - **Dirka**: start z lučmi pod portalom START, modri portali kontrolnih točk z višino, cilj FINISH s tablo PORTO MONIZ / MADEIRA, transparenta SANTA · PORTO MONIZ in 465 M → 29 M · 8 CURVAS (samo zemljepisna imena), redki gledalci ob startu, cilju in kontrolnih točkah.
 - **Živali**: koze, krave, kokoši in osel majhnih kmetij na terasah.
-- **Fotografije**: videz (bele hiše z oranžnimi strehami, terase s suhimi zidovi, vinogradi v vetrobranih, črna lava obale) je narejen po podatkih (OpenStreetMap, Sentinel-2) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest.
-- **Približki**: drevesa, rastline, zidovi teras, vinogradi in živali so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Hiše so generične (bele stene, opečna streha), razgledišči, kapelica in svetilnik prav tako. Oprema ob cesti: mere zeber so kot na drugih prehodih v igri (karta jih nima), četrti prehod 1,4 m od ciljne črte je izpuščen (pod črto); pločniki so poravnani z robom ceste v igri in široki 1,6 m (karta širine nima); koši, ki bi stali v prostoru ceste, so pomaknjeni za njegov rob; greda krožišča je samo zunaj prostora ceste (skozi ostalo gre cesta igre); terasa, parapet in klop tretjega razgledišča so generični, vrsta cvetlic tudi.
+- **Fotografije**: videz (bele hiše z oranžnimi strehami, terase s suhimi zidovi, nizek gozd med serpentinami, vinogradi v vetrobranih, črna lava obale) je narejen po podatkih (OpenStreetMap, Sentinel-2) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest.
+- **Približki**: drevesa, rastline, zidovi teras, vinogradi in živali so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Obris nizkega gozda je s karte, vrsta, višina in lega posameznih dreves v njem so približek (karta jih nima). Majhna transformatorska hišica desno na ~1811 m (w1583398648) je izpuščena: stala bi v prostoru ceste, za njegovim robom pa ~13 m od prave lege. Hiše so generične (bele stene, opečna streha), razgledišči, kapelica in svetilnik prav tako. Oprema ob cesti: mere zeber so kot na drugih prehodih v igri (karta jih nima), četrti prehod 1,4 m od ciljne črte je izpuščen (pod črto); pločniki so poravnani z robom ceste v igri in široki 1,6 m (karta širine nima); koši, ki bi stali v prostoru ceste, so pomaknjeni za njegov rob; greda krožišča je samo zunaj prostora ceste (skozi ostalo gre cesta igre); terasa, parapet in klop tretjega razgledišča so generični, vrsta cvetlic tudi.
 - **Pravno**: samo zemljepisna imena (Porto Moniz, Santa, Madeira); nobenih imen hotelov, restavracij, kavarn ali trgovin, kip v krožišču je samo oblika; oprema ob cesti je brez napisov, znakov in imen.
+
+## Popis po odsekih 200 m (23. 12. 2026)
+
+Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), ESA WorldCover, Sentinel-2, Copernicus DEM. »–« pomeni, da karta tam nima ničesar. Po vsej dolžini: asfalt, dva pasova, osvetljeno; omejitev 70 km/h do ~2600 m (ob razgledišču 1622–1734 m 50), nato 50, v ~3128–3518 m 40; sredinska in robni črti, ograje, stebrički in svetilke kot prej. Hiše iz karte stojijo na svojem mestu, razen hišice na ~1811 m in hiš preblizu roba trka: od 49 med startom in ciljem jih od tretje faze 20 stoji 2,5–10 m od prave lege, 29 jih igra še izpusti (štetje po odsekih v »Tretja faza«).
+
+| m | levo po virih | desno po virih | v igri | razlika |
+|---|---|---|---|---|
+| 0–200 | – | – | rob in črte ceste, teren in trava po rabi tal, podzemni kabel ni viden | brez razlike |
+| 200–400 | gozd ob ~236–350 m, 10 m od ceste | – | gozd 1. serpentine na svojem mestu | vrste in lege dreves so približek |
+| 400–600 | – | – | terase, trava, grmičevje | brez razlike |
+| 600–800 | 1 hiša (~790 m) | cesta ER101 iz vasi (~728 m), krožišče vasi Santa (679–717 m) | priključek ceste, greda krožišča | robnikov krožišča ni: skozi njegov del gre cesta igre; hiša stoji 7,5 m od prave lege |
+| 800–1000 | 1 hiša, gozd ob ~930–982 m (19 m) | 1 hiša | leva hiša, gozd | desna hiša (~930 m) je izpuščena: preblizu roba trka |
+| 1000–1200 | 3 hiše | – | vse tri hiše | brez razlike |
+| 1200–1400 | – | tlakovana pešpot do ceste, ~1280–1330 m | pešpot (novo) | širina 1,6 m je naša |
+| 1400–1600 | 3 hiše | – | nobene hiše | dve od treh hiš (~1470–1520 m) sta izpuščeni: preblizu roba trka; tretja (~1520 m) stoji 10 m od prave lege |
+| 1600–1800 | gozd od ~1756 m | pločnik, parkirišče ob cesti 1628–1728 m z dovozom, 4 koši, razgledišče 1684 m, kapelica 1722 m, pot, gozd od ~1718 m | vse našteto; parkirišče, dovoz in pot so novi | črt parkirnih mest karta nima, v igri jih ni |
+| 1800–2000 | bazen ob ~1832 m (55 m), nizek gozd | transformatorska hišica ~1811 m, lesen drog 1846 m | bazen (nov), drog, gozd | hišica izpuščena: stala bi v prostoru ceste |
+| 2000–2200 | 2 hiši, makadamska pot ~2114 m (39 m), nizek gozd | – | hiši, pot (nova), gozd | brez razlike |
+| 2200–2400 | nizek gozd, žice čez cesto 2304–2328 m | nizek gozd | gozd, žice | višina žic je naša |
+| 2400–2600 | 10 hiš, jeklen drog 2592 m, razgledišče 2598 m, stanovanjska ulica od ~2592 m | nizek gozd, žice | hiše, drog, razgledišče, ulica (nova) | 1 hiša (~2586 m levo) je izpuščena, druga (~2588 m) stoji 7,5 m od prave lege |
+| 2600–2800 | 1 hiša, parkirišče za 3 avte ~2694 m, razgledišče 2696 m | nizek gozd | hiša, razgledišče, parkirišče (novo) | obris parkirišča je naš (karta ima točko) |
+| 2800–3000 | nizek gozd | nizek gozd | gozd | brez razlike |
+| 3000–3200 | 1 hiša, stanovanjska ulica 3128–3186 m, dve ozki ulici | nizek gozd | hiša, ulice (nove) | brez razlike |
+| 3200–3400 | 19 hiš, ozka ulica 3208–3370 m (5 m od ceste), dovoz, pot s stopnicami, pločnik 3338–3370 m, tlakovani ulici, tlakovana pešpot | 4 hiše, gozd do ~3396 m | hiše, ulice, dovoz, pločnik in poti (novo) | stopnice so narisane kot pot; izpuščene so 4 hiše, 2 sta odmaknjeni |
+| 3400–3600 | 9 hiš, občinska stavba 3578 m, pločnik od 3562 m, trg 3590–3604 m, tlakovan prostor, vzdolžno parkiranje 3588 m, zebra 3572 m | 7 hiš, potok v prepustu 3522–3594 m, ulica 3518–3552 m, parkirišče 3568–3634 m z dovozom | vse razen tlaka trga; parkirišče in ulice so novi | trg, tlakovan prostor in stopnice so izklopljeni po odločitvi uporabnika 23. 11. 2026 (`SQUARE_B`); izpuščena je velika stavba ~3586 m levo, 3 hiše so odmaknjene |
+| 3600–3800 | 7 hiš, polnilnica 3602 m, postajališče s klopjo in košem 3628 m, pločniki 3608–3764 m, zebra 3646 m, ulice | 32 hiš, pločnik 3602–3646 m, betonske pešpoti, vzdolžno parkiranje 3696 m, ulica 3702–3732 m | hiše, postajališče, pločniki, zebra; polnilnica, pešpoti in ulice so nove | pas za parkiranje ni ločen od ceste (širina ceste ostane); izpuščenih je 12 hiš, 4 so odmaknjene |
+| 3800–3990 | hiše, pločnik 3824–3999 m, palme, gredi, zid | hiše | pločnik (nov), palme, gredi, zid, krožišče | zebra 1,4 m od cilja je izpuščena (pod ciljno črto); izpuščenih je 8 hiš, 8 je odmaknjenih |
+
+**Ocene** (1–5, po dveh krogih pogleda s kamero za avtom):
+
+| | prej | zdaj | kaj manjka do 5 |
+|---|---|---|---|
+| Cesta | 4 | 4 | varovalna ograja teče tudi čez ustja ulic (del trkov, ne spreminjamo), širina ostane 9,5 m (vožnja), črt parkirnih mest in širine pločnikov ni v virih |
+| Predmeti | 3 | 4 | posamezne svetilke in ograje niso na karti; robnikov krožišča Santa ni |
+| Stavbe | 2 | 4 | karta ima obris, redko višino; pročelja, barve in balkoni so tipični za otok, ne posneti |
+| Rastje in tla | 3 | 4 | vrste in lege dreves v gozdu niso na karti |
+
+**Novi približki**: hiše do 70 m od ceste imajo kamnite okvire oken, stekla, polkna, vrata s stopnico, venec, dimnik in ponekod balkon (razpored je naključen, ne resničen); širine ulic so po vrsti ceste (2,6–5 m), poti 1–1,6 m; ob cesti ležijo ulice in parkirišča v ravnini bankine. Okrogel in pravokoten bazen imata mere obrisa s karte. Kjer je cesta igre širša od prave, se ulica ali pot konča ob njenem robu; ostanki, krajši od 4 m, niso narisani. Spodnje parkirišče ima na bližnjem robu nizke stopnje, ker sledi terenu.
+
+Slike pred in po: `docs/slike/portomoniz/podrobno-{1650,2590,3590}m-{pred,po}.webp`.
+
+**Popravek parkirišč (23. 12. 2026)**: spodnji rob parkirišča v mestu (~3628 m) je visel do 1,7 m nad tlemi, rob ob razgledišču (~1670 m) do 1,1 m; zdaj ga do tal zapira nizek kamnit zid (videz zidu je približek, na karti ga ni). Rjave lise v asfaltu pri ~1640 m niso bile teren, ampak makadamska pot s karte v isti višini; poti se zdaj končajo ob robu parkirišča. Slike: `docs/slike/portomoniz/parkirisce-{1640,3615}m-{pred,po}.webp`.
+
+## Druga faza (23. 12. 2026): pregled po 100 m
+
+Cela proga prevožena v pogledu za avtom (42 slik, 0–4100 m) in primerjana z OpenStreetMap (izvoz 23. 12. 2026) in višinami. Koda se ni spremenila: rob trka, krivulja proge in fizika so zato enaki.
+
+- **Ujema se**: obrisi stavb v `def.bld` z obrisi na karti (do 60 m od osi: igra 168, karta 170–182, odvisno od roba pasu; število »100« v prejšnjem popisu je bilo napačno); vseh 27 dreves in 3 palme z vozlišči `natural=tree` (odmik do 1,5 m); zebre, pločniki, koši, razgledišča, kapelica, postajališči po metrih. Sumljiva mesta na slikah (1200, 1500, 1900, 2000 m) so zidovi teras, balvani in sence, ne napake.
+- **Razlika, hiše ob cesti** (popravljeno po neodvisnem pregledu; prešteto v igri): skupni graditelj (`js/world-prelaz.js`) izpusti hišo, če je njeno središče ali vogal manj kot 1,2 m za **robom trka**. Ta je tu 8,1–16,3 m od osi, rob asfalta pa 4,75 m. Zato manjka **57 hiš, 49 med startom in ciljem** (ena stoji tik za ciljno črto; pregled jo šteje zraven, zato 50). Samo 8 od 57 bi stalo na asfaltu igre, druge so v pasu med asfaltom in robom trka.
+
+Hiše do 60 m od osi (po središčih, vse / izpuščene; kjer se število razlikuje od popisa zgoraj, velja to štetje):
+
+| m | levo | desno |
+|---|---|---|
+| 600–800 | 1 / 1 | 1 / 0 |
+| 800–1000 | 1 / 0 | 1 / 1 |
+| 1400–1600 | 3 / 3 | – |
+| 2400–2600 | 10 / 2 | – |
+| 3200–3400 | 18 / 4 | 4 / 2 |
+| 3400–3600 | 7 / 2 | 5 / 2 |
+| 3600–3800 | 13 / 4 | 36 / 12 |
+| 3800–4000 | 5 / 2 | 21 / 15 |
+
+Sedem od 57 hiš je zunaj preglednice: štiri so pred startom (100–182 m pred črto), tri za 4000 m (4037, 4039 in 4103 m). V drugih odsekih med startom in ciljem ne manjka nobena. Zadnji odsek sega 9 m čez cilj in šteje tudi hišo za črto. Najbolj se pozna desno: na 3616–3692 m manjka vseh 8 hiš ulične vrste, na 3776–3914 m pa 16 hiš.
+
+**Vprašanje 1: hiše ob cesti** – odločeno: možnost 3, narejeno v tretji fazi (slike zdaj/možnost 1 na veji `slike/portomoniz-faza-2`: `docs/slike/portomoniz/faza-2/umik-{3355,3640,3680,3830}m.webp`)
+
+| | 1: umik do 10 m | 2: kot zdaj | 3: umik samo brez prekrivanj |
+|---|---|---|---|
+| vrne se od 57 hiš | 35 | 0 | 24 |
+| med startom in ciljem od 49 | 30 | 0 | 20 |
+| 3616–3692 m desno od 8 | 2 | 0 | 0 |
+| 3776–3914 m desno od 16 | 11 | 0 | 9 |
+| pari hiš, ki segajo druga v drugo (nad 0,2 m, do 70 m od osi) | 10 | 2 | 2 |
+
+- 1: hiša se od ceste odmakne po 2,5 m, največ 10 m (stikalo videza `hotels`, ki ga uporabljata Gudauri in Medeu). Prekrivanja ne preverja: 8 od 35 vrnjenih hiš sega v drugo hišo, 3 dodatne pa na ulico, pot ali parkirišče. Ulična vrsta 3616–3692 m se ne vrne (2 od 8), velika stavba ~3586 m levo tudi ne.
+- 2: hiše ostanejo izpuščene, lege drugih so točne.
+- **3 (priporočeno)**: enak umik, vendar se vrne samo hiša, ki ne sega v drugo hišo, ulico, pot, pločnik, parkirišče ali znamenitost. Podobno že dela Llogara (`housesBack` v `js/world-llogara.js`). Potrebna je manjša koda samo za to progo, ne ena vrstica.
+
+Prvotno priporočilo (umik za vse) ne velja več: doda 8 prekrivanj, ulične vrste pa ne vrne. Pri možnosti 3 trava desno na 3616–3692 m ostane; tam je 6 od 8 hiš tudi po umiku 10 m preblizu roba trka, drugi dve pa segata na ulico, parkirišče ali v sosednjo hišo. Vrnjene hiše so 2,5–10 m od prave lege in vsaj 5 m od asfalta. Pred izvedbo možnosti 1 ali 3 je treba preveriti še število klicev risanja.
+
+## Tretja faza (23. 12. 2026): hiše ob cesti
+
+Uporabnik je izbral možnost 3 (`hise-zamik`): hiše, ki jih skupni graditelj izpusti, se odmaknejo do 10 m, vrne pa se samo hiša, ki nikamor ne sega. Koda: `BACK` in `housesBack` v `js/world-portomoniz.js`, klic v `js/world-portomoniz-obcestje.js`; samo za to progo, skupne datoteke so nespremenjene.
+
+- **Pravilo**: umik po 2,5 m pravokotno na cesto, največ štirje koraki. Hiša se vrne, če je vsa vsaj 5 m od asfalta in ne sega v drugo hišo, ulico, pot, pločnik, parkirišče ali znamenitost. Obris, višina in smer ostanejo iz karte, lega je zato 2,5–10 m od prave.
+- **Vrne se 24 od 57 hiš**, med startom in ciljem 20 od 49; desno na 3776–3914 m 9 od 16, na 3616–3692 m nobena od 8 (tam ostane trava). Vrnjene hiše se ne prekrivajo z nobeno hišo.
+- **Rob trka se ni spremenil**: vseh 27 številskih nizov proge (rob levo in desno, os, višine) je pred spremembo in po njej enakih.
+- **Stranska sprememba**: okoli vrnjenih hiš ni rastlin, zato se je nekaj bližnjih rastlin, kamnov in vinogradov premaknilo (na primer ~3755 in ~3830 m levo). Hiša na 3356 m desno ima na strmini visok podstavek.
+- **Zmogljivost** (šest mest po progi, največ): 272 klicev in 843 tisoč oglišč; prej 273 in 848 tisoč. Mest v vasi (3640–3830 m) meritev ne zajame posebej.
+- Slike pred/po: veja `slike/portomoniz-faza-3`, `docs/slike/portomoniz/faza-3/odmik-{3355,3640,3755,3830}m.webp`.
+
+Hiše, ki še manjkajo (iste skupine kot v preglednici druge faze, prej / zdaj):
+
+| m | levo | desno |
+|---|---|---|
+| 600–800 | 1 / 0 | – |
+| 800–1000 | – | 1 / 1 |
+| 1400–1600 | 3 / 2 | – |
+| 2400–2600 | 2 / 1 | – |
+| 3200–3400 | 4 / 3 | 2 / 1 |
+| 3400–3600 | 2 / 1 | 2 / 0 |
+| 3600–3800 | 4 / 2 | 12 / 10 |
+| 3800–4000 | 2 / 1 | 15 / 8 |
+
+Od sedmih zunaj preglednice se vrnejo štiri (dve pred startom, dve za 4000 m).
+
+## Dan dirke (23. 12. 2026)
+
+Uporabnik je izbral možnost C (polno). Ob progi so zdaj redarji, gume in bale na zunanji strani ovinkov, trak, šotor, servisni kombiji, reševalno in gasilski vozili, oder za kamero in ograje pred ciljem. Vse stoji za robom trka, vožnja je enaka, novih gledalcev ni. Največ 273 klicev in 860 tisoč oglišč. Koda `js/world-portomoniz-dan.js`, izklop za primerjavo `?dd=0`; viri, seznam opreme in meritve: `docs/proge/portomoniz-dan-dirke.md`.
 
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).
 - **Podnebje**: blago subtropsko oceansko; severovzhodni pasat, oblaki na pobočju, poleti suho in toplo ob morju, valovi s severozahoda (privzetek: splošno poznavanje, brez meritev).
 - **Kamnina**: bazaltni lavini tokovi s plastmi rdečkastega tufa in žlindre; na obeh straneh mesta visoke morske pečine, mesto in kopališče na nizki temni lavi (OSM `natural=bare_rock`, `natural=coastline`).
-- **Rastje**: terase s pašniki in vinogradi v vetrobranih iz rese, više lovorov gozd in evkalipti (ESA WorldCover).
+- **Rastje**: terase s pašniki, zunaj gozda še nekaj vinogradov v vetrobranih iz rese, med serpentinami nizek gozd lovorja in rese (OpenStreetMap), više lovorov gozd in evkalipti (ESA WorldCover).
 - **Naravni bazeni**: kopališče med črno lavo na severni obali mesta (OSM `amenity=public_bath`, betonske poti in zidovi znotraj obrisa; posameznih bazenov karta nima), vzhodno od njega lavine ploščadi do otočka s svetilnikom, prodnati zalivi na obeh straneh.
 - **Pečine**: OSM nima `natural=cliff`; stene so iz obalne črte OSM in naklona Copernicus DEM (kjer pobočje ob obali v 40 m zraste za več kot ~25 m).
 

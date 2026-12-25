@@ -51,14 +51,14 @@
   late.push(['lombok', (L, { scen, excluded }, st) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!T || !P || !nrGround) return;
     const R = rng(9437), smooth0 = API.ROCK_SMOOTH, straw = [0.66, 0.62, 0.36], pale = [0.74, 0.64, 0.44], red = [0.6, 0.33, 0.25]; let n = 0, m = 0;
-    const open = (x, z) => { const c = nrLC(x, z); return c === 0 || c === 2; };
+    const tal = API.lbTal || (() => false), open = (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 2) && !tal(x, z); };   // (API.lbTal, js/world-lombok.js: nothing on the bare grey belt nor the stands' concrete; the red earth only where Sentinel-2 has it)
     API.ROCK_SMOOTH = true;
     for (let s = 0; s < T.len; s += 6) for (const side of [-1, 1]) {
       const r0 = R(), r1 = R(), r2 = R(); if (rbPit(s, side)) continue;
       const o = 8 + Math.pow(r1, 1.4) * 30, [gx, gz] = rbSide(s + (r2 - 0.5) * 6, side, o);
       if (!open(gx, gz) || !rbClear(excluded, gx, gz, 7)) continue;
       const dry = sstep(0.35, 0.7, P.n3(gx * 0.7 + 90, gz * 0.7 - 40)), q0 = sstep(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75));
-      if (nrLC(gx, gz) === 0 && P.n1(gx * 1.3 + 40, gz * 1.3 - 510) > 0.7 && r2 < 0.5 && nrSlope(gx, gz) < 0.4 && rbClear(excluded, gx, gz, 9)) { soil(scen, nrGround, gx, gz, 1.4 + R() * 1.8, vary(red, R, 0.03), R); m++; }
+      if (nrLC(gx, gz) === 0 && (API.lbTal ? tal(gx, gz, 2) : P.n1(gx * 1.3 + 40, gz * 1.3 - 510) > 0.7) && r2 < 0.5 && nrSlope(gx, gz) < 0.4 && rbClear(excluded, gx, gz, 9)) { soil(scen, nrGround, gx, gz, 1.4 + R() * 1.8, vary(red, R, 0.03), R); m++; }
       if (r0 > 0.3 + 0.35 * dry) continue;
       for (let q = 0, cnt = 4 + Math.floor(R() * 5); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 8, z = gz + (R() - 0.5) * 8, k = R(), a = R();
@@ -75,7 +75,7 @@
   late.push(['sakhir', (L, ctx, st) => {
     const { nrLC, NR: P } = API; if (!T || !P || !API.nrGround) return;
     const grit = (x, z) => { const c = nrLC(x, z); return c === 1 || c >= 3 ? 0 : sstep(0.42, 0.7, P.n1(x * 0.35 + 510, z * 0.35 + 90)); };
-    st.kamni = stones(ctx, rng(9439), 7, 29, grit, [[0.5, 0.44, 0.37], [0.58, 0.5, 0.41], [0.44, 0.4, 0.36], [0.63, 0.55, 0.45]], 0.18, 0.95, 4, 8);
+    st.kamni = stones(ctx, rng(9439), 7, 29, grit, [[0.5, 0.44, 0.37], [0.58, 0.5, 0.41], [0.44, 0.4, 0.36], [0.63, 0.55, 0.45]], 0.12, 0.5, 4, 8);   // (up to half a metre: the metre-wide ones read as slabs)
   }]);
 
   /* Aguascalientes: docs/proge/aguascalientes.md: »suha trava planote (zlata z olivnimi krpami, ob jarkih bolj zelena)«. Behind the

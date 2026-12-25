@@ -1,6 +1,6 @@
 // Izoard: an open road with four ways to drive it on one card, as Bâlea (def.modes: the race, the time trial, the duel in the traffic and the
 // run from the police). The road: the real line of the north side of the road over the Col d'Izoard (D902, the Hautes-Alpes, France), at full
-// scale and about 5 km: from ~1973 m up eighteen hairpins (def.curves, the game's numbering from the bottom) through the larch and pine forest
+// scale and about 5 km: from ~1969 m up eighteen hairpins (def.curves, the game's numbering from the bottom) through the larch and pine forest
 // and over the pasture to the col (2360 m), the hairpins flatter than the legs between them. Its data as tools/proga/proga.py wrote it and the
 // shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length code (8 classes: forest most of it,
 // pasture, shrubs, scree), the satellite colours (one RGB 5-6-5 per terrain cell near the road), the power line along the road and its poles,
@@ -25,7 +25,7 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.name === 'Izoard, Francija' && def.en.name === 'Izoard, France',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~1973 m up to the col (2360 m), 4.8-5.0 km', Math.abs(def.alt[0] - 1973) < 15 && def.alt[1] === 2360 && T.raceLen > 4800 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~1969 m up to the col (2360 m), 4.8-5.0 km', Math.abs(def.alt[0] - 1969) < 3 && def.alt[1] === 2360 && T.raceLen > 4800 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('izoard'));
 
@@ -143,6 +143,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// 8b. the walls between the legs: at most 4 m, a bank below (the user's choice of 23. 12. 2026), told by the look (js/world-prelaz.js, text only)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/world-prelaz.js'), 'utf8'), a = src.indexOf('\n    izoard: {'), look = src.slice(a, src.indexOf('\n    },', a));
+  check('walls: between the legs at most 4 m, with no tolerance (bkCap 4, bkTol 0), a bank below', a > 0 && /bkCap: 4, bkTol: 0,/.test(look), `${look.length} characters of the look`);
+}
+
 // 9. the dodelava (#1248): the flyover before the lights (def.fly: six stops up the road in order, each hairpin's caption at its own hairpin, the
 // ravine's at its sign), the tree line over the larches (def.flyTL: ~2250 m, where the marmots' whistles start too: js/sfx-izoard.js), the chamois
 // on the open slopes (def.zivali), the scree by the road under the col and the needles of the Casse Déserte (js/world-izoard.js: its data read as text,
@@ -165,6 +171,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     SC.length > 300 && SC.every(c => c[2] >= 1 && c[2] <= 3) && q.every(o => Math.abs(o.d) < 75 && o.s - T.startS > 3500) && NE.length >= 40 && NE.every(n => n.length === 4 && n[2] >= 5 && n[2] <= 20)
       && /js\/world-izoard\.js/.test(rd('index.html')) && /js\/sfx-izoard\.js/.test(rd('index.html')),
     `${SC.length} cells from ${Math.round(Math.min(...q.map(o => o.s - T.startS)))} m, farthest ${Math.max(...q.map(o => Math.abs(o.d))).toFixed(0)} m; ${NE.length} needles`);
+  // the markings as OpenStreetMap has them (docs/proge/izoard.md, »Talne črte in poti na prelazu«); the furniture drawn by one file only
+  const pl = rd('js/world-prelaz.js'), look = pl.slice(pl.indexOf('\n    izoard: {'), pl.indexOf('\n    izoard: {') + 4000), cyc = [...(/cycle: \[(\[.*?\])\],/.exec(look) || ['', ''])[1].matchAll(/\[(-?\d+), (\d+), (-?1),/g)].map(m => m.slice(1, 4).join(' ')).join(', '), nc = /noCentre: (\d+)/.exec(look);
+  const r12 = rd('js/world-realizem12.js'), iz = r12.slice(r12.indexOf('\n    izoard: {'), r12.indexOf('\n  };', r12.indexOf('\n    izoard: {')));
+  check('markings: no centre line before the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
+    nc && +nc[1] === 4879 && cyc === '-160 2365 1, 2365 3527 -1, 3527 3545 1' && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane ${cyc}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

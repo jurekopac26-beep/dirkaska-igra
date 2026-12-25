@@ -64,7 +64,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [0.86, -1.665], z: [0.65, 0.86], y: [0.33, 0.07], sill: [-0.9, 0.88, 0.215, 0.845], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
       streha: { x0: -1.05, x1: -0.02, xf: -0.06, xr: -0.75 },
       stresna_zajemalka: { x: -0.02, z: 0, back: -1.0, part: 'scoop' },
-      antena: { x: -0.68, z: 0.32, fin: [-1.0, 0], front: [-0.17, 0.45] },
+      antena: { x: -0.68, z: 0.32, fin: [-1.02, -0.35], side: true, front: [-0.17, 0.45] },
       zaluzije: { x0: -1.6, y0: 1.01, x1: -1.1, y1: 1.33, w: 0.5 },
       ogledala: { x: 0.6, y: 0.97, z: 0.87, w: 0.09, h: 0.08, d: 0.14, z0: 0.8, fwd: 0.06, up: 0.02, sail: [[0.69, 0], [0.52, 0], [0.56, 0.24], [0.66, 0.14]] },
       vrata: { x: [-0.19, 0.79], y: [0.32, 0.9], handle: [-0.08, 0.82, 0.85, 0.13, 0.026], win: [[-0.17, 0.07], [0.62, 0.07], [0.02, 0.93], [-0.17, 0.93]], frame: [-0.2, -0.165, 0.9, 0.98] },
@@ -377,8 +377,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const side = (x0, x1, y0, y1, z, col, d) => F([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, [0, 0, d], IN);                 // (its side, facing d)
           // (only the faces seen from the seats and through the open doors: the boxes' tops and sides, the dials flat discs)
           // the floor (narrower between the rear tubs), the toe board, the tunnel
-          top(-0.85, 0.62, 0.25, -0.78, 0.78, SH); top(-1.3, -0.85, 0.25, -0.6, 0.6, SH);
-          F([[0.62, 0.25, -0.78], [0.62, 0.25, 0.78], [0.82, 0.62, 0.78], [0.82, 0.62, -0.78]], SH, [-1, 0.5, 0], IN);
+          top(-0.85, 0.62, 0.25, -0.815, 0.815, SH); top(-1.3, -0.85, 0.25, -0.6, 0.6, SH);
+          F([[0.62, 0.25, -0.815], [0.62, 0.25, 0.815], [0.82, 0.62, 0.8], [0.82, 0.62, -0.8]], SH, [-1, 0.5, 0], IN);
           top(-0.85, 0.75, 0.38, -0.11, 0.11, SH); for (const s of [-1, 1]) side(-0.85, 0.75, 0.25, 0.38, s * 0.11, SH, s);
           // the dashboard under its top: a flocked shell across the car, a little higher in the middle
           { const prof = (z, h) => [[0.82, 0.885], [0.36, 0.775 + h], [0.335, 0.72], [0.4, 0.62]].map(([x, y]) => [x, y, z]), R = [prof(-0.79, 0), prof(-0.2, 0.04), prof(0.2, 0.04), prof(0.79, 0)];

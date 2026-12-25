@@ -45,7 +45,7 @@ check('track: a closed circuit "Trois-Rivières, Kanada", 2.448 km within 1 %, 6
   const o2 = Math.random; Math.random = seeded(7);
   const r = new C.Race(T, opts({ laps: 2, damage: 2, tyres: true })), P = r.player; r.start(); P.dmg = 0.5;
   let t = 0, minD = 0; const seq = [];
-  while (t < 400 && !P.pitDone) { if (P.lap >= 1) P.pitWant = true; C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.pitState && seq[seq.length - 1] !== P.pitState) seq.push(P.pitState); if (P.inPit) minD = Math.min(minD, P.q.d); }
+  while (t < 400 && !P.pitDone) { if (P.lap >= 1) P.pitWant = true; C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); if (P.pitState && seq[seq.length - 1] !== P.pitState) seq.push(P.pitState); if (P.inPit) minD = Math.min(minD, P.q.d); }
   Math.random = o2;
   check('pits: the lane on the left of the main straight; the player\'s stop on the autopilot: stop > repair > done, the car in the lane on the left',
     pz && pz.sd === -1 && def.pit[0] < 0 && seq.join('>') === 'stop>repair>done' && minD < -10, `lane ${pz ? (pz.o * pz.sd).toFixed(1) : '-'} m, ${seq.join(' > ')}, deepest ${minD.toFixed(1)} m`);

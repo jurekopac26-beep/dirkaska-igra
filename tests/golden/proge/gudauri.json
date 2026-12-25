@@ -1,11 +1,11 @@
 {
  "sim": {
   "gudauri/race/cs": {
-   "digest": "741b36117c9845ad040e9d20",
-   "lead": 1721,
+   "digest": "f19643cea00cb0eb7ffc2a09",
+   "lead": 1721.7,
    "car0": [
-    -179.8,
-    -782.94
+    -172.2,
+    -777.84
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "gudauri/demo/cs": {
-   "digest": "8a49536101ffef3d493f9075",
+   "digest": "e0568d096ce59eb0ee36802c",
    "lead": 1886.5,
    "car0": [
     -383.65,
@@ -29,11 +29,11 @@
    }
   },
   "gudauri/upg/cs": {
-   "digest": "2f397d5acfac4f95d5ccfced",
+   "digest": "7aa5dbfeb096afe38e35ab78",
    "lead": 1856.4,
    "car0": [
-    -334.87,
-    -884.31
+    -325.7,
+    -875.29
    ],
    "cover": {
     "dmg": 0,
@@ -43,39 +43,39 @@
    }
   },
   "gudauri/crash/cs": {
-   "digest": "d6ddb089db93240fc32bd0ac",
-   "lead": 1700.5,
+   "digest": "98e6e2cb60d07507503ae05b",
+   "lead": 1700.3,
    "car0": [
-    -263.45,
-    -775.13
+    -193.19,
+    -759.21
    ],
    "cover": {
-    "dmg": 0.4,
+    "dmg": 0.31,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "gudauri/formula/cs": {
-   "digest": "10425cb8bf1d120f38e52dd9",
+   "digest": "ad6525458f50078dd201eab8",
    "lead": 1909.5,
    "car0": [
-    -232.62,
-    -804.37
+    -226.4,
+    -805.48
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "gudauri/lm/cs": {
-   "digest": "bea02d853c5adf579728c238",
-   "lead": 1869.9,
+   "digest": "74ec6bd2fbc0fa423b82819a",
+   "lead": 1869.2,
    "car0": [
-    -265.31,
-    -817.5
+    -237.82,
+    -808.19
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "gudauri/car/cs": {
-   "digest": "39155c9f3618670a6d82de18",
-   "lead": 1699.8,
+   "digest": "4e503d98272ab41273282418",
+   "lead": 1700.1,
    "car0": [
-    -183.94,
-    -756.06
+    -193.63,
+    -759.48
    ],
    "cover": {
     "dmg": 1,
@@ -103,74 +103,74 @@
   "gudauri/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 154.02,
+   "winner": 152.58,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "408b18d5f7b2b768a2f2f09e"
+   "digest": "b224ef7aaa56de8122f60152"
   },
   "gudauri/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 183.57,
+   "winner": 184.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6d221cc1fd40ddb494619885"
+   "digest": "eb20670c98e10ae5ad2ed4a2"
   },
   "gudauri/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 138.74,
+   "winner": 139.23,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b0f5ceb71e8ad314c03d893c"
+   "digest": "59d9ad5c4fb90d0d16a6b038"
   },
   "gudauri/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 138.94,
+   "winner": 139.36,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9a891c54c03d3c6da1342083"
+   "digest": "64f04918ec455d89849060a0"
   },
   "gudauri/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 151.3,
+   "winner": 150.94,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fe49911de3087652b8868c66"
+   "digest": "4cf32902886ac4ae6750fc9e"
   }
  },
  "world": {
   "gudauri": {
-   "meshes": 2399,
-   "verts": 1478202,
-   "instances": 55102,
-   "props": 123,
-   "crowd": 153,
-   "world": "1f02f588",
-   "propsHash": "7842045f",
-   "floor": "1d27c64f/10248",
+   "meshes": 2424,
+   "verts": 1469841,
+   "instances": 54162,
+   "props": 122,
+   "crowd": 140,
+   "world": "e2402501",
+   "propsHash": "bb6f7fc7",
+   "floor": "491d708e/10248",
    "groups": {
-    "-:MeshLambertMaterial": "f87f1096",
-    "-:MeshPhongMaterial": "1a23c8ef",
+    "-:MeshLambertMaterial": "f15cad5",
+    "-:MeshPhongMaterial": "f0f0146a",
     "-:MeshBasicMaterial": "170fb582",
-    "rob:MeshLambertMaterial": "4cb6d475",
+    "rob:MeshLambertMaterial": "76e6a268",
     "irFar:MeshLambertMaterial": "bea13c8c",
-    "crowd:MeshLambertMaterial": "be9c0426",
-    "ao:MeshBasicMaterial": "e80cd78c",
-    "tyremarks:MeshBasicMaterial": "98977a4",
-    "roadwear:MeshLambertMaterial": "be470039"
+    "crowd:MeshLambertMaterial": "aeb85c87",
+    "ao:MeshBasicMaterial": "b2d9347f",
+    "tyremarks:MeshBasicMaterial": "af9ebf1f",
+    "roadwear:MeshLambertMaterial": "2b6a7cd8"
    }
   }
  }

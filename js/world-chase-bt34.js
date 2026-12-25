@@ -42,7 +42,7 @@
     const gap = (a, b) => { const d = Math.abs(a - b); return Math.min(d, N - d); };
     // the verge as the builder draws it (js/world-rbring.js rbVerge, with a banked corner's tilt): [offset, height above the road]
     const prof = (i, sd) => { const bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = (o) => bankY(i, sd * o), lift = (o, h) => [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06 - y - bk(o))];
-      return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)]; };
+      return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, T.robDno == null ? -0.4 : T.robDno)]; };
     const hAt = (i, sd, o) => { const Q = prof(i, sd); let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1];
       return T.hy[i] + bankY(i, sd * o) + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
@@ -52,7 +52,9 @@
     const R = rng(34101), soft = softScen(root, matV), step = 6.0;
     for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) {
       if (pit(i, sd)) continue;
-      const bar = sd > 0 ? T.br[i] : T.bl[i], trap = !!(sd > 0 ? T.gravR : T.gravL)[i], e0 = w + (T.curb && T.curb[i] ? cw : 0.05) + 0.5, e1 = bar - (trap ? 1.0 : 0.45);
+      const bar = sd > 0 ? T.br[i] : T.bl[i], h = sd > 0 ? 1 : 0, trap = !!(h ? T.gravR : T.gravL)[i],
+        out = !!T.trI && T.trO[h][i] > 0,   // (def.traps: the raked sand only inside the trap's own outline)
+        e0 = Math.max(w + ((T.kerbLR ? T.kerbLR[h] : T.curb || [])[i] ? cw : 0.05), out ? T.trI[h][i] : 0) + 0.5, e1 = out ? T.trO[h][i] - 0.5 : bar - (trap ? 1.0 : 0.45);
       const du = dune(i, sd, bar), g = hV(i);
       const own = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && gap(q.i, i) * ds < 12 && q.dd <= 0 && Math.abs(q.lat) > e0 - 0.3 && Math.abs(q.lat) < bar - 0.3 && q.lat * sd > 0 && !excluded(x, z); };
       // the strip between the kerb and the rail: on a trap the raked sand, elsewhere the mown grass
@@ -103,7 +105,9 @@
     gr: [[0.36, 0.5, 0.2], [0.42, 0.54, 0.22]], grY: [[0.46, 0.5, 0.26], [0.5, 0.52, 0.28]], earth: [[0.34, 0.26, 0.19], [0.38, 0.29, 0.21]],
     leaf: [[0.4, 0.31, 0.2], [0.44, 0.34, 0.22]], tall: [[0.34, 0.5, 0.18], [0.46, 0.56, 0.24]], fern: [0.24, 0.42, 0.16],
   };
-  const UJV = { step: 3.2, share: 0.5, foot: 0.25,
+  const UJQ = {}, UJV = { step: 3.2, share: 0.5, foot: 0.25,
+    hy: (x, z, j) => API.T._hyAt(API.T.queryLook(x, z, j, UJQ).s),   // (on this climb the nearest sample's height is up to 0.24 m off)
+    bad: (x, z, r) => !!(API.vrStubAt && API.vrStubAt(x, z, r)),   // (none on the side roads' mouths: patches and tufts lay on the asphalt)
     patch: (R) => { const r = R();
       return r < 0.34 ? P(R, UJ.gr[0], UJ.gr[1], 0.9, 1.3)   // (the verge's grass, greener)
         : r < 0.58 ? P(R, UJ.grY[0], UJ.grY[1], 0.8, 1.1)   // (yellower, sun-dried)

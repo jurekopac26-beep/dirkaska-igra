@@ -87,7 +87,7 @@ DESC_EN = ('A city course in Mombasa, the port city on an island off the coast o
            'old town, under the west wall of the old Portuguese fortress of the 16th century and along the shore road above the Likoni channel. '
            'Drive on the left. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [83, 87, 94], 'wet': {'cs': [98, 102, 110]}, 'winter': {'cs': [95, 99, 107], 'wet': {'cs': [115, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [83, 87, 94], 'wet': {'cs': [98, 102, 110]}, 'winter': {'cs': [95, 100, 107], 'wet': {'cs': [116, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 FLY = [(340, 'Stolpnice'), (1130, 'Trdnjava'), (2140, 'Svetilnik'), (2900, 'Kanal Likoni')]   # (the menu's flyover: metres after the start line along OSM's line)
@@ -117,7 +117,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
   const MO_H = [%(luh)s];
   TRACK_DEFS.push({
-    look: { fog: 0xd6e1e6, sun: 0xfff3dc, sunI: 1.24, sky: 0x9fc6ea, gnd: 0x66684a, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 1.1, sunOff: [55, 86, 40], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Mombasa: a humid afternoon on the coast, the sun high in the south
+    look: { fog: 0xd6e1e6, sun: 0xfff3dc, sunI: 1.24, sky: 0x9fc6ea, gnd: 0x66684a, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 1.1, sunOff: [55, 86, 40], sunJ: [[55, 86, -40], [55, 86, -40]], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Mombasa: a humid afternoon on the coast, the sun high in the south
     say: 'Mombasa',
     zivali: { a: ['egret'], t: [], city: true },
     id: 'mombasa', name: 'Mombasa, Kenija', theme: 'mombasa', open: true, leftHand: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
@@ -128,6 +128,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
+    // the barrier (the collision edge) at the inside of three sharp bends, smoothed sample by sample, where the offset is longer than the
+    // bend's radius and the edge ran back on itself (a kink in the wall): at most 0.69 m (251 m left), 1.10 m (1005 m right), 0.30 m (1297 m left)
+    // (23. 12. 2026, docs/proge/mombasa.md; the niche at 962-984 m left stays)
+    wide: [
+      [238.3, 238.3, -1, 0.01, 2], [240.3, 240.3, -1, 0.19, 2], [242.3, 242.3, -1, 0.56, 2], [244.3, 244.3, -1, 0.69, 2], [246.3, 246.3, -1, 0.59, 2], [248.3, 248.3, -1, 0.43, 2], [250.3, 250.3, -1, 0.14, 2], [252.3, 252.3, -1, -0.05, 2], [254.3, 254.3, -1, -0.39, 2], [256.3, 256.3, -1, -0.61, 2], [258.3, 258.3, -1, -0.65, 2], [260.3, 260.3, -1, -0.38, 2], [262.3, 262.3, -1, -0.04, 2],
+      [984.2, 984.2, 1, -0.2, 2], [986.2, 986.2, 1, -0.5, 2], [988.2, 988.2, 1, -0.7, 2], [990.2, 990.2, 1, -0.9, 2], [992.2, 992.2, 1, -1.1, 2], [994.2, 994.2, 1, -1.1, 2], [996.2, 996.2, 1, -0.9, 2], [1000.2, 1000.2, 1, 0.2, 2], [1002.2, 1002.2, 1, 0.1, 2], [1004.2, 1004.2, 1, 0.4, 2], [1006.2, 1006.2, 1, 0.7, 2], [1008.2, 1008.2, 1, 0.9, 2], [1010.2, 1010.2, 1, 0.9, 2], [1012.2, 1012.2, 1, 0.9, 2], [1014.2, 1014.2, 1, 0.7, 2], [1016.2, 1016.2, 1, 0.5, 2], [1018.2, 1018.2, 1, 0.4, 2], [1020.2, 1020.2, 1, 0.2, 2],
+      [1268.2, 1268.2, -1, -0.09, 2], [1270.2, 1270.2, -1, -0.15, 2], [1272.2, 1272.2, -1, -0.18, 2], [1274.2, 1274.2, -1, -0.18, 2], [1276.2, 1276.2, -1, -0.21, 2], [1278.2, 1278.2, -1, -0.18, 2], [1280.2, 1280.2, -1, -0.15, 2], [1282.2, 1282.2, -1, -0.24, 2], [1284.2, 1284.2, -1, -0.12, 2], [1286.2, 1286.2, -1, -0.06, 2], [1288.2, 1288.2, -1, 0.09, 2], [1290.2, 1290.2, -1, 0.27, 2], [1292.2, 1292.2, -1, 0.3, 2], [1294.2, 1294.2, -1, 0.3, 2], [1296.2, 1296.2, -1, 0.3, 2], [1298.2, 1298.2, -1, 0.27, 2], [1300.2, 1300.2, -1, 0.15, 2], [1302.2, 1302.2, -1, 0.06, 2], [1304.2, 1304.2, -1, 0.03, 2], [1306.2, 1306.2, -1, 0.03, 2], [1308.2, 1308.2, -1, 0.03, 2]],
     elev: MO_H.map((h, i) => [i / (MO_H.length - 1), h / 10]),
     widths: %(widths)s,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
@@ -261,6 +268,7 @@ def build_world():
     data = {
         'dem': D, 'lc': LC, 'far': FAR,
         'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], b[6]] for b in J['bld']],
+        'bldO': [[k, pl(p)] for k, p in J['bldOutline']],   # (OSM's outline of a building that is no rectangle, [index in bld, x, z, ...]: what is left of one cut back from the road)
         'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
         'coast': [pl(c_) for c_ in J['coast']],
         'cliffs': [pl(c_) for c_ in J['cliffs']],

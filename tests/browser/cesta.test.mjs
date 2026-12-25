@@ -36,6 +36,21 @@ const look = (page) => page.evaluate(() => {
       profil: [P.width, P.height], sum: [N.width, N.height], dirka: U.uCeA.value.y, prah: U.uCeA.value.z, olje: U.uCeA.value.w, len: Math.round(1 / U.uCeA.value.x) === Math.round(window.__game.race.track.len) }; }
   return r;
 });
+// what the road and its paint are made of, whatever meshes they are split into (on a phone js/telefon-spoj.js joins them into fewer
+// meshes): for each kind and colour the points, the triangles, the extent (cm) and the sum of the triangles' hashes (their corners in
+// the world, to the cm, in order: the same triangles in any order and any split give the same sum; one gone or moved another one)
+const content = (page) => page.evaluate(() => {
+  const by = {}, v = new THREE.Vector3(), W = Render.world; W.root.updateMatrixWorld(true);
+  const mix = (h, x) => { h = Math.imul(h ^ (x | 0), 0x9e3779b1); return h ^ (h >>> 15); };
+  W.root.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !/^(asfalt|barva)$/.test(m.userData.cesta)) return;
+    const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, k = m.userData.cesta + ' ' + m.color.getHexString();
+    const e = by[k] || (by[k] = { verts: 0, tris: 0, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], h1: 0, h2: 0 }), q = new Int32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); ['x', 'y', 'z'].forEach((c, j) => { const x = q[i * 3 + j] = Math.round(v[c] * 100); e.box[j] = Math.min(e.box[j], x); e.box[j + 3] = Math.max(e.box[j + 3], x); }); }
+    e.verts += P.count; e.tris += n / 3;
+    for (let t = 0; t < n; t += 3) { let a = 1, b = 2; for (let c = 0; c < 3; c++) { const i = I ? I.getX(t + c) : t + c; for (let j = 0; j < 3; j++) { a = mix(a, q[i * 3 + j]); b = mix(b, q[i * 3 + j] + 77); } } e.h1 = (e.h1 + a) | 0; e.h2 = (e.h2 + b) | 0; } });
+  return Object.keys(by).sort().map(k => [k, by[k]]);
+});
+const same = (a, b) => a.length >= 2 && JSON.stringify(a) === JSON.stringify(b);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
   const tab = await page.evaluate(() => { const C = World.cesta, ids = Object.keys(C.PROGE), by = new Map(Core.TRACKS.map(d => [d.id, d]));
@@ -45,7 +60,7 @@ try {
     tab.ids.length >= 12 && !tab.missing.length && !tab.noCountry.length && !tab.kinds.length, JSON.stringify(tab));
 
   await startTrack(page, 'spa');
-  const spa = await look(page);
+  const spa = await look(page), spaC = await content(page);
   T.check('Spa: the road\'s meshes and the lines\' take the look (the world\'s count is what is in the world)',
     spa.cesta && spa.cesta.id === 'spa' && spa.cesta.asfalt >= 10 && spa.cesta.barva >= 10 && spa.road === spa.cesta.asfalt && spa.paint === spa.cesta.barva, JSON.stringify(spa));
   T.check('Spa: one road material, a copy of the builder\'s (its texture, its colours), a circuit\'s; the lap\'s profile 2048 x 1 over its length, the noise 128 x 128',
@@ -82,7 +97,7 @@ try {
     off && spa0.cesta === null && spa0.road === 0 && spa0.paint === 0 && spa0.meshes === spa.meshes && spa0.verts === spa.verts && spa0.plain === spa.plain + spa.road, JSON.stringify({ spa0, meshes: spa.meshes, verts: spa.verts, plain: spa.plain, road: spa.road }));
 
   await startTrack(page, 'tianmen');
-  const tia = await look(page);
+  const tia = await look(page), tiaC = await content(page);
   T.check('Tianmen: an open road\'s look (the lanes\' oil strip), every road mesh and the lines',
     tia.cesta && tia.cesta.asfalt >= 10 && tia.cesta.barva >= 10 && tia.road === tia.cesta.asfalt && tia.mat && tia.mat.dirka === 0 && tia.mat.olje > 0 && tia.mat.only && tia.mat.len, JSON.stringify(tia));
   // the broken edge: the road's material reads it from the profile's second row; every line mesh knows its place on the road (ceSO, as
@@ -274,6 +289,7 @@ try {
   // the run-offs lie flat at the road's height, so where an access road crosses a gravel trap the trap is lifted a little and lies over
   // the strip (the gravel stays gravel, as the cars feel it; the road shows from the opening in the barrier on); the verge's grass clumps
   // keep off the strips (the shared verge() reads the builder's cestaKrogi)
+  // (since 23. 12. 2026 the gravel lies only where OpenStreetMap has it, so few strips cross it, and the verge has no clumps: def.noTufts)
   // (spaQ: grav, the strips' triangles whose middle lies on the model's gravel, 3.5 m and more from the asphalt and 1.5 m and more inside the
   // barrier; bare, those of them with nothing but the strip under a ray from above; tufts, the verge's clumps standing on a strip's triangle)
   const spaQ = () => page.evaluate(() => {
@@ -302,8 +318,8 @@ try {
   T.check('Spa: OpenStreetMap\'s access roads for the look (every road of the track\'s data drawn: a strip through an opening in the barrier at each mouth, the mouths 3 to 40 m wide, a row of orange posts across each, none within 2 m of the asphalt; the circuit\'s edge line runs on across every mouth); the track\'s model as a track built alone has it',
     sq.n >= 1 && sq.n === sq.osm && sq.mouths === sq.n && sq.wMin >= 3 && sq.wMax <= 40 && sq.strips >= 1 && sq.stripV > sq.n * 20 && sq.stripV <= 4000 && sq.far === 0 && sq.open === 0 &&
     sq.posts >= sq.n * 2 && sq.posts <= sq.n * 27 && sq.rows === sq.n && sq.road >= 2 && sq.stat[0] === sq.n && sq.stat[1] === sq.posts && sq.model, JSON.stringify(sq));
-  T.check('Spa: where an access road crosses a gravel trap the trap lies over its strip; no grass clump of the verge stands on a strip',
-    sx.grav >= 10 && sx.bare === 0 && sx.clumps > 200 && sx.tufts === 0 && sx.krogi >= sq.n, JSON.stringify(sx));
+  T.check('Spa: where an access road crosses a gravel trap the trap lies over its strip; no grass clumps along the verge (def.noTufts: no source shows them)',
+    sx.grav >= 1 && sx.bare === 0 && sx.clumps === 0 && sx.tufts === 0 && sx.krogi >= sq.n, JSON.stringify(sx));
 
   // an open public road's junctions (package E1, Rio do Rastro): every road of the track's data is drawn (the export leaves out what the
   // builder cannot draw), the guardrail open at each mouth with a row of posts, the white edge line broken off there (a public road's
@@ -313,6 +329,11 @@ try {
   T.check('Rio do Rastro: OpenStreetMap\'s junctions for the look on an open road (every road of the data: a strip through an opening in the guardrail, the mouths 3 to 40 m wide, a row of orange posts across each, none within 2 m of the asphalt; the white edge line open at every mouth; street lamps, no more than the data\'s); the track\'s model as a track built alone has it',
     rq.n >= 1 && rq.n === rq.osm && rq.mouths === rq.n && rq.wMin >= 3 && rq.wMax <= 40 && rq.strips >= 1 && rq.stripV > rq.n * 20 && rq.stripV <= 4000 && rq.far === 0 && rq.open === rq.n &&
     rq.posts >= rq.n * 2 && rq.posts <= rq.n * 27 && rq.rows === rq.n && rq.road >= 2 && rq.stat[0] === rq.n && rq.stat[1] === rq.posts && rq.lamps[0] >= 1 && rq.lamps[0] <= rq.lamps[1] && rq.model, JSON.stringify(rq));
+  // the chevrons at the hairpins: no post longer than 3 m (where a retaining wall holds the road up, the ground lies 8 to 40 m below and the
+  // post is held by the wall, its foot at the wall, not on that ground), every other post stands in the ground
+  const rt = await page.evaluate(() => Render.world.tableDrogovi);
+  T.check('Rio do Rastro: the chevrons\' posts are at most 3 m long, those over a drop held by the wall (foot below its top), the others in the ground',
+    rt.length >= 40 && rt.every(q => q.drog > 1 && q.drog <= 3 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 : q.noga < 0)) && rt.filter(q => q.zid).length >= 6, JSON.stringify(rt.filter(q => q.zid || q.drog > 3)));
 
   // the passes' side roads (group 569c, js/world-prelaz.js; an open road): as on Livorno a strip through an opening in the rail at each
   // mouth and a row of posts across it; the white edge line broken across each mouth (a ray down at the line's place in the mouth's
@@ -631,16 +652,6 @@ try {
   }
   T.check('no errors on the tracks of group 569e', errors.length === 0, errors.slice(0, 3).join(' | '));
 
-  const low = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
-  await startTrack(low.page, 'spa');
-  const spaL = await look(low.page);
-  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await startTrack(low.page, 'tianmen');
-  const tiaL = await look(low.page);
-  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  T.check('NIZKA: the same look (a phone\'s tier; an open road\'s broken edge too), no errors', spaL.cesta && spaL.road === spa.road && spaL.paint === spa.paint && tiaL.cesta && tiaL.cesta.rob === tia.cesta.rob && tiaL.road === tia.road && low.errors.length === 0,
-    JSON.stringify([spaL.cesta, tiaL.cesta]) + ' ' + low.errors.slice(0, 3).join(' | '));
-
   // group 762a (package E, docs/realizem/paket-e.md): the side roads of OpenStreetMap on Canaries and Kanaba (the pass builder,
   // js/world-prelaz.js) and Koli (the mountain builder, js/world-gore.js; its winter: each strip packed snow on the ground's material, the
   // snowbank open across each mouth); a strip through each mouth, a row of posts across it, the track's model untouched, nothing of the
@@ -694,7 +705,7 @@ try {
         model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])), drzava: dr, crte: !!World.cesta.CRTE[dr] };
     }, id);
     const want = {   // (Canaries, Kanaba and the other passes with def.sideRoads: their side roads are drawn by js/world-prelaz.js stubGeo, js/tracks/<id>.js sideRoads)
-      koli: [4, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
+      koli: [9, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
     if (q.osm) T.check(`${id}: OpenStreetMap's side roads by the road (${q.n} of ${q.osm}; the builder drops a road it finds no mouth for), each a strip through its mouth, a row of posts across it, nothing of the world's on it past the fence line, the track's model untouched, no paint (${want[1]})` +
       ({ koli: ', packed snow on the ground\'s material, not the asphalt', kanaba: ', pale gravel, not grey asphalt' }[id] || ''),
       q.n === want[0] && q.n <= q.osm && q.mouths === q.n && q.wMin >= 3 && q.wMax <= 40 && q.strips >= 1 && q.stripV > q.n * 20 && q.stripV <= q.verts * 0.1 && q.far === 0 &&
@@ -713,7 +724,7 @@ try {
   // mouth it meets the paint's material); no paint at a mouth (Palau's and Fiji's rows in CRTE hold the main road's lines only, El Salvador
   // has none); the track's model as a track built alone has it; no errors
   for (const [id, name, rob, least] of [['koror', 'Koror', 0.375, 1], ['savusavu', 'Savusavu', 0.375, 12], ['quezaltepeque', 'Quezaltepeque', 0, 2],
-    ['rbring', 'Štajerska', 0, 8], ['hiva', 'Hiva', 0.3, 17]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
+    ['rbring', 'Štajerska', 0, 8], ['hiva', 'Hiva', 0.3, 20]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
     await startTrack(page, id);
     const sx = await page.evaluate(([id, rob]) => {
       const W = Render.world, T = window.__game.race.track, F = new Core.Track(Core.TRACKS.find(d => d.id === id));
@@ -743,27 +754,54 @@ try {
         if (top < -1e8) none++; else off = Math.max(off, Math.abs(y0 - top));
       }
       // (the edge line's middle rob m inside the asphalt's edge: the material of the highest surface there, under the rail's height)
-      let whole = 0, broken = 0, paint = false;
+      let whole = 0, broken = 0, bare = 0, paint = false;
       if (rob) {
         const tp = (s, sd) => { const i = T.idx(s), o = sd * (T.wAt(i) - rob), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; rc.set(from.set(x, T.hy[i] + 1.5, z), dn); rc.far = 4;
           const h = rc.intersectObjects(meshes, false)[0]; return h ? h.object.material : null; };
         const side = [], mid = []; for (const [a, b, sd] of M) { side.push(tp(a - 12, sd), tp(b + 12, sd)); mid.push(tp((a + b) / 2, sd)); }
         const tally = new Map(); for (const m of side) if (m) tally.set(m, (tally.get(m) || 0) + 1);
         const line = ([...tally.entries()].sort((p, q) => q[1] - p[1])[0] || [null])[0];   // (the paint's material: the commonest highest surface beside the mouths)
-        M.forEach((u, k) => { if (side[2 * k] === line || side[2 * k + 1] === line) whole++; if (mid[k] && mid[k] !== line) broken++; });
+        // (Hiva's road is paving stones or earth on two stretches, World.api.hvSurf: no line is painted there, so by a mouth on them there must be none)
+        const S = id === 'hiva' && World.api.hvSurf, un = (s) => !!S && S(T.idx(s) * T.ds) !== 0;
+        M.forEach((u, k) => { const a = side[2 * k] === line, b = side[2 * k + 1] === line; if (un(u[0] - 12) && un(u[1] + 12)) { if (!a && !b) bare++; } else if (a || b) whole++; if (mid[k] && mid[k] !== line) broken++; });
         paint = !!(line && line.isMeshLambertMaterial && !line.map && line !== W.asphaltMat);
       }
       return { n: W.stranske, osm: (T.def.stranske || []).length, stats: W.stats.stranske, mouths: M.length, wMin: +Math.min(...wid).toFixed(1), wMax: +Math.max(...wid).toFixed(1), strips, stripV: V.length / 2,
         worldV: verts, far, worst: +worst.toFixed(2), posts: W.stats.stebricki, np, rows: rows.size, lone, gMin: +gMin.toFixed(2), gMax: +gMax.toFixed(2), road: +road.toFixed(1), none, off: +off.toFixed(3),
-        whole, broken, paint, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])) };
+        whole, broken, bare, paint, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])) };
     }, [id, rob]);
     if (!sx.osm) { noRoads(name, sx, sx.posts); continue; }
-    T.check(`${name}: OpenStreetMap's side roads for the look (every row of the track's data: a strip of asphalt through an opening at each mouth, 3 to 40 m wide, a row of orange posts across it, evenly on the fence line, each on the surface drawn under it, none within 1 m of the road's asphalt)${rob ? '; the white edge line broken across each mouth and whole beside it' : ''}; the track's model as a track built alone has it`,
+    T.check(`${name}: OpenStreetMap's side roads for the look (every row of the track's data: a strip of asphalt through an opening at each mouth, 3 to 40 m wide, a row of orange posts across it, evenly on the fence line, each on the surface drawn under it, none within 1 m of the road's asphalt)${rob ? '; the white edge line broken across each mouth and whole beside it (none where the road is not asphalt)' : ''}; the track's model as a track built alone has it`,
       sx.osm >= least && sx.n === sx.osm && sx.stats === sx.n && sx.mouths === sx.n && sx.wMin >= 3 && sx.wMax <= 40 && sx.strips >= 1 && sx.stripV > sx.n * 20 && sx.stripV <= sx.worldV * 0.05 && sx.far === 0 &&
       sx.posts === sx.np && sx.posts >= sx.n * 2 && sx.posts <= sx.n * 27 && sx.rows === sx.n && sx.lone === 0 && sx.gMin >= 1 && sx.gMax <= 2.2 && sx.none === 0 && sx.off <= 0.03 && sx.road >= 1 &&
-      (!rob || (sx.whole === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
+      (!rob || (sx.whole + sx.bare === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
   }
   T.check('no errors on the tracks of group 762b', errors.length === 0, errors.slice(0, 3).join(' | '));
+
+  // the phone's tier on a page of its own, last, with the first page left: the game drawing there in the background took the runner's two
+  // cores (23. 12. 2026: these two tracks took 4 min of a green run on GitHub; docs/nestabilni-testi.md 22)
+  await page.close();
+  const low = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
+  await startTrack(low.page, 'spa');
+  const spaL = await look(low.page), spaLC = await content(low.page);
+  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await startTrack(low.page, 'tianmen');
+  const tiaL = await look(low.page), tiaLC = await content(low.page);
+  await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  T.check('NIZKA: the same look (a phone\'s tier; an open road\'s broken edge too), no errors', spaL.cesta && same(spaLC, spaC) && tiaL.cesta && tiaL.cesta.rob === tia.cesta.rob && same(tiaLC, tiaC) && low.errors.length === 0,
+    JSON.stringify([spaL.cesta, tiaL.cesta, spaLC, spaC, tiaLC, tiaC]) + ' ' + low.errors.slice(0, 3).join(' | '));
+  // ... and that comparison does see one mesh of the road or of the paint gone, or moved by 5 cm (each put back after)
+  const seen = [];
+  for (const kind of ['asfalt', 'barva']) for (const how of ['gone', 'moved']) {
+    const swap = (on) => low.page.evaluate(([kind, how, on]) => {
+      if (on) { const L = []; Render.world.root.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData.cesta === kind) L.push(o); }); const m = L[L.length >> 1]; window.__one = { m, p: m.parent, at: m.parent.children.indexOf(m) }; }
+      const { m, p, at } = window.__one;
+      if (how === 'moved') m.matrix.elements[12] += on ? 0.05 : -0.05; else if (on) p.children.splice(at, 1); else p.children.splice(at, 0, m);
+    }, [kind, how, on]);
+    await swap(true); const c = await content(low.page); await swap(false);
+    seen.push([kind, how, !same(c, tiaC), same(await content(low.page), tiaC)]);
+  }
+  T.check('NIZKA: the comparison fails with one mesh of the road or of the paint gone or moved by 5 cm', seen.length === 4 && seen.every(e => e[2] && e[3]), JSON.stringify(seen));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));
 } finally {

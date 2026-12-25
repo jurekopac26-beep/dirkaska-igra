@@ -2,21 +2,21 @@
 
 [← Vse proge](../../README.md#proge) · proga `gudauri` (`js/tracks/gudauri.js`)
 
-Gruzijska vojaška cesta (glavna cesta iz Mchete čez Veliki Kavkaz proti Stepancmindi in meji pri Larsiju) skozi smučarsko naselje Gudauri, v pravem merilu. Proga se začne na spodnjem robu naselja (1.953 m, 42,4594° S, 44,4849° V), gre skozi štiri serpentine na odprtih pobočjih nad globoko dolino Belega Aragvija, nato skozi zgornje naselje s hoteli in apartmajskimi bloki in se konča ~200 m pred prvo plazovno galerijo na poti proti prelazu Džvari (2.213 m, 42,4804° S, 44,4731° V): 4,77 km in 260 m vzpona. Za ciljem cesta pelje še ~196 m do vhoda v galerijo, kjer se v igri konča. Kartica proge je ena, na njej pa je stikalo **Dirka / Kronometer / Promet / Policija** (kot na Bâlei):
+Gruzijska vojaška cesta (glavna cesta iz Mchete čez Veliki Kavkaz proti Stepancmindi in meji pri Larsiju) skozi smučarsko naselje Gudauri, v pravem merilu. Proga se začne na spodnjem robu naselja (1.953 m, 42,4594° S, 44,4849° V), gre skozi štiri serpentine na odprtih pobočjih nad globoko dolino Belega Aragvija, nato skozi zgornje naselje s hoteli in apartmajskimi bloki in se konča ~200 m pred prvo plazovno galerijo na poti proti prelazu Džvari (2.207 m, 42,4804° S, 44,4731° V; najvišja točka ceste je ~2.212 m pri 4620 m): 4,77 km in 254 m višinske razlike. Za ciljem cesta pelje še ~196 m do vhoda v galerijo, kjer se v igri konča. Kartica proge je ena, na njej pa je stikalo **Dirka / Kronometer / Promet / Policija** (kot na Bâlei):
 
 - **Dirka**: tekmeci (v meniju *Opponents* od 0 do največ 94 (polje TUR 6x6): za ciljem je do galerije premalo ceste, pri 100 bi parkirani avti stali drug na drugem; `maxRivals`), start na spodnjem robu naselja (štartna mreža za črto), en vzpon do galerije. Pod mestom so prevoženi kilometri in nadmorska višina, po cilju vsak avto zapelje na svoje mesto ob cesti (pred galerijo). Kvalifikacij ni (odprta cesta).
-- **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 2:28, srebrna 2:35, bronasta 2:47, v dežju 2:42 / 2:50 / 3:03; zlato je čas relijskega avta na avtopilotu × 1,01, kot na Bâlei).
+- **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 2:28, srebrna 2:35, bronasta 2:47, v dežju 2:59 / 3:08 / 3:22; zlato je čas relijskega avta na avtopilotu × 1,01, kot na Bâlei).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti. Gruzijska vojaška cesta je glavna cesta čez Kavkaz do mejnega prehoda, zato je med prometom veliko tovornjakov (skoraj četrtina), sicer avtomobili, kombiji in minibusi naselja, avtobusi turistov, malo motoristov in redki kolesarji.
 - **Policija**: beg pred policijo do galerije (pregon se začne že na štartu, pobegneš čez cilj). Patrulje imajo ob bokih generičen napis POLICE (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Do galerije v …«.
 - **Zanimivosti ob cesti** (OpenStreetMap, preverjeno prek API OpenStreetMap 9. 12. 2026; do 60 m od ceste): Avtobusno postajališče (~616 m, peron v spodnjem naselju; OSM `public_transport=platform`, `bus=yes`), Pod daljnovodom (~1.217 m, kjer visokonapetostni vod 110 kV prečka cesto; OSM `power=line`, jeklen steber `power=tower` ~15 m od ceste), Parkirišče (~500 m, ob cesti v spodnjem naselju; OSM `amenity=parking` s parkirnimi pasovi, v svetu ploščad `pulls`), Odcep k penzionom (~2.020 m, asfaltna `highway=unclassified` ~110 m do penzionov), Odcep skozi vas (~4.160 m, `highway=residential` skozi zgornji del vasi). Skupaj 12 zanimivosti; več jih do 60 m od ceste ni med stvarmi, ki jih svet nariše (smerokaz, stolp mobilnega omrežja, izvir, bencinski servis kot podjetje ne). Potok pod cesto pred galerijo (~4.663 m, most v OpenStreetMap) ni med zanimivostmi, ker ga svet ob cesti še ne nariše. Pod uro in v vrsticah komentatorja; daljnovod in oba odcepa tudi v preletu ob startu.
-- **Serpentine**: na pravi cesti niso oštevilčene; igra jih šteje od spodaj (Serpentina 1–4, zavijejo za 168–192°). 90 m pred vsako stoji opozorilni trikotnik z zavito puščico in številko serpentine, na zunanji strani serpentine table z belimi puščicami na rdečem. Pod uro se izpišejo z višino (Serpentina 1 · 2.012 m … Serpentina 4 · 2.122 m), še razgled na dolino (Razgled na dolino Aragvija), zgornje naselje (Gudauri) in cilj (Pred plazovno galerijo · 2.213 m); komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu.
+- **Serpentine**: na pravi cesti niso oštevilčene; igra jih šteje od spodaj (Serpentina 1–4, zavijejo za 168–192°). 90 m pred vsako stoji opozorilni trikotnik z zavito puščico in številko serpentine, na zunanji strani serpentine table z belimi puščicami na rdečem. Pod uro se izpišejo z višino (Serpentina 1 · 2.012 m … Serpentina 4 · 2.122 m), še razgled na dolino (Razgled na dolino Aragvija), zgornje naselje (Gudauri) in cilj (Pred plazovno galerijo · 2.207 m); komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu.
 - **Ostri ovinki**: takoj za Serpentino 1 je še oster levi ovinek (138°, polmer ~12 m; skupaj s serpentino tvori esko), pred ciljem pa levi ovinek za 117°. Načrt (`docs/nove-proge-1-0.md`) ju šteje med »6 lasnic«, pregled prog (`docs/proge-pregled.md`, ovinki nad 130°) prvega med 5 lasnic; igra kot serpentine označi samo ovinke nad 150° (merilo orodja, kot na drugih prelazih), zato table s številko stojijo pri štirih.
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (prek Overture Maps; zglajena, najožja serpentina ima polmer ~11 m, kot v resnici). OpenStreetMap nima podatka o širini ceste; v igri je cesta široka 10 m (prava dvopasovnica je ožja), da je prostora za štartno mrežo. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, monotono navzgor, glajenje): vzpon je na krakih med serpentinami (do ~10 %), serpentine so položnejše; povprečno 5,5 %.
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.gudauri`; novi gradniki so vklopljeni samo z zastavicami videza `hotels`, `chairs` in `portal: 2`, zato so drugi prelazi nespremenjeni; oprema ob cesti v `js/world-gudauri-obcestje.js`):
 
 - **Pozno poletje**: jasno popoldne, sonce z jugozahoda nad dolino Belega Aragvija. Pobočja so alpski travniki in pašniki, v zaplatah grmovje, niže na pobočjih onstran doline gozd, v strminah pečine in melišča (raba tal iz ESA WorldCover, satelitskih posnetkov Sentinel-2 in karte višin krošenj: grmovje pod 3,5 m). Drevje in grmičevje poleg tega sledi gozdu in grmičevju iz OpenStreetMap v dosegu rastja (240 m od ceste): gozd na pobočju pod spodnjim naseljem (`natural=wood`, od ~60 m od ceste pri ~960 m), grmičevje ob potoku pred galerijo (`natural=scrub`, tudi tik ob cesti, okoli ~4.640 m) in nad ciljem (od ~20 m od ceste). V teh mejah na travi raste, kar kaže karta (v gozdu tudi na grmovju gozd); izmerjeno drevje, skale, melišča in pozidano ostanejo, barve tal so nespremenjene. Barve tal so iz satelitskega posnetka Sentinel-2 (31. 8. 2025), s senčenjem terena ob času posnetka odstranjenim. Ob cesti snega ni; na vrhovih grebena v daljavi je sneg nad ~3.350 m.
-- **Naselje**: 319 stavb iz OpenStreetMap (obrisi, kjer so znani, tudi višina ali število nadstropij), med njimi 78 velikih: hoteli in apartmajski bloki z ometanimi stenami v svetlih barvah, pasovi oken, na velikih balkoni z ograjo, barvne pločevinaste dvokapne strehe (rdeče, zelene, modre, sive, rjave) in kamnit podstavek; manjše stavbe so penzioni, stojnice in lope. Stavbe brez podatka o višini dobijo 2–3 (male) ali 3–6 nadstropij (velike). Stavbe, ki bi zaradi širše ceste v igri segale nanjo, so odmaknjene do 10 m od nje. Vse so generične, brez imen in napisov.
+- **Naselje**: 319 stavb (242 iz OpenStreetMap, 77 iz Microsoft ML Building Footprints, oboje prek Overture Maps; obrisi, kjer so znani, tudi višina ali število nadstropij), med njimi 78 velikih: hoteli in apartmajski bloki z ometanimi stenami v svetlih barvah, pasovi oken, na velikih balkoni z ograjo, barvne pločevinaste dvokapne strehe (rdeče, zelene, modre, sive, rjave); na pobočju so do 0,75 m vkopane v breg, stene segajo do tal tudi na nižji strani, brez sivega podstavka, tam imajo pod pritličjem še spodnja nadstropja s pasovi oken; manjše stavbe so penzioni, stojnice in lope. Stavbe brez podatka o višini dobijo 2–3 (male) ali 3–6 nadstropij (velike), ob cesti: glej »Stavbe«. Stavbe, ki bi zaradi širše ceste v igri segale nanjo, so odmaknjene do 10 m od nje. Vse so generične, brez imen in napisov.
 - **Žičnice**: tri sedežnice in vlečnica s krožniki (potek in postaje iz OpenStreetMap; stebri v lomih trase in vmes na največ ~110 m pri sedežnicah oz. ~70 m pri vlečnici): postaje (hiška in ohišje pogonskega kolesa), jekleni stebri s prečko in kolesci, dve vrvi s povesom, na sedežnicah sedeži v razmiku ~24 m (do 700 m od ceste). Tekoči trak za začetnike je izpuščen.
 - **Daljnovod**: visokonapetostni vod prečka cesto (potek in deset jeklenih stebrov iz OpenStreetMap), žice s povesom.
 - **Voda in parkirišča**: potoki po grapah (OpenStreetMap); tri parkirišča ob cesti z avtomobili.
@@ -24,7 +24,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m): Veliki Kavkaz z grebeni nad naseljem, dolina Belega Aragvija; travniki, gozd do ~1.900 m, skale nad ~2.700 m, sneg nad ~3.350 m.
 - **Kavkaz na obzorju** (`js/world-gudauri.js`, `tools/proga/gudauri-kavkaz.py`): onstran ~9 km mreže še obroč Velikega Kavkaza do ~36 km (mreža 500 m, Copernicus DEM; razredi iz ESA WorldCover: voda, gozd, grmovje, trava, gole skale, sneg in led, skale s snegom, pozidano). S ceste se daljni grebeni pokažejo nad bližnjimi predvsem proti vzhodu-jugovzhodu (Gudamakari, Hevsureti); Kazbek in glavni greben na severu zakrivajo bližnji grebeni. Meglica narašča z razdaljo (0,2 + 0,55 · (1 − e^(−(D − 500 m)/10 km))). Brez novih klicev risanja; ~5 tisoč oglišč na nizki in ~20 tisoč na visoki ravni.
 - **Cesta**: bela prekinjena sredinska črta (v serpentinah neprekinjena), bele robne črte, jeklene varnostne ograje, kjer teren pada, in na zunanji strani ovinkov, beli smerni stebrički; nobenih imen podjetij ali znakov služb.
-- **Ob cesti**: tri zemljene poti od ceste do ~60 m (~58 m, ~79 m in ~58 m; čez jarek ob cesti nizek nasip nad prepustom) in betonske stopnice (~20 m), dva prehoda za pešce (~170 m in ~720 m po startu), betonski peron avtobusnega postajališča (~620 m), dve leseni klopi (~710 m), smerokaz s praznimi tablami (~575 m) in nad zgornjim naseljem stolp mobilnega omrežja (~4.080 m; jekleno paličje s tremi antenami in omarico). Kilometrski kamni Gruzijske vojaške ceste (OSM `highway=milestone`, 89 do 93 km od južnega konca ceste: ~300, ~1.390, ~2.420, ~3.380 in ~4.440 m po startu; nizek bel kamen, prazen, ker oblike in napisov viri nimajo) in tabli začetka in konca kraja (OSM `traffic_sign=city_limit`: ~90 m in ~4.290 m; bela tabla v temnem okvirju na drogu, brez črk). Vsi stojijo za črto znakov (pregrada + 1,9 m), ker je med asfaltom in pregrado vozni prostor: od točke na zemljevidu so zato premaknjeni 6–15 m; samo grafika (`docs/slike/gudauri/obcestje-65m-tabla-*.webp`). Izvira ob cesti (OSM `natural=spring`, ~4.190 m) ni, ker viri o njegovi podobi nimajo nič. Stranske ulice in servisne ceste kaže samo 17 priključkov paketa E (`stranske` v `js/tracks/gudauri.js`, `World.cesta.stranske`, `docs/realizem/paket-e.md`: 6 dovozov po 3,6 m, 10 ulic po 5,2 m, ena glavna cesta 7,2 m; vsak 64 m, z oranžnimi stebrički čez ustje). Ulic in servisnih cest v celi dolžini (21 poti iz OSM) in zapornice čez stransko ulico ni več: odločitev uporabnika 24. 11. 2026 (samo priključki s količki).
+- **Ob cesti**: tri zemljene poti od ceste do ~60 m (~58 m, ~79 m in ~58 m; čez jarek ob cesti nizek nasip nad prepustom), bližnjica med krakoma serpentine (~2.310–2.450 m), pot od vrha stopnic naprej (~790 m), pot do stavbe (~1.590–1.630 m desno), ulične svetilke na osvetljenih prvih 304 m (razmik in stran po oceni) in betonske stopnice (~20 m), dva prehoda za pešce (~170 m in ~720 m po startu), betonski peron avtobusnega postajališča (~620 m), dve leseni klopi (~710 m), smerokaz s praznimi tablami (~575 m) in nad zgornjim naseljem stolp mobilnega omrežja (~4.080 m; jekleno paličje s tremi antenami in omarico). Kilometrski kamni Gruzijske vojaške ceste (OSM `highway=milestone`, 89 do 93 km od južnega konca ceste: ~300, ~1.390, ~2.425, ~3.385 in ~4.450 m po startu; nizek bel kamen, prazen, ker oblike in napisov viri nimajo) in tabli začetka in konca kraja (OSM `traffic_sign=city_limit`: ~90 m in ~4.290 m; bela tabla v temnem okvirju na drogu, brez črk). Vsi stojijo za črto znakov (pregrada + 1,9 m), ker je med asfaltom in pregrado vozni prostor: od točke na zemljevidu so zato premaknjeni 9–18 m; samo grafika (`docs/slike/gudauri/obcestje-65m-tabla-*.webp`). Izvira ob cesti (OSM `natural=spring`, ~4.190 m) ni, ker viri o njegovi podobi nimajo nič. Stranske ulice in servisne ceste kaže samo 16 priključkov paketa E (`stranske` v `js/tracks/gudauri.js`, `World.cesta.stranske`, `docs/realizem/paket-e.md`: 5 dovozov po 5,4 m, 10 ulic po 8,5 m, ena državna stranska cesta 11,2 m; širine so ocena, na karti jih ni; z oranžnimi stebrički čez ustje). Ulic in servisnih cest v celi dolžini (21 poti iz OSM) in zapornice čez stransko ulico ni več: odločitev uporabnika 24. 11. 2026 (samo priključki s količki).
 - **Dirka**: start z lučmi pod portalom START, modri portali kontrolnih točk z višino, cilj FINISH z rjavo tablo GUDAURI (MTSKHETA-MTIANETI) in višino, transparent GEORGIAN MILITARY ROAD (samo zemljepisna imena), pisane zastavice ob štartni vrsti, redki gledalci ob startu, cilju, kontrolnih točkah in serpentinah.
 - **Živali**: tropi ovc s pastirjem na pašnikih ob cesti. **Zvok**: tropi blejajo, ko avto pelje mimo (do ~170 m); veter na prelazu po višini (1.953 m na startu) in odprtosti pobočij, proti galeriji močnejši (`js/sfx-okolje.js`: `FLOCKS`, `PLACE`). Zvoncev ni, ker jih viri za kraj ne omenjajo.
 - **Približki**: rastline, skale, ovce in gledalci so razporejeni po rabi tal (drevje in grmičevje tudi po mejah gozda in grmičevja iz OpenStreetMap), višini in naklonu, ne po resničnih legah; vrste v teh mejah na karti niso zapisane. Videz (hoteli, strehe, žičnice, galerija) je narejen po podatkih (OpenStreetMap, Sentinel-2) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest. Oprema ob cesti: lege, vrste in podlage, kjer jih ima, iz OpenStreetMap; širine in druge podlage po vrsti poti (poti 1,2 m, zemlja; stopnice 1,5 m, beton). Prehoda imata bele črte kot drugi prehodi v igri, peron je nizka plošča brez nadstreška, smerokaz stoji na točki s karte in ima prazne table. Klopi stojita na točkah s karte (~8 in ~9 m od sredine ceste, v ravnem prostoru med asfaltom in pregrado kot peron in smerokaz), njuna smer (proti cesti) je privzeta; višina stolpa (~24 m) ni na karti, od jarka je odmaknjen 1,6 m. Kjer ob cesti stoji ograja, se pot začne za njo. Vse to je samo grafika (vožnja, promet in pešci so nespremenjeni); na poteh ni dreves, rastlin in skal.
@@ -35,3 +35,114 @@ Meni: slika proge (`assets/tracks/gudauri.webp`, `gudauri-rain.webp`; maketa z z
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py gudauri --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js gudauri`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
+
+## Dodelava 23. 12. 2026 (popis po 200 m, #2098)
+
+Fizika, os in širina ceste so enake. Metri so od starta, L levo, D desno. Slike s kamero za avtom: `docs/slike/gudauri/crpalka-500m-*.webp`, `prikljucek-560m-*`, `prikljucek-2010m-*`, `prikljucek-2960m-*`, `hotel-3620m-*`, po pregledu `prikljucek-860m-*`, `prikljucek-3425m-*`, `prikljucek-3450m-*`, `rastje-4440m-*`.
+
+- **Priključki** (OSM): 16; pregrada se na ustju odpre, čez njo so oranžni stebrički. Prej jih je bilo narisanih 7, čez nje je tekla pregrada. Nenarisani: 476 L, 502 L, 548 L, 850 D, 3660 L in 3994 L (pot teče skoraj vzporedno s cesto, zato odprtine v pregradi ni mogoče narediti).
+- **Dva priključka sta krajša kot v OSM** (`krajsaj` v `tools/cesta/izvoz.py`): 884 D na 54 m, ker bi zadnjih ~10 m segalo v stavbo 844 D (konec je še ~2,9 m nad tlemi, prej 3,5 m, pod podpornim zidom); 3493 D na 44 m. Ta je v OSM neasfaltirana (`surface=unpaved`) in gre naprej še vsaj 200 m, a pobočje pod njo prečno vse bolj pada. Prej se je pri 28 m končala z vidnim robom ~1,4 m nad tlemi; zdaj sledi OSM do 44 m, na zadnjih ~26 m se spusti na tla in izgine v teren (`potoni` v `izvoz.py`, konec 2 v `js/world-cesta.js`, samo na tej progi).
+
+  ![Konec stranske ceste 3493 D, pred in po: 3445 in 3465 m](../slike/dodelava/gudauri-3493-pred-po.webp)
+- **Gozd 4400–4600 m L**: 22 celic po 10 m, ki so po ESA WorldCover 2021 drevesa in imajo krošnje vsaj 3,5 m, igra pa je tam imela travo ali grmovje, je zdaj gozd (`GOZD` v `js/world-gudauri-obcestje.js`). Večina je pod robom pobočja, zato je razlika s ceste majhna. OSM ima tam grmičevje.
+- **Stavbe** (`js/world-gudauri-stavbe.js`): 24 velikih na pravih obrisih iz OSM (prej pravokotniki do 34 x 20 m), nadstrešek črpalke 518 L (`building=roof`) odprt na stebrih, 41 najmanjših (pod 62 m²) z eno etažo. Etaže brez podatka: največ 3, nad 400 m² največ 4 (ocena).
+- **Kilometrski kamni**: podvojeni odstranjeni, ostane 5 iz OSM.
+- **Melišča**: 252 celic rabe tal je po ESA WorldCover 2021 golih (vsaj 60 % celice), vsaj 30 m od ceste in 40 m od stavb.
+- **Travnik**: živo zelene zaplate in rumeni šopi so umirjeni (samo Gudauri). Bež ploskev pri 3090 m so tla bankine nad podpornim zidom, ne napaka v `pulls`.
+- **Meritve**: 171 klicev risanja in 521 tisoč oglišč na sliko (meja proge 198 in 706 tisoč).
+
+### Ocene po popravkih (1–5; moja presoja iz podatkov in posnetkov)
+
+C cesta, P predmeti, S stavbe, R rastje in tla; »–«: tam ni ničesar.
+
+| Odsek (m) | C | P | S | R | Zakaj ne 4 |
+|---|---|---|---|---|---|
+| 0–200 | 4 | 3 | 3 | 4 | luči po oceni (razmik in stran nista na karti); videz stavb neznan |
+| 200–400 | 4 | 3 | 3 | 4 | luči po oceni (razmik in stran nista na karti); podstavek 260 L (#2058) |
+| 400–600 | 3 | 4 | 4 | 4 | uvozi 476, 502, 548 L niso narisani |
+| 600–800 | 4 | 4 | 4 | 4 | |
+| 800–1000 | 3 | 4 | 3 | 4 | priključek 850 D ni narisan; videz stavb neznan |
+| 1000–1200 | 4 | 4 | 3 | 4 | podstavek 1096 D (#2058) |
+| 1200–1400 | 4 | 4 | – | 4 | |
+| 1400–1600 | 4 | 4 | 3 | 4 | podstavka 1574 in 1596 D (#2058) |
+| 1600–1800 | 4 | 4 | 3 | 4 | etaže 1784 D neznane |
+| 1800–2000 | 4 | 4 | 3 | 4 | etaže 1878 D neznane |
+| 2000–2200 | 4 | 4 | 4 | 4 | |
+| 2200–2400 | 4 | 4 | – | 4 | |
+| 2400–2600 | 4 | 4 | – | 4 | |
+| 2600–2800 | 4 | 4 | – | 4 | |
+| 2800–3000 | 4 | 4 | 3 | 4 | videz stavb neznan |
+| 3000–3200 | 4 | 4 | 4 | 4 | |
+| 3200–3400 | 4 | 4 | 3 | 4 | podstavek 3260 L (#2058) |
+| 3400–3600 | 4 | 4 | 3 | 4 | videz stavb neznan |
+| 3600–3800 | 3 | 4 | 3 | 4 | priključek 3660 L ni narisan; podstavek 3660 D (#2058) |
+| 3800–4000 | 3 | 4 | 3 | 4 | priključek 3994 L ni narisan; podstavek 3880 D (#2058) |
+| 4000–4200 | 4 | 3 | 3 | 4 | videz izvira 4198 L neznan; podstavek 4030 L (#2058) |
+| 4200–4400 | 4 | 4 | 3 | 4 | videz stavb neznan |
+| 4400–4600 | 4 | 4 | 3 | 3 | videz stavb neznan; gozd L dopolnjen po WorldCover, s ceste je razlika majhna |
+| 4600–4770 | 2 | 2 | – | 3 | most 4658–4674 in potok 4666 nista vidna: teren je previsok (#2102) |
+
+### Odprta vprašanja
+
+1. ~~Kje stojijo drogovi luči na 0–304 m (OSM pove samo `lit=yes`)?~~ Odločeno 23. 12. (`gudauri-pot-luci` C): luči stojijo, razmik in stran sta ocena (spodaj).
+2. Kakšna je ograja mostu 4658–4674 in kakšen je izvir 4198 L?
+3. Etaže, barve in oblike streh pri večini stavb niso na karti: ostanejo ocena.
+4. Videz (stavbe, melišča, travnik) čaka na uporabnikov »ok« po slikah.
+5. ~~Priključek 2981 D se konča tik za stebrički, v OSM se cesta nadaljuje.~~ Rešeno v tretji fazi (kartica 312).
+6. Rešeno v tretji fazi (kartica 311); številke v tem vprašanju so bile izmerjene z zamaknjeno osjo in ne držijo, prave so spodaj. Prvotno besedilo: Višina ceste na koncu: od 0 do 4300 m se z modelom Copernicus GLO-30 ujema na ±5 m, na 4400–4600 m je cesta 8–10 m nad modelom, na 4700 m ~9 m pod njim (`visina-4500m.webp`, `visina-4700m.webp`). Vzrok je zglajen profil, ki se samo vzpenja; del razlike je lahko napaka modela, ker teren prečno na cesto pada za ~0,7 m na meter. Popravek bi spremenil naklon in s tem vožnjo, zato ni narejen. Ali naj ostane?
+7. ~~Pot w390817589 (OSM, ~1600 m D, 27 m od ceste) na karti teče skozi stavbo, vrisano pozneje (2025).~~ Odločeno 23. 12. (`gudauri-pot-luci` C): narisana do stavbe (spodaj). Ali pot v resnici še obstaja, viri ne povedo.
+8. Na kateri strani ceste stojijo kilometrski kamni in krajevni tabli? OSM jih ima na sredini ceste. Kamni so ostali na dosedanji strani, tabli stojita na desni v smeri v kraj.
+
+### Druga faza (23. 12. 2026, B368)
+
+Primerjava vse proge s kamero za avtom na ~100 m z OSM (API, 23. 12. 2026) in Copernicus GLO-30. Ploskev brez podlage, lebdečih predmetov ali lukenj na posnetkih ni bilo. Os ceste se z OSM ujema na ~0,4 m.
+
+- **Dve poti dodani** (OSM `highway=path`): bližnjica w1322573249 med krakoma serpentine, 2313 m L do 2448 m D, na drugi strani ceste se nadaljuje v že narisano w1322573247; pot w205388852 od vrha stopnic 783 D naprej. Prva se pred ograjo zgornjega kraka konča. Slike `pot-2300m-*`, `pot-2425m-*`, `pot-775m-*`.
+- **Kilometrski kamni in krajevni tabli** so bili glede na OSM zamaknjeni za ~6 m (drugo izhodišče kot vse drugo ob cesti); zdaj stojijo pri svojih točkah: 304, 1389, 2426, 3387, 4448 m ter 91 in 4294 m. Premik je majhen in s ceste komaj viden.
+- Ker so na novih poteh rastline in skale umaknjene, je nekaj okrasnih skal in šopov drugje ob progi na drugih mestih.
+- Smetnjaki in ograja polja (OSM) so že bili narisani (`js/world-realizem11.js`). Pločnik w1424986581 teče ob priključku 2981 D in sodi k vprašanju 5.
+
+### Tretja faza (23. 12. 2026, K24; kartici 311 in 312)
+
+Uporabnik je 23. 12. izbral: 311 = 2 (višino popravimo po javnem višinskem modelu), 312 = 2 (cesto za stebrički podaljšamo po zemljevidu, samo za videz). Slike pred in po (kamera za avtom): `docs/slike/gudauri-faza-3/`.
+
+**311, višina ceste.** Nova meritev osi ceste proti Copernicus GLO-30 (vsak meter): od starta do 4600 m se je cesta z modelom že ujemala na 0–1,8 m (povprečno 0,8 m), ne ±5 m ali 8–10 m, kot piše v vprašanju 6. Prava razlika je bila samo na koncu: profil se je smel samo vzpenjati, zato je bila cesta od ~4640 m do cilja ravna na 2213,4 m, model pa tam pada. Orodje `tools/proga/gudauri-visine.py` odstrani samo učinek tega koraka (enaka mediana in glajenje kot prej); pred 4200 m je sprememba pod 0,05 m.
+
+| Mesto | Prej | Zdaj | Model |
+|---|---|---|---|
+| 4400 m | 2200,9 m | 2200,5 m | – |
+| 4600 m | 2212,0 m | 2211,3 m | – |
+| 4660 m | 2213,3 m | 2210,7 m | 2208,9 m |
+| 4700 m | 2213,4 m | 2209,6 m | 2208,9 m |
+| 4740 m | 2213,4 m | 2208,3 m | 2207,7 m |
+| cilj 4771 m | 2213,4 m | 2207,4 m | 2206,7 m |
+| 4800 m | 2213,4 m | 2207,2 m | 2203,5 m |
+
+- Naklon v dirki: prej 0,0 do 10,0 %, zdaj −3,5 do 10,0 % (vrh ~2211,6 m pri ~4620 m, nato ~3 % navzdol do cilja). Za ciljem se cesta do ~4960 m znova dvigne (do 11 %, prej do 7,5 %).
+- Povprečna razlika cesta – model na 4250–4771 m: prej 2,0 m, zdaj 1,0 m.
+- **Ocena**: na 4799–4923 m (za ciljem, pred galerijo) cesta obide rob nad grapo, model s 30 m celicami pa tam kaže grapo (do ~76 m pod cesto). Tam je model zamenjan z ravno črto med koncema. Tudi padec 4640–4771 m je negotov na nekaj metrov: SRTM se od GLO-30 tam razlikuje za 2–10 m.
+- Čas avtopilota na uro (serijski reli avto): suho 146,35 s → 146,32 s, dež 177,56 s → 177,50 s. Medalje ostanejo. Hitrost čez cilj v dežju 34,0 → 28,8 m/s, v suhem 34,8 → 35,1 m/s.
+- **Rekordi** se od 23. 12. 2026 štejejo na novo (`recId: 'gudauri2'`), ker so višine ceste od ~4200 m naprej drugačne.
+- Rob trka (`T.bl`, `T.br`) in os ceste sta enaka kot prej (preverjeno z zgoščeno vrednostjo). Fizika vožnje ni spremenjena; spremenil se je samo naklon ceste.
+- Napis na cilju, opis proge in komentator: 2.207 m namesto 2.213 m.
+- Most 4658–4674 in potok 4666 (#2102) nista bila na novo preverjena.
+
+**312, priključek 2981 D.** Cesta OSM w104266907 (`highway=secondary`) je bila v igri dolga 21 m, ker bi se trak v merilu proge (11,2 m) za 0,1 m dotaknil hiše iz karte. Širina je zdaj ročno 10,0 m (**ocena**: širina same proge; `sirina` v `tools/cesta/izvoz.py`), zato gre trak mimo hiše in je dolg 64 m (meja orodja), po osi iz OSM. Samo videz: stebrički ostanejo, rob trka je enak, avti tja ne vozijo. Stranski poti w929555642 in w104267283 ter pločnik w1424986581 niso narisani.
+
+**Meja telefona** (844×390, NIZKA): 171 klicev risanja (največ 199), 523 tisoč oglišč (največ 710 tisoč); prej 170 (198) in 523 (719).
+
+**Potreben golden** (samo `golden.yml`): svet proge `gudauri` (višine ceste in trak priključka) in posnetki proge; `tests/golden/perf.json` ostane v mejah.
+
+### Odgovori 23. 12. 2026 (K36; pregled B553 in odločitev `gudauri-pot-luci` C)
+
+Veja `dodelava/gudauri-odgovori-2312` (iz tretje faze). Vožnja, os, širina in višine ceste so enake. Slike pred in po (kamera za avtom; pred = tretja faza): `docs/slike/gudauri-odgovori-2312/`.
+
+**B553, velike okrasne skale.** Po tretji fazi so velike skale (čeri) stale drugje po vsej progi (1700, 1800, 4575 m). Vzrok ni bil daljši priključek 2981, ampak nove višine pri cilju: graditelj prelazov (`js/world-prelaz.js`) iz istega zaporedja naključnih števil najprej postavi bloke ob usekih, nato čeri; za ciljem je zaradi novega terena en blok porabil drugačno število števil, zato so se čeri premešale povsod. Popravek: čeri Gudaurija začnejo pri istem številu kot pred tretjo fazo (`cragDraws` v `PL_LOOK.gudauri`; stikalo samo za to progo, drugi prelazi enaki). Število je po stopnji grafike (B576): NIZKA 12960, SREDNJA in VISOKA 16398, ker je bilo že pred tretjo fazo pri NIZKI blokov manj. Izmerjeno na vseh treh stopnjah: vse čeri do ~4530 m po startu so spet na mestih izpred tretje faze (0 razlik); drugačne so samo v zadnjih ~240 m pred ciljem in za njim, kjer se je teren namerno spremenil (34 jih je odpadlo, 39 novih; 5 blokov za ciljem). Sliki `skale-1800m-*`, `skale-4575m-*`.
+
+**`gudauri-pot-luci` C: luči in pot do stavbe.** Kartice z besedilom možnosti ta seja ni našla (ne v `docs/vprasanja.md`, ne na #2098); C je razumljen po vprašanjih 1 in 7.
+
+- **Pot w390817589** (OSM `highway=path`, API 23. 12. 2026; ~1590–1630 m D, 27–63 m od ceste): narisan je del do ~60 m od ceste, zemljena, 1,2 m. Na karti teče 27 m skozi stavbo w1389724930; v igri se na obeh straneh konča ob steni te stavbe (znotraj nje je ni). Ceste se ne dotakne. Sliki `pot-1580m-*`.
+- **Luči na 0–304 m** (OSM `lit=yes`): 8 uličnih svetilk (`World.cesta.svetilka`, kot na Medeu), vsakih 40 m na desni strani, 2 m za črto pregrade; kjer je tam priključek, pot ali drug predmet, se svetilka zamakne do 9 m ali stoji na levi. **Razmik in stran sta ocena** (na karti nista). Samo grafika, brez trkov, v kosih pokrajine (brez novih klicev risanja). Slike `luci-140m-*`, `luci-260m-*`.
+- Ob novi poti in svetilkah so trave in drobne rastline umaknjene; velike skale zaradi tega niso premaknjene (izmerjeno: 0 razlik). Tudi drobni material ob robu drugje ostane na mestu (B576): žrebi se izvedejo kot prej, kar bi stalo v novih krogih, se samo ne nariše (izmerjeno na treh stopnjah: odpadejo 4 trikotniki ob poti, nič se ne premakne).
+- Golden: `tests/golden/proge/gudauri.json` (svet) se z namerno spremembo razlikuje; osveži ga Združevanje.
+

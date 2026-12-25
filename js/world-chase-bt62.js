@@ -67,13 +67,13 @@
       if (e1 - e0 < 0.8) continue;
       // the fringe at the asphalt's edge: two or three overlapping narrow patches along the road
       if (R() < V.eShare) { const o = e0 + 0.3 + R() * 0.25, [x, z] = at(i, sd, o, (R() - 0.5) * step * 0.5), ra = 1.3 + R() * 1.1, rb = Math.min(0.32 + R() * 0.16, (e1 - e0) * 0.4);
-        if (own(x, z)) { soilE(soft, g, x, z, ra, rb, T.tx[i], T.tz[i], V.edge(R, R()), R, 0.035, 6); st.rob++; } }
+        if (!V.brezLis && own(x, z)) { soilE(soft, g, x, z, ra, rb, T.tx[i], T.tz[i], V.edge(R, R()), R, 0.035, 6); st.rob++; } }
       // the patches on the strip
       for (let k = 0, n = (e1 - e0) > 7 ? 2 : 1; k < n; k++) {
         if (R() > V.share) continue;
         const t = R(), o = e0 + 0.6 + t * Math.max(0, e1 - e0 - 0.6), [x, z] = at(i, sd, o, (R() - 0.5) * step);
         const rr = Math.min(0.7 + R() * V.size, (e1 - e0) * 0.5, o - e0 + 0.5, e1 - o + 0.4);
-        if (rr > 0.3 && own(x, z)) { const e = 1 + R() * 0.6; soilE(soft, g, x, z, rr * e, rr / e, T.tx[i], T.tz[i], V.mid(R, R(), t), R, 0.04, 5); st.zaplate++;
+        if (rr > 0.3 && own(x, z)) { const e = 1 + R() * 0.6; if (!V.brezLis) soilE(soft, g, x, z, rr * e, rr / e, T.tx[i], T.tz[i], V.mid(R, R(), t), R, 0.04, 5); st.zaplate++;
           if (V.stone && R() < V.stone) for (let q = 0, m = 2 + Math.floor(R() * 3); q < m; q++) {
             const px = x + (R() - 0.5) * rr * 1.3, pz = z + (R() - 0.5) * rr * 1.3, h = R(); if (!own(px, pz)) continue;
             cushion(soft.get(px, pz), px, g(px, pz) + 0.03, pz, 0.08 + h * 0.1, 0.04 + h * 0.04, C_(R, V.stoneC, 1), R); st.kamni++; } }
@@ -93,8 +93,8 @@
     tuft: [[0.26, 0.42, 0.14], [0.36, 0.5, 0.2]],
   };
   const buriram = (ctx) => {
-    // (the dry season, js/world-realizem9.js: the grass in the satellite's yellowed hue, the dust as it is)
-    const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null, dry = (ab) => (D ? ab.map(c => D.tint(c)) : ab);
+    // (the dry season, js/world-realizem9.js: the grass in the satellite's yellowed hue, the dust as it is; else js/world-buriram.js's calmer grass)
+    const H = World.buriramHooks, D = H && typeof H.grass === 'function' ? H.grass() : null, dry = (ab) => (D ? ab.map(c => D.tint(c)) : ab);
     const st = verge(ctx, 62101, { step: 5, eShare: 0.55, share: 0.6, size: 1.0, foot: 0.12, tuftC: dry(BR.tuft),
       edge: (R, u) => C_(R, u < 0.85 ? dry(BR.worn) : BR.dust),
       mid: (R, u, t) => C_(R, u < 0.42 ? dry(BR.lawnD) : u < 0.8 ? dry(BR.lawnL) : u < 0.96 ? dry(BR.dry) : BR.dust) });
@@ -107,7 +107,8 @@
     dusty: [[0.62, 0.6, 0.45], [0.58, 0.57, 0.42]], stone: [[0.5, 0.44, 0.37], [0.6, 0.52, 0.43]], tuft: [[0.55, 0.55, 0.36], [0.62, 0.6, 0.4]],
   };
   const sakhir = (ctx) => {
-    const st = verge(ctx, 62201, { step: 5, eShare: 0.5, share: 0.7, size: 1.2, foot: 0.05, stone: 0.15, stoneC: SK.stone, tuftC: SK.tuft,
+    const st = verge(ctx, 62201, { brezLis: true, step: 5,   // (no flat patches since 23. 12. 2026: they read as slabs of stone; the gravel and the drifts are the ground shader's, js/world-sakhir.js: skGround)
+      eShare: 0.5, share: 0.7, size: 1.2, foot: 0.05, stone: 0.15, stoneC: SK.stone, tuftC: SK.tuft,
       edge: (R, u) => C_(R, u < 0.7 ? SK.drift : SK.crust, 1),
       mid: (R, u, t) => C_(R, t > 0.75 && u < 0.4 ? SK.drift : u < 0.45 ? SK.grit : u < 0.75 ? SK.crust : u < 0.93 ? SK.drift : SK.dusty, 1) });
     if (ctx.out) ctx.out.robBt62 = st;

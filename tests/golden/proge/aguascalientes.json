@@ -1,21 +1,21 @@
 {
  "sim": {
   "aguascalientes/race/cs": {
-   "digest": "cf5dca0790a1301cb5c62615",
-   "lead": 2453.6,
+   "digest": "f68f0d53acfb2ffd2402ab40",
+   "lead": 2450.6,
    "car0": [
-    -107.75,
-    -226.24
+    -107.06,
+    -245.12
    ],
    "cover": {
-    "dmg": 0.03,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "aguascalientes/demo/cs": {
-   "digest": "fa572c304c9ef5912437fe84",
+   "digest": "9b7efd0738818070ff061c4c",
    "lead": 2641.6,
    "car0": [
     -23.89,
@@ -29,7 +29,7 @@
    }
   },
   "aguascalientes/upg/cs": {
-   "digest": "802f2340d9e10982eaf5d145",
+   "digest": "bdb2b0c0b2372086085428fe",
    "lead": 2675.4,
    "car0": [
     -0.41,
@@ -43,21 +43,21 @@
    }
   },
   "aguascalientes/crash/cs": {
-   "digest": "4efb36e7023fc3cc1b2d8d6c",
-   "lead": 3198.2,
+   "digest": "58314381123742904530f348",
+   "lead": 3197.8,
    "car0": [
-    -74.67,
-    -309.16
+    -95.74,
+    -276.45
    ],
    "cover": {
-    "dmg": 0.78,
-    "loose": 2,
+    "dmg": 0.4,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/formula/cs": {
-   "digest": "47f9b1af31fb7b8b1fd46ab5",
+   "digest": "f2ddbd45d0bffbd969b72289",
    "lead": 4884.5,
    "car0": [
     -96.33,
@@ -71,25 +71,25 @@
    }
   },
   "aguascalientes/lm/cs": {
-   "digest": "adc448f82c59cac53226dcd4",
-   "lead": 4758.5,
+   "digest": "4defc1bfb3b0bdf64fe9ea75",
+   "lead": 4763.3,
    "car0": [
-    81.97,
-    -321.14
+    12.42,
+    -344.78
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/car/cs": {
-   "digest": "f5bbf81d5545f76ebc081680",
+   "digest": "17ed08c6b05515ff98ae06cd",
    "lead": 3980,
    "car0": [
-    316.44,
-    -117.16
+    317.04,
+    -116.34
    ],
    "cover": {
     "dmg": 0.4,
@@ -103,22 +103,22 @@
   "aguascalientes/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 64.88,
+   "winner": 64.89,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d851d18b65ac911ce3dbe2af"
+   "digest": "50ba4e0304496628b3830bd5"
   },
   "aguascalientes/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 77.58,
+   "winner": 77.37,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fefc8f387303a0eff2400c65"
+   "digest": "4303c8522fdaaa40848172e1"
   },
   "aguascalientes/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "de0c2e74eb83652eeb280ba0"
+   "digest": "0fb8516f507c712863bb217c"
   },
   "aguascalientes/cs/lm": {
    "finished": 13,
@@ -138,46 +138,46 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5c0c5f6eb6d0d5c671963a2f"
+   "digest": "d101f93b9acd5a30e32c5bff"
   },
   "aguascalientes/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 65.32,
+   "winner": 65.17,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ec80908682945cf4fa25141c"
+   "digest": "c548d62eb3d4e14575f9974c"
   }
  },
  "world": {
   "aguascalientes": {
-   "meshes": 342,
-   "verts": 744569,
+   "meshes": 337,
+   "verts": 742226,
    "instances": 1440,
-   "props": 6,
+   "props": 9,
    "crowd": 37,
-   "world": "19b326b",
-   "propsHash": "650d3a89",
+   "world": "9bad9185",
+   "propsHash": "28364756",
    "floor": "bbd1c4c5/2688",
    "groups": {
-    "-:MeshLambertMaterial": "be23d678",
+    "-:MeshLambertMaterial": "14cb6994",
     "-:MeshBasicMaterial": "180b5f09",
-    "rob:MeshLambertMaterial": "cd6fbef6",
+    "agStik:MeshLambertMaterial": "9dfc2e4c",
+    "rob:MeshLambertMaterial": "7991c8a7",
+    "agZaplate:MeshLambertMaterial": "f8fb43ee",
     "crowd:MeshLambertMaterial": "d3094c34",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "af246fb6",
     "rsFar:MeshBasicMaterial": "9c11f2a2",
-    "ao:MeshBasicMaterial": "e3185ba3",
+    "flags:MeshLambertMaterial": "63e82034",
+    "ao:MeshBasicMaterial": "d2ffd943",
     "roadwear:MeshLambertMaterial": "c71da800",
-    "brakeBoards:MeshLambertMaterial": "3c1ff887",
-    "life:MeshLambertMaterial": "809cca2e",
-    "lifeShadow:MeshBasicMaterial": "25afaaca",
-    "life:MeshBasicMaterial": "f743ed02",
+    "brakeBoards:MeshLambertMaterial": "ddb1fa95",
+    "life:MeshLambertMaterial": "630aa4b5",
     "people:MeshLambertMaterial": "42ea6079",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "518e2ae2",
+    "standSteps:MeshLambertMaterial": "8db58d2",
     "zaslon-okvir:MeshLambertMaterial": "1867407c",
     "zaslon-slika:MeshBasicMaterial": "5d38582b"
    }

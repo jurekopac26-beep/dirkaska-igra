@@ -2,7 +2,8 @@
    WORLD — Medeu, Kazakhstan (docs/proge/medeu.md): the valley of the Kishi Almaty above Almaty, built by the shared world of the mountain
    passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.medeu) and its own landmarks (L.pre, L.extra): the great
    open-air ice rink at the start (OpenStreetMap's model of it, part by part: the terraces and stairs up from the square, the deck round
-   the ice, the stands, the corner buildings; the eight floodlight masts), the open pavilions on the mudflow dam and by the road below it,
+   the ice, the stands, the corner buildings; the eight floodlight masts), the mudflow dam (its crest level out to its downstream edge, a concrete parapet along it
+   round the balconies of the pavilions), the open pavilions on it and by the road below it,
    the spillways in the basin behind it, the gondola's cabins on their ropes, the concrete mushrooms of the bus stop, the two monuments and
    the memorial in the gorge. Shapes and heights from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
    ========================================================================= */
@@ -18,16 +19,17 @@
      with wild apple, hawthorn and juniper scrub, grey granite with a pink cast in crags and boulder fields, snow only on the high ridges far
      up the valley; Kazakhstan's road markings (white, the centre line dashed 3 m / 9 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.medeu = {
-    seed: 4730, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
+    seed: 4730, bkSmooth: 1, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
     grass: [0.42, 0.5, 0.25], grassDry: [0.62, 0.57, 0.33], grassLush: [0.32, 0.47, 0.2], shrub: [0.2, 0.3, 0.15],
     rock: [0.55, 0.52, 0.5], rockWarm: [0.62, 0.54, 0.49], lichen: [0.38, 0.38, 0.33], scree: [0.64, 0.61, 0.58],
     sat: 0.5, satV: 1.3, snowLine: 3550, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.55, 0.52, 0.5], [0.6, 0.55, 0.52], [0.48, 0.47, 0.46], [0.64, 0.6, 0.57], [0.52, 0.48, 0.46], [0.45, 0.45, 0.43]],   // (the granite: grey, a little pink, lichened)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
-    chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.5, 0.47],
+    shoulder: [0.52, 0.5, 0.47],
     fans: [[0.12, 0.42, 0.72], [0.98, 0.82, 0.14], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
-    cars: [[0.88, 0.88, 0.86], [0.7, 0.71, 0.72], [0.14, 0.14, 0.16], [0.18, 0.2, 0.3], [0.56, 0.12, 0.1], [0.4, 0.42, 0.44]],
+    cars: [[0.88, 0.88, 0.86], [0.72, 0.74, 0.76], [0.1, 0.45, 0.86], [0.95, 0.5, 0.1], [0.88, 0.16, 0.14], [0.96, 0.8, 0.12]],   // (the parked cars: light, saturated colours only; no black or dark ones)
     roofs: [[0.24, 0.42, 0.34], [0.55, 0.18, 0.14], [0.3, 0.33, 0.36], [0.2, 0.36, 0.52]],
+    mostovi: [[4691, 4753]],   // (the bridge over the Kishi Almaty: its deck and the bed under it below, BED)
     sheep: 0, portal: 0, hotels: true,   // (hotels: a house the road would cut set back from it, not left out)
     // (the far slopes: the spruce forest up to ~2,600 m, the dwarf juniper above it, bare granite from ~3,000 m, the snow from ~3,500 m)
     far: { lo: [0.38, 0.45, 0.26], hi: [0.52, 0.5, 0.48], dw: [0.18, 0.28, 0.16], snow: 3500, tree: [2750, 2500], fc: [0.1, 0.18, 0.11], dwb: [2400, 2650, 3100, 2850], rk: [2900, 3300] },
@@ -80,6 +82,41 @@
      wide); above the dam, and the side streams, no width is mapped: 4 m and 2 m are estimates. Left out: the culverts and tunnels (3, 8, 9, 19, 22), the intermittent stream (21, 24) */
   const WATER = [[25, 8.5], [26, 8.5], [18, 8.5], [20, 8.5], [5, 2], [15, 2], [6, 1.5], [16, 1.5], [1, 1], [2, 1], [7, 1], [12, 1]];
   const inWater = (x, z) => WATER.some(([k, hw]) => { const q = T.def.streams[k].p; for (let j = 0; j + 3 < q.length; j += 2) { const dx = q[j + 2] - q[j], dz = q[j + 3] - q[j + 1], t = clamp(((x - q[j]) * dx + (z - q[j + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - q[j] - dx * t, z - q[j + 1] - dz * t) < hw + 0.8) return true; } return false; });
+
+  /* ---- the road's bridge over the Kishi Almaty (LOOK.mostovi, metres after the start line; OpenStreetMap way 227761244, bridge=yes, ODbL 1.0: its
+     length and place; the deck, the piers and the depth of the bed are ours). The stream's bed is dug under it for the look: the road, its width
+     and the barrier's line come from the track's data and stay as they are ---- */
+  let BED = null;   // (the stream's line about the bridge: the points, the distance along it, the crossing, the bed's height there)
+  function bedOf([a, b]) {
+    const p5 = T.def.streams[5].p, q = p5.slice(-16).concat(T.def.streams[15].p.slice(2, 16)), pts = [], cum = [], i0 = T.idx(T.startS + a), i1 = T.idx(T.startS + b); let L = 0;
+    for (let j = 0; j + 3 < q.length; j += 2) { const dx = q[j + 2] - q[j], dz = q[j + 3] - q[j + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 2));
+      for (let k = j ? 1 : 0; k <= n; k++) { pts.push([q[j] + dx * k / n, q[j + 1] + dz * k / n]); cum.push(L + l * k / n); } L += l; }
+    let best = 1e9, ic = i0, u0 = 0; for (let i = i0; i <= i1; i++) pts.forEach(([x, z], k) => { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < best) { best = d; ic = i; u0 = cum[k]; } });
+    const keep = pts.map((_, k) => Math.abs(cum[k] - u0) < 60), P2 = pts.filter((_, k) => keep[k]), xs = P2.map((c) => c[0]), zs = P2.map((c) => c[1]), im = (i0 + i1) >> 1;
+    return { pts: P2, cum: cum.filter((_, k) => keep[k]), u0, y: T.hy[ic] - 4.6, i0, i1, cx: T.px[im], cz: T.pz[im], tx: T.tx[im], tz: T.tz[im], half: (i1 - i0) * T.ds / 2,
+      x0: Math.min(...xs) - 40, x1: Math.max(...xs) + 40, z0: Math.min(...zs) - 40, z1: Math.max(...zs) + 40 };
+  }
+  function bedFix(x, z, h, dd) {   // (only ever lowers the ground: a flat gravel bed, a gentle bank, then a steep one up to the abutments; back to the land's own bed 48 m up and down the stream)
+    const B = BED; if (!B || x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return h;
+    const p = B.pts; let r2 = 1e18, bu = 0;
+    for (let k = 0; k + 1 < p.length; k++) { const ax = p[k][0], az = p[k][1], ex = p[k + 1][0] - ax, ez = p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d2 = (ax + ex * t - x) ** 2 + (az + ez * t - z) ** 2;
+      if (d2 < r2) { r2 = d2; bu = B.cum[k] + (B.cum[k + 1] - B.cum[k]) * t; } }
+    const r = Math.sqrt(r2), au = Math.abs(bu - B.u0), al = Math.abs((x - B.cx) * B.tx + (z - B.cz) * B.tz), k = dd < 12 && al > B.half - 2 ? sstep(4, 12, dd) : 1; if (r > 40 || k <= 0) return h;
+    const own = B.y - (bu - B.u0) * 0.078, bed = own + (h - own) * sstep(22, 48, au), tg = bed + Math.max(0, r - 2) * 0.18 + Math.max(0, r - 15) * 0.5;
+    return tg < h ? h + (tg - h) * k : h;
+  }
+  const naMostu = (x, z) => { const n = vrNear(x, z); return !!BED && n.i > BED.i0 && n.i < BED.i1; };
+  function deck(scen, st) {   // a reinforced concrete slab: the edge beams along both sides from the paved verge's edge (js/world-prelaz.js: the steel rail on the barrier line), its underside, the abutments, two piers in the banks
+    const DK = [0.7, 0.69, 0.66], SOF = [0.5, 0.5, 0.48], AB = [0.62, 0.61, 0.58], E = 0.42, Y0 = -0.08, Y1 = -1.2, lo = BED.i0, hi = BED.i1;
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    for (let i = lo; i < hi; i++) { const j = i + 1, g = scen.get(T.px[i], T.pz[i]), oL = -(T.bl[i] + E), oR = T.br[i] + E, pL = -(T.bl[j] + E), pR = T.br[j] + E;
+      for (const [oi, oj] of [[oL, pL], [oR, pR]]) g.quadO(Pt(i, oi, Y0), Pt(j, oj, Y0), Pt(j, oj, Y1), Pt(i, oi, Y1), DK, Pt(i, 0, -0.6));
+      g.quadO(Pt(i, oL, Y1), Pt(j, pL, Y1), Pt(j, pR, Y1), Pt(i, oR, Y1), SOF, Pt(i, 0, 0)); }
+    const wall = (i, w, f) => { const c = Pt(i, (T.br[i] - T.bl[i]) / 2, 0), W = (T.bl[i] + T.br[i] + 2 * E - 0.2) * f, top = T.hy[i] + Y1 - 0.02;
+      let yg = 1e9; for (const o of [-T.bl[i], 0, T.br[i]]) { const q = Pt(i, o, 0); yg = Math.min(yg, caGround(q[0], q[2])); } if (top - yg < 0.4) return 0;
+      box(scen.get(c[0], c[2]), c[0], yg - 0.6, c[2], w, top - yg + 0.6, W, Math.atan2(T.tz[i], T.tx[i]), AB, null, true); return 1; };
+    st.abutments = wall(lo, 1.2, 1) + wall(hi, 1.2, 1); st.piers = [1, 2].reduce((n, k) => n + wall(Math.round(lo + (hi - lo) * k / 3), 1.0, 0.8), 0);
+  }
 
   /* ---- the ice rink: OpenStreetMap's parts of it (building:part, the way they are drawn in 3D): [height, min_height (m above the square in
      front of it), wall colour, top colour (RINK_COL), the outline x0,z0,x1,z1... (game metres), its holes]; the ice at 12 m (the deck round
@@ -140,6 +177,31 @@
   // the monuments (OSM nodes): a steel sculpture of a climber on a stone plinth, a bronze bear with her cub, the memorial stone of the mudflow
   const MONU = [[68.3, 149.3, 'climber'], [91.2, 89.4, 'bears'], [771.6, 2064.2, 'stone']];
   const FLAG = [33.8, 249.4];   // (the flagpole by the west stand: 20 m, the national flag, a plain sky blue with the sun in it)
+  /* the great staircase up the dam's face, its chain from the foot of the dam to the crest (OSM highway=steps, incline up): [the map's
+     step_count, x, z, ...]; 0 is the landing between the pavilions (a footway); 103 + 49 + 206 + 96 + 149 + 5 + 46 + 183 = 837 steps */
+  const STAIR = [[103, 366.4, 682.7, 367.2, 708.5, 367.5, 718.4, 367.7, 730.9, 367.7, 733.6], [49, 367.7, 733.6, 367.9, 738.1, 368.4, 750.7, 368.7, 760.6],
+    [206, 368.7, 760.6, 369.3, 779, 369.7, 795.2, 371, 839.9], [96, 371, 839.9, 371.7, 863, 372.3, 881.9], [149, 372.3, 881.9, 373.2, 913, 373.6, 928.4, 373.9, 936.8],
+    [0, 373.9, 936.8, 374.3, 950.4], [5, 374.3, 950.4, 374.3, 951.6], [46, 374.3, 951.6, 374.5, 958.9, 374.7, 965.9, 374.9, 969.9], [183, 374.9, 969.9, 375.5, 992.7, 376.8, 1037.6]];
+  const STAIR_W = 3.5;   // (the map gives no width: the rest spots' footways start ~4.5 m from its line, so ~3.5 m (a guess, docs/proge/medeu.md))
+  // its rest spots: a short footway off the stair [from x, z, to x, z, 1 a bench there (amenity=bench) or 0 a platform (leisure=yes), 1 no footway drawn here]; the
+  // two highest (by the road) have their footways from js/world-medeu-obcestje.js
+  const REST = [[367.2, 708.5, 373.2, 709, 0], [367.5, 718.4, 363, 718.2, 1], [367.7, 730.9, 374.4, 730.6, 1], [368.4, 750.7, 362.1, 750.9, 1], [369.3, 779, 373.6, 778.6, 1],
+    [369.7, 795.2, 363, 796.5, 0], [371.7, 863, 366.8, 863.3, 0], [373.2, 913, 376.8, 913, 0, 1], [373.6, 928.4, 368, 928.8, 0, 1]];
+  const LAMP = [[367.4, 767.3]];   // (highway=street_lamp by the stair)
+  // the terraces at the dam's foot: the retaining walls (barrier=retaining_wall; the low side on the right of the way, OSM's rule) and the two
+  // asphalt footways along them (width 4 m, as the map has it); x, z, ...
+  const RWALL = [[363, 732.7, 327.9, 733.3, 274.1, 734.2], [438.2, 726.5, 427.6, 729, 371.4, 732.2], [362.6, 755.9, 280.1, 757.5],
+    [529.9, 692.6, 506, 719.1, 490.6, 737, 482, 744.5, 469.2, 750.6, 464.1, 753.1, 452.3, 754.9, 371.4, 755.7], [367.4, 831.3, 250.9, 835.9, 242.6, 842.3], [422.3, 828.4, 372.8, 831]];
+  const BERM = [[278.3, 740.4, 367.9, 738.1, 435.3, 734.1, 442.6, 731.8, 447.6, 728.5, 449.8, 725.7, 451.2, 723.9, 458.8, 710.1, 460.1, 705.5, 459.8, 700.2, 457.9, 696.4, 457.2, 694.9, 451.9, 690.3, 443.9, 686.7, 433.3, 682.7],
+    [283.2, 762.5, 368.7, 760.6, 459.8, 757.9, 469.7, 756.2, 478.3, 752.6, 484.9, 748.6, 492.5, 743.4, 536.9, 696]];
+  // the dam's crest: the downstream edge of the dam's area (waterway=dam, area=yes; the road on the crest, along the dam's line), east to west;
+  // its notches are the four pavilions on the edge (OWN) and the stair's head; x, z, ...
+  const DAM_N = [717.2, 1039.1, 632.9, 1030.5, 571.2, 1029.7, 545.5, 1030.1, 544.7, 1025.9, 519.7, 1026.3, 519.7, 1030.6, 456.7, 1032.0, 456.3, 1027.5,
+    432.4, 1027.3, 432.3, 1032.0, 380.6, 1032.4, 368.2, 1028.1, 340.3, 1028.7, 340.7, 1032.7, 277.8, 1033.5, 278.5, 1031.6, 257.7, 1031.8, 258.0, 1035.8,
+    152.3, 1036.6, 150.5, 1040.1, 140.9, 1058.4];
+  // (a polyline [x, z, ...] cut into pieces of at most m metres: [x0, z0, x1, z1, length, angle] each)
+  const pieces = (a, m) => { const r = []; for (let i = 0; i + 3 < a.length; i += 2) { const x0 = a[i], z0 = a[i + 1], dx = a[i + 2] - x0, dz = a[i + 3] - z0, L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / m));
+    for (let k = 0; k < n; k++) r.push([x0 + dx * k / n, z0 + dz * k / n, x0 + dx * (k + 1) / n, z0 + dz * (k + 1) / n, L / n, Math.atan2(dz, dx)]); } return r; };
 
   const hex = (h, k) => { const v = parseInt(h.slice(1), 16), f = (k || 1) / 255; return [((v >> 16) & 255) * f, ((v >> 8) & 255) * f, (v & 255) * f]; };
   const ringOf = (a) => { const r = []; for (let i = 0; i + 1 < a.length; i += 2) r.push([a[i], a[i + 1]]); return r; };
@@ -200,6 +262,23 @@
     for (const [x0, z0, what] of MONU) { let x = x0, z = z0; const n = vrNear(x, z);
       if (n.i >= 0 && n.dd < 2.5) { const i = n.i, sd = n.lat >= 0 ? 1 : -1, to = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 3.5); x += T.nx[i] * (to - n.lat); z += T.nz[i] * (to - n.lat); }
       mon.push([x, z, what]); exclPush(x, z, 4); }
+    // the staircase, its rest spots, the terraces' walls and footways: no trees, rocks or people on them
+    for (const f of STAIR) for (const [x, z] of pieces(f.slice(1), 4)) exclPush(x, z, STAIR_W / 2 + 1.5);
+    for (const r of REST) exclPush(r[2], r[3], 3);
+    for (const w of RWALL) for (const [x, z] of pieces(w, 4)) exclPush(x, z, 2);
+    for (const b of BERM) for (const [x, z] of pieces(b, 4)) exclPush(x, z, 3.2);
+    // the dam's crest level from the road out to its downstream edge (the model has it so, within ~2 m: its 32 m cells round the edge off),
+    // the slope falling away beyond it; no trees or rocks on the crest or on the face's top just below it
+    for (const [x0, z0, x1, z1] of pieces(DAM_N, 12)) {
+      const x = (x0 + x1) / 2, z = (z0 + z1) / 2, n = vrNear(x, z); if (n.i < 0 || n.d > 30) continue;
+      const i = n.i, h = n.hn - 0.25, tx = T.px[i] - x, tz = T.pz[i] - z, l = Math.hypot(tx, tz) || 1, k = Math.min(6, l / 2);
+      P.pads.push({ x: x + tx / l * k, z: z + tz / l * k, r: k + 1, b: 5, h }); exclPush(x, z, 4);
+    }
+    for (const [x0, z0, x1, z1, L] of pieces(DAM_N, 6)) exclPush((x0 + x1) / 2 - (z1 - z0) / L * 4, (z0 + z1) / 2 + (x1 - x0) / L * 4, 6);   // (nor on the edge of the face below it)
+    // the stream's bed under the bridge; the terrain's grid is filled lazily and the shared builder has read some of it already: the cells about the bed are read again
+    BED = bedOf(LOOK.mostovi[0]); const D = BED, was = P.hfix, g = P.G, C = API.VRC; P.hfix = was ? (x, z, h, dd) => bedFix(x, z, was(x, z, h, dd), dd) : bedFix;
+    for (let j = Math.max(0, Math.floor((D.z0 - g.z0) / C)); j <= Math.min(g.nz - 1, Math.ceil((D.z1 - g.z0) / C)); j++)
+      for (let i = Math.max(0, Math.floor((D.x0 - g.x0) / C)); i <= Math.min(g.nx - 1, Math.ceil((D.x1 - g.x0) / C)); i++) g.h[j * g.nx + i] = NaN;
   };
 
   /* ---- the landmarks, after the rest of the pass is built ---- */
@@ -231,6 +310,62 @@
         const hx = 2.5, A = [x + fx * 0.78 - fz * hx, y + 33.7, z + fz * 0.78 + fx * hx], B = [x + fx * 0.78 + fz * hx, y + 33.7, z + fz * 0.78 - fx * hx];
         g.quadO(A, B, [B[0], y + 36.1, B[2]], [A[0], y + 36.1, A[2]], lamp, [x, y + 35, z]);   // (the lamps' face, towards the ice)
         st.masts++;
+      }
+      // the rink's details (shapes only, no letters): the boards round the ice, the lanes painted on the 400 m oval, the railing round the
+      // deck where it looks over the square, the rows of seats on the stands' tops (docs/proge/medeu.md, Približki)
+      {
+        const off = (R, d) => {   // (the ring R moved d m inwards (d < 0: outwards), its corners mitred)
+          const sd = area(R) > 0 ? 1 : -1, n = R.length, nm = [];
+          for (let i = 0; i < n; i++) { const [ax, az] = R[i], [bx, bz] = R[(i + 1) % n], l = Math.hypot(bx - ax, bz - az) || 1; nm.push([-(bz - az) / l * sd, (bx - ax) / l * sd]); }
+          return R.map(([x, z], i) => { const a = nm[(i + n - 1) % n], b = nm[i], ml = Math.hypot(a[0] + b[0], a[1] + b[1]) || 1, mx = (a[0] + b[0]) / ml, mz = (a[1] + b[1]) / ml, k = d / Math.max(0.5, mx * b[0] + mz * b[1]); return [x + mx * k, z + mz * k]; });
+        };
+        const yI = yB + 12, oval = RINK.find(p => RINK_COL[p[3]] === '#89c9f0'), HOLE = ringOf(oval[5][0]), stands = RINK.filter(p => (p[0] === 18 || p[0] === 19) && !p[1]).map(p => ({ h: p[0], R: ringOf(p[4]) }));
+        const inStand = (x, z) => stands.some(q => inPoly(q.R, x, z));
+        // the boards: 1.1 m, white, a blue band along the top; round the outside of the oval and round the infield (both faces)
+        const white = [0.93, 0.94, 0.95], band = [0.16, 0.36, 0.7];
+        st.boards = 0;
+        for (const R of [ICE, HOLE]) for (let i = 0; i < R.length; i++) {
+          const [ax, az] = R[i], [bx, bz] = R[(i + 1) % R.length], l = Math.hypot(bx - ax, bz - az); if (l < 0.05) continue;
+          const g = scen.get((ax + bx) / 2, (az + bz) / 2), nx = -(bz - az) / l, nz = (bx - ax) / l;
+          for (const e of [-1, 1]) { const ins = [(ax + bx) / 2 + nx * e, yI + 0.5, (az + bz) / 2 + nz * e];
+            g.quadO([ax, yI, az], [bx, yI, bz], [bx, yI + 0.95, bz], [ax, yI + 0.95, az], white, ins);
+            g.quadO([ax, yI + 0.95, az], [bx, yI + 0.95, bz], [bx, yI + 1.1, bz], [ax, yI + 1.1, az], band, ins); }
+          st.boards++;
+        }
+        // the lanes (the map has none; a 400 m oval's: two lanes of 4 m from the outer boards, the warm-up lane inside them): a red line
+        // between the two lanes, a blue one along the inner lane's edge, 0.25 m wide, on the ice
+        st.lanes = 0;
+        for (const [d, col] of [[4, [0.78, 0.2, 0.2]], [8, [0.2, 0.36, 0.72]]]) {
+          const A = off(ICE, d - 0.125), B = off(ICE, d + 0.125);
+          for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length, g = scen.get(A[i][0], A[i][1]), y = yI + 0.02;
+            g.quadUp([A[i][0], y, A[i][1]], [A[j][0], y, A[j][1]], [B[j][0], y, B[j][1]], [B[i][0], y, B[i][1]], [col, col, col, col]); st.lanes++; }
+        }
+        // the deck's railing, where the deck's edge looks over the square (not where a stand rises behind it): steel posts every ~4 m, two rails
+        const steelR = [0.62, 0.64, 0.66], DR = off(D, 0.3);
+        st.rails = 0;
+        for (let i = 0; i < DR.length; i++) {
+          const [ax, az] = DR[i], [bx, bz] = DR[(i + 1) % DR.length], l = Math.hypot(bx - ax, bz - az); if (l < 0.5) continue;
+          const mx = (ax + bx) / 2, mz = (az + bz) / 2, ox = mx + (D[i][0] - DR[i][0]) * 5, oz = mz + (D[i][1] - DR[i][1]) * 5;   // (1.5 m outside the deck's edge)
+          if (inStand(ox, oz) || inPoly(ICE, mx, mz)) continue;
+          const g = scen.get(mx, mz), a = Math.atan2(bz - az, bx - ax), np = Math.max(1, Math.round(l / 4));
+          for (let q = 0; q <= np; q++) { const t = q / np; box(g, lerp(ax, bx, t), yI, lerp(az, bz, t), 0.07, 1.1, 0.07, a, steelR); }
+          for (const h of [0.5, 1.05]) { const ins = [mx - (ox - mx), yI, mz - (oz - mz)];
+            g.quadO([ax, yI + h, az], [bx, yI + h, bz], [bx, yI + h + 0.06, bz], [ax, yI + h + 0.06, az], steelR, ins);
+            g.quadO([ax, yI + h, az], [bx, yI + h, bz], [bx, yI + h + 0.06, bz], [ax, yI + h + 0.06, az], steelR, [ox, yI, oz]); }
+          st.rails++;
+        }
+        // the rows of seats on the stands' tops: rings round the oval every 0.9 m, a darker stripe where one runs over a stand
+        const seat = [0.42, 0.44, 0.47];
+        st.rows = 0;
+        for (let d = -2; d > -48; d -= 0.9) {
+          const A = off(ICE, d), B = off(ICE, d + 0.35);
+          for (let i = 0; i < A.length; i++) {
+            const j = (i + 1) % A.length, mx = (A[i][0] + A[j][0]) / 2, mz = (A[i][1] + A[j][1]) / 2;
+            const p = stands.find(q => inPoly(q.R, mx, mz)); if (!p || !inPoly(p.R, A[i][0], A[i][1]) || !inPoly(p.R, A[j][0], A[j][1])) continue;
+            const y = yB + p.h + 0.03, g = scen.get(mx, mz);
+            g.quadUp([A[i][0], y, A[i][1]], [A[j][0], y, A[j][1]], [B[j][0], y, B[j][1]], [B[i][0], y, B[i][1]], [seat, seat, seat, seat]); st.rows++;
+          }
+        }
       }
       // the flagpole by the west stand: a white pole, the flag sky blue with a golden disc (a flag, not anyone's badge)
       { const [x, z] = FLAG, y = G(x, z), g = scen.get(x, z), sky = [0.0, 0.66, 0.78], sun = [0.98, 0.8, 0.12];
@@ -323,6 +458,73 @@
         }
       }
     }
+    // the great staircase up the dam's face: every flight with as many steps as the map counts on it, each one a concrete slab the flight's
+    // length over that count deep, STAIR_W wide, its tread on the ground at its upper edge (none where the road runs: its crossing at the crest)
+    {
+      const con = [0.6, 0.59, 0.56], tread = [0.66, 0.65, 0.62], walk = [0.5, 0.49, 0.47];
+      const along = (a) => { const seg = []; let L = 0; for (let i = 0; i + 3 < a.length; i += 2) { const l = Math.hypot(a[i + 2] - a[i], a[i + 3] - a[i + 1]); seg.push([a[i], a[i + 1], a[i + 2], a[i + 3], L, l]); L += l; }
+        return { L, at: (s) => { const q = seg.find(e => s <= e[4] + e[5]) || seg[seg.length - 1], t = clamp((s - q[4]) / (q[5] || 1), 0, 1); return [lerp(q[0], q[2], t), lerp(q[1], q[3], t), (q[2] - q[0]) / (q[5] || 1), (q[3] - q[1]) / (q[5] || 1)]; } }; };
+      const onRoad = (x, z, m) => { const v = vrNear(x, z); return v.i >= 0 && v.dd < m; };
+      st.steps = 0; st.landings = 0;
+      for (const f of STAIR) {
+        const n = f[0], pl = along(f.slice(1));
+        if (n > 0) for (let k = 0; k < n; k++) {
+          const r = pl.L / n, [x, z, dx, dz] = pl.at((k + 0.5) * r), [ux, uz] = pl.at((k + 1) * r);
+          if (onRoad(x, z, 0.8)) continue;
+          const y = G(ux, uz) + 0.04; box(scen.get(x, z), x, y - 0.7, z, r + 0.02, 0.7, STAIR_W, Math.atan2(dz, dx), vary(con, RL, 0.02), tread, true); st.steps++;
+        }
+        // the landing at the flight's foot (where two flights meet, or a rest spot's footway leaves it): a level slab a little wider
+        const [x, z, dx, dz] = pl.at(0); if (!onRoad(x, z, 1.5)) { box(scen.get(x, z), x, G(x, z) - 0.5, z, 1.4, 0.56, STAIR_W + 0.6, Math.atan2(dz, dx), con, walk, true); st.landings++; }
+      }
+      // the rest spots: a short concrete footway out of the stair to a paved square; a bench (a plain seat with a backrest, facing the stair)
+      // where the map has one
+      st.rests = 0;
+      for (const [sx, sz, ex, ez, bench, own] of REST) {
+        const L = Math.hypot(ex - sx, ez - sz), ux = (ex - sx) / L, uz = (ez - sz) / L, a = Math.atan2(uz, ux), g = scen.get(ex, ez), y = G(ex, ez);
+        if (!own && L > STAIR_W / 2 + 0.5) { const x0 = sx + ux * STAIR_W / 2, z0 = sz + uz * STAIR_W / 2, x1 = ex - ux * 1.2, z1 = ez - uz * 1.2, w = 0.8, nx = -uz * w, nz = ux * w;
+          g.quadO([x0 + nx, G(x0 + nx, z0 + nz) + 0.06, z0 + nz], [x1 + nx, G(x1 + nx, z1 + nz) + 0.06, z1 + nz], [x1 - nx, G(x1 - nx, z1 - nz) + 0.06, z1 - nz], [x0 - nx, G(x0 - nx, z0 - nz) + 0.06, z0 - nz], walk, [(x0 + x1) / 2, y - 2, (z0 + z1) / 2]); }
+        box(g, ex, y - 0.4, ez, 2.6, 0.47, 2.6, a, con, walk, true);
+        if (bench) {   // (its legs, its seat, its backrest on the side away from the stair)
+          const bx = ex + ux * 0.7, bz = ez + uz * 0.7, wood = [0.48, 0.34, 0.2], iron = [0.3, 0.3, 0.31], ba = a + Math.PI / 2;
+          for (const e of [-0.7, 0.7]) box(g, bx - uz * e, y + 0.06, bz + ux * e, 0.4, 0.38, 0.06, a, iron);
+          box(g, bx, y + 0.44, bz, 1.7, 0.06, 0.42, ba, wood); box(g, bx + ux * 0.22, y + 0.5, bz + uz * 0.22, 1.7, 0.42, 0.05, ba, wood);
+        }
+        st.rests++;
+      }
+      // the street lamp by the stair: a slim grey pole, its lantern
+      for (const [x, z] of LAMP) { const g = scen.get(x, z), y = G(x, z); ouRod(g, [x, y, z], [x, y + 5.5, z], 0.07, [0.42, 0.43, 0.45], 5); box(g, x, y + 5.4, z, 0.5, 0.25, 0.3, 0, [0.42, 0.43, 0.45], [0.9, 0.88, 0.78]); }
+      // the terraces at the dam's foot: the retaining walls of concrete, 0.5 m thick, from below the low side's ground to above the high side's
+      // (the map gives no heights: at least 1.4 m over the low side, docs/proge/medeu.md), cut in pieces of up to 4 m that follow the ground
+      st.walls = 0;
+      for (const w of RWALL) for (const [x0, z0, x1, z1, L, a] of pieces(w, 4)) {
+        const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
+        if (onRoad(x, z, 0.5)) continue;
+        const lo = G(x + nx * 1.5, z + nz * 1.5), hi = G(x - nx * 1.5, z - nz * 1.5), y0 = Math.min(lo, hi) - 0.3, y1 = Math.max(hi + 0.4, lo + 1.4);
+        box(scen.get(x, z), x, y0, z, L + 0.06, y1 - y0, 0.5, a, vary(con, RL, 0.03), [0.64, 0.63, 0.6], true); st.walls++;
+      }
+      // the dam's crest: a parapet of concrete along its downstream edge (0.5 m thick, 1.0 m over the crest: the map gives no heights, a guess,
+      // docs/proge/medeu.md), round the notches of the balconies; none in the pavilions, at the stair's head or where the road crosses the edge
+      st.parapet = 0;
+      const inOwn = (x, z) => own.some(b => { if (b.what !== 'roof') return false; const c = Math.cos(b.ang), s = Math.sin(b.ang), u = (x - b.x) * c + (z - b.z) * s, v = -(x - b.x) * s + (z - b.z) * c;
+        return Math.abs(u) < b.L / 2 + 0.6 && Math.abs(v) < b.W / 2 + 0.6; });
+      const atStair = (x, z) => STAIR.some(f => pieces(f.slice(1), 4).some(([ax, az, bx, bz]) => Math.hypot(x - (ax + bx) / 2, z - (az + bz) / 2) < STAIR_W / 2 + 2.4));
+      for (const [x0, z0, x1, z1, L, a] of pieces(DAM_N, 4)) {
+        const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
+        if (onRoad(x0, z0, 2.5) || onRoad(x1, z1, 2.5) || inOwn(x, z) || atStair(x, z)) continue;
+        const lo = G(x + nx * 1.2, z + nz * 1.2), hi = G(x - nx * 1.2, z - nz * 1.2), y0 = Math.min(lo, hi, G(x, z)) - 0.3, y1 = Math.max(hi, G(x, z)) + 1.0;   // (the normal to the left of east to west: downstream)
+        box(scen.get(x, z), x, y0, z, L + 0.06, y1 - y0, 0.5, a, vary(con, RL, 0.02), [0.7, 0.69, 0.66], true); st.parapet++;
+      }
+      out.marks.dam = st.parapet;
+      // the two asphalt footways along the terraces (4 m, as the map has them): a ribbon on the ground
+      st.berms = 0;
+      const asph = [0.33, 0.33, 0.34];
+      for (const b of BERM) for (const [x0, z0, x1, z1, L] of pieces(b, 3)) {
+        const nx = -(z1 - z0) / L * 2, nz = (x1 - x0) / L * 2, h = (x, z) => G(x, z) + 0.08;
+        if (onRoad((x0 + x1) / 2, (z0 + z1) / 2, 0.5)) continue;
+        scen.get((x0 + x1) / 2, (z0 + z1) / 2).quadO([x0 + nx, h(x0 + nx, z0 + nz), z0 + nz], [x1 + nx, h(x1 + nx, z1 + nz), z1 + nz], [x1 - nx, h(x1 - nx, z1 - nz), z1 - nz], [x0 - nx, h(x0 - nx, z0 - nz), z0 - nz],
+          asph, [(x0 + x1) / 2, G(x0, z0) - 2, (z0 + z1) / 2]); st.berms++;
+      }
+    }
     // the houses' plaster light and neutral: the shared builder's ochre, peach and timber ones (blue to red under 0.8; its red roofs are under 0.42) made off-white
     st.plaster = 0; for (const b of houses) { if (b.kind === 1) continue; const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), PV = g.P, CV = g.C;
       for (let k = 0; k < PV.length; k += 3) { const dx = PV[k] - b.x, dz = PV[k + 2] - b.z; if (Math.abs(c * dx + s * dz) > b.L / 2 + 0.01 || Math.abs(c * dz - s * dx) > b.W / 2 + 0.01) continue;
@@ -335,15 +537,16 @@
         G3((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3).triUp(Y(a), Y(b), Y(c), C); st.green++; };
       const G3 = (x, z) => scen.get(x, z);
       for (const Q of GREEN) { const V = []; for (let j = 0; j < Q.length; j += 2) V.push(new THREE.Vector2(Q[j], Q[j + 1])); for (const f of THREE.ShapeUtils.triangulateShape(V, [])) split(...f.map((k) => [V[k].x, V[k].y])); } }
-    // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room and within 260 m of it; the
-    // ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn
+    deck(scen, st);
+    // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room (or under the bridge, the bed dug
+    // there: BED) and within 260 m of it; elsewhere the ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn
     if (T.def.streams && TEX && TEX.water) { const pos = [], col = [], uv = [], idx = []; st.water = 0;   // (the colours take the blue out of the lakes' texture: a grey-blue mountain stream)
       const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); };
       for (const [k, hw] of WATER) { const q = T.def.streams[k].p, pts = [], m = Math.max(2, Math.ceil(hw / 1.5)); let prev = -1;
         for (let j = 0; j + 3 < q.length; j += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[j + 2] - q[j], q[j + 3] - q[j + 1]) / 3)); for (let i = j ? 1 : 0; i <= n; i++) pts.push([q[j] + (q[j + 2] - q[j]) * i / n, q[j + 1] + (q[j + 3] - q[j + 1]) * i / n]); }
         const rows = pts.map(([x, z], i) => { if (vrDist(x, z) > 260 || API.vrWater(x, z).e > -2) return null;
           const e = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, nx = -(e[1] - b[1]) / l, nz = (e[0] - b[0]) / l;
-          for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95) return null;
+          for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95 && !naMostu(x, z)) return null;
           return [x, z, nx, nz, clamp((Math.abs(G(e[0], e[1]) - G(b[0], b[1])) / l - 0.08) / 0.25, 0, 1)]; });   // (its last: whiter where it falls steeply)
         const cut = (i) => { let d = 5; for (let j = 0; j < 5; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length && !rows[i + j])) { d = j; break; } return 0.12 + 0.88 * sstep(0, 5, d); };   // (narrowing out where it goes under the road)
         rows.forEach((r, i) => { if (!r) { prev = -1; return; } const [x, z, nx, nz, f] = r, h = hw * cut(i), v0 = pos.length / 3;
@@ -354,6 +557,7 @@
         const w = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
         w.name = 'brook'; w.receiveShadow = true; w.matrixAutoUpdate = false; w.updateMatrix(); root.add(w); out.dyn.water = TEX.water; } }
     st.trees = nT;
+    if (World.ext.medeuDan) st.dan = World.ext.medeuDan({ scen, excluded, out });   // the race day (js/world-medeu-dan.js; on: decision C)
     out.medeu = st;   // (what was built: the tests)
   };
 

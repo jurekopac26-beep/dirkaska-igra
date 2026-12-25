@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc6d8e8, sun: 0xfff0d8, sunI: 1.24, sky: 0x8fbdee, gnd: 0x565c3e, hemiI: 0.62, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-88, 80, 36], split: [[0.97, 0.99, 1.05], [1.05, 1.0, 0.94]] },   // Kotor: a clear summer afternoon over the Bay of Kotor, the sun from the west-south-west over the bay and Vrmac (the grey limestone warm in it, the gullies in shade)
     say: 'the Kotor serpentine',
-    zivali: { a: ['goatW', 'sheep', 'donkey', 'fox', 'boar', 'hare'], t: ['beehive', 'trough', 'stumps', 'signPost'], open: true },   // (the herders' goats and sheep on the karst under Lovćen, a donkey, fox, boar and hare in the scrub; the hives and the stone troughs of the villages above the bay — by the region, no OSM points)
+    zivali: { a: ['goatW', 'sheep', 'donkey', 'fox', 'boar', 'hare'], t: ['beehive', 'trough', 'stumps', 'signPost'], open: true, gost: 2, stvari: 0.15 },   // (the herders' goats and sheep on the karst under Lovćen, a donkey, fox, boar and hare in the scrub; the hives and the stone troughs of the villages above the bay — by the region, no OSM points)
     id: 'kotor', name: 'Kotor, Črna gora', theme: 'kotor', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 88,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~184 m; 88: a field of TUR 6x6 with its long fill still has a slot for every car)
     desc: 'Stara cesta iz Kotorja proti Lovćenu: 5 km gostih serpentin nad Kotorskim zalivom v Črni gori. Od 609 m do 862 m po trinajstih lasnicah med kamnitimi podpornimi zidovi, kraškim grmovjem in skalami, mimo dveh razgledišč s pogledom na zaliv in staro mesto. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
@@ -35,7 +35,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: KOTOR_H.map((h, i) => [i / (KOTOR_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
-    medals: { cs: [174, 183, 197], wet: { cs: [208, 218, 235] } },
+    medals: { cs: [174, 183, 197], wet: { cs: [208, 218, 235] }, winter: { cs: [202, 213, 229], wet: { cs: [245, 257, 276] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // summer road up from the bay: cars (many hired), the vans and the tourists' minibuses and coaches up to Lovćen and back, motorbikes, no
     // lorries on the narrow hairpins, and a few cyclists on the climb

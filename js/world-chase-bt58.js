@@ -26,7 +26,7 @@
   const band = (root, matV, excluded, o, seed, C) => {
     const T = API.T, st = { zaplate: 0, grmi: 0, sopi: 0 }, gT = o.gH;
     if (!T || !T.br || !o.near || !gT || !root || !matV) return st;
-    const near = latOf(T, o.near), R = rng(seed), soft = softScen(root, matV), N = T.px.length;
+    const near = latOf(T, o.near), R = rng(seed), soft = softScen(root, matV, o.hide), N = T.px.length;   // (o.hide: js/world-chase-bt6.js hid)
     const bad = (x, z) => (excluded && excluded(x, z)) || (o.bad && o.bad(x, z)) || (C.skip && C.skip(x, z));
     const slope = (x, z) => { const d = 1.2, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
@@ -56,7 +56,7 @@
     keep: (d) => d < 20 ? 0.85 : 0.6,
     pick: (R, d, s) => { const r = R();
       if (s > 0.75) return r < 0.7 ? { k: 'p', r: 1.2 + R() * 2.4, col: vary(mix3([0.5, 0.49, 0.46], [0.55, 0.53, 0.49], R()), R, 0.015) } : null;   // (scree on the steep parts)
-      if (r < 0.52) return { k: 'p', r: 1.6 + R() * (d < 15 ? 2.2 : 4), col: R() < 0.65 ? vary(mix3([0.4, 0.47, 0.23], [0.45, 0.5, 0.26], R()), R, 0.015) : vary(mix3([0.5, 0.49, 0.32], [0.53, 0.51, 0.34], R()), R, 0.015) };   // (green pasture, straw)
+      if (r < 0.52) return { k: 'p', r: 1.6 + R() * (d < 15 ? 2.2 : 4), col: R() < 0.65 ? vary(mix3([0.46, 0.48, 0.28], [0.49, 0.5, 0.3], R()), R, 0.015) : vary(mix3([0.5, 0.49, 0.32], [0.53, 0.51, 0.34], R()), R, 0.015) };   // (green pasture, straw)
       if (r < 0.6) return { k: 'p', r: 0.9 + R() * 1.6, col: vary(mix3([0.5, 0.49, 0.46], [0.55, 0.53, 0.49], R()), R, 0.015) };   // (bare shale)
       if (r < 0.76) return { k: 't', w: 0.32, h: 0.4, col: vary(mix3([0.58, 0.55, 0.34], [0.64, 0.6, 0.38], R()), R, 0.025) };   // (yellowing tufts)
       return { k: 'g', w: d < 15 ? 0.7 : 1.0, h: 0.45, col: vary(mix3([0.26, 0.34, 0.19], [0.3, 0.36, 0.24], R()), R, 0.02) }; } };   // (rhododendron, juniper)
@@ -77,7 +77,7 @@
   const LK = API.PL_LOOK;
   if (LK && LK.gudauri) chain(LK.gudauri, (ctx) => {
     const gT = API.caGround || API.vrGround, near = API.vrNear;
-    if (ctx.out) ctx.out.robBt58 = band(ctx.root, ctx.matV || (ctx.out && ctx.out.matV), ctx.excluded, { gH: gT, near }, 58201, GD);
+    const h = BT.hid(ctx); if (ctx.out) ctx.out.robBt58 = band(ctx.root, ctx.matV || (ctx.out && ctx.out.matV), h.excluded, { gH: gT, near, hide: h.hide }, 58201, GD);   // (the late path and lamps, js/world-gudauri-obcestje.js: hidden there, the rest as it stood)
   });
 
   if (World.ext && World.ext.goreRob) {

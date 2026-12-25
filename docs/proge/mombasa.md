@@ -33,3 +33,85 @@ Samo videz: sredinska črta, širine, ograje, podlage in fizika so iste (`tests/
 - **Pločniki in robniki (približek):** v mestnem delu do d = 1350 m (`js/world-mombasa-mesto.js`): meter prahu ob asfaltu, nizek betonski robnik, za njim tlak vse do ograje, odprt pri stranskih cestah in krožiščih (tam ostane pesek). Samo videz: podlaga za avte je ista kot prej. OSM tu pločnikov nima vrisanih; širina, tlak in robnik so ocena.
 - **Okna hiš (približek):** posamezna okna (1,2 × 1,3 m na ~3,5 m, po nadstropjih) namesto temnih pasov okoli cele hiše; obrisi in višine hiš so nespremenjeni.
 - **Odločitev o pločniku (21. 12. 2026): B**, tlak do ograje (`docs/slike/dodelava/mombasa-plocnik.webp`; A je bil pas 2,2 m ob cesti, C samo pesek kot prej).
+
+## Hiše in tla po odgovorih uporabnika (23. 12., kartica `mombasa-2312`)
+
+- **Hiše 3:** hiše z ravno streho imajo obzidan rob strehe (štirje nizki zidci v barvi hiše), na strani proti cesti balkone v oseh oken od prvega nadstropja navzgor (plošča in zidana ograja) in hiše iz OSM lesena vrata. Hiše starega mesta obdržijo svoj leseni balkon. Koda: `js/world-mombasa-mesto.js` (`mombasaStresniRob`, `mombasaBalkoni`), klic v `js/world-mombasa.js` (`house`). Videz balkonov in vrat OSM ne opisuje: je izbira uporabnika, ne podatek iz vira.
+- **Tla 3:** večinoma trava, rdeča zemlja samo v zaplatah; mestni prah je le še sled (`P.colFn` v `js/world-mombasa.js`). Raba tal ostaja po ESA WorldCover 2021.
+- **Meritev** (`PERF_ONLY=mombasa node tests/browser/perf.test.mjs`): prej 155 klicev (največ 236), 326 tisoč oglišč (največ 402); potem 155 (236), 339 tisoč (417). Os, širina, trki in vožnja so enaki.
+
+## Kotanja in ostanki popisa (23. 12. 2026, popis na #1627)
+
+Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje. Fizika vožnje (koda) je ista; spremenjeni so podatki in videz.
+
+- **Kotanja 270–510 m izravnana** (odločitev uporabnika: napaka višinskega modela, GLO-30 je med visokimi stavbami padel do 7,6 m pod cesto). V `tools/mombasa/mombasa.json` je `h` med d = 270 in 510 m ravna črta 24,5 → 24,3 m, v `tools/mombasa/dem.png` je zapolnjenih 33 celic kotanje; surovi `hRaw` je nedotaknjen, drugje na progi so višine iste (največja razlika zunaj odseka 0 m).
+
+  | d (m) | 250 | 270 | 290 | 310 | 330 | 350 | 370 | 390 | 410 | 430 | 450 | 470 | 490 | 510 | 530 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | prej (m) | 24,1 | 24,5 | 23,3 | 20,9 | 18,5 | 16,9 | 17,1 | 18,3 | 20,2 | 21,1 | 21,5 | 22,4 | 23,6 | 24,3 | 24,7 |
+  | potem (m) | 24,1 | 24,5 | 24,5 | 24,5 | 24,4 | 24,4 | 24,4 | 24,4 | 24,4 | 24,4 | 24,4 | 24,3 | 24,3 | 24,3 | 24,7 |
+
+  Medalje znova izmerjene z isto vožnjo kot `tools/nova-proga.mjs --medalje`: spremenili sta se samo zimski vrstici (`MEDALS` v `tools/mombasa/build.py`: zima 95, 100, 107 s; zima v mokrem 116, 121, 130 s), druge so ostale.
+- **Izpuščene stavbe iz OSM ob ograji:** od 29 stavb, ki jih je `js/world-mombasa.js` izpustil, ker njihov pravokotnik sega na progo, jih je 26 zdaj narisanih skrajšano, veliko poslopje pri 345–398 D pa po delih (spodaj): obris iz OSM (`bldOutline` → `LD.bldO`, 32 obrisov) se obreže na del, ki leži vsaj 2 m za ograjo, zunaj stranskih cest, krožišč in nasprotnega vozišča, in razdeli v največ tri pravokotnike (`World.ext.mombasaRez`; s poslopjem po delih skupaj 49 kosov; višine iz nadstropij OSM kot prej). Stojijo pri d ≈ 60 D, 208 D, 228 D, 240 L, 324 L, 332 D, 360 L, 396 L, 416 L, 436 L, 460 L, 580 D, 724 L, 812 L, 896 L, 908 D, 1092 L, 1248 L, 2016 D, 2052 L, 2336 D, 2408 D, 2504 D, 2552 D, 2584 D, 2604 D. Dve stavbi (v `LD.bld` 78 in 79) ostaneta izpuščeni: za ograjo od njunega obrisa ne ostane kos s stranico 4 m. Hiše ulične fronte se umaknejo, kjer zdaj stoji stavba iz OSM.
+- **Deli poslopja 345–398 D:** namesto enega kvadra deli, kot jih ima OSM (`World.ext.mombasaDeli` v `js/world-mombasa-mesto.js`): relacija 19228874 (7 nadstropij), 19228872 in 19228871 (9 nadstropij), okrogla parkirna hiša 19228873 (9 nadstropij), ovoj 19228875 in trije povezovalni hodniki 19228870, 19228869, 19228868. Številke 19228871, 19228872 in 19228874 so v popisu zapisane kot poti; v OSM so relacije.
+- **Nasprotno vozišče:** drugo vozišče dvopasovnice (OSM poti 734532813 do prvega krožišča ter 1253290435 in 99904261 za njim; `OPP` v `js/world-mombasa-obcestje.js`) je asfaltni pas onkraj ograje, brez črt in brez prometa. Levo je od −120 do ~196 m narisano celo (3,3–6,5 m za ograjo) in se pri 216–260 m steče v krožišče; desno je med 288 in 520 m viden pas 2,5–7 m za ograjo; med 536 in 576 m pot teče znotraj ograj proge, zato tam ni narisano nič. OSM širine nima: 3,5 m na vsako stran poti je ocena.
+- **Ribnika (2622–2748 L):** namesto enobarvne ploskve slika vode (valovi) v zamolklo modrozeleni barvi, ob bregu 5 m pas temnejše vode. Barva je ocena (vir daje samo obris, OSM 458295171 in 458295172).
+- **Vir:** OpenStreetMap (ODbL), glavni API, pobrano 23. 12. 2026; samo številke poti in relacij, brez imen.
+- **Meritev** (`PERF_ONLY=mombasa node tests/browser/perf.test.mjs`): prej 155 klicev (največ 236), 339 tisoč oglišč; potem 156 klicev, 352 tisoč oglišč. Cel svet: 471 mrež, 865 tisoč oglišč (meja ~900 tisoč).
+- **Posnetki:** `node tools/shot.mjs mombasa --m <d> --lezece --velika --pred 5d52bdd` pri 20 točkah (100–2740 m); po prvem krogu popravljeno: pločnik desno pri 288–576 m (nasprotno vozišče ga je izrinilo) in barva ribnikov (bila je turkizna).
+- **Ostane odprto:** stavbi 78 in 79; črte in promet na nasprotnem vozišču; nočni golden (`tests/golden/proge/mombasa.json`, `tests/golden/perf.json`) se bo spremenil.
+
+## Stavbe na nasprotnem vozišču (23. 12. 2026, pregled #2141)
+
+- **Vir:** nasprotno vozišče je OSM pot 734532813 (`highway=secondary`, enosmerna, asfalt; širine in števila pasov nima, zato 3,5 m na vsako stran osi kot doslej). Obrisi šestih stavb so že v OSM bližje osi kot 3,5 m: `LD.bld` 32 (pot 543451554) 3,04 m, 39 (1004087536) 2,14 m, 41 (1004087538) 1,40 m, 49 (1004087552) 1,67 m, 50 (1004087553) 1,52 m; stavba 38 sega na asfalt za 0,15 m. Vir si torej sam nasprotuje (obrisi stavb so narisani čez vozišče).
+- **Odločitev: rez, ne zožitev.** Z zožitvijo bi bilo vozišče ob štirih od petih stavb široko samo 2,8–4,3 m, kar za drugo vozišče glavne ceste ni verjetno; os in širina ostaneta, stavbe gredo skozi obstoječi rez (`World.ext.mombasaRez`, isto pravilo kot ob ograji: zunaj proge, stranskih cest, krožišč in 1,5 m od asfalta nasprotnega vozišča, največ trije kosi). Sprožilec: obris iz OSM (ali pravokotnik, če obrisa ni) se dotika asfalta (`naVozu` v `js/world-mombasa.js`, rob na 0,5 m).
+- **Izid:** nobena stavba ni odstranjena. Stoji: 32 en kos 40,7 × 16,9 m (89 % tlorisa), 38 en kos (93 %), 39 trije kosi (465 od 709 m² obrisa iz OSM = 66 %; 27 % pravokotnika, ker je obris razčlenjen; sosednja stavba 40 v tem pravokotniku ni njen kos), 41 dva kosa (78 % obrisa, 56 % pravokotnika), 49 en kos (89 %), 50 en kos (83 %); preizkus meri delež obrisa; višina in barva kot prej. Cel tloris ostane zaprt za gledalce, drevesa in zapolnitev. Najbližji narisani tloris je 4,49 m od osi (prej 0,2 m).
+- **Izmišljeni hiši:** dve hiši zapolnitve starega mesta (nista iz OSM; pri −74 in 16 m L) sta stali na istem asfaltu; prostora zanju tam ni, zato sta skriti kot zapolnitev na stranskih cestah (`fillOpp` v `stats`).
+- **Drogovi zastavic (0–100 m L):** drog stoji 1,6 m za ograjo; kjer je tam asfalt nasprotnega vozišča, se pomakne proti ograji (do 0,4 m za njo). Pri ~98 in ~116 m L je že ograja sama na robu asfalta, zato tam droga ni.
+- **Rob asfalta ob ograji (510–520 m D in povsod, kjer vozišče teče ob ograji):** rob je sledil razdalji do vzorcev proge in je bil nazobčan, kjer se ograja širi; zdaj sledi črti ograje (0,8 m za njo, `fBar` v `js/world-mombasa-obcestje.js`). Vozišče se pri 536–576 m še vedno konča ob ograji, ker pot tam teče znotraj ograj proge (dirkalna cesta in ograja ostaneta).
+- **Preizkus:** `tests/browser/mombasa-stavbe.test.mjs` (zgrajen svet: noben tloris bližje kot 3,5 m osi, tudi skrajšani in ravnina 270–510 m; šest stavb stoji) in točka 6 v `tests/mombasa.test.js`. Tlorise daje svet v `Render.world.tlorisi`.
+- **Nespremenjeno:** dirkalna cesta, višine, ograja, trki, medalje; število dreves, gledalcev in skal.
+
+## Druga faza: bližje resničnosti (23. 12. 2026)
+
+- **Pregled:** cela proga v pogledu za avtom na 34 mestih (0–3300 m po 100 m, `node tools/shot.mjs mombasa --m <d> --lezece`), povečano pri 1000, 1300, 1900, 2400, 2500 in 2700 m; primerjano s svežim izsekom OSM (glavni API, 23. 12. 2026) in z višinami (`h` proti `hRaw` v `tools/mombasa/mombasa.json`). Lukenj, lebdenja, prekrivanja in dreves na cesti ni.
+- **Popravljeno (po viru): dve novi stavbi iz OSM.** Po zajemu podatkov so bile 26. 11. 2026 v OSM dodane štiri stavbe pri 925–940 m L; dve imata del bližje kot 60 m od osi (pravilo `tools/proga-podatki.py`) in sta dodani na konec `bld` v `tools/mombasa/mombasa.json` (`LD.bld` 120 in 121; številke starih stavb ostanejo): pot 1584897897 (24,2 × 5,3 m, 49 m od osi) in 1584897898 (10,5 × 6,3 m, 53 m od osi), obe `building=yes` brez višine. Zapis je izračunan z istimi funkcijami kot orodje; `js/data/mombasa.js` je ustvarjen z `build.py track world` in se razlikuje samo v `bld`.
+- **Ujema se z OSM, brez spremembe:** šest parkirišč; ribnika pri 2706 in 2750 m L (`golf=water_hazard`, poti 458295171 in 458295172; ribnik do ograje pri 2700 m je po viru); zid 1393460504 (346 m D); dovoz čez golf z zaporo pri 2500 m L. Sprememba oznak trdnjave (pot 94444068, 24. 11. 2026) na igro ne vpliva.
+- **Višine:** `h` se od `hRaw` po 100 m razlikuje do ±1 m; več samo pri −120 m (+5,2 m, začetek pred startom), 380 m (+8,6 m, kotanja, izravnana v prvi fazi), 1080 m (+1,5 m) in 1380 m (+1,8 m). Profil ceste se ne spreminja.
+- **Dokaz, da proga ostane:** `js/tracks/mombasa.js` se po `build.py track world` ni spremenil (os, širine, višine, rob trka, medalje); `js/world-mombasa*.js` niso spremenjeni.
+- **Meritev:** 156 klicev risanja (največ 236), 352 tisoč oglišč na sliko, enako kot prej.
+- **Posnetki:** veja `slike/mombasa-faza-2` (`stavbi-900m-primerjava.png`: nova stavba levo zgoraj; drobne razlike ob robu ceste so drugačen razpored madežev na pesku, ker se z dvema stavbama premakne naključno zaporedje).
+
+### Vprašanja (slike na veji `slike/mombasa-faza-2`) – odgovorjeno 23. 12. 2026, glej »Tretja faza«
+
+1. **Koleno betonske ograje na notranji strani ostrih ovinkov** (`koleno-1000m-d.png`, `koleno-1300m-l.png`): pri 1005–1011 m D (do 1,1 m), 251–253 m L (0,7 m) in 1297–1299 m L (0,3 m) gre rob trka (`T.bl`/`T.br`) za kratek kos nazaj in ograja, ki ga riše natančno, ima koleno. Možnosti: **A** pusti (ograja = rob trka); **B** zgladi rob trka na teh treh mestih za največ 1,1 m, ograja mu sledi (sprememba roba trka, zato potrebuje »ok«); **C** zgladi samo sliko ograje (vidna ograja bi bila do 1,1 m stran od roba trka). **Priporočilo: B.** Možnost C je bila preizkušena in umaknjena: isti postopek bi pri 962–984 m L zravnal namerno nišo roba trka (ograja 8,8 m stran od roba).
+2. **Novi stavbi onkraj 60 m** (poti 1584897899 in 1584897900, 64 in 68 m L pri 925–940 m): pravilo zajema je 60 m. **A** pusti (priporočeno, s proge se skoraj ne vidita); **B** dodaj kot izjemo.
+3. **Siva pot pod drevesom pri 2400 m L** (`pot-2400m-l.jpg`): kratek siv pas v travi se konča ~10 m pred ograjo. Vira zanj nisem preveril. **A** pusti (priporočeno, dokler vir ni preverjen); **B** naslednja seja preveri v OSM in ga podaljša ali odstrani.
+
+- **Ostane odprto iz prve faze:** stavbi `LD.bld` 78 in 79; črte in promet na nasprotnem vozišču; popis navaja, da je cesta pri 1335–1365 in 1650–1875 m 3–6 m pod GLO-30 (model s krošnjami; profil je del fizike in ostane).
+
+## Tretja faza: odgovori uporabnika (23. 12. 2026)
+
+- **Koleno ograje (izbira: zgladi, rob trka se premakne).** `wide` v `js/tracks/mombasa.js` (predloga v `tools/mombasa/build.py`) premakne 52 od 1819 vzorcev roba; os, širine ceste, višine, niša pri 962–984 m L in vsi drugi vzorci so enaki (primerjava `T.bl`/`T.br`/osi pred in po). Koordinate so +0,3 m, ker `T.idx` zaokroži navzdol.
+
+| Mesto | Vzorci | Največji premik | Primer (razdalja od osi) | Izid |
+|---|---|---|---|---|
+| 251 m L | 238–262 m | 0,69 m | 244 m: 16,17 → 16,86 m; 258 m: 17,37 → 16,72 m | na sliki gladek vogal brez kolena |
+| 1005 m D | 984–1020 m | 1,10 m | 992 m: −1,10 m proti cesti; 1010 m: +0,90 m od ceste | na sliki čist vogal, stopnice ni več |
+| 1297 m L | 1268–1308 m | 0,30 m | 1282 m: −0,24 m; 1294 m: +0,30 m | na sliki čist vogal, zavihek na konici manjši |
+
+- **Popravek po neodvisnem pregledu (23. 12. 2026).** Prva različica (`a7d783d`) je pri 1005 m D pustila stopnico in rob, ki še teče nazaj (do 0,30 m; tu je pisalo, da ne teče več), pri 1297 m L pa je bil lom ostrejši kot prej (94° → 117°). Zdaj je rob v istih mejah najkrajša možna črta, zato gre ograja naravnost v vogal:
+
+| Mesto | Dolžina roba prej → `a7d783d` → zdaj | Največji lom | Največji tek nazaj |
+|---|---|---|---|
+| 251 m L (238–262 m) | 88,45 → 88,37 → 88,37 m | 147° → 180° → 180° | 0,72 → 0,76 → 0,76 m |
+| 1005 m D | 110,12 → 110,52 → 108,96 m | 154° → 84° → 168° | 0,39 → 0,30 → 0,40 m |
+| 1297 m L | 84,08 → 84,08 → 83,69 m | 94° → 117° → 170° | 0,37 → 0,34 → 0,34 m |
+
+- **Zakaj je lom v številkah velik:** pri vogalu se nekaj vzorcev zloži nazaj na isto črto ograje (loma blizu 180°), kar se na sliki vidi samo kot kratek konec zidu (do ~1 m pri 1005 m D). Najmanjši lom v potrjenih mejah (57° pri 1005 m D, 54° pri 1297 m L) je preizkušen v igri in na sliki slabši: pri 1005 m D globlja stopnica, pri 1297 m L daljši kljun. Brez teka nazaj v mejah 1,1 in 0,3 m rešitve ni (iskanje v oknih do ±20 vzorcev).
+- **Stavbi 1584897899 in 1584897900 (izbira: ne dodamo):** brez spremembe.
+- **Siva pot pri 2400 m L (izbira: preveri in podaljšaj ali odstrani):** v OSM je pot 458295170 čez golf igrišče; stranska cesta pri 2501 m L je bila odrezana pri 64 m in zdaj teče do svojega konca v zemljevidu (202 m; `podaljsaj` v `tools/cesta/izvoz.py`). Rob trka in os sta v vseh 1819 vzorcih enaka.
+- **Stranski učinek (samo videz):** naključno zaporedje se premakne, zato so madeži na tleh, grmi in balkoni ene hiše levo pri 232–240 m drugačni.
+- **Posnetki pred/po:** veja `slike/mombasa-faza-3`.
+- **Golden:** osvežiti je treba samo eno dirko, `mombasa/cs` v `tests/golden/proge/mombasa.json` (zmagovalni čas enak, 86,88 s; spremeni jo premik roba trka, pred njim je bila enaka). Druge štiri dirke, sedem voženj v `golden.test.js` in dirke na 77 drugih progah so enake. Do osvežitve je `races.test.js` pri tej dirki rdeč.
+- **Meritev:** 155 klicev risanja (največ 235), 350 tisoč oglišč na sliko (največ 422 tisoč); prej 156, 236 in 352 tisoč.

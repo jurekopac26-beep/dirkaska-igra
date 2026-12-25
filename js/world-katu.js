@@ -24,13 +24,29 @@
      little noise and the river's bed dug into it (def.river: the Chulyshman's banks, its water falling gently downstream). The land cover (def.lc: ESA
      WorldCover with OpenStreetMap on top) colours the ground and decides where the larch and stone-pine woods, the shrubs, the camps and the bare rock
      are; the OpenStreetMap buildings (def.bld: the kiosks at the top, the yurts and log cabins of the camps below) stand on it, crags line the cliffs
-     (def.cliffs). The road is unpaved: crushed brown schist with two wheel tracks; white concrete parapets with black stripes where the ground falls
+     (def.cliffs). The road is unpaved: crushed brown schist with two wheel tracks; grey concrete parapets where the ground falls
      away and round the outside of the hairpins, the white signal posts elsewhere, the triangle signs of the steep descent and the dangerous bends;
      at the top the pass sign, a larch hung with the white and blue ribbons the Altai people tie at a pass, a cairn. Hot loops in small functions. */
   const KTC = 5, KTT = 20, KTHC = 32;          // terrain cell (m), tile size (cells), road-sample hash cell (m)
   let KT = null;                               // per-build data: sample hash, the terrain, the land cover, the distance to the road, the river, pads, terrain height grid
   const KTN = { i: -1, d: 1e9, dd: 1e9, lat: 0, h: 0, hn: 0, cap: 1e9 };   // ktNear: nearest sample, its distance and lateral offset, distance beyond the barrier, blended and exact road height, the highest the ground may be there
-  const KTCOL = [0, 0, 0];                     // (ktCol's colour)
+  const KTCOL = [0, 0, 0, 0, 0];               // (ktCol's colour; then how much of it is the open ground's grass, how much stone)
+  /* Realizem G (docs/realizem/paket-g.md, docs/proge/katu.md): the plants and the ground as measured. In the band 8-60 m from the road ESA WorldCover has trees on
+     1.3 % of the ground and grass on 91 % (def.lc: forest on 6.4 %, from 8 m of the road; the real one starts 35-55 m out). So def.lc's forest stays where it is
+     farthest from the road, by 50 m section and side as much of it as measured (KTWC), and comes back whole 60-100 m out; the scattered larches of the open slopes
+     are thinned (KTFL, KTFAR); a grove stands where the measurement has trees and def.lc none; the open ground's grass, the stone and the trees' foliage take the hues of
+     Sentinel-2 (World.rastje: its strength MOC, the brightness kept). None of it without World.rastje and its measurement (KTR null: the game's own colours and
+     woods, to the number). The terrain's heights, the road and the buildings are as they were */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.katu) {
+    World.rastje.MERITVE.katu = { podnebje: 'Dfc', lat: 50.90951, lon: 88.209976, delez: { drevesa: 0.013, trava: 0.910, pozidano: 0.003, golo: 0.073, mah: 0.001 },
+      barva: { drevesa: 0x505045, trava: 0x5c594f, golo: 0x64605a }, drevesa: ['macesen', 'sibirski bor', 'breza', 'topol', 'vrba', 'karagana', 'brin'] };
+  }
+  const KTWC = { n: 103, t: [[1, 0, 4.2], [2, 0, 13.2], [3, 0, 8.8], [24, 0, 34.1], [25, 0, 15.3], [40, 0, 12.8], [48, 0, 16.7], [51, 0, 14.1], [52, 0, 1.3], [57, 3.8, 0], [60, 0, 8.6],
+    [61, 0, 37.8], [62, 0, 1.1], [69, 1.6, 0], [79, 0.8, 0], [83, 0.9, 0], [89, 1.4, 0]] };   // WorldCover's trees, % of the band's cells in each of the n sections of the line (from its first point): [section, left, right of travel]; the others: none
+  const KTPF = 0.9, KTPT = 0.34 * 0.28;        // trees per spot of the woods' lattice: in def.lc's forest, on its shrub slopes (the scattered larches and birches)
+  const KTFL = 0.2, KTFAR = 0.34;              // the share of the scattered trees that stays: in the band where the measurement has no trees (WorldCover does not see single trees: ~7 a hectare stay), beyond the band (3.6 % trees there on def.lc's open ground)
+  let KTR = null;                              // Realizem G of this build: { tla, golo: hue multipliers; n, sl: the sections and their length; D, K: [left, right] by section } (null: without it)
+  const KTRN = { i: -1, d: 1e9, side: 0, D: 0, K: 1 };   // ktRNear, ktRq: the nearest sample, its distance, the side (1: right of travel), there the distance def.lc's forest starts at and the scattered trees' share
   function ktPrep() {
     const def = T.def, N = T.N, M = 460; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
@@ -89,6 +105,33 @@
     const L = KT.L, lc = KT.lc, fx = (x - L.x0) / L.cell - 0.5, fz = (z - L.z0) / L.cell - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
     const at = (a, b) => (a < 0 || b < 0 || a >= L.nx || b >= L.nz ? 0 : lc[b * L.nx + a] === c ? 1 : 0);
     return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  }
+  function ktRNear(x, z) {   // the nearest road sample (of every 2nd: ktPrep's hash) within ~130 m of (x, z): its index, its distance, the side (1: right of travel, 0: left)
+    const P = KT, cx = Math.floor(x / KTHC) - P.cx0, cz = Math.floor(z / KTHC) - P.cz0; let bi = -1, bd = 1e18;
+    for (let w = 2; w <= 4; w += 2) {   // (every sample within w cells' width is in the window of ±w cells: one found that near is the nearest)
+      for (let b = Math.max(0, cz - w); b <= Math.min(P.ncz - 1, cz + w); b++) for (let a = Math.max(0, cx - w); a <= Math.min(P.ncx - 1, cx + w); a++) { const L = P.cells[b * P.ncx + a]; if (!L) continue;
+        for (let q = 0; q < L.length; q++) { const i = L[q], dx = x - T.px[i], dz = z - T.pz[i], d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } } }
+      if (bd <= w * w * KTHC * KTHC) break;
+    }
+    KTRN.i = bi; KTRN.d = Math.sqrt(bd); KTRN.side = bi >= 0 && (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi] > 0 ? 1 : 0;
+    return KTRN;
+  }
+  function ktRq(x, z) {   // Realizem G at (x, z): KTRN.d from the road; KTRN.D, KTRN.K: the sections' values there (linear along the road between the sections' middles)
+    const Q = KTR, N = ktRNear(x, z);
+    if (N.i < 0 || N.d > 128) { N.D = 0; N.K = KTFAR; N.d = Math.max(N.d, 128); return N; }
+    const f = clamp(N.i * T.ds / Q.sl - 0.5, 0, Q.n - 1.001), q = Math.floor(f), u = f - q, a = Q.D[N.side], b = Q.K[N.side];
+    N.D = a[q] + (a[q + 1] - a[q]) * u; N.K = b[q] + (b[q + 1] - b[q]) * u;
+    return N;
+  }
+  function ktKf(x, z) {   // how much of def.lc's forest stays at (x, z): 1 all of it, 0 none (the measurement has no trees there), between them its ragged edge
+    if (ktDist(x, z) > 124) return 1;
+    const N = ktRq(x, z), d = N.d; if (d >= 100 || N.D < 1) return 1;
+    return Math.max(sstep(N.D - 5, N.D + 5, d + (KT.n2(x, z) - 0.5) * 24), sstep(60, 100, d));
+  }
+  function ktKo(x, z) {   // the scattered trees of the open ground at (x, z): times as many as the game's own
+    if (ktDist(x, z) > 124) return KTFAR;
+    const N = ktRq(x, z);
+    return lerp(N.K, KTFAR, sstep(60, 100, N.d));
   }
   function ktWood(x, z) {   // how close the larch wood stands at (x, z), 0.3-1 (docs/realizem.md: it was equally dense everywhere): from the data only. Thinner
     // at the wood's edges (the share of WorldCover's tree cells within ~40 m; the open, park-like larch wood of the Altai thins out towards the steppe),
@@ -202,13 +245,19 @@
   // past the verge's edge, on the ladder across the whole face to the other leg; exact: ktHx), the grid under them lower (G.sm: hidden; KTPD at the
   // edge of the strips, KTPI farther in: a 5 m cell from the flat verge up a steep face cuts the corner by more than KTPD), and things stand on them
   // as on the strips (ktGround)
-  const KTPD = 3.5, KTPI = 15, KTLA = 24, KTSW = 10, KTMW = 120;   // (KTLA: how far along the road another leg of the ladder starts: past the hairpin's own bend;
+  const KTPD = 3.5, KTPI = 15, KTLA = 24, KTSW = 10, KTMW = 120, KTEX = 7.5;   // (KTLA: how far along the road another leg of the ladder starts: past the hairpin's own bend;
   // KTMW: the widest face between two legs that the strips span, farther apart the grid between them)
   function ktStripW(i, side, g) {   // how far the strip on this side of sample i reaches past the verge's edge: between two legs of the ladder (g: between
     // their barrier lines, up to KTMW) across to the other's verge (its strip covers the same), else KTSW; less on the inside of a tight bend (its cross-sections would cross)
     let W = g - 3.5 <= KTMW ? Math.max(0.4, g - 3.5) : KTSW; const k = T.k[i];
     if (k * side > 0) W = Math.min(W, Math.max(0, 0.85 * (1 / Math.abs(k) - (side > 0 ? T.br[i] : T.bl[i]) - 1.9)));
     return W;
+  }
+  function ktStripE(i, side, g, W) {   // how far past W the strip still reaches under the grid (up to KTEX): the grid's cells at its edge hang from the vertices pushed
+    // down under it, up to 7 m past it, and without the strip there the ground lay in a trench up to 3 m deep; not between the legs of the ladder, not across a tight bend's inside
+    if (g - 3.5 <= W + 0.01) return 0; let E = Math.min(KTEX, (g - 3.5 - W) / 2); const k = T.k[i];
+    if (k * side > 0) E = Math.min(E, 0.85 * (1 / Math.abs(k) - (side > 0 ? T.br[i] : T.bl[i]) - 1.9) - W);
+    return Math.max(0, E);
   }
   function ktStripD(Y, d) {   // the point of cross-section Y d metres past the verge's edge (Y[k][3] - 1.9), linearly between its points (at most its outer end)
     let j = 0; while (j < Y.length - 2 && Y[j + 1][3] - 1.9 < d) j++;
@@ -242,7 +291,8 @@
     // down on the valley floor), the darker olive of the shrub slopes, needles and moss under the larches, trampled grass in the camps, brown-grey
     // schist on the cliffs and every steep face, the river's pale gravel bars, a trodden verge
     const P = KT, m = P.n3(x, z), q = P.n4(x, z), A = h + P.D.base, low = sstep(820, 700, A);
-    const fo = ktLCf(x, z, 1), sh = ktLCf(x, z, 2), cp = ktLCf(x, z, 3), rk = ktLCf(x, z, 4), wa = ktLCf(x, z, 5);
+    let fo = ktLCf(x, z, 1), sh = ktLCf(x, z, 2); const cp = ktLCf(x, z, 3), rk = ktLCf(x, z, 4), wa = ktLCf(x, z, 5), Q = KTR;
+    if (Q && fo > 0) { const k = ktKf(x, z); sh += fo * (1 - k); fo *= k; }   // (Realizem G: def.lc's forest that the measurement does not have by the road: the ground of the shrub steppe)
     let r = 0.7 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08, g = 0.62 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.37 + (m - 0.5) * 0.05;
     const gr = Math.max(sstep(0.48, 0.78, P.n2(x, z)) * 0.45, low * 0.75); r = lerp(r, 0.44, gr); g = lerp(g, 0.53, gr); b = lerp(b, 0.26, gr);
     r = lerp(r, 0.52 + m * 0.06, sh * 0.4); g = lerp(g, 0.51 + m * 0.05, sh * 0.4); b = lerp(b, 0.3, sh * 0.4);
@@ -252,7 +302,9 @@
     r = lerp(r, 0.6 + m * 0.08, st); g = lerp(g, 0.55 + m * 0.07, st); b = lerp(b, 0.49 + m * 0.06, st);
     r = lerp(r, 0.74, wa * 0.7); g = lerp(g, 0.72, wa * 0.7); b = lerp(b, 0.67, wa * 0.7);
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.4; r = lerp(r, 0.6, t); g = lerp(g, 0.52, t); b = lerp(b, 0.38, t); }
-    KTCOL[0] = r; KTCOL[1] = g; KTCOL[2] = b; return KTCOL;
+    const ws = st * (1 - wa * 0.7), wo = (1 - fo) * (1 - cp * 0.45) * (1 - st) * (1 - wa * 0.7);   // (how much of it is stone, how much the open ground's grass)
+    if (Q) { const a = Q.tla, c = Q.golo; r *= 1 + wo * (a[0] - 1) + ws * (c[0] - 1); g *= 1 + wo * (a[1] - 1) + ws * (c[1] - 1); b *= 1 + wo * (a[2] - 1) + ws * (c[2] - 1); }   // (Realizem G: the measured hues of the grass and of the stone)
+    KTCOL[0] = r; KTCOL[1] = g; KTCOL[2] = b; KTCOL[3] = wo; KTCOL[4] = ws; return KTCOL;
   }
   function ktGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (bilinear over the grid vertices, each coloured as in ktTileGeo)
     const G = KT.G, gx = clamp((x - G.x0) / KTC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / KTC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
@@ -260,6 +312,45 @@
       const nx = (ktGH(ii + 1, jj) - ktGH(ii - 1, jj)) / (2 * KTC), nz = (ktGH(ii, jj + 1) - ktGH(ii, jj - 1)) / (2 * KTC), c = ktCol(G.x0 + ii * KTC, G.z0 + jj * KTC, h, 1 / Math.hypot(nx, 1, nz), G.dd[jj * G.nx + ii]);
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
+  }
+  function ktRastje(def) {   // Realizem G: the measurement brought to this build (before anything is coloured); null without it. Draws no random numbers
+    const W = World.rastje; if (!W || !W.aktivna || !W.aktivna(def)) return null;
+    const P = KT, G = P.G, M = W.MERITVE[def.id], len = (T.N - 1) * T.ds, n = Math.max(1, Math.round(len / 50)); if (n !== KTWC.n) return null;   // (another line than the measured one)
+    const sl = len / n, NB = 13, cnt = new Float64Array(2 * n), fh = new Float64Array(2 * n * NB), sum = [[0, 0, 0, 0], [0, 0, 0, 0]];
+    const h0 = G.h.slice(), d0 = G.dd.slice(), kn = Object.assign({}, KTN);
+    // the band 8-60 m from the road on a 4 m lattice: its cells and def.lc's forest by distance (4 m steps), by section and side; every 8 m the terrain's own colour (at the nearest vertex of its grid) where it is grass and where it is stone
+    for (let z = P.bz0 - 64, jz = 0; z <= P.bz1 + 64; z += 4, jz++) for (let x = P.bx0 - 64, jx = 0; x <= P.bx1 + 64; x += 4, jx++) {
+      if (ktDist(x, z) > 84) continue;
+      const N = ktRNear(x, z), d = N.d; if (N.i < 0 || d < 8 || d > 60) continue;
+      const q = N.side * n + Math.min(n - 1, Math.floor(N.i * T.ds / sl)), c = ktLC(x, z);
+      cnt[q]++; if (c === 1) fh[q * NB + Math.min(NB - 1, Math.floor((d - 8) / 4))]++;
+      if ((jx | jz) & 1) continue;
+      const ii = clamp(Math.round((x - G.x0) / KTC), 1, G.nx - 2), jj = clamp(Math.round((z - G.z0) / KTC), 1, G.nz - 2), h = ktGH(ii, jj);
+      const sx = (ktGH(ii + 1, jj) - ktGH(ii - 1, jj)) / (2 * KTC), sz = (ktGH(ii, jj + 1) - ktGH(ii, jj - 1)) / (2 * KTC), g = ktCol(G.x0 + ii * KTC, G.z0 + jj * KTC, h, 1 / Math.hypot(sx, 1, sz), G.dd[jj * G.nx + ii]);
+      const k = g[3] > 0.8 ? 0 : g[4] > 0.6 ? 1 : -1; if (k < 0) continue;
+      const S = sum[k]; S[0] += g[0]; S[1] += g[1]; S[2] += g[2]; S[3]++;
+    }
+    G.h.set(h0); G.dd.set(d0); Object.assign(KTN, kn);   // (the heights asked for: as they were, the strips along the road mark the grid first)
+    const wc = [new Float32Array(n), new Float32Array(n)]; for (const [q, l, r] of KTWC.t) { wc[0][q] = l / 100; wc[1][q] = r / 100; }
+    const D = [new Float32Array(n), new Float32Array(n)], K = [new Float32Array(n).fill(KTFL), new Float32Array(n).fill(KTFL)], has = [new Uint8Array(n), new Uint8Array(n)];
+    for (let s = 0; s < 2; s++) for (let q = 0; q < n; q++) {
+      const o = s * n + q, c = cnt[o]; if (!c) continue; has[s][q] = 1;
+      let f = 0; for (let k = 0; k < NB; k++) f += fh[o * NB + k];
+      const t = wc[s][q], g = f / c;
+      if (t <= 0) D[s][q] = 100;   // (no trees measured: none of def.lc's forest in the band)
+      else if (t < g) {            // more forest than measured: the part of it farthest from the road stays
+        let need = t * c, k = NB - 1; while (k > 0 && fh[o * NB + k] < need) { need -= fh[o * NB + k]; k--; }
+        D[s][q] = 8 + 4 * (k + 1) - 4 * Math.min(1, need / Math.max(1, fh[o * NB + k]));
+      }
+      if (g < 1) K[s][q] = Math.max(KTFL, (t - g) / (1 - g) * KTPF / KTPT);   // (the measured trees def.lc's forest does not hold: on its open ground)
+    }
+    for (let s = 0; s < 2; s++) {   // a section with no cell of the band on a side (another leg of the road is nearer there): as the last one before it with cells (the first ones: as the first with cells)
+      let last = -1, first = -1;
+      for (let q = 0; q < n; q++) { if (has[s][q]) { if (first < 0) first = q; last = q; } else if (last >= 0) { D[s][q] = D[s][last]; K[s][q] = K[s][last]; } }
+      for (let q = 0; q < first; q++) { D[s][q] = D[s][first]; K[s][q] = K[s][first]; }
+    }
+    const mul = (S, h) => (S[3] ? W.mnozilnik([S[0] / S[3], S[1] / S[3], S[2] / S[3]], [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255], W.MOC) : [1, 1, 1]);
+    return { tla: mul(sum[0], M.barva.trava), golo: mul(sum[1], M.barva.golo), n, sl, D, K };
   }
   function ktTileOn(ti, tj) {   // 0: none, 1: full tile (5 m cells), 2: coarse outer ring (10 m cells, in the haze)
     const G = KT.G, L = KTC * KTT, d = ktDist(G.x0 + (ti + 0.5) * L, G.z0 + (tj + 0.5) * L);
@@ -299,18 +390,19 @@
     cps.forEach((a, k) => { const y = 256 + k * 128; x.fillStyle = '#8a3b16'; x.fillRect(0, y, 1024, 128); x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillRect(0, y + 6, 1024, 5); x.fillRect(0, y + 117, 1024, 5);
       txt('CP' + (k + 1), 300, y + 68, 96, '#fff', 300); txt(a, 700, y + 68, 88, '#ffd23a', 520); });
     x.fillStyle = '#1f4f8c'; x.fillRect(0, 768, 1024, 128); x.strokeStyle = '#f2f4f6'; x.lineWidth = 8; x.strokeRect(8, 776, 1008, 112);   // the pass sign: a blue board, white letters
-    txt('ПЕРЕВАЛ КАТУ-ЯРЫК', 512, 812, 60, '#f2f4f6', 900); txt('KATU-JARYK · 1.206 m', 512, 862, 42, '#f2f4f6', 900);
+    txt('ПЕРЕВАЛ КАТУ-ЯРЫК', 512, 812, 60, '#f2f4f6', 900); txt('KATU-JARYK · 1.209 m', 512, 862, 42, '#f2f4f6', 900);
     x.fillStyle = '#c8461a'; x.fillRect(0, 896, 1024, 128); x.fillStyle = '#f4efe2'; x.fillRect(0, 900, 1024, 8); x.fillStyle = '#1f4f8c'; x.fillRect(0, 1012, 1024, 8);
     txt('SPUST KATU-JARYK', 512, 962, 80, '#fff', 960);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ktATex = t);
   }
   function ktAtlas2() {   // the small signs (128 x 128 each, 8 a row): row 0 the Russian road signs on white: 0 a steep descent (22 %), 1 a dangerous bend
-    // to the left, 2 to the right, 3 a double bend, 4 the speed limit 20; row 1: 0-1 the camp's board (two cells: КАТУ-ЯРЫК on brown wood), 2-3 the
+    // to the left, 2 to the right, 3 a double bend, 4 the speed limit 20, 5 no vehicles (3.2, the race day); row 1: 0-1 the camp's board (two cells: КАТУ-ЯРЫК on brown wood), 2-3 the
     // kiosks' board (КАФЕ · ЧАЙ), 4 a white and blue Altai ribbon strip pattern (the ribbons on the larch)
     if (ktA2Tex) return ktA2Tex;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
     const tri = (x0, y0) => { x.fillStyle = '#c81e1e'; x.beginPath(); x.moveTo(x0 + 64, y0 + 8); x.lineTo(x0 + 122, y0 + 112); x.lineTo(x0 + 6, y0 + 112); x.closePath(); x.fill();
       x.fillStyle = '#fbfbf8'; x.beginPath(); x.moveTo(x0 + 64, y0 + 30); x.lineTo(x0 + 104, y0 + 101); x.lineTo(x0 + 24, y0 + 101); x.closePath(); x.fill(); x.fillStyle = '#111'; x.strokeStyle = '#111'; };
+    x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, 768, 128);   // (the boards white: without it the corners show black)
     // 0: steep descent: a black wedge falling to the right, the grade
     tri(0, 0); x.beginPath(); x.moveTo(36, 95); x.lineTo(92, 95); x.lineTo(36, 66); x.closePath(); x.fill(); x.font = '900 22px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('22%', 66, 58);
     // 1, 2: a dangerous bend (the arrow's tip to the left / right)
@@ -320,6 +412,8 @@
     { const x0 = 384; tri(x0, 0); x.lineWidth = 6; x.beginPath(); x.moveTo(x0 + 56, 98); x.lineTo(x0 + 56, 84); x.lineTo(x0 + 72, 72); x.lineTo(x0 + 56, 60); x.lineTo(x0 + 64, 52); x.stroke(); x.beginPath(); x.moveTo(x0 + 70, 40); x.lineTo(x0 + 56, 48); x.lineTo(x0 + 70, 56); x.closePath(); x.fill(); }
     // 4: the speed limit (a red ring, 20)
     { const x0 = 512; x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(x0 + 64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(x0 + 64, 64, 44, 0, TAU); x.fill(); x.fillStyle = '#111'; x.font = '900 46px Arial, sans-serif'; x.fillText('20', x0 + 64, 66); }
+    // 5: no vehicles (sign 3.2: a red ring, the white disc empty; js/world-katu-dan.js)
+    { const x0 = 640; x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(x0 + 64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(x0 + 64, 64, 44, 0, TAU); x.fill(); }
     // row 1: the camp's board and the kiosks' board (brown wood, cream letters), the ribbons
     for (const [x0, s1, s2] of [[0, 'КАТУ-ЯРЫК', 'турбаза'], [256, 'КАФЕ · ЧАЙ', 'сувениры']]) { x.fillStyle = '#5a3a20'; x.fillRect(x0, 128, 256, 128); x.strokeStyle = '#efe0c2'; x.lineWidth = 5; x.strokeRect(x0 + 6, 134, 244, 116);
       x.fillStyle = '#f3e8d0'; x.font = '900 40px Arial, sans-serif'; x.fillText(s1, x0 + 128, 172, 230); x.font = '700 26px Arial, sans-serif'; x.fillText(s2, x0 + 128, 220, 230); }
@@ -426,6 +520,7 @@
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const p of parks) exclPush(p.x, p.z, p.r + 3);
     out.marks = {};   // (where the landmarks stand: the tests look for them)
+    KTR = null; KTR = ktRastje(def);   // (Realizem G: before anything is coloured)
 
     /* ---- the strips of terrain along both sides of the road (KTSW; on the ladder across to the other leg): their cross-sections from the verge's edge
        out (exact: ktHx), each point's normal (from its neighbours across and along) and colour; the grid's vertices under them marked (G.sm: pushed
@@ -434,10 +529,12 @@
     {
       const G = P.G;
       for (let si = 0; si < 2; si++) { const side = si ? 1 : -1;
-        const Wa = new Float32Array(N), ga = new Float32Array(N), ha = new Float32Array(N);
+        const Wa = new Float32Array(N), ga = new Float32Array(N), ha = new Float32Array(N), Ea = new Float32Array(N);
         for (let i = 0; i < N; i++) { ga[i] = ktGap(i, side); ha[i] = KTGAP.h; Wa[i] = ktStripW(i, side, ga[i]); }
         for (let i = 1; i < N; i++) Wa[i] = Math.min(Wa[i], Wa[i - 1] + 3);   // (the width changes by 3 m a sample at most: two cross-sections far apart in width
         for (let i = N - 2; i >= 0; i--) Wa[i] = Math.min(Wa[i], Wa[i + 1] + 3);   // would be joined by long thin triangles across the face)
+        for (let i = 0; i < N; i++) Ea[i] = Wa[i] < 0.3 ? 0 : ktStripE(i, side, ga[i], Wa[i]);
+        for (let i = 1; i < N; i++) Ea[i] = Math.min(Ea[i], Ea[i - 1] + 1.5); for (let i = N - 2; i >= 0; i--) Ea[i] = Math.min(Ea[i], Ea[i + 1] + 1.5);
         for (let i = 0; i < N; i++) {
           const bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 1.9;
           const gp = ga[i], gh = ha[i], W = Wa[i]; if (W < 0.3) continue;   // (across to the other leg of the ladder: its strip covers the same, drawn behind this one if it is the upper leg)
@@ -445,8 +542,11 @@
           for (let k = 0; k < nk; k++) { const d = k < SK ? W1 * k / (SK - 1) : KTSW + (W - KTSW) * (k - SK + 1) / (nk - SK), q = o + d, x = T.px[i] + T.nx[i] * side * q, z = T.pz[i] + T.nz[i] * side * q;
             const y = k ? ktHx(x, z) : T.hy[i] + ktVergeEnd(i, side); X.push([x, y, z, 1.9 + d, 0, 1, 0, 0, 0, k ? KTN.dd : 1.9]); X.u.push(d / W); }   // (from the verge's edge, as high as the verge ends;
           // [9]: beyond the nearest barrier, for its colour: the same where the other leg's strip covers it too)
-          X.meet = gp - 3.5 <= KTMW && W >= gp - 3.5 - 0.01; X.up = X.meet && gh < T.hy[i];   // (meet: it reaches the other leg; else its outer edge tucked 0.6 m under the grid, which lies over it there)
-          if (!X.meet) X[nk - 1][1] -= 0.6;
+          X.meet = gp - 3.5 <= KTMW && W >= gp - 3.5 - 0.01; X.up = X.meet && gh < T.hy[i];   // (meet: it reaches the other leg; else its outer edge tucked under the grid, which lies over it there)
+          X.in = nk - (X.meet ? 1 : 2);   // (the last point the grid under it is pushed down to)
+          if (!X.meet && Ea[i] < 1) X[nk - 1][1] -= 0.6;
+          else if (!X.meet) { X[nk - 1][1] -= 0.1;   // (on past it, deeper and deeper under the grid: no trench where the grid comes up)
+            for (let k = 1; k <= 3; k++) { const e = Ea[i] * k / 3, q = o + W + e, x = T.px[i] + T.nx[i] * side * q, z = T.pz[i] + T.nz[i] * side * q; X.push([x, ktHx(x, z) - 0.1 - 0.1 * k, z, 1.9 + W + e, 0, 1, 0, 0, 0, KTN.dd]); X.u.push(1 + e / KTEX); } }
           sX[si][i] = X;
         }
         for (let i = 0; i < N; i++) { const X = sX[si][i]; if (!X) continue;   // normals (up) and colours
@@ -458,7 +558,7 @@
           }
         }
         for (let i = 0; i + 1 < N; i++) { const A = sX[si][i], B = sX[si][i + 1]; if (!A || !B) continue;   // the grid's vertices under the strip, the verge and this half of the road
-          const ka = A.length - (A.meet ? 1 : 2), kb = B.length - (B.meet ? 1 : 2);   // (not under the tucked outer edge: the grid, as it is, covers that)
+          const ka = A.in, kb = B.in;   // (not under the tucked outer edge: the grid, as it is, covers that)
           const poly = [[T.px[i], T.pz[i]], [A[ka][0], A[ka][2]], [B[kb][0], B[kb][2]], [T.px[i + 1], T.pz[i + 1]]];   // (from the centre line: none of the grid's triangles reaching from the verge up a face over the strip)
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
           for (let b = Math.max(0, Math.ceil((z0 - G.z0) / KTC)); b <= Math.min(G.nz - 1, Math.floor((z1 - G.z0) / KTC)); b++) for (let a = Math.max(0, Math.ceil((x0 - G.x0) / KTC)); a <= Math.min(G.nx - 1, Math.floor((x1 - G.x0) / KTC)); a++)
@@ -547,8 +647,9 @@
     const SB = stubGeo({ gCol: ktGCol, gravC: [0.9, 0.84, 0.76], shC: [0.66, 0.6, 0.48], line: 'none' });   // the side roads: the tracks and the camps' roads (their surfaces in the road's chunks below)
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], ex = (o) => { const q = side * o; return ktHx(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; };
       const ms = stubVerge(SB, i, side, w + 0.6, bar); if (ms) return ms;   // (a side road's mouth: no ditch, the verge at its surface)
+      const oM = T.k[i] * side > 0 ? Math.max(w + 0.6, 1 / Math.abs(T.k[i]) - 0.15) : 1e9;   // (inside a hairpin no farther than the bend's centre: past it the cross-sections lie over the other leg's verge)
       return [[w + 0.6, -0.03], [Math.max(w + 1.2, bar - 0.7), clamp(ex(Math.max(w + 1.2, bar - 0.7)) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)],
-        [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]]; };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
+        [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]].map(([o, h]) => [Math.min(o, oM), h]); };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     {
       const tileL = 7, grav = [1.03, 0.97, 0.9];
@@ -564,7 +665,7 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (k === 0) return shC;
           if (k === 4) { const X = sX[si][i]; return X ? [X[0][7], X[0][8], X[0][9]] : ktGCol(x, z); }   // (as the strip's own first point)
-          const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
+          const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(0, 3); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true);
@@ -576,7 +677,9 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gv.quadUp(Pt(i, side * w, 0.01), Pt(i, side * qi[0][0], qi[0][1]), Pt(j, side * qj[0][0], qj[0][1]), Pt(j, side * w, 0.01), [shC, shC, shC, shC], [wuv(Pt(i, side * w, 0)), wuv(Pt(i, side * qi[0][0], 0)), wuv(Pt(j, side * qj[0][0], 0)), wuv(Pt(j, side * w, 0))]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
+              if (T.k[i] * side > 1 / 20) for (let n = gv.N.length - 18; n < gv.N.length; n += 3) {   // the inside of a hairpin: thin, twisted slivers round the bend's centre, lit as one slope and not each on its own
+                const x = gv.N[n] * 0.2, y = gv.N[n + 1] * 0.2 + 0.8, z = gv.N[n + 2] * 0.2, l = Math.hypot(x, y, z); gv.N[n] = x / l; gv.N[n + 1] = y / l; gv.N[n + 2] = z / l; } }
           }
         }
         SB.emit(c0, c0 + 60, gr, gr, new GB());   // (the side roads whose junctions are in this chunk: gravel, as the road)
@@ -795,18 +898,18 @@
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[iE], [0.76, 0.75, 0.72], [0.84, 0.83, 0.8]); }
     }
 
-    /* ---- the edges: a concrete parapet painted white with black stripes where the ground falls away and round the outside of the hairpins (not on the
+    /* ---- the edges: a parapet of bare grey concrete where the ground falls away and round the outside of the hairpins (not on the
        plateau or the valley floor), the rock of the cut on the uphill side; a signal post every ~50 m where there is neither (knockable where it fits) ---- */
     /* ---- the side roads' cones across their mouths, the gates at their ends (stubProps) ---- */
     out.stubStats = stubProps({ scen, out, root, gH: ktGround, loc: { closed: 'ПРОЕЗД ЗАКРЫТ', gate: 'ЗАКРЫТО' }, posts: 'none' });
     let nRail = 0;
     {
-      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
+      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], tip = [new Uint8Array(N), new Uint8Array(N)];   // (tip: the inside of a hairpin, see below)
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];   // a drop: 2.4 m within 8 m of the barrier, or a fall-off farther out
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (ktGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), white = [0.9, 0.9, 0.87], black = [0.1, 0.1, 0.11], postC = [0.48, 0.49, 0.52];
+      const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), beton = [0.6, 0.6, 0.575], postC = [0.48, 0.49, 0.52];
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || T.hy[i] > -12 || ktLCf(T.px[i], T.pz[i], 3) > 0.5) nd[i] = 0;   // (the start, the plateau and the finish, the camps stay open)
@@ -815,15 +918,25 @@
         stubRails(nd, side);   // (open across the side roads' mouths)
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        // on the inside of a hairpin the barrier line shrinks to a point round the bend's centre: the parapet ends on both legs and a bank of the slope's
+        // own earth stands between them (only what is drawn: the barrier itself, need and the posts stay as they are)
+        const tp = tip[side > 0 ? 1 : 0];
+        for (let i = 0; i < N - 1; i++) { const a = Q(i, 0, 0.35), b = Q(i + 1, 0, 0.35); if (nd[i] && nd[i + 1] && (b[0] - a[0]) * T.tx[i] + (b[2] - a[2]) * T.tz[i] < 0.3 * T.ds) tp[i] = 1; }
+        for (let i = 0; i < N;) { if (!tp[i]) { i++; continue; } let j = i, cx = 0, cz = 0; while (j < N - 1 && tp[j]) j++;
+          for (let k = i; k <= j; k++) { const o = side * (bar[k] + 1.2) / (j - i + 1); cx += T.px[k] / (j - i + 1) + T.nx[k] * o; cz += T.pz[k] / (j - i + 1) + T.nz[k] * o; }
+          const g = scen.get(cx, cz), yT = (T.hy[i] + T.hy[j]) / 2 + 0.9, top = [cx, yT, cz], low = [cx, yT - 6, cz], cT = ktCol(cx, cz, yT, 0.9, 2).slice();
+          for (let k = i; k < j; k++) { const a = Q(k, -0.35, -0.1), b = Q(k + 1, -0.35, -0.1), c = ktCol(a[0], a[2], a[1], 0.7, 1).slice(); g.triO(a, b, top, c, low, c, cT); }
+          i = j; }
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]);
-          if (nd[i] && nd[i + 1]) {   // the parapet: 0.7 m of concrete, 0.4 m thick, a black stripe every third sample
-            const col = Math.floor(i / 1.5) % 3 === 0 ? black : white, a = Q(i, -0.3, -0.05), b = Q(i + 1, -0.3, -0.05), c = Q(i + 1, 0.7, -0.05), d = Q(i, 0.7, -0.05), a2 = Q(i, -0.5, 0.35), b2 = Q(i + 1, -0.5, 0.35), c2 = Q(i + 1, 0.7, 0.35), d2 = Q(i, 0.7, 0.35), inn = Q(i, 0.2, 0.15);
+          if (tp[i]) continue;
+          if (nd[i] && nd[i + 1]) {   // the parapet: 0.7 m of concrete, 0.4 m thick, cast in lengths each a little lighter or darker (no stripes: the user's choice of 23. 12. 2026)
+            const kB = 0.93 + 0.14 * crH(Math.floor(i / 3), side, 21), col = [beton[0] * kB, beton[1] * kB, beton[2] * kB], a = Q(i, -0.3, -0.05), b = Q(i + 1, -0.3, -0.05), c = Q(i + 1, 0.7, -0.05), d = Q(i, 0.7, -0.05), a2 = Q(i, -0.5, 0.35), b2 = Q(i + 1, -0.5, 0.35), c2 = Q(i + 1, 0.7, 0.35), d2 = Q(i, 0.7, 0.35), inn = Q(i, 0.2, 0.15);
             g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], inn); g.quadO(d, c, c2, d2, [col[0] * 1.04, col[1] * 1.04, col[2] * 1.04], inn);
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
-      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the concrete parapet, -1 nothing)
+      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) && !tip[side > 0 ? 1 : 0][i] ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the concrete parapet, -1 nothing)
       const kp = katuProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -840,6 +953,9 @@
       sign(sTop + 30, 0); sign(sTop + 90, 4); sign(sStart + (def.hairpins && def.hairpins[3] ? def.hairpins[3][0] : 2000) + 60, 0);
       (def.hairpins || []).forEach(([d, , turn]) => sign(sStart + d - 40, turn > 0 ? 2 : 1));
     }
+
+    // the race day (js/world-katu-dan.js): before the crowds, which keep clear of it
+    if (World.ext.katuDan) out.katuDan = World.ext.katuDan({ def, scen, CR, excl, crSoft, exclPush, onSide, bannerQ, ban2, sStart, gH: ktGround, near: (x, z) => ktNear(x, z).dd, riv: ktRiv, slope: ktSlope });
 
     /* ---- spectators: the start and the finish, the checkpoints, the outsides of the hairpins where there is room, the camps at the foot ---- */
     {
@@ -868,8 +984,14 @@
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
           const hd = ktDist(x, z); if (hd > 250) continue;
           if (hd > LOD.radius(90) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;   // farther out every other spot (bigger trees: a closed canopy from above)
-          const c = ktLC(x, z), p = c === 1 ? 0.9 * ktWood(x, z) : c === 2 ? 0.34 : c === 0 ? 0.08 : c === 3 ? 0.05 : c === 4 ? 0.05 : 0;
-          if (r1 > p) continue;
+          let c = ktLC(x, z), grove = false;
+          if (KTR && c === 1 && crH(xx, zz, 3.7) >= ktKf(x, z)) c = 2;   // (Realizem G: def.lc's forest that the measurement does not have by the road: the shrub steppe around it)
+          const p = c === 1 ? 0.9 * ktWood(x, z) : c === 2 ? 0.34 : c === 0 ? 0.08 : c === 3 ? 0.05 : c === 4 ? 0.05 : 0;
+          if (r1 > p) {   // (no plant here; where the measurement has more trees than def.lc: a tree of a grove, in clumps)
+            if (!KTR || (c !== 0 && c !== 2)) continue;
+            const k = ktKo(x, z); if (!(k > 1) || crH(xx, zz, 5.3) >= (k - 1) * KTPT / (1 - p) * 2 * sstep(0.35, 0.65, P.n7(x, z))) continue;
+            grove = true;
+          } else if (KTR && (c === 2 ? r3 >= 0.72 : c === 0 && r3 >= 0.5) && crH(xx, zz, 6.1) >= ktKo(x, z)) continue;   // (the scattered trees of the open slopes: as many as measured)
           if (ktRiv(x, z) > -3) continue;
           const nn = ktNear(x, z); if (nn.i >= 0 && nn.dd < 2.2) continue; if (nn.i >= 0 && nn.dd < 5 && r2 < 0.18) continue;
           if (excluded(x, z)) continue;
@@ -879,6 +1001,7 @@
           else if (c === 2) sp = r3 < 0.72 ? (sl > 0.7 && r4 < 0.5 ? 5 : 4) : r3 < 0.9 ? 0 : 2;
           else if (c === 4) sp = r3 < 0.7 ? 5 : 4;
           else sp = r3 < 0.5 ? 4 : r3 < 0.85 ? 0 : 2;
+          if (grove) sp = r3 < 0.68 ? 0 : r3 < 0.92 ? 1 : 2;   // (a grove's trees: the forest's mix)
           if (low > 0.5 && (sp === 0 || sp === 2) && r4 < 0.6) sp = r4 < 0.35 ? 3 : 2;   // (down by the river: poplars, willows and birches)
           if (A > 1100 && c !== 1 && (sp === 0 || (c === 4 && r3 > 0.85))) sp = 1;   // (the steppe and the rock at the plateau edge: lone stone pines, not larches; Plantarium, Katu-Yaryk pass)
           const far = hd > 90 ? 1.15 : 1;
@@ -894,6 +1017,7 @@
         }
       }
     }
+    const lt = KTR ? World.rastje.listje(def, tk.slice(0, 4)) : null;   // (Realizem G: the trees' foliage in the measured hue; the caragana and the juniper keep theirs: WorldCover has no shrub cells here)
     for (const t of tk) t.addTo(root, true);
 
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
@@ -901,10 +1025,15 @@
     {
       const RV = rng(7851), sch = [[0.58, 0.54, 0.48], [0.52, 0.49, 0.45], [0.64, 0.58, 0.5]];
       API.ROCK_SMOOTH = true;
+      // a stone standing on the slope: its foot down to the lowest ground around it (rock has no underside: on a slope its lower edge hung in the air), its
+      // top where it was, but the whole no taller than 1.6 of its half width, less on a steep face (sunk into it: it stood out of the wall as a pillar)
+      const sit = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const c = Math.cos(rot), s = Math.sin(rot); let lo = cy - 0.4 * ry, up = -1e9, dn = 1e9;
+        for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, u = Math.cos(a) * rx * 0.95, v = Math.sin(a) * rz * 0.95, y = ktGround(x + u * c - v * s, z + u * s + v * c); lo = Math.min(lo, y - 0.1); up = Math.max(up, y); dn = Math.min(dn, y); }
+        const h = Math.min(cy + 0.6 * ry - lo, Math.max(ry, 1.6 * rx) * Math.min(1, 1.2 / Math.hypot(1, (up - dn) / (1.9 * Math.min(rx, rz))))); rock(g, x, lo + 0.4 * h, z, rx, h, rz, rot, col, R, jit); };
       for (let s = 4; s < T.len - 4; s += 3.4) for (const side of [-1, 1]) {   // the verges: small stones
         const [x, z] = onSide(s, side, 1.2 + RV() * 6); if (ktNear(x, z).dd < 0.8 || excluded(x, z) || ktRiv(x, z) > -3) continue;
         const y = ktGround(x, z), g = scen.get(x, z), r = RV();
-        if (r >= 0.3 && r < 0.42) { const sz = 0.25 + RV() * 0.4; rock(g, x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(sch[Math.floor(RV() * 3)], RV, 0.1), RV, 0.3); }
+        if (r >= 0.3 && r < 0.42) { const sz = 0.25 + RV() * 0.4; sit(g, x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(sch[Math.floor(RV() * 3)], RV, 0.1), RV, 0.3); }
       }
       // the clumps of feather grass and the wild flowers on the steppe beside the road (the new look's: instanced, swaying in the wind, the clumps in the
       // colour of the ground under them, the seasons paint them as grass); not on the rock, in the woods, the camps or the crowds
@@ -912,7 +1041,8 @@
       for (let s = 3; s < T.len - 3; s += 2.2) for (const side of [-1, 1]) {
         if (crH(s, side, 5) < 0.18) continue;   // (gaps)
         const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 1.6 + Math.pow(crH(s, side, 6), 1.6) * 7, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-        const c = ktLC(x, z); if ((c !== 0 && c !== 2) || excluded(x, z) || ktRiv(x, z) > -3) continue;
+        let c = ktLC(x, z); if (KTR && c === 1 && ktKf(x, z) < 0.5) c = 2;   // (Realizem G: grass where def.lc's forest by the road is gone)
+        if ((c !== 0 && c !== 2) || excluded(x, z) || ktRiv(x, z) > -3) continue;
         const sl = ktSlope(x, z); if (sl > 0.9) continue;
         const y = ktGround(x, z) - 0.02, u = crH(x, z, 7), gc = ktCol(x, z, y, 1 / Math.hypot(sl, 1), o - bar), m = API.pkGMean * (0.95 + 0.2 * crH(x, z, 8));
         tu.add(x, y, z, u * 26, 0.8 + 0.7 * crH(x, z, 9), 0.4 + 0.35 * crH(x, z, 10), [gc[0] * m, gc[1] * m, gc[2] * m]);
@@ -924,12 +1054,25 @@
         if (RV() > 0.35) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.5 + RV() * 1.3; if (ktNear(x, z).dd < sz + 0.6 || excluded(x, z) || ktRiv(x, z) > -3) continue;
         const sl = ktSlope(x, z), rk = ktLC(x, z) === 4; if (sl < 0.4 && !rk) continue;
-        rock(scen.get(x, z), x, ktGround(x, z) + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(sch[Math.floor(RV() * 3)], RV, 0.1), RV, 0.3);
+        sit(scen.get(x, z), x, ktGround(x, z) + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(sch[Math.floor(RV() * 3)], RV, 0.1), RV, 0.3);
       }
+      // the bank on the right at 2180 and 4180 m after the start with the rock showing through it (the user's choice of 23. 12. 2026; no source says where
+      // each stands): broken outcrops up the slope, smaller stones at their foot, all of them behind the barriers of both legs; from sequences of their own.
+      // On a steep face a stone set by sit() sinks in (see above), so there an outcrop is a closed lump half in the face
+      let nSk = 0;
+      for (const m of [2180, 4180]) { const RS = rng(7853 + m);
+        for (let q = 0, k = 0; q < 160 && k < 26; q++) {
+          const u = RS(), big = k < 11 && q < 110, r0 = big ? 1.0 + RS() * 1.5 : 0.3 + RS() * 0.5, [x, z] = onSide(sStart + m + (u - 0.5) * 62, 1, r0 * 1.35 + 0.7 + Math.pow(RS(), 1.4) * (big ? 13 : 9)), rot = RS() * TAU, h = 0.7 + RS() * 0.5, c = vary(sch[Math.floor(RS() * 3)], RS, 0.08);
+          if (ktNear(x, z).dd < r0 * 1.3 + 0.5 || excluded(x, z) || ktRiv(x, z) > -3) continue;
+          const y = ktGround(x, z), g = scen.get(x, z); k++; nSk++;
+          if (ktSlope(x, z) > 0.9) ico(g, x, y, z, Math.min(1.35, r0 * 1.05), 0.7 + h * 0.25, [c[0] * 1.3, c[1] * 1.27, c[2] * 1.2], RS, 0.5);   // (the face is in the shade: the stone a little lighter)
+          else sit(g, x, y + r0 * 0.25, z, r0 * 1.25, r0 * h, r0, rot, c, RS, 0.32);
+        } }
+      out.nSkaleDesno = nSk;
       API.ROCK_SMOOTH = false;
       const crag = (x, z, big) => { if (excluded(x, z) || ktNear(x, z).dd < 6 || ktRiv(x, z) > -4) return; const y = ktGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(sch[Math.floor(RV() * 3)], RV, 0.08);
         for (let q = 0; q < n; q++) { const r0 = (big ? 2.4 : 1.8) + RV() * 3.2, qx = x + (RV() - 0.5) * 7, qz = z + (RV() - 0.5) * 7, qy = ktGround(qx, qz); if (ktNear(qx, qz).dd < r0 + 1) continue;
-          rock(g, qx, qy + r0 * 0.4, qz, r0, r0 * (0.8 + RV() * 0.9), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); } };
+          sit(g, qx, qy + r0 * 0.4, qz, r0, r0 * (0.8 + RV() * 0.9), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); } };
       for (let s = 16; s < T.len - 16; s += 16) for (const side of [-1, 1]) { if (RV() < 0.45) continue; const [x, z] = onSide(s, side, 8 + RV() * 60); if (ktSlope(x, z) >= 0.7) crag(x, z, false); }   // where the slope is steep
       for (const c of def.cliffs || []) for (let k = 0; k + 3 < c.length; k += 2) {   // along the cliffs: every ~14 m
         const ax = c[k], az = c[k + 1], bx = c[k + 2], bz = c[k + 3], L = Math.hypot(bx - ax, bz - az);
@@ -944,10 +1087,11 @@
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, bad: (x, z) => ktRiv(x, z) > -4 });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
+    if (KTR) out.rastje = { moc: World.rastje.MOC, tla: KTR.tla, golo: KTR.golo, drevesa: lt };   // (Realizem G: the hue multipliers of this build)
     return out;
   }
 
   Object.defineProperties(API, { KT: { get: () => KT, set: (v) => { KT = v; } } });
   World.keep('KT', 'katu');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
-  World.ext.katu = (scene, tex, opts) => buildKatu(scene, tex, opts);
+  World.ext.katu = (scene, tex, opts) => { try { return buildKatu(scene, tex, opts); } finally { KTR = null; } };   // (Realizem G's data: only while it builds)
 })();

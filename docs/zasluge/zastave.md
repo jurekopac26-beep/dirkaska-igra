@@ -1,3 +1,4 @@
+- Zastave (`assets/flags/*.svg`): narisane za igro po uradnih opisih in razmerjih, brez prevzetih slik; nobene licence tretjih oseb.
 - Zastava Združenih arabskih emiratov (`assets/flags/united-arab-emirates.svg`): narisana za igro po javni državni zastavi.
 - Zastava Poljske (`assets/flags/poland.svg`): narisana za igro po javni državni zastavi.
 - Zastava Bosne in Hercegovine (`assets/flags/bosnia-and-herzegovina.svg`): narisana za igro po javni državni zastavi.
@@ -15,3 +16,4 @@
 - Zastava Jamajke v meniju (`assets/flags/jamaica.svg`): državni simbol, narisan po uradnem opisu (1962), brez avtorskih pravic.
 - Zastava Mavricija v meniju (`assets/flags/mauritius.svg`): državni simbol, narisan po uradnem opisu (1968), brez avtorskih pravic.
 - Zastava Egipta v meniju (`assets/flags/egypt.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Zastava Bolgarije v meniju (`assets/flags/bulgaria.svg`): državni simbol, narisan po opisu v ustavi (1991, 166. člen), brez avtorskih pravic.
