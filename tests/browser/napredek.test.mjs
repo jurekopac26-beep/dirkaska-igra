@@ -56,7 +56,7 @@ try {
 
   /* ---- 1. a recent build: every one-time move done; the update changes nothing ---- */
   const recent = {
-    'tdgp-defaults-v2': '1', 'tdgp-defaults-v3': '1', 'tdgp-defaults-v4': '1', 'tdgp-defaults-v5': '1', 'tdgp-defaults-v8': '1', 'tdgp-nu1': '1', 'tdgp-pikes-w7': '1', 'tdgp-prvi': '1',
+    'tdgp-defaults-v2': '1', 'tdgp-defaults-v3': '1', 'tdgp-defaults-v4': '1', 'tdgp-defaults-v5': '1', 'tdgp-defaults-v8': '1', 'tdgp-defaults-v9': '1', 'tdgp-nu1': '1', 'tdgp-pikes-w7': '1', 'tdgp-prvi': '1',
     'tdgp-settings': JSON.stringify({ sound: 0, music: 0, lang: 'en', name: 'Voznik', car: meta.idx.indexOf(other) < 11 ? meta.idx.indexOf(other) : meta.idx.indexOf('rally'), carId: other, carV: 3, color: 4, vibV: 2, vibrate: 1,
       track: meta.track, quali: 1, damage: 2, difficulty: 3, assist: 1, zoom: 1.7, phys: 'nova', weather: 'rain', season: 'winter', length: 'long', tower: 0, saver: 'auto',
       upg: { [other]: lvl([2, 1, 3, 0]) } }),
@@ -110,8 +110,8 @@ try {
     const { ctx, page } = await open(old);
     const a = await dump(page);
     const s = J(a, 'tdgp-settings');
-    T.check('a very old build\'s settings: kept (sound, language, name, difficulty, colour of the car kept), the one-time moves done (chase camera, Srednje, assist, qualifying off, damage Samo videz, the classic physics, the old knock rows gone)',
-      s && s.sound === 0 && s.lang === 'en' && s.name === 'Stari' && s.difficulty === 2 && s.camera === 'chase' && s.zoom === 1.4 && s.assist === 2 && s.quali === 0 && s.damage === 1 && s.phys === 'cs' && !('crNB' in s) && s.vibrate === 2,
+    T.check('a very old build\'s settings: kept (sound, language, name, difficulty, colour of the car kept), the one-time moves done (chase camera, Srednje, assist, qualifying off, damage Samo videz, the Nova physics (since v9 the default), the old knock rows gone)',
+      s && s.sound === 0 && s.lang === 'en' && s.name === 'Stari' && s.difficulty === 2 && s.camera === 'chase' && s.zoom === 1.4 && s.assist === 2 && s.quali === 0 && s.damage === 1 && s.phys === 'nova' && !('crNB' in s) && s.vibrate === 2,
       JSON.stringify(s && { sound: s.sound, lang: s.lang, name: s.name, difficulty: s.difficulty, camera: s.camera, zoom: s.zoom, assist: s.assist, quali: s.quali, damage: s.damage, phys: s.phys, crNB: s.crNB, vibrate: s.vibrate }));
     const u = s && s.upg || {};
     T.check('its upgrades in the free game kept (a retired model\'s: its heir\'s)', same(u[other], lvl([1, 2, 0, 3])) && (!meta.ret || same(u[meta.ret.heir], lvl([2, 0, 0, 0]))), JSON.stringify(u));
