@@ -100,9 +100,9 @@
         // the hairpins' numbers (def.hairpins): the descent's three counted from the top, the climb's sixteen from the river (as the HUD's names)
         let nd = 0, nu = 0; for (const [d, , turn, leg] of (T.def.hairpins || [])) c.numAt(c.sStart + d - 30, -turn, leg === 'dol' ? nd++ : nu++); },
       hpNum: 16,
-      // the plants' shadows from their coarser copies on every tier (as NIZKA's): the gorge's dense forest and its shadows were ~1.0M vertices
-      // a frame on SREDNJA and VISOKA (the user's limit ~900k, tests/golden/perf.json); the plants themselves as they were
-      shLo: false,   // (SREDNJA and VISOKA: the crowns cast their own round shadows; NIZKA has every track's simple ones)
+      // the plants' shadows: the crowns' own round ones on SREDNJA and VISOKA, every track's simple ones on NIZKA (true: the coarser copies' on every
+      // tier, for the vertices: the user's limit ~900k a frame)
+      shLo: false,
       // the verge by a drop in the ground's own colours out to the wall, the concrete only in the wall's narrow crown (as the road's low walls
       // are; the whole verge was painted as coping: ~1.3 km of pale slabs), the walls' texture laid along the road and up the face
       vergeSoil: true,
@@ -226,8 +226,8 @@
         const stone = [0.6, 0.55, 0.49], stone2 = [0.55, 0.5, 0.45], roofC = [0.47, 0.44, 0.41];
         const ch = [[-1284.4, 1831.3], [-1275, 1853.7], [-1286.9, 1858.6], [-1288.3, 1855.4], [-1289.5, 1852.3], [-1303.7, 1858.2], [-1305.3, 1854.4], [-1312.5, 1857.4],
           [-1314.4, 1852.8], [-1316.1, 1848.7], [-1308.2, 1845.4], [-1309.7, 1841.9]];
-        const yc = prism(ch, 14, stone, roofC); cyl(gb, -1292, yc - 0.5, 1845, 4.2, 7, 8, stone, roofC); cone(gb, -1292, yc + 6.5, 1845, 4.6, 5.5, 8, roofC);
-        const sc = [[-1312.3, 1795.7], [-1308.7, 1800.3], [-1314.9, 1805.2], [-1318.6, 1800.6]], ys = prism(sc, 7, stone, roofC); cone(gb, -1313.6, ys, 1800.4, 3.2, 3.5, 8, roofC);
+        const yc = prism(ch, 14, stone, roofC); cyl(gb, -1292, yc - 0.5, 1845, 4.2, 7, 8, stone, roofC); cone(gb, -1292, yc + 6.5, 1845, 4.6, 5.5, 8, roofC, roofC, 0);
+        const sc = [[-1312.3, 1795.7], [-1308.7, 1800.3], [-1314.9, 1805.2], [-1318.6, 1800.6]], ys = prism(sc, 7, stone, roofC); cone(gb, -1313.6, ys, 1800.4, 3.2, 3.5, 8, roofC, roofC, 0);
         for (const pp of [[[-1331.9, 1806.3], [-1326.6, 1813.8], [-1344.4, 1825.4], [-1342.9, 1839.9], [-1340.6, 1862.2], [-1354.9, 1862.3], [-1356.6, 1841.6], [-1358.3, 1828.5], [-1356, 1823], [-1335, 1808.5]],
           [[-1337.9, 1863.6], [-1338.3, 1868.8], [-1335.4, 1870.6], [-1324.3, 1872.8], [-1324, 1863.6]], [[-1324, 1863.6], [-1317, 1863.7], [-1312.7, 1873.4], [-1321.4, 1878.8], [-1324.3, 1872.8]]]) prism(pp, 6, stone2, roofC);
         for (const L of [[[-1321.4, 1878.8], [-1292.5, 1894], [-1265.1, 1856.4]], [[-1292.9, 1812.7], [-1305.2, 1802.5], [-1310.9, 1795.2], [-1315.6, 1794.5], [-1331.9, 1806.3], [-1356, 1823], [-1358.3, 1828.5],
@@ -258,7 +258,7 @@
         P.set(F.P0); P.set(gb.P, nv0 * 3); C.set(g.attributes.color.array); C.set(gb.C, nv0 * 3);
         const I = Array.from(g.index.array); for (let v = 0; v < add; v++) I.push(nv0 + v);
         g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
-        g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv0 + add).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals();
+        g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv0 + add).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals(); g.setIndex(dalRedko(D, P, nv0, I));
         const rim = new Float32Array(nv0 + add); rim.set(F.rim); F.rim = rim; F.P0 = Float32Array.from(P);
         return add;
       },
@@ -310,6 +310,32 @@
     for (const q of l) { const [ax, az, bx, bz, t, L] = GU.S[q], dx = bx - ax, dz = bz - az, e = Math.hypot(dx, dz) || 1, u = clamp(((x - ax) * dx + (z - az) * dz) / (e * e), 0, 1), d = Math.hypot(x - ax - dx * u, z - az - dz * u);
       if (d < 9) { const s = t + u * e; m = Math.max(m, sstep(9, 1.5, d) * sstep(0, 14, Math.min(s, L - s) + 2)); } }
     return m; }
+  /* ---- the far land (irFar's 300 m grid: 12 thousand triangles in every frame, wherever the camera looks) thinned out with the distance from the road:
+     squares of 600 m from 2.5 km, of 1200 m from 7 km, each a fan round its middle through every node of its edge that a finer neighbour uses (no
+     cracks); the squares with the landmarks (P's corners from nv0 on) stay as they are ---- */
+  function dalRedko(D, P, nv0, I0) {
+    const nx = D.nx, nz = D.nz, is = new Uint8Array(nx * nz), lm = new Uint8Array(nx * nz), used = new Uint8Array(nx * nz), sq = [], J = [];
+    for (let k = 0; k < I0.length && I0[k] < nv0; k += 6) is[I0[k]] = 1;   // (a cell by its first corner)
+    for (let v = nv0; v < P.length / 3; v++) { const i = Math.floor((P[v * 3] - D.x0) / D.cell), j = Math.floor((P[v * 3 + 2] - D.z0) / D.cell); if (i >= 0 && j >= 0 && i < nx && j < nz) lm[j * nx + i] = 1; }
+    const far = (i, j, s) => { const x = D.x0 + (i + s / 2) * D.cell, z = D.z0 + (j + s / 2) * D.cell; let m = 1e18;
+      for (let q = 0; q < T.N; q += 20) { const a = x - T.px[q], b = z - T.pz[q], d = a * a + b * b; if (d < m) m = d; } return Math.sqrt(m); };
+    const whole = (i, j, s) => { if (i + s >= nx || j + s >= nz) return false; for (let b = j; b < j + s; b++) for (let a = i; a < i + s; a++) if (!is[b * nx + a] || lm[b * nx + a]) return false; return true; };
+    const put = (i, j, s) => { sq.push([i, j, s]); for (const [a, b] of [[i, j], [i + s, j], [i, j + s], [i + s, j + s]]) used[b * nx + a] = 1; };
+    const cut = (i, j, s) => {
+      if (i >= nx - 1 || j >= nz - 1) return;
+      if (s === 1) { if (is[j * nx + i]) put(i, j, 1); return; }
+      if (whole(i, j, s) && far(i, j, s) > (s === 4 ? 7000 : 2500)) { put(i, j, s); return; }
+      const h = s / 2; cut(i, j, h); cut(i + h, j, h); cut(i, j + h, h); cut(i + h, j + h, h); };
+    for (let j = 0; j < nz - 1; j += 4) for (let i = 0; i < nx - 1; i += 4) cut(i, j, 4);
+    for (const [i, j, s] of sq) { const at = (a, b) => (j + b) * nx + i + a;
+      if (s === 1) { J.push(at(0, 0), at(0, 1), at(1, 0), at(1, 0), at(0, 1), at(1, 1)); continue; }
+      const e = []; for (let k = 0; k < s; k++) e.push(at(0, k)); for (let k = 0; k < s; k++) e.push(at(k, s));
+      for (let k = s; k > 0; k--) e.push(at(s, k)); for (let k = s; k > 0; k--) e.push(at(k, 0));
+      const r = e.filter((v) => used[v]), m = at(s / 2, s / 2); for (let k = 0; k < r.length; k++) J.push(m, r[k], r[(k + 1) % r.length]); }
+    for (let k = 0; k < I0.length; k++) if (I0[k] >= nv0) J.push(I0[k]);
+    return J;
+  }
+
   /* ---- the ground as the satellite and the map have it: def.videz (its colours, the bare strip by the asphalt), def.rocks, def.scree ---- */
   const vzI = new Int8Array(128).fill(-1); 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, k) => { vzI[c.charCodeAt(0)] = k; });
   let VZ = null, PGR = null, SKA = null, TLA = null; const TL5 = [0, 0, 0, 0, 0];
