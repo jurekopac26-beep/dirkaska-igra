@@ -264,10 +264,10 @@
       }
       // past the verge the ground can bulge between a row's points (a slope that steepens): there the way is raised over it, or it would show through in teeth
       for (let k = 1; k < n; k++) { const r0 = rows[k - 1], r1 = rows[k]; if (!r0 || !r1) continue;
-        for (let q = 0; q + 1 < OF.length; q++) { const C = [r0.p[q], r1.p[q], r1.p[q + 1], r0.p[q + 1]]; if (![r0.vb[q], r1.vb[q], r1.vb[q + 1], r0.vb[q + 1]].every(isNaN)) continue; let ex = 0;
+        for (let q = 0; q + 1 < OF.length; q++) { const C = [r0.p[q], r1.p[q], r1.p[q + 1], r0.p[q + 1]]; const past = [r0.vb[q], r1.vb[q], r1.vb[q + 1], r0.vb[q + 1]].filter(isNaN).length; if (!past) continue; let ex = 0;   // (past < 4: across the verge's edge, a crest)
           for (const [u, v] of [[0.5, 0.5], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
             const w = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], P = [0, 1, 2].map((j) => C[0][j] * w[0] + C[1][j] * w[1] + C[2][j] * w[2] + C[3][j] * w[3]);
-            ex = Math.max(ex, vrGround(P[0], P[2]) + 0.05 - P[1]); }
+            ex = Math.max(ex, past < 4 ? Math.min(0.3, ground(P[0], P[2])[0] - P[1]) : vrGround(P[0], P[2]) + 0.05 - P[1]); }
           if (ex > 0) { st.raised = (st.raised || 0) + 1; for (const c of C) c[1] += ex; } } }
       let drawn = false;
       for (let k = 1; k < n; k++) {
