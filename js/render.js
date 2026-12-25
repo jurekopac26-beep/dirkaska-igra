@@ -3146,24 +3146,30 @@ const Render = (function () {
       this.aPos = new THREE.BufferAttribute(this.pos, 3); this.aPos.setUsage(THREE.DynamicDrawUsage);
       this.aCol = new THREE.BufferAttribute(this.col, 4); this.aCol.setUsage(THREE.DynamicDrawUsage);
       this.aSize = new THREE.BufferAttribute(this.size, 1); this.aSize.setUsage(THREE.DynamicDrawUsage);
+      this.road = new Float32Array(max * 4); this.aRoad = new THREE.BufferAttribute(this.road, 4); this.aRoad.setUsage(THREE.DynamicDrawUsage); g.setAttribute('proad', this.aRoad);   // (the road under a tail lamp: its normal, the lamp's height over it; 0: none)
       g.setAttribute('position', this.aPos); g.setAttribute('pcolor', this.aCol); g.setAttribute('psize', this.aSize);
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
       this.mat = new THREE.ShaderMaterial({
         uniforms: { uScale: { value: 400 } },
-        vertexShader: 'attribute float psize; attribute vec4 pcolor; uniform float uScale; varying vec4 vC; void main(){ vC = pcolor; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * uScale / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }',
-        fragmentShader: 'varying vec4 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = vC.a * pow(1.0 - r, 2.2); gl_FragColor = vec4(vC.rgb, a); }',
+        vertexShader: 'attribute float psize; attribute vec4 pcolor; attribute vec4 proad; uniform float uScale; varying vec4 vC; varying vec3 vR; void main(){ vC = pcolor; vR = vec3((viewMatrix * vec4(proad.xyz, 0.0)).xy * psize, proad.w); vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * uScale / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }',
+        // (vR: a tail lamp's glow fades out softly down to the road, where the road's surface cut it off in a straight line)
+        fragmentShader: 'varying vec4 vC; varying vec3 vR; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = vC.a * pow(1.0 - r, 2.2); if (vR.z > 0.0) a *= smoothstep(0.03, 0.03 + 0.8 * vR.z, vR.z + d.x * vR.x - d.y * vR.y); gl_FragColor = vec4(vC.rgb, a); }',
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       });
       this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 7;
     }
     begin() { this.n = 0; }
-    add(x, y, z, sz, r, g, b, a) {
+    add(x, y, z, sz, r, g, b, a, R) {   // (R: the road under a tail lamp, glowRoad; only a glow that reaches down to it fades)
       if (this.mute || this.n >= this.max) return; const i = this.n++;   // (mute: a car out of the view, updateCars)
+      const h = R ? R[0] * x + R[1] * y + R[2] * z - R[3] : 0, on = h > 0 && h < sz * 0.5; for (let k = 0; k < 3; k++) this.road[i * 4 + k] = on ? R[k] : 0; this.road[i * 4 + 3] = on ? h : 0;
       this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.size[i] = sz;
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
-    end() { this.points.geometry.setDrawRange(0, this.n); this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; }
+    end() { this.points.geometry.setDrawRange(0, this.n); this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; this.aRoad.needsUpdate = true; }
   }
+  // the road's plane at (x, y, z) with the up axis (ux, uy, uz), for Glows.add; null: a car tumbling, its up no longer the road's
+  const _glR = [0, 0, 0, 0];
+  function glowRoad(ux, uy, uz, x, y, z) { if (uy < 0.6) return null; _glR[0] = ux; _glR[1] = uy; _glR[2] = uz; _glR[3] = ux * x + uy * y + uz * z; return _glR; }
 
   /* ---------------- skid marks ---------------- */
   class Skids {
@@ -5634,9 +5640,10 @@ const Render = (function () {
     if (!vis) return;
     G.updateMatrixWorld(true);
     const Q = v.gq; if (!Q || !G.visible) return;
+    _tlP.set(0, -D.kp[1], 0).applyMatrix4(G.matrixWorld); const E = G.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], _tlP.x, _tlP.y, _tlP.z);   // (the road under it)
     for (const p of v.tlR.lamps) { _tlP.copy(p).applyMatrix4(G.matrixWorld);   // (its tail lamps' glow, as the tractor's: carGlows)
-      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl);
-      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl); }
+      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl, R);
+      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl, R); }
   }
   // the road train's second tank drawn this frame (tlDraw, after the first one): on the dolly's fifth wheel as the first tank is drawn (its
   // kingpin at kp0 behind the first one's, the dolly's height), its heading the core's, pitched down to the road under its axles
@@ -5656,9 +5663,10 @@ const Render = (function () {
     if (!vis) return;
     G.updateMatrixWorld(true);
     const Q = v.gq; if (!Q || !G.visible) return;
+    _tlP.set(0, -D.kp[1], 0).applyMatrix4(G.matrixWorld); const E = G.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], _tlP.x, _tlP.y, _tlP.z);
     for (const p of v.tlR2.lamps) { _tlP.copy(p).applyMatrix4(G.matrixWorld);
-      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl);
-      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl); }
+      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl, R);
+      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl, R); }
   }
   /* the trailer's spare tyres (its look's B.spare parts: entries with tl and spare, Core.SPARE; docs/deli.md »Rezervno kolo«): from half
      the rig's damage the stack rocks on its rack (one mesh of its own, the trailer drawn without it: one draw call more while it rocks; its
@@ -7910,11 +7918,11 @@ const Render = (function () {
       // the lights: headlights and tail lights at dusk and at night (the brake lights always), the hazard lights of a wreck, the indicators
       // (amber, blinking on the side it moves over to: pulling over for the police, back into its lane, round something)
       if (d2 < 120 * 120 && K < 4) { const ch = Math.cos(v.h), sh = Math.sin(v.h), hl = (kt ? kt.M.len : v.len) / 2 - 0.05, hw = K === 3 ? 0 : (kt ? kt.M.wid : v.wid) * 0.36, hy = v.y + (K === 2 ? 0.75 : 0.62);
-        const at = (lx, lz) => [v.x + ch * lx - sh * lz, v.z + sh * lx + ch * lz], haz = (v.st > 0 || v.hb > 0) && K < 3 && time % 0.9 < 0.45;
+        const at = (lx, lz) => [v.x + ch * lx - sh * lz, v.z + sh * lx + ch * lz], haz = (v.st > 0 || v.hb > 0) && K < 3 && time % 0.9 < 0.45, gr = v.st === 0 && T.grade ? (T.grade[v.i] || 0) * v.dir : 0, gn = 1 / Math.hypot(1, gr), R = glowRoad(-gr * ch * gn, gn, -gr * sh * gn, v.x, v.y, v.z);
         const CL = v.car && v.car.lightOut, D = v.dmg > 0 ? v.dz : null, on = (e, sd) => { if (!D) return true; const k = e > 0 ? 0 : 2; return CL ? !(sd <= 0 && CL[k] || sd >= 0 && CL[k + 1]) : D[k / 2] < RD_LAMP; };   // (a smashed lamp is out: by its Car, else by how hard that end was hit)
         for (const sd of K === 3 ? [0] : [-1, 1]) {
           if (dusk && v.st === 0 && on(1, sd)) { const [x, z] = at(hl, sd * hw); glows.add(x, hy, z, 0.95, 1.0, 0.88, 0.62, 0.17 * rl); }
-          if ((v.brake || dusk || haz) && on(-1, sd)) { const [x, z] = at(-hl, sd * hw); glows.add(x, hy + 0.1, z, v.brake ? 1.6 : 0.9, 1.0, 0.15, 0.08, v.brake ? 0.85 : 0.28 * rl); }
+          if ((v.brake || dusk || haz) && on(-1, sd)) { const [x, z] = at(-hl, sd * hw); glows.add(x, hy + 0.1, z, v.brake ? 1.6 : 0.9, 1.0, 0.15, 0.08, v.brake ? 0.85 : 0.28 * rl, R); }
           if (haz) for (const e of [hl, -hl]) if (on(e, sd)) { const [x, z] = at(e, sd * (hw + 0.1)); glows.add(x, hy, z, 1.3, 1.0, 0.55, 0.08, 0.9); }
         }
         // reversing: white at the back while it moves backwards (backing off after a knock, rolling back loose); in fog: two low lamps at the front
@@ -7924,7 +7932,7 @@ const Render = (function () {
         const fg = Math.max(fgR, v.y < fgTop ? 1 : 0);
         if (fg > 0.15 && v.st === 0 && K < 3) { const yel = u > 0.67, a = Math.min(1, fg) * (dusk ? 0.7 : 0.55);
           for (const sd of [-1, 1]) if (on(1, sd)) { const [x, z] = at(hl + 0.02, sd * (v.wid * 0.4)); glows.add(x, v.y + 0.38, z, 1.0, 1.0, yel ? 0.82 : 0.95, yel ? 0.35 : 0.82, a); }
-          if (on(-1, fgSd)) { const [x, z] = at(-hl - 0.02, fgSd * hw); glows.add(x, hy + 0.02, z, 1.5, 1.0, 0.1, 0.06, Math.min(1, fg) * 0.95); } }
+          if (on(-1, fgSd)) { const [x, z] = at(-hl - 0.02, fgSd * hw); glows.add(x, hy + 0.02, z, 1.5, 1.0, 0.1, 0.06, Math.min(1, fg) * 0.95, R); } }
         if (dusk && K === 2 && v.p !== 5 && d2 < 90 * 90) { const wy = v.y + 2.1, wa = 0.26 * rl;
           for (const sd of [-1, 1]) for (let j = 0; j < 5; j++) { const [x, z] = at(-4.9 + j * 2.3, sd * (v.wid / 2 + 0.01)); glows.add(x, wy, z, 1.25, 1.0, 0.8, 0.48, wa); } }
         if (v.ind && v.st === 0) { nind++; if ((time + v.id * 0.137) % 0.7 < 0.38) { const sd = v.ind * v.dir, lw = K === 3 ? 0.14 : v.wid / 2 + 0.04; for (const e of [hl + 0.03, -hl - 0.03]) { const [x, z] = at(e, sd * lw); glows.add(x, hy + 0.06, z, 1.1, 1.0, 0.6, 0.0, 1.0); } } } }
@@ -8567,6 +8575,8 @@ const Render = (function () {
     door2L: ['door', 28], door2R: ['door', 28],   // (a rear door of its own, a four-door car's: a door as the front one, on its own front edge)
     fenderL: ['side', 12], fenderR: ['side', 12], quarterL: ['side', 12], quarterR: ['side', 12], mirrorL: ['mirror', 45], mirrorR: ['mirror', 45], bumperF: ['bumper', 0], bumperR: ['bumper', 0], wing: ['wing', 0] };
   const KIT_WHEEL = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
+  // is part `name` battered enough to hang loose (Razbijanje · nov način: a door swings open sooner; the Kolibri's loose parts its table's, xTabHit; the face and the tail not before 70 %: Core.maskHeld)
+  const kitRahel = (v, c, name, P) => P.th != null && !P.spare && !(XC.body && /^(fender|quarter)/.test(name)) && !(v.xt && v.xOn) && !Core.maskHeld(c, name, P) && Core.partDz(c, name, P) >= (XC.body && /^door/.test(name) ? 0.35 : 0.6) * P.th;
   function kitParts(v, c, x, y, z, h) {
     const K = v.kit, U = v.body.geometry.userData, PT = Core.partsOf(c.m), W = c.wreck;
     // the wheels: the marshals' refit puts every one back (and the body up); a wheel off is latched once
@@ -8578,7 +8588,7 @@ const Render = (function () {
     for (const name in U.ranges) {
       if (name === 'body' || K.dead[name]) continue;
       const P = PT[name]; if (!P) continue;
-      if (!K.ajar[name] && P.th != null && !P.spare && !(XC.body && /^(fender|quarter)/.test(name)) && !(v.xt && v.xOn) && !Core.maskHeld(c, name, P) && Core.partDz(c, name, P) >= (XC.body && /^door/.test(name) ? 0.35 : 0.6) * P.th) { udRed(v, c, name); kitLoosen(v, c, name); }   // (Razbijanje · nov način: a door swings open sooner; the Kolibri's loose parts its table's, xTabHit; the face and the tail not before 70 %: Core.maskHeld)
+      if (!K.ajar[name] && kitRahel(v, c, name, P)) { const q = udRed(v, c, name), s = kitLoosen(v, c, name); if (q && s) q[2] |= s < 0 ? 12 : 4; }
       if (c.lost[name] && !kept(name)) { kitDetach(v, c, name, x, y, z, h, nOff); nOff = -Math.abs(nOff); }   // (negative: the frame's flash is out)
     }
     if (K.sagV !== K.ver && (v.wheelOff.some(Boolean) || (v.bend && v.bend.some(Boolean)))) kitSag(v);   // (a wheel off and the body changed: a part loose or gone, a dent (applyDent before this))
@@ -8640,7 +8650,7 @@ const Render = (function () {
     const e = cx < 0 ? -1 : 1; return { u: [0, 0, -e], A: [e < 0 ? x1 : x0, y0, (z0 + z1) / 2], th: 0 };
   }
   // the loose stage: part `name` turned once about its hinge (both its ranges, the points and their normals); what lies on it turns with it
-  function kitLoosen(v, c, name, deg) {
+  function kitLoosen(v, c, name, deg, smer) {   // (smer: which way it turned in the race, 1 or -1 (udRed); returns the way it took)
     const K = v.kit, geo = v.body.geometry, R = geo.userData.ranges[name], pa = geo.attributes.position.array, na = geo.attributes.normal.array, M = c.m;
     K.ajar[name] = 1; K.ver++; if (!R || R.o[1] <= R.o[0]) return;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; const cen = [0, 0, 0], N = [0, 0, 0], no = R.o[1] - R.o[0];
@@ -8673,7 +8683,7 @@ const Render = (function () {
     const m = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]], ml = Math.hypot(m[0], m[1], m[2]);
     const nl = Math.hypot(N[0], N[1], N[2]), Nn = nl > 0.15 * no ? [N[0] / nl, N[1] / nl, N[2] / nl] : null, out = [0, 0, sd], down = [0, -1, 0], end = [cen[0] < 0 ? -1 : 1, 0, 0];   // (a part whose normals cancel out (a tube, a box): no face to go by)
     const pref = (kind === 'lid' ? [Nn, [0, 1, 0]] : kind === 'door' || kind === 'side' ? [out, Nn] : kind === 'bumper' || kind === 'drop' ? [end, down] : [down, out, Nn]).filter(Boolean);
-    let sg = 1; for (const Q of pref) { const d = m[0] * Q[0] + m[1] * Q[1] + m[2] * Q[2]; if (Math.abs(d) > 0.2 * ml) { sg = Math.sign(d); break; } }
+    let sg = smer || 1; if (!smer) for (const Q of pref) { const d = m[0] * Q[0] + m[1] * Q[1] + m[2] * Q[2]; if (Math.abs(d) > 0.2 * ml) { sg = Math.sign(d); break; } }
     // how far: the table's angle; a bumper's free end 16 cm, a wing's 12 cm (a short one at most 30 / 17 degrees)
     let th = (deg != null ? deg : XC.body && kind === 'door' ? 62 : T[1]) * Math.PI / 180;   // (Razbijanje · nov način: a loose door swung wide open; deg: the Kolibri's table, a spoiler hanging)
     if (kind === 'bumper' || kind === 'wing') th = Math.asin(Math.min(kind === 'wing' ? 0.3 : 0.5, (kind === 'wing' ? 0.12 : 0.16) / Math.max(0.05, rm)));
@@ -8698,7 +8708,7 @@ const Render = (function () {
     for (const [s, k] of [['L', 2], ['R', 3]]) if (TH[s] === name && TR[s] && TR[s][1] > TR[s][0]) { const ta = tg.attributes.position.array, tn = tg.attributes.normal.array;
       for (let i = TR[s][0]; i < TR[s][1]; i++) { turn(ta, i * 3, A); turn(tn, i * 3, O); } tg.attributes.position.needsUpdate = true; tg.attributes.normal.needsUpdate = true; glow(k); }
     for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).some(e => e[2] === name)) glow(k);
-    kitPanes(v, R, true);
+    kitPanes(v, R, true); return sg;
   }
   // part `name` off: its live ranges copied (its piece's geometry, v.loose[name]), collapsed, its bits and sparks once where it was; what was on it goes
   function kitDetach(v, c, name, x, y, z, h, nOff) {
@@ -12117,8 +12127,7 @@ const Render = (function () {
     const ax = -sunOff[0] / sl * Math.cos(el), ay = -Math.sin(el), az = -sunOff[2] / sl * Math.cos(el);   // (the point opposite the sun)
     m.visible = bow.a > 0.01; m.material.uniforms.uA.value = bow.a * (1 - clamp(wet * 2, 0, 1)) * (1 - sstep(0.4, 0.6, todK));
     m.position.set(camera.position.x + ax * D, camera.position.y + ay * D, camera.position.z + az * D);
-    m.lookAt(camera.position); m.scale.setScalar(D * Math.tan(42 * Math.PI / 180));
-    m.rotateZ(Math.atan2(0, 1));   // (the arc's flat side down: RingGeometry's half from 0 to pi is the upper half)
+    m.lookAt(camera.position); m.scale.setScalar(D * Math.tan(42 * Math.PI / 180));   // (the arc's flat side is down: RingGeometry's half from 0 to pi is the upper half)
   }
 
   // a thunderstorm (the weather Nevihta): now and then lightning, a flash over the world (two or three flickers) and, when it strikes within
@@ -12329,17 +12338,17 @@ const Render = (function () {
   // also for a car carCull brings back into view (the camera cut to it this frame: its lamps not dark for a frame)
   function carGlows(v) {
     const c = v.car, M = c.m, G = v.gq; if (!G || !v.grp.visible) return;
-    const { braking, rainL, wk, sk, x, y, z, nt, rl, gy } = G;
+    const { braking, rainL, wk, sk, x, y, z, nt, rl, gy } = G, E = v.grp.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], x, gy - 0.03, z);
     for (let k = 0; k < 4; k++) {   // (not a hidden car's lamps)
       if (v.lampsOut || (v.lightBroken && v.lightBroken[k])) continue;   // smashed lamp (burnt out: all of them): no glow
       if (v.kit && (k < 2 ? v.kit.noHeadGlow : v.kit.noTailGlow)) continue;   // (a kit vehicle without head / tail lamps)
       _lv.copy(v.lights[k]).applyMatrix4(v.grp.matrixWorld); const cr = v.lCr && v.lCr[k] ? 0.6 : 1;   // (a cracked lens, xLampCrack: less light)
-      if (v.noHead) { if (k === 2 && rainL) { glows.add(_lv.x, _lv.y, _lv.z, 1.5, 1.0, 0.15, 0.08, 0.9); if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.16, 0.08, 0.6 * wk, 0.5, 5.5, c.id * 0.37 + k); } }
+      if (v.noHead) { if (k === 2 && rainL) { glows.add(_lv.x, _lv.y, _lv.z, 1.5, 1.0, 0.15, 0.08, 0.9, R); if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.16, 0.08, 0.6 * wk, 0.5, 5.5, c.id * 0.37 + k); } }
       else if (k < 2) { glows.add(_lv.x, _lv.y, _lv.z, 0.95, 1.0, 0.88, 0.62, 0.17 * rl * cr);
         if (nt) { glows.add(_lv.x, _lv.y, _lv.z, 0.42, 1.0, 0.97, 0.9, 0.85 * nt * cr); glows.add(_lv.x, _lv.y, _lv.z, 2.8, 1.0, 0.86, 0.66, 0.085 * nt * rl * cr); }
         if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.9, 0.72, 0.3 * wk * (0.35 + 0.65 * nt), 0.6, 5, c.id * 0.37 + k); }
-      else { glows.add(_lv.x, _lv.y, _lv.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, (braking ? 0.95 : 0.3 * rl) * cr);
-        if (nt) glows.add(_lv.x, _lv.y, _lv.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * nt * rl * cr);
+      else { glows.add(_lv.x, _lv.y, _lv.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, (braking ? 0.95 : 0.3 * rl) * cr, R);
+        if (nt) glows.add(_lv.x, _lv.y, _lv.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * nt * rl * cr, R);
         if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.16, 0.08, (braking ? 0.75 : 0.36) * wk * (0.5 + 0.5 * nt), 0.55, braking ? 6.5 : 5, c.id * 0.37 + k); }
     }
     if (wk) { const pc = v.pc || (v.pc = colArr(c.color || 0x888888)); streaks.add(x, gy, z, pc[0], pc[1], pc[2], 0.2 * wk * (1 - 0.7 * nt), M.wid * 1.05, M.len * 1.1, c.id * 0.61); }   // (the car itself, a blur of its paint in the water)
@@ -12666,29 +12675,40 @@ const Render = (function () {
   // undoes it (the body's arrays, what it hid, swapped or added), for the garage's repair and wash
   // A dent goes by where the metal is, and a loose part hangs where the dents before it left its hinge: so the order counts too. udRed: when, among
   // the knocks (i: how many before it), each part came loose and the roof sank a step (UD_STREHA), and which end of each side was more battered
-  // by then (kitLoosen's hiR; bits 1, 2); garageState does each at its place. Without it (an older save): all after the last knock, as before
+  // by then (kitLoosen's hiR; bits 1, 2) and which way the part turned (bit 4: noted, bit 8: the negative way; right at kitLoosen's limit the
+  // knocks' rounding turned it the other way in the garage); garageState does each at its place. Without it (an older save): all after the last knock, as before
   const UD_STREHA = '#streha';
   function udRed(v, c, name) {
-    if (!v.car || !v.car.isPlayer || v.gsUndo) return; const cd = c.cd || c.dz || [0, 0, 0, 0];
-    (v.udR || (v.udR = [])).push([(v.udLog || []).length, name, (cd[1] >= cd[0] ? 1 : 0) | (cd[3] >= cd[2] ? 2 : 0)]);
+    if (!v.car || !v.car.isPlayer || v.gsUndo) return;
+    const q = [(v.udLog || []).length, name, udStran(c)]; (v.udR || (v.udR = [])).push(q); return q;
   }
+  function udStran(c) { const cd = c.cd || c.dz || [0, 0, 0, 0]; return (cd[1] >= cd[0] ? 1 : 0) | (cd[3] >= cd[2] ? 2 : 0); }
   const UD_MAX = 96, r3 = (x) => Math.round(x * 1000) / 1000, rA = (x) => Math.max(0.001, r3(x));   // (rA, a knock's force: the lightest touch dents 3.5 cm too (applyDent), never rounded to none)
   function udLog(v, d) {
-    if (!v.car || !v.car.isPlayer || !Number.isFinite(d.lx) || !Number.isFinite(d.lz) || !(d.amt > 0) || d.sc < 0.02) return;   // (d.sc: a graze's dent, xtScrape; the last ones of many: nothing to see)
-    const L = v.udLog || (v.udLog = []), e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc);
+    if (v.car && v.car.isPlayer) udDodaj(v.udLog || (v.udLog = []), v.udR || [], d);
+  }
+  function udDodaj(L, R, d) {   // (knock d onto the list L; R: udRed's, whose places move with it)
+    if (!Number.isFinite(d.lx) || !Number.isFinite(d.lz) || !(d.amt > 0) || d.sc < 0.02) return;   // (d.sc: a graze's dent, xtScrape; the last ones of many: nothing to see)
+    const e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc);
     if (L.length < UD_MAX) { L.push(e); return; }
-    let j = 0; for (let k = 1; k < L.length; k++) if (L[k].amt < L[j].amt) j = k; if (L[j].amt < e.amt) { L.splice(j, 1); L.push(e); for (const q of v.udR || []) if (q[0] > j) q[0]--; }
+    let j = 0; for (let k = 1; k < L.length; k++) if (L[k].amt < L[j].amt) j = k; if (L[j].amt < e.amt) { L.splice(j, 1); L.push(e); for (const q of R) if (q[0] > j) q[0]--; }
   }
   function stanjeOf(c) {
-    const v = views && views.find(w => w.car === c); if (!v) return null;
+    const v = views && views.find(w => w.car === c); if (!v) return null; const [udarci, red] = udZdaj(v, c);
     return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.rep ? v.scrU.value : Core.sstep(0.3, 0.9, c.dmg || 0)) : 0, strgi: v.xtSc ? v.xtSc.a.concat(v.xtSc.x).map(r3) : null,   // (strgi: how much each side, then its stretch, xtScS; scr: from the damage as it stands, as the frame draws it: the last step's knock is in it too)
-      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), red: (v.udR || []).map(q => q.slice()), sledi: v.hitU && v.hitN ? v.hitU.value.slice(0, v.hitN.value).filter(q => q.w > 0).map(q => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]) : null, xOn: !!v.xOn,   // (sledi: the knocks' marks, hitMark)
+      udarci, red, sledi: v.hitU && v.hitN ? v.hitU.value.slice(0, v.hitN.value).filter(q => q.w > 0).map(q => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]) : null, xOn: !!v.xOn,   // (sledi: the knocks' marks, hitMark)
       char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }
-  // (the knocks of the last steps before the finish, not drawn yet: the core's c.dents wait for the next frame; read, not taken)
-  function udCaka(v, c) { const L = []; if (!c.isPlayer || v.rep) return L;
-    for (const d of c.dents || []) if (Number.isFinite(d.lx) && Number.isFinite(d.lz) && d.amt > 0) { const e = { lx: r3(d.lx), lz: r3(d.lz), amt: rA(d.amt) }; if (d.top) e.top = 1; if (d.old) e.old = 1; if (d.sc) e.sc = r3(d.sc); L.push(e); }
-    return L.slice(0, Math.max(0, UD_MAX - (v.udLog || []).length)); }
+  // (the knocks and udRed's list as the next frame leaves them: the last steps' knocks before the finish are not drawn yet, the core's c.dents
+  // wait for it (read, not taken), and what comes loose with them is not either (kitParts, after them): without it a part that goes by its
+  // own zones, not kept (garageState), hung loose in the race and not in the garage)
+  function udZdaj(v, c) {
+    const L = (v.udLog || []).map(d => Object.assign({}, d)), R = (v.udR || []).map(q => q.slice()); if (!c.isPlayer || v.rep) return [L, R];
+    for (const d of c.dents || []) udDodaj(L, R, d);
+    const K = v.parts && v.kit, U = K && v.body.geometry.userData.ranges, PT = K && Core.partsOf(c.m);
+    for (const name in U || {}) if (name !== 'body' && !K.dead[name] && !K.ajar[name] && PT[name] && kitRahel(v, c, name, PT[name])) R.push([L.length, name, udStran(c)]);
+    return [L, R];
+  }
   function garageUndoRec(v) {   // (what garageState changes, kept once to undo it)
     const geos = new Map(), vis = [], mats = [], kids = new Set();
     v.grp.traverse(o => { kids.add(o); vis.push([o, o.visible]); if (o.isMesh) mats.push([o, o.material]);
@@ -12732,7 +12752,7 @@ const Render = (function () {
       if (Array.isArray(s.red) && M.aero) { c.aeroK0 = M.aero; c.wings = { z: [0, 0, 0, 0] }; }   // (a part that carries downforce goes by its own zones, Core.partDz, not kept: loose as the order says, not by the car's)
       const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
         if (n === UD_STREHA) { if (!XT_MIN.has(M.id) && c.roofDmg >= (v.roofStep + 1) * ROOF_RS - 1e-9 && v.roofStep < 1 / ROOF_RS - 1e-6) { v.roofStep++; crumpleRoof(v, ROOF_RS); } }
-        else if (v.kit && rn[n] && !v.kit.ajar[n]) { c.cd = [b & 1 ? 0 : 1, b & 1 ? 1 : 0, b & 2 ? 0 : 1, b & 2 ? 1 : 0]; kitLoosen(v, c, n); c.cd = cd; } } };
+        else if (v.kit && rn[n] && !v.kit.ajar[n]) { c.cd = [b & 1 ? 0 : 1, b & 1 ? 1 : 0, b & 2 ? 0 : 1, b & 2 ? 1 : 0]; kitLoosen(v, c, n, null, b & 4 ? (b & 8 ? -1 : 1) : 0); c.cd = cd; } } };
       (Array.isArray(s.udarci) ? s.udarci : []).forEach((d, i) => { doRed(i); if (!d || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); });
       doRed(Infinity);
       if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR);   // (the Kolibri's default body: its knocks into the roof drawn, as the race's frame does after them)

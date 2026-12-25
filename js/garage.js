@@ -25,11 +25,14 @@
   const CAT_IDS = Core.CATS.map(c => c.id), catIx = (M) => { const i = CAT_IDS.indexOf(M.cat); return i < 0 ? CAT_IDS.length : i; };
   const ORDER = MODELS.filter(M => !M.retired).sort((A, B) => (PRICE[A.id] || 0) - (PRICE[B.id] || 0) || catIx(A) - catIx(B) || (A.id < B.id ? -1 : A.id > B.id ? 1 : 0)).map(M => M.id);
   const model = (id) => MODELS.find(m => m.id === id);
-  // »Kamioni«: the category tovornjaki (titan, kamen, cisterna, zrcalni) and three more by id (user 15. 12. 2026, decision 12: 7 vehicles,
+  // »Kamioni«: the category tovornjaki (titan, kamen, cisterna, zrcalni) and six more by id (user 15. 12. 2026, decision 12; the later monster trucks as GOLJAT: 10 vehicles,
   // GOZDAR and SUPERKOMBI stay under »Avti«); all the rest under »Avti«; change only here
-  const KAMIONI = ['tovornjaki'], KAMIONI_ID = ['goljat', 'tur', 'truck'];
+  const KAMIONI = ['tovornjaki'], KAMIONI_ID = ['goljat', 'mamut', 'nosorogmt', 'slonmt', 'tur', 'truck'];
   const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); };
-  const row = () => ORDER;   // the cars « » step through: only that half
+  // the cars « » step through: only the shown car's own half (25. 12. 2026, the button with the car and the truck, #g-vrsta: »Osebna
+  // vozila«, »Velika vozila«); a new vehicle of the category tovornjaki is among the large ones by itself
+  const ROWS = [ORDER.filter(id => !isTruck(id)), ORDER.filter(isTruck)], half = (id) => (isTruck(id) ? 1 : 0), row = (id) => ROWS[half(id)];
+  const lastOf = (a) => ROWS.map((R, h) => (Array.isArray(a) && R.includes(a[h]) ? a[h] : ''));   // (the car shown last in each half)
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile: every car's own, so that a new car or a new order changes nobody's (only a car not
   // written here gets one by its place in the order; tests/garaza-barve.test.js); the older cars' are those they had by their place
@@ -110,8 +113,9 @@
     .concat(el === 'gume' ? Object.keys(REL_GUME).filter(e => EL[e] && (REL_GUME[e].includes((model(id || S.car) || {}).id) ? shows(e, id) : owned(e, id) && !place(e, id))) : []);   // (a part it has with no place for it: to change it or take it off)
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
-  // (an option's price: the drawer's own, else the shop's, GarageShop.price: the tyres on the regal on offer, 20 % off)
-  const price = (el, t, j) => D4P[el + ':' + t + ',' + j] || GarageShop.price(el, t, j);
+  // (an option's price for a car (none: the one on the table): the drawer's own, else the shop's, GarageShop.price: every part dearer on a
+  // dear car (the upgrades' B665, the looks and the drawers' own B718: GarageShop.forCar), the tyres on the regal on offer, 20 % off)
+  const price = (el, t, j, id) => { const d = D4P[el + ':' + t + ',' + j]; return d ? GarageShop.forCar(d, id || S.car) : GarageShop.price(el, t, j, id || S.car); };
 
   /* ---------------- the state: money, the cars (bought or not), each car's parts, wear and colour ---------------- */
   // Two kinds of profile. The real one (mode 'game', the default: odlocitve denarnica-mockup 1) is the career's (tdgp-career, js/game.js):
@@ -136,10 +140,10 @@
   // (the veteran's test money (the user's wish 9. 11. 2026, to test with: any car can be bought): the dearest car, every part for it (all 16
   // options of each element the shop sells, js/data/deli.js) and its paint, up to the next 100.000 (2.100.000 with the cars and parts of
   // 9. 11. 2026); a veteran saved before it (no vm) gets it once when opened again, one saved since keeps what it has left)
-  const VET_V = 2;
+  const VET_V = 3;   // (3: B718, the looks dearer on the dearest car)
   function vetMoney() { const top = ORDER.reduce((a, id) => (PRICE[id] || 0) > (PRICE[a] || 0) ? id : a, ORDER[0]);
     let s = (PRICE[top] || 0) + paintPrice(top);
-    for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j); }));
+    for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j, top); }));
     return Math.ceil(s / 100000) * 100000; }
   // the race's damage for the look alone (the game's tdgp-skoda, js/game.js skodaVid: every car the player ended a race in, bought or
   // not): the mockup's profiles show it on any car, the real one on a car not bought (its own cars: the career's record); Popravi and
@@ -199,7 +203,7 @@
   // (EL's own keys only: a broken save's '__proto__' would become the parts' prototype and stop the garage, B432)
   const fromDeli = (deli) => { const o = {}; for (const el in deli || {}) { const n = deli[el]; if (Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16) o[el] = [Math.floor((n - 1) / 4), (n - 1) % 4]; } return o; };
   // the page's own (the language, the guide seen, the track's flag, the mockup's row shown) from what was saved
-  const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; return d; };
+  const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; d.last = lastOf(s.last); return d; };
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { s = null; }
     // the real profile: a new player's, an older garage's (the mockup's only before: g unset), or chosen
@@ -217,8 +221,8 @@
   }
   // (saved with each car's parts as the game's contract has them: deli; the real profile's in the career, apex-garage only the page's own)
   function save() { try {
-    vidOut();
-    if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag })); return; }
+    vidOut(); S.last = lastOf(S.last); S.last[half(S.car)] = S.car;
+    if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag, last: S.last })); return; }
     const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; delete c.skoda; if (c.kar) { c.cond = c.kar.cond; if (c.kar.wreck) c.wreck = c.kar.wreck; else delete c.wreck; delete c.kar; } cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
 
   /* ---------------- the real profile: the career's (its coins, cars, upgrade levels) ---------------- */
@@ -236,12 +240,12 @@
     for (const k in U) if (heirId(k) === id && U[k] && typeof U[k] === 'object') for (const u in L) { const v = U[k][u]; if (Number.isInteger(v) && v > L[u] && v <= 3) L[u] = v; }
     return L; }
   // the parts of a level the game set (bought in its upgrade screen): that upgrade's parts (the power: the filter, the chip, the turbo, the
-  // exhaust; the grip: the kit and the wing; the braking: the brakes; the tyres) replaced by a set that gives the level, the rest kept
-  const LEVEL_SET = { motor: [{}, { cip: 'Chip' }, { cip: 'Chip', turbo: 'Sport turbo' }, { cip: 'Chip', turbo: 'Turbo kit' }],   // (8, 16, 25 % of power)
-    aero: [{}, { aero: 'Street' }, { aero: 'Sport' }, { aero: 'Race' }], zavore: [{}, { zavore: 'Sport pads' }, { zavore: 'Racing discs' }, { zavore: 'Ceramic' }],
-    gume: [{}, { gume: 'Premium Summer' }, { gume: 'Street Semi-slick' }, { gume: 'Track Slick' }] };
-  function levelParts(parts, k, n) { const o = {}; for (const el in parts) if (!EL[el] || EL[el].k !== k) o[el] = parts[el];
-    const set = LEVEL_SET[k][n] || {}; for (const el in set) { const v = findOpt(el, set[el]); if (v) o[el] = v; } return o; }
+  // exhaust; the grip: the kit and the wing; the braking: the brakes; the tyres) replaced by those of GarageShop.levelSet, never worth more
+  // than was paid; the rest kept (a part given in exchange is no longer the car's)
+  function levelParts(k, id, u, n) { const on = {}, o = {}, from = levels(k.parts)[u]; for (const el in k.parts) (EL[el] && EL[el].k === u ? on : o)[el] = k.parts[el];
+    if (n > 0) { const q = GarageShop.levelSet(u, from, n, id, on, (el, t, j) => haveIt(k, el, [t, j])); Object.assign(o, q.parts);
+      for (const [el, v] of q.out) if (k.have[el]) { k.have[el] = k.have[el].filter(x => x !== optN(v)); if (!k.have[el].length) delete k.have[el]; } }
+    k.parts = o; haveFitted(k); }
   // the real profile from the career: its coins, the cars it has (a retired model's: its heir), each car's parts, colour and wear (the
   // garage's, kept in the career) with the game's levels: a level the game set (its upgrade screen) the parts of it
   function fromCareer() {
@@ -251,8 +255,8 @@
     const sk = c.skoda && typeof c.skoda === 'object' ? c.skoda : {};   // (the damage of the car's last races, for the garage to show: docs/garaza-detajl.md)
     for (const id of ORDER) { const k = d.cars[id] = carNew(id, has.has(id)); if (gc[id] && typeof gc[id] === 'object') carFrom(k, gc[id]); else if (k.own) k.color = S0color();
       if (k.own && skodaIz(sk[id])) k.skoda = skodaIz(sk[id]);
-      if (!k.own) continue; const want = careerUpg(c, id);
-      for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) k.parts = levelParts(k.parts, u, want[u]); }
+      if (!k.own) continue; haveFitted(k); const want = careerUpg(c, id);
+      for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) levelParts(k, id, u, want[u]); }
     if (ORDER.includes(heirId(g.car))) d.car = heirId(g.car);
     d.rent = rentFrom(c.rent, d); for (const id of ORDER) haveFitted(d.cars[id]);
     return vidIn(d, false);
@@ -434,14 +438,15 @@
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
     const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
     // (a button's picture missing: drawn even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
-    const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];
+    const at = (d) => R[(i + d + 2 * R.length) % R.length];
     // (a missing button picture: first in the queue, drawn in steps from the next frame on (24. 12.: no car built whole at a tap); at
     // once only behind the loading sign and in the tests' own clock)
     for (const [b, id] of [['g-prev', pv], ['g-next', nx]]) if (!thumbOf(id, S.cars[id].color)) { if (!G.ready || (!hold && $('g-load').classList.contains('done')) || G.swapping || (G.busy && $(b).querySelector('.th img'))) queueThumbs([id], true); else try { drawThumb(id, S.cars[id].color); } catch (e) { console.error(e); queueThumbs([id], true); } }
-    for (const [el, id] of [[$('g-prev'), pv], [$('g-next'), nx]]) { const k = S.cars[id], t = thumbOf(id, k.color), th = el.querySelector('.th'), was = th.firstElementChild;
-      if (!t) th.innerHTML = ''; else if (!was || was.getAttribute('src') !== t) th.innerHTML = '<img alt="" src="' + t + '">';   // (the same picture: not set again)
+    for (const [el, id] of [[$('g-prev'), pv], [$('g-next'), nx]]) { const th = el.querySelector('.th'), im = picOf(id);
+      if (th.firstElementChild !== im) th.replaceChildren(nx === pv && el.id === 'g-next' ? im.cloneNode() : im);   // (a picture already loaded is put in, the same one not again)
       el.querySelector('.nm').textContent = model(id).name;
       el.setAttribute('aria-label', (el.id === 'g-prev' ? tr('Prejšnji avto') : tr('Naslednji avto')) + ': ' + model(id).name); }
+    for (const b of $('g-vrsta').children) b.setAttribute('aria-pressed', b.dataset.act === (isTruck(S.car) ? 'velika' : 'osebna') ? 'true' : 'false');
     near = new Set([S.car, pv, nx, at(2), at(-2)]);   // (P864: the cars whose pictures are wanted now; those queued for cars tapped past: dropped)
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
     if (G.ahead) G.ahead((back ? [pv, nx] : [nx, pv]).filter(id => id !== S.car).map(spec));   // (built beforehand: there at the next tap)
@@ -463,6 +468,15 @@
   const thumbOf = (id, col) => { const t = thumbs[id]; return t && t.sig === tsig(id) ? t[col] : null; };
   const keepThumb = (id, col, sg, u) => { let t = thumbs[id]; if (!t || t.sig !== sg) t = thumbs[id] = { sig: sg }; t[col] = u; };
   const thumbArg = (id, col) => { const k = S.cars[id]; return [{ M: model(id), color: COLORS[col][0], stripe: stripeOf(k), upg: levels(k.parts) }, 160, 72, { back: 0.5 }]; };
+  // (25. 12. 2026: a button never without a picture: until the car's own (its colour, stripe, upgrades) is drawn and loaded, the ready-made
+  // one in its factory colour, assets/garaza/avti/<id>.webp (tools/garaza-slike.mjs, the same drawing). All loaded at the start and held;
+  // the held <img> itself goes into the button: a new one, even of a picture known already, would be empty for a frame)
+  const pics = {}, owns = {};
+  const newPic = (u) => { const im = new Image(); im.alt = ''; im.decoding = 'sync'; im.src = u; return im; };
+  const pic = (id) => pics[id] || (pics[id] = newPic('assets/garaza/avti/' + id + '.webp'));
+  function picOf(id) { const t = thumbOf(id, S.cars[id].color); if (!t) return pic(id);
+    let o = owns[id]; if (!o || o.t !== t) { const im = newPic(t); o = owns[id] = { t, im }; if (!im.complete) im.onload = () => { if (owns[id] === o && near && near.has(id)) head(); }; }
+    return o.im.complete || !pic(id).naturalWidth ? o.im : pic(id); }
   function drawThumb(id, col) { keepThumb(id, col, tsig(id), G.thumb(...thumbArg(id, col))); }
   // (first: the buttons' pictures, at the queue's head (drawn over a show too, q[2]); the others after them, when no show plays)
   function queueThumbs(ids, first) {
@@ -563,23 +577,23 @@
         const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v));
         const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j);
         return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](st ? 0 : t, st ? 0 : j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : L2(opt(el, t, j)[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(q[2])) + '</i></div></button>'; }).join('') + '</div>';
+          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(price(el, v[0], v[1]))) + '</i></div></button>'; }).join('') + '</div>';
       if (m.stk) { ok = !cur; can = !!cur; buy = ok ? tr('NAMEŠČENO ✓') : tr('NAMESTI'); }
       else { const [st, sj] = m.sel, fitSel = !!cur && cur[0] === st && cur[1] === sj, mineSel = haveIt(c, el, [st, sj]);
         ok = fitSel; can = !fitSel; buy = fitSel ? tr('NAMEŠČENO ✓') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
-        if (!fitSel && !mineSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money)); }
+        if (!fitSel && mineSel) note = tr('že kupljeno'); else if (!fitSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money)); }
     } else {
       const E = EL[el], t = m.tab;
       html += '<div class="g-mt">' + E.c.map((q, i) => '<button class="' + (i === t ? 'sel' : '') + '" data-tab="' + i + '"><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div>';
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + E.c[t][1].map((o, j) => {
         const fit = !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
-        const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), promo = pr !== o[1], mine = !fit && haveIt(c, el, [t, j]);
+        const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), was = GarageShop.full(el, t, j, S.car), promo = pr !== was, mine = !fit && haveIt(c, el, [t, j]);
         return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(o[1]) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
+          (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       const [st, sj] = m.sel, fitSel = !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
       const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
       ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
-      if (!fitSel && !lockSel && !mineSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
+      if (!fitSel && !lockSel && mineSel) note = isStock(el, [st, sj]) ? '' : tr('že kupljeno'); else if (!fitSel && !lockSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
       if (el === 'nalepke') {   // (the stripes' colour and the car's number: out of the paint's menu (gone with N13) into the decals' drawer, free, at once; the user's decision 15. 12., N14)
         const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;
         html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo)
@@ -710,6 +724,8 @@
   function carAgain() { if (G.cur && G.cur.M.id === S.car) G.reshow(spec(S.car)); else G.swap(spec(S.car)); }   // (queued: not over a show that plays)
   let back = false;   // (the way the cars were leafed last)
   function step(d) { back = d < 0; const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
+  // (the button with the car and the truck: the other half's car shown last, at first its first)
+  function vrsta(h) { if (h === half(S.car)) return; back = false; S.last = lastOf(S.last); S.last[half(S.car)] = S.car; pickCar(lastOf(S.last)[h] || ROWS[h][0]); }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
@@ -824,6 +840,8 @@
       case 'popravi': popravi(); break;
       case 'locked': toast(tr('{0} je na voljo v polni igri.', M().name)); break;
       case 'go': { const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
+      case 'osebna': vrsta(0); break;
+      case 'velika': vrsta(1); break;
       case 'under': closeMenu(); G.below(!G.under); break;
       case 'back': if (G.under) { closeMenu(); G.below(false); return true; }   // (from below first back to the garage, the garage closed only by the next one)
         if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
@@ -887,8 +905,7 @@
     window.addEventListener('popstate', () => { if (!EMB) G.below(false); });
     G.onTap = onTap;
     G.onHud = (k, d) => {
-      if (k === 'under') { const b = $('g-pod'); b.classList.toggle('on', !!d); b.setAttribute('aria-pressed', d ? 'true' : 'false');
-        if (!EMB) { const h = history.state && history.state.under; if (d && !h) history.pushState({ under: 1 }, ''); else if (!d && h) history.back(); } return; }   // (the page on its own: the phone's Back leaves the view, not the page)
+      if (k === 'under') { if (!EMB) { const h = history.state && history.state.under; if (d && !h) history.pushState({ under: 1 }, ''); else if (!d && h) history.back(); } return; }   // (the page on its own: the phone's Back leaves the view, not the page)
       if (k === 'busy') { $('g-stage').classList.toggle('busy', !!d); B = null; stepsOff(!d); cancelAnimationFrame(barRaf); barRaf = 0; if (d) { barZero(); if (pp && !pp.armed && !pp.tap) ppOff(); } else { if (pp) pp.tap = false; ppShow(); lampsStock(); } return; }
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }
@@ -1179,14 +1196,14 @@
     bind(); markMode();
     yield* G.initG($('g-gl')); stUp = true; resize();
     yield 1; G.show(spec(S.car));
-    yield 1; setLang();
+    yield 1; setLang(); for (const id of ORDER) pic(id);   // (the neighbours' ready-made pictures first, then all the others)
     yield 1; built = true;
     { const e = document.querySelector('script[src^="js/garage3d.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), v = $('g-ver'); if (v && m) { v.textContent = m[1]; v.hidden = false; } }   // (the stamp, only on a published page)
     if (EMB) {   // (built in the background: one picture drawn (its shaders and textures made), then still till the game shows it)
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
       get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

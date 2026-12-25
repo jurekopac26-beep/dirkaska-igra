@@ -142,9 +142,9 @@ Naslednji je kos 2 (kompleti rastja po podnebju), nato 3 in 4. Za naprej:
 
 ### G · Quezaltepeque, Salvador (6. 12. 2026)
 
-jure.kopac26, PR #1582; koda je na `main`, **odtenek je izklopljen** (`quezaltepeque` v `CAKA`, stanje 25. 12.). Vzorec dirkališča na skupnem graditelju (`js/world-rbring.js`: množilnik na materialu tal). Podrobnosti: `docs/proge/quezaltepeque.md`.
+jure.kopac26, PR #1582; koda je na `main`, **odtenek je vklopljen** od 25. 12. 2026 (seznam `CAKA` je prazen). Vzorec dirkališča na skupnem graditelju (`js/world-rbring.js`: množilnik na materialu tal). Podrobnosti: `docs/proge/quezaltepeque.md`.
 
 - **Meritev** (pas 8–60 m, 65 odsekov): trava 50,6 %, drevesa 42,4 %, pozidano 4,5 %, grmovje 2,2 %; trava in pozidano se z `def.lc` ujemata (0,95 in 0,94), drevesa ne (0,36; v igri 7,4 % dreves, 39,5 % grmičevja).
 - **Odtenek (izbira A, 8. 12. 2026, brez stikala):** tal ×1,113 / 0,967 / 1,293 (`QZ_TLA`) in listja ×1,045 / 0,979 / 1,355 (vrednost s 6. 12.); lava in tla ob hišah izvzeta.
 - **Možnost B** (drevesa po višini krošenj) ni izbrana; 9. 12. odstranjena.
-- **Odprto:** »ok« na slike (`docs/vprasanja.md`, `realizem-g-quezaltepeque-ok`); nato vklop v svojem PR (ven iz `CAKA`, referenca sveta).
+- **Potrjeno** 25. 12. 2026 na slikah (`docs/vprasanja.md`, `realizem-g-quezaltepeque-ok`).

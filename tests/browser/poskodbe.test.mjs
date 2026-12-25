@@ -26,6 +26,8 @@ try {
     const rv = R.cars.filter(c => c !== P).slice(0, 20), sx = -fz, sz = fx;
     rv.forEach((c, i) => { const f = 10 + 6 * (i >> 2), l = ((i & 3) - 1.5) * 3; c.place(P.x + fx * f + sx * l, P.z + fz * f + sz * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
     for (let i = 0; i < 30; i++) { g.sim(1, true); for (const c of R.cars) { c.vx = 0; c.vz = 0; } }
+    // (no sim step follows: a car caught in a gear change here would stay in it and spit exhaust flames, which call Math.random, in every frame)
+    for (const c of R.cars) c.shiftT = 0;
     o.ys = rv.slice(0, 20).map(c => +(c.y - P.y).toFixed(2)).join(',');
     // (section 2's car must be fresh: placed at the player's height on Spa's slope the rivals slide a little during the 30 steps and some touch,
     // which ones from run to run, and a touch's cd on its front corner, 0.03 or more, cracks or breaks the lamp before the knocks: so the last
