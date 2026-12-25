@@ -50,6 +50,33 @@ Tri izbire uporabnika s kartic (stran Odločitve) in popis po 200 m (issue #1627
 
 **Ostane** (rabi skupno kodo `js/world-gore.js` ali novo izbiro videza, zato samo zapisano): gozd na strmini levo pri 400–470 m; višine dreves po odsekih iz karte krošenj; breg levo pri 800–965 m in desno pri 400–600 m; barva in gostota svetlo sivih skal (nimajo vira); globina reke; profil v meniju. **Neznano** (v virih ni): širina ceste, jarki in kolesnice, vrste dreves, vkop ob cesti, vzrok golega pobočja.
 
+## Druga faza: gozd na strmini (23. 12. 2026, `js/world-tapini.js`, `strmina()`)
+
+Proga prevožena s kamero `chase` pri 20, 100, 200, …, 900 in 950 m ter primerjana s popisom (issue #1627), OSM in višinami.
+
+- **Narejeno**: skupni graditelj ne sadi dreves, kjer je naklon tal nad 1,2 (50°), zato so strma mesta z gozdom po ESA WorldCover stala kot goli zeleni bregovi (popis: 0–200 m levo, 400–470 m levo, 800–965 m desno; karta krošenj tam kaže sklenjen gozd, pri 400–470 m mediana 21 m). Zdaj tam stojijo ista drevesa (vrste, višine 10–26 m, odmik od ceste z `nearK`, nobena krošnja nad cesto), samo na tleh, ki jih graditelj izpusti, do 60 m od ceste, gostota 0,7 graditeljeve: 509 dreves. Napol zaraščeno pobočje 472–560 m ostane brez njih (kartica »pobočje« 3). Brez trkov, v obstoječih kosih pokrajine.
+- **Meritev v igri** (levo, 8–60 m od osi, mreža 4 m): pri 400–470 m je 98 % točk gozd po WorldCover, 58 % jih ima naklon nad 1,2 (34 % nad 2,4: vkop, ker je zglajena cesta tam ~25 m pod modelom); pri 0–200 m 42 %, desno pri 800–965 m 43 %.
+- **Nespremenjeno**: `js/tracks/tapini.js` (os, širina, rob trka, grbine, medalje), fizika in skupne datoteke; `tests/tapini.test.js` 5 od 5.
+- **Obremenitev** (`PERF_ONLY=tapini node tests/browser/perf.test.mjs`): klici risanja 121 (največ 140) prej in potem; oglišča 584 → 731 tisoč na sličico (največ 663 → 826 tisoč). Meja 300 / 900 tisoč drži; primerjava v `tests/golden/perf.json` (609 tisoč) je stara in rdeča do ponovitve goldna.
+- **Oglišča na telefonu** (23. 12. 2026, po pregledu na telefonu): izmerjeno na startu in na vsakih 200 m, stoječ avto, 844×390, nizka kakovost. Vzrok: drevesa na strminah in podrast so bili zliti v kose pokrajine, zato so se v celoti risali še enkrat za senco in niso imeli lahke oblike za daleč. Na startu podnevi: osnova 527 tisoč, podrast +136 tisoč, drevesa na strminah +163 tisoč. Zdaj so drevesa na strminah instancirana kot druga drevesa graditelja (daleč lahka oblika, senca iz grobe kopije), podrast je v svojih kosih po 65 m, na nizki kakovosti brez sence in dlje kot 100 m od kamere se ne riše. Start 826 → 598 tisoč podnevi in 812 → 586 tisoč ponoči; največ na progi 847 → 631 tisoč; klici risanja največ 140 → 155. Test obremenitve je spet zelen (največ 598 tisoč, referenca 609 tisoč). Na višjih kakovostih je videz enak; na nizki so sence gozda nekoliko redkejše. Spremenjena je samo `js/world-tapini.js`.
+- **Ocena odsekov po tej fazi**: 0–200 m 4, 200–400 m 4, 400–600 m 4 (levo pri 400–470 m gozd stoji; desni breg še ne sledi modelu), 600–800 m 4, 800–965 m 3 (levi breg).
+
+**Vprašanji za uporabnika** (odgovorjeni 23. 12. 2026: senca **A**, ostane; skale **A**, narejeno v tretji fazi; slike zdaj/potem: veja `slike/tapini-faza-2`, `docs/kanali/slike/partyslo/tapini-faza-2-pari.webp`):
+
+1. **Senca gozda na cesti** (20 m in 400–470 m; drevesa na strmini zasenčijo cesto): **A** ostane, kot na cesti skozi gozd (priporočam) · B drevesa na strmini šele od 15 m od ceste, cesta svetlejša.
+2. **Svetlo sive skale ob cesti** (nimajo vira; koda je skupna, `js/world-gore.js`, zato ni spremenjeno): **A** temnejše in mahovnate (priporočam) · B ostanejo · C redkejše.
+
+**Ostane v skupni kodi** (samo opisano): breg levo pri 800–965 m in desno pri 400–600 m (`js/world-gore.js`, brežina ob cesti); višine dreves po odsekih (graditelj ima eno območje `h` za vso progo; po karti krošenj mediana ~20 m na začetku, naprej 10–16 m); globina reke (`js/world-vrsic.js`); višinski profil v meniju (`js/routes.js`, še po starih višinah). Neznano ostane kot zgoraj.
+
+## Tretja faza: temne, mahovnate skale (23. 12. 2026, kartica `tapini-skale` 1)
+
+- **Narejeno**: skale ob cesti so temno sive (štirje odtenki), ploskve, obrnjene navzgor, pokriva mah, na bokih je v zaplatah. Barve kamna in mahu so **ocena** (brez vira). Skale zapore na dan dirke (`js/world-tapini-dan.js`) so ločene in ostanejo.
+- **Skupna koda** (`js/world-gore.js`): `rocks` v slogu proge je `true` kot doslej ali `{ cols: [štiri barve kamna], moss: barva mahu }`; `mossOn()` spremeni samo barve že narisanih točk in ne porabi naključnega zaporedja. Stikalo ima samo Tapini.
+- **Senca gozda na cesti** ostane (kartica `tapini-senca` 1).
+- **Dokaz** (svet v brskalniku, pred in po, zgoščena vrednost vsakega polja, ob kontroli stara koda proti stari): pri Tapini so rob trka (`bl`, `br`) in vsa druga polja proge enaka (26 od 26), položaji in normale enaki (494.712 oglišč; razlika samo pri premičnem predmetu, tudi v kontroli); razlikujejo se samo barve v 14 kosih scene. Na `cusco`, `ghoufi`, `isuna`, `koli`, `krasnahorka`, `longyearbyen`, `mountbuller` in `ujarras` so polja proge enaka, razlike sveta samo pri predmetih, ki se med dirko premikajo. `cusco` niha med dvema stanjema (826.088 in 870.109 oglišč) že s staro kodo.
+- **Obremenitev** (`PERF_ONLY=tapini node tests/browser/perf.test.mjs`): 139 klicev (največ 155), 513 tisoč oglišč (največ 598 tisoč).
+- **Golden ni pognan**; po združitvi sta potrebna `world` in `perf` za `tapini`. Slike: veja `slike/tapini-faza-3`, `docs/kanali/slike/partyslo/tapini-faza-3-pari.webp`.
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).

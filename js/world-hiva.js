@@ -4,7 +4,8 @@
    World's shared corridor helpers (World.api: nrPrep's terrain from the track's dem and land cover) and the scenery data of js/data/hiva.js
    (OpenStreetMap, Copernicus DEM, ESA WorldCover, Meta / WRI canopy).
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the flat-roofed houses of the oasis
-   town in mud-brick and loess plaster in their OSM footprints (none where OSM has none), the poplars,
+   town in mud-brick and loess plaster raised in their OSM outlines and heights, their windows and carved doors
+   instanced (none where OSM has none), the poplars,
    the mulberries and the elms, the low concrete barriers of the streets, and the landmark: the mud-brick walls of the old town with their
    round towers and battlements, the gates, and over them the two minarets (the short wide one in green and blue tiles and the tall slender
    one): the model of assets/landmarks/hiva.glb when it is there (made in Blender by tools/znamenitost/, World.znamenitost; HAS_GLB below),
@@ -32,8 +33,8 @@
     const g = new GB(), R = rng(1850 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.5, 0.44, 0.36];
     if (kind === 0) {
-      cyl(g, 0, -0.02, 0, 0.022, 0.2, 4, bark, null, 0.018);
-      ico(g, 0, 0.58, 0, 0.13, 0.46, [0.3, 0.42, 0.2], R, 0.18);
+      cyl(g, 0, -0.02, 0, 0.022, 0.34, 4, bark, null, 0.018);   // (the trunk well into the crown, whose foot is uneven)
+      ico(g, 0, 0.58, 0, 0.09, 0.46 / 0.09, [0.35, 0.48, 0.23], R, 0.18);   // (ico's sy is a share of the radius: the crown reaches from 0.12 to 1.04)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
       ico(g, 0, 0.64, 0, 0.42, 0.72, [0.32, 0.42, 0.2], R, 0.22);
@@ -147,20 +148,36 @@
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naStranski = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };
     if (SC) { for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; }
+    // the surface by OpenStreetMap (API.hvSurf, js/world-realizem15-hiva.js): 0 asphalt, 1 paving stones, 2 unpaved; no lines along the last two.
+    // For the look only: the grip and the shape of the road stay as they were
+    const surf = (i) => (API.hvSurf ? API.hvSurf(wrapI(i) * ds) : 0), pMat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), sMat = [aMat, pMat, gMat], sTile = [tileL, 5, 14];
+    if (CL) for (let i = 0; i < N; i++) if (surf(i)) CL[i] = 0;
+    out.wearBare = (s) => !!surf(Math.round(s / ds));   // (no asphalt patches or sealed cracks on the paving stones and the unpaved stretch: js/world.js, roadWear)
+    const shadeS = (k, i, o, w) => {
+      if (!k) return shade(i, o, w);
+      const q = Pt(i, o, 0), e = Math.abs(o) / w;
+      if (k === 1) { const v = 0.8 + crH(Math.floor(i / 6), Math.round(o), 41) * 0.05 + (P.n4(q[0], q[2]) - 0.5) * 0.1 - 0.06 * sstep(0.8, 1, e); return [v, v * 0.98, v * 0.95]; }
+      const v = 0.8 + (P.n3(q[0], q[2]) - 0.5) * 0.16 - 0.1 * Math.exp(-((e - 0.45) * (e - 0.45)) / 0.02); return [v * 0.98, v * 0.88, v * 0.74];   // (two wheel tracks trodden into the earth)
+    };
+    API.hvClash = (x, z, m) => naStranski(x, z, m) || nearLandmark(x, z, m);   // (for hvDraw: the side roads, the city wall, the gates)
+    API.hvVerge = (n) => T.hy[n.i] + vergeAt(n.i, n.lat < 0 ? -1 : 1, Math.abs(n.lat));   // (the verge's height at a place as nrNear gives it: the footways over it)
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pl = -1, pc = 0;
+      const grs = [null, null, null], gl = new RB(); let pr = -1, pl = -1, pc = 0, ps = -1;
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
-        const i = ii % N, w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = ii * ds / tileL;
-        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
+        const i = ii % N, w = T.wAt(i), k = ii === c0 + RC || ii === N ? ps : surf(i), offs = k === 2 ? [-w, -w * 0.72, -w * 0.45, -w * 0.18, w * 0.18, w * 0.45, w * 0.72, w] : [-w, -w / 2, 0, w / 2, w];
+        const row = (s, of) => { const gr = grs[s] || (grs[s] = new RB(true)); return gr.row(of.map(o => Pt(i, o, 0.02)), of.map(o => shadeS(s, i, o, w)), of.map(o => [(o + w) / sTile[s], ii * ds / sTile[s]])); };
+        if (ps >= 0) { const n = ps === 2 ? 7 : 4, of = ps === k ? offs : ps === 2 ? [-w, -w * 0.72, -w * 0.45, -w * 0.18, w * 0.18, w * 0.45, w * 0.72, w] : [-w, -w / 2, 0, w / 2, w], r = row(ps, of); grs[ps].link(pr, r, 0, n); pr = r; }
+        if (ps !== k) pr = row(k, offs);   // (where the surface changes the row is laid twice)
+        ps = k;
         const cl = CL ? CL[i] : 0;
         if (cl) { const l = gl.row([Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034)], [wx, wx]); if (pl >= 0 && pc) gl.link(pl, l, 0, 1); pl = l; } pc = cl;   // (the centre line, on the rows it runs over)
       }
       for (const si of [0, 1]) for (const run of tek(si, 2, c0, Math.min(c0 + RC, N))) {   // (the edge lines, open at the side roads' mouths)
-        let p = -1;
-        for (const f of run) { const w = wF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [wx, wx]); if (p >= 0) gl.link(p, l, 0, 1); p = l; }
+        let p = -1, pf = 0;
+        for (const f of run) { const w = wF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [wx, wx]); if (p >= 0 && !surf(Math.floor((f + pf) / 2))) gl.link(p, l, 0, 1); p = l; pf = f; }
       }
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
-      addM(gr, aMat); addM(gl, lMat);
+      grs.forEach((gr, k) => { if (gr) addM(gr, sMat[k]); }); addM(gl, lMat);
     }
     {   // the chequered line: the start and the finish of each lap
       const gq = new GB(true), HYp = (p) => T.hy[p[3]];
@@ -183,11 +200,23 @@
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
+    // On the inside of a bend tighter than the barrier's distance its line folds back over itself in a loop (~216, ~542 and ~2778 m, right):
+    // the stations of the loop are left out, so the drawn barrier goes straight on where the line crosses itself. The invisible barrier is
+    // the nearest station's (Core), so it never ran along the loop
+    const zanka = [new Uint8Array(N), new Uint8Array(N)];
+    for (const si of [0, 1]) {
+      const sd = si ? 1 : -1, q = (i) => { const p = Pt(((i % N) + N) % N, sd * (barF(i, sd) + 0.1), 0); return [p[0], p[2]]; }, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      for (let i = 0; i < N; i++) {
+        const a = q(i), b = q(i + 1);
+        for (let j = i + 20; j > i + 1; j--) { const c = q(j), d = q(j + 1); if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) { for (let k = i + 1; k <= j; k++) zanka[si][k % N] = 1; i = j; break; } }
+      }
+    }
     for (let c0 = 0; c0 < N; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (open at the side roads' mouths)
         let prev = -1, pk = -1;
         for (const f of run) {
+          if (zanka[side > 0 ? 1 : 0][((Math.floor(f) % N) + N) % N]) continue;
           const k = kindAt(((Math.floor(f) % N) + N) % N);
           if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 3); prev = -1; }
           const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
@@ -276,26 +305,98 @@
       if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
     }
 
-    /* ---- the buildings (OSM footprints within 60 m): the flat-roofed houses of the oasis in mud brick and loess plaster, a low parapet on the
-       roof; the bigger ones in two or three floors ---- */
+    /* ---- the buildings (OSM footprints within 60 m; realizem 7): each raised in OSM's own outline (LD.bo: the non-rectangular ones; else
+       its rectangle), as high as OSM gives it (height, or building:levels at 3 m + 1.5 m; LD.bld[5]), else by its kind; the flat roofs of
+       the Khorezm oasis behind a low parapet, in mud brick and loess plaster. The walls, roofs and parapets in the scenery's chunks (no draw
+       calls of their own); the windows (wooden frames, a mullion, a sill) and the carved wooden doors on the walls that face the road as two
+       instanced shapes (IChunks) in 250 m chunks: a few draw calls ---- */
     const WALL = [[0.84, 0.72, 0.54], [0.88, 0.78, 0.62], [0.8, 0.68, 0.52], [0.92, 0.86, 0.74], [0.76, 0.64, 0.48], [0.94, 0.92, 0.86]];
-    const WIN = [[0.3, 0.28, 0.26], [0.36, 0.32, 0.28], [0.28, 0.36, 0.4]];
-    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, wc) => {
-      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.66, 0.56], R, 0.05), true);
-      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 0.9, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
-      box(g, bx, y0 + hh, bz, Lb, 0.5, Wb, ang, wc.map(v => v * 0.93), [0.72, 0.64, 0.52]);
+    const FRAME = [[0.62, 0.46, 0.3], [0.56, 0.4, 0.26], [0.36, 0.58, 0.68], [0.9, 0.9, 0.86], [0.42, 0.6, 0.5]];   // (the frames: bare or oiled wood, painted blue, white, green)
+    const hvWinGeo = () => {   // one window in its wall (local: x along the wall, z out of it, y up; the wall's face at z = 0, the sill's top at y = 0)
+      // (only the faces that can be seen: none against the wall, none inside another part; 1088 windows in the town, so each face counts)
+      const g = new GB(), F = [1, 1, 1], GL = [0.24, 0.27, 0.3], SL = [0.8, 0.74, 0.64];
+      const part = (x0, x1, y0, y1, z0, z1, col, faces) => { const inn = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], P = (x, y, z) => [x, y, z];
+        if (faces.includes('f')) g.quadO(P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), col, inn);
+        for (const [f, x] of [['l', x0], ['r', x1]]) if (faces.includes(f)) g.quadO(P(x, y0, z0), P(x, y0, z1), P(x, y1, z1), P(x, y1, z0), col, inn);
+        for (const [f, y] of [['b', y0], ['t', y1]]) if (faces.includes(f)) g.quadO(P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1), col, inn); };
+      part(-0.38, 0.38, 0.02, 1.14, 0, 0.024, GL, 'f');   // (the glass, set back)
+      for (const sx of [-0.43, 0.43]) part(sx - 0.05, sx + 0.05, 0, 1.24, 0, 0.08, F, 'flr');
+      part(-0.48, 0.48, 1.14, 1.24, 0, 0.08, F, 'ftb'); part(-0.48, 0.48, 0, 0.08, 0, 0.08, F, 'ft');
+      part(-0.03, 0.03, 0.06, 1.14, 0.005, 0.065, F, 'flr'); part(-0.38, 0.38, 0.76, 0.82, 0.005, 0.065, F, 'ftb');   // (the mullion and the transom: a T)
+      part(-0.56, 0.56, -0.08, 0, 0, 0.14, SL, 'flrt');   // (the sill)
+      const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
     };
-    for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
-      if (nearLandmark(bx, bz, Math.max(Lb, Wb) / 2 + 4)) continue;   // (the walls and the minarets are the landmark's)
-      const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      let clash = false, y0 = 1e9; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); }
-      if (clash || Lb < 2.2 || Wb < 2.2) continue;
-      const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
+    const hvDoorGeo = () => {   // a carved wooden double door (the yards' gates of the old Khorezm houses), its step; the wall at z = 0, the ground at y = 0
+      const g = new GB(), D = [0.46, 0.32, 0.2], C = [0.6, 0.44, 0.28], P = [0.68, 0.52, 0.34], ST = [0.78, 0.72, 0.62];
+      for (const sx of [-1, 1]) box(g, sx * 0.86, 0, 0.07, 0.18, 2.62, 0.14, 0, C, C, true);   // (the posts)
+      box(g, 0, 2.5, 0.08, 1.9, 0.26, 0.16, 0, P);   // (the carved lintel)
+      for (const sx of [-1, 1]) {
+        box(g, sx * 0.39, 0, 0.03, 0.74, 2.48, 0.06, 0, D, D, true);   // (the leaves)
+        for (const [y, h] of [[0.18, 0.5], [0.8, 0.82], [1.76, 0.56]]) box(g, sx * 0.39, y, 0.066, 0.52, h, 0.024, 0, P, P, true);   // (the carved panels)
+      }
+      box(g, 0, 0, 0.075, 0.1, 2.48, 0.09, 0, C, C, true);   // (the carved middle post)
+      box(g, 0, -0.2, 0.32, 2.0, 0.22, 0.64, 0, ST, ST, true);   // (the step)
+      const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    };
+    const WINI = new IChunks(hvWinGeo(), matV, 250), DOORI = new IChunks(hvDoorGeo(), matV, 250);   // (by 250 m: only the part of the town in view is drawn)
+    const BO = new Map((LD.bo || []).map(([i, fl]) => [i, fl]));   // (the building by the pond, way 785693077, is here too by its outline)
+    let nWin = 0, nDoor = 0;
+    LD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, k0], bi) => {
+      if (nearLandmark(bx, bz, Math.max(Lb, Wb) / 2 + 4)) return;   // (the walls and the minarets are the landmark's)
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      let pts = BO.has(bi) ? [] : [[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
+      if (BO.has(bi)) { const fl = BO.get(bi); for (let k = 0; k < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]); }
+      if (pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.05) pts.pop();
+      let A2 = 0; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length]; A2 += p[0] * q[1] - q[0] * p[1]; }
+      if (A2 > 0) pts.reverse();   // (clockwise in x, z: each edge's outward side (-dz, dx))
+      const area = Math.abs(A2) / 2, n = pts.length;
+      if (n < 3 || area < 6 || Lb < 2.2 || Wb < 2.2) return;
+      let clash = false, y0 = nrGround(bx, bz);
+      for (let k = 0; k < n && !clash; k++) { const p = pts[k], q = pts[(k + 1) % n];
+        for (const [cx, cz] of [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]]) { const nn = nrNear(cx, cz); if (nn.i >= 0 && nn.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); } }
+      if (clash) return;
+      const g = scen.get(bx, bz), hk = crH(bx, bz, 11), big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const hh = Hb || (big ? (2 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 3.4 + hk * 2.6);
-      const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05);
-      if (!(API.hvHouse && API.hvHouse(g, bx, bz, y0, hh, wc, R))) house(g, bx, bz, Lb, Wb, ang, y0, hh, wc);   // (realizem 15: the building by the pond by its outline)
+      const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), wb = wc.map(v => v * 0.86), ROOF = vary([0.74, 0.66, 0.54], R, 0.04);
+      const yb = y0 - 0.5, yr = y0 + hh, PAR = 0.45, yt = yr + PAR, TH = 0.3;
+      // the inset of the parapet's inner face (the bisectors, the mitre held short at the sharp corners)
+      const on = pts.map((p, k) => { const q = pts[(k + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; });
+      const ins = pts.map((p, k) => { const a = on[(k + n - 1) % n], b = on[k], d = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]); return [p[0] - TH * (a[0] + b[0]) / d, p[1] - TH * (a[1] + b[1]) / d]; });
+      for (let k = 0; k < n; k++) {
+        const p = pts[k], q = pts[(k + 1) % n], pi = ins[k], qi = ins[(k + 1) % n];
+        g.tri([p[0], yb, p[1]], [q[0], yb, q[1]], [q[0], yt, q[1]], wb, wb, wc); g.tri([p[0], yb, p[1]], [q[0], yt, q[1]], [p[0], yt, p[1]], wb, wc, wc);   // (the wall up to the parapet's top)
+        g.tri([qi[0], yr, qi[1]], [pi[0], yr, pi[1]], [pi[0], yt, pi[1]], ROOF); g.tri([qi[0], yr, qi[1]], [pi[0], yt, pi[1]], [qi[0], yt, qi[1]], ROOF);   // (the parapet's inner face)
+        g.triUp([p[0], yt, p[1]], [q[0], yt, q[1]], [qi[0], yt, qi[1]], [wc, wc, wc]); g.triUp([p[0], yt, p[1]], [qi[0], yt, qi[1]], [pi[0], yt, pi[1]], [wc, wc, wc]);   // (its top)
+      }
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) g.triUp([pts[a][0], yr, pts[a][1]], [pts[b][0], yr, pts[b][1]], [pts[c][0], yr, pts[c][1]], [ROOF, ROOF, ROOF]);
+      // the door on the wall that faces the road most (the nearest edge, its outside nearer the road), the windows on the walls within 60 m
+      let door = -1, dBest = 1e9, dT = 0;
+      for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 2.6) continue;
+        const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, d0 = nrDist(mx, mz), d1 = nrDist(mx + on[k][0] * 2, mz + on[k][1] * 2);
+        if (d1 < d0 - 0.8 && d0 < dBest) { dBest = d0; door = k; } }
+      const fr = FRAME[Math.floor(crH(bx, bz, 14) * FRAME.length)], floors = Math.max(1, Math.round((hh - 1.5) / 3));
+      for (let k = 0; k < n; k++) {
+        const p = pts[k], q = pts[(k + 1) % n], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < 2.4) continue;
+        const ux = dx / l, uz = dz / l, rot = Math.atan2(-uz, ux);
+        if (nrDist((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) > 60) continue;
+        let tDoor = -99;
+        if (k === door) { tDoor = l < 5 ? l / 2 : 1.6 + crH(bx, bz, 15) * (l - 3.2); const x = p[0] + ux * tDoor, z = p[1] + uz * tDoor;
+          DOORI.add(x, Math.max(y0, nrGround(x, z)), z, rot, 1, 1, [0.94 + crH(x, z, 17) * 0.12, 0.94 + crH(x, z, 17) * 0.1, 0.94 + crH(x, z, 17) * 0.08]); nDoor++; }
+        const nw = Math.floor((l - 0.8) / 2.8); if (nw < 1) continue;
+        for (let f = 0; f < floors; f++) {
+          const ys = y0 + f * 3 + (f === 0 ? 1.1 : 0.9); if (ys + 1.3 > yr - 0.2) break;
+          for (let w = 0; w < nw; w++) {
+            const t = (w + 0.5) * l / nw; if (f === 0 && Math.abs(t - tDoor) < 1.7) continue;
+            if (crH(bx + k * 7.1 + w, bz + f * 3.3, 16) < (f === 0 ? 0.35 : 0.2)) continue;   // (blank stretches: the old houses turn their backs to the street)
+            const wx = p[0] + ux * t, wz = p[1] + uz * t;
+            if (Math.max(nrGround(wx, wz), nrGround(wx - ux * 0.56, wz - uz * 0.56), nrGround(wx + ux * 0.56, wz + uz * 0.56)) > ys - 0.08) continue;   // (on a slope: none whose sill the ground reaches)
+            WINI.add(wx, ys, wz, rot, 1, 1, fr); nWin++;
+          }
+        }
+      }
       nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
-    }
+    });
+    WINI.addTo(root, false); DOORI.addTo(root, false);
     // (no houses beyond OpenStreetMap's footprints: where it has none, the town is left to the land cover's colour and the trees)
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls ---- */
@@ -341,7 +442,7 @@
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 poplar, 1 round crown, 2 wide elm, 3 a bush (sunk)
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
+      if (sp === 3) TK[1].add(x, y - 0.6 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
       else TK[sp].add(x, y, z, rot, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.3 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
     {
@@ -363,13 +464,15 @@
           else if (cl === 2) sp = hs < 0.6 ? 3 : hs < 0.85 ? 1 : 0;
           else if (cl === 3) sp = hs < 0.4 ? 0 : hs < 0.85 ? 1 : 2;
           else sp = hs < 0.5 ? 0 : hs < 0.8 ? 1 : 3;
-          const hgt = sp === 0 ? 14 + hq * 8 : sp === 1 ? 6 + hq * 4 : sp === 2 ? 8 + hq * 4 : 1.3 + hq * 1.6;
+          const hgt = sp === 0 ? (14 + hq * 8) * (ni >= 0 && ndd < 14 ? 0.5 : 1) :   // (a young poplar by the road: a grown one would hide it from the camera)
+             sp === 1 ? 6 + hq * 4 : sp === 2 ? 8 + hq * 4 : 1.3 + hq * 1.6;
           const wid = sp === 0 ? hgt * (0.9 + hs * 0.2) : sp === 1 ? hgt * (0.9 + hs * 0.2) : sp === 2 ? hgt * (1.1 + hs * 0.2) : hgt * 1.2;
           if (ni >= 0 && ndd < 3 + (sp === 0 ? 1 : wid * 0.3) && sp !== 3) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
         }
       }
     }
+    if (API.hvBush) API.hvBush(plant, (x, z) => excluded(x, z));   // (realizem 15: the scrub of OSM at the foot of the city wall)
     for (const t of TK) t.addTo(root, true);
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line ---- */
@@ -425,16 +528,44 @@
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
-      G.col = G.cov = P.edge = null;   // (build only)
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext && World.ext.hivaRob ? World.ext.hivaRob({ scen, excluded, root, matV }) : null;   // (the roadside ground from the camera behind the car: js/world-chase-bt6.js)
+    // the roadside ground from the camera behind the car (js/world-chase-bt6.js, -bt42.js, -bt74.js); its patches of soil (fans round a middle,
+    // the rim's colour made from the middle's) melt into the ground here: the rim takes the colour of the ground it lies on, the middle
+    // only a part of its own, so no angular yellow or white shapes stand on the loess. tlaBarva: the drawn ground's colour, its texture's mean included
+    const tlaBarva = (x, z) => {
+      const q = nrNear(x, z), gc = API.nrGCol(x, z), TX = [0.75, 0.695, 0.6]; let c = gc;
+      if (q.i >= 0) { const o = Math.abs(q.lat), b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], t = sstep(b - 0.3, b + 3.2, o); c = [lerp(0.9, gc[0], t), lerp(0.82, gc[1], t), lerp(0.68, gc[2], t)]; }
+      return [c[0] * TX[0], c[1] * TX[1], c[2] * TX[2]]; };
+    const mehki = new Set(), mehka = (g) => {
+      if (mehki.has(g)) return g; mehki.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const t = tlaBarva(a[0], a[2]); return triO.call(this, a, b, c, [lerp(t[0], col[0], 0.45), lerp(t[1], col[1], 0.45), lerp(t[2], col[2], 0.45)], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+      return g; };
+    let rob = null;
+    if (World.ext && World.ext.hivaRob) {
+      const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
+      try { rob = World.ext.hivaRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
+    }
+    G.col = G.cov = P.edge = null;   // (build only)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob };   // (read by the tests)
     return out;
   }
 
-  World.ext.hiva = (scene, tex, opts) => buildHiva(scene, tex, opts);
+  /* the contact shading of the shared drawing (aoTex) lies upside down, its dark side a metre off the wall: this track's strips are
+     turned round, once, before the first frame. Nothing is done once the shared picture is right (as in js/world-kagerod.js) */
+  const hvFoot = (out) => {
+    const d = out.dyn || (out.dyn = {}), e0 = d.ext; let done = false;
+    d.ext = (t, car, cam, race) => {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) e0(t, car, cam, race);
+    };
+    return out;
+  };
+
+  World.ext.hiva = (scene, tex, opts) => hvFoot(buildHiva(scene, tex, opts));
 })();

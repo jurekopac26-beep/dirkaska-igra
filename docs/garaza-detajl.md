@@ -35,6 +35,8 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 - Shrani ga `js/game.js` ob koncu karierne dirke za avto, ki ga je vozil igralec: `career.skoda[<id>]` v obstoječi shrambi kariere. Nepopravljena škoda se sešteva (največja vrednost cone, unija delov).
 - V garaži ga bere `js/garage.js` (`spec.skoda`); servis »Karoserija« ali gumb »Popravi« ga izbriše.
 - Zrcalo samo za videz (24. 12.): `localStorage['tdgp-skoda'] = { <id>: zapis }`. Igra ga zapiše po vsaki končani dirki (cilj, odstop ali KONEC IGRE; enkrat na dirko; ne v spletu, izzivu in šoli) za vsak avto, tudi nekupljen ali najet; za lasten avto kariere je kopija `career.skoda[<id>]`. Garaža iz njega nariše nekupljene avte (način igre) in vse avte poskusnih profilov; »Popravi« in »Pranje« sta tam brezplačna. Na lastništvo, denar, kariero in vožnjo ne vpliva. Shrani se tudi najrahlejši udarec ali praska.
+- Meni kot garaža (24. 12.): povsod, kjer meni nariše igralčev avto (dvorišče novega menija `js/menu-car.js`, slika `carPic` → `Render.carShot`, zaslon avtov `Render.setShowCar`), je to avto iz garaže: barva, številka, deli (`deliOf`), črte (`stripeOf`) in zapis zadnje dirke (`skodaKaze`), narisan z `Render.garageQuiet` (kot `garageState`, brez delcev). Ključ avta na dvorišču in predpomnilnika slik vsebuje vse to, zato se po vrnitvi iz garaže avto zgradi znova. Izjeme: pripravljene slike šestih avtov (`HAS_CAR_IMG`) in sličice na zemljevidu (`js/newmap.js`) kažejo samo barvo.
+- Ista garaža povsod (24. 12.): poskusni profili garaže (Začetnik, Polna igra, Veteran) shranijo avte samo v `apex-garage`, ne v kariero. Meni in dirka jih zato bereta od tam (`js/game.js` `maketaLoad`, `vidCar`): barva, številka, deli in črte avta, ki ga ima profil v lasti; drugače velja kariera. Na dirki so deli takega profila **samo videz** (`playerVidez` v `js/core.js`): učinke dajejo samo deli prave garaže, v kariero se nič ne zapiše. Zunaj kariere avto začne dirko z udrtinami in umazanijo iz `tdgp-skoda` (`skodaVozi`), brez vpliva na vožnjo in poškodbe.
 
 ### Enako stanje kot na cilju (odločitev 4. 12.)
 Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
@@ -96,6 +98,22 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 - **Škoda in deli**: razbita šipa se ne premika, odtrgana vrata se ne odprejo; zamenjana vrata, zatemnitev, barva in nalepke se premikajo z delom.
 - **Razlogi v tabeli**: `[stara]` karoserija iz enega kosa brez delov (nič se ne odpre); `[odprt]` odprto vozilo brez stranskih vrat; `[ne]` vrata zaboja so samo narisana. »bočne (ni)«: vozilo nima bočnih šip.
 - Vozila iz prometa garaža ne kaže (popis je tu zaradi preizkusa); avtobus kot vozilo ne obstaja.
+
+### Stare karoserije brez kita (24. 12. 2026)
+Karoserije iz enega kosa (`[stara]` v spodnji tabeli, ki je izpis preizkusa in ostane tak) se v garaži zdaj odprejo z izrezom. Koda: `js/garage-odpiranje-stare.js` (`GarStare`: okvirji vrat, izrez, notranjost, motorni prostor) in kavlji v `js/garage3d.js` (`stareVd`, `stareLid`, `partAt`, `partGuess`, `winOf`, `odpHit`, `LID_OLD.formula`). Izrez se zgradi ob prvem odprtju; zaprto stanje je bitno enako (preizkus primerja položaje in normale), dirka datoteke ne naloži, `js/cars/` in `js/render.js` sta nespremenjena. Ker je za vrati lupina prazna, garaža ob odprtju doda preprosto notranjost (tla, sedeža, armatura, volan, obloga) in pod pokrovom motor (pri električnem korito).
+
+| Vozilo | Vrata | Pokrov | Šipe |
+|---|---|---|---|
+| kaze, rally, muscle | leva in desna (izrez, notranjost) | pokrov motorja spredaj (izrez, motor) | šipi vrat se spustita |
+| ev, truck | leva in desna (izrez, notranjost) | sprednji pokrov, zgrajen posebej (`loftBonnet`, brez izreza) | šipi vrat se spustita |
+| lm | boka kupole (izrez, približek) | pokrov motorja zadaj (kot prej) | šipi vrat se spustita |
+| formula | nima vrat | obloga motorja se dvigne | nima stranskih šip |
+| vortex, pico, strega, p206 | v garaži se rišejo s kitom: vrata delujejo že prej | pokrov deluje že prej | po zgornji tabeli |
+| kamen | vrata zaboja ostanejo `[ne]` (zadnja stena je del razpona lupine) | – | – |
+
+Klici risanja z vsem odprtim (kader avta): +6 pri kaze, rally in muscle, okoli +36 pri ev in +59 pri truck (večino doda zgrajeni motorni prostor), +9 pri formuli, +29 pri lm (večino doda že prej dvignjeni pokrov z motorjem). V dirki izgubljen pokrov se ne odpre (tako kot `loftBonnet`), vrata teh vozil se v dirki ne odtrgajo; pri umazanem ali poškodovanem avtu se plošča iz dirke odpre skupaj s pokrovom. Preizkusa: `tests/garage-odpiranje-stare.test.js`, `tests/browser/garage-odpiranje-stare.test.mjs`.
+
+![kaze](slike/vrata-stare-2412/kaze.webp) ![rally](slike/vrata-stare-2412/rally.webp) ![muscle](slike/vrata-stare-2412/muscle.webp) ![ev](slike/vrata-stare-2412/ev.webp) ![truck](slike/vrata-stare-2412/truck.webp) ![lm](slike/vrata-stare-2412/lm.webp) ![formula](slike/vrata-stare-2412/formula.webp)
 
 | Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |
 |---|---|---|---|---|---|---|

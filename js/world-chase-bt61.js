@@ -64,20 +64,20 @@
   const KT = { straw: [0.66, 0.61, 0.4], straw2: [0.74, 0.67, 0.46], grit: [0.64, 0.57, 0.46], shrub: [0.5, 0.5, 0.34], moss: [0.42, 0.44, 0.27], needle: [0.47, 0.39, 0.28],
     schist: [0.62, 0.56, 0.47], rust: [0.64, 0.53, 0.41], dark: [0.52, 0.47, 0.4], fescue: [0.66, 0.62, 0.36], fescue2: [0.8, 0.71, 0.46] };
   const katu = (ctx, o) => {
-    const lc = o.lc; if (!lc) return null;
+    const lc = o.lc, lay = BT.soilFit || soil; if (!lc) return null;   // (soilFit: smaller where the schist faces are creased)
     return band(ctx, o, { seed: 61201, step: 2.4, share: 0.9, from: 13, to: 60, pow: 1.2, drop: 14, maxSl: 2.6,
       each: (soft, gT, x, y, z, sl, k, R, st) => {
         const c = lc(x, z); if (c === 3 || c === 5) return;
         const r = R();
         if (sl > 1.0 || c === 4) {   // (the steep schist faces, bare)
           const col = r < 0.4 ? KT.schist : r < 0.7 ? KT.rust : KT.dark;
-          soil(soft, gT, x, z, (2.0 + R() * 2.2) * k, mute(vary(col, R, 0.04), 0.15, 0.95), R, 0.08); st.skala++; return;
+          lay(soft, gT, x, z, (2.0 + R() * 2.2) * k, mute(vary(col, R, 0.04), 0.15, 0.95), R, 0.08); st.skala++; return;
         }
         let col;
         if (c === 1) col = r < 0.55 ? KT.moss : KT.needle;
         else if (c === 2) col = r < 0.6 ? KT.shrub : KT.grit;
         else col = r < 0.3 ? KT.grit : mix3(KT.straw, KT.straw2, Math.min(1, noise(x, z, -23, 41) * 0.8 + R() * 0.3));
-        soil(soft, gT, x, z, (2.0 + R() * 2.2) * k, mute(vary(col, R, 0.04), 0.15, 0.95), R, 0.06); st.pas++;
+        lay(soft, gT, x, z, (2.0 + R() * 2.2) * k, mute(vary(col, R, 0.04), 0.15, 0.95), R, 0.06); st.pas++;
         if (c === 0 && R() < 0.6) {   // (the fescue's tufts beside the patch)
           const tx = x + (R() - 0.5) * 3, tz = z + (R() - 0.5) * 3, h = R();
           tuft(soft.get(tx, tz), tx, gT(tx, tz), tz, 0.3 + h * 0.25, 0.3 + h * 0.3, mute(vary(mix3(KT.fescue, KT.fescue2, R()), R, 0.03), 0.2, 0.93), R, 5); st.sopi++;

@@ -169,6 +169,7 @@ try {
 
   // 6b. rain: the weather row on the track screen; a race at Spa in the rain (every car on rain tyres: the wet grip, a little less as they wear; the streaks drawn, spray behind
   //     the cars), the title demo follows the setting; back to dry, the next race is dry again
+  //     (no birds in either: Spa is a circuit, World.noAnimals, the user's choice of 4. 12. 2026, docs/ptice.md; a road's birds, gone in the rain and back in the dry, in 6c)
   if (DVA) {
     const row = await page.evaluate(() => [...document.querySelectorAll('[data-set="weather"] button')].map(b => b.textContent + (b.classList.contains('sel') ? '*' : '')).join(' | '));
     T.check('weather row: Suho (selected) | Dež | Naključno | Menljivo | Nevihta', row === 'Suho* | Dež | Naključno | Menljivo | Nevihta', row);
@@ -190,10 +191,10 @@ try {
       // (every car on slicks with the dry grip of its compound, Core.TYRE_CMP: the soft's a little more than 1, the medium's 1, the hard's less)
       const dryGrip = (c) => { const K = c.ty && c.ty.k === 'dry' ? Core.TYRE_CMP[c.ty.c] : null; return !!K && Math.abs(c.wet - K.g * (1 - K.loss * c.ty.wear)) < 1e-9; };
       return { rain: window.__game.race.rain, wet: window.__game.race.cars.every(dryGrip), drawn: Render.raining, birds: Render.birds.mesh.visible, clouds: Render.world.dyn.clouds.K.value, marks }; });
-    T.check('title demo in the rain with the setting, dry again without it; the next race dry (slicks with their dry grip, birds, cloud shadows, tyre marks)', d.demo === 1 && d.drawn && d2.demo === 0 && !d2.drawn && r2.rain === 0 && r2.wet && !r2.drawn && r2.birds && r2.clouds > 0.1 && r2.marks > 5 && errors.length === e0, JSON.stringify({ d, d2, r2 }));
+    T.check('title demo in the rain with the setting, dry again without it; the next race dry (slicks with their dry grip, cloud shadows, tyre marks; no birds over a circuit)', d.demo === 1 && d.drawn && d2.demo === 0 && !d2.drawn && r2.rain === 0 && r2.wet && !r2.drawn && !r2.birds && r2.clouds > 0.1 && r2.marks > 5 && errors.length === e0, JSON.stringify({ d, d2, r2 }));
   }
 
-  // 6. a Pikes Peak time trial to the finish: the record is stored under 'pikes@cs'
+  // 6. a Pikes Peak time trial to the finish: the record is stored under 'pikes2@cs'
   if (DVA) {
     await startTrack(page, 'pikes', 'tt');   // (Pikes Peak's time trial: the way tapped on its card, the race the other)
     const r = await page.evaluate(async () => {
@@ -201,7 +202,7 @@ try {
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
       await new Promise(r => setTimeout(r, 800));
       const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}');
-      return { phase: g.phase, t: g.race.player.finishTime, pikes: rec.tracks && rec.tracks['pikes@cs'] };
+      return { phase: g.phase, t: g.race.player.finishTime, pikes: rec.tracks && rec.tracks['pikes2@cs'] };
     });
     T.check('Pikes Peak run finishes, record saved for cs', r.phase === 'done' && r.pikes && r.pikes.bestTime > 0, `time ${r.t && r.t.toFixed(2)} s, record ${r.pikes && r.pikes.bestTime}`);
   }
@@ -228,7 +229,7 @@ try {
       `"${r.sub}", Yellow House record ${r.rec && r.rec.jumpRec} m, ${r.calls} co-driver calls`);
   }
 
-  // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs,
+  // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs, no birds,
   //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja2-wet@cs'); then back to dry, the puddles gone
   if (DVA) {
     const r = await page.evaluate(async () => {
@@ -239,18 +240,18 @@ try {
       g.onAction('start');
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'ouninpohja'); k++) await wait(100);
       await frame();
-      const W = Render.world.dyn.wet, drawn = !!(g.race.rain && Render.raining && W && W.puddles.visible);
+      const W = Render.world.dyn.wet, drawn = !!(g.race.rain && Render.raining && W && W.puddles.visible), birdsWet = Render.birds.mesh.visible;
       g.sim(2, true); const onRoad = g.race.track.inRain === true;
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await wait(0); }
       await wait(800);
-      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja2-wet@cs'], sub: document.getElementById('res-sub').textContent };
+      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, birdsWet, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja2-wet@cs'], sub: document.getElementById('res-sub').textContent };
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); document.querySelector('[data-set="weather"] button[data-v="dry"]').click(); await wait(600); await frame();
-      out.dry = g.S.weather === 'dry' && !Render.raining && !W.puddles.visible;
+      out.dry = g.S.weather === 'dry' && !Render.raining && !W.puddles.visible; out.birdsDry = Render.birds.mesh.visible;
       return out;
     });
-    T.check('Ouninpohja in the rain: puddles drawn and on the road, finishes, its own record in the rain, back to dry',
-      r.drawn && r.onRoad && r.phase === 'done' && r.rec && r.rec.bestTime > 0 && / v dežju/.test(r.sub) && r.dry,
-      `puddles drawn ${r.drawn}, on the road ${r.onRoad}, time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, "${r.sub}", dry again ${r.dry}`);
+    T.check('Ouninpohja in the rain: puddles drawn and on the road, finishes, its own record in the rain, back to dry; no birds in the rain, back in the dry',
+      r.drawn && r.onRoad && !r.birdsWet && r.birdsDry && r.phase === 'done' && r.rec && r.rec.bestTime > 0 && / v dežju/.test(r.sub) && r.dry,
+      `puddles drawn ${r.drawn}, on the road ${r.onRoad}, time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, "${r.sub}", dry again ${r.dry}, birds in the rain ${r.birdsWet}, in the dry ${r.birdsDry}`);
   }
   // 6d. Vršič: one card, four ways to drive it (the switch Dirka / Kronometer / Promet / Policija on the card). Kronometer: the time trial alone
   //     to the pass, its record and board under 'vrsic-tt@cs' (the race's records stay apart), a medal; Dirka: 21 rivals on the grid, the HUD
@@ -450,7 +451,8 @@ try {
   await ctx.close();
 
   // 7. a device too slow even at the lowest resolution (software WebGL is slow enough; the page runs in real time here):
-  //    the resolution goes down first; then the game decides to drop the shadows, but only at the next pause (not mid-race),
+  //    the resolution goes down first; then the cheaper shadows (Telefon: samodejna kakovost, 3. 12. 2026: at a pause, no message);
+  //    then the game decides to drop the shadows, but only at the next pause (not mid-race),
   //    for this visit only (the saved setting stays), every material is rebuilt without shadows, and the player's own
   //    choice in Nastavitve brings them back for good
   if (ENA) {
@@ -459,16 +461,22 @@ try {
     const r = await p2.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); let t = 0;
       while (t < 300 && !g.adapt.pending) { await wait(1000); t++; }
+      const lite0 = Object.assign({ t }, g.adapt);   // (the first step: the cheaper shadows, carried out at a pause)
+      if (lite0.pending === 'lite') { g.pause(); await wait(300); lite0.after = g.adapt.lite && g.adapt.shadowsOn && !g.adapt.pending; document.querySelector('[data-act="resume"]').click(); }
+      while (t < 300 && g.adapt.pending !== 'off') { await wait(1000); t++; }
       const decided = Object.assign({ t, toast: document.getElementById('toast').textContent }, g.adapt);
       const mats = []; Render.scene.traverse(o => { if (o.material && !Array.isArray(o.material) && mats.length < 60) mats.push([o.material, o.material.version]); });
       g.pause(); await wait(300);
       const paused = Object.assign({ rebuilt: mats.every(([m, v]) => m.version > v), saved: JSON.parse(localStorage.getItem('tdgp-settings') || '{}').shadows,
         seg: [...document.querySelectorAll('[data-set="shadows"] button')].map(b => b.dataset.v + (b.classList.contains('sel') ? '*' : '')).join(' ') }, g.adapt);
       document.querySelector('[data-set="shadows"] button[data-v="1"]').click(); await wait(300);   // the player turns them back on
-      return { decided, paused, back: g.adapt };
+      return { lite0, decided, paused, back: g.adapt, cars: g.race.cars.length };
     });
-    const { decided: d, paused: p, back: b } = r;
-    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending && d.fx === 2 && d.dyn <= 0.6 && d.shadowsOn && /brez senc/.test(d.toast),
+    const { lite0: l, decided: d, paused: p, back: b } = r;
+    const atMin = (v) => Math.abs(v - (r.cars >= 12 ? 0.8 : 0.6)) < 1e-6;   // (down to the lowest resolution and never under it: x0.6, in a crowd of 12 cars or more x0.8, O-1-13)
+    T.check('slow device: the cheaper shadows first, at a pause, still shadows', l.pending === 'lite' && l.after && !l.lite && l.fx === 2 && atMin(l.dyn),
+      `after ${l.t} s: pending ${l.pending}, cheaper before ${l.lite}, after the pause ${l.after}, effects level ${l.fx}, resolution x${(l.dyn || 0).toFixed(2)}, ${r.cars} cars`);
+    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending === 'off' && d.lite && d.fx === 2 && atMin(d.dyn) && d.shadowsOn && /brez senc/.test(d.toast),
       `after ${d.t} s: effects level ${d.fx}, resolution x${d.dyn.toFixed(2)}, pending ${d.pending}, shadows still on ${d.shadowsOn}, message "${d.toast}"`);
     T.check('at the pause: shadows off for this visit, materials rebuilt, saved setting kept, Nastavitve shows it', !p.shadowsOn && p.auto && !p.pending && p.rebuilt && p.saved === 1 && p.seg === '0* 1',
       `shadows on ${p.shadowsOn}, auto ${p.auto}, materials rebuilt ${p.rebuilt}, saved ${p.saved}, buttons "${p.seg}"`);

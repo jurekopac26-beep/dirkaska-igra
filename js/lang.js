@@ -520,7 +520,6 @@
     ...P('mombasa'),
     ...P('isalo'),
     ...P('portobelo'),
-    'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Šola': 'The School', 'Ruševine': 'The Ruins',   // (Portobelo: the HUD, more places)
     ...P('eljem'),
     ...P('isuna'),
     ...P('trebevic'),
@@ -537,6 +536,7 @@
     'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
     ...P('mapileng'),
+    ...P('ghoufi'),
     'Soteska Dadès': 'Dadès Gorge', 'Reka Dadès': 'Dadès River', 'Do soteske': 'To the gorge',   // (Dadès: the HUD, the results of an escape; Serpentina N, Vrh serpentin and the heights by the rules of Lang.place)
     ...P('santoantao'),
     ...P('medeu'),
@@ -668,7 +668,7 @@
     'Premalo kovančkov: potrebuješ {0}, imaš {1}.': 'Not enough coins: you need {0}, you have {1}.', '{0} je izbran za naslednjo dirko.': '{0} is selected for the next race.',
     'V POLNI IGRI': 'IN THE FULL GAME', 'KOT NOV ✓': 'AS NEW ✓', 'SERVIS · {0}': 'SERVICE · {0}', '🔒 najprej športni paket': '🔒 the sport kit first', 'NAMEŠČENO ✓': 'FITTED ✓', '🔒 ZAKLENJENO': '🔒 LOCKED',
     'KUPI IN NAMESTI · {0}': 'BUY AND FIT · {0}', 'premalo denarja · imaš {0}': 'not enough money · you have {0}', 'SERIJSKO': 'STOCK', 'AERO PAKET': 'AERO KIT', 'Klasične': 'Classic', 'Žive': 'Vivid', 'Kovinske': 'Metallic', 'Sveže': 'Fresh', 'nameščeno': 'fitted', 'brezplačno': 'free', 'BARVAJ · BREZPLAČNO': 'PAINT · FREE', 'dirkalna klasika': 'racing classic', 'svetla, čista': 'bright, clean', 'globoka in mirna': 'deep and calm', 'vidna od daleč': 'seen from afar', 'globok sijaj': 'deep shine', 'stara dirkalna': 'old racing green', 'topla in živa': 'warm and lively', 'drzna izbira': 'a bold choice', 'hladen kovinski sijaj': 'cool metallic shine', 'umirjena, sodobna': 'calm, modern', 'kot jasno nebo': 'like a clear sky', 'žlahtna rdečina': 'a noble red', 'morska svežina': 'fresh as the sea', 'igriva in drzna': 'playful and bold', 'kislo zelena': 'zesty green', 'topla kovina': 'warm metal', 'NAZAJ': 'BACK', 'Kovanci': 'Coins',
-    'Premalo denarja: potrebuješ {0}, imaš {1}.': 'Not enough money: you need {0}, you have {1}.', 'Imaš {0}.': 'You have {0}.', 'Razumem': 'Got it',
+    'Premalo denarja: potrebuješ {0}, imaš {1}.': 'Not enough money: you need {0}, you have {1}.', 'Plačano iz kariere: {0}.': 'Paid from the career: {0}.', 'Imaš {0}.': 'You have {0}.', 'Razumem': 'Got it',
     'Deli na regalu': 'Parts on the rack', 'Tapni del na regalu: odpre se meni z možnostmi in cenami. Izbrani del vidiš prosojno na avtu.': 'Tap a part on the rack: a menu opens with the options and their prices. The one you pick shows see-through on the car.',
     'Predali': 'Drawers', 'V predalih omarice so luči, maske, nalepke, čeljusti in zavore. Tapni predal in izvleče se.': 'The cabinet\'s drawers hold lamps, grilles, decals, calipers and brakes. Tap a drawer and it slides out.',
     'Avti na omarici': 'Cars on the cabinet', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto stoji na plošči.': 'On the cabinet: your car, a car to rent and a car for sale. Tap a model and that car stands on the turntable.',
@@ -731,7 +731,7 @@
     'Pladenj se vrne v predal': 'The tray goes back into the drawer', 'Komora se spusti čez avto · roki počivata': 'The booth comes down over the car · both arms rest',
     'Barva teče po bokih navzdol, zgoraj je že nova barva': 'The paint runs down the sides, the top is already the new colour', 'Steber piha vroč zrak čez avto · barva se suši': 'The column blows hot air over the car · the paint dries',
     'Profil je ponastavljen.': 'The profile is reset.', 'MOČ': 'POWER', 'KONČANO': 'DONE', 'GARAŽA · V ŽIVO': 'GARAGE · LIVE', 'PREDNJI POGON': 'FRONT-WHEEL DRIVE', 'ZADNJI POGON': 'REAR-WHEEL DRIVE', 'MOTOR NA SREDINI': 'MID ENGINE', 'MOTOR ZADAJ': 'REAR ENGINE', 'POGON NA VSA KOLESA': 'ALL-WHEEL DRIVE', 'MOTOR SPREDAJ': 'FRONT ENGINE', 'KOLESA S POGONOM': 'DRIVEN WHEELS', 'PROSTA KOLESA': 'FREE WHEELS', 'POGON': 'DRIVE', 'ORODJA': 'TOOLS', 'DELI': 'PARTS', 'PLATIŠČA': 'RIMS', 'AERO PAKETI': 'AERO KITS',
-    'Rdeča': 'Red', 'Bela': 'White', 'Modra': 'Blue', 'Rumena': 'Yellow', 'Grafitna': 'Graphite', 'Zelena': 'Green', 'Oranžna': 'Orange', 'Vijolična': 'Purple', 'Barva črt': 'Stripe colour', 'Brez črt': 'No stripes', 'Številka': 'Number', 'Srebrna': 'Silver', 'Siva': 'Grey', 'Srednje modra': 'Mid blue', 'Bordo': 'Burgundy', 'Turkizna': 'Turquoise', 'Roza': 'Pink', 'Limeta': 'Lime', 'Bronasta': 'Bronze',
+    'Rdeča': 'Red', 'Bela': 'White', 'Modra': 'Blue', 'Rumena': 'Yellow', 'Grafitna': 'Graphite', 'Jeklena': 'Steel', 'Zelena': 'Green', 'Oranžna': 'Orange', 'Vijolična': 'Purple', 'Barva črt': 'Stripe colour', 'Brez črt': 'No stripes', 'Številka': 'Number', 'Srebrna': 'Silver', 'Siva': 'Grey', 'Srednje modra': 'Mid blue', 'Bordo': 'Burgundy', 'Turkizna': 'Turquoise', 'Roza': 'Pink', 'Limeta': 'Lime', 'Bronasta': 'Bronze',
     'Kupe': 'Coupé', 'Limuzina': 'Saloon', 'Športni avto': 'Sports car', 'Prototip': 'Prototype', 'Terenec': 'Off-roader',
     'Pranje': 'Wash', 'Pena, voda, vosek': 'Foam, water, wax', 'Karoserija': 'Bodywork', 'Praske in udrtine': 'Scratches and dents', 'Motor in olje': 'Engine and oil', 'Olje, filtri, svečke': 'Oil, filters, spark plugs',
     'Športni izpuh': 'Sports exhaust', 'Dvojni izpuh, zračniki': 'Twin exhaust, bonnet vents', 'Štirje izpuhi, zajemalnik': 'Quad exhaust, bonnet scoop', 'Bel napis': 'White lettering', 'Rumen pas': 'Yellow band', 'Rdeč pas': 'Red band',

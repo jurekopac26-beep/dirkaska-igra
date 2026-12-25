@@ -3,7 +3,7 @@
    its own parts on the shared builder of js/world-rbring.js (World.ext.rbring), loaded before it (index.html). Its look (RB_LOOK.pembrey)
    goes on API.rbLook; World.ext.pembrey builds it with World.ext.rbring. Plan: docs/nove-proge-1-0.md (A4), the track: docs/proge/pembrey.md.
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.pad, LK.lane, LK.fl): the pine plantations of the coast (Corsican pine in
-   blocks, birch at their edges: js/world-harju.js's hjTreeGeo), gorse in yellow flower in clumps on the rough grass of the old airfield;
+   blocks, birch at their edges: peTreeGeo), gorse in yellow flower in clumps on the rough grass of the old airfield;
    the ground under the whole pit lane level with it; the buildings round the paddock and the marshals' huts round the lap (def.sk.bld:
    OpenStreetMap); the hills of Carmarthenshire and the Gower across the estuary on the horizon (def.far: Riverside's rsFar, Marrakesh's
    too); the Welsh flag among the fans' flags (World.flagMesh's grid); no air show (LK.air false: a club circuit). Only place names on its
@@ -23,11 +23,73 @@
     [0.98, 0.82, 0.12], [0.9, 0.9, 0.88], [0.5, 0.42, 0.32], [0.3, 0.5, 0.75]];   // the fans' shirts: the national red, white and green, navy, grey and black, a daffodil yellow, a few others
   const WL = ((w, g, r) => ({ grid: [[0, 0.24, 0.76, 1], [0, 0.2, 0.5, 0.84, 1], [[w, w, w], [w, r, w], [g, r, g], [g, g, g]]] }))([0.96, 0.96, 0.95], [0.0, 0.6, 0.29], [0.83, 0.04, 0.13]);   // the Welsh flag: white over green, the red dragon across both (World.flagMesh's grid, twelve cells)
 
+  // the crowns and the grass, Pembrey's own shapes (the user's choice of 23. 12. 2026: »šopi in drevesa preoblikovani samo na Pembreyju«)
+  // a clump of a crown: two uneven rings (n points at its widest, m over them), a nearly flat top and an underside drawn in to a point, light on top and dark
+  // under it, with smooth normals: unequal in every direction, so its outline is foliage's and neither a ball's nor a cone's. r: its radius, up: its height
+  // over the rim; sp: with an underside (not for the far trees)
+  function peGruda(g, cx, cy, cz, r, up, n, m, col, R, sp) {
+    const a0 = R() * TAU, inn = [cx, cy + up * 0.35, cz], C = (k) => [col[0] * k, col[1] * k, col[2] * k];
+    const N = (p) => { const x = (p[0] - cx) / r, y = 0.25 + (p[1] - cy) / up * 0.8, z = (p[2] - cz) / r, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const ring = (c, k0, y, rad) => { const o = []; for (let k = 0; k < c; k++) { const a = a0 + k0 + (k + (R() - 0.5) * 0.5) / c * TAU, q = r * rad * (0.78 + R() * 0.44); o.push([cx + Math.cos(a) * q, cy + up * (y + (R() - 0.5) * 0.3), cz + Math.sin(a) * q]); } return o; };
+    const lo = ring(n, 0, sp ? 0.36 : 0.12, 1), hi = ring(m, 0.3, 0.88, 0.58), bot = [cx, cy, cz], cB = C(0.55), cL = C(0.86), cH = C(1.22), tri = (a, b, c, ca, cb, cc) => g.triON(a, b, c, N(a), N(b), N(c), inn, ca, cb, cc);
+    for (let a = 0, b = 0; a < n || b < m;) {   // (the band between the rings: whichever ring is behind steps on)
+      const A = lo[a % n], B = hi[b % m];
+      if (b >= m || (a < n && (a + 0.5) / n <= (b + 0.5) / m)) { a++; tri(A, lo[a % n], B, cL, cL, cH); } else { b++; tri(A, hi[b % m], B, cL, cH, cH); }
+    }
+    for (let k = 1; k < m - 1; k++) tri(hi[0], hi[k], hi[k + 1], cH, cH, cH);
+    if (sp) for (let k = 0; k < n; k++) { const A = lo[k], B = lo[(k + 1) % n]; g.triON(A, B, bot, N(A), N(B), [0, -1, 0], inn, cL, cL, cB); }
+  }
+  // a crown of loose foliage: a small dark core (peGruda) and round it n separate three-cornered sprays, spread evenly over an uneven egg, each turned and
+  // tilted its own way and its own shade, light on top and dark below: the outline is ragged and the sky shows through at the rim. r, up: half the width
+  // and half the height of the egg about (cx, cy, cz); q: the size of a spray
+  function peKrosnja(g, cx, cy, cz, r, up, n, q, col, R) {
+    peGruda(g, cx, cy - up * 0.7, cz, r * 0.72, up * 1.45, 5, 3, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], R, true);
+    const a0 = R() * TAU, inn = [cx, cy - up * 0.3, cz];
+    for (let k = 0; k < n; k++) {
+      const v = 1 - (k + 0.5) / n * 1.72, h = Math.sqrt(Math.max(0, 1 - v * v)), a = a0 + k * 2.39996 + (R() - 0.5) * 0.4, e = 0.84 + R() * 0.3;   // (from the top down to under the widest part)
+      const N = [Math.cos(a) * h, v, Math.sin(a) * h], C = [cx + N[0] * r * e, cy + v * up * e, cz + N[2] * r * e];
+      const U = [-Math.sin(a), 0, Math.cos(a)], W = [-Math.cos(a) * v, h, -Math.sin(a) * v], t0 = R() * TAU, sh = (0.72 + 0.3 * v + (R() - 0.5) * 0.34), nn = [N[0] * 0.75, 0.35 + N[1] * 0.65, N[2] * 0.75];
+      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d = q * (0.75 + R() * 0.55), o = (R() - 0.6) * q * 0.7, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
+      const c = [0.8, 1, 1.2].map((f) => [col[0] * sh * f, col[1] * sh * f, col[2] * sh * f]);
+      g.triON(P[0], P[1], P[2], nn, nn, nn, inn, c[0], c[1], c[2]);
+    }
+  }
+  // unit trees (height 1): 0 the Corsican pine of the plantations: a long bare grey-brown trunk, a broad uneven crown of dark needles in the
+  // top half; 1 the silver birch: a slim white trunk, a tall narrow crown, lighter; far: one plain clump, no underside
+  function peTreeGeo(kind, far) {
+    const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    if (kind === 0) {
+      const c = [0.19, 0.32, 0.15];
+      API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
+      if (far) peGruda(g, 0.01, 0.6, -0.01, 0.2, 0.36, 6, 4, c, R, false);
+      else peKrosnja(g, 0.01, 0.73, -0.01, 0.19, 0.2, 40, 0.085, c, R);
+    } else {
+      const c = [0.3, 0.45, 0.16];
+      API.cyl(g, 0, -0.02, 0, 0.016, 0.8, 3, [0.86, 0.86, 0.82], null, 0.005);
+      if (far) peGruda(g, 0, 0.34, 0, 0.16, 0.64, 6, 4, c, R, false);
+      else peKrosnja(g, 0, 0.62, 0, 0.14, 0.33, 40, 0.085, c, R);
+    }
+    API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
+  // a tuft of the coastal grass or the rushes: five separate narrow blades leaning out from one foot, unequal, dark at the foot and light at the tips (seen
+  // from both sides), instead of the shared five-sided cone. The same arguments and one draw from R as the cone's, so nothing after it moves
+  API.peTreeGeo = peTreeGeo;
+  API.peSop = (g, x, y, z, w, h, col, R) => {
+    const a0 = R() * TAU, dk = [col[0] * 0.55, col[1] * 0.6, col[2] * 0.5];
+    for (let k = 0; k < 5; k++) {
+      const u = Math.abs(Math.sin(a0 * 91.7 + k * 12.9898) * 43758.5453) % 1, v = Math.abs(Math.sin(a0 * 57.3 + k * 78.233) * 24634.6345) % 1;
+      const a = a0 + (k + (u - 0.5) * 0.7) / 5 * TAU, c = Math.cos(a), s = Math.sin(a), hh = h * (0.7 + v * 0.55), lean = w * (0.45 + u * 0.75), b = w * (0.15 + v * 0.07), f = w * 0.16;
+      const A = [x + c * f - s * b, y - 0.06, z + s * f + c * b], B = [x + c * f + s * b, y - 0.06, z + s * f - c * b], P = [x + c * lean, y + hh, z + s * lean], m = 0.94 + v * 0.18, tip = [col[0] * m, col[1] * m, col[2] * m];
+      const n = [c * 0.45, 0.89, s * 0.45], io = [x + c * 9, y + 1, z + s * 9], ii = [x - c * 9, y + 1, z - s * 9];
+      g.triON(A, B, P, n, n, n, ii, dk, dk, tip); g.triON(A, B, P, n, n, n, io, dk, dk, tip);
+    }
+  };
+
   // the trees (LK.woods, on the builder's land cover: 0 open, 1 the woods, 2 the fields, 3 built-up): 0 pine (the Corsican pines of the
-  // coast's plantations: js/world-harju.js's pine, taller and darker), 1 silver birch; 2-3 the plainer ones far from the road. The woods
+  // coast's plantations: peTreeGeo above), 1 silver birch; 2-3 the plainer ones far from the road. The woods
   // nearly all pine, birch at their edges; on the open land of the airfield lone birches and low wind-bent pines, birches by the buildings
   const PE_WOODS = {
-    n: 2, geo: (k) => API.hjTreeGeo([1, 2][k % 2], k >= 2),
+    n: 2, geo: (k) => peTreeGeo(k % 2, k >= 2),
     cr: [0.28, 0.3], p: [0.012, 0.9, 0.004, 0.02],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(); let sp, h;
@@ -77,10 +139,10 @@
   function peBushGeo() {
     const s0 = new THREE.IcosahedronGeometry(0.5, 1), s = s0.index ? s0.toNonIndexed() : s0, p = s.attributes.position, R = rng(6023), V = new Map(), P = [], C = [];
     const at = (k) => { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), key = [x, y, z].map((v) => Math.round(v * 100)).join();   // (one corner, one push: no gaps between the faces)
-      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.4, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
+      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.1, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
     for (let k = 0; k < p.count; k += 3) {
-      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.31)) continue;   // (the underside: in the ground)
-      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + f.q[1] * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
+      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.01)) continue;   // (the underside: in the ground)
+      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + (f.q[1] + 0.3) * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
@@ -215,7 +277,7 @@
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
       pitBox: [-140, -10, 1], mow: 0.4, vg: [0.87, 0.88, 0.72], noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
-      woods: PE_WOODS, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
+      woods: PE_WOODS, brezStebrov: [[608, 1]], extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.52, 0.54, 0.52], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.52, 0.54, 0.52] },   // a white farmhouse under slate, a grey barn under dark sheeting

@@ -34,15 +34,8 @@
   /* ---- Sakhir: docs/proge/sakhir.md: »puščava spomladi: bled pesek, temnejši grušč in kamenje v lisah, svetlejši nanosi peska«.
      Behind the barriers on the sand: patches of the darker grey-brown grit (more where the ground's own colour is grit: the same noise as
      the look's colMod), the paler drifts of wind-blown sand, a few of the bare beige crust; out to ~60 m the same, wider and fewer ---- */
-  const SK = {
-    grit: (R) => vary(mix3([0.52, 0.45, 0.36], [0.46, 0.4, 0.33], R()), R, 0.015),
-    drift: (R) => vary(mix3([0.92, 0.85, 0.68], [0.89, 0.82, 0.66], R()), R, 0.015),
-    crust: (R) => vary(mix3([0.7, 0.57, 0.42], [0.66, 0.54, 0.4], R()), R, 0.015),
-  };
-  const skPatch = (R, g) => { const r = R();
-    return r < 0.25 + 0.45 * g ? SK.grit(R) : r < 0.8 ? SK.drift(R) : SK.crust(R); };
   const skRob = (ctx) => {
-    const T = API.T, { nrGround, nrLC, nrNear, nrSlope, NR: P } = API, st = { zaplate: 0, pas: 0, kamencki: 0 };
+    const T = API.T, { nrGround, nrLC, nrNear, nrSlope, NR: P } = API, st = { zaplate: 0, kamencki: 0 };
     if (!T || !T.br || !nrGround || !nrLC || !nrNear || !ctx.scen) return st;
     const scen = ctx.scen, flat = ctx.root && ctx.matV && API.Chunks ? BT.farScen(ctx.root, ctx.matV) : scen, ex = ctx.excluded || (() => false), pd = T.def.pit, ps = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pit = (s, sd) => ps && sd === ps && (!!T.pitAt(s) || (T.pitLead ? T.pitLead(s) >= 0 : false));
@@ -50,24 +43,18 @@
     const sand = (x, z, r) => { const q = nrNear(x, z); return q.i >= 0 && q.dd > r && (c => c !== 1 && c !== 3)(nrLC(x, z)) && !ex(x, z) && (!nrSlope || nrSlope(x, z) < 0.6); };
     const at = (i, sd, o, a) => { const d = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o); return [T.px[i] + T.nx[i] * d + T.tx[i] * a, T.pz[i] + T.nz[i] * d + T.tz[i] * a]; };
     const R = rng(37101), N = T.px.length;
-    const near = Math.max(1, Math.round(3.2 / T.ds)), far = Math.max(1, Math.round(8 / T.ds));
+    const near = Math.max(1, Math.round(3.2 / T.ds));
     for (let i = 0; i < N; i += near) for (const sd of [-1, 1]) {   // behind the barriers: 0.6 to ~16 m
       for (let k = 0; k < 2; k++) {
         const r0 = R(), r1 = R(), r2 = R(); if (pit(i * T.ds, sd) || r0 > 0.75) continue;
         const o = 0.6 + Math.pow(r1, 1.25) * 15, [x, z] = at(i, sd, o, (r2 - 0.5) * 3.2), rr = 0.7 + R() * (0.6 + o * 0.06);
         if (!sand(x, z, Math.min(o, 0.5 + rr * 0.6))) continue;
-        const g = gritK(x, z); soil(flat, nrGround, x, z, rr, skPatch(R, g), R, 0.04); st.zaplate++;
+        const g = gritK(x, z); st.zaplate++;   // (the flat patches themselves left out since 23. 12. 2026: they read as slabs of stone; the gravel and the drifts are the ground shader's, js/world-sakhir.js: skGround)
         if (g > 0.3 && R() < 0.35) for (let q = 0, n = 2 + Math.floor(R() * 3); q < n; q++) {   // a few pebbles of the grit on it
           const px = x + (R() - 0.5) * rr * 1.4, pz = z + (R() - 0.5) * rr * 1.4, h = R();
           if (!sand(px, pz, 0.5)) continue;
           cushion(flat.get(px, pz), px, nrGround(px, pz) + 0.04, pz, 0.1 + h * 0.12, 0.05 + h * 0.05, vary(mix3([0.5, 0.44, 0.37], [0.6, 0.52, 0.43], R()), R, 0.02), R); st.kamencki++; }
       }
-    }
-    for (let i = 0; i < N; i += far) for (const sd of [-1, 1]) {   // out to ~60 m: wider and fewer
-      const r0 = R(), r1 = R(), r2 = R(); if (pit(i * T.ds, sd) || r0 > 0.55) continue;
-      const o = 16 + r1 * 44, [x, z] = at(i, sd, o, (r2 - 0.5) * 8), q = nrNear(x, z);
-      if (q.i < 0 || Math.abs(q.i - i) * T.ds > o + 10 || !sand(x, z, 10)) continue;   // (another leg nearer: its own band)
-      const k = 1 + 0.5 * (o - 16) / 44; soil(flat, nrGround, x, z, (1.6 + R() * 1.6) * k, skPatch(R, gritK(x, z)), R, 0.05); st.pas++;
     }
     if (flat !== scen) flat.done();
     return st;
