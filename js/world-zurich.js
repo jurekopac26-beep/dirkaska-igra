@@ -84,64 +84,131 @@
       for (let q = 0; q < n; q++) { const a = r() * (S - 6) + 3, b = r() * (S - 6) + 3; x.moveTo(a, b); x.lineTo(a + (r() - 0.5) * 3, b - 1 - r() * 3); } x.stroke(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  // ---- the facades (64 px = one window bay by one storey, tileable; near white, tinted by the walls' vertex colours; the glass bluish, so that
-  // Render's litWindows lights some of it at night: out.winMaps): alt the old town's plaster with sandstone window surrounds and white
-  // casements (no shutters), hist the 19th century's blocks (ashlar lines, tall windows under a cornice, sills on brackets), com the shops' and
-  // offices' stone piers between wide windows; gnd the ground floors, GR rows of 64 px (clamped: one storey): 0 a shop front (a stone
-  // fascia and piers, a wide window), 1 an arcade's arch (the shop's window inside it in the shade), 2 rusticated stone with an arched
+  // ---- the facades (one window bay by one storey a tile, drawn in 64 units (y down), tileable; near white, tinted by the walls' vertex colours; the
+  // glass bluish: Render's litWindows and zhFacade below know it by that, out.winMaps): alt the old town's plaster with sandstone window surrounds and
+  // white casements (no shutters), sht the hill's houses with shutters, hist the 19th century's blocks (ashlar lines, tall windows under a cornice,
+  // sills on brackets), com the shops' and offices' stone piers between wide windows; gnd the ground floors, GR rows (clamped: one storey): 0 a shop
+  // front (a stone fascia and piers, a wide window), 1 an arcade's arch (the shop's window inside it in the shade), 2 rusticated stone with an arched
   // window, 3 a house's ground floor (a stone plinth, a smaller window); 4 the main station's upper wall: a great half-round window (plain glass:
-  // no source shows its bars) under an ashlar arch with a keystone and a cornice ----
-  const GR = 8, gRow = (k) => [1 - (k + 1) / GR + 0.002, 1 - k / GR - 0.002];   // (gnd's rows, 512 px; a row's v)
-  function zhFacadeTex() {
-    const mk = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = rng(1230 + h + w);
+  // no source shows its bars) under an ashlar arch with a keystone and a cornice. ZO: the openings [left, top, right, bottom, the arch's radius] in
+  // those units and their depth in metres ----
+  const GR = 8, gRow = (k) => [1 - (k + 1) / GR + 0.002, 1 - k / GR - 0.002];   // (gnd's rows; a row's v)
+  const ZO = { alt: [[22, 14, 42, 48, 0, 0.26]], sht: [[23, 14, 41, 47, 0, 0.24]], hist: [[22, 14, 42, 52, 0, 0.32]], com: [[7, 9, 57, 48, 0, 0.26]],
+    gnd: [[5, 14, 59, 57, 0, 0.32], [9, 8, 55, 62, 23, 1.3], [19, 9, 45, 54, 13, 0.4], [23, 15, 41, 41, 0, 0.3], [8.5, 20.5, 55.5, 44, 23.5, 0.6]] };
+  function zhFacadeTex(C) {   // (C: px a tile)
+    const mk = (rows, draw, rep) => { const c = document.createElement('canvas'); c.width = C; c.height = C * rows; const x = c.getContext('2d'), r = rng(1230 + 64 * rows + 64); x.scale(C / 64, C / 64);
       const f = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(a, b, ww, hh); };
-      draw(x, f, r); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 4; return t; };
-    const speck = (f, r, n, a, oy, h) => { for (let q = 0; q < n; q++) f(r() < 0.5 ? 'rgba(0,0,0,' + a + ')' : 'rgba(255,255,255,' + a + ')', r() * 64, (oy || 0) + r() * (h || 64), 1 + r() * 3, 1 + r() * 2); };
-    const glass = (x, f, a, b, w, h) => { const g = x.createLinearGradient(a, b, a + w * 0.6, b + h); g.addColorStop(0, '#7f97b0'); g.addColorStop(0.45, '#5d748e'); g.addColorStop(1, '#4a5f78'); x.fillStyle = g; x.fillRect(a, b, w, h); f('rgba(0,0,0,0.22)', a, b, w, 2); };
-    const alt = mk(64, 64, (x, f, r) => {
-      f('#f3f0e9', 0, 0, 64, 64); speck(f, r, 160, 0.035);
-      f('#d3ccbd', 20, 11, 24, 42); f('rgba(0,0,0,0.12)', 43, 12, 2, 41);           // the sandstone surround
-      glass(x, f, 23, 14, 18, 36); f('#eeebe3', 31, 14, 2, 36); f('#eeebe3', 23, 25, 18, 2); f('#eeebe3', 23, 14, 1, 36); f('#eeebe3', 40, 14, 1, 36);   // white casements, a transom
-      f('#c8c0ae', 18, 50, 28, 3); f('rgba(0,0,0,0.2)', 19, 53, 26, 2);              // the sill
-    }, true);
-    const hist = mk(64, 64, (x, f, r) => {
-      f('#f1ede4', 0, 0, 64, 64); speck(f, r, 120, 0.03);
-      for (let y = 0, k = 0; y < 64; y += 8, k++) { f('rgba(0,0,0,0.07)', 0, y, 64, 1); for (let a = (k % 2) * 16; a < 64; a += 32) f('rgba(0,0,0,0.05)', a, y, 1, 8); }   // ashlar lines
-      f('#e7e1d4', 19, 13, 26, 43); f('rgba(0,0,0,0.1)', 44, 14, 2, 42);
-      glass(x, f, 22, 16, 20, 38); f('#ebe7de', 31, 16, 2, 38); f('#ebe7de', 22, 28, 20, 2);
-      f('#efebe2', 15, 6, 34, 5); f('rgba(0,0,0,0.3)', 15, 11, 34, 2);              // the cornice over the window
-      x.fillStyle = '#ece8df'; x.beginPath(); x.moveTo(16, 6); x.lineTo(32, 1); x.lineTo(48, 6); x.closePath(); x.fill();   // its low pediment
-      f('#ddd6c7', 18, 54, 28, 3); f('#cfc8b8', 20, 57, 3, 3); f('#cfc8b8', 41, 57, 3, 3); f('rgba(0,0,0,0.18)', 18, 60, 28, 1);   // sill on brackets
-    }, true);
-    const com = mk(64, 64, (x, f, r) => {
-      f('#eeeae2', 0, 0, 64, 64); speck(f, r, 120, 0.03);
-      glass(x, f, 7, 9, 50, 40); f('#55565a', 7, 9, 50, 1); for (const a of [23, 39]) f('#5a5b5e', a, 9, 2, 40); f('#5a5b5e', 7, 21, 50, 1);   // the wide window, thin dark frames
-      f('rgba(0,0,0,0.07)', 7, 51, 50, 10); f('rgba(0,0,0,0.18)', 6, 49, 52, 2);   // the spandrel, the sill
-      f('rgba(0,0,0,0.06)', 0, 0, 3, 64); f('rgba(255,255,255,0.18)', 61, 0, 3, 64);   // the piers' edges
-    }, true);
-    const gnd = mk(64, 64 * GR, (x, f, r) => {
-      // 0: a shop front
-      f('#dad4c7', 0, 0, 64, 64); f('#3d3f43', 5, 10, 54, 50); glass(x, f, 8, 13, 48, 44); f('#3d3f43', 31, 13, 2, 44);
-      f('rgba(0,0,0,0.25)', 0, 9, 64, 2); f('#8e8a83', 0, 58, 64, 6);
-      // 1: an arcade's arch
-      f('#ddd6c8', 0, 64, 64, 64); x.fillStyle = '#2b2a28'; x.beginPath(); x.moveTo(9, 128); x.lineTo(9, 64 + 30); x.arc(32, 64 + 30, 23, Math.PI, 0); x.lineTo(55, 128); x.closePath(); x.fill();
-      glass(x, f, 15, 64 + 34, 34, 26); f('#2b2a28', 31, 64 + 34, 2, 26);
-      x.strokeStyle = '#efe9dd'; x.lineWidth = 2; x.beginPath(); x.arc(32, 64 + 30, 24, Math.PI, 0); x.stroke(); f('#c9c2b3', 0, 64 + 60, 9, 4); f('#c9c2b3', 55, 64 + 60, 9, 4);
-      // 2: rusticated stone, an arched window
-      f('#e8e3d8', 0, 128, 64, 64); for (let y = 128 + 6; y < 192; y += 8) f('rgba(0,0,0,0.2)', 0, y, 64, 2);
-      x.fillStyle = '#e8e3d8'; x.fillRect(17, 128 + 14, 30, 44); glass(x, f, 19, 128 + 22, 26, 32); x.fillStyle = '#5d748e'; x.beginPath(); x.arc(32, 128 + 22, 13, Math.PI, 0); x.fill();
-      f('#f3efe7', 29, 128 + 6, 6, 7); f('#bdb6a8', 0, 128 + 58, 64, 6);
-      // 3: a house's ground floor
-      f('#f2efe8', 0, 192, 64, 64); speck(f, r, 80, 0.035, 192, 64); f('#d3ccbd', 21, 192 + 12, 22, 30); glass(x, f, 24, 192 + 15, 16, 24); f('#eeebe3', 31, 192 + 15, 2, 24);
-      f('#c8c0ae', 19, 192 + 42, 26, 3); f('#b5aea0', 0, 192 + 50, 64, 14); f('rgba(0,0,0,0.2)', 0, 192 + 50, 64, 2);
-      // 4: the main station's great window
-      f('#efeade', 0, 256, 64, 64); speck(f, r, 90, 0.035, 256, 64); for (let y = 256 + 9; y < 320; y += 6) f('rgba(0,0,0,0.09)', 0, y, 64, 1);
-      const arc = (R, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(32 - R, 256 + 44); x.arc(32, 256 + 44, R, Math.PI, 0); x.closePath(); x.fill(); };
-      arc(29, '#f6f1e6'); arc(25, '#8f8876'); arc(23.5, '#5d748e'); f('#7f97b0', 14, 256 + 32, 10, 8);
-      f('#f6f1e6', 29, 256 + 13, 6, 7); f('#f6f1e6', 4, 256 + 44, 56, 3); f('rgba(0,0,0,0.25)', 4, 256 + 47, 56, 2);
-      f('#f8f4ea', 0, 256, 64, 5); f('rgba(0,0,0,0.3)', 0, 256 + 5, 64, 2);
+      draw(x, f, r); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t; };
+    const GL = '#56708e';
+    // plaster: a fine grain and broad, faint trowel marks
+    const plas = (f, r, oy, k) => { for (let q = 0; q < 1500; q++) f(r() < 0.55 ? 'rgba(60,50,35,' + 0.05 * k + ')' : 'rgba(255,255,255,' + 0.09 * k + ')', r() * 64, oy + r() * 63.6, 0.25 + r() * 0.5, 0.25 + r() * 0.4);
+      for (let q = 0; q < 70; q++) f('rgba(70,60,45,' + 0.018 * k + ')', r() * 60, oy + r() * 60, 2 + r() * 9, 0.7 + r() * 3); };
+    // ashlar: courses of blocks, each a shade apart, a light upper edge and a dark joint
+    const ashl = (f, r, oy, h, bw, j) => { for (let y = 0, k = 0; y < 63.9; y += h, k++) { for (let a = (k % 2) * bw / 2 - bw / 2; a < 64; a += bw) { const v = r(); f(v < 0.5 ? 'rgba(70,58,40,' + (0.09 * (0.5 - v)) + ')' : 'rgba(255,255,255,' + (0.3 * (v - 0.5)) + ')', Math.max(0, a), oy + y, bw, h);
+        if (a > 0) { f('rgba(40,30,20,' + j + ')', a, oy + y, 0.4, h); f('rgba(255,255,255,0.3)', a + 0.4, oy + y, 0.3, h); } }
+      f('rgba(40,30,20,' + j * 1.3 + ')', 0, oy + y, 64, 0.5); f('rgba(255,255,255,0.35)', 0, oy + y + 0.5, 64, 0.35); } };
+    // a casement window: the glass, its frame, the middle post, a transom and glazing bars, the shade the frames throw on the glass
+    const win = (x, f, a, b, w, h, o) => { f(GL, a, b, w, h); const F = o.f || '#f4f1ea', t = o.t || 1.3, bar = (p, q, ww, hh) => { f('rgba(20,30,48,0.4)', p + 0.35, q + 0.5, ww, hh); f(F, p, q, ww, hh); };
+      if (o.tr) bar(a, b + h * o.tr, w, t); for (const m of o.m || [0.5]) bar(a + w * m - t * 0.6, b, t * 1.2, h); for (const m of o.g || []) bar(a, b + h * m, w, t * 0.45);
+      f(F, a, b, w, t); f(F, a, b + h - t * 1.3, w, t * 1.3); f(F, a, b, t, h); f(F, a + w - t, b, t, h); f('rgba(0,0,0,0.12)', a, b + h - 0.4, w, 0.4); };
+    // a stone surround with its edges, and the projecting sill with the shade and the rain's marks under it
+    const surr = (f, a, b, w, h, t, c) => { f('rgba(50,40,25,0.3)', a - t + 0.5, b - t + 0.7, w + 2 * t, h + t); f(c, a - t, b - t, w + 2 * t, h + t); f('rgba(255,255,255,0.4)', a - t, b - t, w + 2 * t, 0.4); f('rgba(255,255,255,0.25)', a - t, b - t, 0.35, h + t); f('rgba(50,40,25,0.3)', a - 0.5, b - 0.5, w + 1, h + 0.5); };
+    const sill = (x, f, a, b, w, c) => { const g = x.createLinearGradient(0, b + 2, 0, b + 12); g.addColorStop(0, 'rgba(60,50,35,0.17)'); g.addColorStop(1, 'rgba(60,50,35,0)'); x.fillStyle = g; x.fillRect(a + 1, b + 2, w - 2, 10);
+      f('rgba(30,24,16,0.42)', a + 0.4, b + 2, w - 0.4, 1.3); f(c, a, b, w, 2.1); f('rgba(255,255,255,0.6)', a, b, w, 0.7); };
+    const alt = mk(1, (x, f, r) => { f('#efebe3', 0, 0, 64, 64); plas(f, r, 0, 1);
+      surr(f, 22, 14, 20, 34, 3, '#d8cfbd'); win(x, f, 22, 14, 20, 34, { tr: 0.3 }); sill(x, f, 17.5, 48, 29, '#dbd3c2'); }, true);
+    const sht = mk(1, (x, f, r) => { f('#efebe3', 0, 0, 64, 64); plas(f, r, 0, 1);
+      surr(f, 23, 14, 18, 33, 1.8, '#e2dbcd'); win(x, f, 23, 14, 18, 33, { g: [0.33, 0.66] });
+      for (const a of [11.2, 42.8]) { f('rgba(30,24,16,0.34)', a + 0.8, 14.6, 10, 33.6); f('#a8a8a8', a, 13.6, 10, 33.6);   // (the open shutters, grey: zhFacade gives each house its colour)
+        for (let y = 15; y < 46; y += 1.5) if (Math.abs(y - 30.4) > 1) { f('#6c6c6c', a + 1.2, y, 7.6, 0.6); f('#c6c6c6', a + 1.2, y + 0.6, 7.6, 0.35); } f('#8c8c8c', a + 9.6, 13.6, 0.4, 33.6); }
+      sill(x, f, 21, 47, 22, '#dbd3c2'); }, true);
+    const hist = mk(1, (x, f, r) => { f('#ece6da', 0, 0, 64, 64); plas(f, r, 0, 0.6); ashl(f, r, 0, 8, 32, 0.13);
+      surr(f, 22, 14, 20, 38, 3.4, '#f1ecdf'); win(x, f, 22, 14, 20, 38, { tr: 0.28 });
+      f('rgba(30,24,16,0.45)', 16, 8.6, 33, 2.2); f('#f3eee2', 15, 5.6, 34, 3.2); f('rgba(255,255,255,0.7)', 15, 5.6, 34, 0.8);              // the cornice over the window
+      x.fillStyle = '#ede7da'; x.beginPath(); x.moveTo(16, 5.6); x.lineTo(32, 0.9); x.lineTo(48, 5.6); x.closePath(); x.fill(); x.strokeStyle = 'rgba(60,48,30,0.4)'; x.lineWidth = 0.6; x.beginPath(); x.moveTo(19.5, 5.2); x.lineTo(32, 1.9); x.lineTo(44.5, 5.2); x.stroke();   // its low pediment
+      sill(x, f, 17, 52, 30, '#ebe5d8'); for (const a of [19, 42]) { f('#d9d1c0', a, 54, 3, 4); f('rgba(30,24,16,0.35)', a + 3, 54.4, 0.8, 4); } }, true);   // sill on brackets
+    const com = mk(1, (x, f, r) => { f('#ebe7de', 0, 0, 64, 64); plas(f, r, 0, 0.7);
+      for (const y of [0, 21.3, 42.6]) { f('rgba(40,30,20,0.16)', 0, y, 6, 0.4); f('rgba(40,30,20,0.16)', 58, y, 6, 0.4); }
+      f('rgba(60,50,35,0.11)', 7, 51, 50, 11); for (const a of [23.6, 40.2]) f('rgba(40,30,20,0.2)', a, 51, 0.4, 11);   // the spandrel
+      win(x, f, 7, 9, 50, 39, { f: '#6e7072', t: 0.9, m: [0.333, 0.667], tr: 0.24 });
+      f('rgba(255,255,255,0.35)', 0, 0, 0.7, 64); f('rgba(40,30,20,0.25)', 6.2, 8.4, 0.8, 40); f('rgba(40,30,20,0.25)', 6.2, 8.2, 51, 0.8); sill(x, f, 5.6, 48, 52.8, '#dedace'); }, true);
+    const gnd = mk(GR, (x, f, r) => { const at = (k, fn) => { x.save(); x.beginPath(); x.rect(0, k * 64, 64, 64); x.clip(); x.translate(0, k * 64); fn(); x.restore(); }, arch = (R, y, b, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(32 - R, b); x.lineTo(32 - R, y); x.arc(32, y, R, Math.PI, 0); x.lineTo(32 + R, b); x.closePath(); x.fill(); };
+      at(0, () => { f('#ddd7ca', 0, 0, 64, 64); plas(f, r, 0, 0.8); f('rgba(30,24,16,0.4)', 0, 3, 64, 0.8);   // a shop front: the fascia, the piers, the wide window and its stone plinth
+        f('#8f8f8f', 3.4, 5, 57.2, 7.6); f('#b9b9b9', 3.4, 5, 57.2, 0.8); f('rgba(0,0,0,0.4)', 3.4, 12.6, 57.2, 1.6);
+        f('#6c6c6c', 3.4, 13.6, 57.2, 44); win(x, f, 5, 14, 54, 43, { f: '#77797c', t: 1, m: [0.36, 0.64], tr: 0.2 }); f('#a39e94', 0, 57, 64, 7); f('rgba(255,255,255,0.35)', 0, 57, 64, 0.6); });
+      at(1, () => { f('#dfd8ca', 0, 0, 64, 64); plas(f, r, 0, 0.7); ashl(f, r, 0, 8, 64, 0.1); arch(26, 31, 64, '#efe8da'); arch(23.6, 31, 64, 'rgba(40,30,20,0.35)'); arch(23, 31, 64, '#6b665d');   // an arcade's arch, the shop's window inside
+        f('#4a4742', 9, 8, 46, 26); win(x, f, 14, 26, 36, 32, { f: '#4d4a45', t: 1, m: [0.5] }); f('#efe8da', 29.6, 4.5, 4.8, 5.4); for (const a of [0, 55]) { f('#ece5d6', a, 29, 9, 2.4); f('rgba(30,24,16,0.35)', a, 31.4, 9, 0.8); f('#c4bdae', a, 58, 9, 6); } });
+      at(2, () => { f('#e6e0d4', 0, 0, 64, 64); plas(f, r, 0, 0.8); for (let y = 0, k = 0; y < 58; y += 8, k++) { f('rgba(35,26,16,0.36)', 0, y, 64, 1.3); f('rgba(255,255,255,0.5)', 0, y + 1.3, 64, 0.7); for (const a of k % 2 ? [8, 56] : [0, 52]) f('rgba(35,26,16,0.25)', a, y, 1, 8); }   // rusticated stone, an arched window
+        arch(17, 22, 55, '#f2ecdf'); arch(13.6, 22, 54.6, 'rgba(35,26,16,0.4)'); arch(13, 22, 54, GL); f('#f4f1ea', 31.2, 9, 1.6, 45); f('#f4f1ea', 19, 21.4, 26, 1.4); f('#f4f1ea', 19, 22, 1.2, 32); f('#f4f1ea', 43.8, 22, 1.2, 32); x.strokeStyle = '#f4f1ea'; x.lineWidth = 1.2; x.beginPath(); x.arc(32, 22, 12.4, Math.PI, 0); x.stroke();
+        f('#fbf7ee', 29, 3, 6, 7); sill(x, f, 16, 54, 32, '#e6dfd1'); f('#bfb8a9', 0, 58, 64, 6); f('rgba(255,255,255,0.4)', 0, 58, 64, 0.7); });
+      at(3, () => { f('#efebe3', 0, 0, 64, 64); plas(f, r, 0, 1); surr(f, 23, 15, 18, 26, 2.6, '#d8cfbd'); win(x, f, 23, 15, 18, 26, {}); sill(x, f, 19, 41, 26, '#dbd3c2');   // a house's ground floor
+        f('#bdb6a7', 0, 51, 64, 13); for (const a of [10, 31, 52]) f('rgba(40,30,20,0.2)', a, 51, 0.5, 13); f('rgba(255,255,255,0.45)', 0, 51, 64, 0.7); });
+      at(4, () => { f('#efeade', 0, 0, 64, 64); plas(f, r, 0, 0.7); ashl(f, r, 0, 5.4, 21.4, 0.1); arch(29, 44, 44, '#f6f1e6'); arch(25, 44, 44, '#b7af9c'); arch(23.5, 44, 44, GL);   // the main station's great window
+        for (let a = -2; a <= 2; a++) f('#d9d2c2', 32 + a * 8.6 - 0.4, 20, 0.8, Math.abs(a) === 2 ? 0 : 24); f('#d9d2c2', 9, 34, 46, 0.8);
+        f('#f8f3e8', 29, 13, 6, 8); f('#f6f1e6', 4, 44, 56, 3); f('rgba(30,24,16,0.35)', 4, 47, 56, 1.4); f('#f8f4ea', 0, 0, 64, 5); f('rgba(30,24,16,0.4)', 0, 5, 64, 1.6); });
     }, false);
-    return { alt, hist, com, gnd };
+    return { alt, sht, hist, com, gnd };
+  }
+  // the facades in relief, without a vertex more: behind each opening's edge (ZO) the window stands back in the wall (the view's ray goes on to it, so
+  // the reveals and the sill show and shift as one drives by), the wall's edge throws the sun's shade on it, and every window has its own curtains, blind
+  // or dark room and its own glint of the street, the houses opposite and the sky; under the eaves a cornice and its shade (the walls' u carries the
+  // number of storeys: 64 a storey), over the ground floor a string course, at the foot the damp and the shade of the pavement; the bare walls and the
+  // plaster weathered in broad patches. m: a hjCutMat's (vOuW), under nightLit (uCity)
+  function zhFacade(m, kind) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), G = kind === 'gnd', K = G ? GR : 1, fx = (v) => v.toFixed(4);
+    const rect = (o) => 'zO = vec4( ' + [o[0] / 64, 1 - o[3] / 64, o[2] / 64, 1 - o[1] / 64].map(fx).join(', ') + ' ); zR = ' + fx(o[4] / 64) + '; zD = ' + fx(o[5]) + ';', Z = ZO[kind];
+    m.extensions = { derivatives: true, shaderTextureLOD: true };
+    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZhN = mat3( modelMatrix ) * normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;\n' +
+        'float zhH( vec3 p ) { return fract( sin( dot( p, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); }\n' +
+        'bool zhIn( vec2 p, vec4 o, float r ) { return p.x > o.x && p.x < o.z && p.y > o.y && ( p.y < o.w - r || ( r > 0.0 && length( p - vec2( ( o.x + o.z ) * 0.5, o.w - r ) ) < r ) ); }')
+        .replace('#include <color_fragment>', '').replace('#include <map_fragment>', [
+          'vec3 zCam = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz;',   // (cameraPosition: r128 does not hand it to a Lambert material)
+          'vec2 zU = vUv, zX = dFdx( zU ), zY = dFdy( zU ); vec3 zN = normalize( vZhN ), zV = normalize( zCam - vOuW ), zT = normalize( vec3( zN.z, 1e-5, - zN.x ) );',
+          'float zt = dot( vOuW - zCam, zT ), zF = floor( zU.x / 64.0 ), zVn = max( dot( zV, zN ), 0.14 );',
+          'vec2 zdt = vec2( dFdx( zt ), dFdy( zt ) ), zdy = vec2( dFdx( vOuW.y ), dFdy( vOuW.y ) );',
+          'vec2 zS = vec2( dot( vec2( zX.x, zY.x ), zdt ) / max( dot( zdt, zdt ), 1e-8 ), dot( vec2( zX.y, zY.y ), zdy ) / max( dot( zdy, zdy ), 1e-8 ) * ' + fx(K) + ' );',   // (tiles a metre)
+          'vec2 zK = vec2( 1.0, ' + fx(K) + ' ), zc = fract( zU * zK ), zid = floor( zU * zK ); float zpx = max( length( zX * zK ), length( zY * zK ) ), zfar = 1.0 - smoothstep( 0.05, 0.14, zpx );',
+          'float zb = floor( dot( vColor.rgb, vec3( 7.1, 3.7, 5.3 ) ) * 4.0 + 0.5 ), zR = 0.0, zD = 0.0, zrow = ' + (G ? 'floor( ( 1.0 - zU.y ) * ' + fx(K) + ' )' : '-1.0') + '; vec4 zO = vec4( 0.0 );',
+          G ? Z.map((o, k) => (k ? 'else ' : '') + 'if ( zrow < ' + (k + 0.5).toFixed(1) + ' ) { ' + rect(o) + ' }').join('\n') : rect(Z[0]),
+          'float zh1 = zhH( vec3( zid, zb ) ), zh2 = zhH( vec3( zid.yx, zb + 3.0 ) ), zh3 = zhH( vec3( zid + 7.0, zb ) );',
+          'vec2 zo = - vec2( dot( zV, zT ), zV.y ) * zS / zVn, zq = zc; float zrev = 0.0, zsh = 1.0, zin = zhIn( zc, zO, zR ) ? 1.0 : 0.0;',
+          'if ( zin > 0.5 ) { zq = zc + zo * zD * zfar; if ( ! zhIn( zq, zO, zR ) ) { vec2 zg = vec2( zo.x > 0.0 ? zO.z - zc.x : zO.x - zc.x, zO.y - zc.y ), zw = zg / ( zo + vec2( 1e-5 ) ); zrev = zo.y < 0.0 && zw.y < zw.x ? 1.0 : 0.62; }',
+          '  zq = clamp( zq, zO.xy + 0.004, zO.zw - 0.004 );',
+          '  #if NUM_DIR_LIGHTS > 0',
+          '  vec3 zL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float zLn = dot( zL, zN );',
+          '  if ( zLn > 0.02 && zrev < 0.5 ) { vec2 zl = zq + vec2( dot( zL, zT ), zL.y ) * zS / zLn * zD; if ( ! zhIn( zl, zO, zR ) ) zsh = 1.0 - 0.5 * zfar; }',
+          '  #endif',
+          '}',
+          'vec2 vUv = zU + ( zq - zc ) / zK;',   // (from here on, litWindows' look-up too, the window where the ray meets it)
+          'vec3 ztx = mapTexelToLinear( texture2DGradEXT( map, vUv, zX, zY ) ).rgb; float zgl = zin * smoothstep( 0.05, 0.16, ztx.b - ztx.r );',
+          'vec3 zwall = ztx * vColor.rgb; float zam = sin( zt0( vOuW, zT ) * 0.37 + sin( vOuW.y * 0.31 ) * 1.3 ) * sin( vOuW.y * 0.43 + zt0( vOuW, zT ) * 0.11 );',
+          'float zhm = zU.y / max( abs( zS.y ), 1e-4 );',   // (metres up the storeys' wall)
+          kind === 'sht' ? 'if ( zc.y > 0.262 && zc.y < 0.788 && ( abs( zc.x - 0.253 ) < 0.079 || abs( zc.x - 0.747 ) < 0.079 ) ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.45 ? vec3( 0.3, 0.42, 0.34 ) : zs < 0.65 ? vec3( 0.46, 0.5, 0.52 ) : zs < 0.85 ? vec3( 0.5, 0.36, 0.28 ) : vec3( 0.36, 0.46, 0.55 ) ); }' : '',
+          G ? 'if ( zrow < 0.5 && zc.x > 0.052 && zc.x < 0.948 && zc.y > 0.1 && zc.y < 0.925 ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.3 ? vec3( 0.34, 0.35, 0.37 ) : zs < 0.5 ? vec3( 0.27, 0.4, 0.34 ) : zs < 0.65 ? vec3( 0.52, 0.27, 0.24 ) : zs < 0.82 ? vec3( 0.66, 0.56, 0.42 ) : vec3( 0.28, 0.36, 0.48 ) ); }\n' +
+            'if ( zin < 0.5 ) { float zy = zc.y / max( abs( zS.y ), 1e-4 ); zwall *= ( 1.0 - 0.42 * exp( - max( zy - 0.45, 0.0 ) * 1.5 ) ) * ( 1.0 - 0.3 * smoothstep( 0.93, 1.0, zc.y ) ); }' :
+            'if ( abs( zS.x ) < 1e-3 ) zwall *= 0.93 + 0.1 * zam;\n' +   // (a bare wall)
+            'if ( zF > 0.5 ) { float zd = ( zF - zU.y ) / max( abs( zS.y ), 1e-4 ); zwall *= zd < 0.42 ? ( zd < 0.1 ? 1.12 : zd < 0.16 ? 0.72 : zd < 0.36 ? 1.06 : 0.62 ) : 1.0 - 0.4 * exp( - ( zd - 0.42 ) * 2.2 );' +
+            ' zwall *= zhm < 0.3 ? ( zhm > 0.24 ? 1.12 : zhm < 0.07 ? 0.66 : 1.06 ) : 1.0; }',
+          'zwall *= 0.985 + 0.05 * zam; if ( zrev > 0.0 ) zwall = vColor.rgb * vec3( 0.9, 0.87, 0.8 ) * ( zrev > 0.9 ? 0.95 : zrev ) * ( 1.0 - 0.25 * step( zrev, 0.9 ) );',
+          // the glass: its room (dark, a curtain at the sides, a net across, a blind part way down), or the shop's display; over it the glint
+          'vec2 zp = ( zq - zO.xy ) / max( zO.zw - zO.xy, vec2( 1e-3 ) ); vec3 zroom = vec3( 0.075, 0.082, 0.095 ) * ( 0.7 + 0.9 * zh2 );',
+          'float zcl = smoothstep( 0.35, 0.6, zpx ); vec3 zcu = mix( vec3( 0.62, 0.6, 0.55 ), vec3( 0.55, 0.47, 0.38 ), step( 0.72, zh3 ) ) * ( 0.88 + 0.12 * sin( zp.x * 60.0 ) );',
+          G ? 'if ( zrow < 1.5 ) { float zby = zp.y, zbx = floor( ( zq.x + zid.x ) * 9.0 ), zg1 = zhH( vec3( zbx, zb, 1.0 ) ), zg2 = zhH( vec3( zbx, zb, 5.0 ) );\n' +
+            '  vec3 zgd = zg2 < 0.25 ? vec3( 0.55, 0.5, 0.42 ) : zg2 < 0.45 ? vec3( 0.5, 0.2, 0.17 ) : zg2 < 0.6 ? vec3( 0.2, 0.32, 0.46 ) : zg2 < 0.8 ? vec3( 0.62, 0.6, 0.57 ) : vec3( 0.55, 0.44, 0.18 );\n' +
+            '  zroom = mix( vec3( 0.34, 0.29, 0.23 ), vec3( 0.12, 0.115, 0.11 ), smoothstep( 0.05, 0.8, zp.y ) ); if ( zby < 0.12 ) zroom = vec3( 0.46, 0.42, 0.36 ); else if ( zby < 0.2 + 0.36 * zg1 && fract( ( zq.x + zid.x ) * 9.0 ) > 0.18 ) zroom = zgd * ( 0.75 + 0.5 * zp.y );\n' +
+            '  totalEmissiveRadiance += zroom * vec3( 1.0, 0.8, 0.55 ) * ( zgl * ( 0.1 + 1.5 * uCity ) ); }\nelse ' : '',
+          'if ( zh1 < 0.34 ) zroom = mix( zroom, zcu, step( 0.27, abs( zp.x - 0.5 ) ) ); else if ( zh1 < 0.5 ) zroom = zcu * 0.72; else if ( zh1 < 0.68 ) zroom = mix( zroom, vec3( 0.66, 0.65, 0.62 ) * ( 0.9 + 0.1 * sin( zp.y * 90.0 ) ), step( 1.0 - 0.75 * zh2, zp.y ) );',
+          'vec3 zNr = normalize( zN + zT * ( zh2 - 0.5 ) * 0.07 + vec3( 0.0, ( zh3 - 0.4 ) * 0.16, 0.0 ) ), zRf = reflect( - zV, zNr ); float zrn = max( dot( zRf, zN ), 0.08 ), zyh = ' + (G ? 'zc.y * 4.0' : '4.0 + zhm') + ' + zRf.y / zrn * 15.0, ztr = zt0( vOuW, zT ) + dot( zRf, zT ) / zrn * 15.0;',
+          'vec2 zcw = abs( fract( vec2( ztr / 3.4, zyh / 3.3 ) ) - 0.5 ); vec3 zop = vec3( 0.66, 0.62, 0.54 ) * ( 1.0 - 0.5 * step( zcw.x, 0.18 ) * step( zcw.y, 0.27 ) );',
+          'vec3 zsky = vec3( 0.7, 0.8, 0.9 );\n#ifdef USE_FOG\nzsky = fogColor;\n#endif',
+          'vec3 zrc = mix( vec3( 0.2, 0.205, 0.22 ), mix( zop, vec3( 0.86, 0.9, 0.96 ), smoothstep( 15.0, 17.0, zyh ) ), smoothstep( -0.6, 0.4, zyh ) ) * dot( zsky, vec3( 0.33 ) );',
+          'float zfr = 0.14 + 0.6 * pow( 1.0 - clamp( dot( zV, zN ), 0.0, 1.0 ), 3.0 );',
+          'diffuseColor.rgb *= mix( zwall * zsh, zroom * mix( 1.0, zsh, 0.6 ), zgl );',
+          'totalEmissiveRadiance += zrc * ( zfr * zgl * ( 1.0 - 0.8 * uCity ) );'].join('\n'))
+        .replace('void main() {', 'float zt0( vec3 p, vec3 t ) { return p.x * t.x + p.z * t.z; }\nvoid main() {'); };
+    m.customProgramCacheKey = () => key + '|zhF' + kind; return m;
   }
   // ---- the roofs (128 px a repeat, tileable; near white, tinted by the roofs' vertex colours): four courses of plain clay tiles (the old
   // town's beaver tails, their lower ends rounded), each course half a tile along from the one below, in the shadow of the one above at its
@@ -543,7 +610,7 @@
     });
 
     const flC = new Chunks(256, true), facC = new Chunks(256, true), roofs = new Chunks(256, true), rget = (x, z) => { const g = roofs.get(x, z); g.dUV = ZRW; return g; };   // (the walls with windows: tex.facade's, with shutters; the roofs)
-    const FA = new Chunks(256, true), FH = new Chunks(256, true), FM = new Chunks(256, true), gfl = new Chunks(256, true), ZF = zhFacadeTex();   // (zhFacadeTex's alt, hist, com, gnd)
+    const FA = new Chunks(256, true), FH = new Chunks(256, true), FM = new Chunks(256, true), gfl = new Chunks(256, true), ZF = zhFacadeTex(LOD.tier > 0 ? 256 : 128);   // (zhFacadeTex's alt, hist, com, gnd)
     // the arcades along the walls (ZD.fac.arc: OSM's covered=arcade and the covered sidewalks), as segments
     const ARC = []; for (const fl of (ZD.fac && ZD.fac.arc) || []) { const p = flat2(fl); for (let k = 0; k + 1 < p.length; k++) ARC.push([p[k], p[k + 1]]); }
     const arcAt = (a, b) => { const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, ex = b[0] - a[0], ez = b[1] - a[1], el = Math.hypot(ex, ez) || 1;
@@ -697,7 +764,7 @@
         if (gf >= 0) { const row = ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, [v0, v1] = gRow(row), gb = Math.max(1, Math.round(len / (row === 1 ? 3.8 : bay)));
           if (row === 1) nArc++;
           gfl.get(cx, cz).quadO([a[0], y0 - 0.5, a[1]], [b[0], y0 - 0.5, b[1]], [b[0], y0 + G0, b[1]], [a[0], y0 + G0, a[1]], gc, inside, [[0, v0], [gb, v0], [gb, v1], [0, v1]]); }
-        g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[0, 0], [bays, 0], [bays, fl], [0, fl]]);
+        g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[fl * 64, 0], [fl * 64 + bays, 0], [fl * 64 + bays, fl], [fl * 64, fl]]);   // (64 a storey: zhFacade)
       }
     }
     // a row of shed dormers (Schleppgauben) on a slope whose eave runs along local x at z = sd * D2, rising ks a metre inwards: at xs, 1.5 m
@@ -1106,7 +1173,7 @@
           for (const y of [g0, h]) { const c = col.map(v => Math.min(1, v * 1.12)), n = (t) => { const q = P(t, y); return [q[0] + tz * 0.5, q[1], q[2] - tx * 0.5]; }; fg.quadUp(P(0, y + 0.1), P(len, y + 0.1), n(len), n(0), [c, c, c, c]); }
           g0 = h; if (lo - g0 < 0.1) g0 = lo - 0.1; }
         const fl = pl ? 0 : Math.max(1, Math.round((lo - g0) / sh)), u = pl || gf === 4 && g0 > G0 ? 0 : bays; const e0 = flat ? h0 : lo, e1 = flat ? h1 : lo;   // (nearly level eaves: the wall's top follows them, no slit under the roof's higher end)
-        fg.quadO(P(0, g0 || -0.5), P(len, g0 || -0.5), P(len, e1), P(0, e0), col, I, [[0, 0], [u, 0], [u, fl], [0, fl]]);
+        fg.quadO(P(0, g0 || -0.5), P(len, g0 || -0.5), P(len, e1), P(0, e0), col, I, [[fl * 64, 0], [fl * 64 + u, 0], [fl * 64 + u, fl], [fl * 64, fl]]);
         if (flat) return;
         let up = true, uni = true; for (let k = 1; k < prof.length; k++) { const d = prof[k][1] - prof[k - 1][1]; if (d < -0.05) up = false; else if (d > 0.05 && !up) uni = false; if (prof[k][0] - prof[k - 1][0] < 1e-4 && Math.abs(d) > 0.2) uni = false; }
         if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, col, I, bay); }
@@ -1276,12 +1343,12 @@
       nPart++;
     }
     const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const wMat = (t) => nightLit(fMat(t), 0.26, 1);
-    for (const t of [ZF.alt, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
+    const wMat = (k) => nightLit(zhFacade(fMat(ZF[k]), k), 0.26, 1);
+    for (const t of [ZF.alt, ZF.sht, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
     for (const [k, g] of [...flC.map]) { const r = roofs.map.get(k); if (!r || g.P.length > 750) continue;   // (a chunk with only a few flat roofs: they go in with the tiled ones, plain, a draw call less)
       for (const q of ['P', 'N', 'C']) for (const v of g[q]) r[q].push(v); for (let q = 0; q < g.P.length / 3; q++) r.U.push(ZRW[0], ZRW[1]); flC.map.delete(k); }
-    facC.addTo(root, wMat(tex.facade), true, true); FA.addTo(root, wMat(ZF.alt), true, true); FH.addTo(root, wMat(ZF.hist), true, true); FM.addTo(root, wMat(ZF.com), true, true);
-    gfl.addTo(root, nightLit(fMat(ZF.gnd), 0.3, 3), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
+    facC.addTo(root, wMat('sht'), true, true); FA.addTo(root, wMat('alt'), true, true); FH.addTo(root, wMat('hist'), true, true); FM.addTo(root, wMat('com'), true, true);
+    gfl.addTo(root, nightLit(zhFacade(fMat(ZF.gnd), 'gnd'), 0.3, 3), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
     flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);   // (the flat roofs' gravel, zhGravelTex)
 
     // the flat strips laid piece by piece (the side streets' 4 m, the kerbs, the lane lines, the pedestrian areas' cells): pieces of one colour that
