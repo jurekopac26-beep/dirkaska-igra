@@ -56,7 +56,7 @@
   /* ---------------- settings ---------------- */
   const phoneSh = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;   // (a phone or a tablet: the cheaper shadows, shadowLite)
   const lowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 3);
-  const DEF = { phys: 'cs', slide: 0, teza: 0, control: 'buttons', camera: 'chase', zoom: 1.4, assist: 2, difficulty: 1, autoGas: 0, autoBrake: 0, notes: 1, quality: lowEnd ? 'normal' : 'high', detail: 'auto', shadows: 1, sound: 1, vibrate: 2, camShake: 0, camLand: 0, camKerb: 0, camMis: 0, tiltSens: 22, tiltInvert: 0, car: 0, color: 0, track: firstTrackId(), comm: 1, codrv: 1, damage: 1, weather: 'dry', season: 'summer', tod: 'day', mode: 'race', ghost: 1, quali: 0, cmp: 'auto', pitCmp: 'auto', name: 'Igralec', lang: 'sl', saver: 'off', amb: 1, tower: 1, length: 'short', fuel: 0, faults: 1, slip: 1, radio: 1, engV: 1, hlv: 1, line: 0, intro: 0, music: 1, menuCam: 1, rivals: -1, carLow: 0, carDet: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'normal' : 'high', lastTrack: '', dmgDet: 1, xBody: 0, xPaint: 0, xRoll: 0, xBump: 0, xAi: 0, xParts: 0, xDrag: 0, xDust: 0, xShake: 0, xHandle: 0, crV: 5, debris: 1, crTf: 0, tAiSpr: 0, tAiFol: 0, tAiPush: 0, tAiSide: 0, tAiKerb: 0, crPm: 0, crE: 0, crMu: 0, crYaw: 0, crGl: 0, crSl: 0, crFx: 0, zbIzz: 1, zbSpomin: 1, zbGold: 0, zbDrag: 0 };   // (carDet: Detajli avtov, the cars' small details (Visoki on a computer, Normalni on a phone) and Razbijanje · nov način's dense bodies: Normalni the player's only, Visoki every car's)
+  const DEF = { phys: 'nova', slide: 0, teza: 0, control: 'buttons', camera: 'chase', zoom: 1.4, assist: 2, difficulty: 1, autoGas: 0, autoBrake: 0, notes: 1, quality: lowEnd ? 'normal' : 'high', detail: 'auto', shadows: 1, sound: 1, vibrate: 2, camShake: 0, camLand: 0, camKerb: 0, camMis: 0, tiltSens: 22, tiltInvert: 0, car: 0, color: 0, track: firstTrackId(), comm: 1, codrv: 1, damage: 1, weather: 'dry', season: 'summer', tod: 'day', mode: 'race', ghost: 1, quali: 0, cmp: 'auto', pitCmp: 'auto', name: 'Igralec', lang: 'sl', saver: 'off', amb: 1, tower: 1, length: 'short', fuel: 0, faults: 1, slip: 1, radio: 1, engV: 1, hlv: 1, line: 0, intro: 0, music: 1, menuCam: 1, rivals: -1, carLow: 0, carDet: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'normal' : 'high', lastTrack: '', dmgDet: 1, xBody: 0, xPaint: 0, xRoll: 0, xBump: 0, xAi: 0, xParts: 0, xDrag: 0, xDust: 0, xShake: 0, xHandle: 0, crV: 5, debris: 1, crTf: 0, tAiSpr: 0, tAiFol: 0, tAiPush: 0, tAiSide: 0, tAiKerb: 0, crPm: 0, crE: 0, crMu: 0, crYaw: 0, crGl: 0, crSl: 0, crFx: 0, zbIzz: 1, zbSpomin: 1, zbGold: 0, zbDrag: 0 };   // (carDet: Detajli avtov, the cars' small details (Visoki on a computer, Normalni on a phone) and Razbijanje · nov način's dense bodies: Normalni the player's only, Visoki every car's)
   let S = Object.assign({}, DEF), carIn = false;   // (carIn: the stored settings have a car index of their own; the car's migration below)
   let records = {};
   // Prvič na cesti (the first start): a browser that has never kept the game's settings (read before anything below writes them), nor
@@ -84,6 +84,9 @@
   // one-time move to the short race (Dolžina dirke: Kratka, the default from 24. 12. 2026 on, by the user's decision; it was Običajna, so nearly
   // everybody has it without having chosen it); a length picked later stays
   try { if (!localStorage.getItem('tdgp-defaults-v8')) { S.length = 'short'; localStorage.setItem('tdgp-defaults-v8', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
+  // one-time move to the new driving physics (Fizika vožnje: Nova, the default from 25. 12. 2026 on, by the user's decision; it was Klasična, so
+  // nearly everybody has it without having chosen it); Klasična picked later stays
+  try { if (!localStorage.getItem('tdgp-defaults-v9')) { S.phys = 'nova'; localStorage.setItem('tdgp-defaults-v9', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
   if (![0, 1, 2].includes(+S.tower)) S.tower = 1;
   // one camera, behind the car, on a phone held either way (the isometric, kino and cockpit cameras are gone): an old setting moves to it
   S.camera = 'chase';
@@ -359,8 +362,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // every pattern: Vse now (an old saved setting or an imported profile, once; never in DEF, or a stored one without it would pass as new)
   if (S.vibV !== 2) { S.vibrate = +S.vibrate ? 2 : 0; S.vibV = 2; save(); }
   // a special mission's options with its car from the garage (Matej 5. 12. 2026, garaza-dirka-0512: the garage's car in every mode): a mission
-  // that drives one of the game's own cars (its car: 'ev') drives the player's one from the garage, its paint, parts, stripes and number, if
-  // the garage has it; the missions' special vehicles (KIT.truckModel, not in Core.MODELS) stay as the mission made them
+  // that drives one of the game's own cars (its car: 'ev') drives the player's one: its paint always, its parts, stripes and number if the
+  // garage has it; the missions' special vehicles (KIT.truckModel, not in Core.MODELS) stay as the mission made them
   const misOpts = () => {
     const o = MS.opts(); if (!o || !o.playerModel || Core.MODELS.indexOf(o.playerModel) < 0) return o;
     const id = o.playerModel.id, v = vidCar(id), k = v && v.color, g = bought(id) && v;
@@ -1096,8 +1099,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     aero: 'Pritisk na cesto: več oprijema v hitrih ovinkih, a malo več zračnega upora.'
   };
   // the career's price of an upgrade, from level `from` to `to`: the garage's (B488, the user's choice 23. 12. 2026: the garage's prices
-  // everywhere), GarageShop.upgPrice (js/garage-shop.js): the cheapest parts of the shop that give the level, the same for every car
-  const upgPrice = (part, from, to) => GarageShop.upgPrice(part, from, to);
+  // everywhere), GarageShop.upgPrice (js/garage-shop.js): the cheapest parts of the shop that give the level, dearer on a dear car (B665)
+  // the parts the car already has (bought, then taken off in the garage) free (d14-cene-ponovno, 25. 12. 2026): GarageShop.ownCar, ownLevel
+  const upgCar = () => { const id = Core.MODELS[S.car].id; return GarageShop.ownCar(garOf(id), upgOf(id), id); };
   function upgEffect(id, lv) {
     if (!lv) return tr('serijsko');
     const U = {}; U[id] = lv; const m = Core.upgMods(U), pc = (x) => '+' + Math.round((x - 1) * 100) + '\u00a0%';
@@ -1107,25 +1111,28 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     return tr('+{0}\u00a0% oprijema pri 150\u00a0km/h, {1}\u00a0upora', Math.round(m.aeroK * 41.7 * 41.7 * 100), pc(m.drag));
   }
   function buildUpgScreen() {
-    const M = Core.MODELS[S.car], U = upgOf(M.id), st = Core.upgStats(M, U);
+    const M = Core.MODELS[S.car], U = upgOf(M.id), st = Core.upgStats(M, U), own = inCareer() ? upgCar() : null;
+    const pr = (k, i) => { const q = GarageShop.ownLevel(own, k, i, M.id); return '<span class="pr">' + (q.own ? tr('✓ imaš') : eur(q.price)) + '</span>'; };
     $('upg-car').textContent = M.name + (inCareer() ? ' · ' + eur(career.money) : '');
     document.querySelector('#s-upg [data-act="upg-reset"]').classList.toggle('off', inCareer());   // (the career: bought parts stay on)
     $('upg-stats').innerHTML = statRows(M.stats, st) + '<span class="upg-km">' + tr('{0} KM', Math.round(st.kw * 1.36)) + (U.motor ? tr(' (serijsko {0} KM)', Math.round(M.kw * 1.36)) : '') + ' · ' + M.mass + ' kg</span>';
     $('upg-list').innerHTML = Core.UPG.map(u => '<div class="upg-row"><div class="upg-top"><span class="rlbl">' + tr(u.name) + '</span><span class="upg-eff">' + upgEffect(u.id, U[u.id]) + '</span></div>' +
       '<div class="seg upg-seg" data-upg="' + u.id + '">' + u.lv.map((n, i) => '<button data-lv="' + i + '" class="' + (i === U[u.id] ? 'sel' : inCareer() && i < U[u.id] ? 'have' : '') + '">' + tr(n) +
-        (inCareer() && i > U[u.id] ? '<span class="pr">' + eur(upgPrice(u.id, U[u.id], i)) + '</span>' : '') + '</button>').join('') + '</div>' +
+        (own && i > U[u.id] ? pr(u.id, i) : '') + '</button>').join('') + '</div>' +
       '<p class="upg-desc">' + tr(UPG_TXT[u.id] || '') + '</p></div>').join('');
   }
 
-  // an upgrade level picked: free outside the career; in it a higher level is bought (the levels in between too), a lower one cannot be sold
+  // an upgrade level picked: free outside the career; in it a higher level is bought (the levels in between too), one the car has the parts for is fitted free, a lower one cannot be sold
   function upgPick(part, lv) {
     const M = Core.MODELS[S.car], U = upgOf(M.id), u = Core.UPG.find(x => x.id === part);
     if (inCareer()) {
       if (lv < U[part]) { toast(tr('V karieri kupljenih delov ne moreš prodati.'), 2600); return; }
       if (lv === U[part]) return;
-      const pr = upgPrice(part, U[part], lv);
+      const own = upgCar(), q = GarageShop.ownLevel(own, part, lv, M.id), pr = q.price, g = garOf(M.id);
       if (career.money < pr) { toast(tr('Premalo denarja: {0} {1} stane {2}, imaš {3}.', tr(u.name), tr(u.lv[lv]), eur(pr), eur(career.money)), 3200); return; }
+      if (g) GarageShop.ownFit(g, own, part, q);   // (the garage's list of the car's parts kept as it opens it; a car never in the garage: made there, from its levels)
       career.money -= pr; U[part] = lv; careerSave();
+      if (q.own) { toast(tr('Nameščeno: {0} – {1}. Že kupljeno, brezplačno.', tr(u.name), tr(u.lv[lv])), 3000); buildUpgScreen(); return; }
       toast(tr('Kupljeno: {0} – {1} za {2}. Ostane {3}.', tr(u.name), tr(u.lv[lv]), eur(pr), eur(career.money)), 3000);
     } else { U[part] = lv; save(); }
     buildUpgScreen();
@@ -2006,7 +2013,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // (red: when among them each part came loose or the roof sank a step: [how many knocks before it, its name, bits], Render's udRed; the race
     // before's first, its parts hung already: of the new only what is not there yet)
     const okR = (q) => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && typeof q[1] === 'string' && q[1].length < 40;
-    const redOf = (s, L0, L, ds) => (Array.isArray(s.red) ? s.red : []).filter(okR).map(q => [ds + L0.slice(0, q[0]).filter(e => L.includes(e)).length, q[1], q[2] & 3]);
+    const redOf = (s, L0, L, ds) => (Array.isArray(s.red) ? s.red : []).filter(okR).map(q => [ds + L0.slice(0, q[0]).filter(e => L.includes(e)).length, q[1], q[2] & 15]);
     const u0 = Array.isArray(st.udarci) ? st.udarci : []; let ud = u0.filter(ok), red;
     if (pd) {
       const p0 = Array.isArray(pd.udarci) ? pd.udarci : [], p1 = p0.filter(ok), n1 = ud.filter(e => !e.old), r0 = redOf(pd, p0, p1, 0), ime = new Set(r0.map(q => q[1])); let sn = r0.filter(q => q[1] === '#streha').length;
@@ -3666,7 +3673,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function pkFlyCap(k) {   // the caption of place k: its name and height
     const C = Render.pkFly.caps, c = C[k], el = $('pk-fly'), al = track.def.alt, a = al && !k ? al[0] : al && k === C.length - 1 ? al[1] : track.altAt(track.hy[track.idx(c.s)]);   // (the start's and the finish's: as the HUD shows them)
-    el.children[1].textContent = tr(c.n); el.children[2].textContent = a != null ? numDot(al ? clamp(a, ...altSpan(track.def)) : a) + ' m' : '';   // (a descent: its alt falls)
+    el.children[1].textContent = Lang.place(c.n); el.children[2].textContent = a != null ? numDot(al ? clamp(a, ...altSpan(track.def)) : a) + ' m' : '';   // (a descent: its alt falls)
   }
   function pkFlyStep() {   // updatePhase, in the intro: the shot and its caption at this moment
     const o = Render.pkFly.at(phaseT), el = $('pk-fly');

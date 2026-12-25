@@ -37,7 +37,7 @@
      trave: the grass among that open land (grass / (grass + shrubs)) by the section of `odsek` metres from the start line, left and right of
      the road (the builder's side 0 and 1), a digit 0–9 for 0–100 %, '-' where under a tenth of the section's band is open land. */
   const MERITVE = {};   // (each track's own builder puts its numbers in: js/world-spa.js, js/world-nring.js …)
-  const CAKA = ['quezaltepeque'];   // (measured, not switched on yet: its world stays as it is until its own pull request with its fingerprint; then take it off this list)
+  const CAKA = [];   // (tracks measured but not switched on yet: such a world stays as it is until its own pull request with its fingerprint)
   const aktivna = (def) => prava(def) && !!MERITVE[def.id] && CAKA.indexOf(def.id) < 0;
 
   /* How strongly the measured colour moves the game's (0 none, 1 all of the measured hue): only the hue and the saturation move, never the
