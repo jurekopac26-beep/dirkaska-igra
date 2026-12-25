@@ -41,7 +41,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 Fizika, os in širina ceste so enake. Metri so od starta, L levo, D desno. Slike s kamero za avtom: `docs/slike/gudauri/crpalka-500m-*.webp`, `prikljucek-560m-*`, `prikljucek-2010m-*`, `prikljucek-2960m-*`, `hotel-3620m-*`, po pregledu `prikljucek-860m-*`, `prikljucek-3425m-*`, `prikljucek-3450m-*`, `rastje-4440m-*`.
 
 - **Priključki** (OSM): 16; pregrada se na ustju odpre, čez njo so oranžni stebrički. Prej jih je bilo narisanih 7, čez nje je tekla pregrada. Nenarisani: 476 L, 502 L, 548 L, 850 D, 3660 L in 3994 L (pot teče skoraj vzporedno s cesto, zato odprtine v pregradi ni mogoče narediti).
-- **Dva priključka sta krajša kot v OSM** (`krajsaj` v `tools/cesta/izvoz.py`): 884 D na 54 m, ker bi zadnjih ~10 m segalo v stavbo 844 D (konec je še ~2,9 m nad tlemi, prej 3,5 m, pod podpornim zidom); 3493 D na 44 m. Ta je v OSM neasfaltirana (`surface=unpaved`) in gre naprej še vsaj 200 m, a pobočje pod njo prečno vse bolj pada. Prej se je pri 28 m končala z vidnim robom ~1,4 m nad tlemi; zdaj sledi OSM do 44 m, na zadnjih ~26 m se spusti na tla in izgine v teren (`potoni` v `izvoz.py`, konec 2 v `js/world-cesta.js`, samo na tej progi).
+- **Dva priključka sta krajša kot v OSM** (`krajsaj` v `tools/cesta/izvoz.py`): 884 D na 28 m (od 25. 12.; prej 54 m): naprej se zaleti v vznožje zidu zgornje ceste in je tam puščala koničast kup (točke so skrajšane ročno v `js/tracks/gudauri.js`, `krajsaj` v skupnem orodju ima še 54); 3493 D na 44 m. Ta je v OSM neasfaltirana (`surface=unpaved`) in gre naprej še vsaj 200 m, a pobočje pod njo prečno vse bolj pada. Prej se je pri 28 m končala z vidnim robom ~1,4 m nad tlemi; zdaj sledi OSM do 44 m, na zadnjih ~26 m se spusti na tla in izgine v teren (`potoni` v `izvoz.py`, konec 2 v `js/world-cesta.js`, samo na tej progi).
 
   ![Konec stranske ceste 3493 D, pred in po: 3445 in 3465 m](../slike/dodelava/gudauri-3493-pred-po.webp)
 - **Gozd 4400–4600 m L**: 22 celic po 10 m, ki so po ESA WorldCover 2021 drevesa in imajo krošnje vsaj 3,5 m, igra pa je tam imela travo ali grmovje, je zdaj gozd (`GOZD` v `js/world-gudauri-obcestje.js`). Večina je pod robom pobočja, zato je razlika s ceste majhna. OSM ima tam grmičevje.
@@ -148,7 +148,7 @@ Veja `dodelava/gudauri-odgovori-2312` (iz tretje faze). Vožnja, os, širina in 
 
 ## Videz kot v resnici (25. 12. 2026, #2308)
 
-Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in potem `slike/gudauri-videz-2512`. Samo grafika v treh datotekah te proge (`js/world-gudauri.js`, `js/world-gudauri-obcestje.js`, `js/world-gudauri-stavbe.js`); os, širina, višine ceste, trki, fizika in kamere so enaki. Metri od starta, L levo, D desno.
+Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in potem `slike/gudauri-videz-2512`. Samo grafika v treh datotekah te proge (`js/world-gudauri.js`, `js/world-gudauri-obcestje.js`, `js/world-gudauri-stavbe.js`) in ena krajša stranska pot v `js/tracks/gudauri.js`; os, širina, višine ceste, trki, fizika in kamere so enaki. Metri od starta, L levo, D desno.
 
 **Viri.** OSM (API 25. 12. 2026, ODbL): lastnosti ceste, potok, prepust, grmovje, gozd, stavbe z etažami, poti, oprema. Copernicus GLO-30: nakloni brežin (tla v igri). Sentinel-2 L2A (2. 9. 2024, 31. 7., 3. 8., 30. 8. in 31. 8. 2025; vsebuje spremenjene podatke Copernicus Sentinel): barva tal in streh. Splet: samo **izvlečki iskalnika** (strani omrežje seje ni odprlo; uporabljena so dejstva, nobena slika ali daljše besedilo): [lavni tok Gudauri–Mleti](https://repository.geologyscience.ru/bitstreams/e0ba0028-6aeb-4af0-9130-d62484344d6e/download), [cesta po toku, rdečkasti andezit](https://bibliotekar.ru/2-7-29-geologiya-kavkaza/52.htm), [subalpska zelišča](https://www.researchgate.net/publication/358384621), [travniki, EBRD Dariali](https://www.ebrd.com/english/pages/project/eia/45542atbc.pdf), [brezovo krivulje na 2240 m](https://aj.tubitak.gov.tr/botany/issues/bot-13-37-6/bot-37-6-12-1301-38.pdf), [krivulje do 3 m, ADB Kvešeti–Kobi](https://www.adb.org/sites/default/files/project-documents/51257/51257-001-dpta-en.pdf) (pri zadnjem eden od dveh dokumentov ADB).
 
@@ -156,8 +156,8 @@ Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in po
 |---|---|---|---|
 | Tla ob cesti | paša in senožeti, trava do vozišča, vmes golo in gramoz (Sentinel-2 31. 8. 2025; subalpski travniki z *Bromopsis variegata*, *Agrostis*: študija EBRD za Dariali) | enobarvna bež-olivna ploskev z raztegnjenim vzorcem in ostrimi zaplatami, rjava črta ob asfaltu | trava, gramoz in skala s svojimi teksturami po barvi in naklonu tal, brez ponavljanja in brez črte ob robu |
 | Trava in zelišča | visoka zelišča subalpskega pasu (*Trollius*, *Geranium*, *Betonica*: pregled rastja gruzijskega Kavkaza) | rumene piramide na redko | šopi trav in listov, ki se redčijo na golem; redki cvetovi |
-| Grmi in drevesa | gozdna meja: brezovo krivulje *Betula litwinowii*, »up to 3m tall«, z jerebiko in kavkaškim rododendronom (presoji vplivov ceste Kvešeti–Kobi, ADB); grmovje OSM w846666874 4316–4644 D do ceste, w846666597 4848–4882 L | temni šestkotniki, visoka drevesa | nizke večdebelne breze (do 3,4 m), preproge rododendrona, grmi; **iglavcev in brina ni** (noben vir) |
-| Skale ob strminah | cesta teče po lavnem toku Gudauri–Mleti: temno siv masiven andezit in trahiandezit (članek 2006, repository.geologyscience.ru); nižje proti Mleti rdečkasti andezit skozi zeleno grmovje (vodnik, bibliotekar.ru) | gladke olivne ploskve; stoječe plošče; ogromne sive krogle ob cesti (860 L, 1300 D, 1800 D, 2900 D, 3300 L, 4700 D) | povsod, kjer ima višinski model naklon nad ~40°, razpokane skalne stene s polico trave (najbolj 4400–4720 D, 1300 L, 3900 D); temno, oglato kamenje v skupinah; velikih krogel in plošč ni |
+| Grmi in drevesa | gozdna meja: brezovo krivulje *Betula litwinowii*, »up to 3m tall«, z jerebiko in kavkaškim rododendronom (presoji vplivov ceste Kvešeti–Kobi, ADB); grmovje OSM w846666874 4316–4644 D do ceste, w846666597 4848–4882 L | temni šestkotniki, visoka drevesa | nizke večdebelne breze (do 3,3 m), preproge rododendrona, grmi; **iglavcev in brina ni** (noben vir) |
+| Skale ob strminah | cesta teče po lavnem toku Gudauri–Mleti: temno siv masiven andezit in trahiandezit (članek 2006, repository.geologyscience.ru); nižje proti Mleti rdečkasti andezit skozi zeleno grmovje (vodnik, bibliotekar.ru) | gladke olivne ploskve; stoječe plošče; ogromne sive krogle ob cesti (860 L, 1300 D, 1800 D, 2900 D, 3300 L, 4700 D) | kjer ima višinski model naklon nad ~36°, razpokane skalne stene s policami trave (najbolj 4400–4720 D, 1300 L, 3900 D), pod robom ceste samo posamezni grebeni; temno, oglato kamenje v skupinah; velikih krogel in plošč ni |
 | Zidovi | vira ni; po lavi ob cesti | svetel bež zidak v ravnih vrstah | na istih mestih lomljen temen andezit z malto |
 | Odbojne ograje | vira ni (OSM nima nobene) | tanka cev | na istih mestih jeklena ograja z W-profilom na stebričkih |
 | Potok 4666 m | OSM w571729386 (pobočje D), prepust w571729385 (`tunnel=culvert`), w571729393 (L čez rob, 7,1 m od osi) | ni bil narisan | struga s kamni in tekočo vodo do obeh glav prepusta; **širina (~1,2 m vode) je ocena**; most w170403209 ima v OSM samo `bridge=yes`, zato ograja mostu ni narisana |
@@ -166,11 +166,31 @@ Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in po
 
 ### Rastje
 
-Kje kaj raste, določa raba tal (ESA WorldCover, višina krošenj) in OSM: na »gozdu« breze krivulje (72 %), grmi in rododendron, na »grmovju« rododendron in grmi, na travniku skoraj nič. Drevesa so visoka 1,9–3,4 m, široka 2,4–4,6 m. Oblika ostaja »mehke krogle« (5. 11. 2026).
+Kje kaj raste, določa raba tal (ESA WorldCover, višina krošenj) in OSM: na »gozdu« breze krivulje (72 %), grmi in rododendron, na »grmovju« rododendron in grmi, na travniku skoraj nič. Drevesa so visoka 1,5–3,3 m, široka 1,8–3,9 m (izmerjeno v igri). Oblika ostaja »mehke krogle« (5. 11. 2026).
 
 ### Česar viri ne potrdijo
 
-Širina vozišča, bankine, jarki, robniki, barva in vrsta črt, odbojne ograje, podporni zidovi, ograja mostu, širina potoka, dimniki in frčade. To je ostalo, kjer je bilo (lepše narisano), ali pa ni narisano. Galerija w104267185 (od ~4964 m) je za ciljem (4772 m) in se z dirke ne vidi.
+Širina vozišča, bankine, jarki, robniki, barva in vrsta črt, odbojne ograje, podporni zidovi, ograja mostu, širina potoka, dimniki in frčade. To je ostalo, kjer je bilo (lepše narisano), ali pa ni narisano. Niso narisani: rdečkasti stebri andezita (vir jih navaja samo med Križevim prelazom in Mleto), stebrasti bazalt (najnižji ovinek spusta proti Mleti, zunaj te proge) in izvir pri 4198 L (OSM samo `natural=spring`, brez podatka o videzu). Galerija w104267185 (od ~4964 m) je za ciljem (4772 m) in se z dirke ne vidi.
+
+### Zima in jesen
+
+Sneg leže po naklonu tal: na strmem ostane skala, na njenih policah je sneg, šopi trave so skriti. Jeseni je trava slamnata in olivna. Tla, bankine in skale to rišejo same (`noSeason`), da jih skupno barvanje letnih časov ne prebarva še enkrat.
+
+### Meritve
+
+| | Prej (`main` b4d5c62bf) | Zdaj |
+|---|---|---|
+| Klici risanja, 6 mest (`tools/obremenitev.mjs`) | povprečno 178, največ 219 | povprečno 145, največ 177 |
+| Oglišča, ista mesta | povprečno 549 tisoč, največ 689 tisoč | povprečno 379 tisoč, največ 493 tisoč |
+| Telefon (`perf.test.mjs`) | 156 klicev (največ 176), 597 tisoč oglišč (največ 727), JS 1,61 ms | 131 (143), 455 tisoč (563), 1,51 ms |
+
+### Za skupne datoteke (tu niso spremenjene)
+
+- `tools/cesta/izvoz.py`, `krajsaj` za Gudauri: `(884, 1, 54)` v `(884, 1, 28)`, sicer naslednji izvoz vrne kup pod zidom.
+- `js/world-sneg.js`: tabela `LOOK` nima Gudaurija; potrebna sta samo `x` (strehe, kamni) in `t` (drevesa), **brez `g`**, ker tla sneg rišejo sama.
+- `js/world-realizem11.js`: del za Gudauri se ne kliče več (zabojniki in poljska ograja so v `js/world-gudauri-obcestje.js`) in se lahko odstrani.
+- `js/world-prelaz.js`: bankina je ena ravna ploskev z ostrim robom proti tlom; podporni zid pri ~1470 L se konča v konici nad jarkom.
+- Prstni odtis sveta (golden) te proge se zaradi nove grafike razlikuje; osveži ga Združevanje.
 
 ### Zasluge (za ločen PR z dokumenti, O-19-4)
 
