@@ -714,11 +714,12 @@
     let n = 0;
     HOMES.forEach((H, hi) => {
       const parts = []; for (let k = 3; k < H.length; k += 5) parts.push({ F: frame(H[k], H[k + 1], H[k + 4]), L: H[k + 2], W: H[k + 3] });
-      const m = parts[0], near = vrNear(m.F.x, m.F.z), wall = TONES[H[2]], S = 2.95; let y0 = -1e9, y9 = 1e9; if (near.i < 0) return;
-      for (const p of parts) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(p.F, u * p.L / 2, v * p.W / 2, 0), r = vrNear(q[0], q[2]); if (r.i >= 0 && r.dd < 1.2) p.off = true; const y = G(q[0], q[2]); y0 = Math.max(y0, y); y9 = Math.min(y9, y); }
+      const m = parts[0], wall = TONES[H[2]], S = 2.95; let y0 = -1e9, y9 = 1e9, ri = 0, rd = 1e18;
+      for (let i = 0; i < T.px.length; i++) { const e = (T.px[i] - m.F.x) ** 2 + (T.pz[i] - m.F.z) ** 2; if (e < rd) { rd = e; ri = i; } }   // the road's nearest point (vrNear reaches some 55 m; the farther houses stand too)
+      for (const p of parts) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(p.F, u * p.L / 2, v * p.W / 2, 0), r = vrNear(q[0], q[2]); if (r.i >= 0 && r.dd < 1) p.off = true; const y = G(q[0], q[2]); y0 = Math.max(y0, y); y9 = Math.min(y9, y); }
       if (m.off) return;
-      y0 = Math.min(y0 + 0.25, y9 + 3); sh = hi * 3.7; bin(Math.floor(near.i * T.ds / 260)); n++;
-      const rx = T.px[near.i] - m.F.x, rz = T.pz[near.i] - m.F.z, inside = (q) => parts.some(p => { if (p.off) return false; const x = q[0] - p.F.x, z = q[2] - p.F.z; return Math.abs(x * p.F.c + z * p.F.s) < p.L / 2 && Math.abs(z * p.F.c - x * p.F.s) < p.W / 2; });
+      y0 = Math.min(y0 + 0.25, y9 + 3); sh = hi * 3.7; bin(Math.floor(ri * T.ds / 260)); n++;
+      const rx = T.px[ri] - m.F.x, rz = T.pz[ri] - m.F.z, inside = (q) => parts.some(p => { if (p.off) return false; const x = q[0] - p.F.x, z = q[2] - p.F.z; return Math.abs(x * p.F.c + z * p.F.s) < p.L / 2 && Math.abs(z * p.F.c - x * p.F.s) < p.W / 2; });
       parts.forEach((p, k) => {
         if (p.off) return; const { F, L, W } = p, N = k && L * W < 26 ? 1 : H[0], y1 = y0 + S * N - (k ? 0.25 : 0), iron = H[1] && Math.min(L, W) > 2.6;
         round(F, L + 0.16, W + 0.16, y9 - 0.4, y0, y0 - y9 > 0.9 ? [0.4, 0.37, 0.35] : wall, y0 - y9 > 0.9 ? 4 : 1);
