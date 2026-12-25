@@ -59,7 +59,7 @@
     const g = dark ? [0.17 + 0.05 * n, 0.27 + 0.05 * n, 0.11 + 0.02 * n] : [0.225 + 0.11 * n * n, 0.335 + 0.045 * n, 0.14 + 0.035 * n];
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], g[q] * d, w);
   };
-  L.shoulderAt = (i, side) => { const s = i * (T ? T.ds : 1), v = 0.42 + 0.3 * Math.sin(s * 0.043 + side * 1.7) * Math.sin(s * 0.017 + side) + 0.16 * Math.sin(s * 0.21 + side * 3); return Math.max(0.08, Math.min(0.75, v)); };
+  L.shoulderAt = (i, side) => { const s = i * (T ? T.ds : 1); return 0.3 * Math.sin(s * 0.043 + side * 1.7) * Math.sin(s * 0.017 + side) + 0.16 * Math.sin(s * 0.21 + side * 3) > 0.08 ? 2.2 : -1; };   // (bare earth or grass; between the two the colour runs over one section, with no square end)
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const PALM = [0.27, 0.5, 0.14], PALM2 = [0.5, 0.58, 0.2], PALMDRY = [0.56, 0.46, 0.24], PTRUNK = [0.45, 0.39, 0.31], NUT = [0.36, 0.4, 0.12];
   const FERN = [0.22, 0.44, 0.12], FERN2 = [0.34, 0.54, 0.17], TRUNK = [0.25, 0.18, 0.12];
@@ -216,9 +216,9 @@
       }
       I.push(n0, n0 + 1, n0 + 2, n0, n0 + 2, n0 + 3);
     }
-    if (dome) {   // the bush's body: rings of five [radius, height, shade, px from the middle of the cell, where it is all leaves]
+    if (dome) {   // the bush's body, on the tile of small leaves (u past 10: edgeMat leaves it where it is): rings of five [radius, height, shade, px from the middle of the tile]
       const n0 = P.length / 3, ring = (k, q) => n0 + 1 + (k - 1) * 5 + (q % 5);
-      dome.forEach(([r, y, v, t], k) => { for (let q = 0; q < (k ? 5 : 1); q++) { const a = (q + k * 0.5) * 1.2566, x = Math.cos(a) * r, z = Math.sin(a) * r, l = Math.hypot(x, y + 0.35, z); P.push(x, y, z); N.push(x / l, (y + 0.35) / l, z / l); C.push(v, v, v); U.push(0.125 + Math.cos(a) * t / AT, 0.4365 + Math.sin(a) * t / AH); } });
+      dome.forEach(([r0, y, v, t], k) => { for (let q = 0; q < (k ? 5 : 1); q++) { const a = (q + k * 0.5) * 1.2566, r = r0 * [1, 0.86, 1.06, 0.92, 1.1][q], x = Math.cos(a) * r, z = Math.sin(a) * r, l = Math.hypot(x, y + 0.35, z); P.push(x, y, z); N.push(x / l, (y + 0.35) / l, z / l); C.push(v, v, v); U.push(10 + (384 + Math.cos(a) * t) / AT, (896 + Math.sin(a) * t) / AH); } });
       for (let q = 0; q < 5; q++) { I.push(n0, ring(1, q + 1), ring(1, q)); for (let k = 1; k < dome.length - 1; k++) I.push(ring(k, q), ring(k, q + 1), ring(k + 1, q), ring(k, q + 1), ring(k + 1, q + 1), ring(k + 1, q)); }
     }
     const f = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k);
@@ -229,11 +229,11 @@
   const bushGeo = () => { const nr = (p) => [p[0], p[1] + 0.35, p[2]], L = [];
     for (let q = 0; q < 5; q++) { const a = q * 1.2566 + 0.3, c = Math.cos(a), s = Math.sin(a), y = 0.2 + 0.12 * (q % 3); L.push([c * 0.42, y, s * 0.42, -s * 0.56, c * 0.56, c * 0.74, 0.34, s * 0.74, 0.6, 0.94, nr]); }   // the skirt, leaning far out
     for (const [a, x, z] of [[0.6, 0.12, 0.2], [2.9, -0.24, -0.1]]) { const c = Math.cos(a), s = Math.sin(a); L.push([x - c * 0.4, 0.66, z - s * 0.4, -s * 0.46, c * 0.46, c * 0.72, 0.42, s * 0.72, 0.9, 1.16, nr]); }   // the top
-    return cards(L, [[0, 0.95, 1.1, 0], [0.6, 0.74, 0.96, 20], [0.94, 0.06, 0.5, 38]]); };
+    return cards(L, [[0, 0.95, 1.2, 0], [0.6, 0.74, 1.05, 62], [0.94, 0.06, 0.55, 116]]); };
   function edgeMat(tex, far) {
     const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.34, side: THREE.DoubleSide });
     m.onBeforeCompile = (h) => {
-      h.vertexShader = 'attribute float aKind;\n' + h.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv += vec2( mod( aKind, 4.0 ) * 0.25, floor( aKind * 0.25 + 0.01 ) * 0.125 );')
+      h.vertexShader = 'attribute float aKind;\n' + h.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv += uv.x > 5.0 ? vec2( -10.0, 0.0 ) : vec2( mod( aKind, 4.0 ) * 0.25, floor( aKind * 0.25 + 0.01 ) * 0.125 );')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ vec4 svP = modelViewMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); transformed *= 1.0 - smoothstep( ' + (far * 0.7).toFixed(1) + ', ' + far.toFixed(1) + ', length( svP.xyz ) ); }\n#endif');
       h.fragmentShader = h.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront');
     };
@@ -465,10 +465,9 @@
   // than the 34 m (or wider than the 20 m) the shared pass draws a house at most: the shops along the town's main street, the market, the
   // school's wings; 101 of the about 850 houses within 430 m of the road. [def.bld index, the outline: x, z, counter-clockwise, in
   // the game's metres, simplified to 0.3 m] (OpenStreetMap, from Overture Maps' buildings, release 2026-11-18.0). The shared pass would draw each
-  // as the rectangle round it (cut to 34 x 20 m); here its walls stand on the outline, in the shared pass's look (a stone plinth, a timber
-  // storey, a big house's two; windows), under a low roof of corrugated iron on the outline with a 0.4 m overhang: OpenStreetMap maps no
-  // height, roof shape or colour on any of them, so the height is the shared pass's (3.2 m, a big house 6.2 m), the roof low and its colour
-  // one of L.roofs.
+  // as the rectangle round it (cut to 34 x 20 m); here its walls stand on the outline, one painted storey (a big house two) with windows,
+  // under a low roof of corrugated iron on the outline: OpenStreetMap maps no height, roof shape or colour on any of them, so the storeys
+  // are assumed, the roof is low and its colour one of L.roofs.
   const OUTLINE = [
     [18, [-295.2, 187.2, -289.1, 183.5, -283.9, 191.9, -280.5, 189.8, -272.7, 202.4, -280.2, 207, -287.1, 195.9, -289.1, 197.1]],
     [37, [-339.8, 226.4, -343.1, 222.8, -339.4, 219.5, -337.1, 222, -335.5, 220.6, -329.6, 227.1, -328.2, 225.8, -324.9, 229.4, -328.8, 233, -327.4, 234.6, -331.5, 238.3, -341.1, 227.7]],
@@ -572,12 +571,12 @@
     [1090, [-37.5, -342.3, -37, -343.9, -33.2, -342.8, -34.2, -339.2, -36.2, -339.8, -38.3, -332.4, -47.9, -335.1, -45.2, -344.5]],
     [1110, [81, -150.5, 86.1, -149.4, 86.5, -151.4, 89.9, -150.7, 89.4, -148.4, 91.4, -148, 89.9, -140.3, 82.8, -141.8, 83.4, -144.9, 80, -145.5]]
   ];
-  const OUT = new Map(OUTLINE.map(([i, r]) => [i, r])), STONE = [[0.58, 0.56, 0.52], [0.52, 0.5, 0.47], [0.62, 0.6, 0.56]], WOOD = [[0.46, 0.32, 0.2], [0.4, 0.28, 0.18], [0.54, 0.4, 0.26]];
-  let shaped = [];   // (this build's: the houses drawn on their outline, {b, r})
+  const OUT = new Map(OUTLINE.map(([i, r]) => [i, r]));
+  let shaped = [], plain = [];   // (this build's: the houses drawn on their outline, {b, r}, and those on their rectangle, {b, f, far}: f 1 or -1, the long side towards the road; far: over 64 m from it)
   const pre0 = L.pre;
   L.pre = function (k) {
     if (pre0) pre0.call(this, k);   // (the side streets first: a way still ends at the house)
-    const { P, exclPush, blds } = k, def = T.def; shaped = [];
+    const { P, exclPush, blds } = k, def = T.def; shaped = []; plain = [];
     const at = new Map(); (def.bld || []).forEach((b, i) => { if (OUT.has(i)) at.set(b[0] + ',' + b[1], i); });
     for (let j = blds.length - 1; j >= 0; j--) {
       const b = blds[j], i = at.get(b.x + ',' + b.z); if (i === undefined || b.kind === 1) continue;
@@ -592,45 +591,88 @@
       for (let q = 0; q < n; q++) { const ax = r[2 * q], az = r[2 * q + 1], bx = r[(2 * q + 2) % (2 * n)], bz = r[(2 * q + 3) % (2 * n)], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4));
         for (let t = 0; t < m; t++) exclPush(lerp(ax, bx, t / m), lerp(az, bz, t / m), 2.5); }
     }
+    for (let j = blds.length - 1; j >= 0; j--) {   // the others but the stalls, on their rectangle (the shared pass has kept their room already)
+      const b = blds[j], e = vrNear(b.x, b.z), far = e.i < 0; if (b.kind === 1) continue;
+      blds.splice(j, 1); plain.push({ b, far, f: far || (T.pz[e.i] - b.z) * Math.cos(b.ang) - (T.px[e.i] - b.x) * Math.sin(b.ang) > 0 ? 1 : -1 });
+    }
   };
   function inPoly(r, x, z) { let c = false; for (let a = 0, n = r.length / 2, b = n - 1; a < n; b = a++) { const xa = r[2 * a], za = r[2 * a + 1], xb = r[2 * b], zb = r[2 * b + 1];
     if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) c = !c; } return c; }
-  // a house on its outline: the walls (the plinth's stone to 45 % of the storey, the timber over it), a window every 4 m along each wall 3 m or
-  // longer, the low roof (flat on the outline pushed out 0.4 m, its edge 0.25 m deep)
-  function shapedHouse(g, b, r, RB, nb) {
-    const n = r.length / 2, X = (q) => r[2 * (q % n)], Z = (q) => r[2 * (q % n) + 1];
-    let lo = 1e9, hi = -1e9, cx = 0, cz = 0;
-    for (let q = 0; q < n; q++) { const y = caGround(X(q), Z(q)); lo = Math.min(lo, y); hi = Math.max(hi, y); cx += X(q) / n; cz += Z(q) / n; }
-    { const y = caGround(b.x, b.z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-    const H1 = b.kind === 2 ? 6.2 : 3.2, yA = lo - 0.4, yB = hi + H1 * 0.45, yC = hi + H1;
-    const st = vary(STONE[nb % 3], RB, 0.08), wd = vary(WOOD[nb % 3], RB, 0.1), rf = vary(L.roofs[Math.floor(RB() * L.roofs.length)], RB, 0.08), WIN = [0.14, 0.17, 0.2];
-    for (let q = 0; q < n; q++) {
-      const ax = X(q), az = Z(q), bx = X(q + 1), bz = Z(q + 1), len = Math.hypot(bx - ax, bz - az); if (len < 0.05) continue;
-      const ox = (bz - az) / len, oz = -(bx - ax) / len, ins = [(ax + bx) / 2 - ox, yB, (az + bz) / 2 - oz];   // (out of the wall; a point just inside it)
-      g.quadO([ax, yA, az], [bx, yA, bz], [bx, yB, bz], [ax, yB, az], st, ins);
-      g.quadO([ax, yB - 0.02, az], [bx, yB - 0.02, bz], [bx, yC, bz], [ax, yC, az], wd, ins);
-      if (len >= 3) { const m = Math.max(1, Math.floor(len / 4)), an = Math.atan2(bz - az, bx - ax);
-        for (let w = 0; w < m; w++) { const t = (w + 0.5) / m; box(g, lerp(ax, bx, t) + ox * 0.03, hi + H1 * 0.55, lerp(az, bz, t) + oz * 0.03, 1.0, 0.9, 0.06, an, WIN); } }
+  /* ---- the houses ----
+     Painted walls in one colour down to the ground (no base under a house: the decision of 24. 11.), a framed window to about 3 m of wall on every
+     storey, a door, and a low roof of corrugated sheets with eaves; most of those by the road have a veranda along it (over it a balcony), inside the
+     mapped outline. Sheets and verandas as on the islands' older timber houses; the roof's pitch, the depths and the colours are assumed. */
+  const WALL = [[0.88, 0.85, 0.77], [0.9, 0.9, 0.87], [0.85, 0.75, 0.58], [0.8, 0.64, 0.52], [0.7, 0.7, 0.68]], FRAME = [0.93, 0.93, 0.9], GLASS = [0.14, 0.18, 0.22], DOOR = [0.42, 0.33, 0.25], RUST = [0.46, 0.27, 0.16], FL = 3.1;
+  const storeys = (b) => b.h > 0 ? Math.max(1, Math.min(6, Math.round(b.h / FL))) : b.kind === 2 ? 2 : 1;
+  const sheets = (n, R) => { const rf = vary(L.roofs[(R() * L.roofs.length) | 0], R, 0.08), old = R() < 0.3; return Array.from({ length: n }, () => sh(old ? mix(rf, RUST, 0.6 * R() * R()) : rf, 0.92 + 0.14 * R())); };   // (a roof's sheets: more or less rusty ones on an old roof)
+  function facade(g, ax, az, bx, bz, ox, oz, F0, nF, door, far) {   // the windows (none with its sill in the ground) and a door of the wall from a to b; (ox, oz): out of it
+    const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.floor(len / 3.1)), dx = (bx - ax) / len, dz = (bz - az) / len; if (len < 2.2) return;
+    const hole = (t, y, w, h, col) => {
+      const x = ax + dx * t, z = az + dz * t, q = (a, yy, d) => [x + dx * a + ox * d, yy, z + dz * a + oz * d], ins = q(0, y, -1);
+      if (col === GLASS && y < caGround(x + ox * 0.4, z + oz * 0.4) + 0.25) return;
+      for (const [m, d, cl] of far ? [[0, 0.05, col]] : [[0.1, 0.03, FRAME], [0, 0.06, col]]) g.quadO(q(-w / 2 - m, y - m, d), q(w / 2 + m, y - m, d), q(w / 2 + m, y + h + m, d), q(-w / 2 - m, y + h + m, d), cl, ins);
+    };
+    for (let fl = -3; fl < nF; fl++) for (let j = 0; j < n; j++) {
+      const t = (j + 0.5) / n * len;
+      if (door && !fl && j === n >> 1) hole(t, F0 + 0.02, 0.95, 2.05, DOOR); else hole(t, F0 + fl * FL + 0.95, Math.min(1.25, len * 0.4), 1.15, GLASS);
     }
-    const R = [];   // the roof's outline: each corner pushed out 0.4 m along the corner's bisector (at most 0.8 m at a sharp one)
-    for (let q = 0; q < n; q++) {
-      const px = X(q + n - 1), pz = Z(q + n - 1), x = X(q), z = Z(q), nx = X(q + 1), nz = Z(q + 1);
-      const l1 = Math.hypot(x - px, z - pz) || 1, l2 = Math.hypot(nx - x, nz - z) || 1, n1x = (z - pz) / l1, n1z = -(x - px) / l1, n2x = (nz - z) / l2, n2z = -(nx - x) / l2;
-      let mx = n1x + n2x, mz = n1z + n2z; const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
-      const d = Math.min(0.8, 0.4 / Math.max(0.2, mx * n1x + mz * n1z)); R.push(x + mx * d, z + mz * d);
+  }
+  function house(g, b, f, far, R) {   // a house on its rectangle, under a gable roof along it
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), p = (u, y, v) => [b.x + c * u - s * v, y, b.z + s * u + c * v], G = (u, v) => { const q = p(u, 0, v); return caGround(q[0], q[2]); };
+    const nF = storeys(b), hl = b.L / 2, hw = b.W / 2, vd = far || R() < 0.25 ? 0 : b.W > 6.5 ? 1.9 : b.W > 5 ? 1.3 : 0, vA = f > 0 ? -hw : vd - hw, vB = f > 0 ? hw - vd : hw, nd = Math.max(1, Math.floor(b.L / 3.1)), ud = ((nd >> 1) + 0.5) / nd * b.L - hl;
+    let lo = 1e9, hi = -1e9; for (const [u, v] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]]) { const y = G(u, v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const F0 = Math.max(lo, hi - 1.55) + 0.3, yT = F0 + nF * FL, wl = vary(WALL[(R() * 5) | 0], R, 0.06), deck = vary([0.5, 0.4, 0.3], R, 0.1), open = !far && (vd > 0 || F0 - G(ud, f * (hw + 0.9)) < 1.6);   // (open: a door on this side, with a veranda or steps down to the ground)
+    const bar = (u, y, v, lu, h, lv, col, nb) => { const q = p(u, y, v); box(g, q[0], y, q[2], lu, h, lv, b.ang, col, null, nb); };
+    bar(0, lo - 0.4, (vA + vB) / 2, b.L, yT - lo + 0.4, vB - vA, wl, true);
+    for (const o of [-1, 1]) {
+      const v = o < 0 ? vA : vB, A = p(-hl, 0, v), B = p(hl, 0, v), C = p(o * hl, 0, vA), D = p(o * hl, 0, vB);
+      facade(g, A[0], A[2], B[0], B[2], -s * o, c * o, F0, nF, o === f && open, far); facade(g, C[0], C[2], D[0], D[2], c * o, s * o, F0, nF, false, far);
     }
-    const tris = THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, q) => new THREE.Vector2(R[2 * q], R[2 * q + 1])), []), below = [cx, yC - 6, cz];
-    for (const [a, c, e] of tris) g.triO([R[2 * a], yC + 0.25, R[2 * a + 1]], [R[2 * c], yC + 0.25, R[2 * c + 1]], [R[2 * e], yC + 0.25, R[2 * e + 1]], rf, below);
-    const fa = rf.map(v => v * 0.8);
-    for (let q = 0; q < n; q++) { const ax = R[2 * q], az = R[2 * q + 1], bx = R[(2 * q + 2) % (2 * n)], bz = R[(2 * q + 3) % (2 * n)], ox = bz - az, oz = -(bx - ax);
-      g.quadO([ax, yC, az], [bx, yC, bz], [bx, yC + 0.25, bz], [ax, yC + 0.25, az], fa, [(ax + bx) / 2 - ox * 0.1, yC, (az + bz) / 2 - oz * 0.1]); }
+    if (vd) {   // the veranda: its decks, its posts down to the ground, its rails
+      const vo = f * (hw - 0.1), n = Math.max(2, Math.ceil(b.L / 3) + 1);
+      for (let j = 0; j < n; j++) { const u = -hl + 0.1 + j * (b.L - 0.2) / (n - 1), y = Math.min(G(u, vo), F0) - 0.2; bar(u, y, vo, 0.13, yT - y, 0.13, FRAME, true); }
+      for (let fl = 0; fl < nF; fl++) { const y = F0 + fl * FL; bar(0, y - 0.16, f * (hw - vd / 2), b.L, 0.16, vd, deck); if (fl || F0 - G(0, vo) > 0.6) for (const h of [0.5, 0.92]) bar(0, y + h, vo, b.L, 0.06, 0.06, FRAME, true); }
+    } else if (open) for (let j = 0; j < 8; j++) { const v = f * (hw + 0.2 + 0.3 * j), y = F0 - 0.19 * j, gy = G(ud, v); if (y <= gy + 0.02) break; bar(ud, gy - 0.2, v, 1.3, y - gy + 0.2, 0.32, [0.66, 0.65, 0.62], true); }
+    const ov = far ? 0.4 : 0.55, rise = Math.min(b.W, 14) * 0.24, yR = yT + 0.12 + rise, V = hw + ov, E = hl + ov, yE = yR - rise / hw * V, n = Math.max(2, Math.round(2 * E / (far ? 2.6 : 0.95))), cl = sheets(2 * n, R), in0 = p(0, yT - 3, 0), up = p(0, yR + 6, 0);
+    for (const o of [-1, 1]) {
+      for (let j = 0; j < n; j++) { const u0 = -E + 2 * E * j / n, u1 = u0 + 2 * E / n; g.quadO(p(u0, yE, o * V), p(u1, yE, o * V), p(u1, yR, 0), p(u0, yR, 0), cl[j + (o > 0 ? n : 0)], in0); }
+      g.triO(p(o * hl, yT, -hw), p(o * hl, yT, hw), p(o * hl, yR - 0.1, 0), wl, p(0, yT, 0)); if (far) continue;
+      g.quadO(p(-E, yE - 0.1, o * V), p(E, yE - 0.1, o * V), p(E, yR - 0.1, 0), p(-E, yR - 0.1, 0), sh(wl, 0.5), up);   // (the underside: also the roof's shade)
+      g.quadO(p(-E, yE - 0.1, o * V), p(E, yE - 0.1, o * V), p(E, yE, o * V), p(-E, yE, o * V), FRAME, p(0, yE, 0));
+      for (const e of [-1, 1]) g.quadO(p(e * E, yE - 0.1, o * V), p(e * E, yR - 0.1, 0), p(e * E, yR, 0), p(e * E, yE, o * V), FRAME, p(0, yE, 0));
+    }
+    if (!far) bar(0, yR - 0.04, 0, 2 * E, 0.08, 0.36, sh(cl[0], 1.1), true);
+  }
+  const cut = (r, a, b, c) => { const o = []; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], d = a * p[0] + b * p[1] - c, e = a * q[0] + b * q[1] - c;   // (a convex outline cut to a u + b v <= c)
+    if (d <= 0) o.push(p); if (d * e < 0) o.push([p[0] + (q[0] - p[0]) * d / (d - e), p[1] + (q[1] - p[1]) * d / (d - e)]); } return o; };
+  function shapedHouse(g, b, r, R) {   // a house on its outline: the walls up to a low roof, its ridge along the middle of the house
+    const n = r.length / 2, c = Math.cos(b.ang), s = Math.sin(b.ang), W = Array.from({ length: n }, (_, q) => { const x = r[2 * q] - b.x, z = r[2 * q + 1] - b.z; return [c * x + s * z, c * z - s * x]; });   // (u along the house, v across it)
+    const p = (q, y) => [b.x + c * q[0] - s * q[1], y, b.z + s * q[0] + c * q[1]];
+    let lo = caGround(b.x, b.z), hi = lo, v0 = 1e9, v1 = -1e9, u0 = 1e9, u1 = -1e9;
+    for (const q of W) { const e = p(q, 0), y = caGround(e[0], e[2]); lo = Math.min(lo, y); hi = Math.max(hi, y); v0 = Math.min(v0, q[1]); v1 = Math.max(v1, q[1]); u0 = Math.min(u0, q[0]); u1 = Math.max(u1, q[0]); }
+    const nF = storeys(b), F0 = Math.max(lo, hi - 1.55) + 0.3, yT = F0 + nF * FL, vm = (v0 + v1) / 2, wl = vary(WALL[(R() * 5) | 0], R, 0.06), Y = (q) => yT + 0.12 + 0.2 * ((v1 - v0) / 2 - Math.abs(q[1] - vm)), Q = p([(u0 + u1) / 2, vm], 0);
+    const split = (A) => { const o = []; A.forEach((a, i) => { const e = A[(i + 1) % A.length], d = a[1] - vm, h = e[1] - vm; o.push(a); if (d * h < 0) o.push([a[0] + (e[0] - a[0]) * d / (d - h), vm]); }); return o; };   // (a corner more where an edge runs under the ridge)
+    const e = vrNear(b.x, b.z), to = e.i < 0 ? [0, 0] : [T.px[e.i] - b.x, T.pz[e.i] - b.z]; let door = 0, best = -1e9;
+    W.forEach((a, i) => { const A = p(a, 0), B = p(W[(i + 1) % n], 0), w = (B[2] - A[2]) * to[0] - (B[0] - A[0]) * to[1]; if (w > best) { best = w; door = i; } });   // (the door: in the widest wall towards the road)
+    W.forEach((a, i) => { const A = p(a, 0), B = p(W[(i + 1) % n], 0), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (l > 0.05) facade(g, A[0], A[2], B[0], B[2], (B[2] - A[2]) / l, (A[0] - B[0]) / l, F0, nF, i === door, false); });
+    split(W).forEach((a, i, A) => { const h = A[(i + 1) % A.length], m = [(a[0] + h[0]) / 2 - (h[1] - a[1]) * 0.1, (a[1] + h[1]) / 2 + (h[0] - a[0]) * 0.1]; if (Math.hypot(h[0] - a[0], h[1] - a[1]) > 0.05) g.quadO(p(a, lo - 0.4), p(h, lo - 0.4), p(h, Y(h) - 0.05), p(a, Y(a) - 0.05), wl, p(m, yT - 1)); });
+    const K = W.map((x, i) => {   // the roof's outline: each corner pushed out 0.5 m along its bisector (at most 0.9 m at a sharp one)
+      const a = W[(i + n - 1) % n], h = W[(i + 1) % n], l1 = Math.hypot(x[0] - a[0], x[1] - a[1]) || 1, l2 = Math.hypot(h[0] - x[0], h[1] - x[1]) || 1, n1 = [(x[1] - a[1]) / l1, (a[0] - x[0]) / l1], n2 = [(h[1] - x[1]) / l2, (x[0] - h[0]) / l2];
+      const mx = n1[0] + n2[0], mz = n1[1] + n2[1], ml = Math.hypot(mx, mz) || 1, d = Math.min(0.9, 0.5 / Math.max(0.2, (mx * n1[0] + mz * n1[1]) / ml)); return [x[0] + mx / ml * d, x[1] + mz / ml * d];
+    });
+    const st = 1.05, k0 = Math.floor((u0 - 1) / st), nK = Math.ceil((u1 + 1) / st) - k0, cl = sheets(2 * nK, R), below = [Q[0], yT - 6, Q[2]], above = [Q[0], yT + 40, Q[2]], fan = (o, y, col, ins) => { for (let i = 2; i < o.length; i++) g.triO(p(o[0], Y(o[0]) + y), p(o[i - 1], Y(o[i - 1]) + y), p(o[i], Y(o[i]) + y), col, ins); };
+    for (const t of THREE.ShapeUtils.triangulateShape(K.map(q => new THREE.Vector2(q[0], q[1])), [])) for (const o of [-1, 1]) {
+      const h = cut(t.map(i => K[i]), 0, o, o * vm); if (h.length < 3) continue; fan(h, -0.12, sh(wl, 0.5), above);
+      for (let k = 0; k < nK; k++) fan(cut(cut(h, -1, 0, -(k0 + k) * st), 1, 0, (k0 + k + 1) * st), 0, cl[k + (o > 0 ? nK : 0)], below);
+    }
+    split(K).forEach((a, i, A) => { const h = A[(i + 1) % A.length], m = [(a[0] + h[0]) / 2 - (h[1] - a[1]) * 0.1, (a[1] + h[1]) / 2 + (h[0] - a[0]) * 0.1]; if (Math.hypot(h[0] - a[0], h[1] - a[1]) > 0.05) g.quadO(p(a, Y(a) - 0.12), p(h, Y(h) - 0.12), p(h, Y(h)), p(a, Y(a)), FRAME, p(m, yT)); });
   }
 
   const ex0 = L.extra;
   L.extra = function (k) {
     if (ex0) ex0.call(this, Object.assign({}, k, { onSide: () => [1e7, 1e7, -1] }));   // (js/world-realizem8.js strews its faceted bushes and pointed clumps by `onSide`: this track has its own, below)
     const { scen, excluded, onSide, P } = k, def = T.def, leaves = leafMaterial(k.out); cells = leaves ? new Map() : null;
-    { const RB = rng(L.seed + 29); shaped.forEach(({ b, r }, j) => shapedHouse(scen.get(b.x, b.z), b, r, RB, j)); if (k.out) k.out.shaped = shaped.length; }   // (the houses on their outline: in the chunk the shared pass draws a house in)
+    { const RB = rng(L.seed + 29); shaped.forEach(({ b, r }) => shapedHouse(scen.get(b.x, b.z), b, r, RB)); plain.forEach(({ b, f, far }) => house(scen.get(b.x, b.z), b, f, far, RB)); if (k.out) k.out.shaped = shaped.length; }   // (the houses: in the chunk the shared pass draws a house in)
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
     let seed = 6791; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
