@@ -399,7 +399,7 @@
           strip(y0 + G0 + n * fh, y0 + G0 + (n + m) * fh, S === 's' && nf === 1 ? F.s1 : m === r ? top : top + nr - m, m, col); n += m; }
         if (len < 2.5 || H < 7 || nrDist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) > 70) continue;
         const uv = (() => { const v = fV(F.wall, 1)[0] + 0.005; return [[0.1, v], [0.12, v], [0.12, v + 0.002], [0.1, v + 0.002]]; })();
-        const en = nrNear((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), eye = (en.i >= 0 ? T.hy[en.i] : 18) + 8;   // (over the camera's height a course's top is never seen)
+        const en = nrNear((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), eye = (en.i >= 0 ? T.hy[en.i] : 18) + 44;   // (the chase camera is up to 42 m over the road, upright and furthest out: the top of a course higher than that is never seen)
         const ledge = (y, h, d, back) => {   // a stone course standing d out of the wall; back: the parapet's coping and its inner face, seen from above
           const c = S === 'b' ? [0.86, 0.83, 0.76] : wh.map(v => Math.min(1, v * 1.05)), P3 = (e, o, yy) => { const q = e ? b : a, x = e ? d : -d; return [q[0] + nx * o + tx * x, yy, q[1] + nz * o + tz * x]; };
           g.quadO(P3(0, d, y), P3(1, d, y), P3(1, d, y + h), P3(0, d, y + h), c, inside, uv); if (y + h < eye) g.quadO(P3(0, -back, y + h), P3(1, -back, y + h), P3(1, d, y + h), P3(0, d, y + h), c, [inside[0], y - 5, inside[2]], uv);
