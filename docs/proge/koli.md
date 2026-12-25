@@ -254,6 +254,6 @@ Samo narisano: potek, širine, podlaga in fizika so nespremenjeni. Točke poti, 
 | največ klicev risanja | 262 | 262 | 304 |
 | največ oglišč | 738 tisoč | 752 tisoč | 799 tisoč |
 
-**Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; krog `test:related` ob tem commitu še teče.
+**Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; `test:related` 117 od 118. Pade `golden` (7 voženj na Koliju); prstni odtisi vseh 7 so enaki kot na izhodišču `dc7568e0d`. V brskalniku na Koliju padeta še `world` (primerjava z golden, rdeča že v drugem krogu) in `cesta`: 10 stranskih cest namesto pričakovanih 9 in 18 oglišč smučine pri (−157, 1311) nad stransko cesto, na izhodišču enako.
 
 **Ostane**: videz cerkve po prenovi, center narave pri 3910 m in zid (čakajo odločitev); ustje Kolintie med cesto in ograjo (podlaga igre je tam sneg), pot 628041080 in pločnik nad ~3536 m (med cesto in ograjo ni prostora), stopnice 835590514, zabojnik na stranski cesti pri ~118 m (node 13108452304), redkejši gozd.
