@@ -206,7 +206,7 @@
   // iglavec v vencih: smreka in jelka, macesen, vitka cedra, zasnežena smreka
   const iglavec = (L, r, m, P) => {
     const { H, R, foot } = m; deblo(L, m, P.d || 0.014, H * 0.97, 5, r, 0);
-    if (P.jedro) L.cev([[0, foot + 0.02 * H, 0], [0, mes(foot, H, 0.5), 0], [0, H * 0.92, 0]], [R * P.jedro, R * P.jedro * 0.62, R * 0.03], 5, m.list, 0.34, 0.56, 'gosto');
+    if (P.jedro) L.cev([[0, foot + 0.02 * H, 0], [0, mes(foot, H, 0.5), 0], [0, H * 0.92, 0]], [R * P.jedro, R * P.jedro * 0.62, R * 0.03], 6, m.list, 0.62, 0.95, 'gosto');
     venci(L, r, m, P); const w = 0.035 * H; for (const a of [0.4, 0.4 + PI / 2]) L.pl(P.cel, 0, H * 0.945, 0, [0, H * 0.055, 0], [Math.cos(a) * w, 0, Math.sin(a) * w], [0.2, 0.7, 0.2], 1.05, 1.05);
   };
   // bor: golo deblo, neenakomerna krošnja iz grozdov iglic na vejah
@@ -217,7 +217,7 @@
       if (q > 0.1 * R) veja(L, d(Math.max(f * 0.8, y - q * 0.55)), [x, y - g * 0.1, z], 0.0075 * H, 0.003 * H);
       grozd(L, r, P.cel || 'bor', x, y, z, g, g * P.h, P.p, 0.92, (P.s0 || 0.5) + 0.12 * t, 0.9 + 0.14 * t, 0.9, P.dno === undefined ? 0.1 : P.dno);
     }
-    if (P.jedro) L.jedro(0, mes(f, H, 0.5), 0, R * P.jedro, (H - f) * 0.34, 5, 0.34);
+    if (P.jedro) L.jedro(0, mes(f, H, 0.5), 0, R * P.jedro, (H - f) * 0.34, 5, 0.72);
   };
   // listavec: deblo, nekaj debelih vej, krošnja iz režnjev; P.f začetek krošnje, P.rez režnjev v spodnjem in zgornjem vencu, P.p ploskev na reženj
   const listavec = (L, r, m, P) => {
@@ -227,9 +227,9 @@
     W.forEach(([a, ty, q, u], k) => {
       const e = g * u * (0.9 + 0.22 * r()), eh = Math.min(e * P.h, h * 0.48), b = Math.max(0, R - e * 0.95) * q, y = Math.min(H - eh * 0.86, f + eh * 0.7 + (h - eh * 1.5) * ty), x = Math.cos(a) * b, z = Math.sin(a) * b;
       if (k % 2 === 0 && k < 8 && b > 0.1 * R) veja(L, d(f * 0.82), [x * 0.85, y - eh * 0.15, z * 0.85], P.d * 0.52 * H, 0.005 * H);
-      grozd(L, r, cel, x, y, z, e, eh, P.p, P.vel || 0.66, (P.s0 || 0.5) + 0.1 * ty, (P.s1 || 0.88) + 0.16 * ty, 0.75, 0.3);
+      grozd(L, r, cel, x, y, z, e, eh, P.p, P.vel || 0.62, (P.s0 || 0.56) + 0.1 * ty, (P.s1 || 0.88) + 0.16 * ty, 0.75, 0.3);
     });
-    L.jedro(0, f + h * 0.5, 0, R * (P.jedro || 0.6), h * 0.38, 6, 0.36);
+    L.jedro(0, f + h * 0.5, 0, R * (P.jedro || 0.6), h * 0.4, 6, P.js || 0.78);
   };
   // palma: listi iz enega vrha; P.n listov, P.gor/P.dol najvišji in najnižji naklon, P.lok povešenost, P.sir pol širine : dolžina
   const listi = (L, r, m, P, o) => {
@@ -252,7 +252,7 @@
   const VRSTE = {
     smreka: (L, r, m) => iglavec(L, r, m, { K: 9, b: 6, manj: 2.4, vrh: 0.92, obl: t => Math.pow(1 - t, 0.9), dvig: 0.09, povesi: 0.24, sir: 0.33, cel: 'smreka', zv: 0.3, s: 0.92, jedro: 0.42 }),
     jelka: (L, r, m) => iglavec(L, r, m, { K: 10, b: 6, manj: 1.6, vrh: 0.93, obl: t => Math.pow(1 - t, 0.62), dvig: 0.1, povesi: 0.06, sir: 0.32, cel: 'smreka', zv: 0.22, s: 0.86, jedro: 0.46 }),
-    macesen: (L, r, m) => iglavec(L, r, m, { K: 8, b: 5, manj: 1.2, vrh: 0.92, obl: t => Math.pow(1 - t, 0.78), dvig: 0.03, povesi: 0.2, sir: 0.25, cel: 'smreka', zv: 0.42, s: 0.98, jedro: 0 }),
+    macesen: (L, r, m) => iglavec(L, r, m, { K: 11, b: 6, manj: 1.2, vrh: 0.92, obl: t => Math.pow(1 - t, 0.78), dvig: 0.03, povesi: 0.2, sir: 0.25, cel: 'smreka', zv: 0.42, s: 0.98, jedro: 0 }),
     cedra: (L, r, m) => iglavec(L, r, m, { K: 10, b: 5, manj: 1, vrh: 0.92, obl: t => 0.96 * Math.pow(1 - t * t, 0.72), dvig: 0.24, povesi: -0.16, sir: 0.42, cel: 'smreka', zv: 0.18, s: 0.86, jedro: 0.56, d: 0.017 }),
     bor: (L, r, m) => borovec(L, r, m, { f: 0.44, vrh: 0.92, n: 10, g: 0.44, h: 0.62, p: 4, obl: zvon(0.26, 0.9), d: 0.017 }),
     cemprin: (L, r, m) => borovec(L, r, m, { f: 0.16, vrh: 0.93, n: 14, g: 0.44, h: 0.8, p: 4, obl: zvon(0.3, 0.95), d: 0.02, jedro: 0.5, s0: 0.46 }),
@@ -261,15 +261,15 @@
       const { H, R } = m, f = Math.max(m.foot, 0.62 * H), h = H - f, d = deblo(L, m, 0.021, f + h * 0.4, 6, r, 0.08), n = 14, g = R * 0.36;
       for (let k = 0; k < n; k++) { const q = Math.sqrt((k + 0.3) / n) * (R - g * 0.82), a = k * ZK, x = Math.cos(a) * q, z = Math.sin(a) * q, y = H - h * (0.36 + 0.34 * (q / R) * (q / R)) - (k % 3) * h * 0.05;
         if (k > 2 && k % 2) veja(L, d(f * 0.84), [x * 0.86, y - h * 0.2, z * 0.86], 0.0095 * H, 0.004 * H); grozd(L, r, 'bor', x, y, z, g, h * 0.42, 4, 1, 0.62, 1.02, 0.5, 0); }
-      L.jedro(0, H - h * 0.56, 0, R * 0.74, h * 0.24, 8, 0.36);
+      L.jedro(0, H - h * 0.56, 0, R * 0.74, h * 0.24, 8, 0.66);
     },
-    listavec: (L, r, m) => listavec(L, r, m, { f: 0.2, rez: [5, 4], y0: 0.06, y1: 0.6, oz: 0.8, g: 0.5, h: 1, p: 6, d: 0.02 }),
-    bukev: (L, r, m) => listavec(L, r, m, { f: 0.24, rez: [4, 4, 3], y0: 0.04, y1: 0.76, oz: 0.62, g: 0.5, h: 1.05, p: 6, d: 0.017 }),
-    hrast: (L, r, m) => listavec(L, r, m, { f: 0.16, rez: [6, 4], y0: 0.08, y1: 0.62, oz: 0.66, g: 0.45, h: 0.9, p: 6, d: 0.026, s0: 0.46, s1: 0.86 }),
-    oljka: (L, r, m) => listavec(L, r, m, { f: 0.26, rez: [5, 3], y0: 0.12, y1: 0.62, oz: 0.6, g: 0.46, h: 0.8, p: 5, vel: 0.7, d: 0.036, jedro: 0.45 }),
-    tropsko: (L, r, m) => listavec(L, r, m, { f: 0.36, rez: [6, 3], y0: 0.1, y1: 0.66, oz: 0.56, g: 0.5, h: 0.8, p: 6, vel: 0.72, d: 0.02, s0: 0.44, s1: 0.86 }),
-    velikan: (L, r, m) => listavec(L, r, m, { f: 0.56, rez: [7, 3], y0: 0.1, y1: 0.7, oz: 0.55, g: 0.42, h: 0.8, p: 5, vel: 0.72, d: 0.026, s0: 0.46, jedro: 0.62 }),
-    topol: (L, r, m) => listavec(L, r, m, { f: 0.1, rez: [3, 3, 3, 2], y0: 0, y1: 0.84, oz: 0.5, g: 0.72, h: 1.5, p: 4, vel: 0.8, d: 0.016, jedro: 0.5 }),
+    listavec: (L, r, m) => listavec(L, r, m, { f: 0.2, rez: [5, 4], y0: 0.06, y1: 0.6, oz: 0.8, g: 0.5, h: 1, p: 8, d: 0.02 }),
+    bukev: (L, r, m) => listavec(L, r, m, { f: 0.24, rez: [4, 4, 3], y0: 0.04, y1: 0.76, oz: 0.62, g: 0.5, h: 1.05, p: 8, d: 0.017 }),
+    hrast: (L, r, m) => listavec(L, r, m, { f: 0.16, rez: [6, 4], y0: 0.08, y1: 0.62, oz: 0.66, g: 0.45, h: 0.9, p: 8, d: 0.026, s0: 0.46, s1: 0.86 }),
+    oljka: (L, r, m) => listavec(L, r, m, { f: 0.26, rez: [5, 3], y0: 0.12, y1: 0.62, oz: 0.6, g: 0.46, h: 0.8, p: 7, vel: 0.7, d: 0.036, jedro: 0.45 }),
+    tropsko: (L, r, m) => listavec(L, r, m, { f: 0.36, rez: [6, 3], y0: 0.1, y1: 0.66, oz: 0.56, g: 0.5, h: 0.8, p: 8, vel: 0.72, d: 0.02, s0: 0.44, s1: 0.86 }),
+    velikan: (L, r, m) => listavec(L, r, m, { f: 0.56, rez: [7, 3], y0: 0.1, y1: 0.7, oz: 0.55, g: 0.42, h: 0.8, p: 7, vel: 0.72, d: 0.026, s0: 0.46, jedro: 0.62 }),
+    topol: (L, r, m) => listavec(L, r, m, { f: 0.1, rez: [2, 3, 2, 2, 2], y0: 0, y1: 0.9, oz: 0.5, g: 0.8, h: 1.35, p: 6, vel: 0.8, d: 0.016, jedro: 0.5 }),
     breza: (L, r, m) => visece(L, r, m, { f: 0.26, n: 14, g: 0.46, h: 1.05, p: 3, obl: zvon(0.3, 0.92), d: 0.011, nag: 0.05, cel: 'breza' }),
     evkalipt: (L, r, m) => visece(L, r, m, { f: 0.42, n: 11, g: 0.5, h: 0.72, p: 4, obl: zvon(0.34, 0.8), d: 0.018, nag: 0.14, cel: 'evkalipt' }),
     cipresa: (L, r, m) => {
@@ -297,9 +297,9 @@
         for (let j = 0; j < 3; j++) { const t = 0.42 + 0.25 * j, e = [C * mes(q, q + o, t * t) + (r() - 0.5) * R * 0.25, h * (t + 0.04), S * mes(q, q + o, t * t) + (r() - 0.5) * R * 0.25], b = a + (r() - 0.5) * 2.4, w = R * (0.44 - 0.05 * j), n = 0.4 + 0.3 * r();
           L.pl('bambus', e[0], e[1], e[2], [-Math.sin(b) * w, 0, Math.cos(b) * w], [Math.cos(b) * w * n, w * 0.95, Math.sin(b) * w * n], [C * 0.8, 0.5, S * 0.8], 0.6 + 0.13 * j, 0.82 + 0.13 * j); } } },
     grm: (L, r, m) => { const { H, R } = m; for (let k = 0; k < 4; k++) { const a = (k + r() * 0.3) / 4 * PI, C = Math.cos(a), S = Math.sin(a), q = (k % 2 ? 1 : -1) * R * 0.16; L.pl('grm', -S * q, H * 0.47, C * q, [C * R * 0.98, 0, S * R * 0.98], [-S * q * 0.6, H * 0.5, C * q * 0.6], [-S * q * 2 / R, 0.7, C * q * 2 / R], 0.6, 1.02); }
-      grozd(L, r, 'list', 0, H * 0.36, 0, R * 0.95, H * 0.62, 7, 0.5, 0.56, 1.02, 0.6, 0.15); L.jedro(0, H * 0.34, 0, R * 0.6, H * 0.4, 5, 0.36); },
-    makija: (L, r, m) => { const { H, R } = m; grozd(L, r, 'list', 0, H * 0.36, 0, R, H * 0.72, 15, 0.42, 0.5, 1.02, 0.7, 0.35); L.jedro(0, H * 0.36, 0, R * 0.7, H * 0.44, 6, 0.36); },
-    rusevje: (L, r, m) => { const { H, R } = m, l = R * 1.05; listi(L, r, m, { n: 15, l, gor: 1.25, dol: 0.1, lok: 0.12, sir: 0.27, cel: 'smreka', zv: 0.15, sek: 2, kr: Math.min(1, H / l), pot: 0.6, s0: 0.55, st: 0.8 }, [0, 0.03 * H, 0]); },
+      grozd(L, r, 'list', 0, H * 0.36, 0, R * 0.95, H * 0.62, 7, 0.5, 0.56, 1.02, 0.6, 0.15); L.jedro(0, H * 0.34, 0, R * 0.62, H * 0.42, 5, 0.8); },
+    makija: (L, r, m) => { const { H, R } = m; grozd(L, r, 'list', 0, H * 0.36, 0, R, H * 0.72, 15, 0.42, 0.5, 1.02, 0.7, 0.35); L.jedro(0, H * 0.36, 0, R * 0.72, H * 0.44, 6, 0.74); },
+    rusevje: (L, r, m) => { const { H, R } = m; grozd(L, r, 'bor', 0, H * 0.3, 0, R * 1.02, H * 0.72, 17, 0.36, 0.56, 1.04, 0.95, 0.2); L.jedro(0, H * 0.22, 0, R * 0.78, H * 0.42, 7, 0.7); },
     agava: (L, r, m) => { const { H, R } = m, l = R * 1.06; listi(L, r, m, { n: 19, l, gor: 1.42, dol: 0.1, lok: 0.3, sir: 0.15, cel: 'agava', zv: -0.4, sek: 2, kr: Math.min(1.1, H / l), pot: 0.75, s0: 0.62, st: 0.8 }, [0, 0.03 * H, 0]); },
     aloja: (L, r, m) => { const { H, R } = m, l = R * 1.05, v = Math.max(0.1 * H, H - l * 0.9); L.cev([[0, 0, 0], [0, v, 0]], [0.09 * R + 0.02 * H, 0.08 * R + 0.015 * H], 6, null, 0.6, 0.85, 'skorja'); listi(L, r, m, { n: 17, l, gor: 1.35, dol: -0.35, lok: -0.35, sir: 0.13, cel: 'agava', zv: -0.4, sek: 2, kr: 0.85, st: 0.66 }, [0, v, 0]); },
     praprot: (L, r, m) => { const { H, R } = m, l = R * 1.12, v = Math.max(0.12 * H, H - l * 0.42); L.cev([[0, 0, 0], [0.02 * H, v * 0.5, 0], [0, v, 0]], [0.03 * H, 0.022 * H, 0.026 * H], 5, null, 0.6, 0.8, 'skorja'); listi(L, r, m, { n: 15, l, gor: 0.95, dol: -0.1, lok: 1.05, sir: 0.24, cel: 'praprot', zv: 0.35, sek: 3, kr: 0.8 }, [0, v, 0]); },
