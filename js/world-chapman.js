@@ -179,7 +179,10 @@
         for (let j = Math.max(0, Math.ceil((Math.min(az, bz, cz) - z0) / C)); j <= j1; j++) for (let i = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - x0) / C)); i <= i1; i++) { const x = x0 + i * C - cx, z = z0 + j * C - cz, u = ((bz - cz) * x + (cx - bx) * z) / D, w = ((cz - az) * x + (ax - cx) * z) / D; if (u < -1e-3 || w < -1e-3 || u + w > 1.001) continue;
           const y = u * P[a + 1] + w * P[b + 1] + (1 - u - w) * P[c + 1], q = j * nx + i; if (y > H[q]) H[q] = y; } } }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let y = 1e9; for (let q = -1; q < 3; q++) for (let p = -1; p < 3; p++) { const a = i + p, b = j + q; y = Math.min(y, a < 0 || b < 0 || a >= nx || b >= nz ? -1e9 : H[b * nx + a]); } K[j * nx + i] = y; }   // (the four corners of the cell and one more all round)
-    const under = (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dz), n = Math.floor(d / C); for (let k = 2; k < n; k++) { const f = k / n, i = Math.floor((ax + dx * f - x0) / C), j = Math.floor((az + dz * f - z0) / C); if (i >= 0 && j >= 0 && i < nx && j < nz && K[j * nx + i] > ay + dy * f + 0.3) return true; } return false; };
+    // (h[q]: how far from the sample the hill stood that hid it the last time; it does not move, so it is tried first and nearly always settles the matter with one look)
+    const at4 = (x, z) => { const i = Math.floor((x - x0) / C), j = Math.floor((z - z0) / C); return i >= 0 && j >= 0 && i < nx && j < nz ? K[j * nx + i] : -1e9; };
+    const under = (ax, ay, az, bx, by, bz, h, q) => { const dx = ax - bx, dy = ay - by, dz = az - bz, d = Math.hypot(dx, dz), n = Math.floor(d / C) - 2; let k = h[q]; if (k > 0 && k <= n) { const f = k * C / d; if (at4(bx + dx * f, bz + dz * f) > by + dy * f + 0.3) return true; }
+      for (k = 1; k <= n; k++) { const f = k * C / d; if (at4(bx + dx * f, bz + dz * f) > by + dy * f + 0.3) { h[q] = k; return true; } } return false; };
     const E = L.map(m => { const g = m.geometry, P = g.attributes.position, b = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), e = b.max.x - b.min.x || 1, f = b.max.z - b.min.z || 1, S = new Map();
       for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = Math.min(7, Math.floor((x - b.min.x) / e * 8)) * 8 + Math.min(7, Math.floor((z - b.min.z) / f * 8)), o = S.get(q); if (!o || y > o[1]) S.set(q, [x, y, z]); }
       const s = [...S.values()].sort((a, b) => b[1] - a[1]); return { m, s: Float32Array.from([].concat(...s)), b, near: m.castShadow ? 190 : 60, on: false, last: 0 }; });
@@ -187,9 +190,10 @@
       const at = []; for (let k = 0; k < m.count; k++) { const o = k * 16, sc = Math.hypot(A[o + 4], A[o + 5], A[o + 6]); at.push(v.set(m.position.x + A[o + 12], m.position.y + A[o + 13] + b.max.y * sc, m.position.z + A[o + 14]).clone()); B.expandByPoint(v); }
       for (const q of at) { const c = Math.floor((q.x - B.min.x) / 16) * 64 + Math.floor((q.z - B.min.z) / 16), o = S.get(c); if (!o || q.y > o.y) S.set(c, q); }
       if (at.length) E.push({ m, p: e, s: Float32Array.from([].concat(...[...S.values()].sort((a, b) => b.y - a.y).map(q => [q.x, q.y, q.z]))), b: B, near: m.castShadow ? 190 : 60, on: false, last: 0 }); }
+    for (const e of E) e.w = new Uint16Array(e.s.length / 3);
     const set = (e, on) => { const p = e.p; e.on = on; if (p) { p.h = on; e.m.layers.mask = on || p.on || p.j ? 0 : p.ly; } else e.m.layers.mask = on ? 0 : 1; };
     const hid = (e, x, y, z) => { const b = e.b; if (Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)) < e.near) return false; const s = e.s, n = s.length;
-      for (let k = 0, q = e.last; k < n; k += 3, q = q + 3 >= n ? 0 : q + 3) if (!under(x, y, z, s[q], s[q + 1] + 0.3 + 0.003 * Math.hypot(s[q] - x, s[q + 2] - z), s[q + 2])) { e.last = q; return false; } return true; };
+      for (let k = 0, q = e.last; k < n; k += 3, q = q + 3 >= n ? 0 : q + 3) if (!under(x, y, z, s[q], s[q + 1] + 0.3 + 0.003 * Math.hypot(s[q] - x, s[q + 2] - z), s[q + 2], e.w, q / 3)) { e.last = q; return false; } return true; };
     const old = new THREE.Vector3(1e9, 0, 0), mv = new THREE.Vector3(), prev = out.dyn.afterCam; let at = 0, all = true;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (LOD.tier < 2) { if (!all) for (const e of E) if (e.on) set(e, false); all = true; return; }
       v.setFromMatrixPosition(cam.matrixWorld); if (v.distanceTo(old) > 12) all = true; else mv.lerp(old.sub(v).negate(), 0.2); if (all) mv.set(0, 0, 0); old.copy(v);
