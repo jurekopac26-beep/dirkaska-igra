@@ -48,9 +48,10 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Trava namesto stožcev:** za nasipom ni več rumenih in zelenih stožčastih šopov ter okroglih lis iz skupne kode; travišče je zdaj svoje, od nasipa do 40 m od ograje, v barvi tal na istem mestu, izmenoma gostejše in redkejše. Vir: ESA WorldCover (v 500 m 89 % trave, 9 % grmičevja), barva Sentinel-2. Nizki grmi so gostejši, kjer karta kaže grmičevje. Velikost šopov in delež zelenih bilk sta **ocena**.
   - **Tla** imajo teksturo suhe trave od zgoraj (šopi s temnejšo sredino, vmes gola zemlja); njena srednja barva je ista, zato satelitska barva tal ostane.
   - **Nasip** ima isto teksturo in porašča ga trava, ni več gladek peščen val. Oblika in meja vožnje sta isti. Nasip sam je **element igre** (v OSM ga ni).
-  - **Krošnje** imajo listni vzorec in razčlenjen rob, narejena v senčilniku (brez dodatnih oglišč); krošnja je iz petih grudic. Mesta in velikosti dreves so iste (karta višin krošenj).
+  - **Krošnje** imajo listni vzorec in razčlenjen rob, narejena v senčilniku (brez dodatnih oglišč); krošnja je iz petih grudic. Mesta dreves so ista (504, karta višin krošenj), velikosti pa ne: krošnje so do 0,26 m širše (povprečni polmer 3,06 → 3,20 m), drevesa oziroma palme do 1 m višja; najbližja krošnja je 0,43 m za ograjo (prej 0,50).
   - **Pahljačasta palma:** več ožjih listov z nazobčanim robom, spodnji suhi in rjavi. Oblika je **ocena** po splošnem videzu vrste, brez fotografije.
   - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` ima pred spremembo in po njej iste odtise (os `84784f23`, širina `f8bfe589`, rob `47221f3b`, fizika `0a4c012a`, vse `a1ed546d`; 504 dreves).
   - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 89 klicev risanja in 418 tisoč oglišč na sličico (največ 116 in 470 tisoč); prej 115 in 441 tisoč.
   - **Ostane:** ploščati kamni ob vznožju Kraljice so del modela `assets/landmarks/isalo.glb`; črede zebujev in trava ob samem asfaltu so skupna koda.
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+  - **Pred `main`:** spor z vejo `zbirna/majhni-10-2512` v `js/world-isalo.js` (tam je podaljšana Isalo); kdor gre na `main` drugi, ga razreši in ponovi meritev.
