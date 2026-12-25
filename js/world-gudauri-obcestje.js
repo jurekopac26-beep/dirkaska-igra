@@ -427,10 +427,10 @@
     // the guard rails, where the builder has its flat steel strip: in front of it a beam pressed to a W, as high as the strip, in lengths
     // of 4 m from post to post, each a shade of its own, dusty below
     st.beam = 0; if (out && out.barKind) {
-      const W = [[-0.01, 0.44, 0.62], [0.07, 0.5, 0.8], [0.08, 0.55, 0.95], [0.02, 0.625, 0.8], [0.08, 0.7, 0.92], [0.07, 0.75, 1], [-0.01, 0.815, 1.05]];
+      const W = [[-0.01, 0.44, 0.55], [0.07, 0.5, 0.74], [0.08, 0.55, 0.98], [0.02, 0.625, 0.62], [0.08, 0.7, 0.9], [0.07, 0.75, 1.04], [-0.01, 0.815, 1.1]];
       for (const sd of [-1, 1]) for (let i = 0; i < T.N - 1; i++) { const j = i + 1; if (out.barKind(i, sd) !== 0 || out.barKind(j, sd) !== 0) continue;
         const g = scen.get(T.px[i], T.pz[i]), q = (k, [e, y]) => { const o = sd * (bar(k, sd) + 0.115 - e); return [T.px[k] + T.nx[k] * o, T.hy[k] + y, T.pz[k] + T.nz[k] * o]; }, back = q(i, [-3, 0.62]);
-        const f = 0.93 + 0.14 * (((i >> 1) * 0.618034 + (sd > 0 ? 0.31 : 0)) % 1), c = (m, k) => { const d = k < 2 ? 0.94 : 1; return [0.76 * m * f, 0.775 * m * f * (d + 0.03), 0.78 * m * f * d]; };
+        const f = 0.93 + 0.14 * (((i >> 1) * 0.618034 + (sd > 0 ? 0.31 : 0)) % 1), c = (m, k) => { const d = k < 2 ? 0.94 : 1; return [0.56 * m * f, 0.575 * m * f * (d + 0.03), 0.585 * m * f * d]; };
         for (let k = 0; k < W.length - 1; k++) { const a = c(W[k][2], k), b = c(W[k + 1][2], k + 1); g.quadO(q(i, W[k]), q(j, W[k]), q(j, W[k + 1]), q(i, W[k + 1]), null, back, null, [a, a, b, b]); }
         st.beam++; } }
 

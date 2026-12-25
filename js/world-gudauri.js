@@ -138,21 +138,37 @@
           x.fillStyle = grey(v); x.beginPath(); x.ellipse(X, Y, w, w * e, a, 0, 6.283); x.fill(); }); } });
     return tex3(S, gr, st, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]));
   }
-  // the lava's rock (dark grey massive andesite of the Gudauri flow): blocks parted by joints, big ones broken into smaller, each its own grey and tilted its own way,
-  // some joints open, most only a line, the faces grained; r: the colour, g: how much of a crack is here, b: noise
-  function rockPic(S) {
-    const R = API.rng(7417), col = new Float32Array(S * S), crk = new Float32Array(S * S), fine = noiseTile(S, R, [[17, 1], [41, 0.9], [89, 0.8], [S / 3 | 0, 0.6]]), big = noiseTile(S, R, [[3, 1], [7, 0.8], [13, 0.5]]);
-    const cells = (n, sx, sy, warp) => { const P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push([(i + 0.04 + 0.92 * R()) / n, (j + 0.04 + 0.92 * R()) / n, R(), R() * 6.283, 0.35 + 0.65 * R()]);
+  // irregular cells on a tile: cells(n, sx, sy, warp) -> (x, y, o) -> [the cell's own number, the tilt of its face, how far from the joint, how open the joint]
+  function cellsOf(S, R, big, fine) {
+    return (n, sx, sy, warp) => { const P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push([(i + 0.04 + 0.92 * R()) / n, (j + 0.04 + 0.92 * R()) / n, R(), R() * 6.283, 0.35 + 0.65 * R()]);
       return (x, y, o) => { const u = (x + warp * (big[o] - 0.5) * S) / S, v = (y + warp * (fine[o] - 0.5) * S * 0.25) / S, ci = Math.floor(u * n), cj = Math.floor(v * n); let d1 = 9, d2 = 9, b = P[0], c2 = P[0], bx = 0, by = 0;
         for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = P[((cj + q + 2 * n) % n) * n + (ci + p + 2 * n) % n], dx = (u - c[0] - Math.floor((ci + p) / n)) * n * sx, dy = (v - c[1] - Math.floor((cj + q) / n)) * n * sy, d = Math.hypot(dx, dy) * 0.6 + 0.4 * Math.max(Math.abs(dx), Math.abs(dy));
           if (d < d1) { d2 = d1; c2 = b; d1 = d; b = c; bx = dx; by = dy; } else if (d < d2) { d2 = d; c2 = c; } }
         return [b[2], Math.max(-1, Math.min(1, bx * Math.cos(b[3]) + by * Math.sin(b[3]))), d2 - d1, Math.min(b[4], c2[4])]; }; };
+  }
+  // the lava's rock (dark grey massive andesite of the Gudauri flow): blocks parted by joints, big ones broken into smaller, each its own grey and tilted its own way,
+  // some joints open, most only a line, the faces grained; r: the colour, g: how much of a crack is here, b: noise
+  function rockPic(S) {
+    const R = API.rng(7417), col = new Float32Array(S * S), crk = new Float32Array(S * S), fine = noiseTile(S, R, [[17, 1], [41, 0.9], [89, 0.8], [S / 3 | 0, 0.6]]), big = noiseTile(S, R, [[3, 1], [7, 0.8], [13, 0.5]]);
+    const cells = cellsOf(S, R, big, fine);
     const A = cells(4, 0.8, 1.3, 0.16), B = cells(11, 0.95, 1.15, 0.05);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const o = y * S + x, a = A(x, y, o), b = B(x, y, o), f = fine[o], ca = Math.min(1, a[2] / 0.07), cb = Math.min(1, b[2] / 0.1), k = (0.3 + 0.7 * ca) * (1 - b[3] * 0.5 * (1 - cb) * (b[3] > 0.6 ? 1 : 0.35));
       col[o] = Math.max(0, Math.min(1, (0.5 + 0.2 * (a[0] - 0.5) + 0.22 * a[1] + 0.12 * (b[0] - 0.5) + 0.12 * b[1] + 0.3 * (f - 0.5) + 0.26 * (big[o] - 0.5)) * k)); crk[o] = 1 - ca * (0.7 + 0.3 * cb);
     }
     return tex3(S, col, crk, big);
+  }
+  // the retaining walls: rubble of the same dark andesite in light mortar, stones of 25 to 70 cm fitted as they came, on the builder's 3.5 m tile (OSM has no walls here:
+  // where they stand is the builder's, between the road and a drop; only what they are built of is drawn again, by the rock of the place)
+  function wallPic(S) {
+    const R = API.rng(7419), fine = noiseTile(S, R, [[31, 1], [67, 0.9], [S / 4 | 0, 0.8]]), big = noiseTile(S, R, [[2, 1], [5, 0.7], [11, 0.5]]), A = cellsOf(S, R, big, fine)(8, 0.74, 1.12, 0.07);
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data;
+    for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) {
+      const o = v * S + u, a = A(u, v, o), f = fine[o], up = A(u, (v + S - Math.round(S / 90)) % S, ((v + S - Math.round(S / 90)) % S) * S + u), k = sstep(0.045, 0.1, a[2]), t = a[0], red = (t * 7.3) % 1 > 0.93 ? 1 : 0;
+      const l = (0.25 + 0.2 * ((t * 3.7) % 1)) * (0.78 + 0.44 * f) * (1 + 0.16 * a[1]) * (up[2] < 0.07 && k > 0.5 ? 1.22 : 1), m = (0.47 + 0.16 * (f - 0.5)) * (up[2] > 0.08 ? 0.72 : 1), w = 0.84 + 0.3 * big[o];   // (a lit upper edge, a shadow in the joint under each stone)
+      [[1, 1.12, 1], [0.99, 0.96, 0.985], [0.98, 0.86, 0.93]].forEach((q, i) => { D[o * 4 + i] = Math.round(255 * Math.min(1, w * lerp(m * q[2], l * (red ? q[1] : q[0]), k))); }); D[o * 4 + 3] = 255;
+    }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
   function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
     const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mK = G.k.mean[0], c = TLA.gravel.map(f3).join(', ');
@@ -167,19 +183,26 @@
         '{',
         '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );',
         '  vec3 g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
+        '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
+        '  if ( gv > 0.01 ) {',   // (a steep face takes its pictures from the side: from above they were drawn out into a curtain)
+        '    vec2 ga = vGdP.xy, gb = vGdP.zy + 0.31;',
+        '    g1 = mix( g1, mix( texture2D( gdA, ga * ' + f3(TLA.near) + ' ).rgb, texture2D( gdA, gb * ' + f3(TLA.near) + ' ).rgb, gx ), gv );',
+        '    g2 = mix( g2, mix( texture2D( gdA, vec2( ga.y, -ga.x ) * ' + f3(TLA.mid) + ' ).rgb, texture2D( gdA, vec2( gb.y, -gb.x ) * ' + f3(TLA.mid) + ' ).rgb, gx ), gv );',
+        '  }',
         '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b, gN = g2.b * 0.55 + gw * 0.45;',
         '  float gk = smoothstep( 0.32, 0.68, smoothstep( 0.05, 0.17, vColor.g - vColor.b ) + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.3 );',   // (grass or bare ground)
+        '  gk *= 1.0 - smoothstep( 0.72, 0.5, gn.y ) * smoothstep( 0.36, 0.56, gN + 0.25 * ( g1.b - 0.5 ) );',   // (the rock comes through the turf on the steepest faces)
+        '  vec3 gV = mix( vColor, vec3( 0.42, 0.405, 0.385 ), smoothstep( 0.03, 0.12, vColor.g - vColor.b ) );',
         '  float ge = 0.5 + 1.5 * ( g2.b - 0.42 ) + 0.9 * ( g1.b - 0.5 ), gs = smoothstep( ge + 0.3, ge - 0.22, vGdO + ( g1.g - 0.5 ) * 0.35 );',   // (the shoulder's gravel: a ragged edge half a metre from the asphalt, more or less)
         '  vec3 gG = vColor * mix( vec3( ' + TLA.lush + ' ), vec3( ' + TLA.dry + ' ), smoothstep( 0.3, 0.75, gN ) ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
         '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.6 + 0.4 * g2.r / ' + f3(mG) + ' ) * ( 0.84 + 0.32 * gw );',
-        '  vec3 gS = mix( vColor, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.6, 1.4 ), ( 1.0 - gs * 0.75 ) * ( 0.3 + 0.7 * smoothstep( 0.42, 0.6, gw ) ) );',   // (and stones of 5 to 35 cm, in patches with finer grit between: the same picture, six times as large)
+        '  vec3 gS = mix( gV, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.6, 1.4 ), ( 1.0 - gs * 0.75 ) * ( 0.3 + 0.7 * smoothstep( 0.42, 0.6, gw ) ) );',   // (and stones of 5 to 35 cm, in patches with finer grit between: the same picture, six times as large)
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk );',
         '  if ( gr > 0.01 ) {',
-        '    float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) );',
         '    vec3 k1 = mix( texture2D( gdK, vGdP.xy * ' + f3(TLA.rock) + ' ).rgb, texture2D( gdK, vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 ).rgb, gx );',
         '    float gl = smoothstep( 0.4, 0.62, gN + 0.35 * ( k1.b - 0.5 ) + 0.5 * ( gn.y - 0.62 ) + 0.18 * k1.g );',   // (ledges and gullies between the outcrops: earth, scree and thin grass)
-        '    vec3 gR = vColor * mix( vec3( 0.86, 0.87, 0.89 ), vec3( 1.02, 0.86, 0.76 ), smoothstep( 0.5, 0.85, k1.b ) * 0.7 ) * ( 0.12 + 0.88 * k1.r / ' + f3(mK) + ' );',   // (dark grey; some of it weathered reddish)
+        '    vec3 gR = gV * mix( vec3( 0.86, 0.87, 0.89 ), vec3( 1.02, 0.86, 0.76 ), smoothstep( 0.5, 0.85, k1.b ) * 0.7 ) * ( 0.12 + 0.88 * k1.r / ' + f3(mK) + ' );',   // (dark grey; some of it weathered reddish)
         '    vec3 gT = mix( gS, vec3( 0.37, 0.39, 0.2 ) * ( 0.3 + 0.7 * g1.r / ' + f3(mG) + ' ), smoothstep( 0.42, 0.62, g2.b + 0.4 * ( gn.y - 0.62 ) ) );',
         '    gC = mix( gC, mix( gR, gT, gl ), gr );',
         '  }',
@@ -187,7 +210,7 @@
         (low ? '' : ['  #if NUM_DIR_LIGHTS > 0',
           '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gl = length( gL.xz );',
           '    vec3 g3 = texture2D( gdA, ( gp + gL.xz / max( gl, 1e-3 ) * 0.022 ) * ' + f3(TLA.near) + ' ).rgb;',
-          '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, g1.r - g3.r, gk * ( 1.0 - gs ) ) * 1.1 * min( gl / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gr );',
+          '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, g1.r - g3.r, gk * ( 1.0 - gs ) ) * 1.1 * min( gl / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gr ) * ( 1.0 - gv );',
           '  #endif'].join('\n')),
         '}',
         '#endif'].join('\n'));
@@ -210,12 +233,15 @@
     geo.setAttribute('gdO', new THREE.BufferAttribute(a, 1));
   }
   function ground(o) {
+    const wt = (o.out.ownTex || []).find(t => t.image && t.image.width === 256 && t.image.height === 256);   // (the builder's masonry: the only picture of this size among its own, taken before mine join them)
     const low = LOD.tier === 0, S = low ? 256 : 512, grit = API.vrGritTex(), G = { a: grassPic(S), k: rockPic(S / 2) };
     const gi = grit.image, d = gi.getContext('2d').getImageData(0, 0, gi.width, gi.height).data; let m = 0; for (let q = 0; q < d.length; q += 4) m += d[q]; G.mean = m / (d.length / 4) / 255;
     if (o.out.ownTex) o.out.ownTex.push(G.a.t, G.k.t); groundShader(o.tMat, G, false, low);
     const seen = new Set(); let n = 0;
     o.root.traverse((q) => { const M = q.isMesh && q.material; if (!M || M.map !== grit || M.transparent || M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry, 0); n++; });
-    G.n = n; return G;
+    G.n = n;
+    const W = wallPic(low ? 256 : 512); let nw = 0; if (o.out.ownTex) o.out.ownTex.push(W);
+    o.root.traverse((q) => { const M = q.isMesh && !q.isInstancedMesh && q.material; if (M && M.map && M.map === wt) { M.map = W; M.needsUpdate = true; nw++; } }); G.walls = nw; return G;
   }
 
   /* ---- the grass that stands up: tufts of blades beside the road, two crossed cards each with a picture of blades drawn here, in the ground's own colours and
@@ -348,7 +374,7 @@
   let LOD, T, SOP = null; API.sync.push(() => { ({ LOD, T } = API); });
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
-    const G = ground(o); st.verge = G.n;
+    const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
     st.kamni = stones(o); SOP = tufts(o, G); st.sopi = SOP.sum;
   }
   World.ext.gudauri = (scene, tex, opts) => {
