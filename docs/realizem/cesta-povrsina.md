@@ -44,17 +44,17 @@ Harju dobi zrno in film vode, obrabe pa ne: njegova cesta ima drugo mero tekstur
 
 ## Meritve
 
-Čas sličice pri 844×390 za avtom, prej (konica #2323, `72afa32c2`) in potem. Meri ga programski izris brez grafične kartice, zato je uporabna samo razlika, ne število. Nizke podrobnosti in dež so merjeni izmenično (prej in potem takoj zapored), suho pri visokih pa v dveh ločenih krogih.
+Čas sličice pri 844×390 za avtom, prej (konica #2323, `72afa32c2`) in potem. Meri ga programski izris brez grafične kartice, zato je uporabna samo razlika, ne število. Nizke podrobnosti (telefon) so merjene na končni kodi, prej in potem takoj zapored. Visoke so še iz časa pred popravkom rezanja odsekov: dež takoj zapored, suho v dveh ločenih krogih. Starejša serija je pri nizkih na istih mestih dala od +2 do +13 %, posamezna številka torej niha do 9 odstotnih točk.
 
 | Mesto | Klici, oglišča (nizke podrobnosti) | Suho, nizke | Suho, visoke | Dež, visoke |
 |---|---|---|---|---|
-| Izoard 1900 m | 113, 366 tisoč | 115,8 → 130,3 ms (+13 %) | 165,9 → 186,8 ms (+13 %) | 161,0 → 176,3 ms (+10 %) |
-| Seul 1500 m | 103, 627 → 629 tisoč | 138,3 → 154,5 ms (+12 %) | 178,5 → 196,6 ms (+10 %) | brez izmenične meritve |
-| Zandvoort 1700 m | 86, 197 tisoč | 99,3 → 109,9 ms (+11 %) | 126,7 → 143,0 ms (+13 %) | 125,9 → 134,6 ms (+7 %) |
-| Katu-Jaryk 400 m | 152, 700 tisoč | 187,8 → 210,5 ms (+12 %) | 239,2 → 262,7 ms (+10 %) | brez izmenične meritve |
-| Rio do Rastro 800 m | 149, 598 tisoč | 139,9 → 143,0 ms (+2 %) | 204,5 → 211,8 ms (+4 %) | brez izmenične meritve |
+| Izoard 1900 m | 113, 366 tisoč | 120,5 → 130,9 ms (+9 %) | 165,9 → 186,8 ms (+13 %) | 161,0 → 176,3 ms (+10 %) |
+| Seul 1500 m | 103, 627 tisoč | 138,7 → 148,1 ms (+7 %) | 178,5 → 196,6 ms (+10 %) | brez izmenične meritve |
+| Zandvoort 1700 m | 86, 197 tisoč | 106,8 → 111,9 ms (+5 %) | 126,7 → 143,0 ms (+13 %) | 125,9 → 134,6 ms (+7 %) |
+| Katu-Jaryk 400 m | 152, 700 tisoč | 201,3 → 206,5 ms (+3 %) | 239,2 → 262,7 ms (+10 %) | brez izmenične meritve |
+| Rio do Rastro 800 m | 149, 598 tisoč | 144,6 → 158,1 ms (+9 %) | 204,5 → 211,8 ms (+4 %) | brez izmenične meritve |
 
-Pri visokih podrobnostih so klici in oglišča enaki kot prej. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
+Klici in oglišča so na teh mestih enaki kot prej, pri nizkih in pri visokih podrobnostih. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
 
 Proračun za telefon (`tests/browser/perf.test.mjs`: nizke podrobnosti, sence, šest mest na krog) drži na vseh 28 izmerjenih progah, prej in potem. V povprečju je največ en klic in 3 tisoč oglišč več; na `caracoles`, `balea` in `rbring` je oglišč 12 do 14 tisoč manj, ker je spet narisan samo vidni odsek. Najvišji vrednosti sta enaki kot prej: 271 klicev (`kanaba`) in 885 tisoč oglišč (`portomoniz`).
 
