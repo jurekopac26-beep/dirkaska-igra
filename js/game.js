@@ -3186,7 +3186,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     } else race = new Core.Race(track, Object.assign(mine, {   // time trial: alone on the start line, one run to the finish; qualifying: alone, one flying lap
       numAI: solo ? 0 : nAI, numSet: !solo && pick >= 0 || undefined, playerGrid: solo || chase ? 1 : duel ? 2 : Q ? Q.res.grid : PLAYER_GRID, aiOrder: Q ? Q.res.order : undefined, qualiBack: quali ? qual.back : lapRun ? track.qualiBack() : 0,
       laps: ch && ch.laps ? ch.laps : solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.krogi && cd.krogi[cd.krog ? cr : track.def.id] ? cd.krogi[cd.krog ? cr : track.def.id] : cr >= 0 && cd.laps ? cd.laps : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps; the career's stages: Kariera KROGI, by the track; CIRCUIT, OPEN ROADS: by the round)
-      fuel: !solo && (!!S.fuel || (cr >= 0 && !!cd.krog && !!track.def.pit)), fuelTank: cr >= 0 && cd.krog ? 0.6 : undefined, fuelDnf: cr >= 0 && !!cd.krog,   // (CIRCUIT: a tank for 60 % of the race, one stop a must, dry = out)
+      fuel: !solo && (!!S.fuel || (cr >= 0 && !!cd.krog && !!track.def.pit)), fuelTank: cr >= 0 && cd.krog ? Kariera.KROG_REZERVOAR : undefined, fuelDnf: cr >= 0 && !!cd.krog,   // (CIRCUIT: a tank for 60 % of the race, one stop a must, dry = out)
       aiLevel: cr >= 0 && cd.krog && typeof Kariera !== 'undefined' && Kariera.krogAI ? Kariera.krogAI(cd.id, champ.diff) : undefined, damage: +S.damage, phys: physOf(), rain: W.rain, weather: quali || ch ? null : W.wx, tyres: !tt && !!track.def.pit, compounds: true, playerCmp: S.cmp, playerName: S.name, strat: !solo && LEN_K[S.length] > 1, flags: !solo, winter: (ch ? ch.cond.season : S.season) === 'winter', champ: cr >= 0, tt,   // (strat: a long or an endurance race, the rivals' strategies and the wear by the race's length, Core STRAT)
       traffic: duel, police: chase, flying: flyGo && !Q ? FLY_T : 0, chars: !solo, slip: !solo && (+S.slip === 2 ? 2 : !!S.slip), faults: !solo && !!S.faults, radio: !solo && !school && !!S.radio, rival: !solo && inCareer() && career.rival ? career.rival.k : undefined,
       tyreRule: TYRE_RULE, tyreCold: TYRE_COLD, wheelRule: solo || chase ? undefined : WHEEL_RULE,   // (a race only: not a time trial, qualifying, a challenge or the run from the police, whose records an ended run must not touch)
@@ -3646,7 +3646,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     { track: 'pembrey', car: 'kolibri', s0: -60, d0: 2, val: 'time', lim: [95, 110, 130], cones: [582, 1164, 1746, 2329].flatMap(p => KS_GATE(p + 60, -5, 5)),
       st: [1, 2, 3].map(k => ({ t: 'gate', p: 60 + k * 582, lo: -5.5, hi: 5.5 })).concat([{ t: 'gate', p: 2389, lo: -5.5, hi: 5.5 }]), go: 'Odpelji krog skozi 4 vrata iz stožcev' },
     { track: 'bikernieki', car: 'jezek', s0: 1400, d0: 2, val: 'time', lim: [6, 8, 11], boxes: [{ p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0, col: '#f2c200' }],
-      st: [{ t: 'box', p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0 }], go: 'Speljí in se ustavi v rumenem okvirju' },
+      st: [{ t: 'box', p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0 }], go: 'Spelji in se ustavi v rumenem okvirju' },
     { track: 'lusail', car: 'miska', s0: 4990, d0: 2, val: 'gap', lim: [1, 3, 6], lines: [{ p: 310 }],
       st: [{ t: 'line', p: 310, vmin: 50, max: 15 }], go: 'Do 50 km/h, nato se ustavi pred belo črto' },
     { track: 'zandvoort', car: 'kuna', s0: 95, d0: 0, h0: 0, val: 'time', lim: [14, 18, 25], cones: KS_SL(35, 6, 15), lines: [{ p: 140 }],

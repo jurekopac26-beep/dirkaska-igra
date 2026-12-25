@@ -140,7 +140,7 @@
     'Obnovim kopijo napredka: {0}? Trenutni napredek (nastavitve, rekordi, kariera, prvenstvo, dosežki) se zamenja, duhovi ostanejo.': 'Restore the copy of your progress: {0}? Your current progress (settings, records, career, championship, achievements) will be replaced; the ghosts stay.',
     'Kopije ni bilo mogoče obnoviti (premalo prostora).': 'The copy could not be restored (not enough space).',
     // ŠOLA kariere (18. 12.: naloge na svojih progah, KS v game.js)
-    'Odpelji krog skozi 4 vrata iz stožcev': 'Drive a lap through 4 gates of cones', 'Speljí in se ustavi v rumenem okvirju': 'Drive off and stop inside the yellow box',
+    'Odpelji krog skozi 4 vrata iz stožcev': 'Drive a lap through 4 gates of cones', 'Spelji in se ustavi v rumenem okvirju': 'Drive off and stop inside the yellow box',
     'Do 50 km/h, nato se ustavi pred belo črto': 'Up to 50 km/h, then stop before the white line', 'Slalom: 6 stožcev izmenično, nobenega ne zadeni': 'Slalom: 6 cones, one side then the other, touch none',
     'Osmica: dvakrat okoli obeh stožcev, okoli vsakega v svojo smer': 'Figure of eight: twice round both cones, each its own way', 'Vzvratno parkiraj v prosti prostor med avtoma': 'Reverse into the free bay between the two cars',
     'Vzporedno parkiraj ob robniku med avtoma': 'Park along the kerb between the two cars', 'Zavij desno na cesto, v svoj pas': 'Turn right onto the road, into your own lane',

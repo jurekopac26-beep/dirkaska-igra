@@ -351,10 +351,10 @@
   /* ---- OPEN ROADS (17. 12., maketa makete-p858/openroads): five cups on the open roads, every race one run from one end to the other (the game runs
      an open road once: no laps), in the mock-up's order (Europe: Nürburg the 3rd, Livorno the last); no cards. The frozen tracks never
      (test, pending) ---- */
-  // 17. 12. (the user): one cup a continent, each with every track of its continent (by the track's country; the Caucasus, Katu-Jaryk and
-  // Madeira in Europe); no Hill Climb Cup; World last: all 39, once the five are done (its progress kept, NADALJUJ). Each track in one continent's cup
+  // 17. 12. (the user): one cup a continent, each with every track of its continent (by the track's country; the Caucasus and
+  // Madeira in Europe; Katu-Jaryk, a time trial alone, in none: Šipka in its place, 25. 12.); no Hill Climb Cup; World last: all 39, once the five are done (its progress kept, NADALJUJ). Each track in one continent's cup
   const CESTA_CELINE = [
-    { id: 'o-europe', name: 'Europe Cup', ai: 0.2, tracks: ['balea', 'izoard', 'nring', 'kotor', 'llogara', 'trebevic', 'krasnahorka', 'sacalobra', 'portomoniz', 'koli', 'gudauri', 'tatev', 'katu', 'livorno'] },
+    { id: 'o-europe', name: 'Europe Cup', ai: 0.2, tracks: ['balea', 'izoard', 'nring', 'kotor', 'llogara', 'trebevic', 'krasnahorka', 'sacalobra', 'portomoniz', 'koli', 'gudauri', 'tatev', 'sipka', 'livorno'] },
     { id: 'o-asia', name: 'Asia Cup', ai: 0, tracks: ['medeu', 'hakone', 'tianmen', 'mapileng', 'isuna', 'ella', 'killar'] },
     { id: 'o-oceania', name: 'Oceania Cup', ai: 0, tracks: ['koror', 'savusavu', 'vaoala'] },
     { id: 'o-america', name: 'Americas Cup', ai: 0.2, tracks: ['pikes', 'caracoles', 'cusco', 'rastro', 'portobelo', 'ujarras', 'canaries'] },
@@ -365,6 +365,7 @@
   const KROG_PROGE = [...new Set([].concat(...KROG_POKALI.filter(c => c.tracks).map(c => c.tracks)))];
   const KROG_TT = ['bathurst', 'pembrey', 'zandvoort', 'kagerod', 'sepang', 'envalira'];   // (where they race against the clock: a time trial card)
   const KROG_ZV = [10, 8, 7, 6, 5, 4, 3, 2, 1], KROG_ZVW = [20, 16, 14, 12, 10, 8, 6, 4, 2];
+  const KROG_REZERVOAR = 0.6;   // (the tank of a race with pits, a share of the race: js/game.js fuelTank; so 2 laps at least, krogPot)
   const KROG_VOZNIKOV = 22, KROG_DIFF = 1, KROG_DIFF_W = 2;
   // v19l: the cards open one after another by the path's stars (the list's order; a cup is open but World); v19m brings the new ones
   const KROG_PRAGOVI = [5, 5, 5, 5, 6, 8, 10, 14, 16, 20, 24, 28, 32, 36, 42, 46, 52, 56, 62, 68, 74, 82];   // (19. 12., the user: every race but SCHOOL needs at least 5 ★)
@@ -401,7 +402,7 @@
       for (const id in c.mesto || {}) { const i = tr.indexOf(id); if (i >= 0) { tr.splice(i, 1); tr.splice(Math.min(tr.length, c.mesto[id]), 0, id); } }   // (a race's place set by hand)
       // 17. 12.: a cup's race 3–7 minutes (World as before, 7–10) at the class' speed (km/min): the laps by the track's length (pokalKrogi)
       const v = (KROG_HITROST[c.cat] || KROG_HITROST.def) / 60;
-      const krogi = tr.map(id => pokalKrogi(L.get(id), v, W));
+      const krogi = tr.map(id => Math.max(pit(id) ? 2 : 1, pokalKrogi(L.get(id), v, W)));   // (25. 12.: with pits 2 laps at least, Spa: in 1 lap no stop is possible and the tank runs dry)
       const boks = tr.map(id => pit(id));   // (17. 12.: a mandatory stop on every track with pits: the tank for ~60 % of the race, game.js)
       const km = Math.round(tr.reduce((a, id, j) => a + L.get(id) * krogi[j], 0) * 100) / 100;
       const o = { id: c.id, krog: true, kind: 'pokal', vrsta: 'krog', stopnja: 1, diff: W ? KROG_DIFF_W : KROG_DIFF, n: KROG_VOZNIKOV - 1, tracks: tr, krogi, boks,
@@ -650,7 +651,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, ulicna, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_REZERVOAR, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, ulicna, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

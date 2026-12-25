@@ -1,11 +1,11 @@
 # Zrcalni cestni vlak (načrt teme)
 
-Vozilo »zrcalni cestni vlak«: verzija 1 zrcalne cisterne, ki jo je uporabnik izbral 5. 11. 2026. Črna terenska kabina (vlačilec), prva zrcalna cisterna na sedlu (polpriklopnik), za njo dolly in druga zrcalna cisterna: dva zgiba. Cisterni sta iz zrcalno polirane nerjavne pločevine. Veja `cisterna/zrcalni-vlak` (iz `titan-cisterna`, #304), en pull request; na `main` gre za #304.
+Vozilo »zrcalni cestni vlak«: verzija 1 zrcalne cisterne, ki jo je uporabnik izbral 5. 11. 2026. Svetlo srebrna terenska kabina (vlačilec; prej črna, glej spodaj), prva zrcalna cisterna na sedlu (polpriklopnik), za njo dolly in druga zrcalna cisterna: dva zgiba. Cisterni sta iz zrcalno polirane nerjavne pločevine. Veja `cisterna/zrcalni-vlak` (iz `titan-cisterna`, #304), en pull request; na `main` gre za #304.
 
 Vir opisa: seja session_01QiZPCZFYZECemerxaNXvMZ (»Kamion s cisternama - 6 verzij«, 18. 10. in 4. 11. 2026).
 
 ## Opis (verzija 1)
-- **Vlačilec**: na osnovi KAMNA PUŠČAVA (`js/cars/kamen.js`: tovornjak 4×4 z nosom pred kabino). Črna kabina, kromirana izpuha, odbojni lok, zadaj sedlo. Brez znamke. Strešnega nosilca s kanticami in rezervno gumo na kabini ni več (odločitev uporabnika 9. 11. 2026: brez rezervnih koles na strehi in rezervnega bencina).
+- **Vlačilec**: na osnovi KAMNA PUŠČAVA (`js/cars/kamen.js`: tovornjak 4×4 z nosom pred kabino). Svetlo srebrna kabina, kromirana izpuha, odbojni lok, zadaj sedlo. Brez znamke. Strešnega nosilca s kanticami in rezervno gumo na kabini ni več (odločitev uporabnika 9. 11. 2026: brez rezervnih koles na strehi in rezervnega bencina).
 - **Cisterni**: zrcalno polirana nerjavna pločevina, obroči, pohodna pot z ograjo, okrogli pokrovi na vrhu (ostanejo: odstranitev 9. 11. 2026 ob ~11.05 je uporabnik ob ~12.25 preklical, `docs/titan-cisterna.md`), bočni odbijač, rdeča omarica. Med njima dolly (oje, dve osi, svoje sedlo).
 - **Odsev za telefon**: vnaprej pripravljen odsev neba in okolice v teksturi (gradient neba, obzorje, tla), ne živo zrcalo. Malo klicev risanja.
 - Vlak je dolg ~25 m.
@@ -13,7 +13,7 @@ Vir opisa: seja session_01QiZPCZFYZECemerxaNXvMZ (»Kamion s cisternama - 6 verz
 ## Sklopi
 | Sklop | Kaj | Stanje |
 |---|---|---|
-| a | Model: črna kabina, dve zrcalni cisterni, dolly | narejeno |
+| a | Model: svetlo srebrna kabina, dve zrcalni cisterni, dolly | narejeno |
 | b | Fizika dveh zgibov (sedlo + dolly): lomljenje, potiskanje, škarje, trki, padec | narejeno (odprti vprašanji spodaj) |
 | c | Tekmeci in promet z dolgim vozilom, kamera, posnetek, več telefonov | narejeno (duh 9 kanalov; brskalniški test z drugo cisterno) |
 | d | Testi vozila, obremenitev telefona, README, reference | narejeno: `tests/zrcalni.test.js`, `tests/browser/zrcalni.test.mjs`, flota z obremenitvijo, README, kazalo, `docs/igra.md` |
@@ -60,7 +60,7 @@ Veja `cisterna/zrcalni-vlak`, osnutek #322 (na `main` za #304). Vse je potisnjen
 - Meji zgibov: zgib 1 `TLK.lim`, zgib 2 `next.lim` = 1,0 rad (57°).
 - Nova aritmetika teče samo pri `T.next`, `T.xt`, `T.lim` ali `T.par`, zato je TITAN bit za bitom enak: golden brez razlik, `cisterna.test.js` 14/14 z enakimi števili.
 
-**Model** (`js/cars/zrcalni.js`): vlačilec je narejen po KAMNU, črn. Cisterni sta `build1` in `build2`, dolly je v `build1`.
+**Model** (`js/cars/zrcalni.js`): vlačilec je narejen po KAMNU, svetlo srebrn. Cisterni sta `build1` in `build2`, dolly je v `build1`.
 
 **Zrcalo**: `look.mirror { k, uv }`. V `tlBuild` je to `MeshLambertMaterial` z `envMap: envTex`, `MixOperation` in `specularMap`, ki je bel samo na plašču in dnih. V teksturo je vpečen odsev neba, obzorja in tal. Klicev risanja ni več: vsaka cisterna jih ima 4, kot TITAN.
 

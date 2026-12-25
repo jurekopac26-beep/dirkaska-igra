@@ -29,7 +29,8 @@ check('a cup\'s tracks longest first (but a place set by hand)', R.pokali.every(
 const eu = R.pokali.find(c => c.id === 'k-europe');
 check('Europe: Envalira the 4th race; its laps by the rule (no laps set by hand)', eu.tracks[3] === 'envalira' && K.KROG_POKALI.every(c => !c.krogi), eu.tracks.join() + ' ' + eu.krogi.join());
 // 17. 12. (the user): a cup's race 3–7 minutes at the class' speed (120 km/h; 2 km/min), a lap over 7 min: 1 lap; World as before (7–10 min)
-check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min); World 7–10', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2, lap = len(t) / 2;
+check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min, 2 at least with pits); World 7–10', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2, lap = len(t) / 2;
+  if (byId.get(t).pit && c.krogi[j] === 2 && K.pokalKrogi(len(t), (K.KROG_HITROST[c.cat] || K.KROG_HITROST.def) / 60, c.id === 'k-world') === 1) return true;
   return c.id === 'k-world' ? (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10) : lap > 7 ? c.krogi[j] === 1 : m >= 3 - 1e-9 && m <= 7 + 1e-9 || (lap * 2 > 7 && m < 3); })),
   R.pokali.map(c => c.krogi.join(',')).join(' | '));
 check('the rule at 2 km/min: 2 km 5 laps, 1 km 10, 3,1 km 3, 13 km 1, 16 km (8 min) 1', [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join() === '5,10,3,1,1',
@@ -117,7 +118,7 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
     && O.pokali.reduce((a, c) => a + c.tracks.length, 0) === 78 && !cup('o-climb') && O.proge.every(id => byId.has(id) && !byId.get(id).test && !byId.get(id).pending && byId.get(id).open || ['nring', 'livorno', 'hakone'].includes(id)), O.proge.length + '');
   const kolikrat = O.proge.map(id => CEL.filter(c => cup(c).tracks.includes(id)).length);
   check('OPEN ROADS: every one of the 39 in exactly one continent\'s cup', kolikrat.every(n => n === 1), O.proge.filter((id, i) => kolikrat[i] !== 1).join());
-  check('OPEN ROADS: the Caucasus, Katu-Jaryk, Madeira in Europe; Palau, Fiji, Samoa in Oceania', ['gudauri', 'tatev', 'katu', 'portomoniz'].every(id => oe.tracks.includes(id))
+  check('OPEN ROADS: the Caucasus, Šipka, Madeira in Europe; Palau, Fiji, Samoa in Oceania', ['gudauri', 'tatev', 'sipka', 'portomoniz'].every(id => oe.tracks.includes(id))
     && ['koror', 'savusavu', 'vaoala'].join() === cup('o-oceania').tracks.join());
   check('OPEN ROADS Europe: Nürburg the 3rd, Livorno the last; World: all 39 after the five', oe.tracks[2] === 'nring' && oe.tracks[oe.tracks.length - 1] === 'livorno'
     && cup('o-world').tracks.length === 39 && new Set(cup('o-world').tracks).size === 39 && cup('o-world').need.join() === CEL.join(), oe.tracks.join());
@@ -147,6 +148,24 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
   check('laps: the stages\' events { track: laps } without `krog`, the CIRCUIT and OPEN ROADS events one number a round with `krog`',
     st.length > 0 && P.vse.every(c => !c.krog) && st.every(c => !Array.isArray(c.krogi) && Object.keys(c.krogi).every(id => c.tracks.includes(id) && c.krogi[id] >= 1))
       && kr.length > 0 && kr.every(c => c.krog && Array.isArray(c.krogi) && c.krogi.length === c.tracks.length && c.krogi.every(x => x >= 1)), st.length + ' + ' + kr.length);
+}
+
+/* ---- 25. 12.: every race of a cup can be raced and finished ---- */
+{
+  const dirke = P.krog.pokali.concat(P.cesta.pokali).flatMap(c => c.tracks.map((t, j) => ({ c, t, laps: c.krogi[j] })));
+  const sami = dirke.filter(x => !C.ways(byId.get(x.t)).includes('race') || !(x.c.n > 0));
+  check('no cup has a track without rivals (a time trial alone, as Katu-Jaryk)', !sami.length, sami.map(x => x.c.id + ':' + x.t).join(', '));
+  // the fuel (game.js: a career race on a circuit with pits): the tank lasts over a lap, so a stop at the end of any lap always takes the car to the next
+  // one or to the finish, and there is a lap to stop on (2 laps at least)
+  const suhi = dirke.filter(x => byId.get(x.t).pit && !byId.get(x.t).open && !(x.laps >= 2 && K.KROG_REZERVOAR * x.laps > 1.1));
+  check('the fuel lasts to the finish in every cup race, with the stops', !suhi.length, suhi.map(x => x.c.id + ':' + x.t + ' ' + x.laps).join(', '));
+  // the longest lap with the fewest laps, driven: Spa of the Europe Cup, all 21 rivals at the finish
+  const j = eu.tracks.indexOf('spa'), { DT, seeded } = require('./lib/sim.js'); Math.random = seeded(7);
+  const r = new C.Race(new C.Track(byId.get('spa')), { numAI: eu.n, playerGrid: 12, laps: eu.krogi[j], playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 5, difficulty: 1, damage: 0,
+    fuel: true, fuelTank: K.KROG_REZERVOAR, fuelDnf: true, tyres: true, compounds: true, flags: true, slip: true, champ: true });
+  const ai = r.cars.filter(c => c !== r.player); let t = 0; r.start();
+  while (t < 600 && !ai.every(c => c.finished)) { C.aiControl(r.player, r, DT); r.step(DT); t += DT; r.player.hitCar = r.player.hitWall = 0; }
+  check('Spa of the Europe Cup: all 21 rivals reach the finish, none out of fuel', ai.length === 21 && ai.every(c => c.finished && c.fuel > 0), ai.filter(c => c.finished && c.fuel > 0).length + '/21, ' + eu.krogi[j] + ' laps, ' + t.toFixed(0) + ' s');
 }
 
 console.log(`\n${n - bad}/${n} OK`);
