@@ -3583,6 +3583,7 @@ const Render = (function () {
     tierNow = tier == null ? 2 : tier;
     if (World.begin) { World.begin(scene, track, tex, { density, tier, season: atmos.season }); while (World.step()) yield; }   // (its pieces one by one: World.build below takes the world they made)
     world = World.build(scene, track, tex, { density, tier, season: atmos.season });   // (a world may paint itself for the season: Vršič; tier: the graphics detail level, see World's LOD)
+    if (track.open && world.root) farSigns(world.root);   // (the signs' own picture meshes: the far beam whole)
     yield;
     if (World.zaslon) { const Z = World.zaslon.build(world, track, tierNow);   // (the big screen by the main grandstand, js/world-zaslon.js; its live picture: zaslonFeed)
       if (Z && tierNow >= 2 && world.root) {   // (its TV director by the straight: the posts checked with the world now, not in the race)
@@ -3909,6 +3910,14 @@ const Render = (function () {
 	if ( farY > ${FAR_K} ) reflectedLight.directDiffuse -= farL * ( 1.0 - ( ${FAR_M} - ( ${FAR_M} - ${FAR_K} ) * exp( ( ${FAR_K} - farY ) / ( ${FAR_M} - ${FAR_K} ) ) ) / farY );
 	#endif
 	` + line); }
+  // the traffic signs a world builds into a picture mesh of its own (a builder's sign atlas): the far beam whole, FAR_FULL, as on the road. Told by
+  // their faces (0.6 to 1 m high, at most 1 m wide: a fifth of the mesh's triangles or more), not the banners and the boards on the barriers; an open road only (farShow)
+  function farSigns(root) { root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || o.isInstancedMesh || !m || !m.isMeshLambertMaterial || !m.map || m.vertexColors || m.defines || !g || !g.attributes.position) return;
+    const P = g.attributes.position, ix = g.index, n = ix ? ix.count : P.count; let k = 0;
+    for (let t = 0; t < n; t += 3) { const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2, ya = P.getY(a), yb = P.getY(b), yc = P.getY(c);
+      const h = Math.max(ya, yb, yc) - Math.min(ya, yb, yc), w = Math.max(Math.hypot(P.getX(a) - P.getX(b), P.getZ(a) - P.getZ(b)), Math.hypot(P.getX(a) - P.getX(c), P.getZ(a) - P.getZ(c)), Math.hypot(P.getX(b) - P.getX(c), P.getZ(b) - P.getZ(c)));
+      if (h >= 0.6 && h <= 1 && w <= 1) k++; }
+    if (k > 1 && k * 15 >= n) { m.defines = { FAR_FULL: '' }; m.needsUpdate = true; } }); }
   THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#else\n\t\t\tshadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );',
     '#else\n\t\t\tvec2 lt = shadowRadius * 0.75 / shadowMapSize;\n\t\t\tshadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0 +\n' +
     '\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( -lt.x, -lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( lt.x, -lt.y ), shadowCoord.z ) +\n' +
