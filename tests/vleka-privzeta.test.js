@@ -203,7 +203,9 @@ function straight(phys, mode, cd, eq, secs) {
   const h0 = P.h, x0 = P.x, z0 = P.z, out = [], ws = []; let nan = 0, flips = 0, pw = 0, vlMin = 0;
   for (let k = 1; k <= secs * 120; k++) { Math.random = seeded(1000 + k);
     P.inSteer = 0; P.inHand = 0; if (mode > 0) { P.inThr = 0.4; P.inBrk = 0; } else { P.inThr = 0; P.inBrk = 1; }
-    P.steer = eq ? eq * Math.min(1, Math.hypot(P.vx, P.vz) / 10) : 0;
+    // (hitrost kot v koraku fizike, sicer se zadnji bit razide: Nova jo od #2277 računa v okviru gum, avto nazaj zasukan za svoj zdrs nvA)
+    const hT = P.h - (P.nvA || 0), cT = Math.cos(hT), sT = Math.sin(hT), spd = phys === 'nova' ? Math.hypot(P.vx * cT + P.vz * sT, -P.vx * sT + P.vz * cT) : Math.hypot(P.vx, P.vz);
+    P.steer = eq ? eq * Math.min(1, spd / 10) : 0;
     P.step(DT, T);
     if (!Number.isFinite(P.x + P.z + P.h + P.w + P.vx + P.vz)) nan++; if (P.w * pw < 0) flips++; if (P.w) pw = P.w; ws.push(Math.abs(P.w)); vlMin = Math.min(vlMin, P.vl);
     out.push([P.x, P.z, P.h].join(',')); }
