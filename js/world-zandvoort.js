@@ -205,8 +205,16 @@
   // the dunes by the road: clumps of marram grass on them, from 3 m past the barriers to 30 m out (in drifts: the noise; not on the bare sand
   // of a blow-out, nor in the ponds); the sea buckthorn's bushes (js/world.js's beech, sunk into the ground, wider than tall, grey-green) in
   // the dune valleys, in thickets with gaps, from 12 m past the barriers to 140 m out; the trees and the crowds keep clear of them
+  // a thicket of sea buckthorn (height 1, about 2 wide): low, broad and rounded, its lumps down to the sand, silver grey-green (habitat 2160;
+  // until 25. 12. 2026 the beech's crown sunk into the ground, of which only its pointed top was seen)
+  function zvBushGeo() {
+    const b = new API.AB(), R = rng(5659), C = [0.37, 0.43, 0.3];
+    for (const [x, y, z, r, k] of [[0, 0.42, 0, 0.56, 1], [0.58, 0.26, 0.2, 0.42, 0.92], [-0.42, 0.3, -0.42, 0.44, 1.08], [-0.34, 0.22, 0.52, 0.38, 0.96]])
+      API.aPuff(b, x, y, z, r, 1, [C[0] * k, C[1] * k, C[2] * k], R, 0.26, 0.55, 1.3, -0.72);
+    return b.geometry();
+  }
   function zvDunes({ root, exclPush, excluded, CR }, st, tu) {
-    const T = API.T, P = API.NR, R = rng(5647), PO = POND, bush = new IChunks(API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
+    const T = API.T, P = API.NR, R = rng(5647), PO = POND, bush = new IChunks(zvBushGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
     const dune = (x, z) => nrLC(x, z) === 2 && !(PO && PO.f(x, z) > 0.05) && SAND(x, z) < 0.5;
@@ -214,17 +222,35 @@
       const bx = x + (R() - 0.5) * 6, bz = z + (R() - 0.5) * 6, rr = R(), th = P.n1(bx * 0.9 + 330, bz * 0.9 - 120);
       if (th < 0.52 || rr > sstep(0.52, 0.72, th) * 0.8 || !dune(bx, bz)) continue;
       const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 12 || nrDist(bx, bz) > 140 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
-      const h = 1.8 + R() * 1.6, w = h * (1.3 + R() * 0.5), cv = 0.9 + R() * 0.2, y = nrGround(bx, bz);
-      bush.add(bx, y - h * 0.32, bz, R() * TAU, w, h, [1.42 * cv, 1.02 * cv, 1.7 * cv]);
+      const h = (1.8 + R() * 1.6) * 0.72, w = h * (1.15 + R() * 0.45), cv = 0.9 + R() * 0.2, y = nrGround(bx, bz);
+      bush.add(bx, y - h * 0.06, bz, R() * TAU, w, h, [cv, cv, cv * 1.04]);
       exclPush(bx, bz, w * 0.4); CR.avoid(bx, bz, w * 0.5); st.bushes++;
     }
+    {   // the thickets closed up: the same patches filled between their bushes with lower ones, and single low shrubs (creeping willow) in the open dune; an own random stream, nothing planted later moves
+      const R2 = rng(5669);
+      for (let z = z0 - 90; z < z1 + 90; z += 4.5) for (let x = x0 - 90; x < x1 + 90; x += 4.5) {
+        const bx = x + (R2() - 0.5) * 4, bz = z + (R2() - 0.5) * 4, rr = R2(), a = R2(), c = R2(), th = P.n1(bx * 0.9 + 330, bz * 0.9 - 120), k = Math.max(sstep(0.5, 0.62, th) * 0.75, 0.06);
+        if (rr > k || !dune(bx, bz)) continue;
+        const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 8 || nrDist(bx, bz) > 85 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
+        const h = 0.6 + a * 0.75, w = h * (1.25 + c * 0.6), cv = 0.88 + c * 0.24;
+        bush.add(bx, nrGround(bx, bz) - h * 0.08, bz, a * TAU * 7, w, h, [cv * 1.02, cv, cv * 0.95]); st.low++;
+      }
+    }
     bush.addTo(root, false);
-    for (let z = z0 - 40; z < z1 + 40; z += 5) for (let x = x0 - 40; x < x1 + 40; x += 5) {   // the marram grass
-      const tx = x + (R() - 0.5) * 4.6, tz = z + (R() - 0.5) * 4.6, dr = P.n2(tx * 0.35 - 80, tz * 0.35 + 210);
-      if (dr < 0.42 || R() > sstep(0.42, 0.64, dr) * 0.7) continue;
-      const q = nrNear(tx, tz); if (q.i < 0 || q.dd < 3 || q.dd > 30 || !dune(tx, tz) || excluded(tx, tz) || P.pad(tx, tz, 0) !== 0) continue;
+    for (let z = z0 - 40; z < z1 + 40; z += 3.4) for (let x = x0 - 40; x < x1 + 40; x += 3.4) {   // the marram grass
+      const tx = x + (R() - 0.5) * 3.2, tz = z + (R() - 0.5) * 3.2, dr = P.n2(tx * 0.35 - 80, tz * 0.35 + 210);
+      if (R() > Math.max(0.16, sstep(0.42, 0.6, dr) * 0.75)) continue;   // (in drifts, thinly between them)
+      const q = nrNear(tx, tz); if (q.i < 0 || q.dd < 0.9 || q.dd > 36 || !dune(tx, tz) || excluded(tx, tz) || P.pad(tx, tz, 0) !== 0) continue;
       const s = 0.8 + R() * 0.5, dry = P.n3(tx * 0.6 + 40, tz * 0.6), cv = 0.92 + R() * 0.16;
       tu.add(tx, nrGround(tx, tz) - 0.05, tz, R() * TAU, s * (1 + R() * 0.3), s * (0.85 + R() * 0.25), [lerp(0.66, 0.84, dry) * cv, lerp(0.72, 0.78, dry) * cv, lerp(0.5, 0.52, dry) * cv]); st.marram++;
+    }
+    // the uncut grass the mower leaves at the barriers' foot, on the lawns (on the dunes the marram comes up to them); none along the pits or on a trap's sand
+    const R3 = rng(5683), pd = T.def.pit, ps = pd ? (pd[0] < 0 ? -1 : 1) : 0;
+    for (let i = 0; i < T.N; i += Math.max(1, Math.round(2.2 / T.ds))) for (const sd of [-1, 1]) {
+      const a = R3(), b = R3(), c = R3(), d = R3(); if (a > 0.55 || (sd === ps && T.pitAt && T.pitAt(i * T.ds))) continue;
+      const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 0.45 + b * 0.5), x = T.px[i] + T.nx[i] * o + T.tx[i] * (c - 0.5) * 2, z = T.pz[i] + T.nz[i] * o + T.tz[i] * (c - 0.5) * 2, q = nrNear(x, z);
+      if (q.i < 0 || q.dd < 0.35 || nrLC(x, z) !== 0 || excluded(x, z) || P.pad(x, z, 0) !== 0 || SAND(x, z) > 0.3) continue;
+      const s = 0.42 + d * 0.3; tu.add(x, nrGround(x, z) - 0.05, z, c * TAU * 5, s * 1.2, s, [0.6 + d * 0.16, 0.76 + d * 0.06, 0.4 + d * 0.06]); st.uncut++;
     }
   }
 
@@ -314,7 +340,7 @@
   }
 
   function zvExtra(o) {
-    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0 };
+    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, low: 0, uncut: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
     zvPonds(o, st, tu);
     zvDunes(o, st, tu);
@@ -366,10 +392,10 @@
           const hf = nrLCf(x, z, 2); let bo = 0;
           if (hf > 0) {   // the dunes: marram grass grey-green, straw where it is dry, the scrub of sea buckthorn and creeping willow darker; blow-outs of sand
             const dry = sstep(0.38, 0.7, P.n1(x * 0.7 + 40, z * 0.7 - 60)), sc = sstep(0.55, 0.78, P.n2(x * 0.9 - 130, z * 0.9 + 70)), v = 0.94 + 0.12 * m;
-            let r = lerp(1.42, 1.76, dry), g = lerp(1.03, 1.08, dry), b = lerp(1.62, 1.58, dry);   // (over the olive grass picture: grey-green, straw)
+            let r = lerp(1.6, 1.98, dry), g = lerp(1.05, 1.18, dry), b = lerp(1.75, 1.95, dry);   // (over the olive grass picture: grey-green, straw)
             r = lerp(r, 0.9, sc * 0.75); g = lerp(g, 0.72, sc * 0.75); b = lerp(b, 1.06, sc * 0.75);
             c[0] = lerp(c[0], r * v, hf * 0.85); c[1] = lerp(c[1], g * v, hf * 0.85); c[2] = lerp(c[2], b * v, hf * 0.85);
-            bo = sstep(0.7, 0.82, P.n4(x * 0.42 + 900, z * 0.42 - 300)) * hf * 0.85;
+            bo = sstep(0.54, 0.68, P.n4(x * 0.42 + 900, z * 0.42 - 300) + (m - 0.5) * 0.12) * hf * 0.85 * (1 - sc);   // (blow-outs, their edges broken by the fine noise)
           }
           const sa = Math.max(sand(x, z), bo);
           if (sa > 0) { const v = 0.95 + 0.1 * n; c[0] = lerp(c[0], ZV_SANDC[0] * v, sa); c[1] = lerp(c[1], ZV_SANDC[1] * v, sa); c[2] = lerp(c[2], ZV_SANDC[2] * v, sa); }   // the sand

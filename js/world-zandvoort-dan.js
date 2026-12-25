@@ -37,7 +37,12 @@
   const BIKES = [[-167.2, 189.5]];
 
   const prev = LK.extra;
-  LK.extra = function (o) { const st = prev(o) || {}; st.dan = World.ext.zandvoortDan.last = World.ext.zandvoortDan(o); return st; };   // (.last: what was laid, for the tests)
+  LK.extra = function (o) { const st = prev(o) || {}; st.dan = World.ext.zandvoortDan.last = World.ext.zandvoortDan(o);
+    // the shared edge files (js/world-chase-bt6.js, -bt34, -bt63) chained after this one read o.excluded when their own part runs: here they lay nothing, for
+    // their flat angular patches on the raked sand and the lawns and their dark pointed cushions looked like paper and stones from the camera behind the
+    // car (25. 12. 2026); the dunes' own marram, buckthorn, uncut grass and open sand stand instead (js/world-zandvoort.js zvDunes, colMod)
+    o.excluded = () => true;
+    return st; };   // (.last: what was laid, for the tests)
 
   World.ext.zandvoortDan = function (o) {
     const V = opt(), T = A.T, { scen, exclPush, excluded, CR, naCesti } = o, { box, cone, cyl, parkedCar, crowdPut, crAt, nrGround: gy, nrNear, nrSlope, rng } = A;
