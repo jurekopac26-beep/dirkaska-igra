@@ -224,7 +224,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
   let gap = 1e9, at = -1, nv = 0, nan = 0, over = 0;
   const deck = (i) => (def.bridges || []).some(([a, b]) => { const d = i * W.ds - W.startS; return d > a - 2 && d < b + 2; });
-  scene.traverse((o) => { if (!o.isMesh || o.name !== 'ella-breg') return; const P = o.geometry.attributes.position.array;
+  scene.traverse((o) => { if (!o.isMesh || !String(o.name).startsWith('ella-breg')) return; const P = o.geometry.attributes.position.array;
     for (let v = 0; v < P.length; v += 3) { const x = P[v], z = P[v + 2]; nv++; if (!Number.isFinite(x + P[v + 1] + z)) { nan++; continue; }
       const a = Math.floor(x / CELL), b = Math.floor(z / CELL);
       for (let da = -1; da < 2; da++) for (let db = -1; db < 2; db++) for (const i of line.get((a + da) + ',' + (b + db)) || []) { const dx = x - W.px[i], dz = z - W.pz[i];

@@ -323,37 +323,57 @@
       if (hip) g.triO(P(e * L / 2, 0, -D / 2), P(e * L / 2, 0, D / 2), P(e * r, h, 0), col, inn, col, col, [u0 - D / 2, V], [u0 + D / 2, V], [u0, V + rn2]);
     }
   }
+  /* NIZKA: the scenery (houses, posts, boards, goods, tyres, parked cars) casts its shadow from a plainer copy: faces with an edge of 1.2 m or more as
+     they are, the small ones merged on a grid of 1 m (60 of every 100 vertices went into shadows too small to see). A copy is drawn in the shadow
+     pass alone: it hangs on the shadow copy of a unit shape (I, an IChunks whose own mesh is never drawn) that js/render.js shows only then. */
+  function eSence(list, root, I) {
+    const sq = new Map(), b = I.base; b.computeBoundingBox(); const bb = b.boundingBox, br = Math.min(bb.max.x, -bb.min.x, bb.max.z, -bb.min.z);
+    for (const m of list) { const g = m.geometry, p = g.attributes.position.array, ix = g.index ? g.index.array : null, n = ix ? ix.length : p.length / 3;
+      for (let t = 0; t < n; t += 3) { const a = (ix ? ix[t] : t) * 3, c = (ix ? ix[t + 1] : t + 1) * 3, d = (ix ? ix[t + 2] : t + 2) * 3, L = (i, j) => Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1], p[i + 2] - p[j + 2]);
+        const k = Math.floor((p[a] + p[c] + p[d]) / 3 / I.size) + ',' + Math.floor((p[a + 2] + p[c + 2] + p[d + 2]) / 3 / I.size); let e = sq.get(k); if (!e) sq.set(k, e = { P: [], V: new Map(), F: new Map() });
+        if (Math.max(L(a, c), L(c, d), L(d, a)) >= 1.2) { for (const i of [a, c, d]) e.P.push(p[i], p[i + 1], p[i + 2]); continue; }
+        const v = [a, c, d].map((i) => { const q = Math.floor(p[i]) + ',' + Math.floor(p[i + 1]) + ',' + Math.floor(p[i + 2]); let w = e.V.get(q); if (!w) e.V.set(q, w = [0, 0, 0, 0, e.V.size]); w[0] += p[i]; w[1] += p[i + 1]; w[2] += p[i + 2]; w[3]++; return w; });
+        if (v[0] === v[1] || v[1] === v[2] || v[2] === v[0]) continue; const o = v.map((w) => w[4]), s = o.indexOf(Math.min(...o)); e.F.set(o[s] + ',' + o[(s + 1) % 3] + ',' + o[(s + 2) % 3], v); } }
+    const G = [];
+    for (const [k, { P, F }] of sq) { for (const v of F.values()) for (const w of v) P.push(w[0] / w[3], w[1] / w[3], w[2] / w[3]); if (!P.length) continue;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.computeBoundingBox(); g.computeBoundingSphere(); G.push(g);
+      const { min: u, max: w } = g.boundingBox; I.map.set(k, [(u.x + w.x) / 2, u.y, (u.z + w.z) / 2, 0, Math.hypot(w.x - u.x, w.z - u.z) / 2 / br, Math.max(1, w.y - u.y) / bb.max.y, 1, 1, 1]); }   // (the unit shape over the whole square: when it is in view)
+    const n0 = root.children.length; I.addTo(root, true); const sm = root.children.slice(n0).filter((m) => m.castShadow), mt = new THREE.MeshBasicMaterial();
+    sm.forEach((m, j) => { const s = new THREE.Mesh(G[j], mt); s.name = 'ella-senca'; s.userData.noAO = s.castShadow = true; s.position.copy(m.position).negate(); s.updateMatrix(); s.matrixAutoUpdate = false; m.count = 0; m.castShadow = false; m.add(s); });
+  }
   /* The shared verge's tufts and ferns (BT.tuft and BT.cushion of js/world-chase-bt*.js, the 'rob' meshes) are cones of five and of six sides: under
      the chase camera small green pyramids. Once they are all placed, each becomes grass blades or a fern's fronds: the same place, size and colours.
-     Whatever is no such cone (patches of soil, stones, any later shape) stays as it is; so do the cones over 35 m from the barrier. A big mesh is
-     cut into squares of 128 m (the camera sees some 125 m of road ahead: what is behind it is then not drawn). */
+     Whatever is no such cone (patches of soil, stones, any later shape) stays as it is; so do the cones over 35 m from the barrier. All these
+     meshes become one per square of 64 m (the camera sees some 125 m of road ahead: what is behind it or beside the picture is then not drawn). */
   function eBlades(root, mat, m) {   // (m: their new material, ePlumeMat)
-    const R = rng(5881), n = [0, 0], more = [];
+    const R = rng(5881), n = [0, 0], old = [], sq = new Map(), CELL = 64;
     root.traverse((o) => { if (!o.isMesh || !o.userData.rob || o.material !== mat || o.geometry.index) return;
       const G = o.geometry.attributes; o.material = m; if (Object.keys(G).length !== 3 || !G.position || !G.normal || !G.color) return;
-      const p = G.position.array, q = G.normal.array, c = G.color.array, nT = G.position.count / 3, P = new Float32Array(p.length * 2), Q = new Float32Array(p.length * 2), K = new Float32Array(p.length * 2), U = new Float32Array(p.length / 3 * 4); let w = 0, any = 0;
+      const p = G.position.array, q = G.normal.array, c = G.color.array, nT = G.position.count / 3, P = new Float32Array(p.length * 2), Q = new Float32Array(p.length * 2), K = new Float32Array(p.length * 2), U = new Float32Array(p.length / 3 * 4); let w = 0;
       const top = (t) => {   // where triangle t's top corner begins, if its other two are level and lower (else -1)
         const a = t * 9, y = [p[a + 1], p[a + 4], p[a + 7]], k = y[0] > y[1] ? (y[0] > y[2] ? 0 : 2) : y[1] > y[2] ? 1 : 2, u = y[k === 0 ? 1 : 0], v = y[k === 2 ? 1 : 2]; return Math.abs(u - v) < 2e-3 && y[k] - u > 0.05 ? a + 3 * k : -1; };
       const put = (x, y, z, nx, ny, nz, C, f, u, v) => { if (v) { U[w / 3 * 2] = u; U[w / 3 * 2 + 1] = v; } P[w] = x; P[w + 1] = y; P[w + 2] = z; Q[w] = nx; Q[w + 1] = ny; Q[w + 2] = nz; K[w] = C[0] * f; K[w + 1] = C[1] * f; K[w + 2] = C[2] * f; w += 3; };
       for (let t = 0; t < nT;) { const a = top(t); let e = t + 1; if (a >= 0) while (e < nT) { const b = top(e); if (b < 0 || Math.abs(p[b] - p[a]) + Math.abs(p[b + 1] - p[a + 1]) + Math.abs(p[b + 2] - p[a + 2]) > 4e-3) break; e++; }
         const k = e - t; let x = 0, z = 0; if (k === 5 || k === 6) { for (let v = t * 9; v < e * 9; v += 3) if (p[v + 1] < p[a + 1] - 0.04) { x += p[v] / (2 * k); z += p[v + 2] / (2 * k); } }
-        if ((k !== 5 && k !== 6) || vrNear(x, z).dd > 35) { for (let v = t * 9; v < e * 9; v++, w++) { P[w] = p[v]; Q[w] = q[v]; K[w] = c[v]; } t = e; continue; }
+        const dd = k === 5 || k === 6 ? vrNear(x, z).dd : 99, nr = dd < 7;   // (nr: beside the road, more blades)
+        if (dd > 35) { for (let v = t * 9; v < e * 9; v++, w++) { P[w] = p[v]; Q[w] = q[v]; K[w] = c[v]; } t = e; continue; }
         let b = t * 9; while (p[b + 1] > p[a + 1] - 0.04) b += 3;   // (a corner at the foot)
-        const y = p[b + 1], h = p[a + 1] - y, r = Math.hypot(p[b] - x, p[b + 2] - z), cb = [c[b], c[b + 1], c[b + 2]], ct = [c[a], c[a + 1], c[a + 2]], a0 = R() * TAU; any++; n[k - 5]++;
+        const y = p[b + 1], h = p[a + 1] - y, r = Math.hypot(p[b] - x, p[b + 2] - z), cb = [c[b], c[b + 1], c[b + 2]], ct = [c[a], c[a + 1], c[a + 2]], a0 = R() * TAU; n[k - 5]++;
         if (k === 5) { const dry = R() < 0.25 ? 0.45 : 0.08, tp = [lerp(ct[0], 0.5, dry), lerp(ct[1], 0.47, dry), lerp(ct[2], 0.24, dry)];
-          for (let i = 0; i < 9; i++) { const inn = i < 3, d = a0 + i * 2.4 + (R() - 0.5) * 0.7, ux = Math.cos(d), uz = Math.sin(d), s = r * (inn ? 0.08 : 0.2), L = r * (inn ? 0.25 + 0.2 * R() : 0.85 + 0.55 * R()), hh = h * (inn ? 1 + 0.4 * R() : 0.55 + 0.4 * R()), wd = r * (0.1 + 0.07 * R()), f = 0.84 + 0.34 * R();
+          for (let i = 0; i < (nr ? 7 : 4); i++) { const inn = i < 2, d = a0 + i * 2.4 + (R() - 0.5) * 0.7, ux = Math.cos(d), uz = Math.sin(d), s = r * (inn ? 0.08 : 0.2), L = r * (inn ? 0.25 + 0.2 * R() : 0.85 + 0.55 * R()), hh = h * (inn ? 1 + 0.4 * R() : 0.55 + 0.4 * R()), wd = r * (nr ? 0.11 + 0.09 * R() : 0.18 + 0.1 * R()), f = 0.84 + 0.34 * R();
             put(x + ux * s - uz * wd, y, z + uz * s + ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * s + uz * wd, y, z + uz * s - ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * L, y + hh, z + uz * L, ux * 0.15, 0.99, uz * 0.15, tp, f * 1.1); }
         } else { const cs = [lerp(cb[0], ct[0], 0.7), lerp(cb[1], ct[1], 0.7), lerp(cb[2], ct[2], 0.7)];
-          for (let i = 0; i < 6; i++) { const d = a0 + (i + (R() - 0.5) * 0.5) * TAU / 6, ux = Math.cos(d), uz = Math.sin(d), L = r * (0.95 + 0.45 * R()), hm = h * (0.7 + 0.45 * R()), ht = hm * (0.35 + 0.35 * R()), wd = L * 0.2, f = 0.7 + 0.26 * R(), l = L * 0.52;
+          const nf = nr ? 5 : 4; for (let i = 0; i < nf; i++) { const d = a0 + (i + (R() - 0.5) * 0.5) * TAU / nf, ux = Math.cos(d), uz = Math.sin(d), L = r * (0.95 + 0.45 * R()), hm = h * (0.7 + 0.45 * R()), ht = hm * (0.35 + 0.35 * R()), wd = L * (nr ? 0.23 : 0.27), f = 0.7 + 0.26 * R(), l = L * 0.52;
             const A = [x + ux * l - uz * wd, y + hm, z + uz * l + ux * wd], B = [x + ux * l + uz * wd, y + hm, z + uz * l - ux * wd];   // (a frond: up from the root, widest in the middle, its end hanging)
             put(x + ux * r * 0.05, y, z + uz * r * 0.05, ux * 0.3, 0.95, uz * 0.3, cb, f * 0.85, 0, -2); put(...A, 0, 1, 0, cs, f, -1, -1.48); put(...B, 0, 1, 0, cs, f, 1, -1.48);
             put(...A, 0, 1, 0, cs, f, -1, -1.48); put(x + ux * L, y + ht, z + uz * L, ux * 0.45, 0.89, uz * 0.45, ct, f * 1.08, 0, -1); put(...B, 0, 1, 0, cs, f, 1, -1.48); } }
         t = e; }
-      if (!any) return; const cell = new Map(); for (let v = 0; v < w; v += 9) { const k = w < 27000 ? 0 : Math.floor(P[v] / 128) * 1024 + Math.floor(P[v + 2] / 128); let l = cell.get(k); if (!l) cell.set(k, l = []); l.push(v); }
-      let first = true; for (const l of cell.values()) { const g = new THREE.BufferGeometry();
-        for (const [k, A, s] of [['position', P, 3], ['normal', Q, 3], ['color', K, 3], ['uv', U, 2]]) { const B = new Float32Array(l.length * 3 * s); for (let i = 0; i < l.length; i++) { const a = l[i] / 3 * s; B.set(A.subarray(a, a + 3 * s), i * 3 * s); } g.setAttribute(k, new THREE.BufferAttribute(B, s)); }
-        g.computeBoundingSphere(); if (first) { o.geometry = g; first = false; } else { const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData); e.castShadow = o.castShadow; e.receiveShadow = o.receiveShadow; e.matrixAutoUpdate = false; more.push([o.parent, e]); } } });
-    for (const [q, e] of more) q.add(e);
+      const cast = o.castShadow && LOD.tier > 0, src = [P, Q, K, U]; old.push(o);   // (NIZKA: grass blades cast no shadow)
+      for (let v = 0; v < w; v += 9) { const k = (cast ? 's' : '') + Math.floor(P[v] / CELL) + ',' + Math.floor(P[v + 2] / CELL); let e = sq.get(k); if (!e) sq.set(k, e = { o, cast, l: [] }); e.l.push(src, v / 3); } });
+    for (const o of old) o.parent.remove(o);
+    for (const { o, cast, l } of sq.values()) { const g = new THREE.BufferGeometry();
+      ['position', 'normal', 'color', 'uv'].forEach((k, j) => { const c = j < 3 ? 9 : 6, B = new Float32Array(l.length / 2 * c); for (let i = 0; i < l.length; i += 2) { const a = l[i + 1] / 3 * c; B.set(l[i][j].subarray(a, a + c), i / 2 * c); } g.setAttribute(k, new THREE.BufferAttribute(B, c / 3)); });
+      g.computeBoundingSphere(); const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData, { noAO: true }); e.castShadow = cast; e.receiveShadow = true; e.matrixAutoUpdate = false; root.add(e); }
     return n;
   }
   function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them) in the soft look A (AB, docs/drevesa-a.md): 0 a broadleaf tree of the
@@ -365,11 +385,11 @@
     const b = new AB(), U = [], R = rng(980 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
     if (kind === 0) {   // (53 vertices)
       aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, [0.3, 0.24, 0.18]);
-      const cs = [0.185, 0.31, 0.115]; aPuff(b, 0.03, 0.75, 0.02, 0.26, 0.8, sh(cs, 1.08), R, 0.5, 0.55, 1.28); aPuff(b, 0.25, 0.57, 0.12, 0.24, 0.8, cs, R, 0.5, 0.55, 1.28, -0.3);
+      const cs = [0.185, 0.31, 0.115]; aPuff(b, 0.03, 0.75, 0.02, 0.26, 0.8, sh(cs, 1.08), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, 0.25, 0.57, 0.12, 0.24, 0.8, cs, R, 0.5, 0.55, 1.28, -0.3);
       aPuff(b, -0.2, 0.6, -0.19, 0.23, 0.8, sh(cs, 0.92), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, -0.12, 0.52, 0.27, 0.2, 0.8, sh(cs, 1.02), R, 0.5, 0.55, 1.28, -0.3);
     } else if (kind === 1) {   // (53 vertices)
       aTrunk(b, 0, -0.02, 0, 0.022, 0.72, 4, [0.72, 0.68, 0.6], 0.012);
-      const cs = [0.285, 0.375, 0.195]; aPuff(b, 0.015, 0.9, 0, 0.09, 1.05, cs, R, 0.5, 0.6, 1.3); aPuff(b, -0.07, 0.76, 0.05, 0.105, 0.85, sh(cs, 1.06), R, 0.5, 0.6, 1.3, -0.3);
+      const cs = [0.285, 0.375, 0.195]; aPuff(b, 0.015, 0.9, 0, 0.09, 1.05, cs, R, 0.5, 0.6, 1.3, -0.3); aPuff(b, -0.07, 0.76, 0.05, 0.105, 0.85, sh(cs, 1.06), R, 0.5, 0.6, 1.3, -0.3);
       aPuff(b, 0.08, 0.64, -0.03, 0.11, 0.8, sh(cs, 0.95), R, 0.5, 0.6, 1.3, -0.3); aPuff(b, -0.03, 0.51, -0.06, 0.09, 0.8, sh(cs, 0.9), R, 0.5, 0.6, 1.3, -0.3);
     } else if (kind === 2) {   // (37 vertices)
       aTrunk(b, 0, -0.02, 0, 0.026, 0.86, 4, [0.55, 0.5, 0.42], 0.018);
@@ -378,17 +398,17 @@
       aTrunk(b, 0, -0.02, 0, 0.07, 0.5, 4, [0.4, 0.46, 0.22], 0.05);
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.5; aFrond(b, 0, 0.48, 0, a, 0.48 + R() * 0.1, 0.28, 0.34, 0.11, k % 3 ? [0.4, 0.56, 0.16] : [0.46, 0.6, 0.2], [0.5, 0.52, 0.24]); }
     } else if (kind === 4) {   // (60 vertices)
-      const cs = [0.205, 0.335, 0.125]; aPuff(b, 0.05, 0.58, 0.03, 0.29, 1.0, cs, R, 0.6, 0.55, 1.3);
-      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.9, d = 0.24 + R() * 0.24; aPuff(b, Math.cos(a) * d, 0.2 + R() * 0.24, Math.sin(a) * d, 0.16 + R() * 0.15, 0.95, sh(cs, 0.84 + R() * 0.34), R, 0.6, 0.55, 1.3, -0.5); }
-    } else if (kind === 5) {   // (44 vertices) eleven blades from one root, leaning out; both faces, lit from above
+      const cs = [0.205, 0.335, 0.125]; aPuff(b, 0.05, 0.58, 0.03, 0.29, 1.0, cs, R, 0.6, 0.55, 1.3, -0.3);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.9, d = 0.24 + R() * 0.24; aPuff(b, Math.cos(a) * d, 0.2 + R() * 0.24, Math.sin(a) * d, 0.16 + R() * 0.15, 0.95, sh(cs, 0.84 + R() * 0.34), R, 0.6, 0.55, 1.3, -0.3); }
+    } else if (kind === 5) {   // (32 vertices) eight blades from one root, leaning out; both faces, lit from above
       const cs = [0.3, 0.36, 0.14], tp = [0.66, 0.62, 0.34];
-      for (let k = 0; k < 11; k++) { const a = k / 11 * TAU + R() * 0.5, L = 0.2 + R() * 0.42, h = 0.95 - L * 0.55 + R() * 0.14; eBlade(b, Math.cos(a) * 0.05, Math.sin(a) * 0.05, a, L, h, 0.045 + R() * 0.02, sh(cs, 0.85 + R() * 0.3), sh(tp, 0.85 + R() * 0.25)); }
+      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, L = 0.2 + R() * 0.42, h = 0.95 - L * 0.55 + R() * 0.14; eBlade(b, Math.cos(a) * 0.05, Math.sin(a) * 0.05, a, L, h, 0.06 + R() * 0.026, sh(cs, 0.85 + R() * 0.3), sh(tp, 0.85 + R() * 0.25)); }
     } else if (kind === 6) {   // (132 vertices)
       const cs = [0.2, 0.32, 0.12], bk = [0.36, 0.3, 0.23];
-      aTrunk(b, 0, -0.02, 0, 0.034, 0.44, 4, bk, 0.024); aFork(b, 0, 0.36, 0, 0.19, 0.6, 0.08, 0.02, bk); aFork(b, 0, 0.32, 0, -0.17, 0.56, -0.1, 0.02, bk);
-      aPuff(b, 0.04, 0.82, -0.03, 0.18, 0.85, sh(cs, 1.1), R, 0.55, 0.55, 1.3);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.8, d = 0.17 + R() * 0.17; aPuff(b, Math.cos(a) * d, 0.6 + R() * 0.17, Math.sin(a) * d, 0.13 + R() * 0.11, 0.82, sh(cs, 0.84 + R() * 0.34), R, 0.55, 0.55, 1.3); }
-      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5 + R() * 0.9, d = 0.28 + R() * 0.12; aPuff(b, Math.cos(a) * d, 0.44 + R() * 0.12, Math.sin(a) * d, 0.09 + R() * 0.08, 0.82, sh(cs, 0.78 + R() * 0.32), R, 0.55, 0.55, 1.3); }
+      aTrunk(b, 0, -0.02, 0, 0.034, 0.44, 4, bk, 0.024);
+      aPuff(b, 0.04, 0.82, -0.03, 0.18, 0.85, sh(cs, 1.1), R, 0.55, 0.55, 1.3, -0.3);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.8, d = 0.17 + R() * 0.17; aPuff(b, Math.cos(a) * d, 0.6 + R() * 0.17, Math.sin(a) * d, 0.13 + R() * 0.11, 0.82, sh(cs, 0.84 + R() * 0.34), R, 0.55, 0.55, 1.3, -0.3); }
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5 + R() * 0.9, d = 0.28 + R() * 0.12; aPuff(b, Math.cos(a) * d, 0.44 + R() * 0.12, Math.sin(a) * d, 0.09 + R() * 0.08, 0.82, sh(cs, 0.78 + R() * 0.32), R, 0.55, 0.55, 1.3, -0.3); }
     } else if (kind === 8) {   // (155 vertices) four young fronds upright, five arching out, four old ones hanging
       const wf = s => 0.3 + 0.7 * Math.sin(Math.min(1, s * 1.15 + 0.06) * Math.PI * 0.86);
       aTrunk(b, 0, -0.02, 0, 0.022, 0.885, 6, [0.5, 0.46, 0.39], 0.013);
@@ -402,8 +422,8 @@
     } else {   // 7 (kind 1 by the road; 109 vertices)
       const cs = [0.29, 0.38, 0.2], bk = [0.7, 0.66, 0.58];
       aTrunk(b, 0, -0.02, 0, 0.018, 0.86, 5, bk, 0.007);
-      aPuff(b, 0.01, 0.93, 0, 0.075, 1.0, sh(cs, 1.1), R, 0.45, 0.6, 1.3);
-      for (let k = 0; k < 7; k++) { const a = k * 2.4 + R() * 0.7, d = 0.06 + 0.1 * Math.sin((k + 1.2) / 8 * Math.PI), y = 0.84 - k * 0.062; aPuff(b, Math.cos(a) * d, y, Math.sin(a) * d, 0.066 + R() * 0.032, 0.8, sh(cs, 0.86 + R() * 0.3), R, 0.45, 0.6, 1.3); }
+      aPuff(b, 0.01, 0.93, 0, 0.075, 1.0, sh(cs, 1.1), R, 0.45, 0.6, 1.3, -0.3);
+      for (let k = 0; k < 7; k++) { const a = k * 2.4 + R() * 0.7, d = 0.06 + 0.1 * Math.sin((k + 1.2) / 8 * Math.PI), y = 0.84 - k * 0.062; aPuff(b, Math.cos(a) * d, y, Math.sin(a) * d, 0.066 + R() * 0.032, 0.8, sh(cs, 0.86 + R() * 0.3), R, 0.45, 0.6, 1.3, -0.3); }
     }
     const g = b.geometry(); if (U.length) { const uv = new Float32Array(b.P.length / 3 * 2); U.forEach((v, i) => { uv[i] = v; }); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
     return g;
@@ -1142,14 +1162,20 @@
         for (const d of [0, 6, 13]) { const q = PtF(k / 2, side * (b + d), 0), a = Math.floor(q[0] / 12), e = Math.floor(q[2] / 12); for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) BKX.add((a + da) * 65536 + e + de); } }
       const col = (k) => { const e = out_[k]; if (e.C) return e; const { s, h, P, ov } = e, W = e.W = P.map(p => PtF(k / 2, side * p[0], p[1])), nb = (q) => nzB(s, z0 + q) - 0.5;
         const m = sstep(0.42, 0.6, nzC(s, z0)) * sstep(0.9, 2, h), low = 1 - sstep(0.3, 1, h), wet = sstep(0.5, 0.75, nzA(s, z0 + 210)), v = 0.92 + 0.2 * nzB(s, z0 + 170);
-        const gr = (p, o) => mix(eCol(p[0], p[2], caGround(p[0], p[2]), 0.97, Math.max(4, o - foot[k] + 1.9)), eGCol(p[0], p[2]), 0.25), gT = gr(W[5], P[5][0]), gM = gr(W[6], P[6][0]), gE = eGCol(W[7][0], W[7][2]), fT = mix(gT, fe, 0.5);
+        const gr = (p, o, t) => mix(eCol(p[0], p[2], caGround(p[0], p[2]), 0.97, Math.max(4, o - foot[k] + 1.9)), eGCol(p[0], p[2]), t), gT = gr(W[5], P[5][0], 0.25), gM = gr(W[6], P[6][0], 0.75), gE = eGCol(W[7][0], W[7][2]), fT = mix(gT, fe, 0.5);
         // (bare red earth with weathered gneiss in the higher faces; grown over in stretches, always where it is low, more under the lip and at a damp foot)
         e.C = [mix(mul(er, 0.94 * v), fT, low + 0.5 * wet + 0.45 * ov + nb(190)), mix(mul(mix(er, gn, m * 0.6), v), fT, low + 0.3 * wet + 0.5 * ov + nb(210)), mix(mul(mix(er, gn, m), v), fT, low + 0.75 * ov + nb(230) * 1.3 - 0.1),
           mix(mul(mix(er, gn, m * 0.8), v), fT, low + 0.8 * ov + nb(250) * 1.4), mix(mul(mix(er, hu, 0.7), 0.74 + 0.3 * nzB(s, z0 + 310)), fT, low + 0.2 + 0.5 * ov + nb(270)), mix(hu, gT, 0.55 + 0.3 * low + nb(290)), gT, gM, gE];
         return e; };
+      const nrm = (k) => { const e = col(k); if (e.N) return e.N; const W = e.W, A = (out_[k - 1] ? col(k - 1) : e).W, D = (out_[k + 1] ? col(k + 1) : e).W;   // (the light runs smoothly along the bank, no stripe per station; the ledges stay sharp)
+        const n = [0, 1, 2, 3, 4, 5, 6].map((q) => { const t = [0, 1, 2].map((i) => D[q][i] + D[q + 1][i] - A[q][i] - A[q + 1][i]), v = [0, 1, 2].map((i) => W[q + 1][i] - W[q][i]);
+          const c = [t[1] * v[2] - t[2] * v[1], t[2] * v[0] - t[0] * v[2], t[0] * v[1] - t[1] * v[0]], l = Math.hypot(c[0], c[1], c[2]) * (c[1] < 0 ? -1 : 1) || 1; return c.map((x) => x / l); });
+        const [x, , z] = W[7], g = [(caGround(x - VRC, z) - caGround(x + VRC, z)) / (2 * VRC), 1, (caGround(x, z - VRC) - caGround(x, z + VRC)) / (2 * VRC)], l = Math.hypot(g[0], 1, g[2]);
+        return e.N = { n, m: n[5].map((x, i) => (x + n[6][i]) / 2), g: g.map((x) => x / l) }; };   // (the top bends over its middle into the ground's own slope)
       for (let k = 0; k + 1 < M2; k++) { if (!out_[k] || !out_[k + 1] || !(out_[k].h + out_[k + 1].h > 0)) continue;
-        const a = col(k), b = col(k + 1), g = bGrd.get(a.W[3][0], a.W[3][2]), ins = PtF(k / 2 + 0.25, side * (foot[k] + 6), -6), uF = (e, p) => [e.s / 10, p[1] / 10], uG = (e, p) => [p[0] / 10, -p[2] / 10];
-        for (let q = 0; q < 7; q++) { const u = q < 5 ? uF : uG, c0 = q < 5 ? q : q + 1, A = a.W, D = b.W; g.quadO(A[q], D[q], D[q + 1], A[q + 1], a.C[c0], ins, [u(a, A[q]), u(b, D[q]), u(b, D[q + 1]), u(a, A[q + 1])], [a.C[c0], b.C[c0], b.C[c0 + 1], a.C[c0 + 1]]); } }
+        const a = col(k), b = col(k + 1), nA = nrm(k), nB = nrm(k + 1), g = bGrd.get(a.W[3][0], a.W[3][2]), ins = PtF(k / 2 + 0.25, side * (foot[k] + 6), -6), uF = (e, p) => [e.s / 10, p[1] / 10], uG = (e, p) => [p[0] / 10, -p[2] / 10];
+        for (let q = 0; q < 7; q++) { const u = q < 5 ? uF : uG, c0 = q < 5 ? q : q + 1, A = a.W, D = b.W; const lo = (N) => q === 6 ? N.m : N.n[q], hi = (N) => q === 6 ? N.g : q === 5 ? N.m : N.n[q];
+          g.quadON(A[q], D[q], D[q + 1], A[q + 1], lo(nA), lo(nB), hi(nB), hi(nA), ins, a.C[c0], b.C[c0], b.C[c0 + 1], a.C[c0 + 1], [u(a, A[q]), u(b, D[q]), u(b, D[q + 1]), u(a, A[q + 1])]); } }
       return out_; });
     const bankAt = (x, z) => {   // how high the bank stands over the ground's mesh at (x, z) (0 off the banks), and whether that is its face
       BNK.up = 0; BNK.face = false; if (!BKX.has(Math.floor(x / 12) * 65536 + Math.floor(z / 12))) return BNK; const n = vrNear(x, z), i = n.i; if (i < 0 || n.dd < 1.5) return BNK;
@@ -1160,7 +1186,7 @@
 
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
-    const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 55;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
+    const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 38;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
     const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k < 8 ? tMatT : plM, 96));
     { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
       for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
@@ -1273,7 +1299,15 @@
       }
       crop.addTo(root, false);
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k < 4 || k > 5));   // (NIZKA: the shrubs and the tufts cast no shadow)
+    if (LOD.tier > 0) tk.forEach((t) => t.addTo(root, true));
+    else {   // NIZKA: every tree casts the shadow of one coarse crown (IChunks' shadow copy, 8 faces), all kinds together in one mesh per square instead of one per kind (some 30 calls fewer in the hairpins); the shrubs and the tufts cast none
+      const box = (g) => { const p = g.attributes.position, c = g.attributes.color, b = [0, 9, -9]; for (let i = 0; i < p.count; i++) if (c.getY(i) > c.getX(i) * 1.08 && c.getY(i) > c.getZ(i) * 1.08) { b[0] = Math.max(b[0], Math.abs(p.getX(i)), Math.abs(p.getZ(i))); b[1] = Math.min(b[1], p.getY(i)); b[2] = Math.max(b[2], p.getY(i)); } return b; };   // (a kind's green crown: its half width, foot and top)
+      const sh = new IChunks(tk[0].base, new THREE.MeshBasicMaterial({ visible: false }), 96), a = box(tk[0].base);   // (its own meshes are never drawn, only their copies in the shadow pass)
+      tk.forEach((t, k) => { t.addTo(root, false); if (k === 4 || k === 5) return; const b = box(t.base), u = b[0] / a[0], v = (b[2] - b[1]) / (a[2] - a[1]);
+        for (const L of t.map.values()) for (let i = 0; i < L.length; i += 9) { const q = Math.floor(L[i] / sh.size) + ',' + Math.floor(L[i + 2] / sh.size); let l = sh.map.get(q); if (!l) sh.map.set(q, l = []);
+          l.push(L[i], L[i + 1] + L[i + 5] * (b[1] - v * a[1]), L[i + 2], L[i + 3], L[i + 4] * u, L[i + 5] * v, 1, 1, 1); } });
+      sh.addTo(root, true);
+    }
 
     /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in
        ledges where the slope is steep; in the ground's own mesh (bGrd), their feet stained by the red soil. The seed is one that leaves the
@@ -1312,7 +1346,8 @@
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true); hs.addTo(sceneryGroup, eHouseMat(cut), true, true); const nB0 = root.children.length; bGrd.addTo(root, gMat, false, true); for (const m of root.children.slice(nB0)) m.name = 'ella-breg';   // (bGrd: the cut banks and the rocks; the name for tests/ella.test.js)
+    { const near = LOD.tier > 0; scen.addTo(sceneryGroup, matV, near, true); hs.addTo(sceneryGroup, eHouseMat(cut), near, true); if (!near) eSence(sceneryGroup.children.slice(), root, new IChunks(tk[0].base, new THREE.MeshBasicMaterial({ visible: false }), 150)); }
+    const nB0 = root.children.length; bGrd.addTo(root, gMat, false, true); for (const m of root.children.slice(nB0)) m.name = 'ella-breg';   // (bGrd: the cut banks and the rocks; the name for tests/ella.test.js)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
@@ -1321,6 +1356,10 @@
     API.ROCK_SMOOTH = false;   // (the shared verge's stones and cones keep their flat faces: eBlades knows them by those)
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: bkGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 || bankAt(x, z).face });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     const nBil = eBlades(root, matV, plM);
+    // NIZKA: js/telefon-spoj.js joins the still meshes of one name within 600 m, and where the road winds back beside itself such a piece also draws what the
+    // camera does not see (80 of 190 thousand vertices in the hairpins): with a name of their own per square of SQ m the pieces stay short
+    if (!(LOD.tier > 0)) { const SQ = 200, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix); m.name += ' ' + Math.floor(c.x / SQ) + ',' + Math.floor(c.z / SQ); }); }
     out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
       culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
