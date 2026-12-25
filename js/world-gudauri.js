@@ -172,7 +172,7 @@
         '  float ge = 0.5 + 1.5 * ( g2.b - 0.42 ) + 0.9 * ( g1.b - 0.5 ), gs = smoothstep( ge + 0.3, ge - 0.22, vGdO + ( g1.g - 0.5 ) * 0.35 );',   // (the shoulder's gravel: a ragged edge half a metre from the asphalt, more or less)
         '  vec3 gG = vColor * mix( vec3( ' + TLA.lush + ' ), vec3( ' + TLA.dry + ' ), smoothstep( 0.3, 0.75, gN ) ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
         '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.6 + 0.4 * g2.r / ' + f3(mG) + ' ) * ( 0.84 + 0.32 * gw );',
-        '  vec3 gS = mix( vColor, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b );',
+        '  vec3 gS = mix( vColor, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( clamp( 0.3 + 0.7 * g2.g / ' + f3(mS) + ', 0.5, 1.5 ), 1.0, gs * 0.75 );',   // (and stones of 5 to 35 cm: the same picture, six times as large)
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk );',
         '  if ( gr > 0.01 ) {',
@@ -197,12 +197,15 @@
   }
   // how far past the asphalt's edge each vertex of the verge lies (attribute gdO); the vertices stand on the road's cross-sections, in order along it
   function vergeOff(geo, far) {
-    const p = geo.attributes.position, a = new Float32Array(p.count); let i = 0;
+    const p = geo.attributes.position, nr = geo.attributes.normal, a = new Float32Array(p.count); let i = 0;
     for (let q = 0; q < p.count; q++) {
       const x = p.getX(q), z = p.getZ(q); if (far) { a[q] = far; continue; }
       if (!q) { let b = Infinity; for (let k = 0; k < T.N; k++) { const d = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (d < b) { b = d; i = k; } } }
       let bi = i, bd = Infinity; for (let k = Math.max(0, i - 6); k <= Math.min(T.N - 1, i + 6); k++) { const dx = x - T.px[k], dz = z - T.pz[k], al = Math.abs(dx * T.tx[k] + dz * T.tz[k]) + 0.001 * Math.abs(dx * T.nx[k] + dz * T.nz[k]); if (al < bd) { bd = al; bi = k; } }
       i = bi; a[q] = Math.max(0, Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) - T.wAt(i));
+      const t = sstep(0.5, 1.5, a[q]); if (!nr || !t) continue;   // (where the strip dives under the terrain it is lit as the terrain is: its last narrow facet drew a pale or a dark line along the whole road)
+      let u = API.caGround(x - 1.5, z) - API.caGround(x + 1.5, z), v = 3, w = API.caGround(x, z - 1.5) - API.caGround(x, z + 1.5); const l = Math.hypot(u, v, w); u = lerp(nr.getX(q), u / l, t); v = lerp(nr.getY(q), v / l, t); w = lerp(nr.getZ(q), w / l, t);
+      const m = Math.hypot(u, v, w) || 1; nr.setXYZ(q, u / m, v / m, w / m);
     }
     geo.setAttribute('gdO', new THREE.BufferAttribute(a, 1));
   }
@@ -314,16 +317,38 @@
     root.add(grp); return { M, sum, upd: (cam) => { const p = cam.position; for (const c of M) { const q = c.m.position; c.m.visible = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
   }
 
+  /* ---- the stones strewn by the road (the shared builder's: places, sizes and shades stay): its flat-faced gems get the shape of a broken lava block, flat sides
+     with worn edges, dark at the foot. The same instanced meshes, so no draw call more ---- */
+  function block(P, C, I, R, x, z, rx, ry, rz, sink, fine) {   // one stone: the ball's points pulled in to a handful of planes
+    const a = R() * 6.283, ca = Math.cos(a), sa = Math.sin(a), pl = [], v0 = P.length / 3, { V, F } = fine ? API.ICO1 : { V: API.ICO1.V.slice(0, 12), F: API.ICO_F }, g = 0.94 + 0.12 * R();
+    for (let k = 0; k < 9; k++) { const b = k * 2.4 + R() * 0.9, y = k === 0 ? 0.96 : (R() - 0.35) * 1.1, h = Math.sqrt(Math.max(0, 1 - y * y)) || 0.1, l = Math.hypot(h, y); pl.push([Math.cos(b) * h / l, y / l, Math.sin(b) * h / l, 0.62 + 0.26 * R()]); }
+    for (const p of V) { let r = 1; for (const q of pl) { const d = p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; if (d > 0.01) r = Math.min(r, q[3] / d); }
+      const X = p[0] * r * rx, Y = p[1] * r * ry, Z = p[2] * r * rz, f = g * (0.55 + 0.5 * sstep(-0.15, 0.75, Y / ry)) * (0.93 + 0.14 * R()); P.push(x + X * ca - Z * sa, Y + ry * sink, z + X * sa + Z * ca); C.push(0.62 * f, 0.615 * f, 0.605 * f); }
+    for (const t of F) I.push(v0 + t[0], v0 + t[1], v0 + t[2]);
+  }
+  function stoneGeo(kind) {
+    const P = [], C = [], I = [], R = API.rng(7481 + kind);
+    if (kind) block(P, C, I, R, 0, 0, 0.62, 0.5, 0.52, 0.45, true);   // (a single block)
+    else for (let k = 0; k < 4; k++) { const a = k * 2.2 + R(), d = k ? 0.26 + R() * 0.3 : 0, r = k ? 0.07 + R() * 0.09 : 0.19; block(P, C, I, R, Math.cos(a) * d, Math.sin(a) * d, r * 1.15, r * 0.8, r * 0.9, 0.32, false); }   // (one of a head's size with three smaller about it)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
+  function stones(o) {
+    const G = {}; let n = 0;
+    for (const q of o.root.children) { if (!q.isInstancedMesh || !q.instanceColor) continue; const c = q.geometry.attributes.position.count, k = c === 297 || c === 207 ? 0 : c === 99 && !q.geometry.index ? 1 : -1; if (k < 0) continue;   // (btPlantGeo's three stones, its boulder)
+      const g = G[k] || (G[k] = stoneGeo(k)); for (const a of ['position', 'normal', 'color']) q.geometry.setAttribute(a, g.attributes[a]); q.geometry.setIndex(g.index); n += q.count; }
+    return n;
+  }
+
   const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
   let LOD, T, SOP = null; API.sync.push(() => { ({ LOD, T } = API); });
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
     const G = ground(o); st.verge = G.n;
-    SOP = tufts(o, G); st.sopi = SOP.sum;
+    st.kamni = stones(o); SOP = tufts(o, G); st.sopi = SOP.sum;
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
-    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.35, 0.34], [0.31, 0.305, 0.3], [0.42, 0.41, 0.39], [0.38, 0.35, 0.325], [0.29, 0.29, 0.295], [0.4, 0.36, 0.335]],
+    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.36, 0.36], [0.31, 0.31, 0.315], [0.42, 0.415, 0.405], [0.35, 0.345, 0.34], [0.29, 0.29, 0.3], [0.38, 0.35, 0.33]],
       extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
     const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
     if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
