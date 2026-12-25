@@ -4753,12 +4753,14 @@ const Render = (function () {
     }
     for (const [a, [nrm, mat]] of cols) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
+      if (sea === 'autumn' && a.jesen) { a.jesen(colOrig.get(a), a.array); a.needsUpdate = true; continue; }   // (js/world-vrste.js: a species' own autumn; an evergreen stays green)
       const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m));
       for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
       a.needsUpdate = true;
     }
     for (const a of inst) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
+      if (sea === 'autumn' && a.jesen) { a.jesen(colOrig.get(a), a.array); a.needsUpdate = true; continue; }
       const src = colOrig.get(a), dst = a.array;
       for (let i = 0; i < src.length; i += 3) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, i * 0.53, _c2, !!a.ground); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (a.ground: grass, e.g. the verges' clumps)
       a.needsUpdate = true;

@@ -90,6 +90,18 @@
 
   /* ---------------- 3. zamenjava ob gradnji ---------------- */
   // IChunks.addTo vpraša ob vsaki skupini rastlin: null = stara oblika, sicer { geo, mat } za ploskve daljave in dodaj(mreža kosa, cx, cz)
+  /* jesen (js/render.js, seasonWorld): vsaka listopadna vrsta v svoji barvi [odtenek, nasičenost, svetlost], drevesa iste vrste se malo razlikujejo;
+     iglavci (razen macesna), palme, oljke in druge zimzelene rastline ostanejo zelene */
+  const JESEN = { breza: [0.13, 0.85, 1.35], topol: [0.135, 0.8, 1.3], macesen: [0.112, 0.8, 1.2], bukev: [0.072, 0.78, 1.1], hrast: [0.085, 0.58, 0.95], listavec: [0.085, 0.82, 1.15], grm: [0.1, 0.62, 1.05], trst: [0.115, 0.5, 1.4] };
+  const jesen = (v, kaj) => (src, dst) => {   // kaj: 0 mreža za blizu (listi z odstopanji, lubje ostane), 1 slika za daljavo, 2 barve posameznih dreves
+    const J = JESEN[v]; dst.set(src); if (!J) return; const q = new THREE.Color(), b = {};
+    for (let i = 0; i < src.length; i += 3) {
+      const u = API.crH(i, 3, 5), w = API.crH(i, 7, 5);
+      if (kaj === 2) { const t = u * 1.7 - 0.85, k = 0.9 + w * 0.2; dst[i] = src[i] * k * (1 + t * 0.16); dst[i + 1] = src[i + 1] * k * (1 - t * 0.42); dst[i + 2] = src[i + 2] * k; continue; }
+      if (src[i + 1] <= src[i]) continue; q.setRGB(src[i], src[i + 1], src[i + 2]).getHSL(b); if (!kaj && u < 0.12) { q.setHSL(b.h * 0.8, b.s, b.l); } else q.setHSL(J[0] + (kaj ? 0 : (w - 0.5) * 0.035), J[1], Math.min(0.62, b.l * J[2]));
+      dst[i] = q.r; dst[i + 1] = q.g; dst[i + 2] = q.b;
+    }
+  };
   function za(ic) {
     const T = API.T, def = T && T.def; if (IZKLOP || !def || !World.rastje || !World.rastje.prava(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
     const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (!v) return null;
@@ -98,9 +110,9 @@
       const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
       V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
-      V.tex = prazna();
+      V.near.attributes.color.jesen = jesen(v, 0); V.geo.attributes.color.jesen = jesen(v, 1); V.tex = prazna();
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier), LK.OJACENJE * LUC, THREE.DoubleSide);
-      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); V.kosi.push({ im, cx, cz, r }); };
+      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) im.instanceColor.jesen = jesen(v, 2); V.kosi.push({ im, cx, cz, r }); };
       S.ics.push(V); return V;
     });
   }
@@ -112,7 +124,7 @@
     Z[c[0] > c[1] * 0.82 ? 1 : 0].push(x, y, z, r, h, c[0], c[1], c[2]); return true;
   }
   function stozec(x, y, z, r, h, n, c, a) {   // nizek zelen ali slamnat stožec: pet stranic = šop trave, šest ali sedem = blazina (drugo, npr. senčniki in špice streh, ostane)
-    if (IZKLOP || !World.podrast || r < 0.2 || r > 1.4 || h < 0.15 || h > 1.9 || c[1] < c[0] * 0.82 || c[1] > c[0] * 2.4 || c[1] < c[2] * 1.25) return false;
+    if (IZKLOP || !World.podrast || r < 0.2 || r > 1.4 || h < 0.15 || h > 1.9 || c[1] < c[0] * 0.82 || c[1] > c[0] * 2.4 || c[1] < c[2] * 1.25 || (n > 5 && h > r * 1.5)) return false;   // (vitek šesterokoten stožec je mlada smreka)
     return World.podrast.sop(n > 5 ? 1 : 0, x, y, z, r, h, c, a || 0);
   }
   function grmi(o) {
