@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, NRC, TAU, addShore, box, clamp, cone, inPoly, lerp, mergeBands, nrDem, nrGH, nrGround, nrLCf, nrNear, polyDist, rng, shoreBand, sstep, vary, waterMat, waterline } = API;
+  const { GB, NRC, TAU, box, clamp, cone, inPoly, lerp, mergeBands, nrDem, nrGH, nrGround, nrLC, nrLCf, nrNear, polyDist, rng, shoreBand, sstep, vary, waterMat, waterline } = API;
   // the text boards: place names (the forest park, the city, the country, the districts round the park, the lake, the region), the
   // grandstands' names (def.stands) and the start line's
   const BK_BAN = [['BIĶERNIEKI', '#9e3039', '#fff', '#fff'], ['RĪGA', '#1d3f6e', '#fff', '#9e3039'], ['STARTS · FINIŠS', '#16181c', '#fff', '#9e3039'], ['LATVIJA', '#9e3039', '#fff', '#fff'],
@@ -72,8 +72,9 @@
     };
   }
 
-  // the water: flat at each lake's level (World's waterMat: a lake among trees, wavelets, the sky mirrored, darker near the land round
+  // the water: flat at each lake's level (World's waterMat without its picture, whose bright swirls are a shallow sea's: a lake among trees, dark, wavelets, the sky mirrored, darker near the land round
   // it), a shore band round each (the shallows, the foam at the waterline: where the terrain meets the water); nothing stands in it
+  const BK_LAKE = 0x2f3d38;   // (its colour: assumed, docs/proge/bikernieki.md)
   function bkWater({ root, tex, exclPush, CR, out }, st) {
     if (!BKL.length) return;
     const G = API.NR.G, gw = new GB(true), wc = [1, 1, 1], bands = [], gi = (v, o, n) => clamp(Math.floor((v - o) / NRC), 0, n - 1);
@@ -89,9 +90,11 @@
       bands.push(shoreBand(x0 - 6, z0 - 6, x1 + 6, z1 + 6, y + 0.015, sd, 16));
       st.lakes++;
     }
-    const WO = { len: 0.9, amp: 0.6, refl: 0.5, land: 0.8, shal: 0.5, lap: 0.5, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: 0x56707a }, WO)));
+    const WO = { len: 0.9, amp: 0.6, refl: 0.5, land: 0.8, shal: 0.5, lap: 0.5, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: BK_LAKE, plain: true }, WO)));
     wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm); out.dyn.water = tex.water;
-    addShore(root, mergeBands(bands), wm.material, WO);
+    const sg = mergeBands(bands); if (!sg) return;   // (as API.addShore, which takes the water's picture for its clock: there is none here)
+    const sm = new THREE.Mesh(sg, waterMat(tex, Object.assign({ color: BK_LAKE, plain: true, band: true, vc: !!sg.attributes.color }, WO)));
+    sm.receiveShadow = true; sm.matrixAutoUpdate = false; sm.updateMatrix(); root.add(sm);
   }
 
   // the reeds: tufts of stems (green, the tips paler) on a 3 m grid in the reedbeds (def.sk.reeds: OSM), and along the named lake's shore
@@ -151,6 +154,29 @@
     Q.forEach((a, k) => { const b = Q[(k + 1) % Q.length]; g.quadO([a[0], y - 0.4, a[1]], [b[0], y - 0.4, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], wc, inn); g.triO([mx, y + h, mz], [a[0], y + h, a[1]], [b[0], y + h, b[1]], rc, inn); });
   }
 
+  // the woods' floor (the ground's colours over the grass picture, colMod below) and what grows on it: low mats of bilberry (fresh green)
+  // and lingonberry (dark green), knee-high at the most, in groups with bare moss and needles between them, 2.5 to 45 m behind the
+  // barriers, denser near them. In meshes of their own (squares of RD_SQ m, culled) that cast no shadow, as the reeds'
+  const BK_MOSS = [0.86, 0.7, 0.6], BK_NEEDLE = [1.2, 0.72, 0.76], BK_DUNE = [1.3, 1.06, 0.92];
+  function bkFloor({ root, matV, excluded }, st) {
+    const T = API.T, P = API.NR, R = rng(5749), SQ = new Map(), BIL = [0.3, 0.43, 0.17], LIN = [0.2, 0.31, 0.15], ex = excluded || (() => false);
+    const sq = (x, z) => { const k = Math.floor(x / RD_SQ) + ',' + Math.floor(z / RD_SQ); let g = SQ.get(k); if (!g) SQ.set(k, g = new GB()); return g; };
+    const step = Math.max(1, Math.round(4 / T.ds));
+    for (let i = 0; i < T.N; i += step) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const o = (sd > 0 ? T.br[i] : T.bl[i]) + 2.5 + Math.pow(R(), 1.5) * 42, a = (R() - 0.5) * 4, r = R();
+      const x = T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, z = T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a;
+      if (nrLCf(x, z, 1) < 0.6 || r > 0.2 + 0.8 * sstep(0.38, 0.6, P.n3(x * 1.1 - 40, z * 1.1 + 70))) continue;
+      const berry = P.n3(x * 0.7 + 90, z * 0.7 + 15) > 0.5 ? BIL : LIN;
+      for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) {
+        const b = R() * TAU, d = R() * 1.9, px = x + Math.cos(b) * d, pz = z + Math.sin(b) * d, h = R(), near = nrNear(px, pz);
+        if (near.i < 0 || near.dd < 1.8 || nrLC(px, pz) !== 1 || ex(px, pz)) continue;
+        const c = vary(berry, R, 0.05);
+        cone(sq(px, pz), px, nrGround(px, pz) - 0.06, pz, 0.45 + h * 0.4, 0.2 + h * 0.16, 5, [c[0] * 0.62, c[1] * 0.64, c[2] * 0.6], c, R() * TAU); st.floor++;
+      }
+    }
+    for (const g of SQ.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'woodFloor'; root.add(m); }
+  }
+
   // LK.extra: the lakes, the reeds, the buildings by the circuit (OSM outlines as boxes: white or grey render, yellow brick, grey cladding
   // on the big halls; flat roofs, dark or grey); before the crowds and the trees, which keep clear of them
   // The fans' camp (js/world-rbring.js: a lot on each built-up cell of the land cover, the first 220 of them 45–420 m from the road, ~480
@@ -166,7 +192,7 @@
   }
 
   function bkExtra(o) {
-    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0 };
+    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0, floor: 0 };
     for (const p of LOT_SKIP) exclPush(p[0], p[1], 11); LOT_SKIP.length = 0; lotN = 0;   // (the camp's lots left out: their cells stay clear)
     bkWater(o, st); bkReeds(o, st);
     o.out.dust = [0.7, 0.69, 0.66];   // (the traps are gravel, LK.sandProd: the cloud off them grey as the stones, not the game's sandy one; Render: world.dust)
@@ -182,6 +208,7 @@
       }   // (an open roof stands on posts: js/world-bikernieki-ograje.js; the trees keep clear of it as before)
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    bkFloor(o, st);   // (after what is built: nothing grows in it)
     return st;
   }
 
@@ -195,11 +222,16 @@
       vid: [], poles: [-100, 100, 1], runoff: ['BIĶERNIEKI', 'RĪGA', 'LATVIJA'], straight: [-150, 120, 1],
       farm: { wall: [0.9, 0.88, 0.82], roof: [0.3, 0.31, 0.33], end: [0.88, 0.86, 0.8], barn: [0.5, 0.4, 0.3], barnRoof: [0.3, 0.31, 0.33], barnEnd: [0.48, 0.38, 0.28] },
       tvSkip: [0, 2, 3, 4, 8, 9, 11], recov: [1, 6], photo: [1, 5, 7, 10], jets: [[0.62, 0.19, 0.22], [0.97, 0.97, 0.97], [0.62, 0.19, 0.22]],   // (TV towers at the hairpin, the left by the lake, the west and the north corners, the right before the straight)
-      colMod: (P) => (x, z, c) => {   // Riga in early summer: the lawns lush, in lighter and darker patches, the sand of the old dunes showing through the thin grass here and there
+      colMod: (P) => (x, z, c, dd) => {   // Riga in early summer: the lawns lush, in lighter and darker patches, the sand of the old dunes showing through the thin grass here and there
         const n = P.n5(x * 0.55 + 300, z * 0.55), m = P.n3(x * 1.6 + 800, z * 1.6), k = 0.93 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
         c[0] *= k * 0.99; c[1] *= k * 1.01; c[2] *= k * 0.94;
         { const fm = nrLCf(x, z, 0), sa = sstep(0.64, 0.84, P.n3(x * 0.8 - 130, z * 0.8 + 60)) * 0.5 * fm;   // (the sand)
           c[0] = lerp(c[0], 1.32 + 0.08 * m, sa); c[1] = lerp(c[1], 1.16 + 0.06 * m, sa); c[2] = lerp(c[2], 0.86 + 0.05 * m, sa); }
+        // the floor of the dry pine woods on the dunes: moss and needles, browner and darker than the lawns, in soft patches, a little sand
+        // on the tops (docs/proge/bikernieki.md, »Gozdna tla«); the mown strip right behind the barriers stays grass (dd: m past them)
+        { const fo = nrLCf(x, z, 1) * sstep(1, 5, dd); if (fo > 0) {
+          const t = sstep(0.36, 0.62, P.n3(x * 1.3 + 210, z * 1.3 - 90)), s1 = sstep(0.7, 0.86, P.n3(x * 0.8 - 130, z * 0.8 + 60)) * 0.45, v = 0.94 + 0.12 * m;
+          for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp(lerp(BK_MOSS[q], BK_NEEDLE[q], t) * v, BK_DUNE[q], s1), 0.85 * fo); } }
         const w = nrLCf(x, z, 2);   // (the lakes' margins and the reedbeds: dark, wet, rank grass)
         if (w > 0) { c[0] = lerp(c[0], 0.74, w * 0.7); c[1] = lerp(c[1], 0.86, w * 0.7); c[2] = lerp(c[2], 0.56, w * 0.7); }
       } },

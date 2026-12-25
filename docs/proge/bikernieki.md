@@ -143,3 +143,8 @@ Odločitev uporabnika (stran Odločitve, kartica »prod«, #2098): cone, ki so p
 | ![430 m, prej](../slike/bikernieki-prod/bikernieki-prod-430m-pred.webp) | ![430 m, potem](../slike/bikernieki-prod/bikernieki-prod-430m-po.webp) |
 | ![1400 m, prej](../slike/bikernieki-prod/bikernieki-prod-1400m-pred.webp) | ![1400 m, potem](../slike/bikernieki-prod/bikernieki-prod-1400m-po.webp) |
 | ![2460 m, prej](../slike/bikernieki-prod/bikernieki-prod-2460m-pred.webp) | ![2460 m, potem](../slike/bikernieki-prod/bikernieki-prod-2460m-po.webp) |
+
+## Gozdna tla in voda jezera (K279, 25. 12. 2026)
+
+- **Gozdna tla** (`js/world-bikernieki.js`, `colMod` in `bkFloor`): prej ista svetlo zelena trata kot na jasah; zdaj mah in iglice v mehkih zaplatah, na sipinah malo peska, na njih nizke blazine borovnice in brusnice (14–30 cm nad tlemi) v skupinah, 2,5–45 m za ograjami. Pokošeni pas ob ograji ostane trava. Viri (prebrani so bili samo povzetki iskanja, strani v seji niso bile dosegljive): Univerza Latvije o borovih gozdovih (Pleurozium schreberi, Vaccinium myrtillus, V. vitis-idaea; drugi kraji Latvije, ne Riga), latvijska agencija za naravo o suhih borovih gozdovih (mah, lišaj, brusnica). Odtenki in gostota so privzeti.
+- **Jezera**: temna gozdna voda brez slike s svetlimi vijugami (`waterMat`, `plain`). Vir potrjuje samo jezero brez iztoka sredi kroga; **barva vode je privzeta**.
