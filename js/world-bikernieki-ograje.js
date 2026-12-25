@@ -134,7 +134,7 @@
 
   // the assumed sizes (m): fences 2 m on posts every 3 m; retaining walls 0.9 m; tyre stacks 1 m; blocks 0.8 m every 2.5 m; crash barrier 0.8 m;
   // a tree every 9 m of a row, 9-14 m high; lamps 7 m; the container 2.6 m (its standard height); the open roof 3 m
-  const H = { fence: 2, post: 3, run: 9, stub: 4, wall: 0.9, tyre: 1, block: 0.8, blockGap: 2.5, rail: 0.8, treeGap: 9, lamp: 7, box: 2.6, roof: 3 };
+  const H = { fence: 2, back: 1.5, push: 20, post: 3, run: 9, stub: 4, wall: 0.9, tyre: 1, block: 0.8, blockGap: 2.5, rail: 0.8, treeGap: 9, lamp: 7, box: 2.6, roof: 3 };
   const WIRE = [[0.8, 0.83, 0.8], [0.7, 0.72, 0.74], [0.74, 0.77, 0.74]], POST = [0.5, 0.53, 0.5];
   const CONC = [0.66, 0.65, 0.62], CONCT = [0.75, 0.74, 0.71], RUB = [0.2, 0.2, 0.21], STEEL = [0.7, 0.72, 0.74], RED = [0.66, 0.2, 0.16], CAB = [0.62, 0.64, 0.62];
   const BOXC = [0.36, 0.47, 0.5], ROOFC = [0.52, 0.55, 0.56];
@@ -179,14 +179,33 @@
     const post = (x, z) => { const y = nrGround(x, z); ouRod(scen.get(x, z), [x, y - 0.1, z], [x, y + H.fence + 0.06, z], 0.035, POST, 3); };
     // first the runs that may stand, [class, length, the pieces' ends x, z, ...]; then those of a fence at least H.run m long with the runs it
     // meets at its ends (what the circuit's own fence leaves of a longer one is no lone panel in the grass)
+    // the circuit's own fence (OSM: 6-13 m from the centre line nearly all the way round) runs where the game's barrier stands, or in front of it:
+    // there it stands H.back m behind the barrier, moved straight out by at most H.push m (the cars cannot reach it)
+    const behind = (x, z) => {
+      const n = nrNear(x, z); if (n.i < 0 || n.dd >= H.back) return [x, z, 0];   // (dd: 0 anywhere in front of the barrier)
+      const k = (n.lat < 0 ? T.bl : T.br)[n.i] + H.back - Math.abs(n.lat); if (k <= 0) return [x, z, 0]; if (k > H.push) return null;
+      const sd = n.lat < 0 ? -1 : 1; return [x + T.nx[n.i] * sd * k, z + T.nz[n.i] * sd * k, k];
+    };
+    const onWay = (x, z) => !!LK.onWay && LK.onWay(x, z);
     const runs = [];
     for (const W of FENCES) {
       let cur = null;
-      pieces(W, H.post, (ax, az, bx, bz, acc, L) => {
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-        if (!free(ax, az, 1.5) || !free(bx, bz, 1.5) || !free(mx, mz, 1.5) || meshed(mx, mz)) { cur = null; return; }
-        if (!cur) runs.push(cur = [W[0], 0, ax, az]);
-        cur.push(bx, bz); cur[1] += L;
+      const add = (P, Q) => {   // (a moved piece: a little nearer the barrier at its middle on the inside of a bend; not over a drawn way)
+        const mx = (P[0] + Q[0]) / 2, mz = (P[1] + Q[1]) / 2, L = Math.hypot(Q[0] - P[0], Q[1] - P[1]), moved = P[2] || Q[2], m = moved ? H.back - 0.4 : 1.5;
+        if (moved && L < 0.5 && cur) return;   // (drawn together on the inside of a bend: the next piece goes on from the last post)
+        if (!free(P[0], P[1], m) || !free(Q[0], Q[1], m) || !free(mx, mz, m) || meshed(mx, mz)
+          || (moved && (L > H.post * 3 || onWay(P[0], P[1]) || onWay(Q[0], Q[1]) || onWay(mx, mz)))) { cur = null; return; }
+        if (!cur) runs.push(cur = [W[0], 0, P[0], P[1]]);
+        cur.push(Q[0], Q[1]); cur[1] += L;
+      };
+      pieces(W, H.post, (ax, az, bx, bz) => {
+        const A0 = behind(ax, az), B0 = behind(bx, bz); if (!A0 || !B0) { cur = null; return; }
+        // drawn apart on the outside of a bend: a post every H.post m there too
+        const n = A0[2] || B0[2] ? Math.max(1, Math.min(6, Math.round(Math.hypot(B0[0] - A0[0], B0[1] - A0[1]) / H.post))) : 1;
+        for (let k = 1; k <= n; k++) {
+          const Q = k === n ? B0 : behind(ax + (bx - ax) * k / n, az + (bz - az) * k / n); if (!Q) { cur = null; continue; }
+          add(cur ? [cur[cur.length - 2], cur[cur.length - 1], A0[2]] : k === 1 ? A0 : behind(ax + (bx - ax) * (k - 1) / n, az + (bz - az) * (k - 1) / n) || Q, Q);
+        }
       });
     }
     const ends = (R) => [[R[2], R[3]], [R[R.length - 2], R[R.length - 1]]], meet = (P, Q) => ends(P).some(a => ends(Q).some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5));
