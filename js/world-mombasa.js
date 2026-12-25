@@ -609,12 +609,12 @@
       const Rl = rng(1712), rs = API.ROCK_SMOOTH; let nL = 0; API.ROCK_SMOOTH = true;
       for (const [ax, az, bx, bz] of CO) {
         const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len;
-        for (let t = 1; t < len; t += 2.4) {
+        for (let t = 1; t < len; t += 3.2) {
           const x0 = ax + ux * t, z0 = az + uz * t; if (nrDist(x0, z0) > 75 || crH(Math.floor(x0 / 26), Math.floor(z0 / 26), 33) < 0.3) continue;
-          const q = crH(x0, z0, 34) * 3.6 - 0.4, x = x0 + uz * q, z = z0 - ux * q, r0 = 0.8 + crH(x0, z0, 35) * 1.3;
+          const q = crH(x0, z0, 34) * 3.6 - 0.4, x = x0 + uz * q, z = z0 - ux * q, r0 = 0.9 + crH(x0, z0, 35) * 1.4;
           if (seaD(x, z) > 0.8 || nrDist(x, z) < 8 || inSR(x, z, r0) || excluded(x, z)) continue;
           const k = 0.86 + crH(x0, z0, 36) * 0.26;
-          API.rock(scen.get(x, z), x, nrGround(x, z) + 0.05, z, r0 * 1.25, r0 * 0.55, r0 * 0.85, Math.atan2(uz, ux) + (crH(x0, z0, 37) - 0.5) * 0.9, rk.map(v => v * k), Rl, 0.3, 0.5, 6); nL++;
+          API.rock(scen.get(x, z), x, nrGround(x, z) + 0.05, z, r0 * 1.25, r0 * 0.55, r0 * 0.85, Math.atan2(uz, ux) + (crH(x0, z0, 37) - 0.5) * 0.9, rk.map(v => v * k), Rl, 0.3, 0.5, 5); nL++;
         }
       }
       API.ROCK_SMOOTH = rs; out.rocks = nR; out.rocksLedge = nL;

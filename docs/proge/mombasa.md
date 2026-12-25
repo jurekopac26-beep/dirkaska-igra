@@ -163,10 +163,10 @@ Os, širine, višine tal, rob trka in mesta vseh 1144 dreves in grmov so enaki k
 | baobab z ravno ploščo listja | baobab: močno nabreklo gladko sivo deblo, debele veje | nabreklo deblo, pet debelih vej, šop listja na koncu vsake |
 | senčna drevesa kot ena oglata krogla | vira za vrsto dreves ob tej cesti ni: **ocena** | krošnja iz štirih grud na razvejanem deblu |
 | tlak pri križiščih odrezan brez robnika | posledica igre, ne kraja; oblika robnika je **ocena** | robnik gre tudi čez 32 koncev tlaka |
-| obala gola, skale oranžne | dvignjen koralni apnenec, nizek klif ob kanalu; obiskovalci sedijo na koralni skali | sive skale in 248 nizkih plošč med njimi (gostota je ocena) |
+| obala gola, skale oranžne | dvignjen koralni apnenec, nizek klif ob kanalu; obiskovalci sedijo na koralni skali | sive skale in 198 nizkih plošč med njimi (gostota je ocena) |
 
 Ostane, od bolj do manj vidnega: velike prazne ravne strehe prvega kilometra (vira za zbiralnike vode ali drugo opremo v Mombasi ni najden); nasprotno vozišče brez črt (OSM 734532813 nima podatka o pasovih); ulične svetilke in drogovi (v OSM jih ob progi ni); raven konec tlaka pri 1350 m; stavbi `LD.bld` 78 in 79.
 
-Risanje na telefonu: povprečno 140 klicev na sliko (največ 201), 373 tisoč oglišč (največ 433 tisoč; meja proge 438 tisoč). Golden (`world`) osveži nočni krog.
+Ves svet: 899 tisoč oglišč (prej 878 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 201), 373 tisoč oglišč (največ 433 tisoč; meja proge 438 tisoč). Golden (`world`) osveži nočni krog.
 
 Viri (samo dejstva): kokosova palma ([Agroforestry](https://webarchive.library.unt.edu/web/20090116112216/http:/www.agroforestry.net/tti/Cocos-coconut.pdf), [NParks](https://www.nparks.gov.sg/florafaunaweb/flora/5/6/5618)), baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)), koralni apnenec ([VLIZ](https://www.vliz.be/imisdocs/publications/ocrd/246208.pdf), [GSA](https://gsa.confex.com/gsa/inqu/webprogram/Paper52782.html)), klif in koralna skala ob obalni cesti ([Standard](https://www.standardmedia.co.ke/article/2001470553)).
