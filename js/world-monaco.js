@@ -54,8 +54,8 @@
      Lega, dolžina in smer so iz podatkov (boats), širina je 0,3 dolžine; vrsta, barve in oprema so izmišljene (vira zanje ni). Vsak čoln ima svoj
      generator (seme po zaporedni številki), zato naključja okolice (R) ostanejo ista in čoln je iste vrste v vseh stopnjah. Krajevne mere so
      [u proti premcu, y nad vodo, v vstran]. Vse gre v zlito mrežo far: brez novih klicev risanja in brez senc (temine so v barvah oglišč).
-     Meji (near, mid): do 42 m podrobni, do 85 m brez drobne opreme, ki je s ceste ni videti, dlje poenostavljeni, nad 170 m samo obris; pri nizki podrobnosti srednjih ni.
-     Izmerjeno v najhujši gneči (22 avtov pred kamero, 1900 m, meja 900 tisoč oglišč): s podrobnimi do 120 m 982 tisoč, tako 886 tisoč.
+     Meji (near, mid): do 34 m podrobni, do 66 m brez drobne opreme, ki je s ceste ni videti, dlje poenostavljeni, nad 80 m (čolni nad 11 m: 130 m) samo obris; pri nizki podrobnosti srednjih ni.
+     Meje so nižje kot prej (42, 85, 170 m), da ostane v najhujši gneči prostor za pročelja, streho in rastje (meja okoli 900 tisoč oglišč).
      Vrne višino luči nad vodo za vsak čoln (po mestu v boats). */
   function boats(D, far, dg) {
     const near = 34, mid = API.LOD && API.LOD.tier === 0 ? near : 66, lamp = [], UP = [0, 1, 0], AFT = [-1, 0, 0], FWD = [1, 0, 0];
@@ -230,7 +230,7 @@
       rail(h, 2, 0.6); fend(h, [0.08, 0.52, 0.3], fc, 0.15);
       return y3 + 1; };
 
-    // dlje od 170 m: trup iz štirih bokov, paluba, kabina s temnim steklom in jambor (na zaslonu nekaj pik; višina luči ostane)
+    // najdlje: trup iz štirih bokov, paluba, kabina s temnim steklom in jambor (na zaslonu nekaj pik; višina luči ostane)
     const speck = (L, top, mast, big, k) => { const w = L * 0.15, h = big ? 1.5 : 0.8, A = [[-L / 2, w], [L * 0.2, w], [L / 2, 0]], c = k % 5 ? WHITE : PAINT[k % 6], lo = sh(c, 0.8);
       for (const s of [1, -1]) { const q = (p, y, e = 0) => [p[0] - e, y, s * p[1] * (e ? 0.86 : 1)];
         face(q(A[0], -0.15), q(A[1], -0.15), q(A[1], h), q(A[0], h), [0, 0, s], lo, c); face(q(A[1], -0.15), q(A[2], -0.15, 0.4), q(A[2], h + 0.2), q(A[1], h), [0.4, 0, s], lo, c); }
@@ -250,9 +250,9 @@
     // Big: vse v enem kosu (Chunks se deli tudi pri 0,0). FA (meče senco) in FB (ne): vse stavbe v enem materialu, sedem slik; slika se izbere po v (32 + 64 × mesto: 0–2 pročelja, 3 pritličje, 4 prod, 5 korci, 6 pločevina)
     const Big = () => { const c = new Chunks(4000, true), q = c.get.bind(c); c.get = (x, z) => q(x + 2000, z + 2000); return c; }, FA = new Chunks(900, true), FB = new Chunks(520, true);
     const slot = (ch, s) => { const w = (uv) => { if (!uv) return uv; const k = 32 + 64 * s - (s > 3 ? Math.floor(Math.min(...uv.map((q) => q[1]))) : 0); return uv.map((q) => [q[0], q[1] + k]); }; return { get: (x, z) => { const g = ch.get(x, z); return { quadO: (a, b, c, d, col, o, uv, cs) => g.quadO(a, b, c, d, col, o, w(uv), cs), triO: (a, b, c, col, o, c1, c2, ...uv) => g.triO(a, b, c, col, o, c1, c2, ...w(uv)), triUp: (a, b, c, cs, uv) => g.triUp(a, b, c, cs, w(uv)) }; } }; };
-    const far = new Chunks(260), facN = new Chunks(220, true), facF = new Chunks(330, true), facB = new GB(true), tun = new GB(), grs = new Chunks(520, true), poolW = new GB(), dive = [];
+    const far = new Chunks(260), facN = new Chunks(220, true), facF = new Chunks(330, true), facB = new GB(true), tun = new GB(), grs = new Chunks(900, true), poolW = new GB(), dive = [];
     // pročelja: tri vrste + pritličje; ravne strehe (prod in trakovi) in opeka; DE = skupen izrez za podrobnosti (ograje balkonov, venci, plošče, markize, listje): en material, malo klicev risanja
-    const RB = rng(5113), fsN = [0, 1, 2].map((q) => slot(FA, q)), fsF = [0, 1, 2].map((q) => slot(FB, q)), gfl = slot(FB, 3), rfC = slot(FB, 4), tlC = slot(FA, 5), roofC = slot(FB, 6), DE = new Chunks(330, true), DL = new Chunks(500, true);   // DE meče senco, DL ne (krošnje: senco meče jedro; ograje balkonov)
+    const RB = rng(5113), fsN = [0, 1, 2].map((q) => slot(FA, q)), fsF = [0, 1, 2].map((q) => slot(FB, q)), gfl = slot(FB, 3), rfC = slot(FB, 4), tlC = slot(FA, 5), roofC = slot(FB, 6), DE = new Chunks(330, true), DL = new Chunks(900, true);   // DE meče senco, DL ne (krošnje: senco meče jedro; ograje balkonov)
     const DV = { rail: [0.004, 0.121], sol: [0.14, 0.235], awn: [0.262, 0.363], hed: [0.385, 0.492] }, mul = (c, m) => [c[0] * m, c[1] * m, c[2] * m];
     // pas ob zidu: od a v smeri (ux, uz), navzven (ox, oz); spredaj, zgoraj, spodaj
     const ledge = (g, a, ux, uz, ox, oz, s0, s1, off, y0, y1, c, und) => { const X = (s, o) => a[0] + ux * s + ox * o, Z = (s, o) => a[1] + uz * s + oz * o, m = (s0 + s1) / 2, [v0, v1] = DV.sol, u = (s1 - s0) / 4;
@@ -351,6 +351,9 @@
         const AR = (p.x1 - p.x0) * (p.z1 - p.z0), an = Math.atan2(p.pts[1][1] - p.pts[0][1], p.pts[1][0] - p.pts[0][0]);
         if (par && AR > 220 && inPoly(p.pts, p.cx, p.cz)) box(gr, p.cx, top, p.cz, 3.4, 2.4, 2.8, an, [0.84, 0.82, 0.78], [0.6, 0.6, 0.58], true);
         if (par && AR > 120) for (let q = Math.min(5, Math.floor(AR / 130) + 1); q > 0; q--) { const x = p.x0 + (p.x1 - p.x0) * (0.18 + RB() * 0.64), z = p.z0 + (p.z1 - p.z0) * (0.18 + RB() * 0.64), t = RB(), w = 0.9 + RB() * 1.3; if (inPoly(p.pts, x, z) && inPoly(p.pts, x + 1.4, z) && inPoly(p.pts, x - 1.4, z) && Math.hypot(x - p.cx, z - p.cz) > 3.4) box(gr, x, top, z, w, t < 0.3 ? 1.5 : 0.8, t < 0.3 ? 0.8 : 1, an, t < 0.5 ? [0.72, 0.73, 0.73] : [0.86, 0.85, 0.82], t < 0.5 ? [0.55, 0.56, 0.57] : [0.7, 0.7, 0.68], true); } }
+      if ((si < 0 || inT) && !hip && k !== 3 && dd < 160 && (p.x1 - p.x0) * (p.z1 - p.z0) > 400) { const RT = rng(7001 + Math.round(Math.abs(p.cx * 13 + p.cz * 7))), an = Math.atan2(p.pts[1][1] - p.pts[0][1], p.pts[1][0] - p.pts[0][0]), W = p.x1 - p.x0, D = p.z1 - p.z0;   // velike sodobne strehe: nizek rob, prezračevalne naprave, izhod (lastno zaporedje naključnih števil)
+        for (let e = 0; e < n; e++) { const a = p.pts[e], b = p.pts[(e + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1.5) continue; box(gr, (a[0] + b[0]) / 2, top, (a[1] + b[1]) / 2, l, 0.5, 0.3, Math.atan2(b[1] - a[1], b[0] - a[0]), [0.9, 0.89, 0.86], [0.78, 0.77, 0.74], true); }
+        for (let q = Math.min(8, Math.floor(W * D / 200)); q > 0; q--) { const x = p.x0 + W * (0.1 + RT() * 0.8), z = p.z0 + D * (0.1 + RT() * 0.8), t = RT(), w = 1.4 + RT() * 2.2, c = 2.2; if (inPoly(p.pts, x + c, z + c) && inPoly(p.pts, x - c, z - c) && inPoly(p.pts, x + c, z - c) && inPoly(p.pts, x - c, z + c)) box(gr, x, top, z, w, t < 0.15 ? 2.5 : 1 + t * 0.5, t < 0.15 ? 2.8 : 1.3, an, t < 0.5 ? [0.72, 0.73, 0.73] : [0.86, 0.85, 0.82], t < 0.5 ? [0.55, 0.56, 0.57] : [0.7, 0.7, 0.68], true); } }
       const rq = p.pts[1], ra = Math.atan2(rq[1] - p.pts[0][1], rq[0] - p.pts[0][0]), rcs = Math.cos(ra), rsn = Math.sin(ra), ruv = (q) => [((q[0] - p.cx) * rcs + (q[1] - p.cz) * rsn) / 8, ((q[1] - p.cz) * rcs - (q[0] - p.cx) * rsn) / 8];
       if (hip) { const ap = [p.cx, top + (k === 1 ? 4.5 : Math.min(2.4, Math.sqrt((p.x1 - p.x0) * (p.z1 - p.z0)) * 0.16)), p.cz];
         for (let e = 0; e < n; e++) { const a = p.pts[e], b = p.pts[(e + 1) % n]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = Math.hypot((a[0] + b[0]) / 2 - p.cx, (a[1] + b[1]) / 2 - p.cz);
@@ -736,7 +739,7 @@
         ' float lu = dot( d, vec3( 0.3, 0.59, 0.11 ) ), st = step( abs( vMn.y ), 0.35 ) * u * smoothstep( 0.16, 0.26, lu ) * ( 1.0 - smoothstep( 0.72, 0.82, lu ) ) * ( 1.0 - smoothstep( 0.18, 0.3, max( d.r, max( d.g, d.b ) ) - min( d.r, min( d.g, d.b ) ) ) ); float al = abs( vMn.x ) > abs( vMn.z ) ? w.z : w.x; vec2 q = vec2( al / 0.95, w.y / 0.42 ); q.x += 0.5 * mod( floor( q.y ), 2.0 ) + 0.23 * mcH( vec2( 3.0, q.y ) );' +
         ' d *= 1.0 + st * 0.26 * ( mcH( q ) - 0.5 ); d *= 1.0 - st * 0.34 * mcJ( q, 0.05 + dst * 0.0012 ); d *= 0.93 + 0.14 * mix( 0.5, c2.b, u );',
       // pobočje nad predorom: zeleno po rabi tal = grmovje, drugo tlak; portala ostaneta kamnita
-      hrib: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ), gr = smoothstep( 0.0, 0.05, d.g - d.r ), up = smoothstep( 0.3, 0.5, vMn.y ); d *= 0.8 + 0.22 * b1.r + 0.18 * b2.g; float rf = smoothstep( 0.96, 0.99, vMn.y ) * smoothstep( 0.55, 0.66, dot( d, vec3( 0.34 ) ) ); d = mix( d, vec3( 0.56, 0.54, 0.5 ) * ( 0.72 + 0.32 * b1.g + 0.24 * b0.b * u ), rf ); d *= 1.0 - u * 0.24 * ( 1.0 - gr ) * up * mcJ( mat2( 0.82, 0.572, -0.572, 0.82 ) * p / 3.2, 0.012 + dst * 0.0007 );' + GRM.replace('GW', 'up * max( gr, gs * 0.92 )'),
+      hrib: 'vec2 q0 = mat2( 0.82, 0.572, -0.572, 0.82 ) * p; float u = 1.0 - smoothstep( 60.0, 190.0, dst ), gr = smoothstep( 0.0, 0.05, d.g - d.r ), up = smoothstep( 0.3, 0.5, vMn.y ); d *= 0.8 + 0.22 * b1.r + 0.18 * b2.g; float rf = smoothstep( 0.96, 0.99, vMn.y ) * smoothstep( 0.55, 0.66, dot( d, vec3( 0.34 ) ) ); d = mix( d, vec3( 0.56, 0.54, 0.5 ) * ( 0.84 + 0.1 * b1.g + 0.2 * b0.b * u ) * ( 0.95 + 0.1 * mcH( q0 / vec2( 2.0, 9.0 ) ) ) * ( 1.0 - 0.3 * u * mcJ( q0 / vec2( 2.0, 9.0 ), 0.014 + dst * 0.0006 ) ), rf ); d *= 1.0 - u * 0.24 * ( 1.0 - gr ) * up * mcJ( mat2( 0.82, 0.572, -0.572, 0.82 ) * p / 3.2, 0.012 + dst * 0.0007 );' + GRM.replace('GW', 'up * max( gr, gs * 0.92 )'),
       zid: 'float u = 1.0 - smoothstep( 50.0, 260.0, dst ); vec3 w = vMw; vec4 c1 = texture2D( mcN, vec2( ( w.x + w.z ) * 0.045, w.y * 0.011 ) ), c2 = texture2D( mcN, vec2( w.x + w.z * 0.7, w.y + w.z * 0.35 ) * 0.09 ); d *= 0.8 + 0.22 * b1.r + 0.18 * c2.g; d *= 1.0 - 0.2 * u * smoothstep( 0.5, 0.8, c1.g ); d *= 0.93 + 0.14 * mix( 0.5, c2.b, u );'
     };
     // (kind) po barvi oglišč: madeži in plošče; stik s stavbami; v dežju luže z odsevom neba; ponoči krogi svetlobe pod svetilkami
@@ -824,7 +827,7 @@
         g.fillStyle = '#d8d0be'; g.fillRect(362, 40, 112, 216); g.fillStyle = '#6d5238'; g.fillRect(374, 86, 88, 170); glass(g, 374, 52, 88, 32, 2, 1); g.fillStyle = 'rgba(30,18,8,0.4)'; g.fillRect(416, 86, 4, 170); for (const x of [382, 424]) { g.strokeStyle = 'rgba(30,18,8,0.45)'; g.lineWidth = 3; g.strokeRect(x, 98, 30, 62); g.strokeRect(x, 174, 30, 66); }
         G2(g, 0, 0, w, 22, 'rgba(30,26,20,0.3)', 'rgba(30,26,20,0)'); }, true));
       // ravna streha 8 × 8 m: trakovi bitumna, prod v krpah, zaplate, zlivi vode
-      ms.push(cv(256, 256, 3305, '#a9a7a2', (g, Rt, w, h) => { for (let q = 0; q < 26; q++) { g.fillStyle = Rt() < 0.5 ? 'rgba(210,204,192,0.13)' : 'rgba(70,70,72,0.1)'; g.beginPath(); g.ellipse(Rt() * w, Rt() * h, 14 + Rt() * 40, 10 + Rt() * 26, Rt() * 3, 0, 7); g.fill(); } grain(g, Rt, w, h, 6000, 0.12);
+      ms.push(cv(256, 256, 3305, '#a9a7a2', (g, Rt, w, h) => { for (let q = 0; q < 26; q++) { g.fillStyle = Rt() < 0.5 ? 'rgba(210,204,192,0.07)' : 'rgba(70,70,72,0.05)'; g.beginPath(); g.ellipse(Rt() * w, Rt() * h, 14 + Rt() * 40, 10 + Rt() * 26, Rt() * 3, 0, 7); g.fill(); } grain(g, Rt, w, h, 6000, 0.12);
         for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(52,52,54,0.34)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x + 2, 0, 1.5, h); } for (let q = 0; q < 6; q++) { g.fillStyle = ['rgba(120,118,112,0.6)', 'rgba(196,192,182,0.5)'][q % 2]; g.fillRect(Rt() * 220, Rt() * 220, 14 + Rt() * 40, 12 + Rt() * 26); } }));
       // korci: vrste s senco, posamezni opečnati toni
       ms.push(cv(256, 256, 3306, '#b3704e', (g, Rt, w, h) => { for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 21.33) { const t = Rt(); g.fillStyle = t < 0.2 ? '#9c5f42' : t < 0.42 ? '#c98a63' : t < 0.55 ? '#d2a07c' : '#b87552'; g.fillRect(x, y, 21.33, 32); g.fillStyle = 'rgba(48,24,14,0.5)'; g.fillRect(x, y, 4, 32); g.fillStyle = 'rgba(255,236,214,0.24)'; g.fillRect(x + 9, y, 5, 32); g.fillStyle = 'rgba(48,24,14,0.42)'; g.fillRect(x, y + 27, 21.33, 5); } grain(g, Rt, w, h, 1500, 0.08); }), shT);
