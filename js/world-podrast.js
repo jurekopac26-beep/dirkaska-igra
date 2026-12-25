@@ -102,7 +102,7 @@
         C[u * 4] = (lo[0] + hi[0]) / 2; C[u * 4 + 1] = (lo[1] + hi[1]) / 2; C[u * 4 + 2] = (lo[2] + hi[2]) / 2; C[u * 4 + 3] = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.3; Z[++u] = j;
       }
       yield; ownRnd(() => {
-        const nos = new THREE.Object3D(), bar = new THREE.InstancedBufferAttribute(E, 3); bar.ground = true; nos.isInstancedMesh = true; nos.instanceColor = bar; nos.name = 'podrast-barve'; nos.visible = false; nos.matrixAutoUpdate = false; grp.add(nos);   // (nosilec barv za letne čase; ne riše se)
+        const nos = new THREE.Object3D(), bar = new THREE.InstancedBufferAttribute(E, 3); bar.ground = true; nos.isInstancedMesh = true; nos.dispose = () => {}; nos.instanceColor = bar; nos.name = 'podrast-barve'; nos.visible = false; nos.matrixAutoUpdate = false; grp.add(nos);   // (nosilec barv za letne čase; ne riše se)
         const G = vr ? grm() : trava(); G.attributes.color.noSeason = true;
         const im = new THREE.InstancedMesh(G, snov(st, vr), K); im.name = 'podrast-' + IME[vr]; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; im.userData.rob = im.userData.lj = true; grp.add(im);

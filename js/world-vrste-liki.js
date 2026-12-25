@@ -308,6 +308,16 @@
     },
     palma: (L, r, m) => { const { H, R } = m, l = Math.min(R * 1.14, H * 0.6), v = H - l * 0.44, x = 0.09 * H, T = [0, 0.3, 0.65, 1].map(t => [x * (t * t - t * 0.4), v * t, 0]);
       L.cev(T, [0.021 * H, 0.0135 * H, 0.012 * H, 0.0125 * H], 6, null, 0.78, 1, 'skorja'); listi(L, r, m, { n: 18, l, gor: 1.2, dol: -0.42, lok: 1.25, sir: 0.2, cel: 'palma', zv: 0.5, sek: 4, kr: 0.72 }, T[3]); },
+    banana: (L, r, m) => { const { H, R } = m;   // (trije zeleni steblaji, široki povešeni listi)
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + r() * 0.6, q = R * 0.26, h = H * (0.58 - 0.1 * k), x = Math.cos(a) * q, z = Math.sin(a) * q;
+        L.cev([[x * 0.7, 0, z * 0.7], [x, h, z]], [0.036 * H, 0.02 * H], 5, m.list, 0.86, 1.1, 'skorja');
+        listi(L, r, m, { n: 6, l: Math.min(R * 0.86, H * 0.6), gor: 1.3, dol: 0.1, lok: 1.05, sir: 0.46, cel: 'agava', zv: -0.25, sek: 3, kr: 0.8, s0: 0.66, st: 1 }, [x, h * 0.97, z]); } },
+    baobab: (L, r, m) => { const { H, R } = m, v = H * 0.5;   // (debelo kratko deblo, malo debelih vej, redka široka krošnja)
+      L.cev([[0, 0, 0], [0, v * 0.35, 0], [0, v * 0.8, 0], [0, v * 1.02, 0]], [0.105 * H, 0.088 * H, 0.07 * H, 0.03 * H], 8, null, 0.86, 1.06, 'skorja');
+      for (let k = 0; k < 7; k++) { const a = (k + r() * 0.5) / 7 * TAU, C = Math.cos(a), S = Math.sin(a), q = R * (0.52 + 0.2 * r()), y = H * (0.8 + 0.09 * r());
+        L.cev([[C * 0.03 * H, v * (0.84 + 0.1 * r()), S * 0.03 * H], [C * q * 0.55, H * 0.67, S * q * 0.55], [C * q, y, S * q]], [0.03 * H, 0.017 * H, 0.006 * H], 4, null, 0.74, 0.92, 'skorja');
+        grozd(L, r, 'list', C * q, y, S * q, R * 0.34, H * 0.08, 5, 0.62, 0.62, 1, 0.4, 0.3); }
+      grozd(L, r, 'list', 0, H * 0.9, 0, R * 0.42, H * 0.08, 6, 0.6, 0.66, 1.04, 0.4, 0.3); },
     datlja: (L, r, m) => { const { H, R } = m, l = Math.min(R * 1.1, H * 0.5), v = H - l * 0.62, T = [0, 0.5, 1].map(t => [0, v * t, 0]);
       L.cev(T, [0.026 * H, 0.021 * H, 0.024 * H], 6, null, 0.8, 0.95, 'skorja'); listi(L, r, m, { n: 26, l, gor: 1.36, dol: -0.75, lok: 0.85, sir: 0.13, cel: 'palma', zv: 0.55, sek: 3, kr: 0.8, st: 0.62 }, T[2]); },
     pahljaca: (L, r, m) => { const { H, R } = m, l = Math.min(R * 1.02, H * 0.42), v = H - l * 0.82; L.cev([[0, 0, 0], [0, v * 0.5, 0], [0, v, 0]], [0.024 * H, 0.016 * H, 0.015 * H], 6, null, 0.8, 1, 'skorja');
