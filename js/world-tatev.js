@@ -78,7 +78,7 @@
       rocks: { main: [[0.49, 0.47, 0.46], [0.53, 0.5, 0.49], [0.45, 0.43, 0.42], [0.55, 0.52, 0.51]], alt: [[0.41, 0.39, 0.38], [0.45, 0.42, 0.41]], karst: 0, scree: 0.35, crag: 0.6, stene: true, izdanki: [0.5, 0.75], tok: true },   // (tok: each place's rocks from its own random numbers, a change by the road moves only the rocks there)
       bank: { ratio: 0.8, batter: 0.2, skala: 0.8, konec: 9 },   // (skala: the cuts between the hairpins' legs as rough rock, standing out up to 0.8 m; konec: their ends let down into the slope over 9 stations)
       gladekRob: true,   // (no ditch along the verge's outer edge: the verge runs out into the slope)
-      kinds: ['broad', 'shrub', 'tuft'],
+      kinds: ['broad', 'shrub', 'tuft', 'broadF'],   // (broadF: the trees and bushes over 48 m from the road, their crowns of fewer blobs)
       tint: { tuft: [1.18, 1.08, 1.0] },   // (the grass dry and straw-coloured in summer)
       obrob: [0.4, 0.12],   // (clumps of dry grass and low scrub along the verge's outer edge)
       mix: { 0: [0.07, [0.03, 0.4, 0.57]], 1: [0.38, [0.62, 0.38, 0]], 2: [0.3, [0.08, 0.77, 0.15]], 3: [0.04, [0.3, 0.5, 0.2]], 4: [0.01, [0, 0.7, 0.3]],
@@ -270,6 +270,7 @@
   const KS = {
     broad: { h: [7, 7], w: [0.95, 0, 0], c: [0.94, 0.12, 0.95, 0.1, 0.94], tree: true },
     pine: { h: [9, 8], w: [0.5, 0, 0], c: [0.95, 0.1, 0.97, 0.06, 0.95], tree: true },
+    broadF: { tree: true },   // (the ones far from the road: krTreeGeo; their size and tint are given with each)
     shrub: { h: [1.0, 1.2], w: [0, 1.0, 1.2], c: [0.92, 0.16, 0.95, 0.1, 0.9], shade: true },
     tuft: { h: [0.35, 0.35], w: [0, 0.6, 0.5], c: [0.92, 0.18, 0.95, 0.1, 0.9], near: 70 },
     maize: { h: [1.9, 0.6], w: [0.45, 0, 0.3], c: [0.94, 0.1, 0.96, 0.08, 0.92], near: 60, shade: true },
@@ -458,7 +459,7 @@
     return o;
   }
   function krGCol(x, z) { return tla3(tlaG(x, z)); }
-  /* ---- the terrain's 100 m tiles, coloured by krCol: 5 m cells by the road (10 m in the outer ring, st 2); from 45 m off it the cells whose ground,
+  /* ---- the terrain's 100 m tiles, coloured by krCol: 5 m cells by the road (10 m in the outer ring, st 2); from 38 m off it the cells whose ground,
      colour and rock are nearly those of one flat square are joined to squares of 10 m and 20 m (the ground was the largest part of every frame):
      tlaPlosca one tile's vertices, tlaKvadrati its squares into LV (every cell's square's side, in cells), tlaGeo its mesh, each larger square a fan
      through the corners of its smaller neighbours (no cracks) ---- */
@@ -485,9 +486,9 @@
     const flat = (x, y, w) => {   // is the ground of the square of w cells at (x, y) nearly its two triangles'?
       const e = w / st, p = (y / st) * n + x / st, q = p + e, c = p + e * n, d = c + e; let near = 1e9;
       for (let v = 0; v <= e; v++) for (let u = 0; u <= e; u++) near = Math.min(near, dd[p + v * n + u]);
-      if (near < 45) return false;
+      if (near < 38) return false;
       for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) if (keep[(j0 + y + v) * NX + i0 + x + u]) return false;
-      const eH = 0.003 * near, eC = near < 100 ? 0.04 : 0.07, eK = near < 100 ? 0.2 : 0.35;
+      const eH = 0.004 * near, eC = near < 100 ? 0.05 : 0.08, eK = near < 100 ? 0.25 : 0.4;
       for (let v = 0; v <= e; v++) for (let u = 0; u <= e; u++) {
         const a = u / e, b = v / e, k = p + v * n + u, W = a + b <= 1 ? [1 - a - b, a, b, 0] : [0, 1 - b, 1 - a, a + b - 1], off = (A, s, r) => Math.abs(A[k * s + r] - W[0] * A[p * s + r] - W[1] * A[q * s + r] - W[2] * A[c * s + r] - W[3] * A[d * s + r]);
         if (off(pos, 3, 1) > eH || off(col, 3, 0) > eC || off(col, 3, 1) > eC || off(col, 3, 2) > eC || off(tl, 2, 0) > eK || off(tl, 2, 1) > eK) return false; }
@@ -593,6 +594,21 @@
 	vec3 lA = abs( vLn ); vec2 lT = texture2D( lisT, ( lA.y > max( lA.x, lA.z ) ? vLp.xz : ( lA.x > lA.z ? vLp.zy : vLp.xy ) ) * 0.45 ).rg;
 	if ( vLf.y > 0.5 ) { if ( lT.g < ( 1.0 - smoothstep( 0.16, 0.7, vLf.x ) ) * 0.92 ) discard; diffuseColor.rgb *= ( 0.1 + 1.2 * lT.r ) * mix( 0.6, 1.0, smoothstep( -0.8, 0.45, normalize( vLn ).y ) ) * ( 0.64 + 0.48 * texture2D( lisT, vLp.xz * 0.11 + vLp.y * 0.07 ).r ); }`); };
     m.customProgramCacheKey = () => 'tatevList' + (deblo ? 1 : 0); return m; }
+  const LSE = {};
+  function listSenca(deblo) {   // the crowns' shadow: the same ragged rim towards the sun as listMat's towards the eye, else the few-sided balls lie on the road as polygons (the shadow
+    // pass draws the back faces, its normalMatrix is the eye's: the normal is turned here)
+    if (LSE[deblo]) return LSE[deblo]; const m = LSE[deblo] = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U = { lisT: { value: listTex() } };
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying vec3 vLn;\nvarying vec2 vLf;').replace('#include <project_vertex>', `#include <project_vertex>
+	#ifdef USE_INSTANCING
+		vLp = ( instanceMatrix * vec4( position, 1.0 ) ).xyz; vLn = mat3( instanceMatrix ) * normal;
+	#else
+		vLp = position; vLn = normal;
+	#endif
+	vLf = vec2( abs( normalize( mat3( modelViewMatrix ) * vLn ).z ), ${deblo ? '( length( position.xz ) < 0.07 && position.y < 0.5 ) ? 0.0 : 1.0' : '1.0'} );`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D lisT;\nvarying vec3 vLp;\nvarying vec3 vLn;\nvarying vec2 vLf;').replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+	vec3 lA = abs( vLn ); if ( vLf.y > 0.5 && texture2D( lisT, ( lA.y > max( lA.x, lA.z ) ? vLp.xz : ( lA.x > lA.z ? vLp.zy : vLp.xy ) ) * 0.36 ).g < mix( 0.96, 0.5, smoothstep( 0.16, 0.9, vLf.x ) ) ) discard;`); };   // (never quite closed: flecks of sun under the crown)
+    m.customProgramCacheKey = () => 'tatevListS' + (deblo ? 1 : 0); return m; }
   let TRV = null;
   function travTex() {   // a tuft of dry grass seen from the side, 256 x 128 px (0.9 x 0.45 m): some ninety blades from a dark foot, a dozen seed heads; the colour goes on under the clear pixels
     if (TRV) return TRV; const W = 256, H = 128, R = rng(317), D = new Uint8Array(W * H * 4); for (let k = 0; k < W * H; k++) { const v = 105 + 130 * Math.floor(k / W) / H; D[k * 4] = D[k * 4 + 1] = D[k * 4 + 2] = v; }
@@ -617,6 +633,9 @@
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.03, 0.42, 4, [0.27, 0.3, 0.19], null, 0.022);   // (the bark's colour allows for the crown's tint)
       const cs = [[0.26, 0.38, 0.18], [0.3, 0.42, 0.2], [0.24, 0.35, 0.17]];
       ico(g, 0, 0.62, 0, 0.3, 0.9, cs[0], R, 0.3); ico(g, 0.2, 0.52, 0.1, 0.22, 0.85, cs[1], R, 0.3); ico(g, -0.18, 0.55, -0.12, 0.22, 0.9, cs[2], R, 0.3); ico(g, 0.03, 0.8, 0.04, 0.18, 0.8, cs[1], R, 0.3);
+    } else if (kind === 'broadF') {   // (a broadleaved tree far from the road: the same outline from two blobs; a bush there is its crown alone, the trunk in the ground)
+      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.03, 0.42, 3, [0.27, 0.3, 0.19], null, 0.022);
+      ico(g, 0.07, 0.62, 0.04, 0.33, 0.9, [0.26, 0.38, 0.18], R, 0.34); ico(g, -0.17, 0.65, -0.1, 0.25, 0.95, [0.28, 0.4, 0.19], R, 0.34);
     } else if (kind === 'pine') {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.022, 0.4, 4, [0.38, 0.3, 0.24], null, 0.014);
       cone(g, 0, 0.22, 0, 0.26, 0.42, 6, [0.17, 0.27, 0.15], [0.2, 0.31, 0.17], 0); cone(g, 0, 0.45, 0, 0.2, 0.36, 6, [0.19, 0.3, 0.16], [0.22, 0.33, 0.18], 0); cone(g, 0, 0.66, 0, 0.13, 0.34, 6, [0.2, 0.32, 0.17], [0.24, 0.35, 0.19], 0);
@@ -1411,18 +1430,18 @@
     /* ---- the plants (instanced per 96 m chunk). By the road (to 48 m past the barrier) each tree and bush where the canopy map has it (def.videz.rast), as high as measured;
        farther out by the map's cover and height on 24 m cells (kros); the map's tree rows (def.trees); the dry grass in tufts, thickest where the bare gravel by the asphalt ends ---- */
     const tMatT = travMat(cut);
-    const KN = LK.kinds, tk = KN.map(k => new IChunks(krTreeGeo(k), k === 'tuft' ? tMatT : listMat(cut, k === 'broad'), 96));
+    const KN = LK.kinds, tk = KN.map(k => new IChunks(krTreeGeo(k), k === 'tuft' ? tMatT : listMat(cut, k.startsWith('broad')), (k.endsWith('F') ? 144 : 96) * (LOD.tier === 1 ? 1.5 : 1)));   // (SREDNJA: fewer, larger groups, for its draw calls)
     let nTrees = 0, nShrubs = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens), V = def.videz, RA = VZ.rast, nR = RA.length / 3, raba = new Uint8Array(nR), RH = new Map(), b3 = [0, 0, 0], HK = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 8, 11];
-      const kb = KN.indexOf('broad'), ks = KN.indexOf('shrub'), kt = KN.indexOf('tuft'), kl = (x, z) => Math.floor(x / 4) * 65536 + Math.floor(z / 4);
+      const kb = KN.indexOf('broad'), ks = KN.indexOf('shrub'), kt = KN.indexOf('tuft'), kbF = KN.indexOf('broadF'), kl = (x, z) => Math.floor(x / 4) * 65536 + Math.floor(z / 4);
       for (let k = 0; k < nR; k++) { const q = kl(RA[k * 3], RA[k * 3 + 1]); if (!RH.has(q)) RH.set(q, []); RH.get(q).push(k); }
       const rsOkoli = (x, z, r, f) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const k of RH.get(kl(x + a * 4, z + b * 4)) || []) { const d = Math.hypot(RA[k * 3] - x, RA[k * 3 + 1] - z); if (d < r) f(k, d); } };   // (r to 4 m)
       const rsKro = (x, z) => { const a = Math.floor((x - V.kx) / V.ks), b = Math.floor((z - V.kz) / V.ks); return a < 0 || b < 0 || a >= V.kn[0] || b >= V.kn[1] ? -1 : VZ.kros[b * V.kn[0] + a]; };   // (the cover in sevenths x 8 + the height class; -1: nothing grows there)
       const rsZel = (x, z) => { VZ.barva(x, z, b3); return clamp((b3[1] - b3[0] + 0.005) / 0.055, 0, 1); };   // (0 the dry grassland, 1 the closed wood)
       const rsProsto = (x, z) => !excluded(x, z) && pathD(x, z) >= 1.2;
-      const rsDrevo = (x, z, hg, h1, h2, h3, keep) => { const g = rsZel(x, z), t = 0.86 + 0.26 * h2; tk[kb].add(x, caGround(x, z) - 0.1, z, h3 * 70, hg * (0.78 + 0.34 * h1), hg, [lerp(1.3, 1.13, g) * t * (0.93 + 0.14 * h3), lerp(1.01, 0.96, g) * t, lerp(1.34, 1.26, g) * t], keep); nTrees++; };
-      const rsGrm = (x, z, hg, h1, h2, h3) => { const g = rsZel(x, z), t = 0.84 + 0.3 * h2; tk[ks].add(x, caGround(x, z) - 0.08, z, h3 * 70, hg * (1 + 0.55 * h1), hg, [lerp(1.24, 1.07, g) * t * (0.92 + 0.16 * h3), lerp(1.01, 0.96, g) * t, lerp(1.36, 1.26, g) * t]); nShrubs++; };
+      const rsDrevo = (x, z, hg, h1, h2, h3, keep, F) => { const g = rsZel(x, z), t = 0.86 + 0.26 * h2; tk[F ? kbF : kb].add(x, caGround(x, z) - 0.1, z, h3 * 70, hg * (0.78 + 0.34 * h1), hg, [lerp(1.3, 1.13, g) * t * (0.93 + 0.14 * h3), lerp(1.01, 0.96, g) * t, lerp(1.34, 1.26, g) * t], keep); nTrees++; };
+      const rsGrm = (x, z, hg, h1, h2, h3, F) => { const g = rsZel(x, z), t = 0.84 + 0.3 * h2; tk[F ? kbF : ks].add(x, caGround(x, z) - (F ? 0.6 * hg : 0.08), z, h3 * 70, hg * (F ? 1.4 : 1) * (1 + 0.55 * h1), F ? 1.7 * hg : hg, [lerp(1.24, 1.07, g) * t * (0.92 + 0.16 * h3), lerp(1.01, 0.96, g) * t, lerp(1.36, 1.26, g) * t]); nShrubs++; };
       const rsSop = (x, y, z, h1, h2, h3) => { const g = rsZel(x, z), he = h3 < 0.35, t = (0.86 + 0.28 * h2) * (he ? 0.68 : 1); tk[kt].add(x, y - 0.03, z, h3 * 70, (he ? 0.45 : 0.55) + 0.6 * h2, (he ? 0.16 : 0.24) + 0.34 * h1, [lerp(1, 0.72, g) * t * (he ? 0.84 : 1), lerp(0.98, 0.86, g) * t, lerp(0.96, 0.74, g) * t]); nShrubs++; };   // (two in three straw-dry grass, the rest low grey-green herbs)
       (def.trees || []).forEach(([x, z, row], q) => {   // the map's rows and lone trees (row: let nearer the road; 2: planted whatever the thinning by the road, IChunks.add), as high as the canopy map has them there
         if (row && LK.rowOut) { const v = vrNear(x, z), sd = (x - T.px[v.i]) * T.nx[v.i] + (z - T.pz[v.i]) * T.nz[v.i] < 0 ? -1 : 1; if (v.dd < 1.5) { x += sd * T.nx[v.i] * (1.5 - v.dd); z += sd * T.nz[v.i] * (1.5 - v.dd); } }
@@ -1434,7 +1453,7 @@
         const h = (q) => rpHash(k, 820 + q), hg = RA[k * 3 + 2], od = hg >= 3.2 ? 1.6 : 1; let x = RA[k * 3] + h(0) * 0.9, z = RA[k * 3 + 1] + h(1) * 0.9;
         const v = vrNear(x, z); if (v.i >= 0 && v.dd < od) { const i = v.i, sd = v.lat < 0 ? -1 : 1, n = (sd > 0 ? T.br[i] : T.bl[i]) + od - Math.abs(v.lat); x += sd * T.nx[i] * n; z += sd * T.nz[i] * n; if (vrNear(x, z).dd < od - 0.2) continue; }
         if (!rsProsto(x, z) || caSlope(x, z) > 1.5) continue;
-        if (hg >= 3.2) rsDrevo(x, z, hg, h(2), h(3), h(4), rsKro(x, z) < 24); else rsGrm(x, z, hg, h(2), h(3), h(4)); }
+        if (hg >= 3.2) rsDrevo(x, z, hg, h(2), h(3), h(4), rsKro(x, z) < 24, LOD.tier === 0 && v.dd > 24); else rsGrm(x, z, hg, h(2), h(3), h(4)); }   // (NIZKA: the trees' simpler crowns already from 24 m)
       const rsVis = (q, o) => { let a = w, b = 0.012; for (let k = 0; k < 5; k++) { if (o <= q[k][0]) return lerp(b, q[k][1], (o - a) / Math.max(q[k][0] - a, 0.001)); a = q[k][0]; b = q[k][1]; } return b; }, nt = Math.max(3, Math.round(9 * dens));   // (the verge's own height o m from the axis)
       for (const side of [-1, 1]) for (let i = 0, si = side > 0 ? 1 : 0; i < N - 1; i++) { if (onBr[i]) continue; const bar = side > 0 ? T.br[i] : T.bl[i], q = vp[si][i], zid = q[2][1] < -2.6 && !bk[si][i];   // the grass where the bare gravel ends: thickest at its edge, a few tufts in it
         for (let t = 0; t < nt; t++) { const h = (k) => rpHash(i * 32 + t * 2 + si, 700 + k), u = h(0), o = h(1) < 0.12 ? lerp(4.9, PGR[si][i], u) : PGR[si][i] - 0.3 + 6 * u * u; if (o < 4.85 || Math.abs(o - bar) < 0.4 || (zid && o > bar)) continue;
@@ -1449,12 +1468,13 @@
           if (blizu) { if (r1 > 0.45 || nn.dd < 0.6 || hd > LOD.radius(50) || caSlope(x, z) > 0.95 || !rsProsto(x, z) || (SKA(x, z) && r2 < 0.75)) continue; rsSop(x, caGround(x, z), z, r2, r3, r4); continue; }
           const c = rsKro(x, z); if (c < 8) continue; const hg = HK[c & 7] * (0.95 + 0.45 * r4); if (r1 > Math.min(0.02, -Math.log(1 - 0.128 * (c >> 3)) / (hg * hg)) * SP * SP) continue;   // (at most one plant on 50 m²)
           const sl = caSlope(x, z); if (sl > 1.4 || (sl > 0.9 && r2 < (sl - 0.9) * 2) || !rsProsto(x, z)) continue;
-          if (hg >= 3.2) rsDrevo(x, z, hg, r2, r3, r4, false); else if (hd < LOD.radius(130)) rsGrm(x, z, hg, r2, r3, r4);
+          if (hg >= 3.2) rsDrevo(x, z, hg, r2, r3, r4, false, true); else if (hd < LOD.radius(130)) rsGrm(x, z, hg, r2, r3, r4, true);
           if (nTrees + nShrubs >= maxT) break grid;
         }
       }
     }
-    tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo); });   // (NIZKA: only the trees cast shadows)
+    tk.forEach((t, k) => { const S = KS[KN[k]], n0 = root.children.length; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo || KN[k] === 'broadF');
+      if (LOD.tier > 0) for (let q = n0; q < root.children.length; q++) { const m = root.children[q]; if (m.castShadow && m.material === t.mat && KN[k] !== 'tuft') m.customDepthMaterial = listSenca(KN[k].startsWith('broad') ? 1 : 0); } });   // (NIZKA: only the trees cast shadows; the ones far from the road from a coarser copy on every tier)
 
     /* ---- the stones and the rock: stones where the ground is bare, blocks at the foot of the cuts, crags where the slope rises steep beside the road, along the map's
        cliffs and on its bare rock (def.cliffs, def.rocks), scree over its outlines (def.scree); each place's from a generator of its own (rkS before its first draw), so
