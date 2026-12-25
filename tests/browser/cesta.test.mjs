@@ -335,6 +335,21 @@ try {
   const rt = await page.evaluate(() => Render.world.tableDrogovi);
   T.check('Rio do Rastro: the chevrons\' posts are at most 3 m long, those over a drop held by the wall (foot below its top), the others in the ground',
     rt.length >= 40 && rt.every(q => q.drog > 1 && q.drog <= 3 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 : q.noga < 0)) && rt.filter(q => q.zid).length >= 6, JSON.stringify(rt.filter(q => q.zid || q.drog > 3)));
+  // the CURVA boards: the four over a drop (667, 1988, 2276 and 2542 m) stand at the road's edge, held by the wall; the others in the ground
+  const rc = await page.evaluate(() => Render.world.tableCurva);
+  T.check('Rio do Rastro: no CURVA board lies under the road: the four over a drop are held by the wall above its top, the others stand in the ground',
+    rc.length >= 16 && rc.filter(q => q.zid).map(q => q.n).join() === '7,12,14,16' && rc.every(q => q.drog <= 2.2 && (q.zid ? q.noga >= 0 && q.noga < 0.8 && q.tabla >= 1.1 && q.tabla < 1.6 : q.noga < 0 && q.tabla > 0)), JSON.stringify(rc));
+  // the night's street lamps (js/world-rastro.js, cestneLuci; drawn by Render at night only): every ~35 m, none on the bridge, each post off the
+  // asphalt behind its own barrier's line and off every other leg's, no prop (nothing to hit)
+  const rl = await page.evaluate(() => { const W = Render.world, T = window.__game.race.track, L = W.cestneLuci, s = L.os.map(q => q[0]), gap = s.slice(1).map((q, i) => q - s[i]).sort((a, b) => a - b); let edge = 9;
+    for (const M of L.mast) for (let i = 0; i < T.N; i++) { const dx = M[0] - T.px[i], dz = M[2] - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], la = dx * T.nx[i] + dz * T.nz[i]; if (Math.abs(al) <= T.ds / 2 && Math.abs(la) < 40) edge = Math.min(edge, Math.abs(la) - (la > 0 ? T.br[i] : T.bl[i])); }
+    return { n: L.mast.length, median: +gap[gap.length >> 1].toFixed(1), max: +gap.at(-1).toFixed(1), bridge: s.filter(q => q > 1530 && q < 1564).length, edge: +edge.toFixed(2), h: [Math.min(...L.mast.map(M => M[3])), Math.max(...L.mast.map(M => M[3]))].map(q => +q.toFixed(1)), props: W.props.filter(p => p.kind === 'mlamp').length, bad: L.mast.filter(M => !M.every(Number.isFinite)).length }; });
+  T.check('Rio do Rastro: the night\'s street lamps stand every ~35 m, none on the bridge, each post behind the barrier\'s line, none of them a prop',
+    rl.n >= 130 && rl.median >= 32 && rl.median <= 38 && rl.max <= 85 && rl.bridge === 0 && rl.edge >= 0.2 && rl.h[0] >= 7.5 && rl.h[1] <= 12 && rl.props === 0 && rl.bad === 0, JSON.stringify(rl));
+  // inside a hairpin the wall's line folds back on itself: the two legs end where they meet, the loop past it is not drawn ([side, from, to] in m)
+  const rz = await page.evaluate(() => Render.world.zidZanke);
+  T.check('Rio do Rastro: inside the hairpins the wall ends where its two legs meet (the folded loop, at most 20 m of the road, is left out, never two on one another)',
+    rz.length >= 8 && rz.every(q => q[2] - q[1] > 2 && q[2] - q[1] < 20) && rz.every((q, i) => rz.every((r, j) => i === j || r[0] !== q[0] || r[1] > q[2] || r[2] < q[1])), JSON.stringify(rz));
 
   // the passes' side roads (group 569c, js/world-prelaz.js; an open road): as on Livorno a strip through an opening in the rail at each
   // mouth and a row of posts across it; the white edge line broken across each mouth (a ray down at the line's place in the mouth's

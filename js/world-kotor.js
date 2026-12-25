@@ -18,6 +18,11 @@
   // stands the wall on the lower leg's shelf, as on the other passes, and plants nothing between the legs. Kotor's alone: set here, not
   // in js/world-prelaz.js.
   LK.bkCap = 0;
+  // The signs beside such a wall (the warning triangles before the hairpins, the arrows round them): the ground beside the road is the
+  // lower leg's there, so they stood metres under their own road, out of the driver's sight. The shared builder's option fixes each to
+  // the wall's outer face beside its own road, just past the barrier (L.bkSign of js/world-prelaz.js, made for Sa Calobra); what the
+  // signs keep clear, the barrier and the limit of the road stay where they were. Without that option in the shared builder this does nothing.
+  LK.bkSign = 1;
 
   // the bay's grid (tools/proga/kotor-zaliv.py): heights above the sea, 0.5 m steps from -50 m, big-endian uint16 in base64; wet: runs of
   // dry and wet nodes in row order (the sea: the coastline's side near the shore, the model's flat 0 m away from it)

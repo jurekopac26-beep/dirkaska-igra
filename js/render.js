@@ -6,6 +6,19 @@ const Render = (function () {
   const { clamp, lerp, wrapPi, sstep } = Core;
   const GB = World.GB;
 
+  // The shadow of the sun (at night the moon's) takes only the sun's own light. three.js r128's Lambert shader adds all the lights up per vertex and
+  // darkens the whole sum by the one shadow mask, so a tree's moon shadow cut the car's own far light (farL, the only spot light, without a shadow)
+  // out of the road ahead. A spot light goes into the sum the mask leaves alone (vIndirect...) instead. Only programs with a spot light in them
+  // change (the text is in #if NUM_SPOT_LIGHTS): by day, on circuits and on the frozen tracks the shader stays the same, but the thawed ones
+  // (THAWED below: Vršič, Ouninpohja, Hafit) change a little at night. Here, before any program
+  // is compiled (r128 does not count a chunk's text in a program's key: js/render-senca.js)
+  {
+    const C = THREE.ShaderChunk, src = C.lights_lambert_vertex, a = src.indexOf('#if NUM_SPOT_LIGHTS > 0'), b = src.indexOf('#if NUM_DIR_LIGHTS > 0');
+    const spot = a >= 0 && b > a ? src.slice(a, b) : '';
+    if (spot.split('vLightFront +=').length === 2 && spot.split('vLightBack +=').length === 2) C.lights_lambert_vertex = src.slice(0, a) + spot.replace('vLightFront +=', 'vIndirectFront +=').replace('vLightBack +=', 'vIndirectBack +=') + src.slice(b);
+    else console.warn('render: three.js Lambert chunk not as expected, the shadows cut the headlights');
+  }
+
   /* ---------------- car body definitions (x fwd, y up, z right) ---------------- */
   // [x, halfW, yBottom, yBelt, topHalfW, yTop, crown, kindToNext]
   const BODIES = {
@@ -4775,7 +4788,7 @@ const Render = (function () {
     const T = curTrack; if (lampK() <= 0 || !T || !world) return;
     if (!lampTex) lampTex = radialTex([[0, 1], [0.18, 0.86], [0.42, 0.46], [0.68, 0.16], [1, 0]]);
     const Z = world.lampZones, inZ = (s) => Z.some(z => s - T.startS > z[0] && s - T.startS < z[1]), own = [], spots = [];
-    const SL = EXT.vecer ? EXT.vecer.stands(world, T) : { glow: [], pool: [], mast: [] }, byStand = (i) => SL.pool.some(q => Math.hypot(q[1] - T.px[i], q[2] - T.pz[i]) < 16);   // (the stands' roof lamps, js/render-vecer.js: no pole between a stand and the road)
+    const SL = world.cestneLuci || (EXT.vecer ? EXT.vecer.stands(world, T) : { glow: [], pool: [], mast: [] }), byStand = (i) => SL.pool.some(q => Math.hypot(q[1] - T.px[i], q[2] - T.pz[i]) < 16);   // (the stands' roof lamps, js/render-vecer.js: no pole between a stand and the road; world.cestneLuci: a road's own street lamps, js/world-rastro.js)
     if (Z) for (const p of world.props || []) if (p.kind === 'mlamp' && inZ((p.i >= 0 ? p.i : T.nearestIdx(p.x, p.z)) * T.ds)) own.push(p);
     for (let k = 0, n = Math.floor(T.len / 30); k < n; k++) { const s = k * 30 + 10; if (Z && (!inZ(s) || own.some(p => Math.hypot(p.x - T.px[T.idx(s)], p.z - T.pz[T.idx(s)]) < 18))) continue; if (SL.pool.length && byStand(T.idx(s))) continue; spots.push(k); }
     const FM = world.floodMasts || null, FL = world.floodLook || {}, np = FM ? 0 : spots.length;   // (a circuit's own masts, OSM: the lamps on them, none of the game's poles)
@@ -4828,7 +4841,7 @@ const Render = (function () {
   function floodLook() {
     if (!flood) return;
     const L = lit() ? EXT.vecer.look(todK, curTrack.def, tierNow) : { k: lampK(), bare: false, glow: 1, refl: 1 }, C = flood.halo.geometry.attributes.pcolor;
-    flood.pools.material.opacity = Math.min(0.9, 0.56 * L.k * ((world && world.floodLook && world.floodLook.k) || 1)); flood.poles.visible = flood.heads.visible = flood.halo.visible = !L.bare; flood.refl = L.bare ? 0 : L.refl;   // (refl: the wet road's reflections of the lamps, updateCars)
+    flood.op = flood.pools.material.opacity = Math.min(0.9, 0.56 * L.k * ((world && world.floodLook && world.floodLook.k) || 1)); flood.poles.visible = flood.heads.visible = flood.halo.visible = !L.bare; flood.refl = L.bare ? 0 : L.refl;   // (refl: the wet road's reflections of the lamps, updateCars)
     if (flood.hk !== L.glow) { flood.hk = L.glow; for (let j = 0; j < flood.ha.length; j++) C.array[j * 4 + 3] = flood.ha[j] * L.glow; C.needsUpdate = true; }   // (the glows: a real track's a little fainter in the evening)
   }
   // the open roads' signs at dusk and at night: their faces shine in the headlights (World's roadside: the static mesh, Render's knockable ones)
@@ -5705,12 +5718,16 @@ const Render = (function () {
   // past it (no flicker). A shot (no far meshes in it: a TV lens brings a far car close) only when it asks for the rule (shot.crowd: the
   // jets' shot over the grid before the start, game.js), then every rival in front of the camera counts
   const CROWD_N = 22, CROWD_K = 10, CROWD_R = 30, _crowd = [], _crD = new THREE.Vector3();
+  // (a field of 22 or fewer too, but only in the jets' shot and only on these tracks: how many of the nearest stay in full. Sepang's 22 cars
+  // and its main stand in one view: 331 draw calls of the 300, with this and the joining 281)
+  const CROWD_SHOT = { sepang: 10 };
   let crowd2 = Infinity;
   function crowdCut() {
-    crowd2 = Infinity; if (!curRace || !curRace.cars || curRace.cars.length <= CROWD_N || lastMode === 'tv' || (cam.shot && !cam.shot.crowd)) return;   // (the race's own cars: the safety car's view does not count)
+    crowd2 = Infinity; const KS = (cam.shot && curTrack && CROWD_SHOT[curTrack.def.id]) || Infinity;
+    if (!curRace || !curRace.cars || curRace.cars.length <= Math.min(CROWD_N, KS) || lastMode === 'tv' || (cam.shot && !cam.shot.crowd)) return;   // (the race's own cars: the safety car's view does not count)
     const cp = camera.position, R = (cam.vd || 40) + 35, R2 = cam.shot ? Infinity : R * R; _crowd.length = 0; camera.getWorldDirection(_crD);
     for (const v of views) { const c = v.car; if (c.isPlayer || !v.far || !v.far.ok || v.cull) continue; const dx = c.x - cp.x, dy = (c.y || 0) - cp.y, dz = c.z - cp.z, d = dx * dx + dy * dy + dz * dz; if (d <= R2 && dx * _crD.x + dy * _crD.y + dz * _crD.z > 0) _crowd.push(d); }
-    const K = dbg.crowdK != null ? dbg.crowdK : CROWD_K;   // (dbg.crowdK: the tests, the rule measured off and on)
+    const K = dbg.crowdK != null ? dbg.crowdK : curRace.cars.length > CROWD_N ? CROWD_K : KS;   // (dbg.crowdK: the tests, the rule measured off and on)
     if (_crowd.length <= K) return;
     _crowd.sort((a, b) => a - b); crowd2 = Math.max(_crowd[K - 1], CROWD_R * CROWD_R / 0.81);
   }
@@ -8210,8 +8227,10 @@ const Render = (function () {
     }
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
     glows.end();
+    const FW = flood && world && world.floodLook && world.floodLook.wet;   // (a world's own look of its lamps on a wet road: [the pools', their reflections' share of their strength]; dry and without it as ever)
+    if (FW) flood.pools.material.opacity = flood.op * (1 - (1 - FW[0]) * wk);
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
-      const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl;
+      const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl * (FW ? FW[1] : 1);
       for (let k = 0; k < F.length; k += 3) { const dx = F[k] - cx, dz = F[k + 2] - cz; if (dx * dx + dz * dz < 160 * 160) streaks.add(F[k], F[k + 1], F[k + 2], 1.0, 0.8, 0.52, a, 1.8, 12, k * 0.13); }
     }
     streaks.end(); if (streaks.n) { const U = streaks.mat.uniforms; U.uT.value = time % 1000; U.uFog.value.set(scene.fog.near, scene.fog.far); U.uRip.value = wk > 0 ? 1 : 0; }   // (dry: only the pits' sheen, no ripples)

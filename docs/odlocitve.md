@@ -631,6 +631,8 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-48 Aguascalientes, tlak** (24. 12. 2026, `aguascalientes-tlak` = B): postopno zoženje.
 - **O-23-49 Aguascalientes, črta** (24. 12. 2026, `aguascalientes-crta` = B): gladka krivulja.
 - **O-23-50 Grbine na travi** (24. 12. 2026, `trava-grbine` = B; PR #2027): nizke grbine.
+- **Isalo, podaljšek na 4,75 km** (zapisano 24. 12. 2026; podlaga je odločitev uporabnika 9. 12. 2026: proge, krajše od 1:30, na približno 1:30, opis #1682): dirkalni del 2,50 → 4,75 km, zlata 50 → 85 s. Posledica: rekordi in duh imajo nov ključ `isalo2`, zato stari rekord Isala ne šteje več, prav tako ne do 30 zvezdic starih dogodkov kariere s to progo.
+- **O-23-51 Livorno, ograja ob hribu** (24. 12. 2026, uporabnik, `livorno-ograja`: »Tam kjer je hrib ni treba da je ograja saj avto zapelje v hrib«): kjer je hrib tik za robom, ni ograje in avto zapelje v hrib, brez sunka in škode; tudi pri 4678–4692 m desno, kjer je prej ostal kos ograje. Gledalci tam stojijo za mehko mejo hriba.
 
 ## Odločitve 24. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
 

@@ -4048,7 +4048,7 @@ const World = (function () {
     if (T.def.noTufts) return;   // (a track whose sources show no such clumps: Spa)
     if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
     const mat = tuftWindMat(o.dyn.wind || (o.dyn.wind = { value: 0 }));
-    const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH;
+    const vc = T.def.id === 'sepang' ? 320 : 160, tu = new IChunks(tuftGeo(false), mat, vc), fl = new IChunks(tuftGeo(true), mat, vc), q = {}, gH = o.groundH;   // (Sepang: bigger chunks, fewer draw calls with its 22 cars in view)
     // the lawn's colour under a clump: the ground mesh's vertex colour there (the default builder's grid) or the corridor builder's, times the grass picture's
     let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
     const avg = texAvg(gm && gm.map), mc = gm ? gm.color : { r: 1, g: 1, b: 1 }, G = o.gGrid, gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, TL = o.lawn || LAWN[THEME] || [1, 1, 1];   // (a corridor builder's ground is a group: its lawn TL)
