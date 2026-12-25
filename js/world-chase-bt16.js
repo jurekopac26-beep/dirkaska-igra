@@ -33,14 +33,21 @@
      grmičevje v puščavi (po rabi tal)«. Behind the fences the plain was a smooth colour from the camera behind the car. So on it (the
      land cover's class 0, never the lawns 1 nor the paved 3) the low grey scrub in loose groups, darker gravel lying in low patches, and
      on the drifts of sand (class 2) paler patches of the sand and fewer, smaller scrub. */
+  // a low twiggy shrub: a group of n small tufts leaning on one another, each its own shade (one wide cone read as a pyramid from the camera above)
+  const grm = (S, x, y, z, w, h, col, R, n) => {
+    for (let k = 0; k < n; k++) {
+      const a = k * 2.4 + R(), r = w * Math.sqrt(k / n) * (0.75 + R() * 0.3), v = 1.12 + R() * 0.34, c = [col[0] * v, col[1] * v, col[2] * v];
+      tuft(S.g(x, z), x + Math.cos(a) * r, y, z + Math.sin(a) * r, w * (0.27 + R() * 0.17), 0.08 + h * (0.4 + R() * 0.3), c, R, 5);
+    }
+  };
   LOOK.lusail = { seed: 16201, fade: 1, st: ['grmicevje', 'prod', 'pesek'],
     edge: { ok: (c) => c === 0 ? 0.5 : c === 2 ? 0.3 : 0, n: [1, 2],
-      put: (S, x, y, z, h, R) => { cushion(S.g(x, z), x, y, z, 0.3 + h * 0.25, 0.16 + h * 0.14, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R); S.st.grmicevje++; } },
+      put: (S, x, y, z, h, R) => { grm(S, x, y, z, 0.3 + h * 0.25, 0.2 + h * 0.14, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R, 4); S.st.grmicevje++; } },
     mid: { ok: (c) => c === 0 ? 0.6 : c === 2 ? 0.4 : 0, n: [2, 3], litter: 0.45, lit: 'pebble', lr: [1.0, 2.2], ln: 'prod',
-      put: (S, x, y, z, h, R) => { cushion(S.g(x, z), x, y, z, 0.5 + h * 0.5, 0.26 + h * 0.24, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R); S.st.grmicevje++; } },
+      put: (S, x, y, z, h, R) => { grm(S, x, y, z, 0.42 + h * 0.4, 0.26 + h * 0.2, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R, 5); S.st.grmicevje++; } },
     far: { ok: (c) => c === 0 ? 0.42 : c === 2 ? 0.3 : 0, n: [2, 3], litter: 0.4, lit: 'sand', lr: [1.6, 3.0], ln: 'pesek',
-      put: (S, x, y, z, h, R) => { cushion(S.g(x, z), x, y, z, 0.7 + h * 0.6, 0.3 + h * 0.3, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R); S.st.grmicevje++; } },
-    col: { scrub: [0.56, 0.56, 0.47], scrub2: [0.49, 0.5, 0.4], pebble: [0.6, 0.57, 0.52], sand: [0.88, 0.8, 0.64] } };
+      put: (S, x, y, z, h, R) => { grm(S, x, y, z, 0.6 + h * 0.5, 0.3 + h * 0.25, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R, 5); S.st.grmicevje++; } },
+    col: { scrub: [0.56, 0.56, 0.47], scrub2: [0.49, 0.5, 0.4], pebble: [0.66, 0.61, 0.52], sand: [0.82, 0.74, 0.58] } };
 
   /* Pikes Peak's land cover for the bands, from the builder's own ground (its treeline, its slope, the snow's height) */
   World.ext.goreRob.pkLC = (gH, slope, treeline) => (x, z) => {

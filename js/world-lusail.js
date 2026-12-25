@@ -50,8 +50,8 @@
       if (!far) ico(g, 0, top - 0.01, 0, 0.05, 0.6, [0.4, 0.33, 0.22], R, 0.2);   // (the crown's heart, the old leaf bases)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.05, 0.55, far ? 3 : 5, [0.42, 0.36, 0.29], null, 0.04);   // (up into the crown, whose underside is at ~0.43)
-      ico(g, 0, 0.62, 0, 0.46, 0.42, [0.37, 0.42, 0.24], R, far ? 0.14 : 0.24);
-      if (!far) { nrLump(g, 0.26, 0.64, 0.12, 0.26, 0.5, [0.4, 0.45, 0.26], R, 0.2); nrLump(g, -0.22, 0.66, -0.16, 0.24, 0.5, [0.34, 0.39, 0.22], R, 0.2); }
+      ico(g, 0, 0.62, 0, far ? 0.46 : 0.36, far ? 0.42 : 0.5, [0.37, 0.42, 0.24], R, far ? 0.14 : 0.2);
+      if (!far) for (let k = 0; k < 6; k++) { const a = k * 1.05 + R() * 0.5, r = 0.24 + R() * 0.08, c = [[0.4, 0.45, 0.26], [0.34, 0.39, 0.22], [0.43, 0.47, 0.29]][k % 3]; nrLump(g, Math.cos(a) * r, 0.6 + R() * 0.1, Math.sin(a) * r, 0.17 + R() * 0.06, 0.6, c, R, 0.22); }   // (the crown in clumps, not one slab)
     } else if (kind === 2) {
       ico(g, 0, 0.42, 0, 0.5, 0.82, [0.2, 0.34, 0.15], R, 0.26);
       if (!far) { nrLump(g, 0.22, 0.62, 0.14, 0.24, 0.7, [0.76, 0.18, 0.46], R, 0.3); nrLump(g, -0.18, 0.56, -0.2, 0.2, 0.7, [0.86, 0.36, 0.56], R, 0.3); }   // (bougainvillea and oleander in flower)
@@ -88,7 +88,8 @@
   const LU_GLSL = [
     'varying vec2 vLuW; varying float vLuD; uniform vec3 uLuAvg;',
     'float luHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
-    'float luNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(luHash(i), luHash(i + vec2(1.0, 0.0)), u.x), mix(luHash(i + vec2(0.0, 1.0)), luHash(i + vec2(1.0, 1.0)), u.x), u.y); }'].join('\n');
+    'float luNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(luHash(i), luHash(i + vec2(1.0, 0.0)), u.x), mix(luHash(i + vec2(0.0, 1.0)), luHash(i + vec2(1.0, 1.0)), u.x), u.y); }',
+    'float luStone(vec2 p) { vec2 i = floor(p), c = 0.25 + 0.5 * vec2(luHash(i + 17.0), luHash(i + 43.0)); float r = 0.24 * luHash(i + 71.0) - 0.04; return r > 0.0 ? smoothstep(r, r * 0.55, length(fract(p) - c)) : 0.0; }'].join('\n');
   function luGround(m) {
     const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22];
     m.userData.grassLook = true;
@@ -100,14 +101,20 @@
         {
           vec3 base = vColor * uLuAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gg = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(35.0, 110.0, vLuD);
-          float n1 = luNoise(vLuW * 0.021) * 0.6 + luNoise(vLuW * 0.067 + 7.1) * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luNoise(vLuW * 2.9 + 1.3);
+          float n1 = luNoise(vLuW * 0.021) * 0.6 + luNoise(vLuW * 0.067 + 7.1) * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9), n4 = luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3);
           vec3 gc = diffuseColor.rgb;
           gc *= mix(1.0, 0.87 + 0.26 * n1, gg);
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.78) * vec3(1.02, 0.98, 0.9), gg * 0.5);
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uLuAvg, vec3(0.3, 0.59, 0.11));
-          float peb = smoothstep(0.74, 0.92, n3) * -0.13 + smoothstep(0.26, 0.08, n3) * 0.07;   // (pebbles: darker flint, paler limestone)
+          float peb = -0.16 * n3 + 0.1 * n4;   // (pebbles: darker flint, paler limestone)
           vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12);
-          diffuseColor.rgb = mix(sc, gc, gg);
+          // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
+          // either runs into the desert): one even colour, only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
+          float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;
+          float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
+          vec3 tc = vec3(0.175, 0.382, 0.176) * (0.97 + 0.06 * n1) * (1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near);
+          tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.36, 0.72, sf + (sn - 0.5) * 0.75) * 0.92);
+          diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
         }`);
     };
     m.customProgramCacheKey = () => 'luGround';
@@ -338,6 +345,7 @@
   // trees, the horizon; before the crowds and the builder's trees, which keep clear of them. The glass of all of them one draw
   function luExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
+    out.wearBare = () => true;   // (js/world.js, roadWear: no patches nor sealed cracks on the asphalt of 2023, only the racing line's rubber)
     luRoads(o, st);
     luPaddock(o, st, fac);
     const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
@@ -365,9 +373,22 @@
     return st;
   }
 
+  // the artificial grass between the asphalt and the fence (LK.verge: the verge's vertex colours): laid there against the blowing sand, which
+  // gathers on its outer edge, a strip of ~0.4-2.6 m by the fence, wider and narrower along the track
+  const LU_TURF = [0.5, 0.78, 0.8], luWave = (s, side) => 0.5 + 0.22 * Math.sin(s * 0.061 + side) + 0.17 * Math.sin(s * 0.173 + 2.1 * side) + 0.11 * Math.sin(s * 0.41 + 4 * side);
+  function luVerge(cols, pr, nb, i, side) {
+    const T = API.T, bar = side > 0 ? T.br[i] : T.bl[i], g = cols[cols.length - 1], w = 0.4 + 2.2 * luWave(i * T.ds, side);
+    for (let k = 1; k <= nb + 1; k++) {
+      const t = k > nb ? 0.85 : Math.min(1, Math.max(0, (pr[k][0] - (bar - w)) / w)) * 0.8; if (!t) continue;
+      cols[k] = cols[k].map((v, q) => lerp(v, g[q], t));
+    }
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
-      pitBox: [-290, 100, 1], mow: 0.25,   // (the pit building on the right of the main straight; the green verges by the track artificial, no mowing stripes to speak of; no farms in the desert)
+      pitBox: [-290, 100, 1], vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight; the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
+      garDoors: true, fence: { sides: [-1, 1], col: [0.55, 0.57, 0.6], top: 4.2, post: [0.6, 0.61, 0.64] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link galvanised grey, not white)
+      wear: [-1e9, 1e9, 0], roTaper: [14, 10],   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
       flags: { stand: [{ qa: 0.8, tm: 0.2 }, { qa: 0.7, tm: 0.2, rb: 0.1 }], ga: { qa: 0.75, tm: 0.25 }, camp: { qa: 0.85, tm: 0.15 }, pole: 'qa', podium: 'qa' },
       vid: [], poles: [-280, 115, -1], runoff: ['LUSAIL', 'QATAR', 'DOHA'], gbEase: 12, kerbMin: 8, straight: [-560, -320, -1],

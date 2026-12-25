@@ -291,6 +291,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'lusail', name: 'Lusail, Katar', theme: 'lusail', laps: 2, halfWidth: 5.7,   // (OSM's paved area of the track, area:highway=raceway, every 25 m: median 11.4 m)
     desc: %(desc)s,
     en: { name: 'Lusail, Qatar', desc: %(desc_en)s },
+    noTufts: true,   // no clumps of grass along the verge: the green beside the track is artificial turf
     start: [0, 0], runoff: 1.3, inner: 5, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true, offSurface: 'gravel',
     elev: LU_H.map((h, i) => [i / LU_H.length, h / 10]),
     // the commentator's own lines for a one-lap race (Comm; more laps keep the common intro and go)

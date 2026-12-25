@@ -1160,6 +1160,10 @@
         for (const e of [-4.9, 4.9]) B(sAt(q + 5 + e), f0 + 4.5, -2.5, 0.25, 6.5, 9, WH);           // side walls
         B(s, f0 + 4.5, 4, 10.02, 0.4, 9.2, WH, WT);                                                 // ceiling
         if (open) { B(s, f0 + 4.6, -0.3, dk, 4.2, 8.6, DK); B(s, f0 - 0.02, 3.4, 9.4, 0.5, 0.08, tc || TC[(k / 3 | 0) % 6]); }   // open: dark inside, the team's band
+        else if (LK.garDoors) {   // (Lusail: two doors to the bay, a pillar between them, a lintel over them, the slats' joints across them)
+          for (const e of [-2.45, 2.45]) { const se = sAt(q + 5 + e); B(se, f0 + 0.14, 0, 4.3, 3.4, 0.1, [0.4, 0.46, 0.55]); for (let y = 0.55; y < 3.2; y += 0.55) B(se, f0 + 0.08, y, 4.3, 0.04, 0.03, [0.28, 0.32, 0.38]); }
+          B(s, f0 + 0.02, 0, 0.6, 3.6, 0.2, WH); B(s, f0 + 0.02, 3.3, 9.7, 0.7, 0.2, WH);
+        }
         else B(s, f0 + 0.1, 0, 9.4, 3.6, 0.1, SH);                                                 // a shutter
         B(s, f0 + 5.2, 4.4, 10.02, 3.4, 7.8, GLS, WH); glass(s, f0 + 1.28, 5, 4.4, 7.8);           // the glazed floor, set back
         B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, [0.84, 0.85, 0.87]);                             // the roof, overhanging the apron
