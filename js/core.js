@@ -5181,7 +5181,7 @@ const Core = (function () {
     if (!a.net) kTake(a, Px, Pz, rax, raz, ma, Ia, K, b, ka, fpa);
     if (!b.net) kTake(b, -Px, -Pz, rbx, rbz, mb, Ib, K, a, kb, fpb);
     if (S) { if (a.net) TRKI_SPLET.udarec(S, Px, Pz, rax, raz, vn, ka); else TRKI_SPLET.udarec(S, -Px, -Pz, rbx, rbz, vn, kb); }   // (kNet: the friend's car's share, to its phone)
-    const imp = carKnockFx(a, b, vn, J, rna, rnb, Ia, Ib, false, px, pz), fx = Math.max(vn, Math.abs(vt) * 0.5 * sstep(20, 200, J));   // (two flanks grinding past each other throw sparks too, pressed hard enough)
+    const imp = carKnockFx(a, b, vn, J, rna, rnb, Ia, Ib, false, px, pz, false, ma, mb), fx = Math.max(vn, Math.abs(vt) * 0.5 * sstep(20, 200, J));   // (two flanks grinding past each other throw sparks too, pressed hard enough)
     fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
     return imp;
   }
@@ -5201,7 +5201,7 @@ const Core = (function () {
     if (!c || !o || !KC || c.inPit || !krOn(c)) return false;
     const f = c.isPlayer && !o.isPlayer ? KC.pm : 1, m = (c.m.mass + (c.fuelKg || 0)) * f, I = c.I * m / c.m.mass;
     kTake(c, u.Px, u.Pz, u.rx, u.rz, m, I, KC, o, u.kMin > 0 ? u.kMin : undefined); TRKI_SPLET.vzet(c, o);
-    carKnockFx(c, o, u.vn, 0, 0, 0, I, I, false, c.x + u.rx, c.z + u.rz);
+    carKnockFx(c, o, u.vn, 0, 0, 0, I, I, false, c.x + u.rx, c.z + u.rz, false, m, (o.m.mass + (o.fuelKg || 0)) * (o.isPlayer && !c.isPlayer ? KC.pm : 1));
     return true;
   }
   // a car's share of a knock (kCollide): the push P at r from its middle, its weight m and turning mass I. The new physics: its speed and yaw rate
@@ -5330,19 +5330,25 @@ const Core = (function () {
   }
   // a knock's consequences (carCollide, kCollide): imp the closing speed, J the push, rna / rnb its levers on a and b, Ia / Ib their turning masses,
   // nv the new physics, (bpx, bpz) the contact, old: the old knock (Stara, and the pit lane in every version). Returns imp
-  function carKnockFx(a, b, imp, J, rna, rnb, Ia, Ib, nv, bpx, bpz, old) {
+  // ma, mb (Realistična, both in its rule): the two's weights in the knock. Each car's damage, and its chance to roll over, by its own change of
+  // speed (sh: its share of the closing speed against two cars of the same weight, 2 x the other's weight / both: 1 for two alike), a vehicle's
+  // trailers with it (tlMass): a lorry hit by a small car barely marked, the small car more. Two alike, and the other versions, as before
+  const tlMass = (c) => (c.tl && c.tl.m ? c.tl.m.mass + (c.tl.next ? c.tl.next.m.mass : 0) : 0);
+  function carKnockFx(a, b, imp, J, rna, rnb, Ia, Ib, nv, bpx, bpz, old, ma, mb) {
+    let sa = 1, sb = 1;
+    if (ma > 0 && mb > 0 && krOn(a) && krOn(b)) { const Ma = ma + tlMass(a), Mb = mb + tlMass(b); sa = 2 * Mb / (Ma + Mb); sb = 2 * Ma / (Ma + Mb); }
     if (XR.bump && old && imp > 4) for (const [c, rn, sg] of [[a, rna, 1], [b, rnb, -1]]) { if (c.net || c.rl) continue;   // (Razbijanje · nov način: the knock turns it, its grip goes for a moment; with the old knock only: the versions' knock does that itself, kTake)
       if (!nv) c.w += sg * rn * J / (c === a ? Ia : Ib) * 0.9;   // (nova: turned in full above)
       const dx = bpx - c.x, dz = bpz - c.z, lx = dx * Math.cos(c.h) + dz * Math.sin(c.h), behind = lx < 0 ? Math.min(1, -lx / (c.m.len * 0.5)) : 0;
       c.xgl = Math.min(0.9, Math.max(c.xgl || 0, clamp((imp - 4) / 10, 0, 0.55) + 0.35 * behind)); }
     a.hitCar = Math.max(a.hitCar, imp); b.hitCar = Math.max(b.hitCar, imp); grudgeHit(a, b, imp, bpx, bpz);
-    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016, dx * ch + dz * sh, -dx * sh + dz * ch); puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
+    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016 * (c === a ? sa : sb), dx * ch + dz * sh, -dx * sh + dz * ch); puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
     fxSrc(a, b, imp); fxSrc(b, a, imp); a.fxCar = Math.max(a.fxCar || 0, imp); b.fxCar = Math.max(b.fxCar || 0, imp);
     if (KC && !KC.fx) a.fxQ = b.fxQ = 1;   // (Trki med avti: Iskre izklop: the renderer throws no sparks and no dust for it; the scrape marks stay)
     a.contactX = b.contactX = bpx; a.contactZ = b.contactZ = bpz;
     if (XR.roll && imp > 9 && !a.net && !b.net) for (const c of [a, b]) {   // (Razbijanje · nov način: a knock on its side rolls it over, away from the knock)
       const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
-      if (Math.abs(lz) > c.m.wid * 0.3 && Math.abs(lx) < c.m.len * 0.4) xRollStart(c, -Math.sign(lz), imp); }
+      if (Math.abs(lz) > c.m.wid * 0.3 && Math.abs(lx) < c.m.len * 0.4) xRollStart(c, -Math.sign(lz), imp * (c === a ? sa : sb)); }
     return imp;
   }
 

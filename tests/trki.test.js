@@ -248,6 +248,19 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       `${SP.filter(x => x.r.hits > 0).length} of ${SP.length} scenes with a knock, ${SP.reduce((a, x) => a + x.r.hits, 0)} knocks; the largest change of the energy in a knock ${se.r.dE.toExponential(1)} J (${se.name}); momentum off by at most ${sp.r.dp.toExponential(1)} kg m/s (${sp.name})`);
   }
 
+  // -- the damage by the weights (trki M4): each car takes the share of the blow its own speed changes by, 2 m' / (m + m') (carKnockFx): what wrecks a
+  // small car hardly marks a lorry; the two shares together are those of two equal cars. The versions before: the same blow for both, whatever they weigh
+  {
+    const first = (tx, ia, ib) => test(tx, () => { const { A, B } = pairOf(ia, ib, 'RR'), got = new Map(), log = C.HITS.log, all = (c) => mOf(c) + (c.tl ? c.tl.m.mass : 0);
+      SX.head(A, B, 60 / 3.6, 0); C.HITS.log = (c, amt) => got.set(c, (got.get(c) || 0) + amt);
+      try { for (let i = 1; i <= Math.round(1 / DT) && !got.size; i++) { HC.step(A, idle()); HC.step(B, idle()); C.carCollide(A, B); } } finally { C.HITS.log = log; }
+      return { a: got.get(A) || 0, b: got.get(B) || 0, q: all(B) / all(A) }; });
+    const P = [['rally', 'rally'], ['rally', 'titan'], ['titan', 'rally'], ['miska', 'kamen'], ['rally', 'cisterna']].map(([ia, ib]) => ({ n: `${ia}/${ib}`, r: first(REAL, ia, ib), s: first(SIM, ia, ib) }));
+    ok('Realistična, the damage by the weights: head on at 2 x 60 km/h (BURJA R7 with itself, TITAN and the tanker with its semi-trailer, MIŠKA with KAMEN) each car takes the share of the blow the other\'s weight gives it (their ratio that of the weights, to 1e-9) and the two together what two equal cars do; in Simulacija both take the same',
+      P.every(p => p.s.a > 0 && p.s.a === p.s.b && Math.abs(p.r.a / p.r.b / p.r.q - 1) <= 1e-9 && Math.abs((p.r.a + p.r.b) / (p.s.a + p.s.b) - 1) <= 1e-9) && P[3].r.a > 8 * P[3].r.b,
+      P.map(p => `${p.n} ${f(p.r.a, 3)} : ${f(p.r.b, 3)} (Simulacija ${f(p.s.a, 3)} : ${f(p.s.b, 3)})`).join('; '));
+  }
+
   // -- the safety car (c.sc) never loses its grip to a knock (kGripR, as kTake: no marshals and no reverse for it, the race would wait behind it):
   // the T-bone at the rear part at 120 km/h, which spins any other car, into a standing car with the mark and, beside it, without
   {
