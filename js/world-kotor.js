@@ -31,12 +31,22 @@
   // limestone grit by the road; shoulder: the same grit along the asphalt (its picture is brown, the colour takes that out)
   LK.shrub = [0.37, 0.405, 0.305]; LK.bank = [0.5, 0.49, 0.42]; LK.verge = [0.58, 0.565, 0.515, 0.62]; LK.shoulder = [0.62, 0.74, 0.93];
   // The woods: the oriental hornbeam and the downy oak (Rusco-Carpinetum orientalis, the coastal mountains' wood above ~350 m, where the
-  // evergreen oak ends), no Aleppo pines: low round crowns of a summer green in place of the pines and of the holm oak's near black
-  LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4) => {
-    if (sp === 0 || sp === 3) { const T = API.T, n = API.vrNear(x, z); if (n.dd < 12) { const m = T.query(x, z).s - T.startS; if (m > 10 && m < 115) return null; } }   // (no crown over the service vans parked past the start, js/world-kotor-dan.js)
-    if (sp === 0) { hgt *= 0.66; wid *= 0.92; sp = 3; } else if (sp !== 3) return [sp, hgt, wid, col];
-    const q = 0.88 + 0.24 * r3, y = 0.12 * r2;   // (each tree its own shade: the hornbeam greener, the oak greyer and yellower)
-    return [sp, hgt, wid, [(2.1 + y * 2.5) * q, (1.95 + y) * q, (1.45 + 0.35 * r4) * q]];
+  // evergreen oak ends), no Aleppo pines: low round crowns of a summer green on a short grey trunk in place of the pines and the holm oaks
+  // (the shared holm oak's lumps, as many triangles; one kind drawn where there were two)
+  LK.treeGeo = () => {
+    const g = new API.GB(), R = API.rng(4148), rs = API.ROCK_SMOOTH;
+    API.cyl(g, 0, 0, 0, 0.045, 0.34, 5, [0.44, 0.42, 0.38], null, 0.035);
+    API.ROCK_SMOOTH = true;
+    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary([0.29, 0.4, 0.175], R, 0.1), R, 0.3);
+    API.ROCK_SMOOTH = rs;
+    const geo = g.geometry(); geo.computeBoundingSphere(); return [geo];
+  };
+  LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    if (sp !== 0 && sp !== 3) return [sp, hgt, wid, col];   // (the bushes and the grass tussocks as they are)
+    const n = API.vrNear(x, z); if (n.dd < 12) { const T = API.T, m = T.query(x, z).s - T.startS; if (m > 10 && m < 115) return null; }   // (no crown over the service vans parked past the start, js/world-kotor-dan.js)
+    if (sp === 0) { hgt *= 0.66; wid *= 0.92; }
+    const q = 0.88 + 0.24 * r3, y = 0.12 * r2;   // (each tree its own shade: the hornbeam greener, the oak yellower)
+    return [own, hgt, wid, [(1 + y * 1.2) * q, (1 + y * 0.5) * q, (0.92 + 0.25 * r4) * q]];
   };
   // no crag of the slope on the car park, on the viewpoints' plots nor where the rescue van and the tow truck wait halfway
   // (js/world-kotor-dan.js; one stood through them)
