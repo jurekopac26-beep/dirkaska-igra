@@ -25,7 +25,7 @@ BD = (round(BR[0] - S0), round(BR[1] - S0))   # ... in metres after the start li
 WIDTHS = [  # [from, to, half width]
     (-S0, 1945, 5.2),        # the trunk road south of the town through the dry woodland (2 lanes, wide verges)
     (1945, BD[0] - 30, 5.0), # past the border post and down towards the gorge
-    (BD[0] - 30, BD[1] + 30, 4.4),   # the old bridge (one lane each way, the deck between the parapets)
+    (BD[0] - 30, BD[1] + 30, 4.5),   # the old bridge (one lane each way, the deck between the parapets)
     (BD[1] + 30, S1 - S0, 5.0),      # the trunk road on the far bank
 ]
 def widths():
@@ -96,6 +96,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LV_H.map((h, i) => [i / (LV_H.length - 1), h / 10]),
     widths: %(widths)s,
+    // the bridge's railing stays where the steel model has it (7.8 m from the middle) though the asphalt there is 9 m wide
+    wide: [[2866, 3104, -1, -0.1, 24], [2866, 3104, 1, -0.1, 24]],
     // the old bridge over the gorge, metres after the start line (Core: fenceRuns leaves the run of the barrier out there; the bridge's own railing is the world's)
     bridges: %(br)s,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)

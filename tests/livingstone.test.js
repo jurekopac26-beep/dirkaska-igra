@@ -27,7 +27,7 @@ check('track: 4.0-4.8 km of race in the real scale, gently rolling (the heights 
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('livingstone'));
 {
   const ws = (def.widths || []).map(w => w[1]), br = def.bridges || [];
-  check('road: the trunk road 8.8-10.4 m wide, the bridge the narrowest', ws.length > 0 && ws.every(w => w >= 4.4 && w <= 5.2) && Math.min(...ws) === 4.4, ws.join(' '));
+  check('road: the trunk road 9.0-10.4 m wide, the bridge the narrowest', ws.length > 0 && ws.every(w => w >= 4.5 && w <= 5.2) && Math.min(...ws) === 4.5, ws.join(' '));
   check('road: one bridge over the gorge, ~150-250 m long, in the race\'s second half', br.length === 1 && br[0][1] - br[0][0] > 150 && br[0][1] - br[0][0] < 250 &&
     br[0][0] / T.raceLen > 0.5 && br[0][1] / T.raceLen < 0.8, JSON.stringify(br));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);

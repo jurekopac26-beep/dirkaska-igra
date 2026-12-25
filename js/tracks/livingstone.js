@@ -27,7 +27,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [106.2, 58.4], finish: [-1760.2, 1537.0], cps: [[445.3, 813.0], [463.0, 1679.8], [-253.4, 2075.2], [-973.1, 1783.3]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LV_H.map((h, i) => [i / (LV_H.length - 1), h / 10]),
-    widths: [[-120.0, 5.2], [1933, 5.2], [1957, 5.0], [2842, 5.0], [2866, 4.4], [3104, 4.4], [3128, 5.0], [4374.6, 5.0]],
+    widths: [[-120.0, 5.2], [1933, 5.2], [1957, 5.0], [2842, 5.0], [2866, 4.5], [3104, 4.5], [3128, 5.0], [4374.6, 5.0]],
+    // the bridge's railing stays where the steel model has it (7.8 m from the middle) though the asphalt there is 9 m wide
+    wide: [[2866, 3104, -1, -0.1, 24], [2866, 3104, 1, -0.1, 24]],
     // the old bridge over the gorge, metres after the start line (Core: fenceRuns leaves the run of the barrier out there; the bridge's own railing is the world's)
     bridges: [[2884.3, 3086.1]],
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
