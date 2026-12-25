@@ -273,6 +273,7 @@ class Ground:
 def grids(C, G, X, Z, D, base, keep=None):   # keep: the rows' spans of an earlier dem (tools/proga/tla.py: lc, col fit them)
     M = 460; cell = 32; x0 = math.floor((X.min() - M) / cell) * cell; z0 = math.floor((Z.min() - M) / cell) * cell
     nx = int(math.ceil((X.max() + M - x0) / cell)) + 1; nz = int(math.ceil((Z.max() + M - z0) / cell)) + 1
+    if C.get('mreza'): x0, z0, nx, nz = C['mreza']   # (def mreza: the grid given, [x0, z0, nx, nz]: a track made longer keeps the nodes of its old terrain; Bâlea)
     gx = x0 + np.arange(nx) * cell; gz = z0 + np.arange(nz) * cell; GX, GZ = np.meshgrid(gx, gz)
     la, lo = G.to_ll(GX, GZ); H = D.sample(la, lo)
     f = 8; tnx = int(math.ceil((nx - 1) / f)) + 1; tnz = int(math.ceil((nz - 1) / f)) + 1
@@ -537,7 +538,9 @@ def main():
     i0 = int(np.argmin(np.hypot(x - S0[0], z - S0[1]))); i1 = int(np.argmin(np.hypot(x - F0[0], z - F0[1])))
     # the game's origin: the start line
     ox, oz = x[i0], z[i0]; la_s, lo_s = G0.to_ll(ox, oz); G = Geo(float(la_s), float(lo_s))
-    x, z = x - ox, z - oz
+    if C.get('drzi_izhodisce'):   # (def drzi_izhodisce: a track made longer, its x, z origin stays at `izhodisce`, the scenery with it; Bâlea)
+        la_s, lo_s = C['izhodisce']; G = Geo(la_s, lo_s); x, z = G.to_xz(*G0.to_ll(x, z))
+    else: x, z = x - ox, z - oz
     bends, k = turns(x, z, s)
     hairs = [(sa, tot, r) for sa, tot, r in bends if abs(tot) > math.radians(C.get('lasnica', 150)) and s[i0] < sa < s[i1]]   # (the hairpins: over 150 degrees, or `lasnica`)
     log('line: %.0f m (run-up %.0f, race %.0f, past the finish %.0f); moved %.1f m on average, %.1f at most; %d hairpins, the tightest %.1f m' % (

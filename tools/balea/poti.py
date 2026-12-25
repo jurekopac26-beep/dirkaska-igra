@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bâlea: the footpaths and the tracks by the road from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), for js/world-balea.js (PATHS).
 
-Input: OSM API `map` extracts (XML) round the road (lon 24.596–24.630, lat 45.590–45.615), e.g.
+Input: OSM API `map` extracts (XML) round the road (lon 24.590–24.635, lat 45.590–45.632), e.g.
   curl -o map_24.600,45.605,24.625,45.615.osm 'https://api.openstreetmap.org/api/0.6/map?bbox=24.600,45.6050,24.6250,45.6150'
 Usage: python3 tools/balea/poti.py <dir with map_*.osm>   (prints the JS constant)
 
