@@ -26,7 +26,7 @@ const ZADNJA = ['kozorog', 'merjasec', 'tur', 'mrozdirka', 'medved', 'vran', 'lo
   'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina'];
 const DRSNA = ['superkombi', 'nosorogmt', 'pdruzinski'], BREZ_STEKLA = ['nosorogmt'];
 const area = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return 0.5 * Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); };
-const NAVIDEZNA = ['zlatica', 'mrmot'], PRAVA2 = ['predsednik', 'skobec'];   // (zadnja stranska vrata: cel kos lupine brez reza; svoj razpon modela)
+const NAVIDEZNA = ['zlatica', 'mrmot'], PRAVA2 = ['predsednik', 'skobec', 'medved', 'kozorog'];   // (zadnja stranska vrata: cel kos lupine brez reza; svoj razpon modela)
 const IME = { doorL: 'leva', doorR: 'desna', door2L: 'zadnja leva', door2R: 'zadnja desna', trunk: 'prtljažna', tailgate: 'zadnja' };
 const rows = [], glOf = (p, c, U) => { let k = 0; const Lr = []; for (const nm in U.ranges) { const r = U.ranges[nm]; if (!/^(body|door|quarter|fender|trunk|tailgate|screen|roof|cab)/.test(nm)) continue; for (const q of [r.o, r.i]) if (q && q[1] > q[0]) Lr.push(q); }
   for (let t = 0; t < p.length / 9; t++) if (G.isGl(c, t * 9) && G.isGl(c, t * 9 + 3) && G.isGl(c, t * 9 + 6) && Lr.some(q => t * 3 >= q[0] && t * 3 < q[1])) k++; return k; };
