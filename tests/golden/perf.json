@@ -36,10 +36,10 @@
  },
  "rbring": {
   "calls": 198,
-  "maxCalls": 254,
-  "kverts": 333,
-  "maxKverts": 403,
-  "jsMs": 1.26
+  "maxCalls": 255,
+  "kverts": 342,
+  "maxKverts": 409,
+  "jsMs": 2.31
  },
  "caracoles": {
   "calls": 164,
@@ -63,11 +63,11 @@
   "jsMs": 0.45
  },
  "bathurst": {
-  "calls": 160,
-  "maxCalls": 222,
-  "kverts": 415,
-  "maxKverts": 509,
-  "jsMs": 1.83
+  "calls": 159,
+  "maxCalls": 221,
+  "kverts": 424,
+  "maxKverts": 517,
+  "jsMs": 2.13
  },
  "chapman": {
   "calls": 155,
@@ -106,10 +106,10 @@
  },
  "balea": {
   "calls": 157,
-  "maxCalls": 173,
-  "kverts": 479,
-  "maxKverts": 523,
-  "jsMs": 1.09
+  "maxCalls": 172,
+  "kverts": 488,
+  "maxKverts": 532,
+  "jsMs": 1.72
  },
  "silkeborg": {
   "calls": 212,
@@ -134,10 +134,10 @@
  },
  "izoard": {
   "calls": 161,
-  "maxCalls": 190,
-  "kverts": 467,
-  "maxKverts": 548,
-  "jsMs": 1.76
+  "maxCalls": 189,
+  "kverts": 476,
+  "maxKverts": 560,
+  "jsMs": 1.56
  },
  "pembrey": {
   "calls": 197,
@@ -204,10 +204,10 @@
  },
  "medeu": {
   "calls": 159,
-  "maxCalls": 203,
-  "kverts": 551,
-  "maxKverts": 647,
-  "jsMs": 1.75
+  "maxCalls": 204,
+  "kverts": 559,
+  "maxKverts": 656,
+  "jsMs": 1.52
  },
  "ella": {
   "calls": 166,
@@ -226,9 +226,9 @@
  "portomoniz": {
   "calls": 202,
   "maxCalls": 234,
-  "kverts": 692,
-  "maxKverts": 875,
-  "jsMs": 1.63
+  "kverts": 702,
+  "maxKverts": 885,
+  "jsMs": 1.85
  },
  "seoul": {
   "calls": 120,
@@ -315,11 +315,11 @@
   "jsMs": 1.7
  },
  "ghoufi": {
-  "calls": 128,
-  "maxCalls": 164,
-  "kverts": 453,
-  "maxKverts": 641,
-  "jsMs": 1.09
+  "calls": 132,
+  "maxCalls": 162,
+  "kverts": 454,
+  "maxKverts": 591,
+  "jsMs": 1.78
  },
  "cusco": {
   "calls": 130,
@@ -385,11 +385,11 @@
   "jsMs": 1.91
  },
  "quezaltepeque": {
-  "calls": 208,
+  "calls": 207,
   "maxCalls": 231,
-  "kverts": 424,
-  "maxKverts": 541,
-  "jsMs": 1.09
+  "kverts": 433,
+  "maxKverts": 550,
+  "jsMs": 1.65
  },
  "aguascalientes": {
   "calls": 174,
@@ -623,10 +623,10 @@
   "jsMs": 1.12
  },
  "zurich": {
-  "calls": 140,
-  "maxCalls": 175,
-  "kverts": 522,
-  "maxKverts": 642,
-  "jsMs": 0.52
+  "calls": 135,
+  "maxCalls": 163,
+  "kverts": 486,
+  "maxKverts": 628,
+  "jsMs": 0.82
  }
 }

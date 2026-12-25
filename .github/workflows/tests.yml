@@ -306,7 +306,7 @@ jobs:
           TEST_JOBS: 2
 
   kratek-brskalnik:
-    name: Kratek krog (brskalnik ${{ matrix.shard }}/3)
+    name: Kratek krog (brskalnik ${{ matrix.shard }}/4)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta == 'proge' }}
     runs-on: ubuntu-24.04
@@ -314,7 +314,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]   # (štirje od 25. 12. 2026: s pravima časoma testov poškodb, SECS, bi bili trije po ~33 min, meja je 30)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -323,7 +323,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
-      - run: node tests/run.js --kratek "$PROGE" --files "$DATOTEKE" browser --shard ${{ matrix.shard }}/3
+      - run: node tests/run.js --kratek "$PROGE" --files "$DATOTEKE" browser --shard ${{ matrix.shard }}/4
         env:
           PROGE: ${{ needs.koda.outputs.proge }}
           DATOTEKE: ${{ needs.koda.outputs.datoteke }}

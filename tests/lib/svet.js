@@ -1,6 +1,7 @@
 // A track's world built in Node, no browser: js/data/drzave.js, js/world.js, js/tex.js and every js/world-*.js of index.html in a context of their own, with a canvas
 // that draws nothing (the textures are blank, the geometry is the game's). For the tests of what stands where (tests/zurich.test.js).
 //   const { T, scene, out, THREE, ctx } = buildWorld(C, 'zurich');
+// opts.pred(ctx): called when js/world.js is loaded and before the worlds' own files, which take its functions as they load (tests/skale-tla.test.js counts the rocks there).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -27,13 +28,14 @@ function buildWorld(C, id, opts) {
   const run = (f, tail) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8') + (tail || ''), ctx, { filename: f });
   run('js/data/drzave.js'); // the countries' road look, read by js/world-cesta.js as it loads
   run('js/world.js', '\n;globalThis.World = World;');
+  if (opts && opts.pred) opts.pred(ctx);
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
   for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
   run(`js/world-${id}.js`);
   const T = new C.Track(C.TRACKS.find(t => t.id === id)), scene = new THREE.Scene();
   const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
-  const out = ctx.World.build(scene, T, tex, opts || { density: 1, tier: 2 });
+  const out = ctx.World.build(scene, T, tex, Object.assign({ density: 1, tier: 2 }, opts));
   scene.updateMatrixWorld(true);
   return { T, scene, out, THREE, ctx };
 }
