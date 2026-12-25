@@ -166,6 +166,8 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   float sh = smoothstep( 0.35, 0.65, cl.g * ( 0.3 + 0.55 * low + 0.45 * green ) ) * away;   // (shrubs painted only from ~20 m on: nearer stand the real ones)
   g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away );
   g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ) * mix( vec3( 1.0 ), t1, 0.35 ), sh * 0.85 );
+  vec3 so = texture2D( saRockT, p / 2.9 ).rgb;   // (bare earth and stones between the grass, spots of a metre or two)
+  g = mix( g, mix( base, vec3( 0.47, 0.415, 0.345 ), 0.65 ) * ( 0.42 + 1.1 * so.r ), smoothstep( 0.55, 0.65, texture2D( saRockT, p.yx / 19.0 ).g * 0.7 + so.g * 0.3 + ( low - 0.5 ) * 0.16 ) * 0.72 * ( 1.0 - sh ) );
   float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
   float want = st * 1.3 + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6;   // (a flow's face stands out in its upper part, the scree and the plants below it: rock where f > edge)
   float rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
@@ -190,6 +192,20 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_GLSL)
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`); };
     m.customProgramCacheKey = () => key + 'saGround'; return m;
+  }
+  // the verge and the retaining walls: one material (its map stays the grit texture, by which the shared passes know a ground mesh). Seen from above (uv:
+  // the place in the world / 10): dry grass over brown earth, its colour ratios brought to the satellite's (R:G:B 1.07:0.99:0.79), stony where it is
+  // thin; an upright face (u + 2000: metres / 10 along the road and up, `fuv`): the same rubble masonry as the parapets
+  function saVerge(m) {
+    const tx = saGroundTex();
+    m.onBeforeCompile = (sh) => { sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saWallT = { value: tx.wall }; sh.uniforms.saRockT = { value: tx.rock };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D saTurfT, saWallT, saRockT;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
+  if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ); }
+  else { vec2 p = vec2( vUv.x, - vUv.y ) * 10.0; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb;
+    vec3 g = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.07, 0.99, 0.79 ), 0.6 );
+    g *= mix( vec3( 1.0 ), texture2D( saTurfT, p / 4.3 ).rgb * 2.0, 0.9 ) * mix( vec3( 1.0 ), texture2D( saTurfT, vec2( p.y, - p.x ) / 15.7 ).rgb * 2.0, 0.6 );
+    diffuseColor.rgb = mix( g, vec3( 0.47, 0.42, 0.35 ) * ( 0.42 + 1.1 * so.r ), smoothstep( 0.5, 0.62, md.g * 0.7 + so.g * 0.3 ) * 0.78 ); }`); };
+    m.customProgramCacheKey = () => 'saVerge'; return m;
   }
   // the scenery's one material (out.matV) with a surface told by the uv (v = 64 * kind + 8 + metres of height, u: metres along): 0 plain (all that has
   // no uv), 1 the ground's basalt by the place in the world (the vertex colour: a factor round 1), 2 rubble masonry, 3 the same under worn whitewash,
@@ -302,36 +318,18 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
       for (let q = 1; q < part.length; q++) { part[q].geometry.dispose(); root.remove(part[q]); }
     }
   }
-  /* the roadside ground's patches of bare soil (js/world-chase-bt6.js soil: flat seven-sided fans) laid softly instead: run() builds the roadside
-     ground, its patches are taken out of its meshes and drawn here, each with a ring more, every point on the ground it lies on (the verge's
-     own surface or the terrain), smaller on a slope, fading out to nothing at its edge; none on the road or over a wall's edge. The same
-     for its tufts, cushions and agaves (cones of five and six sides, little pyramids from the chase camera): taken out and drawn by saPlants */
-  function saPatches(root, vergeAt, run, plantMat) {
-    const own = GB.prototype.triO, F = new Map(), K = new Map();
+  /* the roadside ground (run(): the shared chase groups) without its flat pieces: its patches of bare soil (js/world-chase-bt6.js soil: seven-sided
+     fans of one colour) are left out, the ground's own shaders paint the bare earth (saLook, saVerge); its tufts, cushions and agaves (cones of
+     five and six sides, little pyramids from the chase camera) are taken out and drawn by saPlants */
+  function saRoadside(root, run, plantMat) {
+    const own = GB.prototype.triO, K = new Map();
     GB.prototype.triO = function (a, b, c, col, inside, ...r) {
-      if (inside && a[0] === inside[0] && a[2] === inside[2] && Math.abs(a[1] - inside[1] - 5) < 1e-6) { let L = F.get(a); if (!L) F.set(a, L = { col, p: [] }); L.p.push(b); return; }
+      if (inside && a[0] === inside[0] && a[2] === inside[2] && Math.abs(a[1] - inside[1] - 5) < 1e-6) return;
       if (inside && b[0] === inside[0] && b[2] === inside[2] && a[1] === c[1] && Math.abs((b[1] - a[1]) * 0.3 - (inside[1] - a[1])) < 1e-6) {
         let L = K.get(b); if (!L) K.set(b, L = { n: 0, col, tip: r[0], y: a[1], h: b[1] - a[1], r: Math.hypot(a[0] - b[0], a[2] - b[2]) }); L.n++; return; }
       return own.call(this, a, b, c, col, inside, ...r); };
     try { run(); } finally { GB.prototype.triO = own; }
     saPlants(root, K, plantMat);
-    const one = LOD.tier === 0, rings = one ? [[0.92, 0]] : [[0.55, 0.62], [1, 0]];   // (NIZKA: one ring, as many vertices as the flat fans had)
-    const by = new Map(), S = 256, gy = (x, z) => { const v = vergeAt(x, z); return v ? (v.o < T.w + 0.6 ? null : v.y) : caGround(x, z); };
-    for (const [a, { col, p }] of F) {
-      const x0 = a[0], z0 = a[2], y0 = gy(x0, z0), n = p.length, sl = caSlope(x0, z0); if (y0 === null || n < 3 || sl > 1.1) continue;
-      const k0 = 1.35 / (1 + sl * 0.9), V = [[x0, y0, z0, one ? 0.95 : 0.8]]; let ok = true;
-      for (const [f, al] of rings) for (const q of p) { const x = x0 + (q[0] - x0) * k0 * f, z = z0 + (q[2] - z0) * k0 * f, y = gy(x, z); if (y === null || Math.abs(y - y0) > 0.5 + 1.3 * Math.hypot(x - x0, z - z0)) ok = false; V.push([x, y, z, al]); }
-      if (!ok) continue;
-      const key = Math.floor(x0 / S) + ',' + Math.floor(z0 / S); let L = by.get(key); if (!L) by.set(key, L = { pos: [], col: [] });
-      const tri = (A, B, C) => { if ((B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]) < 0) [B, C] = [C, B]; for (const v of [A, B, C]) { L.pos.push(v[0], v[1] + 0.04, v[2]); L.col.push(lerp(col[0], 0.55, 0.3), lerp(col[1], 0.5, 0.3), lerp(col[2], 0.31, 0.3), v[3]); } };
-      for (let q = 0; q < n; q++) { const j = (q + 1) % n; tri(V[0], V[1 + q], V[1 + j]); if (one) continue; tri(V[1 + q], V[1 + n + q], V[1 + n + j]); tri(V[1 + q], V[1 + n + j], V[1 + j]); }
-    }
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    for (const L of by.values()) {
-      const g = new THREE.BufferGeometry(), nor = new Float32Array(L.pos.length); for (let k = 1; k < nor.length; k += 3) nor[k] = 1;
-      g.setAttribute('position', new THREE.Float32BufferAttribute(L.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(L.col, 4)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat); m.name = 'saZaplate'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = true; root.add(m);
-    }
   }
   /* the roadside ground's plants where its cones stood (K: apex -> { n sides, foot's height y, height h, radius r, colours }), as large as they were:
      a tuft of grass blades for a five-sided cone, a low leafy bush for a six-sided one, an agave's rosette for the pair of a cushion and its heart.
@@ -605,7 +603,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
        over the drop); by a leg below, the wall's coping, then the bank (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const cob = saCobbleTex(), aMat = new THREE.MeshLambertMaterial({ map: cob, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = saVerge(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45;
     const vProf = (i, side, plain) => {   // (plain: as if no wall to a leg below stood there, for the piece where such a wall ends)
@@ -642,7 +640,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
             a[j] = { p: [[o, up ? Math.min(-0.5, g - 0.1) : -0.08], [o + b.p[1][0] - b.p[0][0], -H - 0.6]], end: true }; } }
         return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
-      const fuv = (q, p) => [q * T.ds / 10, p[1] / 10];   // (upright faces: along the road and up the height; seen from above, as the ground, 10 m of a wall got 0.4 of the picture and its grit stood as upright planks)
+      const fuv = (q, p) => [2000 + q * T.ds / 10, p[1] / 10], cuv = (q, o) => [2000 + q * T.ds / 10, o / 10];   // (upright faces: along the road and up the height; seen from above, as the ground, 10 m of a wall got 0.4 of the picture and its grit stood as upright planks; + 2000: masonry, saVerge. cuv: a coping seen from above)
       const vn = (i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (T.hy[b] - T.hy[a]) / ((b - a) * T.ds), l = Math.hypot(g, 1); return [-T.tx[i] * g / l, 1 / l, -T.tz[i] * g / l]; };   // (the verge's normal: the road's grade)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true), gw = new GB(true);
@@ -657,7 +655,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(i, a), fuv(i, b), fuv(j, c), fuv(j, d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], bi && bj && k === 2 ? [cuv(i, qi[2][0]), cuv(i, qi[3][0]), cuv(j, qj[3][0]), cuv(j, qj[2][0])] : [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const xi = wx[si][i], xj = wx[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (xi && xj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, xi), B = top(j, xj), C = foot(j, xj), D = foot(i, xi);
               const q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
@@ -985,7 +983,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: saAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: saAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) saPatches(root, vergeAt, () => World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope }), saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut)));   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    if (World.ext && World.ext.goreRob) saRoadside(root, () => World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope }), saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut)));   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     saMergeRob(root, 256);   // (fewer draw calls: the roadside groups' grass in one mesh per 256 m square, the same geometry: docs/optimizacija-santoantao.md)
     out.stats = { trees: nTrees, shrubs: nShrubs, crowns: nCrowns, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, far: !!FAR };   // (read by the tests)
     return out;
