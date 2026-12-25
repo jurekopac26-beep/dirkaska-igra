@@ -25,6 +25,7 @@ for (const k of ['LESTVICA_ZETON', 'LESTVICA_STREZNIK', 'ACTIONS_ID_TOKEN_REQUES
   m.preveriCas({ st: 0, kljuc: 'x' }, {}, K);   // (a first call primes the tool's core: its clean settings, which every check puts back)
   const cisto = () => JSON.stringify([K.C.XR, K.C.TX, K.C.LOD]), S0 = cisto();
   const Crec = loadCore(), T = new Crec.Track(Crec.TRACKS.find(d => d.id === 'harju')), RND = Math.random, MAX = 120 * 400;
+  const KLJ = (T.def.recId || T.def.id) + '@cs';   // (the game's record key: recId, else the track)
   const UP0 = { motor: 0, gume: 0, zavore: 0, aero: 0 };
 
   // a time trial recorded as the game records it: the autopilot drives once, its inputs are played back as a player's in a recorded race
@@ -63,7 +64,7 @@ for (const k of ['LESTVICA_ZETON', 'LESTVICA_STREZNIK', 'ACTIONS_ID_TOKEN_REQUES
   // the packet the game sends with the time (the fields the server checks at submission, streznik/svetovna-lestvica/src/pregled.js: the key, the time, the car, its upgrades, the assist, the stamps, the steps)
   function paket({ R, ft, o }, st = 1) {
     const ms = Number.isFinite(ft) ? Math.round(ft * 1000) : 90000, up = o.upg || UP0;
-    return { st, kljuc: 'harju@cs', ms, vmes: [], avto: o.model || 'rally', nad: Object.fromEntries(Object.keys(UP0).map(k => [k, +(up[k] || 0)])), pomoc: 2,
+    return { st, kljuc: KLJ, ms, vmes: [], avto: o.model || 'rally', nad: Object.fromEntries(Object.keys(UP0).map(k => [k, +(up[k] || 0)])), pomoc: 2,
       zig, eng: 'node', n: R.n, fs: R.fs, s0: (R.fs ?? R.n) - Math.round(ms * 0.12), s1: R.fs };
   }
   const opis = (g) => `${g.izid}${g.razlog ? ' ' + g.razlog : ''}${g.t !== undefined ? ' t ' + g.t : ''}${g.priblizno ? ' približno' : ''}`;
@@ -143,7 +144,7 @@ for (const k of ['LESTVICA_ZETON', 'LESTVICA_STREZNIK', 'ACTIONS_ID_TOKEN_REQUES
     ['motor v paketu', R, { ...c0, eng: 'V8' }, Z('motor')],
     ['JSC v obeh', (() => { const r = kl(R); r.eng = 'JSC'; return r; })(), { ...c0, eng: 'JSC' }, { izid: 'ok', t: false }],
     ['drugo jedro', R, { ...c0, zig: { ...zig, jedro: 'drugo' } }, { izid: 'ni-mogoce' }],
-    ['krog, ne čas', R, { ...c0, kljuc: 'harju-krog@cs' }, { izid: 'ni-mogoce' }],
+    ['krog, ne čas', R, { ...c0, kljuc: KLJ.replace('@', '-krog@') }, { izid: 'ni-mogoce' }],
     ['počasnejši plin', (() => { const r = kl(R), i = r.f.indexOf('c0.inThr'); for (let k = 0; k < r.e.length; k += 3) if (r.e[k + 1] === i && typeof r.e[k + 2] === 'number') r.e[k + 2] *= 0.8; return r; })(), c0, { izid: 'zavrnjeno' }],
   ]) je(ime, pc(rec, c), exp);
   check('jedro čisto po ponaredkih', cisto() === S0);
@@ -219,7 +220,7 @@ for (const k of ['LESTVICA_ZETON', 'LESTVICA_STREZNIK', 'ACTIONS_ID_TOKEN_REQUES
   }
   // --- the bounds: sent (with the token) only when the server's are another core's
   {
-    const M0 = { v: 1, jedro: K.core, kljuci: { 'harju@cs': {} } }, mk = () => M0;
+    const M0 = { v: 1, jedro: K.core, kljuci: { [KLJ]: {} } }, mk = () => M0;
     const z = (jedro) => krog((u) => /\/v1\/stanje$/.test(u) ? new Response(JSON.stringify({ ok: true, jedro }), { status: 200 }) : new Response(JSON.stringify({ ok: true, casi: [] }), { status: 200 }), { meje: true, mejeIz: mk });
     const a = await z('drugo'), b = await z(K.core);
     check('krog --meje: stare meje zamenjane', a.posted.length === 1 && a.posted[0].jedro === K.core && a.naslovi.includes('https://x/v1/meje') && a.vrstice[0] === 'meje poslane: 1 ključev', a.vrstice.join(' | '));
