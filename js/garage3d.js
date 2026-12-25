@@ -4772,7 +4772,7 @@ const Garage3D = (function () {
   // the rest of the garage darkened while a menu's things are marked (odlocitve 31. 10., 58 %): the post pass darkens what a mask leaves
   // dark; the mask (half the picture's size, drawn after the main pass): the marked things' shapes (their mask meshes), the new parts
   // seen through on the car and the car itself only when it was tapped (car), in white on the layer DIM_L. Without the post pass no veil
-  const DIM_L = 6, DIM_O = 7, DIM_H = 8, DIM = { hi: false, on: false, k: 0, kOnly: 0, n: 0, rt: null, mat: null, car: [], lit: false, only: null, own: [] };
+  const DIM_L = 6, DIM_O = 7, DIM_H = 8, DIM = { hi: false, ob: false, warm: false, on: false, k: 0, kOnly: 0, kOb: 0.58, n: 0, rt: null, mat: null, car: [], lit: false, only: null, own: [] };
   // (the tapped part alone in the veil's mask (the user, 15. 12. 2026: »Ko kliknes vrata bi se morala vrata odpreti in vse ostalo zatemniti. Ko
   // kliknes zadnji spojler se vse ostalo zatemni edino spojler je osvetlen«): its ranges of the body (the same buffers: an opening door
   // turns in the mask too), as a door the parts riding on it; the car's parts group of it (a wing); none found: null, the whole car)
@@ -4787,7 +4787,7 @@ const Garage3D = (function () {
     if (q.win) { const W = winOf(cv), S = W && W.s[q.part]; if (S && S.v.length) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(S.v); g.boundingSphere = G.boundingSphere;   // (a door's window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
       const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = 'win:' + q.part; b.add(m); DIM.own.push(m); return [m]; } }
     const names = inBay ? [] : Object.keys(R).filter(n => want(n) || (PT[n] && PT[n].on && want(PT[n].on)));
-    if (BAY.g && q.part === 'hood') for (const c of BAY.g.children) if (!inBay || c.userData.bayEl === q.el) out.push(c);   // (the bonnet: the whole bay bright under it, each part in its own colour's outline)
+    if (BAY.g && inBay) for (const c of BAY.g.children) if (c.userData.bayEl === q.el) out.push(c);   // (the bonnet itself: the lid alone outlined (25. 12.), the bay under it bright with the car)
     for (const n of names) for (const r of [R[n].o, R[n].i]) if (r && r[1] > r[0]) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]);
       g.setDrawRange(r[0], r[1] - r[0]); g.boundingSphere = G.boundingSphere; const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = n; b.add(m); DIM.own.push(m); out.push(m); }
     const D = U.deli && q.el && (U.deli[q.el] || []).concat(U.deli[q.el + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
@@ -4803,24 +4803,22 @@ const Garage3D = (function () {
     return out.length ? out : null;
   }
   // the tyres tapped (A4, the user 15. 12. 2026: »gume naj gredo samo 15cm iz avta in naj bodo vse 4 osvetlene«): all four wheels (the
-  // tyre and its rim) slide 15 cm out along their axles, the car stays on the floor, the patches under the tyres go with them; the
-  // black rubber lit: over each wheel's meshes the same shapes once more, blended dst * (1 + lit), no depth written. The menu closed: back
-  const WOUT = { k: 0, want: 0, d: 0.15, lit: 0.75, cv: null, over: [], mat: null, px: [] };
-  function litMat() {
-    if (!WOUT.mat) { WOUT.mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(WOUT.lit, WOUT.lit, WOUT.lit), toneMapped: false, fog: false, transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth,
-      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor }); WOUT.mat.userData.own = true; }
-    return WOUT.mat; }
+  // tyre and its rim) slide 15 cm out along their axles, the car stays on the floor, the patches under the tyres go with them; over
+  // each wheel's meshes the same shapes once more in the shelf's light blue sheen (tapMats), no depth written. The menu closed: back
+  const WOUT = { k: 0, want: 0, d: 0.15, cv: null, over: [], px: [] };
   function wheelsLit(cv) {
-    for (const o of WOUT.over) if (o.parent) o.parent.remove(o); WOUT.over = []; if (!cv) return; litMat();
+    for (const o of WOUT.over) if (o.parent) o.parent.remove(o); WOUT.over = []; if (!cv) return; const M = tapMats().sheen;
     const src = []; for (const w of cv.wheels || []) if (w.obj) w.obj.traverse(o => { if (o.isMesh && o.visible && (o.layers.mask & 1)) src.push(o); });
-    for (const o of src) { const l = new THREE.Mesh(o.geometry, WOUT.mat); l.renderOrder = 1e6; l.frustumCulled = false; l.castShadow = false; l.raycast = () => {}; l.userData.lit = true; o.add(mainOnly(l)); WOUT.over.push(l); }
+    for (const o of src) { const l = new THREE.Mesh(o.geometry, M); l.renderOrder = 1e6; l.frustumCulled = false; l.castShadow = false; l.raycast = () => {}; l.userData.lit = true; o.add(mainOnly(l)); WOUT.over.push(l); }
   }
-  // (any part of the car tapped alone bright as the tyres are (maketa, 18. 12.: »osvetli BELO, litK ~0,75, ne modra obroba«): over its
-  // shapes the same blend once more; the body's ranges as the mask has them (the same buffers: an opening door, a lowered glass with them))
+  // (any part of the car tapped: the same sheen over its shapes (the user's look A, 25. 12. 2026, in place of the white light of 18. 12.),
+  // the outline round it in obrisPass; the body's ranges as the mask has them (the same buffers: an opening door, a lowered glass with them))
   const PLIT = { over: [] };
   function partsLit(list) {
-    for (const o of PLIT.over) if (o.parent) o.parent.remove(o); PLIT.over = []; if (!list) return; const M = litMat(), src = [];
-    for (const g of list) { if (DIM.own.includes(g)) { if (g.parent) src.push([g, g.parent]); } else g.traverse(o => { if (o.isMesh && o.visible && (o.layers.mask & 1) && !o.userData.lit && !o.userData.floor) src.push([o, o]); }); }
+    for (const o of PLIT.over) if (o.parent) o.parent.remove(o); PLIT.over = []; if (!list) return; const M = tapMats().sheen, src = [];
+    const rg = (m) => { const d = m.geometry.drawRange; return m.geometry.index || !isFinite(d.count) ? null : [d.start, d.start + d.count]; }, own = DIM.own.map(rg);
+    for (const g of list) { const i = DIM.own.indexOf(g); if (i >= 0) { const a = own[i]; if (a && own.some((b, j) => b && j !== i && b[0] <= a[0] && b[1] >= a[1] && (b[1] - b[0] > a[1] - a[0] || j < i))) continue;   // (a range inside another one: the sheen once)
+      if (g.parent) src.push([g, g.parent]); } else g.traverse(o => { if (o.isMesh && o.visible && (o.layers.mask & 1) && !o.userData.lit && !o.userData.floor) src.push([o, o]); }); }
     for (const [o, p] of src) { const l = new THREE.Mesh(o.geometry, M); if (p !== o) l.matrix.copy(o.matrix), l.position.copy(o.position), l.quaternion.copy(o.quaternion), l.scale.copy(o.scale);
       l.renderOrder = 1e6; l.frustumCulled = false; l.castShadow = false; l.raycast = () => {}; l.userData.lit = true; p.add(mainOnly(l)); PLIT.over.push(l); }
   }
@@ -4862,32 +4860,58 @@ const Garage3D = (function () {
   }
   function dimSet(on, car) {
     { const out = !!on && !!(car === undefined ? DIM.lit : car) && !!(DIM.only && DIM.only.out) && !!cur; WOUT.want = out ? 1 : 0; if (out && WOUT.cv !== cur) { if (WOUT.cv) wheelsSet(WOUT.cv, 0); rearOff(); WOUT.k = 0; WOUT.cv = cur; } if (out) rearOn(cur); WOUT.w0 = WOUT.cv && WOUT.cv.wheels && WOUT.cv.wheels[0] && WOUT.cv.wheels[0].obj; wheelsLit(out ? cur : null); }
-    on = !!on && POST.on && !!POST.rt; if (car !== undefined) DIM.lit = !!car; if (on === DIM.on && !on) return; DIM.on = on;
+    if (car !== undefined) DIM.lit = !!car; const q = DIM.only, bay = !!q && q.part === 'hood' && !!q.el && q.el !== 'hauba';   // (bay: a part under the bonnet)
+    on = !!on && (POST.on && !!POST.rt || !!(DIM.lit && q && !bay && cur)); if (on === DIM.on && !on) return; DIM.on = on;   // (?gfx=low: no veil for the shelf's things, but a car's part outlined there too)
     for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); o.layers.disable(DIM_H); } DIM.car = [];
     partsLit(null); for (const o of DIM.own) litFree(o); DIM.own = [];
     const only = on && DIM.lit && DIM.only ? litOnly(cur, DIM.only) : null;   // (only the tapped part bright, the rest of the car in the veil too)
     if (only && cur) cur.root.traverse(o => { if (o.isMesh && (o.layers.mask & 1) && !o.userData.floor) { o.layers.enable(DIM_O); DIM.car.push(o); } });   // (the rest of the car hides the part's far side in the mask)
+    const ob = DIM.ob = !!only && !bay; for (const o of TAPM.list) if (o.userData.veil) o.layers.set(ob ? DIM_O : DIM_L);   // (ob: a part of the car outlined; the shelf's marked things then bright in the mask, not outlined)
     const gh = on ? [GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])].filter(Boolean) : [], hi = !only && DIM.lit && gh.length > 0; DIM.hi = hi;   // (N22: the whole car bright and a new part shown on it: that part in the outline, on its own layer of the mask)
     if (on) for (const g of [DIM.lit && !only && cur && cur.root, ...(only || []), ...gh]) if (g) { const L = hi && gh.includes(g) ? DIM_H : DIM_L; g.traverse(o => { if ((o.isMesh || o.isSprite) && !o.userData.floor) { o.layers.enable(L); DIM.car.push(o); } }); }
     // (not the flat things on the floor (userData.floor: the car's shadow, the patches under its tyres, the glows on the floor): in the
     // mask each is a whole square, white to its corners, and that much floor round the car stayed bright in the veil)
-    DIM.n = only ? only.length : 0; const hood = !!(only && DIM.only.part === 'hood');
-    if (only && !hood && !DIM.only.out) partsLit(only);   // (the part white-lit, no outline; the bay under the bonnet as before: its parts in their colours' outlines; the tyres: wheelsLit)
-    if (POST.comp) { const U = POST.comp.uniforms, q = DIM.only, hc = only && q && q.part === 'hood' && BAY.col[q.el]; const wo = !!(only && q && q.out); U.uOut.value = hood || hi ? 1 : 0;   /* (#1766 14, 19. 12.: the tyres tapped: lit, no outline round them) */ if (wo) U.uOutC.value.setRGB(1.35, 1.35, 1.35); else if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15); }   // (N22: the part's outline; a part of the bay in its own colour)
-    if (POST.comp) POST.comp.uniforms.uDim.value = on ? (only ? DIM.kOnly : DIM.k) : 0;   // (user 18. 12. 2026: okolica se ne zatemni, samo element se osvetli: k = kOnly = 0, the mask still draws the outline)
+    DIM.n = only ? only.length : 0;
+    if (ob && !q.out) partsLit(only);   // (the tyres: wheelsLit)
+    if (POST.comp) { const U = POST.comp.uniforms, hc = only && bay && BAY.col[q.el]; U.uOut.value = (only && bay) || hi ? 1 : 0; if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15);   // (N22: the new part's outline; a part of the bay in its own colour)
+      if (ob) U.uOut.value = 0; U.uDim.value = on && !ob ? (only ? DIM.kOnly : DIM.k) : 0; }   // (user 18. 12. 2026: okolica se ne zatemni; a tapped part of the car darkens the rest again since 25. 12.: obrisPass, kOb)
   }
   function dimMask() {
-    if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { uK: { value: 1 } },   // (N22: the mask holds the shape too: r the mask, g b the face's normal to the eye, a its distance; the outline's inner edges are read from them)
+    if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { uK: { value: 1 }, uZ: { value: 0 }, tZ: { value: null }, uNF: { value: new THREE.Vector2() }, uPx: { value: new THREE.Vector2() } },   // (uZ: what stands before the car in the room (an arm, the lift) hides it in the mask too: the room's depth)   // (N22: the mask holds the shape too: r the mask, g b the face's normal to the eye, a its distance; the outline's inner edges are read from them)
       vertexShader: 'varying vec3 vN; varying float vZ;\nvoid main(){\n#include <beginnormal_vertex>\n#include <defaultnormal_vertex>\n#include <begin_vertex>\n#include <project_vertex>\nvN = transformedNormal; vZ = -mvPosition.z; }',
-      fragmentShader: 'uniform float uK; varying vec3 vN; varying float vZ; void main(){ vec3 n = dot(vN, vN) > 1e-6 ? normalize(vN) : vec3(0.0, 0.0, 1.0); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(uK, n.xy * 0.5 + 0.5, clamp((vZ - 1.0) / 12.0, 0.0, 1.0)); }' }); POST.comp.uniforms.tM.value = DIM.rt.texture; }
-    renderer.getDrawingBufferSize(_sz); const fu = !!(DIM.only && DIM.only.out), w = Math.max(2, fu ? _sz.x : _sz.x >> 1), h = Math.max(2, fu ? _sz.y : _sz.y >> 1);   if (DIM.rt.width !== w || DIM.rt.height !== h) DIM.rt.setSize(w, h); POST.comp.uniforms.uOutW.value = Math.max(1.5, _sz.y / (fu ? 760 : 420));   // (the tyres' outline from a whole-size mask: right on the rubber's edge, not a blocky ring (the user 18. 12.))
+      fragmentShader: 'uniform float uK; uniform float uZ; uniform sampler2D tZ; uniform vec2 uNF; uniform vec2 uPx; varying vec3 vN; varying float vZ; void main(){ if (uZ > 0.5) { float d = texture2D(tZ, gl_FragCoord.xy * uPx).x; if (vZ > uNF.x * uNF.y / (uNF.y - (uNF.y - uNF.x) * d) + 0.15) discard; } vec3 n = dot(vN, vN) > 1e-6 ? normalize(vN) : vec3(0.0, 0.0, 1.0); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(uK, n.xy * 0.5 + 0.5, clamp((vZ - 1.0) / 12.0, 0.0, 1.0)); }' }); if (POST.comp) POST.comp.uniforms.tM.value = DIM.rt.texture; }
+    renderer.getDrawingBufferSize(_sz); const fu = DIM.ob, w = Math.max(2, fu ? _sz.x : _sz.x >> 1), h = Math.max(2, fu ? _sz.y : _sz.y >> 1);
+    // (a car's part: its own target, its edges smoothed: a thin end of a wing a line, not dots)
+    if (fu && !DIM.rtO) { const MS = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget; DIM.rtO = new (MS || THREE.WebGLRenderTarget)(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rtO.texture.generateMipmaps = false; }
+    const R = fu ? DIM.rtO : DIM.rt; if (R.width !== w || R.height !== h) { if (R.isWebGLMultisampleRenderTarget) R.samples = w * h > 0.6e6 ? 2 : Math.min(4, renderer.capabilities.maxSamples); R.setSize(w, h); } if (POST.comp) POST.comp.uniforms.uOutW.value = Math.max(1.5, _sz.y / 420);   // (a car's part outlined from a whole-size mask: right on its edge, not a blocky ring (the user 18. 12.))
+    { const U = DIM.mat.uniforms, z = POST.on && POST.rt && POST.rt.depthTexture; U.uZ.value = fu && z ? 1 : 0; U.tZ.value = z || null; U.uNF.value.set(camera.near, camera.far); U.uPx.value.set(1 / w, 1 / h); }
     const bg = scene.background, ov = scene.overrideMaterial, ly = camera.layers.mask, sh = renderer.shadowMap.enabled, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
     scene.background = null; scene.overrideMaterial = DIM.mat; camera.layers.set(DIM_L); renderer.shadowMap.enabled = false; renderer.setClearColor(0x000000, 1);
-    renderer.setRenderTarget(DIM.rt); renderer.clear();
-    if (DIM.only) { if (!DIM.dmat) DIM.dmat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); scene.overrideMaterial = DIM.dmat; camera.layers.set(DIM_O); renderer.render(scene, camera); scene.overrideMaterial = DIM.mat; camera.layers.set(DIM_L); }
-    const ac = renderer.autoClear; renderer.autoClear = false; DIM.mat.uniforms.uK.value = DIM.hi ? 0.5 : 1; renderer.render(scene, camera);
+    renderer.setRenderTarget(R); renderer.clear();
+    if (DIM.only && !fu) { if (!DIM.dmat) DIM.dmat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); scene.overrideMaterial = DIM.dmat; camera.layers.set(DIM_O); renderer.render(scene, camera); scene.overrideMaterial = DIM.mat; camera.layers.set(DIM_L); }
+    const ac = renderer.autoClear; renderer.autoClear = false; if (fu) { DIM.mat.uniforms.uK.value = 0.5; camera.layers.set(DIM_O); renderer.render(scene, camera); camera.layers.set(DIM_L); }   // (the whole car bright, its near side hides the part's far side)
+    DIM.mat.uniforms.uK.value = DIM.hi ? 0.5 : 1; renderer.render(scene, camera);
     if (DIM.hi) { DIM.mat.uniforms.uK.value = 1; camera.layers.set(DIM_H); renderer.render(scene, camera); } renderer.autoClear = ac;   // (N22: r 0.5 bright, 1 bright and outlined)
     scene.background = bg; scene.overrideMaterial = ov; camera.layers.mask = ly; renderer.shadowMap.enabled = sh; renderer.setClearColor(cc, ca);
+  }
+  // the tapped part of the car outlined on the picture (the user's look A, 25. 12. 2026: »tapnem del na avtu in ta del se obrise v barvni
+  // okvir«, the same outline as the shelf's things): from the mask, on the screen's pixels, as a hull pushed out along the normals hardly
+  // shows on a thin open part (a door, a wing). Outside its edge 3 px of blue with a faint glow, inside it 1 px of white, the rest of the
+  // garage 58 % darker, the car bright. Drawn over the finished picture, so with ?gfx=low too. (warm: once with nothing in it, tapPrep's)
+  function obrisPass() {
+    if (!DIM.obM) { const m = DIM.obM = fsMat({ tM: { value: null }, uPx: { value: new THREE.Vector2() }, uK: { value: 0 } }, [
+      'uniform sampler2D tM; uniform vec2 uPx; uniform float uK; varying vec2 vUv;',
+      'float p(vec2 o){ return max(0.0, texture2D(tM, vUv + o * uPx).r * 2.0 - 1.0); }',
+      'void main(){ float r = texture2D(tM, vUv).r, m = max(0.0, r * 2.0 - 1.0), b = 0.0, g = 0.0, n = 0.0, f = 0.0;',
+      '  for (int i = 0; i < 12; i++) { float a = float(i) * 0.5236; vec2 d = vec2(cos(a), sin(a)); float q = p(d * 2.9); f += q; b = max(b, max(q, p(d * 1.5))); g += p(d * 7.0); n += p(d); }',
+      '  b = smoothstep(0.35, 0.65, b) * smoothstep(0.06, 0.14, f / 12.0) * (1.0 - smoothstep(0.85, 0.95, f / 12.0));',   // (a pinhole in the mask, the part all round it: no ring)
+      '  float w = m * smoothstep(0.12, 0.3, 1.0 - n / 12.0), bl = (1.0 - m) * b, gl = (1.0 - m) * (1.0 - b) * g / 12.0 * 0.55, v = 0.58 * (1.0 - min(1.0, r * 2.0));',
+      '  float o = max(max(w, bl), gl); vec3 c = (mix(vec3(0.18, 0.63, 0.97), vec3(1.0), w / max(o, 1e-3)));',
+      '  gl_FragColor = vec4(c * o, 1.0 - (1.0 - v) * (1.0 - o)) * uK; }'].join('\n').replace('0.58', DIM.kOb.toFixed(2)));
+      m.transparent = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; }
+    const U = DIM.obM.uniforms, pr = renderer.getPixelRatio(), ac = renderer.autoClear; renderer.getDrawingBufferSize(_sz);
+    { const t = DIM.ob ? DIM.rtO : DIM.rt; U.tM.value = t && t.texture; } U.uPx.value.set(pr / _sz.x, pr / _sz.y); U.uK.value = DIM.ob ? 1 : 0; DIM.warm = false;
+    renderer.autoClear = false; fsPass(DIM.obM, null); renderer.autoClear = ac;
   }
   // (24. 12. 2026: the shader programs the first tap on a car needs, linked ahead once the garage is shown, one a step, while nothing
   // is touched (a job of rank 1): the first tap no slower than the next ones. A triangle of no size drawn with each material: nothing
@@ -4896,7 +4920,7 @@ const Garage3D = (function () {
     yield 1; const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3));
     const o = new THREE.Mesh(g, null); o.raycast = () => {}; o.frustumCulled = false;
     try {
-      o.material = litMat(); scene.add(mainOnly(o)); yield 1; scene.remove(o); yield 1;
+      o.material = tapMats().sheen; scene.add(mainOnly(o)); DIM.warm = true; yield 1; scene.remove(o); yield 1;
       if (POST.on && POST.rt && !DIM.on) { o.layers.set(DIM_L); o.layers.enable(DIM_O); scene.add(o); const q = DIM.only; DIM.only = q || {}; try { dimMask(); } finally { DIM.only = q; scene.remove(o); } }
     } finally { scene.remove(o); g.dispose(); }
     // (what a tap runs, run once on the car shown, all shut again in the same step, so nothing of it is drawn: a tap's look for the part,
@@ -4904,11 +4928,11 @@ const Garage3D = (function () {
     yield 1; if (!cur || busy) return; pick(innerWidth / 2, innerHeight / 2);
     yield 1; if (!cur || busy || OPN.cv) return; const L = hinged(cur, 'doorL'); if (L) { L.set(0.01); L.close(); }
   }
-  function tapMark(blue, orange, car, only) { tapMarkOff(); DIM.only = car && only || null; if (DIM.only && DIM.only.part !== 'hood') blue = orange = null;   // (a part of the car tapped: no marks on the shelves, only the part bright (maketa, 18. 12.))
+  function tapMark(blue, orange, car, only) { tapMarkOff(); DIM.only = car && only || null;   // (25. 12.: a part of the car tapped: the shelf's things of its menu marked too)
     const M = tapMats(); let rg = false, dw = null; const add = (g, m, ro) => { const o = new THREE.Mesh(g, m); o.renderOrder = ro; o.frustumCulled = false; o.userData.rgl = rg; drwMark(o, dw); scene.add(mainOnly(o)); TAPM.list.push(o); };
     for (const k of orange || []) { const it = tapOf(k); rg = !!it && it.bay != null; dw = it ? it.drw : null; if (it && k !== blue) add(tapGeo(it), M.orange, 6); }
     const it = blue && tapOf(blue); rg = !!it && it.bay != null; dw = it ? it.drw : null; if (it) { const gs = tapGeo(it, true); add(gs, M.blue, 4); add(gs.clone(), M.white, 5); add(tapGeo(it), M.sheen, 6); }
-    for (const k of new Set([blue, ...(orange || [])])) { const q = k && tapOf(k); if (q) { const o = new THREE.Mesh(tapGeo(q), TAPM.mats.orange); o.layers.set(DIM_L); o.frustumCulled = false; o.userData.rgl = q.bay != null; drwMark(o, q.drw); scene.add(o); TAPM.list.push(o); } }   // (the marked things in the veil's mask)
+    for (const k of new Set([blue, ...(orange || [])])) { const q = k && tapOf(k); if (q) { const o = new THREE.Mesh(tapGeo(q), TAPM.mats.orange); o.layers.set(DIM_L); o.userData.veil = true; o.frustumCulled = false; o.userData.rgl = q.bay != null; drwMark(o, q.drw); scene.add(o); TAPM.list.push(o); } }   // (the marked things in the veil's mask)
     dimSet(true, car); }
   // (a drawer's mark: with the drawer, as far out as it is now)
   function drwMark(o, i) { if (i == null) return; o.userData.drw = i; const s = EZ.sine(DRW.k[i]) * DRW.out; const dv = (DRW.geo[i] && DRW.geo[i].zt && DRW.geo[i].zt.dir) || DRW.dir; o.position.set(dv.x * s, dv.y * s, dv.z * s); }      // (ZT33)
@@ -9812,8 +9836,9 @@ const Garage3D = (function () {
     if (N27M.length) { camera.updateMatrixWorld(); N27F.setFromProjectionMatrix(N27X.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const v = n27seen(); for (const m of N27M) m.visible = v; }
     renderer.setRenderTarget(post ? POST.rt : null); renderer.render(scene, camera);
     STATS.main = ri.calls - STATS.shadow; STATS.tris = ri.triangles - shT;
-    if (post && DIM.on) dimMask();
+    if (DIM.on && (post || DIM.ob)) dimMask();
     if (post) postPass();
+    if (DIM.ob || DIM.warm) obrisPass();
     STATS.post = ri.calls - STATS.main - STATS.shadow;
   }
   // (every car's root knows its car: the frame poses them all)
@@ -10171,7 +10196,7 @@ const Garage3D = (function () {
         if (kind === 'chamber') { yield* chamberTo(1); L.push({ k: CH.k, low: Math.min(...CH.bot), bands: CH.bot.slice(), tools: RB.map(A => A.tool) }); yield* wait(0.5); yield* chamberTo(0); L.push({ k: CH.k }); }
         else if (kind === 'tool') { yield* armTool(i, o.tool || ARM.tools[i][0]); L.push({ tool: A.tool, visible: FX.tools.filter(m => m.visible).length }); yield* armRest(i); L.push({ tool: A.tool, parked: fxParked() }); }
         else if (kind === 'go') { yield* armTool(i, o.tool || ARM.tools[i][0]); const q = armFor(i, A.tool, v3(o.tip), o.dir || [0, -1, 0]); yield* armGo(i, q); L.push({ s: Object.assign({}, A.s), tip: A.J.tipA.toArray() }); yield* armRest(i); } }); },
-      fxLog: [], RB, STN, ARM, TL, TR, armFor, carBox, get dim() { return DIM.on; }, get dimOnly() { const b = cur && cur.v && cur.v.body; return { k: POST.comp ? POST.comp.uniforms.uDim.value : 0, q: DIM.only, n: DIM.n, lit: DIM.own.map(m => m.userData.lit || 'deli'), body: b ? [!!(b.layers.mask & (1 << DIM_L)), !!(b.layers.mask & (1 << DIM_O))] : null, aero: !!(cur && cur.parts && cur.parts.aero && (() => { let f = false; cur.parts.aero.traverse(o => { if (o.isMesh && (o.layers.mask & (1 << DIM_L))) f = true; }); return f; })()), wheels: !!(cur && (cur.wheels || []).some(w => { let f = false; if (w.obj) w.obj.traverse(o => { if (o.isMesh && (o.layers.mask & (1 << DIM_L))) f = true; }); return f; })) }; }, get wheelsOut() { return cur ? cur.wheels.filter(w => w.obj).map(w => +((w.obj.position.z - w.z) * w.sd).toFixed(3)) : []; }, get carYaw() { const d = new V3(-1, 0, 0).applyQuaternion(cur.v.grp.getWorldQuaternion(new THREE.Quaternion())); return Math.atan2(d.x, d.z); }, get zoom() { return user.zoom; }, set zoom(v) { user.zoom = v; }, ZOOM, bodyGrid, carPen, get marks() { return TAPM.list.length; }, get front() { return { lit: FRONT.lit, lock: FRONT.lock.slice(), price: FRONT.price.slice(), names: FRONT.names.slice(), shown: FRONT.sprites.map((q, i) => q.visible || (!!FRONT.hide && !!FRONT.keys[i])) }; },
+      fxLog: [], RB, STN, ARM, TL, TR, armFor, carBox, get dim() { return DIM.on; }, get dimOnly() { const b = cur && cur.v && cur.v.body; return { ob: DIM.ob, k: DIM.ob ? DIM.kOb : POST.comp ? POST.comp.uniforms.uDim.value : 0, q: DIM.only, n: DIM.n, lit: DIM.own.map(m => m.userData.lit || 'deli'), body: b ? [!!(b.layers.mask & (1 << DIM_L)), !!(b.layers.mask & (1 << DIM_O))] : null, aero: !!(cur && cur.parts && cur.parts.aero && (() => { let f = false; cur.parts.aero.traverse(o => { if (o.isMesh && (o.layers.mask & (1 << DIM_L))) f = true; }); return f; })()), wheels: !!(cur && (cur.wheels || []).some(w => { let f = false; if (w.obj) w.obj.traverse(o => { if (o.isMesh && (o.layers.mask & (1 << DIM_L))) f = true; }); return f; })) }; }, get wheelsOut() { return cur ? cur.wheels.filter(w => w.obj).map(w => +((w.obj.position.z - w.z) * w.sd).toFixed(3)) : []; }, get carYaw() { const d = new V3(-1, 0, 0).applyQuaternion(cur.v.grp.getWorldQuaternion(new THREE.Quaternion())); return Math.atan2(d.x, d.z); }, get zoom() { return user.zoom; }, set zoom(v) { user.zoom = v; }, ZOOM, bodyGrid, carPen, get marks() { return TAPM.list.length; }, get front() { return { lit: FRONT.lit, lock: FRONT.lock.slice(), price: FRONT.price.slice(), names: FRONT.names.slice(), shown: FRONT.sprites.map((q, i) => q.visible || (!!FRONT.hide && !!FRONT.keys[i])) }; },
       carProbe(cv) { cv = cv || cur; cv.v.grp.updateMatrixWorld(true); return probeOf(carMeshes(cv), true); },   // (the car's top, its sides: with its parts and its wheels)
       CH, FREE, RGL, get fxObst() { return FX.obst; }, setChamber, chamberColor,
       // (the service by the arms: where it is (its item, its step, its show time, the cues met, its log, the items done), each arm's tool,

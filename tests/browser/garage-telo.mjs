@@ -590,8 +590,8 @@ try {
       T.check('Merjasec without the tyres\' mounts: their tap no menu, »tega dela nima«', own && !nw.menu && /tega dela nima/.test(nwT), JSON.stringify({ own, nw: nw.menu, nwT }));
       await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
-      T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
-        dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.k === 0 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
+      T.check('the door tapped: it opens (its angle over 0), the door alone outlined (its ranges in the mask, the body and the rest bright behind it), the garage 58 % darker, the door\'s menu',
+        dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.ob && dr.d.k === 0.58 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
       const fl = await hit(null);
       T.check('a tap elsewhere: the door stays open (#1766, 19. 12.: shut only by its own tap), no menu, no veil', !fl.menu && fl.open && fl.open.name === 'doorR' && fl.open.k > 0.95 && !fl.dim, JSON.stringify(fl));
       // (#1766 11, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them open together; each shut by its own tap)
@@ -619,12 +619,12 @@ try {
       // garage's own aero group (lips, a kit's wing) lit with it when there is anything in it: the Merjasec draws its aero kit too, 22. 12.)
       const wl = await page.evaluate(() => { const c = Garage3D.cur, b = c.v.body, U = b.geometry.userData.deli || {}, r = (l) => l.map(q => q.join('-')).sort().join(); let aero = 0; if (c.parts && c.parts.aero) c.parts.aero.traverse(o => { if (o.isMesh) aero++; });
         return { lit: r(b.children.filter(m => m.isMesh && (m.layers.mask & (1 << 6))).map(m => [m.geometry.drawRange.start, m.geometry.drawRange.start + m.geometry.drawRange.count])), krilo: r((U.krilo || []).concat(U['krilo+'] || [])), aero }; });
-      T.check('the wing tapped: the wing alone bright (the body dark, no door, no wheel), the camera where it was (#1766: a part\'s tap moves it not), the wing\'s menu',
-        wg.menu === 'krilo' && wg.dim && wg.d.k === 0 && wl.krilo && wl.lit === wl.krilo && wg.d.aero === (wl.aero > 0) && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && wg.cam.mv < 0.02 && !wg.cam.on, JSON.stringify({ wg, wl }));
+      T.check('the wing tapped: the wing alone outlined (not the body, no door, no wheel), the camera where it was (#1766: a part\'s tap moves it not), the wing\'s menu',
+        wg.menu === 'krilo' && wg.dim && wg.d.ob && wg.d.k === 0.58 && wl.krilo && wl.lit === wl.krilo && wg.d.aero === (wl.aero > 0) && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && wg.cam.mv < 0.02 && !wg.cam.on, JSON.stringify({ wg, wl }));
       await page.evaluate(() => __garage.closeMenu()); await run();
       const wh = await hit({ key: 'car:wheel' }), out = await page.evaluate(() => Garage3D._dbg.wheelsOut);
-      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark, the camera where it was (#1766)',
-        wh.cam.mv < 0.02 && !wh.cam.on && wh.dim && wh.d.k === 0 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
+      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone outlined, not the body, the camera where it was (#1766)',
+        wh.cam.mv < 0.02 && !wh.cam.on && wh.dim && wh.d.ob && wh.d.k === 0.58 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
       await page.evaluate(() => __garage.closeMenu()); await run(); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
     // (the side skirts and the diffuser (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
@@ -1011,11 +1011,11 @@ try {
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
       return R; });
     const J = (o) => JSON.stringify(o);
-    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: both lamps on (#1766), the lamps\' menu, no veil, only the lamp lit; tapped again: both off, the menu shut', !!a1 && a1.on && a1.both && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.any && !a1b.menu, J({ a1, a1b }));
+    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: both lamps on (#1766), the lamps\' menu, only the lamp outlined; tapped again: both off, the menu shut', !!a1 && a1.on && a1.both && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.any && !a1b.menu, J({ a1, a1b }));
     T.check('A2 a door\'s window tapped: down or up, the windows\' menu, only the window lit', !!A.a2 && A.a2.win && A.a2.menu === 'zatemnitev' && A.a2.tap.dim && A.a2.tap.lit && A.a2.tap.own > 0, J(A.a2));
     T.check('A3 a door tapped: open, the doors\' menu', !!A.a3 && A.a3.opened && A.a3.menu === 'vrata', J(A.a3));
     T.check('A4 a wheel tapped: the tyres\' menu, the 4 wheels out and lit; a tap elsewhere: the menu shut, the wheels back', !!A.a4 && A.a4.menu === 'gume' && A.a4.tap.wheels > 0.9 && !!A.a4b && !A.a4b.menu && A.a4b.tap.wheels < 0.1, J({ a4: A.a4, a4b: A.a4b }));
-    T.check('A5 the wing tapped: the wing\'s menu, no veil, only the wing lit', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
+    T.check('A5 the wing tapped: the wing\'s menu, only the wing outlined', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
     T.check('A6 a mirror (or another part) tapped: only it lit and its menu; a drawer tapped: its menu, the drawer lit, no word to buy the car first', !!A.a6 && !!A.a6.menu && A.a6.tap.own > 0 && A.a6.tap.lit && !!A.a6d && !!A.a6d.menu && A.a6d.tap.drw > 0 && !/Najprej kupi avto/.test(A.a6d.toast), J({ a6: A.a6, a6d: A.a6d }));
     T.check('B11 the ring (bridge, arms, chamber) hidden at rest, seen only while the machine works', !!A.a7 && A.a7.ring0 === false && A.a7.ringOn === true && A.a7.ring1 === false, J(A.a7));
     T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
