@@ -201,14 +201,53 @@
     };
   }
 
-  World.ext.cusco = (scene, tex, opts) => { const out = World.gore.build(scene, tex, opts, {
+  /* ---- the eucalyptus of the woods by the road (OSM: genus=Eucalyptus on way 1185062982; the shape of E. globulus by the forestry sheets): one
+     straight pale trunk, clear for about half its height, rough and dark at the base, a narrow uneven crown of drooping clumps. Planted at the
+     builder's own places (style trees.omit gives them), with its own material and place hashes, so the world's random numbers stay the same ---- */
+  const IV = (() => { const t = (1 + Math.sqrt(5)) / 2; return [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]]
+    .map(v => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }); })();
+  const IF = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  function listje(g, cx, cy, cz, r, sy, col, R) {   // a soft clump, its lower side drawn down (the drooping leaves), darker below
+    const V = IV.map(v => { const k = 1 + (R() - 0.5) * 0.36, q = v[1] < -0.4 ? 0.8 : 1; return [cx + v[0] * r * k * q, cy + v[1] * r * sy * k * (v[1] < 0 ? 1 - 0.35 * v[1] : 1), cz + v[2] * r * k * q]; });
+    const C = IV.map(v => { const t = v[1] * 0.5 + 0.5, k = 0.56 + 0.56 * t; return [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.1 * t)]; });
+    const Nn = IV.map(v => { const y = v[1] / sy + 0.25, l = Math.hypot(v[0], y, v[2]) || 1; return [v[0] / l, y / l, v[2] / l]; });
+    for (const [a, b, c] of IF) g.triON(V[a], V[b], V[c], Nn[a], Nn[b], Nn[c], [cx, cy, cz], C[a], C[b], C[c]);
+  }
+  function cop(g, cx, cy, cz, r, col, R) {   // a small hanging tuft: eight faces, the lower tip drawn down
+    const t = R() * 1.6, h = r * 0.55, V = [[cx, cy + h, cz], [cx + (R() - 0.5) * r * 0.5, cy - h * 1.9, cz + (R() - 0.5) * r * 0.5]], C = [col.map(v => v * 1.1), col.map(v => v * 0.58)], Nn = [[0, 1, 0], [0, -1, 0]];
+    for (let k = 0; k < 4; k++) { const a = t + k * Math.PI / 2 + (R() - 0.5) * 0.5, q = r * (0.8 + R() * 0.4), c = Math.cos(a), z = Math.sin(a); V.push([cx + c * q, cy + (R() - 0.6) * h * 0.8, cz + z * q]); C.push(col.map(v => v * 0.86)); Nn.push([c * 0.8, 0.6, z * 0.8]); }
+    for (let k = 0; k < 4; k++) { const i = 2 + k, j = 2 + (k + 1) % 4; for (const e of [0, 1]) g.triON(V[e], V[i], V[j], Nn[e], Nn[i], Nn[j], [cx, cy, cz], C[e], C[i], C[j]); }
+  }
+  let EVK = null; const MESTA = [];   // (the tree's shape; the places of the build that is running)
+  function evkalipt() {   // unit height; x and z are scaled by the crown's width
+    if (EVK) return EVK;
+    const g = new API.GB(), R = rng(8821), rod = API.ouRod, groba = [0.42, 0.37, 0.31], skorja = [0.72, 0.69, 0.62], siva = [0.6, 0.6, 0.56], list = [0.35, 0.42, 0.25], sivo = [0.43, 0.49, 0.33];
+    rod(g, [0, -0.03, 0], [0.012, 0.09, 0.006], 0.046, groba, 5); rod(g, [0.012, 0.09, 0.006], [0.04, 0.46, -0.025], 0.035, skorja, 5); rod(g, [0.04, 0.46, -0.025], [0, 0.9, 0.01], 0.021, siva, 4);
+    // the clumps: angle, height where the branch leaves the trunk (0: none), height of the clump, its distance from the trunk, radius, colour; round
+    // each two or three small hanging tufts, so that the crown's outline is ragged and not a row of balls
+    for (const [a, y0, y1, o, r, c, n] of [[0.3, 0.42, 0.55, 0.32, 0.14, 1, 3], [2.5, 0.47, 0.6, 0.31, 0.16, 0, 3], [4.5, 0.52, 0.65, 0.33, 0.17, 1, 3], [1.4, 0.57, 0.71, 0.29, 0.19, 0, 3], [3.6, 0.62, 0.77, 0.25, 0.2, 0, 3], [5.6, 0.66, 0.81, 0.23, 0.19, 1, 3], [2.4, 0, 0.88, 0.1, 0.18, 0, 2]]) {
+      const x = Math.cos(a) * o, z = Math.sin(a) * o, col = API.vary(c ? sivo : list, R, 0.1); if (y0) rod(g, [0.02, y0, -0.01], [x * 0.95, y1, z * 0.95], 0.012, siva, 3); listje(g, x, y1, z, r, 0.5, col, R);
+      for (let k = 0; k < n; k++) { const t = a + (k - (n - 1) / 2) * 1.5 + (R() - 0.5) * 0.7, q = r * (0.95 + R() * 0.3); cop(g, x + Math.cos(t) * q, y1 + (R() - 0.62) * 0.09, z + Math.sin(t) * q, r * (0.5 + R() * 0.2), API.vary(col, R, 0.12), R); } }
+    EVK = g.geometry(); EVK.userData.treeH = 1; return EVK;   // (treeH: a tree for IChunks whatever its mean colour)
+  }
+  World.ext.cuscoEvkalipt = evkalipt;   // (the tree rows: world-cusco-realizem.js)
+  function nasadi(ctx) {   // 12–20 m (assumed: no source gives the height at Cusco), the crown a good third of it
+    const { out, root } = ctx, H = API.rpHash, mat = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut)), tk = API.ownRnd(() => new API.IChunks(evkalipt(), mat, 96));
+    for (let k = 0; k < MESTA.length; k += 2) { const x = MESTA[k], z = MESTA[k + 1], a = H(Math.round(x * 3), Math.round(z * 3)), b = H(Math.round(z * 5) + 17, Math.round(x * 5) - 9), c = H(Math.round(x * 7) - 31, Math.round(z * 2) + 5), h = 12 + 8 * a;
+      tk.add(x, vrGround(x, z) - 0.2, z, c * 70, h * (0.36 + 0.1 * b), h, [0.9 + b * 0.16, 0.92 + a * 0.14, 0.9 + c * 0.16]); }
+    const n0 = out.treeLod || 0; API.ownRnd(() => { tk.addTo(root, true); if (API.treeLod) { API.treeLod(root, out, mat); out.treeLod = (out.treeLod || 0) + n0; } });
+  }
+
+  World.ext.cusco = (scene, tex, opts) => { MESTA.length = 0; const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none',
     road: { line: 'yellow', edgeC: 'white', mouthFine: true, shoulder: [0.86, 1.02, 1.26] },   // (mouthFine: the side roads' mouths in small triangles, js/world-vrsic.js stubGeo)
-    trees: { kinds: ['gum'], forest: 0.14 },
+    trees: { kinds: ['gum'], forest: 0.14, omit: (x, z) => { MESTA.push(x, z); return true; } },   // (only the places; the trees themselves: nasadi)
+    poles: false,   // (the builder's snow poles are for the ski roads)
     skiers: 0, nets: false, snowbanks: false, rocksIn: true,
     animals: [],
     keepOut,
     extra: (ctx) => {
+      nasadi(ctx);
       // the landmark: the Blender model (assets/landmarks/cusco.glb, tools/znamenitost/cusco.py: the walls and the foundations, odločitev
       // 7. 12.); the walls drawn here until it has loaded (the fallback; also where fetch is missing)
       const g = new API.GB(); for (const W of WALLS) wall(g, W);
@@ -220,6 +259,7 @@
     },
   });
     /* the view beyond the corridor (def.farDem: the basin of Cusco below, the ridges round it; irFar, World.update moves it with the camera) */
+    if (out.stats) out.stats.trees = MESTA.length / 2;
     const FAR = API.irFar ? API.irFar(cFarCol) : null; if (FAR) { FAR.mesh.visible = false; out.root.add(FAR.mesh); out.dyn.irFar = FAR; }
     return out; };
 })();

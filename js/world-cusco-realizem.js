@@ -119,14 +119,14 @@
   }
 
   function rows(ctx, st) {
-    const geo = World.gore.treeGeo('gum', false);
+    const geo = World.ext.cuscoEvkalipt();   // (the eucalyptus of world-cusco.js: tall, a narrow crown)
     ROWS.forEach((L, r) => { let k = 0;
-      points(L, 8, (x0, z0) => { const q = ++k + r * 100, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), x = x0 + (h1 - 0.5) * 1.6, z = z0 + (h2 - 0.5) * 1.6, hgt = 7 + 4 * h3, wid = hgt * (0.85 + 0.25 * h1), n = vrNear(x, z);
+      points(L, 8, (x0, z0) => { const q = ++k + r * 100, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), x = x0 + (h1 - 0.5) * 1.6, z = z0 + (h2 - 0.5) * 1.6, hgt = 9 + 5 * h3, wid = hgt * (0.38 + 0.1 * h1), n = vrNear(x, z);
         if ((n.i >= 0 && (n.dd < 1.5 || n.d - wid / 2 < 9)) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; return; }
         putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; }); });
     { const T = API.T, [m0, m1, side, out] = ROWOUT, put = []; let k = 0;   // the row moved out: by the road's metres, no nearer than OSM has it
       for (let m = m0; m <= m1; m += 8) { const i = T.idx(T.startS + m), q = ++k + 900, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + out + h1 * 0.5),
-        hgt = 7 + 4 * h3, wid = hgt * 0.6; let x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = vrNear(x, z);
+        hgt = 8 + 4 * h3, wid = hgt * 0.4; let x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = vrNear(x, z);
         if (n.i >= 0 && n.dd < 1) {   // inside the hairpin at 2394 m the road's two arms leave a strip under 1 m wide past both barrier lines: the place on this normal farthest past them, one tree to 6 m
           let b = -1, bo = 0; for (let e = side * ((side > 0 ? T.br[i] : T.bl[i]) - 1), q = 0; q <= 40; q++, e += side * 0.1) { const d = dd(T.px[i] + T.nx[i] * e, T.pz[i] + T.nz[i] * e); if (d > b) { b = d; bo = e; } }
           x = T.px[i] + T.nx[i] * bo; z = T.pz[i] + T.nz[i] * bo; n = vrNear(x, z);
@@ -134,7 +134,6 @@
         if (ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; continue; }
         put.push([x, z]);
         putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
-    geo.dispose();
   }
 
   // is (x, z), with m to a side, on a wall or on the earth walls() puts behind it (0-6.5 m to the left of the way; none where the wall is left out by the road)
