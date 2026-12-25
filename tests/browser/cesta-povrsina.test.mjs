@@ -5,7 +5,8 @@
 // circuit's wear and this file's own film of water, which changes the picture in the rain and not on a dry day; Katu: the whole gravel road
 // takes the gravel's grain and no asphalt wear; Rastro: the concrete takes the concrete's grain and gets wet; the frozen tracks (Jezero,
 // Toskana; Sogeri, which has a row in the table) and London are left as they were; in the winter (Katu) no drops' rings in the snowfall and
-// no stones or water on the gravel packed with snow; no shader that fails and no page errors.
+// no stones or water on the gravel packed with snow; the wear and the grain leave the placing of the points alone, or js/perf-mesta.js would
+// draw such a mesh whole, not only the stretch in view; no shader that fails and no page errors.
 // @run 60 s
 // @run with ^js\/(render|world)-cesta\.js$
 // @run with ^js\/world-(dez|rastro)\.js$
@@ -56,6 +57,19 @@ const diff = (i0, wet, code) => page.evaluate(([i0, wet, code]) => {
   shot(); shot(); const a = shot(), b = shot(), undo = new Function('W', 'X', code)(Render.world, X), d = shot(); undo && undo(); const e = shot();
   return { same: cmp(a, b), changed: cmp(a, d), back: cmp(a, e), of: size[0] * size[1] };
 }, [i0, wet, code]);
+// how the programs with the wear and with the grain place their points, from the position to gl_Position, against three.js's own of that kind
+const places = () => page.evaluate(() => {
+  const A = 'vec3 transformed = vec3( position );', Z = 'gl_Position = projectionMatrix * mvPosition;', gl = window.__gl.getContext(), r = { wear: 0, grain: 0, other: [] };
+  const inc = (s) => s.replace(/^[ \t]*#include +<([\w\d./]+)>/gm, (m, n) => inc(THREE.ShaderChunk[n]));
+  const part = (s) => { const a = s.indexOf(A), z = s.indexOf(Z); return a < 0 || z < a ? null : s.slice(a, z).replace(/\s+/g, ''); };
+  const stock = {}; for (const k of ['Lambert', 'Phong', 'Standard']) stock['Mesh' + k + 'Material'] = part(inc(THREE.ShaderLib[k.toLowerCase()].vertexShader));
+  for (const p of window.__gl.info.programs) for (const s of gl.getAttachedShaders(p.program) || []) {
+    if (gl.getShaderParameter(s, gl.SHADER_TYPE) !== gl.VERTEX_SHADER) continue;
+    const t = gl.getShaderSource(s), w = /varying vec2 vCe;/.test(t), g = /varying vec3 vCqN;/.test(t), q = part(t);
+    if (w) r.wear++; if (g) r.grain++; if ((w || g) && (q === null || q !== stock[p.name])) r.other.push(p.name + (w ? ' wear' : '') + (g ? ' grain' : ''));
+  }
+  return r;
+});
 const bad = () => page.evaluate(() => ((window.__gl && window.__gl.info.programs) || []).filter(p => p.diagnostics && !p.diagnostics.runnable).map(p => p.name).join(' '));
 
 try {
@@ -70,6 +84,8 @@ try {
   T.check('the cracks are in the picture, and the same frame twice is the same picture', dRaz.same === 0 && dRaz.changed > 20 && dRaz.back === 0, JSON.stringify(dRaz));
   const dZrno = await diff(0.4, 0, 'const u = X.K.cesta.uK.value, x = u.x; u.x = 0; return () => { u.x = x; };');
   T.check('the grain is in the picture', dZrno.same === 0 && dZrno.changed > 1000 && dZrno.back === 0, JSON.stringify(dZrno));
+  const pl = await places();
+  T.check('the points are placed as three.js places them (js/perf-mesta.js draws only the part in view of such a mesh)', pl.wear > 0 && pl.grain > 0 && pl.other.length === 0, JSON.stringify(pl));
 
   console.log('-- Zandvoort, a circuit with this file\'s own film of water');
   const za = await build('zandvoort');
