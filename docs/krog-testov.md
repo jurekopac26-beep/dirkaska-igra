@@ -63,8 +63,8 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
     pred drugimi, drug vnos v skupni datoteki, dodana ali izbrisana skupna datoteka, napaka pri razvrstitvi.
 - **Osnova**: pull request se primerja z `main` (prvi starš združitvenega commita), potisk na `main` z zadnjim uspešnim krogom na `main`
   (tudi nočnim): tako ne uide koda, katere krog je odpadel (vmesni krogi na `main`) ali padel. Nočni in ročni zagon: vse.
-- **Kratek krog** (posla »Kratek krog (Node)« in »Kratek krog (brskalnik k/3)«; `node tests/run.js --kratek <id,id> --files <datoteke>
-  node|browser [--shard k/3]`): povezani testi spremenjenih datotek (kot `--related`), testi čez vse proge (`PO_PROGAH`: golden, races,
+- **Kratek krog** (posla »Kratek krog (Node)« in »Kratek krog (brskalnik k/4)«; `node tests/run.js --kratek <id,id> --files <datoteke>
+  node|browser [--shard k/4]`): povezani testi spremenjenih datotek (kot `--related`), testi čez vse proge (`PO_PROGAH`: golden, races,
   serpentine, lestvica, smoke, world, perf, gfx, memory) samo na teh progah (`PROGE`, `tests/lib/sim.js`: neznana ali testna proga je
   napaka, `--update` s `PROGE` tudi) in varovalo testnih prog. Deli po časih s temi progami (`PROGA_SECS`: stalni del in ena proga v s).
   »Igra v brskalniku« je zelen, ko so zeleni vsi deli kroga, ki je tekel. Uspel kratek krog shrani artefakt `kratek-<odtis>`: krog iste
@@ -158,7 +158,7 @@ Nestabilna `m45` in `cars-ui`: fiksni zamiki zamenjani s čakanjem na stanje (za
 
 - **11 delov**: ~56 min, en stroj več na krog; več kot 11 ni boljše (memory ~56 min je meja). Odloči koordinacija.
 - **Več testov hkrati v enem poslu**: en test porabi ~3,2 od 4 jeder (programski WebGL, SwiftShader); hitreje ne bi bilo, nestabilnost bi rasla.
-- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Enako world (`world2`) in gfx (od 23. 12. 2026 v šestih delih, `gfx` do `gfx6`, vsaka šesta proga, da noben del hitrega kroga ne traja nad ~10 min; garaža iz istega razloga v petih, `garage` do `garage-5`, vozni park v treh, `fleet` do `fleet-3`, vsako tretje vozilo, `tests/lib/fleet-deli.js`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
+- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Od 22. 12. 2026 je prva polovica razdeljena še na tri dele (`memory4.test.mjs`, `memory5.test.mjs`): vsaka spremenjena vrstica v `memory.test.mjs` je v »Hitrem krogu« pognala ~56 min dolg test, posel pa ima mejo 45 min (#1790); zdaj po ~23–29 min, vse proge ostanejo preverjene (v dveh delih je imel `memory4` tri petine prog, ~40 min, in 23. 12. ni prišel pod mejo 38 min; cela polovica je na `main` ponoči trajala 47 in 85 min, odvisno od stroja). Enako world (`world2`) in gfx (od 23. 12. 2026 v šestih delih, `gfx` do `gfx6`, vsaka šesta proga, da noben del hitrega kroga ne traja nad ~10 min; garaža iz istega razloga v petih, `garage` do `garage-5`, vozni park v treh, `fleet` do `fleet-3`, vsako tretje vozilo, `tests/lib/fleet-deli.js`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
 - **Predpomnilnik Playwrighta**: ~5 s na posel, ne odtehta zapletov.
 - **Preskok po imenih spremenjenih datotek** (samo `.md` proti prejšnjemu commitu): odtis primerja vso kodo z že preverjeno, zato zajame tudi
   združitev na `main` in ne zgreši kode, ki je prišla iz drugega pull requesta. Razvrstitev po vrsti spremembe (9. 11. 2026) zato na `main` primerja

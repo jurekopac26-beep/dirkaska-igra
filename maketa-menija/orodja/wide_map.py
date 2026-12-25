@@ -24,12 +24,13 @@ VERBOSE = os.environ.get('WIDE_VERBOSE')
 
 WIDE_F = 0.5        # the painted land's pixels per tile pixel (it is seen from afar: half the tile's detail is plenty)
 EXT = {824: 300, 1100: 240}   # the margin round the tile, in tile pixels, by the tile's width (a tall or wide frame shows this much more)
+EXT_T = {'ghoufi': 480}   # a track of its own margin: its route, nearly square, on its side clear of the weather and the cameras (js/menu.js fitMaps)
 SHADOW_K = 0.4   # how dark the sun's cast shadows are painted (the game's island has only its own; a mountain's long shadow would not fit it)
 FEATHER = 18.0  # the island's soft edge: from opaque to clear over this many tile pixels
 RING_M = 150.0  # the made-up rim of ground-only cells round the island's trees, in metres: cut off before the soft edge starts
 RING_PX = {'monaco': 8, 'riviera': 18, 'montreal': 6, 'toronto': 8}   # (where the island is a whole town to the tile's edge, or narrow land between water: only a thin rim)
 WATER_OUT = {'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
-STRIP_M = {'chapman': 260, 'mombasa': 110, 'portobelo': 90}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
+STRIP_M = {'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'seoul': 130, 'luanda': 130}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
 BEACH = {'bangsaen', 'mombasa', 'portobelo'}   # (a beach between the road and the sea: the island goes on to the shore there, no rim cut; the painted sea flat, no seabed in its shading)
 SEA_BARE = {'portobelo'}   # (the land cover's bare cells joined to the sea are sea: WorldCover's strips along the shore, under the seabed's depths)
 H_SMOOTH = {'rastro': 5.0, 'tianmen': 6.0, 'bangsaen': 2.0, 'balea': 6.0, 'tapini': 8.0}   # (output pixels: where the heights are coarse for the tile's scale, their steps would show in the shading)
@@ -63,7 +64,7 @@ class Frame:
         R, X, G = load(tid)
         self.tid, self.W, self.H, self.route = tid, R['W'], R['H'], np.array(R['route'], dtype=np.float64)
         self.A, self.B, self.tx, self.ty = X['fit']; self.q = self.A ** 2 + self.B ** 2; self.k = math.sqrt(self.q); self.mpp = 1 / self.k
-        self.ext = EXT[self.W]; self.f = WIDE_F
+        self.ext = EXT_T.get(tid, EXT[self.W]); self.f = WIDE_F
         self.wo, self.ho = int(round((self.W + 2 * self.ext) * self.f)), int(round((self.H + 2 * self.ext) * self.f))
         # the world on the Earth; a shortened copy of a real road (kind 'scaled' with a real finish) is stretched to reach the real finish
         s = 1.0

@@ -1461,6 +1461,7 @@ const World = (function () {
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
+    NRM.P = NRM.T = null; NRM.x = NaN;   // (nor nrNear's last answer: its grid holds the whole last world, about 150 MB)
     if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);
@@ -5215,7 +5216,7 @@ const World = (function () {
     x.fillStyle = '#f2f2ee'; for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#d8262a' : '#f2f2ee'; x.beginPath(); x.moveTo(250 - k * 31, 140 + k * 18.5); x.lineTo(250 - (k + 1) * 31, 140 + (k + 1) * 18.5); x.lineTo(240 - (k + 1) * 31, 140 + (k + 1) * 18.5); x.lineTo(240 - k * 31, 140 + k * 18.5); x.fill(); }
     x.fillStyle = '#1c5fd6'; x.fillRect(262, 196, 84, 34); x.fillStyle = '#f2f2ee'; x.fillRect(262, 206, 84, 8); x.fillStyle = '#111'; x.fillRect(266, 226, 16, 10); x.fillRect(326, 226, 16, 10);   // the leader
     x.fillStyle = 'rgba(10,12,18,.82)'; x.fillRect(12, 12, 150, 132);
-    const rows = [['1', '7', '#e8e8ee'], ['2', '3', '#1c5fd6'], ['3', '11', '#f2c230'], ['4', '5', '#2fa84f']];   // (the place, the car's colour and its number, as on the start's screen: no names)
+    const rows = [['1', 'AVTO 12', '#e8e8ee'], ['2', 'AVTO 27', '#1c5fd6'], ['3', 'AVTO 8', '#f2c230'], ['4', 'AVTO 35', '#2fa84f']];
     x.font = 'bold 22px Arial, sans-serif'; x.textBaseline = 'middle';
     rows.forEach(([p, nm, col], k) => { const yy = 32 + k * 30; x.fillStyle = '#fff'; x.fillText(p, 22, yy); x.fillStyle = col; x.fillRect(42, yy - 10, 5, 20); x.fillStyle = '#fff'; x.fillText(nm, 54, yy); });
     x.fillStyle = '#d8262a'; x.fillRect(420, 14, 80, 32); x.fillStyle = '#fff'; x.font = 'bold 22px Arial, sans-serif'; x.fillText('LIVE', 432, 31);

@@ -33,9 +33,9 @@
 //   Stari dotik; S.crTf: Core.TX.tf not set, 1, 2, at once; the row is Realistično's own, dimmed with any other version): the two rows
 //   after Poškodbe avtov, Vklop and Po masah marked; kept in the settings; in English (Debris: Off / On; Traffic crashes: By weight /
 //   Truck knocked off from 120 km/h / Old touch)
-// - a new player (nothing stored): Trki Realistično (Core.TX.cv 6), Poškodbe avtov Samo videz, Odpadli deli Vklop, Trk s prometom Po
+// - a new player (nothing stored): Fizika vožnje Nova (25. 12. 2026), Trki Realistično (Core.TX.cv 6), Poškodbe avtov Samo videz, Odpadli deli Vklop, Trk s prometom Po
 //   masah; an existing player (settings from before the buttons, Mehka; no tdgp-defaults-v6): moved once to Realistično and Vklop,
-//   Poškodbe avtov as chosen; a choice after that kept over a reload
+//   and with a stored Klasična once to Nova (tdgp-defaults-v9), Poškodbe avtov as chosen; a choice after that kept over a reload
 //   node tests/browser/nova.test.mjs
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
 
@@ -107,6 +107,7 @@ try {
     const tx = () => page.evaluate(() => Object.assign({}, Core.TX));
     const none = (t) => t.cv === 1 && Object.keys(t).filter(k => k !== 'cv').every(k => t[k] === null);   // (nothing set: Kot zdaj, the version Simulacija: the tests' own choice, lib.mjs, and the core's own)
     const pick = async (k, v) => { await page.click(`#s-settings [data-set="${k}"] [data-v="${v}"]`); await page.waitForTimeout(150); };
+    const pickH = async (k, v) => { await page.evaluate(([k, v]) => document.querySelector(`#s-settings [data-set="${k}"] [data-v="${v}"]`).click(), [k, v]); await page.waitForTimeout(150); };   // (a row Nastavitve keep hidden: Razbijanje, paket P1)
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-settings') || '{}'));
     // the version row in the list (Trki: Realistično, Kot zdaj) and the older versions' row of Preizkus (old; all: what is marked in the two rows
     // together, one button), the row's note, the note of Preizkus' knock rows, the rows dimmed
@@ -238,14 +239,14 @@ try {
     // Stara: the old knock (Core.TX.cv 5): the knock rows of Preizkus keep their choice (Core leaves them out), dimmed; Razbijanje: odboji in
     // vrtenje ob trku applies (Core.XR.bump as chosen); in English; Kot zdaj again: nothing set
     await page.evaluate(() => { window.__game.onAction('to-settings'); document.getElementById('set-test').open = true; }); await page.waitForTimeout(300);
-    await pick('crE', 3); await pick('xBump', 1); await pick('crV', 4);
+    await pick('crE', 3); await pickH('xBump', 1); await pick('crV', 4);
     const o1 = await ver(), x1 = await tx(), xr1 = await page.evaluate(() => Core.XR.bump), r1 = await rows();
     T.check('Stara (the older versions\' row of Preizkus): Core.TX.cv 5, marked there and named under the row Trki, the 7 knock rows of Preizkus dimmed and keeping their choice (Odboj: Večji, cE 1.6), their note says they do not apply; Razbijanje: odboji in vrtenje ob trku not dimmed and on (Core.XR.bump 1)',
       x1.cv === 5 && x1.cE === 1.6 && o1.all === '4' && o1.old.sel === '4' && o1.sel === '' && o1.dim === CRD && /ne veljajo/.test(o1.cr) && OLDER('Stara', 'Trki kot prej').test(o1.note) && xr1 === 1 && r1[6].sel === '3:Večji', JSON.stringify({ o1, x1, xr1 }));
     await page.click('#s-settings [data-set="lang"] [data-v="en"]'); await page.waitForTimeout(300);
     const oe = await ver();
     await page.click('#s-settings [data-set="lang"] [data-v="sl"]'); await page.waitForTimeout(200);
-    await pick('crV', 0); await pick('crE', 0); await pick('xBump', 0);
+    await pick('crV', 0); await pick('crE', 0); await pickH('xBump', 0);
     const o2 = await ver(), x2 = await tx();
     T.check('Stara in English (Old marked in Older versions, "An older version from Test is chosen (Old). The knocks as before", the rows "do not apply"); Kot zdaj again: only Razbijanje dimmed, nothing set',
       oe.all === '4' && oe.old.sel === '4' && /^An older version from Test is chosen \(Old\)\. The knocks as before/.test(oe.note) && /do not apply/.test(oe.cr) && o2.sel === '0' && o2.all === '0' && o2.dim === 'xBump' && none(x2), JSON.stringify({ oe, o2, x2 }));
@@ -337,9 +338,9 @@ try {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 640, height: 360 });
     await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300);
     const a = await page.evaluate(() => { const S = window.__game.S, sel = (k) => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v + ':' + b.textContent).join('+');
-      return { cv: Core.TX.cv, deb: Core.TX.deb, tf: Core.TX.tf, sel: ['crV', 'damage', 'debris', 'crTf'].map(sel).join(), S: [S.crV, S.damage, S.debris, S.crTf].join(), note: document.getElementById('crv-note').textContent.slice(0, 40) }; });
-    T.check('a new player (nothing stored): Trki Realistično (Core.TX.cv 6, its sentence under the row), Poškodbe avtov Samo videz, Odpadli deli Vklop (Core.TX.deb not set), Trk s prometom Po masah (Core.TX.tf not set); no errors on the page',
-      a.cv === 6 && a.deb === null && a.tf === null && a.sel === '5:Realistično,1:Samo videz,1:Vklop,0:Po masah' && a.S === '5,1,1,0' && /^Kot pravi trk/.test(a.note) && !errors.length, JSON.stringify(a) + ' ' + errors.slice(0, 3).join(' | '));
+      return { cv: Core.TX.cv, deb: Core.TX.deb, tf: Core.TX.tf, sel: ['phys', 'crV', 'damage', 'debris', 'crTf'].map(sel).join(), S: [S.phys, S.crV, S.damage, S.debris, S.crTf].join(), note: document.getElementById('crv-note').textContent.slice(0, 40) }; });
+    T.check('a new player (nothing stored): Fizika vožnje Nova, Trki Realistično (Core.TX.cv 6, its sentence under the row), Poškodbe avtov Samo videz, Odpadli deli Vklop (Core.TX.deb not set), Trk s prometom Po masah (Core.TX.tf not set); no errors on the page',
+      a.cv === 6 && a.deb === null && a.tf === null && a.sel === 'nova:Nova,5:Realistično,1:Samo videz,1:Vklop,0:Po masah' && a.S === 'nova,5,1,1,0' && /^Kot pravi trk/.test(a.note) && !errors.length, JSON.stringify(a) + ' ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
   {
@@ -349,19 +350,20 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     await page.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-nu1', 'tdgp-noadapt']) localStorage.setItem(k, '1'); localStorage.setItem('tdgp-menu', 'old');
-      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, sound: 0, track: 'jezero' })); } });
+      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, phys: 'cs', sound: 0, track: 'jezero' })); } });
     const load = async (again) => { if (again) await page.reload({ timeout: 180000 }); else await page.goto(srv.base + '/index.html', { timeout: 180000 }); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
       await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300); };
-    const now = () => page.evaluate(() => { const S = window.__game.S, s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'), f = (o) => [o.crV, o.debris, o.damage].join();
-      return { S: f(S), stored: f(s), cv: Core.TX.cv, deb: Core.TX.deb, v6: localStorage.getItem('tdgp-defaults-v6'), sel: ['crV', 'debris', 'damage'].map(k => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v).join('+')).join() }; });
+    const now = () => page.evaluate(() => { const S = window.__game.S, s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'), f = (o) => [o.crV, o.debris, o.damage].join(), ph = [S.phys, s.phys, localStorage.getItem('tdgp-defaults-v9')].join();
+      return { ph, S: f(S), stored: f(s), cv: Core.TX.cv, deb: Core.TX.deb, v6: localStorage.getItem('tdgp-defaults-v6'), sel: ['crV', 'debris', 'damage'].map(k => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v).join('+')).join() }; });
     await load(false);
     const m0 = await now();
     for (const k of ['crV', 'debris']) { await page.click(`#s-settings [data-set="${k}"] [data-v="0"]`); await page.waitForTimeout(150); }
+    await page.click('#s-settings [data-set="phys"] [data-v="cs"]'); await page.waitForTimeout(150);
     const m1 = await now();
     await load(true);
     const m2 = await now();
-    T.check('an existing player (a stored Mehka and Poškodbe avtov Vklop from before the buttons): moved once to Realistično (Core.TX.cv 6) and Odpadli deli Vklop, Poškodbe avtov as chosen (tdgp-defaults-v6); Kot zdaj and Izklop picked after that: kept over a reload (Core.TX.cv 1, deb 0); no errors on the page',
-      m0.S === '5,1,2' && m0.stored === '5,1,2' && m0.cv === 6 && m0.deb === null && m0.v6 === '1' && m0.sel === '5,1,2' && m1.S === '0,0,2' && m1.stored === '0,0,2' && m1.cv === 1 && m1.deb === 0 && m1.sel === '0,0,2'
+    T.check('an existing player (a stored Mehka and Poškodbe avtov Vklop from before the buttons): moved once to Realistično (Core.TX.cv 6) and Odpadli deli Vklop, Poškodbe avtov as chosen (tdgp-defaults-v6); a stored Klasična once to Nova (tdgp-defaults-v9); Kot zdaj, Izklop and Klasična picked after that: kept over a reload (Core.TX.cv 1, deb 0); no errors on the page',
+      m0.ph === 'nova,nova,1' && m1.ph === 'cs,cs,1' && m2.ph === 'cs,cs,1' && m0.S === '5,1,2' && m0.stored === '5,1,2' && m0.cv === 6 && m0.deb === null && m0.v6 === '1' && m0.sel === '5,1,2' && m1.S === '0,0,2' && m1.stored === '0,0,2' && m1.cv === 1 && m1.deb === 0 && m1.sel === '0,0,2'
       && m2.S === '0,0,2' && m2.stored === '0,0,2' && m2.cv === 1 && m2.deb === 0 && m2.sel === '0,0,2' && m2.v6 === '1' && !errors.length, JSON.stringify({ m0, m1, m2 }) + ' ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }

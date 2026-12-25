@@ -45,7 +45,10 @@
     <button class="g-track" data-act="track" id="g-track">Izberi progo</button>
     <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
   </header>
-  <button class="g-pod" id="g-pod" data-act="under" aria-label="Pogled od spodaj" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 11V8.6l3-.8L8 4.5h6.5l3 3.2 4 1V11h-2.2a2.3 2.3 0 0 0-4.4 0H9.1a2.3 2.3 0 0 0-4.4 0z" fill="currentColor"/><path d="M12 21v-6.5M8.8 17.2 12 14l3.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="g-vrsta" id="g-vrsta" role="group" aria-label="Vrsta vozil">
+    <button data-act="osebna" aria-label="Osebna vozila" aria-pressed="true"><svg viewBox="0 0 28 20"><path d="M1.5 14.5v-4l4-1.2L9 4.6h8.6l4.2 4.6 4.7 1.2v4.1h-2.3a3 3 0 0 0-6 0h-8a3 3 0 0 0-6 0z" fill="currentColor"/><path d="M10 6.2h3v3H7.9zM14.4 6.2h2.5l2.7 3h-5.2z" fill="var(--bg)"/><circle cx="7.2" cy="14.8" r="2.1" fill="currentColor"/><circle cx="21.2" cy="14.8" r="2.1" fill="currentColor"/></svg></button>
+    <button data-act="velika" aria-label="Velika vozila" aria-pressed="false"><svg viewBox="0 0 28 20"><path d="M1 2.5h16v12h-2a3 3 0 0 0-6 0H1zM18 5.5h4.6l3.9 4.6v4.4h-1.3a3 3 0 0 0-6 0H18z" fill="currentColor"/><path d="M19.6 7.1h2.2l2.3 2.9h-4.5z" fill="var(--bg)"/><circle cx="12" cy="14.8" r="2.1" fill="currentColor"/><circle cx="22.2" cy="14.8" r="2.1" fill="currentColor"/></svg></button>
+  </div>
 
   <div class="g-low" id="g-low">
     <div class="g-namerow"><h2 id="g-name">LEV S</h2><small id="g-sub"></small></div>
@@ -131,6 +134,13 @@
 <script src="js/cars/mamut.js"></script>
 <script src="js/cars/nosorogmt.js"></script>
 <script src="js/cars/slonmt.js"></script>
+<script src="js/data/ograje.js"></script>
+<script src="js/trki/snovi.js"></script>
+<script src="js/trki/celo.js"></script>
+<script src="js/trki/drsenje.js"></script>
+<script src="js/trki/potisk.js"></script>
+<script src="js/trki/pristanek-nova.js"></script>
+<script src="js/trki/splet.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tex.js"></script>
 <script src="js/world.js"></script>
@@ -140,6 +150,8 @@
 <script src="js/garaza-dno.js"></script>
 <script src="js/garaza-detajl/seznam.js"></script>
 <script src="js/garaza-detajl/osnova.js"></script>
+<script src="js/garage-odpiranje.js"></script>
+<script src="js/garage-odpiranje-stare.js"></script>
 <script src="js/garage3d.js"></script>
 <script src="js/garage-videz.js"></script>
 <script src="js/garage-shop.js"></script>

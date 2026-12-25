@@ -19,7 +19,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 3, weight: 4, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'v8', hz: 0.9, turbo: 0, loud: 1 },
-    partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp',
+    partNames: { grille: 'front grille', tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp',
       tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', wiperFront: 'windscreen wiper', aerial: 'aerial' },
     // the truck's set (the bumpers, the doors, the mirrors) and the pickup's own: the bonnet, the tailgate, each lamp, the plate on
     // the rear step bumper (one pair of doors: a regular cab)
@@ -27,6 +27,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {
         hood: { lx: 0.65 },
         tailgate: { z: 1, th: 0.7, m: 14, rW: 0.45, h: 0.08, lx: -1.07, lz: 0, f: 0.35 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 2.5, r: 0.44, h: 0.04, lx: 0.91, lz: 0, y: 1 },
         headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: -0.68, y: 1.1 },
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: 0.68, y: 1.1 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.07, lz: -0.9, y: 1.08 },
@@ -38,7 +40,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
       over: { doorL: { lx: 0.24, y: 1.1 }, doorR: { lx: 0.24, y: 1.1 }, mirrorL: { lx: 0.34, y: 1.42 }, mirrorR: { lx: 0.34, y: 1.42 } } },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1400, inner: 1400 },   // (kojot's shell, cut: one row of seats, the arch lips' loops shorter, flat lenses, no frame rails or axle tube, no roof beads)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1350 },   // (kojot's shell, cut: one row of seats, the arch lips' loops shorter, flat lenses, no frame rails or axle tube, no roof beads)
       body: { len: 5.3, wid: 1.85, door: [0.98, -0.4], bumpY: [0.76, 0.64],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.855, 0.885, 0.47, 1.25, 0.865, 1.28, 0.006, 'b', 0.1],      // the tailgate's face (the cap)
@@ -59,6 +61,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.75, 1.1], y: [1.2, 1.7], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [-0.4, 0.98], bands: ['side', 'window'], y: [0.5, 2.06], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.39, 2.41], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.39, 2.41], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [2.064, 2.6], bands: ['tuck', 'side'], y: [-1, 0.76] }, { part: 'bumperF', x: [2.41, 2.6], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.9, -2.271], bands: ['tuck', 'side'], y: [-1, 0.64] });
         R.push({ part: 'hood', x: [1.1, 2.39], bands: ['window', 'edge', 'crown'], top: true });   // (the bonnet ends at the lamp face's top: the face stays with the body)
@@ -113,22 +118,25 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
         }
+        { // (behind the lamp face, seen once the grille or a lamp is off: dark across the whole opening, 3.5 cm behind the skin in the middle, 4 cm at the lamps, so a dent does not bring paint through it)
+          const q = (y, z, d) => [2.41 - (y - 0.766) * 0.039 - d, y, z], o = { part: 'body', inner: true, sub: 'hole' };
+          face([q(0.721, -0.319, 0.035), q(0.721, 0.319, 0.035), q(1.276, 0.319, 0.035), q(1.276, -0.319, 0.035)], [0.07, 0.07, 0.08], [1, 0, 0], o);
+          for (const sd of [-1, 1]) face([q(0.721, sd * 0.299, 0.04), q(0.721, sd * 0.828, 0.04), q(1.268, sd * 0.838, 0.04), q(1.276, sd * 0.299, 0.04)], [0.05, 0.05, 0.055], [1, 0, 0], o); }
         // ---- the nose: square lamps in the upper corners (parts of their own), a flat lens in each; one big grey frame between them
         //      round the grille, a wide bar across it at the lamps' height ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
-          K.headLamp(2.3935, 1.1, sd * 0.68, 0.07, { shape: 'rect', w: 0.26, h: 0.2, ring: B, host: hz });
-          K.rect(2.3895, 1.1, sd * 0.68, 0.24, 0.18, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
-          K.rect(2.3985, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
-        K.deli('maska', () => { K.rect(2.4005, 1.0, 0, 0.98, 0.46, GR, { part: 'body' });
-          K.grille(2.405, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
-          K.rect(2.407, 1.08, 0, 0.9, 0.07, GR, { part: 'body' }); });
+          K.headLamp(2.4007, 1.1, sd * 0.68, 0.07, { pts: [[-0.13, -0.1], [0.13, -0.1], [0.13, 0.1], [-0.13, 0.1]], lean: 0.039, ring: B, host: hz });   // (leaning with the panel, in front of its paint)
+          K.rect(2.4057, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
+        K.part('grille', () => K.deli('maska', () => { K.rect(2.4045, 1.0, 0, 0.98, 0.46, GR, { part: 'grille' });
+          K.grille(2.409, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
+          K.rect(2.411, 1.08, 0, 0.9, 0.07, GR, { part: 'grille' }); }));
         // ---- the front bumper (steel, a fleet truck's: no fog lamps): the plate, the intake under it; the indicators at the lamps' outer ends and the
         //      repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {
           K.rect(2.447, 0.6, 0, 0.4, 0.13, WH);
           K.grille(2.447, 0.53, 0, 0.7, 0.06, { slats: 1 });
         });
-        K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.3935, 0.96, sd * 0.68, 0.24, 0.05, AMB, { host: sd < 0 ? 'headL' : 'headR' });
+        K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.4055, 0.96, sd * 0.68, 0.24, 0.05, AMB, { host: sd < 0 ? 'headL' : 'headR' });
           K.rect(2.1, 1.06, sd * (L.prop(2.1, 'w') + 0.003), 0.07, 0.024, AMB, { dir: fz(sd), host: 'body' }); } });
         K.deli('aero', () => { K.box(2.4, 0.43, 0, 0.1, 0.05, 1.6, 0, B, null, false, { part: 'bumperF' }); });
         // ---- the bonnet: flat and high, a wide low bulge down its middle (the garage's bonnet in its place: K.deli) ----
@@ -252,7 +260,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      panel behind the step bumper ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(2.3, 0.86, 0, 1.6, 0.72, K.shade(P, 0.62), od('x'));
-          K.box(2.33, 0.66, 0, 0.05, 0.56, 1.2, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.33, 0.66, 0, 0.05, 0.56, 1.2, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.76, 0.88, 1.0, 1.12]) K.rect(2.3565, y, 0, 1.16, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) K.rect(2.25, 0.62, sd * 0.86, 0.3, 0.36, K.shade(P, 0.55), od(fz(sd)));
           K.box(2.4, 0.5, 0, 0.06, 0.12, 1.6, 0, ST, null, true, o);

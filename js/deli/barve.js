@@ -10,12 +10,14 @@
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
                    sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
-                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] } }
+                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] },
+                   band: [x0, x1] the ends of option 10's chequered band (none: from the rear stretch + 0.05 to the front one - 0.05; a
+                   band that would be cut by one section of the shell more than its triangles allow: MEDVED's, at its rear door) }
        soncni_pas  a band across the windscreen's top, edge to edge (texts in a 5 x 7 pixel font: generic or fictional);
                    mounts.soncni_pas { x: [top, foot], lift: more over a windscreen whose glass panels bulge over the top's line; pane:
                    [top inner, top corner, base inner, base corner], a windscreen that is a pane of its own (its right half), part: its part,
                    w: its half width (none: out to the top's crease, wt; a pane in a frame narrower than the loft's top, GAD's) }
-       zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r }
+       zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r, top: true (the filler on the car's top: x, z its middle, y the top's height there; in part) }
        celjusti    the brake calipers behind the rims' spokes (in the body: they never spin; a steered wheel turns past them a little);
                    with a brake kit (zavore) none of their own: the kit's caliper in their colour (DELI.calColour(n), js/deli/bok.js);
                    mounts.celjusti { r: [r0, r1] (m from the hub), a: [a0, a1] (degrees from forward, up) }
@@ -200,7 +202,7 @@
       case 7: hoodSide((x0, x1, z0, z1) => chq(topP, x1 - 0.16, x1 - 0.02, z0, z1, 3, 8)); break;   // šahovnica: a chequered band across the bonnet's nose
       case 8: hoodSide((x0, x1, z0, z1) => outlined(topP, [[x1 - 0.03, z0 + 0.02], [x1 - 0.03, z0 + 0.12], [(x0 + x1) / 2 + 0.04, z0 + 0.1], [(x0 + x1) / 2 + 0.06, z1 - 0.02], [x0 + 0.04, z1 - 0.03], [(x0 + x1) / 2 - 0.04, (z0 + z1) / 2 + 0.03], [(x0 + x1) / 2 - 0.06, z0 + 0.04]], YE, 1.08)); break;   // velika strela
       case 9: fire(sideP, door[1] - 0.02, door[0] + 0.02, y0 + 0.02, y1 - 0.02, 5, 1); break;   // plameni po bokih: flames along each side from the front of the door
-      case 10: { sideP(rect(qua[0] + 0.05, y1 - 0.15, fen[1] - 0.05, y1 - 0.14), S, 0.008); chq(sideP, qua[0] + 0.05, fen[1] - 0.05, y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it
+      case 10: { const b = m.band || [qua[0] + 0.05, fen[1] - 0.05]; sideP(rect(b[0], y1 - 0.15, b[1], y1 - 0.14), S, 0.008); chq(sideP, b[0], b[1], y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it (m.band: its ends)
       case 11: {   // dirkalni vzorec: a swoosh tapering back along each side, three speed lines at its nose, a wedge on the bonnet
         sideP([[fen[1] - 0.04, ym + 0.07], [qua[0] + 0.15, ym + 0.01], [qua[0] + 0.15, ym - 0.01], [fen[1] - 0.04, ym - 0.06]], S, 0.008);
         for (let i = 0; i < 3; i++) sideP([[fen[1] - 0.06 - i * 0.07, y1 - 0.03], [fen[1] - 0.1 - i * 0.07, y1 - 0.03], [fen[1] - 0.17 - i * 0.07, ym + 0.1], [fen[1] - 0.13 - i * 0.07, ym + 0.1]], BLK, 0.008);
@@ -276,7 +278,7 @@
     15: { cap: [0.55, 0.56, 0.6], ring: [0.36, 0.37, 0.4], bolts: 8 }, 16: { cap: [0.86, 0.6, 0.12], ring: BLK, bolts: 8, lever: BLK, big: 1.35, quick: true } };
   function zamasek(K, n, m) {
     const o = ZAM[n]; if (!o) return; const r = (m.r || 0.045) * (o.big || 1), sd = Math.sign(m.z) || 1, x = m.x, y = m.y, z0 = m.z, c = (q) => q === 'p' ? K.paint : q === 's' ? K.strp : q;
-    const P = (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: 'body' };
+    const P = m.top ? (u, v, l) => [x + u, y + l, z0 - v] : (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: m.top && m.part || 'body' };   // (top: true, a filler on a deck or a scuttle, the cap lying on it face up: BLISK's, STRELICA's)
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };

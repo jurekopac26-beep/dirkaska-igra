@@ -371,6 +371,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the floor: the shell's bare paint, the tunnel up the middle; the driver's heel plate, the co-driver's foot rest (chequer plate)
           K.face([[-1.7, 0.245, 0.7], [0.72, 0.245, 0.7], [0.72, 0.245, -0.7], [-1.7, 0.245, -0.7]], FLR, o);
           K.box(0.0, 0.215, 0, 1.4, 0.1, 0.22, 0, FLR, FLR, true, o);
+          F([[0.72, 0.245, -0.7], [0.72, 0.245, 0.7], [0.82, 0.64, 0.7], [0.82, 0.64, -0.7]], K.shade(P, 0.55), [-1, 0.3, 0], o);   // the toe board up to the dashboard's lower edge (the doors open: no gap under it)
           K.face([[0.3, 0.249, DZ + 0.2], [0.68, 0.249, DZ + 0.2], [0.68, 0.249, DZ - 0.2], [0.3, 0.249, DZ - 0.2]], ALU, o);
           F([[0.52, 0.25, -DZ - 0.2], [0.52, 0.25, -DZ + 0.2], [0.7, 0.36, -DZ + 0.2], [0.7, 0.36, -DZ - 0.2]], ALU, [-0.6, 0.8, 0], o);
           // the dashboard: one skin across (flocked: no glare in the screen), its face falling to the knees; the binnacle over the two

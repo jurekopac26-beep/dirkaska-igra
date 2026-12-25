@@ -35,12 +35,17 @@ try {
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { __garage.longFit = true; });   // (the long shows by the arms below; the user's »Kupi« is short, D 15. 12.: checked at the end)
-  // the buttons of the cars before and after: their pictures there at once, the page opened (drawn with the page, not waited for)
-  const btnPics = () => page.evaluate(() => { const O = __garage.ORDER, i = O.indexOf(__garage.S.car), t = __garage.thumbs();
+  // the buttons of the cars before and after (in the shown car's half, cars or large vehicles): their pictures there at once, the page
+  // opened: the car's own, or until it is drawn its ready-made one (assets/garaza/avti)
+  const btnPics = () => page.evaluate(() => { const O = __garage.row(), i = O.indexOf(__garage.S.car), t = __garage.thumbs();
     return [[O[(i - 1 + O.length) % O.length], 'g-prev'], [O[(i + 1) % O.length], 'g-next']].map(([id, el]) => { const m = document.querySelector('#' + el + ' .th img'), c = __garage.S.cars[id].color;
-      return !!(m && /^data:image\/png/.test(m.src) && t[id] && m.src === t[id][c]); }); });
+      return !!(m && m.complete && m.naturalWidth >= 160 && (t[id] && t[id][c] ? m.src === t[id][c] : m.src.endsWith('/assets/garaza/avti/' + id + '.webp'))); }); });
   { const b = await btnPics(); T.check('the cars\' buttons: both pictures there at once, the page opened', b.every(Boolean), JSON.stringify(b)); }
   await page.waitForTimeout(800);
+  // (the guide comes 0.4 s after the first picture; that one alone takes some 4 s in software drawing: two pictures waited for first,
+  // then the guide within 5 s, else it comes too late)
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction(() => document.getElementById('g-guide').classList.contains('on'), null, { timeout: 5000 }).catch(() => {});
   // the guide on the first visit (a fresh profile): six steps, each a ring round what to tap and a bubble; done, it is not shown again
   {
     const g = await page.evaluate(async () => { const el = document.getElementById('g-guide'), out = { on: el.classList.contains('on'), steps: [] };
@@ -114,10 +119,10 @@ try {
     T.check('opens: 11.500 by the gold coin, LEV S on the turntable, the go button "Izberi", Izberi progo at the top (a flag, no words: no track known yet, a chequered one)', u.money === '11.500' && u.name === 'LEV S' && u.info.car === 'levs' && u.go === 'Izberi' && u.track === 'Izberi progo' && u.flag, JSON.stringify({ money: u.money, name: u.name, car: u.info.car, go: u.go }));
     const L0 = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(), st = r('g-stage'), app = document.getElementById('g-app').getBoundingClientRect(), cr = r('g-cr'), hd = document.querySelector('.g-head').getBoundingClientRect();
       const pv = r('g-prev'), nx = r('g-next'), go = r('g-go'), row = document.querySelector('.g-namerow').getBoundingClientRect(), nm = [...document.querySelectorAll('.g-cb .nm')];
-      return { full: Math.abs(st.top - app.top) < 1 && Math.abs(st.bottom - app.bottom) < 1 && Math.abs(st.width - app.width) < 1, coin: +(cr.width / (hd.width - 28)).toFixed(2), hr: !document.getElementById('g-vrsta') && Math.abs(cr.right - (hd.right - 14)) < 2, cars: pv.bottom <= go.top && nx.bottom <= go.top && Math.abs(pv.top - nx.top) < 1 && pv.right < nx.left,
+      return { full: Math.abs(st.top - app.top) < 1 && Math.abs(st.bottom - app.bottom) < 1 && Math.abs(st.width - app.width) < 1, coin: +(cr.width / (hd.width - 28)).toFixed(2), hr: r('g-vrsta').top >= cr.bottom && Math.abs(cr.right - (hd.right - 14)) < 2, cars: pv.bottom <= go.top && nx.bottom <= go.top && Math.abs(pv.top - nx.top) < 1 && pv.right < nx.left,
         names: nm.map(n => n.textContent), named: nm.every(n => n.textContent.length > 1 && n.textContent !== 'LEV S' && n.scrollWidth <= n.clientWidth + 1), row: row.width <= 1 && row.height <= 1,
         imgs: [...document.querySelectorAll('.g-cb .th img')].length, shift: Garage3D.camera.view ? Garage3D.camera.view.offsetY : 0 }; });
-    T.check('the workshop over the whole page, raised (its picture shifted up), the coins alone at the right as on main (N9: no »Avti | Kamioni«), the two cars\' buttons (their names in them, the car\'s own only for the ear) over back and Izberi', L0.full && L0.shift > 30 && L0.coin > 0.15 && L0.hr && L0.cars && L0.named && L0.row, JSON.stringify(L0));
+    T.check('the workshop over the whole page, raised (its picture shifted up), the coins at the right as on main, the button with the car and the truck under them, the two cars\' buttons (their names in them, the car\'s own only for the ear) over back and Izberi', L0.full && L0.shift > 30 && L0.coin > 0.15 && L0.hr && L0.cars && L0.named && L0.row, JSON.stringify(L0));
     T.check('the worn car shows its wear: dirt and scratches on the paint', u.info.dirt > 0.2 && u.info.scr > 0.2, JSON.stringify(u.info));
     T.check('draw calls of the garage stay modest (< 260)', calls > 20 && calls < 260, calls + ' calls');
     const kept = await page.evaluate(() => Garage3D._dbg.pieces.filter(p => p.g || p.sm).length);
@@ -230,11 +235,11 @@ try {
   }
   if (DEL === 1) await page.evaluate(() => { const S = __garage.S; Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M: Core.MODELS.find(m => m.id === S.car), cond: S.cars[S.car].cond })); __garage.advance(0.5); });
 
-  // 2. a car not bought: it drives in (the button of the next car), the go button buys it; too little money: refused, nothing taken
+  // 2. a car not bought: on the table (the button of the next car), the go button buys it; too little money: refused, nothing taken
   if (DEL === 1 && VSE) {
     await page.evaluate(() => { __garage.pickCar('kaze'); }); await run();
     const u = await ui(), cab1 = await page.evaluate(() => __garage.cabinet()[1]);   // (the RENT A CAR maquette's car: the second car not owned after the player's in the garage's order; a newer car may stand between, then the KAZE RS is a plain one)
-    T.check('another car: the LEV S drives out, the KAZE RS drives in and stops on the table, its price in coins under its name and on the go button (the RENT A CAR maquette\'s car: its word over its price; any other car: one line, Kupi · price)', u.info.car === 'kaze' && u.name === 'KAZE RS' && Math.abs(u.info.ang) < 0.01 && (cab1 === 'kaze' ? /^Kupi62\.000\s🪙$/ : /^Kupi\s·\s62\.000\s🪙$/).test(u.go), JSON.stringify({ car: u.info.car, go: u.go, cab1 }));
+    T.check('another car: the KAZE RS on the table in the LEV S\'s place, its price in coins under its name and on the go button (the RENT A CAR maquette\'s car: its word over its price; any other car: one line, Kupi · price)', u.info.car === 'kaze' && u.name === 'KAZE RS' && Math.abs(u.info.ang) < 0.01 && (cab1 === 'kaze' ? /^Kupi62\.000\s🪙$/ : /^Kupi\s·\s62\.000\s🪙$/).test(u.go), JSON.stringify({ car: u.info.car, go: u.go, cab1 }));
     await page.evaluate(() => __garage.buy());
     const u2 = await ui(), toast = await page.evaluate(() => document.getElementById('g-toast').textContent);
     T.check('too little money for it: refused, the money unchanged', u2.money === '11.500' && !u2.S.cars.kaze.own && /Premalo denarja/.test(toast), toast);
@@ -245,12 +250,31 @@ try {
     await page.evaluate(() => __garage.closeMenu());
   }
 
+  // 2b. (K148, uporabnik 24. 12.) the next car's button: the new car stands on the table in the first frame after the tap (the old one
+  // freed, nothing on its way, the camera already for it); ten quick taps: the last one's car; the same walk once more (its cars'
+  // shared shapes made by then): no more geometries or textures
+  if (DEL === 1 && VSE) {
+    const R = await page.evaluate(async () => { const g = __garage, G = Garage3D, ren = G.renderer, tick = () => new Promise(r => setTimeout(r, 0)), car0 = g.S.car, O = g.ORDER, out = { mem: [], ms: [] };
+      const cars = () => G.cur.root.parent.children.filter(o => o.userData.cv), snap = () => { const p = G.cur.root.position; return { car: G.cur.M.id, want: g.S.car, n: cars().length, at: [p.x, p.z], busy: G.busy, vis: G.cur.root.visible }; };
+      document.getElementById('g-next').click(); await tick(); g.advance(1 / 60); await tick(); out.one = snap(); out.other = out.one.car !== car0;
+      const walk = async (b) => { for (let k = 0; k < 10; k++) { document.getElementById(b).click(); const t0 = performance.now(); g.advance(1 / 60); await tick(); out.ms.push(Math.round(performance.now() - t0)); } g.advance(0.5); await tick(); };
+      const fast = () => { for (let k = 0; k < 10; k++) document.getElementById('g-next').click(); };
+      fast(); await tick(); g.advance(1 / 60); await tick(); out.ten = snap();
+      // (first every car's picture drawn: the shapes shared by the pictures are made then, not by the queue's turn between two counts)
+      for (const id of O) { G.thumb({ M: Core.MODELS.find(m => m.id === id), color: '#c02020' }, 40, 18, { back: 0.5 }); await tick(); }
+      for (let k = 0; k < 3; k++) { await walk('g-next'); await walk('g-prev'); out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); }
+      g.pickCar(car0); await tick(); g.advance(1); await tick(); out.back = G.cur.M.id === car0; return out; });
+    const ok = (s) => s.car === s.want && s.n === 1 && s.at[0] === 0 && s.at[1] === 0 && !s.busy && s.vis, [, a, b] = R.mem;
+    T.check('K148 the next car\'s button: the new car on the table in the first frame after the tap, the old one gone; ten quick taps: the last one\'s car', R.other && ok(R.one) && ok(R.ten) && R.back, JSON.stringify(R));
+    T.check('K148 ten taps on and ten back once more: no more geometries or textures', b[0] <= a[0] + 2 && b[1] <= a[1] + 2, JSON.stringify(R.mem));
+  }
+
   // 3. the veteran's profile: money for any car (the user's wish 9. 11. 2026: the dearest car, every part for it and its paint, up to the
   // next 100.000), cars with parts (their levels from them); buying one
   if (DEL === 1 && VSE) {
     await page.evaluate(() => document.querySelector('#g-modes [data-mode="vet"]').click()); await run();
     const u = await ui(), vt = await page.evaluate(() => { const P = Core.CAREER.car, ids = __garage.ORDER, top = ids.reduce((a, id) => (P[id] || 0) > (P[a] || 0) ? id : a, ids[0]); let parts = 0;
-      for (const el in GarageShop.EL) if (el !== 'barva') GarageShop.EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { parts += __garage.price(el, t, j); }));
+      for (const el in GarageShop.EL) if (el !== 'barva') GarageShop.EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { parts += __garage.price(el, t, j, top); }));
       const vm = __garage.vetMoney(); return { vm, top, need: (P[top] || 0) + parts + __garage.paintPrice(top), txt: Lang.thou(vm) }; });
     T.check('the veteran: money for the dearest car (' + vt.top + '), every part for it and its paint, up to the next 100.000 (' + vt.txt + '); the KAZE RS (owned) on the table, its parts\' levels (engine 3, tyres 3, brakes 2, aero 3)',
       vt.vm >= vt.need && vt.vm - vt.need < 100000 && vt.vm % 100000 === 0 && u.S.money === vt.vm && u.money === vt.txt && u.S.car === 'kaze' && u.info.car === 'kaze' && u.S.cars.kaze.own && u.info.upg.motor === 3 && u.info.upg.gume === 3 && u.info.upg.zavore === 2 && u.info.upg.aero === 3, JSON.stringify({ vt, money: u.money, car: u.info.car, upg: u.info.upg }));
@@ -286,6 +310,8 @@ try {
         tiles: [...m.querySelectorAll('.g-tl')].map(b => ({ n: b.querySelector('b').textContent, p: b.querySelector('i').textContent.replace(/\u00a0/g, ' ').trim(), sel: b.classList.contains('sel'), fit: b.classList.contains('fit'), pic: !!b.querySelector('.pi').firstChild })),
         buy: m.querySelector('.buy').textContent.replace(/\u00a0/g, ' '), tr: getComputedStyle(m).transitionDuration }; }));   // (its 'on' a frame after it opens: waited for, not read too soon)
       const names = async (el) => { await page.evaluate((el) => __garage.openMenu({ el, key: 'drw:' + el }), el); const r = await d4(); await page.evaluate(() => __garage.closeMenu()); return r.tiles.map(q => q.n + ' ' + q.p).join('|'); };
+      // (B718: the drawers' own prices grow with the car on the table as every look does, GarageShop.forCar; the KOZOROG TC: Xenon 4.000 → 5.350)
+      const pk = await page.evaluate(() => { const o = { car: __garage.S.car, n: {} }; for (const n of [1500, 2000, 3000, 4000, 5000, 6000, 9000]) { o.n[n] = GarageShop.forCar(n, o.car); o[n] = Lang.thou(o.n[n]).replace(/\u00a0/g, ' ').replace(/\./g, '\\.'); } return o; });
       const others = [await names('luc_pod_avtom'), await names('zadnje_luci'), await names('zmigavci')];
       await page.evaluate(() => __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi' })); const a = await d4(), u0 = await ui();
       await page.evaluate(() => document.querySelector('#g-menu [data-d4="1"]').click()); const b = await d4();
@@ -293,11 +319,11 @@ try {
       await page.evaluate(() => __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi' })); const c = await d4(); await page.evaluate(() => __garage.closeMenu());
       const [innerW, innerH] = await page.evaluate(() => [innerWidth, innerHeight]), xe = await page.evaluate(() => __garage.findOpt('zarometi', 'Bi-LED')), got = u1.S.cars.kozorog.parts.zarometi;
       T.check('P861 the head lamps\' drawer: a tray of four kinds, no tabs (Halogen ✓ imaš and fitted, Xenon 4.000, LED and Rally bought above: ✓ imaš), each with a picture; Xenon chosen: KUPI IN NAMESTI · 4.000; bought with the coins, fitted, kept with this car only; the tray out in 0,35 s (upright: at the foot, no tray, the user 18. 12.: »menu naj se vedno odpira spodaj«)',
-        a.on && a.tabs === 0 && a.tiles.length === 4 && a.tiles.map(q => q.n).join() === 'Halogen,Xenon,LED,Rally' && /imaš/i.test(a.tiles[0].p) && a.tiles[0].sel && a.tiles[0].fit && /^4\.000/.test(a.tiles[1].p) && /imaš/i.test(a.tiles[2].p) && /imaš/i.test(a.tiles[3].p) && a.tiles.every(q => q.pic)
-        && (a.d4 ? /0\.35s/.test(a.tr) : a.bot) && b.tiles[1].sel && !b.tiles[0].sel && /KUPI IN NAMESTI · 4\.000/.test(b.buy) && u0.S.money - u1.S.money === 4000 && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
-        && c.tiles[1].fit && /imaš/i.test(c.tiles[1].p) && /NAMEŠČENO/.test(c.buy) && Object.keys(u1.S.cars).every(id => id === 'kozorog' || !(u1.S.cars[id].parts || {}).zarometi), JSON.stringify({ a, b: b.buy, c: c.tiles[1], paid: u0.S.money - u1.S.money, got, t: r.t }));
+        a.on && a.tabs === 0 && a.tiles.length === 4 && a.tiles.map(q => q.n).join() === 'Halogen,Xenon,LED,Rally' && /imaš/i.test(a.tiles[0].p) && a.tiles[0].sel && a.tiles[0].fit && pk.car === 'kozorog' && pk.n[4000] === 5350 && new RegExp('^' + pk[4000]).test(a.tiles[1].p) && /imaš/i.test(a.tiles[2].p) && /imaš/i.test(a.tiles[3].p) && a.tiles.every(q => q.pic)
+        && (a.d4 ? /0\.35s/.test(a.tr) : a.bot) && b.tiles[1].sel && !b.tiles[0].sel && new RegExp('KUPI IN NAMESTI · ' + pk[4000]).test(b.buy) && u0.S.money - u1.S.money === pk.n[4000] && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
+        && c.tiles[1].fit && /imaš/i.test(c.tiles[1].p) && /NAMEŠČENO/.test(c.buy) && Object.keys(u1.S.cars).every(id => id === 'kozorog' || !(u1.S.cars[id].parts || {}).zarometi), JSON.stringify({ pk, a, b: b.buy, c: c.tiles[1], paid: u0.S.money - u1.S.money, got, t: r.t }));
       T.check('P861 the other three drawers: four kinds each, the car\'s own first (✓ imaš), three to buy by their prices',
-        /^Brez ✓ imaš\|Enobarvna 2\.000[^|]*\|Barvna RGB 4\.000[^|]*\|Tekoča mavrica 6\.000/i.test(others[0]) && /^Žarnice ✓ imaš\|LED 3\.000[^|]*\|LED-trak 6\.000[^|]*\|OLED 9\.000/i.test(others[1]) && /^Oranžne žarnice ✓ imaš\|Prozorni 1\.500[^|]*\|LED 3\.000[^|]*\|Tekoči 5\.000/i.test(others[2]), JSON.stringify(others)); }
+        new RegExp('^Brez ✓ imaš\\|Enobarvna ' + pk[2000] + '[^|]*\\|Barvna RGB ' + pk[4000] + '[^|]*\\|Tekoča mavrica ' + pk[6000], 'i').test(others[0]) && new RegExp('^Žarnice ✓ imaš\\|LED ' + pk[3000] + '[^|]*\\|LED-trak ' + pk[6000] + '[^|]*\\|OLED ' + pk[9000], 'i').test(others[1]) && new RegExp('^Oranžne žarnice ✓ imaš\\|Prozorni ' + pk[1500] + '[^|]*\\|LED ' + pk[3000] + '[^|]*\\|Tekoči ' + pk[5000], 'i').test(others[2]), JSON.stringify(others)); }
     // (the grille by the head lamps' template (podaljšek): the old one out onto the bonnet, the new one out of the drawer on roka 2's
     // podaljšek, handed over, pushed in and screwed; no far one (the grille: one part), no lights; or, on a car that does not draw it as
     // a part of its own, as before (the drawer, the trolley))
@@ -381,17 +407,17 @@ try {
     T.check('the fuel cap on the regal (in the horn\'s place: the game has no horn): its menu, the game\'s 16 (4 tabs, 4 tiles; the anodised red one chosen)', mz && mz.el === 'zamasek' && dz.tabs.length === 4
       && dz.tiles.length === 4 && dz.tiles.filter(t => t.sel).length === 1 && dz.tiles[2].sel && dz.tiles[2].n === 'Eloksiran rdeč' && dz.tabs[1][2], JSON.stringify({ mz, dz }));
     const m = await tap('rgl:TURBO'), d = await menuDom(), mk = await page.evaluate(() => ({ marks: Garage3D._dbg.marks, ghost: Garage3D.ghosted, dim: Garage3D._dbg.dim }));
-    T.check('the turbo tapped: its menu (4 tabs: name and prices, its own tab chosen; 4 tiles, Turbo · 2.500 🪙 blue), at the bottom; the turbo marked blue in the picture, the rest of the garage darkened, the engine\'s new parts seen through on the car',
-      m && m.el === 'turbo' && d.on && d.bot && d.tabs.length === 4 && d.tabs[1][2] && d.tabs[0][1] === '500–1.600 🪙' && d.tiles.length === 4 && d.tiles.filter(t => t.sel).length === 1 && d.tiles[1].sel && d.tiles[1].n === 'Turbo' && d.tiles[1].p === '2.500 🪙'
-      && /KUPI IN NAMESTI · 2\.500 🪙/.test(d.buy) && d.can && !d.stock && mk.marks >= 3 && mk.ghost === 'motor' && mk.dim, JSON.stringify({ m, d, mk }));
+    T.check('the turbo tapped: its menu (4 tabs: name and prices, its own tab chosen; 4 tiles, Turbo · 2.700 🪙 blue: the parts of this car 8 % dearer than the base 2.500, B665), at the bottom; the turbo marked blue in the picture, the rest of the garage darkened, the engine\'s new parts seen through on the car',
+      m && m.el === 'turbo' && d.on && d.bot && d.tabs.length === 4 && d.tabs[1][2] && d.tabs[0][1] === '540–1.750 🪙' && d.tiles.length === 4 && d.tiles.filter(t => t.sel).length === 1 && d.tiles[1].sel && d.tiles[1].n === 'Turbo' && d.tiles[1].p === '2.700 🪙'
+      && /KUPI IN NAMESTI · 2\.700 🪙/.test(d.buy) && d.can && !d.stock && mk.marks >= 3 && mk.ghost === 'motor' && mk.dim, JSON.stringify({ m, d, mk }));
     const m0 = (await ui()).S.money;
     await page.evaluate(() => { document.querySelector('#g-menu [data-tab="3"]').click(); document.querySelector('#g-menu [data-tile="3,3"]').click(); });
     const d2 = await menuDom();
-    T.check('another tab (DVOJNI TURBO): its four tiles, the last one chosen (12.000 🪙)', d2.tabs[3][2] && d2.tiles[3].sel && /12\.000 🪙/.test(d2.buy), JSON.stringify(d2));
+    T.check('another tab (DVOJNI TURBO): its four tiles, the last one chosen (13.000 🪙)', d2.tabs[3][2] && d2.tiles[3].sel && /13\.000 🪙/.test(d2.buy), JSON.stringify(d2));
     await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); const r = await run();
     const u = await ui(), mk2 = await page.evaluate(() => ({ marks: Garage3D._dbg.marks, ghost: Garage3D.ghosted, menu: !!__garage.menu, dim: Garage3D._dbg.dim }));
-    T.check('bought and fitted: 12.000 🪙 paid, the menu closed (no marks, nothing seen through), the engine\'s level 3 (twin turbo +25 %, the dual exhaust +1,5 %), its show played (its parts on the car), the table still',
-      m0 - u.S.money === 12000 && !mk2.menu && mk2.marks === 0 && !mk2.ghost && !mk2.dim && u.info.upg.motor === 3 && u.info.parts.motor >= 6 && r.table === 0 && r.ang === 0 && JSON.stringify(u.S.cars.muscle.parts.turbo) === '[3,3]', JSON.stringify({ paid: m0 - u.S.money, upg: u.info.upg, parts: u.info.parts, mk2 }));
+    T.check('bought and fitted: 13.000 🪙 paid, the menu closed (no marks, nothing seen through), the engine\'s level 3 (twin turbo +25 %, the dual exhaust +1,5 %), its show played (its parts on the car), the table still',
+      m0 - u.S.money === 13000 && !mk2.menu && mk2.marks === 0 && !mk2.ghost && !mk2.dim && u.info.upg.motor === 3 && u.info.parts.motor >= 6 && r.table === 0 && r.ang === 0 && JSON.stringify(u.S.cars.muscle.parts.turbo) === '[3,3]', JSON.stringify({ paid: m0 - u.S.money, upg: u.info.upg, parts: u.info.parts, mk2 }));
     const ch = await page.evaluate(() => ({ c: __garage.chip, kw: Core.MODELS.find(m => m.id === 'muscle').kw, html: document.getElementById('g-chip').innerHTML }));
     T.check('its chip over the car: MOČ with the bolt before it, both numbers with their unit (stock kW → kW with the twin turbo, +25 %)', ch.c && ch.c.small === 'MOČ' && ch.c.icon === 'power' && /<small><i><svg/.test(ch.html)
       && ch.c.big === Math.round(ch.kw) + ' kW → ' + Math.round(ch.kw * 1.25) + ' kW', JSON.stringify(ch));
@@ -414,11 +440,11 @@ try {
       const p1 = await page.evaluate(() => Garage3D.pvLit); await page.evaluate(() => __garage.closeMenu()); await run(); const p2 = await page.evaluate(() => ({ l: Garage3D.pvLit, pv: Garage3D.previewing }));
       T.check('#1766 15: the wide body previewed: lit on the car (pulsing, then in its own look); the menu shut: the light and the preview gone', p0 && p1.n > 0 && p1.t > 0 && p2.l.n === 0 && !p2.pv, JSON.stringify({ p0, p1, p2 })); }
     await tap('rgl:SNOW'); const d4 = await menuDom();
-    T.check('the tyres: the regal\'s on offer (Gorske 640 🪙 -> 510 🪙, Snežne 800 🪙 -> 640 🪙, struck out), the PREMIUM tab 400–640 🪙', d4.tabs[1][2] && d4.tabs[1][1] === '400–640 🪙' && d4.tiles[2].old && /510 🪙/.test(d4.tiles[2].p) && d4.tiles[3].old && /640 🪙/.test(d4.tiles[3].p) && d4.tiles[3].sel && /640 🪙/.test(d4.buy), JSON.stringify(d4));
+    T.check('the tyres: the regal\'s on offer (Gorske 690 🪙 -> 550 🪙, Snežne 870 🪙 -> 700 🪙, struck out), the PREMIUM tab 430–700 🪙', d4.tabs[1][2] && d4.tabs[1][1] === '430–700 🪙' && d4.tiles[2].old && /550 🪙/.test(d4.tiles[2].p) && d4.tiles[3].old && /700 🪙/.test(d4.tiles[3].p) && d4.tiles[3].sel && /700 🪙/.test(d4.buy), JSON.stringify(d4));
     await tap('rgl:TRACK SLICK'); const d5 = await menuDom();
     await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); const r2 = await run();
     const u3 = await ui();
-    T.check('the track slicks (on offer: 1.600 🪙 -> 1.300 🪙) bought: the tyres\' level 3 (DIRKALNE, from PREMIUM), the car up on the lift (>= 0.4 m) and down, the table still', d5.tabs[3][2] && d5.tabs[3][1] === '1.300–6.000 🪙' && d5.tiles[0].old && u2.S.money - u3.S.money === 1300 && u3.info.upg.gume === 3 && r2.lift >= 0.4 && u3.info.lift === 0 && r2.table === 0, JSON.stringify({ paid: u2.S.money - u3.S.money, upg: u3.info.upg, r2, d5 }));
+    T.check('the track slicks (on offer: 1.750 🪙 -> 1.400 🪙) bought: the tyres\' level 3 (DIRKALNE, from PREMIUM), the car up on the lift (>= 0.4 m) and down, the table still', d5.tabs[3][2] && d5.tabs[3][1] === '1.400–6.500 🪙' && d5.tiles[0].old && u2.S.money - u3.S.money === 1400 && u3.info.upg.gume === 3 && r2.lift >= 0.4 && u3.info.lift === 0 && r2.table === 0, JSON.stringify({ paid: u2.S.money - u3.S.money, upg: u3.info.upg, r2, d5 }));
     // the arms at the work by the tyres' plate (an_gume; all four wheels): the bridge turns to each wheel in turn; arm 1 (the bridge's
     // + half) takes the old tyre off and puts it into the regal's place just emptied, arm 2 (the − half) takes the new one from the regal
     // and fits it; the rear wheels (the VIHAR draws them with its body) the same; KONČANO, the arms parked, within 13 s. The gravel tyres
@@ -439,7 +465,7 @@ try {
       && u3.S.money - u5.S.money === pg && u5.S.cars.muscle.parts.gume.join() === '1,1', JSON.stringify({ f2, paid: u3.S.money - u5.S.money }));
     await page.evaluate(() => __garage.openMenu({ el: 'gume', key: null, sel: __garage.findOpt('gume', 'Track Slick') })); const d6 = await menuDom();
     await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); await run(); const f3 = await fitOf(), u6 = await ui();
-    T.check('the slicks again: the car\'s own (tvoj), NAMESTI, free; off the regal again, the tyres\' level 3', d6.tiles[0].p === 'tvoj' && d6.buy === 'NAMESTI' && d6.can && u6.S.money === u5.S.money && /^plan,/.test(f3.log) && f3.plan.regal && f3.swaps === 4 && f3.puts === 'regal,regal,regal,regal' && u6.info.upg.gume === 3,
+    T.check('the slicks again: the car\'s own (tvoj), NAMESTI (že kupljeno), free; off the regal again, the tyres\' level 3', d6.tiles[0].p === 'tvoj' && d6.buy === 'NAMESTIže kupljeno' && d6.can && u6.S.money === u5.S.money && /^plan,/.test(f3.log) && f3.plan.regal && f3.swaps === 4 && f3.puts === 'regal,regal,regal,regal' && u6.info.upg.gume === 3,
       JSON.stringify({ d6: { buy: d6.buy, t0: d6.tiles[0] }, f3, paid: u5.S.money - u6.S.money }));
     // the rims by their plate (an_platisca; all four wheels, the tyres stay): arm 1 grips each wheel and pulls it off its hub, lays it on
     // the floor and pulls the old rim out of the tyre; arm 2 brings the gold rim from the regal and presses it into the tyre while arm 1
@@ -476,7 +502,7 @@ try {
     const cpb = await page.evaluate(() => { const C = Garage3D._dbg.CART, a = C.root.children[0].geometry.attributes.color, n = a.itemSize, [v0, v1] = C.pv, o = { b: !!C.b2, yl: 0, cy: 0, nv: 0 };
       for (let v = v0; v < v1; v++) { const r = a.array[v * n], g = a.array[v * n + 1], bl = a.array[v * n + 2]; if (r > 0.8 && g > 0.6 && bl < 0.2) o.yl++; else if (g > 1.2) o.cy++; else if (r < 0.15 && bl > 0.2 && bl < 0.3) o.nv++; } return o; });
     T.check('the aero kit\'s trolley in its own paint (the plate an_aero, colour b: yellow, its band dark blue)', cpb.b && cpb.yl > 0 && cpb.nv > 0 && !cpb.cy, JSON.stringify(cpb));
-    T.check('the SPORT kit bought (2.600 🪙): the aero level from it', uw2.S.money - u4.S.money === 2600 && u4.info.upg.aero === 2, JSON.stringify({ paid: uw2.S.money - u4.S.money, upg: u4.info.upg }));
+    T.check('the SPORT kit bought (2.800 🪙): the aero level from it', uw2.S.money - u4.S.money === 2800 && u4.info.upg.aero === 2, JSON.stringify({ paid: uw2.S.money - u4.S.money, upg: u4.info.upg }));
     // (the kit by its plan's plate (aero): the trolley brings its lip and its wing lying along its deck; the near arm's gripper takes the lip
     // by its front edge and pushes it in under the front bumper exactly where the car draws it (the click: no case, no hop; no old part on
     // a car with none); the trolley on along the car, the wing onto the bare lid as the wing's own show (two caps off, the snap); the
@@ -552,17 +578,23 @@ try {
         const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
         return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn, mv: +Garage3D.camera.position.distanceTo(c0).toFixed(3) } }; }, m);
       // (»Skrij neprikazljive« 17. 12.: a car that draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
-      // »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
+      // the tyres' »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
       // back as they were, the menus there by themselves)
       const own = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, r = !!(mt.vrata && mt.gume); window.__mt = { vrata: mt.vrata, gume: mt.gume }; delete mt.vrata; delete mt.gume; return r; });
-      const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await page.evaluate(() => document.getElementById('g-toast').textContent);
-      const nw = await hit({ key: 'car:wheel' });
-      T.check('Merjasec without the door\'s and the tyres\' mounts: their tap no menu, »tega dela nima«',
-        own && !nd.menu && !nw.menu && /tega dela nima/.test(ndT), JSON.stringify({ own, nd: nd.menu, nw: nw.menu, ndT }));
+      // (24. 12.: every door opens in the garage, one the shop sells nothing for too: its tap opens it, the next one shuts it, no menu and
+      // no word; the tyres do not open: the word stays)
+      const word = () => page.evaluate(() => document.getElementById('g-toast').textContent), noWord = () => page.evaluate(() => { const el = document.getElementById('g-toast'); el.textContent = ''; el.className = 'g-toast'; });
+      const all0 = await page.evaluate(() => Garage3D.openAll);
+      await noWord(); const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await word();
+      const ns = await hit({ key: 'car:door', part: 'doorR' }), nsT = await word(), nsA = await page.evaluate(() => Garage3D.openAll);
+      T.check('Merjasec without the door\'s mounts: a tap on the door opens it, the next one shuts it; no menu, no veil, no »tega dela nima«',
+        own && !('doorR' in all0) && !nd.menu && !nd.dim && nd.open && nd.open.name === 'doorR' && nd.open.k > 0.95 && ndT === '' && !ns.menu && !ns.dim && !('doorR' in nsA) && nsT === '', JSON.stringify({ own, all0, nd, ndT, ns, nsT, nsA }));
+      await noWord(); const nw = await hit({ key: 'car:wheel' }), nwT = await word();
+      T.check('Merjasec without the tyres\' mounts: their tap no menu, »tega dela nima«', own && !nw.menu && /tega dela nima/.test(nwT), JSON.stringify({ own, nw: nw.menu, nwT }));
       await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
-      T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
-        dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.k === 0 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
+      T.check('the door tapped: it opens (its angle over 0), the door alone outlined (its ranges in the mask, the body and the rest bright behind it), the garage 58 % darker, the door\'s menu',
+        dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.ob && dr.d.k === 0.58 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
       const fl = await hit(null);
       T.check('a tap elsewhere: the door stays open (#1766, 19. 12.: shut only by its own tap), no menu, no veil', !fl.menu && fl.open && fl.open.name === 'doorR' && fl.open.k > 0.95 && !fl.dim, JSON.stringify(fl));
       // (#1766 11, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them open together; each shut by its own tap)
@@ -590,12 +622,12 @@ try {
       // garage's own aero group (lips, a kit's wing) lit with it when there is anything in it: the Merjasec draws its aero kit too, 22. 12.)
       const wl = await page.evaluate(() => { const c = Garage3D.cur, b = c.v.body, U = b.geometry.userData.deli || {}, r = (l) => l.map(q => q.join('-')).sort().join(); let aero = 0; if (c.parts && c.parts.aero) c.parts.aero.traverse(o => { if (o.isMesh) aero++; });
         return { lit: r(b.children.filter(m => m.isMesh && (m.layers.mask & (1 << 6))).map(m => [m.geometry.drawRange.start, m.geometry.drawRange.start + m.geometry.drawRange.count])), krilo: r((U.krilo || []).concat(U['krilo+'] || [])), aero }; });
-      T.check('the wing tapped: the wing alone bright (the body dark, no door, no wheel), the camera where it was (#1766: a part\'s tap moves it not), the wing\'s menu',
-        wg.menu === 'krilo' && wg.dim && wg.d.k === 0 && wl.krilo && wl.lit === wl.krilo && wg.d.aero === (wl.aero > 0) && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && wg.cam.mv < 0.02 && !wg.cam.on, JSON.stringify({ wg, wl }));
+      T.check('the wing tapped: the wing alone outlined (not the body, no door, no wheel), the camera where it was (#1766: a part\'s tap moves it not), the wing\'s menu',
+        wg.menu === 'krilo' && wg.dim && wg.d.ob && wg.d.k === 0.58 && wl.krilo && wl.lit === wl.krilo && wg.d.aero === (wl.aero > 0) && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && wg.cam.mv < 0.02 && !wg.cam.on, JSON.stringify({ wg, wl }));
       await page.evaluate(() => __garage.closeMenu()); await run();
       const wh = await hit({ key: 'car:wheel' }), out = await page.evaluate(() => Garage3D._dbg.wheelsOut);
-      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark, the camera where it was (#1766)',
-        wh.cam.mv < 0.02 && !wh.cam.on && wh.dim && wh.d.k === 0 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
+      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone outlined, not the body, the camera where it was (#1766)',
+        wh.cam.mv < 0.02 && !wh.cam.on && wh.dim && wh.d.ob && wh.d.k === 0.58 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
       await page.evaluate(() => __garage.closeMenu()); await run(); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
     // (the side skirts and the diffuser (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
@@ -704,7 +736,7 @@ try {
     await page.evaluate(() => __garage.onAct('lang'));
     await tap('rgl:TURBO'); const d = await menuDom();
     const t = await page.evaluate(() => ({ go: document.getElementById('g-go').textContent, track: document.getElementById('g-track').getAttribute('aria-label'), html: document.documentElement.lang }));
-    T.check('English: Choose, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 2,500 🪙 (the coins as the game writes them)', t.go === 'Choose' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 2,500 🪙/.test(d.buy) && d.tabs[0][1] === '500–1,600 🪙', JSON.stringify({ t, d }));
+    T.check('English: Choose, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 4,800 🪙 (for the rally car, B665; the coins as the game writes them)', t.go === 'Choose' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 4,800 🪙/.test(d.buy) && d.tabs[0][1] === '960–3,050 🪙', JSON.stringify({ t, d }));
     await page.evaluate(() => { __garage.closeMenu(); __garage.onAct('lang'); });
     const sl = await page.evaluate(() => document.getElementById('g-go').textContent);
     T.check('back in Slovenian', sl === 'Izberi', sl);
@@ -751,16 +783,30 @@ try {
         o.name = (Garage3D.opened || {}).name; Garage3D.openPart(null); __garage.advance(1.5); o.shut = !(Garage3D.opened || {}).name; Garage3D.show(s0); __garage.advance(0.1); return o; });
       T.check('HUDOURNIK 26: its engine cover opens in the garage as the bonnet does (the power unit under it) and shuts', hu.own && hu.cover && !hu.hood && hu.eng > 100 && hu.open === true && hu.name === 'hood' && hu.shut, JSON.stringify(hu));
     }
+    // (K88, BIZON 70: no bonnet, the V8 behind the seats in the body's inner block: its rear clamshell opens in the bonnet's place)
+    {
+      const bz = await page.evaluate(() => { const s0 = Garage3D.cur.spec, on = (id) => { Garage3D.show({ M: Core.MODELS.find(m => m.id === id), color: 0xd81f2a, stripe: true, upg: {}, cond: { clean: 1, body: 1, engine: 1 } }); __garage.advance(0.5); };
+        on('bizon'); const U = Garage3D.cur.v.body.geometry.userData, o = { own: !!U.ownBay, cover: !!U.ranges.cover, hood: !!U.ranges.hood, open: Garage3D.openPart('hood') }; __garage.advance(1.2);
+        o.name = (Garage3D.opened || {}).name; o.cam = Garage3D.bayCam(true); Garage3D.bayCam(false); Garage3D.openPart(null); __garage.advance(1.5); o.shut = !(Garage3D.opened || {}).name; Garage3D.show(s0); __garage.advance(0.1); return o; });
+      T.check('BIZON 70: its rear clamshell opens in the garage as the bonnet does (the V8 under it) and shuts', !bz.own && bz.cover && !bz.hood && bz.open === true && bz.name === 'hood' && bz.cam === true && bz.shut, JSON.stringify(bz));
+    }
+    // (K89: STRELICA 61 and PEŠČENJAK: the engine behind the cabin on a car with a windscreen: the marked bay, the cover over it opens)
+    for (const id of ['strelica', 'pescenjak']) {
+      const q = await page.evaluate((id) => { const s0 = Garage3D.cur.spec; Garage3D.show({ M: Core.MODELS.find(m => m.id === id), color: 0xd81f2a, stripe: true, upg: {}, cond: { clean: 1, body: 1, engine: 1 } }); __garage.advance(0.5);
+        const U = Garage3D.cur.v.body.geometry.userData, o = { own: U.ownBay, eng: U.engN / 3, hood: !!U.ranges.hood, open: Garage3D.openPart('hood') }; __garage.advance(1.2);
+        o.name = (Garage3D.opened || {}).name; Garage3D.openPart(null); __garage.advance(1.5); o.shut = !(Garage3D.opened || {}).name; Garage3D.show(s0); __garage.advance(0.1); return o; }, id);
+      T.check(id + ': its engine cover opens in the garage as the bonnet does (the V8 under it) and shuts', q.own && !q.hood && q.eng > 300 && q.open === true && q.name === 'hood' && q.shut, JSON.stringify(q));
+    }
   }
 
   // (part 4 begins with the car the sections before it leave: the rally car)
   if (DEL === 4) { await page.evaluate(() => __garage.pickCar('rally')); await run(); }
 
   // 8. the buttons of the cars before and after the one shown: their pictures (in their colours, half a metre further back), their
-  // names to the ear; tapped: that car drives in
+  // names to the ear; tapped: that car on the table
   if (DEL === 4) {
     const b = await page.evaluate(async () => {
-      const O = __garage.ORDER, i = O.indexOf(__garage.S.car); return { imgs: [...document.querySelectorAll('.g-cb .th img')].map(m => /^data:image\/png/.test(m.src)), prev: document.getElementById('g-prev').getAttribute('aria-label'), next: document.getElementById('g-next').getAttribute('aria-label'),
+      const O = __garage.row(), i = O.indexOf(__garage.S.car); return { imgs: [...document.querySelectorAll('.g-cb .th img')].map(m => /^data:image\/png|\/assets\/garaza\/avti\/\w+\.webp$/.test(m.src)), prev: document.getElementById('g-prev').getAttribute('aria-label'), next: document.getElementById('g-next').getAttribute('aria-label'),
         want: [Core.MODELS.find(m => m.id === O[(i - 1 + O.length) % O.length]).name, Core.MODELS.find(m => m.id === O[(i + 1) % O.length]).name, O[(i + 1) % O.length]] }; });
     T.check('the cars\' buttons: each with its car\'s picture, the names of the cars before and after', b.imgs.length === 2 && b.imgs.every(Boolean) && b.prev.endsWith(b.want[0]) && b.next.endsWith(b.want[1]), JSON.stringify(b));
     await page.evaluate(() => document.getElementById('g-next').click());
@@ -771,25 +817,25 @@ try {
   }
 
   // 8a. (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«) ten quick taps on the next car's button: while they come, no
-  // car's picture drawn (Garage3D.swapping: the buttons' and screens' pictures wait); settled: one car on the table (the others driven
-  // out and freed), no error; five on, five back (the same car again), then the same ten taps once more: no more geometries or textures
+  // car's picture drawn (Garage3D.swapping: the buttons' and screens' pictures wait); settled: one car on the table (the others
+  // freed), no error; five on, five back (the same car again), then the same ten taps once more: no more geometries or textures
   // than after the first time. (The two compared walks go past the same cars: a model shown for the first time stays in Render's shared
   // cache (its body, tail, wheels) for good, no leak; the first five on are five new cars since this part no longer comes after section 7,
   // which shows every car (#2105): measured 23. 12. 2026: 166 -> 178, all of it the shared ones, the cars' own 112-113 all along)
   if (DEL === 4 && VSE) {
     const R = await page.evaluate(async () => {
-      const ren = Garage3D.renderer, D = Garage3D._dbg, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], gone: [], mem: [], t: [] }, car0 = __garage.S.car;
-      const settle = async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await tick(); } while ((Garage3D.busy || Garage3D.swapping || D.gone.length > 0) && t < 120);
-        const tt = Garage3D.cur.root.parent; out.t.push(t); out.cars.push(tt.children.filter(o => o.userData.cv).length); out.gone.push(D.gone.length);
+      const ren = Garage3D.renderer, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], mem: [], t: [] }, car0 = __garage.S.car;
+      const settle = async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await tick(); } while ((Garage3D.busy || Garage3D.swapping) && t < 120);
+        const tt = Garage3D.cur.root.parent; out.t.push(t); out.cars.push(tt.children.filter(o => o.userData.cv).length);
         out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); };
       const taps = async (seq) => { for (const b of seq) { document.getElementById(b).click(); out.swapping = out.swapping && Garage3D.swapping; __garage.advance(0.1); await tick(); } };
       await taps(Array(10).fill('g-next')); await settle();
       for (let k = 0; k < 2; k++) { await taps([...Array(5).fill('g-next'), ...Array(5).fill('g-prev')]); await settle(); }
-      __garage.pickCar(car0); await tick(); await settle(); out.cars.pop(); out.gone.pop(); out.mem.pop(); out.t.pop();   // (the car before: the next checks as they were)
+      __garage.pickCar(car0); await tick(); await settle(); out.cars.pop(); out.mem.pop(); out.t.pop();   // (the car before: the next checks as they were)
       return out; });
     const [, a, b] = R.mem;
-    T.check('ten quick taps on the next car: no car picture drawn while they come; settled: one car on the table, the others out and freed; the same ten again: no more geometries or textures',
-      R.swapping && R.cars.every(n => n === 1) && R.gone.every(n => n === 0) && b[0] <= a[0] * 1.05 + 5 && b[1] <= a[1] * 1.05 + 2, JSON.stringify(R));
+    T.check('ten quick taps on the next car: no car picture drawn while they come; settled: one car on the table, the others freed; the same ten again: no more geometries or textures',
+      R.swapping && R.cars.every(n => n === 1) && b[0] <= a[0] * 1.05 + 5 && b[1] <= a[1] * 1.05 + 2, JSON.stringify(R));
   }
 
   // 8a2. (#1766, 17. 12.: »Skrij neprikazljive«) a kit car is offered only the parts it draws (its mounts ∩ DELI.has): the OSA (all 38
@@ -809,77 +855,6 @@ try {
       g.pickCar(car0); await new Promise(r => setTimeout(r, 0)); return out; });
     T.check('»Skrij neprikazljive«: the OSA, the KOLIBRI and the RALLY every menu; the OSA without its tyres\' and exhaust\'s mounts: those two menus gone, no other, its rims\' there; the service everywhere',
       !R.osa.length && R.brez.slice().sort().join() === 'auspuh,gume' && R.gumeNazaj && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
-  }
-
-  // 8b. the wide vehicles' way out and in (the monster truck, the lorries; the LEV S and the RALLY as before): each car swapped in, the
-  // clock stepped a frame at a time (nothing drawn), every vertex of every car on the turntable (in its own frame, moved as it is)
-  // clear of the regal's boxes (nothing else stands on the floor round the lane now: no stand steps aside); every car on the table's
-  // middle after
-  if (DEL === 4) {
-    const R = await page.evaluate(async (ids) => {
-      const V = THREE.Vector3, rest = new WeakMap(), out = { hits: {}, straight: {}, frames: 0, ways: {} }, D = Garage3D._dbg;
-      const restOf = (root) => { let r = rest.get(root); if (r) return r; root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), M = new THREE.Matrix4(), v = new V(), P = [], bb = new THREE.Box3();
-        root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return; M.multiplyMatrices(inv, o.matrixWorld); const A = o.geometry.attributes.position;
-          for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(M); if (v.y < 0.03) continue; P.push(v.x, v.y, v.z); bb.expandByPoint(v); } });   // (not its shadow on the floor)
-        rest.set(root, r = { P: new Float32Array(P), bb, id: root.userData.cv.M.id }); return r; };
-      const audit = (straight) => { const B = D.obstBoxes, tt = Garage3D.cur.root.parent;
-        for (const root of tt.children) { if (!root.userData.cv || !root.visible) continue; const r = restOf(root), p = root.position, z = straight ? 0 : p.z;
-          for (const b of B) { if (b.gone > 0.999) continue;
-            if (r.bb.max.x + p.x < b.min[0] || r.bb.min.x + p.x > b.max[0] || r.bb.max.y + p.y < b.min[1] || r.bb.min.y + p.y > b.max[1] || r.bb.max.z + z < b.min[2] || r.bb.min.z + z > b.max[2]) continue;
-            const P = r.P; let d = 0;
-            for (let i = 0; i < P.length; i += 3) { const x = P[i] + p.x, y = P[i + 1] + p.y, w = P[i + 2] + z; if (x > b.min[0] && x < b.max[0] && y > b.min[1] && y < b.max[1] && w > b.min[2] && w < b.max[2]) d = Math.max(d, Math.min(x - b.min[0], b.max[0] - x, y - b.min[1], b.max[1] - y, w - b.min[2], b.max[2] - w)); }
-            if (d > 0.005) { const H = straight ? out.straight : out.hits, key = r.id + ':' + b.k; H[key] = Math.max(H[key] || 0, +d.toFixed(3)); } } } };
-      for (const id of ids) {
-        const w0 = D.laneWay(1).way; __garage.pickCar(id); await new Promise(r => setTimeout(r, 0));   // (the way out of the car that goes)
-        for (let f = 0; f < 600; f++) { Garage3D.frame(1 / 30, true); audit(false); audit(true); out.frames++; if (!Garage3D.busy && f > 10) break; if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
-        for (let f = 0; f < 15; f++) Garage3D.frame(1 / 30, true);   // (what stepped aside back)
-        const sum = (w) => w && { max: w.max, fade: w.fade.join() }, w1 = D.laneWay(-1).way;   // (the way in of the car that came: as its swap made it)
-        out.ways[id] = { inWay: sum(w1), prevOut: sum(w0), z: +Garage3D.cur.root.position.z.toFixed(3), car: Garage3D.cur.M.id };
-      }
-      return out;
-    }, AVTI.length ? [...AVTI.filter(id => id !== 'levs' && id !== 'rally'), 'levs', 'rally'] : ['goljat', 'kamen', 'titan', 'levs', 'rally']);
-    const W = R.ways, ok = !Object.keys(R.hits).length && Object.values(W).every(q => q.z === 0 && (!q.inWay || !q.inWay.fade) && (!q.prevOut || !q.prevOut.fade));
-    T.check(`the wide vehicles' way in and out (${R.frames} frames): no car through the regal; nothing steps aside; every car on the table's middle after`,
-      ok, JSON.stringify(R));
-  }
-
-  // 8b-1. a wide vehicle with its high wing (top 3.77 m) under the door's curtain, up at 3.90 m (the user, 23. 12. 2026): in and out by a
-  // clear way (js/garage3d.js laneWay: with none a console error and straight on, the wing through the curtain)
-  if (DEL === 4 && VSE) {
-    const n0 = errors.length, R = await page.evaluate(async () => { const g = __garage, G = Garage3D, D = G._dbg, last = g.S.car, C = g.S.cars.goljat, own = C.own, parts = C.parts;
-      const go = async (id) => { g.pickCar(id); await new Promise(r => setTimeout(r, 0)); for (let f = 0; f < 900; f++) { G.frame(1 / 30, true); if (!G.busy && f > 10) break; if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); } };
-      C.own = true; C.parts = { ...parts, krilo: [3, 3] };
-      await go('goljat'); const b = new THREE.Box3(), out = { car: G.cur.M.id }; G.cur.root.updateWorldMatrix(true, true);
-      G.cur.root.traverse(o => { if (o.isMesh && o.visible) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
-      out.top = +b.max.y.toFixed(2); out.inWay = !!D.laneWay(-1).way; out.outWay = !!D.laneWay(1).way;
-      await go(last); C.own = own; C.parts = parts; out.back = G.cur.M.id === last; return out; });
-    T.check('the GOLJAT with its high wing: in and out under the door\'s curtain by a clear way', R.car === 'goljat' && R.top > 3.6 && R.top < 3.9 && R.back && errors.length === n0, JSON.stringify({ R, err: errors.slice(n0, n0 + 3) }));
-  }
-
-  // 8b-2. N31: the cars that left drive on along the road outside, flat out at their own top speed, round the bend to the right,
-  // the faster past the slower; with quick swaps ten or more at once, inside the drawing budget
-  if (DEL === 4 && VSE) {
-    const R = await page.evaluate(async () => { const G = Garage3D, D = G._dbg, O = __garage.ORDER, zR = (x) => 0.011 * Math.pow(Math.max(x - 36, 0), 2), px = (g) => { const sl = 0.022 * Math.max(g.x - 36, 0); return g.x - g.o * sl / Math.hypot(1, sl); };   // (x: along the road's axis; the car itself stands o to its side)
-      __garage.closeMenu(); D.goneKeep = true; const last = __garage.S.car;
-      const out = { max: 0, calls: 0, tris: 0, off: 0, close: 99, over: 0, pass: 0, bend: 0, left: 0, tops: {}, err: [] }, ord = {};
-      const look = () => { const L = D.gone.filter(g => g.x > 16);
-        if (D.gone.length >= out.max && D.gone.length) { G.frame(0); const c = D.stats.main + D.stats.post;   // (drawn: the main pass and the post pass, as the page's budget counts)
-          if (D.gone.length > out.max || c > out.calls) { out.max = D.gone.length; out.calls = c; out.tris = D.stats.tris; } }
-        for (const g of L) { out.off = Math.max(out.off, Math.abs(g.z - zR(g.x))); if (g.x > 60) { out.bend++; if (!(g.yaw < -0.2)) out.err.push('straight ' + g.id + ' x' + g.x.toFixed(0) + ' yaw' + g.yaw); }
-          if (g.o < -0.7) out.left++; if (g.x > 100) { out.over = Math.max(out.over, g.v / g.top); (out.tops[g.id] = out.tops[g.id] || []).push(+(g.v / g.top).toFixed(2)); } }
-        for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b], d = Math.hypot(px(p) - px(q), p.z - q.z); if (d < out.close) { out.close = d; out.pair = [p, q].map(g => g.id + ' x' + g.x.toFixed(1) + ' z' + g.z.toFixed(1) + ' o' + g.o.toFixed(2) + ' ln' + g.ln + ' v' + g.v.toFixed(0) + '/' + g.top.toFixed(0)).join(' ~ '); }
-          const k = p.id < q.id ? p.id + '>' + q.id : q.id + '>' + p.id, sg = Math.sign((p.id < q.id ? 1 : -1) * (p.s - q.s)); if (ord[k] && sg && ord[k] !== sg && Math.abs(p.o - q.o) > 1.5) out.pass++; if (sg) ord[k] = sg; } };
-      const settle = async () => { for (let f = 0; f < 600; f++) { G.frame(1 / 30, true); if (!G.busy && f > 10) break; if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); } };
-      if (last !== O[0]) { D.goneKeep = false; __garage.pickCar(O[0]); await new Promise(r => setTimeout(r, 0)); await settle(); D.goneKeep = true; }   // (from the first car on: the same cars each run, whatever stood on the table)
-      let i = 0;
-      for (let k = 0; k < 24; k++) { i = (i + 1) % O.length; __garage.pickCar(O[i]); await new Promise(r => setTimeout(r, 0)); for (let f = 0; f < 8; f++) { G.frame(1 / 30, true); look(); } }
-      for (let f = 0; f < 240 && D.gone.length; f++) { G.frame(1 / 30, true); look(); if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
-      out.after = D.gone.length; D.goneKeep = false; __garage.pickCar(last); await new Promise(r => setTimeout(r, 0));
-      await settle();
-      out.slow = Object.entries(out.tops).filter(([, a]) => Math.max(...a) < 0.5).map(([id, a]) => id + ':' + Math.max(...a)); out.n = Object.keys(out.tops).length; delete out.tops; return out; });
-    T.check(`N31, the cars that left (${R.max} at once, ${R.calls} calls, ${R.tris} triangles): on the road round the bend to the right, flat out up to their own top speed, the faster past the slower, none through another`,
-      R.max >= 10 && R.calls <= 300 && R.tris <= 900000 && R.off < 3.4 && R.bend > 50 && !R.err.length && R.n >= 10 && !R.slow.length && R.over < 1.6 && R.pass >= 1 && R.left > 0 && R.close > 1.7 && R.after === 0,
-      JSON.stringify(R));
   }
 
   // 8b-3. N28, N29 (16. 12.): under the car on the lift (the Kolibri): the wheels with the parts' thick glowing outline (two meshes for
@@ -1028,29 +1003,27 @@ try {
         const c = g.S.cars[g.S.car]; c.own = true; g.S.money = 1e7; g.longFit = false; R.a7.ring0 = Garage3D.ring.rails; g.buyMenu(); let t = 0; while (Garage3D.busy && t < 30) { g.advance(0.1); t += 0.1; if (t > 0.45 && t < 0.55) R.a7.ringOn = Object.values(Garage3D.ring).every(Boolean); await new Promise(r => setTimeout(r, 0)); } R.a7.ring1 = Object.values(Garage3D.ring).some(Boolean); R.a7.busyT = +t.toFixed(1); R.a7.chip = g.chip ? JSON.stringify(g.chip) : ''; g.longFit = true; }
       console.log('del3 c15'); const nm = () => JSON.stringify((GarageVidez.mon.st.nums || []).map(r => r.map(q => q.t))); g.closeMenu(); g.pickCar('kolibri'); await adv(1);
       // (P847: each car its own picture on both screens: the rows over the number boxes another car's another picture, its wheels found)
-      const VS = GarageVidez.mon.st, own = async (id) => { for (let i = 0; i < 40 && !(VS.own && VS.carId === id && VS.carKey === Garage3D.carKey(Garage3D.cur.spec)); i++) await new Promise(r => requestAnimationFrame(r)); };
+      const VS = GarageVidez.mon.st, own = async (id) => { for (let i = 0; i < 40 && !(VS.own && VS.carId === id && VS.carKey === Garage3D.carKey(Garage3D.cur.spec)); i++) { g.advance(1 / 60); await new Promise(r => requestAnimationFrame(r)); } };   // (the clock held: a frame a step, one car's picture is drawn a frame)
       const sig = () => VS.screens.map(pm => { const c = pm.material.map.image, d = c.getContext('2d').getImageData(0, 0, c.width, Math.round(c.height * 0.6)).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 97) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; });
       console.log('del3 p847'); await own('kolibri'); const n0 = nm(), s0 = sig(), k0 = VS.carKey; g.pickCar('goljat'); await adv(1); await own('goljat');
       R.p847 = { own: VS.own, s0, s1: sig(), k0, k1: VS.carKey, meshes: VS.screens.length };
       R.c15 = { n0, n1: nm(), canvas: GarageVidez.mon.st.screens.every(pm => pm.material.map && pm.material.map.isCanvasTexture) };
-      // (P847: the wings' colour passes slowly from the tap to the car's stop: no jump, never back, done exactly when the show ends)
-      { const go = async (id) => { g.pickCar(id); const ps = []; let jump = 0, last = null, lateP = 1; for (let t = 0; t < 30; t += 0.1) { g.advance(0.1); await new Promise(r => setTimeout(r, 0)); const f = Garage3D.wingFade; if (f.now) { if (last) jump = Math.max(jump, ...f.now.map((v, i) => Math.abs(v - last[i]))); last = f.now.slice(); } ps.push(f.p); if (Garage3D.busy) lateP = f.p; if (!Garage3D.busy && !f.on) break; } return { ps, jump, lateP }; };
-        await adv(6); const c0 = Garage3D.wingFade.col, w = await go('kondor'), f = Garage3D.wingFade;
-        R.wing = { c0, c1: f.col, want: Garage3D.cur.spec.color, on: f.on, n: w.ps.length, first: w.ps[0], mid: w.ps[w.ps.length >> 1], mono: w.ps.every((p, i) => !i || p >= w.ps[i - 1] - 1e-9), jump: +w.jump.toFixed(3), lateP: w.lateP };
-        g.pickCar('goljat'); await adv(10); await own('goljat'); }
+      // (K148: the wings' colour the new car's in the first frame after the tap)
+      { const D = Garage3D._dbg, c0 = D.RGL.col; g.pickCar('kondor'); await new Promise(r => setTimeout(r, 0)); g.advance(1 / 60); R.wing = { c0, c1: D.RGL.col, want: Garage3D.cur.spec.color, car: Garage3D.cur.M.id };
+        g.pickCar('goljat'); await adv(1); await own('goljat'); }
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
       return R; });
     const J = (o) => JSON.stringify(o);
-    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: both lamps on (#1766), the lamps\' menu, no veil, only the lamp lit; tapped again: both off, the menu shut', !!a1 && a1.on && a1.both && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.any && !a1b.menu, J({ a1, a1b }));
+    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: both lamps on (#1766), the lamps\' menu, only the lamp outlined; tapped again: both off, the menu shut', !!a1 && a1.on && a1.both && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.any && !a1b.menu, J({ a1, a1b }));
     T.check('A2 a door\'s window tapped: down or up, the windows\' menu, only the window lit', !!A.a2 && A.a2.win && A.a2.menu === 'zatemnitev' && A.a2.tap.dim && A.a2.tap.lit && A.a2.tap.own > 0, J(A.a2));
     T.check('A3 a door tapped: open, the doors\' menu', !!A.a3 && A.a3.opened && A.a3.menu === 'vrata', J(A.a3));
     T.check('A4 a wheel tapped: the tyres\' menu, the 4 wheels out and lit; a tap elsewhere: the menu shut, the wheels back', !!A.a4 && A.a4.menu === 'gume' && A.a4.tap.wheels > 0.9 && !!A.a4b && !A.a4b.menu && A.a4b.tap.wheels < 0.1, J({ a4: A.a4, a4b: A.a4b }));
-    T.check('A5 the wing tapped: the wing\'s menu, no veil, only the wing lit', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
+    T.check('A5 the wing tapped: the wing\'s menu, only the wing outlined', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
     T.check('A6 a mirror (or another part) tapped: only it lit and its menu; a drawer tapped: its menu, the drawer lit, no word to buy the car first', !!A.a6 && !!A.a6.menu && A.a6.tap.own > 0 && A.a6.tap.lit && !!A.a6d && !!A.a6d.menu && A.a6d.tap.drw > 0 && !/Najprej kupi avto/.test(A.a6d.toast), J({ a6: A.a6, a6d: A.a6d }));
     T.check('B11 the ring (bridge, arms, chamber) hidden at rest, seen only while the machine works', !!A.a7 && A.a7.ring0 === false && A.a7.ringOn === true && A.a7.ring1 === false, J(A.a7));
     T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
     T.check('C15 the screens\' numbers the car\'s own (KOLIBRI and GOLJAT differ), drawn on the pictures', !!A.c15 && A.c15.n0 !== A.c15.n1 && A.c15.n0.length > 10 && A.c15.canvas, J(A.c15));
-    T.check('P847 the wings\' colour passes slowly with the car\'s arrival (starts at the tap, never back, no jump, the car\'s colour when it stands)', !!A.wing && A.wing.c0 !== A.wing.c1 && A.wing.c1 === A.wing.want && !A.wing.on && A.wing.n > 15 && A.wing.first < 0.2 && A.wing.mid > 0.05 && A.wing.mid < 1 && A.wing.mono && A.wing.jump < 0.12 && A.wing.lateP > 0.85, J(A.wing));
+    T.check('K148 the wings\' colour the new car\'s in the first frame after the tap', !!A.wing && A.wing.car === 'kondor' && A.wing.c0 !== A.wing.c1 && A.wing.c1 === A.wing.want, J(A.wing));
     T.check('P847 the screens\' pictures the car\'s own (KOLIBRI and GOLJAT: both screens differ), drawn in the screens\' canvases', !!A.p847 && A.p847.own && A.p847.k0 !== A.p847.k1 && A.p847.s0[0] !== A.p847.s1[0] && A.p847.s0[1] !== A.p847.s1[1] && A.p847.meshes === 2, J(A.p847));
     // N14 (the user's decision 15. 12.): the stripes' colour and the car's number in the decals' drawer (out of the paint's menu, gone with N13):
     // a kit body: the stripes' row (auto, the garage's colours, none), a tap at once on the car and saved; the number by + and −, saved; a

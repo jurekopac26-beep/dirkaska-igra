@@ -1,11 +1,11 @@
 {
  "sim": {
   "tapini/race/cs": {
-   "digest": "4598606a290c47a513e1e5ab",
+   "digest": "b96c81aeb84ec08f5b1008f6",
    "lead": 1048.3,
    "car0": [
-    154.94,
-    -779.04
+    154.63,
+    -778.73
    ],
    "cover": {
     "dmg": 0,
@@ -15,11 +15,11 @@
    }
   },
   "tapini/demo/cs": {
-   "digest": "0b585323566394f3a073cf73",
-   "lead": 750.1,
+   "digest": "2cb5c02c2e0b71e1c9e0add2",
+   "lead": 787.6,
    "car0": [
-    141.98,
-    -494.9
+    152.59,
+    -530.52
    ],
    "cover": {
     "dmg": 0,
@@ -29,11 +29,11 @@
    }
   },
   "tapini/upg/cs": {
-   "digest": "268e5a78e32b365d30427068",
-   "lead": 1047.2,
+   "digest": "e9f01685e3b378a671602236",
+   "lead": 1047,
    "car0": [
-    155.68,
-    -778.17
+    155.46,
+    -777.65
    ],
    "cover": {
     "dmg": 0,
@@ -43,56 +43,56 @@
    }
   },
   "tapini/crash/cs": {
-   "digest": "b78ba2ea6407438fbe8d11aa",
+   "digest": "92348022279574cced93d56d",
    "lead": 1048.3,
    "car0": [
-    154.94,
-    -779.04
+    154.64,
+    -778.73
    ],
    "cover": {
-    "dmg": 0.3,
+    "dmg": 0.42,
     "loose": 1,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "tapini/formula/cs": {
-   "digest": "405c41651902fadcb22004b4",
+   "digest": "f8ff60bf42af25ee02a0ac37",
    "lead": 1047.8,
    "car0": [
-    155.83,
-    -779.17
+    155.2,
+    -778.55
    ],
    "cover": {
-    "dmg": 0.28,
+    "dmg": 0.48,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tapini/lm/cs": {
-   "digest": "6f6cca669b0628721c00d99d",
-   "lead": 1048.4,
+   "digest": "290fcaf7f75fa0aaec5d6c72",
+   "lead": 1048.5,
    "car0": [
-    155.11,
-    -779.37
+    155.01,
+    -779.44
    ],
    "cover": {
-    "dmg": 0.55,
-    "loose": 2,
-    "rescues": 0,
+    "dmg": 0.39,
+    "loose": 1,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "tapini/car/cs": {
-   "digest": "a81a329be6e16cd2f2b8809d",
-   "lead": 1048.6,
+   "digest": "80ab02a14fd8f03534260b35",
+   "lead": 1048.5,
    "car0": [
-    154.73,
-    -779.26
+    154.48,
+    -778.91
    ],
    "cover": {
-    "dmg": 0.29,
+    "dmg": 0.42,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,71 +103,71 @@
   "tapini/cs": {
    "finished": 1,
    "cars": 1,
-   "winner": 33.62,
+   "winner": 33.11,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2f11ba2f278f090aaf2b8033"
+   "digest": "7fc9a753bc35050ccdfdde47"
   },
   "tapini/cs/rain": {
    "finished": 1,
    "cars": 1,
-   "winner": 38.9,
+   "winner": 38.23,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b76c20268ceef92311631c0c"
+   "digest": "e70a7ba3a91892aee3e6c62a"
   },
   "tapini/cs/formula": {
    "finished": 1,
    "cars": 1,
-   "winner": 35.34,
+   "winner": 34.52,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6ca5d1cc64ce9f2649980bec"
+   "digest": "2134e7950429cfe172615a67"
   },
   "tapini/cs/lm": {
    "finished": 1,
    "cars": 1,
-   "winner": 35.68,
-   "spins": 0,
-   "walls": 3,
-   "rescues": 0,
-   "nan": false,
-   "digest": "b00b908b97eda6402842dc51"
-  },
-  "tapini/cs/car": {
-   "finished": 1,
-   "cars": 1,
-   "winner": 33.27,
+   "winner": 35.01,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e06eb6b99ea2f48e5f0a6a6c"
+   "digest": "1b96095954291734ff17347b"
+  },
+  "tapini/cs/car": {
+   "finished": 1,
+   "cars": 1,
+   "winner": 32.7,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "ca0bb6a1e29b32b6ee6297c5"
   }
  },
  "world": {
   "tapini": {
-   "meshes": 294,
-   "verts": 453401,
-   "instances": 5562,
+   "meshes": 361,
+   "verts": 472989,
+   "instances": 5998,
    "props": 0,
-   "crowd": 57,
-   "world": "afaaa155",
+   "crowd": 67,
+   "world": "c786eebb",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "20208ded",
-    "-:MeshPhongMaterial": "78b3f48e",
+    "-:MeshLambertMaterial": "2bb13193",
+    "-:MeshPhongMaterial": "7b8779fc",
     "-:MeshBasicMaterial": "fe38a663",
-    "crowd:MeshLambertMaterial": "7b4f5ce8",
-    "flags:MeshLambertMaterial": "adea57f2",
-    "ao:MeshBasicMaterial": "69e62abc"
+    "crowd:MeshLambertMaterial": "a7d02032",
+    "flags:MeshLambertMaterial": "e9c1ea95",
+    "ao:MeshBasicMaterial": "7618698"
    }
   }
  }

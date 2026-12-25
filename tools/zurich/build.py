@@ -36,7 +36,8 @@ def game_line():
     return Q, tot
 
 # ---- heights: the road's profile from the tool (Copernicus DEM GLO-30 less the buildings, smoothed, grades up to 12 %%) as it is, the real
-#      climb from the lake up the hill (~78 m); only the lakeside quay kept at least 2.4 m above the lake (the surface model dips into the water there) ----
+#      climb from the lake up the hill (~78 m); only the lakeside quay kept at least 2.4 m above the lake (the surface model dips into the water there),
+#      the two bridges over the water (Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake) level at 2.6 m above it ----
 BRIDGES = [[a, b] for a, b in J['bridges'] if b - a > 20]   # (the short ones are culverts: no parapets)
 def game_heights(Pn):
     s0 = np.arange(NP) * STEP
@@ -49,18 +50,61 @@ def game_heights(Pn):
     return np.interp(u, np.arange(NP) / NP, h, period=1)
 
 # ---- the tram's spans (s on the tool's line, m): where OSM's tram tracks (railway=tram, which the tool does not export) run within 5 m of the
-#      line, measured once from the OSM download of 7. 11. 2026: Klosbachstrasse up to Römerhof, Hottingerstrasse and Rämistrasse to Bellevue ----
-TRAM = [[1475, 2075], [3215, 4335]]
+#      line, measured once from the OSM download of 14. 12. 2026 (the crossings of other lines left out): Klosbachstrasse up to Römerhof,
+#      Hottingerstrasse, Heimplatz, Seilergraben and Central, the siding on Neumühlequai, Bahnhofstrasse to Paradeplatz, the Quaibrücke ----
+TRAM = [[1475, 2080], [3210, 4700], [4765, 4970, -1.0], [5765, 6315], [6800, 6920, 4.75, 7.5]]
+#      (the tracks' centres off the line, m, + right of the race, where they are not the two tracks either side of it at +-1.5 m: the single
+#      track of the siding on Neumühlequai; the Quaibrücke's two tracks on the bridge's middle, to the race's right, the outer one behind the
+#      barrier)
 
-# ---- half widths by road (metres after the start line): the streets as wide as a race needs, the quays narrower, Bahnhofstrasse widest ----
+# ---- the lanes as OSM maps them (lanes, lanes:forward/backward, cycleway=lane, bus:lanes on the ways of the course, 14. 12. 2026), race-
+#      relative: lanes on the left (against the race), on the right (with it), flags: L / R a cycle lane on the race's left / right, B a bus
+#      lane on the left, D a divided road (two carriageways, a traffic island between them); the junctions and squares without lanes left out ----
+LANES = [  # [from, to, left, right, flags] (s on the tool's line)
+    (0, 330, 2, 3, ''), (330, 657, 2, 2, ''),                                   # Utoquai
+    (657, 1344, 1, 1, ''), (1344, 1444, 1, 1, 'R'), (1444, 1475, 0, 1, 'R'),     # Feldeggstrasse, Zollikerstrasse
+    (1489, 1538, 0, 1, ''), (1538, 1588, 2, 2, 'L'), (1588, 1667, 1, 2, ''), (1667, 1850, 1, 1, ''), (1850, 1984, 1, 1, 'R'),   # Klosbachstrasse
+    (1984, 2064, 0, 1, ''), (2064, 2203, 1, 1, 'R'), (2203, 2295, 1, 1, ''), (2295, 2377, 1, 1, 'R'), (2377, 2429, 1, 1, ''),
+    (2429, 2462, 1, 1, 'LR'), (2462, 2638, 1, 1, 'R'),                           # Bergstrasse
+    (2638, 3123, 1, 1, ''), (3123, 3213, 0, 1, ''),                             # Dolderstrasse, Asylstrasse
+    (3213, 3295, 2, 2, ''), (3295, 3332, 0, 1, ''), (3332, 3377, 1, 1, 'D'), (3377, 3462, 0, 1, ''), (3462, 3477, 1, 1, 'D'),   # Hottingerstrasse
+    (3477, 3593, 2, 2, ''), (3593, 3622, 0, 1, ''), (3622, 3759, 2, 2, ''), (3759, 3833, 2, 3, ''),
+    (3833, 3916, 1, 1, 'D'), (3916, 3956, 3, 2, ''), (3956, 4008, 3, 3, ''), (4008, 4115, 3, 2, ''),   # Heimplatz, Heimstrasse, Hirschengraben
+    (4177, 4381, 2, 3, ''), (4381, 4620, 2, 2, ''), (4620, 4653, 1, 0, ''),     # Seilergraben
+    (4653, 4709, 0, 1, ''), (4709, 4755, 0, 1, 'R'),                            # Central
+    (4755, 4834, 3, 0, 'B'), (4834, 4951, 3, 1, ''), (4951, 5008, 2, 0, ''),    # Neumühlequai, Walchebrücke
+    (5008, 5030, 2, 0, 'L'), (5030, 5110, 0, 1, 'R'), (5110, 5128, 0, 1, 'R'), (5128, 5178, 0, 1, ''), (5178, 5251, 0, 1, 'R'),   # Bahnhofquai
+    (5251, 5345, 0, 1, ''), (5345, 5376, 0, 1, 'R'), (5376, 5517, 1, 2, 'LR'),
+    (5517, 5541, 2, 2, 'L'), (5541, 5705, 2, 2, ''), (5705, 5725, 1, 1, 'D'), (5725, 5810, 2, 0, ''),   # Uraniastrasse
+    (5810, 6170, 1, 1, ''),                                                     # Bahnhofstrasse (the tram's tracks: no lines)
+    (6306, 6741, 0, 1, ''),                                                     # Poststrasse, Fraumünsterstrasse
+    (6741, 6804, 2, 0, 'L'), (6804, 6954, 2, 0, ''),                            # Bürkliplatz, Quaibrücke
+    (6954, 6975, 0, 1, ''), (6975, 6997, 0, 2, ''), (6997, 7026, 0, 4, ''), (7026, 7085, 0, 2, ''), (7085, 1e9, 2, 3, ''),   # Bellevue, Utoquai
+]
+LFLAG = {'L': 1, 'R': 2, 'B': 4, 'D': 16}
+
+# ---- the marked pedestrian crossings over the course (OSM's highway=crossing nodes on its ways with crossing=marked / zebra / uncontrolled /
+#      traffic_signals or crossing:markings, 14. 12. 2026; s on the tool's line) ----
+CROSS = [8, 115, 342, 667, 1112, 1137, 1352, 1434, 1467, 1499, 1657, 1679, 1732, 1747, 1804, 1872, 1892, 1994, 2044, 2087, 2219, 2269, 2419,
+         2444, 2511, 2921, 2941, 3116, 3200, 3285, 3310, 3570, 3817, 4017, 4180, 4297, 4390, 4635, 4660, 4710, 4748, 4762, 4940, 4969, 5014,
+         5040, 5127, 5345, 5500, 5637, 5677, 5737, 6778, 6943, 6988, 7053]
+
+# ---- half widths by road (metres after the start line): the streets as wide as a race needs, the narrow streets of the town and the hill
+#      narrower, the quays, Central, Bahnhofstrasse and the Quaibrücke the widest ----
 WIDTHS = [  # [from, to, half width]
     (0, 660, 6.0),         # Utoquai, along the lake
     (660, 1480, 5.6),      # Feldeggstrasse, Kreuzplatz
     (1480, 2430, 5.6),     # Klosbachstrasse, up the hill
     (2430, 3220, 5.4),     # Bergstrasse and Dolderstrasse (the narrowest, up on the hill)
     (3220, 3840, 5.6),     # Hottingerstrasse
-    (3840, 4400, 6.0),     # Heimplatz, Rämistrasse, Bellevue
-    (4400, 1e9, 6.0),      # Utoquai to the line
+    (3840, 4665, 5.8),     # Heimplatz, Seilergraben
+    (4665, 4775, 6.0),     # Central
+    (4775, 5030, 5.6),     # Neumühlequai, Walchebrücke
+    (5030, 5550, 6.0),     # Bahnhofquai, along the river
+    (5550, 5765, 5.6),     # Uraniastrasse
+    (5765, 6335, 6.0),     # Bahnhofstrasse to Paradeplatz
+    (6335, 6780, 5.4),     # Poststrasse, Fraumünsterstrasse (the narrow streets down to the lake)
+    (6780, 1e9, 6.0),      # the Quaibrücke, Bellevue, Utoquai to the line
 ]
 def widths(Ln):
     K = []
@@ -78,17 +122,29 @@ NAMES = [
     ('Römerhof', 2425, ['Römerhof, hard left and up!', 'Left at Römerhof, still climbing!']),
     ('Dolderstrasse', 2660, ['Over the top, down Dolderstrasse!', 'The top of the hill, now downhill!']),
     ('Hottingerstrasse', 3235, ['Down Hottingerstrasse, the town below!', 'Downhill through Hottingen!']),
-    ('Heimplatz', 3845, ['Heimplatz, left down Rämistrasse!', 'Round Heimplatz and down to the lake!']),
-    ('Bellevue', 4385, ['Bellevue, left onto the lake!', 'Round Bellevue, back to the water!']),
+    ('Heimplatz', 3845, ['Heimplatz, on towards the old town!', 'Round Heimplatz, into the town!']),
+    ('Seilergraben', 4190, ['Down Seilergraben, the old town alongside!', 'Along Seilergraben, downhill to the river!']),
+    ('Central', 4670, ['Through Central, the river ahead!', 'Central, onto the quay!']),
+    ('Neumühlequai', 4780, ['Along the Limmat, the river on the left!', 'Up Neumühlequai by the river!']),
+    ('Walchebrücke', 4975, ['Left over the Walchebrücke!', 'Over the Limmat!']),
+    ('Bahnhofquai', 5035, ['Left, down the Bahnhofquai!', 'Along the river, the water on the left!']),
+    ('Uraniastrasse', 5555, ['Right into Uraniastrasse!', 'Away from the river, into the town!']),
+    ('Bahnhofstrasse', 5770, ['Left down Bahnhofstrasse!', 'Down Bahnhofstrasse, over the tram rails!']),
+    ('Paradeplatz', 6315, ['Paradeplatz, left!', 'Through Paradeplatz!']),
+    ('Fraumünsterstrasse', 6432, ['Right, down Fraumünsterstrasse!', 'Down the narrow street to the lake!']),
+    ('Quaibrücke', 6790, ['Left over the Quaibrücke!', 'Over the bridge, the lake on the right!']),
+    ('Bellevue', 6965, ['Bellevue, back onto the Utoquai!', 'Off the bridge at Bellevue!']),
 ]
 EN_NAMES = {}
 
-DESC = ('Mestna proga od jezera na hrib: start na nabrežju Utoquai ob Züriškem jezeru, levo po Feldeggstrasse do Kreuzplatza, nato navzgor po '
-        'Klosbachstrasse in Bergstrasse skoraj 80 m nad jezero, navzdol po Dolderstrasse, Hottingerstrasse in Rämistrasse in okoli Bellevueja nazaj '
-        'k jezeru. Ograje ulične dirke, 4,7 km.')
-DESC_EN = ('A city race from the lake up the hill: the start on the Utoquai by the lake of Zürich, left along Feldeggstrasse to Kreuzplatz, then up '
-           'Klosbachstrasse and Bergstrasse almost 80 m above the lake, down Dolderstrasse, Hottingerstrasse and Rämistrasse and round Bellevue back '
-           'to the lake. Street-race barriers, 4.7 km.')
+DESC = ('Mestna proga od jezera na hrib in skozi mesto: start na nabrežju Utoquai ob Züriškem jezeru, levo po Feldeggstrasse do Kreuzplatza, '
+        'navzgor po Klosbachstrasse in Bergstrasse skoraj 80 m nad jezero, navzdol po Dolderstrasse in Hottingerstrasse do Heimplatza, po '
+        'Seilergrabnu do Centrala, ob Limmatu in čez Walchebrücke, po Bahnhofquaiju, Bahnhofstrasse in Fraumünsterstrasse do jezera ter čez '
+        'Quaibrücke nazaj na Utoquai. Ograje ulične dirke, %s km.')
+DESC_EN = ('A city race from the lake up the hill and through the town: the start on the Utoquai by the lake of Zürich, left along Feldeggstrasse to '
+           'Kreuzplatz, up Klosbachstrasse and Bergstrasse almost 80 m above the lake, down Dolderstrasse and Hottingerstrasse to Heimplatz, down '
+           'Seilergraben to Central, along the Limmat and over the Walchebrücke, down the Bahnhofquai, Bahnhofstrasse and Fraumünsterstrasse to the '
+           'lake and over the Quaibrücke back onto the Utoquai. Street-race barriers, %s km.')
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -105,10 +161,13 @@ def build_track():
     src = '''/* Track definition 'zurich'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Zürich, Switzerland: a city race from the lake up the hill (docs/proge/zurich.md), one lap anticlockwise: the start on the Utoquai by the
-  // lake (southbound), left along Feldeggstrasse to Kreuzplatz, up Klosbachstrasse to Römerhof and up Bergstrasse, down Dolderstrasse through
-  // Hottingen, Hottingerstrasse to Heimplatz, down Rämistrasse to Bellevue and back onto the Utoquai: %(km)s km. The streets are closed for the race and
-  // lined with the barriers of a street race (concrete blocks and catch fences); the buildings generic (no names, signs or brands).
+  // Zürich, Switzerland: a city race from the lake up the hill and through the town (docs/proge/zurich.md), one lap anticlockwise: the start on
+  // the Utoquai by the lake (southbound), left along Feldeggstrasse to Kreuzplatz, up Klosbachstrasse to Römerhof and up Bergstrasse, down
+  // Dolderstrasse through Hottingen, Hottingerstrasse to Heimplatz, down Seilergraben to Central, north along the Limmat (Neumühlequai), over the
+  // Walchebrücke, south down the Bahnhofquai, Uraniastrasse, Bahnhofstrasse to Paradeplatz, Poststrasse and Fraumünsterstrasse to the lake and over
+  // the Quaibrücke back onto the Utoquai at Bellevue (the user's choice 14. 12. 2026: the old town's pedestrian streets replaced by the nearest roads):
+  // %(km)s km. The streets are closed for the race and lined with the barriers of a street race (concrete blocks and catch fences); the buildings
+  // generic (no names, signs or brands).
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/zurich/config.json), the corners of the
   // streets rounded to at least %(rmin)s m; metres, origin = the start line, x east, z south. GENERATED by tools/zurich/build.py (edit the names,
   // widths and text there).
@@ -122,8 +181,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xcfdbe6, sun: 0xfff1da, sunI: 1.16, sky: 0xbcd5f0, gnd: 0x6d6c64, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [70, 86, 60], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // Zürich: a clear late-summer afternoon, the sun from the south-west over the lake
     say: 'Zurich',
     zivali: { a: ['swan', 'duck'], t: [], city: true },
-    // test: the user's decision 7. 11. 2026 (the buildings and streets not like Zürich's): a test track, frozen until deleted (CLAUDE.md)
-    id: 'zurich', test: true, name: 'Zürich, Švica', theme: 'zurich', laps: 3, halfWidth: 6.0,
+    id: 'zurich', name: 'Zürich, Švica', theme: 'zurich', laps: 3, halfWidth: 6.0,
     desc: %(desc)s,
     en: { name: 'Zürich, Switzerland', desc: %(desc_en)s },
     start: [0, 0], runoff: 0.32, inner: 1.6, side: 1.6, offSurface: 'paving', noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 14, noBirds: true, realKm: %(km)s,
@@ -139,7 +197,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % (Ln / 1000), rmin=f1(RMIN), zh=zh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), widths=json.dumps(widths(Ln)),
+''' % dict(km='%.2f' % (Ln / 1000), rmin=f1(RMIN), zh=zh, desc=json.dumps(DESC % ('%.1f' % (Ln / 1000)).replace('.', ','), ensure_ascii=False), desc_en=json.dumps(DESC_EN % ('%.1f' % (Ln / 1000))), widths=json.dumps(widths(Ln)),
            br=json.dumps([[round(a * sc, 1), round(b * sc, 1)] for a, b in BRIDGES]), names='\n'.join(names), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zurich.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the lake' % (hk.min() - LAKE, hk.max() - LAKE))
@@ -206,7 +264,20 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]];
    water: the Limmat and the lake [name, [x, z, ...] closed ring]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]];
    roads: the other streets and bridges within 60 m [highway, lanes, width, 1 bridge, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind];
-   lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1] (the tram's rails in the road). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1, the tracks' centres off the line, m (+ right; none: +-1.5)] (the tram's rails in
+   the road); lanes [s0, s1, lanes left, right, flags: 1 cycle lane left, 2 right, 4 bus lane left, 16 divided]; cross [s] (the marked crossings); roof: OSM's roof:shape, a digit a bld row (0
+   untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py); parts: the landmarks' OSM building:parts [index into marks,
+   min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's street furniture
+   within 150 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
+   digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), rl: roof:levels as lv, yr: {bld: start_date}, col: {bld:
+   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, rmat: {bld: roof:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
+   lanes, width, surface code as roads', flags: 1 one way, 2 bridge, 4 cycle lane left, 8 right, 16 bus lane, 32 service aisle or driveway, lanes
+   backward (-1 untagged), [x, z, ...], [the marked crossings, m along]], foot: [0 footway or path, 1 cycleway, 2 steps, width (0 untagged), surface,
+   [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width], lamps: [x, z] (within 150 m), trees: [x, z,
+   kind: l lime, p plane, m maple, k horse chestnut, c conifer, b broadleaved, '' untagged, crown: diameter_crown m, 0 untagged], woods: [kind b, c or x mixed
+   (leaf_type), [x, z, ...] ring]}; trams:
+   the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py); rf: the real roofs within 75 m, a string a bld row ('' none), packed as
+   tools/zurich/stavbe.py says (source: swisstopo, swissBUILDINGS3D 3.0). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -242,6 +313,18 @@ def build_world():
     FAR = dict(x0=gf['x0'], z0=gf['z0'], n=n2, cell=gf['cell'] * 2, lo=0, step=2, b64=b64bytes(np.clip(np.round((fh - LAKE) / 2), 0, 255)))
     pl = lambda fl: [round(v, 1) for v in fl]
     KIND_W = {'wall': 0, 'city_wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
+    SURF = {'sett': 1, 'cobblestone': 1, 'unhewn_cobblestone': 1, 'stone': 1, 'paving_stones': 2, 'concrete:plates': 2, 'concrete': 3, 'fine_gravel': 4, 'compacted': 4, 'gravel': 4}   # (0 asphalt)
+    tp = os.path.join(HERE, 'zurich-tram.json'); TRAMS = json.load(open(tp)) if os.path.exists(tp) else []   # (tools/zurich/tram.py: the side streets' tram tracks)
+    rp = os.path.join(HERE, 'zurich-roof.json'); ROOF = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/roof.py: the roofs' shapes)
+    if len(ROOF) != len(J['bld']): ROOF = ''
+    pp = os.path.join(HERE, 'zurich-parts.json'); PARTS = json.load(open(pp)) if os.path.exists(pp) else []   # (tools/zurich/parts.py: the landmarks' parts)
+    sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains, open roofs, hung lamps, signals, bollards, bicycle stands, platforms)
+    fp = os.path.join(HERE, 'zurich-facade.json'); FAC = json.load(open(fp)) if os.path.exists(fp) else {}   # (tools/zurich/facade.py: the facades' tags, quarters, arcades)
+    if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
+    dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
+    if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
+    bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
+    if len(RF) != len(J['bld']): RF = []
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
@@ -250,12 +333,21 @@ def build_world():
         'out': [[k, v] for k, v in oidx.items()],
         'water': water_rings(x0, z0, x1, z1),
         'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
-        'roads': [[r[0], r[1], r[2], r[3], pl(r[8])] for r in J['roads'] if r[0] not in ('footway', 'path', 'steps', 'cycleway', 'track') or r[3] == 1],
+        'roads': [[r[0], r[1], r[2], r[3], pl(r[8]), SURF.get(r[5], 0)] for r in J['roads'] if r[0] not in ('footway', 'path', 'steps', 'cycleway', 'track') or r[3] == 1],
+        'trams': TRAMS,
+        'side': SIDE,
         'marks': [[m[0], m[2], round(m[3] * sc), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
-        'tram': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in TRAM],
+        'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],
+        'lanes': [[round(a_ * sc, 1), round(min(b_, L) * sc, 1), nl, nr, sum(LFLAG[c] for c in fl)] for a_, b_, nl, nr, fl in LANES],
+        'cross': [round(c_ * sc, 1) for c_ in CROSS],
+        'parts': [p[:5] + [p[5:]] for p in PARTS if p[0] < len(J['landmarks'])],
+        'street': STREET,
+        'roof': ROOF,
+        'fac': FAC,
+        'rf': RF,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'zurich.js'); open(path, 'w').write(src)

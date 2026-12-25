@@ -18,8 +18,11 @@ const RUN = path.join(__dirname, 'run.js');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 // (the shares as one test at a time deals them, whatever the session's TEST_JOBS and TEST_BROWSER_JOBS; par: as tests.yml's browser job, two at once)
-const run = (...a) => { const env = { ...process.env }; delete env.TEST_JOBS; delete env.TEST_BROWSER_JOBS; return spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env }); };
-const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...process.env, TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
+// (nor the choice of tracks and cars the outer tests/run.js made for its own round, Hitri krog: with PERF_ONLY the phone budget is one long test
+// instead of two halves, and the shares counted here would be another round's: #2318 and #2319, 25. 12. 2026)
+const cisto = () => { const env = { ...process.env }; for (const k of ['TEST_JOBS', 'TEST_BROWSER_JOBS', 'PROGE', 'AVTI', 'PERF_ONLY', 'PERF_TEZKE', 'PERF_DVA', 'MEM_PROG', 'OGRAJE_PROGE', 'OGRAJE_TRI']) delete env[k]; return env; };
+const run = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: cisto() });
+const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...cisto(), TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
 const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 
 // 1. every suite, 1-12 shares: each test in exactly one share
@@ -54,9 +57,9 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('the workflow\'s browser shares agree (the full suite\'s job and the short round\'s): the matrix 1..n, --shard k/n and the job\'s name k/n', B.ok && K.ok, `${B.txt}; ${K.txt}`);
   const head = lines(run('browser', '--shard', `1/${n || 4}`, '--list'))[0] || '', m = /the shares: ([\d, ]+) min/.exec(head), mins = m ? m[1].split(', ').map(Number) : [];
   check(`the browser tests in ${n} shares about as long as each other (the longest at most 15 % over the mean)`, n > 1 && mins.length === n && Math.max(...mins) <= 1.15 * mins.reduce((a, b) => a + b, 0) / n, head);
-  // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the alone ones (perf, memory, memory2) each in a
+  // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the long alone ones (memory, memory2) each in a
   // share of its own (the longest first: shares 1-3), and no share longer than the longest of them or 15 % over the mean
-  const all = lines(run('browser', '--list')), got = [], alone = ['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs'];
+  const all = lines(run('browser', '--list')), got = [], alone = ['browser/memory.test.mjs', 'browser/memory2.test.mjs'];
   let pmins = [], solo = true;
   for (let k = 1; k <= (n || 4); k++) {
     const [h, ...fs_] = lines(par('browser', '--shard', `${k}/${n || 4}`, '--list'));
@@ -88,8 +91,8 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const rel = (files) => { const r = run('--related', '--files', files, '--list'); return r.status === 0 ? lines(r).slice(1) : ['exit ' + r.status]; };
   const cases = [
     ['docs/proge/medvode.md', ['testne-proge.test.js', 'medvode.test.js', 'medvode-props.test.js', 'medvode-fence.test.js', 'fleet.test.js', 'browser/medvode-castle.test.mjs', 'browser/medvode-fence.test.mjs', 'browser/medvode-net.test.mjs', 'browser/medvode-props.test.mjs']],
-    ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs', 'browser/gfx3.test.mjs', 'browser/gfx4.test.mjs', 'browser/gfx5.test.mjs', 'browser/gfx6.test.mjs']],
-    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'dnevnik-udrtin.test.js', 'nova.test.js', 'teza.test.js', 'trki.test.js', 'padec.test.js', 'barve-avtov.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'traffic.test.js', 'police.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'garaza-barve.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'promet.test.js', 'promet-trki.test.js', 'promet-razbit-hitrost.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs', 'browser/promet.test.mjs']],
+    ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/ograje.test.mjs', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs', 'browser/gfx3.test.mjs', 'browser/gfx4.test.mjs', 'browser/gfx5.test.mjs', 'browser/gfx6.test.mjs']],
+    ['js/core.js', ['stamp.test.js', 'cene-nadgradenj.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'dnevnik-udrtin.test.js', 'poskodbe.test.js', 'brez-dotika.test.js', 'celo-zidu.test.js', 'ograje.test.js', 'snovi.test.js', 'drsenje.test.js', 'potiskanje.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'boks-praske.test.js', 'padec.test.js', 'barve-avtov.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'umazane-gume.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'garaza-barve.test.js', 'garaza-dedici.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'promet.test.js', 'promet-trki.test.js', 'promet-udrtina.test.js', 'promet-razbit-hitrost.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/garaza-povsod.test.mjs', 'browser/ograje.test.mjs', 'browser/poskodbe.test.mjs', 'browser/poskodbe2.test.mjs', 'browser/repro.test.mjs', 'browser/padec.test.mjs', 'browser/promet.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
     ['README.md', ['zasluge.test.js', 'viri.test.js', 'fleet.test.js']],
     ['tests/golden/proge/spa.json', ['golden.test.js', 'races.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs']],
@@ -145,13 +148,13 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const { DELI, mojDel } = require('./lib/fleet-deli.js'), C = require('./lib/core.js').loadCore(), M = (C.Core || C).MODELS.filter(m => !m.retired).map(m => m.id);
   const v = Array.from({ length: DELI }, (e, i) => mojDel(M, i + 1)), del = v.flat(), krat = M.filter(id => del.filter(q => q === id).length !== 1);
   check(`the browser fleet test in ${DELI} parts: every vehicle (${M.length}) in exactly one`, M.length > 50 && !krat.length && del.length === M.length, krat.length ? 'not in one part: ' + krat.join(', ') : v.map(l => l.length).join(' + '));
-  const res = [['fleet', DELI, 'fleet'], ['garage', 5, 'browser']].map(([ime, n, nabor]) => {
+  const res = [['fleet', DELI, 'fleet'], ['garage', 5, 'browser'], ['crash', 2, 'browser']].map(([ime, n, nabor]) => {
     const seznam = lines(run(nabor, '--list')).filter(f => new RegExp(`^browser/${ime}(-\\d+)?\\.test\\.mjs$`).test(f)), want = Array.from({ length: n }, (e, i) => `browser/${ime}${i ? '-' + (i + 1) : ''}.test.mjs`);
     const klic = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f)) || !new RegExp(`^await ${ime}\\(${i + 1}\\);`, 'm').test(fs.readFileSync(path.join(__dirname, f), 'utf8')));
     const enkrat = [...fs.readFileSync(path.join(__dirname, 'browser', ime + '-telo.mjs'), 'utf8').matchAll(/\bDEL [!=]== (\d+)/g)].map(m => +m[1]);
     return { ime, ok: seznam.sort().join() === want.slice().sort().join() && !klic.length && enkrat.length > 0 && enkrat.every(d => d >= 1 && d <= n), s: `${ime}: ${seznam.length} parts, ${enkrat.length} blocks of one part${klic.length ? ', not its part: ' + klic.join(', ') : ''}` };
   });
-  check('the browser fleet and garage tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
+  check('the browser fleet, garage and crash tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
 }
 
 // 6. --quiet: a passing test prints only its one progress line (OK [n/N] name (s)), the summary how many passed

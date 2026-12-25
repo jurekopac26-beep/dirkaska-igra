@@ -125,7 +125,7 @@ Veja `proge/lombok-videz-2512`, slike: veja `slike/lombok-videz-2512`. Potek, š
 |---|---|---|
 | Pas ob cesti | skoraj povsod gol in prašen (NDVI 0,03–0,1), zelen samo v pasovih | `lbVerge`: prah, grušč in suha trava, zeleno po razredu 3; prej zalita trata (ocena) |
 | Rob ceste | rdeč barvan pas ob obeh straneh skoraj ves krog | `lbPaint`: 1 m rdečega roba namesto zelenega pasu; odprt ob izvozu iz boksov |
-| Izletne cone levo | 1800–2000 in 2430–2570 rdeče; 2150–2230 in 3450–3870 rdeče-belo | `LB_POLJA`: rdeča polja, pri zadnjih dveh beli cikcaki |
+| Izletne cone levo | 1740–2010 (od 1740 do 1800 šibkeje) in 2430–2570 rdeče; 2150–2230 in 3450–3870 rdeče-belo | `LB_POLJA`: rdeča polja, pri zadnjih dveh beli cikcaki; prvo samo 1738–1830, do konca asfalta izletne cone |
 | Ravnina | medlo bež slama, R:G:B 1,1 : 1 : 0,89 | `lbGround`, `colMod`: brez rumene in brez zelenega roba za ograjami; pesek ni več zelenkast |
 | Servisne ceste, kolovozi | svetlo bež, prašni | `lbDust`: topel siv asfalt, prah ob robovih |
 | Rastje | zamolklo olivno | `lbTreeGeo`, `lbVeg`; skupne krpe in šopi ob robu prebarvani (`lbSuho`) |
@@ -134,4 +134,4 @@ Veja `proge/lombok-videz-2512`, slike: veja `slike/lombok-videz-2512`. Potek, š
 
 **Meritve (telefon):** povprečno 191 klicev in 479 tisoč oglišč, največ 211 in 588 tisoč (prej 187 / 465, 206 / 571).
 
-**Ostane:** rdeče polje 1800–2000 m je v igri samo do 1830 m, ker je naprej trava; krošnje dreves so še preveč okrogle; dolga stavba pri 200 m brez podrobnosti (pročelja ni v virih); enaka bela vozila pri 2000 m. V skupni kodi: asfalt ceste je premalo topel in izpran.
+**Ostane:** rdeče polje 1740–2010 m je v igri samo do 1830 m, ker je naprej trava (podaljšek bi spremenil podlago in s tem fiziko); krošnje dreves so še preveč okrogle; dolga stavba pri 200 m brez podrobnosti (pročelja ni v virih); enaka bela vozila pri 2000 m. V skupni kodi: asfalt ceste je premalo topel in izpran.
