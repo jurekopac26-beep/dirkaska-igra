@@ -6,6 +6,9 @@
    Drawn: the outline as walls with a dark plinth and a parapet, a flat roof below its edge, a row of dark windows on the walls over 8 m long.
    Not in OSM, so assumed (docs/proge/zandvoort.md, Približki): the heights (7.5 m over 500 m², 5.5 m the smaller one: the rule of
    tools/zandvoort/build.py), the light grey cladding, the flat roofs and the windows (OSM has only building=yes). No lettering.
+   Drawn too, by the user's choice (24 December 2026): the 19 m² building at 4,098 m right (OSM: 13 m from the axis, where the game's pit
+   entry runs: it stands 23 m from the axis, past the pit fence; plain walls, flat roof and height 3.2 m assumed) and a plain concrete
+   portal past the left fence at each of the three underpasses (223, 3,655 and 4,021 m; their look is made up, no source has it).
    Static scenery in the builder's own chunks (no new material, no new draw calls); nothing collides (all behind the barriers).
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-22; metres, origin = the finish line, x east, z south.
    ===================================================================================================================================== */
@@ -14,6 +17,9 @@
   if (typeof World === 'undefined' || !World.api) return;
   const A = World.api, LK = A.rbLook && A.rbLook.zandvoort;
   if (!LK || typeof LK.extra !== 'function') return;
+  // the small building [m from the finish line, metres right of the axis, side, height] and the underpasses' portals [m from the finish line]
+  const HUT = [4098, 23, 4.4, 3.2], PORTALS = [223, 3655, 4021];
+  const HUT_C = [0.79, 0.77, 0.73], HUT_R = [0.43, 0.44, 0.44], CONC = [0.66, 0.65, 0.63], BEAM = [0.71, 0.7, 0.67], DARK = [0.09, 0.09, 0.1];
   const WALL = [[0.74, 0.75, 0.76], [0.82, 0.81, 0.78]], PLINTH = [0.4, 0.4, 0.41], CAP = [0.52, 0.53, 0.55], ROOF = [0.4, 0.41, 0.43], GLASS = [0.16, 0.19, 0.23];
 
   function lay({ scen, exclPush, CR }) {
@@ -43,7 +49,27 @@
       for (let x = Math.min(...X) + 2.5; x < Math.max(...X); x += 5) for (let z = Math.min(...Z) + 2.5; z < Math.max(...Z); z += 5) if (World.ext.zandvoortStavbe.inside(B, x, z)) keep(x, z);
       st.buildings++; st.tris += (g.P.length - n0) / 9;
     });
+    small(scen, exclPush, CR, st);
     return st;
+  }
+
+  // the small building and the portals: boxes turned with the road, their foot under the lowest ground they stand on
+  function small(scen, exclPush, CR, st) {
+    const { nrGround, box, T } = A; if (!T.px || !T.idx) return;
+    const at = (s, d, turn) => {   // (turn: its front turned from the road towards the cars coming, rad; put: a box of size w across, h up, l along, its centre u across and v along from the place, its foot y over the ground)
+      const i = T.idx(T.startS + s), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d, c = Math.cos(turn), k = Math.sin(turn), nx = T.nx[i] * c - T.tx[i] * k, nz = T.nz[i] * c - T.tz[i] * k, y0 = nrGround(x, z), g = scen.get(x, z);
+      const pos = (u, v) => [x + nx * u - nz * v, z + nz * u + nx * v];
+      return { x, z, low: (w, l) => Math.min(...[-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => nrGround(...pos(a * w / 2, b * l / 2))))) - y0 - 0.3,
+        put: (w, h, l, u, y, v, c) => { const [X, Z] = pos(u, v), n0 = g.P.length; box(g, X, y0 + y, Z, w, h, l, Math.atan2(nz, nx), c, c, true); st.tris += (g.P.length - n0) / 9; } };
+    };
+    { const [s, d, a, h] = HUT, H = at(s, d, 0), y = H.low(a, a); H.put(a, h - y, a, 0, y, 0, HUT_C); H.put(a + 0.5, 0.25, a + 0.5, 0, h, 0, HUT_R); exclPush(H.x, H.z, 4.5); CR.avoid(H.x, H.z, 4); }
+    for (const s of PORTALS) {
+      const H = at(s, -(T.bl[T.idx(T.startS + s)] + 3.2), 0.6), y = H.low(1, 5.6);
+      for (const v of [-2.3, 2.3]) H.put(1, 2.6 - y, 1, 0, y, v, CONC);
+      H.put(1, 0.6, 5.6, 0, 2.6, 0, BEAM); H.put(0.5, 2.6 - y, 3.6, 0, y, 0, DARK);
+      exclPush(H.x, H.z, 4); CR.avoid(H.x, H.z, 3.5);
+    }
+    st.small = 1 + PORTALS.length;
   }
 
   // is (x, z) inside the outline B ([height, x0, z0, ...])
