@@ -105,11 +105,11 @@
   "jsMs": 4.32
  },
  "balea": {
-  "calls": 156,
-  "maxCalls": 170,
+  "calls": 157,
+  "maxCalls": 172,
   "kverts": 488,
   "maxKverts": 532,
-  "jsMs": 1.99
+  "jsMs": 1.72
  },
  "silkeborg": {
   "calls": 211,
@@ -136,8 +136,8 @@
   "calls": 161,
   "maxCalls": 189,
   "kverts": 476,
-  "maxKverts": 557,
-  "jsMs": 1.39
+  "maxKverts": 560,
+  "jsMs": 1.56
  },
  "pembrey": {
   "calls": 195,
@@ -203,11 +203,11 @@
   "jsMs": 2.47
  },
  "medeu": {
-  "calls": 158,
+  "calls": 159,
   "maxCalls": 204,
   "kverts": 559,
   "maxKverts": 656,
-  "jsMs": 2.46
+  "jsMs": 1.52
  },
  "ella": {
   "calls": 165,
@@ -226,9 +226,9 @@
  "portomoniz": {
   "calls": 202,
   "maxCalls": 234,
-  "kverts": 701,
-  "maxKverts": 884,
-  "jsMs": 1.63
+  "kverts": 702,
+  "maxKverts": 885,
+  "jsMs": 1.85
  },
  "seoul": {
   "calls": 119,
@@ -623,10 +623,10 @@
   "jsMs": 1.56
  },
  "zurich": {
-  "calls": 139,
-  "maxCalls": 175,
-  "kverts": 529,
-  "maxKverts": 648,
-  "jsMs": 0.61
+  "calls": 135,
+  "maxCalls": 163,
+  "kverts": 486,
+  "maxKverts": 628,
+  "jsMs": 0.82
  }
 }
