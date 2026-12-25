@@ -4574,7 +4574,7 @@ const Core = (function () {
   /* ---- loose trackside props: traffic cones, striped marker pylons, spare-tyre stacks, straw bales, crates, roadside posts ----
      Little rigid bodies with point contacts. They sleep until a car (or another flying prop) knocks them, then fly,
      tumble, bounce off the barriers and settle wherever they land. Tyre and bale stacks burst into single tyres / bales. */
-  const PROP_G = 13;
+  const PROP_G = 13, PROP_W = 14, PROP_AIR = 1.2, PROP_UM = 60, PROP_UV = 8;   // PROP_W: the most a hit thing spins (rad/s); PROP_AIR (Realistična): the air's drag on it, half the air's density by its breadth and height (2 rh x 2 rb, half of that box full), per kg of it
   const PIT_V = 22.2, _pq2 = {};   // pit lane speed limit: 80 km/h
   // a car's box on the apron (Track.bayOff): the car's centre o m past the lane's outer edge, an S onto the apron over the last inL m (level
   // with the box, parallel to the lane, from fl m before it: the car stands straight), out over outL m, at v m/s; room: the wall there, m past
@@ -4707,9 +4707,19 @@ const Core = (function () {
       if (xa) { const A = 0.5 * I * xa * xa, B = I * wa * xa, D = B * B - 4 * A * dE, l = D >= 0 ? Math.min(1, 2 * dE / (-B + Math.sqrt(D))) : 1; k = (ta + l * xa) / dw; } }
     kTake(c, Px, Pz, rx, rz, m, I, KC, null, k);
   }
+  // Realistična: a light thing this car has already sent on its way and now catches up with (it scuffs along and slows, the car does not) is not
+  // pushed along at the bumper for seconds: it goes under the car, a big light one (a bale, a crate, a board) up over the bonnet, and the two do not
+  // touch until it is out of the car's reach. At a crawl (PROP_UV) the car shoves it along as ever, a heavy one always
+  function propUnder(c, b) {
+    const K = b.K; if ((K.m > PROP_UM && K.dmg == null) || c.vx * c.vx + c.vz * c.vz < PROP_UV * PROP_UV) return false;
+    b.und = c; b.age = 0; b.t = 0;
+    if (K.rb > 0.5 && K.dmg == null) b.vy = Math.max(b.vy, Math.sqrt(2 * PROP_G * Math.max(0, 1.3 + K.rb - (b.y - (c.y || 0)))));
+    return true;
+  }
   function propCarHit(race, c, b) {
     const K = b.K, dx = b.x - c.x, dz = b.z - c.z, R = c.circles[c.circles.length - 1] + c.rad + (K.reach || K.rh) + 0.1;   // (beyond the car's reach)
-    if (dx * dx + dz * dz > R * R || (K.dmg != null && b.hit1 && b.age < 0.6) || (b.by === c && b.age < 0.6)) return;   // (street furniture: one knock, then it is on its way for a moment; a heavy stack's parts (K.grace): not run into again by the car that burst it for a moment)
+    if (dx * dx + dz * dz > R * R) { if (b.und === c) b.und = null; return; }
+    if ((b.und === c && b.age < 6) || (K.dmg != null && b.hit1 && b.age < 0.6) || (b.by === c && b.age < 0.6)) return;   // (street furniture: one knock, then it is on its way for a moment; a heavy stack's parts (K.grace): not run into again by the car that burst it for a moment)
     const cy = c.y || 0; if (b.y - K.rb > cy + 1.3 || b.y + K.rb < cy + 0.05) return;
     const ch = Math.cos(c.h), sh = Math.sin(c.h);
     for (let i = 0; i < c.circles.length; i++) {
@@ -4721,6 +4731,7 @@ const Core = (function () {
       const e2 = ex * ex + ez * ez;
       if (e2 >= r * r) continue;
       const e = Math.sqrt(e2) || 0.01, nx = ex / e, nz = ez / e;
+      if (b.hb === c && !b.sleep && krOn(c) && propUnder(c, b)) return;
       const px = (K.legs ? b.x + ox : b.x) - nx * K.rh, pz = (K.legs ? b.z + oz : b.z) - nz * K.rh, rcx = px - c.x, rcz = pz - c.z;
       const vcx = c.vx - c.w * rcz, vcz = c.vz + c.w * rcx, vrel = (vcx - b.vx) * nx + (vcz - b.vz) * nz;   // closing speed at the contact
       b.x += nx * (r - e); b.z += nz * (r - e); b.dirty = true;                                          // the prop gives way
@@ -4736,14 +4747,15 @@ const Core = (function () {
         propFeel(c, K.m, vrel, b.kind, kr); return; }
       const rx = K.legs ? px - b.x : -nx * K.rh, rz = K.legs ? pz - b.z : -nz * K.rh, ry = clamp(cy + 0.42 - b.y, -K.rb * 0.8, K.rb * 0.8);          // hit at bumper height: it topples away (a board at its leg: it turns as well)
       const ax2 = ry * nz, ay2 = rz * nx - rx * nz, az2 = -ry * nx;
-      const j = (K.kick || 1.35) * vrel / (1 / K.m + (ax2 * ax2 + ay2 * ay2 + az2 * az2) / K.I + 1 / c.m.mass);   // (K.kick: a heavy, dead block takes less of the knock)
-      b.sleep = false; b.t = 0; b.age = 0;
+      let j = (kr ? K.kick || 1 + K.e : K.kick || 1.35) * vrel / (1 / K.m + (ax2 * ax2 + ay2 * ay2 + az2 * az2) / K.I + 1 / c.m.mass);   // (K.kick: a heavy, dead block takes less of the knock)
+      if (kr) { const L = Math.hypot(ax2, ay2, az2); if (j * L > PROP_W * K.I) j = Math.max(j, ((K.kick || 1 + K.e) * vrel - PROP_W * L) / (1 / K.m + 1 / c.m.mass)); }   // (Realistična: its spin is held at PROP_W below, so what the spin can not take goes into its way: it leaves ahead of the car, not slower than it)
+      b.sleep = false; b.t = 0; b.age = 0; if (kr) { b.hb = c; b.und = null; }
       propImpulse(b, nx * j, 0, nz * j, rx, ry, rz);
-      b.vy = Math.min(7.5, b.vy + Math.min(5, vrel * K.lift * 0.22)); b.wy += (rand() - 0.5) * Math.min(10, vrel * 0.5);
-      const hs = Math.hypot(b.vx, b.vz), cap = Math.min(K.vmax || 18, 0.72 * Math.hypot(c.vx, c.vz) + 2); if (hs > cap) { b.vx *= cap / hs; b.vz *= cap / hs; }   // (vmax: a braking board's legs in the ground: it tips over rather than flies)
+      b.vy = kr ? Math.max(b.vy, Math.min(5, vrel * K.lift * 0.22)) : Math.min(7.5, b.vy + Math.min(5, vrel * K.lift * 0.22)); b.wy += (rand() - 0.5) * Math.min(10, vrel * 0.5);   // (Realistična: a touch at the bumper's height pops it up once, a touch that goes on does not lift it higher and higher)
+      const hs = Math.hypot(b.vx, b.vz), cap = kr ? K.vmax || 1e9 : Math.min(K.vmax || 18, 0.72 * Math.hypot(c.vx, c.vz) + 2); if (kr) b.air = PROP_AIR * K.rh * K.rb / K.m; if (hs > cap) { b.vx *= cap / hs; b.vz *= cap / hs; }   // (vmax: a braking board's legs in the ground: it tips over rather than flies)
       race.propFx(b, vrel);
       if (K.dmg != null) { if (K.dmg && vrel > 6 && !b.hit1) knock(c, K.dmg * (vrel - 6) * 0.001, (px - c.x) * ch + (pz - c.z) * sh, -(px - c.x) * sh + (pz - c.z) * ch); b.hit1 = true; }   // (heavy street furniture: a dent, once)
-      const wl = Math.hypot(b.wx, b.wy, b.wz); if (wl > 14) { b.wx *= 14 / wl; b.wy *= 14 / wl; b.wz *= 14 / wl; }
+      const wl = Math.hypot(b.wx, b.wy, b.wz); if (wl > PROP_W) { b.wx *= PROP_W / wl; b.wy *= PROP_W / wl; b.wz *= PROP_W / wl; }
       if (kr) { const eb = 0.5 * K.m * (b.vx * b.vx + b.vz * b.vz - bvx * bvx - bvz * bvz), a = hs > cap && (bvx || bvz) ? K.m * clamp((b.vx - bvx) * nx + (b.vz - bvz) * nz, 0, j / K.m) : -1;   // (a: it came moving and vmax held it: the car gets the knock along the contact only, no more than it was; what vmax took of the prop's own way went into the ground, not into the car)
         if (a < 0) propPush(c, -K.m * (b.vx - bvx), -K.m * (b.vz - bvz), rcx, rcz, eb); else if (a > 0) propPush(c, -nx * a, -nz * a, rcx, rcz, eb); }
       propFeel(c, K.m, vrel, b.kind, kr);
@@ -4761,12 +4773,13 @@ const Core = (function () {
     if (ib) { b.x += nx * pen * ib / it; b.y += ny * pen * ib / it; b.z += nz * pen * ib / it; b.dirty = true; }
     if (vr > 0) {
       const j = 1.15 * vr / it; a.vx -= j * nx * ia; a.vy -= j * ny * ia; a.vz -= j * nz * ia;
-      if (ib) { b.vx += j * nx * ib; b.vy += j * ny * ib; b.vz += j * nz * ib; if (b.sleep) { b.sleep = false; b.t = 0; b.age = 0; b.wy += (rand() - 0.5) * 3; } }
+      if (ib) { b.vx += j * nx * ib; b.vy += j * ny * ib; b.vz += j * nz * ib; if (b.sleep) { b.sleep = false; b.t = 0; b.age = 0; b.hb = null; b.wy += (rand() - 0.5) * 3; } }
     }
   }
   function propStep(race, b, T, dt) {
     const K = b.K;
     b.age += dt; b.vy -= PROP_G * dt;
+    if (b.air) { const k = 1 / (1 + b.air * Math.hypot(b.vx, b.vz) * dt); b.vx *= k; b.vz *= k; }   // (Realistična: a light thing flung ahead slows by the air, by the square of its speed: propCarHit)
     const x0 = b.x, z0 = b.z;
     b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
     const h = 0.5 * dt, qx = b.qx, qy = b.qy, qz = b.qz, qw = b.qw, wx = b.wx, wy = b.wy, wz = b.wz;   // orientation (world-frame angular velocity)
@@ -9142,7 +9155,7 @@ const Core = (function () {
         const side = K.spread ? (k % 2 ? 1 : -1) * K.spread * (0.75 + 0.5 * rand()) : (rand() - 0.5) * 2.4, vv = K.vK ? Math.min(K.vMax, vn * K.vK) : b.kind === 'bstack' || b.kind === 'rbstack' ? Math.min(11, vn * 0.62) : Math.min(14, vn * 0.78);   // (K.vK, vMax: a heavy one's pieces burst off slower; K.spread: they go to either side by turns, out of the car's way)
         const cy = K.carry != null ? K.carry : 0.2; _bks[k] = side; p.vx = svx * cy + nx * vv * f[0] + tx * side; p.vz = svz * cy + nz * vv * f[0] + tz * side; p.vy = f[1] + vv * 0.05 * (k + 1);   // (K.carry: the share of the car's speed its parts take: heavy ones shoved along, not run into again)
         p.wx = (rand() - 0.5) * 9; p.wy = (rand() - 0.5) * 7; p.wz = (rand() - 0.5) * 9;
-        p.dead = false; p.hidden = false; p.sleep = false; p.dirty = true; p.t = 0; p.age = 0; p.qi = b.qi; p.by = K.grace ? by || null : null;
+        p.dead = false; p.hidden = false; p.sleep = false; p.dirty = true; p.t = 0; p.age = 0; p.qi = b.qi; p.by = K.grace ? by || null : null; p.hb = p.und = null; p.air = by && krOn(by) ? PROP_AIR * p.K.rh * p.K.rb / p.K.m : 0;
         if (p.slot < 0) { p.slot = this.propSlots[p.kind]; this.propSlots[p.kind]++; }
         this._bkPut(p);
       });

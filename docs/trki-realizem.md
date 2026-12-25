@@ -557,7 +557,7 @@ Vsi stiki, pri katerih igra spremeni hitrost, smer ali škodo avta. Koda je v `j
 | Posledice udarca v ograjo | `knock`, `puncture`, `xRollStart`; `js/game.js` (zvok, tresenje), `js/render.js` (`fxWall`) | `hitWall` je največja hitrost vogala proti ograji v koraku. Nad 2,5 m/s škoda (15°/120 km/h 19 %, 30°/120 45 %, 90°/60 41 %, 90°/120 96 %). Zvok nad 1,5 m/s, tresenje nad 3 m/s, snop isker nad 2,5 m/s, sicer curek isker ob drgnjenju. |
 | Posebne ograje | `wallCollide`, veje `rings`, `trk.open`, `trk.wall2`, `stubPen`, `altC`, `pitLead` | Isti sunek kot ograja: otok krožišča (čelno 60 km/h → 8 km/h po 1. koraku, škoda 39 %), konca odprte ceste (→ 14 km/h, 41 %), stena predora (15°/120 → 111 km/h, 19 %). Stranske ceste, nasprotni pas in pasova ob boksih črto le premaknejo ali odprejo (prebrano v kodi, ni merjeno). |
 | Rob prepada in rob nove mape | `Track.dropAt`, `wallCollide(…, canFall)`, `Race._fall`; veja `trk.free` | Rob prepada (1,2 m od asfalta): nad 2,5 m/s navzven avto pade (1,6 s, +32 % škode, vrnjen na cesto z 28,8 km/h), počasneje ga rob drži kot ograja; prepade ima samo zamrznjena testna proga. Rob nove mape: sredina avta se pripne, hitrost čez rob se izniči, brez trenja, zasuka, škode in zvoka. |
-| Predmeti ob progi | `PROPK` (40 vrst), `propCarHit`, `propImpulse`, `propFeel`, `propStep`, `Race.breakProp` | Masa 3–220 kg. Avto (3 krogi polmera 0,92 m) predmet izrine; predmet dobi sunek 1,35·vrel/(1/m + r²/I + 1/M), hitrost do min(18 m/s, 0,72·v + 2) in 7,5 m/s navzgor. Avto ne dobi nasprotnega sunka: izgubi min(4,5 %, 0,16 %·m)·min(1, vrel/8) hitrosti na vsak korak stika in dobi naključen zasuk. Ulični predmeti s škodo udarijo enkrat (0,6 s brez stika). Ograja drži predmete s središčem pod 3,2 m. |
+| Predmeti ob progi | `PROPK` (40 vrst), `propCarHit`, `propImpulse`, `propFeel`, `propStep`, `Race.breakProp` | (Realistična od 25. 12. drugače: »Trki M4« na koncu.) Masa 3–220 kg. Avto (3 krogi polmera 0,92 m) predmet izrine; predmet dobi sunek 1,35·vrel/(1/m + r²/I + 1/M), hitrost do min(18 m/s, 0,72·v + 2) in 7,5 m/s navzgor. Avto ne dobi nasprotnega sunka: izgubi min(4,5 %, 0,16 %·m)·min(1, vrel/8) hitrosti na vsak korak stika in dobi naključen zasuk. Ulični predmeti s škodo udarijo enkrat (0,6 s brez stika). Ograja drži predmete s središčem pod 3,2 m. |
 | Promet | `Traffic._hitVeh`, `_knock`, `_runBike`, `TFK` | Mase 1300/2400/12 500/290/90/32 000 kg (avto, kombi, avtobus, motor, kolo, tovornjak s polprikolico). cv 1–5: krogi proti krogom, sunek z odbojem 0,25 in ročicami; sunek smeri avta obrezan na 22,9°. Kolo: avto izgubi min(v, 0,15·v + 1), kolo dobi 0,5 v. V Realistični (cv 6) od 20. 11. `_hitVehR` in `_runBikeR`: pravokotnika z zaobljenimi vogali, sunek po masah (razdelek »Krog 20. 11. 2026, drugi del«). |
 | Ljudje in živali | `Traffic._hitPeds`, `TF_PED` | Pešec 75 kg samo v prometu in begu: avto izgubi min(v, 0,06·v + 0,4 m/s), pešec dobi 0,35 v. Gledalci, redarji, mehaniki in živali nimajo trka. |
 | Beg pred policijo in stavbe | `crashCollide`, `Police.collide`, `Traffic._hitVehP`; `boxCollide` | Škatla proti škatli, odboj 0,05 nad 1,5 m/s, trenje 0,5, izriv 35 % na korak; patrulja 1750 kg, kombi 2900 kg, motor 430 kg. Stavbe (`boxCollide`: odboj 0, trenje 0,2) ima samo skrivališče na zamrznjeni testni progi. |
@@ -1393,7 +1393,7 @@ Zasnova faze 2 (10. 11. 2026). Sama kode v repozitoriju ne spreminja: formule so
 
 ### Kaj ostane za pozneje
 
-Vrstica 13 (vožnja po ograji), materiali ograj (6), pristanek (7), trk na spletu (8), prikolica (9), ležeči kosi (21), omejitev hitrosti predmeta in zračni upor (20), strogo »nikoli več energije« pri lahkih dotikih, Realistična na spletu.
+Vrstica 13 (vožnja po ograji), materiali ograj (6), pristanek (7), trk na spletu (8), prikolica (9), ležeči kosi (21), omejitev hitrosti predmeta in zračni upor (20; narejeno 25. 12., »Trki M4«), strogo »nikoli več energije« pri lahkih dotikih, Realistična na spletu.
 
 ### Kje prejšnja analiza ne drži ali ni dokazana
 
@@ -2684,3 +2684,45 @@ Velja za en par avtov dveh telefonov, oba z Realistično; trup prikolice ni zaje
 ### Pristanek v »Novi«: še ni narejen
 
 `js/trki/pristanek-nova.js` je prazno ogrodje (`TRKI_PRISTANEK = {}`), jedro ga ne kliče: pristanek je tak kot prej.
+
+## Trki M4 (25. 12. 2026): masa, prvi dotik in predmeti
+
+Velja samo z **Realistična** (`krOn`); različice 1–5 so nespremenjene, vožnja brez dotika tudi. Pred = osnova `3d6fe8ddc` (okvare M3), meritve `tools/trki/avto-avto.js`, `predmeti.js`, `udarci.js`, vse s `cv 6`. »24 mest« = isti trk, začet na 24 mestih znotraj enega koraka (1/120 s; pri 200 km/h gre avto v koraku 46 cm).
+
+### 1. Poškodba in prevračanje po deležu mase (`carKnockFx`)
+
+Prej je vsak avto dobil enak udarec ne glede na težo. Zdaj dobi delež po tem, za koliko se mu v trku spremeni hitrost, 2·m′/(m + m′); vsota deležev je ista kot pri enako težkih avtih. Prag, pnevmatike in zvok so po hitrosti trka kot prej.
+
+| trk pri 120 km/h (A : B, škoda po 2 s) | pred | po |
+|---|---|---|
+| dirkalnik v cisterno, čelno | 0,10 : 0,23 | 0,19 : 0,01 |
+| cisterna v stoječ dirkalnik | 0,10 : 0,04 | 0,01 : 0,09 |
+| 560 kg v 7000 kg, čelno | 0,15 : 0,13 | 0,29 : 0,02 |
+| enako težka avta | – | brez spremembe |
+
+### 2. Avto–avto: sunek v legi prvega dotika (`kFirst`, `kOn`; odstopanje 25)
+
+Trk se je računal v legi na koncu koraka, ko sta bila avta že do 46 cm drug v drugem; isti trk je bil enkrat čelni, drugič oplaz. Zdaj gre `kCollide` po poti nazaj do prvega dotika (razpolavljanje, 8 krogov), tam izračuna sunek in avta postavi naprej za preostali čas. Pod 12 m/s, pri stiku, ki že traja, pri spletnih avtih in v različicah 1–5 ostane stara pot.
+
+| A v stoječega B, 24 mest | pred | po |
+|---|---|---|
+| prekrivanje 25 %, 200 km/h: A, B (km/h), zasuk A | 103–161, 41–97, 0–140° | 103, 97, 143–146° |
+| 25 %, 300 km/h: A gre skozi B | 21 od 24 | 0 od 24 |
+| 10 %, 200 km/h: A obdrži nad 90 % hitrosti | 14 od 24 | 0 od 24 |
+
+### 3. Predmeti ob progi: odbiti, ne porinjeni (`propCarHit`, `propUnder`, `propStep`; odstopanje 20, delno 28)
+
+Prej je predmet dobil največ 18 m/s, zato ga je avto porival pred seboj 26–98 korakov, predmet pa je letel 3,5–3,7 m visoko. Zdaj dobi sunek po masah z odbojem `1 + e` (`K.kick`, kjer je zapisan), odleti hitreje od avta in se ustavi z zračnim uporom po kvadratu hitrosti; lahek predmet, ki ga avto dohiti, gre podenj ali čezenj. Zavorne table (`vmax`) in počasno porivanje pod 8 m/s so ostali.
+
+| dirkalnik 1150 kg, sredina, 60 / 120 / 200 km/h | pred | po |
+|---|---|---|
+| koraki stika: stožec, bala | 30 / 26 / 26, 98 / 29 / 28 | 1 / 1 / 1, 1 / 1 / 1 |
+| izguba hitrosti: stožec | 0,24 / 0,15 / 0,09 % | 0,28 / 0,31 / 0,32 % |
+| izguba hitrosti: bala | 3,32 / 1,36 / 0,75 % | 2,47 % (največ po masah 2,48) |
+| hitrost predmeta proti hitrosti avta: stožec, bala | 0,84 / 0,54 / 0,32, enako | 1,03 / 1,17 / 1,20, 1,09 |
+| najvišja točka leta: stožec, bala | 3,6 m, 3,0–3,8 m | 0,5 / 0,7 / 0,9 m, 1,6 m |
+| pot: stožec, bala | 21 / 31 / 35 m, 32 m | 9 / 22 / 31 m, 15 / 33 / 49 m |
+
+Ulična oprema (hidrant, koš, nadstrešek) gre skozi avto kot prej; to ostaja odprto (28).
+
+Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti); vsak brez svojega popravka pade.
