@@ -52,7 +52,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -2.205, zc: 0.62, yc: 0.8, w: 0.14, h: 0.3, s: 0.7, shape: [[-0.19, -0.05], [-0.19, 0.05], [0.19, 0.05], [0.19, -0.05]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.222, y: 0.8, w: 0.42, part: 'trunk' } },
       auspuh: { x: -2.28, y: 0.3, z: 0.42, r: 0.075, len: 0.22, part: 'bumperR' },
-      prtljaznik: { x: [-2.14, -1.82], w: 0.68, part: 'trunk' },
+      prtljaznik: { x: [-2.14, -1.82], w: 0.68, wing: true, part: 'trunk' },
       vlecne_kljuke: { f: [2.223, 0.36, -0.72], r: [-2.222, 0.42, 0.4] },
       lovilci_blata: { x: [0.84, -1.78], z: [0.73, 0.99], y: [0.4, 0.1], sill: [-0.86, 0.8, 0.29, 0.9], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       // (js/deli/streha.js) the flat roof between the windscreen's top and the rear glass (in place of the stock scoop), the louvres on that glass
