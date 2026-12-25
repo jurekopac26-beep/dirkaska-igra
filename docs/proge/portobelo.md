@@ -118,6 +118,13 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
 - **Golden** ni osvežen (naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
 
+## Videz, bližje resničnosti (25. 12., veja `proge/portobelo-videz-2512` iz `popravek/portobelo-p307-2412`)
+
+- **Drevje** (`pbTreeGeo`): krošnje iz več listnatih skupkov neenake velikosti in zelene, osvetljene kot celota (prej ena ali dve veliki oglati grudi); dve vrsti gozdnega drevesa, visoko drevo z bledim deblom in široko ploščato krošnjo, palma s 13 usločenimi, na koncu povešenimi listi, podrast brez debla. Mesta, višine in širine dreves so iste. Vir: tropski deževni gozd z zaprto krošnjo 20–35 m (javni sloj višine krošenj), okoli 2800 mm dežja na leto.
+- **Strehe hiš** (`zinc`): valovita pločevina v pasovih od slemena do kapi, stiki, sleme, nekaj zarjavelih pol; oblika, velikost in osnovna barva iste. Prej: vodoravne vrste strešnikov in zidan dimnik iz skupnega `gable`, ki ga hiše v vročem tropskem podnebju nimajo. Razpored rje po polah je približek.
+- **Carinarnica**: polkrožni loki s svetlim kamnitim robom (prej stopničasti).
+- Meritve (844 × 390, NIZKA, sence): klici risanja 119 → 123 (največ 134 → 138), oglišča 327 → 436 tisoč (največ 408 → 581 tisoč); meja 300 klicev in 900 tisoč oglišč.
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).

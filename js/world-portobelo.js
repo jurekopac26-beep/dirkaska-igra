@@ -22,31 +22,51 @@
   API.sync.push(() => { ({ T } = API); });
   const SEA = 0;   // the sea's level: the track's heights are metres above the sea
 
-  // ---- the trees (unit height 1, instanced): 0 a palm (a slender leaning trunk, a crown of fronds), 1 a round crown (the dark rainforest trees;
-  //      squat and sunk: the undergrowth), 2 a tall forest tree (a pale straight trunk, a wide flat crown over the rest) ----
+  // ---- the trees (unit height 1, instanced, their vertices shared: AB): 0 a palm (a slender leaning trunk, a crown of arching fronds that hang
+  //      at their tips), 1 a forest tree (its crown of many leaf clumps of unequal size and green), 2 a tall
+  //      forest tree (a pale straight trunk on buttresses, a wide flat crown in tiers over the rest), 3 a slimmer forest tree, its clumps in
+  //      storeys, 4 the undergrowth (no trunk, fewer clumps). (25. 12. 2026) Crowns of one or two big clumps had an angular outline from the camera above the car ----
   function pbTreeGeo(kind) {
-    const g = new GB(), R = rng(1675 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    const bark = [0.52, 0.44, 0.34];
+    const { AB, aPuff, aTrunk } = API, b = new AB(), R = rng(1675 + kind), bark = [0.5, 0.43, 0.34];
+    // n clumps in a ring round the trunk: their distance d, height y, radius r, flattening sy
+    const ring = (n, d, y, r, sy, cols, a0) => { for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, q = 0.85 + R() * 0.3;
+      aPuff(b, Math.cos(a) * d * q, y + (R() - 0.5) * 0.07, Math.sin(a) * d * q, r * (0.85 + R() * 0.3), sy, vary(cols[k % cols.length], R, 0.14), R, 0.5, 0.62, 1.16, -0.45); } };
+    // the crown lit as one: each leaf vertex's normal half its clump's, half the crown's (its middle at y, half its height h), its colour darker low
+    // and inside the crown, flecked, so that the clumps read as foliage and not as balls
+    const crown = (n0, y, h, rr) => { for (let v = n0; v < b.P.length / 3; v++) { const o = v * 3, x = b.P[o] / rr, yy = (b.P[o + 1] - y) / h, z = b.P[o + 2] / rr, l = Math.hypot(x, yy, z) || 1;
+      const n = [b.N[o] * 0.45 + x / l * 0.55, b.N[o + 1] * 0.45 + yy / l * 0.55 + 0.12, b.N[o + 2] * 0.45 + z / l * 0.55], m = Math.hypot(n[0], n[1], n[2]) || 1, k = clamp(0.62 + 0.42 * Math.min(1, l) + 0.1 * yy, 0.55, 1.12) * (0.84 + R() * 0.32);
+      for (let q = 0; q < 3; q++) { b.N[o + q] = n[q] / m; b.C[o + q] *= k; } } };
     if (kind === 0) {
-      const lf = [0.3, 0.52, 0.2], lfD = [0.22, 0.42, 0.16], lean = 0.08;
-      cyl(g, 0, -0.02, 0, 0.025, 0.5, 5, bark, null, 0.021); cyl(g, lean * 0.5, 0.48, 0, 0.021, 0.48, 5, [0.58, 0.5, 0.38], null, 0.018);
-      const n = 8, tx = lean, ty = 0.95;
-      for (let k = 0; k < n; k++) {
-        const a = k / n * TAU + R() * 0.3, Lf = 0.24 + R() * 0.06, w = 0.045, c = k % 2 ? lf : lfD;
-        const mid = [tx + Math.cos(a) * Lf * 0.5, ty + 0.05, Math.sin(a) * Lf * 0.5], tip = [tx + Math.cos(a) * Lf, ty - 0.12 - R() * 0.06, Math.sin(a) * Lf];
-        const pl = [mid[0] - Math.sin(a) * w, mid[1], mid[2] + Math.cos(a) * w], pr = [mid[0] + Math.sin(a) * w, mid[1], mid[2] - Math.cos(a) * w], base = [tx, ty, 0], up = [tx, ty - 1, 0];
-        g.triO(base, pl, mid, c, up); g.triO(base, mid, pr, c, up); g.triO(pl, tip, mid, c, up); g.triO(mid, tip, pr, c, up);
+      const lf = [0.34, 0.54, 0.2], lfD = [0.24, 0.43, 0.16], lean = 0.08, n = 13, tx = lean, ty = 0.95;
+      aTrunk(b, 0, -0.02, 0, 0.026, 0.5, 5, bark, 0.02); aTrunk(b, lean * 0.5, 0.46, 0, 0.02, 0.5, 5, [0.58, 0.5, 0.38], 0.016);
+      for (let k = 0; k < n; k++) {   // a frond: its rib in three lengths, up and over, the leaflets hanging to both sides of it
+        const a = k / n * TAU + R() * 0.3, Lf = 0.25 + R() * 0.07, up = k % 3 === 0 ? 0.1 : 0.035, c = vary(k % 2 ? lf : lfD, R, 0.12), dx = Math.cos(a), dz = Math.sin(a), hang = 0.13 + R() * 0.08;
+        const rib = [[0, 0, 0.006], [0.38, up, 0.05], [0.74, up - 0.035, 0.042], [1, up - hang, 0.004]].map(([u, y, w]) => [-1, 0, 1].map((q) => {
+          const x = tx + dx * Lf * u - dz * w * q, z = dz * Lf * u + dx * w * q, k2 = q ? 0.82 : 1.12; return b.v(x, ty + y - Math.abs(q) * w * 0.45, z, dx * 0.2 - dz * q * 0.35, 0.92, dz * 0.2 + dx * q * 0.35, [c[0] * k2, c[1] * k2, c[2] * k2]); }));
+        for (let j = 0; j < 3; j++) for (const q of [0, 1]) { const inn = [tx + dx * Lf * 0.5, ty - 3, dz * Lf * 0.5]; b.t(rib[j][q], rib[j][q + 1], rib[j + 1][q + 1], inn); b.t(rib[j][q], rib[j + 1][q + 1], rib[j + 1][q], inn); }
       }
+      aPuff(b, tx, ty - 0.035, 0, 0.026, 0.8, [0.46, 0.4, 0.16], R, 0.2, 0.8, 1.1);   // (the nuts under the crown)
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
-      ico(g, 0, 0.62, 0, 0.44, 0.74, [0.2, 0.34, 0.15], R, 0.24); nrLump(g, -0.16, 0.7, 0.1, 0.24, 0.6, [0.17, 0.3, 0.13], R, 0.2);
+      aTrunk(b, 0, -0.02, 0, 0.034, 0.5, 5, bark, 0.024);
+      const G1 = [[0.2, 0.34, 0.14], [0.26, 0.41, 0.16], [0.16, 0.3, 0.13]];
+      const n0 = b.P.length / 3;
+      ring(7, 0.3, 0.53, 0.17, 0.9, G1, 0.2); ring(5, 0.21, 0.7, 0.17, 0.84, G1, 0.9); ring(3, 0.1, 0.84, 0.15, 0.8, [G1[1], G1[0]], 0.4); crown(n0, 0.62, 0.34, 0.42);
+    } else if (kind === 2) {
+      aTrunk(b, 0, -0.02, 0, 0.032, 0.78, 6, [0.72, 0.68, 0.6], 0.02); aTrunk(b, 0, -0.02, 0, 0.06, 0.1, 4, [0.62, 0.58, 0.5]);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.5; aTrunk(b, Math.cos(a) * 0.05, 0.66, Math.sin(a) * 0.05, 0.012, 0.16, 4, [0.68, 0.64, 0.56]); }
+      const G2 = [[0.27, 0.41, 0.18], [0.21, 0.36, 0.15], [0.32, 0.45, 0.19]];
+      const n0 = b.P.length / 3;
+      ring(9, 0.35, 0.8, 0.14, 0.5, G2, 0); ring(5, 0.19, 0.875, 0.16, 0.5, G2, 0.6); ring(2, 0.06, 0.93, 0.12, 0.5, G2, 0); crown(n0, 0.82, 0.15, 0.46);
+    } else if (kind === 4) {
+      const G4 = [[0.21, 0.36, 0.14], [0.28, 0.43, 0.16], [0.17, 0.31, 0.13]], n0 = 0;
+      ring(5, 0.27, 0.58, 0.2, 0.86, G4, 0.2); ring(3, 0.12, 0.78, 0.19, 0.84, G4, 0.9); crown(n0, 0.62, 0.34, 0.42);
     } else {
-      cyl(g, 0, -0.02, 0, 0.035, 0.74, 6, [0.74, 0.7, 0.62], null, 0.022);
-      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.5; cyl(g, Math.cos(a) * 0.04, 0.68, Math.sin(a) * 0.04, 0.012, 0.14, 4, [0.7, 0.66, 0.58], null, 0.008); }
-      ico(g, 0, 0.86, 0, 0.46, 0.26, [0.26, 0.4, 0.18], R, 0.3); nrLump(g, 0.22, 0.84, -0.14, 0.24, 0.4, [0.22, 0.36, 0.15], R, 0.2);
+      aTrunk(b, 0, -0.02, 0, 0.03, 0.6, 5, [0.6, 0.55, 0.46], 0.02);
+      const G3 = [[0.29, 0.43, 0.15], [0.22, 0.37, 0.16], [0.35, 0.47, 0.18]];
+      const n0 = b.P.length / 3;
+      ring(7, 0.27, 0.48, 0.14, 0.75, G3, 0.4); ring(5, 0.19, 0.67, 0.14, 0.75, G3, 1.1); ring(3, 0.09, 0.84, 0.12, 0.85, G3, 0); crown(n0, 0.62, 0.36, 0.38);
     }
-    API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    return b.geometry();
   }
   function pbGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a damp green-brown tone with flecks
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1676), img = x.createImageData(S, S), d = img.data;
@@ -322,6 +342,26 @@
     // the one turned away from the road a window to each ~2.9 m of wall on each floor, a light frame round a dark pane or a painted shutter, and
     // a door on the ground floor of the wall nearest the road; flat on the wall (a frame and a pane, two quads each)
     const FRAME = [0.95, 0.94, 0.9], DOOR = [[0.4, 0.27, 0.18], [0.2, 0.4, 0.42], [0.62, 0.24, 0.18], [0.9, 0.89, 0.84], [0.24, 0.32, 0.5]];
+    // a roof of corrugated metal (25. 12. 2026; the shared gable draws courses of tiles and a brick chimney, which no house in the wet tropics has):
+    // the same shape, size and colour as before; sheets ~1 m wide from the ridge to the eave, each its own shade, some rusted, more so at the
+    // eave; a seam between two sheets, a pale ridge cap, the eave's edge a hand thick
+    const RUST = [0.5, 0.3, 0.19];
+    const zinc = (g, cx, cy, cz, L, D, h, rot, col, colEnd) => {
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz], low = [cx, cy - 3, cz];
+      const n = Math.max(3, Math.min(26, Math.round(L / 1.05))), old = crH(cx, cz, 91), mix = (k, t, f) => col.map((v, q) => lerp(v, RUST[q], t) * f);
+      for (const sd of [-1, 1]) for (let k = 0; k < n; k++) {
+        const u0 = -L / 2 + k / n * L, u1 = u0 + L / n, h1 = crH(cx + k, cz + sd, 92), h2 = crH(cx + k, cz + sd, 93);
+        const rust = h1 < 0.12 + old * 0.3 ? 0.2 + h2 * 0.42 : old * 0.16, f = (k % 2 ? 0.95 : 1.04) * (0.93 + h2 * 0.14), hi = mix(k, rust * 0.6, f), lo = mix(k, Math.min(0.9, rust + 0.1 + old * 0.15), f * 0.92), seam = mix(k, rust, 0.66);
+        const a = P(u0, 0, sd * D / 2), b = P(u1, 0, sd * D / 2), t1 = P(u1, h, 0), t0 = P(u0, h, 0), w = Math.min(0.09, L / n * 0.12);
+        g.quadO(a, b, t1, t0, lo, low, null, [lo, lo, hi, hi]);
+        if (k) g.quadO(P(u0 - w / 2, 0.025, sd * D / 2), P(u0 + w / 2, 0.025, sd * D / 2), P(u0 + w / 2, h + 0.025, sd * 0.05), P(u0 - w / 2, h + 0.025, sd * 0.05), seam, low);
+      }
+      for (const sd of [-1, 1]) {
+        g.quadO(P(-L / 2, 0, sd * D / 2), P(L / 2, 0, sd * D / 2), P(L / 2, -0.14, sd * D / 2), P(-L / 2, -0.14, sd * D / 2), mix(0, 0.3, 0.7), inn);
+        g.quadO(P(-L / 2, h + 0.05, 0), P(L / 2, h + 0.05, 0), P(L / 2, h - 0.02, sd * 0.24), P(-L / 2, h - 0.02, sd * 0.24), mix(0, old * 0.2, 1.12), low);
+        g.triO(P(sd * L / 2, 0, -D / 2), P(sd * L / 2, 0, D / 2), P(sd * L / 2, h, 0), colEnd, inn);
+      }
+    };
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc, dn = 0.5) => {   // (dn: how deep its base goes under y0)
       box(g, bx, y0 - dn, bz, Lb, hh + dn, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
       const ca = Math.cos(ang), sa = Math.sin(ang), nf = Math.max(1, Math.round(hh / 3.1)), fh = hh / nf;
@@ -347,7 +387,7 @@
         }
       });
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
-      else gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
+      else zinc(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
     /* the colonial town by the bay (docs/proge/portobelo.md, »Raziskava«; OSM's kind and height): the church (kind 1) white plastered under a
        red tile roof, its bell tower at the end toward the road; the king's customs house (the one OSM gives two floors, 1630s) of pale coral
@@ -387,8 +427,11 @@
       for (const side of [-1, 1]) for (let q = 0; q < nA; q++) {
         const a = ((q + 0.5) / nA - 0.5) * Lb, [ox, oz] = at(a, side * (Wb / 2 + 0.03));
         if (nrDist(ox, oz) > nrDist(...at(0, 0)) + 2) continue;   // (only on the face toward the road)
-        box(g, ox, y0, oz, Lb / nA * 0.58, 2.9, 0.12, ang, DARK, null, true);   // the arcade
-        box(g, ox, y0 + 2.9, oz, Lb / nA * 0.36, 0.45, 0.12, ang, DARK, null, true);   // (the head of the arch, stepped in)
+        const ar = Math.min(1.25, Lb / nA * 0.29), as = 3.45 - ar, on = side * (Wb / 2 + 0.1), inn = [bx, y0 + 2, bz], ap = (u, v, o = 0) => { const [x, z] = at(a + u, on + side * o); return [x, y0 + v, z]; };
+        g.quadO(ap(-ar, 0), ap(ar, 0), ap(ar, as), ap(-ar, as), DARK, inn);   // the arcade: an opening and its round head, a paler stone band round the head
+        for (let e = 0; e < 8; e++) { const e0 = e / 8 * Math.PI, e1 = (e + 1) / 8 * Math.PI, c0 = Math.cos(e0), s0 = Math.sin(e0), c1 = Math.cos(e1), s1 = Math.sin(e1), ro = ar + 0.2;
+          g.triO(ap(0, as), ap(ar * c0, as + ar * s0), ap(ar * c1, as + ar * s1), DARK, inn);
+          g.quadO(ap(ar * c0, as + ar * s0, 0.02), ap(ro * c0, as + ro * s0, 0.02), ap(ro * c1, as + ro * s1, 0.02), ap(ar * c1, as + ar * s1, 0.02), [0.88, 0.86, 0.8], inn); }
         box(g, ox, y0 + hh / 2 + 0.9, oz, 1.0, 1.5, 0.12, ang, [0.36, 0.3, 0.26], null, true);   // the windows above
       }
       gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(3, Wb * 0.16), ang, TILE, CORAL);
@@ -478,13 +521,13 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'pbTreeWind';
-    const TK = [new IChunks(pbTreeGeo(0), tMat, 256), new IChunks(pbTreeGeo(1), tMat, 256), new IChunks(pbTreeGeo(2), tMat, 256)];
+    const TK = [new IChunks(pbTreeGeo(0), tMat, 256), new IChunks(pbTreeGeo(1), tMat, 256), new IChunks(pbTreeGeo(2), tMat, 256), new IChunks(pbTreeGeo(3), tMat, 256), new IChunks(pbTreeGeo(4), tMat, 256)];
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 forest tree, 2 tall forest tree, 3 undergrowth (sunk)
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
-      else TK[sp].add(x, y, z, rot, wid, hgt, c);
+      if (sp === 3) TK[4].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
+      else TK[sp === 1 && crH(x, z, 29) < 0.4 ? 3 : sp].add(x, y, z, rot, wid, hgt, c);   // (two kinds of forest tree, mixed)
       nrShade(x, z, wid * (sp === 0 ? 0.25 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
