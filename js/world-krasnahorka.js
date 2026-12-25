@@ -254,6 +254,51 @@
     }
   }
 
+  // the wood's edge along the road (25. 12. 2026, the second round): between the barrier's line and the trunks no bare ground but patches of old oak and
+  // hornbeam leaves, ferns, here and there a stump or a fallen trunk with moss on it. Only where the land cover has the wood at the place or 9 m further
+  // out, past the verge. The leaves and the ferns in meshes of their own (170 m of the road each) with the terrain's texture, without shadows: a patch
+  // ends in the ground's own colour, so it has no edge. After the race day's scenery and by hashes, so that nothing else moves; nothing on a way, a
+  // person, a vehicle or a thing that stands there
+  function podrast(ctx) {
+    const A = World.api, T = A.T, C = ctx.CR, gH = ctx.out.groundH, TAU = Math.PI * 2;
+    const LEAF = [[0.3, 0.235, 0.15], [0.25, 0.2, 0.135], [0.34, 0.27, 0.17], [0.2, 0.3, 0.11], [0.25, 0.36, 0.13]], FERN = [[0.24, 0.4, 0.13], [0.3, 0.45, 0.16], [0.2, 0.34, 0.13]], BARK = [0.33, 0.27, 0.21], CUT = [0.66, 0.53, 0.36], MOSS = [0.3, 0.4, 0.17];
+    const tone = (c, k) => { const t = 0.86 + 0.28 * hash(k, 20); return [c[0] * t, c[1] * t, c[2] * t]; }, pick = (L, k) => L[(hash(k, 21) * L.length) | 0];
+    const free = (x, z, r) => { const n = A.vrNear(x, z); if (n.i < 0 || n.dd < 2.1 + r || ctx.excluded(x, z) || A.vrStubAt(x, z, r + 0.8)) return false;
+      for (const b of C.blocks) if (Math.hypot(x - b.x, z - b.z) < r + 0.3 + Math.hypot(b.hw, b.hd)) return false;
+      for (const [ax, az, q] of C.avoidL) if (Math.hypot(x - ax, z - az) < r + q + 0.2) return false;
+      for (let a = Math.floor((x - r - 0.5) / 0.8); a <= Math.floor((x + r + 0.5) / 0.8); a++) for (let b = Math.floor((z - r - 0.5) / 0.8); b <= Math.floor((z + r + 0.5) / 0.8); b++) if (C.sp.get(a + ',' + b)) return false;
+      return true; };
+    const uv = (p) => [p[0] / 10, -p[2] / 10]; let G = null;
+    const leaves = (x, z, r, k) => { const n = 8, P = [], K = [], c = tone(pick(LEAF, k), k), a0 = hash(k, 22) * TAU, Y = 0.04 + 0.03 * hash(k, 24), at = (px, pz) => [px, gH(px, pz) + Y, pz], m = at(x, z);
+      for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, l = r * (0.6 + 0.4 * hash(k + q, 23)), p = at(x + Math.cos(a) * l, z + Math.sin(a) * l); P.push(p); K.push(ctx.gColAt(p[0], p[2])); }
+      const nx = gH(x - 3, z) - gH(x + 3, z), nz = gH(x, z - 3) - gH(x, z + 3), l = Math.hypot(nx, 6, nz), c0 = G.N.length;   // (the slope's normal for the whole patch, as the terrain's)
+      for (let q = 0; q < n; q++) { const j = (q + 1) % n; G.triO(m, P[q], P[j], c, [x, m[1] - 9, z], K[q], K[j], uv(m), uv(P[q]), uv(P[j])); }
+      for (let q = c0; q < G.N.length; q += 3) { G.N[q] = nx / l; G.N[q + 1] = 6 / l; G.N[q + 2] = nz / l; } };
+    const fern = (x, z, r, k) => { const g = G, y = gH(x, z) - 0.03, n = 6, c = pick(FERN, k), a0 = hash(k, 32) * TAU, inn = [x, y - 9, z];
+      for (let q = 0; q < n; q++) { const a = a0 + (q + hash(k + q, 33) * 0.5) / n * TAU, l = r * (0.75 + 0.35 * hash(k + q, 34)), u = Math.cos(a), v = Math.sin(a), w = r * 0.24, h = r * (0.55 + 0.3 * hash(k + q, 35)), t = tone(c, k + q);
+        const L = [x + u * l * 0.55 - v * w, y + h, z + v * l * 0.55 + u * w], R = [x + u * l * 0.55 + v * w, y + h, z + v * l * 0.55 - u * w];
+        g.triO([x, y, z], L, R, [t[0] * 0.72, t[1] * 0.72, t[2] * 0.72], inn); g.triO(L, R, [x + u * l, y + h * 0.62, z + v * l], t, inn); } };
+    const stump = (x, z, k) => { const r = 0.2 + hash(k, 41) * 0.16; A.cyl(ctx.scen.get(x, z), x, gH(x, z) - 0.25, z, r, 0.5 + hash(k, 42) * 0.25, 7, tone(BARK, k), tone(CUT, k + 1), r * 0.88); };
+    const log = (x, z, a, k) => { const L = 2.4 + hash(k, 51) * 2.6, r = 0.13 + hash(k, 52) * 0.09, u = Math.cos(a) * L / 2, v = Math.sin(a) * L / 2; for (const t of [-0.8, 0, 0.8]) if (!free(x + u * t, z + v * t, 0.7)) return 0;
+      const g = ctx.scen.get(x, z), p = [x - u, gH(x - u, z - v) + r * 0.7, z - v], q = [x + u, gH(x + u, z + v) + r * 0.7, z + v], mid = [x, (p[1] + q[1]) / 2, z], n = 6, b = tone(BARK, k);
+      const E = (o, j) => { const c = Math.cos(j / n * TAU) * r, s = Math.sin(j / n * TAU) * r; return [o[0] - Math.sin(a) * c, o[1] + s, o[2] + Math.cos(a) * c]; };
+      for (let j = 0; j < n; j++) { g.quadO(E(p, j), E(q, j), E(q, j + 1), E(p, j + 1), j === 1 ? MOSS : b, mid); g.triO(p, E(p, j), E(p, j + 1), CUT, mid); g.triO(q, E(q, j), E(q, j + 1), CUT, mid); } return 1; };
+    const st = { listje: 0, praprot: 0, stori: 0, debla: 0 }; let k = 50000;
+    const place = (s, sd) => {
+      const i = T.idx(s + hash(k, 1) * 4), o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 2.1 + Math.pow(hash(k, 2), 1.5) * 11), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, h = hash(k, 3);
+      if (A.vrLC(x, z) !== 1 && A.vrLC(x + T.nx[i] * sd * 9, z + T.nz[i] * sd * 9) !== 1) return;
+      if (h < 0.72) { const r = 1.5 + hash(k, 4) * 2.1; if (free(x, z, r * 0.8)) { leaves(x, z, r, k); st.listje++; } }
+      else if (h < 0.965) { const m = 2 + ((hash(k, 5) * 3) | 0);
+        for (let j = 0; j < m; j++) { const a = hash(k + j, 6) * TAU, l = j ? 0.6 + hash(k + j, 7) * 0.9 : 0, r = 0.4 + hash(k + j, 8) * 0.35, fx = x + Math.cos(a) * l, fz = z + Math.sin(a) * l; if (free(fx, fz, r)) { fern(fx, fz, r, k + j * 7); st.praprot++; } } }
+      else if (h < 0.983) { if (free(x, z, 0.5)) { stump(x, z, k); st.stori++; } }
+      else st.debla += log(x, z, T.hd[i] + (hash(k, 9) - 0.5) * 1.6, k); };
+    const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true });
+    for (let s0 = 4; s0 < T.len - 8; s0 += 172) { G = new A.GB(true);
+      for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) for (let q = 0; q < 5; q++) { k += 60; place(s, sd); }
+      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
+    ctx.out.podrast = st;   // (read by the tests)
+  }
+
   /* ---- the tracks, paths and footways by the road, the car park P2, the survey marks, the closed adit, the two viewpoints (20. 12. 2026) ---- */
   // the ways in OpenStreetMap, their parts within 70 m of the road, in the track's metres: [class, ends cut by those 70 m (1: the first, 2: the
   // last: it fades out there), x, z, ...]; t: a forest or field track, p: a path, f: a footway, s: steps. OSM has no widths: the ones in WAYC are assumed.
@@ -557,6 +602,6 @@
     keepOut, pullCar,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
     fine: MAIN.filter((_, k) => k % 10 === 0 || k === MAIN.length - 1).map(([x, z]) => [x, z, 15]),   // (the full 5 m terrain all along the main road, the user's choice of 23. 12. 2026: past 190 m from the race road the 10 m tiles stood up to 0.9 m off the ground it lies on, so its edge had to ride over them)
-    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); skale(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
+    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); skale(ctx); podrast(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

@@ -153,3 +153,7 @@ Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno
 - **Tla**: gozdna tla rjavkasta od listja, trava na golem hribu bolj suha in manj živo zelena. Vir: listnat gozd (`leaf_type=broadleaved`) in travišče (`natural=grassland`) v OSM; sami odtenki so ocena, ker odprto licenciranih fotografij iz seje ni bilo mogoče doseči.
 - **Apnenec na grajskem hribu**: zaobljene skale namesto kvadrov in nizi skal po plastnici ob zadnjih 330 m, od 14 m od roba ceste, nikjer v gozdu, na poti, vozilu ali človeku. Vir: goli apnenčasti hrib (javni opisi, samo dejstva). Lega posameznih skal je izmišljena.
 - Preizkušeno in opuščeno: bor med listavci (60 do 90 klicev risanja več, OSM pa vodi gozd kot listnat).
+
+**Videz, drugi krog (25. 12. 2026, K345)**: samo `js/world-krasnahorka.js` (`podrast`); potek, širine, ograje, predmeti dirkaškega dne in fizika nespremenjeni.
+- **Gozdni rob**: med črto ograje in debli so bila gola peščena tla; zdaj so tam zaplate starega hrastovega in gabrovega listja ter mahu, praprot, posamezni štori in podrta debla z mahom, samo kjer je gozd (tudi do 9 m naprej), od 2,1 m za ograjo do ~13 m, nikjer na poti, vozilu ali človeku. Vir: gozd iz ESA WorldCover, `leaf_type=broadleaved` in zavarovani hrasti v OSM; lege, gostota in odtenki so ocena.
+- Listje in praprot sta v svojih mrežah po 172 m brez senc: največ 5 klicev risanja in ~60 tisoč oglišč več na prizor.
