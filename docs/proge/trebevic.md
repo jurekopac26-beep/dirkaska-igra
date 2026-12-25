@@ -201,6 +201,6 @@ VISOKA, 1280×720, kamera za avtom (prej: `9a2156c61`):
 | 3800 | 202 → 200 | 1372 → 1368 |
 | 4100 | 199 → 199 | 1583 → 1583 |
 
-Drevesa, tla trka, potek in meja vožnje so enaki kot prej (primerjava polj proge in vseh primerkov). Živali: 90 → 88 (vsaj 78, O-22-6): en par srn je pri razporejanju nadomestila skladovnica. Telefon: 139 klicev (meja 158), 364 tisoč oglišč (meja 436).
+Drevesa, tla trka, potek in meja vožnje so enaki kot prej (primerjava polj proge in vseh primerkov). Živali: 90 → 88 (vsaj 78, O-22-6): en par srn (pri 3339 m) je pri razporejanju nadomestil piknik (pri 3335 m). Telefon: 139 klicev (meja 158), 364 tisoč oglišč (meja 436).
 
 Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
