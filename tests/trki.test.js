@@ -277,6 +277,19 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       P.map(p => `${p.n}: A ${f(p.vA[0], 0)}..${f(p.vA[1], 0)}, B ${f(p.vB[0], 0)}..${f(p.vB[1], 0)} km/h, ${f(p.tA[0], 0)}..${f(p.tA[1], 0)} deg`).join('; '));
   }
 
+  // -- the yaw rate after a knock at most 9 rad/s (516 deg/s) in the Nova physics too (trki M4, kTurnN; before: 607 to 1015 deg/s in these scenes): a T into
+  // a standing car at its front and rear part, half the width head-on; the same mirrored; the largest rate right after a carCollide
+  {
+    const top = (kmh, kind, m) => { const V = kmh / 3.6, wA = [], wB = []; test(REAL, () => { const { A, B } = pairOf('rally', 'rally', 'PR'); A.phys = B.phys = 'nova';
+      if (kind === 'head') { put(B, 0, 0, Math.PI, V); put(A, -(A.m.len + 0.5), m * 0.5 * A.m.wid, 0, V); }
+      else { put(B, kind === 'front' ? -0.3 * B.m.len : 0.3 * B.m.len, 0, 0, 0); put(A, 0, -m * (A.m.len / 2 + B.m.wid / 2 + 0.3), m * Math.PI / 2, V); }
+      for (let i = 0; i < 60; i++) { HC.step(A, idle()); HC.step(B, idle()); C.carCollide(A, B); wA.push(Math.abs(A.w)); wB.push(Math.abs(B.w)); } });
+      return { n: `${kind} ${kmh}`, a: Math.max(...wA), b: Math.max(...wB) }; };
+    const P = []; for (const v of [120, 200]) for (const k of ['front', 'rear', 'head']) for (const m of [1, -1]) P.push(top(v, k, m));
+    ok('Realistična, Nova: the yaw rate right after a knock at most 9 rad/s, as in the classic physics (a T at the front and rear part and half the width head-on, 120 and 200 km/h, both sides)',
+      P.every(p => p.a <= 9.001 && p.b <= 9.001) && P.some(p => Math.max(p.a, p.b) > 8.9), P.map(p => `${p.n}: ${f(p.a * D, 0)}/${f(p.b * D, 0)}`).join('; ') + ' deg/s');
+  }
+
   // -- the safety car (c.sc) never loses its grip to a knock (kGripR, as kTake: no marshals and no reverse for it, the race would wait behind it):
   // the T-bone at the rear part at 120 km/h, which spins any other car, into a standing car with the mark and, beside it, without
   {

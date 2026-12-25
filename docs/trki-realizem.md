@@ -2782,6 +2782,18 @@ Ograja je reč ob cesti zadržala samo, če je bila njena sredina nižja od 3,2 
 
 Stožci, gume, bale, sodi, pokrov motorja in odbijač (`predmeti.js --cv 6 --del ograja`) so povsem enaki kot prej.
 
+### 8. Omejitev vrtenja velja tudi v fiziki Nova (`kTurnN` v `js/core.js`)
+
+Vrtenje po trku je v različici Realistična povsod omejeno na 9 rad/s (516 °/s): ob ograji, pri klasični fiziki, ob stavbi. Pri trku avta z avtom v fiziki Nova omejitve ni bilo. Največje vrtenje takoj po trku, dva enaka avta:
+
+| trk (fizika Nova) | 120 km/h | 200 km/h |
+|---|---|---|
+| v bok stoječega avta, pri sprednji ali zadnji osi | 614 → 516 °/s | 1015 → 516 °/s |
+| čelno s polovico širine (oba s to hitrostjo) | 607 → 516 °/s | 1012 → 516 °/s |
+| v bok vozečega avta pri zadnji osi (oba s to hitrostjo) | 757 → 516 °/s | 1251 → 516 °/s |
+
+Hitrosti po trku se spremenijo za največ 3 km/h (v enem prizoru za 7), zasuk avta za največ 9°, ker gume presežek vrtenja pojedo že v prvih 0,1 s (`avto-avto.js --cv 6`). Klasična fizika in starejše različice so enake kot prej.
+
 ### Ostane in testi
 
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
