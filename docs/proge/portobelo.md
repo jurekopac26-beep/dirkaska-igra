@@ -121,9 +121,9 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
 ## Videz, bližje resničnosti (25. 12., veja `proge/portobelo-videz-2512` iz `popravek/portobelo-p307-2412`)
 
 - **Drevje** (`pbTreeGeo`): krošnje iz več listnatih skupkov neenake velikosti in zelene, osvetljene kot celota (prej ena ali dve veliki oglati grudi); dve vrsti gozdnega drevesa, visoko drevo z bledim deblom in široko ploščato krošnjo, palma s 13 usločenimi, na koncu povešenimi listi, podrast brez debla. Mesta, višine in širine dreves so iste. Vir: tropski deževni gozd z zaprto krošnjo 20–35 m (javni sloj višine krošenj), okoli 2800 mm dežja na leto.
-- **Strehe hiš** (`zinc`): valovita pločevina v pasovih od slemena do kapi, stiki, sleme, nekaj zarjavelih pol; oblika, velikost in osnovna barva iste. Prej: vodoravne vrste strešnikov in zidan dimnik iz skupnega `gable`, ki ga hiše v vročem tropskem podnebju nimajo. Razpored rje po polah je približek.
+- **Strehe hiš ostanejo, kot so** (možnost 3, 23. 12.). Predlog pločevine v pasovih, brez dimnikov, je samo v commitu `7b4a23fd3` te veje in čaka na odločitev uporabnika (21. 12. pločevina ni bila sprejeta).
 - **Carinarnica**: polkrožni loki s svetlim kamnitim robom (prej stopničasti).
-- Meritve (844 × 390, NIZKA, sence): klici risanja 119 → 123 (največ 134 → 138), oglišča 327 → 436 tisoč (največ 408 → 581 tisoč); meja 300 klicev in 900 tisoč oglišč.
+- Meritve (844 × 390, NIZKA, sence): klici risanja 119 → 123 (največ 134 → 138), oglišča 327 → 428 tisoč (največ 408 → 580 tisoč); meja 300 klicev in 900 tisoč oglišč.
 
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 

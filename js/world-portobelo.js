@@ -342,26 +342,6 @@
     // the one turned away from the road a window to each ~2.9 m of wall on each floor, a light frame round a dark pane or a painted shutter, and
     // a door on the ground floor of the wall nearest the road; flat on the wall (a frame and a pane, two quads each)
     const FRAME = [0.95, 0.94, 0.9], DOOR = [[0.4, 0.27, 0.18], [0.2, 0.4, 0.42], [0.62, 0.24, 0.18], [0.9, 0.89, 0.84], [0.24, 0.32, 0.5]];
-    // a roof of corrugated metal (25. 12. 2026; the shared gable draws courses of tiles and a brick chimney, which no house in the wet tropics has):
-    // the same shape, size and colour as before; sheets ~1 m wide from the ridge to the eave, each its own shade, some rusted, more so at the
-    // eave; a seam between two sheets, a pale ridge cap, the eave's edge a hand thick
-    const RUST = [0.5, 0.3, 0.19];
-    const zinc = (g, cx, cy, cz, L, D, h, rot, col, colEnd) => {
-      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz], low = [cx, cy - 3, cz];
-      const n = Math.max(3, Math.min(26, Math.round(L / 1.05))), old = crH(cx, cz, 91), mix = (k, t, f) => col.map((v, q) => lerp(v, RUST[q], t) * f);
-      for (const sd of [-1, 1]) for (let k = 0; k < n; k++) {
-        const u0 = -L / 2 + k / n * L, u1 = u0 + L / n, h1 = crH(cx + k, cz + sd, 92), h2 = crH(cx + k, cz + sd, 93);
-        const rust = h1 < 0.12 + old * 0.3 ? 0.2 + h2 * 0.42 : old * 0.16, f = (k % 2 ? 0.95 : 1.04) * (0.93 + h2 * 0.14), hi = mix(k, rust * 0.6, f), lo = mix(k, Math.min(0.9, rust + 0.1 + old * 0.15), f * 0.92), seam = mix(k, rust, 0.66);
-        const a = P(u0, 0, sd * D / 2), b = P(u1, 0, sd * D / 2), t1 = P(u1, h, 0), t0 = P(u0, h, 0), w = Math.min(0.09, L / n * 0.12);
-        g.quadO(a, b, t1, t0, lo, low, null, [lo, lo, hi, hi]);
-        if (k) g.quadO(P(u0 - w / 2, 0.025, sd * D / 2), P(u0 + w / 2, 0.025, sd * D / 2), P(u0 + w / 2, h + 0.025, sd * 0.05), P(u0 - w / 2, h + 0.025, sd * 0.05), seam, low);
-      }
-      for (const sd of [-1, 1]) {
-        g.quadO(P(-L / 2, 0, sd * D / 2), P(L / 2, 0, sd * D / 2), P(L / 2, -0.14, sd * D / 2), P(-L / 2, -0.14, sd * D / 2), mix(0, 0.3, 0.7), inn);
-        g.quadO(P(-L / 2, h + 0.05, 0), P(L / 2, h + 0.05, 0), P(L / 2, h - 0.02, sd * 0.24), P(-L / 2, h - 0.02, sd * 0.24), mix(0, old * 0.2, 1.12), low);
-        g.triO(P(sd * L / 2, 0, -D / 2), P(sd * L / 2, 0, D / 2), P(sd * L / 2, h, 0), colEnd, inn);
-      }
-    };
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc, dn = 0.5) => {   // (dn: how deep its base goes under y0)
       box(g, bx, y0 - dn, bz, Lb, hh + dn, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
       const ca = Math.cos(ang), sa = Math.sin(ang), nf = Math.max(1, Math.round(hh / 3.1)), fh = hh / nf;
@@ -387,7 +367,7 @@
         }
       });
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
-      else zinc(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
+      else gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
     /* the colonial town by the bay (docs/proge/portobelo.md, »Raziskava«; OSM's kind and height): the church (kind 1) white plastered under a
        red tile roof, its bell tower at the end toward the road; the king's customs house (the one OSM gives two floors, 1630s) of pale coral
