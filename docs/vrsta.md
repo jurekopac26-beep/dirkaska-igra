@@ -73,20 +73,19 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tretja faza prog: skupni sveženj vej z oceno DA | jure.kopac26 | `zbirna/faza-3-ostali-2412`, `zbirna/faza-3-jure-2412` | brez PR | V delu (24. 12.). |
 | Popravki #788: sveženj vej z oceno DA | jure.kopac26 | `zbirna/788-popravki-2412`, `popravek/788-pregled-b-2412`, `slike/788-pari-2412` | brez PR | V delu (24. 12.); pregled prog iz #788 (K247–K251) teče. Popravke K255 in pare slik (Atitlán, Musandam) dela biketraveler. |
 | Posodobitev prog za meni: monaco, rio, hafit, ouninpohja (uporabnik 24. 12.) | jure.kopac26 | `proge/<id>-posodobitev-2412`, `zbirna/menijske-proge-b-2412` | brez PR | V delu (24. 12.); #2309 je na `main` (25. 12.). suzuka, dades, kudowa, sogeri ostanejo zamrznjene (uporabnik 24. 12.). |
-| Nova fizika: zavijanje kot Klasična (po #2140) | jure.kopac26 | `fizika/nova-zavijanje-2412` | #2277 | Osnutek (24. 12.); pregled DA, odtisi čakajo na uporabnika. |
+| Nova fizika: zavijanje kot Klasična (po #2140) | jure.kopac26 | `fizika/nova-zavijanje-2412` | #2277 | Ready (25. 12.): Nova je privzeta, golden narejen, teče CI. |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; #2309 je na `main` (25. 12.), golden v svežnju po njem. |
 | Vsi deli za BURJA R7, VIHAR V8 in STRELA EV | jure.kopac26 | `zbirna/garaza-d-2412` | brez PR | Popravljeno po NE, v ponovnem pregledu pri partyslo (24. 12.). |
 | Garaža: vrata pri LASTOVKI in GASILCU (B760) | jure.kopac26 | `garaza/vrata-lastovka-gasilec-2412` | brez PR | Pregled DA; na `main` šele za #685 (24. 12.). |
 | Garaža: tretja zavorna luč na KARAVANU in ENOPROSTORCU (K221, K233) | biketraveler | `garaza/karavan-luc-krilo-d-2412`, `zbirna/garaza-e-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (K240, 24. 12.). |
 | Garaža: zatemnitev stekel in barva kabine (K224) | biketraveler | `garaza/barva-zatemnitev-b-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (24. 12.). |
 | Kildare, Irska: faza 3 | partyslo | `proge/kildare-faza-3-2412` | brez PR | Pregled DA; gre v `zbirna/faza-3-jure-2412` (24. 12.). |
-| Ghoufi: terasa na stran kanjona (B762) | biketraveler | `proge/ghoufi-terasa-2412`, `osvezi/ghoufi-terasa-2412`, `zdruzi/ghoufi-2512` | #2317 | Ready (25. 12.): pregled DA; čaka golden `ghoufi`, združi jure.kopac26; nadomesti #1677. |
 | Skale ob cesti na strmem bregu v zraku (K243) | biketraveler | brez veje | brez PR | Čaka »ok« uporabnika (kartica `d15-skale`, 24. 12.). |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1330, #1365, #1504, #1544 | Ready 1, osnutkov 3 (22. 12.). |
 | Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*` | #1596 | Ponovni pregled #1596 ima DA; osnutek čaka golden (24. 12.). #1595 je na `main` s #2312. |
-| Podaljšave prog | biketraveler | `podaljsava/*` | #1677, #1682, #1684, #1914 | Ready 2, osnutkov 2 (22. 12.). |
+| Podaljšave prog | biketraveler | `podaljsava/*` | #1682, #1684, #1914 | Ready 2, osnutkov 1 (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti` | #1756 | Osnutek (22. 12.). |
 | Vreme med dirko: ploha (jedro in posnetek) | jure.kopac26 | `vreme-med-dirko/jedro-cista` | #1962 | Ready (22. 12.). |
 | Podvozje in pogled od spodaj (en PR na avto) | jure.kopac26 | `podvozje/*` | #2076, #2082 | Ready 0, osnutkov 2 (22. 12.). |
@@ -94,7 +93,12 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Sveženj P2 (skupna koda): #1647, #1660, #1878 | partyslo | `zbirna/svezenj-p2-skupna-koda` | #2063 | Osnutek 22. 12.; čaka golden; #1660 na `main` pred #1877. |
 | Kanaba, Uganda: dodelava realizma (B276) | biketraveler | `dodelava/kanaba-odgovori` (nad #2056) | – | narejeno 23. 12., brez PR; ostaneta ograja pri 2384 L (#2119) in konec zidu pri 4540 L (po #2058). |
 | Kanaba, Uganda: druga faza realizma (B381) | biketraveler | `dodelava/kanaba-faza-2` (nad `dodelava/kanaba-odgovori`) | – | narejeno 23. 12., brez PR: ustji 2384 L in 4700 D, vrzel 4681 D; vprašanja v `docs/proge/kanaba.md`. |
-| Spa: hitrejše nalaganje proge | jure.kopac26 | `zdruzi/spa-nalaganje-2512` | #2315 | Ready (25. 12.): pregled DA; na `main` po zelenih testih. |
+| Ceste: vse žive proge široke najmanj 9 m (uporabnik 25. 12.) | jure.kopac26 | `ceste/najmanj-9m-2512` | #2318 | Osnutek (25. 12.); ostane golden za 15 prog, nato združitev. |
+| Skale ob cesti na tleh: Izoard, Porto Moniz, Bâlea, Medeu | jure.kopac26 | `popravek/skale-tla-2512` | #2319 | Osnutek (25. 12.); pregled DA, ostane golden. Sorodna vrstica: K243. |
+| Rdeči sij zadnjih luči z mehkim robom | jure.kopac26 | `grafika/rdeci-sij-2512` | #2320 | Osnutek (25. 12.); pregled DA, ostane CI. |
+| Barva poskusnega avta v meniju in dirki | jure.kopac26 | `popravek/barva-poskusni-avto-2512` | #2321 | Ready (25. 12.); pregled DA, ostane CI. |
+| Garaža: cene delov rastejo s ceno avta (B874) | biketraveler | `garaza/cene-mali-2512` | #2322 | Ready (25. 12.); pregled DA, brskalniški testi v CI, nato združitev. |
+| Makadam: 3D relief na petih progah, lak na soncu (B873) | biketraveler | `zbirna/lesk-makadam-2512` | #2323 | Osnutek (25. 12.); po #2318 spoj `main`, golden in CI. Sorodna vrstica: makadamski relief (jure.kopac26). |
 | Kariera: šola vožnje na parkirišču kot edina naloga (predogled) | jure.kopac26 | `kariera/sola-parkirisce-2512` | #2314 | Osnutek (25. 12.): samo za predogled, ne za združitev; čaka mnenje uporabnika. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
@@ -137,13 +141,13 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
-| biketraveler | 29 | 9 | 20 |
-| jure.kopac26 | 17 | 6 | 11 |
+| biketraveler | 29 | 10 | 19 |
+| jure.kopac26 | 16 | 6 | 10 |
 | partyslo | 42 | 6 | 36 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 18 | 1 | 17 |
+| — (brez oznake) | 22 | 1 | 21 |
 
-Skupaj 110 odprtih (23 Ready, 87 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 113 odprtih (24 Ready, 89 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
