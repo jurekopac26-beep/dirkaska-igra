@@ -326,7 +326,10 @@
       ch.get(x, z).triON(V[0], V[1], V[2], U, U, U, [x + dx * 4, y - 3, z + dz * 4], k[0], k[1], k[2], [u, v], [u + 0.238, v], [u + 0.119, 1.505 - v]); st.trava++; };
     const barva = (x, z, suho) => { const g = ctx.gColAt(x, z), q = API.rpHash(Math.floor(x / 7), Math.floor(z / 7)), k = 1.2 + R() * 0.36; return mix([g[0] * k, g[1] * k, g[2] * k], [0.68, 0.62, 0.4], suho * (0.35 + 0.65 * q) * R()); };
     // the meadow closes over the edge of the verge: a soft ribbon over the builder's ditch, from the verge straight to the ground behind
-    const usta = (p) => ctx.excluded(p[0], p[1]) || (API.vrStubAt && API.vrStubAt(p[0], p[1], 0.8));
+    // (cut only on this track's own ways, walls and hedges: ctx.excluded also holds the gates and the crowds, where the ditch runs on)
+    const poti = [], CO = World.cuscoObcestje, RE = World.cuscoRealizem;
+    for (const f of [keepOut, CO && CO.keepOut, RE && RE.keepOut]) if (f) f((x, z, q) => { const n = API.vrNear(x, z); if (n.i >= 0 && n.dd < q + 3) poti.push([x, z, q * q]); });
+    const usta = (p) => poti.some(e => (p[0] - e[0]) ** 2 + (p[1] - e[1]) ** 2 < e[2]) || (API.vrStubAt && API.vrStubAt(p[0], p[1], 0.8));
     if (kos) for (const sd of [1, -1]) for (let s = 0, Z = null; s <= (T.N - 1) * T.ds; s += 4) {
       const i = Math.min(T.N - 1, Math.floor(s / T.ds)), bar = sd > 0 ? T.br[i] : T.bl[i], pt = (o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o], a = pt(bar - 1.5), m = pt(bar - 0.7), e2 = pt(bar + 1.2), c = pt(bar + 2.6), n = API.vrNear(c[0], c[1]);
       if (usta(a) || usta(m) || usta(c) || (n.i >= 0 && n.dd < 1.4)) { Z = null; continue; }
