@@ -56,11 +56,11 @@
   "jsMs": 0.75
  },
  "harju": {
-  "calls": 158,
-  "maxCalls": 193,
-  "kverts": 542,
-  "maxKverts": 777,
-  "jsMs": 0.45
+  "calls": 156,
+  "maxCalls": 192,
+  "kverts": 601,
+  "maxKverts": 883,
+  "jsMs": 0.41
  },
  "bathurst": {
   "calls": 160,
@@ -231,11 +231,11 @@
   "jsMs": 1.63
  },
  "seoul": {
-  "calls": 120,
-  "maxCalls": 132,
-  "kverts": 613,
-  "maxKverts": 741,
-  "jsMs": 1.18
+  "calls": 118,
+  "maxCalls": 124,
+  "kverts": 622,
+  "maxKverts": 730,
+  "jsMs": 1.23
  },
  "tuzla": {
   "calls": 163,
@@ -308,32 +308,32 @@
   "jsMs": 1.45
  },
  "ujarras": {
-  "calls": 135,
-  "maxCalls": 159,
-  "kverts": 430,
-  "maxKverts": 543,
-  "jsMs": 1.7
+  "calls": 140,
+  "maxCalls": 166,
+  "kverts": 436,
+  "maxKverts": 541,
+  "jsMs": 2.5
  },
  "ghoufi": {
   "calls": 132,
-  "maxCalls": 162,
-  "kverts": 454,
-  "maxKverts": 591,
-  "jsMs": 1.78
+  "maxCalls": 161,
+  "kverts": 457,
+  "maxKverts": 587,
+  "jsMs": 1.85
  },
  "cusco": {
-  "calls": 130,
+  "calls": 133,
   "maxCalls": 149,
-  "kverts": 438,
-  "maxKverts": 516,
-  "jsMs": 1.3
+  "kverts": 444,
+  "maxKverts": 526,
+  "jsMs": 2.67
  },
  "mombasa": {
-  "calls": 136,
-  "maxCalls": 209,
-  "kverts": 305,
-  "maxKverts": 360,
-  "jsMs": 0.74
+  "calls": 139,
+  "maxCalls": 199,
+  "kverts": 321,
+  "maxKverts": 380,
+  "jsMs": 0.91
  },
  "isalo": {
   "calls": 116,
@@ -364,11 +364,11 @@
   "jsMs": 1.69
  },
  "hiva": {
-  "calls": 160,
-  "maxCalls": 194,
-  "kverts": 504,
-  "maxKverts": 550,
-  "jsMs": 1.28
+  "calls": 164,
+  "maxCalls": 191,
+  "kverts": 515,
+  "maxKverts": 572,
+  "jsMs": 1.95
  },
  "mapileng": {
   "calls": 117,
@@ -399,11 +399,11 @@
   "jsMs": 1.6
  },
  "koli": {
-  "calls": 138,
-  "maxCalls": 248,
-  "kverts": 611,
-  "maxKverts": 836,
-  "jsMs": 1.13
+  "calls": 139,
+  "maxCalls": 246,
+  "kverts": 627,
+  "maxKverts": 824,
+  "jsMs": 2.19
  },
  "kanaba": {
   "calls": 199,
@@ -413,11 +413,11 @@
   "jsMs": 1.11
  },
  "tapini": {
-  "calls": 138,
-  "maxCalls": 160,
-  "kverts": 568,
-  "maxKverts": 671,
-  "jsMs": 0.61
+  "calls": 137,
+  "maxCalls": 148,
+  "kverts": 560,
+  "maxKverts": 600,
+  "jsMs": 0.6
  },
  "canaries": {
   "calls": 197,
@@ -442,38 +442,38 @@
  },
  "vaoala": {
   "calls": 128,
-  "maxCalls": 137,
-  "kverts": 388,
-  "maxKverts": 521,
-  "jsMs": 1.42
+  "maxCalls": 136,
+  "kverts": 385,
+  "maxKverts": 471,
+  "jsMs": 1.93
  },
  "krasnahorka": {
-  "calls": 112,
-  "maxCalls": 124,
-  "kverts": 482,
-  "maxKverts": 572,
-  "jsMs": 0.63
+  "calls": 113,
+  "maxCalls": 121,
+  "kverts": 502,
+  "maxKverts": 580,
+  "jsMs": 1.82
  },
  "trebevic": {
-  "calls": 143,
-  "maxCalls": 158,
-  "kverts": 387,
-  "maxKverts": 450,
-  "jsMs": 0.99
+  "calls": 136,
+  "maxCalls": 150,
+  "kverts": 362,
+  "maxKverts": 422,
+  "jsMs": 1.64
  },
  "chamarel": {
-  "calls": 161,
-  "maxCalls": 181,
-  "kverts": 592,
-  "maxKverts": 798,
-  "jsMs": 1.91
+  "calls": 160,
+  "maxCalls": 214,
+  "kverts": 573,
+  "maxKverts": 740,
+  "jsMs": 2.38
  },
  "tatev": {
-  "calls": 145,
-  "maxCalls": 173,
-  "kverts": 453,
-  "maxKverts": 513,
-  "jsMs": 1.5
+  "calls": 147,
+  "maxCalls": 186,
+  "kverts": 447,
+  "maxKverts": 508,
+  "jsMs": 2.02
  },
  "giza": {
   "calls": 72,
@@ -616,11 +616,11 @@
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
  },
  "sipka": {
-  "calls": 148,
-  "maxCalls": 167,
-  "kverts": 446,
-  "maxKverts": 532,
-  "jsMs": 1.12
+  "calls": 149,
+  "maxCalls": 159,
+  "kverts": 477,
+  "maxKverts": 595,
+  "jsMs": 1.98
  },
  "zurich": {
   "calls": 140,
