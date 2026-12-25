@@ -66,6 +66,27 @@
     };
   }
 
+  /* The near trees (docs/proge/rbring-raziskava.md: spruce and beech): the camera behind the car passes them at 15-70 m, and there the
+     spruce of three hexagonal tiers and the beech of two balls showed their edges. Styria's own near models, look A (docs/drevesa-a.md): a
+     spruce of five drooping tiers, each turned and a little off the trunk's middle, a beech whose crown is four clumps of uneven size grown
+     into one. The same height (1), the same reach, so the instances, the places and every random draw stay; the far ones are the shared ones */
+  LK.drevesa = function (kind) {
+    if (kind > 1 || !A.AB || !A.aTier || !A.aPuff || !A.aTrunk) return A.nrTreeGeo(kind);
+    const b = new A.AB(), R = seeded(7300 + kind), sh = (c, k) => c.map(v => v * k);
+    if (kind === 0) {
+      const sp = [0.1, 0.22, 0.14], tip = [0.17, 0.33, 0.2];
+      A.aTrunk(b, 0, -0.02, 0, 0.032, 0.32, 5, [0.3, 0.22, 0.15]);
+      [[0.09, 0.3, 0.3], [0.23, 0.255, 0.28], [0.38, 0.205, 0.26], [0.53, 0.15, 0.25], [0.69, 0.09, 0.31]].forEach(([y, r, h], k) =>
+        A.aTier(b, (R() - 0.5) * 0.03, y, (R() - 0.5) * 0.03, r, h, 8, sh(sp, 0.55 + k * 0.08), sh(tip, 1.08 + k * 0.06), R() * 6.28));
+    } else {
+      const be = [0.2, 0.35, 0.13], kora = [0.42, 0.4, 0.36];
+      A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, kora);
+      [[-0.01, 0.67, 0, 0.27, 1.05, 0.62, 1.32], [0.11, 0.58, 0.06, 0.215, 0.95, 0.6, 1.26], [-0.12, 0.57, 0.05, 0.21, 0.95, 0.6, 1.25], [0.02, 0.55, -0.12, 0.21, 0.95, 0.58, 1.24]].forEach(([x, y, z, r, sy, lo, hi], k) =>
+        A.aPuff(b, x, y, z, r, sy, sh(be, 0.95 + R() * 0.12), R, 0.2, lo, hi, k ? null : -0.1));
+    }
+    return b.geometry();
+  };
+
   LK.podvozi = PODVOZI;   // (js/world-rbring-obcestje.js darkens the roads' last metres to them)
   const base = LK.extra;
   LK.extra = function (o) {
@@ -128,18 +149,24 @@
     // (the trees that would stand in the water itself are taken out at the end: inWater above)
     {
       const TT = TM, out2 = (x, z) => { if (!TT || !NEAR) return true; const n = NEAR(x, z); return n.i < 0 || Math.abs(n.lat) > (n.lat > 0 ? TT.br[n.i] : TT.bl[n.i]) + 2.5; };
-      const pos = [], col = [], idx = [], BANK = [0.23, 0.29, 0.15], WAT = [0.34, 0.49, 0.53], OFF = [-1.2, -0.55, -0.55, 0.55, 0.55, 1.2], COL = [BANK, BANK, WAT, WAT, BANK, BANK];
+      // The line OSM draws has corners; the water does not. So the points the crowds keep clear of (CR.avoid) stay on that line, and the brook is
+      // drawn along the line eased over ~6 m, its bed now wider and now narrower, its banks uneven, the water dark: a meadow brook a metre wide
+      // lies in the shade of its own banks. Drawing only
+      const pos = [], col = [], idx = [], BANK = [0.27, 0.35, 0.17], BANK2 = [0.2, 0.24, 0.13], ROBW = [0.17, 0.25, 0.23], WAT = [0.24, 0.35, 0.36], nz = A.NR && A.NR.n3;
+      const sum = (x, z) => nz ? nz(x * 2.6 + 31, z * 2.6 - 17) - 0.5 : 0, COL = [BANK, BANK2, ROBW, WAT, ROBW, BANK2, BANK], NC = COL.length;
       for (const P of POTOKI) {
         const pts = [];   // the line every 2 m or less, with its direction
-        for (let k = 0; k + 3 < P.length; k += 2) { const ax = P[k], az = P[k + 1], dx = P[k + 2] - ax, dz = P[k + 3] - az, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(l / 2)); for (let q = k ? 1 : 0; q <= n; q++) pts.push([ax + dx * q / n, az + dz * q / n, dx / l, dz / l]); }
+        for (let k = 0; k + 3 < P.length; k += 2) { const ax = P[k], az = P[k + 1], dx = P[k + 2] - ax, dz = P[k + 3] - az, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(l / 2)); for (let q = k ? 1 : 0; q <= n; q++) pts.push([ax + dx * q / n, az + dz * q / n]); }
+        const line = pts.map((p, k) => { const m = Math.min(3, k, pts.length - 1 - k); let x = 0, z = 0; for (let q = -m; q <= m; q++) { x += pts[k + q][0]; z += pts[k + q][1]; } return [x / (2 * m + 1), z / (2 * m + 1)]; });
         let prev = -1;
         for (let k = 0; k < pts.length; k++) {
-          const [x, z] = pts[k], a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, vx = -(b[1] - a[1]) / dl, vz = (b[0] - a[0]) / dl;
+          if (!inPond(pts[k][0], pts[k][1]) && out2(pts[k][0], pts[k][1])) CR.avoid(pts[k][0], pts[k][1], 2.2);   // (nobody stands in the water: the crowds' own circles, no exclusion for the scenery)
+          const [x, z] = line[k], a = line[Math.max(0, k - 1)], b = line[Math.min(pts.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, vx = -(b[1] - a[1]) / dl, vz = (b[0] - a[0]) / dl;
           if (inPond(x, z) || !out2(x, z)) { prev = -1; continue; }
-          CR.avoid(x, z, 2.2);   // (nobody stands in the water: the crowds' own circles, no exclusion for the scenery)
+          const w = 0.45 + 0.4 * sum(x, z), l1 = 0.5 + 0.9 * sum(x + 90, z), l2 = 0.5 + 0.9 * sum(x, z + 90), OFF = [-w - 0.45 - l1, -w - 0.12, -w, 0, w, w + 0.12, w + 0.45 + l2];
           const r0 = pos.length / 3;
-          for (let e = 0; e < 6; e++) { const px = x + vx * OFF[e], pz = z + vz * OFF[e]; pos.push(px, nrGround(px, pz) + (COL[e] === WAT ? 0.08 : 0.06), pz); col.push(COL[e][0], COL[e][1], COL[e][2]); }
-          if (prev >= 0) for (const e of [0, 2, 4]) {
+          for (let e = 0; e < NC; e++) { const px = x + vx * OFF[e], pz = z + vz * OFF[e]; pos.push(px, nrGround(px, pz) + (e === 0 || e === NC - 1 ? 0.02 : 0.07), pz); col.push(COL[e][0], COL[e][1], COL[e][2]); }
+          if (prev >= 0) for (let e = 0; e < NC - 1; e++) {
             const A0 = prev + e, B0 = prev + e + 1, C0 = r0 + e + 1, D0 = r0 + e, ux = pos[3 * B0] - pos[3 * A0], uz = pos[3 * B0 + 2] - pos[3 * A0 + 2], wx = pos[3 * D0] - pos[3 * A0], wz = pos[3 * D0 + 2] - pos[3 * A0 + 2];
             if (uz * wx - ux * wz > 0) idx.push(A0, B0, C0, A0, C0, D0); else idx.push(A0, C0, B0, A0, D0, C0);   // (facing up)
           }
@@ -164,14 +191,21 @@
       const g = scen.get(x, z), y0 = nrGround(x, z);
       box(g, x - ux * 0.2, y0 - 0.5, z - uz * 0.2, 0.4, 1.5, W + 1.0, rot, CON, CON_T);              // the parapet over the opening
       box(g, x + ux * 0.03, y0 - 0.5, z + uz * 0.03, 0.06, 1.1, W, rot, [0.02, 0.02, 0.025]);         // the opening's shade under it
-      for (let k = 0; k < 6; k++) for (const sd of [-1, 1]) {                                        // the ramp's walls
-        const a = 1 + 2 * k, wx = x + ux * a + vx * sd * (W / 2 + 0.15), wz = z + uz * a + vz * sd * (W / 2 + 0.15);
-        if (zunaj(wx, wz, 1.2)) box(g, wx, nrGround(wx, wz) - 0.6, wz, 2.02, 0.6 + [0.9, 0.9, 0.9, 0.9, 0.7, 0.45][k], 0.3, rot, CON, CON_T);
+      // the ramp's walls: one wall a side, its top running down with the ramp to a hand's height at the outer end, as poured concrete does,
+      // not in steps; a metre a piece, so it follows the ground; darker towards the opening, where the light does not reach
+      const vrh = (a) => 0.95 - 0.7 * Math.pow(a / L, 1.6), zid = (a, f, h) => { const px = x + ux * a + vx * f, pz = z + uz * a + vz * f; return [px, nrGround(px, pz) + h, pz]; };
+      for (const sd of [-1, 1]) for (let k = 0; k < L; k++) {
+        const fi = sd * (W / 2), fo = sd * (W / 2 + 0.3), m = zid(k + 0.5, sd * (W / 2 + 0.15), 0); if (!zunaj(m[0], m[2], 1.2)) continue;
+        const inn = [m[0], m[1] - 0.4, m[2]], h0 = vrh(k), h1 = vrh(k + 1), t = 0.45 + 0.55 * Math.min(1, k / 7), ci = CON.map(v => v * t * 0.92), ct = CON_T.map(v => v * (0.8 + 0.2 * t));
+        g.quadO(zid(k, fi, -0.6), zid(k + 1, fi, -0.6), zid(k + 1, fi, h1), zid(k, fi, h0), ci, inn);
+        g.quadO(zid(k, fo, -0.6), zid(k + 1, fo, -0.6), zid(k + 1, fo, h1), zid(k, fo, h0), CON, inn);
+        g.quadO(zid(k, fi, h0), zid(k + 1, fi, h1), zid(k + 1, fo, h1), zid(k, fo, h0), ct, inn);
+        if (k === L - 1) g.quadO(zid(L, fi, -0.6), zid(L, fo, -0.6), zid(L, fo, h1), zid(L, fi, h1), CON, inn);
       }
       // the road going down into the dark: on the ground (over the road's own tarmac, which is 0.1 m over it), a metre a row
       const at = (a, f) => { const px = x + ux * a + vx * f, pz = z + uz * a + vz * f; return [px, nrGround(px, pz) + 0.15, pz]; };
       for (let k = 0; k < L; k++) {
-        const c = 0.012 + 0.3 * Math.pow(k / (L - 1), 1.4), col = [c, c, c * 1.04];
+        const c = 0.05 + 0.3 * Math.pow(k / (L - 1), 1.2), col = [c, c, c * 1.04];
         if (!zunaj(x + ux * (k + 0.5), z + uz * (k + 0.5), 1.2 + W / 2)) continue;
         for (const f of [-W / 2, 0]) { const p = at(k, f), q = at(k + 1, f), r = at(k + 1, f + W / 2), t = at(k, f + W / 2); g.quadO(p, q, r, t, col, [p[0], p[1] - 5, p[2]]); }
       }

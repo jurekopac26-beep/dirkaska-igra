@@ -62,20 +62,22 @@
      the fence. So from ~34 to ~60 m on the open meadow (land cover 0 and 2, slope under 0.8) loose tussock groups of the unmown grass, its
      colour drifting between the fresh green and the hay; among them low patches of the yellow (buttercup) and the white (daisy, yarrow)
      flowering; at the woods' edge (land cover 1) the brown litter of spruce needles and beech leaves in low patches. */
-  const RB = { seed: 48201, k: 0.75, flower: 0.5, grass: [0.4, 0.52, 0.24], hay: [0.58, 0.58, 0.32], yellow: [0.74, 0.74, 0.38], white: [0.74, 0.78, 0.62], leaf: [0.46, 0.34, 0.22] };
+  const RB = { seed: 48201, k: 0.75, flower: 0.5, grass: [0.4, 0.52, 0.24], hay: [0.58, 0.58, 0.32], yellow: [0.6, 0.65, 0.31], white: [0.62, 0.68, 0.48], leaf: [0.34, 0.29, 0.18] };
   const rbFar = (ctx, env, st) => {
     const { nrGround: gH, nrLC, nrSlope } = API, scen = ctx.scen; if (!scen || !gH || !nrLC || !nrSlope) return;
     st.dalj = 0; st.cvet = 0; st.listje = 0;
+    const F = API.chaseBt && API.chaseBt.fadeSoil && ctx.root ? API.chaseBt.fadeSoil(ctx.root, 512) : null, rob = F ? (s, ...a) => F.add(...a) : soil;   // (the patches with a soft rim, the same random draws as soil)
     walk(env, RB.seed, 4, 26, 34, (x, z) => { const c = nrLC(x, z); return c <= 2 && nrSlope(x, z) < 0.8 ? (c === 1 ? 0.25 : RB.k) : 0; }, (gx, gz, k, R, free) => {
       const c = nrLC(gx, gz), P = API.NR;
-      if (c === 1) { if (free(gx, gz, 4)) { soil(scen, gH, gx, gz, 1.3 + R() * 1.5, vary(RB.leaf, R, 0.03), R, 0.05); st.listje++; } return; }
-      if (R() < RB.flower && free(gx, gz, 4)) { soil(scen, gH, gx, gz, 1.4 + R() * 1.6, vary(R() < 0.55 ? RB.yellow : RB.white, R, 0.025), R, 0.04); st.cvet++; }
+      if (c === 1) { if (free(gx, gz, 4)) { rob(scen, gH, gx, gz, 1.3 + R() * 1.5, vary(RB.leaf, R, 0.03), R, 0.05); st.listje++; } return; }
+      if (R() < RB.flower && free(gx, gz, 4)) { rob(scen, gH, gx, gz, 1.4 + R() * 1.6, vary(R() < 0.55 ? RB.yellow : RB.white, R, 0.025), R, 0.04); st.cvet++; }
       for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
         const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, h = R();
         if (!free(x, z, 3) || env.excluded(x, z) || nrLC(x, z) === 1 || nrLC(x, z) > 2) continue;
         const dry = P ? sstep(0.45, 0.75, P.n3(x * 0.7 - 30, z * 0.7 + 80)) : 0.3;
         tuft(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.4, 0.4 + h * 0.4, vary(mix3(RB.grass, RB.hay, Math.min(1, dry * 0.8 + R() * 0.25)), R, 0.03), R, 5); st.dalj++;
       } });
+    if (F) F.done();
   };
   const RBL = (API.rbLook || {}).rbring;
   if (RBL) {

@@ -105,13 +105,13 @@
       farm: { wall: [0.95, 0.94, 0.9], roof: [0.26, 0.24, 0.26], end: [0.92, 0.9, 0.86], barn: [0.52, 0.34, 0.2], barnRoof: [0.3, 0.28, 0.3], barnEnd: [0.5, 0.33, 0.2] },
       tvSkip: [1, 4, 7], recov: [0, 2, 3], photo: [0, 2, 3, 9], jets: [[1, 0.18, 0.2], [0.97, 0.97, 0.97], [1, 0.18, 0.2]],
       screen: { name: ['SPIELBERG', 'STEIERMARK'], km: '4,318 km', sub: '10 zavojev', fans: ['#ff7a12', '#ff8a1c', '#f26a0c', '#ff9d3a', '#f4f4f0', '#1c2856', '#e2202c'], glow: '255,128,30' },
-      colMod: (P) => (x, z, c) => {   // the land cover's class 2 is farmland here (the scrub colour of the Nordschleife): maize dark green, wheat and barley golden, hay
+      colMod: (P, blag) => (x, z, c) => {   // (blag, Styria itself: the flowering patches fainter and broken up, not orange fields) the land cover's class 2 is farmland here (the scrub colour of the Nordschleife): maize dark green, wheat and barley golden, hay
         const f = nrLCf(x, z, 2), n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.88 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;   // pale; the meadows in lighter and darker patches, a touch darker than the Eifel's
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
-        { const fm = nrLCf(x, z, 0), yf = sstep(0.55, 0.75, P.n3(x * 0.9 + 90, z * 0.9 - 40)) * 0.75 * fm, wf = sstep(0.6, 0.8, P.n1(x * 1.3 - 210, z * 1.3 + 75)) * 0.5 * fm;   // flowering meadows: buttercup and daisy patches
+        { const fm = nrLCf(x, z, 0) * (blag ? 0.2 + 0.5 * P.n5(x * 2.1 + 40, z * 2.1) : 1), yf = sstep(0.55, 0.75, P.n3(x * 0.9 + 90, z * 0.9 - 40)) * 0.75 * fm, wf = sstep(0.6, 0.8, P.n1(x * 1.3 - 210, z * 1.3 + 75)) * 0.5 * fm;   // flowering meadows: buttercup and daisy patches
           c[0] = lerp(c[0], c[0] * 1.3 + 0.08, yf); c[1] = lerp(c[1], c[1] * 1.12 + 0.04, yf); c[2] = lerp(c[2], c[2] * 0.6, yf);
           c[0] = lerp(c[0], c[0] * 1.15 + 0.12, wf); c[1] = lerp(c[1], c[1] * 1.05 + 0.1, wf); c[2] = lerp(c[2], c[2] * 1.2 + 0.14, wf); }
-        if (f > 0) { const crop = P.n1(x * 0.35 + 1200, z * 0.35), col = crop < 0.42 ? [0.62, 0.86, 0.5] : crop < 0.64 ? [1.5, 1.08, 0.5] : [1.2, 1.0, 0.72];
+        if (f > 0) { const crop = P.n1(x * 0.35 + 1200, z * 0.35), col = crop < 0.42 ? [0.62, 0.86, 0.5] : crop < 0.64 ? (blag ? [1.22, 1.02, 0.62] : [1.5, 1.08, 0.5]) : [1.2, 1.0, 0.72];
           c[0] = lerp(c[0], col[0], f * 0.85); c[1] = lerp(c[1], col[1], f * 0.85); c[2] = lerp(c[2], col[2], f * 0.85); }
       } },
   };
@@ -499,7 +499,7 @@
       c[0] = lerp(v, 0.84, g); c[1] = lerp(v * 1.005, 0.77, g); c[2] = lerp(v * 1.03, 0.58, g); return c;
     };
     P.seC = ZI ? [1, 1, 1.02] : LK.seC;   // built-up land (car parks on grass, service areas): dry, trampled grass
-    P.colMod = ZI ? snowC : LK.colMod(P);   // the open land's own colours
+    P.colMod = ZI ? snowC : LK.colMod(P, def.id === 'rbring');   // the open land's own colours
     yield;
     // the pit complex on level ground: the terrain right of the straight (lane, apron, pit building, paddock) pulled to the road's height
     // (the straight is straight here: a point is projected on the chord between its two ends); none without pits
@@ -648,10 +648,10 @@
         const bp = (k, o) => { const q = e(k, o); return Pt(k, q, 0.034 + (R.hO[k] - 0.028) * clamp((Math.abs(q) - q0) / (R.out[k] - q0), 0, 1)); };   // (6 mm over the asphalt, also where that slopes)
         gb.get(a[0], a[2]).quadUp(bp(i, 0.9), bp(i, 2.2), bp(j, 2.2), bp(j, 0.9), [grn, grn, grn, grn]);
       };
-      // (Styria: the asphalt's ends rounded, a quarter of an ellipse over RND samples OUTSIDE the run-off: the drawn asphalt is full width over
+      // (Styria: the asphalt's ends rounded, a soft S over RND samples (~26 m, as the paving machines lay it: the edge leaves the barrier and joins the track's edge without a corner) OUTSIDE the run-off: the drawn asphalt is full width over
       // every sample where Core's ground is the run-off's (the segment from a flagged sample to the next one too), the arc beyond it lies over
       // the verge; the drawing only, the ground the cars drive on is Core's as before; RND 0, every other track: the straight taper)
-      const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return Math.sqrt(1 - (k / RND) * (k / RND)); return 0; };
+      const RND = def.id === 'rbring' ? Math.round(26 / ds) : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return 1 - sstep(0, RND, k); return 0; };
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
         if (LK.pasGladek) { pasGladek(rc, gb, side, flag, bar, kerb[side > 0 ? 1 : 0], roC, grn); continue; }
@@ -668,7 +668,7 @@
               const e = (k, m, o) => { const q = m || Math.max(o, w + (kerb[h][k] ? T.curbW : 0.05)); return Pt(k, side * q, y(k, q)); };
               const a = e(i, m0, I[i]), b = e(i, m0, O[i]), c = e(j, m1, O[j]), d = e(j, m1, I[j]), u = (p) => [p[0] / 8, -p[2] / 8];
               rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [u(a), u(b), u(c), u(d)]); continue; } }
-          const KB = kerb[side > 0 ? 1 : 0], ke = LK.roEnd && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
+          const KB = kerb[side > 0 ? 1 : 0], ke = (LK.roEnd || RND) && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
           let outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj); if (RND) { outI = Math.max(inI + 0.1, outI); outJ = Math.max(inJ + 0.1, outJ); }   // (the arc runs on where the barrier may stand close)
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           if (LK.roCuts) {   // (a wide run-off inside a bend, its strips closing to a point: cut across every LK.roCuts m, as the band and the sand below, else on a slope their triangles show through each other)
@@ -1179,7 +1179,7 @@
     /* ---- the pit lane (Core.Track.pitAt): the lane and its lines, the concrete apron with the boxes and the crews' kit, the team stands on the
        strip behind the pit wall, the garages; the renderer's crews work in the 13 boxes (out.pitBoxes, the player's out.pitBox) ---- */
     if (PD && !LK.pitBox) {   // (Bathurst: its own, above)
-      const gl = new GB(true), gp = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], apC = PER ? [0.5, 0.49, 0.46] : [0.8, 0.81, 0.78], [pq0, pq1] = def.pitRow || [PD[1] + 80, PD[1] + 200];   // (the 1930s: a tarmac apron)
+      const gl = new GB(true), gp = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], apC = PER ? [0.5, 0.49, 0.46] : def.id === 'rbring' ? [0.56, 0.56, 0.54] : [0.8, 0.81, 0.78], [pq0, pq1] = def.pitRow || [PD[1] + 80, PD[1] + 200];   // (the 1930s: a tarmac apron)
       const at = (s, o, y) => { const [x, z] = atSf(s, o); return [x, hyS(s) + y, z]; };
       for (let q = PD[1]; q < PD[2]; q += 2) {
         const s0 = sStart + q, s1 = s0 + 2, pi = T.pitAt(s0), pj = T.pitAt(s1); if (!pi || !pj) continue;
@@ -1189,7 +1189,7 @@
         if (((q / 2) | 0) % 2 === 0) gp.quadUp(at(s0, pi.o - 3.36, 0.033), at(s0, pi.o - 3.18, 0.033), at(s1, pj.o - 3.18, 0.033), at(s1, pj.o - 3.36, 0.033), [wl, wl, wl, wl]);   // dashed inner line
         if (pi.t > 0.999 && pj.t > 0.999) { gp.quadUp(at(s0, pi.o + 3.5, 0.022), at(s0, pi.o + 12.5, 0.022), at(s1, pj.o + 12.5, 0.022), at(s1, pj.o + 3.5, 0.022), LK.apron ? LK.apron(q) : [apC, apC, apC, apC]);   // concrete apron (LK.apron: Rio's, weathered slab by slab)
           if (q % 20 === 0) gp.quadUp(at(s0, pi.o + 3.5, 0.03), at(s0, pi.o + 3.7, 0.03), at(s1, pj.o + 3.7, 0.03), at(s1, pj.o + 3.5, 0.03), [wl, wl, wl, wl]);   // (dashes along the fast lane's edge)
-          if (def.pitDrain) { const dr = [0.12, 0.12, 0.13], jt = [0.62, 0.63, 0.6], st = [0.5, 0.52, 0.55];   // (Štajerska: the apron's channel drain at the garages' foot, a steel bar across it every 2 m, the slabs' joints: one along the middle, one across the middle of each 10 m box)
+          if (def.pitDrain) { const dr = [0.12, 0.12, 0.13], jt = [0.44, 0.44, 0.42], st = [0.5, 0.52, 0.55];   // (Štajerska: the apron's channel drain at the garages' foot, a steel bar across it every 2 m, the slabs' joints: one along the middle, one across the middle of each 10 m box)
             gp.quadUp(at(s0, pi.o + 11.95, 0.028), at(s0, pi.o + 12.25, 0.028), at(s1, pj.o + 12.25, 0.028), at(s1, pj.o + 11.95, 0.028), [dr, dr, dr, dr]);
             gp.quadUp(at(s0, pi.o + 11.95, 0.031), at(s0, pi.o + 12.25, 0.031), at(s0 + 0.08, pi.o + 12.25, 0.031), at(s0 + 0.08, pi.o + 11.95, 0.031), [st, st, st, st]);
             gp.quadUp(at(s0, pi.o + 7.97, 0.026), at(s0, pi.o + 8.03, 0.026), at(s1, pj.o + 8.03, 0.026), at(s1, pj.o + 7.97, 0.026), [jt, jt, jt, jt]);
@@ -1786,7 +1786,7 @@
     yield;
     /* ---- the woods: spruce and beech where the land cover has forest, bushes on the scrub, lone trees on the meadows and round the farms ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const WD = LK.woods, AU = LK.trees === 'au' || LK.trees === 'bt', RIO = LK.trees === 'rio', TG = WD ? WD.geo : RIO ? rioTreeGeo : LK.trees === 'bt' ? btGumGeo : AU ? auTreeGeo : nrTreeGeo, NSP = WD ? WD.n : RIO ? 3 : 2;   // (LK.woods: a world's own trees, Silkeborg's)   // (Styria: spruce and beech; Bathurst: eucalypts and wattle; Rio: palms, tropical trees, mangroves)
+    const WD = LK.woods, AU = LK.trees === 'au' || LK.trees === 'bt', RIO = LK.trees === 'rio', TG = WD ? WD.geo : RIO ? rioTreeGeo : LK.trees === 'bt' ? btGumGeo : AU ? auTreeGeo : def.id === 'rbring' && LK.drevesa ? LK.drevesa : nrTreeGeo, NSP = WD ? WD.n : RIO ? 3 : 2;   // (LK.woods: a world's own trees, Silkeborg's)   // (Styria: spruce and beech; Bathurst: eucalypts and wattle; Rio: palms, tropical trees, mangroves)
     const tk = PARK ? [] : [...Array(NSP)].map((q, k) => new IChunks(TG(k), tMat, 128));   // near the road: casting shadows
     const tf = PARK ? [] : [...Array(NSP)].map((q, k) => new IChunks(TG(k + NSP), tMat, 192));   // more than 70 m out: cheaper, no shadows (as on the Nordschleife)
     const fl = RIO ? new IChunks(rioFlowerGeo(), tMat, 512) : null; let nBloom = 0;   // (Rio: the trees in bloom, in big chunks: a few draws)
@@ -1852,7 +1852,15 @@
       const MEADOW = def.id === 'rbring' ? (i, side) => { if (side > 0) return 1; const m = (((i * ds - sStart) % L) + L) % L; return 1 - sstep(1450, 1474, m) * sstep(2101, 2077, m); } : null;
       const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2]; if (excluded(x, z) || !own(x, z, i)) return null;
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])) * (MEADOW ? MEADOW(i, side) : 1), c = nrGCol(x, z);
-        return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
+        return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)), g: c, f }; };
+      // (Styria: a band that stops at a road, a stand or a wood fades out over MEHKO m before it, so no dark rectangle ends square in the grass;
+      // and the lawns out there are mown less often than the verge inside the fence: the bands a little fainter. Drawing only)
+      const MEHKO = def.id === 'rbring' ? Math.max(2, Math.round(18 / ds)) : 0, mowMem = new Map(), mowIn = (i, side, b) => {
+        const key = (i * 2 + (side > 0 ? 1 : 0)) * MOW_B + b; let q = mowMem.get(key); if (q !== undefined) return q;
+        const oa = (side > 0 ? T.br[i] : T.bl[i]) + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9, pit = side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 20) || T.pitAt(i * ds - 20));
+        const A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null; q = B ? [A, B] : null; mowMem.set(key, q); return q; };
+      const mowSoft = (i, side, b) => { const q = mowIn(i, side, b); if (!q) return null; let k = 1; while (k < MEHKO && mowIn((i + k) % N, side, b) && mowIn((i - k + N) % N, side, b)) k++;
+        const m = 0.72 * sstep(0, MEHKO, k - 1); return q.map(e => ({ p: e.p, c: e.g.map((v, h) => v * (1 - MOW_D[h] * e.f * m)) })); };
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new XRB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
         for (let ii = c0, iE = Math.min(c0 + CH, N); ii <= iE; ii++) {
@@ -1862,7 +1870,7 @@
             const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i], fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9, pit = side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 20) || T.pitAt(i * ds - 20));
             if (MOW_S > 1 && ii % MOW_S && ii !== iE) continue;   // (LK.mowStep: a row of the bands every MOW_S samples: the ground under them is no finer)
             for (let b = 0; b < MOW_B; b++) {
-              const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null;
+              const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, S2 = MEHKO ? mowSoft(i, side, b) : null, A = MEHKO ? S2 && S2[0] : !pit && ob < fold ? mowPt(i, side, oa) : null, B = MEHKO ? S2 && S2[1] : A ? mowPt(i, side, ob) : null;
               if (!B) { pm[si][b] = -1; continue; }
               const q = side > 0 ? [A, B] : [B, A], r = gv.row(q.map(e => e.p), q.map(e => e.c), q.map(e => [e.p[0] / 14, -e.p[2] / 14]));
               if (pm[si][b] >= 0) gv.link(pm[si][b], r, 0, 1); pm[si][b] = r;

@@ -361,7 +361,7 @@
   }
 
   function lay(o) {
-    const { root, tex, scen, exclPush, excluded, CR, out } = o, { RB, nrGround, nrNear, ico, T } = A, def = T.def;
+    const { root, tex, scen, exclPush, excluded, CR, out } = o, { RB, nrGround, nrNear, ico, puff, T } = A, def = T.def;
     const st = { ways: 0, wayM: 0, bedCells: 0, parkCells: 0, walls: 0, wallM: 0, bushes: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
@@ -511,13 +511,25 @@
     const dead = (W, x, z) => past(x, z, 6) && tema(x, z) === 1 && !laid(x, z, 6) && !WAYS.concat(CESTE, [LINK]).some(V => { if (V === W) return false; const Q = V.slice(1);
       for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], t = Math.max(0, Math.min(1, ((x - Q[k]) * dx + (z - Q[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - Q[k] - t * dx, z - Q[k + 1] - t * dz) < 5) return true; }
       return false; });
+    // The line a way is drawn along: OSM's corners eased over two points (5 m) each way, as a van drives them, the ends and what lies by a ramp's end
+    // left where they are. What keeps clear of the way (exclPush, CR.avoid) stays on OSM's own line, so no tree and no person moves
+    const mehka = (P, up) => { const n = P.length / 2, Q = P.slice(), G = [3, 2, 1];
+      for (let j = 1; j < n - 1; j++) { const m = Math.min(2, j, n - 1 - j), x = P[2 * j], z = P[2 * j + 1]; if (up.some(e => Math.hypot(x - e.ex, z - e.ez) < 12)) continue;
+        let sx = 0, sz = 0, s = 0; for (let q = -m; q <= m; q++) { const g = G[Math.abs(q)]; sx += P[2 * (j + q)] * g; sz += P[2 * (j + q) + 1] * g; s += g; } Q[2 * j] = sx / s; Q[2 * j + 1] = sz / s; }
+      return Q; };
+    const n3 = A.NR && A.NR.n3, pega = (x, z) => n3 ? 0.9 + 0.2 * n3(x * 0.8 + 11, z * 0.8 - 5) : 1;   // (the tarmac in lighter and darker lengths)
+    const crte = WAYS.concat([LINK]).map(W => { const Q = mehka(along(W, 2.5), ramps.filter(e => onWay(W, e.ex, e.ez))), hw = WK[W[0]][0], B = [1e9, 1e9, -1e9, -1e9];
+      for (let k = 0; k < Q.length; k += 2) { B[0] = Math.min(B[0], Q[k] - hw); B[1] = Math.min(B[1], Q[k + 1] - hw); B[2] = Math.max(B[2], Q[k] + hw); B[3] = Math.max(B[3], Q[k + 1] + hw); } return { W, Q, hw, B }; });
+    const naDrugi = (W, x, z, al) => crte.some(({ W: V, Q, hw, B }) => { if (x < B[0] || z < B[1] || x > B[2] || z > B[3]) return false;   // (on another way's strip, or this one's own further on: no crumbled edge across a junction)
+      for (let k = 0, s = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1]; s += Math.hypot(dx, dz); if (V === W && Math.abs(s - al) < 14) continue; const t = Math.max(0, Math.min(1, ((x - Q[k]) * dx + (z - Q[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - Q[k] - t * dx, z - Q[k + 1] - t * dz) < hw + 1.8) return true; }
+      return false; });
     for (const W of WAYS.concat([LINK])) {
       const [hw, mt, col0] = WK[W[0]], U = 3, P = along(W, 2.5), up = ramps.filter(e => onWay(W, e.ex, e.ez)), sh = [-1, -1]; let prev = null;
-      for (const w of rows(W, P, hw, up)) {
+      for (const w of rows(W, mehka(P, up), hw, up)) {
         if (!w) { prev = null; sh[0] = sh[1] = -1; continue; }
-        const { x, z, al, k } = w; let { nx, nz } = w;
+        const { x, z, al } = w; let { nx, nz } = w;
         for (const e of up) if (Math.hypot(x - e.ex, z - e.ez) < 0.05) { const sg = Math.sign(-e.tz * nx + e.tx * nz) || 1; nx = -e.tz * sg; nz = e.tx * sg; }   // (square to the row's end)
-        const tk = tema(x, z), col = tk < 1 ? col0.map(v => v * tk) : col0;
+        const tk = tema(x, z), pg = pega(x, z), col = col0.map(v => v * tk * pg), rob = [0.74, 0.78, 0.62].map((v, q) => col[q] * v);   // (rob: the edge, crumbled, with earth and grass washed onto it)
         // a wall, tyre wall or fence of this file nearer than the strip's half width takes that edge in: OSM has them 1-2 m from a
         // service road's line and the strip is 3.8 m wide, so they stood up to 0.9 m inside the asphalt (the wall stays, it is the source's)
         const fe = w.fe.slice();
@@ -527,16 +539,20 @@
         const lf = [0, 0], big = [false, false];
         for (const e of up) { const d = Math.hypot(x - e.ex, z - e.ez), w = 1 - sstep(0, RAMP, d);
           if (d < RAMP + 2.5) fe.forEach((f, q) => { const s = (z + nz * f - e.ez) * e.tx - (x + nx * f - e.ex) * e.tz; if (e.d[s < 0 ? 0 : 1] >= 0.25) big[q] = true; lf[q] = Math.max(lf[q], w * e.over(s)); }); }
-        const cur = { p: fe.map((f, q) => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1 + lf[q], z + nz * f]), uv: [[fe[0] / U, al / U], [fe[1] / U, al / U]], al, rb: rbAt(mt, x, z), i: -1, col };
-        cur.i = cur.rb.row(cur.p, [col, col], cur.uv);
+        const wf = fe[1] - fe[0], uz = Math.min(0.45, wf / 3) * (0.6 + 0.8 * Math.abs(Math.sin(al * 0.9) * Math.sin(al * 0.37 + 1))), F4 = [fe[0], fe[0] + uz, fe[1] - uz, fe[1]], C4 = [naDrugi(W, x + nx * fe[0], z + nz * fe[0], al) ? col : rob, col, col, naDrugi(W, x + nx * fe[1], z + nz * fe[1], al) ? col : rob];
+        const cur = { p: F4.map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1 + (wf > 0 ? lf[0] + (lf[1] - lf[0]) * (f - fe[0]) / wf : lf[0]), z + nz * f]), uv: F4.map(f => [f / U, al / U]), al, rb: rbAt(mt, x, z), i: -1, col: C4 };
+        cur.i = cur.rb.row(cur.p, C4, cur.uv);
         for (let q = 0; q < 2; q++) {   // (the shoulder: from the raised edge out and down into the ground; its last row where the strip is back on the ground)
           if (!big[q]) { sh[q] = -1; continue; }
-          const e = cur.p[q], sg = q ? 1 : -1, wd = Math.min(3, 0.5 + 1.5 * lf[q]), ox = e[0] + nx * sg * wd, oz = e[2] + nz * sg * wd, I = [e[0], e[1] - 0.004, e[2]], O = [ox, nrGround(ox, oz) - 0.12, oz];
+          const e = cur.p[q ? 3 : 0], sg = q ? 1 : -1, wd = Math.min(3, 0.5 + 1.5 * lf[q]), ox = e[0] + nx * sg * wd, oz = e[2] + nz * sg * wd, I = [e[0], e[1] - 0.004, e[2]], O = [ox, nrGround(ox, oz) - 0.12, oz];
           const pts = q ? [I, O] : [O, I], r = rama.row(pts, pts.map(p => nrGCol(p[0], p[2])), pts.map(p => [p[0] / 14, -p[2] / 14]));
           if (sh[q] >= 0) rama.link(sh[q], r, 0, 1); sh[q] = r;
         }
-        if (prev) { const r = prev.rb === cur.rb ? prev.i : cur.rb.row(prev.p, [prev.col, prev.col], prev.uv); cur.rb.link(r, cur.i, 0, 1); st.wayM += al - prev.al; } else st.ways++;
-        prev = cur; if (!w.whole || W === LINK) continue;
+        if (prev) { const r = prev.rb === cur.rb ? prev.i : cur.rb.row(prev.p, prev.col, prev.uv); cur.rb.link(r, cur.i, 0, 3); st.wayM += al - prev.al; } else st.ways++;
+        prev = cur;
+      }
+      if (W !== LINK) for (const w of rows(W, P, hw, up)) {
+        if (!w || !w.whole) continue; const { x, z, k } = w;
         exclPush(x, z, hw + 1);
         if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4);
       }
@@ -545,14 +561,16 @@
     for (let k = 0; k < parks.length; k += 2) exclPush(parks[k], parks[k + 1], 4);
 
     // the bushes on the scrub: a jittered grid, clear of everything above
-    const R = seeded(4318), S = 5.5;
+    const R = seeded(4318), R2 = seeded(4319), S = 5.5;
     for (const W of SCRUB) {
       const Q = W.slice(1); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
       for (let z = z0; z < z1; z += S) for (let x = x0; x < x1; x += S) {
         const px = x + R() * S, pz = z + R() * S, r = 0.7 + R() * 0.8, col = GREEN[Math.floor(R() * 3)];
         if (!inside(Q, px, pz) || !past(px, pz, 2.5) || !near(px, pz, 60) || excluded(px, pz)) continue;
-        ico(scen.get(px, pz), px, nrGround(px, pz) + r * 0.45, pz, r, 0.8, col, R, 0.35); st.bushes++;
+        // (a soft clump, the draws of R as before, and a smaller one leaning on it, on draws of its own)
+        const g = scen.get(px, pz), a = R2() * 6.28, q = r * (0.5 + R2() * 0.25), bx = px + Math.cos(a) * r * 0.75, bz = pz + Math.sin(a) * r * 0.75;
+        puff(g, px, nrGround(px, pz) + r * 0.45, pz, r, 0.8, col, R, 0.35, 0.6, 1.2); puff(g, bx, nrGround(bx, bz) + q * 0.4, bz, q, 0.8, col.map(v => v * (0.9 + R2() * 0.25)), R2, 0.35, 0.6, 1.2); st.bushes++;
       }
     }
     // the public roads on to the end of the terrain. Nothing gives way to them: no exclPush, no CR.avoid (an exclusion reshuffles every tree

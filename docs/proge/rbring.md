@@ -130,3 +130,21 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md`, moč 0,35 iz `Wor
       - **Priporočilo: možnost 2 (navzven).** Vidna podlaga se ujema z dejansko podlago vožnje povsod, kjer avto pelje po asfaltu (zdaj je v vogalu do ~12,9 m trave nad asfaltnimi tlemi); ostanek neujemanja je ozek lok tik ob ograji.
       - Predlog kode (izveden v tretji fazi, datoteke popravka ni več): samo risanje v `js/world-rbring.js`: `rnd`, pogoj zanke in spodnja meja širine; tla, ograje in trki nespremenjeni. Zeleni pas ob robu se s tem podaljša vzdolž loka; predmeti ob progi v pasu loka niso premaknjeni (ostanejo na travi po starem pravilu) in jih je treba ob izvedbi pregledati. `js/world-rbring.js` je skupna datoteka, zato se v drugi fazi ni urejala.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-rbring.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostaneta 2 od 12 tabel graditelja (9 jih je podvajalo splošne table igre, tabla 300 pri 3.577 m je stala pred ovinkom 3.647 m, ki ima svoje splošne table). Tabla 200 m ob široki asfaltni coni (3.677 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.
+
+## Videz čim bolj kot v resnici (K296, 25. 12. 2026)
+
+Samo risanje: os, širine, robniki, ograje, tla za vožnjo in lege dreves so nespremenjeni. Viri: OpenStreetMap (© avtorji OpenStreetMap, ODbL), ESA WorldCover in [raziskava kraja](rbring-raziskava.md); novih virov ni, odprtih fotografij v tej seji ni bilo mogoče odpreti.
+
+| Razlika do kraja | Popravek | Vir |
+|---|---|---|
+| Rumene cvetoče lise in rjave zaplate z ostrim robom | mehek rob, umirjene barve, lise pretrgane | travniki, raba tal (WorldCover) |
+| Pokošeni pasovi za ogrado kot pravokotniki | konci pasov se izgubijo v travo (18 m), pasovi šibkejši; pasovi med progo in ogrado ostanejo | »Pokošena trava kot na TV« |
+| Plošča pred boksi skoraj bela | siv beton | presoja (barve v virih ni) |
+| Izletni asfalt se konča z vogalom, ob koncih robnikov klin trave | mehak iztek na ~26 m (prej četrt elipse na ~14 m), klina ni | presoja, vprašanje A/B na #2308 |
+| Potoki kot svetlo modri trakovi | eno zvezno korito spremenljive širine, temna voda | OSM `waterway` |
+| Zidovi podvozov v stopnicah | zvezen poševen zid, klančina se počasi temni | OSM poti 118320673, 118196515, 380480377, 380480405 |
+| Servisne ceste z ostrimi lomi in enakim robom | lomi zglajeni na ±5 m, obrabljen rob, svetlejše in temnejše zaplate | OSM `highway=service` |
+| Smreke in bukve iz nekaj ploskev, grmi robati | smreka s petimi vejnimi nadstropji, bukev s štirimi zraščenimi krošnjami, mehki grmi | OSM `leaf_type=mixed`, `natural=scrub` |
+
+- **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): prej 199 klicev risanja na sličico (največ 257) in 343 tisoč oglišč (največ 405 tisoč), potem 204 (največ 261) in 361 tisoč (največ 422 tisoč).
+- **Slike** pred in po: veja `slike/rbring-videz-2512`.
