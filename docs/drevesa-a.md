@@ -3,6 +3,7 @@
 Načrt, odločitve in stanje teme (pravilo v `CLAUDE.md`, Postopek). Vsaka odločitev je zapisana enkrat, tu.
 
 ## Odločitve
+- **25. 12. 2026:** na vseh nezamrznjenih progah obliko A pri risanju zamenjajo prepoznavne vrste (`docs/realizem/paket-g.md`, »Vrste rastja«; veja `grafika/rastje-2512`, na `main` po uporabnikovem ok). Gradniki A ostanejo: dajejo mere, sence in videz zamrznjenih prog.
 - **Uporabnik 5. 11. 2026 zvečer:** drevesa v različici **A · mehke krogle** iz prototipa (veja `wip/drevesa-a-prototip`, `tools/drevesa-a-prototip/PREDAJA.md`), da so drevesa cenejša in je ob cesti lahko več dreves; tema nadomesti redčenje gozda (prestavljeno za kasneje, `docs/vrsta.md`).
 - **Uporabnik 6. 11. 2026 ob 12.23:** začne biketraveler takoj (prevzem od jure.kopac26, ki stoji do ned. 8. 11. 10.00); preverjanje na Spa (Bathurst je na izbiri); drugega novega dela biketraveler zdaj ne začne (tabla #382).
 
