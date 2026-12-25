@@ -1798,10 +1798,11 @@
     const OFF = o.paveOff || [], offAt = (x, z) => OFF.some(P => inPoly(P, x, z));
     const cut = (p, q) => { if (!OFF.length || !offAt(p[0], p[2])) return 0; const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1; for (let d = 0.1; d < l; d += 0.1) if (!offAt(p[0] + (q[0] - p[0]) * d / l, p[2] + (q[2] - p[2]) * d / l)) return Math.min(1, (d + 0.1) / l); return 1; };
     // a piece of paving a b c d (around) on the ground: one flat quad, or, where the world gives the drawn ground's height (o.yardH: Spa), pieces
-    // of at most 1 m on it: no grass through them and no edge in the air on a slope
-    const slab = (gb, a, b, c, d, uv) => {
-      if (!o.yardH) { gb.quad(a, b, c, d, up, AR_COL.pave, null, uv); return; }
-      const H2 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), n = Math.max(1, Math.ceil(Math.max(H2(a, b), H2(d, c)))), m = Math.max(1, Math.ceil(Math.max(H2(a, d), H2(b, c)))), mix = (A0, B0, C0, D0, u, v) => (A0 * (1 - u) + B0 * u) * (1 - v) + (D0 * (1 - u) + C0 * u) * v;
+    // of at most 1 m on it: no grass through them and no edge in the air on a slope (o.yardFront, m: only the strip in front of the stands so,
+    // its pieces up to that long along it: Aguascalientes)
+    const slab = (gb, a, b, c, d, uv, front) => {
+      if (!o.yardH || o.yardFront && !front) { gb.quad(a, b, c, d, up, AR_COL.pave, null, uv); return; }
+      const H2 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), n = Math.max(1, Math.ceil(Math.max(H2(a, b), H2(d, c)) / (o.yardFront || 1))), m = Math.max(1, Math.ceil(Math.max(H2(a, d), H2(b, c)))), mix = (A0, B0, C0, D0, u, v) => (A0 * (1 - u) + B0 * u) * (1 - v) + (D0 * (1 - u) + C0 * u) * v;
       const at = (u, v) => { const x = mix(a[0], b[0], c[0], d[0], u, v), z = mix(a[2], b[2], c[2], d[2], u, v); return [x, o.yardH(x, z) + 0.14, z]; }, tex = (u, v) => [0, 1].map(k => mix(uv[0][k], uv[1][k], uv[2][k], uv[3][k], u, v));
       for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const Q = [[i / n, j / m], [(i + 1) / n, j / m], [(i + 1) / n, (j + 1) / m], [i / n, (j + 1) / m]]; gb.quad(...Q.map(e => at(...e)), up, AR_COL.pave, null, Q.map(e => tex(...e))); }
     };
@@ -1914,7 +1915,7 @@
             for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const u0 = a / nu, u1 = (a + 1) / nu, v0 = b / nv, v1 = (b + 1) / nv, d0 = (prev.d + (cur.d - prev.d) * u0) / 4, d1 = (prev.d + (cur.d - prev.d) * u1) / 4;
               gb.quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), up, AR_COL.pave, null, [[d0, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v1)], [d0, kv(KIT.pave, v1)]]); }
           } else
-          if (paved && cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
+          if (paved && cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]], true);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
             for (let t = 2; t < l; t += 4) { const w = t / l, x = a.p[0] + (e.p[0] - a.p[0]) * w, z = a.p[2] + (e.p[2] - a.p[2]) * w, fx = a.f[0] + (e.f[0] - a.f[0]) * w, fz = a.f[1] + (e.f[1] - a.f[1]) * w;
               let g2 = 0; for (let q2 = 1; q2 <= 14; q2 += 1) { if (A.clearance(x + fx * q2, z + fz * q2) < 0.5) break; g2 = q2; } if (g2 >= 1) clear(x + fx * g2 / 2, z + fz * g2 / 2, g2 / 2 + 2.5); } }
@@ -1971,7 +1972,8 @@
         if (dT != null) { for (let k = -1; k <= 1; k++) bakeAt(L.portaloo(0x2f63c9), p.x - fx * o0 + p.tx * k * 1.35, p.z - fz * o0 + p.tz * k * 1.35, Math.atan2(fx, fz)); clear(p.x - fx * o0, p.z - fz * o0, 3.5); } }
       // the path off the middle of the concourse to its gate, as long as it keeps clear of the road
       if (big) { const p = along(blen / 2), l = Math.hypot(p.fx, p.fz) || 1, fx = p.fx / l, fz = p.fz / l, s0 = wo + AR.apron, pts = [[p.x - fx * s0, p.z - fz * s0]]; let s = s0;
-        while (s < s0 + AR.gate) { s += 2; const x = p.x - fx * s, z = p.z - fz * s; if (A.clearance(x, z) < 4 || !free(x, z, 2.6)) break; pts.push([x, z]); }
+        while (s < s0 + (def.standGate || AR.gate)) { s += 2;   // (def.standGate: a track's own length of the path, where a road runs behind a stand)
+          const x = p.x - fx * s, z = p.z - fz * s; if (A.clearance(x, z) < 4 || !free(x, z, 2.6)) break; pts.push([x, z]); }
         if (pts.length > 5) {
           way(pts, AR.path, AR_COL.pave);
           const [gx, gz] = pts[pts.length - 1], g0 = gr(gx, gz, p.y - 3), ax = -fz, az = fx;   // (across the path)
@@ -2421,10 +2423,17 @@
     // who sits: along each tier now and then a group of friends (2-6), empty seats between; the most for the tier
     seed(4441 + hsh); const R = rnd, rows = new Map();
     for (const st of seats) { const key = st.m + '|' + st.row; let L = rows.get(key); if (!L) rows.set(key, L = []); L.push(st); }
-    const most = STANDS.most[Math.min(2, LOD.tier)], share = Math.min(STANDS.share, most / seats.length), gap = 2.2 / share, groups = [];
-    for (const L of rows.values()) { L.sort((a, b) => a.k - b.k);
+    // (rbLook's standKot, Sepang: a stand moved back has fewer seats than where it stood; its groups are drawn as from its old rows [k, seats, k, seats ...]
+    // and seated on the nearest free run of its new ones, so everybody on the other stands stays where they were)
+    const SK = ((A.rbLook || {})[T.def.id] || {}).standKot, was = new Map(); let nAll = seats.length;
+    if (SK) { const q = {}, nr = {}; for (const L of rows.values()) { const c = L[0].c, p = c.Q(c.uAt(L[0].d), c.vf); if (!p) continue; T.query(p[0], p[2], -1, q);
+      const sd = (T.def.stands || []).find(e => SK[e[7]] && q.s >= e[0] && q.s <= e[1] && q.d * e[2] > 0); if (!sd) continue;
+      const r = SK[sd[7]][nr[sd[7]] = (nr[sd[7]] ?? -1) + 1]; if (!r) continue; const V = []; for (let i = 0; i < r.length; i += 2) for (let k = 0; k < r[i + 1]; k++) V.push({ k: r[i] + k }); was.set(L, V); nAll += V.length - L.length; } }
+    const seatWas = (L, n, i, g) => { const m = L.length - g, i0 = Math.min(m, Math.floor(i * L.length / n)); for (let e = 0; e <= L.length; e++) for (const j of [i0 - e, i0 + e]) if (j >= 0 && j <= m && L[j + g - 1].k - L[j].k === g - 1) return L.slice(j, j + g); return []; };
+    const most = STANDS.most[Math.min(2, LOD.tier)], share = Math.min(STANDS.share, most / nAll), gap = 2.2 / share, groups = [];
+    for (const L0 of rows.values()) { L0.sort((a, b) => a.k - b.k); const W = was.get(L0), L = W || L0;
       for (let i = Math.floor(R() * gap); i < L.length; i += Math.max(2, Math.round(gap * (0.4 + R() * 1.2)))) {
-        const g = 2 + Math.floor(Math.pow(R(), 1.5) * 5), G = []; for (let q = 0; q < g && i < L.length; q++, i++) { if (q && L[i].k !== L[i - 1].k + 1) break; G.push(L[i]); } if (G.length) groups.push(G); } }
+        const g = 2 + Math.floor(Math.pow(R(), 1.5) * 5), G = []; for (let q = 0; q < g && i < L.length; q++, i++) { if (q && L[i].k !== L[i - 1].k + 1) break; G.push(L[i]); } if (G.length) groups.push(W ? seatWas(L0, W.length, i - G.length, G.length) : G); } }
     let nt = 0; for (const G of groups) nt += G.length;
     while (nt > most && groups.length) { const G = groups.splice(Math.floor(R() * groups.length), 1)[0]; nt -= G.length; }   // (no more than the most: whole groups left out)
     const taken = [].concat(...groups).filter(seatAt);

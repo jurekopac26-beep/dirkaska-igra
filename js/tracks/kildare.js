@@ -4,7 +4,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Kildare, Ireland: the rallycross lap of the circuit in County Kildare, west of Dublin, clockwise, in its layout and scale as OpenStreetMap
   // maps it (the circuit's raceways with the rallycross's gravel): the start line on the finish straight, the double right on the gravel, the
   // fast left, the south straight, the west hairpin, the sharp right at the top of the link, the left onto the gravel, the gravel straight and
-  // the north hairpin onto the finish straight: 1.14 km on our line (1.2 km). No pits: a rallycross race has no stops.
+  // the north hairpin onto the finish straight: 1.14 km on our line (1.2 km). Pits as OpenStreetMap maps them (def.pit).
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/kildare/config.json: the lap's 12 raceways
   // in their one-way direction, clockwise); the three joints where it turns from one raceway onto another rounded to arcs (9-12 m), the
   // corners at its nodes (sigma 5 m); metres, x east, z south, origin = the start line.
@@ -68,6 +68,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: none along the barrier (the circuit's grandstand: sk.stand)
     stands: [],
     walls: [[-206.3, -66.3, 1, 1.2, 48], [-78.2, 9.6, 1, 1.2, 20], [438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]],   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
+    // the pits as OpenStreetMap maps them (13 boxes): the circuit's pit lane behind the pit wall, its centre 10 to 14 m right of the centre line (Core keeps
+    // it 5 m past the wall); in out of the north hairpin, out where the wall ends; the apron reaches the garages' front, 18.9 m out. pitWall: the wall line
+    // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from
+    // -225 m: from -230 m a car sliding wide out of the hairpin on its way in met the barrier now and then
+    pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7,
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: [297.2, 651.4],   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)

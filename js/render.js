@@ -4821,16 +4821,26 @@ const Render = (function () {
     if (Z) for (const p of world.props || []) if (p.kind === 'mlamp' && inZ((p.i >= 0 ? p.i : T.nearestIdx(p.x, p.z)) * T.ds)) own.push(p);
     for (let k = 0, n = Math.floor(T.len / 30); k < n; k++) { const s = k * 30 + 10; if (Z && (!inZ(s) || own.some(p => Math.hypot(p.x - T.px[T.idx(s)], p.z - T.pz[T.idx(s)]) < 18))) continue; if (SL.pool.length && byStand(T.idx(s))) continue; spots.push(k); }
     const FM = world.floodMasts || null, FL = world.floodLook || {}, np = FM ? 0 : spots.length;   // (a circuit's own masts, OSM: the lamps on them, none of the game's poles)
-    const n = spots.length + own.length + SL.pool.length, nh = n - SL.pool.length + SL.glow.length + (FM ? FM.length : 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), rn = new THREE.Vector3();
+    // FL.along, a track's own switch: every pole's pool that many metres long along the road, and one more halfway to the next pole's, so that they run
+    // together into one even, soft band instead of bright blots (mid: [s, strength]; these have no lamp, glow nor reflection of their own). Where a
+    // stand's lamps light the road instead of a pole (byStand) the band goes on: a pool at the pole's place too, fainter by half of what the stand's adds.
+    // Without the switch mid is empty and nothing changes
+    const NS = Math.floor(T.len / 30), mid = [];
+    if (FL.along) { const sAt = (k) => k * 30 + 10, gone = SL.pool.length ? [...Array(NS).keys()].filter(k => !spots.includes(k) && (!Z || inZ(sAt(k))) && byStand(T.idx(sAt(k)))) : [], on = (k) => spots.includes(k) || gone.includes(k);
+      for (let k = 0; k < NS; k++) { if (!on(k)) continue; const i = T.idx(sAt(k));
+        if (gone.includes(k)) mid.push([sAt(k), 1 - 0.5 * Math.max(...SL.pool.filter(q => Math.hypot(q[1] - T.px[i], q[2] - T.pz[i]) < 16).map(q => q[5]))]);
+        if (k + 1 < NS ? on(k + 1) : !T.open && on(0)) mid.push([sAt(k) + (k + 1 < NS ? 30 : T.len - k * 30) / 2, 1]); } }
+    const n0 = spots.length + own.length + SL.pool.length, n = n0 + mid.length, nh = n0 - SL.pool.length + SL.glow.length + (FM ? FM.length : 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), rn = new THREE.Vector3();
     const laid = (T.hasElev || T.bank) && !frozenT() ? [] : null;   // (the pools laid on the road: laidPools; a flat track's and a frozen one's: flat planes, as before)
     const pm = new THREE.MeshBasicMaterial({ map: lampTex, color: FL.col || 0xffd9a6, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: !!laid });
     let pools = laid ? null : new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, Math.max(1, n));
     const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.12, 9, 5).translate(0, 4.5, 0), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }), Math.max(1, np + SL.mast.length));
     const heads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0xfff1cf }), Math.max(1, np + SL.mast.length));
-    const hp = new Float32Array(nh * 3), hc = new Float32Array(nh * 4), hs = new Float32Array(nh), fp = new Float32Array(n * 3);
+    const hp = new Float32Array(nh * 3), hc = new Float32Array(nh * 4), hs = new Float32Array(nh), fp = new Float32Array(n0 * 3);
     const pool = (k, i, x, z, w = T.w * (FL.w || 3.2)) => {   // the pool of light on the road at (x, z) (sample i; w: its width), its place for the wet road's reflections
       const y = T.hasElev && T.hy ? T.hy[i] : 0, gr = T.hasElev && T.grade ? T.grade[i] : 0; rn.set(-gr * T.tx[i], 1, -gr * T.tz[i]).normalize();   // (the pool in the road's plane: on a climb a level one would cut into the road ahead and float above it behind)
-      p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); sc.set(w, 1, w); m4.compose(p, q, sc); if (laid) laid[k] = [x, z, i, sc.x, sc.z, 1]; else pools.setMatrixAt(k, m4); q.identity();
+      p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); if (FL.along) q.multiply(_flQ.setFromAxisAngle(up, Math.atan2(T.tx[i], T.tz[i]))); sc.set(w, 1, FL.along || w); m4.compose(p, q, sc); if (laid) laid[k] = [x, z, i, sc.z, sc.x, 1]; else pools.setMatrixAt(k, m4); q.identity();
+      if (k >= n0) return y;   // (a halfway pool, FL.along: no reflection on the wet road)
       fp[k * 3] = p.x; fp[k * 3 + 1] = p.y - 0.03; fp[k * 3 + 2] = p.z; return y; };
     spots.forEach((kk, k) => {
       const s = kk * 30 + 10, i = T.idx(s), own1 = FL.pole ? FL.pole(kk, i) : null, sd = own1 ? own1[0] : kk % 2 ? 1 : -1, e = sd > 0 ? (T.br ? T.br[i] : T.w) : (T.bl ? T.bl[i] : T.w), BW = T.def.lampsBehind, P = BW ? T.pitAt(s) : null,   // (FL.pole: a track's own side and place of a pole, where a house stands in the usual one, and its glow's size)
@@ -4851,7 +4861,8 @@ const Render = (function () {
     const k0 = spots.length + own.length;
     // the stands' lamps (js/render-vecer.js): their pools on the road in front of the stand, the glows (along a roof's edge, on an open stand's masts), the masts
     SL.pool.forEach((P, j) => { const k = k0 + j, i = P[0]; pool(k, i, P[1], P[2]); if (laid) { laid[k] = [P[1], P[2], i, P[3], P[4], P[5]]; return; } q.setFromUnitVectors(up, rn).multiply(_flQ.setFromAxisAngle(up, Math.atan2(T.tx[i], T.tz[i]))); sc.set(P[4], 1, P[3]); m4.compose(p, q, sc); pools.setMatrixAt(k, m4); q.identity(); });   // (stretched along the road: a band of light)
-    if (laid) laidPools(T, world.propFloor, laid).forEach((g, j) => { const o = new THREE.Mesh(g, pm); o.name = 'floodPools'; o.renderOrder = 1; if (j) pools.add(o); else pools = o; }); else if (SL.pool.length) for (let k = 0; k < n; k++) pools.setColorAt(k, _flC.setScalar(k < k0 ? 1 : SL.pool[k - k0][5]));
+    mid.forEach((M, j) => { const i = T.idx(M[0]); pool(n0 + j, i, T.px[i], T.pz[i]); if (laid) laid[n0 + j][5] = M[1]; });   // (FL.along: the band's pools without a lamp, in the middle of the road)
+    if (laid) laidPools(T, world.propFloor, laid).forEach((g, j) => { const o = new THREE.Mesh(g, pm); o.name = 'floodPools'; o.renderOrder = 1; if (j) pools.add(o); else pools = o; }); else if (SL.pool.length) for (let k = 0; k < n; k++) pools.setColorAt(k, _flC.setScalar(k < k0 ? 1 : k < n0 ? SL.pool[k - k0][5] : mid[k - n0][1]));
     SL.glow.forEach((g, j) => { const k = k0 + j; hp[k * 3] = g[0]; hp[k * 3 + 1] = g[1]; hp[k * 3 + 2] = g[2]; hc[k * 4] = 1; hc[k * 4 + 1] = 0.9; hc[k * 4 + 2] = 0.74; hc[k * 4 + 3] = 0.42; hs[k] = g[3]; });
     SL.mast.forEach((M, j) => { const k = np + j; p.set(M[0], M[1], M[2]); q.setFromAxisAngle(up, -Math.atan2(M[5], M[4])); sc.set(1, M[3] / 9, 1); m4.compose(p, q, sc); poles.setMatrixAt(k, m4);
       p.y += M[3]; sc.set(1, 1, 1); m4.compose(p, q, sc); heads.setMatrixAt(k, m4); });
@@ -6850,7 +6861,7 @@ const Render = (function () {
     const T = curTrack, k = T.idx(bx.s), wc = (bx.nx * T.nx[k] + bx.nz * T.nz[k] < 0 ? -1 : 1) * (w - 0.014), road = !!(bx.gar && bx.gar.road && bx.gar.road.includes(part));
     let y = (bx.y || 0) + (y0 + y1) / 2, x0, z0, x1, z1;
     if (road) { [x0, z0] = crRoadAt(T, bx.s + a0, wc); [x1, z1] = crRoadAt(T, bx.s + a1, wc); y += T.elevAt(bx.s + (a0 + a1) / 2).y - T.elevAt(bx.s).y; }
-    else { const c = Math.cos(T.hd[k]), s = Math.sin(T.hd[k]), [x, z] = crRoadAt(T, bx.s, wc); x0 = x + c * a0; z0 = z + s * a0; x1 = x + c * a1; z1 = z + s * a1; }
+    else { const hd = bx.gar && bx.gar.dir != null ? bx.gar.dir : T.hd[k], c = Math.cos(hd), s = Math.sin(hd), [x, z] = crRoadAt(T, bx.s, wc); x0 = x + c * a0; z0 = z + s * a0; x1 = x + c * a1; z1 = z + s * a1; }   // (gar.dir: along the building's own front where it stands askew to the road, Kildare)
     crSetRod(im, i, x0, y, z0, x1, y, z1, 0.02, y1 - y0); im.setColorAt(i, col);
   }
   function crTyreMat(t, out) {   // where a tyre is: on the floor, in its man's hands, on the hub, or on the way between

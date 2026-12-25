@@ -231,5 +231,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče; #1422 in #1622 zaprta. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | zaprt (25. 12.), brez združitve; poročilo v #1625. |
+| 24. 12. | — | Bâlea: podaljšek na 4,96 km (stran Odločitve, 24. 12., A); veja `proge/balea-podaljsek-b-2412` (faza 3 in `zbirna/noc-3-b-2412`) | partyslo | pripravljeno, brez PR; gre z zbirno fazo 3 ali za njo, pred `main` golden Bâlee. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

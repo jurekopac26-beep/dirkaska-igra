@@ -35,6 +35,7 @@
      L.far(R, o, c, k) -> a patch for the band past the fences (L.from to L.to m), L.wet(x, z) -> true where nothing goes (a lake); seeds L.seed, L.seed + 1 */
   const edges = (ctx, G, L) => {
     const T = API.T, { root, matV } = G, excluded = G.excluded || (() => false), gT = G.gT, near = G.near, lc = G.lc;
+    const hide = G.hide ? (x, z) => G.hide(x, z, 3) : undefined;   // (G.hide(x, z, margin): where a patch or a tuft is drawn but not shown, after all its random draws: Sepang's moved stand, js/world-rbring.js naTribuni)
     if (!root || !matV || !T || !T.br || !gT || !near) return null;
     const bankY = G.bankY || (() => 0), N = T.px.length, w = T.w, cw = T.curbW || 1, ds = T.ds;
     const pd = T.def && T.def.pit, PSD = pd ? (pd[0] < 0 ? -1 : 1) : 0;
@@ -52,7 +53,7 @@
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
     const hV = (i0) => (x, z) => { const q = near(x, z), j = q.i >= 0 && gap(q.i, i0, N) < 12 ? q.i : i0, sd = q.lat >= 0 ? 1 : -1; return hAt(j, sd, Math.abs(q.lat)); };
     const st = { zaplate: 0, sopi: 0, pas: 0 };
-    { const R = rng(L.seed), soft = softScen(root, matV), step = L.step;
+    { const R = rng(L.seed), soft = softScen(root, matV, hide), step = L.step;
       for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) { if (L.skipI && L.skipI(i * ds, sd)) continue;
         if (pit(i, sd) || ro(i, sd)) continue;
         const bar = sd > 0 ? T.br[i] : T.bl[i], e0 = w + (T.curb && T.curb[i] ? cw : 0.05) + 0.5, e1 = bar - 0.45, g = hV(i);
@@ -70,7 +71,7 @@
       }
       soft.done(); }
     // past the fences, L.from to L.to m: wide low patches (larger the farther), so the ground reads as ground out to the horizon
-    { const R = rng(L.seed + 1), soft = softScen(root, matV), step = L.farStep;
+    { const R = rng(L.seed + 1), soft = softScen(root, matV, hide), step = L.farStep;
       const slope = (x, z) => { const d = 1.0, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
       for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) { if (L.skipI && L.skipI(i * ds, sd)) continue;
         const r0 = R(), r1 = R(), r2 = R(); if (r0 > L.farShare) continue;
@@ -124,7 +125,7 @@
   const add = (id, L, wet) => { if (LK[id] && chain) chain(LK[id], (ctx) => { try {
     const T = API.T, { nrGround, nrLC, nrNear } = API;
     if (!T || (T.def && T.def.id !== id) || !ctx.out) return;
-    ctx.out.robBt55 = edges(ctx, { root: ctx.root, matV: ctx.matV, excluded: ctx.excluded, gT: nrGround, near: nrNear, lc: nrLC, bankY: API.nrBankY }, wet ? Object.assign({ wet: wet(T) }, L) : L);
+    ctx.out.robBt55 = edges(ctx, { root: ctx.root, matV: ctx.matV, excluded: ctx.excluded, hide: ctx.naTribuni, gT: nrGround, near: nrNear, lc: nrLC, bankY: API.nrBankY }, wet ? Object.assign({ wet: wet(T) }, L) : L);
   } catch (e) { console.error('chase-bt55 (' + id + '):', e); } }); };
   // (Sepang: nothing by the big grandstand between the two straights, where the phone's busiest frame already is: its walls stand 2.5 m
   //  from the road there, so the verge is a strip; the two big stands' [from, to] (metres from the start line) from the track's file, 40 m on either end, both sides)

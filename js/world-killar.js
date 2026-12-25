@@ -274,6 +274,35 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  /* Killar's own trees (the user's choice »cedre, bori, orehi, topoli«, 24. 12. 2026), unit trees as unTreeGeo's: 0 the deodar cedar (broad, blue-grey-green, four
+     wide tiers with air between them), 1 the same far from the road, 2 the walnut (a broad, round, lumpy crown on a short trunk), 4 the cedar under snow, 5 the pine
+     (a bare trunk, the crown only at the top), 6 the poplar (a tall, narrow crown almost from the ground); lo: the lighter shape of the far chunks */
+  function klTreeGeo(kind, lo) {
+    const g = new GB(), R = rng(660 + kind), rs = API.ROCK_SMOOTH, au = UNS !== 'summer', snow = [0.93, 0.95, 0.99];
+    API.ROCK_SMOOTH = false;
+    if (kind === 0 || kind === 1 || kind === 4) {
+      const col = kind === 4 ? snow : [0.13, 0.215, 0.18], tip = kind === 4 ? [0.8, 0.86, 0.86] : [0.225, 0.345, 0.29], n = lo ? 3 : kind === 1 ? 4 : 5;
+      (lo && kind === 1 ? [[0.08, 0.5, 0.5, 0.03], [0.46, 0.3, 0.54, 0.02]] : lo ? [[0.06, 0.5, 0.36, 0.03], [0.36, 0.38, 0.32, 0.025], [0.62, 0.23, 0.38, 0.02]] : kind === 1 ? [[0.08, 0.5, 0.36, 0.03], [0.36, 0.36, 0.33, 0.025], [0.63, 0.21, 0.37, 0.015]]
+        : [[0.06, 0.5, 0.28, 0.035], [0.31, 0.41, 0.23, 0.03], [0.51, 0.3, 0.22, 0.025], [0.7, 0.18, 0.3, 0.015]]).forEach(([y, r, h, dr], k) => {
+        const kk = k % 2 ? 1.12 : 1; starCone(g, 0, y, 0, r, h, n > 4 && k > 1 ? 4 : n, [col[0] * kk, col[1] * kk, col[2] * kk], tip, k * 0.7, dr); });
+    } else if (kind === 5) {
+      const col = [0.17, 0.27, 0.13], tip = [0.24, 0.37, 0.2], n = 3;
+      if (!lo) cyl(g, 0, -0.02, 0, 0.032, 0.6, 3, [0.36, 0.28, 0.22], null, 0.02);
+      (lo ? [[0.42, 0.37, 0.3, 0.02], [0.64, 0.27, 0.36, 0.015]] : [[0.4, 0.38, 0.2, 0.05], [0.55, 0.35, 0.2, 0.04], [0.69, 0.27, 0.31, 0.03]]).forEach(([y, r, h, dr], k) => starCone(g, 0, y, 0, r, h, n, col, tip, k * 0.9, dr));
+    } else if (kind === 6) {
+      const leaf = au ? [0.95, 0.74, 0.18] : [0.36, 0.54, 0.22];
+      if (!lo) cyl(g, 0, -0.02, 0, 0.026, 0.3, 3, [0.72, 0.7, 0.62], null, 0.02);
+      API.ROCK_SMOOTH = true; puff(g, 0, 0.56, 0, 0.19, 2.3, leaf, R, 0.22, 0.6, 1.15);
+    } else {
+      const leaf = au ? [0.85, 0.62, 0.2] : [0.3, 0.47, 0.17];
+      if (!lo) cyl(g, 0, -0.02, 0, 0.05, 0.42, 3, [0.45, 0.4, 0.34], null, 0.035);
+      API.ROCK_SMOOTH = true;
+      if (lo) puff(g, 0, 0.6, 0, 0.68, 0.56, leaf, R, 0.22, 0.55, 1.12);
+      else { puff(g, 0.1, 0.65, 0.06, 0.58, 0.6, leaf, R, 0.3, 0.6, 1.14); puff(g, -0.34, 0.53, -0.2, 0.42, 0.62, leaf, R, 0.3, 0.55, 1.08); }
+    }
+    API.ROCK_SMOOTH = rs;
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
   // a standing dead spruce (the spruce beetle's grey stands in the San Juans): a bare tapering trunk, three tiers of stiff grey branch stubs; red: one killed
   // last year, its needles still on, rusty red-brown
   function unSnag(g, x, y, z, h, w, rot, red, R) {
@@ -1097,7 +1126,7 @@
        green in summer, gold and orange in autumn), willow scrub; lone conifers on the ledges of the cliffs; none on the sheerest faces, the road or
        the water; under the snow the spruces white ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 4].map(k => new IChunks(unTreeGeo(k), tMatT, k === 1 ? 64 : 48));   // (0 / 1 spruce near / far from the road, 2 aspen, 3 spruce under snow; the far spruce in bigger chunks: fewer draws)
+    const tk = [0, 1, 2, 4].map(k => new IChunks((UNK ? klTreeGeo : unTreeGeo)(k), tMatT, k === 1 ? 64 : 48)), tkK = UNK ? ownRnd(() => [5, 6].map(k => new IChunks(klTreeGeo(k), tMatT, 56))) : [];   // (0 / 1 spruce near / far from the road, 2 aspen, 3 spruce under snow; the far spruce in bigger chunks: fewer draws)
     let nTrees = 0, nSnag = 0, nShrub = 0, nLog = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(70000 * dens), RT = rng(5561), SP = 5.2 / Math.sqrt(dens), au = UNS !== 'summer', NEAR = 46;
@@ -1136,7 +1165,13 @@
             kind = 2;
           }
           if (UNK && kind === 2) col = [col[0] * 0.72, col[1] * 0.78, col[2] * 0.68];   // (Killar: walnuts and poplars, a darker green than the aspen)
-          tk[kind].add(x, y - 0.15, z, r1 * 70, wid, hgt, col);
+          if (UNK) {   // (Killar: the same trees at the same places, their kind from the place alone, so the seeded order stays: one conifer in four a pine, two broadleaves in five a poplar; a broad crown near the road no wider than the spruce's or than its room)
+            const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, alt = h - Math.floor(h) < (kind === 2 ? 0.4 : 0.25), room = Math.max(0.31 * wid, hd * 0.9);
+            if (kind === 2) { if (alt) hgt *= 1.3; else { hgt *= 0.85; wid = Math.min(wid * 1.1, room / 0.72); } }
+            else if (alt && kind !== 3) { tkK[0].add(x, y - 0.15, z, r1 * 70, Math.min(wid, room / 0.4), hgt * 0.9, col); }
+            else wid = Math.min(wid, room / 0.5);
+            if (kind === 2 && alt) tkK[1].add(x, y - 0.15, z, r1 * 70, wid, hgt, col); else if (kind === 2 || kind === 3 || !alt) tk[kind].add(x, y - 0.15, z, r1 * 70, wid, hgt, col);
+          } else tk[kind].add(x, y - 0.15, z, r1 * 70, wid, hgt, col);
           if (sp === 0 && c === 1 && r2 > 0.86 && hd > 6 && hd < 80 && sl < 0.9) {   // a fallen trunk on the forest floor, along the slope's contour (merged)
             const gx = unGround(x + 2, z) - unGround(x - 2, z), gz = unGround(x, z + 2) - unGround(x, z - 2), a = Math.atan2(gx, -gz) + (r3 - 0.5) * 0.6, L = 5 + r4 * 6, ox = Math.cos(a) * L / 2, oz = Math.sin(a) * L / 2;
             const lx = x + Math.sin(r1 * 9) * 3, lz = z + Math.cos(r1 * 9) * 3, ya = unGround(lx - ox, lz - oz), yb = unGround(lx + ox, lz + oz), n2 = vrNear(lx, lz);
@@ -1146,7 +1181,9 @@
       }
     }
     for (const t of tk) { icMerge(t, MT.tree); t.addTo(root, true); }
-    if (FL) [0, 1, -1, 4].forEach((k, n) => { if (k >= 0) farLoAll(FL, root, tk[n], ownRnd(() => new IChunks(unTreeGeo(k, true), tMatT).base), FAR.tree); });   // (welded as the full ones: IChunks; the aspens as they are)
+    if (UNK) ownRnd(() => { for (const t of tkK) { icMerge(t, MT.tree); t.addTo(root, true); } });
+    if (FL) (UNK ? [0, 1, 2, 4] : [0, 1, -1, 4]).forEach((k, n) => { if (k >= 0) farLoAll(FL, root, tk[n], ownRnd(() => new IChunks((UNK ? klTreeGeo : unTreeGeo)(k, true), tMatT).base), UNK ? FAR.plant : FAR.tree); });   // (welded as the full ones: IChunks; the aspens as they are)
+    if (FL) tkK.forEach((t, k) => farLoAll(FL, root, t, ownRnd(() => new IChunks(klTreeGeo(5 + k, true), tMatT).base), FAR.plant));
 
     /* ---- the ground cover (instanced per 64 m chunk, no shadow pass): tufts of grass bending in the wind on the meadows, along the verges and in the
        clearings, green in summer and straw in autumn; in summer the wildflowers of the high meadows in patches (purple lupine, red paintbrush, yellow
@@ -1351,7 +1388,9 @@
       const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
     const tla = UNK && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { mix: 0.9, tone: unGCol,   // (the patches by the road: a soft edge, a colour near the ground's and its grain; the user's decision of 23. 12. 2026)
       mat: Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) }) : null;
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    const rob = (i, lat) => { const P = vp[lat > 0 ? 1 : 0][i], o = Math.abs(lat); if (o <= w) return 0; let a = w, b = 0;   // (the verge as drawn, m over the road at i, lat from its middle; null past it: the ground itself)
+      for (const [c, d] of P) { if (o <= c) return lerp(b, d, (o - a) / Math.max(0.01, c - a)); a = c; b = d; } return null; };
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla, rob });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
     if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }

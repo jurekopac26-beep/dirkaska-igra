@@ -91,6 +91,9 @@
   const WSEG = WAYS.map(W => { const S = []; for (let k = 2; k + 3 < W.length; k += 2) { const vx = W[k + 2] - W[k], vz = W[k + 3] - W[k + 1]; S.push([W[k], W[k + 1], vx, vz, vx * vx + vz * vz || 1]); } return S; });
   const GPOLY = LAWNS.map(Q => pairs(Q, 0)), within = (PS) => (x, z, m) => PS.some(P => A.inPoly(P, x, z) || A.polyDist(P, x, z) < m);
   LK.lawn = within(GPOLY); LK.link = within(LPOLY); LK.sand = within(SANDS.map(Q => pairs(Q, 0)));
+  // the user, 24. 12. 2026 (both B): no knockable post on the asphalt of a link's mouth (rh < 0.2: the posts only, the tyre walls stay where
+  // they are), and the builder's photographers not on a closed link but on the grass before it, still behind the barrier (js/world-rbring.js)
+  LK.propSkip = (x, z, rh) => rh < 0.2 && LK.link(x, z, 0.3); LK.photoOff = (x, z) => LK.link(x, z, 1);
   const lotOk0 = LK.lotOk;
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
@@ -110,7 +113,7 @@
 
   function lay(o) {
     const { root, exclPush, excluded, CR, tex } = o, { RB, nrGround, nrNear, rbVerge } = A, T = A.T;
-    const st = { ways: 0, wayM: 0, padCells: 0, linkCells: 0, sandCells: 0, joins: 0, cut: 0, meshes: 0 };
+    const st = { ways: 0, wayM: 0, padCells: 0, linkCells: 0, sandCells: 0, joins: 0, recut: 0, cut: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // the builder's own ground (its garages, stands, screens and camps, kept clear of the trees before this): the ways keep off it, the links
@@ -190,10 +193,19 @@
       return P;
     };
     // a cut polygon into a mesh, triangulated, up-facing (x east, z south)
-    const fill = (rb, P, vtx) => {
-      const n = P.length / 2, b0 = rb.n; for (let k = 0; k < n; k++) vtx(rb, P[2 * k], P[2 * k + 1]);
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), [])) {
-        const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
+    // (an outline that turns in and out of the cell comes back from the cut as one polygon with edges run over twice, which the triangulation
+    // answers with teeth across the grass: known by its triangles covering more than the polygon; then cut(t) again, the outline's own
+    // triangles Q one by one: each piece is convex)
+    const tris = (P) => THREE.ShapeUtils.triangulateShape(Array.from({ length: P.length / 2 }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), []);
+    const cross = (P, a, b, c) => (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
+    const own = new Map(), pieces = (Q) => { let t = own.get(Q); if (!t) own.set(Q, t = tris(Q).map(f => f.flatMap(k => [Q[2 * k], Q[2 * k + 1]]))); return t; };
+    const fill = (rb, P, vtx, Q, cut) => {
+      const n = P.length / 2, F = tris(P);
+      if (Q && F.reduce((q, [a, b, c]) => q + Math.abs(cross(P, a, b, c)) / 2, 0) > Math.abs(area(P)) + 0.002) {
+        st.recut++; for (const t of pieces(Q)) { const p = cut(t); if (p && Math.abs(area(p)) >= 0.0005) fill(rb, p, vtx); } return; }
+      const b0 = rb.n; for (let k = 0; k < n; k++) vtx(rb, P[2 * k], P[2 * k + 1]);
+      for (const [a, b, c] of F) {
+        const cr = cross(P, a, b, c);
         if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);
       }
     };
@@ -209,7 +221,7 @@
         if (!past(cx, cz, m)) continue;
         const rb = rbAt(cx, cz);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3) { const a = cor(rb, i, j), b = cor(rb, i + 1, j), c = cor(rb, i + 1, j + 1), d = cor(rb, i, j + 1); rb.I.push(a, c, b, a, d, c); }
-        else if (Math.abs(area(P)) >= 0.01) fill(rb, P, vtx); else continue;
+        else if (Math.abs(area(P)) >= 0.01) fill(rb, P, vtx, Q, t => clip(t, i * C, j * C, (i + 1) * C, (j + 1) * C)); else continue;
         onCell(cx, cz);
       }
     };
@@ -250,7 +262,7 @@
         const hAt = (px, pz) => { const u = ((px - a[0]) * (c[2] - a[2]) - (pz - a[2]) * (c[0] - a[0])) / det, v = ((b[0] - a[0]) * (pz - a[2]) - (b[2] - a[2]) * (px - a[0])) / det; return a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v; };
         for (const k of hit) {
           const P = clipTri(LINKS[k], [a[0], a[2]], [b[0], b[2]], [c[0], c[2]]); if (!P || Math.abs(area(P)) < 0.002) continue;
-          const col = linkAt(k), rb = rbAt(a[0], a[2]); fill(rb, P, (m, px, pz) => m.row([[px, hAt(px, pz), pz]], [col(px, pz)], [[px / 3, pz / 3]])); st.joins++;
+          const col = linkAt(k), rb = rbAt(a[0], a[2]); fill(rb, P, (m, px, pz) => m.row([[px, hAt(px, pz), pz]], [col(px, pz)], [[px / 3, pz / 3]]), LINKS[k], t => clipTri(t, [a[0], a[2]], [b[0], b[2]], [c[0], c[2]])); st.joins++;
           let mx = 0, mz = 0, r = 0; for (let e = 0; e < P.length; e += 2) { mx += P[e] * 2 / P.length; mz += P[e + 1] * 2 / P.length; }
           for (let e = 0; e < P.length; e += 2) r = Math.max(r, Math.hypot(P[e] - mx, P[e + 1] - mz)); keep(mx, mz, r + 0.3);   // (no grass, flowers or gorse on it)
         }

@@ -55,7 +55,8 @@ UNPAVED = {'unpaved', 'gravel', 'fine_gravel', 'compacted', 'dirt', 'earth', 'gr
 # Seoul's two are measured again after #1019; a house of the map needs no
 # entry since, decision 5: a road stops 1 m before the first house its drawn strip would touch, HOUSE_GAP); sirina: a side road's width by hand
 # ([m after the start line, m]: an estimate, where the road at the track's scale would not pass a house of the map; Gudauri 2981 m: 10.0 m,
-# the track's own width, instead of 11.2 m, card 312 of 23. 12. 2026); predmeti=False: a track
+# the track's own width, instead of 11.2 m, card 312 of 23. 12. 2026); nadaljuj: how far (m) a road is followed over the next ways of the
+# map (64 without it); predmeti=False: a track
 # outside the 15 of the packages gets the side roads only (no street lamps, no bus stops: docs/realizem.md)
 PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal': dict(kinds={'raceway'}),
          # Spa: the service road at the corner after the long straight (2519 m, left) meets the circuit behind an asphalt run-off wider
@@ -75,7 +76,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # right, would run into the house at 844 m (moved off the game's wider road), and the street at 3493 m, right, runs along a slope
          # that tilts more and more: from ~30 m on the strip, level across, would stand 1.5-4 m over it and end in a wall, so it stops at
          # 44 m and sinks into the ground there (potoni: end 2)
-         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)], sirina=[(2981, 10.0)]),
+         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(1698, 1), (3664, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 44)], potoni=[(3493, 1)], sirina=[(2981, 10.0)]),
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
@@ -130,7 +131,22 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'silkeborg': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1781, -1)]), 'sosnova': dict(kinds={'raceway'}, predmeti=False),
          'tuzla': dict(kinds={'raceway'}, predmeti=False), 'zandvoort': dict(kinds={'raceway'}, predmeti=False, izpusti=[(2325, -1), (2339, -1)]),
          # group 756a (17. 11. 2026): roads from pull requests, side roads only
-         'cusco': dict(predmeti=False), 'eljem': dict(predmeti=False), 'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
+         # El Jem (24. 12. 2026): podaljsaj: on the flat steppe the 64 m cut lay in view, a street that ended in the sand; every one of them goes
+         # on in OSM, drawn here to 160 m (140 m in the town) or to its end in the map. sirina: the old town's streets by hand, the widest
+         # strip that passes between the OSM outlines of the houses (at 9.1 m, 11 of them ran under house walls, and 7 at 8.8 m stopped 17-58 m in)
+         'cusco': dict(predmeti=False),
+         'eljem': dict(predmeti=False, nadaljuj=160.0,
+                       podaljsaj=[(189, 1, 160.0), (269, -1, 160.0), (349, 1, 160.0), (433, -1, 160.0), (516, 1, 140.0), (629, 1, 140.0), (761, -1, 139.0), (779, 1, 160.0),
+                                  (779, -1, 140.0), (866, -1, 140.0), (932, 1, 140.0), (1072, -1, 140.0), (1105, 1, 140.0),
+                                  (1169, 1, 140.0), (1242, -1, 140.0), (1307, 1, 140.0), (1358, -1, 140.0), (1365, 1, 140.0),
+                                  (1528, 1, 140.0), (1582, 1, 140.0), (1596, -1, 160.0), (1750, -1, 140.0), (1778, 1, 140.0),
+                                  (1799, -1, 160.0), (1816, 1, 140.0), (1854, -1, 160.0), (1868, 1, 140.0), (2023, 1, 160.0),
+                                  (2120, -1, 140.0), (2194, 1, 160.0), (2216, 1, 160.0), (2554, -1, 160.0), (2738, -1, 160.0),
+                                  (3085, -1, 124.0), (3440, 1, 160.0), (4389, -1, 160.0)],
+                       sirina=[(866, 7.0), (900, 6.0), (953, 4.5), (984, 3.5), (1018, 4.0), (1065, 5.0), (1072, 6.0), (1105, 4.5),
+                               (1169, 5.0), (1242, 6.0), (1307, 7.0), (1358, 6.0), (1365, 8.0), (1528, 6.5), (1582, 5.5), (1750, 6.5),
+                               (1778, 5.5), (1816, 5.5), (1868, 7.5), (2120, 4.5)]),
+         'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
          'isuna': dict(predmeti=False),
          # group 756b (17. 11. 2026): Portobelo: k by hand, 10 m in the game over 7.25 m (a secondary road, two lanes): 2080 m of the road carry
          # no lanes in OSM, the short pieces at the bridges and the road on to La Guaira lanes=1 with oneway=no (one lane each way), which
@@ -154,12 +170,17 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # 2119 m, right)
          # Koror (21. 12. 2026): the start's 150 m cut to 50 m (an open road: two streets of Babeldaob join at 62 m and 107 m, clear of the
          # portal) and the finish's 330 m to 200 m (four more at 3.5-3.7 km); 3369 m left leaves at a slant and World.cesta.stranske finds
-         # no opening in the barrier for it
-         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)]), 'savusavu': dict(predmeti=False, izpusti=[(653, -1), (810, 1)]),
+         # no opening in the barrier for it. The street to the houses on the point (108 m right) and the two ways of the park under the bridge
+         # (783 m left, 799 m right) longer than the 64 m (the user's decision of 24. 12. 2026): to the house, and to the edge of the slope
+         # down to the laid ground, where the game's own ground falls away
+         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)], podaljsaj=[(108, 1, 100.0), (783, -1, 104.0), (799, 1, 126.0)]),
+         # (Savusavu: the start's 150 m cut to 40 m, the user's decision, 24. 12. 2026: the two streets on the left at ~47 and ~130 m)
+         'savusavu': dict(start=(40, 330), predmeti=False, izpusti=[(653, -1), (810, 1)]),
          'quezaltepeque': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1940, -1), (2119, 1)]),
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(start=(20, 40), predmeti=False),   # (the service roads at the start, ~35, 2922 and 2956 m left, open the white wall: the user's decision, 23. 12. 2026)
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
-         'mapileng': dict(predmeti=False)}
+         # 886 m right: the way to the memorial (OSM way 455836279) on to the top of the rise, not cut at 64 m on the open slope (23. 12. 2026)
+         'mapileng': dict(predmeti=False, podaljsaj=[(886, 1, 206.6)])}
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0, luci=30.0)   # luci: how far from the centre line a street lamp still counts (m)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
@@ -443,7 +464,7 @@ def main():
         refs = list(refs)
         for _ in range(6):
             P = [xz(r) for r in refs]
-            if plen(P) >= 64 or refs[-1] in tn: break
+            if plen(P) >= cfg.get('nadaljuj', 64.0) or refs[-1] in tn: break   # (nadaljuj: PROGE, for a longer podaljsaj that runs on over several ways)
             d0 = P[-1] - P[-2]; d0 = d0 / max(1e-9, float(np.hypot(*d0))); best = None
             for q in ends.get(refs[-1], []):
                 if q[1] in refs: continue

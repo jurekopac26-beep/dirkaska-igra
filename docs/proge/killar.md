@@ -36,7 +36,7 @@ Cesta iz vasi Killar v dolini Pangi (Himačal Pradeš, Indija) ob reki Chenab pr
 Okolica (svoj graditelj `js/world-killar.js`, kopija graditelja Uncompahgra s svojo podobo, `UNK`):
 
 - **Himalaja**: jasno visokogorsko popoldne, sonce z jugozahoda nad Chenabom. Teren je iz pravega višinskega modela (12 m celice), raba tal iz ESA WorldCover: suha olivna in slamnata pobočja, sivo rjav skrilavec in gnajs (brez rdečkastih žil Uncompahgra), melišča. Ob prepadu je polica vrezana globlje v pobočje, pečina pod njo je višja.
-- **Gozd**: cedre deodar in borovci (temni, stožčasti), v vlažnejših kotih orehi in topoli (temnejše zeleni od trepetlik); grmičevje, šopi trave, kamenje ob cesti.
+- **Gozd** (odločitev `killar-drevesa` B, 24. 12. 2026): široke sivozelene cedre deodar, bori z golim deblom, orehi s široko okroglo krošnjo in ozki visoki topoli; oblike so po skici, delež vrst (četrtina iglavcev borov, dve petini listavcev topolov) je ocena. Drevesa stojijo na istih mestih in jih je enako veliko. Slika (levo prej, desno zdaj; 3000, 1200 m): `docs/slike/killar/drevesa-pred-po.webp`; grmičevje, šopi trave, kamenje ob cesti.
 - **Vas Killar in kmetije**: hiše po tlorisih iz OpenStreetMap, kamnite ali pobeljene, s temnim lesenim pasom med nadstropji in nizko streho iz barvane pločevine (rdeče, zelene, modre ali sive).
 - **Reka in potoki**: Chenab spodaj v dolini, Hangrung Nala pod mostom in Sansari Nala (OpenStreetMap), s tekočo vodo.
 - **Živali**: trope modrih ovac (bharal) po skalnih pobočjih in vaške koze; na jasah ob cesti kozorogi, ovce in himalajski črni medved (`js/world-zivali.js`).
@@ -57,7 +57,7 @@ Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste,
 - **Podorna mreža**: spodnji rob poravnan po pobočju (prej cikcak); drevesa in skale v pas mreže ne sežejo več.
 - **Kamni ob robu** (1798, 1800, 2284 m): samo na desni, gorski strani (levo je prepad; stran po višinskem modelu, os ceste po OSM), ob vznožju vseka, 0,7–1,6 m za črto ograje (`T.br`), torej ~3–5,5 m od roba vozišča, ne več na njem.
 - **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
-- **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
+- **Čaka odločitev ali vir**: kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
 
 ### Druga faza: bolj podobno resnici (23. 12. 2026)
 
@@ -91,4 +91,17 @@ Vprašanja za uporabnika (slika: `docs/slike/killar/realizem-vprasanja.webp`; zg
 - **Golden**: vseh 7 scenarijev proge se namerno spremeni; reference še niso osvežene.
 - **Gneča (`gneca-killar`, 61 avtov)**: test je rdeč (201 klicev, meja 193; dim 53 zaslonov, meja 5,4), a meri štiri trenutke naključne dirke. Z drugimi semeni je prav tako rdeč na stari cesti (do 204 klicev). Dim na petih semenih, 14–30 s: prej povprečno 6,5 zaslona in največ 53, zdaj 6,4 in največ 78; čez mejo 38 % in 34 % časa. Proračun 300 klicev in 900 tisoč oglišč drži.
 
-Opaženo, ni popravljeno: posamezni kamni tik čez rob visijo 0,4–2,3 m nad tlemi (~506, 1276, 4097 m; skupna koda `js/world-chase-bt50.js`, `js/world-chase-bt81.js`); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
+Opaženo, ni popravljeno: kamni tik čez rob, ki so viseli nad tlemi (popravljeno v tretji fazi, spodaj); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
+
+### Tretja faza (24. 12. 2026)
+
+Prevožena vsa proga v obe smeri s kamero za avtom (posnetek vsakih 50 m), dež in noč na izbranih mestih. Popravljene so samo napake v risanju; os, višine in širina ceste, trki, `def.floor`, `def.rock` in vožnja so nespremenjeni. Novega vira ni.
+
+- **Lebdeče obcestje**: šopi, kamni in zaplate tik čez rob so stali na splošnem, ravnem profilu bankine, ki se na tej progi do 3,3 m čez ograjo že spusti po steni. Zdaj stojijo na bankini, kot je res narisana (`rob` v `js/world-killar.js`, `gP` v `js/world-chase-bt50.js` in `js/world-chase-bt81.js`; druge proge brez te možnosti ostanejo enake). Meritev do 3,3 m za ograjo (3736 predmetov, enako prej in potem): več kot 1 m nad tlemi prej 21, zdaj 0; več kot 0,3 m prej 32, zdaj 9. Na pogled je razlika majhna. Slika (levo prej, desno zdaj; 506 in 1276 m): `docs/slike/killar/faza3-obcestje-pred-po.webp`.
+- **Stopnice v dolini** (2100–2600 m, levo zgoraj): grebeni na robu okvira višinskega modela so se na zadnjih 260 m v celoti prelili v nebo in bili videti kot zamegljene stopnice. Na 260–90 m od roba se zdaj prelijejo največ do polovice, na zadnjih 90 m pa do konca (`rob` v `LAND.killar`, `js/world-dolina-bt.js`). Stopnice so ožje, niso pa povsem odpravljene: za to bi bil potreben večji okvir višin. Slika (2100 in 2250 m): `docs/slike/killar/faza3-dolina-pred-po.webp`.
+- **Preverjeno, brez napake**: stebrički stojijo na narisanem robu, predmetov na vozišču ni, zadnji del (3500 m do cilja) je brez vidnih napak. Od 1334 skal ena lebdi 0,31 m (2519 m, 27 m od ograje; ni popravljeno).
+
+Vprašanja za uporabnika (slika: `docs/slike/killar/faza3-dez-noc.webp`; zgoraj dež 2450 m nazaj in 3000 m, spodaj noč 2150 in 200 m):
+
+1. **Dež: bel rob bližnjega pobočja in dreves pred temnejšo dolino.** Megla je v dežju polna pri ~164 m (suho 231 m), dolina za njo pa dobi največ 40 % meglice. Poskus z 90 % meglice na dolini je skoraj enak, zato to ni rešitev. A pusti (priporočeno); B v dežju za Killar redkejša bližnja megla (polna dlje od ceste; spremeni vidljivost, ne vožnje; še ni preizkušeno). **Odgovor uporabnika 24. 12.: B.** Megla v polnem dežju sega od 80 do 328 m (prej 40–164 m): `near` 1,64 in `far` 1,6 v `LOOK.killar`, `js/world-dez.js`; samo Killar in samo dež, suho in vožnja nespremenjena. Daljni rez kamere je sledil suhi megli (~245 m) in bi v redkejši megli odrezal pobočja pri približno dveh tretjinah meglice; v dežju zdaj sega do konca dežne megle (+40 m, isti `js/world-dez.js`, samo proge z redkejšo dežno meglo, torej Killar). Meritev v dežju (nizka raven, avto stoji, vsakih 100 m, 45 mest): klici risanja povprečno 125, največ 177 (0 m; prej 118 in 165); oglišča povprečno 325 tisoč, največ 483 tisoč (4300 m; prej 305 in 448 tisoč); pod mejama 300 in 900 tisoč. Slike prej/potem pogledane na 11 mestih (200–4200 m, vsakih 400 m, kamera za avtom): drevesa in pobočje pod cesto so zdaj temni in razločni namesto belih, praznin na robu sveta ali doline ni; na 3400 m je levo ob cesti viden svetlejši del bližnjega pobočja z ostrim robom (bil je že prej, zdaj je bolj razločen). Dež ponoči in vožnja med mesti nista pogledana.
+2. **Noč: snop žarometov ponekod skoraj ves izgine v cesto** (2150, 2350 m) ali ga odreže rob vozišča (200 m). Vzrok ni dokazan (morda nagib avta na posnetku, ki je postavljen, ne odpeljan). A pusti; B posebna naloga za žaromete, ker je koda skupna vsem progam.

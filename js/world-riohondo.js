@@ -67,7 +67,14 @@
       let h = sp === 0 ? 6 + r2 * 4.5 : sp === 1 ? 9 + r2 * 6 : 1.5 + r2 * 1.8; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 1.25 + r3 * 0.3 : sp === 1 ? 0.65 + r3 * 0.2 : 1.3 + r3 * 0.4)];
     },
+    skip: (x, z) => rhOnWay(x, z),   // (after the draws: every other tree stays where it was)
   };
+  // on a service road (its lines as drawn: rhExtra) or less than 1.5 m past its edge: rhWays keeps the trees off in circles 8 m apart,
+  // and between two of them a trunk could stand on the road (two did, at 2115 and 2860 m, until 24. 12. 2026)
+  let rhWayL = [];
+  const rhOnWay = (x, z) => rhWayL.some((p) => { for (let q = 0; q + 1 < p.length; q++) {
+    const [xa, za] = p[q], ex = p[q + 1][0] - xa, ez = p[q + 1][1] - za, dx = x - xa, dz = z - za; if (dx * dx + dz * dz > 400) continue;
+    const t = Math.max(0, Math.min(1, (dx * ex + dz * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(dx - ex * t, dz - ez * t) < 4) return true; } return false; });
 
   // the lines of the service roads (def.sk.svc) every 4 m, HW half their width: OSM's, but where the game's run-off (wider than the real
   // one) reaches them moved out past its barrier, the near edge RH_WAY_OFF m beyond it (the lap's verge ends 3.2 m out), swinging out and
@@ -101,11 +108,19 @@
     const rb = new RB(true);
     for (const pts of ways) {
       let prev = -1, along = 0;
+      const rows = pts.map(([x, z], q) => {
+        const a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+        const nx = -dz / dl, nz = dx / dl; return [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+      });
+      // where the ground rises between its corners (an edge of the terrain's cells under it) both ends of that piece up as much as it takes
+      // for the grass to stay 3 cm under it (up to 0.21 m of it showed through the road by the grandstands)
+      for (let q = 0; q + 1 < rows.length; q++) { const [A, B] = rows[q], [C, D] = rows[q + 1]; let up = 0;
+        for (let u = 0; u <= 8; u++) for (let v = 0; v <= 8; v++) { const f = u / 8, g = v / 8, at = (j) => f + g <= 1 ? A[j] + (B[j] - A[j]) * f + (C[j] - A[j]) * g : D[j] + (C[j] - D[j]) * (1 - f) + (B[j] - D[j]) * (1 - g);
+          up = Math.max(up, nrGround(at(0), at(2)) + 0.03 - at(1)); }
+        if (up > 0) for (const e of [A, B, C, D]) e[1] += up; }
       for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+        const [x, z] = pts[q], row = rows[q], nn = nrNear(x, z);
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z);
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
@@ -163,7 +178,7 @@
   // LK.extra: the service roads, the lake, the horizon; before the crowds and the trees, which keep clear of them
   function rhExtra(o) {
     const { root, out, tex } = o, sk = API.T.def.sk || {}, st = { road: 0, lake: 0, far: 0 };
-    const ways = rhWayPts(sk.svc || [], 2.5);
+    const ways = rhWayL = rhWayPts(sk.svc || [], 2.5);
     out.lifeAvoid = rhLifeAvoid(ways);
     rhWays(o, ways, 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'riohondo service roads', st);
     rhLake(o, st);
@@ -186,11 +201,11 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     riohondo: { ban: RH_BAN, at: RH_AT, nums: 14, numC: ['#5b97cf', '#fff', '#fff'], shirts: RH_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.04, 0.9], gravel: false, noVid: true,
       pitBox: [-140, 150, -1], mow: 0.4,   // (the pit garages on the left of the main straight; faint mowing stripes; no farms by the circuit)
-      woods: RH_WOODS, extra: rhExtra, lane: true, fl: { ar: AR }, ck: 2, tableEnkrat: true, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, roEnd: 14,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; roEnd: the run-offs' ends slant into the grass over so many metres and close up to the track at a kerb's end, js/world-rbring.js)
+      woods: RH_WOODS, extra: rhExtra, lane: true, fl: { ar: AR }, ck: 2, tableEnkrat: true, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, roEnd: 14, gbSoft: 28,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; roEnd: the run-offs' ends slant into the grass over so many metres and close up to the track at a kerb's end, js/world-rbring.js)
       flags: { stand: [{ ar: 0.8, tm: 0.2 }, { ar: 0.7, tm: 0.15, rb: 0.15 }], ga: { ar: 0.8, tm: 0.2 }, camp: { ar: 0.85, tm: 0.15 }, pole: 'ar', podium: 'ar' },
       vid: [], poles: [-200, 160, 1], runoff: ['RÍO HONDO', 'ARGENTINA', 'SANTIAGO'], straight: [-210, 170, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.55, 0.32, 0.24], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.62, 0.64], barnEnd: [0.52, 0.42, 0.32] },
-      tvSkip: [1, 5, 7, 9, 11], recov: [0, 4, 12], photo: [0, 2, 4, 6, 10, 12], jets: [AR[0], [0.97, 0.97, 0.97], AR[0]],   // (TV towers at the big corners, not at the kinks and the second parts of the long rights)
+      tvSkip: [1, 5, 7, 9, 11], recov: [0, 4, 12], tvAt: { 12: [30, 20] }, postMv: { 200: [0, 8.5] }, photo: [0, 2, 4, 6, 10, 12], jets: [AR[0], [0.97, 0.97, 0.97], AR[0]],   // (TV towers at the big corners, not at the kinks and the second parts of the long rights; tvAt, postMv: the recovery truck after Turn 13 and the marshals' hut at 200 m off the real pit lane's asphalt, js/world-realizem15-riohondo.js's: until 24. 12. 2026 they stood on it)
       colMod: (P) => {   // the plain in the autumn: the circuit's lawns by the track still green; the grass of the plain straw-green, paler and browner in patches; the monte's floor dark and dusty; the fields a patchwork of stubble, bare earth and green crops; the lake's shore muddy; the car parks dusty grey
         const LY = ((API.T.def.sk || {}).lake || {}).y;
         return (x, z, c, dd) => {

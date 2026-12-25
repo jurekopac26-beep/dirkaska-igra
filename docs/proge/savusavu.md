@@ -8,7 +8,7 @@ Zahodni konec obalne ceste vzhodno od Savusavuja na južni obali otoka Vanua Lev
 - **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 1:28, srebrna 1:32, bronasta 1:38, v dežju 1:48 / 1:53 / 2:01, pozimi 1:42 / 1:47 / 1:54, v snegu 2:06 / 2:12 / 2:21; zlato je čas relijskega avta na avtopilotu).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti v obe smeri: predvsem avtomobili in poltovornjaki, kombiji in odprti avtobusi med vasmi, tovornjaki, malo motorjev; ob cesti redki kolesarji.
 - **Policija**: beg pred policijo do Savusavuja. Patrulje imajo ob bokih generičen napis POLICE (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Do Savusavuja v …«.
-- **Imena pod uro**: 15 krajev (Planota pri letališču, Mlaka ob cesti, Naselje na planoti, Gozd na pobočju, Ovinki v gozdu, Sleme · 82 m, Spust k zalivu, Nad zalivom Savusavu, Mangrove pri otoku Nawi, Savusavu, Ovinek v mestu, Glavna cesta, Ribniki ob cesti, Potok pod cesto, Obala zaliva), vsak s stavki komentatorja; komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu. Novi trije (9. 12. 2026) po OpenStreetMap in sredinski črti: Ovinki v gozdu (1380 m, štirje ovinki s polmerom 34–43 m med 1325 in 1490 m), Ovinek v mestu (2630 m, desni ovinek s polmerom ~24 m, 53°), Potok pod cesto (3116 m, potok iz OSM 4 m od sredine ceste). Postajališča (740 m) okolica ne riše, zato ni med imeni. Nova dva (9. 12. 2026, po OSM, ki ga okolica tudi riše): Naselje na planoti (680 m, `landuse=residential` čez cesto od ~600 do ~760 m, 26 hiš do 60 m od ceste na obeh straneh med 578 in 817 m) in Ribniki ob cesti (2880 m, dva ribnika `natural=water` 45 m in 29 m levo od ceste pri 2860 in 2946 m). »Glavna cesta« je prestavljena z 2900 na 2720 m, kjer so hiše na obeh straneh (OSM: od 2640 do 2765 m; med 2765 in 3139 m ob cesti ni hiš). Cerkev (`amenity=place_of_worship`, 19 m od ceste pri 2700 m) in nogometno igrišče (10 m pri 1378 m) nista med imeni, ker ju okolica riše kot navadno stavbo oziroma travo (stavbe so v #1492).
+- **Imena pod uro**: 15 krajev (Planota pri letališču, Mlaka ob cesti, Naselje na planoti, Gozd na pobočju, Ovinki v gozdu, Sleme · 82 m, Spust k zalivu, Nad zalivom Savusavu, Mangrove pri otoku Nawi, Savusavu, Ovinek v mestu, Glavna cesta, Ribniki ob cesti, Potok pod cesto, Obala zaliva), vsak s stavki komentatorja; komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu. Novi trije (9. 12. 2026) po OpenStreetMap in sredinski črti: Ovinki v gozdu (1380 m, štirje ovinki s polmerom 34–43 m med 1325 in 1490 m), Ovinek v mestu (2630 m, desni ovinek s polmerom ~24 m, 53°), Potok pod cesto (3116 m, potok iz OSM 4 m od sredine ceste). Postajališče (740 m, OpenStreetMap, vozlišče 13908734237) okolica riše (`js/world-realizem15-savusavu.js`), med imeni ga ni. Nova dva (9. 12. 2026, po OSM, ki ga okolica tudi riše): Naselje na planoti (680 m, `landuse=residential` čez cesto od ~600 do ~760 m, 26 hiš do 60 m od ceste na obeh straneh med 578 in 817 m) in Ribniki ob cesti (2880 m, dva ribnika `natural=water` 45 m in 29 m levo od ceste pri 2860 in 2946 m). »Glavna cesta« je prestavljena z 2900 na 2720 m, kjer so hiše na obeh straneh (OSM: od 2640 do 2765 m; med 2765 in 3139 m ob cesti ni hiš). Cerkev (`amenity=place_of_worship`, 19 m od ceste pri 2700 m) in nogometno igrišče (10 m pri 1378 m) nista med imeni, ker ju okolica riše kot navadno stavbo oziroma travo (stavbe so v #1492).
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (zglajena). OpenStreetMap nima podatka o širini ceste (oznake ceste: »Viri stavb in oznake ceste«); v igri je cesta široka 10 m, da je prostora za tekmece. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, gor in dol, kot gre cesta, glajenje, največ 12 %).
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.savusavu`, tropski kot Hải Vân):
@@ -33,10 +33,11 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/tracks/savusavu.js`, `World.cesta.stranske`, `tools/cesta/izvoz.py`, `docs/realizem/paket-e.md`; potek, razred in površina iz OpenStreetMap):
 
-- **Kateri**: 13 priključkov med startom in ciljem (6 na levi, 7 na desni), vsak trak do 64 m od roba asfalta po poteku s karte (enosmerni krak pri 2592 m se po 38 m konča na glavni ulici). Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
-- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, enosmerni krak trikotnika pri 2592 m 8,9 m, glavna ulica pri 2639 m 8,5 m. OpenStreetMap tu nima širin.
+- **Kateri**: 15 priključkov med startom in ciljem (8 na levi, 7 na desni), vsak trak do 64 m od roba asfalta po poteku s karte (enosmerni krak pri 2592 m se po 38 m konča na glavni ulici). Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
+- **Izjema tik po štartu** (odločitev uporabnika 24. 12. 2026, samo za to progo): izvoz na odprtih cestah v prvih 150 m po štartu ne dovoli križišč, tu pa sta dodani ulici na levi: makadamska pri ~47 m (pot 42164592; kmalu zavije nazaj ob štartno ravnino) in asfaltna pri ~130 m (pot 401685120). V `tools/cesta/izvoz.py` je zato za Savusavu meja 40 m.
+- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, makadamska terciarna cesta pri 47 m 9,6 m, enosmerni krak trikotnika pri 2592 m 8,9 m, glavna ulica pri 2639 m 8,5 m. OpenStreetMap tu nima širin.
 - **Ob ustju**: ograja in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla.
-- **Površina**: 4 ulice so asfaltne (190 in 525 m levo, 1618 m desno, 2610 m levo), s črtami in oznakami na ustju; 8 cest je svetel makadam brez črt (`surface=unpaved` s karte ali dovoz).
+- **Površina**: 5 ulic je asfaltnih (130, 190 in 525 m levo, 1618 m desno, 2610 m levo), s črtami in oznakami na ustju; 9 cest je svetel makadam brez črt (`surface=unpaved` s karte ali dovoz).
 - **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni. Noben trak ne seka hiše (najbližja 0,3 m od roba traku; `tests/savusavu.test.js`).
 - **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (14 poti iz OSM, prej v ločeni datoteki obcestja) ni več.
 - **Zmogljivost** (21. 12. 2026, telefon): 179 klicev risanja na sliko (največ 215) in 525 tisoč oglišč (največ 639 tisoč); prej po `tests/golden/perf.json` 184 (218) in 529 tisoč (640 tisoč).
@@ -109,7 +110,7 @@ Vprašanje za uporabnika, `savusavu-obala`, **odločeno 23. 12. 2026: B** (slika
 - **A**: ostane, kot je. Morje je na večini mest 20–85 m bliže cesti kot na karti, vožnja in teren sta ista.
 - **B**: obala po OpenStreetMap. Treba je spremeniti teren (`dem`) levo od ceste, zato tudi golden; mangrove (`SHORE`) je treba nato znova preveriti.
 
-Ni potrjeno, zato nespremenjeno: svetel pas v senci hiše pri 500 m levo (vzrok ni ugotovljen).
+Svetel pas v senci hiše pri 500 m levo: vzrok najden in popravljen v tretji fazi (spodaj).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py savusavu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
@@ -123,3 +124,17 @@ Obala levo od ceste med 2670 in 3330 m je zdaj po OpenStreetMap (`natural=coastl
 - **Obremenitev** (telefon, šest vzorcev, pred → po): klici največ 219 → 218, oglišča največ 635,5k → 613,0k.
 - **Slike pred/po:** [2700 m](../slike/popis-2312/savusavu-obala-2700m-pred-po.webp), [3270 m](../slike/popis-2312/savusavu-obala-3270m-pred-po.webp).
 - **Golden**: posnetki vožnje se ujemajo; prstni odtis sveta (`world.test.mjs`) se ne (z referenco se ni ujemal že pred to spremembo), posodobi ga `golden.yml`.
+
+### Tretja faza 24. 12. 2026
+
+Cela proga prevožena s kamero za avtom: naprej posnetek na 50 m, nazaj na devetih mestih, v dežju in ponoči na petih. Spremenjen je samo videz; potek, višine, širina, trki in teren so isti.
+
+- **Svetel pas v senci hiš** (500, 650, 850, 2100, 2350 in 2550 m levo): napušč strehe (0,4 m) je bil brez spodnje strani, senčna karta pa riše samo hrbtne strani ploskev, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.savusavu`, `js/world-prelaz.js`; stikalo samo za to progo). Na čelih sega streha samo 8 cm čez steno (prej 40 cm): pod širšim kapom je nizka luna čelno steno pri 2330 m povsem zasenčila, tudi v žarometih. Pasu ni več na nobenem od šestih mest.
+- **Sence palm**: listi so bili iz enega sloja in iz istega vzroka brez sence. Zdaj imajo spodnjo stran (`under` v `js/world-savusavu.js`), krošnje mečejo senco.
+- **Slike pred/po:** [500 m](../slike/savusavu/faza3-senca-500m-pred-po.webp), [850 m](../slike/savusavu/faza3-senca-850m-pred-po.webp).
+- **Stavbe**: vseh 227 stavb iz OpenStreetMap do 60 m od ceste je v progi; mediana odmika središča 0,2 m, nobena nad 3 m, površina nobene ne odstopa za več kot 25 %.
+- **Priključki**: vseh 15 se ujema z OpenStreetMap. Dveh ulic ni: 653 m levo in 810 m desno sta izpuščeni namenoma (kot 22–23° ob črti ograje).
+- **Obremenitev** (`PERF_ONLY=savusavu`): povprečno 165 klicev in 566 tisoč oglišč na sliko, največ 192 in 647 tisoč.
+- **Ni preverjeno**: teren znova proti Copernicus DEM; fotografije z istih mest (Wikimedia Commons in Mapillary nedosegljiva).
+
+Odločeno 24. 12. 2026 (uporabnik, `savusavu-prikljucka-start`): **B**, obe ulici na levi tik po štartu, 47 in 130 m, sta dodani s količki. Samo videz, vožnja je enaka.

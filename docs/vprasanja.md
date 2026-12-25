@@ -512,7 +512,7 @@ Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `d
 
 **Odgovorjeno 23. 12. 2026: C, polno**; vklopljeno v veji `dodelava/ujarras-odgovori-2312` (na novi višini ceste največ 179 klicev in 510 tisoč oglišč, `tests/browser/perf.test.mjs`).
 
-Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli.
+Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli. **Odgovorjeno (`ujarras-vozilo`, zapisano 24. 12. 2026): B, z modro lučjo na strehi, brez oznak in napisov**; na veji `proge/ujarras-faza-3-2412`.
 
 ## Preklic
 
@@ -759,3 +759,4 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 
 1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.
    **Odločeno 23. 12.: B.** Izvedeno na veji `dodelava/ella-odgovori-2312`: 10 hiš na betonskih stebrih, druge na strmini imajo zidan podstavek do tal.
+2. **Nizki deli teh desetih hiš** (`ella-nizki-stebri`): **odločeno 23. 12.: B**, deli do 5 m dobijo zidan podstavek, višji ostanejo na stebrih; slika `docs/slike/dodelava/ella-nizki-stebri-pred-po.webp`.

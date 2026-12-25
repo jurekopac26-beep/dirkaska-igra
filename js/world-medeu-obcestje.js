@@ -367,6 +367,7 @@
   // a mapped way (not the pavement along the road) runs within m metres of the point: no post or rail there (world-medeu-resnica.js)
   const onWay = (x, z, m) => PATHS.some((pa) => { if (pa.walk || pa.kind > 3) return false; const Q = pa.P, r = pa.W / 2 + m;
     for (let j = 0; j < Q.length; j++) if (Math.abs(Q[j][0] - x) < r + 0.7 && Math.abs(Q[j][1] - z) < r + 0.7 && Math.hypot(Q[j][0] - x, Q[j][1] - z) < r + 0.1) return true; return false; });
+  LK.medeuOffWays = clearOfWays;   // (no mapped way, of any kind, within m metres of the point: the wood's plants, js/world-medeu.js)
   LK.medeuDrape = drape; LK.medeuOnWay = onWay; LK.medeuRowN = (rows) => rowN(rows);
 
   // where the road has its rails (world-prelaz.js's own rule, as there: the corners from sev 2 on, the drops beside the road; not at the start's

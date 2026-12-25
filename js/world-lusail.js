@@ -273,11 +273,10 @@
     st.buildings++;
   }
 
-  // the buildings OSM draws as no rectangle (def.sk.bldo: [height, n, x, z, ...]: an L, wings round a court) by their own outline: its walls
+  // the buildings OSM draws as no rectangle (B, def.sk.bldo and, further out, bldof: [height, n, x, z, ...]: an L, wings round a court) by their own outline: its walls
   // straight up from the lowest ground under it, a flat roof over it (the outline cut into triangles), bands of windows on the walls long
   // enough for them (the taller ones), as the boxes'; the ground kept clear along its walls
-  function luOutlines({ scen, exclPush, CR }, st, fac, R, WALL, ROOF, GLASS) {
-    const B = (API.T.def.sk || {}).bldo || [];
+  function luOutlines({ scen, exclPush, CR }, st, fac, R, WALL, ROOF, GLASS, B) {
     for (let k = 0; k < B.length;) {
       const h = B[k], n = B[k + 1], P = []; for (let q = 0; q < n; q++) P.push([B[k + 2 + q * 2], B[k + 3 + q * 2]]); k += 2 + n * 2;
       let y = 1e9, cx = 0, cz = 0, ar = 0;
@@ -341,8 +340,8 @@
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
     luRoads(o, st);
     luPaddock(o, st, fac);
-    const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
-    for (let k = 0; k < b6.length; k += 6) {
+    const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
+    const boxes = (b6, R, far) => { for (let k = 0; k < b6.length; k += 6) {   // (far: the ground kept clear along the box, not in a circle round it)
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)];
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 3)], ROOF[Math.floor(R() * 2)], true);
@@ -350,10 +349,16 @@
         luBand(fac, x - s * sg * (W / 2 + 0.03), z + c * sg * (W / 2 + 0.03), c, s, L / 2 - 2.5, y + 0.9, y + h - 1, x, z, gl);
         if (W >= 14) luBand(fac, x + c * sg * (L / 2 + 0.03), z + s * sg * (L / 2 + 0.03), -s, c, W / 2 - 2.5, y + 0.9, y + h - 1, x, z, gl);
       }
-      exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
-    }
-    luOutlines(o, st, fac, R, WALL, ROOF, GLASS);
+      st.buildings++;
+      if (!far) { exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); continue; }
+      const m = Math.max(1, Math.ceil(L / W)), l = L / m, r = Math.hypot(l, W) / 2 + 1;
+      for (let q = 0; q < m; q++) { const t = (q + 0.5) * l - L / 2; exclPush(x + c * t, z + s * t, r); CR.avoid(x + c * t, z + s * t, r); }
+    } };
+    boxes(sk.bld || [], R);
+    luOutlines(o, st, fac, R, WALL, ROOF, GLASS, sk.bldo || []);
     luCanopies(o, st);
+    const RF = rng(9323);   // (the buildings 60-140 m out: their colours on their own numbers, the others' as they were)
+    boxes(sk.bldf || [], RF, true); luOutlines(o, st, fac, RF, WALL, ROOF, GLASS, sk.bldof || []);
     if (!fac.empty) { const m = new THREE.Mesh(fac.geometry(), new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true })); m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail glass fronts'; root.add(m); }
     luLoneTrees(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, luFarCol); st.far = 1; }   // (World.update: no car, back where it was built)

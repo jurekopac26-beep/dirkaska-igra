@@ -41,7 +41,7 @@ const World = (function () {
   // the people beside the road on the real tracks (the user's decision, 31. 10. 2026): as few as can be, rare groups (CR_KEEP of the 30 m cells
   // along it keep theirs), calm (no jumping, no waving); the marshals, the cameramen and the crews stay, and the grandstands' people; the
   // tracks kept for testing (def.test) as they were
-  const fewFans = () => !!(T && T.def && !T.def.test), CR_KEEP = 0.18, CR_KEEPC = 0.07, CR_KEEPT = { nring: 0.025, ujarras: 0.042, cusco: 0.07, koli: 0.06, eljem: 0.085, montreal: 0.05, izoard: 0.15 }, crKeep = () => (T && T.def && CR_KEEPT[T.def.id]) || (T && !T.open ? CR_KEEPC : CR_KEEP);   // (CR_KEEPT: a track that wants hardly any, the user's wish 1. 11. 2026, docs/ljudje-predlogi.md: »Nürburg je lahko skoraj brez gledalcev«; CR_KEEPC: a circuit's, 3. 11. 2026: »na dirkališčih naj bo čim manj ljudi okoli proge, tam naj bo več zaposlenih«; harju … izoard: 22. 11. 2026 izstopale s 60–380 gledalci/km, CLAUDE.md »gledalcev čim manj«, najprej 20–40/km; odločitev 26. 11. 2026 (kartica grafika-1014-gledalci-25-11, možnost 2): preveč prazno, približno dvakrat več, 40–80/km; ujarras 26/km (odgovor na kartico gledalci-ujarras-1014, 26. 11. 2026: ne 85; vmesne stopnje ni, ena skupina šteje 64 ljudi); zaposleni ostanejo)
+  const fewFans = () => !!(T && T.def && !T.def.test), CR_KEEP = 0.18, CR_KEEPC = 0.07, CR_KEEPT = { balea: 0.065, nring: 0.025, ujarras: 0.042, cusco: 0.07, koli: 0.06, eljem: 0.085, montreal: 0.05, izoard: 0.15 }, crKeep = () => (T && T.def && CR_KEEPT[T.def.id]) || (T && !T.open ? CR_KEEPC : CR_KEEP);   // (CR_KEEPT: a track that wants hardly any, the user's wish 1. 11. 2026, docs/ljudje-predlogi.md: »Nürburg je lahko skoraj brez gledalcev«; CR_KEEPC: a circuit's, 3. 11. 2026: »na dirkališčih naj bo čim manj ljudi okoli proge, tam naj bo več zaposlenih«; harju … izoard: 22. 11. 2026 izstopale s 60–380 gledalci/km, CLAUDE.md »gledalcev čim manj«, najprej 20–40/km; odločitev 26. 11. 2026 (kartica grafika-1014-gledalci-25-11, možnost 2): preveč prazno, približno dvakrat več, 40–80/km; ujarras 26/km (odgovor na kartico gledalci-ujarras-1014, 26. 11. 2026: ne 85; vmesne stopnje ni, ena skupina šteje 64 ljudi); zaposleni ostanejo)
   function parkOn(fn, gH, L, g, x, y, z, rot, ...rest) {
     const c = Math.cos(rot), s = Math.sin(rot), y0 = gH(x, z);
     for (const [a, b] of [[L / 2, 1], [L / 2, -1], [-L / 2, 1], [-L / 2, -1]]) if (Math.abs(gH(x + c * a - s * b, z + s * a + c * b) - y0) > 0.35) return false;
@@ -1301,7 +1301,7 @@ const World = (function () {
       if ((B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]) < 0) [A, B, C, D] = [B, A, D, C];
       const r0 = g.row([A, B], [col, col], uv ? [U(A), U(B)] : undefined), r1 = g.row([D, C], [col, col], uv ? [U(D), U(C)] : undefined); g.link(r0, r1, 0, 1); };
     const strip = (g, d0, d1, a0, b0, a1, b1, y, col, uv) => quad(g, pt(d0, a0, y), pt(d0, b0, y), pt(d1, b1, y), pt(d1, a1, y), col, uv);
-    const uA = (d, inn) => (inn ? sstep(J.a, J.a + J.ta, d) : sstep(J.b, J.b - J.tb, d)), lo = w - 0.35, yA = 0.05, yL = 0.062;   // (lo: over the circuit's own edge line, here the broken one or the gore's solid one)
+    const uA = (d, inn) => (T.def.pitEdge ? Math.max(0, (T.pitEdge(d) - w - 0.1) / 7) : inn ? sstep(J.a, J.a + J.ta, d) : sstep(J.b, J.b - J.tb, d)), lo = w - 0.35, yA = 0.05, yL = 0.062;   // (lo: over the circuit's own edge line, here the broken one or the gore's solid one)
     for (const [d0, d1, P0, inn] of [[J.a, J.ga, P[1], true], [J.gb, J.b, P[2], false]]) {
       const cut = []; for (let d = d0; ; ) { cut.push(d); if (d >= d1) break; let n = Math.min(d1, d + (d < J.a + J.ta || d >= J.b - J.tb ? 1 : 2)); if (d < P0 && n > P0) n = P0; d = n; }   // (1 m steps in the tapers, 2 m along the rest; one ends where the pit lane starts / ends)
       for (let k = 0; k + 1 < cut.length; k++) {
@@ -5309,7 +5309,7 @@ const World = (function () {
   const SYNC = [];
   const API = {
     isGen, extThen, drain,
-    Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
+    Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp, cullAdd,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable, pcPaint,
     gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,

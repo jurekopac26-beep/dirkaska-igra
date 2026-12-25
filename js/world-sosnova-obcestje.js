@@ -114,8 +114,8 @@
     return true; };
 
   function lay(o) {
-    const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
-    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, sheetA: 0, sheetIn: 0, walls: 0, wallH: 0, meshes: 0 };
+    const { root, scen, exclPush, CR, tex, vergeAt } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
+    const st = { recut: 0, ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, sheetA: 0, sheetIn: 0, walls: 0, wallH: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // what is laid on the ground goes into a mesh per 120 m square, so three.js leaves out of the frame what is out of view
@@ -223,8 +223,14 @@
     // the track from the road's edge, SU m over the verge the builder lays there (js/world-rbring.js: rbVerge's profile, and over its sand at
     // 0.028); farther out in 4 m cells on the ground, near a barrier in 1 m ones (the two overlap a little there: the same height, colour and
     // picture, so no seam). Every piece cut to the outline
-    const T = A.T, SU = 0.035, LC = [0.88, 0.88, 0.9], KC = [0.62, 0.64, 0.7], KW = [1.75, 1.75, 1.72];
-    const clipQ = (Q, K) => {   // Sutherland-Hodgman against the convex four-cornered K
+    const T = A.T, SU = 0.055, LC = [0.88, 0.88, 0.9], KC = [0.62, 0.64, 0.7], KW = [1.75, 1.75, 1.72];
+    // the kerbs as js/world-rbring.js draws them (inside of every bend, outside in the tighter ones): the asphalt starts at their outer edge,
+    // it does not cover them (Core's surface there is the kerb)
+    const kerb = [new Uint8Array(T.N), new Uint8Array(T.N)];
+    if (T.kerbLR || T.curbS) for (const h of [0, 1]) kerb[h].set((T.kerbLR || T.curbS)[h]);
+    else for (let i = 0; i < T.N; i++) if (T.curb[i]) for (const h of [0, 1]) if ((h ? 1 : -1) * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70) kerb[h][i] = 1;
+    A.pitKerbs(kerb);
+    const clipQ = (Q, K, least = 0.005) => {   // Sutherland-Hodgman against the convex four-cornered K
       const s = area(K) > 0 ? 1 : -1; let P = Q;
       for (let e = 0; e < K.length; e += 2) {
         const ax = K[e], az = K[e + 1], f = (e + 2) % K.length, ex = K[f] - ax, ez = K[f + 1] - az, R = [], n = P.length / 2;
@@ -237,59 +243,70 @@
         }
         if (R.length < 6) return null; P = R;
       }
-      return Math.abs(area(P)) < 0.005 ? null : P;
+      return Math.abs(area(P)) < least ? null : P;
     };
+    // a cut of an outline with bays can leave a piece whose edge runs there and back between its parts: its triangles then reach over the
+    // grass in between (saw teeth along the edge). Where they cover more than the piece, the outline's own triangles are cut one by one
+    const triOf = (P) => THREE.ShapeUtils.triangulateShape(Array.from({ length: P.length / 2 }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), []);
+    const cover = (P, tri) => { let a = 0; for (const t of tri) a += Math.abs(area(t.flatMap(k => [P[2 * k], P[2 * k + 1]]))); return a; };
+    const parts = new Map(), partsOf = (Q) => { let t = parts.get(Q); if (!t) parts.set(Q, t = triOf(Q).map(f => f.flatMap(k => [Q[2 * k], Q[2 * k + 1]]))); return t; };
+    const cuts = (Q, P, cut) => { if (P.length < 8 || Math.abs(cover(P, triOf(P)) - Math.abs(area(P))) < 0.002) return [P]; st.recut++; return partsOf(Q).map(cut).filter(Boolean); };
     const piece = (rb, P, hy, col) => {   // a cut piece, triangulated, up-facing (x east, z south)
       const n = P.length / 2, b0 = rb.n;
       for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1]; rb.row([[x, hy(x, z), z]], [tone(col, x, z)], [[x / U, z / U]]); }
-      const tri = n === 3 ? [[0, 1, 2]] : THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), []);
+      const tri = n === 3 ? [[0, 1, 2]] : triOf(P);
       for (const [a, b, c] of tri) {
         const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
         if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);
       }
     };
-    const verge = (o, bar) => { const V = [[T.w, 0], [T.w + 1.2, -0.04], [Math.max(T.w + 1.8, bar - 0.4), -0.1], [bar + 0.8, -0.16], [bar + 3.2, -0.4]];   // (as rbVerge)
-      for (let k = 1; k < V.length; k++) if (o <= V[k][0]) return V[k - 1][1] + (V[k][1] - V[k - 1][1]) * (o - V[k - 1][0]) / (V[k][0] - V[k - 1][0]); return -0.4; };
+    const verge = (i, side, o) => { const b = side > 0 ? T.br[i] : T.bl[i]; return vergeAt(i, side, Math.min(o, b + 3.2)); };   // (the builder's own profile, lifted onto the ground where it rises)
     const outY = (x, z) => {   // past the barriers: over the ground and over the verges that reach 3.2 m past the barriers there, the other leg's too
       let g = nrGround(x, z) + 0.08; const n = nrNear(x, z); if (n.i < 0 || n.dd > 3.4) return g;
       for (let i = 0; i < T.N; i++) {
         const dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > 1300) continue;
         if (Math.abs(dx * T.nz[i] - dz * T.nx[i]) > 1.6) continue;   // (abreast of this sample)
-        const l = dx * T.nx[i] + dz * T.nz[i], b = l > 0 ? T.br[i] : T.bl[i], o = Math.abs(l); if (o < b - 0.4 || o > b + 3.4) continue;
-        g = Math.max(g, T.hy[i] + verge(o, b) + SU);
+        const l = dx * T.nx[i] + dz * T.nz[i], b = l > 0 ? T.br[i] : T.bl[i], o = Math.abs(l); if (o < T.w + T.curbW || o > b + 3.4) continue;
+        g = Math.max(g, T.hy[i] + verge(i, l > 0 ? 1 : -1, o) + SU);
       }
       return g;
     };
     const sheet = (Q, up, col, get, own) => {   // (up: over the ground's asphalt; own: the ground is this sheet's: nothing grows or stands on it)
-      const [x0, z0, x1, z1] = bbox(Q);
+      const [x0, z0, x1, z1] = bbox(Q), laid = new Map(), lk = (x, z) => Math.floor(x / 4) * 1009 + Math.floor(z / 4);   // (laid: the bands' quads by 4 m squares)
       for (const side of [-1, 1]) {
         const bars = side > 0 ? T.br : T.bl, sand = T.gstrip ? T.gstrip[side > 0 ? 1 : 0] : null;
         for (let i = 0; i < T.N; i++) {
           const j = (i + 1) % T.N, far = 1.3 + Math.max(bars[i], bars[j]);
           if (T.px[i] < x0 - far || T.px[i] > x1 + far || T.pz[i] < z0 - far || T.pz[i] > z1 + far) continue;
-          const rows = [i, j].map(k => { const b = bars[k], O = [T.w, T.w + 1.2]; for (let t = 1; t <= 4; t++) O.push(T.w + 1.2 + (b - 0.4 - T.w - 1.2) * t / 4); O.push(b + 0.8, b + 1.3);
-            return O.map(o => { const x = T.px[k] + T.nx[k] * side * o, z = T.pz[k] + T.nz[k] * side * o, h = T.hy[k] + verge(o, b) + SU;
+          const kb = kerb[side > 0 ? 1 : 0][i] && kerb[side > 0 ? 1 : 0][j];
+          const rows = [i, j].map(k => { const b = bars[k], o1 = kb ? T.w + T.curbW + 0.1 : T.w + 1.2, O = [kb ? T.w + T.curbW : T.w, o1]; for (let t = 1; t <= 4; t++) O.push(o1 + (b - 0.4 - o1) * t / 4); O.push(b + 0.8, b + 1.3);
+            return O.map(o => { const x = T.px[k] + T.nx[k] * side * o, z = T.pz[k] + T.nz[k] * side * o, h = T.hy[k] + verge(k, side, o) + SU;
               return { x, z, o, y: up + Math.max(h, o > b - 0.5 ? nrGround(x, z) + 0.09 : -1e9, sand && sand[k] && o < T.w + T.curbW + sand[k] + 0.5 ? T.hy[k] + 0.044 : -1e9) }; }); });
           for (let q = 0; q + 1 < rows[0].length; q++) {
             const a = rows[0][q], b = rows[0][q + 1], c = rows[1][q + 1], d = rows[1][q], K = [a.x, a.z, b.x, b.z, c.x, c.z, d.x, d.z];
             if ((b.x - c.x) * (a.x - d.x) + (b.z - c.z) * (a.z - d.z) <= 0) continue;   // (the inside of a bend, folded over)
             const P = clipQ(Q, K); if (!P) continue;
             const mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2; if (a.o >= bars[i] && near(mx, mz, 0.05)) continue;   // (past this barrier it is another leg's)
+            for (const k of new Set([lk(a.x, a.z), lk(b.x, b.z), lk(c.x, c.z), lk(d.x, d.z), lk(mx, mz)])) { const l = laid.get(k); if (l) l.push(K); else laid.set(k, [K]); }
             const L0 = Math.hypot(b.x - a.x, b.z - a.z), L1 = Math.hypot(c.x - d.x, c.z - d.z);
             const hy = (x, z) => {   // between the four corners: along by the distances from the two rows, across along each
               const e0 = Math.abs((x - a.x) * (b.z - a.z) - (z - a.z) * (b.x - a.x)) / L0, e1 = Math.abs((x - d.x) * (c.z - d.z) - (z - d.z) * (c.x - d.x)) / L1, u = e0 / (e0 + e1 || 1);
               const v0 = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / (L0 * L0))), v1 = Math.max(0, Math.min(1, ((x - d.x) * (c.x - d.x) + (z - d.z) * (c.z - d.z)) / (L1 * L1)));
               return (a.y + (b.y - a.y) * v0) * (1 - u) + (d.y + (c.y - d.y) * v1) * u;
             };
-            piece(get(mx, mz), P, hy, col); if (own) st.sheetIn += Math.abs(area(P));
+            for (const p of cuts(Q, P, t => clipQ(t, K, 0.0005))) piece(get(mx, mz), p, hy, col); if (own) st.sheetIn += Math.abs(area(P));
           }
         }
       }
+      const inK = (K, x, z) => { let p = 0, n = 0; for (let e = 0; e < 8; e += 2) { const f = (e + 2) % 8, v = (K[f] - K[e]) * (z - K[e + 1]) - (K[f + 1] - K[e + 1]) * (x - K[e]); if (v > 1e-6) p = 1; else if (v < -1e-6) n = 1; } return !(p && n); };
+      const road = (x, z) => { for (let i = 0; i < T.N; i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz < 81 && Math.abs(dx * T.nx[i] + dz * T.nz[i]) < T.w + T.curbW + 0.1 && Math.abs(dx * T.nz[i] - dz * T.nx[i]) < T.ds + 0.1) return true; } return false; };
+      const E = [[0.5, 0.5], [0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]];
+      const gap = (x, z) => E.some(([u, v]) => !(laid.get(lk(x + u, z + v)) || []).some(K => inK(K, x + u, z + v))) && !E.some(([u, v]) => road(x + u, z + v));   // (a 1 m cell by a barrier that the bands leave open: where they fold over inside a bend, between two legs)
       const cell = (x, z, c) => {
-        const P = clipQ(Q, [x, z, x + c, z, x + c, z + c, x, z + c]); if (!P) return; const m = c / 2;
+        const K = [x, z, x + c, z, x + c, z + c, x, z + c], P = clipQ(Q, K); if (!P) return; const m = c / 2;
         if (c > 1 && near(x + m, z + m, 0.5 + c)) { for (let q = 0; q < 16; q++) cell(x + (q % 4) * c / 4, z + (q >> 2) * c / 4, c / 4); return; }
-        if (!past(x + m, z + m, 0.5)) return;
-        piece(get(x + m, z + m), P, (X, Z) => outY(X, Z) + up, col);
+        if (!past(x + m, z + m, 0.5) && (c > 1 || !gap(x, z))) return;
+        for (const p of cuts(Q, P, t => clipQ(t, K, 0.0005))) piece(get(x + m, z + m), p, (X, Z) => outY(X, Z) + up, col);
         if (own) { st.sheetA += Math.abs(area(P)); exclPush(x + m, z + m, c * 0.8); CR.avoid(x + m, z + m, c * 0.8); }
       };
       for (let z = Math.floor(z0 / 4) * 4; z < z1; z += 4) for (let x = Math.floor(x0 / 4) * 4; x < x1; x += 4) cell(x, z, 4);
@@ -311,12 +328,10 @@
         const rb = rbAt(cx, cz);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3) { const a = cor(rb, i, j), b = cor(rb, i + 1, j), c = cor(rb, i + 1, j + 1), d = cor(rb, i, j + 1); rb.I.push(a, c, b, a, d, c); }
         else {
-          const n = P.length / 2, b0 = rb.n; if (Math.abs(area(P)) < 0.01) continue;
-          for (let k = 0; k < n; k++) vtx(rb, P[2 * k], P[2 * k + 1]);
-          const tri = THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), []);
-          for (const [a, b, c] of tri) {
-            const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
-            if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);   // (up-facing: x east, z south)
+          if (Math.abs(area(P)) < 0.01) continue;
+          for (const p of cuts(Q, P, t => clip(t, i * C, j * C, (i + 1) * C, (j + 1) * C))) {
+            const n = p.length / 2, b0 = rb.n; for (let k = 0; k < n; k++) vtx(rb, p[2 * k], p[2 * k + 1]);
+            for (const [a, b, c] of triOf(p)) if (area([p[2 * a], p[2 * a + 1], p[2 * b], p[2 * b + 1], p[2 * c], p[2 * c + 1]]) < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);   // (up-facing: x east, z south)
           }
         }
         exclPush(cx, cz, 3); st.parkCells++;

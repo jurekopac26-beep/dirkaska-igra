@@ -11,6 +11,7 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { hillTests } = require('./lib/ograja-hrib.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -140,6 +141,9 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
     !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
+
+// the hills without a rail (def.hillAt): tests/lib/ograja-hrib.js
+hillTests({ C, T, def, opts, check, seeded, DT }, [0, 222]);
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

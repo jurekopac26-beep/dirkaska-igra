@@ -10,6 +10,7 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { hillTests } = require('./lib/ograja-hrib.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -136,6 +137,9 @@ check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 94
     fin.length ? `${fin[0].finishTime.toFixed(0)} s to ${fin[fin.length - 1].finishTime.toFixed(0)} s` : '');
   const ai = r.cars.filter(c => !c.isPlayer); console.log(`     (AI damage over 20 %: ${ai.filter(c => c.dmg > 0.2).length} of ${ai.length}, over 50 %: ${ai.filter(c => c.dmg > 0.5).length}; not checked)`);
 }
+
+// the hills without a rail (def.hillAt): tests/lib/ograja-hrib.js
+hillTests({ C, T, def, opts: (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o), check, seeded, DT }, [174, 132]);
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

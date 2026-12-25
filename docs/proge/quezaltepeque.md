@@ -75,3 +75,13 @@ Tabla 200 m (1.194 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-
 - **Fizika, trasa, ograje nespremenjene** (test proge: isti časi). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč). Golden sveta osveži `golden.yml`: nekaj drobne opreme in gledalcev ob brežini odpade ali se premakne.
 - **Primerjava z OSM do 60 m od osi** (23. 12. 2026): vseh 8 dreves in vse hiše so v podatkih proge (odmik središč do 2,1 m); nič novega za dodati.
 - **Slika** (levo prej, desno zdaj, 1200 m in 1650 m): `docs/slike/quezaltepeque/zaplate-pred-po.webp`.
+
+## Tretja faza: karting in mala tribuna (24. 12. 2026)
+
+Vsa proga pregledana s kamero za avtom na 50 m v obe smeri podnevi, izbrana mesta ponoči v dežju; popravljeno po OSM, samo videz (`js/world-realizem15-quezaltepeque.js`).
+
+- **Karting steza** (w142175509, w1227923930): prej se je risala samo, kjer je bila njena os več kot 7,5 m za ograjo, zato so bile od nje pretrgane krpe (166 m). Zdaj teče zvezno ob progi od 1200 do 1520 m desno in se konča ob ograji (317 m); koti so zaobljeni (rez do 2 m). Ostalo je v igri pod izletnimi conami.
+- **Mala odprta tribuna** med 5. ovinkom in zadnjim lasničnim (w1161786564, 15,8 × 5,7 m) je manjkala; vidna je pri 1125 m (nazaj) in 2325–2350 m. Štiri betonske stopnice po 0,4 m in pogled k 5. ovinku so **predpostavka**: OSM ima samo obris.
+- **Steza čez notranjost 10. ovinka** (w142175514, 83 m; odločitev uporabnika `quezaltepeque-steza` B, 24. 12. 2026): lega po OSM; asfalt in širina 7 m sta **ocena** (OSM nima ne podlage ne širine). Od nje je viden 21 m dolg pas čez travo med ograjama (okoli 2300 m od starta, na drugi strani okoli 1140 m), ostalih ~62 m leži v že asfaltnih izletnih conah in na cesti. Obe ograji ostaneta zaprti, steza ni vozna. Slike (levo prej, desno zdaj; suho, dež, noč): `docs/slike/quezaltepeque/steza-pred-po.webp`.
+- **Obremenitev** (`PERF_ONLY=quezaltepeque node tests/browser/perf.test.mjs`): 207 klicev, 424 tisoč oglišč (meja 300 / 900 tisoč). Trasa, višina in širina ceste, ograje in fizika nespremenjene; nekaj drobnega rastja se umakne stezi. Golden sveta osveži `golden.yml`.
+- **Slike** (levo prej, desno zdaj; 1250 m, 1450 m nazaj, 2350 m): `docs/slike/quezaltepeque/karting-tribuna-pred-po.webp`.

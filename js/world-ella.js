@@ -256,7 +256,7 @@
        the upper verge's edge (bar + 0.42), battered 1 in 20, its foot on a level shelf at the lower leg's height; the terrain kept down to the
        shelf from under the upper verge out to the lower leg's barrier (API.caBank in caH). bk[si][i]: { p: [[offset, height above the road]
        top, foot], o1: where the shelf ends, hl: the lower leg's height } or null. The streams' ravines are carved by the same hook (eBank) ---- */
-    const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
+    const BKC = 24, BKH = new Map(), bt = [{}, {}], bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
         const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - 4 ? n : null; };
@@ -266,13 +266,20 @@
         const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
         const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: Math.max(ob + 0.8, oL + 0.4), hl }; }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;
-      for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];
-        for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
+      // past a wall's end the shelf climbs back to the natural ground over a few metres (bt: the same record, only for eBank; the 5 m grid drew the jump as brown teeth. Not past the walls too high for
+      // the climb to close in five stations: there the ground (and the trees on it) would only drop by the wall's height)
+      for (let i = 0; i < N; i++) if (a[i] && T.hy[i] - a[i].hl < 5.5 * T.ds) for (const st of [-1, 1]) for (let m = 1; m <= 5; m++) { const j = i + st * m; if (j < 1 || j > N - 2 || a[j]) break;
+        const o0 = (side > 0 ? T.br[j] : T.bl[j]) + 0.42, y = T.hy[j]; let oL = -1, hj = 0;
+        for (let o = o0; o < o0 + 26; o += 0.5) { const n = vrNear(T.px[j] + T.nx[j] * side * o, T.pz[j] + T.nz[j] * side * o); if (n.i >= 0 && Math.abs(n.i - j) * T.ds > 40 && n.dd < 0.5) { oL = o; hj = T.hy[n.i]; break; } }
+        const hl = Math.max(a[i].hl, hj) + m * T.ds * 1.1; if (oL < 0 || hl > y - 1) break;
+        if (!bt[si][j] || hl < bt[si][j].hl) bt[si][j] = { p: [[o0]], o1: Math.max(o0 + 0.8, oL + 0.4), hl }; }
+      for (let i = 0; i < N; i++) { const b = a[i] || bt[si][i]; if (!b) continue; const o0 = b.p[0][0];
+        for (const o of [o0 - 6, o0, b.o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
       return a; });
     const eBank = (x, z, h) => {
       const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC));
-      if (Lq) for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
+      if (Lq) for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i] || bt[si][i], dx = x - T.px[i], dz = z - T.pz[i];
         if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
         const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - 6 || o > b.o1) continue;
         if (b.hl - 0.35 < h) h = b.hl - 0.35; }
@@ -342,6 +349,10 @@
       if (gAt(i, side, bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.2, -0.04], [bar + 0.2, -0.04], [bar + 0.42, -0.05], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]];   // (a retaining wall: the verge, its coping flush with it, its face down to the ground)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.3, Math.min(e + sw + 1.2, bar - 1.0)), -0.06), lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(i, side, bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]]; };   // (the verge: worn earth, grass; the ditch)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    // where a wall between two legs ends (the next station has none), its last station is drawn as a plain retaining wall: the coping, the face straight
+    // down to the shelf, the ground. (Its own points all lie at the coping: the strip on to the next station would be a brown wedge from the wall's top to its foot.)
+    const vEnd = [-1, 1].map((side, si) => { const a = {}; for (let i = 0; i < N; i++) if (bk[si][i] && !deck(i, side) && ((i > 0 && !bk[si][i - 1]) || (i < N - 1 && !bk[si][i + 1]))) { const o = bk[si][i].p[0][0];
+      a[i] = [...vp[si][i].slice(0, 4), [o, Math.min(-0.5, gAt(i, side, o) - 0.08)], [o + 1.48, Math.min(-0.42, gAt(i, side, o + 1.48) + 0.03)]]; } return a; });
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske): measured here,
     // drawn with the road's chunks and the scenery below. The model, the barrier's line and the cars know nothing of them
@@ -358,14 +369,18 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.8 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.86) k -= 0.05; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 0.98]; };
       const wht = [0.94, 0.93, 0.88], gc = [0.56, 0.44, 0.36], wallC = [0.42, 0.4, 0.36], copeC = [0.6, 0.58, 0.54], conc = [0.64, 0.63, 0.6];
-      const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i], up = gAt(i, side, bar + 1.9) > 0.35;
+      // the concrete drain on the cut's side: runs of 10 m and more; its colour begins at its own edge (vg: the grass's colour there, for the verge up to it, else the concrete's ran out over the whole verge as a white smear)
+      const upR = [-1, 1].map((side) => { const a = []; for (let i = 0; i < N; i++) a.push(gAt(i, side, (side > 0 ? T.br[i] : T.bl[i]) + 1.9) > 0.35);
+        for (let i = 0; i < N;) { let j = i; while (j < N && a[j] === a[i]) j++; if (a[i] && (j - i) * T.ds < 10) a.fill(false, i, j); i = j; } return a; }), vg = [{}, {}];
+      const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const up = upR[si][i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (deck(i, side)) { const q = (k < 3 ? 0.58 : 0.95) * (0.92 + 0.1 * rpHash(i >> 2, 81 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the deck's weathered top, its edge paler)
           if (bk[si][i] && k >= 2) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
           const wl = vp[si][i][4][1] < -2.6; if (wl && k >= 2 && k <= 4) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
-          if (up && !bk[si][i] && (k === 2 || k === 3)) { const q = (k === 3 ? 0.72 : 0.95) * (0.94 + 0.08 * rpHash(i >> 2, 91 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the concrete drain on the cut's side)
+          if (up && !bk[si][i] && (k === 2 || k === 3)) { if (k === 2) vg[si][i] = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)).slice(); const q = (k === 3 ? 0.72 : 0.95) * (0.94 + 0.08 * rpHash(i >> 2, 91 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the concrete drain on the cut's side)
           if (k === 5) return eGCol(x, z);
           const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw)).slice(); })); } return a; });
+      const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); return c; };   // (a wall's last station: its foot in the ground's colour)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const solid = (s) => hairS.some(h => Math.abs(s - h) < 55), dashOn = (s) => solid(s) || (s % 9) < 3;
       const iL0 = Math.floor(3 / T.ds) + 1;   // (the lines' first station: as the centre line's, i * T.ds > 3)
@@ -382,12 +397,12 @@
             if (!SC) for (const sd of [-1, 1]) { const a = sd * (w - 0.32), b = sd * (w - 0.2); gl.quadUp(Pt(i, Math.min(a, b), 0.034), Pt(i, Math.max(a, b), 0.034), Pt(j, Math.max(a, b), 0.034), Pt(j, Math.min(a, b), 0.034), [wht, wht, wht, wht]); }
           }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
+            const si = side > 0 ? 1 : 0, end = !bk[si][i] !== !bk[si][j], ei = end && vEnd[si][i], ej = end && vEnd[si][j], ci = ei ? cEnd(si, i, ei) : vc[si][i], cj = ej ? cEnd(si, j, ej) : vc[si][j], qi = ei || vp[si][i], qj = ej || vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 5; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 3 && (qi[4][1] < -2.6 || qj[4][1] < -2.6) && !bk[si][i] && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
+              if (k === 3 && (qi[4][1] < -2.6 || qj[4][1] < -2.6 || end) && (end || !bk[si][i]) && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
               else if (k >= 3 && deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the deck's edge and its underside)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else gv.quadUp(a, b, c, d, [ci[k], k === 1 && vg[si][i] || ci[k + 1], k === 1 && vg[si][j] || cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
               const q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
@@ -458,11 +473,11 @@
           }
           done.push({ x: q.x, z: q.z, L: q.L, W: q.W, lo, y }); };
         cut(b, 0); return done; };
-      /* what a house on a slope stands on (the user's choice of 23. 12. 2026): the ten with a plinth over 5 m on concrete columns under a slab,
+      /* what a house on a slope stands on (the user's choice of 23. 12. 2026): the parts over 5 m of ten houses on concrete columns under a slab,
          the ground open beneath; every other one raised over its lowest corner on a masonry plinth down to the ground all round (squared grey
          gneiss in courses, drawn stone by stone within 75 m of the road, where its top is out of the ground); on level ground the low plinth as
          it was. Their look is an estimate: OSM has the outlines alone */
-      const RS = rng(4419), conc = [0.64, 0.63, 0.6], concD = [0.36, 0.35, 0.33], joint = [0.36, 0.34, 0.31], stoneC = [0.52, 0.5, 0.46];
+      const RS = rng(4419), RSL = rng(4421), conc = [0.64, 0.63, 0.6], concD = [0.36, 0.35, 0.33], joint = [0.36, 0.34, 0.31], stoneC = [0.52, 0.5, 0.46];
       const columns = (g, q, ang) => {
         const c = Math.cos(ang), s = Math.sin(ang), nu = Math.max(2, Math.ceil(q.L / 3.4) + 1), nv = Math.max(2, Math.ceil(q.W / 3.4) + 1), hu = q.L / 2 - 0.22, hv = q.W / 2 - 0.22;
         box(g, q.x, q.y - 0.02, q.z, q.L + 0.3, 0.42, q.W + 0.3, ang, conc, conc); box(g, q.x, q.y - 0.32, q.z, q.L - 0.1, 0.3, q.W - 0.1, ang, concD, concD);   // (the slab, the beams under it in its shade)
@@ -470,7 +485,7 @@
           const u = -hu + 2 * hu * a / (nu - 1), v = -hv + 2 * hv * d / (nv - 1), x = q.x + c * u - s * v, z = q.z + s * u + c * v, y = caGround(x, z);
           if (y > q.y - 0.3) continue;   // (the slab lies on the slope there)
           box(g, x, y - 0.8, z, 0.36, q.y - y + 0.6, 0.36, ang, conc, null, true); box(g, x, y - 0.6, z, 0.8, 0.72, 0.8, ang, conc, conc, true); } };   // (a column on its footing)
-      const footing = (g, q, ang, near) => {
+      const footing = (g, q, ang, near, RS) => {
         const up = q.y > q.lo + 0.01, c = Math.cos(ang), s = Math.sin(ang), hu = q.L / 2 + 0.05, hv = q.W / 2 + 0.05; let lo = q.lo - 1.2;
         if (!up) { box(g, q.x, lo, q.z, q.L + 0.1, q.y - lo + 0.4, q.W + 0.1, ang, plinth, plinth, true); return; }
         for (const [ax, az, len] of [[1, 0, hu], [0, 1, hv]]) for (const e of [-1, 1]) for (let k = -4; k <= 4; k++) { const u = ax ? k / 4 * len : e * hu, v = az ? k / 4 * len : e * hv; lo = Math.min(lo, caGround(q.x + c * u - s * v, q.z + s * u + c * v) - 0.4); }   // (in the ground all along its foot)
@@ -494,7 +509,8 @@
         const ov = 0.55, hip = RB() < 0.75 || shrine;
         const tr = terraces(b, H, ov), stilts = tr.some(q => q.y - q.lo > 5);   // (stilts: the user's choice of 23. 12. 2026, ella-hise-strmina B)
         for (const q of tr) {
-          if (stilts && q.y - q.lo > 1.2) columns(g, q, b.ang); else footing(g, q, b.ang, near);   // (under its floor: concrete columns, or the plinth down into the slope)
+          const up = q.y - q.lo;   // (under its floor: concrete columns, or the plinth down into the slope; a low part of a house on columns, up to 5 m, stands on the plinth too: the user's choice of 23. 12. 2026, ella-nizki-stebri B; its stones from their own numbers, the other houses' stay)
+          if (stilts && up > 5) columns(g, q, b.ang); else footing(g, q, b.ang, near, stilts && up > 1.2 ? RSL : RS);
           box(g, q.x, q.y + 0.4, q.z, q.L, H - 0.4, q.W, b.ang, col, dk, true);
           if (fl > 1) for (let f = 1; f < fl; f++) box(g, q.x, q.y + f * 3.0, q.z, q.L + 0.5, 0.22, q.W + 0.5, b.ang, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], null, false);   // (the floors' slabs, a balcony's ledge)
           const rh = Math.min(q.W, 10) * 0.24 + 0.4;
@@ -690,7 +706,7 @@
         }
         if (!drawn) continue;
         if (jA) markEnd(rr, 14); if (jB) markEnd(rr.slice().reverse(), 14);
-        for (let r = 0; r < rr.length; r += 2) { const a = rr[r][0], b = rr[r][nc]; exclPush((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, hw + 1.5); }
+        for (let r = 0; r < rr.length; r += 2) { const a = rr[r][0], b = rr[r][nc]; exclPush((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, hw + 1.5).pot = 1; }
         nLane++;
       }
       // the steps (concrete): a tread every ~0.28 m, each 0.17 m (or a multiple) above the last, its sides down to the ground
@@ -719,7 +735,7 @@
         for (const [ia, ib, iy] of [[r0, r0 + 1, r0 + 1], [r1 + 1, r1, r1 + 1]]) { const a = S[ia], b = S[ib], y = h0 + lv[iy] * 0.17, lo = a.LO - 0.1;   // (the end faces)
           cS.get(a.L[0], a.L[1]).quadO([a.L[0], y, a.L[1]], [a.R[0], y, a.R[1]], [a.R[0], lo, a.R[1]], [a.L[0], lo, a.L[1]], stR, [(b.L[0] + b.R[0]) / 2, y - 0.05, (b.L[1] + b.R[1]) / 2]); }
         const ends = S.map(q => [q.L, q.R]); markEnd(ends, 20); markEnd(ends.slice().reverse(), 20);
-        for (let r = 0; r < S.length; r += 7) { const q = S[r]; exclPush((q.L[0] + q.R[0]) / 2, (q.L[1] + q.R[1]) / 2, hw + 1.2); }
+        for (let r = 0; r < S.length; r += 7) { const q = S[r]; exclPush((q.L[0] + q.R[0]) / 2, (q.L[1] + q.R[1]) / 2, hw + 1.2).pot = 1; }
         nStep++;
       }
       // the footbridge over the stream: its banks ~5 m apart in height, so a flight of concrete steps on piers from the high bank down to the low,
@@ -738,7 +754,7 @@
           const g = cS.get(A[0], A[2]), cIn = [(hi[0] + low[0]) / 2, (A[1] + B[1]) / 2, (hi[1] + low[1]) / 2], cOut = [cIn[0] + vx * sd * 5, cIn[1], cIn[2] + vz * sd * 5];
           g.quadO(A, B, B2, A2, rlC, cIn); g.quadO(A, B, B2, A2, rlC, cOut);
           const n = Math.max(1, Math.round(Lb / 2)); for (let j = 0; j <= n; j++) { const t = Lb * j / n, px = hi[0] + ux * t + ox, pz = hi[1] + uz * t + oz; box(cS.get(px, pz), px, top(t) - 0.05, pz, 0.06, 1.05, 0.06, rot, rlC); } }
-        for (let t = 0; t <= Lb; t += 2) exclPush(hi[0] + ux * t, hi[1] + uz * t, W / 2 + 1.2);
+        for (let t = 0; t <= Lb; t += 2) exclPush(hi[0] + ux * t, hi[1] + uz * t, W / 2 + 1.2).pot = 1;
         nFoot++;
       }
       // the zebra crossing (OSM: highway=crossing on the road past the finish): eight white bars across it, 3 m long
@@ -788,7 +804,10 @@
       }
       out.barKind = (i, side) => (need[side > 0 ? 1 : 0][i] ? 1 : -1);   // (Render: what stands on the barrier line at sample i: 1 the low concrete parapet (a bridge's too), -1 nothing)
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-      const kp = eProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
+      // the knockable posts are part of the driving, so they don't follow the parapets when the terrain changes (24. 12.: the grid moved by half a cell): one stays at sample 1125 right, the one at 1875 left is only a picture
+      if (!mkPosts.some(([i, side]) => i === 1125 && side > 0)) mkPosts.push([1125, 1]);
+      mkPosts.sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+      const kp = eProps(out, mkPosts.filter(([i, side]) => i !== 1875 || side > 0), (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), y0 = Math.min(p[1], caGround(p[0], p[2]) + 0.1) - 0.2;   // (down to the ground: at a dip by the road it hung above it)
         box(g, p[0], y0, p[2], 0.13, p[1] + 1.0 - y0, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.11], null, true);
@@ -827,6 +846,14 @@
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(eTreeGeo(k), tMatT, 96));
     let nTrees = 0, nShrubs = 0;
+    // a broadleaf tree's crown stays off the asphalt: the unit crown (above 0.3 of its height) turned and scaled as the instance, against the
+    // road's own edge; a crown over the edge line hid the bend from the chase camera (3.37 km after the start, 23. 12. 2026)
+    const crownPts = (() => { const a = tk[0].base.attributes.position.array, o = []; for (let k = 0; k < a.length; k += 3) if (a[k + 1] > 0.3) o.push(a[k], a[k + 2]); return o; })();
+    const crownOver = (x, z, yaw, wid, i) => { const c = Math.cos(yaw) * wid, s = Math.sin(yaw) * wid, r = Math.ceil(30 / T.ds), lim = (T.w + 0.3) ** 2;
+      for (let j = Math.max(0, i - r); j <= Math.min(T.N - 1, i + r); j++) { const dx = x - T.px[j], dz = z - T.pz[j]; if (dx * dx + dz * dz > 900) continue;
+        for (let k = 0; k < crownPts.length; k += 2) { const u = dx + crownPts[k] * c + crownPts[k + 1] * s, v = dz - crownPts[k] * s + crownPts[k + 1] * c; if (u * u + v * v < lim) return true; } }
+      return false; };
+    let nOver = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(38000 * dens), RT = rng(5841), SP = 4.4 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -854,7 +881,8 @@
           else if (sp === 3) { hgt = 3 + r4 * 2.2; wid = hgt * 1.0; col = [0.95 + r2 * 0.1, 1, 0.92]; }
           else if (sp === 4) { const tea = c === 6; hgt = tea ? 0.9 + r4 * 0.3 : 1.2 + r4 * 1.6; wid = tea ? 1.4 + r2 * 0.4 : hgt * (1.1 + r2 * 0.4); col = tea ? [1.05, 1.15, 0.95] : [0.92 + r3 * 0.16, 1, 0.92]; nShrubs++; }
           else { hgt = 0.8 + r4 * 1.0; wid = 0.9 + r2 * 0.8; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          tk[sp].add(x, caGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
+          if (sp === 0 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
+          else tk[sp].add(x, caGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
       }
@@ -951,8 +979,10 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR, root, out }, 'ella', { gH: caGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
-    out.stats = { trees: nTrees, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
+    const naBetonu = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (L) for (const e of L) if (e.pot && Math.hypot(x - e.x, z - e.z) < e.r + 0.6) return true;   // (the footpaths, the steps, the footbridge)
+      const q = vrNear(x, z); if (q.i < 0 || Math.abs(q.lat) > 9) return false; for (let d = -2; d <= 2; d++) if (onBr[Math.max(0, Math.min(N - 1, q.i + d))]) return true; return false; };   // (a bridge's deck and its paved verge)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: caGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
       culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
     return out;
