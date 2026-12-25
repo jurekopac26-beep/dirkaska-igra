@@ -26,7 +26,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, lk = API.rbLook && API.rbLook.bikernieki;
   if (!lk || !lk.extra) return;
-  const { GB, box, clamp, inPoly, nrGround, nrGCol, nrDist, nrNear } = API;
+  const { GB, box, clamp, inPoly, nrGround, nrGCol, nrDist, nrNear, polyDist } = API;
 
   // the ways, cut 66 m from the lap: [OSM way, kind, fades at its start, at its end, [x, z, …]]; kinds: 0 raceway, 1 raceway with one lane,
   // 2 gravel raceway, 3 street, 4 asphalt service road, 5 gravel service road or track, 6 earth track, 7 asphalt footway, 8 gravel footway, 9 path
@@ -258,6 +258,24 @@
     }
   }
 
+  // is (x, z) on one of the ways above, or within r m of its edge? For the low plants of js/world-bikernieki.js (bkFloor), laid before the ways
+  // are: their ribbons whole, also where one is not drawn; the pieces between their cross sections by squares of WQ m
+  const WQ = 16; let WG = null;
+  lk.onWay = (x, z, r) => {
+    if (!WG) {
+      WG = new Map();
+      for (const [, kind, , , flat] of WAYS) {
+        const { S } = sections(pts(flat), HW[kind]);
+        for (let k = 0; k + 1 < S.length; k++) {
+          const Q = [S[k].a, S[k + 1].a, S[k + 1].b, S[k].b], X = Q.map(p => p[0]), Z = Q.map(p => p[1]);   // (2 m round each: r is at most that)
+          for (let i = Math.floor((Math.min(...X) - 2) / WQ); i <= Math.floor((Math.max(...X) + 2) / WQ); i++) for (let j = Math.floor((Math.min(...Z) - 2) / WQ); j <= Math.floor((Math.max(...Z) + 2) / WQ); j++) {
+            const q = i + ',' + j, L = WG.get(q); if (L) L.push(Q); else WG.set(q, [Q]); }
+        }
+      }
+    }
+    const L = WG.get(Math.floor(x / WQ) + ',' + Math.floor(z / WQ));
+    return !!L && L.some(Q => inPoly(Q, x, z) || polyDist(Q, x, z) < r);
+  };
   const prev = lk.extra;
   lk.extra = (o) => {
     const st = prev(o) || {}, T = API.T, def = T.def, sk = def.sk || {};

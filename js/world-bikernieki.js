@@ -159,10 +159,11 @@
 
   // the woods' floor (the ground's colours over the grass picture, colMod below) and what grows on it: low mats of bilberry (fresh green)
   // and lingonberry (dark green), knee-high at the most, in groups with bare moss and needles between them, 2.5 to 45 m behind the
-  // barriers, denser near them. In meshes of their own (squares of RD_SQ m, culled) that cast no shadow, as the reeds'
+  // barriers, denser near them, none on the side roads and paths. In meshes of their own (squares of RD_SQ m, culled) that cast no shadow, as the reeds'
   const BK_MOSS = [0.86, 0.7, 0.6], BK_NEEDLE = [1.2, 0.72, 0.76], BK_DUNE = [1.3, 1.06, 0.92];
   function bkFloor({ root, matV, excluded }, st) {
     const T = API.T, P = API.NR, R = rng(5749), SQ = new Map(), BIL = [0.3, 0.43, 0.17], LIN = [0.2, 0.31, 0.15], ex = excluded || (() => false);
+    const way = API.rbLook.bikernieki.onWay || (() => false);   // (the side roads and paths, laid only after this: js/world-realizem15-bikernieki.js)
     const sq = (x, z) => { const k = Math.floor(x / RD_SQ) + ',' + Math.floor(z / RD_SQ); let g = SQ.get(k); if (!g) SQ.set(k, g = new GB()); return g; };
     const step = Math.max(1, Math.round(4 / T.ds));
     for (let i = 0; i < T.N; i += step) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
@@ -173,8 +174,9 @@
       for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) {
         const b = R() * TAU, d = R() * 1.9, px = x + Math.cos(b) * d, pz = z + Math.sin(b) * d, h = R(), near = nrNear(px, pz);
         if (near.i < 0 || near.dd < 1.8 || nrLC(px, pz) !== 1 || ex(px, pz)) continue;
-        const c = vary(berry, R, 0.05);
-        cone(sq(px, pz), px, nrGround(px, pz) - 0.06, pz, 0.45 + h * 0.4, 0.2 + h * 0.16, 5, [c[0] * 0.62, c[1] * 0.64, c[2] * 0.6], c, R() * TAU); st.floor++;
+        const c = vary(berry, R, 0.05), rot = R() * TAU, rad = 0.45 + h * 0.4;
+        if (way(px, pz, rad + 0.1)) continue;   // (after the draws: the other plants stay where they are)
+        cone(sq(px, pz), px, nrGround(px, pz) - 0.06, pz, rad, 0.2 + h * 0.16, 5, [c[0] * 0.62, c[1] * 0.64, c[2] * 0.6], c, rot); st.floor++;
       }
     }
     for (const g of SQ.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'woodFloor'; root.add(m); }
