@@ -130,7 +130,7 @@
 
   /* ---- the maquis of the south face: a low, dense bush of kermes oak and juniper in two or three dark clumps (unit height 1; 60 faces) ---- */
   function bushGeo() {
-    const b = new API.AB(), R = rng(4829), col = [0.24, 0.27, 0.165];
+    const b = new API.AB(), R = rng(4829), col = [0.225, 0.275, 0.165];   // (green by more than 1.08 of the red: World knows a plant by it (treeH) and thins the taller ones by the road)
     for (const [x, y, z, r, sy] of [[0, 0.46, 0, 0.42, 0.6], [0.34, 0.34, 0.1, 0.3, 0.62], [-0.3, 0.36, -0.12, 0.32, 0.6]])
       API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.1), R, 0.35, 0.55, 1.12, -0.5);
     return b.geometry();
