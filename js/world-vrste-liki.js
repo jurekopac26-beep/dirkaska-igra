@@ -16,7 +16,7 @@
   const LIST = 0, IGLA = 1, SUL = 2, VEJA = 3, AGAVA = 4;
   class Platno {   // ena celica: barva (množi barvo vrste) in prekrivnost
     constructor(n) { this.n = n; this.d = new Float32Array(n * n * 4); }
-    poln(s) { const D = this.d; for (let k = 0; k < D.length; k += 4) { D[k] = D[k + 1] = D[k + 2] = s; D[k + 3] = 1; } }
+    poln(s, del) { const D = this.d, K = Math.round(this.n * (del || 1)) * this.n * 4; for (let k = 0; k < K; k += 4) { D[k] = D[k + 1] = D[k + 2] = s; D[k + 3] = 1; } }
     // list ali vejica od (x, y) v smeri ang; sh svetlost, tr/tg/tb odtenek
     l(x, y, ang, len, w, sh, tr, tg, tb, o) {
       const n = this.n, D = this.d, ca = Math.cos(ang), sa = Math.sin(ang), L = len * n, hw = Math.max(w * n * 0.5, 0.75), X = x * n, Y = y * n, T = OBL[o], ex = X + ca * L, ey = Y + sa * L;
@@ -36,13 +36,16 @@
       P.list(x - Math.cos(u) * l * 0.5, y - Math.sin(u) * l * 0.5, u, l, l * sir, (s0 + (s1 - s0) * k / n) * (0.88 + 0.24 * r()), r, o); }
   };
   const CELICE = {
-    smreka(P, r) {   // veja smreke: os po u, na vsako stran vejice z iglicami
-      for (let pas = 0; pas < 2; pas++) { P.vejica(0, 0.5, 0, 0.95, 0.024, 0.5);
-        for (let t = 0.02 + pas * 0.017; t < 0.95; t += 0.036) for (const s of [1, -1]) {
-          const L = 0.5 * Math.pow(1 - t, 0.6) * (0.62 + 0.38 * Math.min(1, t / 0.2)) * (0.78 + 0.26 * r()), a = s * (1.05 - 0.4 * t + 0.16 * (r() - 0.5)), sv = (pas ? 0.84 : 0.55) * (0.86 + 0.28 * r()), ca = Math.cos(a), sa = Math.sin(a);
-          P.list(t, 0.5, a, L, 0.026, sv, r, IGLA);
-          for (let q = 0.2; q < 0.92; q += 0.15) for (const z of [1, -1]) P.list(t + ca * L * q, 0.5 + sa * L * q, a + z * 0.72, L * 0.3 * (1 - q) + 0.034, 0.022, sv * (0.95 + 0.3 * q), r, IGLA);
-        } }
+    smreka(P, r) {   // veja smreke: os po u, na vsako stran ločene vejice z iglicami in zrak med njimi, konice svetlejše
+      const vej = (x, y, a, L, l, sv) => { const n = Math.max(4, Math.round(L / 0.014)), C = Math.cos(a), S = Math.sin(a); P.vejica(x, y, a, L * 0.9, 0.009, 0.42);
+        for (let q = 0; q <= n; q++) { const t = q / n, b = sv * (0.66 + 0.46 * t); for (const z of [1, -1]) P.list(x + C * L * t, y + S * L * t, a + z * (0.95 - 0.55 * t + 0.3 * (r() - 0.5)), l * (1 - 0.3 * t) * (0.8 + 0.4 * r()), 0.015, b * (0.86 + 0.28 * r()), r, IGLA); } };
+      P.vejica(0, 0.5, 0, 0.93, 0.022, 0.5);
+      for (let k = 0; k < 9; k++) for (const s of [1, -1]) {
+        const t = 0.015 + 0.102 * k + (s > 0 ? 0 : 0.048), L = 0.5 * Math.pow(1 - t, 0.62) * (0.66 + 0.34 * Math.min(1, t / 0.16)) * (0.84 + 0.24 * r()), a = s * (1.02 - 0.34 * t + 0.14 * (r() - 0.5)), C = Math.cos(a), S = Math.sin(a);
+        if (L > 0.16) for (const q of [0.34, 0.6]) for (const z of [1, -1]) vej(t + C * L * q, 0.5 + S * L * q, a + z * 0.66, L * 0.42 * (1.12 - q), 0.032, 0.78);
+        vej(t, 0.5, a, L, 0.038, 0.86);
+      }
+      vej(0.02, 0.5, 0, 0.93, 0.05, 0.9);
     },
     bor(P, r) {   // šopi iglic na kratkih vejicah: vejice spodaj, šopi po vrsti od temnih k svetlim, vmes zrak
       const T = []; for (let k = 0; k < 58; k++) { const d = 0.41 * Math.sqrt((k + 0.4) / 58) * (0.88 + 0.24 * r()), a = k * 2.4 + 0.3 * r(); T.push([0.5 + d * Math.cos(a), 0.5 + d * Math.sin(a), 0.052 + 0.03 * r(), ((k * 23) % 58) / 57]); }
@@ -103,7 +106,15 @@
       for (let k = 0; k < 30; k++) { const a = k * 2.4 + r() * 0.3, L = 0.46 * (0.7 + 0.3 * r()), q = 0.55 + 0.45 * k / 30; P.vejica(0.5, 0.5, a, L, 0.011, 0.55);
         for (let t = 0.2; t < 1; t += 0.085) for (const z of [1, -1]) { const u = a + z * (0.75 + 0.4 * r()), x = 0.5 + Math.cos(a) * L * t, y = 0.5 + Math.sin(a) * L * t; for (let m = 0; m < 4; m++) for (const w of [1, -1]) P.list(x + Math.cos(u) * 0.02 * m, y + Math.sin(u) * 0.02 * m, u + w * 1.1, 0.026, 0.013, q * (0.84 + 0.3 * r()), r, LIST); } }
     },
-    gosto(P, r) { P.poln(0.4); const B = [[0.5, 0.5, 0.75]]; kup(P, r, 520, B, 0.09, 0.62, LIST, 0.36, 0.8); },   // neprosojna notranjost krošnje
+    plasc(P, r) {   // plašč iglavca: prek celice povešene veje, zgoraj (pri deblu) polno in temno, spodaj ločene konice; zgornji del je hkrati neprosojna notranjost vseh krošenj (»gosto«)
+      P.poln(0.36, 0.47); const vej = (x, y, a, L, l, sv) => { const n = Math.max(3, Math.round(L / 0.013)), C = Math.cos(a), S = Math.sin(a);
+        for (let q = 0; q <= n; q++) { const t = q / n; for (const z of [1, -1]) P.list(x + C * L * t, y + S * L * t, a + z * (0.9 - 0.5 * t + 0.3 * (r() - 0.5)), l * (1 - 0.3 * t) * (0.8 + 0.4 * r()), 0.014, sv * (0.7 + 0.42 * t) * (0.86 + 0.28 * r()), r, IGLA); } };
+      for (let k = 0; k < 300; k++) P.list(r(), 0.45 * r(), PI / 2 + (r() - 0.5) * 2, 0.07, 0.02, 0.3 + 0.24 * r(), r, IGLA);
+      const V = []; for (let k = 0; k < 9; k++) V.push([(k + 0.5 + 0.5 * (r() - 0.5)) / 9, k % 2, r()]); V.sort((p, q) => p[1] - q[1]);
+      for (const [x, z, w] of V) { const L = (z ? 0.86 : 0.74) + 0.13 * w, sv = z ? 0.98 : 0.66, na = (w - 0.5) * 0.12;
+        for (let y = 0.1; y < L - 0.04; y += 0.06) { const t = y / L, l = 0.14 * Math.pow(1 - t, 0.55) + 0.02; for (const s of [1, -1]) vej(x + na * y, y, PI / 2 - s * (0.92 - 0.4 * t + 0.2 * (r() - 0.5)), l * (0.8 + 0.4 * r()), 0.024, sv * (0.55 + 0.5 * t)); }
+        P.vejica(x, 0, PI / 2 - na, L * 0.9, 0.01, 0.4); vej(x, 0.05, PI / 2 - na, L - 0.05, 0.026, sv * 0.95); }
+    },
   };
   const IMENA = Object.keys(CELICE), AT = 0.4;   // (AT: prag prekrivnosti v senčilniku)
   const SV = 200;   // (polna svetlost 1 = 200 od 255: listi so lahko do 1,27 svetlejši od barve vrste)
@@ -138,11 +149,11 @@
   }
 
   /* ---------------- 2. geometrija ---------------- */
-  const CI = {}; IMENA.forEach((k, i) => { CI[k] = i; });
+  const CI = {}; IMENA.forEach((k, i) => { CI[k] = i; }); CI.gosto = CI.plasc;
   const nor = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
   class Lik {
     constructor(m) { this.m = m; this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; this.o = []; }
-    v(x, y, z, nr, c, u, v, s, b) { const r = CI[c], P = 0.012, B = b || this.m.list; this.p.push(x, y, z); this.n.push(nr[0], nr[1], nr[2]); this.u.push(((r % 4) + P + (1 - 2 * P) * u) / 4, (((r / 4) | 0) + P + (1 - 2 * P) * v) / 4); this.c.push(B[0] * s, B[1] * s, B[2] * s); this.o.push(0, 0, 0); return this.p.length / 3 - 1; }
+    v(x, y, z, nr, c, u, v, s, b) { if (c === 'gosto') v *= 0.42; const r = CI[c], P = 0.012, B = b || this.m.list; this.p.push(x, y, z); this.n.push(nr[0], nr[1], nr[2]); this.u.push(((r % 4) + P + (1 - 2 * P) * u) / 4, (((r / 4) | 0) + P + (1 - 2 * P) * v) / 4); this.c.push(B[0] * s, B[1] * s, B[2] * s); this.o.push(0, 0, 0); return this.p.length / 3 - 1; }
     q(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
     // listna ploskev: središče, pol-vektorja (a po u, b po v), smer osvetlitve n, svetlost spodaj/zgoraj
     pl(c, x, y, z, a, b, n, s0, s1) {
@@ -188,6 +199,18 @@
     }
   }
   // veje v vencih okoli debla (iglavci, breza): P.K vencev, P.b vej v spodnjem, P.obl(t) doseg, P.dvig in P.povesi v dolžinah veje, P.sir pol širine
+  // plašči gostega iglavca: P.K plaščev povešenih vej drug čez drugega, vsak iz sodega števila polj (celica plasc, izmenoma zrcaljena, da se veje stikajo), rob neenak
+  function plasci(L, r, m, P) {
+    const { H, R } = m, f = P.f === undefined ? m.foot : P.f, Y = k => mes(f, H * P.vrh, Math.pow(k / (P.K - 1), 0.92));
+    for (let k = 0; k < P.K; k++) {
+      const t = k / (P.K - 1), y = Y(k), h = (Y(k + 1) - y) * P.cez, n = 2 * Math.max(2, Math.round((P.b - t * P.manj) / 2)), f0 = k * 1.9 + r(), ro = R * P.obl(t) + 0.03 * H * (1 - 0.4 * t), V = [], s = P.s + 0.12 * t;
+      for (let j = 0; j < n; j++) {
+        const a = f0 + (j + (r() - 0.5) * 0.3) / n * TAU, C = Math.cos(a), S = Math.sin(a), q = ro * (0.86 + 0.26 * r()), u = j % 2, d = (r() - 0.5) * 0.016 * H;
+        V.push([L.v(C * q * 0.1, y + h, S * q * 0.1, nor(C * 0.7, 0.7, S * 0.7), 'plasc', u, 0.04, s * 0.7), L.v(C * q * 0.6, y + h * P.pas + d, S * q * 0.6, nor(C * 0.72, 0.68, S * 0.72), 'plasc', u, 0.54, s * 0.86), L.v(C * q, y - P.povesi * q + d, S * q, nor(C * 0.8, 0.58, S * 0.8), 'plasc', u, 1, s)]);
+      }
+      for (let j = 0; j < n; j++) { const A = V[j], B = V[(j + 1) % n]; L.q(A[0], A[1], B[1], B[0]); L.q(A[1], A[2], B[2], B[1]); }
+    }
+  }
   function venci(L, r, m, P) {
     const { H, R } = m, f = P.f === undefined ? m.foot : P.f;
     for (let k = 0; k < P.K; k++) {
@@ -208,9 +231,9 @@
 
   // iglavec v vencih: smreka in jelka, macesen, vitka cedra, zasnežena smreka
   const iglavec = (L, r, m, P) => {
-    const { H, R, foot } = m; deblo(L, m, P.d || 0.014, H * 0.97, 5, r, 0);
-    if (P.jedro) L.cev([[0, foot + 0.02 * H, 0], [0, mes(foot, H, 0.5), 0], [0, H * 0.92, 0]], [R * P.jedro, R * P.jedro * 0.62, R * 0.03], 6, m.list, 0.62, 0.95, 'gosto');
-    venci(L, r, m, P); const w = 0.035 * H; for (const a of [0.4, 0.4 + PI / 2]) L.pl(P.cel, 0, H * 0.945, 0, [0, H * 0.055, 0], [Math.cos(a) * w, 0, Math.sin(a) * w], [0.2, 0.7, 0.2], 1.05, 1.05);
+    const { H, R, foot } = m; if (P.barva) m.list = m.list.map((x, i) => x * P.barva[i]); deblo(L, m, P.d || 0.014, H * 0.97, 5, r, 0);
+    if (P.jedro) L.cev([[0, foot + 0.02 * H, 0], [0, mes(foot, H, 0.5), 0], [0, H * 0.92, 0]], [R * P.jedro, R * P.jedro * 0.62, R * 0.03], 6, m.list, 0.46, 0.72, 'gosto');
+    (P.cez ? plasci : venci)(L, r, m, P); const w = 0.035 * H; for (const a of [0.4, 0.4 + PI / 2]) L.pl(P.cel, 0, H * 0.945, 0, [0, H * 0.055, 0], [Math.cos(a) * w, 0, Math.sin(a) * w], [0.2, 0.7, 0.2], 1.05, 1.05);
   };
   // bor: golo deblo, neenakomerna krošnja iz grozdov iglic na vejah
   const borovec = (L, r, m, P) => {
@@ -253,8 +276,8 @@
     }
   };
   const VRSTE = {
-    smreka: (L, r, m) => iglavec(L, r, m, { K: 9, b: 6, manj: 2.4, vrh: 0.92, obl: t => Math.pow(1 - t, 0.9), dvig: 0.09, povesi: 0.24, sir: 0.33, cel: 'smreka', zv: 0.3, s: 0.92, jedro: 0.42 }),
-    jelka: (L, r, m) => iglavec(L, r, m, { K: 10, b: 6, manj: 1.6, vrh: 0.93, obl: t => Math.pow(1 - t, 0.62), dvig: 0.1, povesi: 0.06, sir: 0.32, cel: 'smreka', zv: 0.22, s: 0.86, jedro: 0.46 }),
+    smreka: (L, r, m) => iglavec(L, r, m, { K: 11, b: 10, manj: 5, vrh: 0.9, cez: 2, pas: 0.42, obl: t => Math.pow(1 - t, 0.9), povesi: 0.2, cel: 'smreka', s: 1, jedro: 0.34, barva: [1.32, 1.02, 0.74] }),
+    jelka: (L, r, m) => iglavec(L, r, m, { K: 11, b: 10, manj: 3, vrh: 0.92, cez: 1.7, pas: 0.3, obl: t => Math.pow(1 - t, 0.62), povesi: 0.05, cel: 'smreka', s: 0.96, jedro: 0.4, barva: [1.2, 1.02, 0.8] }),
     macesen: (L, r, m) => iglavec(L, r, m, { K: 11, b: 6, manj: 1.2, vrh: 0.92, obl: t => Math.pow(1 - t, 0.78), dvig: 0.03, povesi: 0.2, sir: 0.25, cel: 'smreka', zv: 0.42, s: 0.98, jedro: 0 }),
     cedra: (L, r, m) => iglavec(L, r, m, { K: 10, b: 5, manj: 1, vrh: 0.92, obl: t => 0.96 * Math.pow(1 - t * t, 0.72), dvig: 0.24, povesi: -0.16, sir: 0.42, cel: 'smreka', zv: 0.18, s: 0.86, jedro: 0.56, d: 0.017 }),
     bor: (L, r, m) => borovec(L, r, m, { f: 0.44, vrh: 0.92, n: 10, g: 0.44, h: 0.62, p: 4, obl: zvon(0.26, 0.9), d: 0.017 }),
