@@ -41,18 +41,28 @@
         const p = [b.v(-s * w, y0, c * w, -s, 0, c, BK), b.v(s * w, y0, -c * w, s, 0, -c, BK), b.v(0, y0 - 0.03, 0, -c, -0.5, -s, BK), b.v(c * r, y1, s * r, c, 0, s, BK)];
         b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
       }
-      tzDome(b, 0.8, 0.44, 0.17, far ? 7 : 10, P, R);
-      if (!far) for (const [a, r, y, q] of [[0.4, 0.27, 0.85, 0.17], [1.9, 0.25, 0.87, 0.19], [3.3, 0.28, 0.84, 0.16], [4.8, 0.24, 0.87, 0.18]]) tzClump(b, Math.cos(a) * r, y, Math.sin(a) * r, q, 0.5, P, R, 0.62, 1.32);
+      tzDome(b, 0.8, far ? 0.44 : 0.4, 0.17, far ? 7 : 14, P, R);
+      if (!far) for (let k = 0; k < 9; k++) {   // rounded lobes: seven over the dome's rim (no straight edge of it left), two on top
+        const o = k < 7, a = o ? (k + 0.3 * R()) / 7 * TAU : k * 3.3, r = o ? 0.3 + R() * 0.05 : 0.12;
+        tzClump(b, Math.cos(a) * r, o ? 0.84 + R() * 0.02 : 0.9, Math.sin(a) * r, o ? 0.15 + R() * 0.03 : 0.17, 0.52, P, R, 0.62, 1.32);
+      }
     } else if (kind === 1) {
       const P = [0.28, 0.39, 0.18];
       aTrunk(b, 0, -0.02, 0, 0.022, 0.44, 3, [0.36, 0.3, 0.25], 0.018); aTrunk(b, 0, 0.4, 0, 0.018, 0.5, 3, [0.64, 0.42, 0.25]);
       if (far) { aPuff(b, 0.03, 0.84, 0, 0.18, 0.75, P, R, 0.3, 0.55, 1.3); aPuff(b, -0.05, 0.64, 0.02, 0.18, 0.55, P, R, 0.3, 0.5, 1.15); }
-      else for (const [x, y, z, r, sy] of [[0.02, 0.85, 0, 0.17, 0.85], [-0.09, 0.71, 0.06, 0.18, 0.6], [0.1, 0.68, -0.06, 0.17, 0.6]]) tzClump(b, x, y, z, r, sy, P, R, 0.5, 1.28);
+      else {   // sixteen boughs up the trunk's top half, a golden angle apart, shorter towards the tip, a ragged tuft of needles on each, one on the tip
+        for (let k = 0; k < 16; k++) {
+          const t = k / 15, a = 0.6 + k * 2.4, y = 0.5 + 0.41 * t + (R() - 0.5) * 0.04, d = (0.21 - 0.16 * t * t) * (0.65 + 0.5 * R()), c = Math.cos(a), s = Math.sin(a);
+          tzBough(b, y - 0.05, c * d, y, s * d, 0.009, [0.5, 0.35, 0.23]);
+          tzTuft(b, c * d, y, s * d, 0.135 - 0.045 * t, 0.032, 6, P, R, 0.85 + 0.35 * t);
+        }
+        tzTuft(b, 0, 0.94, 0, 0.08, 0.06, 6, P, R, 1.2);
+      }
     } else {
       const P = [0.25, 0.31, 0.16];
       aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]);
       if (far) aPuff(b, 0, 0.55, 0, 0.4, 0.75, P, R, 0.26, 0.5, 1.28);
-      else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); aPuff(b, 0.2, 0.48, 0.13, 0.24, 0.8, P, R, 0.3, 0.5, 1.25, -0.4); aPuff(b, -0.1, 0.46, -0.24, 0.21, 0.8, P, R, 0.3, 0.5, 1.2, -0.4); }
+      else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); aPuff(b, 0.22, 0.32, 0.14, 0.26, 0.85, P, R, 0.45, 0.5, 1.2, -0.4); aPuff(b, -0.14, 0.28, -0.24, 0.24, 0.85, P, R, 0.45, 0.5, 1.15, -0.4); }   // (the low ones to the ground: the kermes oak's bush branches from its foot)
     }
     return b.geometry();
   }
@@ -69,6 +79,22 @@
       return b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, v[0] / l, ny / l, v[2] / l, [col[0] * m * (1 + 0.1 * t), col[1] * m, col[2] * m * (1 - 0.18 * t)]);
     });
     for (let k = 0; k < tzIco.F.length; k += 3) b.t(id[tzIco.F[k]], id[tzIco.F[k + 1]], id[tzIco.F[k + 2]], inn);
+  }
+  // a bough from the trunk (0, y0, 0) out to (x, y, z), w half its thickness at the trunk
+  function tzBough(b, y0, x, y, z, w, col) {
+    const l = Math.hypot(x, z) || 1, c = x / l, s = z / l, inn = [x / 2, (y0 + y) / 2, z / 2];
+    const p = [b.v(-s * w, y0, c * w, -s, 0.3, c, col), b.v(s * w, y0, -c * w, s, 0.3, -c, col), b.v(0, y0 - w * 1.6, 0, 0, -1, 0, col), b.v(x, y, z, c, 0, s, col)];
+    b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
+  }
+  // a tuft of needles: a shallow cushion of radius r and height h with n uneven points round it (4n faces), lit on top, dark in the notches and underneath
+  function tzTuft(b, cx, cy, cz, r, h, n, col, R, lit) {
+    const sh = (k, t) => [col[0] * k * lit * (1 + 0.1 * t), col[1] * k * lit, col[2] * k * lit * (1 - 0.18 * t)], up = [], un = [], inn = [cx, cy + h * 0.2, cz], a0 = R() * TAU;
+    for (let k = 0; k < 2 * n; k++) {
+      const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, c = Math.cos(a), s = Math.sin(a), out = !(k & 1), q = r * (out ? 0.85 + 0.35 * R() : 0.5 + 0.15 * R()), y = cy + h * (out ? R() * 0.9 - 0.7 : 0.35);
+      up.push(b.v(cx + c * q, y, cz + s * q, c * 0.7, 0.71, s * 0.7, sh(out ? 1.0 : 0.72, 0.5))); un.push(b.v(cx + c * q, y, cz + s * q, c * 0.5, -0.86, s * 0.5, sh(0.5, 0)));
+    }
+    const top = b.v(cx, cy + h, cz, 0, 1, 0, sh(1.28, 1)), bot = b.v(cx, cy - h * 0.3, cz, 0, -1, 0, sh(0.4, 0));
+    for (let k = 0; k < 2 * n; k++) { const j = (k + 1) % (2 * n); b.t(up[k], up[j], top, inn); b.t(un[k], un[j], bot, inn); }
   }
   // the umbrella pine's crown: a flat dome of radius r and height h over its rim at y, n round, its rim wavy; the underside a shallow dark cone
   function tzDome(b, y, r, h, n, col, R) {
@@ -135,7 +161,7 @@
       for (let j = 0; j < n; j++) { const t = -L / 2 + L * (j + 0.5) / n; exclPush(x + Math.cos(rot) * t, z + Math.sin(rot) * t, Math.hypot(L / n, W) / 2 + (lot ? 11 : 2)); }
       CR.avoid(x, z, R + 1);
     }
-    for (const P of TZ_PARK) {   // the car parks' surfaces (tzPark): no trees and none of the builder's lots on them (circles on a 10 m grid)
+    for (const P of [...TZ_PARK, ...TZ_PADS]) {   // the car parks' and the helipads' surfaces (tzPark): no trees and none of the builder's lots on them (circles on a 10 m grid)
       const X = P.map(p => p[0]), Z = P.map(p => p[1]);
       for (let x = Math.min(...X) + 5; x < Math.max(...X); x += 10) for (let z = Math.min(...Z) + 5; z < Math.max(...Z); z += 10) if (tzIn(P, x, z)) exclPush(x, z, 7.5);
     }
@@ -516,8 +542,8 @@
       const y = nrGround(x, z) - 0.03, g = scen.get(x, z);
       if (r2 < mq / (dry + mq + 1e-6) * 0.8 || r2 < 0.2) {   // a low bush of the maquis: one or two soft lumps, dark olive
         const h = 0.7 + 0.8 * r3, c = [0.22 + 0.04 * r3, 0.28 + 0.03 * r3, 0.14];
-        nrLump(g, x, y + h * 0.35, z, h * 0.75, 0.75, c, R, 0.3);
-        if (r3 > 0.5) nrLump(g, x + 0.5 * h, y + h * 0.2, z - 0.3 * h, h * 0.5, 0.7, [c[0] * 1.08, c[1] * 1.05, c[2]], R, 0.3);
+        nrLump(g, x, y + h * 0.15, z, h * 0.8, 0.75, c, R, 0.3);   // (a cushion: its widest at the ground)
+        if (r3 > 0.5) nrLump(g, x + 0.6 * h, y + h * 0.08, z - 0.35 * h, h * 0.55, 0.7, [c[0] * 1.08, c[1] * 1.05, c[2]], R, 0.3);
         n[2]++;
       } else if (r2 < 0.36) { tzStalk(g, x, y, z, 1.1 + 0.8 * r3, R); n[1]++; }
       else { tzTussock(g, x, y, z, 0.85 + 0.6 * r3, R); n[0]++; }
@@ -537,6 +563,12 @@
     [[257.3, -23], [267.1, 23.8], [300.2, 6], [333.6, -11.8], [316.9, -37.7], [282.8, -28.8]],
     [[157.4, -73], [140.9, -61.2], [121.6, -56.1], [107.5, -132], [116.9, -136.6], [120.3, -136.1], [123.7, -136.6], [126.8, -138.2], [129.1, -140.5], [130.8, -143.7],
       [131.4, -147.1], [130.8, -150.6], [142, -153]]];
+  // the heliport on the right at ~900 m (OSM aeroway=helipad, surface=concrete: w1545229367, w1545229368, w1545229369; 48-107 m from the
+  // track's middle, corners [x, z]), pale concrete; no markings: OSM has none. The two pads by the pits (80 m left of Turn 1) are out of the camera's sight
+  const TZ_PADS = [
+    [[637.8, -244.5], [649.4, -251], [652.7, -262.9], [645.3, -273.8], [633.7, -277.1], [622.9, -270.9], [619.6, -259], [625.8, -248.2]],
+    [[674.7, -265.9], [686.2, -272], [689.4, -283.7], [683, -295.2], [669.9, -298.1], [660.5, -292.7], [656.6, -280.6], [663, -268.6]],
+    [[653.2, -303.1], [664.5, -309], [667.8, -320.7], [661.3, -332.3], [648.8, -335.4], [637.9, -329.3], [635.7, -316.2], [642.2, -305.3]]];
   const TZ_CARS = [334.6, -231.5, 142, 336.2, -229.4, 142, 339.5, -225.1, 142, 341.2, -223.0, 142, 448.8, -159.6, -37, 450.5, -157.4, -37, 452.1, -155.3, -37,
     453.7, -153.1, -37, 455.3, -150.9, -37, 344.3, -193.2, 143, 345.9, -191.0, 143, 349.2, -186.7, 143, 350.8, -184.6, 143, 330.0, -152.9, 143, 328.4, -155.1, 143,
     326.7, -157.2, 143, 325.1, -159.4, 143, 323.5, -161.5, 143, 511.8, -194.5, -38, 510.2, -196.7, -38, 506.9, -201.0, -38, 505.2, -203.1, -38, 488.8, -262.5, 142,
@@ -573,9 +605,10 @@
     return out;
   }
   function tzPark({ root, scen, tex }, st) {
-    const G = API.NR.G, gb = new GB(true), col = [1.5, 1.46, 1.4], R = rng(4471), up = 0.05;
+    const G = API.NR.G, gb = new GB(true), grey = [1.5, 1.46, 1.4], R = rng(4471), up = 0.05;
     const CC = [[0.88, 0.88, 0.86], [0.7, 0.72, 0.74], [0.8, 0.77, 0.7], [0.72, 0.2, 0.16], [0.26, 0.42, 0.64], [0.92, 0.92, 0.9], [0.56, 0.58, 0.61], [0.78, 0.62, 0.22]];
-    for (const P of TZ_PARK) for (const E of tzEar(P)) {
+    const conc = [2.7, 2.62, 2.45];
+    for (const [P, col] of [...TZ_PARK.map(p => [p, grey]), ...TZ_PADS.map(p => [p, conc])]) for (const E of tzEar(P)) {
       const X = E.map(p => p[0]), Z = E.map(p => p[1]);
       for (let j = Math.floor((Math.min(...Z) - G.z0) / NRC); j <= Math.floor((Math.max(...Z) - G.z0) / NRC); j++) for (let i = Math.floor((Math.min(...X) - G.x0) / NRC); i <= Math.floor((Math.max(...X) - G.x0) / NRC); i++) {
         const x = G.x0 + i * NRC, z = G.z0 + j * NRC;
