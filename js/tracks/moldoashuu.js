@@ -23,14 +23,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc6d2e2, sun: 0xfff3de, sunI: 1.32, sky: 0x9fc0ec, gnd: 0x6a6444, hemiI: 0.58, tint: [1.01, 1.0, 0.97], sat: 1.05, sunOff: [-58, 104, 52], split: [[0.95, 0.99, 1.08], [1.05, 1.0, 0.94]] },   // Moldo-Ashuu: a clear, thin-aired early-September afternoon in the inner Tian Shan, the high sun from the south-west over the bare grassy slopes
     say: 'Moldo-Ashuu',
     zivali: { a: ['horse', 'horseG', 'sheep', 'yak'], t: [], open: true },   // (the herders' horses, sheep and yaks on the summer pastures; no trees, nothing built)
-    id: 'moldoashuu', name: 'Moldo-Ašuu, Kirgizistan', theme: 'moldoashuu', open: true, modes: ['race', 'tt', 'traffic'], laps: 1, halfWidth: 4.0,
+    id: 'moldoashuu', name: 'Moldo-Ašuu, Kirgizistan', theme: 'moldoashuu', open: true, modes: ['race', 'tt', 'traffic'], laps: 1, halfWidth: 4.5, barW: 4.0,   // (barW: the rail and the banks where the real road has them, as for one 8 m wide)
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line on the pass (~190 m to the end; 45 and more: the trucks' slots on each other)
     desc: 'Prelaz Moldo-Ašuu v osrednjem Tjan Šanu (Kirgizistan): zgornji del makadamskih serpentin po južnem pobočju gorovja Moldo-Too proti jezeru Song-Kol. 8 km ozke ceste na polici v strmem travnatem pobočju, od 2.759 m po štirih serpentinah in ostrem zavoju mimo dveh razgledišč nad dolino do prelaza na 3.234 m. Brez dreves, ob cesti pašniki s konji, ovcami in jaki. Dirka s tekmeci, vzpon proti uri in dvoboj v prometu.',
     en: { name: 'Moldo-Ashuu, Kyrgyzstan', desc: 'The Moldo-Ashuu pass in the inner Tian Shan (Kyrgyzstan): the upper part of the gravel serpentines up the south side of the Moldo-Too range towards the lake Song-Köl. 8 km of narrow road on a shelf in the steep grassy slope, from 2,759 m up four hairpins and a sharp bend, past two viewpoints over the valley, to the pass at 3,234 m. No trees, horses, sheep and yaks on the pastures by the road. A race against rivals, a time trial and a duel in the traffic.' },
     roadSurface: 'makadam', runoff: 0.3, inner: 2.2, side: 2.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: MOLDOASHUU_H.map((h, i) => [i / (MOLDOASHUU_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [246, 259, 278], wet: { cs: [310, 325, 350] } },
+    medals: { cs: [245, 257, 276], wet: { cs: [308, 323, 347] } },
     // the traffic of the open road (the duel): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a remote summer
     // road to the lake: off-roaders and cars of the visitors, the herders' vans and old trucks, hardly a bus, a few motorbikes
     traffic: { mix: [0.5, 0.26, 0.02, 0.1, 0.12], bike: 5000 },

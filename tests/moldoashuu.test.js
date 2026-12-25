@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, three ways to drive it, its checkpoints; narrow (one gravel carriageway); at full scale, about 8 km; no fall
-check('track: an open road with three ways to drive it (race, time trial, traffic), 4 checkpoints, the road 8 m wide, named "Kraj, Država", no sea',
-  def.open && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4 && def.name === 'Moldo-Ašuu, Kirgizistan' && def.en.name === 'Moldo-Ashuu, Kyrgyzstan' && !def.sea,
+check('track: an open road with three ways to drive it (race, time trial, traffic), 4 checkpoints, the road 9 m wide, named "Kraj, Država", no sea',
+  def.open && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.barW === 4 && def.name === 'Moldo-Ašuu, Kirgizistan' && def.en.name === 'Moldo-Ashuu, Kyrgyzstan' && !def.sea,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~2759 m up the serpentines to the pass (~3234 m), 7.8-8.1 km', Math.abs(def.alt[0] - 2759) < 3 && Math.abs(def.alt[1] - 3234) < 3 && T.raceLen > 7800 && T.raceLen <= 8100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
