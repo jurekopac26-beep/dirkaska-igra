@@ -140,6 +140,135 @@
     m.customProgramCacheKey = () => 'pkGround2-killar';
     return m;
   }
+  /* ================= KILLAR, the view over the edge (25. 12. 2026) =================
+     js/world-dolina-bt.js hands its valley mesh to out.dyn.irFar: one colour a 42 m node, a third of the light lost in haze, every node moved each frame. Here
+     (klValley) the same nodes stay at their true places and only their DEPTH goes behind the near world (the vertex shader: nothing computed or uploaded per
+     frame), and every pixel looks up what is there: the slope from the elevation model (Copernicus GLO-30, 12 m), the land cover (ESA WorldCover, 16 m:
+     deodar forest, rock and scree, dry meadow, the Chenab) and a pattern in metres (klPattern: crowns, strata and joints, tufts, gullies), lit by the
+     scene's own sun; the haze is the air's own (def.megla: the visibility of 23 km), the rain's thicker. No more triangles than before. */
+  function klPattern(n) {   // n x n texels, 128 m a side, repeating: r the scree, g the rock, b the dry meadow (brightness / 2), a the gullies (their slope along the contour)
+    const R = rng(5701), D = new Uint8Array(n * n * 4), N = n * n, m = n / 128, wr = (k) => ((k % n) + n) % n;
+    const noise = (fu, fv) => { const a = new Float32Array(fu * fv); for (let i = 0; i < a.length; i++) a[i] = R();
+      return (u, v) => { const x = u * fu, y = v * fv, i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j, s = p * p * (3 - 2 * p), w = q * q * (3 - 2 * q);
+        const i0 = ((i % fu) + fu) % fu, i1 = (i0 + 1) % fu, j0 = (((j % fv) + fv) % fv) * fu, j1 = ((((j + 1) % fv) + fv) % fv) * fu;
+        return lerp(lerp(a[j0 + i0], a[j0 + i1], s), lerp(a[j1 + i0], a[j1 + i1], s), w); }; };
+    const C = new Float32Array(N).fill(0.72), H = new Float32Array(N), M = new Float32Array(N), G = new Float32Array(N);
+    const warp = noise(3, 3), beds = noise(4, 17), thin = noise(7, 47), joint = noise(29, 6), block = noise(15, 21), fine = noise(83, 97), m1 = noise(9, 11), m2 = noise(31, 27), m3 = noise(93, 89), g1 = noise(6, 2), g2 = noise(15, 4);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i / n, v = j / n, k = j * n + i, w = v + (warp(u, v) - 0.5) * 0.11, jo = Math.abs(joint(u + (block(u, v) - 0.5) * 0.02, v) * 2 - 1);
+      H[k] = 0.5 * beds(u, w) + 0.3 * thin(u, w) + 0.24 * block(u, w) + 0.17 * fine(u, v) - 0.3 * sstep(0.13, 0, jo);   // (the rock stands out: beds, thin layers, blocks between the joints)
+      M[k] = 0.86 + 0.2 * m1(u, v) + 0.2 * m2(u, v) + 0.24 * (m3(u, v) - 0.5);
+      G[k] = Math.pow(Math.abs(g1(u + (m2(u, v) - 0.5) * 0.03, v) * 2 - 1), 0.8) + 0.45 * Math.pow(Math.abs(g2(u, v) * 2 - 1), 0.8); }
+    const dots = (num, r0, r1, dark, top) => { for (let q = 0; q < num; q++) { const x = R() * n, y = R() * n, r = (r0 + R() * R() * (r1 - r0)) * m, c = dark * (0.85 + R() * 0.3), rr = Math.ceil(r);   // (shrubs dark, stones pale, both lit from above)
+      for (let b = -rr; b <= rr; b++) for (let a = -rr; a <= rr; a++) { const d = Math.hypot(a, b * 1.25) / r; if (d < 1) M[wr(Math.floor(y) + b) * n + wr(Math.floor(x) + a)] = c + top * (b / r) * (1 - d * 0.4); } } };
+    dots(330, 0.7, 2.1, 0.62, 0.2); dots(150, 0.5, 1.7, 1.12, 0.3);
+    for (let q = 0; q < 5200; q++) { const x = R() * n, y = R() * n, r = (0.35 + R() * R() * R() * 2.2) * m, c = 0.8 + R() * 0.42, rr = Math.ceil(r);   // (the scree: stones over stones)
+      for (let b = -rr; b <= rr; b++) for (let a = -rr; a <= rr; a++) { const d = Math.hypot(a, b) / r; if (d < 1) C[wr(Math.floor(y) + b) * n + wr(Math.floor(x) + a)] = c * (1.1 - 0.45 * d); } }
+    const by = (x) => clamp(Math.round(x * 127.5), 0, 255);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, dv = (H[wr(j - 1) * n + i] - H[wr(j + 1) * n + i]) * m, du = (H[j * n + wr(i - 1)] - H[j * n + wr(i + 1)]) * m;
+      D[k * 4] = by(C[k]); D[k * 4 + 1] = by(0.98 + clamp(dv * 1.5, -0.5, 0.42) + clamp(du * 0.5, -0.14, 0.14) + (H[k] - 0.5) * 0.5); D[k * 4 + 2] = by(M[k]);
+      D[k * 4 + 3] = by(1 + clamp((G[j * n + wr(i + 1)] - G[j * n + wr(i - 1)]) * m * 6, -1, 1)); }
+    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  function klCrowns(n) {   // n x n texels, 128 m a side, repeating: the conifers from above: luminance their height (/ 27 m), alpha the tree's own number (a thin wood lacks the high ones)
+    const R = rng(5703), D = new Uint8Array(n * n * 2), K = 20, wr = (k) => ((k % n) + n) % n; for (let k = 0; k < n * n; k++) D[k * 2 + 1] = 255;
+    for (let r = 0; r < K; r++) for (let c = 0; c < K; c++) { const x = Math.round((c + 0.5 * (r % 2) + (R() - 0.5) * 0.85) * n / K), y = Math.round((r + (R() - 0.5) * 0.85) * n / K), h = 0.42 + 0.58 * R(),
+      q = (1.7 + 2.9 * h * (0.75 + 0.4 * R())) * n / 128, b = 6 + Math.floor(R() * 4), f = R() * TAU, id = Math.floor(R() * 245), w = Math.ceil(q);
+      for (let j = -w; j <= w; j++) for (let i = -w; i <= w; i++) { const e = Math.hypot(i, j) / q / (0.82 + 0.18 * Math.cos(Math.atan2(j, i) * b + f)); if (e > 1) continue;
+        const k = (wr(y + j) * n + wr(x + i)) * 2, v = Math.round(255 * h * (1 - 0.76 * e)); if (v > D[k]) { D[k] = v; D[k + 1] = id; } } }
+    const t = new THREE.DataTexture(D, n, n, THREE.LuminanceAlphaFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  function klSoft(P) {   // the elevation model for the view: 400 to 700 m from the road it goes over to nodes 96 m apart with straight lines between them (creases, steps at the join); there rounded off (two means over 9 cells: a cubic curve through the same nodes), by the road untouched
+    const { nx, nz } = P.D, h = P.dem, n = nx * nz, C = new Float32Array(n), box = (A, r) => { const B = new Float32Array(n), O = new Float32Array(n);
+      for (let j = 0; j < nz; j++) { const o = j * nx; let q = 0; for (let i = -r; i <= r; i++) q += A[o + clamp(i, 0, nx - 1)]; for (let i = 0; i < nx; i++) { B[o + i] = q / (2 * r + 1); q += A[o + Math.min(nx - 1, i + r + 1)] - A[o + Math.max(0, i - r)]; } }
+      for (let i = 0; i < nx; i++) { let q = 0; for (let j = -r; j <= r; j++) q += B[clamp(j, 0, nz - 1) * nx + i]; for (let j = 0; j < nz; j++) { O[j * nx + i] = q / (2 * r + 1); q += B[Math.min(nz - 1, j + r + 1) * nx + i] - B[Math.max(0, j - r) * nx + i]; } }
+      return O; };
+    for (let j = 0; j < nz; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; C[k] = Math.abs(h[k + 1] - 2 * h[k] + h[k - 1]) < 0.06 ? 1 : 0; }   // (a straight line: between the far nodes)
+    const s = box(box(h, 4), 4), w = box(box(C, 3).map((v) => (v > 0.7 ? 1 : 0)), 5);
+    return h.map((v, k) => lerp(v, s[k], clamp(w[k] * 2, 0, 1)));
+  }
+  function klValley(V, def) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth
+    const P = API.VR, Q = P.D, L = P.L, lo = LOD.tier === 0, tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+    // the slope at every node of the elevation model, and how hollow the ground is there (the gullies darker, the ribs paler)
+    const nx = Q.nx, nz = Q.nz, h = klSoft(P), A = new Uint8Array(nx * nz * 4), at = (i, j) => h[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)];
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * Q.cell), gz = (at(i, j + 1) - at(i, j - 1)) / (2 * Q.cell), l = Math.hypot(gx, 1, gz), k = (j * nx + i) * 4;
+      let s = 0; for (const [a, b] of [[5, 0], [-5, 0], [0, 5], [0, -5], [3, 3], [-3, 3], [3, -3], [-3, -3]]) s += at(i + a, j + b);
+      A[k] = Math.round(127.5 - 127.5 * gx / l); A[k + 1] = Math.round(127.5 - 127.5 * gz / l); A[k + 2] = clamp(Math.round(127.5 + (at(i, j) - s / 8) * 7), 0, 255); A[k + 3] = 255; }
+    // the land cover's shares (r forest, g rock and scree, b water, a built-up), softened over 3 x 3 cells
+    const lx = L.nx, lz = L.nz, B = new Uint8Array(lx * lz * 4), W = [1, 2, 1], CH = { 1: 0, 4: 1, 5: 2, 3: 3 };
+    for (let j = 0; j < lz; j++) for (let i = 0; i < lx; i++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = CH[P.lc[clamp(j + b, 0, lz - 1) * lx + clamp(i + a, 0, lx - 1)]]; if (c != null) B[(j * lx + i) * 4 + c] += W[a + 1] * W[b + 1] * 15; }
+    const U = { tN: { value: tex(A, nx, nz) }, tL: { value: tex(B, lx, lz) }, tP: { value: klPattern(256) }, tC: { value: klCrowns(lo ? 256 : 512) }, uCam: { value: new THREE.Vector3() }, uKR: { value: new THREE.Vector2(196, 260) }, uHz: { value: new THREE.Color(0xc4d0de) }, uAir: { value: new THREE.Vector2(0.17, 0) },
+      uDem: { value: new THREE.Vector4(Q.x0 - Q.cell / 2, Q.z0 - Q.cell / 2, 1 / (nx * Q.cell), 1 / (nz * Q.cell)) }, uLc: { value: new THREE.Vector4(L.x0, L.z0, 1 / (lx * L.cell), 1 / (lz * L.cell)) } };
+    let far = 271; const vis = (def.megla && def.megla.vid) || 23, m = new THREE.MeshLambertMaterial({ fog: false }), mesh = V.mesh, g = mesh.geometry;
+    m.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRim;\nuniform vec3 uCam;\nuniform vec2 uKR;\nvarying vec3 vKW;\nvarying float vKr;')
+        .replace('#include <project_vertex>', ['#include <project_vertex>', 'vKW = position; vKr = aRim;',
+          'float kD = length( position - uCam ), kR = uKR.x + ( uKR.y - uKR.x ) * ( 1.0 - exp( -max( 0.0, kD - 400.0 ) / 3000.0 ) );',
+          'gl_Position.z = -projectionMatrix[ 2 ][ 2 ] * gl_Position.w + projectionMatrix[ 3 ][ 2 ] * kD / kR;   // (as if it stood at kR on the same line of sight)'].join('\n'));
+      const W2 = r && r.capabilities && r.capabilities.isWebGL2, ST = lo || !W2 ? 0 : LOD.tier > 1 ? 14 : 8, two = (a, b) => (lo ? a : 'mix( ' + b + ', ' + a + ', kA )');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec2 uAir;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;',
+          'vec2 kGx, kGy;', W2 ? 'vec2 kCr( vec2 p ) { return textureGrad( tC, p / 128.0, kGx, kGy ).ra; }' : 'vec2 kCr( vec2 p ) { return texture2D( tC, p / 128.0 ).ra; }',
+          'float kTree( vec2 c, float f ) { return c.x * smoothstep( c.y - 0.07, c.y + 0.07, f * 1.2 - 0.1 ); }   // (a crown\'s height where the wood is f thick)'].join('\n'))
+        .replace('#include <map_fragment>', [
+          'vec4 kn = texture2D( tN, ( vKW.xz - uDem.xy ) * uDem.zw );',
+          'vec3 kN; kN.xz = kn.xy * 2.0 - 1.0; kN.y = sqrt( max( 0.03, 1.0 - dot( kN.xz, kN.xz ) ) ); kN = normalize( kN );',
+          'vec2 kh = normalize( kN.xz + vec2( 1e-4 ) ), ka = abs( kh ), kb = abs( vec2( kh.x + kh.y, kh.x - kh.y ) );',
+          'bool kax = ka.x > ka.y, kbx = kb.x > kb.y;',
+          'vec2 kuA = vec2( kax ? vKW.z : vKW.x, vKW.y ) / 128.0, kuB = vec2( ( kbx ? vKW.x - vKW.z : vKW.x + vKW.z ) * 0.70711, vKW.y ) / 128.0;   // (the rock: along the contour and up, by the nearest of eight directions)',
+          'float kA = smoothstep( 0.9, 0.945, max( ka.x, ka.y ) );',
+          'vec4 kp = ' + two('texture2D( tP, kuA )', 'texture2D( tP, kuB + 0.37 )') + ', kg = texture2D( tP, vKW.xz / 128.0 ), kw = texture2D( tP, vKW.zx / 810.0 );',
+          'float kst = 1.0 - smoothstep( 0.6, 0.8, kN.y + ( kw.b - 0.5 ) * 0.3 + ( kp.g - 0.5 ) * 0.08 );   // (steep: bare rock)',
+          'vec3 kS = vec3( 0.0, 1.0, 0.0 ), kSc = vec3( 0.0 );', '#if NUM_DIR_LIGHTS > 0', 'kS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; kSc = directionalLights[ 0 ].color;', '#endif',
+          '// the line of sight through the wood: where it enters the crowns\' layer (k0) and where it meets the ground',
+          'vec3 kv = normalize( vKW - uCam ); vec2 kgr = kN.xz / kN.y, kj = ( kg.ba - 0.5 ) * 14.0;',
+          'float kse = max( 0.25, - kv.y - dot( kgr, kv.xz ) ), ktm = min( 27.0 / kse, 90.0 );',
+          'vec2 kd = kv.xz * ktm, k0 = vKW.xz - kd, kq = vKW.xz;',
+          'vec4 kl = texture2D( tL, ( vKW.xz + kj - uLc.xy ) * uLc.zw ), kl0 = texture2D( tL, ( k0 + kj - uLc.xy ) * uLc.zw );',
+          'float kwa = smoothstep( 0.42, 0.56, kl.b ), kro = smoothstep( 0.3, 0.7, kl.g + ( kp.g - 0.5 ) * 0.4 );',
+          'float kf1 = smoothstep( 0.2, 0.75, kl.r ) * ( 1.0 - 0.85 * kst ) * ( 1.0 - kwa ), kf0 = smoothstep( 0.2, 0.75, kl0.r ) * ( 1.0 - 0.85 * kst ), kH = 0.0, kid = 0.0, kfm = kf1;',
+          'kGx = dFdx( vKW.xz ) / 128.0; kGy = dFdy( vKW.xz ) / 128.0;',
+          'if ( kf0 + kf1 > 0.03 ) {',
+          ...(ST ? ['  float kpg = 0.0;', '  for ( int i = 1; i <= ' + ST + '; i ++ ) {', '    float ks = float( i ) / ' + ST + '.0, kf = mix( kf0, kf1, ks ); vec2 kc2 = kCr( k0 + kd * ks );', '    float kgap = kTree( kc2, kf ) - ( 1.0 - ks ) * ktm * kse / 27.0;',
+            '    if ( kgap > 0.0 ) { ks -= clamp( kgap / ( kgap - kpg ), 0.0, 1.0 ) / ' + ST + '.0; kq = k0 + kd * ks; kH = max( 0.02, ( 1.0 - ks ) * ktm * kse / 27.0 ); kid = kc2.y; kfm = kf; break; }', '    kpg = kgap;', '  }']
+            : ['  vec2 kc2 = kCr( k0 + kd * 0.62 ); kfm = mix( kf0, kf1, 0.62 ); kH = kTree( kc2, kfm ); kid = kc2.y; kq = k0 + kd * 0.62;']),
+          '}',
+          'float kT = smoothstep( 0.03, 0.09, kH ), kNL = dot( kN, kS ), kLit = smoothstep( -0.04, 0.1, kNL );   // (kT: a crown here; kLit: the slope itself in the sun)',
+          'vec3 kc = mix( vec3( 0.33, 0.36, 0.205 ), vec3( 0.49, 0.44, 0.295 ), clamp( 0.45 + ( kw.b - 0.5 ) * 2.4 + dot( kN.xz, vec2( -0.5, 0.75 ) ) * 0.5, 0.0, 1.0 ) ) * kg.b * 2.0;   // (the meadow: drier towards the south-west)',
+          'kc = mix( kc, vec3( 0.47, 0.435, 0.39 ) * kg.r * 2.0, kro * 0.75 );   // (scree)',
+          'kc = mix( kc, vec3( 0.2, 0.185, 0.13 ) * ( 0.6 + kg.b ), kf1 * 0.8 );   // (the wood\'s floor)',
+          'float kr = max( kst, kro * ( 1.0 - smoothstep( 0.7, 0.88, kN.y ) ) );',
+          'kc = mix( kc, vec3( 0.47, 0.41, 0.36 ) * ( 0.86 + 0.28 * kw.g ) * kp.g * 2.0, kr );   // (rock: the warm brown of the rocks by the road)',
+          'kc = mix( kc, vec3( 0.52, 0.5, 0.46 ) * kg.r * 2.0, smoothstep( 0.16, 0.36, kl.b ) * ( 1.0 - kr ) );   // (the river\'s gravel)',
+          'kc = mix( kc, mix( vec3( 0.36, 0.45, 0.43 ), vec3( 0.8, 0.84, 0.83 ), smoothstep( 0.52, 0.72, kg.g * 0.6 + kw.g * 0.4 ) ), kwa );   // (the Chenab: silty, white over the rapids)',
+          'float ks = ( kp.a * 2.0 - 1.0 ) * ( 1.0 - kwa ) * ( 1.0 - smoothstep( 0.8, 0.97, kN.y ) );',
+          'vec3 kTa = kA > 0.5 ? ( kax ? vec3( 0.0, 0.0, 1.0 ) : vec3( 1.0, 0.0, 0.0 ) ) : ( kbx ? vec3( 0.70711, 0.0, -0.70711 ) : vec3( 0.70711, 0.0, 0.70711 ) );',
+          'vec3 kM = normalize( mix( kN, vec3( 0.0, 1.0, 0.0 ), kwa ) - kTa * ks * 0.45 );',
+          'float kAo = mix( 0.7, 1.25, kn.b ) * ( 1.0 - 0.45 * kf1 );',
+          'if ( kT > 0.0 ) {   // (a crown: its own slope, lit from the sun\'s side, dark below)',
+          ...(lo ? ['  vec3 kC = normalize( vec3( kS.x * ( kH - 0.4 ), 0.8, kS.z * ( kH - 0.4 ) ) );']
+            : ['  float kx = kTree( kCr( kq + vec2( 1.0, 0.0 ) ), kfm ) - kTree( kCr( kq - vec2( 1.0, 0.0 ) ), kfm ), kz = kTree( kCr( kq + vec2( 0.0, 1.0 ) ), kfm ) - kTree( kCr( kq - vec2( 0.0, 1.0 ) ), kfm );', '  vec3 kC = normalize( vec3( -kx * 27.0, 5.0, -kz * 27.0 ) );']),
+          '  kc = mix( kc, mix( vec3( 0.11, 0.18, 0.14 ), vec3( 0.225, 0.345, 0.27 ), kH * 1.1 ) * ( 0.8 + 0.4 * fract( kid * 7.31 ) ), kT ); kM = normalize( mix( kM, kC, kT ) ); kAo = mix( kAo, 0.4 + 0.85 * kH, kT );',
+          '}',
+          'float kSh = 0.0, khs = max( 0.25, kS.y + dot( kgr, kS.xz ) );   // (the trees\' shadows)',
+          ...(lo ? [] : ['if ( kLit > 0.0 && kfm > 0.02 ) for ( int i = 1; i <= 3; i ++ ) { float kt = ( 1.0 - kH ) * ( float( i ) * float( i ) ) / 10.0; kSh = max( kSh, smoothstep( 0.0, 0.12, kTree( kCr( kq + kS.xz * kt * 27.0 / khs ), kfm ) - kH - kt ) ); }']),
+          'diffuseColor.rgb = kc;',
+          'kDir = kSc * saturate( dot( kM, kS ) ) * kLit * ( 1.0 - 0.8 * kSh ); kInd = ambientLightColor + kSc * 0.1 * saturate( - dot( kN.xz, kS.xz ) * 1.4 );   // (and the sunlit slope opposite shines back into the shade)',
+          '#if NUM_HEMI_LIGHTS > 0', 'kInd += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, 0.5 * kM.y + 0.5 );', '#endif',
+          'kInd *= kAo;'].join('\n'))
+        .replace(/reflectedLight\.directDiffuse \*= BRDF_Diffuse_Lambert\( diffuseColor\.rgb \) \* getShadowMask\(\);/, 'reflectedLight.directDiffuse = kDir * diffuseColor.rgb; reflectedLight.indirectDiffuse = kInd * diffuseColor.rgb;')
+        .replace('#include <dithering_fragment>', ['#include <dithering_fragment>', 'float kDist = distance( vKW, uCam ), kHz = 1.0 - exp( -kDist * 0.001 * uAir.x );',
+          'kHz = max( kHz, 0.4 * ( 1.0 - smoothstep( 190.0, 330.0, kDist ) ) );   // (where the near ground ends in its own fog)',
+          'kHz = max( kHz, vKr ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uHz * mix( vec3( 0.74, 0.88, 1.04 ), vec3( 1.0 ), kHz ), kHz );   // (thin air blue, thick air pale)'].join('\n')); };
+    m.customProgramCacheKey = () => 'klValley' + (lo ? '-lo' : '');
+    g.attributes.position.array.set(V.P0); g.attributes.position.needsUpdate = true; { const X1 = Q.x0 + (nx - 1) * Q.cell, Z1 = Q.z0 + (nz - 1) * Q.cell, F = new Float32Array(V.rim);   // (the model's end hidden in 420 m of thickening air)
+      for (let k = 0; k < F.length; k++) { const x = V.P0[k * 3], z = V.P0[k * 3 + 2], e = Math.min(x - Q.x0, X1 - x, z - Q.z0, Z1 - z); F[k] = Math.max(F[k], Math.pow(sstep(420, 0, e), 1.5));
+        const u = clamp((x - Q.x0) / Q.cell, 0, nx - 1.001), v = clamp((z - Q.z0) / Q.cell, 0, nz - 1.001), o = Math.floor(v) * nx + Math.floor(u), a = u % 1, b = v % 1, d = (i) => h[i] - P.dem[i];
+        g.attributes.position.array[k * 3 + 1] += lerp(lerp(d(o), d(o + 1), a), lerp(d(o + nx), d(o + nx + 1), a), b); } g.setAttribute('aRim', new THREE.BufferAttribute(F, 1)); }
+    g.deleteAttribute('color'); g.deleteAttribute('aHz');
+    mesh.material = m;
+    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uAir.value.x = 3.912 / lerp(vis, 4, clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1)); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 4 km)
+    V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
+    return V;
+  }
   function unTileOn(ti, tj) {   // 0: none, 1: full tile (5 m cells), 2: coarse outer ring (10 m cells, in the haze)
     const G = API.VR.G, L = VRC * VRT, d = vrDist(G.x0 + (ti + 0.5) * L, G.z0 + (tj + 0.5) * L);
     return d < 300 ? 1 : d < 440 ? 2 : 0;
@@ -1394,6 +1523,7 @@
     if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
+    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
   }
 
