@@ -362,9 +362,15 @@ Resnične vrednosti so okvirne. Igra ima približno 1,5- do 2,3-krat več oprije
 | trava | ×1,21 (prej ×1,00) | ×1,8–2,5 |
 | makadam | ×0,98 | ×1,3–1,6 (predlog 1) |
 | tovornjak proti avtu, suho | ×1,32–1,49 | ×1,3–1,6 |
+| Bočni oprijem pri 80 km/h, delež suhega asfalta (kaze): moker asfalt | ×0,66 | ×0,65–0,8 |
+| sneg, led | ×0,46, ×0,21 | ×0,25–0,4, ×0,1–0,2 |
+| makadam, trava | ×0,81, ×0,55 | ×0,6–0,75, ×0,4–0,55 |
+| Teža na sprednji osi, miruje → polno zavira: kaze | 52 → 63 % | 52 → 70 % |
+| titan | 55 → 62 % | 55 → 64 % |
 
 - 0–100 km/h je enako kot v Klasični: kaze 3,6 s, formula 2,5 s, titan 7,3 s, cisterna 17,4 s.
-- Bočni oprijem pri 100 km/h, Klasična in Nova: kaze 2,25 in 2,18 g, formula 2,86 in 2,74 g, titan 1,87 in 1,80 g. Ostane, ker Nova zavija kot Klasična (odločitev uporabnika).
+- Bočni oprijem pri 100 km/h, Klasična in Nova: kaze 2,25 in 2,18 g, formula 2,86 in 2,74 g, titan 1,87 in 1,80 g. Ostane, ker Nova zavija kot Klasična (odločitev uporabnika). Na makadamu, travi, pesku, v dežju in snegu je razlika med njima pri avtih največ 7 %, pri tovornjaku na travi 13 %.
+- Prenos teže računa Nova naprej in nazaj (0,35 resničnega na 1 g, ker ima igra več oprijema), med notranjimi in zunanjimi kolesi pa ne. Klasična ga ne računa. Razmerja so smiselna.
 - Klanci: brez pedal avto na 15–19 % zleze 0,3–0,4 m in stoji; 60–0 km/h navkreber in navzdol 8,4 in 9,2 m (kaze, suho), 14,4 in 19,6 m (titan, dež).
 - Igralec ročne zavore nima. Vzvratna hitrost, iztek in obračalni krog so enaki kot v Klasični.
 
