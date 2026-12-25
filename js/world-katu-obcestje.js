@@ -136,7 +136,7 @@
   // above; its tufts are the track's own, js/world-katu.js). One mesh per cell of CELL metres; its own numbers, so nothing else moves ----
   const CELL = 160, STONE = [[0.5, 0.475, 0.43], [0.42, 0.4, 0.375], [0.58, 0.55, 0.495], [0.36, 0.345, 0.325]];
   function dress(ctx, o) {
-    const { root, out } = ctx, mat = out.matV; if (!mat) return;
+    const { root, out } = ctx, mat = out.matKt || out.matV; if (!mat) return;
     const R = API.rng(7871), w = T.w, cells = new Map(), Q = {}, st = { stones: 0, verts: 0, cells: 0 };
     const cell = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = cells.get(k); if (!g) cells.set(k, g = new GB()); return g; };
     const free = (x, z, i) => { if ((o.bad && o.bad(x, z)) || (ctx.excluded && ctx.excluded(x, z)) || onWay(x, z, 0.3)) return false; T.queryLook(x, z, i, Q); return !(Q.k >= 0); };

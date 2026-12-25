@@ -253,32 +253,39 @@
   function ktSoft(g, n0, k) {   // turns the normals added to g since n0 towards the sky by k: a small thing gets light also from the sky and the bright ground, its shaded side does not go black
     const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + k, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; }
   }
-  function ktLeafLook(m) {   // the crowns up close: clumps of needles or leaves in light and shade and a ragged outline instead of smooth facets (measured in metres, alike on a tree and on a shrub); the trunks stay
+  function ktLeafLook(m, sh0) {   // the crowns up close: clumps of needles or leaves with ragged edges, in light and shade, instead of smooth facets (measured in metres, alike on a tree and on a shrub), and the trees' branches: a twig with its shoots of needles, or a spray of leaves, cut out of each triangle.
+    // aEd: 0 at a clump's rim, 1 in its middle and on the trunk; on a branch how far along it (else -1), how far across, and its length (below 0: leaves). sh0: only the cuts, for the shadow (a depth material)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp; varying vec3 vLk;').replace('#include <project_vertex>', ['#include <project_vertex>', '#ifdef USE_INSTANCING',
-        'vec3 ls = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vLp = position * ls + vec3(instanceMatrix[3].x * 0.37, 0.0, instanceMatrix[3].z * 0.53);',
-        'vec3 lo = normalize(mat3(modelViewMatrix) * (mat3(instanceMatrix) * (vec3(position.x, (position.y - 0.45) * 0.2, position.z) / ls / ls)));', '#else', 'vLp = position; vec3 lo = normalize(normalMatrix * normal);', '#endif',
-        'vLk = vec3(smoothstep(0.035, 0.06, length(position.xz)), abs(dot(lo, normalize(mvPosition.xyz))), -mvPosition.z);'].join('\n'));   // (crown or trunk, how far it faces the eye, the distance)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk;',
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEd; varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;').replace('#include <project_vertex>', ['#include <project_vertex>', 'vLp = position; vFr = aEd.yzw;', '#ifdef USE_INSTANCING',
+        'vLp = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)) + vec3(instanceMatrix[3].x * 0.37, 0.0, instanceMatrix[3].z * 0.53); vFr.z *= length(instanceMatrix[0].xyz);', '#endif',
+        'vLk = vec3(max(smoothstep(0.035, 0.06, length(position.xz)), smoothstep(0.5, 0.6, position.y)), aEd.x, -mvPosition.z);'].join('\n'));   // (crown or trunk, how far from the clump's rim, the distance)
+      const cut = '  float tw = 0.0, fi = lN(vLp * vec3(15.0, 11.0, 15.0)); if (vLk.y < mix(0.27, 0.3 * lN(vLp * vec3(6.0, 4.5, 6.0) + 3.0) + 0.3 * fi, nr)) discard;\n  if (vFr.x > -0.5) { float a = abs(vFr.y), l = abs(vFr.z), wv = lN(vLp * 1.9), e = (0.8 * (1.0 - vFr.x) + 0.02) * (0.6 + 0.6 * wv), sh = abs(fract((vFr.x - a * 0.85) * l / 0.24 + wv * 1.5) - 0.5) * 2.0;\n' +
+        '    tw = step(a * l, 0.03 * (1.0 - vFr.x) + 0.005); if (vFr.z < 0.0) { tw = 0.0; if (a > e * 1.15 || mix(0.5, fi, nr) < 0.36 + 0.3 * a / e) discard; } else if (tw < 0.5 && (a > e || mix(0.5, sh, nr) > 0.95 - 0.55 * a / e + (fi - 0.5) * 0.9)) discard; }';
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;',
         'float lH(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
-        'float lN(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(lH(i), lH(i + e.xyy), f.x), mix(lH(i + e.yxy), lH(i + e.xxy), f.x), f.y), mix(mix(lH(i + e.yyx), lH(i + e.xyx), f.x), mix(lH(i + e.yxx), lH(i + e.xxx), f.x), f.y), f.z); }'].join('\n'))
-        .replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - smoothstep(40.0, 110.0, vLk.z), n = lN(vLp * 1.6) * 0.6 + mix(0.5, lN(vLp * 4.5 + 7.0), nr) * 0.4;',
-        '  if (vLk.x > 0.5 && n < (1.0 - smoothstep(0.1, 0.6, vLk.y)) * 0.62) discard; diffuseColor.rgb *= mix(1.0, 0.5 + n, vLk.x); }'].join('\n')); };
-    m.customProgramCacheKey = () => key + 'ktLeaf';
+        'float lN(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(lH(i), lH(i + e.xyy), f.x), mix(lH(i + e.yxy), lH(i + e.xxy), f.x), f.y), mix(mix(lH(i + e.yyx), lH(i + e.xyx), f.x), mix(lH(i + e.yxx), lH(i + e.xxx), f.x), f.y), f.z); }'].join('\n'));
+      if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float nr = 1.0;\n' + cut + ' }'); return; }
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - smoothstep(45.0, 120.0, vLk.z), n = lN(vLp * 1.6) * 0.5 + mix(0.5, lN(vLp * 6.0 + 7.0), nr) * 0.5;', cut,
+        '  n += (fi - 0.5) * 0.4 * nr; diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * n) * (0.82 + 0.26 * vLk.y), vLk.x); if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2); }'].join('\n'))
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.6, 1.62, 1.25), vLk.x);'); };   // (the last: light scattered through the crown, warmer than the sky's: its shaded side was nearly black)
+    m.customProgramCacheKey = () => key + (sh0 ? 'ktLeafS' : 'ktLeaf');
     return m;
   }
-  function ktRockLook(m) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is
+  function ktRockLook(m, fine) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them, small humps lit from the sun's side and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is. fine: the loose stones', all of it that many times smaller, and the pale ground's light on their shaded sides
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd; varying vec3 vKp; varying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = normal; vGw = vKp.xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKp; varying vec3 vKn;\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-        '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd); vec2 q = abs(vKn.x) > abs(vKn.z) ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);',
+        '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd), rl = 0.0; vec3 an = abs(vKn); bool tp = an.y > 1.6 * max(an.x, an.z), sx = an.x > an.z; vec2 lq = vec2(0.0), q = tp ? vKp.xz : sx ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);' + (fine ? ' q *= ' + fine.toFixed(2) + ';' : ''),
+        '  #if NUM_DIR_LIGHTS > 0', '  { vec3 l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; lq = tp ? l.xz : sx ? vec2(l.z - l.x * 0.3, l.y + l.x * 0.15) : vec2(l.x + l.z * 0.35, l.y + l.z * 0.2); }', '  #endif',
         '  float big = gNoise(q * 0.16), w1 = gNoise(q * 0.7 + 4.0), gr = gNoise(q * 5.3 + 2.0); vec2 p = vec2(q.x * 0.88 + q.y * 0.47, q.y * 0.88 - q.x * 0.47) * vec2(1.1, 0.42) + (w1 - 0.5) * 0.16, ip = floor(p), fp = p - ip, id = ip, d0 = vec2(0.0);',
         '  float f1 = 9.0, f2 = 9.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = g + vec2(gHash(ip + g), gHash(ip + g + 37.0)) * 0.9 - fp; float d = dot(o, o); if (d < f1) { f2 = f1; f1 = d; id = ip + g; d0 = o; } else if (d < f2) f2 = d; }',   // (the nearest block and the next one)
         '  float e = sqrt(f2) - sqrt(f1), h = gHash(id + 11.0), h2 = gHash(id + 71.0), ck = (1.0 - smoothstep(0.0, 0.07, e)) * smoothstep(0.56, 0.78, gNoise(q * 0.4 + 31.0));',
-        '  diffuseColor.rgb *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck) * (0.9 + 0.2 * gr), nr); }'].join('\n')); };
-    m.customProgramCacheKey = () => key + 'ktRock';
+        '  rl = (gNoise(q * 1.9 + 8.0) - gNoise((q + lq * 0.2) * 1.9 + 8.0)) * 0.9 + (gr - gNoise((q + lq * 0.07) * 5.3 + 2.0)) * 0.7;',
+        '  diffuseColor.rgb *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck) * (0.9 + 0.2 * gr) * (1.0 + rl), nr); }'].join('\n'));
+      if (fine) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vec3(1.5, 1.38, 1.2);'); };
+    m.customProgramCacheKey = () => key + 'ktRock' + (fine || '');
     return m;
   }
   function ktGrassLook(m) {
@@ -498,7 +505,6 @@
     { const cols = ['#f6f6f2', '#2d6fd0', '#f6f6f2', '#f2c63a', '#f6f6f2', '#3a9a4c', '#f6f6f2', '#2d6fd0']; cols.forEach((cl, k) => { x.fillStyle = cl; x.fillRect(512 + k * 16, 128, 16, 128); }); }
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ktA2Tex = t);
   }
-  const { AB, aStar, aTier, aTrunk } = API;   // (Drevesa A: the soft trees' kit, docs/drevesa-a.md)
   let ktTuG = null;
   function ktTuftGeo() {   // (1 m across, 1 m tall, scaled and tinted per instance) a clump of dry steppe grass (feather grass, fescue): a dozen narrow blades fanning out, dark at the foot,
     // straw at the tip; the camera looks down on it, so they lean well out (36 vertices, the shared clump 45)
@@ -513,10 +519,11 @@
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.computeBoundingSphere(); return (ktTuG = g);
   }
-  function ktTreeGeo(kind) {   // unit trees (height 1; the instances scale and tint them): 0 Siberian larch (light, open tiers of soft needles), 1 Siberian stone pine (the
+  function ktTreeGeo(kind) {   // unit trees (height 1; the instances scale and tint them): 0 Siberian larch (a slim, light cone the trunk shows through), 1 Siberian stone pine (the
     // 'cedar': dark, dense, a broad rounded crown), 2 birch, 3 poplar or willow of the valley floor, 4 a shrub (caragana, spiraea, dwarf birch: a low mound),
     // 5 a juniper mat on the rocks
-    const g = new GB(), b = new AB(), R = rng(740 + kind), rs = API.ROCK_SMOOTH;
+    const g = new GB(), R = rng(740 + kind), rs = API.ROCK_SMOOTH, ed = new Map();   // (ed: aEd of the vertices that are not in the middle of a clump: ktLeafLook)
+    const edge = (...pts) => { const q = g.P.length / 3; for (let i = q - 3; i < q; i++) for (const [p, v] of pts) if (g.P[i * 3] === p[0] && g.P[i * 3 + 1] === p[1] && g.P[i * 3 + 2] === p[2]) ed.set(i, v); };
     // one closed, lumpy crown from y0 to y1, widest (rm) at the share fm of its height, SN corners round, RN rows: lumps stand out light (lt), the hollows between them dark (dk); lit half as a round bush, half by its own faces
     const crown = (y0, y1, rm, fm, SN, RN, dk, lt) => { const V = [], cen = [0, y0 + (y1 - y0) * 0.45, 0];
       for (let j = 0; j <= RN; j++) { const f = j / RN, u = f > fm ? (f - fm) / (1 - fm) : (fm - f) / fm, rr = j === 0 || j === RN ? 0.1 * rm : rm * Math.sqrt(Math.max(0.05, 1 - u * u)), row = []; V.push(row);
@@ -532,29 +539,33 @@
       const a = k * 2.39996 + 0.6 * R(), c = Math.cos(a), s = Math.sin(a), [x, y, z, n0, n1, n2] = at((k + 0.5) / M, c, s, 0.82 + 0.36 * R()), l = Math.hypot(n0, n1, n2), n = [n0 / l, n1 / l, n2 / l];
       const u = [-s, 0, c], w = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]], r = r0 * (0.8 + 0.4 * R()), t0 = R() * TAU, dk = vary(col, R, 0.2), lt = vary(tip, R, 0.16), top = [x + n[0] * len, y + n[1] * len, z + n[2] * len], rim = [];
       for (let e = 0; e < F; e++) { const g0 = t0 + e / F * TAU, p = r * (0.8 + 0.4 * R()), cu = Math.cos(g0) * p, cw = Math.sin(g0) * p; rim.push([x + u[0] * cu + w[0] * cw, Math.max(0, y + u[1] * cu + w[1] * cw), z + u[2] * cu + w[2] * cw]); }
-      for (let e = 0; e < F; e++) g.triON(rim[e], rim[(e + 1) % F], top, n, n, n, ins, dk, dk, lt); } };
-    API.ROCK_SMOOTH = kind >= 1;   // (soft, rounded crowns; the larch's tiers soft in the kit A)
-    if (kind === 0) {   // larch: a slim reddish trunk, five light tiers of drooping branches and a thin spire
-      const col = [0.42, 0.57, 0.26], tip = [0.6, 0.72, 0.36];
-      aTrunk(b, 0, -0.02, 0, 0.022, 0.62, 3, [0.42, 0.27, 0.18], 0.008);
-      [[0.2, 0.22, 0.17], [0.36, 0.18, 0.16], [0.51, 0.145, 0.15], [0.65, 0.105, 0.14], [0.77, 0.07, 0.13]].forEach(([y, r, h], k) => aStar(b, 0, y, 0, r, h, 4, vary(col, R, 0.12), tip, k * 1.1 + 0.3, 0.07));
-      aTier(b, 0, 0.88, 0, 0.03, 0.12, 3, col, tip, 0.2);
+      const inn = ins || [x - n[0] * 0.4, y - n[1] * 0.4, z - n[2] * 0.4]; for (let e = 0; e < F; e++) { const p = rim[e], q = rim[(e + 1) % F]; g.triON(p, q, top, n, n, n, inn, dk, dk, lt); edge([p, [0, -1, 0, 0]], [q, [0, -1, 0, 0]]); } } };
+    // M flat branches round the trunk from y0 to y1, len(f) long at the share f of the crown's height, a triangle each; dr, up: how they lean at its foot and top (drooping, rising); ro: how far they turn about themselves; leaf: leaves, not needles
+    const fronds = (M, y0, y1, len, dr, up, ro0, col, tip, leaf) => { for (let k = 0; k < M; k++) {
+      const f = (k + 0.5) / M, a = k * 2.39996 + 0.8 * R(), c = Math.cos(a), s = Math.sin(a), L = len(f) * (0.7 + 0.5 * R()), y = lerp(y0, y1, f) + 0.02 * (R() - 0.5), h = L * 0.5 * lerp(dr, up, f), w = 0.62 * L, ro = ro0 * (R() - 0.5) * w, l0 = leaf ? -L : L;
+      const at = (u, v, dy) => [c * u - s * v, y + dy, s * u + c * v], A = at(0, 0, 0), B = at(L, w, h + ro), C = at(L, -w, h - ro), nn = (v) => { const x = c * 0.45 - s * v, z = s * 0.45 + c * v, l = Math.hypot(x, 0.85, z); return [x / l, 0.85 / l, z / l]; }, dk = vary(col, R, 0.2), lt = vary(tip, R, 0.16);
+      g.triON(A, B, C, nn(0), nn(0.5), nn(-0.5), [c * L * 0.5, y - 1, s * L * 0.5], dk, lt, lt); edge([A, [1, 0, 0, l0]], [B, [1, 1, 0.62, l0]], [C, [1, 1, -0.62, l0]]); } };
+    const oval = (rm, fm) => (f) => { const u = f > fm ? (f - fm) / (1 - fm) : (fm - f) / fm; return rm * Math.sqrt(Math.max(0.05, 1 - u * u)); };   // (a crown widest, rm, at the share fm of its height)
+    API.ROCK_SMOOTH = true;   // (soft, rounded crowns)
+    if (kind === 0) {   // larch: a slim reddish trunk to the top, light branches with shoots of needles in a slim cone round it, the low ones drooping, the top ones rising: the crown lets the light through
+      cyl(g, 0, -0.02, 0, 0.022, 0.96, 3, [0.36, 0.29, 0.23], null, 0.004);
+      fronds(80, 0.15, 0.985, (f) => lerp(0.4, 0.07, Math.pow(f, 0.85)), -0.25, 0.7, 0.45, [0.27, 0.32, 0.18], [0.42, 0.475, 0.28]);
     } else if (kind === 1) {   // stone pine: a short trunk under one dense, lumpy, egg-shaped crown of dark needles
       cyl(g, 0, -0.02, 0, 0.03, 0.3, 4, [0.4, 0.34, 0.29], null, 0.022);
-      crown(0.13, 1, 0.22, 0.36, 7, 8, [0.22, 0.28, 0.19], [0.44, 0.51, 0.35]);
+      crown(0.18, 0.93, 0.15, 0.36, 6, 4, [0.17, 0.215, 0.145], [0.25, 0.3, 0.2]); fronds(100, 0.15, 0.98, oval(0.33, 0.36), 0, 1.5, 0.8, [0.2, 0.25, 0.16], [0.38, 0.44, 0.27]);
     } else if (kind === 2) {   // birch: a slim white trunk, dark at the foot, under a light, narrow crown
       cyl(g, 0, -0.02, 0, 0.019, 0.16, 3, [0.3, 0.28, 0.26], null, 0.016); cyl(g, 0, 0.14, 0, 0.016, 0.4, 3, [0.86, 0.86, 0.82], null, 0.01);
-      crown(0.3, 1, 0.19, 0.4, 6, 6, [0.27, 0.35, 0.18], [0.5, 0.58, 0.32]);
+      crown(0.36, 0.9, 0.1, 0.4, 5, 4, [0.26, 0.33, 0.18], [0.36, 0.43, 0.24]); fronds(84, 0.3, 0.97, oval(0.29, 0.4), -0.35, 1.5, 1.3, [0.28, 0.35, 0.19], [0.5, 0.57, 0.33], true);
     } else if (kind === 3) {   // poplar or willow: a grey trunk under one big, rounded crown
       cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, [0.45, 0.43, 0.38], null, 0.025);
-      crown(0.22, 0.94, 0.34, 0.45, 7, 6, [0.21, 0.29, 0.16], [0.42, 0.5, 0.3]);
+      crown(0.27, 0.88, 0.2, 0.45, 6, 4, [0.22, 0.29, 0.17], [0.32, 0.39, 0.23]); fronds(96, 0.23, 0.93, oval(0.46, 0.45), -0.2, 1.4, 1.3, [0.25, 0.32, 0.18], [0.44, 0.51, 0.31], true);
     } else if (kind === 4) {   // a shrub: two dozen clumps of leaves over a low, uneven dome
-      tufts(24, 4, 0.17, 0.13, [0.32, 0.34, 0.25], [0.48, 0.49, 0.36], [0, -0.3, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.37 * sy * q, 0.1 + 0.5 * cy * q, s * 0.37 * sy * q, c * sy, cy + 0.35, s * sy]; });
+      tufts(24, 4, 0.21, 0.14, [0.32, 0.34, 0.25], [0.48, 0.49, 0.36], [0, -0.3, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.37 * sy * q, 0.1 + 0.5 * cy * q, s * 0.37 * sy * q, c * sy, cy + 0.35, s * sy]; });
     } else {   // juniper: a low, spreading, dull dark mat
-      tufts(22, 4, 0.16, 0.1, [0.2, 0.245, 0.19], [0.36, 0.4, 0.31], [0, -0.4, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.4 * sy * q, 0.16 + 0.5 * cy * q, s * 0.4 * sy * q, c * sy, cy + 0.6, s * sy]; });
+      tufts(22, 4, 0.2, 0.11, [0.2, 0.245, 0.19], [0.36, 0.4, 0.31], [0, -0.4, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.4 * sy * q, 0.16 + 0.5 * cy * q, s * 0.4 * sy * q, c * sy, cy + 0.6, s * sy]; });
     }
     API.ROCK_SMOOTH = rs;
-    const geo = kind < 1 ? b.geometry() : g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(), E = new Float32Array(g.P.length / 3 * 4); for (let i = 0; i < E.length; i += 4) E.set(ed.get(i / 4) || [1, -1, 0, 0], i); geo.setAttribute('aEd', new THREE.BufferAttribute(E, 4)); geo.computeBoundingSphere(); return geo;
   }
   // a yurt of the camps (white felt over a lattice: walls, a low cone of a roof, the smoke ring at its top; a painted wooden door, a band of ornament)
   function ktYurt(g, x, y, z, rot, r) {
@@ -891,7 +902,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the run's boards, ban2: the signs)
+    const scen = new Chunks(110), scenR = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the run's boards, ban2: the signs)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.86, 0.16, 0.13], [0.96, 0.82, 0.2], [0.16, 0.36, 0.78], [0.95, 0.95, 0.95], [0.2, 0.6, 0.3], [1, 0.55, 0.1], [0.12, 0.14, 0.2], [0.42, 0.62, 0.86], [0.7, 0.3, 0.5]];
     const CR = crowdCtx({ gH: ktGround, near: (x, z) => ktNear(x, z).dd, excluded, maxSlope: 0.6, water: (x, z) => ktRiv(x, z) > -4 }), crSoft = new Set();
@@ -1165,7 +1176,7 @@
 
     /* ---- the woods (instanced per 96 m chunk): larch and stone pine on the plateau and the shady slopes, birches at the edges, poplars and willows down by
        the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe, lone stone pines on the steppe and the rock at the plateau edge. Right up to the ditch, thinner farther out ---- */
-    const tMatT = ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), WIND));   // (the crowns sway in the wind)
+    const tMatT = ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), WIND));   // (the crowns sway in the wind)
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(ktTreeGeo(k), tMatT, 96));
     let nTrees = 0;
     {
@@ -1211,16 +1222,19 @@
       }
     }
     const lt = KTR ? World.rastje.listje(def, tk.slice(0, 4)) : null;   // (Realizem G: the trees' foliage in the measured hue; the caragana and the juniper keep theirs: WorldCover has no shrub cells here)
-    for (const t of tk) t.addTo(root, true);
+    const n0 = root.children.length; for (const t of tk) t.addTo(root, true);
+    const dmT = ktLeafLook(ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), true); for (const m of root.children.slice(n0)) if (m.material === tMatT) m.customDepthMaterial = dmT;   // (their shadows with the same gaps)
 
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
        steppe's feather grass and its flowers on the shoulders ---- */
     {
-      const RV = rng(7851), sch = [[0.56, 0.54, 0.5], [0.5, 0.485, 0.455], [0.62, 0.59, 0.54]];
+      const RV = rng(7851), scen = scenR, sch = [[0.56, 0.54, 0.5], [0.5, 0.485, 0.455], [0.62, 0.59, 0.54]];
       API.ROCK_SMOOTH = false;   // (broken rock: edges, no rounded cobbles)
       // a stone standing on the slope: its foot down to the lowest ground around it (rock has no underside: on a slope its lower edge hung in the air), its
       // top where it was, but the whole no taller than 1.6 of its half width, less on a steep face (sunk into it: it stood out of the wall as a pillar)
-      const sit = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const n0 = g.N.length, v = sit0(g, x, cy, z, rx, ry, rz, rot, col, R, jit); ktSoft(g, n0, 0.8); return v; }, sit0 = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const c = Math.cos(rot), s = Math.sin(rot); let lo = cy - 0.4 * ry, up = -1e9, dn = 1e9;
+      const sit = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const n0 = g.N.length, v = sit0(g, x, cy, z, rx, ry, rz, rot, col, R, jit), y0 = ktGround(x, z); ktSoft(g, n0, 0.8);
+        for (let i = n0; i < g.P.length; i += 3) { const k = 0.66 + 0.34 * clamp((g.P[i + 1] - y0) / (0.6 * ry), 0, 1); g.C[i] *= k; g.C[i + 1] *= k; g.C[i + 2] *= k; }   // (darker towards the ground)
+        return v; }, sit0 = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const c = Math.cos(rot), s = Math.sin(rot); let lo = cy - 0.4 * ry, up = -1e9, dn = 1e9;
         for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, u = Math.cos(a) * rx * 0.95, v = Math.sin(a) * rz * 0.95, y = ktGround(x + u * c - v * s, z + u * s + v * c); lo = Math.min(lo, y - 0.1); up = Math.max(up, y); dn = Math.min(dn, y); }
         const h = Math.min(cy + 0.6 * ry - lo, Math.max(ry, 1.6 * rx) * Math.min(1, 1.2 / Math.hypot(1, (up - dn) / (1.9 * Math.min(rx, rz))))); rock(g, x, lo + 0.4 * h, z, rx, h, rz, rot, col, R, jit); };
       for (let s = 4; s < T.len - 4; s += 3.4) for (const side of [-1, 1]) {   // the verges: small stones
@@ -1283,7 +1297,7 @@
 
     /* ---- finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    scen.addTo(sceneryGroup, matV, true, true); scenR.addTo(sceneryGroup, out.matKt = ktRockLook(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 2.2), true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ktAtlas(cpAlt), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
