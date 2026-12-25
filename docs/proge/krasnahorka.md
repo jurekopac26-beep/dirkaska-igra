@@ -51,7 +51,7 @@ Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz) in na servisni cesti
 - **glavna cesta v križišču pri 2540 m** (OSM poti 1537287677, `secondary`, asfalt, 3 pasovi, in 1187075392, 2 pasova): 294 m od križišča na levo, zadnjih 30 m zbledi; tla so od 30 m naprej zravnana počez, drevja na njej ni; znak STOP stoji 1 m za robom njenega asfalta (po pregledu 23. 12. prestavljen: prej je stal ob dirkalni cesti, 1,5 m znotraj pasu glavne). **Črte so predpostavka** (robni, polna med smerema, prekinjena med pasovoma iste smeri in na dvopasovnem delu), prav tako širina pasu 3,5 m in iztek tretjega pasu čez 20 m: OSM pove samo število pasov.
 - **po pregledu 23. 12.**: skozi parkirani poltovornjak pri ~2505 m ne raste več grm; vozila na P2 (~2760 m) stojijo pravokotno na daljšo stranico, cela na asfaltu, pešpot za njim je prosta (`pullCar` v slogu; druge proge ga nimajo).
 
-Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Referenca proge v `tests/golden/perf.json` (313 tisoč) je starejša od gozda iz 22. 12., zato je ta test rdeč že pred to spremembo; osveži jo Združevanje.
+Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Takratna referenca proge v `tests/golden/perf.json` (313 tisoč) je bila starejša od gozda iz 22. 12.; na `main` je zdaj osvežena (povprečje 482, največ 572 tisoč oglišč).
 
 | Prej | Potem |
 |---|---|
@@ -92,7 +92,7 @@ Vprašanja druge faze (priporočena je možnost a):
 
 **Širine odcepov** (odgovor 2 a): ostanejo 7 m.
 
-Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Potrebni so novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json`.
+Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json` so na `main` z #2309.
 
 **Višine po popravljenem uvozu** (23. 12. 2026; orodje iz PR #2100): višinski model je bil prej prebran približno 15 m vstran. Črta ceste je ista, spremenijo se samo višine: start 623,8 → 622,0 m, cesta povprečno za 1,8 m, največ −6,5 m pri s ≈ 1476 m; največji naklon ostane 11,0 %. Z njimi so na novo izračunane višine stranskih cest (tudi ročno dodane pri 512 m), ploščadi pod gradom in stolpov. Vozila, šotori in stranišča dneva dirke se zdaj izognejo gledalcem (`folk` v `js/world-krasnahorka-dan.js`): po novih višinah bi gasilsko vozilo pri startu stalo med njimi, reševalno na cilju je že prej. **Odprtina v ograji pri 512 m desno** (508–514 m) je ustje makadamskega odcepa, ne napaka.
 
@@ -135,3 +135,5 @@ Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resn
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno (API OSM 0.6, 8. 12. 2026); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (stran državnega muzeja, časopisni članki, spletni popis znamenitosti) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
