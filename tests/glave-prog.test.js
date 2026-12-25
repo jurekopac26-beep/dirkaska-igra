@@ -47,6 +47,9 @@ const g = at(/<script\b[^>]*src="js\/tracks\/glave\.js/), first = at(/<script\b[
 check('index.html loads glave.js before the track scripts', g >= 0 && (first < 0 || g < first));
 const notLazy = heads.filter(h => !new RegExp('<link rel="x-lazy-script" data-lazy="proga-' + h.id + '" href="js/tracks/').test(html) || new RegExp('<script\\b[^>]*src="js/tracks/' + h.id + '\\.js').test(html)).map(h => h.id);
 check('each head\'s full file is only a lazy link (data-lazy="proga-<id>")', !notLazy.length, notLazy.join(','));
+// (and the other way round: a lazy link without a head is a track that no list shows and nothing ever loads, as a frozen one once was)
+const lazyIds = [...html.matchAll(/<link\b[^>]*\bdata-lazy="proga-([^"]+)"/g)].map(m => m[1]), noHead = lazyIds.filter(id => !heads.some(h => h.id === id));
+check('each lazy track link has its head in glave.js', lazyIds.length > 0 && !noHead.length, noHead.join(','));
 
 console.log(bad ? `FAIL ${bad}` : 'glave-prog OK');
 process.exit(bad ? 1 : 0);
