@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, NRC, NRT, RB, box, clamp, cyl, ico, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, parkedCar, rng, sstep } = API;
+  const { GB, NRC, NRT, RB, box, clamp, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, parkedCar, rng, sstep } = API, TAU = Math.PI * 2;
   // the text boards: place names (the town, the city, the country, the villages and the district round the circuit, the region, the province
   // next door), the grandstands' names (def.stands), the start line's, the DRS boards
   const TZ_BAN = [['TUZLA', '#c8102e', '#fff', '#fff'], ['İSTANBUL', '#16213e', '#fff', '#c8102e'], ['BAŞLANGIÇ · BİTİŞ', '#16181c', '#fff', '#c8102e'], ['TÜRKİYE', '#c8102e', '#fff', '#fff'],
@@ -27,26 +27,59 @@
   // circles of 0.25 G round 0.5 G from the pole and of 0.2 G round 0.5625 G, the star of 0.125 G round 0.8208 G, a point to the pole
   const TR = ((r, w) => Object.assign([r], { sym: [['moon', w, 0.5, 0.5, 0.25, 0.0625, 0.2], ['star', w, 0.8208, 0.5, 0.125, 0.0477, 5, Math.PI]] }))([0.86, 0.06, 0.1], [0.97, 0.97, 0.96]);
 
-  // ---- the trees (unit height 1, instanced; LK.woods): 0 an umbrella pine (a bare trunk, a wide flat crown), 1 a Turkish red pine (a long
-  //      trunk, orange high up, an open uneven crown of light green clumps), 2 an oak of the maquis (a short trunk, a round dark olive crown;
-  //      squat: a bush); far from the road (k >= 3) plainer ----
+  // ---- the trees (unit height 1, instanced; LK.woods): 0 an umbrella pine (a bare trunk that forks high up into a few limbs, over them a wide
+  //      flat dome of dense clumps, dark underneath), 1 a Turkish red pine (a long trunk, orange high up, an open uneven crown of light green
+  //      clumps in storeys), 2 an oak of the maquis (a short trunk, a round dark olive crown of clumps; squat: a bush); far from the road
+  //      (k >= 3) plainer; the soft crowns of Drevesa A (docs/drevesa-a.md: API.aPuff, API.aTrunk), so their faces do not show as facets ----
   function tzTreeGeo(kind, far) {
-    const g = new GB(), R = rng(9031 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    const b = new API.AB(), R = rng(9031 + kind * 7 + (far ? 1 : 0)), { aPuff, aTrunk } = API;
     if (kind === 0) {
-      cyl(g, 0, -0.02, 0, 0.028, 0.76, far ? 3 : 4, [0.42, 0.32, 0.25], null, 0.02);
-      ico(g, 0, 0.82, 0, 0.46, 0.3, [0.21, 0.33, 0.16], R, far ? 0.1 : 0.16);
-      if (!far) { nrLump(g, 0.16, 0.88, 0.06, 0.26, 0.4, [0.18, 0.29, 0.14], R, 0.15); nrLump(g, -0.18, 0.86, -0.1, 0.22, 0.4, [0.23, 0.35, 0.17], R, 0.15); }
+      const BK = [0.42, 0.32, 0.25], P = [0.23, 0.36, 0.17];
+      aTrunk(b, 0, -0.02, 0, 0.028, far ? 0.78 : 0.66, far ? 3 : 4, BK, far ? 0 : 0.02);
+      if (!far) for (let k = 0; k < 3; k++) {   // the limbs: from the fork out to the crown's underside
+        const a = 0.5 + k * TAU / 3, c = Math.cos(a), s = Math.sin(a), r = 0.24, y0 = 0.6, y1 = 0.79, w = 0.013, inn = [c * r / 2, (y0 + y1) / 2, s * r / 2];
+        const p = [b.v(-s * w, y0, c * w, -s, 0, c, BK), b.v(s * w, y0, -c * w, s, 0, -c, BK), b.v(0, y0 - 0.03, 0, -c, -0.5, -s, BK), b.v(c * r, y1, s * r, c, 0, s, BK)];
+        b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
+      }
+      tzDome(b, 0.8, 0.44, 0.17, far ? 7 : 10, P, R);
+      if (!far) for (const [a, r, y, q] of [[0.4, 0.27, 0.85, 0.17], [1.9, 0.25, 0.87, 0.19], [3.3, 0.28, 0.84, 0.16], [4.8, 0.24, 0.87, 0.18]]) tzClump(b, Math.cos(a) * r, y, Math.sin(a) * r, q, 0.5, P, R, 0.62, 1.32);
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.022, 0.42, 3, [0.36, 0.3, 0.25], null, 0.018); cyl(g, 0, 0.4, 0, 0.018, 0.48, 3, [0.64, 0.42, 0.25], null, 0.008);
-      ico(g, 0.03, 0.8, 0, 0.21, 0.75, [0.27, 0.38, 0.17], R, 0.35);
-      if (!far) { ico(g, -0.12, 0.66, 0.07, 0.16, 0.7, [0.24, 0.35, 0.15], R, 0.4); nrLump(g, 0.13, 0.6, -0.08, 0.14, 0.7, [0.26, 0.37, 0.16], R, 0.4); }
+      const P = [0.28, 0.39, 0.18];
+      aTrunk(b, 0, -0.02, 0, 0.022, 0.44, 3, [0.36, 0.3, 0.25], 0.018); aTrunk(b, 0, 0.4, 0, 0.018, 0.5, 3, [0.64, 0.42, 0.25]);
+      if (far) { aPuff(b, 0.03, 0.84, 0, 0.18, 0.75, P, R, 0.3, 0.55, 1.3); aPuff(b, -0.05, 0.64, 0.02, 0.18, 0.55, P, R, 0.3, 0.5, 1.15); }
+      else for (const [x, y, z, r, sy] of [[0.02, 0.85, 0, 0.17, 0.85], [-0.09, 0.71, 0.06, 0.18, 0.6], [0.1, 0.68, -0.06, 0.17, 0.6]]) tzClump(b, x, y, z, r, sy, P, R, 0.5, 1.28);
     } else {
-      cyl(g, 0, -0.02, 0, 0.05, 0.3, 3, [0.33, 0.28, 0.23], null, 0.035);
-      ico(g, 0, 0.56, 0, 0.42, 0.72, [0.22, 0.28, 0.14], R, 0.28);
-      if (!far) nrLump(g, 0.16, 0.66, 0.1, 0.24, 0.7, [0.25, 0.31, 0.15], R, 0.3);
+      const P = [0.25, 0.31, 0.16];
+      aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]);
+      if (far) aPuff(b, 0, 0.55, 0, 0.4, 0.75, P, R, 0.26, 0.5, 1.28);
+      else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); aPuff(b, 0.2, 0.48, 0.13, 0.24, 0.8, P, R, 0.3, 0.5, 1.25, -0.4); aPuff(b, -0.1, 0.46, -0.24, 0.21, 0.8, P, R, 0.3, 0.5, 1.2, -0.4); }
     }
-    API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    return b.geometry();
+  }
+  // a clump of leaves with a finer, ragged outline (an icosphere, 42 vertices, 80 faces; aPuff's shading, each vertex a little lighter or darker)
+  let tzIco = null;
+  function tzClump(b, cx, cy, cz, r, sy, col, R, lo, hi) {
+    if (!tzIco) {
+      const G = new THREE.IcosahedronGeometry(1, 1).attributes.position, V = [], F = [], at = new Map();
+      for (let k = 0; k < G.count; k++) { const v = [G.getX(k), G.getY(k), G.getZ(k)], q = v.map(x => Math.round(x * 1e3)).join(); if (!at.has(q)) { at.set(q, V.length); V.push(v); } F.push(at.get(q)); }
+      tzIco = { V, F };
+    }
+    const inn = [cx, cy, cz], id = tzIco.V.map(v => {
+      const k = 0.84 + 0.32 * R(), t = v[1] * 0.5 + 0.5, m = (lo + (hi - lo) * t * t) * (0.86 + 0.28 * R()), ny = v[1] / sy + 0.25, l = Math.hypot(v[0], ny, v[2]) || 1;
+      return b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, v[0] / l, ny / l, v[2] / l, [col[0] * m * (1 + 0.1 * t), col[1] * m, col[2] * m * (1 - 0.18 * t)]);
+    });
+    for (let k = 0; k < tzIco.F.length; k += 3) b.t(id[tzIco.F[k]], id[tzIco.F[k + 1]], id[tzIco.F[k + 2]], inn);
+  }
+  // the umbrella pine's crown: a flat dome of radius r and height h over its rim at y, n round, its rim wavy; the underside a shallow dark cone
+  function tzDome(b, y, r, h, n, col, R) {
+    const sh = (k, t) => [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)], rim = [], mid = [], und = [], inn = [0, y + h * 0.3, 0];
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), q = r * (0.9 + 0.2 * R()), m = r * (0.56 + 0.12 * R()), dy = h * (R() - 0.5) * 0.3;
+      rim.push(b.v(c * q, y + dy, s * q, c * 0.86, 0.5, s * 0.86, sh(0.74, 0.3))); mid.push(b.v(c * m, y + h * 0.76 + dy, s * m, c * 0.42, 0.9, s * 0.42, sh(1.12, 0.8)));
+      und.push(b.v(c * q, y + dy, s * q, c * 0.4, -0.9, s * 0.4, sh(0.46, 0)));
+    }
+    const top = b.v(0, y + h, 0, 0, 1, 0, sh(1.24, 1)), bot = b.v(0, y - h * 0.25, 0, 0, -1, 0, sh(0.4, 0));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(rim[k], rim[j], mid[j], inn); b.t(rim[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); b.t(und[k], und[j], bot, inn); }
   }
   // on the land cover (0 the dry grass, 1 the groves, 2 the maquis, 3 the car parks and the town): the groves red pines in blocks of their
   // own (the noise), umbrella pines and oaks among them; the maquis bushes, a pine here and there; lone umbrella pines, pines and oaks on the
