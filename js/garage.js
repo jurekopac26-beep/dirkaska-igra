@@ -707,7 +707,7 @@
   let back = false;   // (the way the cars were leafed last)
   function step(d) { back = d < 0; const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
   // (the button with the car and the truck: the other half's car shown last, at first its first)
-  function vrsta(h) { if (h === half(S.car)) return; back = false; pickCar(lastOf(S.last)[h] || ROWS[h][0]); }
+  function vrsta(h) { if (h === half(S.car)) return; back = false; S.last = lastOf(S.last); S.last[half(S.car)] = S.car; pickCar(lastOf(S.last)[h] || ROWS[h][0]); }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
