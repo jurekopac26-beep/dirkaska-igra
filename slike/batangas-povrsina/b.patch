@@ -1,0 +1,46 @@
+--- a/js/world-batangas.js
++++ b/js/world-batangas.js
+@@ -266,6 +266,34 @@
+     });
+   }
+ 
++  // POSKUS (option B): a light roof over the teams' yard behind the garages, in the two places with room for one between them and
++  // the leg behind the pits: -175 to -148 m and -58 to -7 m (elsewhere the yard ends 0-4 m behind the garages). No source shows a roof (the satellite pictures at 10 m only a
++  // bright surface): the shape, the height (4.4 m at the eaves, 5.2 m at the ridge) and the posts are an estimate. In the scenery's chunks: no draw calls
++  function btRoof(scen) {
++    const T = API.T, S = 27.6, st = [0.5, 0.52, 0.55], RW = [], W0 = (i, o) => [T.px[i] + T.nx[i] * (T.br[i] + o), T.pz[i] + T.nz[i] * (T.br[i] + o)], L2 = (p, q, f) => [lerp(p[0], q[0], f), lerp(p[1], q[1], f)]; let nq = 0;
++    for (const K of [[3, 12], [42, 47, 54, 59]]) {   // (the knots of the straight outer edges, rows of the yard: 0.8 m inside it)
++      const R0 = []; for (let n = K[0]; n <= K[K.length - 1]; n++) { let k = 0; while (n > K[k + 1]) k++; const [i0, w0] = yard[K[k]], [i1, w1] = yard[K[k + 1]], f = (n - K[k]) / (K[k + 1] - K[k]); R0.push({ n, A: L2(W0(yard[K[0]][0], S), W0(yard[K[K.length - 1]][0], S), (n - K[0]) / (K[K.length - 1] - K[0])), B: L2(W0(i0, w0 - 0.8), W0(i1, w1 - 0.8), f) }); }
++      for (const r of R0) r.g = btTop(...L2(r.A, r.B, 0.4));
++      const e = R0.length - 1, up = Math.max(...R0.map((r, k) => r.g - lerp(R0[0].g, R0[e].g, k / e))); R0.forEach((r, k) => { r.y = lerp(R0[0].g, R0[e].g, k / e) + up + 4.4; RW.push(r); });
++    }
++    const at = (r, o) => L2(r.A, r.B, o);   // (o: 0 the garages' side, 1 the outer edge)
++    const P = (r, o, dy) => { const [x, z] = at(r, o); return [x, r.y + dy, z]; };
++    RW.forEach((r, k) => {
++      const m = 0.5, q = RW[k + 1], gb = scen.get(...at(r, m));
++      if (r.n % 3 === 0 || !q || q.n !== r.n + 1) for (const o of [0.04, 0.96]) {   // (the posts, every 9 m)
++        const [x, z] = at(r, o), y0 = btTop(x, z) - 0.2, h = 0.11, c = [x, y0 + 1, z], C = [[-h, -h], [h, -h], [h, h], [-h, h]];
++        for (let e = 0; e < 4; e++) { const [a, b] = [C[e], C[(e + 1) % 4]]; gb.quadO([x + a[0], y0, z + a[1]], [x + b[0], y0, z + b[1]], [x + b[0], r.y, z + b[1]], [x + a[0], r.y, z + a[1]], st, c); nq++; }
++      }
++      if (!q || q.n !== r.n + 1) return;
++      const v = 0.93 + 0.07 * BT_P.n4(r.n * 7.3, 11), W = [0.86 * v, 0.88 * v, 0.95 * v], U = [0.42, 0.44, 0.47], F = [0.6, 0.63, 0.68], lo = P(r, m, -3), hi = P(r, m, 9);
++      const A = P(r, 0, 0), B = P(q, 0, 0), M = P(r, m, 0.8), N = P(q, m, 0.8), D = P(r, 1, 0), E = P(q, 1, 0), dn = (e) => [e[0], e[1] - 0.28, e[2]];
++      gb.quadO(A, B, N, M, W, lo); gb.quadO(M, N, E, D, W, lo); gb.quadO(dn(A), dn(B), dn(E), dn(D), U, hi);   // (the two slopes, the underside)
++      gb.quadO(dn(A), dn(B), B, A, F, dn(M)); gb.quadO(dn(D), dn(E), E, D, F, dn(M)); nq += 5;
++      for (const [e, f, X, Y, Z] of [[!RW[k - 1] || RW[k - 1].n !== r.n - 1, N, A, M, D], [!RW[k + 2] || RW[k + 2].n !== q.n + 1, M, B, N, E]]) if (e) { gb.quadO(dn(X), dn(Z), Z, X, F, dn(f)); gb.quadO(X, Z, Y, Y, F, f); nq += 2; }
++    });
++    return { rows: RW.length, quads: nq };
++  }
++
+   // the horizon (def.far, Riverside's rsFar): the plateau's fields and groves, the wooded hills and the mountains of Batangas, in the humid
+   // haze (the sea and the lake far below the plateau's rim: green-blue)
+   const btFarCol = (h, d) => {
+@@ -486,7 +514,7 @@
+     trMid = []; trCut = []; late = []; lateExcl = exclPush; btYardRows();
+     btWays(o, sk.svc || [], 2.5, [0.92, 0.82, 0.74], tex.asphalt, 'batangas service roads', st, (rb) => btTrench(o, rb, st));
+     btWays(o, sk.trk || [], 1.75, [0.7, 0.55, 0.58], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb));
+-    btLink(o, st);
++    btLink(o, st); st.roof = btRoof(scen);
+     const b6 = sk.bld || [];
+     for (let k = 0; k < b6.length; k += 6) {
+       if (b6[k] === 62.9 && b6[k + 1] === -60.2) continue;   // (the third of the pit buildings: a garage of the complex, LK.pitGaps)
