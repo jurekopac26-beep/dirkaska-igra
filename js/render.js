@@ -11701,12 +11701,12 @@ const Render = (function () {
   // of 16 m and on the shadow map's texels (the shadows do not crawl while the car drives); else the fixed 160 m square round the view's
   // centre. A caster whose shadow falls where the camera looks is in it (the box is the sun's view), the ones behind the camera are not
   const SH_NX = [-1, 1, 1, -1, 0, 0], SH_NY = [-1, -1, 1, 1, 1, -1], _shUp = new THREE.Vector3(0, 1, 0);
-  const _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shZ = new THREE.Vector3(), _shF = new THREE.Vector3(), _shR = new THREE.Vector3(), _shU = new THREE.Vector3();
+  const _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shZ = new THREE.Vector3(), _shF = new THREE.Vector3(), _shR = new THREE.Vector3(), _shU = new THREE.Vector3(); let _shW = 0, _shH = 0;   // (the fitted box's last size: calm)
   function fitShadow(on, px, py, pz, tx, ty, tz, cap) {
-    const sc = sun.shadow.camera, T = sun.target.position;
+    const sc = sun.shadow.camera, T = sun.target.position, calm = !!(EXT.senca && EXT.senca.calm(curTrack && curTrack.def));   // (calm: js/render-senca.js)
     let l = -80, r = 80, b = -80, t = 80;
+    if (on || calm) { _shZ.subVectors(sun.position, T).normalize(); _shX.crossVectors(_shUp, _shZ).normalize(); _shY.crossVectors(_shZ, _shX); }   // (the shadow camera's axes, as its lookAt makes them)
     if (on) {
-      _shZ.subVectors(sun.position, T).normalize(); _shX.crossVectors(_shUp, _shZ).normalize(); _shY.crossVectors(_shZ, _shX);   // (the shadow camera's axes, as its lookAt makes them)
       _shF.set(tx - px, ty - py, tz - pz).normalize(); _shR.crossVectors(_shF, _shUp).normalize(); _shU.crossVectors(_shR, _shF);
       const tv = Math.tan(camera.fov * Math.PI / 360), th = tv * camera.aspect, R = Math.hypot(tx - px, tz - pz) + 80;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -11715,9 +11715,13 @@ const Render = (function () {
         const hd = Math.hypot(dx, dz) || 1e-6; let s = dy < -1e-4 ? (ty - py) / dy : Infinity; if (s * hd > R) s = R / hd;
         const gx = px + dx * s - T.x, gy = ty - T.y, gz = pz + dz * s - T.z, lx = gx * _shX.x + gy * _shX.y + gz * _shX.z, ly = gx * _shY.x + gy * _shY.y + gz * _shY.z;
         if (lx < x0) x0 = lx; if (lx > x1) x1 = lx; if (ly < y0) y0 = ly; if (ly > y1) y1 = ly; }
-      const ms = sun.shadow.mapSize.x, w = Math.min(cap, Math.ceil((x1 - x0 + 24) / 16) * 16), h = Math.min(cap, Math.ceil((y1 - y0 + 24) / 16) * 16);
+      const ms = sun.shadow.mapSize.x; let w = Math.min(cap, Math.ceil((x1 - x0 + 24) / 16) * 16), h = Math.min(cap, Math.ceil((y1 - y0 + 24) / 16) * 16);
+      if (calm) { if (w < _shW && _shW - w <= EXT.senca.KEEP) w = Math.min(cap, _shW); if (h < _shH && _shH - h <= EXT.senca.KEEP) h = Math.min(cap, _shH); _shW = w; _shH = h; }   // (its size kept: a new one is a new grid)
       const aX = T.x * _shX.x + T.y * _shX.y + T.z * _shX.z, aY = T.x * _shY.x + T.y * _shY.y + T.z * _shY.z, qx = w / ms, qy = h / ms;
       l = Math.round(((x0 + x1 - w) / 2 + aX) / qx) * qx - aX; r = l + w; b = Math.round(((y0 + y1 - h) / 2 + aY) / qy) * qy - aY; t = b + h;
+    } else if (calm) {   // (the 160 m square on the map's texels in the sun's axes: a point's shadow falls on the same texels in every frame)
+      const q = 160 / sun.shadow.mapSize.x, aX = T.x * _shX.x + T.y * _shX.y + T.z * _shX.z, aY = T.x * _shY.x + T.y * _shY.y + T.z * _shY.z;
+      l = Math.round((aX - 80) / q) * q - aX; r = l + 160; b = Math.round((aY - 80) / q) * q - aY; t = b + 160;
     }
     if (sc.left !== l || sc.right !== r || sc.bottom !== b || sc.top !== t) { sc.left = l; sc.right = r; sc.bottom = b; sc.top = t; sc.updateProjectionMatrix(); }
     if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow);   // (H6: the box's soft edge, js/render-senca.js)
@@ -12406,7 +12410,7 @@ const Render = (function () {
     } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); renderer.render(scene, camera); blobBatch(false); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
-    if (EXT.svet) EXT.svet.off();   // (the garage, the showroom and the cars' pictures stay as they are)
+    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off();   // (the garage, the showroom and the cars' pictures stay as they are)
   }
   // a still of the view as it is now (the photo mode): drawn again at a higher resolution (the long side up to maxSide pixels, never less
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)

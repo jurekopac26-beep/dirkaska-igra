@@ -2,7 +2,8 @@
 // a wrapper fading by the uniform uShEdge, one object for every material); on a track of ROB (Killar, Indija) on SREDNJA and VISOKA the
 // shadows fade out over the last 12 m inside the box's edges (the uniform set every frame from the box: its width over the box's), the
 // picture changed only by that (the same draw calls, no shader built again); on NIZKA (the user, 26. 11.), on a frozen track (Jezero) and
-// on the title screen the uniform 0 (the picture as before).
+// on the title screen the uniform 0 (the picture as before). The soft, calm shadows (issue #2308) on every real track: the smooth filter
+// (uShSoft) and a shadow map whose texels stand still on the ground while the car drives.
 //   node tests/browser/senca.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -21,16 +22,34 @@ const race = async (page, id, m) => {
     Render.resetCam(); for (let k = 0; k < 8; k++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
   }, m);
 };
-// a frame with H6 as asked (rob: null as the track says, 0 off): the uniform, the box, the draw calls, the programs and the picture's pixels
-const frame = (page, rob) => page.evaluate((rob) => {
-  const S = Render.ext.senca, P = window.__game.race.player, I = Render.info();
-  S.debug.rob = rob; Render.frame(0, 1, P, 'chase', {});
+// a frame with H6 as asked (rob: null as the track says, 0 off) and the soft, calm shadows (soft: the same): the uniforms while the scene is
+// drawn and after it, the draw calls, the programs and the picture's pixels
+const frame = (page, rob, soft = null) => page.evaluate(([rob, soft]) => {
+  const S = Render.ext.senca, P = window.__game.race.player, I = Render.info(), b0 = S.box; let u = null, sf = null;
+  S.debug.rob = rob; S.debug.soft = soft; Render.frame(0, 1, P, 'chase', {});
+  S.box = (...a) => { b0(...a); u = S.uniform.value.toArray(); sf = S.soft.value; };
   I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls; I.autoReset = true;
   const src = document.querySelector('canvas'), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const x = c.getContext('2d'); x.drawImage(src, 0, 0); const px = Array.from(x.getImageData(0, 0, c.width, c.height).data);
-  S.debug.rob = null;
-  return { u: [S.uniform.value.x, S.uniform.value.y], calls, progs: I.programs.length, px };
-}, rob);
+  S.debug.rob = S.debug.soft = null; S.box = b0;
+  return { u, soft: sf, after: [S.uniform.value.x, S.uniform.value.y, S.soft.value], calls, progs: I.programs.length, px };
+}, [rob, soft]);
+// the car carried on, 14 steps of 0.42 m (25 m/s), the sun's box as every frame sets it (fit: 1 fitted, 0 the 160 m square): how far a point
+// of the road wanders inside its texel of the shadow map (0 .. 1: 0 the shadows' edges stand still), and the box's sizes
+const grid = (page, fit, soft) => page.evaluate(([fit, soft]) => {
+  const P = window.__game.race.player, S = Render.ext.senca, sun = Render.scene.children.find((o) => o.isDirectionalLight && o.castShadow);
+  const X = P.x, Z = P.z, sn = Math.sin(P.h), cs = Math.cos(P.h), pt = [X + sn * 15, P.y || 0, Z + cs * 15], a = [], sizes = new Set();
+  S.debug.fit = fit; S.debug.soft = soft;
+  for (let k = 0; k < 14; k++) {
+    P.x = P.px = X + sn * 0.42 * k; P.z = P.pz = Z + cs * 0.42 * k; Render.frame(1 / 60, 1, P, 'chase', {});
+    const c = sun.shadow.camera, v = new THREE.Vector3(...pt).applyMatrix4(sun.shadow.matrix), ms = sun.shadow.mapSize;
+    a.push([v.x * ms.x % 1, v.y * ms.y % 1]); sizes.add([c.right - c.left, c.top - c.bottom].map((w) => w.toFixed(1)).join('x'));
+  }
+  P.x = P.px = X; P.z = P.pz = Z; S.debug.fit = S.debug.soft = null; Render.frame(0, 1, P, 'chase', {});
+  // (round the circle: 0.99 and 0.01 are neighbours)
+  const wander = (q) => { const l = a.map((v) => v[q]).sort((x, y) => x - y); let gap = l[0] + 1 - l[l.length - 1]; for (let k = 1; k < l.length; k++) gap = Math.max(gap, l[k] - l[k - 1]); return 1 - gap; };
+  return { w: +Math.max(wander(0), wander(1)).toFixed(3), sizes: [...sizes] };
+}, [fit, soft]);
 const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++; return +(n / (a.length / 4) * 100).toFixed(3); };
 // a frame with the plants that cast drawn whole (all: as before castCut) or cut: the triangles, the draw calls, the picture's pixels, and
 // the plant chunks the frame left hidden or marked out of the view, against the ones before it
@@ -70,10 +89,21 @@ try {
   await race(page, 'jezero', 600);
   const j = await frame(page, null), j0 = await frame(page, 0);
   T.check('Jezero (frozen): the uniform 0, the picture as with H6 off', j.u[0] === 0 && j.u[1] === 0 && diff(j.px, j0.px) === 0, JSON.stringify(j.u));
+
+  // 4. the soft, calm shadows: on a real track by themselves (Killar above, NIZKA: the fade still 0), 0 after the frame, not on a frozen
+  // one; the shadows' edges stand still while the car drives, in the 160 m square (SREDNJA, a phone) as in the fitted box (NIZKA)
+  T.check('the soft filter: on for Killar, off for Jezero (frozen), both uniforms 0 again after the frame', nat.soft === 1 && j.soft === 0 && [nat, on, j].every((q) => q.after.every((v) => v === 0)), JSON.stringify([nat.soft, j.soft, on.after]));
+  const j2 = await frame(page, null, 0), jd = anyPx(j.px, j2.px);
+  T.check('Jezero (frozen): the picture to the bit as with the soft shadows off', jd === 0, String(jd));
+  await race(page, 'chapman', 1200);
+  const s1 = await frame(page, 0, 1), s0 = await frame(page, 0, 0), sd = diff(s1.px, s0.px);
+  T.check('Chapman: the soft filter changes the shadows\' edges only (a little of the picture), no program more', s1.soft === 1 && s0.soft === 0 && sd > 0 && sd < 12 && s1.progs === s0.progs, JSON.stringify([sd, s1.calls, s0.calls, s1.progs, s0.progs]));
+  const f1 = await grid(page, null, null);
+  T.check('Chapman, the car at 25 m/s: a road point keeps its place in the shadow map\'s texel (NIZKA, the fitted box), the box its size', f1.w < 0.1 && f1.sizes.length === 1, JSON.stringify(f1));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
   await page.context().close();
 
-  // 4. SREDNJA, Kanarski otoki at 2000 m (the most vertices of all the tracks) and by the forest at 333 m
+  // 5. SREDNJA, Kanarski otoki at 2000 m (the most vertices of all the tracks) and by the forest at 333 m
   const { page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { ...SET, detail: 'med' }, { width: 844, height: 390 }, { seed: 11 });
   for (const m of [2000, 333]) {
     await race(p2, 'canaries', m);
@@ -82,6 +112,8 @@ try {
     T.check(`Kanarski otoki on SREDNJA, ${m} m: at least 10 % fewer triangles, fewer draw calls`, b.tris < a.tris * 0.9 && b.calls < a.calls, n);
     T.check(`Kanarski otoki on SREDNJA, ${m} m: after the frame every plant chunk is shown as before it`, b.kept && b.ov === 0 && a.vis === b.vis);
   }
+  const g1 = await grid(p2, null, null), g0 = await grid(p2, null, 0);
+  T.check('Kanarski otoki on SREDNJA, the car at 25 m/s: the same in the 160 m square (before, the point ran over the whole texel)', g1.w < 0.1 && g0.w > 0.5 && g1.sizes.join() === '160.0x160.0', JSON.stringify([g1, g0]));
   T.check('no page errors on SREDNJA', e2.length === 0, e2.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));

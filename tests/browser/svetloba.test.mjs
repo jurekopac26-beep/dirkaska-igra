@@ -21,18 +21,19 @@ const race = async (page, id, m) => {
   }, m);
 };
 // a frame at the hour tod with the light as asked (on: null as the track says, 0 off, 1 on): the uniforms while the scene is drawn and after
-// it, the lights, the draw calls, triangles and programs, the picture's pixels
-const frame = (page, tod, on) => page.evaluate(([tod, on]) => {
+// it, the lights, the draw calls, triangles and programs, the picture's pixels (sh: the soft, calm shadows of js/render-senca.js held on in
+// both, else they go with the light and give the sun's box another size)
+const frame = (page, tod, on, sh = null) => page.evaluate(([tod, on, sh]) => {
   const S = Render.ext.svet, P = window.__game.race.player, I = Render.info(), f0 = S.frame, val = () => ({ k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value });
-  S.debug.on = on; Render.setAtmos({ season: 'summer', tod: tod === 'day' ? 'night' : 'day' }, true); Render.setAtmos({ season: 'summer', tod }, true);
+  S.debug.on = on; Render.ext.senca.debug.soft = sh; Render.setAtmos({ season: 'summer', tod: tod === 'day' ? 'night' : 'day' }, true); Render.setAtmos({ season: 'summer', tod }, true);
   Render.frame(0, 1, P, 'chase', {}); let u = null; S.frame = (...a) => { f0(...a); u = val(); };
   I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls, tris = I.render.triangles; I.autoReset = true; S.frame = f0;
   const src = document.querySelector('canvas'), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const x = c.getContext('2d'); x.drawImage(src, 0, 0); const px = Array.from(x.getImageData(0, 0, c.width, c.height).data);
   const hemi = Render.scene.children.find((o) => o.isHemisphereLight), sun = Render.scene.children.find((o) => o.isDirectionalLight);
-  S.debug.on = null;
+  S.debug.on = Render.ext.senca.debug.soft = null;
   return { u, after: val(), calls, tris, progs: I.programs.length, px, hemiI: hemi.intensity, sunI: sun.intensity, gnd: hemi.groundColor.toArray() };
-}, [tod, on]);
+}, [tod, on, sh]);
 const near = (a, b) => Math.abs(a - b) < 1e-9;   // (the blend of the two hours rounds in the last places)
 const zero = (u) => !!u && u.k.every((v) => v === 0) && u.t === 0 && u.f === 0 && u.c === 0;
 const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++; return +(n / (a.length / 4) * 100).toFixed(3); };
@@ -49,7 +50,7 @@ try {
 
   // 2. Chapman's Peak (a real track) by day: on by itself, the uniforms set for the scene only
   await race(page, 'chapman', 1200);
-  const d1 = await frame(page, 'day', null), d0 = await frame(page, 'day', 0), n = JSON.stringify([d1.u, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs]);
+  const d1 = await frame(page, 'day', null, 1), d0 = await frame(page, 'day', 0, 1), n = JSON.stringify([d1.u, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs]);
   T.check('Chapman, day: on (the uniforms set for the scene, 0 after it), off with debug.on 0', d1.u.k[3] === 1 && d1.u.k[0] > 0.8 && d1.u.t > 0 && d1.u.f > 0 && d1.u.c > 0 && zero(d1.after) && zero(d0.u), n);
   T.check('Chapman, day: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
   const a = tone(d1.px), b = tone(d0.px);
