@@ -442,13 +442,21 @@
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
     // (the ground round the houses: the map's car parks and unpaved ways and, where the map has nothing at a house, a modest yard, driveway and
     // trodden strip; js/world-stavbe.js okolica. The trees and the fans' camp keep off it and off the ways of def.yard)
+    // T.nearestIdx with the same answer (the first of the nearest samples), quicker: the runs of 32 samples whose circle lies farther than the nearest yet are passed over
+    const RUN = 32, runs = []; let last = 0;
+    for (let a = 0; a < T.N; a += RUN) { const e = Math.min(T.N, a + RUN), m = (a + e) >> 1, cx = T.px[m], cz = T.pz[m]; let r = 0; for (let i = a; i < e; i++) r = Math.max(r, Math.hypot(T.px[i] - cx, T.pz[i] - cz)); runs.push([a, e, cx, cz, r + 0.01]); }
+    const nearIdx = (x, z) => { let best = 0, bd = 1e18, lim = Math.hypot(T.px[last] - x, T.pz[last] - z) + 0.01;   // (lim: no farther than the last answer's sample)
+      for (const [a, e, cx, cz, r] of runs) { const far = lim + r, ex = cx - x, ez = cz - z; if (ex * ex + ez * ez > far * far) continue;
+        for (let i = a; i < e; i++) { const dx = T.px[i] - x, dz = T.pz[i] - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = i; } }
+        lim = Math.min(lim, Math.sqrt(bd) + 0.01); }
+      return last = best; };
     // the ground as drawn: the verge where it lies over the terrain (up to 3.2 m behind the barrier); the paving on it: OK below, yardH at the end
     const cover = (x, z, i0) => {   // the highest drawn ground at (x, z)
       const g = nrGround(x, z); let i = i0; for (let k = 0; k < 6; k++) { const al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (Math.abs(al) <= ds * 0.6) break; i = T.idx((i + Math.sign(al)) * ds); }
       const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = lat > 0 ? 1 : -1, o = Math.abs(lat), bar = s > 0 ? T.br[i] : T.bl[i]; if (o < bar + 0.8 || o > bar + 3.2) return g;
       const at = (q, h) => Math.max(T.hy[i] + h, nrGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q) + 0.06);
       return Math.max(g, lerp(at(bar + 0.8, -0.16), at(bar + 3.2, -0.4), (o - bar - 0.8) / 2.4)); };
-    const top = (x, z, i0) => { const g = cover(x, z, i0), i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
+    const top = (x, z, i0) => { const g = cover(x, z, i0), i = nearIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
       return o > -0.7 && o < 0.9 ? Math.max(g, T.hy[i] - 0.13) : g; };   // (and the verge's flat part at the barrier)
     // (raised only by what it bulges over 1 m)
     const hug = (x, z, i) => { const g = top(x, z, i); let up = 0;
@@ -932,8 +940,8 @@
     // js/world.js, slab in js/world-ljudje.js): no grass through it and no edge over the ground. The terrain itself, the camera's floor and the ground
     // everywhere else stay as they are
     { const Q = 2, near = new Map(), key = (x, z) => Math.floor(x / Q) * 65536 + Math.floor(z / Q);
-      const mark = (x, z, r) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b); if (!near.has(k)) near.set(k, T.nearestIdx(a, b)); } };
-      const hg = (x, z) => hug(x, z, T.nearestIdx(x, z)), GL = (def.yardGladko || []).map(k => def.yard[k]);
+      const mark = (x, z, r) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b); if (!near.has(k)) near.set(k, nearIdx(a, b)); } };
+      const hg = (x, z) => hug(x, z, nearIdx(x, z)), GL = (def.yardGladko || []).map(k => def.yard[k]);
       // (a service road laid over the uneven earth above an underpass, def.yardGladko: the ground's bumps evened out, the heights at every metre raised to
       // their neighbours' highest and averaged; never under the ground as drawn)
       const memo = (M, f) => (i, j) => { const k = i * 65536 + j; let v = M.get(k); if (v === undefined) M.set(k, v = f(i, j)); return v; };
