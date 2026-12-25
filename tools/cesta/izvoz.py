@@ -159,7 +159,31 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'quezaltepeque': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1940, -1), (2119, 1)]),
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(start=(20, 40), predmeti=False),   # (the service roads at the start, ~35, 2922 and 2956 m left, open the white wall: the user's decision, 23. 12. 2026)
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
-         'mapileng': dict(predmeti=False)}
+         'mapileng': dict(predmeti=False),
+         # group N11 (19. 11. 2026): six circuits from pull requests (Proge 3), fitted to their own line (raceway), side roads only. Left
+         # out: Pärnu's three service ways (401 m left; 565 m and 2698 m right) cross wide run-offs to a barrier 20-27 m out, where
+         # World.cesta.stranske finds no opening (as Sakhir's)
+         'mogyorod': dict(kinds={'raceway'}, predmeti=False), 'sindia': dict(kinds={'raceway'}, predmeti=False),
+         'yahuarcocha': dict(kinds={'raceway'}, predmeti=False), 'houli': dict(kinds={'raceway'}, predmeti=False),
+         'parnu': dict(kinds={'raceway'}, predmeti=False, izpusti=[(401, -1), (565, 1), (2698, 1)]), 'tocancipa': dict(kinds={'raceway'}, predmeti=False),
+         # the group "lastne" (Kali Gandaki, Musandam, Lima Limo, Darvaz; from #781): tracks from pull requests, the side roads only. Left out
+         # where World.cesta.stranske finds no opening: Kali Gandaki 2680 m left and Darvaz 335 m left fork off at about 17 degrees and run
+         # inside the barrier's line (15 to 17 m out, the open verge) for some 45 m, beyond the 22 m a strip may run there
+         'kaligandaki': dict(predmeti=False, makadam=True, izpusti=[(2680, -1)]), 'musandam': dict(predmeti=False, makadam=True),
+         'limalimo': dict(predmeti=False, makadam=True), 'darvaz': dict(predmeti=False, makadam=True, izpusti=[(335, -1)]),
+         # group 538 (from #782): the short tracks of that pull request (js/world-kratke.js) get the side roads only, no street lamps or
+         # bus stops (docs/realizem.md: those are for the 15 tracks of main)
+         'atitlan': dict(predmeti=False), 'mujib': dict(predmeti=False), 'sanssouci': dict(predmeti=False),   # (Sanssouci: the track comes with #538)
+         # group Proge 3 (19. 11. 2026): the other tracks of #788, side roads only; Cromwell a circuit, fitted to its own line (raceway)
+         'cromwell': dict(kinds={'raceway'}, predmeti=False),
+         # livingstone: the service road at 4256 m left is a loop that comes back to the road at 4318 m (OpenStreetMap: both its nodes on the
+         # road): the 64 m of the rule cut it off in the grass, so both its mouths by hand, met on the straight after the loop's far corner
+         'livingstone': dict(predmeti=False, zanke={(4256, -1): [
+             [4256, -1, 0, 5.4, 0, 1, [-1666.3, 1609.9, -1678.6, 1621.3, -1687.9, 1618.1, -1701.3, 1609.0, -1718.7, 1592.0, -1718.1, 1587.8]],
+             [4318, -1, 0, 5.4, 0, 1, [-1715.2, 1570.8, -1716.6, 1577.7, -1718.1, 1587.8]]]}), 'atimpoku': dict(predmeti=False, izpusti=[(2141, 1), (2346, 1), (3278, 1)]),
+         'hinboun': dict(predmeti=False),
+         # Viñales: the main road (secondary, the national road) goes straight on ~110 m after the line, where the race turns right into the valley
+         'vinales': dict(start=(100, 330), predmeti=False)}
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0, luci=30.0)   # luci: how far from the centre line a street lamp still counts (m)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
@@ -205,9 +229,14 @@ def longest(P, ok):
         best = max(best, cur)
     return best
 
-def similarity(P, Q, rounds=60):
-    """The similarity (scale, R, t) of the map's points Q onto the track's centre line P (closest points, trimmed)."""
-    s, R, t = 1.0, np.eye(2), np.zeros(2)
+def similarity(P, Q, rounds=60, t0=None):
+    """The similarity (scale, R, t) of the map's points Q onto the track's centre line P (closest points, trimmed); one that lays less than
+    half the line within 3 m starts once more from the coarse shift (osm.coarse: an origin moved by the track's tool) and keeps the better."""
+    if t0 is None:
+        r = similarity(P, Q, rounds, np.zeros(2)); ok = lambda r: (cKDTree(r[0] * Q @ r[1].T + r[2]).query(P)[0] < 3).mean()
+        if ok(r) >= 0.5: return r
+        r2 = similarity(P, Q, rounds, osm.coarse(P, Q)); return r2 if ok(r2) > ok(r) else r
+    s, R, t = 1.0, np.eye(2), np.asarray(t0, float)
     for k in range(rounds):
         Qk = s * Q @ R.T + t; d, j = cKDTree(Qk).query(P); ok = d < max(4.0, 60.0 * 0.85 ** k)
         if ok.sum() < 20: break
@@ -296,7 +325,9 @@ def vpisi(id_, data):
               '    // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there\n'))
     blk += ''.join('    %s: %s,\n' % (k, json.dumps(v, separators=(',', ':'))) for k, v in data if v)
     m = ([None] + list(re.finditer(r'^    points: ', src, re.M)))[-1]; assert m, 'no points line in ' + path   # (the last: Hakone's own data block has one too)
-    if any(v for k, v in data): src = src[:m.start()] + blk + src[m.start():]
+    # a track whose points lie in a data block written whole (tools/proga, tools/kratke/build.py): this block goes after its end line
+    end = '    // ---- konec podatkov ----\n'; at = src.find(end) + len(end) if end in src else m.start()
+    if any(v for k, v in data): src = src[:at] + blk + src[at:]
     open(path, 'w', encoding='utf-8').write(src); print('written: js/tracks/%s.js' % id_)
 
 def obcestje(ids):
@@ -540,6 +571,9 @@ def main():
             sd, _, back, off = e['dolg']; j = int(round((e['s'] - back) / st)); keep = [D[j] - Nr[j] * sd * off] + keep[1:]; e['sa'] -= back
         rows.append([int(round(e['sa'])), e['side'], e['razred'], e['w'], e['ow'], e['end'], [round(float(v), 1) for p in keep for v in p]])
         print('  %6d m  %s  class %d  %.1f m  %2d m%s  %s' % (e['sa'], 'right' if e['side'] > 0 else 'left ', e['razred'], e['w'], e['cut'] - 1, (' joins' if e['end'] == 1 else ' sinks' if e['end'] else '') + (' at a house' if e['hs'] else ''), e['tags']))
+    for (m, sd), zr in cfg.get('zanke', {}).items():   # a short loop with both its mouths, by hand (PROGE)
+        rows = [q for q in rows if not (q[1] == sd and any(abs(q[0] - z[0]) < 4 for z in zr))] + zr
+    rows.sort(key=lambda q: q[0])
     # street lamps and bus stops within 30 m of the centre line, each laid on the game's line as the junctions are
     lamps, stops = [], []
     for i, tg in tagged.items():

@@ -512,6 +512,16 @@ Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `d
 
 Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli.
 
+### `livorno-dan-dirke` (9. 12. 2026, PR #1663, jure.kopac26)
+
+Livorno, dan dirke ob cesti (`js/world-livorno-dan.js`, po virih v `README.md`, »Zasluge«: zaprtje ceste z ograjami, letev z rdeče-belimi poševnimi progami in okrogel znak prepovedi prometa na vsaki zaprti stranski cesti, reditelji v rumenih in oranžnih jopičih, beli šotori in reševalno vozilo za startom; vse za črto ograje, ne na tirih, brez napisov; obremenitev 187 → 188 klicev, 506,4k → 508,5k oglišč). Slike v `docs/slike/livorno-dan-dirke/` (`a-`, `b-`, `c-` start, stranska cesta; `c-lasnica-bale`).
+
+1. **A: ok, tako (priporočeno, najbližje virom; privzeto v kodi):** ograje ob startu, letve in znaki na 118 stranskih cestah, 25 rediteljev, 2 šotora, 2 reševalni vozili.
+2. B: lažje: samo letve s trakom na stranskih cestah in 4 reditelji ob startu.
+3. C: več: A in še plastični vodni pregradi ob obali Antignana, trak ob startu, bale slame na zunanji strani lasnic (zgodovinski namig, za Livorno ni potrjen).
+
+Odločeno 21. 12.: **A** (privzeto v kodi, brez spremembe).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

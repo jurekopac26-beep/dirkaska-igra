@@ -128,10 +128,13 @@
     kanaba:    P(CESTA, { prah: [0.6, 0.42, 0.32], kPrah: 0.8, sPrah: 1.1, kOdsek: 0.07, odsek: [60, 300], barva: 0.65, kRobV: 0.85 }),   // (the red soil of the terraces washed onto the road, the lorries' patches)
     sogeri:    P(CESTA, { prah: [0.6, 0.48, 0.36], kPrah: 0.7, sPrah: 1.05, kOdsek: 0.08, odsek: [60, 280], barva: 0.68, kRobV: 0.9 }),   // (red earth and grit off the gorge's walls, the patched tarmac and broken edges)
     koror:     P(CESTA, { prah: [0.56, 0.54, 0.48], kPrah: 0.45, sPrah: 1.0, kOdsek: 0.1, odsek: [50, 240], barva: 0.75, kRobV: 0.8 }),   // (the sun and the salt on the causeways: patched, faded asphalt)
+    limalimo:  P(CESTA, { prah: [0.6, 0.48, 0.38], kPrah: 0.75, sPrah: 1.1, kOdsek: 0.06, odsek: [80, 320], barva: 0.72, kRobV: 0.9 }),   // (the red dust of the highland on a young tarmac)
     irishtown: P(CESTA, { prah: [0.56, 0.46, 0.36], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (red-brown earth washed off the cuttings by the rains, the patched tarmac and broken edges of the mountain road)
     vaoala:    P(CESTA, { prah: [0.54, 0.44, 0.34], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (the ridge's rains wash the red-brown soil onto the edges; the steep tarmac patched)
     caracoles: P(CESTA, { prah: [0.67, 0.60, 0.49], kPrah: 0.62, sPrah: 1.1, kRobV: 0.8 }),   // (the dry Andes: dust everywhere; the lorries' road over the pass, its edges broken)
+    kaligandaki: P(CESTA, { prah: [0.66, 0.58, 0.46], kPrah: 0.68, sPrah: 1.15, kOdsek: 0.1, odsek: [50, 240], barva: 0.68, rob: 0.3, kRobV: 0.85 }),   // (the arid gorge: dust and rockfall grit; the jeep road's patched, broken edges)
     pikes:     P(CESTA, { prah: [0.62, 0.53, 0.45], kPrah: 0.5, kOdsek: 0.05, kOlje: 0.08, kKol: 0, barva: 0, rob: 0.25, robV: 0.6, kRobV: 0.4 }),   // (the builder's own wheel tracks, patches and faded paint, all in the road's mesh; the granite's pink grit)
+    darvaz:    P(CESTA, { prah: [0.64, 0.59, 0.5], kPrah: 0.65, sPrah: 1.1, kOdsek: 0.07, odsek: [60, 300], barva: 0.7, kRobV: 0.85 }),   // (the gorge's dust and fallen grit everywhere, the lorries' road: its edges broken, much patched)
   };
 
   /* ---- the noise both shaders read: one 128 x 128 RGBA tile (it wraps both ways, with mipmaps), made once, seeded (the same on every
@@ -609,13 +612,14 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     // pale gravel, or o.dovoz: Sakhir's service roads; asphalt with a ninth element 1 in its row (c[8]; the eighth is the sign, c[7]): Pembrey's), a fading end takes the ground's colour
     const asfalt = (RBc, barva) => {
       const B = new Map();
+      const zb = (T.def && T.def.stranskeZbledi) || 1.2;   // (the ground's colour on the strip's darker texture: brighter on pale bare ground, Musandam's)
       for (const r of R) {
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
         const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.ua ? [0.9, 0.9, 0.92] : r.barva ? r.barva.slice(0, 3).map(v => v * (0.94 + 0.1 * r.hh)) : r.asf ? [k1, k1, k1 * 1.02] : o.dovoz ? o.dovoz : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
         const sr = r.barva && r.barva.length > 3 ? r.barva.slice(3) : null;
         for (let k = 0; k < r.nr; k++) {
           const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 || r.ua ? 0 : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
-          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
+          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : zb; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
           const row = g.row(r.V[k], cols, r.V[k].map((p, j) => [(r.OFF[k][j] + r.hw) / TILE, r.UU[k][j] / TILE]));
           if (prev >= 0) g.link(prev, row, 0, 4); prev = row;
         }

@@ -52,7 +52,7 @@ Pregled obeh prog s kamero za avtom na vsakih 100 m (po 62 slik), primerjano z O
 - **`pikesg`**: ista resnična cesta, a je imela še stare strani. Zdaj velja isti seznam kot na `pikes`: Devil's Playground s parkiriščem in straniščem desno, pešpot in Crystal Trail levo, druga servisna cesta levo, dodan odcep 334C, odstranjeni odcepi pri 1602, 2232 in 3642, ki jih v OSM ni. Med parkiranimi avti ni več skoraj črnega.
 - **`pikes`**: ob cesti ni nove dokazane napake; koda daje isto sliko kot prej (3100 in 4000 m brez razlike).
 - Obremenitev (telefon, `perf.test.mjs`): `pikes` 137 klicev in 338 tisoč oglišč, `pikesg` 154 in 511 tisoč.
-- Teren ni primerjan z višinskim modelom (dela #2102), gozd 2600–3300 m je v #1581.
+- Teren ni primerjan z višinskim modelom (dela #2102), gozd 2600–3300 m je po meritvah iz #1581 (veja `zbirna/majhni-6-2412`).
 - **Ograja pri 3140 m levo** (`pikes` in `pikesg`): prečkala je ustje nove servisne ceste, zdaj je v ustju prekinjena (oznaka `open` v `PK_JN_OSM`). Enako je zdaj prekinjena pri 2990 m desno: tam so v ustju izpuščeni še penasti bloki in lovilna mreža (`pkMouths` v `js/world-pikes.js`), drugje stojijo nespremenjeni. Ograja, bloki in mreža so samo videz; trk računa `T.bl`/`T.br`, ki se nista spremenila, zato je vožnja enaka.
 
 ![Ustje pri 2990 m desno, pred in po: zgoraj pikes, spodaj pikesg](../slike/dodelava/pikes-ustje-2990-pred-po.webp)

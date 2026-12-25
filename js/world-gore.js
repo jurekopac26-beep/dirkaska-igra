@@ -32,7 +32,7 @@
       roofs: [[0.22, 0.32, 0.26], [0.5, 0.18, 0.14], [0.3, 0.32, 0.34], [0.62, 0.64, 0.66], [0.16, 0.2, 0.26]] },
     boards: { start: 'START', finish: 'FINISH', banner: 'HILL CLIMB', cp: '#8c1d1d', closed: 'ROAD CLOSED', gate: 'CLOSED' },
     signs: 'diamond', crowd: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.14, 0.26, 0.6], [0.2, 0.5, 0.32], [0.95, 0.72, 0.16], [0.46, 0.66, 0.86], [0.12, 0.14, 0.2], [0.9, 0.45, 0.14]],
-    animals: [], dust: null, extra: null,
+    animals: [], dust: null, extra: null, prep: null, ownBld: null, clear: null, keepOut: null, excl: null, dryLakes: false, seaY: null,   // (ownBld(x, z, L, W): true for the buildings S.extra draws itself)
   };
   const SNOW = [0.93, 0.95, 0.99], PISTE = [0.97, 0.98, 1.0], SLUSH = [0.62, 0.62, 0.63];
   let S = DEF, SN = 1, SNL = 1e9;   // (the style of the build under way; snow everywhere (1) or above SNL)
@@ -105,7 +105,9 @@
   /* ---------------- terrain tiles: 100 m, full within S.tileR of the road (or in a zone: the lifts' stations and lower towers), coarse to S.tileR2;
      merged four to a mesh (fewer draw calls) ---------------- */
   let ZN = [];
-  function tileOn(ti, tj) {
+  const RIVT = new Set();   // (the tiles a river with water runs through, of the build under way)
+  function tileOn(ti, tj) { const on = tileBy(ti, tj); return on === 2 && RIVT.has(tj * API.VR.G.ntx + ti) ? 1 : on; }   // (a river's tile fine: a bed 12 m wide is lost in the coarse 10 m cells)
+  function tileBy(ti, tj) {   // a tile by its distance from the road: fine (with the forest), coarse, or none
     const G = API.VR.G, L = VRC * VRT, x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = vrDist(x, z);
     let dz = 1e9; for (const [zx, zz, r] of ZN) dz = Math.min(dz, Math.hypot(x - zx, z - zz) - r);
     return d < S.tileR || dz < 60 ? 1 : d < S.tileR2 || dz < 150 ? 2 : 0;
@@ -181,6 +183,19 @@
     } else if (kind === 'pine') {   // a pine: a tall bare trunk, a flat-topped crown
       cyl(g, 0, -0.02, 0, 0.03, 0.7, 5, [0.42, 0.3, 0.22], null, 0.02);
       for (const [x, y, z, r] of [[0, 0.82, 0, 0.26], [0.18, 0.76, 0.08, 0.18], [-0.16, 0.78, -0.1, 0.18]]) { ico(g, x, y, z, r, 0.4, vary([0.2, 0.32, 0.16], R, 0.14), R, 0.3); cap(x, y, z, r, 0.4); }
+    } else if (kind === 'palm') {   // a coconut palm: a thin pale trunk curving up out of a lean, a crown of eight long arching fronds (no snow)
+      const tr = [0.6, 0.55, 0.46], lean = 0.14 + R() * 0.06, top = [lean, 0.94, 0];
+      ouRod(g, [0, -0.03, 0], [lean * 0.25, 0.36, 0], 0.03, tr, 5); ouRod(g, [lean * 0.25, 0.36, 0], [lean * 0.65, 0.68, 0], 0.025, tr, 5); ouRod(g, [lean * 0.65, 0.68, 0], top, 0.021, vary(tr, R, 0.08), 5);
+      for (let f = 0; f < 8; f++) {
+        const a = f / 8 * TAU + R() * 0.4, ca = Math.cos(a), sa = Math.sin(a), L = 0.34 + R() * 0.1, w = 0.07, c = vary(f % 2 ? [0.3, 0.42, 0.16] : [0.36, 0.46, 0.18], R, 0.12), cd = c.map(v => v * 0.75);
+        const at = (t, rise, off) => [top[0] + ca * L * t - sa * off, top[1] + rise, top[2] + sa * L * t + ca * off];
+        const b = at(0, 0, 0), m = at(0.5, 0.06 - R() * 0.04, 0), tip = at(1, -0.16 - R() * 0.1, 0);
+        const pl = at(0.28, 0.04, w), pr = at(0.28, 0.04, -w), ml = at(0.7, -0.02, w * 0.8), mr = at(0.7, -0.02, -w * 0.8);
+        const tri = (p, q, r, c1, c2, c3) => { const cx = (p[0] + q[0] + r[0]) / 3, cy = (p[1] + q[1] + r[1]) / 3, cz = (p[2] + q[2] + r[2]) / 3;   // both faces (seen from under the crown too)
+          g.triO(p, q, r, c1, [cx, cy - 1, cz], c2, c3); g.triO(p, q, r, c1.map(v => v * 0.7), [cx, cy + 1, cz], c2.map(v => v * 0.7), c3.map(v => v * 0.7)); };
+        tri(b, pl, m, cd, c, c); tri(b, m, pr, cd, c, c); tri(m, pl, ml, c, c, c); tri(m, mr, pr, c, c, c); tri(m, ml, tip, c, c, cd); tri(m, tip, mr, c, cd, c);
+      }
+      ico(g, top[0], top[1] - 0.02, top[2], 0.05, 1, [0.34, 0.3, 0.16], R, 0.2);   // the nuts at the crown
     } else if (kind === 'rain') {   // a tree of the tropical rainforest's canopy: a tall pale bole on plank buttresses, the crown only at the top: a wide flat
       // umbrella of several lumps (old dark leaves, a lump or two of the paler new flush), a branch with a lower lump, a liana hanging to the ground
       const bole = [0.52, 0.47, 0.4], dk = [0.15, 0.31, 0.12], nw = [0.3, 0.43, 0.15];
@@ -305,15 +320,17 @@
     if (SN) { out.ownSeason = true; out.season = 'winter'; }   // (a ski resort in the season: as built in every season, the render's winter adds the falling snow)
     vrPrep(); vrStubs();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
+    if (typeof S.prep === 'function') S.prep(P);   // (the track's own changes to the terrain model before any of it is built: the sea floor under the coast)
     ZN = S.fine ? (def.zones || []).concat(S.fine) : def.zones || [];   // (style.fine [[x, z, r], …]: full tiles there too, away from the road, e.g. along Krásna Hôrka's main road)
     const isRun = (x, z) => vrLC(x, z) === 6;   // (a ski run: land cover class 6)
     // the buildings (def.bld [x, z, length, width, angle, height (0: unknown), kind]), clear of the road and the side roads
     const blds = [];
-    for (const b of def.bld || []) { const [x, z, L, W, ang, hgt, kind] = b; if (L < 2.5 || W < 2.5) continue;
-      if (S.bldOmit && S.bldOmit(x, z)) continue;   // (style.bldOmit: the ones the track draws itself, e.g. Krásna Hôrka's castle and chapel)
+    const clr = S.clear || [], inClr = (x, z) => clr.some(([cx, cz, r]) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < r * r);   // (S.clear [x, z, r]: the track's own landmark there, no buildings, trees or rocks)
+    for (const b of def.bld || []) { const [x, z, L, W, ang, hgt, kind] = b; if (L < 2.5 || W < 2.5 || inClr(x, z) || (S.bldOmit && S.bldOmit(x, z, b))) continue;   // (S.bldOmit: the ones the track builds itself)
+      if (S.excl && S.excl.some((e) => Math.hypot(x - e[0], z - e[1]) < e[2])) continue;   // (none in the track's own circles: its landmark stands there)
       const c = Math.cos(ang), s = Math.sin(ang); let ok = true;
       for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = vrNear(px, pz); if ((n.i >= 0 && n.dd < 1.5) || vrStubAt(px, pz, 0.8)) ok = false; }
-      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind, own: !!(S.ownHouse && S.ownHouse(x, z)) }); }   // (own, style.ownHouse: the track draws it itself in S.extra, it keeps its place and its collision block: Isuna)
+      if (ok) blds.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind, own: !!((S.ownBld && S.ownBld(x, z, L, W)) || (S.ownHouse && S.ownHouse(x, z))) }); }   // (own: the track draws it itself in S.extra, S.ownBld e.g. a landmark, S.ownHouse Isuna's houses; it keeps its place and its collision block)
     // the car parks (def.pulls [x, z, radius, distance]): a level plot at the road's height
     const pulls = [];
     for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0) continue; const i = n.i, s = i * T.ds; if (s < 30 || s > T.len - 30) continue;
@@ -325,10 +342,13 @@
     const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (buildings, crowds, plots, lifts) for the trees and the skiers, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
-    const excluded = (x, z, own) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (own && e.sc) continue; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // (own: past the side roads' circles, for the placements that hide on them instead)
+    const exclIn = (x, z, own) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (own && e.sc) continue; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // (own: past the side roads' circles, for the placements that hide on them instead)
+    const SEA = S.seaY, excluded = SEA == null ? exclIn : (x, z, own) => vrFar(x, z) < SEA + 0.8 || exclIn(x, z, own);   // (S.seaY: the sea's level; nothing stands on the sea floor)
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const p of pulls) exclPush(p.x, p.z, p.r + 2);
+    for (const [x, z, r] of S.clear || []) exclPush(x, z, r);   // (S.clear: circles the track's own things keep free of the trees, as Ujarrás's lookout)
     stubExcl(exclPush);
+    if (S.excl) for (const [x, z, r] of S.excl) exclPush(x, z, r);   // (the track's own: no trees where it builds, a castle)
     if (typeof S.keepOut === 'function') S.keepOut(exclPush);   // (the track's own things that S.extra draws later, kept clear of the trees: Koli, Cusco, Ghoufi, the obcestje files; the spoj of #1011 had lost it)
 
     /* ---- terrain tiles (four to a mesh), the lakes (ice in a snowy world) ---- */
@@ -336,10 +356,13 @@
     const tMat = pkGroundMat();
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      // the rivers with water (def.riverBeds); Longyearbyen is a frozen test track: its bed stays without the water, as it was frozen
+      const rivers = def.id === 'longyearbyen' ? [] : P.rivers, tileAt = (x, z) => [Math.floor((x - G.x0) / (VRC * VRT)), Math.floor((z - G.z0) / (VRC * VRT))];
+      RIVT.clear(); for (const R of rivers) for (const [x, z] of R.pts) for (const [a, b] of [[0, 0], [-12, 0], [12, 0], [0, -12], [0, 12]]) { const [ti, tj] = tileAt(x + a, z + b); RIVT.add(tj * G.ntx + ti); }
       for (let tj = 0; tj < G.ntz; tj += 2) for (let ti = 0; ti < G.ntx; ti += 2) {
         const pos = [], nor = [], col = [], uv = [], stp = [], idx = []; let nv = 0;
         for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const i = ti + a, j = tj + b; if (i >= G.ntx || j >= G.ntz) continue; const on = tileOn(i, j); if (!on) continue;
-          if (on === 1) { G.on[j * G.ntx + i] = 1; nTile++; } else nFar++; nv += tileGeo(i, j, on, pos, nor, col, uv, stp, idx, nv); }
+          if (tileBy(i, j) === 1) { G.on[j * G.ntx + i] = 1; nTile++; } else nFar++; nv += tileGeo(i, j, on, pos, nor, col, uv, stp, idx, nv); }
         if (!nv) continue;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -348,7 +371,7 @@
       }
       const wMat = SN ? new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 30, specular: 0x30343a }) : new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24303a });
       const deep = SN ? [0.78, 0.84, 0.9] : [0.1, 0.2, 0.26], shal = SN ? [0.9, 0.92, 0.96] : [0.3, 0.38, 0.36];   // (a snowy world's lake frozen: ice and drifted snow)
-      for (const L of P.lakes) {
+      for (const L of P.lakes) { if (S.dryLakes) { exclPush(L.cx, L.cz, Math.max(L.x1 - L.x0, L.z1 - L.z0) / 2 + 6); continue; }   // (S.dryLakes: a dry ditch, as a fortress's moat)
         const cs = 4, x0 = L.x0 - 8, z0 = L.z0 - 8, nx = Math.ceil((L.x1 - L.x0 + 16) / cs) + 1, nz = Math.ceil((L.z1 - L.z0 + 16) / cs) + 1, wet = new Uint8Array(nx * nz);
         for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) wet[b * nx + a] = vrGround(x0 + a * cs, z0 + b * cs) < L.h + 0.4 ? 1 : 0;
         const wc = (a, b) => { const e = vrWater(x0 + a * cs, z0 + b * cs).e; return [0, 1, 2].map(k => lerp(shal[k], deep[k], sstep(1, 10, e))); };
@@ -360,7 +383,17 @@
         if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
         exclPush(L.cx, L.cz, Math.max(L.x1 - L.x0, L.z1 - L.z0) / 2 + 6);
       }
-      if (P.lakes.length && !SN) out.dyn.water = tex.water;
+      for (const R of rivers) {   // a ribbon of water down the bed, only where the ground is drawn: level from bank to bank, its edges 4 m into the banks or, where the land falls away, down into it (never in the air)
+        const g = new GB(true), hw = R.w / 2, O = [-hw - 4, -hw, -hw * 0.5, 0, hw * 0.5, hw, hw + 4], n = R.pts.length, uv = (q) => [q[0] / 14, -q[2] / 14];
+        const col = O.map(o => [0, 1, 2].map(k => lerp(shal[k], deep[k], sstep(1, 8, hw - Math.abs(o)))));
+        const row = (k) => { const p = R.pts[k], q = R.pts[Math.min(n - 1, k + 1)], r = R.pts[Math.max(0, k - 1)], tx = q[0] - r[0], tz = q[1] - r[1], l = Math.hypot(tx, tz) || 1;
+          return O.map(o => { const x = p[0] - tz / l * o, z = p[1] + tx / l * o; const y = vrGround(x, z), h = R.h[k]; return [x, Math.abs(o) < hw ? (y < h + 0.6 ? Math.max(h, y + 0.12) : h) : Math.min(h, y - (Math.abs(o) > hw ? 0.4 : -0.1)), z]; }); };   // (a shoal just out of the water, where the road's slope meets the bed: the water over it, unbroken)
+        for (let k = 1, A = row(0); k < n; k++) { const B = row(k);
+          if (tileOn(...tileAt(R.pts[k][0], R.pts[k][1]))) for (let m = 0; m + 1 < O.length; m++) g.quadUp(A[m], A[m + 1], B[m + 1], B[m], [col[m], col[m + 1], col[m + 1], col[m]], [uv(A[m]), uv(A[m + 1]), uv(B[m + 1]), uv(B[m])]);
+          A = B; }
+        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.name = 'river'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+      }
+      if ((P.lakes.length && !S.dryLakes || rivers.length) && !SN) out.dyn.water = tex.water;
     }
 
     /* ---- the road: asphalt with its lines (S.road: white or yellow, a broken centre line, the double unbroken one through the sharper bends, the
@@ -412,7 +445,9 @@
       const be = bankEnd ? bankEnd[side > 0 ? 1 : 0][i] : 1;
       if (bk > 0 && be < 1) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 0.8 + 0.5 * be, bk * 0.94), lift(f + 1.2 + 1.1 * be, bk * 0.45), [f + 1.6 + 1.7 * be, gAt(f + 1.6 + 1.7 * be) + 0.03]];   // (the rounded end: its back comes in towards the road)
       if (bk > 0) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 1.3, bk * 0.94), lift(f + 2.3, bk * 0.45), [f + 3.3, gAt(f + 3.3) + 0.03]];
-      return pad([[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]); };
+      // (S.vergeCut(i, side), off by default: where the ground rises right from the road's edge, the ditch's far side stays under it instead of coming out of the slope in pieces)
+      const cut = S.vergeCut && S.vergeCut(i, side);
+      return pad([[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], cut ? [bar + 1.15, gAt(bar + 1.15) - 0.6] : lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + (cut ? -0.8 : 0.03)]]); };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     const vergeY = (i, side, o) => { const Q = vp[side > 0 ? 1 : 0][i]; let k = 0; while (k < NP - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1]; return T.hy[i] + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };   // (the verge's height at offset o)
     // the map's roads that meet this one, for the look only (package Realizem E: World.cesta.stranske, def.stranske from OpenStreetMap through
@@ -430,7 +465,7 @@
     if (RD.double) for (const c of T.corners) if (c.sev >= 2) for (let k = Math.max(0, c.i0 - 25); k <= Math.min(N - 1, c.i1 + 25); k++) bendAt[k] = 1;
     {
       const tileL = 8, gc = SN ? [0.66, 0.67, 0.69] : RD.shoulder;
-      const shade = (i, o) => { const rl = T.rl[i]; let k = 0.84 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
+      const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       const BANK = [[0.6, 0.6, 0.62], [0.74, 0.74, 0.76], [0.8, 0.83, 0.9], [0.93, 0.95, 0.99], [0.97, 0.98, 1.0], [0.95, 0.96, 0.99]];   // (the wall: grey slush at the shoulder, its dirty foot, the plough's cut face bluish, white on top)
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i], bk = bankH(i, side) > 0 && !SB.mouthV[si][i] && !(srMk && srMk[si][i]), dirt = 0.94 + 0.08 * rpHash(i >> 1, side + 9);
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -512,13 +547,13 @@
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
     /* ---- the buildings: lodges and chalets (timber, coloured walls, bands of windows; steep roofs, snow on them in a snowy world), blocks, sheds, huts ---- */
-    let nBld = 0;
+    let nBld = 0, nOwn = 0;   // (nOwn: of them the ones the track draws itself, S.ownBld and S.ownHouse)
     {
       const RB = rng(S.seed * 7 + 2), roofSnow = [0.93, 0.95, 0.99];
       const lowHigh = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = vrGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       const roofOf = () => (SN ? vary(roofSnow, RB, 0.03) : vary(S.bld.roofs[Math.floor(RB() * S.bld.roofs.length)], RB, 0.1));
       for (const b of blds) {
-        if (b.own) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++; continue; }
+        if (b.own) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++; nOwn++; continue; }
         const g = scen.get(b.x, b.z), [lo, hi] = lowHigh(b);
         if (b.kind === 2) { const col = vary([0.6, 0.62, 0.6], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 4.2, b.W, b.ang, col, null, true); gable(g, b.x, hi + 3.9, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.18, b.ang, roofOf(), col); }
         else if (b.kind === 3) { const wd = vary([0.5, 0.36, 0.22], RB, 0.12); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 0.3 + 2.5, b.W, b.ang, wd, null, true); gable(g, b.x, hi + 2.2, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.L, b.W) * 0.45, b.ang, roofOf(), wd); }
@@ -725,7 +760,8 @@
     {
       const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
       const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: hard, sit: SN ? 0 : 0.25, flag: 0.12, keepBar: 1.6 };
-      const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, 8), Math.min(sb, T.len - 8), side, Object.assign({}, M, o));
+      const FD = S.fans == null ? 1 : S.fans;   // (S.fans: fewer of them, a share of the usual density, in one row)
+      const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, 8), Math.min(sb, T.len - 8), side, FD === 1 ? Object.assign({}, M, o) : Object.assign({}, M, o, { dens: o.dens * FD, rows: 1 }));
       for (const sd of [-1, 1]) { run(sStart - 60, sStart + 60, sd, { rows: 2, dens: 0.55, label: 'GO start' }); run(sFin - 70, sFin + 12, sd, { rows: 2, dens: 0.55, label: 'GO finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 20, s0 + 16, side, { rows: 2, dens: 0.5, label: 'GO cp' }); });
       for (const [d, , dir, deg] of def.bends || []) if (deg > 100) run(sStart + d - 18, sStart + d + 18, -dir, { rows: 2, dens: 0.4, flag: 0.18, label: 'GO bend' });
@@ -802,8 +838,11 @@
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
           const hd = vrDist(x, z); if (hd > S.tileR) continue;
           if (hd > 90 && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
-          const c = vrLC(x, z), p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
-          let young = youngG && r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (c === 1 || c === 2 ? 2 : 1);
+          const c = vrLC(x, z), p0 = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0, y0 = TR.young * (c === 1 || c === 2 ? 2 : 1);
+          // (S.trees.at(x, z, class, distance, p, young): the track's own shares there, [trees, young ones, how far from the road the young ones go], or
+          // nothing for the land cover's; the random numbers are drawn as before, so everything else stays where it was: Isuna, js/world-isuna-redek.js)
+          const o = TR.at ? TR.at(x, z, c, hd, p0, y0) : null, p = o ? o[0] : p0;
+          let young = youngG && r1 > p && hd < (o ? o[2] : 50) && c !== 6 && c !== 5 && r1 < p + (o ? o[1] : y0);
           if (r1 > p && !young) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < TR.near) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (TR.nearK && !young && nn.i >= 0 && nn.dd < TR.near + TR.nearK * widOf(TK[Math.floor(r3 * TK.length)], TR.h[0] + r4 * (TR.h[1] - TR.h[0]), r2)) { if (!youngG) continue; young = true; }
@@ -813,7 +852,7 @@
           if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0; putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
           const sp = Math.floor(r3 * TK.length), far = hd > 90 ? 1.12 : 1, hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = widOf(TK[sp], hgt, r2);
           if (stagG && hd < 120 && rpHash(Math.round(x), Math.round(z)) < TR.stags) { putGeo(scen.get(x, z), stagG, x, vrGround(x, z) - 0.15, z, r1 * 70, hgt * 0.7, hgt * 0.95, [1, 1, 1]); nStag++; continue; }
-          tk[sp].add(x, vrGround(x, z) - 0.15, z, r1 * 70, wid * far, hgt * far, tint);
+          tk[sp].add(x, vrGround(x, z) - (TR.foot ? TR.foot(x, z, TK[sp], wid * far) : 0.15), z, r1 * 70, wid * far, hgt * far, tint);   // (S.trees.foot: how deep the tree's foot goes; Tapini)
           if (++nTrees >= maxT) break grid;
         }
       }
@@ -865,7 +904,7 @@
     crowdFinish(CR, root, out);
     moveChairs(0); moveSkiers(0); moveBirds(0);
     out.dyn.ext = (t, car, cam) => { moveChairs(t, cam); moveSkiers(t); moveBirds(t); };
-    out.stats = { trees: nTrees, stags: nStag, young: nYoung, tiles: nTile, farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), poles: nPole + out.propStats.posts, lifts: nLift, towers: nTower, chairs: chairs.length,
+    out.stats = { trees: nTrees, stags: nStag, young: nYoung, tiles: nTile, farTiles: nFar, buildings: nBld, ownBuildings: nOwn, rails: +(nRail / (2 * N)).toFixed(3), poles: nPole + out.propStats.posts, lifts: nLift, towers: nTower, chairs: chairs.length,
       skiers: nSki, nets: nNet, signs: nSign, animals: nAnimal, groomers: nGroom, guns: nGun, pulls: pulls.length, sideRoads: out.stubStats.n };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;

@@ -45,7 +45,7 @@
   const RAZRED_RED = ['dirkalni', 'mali', 'sportni', 'teren', 'elektricni', 'klasika', 'posebni', 'super', 'reli', 'tovornjaki'];
   // a track's stage by its length (km of a lap; a road: from the start to the finish): up to the first bound stage 1, … ; from DOLGA on
   // the long tracks' cup in stage 4. Fitted to the plan's table (19. 11.)
-  const MEJE = { krog: [2.6, 4.7], cesta: [3, 3.7] }, DOLGA = 8;
+  const MEJE = { krog: [2.6, 4.7], cesta: [2.85, 3.7] }, DOLGA = 8;
   const NAJVEC = 6;                                     // races in a cup at most (stage 4's long tracks and time trials): more make another cup
   // the championships of stages 1–3 (Matej 5. 12. in 9. 12., 11. 12.: exactly 5/6/7 races): floor(n / size) cups of a kind and stage of exactly
   // that many (by length), the tracks left over (the longest) single races of the stage; fewer tracks than the size: one cup of them all
@@ -144,6 +144,7 @@
   const drzava = (d) => { const s = (d.en && d.en.name) || d.name || ''; const i = s.lastIndexOf(','); return i < 0 ? '' : s.slice(i + 1).trim(); };
   const celina = (d) => { const c = drzava(d); for (const k in CELINE) if (CELINE[k].includes(c)) return k; return 'drugo'; };
   const makadam = (d) => d.roadSurface === 'makadam' || (Array.isArray(d.surf) && d.surf.some(s => s && s[2] === 'makadam'));
+  const ulicna = (d) => !!(d.zivali && d.zivali.city) && !d.open && !d.rally && !makadam(d);   // (proge3-kariera A 18. 12.: a street track; the path has at least one street single event)
   // an ice track (def.ice: Envalira): in no cup, a single race of stage 3 (the decision kariera-envalira-791, option 1)
   const led = (d) => !!d.ice;
   // the stage of a track's own cup (Legends, long and time trials: stage 4; an ice track: stage 3, its single race)
@@ -238,7 +239,8 @@
     });
     // the single events (Atlas): every stage filled to its VELIKOST, a race, a time trial and a duel in turn, each on another track of the
     // stage (stage 5: the stages 3 and 4's tracks not in the final), spread over the lengths
-    const posamezne = [], stopnje = [], prej = new Set(), zv = [];   // (prej: the tracks of the stages before: another track if there is one; zv: a stage's stars without its class cups)
+    const posamezne = [], stopnje = [], prej = new Set(), zv = [];
+    let ulica = false;   // (prej: the tracks of the stages before: another track if there is one; zv: a stage's stars without its class cups)
     STOPNJE.forEach((st, si) => {
       const s = st.n, cups = pokali.filter(p => p.stopnja === s), cls = razredi.filter(r => r.stopnja === s);
       const ost = sort((ostanki[s] || []).filter(id => canRace(byId.get(id))));   // (the tracks left over from the championships: every one a single race)
@@ -251,12 +253,16 @@
           name: nm[0] + ' · ' + kraj(d.name), en: { name: nm[1] + ' · ' + kraj((d.en && d.en.name) || d.name) } };
         if (L.get(id) >= DOLGA) e.laps = 1;
         if (kind === 'dvoboj') e.n = 1;
+        if (kind === 'dirka' && ulicna(d)) ulica = true;
         e.km = Math.round(L.get(id) * Math.max(1, e.laps || d.laps || 1) * 10) / 10;
         mine.push(e);
       };
       ledene.slice(0, need).forEach(id => posamezna(id, 'dirka'));
       for (let k = mine.length; k < need && used.size < pool.length; k++) {
-        const kk = VRSTE_POS[k % VRSTE_POS.length], o = ost.find(id => !used.has(id) && (kk === 'kronometer' ? canTT : canRace)(byId.get(id)));
+        const kk = VRSTE_POS[k % VRSTE_POS.length];
+        const ul = kk === 'dirka' && !ulica && pool.find(id => !used.has(id) && canRace(byId.get(id)) && ulicna(byId.get(id)));   // (no street race on the path yet: a street track first, before the leftovers)
+        if (ul) { used.add(ul); posamezna(ul, 'dirka'); continue; }
+        const o = ost.find(id => !used.has(id) && (kk === 'kronometer' ? canTT : canRace)(byId.get(id)));
         if (o) { used.add(o); posamezna(o, kk); continue; }
         const o2 = kk === 'kronometer' && mine.some(e => e.kind === 'kronometer') && ost.find(id => !used.has(id));   // (the stage has its time trial: a leftover a race)
         if (o2) { used.add(o2); posamezna(o2, 'dirka'); continue; }   // (a leftover first, in the kind of its turn)
@@ -644,7 +650,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, ulicna, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

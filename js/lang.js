@@ -518,6 +518,13 @@
     ...P('sacalobra'),
     ...P('kotor'),
     ...P('gudauri'),
+    ...P('mogyorod'),
+    ...P('sindia'),
+    ...P('yahuarcocha'),
+    ...P('parnu'),
+    ...P('houli'),
+    ...P('tocancipa'),
+    ...P('cromwell'),
     'Do El Palmita': 'To El Palmito',   // (Espinazo del Diablo: the results of an escape; Espinazo del Diablo, La Tolva and El Palmito stay as they are, Razgledišče, Lasnica and the heights by the rules of Lang.place)
     'Nad zalivom Lăng Cô': 'Above Lăng Cô Bay', 'Serpentina': 'Hairpin', 'Đỉnh đèo Hải Vân': 'Hải Vân summit', 'Do sedla': 'To the saddle',   // (Hải Vân)
     ...P('kanaba'),
@@ -527,6 +534,8 @@
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
+    ...P('limalimo'),
+    ...P('darvaz'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
     'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
     'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
@@ -545,11 +554,16 @@
     ...P('montreal'),
     ...P('killar'),
     ...P('giza'),
+    ...P('livingstone'),
+    ...P('atimpoku'),
+    ...P('hinboun'),
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
     ...P('quezaltepeque'),
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
+    ...P('mujib'),
+    ...P('atitlan'),
     'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
     ...P('mapileng'),
@@ -559,11 +573,13 @@
     ...P('medeu'),
     ...P('harju'),
     ...P('aguascalientes'),
+    ...P('musandam'),
     'Krožišče': 'Roundabout', 'Zbiljski gaj': 'Zbilje Grove', 'Zbiljsko jezero': 'Lake Zbilje', 'Most čez Savo': 'Sava Bridge', 'Smledniški hrib': 'Smlednik Hill', 'Stari grad': 'Old Castle',   // (Medvode: the HUD; the streets and the villages keep their names)
     ...P('ngorongoro'),
     ...P('ella'),
     ...P('tatev'),
     ...P('batangas'),
+    ...P('kaligandaki'),
     /* ---- the run from the police (Vršič): the checkpoint, the hideout, the HUD, the rap sheet, the call signs on the radio; the screen to turn the phone ---- */
     'Misija: pripelji avto do garaže na vrhu Vršiča (desno ob cesti, takoj za prelazom).': 'Mission: get the car into the garage at the top of the pass (on the right of the road, just past the summit).',
     ' Povoženi pešci: {0}, kolesarji: {1}': ' People run over: {0}, cyclists: {1}', 'Misija opravljena!': 'Mission accomplished!', 'Aretiran na kontroli': 'Arrested at the checkpoint',

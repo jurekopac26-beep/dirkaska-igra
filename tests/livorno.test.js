@@ -3,6 +3,7 @@
 // heights from the sea at Ardenza up to the ridge at Castellaccio, the places in the order of the lap, the descriptive names with their English,
 // the widths; then the game's Circuit race here: 100 cars from a flying start along the seafront (def.raceRivals 99, def.flyStart, as at Nürburg),
 // the whole lap on the autopilot: no NaN, every car to the flag.
+// The hills by the road (def.hills, tools/livorno-hribi.mjs): no rail there, a car drives into them without a knock; elsewhere the edge as it was.
 //   node tests/livorno.test.js
 'use strict';
 const fs = require('fs');
@@ -85,6 +86,43 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
       n0 === 100 && fly && !nan && fin === 100,
       `${fin}/${n0} at the flag in ${t.toFixed(0)} s of race, the winner ${best.toFixed(1)} s (${(T.len / best * 3.6).toFixed(0)} km/h), ${resc} rescues, ${((Date.now() - t0) / 1000).toFixed(0)} s to run`);
   } finally { Math.random = orig; }
+}
+
+// ---- the hills (def.hills, tools/livorno-hribi.mjs; the user, 24. 12. 2026: »Tam kjer je hrib ni treba da je ograja saj avto zapelje v hrib«): the
+// middle of each of the 6 driven into at 20 m/s and 20 degrees: past the edge line, no knock, no damage, never past the soft limit, back on the road; the
+// same at 35 m/s and 60 degrees, in the middle and at the narrowest place (the least soft limit, 6 m or more from the ends): no knock, no damage. No scrap
+// of rail: between two hills on one side 24 m of rail or more (the 14 m at 4678 m on the right are gone: a hill now, driven into there too). At 11255 m on the right, where the ground falls to the leg below, no hill: the rail's knock at the edge as it was ----
+{
+  const H = T.hill, runs = [];
+  for (const si of [0, 1]) for (let i = 0, a = -1; i <= N; i++) { const on = i < N && H && H.on[si][i]; if (on && a < 0) a = i; if (!on && a >= 0) { runs.push([si, a, i - 1]); a = -1; } }
+  const total = runs.reduce((a, r) => a + (r[2] - r[1]) * T.ds, 0);
+  const drive = (i, si, v = 20, deg = 20) => {
+    const orig = Math.random; Math.random = seeded(7);
+    try {
+      const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, tt: true }), P = r.player, sd = si ? 1 : -1;
+      const off = sd * ((si ? T.br : T.bl)[i] - 2.5), h = T.hd[i] + sd * deg * Math.PI / 180, q2 = {};
+      P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, {}); P.sPrev = P.dist = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; r.start();
+      let past = -9, over = -9, wall = 0;
+      for (let t = 0; t < 3 && !(past > 0.1 && Math.abs(P.q.d) < T.w); t += DT) {   // (up to its way back onto the road)
+        P.inThr = 0.3; P.inBrk = P.inSteer = P.inHand = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0);
+        const ch = Math.cos(P.h), sh = Math.sin(P.h);
+        for (const [cx, cz] of P.corners) { const q = T.query(P.x + cx * ch - cz * sh, P.z + cx * sh + cz * ch, P.q.i, q2); if (Math.sign(q.d) !== sd) continue;
+          const o = Math.abs(q.d) - (si ? q.br : q.bl), b = (q.a + 1) % N; past = Math.max(past, o); over = Math.max(over, o - (H.lim[si][q.a] + (H.lim[si][b] - H.lim[si][q.a]) * q.t)); }
+      }
+      return { past, over, wall, dmg: P.dmg || 0 };
+    } finally { Math.random = orig; }
+  };
+  const all = runs.map(([si, a, b]) => Object.assign(drive((a + b) >> 1, si), { at: `${Math.round(a * T.ds)} m ${si ? 'right' : 'left'}` })), rail = H ? drive(T.idx(11255), 1) : {};
+  check('hills: 6 by the road, ~470 m; driven into, a car goes past the edge line without a knock or damage and never past the soft limit',
+    runs.length === 6 && total > 420 && total < 520 && all.every(x => x.past > 0.1 && x.over < 0.05 && x.wall === 0 && x.dmg === 0), `${total.toFixed(0)} m; ` + all.map(x => `${x.at}: ${x.past.toFixed(2)} m`).join(', '));
+  const gaps = []; for (const si of [0, 1]) { const R = runs.filter(r => r[0] === si); R.forEach((r, k) => { const q = R[(k + 1) % R.length]; gaps.push({ si, at: r[2] + 1, m: ((q[1] - r[2] - 1 + N) % N) * T.ds }); }); }
+  const least = gaps.reduce((a, g) => g.m < a.m ? g : a, { m: 1e9 });
+  check('hills: no scrap of rail between two of them (24 m or more on each side)', gaps.length === runs.length && least.m >= 24, `the shortest ${least.m.toFixed(0)} m at ${(least.at * T.ds).toFixed(0)} m ${least.si ? 'right' : 'left'}`);
+  const fast = []; for (const [si, a, b] of runs) { let k = a + 3; for (let i = a + 3; i <= b - 3; i++) if (H.lim[si][i] < H.lim[si][k]) k = i; for (const i of [(a + b) >> 1, k]) fast.push(Object.assign(drive(i, si, 35, 60), { at: `${Math.round(i * T.ds)} m ${si ? 'right' : 'left'}` })); }
+  for (const s of [4680, 4688]) fast.push(Object.assign(drive(T.idx(s), 1, 35, 60), { at: `${s} m right` }));
+  check('hills: at 35 m/s and 60 degrees too, in the middle, at the narrowest place and at 4680 and 4688 m on the right: no knock, no damage, never past the soft limit',
+    fast.every(x => x.past > 0 && x.over < 0.05 && x.wall === 0 && x.dmg === 0), fast.map(x => `${x.at}: ${x.past.toFixed(2)} m${x.wall ? ', knock ' + x.wall.toFixed(1) : ''}`).join(', '));
+  check('hills: at 11255 m on the right, where the ground falls to the leg below, the rail stays at the edge line', rail.wall > 3 && rail.past < 0.05, `knock ${(rail.wall || 0).toFixed(1)} m/s, ${(rail.past || 0).toFixed(2)} m past`);
 }
 
 // ---- the surroundings from OpenStreetMap (tools/livorno/okolica.py, js/world-livorno-okolica.js): real outlines of the houses by the road, paths

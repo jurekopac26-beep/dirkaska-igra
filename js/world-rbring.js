@@ -10,7 +10,7 @@
   const {
     Chunks, GB, ICO1, IChunks, NRC, NRT, RB, TAU, WSKY, addShore, atS, atSf, box, campLot, parkedCar, clamp, cone, crAt, crH, crowdCtx, crowdFinish, crowdPut,
     crowdRun, crowdUV, cyl, gable, ico, inPoly, lerp, mergeBands, nrDecalTex, nrDem, nrDist, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf,
-    nrBankY, nrLump, nrNear, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo, nrTileOn, nrTreeGeo, pixAvg, polyDist, propFloorTable, puff, rng, roadsideProps, rock,
+    nrBankY, nrLump, nrNear, nrPN, nrPodCono, nrPrep, nrShade, nrSlope, nrTileGeo, nrTileOn, nrTreeGeo, pixAvg, polyDist, propFloorTable, puff, rng, roadsideProps, rock,
     shoreBand, sstep, tvHeli, vary, waterMat, waterline, wrapS, pitJunction, pitKerbs, pitOpen
   } = API;
   const { auTreeGeo, auRooGeo, auRoos, btGrassTex, btGumGeo, RIO_TP, rioTreeGeo, rioFlowerGeo, RIO_BLOOM, rioTree, rioWet, rioPits, rioExtra, rioPylon, rioPre, cpPrep, cpPark, cpTrees } = API;   // (the own parts of the worlds on this builder, in js/world-bathurst.js, js/world-rio.js, js/world-cpalace.js, loaded before this file: tools/razdeli-proge.mjs)
@@ -498,6 +498,7 @@
 
   function* buildRbring(scene, tex, opts) {   // (a generator: it pauses (yield) between its parts, World.begin/step; a wrapper on its world: API.extThen)
     const R = rng(4318), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def, L = T.len;
+    SEA = null;   // (the water by the track, API.rbSea: set again by its LK.pad, so a track without one never sees the last one's)
     if (!def.test && !def.pending) T.robDno = -99;   // (rbVerge and the barriers follow the ground; the frozen tracks stay as they are)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], ownMarks: true };   // (ownMarks: its decals paint the tyre marks)
@@ -547,6 +548,7 @@
         return lerp(h, hyS(sa + clamp(al, 0, Lp)) - 0.14, f); };
     }
     if (LK.pad) P.pad = LK.pad(P.pad);   // (a world's own shaping of the ground round the circuit: Kågeröd's river bed)
+    if (LK.fit) LK.fit(P);   // (a world's own correction of the finished ground's grid, before anything stands on it: Yahuarcocha's run-offs)
     const PARK = LK.park && def.cp ? cpPrep(P) : null;   // (Crystal Palace: the lakes and the terrace walls cut into the ground)
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
@@ -571,6 +573,7 @@
     if (T.kerbLR) for (const h of [0, 1]) kerb[h].set(T.kerbLR[h]);   // (def.kerbs: where the map has them)
     else if (T.curbS) { kerb[0].set(T.curbS[0]); kerb[1].set(T.curbS[1]); } else   // (def.curbAt: the kerbs on the map's sides, Pembrey)
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1; } }
+    if (LK.kerbSkip) for (const [a, b, sd] of LK.kerbSkip) for (let d = a; d <= b; d += ds) kerb[sd > 0 ? 1 : 0][T.idx(sAt(d))] = 0;   // (a lone piece the rule leaves at a bend's end: not drawn)
     if (LK.kerbMin) for (const K of kerb) { let i0 = 0; while (i0 < N && K[i0]) i0++;   // (LK.kerbMin, m: no scrap of a kerb shorter than this is drawn, where a bend's sense flips at its start; the picture only, Core's T.curb is as it was)
       for (let q = 1, n = 0; q <= N; q++) { const i = (i0 + q) % N; if (K[i]) { n++; continue; } if (n && n * ds < LK.kerbMin) for (let t = 1; t <= n; t++) K[(i - t + N) % N] = 0; n = 0; } }
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
@@ -694,7 +697,7 @@
               const e = (k, m, o) => { const q = m || Math.max(o, w + (kerb[h][k] ? T.curbW : 0.05)); return Pt(k, side * q, y(k, q)); };
               const a = e(i, m0, I[i]), b = e(i, m0, O[i]), c = e(j, m1, O[j]), d = e(j, m1, I[j]), u = (p) => [p[0] / 8, -p[2] / 8];
               rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [u(a), u(b), u(c), u(d)]); continue; } }
-          const KB = kerb[side > 0 ? 1 : 0], ke = LK.roEnd && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
+          const KB = kerb[side > 0 ? 1 : 0], ke = (LK.roEnd || LK.brezZarez) && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd, LK.brezZarez: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
           let outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj); if (RND) { outI = Math.max(inI + 0.1, outI); outJ = Math.max(inJ + 0.1, outJ); }   // (the arc runs on where the barrier may stand close)
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           if (LK.roCuts) {   // (a wide run-off inside a bend, its strips closing to a point: cut across every LK.roCuts m, as the band and the sand below, else on a slope their triangles show through each other)
@@ -1044,7 +1047,7 @@
     // points 1.3 and 2.6 m on, in eight directions, keeps the tarmac over the crest, and is nothing on an even slope. The verge by the lap
     // is taken 8 cm higher (its mesh came 2 cm through the tarmac by the mouth's first row).
     const scTla = (x, z) => { const g = nrGround(x, z); let m = 0; for (let k = 0; k < 8; k++) { const dx = Math.cos(k * Math.PI / 4) * 1.3, dz = Math.sin(k * Math.PI / 4) * 1.3; m = Math.max(m, 2 * nrGround(x + dx, z + dz) - nrGround(x + 2 * dx, z + 2 * dz) - g); } return g + Math.min(0.12, m / 2); };
-    const SCP = !SC ? [] : THEME !== 'rbring' ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: scTla, rob: (i, side, d) => vergeAt(i, side, d) + 0.08, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
+    const SCP = !SC ? [] : THEME !== 'rbring' && !LK.potRobnik ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: scTla, rob: (i, side, d) => vergeAt(i, side, d) + 0.08, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
     const PADS = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
     if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits; w (Silkeborg): a half width of its own at each point of p)
       const gp = new RB(true);
@@ -1150,6 +1153,8 @@
         const A = at(sAt(dS(s) - a), o, y0), Bq = at(sAt(dS(s) + a), o, y0), C = at(sAt(dS(s) + a), o, y1), D = at(sAt(dS(s) - a), o, y1), bays = Math.max(1, Math.round(a * 2 / 3.3)), fl = Math.max(1, Math.round((y1 - y0) / 3.2));
         fac.quadO(A, Bq, C, D, FC, at(s, o + 3, (y0 + y1) / 2), [[0, 0], [bays, 0], [bays, fl], [0, fl]]); };
       for (let q = q0 - 20; q < q1 + 20; q += 2) { const s0 = sAt(q), s1 = sAt(q + 2); if (open0(s0)) continue; strip(gq, s0, s1, bw(s0) + 0.45, bw(s0) + F, bw(s1) + 0.45, bw(s1) + F, 0.03, one, true); }   // the apron
+      if (PD && LK.pitKlin) for (let q = q1 + 20; q < q1 + 20 + LK.pitKlin; q += 2) {   // (LK.pitKlin: past its end the apron narrows over so many metres to the lane alone, no corner cut square across the grass; Mogyoród)
+        const e = (qq) => { const s = sAt(qq), p = T.pitAt(s), k = sstep(q1 + 20, q1 + 20 + LK.pitKlin, qq); return p && [s, lerp(bw(s) + 0.45, p.o - 3.5, k), lerp(bw(s) + F, p.o + 3.5, k)]; }, a = e(q), b = e(q + 2); if (a && b) strip(gq, a[0], b[0], a[1], a[2], b[1], b[2], 0.03, one, true); }
       if (PD) for (let q = PD[1]; q < PD[2]; q += 2) {   // the lane: its asphalt where it leaves and joins the circuit, a solid line on its outer edge, a dashed one on the inner
         const s0 = sAt(q), s1 = sAt(q + 2), pi = T.pitAt(s0), pj = T.pitAt(s1); if (!pi || !pj) continue;
         if (pi.t < 0.999 || pj.t < 0.999 || (LK.lane && (q < q0 - 20 || q >= q1 + 20))) strip(gq, s0, s1, pi.o - 3.5, pi.o + 3.5, pj.o - 3.5, pj.o + 3.5, 0.025, one, true);   // (LK.lane: past the apron too, Kågeröd)
@@ -1686,7 +1691,7 @@
       parkedCar(g, x, y, z, rot, col); };
     const tent = (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z); box(g, x, y, z, 3.2, 1.9, 3.2, rot, col, null, true); gable(g, x, y + 1.9, z, 3.5, 3.5, 1.0, rot, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], col); };
     const van = (x, z, rot) => { const g = scen.get(x, z), y = nrGround(x, z); box(g, x, y + 0.35, z, 6.4, 2.6, 2.3, rot, [0.95, 0.95, 0.93], [0.9, 0.9, 0.88], true); box(g, x + Math.cos(rot) * 2.4, y + 1.6, z + Math.sin(rot) * 2.4, 1.2, 0.7, 2.32, rot, [0.2, 0.26, 0.34], null, true); };
-    const openAt = (x, z) => nrLC(x, z) === 0 && !excluded(x, z) && nrSlope(x, z) < 0.12 && nrDist(x, z) > 90;
+    const openAt = (x, z) => nrLC(x, z) === 0 && !excluded(x, z) && nrSlope(x, z) < 0.12 && nrDist(x, z) > 90 && rbSeaD(x, z) < -20;   // (rbSeaD: no farm, no camp in the water or on its shore: Yahuarcocha's lake is grass in the land cover)
     let nCamp = 0, nFarm = 0;
     for (let tries = 0, camps = 0; tries < 400 && camps < LK.camps; tries++) {
       const x = P.x0 + 200 + R() * (P.x1 - P.x0 - 400), z = P.z0 + 200 + R() * (P.z1 - P.z0 - 400), rd = nrDist(x, z); if (rd < 120 || rd > 360 || !openAt(x, z)) continue;
@@ -1843,7 +1848,7 @@
             hgt = sp === 0 ? (13 + R() * 7) * (far ? 1.1 : 1) : (10 + R() * 5) * (far ? 1.15 : 1); wid = hgt * (sp === 0 ? 0.82 : 0.95 + R() * 0.25); }
           if (sp === 3) { const b = RIO_BLOOM[Math.floor(R() * RIO_BLOOM.length)], k = 0.92 + R() * 0.12; fl.add(x, y - 0.1, z, R() * TAU, wid, hgt, [b[0] * k, b[1] * k, b[2] * k]); nrShade(x, z, wid * 0.42, 1); nTrees++; nBloom++; continue; }   // (Rio: in bloom)
           const cv = 0.86 + R() * 0.28, rot = R() * TAU, ca = cv * (0.95 + R() * 0.1), cb = cv * (0.95 + R() * 0.1);   // (the same draws as before: the woods stay where they were)
-          if (naCesti(x, z, 0) || (WD && WD.skip && WD.skip(x, z))) continue;   // (none on a side road, nor where a world's own woods leave one out after the draws: WD.skip)
+          if (naCesti(x, z, 0) || (out.brez && out.brez(x, z)) || (WD && WD.skip && WD.skip(x, z))) continue;   // (none on a side road, nor on a world's own track laid by LK.extra: Yahuarcocha's motocross, nor where a world's own woods leave one out: WD.skip; after all the draws)
           (far ? tf : tk)[sp].add(x, y - 0.1, z, rot, wid, hgt, [ca, cv, cb]);
           nrShade(x, z, wid * CR0[sp], 1); nTrees++;
         }
@@ -1871,6 +1876,7 @@
     let nTiles = 0, nStb = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const nazaj = LK.podCono ? nrPodCono() : null;   // (LK.podCono: no ground through the run-offs where the barrier closes in)
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       // the lawns out past the barriers, mown in stripes too: MOW_B darker bands along the track from 3.5 m past the barrier (the terrain's own
       // colour and grass, a deeper green, fading out 20-36 m out), 5 cm over the ground; not on the pit side of the pit lane, under the stands and
@@ -1881,7 +1887,7 @@
       const MEADOW = def.id === 'rbring' ? (i, side) => { if (side > 0) return 1; const m = (((i * ds - sStart) % L) + L) % L; return 1 - sstep(1450, 1474, m) * sstep(2101, 2077, m); } : null;
       const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2];   // (the cheap test first: all pure, the same points)
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])) * (MEADOW ? MEADOW(i, side) : 1);
-        if (f < 0.05 || excluded(x, z) || !own(x, z, i)) return null; const c = nrGCol(x, z);
+        if (f < 0.05 || excluded(x, z) || (out.brez && out.brez(x, z)) || !own(x, z, i)) return null; const c = nrGCol(x, z);
         return { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new XRB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
@@ -1916,7 +1922,7 @@
           }
         }
         for (const S of SCP) S.robovi(gv, c0, Math.min(c0 + CH, N), nrGCol);   // (the side roads' grass edges out to the lawn)
-        addM(gv, gMat);
+        const gm = addM(gv, gMat); if (gm && LK.tla && LK.tla(c0 * ds)) gm.userData.rob = true;   // (LK.tla: this chunk of the verges is ground, left out of the animals' test of a free place, which guesses it from 24 of its points)
       }
       if (ZI) {   // the winter: the snow ploughed off the track in a bank before the barriers on both sides (not along the pits), rising and falling along it
         const sb = new GB(), st = Math.max(1, Math.round(4 / ds)), WH = [0.97, 0.98, 1.0], SH = [0.86, 0.89, 0.95];
@@ -1948,13 +1954,14 @@
         addM(gb, gMat);
       }
       if (SC) { const sMat = aMat.clone(); out.stebricki = []; nStb = 0; let nRow = 0; for (const S of SCP) { for (const g of S.asfalt(RB, LK.stranskaBarva ? (x, z) => LK.stranskaBarva(x, z, nrGCol) : nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } nStb += S.predmeti(World.cesta.CRTE[drzava] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = out.stebricki.concat(S.stebricki.map((v, k) => k % 4 === 3 ? v + nRow : v)); nRow += S.n; } }   // the side roads (look only: OpenStreetMap, World.cesta; no paint at a mouth where the country has no row in CRTE)
+      if (nazaj) nazaj();
       if (LK.after) LK.after({ root, grp, gMat });   // (a world's own cuts in the drawn ground: Batangas' sunken approaches)
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
     yield;
     const vUstju = (i, side) => { if (PH) for (let o = -3; o <= 3; o++) if (PHO[side > 0 ? 1 : 0][((i + o) % N + N) % N]) return true; if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
-    rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
+    rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (LK.brezGum && LK.brezGum.some(q => side === q[2] && (d + L) % L > q[0] && (d + L) % L < q[1])) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
     for (const [m, side] of LK.brezStebrov || []) {   // (LK.brezStebrov: [metres after the start, side] of single verge posts a world leaves out; the others stay where they were)
       let kP = -1, dP = 15; out.props.forEach((p, k) => { if (p.kind !== 'post') return; const q = nrNear(p.x, p.z), e = Math.abs(dS(q.i * ds) - m); if (q.i >= 0 && q.lat * side > 0 && e < dP) { dP = e; kP = k; } });
       if (kP >= 0) { out.props.splice(kP, 1); out.propStats.posts--; } }
@@ -1985,7 +1992,63 @@
     return out;
   }
 
-  Object.assign(API, { RB_WIND, rbAirStep, rbCrowdTex, rbFlags, rbGravelTex, rbSmoke, rbSmokeTex, rbVerge });   // (what World and the other worlds use of this one)
+  // the water by a track (def.sk.sea, made by its tools/<id>/build.py: the signed distance to the shore on its grid, + in the water,
+  // decoded per build, and the water's level lv): Abu Dabi's sea and marina, Yahuarcocha's lake. API.rbSea: pad(pad0) digs it into the
+  // ground (a world's LK.pad), water(o, st, look) lays the water and its shore band (from a world's LK.extra), d(x, z) the distance
+  let SEA = null;
+  function rbSeaLoad() {
+    const S = (API.T.def.sk || {}).sea; if (!S) return null;
+    const bin = atob(S.rle), q = new Uint8Array(S.nx * S.nz); let k = 0;
+    for (let i = 0; i < bin.length && k < q.length;) { const b = bin.charCodeAt(i); if (b === 255) { const n = bin.charCodeAt(i + 2); q.fill(bin.charCodeAt(i + 1), k, k + n); k += n; i += 3; } else { q[k++] = b; i++; } }
+    const d = new Float32Array(q.length); for (let j = 0; j < q.length; j++) d[j] = q[j] / 4 - 30;
+    return { x0: S.x0, z0: S.z0, nx: S.nx, nz: S.nz, c: S.cell, lv: S.lv, d };
+  }
+  function rbSeaD(x, z) {   // metres to the shore, + in the water (-30: far inland, off the grid)
+    const G = SEA; if (!G) return -30;
+    const u = (x - G.x0) / G.c, v = (z - G.z0) / G.c; if (!(u >= 0 && v >= 0 && u <= G.nx - 1 && v <= G.nz - 1)) return -30;
+    const i = Math.min(G.nx - 2, Math.floor(u)), j = Math.min(G.nz - 2, Math.floor(v)), f = u - i, e = v - j, D = G.d, n = G.nx, a = j * n + i;
+    return lerp(lerp(D[a], D[a + 1], f), lerp(D[a + n], D[a + n + 1], f), e);
+  }
+  // LK.pad (the builder's ground round the circuit, before it is built): the water's floor dug and the land round it kept above the water, both
+  // on one even slope through the shore (0.1 m per metre: the terrain's cells then cut the water along the shore, not in steps), the floor
+  // shelving on to 2.5 m, the land back to its own height within 10 m; not inside the barriers, fully only 6 m past them
+  function rbSeaPad(pad0) {
+    SEA = rbSeaLoad();
+    const NRN = API.NRN;
+    return (x, z, h) => {
+      h = pad0(x, z, h);
+      if (!SEA) return h;
+      const d = rbSeaD(x, z); if (d < -10) return h;
+      const f = sstep(1, 6, NRN.dd), L = SEA.lv;
+      if (d > 0) return lerp(h, Math.min(h, L - Math.min(2.5, 0.1 * d + 0.02 * d * d)), f);
+      const t = L - 0.1 * d; return lerp(h, lerp(t, Math.max(h, t), sstep(0, 10, -d)), f);
+    };
+  }
+
+  // the water: flat at its level over the grid's 64 m blocks with water in or near them (World's waterMat in the world's colour and waves,
+  // look: { color, wo }), the shore band (the shallows, the foam at the waterline); nobody and nothing in it
+  function rbSeaWater({ root, tex, exclPush, CR, out }, st, look) {
+    if (!SEA) return;
+    const S = SEA, y = S.lv, x0 = S.x0, z0 = S.z0, x1 = S.x0 + (S.nx - 1) * S.c, z1 = S.z0 + (S.nz - 1) * S.c, gw = new GB(true), wc = [1, 1, 1], uv = (x, z) => [x / 16, -z / 16];
+    for (let bz = z0; bz < z1; bz += 64) for (let bx = x0; bx < x1; bx += 64) {
+      const cx = Math.min(x1, bx + 64), cz = Math.min(z1, bz + 64); let wet = false;
+      for (let zz = bz; zz <= cz && !wet; zz += 8) for (let xx = bx; xx <= cx && !wet; xx += 8) if (rbSeaD(xx, zz) > -12) wet = true;
+      if (!wet) continue;
+      gw.quadO([bx, y, bz], [cx, y, bz], [cx, y, cz], [bx, y, cz], wc, [(bx + cx) / 2, y - 5, (bz + cz) / 2], [uv(bx, bz), uv(cx, bz), uv(cx, cz), uv(bx, cz)]);
+      for (let zz = bz + 6; zz < cz; zz += 12) for (let xx = bx + 6; xx < cx; xx += 12) if (rbSeaD(xx, zz) > 4 && nrDist(xx, zz) < 160) { exclPush(xx, zz, 9); CR.avoid(xx, zz, 8); }   // (no tree, nobody in it)
+      st.water++;
+    }
+    if (gw.empty) return;
+    const G = API.NR.G, gi = (v, o, n) => clamp(Math.floor((v - o) / NRC), 0, n - 1);
+    const wl = waterline(nrGH, G.x0, G.z0, NRC, gi(x0, G.x0, G.nx), gi(x1, G.x0, G.nx), gi(z0, G.z0, G.nz), gi(z1, G.z0, G.nz), y);   // (where the terrain meets the water)
+    const WO = look.wo, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: look.color }, WO)));
+    wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'water'; root.add(wm); out.dyn.water = tex.water;
+    addShore(root, shoreBand(x0, z0, x1, z1, y + 0.015, (x, z) => Math.min(rbSeaD(x, z), wl(x, z)), 16), wm.material, WO);
+  }
+
+  const rbSea = { pad: rbSeaPad, water: rbSeaWater, d: rbSeaD };   // (API.rbSea: a world's water, above)
+
+  Object.assign(API, { RB_WIND, rbAirStep, rbCrowdTex, rbFlags, rbGravelTex, rbSea, rbSmoke, rbSmokeTex, rbVerge });   // (what World and the other worlds use of this one)
   World.keep('NR', 'rbring');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
   World.ext.rbring = (scene, tex, opts) => buildRbring(scene, tex, opts);
 })();

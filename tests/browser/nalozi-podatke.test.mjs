@@ -12,7 +12,7 @@ const svet = [...html.matchAll(/<link rel="x-lazy-script" data-lazy="svet-podatk
 const lazy = tema.concat(svet);
 const eager = [...html.matchAll(/<script src="(js\/data\/[a-z0-9]+\.js)"/g)].map(m => m[1]);
 // 1. index.html: vsaka kasnejša povezava kaže na obstoječo datoteko svoje teme; podatki prog niso več med skriptami ob zagonu (ostaneta deli, voznja)
-T.check('index.html: 13 prog s kasnejšimi podatki, datoteke obstajajo, ime datoteke = tema', lazy.length === 13 && lazy.every(l => l.href === `js/data/${l.tema}.js` && fs.existsSync(path.join(ROOT, l.href))), JSON.stringify(lazy.map(l => l.tema)));
+T.check('index.html: 16 prog s kasnejšimi podatki, datoteke obstajajo, ime datoteke = tema', lazy.length === 16 && lazy.every(l => l.href === `js/data/${l.tema}.js` && fs.existsSync(path.join(ROOT, l.href))), JSON.stringify(lazy.map(l => l.tema)));
 T.check('index.html: nobena od njih ni tudi <script> ob zagonu', !eager.some(h => lazy.some(l => l.href === h)), eager.join(', '));
 // orodje za menijske makete (maketa-menija/orodja/dio2.mjs): pred gradnjo sveta naloži podatke proge, sicer svet z lenimi podatki pade (»IS_DATA is not defined«)
 { const dio = fs.readFileSync(path.join(ROOT, 'maketa-menija/orodja/dio2.mjs'), 'utf8'), a = dio.indexOf('NaloziPodatke.nalozi(id)'), b = dio.indexOf('DIO.shot3');
@@ -23,7 +23,7 @@ const DATA = { eljem: 'EJ_DATA', hiva: 'HV_DATA', livorno: 'LV_DATA', hakone: 'H
 const has = (page) => page.evaluate((D) => Object.fromEntries(Object.entries(D).map(([k, v]) => [k, typeof window[v] !== 'undefined'])), DATA);
 const scripts = (page) => page.evaluate(() => [...document.scripts].map(s => s.getAttribute('src') || '').filter(s => /js\/data\//.test(s)).map(s => s.split('?')[0]));
 try {
-  // 2. zagon na Jezeru: podatkov 13 prog ni; izbira proge Hiva jih naloži (samo njene) in dirka se začne
+  // 2. zagon na Jezeru: podatkov 16 prog ni; izbira proge Hiva jih naloži (samo njene) in dirka se začne
   { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, { ...opts, lazy: true });
     await page.waitForFunction(() => window.__game && window.__game.screen, null, { timeout: 180000 });
     const h0 = await has(page), s0 = await scripts(page), teme = await page.evaluate(() => NaloziPodatke.teme().length);

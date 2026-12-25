@@ -51,6 +51,12 @@ var DRZAVE = (function () {
                       vir: { crte: 'brez vira (komentar v js/world-cesta.js): bele črte, 1 : 3, neprekinjena pred nepreglednimi ovinki; levi promet od 2009', promet: LEVO, smerna: PL('vaoala'), opozorilo: TRI, ograja: 'PL_LOOK.vaoala' } },
     'Palau':        { crte: { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true }, smerna: ['#1c1c1c', '#f2d21a'], opozorilo: 'tri', ograja: 'jeklena',
                       vir: { crte: 'oznake po vzoru ZDA (komentar v js/world-cesta.js)', smerna: PL('koror'), opozorilo: TRI, ograja: 'PL_LOOK.koror' } },
+    'Nepal':        { crte: { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false }, promet: 'L', smerna: ['#d8261c', '#ffffff'], opozorilo: 'tri', ograja: 'jeklena',
+                      vir: { crte: BREZ + '; bele črte, prekinjena sredinska, polna skozi ovinke: docs/proge/kaligandaki.md', promet: 'js/tracks/kaligandaki.js (def.leftHand)', smerna: PL('kaligandaki'), opozorilo: TRI, ograja: 'docs/proge/kaligandaki.md (jeklena varnostna ograja)' } },
+    'Etiopija':     { crte: { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false }, smerna: ['#111111', '#f2d21a'], opozorilo: 'tri', ograja: 'jeklena',
+                      vir: { crte: BREZ + '; bela ali rumena sredinska, ni preverjeno s fotografijami: docs/proge/limalimo.md »Negotovo«', smerna: PL('limalimo'), opozorilo: TRI, ograja: 'docs/proge/limalimo.md (jeklene ograje)' } },
+    'Tadžikistan':  { crte: { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: false }, smerna: ['#d8261c', '#ffffff'], opozorilo: 'tri', ograja: 'jeklena',
+                      vir: { crte: BREZ + '; bela 3 m / 9 m zunaj naselij kot po standardih nekdanje Sovjetske zveze (komentar v js/world-cesta.js pred selitvijo, dokument ni naveden): docs/proge/darvaz.md', smerna: PL('darvaz') + ' (js/world-darvaz.js)', opozorilo: TRI, ograja: 'docs/proge/darvaz.md (jeklena ograja)' } },
     'Panama':       { crte: { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },
                       vir: { crte: 'prometna pravila ATTT, Decreto Ejecutivo 640 iz 2006, čl. 165: rumena črta med smerema, dvojna neprekinjena rumena, kjer je prehitevanje prepovedano; bele med pasovi iste smeri in na robu; črta 3 m in 9 m po priročniku SIECA (komentar v js/world-cesta.js pred selitvijo)' } },
     // left-hand traffic only (no markings of their own: the default's)
