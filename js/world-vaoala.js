@@ -94,12 +94,15 @@
   }
   // leaves over a clump (centre x, y, z, radius r, flattened by sy): n kites lying on its upper side, tipped out of it, light and dark, so that
   // the crown's outline is broken and it reads as foliage; spread evenly (the golden angle), hl and hw a leaf's half length and half width
+  // (the leaves low on the side turned away from the road stand behind their own clump: left out, unless the road comes round within 60 m on that side)
   function leaves(g, x, y, z, r, sy, n, hl, hw, c0, c1, r_) {
-    const inn = [x, y - r * sy, z], a0 = r_() * 6.283;
+    const inn = [x, y - r * sy, z], a0 = r_() * 6.283, nr = vrNear(x, z).i; let ax = 0, az = 0;
+    if (nr >= 0) { const dx = x - T.px[nr], dz = z - T.pz[nr], d = Math.hypot(dx, dz) || 1; if (!seen(x, z, dx / d, dz / d, 3600, 2)) { ax = dx / d; az = dz / d; } }
     for (let k = 0; k < n; k++) {
       const u = 1 - (k + 0.5) / n * 1.15, w = Math.sqrt(Math.max(0, 1 - u * u)), a = a0 + k * 2.39996, c = Math.cos(a), s = Math.sin(a), f = 0.9 + 0.2 * r_(), hk = 0.75 + 0.5 * r_();
       const px = x + c * w * r * f, py = y + u * r * sy * f, pz = z + s * w * r * f, tw = (r_() - 0.5) * 1.6, ca = Math.cos(a + tw), sa = Math.sin(a + tw), L1 = hl * hk, W1 = hw * hk;
-      const dy = L1 * (0.25 - 0.75 * w), col = mix(c0, c1, r_()), sd = 0.8 + 0.25 * (u * 0.5 + 0.5), ct = sh(col, sd * 1.12), cb = sh(col, sd * 0.86);
+      const mt = r_(); if (u < 0.42 && c * ax + s * az > 0.2) continue;
+      const dy = L1 * (0.25 - 0.75 * w), col = mix(c0, c1, mt), sd = 0.8 + 0.25 * (u * 0.5 + 0.5), ct = sh(col, sd * 1.12), cb = sh(col, sd * 0.86);
       const B = [px - ca * L1 * 0.7, py - dy * 0.5, pz - sa * L1 * 0.7], E = [px + ca * L1, py + dy, pz + sa * L1], M = [px - sa * W1, py + 0.12 * hl, pz + ca * W1], N = [px + sa * W1, py + 0.12 * hl, pz - ca * W1];
       g.triO(B, M, E, cb, inn, col, ct); g.triO(B, N, E, cb, inn, col, ct);
     }
@@ -242,6 +245,9 @@
   L.pre = function (o) {
     const r = pre0 ? pre0.call(this, o) : undefined;
     HOUSES = o.blds.splice(0);   // (OpenStreetMap's houses, drawn by this file: L.extra; their exclusion circles the shared world has already pushed)
+    // (the shared world knows a house as at most 34 x 20 m: the parts of a wing that reach past its circle keep the plants out too)
+    for (const b of HOUSES) { const w = WING.get(b.x + ',' + b.z), c = Math.cos(b.ang), t = Math.sin(b.ang), R = Math.hypot(b.L, b.W) / 2 + 1.5; if (!w) continue;
+      for (let i = 2; i < w.length; i += 4) for (let a = 0; a <= 8; a++) for (let e = 0; e <= 8; e++) { const u = w[i] + (a / 8 - 0.5) * w[i + 2], v = w[i + 1] + (e / 8 - 0.5) * w[i + 3]; if (Math.hypot(u, v) > R) o.exclPush(b.x + c * u - t * v, b.z + t * u + c * v, 2.6); } }
     HG = new Map(); for (const b of HOUSES) if (!b.site) { const key = Math.floor(b.x / 32) + ',' + Math.floor(b.z / 32); (HG.get(key) || HG.set(key, []).get(key)).push(b); }
     for (const p of SHADE.concat([COURT], PARKS)) { const ux = p[2] - p[0], uz = p[3] - p[1], vx = p[6] - p[0], vz = p[7] - p[1], nu = Math.ceil(Math.hypot(ux, uz) / 3), nv = Math.ceil(Math.hypot(vx, vz) / 3);
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) o.exclPush(p[0] + ux * i / nu + vx * j / nv, p[1] + uz * i / nu + vz * j / nv, 2.6); }
@@ -263,6 +269,37 @@
   // the other big buildings OpenStreetMap maps by the road (the church at 806 m, the hall beside it, the school's long houses, the
   // hotel, the kindergarten): by their footprints alone a village house's height would leave them flat sheds; [x, z, walls, roof] as above
   const SITES = [[-256.2, 533.2, 1.7, 1.5], [-346.1, 611.3, 1.35, 1.3], [-1087.7, 2204.3, 1.2, 1.2], [-1230.3, 2304.4, 1.25, 1.2], [-891.9, 1462.1, 1.3, 1.3]];
+  // the outlines OpenStreetMap draws with more than four corners (building=*, within 80 m of the road, read on 25. 12. 2026): def.bld keeps of each only the
+  // rectangle round it, so an L or a T stood here as one big block. [x, z of the house in def.bld, then its wings: u, v (the wing's middle from the
+  // house's, along and across the angle of def.bld), length, width, …], the largest wing first: the largest rectangles that fit in the outline, laid over each other
+  const WINGS = [
+    [-364.5, 347.8, -0.2, 2.6, 36.5, 9.5, 2.5, -1.1, 17.2, 17], [-891.9, 1462.1, 0.8, -1, 13, 23.1, -3.2, 6.1, 21, 8.9, 4.4, -2.5, 20.1, 6.1],
+    [-349.3, 457.8, 0.7, 0.6, 19.3, 10.3, -5.3, -1.6, 7.2, 14.8, 3.2, 2.6, 5.3, 14.2], [-392.1, 391.3, -1.7, -0.8, 13.9, 18.1, 1.2, 2.9, 19.7, 10.7], [-383.3, 495.6, 0.3, 0.6, 15.5, 7.5, -3.6, 0.1, 7.7, 8.6],
+    [-386.4, 509.8, -1.4, -0.2, 15.9, 9.6, 0.3, -0.6, 19.3, 6.9], [-409.3, 555, -1.7, -0.9, 17.3, 12.4, 1.2, 0.9, 23.1, 8.8, -3, 1.1, 8.3, 16.3],
+    [-282.6, 598.3, 1.7, 7.4, 27.1, 8.6, -7.2, -0.4, 9.2, 24.1, 11.4, 0.3, 7.7, 22.7, -12.3, -6.8, 19.4, 6.2],
+    [-248.9, 623.7, 8.2, -1.2, 18, 13.4, -7.4, 3.1, 28.7, 6.7, 9.2, -3.1, 20.1, 5.8, -15, 2.6, 13.5, 7.7], [-478.1, 646.8, 1.2, 0.2, 5.9, 7.8, -0.7, -1.5, 9.7, 4.5],
+    [-576.7, 739.3, -1.6, 0.3, 15.7, 12.2, 0.8, -1.4, 20.4, 8.9], [-571.9, 788.3, 0.5, -0.7, 13.5, 14.6, 0.3, 2.5, 23, 8.3],
+    [-549.3, 808.9, -1.7, 2.3, 12.8, 12.6, 0.6, 0.4, 17.4, 8.9, -2.1, -0.8, 7.5, 18.8, 2.3, 3.1, 20.7, 3.5], [-578.4, 859.1, -1.3, -1.9, 9.1, 12.1, -2.7, -3.1, 11.8, 5.9, 6.7, 5.2, 8.4, 5.9],
+    [-533.1, 874.7, -2.3, 2.9, 19.1, 9.9, 1.8, 0.3, 10.9, 15, -1.3, 4.3, 21.2, 7, 3.7, -2.3, 7.1, 20.3], [-425.9, 743.9, 3.9, 0.5, 12.5, 19.8, -0.5, -4.6, 21.3, 9.5, -0.5, 7.3, 21.3, 6.2],
+    [-276.5, 382.6, -0.2, 1.4, 15.2, 10.6, 2.2, -0.5, 10.4, 14.4], [-158, 364.7, -0.5, 1.4, 18.3, 10.9, -2.5, 2.8, 22.3, 8.1, 4.2, -0.9, 8.9, 15.6, 1.4, -1.6, 22.1, 4.8],
+    [-44.1, 337.3, 2.5, 1, 13, 24.4, -4, -1.5, 25.9, 7.4, 4.5, -7.6, 17.1, 7.3, 0.4, 10.8, 17.1, 4.7], [-7.3, 290.6, 0.2, -1, 21.8, 13.2, -0, 1.5, 5.6, 18.1],
+    [-613.8, 1089.6, 0, 0.5, 19.3, 8.9, 3.3, 2.6, 12.7, 13, -4, -2.3, 11.4, 14.3], [-546.2, 1068.7, 0.5, 1, 18, 12.5, -2.5, -1, 11.9, 16.5], [-547.9, 1086.6, -0.7, -1.6, 17.5, 10.9, 2.6, 1.1, 11.1, 16.2],
+    [-576.8, 1110, 0.1, -1, 13.5, 8.2, 0.4, 0.5, 6.1, 11.4], [-562.4, 1117.7, 1.2, 1.2, 12.7, 11.8, 0.2, -0.7, 8.2, 15.6, -2, -1.6, 12.7, 8.3], [-562.4, 1134.8, 0.5, 1, 14.4, 9.1, -2.7, -1.1, 7.8, 13.1],
+    [-579.5, 1126.8, 0.5, 0.6, 15.7, 11.4, -4, -1.3, 6.7, 15.4], [-623.5, 1222.7, 4.2, 0.1, 10.6, 13.3, 0.8, -1.2, 17.4, 5.5, -11.7, 1.6, 7.5, 5.5], [-661.4, 1262, 1.8, 2.6, 16.5, 9.5, -3.6, -3.9, 15.1, 6.9],
+    [-707.2, 1251.5, -0.9, -0.6, 23.3, 9.7, -0.6, 2.7, 10.3, 16.4, 4.4, -1.1, 12.9, 13, 0.1, 0.6, 4.2, 20.5], [-785.8, 1242.5, -2.3, 3.5, 20.2, 11.2, 5.6, -5, 15.2, 11.5, -3.8, 1.1, 23.2, 6.4],
+    [-870.2, 1353.4, 2.6, -4.5, 33.5, 13.2, -4.3, -1.3, 19.8, 19.6, -7.4, 2.3, 13.5, 26.7], [-116.4, 254.2, 1.6, -0.6, 6.1, 8.5, -0.6, 1.5, 10.4, 4.2], [-125.5, 229.3, 1.3, 0.2, 9.5, 7, -0.5, -1.6, 13.1, 3.4],
+    [-168.1, 295, 0.6, -0.2, 22.1, 10.8, -2.5, -0.4, 15.9, 15.1], [-54.9, 201.5, 2.5, -1, 18.5, 21.5, -2.1, 7, 27.7, 5.5, -13.2, 5, 5.4, 9.6],
+    [45.7, 158.1, 2, -0.4, 19.1, 8.9, -3, 1.1, 9.1, 16.8, -3.6, -2.5, 11.9, 9.5], [62.7, 228.2, 0.5, 0.1, 45.8, 7.6, -7.1, -1, 11.5, 9.9, 5.4, 0.9, 5.3, 13.7, -19.6, 2, 5.7, 11.3],
+    [-271.6, 278.8, 0.7, -0.4, 14, 12.5, -1.7, 1.4, 18.8, 8.8, 0.4, 2.6, 23.1, 6.4, -1.9, -2.1, 4.9, 15.9], [-111.8, 40.5, 2.8, 1.7, 38.8, 11.3, -10.2, -7, 17.8, 5.9],
+    [-45.6, 10.3, -0.6, 1.3, 16.4, 11.9, 3.8, -0.6, 7.6, 15.8], [-575.7, 1273.8, 0, 0.4, 13.7, 15.2, 2, 3, 17.7, 10, -2.2, -3.4, 18.2, 7.5], [-590.8, 1289.1, -1.1, -0.7, 10.5, 14.5, 1, 2.2, 14.6, 8.6],
+    [-28.3, 172.4, 4.1, 1.5, 18, 34.8, -3.5, -6.6, 33.1, 18.6, 6.8, 4.3, 23.5, 19.4], [-30.4, -30.2, -1.2, -0.6, 25, 15.6, 6.5, 2.4, 6.6, 21.4, 0.2, -0.8, 27.8, 4.7],
+    [-41.9, -19.1, 0.4, 1.2, 16.9, 5.9, -2, -0.5, 7.1, 9.2], [-60.8, -31.6, 0.3, 1.8, 23.5, 11, -6, -0.5, 11, 15.7, 7.7, -0.5, 8.6, 15.7],
+    [-416.8, 515.3, 1.7, -0.1, 22.5, 10, -5.9, -1.4, 11.7, 10.7, -5.5, -0.1, 8.3, 13.3], [-89.8, 290.2, 0.1, 0.8, 12.3, 11.9, -0.1, -3.2, 17.8, 4], [-996.9, 2011.7, 0.9, -2, 18.4, 10.1, -4.1, 1.6, 8.3, 17.4],
+    [-1473.6, 2371.4, -0.7, -0.1, 8, 4.6, 1.4, -0.3, 3.8, 7.1], [-1470.1, 2362.7, 0.7, 0.2, 8, 4.6, -1.5, 0.4, 3.8, 7.1], [-1390.7, 2175.6, 11.3, 1.6, 20.2, 30.4, -8, -2.8, 58.8, 10.4, 10.2, 4.4, 22.4, 24.9],
+    [-903.8, 1972.9, 3.2, 3.5, 31.1, 9.5, -6.9, -2.4, 10.9, 21.2], [-1453.6, 2396.9, 0.4, 0.2, 12.9, 15, -1.6, -5.3, 16.9, 4], [-1366.5, 2475, 2, 0.7, 13.8, 15.1, -0.3, -1.5, 18.3, 10.7],
+    [-1230.3, 2304.4, 0.1, 0.7, 25.4, 19.6, -1.5, -5.3, 36.5, 7.5], [-1211.3, 2188.4, -1.7, 3.3, 30.1, 7.3, 9.3, -2.2, 8.1, 18.2, -13.5, 0.1, 6.6, 13.6], [-1468.4, 2394.4, -0.6, -1, 9.3, 5.4, 1.5, 0.2, 5.1, 7.8],
+    [-951.4, 1711.3, -2.9, 0.5, 17.6, 21.3, 0.8, -2.9, 24.9, 14.4],
+  ];
   const AB = [1.15, 1.6, 2.3];   // the three proportions (length / width) of the unit shapes
   const WALL = [[0.93, 0.93, 0.9], [0.95, 0.94, 0.91], [0.88, 0.88, 0.86], [0.91, 0.89, 0.83]];   // neutral, light (no building:colour in OSM)
   const houseGeo = (a, part) => {   // the unit shape: 1 long (x) and 1 / a wide (z); heights in metres (walls 2.6 m, the plinth 1 m down, the roof's rise 1)
@@ -287,9 +324,12 @@
   // slope, and where the ground falls away posts and a dark set-back base under the floor instead of a tall blank plinth. The outline is
   // OpenStreetMap's; the parts are an assumption (the map gives none of them). b: the house, Lb x Wb its sides, fl the floor, H the walls, rh the roof's rise
   const NEAR = 34;
-  function fine(g, b, Lb, Wb, c, s, fl, lo, H, rh, wl, rf, pl, front, q, big) {
+  // does any piece of the road within 150 m lie in front of the wall through (x, z) that faces (nx, nz)? A wall no part of the road sees gets no windows and door
+  const seen = (x, z, nx, nz, r2 = 22500, m = -6) => { for (let i = T.startIdx - 20, e = Math.min(T.px.length, T.finishIdx + 60); i < e; i += 4) { const dx = T.px[i] - x, dz = T.pz[i] - z; if (dx * dx + dz * dz < r2 && dx * nx + dz * nz > m) return true; } return false; };
+  // under(x, z, y): for one wing of several, is the point inside another wing (y: under its roof; without y: within its walls); door: 0 = this wing has none
+  function fine(g, b, Lb, Wb, c, s, fl, lo, H, rh, wl, rf, pl, front, q, big, under, door = 1) {
     const hx = Lb / 2, hz = Wb / 2, P = (u, y, v) => [b.x + c * u - s * v, y, b.z + s * u + c * v], inn = [b.x, fl + H / 2, b.z], ang = Math.atan2(s, c);
-    const ver = !big && Wb > 6.5 && Lb > 7 && q < 0.7 ? 1.7 : 0;   // (the veranda's depth)
+    const ver = !big && Wb > 6.5 && Lb > 7 && q < 0.7 && !(under && [-0.48, -0.25, 0, 0.25, 0.48].some(t => { const p = P(t * Lb, 0, front * (hz - 0.8)); return under(p[0], p[2]); })) ? 1.7 : 0;   // (the veranda's depth)
     const z0 = front > 0 ? -hz : -hz + ver, z1 = front > 0 ? hz - ver : hz, FR = [0.9, 0.9, 0.87], DK = [0.17, 0.2, 0.22], wb = sh(wl, 0.84);
     const bx = (u0, u1, v0, v1, y0, y1, col, bot) => { const [mx, , mz] = P((u0 + u1) / 2, 0, (v0 + v1) / 2); box(g, mx, y0, mz, u1 - u0, y1 - y0, v1 - v0, ang, col, null, !bot); };
     const drop = fl - lo;
@@ -299,29 +339,69 @@
       const nu = Math.max(2, Math.round(Lb / 3.4)), nv = Math.max(1, Math.round(Wb / 3.4));
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { if (i && i < nu && j && j < nv) continue; const u = lerp(-hx + 0.15, hx - 0.15, i / nu), v = lerp(-hz + 0.15, hz - 0.15, j / nv), y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); if (y < fl - 0.5) bx(u - 0.13, u + 0.13, v - 0.13, v + 0.13, y - 0.4, fl - 0.28, sh(pl, 0.9)); }
     }
-    const wall = (a, d) => { const A = P(a[0], fl, a[1]), B = P(d[0], fl, d[1]), up = (p) => [p[0], fl + H, p[2]]; g.quadO(A, B, up(B), up(A), wl, inn, null, [wb, wb, wl, wl]); };
+    const wall = (a, d) => { if (under && [0.03, 0.25, 0.5, 0.75, 0.97].every(t => { const p = P(lerp(a[0], d[0], t), 0, lerp(a[1], d[1], t)); return under(p[0], p[2]); })) return; const A = P(a[0], fl, a[1]), B = P(d[0], fl, d[1]), up = (p) => [p[0], fl + H, p[2]]; g.quadO(A, B, up(B), up(A), wl, inn, null, [wb, wb, wl, wl]); };
     wall([-hx, z0], [hx, z0]); wall([-hx, z1], [hx, z1]); wall([-hx, z0], [-hx, z1]); wall([hx, z0], [hx, z1]);
     // an opening on a wall: long = on a long side (at v), else on an end (at u); at along it, w wide, from y0 to y1
     const pane = (long, off, at, w, y0, y1, col, e) => { const o = off + Math.sign(off - (long ? (z0 + z1) / 2 : 0)) * e, p = (t, y) => long ? P(t, fl + y, o) : P(o, fl + y, t); g.quadO(p(at - w / 2, y0), p(at + w / 2, y0), p(at + w / 2, y1), p(at - w / 2, y1), col, inn); };
     const w0 = big ? H * 0.28 : 0.95, w1 = big ? H * 0.72 : 2.1, ww = big ? 1.1 : 1.5;
-    const win = (long, off, at) => { pane(long, off, at, ww + 0.22, w0 - 0.11, w1 + 0.11, FR, 0.02); pane(long, off, at, ww, w0, w1, DK, 0.035); if (!big) pane(long, off, at, 0.07, w0, w1, FR, 0.05); };
+    const win = (long, off, at) => { if (under) { const e = off + Math.sign(off - (long ? (z0 + z1) / 2 : 0)) * 0.3; if ([-0.6, 0.6].some(t => { const p = long ? P(at + t, 0, e) : P(e, 0, at + t); return under(p[0], p[2]); })) return; } pane(long, off, at, ww + 0.22, w0 - 0.11, w1 + 0.11, FR, 0.02); pane(long, off, at, ww, w0, w1, DK, 0.035); if (!big) pane(long, off, at, 0.07, w0, w1, FR, 0.05); };
+    const sees = (long, off) => { const sg = Math.sign(off - (long ? (z0 + z1) / 2 : 0)), p = long ? P(0, 0, off) : P(off, 0, 0); return long ? seen(p[0], p[2], -s * sg, c * sg) : seen(p[0], p[2], c * sg, s * sg); };
     const nw = clamp(Math.round(Lb / (big ? 3.2 : 3.4)), 2, 9), dk = Math.floor(nw / 2);
-    for (const off of [z0, z1]) for (let i = 0; i < nw; i++) { const at = (-0.5 + (i + 0.5) / nw) * Lb, isF = (off === z1) === (front > 0);
-      if (isF && i === dk) { pane(1, off, at, big ? 2.2 : 1.05, 0.02, big ? 2.6 : 2.1, FR, 0.02); pane(1, off, at, big ? 2 : 0.88, 0.02, big ? 2.5 : 2.02, [0.36, 0.27, 0.2], 0.035); } else win(1, off, at); }
-    if (z1 - z0 > 4) for (const off of [-hx, hx]) for (const t of z1 - z0 > 7 ? [0.27, 0.73] : [0.5]) win(0, off, lerp(z0, z1, t));
+    for (const off of [z0, z1]) if (sees(1, off)) for (let i = 0; i < nw; i++) { const at = (-0.5 + (i + 0.5) / nw) * Lb, isF = (off === z1) === (front > 0);
+      if (isF && i === dk && door) { pane(1, off, at, big ? 2.2 : 1.05, 0.02, big ? 2.6 : 2.1, FR, 0.02); pane(1, off, at, big ? 2 : 0.88, 0.02, big ? 2.5 : 2.02, [0.36, 0.27, 0.2], 0.035); } else win(1, off, at); }
+    if (z1 - z0 > 4) for (const off of [-hx, hx]) if (sees(0, off)) for (const t of z1 - z0 > 7 ? [0.27, 0.73] : [0.5]) win(0, off, lerp(z0, z1, t));
     if (ver) { const v = front > 0 ? hz - 0.12 : -hz + 0.12, m = Math.max(2, Math.round(Lb / 3.2)); for (let i = 0; i <= m; i++) { const u = lerp(-hx + 0.12, hx - 0.12, i / m); bx(u - 0.07, u + 0.07, v - 0.07, v + 0.07, fl, fl + H, FR); }
       bx(-hx, hx, v - 0.03, v + 0.03, fl + 0.82, fl + 0.9, FR, 1); }
     // the roof: hips at 45 degrees in plan, its sheets ~1 m wide laid down the slope, a tone apart, now and then one rustier; the fascia light
     const ex = hx + 0.55, ez = hz + 0.55, y = fl + H, m = Math.min(ex, ez);
     const face = (half, turn, sg) => { const n = Math.max(2, Math.round((half - m) * 2 / 1.1)), k = Math.max(2, Math.round(m / 1.1)), U = []; for (let i = 0; i <= k; i++) U.push(-half + m * i / k); if (half > m + 0.01) for (let i = 1; i <= n; i++) U.push(-half + m + (half - m) * 2 * i / n); for (let i = 1; i <= k; i++) U.push(half - m + m * i / k);
       const pt = (u, t) => { const v = sg * (turn ? ex : ez) - sg * m * t; return turn ? P(v, y + rh * t, u) : P(u, y + rh * t, v); };
-      for (let i = 0; i + 1 < U.length; i++) { const t0 = Math.min(1, (half - Math.abs(U[i])) / m), t1 = Math.min(1, (half - Math.abs(U[i + 1])) / m), h = rpHash(i + half * 10 | 0, q * 991 + sg + turn * 2), f = (i % 2 ? 0.95 : 1.02) * (0.98 + 0.04 * h);
+      const o = pt(0, 0), nx = (turn ? c : -s) * sg, nz = (turn ? s : c) * sg;
+      if (!seen(o[0], o[2], nx, nz)) {   // the slope turned away from the whole road: its sheets one plain face
+        const A = pt(-half, 0), B = pt(half, 0), C = pt(half - m, 1), D = pt(-half + m, 1), in2 = [b.x, y - 6, b.z], a0 = sh(rf, 0.85), a1 = sh(rf, 1.05);
+        g.triO(A, B, C, a0, in2, a0, a1); if (half > m + 0.01) g.triO(A, C, D, a0, in2, a1, a1);
+      } else for (let i = 0; i + 1 < U.length; i++) { const t0 = Math.min(1, (half - Math.abs(U[i])) / m), t1 = Math.min(1, (half - Math.abs(U[i + 1])) / m), h = rpHash(i + half * 10 | 0, q * 991 + sg + turn * 2), f = (i % 2 ? 0.95 : 1.02) * (0.98 + 0.04 * h);
         const cl = h > 0.93 ? mix(rf, [0.45, 0.3, 0.2], 0.35) : rf, lo_ = sh(cl, f * 0.86), up = (t) => sh(cl, f * (0.86 + 0.2 * t)), A = pt(U[i], 0), B = pt(U[i + 1], 0), C = pt(U[i + 1], t1), D = pt(U[i], t0), in2 = [b.x, y - 6, b.z];
+        if (under && [A, B, C, D].every(p => under(p[0], p[2], p[1]))) continue;
         if (t1 > 1e-3) g.triO(A, B, C, lo_, in2, lo_, up(t1)); if (t0 > 1e-3) g.triO(A, C, D, lo_, in2, up(t1), up(t0)); }
       const e0 = pt(-half, 0), e1 = pt(half, 0), dn = (p) => [p[0], p[1] - 0.18, p[2]]; g.quadO(dn(e0), dn(e1), e1, e0, sh(rf, 0.72), inn); };
     face(ex, 0, 1); face(ex, 0, -1); face(ez, 1, 1); face(ez, 1, -1);
     g.quadO(P(-ex, y - 0.02, -ez), P(ex, y - 0.02, -ez), P(ex, y - 0.02, ez), P(-ex, y - 0.02, ez), [0.5, 0.5, 0.48], [b.x, y + 5, b.z]);
   }
+  // a wing of a house further off: the plinth, the walls with a dark window every ~3.4 m, the hipped roof, no sheets and no frames
+  function plain(g, b, Lb, Wb, c, s, fl, lo, H, rh, wl, rf, pl, under) {
+    const hx = Lb / 2, hz = Wb / 2, P = (u, y, v) => [b.x + c * u - s * v, y, b.z + s * u + c * v], inn = [b.x, fl + H / 2, b.z], DK = [0.2, 0.22, 0.24], wb = sh(wl, 0.84), E = sh(rf, 0.86), Tp = sh(rf, 1.06);
+    for (const [long, off] of [[1, -hz], [1, hz], [0, -hx], [0, hx]]) {
+      const half = long ? hx : hz, sg = Math.sign(off), p = (t, y, e = 0) => long ? P(t, y, off + sg * e) : P(off + sg * e, y, t), cov = (t) => { const w = p(t, 0, 0.3); return under(w[0], w[2]); };
+      if ([-0.97, -0.5, 0, 0.5, 0.97].every(t => cov(t * half))) continue;
+      g.quadO(p(-half, lo - 0.3, 0.12), p(half, lo - 0.3, 0.12), p(half, fl, 0.12), p(-half, fl, 0.12), pl, inn);
+      g.quadO(p(-half, fl), p(half, fl), p(half, fl + H), p(-half, fl + H), wl, inn, null, [wb, wb, wl, wl]);
+      const o = p(0, 0), nx = (long ? -s : c) * sg, nz = (long ? c : s) * sg; if (seen(o[0], o[2], nx, nz)) for (let n = clamp(Math.round(half * 2 / 3.4), 1, 6), i = 0; i < n; i++) { const t = (-1 + (2 * i + 1) / n) * half; if (!cov(t - 0.6) && !cov(t + 0.6)) g.quadO(p(t - 0.75, fl + 0.95, 0.03), p(t + 0.75, fl + 0.95, 0.03), p(t + 0.75, fl + 2.05, 0.03), p(t - 0.75, fl + 2.05, 0.03), DK, inn); }
+    }
+    const ex = hx + 0.55, ez = hz + 0.55, m = Math.min(ex, ez), y = fl + H, in2 = [b.x, y - 6, b.z], a = [P(-ex, y, -ez), P(ex, y, -ez), P(ex, y, ez), P(-ex, y, ez)], lg = ex >= ez, r0 = lg ? P(-ex + m, y + rh, 0) : P(0, y + rh, -ez + m), r1 = lg ? P(ex - m, y + rh, 0) : P(0, y + rh, ez - m);
+    const f4 = (p, q, r, t) => { g.triO(p, q, r, E, in2, E, Tp); g.triO(p, r, t, E, in2, Tp, Tp); };
+    if (lg) { f4(a[0], a[1], r1, r0); f4(a[3], a[2], r1, r0); g.triO(a[0], a[3], r0, E, in2, E, Tp); g.triO(a[1], a[2], r1, E, in2, E, Tp); }
+    else { f4(a[0], a[3], r1, r0); f4(a[1], a[2], r1, r0); g.triO(a[0], a[1], r0, E, in2, E, Tp); g.triO(a[3], a[2], r1, E, in2, E, Tp); }
+    g.quadO(a[0], a[1], a[2], a[3], sh(rf, 0.55), [b.x, y + 5, b.z]);
+  }
+  // a house of several wings (WINGS): one floor, one height of the walls and one pitch of the roof for all, so the hips of the wings meet in valleys as over the
+  // real outline; each further wing 3 cm smaller and lower, so no two faces lie in one plane
+  function winged(g, b, c, s, fl, lo, H, wl, rf, pl, w, near, front, q, big) {
+    const n = (w.length - 2) / 4, V = [];
+    for (let i = 0; i < n; i++) { const [u, v, l, d] = w.slice(2 + 4 * i, 6 + 4 * i); V.push({ x: b.x + c * u - s * v, z: b.z + s * u + c * v, hx: l / 2 - 0.03 * i, hz: d / 2 - 0.03 * i, dy: -0.03 * i }); }
+    const pitch = Math.min(0.44, 3.2 / Math.max(...V.map(o => Math.min(o.hx, o.hz) + 0.55)));
+    let door = 1;
+    V.forEach((o, i) => {
+      const under = (x, z, y) => V.some((p, j) => { if (j === i) return false; const dx = x - p.x, dz = z - p.z, u = Math.abs(c * dx + s * dz), v = Math.abs(c * dz - s * dx);
+        return y == null ? u < p.hx + 0.02 && v < p.hz + 0.02 : u < p.hx + 0.55 && v < p.hz + 0.55 && y < fl + H + p.dy + pitch * Math.min(p.hx + 0.55 - u, p.hz + 0.55 - v) - 0.005; });
+      const h = H + o.dy, rh = pitch * (Math.min(o.hx, o.hz) + 0.55);
+      if (!near) { plain(g, o, o.hx * 2, o.hz * 2, c, s, fl, lo, h, rh, wl, rf, pl, under); return; }
+      const turn = o.hz > o.hx, C = turn ? -s : c, S = turn ? c : s, Lw = 2 * Math.max(o.hx, o.hz), Ww = 2 * Math.min(o.hx, o.hz), nr = vrNear(o.x, o.z), ni = nr.i;   // (a wing longer across: its own long side along u)
+      const fr = ni >= 0 ? ((T.px[ni] - o.x) * -S + (T.pz[ni] - o.z) * C < 0 ? -1 : 1) : front, dv = fr * (Ww / 2 + 0.3), free = door && !under(o.x - S * dv, o.z + C * dv);
+      fine(g, o, Lw, Ww, C, S, fl, lo, h, rh, wl, rf, pl, fr, q, big, under, free ? 1 : 0); if (free) door = 0;
+    });
+  }
+  const WING = new Map(WINGS.map(w => [w[0] + ',' + w[1], w]));
   const houses = (k) => {
     const { vary, rng } = API, R = rng(L.seed + 29), parts = AB.map(a => [0, 1, 2].map(p => houseGeo(a, p).attributes));
     // a unit part into the chunk g: scaled (sxz along and across, sy up), turned by the house's angle (c, s), at (x, y, z), its colours times col
@@ -332,7 +412,7 @@
         g.P.push(x + c * u - s * v, y + P[i + 1] * sy, z + s * u + c * v); g.N.push((c * nu - s * nv) / l, nh / l, (s * nu + c * nv) / l);
         g.C.push(C[i] * col[0], C[i + 1] * col[1], C[i + 2] * col[2]);
       } };
-    let n = 0, nf = 0;
+    let n = 0, nf = 0, nw = 0;
     for (const b of HOUSES) {   // (b.site: OpenStreetMap's outline of a site, not a building: its random numbers drawn as a house's, its shape thrown away)
       let Lb = b.L, Wb = b.W, ang = b.ang; if (Wb > Lb) { Lb = b.W; Wb = b.L; ang += Math.PI / 2; }
       const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
@@ -343,6 +423,11 @@
       const pl = vary([0.64, 0.62, 0.58], R, 0.05), rh = clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2) * (st ? st[3] : 1);
       if (b.site) continue;
       const nr = vrNear(b.x, b.z), d = nr.i >= 0 ? nr.dd - Wb / 2 : 1e9, i = nr.i;
+      const wg = !small && WING.get(b.x + ',' + b.z);
+      if (wg) {   // (the wings in the angle of def.bld, not the one turned to the longer side)
+        const front = i >= 0 && (T.px[i] - b.x) * -s + (T.pz[i] - b.z) * c < 0 ? -1 : 1, near = d < NEAR || !!st;
+        winged(g, b, Math.cos(b.ang), Math.sin(b.ang), fl, lo, 2.6 * wh, wl, rf, pl, wg, near, front, rpHash(Math.round(b.x), Math.round(b.z)), st); n++; nw++; if (near) nf++; continue;
+      }
       if (!small && (d < NEAR || st) && Lb > 5 && Wb > 4) {
         const front = i >= 0 && (T.px[i] - b.x) * -s + (T.pz[i] - b.z) * c < 0 ? -1 : 1;
         fine(g, b, Lb, Wb, c, s, fl, lo, 2.6 * wh, rh, wl, rf, pl, front, rpHash(Math.round(b.x), Math.round(b.z)), st); n++; nf++; continue;
@@ -352,7 +437,7 @@
       put(g, P[2], b.x, fl + 2.6 * wh, b.z, c, s, sxz, rh, rf);
       n++;
     }
-    if (k.out) k.out.vaoalaFine = nf;
+    if (k.out) { k.out.vaoalaFine = nf; k.out.vaoalaWings = nw; }
     return n;
   };
 
@@ -433,7 +518,9 @@
       stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
     st.court = court(chunk, COURT);
     // (a mapped tree gives way only to a side road and to a house's own footprint, not to the round clearings the scattered plants keep)
-    const inHouse = (x, z) => HOUSES.some(b => { const c = Math.cos(b.ang), w = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(c * dx + w * dz) < b.L / 2 + 0.8 && Math.abs(c * dz - w * dx) < b.W / 2 + 0.8; });
+    const inHouse = (x, z) => HOUSES.some(b => { const c = Math.cos(b.ang), w = Math.sin(b.ang), dx = x - b.x, dz = z - b.z, u = c * dx + w * dz, v = c * dz - w * dx, W = WING.get(b.x + ',' + b.z);
+      if (W) { for (let i = 2; i < W.length; i += 4) if (Math.abs(u - W[i]) < W[i + 2] / 2 + 0.8 && Math.abs(v - W[i + 1]) < W[i + 3] / 2 + 0.8) return true; return false; }
+      return Math.abs(u) < b.L / 2 + 0.8 && Math.abs(v) < b.W / 2 + 0.8; });
     st.park = 0; for (const p of PARKS) st.park += park(chunk, p);
     for (const r of ROWS) for (let j = 0; j + 3 < r.length; j += 2) {
       const ax = r[j], az = r[j + 1], bx = r[j + 2], bz = r[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 7));

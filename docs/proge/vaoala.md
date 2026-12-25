@@ -79,6 +79,14 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Skale**: velike sive skale so odstranjene na gozdu, grmovju, travi in v vasi (raba tal 0–3); OpenStreetMap ob cesti nima nobene (`natural=bare_rock`, `scree`, `stone`).
 - **Domneve brez vira**: okna, verande, stebri, pole in rja streh, višine velikih stavb, vrsta in lege palm, lege grmov.
 - **Meritve** (telefon, 844 × 390): največ 132 klicev risanja in 587 tisoč oglišč na sliko (prej 140 in 695 tisoč; meja proge 156 in 593 tisoč), povprečje 129 in 442 tisoč.
-- **Ostane**: devetstrani tempelj (pot 141190639) ni narisan s kupolo, ker se s ceste ne vidi in nima odprto licenciranega vira za višino; tlorisi v obliki L; bazeni vodarne (121–172 m od ceste); posamezna drevesa `natural=tree` (nad 150 m); potok pri 3119 m; obračališče pri 854 m; primerjava z odprto licencirano fotografijo.
+- **Ostane**: devetstrani tempelj (pot 141190639) ni narisan s kupolo, ker se s ceste ne vidi in nima odprto licenciranega vira za višino; bazeni vodarne (121–172 m od ceste); posamezna drevesa `natural=tree` (nad 150 m); potok pri 3119 m; obračališče pri 854 m; primerjava z odprto licencirano fotografijo.
+
+**Videz ob cesti, tretji krog (25. 12. 2026)**, samo v `js/world-vaoala.js`:
+
+- **Pravi tlorisi hiš**: 60 stavb do 80 m od ceste ima v OpenStreetMap (`building=*`, ODbL, prebrano 25. 12. 2026) več kot štiri vogale (L, T, zamaknjeni deli). Prej je na njihovem mestu stal en pravokotnik okoli celega obrisa; zdaj je vsaka iz dveh do štirih kril pod eno streho z žlotami (`WINGS`). Ujemanje z obrisom (presek proti uniji) je v povprečju 0,98, prej 0,72. Dvorana pri ~178 m je imela zaradi skupne omejitve 34 × 20 m premajhen tloris, zdaj ima pravega.
+- **Prihranek oglišč**: stene in strešine, ki jih noben del ceste ne vidi, nimajo oken in pločevinastih pol; listi na strani grmov in krošenj, obrnjeni stran od ceste, so izpuščeni.
+- **Domneve brez vira**: enaka višina in naklon strehe vseh kril ene hiše.
+- **Meritve** (telefon, 844 × 390): največ 132 klicev risanja in 586 tisoč oglišč na sliko (prej 132 in 587 tisoč; meja proge 156 in 593 tisoč), povprečje 129 in 443 tisoč.
+- **Ostane**: kot v drugem krogu, brez tlorisov L. Obračališče (53 m od ceste) in občasni potok (36 m) nista narisana.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py vaoala --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.

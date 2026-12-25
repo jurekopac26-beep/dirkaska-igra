@@ -133,5 +133,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
+// the houses with more than four corners (WINGS of js/world-vaoala.js, OpenStreetMap's outlines): each belongs to a house of def.bld, its wings stay
+// in that house's rectangle (the outline's own box) and clear of the road
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-vaoala.js'), 'utf8'), W = JSON.parse(src.match(/const WINGS = (\[[\s\S]*?\n  \]);/)[1].replace(/,(\s*\])/g, '$1'));
+  const by = new Map(def.bld.map(b => [b[0] + ',' + b[1], b])), out = [], near = []; let min = 1e9;
+  for (const w of W) {
+    const b = by.get(w[0] + ',' + w[1]); if (!b || (w.length - 2) % 4 || w.length < 6) { out.push(w.slice(0, 2)); continue; }
+    const us = [], vs = [], c = Math.cos(b[4]), s = Math.sin(b[4]);
+    for (let i = 2; i < w.length; i += 4) for (const a of [-0.5, 0.5]) for (const e of [-0.5, 0.5]) { const u = w[i] + a * w[i + 2], v = w[i + 1] + e * w[i + 3], x = w[0] + c * u - s * v, z = w[1] + s * u + c * v; us.push(u); vs.push(v);
+      let d = 1e9; for (let k = 0; k < T.px.length; k += 2) d = Math.min(d, Math.hypot(T.px[k] - x, T.pz[k] - z)); min = Math.min(min, d); if (d < T.w + 3) near.push(w.slice(0, 2)); }
+    if (Math.max(...us) - Math.min(...us) > b[2] + 1.5 || Math.max(...vs) - Math.min(...vs) > b[3] + 1.5) out.push(w.slice(0, 2));
+  }
+  check('houses: the outlines of several wings each belong to a house of def.bld, fit in its rectangle and stay 3 m clear of the road', W.length === 60 && !out.length && !near.length, `${W.length} houses, nearest corner ${min.toFixed(1)} m from the centre line${out.length ? ', outside: ' + JSON.stringify(out) : ''}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
