@@ -344,6 +344,7 @@
         st.tufts = 0; root.traverse((m) => { if (!m.isMesh || !m.userData.rob || !m.geometry.attributes.color) return; const a = m.geometry.attributes.color, c = a.array, w = a.itemSize; let k = 0;
           for (let q = 0; q < c.length; q += w) { const R = c[q], Gr = c[q + 1], B = c[q + 2]; if (B > Gr * 0.72 || Gr < R * 0.8 || Gr > R * 1.02) continue; const l = (R + Gr) / 2 * 0.86; c[q] = l * 1.04; c[q + 1] = l * 0.97; c[q + 2] = l * 0.7; k++; }
           if (k) { a.needsUpdate = true; st.tufts += k; } });
+        llStubs(root, st);
         const a = out.dyn.irFar.mesh.geometry.attributes.color, c = a.array; let n = 0;
         for (let k = 0; k < c.length; k += 3) if (c[k] === WET[0] && c[k + 1] === WET[1] && c[k + 2] === WET[2]) { c[k] = to[0]; c[k + 1] = to[1]; c[k + 2] = to[2]; n++; }
         if (n) a.needsUpdate = true; st.sea = n;
@@ -363,6 +364,25 @@
       for (let q = 0; q < g.C.length; q += 3) { const dx = g.P[q] - b.x, dz = g.P[q + 2] - b.z; if (Math.abs(dx * c + dz * s) > b.L / 2 + 0.6 || Math.abs(dz * c - dx * s) > b.W / 2 + 0.6) continue;
         const R = g.C[q], Gr = g.C[q + 1], B = g.C[q + 2]; if (R < Gr * 1.2 || R > Gr * 1.7 || Gr < B * 1.3 || Gr > B * 1.85) continue;
         const m = (R + Gr + B) / 3 * 0.86; g.C[q] = lerp(m, R, 0.34); g.C[q + 1] = lerp(m, Gr, 0.34); g.C[q + 2] = lerp(m, B, 0.34); st.timber++; } }
+    /* ---- the third round (25. 12. 2026): the sheds' roofs. The shared builder covers a small building (kind 1) with a bright tarp, red, blue, green or white
+       at random; no source has one here. OpenStreetMap and the ML footprints give the building only: a plain weathered sheet, grey or rusted grey (an
+       estimate), each its own shade, the shading of its faces kept. And the timing hut at the start line (the game's own): the same weathered
+       timber as the houses, its blue band the houses' dark panes. Colours only, no vertices ---- */
+    st.sheds = 0; st.hut = 0;
+    { const SHEET = [[0.47, 0.47, 0.45], [0.42, 0.41, 0.39], [0.45, 0.4, 0.35]]; let k = 0;
+      for (const b of HOUSES.list || []) { if (b.kind !== 1) continue;
+        const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), to = SHEET[k++ % 3];
+        let hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) hi = Math.max(hi, G(b.x + c * u - s * v, b.z + s * u + c * v));
+        for (let q = 0; q < g.C.length; q += 3) { const dx = g.P[q] - b.x, dz = g.P[q + 2] - b.z; if (g.P[q + 1] < hi + 2.0 || g.P[q + 1] > hi + 3.2 || Math.abs(dx * c + dz * s) > b.L / 2 + 0.4 || Math.abs(dz * c - dx * s) > b.W / 2 + 0.4) continue;
+          const R = g.C[q], Gr = g.C[q + 1], B = g.C[q + 2], M = Math.max(R, Gr, B);
+          if (!(R > Gr * 2 || B > Gr * 1.4 || Gr > R * 1.5 || Math.min(R, Gr, B) > 0.7)) continue;   // (the tarps' red, blue, green and white; not the timber)
+          const f = M > 0.7 && Math.min(R, Gr, B) > 0.6 ? M / 0.86 : R > Gr * 2 ? R / 0.7 : B > Gr * 1.4 ? B / 0.6 : Gr / 0.46;   // (the face's own shade of the tarp)
+          g.C[q] = to[0] * f; g.C[q + 1] = to[1] * f; g.C[q + 2] = to[2] * f; st.sheds++; } }
+      const i = T.idx(sStart - 5), x = T.px[i], z = T.pz[i];
+      for (const g of new Set([[-15, -15], [15, -15], [-15, 15], [15, 15], [0, 0]].map(([a, b]) => scen.get(x + a, z + b)))) for (let q = 0; q < g.C.length; q += 3) { if (Math.hypot(g.P[q] - x, g.P[q + 2] - z) > 20) continue;
+        const R = g.C[q], Gr = g.C[q + 1], B = g.C[q + 2], wd = R / 0.62, gl = B / 0.42;
+        if (Math.abs(Gr - 0.44 * wd) < 0.004 && Math.abs(B - 0.28 * wd) < 0.004) { const m = (R + Gr + B) / 3 * 0.86; g.C[q] = lerp(m, R, 0.34); g.C[q + 1] = lerp(m, Gr, 0.34); g.C[q + 2] = lerp(m, B, 0.34); st.hut++; }
+        else if (Math.abs(R - 0.2 * gl) < 0.004 && Math.abs(Gr - 0.3 * gl) < 0.004) { g.C[q] = 0.14 * gl; g.C[q + 1] = 0.17 * gl; g.C[q + 2] = 0.2 * gl; st.hut++; } } }
     for (const b of HOUSES.list || []) {
       if (b.kind === 1) continue;   // (a stall or a shed: none)
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), pane = [0.14, 0.17, 0.2]; let hi = -1e9;
@@ -378,7 +398,24 @@
     /* ---- the far slopes by the way they face: the seaward ones (south-west, down to the Ionian Sea) are dry and all but bare, limestone and
        screes in ribs with dry grass and maquis between them; the forest stays on the slopes that face inland. The far view's colours know only
        the height and the steepness, so its nodes are coloured over once; the water and the snow stay ---- */
-    function llBare(FAR) {
+    /* The gravel side roads' soft edges and far ends: the shared builder (stubGeo, js/world-vrsic.js) blends the shoulder's colour towards the ground's
+     there, but on the same brown gravel picture, which LOOK.shoulder cancels and the ground's colour does not: a brown line along both edges, a
+     brown end. The ground's part gets the same correction (shoulder / gravel); its share is read back from the colour itself. Colours only. */
+  function llStubs(root, st) {
+    const S0 = LOOK.shoulder, GR = LOOK.gravel, near = (x, z) => (T.stubs || []).some(S => { for (let t = 0; t <= S.Lend + 3; t += 3) { const p = T.stubPt(S.k, t, {}); if (Math.hypot(p.x - x, p.z - z) < S.hw + 3) return true; } return false; });
+    st.stubEdge = 0;
+    root.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || !m.material.map || !m.geometry.attributes.color) return;
+      const a = m.geometry.attributes.color, p = m.geometry.attributes.position, c = a.array, w = a.itemSize; let k = 0;
+      for (let q = 0, i = 0; q < c.length; q += w, i++) { if (c[q + 2] > S0[2] - 0.01) continue;
+        const x = p.getX(i) + m.position.x, z = p.getZ(i) + m.position.z; if (!near(x, z)) continue;
+        const g = API.plGCol(x, z), f = (S0[2] - c[q + 2]) / (S0[2] - g[2]);
+        if (!(f > 0 && f < 0.97) ||   // (1: plain ground, on its own picture)
+          Math.abs(lerp(S0[0], g[0], f) - c[q]) > 0.02 || Math.abs(lerp(S0[1], g[1], f) - c[q + 1]) > 0.02) continue;
+        for (let j = 0; j < 3; j++) c[q + j] = lerp(S0[j], g[j] * S0[j] / GR[j], f); k++; }
+      if (k) { a.needsUpdate = true; st.stubEdge += k; } });
+  }
+
+  function llBare(FAR) {
       const F = T.def.farDem, nx = F.nx, p = FAR.P0, c = FAR.mesh.geometry.attributes.color.array, to = LOOK.far.wet, h = (k) => p[3 * k + 1]; st.bare = 0;
       for (let j = 1; j < F.nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
         const k = j * nx + i, q = 3 * k; if (Math.abs(c[q] - to[0]) < 1e-4 && Math.abs(c[q + 2] - to[2]) < 1e-4) continue;

@@ -73,3 +73,8 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
   - Travnato zelena krpa pri 7400 m je suha trava; zlati šopi kraških plasti imajo barvo slame.
   - Hiše: les posivel, strehe zamolkle. Ocena, ne meritev: viri potrjujejo les in kamen, odtenkov ne.
   - *Obremenitev* (prej → zdaj, največ): VISOKA 259 → 259 klicev in 892 → 892 tisoč oglišč, NIZKA 196 klicev in 560 tisoč.
+- **Videz bližje resnici, tretji krog, 25. 12. 2026** (K433; `js/world-llogara.js`, `js/world-realizem15-llogara.js`). Samo barve, število oglišč je enako; tla (odprto vprašanje) so nespremenjena.
+  - Strehe petih malih stavb (prej živo rdeča, modra, zelena ali bela ponjava skupnega gradnika) so posivela pločevina. OSM in Microsoftovi obrisi dajo samo stavbo; pločevina in odtenki so ocena.
+  - Merilna hišica ob startu (del igre, ne kraja) ima posivel les kot hiše, brez oranžne in modre.
+  - Stranske makadamske ceste (OSM `surface`): rob in daljni konec nista več rjava črta, prehod gre naravnost v barvo tal.
+  - Pešpoti (OSM `surface=dirt` in `ground`) imajo na golem apnencu do 60 % barve okoliških tal; delež je ocena.
