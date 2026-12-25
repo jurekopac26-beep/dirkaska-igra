@@ -145,7 +145,7 @@ Veja `proge/lombok-videz2-2512` (z vrha `proge/lombok-videz-2512`), slike: veja 
 | Makadam živo rumen | OSM `surface=compacted` (poti 1427920023, 1557311283, 1557311284, most 1427920024) | zbita rjava zemlja |
 | Servisne ceste in makadam z ostrimi koti in presledki | OSM: pot je razrezana, kjer se spremeni oznaka; koti so posledica redkih točk | `lbRoads`: stikajoče se poti združene, koti 12–100° zaobljeni (do 9 m) |
 | Dolga stavba 221 × 14 m pri 200 m kot gladka škatla | OSM pot 1041715029 (samo obris) | polja, stebri, pasovi stekla, robovi etaž, vrata |
-| Palme in krošnje kot krogle | Meta in WRI: krošnje nizke, mediana 5 m, 90 % pod 9 m | pernati listi palm, nizke razvejane krošnje iz mehkih šopov; mesta dreves enaka |
+| Palme in krošnje kot krogle | Meta in WRI: krošnje nizke, mediana 5 m, 90 % pod 9 m | pernati listi palm, nizke razvejane krošnje iz mehkih šopov; od 1427 dreves in grmov jih je 1351 na istem mestu, 76 izginilo, 53 novih (zdaj 1404; najbolj pri 770–850, 1430–1440, 2020–2060 in 2930–2940 m; izmerjeno v pregledu K403), ker spremenjena izločena območja zamaknejo naključno zaporedje |
 
 **Ocena, ne vir:** pročelje dolge stavbe, oblika krošenj, polmer zaobljenih kotov.
 
