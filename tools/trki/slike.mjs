@@ -33,6 +33,10 @@
 //      nose's angle to the road, + to the right), the rival relative to it; a wall scenario has no rival (it is parked 400 m back, hidden).
 //      igralec.smer (optional): the direction the player's car MOVES in, as kot is given; without it the car moves where its nose points.
 //      With it the car is staged in a slide (nose one way, speed another), as measured in a race.
+//      gneca (optional): more rivals of the same crash, a list of cars placed from the player's as the rival is (naprej, desno, kot, kmh)
+//      and driven the same way: a pile-up. The first touch is then the first knock between any two of them
+//      dotik_ob (optional, s): a copy of the game in which nothing is touched there (the car drives through a tree) counts the touch at
+//      that moment, so both sides show the same moments
 //      A rival with do_ograje drives into the barrier itself (its nearest corner that far from it); a player with kmh 0 stands and
 //      watches (held as on the grid). avto: the player's car (the rivals drive what its field says: a kit car's rival has wheels to lose)
 //   3. 1.25 s on the spot: every step the cars are put back where they were staged with their speed, so the gearbox, the revs and the
@@ -53,6 +57,7 @@
 // the marshals' rescue (stuck, the wrong way) are kept at zero so it is never put back on the road in the middle of the pictures.
 // Out (--out, else a Claude Code session's scratch folder under trki/slike, else the system's temp folder; never the repo):
 //   <scenarij>.jpg (2 columns x the moments, at most --kb KB) and <scenarij>.json (every frame's numbers, both sides, the cars, the touch;
+//   gneca: the other cars of a pile-up, in the scenario's order;
 //   deli: every shed piece in that frame (the part, whose, pot: metres from where it came off, kmh, stanje zrak / tla / kotali / miruje,
 //   nagib: degrees off flat, nad_cesto: its middle over the road, dno / vrh: the lowest and highest point of the piece as drawn over the
 //   road, v_avtu: its middle inside the car it came off, px: where it is in the frame); potek: the same in short 30 times a second
@@ -119,7 +124,7 @@ function outDir() {
 }
 
 /* ---------------- in the page: stage the scenario, step it, draw it, take the frames ---------------- */
-// o: { m, casi, igralec, tekmec | null, cakaj }. Returns { error } or { frames: [{ t, src, igralec, tekmec }], … }. One go, nothing
+// o: { m, casi, igralec, tekmec | null, gneca | null, cakaj, dotik_ob | null }. Returns { error } or { frames: [{ t, src, igralec, tekmec }], … }. One go, nothing
 // awaited: the page's own loop (paused: it only draws) gets no turn between the steps
 function stageAndRun(o) {
   const g = window.__game, R = g.race, T = R.track, P = R.player, STEP = 1 / 120, RAD = Math.PI / 180;
@@ -130,6 +135,9 @@ function stageAndRun(o) {
   let stepNo = 0, touchAt = -1;   // (the steps made from here; the step of the first touch)
   const others = R.cars.filter(c => c !== P), B = o.tekmec ? others[0] : null;
   if (o.tekmec && !B) return { error: 'the race has no rival to stage' };
+  const crowd = (o.gneca || []).map((cfg, i) => ({ cfg, c: others[i + (B ? 1 : 0)], t: null, th: 0, inp: null }));   // (gneca: the pile-up's other cars)
+  if (crowd.some(g => !g.c)) return { error: 'the race has ' + others.length + ' rivals, the scenario needs ' + (crowd.length + (B ? 1 : 0)) };
+  const staged = [P, B].concat(crowd.map(g => g.c)).filter(Boolean);
   // the road's frame m metres after the start: (tx, tz) along it, (nx, nz) across it to the right, sg: which way a heading turns to the right
   const s0 = T.open ? Math.min(T.startS + o.m, T.finishS - 1) : T.startS + o.m, i0 = T.idx(((s0 % T.len) + T.len) % T.len);
   const O = { x: T.px[i0], z: T.pz[i0], hd: T.hd[i0], tx: Math.cos(T.hd[i0]), tz: Math.sin(T.hd[i0]), nx: T.nx[i0], nz: T.nz[i0] };
@@ -151,6 +159,7 @@ function stageAndRun(o) {
   let dB = it ? tP.d + (it.desno || 0) : 0;
   if (wallB) { const w = atWall(B, it, tP.a + (it.naprej || 0)); dB = w.d; ograja = w.ograja; }
   const tB = it ? pose(tP.a + (it.naprej || 0), dB, it.kot || 0, it.kmh || 0) : null;
+  for (const g of crowd) g.t = pose(tP.a + (g.cfg.naprej || 0), tP.d + (g.cfg.desno || 0), g.cfg.kot || 0, g.cfg.kmh || 0);
   // a car put there: on the road's height, in the gear of its speed
   const put = (c, t) => {
     c.place(t.x, t.z, t.h); c.q = T.query(c.x, c.z, i0, c.q); if (T.hasElev) c.y = c.py = T.hy[c.q.i]; c.sPrev = c.q.s;
@@ -159,30 +168,33 @@ function stageAndRun(o) {
   };
   const back = (c, t) => { c.x = c.px = t.x; c.z = c.pz = t.z; c.h = c.ph = t.h; c.vx = t.vx; c.vz = t.vz; c.w = 0; };
   // every other car out of the way: 400 m back (and on), standing, not drawn
-  others.forEach((c, k) => { if (c === B) return; const s = s0 - 400 - k * 12, i = T.idx(((s % T.len) + T.len) % T.len); c.place(T.px[i], T.pz[i], T.hd[i]); c.q = T.query(c.x, c.z, i, c.q); if (T.hasElev) c.y = c.py = T.hy[i]; c.sPrev = c.q.s; c.locked = true; });
-  put(P, tP); if (B) put(B, tB);
+  others.forEach((c, k) => { if (staged.indexOf(c) >= 0) return; const s = s0 - 400 - k * 12, i = T.idx(((s % T.len) + T.len) % T.len); c.place(T.px[i], T.pz[i], T.hd[i]); c.q = T.query(c.x, c.z, i, c.q); if (T.hasElev) c.y = c.py = T.hy[i]; c.sPrev = c.q.s; c.locked = true; });
+  put(P, tP); if (B) put(B, tB); for (const g of crowd) put(g.c, g.t);
   if (tP.v < 0.5) P.locked = true;   // (a standing player: held as on the grid, as a standing rival is: it only watches)
   // the rival's pedals and steer: its own step gets them just before the physics (the steer at a rival's rate, 10 a second)
   const inB = { thr: 0, brk: 0, st: 0 };
-  if (B) {
-    if (tB.v > 0.5) { const step = Object.getPrototypeOf(B).step;
-      B.step = function (dt, trk) { this.steer = clamp(this.steer0 + clamp(inB.st - this.steer0, -10 * dt, 10 * dt), -1, 1); this.steer0 = this.steer; this.inSteer = inB.st; this.inThr = inB.thr; this.inBrk = inB.brk; this.inHand = 0; this.stuckT = 0; this.wrongT = 0; return step.call(this, dt, trk); };
-      B.steer0 = 0; B.steer = 0; }
-    else B.locked = true;   // (standing: held as on the grid; hit, it rolls and slides with no pedal and no steer)
-  }
+  const lead = (c, t, inp) => {
+    if (t.v > 0.5) { const step = Object.getPrototypeOf(c).step;
+      c.step = function (dt, trk) { this.steer = clamp(this.steer0 + clamp(inp.st - this.steer0, -10 * dt, 10 * dt), -1, 1); this.steer0 = this.steer; this.inSteer = inp.st; this.inThr = inp.thr; this.inBrk = inp.brk; this.inHand = 0; this.stuckT = 0; this.wrongT = 0; return step.call(this, dt, trk); };
+      c.steer0 = 0; c.steer = 0; }
+    else c.locked = true;   // (standing: held as on the grid; hit, it rolls and slides with no pedal and no steer)
+  };
+  if (B) lead(B, tB, inB);
+  for (const g of crowd) lead(g.c, g.t, g.inp = { thr: 0, brk: 0, st: 0 });
   // this step's knocks, read before the game clears them (raceStep)
   const hit = { car: 0, wall: 0 }, core = R.step;
-  R.step = function (dt) { const r = core.call(this, dt); hit.car = Math.max(P.hitCar || 0, B ? B.hitCar || 0 : 0); hit.wall = Math.max(P.hitWall || 0, wallB ? B.hitWall || 0 : 0); if (B && B.locked) { B.stuckT = 0; B.wrongT = 0; } return r; };
+  R.step = function (dt) { const r = core.call(this, dt); hit.car = Math.max(...staged.map(c => c.hitCar || 0)); hit.wall = Math.max(P.hitWall || 0, wallB ? B.hitWall || 0 : 0); for (const c of staged) if (c !== P && c.locked) { c.stuckT = 0; c.wrongT = 0; } return r; };
   const inP = { thr: 0, brk: 0, st: 0 }, one = () => { hit.car = hit.wall = 0; g.sim(STEP, false, sg * inP.st, inP.thr, inP.brk); stepNo++; };
   // on the spot: the gearbox, the revs and the suspension settle, the throttle that holds the speed is found
-  let thP = tP.v > 1 ? 0.3 : 0, thB = tB && tB.v > 1 ? 0.3 : 0;
+  let thP = tP.v > 1 ? 0.3 : 0, thB = tB && tB.v > 1 ? 0.3 : 0; for (const g of crowd) g.th = g.t.v > 1 ? 0.3 : 0;
   for (let k = 0; k < 150; k++) {
-    back(P, tP); if (B) back(B, tB);
+    back(P, tP); if (B) back(B, tB); for (const g of crowd) { back(g.c, g.t); g.inp.thr = g.th; }
     inP.thr = thP; inB.thr = thB; one();
     if (hit.car > 0 || hit.wall > 0) return { error: 'the cars touch where they are staged (' + (hit.car > 0 ? 'each other' : 'the barrier') + '): move them apart in the scenario' };
     if (tP.v > 1) thP = clamp(thP - (P.speed - tP.v) * 2, 0, 1); if (tB && tB.v > 1) thB = clamp(thB - (B.speed - tB.v) * 2, 0, 1);
+    for (const g of crowd) if (g.t.v > 1) g.th = clamp(g.th - (g.c.speed - g.t.v) * 2, 0, 1);
   }
-  back(P, tP); if (B) back(B, tB); w0 = clock('umiritev', w0);
+  back(P, tP); if (B) back(B, tB); for (const g of crowd) back(g.c, g.t); w0 = clock('umiritev', w0);
   // nacet, udarci: the car's damage before the crash, as after earlier knocks. udarci: knocks at a point of the car ({ naprej, desno:
   // shares of its half length / half width from its middle, skoda }: Core.applyDamage at that point; a corner crushed by it loses its
   // wheel at the next knock there, with damage on); then nacet: damage spread over the whole car (Core.applyDamage without a point: no
@@ -238,38 +250,39 @@ function stageAndRun(o) {
   const mute = (on) => { if (G3) for (const k of DRAWS) { if (!on) delete G3[k]; else if (typeof G3[k] === 'function') G3[k] = () => {}; } };
   const draw = (dt) => Render.frame(dt, 1, P, 'chase', {}), quiet = (dt) => { mute(true); try { draw(dt); } finally { mute(false); } };
   const grab = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(gl, 0, 0, W, H); return c; };
-  for (const c of others) if (c !== B) { const v = Render.viewOf(c); if (v && v.grp) v.grp.visible = false; }
+  for (const c of others) if (staged.indexOf(c) < 0) { const v = Render.viewOf(c); if (v && v.grp) v.grp.visible = false; }
   Render.resetCam(); for (let k = 0; k < 30; k++) quiet(0.1);   // (3 s of the camera's time: there at once, its zoom at this speed settled)
   w0 = clock('kamera', w0);
   // the numbers under a frame: the speed, how far the car has turned since the touch (+ to the right), where it is in the road's frame
   const turn = { P: 0, B: 0 }, hPrev = { P: P.h, B: B ? B.h : 0 };
   const num = (c, k) => ({ kmh: +(c.speed * 3.6).toFixed(1), zasuk: +(sg * turn[k] / RAD).toFixed(1), naprej: r3(along(c)), desno: r3(across(c)), kot: +(sg * wrap(c.h - O.hd) / RAD).toFixed(1), skoda: r3(c.dmg || 0), plin: r3(c.inThr || 0), volan: r3(sg * (c.inSteer || 0)), zavora: r3(c.inBrk || 0) });   // (plin, volan, zavora: the inputs the car really had in that step; the autopilot's if the game drove it)
-  const nums = () => ({ igralec: num(P, 'P'), tekmec: B ? num(B, 'B') : null, deli: deli() });
+  const nums = () => Object.assign({ igralec: num(P, 'P'), tekmec: B ? num(B, 'B') : null, deli: deli() }, crowd.length ? { gneca: crowd.map(g => ({ kmh: +(g.c.speed * 3.6).toFixed(1), naprej: r3(along(g.c)), desno: r3(across(g.c)), kot: +(sg * wrap(g.c.h - O.hd) / RAD).toFixed(1), skoda: r3(g.c.dmg || 0) })) } : null);
   const track = () => { turn.P += wrap(P.h - hPrev.P); hPrev.P = P.h; if (B) { turn.B += wrap(B.h - hPrev.B); hPrev.B = B.h; } };
   // how soon the first touch can come at the earliest (s): the gap between the two bodies' boxes over the speed they close at, the
   // player's corners to the barrier over their speed across the road (5 cm and a little speed to spare)
   const box = (c) => { const ch = Math.cos(c.h), sh = Math.sin(c.h); return [0, 1, 3, 2].map(k => [c.x + c.corners[k][0] * ch - c.corners[k][1] * sh, c.z + c.corners[k][0] * sh + c.corners[k][1] * ch]); };
   const segD = (p, a, b) => { const ax = b[0] - a[0], az = b[1] - a[1], u = clamp(((p[0] - a[0]) * ax + (p[1] - a[1]) * az) / (ax * ax + az * az || 1), 0, 1); return Math.hypot(p[0] - a[0] - u * ax, p[1] - a[1] - u * az); };
   const soonest = () => {
-    const a = box(P); let t = 1e9;
-    if (B) { const b = box(B); let gap = 1e9; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) gap = Math.min(gap, segD(a[i], b[j], b[(j + 1) % 4]), segD(b[i], a[j], a[(j + 1) % 4]));
-      t = (gap - 0.05) / (Math.hypot(P.vx - B.vx, P.vz - B.vz) + 0.2); }
+    const bx = staged.map(box), a = bx[0]; let t = 1e9;
+    for (let m = 0; m < staged.length; m++) for (let n = m + 1; n < staged.length; n++) { const p = bx[m], b = bx[n]; let gap = 1e9; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) gap = Math.min(gap, segD(p[i], b[j], b[(j + 1) % 4]), segD(b[i], p[j], p[(j + 1) % 4]));
+      t = Math.min(t, (gap - 0.05) / (Math.hypot(staged[m].vx - staged[n].vx, staged[m].vz - staged[n].vz) + 0.2)); }
     for (const c of wallB ? [P, B] : [P]) for (const p of c === P ? a : box(c)) { const q = T.query(p[0], p[1], c.q.i, {}); t = Math.min(t, (Math.min(q.br - q.d, q.d + q.bl) - 0.05) / (Math.abs(c.vx * q.nx + c.vz * q.nz) + 0.2)); }
     return t;
   };
   // the run up to the first touch: the speed held; really drawn every third step once the touch can come within 6 steps and every step
   // within 1.5, so the picture of the last step before the touch is there: frame 0 (slika0_korak says which step it shows, korak the
   // last one before the touch: the same but for a knock that reaches further than the bodies' boxes)
-  const pred = { thrP: r3(thP), thrB: r3(thB) }, nMax = Math.round((o.cakaj || 3) / STEP);
+  const pred = { thrP: r3(thP), thrB: r3(thB) }, nMax = Math.round((o.cakaj || 3) / STEP), nNo = o.dotik_ob > 0 ? Math.max(1, Math.round(o.dotik_ob / STEP)) : -1;   // (nNo: the step that counts as the touch where there is none)
   let n = 0, at = 0, real = -1, pic = null, was = null, first = null, shots = 0;
-  inP.thr = thP; inP.st = 0; inP.brk = 0; inB.thr = thB; inB.st = 0; inB.brk = 0;
+  inP.thr = thP; inP.st = 0; inP.brk = 0; inB.thr = thB; inB.st = 0; inB.brk = 0; for (const g of crowd) g.inp.thr = g.th;
   for (;;) {
     if (n >= nMax) return { error: 'no touch in ' + (o.cakaj || 3) + ' s after the staging: the cars are too far apart (or miss each other, or the barrier)', konec: nums() };
     const tt = soonest();
-    if (real < 0 || (tt <= 6 * STEP && n - real >= 3) || tt <= 1.5 * STEP) { draw((n - at) * STEP || STEP); at = real = n; pic = grab(); was = nums(); shots++; }
+    if (real < 0 || (tt <= 6 * STEP && n - real >= 3) || tt <= 1.5 * STEP || n === nNo) { draw((n - at) * STEP || STEP); at = real = n; pic = grab(); was = nums(); shots++; }
     else if (n - at >= 4) { quiet((n - at) * STEP); at = n; }
     one(); n++;
     if (hit.car > 0 || hit.wall > 0) { first = { korak: n - 1, s: r3((n - 1) * STEP), kaj: hit.car > 0 ? 'avto' : 'ograja', zapiranje: r3(Math.max(hit.car, hit.wall)), slika0_korak: real }; touchAt = stepNo - 1; break; }
+    if (n - 1 === nNo) { first = { korak: n - 1, s: r3((n - 1) * STEP), kaj: 'nič (skozi oviro)', zapiranje: 0, slika0_korak: real }; touchAt = stepNo - 1; break; }
     hPrev.P = P.h; if (B) hPrev.B = B.h;
   }
   w0 = clock('do_dotika', w0);
@@ -292,6 +305,7 @@ function stageAndRun(o) {
     if (k >= last) break;
     const t = k * STEP, a = after(ip, t, thP), b = it ? after(it, t, thB) : null;
     inP.thr = a.thr; inP.st = a.st; inP.brk = a.brk; if (b) { inB.thr = b.thr; inB.st = sg * b.st; inB.brk = b.brk; }
+    for (const g of crowd) { const w = after(g.cfg, t, g.th); g.inp.thr = w.thr; g.inp.st = sg * w.st; g.inp.brk = w.brk; }
     one(); k++; track();
   }
   w0 = clock('po_dotiku', w0);
@@ -306,7 +320,7 @@ async function side(browser, tag, root, cv, own) {
   const srv = await serve(root);
   try {
     const set = Object.assign({ quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer', damage: skoda, crV: cv - 1 }, fizika ? { phys: fizika } : null, odd ? { zoom: ZOOM[odd] } : null, own || null);   // (damage 1: Samo videz, the game's own default)
-    const q = new URLSearchParams({ proga: S.proga, t: '0.5', tekmeci: '1', vreme: 'suho' }); if (avto || S.avto) q.set('avto', avto || S.avto);   // (the scenario's own car: its rival drives that car's field)
+    const q = new URLSearchParams({ proga: S.proga, t: '0.5', tekmeci: String((S.gneca || []).length + 1), vreme: 'suho' }); if (avto || S.avto) q.set('avto', avto || S.avto);   // (the scenario's own car: its rival drives that car's field)
     const w0 = Date.now(), { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?' + q, set, VIEW, { seed: 11 });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
     // the race is there, on this track; the version is the one asked for (the setting, else Core.setTest; unknown to Core: stop)
@@ -320,7 +334,7 @@ async function side(browser, tag, root, cv, own) {
     if (st.bad.length || !st.ok) throw new Error(`side ${tag}: no race on ${S.proga} (${st.bad.join(', ') || 'the quick entry did not start one'})`);
     if (!st.known || st.cv !== cv) throw new Error(`side ${tag}: this copy of the game does not know the version of the knocks cv ${cv} (Core.KV_IDS: ${st.ids}).` +
       (cv === 6 ? ' Realistična is not in it yet: give the prototype with --' + tag.toLowerCase() + '-root <folder>, or compare two versions it has (--b-cv 4).' : ''));
-    const w1 = Date.now(), r = await page.evaluate(stageAndRun, { m: S.m, casi: S.casi, igralec: S.igralec, tekmec: S.tekmec || null, cakaj: S.cakaj || 3 });
+    const w1 = Date.now(), r = await page.evaluate(stageAndRun, { m: S.m, casi: S.casi, igralec: S.igralec, tekmec: S.tekmec || null, gneca: S.gneca || null, cakaj: S.cakaj || 3, dotik_ob: S.dotik_ob || null });
     if (r.error) throw new Error(`side ${tag}: ${r.error}` + (r.konec ? ' ' + JSON.stringify(r.konec) : ''));
     if (r.cv !== cv) throw new Error(`side ${tag}: the version changed during the run (cv ${r.cv}, asked ${cv})`);
     if (errors.length) console.log(`(side ${tag}: ${errors.length} page errors: ${errors.slice(0, 3).join(' | ').slice(0, 300)})`);
