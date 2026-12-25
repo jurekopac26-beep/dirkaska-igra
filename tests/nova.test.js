@@ -21,6 +21,8 @@
 // - the brakes on loose ground (NVK.brkLs): the tyres' share of them follows the side grip there, so 100-0 km/h on the grass, the tall
 //   grass and the sand is longer than on the asphalt (before 25. 12. as short, the drag on top of brakes almost as good as there), in a
 //   puddle about as long as on the makadam beside it; on the makadam as in cs
+// - moving off uphill (NVK.hillA): a truck gets away at full throttle in the rain on Spa's steepest climb (before 25. 12. it rolled back, as it
+//   does in cs); a car, with the grip for it, moves off there as in cs
 // - the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
 // - the rivals' pace (NVK.aiSpr): their skills spread 0.6 as far as in cs, the fastest the same
 // - the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: at least as far as in
@@ -220,6 +222,22 @@ for (const id of ['rally', 'kaze']) {
     return [c.x, c.z, c.vx, c.vz, c.w].map(x => x.toFixed(6)).join(','); };
   const a = hit('nova'), b = hit('cs');
   ok('walls: the same knock off the barrier for both physics (the user\'s: keep it so)', a === b, a === b ? 'identical' : `nova ${a} / cs ${b}`);
+}
+
+// ---- moving off uphill (NVK.hillA): full throttle from a standstill at the track's steepest place, 25 m or 20 s ----
+{
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'spa')); let at = 0, top = -1;
+  for (let k = 20; k < T.N - 20; k++) if (T.grade[k] > top) { top = T.grade[k]; at = k; }
+  const off = (id, phys, wx) => { Math.random = seeded(3);
+    const race = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS.find(m => m.id === id), assist: 2, seed: 5, phys, ...wx }), P = race.player; race.start();
+    for (let k = 0; k < 4 / DT; k++) race.step(DT);
+    P.x = P.px = T.px[at]; P.z = P.pz = T.pz[at]; P.h = P.ph = Math.atan2(T.tz[at], T.tx[at]); P.vx = P.vz = P.w = P.vl = P.vt = 0; P.gear = 1; P.lch = null; P.q.i = at; for (const w of P.wq) w.i = at;   // (no late press of the race's start: LAUNCH)
+    const x = P.x, z = P.z, way = () => (P.x - x) * T.tx[at] + (P.z - z) * T.tz[at]; let t = 0;
+    for (; t < 20 && way() < 25; t += DT) { P.inThr = 1; P.inBrk = P.inSteer = P.steer = 0; race.step(DT); }
+    return { d: way(), t }; };
+  const n = off('titan', 'nova', { rain: 1 }), s = off('titan', 'cs', { rain: 1 }), kn = off('kaze', 'nova', { rain: 1 }), ks = off('kaze', 'cs', { rain: 1 });
+  ok(`hill: a truck moves off in the rain on Spa's steepest climb (${f(top * 100, 0)} %: 25 m within 10 s; cs rolls back)`, n.d >= 25 && n.t < 10 && s.d < 0, `nova ${f(n.d, 1)} m in ${f(n.t, 1)} s, cs ${f(s.d, 1)} m in ${f(s.t, 1)} s`);
+  ok('hill: a car, with the grip for it, moves off there as in cs (25 m within 2 %)', kn.d >= 25 && ks.d >= 25 && Math.abs(kn.t / ks.t - 1) < 0.02, `nova ${f(kn.t, 2)} s, cs ${f(ks.t, 2)} s`);
 }
 
 // ---- races ----

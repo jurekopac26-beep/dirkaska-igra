@@ -2647,6 +2647,9 @@ const Core = (function () {
                        // that would lift the rear off on the brakes; 1.6 g of braking moves ~10 % of the weight to the front)
     comb: 1.1,         // friction ellipse: the drive / brake force that leaves an axle no side grip, x its side peak
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
+    hillA: 1,          // moving off uphill (a track with the hills' pull, below 9 m/s, where a car creeping off may use 42 % of its drive grip, as in cs): the hill
+                       //   is held on top of the drive the car has on the flat (of that up to this, m/s2), within the tyres' whole grip (without it a truck
+                       //   on a wet climb of 11-18 % stood still or rolled back; the flat, downhill and a car already rolling as before)
     brkLs: [0, 0, 1, 1, 0, 0, 1, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
                        // grip (0.55 + 0.45 x tr): on the grass, the sand and in a puddle the drag came on top of brakes almost as good as on asphalt, and the
                        // car stopped sooner than there (0 = as cs: the hard ground, the makadam)
@@ -3878,7 +3881,13 @@ const Core = (function () {
       const lchK = this.lch && !this.lch.done ? this.lch.k : 1;
       const plx = this.plx ? this.plx.k : 0, plxK = 1 + PIT_LAUNCH.boost * plx;   // (a perfect exit out of the pits: PIT_LAUNCH, as in cs)
       if (plx && F > 0) F *= plxK;
-      const Fdmax = (this.tl ? this.tracG * G * (m * share + tlKing(this)) : this.tracG * G * m * share) * muDrv * (0.42 + 0.58 * sstep(0.5, 9, Math.abs(vl))) * (M.aero ? 1 + this.aeroK * spd * spd : 1) * lchK * plxK;   // (a semi-trailer's kingpin presses the drive axle: tlKing, as in cs)
+      const crp = 0.42 + 0.58 * sstep(0.5, 9, Math.abs(vl));   // (the grip a car creeping off may use, as cs)
+      let Fdmax = (this.tl ? this.tracG * G * (m * share + tlKing(this)) : this.tracG * G * m * share) * muDrv * crp * (M.aero ? 1 + this.aeroK * spd * spd : 1) * lchK * plxK;   // (a semi-trailer's kingpin presses the drive axle: tlKing, as in cs)
+      if (crp < 1 && trk.def.gradeForce && grounded) {   // (uphill it holds the slope on top of the drive it has on the flat: K.hillA)
+        const gU = this.gradeNow * (ch * this.q.tx + sh * this.q.tz) * Math.sign(F);
+        if (gU > 0) { const T = this.tl, mU = T && !T.fall ? m + T.m.mass + (T.next && !T.next.fall ? T.next.m.mass : 0) : m;
+          Fdmax = Math.max(Fdmax, Math.min(Fdmax / crp, mU * G * gU / Math.sqrt(1 + gU * gU) + Math.min(Fdmax, mU * K.hillA))); }
+      }
       let spin = 0;
       if (Math.abs(F) > Fdmax) { spin = Math.abs(F) / Fdmax - 1; F = Math.sign(F) * Fdmax; }
       this.spin = thr > 0.2 && grounded ? spin * (M.spinK || 1) * (1 - Math.min(1, 2 * plx)) : 0;
