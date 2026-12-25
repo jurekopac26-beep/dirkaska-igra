@@ -410,9 +410,9 @@
       // the Juncalillo and the streams on their lines (STRUGE): a strip of wet gravel and the turbid water on it, draped on the ground; the dry beds the
       // gravel alone. The river passes under the road's bridge down the middle of its gully (P.gul); at the road's verge a stream ends in its culvert
       // (mouths: built with the scenery below). OpenStreetMap gives no widths: ~4 m for the river, ~1.4 m for a stream are assumptions
-      const GG = [0, 1].map(() => [new GB(true), new GB(true)]), cW = [0.31, 0.28, 0.23], cF = [0.42, 0.4, 0.35], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
+      const GG = [0, 1, 2, 3].map(() => [new GB(true), new GB(true)]), cW = [0.31, 0.28, 0.23], cF = [0.42, 0.4, 0.35], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
       STRUGE.forEach(([kind, ends, ...q], si) => {
-        const pts = [], step = kind ? 3 : 5, [gB, gW] = GG[q[0] < 1500 ? 0 : 1];
+        const pts = [], step = kind ? 3 : 6, [gB, gW] = GG[q[0] < 500 ? 0 : q[0] < 1300 ? 1 : q[1] < -1760 ? 3 : 2];
         for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / step));
           for (let i = k ? 1 : 0; i <= n; i++) pts.push([lerp(q[k], q[k + 2], i / n), lerp(q[k + 1], q[k + 3], i / n), 0]); }
         for (const p of pts) for (const b of P.gul) { const dx = p[0] - b.x, dz = p[1] - b.z, al = dx * b.tx + dz * b.tz, lat = Math.abs(dx * b.nx + dz * b.nz);
@@ -426,7 +426,9 @@
           const tp = Math.min(1, 0.15 + 0.3 * Math.min(cut0 === 0 || j0 ? 9 : i, cut1 === pts.length - 1 || j1 ? 9 : pts.length - 1 - i));   // (a line's end far from the road narrows away)
           const hw = (k) => (kind ? 0.5 + 0.45 * rpHash(i + si * 97, 131 + k) : 1.3 + 1.1 * rpHash(i + si * 97, 131 + k)) * tp, e = [-hw(0), hw(1)], m = kind ? 0.5 : 0.9;
           let lo = 1e9; for (const o of [-2, -1, 0, 1, 2]) lo = Math.min(lo, caGround(x + nx * o, z + nz * o));
-          const at = (o, up) => { const X = x + nx * o, Z = z + nz * o; return [X, lerp(caGround(X, Z) + up, lo + up + 0.2, g), Z]; };
+          let up0 = 0; for (const o of [-1, 0, 1]) { const h = caGround(x + nx * o, z + nz * o); for (const w of [a, b]) for (const u of [0.33, 0.5, 0.67]) up0 = Math.max(up0, caGround(lerp(x, w[0], u) + nx * o, lerp(z, w[1], u) + nz * o) - lerp(h, caGround(w[0] + nx * o, w[1] + nz * o), u)); }
+          up0 = Math.min(0.5, up0);   // (over a hump of the ground between two of its points)
+          const at = (o, up) => { const X = x + nx * o, Z = z + nz * o; return [X, lerp(caGround(X, Z) + up + up0, lo + up + 0.2, g), Z]; };
           if (ok[i]) exclPush(x, z, (kind ? 1.1 : 2.6)).late = true;
           const j = Math.min(pts.length - 1, i + 3), h = Math.max(0, i - 3), f = sstep(0.2, 0.5, Math.abs(caGround(pts[j][0], pts[j][1]) - caGround(pts[h][0], pts[h][1])) / (Math.hypot(pts[j][0] - pts[h][0], pts[j][1] - pts[h][1]) || 1));
           const v = 0.9 + 0.2 * rpHash(i + si * 31, 137);
@@ -441,7 +443,7 @@
         if (kind < 2) for (let i = 0; i < pts.length; i++) if (ok[i]) wets.push([pts[i][0], pts[i][1], kind ? 1 : 2.4]);
       });
       out.dyn.brook = { uT: { value: 0 } }; const wM = brookMat(out.dyn.brook); Object.assign(wM, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
-      for (const [gB, gW] of GG) for (const [g, mat, name] of [[gB, gMat, 'struge'], [gW, wM, 'brook']]) {   // (the valley and the ladder with the lake's side: each half drawn only where it is in view)
+      for (const [gB, gW] of GG) for (const [g, mat, name] of [[gB, gMat, 'struge'], [gW, wM, 'brook']]) {   // (four pieces up the valley, each drawn only where it is in view)
         const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
       out.dyn.water = tex.water; out.marks.struge = mouths.map(m => m.slice(0, 2));
       if (P.lakes.length) out.dyn.water = tex.water;
