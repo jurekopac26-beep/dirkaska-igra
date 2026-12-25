@@ -629,6 +629,7 @@
 
     /* ---- predor: polne stene z vencem in lučmi (ne zbledijo); strop, pobočje čez cev, portala in stavbe nad cevjo zbledijo, ko je avto v predoru
             (Render: dyn.tunnel); neviden pokrov pod pobočjem meče senco, da cesta v cevi ni osončena ---- */
+    const tunM = [];
     { const s0 = P.ts0, s1 = P.ts1, Lw = (k, o, yy) => [T.px[k] + T.nx[k] * o, yy, T.pz[k] + T.nz[k] * o], gc = [0.6, 0.62, 0.52], sc = [0.8, 0.76, 0.68];
       const wal = new GB(), lit = new GB(), glo = new GB(), shd = new GB(), dn = (q) => [q[0], q[1] - 0.5, q[2]];
       // pobočje nad cevjo: teren po javnem višinskem modelu na 6 m, nad cevjo vsaj 7,2 m nad cesto; na vsaki strani sega največ 34 m in se konča pred ograjo drugega dela proge
@@ -671,15 +672,14 @@
             glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 6.4), Lw(a, O(a, 0.05), HYi(a) + 6.4), z0, ins, null, [ca, cb, z0, z0]); }
  } }
       const add = (g, mat, cast, recv) => { const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
-      const tm = add(tun, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true);
-      add(wal, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true);
+      const tm = add(tun, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true), tw = add(wal, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true); tunM.push(tm.material, tw.material);
       add(lit, new THREE.MeshBasicMaterial({ vertexColors: true }), false, false);
       add(glo, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false, false);
       add(shd, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), true, false);
       // pobočje sega ~10 m čez ustje, kamera je za avtom: pokrov ostane zbledel do 26 m za ustjem (Render), odmev (Sfx: test z rezervo m) neha ob ustju
       out.dyn.tunnel = { mat: tm.material, s0, s1, min: 0, mesh: tm, test: (c, m) => !!c.q && c.q.s > s0 - (m ?? 30) && c.q.s < s1 + (m ?? 26) }; }
     // nočna razsvetljava (Render: floodlights): sij na glavah teh svetilk namesto drogov igre; v predoru svetijo svetila na stenah
-    out.floodMasts = tops; out.floodLook = { col: 0xffd9a6, glow: [1, 0.86, 0.62, 0.55], size: 5 };
+    out.floodMasts = tops; out.floodLook = { col: 0xffb469, glow: [1, 0.8, 0.52, 0.42], size: 4.2, w: 3.7, k: 0.8 };
 
     out.fogDecals = true;   // sence ob vznožju, obraba in sledi gum za koncem megle (tam so povsem v njeni barvi) se ne rišejo: world.js finish
 
@@ -701,26 +701,33 @@
       const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = tex.paving.anisotropy; out.ownTex.push(t); return t; })();
     const mcU = { mcN: { value: NT }, mcV: { value: VT }, mcS: { value: ST }, mcB: { value: new THREE.Vector4(B.minX, B.minZ, 1 / (B.maxX - B.minX), 1 / (B.maxZ - B.minZ)) }, mcRn: { value: 0 }, mcNi: { value: 0 }, mcT: { value: 0 }, mcTop: API.WSKY.top, mcHor: API.WSKY.hor };
     const FJ = 'float mcJ( vec2 p, float w ) { vec2 q = abs( fract( p ) - 0.5 ); return smoothstep( 0.5 - w, 0.5 - w * 0.3, max( q.x, q.y ) ); }\nfloat mcH( vec2 p ) { return fract( sin( dot( floor( p ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }\n';
+    // strmine med cestami: suha trava in nizko grmovje namesto plošč (delež po naklonu; brez oglišč)
+    const GRM = ' { float gs = smoothstep( 0.955, 0.86, vMn.y ), gt = smoothstep( 0.3, 0.62, b1.g * 0.5 + b0.r * 0.3 + b2.r * 0.2 ), gd = smoothstep( 60.0, 200.0, dst ); vec3 gv = mix( vec3( 0.46, 0.4, 0.27 ), mix( vec3( 0.2, 0.27, 0.12 ), vec3( 0.33, 0.37, 0.18 ), b0.g ), gt ); gv *= 0.62 + 0.7 * mix( b0.g * 0.55 + texture2D( mcN, p * 0.87 ).g * 0.45, 0.5, gd ); d = mix( d, gv, GW ); }';
     const SOIL = {
       // tla med stavbami: betonske plošče različnih tonov, madeži, zaplate, razpoke
-      tla: 'vec2 q = mat2( 0.82, 0.572, -0.572, 0.82 ) * p; float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.86 + 0.3 * mix( b1.r, b2.g, 0.3 ); d *= mix( vec3( 1.1, 1.02, 0.91 ), vec3( 1.0, 0.99, 0.99 ), smoothstep( 0.35, 0.65, b3.r ) );' +
+      tla: 'd = mix( d, vec3( dot( d, vec3( 0.3, 0.59, 0.11 ) ) ) * vec3( 1.05, 1.0, 0.93 ), 0.65 ) * 1.22; vec2 q = mat2( 0.82, 0.572, -0.572, 0.82 ) * p; float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.86 + 0.3 * mix( b1.r, b2.g, 0.3 ); d *= mix( vec3( 1.1, 1.02, 0.91 ), vec3( 1.0, 0.99, 0.99 ), smoothstep( 0.35, 0.65, b3.r ) );' +
         ' d *= 1.0 - u * 0.1 * ( mcH( q / 3.2 ) - 0.5 ) * 2.0; d *= 1.0 - u * 0.3 * mcJ( q / 3.2, 0.012 + dst * 0.0007 ); float zp = step( 0.9, mcH( q / vec2( 7.0, 4.5 ) + 31.0 ) ); d *= 1.0 - 0.24 * zp * u;' +
-        ' float cr = 1.0 - smoothstep( 0.0, 0.018 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.34 * cr * u * smoothstep( 0.45, 0.6, b1.g ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * b1.r; d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
+        ' float cr = 1.0 - smoothstep( 0.0, 0.018 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.34 * cr * u * smoothstep( 0.45, 0.6, b1.g ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * b1.r; d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );' + GRM.replace('GW', 'gs * 0.92'),
       asf: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.78 + 0.36 * mix( b1.r, b2.g, 0.4 ); vec2 z = p / vec2( 9.0, 5.5 ); float h = mcH( z ); d *= 1.0 - 0.22 * step( 0.8, h ) + 0.1 * step( h, 0.1 ); d *= 1.0 - 0.3 * u * step( 0.8, h ) * mcJ( z, 0.02 ); float cr = 1.0 - smoothstep( 0.0, 0.02 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.4 * cr * u; d *= 0.88 + 0.24 * mix( 0.5, b0.b, u );',
       str: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.8 + 0.34 * mix( b1.r, b2.g, 0.45 ); float cr = 1.0 - smoothstep( 0.0, 0.016 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.3 * cr * u; d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
       // robniki: zbledela barva, guma po temenu, umazanija
       rob: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ); d = mix( d, vec3( l ) * vec3( 1.06, 1.0, 0.94 ), 0.2 + 0.2 * b1.r ); d *= 0.72 + 0.28 * mix( b2.g, b1.r, 0.4 ); d *= 1.0 - 0.4 * smoothstep( 0.45, 0.8, b0.g ) * ( 0.4 + 0.6 * b2.r ) * ( 0.5 + 0.5 * u ); d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
-      tlak: 'float u = 1.0 - smoothstep( 50.0, 170.0, dst ); d *= 0.78 + 0.34 * mix( b1.r, b2.g, 0.4 ); d *= mix( vec3( 1.05, 0.99, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.35, 0.65, b3.r ) ); d *= 1.0 - 0.13 * u * ( mcH( p / 1.2 ) - 0.4 ); d *= 1.0 - 0.17 * smoothstep( 0.45, 0.95, b2.g );',
+      tlak: 'float u = 1.0 - smoothstep( 50.0, 170.0, dst ); d *= 0.78 + 0.34 * mix( b1.r, b2.g, 0.4 ); d *= mix( vec3( 1.05, 0.99, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.35, 0.65, b3.r ) ); d *= 1.0 - 0.13 * u * ( mcH( p / 1.2 ) - 0.4 ); d *= 1.0 - 0.17 * smoothstep( 0.45, 0.95, b2.g );' + GRM.replace('GW', 'gs * 0.8'),
       obala: 'float u = 1.0 - smoothstep( 60.0, 200.0, dst ); d *= 0.76 + 0.38 * mix( b1.r, b2.g, 0.45 ); d *= mix( vec3( 1.04, 1.0, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.38, 0.62, b3.r ) ); d *= 1.0 - u * 0.17 * ( mcH( p / 4.0 ) - 0.35 ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * smoothstep( 0.2, 0.8, b1.r ); d *= 0.92 + 0.16 * mix( 0.5, b0.b, u );',
       trava: 'float u = 1.0 - smoothstep( 40.0, 150.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ); d = mix( d, vec3( l ) * vec3( 1.0, 1.06, 0.6 ), 0.72 ); d *= mix( vec3( 0.74, 0.86, 0.72 ), vec3( 1.16, 1.06, 0.84 ), smoothstep( 0.3, 0.72, b1.r * 0.6 + b2.g * 0.4 ) ); d *= 0.8 + 0.4 * mix( 0.5, b0.g, u ); d *= 0.86 + 0.28 * mix( 0.5, b0.b, u * 0.8 ); d = mix( d, vec3( 0.46, 0.39, 0.29 ) * ( 0.7 + 0.5 * b0.g ), 0.45 * smoothstep( 0.6, 0.95, b2.g ) );',
       // navpično in pobočja (brez slike): lise, curki po zidovih, drobno zrno
+      kamen: 'float u = 1.0 - smoothstep( 30.0, 130.0, dst ); vec3 w = vMw; vec4 c1 = texture2D( mcN, vec2( ( w.x + w.z ) * 0.045, w.y * 0.011 ) ), c2 = texture2D( mcN, vec2( w.x + w.z * 0.7, w.y + w.z * 0.35 ) * 0.09 ); d *= 0.8 + 0.22 * b1.r + 0.18 * c2.g; d *= 1.0 - 0.26 * u * smoothstep( 0.5, 0.8, c1.g );' +
+        ' float lu = dot( d, vec3( 0.3, 0.59, 0.11 ) ), st = step( abs( vMn.y ), 0.35 ) * u * smoothstep( 0.16, 0.26, lu ) * ( 1.0 - smoothstep( 0.72, 0.82, lu ) ) * ( 1.0 - smoothstep( 0.18, 0.3, max( d.r, max( d.g, d.b ) ) - min( d.r, min( d.g, d.b ) ) ) ); float al = abs( vMn.x ) > abs( vMn.z ) ? w.z : w.x; vec2 q = vec2( al / 0.95, w.y / 0.42 ); q.x += 0.5 * mod( floor( q.y ), 2.0 ) + 0.23 * mcH( vec2( 3.0, q.y ) );' +
+        ' d *= 1.0 + st * 0.26 * ( mcH( q ) - 0.5 ); d *= 1.0 - st * 0.34 * mcJ( q, 0.05 + dst * 0.0012 ); d *= 0.93 + 0.14 * mix( 0.5, c2.b, u );',
+      // pobočje nad predorom: zeleno po rabi tal = grmovje, drugo tlak; portala ostaneta kamnita
+      hrib: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ), gr = smoothstep( 0.0, 0.05, d.g - d.r ), up = smoothstep( 0.3, 0.5, vMn.y ); d *= 0.8 + 0.22 * b1.r + 0.18 * b2.g; float rf = smoothstep( 0.96, 0.99, vMn.y ) * smoothstep( 0.55, 0.66, dot( d, vec3( 0.34 ) ) ); d = mix( d, vec3( 0.56, 0.54, 0.5 ) * ( 0.72 + 0.32 * b1.g + 0.24 * b0.b * u ), rf ); d *= 1.0 - u * 0.24 * ( 1.0 - gr ) * up * mcJ( mat2( 0.82, 0.572, -0.572, 0.82 ) * p / 3.2, 0.012 + dst * 0.0007 );' + GRM.replace('GW', 'up * max( gr, gs * 0.92 )'),
       zid: 'float u = 1.0 - smoothstep( 50.0, 260.0, dst ); vec3 w = vMw; vec4 c1 = texture2D( mcN, vec2( ( w.x + w.z ) * 0.045, w.y * 0.011 ) ), c2 = texture2D( mcN, vec2( w.x + w.z * 0.7, w.y + w.z * 0.35 ) * 0.09 ); d *= 0.8 + 0.22 * b1.r + 0.18 * c2.g; d *= 1.0 - 0.2 * u * smoothstep( 0.5, 0.8, c1.g ); d *= 0.93 + 0.14 * mix( 0.5, c2.b, u );'
     };
     // (kind) po barvi oglišč: madeži in plošče; stik s stavbami; v dežju luže z odsevom neba; ponoči krogi svetlobe pod svetilkami
-    const soil = (m, kind) => { if (!m || m.userData.mcSoil) return m; m.userData.mcSoil = kind; if (kind === 'trava') m.userData.grassLook = true; const prev = m.onBeforeCompile, pk = m.customProgramCacheKey, fl = kind !== 'zid', key = '|mc-' + kind;
+    const soil = (m, kind) => { if (!m || m.userData.mcSoil) return m; m.userData.mcSoil = kind; if (kind === 'trava') m.userData.grassLook = true; const prev = m.onBeforeCompile, pk = m.customProgramCacheKey, fl = kind !== 'zid' && kind !== 'kamen' && kind !== 'hrib', key = '|mc-' + kind;
       m.onBeforeCompile = function (sh, r) { prev.call(m, sh, r); Object.assign(sh.uniforms, mcU);
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D mcN; uniform sampler2D mcS; uniform vec4 mcB; uniform float mcRn; uniform float mcNi; uniform vec3 mcTop; uniform vec3 mcHor; float mcPd = 0.0; vec4 mcK = vec4( 0.0 );\n' + FJ)
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; varying vec3 vMn;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vMn = normal;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; varying vec3 vMn; uniform sampler2D mcN; uniform sampler2D mcS; uniform vec4 mcB; uniform float mcRn; uniform float mcNi; uniform vec3 mcTop; uniform vec3 mcHor; float mcPd = 0.0; vec4 mcK = vec4( 0.0 );\n' + FJ)
           .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 p = vMw.xz; float dst = length( vMw - cameraPosition ); vec3 d = diffuseColor.rgb; vec4 b0 = texture2D( mcN, p * 0.31 ), b1 = texture2D( mcN, p * 0.0137 + 0.37 ), b2 = clamp( ( texture2D( mcN, p.yx * 0.043 ) + texture2D( mcN, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.0291 + 0.19 ) - 1.0 ) * 0.78 + 0.5, 0.0, 1.0 ), b3 = texture2D( mcN, p * 0.0051 );\n' + SOIL[kind] +
             (fl ? '\nvec2 mk = ( p - mcB.xy ) * mcB.zw; mcK = texture2D( mcS, mk ) * step( 0.0, min( min( mk.x, mk.y ), min( 1.0 - mk.x, 1.0 - mk.y ) ) ); d *= 1.0 - 0.62 * mcK.r;' + (kind === 'trava' || kind === 'rob' ? '' : ' mcPd = mcRn * smoothstep( 0.56, 0.7, b2.g * 0.5 + b1.g * 0.5 ); d *= 1.0 - 0.35 * mcPd;') : '') + '\ndiffuseColor.rgb = d; }');
         if (fl) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ vec3 v = normalize( cameraPosition - vMw ); float f = pow( 1.0 - clamp( v.y, 0.0, 1.0 ), 3.0 ); outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.74, 0.45 ) * mcNi * mcK.g * 0.95;' +
@@ -745,7 +752,7 @@
       m.customProgramCacheKey = () => 'mc-bazen'; return m; };
     { const prev = out.dyn.ext; let first = true; out.dyn.ext = (t, car, cam, race) => { if (first) { first = false; if (out.dyn.mcSea) { sea(out.dyn.mcSea); sea(out.dyn.mcShore); out.dyn.water = seaT; } root.traverse((o) => { const m = o.material; if (m && m.isMeshLambertMaterial && m.map === tex.curb) soil(m, 'rob'); }); }
         if (prev) prev(t, car, cam, race); const Rn = typeof Render !== 'undefined' ? Render : null, A = Rn && Rn.atmos; mcU.mcT.value = (t * 0.012) % 1; mcU.mcRn.value = Rn && Rn.raining ? 1 : 0; mcU.mcNi.value = A && A.tod === 'night' ? 1 : 0; }; }
-    if (out.ground) soil(out.ground.material, 'tla');
+    if (out.ground) soil(out.ground.material, 'tla'); soil(out.matV, 'kamen'); soil(tunM[0], 'hrib'); soil(tunM[1], 'zid');
 
     /* ---- mreže ---- */
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
