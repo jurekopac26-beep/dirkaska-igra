@@ -53,13 +53,31 @@
     for (const [x, y, z, r, sy] of [[0.02, 0.74, 0, 0.25, 1.0], [0.13, 0.53, 0.08, 0.22, 0.95], [-0.13, 0.5, -0.07, 0.22, 0.95]]) API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.55, 1.15);
     return b.geometry();
   }
-  LOOK.treeGeo = () => { woodRead(); nT = { spruce: 0, leaf: 0, scrub: 0 }; return [leafGeo()]; };
+  LOOK.treeGeo = () => { woodRead(); nT = { spruce: 0, leaf: 0, scrub: 0, mix: 0 }; return [leafGeo()]; };
+  // scrub mapped by OpenStreetMap (WOOD 4) where the land cover's 16 m cell says grass: shrubs, as on the other mapped scrub (the canopy height map
+  // does not see bushes under ~2 m). Only the plants' class; the ground's colour, the draws and every other plant stay as they were
+  // (none by the race day's things, js/world-medeu-dan.js, x, z, r: the three parked cars after the second hairpin, a spectator, the tow truck past the line)
+  const DAY = [[638.8, 1939.5, 5], [644.4, 1941.7, 5], [649.4, 1943.8, 5], [503.4, 1953.9, 2.5], [1087.7, 2401.6, 6.5]];
+  // mixed wood mapped by OpenStreetMap (WOOD 3: relation 3427782) where the land cover's cell says grass, in the cells within MIX_D of the road:
+  // forest (the user's choice of 24. 12. 2026), its trees as in the other mixed wood (LOOK.tree). None within MIX_B past the barrier line (the
+  // trunk at least that far behind the barrier, a broadleaved crown made narrower until it ends CROWN before the line: nothing of a tree reaches
+  // where a car can get to; the trees are drawn only, they have no part in the collisions), there the grass stays as it was. None on a mapped way
+  // or lane, nor within WAY_T of one (a shrub: its own reach; LOOK.medeuOffWays, js/world-medeu-obcestje.js). Only the plants' class again
+  const MIX_D = 120, MIX_B = 4, CROWN = 1, WAY_T = 1.5, LEAF_R = 0.36, SHRUB_R = 0.67;   // (LEAF_R, SHRUB_R: the unit crowns' reach, of their width)
+  const mixAt = (x, z) => { const L = T.def.lc; return vrDist(L.x0 + (Math.floor((x - L.x0) / L.cell) + 0.5) * L.cell, L.z0 + (Math.floor((z - L.z0) / L.cell) + 0.5) * L.cell) <= MIX_D; };
+  LOOK.vegLC = (x, z, c) => {
+    if (c !== 0) return c; const w = woodAt(x, z); if ((w !== 3 && w !== 4) || DAY.some((d) => Math.hypot(x - d[0], z - d[1]) < d[2])) return c;
+    return w === 4 ? 2 : mixAt(x, z) && vrNear(x, z).dd >= MIX_B ? 1 : c;
+  };
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (inWater(x, z)) return null;   // (nothing grows in the water: WATER)
+    const mix = c === 1 && API.vrLC(x, z) === 0;   // (a plant of the mixed wood on the grass's cells: LOOK.vegLC)
+    if (mix) { const m = sp === 0 ? WAY_T : Math.max(0.5, wid * SHRUB_R); if ((LOOK.medeuOffWays && !LOOK.medeuOffWays(x, z, m)) || (LOOK.medeuOnLane && LOOK.medeuOnLane(x, z, m))) return null; nT.mix++; }
     if (sp !== 0) return [sp, hgt, wid, col];
     const w = woodAt(x, z), n = vrNear(x, z), s = n.i >= 0 ? n.i * T.ds : -1, u = r3 / 0.7, low = s > 600 && s < 800 && n.lat > 0 ? 0.5 : 1;   // (u: the forest's trees have r3 < 0.7)
     if (w === 4) { nT.scrub++; const h = 1.8 + r4 * 2.4; return [own, h, h * (0.95 + r2 * 0.3), [0.8 + r2 * 0.16, 0.86 + u * 0.14, 0.8]]; }
-    if (w === 2 || (w === 3 && u < 0.5)) { nT.leaf++; const h = (4 + 6 * Math.pow(r4, 1.4)) * low; return [own, h, h * (0.85 + r2 * 0.25), [0.88 + r2 * 0.24, 0.92 + r4 * 0.14, 0.84 + u * 0.16]]; }
+    if (w === 2 || (w === 3 && u < 0.5)) { nT.leaf++; const h = (4 + 6 * Math.pow(r4, 1.4)) * low, wd = h * (0.85 + r2 * 0.25);
+      return [own, h, mix && n.i >= 0 ? Math.min(wd, (n.dd - CROWN) / LEAF_R) : wd, [0.88 + r2 * 0.24, 0.92 + r4 * 0.14, 0.84 + u * 0.16]]; }
     nT.spruce++; const h = (6 + 8 * Math.pow(r4, 1.6)) * low; return [0, h, h * (0.3 + r2 * 0.08), col];
   };
 
