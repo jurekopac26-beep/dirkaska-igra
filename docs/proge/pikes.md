@@ -276,7 +276,7 @@ Os, višina in širina ceste, fizika vožnje, narisane ograje in vsi podrtljivi 
 - **Skale** blizu ceste so lomljene, s ploskvami različnih tonov. Od okoli 5370 m do vrha nekatere stojijo drugje kot prej, ker se umaknejo gledalcem.
 - **Rob asfalta** prehaja v tla brez ostrega rjavega traku. Luž in ledu, ki so bili videti kot nalepke (4820–5500 m), ni več.
 - **Pešpot** pri 4200 in 4500 m je iz snovi tal, z mehkim robom in drobnim kamenjem.
-- **Gledalci na vrhu** stojijo v manjših skupinah ob zadnjih okoli 100 m. Na vsej progi jih je 663 (po 1. krogu 642), na makadamu 428 (enako).
+- **Gledalci na vrhu** stojijo v manjših skupinah ob zadnjih okoli 100 m. Po tem krogu jih je bilo 663 (po 1. krogu 642), na makadamu 428; sedanje število je v tretjem krogu spodaj.
 - **Tabla »PIKES PEAK SUMMIT« za ciljem** (obe cesti): plošča je obrnjena stran od sonca, zato črk ni bilo mogoče brati; zdaj je svetlejša in črke so večje. Na makadamu sta stranišči stali pred njo, zdaj stojita za njo. Slika (prej, potem; zgoraj makadam, spodaj asfalt): [vrh](../slike/pikes-demo-2-2412/tabla-vrh-prej-potem.webp).
 - **Noč**: na stavbi na vrhu sveti samo steklo, stolp ima okna z okvirji.
 - **Stranski cesti** pri 310 m in levo za ciljem: gladek rob parkirišča, siv asfalt kot na glavni cesti (prej moder), avti stojijo na asfaltu, na ustju ne raste trava. Na nagnjenem parkirišču za ciljem avta ni več. Slika (prej, potem): [za ciljem](../slike/pikes-demo-2-2412/stranska-cesta-za-ciljem-prej-potem.webp).
@@ -293,7 +293,7 @@ Slike (prej = 1. krog pri 5b883a01e, potem): suho [150 m](../slike/pikes-demo-2-
 
 Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, širina, višine, oprijem in rob trka so enaki. Cela proga je pregledana od zadaj na 100 m v suhem, izbrana mesta tudi v dežju in ponoči.
 
-- **Gledalci** stojijo v skupinah po nekaj ljudi s praznim prostorom vmes, ne več v strnjenih vrstah. Vseh ljudi ob progi je bilo 2341, zdaj jih je 846 (obe štetji v igri po isti metodi, z osebjem vred; ni primerljivo s 662 zgoraj). Tabori, redarji in osebje ostanejo. Razporeditev je ocena, ne meritev.
+- **Gledalci** stojijo v skupinah po nekaj ljudi s praznim prostorom vmes, ne več v strnjenih vrstah. Gledalcev ob cesti je zdaj 269 na asfaltu in 428 na makadamu (izmerjeno v igri 25. 12. 2026, `crowdN`, kot ju izpiše `world.test.mjs`); po 2. krogu jih je bilo na asfaltu 663. Tabori, redarji in osebje ostanejo. Razporeditev je ocena, ne meritev.
 - **Makadamske stranske ceste in odstavališča** (300–360, 540, 1040–1060, 1520–1560, 1980–2040, 2940–2960, 3100–3120, 3980–4020 m; lega iz OSM) imajo zrnat pesek in mehak rob. Prej so bile gladke ploskve z ostrim robom.
 - **Ribnik** pri 240 m: obala je zdaj v tleh namesto gladke ploskve z ostrim robom, bele lise na vodi so le še blagi odsevi.
 - **Oblak** med 4140 in 4440 m ne leži več čez cesto.
