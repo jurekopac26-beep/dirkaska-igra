@@ -16,6 +16,17 @@ Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highwa
 - **Brez padca čez rob** (22. 12. 2026): prejšnji `drops` (66–1060 m) se s terenom ni ujemal, avto je padel skozi vidna tla. Narisani teren pravega prepada ob robu nima nikjer, zato ga ni več v podatkih; rob drži avto kot drugod (padec čez rob ima samo Killar). `tests/browser/world.test.mjs` primerja `drops` vsake nezamrznjene proge z narisanim terenom.
 - **Približki**: naklon ceste je zglajen in omejen, zato je od modela ponekod še do ~23 m više (v cilju) ali ~25 m niže (pri ~480 m, tam je levi breg strmejši kot v modelu); širina reke Loloipa (12 m) ni v OSM, ocena; skale, grmovje, drevesa in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah. Table generične, brez imen podjetij.
 
+## Relief čez cesto (24. 12. 2026)
+
+Želja uporabnika: vse makadamske ceste nagubane kot Killar. `js/makadam-relief.js`, `def.cross` v `js/tracks/tapini.js` (moč `K: 1.0`, seme 4701, `minR: 30`, `esses: true`, ker je cesta ozka in skoraj vsa v ovinkih); slika `docs/slike/makadam-relief-2412-tapini.webp` (prej/potem, suho, dež, noč). **Vožnja se spremeni prek podatkov proge**, koda fizike je nedotaknjena.
+
+- Na cesti je 24 kolotekov, kotanj, grebenov in prečnih žlebov: od −0,23 do +0,08 m, prečni nagib v srednjih 60 % širine do 15 % (meja kot na Killarju), več kot 5 cm odmika na 47 % dolžine. Širine oblik so pomanjšane s širino ceste (4 m proti 9 m na Killarju). Prečni nagib (do 2,3 %) se vrti okoli sredine ceste; ob ovinkih s polmerom pod 30 m je cesta prečno ravna. Vzdolžne grbine (`def.bumps`) ostanejo.
+- Relief se umakne (0 mm) na štartu, cilju in kontrolnih točkah; v ovinkih s polmerom pod 30 m ni prečnih žlebov in kotanj.
+- Risanje: ista površina kot pod kolesi, merjeno tudi med oglišči in do roba ceste (odmik največ 1,7 cm); normale ceste sledijo površini, zato relief vidita sonce in žarometi. Na telefonu 139 klicev risanja in 564 tisoč oglišč (na najbolj polnem mestu 159 in 651 tisoč; meja 300 klicev in 900 tisoč oglišč).
+- Vožnja (`node tools/makadam-relief.mjs tapini`, 80 avtov, suho in dež): vseh 160 voženj na cilj brez reševanja (prej enako), povprečni čas 38,5 s (prej 38,6 s), največ 0,2 m čez rob (prej 0,3 m), padcev 0.
+- Rekordi: nov ključ `recId: 'tapini3'`. Medalje nespremenjene (časi so se spremenili za manj kot pol sekunde).
+- **Predpostavka brez vira:** moč reliefa; številk o globini kolotekov viri ne dajejo.
+
 ## Raziskava kraja (dodelava, 28. 11. 2026)
 
 - **Lega**: Tapini Highway (OSM: secondary, surface dirt), območje Goilala, provinca Central, južna stran gorovja Owen Stanley; začetek proge -8,4247, 146,9576, vožnja proti severu (Tapini). Cesta je dolga ~118 km od Hiritano Highway pri Arapokini do Tapinija in propada (javni opisi).

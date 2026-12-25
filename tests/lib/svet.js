@@ -30,7 +30,7 @@ function buildWorld(C, id, opts) {
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
   for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
-  run(`js/world-${id}.js`);
+  if (fs.existsSync(path.join(ROOT, `js/world-${id}.js`))) run(`js/world-${id}.js`);   // (a world whose file is not named after the track, js/world-ouni.js, ran in the loop above)
   const T = new C.Track(C.TRACKS.find(t => t.id === id)), scene = new THREE.Scene();
   const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
   const out = ctx.World.build(scene, T, tex, opts || { density: 1, tier: 2 });

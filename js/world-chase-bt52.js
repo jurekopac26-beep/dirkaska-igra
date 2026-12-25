@@ -116,14 +116,11 @@
     const skipLC = (c) => c === 3 || c === 4 || c === 5;
     const wood = (c) => c === 1 || c === 2;
     const st = { nasip: 0, prah: 0 };
-    // the grader's windrow along both edges (a low ridge of loose gravel), the grass beside it under the road's pink dust
+    // beside the grader's windrow: the grass under the road's pink dust
     verge(root, matV, gT, near, ex, 52201, 1.6, 0.05, (soft, R, i, sd, e0, e1, own) => {
       const c = lc ? lc(...at(i, sd, e0 + 2, 0)) : 0; if (c === 3 || c === 5) return;
       const lip = (x, z) => Math.max(gT(x, z) + 0.05, T.hy[i] - 0.02);   // (the verge's inner edge as the builder lays it: js/world-pikes.js, vp)
-      const o0 = e0 + 0.25 + R() * 0.35;   // (the windrow: overlapping low heaps along the edge, so it reads as one ridge, not beads)
-      for (let q = 0; q < 3; q++) if (R() < 0.85) { const o = o0 + (R() - 0.5) * 0.3, [x, z] = at(i, sd, o, (q - 1) * 0.55 + (R() - 0.5) * 0.3), u = R();
-        const Pp = u < 0.75 ? P(R, PG.gravel[0], PG.gravel[1], 0.42, 0.22) : P(R, PG.stone[0], PG.stone[1], 0.3, 0.2);
-        if (own(x, z)) { soil(soft, lip, x, z, Pp.r, Pp.col, R, 0.04 + R() * 0.04); st.nasip++; } }
+      // (the windrow itself is the road builder's now, one continuous low ridge in the road's gravel: js/world-pikes.js, wrH; the separate flat heaps read as stickers)
       if (R() < 0.18 && e1 - e0 > 1.4) { const o = e0 + 0.9 + R() * Math.min(2.5, e1 - e0 - 0.9), [x, z] = at(i, sd, o, (R() - 0.5) * 1.6);
         if (own(x, z)) { const h = R(); tuft(soft.get(x, z), x, lip(x, z), z, 0.2 + h * 0.14, 0.22 + h * 0.2, T_(R, PG.dust[0], PG.tuft[1]), R, 5); st.prah++; } }
     });

@@ -28,7 +28,7 @@ function hillTests({ C, T, def, opts, check, seeded, DT }, want) {
       if (tS < 0 && (!H.on[si][P.q.i] || !H.on[si][(P.q.i + 3) % T.N])) { end = t; break; }   // (along the road to the hill's end: the barrier as elsewhere)
       if (tS < 0 && P.q.d * side < -1) { away = t; break; }   // (a long hill along a bend: the road turned away from it and the car, not steered, rolls on over to the other side: that side's rail is no part of this hill)
       T.query(P.px, P.pz, P.q.i, q0);   // (where the step read the ground: beside a steep hairpin the road's nearest point runs up to 1.6 m on in a step, 17 cm of height)
-      const q = P.q, ry = T.elevAt(q0.s, {}).y, ch = Math.cos(P.h), sh = Math.sin(P.h); lift = Math.max(lift, P.y - ry); under = Math.min(under, P.y - ry);
+      const q = P.q, ry = T.elevAt(q0.s, {}).y + (T.relief ? T.bankAt(q0.s, q0.d, {}).dy : 0), ch = Math.cos(P.h), sh = Math.sin(P.h); lift = Math.max(lift, P.y - ry); under = Math.min(under, P.y - ry);
       let deep = -9; for (const [cx, cz] of P.corners) { const qq = T.query(P.x + cx * ch - cz * sh, P.z + cx * sh + cz * ch, q.i, q2); if (Math.sign(qq.d) !== side) continue;
         const o = Math.abs(qq.d) - (side > 0 ? qq.br : qq.bl), l = limAt(si, qq); deep = Math.max(deep, o); lim = Math.max(lim, l); if (o > 0) over = Math.max(over, o - l); }
       past = Math.max(past, deep); if (deep > 0) inHill = true;
@@ -48,7 +48,7 @@ function hillTests({ C, T, def, opts, check, seeded, DT }, want) {
   check(`hill: driven into each of ${A.length} (two places, 10/20/30 m/s, 10/30/60°) a car goes past the barrier line, never past the soft limit`,
     deepOnes.every(p => p > 0.1) && all.every(x => x.over < 0.1), `the most past the line, hill by hill: ${deepOnes.map(x => f(x, 2)).join(' ')} m; the most over the limit ${f(worst('over').over, 3)} m (${say(worst('over'))})`);
   check('hill: no wall there (no knock, no damage) and never rolled over', all.every(x => x.wall === 0 && x.dmg === 0 && !x.roll), `wall ${f(worst('wall').wall)} m/s (${say(worst('wall'))}), damage ${f(worst('dmg').dmg)}`);
-  // (under: against the road's axis; on the plain road, without a hill, a car at 30 m/s is up to 4 cm lower there, by the verge up to 7 cm)
+  // (under: against the road's axis, on a gravel road with its own relief across (def.cross) against the relief's surface under the car, which the step reads too; on the plain road, without a hill, a car at 30 m/s is up to 4 cm lower there, by the verge up to 7 cm)
   check('hill: never under the ground, never thrown off it (at most 2 m above the road, the hill\'s cap), never lost', all.every(x => x.under > -0.1 && x.lift <= 2.05 && !x.lost),
     `the lowest ${f(all.reduce((a, x) => Math.min(a, x.under), 0), 2)} m, the highest ${f(worst('lift').lift, 2)} m (${say(worst('lift'))})`);
   const cap = (x) => x.deg === 60 ? x.v + 2 : 20;   // (a steep bank: head on it stops the car within its soft limit, about 1 g per m/s over 0.1 s; along it far less)

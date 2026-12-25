@@ -2608,7 +2608,19 @@ const Render = (function () {
       'vec3 cgN = normalize(normal), cgV = normalize(vViewPosition);', 'float cgFr = pow(1.0 - clamp(dot(cgN, cgV), 0.0, 1.0), 5.0);',
       '#ifdef USE_ENVMAP', 'float cgR = min(1.0, reflectivity + cgG * 0.2 + cgFr * mix(0.3, 0.5, cgG)) * (1.0 - cgD * 0.8);', '#endif',
       e.includes('cgR') && e.includes('uCgEnv') ? e : c].join('\n'); })();
-  const CG_ROLL = '{ float cgY = dot(outgoingLight, vec3(0.299, 0.587, 0.114)); if (uCgSh > 0.0 && cgY > 0.75) outgoingLight *= (0.75 + uCgSh * (1.0 - exp((0.75 - cgY) / uCgSh))) / cgY; }';   // (its slope 1 at the knee)
+  /* ...and before that roll-off the white that the sun and the sky lay over the paint is itself held back (CG_WHITE). A car's roof, bonnet
+     and boot are flat: where the camera behind the car mirrors the sun in them, the glint (up to 3 times the sun's colour) and the
+     material's own highlight covered the whole panel, and a roll-off that scales every channel alike could only turn that white into a
+     dimmer white: a blue or a red car's roof came out cream. So what is not the paint's own lit colour (the highlight, the sky in the
+     clear coat, the glint: outgoingLight less the diffuse light and the glow) is left as it is up to half of a cap and from there grows
+     ever slower towards the cap (CG_WP on the paint, CG_WG on the glass, which may flash): the panel is lighter in the sun, in its own
+     hue. In a race only (uCgSh), on the Phong paints (every car's) */
+  const CG_WP = 0.3, CG_WG = 0.9;
+  const CG_WHITE = ['#ifdef PHONG', 'if (uCgSh > 0.0) {', '#ifdef USE_ENVMAP', '  float cgK = 1.0 - clamp(specularStrength * cgR, 0.0, 1.0);', '#else', '  float cgK = 1.0;', '#endif',
+    '  vec3 cgB = min(outgoingLight, (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance) * cgK), cgW = outgoingLight - cgB;',
+    '  float cgM = max(cgW.r, max(cgW.g, cgW.b)), cgC = mix(' + CG_WP.toFixed(3) + ', ' + CG_WG.toFixed(3) + ', cgG), cgKn = cgC * 0.5;',
+    '  if (cgM > cgKn) outgoingLight = cgB + cgW * ((cgKn + (cgC - cgKn) * (1.0 - exp((cgKn - cgM) / (cgC - cgKn)))) / cgM); }', '#endif'].join('\n');
+  const CG_ROLL = CG_WHITE + '\n{ float cgY = dot(outgoingLight, vec3(0.299, 0.587, 0.114)); if (uCgSh > 0.0 && cgY > 0.75) outgoingLight *= (0.75 + uCgSh * (1.0 - exp((0.75 - cgY) / uCgSh))) / cgY; }';   // (its slope 1 at the knee)
   const CG_GLINT = ['{ vec3 cgL = normalize((viewMatrix * vec4(uCgSun, 0.0)).xyz), cgH = normalize(cgL + cgV);',
     '  float cgNl = max(dot(cgN, cgL), 0.0), cgNh = max(dot(cgN, cgH), 0.0);',
     '  float cg = (pow(cgNh, mix(40.0, 140.0, cgG)) * mix(2.6, 4.0, cgG) + pow(cgNh, 8.0) * 0.4) * smoothstep(0.0, 0.25, cgNl) + cgFr * 0.6 * cgNl;',
