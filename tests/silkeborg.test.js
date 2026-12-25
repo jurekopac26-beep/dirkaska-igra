@@ -99,6 +99,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     L[0] > 1200 && ends >= 8 && L[1] > 1000 && L[2] > 2000 && far(sk.poti.map(q => q[2])) < 63 && far(sk.fence) < 63 && !hit.length && sk.vrata.length === 1 && def.stranske.length > 0 && near(gx, gz).off < 40,
     `asphalt ${Math.round(L[0])} m (${ends} pieces join), dirt ${Math.round(L[1])} m, fences ${Math.round(L[2])} m, through buildings or mounds: ${hit.length}`);
 }
+const pts2 = (p) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push([p[k], p[k + 1]]); return o; };
+// 5c. the surroundings (OSM too): the four car parks clear of the road, the mast 160 m off, the row of trees, the mown lawns, the three buildings added
+{
+  const sk = def.sk, area = (p) => { let a = 0; for (let k = 0; k < p.length; k += 2) { const j = (k + 2) % p.length; a += p[k] * p[j + 1] - p[j] * p[k + 1]; } return Math.abs(a) / 2; };
+  const A = sk.park.reduce((a, p) => a + area(p), 0), off = Math.min(...sk.park.flatMap(p => pts2(p).map(([x, z]) => near(x, z).off))), m = near(...sk.jambor.flat());
+  check('the surroundings: 4 car parks of 2.5-2.8 ha together, none on the road; the lattice mast 150-170 m off; a row of trees, over 20 mown lawns, 3 buildings more',
+    sk.park.length === 4 && A > 25000 && A < 28000 && off > 14 && m.off > 150 && m.off < 170 && sk.drevored.length === 1 && sk.trava.length > 20 && sk.hise.length === 18,
+    `${Math.round(A)} m2, ${off.toFixed(0)} m from the road's middle, mast ${m.off.toFixed(0)} m off at ${Math.round(m.d)} m, ${sk.trava.length} lawns`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
