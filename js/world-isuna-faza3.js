@@ -301,11 +301,13 @@
     cell(CELL.t1); above(84, 12, 9, 0.4);
     cell(CELL.g0); tuft(C2, 150, 225, 34, 0.85); for (let q = 0; q < 14; q++) { const l = (R() - 0.5) * 2; stem(C2 + l * 16, 0, Math.PI / 2 - l * 0.3, 190 + R() * 50, 1.6, 1.2, -l * 0.0016, STRAW[2], 0.7, 1, (x, y, a, t) => { if (t > 0.82) leaf(x, y, a + (R() - 0.5) * 0.9, 6, 1.3, STRAW[R() * 3 | 0], 1); }); }
     cell(CELL.g1); for (let q = 0; q < 9; q++) tuft(20 + q * 27 + (R() - 0.5) * 16, 34, 52 + R() * 44, 13, 0.8);
-    cell(CELL.pb); { const PINE = [[0.33, 0.41, 0.31], [0.39, 0.47, 0.35], [0.27, 0.34, 0.27], [0.46, 0.53, 0.42]], TW = [0.42, 0.34, 0.27];   // a blue pine's bough from above, the trunk at the left edge: twigs with long needles in brushes, light between them
-      const brush = (x, y, a, n, len, k) => { for (let q = 0; q < n; q++) { const d = (R() - 0.5) * 2.1; stem(x, y, a + d, len * (0.6 + R() * 0.5) * (1 - 0.25 * Math.abs(d)), 1.6, 0.8, d * 0.012, PINE[R() * 4 | 0], k * 0.76, k * (1 + R() * 0.25)); } };
-      const twig = (x, a, len, k) => { let l = len * 0.24; stem(x, C2 + Math.sin(x * 0.03) * 5, a, len, 2.6, 1.2, a > 0 ? -0.0045 : 0.0045, TW, k * 0.7, k, (x2, y2, a2, t, d) => { if (d < l) return; l = d + 9; brush(x2, y2, a2, t > 0.86 ? 13 : 5, 19 + 5 * t, k * (0.68 + 0.4 * t)); }); };
-      for (let q = 0; q < 2; q++) for (let d = 26 + q * 9; d < 232; d += 25) for (const s of [-1, 1]) twig(d + R() * 12, s * (1.15 + R() * 0.25 - d * 0.0018), 112 * Math.min(1, 0.5 + d / 150) * Math.min(1, (270 - d) / 125) * (0.62 + R() * 0.42), (q ? 1 : 0.6) * (0.86 + R() * 0.24));
-      stem(3, C2, 0, 228, 5, 1.8, 0, TW, 0.75, 1); for (let d = 90; d < 240; d += 14) brush(d, C2, 0, 5, 20, 1); brush(230, C2, 0, 18, 22, 1.1); }
+    cell(CELL.pb); { const PINE = [[0.37, 0.45, 0.35], [0.42, 0.5, 0.4], [0.32, 0.4, 0.31], [0.48, 0.55, 0.46]], TW = [0.42, 0.34, 0.27];   // a blue pine's bough from above, the trunk at the left edge, inside the kite pineGeo cuts out: twigs that end in tufts of long needles, light between them
+      const wide = (d) => d < 176 ? 9 + 108 * Math.pow(d / 176, 0.85) : 117 * Math.pow(Math.max(0, (252 - d) / 76), 0.8), kin = (x, y, a, l) => { while (l > 8 && Math.abs(y - C2 + Math.sin(a) * l) > wide(x + Math.cos(a) * l) - 7) l -= 3; return l; };
+      const spray = (x, y, a, n, len, k) => { for (let q = 0; q < n; q++) { const d = (q / (n - 1) - 0.5) * 4.7 + (R() - 0.5) * 0.45, b = a + d; stem(x, y, b, kin(x, y, b, len * (0.7 + R() * 0.45) * (1 - 0.12 * Math.abs(d)) + 4), 1.9, 0.8, d * 0.01, PINE[R() * 4 | 0], k * 0.56, k * (1.02 + R() * 0.26)); } };
+      const at = [[238, C2]]; for (let q = 0; q < 900; q++) { const x = 34 + R() * 204, y = C2 + (R() - 0.5) * 220; if (Math.abs(y - C2) < wide(x) - 15 && at.every(p => Math.hypot(p[0] - x, p[1] - y) > 24)) at.push([x, y]); }
+      stem(2, C2, 0, 232, 4.6, 1.8, 0, TW, 0.6, 0.9); at.sort((p, q) => p[0] + Math.abs(p[1] - C2) * 0.5 - q[0] - Math.abs(q[1] - C2) * 0.5);
+      for (const [x, y] of at) { const x0 = Math.max(3, x - 12 - Math.abs(y - C2) * 0.62), a = Math.atan2(y - C2, x - x0); stem(x0, C2, a, Math.hypot(x - x0, y - C2), 2.3, 1.3, 0, TW, 0.5, 0.8); }
+      for (const [x, y] of at) spray(x, y, Math.atan2(y - C2, 12 + Math.abs(y - C2) * 0.62), 21, 21, (0.68 + 0.32 * Math.min(1, x / 170)) * (0.84 + R() * 0.32)); }
     const nz = (x, y, c, q) => { const u = x / c, v = y / c, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a = hash(i + q, j), b = hash(i + q, j + 1); return a + (hash(i + 1 + q, j) - a) * su + (b + (hash(i + 1 + q, j + 1) - b) * su - a - (hash(i + 1 + q, j) - a) * su) * sv; };
     cell(CELL.st); for (let y = 0; y < AC; y++) for (let x = 0; x < AC; x++) {   // stone: bands, grain, a few pits
       const a = nz(x, y, 46, 7), b = nz(x, y, 13, 97), c = nz(x, y, 3.4, 197), v = 0.72 + (a - 0.5) * 0.22 + (b - 0.5) * 0.2 + (c - 0.5) * 0.24 + Math.sin(y * 0.22 + a * 9 + x * 0.03) * 0.035 - (c < 0.12 ? 0.14 : 0), q = ((Y + y) * AW + X + x) * 4;
@@ -433,25 +435,27 @@
     ctx.root.add(grp);
   }
 
-  // ---- the blue pine in the place of the builder's trees: boughs in whorls, each a low roof of two cut-outs. 'fir': a young one, a broad cone with boughs low
-  // down; 'pine': an old one with a bare foot and a rounder, open crown. (It departs from the "soft balls" of docs/realizem.md: the user's order of 25. 12. 2026.) ----
+  // ---- the blue pine in the place of the builder's trees: boughs in many whorls, each bough a low roof of two cut-out triangles. 'fir': a young one, a broad cone
+  // with boughs low down; 'pine': an old one with a bare foot and a rounder, open crown. (It departs from the "soft balls" of docs/realizem.md: the user's order of 25. 12. 2026.) ----
   const size = (g) => { const p = g.attributes.position.array; let r = 0, y = 0, lo = 1e9; for (let i = 0; i < p.length; i += 3) { r = Math.max(r, Math.hypot(p[i], p[i + 2])); y = Math.max(y, p[i + 1]); lo = Math.min(lo, p[i + 1]); } return [r, y, lo]; };
   const REACH = { fir: 0.215, pine: 0.27 }, WIDE = { fir: 0.47, pine: 0.875 };   // the crown's reach for a height of 1; the builder's mean width for it (js/world-gore.js, widOf)
   function pineGeo(kind, top, light) {   // top: the height of the tree it replaces (the instance scales it); light: far off on the lowest tier
     const old = kind === 'pine', R = rng(old ? 881 : 557), B = { p: [], n: [], c: [], u: [], i: [] }, q = WIDE[kind], wide = REACH[kind];
-    const low = old ? 0.3 : 0.1, tall = top * 0.98, cnt = light ? (old ? [4, 5, 4, 3] : [5, 5, 4, 3]) : old ? [4, 6, 6, 5, 5, 4] : [5, 6, 5, 5, 5, 4, 4, 3];
-    const vert = (x, y, z, n, k, c, u, v, t) => { const l = Math.hypot(n[0], n[1], n[2]) || 1; B.p.push(x, y, z); B.n.push(n[0] / l, n[1] / l, n[2] / l); B.c.push(t[0] * k, t[1] * k, t[2] * k); B.u.push((c[0] + 0.014 + 0.972 * u) / 4, (c[1] + 0.014 + 0.972 * v) / 2); };
-    const bark = [0.56, 0.47, 0.39], r1 = 0.017 / q, SD = light ? 3 : 5;
-    for (let k = 0; k <= SD; k++) { const a = k * TAU / SD, x = Math.cos(a), z = Math.sin(a); vert(x * r1, -0.02, z * r1, [x, 0.25, z], 0.8, CELL.st, k / SD, 0, bark); vert(x * r1 * 0.25, tall * 0.9, z * r1 * 0.25, [x, 0.25, z], 1, CELL.st, k / SD, 1, bark); }
+    const low = old ? 0.27 : 0.07, tall = top * 0.98, cnt = light ? (old ? [5, 6, 6, 5, 4] : [5, 6, 5, 5, 5, 4, 3]) : old ? [5, 6, 7, 8, 7, 7, 6, 6, 5, 4] : [5, 6, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 4], W = cnt.length, gap = tall * (1 - low) / W;
+    const vert = (x, y, z, n, k, c, u, v, t) => { const l = Math.hypot(n[0], n[1], n[2]) || 1; B.p.push(x / q, Math.min(tall, y), z / q); B.n.push(n[0] / l, n[1] / l, n[2] / l); B.c.push(t[0] * k, t[1] * k, t[2] * k); B.u.push((c[0] + 0.014 + 0.972 * u) / 4, (c[1] + 0.014 + 0.972 * v) / 2); };
+    const bark = [0.56, 0.47, 0.39], r1 = 0.015, SD = light ? 3 : 5;
+    for (let k = 0; k <= SD; k++) { const a = k * TAU / SD, x = Math.cos(a), z = Math.sin(a); vert(x * r1, -0.02, z * r1, [x, 0.25, z], 0.8, CELL.st, k / SD, 0, bark); vert(x * r1 * 0.14, tall * 0.94, z * r1 * 0.14, [x, 0.25, z], 0.9, CELL.st, k / SD, 1, bark); }
     for (let k = 0; k < SD; k++) { const v = k * 2; B.i.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); }
-    const bough = (y, a, len, e, k0, k1, hw, dr) => { const q0 = B.p.length / 3, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e), v = 0.88 + R() * 0.24, t = [v * (0.98 + R() * 0.08), v, v * (0.92 + R() * 0.1)], fl = R() < 0.5 ? 1 : -1;
-      for (const [u, k] of [[0, k0], [1, k1]]) for (const s of [-1, 0, 1]) { const l = len * u, m = u ? 1 : 0.62, w = s * hw * m, h = s ? hw * dr * m : 0;
-        vert((ca * l * ce - sa * w) / q, Math.min(tall, y + l * se - h), (sa * l * ce + ca * w) / q, [ca * 0.45 - sa * s * 0.5, 0.85, sa * 0.45 + ca * s * 0.5], k * (s ? 0.94 : 1), CELL.pb, u, 0.5 + fl * s * 0.5 * m, t); }
-      B.i.push(q0, q0 + 3, q0 + 1, q0 + 1, q0 + 3, q0 + 4, q0 + 1, q0 + 4, q0 + 2, q0 + 2, q0 + 4, q0 + 5); };
-    let turn = R() * TAU; cnt.forEach((n, w) => { const f = (w + 0.1) / cnt.length, y = tall * (low + (0.96 - low) * f), g = (old ? Math.sqrt(Math.max(0.05, 1 - Math.pow(Math.max(0, f - 0.3) / 0.74, 2))) : 0.1 + 0.9 * Math.pow(1 - f, 0.74)) * (w ? 1 : 0.86); turn += 0.7 + R() * 0.5;
-      for (let k = 0; k < n; k++) { const l = Math.max(0.045, wide * g * (old ? 0.66 + R() * 0.34 : 0.78 + R() * 0.22)); bough(y + (R() - 0.5) * (old ? 0.045 : 0.025), turn + (k + (R() - 0.5) * 0.4) * TAU / n, l, -0.2 + (old ? 0.72 : 0.95) * f + (R() - 0.5) * 0.16, 0.44 + 0.2 * f, 0.94 + 0.2 * f, l * ((light ? 0.56 : 0.46) + (old ? 0 : 0.34 * f)), 0.42); } });
-    for (let k = 0; k < 2; k++) bough(tall * (old ? 0.88 : 0.62), turn + k * 1.57, tall * (old ? 0.12 : 0.39), 1.5, 0.6, 1.1, old ? 0.02 : 0.032, 0);
-    const G = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['color', B.c, 3], ['uv', B.u, 2]]) G.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); G.setIndex(B.i); return G;   // ~490 indices (the balls: ~570)
+    // a bough from the trunk at height y along a: its ridge rises by e, the two sides hang by dr of its half width; darker in the crown's shade by the trunk
+    const bough = (y, a, len, e, hw, dr, k0, k1) => { const q0 = B.p.length / 3, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e), v = 0.86 + R() * 0.28, t = [v * (0.97 + R() * 0.09), v, v * (0.93 + R() * 0.12)], fl = R() < 0.5 ? 1 : -1;
+      for (const [u, s, k] of [[0, 0, k0], [0.69, -1, 0.9 * k1], [0.69, 1, 0.9 * k1], [1, 0, k1]]) { const l = len * u, w = s * hw * (0.86 + R() * 0.28);
+        vert(ca * l * ce - sa * w, y + l * se - (s ? hw * dr * (0.7 + R() * 0.6) : 0), sa * l * ce + ca * w, [ca * 0.5 - sa * s * 0.55, 0.8, sa * 0.5 + ca * s * 0.55], k, CELL.pb, u, 0.5 + fl * s * 0.5, t); }
+      B.i.push(q0, q0 + 1, q0 + 3, q0, q0 + 3, q0 + 2); };
+    let turn = R() * TAU; cnt.forEach((n, w) => { const f = (w + 0.15) / W, y = tall * low + gap * (w + 0.15), g = (old ? Math.sqrt(Math.max(0.05, 1 - Math.pow(Math.max(0, f - 0.3) / 0.74, 2))) : 0.15 + 0.85 * Math.pow(1 - f, 0.66)) * (w ? 1 : 0.8); turn += 0.5 + R() * 0.6;
+      for (let k = 0; k < n; k++) { const l = Math.max(0.05, wide * g * (old ? 0.62 + R() * 0.38 : 0.74 + R() * 0.26));
+        bough(y + (R() - 0.5) * gap * 0.9, turn + (k + (R() - 0.5) * 0.45) * TAU / n, l, -0.16 + (old ? 0.7 : 0.95) * f * f + (R() - 0.5) * 0.22, l * Math.min(0.95, Math.tan(Math.PI / n) * 0.92), 0.36, 0.4 + 0.3 * f, 0.9 + 0.2 * f); } });
+    for (let k = 0; k < 3; k++) bough(tall * 0.93, turn + k * TAU / 3, tall * 0.07, 1.15, tall * 0.024, 0, 0.7, 1.1);
+    const G = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['color', B.c, 3], ['uv', B.u, 2]]) G.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); G.setIndex(B.i); return G;   // ~500 indices (the balls: ~570)
   }
   function pines(ctx, st, tier, tex) {
     const key = (g) => size(g).map((v) => v.toFixed(3)).join(), ref = new Map(), got = new Map(), L = [], all = [], { vrNear } = API, M = new THREE.Vector3();
