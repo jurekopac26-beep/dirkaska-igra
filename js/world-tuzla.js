@@ -161,7 +161,7 @@
       for (let j = 0; j < n; j++) { const t = -L / 2 + L * (j + 0.5) / n; exclPush(x + Math.cos(rot) * t, z + Math.sin(rot) * t, Math.hypot(L / n, W) / 2 + (lot ? 11 : 2)); }
       CR.avoid(x, z, R + 1);
     }
-    for (const P of [...TZ_PARK, ...TZ_PADS]) {   // the car parks' and the helipads' surfaces (tzPark): no trees and none of the builder's lots on them (circles on a 10 m grid)
+    for (const P of TZ_PARK) {   // the car parks' surfaces (tzPark): no trees and none of the builder's lots on them (circles on a 10 m grid)
       const X = P.map(p => p[0]), Z = P.map(p => p[1]);
       for (let x = Math.min(...X) + 5; x < Math.max(...X); x += 10) for (let z = Math.min(...Z) + 5; z < Math.max(...Z); z += 10) if (tzIn(P, x, z)) exclPush(x, z, 7.5);
     }
@@ -563,12 +563,6 @@
     [[257.3, -23], [267.1, 23.8], [300.2, 6], [333.6, -11.8], [316.9, -37.7], [282.8, -28.8]],
     [[157.4, -73], [140.9, -61.2], [121.6, -56.1], [107.5, -132], [116.9, -136.6], [120.3, -136.1], [123.7, -136.6], [126.8, -138.2], [129.1, -140.5], [130.8, -143.7],
       [131.4, -147.1], [130.8, -150.6], [142, -153]]];
-  // the heliport on the right at ~900 m (OSM aeroway=helipad, surface=concrete: w1545229367, w1545229368, w1545229369; 48-107 m from the
-  // track's middle, corners [x, z]), pale concrete; no markings: OSM has none. The two pads by the pits (80 m left of Turn 1) are out of the camera's sight
-  const TZ_PADS = [
-    [[637.8, -244.5], [649.4, -251], [652.7, -262.9], [645.3, -273.8], [633.7, -277.1], [622.9, -270.9], [619.6, -259], [625.8, -248.2]],
-    [[674.7, -265.9], [686.2, -272], [689.4, -283.7], [683, -295.2], [669.9, -298.1], [660.5, -292.7], [656.6, -280.6], [663, -268.6]],
-    [[653.2, -303.1], [664.5, -309], [667.8, -320.7], [661.3, -332.3], [648.8, -335.4], [637.9, -329.3], [635.7, -316.2], [642.2, -305.3]]];
   const TZ_CARS = [334.6, -231.5, 142, 336.2, -229.4, 142, 339.5, -225.1, 142, 341.2, -223.0, 142, 448.8, -159.6, -37, 450.5, -157.4, -37, 452.1, -155.3, -37,
     453.7, -153.1, -37, 455.3, -150.9, -37, 344.3, -193.2, 143, 345.9, -191.0, 143, 349.2, -186.7, 143, 350.8, -184.6, 143, 330.0, -152.9, 143, 328.4, -155.1, 143,
     326.7, -157.2, 143, 325.1, -159.4, 143, 323.5, -161.5, 143, 511.8, -194.5, -38, 510.2, -196.7, -38, 506.9, -201.0, -38, 505.2, -203.1, -38, 488.8, -262.5, 142,
@@ -605,10 +599,9 @@
     return out;
   }
   function tzPark({ root, scen, tex }, st) {
-    const G = API.NR.G, gb = new GB(true), grey = [1.5, 1.46, 1.4], R = rng(4471), up = 0.05;
+    const G = API.NR.G, gb = new GB(true), col = [1.5, 1.46, 1.4], R = rng(4471), up = 0.05;
     const CC = [[0.88, 0.88, 0.86], [0.7, 0.72, 0.74], [0.8, 0.77, 0.7], [0.72, 0.2, 0.16], [0.26, 0.42, 0.64], [0.92, 0.92, 0.9], [0.56, 0.58, 0.61], [0.78, 0.62, 0.22]];
-    const conc = [2.7, 2.62, 2.45];
-    for (const [P, col] of [...TZ_PARK.map(p => [p, grey]), ...TZ_PADS.map(p => [p, conc])]) for (const E of tzEar(P)) {
+    for (const P of TZ_PARK) for (const E of tzEar(P)) {
       const X = E.map(p => p[0]), Z = E.map(p => p[1]);
       for (let j = Math.floor((Math.min(...Z) - G.z0) / NRC); j <= Math.floor((Math.max(...Z) - G.z0) / NRC); j++) for (let i = Math.floor((Math.min(...X) - G.x0) / NRC); i <= Math.floor((Math.max(...X) - G.x0) / NRC); i++) {
         const x = G.x0 + i * NRC, z = G.z0 + j * NRC;
