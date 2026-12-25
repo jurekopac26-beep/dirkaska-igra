@@ -16,13 +16,16 @@ import deliLib from '../lib/fleet-deli.js';
 
 // the car as drawn (a race's view, the turntable's or the garage's): the lamps, the glass, the wheels, the parts hidden, the dirt, the scratches, the soot
 const VI = `(v) => ({ luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || [], x => x ? 1 : 0), roof: v.roofStep | 0,
-  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0,
+  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0, ajar: Object.keys((v.kit && v.kit.ajar) || {}).sort().join(' '),
   wvis: [...(v.wf || []), ...(v.wr || [])].map(w => w.visible ? 1 : 0) })`;
 const POS = `(v) => Array.from(v.body.geometry.attributes.position.array)`;
 // what the damage moved: b - a, the vertices it moved by a millimetre or more only ([index, d] pairs)
 const premik = (a, b) => { const d = []; if (a.length !== b.length) return null; for (let i = 0; i < a.length; i++) { const x = b[i] - a[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); } return d; };
 const najvec = (d) => { let m = 0; for (let i = 1; i < d.length; i += 2) m = Math.max(m, Math.abs(d[i])); return m; };
 const razlika = (d1, d2) => { const m = new Map(); for (let i = 0; i < d1.length; i += 2) m.set(d1[i], d1[i + 1]); let mx = 0; for (let i = 0; i < d2.length; i += 2) { mx = Math.max(mx, Math.abs((m.get(d2[i]) || 0) - d2[i + 1])); m.delete(d2[i]); } for (const x of m.values()) mx = Math.max(mx, Math.abs(x)); return mx; };
+// (for a failure's line: where the two differ the most: the part, what the race and what the garage moved there)
+const kje = (d1, d2, rn) => { const A = new Map(), B = new Map(); for (const [d, m] of [[d1, A], [d2, B]]) for (let i = 0; i < d.length; i += 2) m.set(d[i], d[i + 1]); let mx = -1, j = 0; for (const i of [...A.keys(), ...B.keys()]) { const x = Math.abs((A.get(i) || 0) - (B.get(i) || 0)); if (x > mx) { mx = x; j = i; } }
+  const k = Math.floor(j / 3), n = Object.keys(rn || {}).find(q => ['o', 'i'].some(w => rn[q][w] && k >= rn[q][w][0] && k < rn[q][w][1])); return (n || 'body') + ' ' + 'xyz'[j % 3] + ', race ' + (A.get(j) || 0) + ', garage ' + (B.get(j) || 0); };
 const enako = (A, B) => { const d = []; for (const k of ['luc', 'okna', 'kolesa', 'deli', 'roof', 'wvis']) if (JSON.stringify(A[k]) !== JSON.stringify(B[k])) d.push(k + ' ' + JSON.stringify(A[k]) + ' -> ' + JSON.stringify(B[k]));
   for (const k of ['scr', 'k', 'blato', 'char']) if (Math.abs(A[k] - B[k]) > 0.002) d.push(k + ' ' + A[k] + ' -> ' + B[k]); return d; };
 
@@ -48,6 +51,17 @@ export async function vozila(del) {
 
     // 1. the races
     ura('game open'); await startTrack(page, 'jezero'); ura('track');
+    // (the last knock not drawn yet when the state is kept, and it hangs a part loose: the part is in what is kept (red), as the next frame
+    // hangs it. A part that carries downforce goes by its own zones, not kept: it hung loose in the race and not in the garage)
+    if (del === 1) { const z = await page.evaluate(async () => { const g = window.__game, raf = () => new Promise(r => requestAnimationFrame(r)), M = Core.MODELS.find(q => q.id === 'skorpijon'), PT = Core.partsOf(M);
+        const n = Object.keys(PT).find(k => PT[k].df > 0 && PT[k].th != null && !PT[k].spare), q = PT[n]; if (!q) return { err: 'no part with downforce' };
+        g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); const P = g.race.player; await raf();
+        const x = q.z === 0 ? M.len * 0.49 : q.z === 1 ? -M.len * 0.49 : 0, zz = q.z === 2 ? -M.wid * 0.49 : q.z === 3 ? M.wid * 0.49 : 0.2;
+        const do_ = (d) => { for (let k = 0; k < 40 && !(P.wings.z[q.z] >= d * q.th); k++) Core.applyDamage(P, 0.02, x, zz); };
+        do_(0.45); await raf(); const prej = !!Render.viewOf(P).kit.ajar[n]; do_(0.6);
+        const cak = P.dents.length, red = Render.stanjeOf(P).red.map(e => e[1]).sort(); await raf(); const v = Render.viewOf(P);
+        return { n, prej, cak, red, potem: Object.keys(v.kit.ajar).sort(), po: Render.stanjeOf(P).red.map(e => e[1]).sort() }; });
+      T.check('a part hung loose by a knock not drawn yet: kept as the next frame hangs it', !z.err && !z.prej && z.cak > 0 && z.potem.includes(z.n) && JSON.stringify(z.red) === JSON.stringify(z.po), JSON.stringify(z)); ura('last knock'); }
     const cilj = {};
     for (const id of ids) {
       // (a real crash: the car turned at the barrier until it is damaged, then put back on the road, as Na progo does; at 14 m/s, 50 km/h: one knock
@@ -88,7 +102,7 @@ export async function vozila(del) {
       if (await page.evaluate(() => window.__game.screen) === 'over') { kn.over = 1; await page.evaluate(() => window.__game.onAction('over-res')); await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 30000 }).catch(() => {}); }
       const c = await page.evaluate(async ([VI, POS, id]) => { const raf = () => new Promise(r => requestAnimationFrame(r)); await raf(); await raf();
         const P = window.__game.race.player, v = Render.viewOf(P), k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), s = k && k.skoda && k.skoda[id];
-        return Object.assign(eval(VI)(v), { a: eval(POS)(v), screen: window.__game.screen, sk: s ? { dmg: s.dmg, n: s.dirka && Array.isArray(s.dirka.udarci) ? s.dirka.udarci.length : -1 } : null }); }, [VI, POS, id]);
+        return Object.assign(eval(VI)(v), { a: eval(POS)(v), rn: v.body.geometry.userData.ranges || {}, screen: window.__game.screen, sk: s ? { dmg: s.dmg, n: s.dirka && Array.isArray(s.dirka.udarci) ? s.dirka.udarci.length : -1 } : null }); }, [VI, POS, id]);
       ura(id + ' results'); const d = premik(kn.a0, c.a); delete c.a;
       cilj[id] = Object.assign(c, { d });
       T.check(id + ': a real crash, to the results: the car damaged, its body dented', kn.dmg > 0.05 && kn.n > 0 && c.screen === 'results' && d && najvec(d) > 0.003,   // (MRAVLJA, the smallest: 6 mm)
@@ -144,7 +158,7 @@ export async function vozila(del) {
       const Z = await popravljen(id); ura(id + ' repaired'); const mx = Z.d && C.d ? razlika(C.d, Z.d) : -1, cist = !Z.luc.some(Boolean) && !Z.okna.some(Boolean) && !Z.kolesa.some(Boolean) && !Z.deli.length && Z.wvis.every(Boolean) && !Z.char && !Z.scr;
       T.check(id + ': Popravi: the car whole, its state gone, the others\' kept', Z.id === id && Z.gone && !Z.pop && Z.cel === true && cist && ostali.every(n => Z.zapisi.includes(n)) && !Z.zapisi.includes(id),
         JSON.stringify({ gone: Z.gone, pop: Z.pop, cel: Z.cel, luc: Z.luc, okna: Z.okna, kolesa: Z.kolesa, deli: Z.deli, wvis: Z.wvis, char: Z.char, scr: Z.scr, manjka: ostali.filter(n => !Z.zapisi.includes(n)) }).slice(0, 400));
-      T.check(id + ': the garage\'s dents are the race\'s (damaged - repaired = finish - start, within 2 cm)', mx >= 0 && mx < 0.02, 'mx ' + mx.toFixed(4) + ', the race\'s ' + najvec(C.d).toFixed(3));
+      T.check(id + ': the garage\'s dents are the race\'s (damaged - repaired = finish - start, within 2 cm)', mx >= 0 && mx < 0.02, 'mx ' + mx.toFixed(4) + ', the race\'s ' + najvec(C.d).toFixed(3) + (mx < 0.02 ? '' : '; ' + (Z.d && C.d ? kje(C.d, Z.d, C.rn) : 'no comparison') + '; loose: race [' + C.ajar + '], garage [' + G.ajar + ']; ' + JSON.stringify(C.sk)));
       if (SHOTS) { await page.evaluate(() => __garage.advance(1)); await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/${id}-4-popravljen.png` }); }
       // 4. opened again: the repair kept, the next one's damage too
       if (prvi) { prvi = false; await odpri(id);
