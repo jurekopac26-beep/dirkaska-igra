@@ -193,7 +193,7 @@
             ' zwall *= zhm < 0.3 ? ( zhm > 0.24 ? 1.12 : zhm < 0.07 ? 0.66 : 1.06 ) : 1.0; }',
           'zwall *= 0.985 + 0.05 * zam; if ( zrev > 0.0 ) zwall = vColor.rgb * vec3( 0.9, 0.87, 0.8 ) * ( zrev > 0.9 ? 0.95 : zrev ) * ( 1.0 - 0.25 * step( zrev, 0.9 ) );',
           // the glass: its room (dark, a curtain at the sides, a net across, a blind part way down), or the shop's display; over it the glint
-          'vec2 zp = ( zq - zO.xy ) / max( zO.zw - zO.xy, vec2( 1e-3 ) ); vec3 zroom = vec3( 0.075, 0.082, 0.095 ) * ( 0.7 + 0.9 * zh2 );',
+          'vec2 zp = ( zq - zO.xy ) / max( zO.zw - zO.xy, vec2( 1e-3 ) ); vec3 zroom = vec3( 0.1, 0.112, 0.132 ) * ( 0.7 + 0.9 * zh2 );',
           'float zcl = smoothstep( 0.35, 0.6, zpx ); vec3 zcu = mix( vec3( 0.62, 0.6, 0.55 ), vec3( 0.55, 0.47, 0.38 ), step( 0.72, zh3 ) ) * ( 0.88 + 0.12 * sin( zp.x * 60.0 ) );',
           G ? 'if ( zrow < 1.5 ) { float zby = zp.y, zbx = floor( ( zq.x + zid.x ) * 9.0 ), zg1 = zhH( vec3( zbx, zb, 1.0 ) ), zg2 = zhH( vec3( zbx, zb, 5.0 ) );\n' +
             '  vec3 zgd = zg2 < 0.25 ? vec3( 0.55, 0.5, 0.42 ) : zg2 < 0.45 ? vec3( 0.5, 0.2, 0.17 ) : zg2 < 0.6 ? vec3( 0.2, 0.32, 0.46 ) : zg2 < 0.8 ? vec3( 0.62, 0.6, 0.57 ) : vec3( 0.55, 0.44, 0.18 );\n' +
@@ -204,7 +204,7 @@
           'vec2 zcw = abs( fract( vec2( ztr / 3.4, zyh / 3.3 ) ) - 0.5 ); vec3 zop = vec3( 0.66, 0.62, 0.54 ) * ( 1.0 - 0.5 * step( zcw.x, 0.18 ) * step( zcw.y, 0.27 ) );',
           'vec3 zsky = vec3( 0.7, 0.8, 0.9 );\n#ifdef USE_FOG\nzsky = fogColor;\n#endif',
           'vec3 zrc = mix( vec3( 0.2, 0.205, 0.22 ), mix( zop, vec3( 0.86, 0.9, 0.96 ), smoothstep( 15.0, 17.0, zyh ) ), smoothstep( -0.6, 0.4, zyh ) ) * dot( zsky, vec3( 0.33 ) );',
-          'float zfr = 0.14 + 0.6 * pow( 1.0 - clamp( dot( zV, zN ), 0.0, 1.0 ), 3.0 );',
+          'float zfr = 0.22 + 0.55 * pow( 1.0 - clamp( dot( zV, zN ), 0.0, 1.0 ), 3.0 );',
           'diffuseColor.rgb *= mix( zwall * zsh, zroom * mix( 1.0, zsh, 0.6 ), zgl );',
           'totalEmissiveRadiance += zrc * ( zfr * zgl * ( 1.0 - 0.8 * uCity ) );'].join('\n'))
         .replace('void main() {', 'float zt0( vec3 p, vec3 t ) { return p.x * t.x + p.z * t.z; }\nvoid main() {'); };
@@ -265,9 +265,9 @@
         'vec4 z3 = texture2D( uZn, vec2( zq.x * 0.21, zq.y * 0.009 ) );',
         'float zk = 0.98 + ( z1.r - 0.5 ) * 0.34 + ( z2.b - 0.5 ) * 0.26 + ( z3.r - 0.5 ) * 0.3;',
         'vec2 zc = vec2( zq.x / 3.4, zq.y / 13.0 ), zi = floor( zc ), zf = ( zc - zi ) * vec2( 3.4, 13.0 ); float zh = zhS( zi ), zg = zhS( zi + 17.3 ), zj = zhS( zi + 41.9 );',
-        'if ( zh < 0.34 ) { vec4 zr = zh < 0.2 ? vec4( 0.25 + zg, 1.0 + 4.0 * zj, 1.5 + 1.8 * zg, 4.0 + 8.5 * zj ) : vec4( 0.0, 2.0 + 8.0 * zj, 3.4, 2.9 + 8.0 * zj + zg * 0.6 );',
-        '  zr.xy += ( z2.rb - 0.5 ) * 0.06; vec2 za = min( zf - zr.xy, zr.zw - zf ); float ze = min( za.x, za.y ); if ( zh > 0.2 ) ze = za.y;',
-        '  float zin = smoothstep( 0.0, zw, ze ); zk = mix( zk, ( zg > 0.42 ? 0.72 : 1.2 ) + ( z2.b - 0.5 ) * 0.16, zin * 0.8 ); zk *= 1.0 - 0.42 * ( 1.0 - smoothstep( 0.035, 0.035 + zw, abs( ze ) ) ); }',
+        'if ( zh < 0.2 ) { vec4 zr = zh < 0.12 ? vec4( 0.25 + zg, 1.0 + 4.0 * zj, 1.5 + 1.8 * zg, 4.0 + 8.5 * zj ) : vec4( 0.0, 2.0 + 8.0 * zj, 3.4, 2.9 + 8.0 * zj + zg * 0.6 );',
+        '  zr.xy += ( z2.rb - 0.5 ) * 0.06; vec2 za = min( zf - zr.xy, zr.zw - zf ); float ze = min( za.x, za.y ); if ( zh > 0.12 ) ze = za.y;',
+        '  float zin = smoothstep( 0.0, zw, ze ); zk = mix( zk, ( zg > 0.42 ? 0.76 : 1.16 ) + ( z2.b - 0.5 ) * 0.16, zin * 0.8 ); zk *= 1.0 - 0.32 * ( 1.0 - smoothstep( 0.035, 0.035 + zw, abs( ze ) ) ); }',
         'float zs = abs( fract( zq.x / 3.4 + 0.06 * ( z3.b - 0.5 ) ) - 0.5 ) * 3.4; zk *= 1.0 - 0.3 * zn * smoothstep( 1.7 - 0.025 - zw, 1.7 - 0.01, zs );',
         'zk *= 1.0 - 0.38 * texture2D( uZn, vSw.xz * 0.115 ).g * smoothstep( 0.54, 0.7, z1.b * 0.5 + z1.r * 0.5 );',
         'zk *= 1.0 - 0.3 * smoothstep( 0.66, 0.85, z2.r );',
@@ -278,17 +278,17 @@
         'float zk = 0.97 + ( z1.r - 0.5 ) * 0.3 + ( z2.b - 0.5 ) * 0.2;',
         'vec2 zsl = abs( fract( vUv * 8.0 + 0.5 ) - 0.5 ); zk *= 1.0 - 0.13 * ( 1.0 - smoothstep( 0.008, 0.012 + zw * 8.0, min( zsl.x, zsl.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.05, zw ) );',
         'zk *= 0.93 + 0.14 * zhS( floor( vUv * 8.0 + 0.5 ) ); zk *= 1.0 - 0.24 * smoothstep( 0.6, 0.8, z2.r );',
-        'vec3 zgc = mix( vec3( 0.84, 0.72, 0.74 ), vec3( 1.2, 0.92, 0.84 ), smoothstep( 0.25, 0.75, z1.r ) ) * ( 0.8 + 0.4 * z2.b );',
+        'vec3 zgc = mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) ) * ( 0.8 + 0.4 * z2.b );',
         'diffuseColor.rgb *= mix( vec3( zk * 1.02, zk, zk * 0.96 ), zgc, zgn );'],
       line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
-        'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * 0.75 );'],
+        'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * mix( 0.75, 0.4, clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 ) ) ) * mix( 1.0, 1.0 / max( diffuse.r, 0.6 ), zp );'],
       wall: ['float zx = vSw.x * 0.8 + vSw.z * 0.6; vec4 z3 = texture2D( uZn, vec2( zx * 0.31, vSw.y * 0.04 ) );',
         'diffuseColor.rgb *= ( 0.74 + 0.5 * z3.b ) * ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.9, 0.92, 0.84 ), smoothstep( 0.5, 0.75, z1.r ) );'],
       tile: ['float zpl = fwidth( vUv.x ) + fwidth( vUv.y ), zred = smoothstep( 0.05, 0.16, vColor.r - vColor.b );',
         'if ( zpl > 1e-5 ) { float zst = step( abs( vUv.y - ' + (1 - 15.5 / 128).toFixed(5) + ' ), 1e-4 ), zn = ( 1.0 - smoothstep( 0.06, 0.16, zpl ) ) * ( 1.0 - zst ); vec2 zr = vec2( vUv.x * 8.0, vUv.y * 4.0 ); float zrw = floor( zr.y ), zh = zhS( vec2( floor( zr.x - 0.5 * mod( zrw, 2.0 ) ), zrw ) );',
         '  vec3 zt = zh < 0.08 ? vec3( 0.82, 0.78, 0.78 ) : zh < 0.24 ? vec3( 1.07, 1.05, 1.0 ) : zh < 0.34 ? vec3( 1.03, 0.94, 0.86 ) : vec3( 0.94 + 0.1 * fract( zh * 9.0 ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), zt, zn * mix( 0.45, 1.0, zred ) );',
         '  vec4 z3 = texture2D( uZn, vec2( vUv.x * 0.32, vUv.y * 0.035 ) ); float zso = smoothstep( 0.42, 0.8, z1.r * 0.6 + z3.r * 0.4 );',
-        '  diffuseColor.rgb *= mix( vec3( 1.0, 0.99, 0.96 ), vec3( 0.62, 0.62, 0.64 ), zso ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.38, 0.24 ) * diffuse, zred * 0.5 * smoothstep( 0.6, 0.8, z2.r * 0.5 + z1.b * 0.5 ) * smoothstep( 0.45, 0.6, z1.r ) );',
+        '  diffuseColor.rgb *= mix( vec3( 1.0, 0.99, 0.96 ), vec3( 0.62, 0.62, 0.64 ), zso ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.31, 0.24 ) * diffuse, zred * 0.32 * smoothstep( 0.6, 0.8, z2.r * 0.5 + z1.b * 0.5 ) * smoothstep( 0.45, 0.6, z1.r ) );',
         '  float zv = vUv.y * mix( UVM, 1.0, 1.0 - zred );',
         '  if ( zst < 0.5 && zv >= 0.0 ) { if ( zv < 0.16 ) diffuseColor.rgb = vec3( 0.44, 0.4, 0.35 ) * ( 0.7 + 3.0 * zv ); else if ( zv < 0.24 ) diffuseColor.rgb *= 0.55; else if ( zv > 0.7 && zv < 0.78 ) diffuseColor.rgb = vec3( 0.3, 0.27, 0.24 ); else if ( zv > 0.6 && zv <= 0.7 ) diffuseColor.rgb *= 0.72; } }',
         'else diffuseColor.rgb *= ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.86, 0.87, 0.84 ), smoothstep( 0.45, 0.7, z1.r ) );'],
@@ -300,14 +300,14 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;'))
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 ), z2 = texture2D( uZn, vSw.xz * 0.13 );\n' + lines.join('\n').replace('UVM', '0.8'));
       if (wet) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
-        '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) {',
+        '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) {' + (kind === 'line' ? '' : ' outgoingLight *= mix( vec3( 1.0 ), vec3( 0.63, 0.67, 0.73 ), zwt );'),
         '  vec3 zcm = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz, zvv = zcm - vSw; float zds = length( zvv ); zvv /= zds;',
         '  float zpd = smoothstep( 0.5, 0.6, z1.b * 0.35 + z1.r * 0.3 + z2.r * 0.35 ), zfr = 0.08 + 0.92 * pow( 1.0 - clamp( zvv.y, 0.0, 1.0 ), 3.0 );',
         '  vec2 zdr = normalize( zvv.xz + 1e-4 ), zst = vec2( dot( vSw.xz, vec2( - zdr.y, zdr.x ) ), dot( vSw.xz, zdr ) );',
         '  float zmr = texture2D( uZn, vec2( atan( zdr.x, zdr.y ) * 2.2, 0.31 + zst.y * 0.002 ) ).r, zsk = smoothstep( 0.12, 0.5, zvv.y + ( zmr - 0.5 ) * 0.5 );',   // (the houses mirrored: dark and light bands towards the viewer, over them the sky)
         '  vec3 zsc = vec3( 0.62, 0.66, 0.7 );\n#ifdef USE_FOG\nzsc = fogColor;\n#endif',
         '  vec3 zrc = zsc * mix( vec3( 0.42, 0.4, 0.37 ), vec3( 1.12 ), zsk );',
-        '  outgoingLight = mix( outgoingLight, zrc, zwt * zfr * mix( 0.42, 0.95, zpd ) );',
+        '  outgoingLight = mix( outgoingLight, zrc, zwt * zfr * mix( ' + (kind === 'line' ? '0.15, 0.4' : '0.42, 1.3') + ', zpd ) );',
         '  outgoingLight += vec3( 1.0, 0.68, 0.36 ) * ( uCity * zwt * mix( 0.05, 0.3, zpd ) * smoothstep( 0.5, 0.75, zmr ) );', '} }', '#include <envmap_fragment>'].join('\n')); };
     if (kind !== 'wall' && kind !== 'line') { const pv2 = m.onBeforeCompile, c = kind === 'tile' || kind === 'grav' ? [1.16, 1.1, 1.02] : [1.22, 1.15, 1.03]; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(...c)); }; }
     m.customProgramCacheKey = () => key + '|zhS' + kind; return m;
