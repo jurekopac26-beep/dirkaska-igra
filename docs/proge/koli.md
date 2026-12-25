@@ -195,3 +195,15 @@ Nad rebrasto steno (zgornji krak 3696–3800 m, videti s spodnjega 3600–3690 m
 **Stavbe** (way OSM: metri, stran, zamik od ceste, ker je cesta v igri širša): 399346593 (336 D, 4 m), 253566744 (336 L, 4 m), 185010013 (484 D, 3 m), 185010015 (524 L, 0,5 m), 185010014 (528 D, 4,5 m), 253763298 (3204 D, 6,5 m), 167079816 (hotel, tri etaže, sprednji rob severovzhodnega krila odrezan ob cesti), 167079817 (center narave, 3979 L, odrezan ob cesti). Stene so najmanj 1,5 m za pregrado (preverja `tests/browser/koli.test.mjs`). Niso narisane: 399346589 (ruševina), 253566741 in 1555423929 (potreben bi bil zamik nad 9 m).
 
 Samo narisano: cesta, širine, pregrade, tla in vožnja so enake. Drevesa in žbunje se stavbam umaknejo.
+
+Parkirani avti ob trgovini in vozila, šotori in table dneva dirke se umaknejo stavbam (`pullCar`, `inHouse`).
+
+| meritev (`perf`, telefon) | prej (`a05f2c364`) | potem |
+|---|---|---|
+| največ klicev risanja | 258 | 262 |
+| največ oglišč | 716 tisoč | 736 tisoč |
+| JS na sliko | 1,35 ms | 1,51 ms |
+
+**Testi**: `test:related` 117 od 118, brskalniški krog za Koli 12 od 13. Padeta samo primerjavi z golden: `golden` (7 scenarijev Kolija; vrednosti so enake že s samo širino 9 m iz #2318, hiše vožnje ne spremenijo) in `world` (novi predmeti; pade tudi na izhodišču). Osveži ju `golden.yml`.
+
+**Ostane**: redkejši gozd, oblika rdečega bora, viden temelj centra narave na pobočju, majhen svetel zobec pri ~3600 m (bil je že prej) in tri stavbe OSM (399346589 ruševina, 253566741 in 1555423929 bi bilo treba zamakniti za 9 m ali več).
