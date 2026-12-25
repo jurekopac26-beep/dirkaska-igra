@@ -400,7 +400,7 @@ ${V.raz ? RAZPOKE : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n
         const q = t > 0.02 ? j : i, tt = t > 0.02 ? t : 0, L = (A) => A[i] + (A[q] - A[i]) * tt, oo = UV.getX(k) * TILE - lerp(T.wAt(i), T.wAt(q), tt), dx = P.getX(k) - (L(T.px) + L(T.nx) * oo), dz = P.getZ(k) - (L(T.pz) + L(T.nz) * oo);
         if (dx * dx + dz * dz <= 0.01) ok++;
       }
-      return n >= 4 && ok >= 0.8 * n; };
+      return n >= 4 && ok >= (cfg.samo ? 0.7 : 0.8) * n; };   // (Luanda's chunks hold the side streets' strips too, a fifth of their vertices)
     const addRows = (g) => { const P = g.attributes.position, UV = g.attributes.uv, PA = g.attributes.paint;
       for (let k = 0; k < P.count; k++) { const f = UV.getY(k) * TILE / ds, i0 = Math.round(f), i = open ? i0 : ((i0 % N) + N) % N; if (i < 0 || i >= N || Math.abs(f - i0) > 0.02 || (PA && PA.getX(k) > 0.01)) continue;   // (the asphalt's own rows)
         const oo = UV.getX(k) * TILE - T.wAt(i), y = P.getY(k), r = rows[i] || (rows[i] = []); let q = 0;
