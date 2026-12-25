@@ -22,17 +22,34 @@
   API.sync.push(() => { ({ T } = API); });
   const RIVER = 1.0;   // the Thames in the game (m above the sea, as the track's heights): about half tide at Westminster
 
+  // a crown's triangles that nobody sees, out: those inside another lobe, and those on a lobe's inner side, facing the trunk close before the crown's core
+  function lnPrune(g, LB) {
+    const P = [], N = [], C = [], F0 = LB[0][5], keep = (t) => { for (let k = 0; k < 9; k++) { P.push(g.P[t + k]); N.push(g.N[t + k]); C.push(g.C[t + k]); } };
+    for (let t = 0; t < g.P.length; t += 9) {
+      if (t < F0) { keep(t); continue; }
+      let o = 0; while (o + 1 < LB.length && LB[o + 1][5] <= t) o++;
+      const v = [0, 1, 2].map(k => [g.P[t + k * 3], g.P[t + k * 3 + 1], g.P[t + k * 3 + 2]]), c = [0, 1, 2].map(k => (v[0][k] + v[1][k] + v[2][k]) / 3);
+      const inn = (p, L, f) => Math.hypot(p[0] - L[0], (p[1] - L[1]) / L[4], p[2] - L[2]) < L[3] * f;
+      if (LB.some((L, k) => k !== o && inn(c, L, 0.98) && v.filter(p => inn(p, L, 1.08)).length > 1)) continue;
+      const L = LB[o], q = Math.hypot(L[0], L[2]); if (o && q > 0.05) { const d = ((c[0] - L[0]) * L[0] + (c[2] - L[2]) * L[2]) / q / L[3]; if (d < -0.38 && c[1] < 0.84) continue; }
+      keep(t);
+    }
+    g.P = P; g.N = N; g.C = C;
+  }
+
   // ---- the trees (unit height 1, instanced): 0 a London plane (a tall clear trunk, a broad high crown), 1 a smaller round tree of the gardens ----
   function lnTreeGeo(kind) {
     const g = new GB(), R = rng(5108 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.52, 0.5, 0.42];
     if (kind === 0) {   // (the bark flaked in pale and olive patches, four limbs, the crown of eighteen lobes, the light on the upper ones)
-      cyl(g, 0, -0.02, 0, 0.036, 0.16, 6, [0.5, 0.48, 0.4], null, 0.03); cyl(g, 0, 0.14, 0, 0.03, 0.12, 6, [0.66, 0.64, 0.52], null, 0.027); cyl(g, 0, 0.26, 0, 0.027, 0.14, 6, bark, null, 0.022);
+      cyl(g, 0, -0.02, 0, 0.036, 0.16, 5, [0.5, 0.48, 0.4], null, 0.03); cyl(g, 0, 0.14, 0, 0.03, 0.12, 5, [0.66, 0.64, 0.52], null, 0.027); cyl(g, 0, 0.26, 0, 0.027, 0.14, 5, bark, null, 0.022);
       for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.4; beam(g, [0, 0.36, 0], [Math.cos(a) * 0.22, 0.6, Math.sin(a) * 0.22], 0.018, [0.6, 0.58, 0.47]); }
+      const LB = [], ico = (g, x, y, z, r, sy, ...q) => { LB.push([x, y, z, r, sy, g.P.length]); API.ico(g, x, y, z, r, sy, ...q); };
       ico(g, 0, 0.66, 0, 0.27, 0.95, [0.21, 0.29, 0.14], R, 0.2);
       for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + 0.2, q = 0.33 + R() * 0.05, v = R() * 0.04; ico(g, Math.cos(a) * q, 0.5 + R() * 0.12, Math.sin(a) * q, 0.125 + R() * 0.03, 0.85, [0.25 + v, 0.34 + v, 0.16], R, 0.35); }
       for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.5, q = 0.25 + R() * 0.04, v = R() * 0.04; ico(g, Math.cos(a) * q, 0.7 + R() * 0.08, Math.sin(a) * q, 0.13 + R() * 0.03, 0.85, [0.29 + v, 0.39 + v, 0.18], R, 0.35); }
       for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.9; ico(g, Math.cos(a) * 0.13, 0.86 + R() * 0.05, Math.sin(a) * 0.13, 0.12 + R() * 0.03, 0.8, [0.36, 0.46, 0.22], R, 0.35); }
+      lnPrune(g, LB);
     } else {
       cyl(g, 0, -0.02, 0, 0.035, 0.36, 5, [0.36, 0.31, 0.26], null, 0.026); ico(g, 0, 0.6, 0, 0.3, 0.95, [0.24, 0.35, 0.16], R, 0.25);
       for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.5; ico(g, Math.cos(a) * 0.25, 0.54 + R() * 0.12, Math.sin(a) * 0.25, 0.19, 0.9, [0.28, 0.41 + R() * 0.03, 0.19], R, 0.3); }
@@ -50,10 +67,11 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  // ---- the facades: one picture of 16 rows (128 px = one window bay by one storey; repeats along the wall, a storey a quad), tinted by the
+  // ---- the facades: one picture of 32 rows (128 px = one window bay by one storey; repeats along the wall; the upper storeys
+  // stand in it one over another, as on a wall, so that one or two quads carry them all), tinted by the
   // vertex colours; the glass bluish, so that Render's litWindows lights some of it at night (out.winMaps). The materials by OSM
   // (building:material, building:colour); the windows' shape is this world's own, no shop's name or sign anywhere ----
-  const FR = 16, FROW = { sG: 0, shop: 1, s1: 2, s: 3, sT: 4, bG: 5, b: 6, bT: 7, gG: 8, g: 9, m: 10, mG: 11, wall: 12, brick: 13 };
+  const FR = 32, FROW = { sG: 0, shop: 1, sT: 2, s: 3, s1: 7, bG: 8, bT: 9, b: 10, gG: 15, g: 16, mG: 19, m: 20, wall: 25, brick: 29 };   // (the topmost of each stack: s 4 storeys, b 5, g 3, m 5, wall 4, brick 3)
   function lnFacadeTex() {
     const Q = 128, c = document.createElement('canvas'); c.width = Q; c.height = Q * FR; const x = c.getContext('2d'), r = rng(5103);
     let oy = 0; const f = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, oy + b, w, h); };
@@ -61,28 +79,28 @@
     const sash = (a, b, w, h) => { glass(a, b, w, h); const W = '#eceae4'; f(W, a, b + h / 2 - 1, w, 3); f(W, a + w / 2 - 1, b, 2, h); f(W, a, b, 2, h); f(W, a + w - 2, b, 2, h); f(W, a, b + h / 4, w, 1); f(W, a, b + h * 3 / 4, w, 1); };   // (a sash window: two sashes, their bars)
     const stone = () => { f('#efebe2', 0, 0, Q, Q); for (let k = 0; k < 260; k++) f(r() < 0.5 ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.05)', r() * Q, r() * Q, 2 + r() * 8, 1 + r() * 3); for (let y = 0, k = 0; y < Q; y += 16, k++) { f('rgba(0,0,0,0.09)', 0, y, Q, 1); for (let a = (k % 2) * 16; a < Q; a += 32) f('rgba(0,0,0,0.07)', a, y, 1, 16); } };
     const brick = () => { f('#ab9780', 0, 0, Q, Q); for (let y = 0, k = 0; y < Q; y += 4, k++) { f('rgba(235,225,205,0.3)', 0, y, Q, 1); for (let a = (k % 2) * 4 - 4; a < Q; a += 8) { const h = r(); f(h < 0.5 ? 'rgba(52,36,24,' + (0.05 + h * 0.3) + ')' : 'rgba(255,225,170,' + (h - 0.5) * 0.3 + ')', a, y + 1, 7, 3); } } };
-    const row = (k, d) => { oy = k * Q; x.save(); x.beginPath(); x.rect(0, oy, Q, Q); x.clip(); d(); x.restore(); };
+    const row = (k, d, m = 1) => { for (let e = 0; e < m; e++) { oy = (k + e) * Q; x.save(); x.beginPath(); x.rect(0, oy, Q, Q); x.clip(); d(); x.restore(); } };   // (m storeys alike, one under another)
     const surround = (a, b, w, h) => { f('#f8f5ee', a - 7, b - 7, w + 14, h + 9); f('rgba(0,0,0,0.16)', a + w + 7, b - 5, 3, h + 8); f('#d8d2c5', a - 10, b + h + 2, w + 20, 5); f('rgba(0,0,0,0.28)', a - 9, b + h + 7, w + 18, 3); };
     row(FROW.sG, () => { stone(); for (let y = 12; y < Q - 12; y += 17) { f('rgba(0,0,0,0.26)', 0, y, Q, 3); f('rgba(255,255,255,0.3)', 0, y + 3, Q, 1); }   // rusticated stone, a round-headed window
       x.fillStyle = '#f4f0e7'; x.beginPath(); x.arc(64, oy + 44, 30, Math.PI, 0); x.fill(); f('#f4f0e7', 34, 44, 60, 66); x.fillStyle = '#56697f'; x.beginPath(); x.arc(64, oy + 44, 22, Math.PI, 0); x.fill(); sash(42, 44, 44, 60); f('#f8f5ee', 59, 10, 10, 14); f('#c9c2b3', 0, 114, Q, 14); f('rgba(0,0,0,0.25)', 0, 113, Q, 2); f('#f8f5ee', 0, 0, Q, 6); f('rgba(0,0,0,0.25)', 0, 6, Q, 2); });
     row(FROW.shop, () => { stone(); f('#33373b', 12, 12, 104, 108); f('#4b5055', 14, 14, 100, 14); glass(17, 32, 94, 74); for (const a of [47, 79]) f('#33373b', a, 32, 3, 74); f('#23262a', 14, 106, 100, 14); f('#f8f5ee', 0, 0, Q, 6); f('rgba(0,0,0,0.3)', 0, 6, Q, 3); f('#bdb6a8', 0, 118, 12, 10); f('#bdb6a8', 116, 118, 12, 10); });   // (a plain dark front, its fascia empty)
     row(FROW.s1, () => { stone(); surround(42, 32, 44, 76); sash(42, 32, 44, 76); x.fillStyle = '#f8f5ee'; x.beginPath(); x.moveTo(28, oy + 22); x.lineTo(64, oy + 5); x.lineTo(100, oy + 22); x.closePath(); x.fill(); f('rgba(0,0,0,0.3)', 28, 22, 72, 3); });
-    row(FROW.s, () => { stone(); surround(44, 28, 40, 68); sash(44, 28, 40, 68); });
+    row(FROW.s, () => { stone(); surround(44, 28, 40, 68); sash(44, 28, 40, 68); }, 4);
     row(FROW.sT, () => { stone(); surround(46, 52, 36, 50); sash(46, 52, 36, 50); f('#f8f5ee', 0, 26, Q, 8); f('rgba(0,0,0,0.3)', 0, 34, Q, 4); for (let a = 2; a < Q; a += 10) f('rgba(0,0,0,0.16)', a, 27, 5, 6); f('#e4dfd3', 0, 0, Q, 24); });
     row(FROW.bG, () => { f('#efeae0', 0, 0, Q, Q); for (let y = 14; y < 110; y += 19) f('rgba(0,0,0,0.13)', 0, y, Q, 2); surround(44, 30, 40, 66); sash(44, 30, 40, 66); f('#f6f3ec', 0, 0, Q, 6); f('rgba(0,0,0,0.3)', 0, 6, Q, 3); f('#c4bdae', 0, 114, Q, 14); });   // the terrace's stuccoed ground floor
     const bw = (b, h) => { x.fillStyle = '#a5775c'; x.beginPath(); x.moveTo(38, oy + b - 13); x.lineTo(90, oy + b - 13); x.lineTo(84, oy + b); x.lineTo(44, oy + b); x.closePath(); x.fill(); for (let a = 46; a < 86; a += 5) f('rgba(240,225,200,0.4)', a, b - 13, 1, 13); sash(44, b, 40, h); f('#ece6d9', 40, b + h, 48, 6); f('rgba(0,0,0,0.3)', 41, b + h + 6, 46, 3); };
-    row(FROW.b, () => { brick(); bw(30, 68); });
+    row(FROW.b, () => { brick(); bw(30, 68); }, 5);
     row(FROW.bT, () => { brick(); bw(54, 50); f('#e9e3d6', 0, 0, Q, 8); f('#e9e3d6', 0, 26, Q, 6); f('rgba(0,0,0,0.3)', 0, 32, Q, 3); });
     const lancet = (a, w, b, h) => { x.fillStyle = '#d2cab8'; x.beginPath(); x.moveTo(a - 4, oy + b + h); x.lineTo(a - 4, oy + b + 14); x.quadraticCurveTo(a, oy + b, a + w / 2, oy + b - 8); x.quadraticCurveTo(a + w, oy + b, a + w + 4, oy + b + 14); x.lineTo(a + w + 4, oy + b + h); x.closePath(); x.fill();
       x.fillStyle = '#56697f'; x.beginPath(); x.moveTo(a, oy + b + h); x.lineTo(a, oy + b + 16); x.quadraticCurveTo(a + 2, oy + b + 4, a + w / 2, oy + b - 2); x.quadraticCurveTo(a + w - 2, oy + b + 4, a + w, oy + b + 16); x.lineTo(a + w, oy + b + h); x.closePath(); x.fill(); f('#e8e1d1', a + w / 2 - 1, b, 3, h); f('#e8e1d1', a, b + h * 0.55, w, 2); f('rgba(0,0,0,0.25)', a, b + 14, 2, h - 14); };
     const gothic = (b, h) => { stone(); lancet(30, 28, b, h); lancet(72, 28, b, h); f('#f8f3e8', 0, 0, 11, Q); f('rgba(0,0,0,0.32)', 11, 0, 5, Q); f('rgba(0,0,0,0.12)', 4, 0, 1, Q); f('rgba(0,0,0,0.12)', 8, 0, 1, Q); };   // pointed windows in pairs between buttresses
-    row(FROW.gG, () => { gothic(30, 74); f('#c9c0ac', 11, 114, 117, 14); }); row(FROW.g, () => { gothic(20, 78); for (let a = 20; a < 126; a += 12) { f('rgba(0,0,0,0.2)', a, 108, 7, 14); } f('rgba(0,0,0,0.2)', 11, 102, 117, 2); });
-    row(FROW.m, () => { f('#e4e4e2', 0, 0, Q, Q); glass(8, 18, 112, 78); for (const a of [35, 63, 91]) f('#4c5156', a, 18, 3, 78); f('rgba(0,0,0,0.15)', 0, 98, Q, 3); f('rgba(0,0,0,0.08)', 0, 0, 2, Q); });
+    row(FROW.gG, () => { gothic(30, 74); f('#c9c0ac', 11, 114, 117, 14); }); row(FROW.g, () => { gothic(20, 78); for (let a = 20; a < 126; a += 12) { f('rgba(0,0,0,0.2)', a, 108, 7, 14); } f('rgba(0,0,0,0.2)', 11, 102, 117, 2); }, 3);
+    row(FROW.m, () => { f('#e4e4e2', 0, 0, Q, Q); glass(8, 18, 112, 78); for (const a of [35, 63, 91]) f('#4c5156', a, 18, 3, 78); f('rgba(0,0,0,0.15)', 0, 98, Q, 3); f('rgba(0,0,0,0.08)', 0, 0, 2, Q); }, 5);
     row(FROW.mG, () => { f('#d6d6d3', 0, 0, Q, Q); glass(4, 12, 120, 106); f('#4c5156', 62, 12, 4, 106); f('#8b8d8e', 0, 118, Q, 10); });
-    row(FROW.wall, stone); row(FROW.brick, brick);
+    row(FROW.wall, stone, 4); row(FROW.brick, brick, 3);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  const fV = (row, n) => [n + 1 - (row + 1) / FR + 0.0012, n + 1 - row / FR - 0.0012];   // (a row's v; n whole repeats up, so that the night's lit windows differ floor by floor)
+  const fV = (row, m) => [1 - (row + m) / FR + 0.0006, 1 - row / FR - 0.0006];   // (the v of m storeys, the topmost at row)
   function lnRailTex() {   // iron railings (128 px = 1 m by 1.2 m): upright bars with points, two rails (alpha)
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = 'rgba(28,28,30,0)'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#ffffff';
     for (let a = 6; a < 128; a += 21.33) { x.fillRect(a, 8, 6, 120); x.beginPath(); x.moveTo(a - 2, 14); x.lineTo(a + 3, 0); x.lineTo(a + 8, 14); x.fill(); } x.fillRect(0, 20, 128, 6); x.fillRect(0, 108, 128, 6);
@@ -257,7 +275,7 @@
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       let out = 3.0; for (let o = 0.3; o < 3.05; o += 0.1) { const q = side * (bar + o), nn = nrNear(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q), di = Math.abs(nn.i - i); if (nn.i >= 0 && nn.dd < 0.1 && Math.min(di, T.N - di) > 10) { out = o; break; } }   // (the tight turn's legs: only out to the other leg's barrier)
-      return [[w, 0.0], [w + 0.3, 0.0], [w + 0.32, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + Math.min(0.8, out - 0.1), 0.0), lift(bar + out, -0.12)];
+      return [[w, 0.0], [w + 0.3, 0.0], [w + 0.3, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + Math.min(0.8, out - 0.1), 0.0), lift(bar + out, -0.12)];
     };
 
     const scen = new Chunks(192);
@@ -362,23 +380,29 @@
     const facC = new Chunks(256, true), roofs = new Chunks(256);   // (the walls, the roofs)
     /* ---- the buildings' walls: storey by storey from lnFacadeTex: the ground floor (rusticated, stuccoed or a shop's), the windows, the top one under
        the cornice; by the road the string courses, the cornice and the parapet stand out ---- */
+    const LP = []; for (let i = 0; i < N; i += Math.max(1, Math.round(4 / ds))) LP.push(T.px[i], T.pz[i]);
+    const seen = (a, b, nx, nz) => { const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; for (let k = 0; k < LP.length; k += 2) { const dx = LP[k] - x, dz = LP[k + 1] - z; if (dx * dx + dz * dz < 160000 && dx * nx + dz * nz > -14) return true; } return false; };   // (from within 14 m of the lap's axis, up to 400 m away)
     function wallsOf(g, pts, y0, H, col, bay, shop, sty) {   // (sty: s stone, b brick, g pointed windows, m modern)
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
-      const sg = ar > 0 ? 1 : -1, S = sty || 's', F = FROW, rows = S === 'g' ? [F.gG, F.g, F.g, F.g, F.wall] : S === 'm' ? [F.mG, F.m, F.m, F.m, F.wall] : S === 'b' ? [F.bG, F.b, F.b, F.bT, F.brick] : [F.sG, F.s1, F.s, F.sT, F.wall];
+      const sg = ar > 0 ? 1 : -1, S = sty || 's', F = FROW, [gr, top, nr, pl, np] = S === 'g' ? [F.gG, F.g, 3, F.wall, 4] : S === 'm' ? [F.mG, F.m, 5, F.wall, 4] : S === 'b' ? [F.bG, F.bT, 6, F.brick, 3] : [F.sG, F.sT, 6, F.wall, 4];   // (the ground floor's row, the upper storeys' stack and its height, the plain wall's)
       const G0 = H < 6 ? H : S === 'g' ? H / Math.max(2, Math.round(H / 7)) : shop || S === 's' ? 4.4 : 3.7, nf = H < 6 ? 0 : S === 'g' ? Math.max(1, Math.round(H / 7) - 1) : Math.max(1, Math.round((H - G0) / 3.6)), fh = nf ? (H - G0) / nf : 0;
       const wh = S === 'b' ? [Math.min(1, col[0] * 1.15), Math.min(1, col[1] * 1.2), Math.min(1, col[2] * 1.25)] : col;
       for (let k = 0; k < pts.length; k++) {
         const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.4) continue;
         const tx = (b[0] - a[0]) / len, tz = (b[1] - a[1]) / len, nx = tz * sg, nz = -tx * sg, inside = [(a[0] + b[0]) / 2 - nx * 3, y0 + H / 2, (a[1] + b[1]) / 2 - nz * 3];
-        const bays = Math.max(1, Math.round(len / bay)), blank = len < 1.7;   // (a short return: no window)
-        const strip = (ya, yb, row, n, cc) => { const [v0, v1] = fV(blank ? rows[4] : row, n); g.quadO([a[0], ya, a[1]], [b[0], ya, b[1]], [b[0], yb, b[1]], [a[0], yb, a[1]], cc, inside, [[0, v0], [bays, v0], [bays, v1], [0, v1]]); };
-        strip(y0 - 0.5, y0 + G0, shop && S !== 'g' && S !== 'm' ? F.shop : rows[0], 0, S === 'b' ? wh : col);
-        for (let n = 0; n < nf; n++) strip(y0 + G0 + n * fh, y0 + G0 + (n + 1) * fh, n === nf - 1 && nf > 1 ? rows[3] : n === 0 ? rows[1] : rows[2], n + 1, col);
+        const bays = Math.max(1, Math.round(len / bay)), blank = len < 1.7 || !seen(a, b, nx, nz);   // (a short return: no window; a wall no camera by the lap can face: plain, one quad)
+        const strip = (ya, yb, row, m, cc) => { const [v0, v1] = fV(row, m); g.quadO([a[0], ya, a[1]], [b[0], ya, b[1]], [b[0], yb, b[1]], [a[0], yb, a[1]], cc, inside, [[0, v0], [bays, v0], [bays, v1], [0, v1]]); };
+        if (blank) { strip(y0 - 0.5, y0 + H, pl, Math.min(np, nf + 1), col); continue; }
+        strip(y0 - 0.5, y0 + G0, shop && S !== 'g' && S !== 'm' ? F.shop : gr, 1, S === 'b' ? wh : col);
+        // the storeys over it: from the stack's foot (the first floor's windows) as many as fit under the rest, which end at its top (the storey under the cornice)
+        for (let n = 0; n < nf;) { const r = nf - n, foot = S === 's' && !n, m = r <= nr && (!foot || r === nr || r === 1) ? r : foot ? Math.min(nr - 1, r - 1) : S === 'b' ? Math.min(nr - 1, r - 1) : Math.min(nr, r);
+          strip(y0 + G0 + n * fh, y0 + G0 + (n + m) * fh, S === 's' && nf === 1 ? F.s1 : m === r ? top : top + nr - m, m, col); n += m; }
         if (len < 2.5 || H < 7 || nrDist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) > 70) continue;
-        const uv = (() => { const v = fV(F.wall, 0)[0] + 0.01; return [[0.1, v], [0.12, v], [0.12, v + 0.004], [0.1, v + 0.004]]; })();
+        const uv = (() => { const v = fV(F.wall, 1)[0] + 0.005; return [[0.1, v], [0.12, v], [0.12, v + 0.002], [0.1, v + 0.002]]; })();
+        const en = nrNear((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), eye = (en.i >= 0 ? T.hy[en.i] : 18) + 8;   // (over the camera's height a course's top is never seen)
         const ledge = (y, h, d, back) => {   // a stone course standing d out of the wall; back: the parapet's coping and its inner face, seen from above
           const c = S === 'b' ? [0.86, 0.83, 0.76] : wh.map(v => Math.min(1, v * 1.05)), P3 = (e, o, yy) => { const q = e ? b : a, x = e ? d : -d; return [q[0] + nx * o + tx * x, yy, q[1] + nz * o + tz * x]; };
-          g.quadO(P3(0, d, y), P3(1, d, y), P3(1, d, y + h), P3(0, d, y + h), c, inside, uv); g.quadO(P3(0, -back, y + h), P3(1, -back, y + h), P3(1, d, y + h), P3(0, d, y + h), c, [inside[0], y - 5, inside[2]], uv);
+          g.quadO(P3(0, d, y), P3(1, d, y), P3(1, d, y + h), P3(0, d, y + h), c, inside, uv); if (y + h < eye) g.quadO(P3(0, -back, y + h), P3(1, -back, y + h), P3(1, d, y + h), P3(0, d, y + h), c, [inside[0], y - 5, inside[2]], uv);
           if (d > 0.3) g.quadO(P3(0, 0, y), P3(1, 0, y), P3(1, d, y), P3(0, d, y), c.map(v => v * 0.6), [inside[0], y + 9, inside[2]], uv); };
         ledge(y0 + H - (S === 'm' ? 0.3 : 0.45), S === 'm' ? 0.35 : 0.5, S === 'm' ? 0.12 : S === 'b' ? 0.3 : 0.55, 0.35); if (S === 's') { ledge(y0 + G0 - 0.12, 0.3, 0.22, 0); if (nf > 3) ledge(y0 + H - fh - 0.1, 0.22, 0.25, 0); }
         if (S === 'g') for (let q = 0; q <= bays; q++) { const u = q / bays, x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u, r = 0.32; if (q % 2 && bay < 4) continue;   // (the buttresses' plain pinnacles)
@@ -577,6 +601,9 @@
     });
     const fTex = ownTex(lnFacadeTex()); out.winMaps = [fTex];
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: fTex, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
+    { const prev = facMat.onBeforeCompile, key = facMat.customProgramCacheKey();   // (the night's lit windows, js/render.js litWindows, by whole numbers of vUv: there each storey of a stack gets its own)
+      facMat.onBeforeCompile = (sh, r) => { prev.call(facMat, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'vec2 lnV = vec2( vUv.x, vUv.y + floor( vUv.y * ' + FR + '.0 ) );\n#define vUv lnV\n#include <emissivemap_fragment>\n#undef vUv'); };
+      facMat.customProgramCacheKey = () => key + '|lnF'; }
     facC.addTo(root, facMat, true, true); roofs.addTo(root, matB, true, true);
 
     /* ---- the other streets within 70 m: asphalt ribbons on the paving (cut away inside the race's barriers) ---- */
@@ -593,11 +620,16 @@
         const mit = (k) => { const a = dir[Math.max(0, k - 1)], b = dir[Math.min(dir.length - 1, k)], x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z) || 1, f = Math.min(1.6, 2 / l); return [-z / l * f, x / l * f]; };
         for (let k = 0; k < dir.length; k++) { const [tx, tz, l] = dir[k], n = Math.max(1, Math.round(l / 3)), m0 = mit(k), m1 = mit(k + 1); for (let q = 0; q <= n - (k + 1 < dir.length ? 1 : 0); q++) { const t = l * q / n, m = q === 0 ? m0 : q === n ? m1 : [-tz, tx]; Q.push([pts[k][0] + tx * t, pts[k][1] + tz * t, m[0], m[1], acc + t]); } acc += l; }
         const P2 = (q, o, h) => { const x = q[0] + q[2] * o, z = q[1] + q[3] * o; return [x, y(x, z) + lift + h, z]; };
-        for (let k = 0; k + 1 < Q.length; k++) { const a = Q[k], b = Q[k + 1], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (nrDist(mx, mz) > 70) continue;
-          const band = (o0, o1, h, col, mark) => { const A = P2(a, o0, h), B2 = P2(a, o1, h), C = P2(b, o1, h), D = P2(b, o0, h); if (![A, B2, C, D].every(p => free(p[0], p[2]))) return; if (mark && other((A[0] + C[0]) / 2, (A[2] + C[2]) / 2, id)) return; gs.get(mx, mz).quadUp(A, B2, C, D, [col, col, col, col]); };
-          band(-W, 0, 0, asp); band(0, W, 0, asp); if (hw === 'service' && W < 1.6) continue;
-          for (const sd of [-1, 1]) band(sd > 0 ? W : -W - 0.3, sd > 0 ? W + 0.3 : -W, 0.02, KB, true);
-          if (lanes > 1 && k % 2) band(-0.06, 0.06, 0.025, WL, true); }
+        const near = Q.map((a, k) => k + 1 < Q.length && nrDist((a[0] + Q[k + 1][0]) / 2, (a[1] + Q[k + 1][1]) / 2) <= 70);
+        const band = (o0, o1, h, col, mark, dash) => {   // a strip along the street; pieces in one straight line and slope (to 1 cm) are one quad
+          const A = Q.map(q => P2(q, o0, h)), B = Q.map(q => P2(q, o1, h)), ok = near.map((v, k) => v && !(dash && k % 2 === 0) && [A[k], B[k], B[k + 1], A[k + 1]].every(p => free(p[0], p[2])) && !(mark && other((A[k][0] + B[k + 1][0]) / 2, (A[k][2] + B[k + 1][2]) / 2, id)));
+          const onLine = (E, k, q, e) => { const a = E[k], b = E[e], p = E[q], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy + (p[2] - a[2]) * dz) / (dx * dx + dy * dy + dz * dz || 1); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t, p[2] - a[2] - dz * t) < 0.01; };
+          for (let k = 0; k + 1 < Q.length;) { if (!ok[k]) { k++; continue; } let e = k + 1;
+            while (e + 1 < Q.length && ok[e] && e - k < 8) { let line = true; for (let q = k + 1; q <= e && line; q++) line = onLine(A, k, q, e + 1) && onLine(B, k, q, e + 1); if (!line) break; e++; }
+            gs.get((A[k][0] + B[e][0]) / 2, (A[k][2] + B[e][2]) / 2).quadUp(A[k], B[k], B[e], A[e], [col, col, col, col]); k = e; } };
+        band(-W, 0, 0, asp); band(0, W, 0, asp); if (hw === 'service' && W < 1.6) continue;
+        for (const sd of [-1, 1]) band(sd > 0 ? W : -W - 0.3, sd > 0 ? W + 0.3 : -W, 0.02, KB, true);
+        if (lanes > 1) band(-0.06, 0.06, 0.025, WL, true, true);
       }
       gs.addTo(root, matV, false, true);
     }
@@ -719,16 +751,16 @@
 
     /* ---- the town beyond the corridor (400 m cells, ±12 km): the roofs of the surface model, grey and brown ---- */
     {
-      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
+      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gfs = new Map(), gfAt = (i, j) => { const k = Math.floor(i * 4 / n) + ',' + Math.floor(j * 4 / n); if (!gfs.has(k)) gfs.set(k, new GB()); return gfs.get(k); };   // (4 x 4 pieces: those behind the camera are not drawn)
       const colF = (h, x, z) => { const k = 0.88 + crH(Math.floor(x / 400), Math.floor(z / 400), 3) * 0.16, t = clamp(h / 40, 0, 1); return [lerp(0.5, 0.62, t) * k, lerp(0.5, 0.6, t) * k, lerp(0.46, 0.57, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell, hv = H(a, b); return [xx, hv <= F.lo + 1.01 ? RIVER - 3 : hv - (inner(xx, zz) ? 14 : 0.3), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < RIVER - 0.5) continue;
-        gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
+        gfAt(i, j).quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      for (const gf of gfs.values()) addM(gf, matV);
     }
 
     /* ---- the terrain tiles and the verges ---- */
@@ -745,7 +777,7 @@
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => k < 2 ? kerb : vg);   // (the granite kerb, flush: the asphalt's width as it was)
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
-            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 6); pv[si] = rv;
+            if (pv[si] >= 0) { if (side > 0) { gv.link(pv[si], rv, 0, 1); gv.link(pv[si], rv, 2, 5); } else { gv.link(pv[si], rv, 0, 3); gv.link(pv[si], rv, 4, 5); } } pv[si] = rv;   // (the kerb's edge: two points in one place, a sharp line)
           }
         }
         addM(gv, gMat);
