@@ -1765,6 +1765,7 @@
     sign: [0.1, 0.22, 0.48], white: [0.96, 0.96, 0.94], warm: [1, 0.95, 0.8], pave: [0.8, 0.79, 0.76], booth: [0.86, 0.85, 0.82], clad: [0.72, 0.75, 0.79], boards: [0.56, 0.43, 0.3] };
   function* standAround(o, A, feet, sbAt, tier, def, circles, ms) {   // (a generator: a yield before each stand, World.peopleSteps)
     if (!feet.length) return;
+    const PAVE = (A.rbLook && A.rbLook[def.id] && A.rbLook[def.id].paveC) || AR_COL.pave;   // (paveC, opt-in: a track's own colour of the paths round its stands, js/world-batangas.js)
     const gH = o.groundH, T = A.T, q = {}, gr = (x, z, y) => { const h = gH(x, z); return Number.isFinite(h) ? h : y; }, temp = STAND_TEMP.has(def.id), up = [0, 1, 0];
     const PLU = kq(KIT.plain, 0, 1, 0.5, 0.5), clear = (x, z, r) => circles.push([x, z, r]);
     // a box (no bottom) at (x, y0, z): w along (tx, tz), d across, h high; plain faces, or a band on its front (+across: (-tz, tx))
@@ -1800,10 +1801,10 @@
     // a piece of paving a b c d (around) on the ground: one flat quad, or, where the world gives the drawn ground's height (o.yardH: Spa), pieces
     // of at most 1 m on it: no grass through them and no edge in the air on a slope
     const slab = (gb, a, b, c, d, uv) => {
-      if (!o.yardH) { gb.quad(a, b, c, d, up, AR_COL.pave, null, uv); return; }
+      if (!o.yardH) { gb.quad(a, b, c, d, up, PAVE, null, uv); return; }
       const H2 = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), n = Math.max(1, Math.ceil(Math.max(H2(a, b), H2(d, c)))), m = Math.max(1, Math.ceil(Math.max(H2(a, d), H2(b, c)))), mix = (A0, B0, C0, D0, u, v) => (A0 * (1 - u) + B0 * u) * (1 - v) + (D0 * (1 - u) + C0 * u) * v;
       const at = (u, v) => { const x = mix(a[0], b[0], c[0], d[0], u, v), z = mix(a[2], b[2], c[2], d[2], u, v); return [x, o.yardH(x, z) + 0.14, z]; }, tex = (u, v) => [0, 1].map(k => mix(uv[0][k], uv[1][k], uv[2][k], uv[3][k], u, v));
-      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const Q = [[i / n, j / m], [(i + 1) / n, j / m], [(i + 1) / n, (j + 1) / m], [i / n, (j + 1) / m]]; gb.quad(...Q.map(e => at(...e)), up, AR_COL.pave, null, Q.map(e => tex(...e))); }
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const Q = [[i / n, j / m], [(i + 1) / n, j / m], [(i + 1) / n, (j + 1) / m], [i / n, (j + 1) / m]]; gb.quad(...Q.map(e => at(...e)), up, PAVE, null, Q.map(e => tex(...e))); }
     };
     // a paved way on the ground along a line (2D points), w wide on it (its slabs along it), the trees on it cleared
     const way = (L, w, col) => {
@@ -1852,16 +1853,16 @@
       // (a small stand, a street circuit's few rows of 20 m: its front, its ends' signs and its roof only, not a concourse of its own)
       let blen = 0; for (let k = 1; k < B.length; k++) if (!B[k].gap) blen += Math.hypot(B[k].p[0] - B[k - 1].p[0], B[k].p[2] - B[k - 1].p[2]);   // (not across a gap between its pieces)
       const big = blen >= 24 && f.nrows >= 4, back = B.map(e => [e.p[0] - e.f[0] * (wo + AR.apron / 2), e.p[2] - e.f[1] * (wo + AR.apron / 2)]), b0 = back[0], b1 = back[back.length - 1];
-      if (big) { let piece = [b0[0] - tx * 5, b0[1] - tz * 5]; piece = [piece]; for (let k = 0; k < back.length; k++) { if (k && B[k].gap) { way(piece, AR.apron, AR_COL.pave); piece = []; } piece.push(back[k]); }
-        piece.push([b1[0] + tx * 5, b1[1] + tz * 5]); way(piece, AR.apron, AR_COL.pave); }
+      if (big) { let piece = [b0[0] - tx * 5, b0[1] - tz * 5]; piece = [piece]; for (let k = 0; k < back.length; k++) { if (k && B[k].gap) { way(piece, AR.apron, PAVE); piece = []; } piece.push(back[k]); }
+        piece.push([b1[0] + tx * 5, b1[1] + tz * 5]); way(piece, AR.apron, PAVE); }
       if (big) for (const [e, s] of [[B[0], -1], [B[B.length - 1], 1]]) {   // paths off its ends, out and away from the road (as far as they keep clear of it)
         const l = Math.hypot(e.f[0], e.f[1]) || 1, fx = e.f[0] / l, fz = e.f[1] / l, ox = (tx * s - fx) * 0.7071, oz = (tz * s - fz) * 0.7071, x0 = e.p[0] - fx * (wo + AR.apron / 2) + tx * s * 5, z0 = e.p[2] - fz * (wo + AR.apron / 2) + tz * s * 5, pts = [[x0, z0]];
         for (let d = 2; d <= 22; d += 2) { const x = x0 + ox * d, z = z0 + oz * d; if (A.clearance(x, z) < 5) break; pts.push([x, z]); }
-        if (pts.length > 4) way(pts, AR.path, AR_COL.pave);
+        if (pts.length > 4) way(pts, AR.path, PAVE);
       }
       if (big) for (const [e0, e1, s] of [[Fr[0], B[0], -1], [Fr[Fr.length - 1], B[B.length - 1], 1]]) {   // (from in front of it, not past the barrier: at most a metre off it)
         let d = 1.5; while (d > -1 && A.clearance(e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d) < 1.0) d -= 0.5;
-        way([[e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d], [e1.p[0] + tx * s * 2.6 - e1.f[0] * wo, e1.p[2] + tz * s * 2.6 - e1.f[1] * wo]], 4, AR_COL.pave); }
+        way([[e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d], [e1.p[0] + tx * s * 2.6 - e1.f[0] * wo, e1.p[2] + tz * s * 2.6 - e1.f[1] * wo]], 4, PAVE); }
       // the strip in front: paved from the stand's front 3.5 m out, at most to a metre off the barrier (the vendors' walkway); the ground beyond stays the world's own
       // (def.standWalk, a track's own cross-sections there, from its map: [from, to, bands] for the stand whose middle lies between from and to
       // (metres after the start line); the bands from the stand's front outwards, each [kind, width]: kind 0 pavers, 1 grass (the ground as it
@@ -1869,7 +1870,7 @@
       // concrete a kerb, white lines along the lane's edges, a gully at the kerb every 24 m. A stand without one: the plain strip, as before)
       const sw = def.standWalk && def.standWalk.find(w => (f.s >= w[0] && f.s <= w[1]) || (f.s - T.len >= w[0] && f.s - T.len <= w[1]));
       if (sw) { const bands = sw[2], fixed = bands.reduce((a, b) => a + (b[1] || 0), 0), flex = bands.some(b => b[1] == null), toWall = bands.length && bands[bands.length - 1][0] === 3 ? 0.35 : 1.0;   // (concrete last: on to the wall's foot)
-        const BH = [0.08, 0, 0.065, 0.08], BC = [AR_COL.pave, null, [0.3, 0.3, 0.31], [0.7, 0.7, 0.68]], KERB = [0.8, 0.8, 0.78], LINE = [0.93, 0.93, 0.9], GUL = [0.1, 0.1, 0.11];
+        const BH = [0.08, 0, 0.065, 0.08], BC = [PAVE, null, [0.3, 0.3, 0.31], [0.7, 0.7, 0.68]], KERB = [0.8, 0.8, 0.78], LINE = [0.93, 0.93, 0.9], GUL = [0.1, 0.1, 0.11];
         // (the heights: the ground's mesh is coarser than its height function. Hard from the stand's foot: on the chord from the foot to the wall, as the plain strip; beyond grass:
         // the highest of the ground there and 2.5 m round it)
         const hard = bands.length && bands[0][0] !== 1, gy = (x, z) => gr(x, z, 0);
@@ -1912,7 +1913,7 @@
             const nu = Math.max(1, Math.ceil((cur.d - prev.d) / o.paveFine)), nv = Math.max(1, Math.ceil(Math.max(gap, prev.g) / o.paveFine)), gb = sbAt(e.p[0], e.p[2]);
             const pt = (u, v) => { const x = (prev.i[0] + (cur.i[0] - prev.i[0]) * u) * (1 - v) + (prev.o[0] + (cur.o[0] - prev.o[0]) * u) * v, z = (prev.i[2] + (cur.i[2] - prev.i[2]) * u) * (1 - v) + (prev.o[2] + (cur.o[2] - prev.o[2]) * u) * v; const g = prev.g + (gap - prev.g) * u, k = (prev.g < 13.9 ? 1 - u : 0) + (gap < 13.9 ? u : 0); return [x, gr(x, z, 0) + 0.07 + 0.07 * k * Math.max(0, 1 - (1 - v) * g / 2.5), z]; };   // (where the strip ends a metre off the barrier, its edge there 7 cm higher: over the circuit's verge ribbon)
             for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const u0 = a / nu, u1 = (a + 1) / nu, v0 = b / nv, v1 = (b + 1) / nv, d0 = (prev.d + (cur.d - prev.d) * u0) / 4, d1 = (prev.d + (cur.d - prev.d) * u1) / 4;
-              gb.quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), up, AR_COL.pave, null, [[d0, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v1)], [d0, kv(KIT.pave, v1)]]); }
+              gb.quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), up, PAVE, null, [[d0, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v0)], [d1, kv(KIT.pave, v1)], [d0, kv(KIT.pave, v1)]]); }
           } else
           if (paved && cur && prev && !e.gap) slab(sbAt(e.p[0], e.p[2]), prev.i, cur.i, cur.o, prev.o, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
@@ -1973,7 +1974,7 @@
       if (big) { const p = along(blen / 2), l = Math.hypot(p.fx, p.fz) || 1, fx = p.fx / l, fz = p.fz / l, s0 = wo + AR.apron, pts = [[p.x - fx * s0, p.z - fz * s0]]; let s = s0;
         while (s < s0 + AR.gate) { s += 2; const x = p.x - fx * s, z = p.z - fz * s; if (A.clearance(x, z) < 4 || !free(x, z, 2.6)) break; pts.push([x, z]); }
         if (pts.length > 5) {
-          way(pts, AR.path, AR_COL.pave);
+          way(pts, AR.path, PAVE);
           const [gx, gz] = pts[pts.length - 1], g0 = gr(gx, gz, p.y - 3), ax = -fz, az = fx;   // (across the path)
           for (const sd of [-1, 1]) boxA(gx + ax * sd * 2.3, g0, gz + az * sd * 2.3, 0.34, 0.34, 3.4, ax, az, AR_COL.sign);   // its pillars, the beam with the letter
           boxA(gx, g0 + 3.4, gz, 4.94, 0.36, 0.62, ax, az, AR_COL.sign);

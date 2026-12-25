@@ -21,7 +21,7 @@
   if (!LK || typeof LK.extra !== 'function') return;
   // x east, z south; m from the start line
   const ROAD = [[85.3, 49.1], [131.1, 16.0], [159.0, -4.2], [161.1, -5.7], [293.8, -101.1]];   // w28397809: from 80 m, nearest (46.4 m) at (227.4, -53.4), to the junction
-  const HW = 3.5, COL = [0.9, 0.9, 0.92];   // (COL: the service roads' asphalt)
+  const HW = 3.5, COL = [0.92, 0.85, 0.77];   // (COL: the service roads' asphalt)
   const base = LK.extra, bBase = LK.build;
   LK.extra = function (o) { const st = base(o) || {}; add(o, st); return st; };
   LK.build = function (o) { if (bBase) bBase(o); keepLots(o.exclPush); };

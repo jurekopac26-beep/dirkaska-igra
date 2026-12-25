@@ -48,7 +48,7 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Medalje in časi:* proga medalj nima (vožnja na čas šteje samo najboljši krog). Dirke računalnika v »Klasični« so iste kot na `main` (zmagovalci: suho 199,14 s, dež 236,73 s, formula 175,79 s, vzdržljivostni 177,08 s, avto 195,28 s); vseh pet zlatih zapisov `races` za Batangas velja.
   - *Letni čas (odgovor 1):* mešano: zelena trava z rjavimi, posušenimi zaplatami na tratah ob progi in na terenu (`btDry` v `LK.verge` in `colMod`); pokošeni pasovi ostanejo, sladkorni trs in gaji ostanejo zeleni.
   - *Tribune (odgovor 3):* vse ostanejo, kot so; v `js/tracks/batangas.js` je zaradi oprijema dodano samo polje `runoffEarth: true`, podatki o tribunah, osi, širini in ograjah so isti.
-  - *Vir:* Copernicus Sentinel-2 L2A, 10 m (7. 3. 2024, 6. 4. 2025, 5. 2., 8. 4. in 16. 4. 2026; popis #1627): cone so rjava zemlja in suha trava, februarja je planota precej zelena, aprila rjava. Pri 10 m se ozki pasovi ne vidijo; natančna barva, velikost in lega zaplat so **ocena**. Deževna doba ni preverjena. Vrstica za »Zasluge« je v `docs/zasluge/batangas.md` in `README.md`.
+  - *Vir:* Copernicus Sentinel-2 L2A, 10 m (7. 3. 2024, 6. 4. 2025, 5. 2., 8. 4. in 16. 4. 2026; popis #1627): cone so rjava zemlja in suha trava, februarja je planota precej zelena, aprila rjava. Pri 10 m se ozki pasovi ne vidijo; natančna barva, velikost in lega zaplat so **ocena**. Deževna doba je preverjena 25. 12. 2026 (spodaj). Vrstica za »Zasluge« je v `docs/zasluge/batangas.md` in `README.md`.
   - *Meritev* (`tests/browser/perf.test.mjs`, najslabše mesto kroga): prej 234 klicev risanja (največ 276) in 790 tisoč oglišč (največ 839 tisoč); potem 230 (največ 272) in 814 tisoč (največ 858 tisoč). Meja je 300 klicev in 900 tisoč oglišč.
   - *Ostane odprto:* drevesa bližje ograji (L 420–600, 2.200–2.400 in 2.600–3.000 m): dodana v drugi fazi (spodaj); svetla tla za boksi in stavbe po obrisih (narejeno v tretji fazi); toplejši ton asfalta (skupna koda); svetel pas L 868–928 m (makadam ali gola tla: **neznano**; svetlejša zaplata narejena v tretji fazi).
 - **Druga faza (23. 12. 2026):** proga prevožena v pogledu za avtom na vsakih 100 m (36 posnetkov) in primerjana z OSM, višinami in karto krošenj. Lukenj, lebdenja, prekrivanja in dreves na cesti ni.
@@ -79,5 +79,19 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Pregled:* cela proga podnevi v obe smeri na največ 100 m, dež in noč na šestih mestih; drugih napak v risanju ni.
   - *Izris* (`perf.test.mjs`, telefon): prej in potem 212 klicev (največ 242) in 694 tisoč oglišč (največ 734 tisoč).
   - *Slike pred/po:* veja `slike/batangas-faza-3-2412`. *Golden:* potreben za `batangas` (že zaradi prejšnjih faz), osveži ga Združevanje.
+- **Posodobitev 25. 12. 2026 (videz tal, asfalta, ograj in rastja):** izhodišče `zbirna/faza-3-ostali-c-2512` (`fd1fe1013`). Os, širina, višine, ograji in oprijem so enaki (1.799 točk, podlaga na vsaki drugi točki med ograjama).
+  - *Trava:* živo zelena in gorčična sta zdaj olivna in slamnata, prehodi so mehki, pokošenih pasov ni več (skoraj neviden ostanek ob cesti). Trava ostane mešana, kot je izbral uporabnik.
+  - *Izletne cone:* rjavo-oranžna zemlja namesto rumenega peska; zaplate suhe trave, robovi in konci con se prelijejo v travo namesto ravne črte.
+  - *Asfalt:* toplejši in svetlejši siv (prej modrikast), s šibkimi lisami in močnejšo sledjo gum; enako povezavi, servisne poti in obcestje.
+  - *Robniki, ograje in zidovi:* zbledela rdeča in umazana bela s prahom in gumo; jeklo in beton sta postarana (prej bela).
+  - *Boksi:* svetel beton za stavbami namesto rumene ploskve; pešpoti pri tribunah so zamolkle.
+  - *Rastje:* listje je temnejše in olivno; po karti krošenj (Meta/WRI) je tam, kjer ta kaže vsaj 2 m, 4–14 m za ograjo dodanih približno 500 grmov in mladih dreves. Vrsta in velikost sta **ocena**.
+  - *Griči:* na obzorju so že po višinskem modelu; kamera za avtom jih skoraj ne vidi, zato niso spremenjeni.
+  - *Vir barv:* Copernicus Sentinel-2 L2A, 10 m (16. 7. 2022, 26. 2. 2024, 8. 4., 26. 5. in 20. 7. 2026): asfalt je topel siv, trava olivna do slamnata, zemlja rjavo-oranžna, julija 2026 (deževna doba) je planota zelena in manj nasičena kot prej v igri. Drobni vzorci, robniki in obraba so **ocena**. V OSM novih podatkov ni.
+  - *Skupna koda:* `LK.barTone` (`js/world-rbring.js`) in `paveC` (`js/world-ljudje.js`), privzeto izklopljeni; drugih prog ne spremenita.
+  - *Izris* (`perf.test.mjs`, telefon): prej 212 klicev (največ 242) in 694 tisoč oglišč (največ 734 tisoč), potem 213 (241) in 711 (757).
+  - *Slike pred/po:* veja `slike/batangas-2512`. *Golden:* potreben za `batangas`.
+  - *Neogledano:* šest fotografij dirkališča na Wikimedia Commons (CC BY 4.0 in CC BY-SA 3.0/4.0) iz tega okolja ni bilo dosegljivih; licence so preverjene, vsebina ne.
+  - *Vprašanje:* desno od ciljne ravnine (−180 do +30 m) je na posnetkih po letu 2022 skoraj bela ploskev, dolga ~200 m. **A** svetel beton (narejeno); **B** svetla streha nad prostorom za ekipe. Pri 10 m se tega ne vidi.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.
