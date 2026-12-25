@@ -41,6 +41,16 @@ try {
   // the car in place, all still, the last frame just drawn: the next one is due to be left out
   const settle = async () => { await page.waitForFunction(() => { if (Garage3D.busy || Garage3D.swapping || !Garage3D.calm) { __loop.step(); return false; } return true; }, null, { timeout: 120000, polling: 50 });
     return page.evaluate(() => { for (let i = 0; i < 60; i++) if (__loop.step() && Garage3D.calm) return true; return false; }); };
+  // (at rest: all the work in steps done: 30-40 more drawn frames and the hologram's 25 views, each read back from the graphics. Drawn by the
+  // processor (GitHub has no graphics card) the same finite work took over 2 min. So, as in garaza-tekoca-3, nothing is really drawn while the
+  // test only waits for the rest: nothing is checked meanwhile, the frames and the jobs run as always; then all is drawn again, settle() too)
+  const rest = async () => {
+    await page.evaluate(() => { const g = Garage3D.renderer.getContext(), own = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'readPixels', 'getBufferSubData'];
+      for (const k of own.slice(0, 4)) g[k] = () => {}; g.readPixels = (x, y, w, h, f, t, d) => { if (d && d.fill) d.fill(200); }; g.getBufferSubData = (t, o, d) => { d.fill(200); };
+      __loop.real = () => { for (const k of own) delete g[k]; }; });
+    try { await page.waitForFunction(() => { if (Garage3D.idle) return true; __loop.step(); return false; }, null, { timeout: 120000, polling: 50 }); }
+    catch (e) { throw new Error('not at rest: ' + JSON.stringify(await page.evaluate(() => ({ idle: Garage3D.idle, calm: Garage3D.calm, busy: Garage3D.busy, drawn: __loop.drawn }))) + ' ' + e.message); }
+    finally { await page.evaluate(() => __loop.real()); } };
   const turn = async (to) => { await page.evaluate(() => { __loop.seen = null; __loop.arm = true; }); await page.setViewportSize(to); await page.waitForFunction(() => __loop.seen, null, { timeout: 60000 }); return page.evaluate(() => __loop.seen); };
   const work = (on) => page.evaluate((on) => { const H = __loop; if (H.job) { H.job.stop(); H.job = null; } if (on) H.job = Garage3D.work((function* () { for (;;) yield 1; })(), 3); }, on);
 
@@ -50,7 +60,7 @@ try {
     await work(waiting); await page.evaluate(() => document.getElementById('g-next').click());
     const still = await settle(), now = await page.evaluate(() => Garage3D.cur.M.id);
     T.check(`${why}: another car in place, the scene still`, still && now !== was, JSON.stringify({ still, was, now }));
-    if (!waiting) { await page.waitForFunction(() => { if (Garage3D.idle) return true; __loop.step(); return false; }, null, { timeout: 120000, polling: 50 }); await settle(); }
+    if (!waiting) { await rest(); await settle(); }
     const left = await page.evaluate(() => !__loop.step());
     T.check(`${why}: not turned, the next frame left out`, left); await settle();
     for (const [name, to] of [['lying down', LYING], ['upright', UP]]) {
