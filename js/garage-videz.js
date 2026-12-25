@@ -364,7 +364,7 @@
       const pic = ({ px, w, h, wheels }) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d'), d = x.createImageData(w, h), r = w * 4; for (let y = 0; y < h; y++) d.data.set(px.subarray((h - 1 - y) * r, (h - y) * r), y * r); x.putImageData(d, 0, 0); c.wheels = wheels; return c; };
       onmessage = async ({ data: q }) => {
         if (q.img) { IMG.set(q.url, q.img); return; }
-        if (q.side) { CAR.set(q.key, { side: pic(q.side), top: pic(q.top) }); while (CAR.size > 4) CAR.delete(CAR.keys().next().value); return; }
+        if (q.side) { CAR.delete(q.key); CAR.set(q.key, { side: pic(q.side), top: pic(q.top) }); while (CAR.size > 4) CAR.delete(CAR.keys().next().value); return; }
         try {
           const b = await createImageBitmap(IMG.get(q.url)), car = q.key ? CAR.get(q.key) : null; if (b.width !== q.W || b.height !== q.H || (q.key && !car)) throw 0;
           const x = new OffscreenCanvas(q.W, q.H).getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); b.close();
@@ -381,8 +381,8 @@
       } catch (_) { scrW = false; }
       return scrW;
     }
-    // (its picture's file sent to the worker once; sent: 1 on its way, 2 there, 0 not to be had)
-    function sendPic(url) { if (sent.has(url)) return; sent.set(url, 1); fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(img => { if (scrW) scrW.postMessage({ url, img }); sent.set(url, 2); }).catch(() => { sent.set(url, 0); }); }
+    // (its picture's file sent to the worker once; sent: 1 on its way, 2 there; it did not come: forgotten, asked for again the next time)
+    function sendPic(url) { if (sent.has(url)) return; sent.set(url, 1); fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(img => { if (scrW) scrW.postMessage({ url, img }); sent.set(url, 2); }).catch(() => { sent.delete(url); }); }
     function sendCar(key, q) { const P = [q.side, q.top].map(c => { const px = c.px; c.px = null; return px && { px, w: c.width, h: c.height, wheels: c.wheels }; }); if (P[0] && P[1] && screenW()) scrW.postMessage({ key, side: P[0], top: P[1] }, [P[0].px.buffer, P[1].px.buffer]); }
     // (a screen painted: its canvas kept, not made anew; px: its pixels, put on it a strip a step)
     function* paint(i, im, nums, car) {
@@ -391,8 +391,8 @@
       const x = cv.getContext('2d', { willReadFrequently: true }); let px = null;
       if (!Garage3D.atOnce && screenW()) {
         sendPic(url); while (sent.get(url) === 1 && !Garage3D.atOnce) yield 2;
-        if (sent.get(url) === 2 && scrW && !Garage3D.atOnce) { const n = ++scrN; let there = false;
-          try { scrs.set(n, (b) => { px = b; there = true; }); scrW.postMessage({ n, url, W, H, i, k, nums: nums[i], key: car ? car.sent : null, drv: st.drv, tyre }); while (!there && !Garage3D.atOnce) yield 2; } finally { scrs.delete(n); } }
+        if (sent.get(url) === 2 && scrW && !Garage3D.atOnce) { const n = ++scrN; let there = false; const late = setTimeout(() => { there = true; }, 3000);   // (no answer in 3 s: painted here, one that comes later is dropped)
+          try { scrs.set(n, (b) => { px = b; there = true; }); scrW.postMessage({ n, url, W, H, i, k, nums: nums[i], key: car ? car.sent : null, drv: st.drv, tyre }); while (!there && !Garage3D.atOnce) yield 2; } finally { clearTimeout(late); scrs.delete(n); } }
       }
       if (px) { for (let y = 0; y < H; y += 144) { const h = Math.min(144, H - y); x.putImageData(new ImageData(new Uint8ClampedArray(px, y * W * 4, h * W * 4), W, h), 0, y); yield; } return { cv, px }; }
       x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0); yield* paintHere(x, W, H, i, k, nums[i], car, st.drv, tyre); return { cv, px };
