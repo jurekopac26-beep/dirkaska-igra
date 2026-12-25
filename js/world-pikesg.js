@@ -35,7 +35,7 @@
     sedge: [[0.45, 0.43, 0.28], [0.52, 0.48, 0.32]],           // the tundra's sedges and grasses, dry tips
     grus: [[0.6, 0.5, 0.45], [0.66, 0.56, 0.5]],               // the washed-off gravel
   };
-  const bark = [[0.33, 0.21, 0.15], [0.6, 0.37, 0.22]], ponC = [[0.19, 0.28, 0.12], [0.24, 0.31, 0.14], [0.21, 0.27, 0.13]];   // ponderosa: dark foot, orange plates; yellow-green needles
+  const bark = [[0.27, 0.19, 0.15], [0.43, 0.29, 0.21]], ponC = [[0.19, 0.28, 0.12], [0.24, 0.31, 0.14], [0.21, 0.27, 0.13]];   // ponderosa: dark foot, orange plates; yellow-green needles
   const dusted = (R, pair, d) => { const c = vary(mix3(pair[0], pair[1], R()), R, 0.02); return mix3(c, C.dust, clamp(d, 0, 0.5)); };
 
   const build = (ctx, o) => {
