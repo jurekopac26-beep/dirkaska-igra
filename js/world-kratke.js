@@ -1065,7 +1065,7 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (bk[si][i] && !(LK.vergeSoil && k < 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); if (!(BK.rob && k < 2)) return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
-          const wl = vp[si][i][2][1] < -2.6; if (wl && ((k === 2 && !LK.vergeSoil) || (k === 1 && !BK.rob))) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
+          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 2 || (k === 1 && !LK.vergeSoil && !BK.rob))) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (k === 4 || (LK.footSoil && k === 3)) return krGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return krCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
