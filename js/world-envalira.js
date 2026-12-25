@@ -114,6 +114,15 @@
     const gy = (x, z) => nrGround(x, z), keep = (x, z, r) => { exclPush(x, z, r); CR.avoid(x, z, r); };
     const foot = (x, z, L, W, rot) => { const c = Math.cos(rot), s = Math.sin(rot); let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) y = Math.min(y, gy(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2)); return y; };
     const up = (A, B, Cc, D, col) => scen.get((A[0] + Cc[0]) / 2, (A[2] + Cc[2]) / 2).quadUp(A, B, Cc, D, [col, col, col, col]);
+    // seen(g): the chunk g without the faces that look away from every place the camera can stand at (on the ring; in the photo mode up to
+    // 40 m from the car: 47 m from the ring's middle) or stand 440 m and more from it (the fog closes at 400 m): they are never seen, only
+    // counted. For the banks, the lattice towers with their cables and the pistes' poles
+    const EYE = []; for (let i = 0; i < N; i += 6) EYE.push([T.px[i], T.hy[i] + 3, T.pz[i]]);
+    const away = (a, b, c, d, ins) => { const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return false;
+      const mx = (a[0] + b[0] + c[0] + d[0]) / 4, my = (a[1] + b[1] + c[1] + d[1]) / 4, mz = (a[2] + b[2] + c[2] + d[2]) / 4, q = ((mx - ins[0]) * nx + (my - ins[1]) * ny + (mz - ins[2]) * nz < 0 ? -1 : 1) / l; nx *= q; ny *= q; nz *= q;
+      return !EYE.some((e) => (e[0] - mx) * nx + (e[1] - my) * ny + (e[2] - mz) * nz > -47 && Math.hypot(e[0] - mx, e[2] - mz) < 440); };
+    const seen = (g) => ({ quadO: (a, b, c, d, col, ins, ...r) => { if (!away(a, b, c, d, ins)) g.quadO(a, b, c, d, col, ins, ...r); }, triO: (a, b, c, col, ins, ...r) => { if (!away(a, b, c, a, ins)) g.triO(a, b, c, col, ins, ...r); },
+      quadON: (a, b, c, d, na, nb, nc, nd, ins, ...r) => { if (!away(a, b, c, d, ins)) g.quadON(a, b, c, d, na, nb, nc, nd, ins, ...r); } });
     const free = (x, z) => ringD(x, z) > 8.6;   // (beyond the ring's banks of snow)
 
     // the buildings: boxes on their lowest corner, roofs under snow; one by its OSM outline (sk.bldP: a prism, its plan an L); a fuel
@@ -186,8 +195,9 @@
         }
         if (bank) for (const sd of [-1, 1]) {   // (the bank: a rounded heap up from the edge to its top 1 m out, down to the snow 2.4 m out)
           const h0 = hk(j, sd), h1 = hk(j + 1, sd); if (h0 + h1 < 0.01) continue;   // (an opening, another way)
-          const A = sect(j, sd, h0), B = sect(j + 1, sd, h1), m = A[3].p, g = scen.get(m[0], m[2]), ins = [m[0], m[1] - 6, m[2]];
-          for (let k = 0; k + 1 < A.length; k++) g.quadON(A[k].p, B[k].p, B[k + 1].p, A[k + 1].p, A[k].n, B[k].n, B[k + 1].n, A[k + 1].n, ins, BC[k], BC[k], BC[k + 1], BC[k + 1]);
+          const A = sect(j, sd, h0), B = sect(j + 1, sd, h1), m = A[3].p, g = seen(scen.get(m[0], m[2])), ins = [m[0], m[1] - 6, m[2]];
+          const rd = ringD(m[0], m[2]), I = rd < 30 ? [0, 1, 2, 3, 4, 5] : rd > 60 ? [0, heap ? 2 : 3, 5] : heap ? [0, 2, 3, 5] : [0, 1, 3, 5];   // (30 m and more from the ring: three faces of the same rounded heap, from 60 m two)
+          for (let q = 0; q + 1 < I.length; q++) { const k = I[q], l = I[q + 1]; g.quadON(A[k].p, B[k].p, B[l].p, A[l].p, A[k].n, B[k].n, B[l].n, A[l].n, ins, BC[k], BC[k], BC[l], BC[l]); }
         }
         if (lines) {
           const kOf = (o) => Math.max(0, Math.min(ns - 1, Math.floor((o + hw) / w * ns)));
@@ -240,7 +250,7 @@
     }
 
     // the pistes: marker poles (1.8 m, the piste's colour by its difficulty: green, blue, red, black) along an area's edge every 22 m, along
-    // a line's both sides 12 m out every 30 m
+    // a line's both sides 12 m out every 30 m (7 cm thick: three-sided, without lids)
     for (const p of sk.pist || []) {
       const col = C.pist[p[0]] || C.pist[1], area = p[1], P = pairs(p, 2), step = area ? 22 : 30; let run = 0;
       for (let k = 0; k + 1 < P.length; k++) {
@@ -248,7 +258,7 @@
         for (let d = (step - run) % step; d < L; d += step) {
           const x = lerp(ax, bx, d / L), z = lerp(az, bz, d / L), nx = -(bz - az) / L, nz = (bx - ax) / L;
           for (const o of area ? [0] : [-12, 12]) { const px = x + nx * o, pz = z + nz * o; if (!inDem(px, pz) || !free(px, pz) || excluded(px, pz)) continue;
-            const g = scen.get(px, pz), y = gy(px, pz) - 0.2; cyl(g, px, y, pz, 0.035, 2.0, 4, col, col); cyl(g, px, y + 1.55, pz, 0.045, 0.3, 4, C.orange, C.orange); st.piste++; }
+            const g = seen(scen.get(px, pz)), y = gy(px, pz) - 0.2; cyl(g, px, y, pz, 0.035, 2.0, 3, col); cyl(g, px, y + 1.55, pz, 0.045, 0.3, 3, C.orange); st.piste++; }
         }
         run = (run + L) % step;
       }
@@ -262,7 +272,7 @@
       const tops = [];
       P.forEach(([x, z], k) => {
         const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, cx = -uz, cz = ux;
-        const y = gy(x, z) - 0.3, g = scen.get(x, z), show = inDem(x, z);
+        const y = gy(x, z) - 0.3, g = seen(scen.get(x, z)), show = inDem(x, z);
         tops.push(ATT.map(([o, h]) => [x + cx * o, y + h - 1.6, z + cz * o]));
         if (!show) return;
         const NP = 5, lv = (j) => { const t = j / NP, r = lerp(b0, b1, Math.pow(t, 0.8)), hh = t * (ATT[1][1] + 0.6); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + (ux * p + cx * q) * r, y + hh, z + (uz * p + cz * q) * r]); };
@@ -272,10 +282,10 @@
         keep(x, z, b0 + 2); st.tower++;
       });
       for (let k = 0; k + 1 < tops.length; k++) for (let c = 0; c < ATT.length; c++) {
-        const A = tops[k][c], B = tops[k + 1][c], span = Math.hypot(B[0] - A[0], B[2] - A[2]), sag = 0.03 * span, n = 10;
+        const A = tops[k][c], B = tops[k + 1][c], span = Math.hypot(B[0] - A[0], B[2] - A[2]), sag = 0.03 * span, n = 7;
         if (!inDem(A[0], A[2]) && !inDem(B[0], B[2])) continue;
         for (let j = 0; j < n; j++) { const t0 = j / n, t1 = (j + 1) / n, p = (t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t) - 4 * sag * t * (1 - t), lerp(A[2], B[2], t)], P0 = p(t0), P1 = p(t1);
-          if (inDem(P0[0], P0[2])) beam(scen.get(P0[0], P0[2]), P0, P1, 0.035, C.wire); }
+          if (inDem(P0[0], P0[2])) beam(seen(scen.get(P0[0], P0[2])), P0, P1, 0.035, C.wire); }
         st.wire++;
       }
     }
