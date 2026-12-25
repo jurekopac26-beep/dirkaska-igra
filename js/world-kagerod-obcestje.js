@@ -181,10 +181,10 @@
     }
 
     // the paddocks: the outline cut into 4 m squares that lie on the terrain mesh's own triangles (so nothing sinks on the bank below the
-    // road), 1 m ones where the lower one meets the barriers and the pits; its edge runs out over 0.5 m; the asphalt in larger lighter and
+    // road), 1 m ones where the lower one meets the barriers and the pits; its edge runs out over 0.3 to 1.5 m, ragged, where the grass grows in over it (raggedEdge), the upper one's brown with earth; the asphalt in larger lighter and
     // darker fields, paler and greyer than the race track's; in winter snow lies in patches on it (cleared where it is driven)
     const T = A.T, winter = !!LK.winter, pb = LK.pitBox || [0, 0, 1];
-    const pcol = (x, z) => { const f = 1.12 + 0.2 * (patch(x * 0.45, z * 0.45) - 0.5) + 0.1 * (patch(x * 1.7 + 90, z * 1.7) - 0.5); return [f * 0.97, f * 0.96, f * 0.93]; };
+    const pcol = (x, z) => { const f = 1.12 + 0.2 * (patch(x * 0.45, z * 0.45) - 0.5) + 0.06 * (patch(x * 0.8 + 90, z * 0.8) - 0.5); return [f * 0.97, f * 0.96, f * 0.93]; };
     const up = (x, z) => [x, nrGround(x, z) + 0.085, z];
     const free = (x, z) => {   // (the lower paddock: 0 inside the barriers, on the pit lane, under the apron and the garages, 1 clear of them)
       const n = nrNear(x, z); if (n.i < 0) return 1;
@@ -245,8 +245,8 @@
       for (let i = 0; i < m; i++) {
         const a = all[i], b = all[(i + 1) % m], c = O[i], d = O[(i + 1) % m], q = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (D.low ? 2 : 4))), rb = rbAt(1, a[0], a[1]), e = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; let pr = -1;
         for (let k = 0; k <= q; k++) {
-          const t = k / q, I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], E = [c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t], u = e ? [E, I] : [I, E], k1 = pcol(I[0], I[1]);
-          const r = rb.row(u.map(p => up(p[0], p[1])), u.map(p => [...k1, p === E || (D.low && !soft(I[0], I[1])) ? 0 : alp(I[0], I[1])]), u.map(p => [p[0] / 4, p[1] / 4]));
+          const t = k / q, I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], v = (D.low ? 0.7 : 0.6) + (D.low ? 1 : 2.4) * ease(patch(I[0] * 1.9 + 31, I[1] * 1.9) - 0.25, 0.5), E = [I[0] + (c[0] + (d[0] - c[0]) * t - I[0]) * v, I[1] + (c[1] + (d[1] - c[1]) * t - I[1]) * v], u = e ? [E, I] : [I, E], k1 = pcol(I[0], I[1]);
+          const r = rb.row(u.map(p => up(p[0], p[1])), u.map(p => [...(p === E && !D.low && !winter ? [0.95, 0.76, 0.46] : k1), p === E || (D.low && !soft(I[0], I[1])) ? 0 : alp(I[0], I[1])]), u.map(p => [p[0] / 4, p[1] / 4]));
           if (pr >= 0) rb.link(pr, r, 0, 1); pr = r;
         }
       }
@@ -310,9 +310,33 @@
     for (let k = 0; k < later.length; k += 3) exclPush(later[k], later[k + 1], later[k + 2]);
     tiles.forEach((T, s) => {
       const mat = new THREE.MeshLambertMaterial({ map: s ? tex.asphalt : tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-      for (const rb of T.values()) { if (rb.empty) continue; const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; m.renderOrder = 1; root.add(m); st.meshes++; }
+      if (s) raggedEdge(mat, winter);
+      for (const rb of T.values()) { if (rb.empty) continue; const g = rb.geometry(); if (s) evenLight(g, nrGround); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; m.renderOrder = 1; root.add(m); st.meshes++; }
     });
     return st;
+  }
+
+  // the asphalt lies on the terrain mesh's triangles, each lit by its own slope: a rolled yard showed them as light and dark wedges. Lit by
+  // the ground's slope eased over 24 m instead (only its light: the surface stays)
+  function evenLight(g, nrGround) {
+    const P = g.attributes.position, N = g.attributes.normal, seen = new Map();
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), z = P.getZ(i), id = Math.round(x) + ',' + Math.round(z); let v = seen.get(id);
+      if (!v) { let a = 0, b = 0; for (const d of [4, 8, 12]) { a += (nrGround(x - d, z) - nrGround(x + d, z)) / (2 * d); b += (nrGround(x, z - d) - nrGround(x, z + d)) / (2 * d); } a /= 3; b /= 3; const l = Math.hypot(a, 1, b); seen.set(id, v = [a / l, 1 / l, b / l]); }
+      N.setXYZ(i, v[0], v[1], v[2]);
+    }
+  }
+
+  // the asphalt's see-through edges and, in winter, the thin snow on it: not a smooth fade between the 4 m squares' corners (it read as a
+  // smear) but broken up by noise in the world's metres: tufts and earth over the edge, the snow in wind-drawn patches with an edge of
+  // their own. Whole asphalt (alpha 1) and none (0) stay as they are
+  function raggedEdge(mat, winter) {
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }');
+    };
+    mat.customProgramCacheKey = () => (winter ? 'kgrobz' : 'kgrob');
   }
 
   // the run-offs' gravel (Core: T.gravL / gravR, where the cars dig in: the same ground, only drawn anew) in place of the shared builder's

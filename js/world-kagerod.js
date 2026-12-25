@@ -81,8 +81,8 @@
     const m = brookMat(U), ob = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { ob(sh, r); const f = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
       f('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.55) * fr * 0.25'); f('edge * smoothstep(0.7, 0.92, n1) * 0.5', 'edge * smoothstep(0.7, 0.92, n1) * 0.08');
-      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.6, 0.72, n2) * smoothstep(0.35, 0.65, n1) * 0.055 + 0.004 * n1)'); };
-    m.customProgramCacheKey = () => 'brook5kg';
+      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.35, 1.0, bn(vec2(u * 6.0, fl * 0.9 - uT * 0.3)) * 0.6 + 0.4 * n1) * 0.05 + 0.008 * n1)'); };
+    m.customProgramCacheKey = () => 'brook7kg';
     return m;
   }
 
@@ -101,16 +101,17 @@
     const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 6); q <= Math.min(n - 1, k + 6); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
     const top = pts.map(([x, z], k) => { let m = -1e9; for (const o of [-1.8, -0.9, 0, 0.9, 1.8]) m = Math.max(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return Math.min(m, bed[k] + 1.2); });
     const lv = run(run(top, 2, a => Math.max(...a)), 2, a => a.reduce((s, v) => s + v, 0) / a.length).map(v => v + 0.08);   // (the water's level: over the ground everywhere in its middle)
-    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, [tea, deep] = KGS === 'winter' ? [[0.085, 0.075, 0.045], [0.035, 0.036, 0.028]] : [[0.12, 0.135, 0.055], [0.032, 0.062, 0.036]], conc = [0.6, 0.6, 0.58];
+    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, [tea, deep] = KGS === 'winter' ? [[0.085, 0.075, 0.045], [0.035, 0.036, 0.028]] : [[0.2, 0.175, 0.06], [0.085, 0.09, 0.034]], conc = [0.6, 0.6, 0.58];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 240;
     // the banks: from under the water's edge up its mud to the rank grass and out into the ground (offset past the middle, over the water, over the ground)
-    const wet = KGS === 'winter' ? [[0.26, 0.23, 0.18], [0.42, 0.37, 0.3], [0.86, 0.8, 0.7], [1.4, 1.42, 1.45]] : [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]];
-    const BR = [[1.9, 0.02, 0.04, 0, 0], [2.6, 0.05, 0.05, 0.8, 0], [3.2, 0.12, 0.07, 0.85, 1], [4.2, 0.14, 0.07, 0.4, 2], [6.2, -9, 0.06, 0, 3]], tiles = new Map();
+    // (past the middle, over the water, over the ground, how much of it shows; the picture runs across the bank with it: kgBankPic)
+    const BR = [[1.9, 0.02, 0.04, 1], [2.6, 0.05, 0.05, 1], [3.2, 0.12, 0.07, 1], [4.2, 0.14, 0.07, 1], [6.2, -9, 0.06, 0]], tiles = new Map();
     // (where the ground's own triangles come up through the water's edge the mud covers them whole, or they stand in the dark water as pale wedges)
     const poke = (k, sd) => { for (let q = Math.max(0, k - 1); q <= Math.min(n - 1, k + 1); q++) for (const o of [1, 1.5, 1.9, 2.3, 2.7]) if (nrGround(pts[q][0] + nrm[q][0] * sd * o, pts[q][1] + nrm[q][1] * sd * o) > lv[q] - 0.04) return true; return false; };
-    const bank = (rb, k, sd) => { const P = [], C = [], U = [], pk = poke(k, sd);
-      for (const [o, w, g, al, c] of BR) { const e = (pk && o < 2 ? 0.9 : o) + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
-        P.push([x, Math.max(lv[k] + w, nrGround(x, z) + g), z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, pk && o < 3 ? 0.92 : al]); U.push([x / 3, z / 3]); }
+    const cov = [1, -1].map(sd => { const a = pts.map((p, k) => far(p[0], p[1]) ? 0 : poke(k, sd) ? 1.3 : 0); return run(run(a, 2, q => Math.max(...q)), 2, q => q.reduce((t, v) => t + v, 0) / q.length); });   // (how far in the bank reaches there, m: eased along the stream)
+    const bank = (rb, k, sd) => { const P = [], C = [], U = [], ci = cov[sd > 0 ? 0 : 1][k];
+      for (const [o, w, g, al] of BR) { const e = o - ci * (6.2 - o) / 4.3 + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.06 * Math.sin(k * 1.7 + o * 3);
+        P.push([x, Math.max(lv[k] + w, nrGround(x, z) + g), z]); C.push([f, f, f, al]); U.push([(o - 1.9) / 4.3, k / 5 + (sd > 0 ? 0.37 : 0)]); }
       return sd > 0 ? rb.row(P, C, U) : rb.row(P.reverse(), C.reverse(), U.reverse()); };
     const mouth = []; for (let k = 0; k < n - 1; k++) if (under(pts[k][0], pts[k][1]) !== under(pts[k + 1][0], pts[k + 1][1])) mouth.push(pts[k]);   // (white water by them)
     let dist = 0;
@@ -136,10 +137,33 @@
     }
     const w0 = root.children.length; out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, kgWaterMat(out.dyn.brook), false, true);   // (World.update makes it flow)
     for (const m of root.children.slice(w0)) { m.name = 'vege'; m.geometry.attributes.color.noSeason = true; }   // (open, dark water in every season: render.js's snow painted it pale and it read as a road; in Skåne's mild December the river runs, docs/proge/kagerod-raziskava.md)
-    const bm = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const bm = new THREE.MeshLambertMaterial({ map: kgBankPic(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    if (out.ownTex) out.ownTex.push(bm.map);
     for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'river-bank'; root.add(m); }
     st.river = Math.round(st.river);
     // (the alders on its banks: kgTrees, where the canopy map has them)
+  }
+
+  // the river's banks seen from above, across (the picture's width: 1.9 to 6.2 m past the middle of the stream) and 15 m along, closing on
+  // itself: the ragged line where the water ends, a hand of wet mud, then the sedge and the rank grass hanging over it and thinning out into
+  // the meadow; in winter the snow lies to the bank's edge, broken by the dead sedge, over a narrow strip of wet earth
+  function kgBankPic() {
+    const winter = KGS === 'winter', W = 256, H = 896, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), R = rng(8317), m = W / 4.3;   // (m: pixels to a metre)
+    const wave = (y, a) => a.reduce((s, [n, h, p]) => s + h * Math.sin(y / H * TAU * n + p), 0), line = (y) => 0.5 + wave(y, [[3, 0.12, 1], [7, 0.1, 2.1], [17, 0.07, 0.4], [41, 0.04, 3]]);   // (the water's line, m from the picture's edge)
+    const strip = (e0, e1, col) => { for (let y = 0; y < H; y++) { const a = e0(y) * m, b = e1(y) * m, G = g.createLinearGradient(a, 0, b, 0); for (const [t, c] of col) G.addColorStop(t, c); g.fillStyle = G; g.fillRect(a, y, b - a, 1); } };
+    const edge = (y) => line(y) + 0.38 + wave(y, [[5, 0.1, 0.7], [13, 0.09, 2.6], [29, 0.06, 1.2]]);   // (where the grass or the snow begins)
+    strip(y => line(y) - 0.14, y => edge(y) + 0.3, winter ? [[0, 'rgba(38,32,24,0)'], [0.2, 'rgba(46,39,30,0.9)'], [1, 'rgba(84,74,60,1)']] : [[0, 'rgba(44,40,26,0)'], [0.2, 'rgba(54,49,32,0.9)'], [1, 'rgba(70,72,38,1)']]);
+    if (winter) strip(edge, () => 4.3, [[0, 'rgba(190,198,210,1)'], [0.05, 'rgba(222,229,240,1)'], [0.35, 'rgba(226,233,244,1)'], [0.75, 'rgba(226,233,244,0)']]);
+    else strip(edge, () => 4.3, [[0, 'rgba(54,76,27,1)'], [0.2, 'rgba(63,90,31,1)'], [0.4, 'rgba(66,95,33,0.7)'], [0.8, 'rgba(66,95,33,0)']]);
+    // the blades: bunches of them, leaning out over the water at the edge, any way further up; drawn over the picture's top and bottom too
+    const COL = winter ? [[150, 128, 88], [128, 108, 76], [172, 152, 112], [108, 94, 72]] : [[54, 80, 25], [72, 102, 34], [90, 118, 45], [44, 65, 22], [116, 120, 62]];
+    for (let k = 0; k < (winter ? 150 : 620); k++) {
+      const y = R() * H, t = R(), x = (edge(y) + (winter ? 0.05 + 0.5 * t : -0.05 + 2.3 * t * t)) * m, c = COL[Math.floor(R() * COL.length)], nb = 5 + Math.floor(R() * 5), al = winter ? 0.85 : 0.9 * (1 - 0.65 * t);
+      for (let b = 0; b < nb; b++) { const a = (t < 0.45 ? Math.PI : R() * TAU) + (R() - 0.5) * 2.4, l = (0.16 + 0.3 * R()) * m * (winter ? 0.8 : 1), q = 0.82 + 0.36 * R(), dx = Math.cos(a) * l, dy = Math.sin(a) * l;
+        g.strokeStyle = `rgba(${c[0] * q | 0},${c[1] * q | 0},${c[2] * q | 0},${al})`; g.lineWidth = 1 + 1.3 * R();
+        for (const oy of [0, H, -H]) { if (y + oy < -40 || y + oy > H + 40) continue; g.beginPath(); g.moveTo(x, y + oy); g.quadraticCurveTo(x + dx * 0.5, y + oy + dy * 0.4, x + dx, y + oy + dy); g.stroke(); } }
+    }
+    const t = new THREE.CanvasTexture(cv); t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
 
   // a building by the paddock on its OSM outline (the outline is all the map has: its roof, doors and windows are Skåne's plain workshop of
