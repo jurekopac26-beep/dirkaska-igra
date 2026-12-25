@@ -115,3 +115,5 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 - **Posnetki pred/po:** veja `slike/mombasa-faza-3`.
 - **Golden:** osvežiti je treba samo eno dirko, `mombasa/cs` v `tests/golden/proge/mombasa.json` (zmagovalni čas enak, 86,88 s; spremeni jo premik roba trka, pred njim je bila enaka). Druge štiri dirke, sedem voženj v `golden.test.js` in dirke na 77 drugih progah so enake. Do osvežitve je `races.test.js` pri tej dirki rdeč.
 - **Meritev:** 155 klicev risanja (največ 235), 350 tisoč oglišč na sliko (največ 422 tisoč); prej 156, 236 in 352 tisoč.
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.

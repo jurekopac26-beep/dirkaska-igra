@@ -135,3 +135,5 @@ Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resn
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno (API OSM 0.6, 8. 12. 2026); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (stran državnega muzeja, časopisni članki, spletni popis znamenitosti) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.

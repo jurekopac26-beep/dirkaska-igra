@@ -24,13 +24,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Trebević',
     zivali: { a: ['roe', 'fox'], t: ['logPile', 'picnic'], gost: 1.92, stvari: 0.22, tok: 1 },   // (the roe deer and the foxes of the mountain's forest; the picnic places in the clearings. gost, stvari, tok: at least 78 animals by the road, O-22-6, on the gentler ground now that the slopes by the road are the real ones, docs/proge/trebevic.md)
     roadWear: 1.2,
-    id: 'trebevic', name: 'Trebević, Bosna in Hercegovina', theme: 'trebevic', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.0,
+    id: 'trebevic', name: 'Trebević, Bosna in Hercegovina', theme: 'trebevic', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Trebević nad Sarajevom v Bosni in Hercegovini: 4,3 km ozke ceste od roba mesta pri naselju Dolovi (813 m) po severnem pobočju gore skozi gozd bukev in iglavcev. Šest ozkih lasnic na strmem delu (do 14 %), v gozdu ob cesti ostanki stare betonske bob steze z mostom čez stransko cesto, nato razgledišče Vidikovac nad mestom, stari kamnolom in ruševine utrdbe Draguljac na vrhu vzpona (1158 m), kratek spust do cilja na 1114 m. Vožnja po desni.',
     en: { name: 'Trebević, Bosnia and Herzegovina', desc: 'Trebević above Sarajevo in Bosnia and Herzegovina: 4.3 km of the narrow road from the edge of the city at Dolovi (813 m) up the northern slope of the mountain through the forest of beech and conifers. Six tight hairpins on the steep part (up to 14 %), the remains of the old concrete bobsleigh track in the forest beside the road with its bridge over a side road, then the viewpoint of Vidikovac above the city, the old quarry and the ruin of the fort of Draguljac at the top of the climb (1158 m), a short run down to the line at 1114 m. Right-hand traffic.', escTo: 'Past Draguljac' },
     runoff: 0.5, inner: 2.4, side: 2.8, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: TREBEVIC_H.map((h, i) => [i / (TREBEVIC_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
-    medals: {cs:[149,157,168],wet:{cs:[181,190,205]},winter:{cs:[175,184,198],wet:{cs:[217,227,245]}}},
+    medals: {cs:[144,151,162],wet:{cs:[174,183,197]},winter:{cs:[169,177,191],wet:{cs:[209,219,236]}}},
     maxRivals: 35,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~170 m of narrow road past the line, the big vehicles' parking (36 the most it took)
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the mountain above Sarajevo:
     // the cars above all, the vans, the bus up to the top now and then, a few motorbikes, hardly a lorry; the cyclists of the city on the climb

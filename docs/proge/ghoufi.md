@@ -47,3 +47,5 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
   Posnetki pred/po (kamera `chase`; 100, 1000, 1300 in 1450 m): na veji jih ni, po pravilu h-07 so samo na zbirnih PR. Pri 100 m se levo zgoraj vidi dovozna pot (prej je ni bilo); pri 1000 m sta rob pečine in balvani okrasti (prej svetel rob in sivi balvani); pri 1300 in 1450 m enako za pečino ob ovinku.
   - **Popravek po pregledu B551 (23. 12. 2026)**: svetel trak roba pečine pri 900–1100 m je odpravljen. Vrh skale je bil vodoravna polica brez teksture tal, zato ga je sonce osvetlilo kot ravna tla sredi zasenčenega pobočja. Zdaj je v isti mreži kot struga (tekstura tal) in se senči po naklonu terena pod njim; lega, oblika in višina skale so iste, klic risanja ni dodan. Samo videz: os, širina, rob trka in vožnja so isti.
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 6,8 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.

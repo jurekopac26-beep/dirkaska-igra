@@ -1,0 +1,21 @@
+// Every live track (not test, not pending) is at least 9 m wide everywhere (decision of 25. 12. 2026).
+//   node tests/sirina-cest.test.js
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const dir = path.join(__dirname, '..', 'js', 'tracks');
+const MIN = 4.5;
+let fail = 0, live = 0;
+for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) {
+  const c = vm.createContext({ console, Math });
+  vm.runInContext('var TRACK_DEFS = globalThis.TRACK_DEFS || [];', c);
+  try { vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c); } catch (e) { fail++; console.log(`FAIL ${f}: ${e.message}`); continue; }
+  for (const d of vm.runInContext('TRACK_DEFS', c)) {
+    if (d.test || d.pending) continue;
+    live++;
+    const bad = [[0, d.halfWidth], ...(d.widths || [])].filter((w) => !(w[1] >= MIN));
+    if (bad.length) { fail++; console.log(`FAIL ${d.id}: ${bad.map((w) => `${(w[1] * 2).toFixed(1)} m at ${w[0]} m`).join(', ')}`); }
+  }
+}
+if (live < 20) { fail++; console.log(`FAIL only ${live} live tracks read`); }
+console.log(fail ? `${fail} failed` : `PASS ${live} live tracks are at least 9 m wide`);
+process.exit(fail ? 1 : 0);

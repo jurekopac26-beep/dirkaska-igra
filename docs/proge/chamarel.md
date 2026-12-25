@@ -9,7 +9,7 @@ Cesta z jugozahodne obale Mavricija na planoto Chamarela v pravem merilu (5,0 km
 - **Promet**: dvoboj z enim tekmecem po odprti cesti (avtomobili, kombiji, avtobusi, kak tovornjak, motoristi, ob cesti kolesarji), **levi promet** kot na Mavriciju.
 - **Policija**: beg pred policijo do Plaine Champagne; patrulje imajo samo generičen napis POLICE.
 - **Imena pod uro** (13, vsa do 60 m od ceste, [raziskava](chamarel-raziskava.md)): Case Noyale, Gozd, Grmovje, Serpentine · 196 m, Druga serpentina, Tretja serpentina, Razgledišče · 300 m, Pešpot, Chamarel, Cerkev, Postajališče, Proti Plaine Champagne · 341 m, Gozd nad Rivière Noire. Samo zemljepisna in opisna imena, brez imen posestev, lokalov in znamenitosti s plačljivim vstopom.
-- **Oblika in višine**: sredinska črta iz OpenStreetMap, zglajena. Cesta je v igri široka ~7 m, dva ozka pasova, omejitev 40 km/h na večjem delu. Višine iz Copernicus DEM GLO-30, očiščene: do 13 % navzgor in do 9 % navzdol pri spustu v vas.
+- **Oblika in višine**: sredinska črta iz OpenStreetMap, zglajena. Cesta je v igri široka 9 m (odločitev uporabnika 25. 12. 2026: vse ceste vsaj 9 m), dva pasova, omejitev 40 km/h na večjem delu. Višine iz Copernicus DEM GLO-30, očiščene: do 13 % navzgor in do 9 % navzdol pri spustu v vas.
 - **Brez padca**: ob cesti jeklene ograje (kjer jih ni videti, nevidna stena). Padec čez rob je samo na Killarju.
 - **Izletna cona** (`docs/proge-po-drzavah.md`): v OpenStreetMap ni stavbe do 3 m od asfalta; v igri je ograja do 3 m od roba asfalta na 45 % dolžine (levo 30 %, desno 21 %; povprečno 4,9 m), manj kot polovica, zato se proga lahko začne.
 

@@ -26,13 +26,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Shipka',
     zivali: { a: ['roe', 'fox', 'hare', 'horse'], t: ['signPost', 'picnic', 'logPile', 'fallenTree'] },   // (the roe deer and the fox in the beech forest, the horses grazing loose on the ridge's meadows)
     maxRivals: 39,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~170 m of road past the line (a bigger field: two rows a side, the inner rows of the 3.2 m wide vehicles on each other)
-    id: 'sipka', name: 'Šipka, Bolgarija', theme: 'sipka', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
+    id: 'sipka', name: 'Šipka, Bolgarija', theme: 'sipka', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Šipka, prelaz čez osrednjo Staro planino (Balkan) med Gabrovom in dolino Kazanlaka: 4,8 km od severne strani ceste čez prelaz na 1063 m skozi bukov gozd in kratek spust do sedla prelaza na 1191 m, nato po stari ozki cesti v treh serpentinah po grebenu tik pod vrh Šipka na 1307 m, s kamnitim stolpom spomenika na vrhu. Po en pas v vsako smer, ob prepadu jeklena ograja.',
     en: { name: 'Shipka, Bulgaria', desc: 'The Shipka Pass over the central Balkan range in Bulgaria, between Gabrovo and the valley of Kazanlak: 4.8 km from the north side of the road over the pass at 1,063 m through the beech forest and a short dip to the saddle at 1,191 m, then on the narrow old road up the ridge in three hairpins to just below Shipka peak at 1,307 m, the stone tower of the monument on top. One lane each way, a steel barrier on the drop.', escTo: 'To the top' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     // the barrier on the right drawn in past the spring (its trough 1.6 m from the asphalt, js/world-sipka.js), 1.45 m from the edge, so that
     // no car, a long one along the road either, reaches into the stone; the road, its line and its width as they are (tests/sipka.test.js)
-    walls: [[2162, 2173, 1, 1.45, 5]],
+    walls: [[2162,2173,1,0.95,5]],
     // the stone wall across the verge at 4606 m on the right (OpenStreetMap way 228197120, drawn by js/world-sipka.js WALLS; the user, 24. 12. 2026: »Zgradi, z oviro«):
     // from 1.6 m off the asphalt out past the barrier, inside the barrier's line where a car gets to it, so solid for the cars: one box a stretch of the way
     // ([x, z, heading, length, width], the game's metres; core.js Track.solids). The road, its line, its width and the barriers as they are (tests/sipka.test.js)
