@@ -74,6 +74,7 @@ function road(name) {
   else if (name === 'cesta') { const pts = []; for (let x = 0; x <= 4000; x += 100) pts.push([x, 0]);
     def = { id: 'predmeti-cesta', name: 'Ravnina, Preizkus', open: true, laps: 1, halfWidth: 6, points: pts, start: [300, 0], finish: [3700, 0], hideout: { s: 2000, side: 1, len: 13, wid: 6.4, door: 4.6 } }; }
   else def = C.TRACKS.find(d => d.id === name);
+  if (C.EN && name === 'krog' && C.EN.tracks.indexOf(def.id) < 0) C.EN.tracks.push(def.id);   // (the traffic of part 'promet' is the endless drive's: the core makes it only on the tracks it lists)
   return (_roads[name] = new C.Track(def));
 }
 // a place on a real track: the middle of its longest straight stretch (the curvature under 1 / 2000 m), on the flat roads a fixed sample
