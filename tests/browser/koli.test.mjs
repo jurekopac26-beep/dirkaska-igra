@@ -59,6 +59,13 @@ try {
   const gaps = k2.lit.slice(1).map((v, i) => v - k2.lit[i]).filter(d => d < 900);
   T.check(`${k2.lit.length} lamp places, all on the lit stretches, at most ${Math.round(Math.max(...gaps))} m apart`, k2.lit.length > 40 && k2.lit.every(m => (m > 490 && m < 2307) || (m > 3351 && m < 3984)) && Math.max(...gaps) < 60);
   T.check(`every lamp stands behind the barrier (the nearest ${Math.min(...k2.dd)} m)`, k2.dd.every(d => d > 0.4));
+  // the third round: the ways, steps, crossings and trails of the map are drawn, no way on the asphalt or on a side road
+  const k3 = await page.evaluate(() => { const A = World.api, T = A.T, K = World.ext.koli, o = K.osm; let min = 1e9, side = 0, n = 0;
+    for (const { hw, pts } of K.hoja) for (const p of pts) if (p) { n++; const q = A.vrNear(p.x, p.z); if (q.dd <= 0) min = Math.min(min, Math.abs(q.lat) - hw - (T.wAt ? T.wAt(q.i) : T.w));   // (beyond the track's end the offset alone says nothing)
+      if (A.vrStubAt(p.x, p.z, 0)) side++; }
+    return { n, min: +min.toFixed(2), side, drawn: { stopnice: o.stopnice, hoja: o.hoja, kolintie: o.kolintie, smucine: o.smucine, zebra: o.zebra } }; });
+  T.check(`the ways of the map are drawn (${JSON.stringify(k3.drawn)})`, Object.values(k3.drawn).every(v => v > 0));
+  T.check(`${k3.n} points of the foot ways, the nearest edge ${k3.min} m off the asphalt, ${k3.side} on a side road`, k3.n > 100 && k3.min > 0.5 && !k3.side);
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

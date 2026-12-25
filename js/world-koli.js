@@ -104,6 +104,7 @@
   }
   // pas 2: the outer part of the snowy strip between the asphalt and the barrier (from 2.6 m off the asphalt to the barrier's foot): young
   // spruces, bushes and stones under the snow, drawn only (no obstacle, nothing on the asphalt or by the buildings, the runs and the side roads)
+  const NONE = new Proxy({}, { get: () => () => {} });   // (what is left out goes into no geometry, but takes its random numbers)
   function strip(ctx, A, offSide) {
     const T = A.T, S0 = T.startS || 0, gH = A.vrGround, R = A.rng(23123), scen = ctx.scen, ex = ctx.excluded || (() => false), st = { smreke: 0, grmi: 0, skale: 0 };
     for (let m = 0; m < T.len; m += 3.5) for (const sd of [-1, 1]) {
@@ -113,7 +114,7 @@
       const o = e1 - Math.pow(R(), 1.5) * (e1 - e0), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
       const q = A.vrNear(x, z); if (q.i < 0 || q.dd > 0 || Math.abs(q.lat) < e0 - 0.2 || Math.abs(q.i - i) * T.ds > o + 10) continue;
       const lc = A.vrLC(x, z); if (lc === 3 || lc === 5 || lc === 6 || ex(x, z) || !offSide(x, z, 6)) continue;
-      const g = scen.get(x, z), y = Math.max(gH(x, z) + 0.05, T.hy[i] + 0.03) - 0.06, u = R(), h = R(), rot = R() * A.TAU;
+      const g = walkD(x, z) < 0.9 ? NONE : scen.get(x, z), y = Math.max(gH(x, z) + 0.05, T.hy[i] + 0.03) - 0.06, u = R(), h = R(), rot = R() * A.TAU;
       if (u < 0.4) {   // a young spruce, its upper half under the crown snow
         const ht = 0.9 + h * 1.7, wd = 0.36 + h * 0.3;
         sunk(A, g, x, y, z, wd, ht, 6, [NEEDLE[0] * 0.8, NEEDLE[1] * 0.8, NEEDLE[2] * 0.8], NEEDLE2, rot);
@@ -139,8 +140,9 @@
     funiHut: [[922.1, 2288.2], [923.3, 2286.7], [925.5, 2285.8], [925.1, 2283.0], [919.2, 2283.4]],
     funi: [[923.3, 2286.7], [925.1, 2283], [966.2, 2252.4], [1008.5, 2219.6]],
     // the concrete stairs with handrails: beside the funicular; up from the finish to the summit's path (70 and 58 steps); at the hotel's wall
-    // the foot and cycle ways beside the road (highway=cycleway: ways 335423500, 628041079, 185010018, 185010016, 185009325), 2 m wide (width=2 on
-    // 628041079); the winter's state of the surface is not in the map: drawn as trodden snow
+    // the foot and cycle ways beside the road (highway=cycleway: ways 335423500, 628041079, 185010018, 185009325; way 185010016 is no cycleway but the
+    // gravel aisle of a car park, highway=residential, service=parking_aisle, open to feet and bicycles), drawn 2 m wide: the map has width=2 on
+    // 628041079 only, elsewhere it is an estimate; the winter's state of the surface is not in the map: drawn as trodden snow
     paths: [[[-279.4, 1089.1], [-274.2, 1072], [-269.6, 1057.7], [-266.6, 1030.8], [-262.9, 1000.3], [-256.6, 970.8], [-255.7, 947.3], [-261.2, 929.3], [-262.8, 920.9], [-266.8, 899.3], [-270.8, 885.7], [-274.2, 874.9], [-284.1, 856], [-288.6, 846.9], [-289.6, 840.5], [-288.4, 829.2], [-286.6, 817.3], [-288.1, 804.9], [-291.4, 793], [-294.2, 781.5], [-297.2, 774], [-303.1, 766.6], [-305.4, 760.5], [-305.8, 752.1], [-305.6, 740.1], [-305.5, 731.6], [-306.4, 722.9], [-308.6, 713], [-313.4, 690]],
       [[-374.7, 274.5], [-371, 269.6], [-346.7, 240.7], [-338.1, 230.4], [-315.5, 213.7], [-303.6, 205.3], [-290.6, 197.9], [-270.2, 187.8], [-255.4, 176], [-246.1, 169.9], [-212.9, 152.9], [-183.3, 135.1], [-169, 124.9], [-149.1, 109.8], [-97.7, 69.7], [-43.4, 23.8], [-24.5, 7.5], [-10.7, -4.5], [12.1, -24.1], [29.7, -38.6], [51, -57.3], [73.4, -75.9], [96.6, -98.4], [104.8, -108.2], [125.5, -139.8], [143.5, -168.6], [170.5, -209.9]],
       [[-170.6, 1272.6], [-177, 1249.2], [-187.9, 1219.8], [-213.9, 1168.9], [-228.5, 1140.7], [-231.4, 1129.9], [-233, 1121.1], [-232.7, 1113.8], [-236.8, 1108.7]],
@@ -157,8 +159,37 @@
     steps: [[[921.4, 2293.5], [966.2, 2252.4], 117], [[1088.9, 2271.2], [1107.9, 2290.7], 70], [[1116.1, 2298.4], [1137.2, 2310.9], 58], [[1011.9, 2208.3], [1010.1, 2202], 10], [[914.3, 2415.6], [920.7, 2410.9], 12, 1]],   // (the last: surface=concrete, handrail=no)
     mast: [1056.7, 2354, 60],   // (man_made=mast, a lattice tower, 60 m)
     // the zebra crossings (highway=crossing with markings): from the bus stop to the upper car park; in Koli's village on the road from Merilänranta
-    // (9. 12. 2026, nodes 3805529367, 1955854125, 1955854109: the last two on raised tables, traffic_calming=table, drawn flat)
-    zebra: [[913.2, 2272.3], [-338.1, 230.4], [-370.8, 277.3], [-365.2, 331.3]],
+    // (nodes 1955854125, 1955854109: on raised tables, traffic_calming=table, drawn flat)
+    zebra: [[913.2, 2272.3], [-370.8, 277.3], [-365.2, 331.3]],
+    // the crossings over the side roads there (the map of 25. 12. 2026): node 3805529367 on Martikkalantie (way 399346576, a side road of the game),
+    // node 1955854118 on Kolintie (way 110398009; crossing:markings=zebra, traffic_calming=table, drawn flat)
+    zebraSide: [[-338.1, 230.4], [-405.4, 318.3]],
+    // Kolintie from the junction at 492 m to its bridge (ways 110398009, 628041099: highway=secondary, lanes=2, surface=asphalt; no width in the
+    // map, 6.5 m is an estimate): drawn from behind the barrier on
+    kolintie: [[-388.9, 301.7], [-405.4, 318.3], [-408.7, 321.7], [-423.5, 336.7], [-435.1, 348]],
+    // the foot and cycle ways of the village and by the lower car park, [half the width, points] (the map of 25. 12. 2026): ways 628041080,
+    // 185011625 and 628041111 (cycleway, asphalt; width=1 on the last two), 185011624, 185011623 (width=2) and 628041119 (footway); the sidewalk
+    // 1062924635 (footway=sidewalk, asphalt) and the ways to it 38329744, 965431979, 965431978; the paths 1594876428 (between the two flights of
+    // steps), 835590512, 835590526, 1436252779 and 880348525 (width=1). Where the map has no width: 2 m, a path 1 m (an estimate)
+    walks: [[1, [[-366, 281], [-372.2, 289.8], [-375.2, 296.2], [-376.4, 303.2], [-366.5, 322.5], [-362.3, 326.2], [-361.2, 329.2]]],
+      [0.5, [[-370.4, 335], [-381.3, 324.9], [-392.6, 321.3], [-399.1, 323.1], [-408.8, 329.3], [-420, 340.3]]],
+      [0.5, [[-374.7, 274.5], [-408.7, 315.1], [-411.7, 318.5], [-427.3, 333.7]]],
+      [1, [[-399.1, 323.1], [-405.4, 318.3], [-408.7, 315.1]]], [1, [[-374.7, 274.5], [-370.8, 277.3], [-366, 281]]], [1, [[-361.2, 329.2], [-365.2, 331.3], [-370.4, 335]]],
+      [1, [[947, 2393], [945.4, 2388.4], [944.4, 2385.7], [946.2, 2374], [940.8, 2350.7], [931.7, 2326.3], [924.4, 2303.2]]],
+      [1, [[947, 2393], [950.5, 2404.7], [957.9, 2426.4]]], [1, [[920.7, 2410.9], [928.4, 2407.6], [936.3, 2402.1], [939.7, 2398.1], [943, 2393.6], [945.4, 2388.4]]],
+      [1, [[895.2, 2435], [900.1, 2429.7], [904.9, 2425.2], [914.3, 2415.6]]],
+      [0.5, [[945.4, 2234.6], [952.9, 2220.2]]], [0.5, [[957.6, 2178], [964.8, 2186.6], [974.1, 2189.8], [983.7, 2193.2]]],
+      [0.5, [[1069.8, 2261.1], [1079.5, 2254.5], [1084.1, 2254], [1088.3, 2253.5], [1088.8, 2271.2]]], [0.5, [[1107.8, 2250.4], [1088.3, 2253.5]]],
+      [0.5, [[-289.6, 740.3], [-301.3, 732.6], [-305.5, 731.6], [-334.4, 725.6]]]],
+    // the forest steps from the bus stop up over the hairpin (highway=steps, ways 1594876427, 1594876429 of 16. 12. 2026; no step_count, no handrail)
+    flights: [[[923.5, 2300.4], [926.6, 2293.3], [934.1, 2284.9], [938.5, 2278.1], [939.7, 2268.4], [941, 2257.5], [944.8, 2248.8], [945.3, 2242], [945.4, 2234.6]],
+      [[952.9, 2220.2], [967.3, 2200.5], [973.6, 2191.8], [974.1, 2189.8]]],
+    // the lit ski trails beside the lower road (lit=yes, piste:type=nordic, classic+skating: ways 761831888 and 50436999)
+    skiLit: [[[-191.3, 958.9], [-209.2, 969.5], [-213.8, 986.5], [-219.4, 1032.5], [-228.9, 1078.4], [-230.8, 1107], [-236.8, 1108.7]],
+      [[-36.8, 1746], [-36.7, 1741.4], [-35.2, 1736.4], [-27.5, 1714.4], [-31.9, 1708.4], [-34.7, 1698], [-48.7, 1679.7], [-73.8, 1647.8], [-101.1, 1613.2], [-143, 1527.6], [-166.3, 1466.6], [-184.8, 1436.2]]],
+    // the shop's bicycle stands (bicycle_parking=safe_loops, node 13139819359), the public bookcase (node 13139809706), the recycling container
+    // (recycling_type=container, node 5928944644); the map has no size and no number of them
+    loops: [-378.9, 254.7], bookcase: [-359.6, 293.7], recycle: [-421.4, 248.9],
     bikes: [917.6, 2272.1, 12],   // (bicycle_parking=stands, 12 places)
     // (tourism=information, information=map: the ski tracks' map by the lower road; the village's map at the junction, node 5928944666; no text drawn)
     board: [[-68, 1652.7], [-362.5, 292.7]],
@@ -311,7 +342,33 @@
         g.quadUp(P(-1.5, o), P(-1.5, o + 0.5), P(1.5, o + 0.5), P(1.5, o), [wc, wc, wc, wc]);
       }
     }
+    // over a side road of the game: the same stripes across it, 3 m long, clear of the main road's edge, on the side road's own surface (drawn 0.05 m over
+    // the road's plane)
+    const Q = {}, F = {};
+    for (const [x, z] of OSM.zebraSide) {
+      const st = A.vrStubAt(x, z, 0); if (!st) continue;
+      const k = st.S.k, t = Math.max(st.t, T.w + 2.3), p = T.stubPt(k, t, F), cx = p.x, cz = p.z, fx = p.tx, fz = p.tz, w = st.S.hw, g = scen.get(cx, cz);
+      const V = (u, o) => { const X = cx + fx * u - fz * o, Z = cz + fz * u + fx * o; return [X, T.yAt(T.queryLook(X, Z, T.stubHint(k, t + u), Q)) + 0.085, Z]; };
+      for (let o = -w + 0.25; o + 0.5 < w; o += 1.0, n++) g.quadUp(V(-1.5, o), V(-1.5, o + 0.5), V(1.5, o + 0.5), V(1.5, o), [wc, wc, wc, wc]);
+    }
     return n;
+  }
+
+  // Kolintie past the barrier: ploughed asphalt with a snow edge on each side, on the ground, up to its bridge; the zebra over it
+  function kolintie(scen, A) {
+    const HW = 3.25, ASF = [0.33, 0.33, 0.345], wc = [0.95, 0.95, 0.93], pts = along(OSM.kolintie, 2), O = [-HW - 0.9, -HW - 0.45, -HW, 0, HW, HW + 0.45, HW + 0.9], D = [-0.3, 0.2, 0, 0.02, 0, 0.2, -0.3];
+    const R = pts.map(([x, z], k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], h = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(h), nz = Math.cos(h);
+      const q = A.vrNear(x, z); if (q.i < 0 || [-HW, HW].some(o => A.vrNear(x + nx * o, z + nz * o).dd < 0.5)) return null;
+      return { x, z, nx, nz, y: Math.max(...[-HW, -HW / 2, 0, HW / 2, HW].map(o => A.vrGround(x + nx * o, z + nz * o))) + 0.06 }; });
+    for (let j = 0; j < 3; j++) { const y = R.map(r => r && r.y); R.forEach((r, k) => { if (r && R[k - 1] && R[k + 1]) r.y = Math.max(y[k], (y[k - 1] + y[k + 1]) / 2); }); }   // (no dips between two samples)
+    let len = 0; const P = (r, m) => [r.x + r.nx * O[m], r.y + D[m], r.z + r.nz * O[m]];
+    for (let k = 0; k + 1 < R.length; k++) { const a = R[k], b = R[k + 1]; if (!a || !b) continue; const g = scen.get(a.x, a.z); len += Math.hypot(b.x - a.x, b.z - a.z);
+      for (let m = 0; m < 6; m++) { const c = m === 2 || m === 3 ? ASF : m === 1 || m === 4 ? RIME : SNOWC; g.quadUp(P(a, m), P(a, m + 1), P(b, m + 1), P(b, m), [c, c, c, c]); } }
+    const [zx, zz] = OSM.zebraSide[1]; let best = null; for (const r of R) if (r && (!best || Math.hypot(r.x - zx, r.z - zz) < Math.hypot(best.x - zx, best.z - zz))) best = r;
+    if (best) { const k = R.indexOf(best), a = R[k - 1] || best, b = R[k + 1] || best, L = Math.hypot(b.x - a.x, b.z - a.z), fx = (b.x - a.x) / L, fz = (b.z - a.z) / L, g = scen.get(best.x, best.z);
+      const yU = (u) => (u < 0 ? best.y + (a.y - best.y) * Math.min(1, -u / 2) : best.y + (b.y - best.y) * Math.min(1, u / 2)) + 0.06, V = (u, o) => [best.x + fx * u + best.nx * o, yU(u), best.z + fz * u + best.nz * o];
+      for (let o = -HW + 0.4; o + 0.5 < HW; o += 1) for (const [u, v] of [[-1.5, 0], [0, 1.5]]) g.quadUp(V(u, o), V(u, o + 0.5), V(v, o + 0.5), V(v, o), [wc, wc, wc, wc]); }
+    return Math.round(len);
   }
 
   // the bicycle stands: hoops of steel tube in a row, two places to each, beside the road (snow on the ground round them)
@@ -468,6 +525,38 @@
     return Math.round(len);
   }
 
+  // the ways of OSM.walks as the game has room for them: the points every 2 m; where the game's road (9 m) covers the way it is moved out to 1.6 m
+  // off the asphalt. rob: inside the barrier, on the snowy strip. null: on a side road, on the barrier's own ground, too steep or in a house
+  let WALK = null;
+  function walkPlan(A) {
+    const T = A.T;
+    return OSM.walks.map(([hw, pl]) => ({ hw, pts: along(pl, 2).map(([x, z]) => {
+      const q = A.vrNear(x, z); if (q.i < 0 || q.dd > 45) return null;
+      const i = q.i, sd = q.lat > 0 ? 1 : -1, bar = sd > 0 ? T.br[i] : T.bl[i], e = (T.wAt ? T.wAt(i) : T.w) + 1.1 + hw; let rob = false;
+      if (q.dd <= 0) { const o = Math.max(Math.abs(q.lat), e); if (o + hw + 0.6 > bar || Math.abs(q.lat) < 2) return null; if (o > Math.abs(q.lat)) { x += T.nx[i] * sd * (o - Math.abs(q.lat)); z += T.nz[i] * sd * (o - Math.abs(q.lat)); } rob = true; }
+      else if (q.dd < hw + 0.9) return null;
+      return A.vrStubAt(x, z, hw + 0.3) || inHouse(x, z, hw + 0.2) || A.vrSlope(x, z) > 0.6 ? null : { x, z, rob }; }) }));
+  }
+  const walkD = (x, z) => { let d = 1e9; for (const { hw, pts } of WALK || []) for (const p of pts) if (p) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - hw); return d; };
+  const lineD = (list, x, z) => { let d = 1e9; for (const pl of list) for (let k = 0; k + 1 < pl.length; k++) d = Math.min(d, segD(x, z, [pl[k][0], pl[k][1], pl[k + 1][0], pl[k + 1][1]])); return d; };
+  // trodden snow as footpaths() draws it, the way's own width; on the snowy strip flat, with no edges
+  function walks(scen, A, vergeY) {
+    const T = A.T, MID = [0.57, 0.59, 0.64]; let len = 0; const Q = {};
+    const at = (x, z) => { const q = A.vrNear(x, z), g = A.vrGround(x, z); return q.i >= 0 && q.dd < 3.6 ? Math.max(g, vergeY(q.i, q.lat > 0 ? 1 : -1, Math.abs(q.lat))) : g; };
+    const plane = (x, z) => { const q = A.vrNear(x, z); return T.yAt(T.queryLook(x, z, q.i, Q)) + 0.1 + 0.006 * Math.abs(q.lat); };   // (the strip's snow lies 0.05-0.14 m over the road's plane, higher further out)
+    for (const { hw, pts } of WALK || []) {
+      const R = pts.map((p, k) => { if (!p) return null;
+        const a = pts[k - 1] || p, b = pts[k + 1] || p; if (a === b) return null;
+        const h = Math.atan2(b.z - a.z, b.x - a.x), nx = -Math.sin(h), nz = Math.cos(h), y = Math.max(at(p.x + nx * hw, p.z + nz * hw), at(p.x - nx * hw, p.z - nz * hw), at(p.x, p.z)) + 0.05, e = p.rob ? 0.02 : 0.14, f = p.rob ? -0.12 : -0.3;
+        return [[-hw - 0.5, f], [-hw - 0.2, e], [-hw, 0], [hw, 0], [hw + 0.2, e], [hw + 0.5, f]].map(([o, dy]) => { const x = p.x + nx * o, z = p.z + nz * o; return [x, (p.rob ? plane(x, z) : y) + dy, z]; }); });
+      for (let k = 0, j; k < R.length; k = j + 1) { for (j = k; j < R.length && R[j]; j++); if (j - k < 4) R.fill(null, k, j); }   // (no scraps under 6 m)
+      for (let k = 0; k + 1 < R.length; k++) { const a = R[k], b = R[k + 1]; if (!a || !b) continue; const L = Math.hypot(pts[k + 1].x - pts[k].x, pts[k + 1].z - pts[k].z); if (L > 5) continue;
+        const g = scen.get(pts[k].x, pts[k].z); len += L;
+        for (let m = 0; m < 5; m++) { const c = m === 2 ? MID : m === 1 || m === 3 ? RIME : SNOWC; g.quadUp(a[m], a[m + 1], b[m + 1], b[m], [c, c, c, c]); } }
+    }
+    return Math.round(len);
+  }
+
   // the street lamps the map has (OSM.lit) and the builder leaves out (it sets them in the village's land cover only): the builder's own lamp, a
   // pole behind the barrier with the arm over the road's edge, one row at 40 m, on the side of the foot way where there is one (the row, the side
   // and the distance are an estimate: the map has no lamps of its own); none within 26 m of the builder's
@@ -510,6 +599,13 @@
       for (const [a, dy] of [[0.4, 2.25], [2.3, 1.95]]) A.box(g, x + Math.cos(a) * 0.42, y + dy, z + Math.sin(a) * 0.42, 0.85, 0.2, 0.05, a, BOARD, SNOWC); }
     let n = 0; const F = along(OSM.fence, 2).map(([x, z]) => [x, gH(x, z), z]);
     F.forEach(([x, y, z], k) => { const g = scen.get(x, z); A.box(g, x, y - 0.3, z, 0.1, 1.4, 0.1, 0, WOOD, SNOWC, true); n++; const b = F[k + 1]; if (b) for (const e of [0.55, 0.98]) A.ouRod(g, [x, y + e, z], [b[0], b[1] + e, b[2]], 0.045, WOOD, 4); });
+    // the shop's stands (four loops), the bookcase (a cupboard with a glass front, no text) and the recycling container
+    { const [x, z] = OSM.loops, q = A.vrNear(x, z), h = q.i < 0 ? 0 : A.T.hd[q.i], g = scen.get(x, z), fx = Math.cos(h), fz = Math.sin(h);
+      for (let k = 0; k < 4; k++) { const bx = x + fx * (k - 1.5) * 0.9, bz = z + fz * (k - 1.5) * 0.9, y = gH(bx, bz), C = [[-0.35, -0.1], [-0.35, 0.6], [-0.2, 0.78], [0.2, 0.78], [0.35, 0.6], [0.35, -0.1]].map(([o, dy]) => [bx - fz * o, y + dy, bz + fx * o]);
+        for (let j = 0; j + 1 < C.length; j++) A.ouRod(g, C[j], C[j + 1], 0.03, STEEL, 3); } }
+    { const [x, z] = OSM.bookcase, q = A.vrNear(x, z), h = q.i < 0 ? 0 : A.T.hd[q.i], g = scen.get(x, z), y = gH(x, z), sd = q.lat > 0 ? -1 : 1; A.box(g, x, y - 0.2, z, 0.9, 2.0, 0.4, h, WOOD, SNOWC, true);
+      A.box(g, x - Math.sin(h) * sd * 0.2, y + 0.55, z + Math.cos(h) * sd * 0.2, 0.7, 1.05, 0.04, h, [0.3, 0.36, 0.4], WOOD); }
+    { const [x, z] = OSM.recycle, g = scen.get(x, z), y = gH(x, z); A.box(g, x, y - 0.2, z, 1.6, 1.6, 1.2, 0.6, [0.24, 0.36, 0.3], SNOWC, true); }
     return n;
   }
 
@@ -731,9 +827,9 @@
     const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3) || Math.hypot(x - OSM.trafo[0], z - OSM.trafo[1]) < 13;   // (and a small clearing about the transformer, an estimate)
     // (the houses' own ground, circles over the outline: no person, vehicle, sign or tent of the race day in a house)
     for (const { q } of HOUSES) { const xs = q.map(p => p[0]), zs = q.map(p => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 2) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 2) if (inHouse(x, z, 0.8)) push(x, z, 2.4); }
-    PULL = [];
-    P.lamps = lampPlan(A, (x, z, sd) => A.vrNear(x, z).dd > 0.4 && clear(x, z, 0.5) && offSide(x, z, 1.5) && !inHouse(x, z, 1.5) && !cable.some(c => segD(x, z, c) < 1.2) && ![...OSM.stops, ...OSM.board, ...OSM.zebra, ...OSM.poles].some(q => Math.hypot(q[0] - x, q[1] - z) < 4));
-    P.wireOff = (x, z) => wireOff(x, z) || inHouse(x, z, 2) || pathD(x, z) < 1.9 || P.lamps.some(l => Math.hypot(l[0] - x, l[1] - z) < 1.6);   // (nor a tree in or against a house drawn from the map, on a foot way or against a lamp)
+    PULL = []; WALK = walkPlan(A);
+    P.lamps = lampPlan(A, (x, z, sd) => A.vrNear(x, z).dd > 0.4 && clear(x, z, 0.5) && offSide(x, z, 1.5) && !inHouse(x, z, 1.5) && !cable.some(c => segD(x, z, c) < 1.2) && ![...OSM.stops, ...OSM.board, ...OSM.zebra, ...OSM.zebraSide, ...OSM.poles].some(q => Math.hypot(q[0] - x, q[1] - z) < 4));
+    P.wireOff = (x, z) => wireOff(x, z) || inHouse(x, z, 2) || pathD(x, z) < 1.9 || walkD(x, z) < 0.9 || lineD(OSM.flights, x, z) < 1.5 || lineD(OSM.skiLit, x, z) < 3 || lineD([OSM.kolintie], x, z) < 4.6 || P.lamps.some(l => Math.hypot(l[0] - x, l[1] - z) < 1.6);   // (nor a tree in or against a house drawn from the map, on a foot way or against a lamp)
     { const orig = A.treeLod; A.treeLod = (root, out, mat, ...a) => { A.treeLod = orig; P.pines = pines(root, mat); if (orig) orig(root, out, mat, ...a); }; }   // (the builder calls it once, right after its trees are planted)
     line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
     for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
@@ -847,13 +943,14 @@
     for (const [x, z, h] of P.tyk) tykky(scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
     A.ROCK_SMOOTH = rs;
     // (what stands under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
-    const NONE = new Proxy({}, { get: () => () => {} }), under = P.wireOff || (() => false); let cut = 0;
+    const under = P.wireOff || (() => false); let cut = 0;
     for (const [x, z, h] of P.bir) { const o = under(x, z); birch(o ? NONE : scen.get(x, z), x, gH(x, z), z, h, R, A); if (o) cut++; }
     // (the cliff: a long ledge of three beds, its face to the road's side)
     for (const [x, z, h, H] of P.cliff || []) slabs += ledge(scen.get(x, z), x, z, 4.6 + RK(), 1.8 + RK() * 0.8, H * 0.6, h, 3, RK, A);
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff), hut: hut(scen, A), okna: HOUSES.reduce((a, H) => a + house(scen, A, H), 0), hise: HOUSES.length,
-      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st, roadOff), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
+      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st, roadOff), 0),
+      stopnice: OSM.flights.reduce((a, pl) => a + pl.slice(1).reduce((b, p, k) => b + stairs(scen, A, [pl[k], p, 999, 1], roadOff), 0), 0), hoja: walks(scen, A, ctx.vergeY), kolintie: kolintie(scen, A), smucine: skiTracks(scen, A, roadOff, OSM.skiLit, 4), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff, OSM.ski, 4) + skiTracks(scen, A, roadOff, OSM.nordic, 2.5), rock: P.osmRock || 0, cliff: (P.cliff || []).length,
       pot: footpaths(scen, A, ctx.vergeY), luci: lamps(ctx, A, P.lamps || []), cerkev: CHURCH.reduce((a, H) => a + house(scen, A, H), 0), drobno: small(scen, A), bori: P.pines || 0 };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm, brezina: face.faces, sneznaPlast: snowSheet(ctx, A) };
@@ -863,7 +960,7 @@
     for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
-    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.houses = HOUSES.map(H => H.q); World.ext.koli.cars = PULL.map(p => [p[0], p[1], inHouse(p[0], p[1], 2.5)]);   // (for the checks: tests/browser)
+    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.hoja = WALK; World.ext.koli.osm = osm; World.ext.koli.houses = HOUSES.map(H => H.q); World.ext.koli.cars = PULL.map(p => [p[0], p[1], inHouse(p[0], p[1], 2.5)]);   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
     // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
     // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)

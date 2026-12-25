@@ -216,7 +216,7 @@ Vir za lege in lastnosti: OSM © OpenStreetMap contributors, ODbL (stanje 25. 12
 |---|---|---|---|
 | razsvetljava | `lit=yes` 494–2303 in 3355–3980 m, `lit=no` 2384–3355 m (way 65744150, 1166099226, 125668507, 185268712, 1535788100, 28060023, 441911361) | brez svetilk ~690–1520 in ~1590–2220 m, redke zgoraj | 46 novih svetilk; ocena: razmik 40 m, stran, višina |
 | rdeči bor | zgornje deblo oranžno-rdeče, spodaj sivo-rjavo, krošnja mladega jajčasta | dežnikasta krošnja, rjavo deblo | ožja in globlja krošnja, tanjše deblo s prelivom (samo na Koliju, `pines`) |
-| pešpot in kolesarska pot | `highway=cycleway`, širina 2 m (way 335423500, 628041079, 185010018, 185010016, 185009325) | ni je bilo | 1,6 km steptanega snega; kjer jo pokrije širša cesta igre ali strmina, je ni; stanje pozimi je ocena |
+| pešpot in kolesarska pot | `highway=cycleway` (way 335423500, 628041079, 185010018, 185009325); way 185010016 ni kolesarska pot, ampak makadamski dovoz parkirišča (`service=parking_aisle`), odprt za pešce in kolesa; `width=2` ima samo 628041079, drugje je širina ocena | ni je bilo | 1,6 km steptanega snega; kjer jo pokrije širša cesta igre ali strmina, je ni; stanje pozimi je ocena |
 | tekaška proga | prečka cesto pri ~1325 m (way 335423501, `piste:type=nordic`) | ni je bilo | smučina na obeh straneh ceste |
 | cerkev, 592 m L | dve krili (way 185010160); obloga starejšega dela odstranjena do brun, okna zakrita (Yle, 74-20225570) | splošna hiša s polkni | tloris OSM, brunaste stene, zaprta okna; ocena: višina, barve, katero krilo je starejše |
 | manjši predmeti | spominski kamen (node 13139804198), kažipot (node 5928944669), ograja igrišča (way 1193782412), betonske stopnice brez držaja (way 965431980) | ni jih bilo | dodani, brez besedila; velikost je ocena |
@@ -230,4 +230,30 @@ Samo narisano. Drevesa in breze se poti in svetilkam umaknejo, nizko grmovje gra
 
 **Testi**: povezani s spremembo: 5 od 5 lokalnih, 9 od 10 brskalniških. Pade `world` (primerjava z golden), ki na izhodišču `174378964` pade enako; `golden` je na Koliju rdeč že na izhodišču, prstni odtisi vseh 7 voženj so prej in zdaj enaki.
 
-**Ostane**: videz cerkve po prenovi, prehod za pešce na stranski cesti (node 1955854118), center narave pri 3910 m (čaka odločitev), redkejši gozd.
+**Ostane**: videz cerkve po prenovi, center narave pri 3910 m (čaka odločitev), redkejši gozd.
+
+## Tretji krog: prehodi, Kolintie, poti, stopnice, smučini (25. 12. 2026, naloga K454)
+
+Vir za lege in lastnosti: OSM © OpenStreetMap contributors, ODbL (stanje 25. 12. 2026). Fotografij iz seje ni bilo mogoče odpreti, zato so velikosti in barve, kjer jih zemljevid nima, ocena.
+
+| kaj | v resnici (vir) | prej v igri | zdaj |
+|---|---|---|---|
+| prehod na Martikkalantie, ~410 m D | `crossing:markings=yes` (node 3805529367, way 399346576) | narisan čez glavno cesto | čez stransko cesto |
+| Kolintie, ~490 m L | `highway=secondary`, 2 pasova, asfalt (way 110398009, 628041099); prehod na dvignjeni ploščadi (node 1955854118) | ni je bilo | 48 m pluženega asfalta za ograjo do mostu, s prehodom; ocena: širina 6,5 m; ploščad je ravna |
+| poti v vasi | way 185011625, 628041111 (`cycleway`, `width=1`), 185011624, 185011623 (`footway`) | ni jih bilo | steptan sneg |
+| pločnik in poti pri spodnjem parkirišču, ~3420–3535 m D | way 1062924635 (`footway=sidewalk`), 38329744, 965431978, 965431979 (`footway`) | ni jih bilo | steptan sneg, umaknjen od širše ceste igre |
+| gozdne steze | way 1594876428, 835590512, 835590526, 1436252779, 880348525 (`path`; `width=1` samo na zadnji) | ni jih bilo | 1 m steptanega snega |
+| gozdne stopnice nad ostrim ovinkom | `highway=steps` (way 1594876427, 1594876429) | ni jih bilo | 171 stopnic brez držaja; število je ocena |
+| osvetljeni smučini ob spodnji cesti | `piste:type=nordic`, `lit=yes` (way 761831888, 50436999) | ni ju bilo | smučini v snegu; svetilk ob njiju ni, ker leg v zemljevidu ni |
+| manjši predmeti | stojala za kolesa (node 13139819359), knjižna omarica (node 13139809706), zabojnik za odpadke (node 5928944644) | ni jih bilo | dodani, brez besedila; velikost in število sta ocena |
+
+Samo narisano: potek, širine, podlaga in fizika so nespremenjeni. Točke poti, ki bi padle na cesto, stransko cesto, ograjo, strmino ali hišo, so izpuščene.
+
+| meritev (`perf`, telefon) | prej | zdaj | meja testa |
+|---|---|---|---|
+| največ klicev risanja | 262 | 262 | 304 |
+| največ oglišč | 738 tisoč | 752 tisoč | 799 tisoč |
+
+**Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; krog `test:related` ob tem commitu še teče.
+
+**Ostane**: videz cerkve po prenovi, center narave pri 3910 m in zid (čakajo odločitev); ustje Kolintie med cesto in ograjo (podlaga igre je tam sneg), pot 628041080 in pločnik nad ~3536 m (med cesto in ograjo ni prostora), stopnice 835590514, zabojnik na stranski cesti pri ~118 m (node 13108452304), redkejši gozd.
