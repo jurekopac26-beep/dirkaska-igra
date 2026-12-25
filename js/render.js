@@ -8230,12 +8230,12 @@ const Render = (function () {
       const xLz = v.xOn && v.mrg && !v.xLt && !v.xt && !(c.dmg >= XUN.dmg) && !(v.dRe && (v.dRe.length >= XUN.n || v.dRe.some(xBig))) && !(c.dents && c.dents.some(xBig));
       const xNeed = v.xOn && v.mrg && (v.xLt ? v.xLtT === time : ((!xLz && ((c.dents && c.dents.length) || c.dmg > 0)) || c.lost.hood || (v.kit && (v.kit.xTorn || v.kit.ajar.doorL || v.kit.ajar.doorR))));
       if (xLz && !xNeed && c.dents && c.dents.length && !v.rep) { const xs = xSrcCol(v, c), sp = Math.max(v.xsW || 0, v.xsC || 0), L = v.dRe || (v.dRe = []);
-        for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0 }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
+        for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: Core.dentHit(d) || d.xhi || null }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
         v.xsW = v.xsC = 0; c.dents.length = 0; }
       const xWait = xNeed && (v.xLt ? ltRb >= XLT_N : unRb++ >= 1);   // (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
       if (xNeed && !xWait) unmerge(v);   // (Razbijanje · nov način: a rival one mesh while whole, its own panels again from its first knock)
-      if (v.dRe && !v.rep && !xWait && !(v.xOn && v.mrg)) { for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; xDent(v, d); _xT = null; _xSp = 0; } else applyDent(v, d); dLog(v, d); } if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
-      if (c.dents && c.dents.length && !v.rep && !xWait) { const xs = v.xOn ? xSrcCol(v, c) : null; for (const d of c.dents) { udLog(v, d); _xT = d.old ? null : xs; _xSp = d.old || !v.xOn ? 0 : Math.max(v.xsW || 0, v.xsC || 0); dLog(v, d, _xT, _xSp); if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); xChips(v, d, c, x, y, z, h); if (!v.xt) xMirror(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); _xT = null; _xSp = 0; v.xsW = v.xsC = 0; c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
+      if (v.dRe && !v.rep && !xWait && !(v.xOn && v.mrg)) { for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
+      if (c.dents && c.dents.length && !v.rep && !xWait) { const xs = v.xOn ? xSrcCol(v, c) : null; for (const d of c.dents) { udLog(v, d); _xT = d.old ? null : xs; _xSp = d.old || !v.xOn ? 0 : Math.max(v.xsW || 0, v.xsC || 0); _xHi = v.xOn ? Core.dentHit(d) : null; dLog(v, d, _xT, _xSp, _xHi); if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); xChips(v, d, c, x, y, z, h); if (!v.xt) xMirror(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); _xT = null; _xSp = 0; _xHi = null; v.xsW = v.xsC = 0; c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
       if (v.parts && !v.rep && !xWait) {   // (a view's first frame (a car drawn afresh in a race under way: Render.attachRace on it, the title demo after a race): what it had
         // lost and broken already is no news: no bits, shards and sparks again (the 11's Math.random still drawn for them, as ever))
         const mute = !!v.fresh || !vis; xQuiet = !!v.fresh; v.fresh = false; if (mute) particles.mute = sparkP.mute = true;
@@ -9727,21 +9727,61 @@ const Render = (function () {
   }
   // a cluster's numbers from its blow's place (u, w: the car's half length / half width) and the sum of its blows (A)
   function xParams(xc, K) {
-    const B = xc.B, l = Math.hypot(K.u, K.w) || 1;
-    K.dx = -K.u / l; K.dz = -K.w / l;
+    const B = xc.B, l = Math.hypot(K.u, K.w) || 1; let A = K.A;
+    K.dx = -K.u / l; K.dz = -K.w / l; K.P = 0;
     K.px = K.u * (K.u >= 0 ? B.x1 : -B.x0); K.pz = K.w * B.hw; K.py = B.y0 + B.H * 0.42;
+    const nl = K.hA > 0 && !xc.tab ? Math.hypot(K.nx, K.nz) : 0;
+    if (nl > 0.3) {   // (P7: how it was struck known: pushed mostly along the blow, not only towards the middle)
+      const t = 0.75 * Math.min(1, K.hA / K.A), ul = Math.hypot(K.ux, K.uz) || 1, dx = K.dx * (1 - t) + K.ux / ul * t, dz = K.dz * (1 - t) + K.uz / ul * t, dl = Math.hypot(dx, dz);
+      K.P = 1; K.fx = K.nx / nl; K.fz = K.nz / nl;
+      if (dl > 0.2 && (dx * K.fx + dz * K.fz) / dl > 0.35) { K.dx = dx / dl; K.dz = dz / dl; }
+      if (K.wd > 0 && K.wd < 0.5) A *= 1.4;   // (a pole, a tree: the same blow on less metal goes deeper)
+    }
     const cap = 1 / Math.hypot(K.dx / (K.dx < 0 ? B.capF : B.capR), K.dz / B.capS);
-    K.d = cap * Math.tanh(2.1 * K.A / cap); K.R = Math.min(2.8, 0.45 + 1.7 * K.d); K.end = Math.abs(K.dx) > 0.6;
+    K.d = cap * Math.tanh(2.1 * A / cap); K.R = Math.min(2.8, 0.45 + 1.7 * K.d); K.end = Math.abs(K.dx) > 0.6 && (!K.P || K.dx * K.u < 0);
+    if (K.P) xFace(xc, K);
+  }
+  /* P7 · the shape of what struck it (Core.dentHit: the blow's way, the struck face's normal, the speed, the width of what struck; null:
+     the round dent as before; not the Kolibri's: its table). The metal is pressed back as by a flat face across the normal (K.fx, K.fz):
+     its middle (half width fa: a wall the whole end, a car's nose as wide as it met it, a corner 0.6 m, a pole its own width) goes in
+     level, its edges fade over fb, up and down from fh on; the push is gone fr behind the outermost metal there (s0: a rounded corner lies
+     inside its box). kr: how far along the car it reaches (xApply) */
+  function xFace(xc, K) {
+    const B = xc.B, wd = K.wd || 0, wide = !(wd > 0), ac = Math.abs(K.fx) > 0.7, R = xc.rest, k = 0.55 + 0.45 * sstep(0.02, 0.15, K.d);
+    K.fa = wide ? (ac ? 2 : 1.2 * k) : !ac || wd < 0.7 ? wd * 0.5 * (wd < 0.7 ? 1 : k) : Math.max(0.3, Math.min(wd * 0.5, B.hw - Math.abs(K.pz)));
+    K.fb = 0.25 + 0.5 * K.d; K.fh = wide ? 0.3 : 0.2; K.fv = wide ? 0.35 : 0.6; K.fr = K.end ? 0.45 + 1.7 * K.d : 0.1 + 1.15 * K.d;
+    let s0 = Infinity;
+    for (let i = 0; i < xc.on; i++) { const j = i * 3; if (Math.abs(R[j + 1] - K.py) > 0.3) continue;
+      const ex = R[j] - K.px, ez = R[j + 2] - K.pz, s = ex * K.fx + ez * K.fz; if (s < s0 && Math.abs(ez * K.fx - ex * K.fz) < K.fa + 0.1) s0 = s; }
+    K.s0 = s0 < Infinity ? clamp(s0, -0.15, 0.5) : 0; K.kr = K.end ? Infinity : K.fa + K.fb + Math.max(K.fr, 0.5) + 0.5;
+  }
+  let _xg = 0, _xh = 0, _xds = 0;
+  // the press's share (0..1) of K.d at a point ex, ez from the knock's place, y high (flat: a bumper, a wing: whole over its height);
+  // _xg: its share across the face, _xh: along the blow, _xds: how far behind the outermost metal it lies
+  function xPress(K, ex, y, ez, flat) {
+    const s = ex * K.fx + ez * K.fz - K.s0, h = 1 - Math.max(0, s) / K.fr; if (!(h > 0)) return 0;
+    const qa = Math.max(0, Math.abs(ez * K.fx - ex * K.fz) - K.fa) / K.fb, qv = flat ? 0 : Math.max(0, Math.abs(y - K.py) - K.fh) * K.fv / K.R, q = Math.sqrt(qa * qa + qv * qv);
+    if (q >= 1) return 0;
+    _xg = Math.pow(1 - q, 1.3); _xh = h; _xds = s; return _xg * (K.end ? Math.pow(h, 1.6) : h);
+  }
+  // the folds the press leaves (after xPress): sheet does not shrink, it buckles; shortened by e along the blow, its zigzag of L0 rises by
+  // what the length needs. An end: folds across the car, one behind the other; a flank: slanting creases at the press's edges
+  function xFold(K, ex, y, ez, r1) {
+    const g = _xg, L0 = 0.45, e = Math.min(0.75, K.end ? K.d * 1.6 / K.fr * Math.pow(_xh, 0.6) * g : 3.6 * K.d / K.fr * g * (1 - g)), w = 1 - e;
+    const p = (K.end ? _xds : ez * K.fx - ex * K.fz + 0.35 * (y - K.py)) / L0 + 0.35 * r1, t = 4 * Math.abs(p - Math.floor(p + 0.5)) - 1;
+    return t * 0.15 * L0 * Math.sqrt(1 - w * w);
   }
   // one cluster's push of the intact point i (out: dx, dy, dz, its depth there, its crumple); false: out of its reach
   function xPush(K, xc, x, y, z, i, out) {
-    const ex = x - K.px, ey = i >= 0 && xc.flat && xc.flat[i] ? 0 : (y - K.py) * 0.6, ez = z - K.pz, r = Math.sqrt(ex * ex + ey * ey + ez * ez);
+    const fl = i >= 0 && xc.flat && xc.flat[i], ex = x - K.px, ey = fl ? 0 : (y - K.py) * 0.6, ez = z - K.pz, r = Math.sqrt(ex * ex + ey * ey + ez * ez);
     const fold = K.end && (K.dx < 0 ? xc.B.x1 - x : x - xc.B.x0) < K.d * 1.3 + 0.25 && (y < xc.B.y0 + xc.B.H * 0.45 || i >= xc.on);   // (the crushed end's underside folds up across its width, its inside goes back behind its face: below)
     const vq = xc.tab && i >= 0 ? (K.dx > 0.6 ? (xc.vr[i] === 4 ? 0 : xc.vr[i]) : K.rg > 0 && K.dx < -0.6 && xc.vr[i] === 4 ? 4 : 0) : 0;   // (the Kolibri: its V from behind, its bonnet's ridge)
-    if (r >= K.R && !fold && !vq) return false;
-    const B = xc.B, f = r < K.R ? Math.pow(1 - r / K.R, 1.6) : 0, amt = K.d * f, up = clamp((y - B.y0) / B.H, 0, 1), topW = Core.sstep(B.y0 + B.H * 0.4, B.y0 + B.H * 0.55, y);
+    const f = K.P ? xPress(K, ex, y, ez, fl) : r < K.R ? Math.pow(1 - r / K.R, 1.6) : 0;
+    if ((K.P ? !(f > 0) : r >= K.R) && !fold && !vq) return false;
+    const B = xc.B, amt = K.d * f, up = clamp((y - B.y0) / B.H, 0, 1), topW = Core.sstep(B.y0 + B.H * 0.4, B.y0 + B.H * 0.55, y);
     let ox = K.dx * amt, oy = -0.1 * amt * up, oz = K.dz * amt;
-    const r1 = i >= 0 ? xc.r1[i] : 0.5, r2 = i >= 0 ? xc.r2[i] : 0.5, cr = ((r1 - 0.5) * 0.75 + (r2 - 0.5) * 0.35) * (0.04 + 0.22 * amt) * Math.min(1, amt / 0.05);
+    const r1 = i >= 0 ? xc.r1[i] : 0.5, r2 = i >= 0 ? xc.r2[i] : 0.5; let cr = ((r1 - 0.5) * 0.75 + (r2 - 0.5) * 0.35) * (0.04 + 0.22 * amt) * Math.min(1, amt / 0.05);
+    if (K.P && f > 0 && amt > 0.015 && i >= 0) cr = cr * 0.6 + xFold(K, ex, y, ez, r1);   // (P7: folds with edges, not only bumps)
     let nx = x / (B.hx * B.hx), nz = z / (B.hw * B.hw); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
     oy += cr * topW; ox += nx * cr * (1 - topW); oz += nz * cr * (1 - topW);
     if (K.end) {   // the crushed end's underside folds up with it, the deeper the crush the more: the chassis rails, the bay's floor and the bumper's lower edge bend upward (no wall down to the road)
@@ -9749,7 +9789,9 @@ const Render = (function () {
       if (sE < reach) { const lat = Math.max(0.55, 1 - Math.abs(z - K.pz) / (B.hw * 3)), k = 1 - Math.max(0, sE) / reach;
         const lift = Math.min(0.6, K.d * 1.1) * k * low * lat; oy += lift; ox += (K.dx < 0 ? -0.6 : 0.6) * lift; }   // (up, and back with the crush)
       if (i >= xc.on) {   // the inside (the bay, its floor, the engine's underlay): never ahead of the crushed end's face, where the outside was pushed to at its height
-        const rz = Math.abs(z - K.pz), dref = rz < K.R ? K.d * Math.pow(1 - rz / K.R, 1.6) : 0, front = K.dx < 0, lim = front ? B.x1 - dref - 0.04 : B.x0 + dref + 0.04;
+        const rz = Math.abs(z - K.pz), dref = K.P ? K.d * Math.pow(Math.max(0, 1 - Math.max(0, rz - K.fa) / K.fb), 1.3) : rz < K.R ? K.d * Math.pow(1 - rz / K.R, 1.6) : 0, front = K.dx < 0;
+        let lim = front ? B.x1 - dref - 0.04 : B.x0 + dref + 0.04;
+        if (K.P && Math.abs(K.fx) > 0.3 && K.fx * K.dx > 0) { const xl = K.px + (K.s0 + dref - ez * K.fz) / K.fx; lim = front ? Math.min(lim, xl - 0.04) : Math.max(lim, xl + 0.04); }   // (P7: behind the pressed face, a slanting one too)
         if (front ? x + ox > lim : x + ox < lim) { const over = lim - (x + ox); ox += over; if (low > 0) oy += Math.abs(over) * 0.5 * low; }   // (what it pushes back of the floor folds up a little more)
       }
     }
@@ -9774,10 +9816,13 @@ const Render = (function () {
   // a cluster changed (old: its numbers before, null: new): its old push taken back, its new one put on, on every point it reaches
   function xApply(v, xc, old, K) {
     const geo = v.body.geometry, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd, tris = new Set();
-    const xt = xc.tab ? 0.6 : 0, kx = K.px, kr = K.end ? Infinity : K.R * 1.15 + xt, ox = old ? old.px : 0, orr = old ? (old.end ? Infinity : old.R * 1.15 + xt) : -1;   // (an end's: its fold's full reach)   // (along the car beyond these, xPush reaches nothing: skipped at once; the Kolibri's ridge and V a little farther)
+    const xt = xc.tab ? 0.6 : 0, kx = K.px, kr = K.end ? Infinity : K.P ? K.kr : K.R * 1.15 + xt, ox = old ? old.px : 0, orr = old ? (old.end ? Infinity : old.P ? old.kr : old.R * 1.15 + xt) : -1;   // (an end's: its fold's full reach)   // (along the car beyond these, xPush reaches nothing: skipped at once; the Kolibri's ridge and V a little farther)
     // (till 70 %: no point of the body moved further than X_SOFT by the blows, however many overlap; xs: each point's offset by them, the
-    // roof field's moves apart (xRoofApply), xf: held at X_SOFT as drawn. From 70 % the next blow there its full depth)
-    const soft = !((v.car.dmg || 0) >= X_SOFT_DMG), S = xc.xs || (xc.xs = new Float32Array(n * 3)), F = xc.xf || (xc.xf = new Uint8Array(n));
+    // roof field's moves apart (xRoofApply), xf: how far out it is held as drawn, 0 not held. From 70 % the next blow there its full depth;
+    // P7: struck hard from behind the tail gives way further than X_SOFT (K.lim), its points' own limits xl, never less than they had)
+    const soft = !((v.car.dmg || 0) >= X_SOFT_DMG), S = xc.xs || (xc.xs = new Float32Array(n * 3)), F = xc.xf || (xc.xf = new Float32Array(n)), kl = K.lim || X_SOFT;
+    if (kl > X_SOFT && !xc.xl) xc.xl = new Float32Array(n).fill(X_SOFT);
+    const XL = xc.xl;
     for (let i = 0; i < n; i++) {
       if ((dv && dv[i]) || (nd && nd[i])) continue;
       const x = R[i * 3]; if (Math.abs(x - kx) >= kr && Math.abs(x - ox) >= orr) continue;
@@ -9785,9 +9830,10 @@ const Render = (function () {
       if (old && xPush(old, xc, x, y, z, i, _xo0)) { dx -= _xo0[0]; dy -= _xo0[1]; dz -= _xo0[2]; da -= _xo0[3]; dc -= _xo0[4]; hit = true; }
       if (xPush(K, xc, x, y, z, i, _xo1)) { dx += _xo1[0]; dy += _xo1[1]; dz += _xo1[2]; da += _xo1[3]; dc += _xo1[4]; hit = true; }
       if (!hit) continue;
-      const j = i * 3, s0 = S[j], s1 = S[j + 1], s2 = S[j + 2], q = F[i] ? X_SOFT / Math.hypot(s0, s1, s2) : 1;   // (its offset by the blows as drawn now)
+      const j = i * 3, s0 = S[j], s1 = S[j + 1], s2 = S[j + 2], q = F[i] ? F[i] / Math.hypot(s0, s1, s2) : 1;   // (its offset by the blows as drawn now)
+      if (kl > X_SOFT && kl > XL[i]) XL[i] = kl; const lm = XL ? XL[i] : X_SOFT;
       let tx = s0 + dx, ty = s1 + dy, tz = s2 + dz; S[j] = tx; S[j + 1] = ty; S[j + 2] = tz; F[i] = 0;
-      if (soft) { const el = Math.hypot(tx, ty, tz); if (el > X_SOFT) { const f = X_SOFT / el; tx *= f; ty *= f; tz *= f; F[i] = 1; } }
+      if (soft) { const el = Math.hypot(tx, ty, tz); if (el > lm) { const f = lm / el; tx *= f; ty *= f; tz *= f; F[i] = lm; } }
       a[j] += tx - s0 * q; a[j + 1] += ty - s1 * q; a[j + 2] += tz - s2 * q; xc.am[i] += da; xc.cr[i] += dc; tris.add((i / 3) | 0);
       if (_xT && da > 0 && xc.tw) { const t = xc.tw[i], f = da / (t + da); xc.tc[j] += (_xT.r - xc.tc[j]) * f; xc.tc[j + 1] += (_xT.g - xc.tc[j + 1]) * f; xc.tc[j + 2] += (_xT.b - xc.tc[j + 2]) * f; xc.tw[i] = t + da; }   // (P4: the knock's mark, xSrcCol)
     }
@@ -9803,15 +9849,21 @@ const Render = (function () {
     if (!K && xc.cl.length >= 14) { best = Infinity; for (const q of xc.cl) { if (!!q.top !== top) continue; const e = Math.hypot(q.u - u, q.w - w); if (e < best) { best = e; K = q; } } }
     const old = K ? Object.assign({}, K) : null, am = !K ? Math.max(d.amt, XT_DENT) : d.amt;   // (every car as the Kolibri, the user's 1. 12.: a blow on a new place a dent you see, XT_DENT at least; again there as hard as it was)
     if (!K) { K = { u, w, A: 0, top }; xc.cl.push(K); } else { const s = K.A + am; K.u = (K.u * K.A + u * am) / s; K.w = (K.w * K.A + w * am) / s; }
+    const hi = _xHi; if (hi) {   // (P7: how it was struck, its blows' mean by their size; the width of the hardest)
+      const h0 = K.hA || 0, s = h0 + am; K.ux = ((K.ux || 0) * h0 + hi.ux * am) / s; K.uz = ((K.uz || 0) * h0 + hi.uz * am) / s; K.nx = ((K.nx || 0) * h0 + hi.nx * am) / s; K.nz = ((K.nz || 0) * h0 + hi.nz * am) / s;
+      K.hA = s; K.v = Math.max(K.v || 0, hi.v); if (!(am < (K.wA || 0))) { K.wA = am; K.wd = hi.w; }
+    }
     K.A += am; if (xc.tab && !top) K.rg = Math.max(K.rg || 0, xtPick(v.car.m, d).row.rg || 0);   // (the Kolibri: its bonnet's ridge, the table's)
     xParams(xc, K);
     // (the car's face and tail keep their shape till it is 70 % gone, as the core keeps their parts on, MASK_DMG: a blow on an end goes
     // no deeper than X_SOFT till then, short of tearing the bonnet open; from 70 % its full depth, the next blow there)
-    if (!K.top && K.end && !((v.car.dmg || 0) >= X_SOFT_DMG) && K.d > X_SOFT) { K.d = X_SOFT; K.R = Math.min(2.8, 0.45 + 1.7 * K.d); }
+    // P7: the tail struck hard from behind goes in further (to X_SOFT + X_REAR from 100 km/h): a crumple zone as the front's, P6
+    K.lim = K.end && K.dx > 0 && !xc.tab ? X_SOFT + X_REAR * sstep(14, 28, K.v || 0) : X_SOFT;
+    if (!K.top && K.end && !((v.car.dmg || 0) >= X_SOFT_DMG) && K.d > K.lim) { K.d = K.lim; K.R = Math.min(2.8, 0.45 + 1.7 * K.d); if (K.P) xFace(xc, K); }
     xApply(v, xc, old, K);
     if (_xSp >= 14 && K.end && K.dx < 0 && !xc.tab) xCrush(v, xc, K, _xSp);   // (P6: a frontal blow at speed, the crumple zone; not the Kolibri's: its table)
   }
-  const X_SOFT = 0.3, X_SOFT_DMG = 0.7;
+  const X_SOFT = 0.3, X_SOFT_DMG = 0.7, X_REAR = 0.25;
   /* P6 · a frontal blow at speed (_xSp: the frame's knock against a wall or a car, m/s, before emitFx clears it; a full body's only, the
      player's and the 5 nearest; render only, the core's box as it is): the front ahead of the firewall (B.x1 - B.capF: behind the bonnet's
      rear edge never) folds back as a crash test's crumple zone, by L = 0.7 sstep(8, 18, sp) at the nose (0.45 m at 50 km/h, 0.7 m from
@@ -9819,17 +9871,17 @@ const Render = (function () {
      less on the far side (to half). The bonnet (its range; one of the 11: the front's top) up in an inverted V, 0.5 L in its middle; the
      front wheels back with their arches (xWheels), the lamps' glow points with the nose. Never less than before: each point keeps its
      deepest (xc.cz.dx, dy; the lamps' xc.cz.lx) */
-  let _xSp = 0;
+  let _xSp = 0, _xHi = null;   // (_xHi: how the knock struck, Core.dentHit: P7, xParams)
   function xcAt(Q, B, x, z) {   // the crush's share at (x, z) of the rest body
     const s = (x - (B.x1 - B.capF)) / B.capF; if (s <= 0) return 0;
-    return Q.L * Math.min(1, s) * (1 - 0.5 * Q.off * clamp(Math.abs(z - Q.pz) / (2 * B.hw), 0, 1));
+    return Q.L * Math.min(1, s) * (1 - 0.5 * Q.off * clamp(Math.abs(z - Q.pz) / (2 * B.hw), 0, 1)) * (1 - 0.6 * Q.nw * clamp((Math.abs(z - Q.pz) - 0.2) / B.hw, 0, 1));   // (Q.nw: P7, a pole, a tree: a V in the nose round it)
   }
   function xCrush(v, xc, K, sp) {
     const B = xc.B, Lt = Math.min(0.7 * sstep(8, 18, sp), B.capF); if (!(Lt > 0.05)) return;
     const geo = v.body.geometry, U = geo.userData || {}, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd;
-    const Q = xc.cz || (xc.cz = { L: 0, Lt: 0, pz: 0, off: 0, dx: new Float32Array(n), dy: new Float32Array(n) });
+    const Q = xc.cz || (xc.cz = { L: 0, Lt: 0, pz: 0, off: 0, nw: 0, dx: new Float32Array(n), dy: new Float32Array(n) });
     if (Lt <= Q.L + 1e-3) return;   // (no deeper than it is)
-    Q.L = Lt; Q.Lt = Lt; Q.pz = K.pz; Q.off = sstep(0.2, 0.7, Math.abs(K.w));
+    Q.L = Lt; Q.Lt = Lt; Q.pz = K.pz; Q.off = sstep(0.2, 0.7, Math.abs(K.w)); Q.nw = K.P && K.wd > 0 && K.wd < 0.5 ? 1 : 0;
     // the bonnet: its points (outer and inner) and its length along the car
     const hood = new Uint8Array(n), HR = v.kit && U.ranges && (U.ranges.hood || U.ranges.bonnet); let h0 = Infinity, h1 = -Infinity;
     if (HR) { for (const q of [HR.o, HR.i]) if (q && q[1] > q[0]) for (let i = q[0]; i < Math.min(q[1], n); i++) { hood[i] = 1; const x = R[i * 3]; if (x < h0) h0 = x; if (x > h1) h1 = x; } }
@@ -10201,7 +10253,7 @@ const Render = (function () {
   // glow 0.6 (carGlows), a head lamp's beam knocked out of aim, up to 12° outward and shorter (aimed down), by how hard (beams). The core's state only.
   // the dents a view has taken (at most 40, the weakest out first): a view built again mid-race (setCrash: Nastavitve · Podrobnosti poškodb,
   // Detajli avtov) takes them again as the career's old knocks, the dent only (no chips, glass, mirror or sound); a repair's new view none
-  function dLog(v, d, col, sp) { const L = v.dLog || (v.dLog = []); L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: col ? col.getHex() : d.xcol, xsp: sp || d.xsp || 0 });   // (xcol, xsp: what it was against and how fast, P4 and P6: the mark and the crumple again with it)
+  function dLog(v, d, col, sp, hi) { const L = v.dLog || (v.dLog = []); L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: col ? col.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: hi || d.xhi || null });   // (xcol, xsp: what it was against and how fast, P4 and P6: the mark and the crumple again with it; xhi: which way, P7)
 
     if (L.length > 40) { let w = 0; for (let i = 1; i < L.length; i++) if (L[i].amt < L[w].amt) w = i; L.splice(w, 1); } }
   function xLampCrack(v, c) {
