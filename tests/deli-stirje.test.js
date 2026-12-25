@@ -81,4 +81,21 @@ function carry(id, deli, have, upg) {
   check('a retired car\'s parts, kept under the car that took its place: its levels rise under the name it is owned by', b.upg[old.id].motor >= 1 && b.upg[old.id].aero >= 1 && !b.upg[h] && b.garage.cars[h].deli.krilo === D.near('krilo', 11), JSON.stringify(b.upg)); }
 check('no garage, a broken one or none at all: no crash and nothing added', [null, {}, { garage: 5 }, { garage: {} }, { garage: { cars: [] } }].every(c => JSON.stringify(G.four(J(c))) === JSON.stringify(c))
   && !!G.four({ garage: { cars: { x: null, y: { deli: 3, have: [1] }, kolibri: { deli: { krilo: 99, nic: 4 }, have: { krilo: ['a', 0, 16] } } } } }).garage.stirje);
+// the wing grows on every car, the stock one's (or none) < 2 < 3 < 4 (the user: »prvi je osnovni drugi je vecji in drazji tretji se vecji ... cetrti najvecji«):
+// its top over the road at least 4 cm higher each time; 3 and 4 also wider than the one before, 2 at least as wide as the stock one (3 cm: a rounded tip)
+{ const geo = require('./lib/deli-geo.js'), C = require('./lib/core.js').loadCore(), { Render } = geo.loadRender(C), no = []; let cars = 0, stock = 0;
+  const box = (T) => { let y = -9, a = 9, b = -9; for (const t of T) for (let i = 0; i < 9; i += 3) { y = Math.max(y, t[i + 1]); a = Math.min(a, t[i + 2]); b = Math.max(b, t[i + 2]); } return { y, w: b - a }; };
+  const tris = (P) => { const T = []; for (let i = 0; i < P.length; i += 9) T.push(Array.from(P.subarray(i, i + 9))); return T; };
+  const key = (t) => [0, 3, 6].map(v => [0, 1, 2].map(k => Math.round(t[v + k] * 500)).join()).sort().join('|');
+  for (const M of C.MODELS) { if (!(M.def && M.def.mounts && M.def.mounts.krilo) || M.retired) continue; cars++;
+    const row = [];
+    if (M.kit) {   // (the stock wing: what is gone from the body once another one is fitted)
+      const a = Render.kitTry(M.id, null, {}, true), b = Render.kitTry(M.id, null, { krilo: 10 }, true), own = b.geo.userData.deli.krilo, left = new Set();
+      tris(b.geo.attributes.position.array).forEach((t, i) => { if (!own.some(([p, q]) => i * 3 >= p && i * 3 < q)) left.add(key(t)); });
+      const gone = tris(a.geo.attributes.position.array).filter(t => !left.has(key(t))); if (gone.length) { stock++; row.push(['1', box(gone)]); } }
+    for (const q of [2, 10, 16]) { const g = Render.deliMesh(M, 'krilo', q, undefined, true), T = []; g.traverse(o => { if (o.isMesh) T.push(...tris(o.geometry.attributes.position.array)); }); row.push([String(q), box(T)]); }
+    for (let i = 1; i < row.length; i++) { const [p, a] = row[i - 1], [q, b] = row[i];
+      if (b.y < a.y + 0.04) no.push(`${M.id} ${p}→${q} top ${a.y.toFixed(2)} → ${b.y.toFixed(2)}`);
+      if (p === '1' ? b.w < a.w - 0.03 : b.w < a.w + 0.03) no.push(`${M.id} ${p}→${q} width ${a.w.toFixed(2)} → ${b.w.toFixed(2)}`); } }
+  check(`the wing grows, stock < 2 < 3 < 4, on every one of ${cars} cars (${stock} with a stock one)`, cars >= 60 && stock >= 30 && !no.length, no.slice(0, 12).join('; ')); }
 console.log(bad ? `${bad} of ${n} checks FAILED` : `all ${n} checks OK`); process.exit(bad ? 1 : 0);

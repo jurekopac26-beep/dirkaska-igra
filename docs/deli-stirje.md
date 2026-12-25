@@ -32,7 +32,7 @@ Cena je osnovna (KOLIBRI), dražji avti jo množijo. Velikost: dolžina × viši
 
 | Element | 1 (serijski) | 2 | 3 | 4 | Velikost 2 / 3 / 4 |
 |---|---|---|---|---|---|
-| Zadnje krilo (`krilo`) | Brez krila | Račji rep (oblika 2) · 250 · oprijem +3 % · −1 kg | GT krilo (oblika 10) · 1.100 · oprijem +13 % · −1 kg · −3 km/h | Prototipno (oblika 16) · 6.000 · oprijem +19 % · −1 kg · −7 km/h | 39×13×113 (931) / 50×30×115 (854) / 92×46×135 (1317) |
+| Zadnje krilo (`krilo`) | Brez krila | Račji rep (oblika 2) · 250 · oprijem +3 % · −1 kg | GT krilo (oblika 10) · 1.100 · oprijem +13 % · −1 kg · −3 km/h | Prototipno (oblika 16) · 6.000 · oprijem +19 % · −1 kg · −7 km/h | 43×18×113 / 54×30×121 / 92×47×135; vrh nad cesto 1,39 (serijski) / 1,50 / 1,67 / 1,84 m |
 | Zadnje luči (`zadnje_luci`) | Žarnice | LED (oblika 5) · 3.000 · svetlejša rdeča luč | LED-trak (oblika 8) · 6.000 · luč čez cel zadek | OLED (oblika 13) · 15.000 · izbereš vzorec luči | 3×34×142 (192) / 3×34×142 (213) / 3×34×142 (233) |
 | Auspuh (`auspuh`) | Serijski | Dvojni (oblika 3) · 250 · moč +1,5 % · levo in desno | Cel sistem (oblika 10) · 3.300 · moč +3,5 % · −5 kg | Titanov s karbonskimi konci (oblika 16) · 9.000 · moč +5 % · −10 kg | 32×16×97 (171) / 233×16×97 (315) / 233×17×97 (388) |
 | Pokrov prtljažnika (`prtljaznik`) | Serijski | Aluminijast (oblika 5) · 600 · −4 kg | Karbonski s spojlerjem (oblika 10) · 1.600 · −6 kg · oprijem +1 % | Motošport (oblika 16) · 4.500 · −10 kg · oprijem +1 % · hitre zaponke | 1×32×111 (713) / 15×81×112 (831) / 15×82×112 (953) |
@@ -91,7 +91,7 @@ Merilo: 2 < 3 < 4 na prvi pogled in v obrisu, na vsakem avtu; do 300 trikotnikov
 - `zmigavci`: skoraj enaka velikost (samo steklo in luč).
 
 **Zadaj** (`js/deli/zadaj.js`, krilo v `js/deli.js`)
-- `krilo`: lepo raste na KOLIBRIJU; PANTERJEV serijski zadek je večji od možnosti 2, 3 in 4 sta si blizu; na TITANU se 2 komaj vidi.
+- `krilo`: raste na vseh 66 avtih, serijsko (ali brez) < 2 < 3 < 4: vrh vsakič vsaj 4 cm višje, 3 in 4 tudi širši od prejšnjega (test v `tests/deli-stirje.test.js`). Mere izhajajo iz serijskega krila avta (tabela `SER` v `js/deli.js`); kjer je serijsko visoko ali širše od pokrova (PANTER, LEV, BIZON, OREL ...), ima račji rep še list na dveh stranicah. GOZDARJEVO serijsko krilo nad kesonom in GAMSOVO sta masivni: 2 je višja in širša, a po prostornini manjša.
 - `auspuh`: 2, 3 in 4 so si preveč podobni (4 je 3 v črnem), najbolj na PANTERJU. TITAN nima mesta.
 - `zadnje_luci`: isti obris, loči jih samo vzorec luči.
 - `vlecne_kljuke`: 3 je manjša od 2.
