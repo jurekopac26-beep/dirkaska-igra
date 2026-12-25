@@ -9,19 +9,21 @@
 - **Copernicus DEM GLO-30** in obstoječi podatki proge (že v README, »Zasluge«).
 - Google Maps, Earth in Street View niso bili uporabljeni; fotografije (Wikimedia Commons, Mapillary) iz okolja seje niso bile dosegljive.
 
-## Zanimivosti (razdalja od starta, najbližja točka ceste)
+## Zanimivosti (razdalja od starta od 24. 12. 2026, najbližja točka ceste)
 
 | Ime | m | Vir |
 |---|---|---|
-| Netedu · 2.351 m | 1250 | OSM vrh, 740 m od ceste |
-| Căldarea Văiugii | 1560 | OSM smerokaz |
-| Pârâul Bâlea | 1720 | OSM potok `Bâlea` (`waterway=stream`), 6 m od ceste ob mostu; »pârâul« = potok (vrsta iz OSM), 8. 12. 2026 |
-| Piscul Bâlii | 1900 | OSM vrh |
-| Văiuga · 2.443 m | 2650 | OSM vrh |
-| Șaua Caprei | 3010 | OSM sedlo (2.315 m) |
-| Panoramă Transfăgărășan | 3175 | OSM razgledišče, 35 m od ceste |
-| Fereastra Bâlei · 2.286 m | 3300 | OSM sedlo |
-| Paltinu · 2.399 m | 3420 | OSM vrh |
+| Râul Bâlea | 588 | OSM reka `Bâlea` pod mostom DN7C, 24. 12. 2026 |
+| Șaua Netedu · 2.244 m | 1330 | OSM sedlo, 24. 12. 2026 |
+| Netedu · 2.351 m | 2681 | OSM vrh, 740 m od ceste |
+| Căldarea Văiugii | 2991 | OSM smerokaz |
+| Pârâul Bâlea | 3151 | OSM potok `Bâlea` (`waterway=stream`), 6 m od ceste ob mostu; »pârâul« = potok (vrsta iz OSM), 8. 12. 2026 |
+| Piscul Bâlii | 3331 | OSM vrh |
+| Văiuga · 2.443 m | 4081 | OSM vrh |
+| Șaua Caprei | 4441 | OSM sedlo (2.315 m) |
+| Panoramă Transfăgărășan | 4606 | OSM razgledišče, 35 m od ceste |
+| Fereastra Bâlei · 2.286 m | 4731 | OSM sedlo |
+| Paltinu · 2.399 m | 4851 | OSM vrh |
 
 Izpuščeni: ime z osebnim imenom in imena brez podlage na cesti (pravna varnost). Pregled 8. 12. 2026 (OSM API `map`, do 60 m od ceste med startom in ciljem): drugih zemljepisnih imen ni; imena koč, reševalne baze, spominskih znamenj (z osebnimi imeni), trgovin in naprav niso zemljepisna; prelaz `Transfăgărășan` (2.042 m) je ~190 m za ciljem.
 
@@ -31,11 +33,11 @@ Izpuščeni: ime z osebnim imenom in imena brez podlage na cesti (pravna varnost
 
 ## Zvok in nebo (9. 12.)
 
-- Veter po nadmorski višini: `PLACE` v `js/sfx-okolje.js` (45,60° s. g. š. po OSM jezera, izhodišče 1.768 m po uvozu); prej privzetih 300 m in veter samo na 3,0–3,6 km.
+- Veter po nadmorski višini: `PLACE` v `js/sfx-okolje.js` (45,60° s. g. š. po OSM jezera, izhodišče 1.768 m po uvozu); prej privzetih 300 m in veter samo na 3,0–3,6 km (metri od starta pred 24. 12.).
 - Ovce: blejanje ob čredah (samodejno iz `zivali`).
 - Odmev motorja od sten ledeniške krnice okrog jezera (`js/sfx.js`, 0,12; manj kot Los Caracoles 0,16).
 - `cloudTh` 0,17: jasno alpsko poletje med Vršičem (0,16) in Pikes Peakom (0,18).
-- Potok Bâlea (9. 12.): `world-balea.js` riše `streams` iz OSM (`waterway=stream`) kot trak ~2,2 m (širina ocenjena, OSM je nima), 7–600 m od ceste, ne v jezeru; strmi deli (padec > 25 % na ~18 m) svetlejši od pene. Mreža `brook` je v `sfx-okolje.js` vedno potok (ne slap: nagib traku je le posledica grobega DEM-a; ob cesti OSM nima slapa). Pasovi potoka med 0,16 in 3,0 km.
+- Potok Bâlea (9. 12.): `world-balea.js` riše `streams` iz OSM (`waterway=stream`) kot trak ~2,2 m (širina ocenjena, OSM je nima), 7–600 m od ceste, ne v jezeru; strmi deli (padec > 25 % na ~18 m) svetlejši od pene. Mreža `brook` je v `sfx-okolje.js` vedno potok (ne slap: nagib traku je le posledica grobega DEM-a; ob cesti OSM nima slapa). Pasovi potoka med 0,16 in 3,0 km (od starta pred 24. 12.).
 
 ## Predpostavke (viri jih ne pokrijejo)
 
