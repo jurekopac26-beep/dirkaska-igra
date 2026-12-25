@@ -17,7 +17,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { Chunks, GB, box, lerp, nrGround, nrLCf, nrNear, nrDist, rng, sstep } = API;
+  const { Chunks, GB, box, lerp, clamp, nrGround, nrLCf, nrNear, nrDist, rng, sstep } = API;
   // the text boards: place names (the county in English and in Irish, the country in both, the town and the village by the circuit, the
   // province), the start line's name (the grandstand, kdStand, has no board: the sources have none)
   const KD_BAN = [['KILDARE', '#169b62', '#fff', '#ff883e'], ['CILL DARA', '#ff883e', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#169b62'], ['ÉIRE', '#169b62', '#fff', '#fff'],
@@ -47,9 +47,86 @@
     },
   };
 
+  // a building on its outline (L by W, the ridge along L, h up to the ridge): a plinth, the walls with their doors and windows, a gable roof
+  // out over the eaves with its fascia. A hall (hall): sheeted walls, roller doors, a strip of glass under the eaves, the roof in sheets
+  // 1.2 m wide; the others rendered, the roof in courses. OpenStreetMap has the outlines only (no roof, no door, no colour but for the tower
+  // and the hall by the finish straight), so these are estimates by the building's size and use (docs/proge/kildare.md)
+  function kdHouse(g, x, y, z, L, W, rot, h, wc, rc, hall) {
+    const c = Math.cos(rot), s = Math.sin(rot), P = (a, u, b) => [x + a * c - b * s, y + u, z + a * s + b * c], A = L / 2, B = W / 2, I = P(0, 1, 0), mul = (v, k) => v.map(q => q * k);
+    const ev = h - Math.min(hall ? 0.9 : h * 0.3, W * 0.22), ov = hall ? 0.25 : 0.35, og = hall ? 0.25 : 0.15, dw = 0.06, yo = ev - ov * (h - ev) / B, DARK = [0.13, 0.15, 0.17], TRIM = mul(rc, 0.7);
+    const T = API.T, i = T.nearestIdx(x, z), f = (T.px[i] - x) * -s + (T.pz[i] - z) * c > 0 ? 1 : 0;   // (the doors on the long side that faces the lap)
+    const wall = (k, a0, a1, u0, u1, col, out) => {   // k 0 / 1 the long sides, 2 / 3 the gable ends, out m before the wall
+      const q = k < 2 ? (a, u) => P(a, u, (k ? 1 : -1) * (B + out)) : (b, u) => P((k > 2 ? 1 : -1) * (A + out), u, b); g.quadO(q(a0, u0), q(a1, u0), q(a1, u1), q(a0, u1), col, I); };
+    const PL = hall ? 0.5 : 0.25;
+    for (let k = 0; k < 4; k++) {
+      const H = k < 2 ? A : B, n = hall ? Math.round(2 * H / 2.4) : 1; wall(k, -H, H, -0.4, PL, [0.36, 0.36, 0.35], 0.03);
+      for (let j = 0; j < n; j++) wall(k, lerp(-H, H, j / n), lerp(-H, H, (j + 1) / n), PL, ev - dw, mul(wc, j % 2 ? 0.9 : 1), 0);
+    }
+    for (const e of [-1, 1]) {
+      g.triO(P(e * A, ev - dw, -B), P(e * A, ev - dw, B), P(e * A, h - dw, 0), wc, I);   // the gable (dw under the slope, else its edge shows through it)
+      const dn = (p) => [p[0], p[1] - 0.22, p[2]], a0 = -A - og, a1 = A + og, S = (a, t) => P(a, lerp(h, yo, t), e * (B + ov) * t), n = hall ? Math.max(2, Math.round((a1 - a0) / 1.2)) : Math.max(3, Math.round((B + ov) / 0.55));
+      for (let j = 0; j < n; j++) {   // the slope: sheets side by side, or courses one under the other
+        const t0 = j / n, t1 = (j + 1) / n, col = mul(rc, (e > 0 ? 1 : 0.94) * (hall ? (j % 2 ? 0.93 : 1.04) : (j % 2 ? 0.95 : 1.03)));
+        if (hall) g.quadO(S(lerp(a0, a1, t0), 0), S(lerp(a0, a1, t1), 0), S(lerp(a0, a1, t1), 1), S(lerp(a0, a1, t0), 1), col, I);
+        else g.quadO(S(a0, t0), S(a1, t0), S(a1, t1), S(a0, t1), col, I);
+      }
+      g.quadO(S(a0, 1), S(a1, 1), dn(S(a1, 1)), dn(S(a0, 1)), TRIM, I);   // its fascia, its edges on the gables
+      for (const a of [a0, a1]) g.quadO(S(a, 0), S(a, 1), dn(S(a, 1)), dn(S(a, 0)), TRIM, I);
+    }
+    const open = (k, m, w, u0, u1, col, fr) => { wall(k, m - w / 2 - 0.1, m + w / 2 + 0.1, u0 - (u0 > 0.3 ? 0.1 : 0), u1 + 0.1, fr, 0.06); wall(k, m - w / 2, m + w / 2, u0, u1, col, 0.12); };
+    if (hall) {
+      const n = Math.max(2, Math.floor(L / 10)); for (let j = 0; j < n; j++) open(f, lerp(-A, A, (j + 0.5) / n), 4, 0.05, Math.min(4.2, ev - 0.5), [0.5, 0.52, 0.53], DARK);
+      if (ev > 5.5) for (const k of [0, 1]) wall(k, -A + 1, A - 1, ev - 1.2, ev - 0.4, [0.2, 0.25, 0.29], 0.05);
+      open(3, 0, 1.1, 0.05, 2.2, DARK, [0.6, 0.6, 0.6]); return;
+    }
+    const FR = [0.78, 0.78, 0.76], GL = [0.17, 0.21, 0.25], top = Math.min(2.15, ev - 0.22), n = Math.max(1, Math.floor(L / 3.2)), dj = Math.floor(n / 2);
+    if (L * W < 30) { open(f, 0, Math.min(2.2, L * 0.4), 0.05, top, mul(rc, 0.9), FR); return; }   // a shed: one wide door
+    for (let j = 0; j < n; j++) { const m = lerp(-A, A, (j + 0.5) / n); if (j === dj) open(f, m, 1, 0.05, top, DARK, FR); else open(f, m, 1.3, 1, top, GL, FR); open(1 - f, m, 1.3, 1, top, GL, FR); }
+    for (const k of [2, 3]) open(k, 0, 1.2, 1, top, GL, FR);
+  }
+
+  // the race-control tower on its own outline (OpenStreetMap way 88611275: 13 m by 6.4 m, its north end rounded, a step in by the line; four
+  // floors, a flat roof): white render on a plinth, a row of windows on every floor, the top one glazed all round (its look, windows and
+  // colours are estimates), the green lip round the roof
+  const KD_TOWER = [-27, 0.8, -30.3, -8.3, -30.3, -10.4, -29, -12.3, -27.3, -12.7, -24.9, -11.7, -23.4, -8, -21.9, -3.8, -23.8, -3.2, -22.9, -0.8];
+  function kdTower(g, y, h, GREEN) {
+    const n = KD_TOWER.length / 2; let cx = 0, cz = 0; for (let k = 0; k < n; k++) { cx += KD_TOWER[2 * k] / n; cz += KD_TOWER[2 * k + 1] / n; }
+    const V = (k, out, u) => { const x = KD_TOWER[2 * (k % n)], z = KD_TOWER[2 * (k % n) + 1], q = 1 + out / Math.hypot(x - cx, z - cz); return [cx + (x - cx) * q, y + u, cz + (z - cz) * q]; };
+    const WALL = [0.93, 0.93, 0.91], GL = [0.17, 0.24, 0.3], RF = [0.36, 0.37, 0.39], fl = h / 4, I = [cx, y + h / 2, cz];
+    for (let k = 0; k < n; k++) {
+      const side = (out, u0, u1, col) => g.quadO(V(k, out, u0), V(k + 1, out, u0), V(k + 1, out, u1), V(k, out, u1), col, I);
+      side(0, -0.4, h, WALL); side(0.04, -0.4, 0.35, [0.36, 0.36, 0.35]);
+      const a = V(k, 0, 0), b = V(k + 1, 0, 0), m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.6));
+      for (let f = 0; f < 4; f++) { const e = f === 3 ? 0.04 : 0.16, u0 = f * fl + (f === 3 ? 0.7 : 1), u1 = f * fl + (f === 3 ? 2.9 : 2.4);
+        const q = (t, u) => { const p = V(k, 0.06, u), r = V(k + 1, 0.06, u); return [lerp(p[0], r[0], t), p[1], lerp(p[2], r[2], t)]; };
+        for (let j = 0; j < m; j++) g.quadO(q((j + e) / m, u0), q((j + 1 - e) / m, u0), q((j + 1 - e) / m, u1), q((j + e) / m, u1), GL, I); }
+      side(0.3, h - 0.02, h + 0.34, GREEN); g.quadUp(V(k, 0.3, h + 0.34), V(k + 1, 0.3, h + 0.34), V(k + 1, -0.1, h + 0.34), V(k, -0.1, h + 0.34), [GREEN, GREEN, GREEN, GREEN]);
+      g.quadO(V(k, -0.1, h + 0.34), V(k + 1, -0.1, h + 0.34), V(k + 1, -0.1, h), V(k, -0.1, h), GREEN.map(v => v * 0.8), V(k, 3, h + 0.1));
+      g.triUp([cx, y + h, cz], V(k, -0.1, h), V(k + 1, -0.1, h), [RF, RF, RF]);
+    }
+  }
+
+  // the doors and windows of the hall by the finish straight, a lip round its flat roof (one floor: OpenStreetMap way 88611304; its walls and
+  // roof on the outline: js/world-realizem15.js, the same corners): a window every 3.2 m, the door in the middle of its longest side
+  const KD_HALL = [-61.8, -73.5, -50.3, -47.5, -62.6, -42.1, -68.4, -55.2, -64.6, -56.8, -67.5, -63.4, -81, -57.5, -83.8, -63.8];
+  function kdHall(g) {
+    const n = KD_HALL.length / 2, X = (k) => KD_HALL[2 * (k % n)], Z = (k) => KD_HALL[2 * (k % n) + 1]; let hi = -1e9, ar = 0, lk = 0, lm = 0;
+    for (let k = 0; k < n; k++) { hi = Math.max(hi, nrGround(X(k), Z(k))); ar += X(k) * Z(k + 1) - X(k + 1) * Z(k); const l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)); if (l > lm) { lm = l; lk = k; } }
+    const FR = [0.78, 0.78, 0.76], GL = [0.17, 0.21, 0.25], LIP = [0.3, 0.33, 0.32], top = hi + 4.5;
+    for (let k = 0; k < n; k++) {
+      const l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)), ux = (X(k + 1) - X(k)) / l, uz = (Z(k + 1) - Z(k)) / l, sg = ar > 0 ? 1 : -1, nx = uz * sg, nz = -ux * sg, m = Math.max(1, Math.floor(l / 3.2));
+      const face = (a0, a1, u0, u1, out, col) => { const q = (a, u) => [X(k) + ux * a + nx * out, u, Z(k) + uz * a + nz * out]; g.quadO(q(a0, u0), q(a1, u0), q(a1, u1), q(a0, u1), col, [X(k) + ux * l / 2 - nx, (u0 + u1) / 2, Z(k) + uz * l / 2 - nz]); };
+      for (let j = 0; j < m; j++) { const a = (j + 0.5) * l / m, d = k === lk && j === Math.floor(m / 2), w = d ? 0.9 : 0.75, u0 = d ? 0.02 : 1, u1 = 2.3;
+        face(a - w - 0.1, a + w + 0.1, hi + u0 - (d ? 0 : 0.1), hi + u1 + 0.1, 0.05, FR); face(a - w, a + w, hi + u0, hi + u1, 0.1, d ? [0.13, 0.15, 0.17] : GL); }
+      face(-0.12, l + 0.12, top - 0.28, top + 0.12, 0.12, LIP);
+      const q = (a, out) => [X(k) + ux * a + nx * out, top + 0.12, Z(k) + uz * a + nz * out]; g.quadUp(q(-0.12, 0.12), q(l + 0.12, 0.12), q(l + 0.12, -0.2), q(-0.12, -0.2), [LIP, LIP, LIP, LIP]);
+    }
+  }
+
   // the buildings (def.sk.bld: OpenStreetMap outlines as boxes [x, z, length, width, angle, height, kind]): the pit garages in a long row,
-  // their roller doors and a concrete apron to the pit lane, a green fascia under the roof's lip; the race-control tower by the line, white,
-  // glazed all round its top floor; the halls in grey-green cladding; the paddock's other buildings white or cream render under dark slate
+  // their roller doors and a concrete apron to the pit lane, a green fascia under the roof's lip, the roof in sheets; the race-control tower by
+  // the line (kdTower); the halls and big sheds in grey-green cladding, the paddock's other buildings white or cream render under a dark roof
+  // (kdHouse; over 260 m2 a shed, not a house: OpenStreetMap)
   function kdBuildings({ scen, exclPush, CR }, st) {
     const T = API.T, b7 = (T.def.sk || {}).bld || [], R = rng(6217), GREEN = [0.1, 0.36, 0.24];
     const WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.82, 0.82, 0.8]], ROOF = [[0.26, 0.27, 0.3], [0.34, 0.35, 0.37]];
@@ -65,18 +142,30 @@
           box(g, fx, y, fz, 3.2, Math.min(3.0, h - 0.6), 0.04, rot, d % 5 === 2 ? [0.62, 0.66, 0.7] : [0.42, 0.46, 0.52]); }
         { const D = 3.6, n = 2 * nd, F = (u, v) => { const px = x + c * u - s * sd * v, pz = z + s * u + c * sd * v; return [px, nrGround(px, pz) + 0.05, pz]; }, CON = [0.7, 0.7, 0.68], cc = [CON, CON, CON, CON];   // (the apron: 5 cm over the ground, in 2 m pieces along its slope, so it does not stand over the pit lane where the ground falls away)
           for (let j = 0; j < n; j++) { const u0 = (j / n - 0.5) * L, u1 = ((j + 1) / n - 0.5) * L; g.quadUp(F(u0, W / 2), F(u1, W / 2), F(u1, W / 2 + D), F(u0, W / 2 + D), cc); } }
+        { const Q = (u, v) => [x + c * u - s * sd * v, y + h + 0.35, z + s * u + c * sd * v], n = 2 * nd, w = W / 2 + 0.2;   // (the roof: a sheet every 2 m from front to back, the gutter along the back)
+          for (let j = 0; j < n; j++) { const cl = [0.36, 0.37, 0.38].map(q => q * (j % 2 ? 0.96 : 1.03)); g.quadUp(Q((j / n - 0.5) * L, w), Q(((j + 1) / n - 0.5) * L, w), Q(((j + 1) / n - 0.5) * L, 0.3 - w), Q((j / n - 0.5) * L, 0.3 - w), [cl, cl, cl, cl]); }
+          const cg = [0.17, 0.18, 0.19]; g.quadUp(Q(-L / 2, 0.3 - w), Q(L / 2, 0.3 - w), Q(L / 2, -w), Q(-L / 2, -w), [cg, cg, cg, cg]); }
         st.garages++;
-      } else if (kind === 6) {   // the tower: white render, the race control's glazing round its top floor, a band of windows lower down, a flat roof with a lip
-        box(g, x, y - 0.4, z, L, h + 0.4, W, rot, [0.93, 0.93, 0.91], [0.36, 0.37, 0.39], true);
-        box(g, x, y + h - 3.2, z, L + 0.06, 2.3, W + 0.06, rot, [0.17, 0.24, 0.3]);
-        box(g, x, y + h * 0.4, z, L + 0.04, 1.3, W + 0.04, rot, [0.22, 0.29, 0.35]);
-        box(g, x, y + h, z, L + 0.6, 0.32, W + 0.6, rot, GREEN, [0.34, 0.35, 0.37]);
-        st.tower++;
-      } else {
-        const wc = kind === 5 ? [0.55, 0.6, 0.57] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
-        box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      } else if (kind === 6) { kdTower(g, y, h, GREEN); st.tower++; }
+      else {
+        const hall = kind === 5 || L * W > 260, wc = kind === 5 ? [0.55, 0.6, 0.57] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
+        const i = T.nearestIdx(x, z), tu = !hall && L < W * 1.15 && Math.abs(T.tx[i] * c + T.tz[i] * s) < 0.7;   // (a nearly square one: its ridge along the lap, as its neighbours')
+        kdHouse(g, x, y, z, tu ? W : L, tu ? L : W, rot + (tu ? Math.PI / 2 : 0), h, hall ? [0.55, 0.6, 0.57] : wc, hall ? [0.4, 0.43, 0.42] : rc, hall);
       }
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
+    }
+  }
+
+  // the verge's turf (LK.verge: the colours of one station's points from the road's edge out, times the grass texture). Not one flat green: the
+  // pasture's own patches, 8 to 25 m across, run on over it. Beside the gravel (def.surf, T.sf 5) the cars throw stones and dust out: the first
+  // 2 to 5 m go to the gravel's grey-brown, uneven, and fade out over 8 m at each end, so the lawn does not start on a line
+  const KD_DUST = [1.62, 1.13, 1.62];
+  function kdVerge(cols, pr, nb, i, side) {
+    const T = API.T, P = API.NR, N = T.N; let q = 0; for (let d = -4; d <= 4; d++) if (T.sf[(i + d + N) % N] === 5) q += 1 / 9;
+    for (let k = 0; k <= nb + 1; k++) {
+      const o = pr[k][0], x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, v = 1 + (P.n5(x * 0.55 + 310, z * 0.55 - 170) - 0.5) * 0.3 + (P.n3(x * 1.6 - 60, z * 1.6 + 40) - 0.5) * 0.16;
+      const w = q && q * clamp(1.15 - (o - T.w) / (2 + 3 * P.n3(x * 0.5 + 40, z * 0.5)), 0, 1), c = cols[k];
+      cols[k] = [0, 1, 2].map(j => lerp(c[j] * (j === 0 ? 1 + (v - 1) * 1.25 : v), KD_DUST[j], w));
     }
   }
 
@@ -421,7 +510,7 @@
   // clear of them
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
-    kdBuildings(o, st); kdBridge(o, st); kdRace(o, st); kdShingle(o, st);
+    kdBuildings(o, st); kdHall(o.scen.get(-66, -58)); kdBridge(o, st); kdRace(o, st); kdShingle(o, st);
     // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
     // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
     const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
@@ -438,7 +527,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    kildare: { ban: KD_BAN, at: KD_AT, nums: 0, shirts: KD_SHIRTS, smoke: false, camps: 0, seC: [1.02, 1.01, 0.92], gravel: true, noVid: true, mow: 0.6, tableEnkrat: true,
+    kildare: { ban: KD_BAN, at: KD_AT, nums: 0, shirts: KD_SHIRTS, smoke: false, camps: 0, seC: [1.02, 1.01, 0.92], gravel: true, noVid: true, mow: 0.35, verge: kdVerge, tableEnkrat: true,
       woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 2, vStep: 2, air: false,   // (vStep: every other verge section, a flat plain; ck 2: chunks twice as big, from most places much of the short circuit is in view: ck 1 drew 288 calls at most, ck 2 265, #1433)
       flags: { stand: [{ ie: 0.7, tm: 0.2, rb: 0.1 }, { ie: 0.6, tm: 0.25, rb: 0.15 }], ga: { ie: 0.65, tm: 0.25, rb: 0.1 }, camp: { ie: 0.8, tm: 0.2 }, pole: 'ie', podium: 'ie' },
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
