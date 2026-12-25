@@ -51,6 +51,8 @@ try {
   const hs = await page.evaluate(() => World.ext.koli.houses.map(q => { let m = 1e9; q.forEach((p, k) => { const e = q[(k + 1) % q.length], n = Math.ceil(Math.hypot(e[0] - p[0], e[1] - p[1]) * 2);
     for (let j = 0; j < n; j++) { const v = World.api.vrNear(p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n); if (v.i >= 0) m = Math.min(m, v.dd); } }); return +m.toFixed(2); }));
   T.check(`the ${hs.length} houses stand at least 1.5 m behind the barrier (${hs.join(', ')} m)`, hs.length === 8 && hs.every(d => d >= 1.5));
+  const cars = await page.evaluate(() => World.ext.koli.cars);
+  T.check(`none of the ${cars.length} parked cars stands in a house`, cars.length > 5 && !cars.some(c => c[2]), JSON.stringify(cars.filter(c => c[2])));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

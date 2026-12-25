@@ -431,6 +431,16 @@
     return n;
   }
 
+  // a parked car that would stand in a house: the nearest free place on the same car park (def.pulls), clear of the road, the houses and the others
+  let PULL = [];
+  function pullCar(x, z, rot) {
+    const A = World.api, ok = (u, v) => !inHouse(u, v, 3) && A.vrNear(u, v).dd > 2.5 && !PULL.some(p => Math.hypot(u - p[0], v - p[1]) < 5.2);
+    if (!ok(x, z)) { let best = null, bd = 1e9; const f = ((A.T.def || {}).pulls || []).slice().sort((a, b) => Math.hypot(x - a[0], z - a[1]) - Math.hypot(x - b[0], z - b[1]))[0];
+      for (let d = 1; f && d <= 40 && !best; d++) for (let k = 0; k < 24; k++) { const u = x + Math.cos(k * Math.PI / 12) * d, v = z + Math.sin(k * Math.PI / 12) * d, e = Math.hypot(u - f[0], v - f[1]) > f[2] ? 1e6 : d; if (e < bd && e < 1e6 && ok(u, v)) { bd = e; best = [u, v]; } }
+      if (best) [x, z] = best; }
+    PULL.push([x, z]); return [x, z, rot];
+  }
+
   // a ledge of quartzite: n beds one on another, each an uneven eight-sided outline of its own thickness, the upper ones stepped back up the slope,
   // so the face to the downhill side shows the layers (Koli's tops: pale quartzite in inclined beds). It stands in the ground: its foot is under
   // the lowest ground of its outline, its top rise metres over the highest, so no bed hangs in the air. Snow on every shelf, bare rock on the
@@ -609,6 +619,9 @@
     const cable = OSM.wires.map(([i, j]) => [OSM.poles[i][0], OSM.poles[i][1], OSM.poles[j][0], OSM.poles[j][1]]);
     midPoles().forEach((mid, k) => { const [i, j] = OSM.spans[k], P = [OSM.poles[i], ...mid, j === 'trafo' ? OSM.trafo : OSM.poles[j]]; for (let q = 0; q + 1 < P.length; q++) cable.push([P[q][0], P[q][1], P[q + 1][0], P[q + 1][1]]); });
     const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3) || Math.hypot(x - OSM.trafo[0], z - OSM.trafo[1]) < 13;   // (and a small clearing about the transformer, an estimate)
+    // (the houses' own ground, circles over the outline: no person, vehicle, sign or tent of the race day in a house)
+    for (const { q } of HOUSES) { const xs = q.map(p => p[0]), zs = q.map(p => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 2) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 2) if (inHouse(x, z, 0.8)) push(x, z, 2.4); }
+    PULL = [];
     P.wireOff = (x, z) => wireOff(x, z) || inHouse(x, z, 2);   // (nor a tree in or against a house drawn from the map)
     line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
     for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
@@ -737,7 +750,7 @@
     for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
-    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.houses = HOUSES.map(H => H.q);   // (for the checks: tests/browser)
+    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.houses = HOUSES.map(H => H.q); World.ext.koli.cars = PULL.map(p => [p[0], p[1], inHouse(p[0], p[1], 2.5)]);   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
     // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
     // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)
@@ -791,6 +804,7 @@
       roofs: [[0.28, 0.29, 0.31], [0.4, 0.18, 0.14], [0.5, 0.52, 0.54]] },
     skiers: 50, nets: true, snowbanks: true, bankRound: 9, bankInner: [[3664, 3700, 1]],
     animals: [],
+    pullCar,
     keepOut: (push) => { PLAN = plan(push); },
     extra,
   });
