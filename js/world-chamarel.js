@@ -24,6 +24,7 @@
     rock: [0.3, 0.29, 0.28], rockWarm: [0.33, 0.275, 0.24], lichen: [0.32, 0.34, 0.27], scree: [0.38, 0.3, 0.24],
     sat: 0.55, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.4, 0.29, 0.2],   // (the banks: the red-brown earth of the weathered basalt)
     rockCols: [[0.27, 0.27, 0.255], [0.325, 0.32, 0.3], [0.235, 0.235, 0.225], [0.285, 0.255, 0.225], [0.31, 0.305, 0.28], [0.265, 0.24, 0.21]],   // (basalt, reddened by the soil)
+    flowers: 0,   // (no cushions of blue and white mountain flowers: no source has them here)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, World.cesta's default: the country's markings not in its table (no source))
     shoulder: [0.42, 0.36, 0.275],
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
@@ -599,14 +600,19 @@
     tMat.customProgramCacheKey = () => 'pkGroundRock'; return n;
   }
 
+  function basaltPic(out) {   // basalt weathered in the open: grey-brown, pitted, pale lichen on it
+    const A = lattice(8201, 4, 4), B = lattice(8202, 13, 13), C = lattice(8203, 41, 41);
+    const pic = API.ownRnd(() => picture(128, 128, (u, v, c) => {
+      const n = A(u, v) * 0.3 + B(u, v) * 0.35 + C(u, v) * 0.35, l = 0.24 * ramp(0.56, 0.68, B(v, u) * 0.62 + C(u, v) * 0.38), q = (0.3 + 0.62 * n) * (1 - 0.4 * ramp(0.36, 0.22, C(v, u)));
+      c[0] = q + l; c[1] = q * 0.99 + l; c[2] = q * 0.93 + l * 0.7; }));
+    out.ownTex.push(pic); return pic;
+  }
+
   /* ---- the loose boulders in the grass (the shared pass's, at their places): basalt weathered round, pitted, with pale lichen on it, a fifth smaller and sunk into the ground ---- */
-  function boulders(root, out, st) {
+  function boulders(root, pic, st) {
     const lo = LOD.tier === 0, ref = API.ownRnd(() => API.btPlantGeo(2)), was = root.children.filter(m => m.isInstancedMesh && m.count && same(m.geometry, ref)); st.boulders = 0;
     if (!was.length) return;
-    const A = lattice(8201, 4, 4), B = lattice(8202, 13, 13), C = lattice(8203, 41, 41), pic = picture(128, 128, (u, v, c) => {
-      const n = A(u, v) * 0.3 + B(u, v) * 0.35 + C(u, v) * 0.35, l = 0.24 * ramp(0.56, 0.68, B(v, u) * 0.62 + C(u, v) * 0.38), q = (0.3 + 0.62 * n) * (1 - 0.4 * ramp(0.36, 0.22, C(v, u)));
-      c[0] = q + l; c[1] = q * 0.99 + l; c[2] = q * 0.93 + l * 0.7; });
-    const mat = new THREE.MeshLambertMaterial({ map: pic }); out.ownTex.push(pic);
+    const mat = API.ownRnd(() => new THREE.MeshLambertMaterial({ map: pic }));
     // a ball of 20 (d + 1)^2 triangles, its corners shared, dented by a few waves; the picture laid on from above, slanting down the sides
     const ball = API.ownRnd(() => new THREE.IcosahedronGeometry(1, lo ? 1 : 3)).attributes.position, key = new Map(), pos = [], uv = [], index = [];
     for (let k = 0; k < ball.count; k++) {
@@ -766,17 +772,18 @@
      behind the car sees over it in the tightest bend), above it the slope back to the ground; the course, the width and the barriers stay as they are ---- */
   LOOK.noCrag = (x, z, r) => { crags.push([x, z, r / 1.35]); return true; };   // (the shared crags' places: drawn here, of the same rock as the cuts)
   LOOK.blockFar = 1e-6;   // (the shared angular blocks: the fallen stones below instead)
-  function faces(root, tMat, st) {
-    const lo = LOD.tier === 0, ds = T.ds, bins = new Map(), A = lattice(7921, 29, 5), B = lattice(7922, 97, 11), R = rng(7923), EARTH = [0.36, 0.28, 0.2], BOULD = [0.3, 0.27, 0.235], SOD = [0.25, 0.275, 0.145];
+  function faces(root, tMat, pic, st) {
+    const lo = LOD.tier === 0, ds = T.ds, bins = new Map(), A = lattice(7921, 29, 5), B = lattice(7922, 97, 11), R = rng(7923), EARTH = [0.36, 0.28, 0.2], BOULD = [0.55, 0.525, 0.475], MOSS = [0.47, 0.465, 0.32], SOD = [0.25, 0.275, 0.145];
     const bin = (k) => { if (!bins.has(k)) bins.set(k, { position: [], normal: [], color: [], uv: [], steep: [] }); return bins.get(k); };
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, half = [0, 1, 2].map(q => (EARTH[q] + SOD[q]) / 2);
     // a net of points M[column][row] = { p, c: colour, k: steep }, turned to the side to(c, p); its light half smooth, half each triangle's own
-    const net = (M, to, key) => {
+    const net = (M, to, key, own) => {
       const nc = M.length, nr = M[0].length, N = M.map((C, c) => C.map((v, r) => { const n = unit(cross(sub(M[Math.min(nc - 1, c + 1)][r].p, M[Math.max(0, c - 1)][r].p), sub(C[Math.min(nr - 1, r + 1)].p, C[Math.max(0, r - 1)].p))); return dot(n, to(c, v.p)) < 0 ? n.map(q => -q) : n; }));
       for (let c = 0; c + 1 < nc; c++) for (let r = 0, g = bin(key(c)); r + 1 < nr; r++) for (let q of [[[c, r], [c + 1, r], [c + 1, r + 1]], [[c, r], [c + 1, r + 1], [c, r + 1]]]) {
         const [a, b, d] = q.map(([i, j]) => M[i][j].p); let n = unit(cross(sub(b, a), sub(d, a))); if (dot(n, to(c, a)) < 0) { q = [q[0], q[2], q[1]]; n = n.map(w => -w); }
-        for (const [i, j] of q) { const v = M[i][j], m = N[i][j]; g.position.push(v.p[0], v.p[1], v.p[2]); g.normal.push(...unit([m[0] + n[0] * 0.8, m[1] + n[1] * 0.8, m[2] + n[2] * 0.8])); g.color.push(v.c[0], v.c[1], v.c[2]); g.uv.push(v.p[0] / 10, -v.p[2] / 10); g.steep.push(v.k); }
+        for (const [i, j] of q) { const v = M[i][j], m = N[i][j]; g.position.push(v.p[0], v.p[1], v.p[2]); g.normal.push(...unit(m.map((e, q) => e + n[q] * (own ? 0.4 : 0.8)))); g.color.push(v.c[0], v.c[1], v.c[2]); g.steep.push(v.k);
+          if (own) { const X = Math.abs(n[0]), Y = Math.abs(n[1]), Z = Math.abs(n[2]); g.uv.push((Y > X * 0.8 && Y > Z * 0.8 || Z > X ? v.p[0] : v.p[2]) / 2.7, (Y > X * 0.8 && Y > Z * 0.8 ? v.p[2] : v.p[1]) / 2.7); } else g.uv.push(v.p[0] / 10, -v.p[2] / 10); }
       }
     };
     const slide = (L, w, f) => L.map((_, c) => { const W = L.slice(Math.max(0, c - w), c + w + 1); return f ? f(...W) : W.reduce((a, b) => a + b, 0) / W.length; });
@@ -809,19 +816,32 @@
       if (deep(r)) { r *= 0.55; if (deep(r)) return; }   // (no pillar where the slope drops away)
       const turn = R() * TAU, wide = 1 + R() * 0.5, h = r * (0.45 + R() * 0.4), first = [], M = [];
       for (let c = 0; c <= nc; c++) M.push(c === nc ? M[0] : up.map((a, q) => {
-        const b = turn + c / nc * TAU, k = 0.8 + R() * 0.4, u = Math.cos(b) * Math.cos(a) * r * wide * k, v = Math.sin(b) * Math.cos(a) * r * k, cs = Math.cos(turn), sn = Math.sin(turn), X = x + u * cs - v * sn, Z = z + u * sn + v * cs, Y = y + Math.sin(a) * h * (0.9 + k * 0.15);
-        return { p: [X, q ? Y : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 ? half : BOULD, k: q > up.length - 3 && r > 1.5 ? 0.3 : 1 };
+        const b = turn + c / nc * TAU, k = 0.85 + R() * 0.3, u = Math.cos(b) * Math.cos(a) * r * wide * k, v = Math.sin(b) * Math.cos(a) * r * k, cs = Math.cos(turn), sn = Math.sin(turn), X = x + u * cs - v * sn, Z = z + u * sn + v * cs, Y = y + Math.sin(a) * h * (0.9 + k * 0.15);
+        return { p: [X, q ? Y : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 && r > 1 ? MOSS : BOULD, k: 1 };
       }));
-      net(M, (c, p) => [p[0] - x, p[1] - y + r, p[2] - z], () => 'r' + Math.floor(x / 120) + ',' + Math.floor(z / 120)); st.crags++;
+      net(M, (c, p) => [p[0] - x, p[1] - y + r, p[2] - z], () => 'r' + Math.floor(x / 120) + ',' + Math.floor(z / 120), true); st.crags++;
     };
     const view = atS(VIEW_S, 1, 4.4), clear = [[view[0], view[1], 8]]; for (const H of HOMES) for (let k = 3; k < H.length; k += 5) clear.push([H[k], H[k + 1], Math.hypot(H[k + 2], H[k + 3]) / 2]);
-    for (const [x, z, r] of crags) if (!inCut(x, z) && !clear.some(([X, Z, d]) => Math.hypot(x - X, z - Z) < d + r * 1.3) && (!lo || vrNear(x, z).dd < 60)) lump(x, z, r, lo ? 7 : 10, lo ? [-0.45, 0.2, 0.75, 1.5] : [-0.45, 0.05, 0.42, 0.8, 1.15, 1.5]);
+    for (const [x, z, r] of crags) if (!inCut(x, z) && !clear.some(([X, Z, d]) => Math.hypot(x - X, z - Z) < d + r * 1.3) && (!lo || vrNear(x, z).dd < 60)) lump(x, z, r, lo ? 7 : 13, lo ? [-0.45, 0.2, 0.75, 1.5] : [-0.45, 0.05, 0.42, 0.8, 1.15, 1.5]);
     for (const [x, z, r] of fallen) lump(x, z, r, 6, [-0.45, 0.35, 0.9, 1.5]);
-    for (const g of bins.values()) API.ownRnd(() => {
+    const crag = API.ownRnd(() => new THREE.MeshLambertMaterial({ map: pic, vertexColors: true }));
+    for (const [key, g] of bins) API.ownRnd(() => {
       const b = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) b.setAttribute(k, new THREE.Float32BufferAttribute(g[k], 3));
       b.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); b.setAttribute('steep', new THREE.Float32BufferAttribute(g.steep, 1)); b.computeBoundingSphere();
-      const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.castShadow = !lo; o.matrixAutoUpdate = false; root.add(o); st.rock += g.steep.length;
+      const o = new THREE.Mesh(b, key[0] === 'r' ? crag : tMat); o.receiveShadow = true; o.castShadow = !lo; o.matrixAutoUpdate = false; root.add(o); st.rock += g.steep.length;
     });
+  }
+
+  /* ---- the verge at the walls: the shared pass shades it from the grass by the asphalt to the coping's pale stone at the wall, and the wall stands ~8 m out
+     here: a light strip metres wide that ends as if cut off. Those points (the coping's colour, 0.62 : 0.6 : 0.56) take the grass's ---- */
+  function grassToWall(root, st) {
+    st.toWall = 0;
+    for (const m of root.children) {
+      const c = m.isMesh && !m.isInstancedMesh && m.material.map && m.geometry.attributes.color; if (!c) continue;
+      const s = c.normalized ? 255 : 1, a = c.array;
+      for (let k = 0; k < a.length; k += c.itemSize) { const r = a[k], q = r / s / 0.62; if (q > 0.88 && q < 1.06 && Math.abs(r / a[k + 1] - 0.62 / 0.6) < 0.008 && Math.abs(r / a[k + 2] - 0.62 / 0.56) < 0.012) { a[k] = 0.41 * q * s; a[k + 1] = 0.462 * q * s; a[k + 2] = 0.325 * q * s; st.toWall++; } }
+      c.needsUpdate = true;
+    }
   }
 
   LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR, pulls, vergeAt, tMat }) {
@@ -853,7 +873,7 @@
       tc.addTo(root, true);
     }
     village(root, out, st, scen, church);
-    faces(root, tMat, st); verges(root, out, matV, excluded, st); boulders(root, out, st);
+    const bare = basaltPic(out); faces(root, tMat, bare, st); verges(root, out, matV, excluded, st); boulders(root, bare, st); grassToWall(root, st);
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
