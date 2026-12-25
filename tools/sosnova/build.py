@@ -73,8 +73,16 @@ DESC_EN = ('A short circuit on the meadows by the village of Sosnová in the nor
 # where the run-off of the bend before or after reached round the inside and the barrier folded back on itself
 WALLS = [[-110, 20, -1, 4, 20], [600, 670, -1, 9, 15], [70, 88, -1, 3.5, 10], [186, 212, -1, 3.5, 14], [296, 312, -1, 3.5, 10], [1076, 1092, -1, 3.5, 10],
          [164, 174, 1, 3.5, 8], [218, 242, 1, 3.5, 10], [1114, 1126, 1, 3.5, 8]]
-# grandstands [from, to, side, rows, roof, sections, orange, name]: a bank of seats on the grass by the start line, across from the paddock
-STANDS = [[-25, 15, 1, 5, 0, 2, 0, 'SOSNOVÁ']]
+# sand only where the orthophoto (ČÚZK, CC BY 4.0) shows it, elsewhere grass: [from, to, side, width past the kerb]
+GRAVEL = [[505, 610, -1, 6.5], [718, 755, -1, 5], [918, 985, -1, 6], [1548, 1590, -1, 7]]
+# the wide asphalt right of the finish straight (the same source), from the last hairpin's exit to the left past the line; in two parts, as
+# def.verge does not run over the start line; the barrier moved out as far as the leg from the double left beside it leaves room (def.wide)
+# (roadWear below is 0.15, as worn as a modern circuit's 0.3: a track with def.verge has its cracks and patches twice as often)
+VERGE = [[0, 90, 0, 'asphalt'], [1632, 1691, 0, 'asphalt']]
+WIDE = [[1650, 1686, 1, 4.8, 28]]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front]: the open bank of seats left of the line (the same source: 14-44 m
+# past it, its front 15 m from the centre line; its height is not measured)
+STANDS = [[14, 44, -1, 6, 0, 2, 0, 'SOSNOVÁ', 15]]
 SECTORS = [440, 1060]
 REAL_KM = 1.7
 
@@ -240,8 +248,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // village: OSM, ESA WorldCover, the canopy), and sk: brooks, the streams from upstream to downstream ([[piped, [x, z, ...]], ...]: OSM
   // waterway=stream, piped: tunnel=culvert, underground; they go under the circuit in culverts), bld, the buildings by the circuit ([x, z, length, width, angle (deg), height,
   // kind (0 a house, 4 the garages, 5 a hall, 6 the paddock's office)]: OSM outlines as boxes), power, the power lines ([kV, [x, z, kind (1 a
-  // lattice tower, 2 a pole), ...]]: OSM). (The raceways' links across the infield that this layout leaves out are not drawn: the barriers
-  // and the run-offs of the legs round them would leave only pieces of them.)
+  // lattice tower, 2 a pole), ...]]: OSM). (The raceways' links across the infield that this layout leaves out: drawn by
+  // js/world-sosnova-obcestje.js, from the orthophoto.)
   // The names: plain descriptions only (no names of people, firms, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -251,8 +259,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d2da, sun: 0xfff0d8, sunI: 1.0, sky: 0xb4cce6, gnd: 0x566a36, hemiI: 0.68, tint: [1.0, 1.0, 0.97], sat: 1.0, sunOff: [-58, 72, 70], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.95]] },   // northern Bohemia in late summer: a soft light, the sun from the south-west, a little haze over the meadows
     say: 'Sosnová', rainP: 0.35,   // rain at about one race in three: the summer months by Česká Lípa, ~8 days of rain in July (the town) to ~15 (Liberec, wetter, by the mountains)
-    grassNat: 0.45, lawn: [1.0, 1.0, 0.9],
+    roadWear: 0.15, grassNat: 0.45, lawn: [1.0, 1.0, 0.9],
     zivali: { a: ['roe', 'boar', 'fox', 'hare'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
+    recId: 'sosnova2',   // (new times since 23. 12. 2026: sand only at four places, the wide asphalt by the start)
     id: 'sosnova', name: 'Sosnová, Češka', theme: 'sosnova', laps: 7, halfWidth: 5.5,
     desc: %(desc)s,
     en: { name: 'Sosnová, Czechia', desc: %(desc_en)s },
@@ -269,7 +278,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     turns: %(turns)s,   // the corners' apexes: the left past the line, the lower hairpin, the chicane (2), the long left (2), the west hairpin, the fast right, the esses (2), the east hairpin, the double left (2), the last hairpin
     walls: %(walls)s,   // the barriers this side of the paddock's buildings by the finish straight and of the stream left of the long right
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: on the grass by the start line, across from the paddock
+    noGravel: true,   // grass past the kerbs, but for:
+    gravelStrips: %(gravel)s,   // the sand [from, to, side, width past the kerb], after the orthophoto: the west hairpin, the long right over the stream, the fast right, the last hairpin
+    verge: %(verge)s,   // the wide asphalt right of the finish straight
+    wide: %(wide)s,   // and the barrier there moved out, as far as the leg beside it leaves room
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line)]: the open one left of the line
     stands: %(stands)s,
     sectors: %(sectors)s,   // the three sectors of the timing screens: the infield to the west straight, the west and the north, the east loops and the straight
     dem: %(dem)s,
@@ -279,7 +292,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), ssh=ssh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
+           walls=json.dumps(WALLS), gravel=json.dumps(GRAVEL), verge=json.dumps(VERGE).replace('"', "'"), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'sosnova.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; brooks', [len(c[1]) // 2 for c in SK['brooks']], 'points; buildings', len(SK['bld']) // 7, '; power', len(SK['power']))

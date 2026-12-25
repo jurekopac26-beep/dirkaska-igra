@@ -17,6 +17,8 @@
 //   node tests/browser/perf.test.mjs --update   write new reference values
 //   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
+//   PERF_DVA=1 node tests/browser/perf.test.mjs, perf-2.test.mjs   every other track of those above, each part its half (tests/run.js sets
+//                                                   it when both run; the big fields, the new map and the crowd in the first)
 //   PERF_TEZKE=2 [PERF_ONLY=jezero,seoul] node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
 //                                                   average's; .github/workflows/meja-telefona.yml on every pull request with graphics)
 // A track over its limit is also told in Slovenian (proga, klici risanja, oglišča, meja): on the console, on GitHub as an error
@@ -29,11 +31,11 @@ const FILE = path.join(REPO, 'tests', 'golden', 'perf.json');
 // the camera's shake on (Nastavitve · Tresenje kamere, off by default since 2. 11. 2026), as when the references were recorded: its jitter
 // draws from Math.random, which the seeded run shares with the race, so with it off the race goes otherwise and the six samples fall
 // elsewhere on the lap (the jitter itself adds no draw call); tools/obremenitev.mjs the same. And the knocks between cars as when the
-// references were recorded (Trki med avti: Stara, crV 4; the default since 2. 11. 2026 is Simulacija): the knock moves the cars otherwise,
+// references were recorded (Trki med avti: Stara, crV 4; the game's default is Realistična since 12. 11. 2026): the knock moves the cars otherwise,
 // so where the six samples fall and how many rivals are in view there goes with it (the cost of a car is the same in every version; on the
 // Nordschleife the busiest sample took 361k vertices against 354k, the fleet's heaviest one-make fields 430k against 402k: where the cars
 // were, not what they cost). tests/browser/fleet.test.mjs, which measures its fields against these references, the same
-const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 };
+const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, dmgDet: process.env.PERF_DET === '0' ? 0 : 1 };   // (dmgDet 1: Podrobnosti poškodb Podrobne, the game's default, is what the budget is measured with; lib.mjs pins 0 for the other tests)
 // the new map (NEW VERSION · TEST 1, the title's button in the new menu): built and merged, the game stood still, the car put at each
 // place, the camera behind it; the busiest frame is checked as a track's is
 async function newMap() {
@@ -148,12 +150,19 @@ async function h0() {
 // Gneča (the user's, 25. 11. 2026: a field of 100 ran badly, the game stuttered in the dust of all its cars): the biggest field the menu's
 // Opponents gives (rivals: 100; a track that takes fewer, def.maxRivals: its most) on GNECA's tracks, the player at the back of it on the
 // autopilot. The race is stepped and drawn 60 times a second from 3 s before each of four moments of the first half minute (so the smoke and
-// dust in the air are what a player has there), and at each the frame's draw calls and vertices are counted as above, and how much of the
-// screen the live puffs of smoke and dust cover, in screens (Render.fxStats().fill: the see-through sprites over each other are what the
-// phone's graphics chip pays for). As 'gneca-<id>' in perf.json: the busiest moment within +10 % +5 draw calls, +10 % +20k vertices, the
-// budget of CLAUDE.md on a real track, and the cover within +25 % +2 screens of its reference.
+// dust in the air are what a player has there), and at each the frame's draw calls and vertices are counted as above. As
+// 'gneca-<id>' in perf.json: the busiest moment within +10 % +5 draw calls, +10 % +20k vertices, the budget of CLAUDE.md on a real track.
+// Then how much of the screen the live puffs of smoke and dust cover, in screens (Render.fxStats().fill: the see-through sprites over each
+// other are what the phone's graphics chip pays for): the race again from the start for each of GNECA_SEEDS, taken at every second of
+// GNECA_S; seen = the mean of all of them, seenTop = their 95th percentile (a short thick cloud).
+// WHY SO (24. 12. 2026): it was the highest of the four moments of one race, each puff counted whole, also where it is off the screen. One
+// puff right before the camera counted as up to 40 screens, so the measure was which car happened to be where at four moments: on an
+// unchanged main 3 of 8 seeds were over the limit, and a change of the race's course alone turned it red with no more smoke in it.
+// The limits (GNECA_SEEN) are main's own (8c8b8c3ef) +25 % +0.05, written here and not taken from perf.json, so that a re-recorded
+// reference cannot raise them; with twice the smoke and dust a track that has any is over them.
 //   PERF_ONLY=gneca node tests/browser/perf.test.mjs [--update]   only these (PERF_ONLY=gneca-spa: only that track's)
-const GNECA = ['nring', 'spa', 'killar'], GNECA_T = [6, 12, 20, 30];
+const GNECA = ['nring', 'spa', 'killar'], GNECA_T = [6, 12, 20, 30], GNECA_S = 45, GNECA_SEEDS = [12345, 111, 2222];
+const GNECA_SEEN = { nring: [0.05, 0.24], spa: [0.08, 0.9], killar: [1.47, 2.53] };   // [seen, seenTop] of main 8c8b8c3ef
 async function gneca(ids) {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals: 100, ...SHAKE }, { width: 844, height: 390 }, { seed: 12345 });
   await page.evaluate(() => {
@@ -164,7 +173,7 @@ async function gneca(ids) {
   });
   for (const id of ids) {
     await startTrack(page, id);
-    const r = await page.evaluate(async (T) => {
+    const r = await page.evaluate(async ([T, SEC, SEEDS]) => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
       const g = window.__game; let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       // the rubber and the marbles on the road (js/render.js) are meshes built the first time they show, each named by three.js with
@@ -178,14 +187,22 @@ async function gneca(ids) {
         Render.scene.visible = false;
         while (t < at) { g.sim(1 / 60, true); t += 1 / 60; if (t > at - 3) { const t0 = performance.now(); Render.frame(1 / 60, 1, P, g.S.camera, {}); ms += performance.now() - t0; nf++; } }
         Render.scene.visible = true;
-        const c0 = __gl.calls, v0 = __gl.verts; Render.frame(1 / 60, 1, P, g.S.camera, {}); s.push([__gl.calls - c0, __gl.verts - v0, Render.fxStats().fill]);
+        const c0 = __gl.calls, v0 = __gl.verts; Render.frame(1 / 60, 1, P, g.S.camera, {}); s.push([__gl.calls - c0, __gl.verts - v0]);
       }
-      const c = s.map(x => x[0]), v = s.map(x => x[1]), f = s.map(x => x[2]);
+      const quiet = Render.fxStats().quiet, f = [];
+      Render.scene.visible = false;
+      for (const sd of SEEDS) {
+        seed = sd; for (const n of ['marbles', 'rubberline']) { const o = Render.scene.getObjectByName(n); if (o) o.userData.gl = NaN; }
+        g.onAction('restart'); g.pause();
+        for (let i = 1; i <= SEC * 60; i++) { g.sim(1 / 60, true); Render.frame(1 / 60, 1, g.race.player, g.S.camera, {}); if (i % 60 === 0) f.push(Render.fxStats().fill); }
+      }
+      Render.scene.visible = true; f.sort((a, b) => a - b);
+      const c = s.map(x => x[0]), v = s.map(x => x[1]);
       return { cars: g.race.cars.length, calls: Math.round(c.reduce((a, b) => a + b) / c.length), maxCalls: Math.max(...c), kverts: Math.round(v.reduce((a, b) => a + b) / v.length / 1000), maxKverts: Math.round(Math.max(...v) / 1000),
-        fill: +(f.reduce((a, b) => a + b) / f.length).toFixed(1), maxFill: +Math.max(...f).toFixed(1), jsMs: +(ms / nf).toFixed(2), quiet: Render.fxStats().quiet };
-    }, GNECA_T);
+        seen: +(f.reduce((a, b) => a + b) / f.length).toFixed(2), seenTop: +f[Math.floor(f.length * 0.95)].toFixed(2), jsMs: +(ms / nf).toFixed(2), quiet };
+    }, [GNECA_T, GNECA_S, GNECA_SEEDS]);
     const key = 'gneca-' + id; out[key] = r;
-    const gd = golden[key], line = `${r.cars} cars, calls/frame ${r.calls} (max ${r.maxCalls}), vertices/frame ${r.kverts}k (max ${r.maxKverts}k), smoke and dust over ${r.fill} screens (max ${r.maxFill}), JS ${r.jsMs} ms/frame`;
+    const gd = golden[key], line = `${r.cars} cars, calls/frame ${r.calls} (max ${r.maxCalls}), vertices/frame ${r.kverts}k (max ${r.maxKverts}k), smoke and dust over ${r.seen} screens (95 % of the time under ${r.seenTop}), JS ${r.jsMs} ms/frame`;
     if (update) { console.log(`${key.padEnd(12)} ${line}`); continue; }
     if (!gd) { T.check(`${key}: within the phone budget`, false, 'no reference'); continue; }
     const why = [];
@@ -193,7 +210,9 @@ async function gneca(ids) {
     if (r.maxCalls > gd.maxCalls * 1.1 + 5) why.push(`draw calls ${r.maxCalls} > ${Math.round(gd.maxCalls * 1.1 + 5)}`);
     if (r.maxKverts > gd.maxKverts * 1.1 + 20) why.push(`vertices ${r.maxKverts}k > ${Math.round(gd.maxKverts * 1.1 + 20)}k`);
     if (r.quiet < r.cars - 13) why.push(`smoke, dust and sparks from ${r.cars - r.quiet} cars, more than the 12 nearest`);   // (FX_K, js/render.js)
-    if (r.maxFill > gd.maxFill * 1.25 + 2) why.push(`smoke and dust over ${r.maxFill} screens > ${(gd.maxFill * 1.25 + 2).toFixed(1)}`);
+    const top = GNECA_SEEN[id].map(x => +(x * 1.25 + 0.05).toFixed(2));
+    if (r.seen > top[0]) why.push(`smoke and dust over ${r.seen} screens > ${top[0]}`);
+    if (r.seenTop > top[1]) why.push(`the thickest smoke and dust over ${r.seenTop} screens > ${top[1]}`);
     if (!(await page.evaluate((id) => !!(Core.TRACKS.find(d => d.id === id) || {}).test, id)) && (r.maxCalls > 300 || r.maxKverts > 900)) why.push('over the budget of CLAUDE.md at the busiest moment (300 draw calls, 900k vertices)');
     T.check(`${key} (gneča): within the phone budget`, !why.length, line + (why.length ? ' — ' + why.join(', ') : ''));
   }
@@ -270,6 +289,8 @@ async function crowd() {
   await ctx.close();
 }
 const update = process.argv.includes('--update');
+const DVA = process.env.PERF_DVA === '1' && !update, DRUGI = process.env.PERF_DEL === '2';
+if (DRUGI && !DVA) { console.log('OK: the phone budget is not split (PERF_DVA): every track is measured in perf.test.mjs'); process.exit(0); }
 let only = process.env.PERF_ONLY ? process.env.PERF_ONLY.split(',') : null;   // (only these tracks, 'newmap' among them)
 const tezke = Math.max(0, Math.floor(+process.env.PERF_TEZKE || 0));   // (only the N heaviest real tracks: PERF_TEZKE, above)
 // the N real tracks (ids) with the most vertices per frame in perf.json: the busiest place's (maxKverts) first, then the average's
@@ -301,8 +322,7 @@ try {
     T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, tez.length === tezke, tez.join(', ') || 'none');
     only = [...new Set([...tez, ...(only || [])])];
   }
-  for (const id of ids) {
-    if (only && !only.includes(id)) continue;
+  for (const id of ids.filter(id => !only || only.includes(id)).filter((id, i) => !DVA || i % 2 === (DRUGI ? 1 : 0))) {
     await startTrack(page, id);
     const r = await page.evaluate(SAMPLE);
     out[id] = r;
@@ -328,18 +348,20 @@ try {
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
-  const polja = GNECA.filter(id => !only || only.includes('gneca') || only.includes('gneca-' + id));
+  const polja = GNECA.filter(id => !DRUGI && (!only || only.includes('gneca') || only.includes('gneca-' + id)));
   if (polja.length) await gneca(polja);
-  if (!only || only.includes('newmap')) await newMap();
-  if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
+  if (!DRUGI && (!only || only.includes('newmap'))) await newMap();
+  if (!DRUGI && ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
   await browser.close(); await srv.close();
 }
+// (the keys that are not a track's, _wreck: the fleet test's allowance for a wreck with its doors open, are kept as they are)
 // ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
 const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-')));
 if (!update && povzetek.length && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
   `### Meja telefona (844 × 390, NIZKA, sence): ${napake.length ? `presežena na ${napake.length} od ${povzetek.length} prog` : `v meji na vseh ${povzetek.length} progah`}`, '',
   '| Proga | Klici risanja (povprečje / največ) | Oglišča (povprečje / največ) | Meja telefona (klici / oglišča) | Referenca proge (največ) | Stanje |',
   '|---|---|---|---|---|---|', ...povzetek, '', ...napake.map(m => '- ' + m), ''].join('\n'));
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
+if (update) { const keep = {}; for (const k in golden) if (k[0] === '_') keep[k] = golden[k];
+  fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(keep, out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();

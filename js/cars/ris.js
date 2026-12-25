@@ -118,7 +118,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) {
           K.number(-0.6, 0.62, sd * 0.995, 0.3, { dir: sd < 0 ? '-z' : 'z' });
         }
-        K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.62, 0.82, sd * 0.975, 0.13, 0.025, D, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // (the garage's doors with their own handles: mounts.vrata)
+        K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.17, 0.82, sd * 0.975, 0.13, 0.025, D, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // (on the race's door, ahead of its rear edge: it goes with the door; the garage's doors with their own handles: mounts.vrata)
         // the roof scoop (the air for the turbo; the garage's scoop or its roof in its place: mounts.stresna_zajemalka, streha), the bonnet's
         // vents (the garage's bonnet in their place: mounts.hauba)
         K.part('body', () => {

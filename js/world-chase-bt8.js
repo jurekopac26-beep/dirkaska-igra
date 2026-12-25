@@ -51,7 +51,7 @@
       rock: L.rockCols, dry: [0.3, 0.52, 0.18], gold: [0.48, 0.56, 0.25], shrub: [0.12, 0.28, 0.1],
       share: (c, x, z) => (c === 1 ? 0.35 : 0.8) * f(x, z) }, C));
   }); };
-  trop('canaries', 9679, 25, 190, { bare: [0.47, 0.3, 0.21] });
+  trop('canaries', 9679, 25, 190, { bare: [0.47, 0.3, 0.21], slab: 0.06, rocky: 0.02, noRib: [0, 1] });   // (Canaries: few slabs, the verge is grass and earth, no rib of rock on the grass or in the forest; js/world-canaries.js)
   trop('savusavu', 9689, -150, 40, { bare: [0.45, 0.28, 0.2] });
   trop('koror', 9697, 90, -130, { bare: [0.5, 0.36, 0.26], slab: 0.16 });
 })();

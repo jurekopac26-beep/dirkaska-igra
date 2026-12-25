@@ -49,6 +49,7 @@ window.RM = (function () {
   const SEASONS = { vrsic: 'autumn' };
   const KEEP_SEA = new Set(['newcastle', 'detroit', 'bangsaen', 'livorno']);   // (Livorno: the sea plane to the horizon stays, its far hills go: wide_map.py paints the real land and sea)
   const FAR_BLOCKS = new Set(['seoul']);   // (Seoul: the city's far blocks stand on its far ground, which is left out: on the made-up skirt (top) they go too, beyond 600 m from the road)
+  const FAR_W = new Map([['portobelo', 5000]]);   // (a world whose far land is cut to the race cameras' reach (World.nrFarCut): narrower than the usual measure below, so it would stand in the made-up skirt as bare slabs; left out from this width in metres on: wider than the road's own meshes, narrower than the far land)
   let B = null, R = null, CV = null;
   function build(id, opt) {
     if (B && B.id === id) return B;
@@ -59,7 +60,7 @@ window.RM = (function () {
     // a world's far backdrop (the far hills, the sea or lake plane to the horizon: much wider than the track) is left out: the map's
     // land round the island is the made-up skirt (top) or the real land painted by wide_map.py (isle)
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
-    const wide = Math.max(6000, 1.6 * Math.max(x1 - x0, z1 - z0) + 2000), hid = [], bb = new THREE.Box3(), sz = new THREE.Vector3();
+    const wide = FAR_W.get(id) || Math.max(6000, 1.6 * Math.max(x1 - x0, z1 - z0) + 2000), hid = [], bb = new THREE.Box3(), sz = new THREE.Vector3();
     // (a city by the sea or a river whose ground goes on under the water as its bed: its flat water planes stay, wide_map.py takes its water out; opt.keepWide: a lake or
     // river whose plane is the water of the map itself, e.g. Toronto's lake by the circuit: kept (true: all of them; a list: those by name))
     const keepSea = KEEP_SEA.has(id), keep = o => (keepSea && bb.setFromObject(o).getSize(sz).y < 1) || (!!(opt && opt.keepWide) && (opt.keepWide === true || opt.keepWide.includes(o.name)));
@@ -119,6 +120,7 @@ window.RM = (function () {
     lake: [[-0.2, 0x587637], [1.2, 0x6d7d44]],
     city: [[-0.2, 0x6f7a44], [1.2, 0x7d8450]], monaco: [[-0.2, 0x7a7a52], [0.8, 0x8a8666], [1.4, 0x9a9478]],
     nring: [[-0.2, 0x3e5a2a], [1.2, 0x4f6a32]], spa: [[-0.2, 0x44602e], [1.2, 0x52703a]], rbring: [[-0.2, 0x4f6c30], [0.8, 0x5b7a3a], [1.4, 0x6d7d58]], suzuka: [[-0.2, 0x55683a], [1.2, 0x62763f]],
+    ghoufi: [[-0.2, 0x856b46], [1.2, 0x8e7650]],
   };
   function trackBounds(T) {   // (a world without its own bounds, e.g. a city: the track's own box)
     const b = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9 }; for (let i = 0; i < T.N; i++) { b.minX = Math.min(b.minX, T.px[i]); b.maxX = Math.max(b.maxX, T.px[i]); b.minZ = Math.min(b.minZ, T.pz[i]); b.maxZ = Math.max(b.maxZ, T.pz[i]); }

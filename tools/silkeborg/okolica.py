@@ -1,4 +1,4 @@
-# Silkeborg, Danska: the asphalt and the dirt off the lap (OpenStreetMap, ODbL), for the game's track file: sk.pads, sk.poti, sk.vrata, sk.fence.
+# Silkeborg, Danska: the asphalt and the dirt off the lap (OpenStreetMap, ODbL), for the game's track file: sk.pads, sk.poti, sk.vrata, sk.fence, and the scrub and the heath by the lap: sk.grm, sk.resa.
 #   python3 -I tools/silkeborg/okolica.py <map.osm>   -> tools/silkeborg/okolica.json and the sk of js/tracks/silkeborg.js (nothing else in it)
 # <map.osm>: https://api.openstreetmap.org/api/0.6/map?bbox=9.652,56.169,9.669,56.180 (OSM API 0.6; not in the repository).
 # tools/silkeborg/build.py reads okolica.json (scenery()), so both write the same sk.
@@ -48,6 +48,10 @@ def main(path):
             O['vrata'].append([round(p[0], 1), round(p[1], 1), round(math.degrees(math.atan2(road[k + 1][1] - road[k][1], road[k + 1][0] - road[k][0]))), GATE[1]])
     half = lambda run: [round(v * 2) / 2 for p in run for v in p]
     O['fence'] = [half(r) for i, w in W.items() if tags(w).get('barrier') == 'fence' for r in near(line(i))]
+    # the scrub and the heath by the lap as OSM draws them (closed ways with a corner within 95 m of the lap, whole): sk.grm (natural=scrub:
+    # the bushes stand in them), sk.resa (natural=heath: the heather's own edge, finer than the land cover's 16 m cells)
+    area = lambda v: [half(line(i)) for i, w in W.items() if tags(w).get('natural') == v and min(off(p) for p in line(i)) < 95]
+    O['grm'] = area('scrub'); O['resa'] = area('heath')
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(HERE, 'okolica.json'), 'w').write('{\n' + ',\n'.join('"%s": %s' % (k, js(v)) for k, v in O.items()) + '\n}\n')
     at = src.index('    sk: {') + 8; sk, end = json.JSONDecoder().raw_decode(src[at:]); sk.update(O)

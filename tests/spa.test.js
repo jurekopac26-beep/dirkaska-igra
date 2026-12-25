@@ -3,7 +3,7 @@
 // from the Walloon LiDAR model (La Source ~423 m, down to Eau Rouge ~390 m, up Raidillon at up to ~16 %, Malmedy ~469 m the highest, the
 // long right ~367 m the lowest: 102 m); the two DRS zones (the Kemmel straight, the pit straight); the HUD's signs (the Bus Stop chicane,
 // Eau Rouge); the pits on the right of the pit straight and the support pits' wall 1.5 m past the road down to Eau Rouge; the gravel on the
-// outside of Raidillon, Les Combes, Bruxelles, Pouhon, the long right and Blanchimont (its barrier 12 m further out), the asphalt run-offs
+// outside of Raidillon, Les Combes, Bruxelles, Pouhon, the long right and Blanchimont (there the barriers where the map has the walls), the asphalt run-offs
 // elsewhere; the Eau Rouge brook under the road twice; the scenery data; a whole race on the autopilot (21 AI + the player), in the dry and
 // in the rain: every car to the finish, nobody off the road, nobody standing.
 //   node tests/spa.test.js
@@ -77,7 +77,8 @@ const alt = (i) => T.hy[i] + 350;   // (SPA_H: decimetres above 350 m a.s.l.)
 
 // 5. the pits and the barriers: the lane on the right of the pit straight from before the start line to after it, the player's box in the
 // row; the support pits' wall 1.5 m past the road's right edge on the way down to Eau Rouge (360-860 m), nowhere else nearer than 3.5 m;
-// the barrier at Blanchimont 12 m further out on the right (for its gravel)
+// at Blanchimont the barriers where the map has the walls (behind the gravel: def.wide), 28-31 m from the road's middle on the left and 26-41 m on
+// the right, and nowhere a step in them
 {
   const P = def.pit, p0 = T.pitAt(T.startS);
   check('pits: the lane on the right of the pit straight, from before the start line to after it, the player\'s box in the row of boxes',
@@ -85,21 +86,31 @@ const alt = (i) => T.hy[i] + 350;   // (SPA_H: decimetres above 350 m a.s.l.)
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, boxes ${def.pitRow.join(' .. ')} m, the player's at ${P[3]} m`);
   let wall = 1e9, other = 1e9, oAt = 0; for (let i = 0; i < T.N; i++) { const d = dS(i * T.ds), r = T.br[i] - T.w, l = T.bl[i] - T.w;
     if (d > 380 && d < 840) wall = Math.max(wall === 1e9 ? 0 : wall, r); else if (d < 330 || d > 890) { if (r < other) { other = r; oAt = d; } } if (l < other) { other = l; oAt = d; } }
-  const bl = T.br[T.idx(T.startS + 5700)] - T.w, bl0 = T.br[T.idx(T.startS + 5550)] - T.w;
-  check('barriers: the support pits\' wall 1.5 m past the right edge down to Eau Rouge, nowhere else nearer than 3.5 m; at Blanchimont the right barrier ~12 m further out',
-    Math.abs(wall - 1.5) < 0.1 && other >= 3.5 && bl - bl0 > 10, `the wall ${wall.toFixed(2)} m, elsewhere nearest ${other.toFixed(1)} m (at ${Math.round(oAt)} m), Blanchimont ${bl.toFixed(1)} m (before it ${bl0.toFixed(1)} m)`);
+  let l0 = 1e9, l1 = 0, r0 = 1e9, r1 = 0, step = 0; const lo = Math.min, hi = Math.max;
+  for (let s = 5150; s < 6430; s += T.ds) { const i = T.idx(T.startS + s), j = (i + 1) % T.N, l = T.bl[i], r = T.br[i]; step = hi(step, Math.abs(T.bl[j] - l) / T.ds, Math.abs(T.br[j] - r) / T.ds);
+    if (s > 5215 && s < 5540) { l0 = lo(l0, l); l1 = hi(l1, l); } if (s > 5715 && s < 6340) { r0 = lo(r0, r); r1 = hi(r1, r); } }
+  check('barriers: the support pits\' wall 1.5 m past the right edge down to Eau Rouge, nowhere else nearer than 3.5 m; at Blanchimont where the map has the walls, without a step',
+    Math.abs(wall - 1.5) < 0.1 && other >= 3.5 && l0 > 28 && l1 < 32 && r0 > 25 && r1 < 42 && step < 1, `the wall ${wall.toFixed(2)} m, elsewhere nearest ${other.toFixed(1)} m (at ${Math.round(oAt)} m), Blanchimont left ${l0.toFixed(1)}-${l1.toFixed(1)} m, right ${r0.toFixed(1)}-${r1.toFixed(1)} m, ${step.toFixed(2)} m a metre at most`);
 }
 
-// 6. the run-offs (Track.surface): gravel (3) from the kerb out on the outside of Raidillon, Les Combes (both ways), Bruxelles, Pouhon, the
-// long right and Blanchimont, each strip on the outside of its bend (side -1: left of the road, +1: right); past the gravel and elsewhere where the barriers stand far out, asphalt
-// (runoffTarmac: 4); the road itself asphalt (0)
+// 6. the run-offs (Track.surface): gravel (3) where the map has it (def.gravelStrips: side -1 left of the road, +1 right, width, metres from the
+// kerb to where it begins): ~3 km in all, in the corners below on their outside; between the kerb and the gravel and past it asphalt
+// (runoffTarmac: 4) where the barriers stand far out, else grass (2); the road itself asphalt (0)
 {
   const sf = (i, off) => { const x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off; return T.surface(T.query(x, z, i, {})); };
-  const res = def.gravelStrips.map(([a, b, sd, w]) => { const i = T.idx(T.startS + (a + b) / 2), deg = turnAB(a, b); return { a, deg, out: sd === Math.sign(deg), g: sf(i, sd * (T.w + 1.5 + w / 2)), road: sf(i, 0) }; });
-  check('gravel: 7 strips, each on the outside of its bend, gravel from the kerb out, the road asphalt',
-    res.length === 7 && res.every(r => r.out && r.g === 3 && r.road === 0), res.map(r => `${r.a} m ${r.deg > 0 ? 'L' : 'R'} ${Math.abs(Math.round(r.deg))}° ${r.g}`).join(', '));
-  const tar = def.gravelStrips.filter(([a, , sd]) => a < 5600).map(([a, b, sd, w]) => sf(T.idx(T.startS + (a + b) / 2), sd * (T.w + 1.5 + w + 2)));
-  check('run-offs: past the gravel the asphalt run-off (runoffTarmac)', def.runoffTarmac && tar.every(s => s === 4), tar.join(' '));
+  const at = (s) => T.idx(T.startS + s), G = def.gravelStrips, sum = G.reduce((m, [a, b]) => m + b - a, 0);
+  const bad = G.filter(([a, b, sd, w, o = 0]) => !(b > a && w >= 2 && o >= 0 && Math.abs(sd) === 1 && sf(at((a + b) / 2), sd * (T.w + 1.5 + o + w / 2)) === 3 && sf(at((a + b) / 2), 0) === 0));
+  const over = G.some((p, k) => G.some((q, l) => l > k && p[2] === q[2] && p[0] < q[1] && q[0] < p[1]));
+  check('gravel: ~3 km of strips, none over another, the road asphalt', sum > 2700 && sum < 3200 && !bad.length && !over, `${G.length} pieces, ${sum} m, wrong: ${bad.map(r => r[0]).join(' ') || 'none'}`);
+  // [name, a place with gravel, its side, the bend from, to]
+  const C = [['Raidillon', 1050, -1, 990, 1110], ['Les Combes', 2400, 1, 2344, 2422], ['Malmedy', 2565, -1, 2490, 2600], ['Bruxelles', 2980, -1, 2866, 3030], ['Pouhon', 3750, 1, 3620, 3800],
+    ['Campus', 4400, -1, 4330, 4440], ['Fagnes', 4530, 1, 4490, 4600], ['the long right', 5060, -1, 5010, 5110], ['Blanchimont', 5730, 1, 5640, 5760]].map(([n, s, sd, a, b]) => {
+    const g = G.find(r => r[2] === sd && r[0] <= s && s < r[1]); return { n, ok: !!g && Math.sign(turnAB(a, b)) === sd && sf(at(s), sd * (T.w + 1.5 + (g[4] || 0) + 1)) === 3 }; });
+  check('gravel: on the outside of nine bends from Raidillon to Blanchimont', C.every(c => c.ok), C.map(c => `${c.n} ${c.ok ? 'ok' : 'NO'}`).join(', '));
+  const inn = G.filter(r => r[4] >= 3).map(([a, b, sd, , o]) => sf(at((a + b) / 2), sd * (T.w + 1.5 + o - 1)));
+  check('gravel further out (Bruxelles, Pouhon, Blanchimont): asphalt or grass between the kerb and it', inn.length > 10 && inn.every(s => s === 4 || s === 2), inn.join(' '));
+  const tar = G.map(([a, b, sd, w, o = 0]) => [a, w, sf(at((a + b) / 2), sd * (T.w + 1.5 + o + w + 1))]);
+  check('run-offs: past the gravel the asphalt run-off (runoffTarmac) or grass, no gravel', def.runoffTarmac && tar.every(([, , s]) => s === 4 || s === 2) && tar.some(([, , s]) => s === 4), tar.map(t => t[2]).join(' '));
 }
 
 // 7. the Eau Rouge brook (def.brook, OSM): under the road twice, at the bottom of Eau Rouge and at the long right, nowhere else

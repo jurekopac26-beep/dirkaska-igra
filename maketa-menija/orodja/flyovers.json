@@ -1012,7 +1012,7 @@
    "kbps": 700,
    "places": [
     {
-     "n": "Katu-Yaryk Pass · 1,206 m",
+     "n": "Katu-Yaryk Pass · 1,209 m",
      "d": 500
     },
     {
@@ -1267,11 +1267,11 @@
     },
     {
      "n": "Ravin du Col d'Izoard",
-     "d": 2300
+     "d": 2273
     },
     {
      "n": "Hairpin 15 · 2,287 m",
-     "d": 3996
+     "d": 3969
     }
    ],
    "alt": [
@@ -1311,12 +1311,12 @@
    "places": [
     {
      "n": "Hairpin 1",
-     "d": 1726
+     "d": 3716
     }
    ],
    "alt": [
-    158,
-    306
+    131,
+    308
    ]
   }
  ],
@@ -1399,17 +1399,24 @@
  [
   "ghoufi",
   {
-   "kbps": 700,
-   "speed": 60,
-   "back": 75,
-   "up": 48,
-   "ahead": 38,
-   "fogNear": 165,
-   "fogFar": 630,
-   "places": [],
+   "kbps": 450,
+   "places": [
+    {
+     "n": "Balcon de Ghoufi",
+     "d": 615
+    },
+    {
+     "n": "Canyon Rim",
+     "d": 1135
+    },
+    {
+     "n": "Last Picnic Spot",
+     "d": 1960
+    }
+   ],
    "alt": [
-    724,
-    741
+    722,
+    729
    ]
   }
  ],
@@ -1770,13 +1777,13 @@
      "d": 1600
     },
     {
-     "n": "The East Shore",
-     "d": 2250
+     "n": "The Cascajal Valley",
+     "d": 3100
     }
    ],
    "alt": [
     4,
-    9
+    10
    ]
   }
  ],
