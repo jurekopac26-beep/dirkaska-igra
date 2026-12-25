@@ -83,7 +83,9 @@
     }
     // the ponderosa pines of the lowest belt (see the top): three tries every ~8 m a side from ~180 m on (the start's paddock and parked vans before it), up to ~27 m of the game's climb above the start (~90 m in reality)
     const y0 = T.hy[0], sst = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const L = World.ext.pikesListje && World.ext.pikesListje.zivo() ? World.ext.pikesListje : null;   // (clumps of long needles: cards of the leaf atlas, js/world-pikes.js)
     const blob = (g, x, y, z, r, up, dn, col) => {   // a needle clump: a ring of 5 with a top and a bottom point, lit on top, dark below
+      if (L) { L.krosnja(x, y, z, r * 1.25, r * 0.95, r * 0.62, [col[0] * 1.6, col[1] * 1.5, col[2] * 1.4], r > 1.7 ? 14 : 10, L.H(x, z, 7717)); g = L.slep; }
       const a0 = R() * tau, ps = [], top = [x, y + r * up, z], bot = [x, y - r * dn, z], inn = [x, y, z], ct = [col[0] * 1.25, col[1] * 1.25, col[2] * 1.2], cb = [col[0] * 0.6, col[1] * 0.62, col[2] * 0.6];
       for (let k = 0; k < 5; k++) { const a = a0 + k / 5 * tau, rr = r * (0.8 + R() * 0.35); ps.push([x + Math.cos(a) * rr, y + (R() - 0.5) * r * 0.3, z + Math.sin(a) * rr]); }
       for (let k = 0; k < 5; k++) { const p = ps[k], q = ps[(k + 1) % 5]; g.triO(p, top, q, col, inn, ct, col); g.triO(p, q, bot, col, inn, col, cb); }

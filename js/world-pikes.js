@@ -381,6 +381,122 @@
     x.fillStyle = '#1d4f9a'; x.fillRect(0, 896, 1024, 128); txt('VZPON NA PIKES PEAK', 512, 964, 84, '#fff', 960);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (pkATex = t);
   }
+  /* ---- leaves (Pikes Peak, both roads): a small atlas drawn here (grey: the colour comes from the vertices) and cards cut out of it - spruce boughs, a whole conifer, pine
+     tufts, aspen leaves, shrub, grass, a cushion of herbs, bare twigs. PL: the chunks of the build under way (a: casts shadows, b: far from the road, none), else null ---- */
+  let PL = null, plTx = null;
+  function plTex() {
+    if (plTx) return plTx;
+    const S = 256, W = S * 4, HH = S * 2, L = new Float32Array(W * HH).fill(0.6), A = new Float32Array(W * HH), H = rng(77031);
+    let X0 = 0, Y0 = 0;
+    const ln = (x0, y0, x1, y1, w0, w1, s0, s1) => {   // a tapering stroke in the cell's own 0..1 (y up), widths in pixels
+      x0 *= S; y0 *= S; x1 *= S; y1 *= S; const dx = x1 - x0, dy = y1 - y0, q = dx * dx + dy * dy || 1, m = Math.max(w0, w1) + 1;
+      const a = Math.max(2, Math.floor(Math.min(x0, x1) - m)), b = Math.min(S - 3, Math.ceil(Math.max(x0, x1) + m)), c = Math.max(0, Math.floor(Math.min(y0, y1) - m)), d = Math.min(S - 3, Math.ceil(Math.max(y0, y1) + m));
+      for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
+        const t = clamp(((i - x0) * dx + (j - y0) * dy) / q, 0, 1), k = clamp(w0 + (w1 - w0) * t - Math.hypot(i - x0 - dx * t, j - y0 - dy * t) + 0.5, 0, 1); if (k <= 0) continue;
+        const o = (Y0 + j) * W + X0 + i, s = s0 + (s1 - s0) * t; L[o] += (s - L[o]) * k; if (k > A[o]) A[o] = k;
+      }
+    };
+    const cell = (i, fn) => { X0 = (i % 4) * S; Y0 = (i >> 2) * S; fn(); };
+    const twig = (x, y, a, len, s, nl, st) => {   // a needled twig from (x, y) in direction a
+      const ca = Math.cos(a), sa = Math.sin(a), n = Math.max(3, Math.round(len * S / st));
+      ln(x, y, x + ca * len, y + sa * len, 1.6, 0.8, s * 0.55, s * 0.7);
+      for (let k = 0; k <= n; k++) { const t = k / n, px = x + ca * len * t, py = y + sa * len * t; for (const e of [-1, 1]) { const b = a + e * (0.62 + H() * 0.35), l = nl * (1 - t * 0.45) * (0.75 + H() * 0.5), v = s * (0.72 + 0.32 * t + H() * 0.2); ln(px, py, px + Math.cos(b) * l, py + Math.sin(b) * l, 1.3, 0.7, v * 0.8, v); } }
+    };
+    cell(0, () => {   // a spruce bough from above: its stem along v
+      for (let k = 0; k < 17; k++) { const t = 0.03 + k / 17 * 0.9; for (const e of [-1, 1]) twig(0.5, t, Math.PI / 2 - e * (0.98 - t * 0.35 + (H() - 0.5) * 0.25), 0.47 * Math.min(1, 0.5 + t * 2.4) * Math.pow(1 - t, 0.62) * (0.78 + H() * 0.3) + 0.03, 0.78 + H() * 0.22, 0.05, 4.2); }
+      twig(0.5, 0, Math.PI / 2, 0.95, 0.9, 0.045, 4);
+    });
+    cell(1, () => {   // a whole conifer from the side
+      ln(0.5, 0, 0.5, 0.96, 4, 0.8, 0.34, 0.5);
+      for (let r = 0; r < 30; r++) { const f = r / 30, y = 0.05 + 0.91 * f, l0 = 0.47 * Math.pow(1 - f, 0.82) + 0.014, m = 15 - Math.round(f * 7), az = []; for (let k = 0; k < m; k++) az.push(H() * TAU); az.sort((a, b) => Math.sin(a) - Math.sin(b));
+        for (const a of az) { const l = l0 * (0.72 + H() * 0.38), dx = Math.cos(a) * l, fr = Math.sin(a), dy = -l * (0.2 + 0.2 * H()) - Math.max(0, fr) * l * 0.18, s = 0.5 + 0.24 * (fr + 1) / 2 + H() * 0.2, n = Math.max(3, Math.round(Math.hypot(dx, dy) * S / 4.5));
+          for (let k = 0; k <= n; k++) { const t = k / n, px = 0.5 + dx * t, py = y + dy * t * t + 0.012 * Math.sin(t * 3), w = s * (0.55 + 0.6 * t); for (let q = 0; q < 2; q++) { const b = -Math.PI / 2 + (dx > 0 ? 0.5 : -0.5) * t + (H() - 0.5) * 1.5, nl = 0.02 + 0.014 * H(); ln(px, py, px + Math.cos(b) * nl, py + Math.sin(b) * nl, 1.5, 0.8, w * 1.1, w * 0.78); } } } }
+      twig(0.5, 0.9, Math.PI / 2, 0.08, 0.95, 0.018, 3);
+    });
+    const tuft = (cx, cy, r, s, n) => { for (let k = 0; k < n; k++) { const a = H() * TAU, l = r * (0.6 + H() * 0.45), v = s * (0.72 + 0.2 * Math.sin(a) + H() * 0.2); ln(cx, cy, cx + Math.cos(a) * l, cy + Math.sin(a) * l * 0.92, 1.5, 0.7, v * 0.62, v); } };
+    cell(2, () => { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ln(0.5, 0.45, 0.5 + Math.cos(a) * 0.3, 0.45 + Math.sin(a) * 0.3, 2.2, 1, 0.4, 0.45); }   // pine: a cluster of needle stars
+      for (let k = 0; k < 34; k++) { const r = 0.37 * Math.sqrt((34 - k) / 34), a = k * 2.39996; tuft(0.5 + Math.cos(a) * r, 0.49 + Math.sin(a) * r, 0.105, 0.62 + 0.3 * k / 34 + Math.sin(a) * r * 0.4, 30); } });
+    const leaf = (x, y, r, s) => { const a = H() * TAU, e = 0.25 + H() * 0.5; ln(x - Math.cos(a) * r * e, y - Math.sin(a) * r * e, x + Math.cos(a) * r * e, y + Math.sin(a) * r * e, r * S * 0.75, r * S * 0.55, s, s * 1.08); };
+    cell(3, () => { for (let k = 0; k < 11; k++) { const a = H() * TAU, r = 0.36 + H() * 0.08; ln(0.5, 0.4, 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 1.8, 0.7, 0.6, 0.7); }   // aspen: small round leaves with gaps
+      for (let k = 0; k < 420; k++) { const a = H() * TAU, lob = 0.4 + 0.07 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9), r = lob * Math.sqrt(H()), y = 0.5 + Math.sin(a) * r; leaf(0.5 + Math.cos(a) * r, y, 0.019 + H() * 0.009, 0.5 + 0.26 * k / 420 + 0.2 * (y - 0.3) + H() * 0.22); } });
+    cell(4, () => { for (let k = 0; k < 26; k++) { const a = 0.25 + H() * 2.64, r = 0.4 + H() * 0.4; ln(0.5 + (H() - 0.5) * 0.2, 0, 0.5 + Math.cos(a) * r * 0.55, Math.sin(a) * r, 1.9, 0.8, 0.42, 0.6); }   // a shrub from the side
+      for (let k = 0; k < 620; k++) { const a = H() * Math.PI, r = Math.sqrt(H()) * (0.86 + 0.1 * Math.sin(a * 11)), y = 0.02 + Math.sin(a) * r * 0.86; leaf(0.5 + Math.cos(a) * r * 0.45, y, 0.013 + H() * 0.008, 0.38 + 0.2 * k / 620 + 0.32 * y + H() * 0.2); } });
+    cell(5, () => { for (let k = 0; k < 95; k++) { const u = H() - 0.5, x = 0.5 + u * 0.5, d = u * 0.75 + (H() - 0.5) * 0.35, l = 0.45 + H() * 0.5, s = 0.62 + H() * 0.38, mx = x + d * 0.22, my = l * 0.6; ln(x, 0, mx, my, 2, 1.6, s * 0.55, s * 0.85); ln(mx, my, mx + d * 0.3, l, 1.6, 0.5, s * 0.85, s * 1.05); } });   // grass
+    cell(6, () => { for (let k = 0; k < 520; k++) { const a = H() * TAU, r = Math.sqrt(H()) * (0.42 + 0.05 * Math.sin(a * 6)); leaf(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.012 + H() * 0.01, 0.5 + 0.3 * k / 520 + H() * 0.22); } });   // a low mat from above
+    cell(7, () => { const br = (x, y, a, l, w) => { if (l < 0.03) return; const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; ln(x, y, X, Y, w, w * 0.65, 0.55, 0.85); br(X, Y, a + 0.25 + H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); br(X, Y, a - 0.25 - H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); }; for (let k = 0; k < 5; k++) br(0.5, 0, 0.7 + k * 0.43, 0.22 + H() * 0.08, 2.6); });
+    // the mip levels: averaged, each cell keeping the share of pixels past the cut (else the crowns thin out with distance); the colour goes on under the clear pixels
+    const mips = []; let w = W, h = HH, l = L, a = A; const cov = new Array(8).fill(0);
+    for (let lv = 0; ; lv++) {
+      const cs = w / 4, mul = new Array(8).fill(1);
+      if (cs >= 4) for (let c = 0; c < 8; c++) { const x0 = (c % 4) * cs, y0 = (c >> 2) * cs, sh = (k) => { let n = 0; for (let j = 0; j < cs; j++) for (let i = 0; i < cs; i++) if (a[(y0 + j) * w + x0 + i] * k >= 0.45) n++; return n / (cs * cs); };
+        if (!lv) cov[c] = sh(1); else { let lo = 0.6, hi = 4; for (let q = 0; q < 7; q++) { const m = (lo + hi) / 2; if (sh(m) < cov[c]) lo = m; else hi = m; } mul[c] = hi; } } else mul.fill(1.6);
+      const d = new Uint8Array(w * h * 4);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = j * w + i, v = clamp(l[o] * 255, 0, 255), c = Math.min(7, Math.floor(i / Math.max(cs, 1)) + 4 * Math.min(1, Math.floor(j / Math.max(cs, 1)))); d[o * 4] = d[o * 4 + 1] = d[o * 4 + 2] = v; d[o * 4 + 3] = clamp(a[o] * mul[c] * 255, 0, 255); }
+      mips.push({ data: d, width: w, height: h }); if (w === 1 && h === 1) break;
+      const W2 = Math.max(1, w >> 1), H2 = Math.max(1, h >> 1), l2 = new Float32Array(W2 * H2), a2 = new Float32Array(W2 * H2), sx = w > 1 ? 1 : 0, sy = h > 1 ? 1 : 0;
+      for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) { let A4 = 0, B = 0, C = 0; for (const [p, q] of [[0, 0], [sx, 0], [0, sy], [sx, sy]]) { const o = (j * (1 + sy) + q) * w + i * (1 + sx) + p; A4 += a[o]; B += l[o] * (a[o] + 0.004); C += a[o] + 0.004; } a2[j * W2 + i] = A4 / 4; l2[j * W2 + i] = B / C; }
+      l = l2; a = a2; w = W2; h = H2;
+    }
+    const t = new THREE.DataTexture(mips[0].data, W, HH, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    return (plTx = t);
+  }
+  function plMat() {   // leaves let light through: the side away from the sun is only a little darker
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: plTex(), alphaTest: 0.45, side: THREE.DoubleSide });
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'mix( vLightFront, vLightBack, 0.22 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'mix( vIndirectFront, vIndirectBack, 0.3 )'); };
+    m.customProgramCacheKey = () => 'pkListje'; return m;
+  }
+  function plTo(group) {   // the finished chunks into the scenery group
+    const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: plTex(), alphaTest: 0.45 }), k = group.children.length;
+    PL.a.addTo(group, m, true, true); for (let i = k; i < group.children.length; i++) group.children[i].customDepthMaterial = dm;
+    const b = new THREE.Group(); PL.b.addTo(b, m, false, true); PL = null; return b;
+  }
+  // one card: o the middle of its lower edge, ax half its width, ay its height; n0..n3 / c0..c3 at lower left, lower right, upper right, upper left
+  function plQ(b, cl, o, ax, ay, n0, n1, n2, n3, c0, c1, c2, c3, fl) {
+    const P = b.P, N = b.N, C = b.C, U = b.U, u0 = (cl % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cl >> 2) / 2 + 0.003, v1 = v0 + 0.492, ua = fl ? u1 : u0, ub = fl ? u0 : u1;
+    const p0 = [o[0] - ax[0], o[1] - ax[1], o[2] - ax[2]], p1 = [o[0] + ax[0], o[1] + ax[1], o[2] + ax[2]], p2 = [p1[0] + ay[0], p1[1] + ay[1], p1[2] + ay[2]], p3 = [p0[0] + ay[0], p0[1] + ay[1], p0[2] + ay[2]];
+    for (const [p, n, c, u, v] of [[p0, n0, c0, ua, v0], [p1, n1, c1, ub, v0], [p2, n2, c2, ub, v1], [p0, n0, c0, ua, v0], [p2, n2, c2, ub, v1], [p3, n3, c3, ua, v1]]) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); U.push(u, v); }
+  }
+  const plK = (c, k) => [c[0] * k, c[1] * k, c[2] * k], plN = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+  const plH = (x, z, s) => rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ s);
+  function plCon(x, y, z, h, rr, lo, col, far, sn) {   // a conifer: crossed cards of the whole tree and, up to 80 m from the road, whorls of drooping boughs round them
+    const H = plH(x, z, 6211), b = (far > 1 ? PL.b : PL.a).get(x, z), nb = !far && pkBliz(x, z), a0 = H() * TAU, ns = far === 1 ? 3 : 2, v = 0.92 + H() * 0.16, snw = (c, k) => sn > 0 ? [lerp(c[0], 0.95, sn * k), lerp(c[1], 0.98, sn * k), lerp(c[2], 1.02, sn * k)] : c;
+    const c0 = plK(col, (far ? 1.0 : 0.72) * v), c1 = snw(plK(col, (far ? 1.9 : 1.3) * v), 0.5), y0 = y + h * (lo - 0.06), hh = h * (1.03 - lo + 0.06), wd = rr * (far ? 1.12 : 0.92);
+    for (let i = 0; i < ns; i++) { const a = a0 + i * Math.PI / ns, ca = Math.cos(a), sa = Math.sin(a); plQ(b, 1, [x, y0, z], [ca * wd, 0, sa * wd], [0, hh, 0], [-ca * 0.86, 0.5, -sa * 0.86], [ca * 0.86, 0.5, sa * 0.86], plN(ca * 0.5, 0.85, sa * 0.5), plN(-ca * 0.5, 0.85, -sa * 0.5), c0, c0, c1, c1, H() < 0.5); }
+    if (far > 1) return;
+    const nW = far ? 3 : nb ? 8 : 6, m = far ? 4 : nb ? 6 : 5;
+    for (let i = 0; i < nW; i++) {
+      const f = (i + (far ? 0.25 : 0)) / nW, yb = y + h * (lo + (0.95 - lo) * Math.pow(f, 0.9)), l0 = rr * (Math.pow(1 - f, 0.78) * 1.12 + 0.07), k = i > nW - 3 && !far ? m - 1 : m, w0 = H() * TAU;
+      for (let q = 0; q < k; q++) {
+        const a = w0 + (q + (H() - 0.5) * 0.6) / k * TAU, ca = Math.cos(a), sa = Math.sin(a), l = l0 * (0.82 + H() * 0.36), dr = 0.3 + 0.38 * (1 - f) + (H() - 0.5) * 0.3, cd = Math.cos(dr) * l, sd = Math.sin(dr) * l, w = l * (far ? 0.62 : 0.5) + 0.12, rl = (H() - 0.5) * 0.9, e = 0.85 + H() * 0.32;
+        const cb = plK(col, 0.62 * e), ct = snw(plK(col, 1.75 * e), 0.9), nb0 = [ca * 0.8, 0.6, sa * 0.8], nt = [ca * 0.53, 0.85, sa * 0.53];
+        plQ(b, 0, [x, yb + l * 0.16 + (H() - 0.5) * h * 0.03, z], [-sa * w, rl * w * 0.6, ca * w], [ca * cd, -sd, sa * cd], nb0, nb0, nt, nt, cb, cb, ct, ct, H() < 0.5);
+      }
+    }
+  }
+  function plBall(b, cl, x, y, z, rh, rv, sz, col, n, H, sn) {   // a leafy crown: cards round an ellipsoid, facing out, dark below and inside, light on top
+    const c = [0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      const el = 1 - 2 * (i + 0.5) / n + (H() - 0.5) * 0.2, ro = Math.sqrt(Math.max(0, 1 - el * el)), a = i * 2.39996 + H() * 0.8, d = 0.5 + H() * 0.2, ca = Math.cos(a), sa = Math.sin(a), s = sz * (0.8 + H() * 0.4);
+      c[0] = x + ca * ro * rh * d; c[1] = y + el * rv * 0.66; c[2] = z + sa * ro * rh * d;
+      const N = plN(ca * (ro + 0.15), el * 0.6 + (H() - 0.5) * 0.7, sa * (ro + 0.15)), t = plN(-N[2] || 1e-3, (H() - 0.5) * 0.5, N[0]), u = plN(t[1] * N[2] - t[2] * N[1], t[2] * N[0] - t[0] * N[2], t[0] * N[1] - t[1] * N[0]), k = u[1] < 0 ? -1 : 1, e = 0.86 + H() * 0.28;
+      const ax = [t[0] * s, t[1] * s, t[2] * s], ay = [u[0] * k * s * 2, u[1] * k * s * 2, u[2] * k * s * 2], o = [c[0] - ay[0] / 2, c[1] - ay[1] / 2, c[2] - ay[2] / 2];
+      const vn = (i1, j1) => { const p = [o[0] + ax[0] * i1 + ay[0] * j1, o[1] + ax[1] * i1 + ay[1] * j1, o[2] + ax[2] * i1 + ay[2] * j1], q = plN((p[0] - x) / rh, (p[1] - y) / rv + 0.35, (p[2] - z) / rh), g = clamp((p[1] - y) / rv * 0.5 + 0.5, 0, 1), w = e * (0.72 + g * 0.85); return [q, [lerp(col[0] * w, 0.95, sn * g), lerp(col[1] * w, 0.98, sn * g), lerp(col[2] * w, 1.02, sn * g)]]; };
+      const A = vn(-1, 0), B = vn(1, 0), C = vn(1, 1), D = vn(-1, 1); plQ(b, cl, o, ax, ay, A[0], B[0], C[0], D[0], A[1], B[1], C[1], D[1], H() < 0.5);
+    }
+  }
+  function plTuft(b, cl, x, y, z, w, h, col, n, H, lean) {   // cards standing in a tuft (grass, a shrub), leaning out so that they show from above too
+    const a0 = H() * TAU;
+    for (let i = 0; i < n; i++) { const a = a0 + (i + (H() - 0.5) * 0.4) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), l = lean * (0.6 + H() * 0.8), hh = h * (0.8 + H() * 0.4), ww = w * (0.85 + H() * 0.3), e = 0.88 + H() * 0.26, cb = plK(col, 0.7 * e), ct = plK(col, 1.5 * e), o = w * 0.16;
+      plQ(b, cl, [x + ca * o, y - h * 0.05, z + sa * o], [-sa * ww, 0, ca * ww], [ca * l * hh, hh, sa * l * hh], [ca * 0.6, 0.8, sa * 0.6], [ca * 0.6, 0.8, sa * 0.6], plN(ca * 0.45, 0.9, sa * 0.45), plN(ca * 0.45, 0.9, sa * 0.45), cb, cb, ct, ct, H() < 0.5); }
+  }
+  const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
+  function plMatFlat(x, z, rr, col, n, H) {   // a low mat of herbs: cards lying on the ground, each tilted with it
+    const b = PL.b.get(x, z);
+    for (let i = 0; i < n; i++) { const a = H() * TAU, d = i ? rr * (0.35 + H() * 0.45) : 0, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, s = rr * (i ? 0.45 + H() * 0.25 : 0.75), t = H() * TAU, ca = Math.cos(t) * s, sa = Math.sin(t) * s, y = (u, v) => pkGround(u, v) + 0.05 + 0.015 * i;
+      const p0 = [cx - ca + sa, cz - sa - ca], p1 = [cx + ca + sa, cz + sa - ca], p3 = [cx - ca - sa, cz - sa + ca], y0 = y(p0[0], p0[1]), y1 = y(p1[0], p1[1]), y3 = y(p3[0], p3[1]), e = 0.85 + H() * 0.3, c = plK(col, 1.35 * e), N = [0, 1, 0];
+      const o = [(p0[0] + p1[0]) / 2, (y0 + y1) / 2, (p0[1] + p1[1]) / 2]; plQ(b, 6, o, [(p1[0] - p0[0]) / 2, (y1 - y0) / 2, (p1[1] - p0[1]) / 2], [p3[0] - p0[0], y3 - y0, p3[1] - p0[1]], N, N, N, N, c, c, c, c, H() < 0.5); }
+  }
+  World.ext.pikesListje = { zivo: () => !!PL, krosnja: (x, y, z, rh, rv, sz, col, n, H) => plBall(PL.a.get(x, z), 2, x, y, z, rh, rv, sz, col, n, H, 0), H: plH, slep: plSlep };   // (for the ponderosa pines, js/world-pikesg.js)
   function pkCrown(g, x, y, z, rh, rv, col, H, n, sn) {   // (near the road on Pikes Peak) a crown of n overlapping tufts round (x, y, z), each its own size and shade; the light falls on them as on one crown (normals from its middle); past 15 m from the road fewer tufts; on aspens (n 8) and there each of 4 sides, not 5
     const near = pkBliz(x, z), K = near && n > 8 ? 5 : 4; if (!near) n = Math.round(n * 0.7);
     for (let i = 0; i < n; i++) {
@@ -396,7 +512,7 @@
   // nothing solid (a trunk, a pole, a post) stands within PKCLR_R of the line where a car drives up a hill (def.hillAt); set by the build below
   const PKCLR_R = 2.7; let PKCLR = null;
   function pkPine(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
-    if (PKCLR && !far && PKCLR(x, z)) g = new GB();   // (not drawn there; its draws from R are made as before)
+    const hid = PKCLR && !far && PKCLR(x, z); if (hid) g = new GB();   // (not drawn there; its draws from R are made as before)
     // sp (species; always the same 4 draws from R, the rest hashed from where it stands): 1 Engelmann spruce (narrow, pointed, dark blue-green), 2 Douglas fir (fuller),
     // 3 limber pine (rounder, lighter), 4 a dead grey snag, 5 krummholz (wind-stunted flag tree at the treeline: the branches stream east, away from the west wind)
     // snow on the branches: each tier's tip takes an up-leaning normal (the season code takes it for ground: deep snow on the tips in winter, a dusting lower down); towards the
@@ -431,6 +547,17 @@
         const A = [p[0] - ux * L * 0.12, p[1], p[2] - uz * L * 0.12], E = [p[0] + ux * L, p[1] - L * 0.1, p[2] + uz * L], q = [p[0] + ux * L * 0.35, p[1], p[2] + uz * L * 0.35];
         const r = [[q[0], q[1] + hu, q[2]], [q[0] - uz * w, q[1], q[2] + ux * w], [q[0], q[1] - hd, q[2]], [q[0] + uz * w, q[1], q[2] - ux * w]], cs = [snw(lit(c), 1), c, sh(c, 0.6), c];
         for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.triO(A, r[k], r[j], sh(c, 0.85), q, cs[k], cs[j]); g.triO(E, r[j], r[k], sh(c, 0.9), q, cs[j], cs[k]); } };
+      if (PL && sp !== 4) {   // (Pikes Peak: cards of needles, js above; only the trunks stay solid)
+        if (hid) return;
+        if (sp < 3) { if (!far) tier(g, x, y - 0.3, z, h * 0.025 + 0.1, h * 0.3, 3, bark, null, rot); if (sp === 1) plCon(x, y, z, h, r0 * 0.78, 0.06, tn(col, 0.8 * v1[0], 0.92 * v1[0], 1.18 * v1[0]), far, sn); else plCon(x, y, z, h, r0 * 1.2, 0.1, tn(col, 1.06 * v1[0], 1.08 * v1[0], 0.82 * v1[0]), far, sn); return; }
+        const b = (far > 1 ? PL.b : PL.a).get(x, z);
+        if (sp === 3) { const n = far > 1 ? 5 : far ? 9 : pkBliz(x, z) ? 18 : 13, rr = r0 * 1.02; if (far < 2) tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.75, 3, [0.36, 0.3, 0.24], null, rot); plBall(b, 2, x, y + h * 0.62, z, rr, h * 0.37, rr * (far > 1 ? 1 : far ? 0.8 : 0.66), tn(col, 1.4 * v1[0], 1.2 * v1[0], 1.12 * v1[0]), n, H, sn * 0.6); return; }
+        const wa = (H() - 0.5) * 0.6, ux = Math.cos(wa), uz = Math.sin(wa), c = tn(col, 0.95, 1.0, 1.08), hk = h * (0.5 + H() * 0.2), m = far > 1 ? 1 : 2;   // krummholz: a low mat and flags, all streaming away from the west wind
+        plBall(b, 2, x + ux * r0 * 0.7, y + 0.2 + h * 0.05, z + uz * r0 * 0.7, r0 * 1.5, 0.5 + h * 0.1, r0 * 0.75, c, far > 1 ? 4 : 8, H, sn * 0.8);
+        const tp = [x + ux * hk * 0.14, y + hk, z + uz * hk * 0.14]; if (far < 2) spike([x, y - 0.3, z], 0.1 + h * 0.02, tp, [0.36, 0.3, 0.25], [0.52, 0.46, 0.4], rot);
+        for (let k = 0; k < m + 2; k++) { const f = 0.42 + 0.5 * k / (m + 1), L = r0 * (1.5 - 0.5 * f + H() * 0.5), w = L * 0.42, rl = (k & 1 ? 1 : -1) * (0.5 + H() * 0.4), cw = Math.cos(rl), sw = Math.sin(rl), nn = [ux * 0.2, 0.92, uz * 0.2], ct = snw(plK(c, 1.7), 0.8), cb = plK(c, 0.7); plQ(b, 0, [x + ux * (hk * 0.14 * f - L * 0.1), y + hk * f, z + uz * (hk * 0.14 * f - L * 0.1)], [-uz * w * cw, w * sw, ux * w * cw], [ux * L, -L * 0.08, uz * L], nn, nn, nn, nn, cb, cb, ct, ct, H() < 0.5); }
+        return;
+      }
       if (sp === 1) {   // Engelmann spruce
         const c = tn(col, 0.78, 0.9, 1.22), rr = r0 * 0.66;
         if (far === 3) { tier(g, x, y + h * 0.1, z, rr * 0.95, h * 0.9, 6, c, lit(c), rot); return; }
@@ -482,6 +609,7 @@
       return;
     }
     const rot = R() * TAU, rr = h * (0.24 + R() * 0.05), ct = [col[0] * 1.3, col[1] * 1.28, col[2] * 1.2];
+    if (PL) { const q = vary(col, R, 0.08); vary(col, R, 0.08); if (hid) return; if (!far) tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.3, 3, [0.3, 0.21, 0.14], null, rot); plCon(x, y, z, h, rr * 1.05, 0.1, q, far, sn); return; }
     if (far === 3) { tier(g, x, y + h * 0.13, z, rr * 0.9, h * 0.87, 6, col, ct, rot); vary(col, R, 0.08); vary(col, R, 0.08); return; }   // (3: one cone, 18 vertices, deep in the haze)
     if (far === 2) { tier(g, x, y + h * 0.13, z, rr, h * 0.47, 6, col, ct, rot); tier(g, x, y + h * 0.42, z, rr * 0.64, h * 0.58, 5, vary(col, R, 0.08), ct, rot + 0.5); vary(col, R, 0.08); return; }
     if (!far) tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.3, 3, [0.3, 0.21, 0.14], null, rot);
@@ -506,6 +634,7 @@
     const spike = (g, b, rb, t, a0, cb, ct) => { const inn = [(b[0] * 2 + t[0]) / 3, (b[1] * 2 + t[1]) / 3, (b[2] * 2 + t[2]) / 3];   // 3-sided tapering tip (leans towards t)
       for (let k = 0; k < 3; k++) { const e0 = a0 + k / 3 * TAU, e1 = a0 + (k + 1) / 3 * TAU; g.triO([b[0] + Math.cos(e0) * rb, b[1], b[2] + Math.sin(e0) * rb], t, [b[0] + Math.cos(e1) * rb, b[1], b[2] + Math.sin(e1) * rb], cb, inn, ct, cb); } };
     const blob = (g, x, y, z, r, up, dn, n, col) => {   // rounded crown / needle tuft: a jittered ring with a top and a bottom point (2n faces), lit on top, dark below
+      if (PL && g.P) { plBall(PL.a.get(x, z), 2, x, y, z, r * 1.1, r * up, r * 0.85, col, 5, plH(x, z, 5173), 0); g = { triO() {}, triON() {} }; }   // (the bristlecones' tufts)
       const a0 = A() * TAU, ps = [], top = [x, y + r * up, z], bot = [x, y - r * dn, z], inn = [x, y, z], cb = sh(col, 0.62), tl = pkTreeline(x, z), sn = sstep(tl - 40, tl + 10, y) * (0.3 + 0.4 * (((Math.round(x * 9) * 73856093) ^ (Math.round(z * 9) * 19349663)) >>> 0) % 997 / 997);
       const ct = [lerp(col[0] * 1.25, 0.9, sn), lerp(col[1] * 1.25, 0.93, sn), lerp(col[2] * 1.25, 0.98, sn)];   // (the top: old snow on the tufts at the treeline; its normal leans up, so winter puts snow there)
       for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + A() * 0.35); ps.push([x + Math.cos(a) * rr, y + (A() - 0.5) * r * 0.3, z + Math.sin(a) * rr]); }
@@ -522,7 +651,8 @@
     const aspen = (g, x, y, z, h, far) => {   // quaking aspen: one slender whitish trunk (dark at the foot, a dark band where it enters the crown), a rounded crown, some golden, some with a second lobe
       const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : aspC[Math.floor(A() * 3)], A, 0.12);
       if (!far) spike(g, [x, y - 0.3, z], rb, [x, y + h * 0.8, z], a0, knotA, barkA);
-      const nr = PK_REDKO && !far && pkBliz(x, z);   // (within 15 m of the road on Pikes Peak: the crown of tufts; the plain one goes into a dummy, so stream A keeps its place)
+      if (PL) { const H = plH(x, z, 5171), b = (far > 1 ? PL.b : PL.a).get(x, z), nb = !far && pkBliz(x, z); plBall(b, 3, x, y + h * 0.7, z, h * 0.18, h * 0.3, h * (nb ? 0.115 : far > 1 ? 0.17 : 0.14), PK_REDKO ? col : plK(col, 0.9), nb ? 20 : far > 1 ? 5 : far ? 9 : 13, H, 0); g = { triO() {}, triON() {} }; }
+      const nr = !PL && PK_REDKO && !far && pkBliz(x, z);   // (within 15 m of the road on Pikes Peak: the crown of tufts; the plain one goes into a dummy, so stream A keeps its place)
       if (nr) { const H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5171); pkCrown(g, x, y + h * 0.7, z, h * 0.19, h * 0.3, col, H, 8, 0); g = { triO() {}, triON() {} }; }
       ball(g, x, y + h * 0.72, z, h * 0.16, 1.7, col);
       if (A() < 0.4) { const a = A() * TAU, o = h * 0.12; blob(g, x + Math.cos(a) * o, y + h * (0.52 + A() * 0.12), z + Math.sin(a) * o, h * 0.11, 1.3, 1.1, 4, vary(col, A, 0.1)); }
@@ -1805,6 +1935,7 @@
       const inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
       for (const [i0, j0, i1, j1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) g.quadO(P(a, i0, j0), P(a, i1, j1), P(b, i1, j1), P(b, i0, j0), col, inn); };
     const bush = (g, x, y, z, r, sy, col) => {   // a clump of twigs and leaves, domed, its edge a little ragged (24 faces): six lobes round it, darker in the dips between them, lit on top, dark below; y: its foot
+      if (PL) { const H = plH(x, z, 4409); plTuft(PL.a.get(x, z), 4, x, y, z, r * 1.05, r * sy * 1.45, sh(col, 0.95), 5, H, 0.4); g = plSlep; }
       const a0 = R() * TAU, h = r * sy, yc = y + h * 0.42, top = [x + (R() - 0.5) * r * 0.25, yc + h * 0.62, z + (R() - 0.5) * r * 0.25], bot = [x, yc - h * 0.42, z], inn = [x, yc, z], ps = [], cs = [], ct = sh(col, 1.18), cb = sh(col, 0.55);
       for (let k = 0; k < 12; k++) { const a = a0 + (k + (R() - 0.5) * 0.3) / 12 * TAU, lobe = k % 2 === 0, rr = r * (lobe ? 0.95 + R() * 0.2 : 0.8);
         ps.push([x + Math.cos(a) * rr, yc + (lobe ? 0.02 : 0.12) * h + (R() - 0.5) * h * 0.12, z + Math.sin(a) * rr]); cs.push(sh(col, lobe ? 1 : 0.84)); }
@@ -2794,6 +2925,12 @@
       const T3 = [[r0 * ca, 0, r0 * sa, 0, -sa, ca], [r0 * ca, 0, r0 * sa, 0, sa, -ca], [rt * ca, lk, rt * sa, lk, 0, 0]], S3 = [[ca * 0.06, cy, sa * 0.06, 1], [Math.cos(w0) * e0, y0, Math.sin(w0) * e0, y0], [Math.cos(w1) * e1, y1, Math.sin(w1) * e1, y1]];
       for (let v = 0; v < 3; v++) { const t = T3[v], q = S3[v]; pos.push(t[0], t[1], t[2]); aB.push(t[3], t[4], t[5], 0); aQ.push(q[0], q[1], q[2], q[3]); aN.push(n[0] / nl, 1 / nl, n[2] / nl); nrm.push(0, 1, 0); col.push(0.3, 0.5, 0.2); }
     }
+    if (PL) {   // (Pikes Peak: three crossed cards of leaves a piece, cut out of the leaf atlas: 18 vertices)
+      pos.length = aQ.length = aB.length = aN.length = nrm.length = col.length = 0;
+      for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI + (G() - 0.5) * 0.4, ca = Math.cos(a), sa = Math.sin(a), ln = (k - 1) * 0.3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+        const X = ca * u - sa * ln * (v + 0.1), Z = sa * u + ca * ln * (v + 0.1); pos.push(X * 0.36, v, Z * 0.36); aB.push(v, 0, 0, u * 0.5 + 0.5); aQ.push(X * 0.86, v * 1.25, Z * 0.86, v); aN.push(X * 0.3, 0.95, Z * 0.3); nrm.push(0, 1, 0); col.push(0.3, 0.5, 0.2); } }
+    }
+    const plV = !!PL;
     const base = new THREE.InstancedBufferGeometry();
     base.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); base.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); base.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     base.setAttribute('aQ', new THREE.Float32BufferAttribute(aQ, 4)); base.setAttribute('aB', new THREE.Float32BufferAttribute(aB, 4)); base.setAttribute('aN', new THREE.Float32BufferAttribute(aN, 3));
@@ -2882,7 +3019,13 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPkC;').replace('#include <color_fragment>', 'diffuseColor.rgb *= vPkC;')
         .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront');   // (both sides of a blade lit alike)
     };
-    mat.customProgramCacheKey = () => 'pkVeg';
+    if (plV) { const f0 = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uPl = { value: plTex() };
+      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;').replace('#include <begin_vertex>', '#include <begin_vertex>').replace('transformed += iP.xyz;', [
+        'transformed += iP.xyz;',
+        'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? 4.0 : pkK < 2.5 ? 5.0 : 4.0;   // (grass, shrub, flower spikes, suckers and cushions)',
+        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * aB.w ) / 4.0, ( 1.0 + 0.01 + 0.97 * aB.x ) / 2.0 );'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nuniform sampler2D uPl;').replace('diffuseColor.rgb *= vPkC;', 'vec4 plT = texture2D( uPl, vPlU ); if ( plT.a < 0.42 ) discard; diffuseColor.rgb *= vPkC * plT.r * vec3( 1.18, 1.1, 1.1 );'); }; }
+    mat.customProgramCacheKey = () => plV ? 'pkVegL' : 'pkVeg';
     const mesh = new THREE.Mesh(base, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'pkVeg'; root.add(mesh);
     // refill when the point the camera looks at (its ray to the ground; not far ahead of a low camera) is 5 m from the last refill's; the new pieces are drawn from
     // the next frame (their buffers go up to the GPU before it draws: count and data stay in step), the shrinking from where the camera looks in every frame
@@ -4491,6 +4634,7 @@
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), W1 = [1, 1, 1];
+    PL = T.def.id === 'pikes' || T.def.id === 'pikesg' ? { a: new Chunks(110, true), b: new Chunks(330, true) } : null;
     const txt = () => { const C = new Chunks(250, true); return { quadO: (...a) => C.get(a[0][0], a[0][2]).quadO(...a), addTo: (mat) => C.addTo(root, mat, false, true) }; };   // text boards: 250 m chunks (each one a mesh drawn only near them)
     const ban = txt();
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
@@ -4819,12 +4963,14 @@
         if (!above && r < 0.25) {   // shrubs and young firs right behind the barrier
           const [x, z] = onSide(s, side, 1.2 + R() * 7); if (pkNear(x, z).dd < 0.8 || excluded(x, z)) continue;
           const y = pkGround(x, z), g = scen.get(x, z);
-          if (R() < 0.6) ico(g, x, y + 0.35, z, 0.7 + R() * 0.7, 0.75, vary(bushC[Math.floor(R() * 3)], R, 0.15), R, 0.3);
+          if (R() < 0.6) { const rb = 0.7 + R() * 0.7, bc = vary(bushC[Math.floor(R() * 3)], R, 0.15); ico(PL ? { tri() {}, triO() {}, triON() {} } : g, x, y + 0.35, z, rb, 0.75, bc, R, 0.3);
+            if (PL) { const H = plH(x, z, 5179), c = plK(bc, 0.95 + H() * 0.35), b = PL.a.get(x, z); plTuft(b, 4, x, y, z, rb * 0.95, rb * 1.15, c, 5, H, 0.45); if (H() < 0.6) { const a = H() * TAU, k = rb * 0.9; plTuft(b, 4, x + Math.cos(a) * k, pkGround(x + Math.cos(a) * k, z + Math.sin(a) * k), z + Math.sin(a) * k, rb * 0.65, rb * 0.75, plK(c, 1.12), 4, H, 0.5); } } }
           else { const q = Q(); pkPine(g, x, y, z, 2.5 + R() * 3, vary([0.12, 0.26, 0.13], R, 0.12), R, 0, q < 0.45 ? 1 : q < 0.75 ? 2 : q < 0.9 ? 3 : 0); }
         } else if (above && r < 0.45) {   // alpine grass tufts along the verge
           const [x, z] = onSide(s, side, 0.6 + R() * 5); if (pkNear(x, z).dd < 0.3 || excluded(x, z)) continue;
           const y = pkGround(x, z), g = noShadow(x, z), col = tuftC[Math.floor(R() * 3)];   // (small: their shadows are a pixel or two)
-          for (let q = 0; q < 2; q++) cone(g, x + (R() - 0.5) * 0.6, y, z + (R() - 0.5) * 0.6, 0.12 + R() * 0.1, 0.35 + R() * 0.4, 4, vary(col, R, 0.12), [col[0] * 1.25, col[1] * 1.2, col[2] * 1.1], R() * TAU);
+          if (PL) { const H = plH(x, z, 5189); plTuft(PL.b.get(x, z), 5, x, y, z, 0.42 + H() * 0.2, 0.4 + H() * 0.3, plK(col, 0.85), 4, H, 0.55); }
+          for (let q = 0; q < 2; q++) cone(PL ? { tri() {}, triO() {}, triON() {} } : g, x + (R() - 0.5) * 0.6, y, z + (R() - 0.5) * 0.6, 0.12 + R() * 0.1, 0.35 + R() * 0.4, 4, vary(col, R, 0.12), [col[0] * 1.25, col[1] * 1.2, col[2] * 1.1], R() * TAU);
         }
         if ((above && R() < 0.34) || (boulderPark && R() < 0.5) || (!above && R() < 0.05)) {   // granite boulders (rounded, split blocks, slabs), big ones in Boulder Park
           const o = 2 + Math.pow(R(), 1.6) * (boulderPark ? 40 : 70), [x, z] = onSide(s, side, o), sz = (boulderPark ? 0.9 + R() * 1.9 : 0.5 + R() * 1.3) * (o > 20 ? 1.3 : 1); if (pkNear(x, z).dd < sz + 0.5 || excluded(x, z)) continue;
@@ -4880,13 +5026,16 @@
           const rr = 0.8 + U() * 1.3; if (!clearRing(x, z, rr, 5)) continue; const pts = [];
           for (let k = 0; k < 8; k++) { const a = a0 + k / 8 * TAU, d = rr * (0.5 + U() * 0.6); pts.push([x + Math.cos(a) * d, z + Math.sin(a) * d]); }
           nat.kin++; const g = noShadow(x, z), c = vary(kinC[Math.floor(U() * 3)], U, 0.15), rc = pts.map(([a, b]) => { const q = U() < 0.2 ? vary(bronze, U, 0.2) : sh(c, 0.85), gc = pkGCol(a, b); return [lerp(q[0], gc[0], 0.3), lerp(q[1], gc[1], 0.3), lerp(q[2], gc[2], 0.3)]; });
-          if (PK_REDKO) { const gc = pkGCol(x, z); matG(x, z, pts, 0.05, [lerp(c[0] * 1.15, gc[0], 0.35), lerp(c[1] * 0.98, gc[1], 0.35), lerp(c[2] * 1.15, gc[2], 0.35)], 0.12, 0.55); }   // (in the ground's material, duller, thinning out into the needles)
+          if (PL) plMatFlat(x, z, rr * 1.15, [lerp(c[0], bronze[0], 0.12), c[1], c[2] * 1.1], 4, plH(x, z, 5519));
+          else if (PK_REDKO) { const gc = pkGCol(x, z); matG(x, z, pts, 0.05, [lerp(c[0] * 1.15, gc[0], 0.35), lerp(c[1] * 0.98, gc[1], 0.35), lerp(c[2] * 1.15, gc[2], 0.35)], 0.12, 0.55); }   // (in the ground's material, duller, thinning out into the needles)
           else for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; drapeG(g, [[pts[k][0], pts[k][1], 0.03, ...rc[k]], [pts[j][0], pts[j][1], 0.03, ...rc[j]], [x, z, 0.08, ...c]]); }
         } else if (u < 0.5) {   // common juniper: a low, spreading blue-green mound
           const rr = 1 + U() * 1.3, hh = 0.25 + U() * 0.25, ex = 1 + U() * 0.5; if (!clearRing(x, z, rr * ex, 6)) continue;
           nat.jun++; const g = noShadow(x, z), c = vary(junC[Math.floor(U() * 3)], U, 0.14), top = [x, y + hh, z], B = [], M = [], n = 6, inn = [x, y + hh * 0.3, z];
           for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, d = rr * (0.75 + U() * 0.4), ca = Math.cos(a) * d * ex, sa = Math.sin(a) * d, px = x + ca * Math.cos(a0) - sa * Math.sin(a0), pz = z + ca * Math.sin(a0) + sa * Math.cos(a0);
             B.push([px, pkGround(px, pz) + 0.02, pz]); M.push([x + (px - x) * 0.6, y + hh * (0.6 + U() * 0.25), z + (pz - z) * 0.6]); }
+          if (PL) { const H = plH(x, z, 5521), pb = PL.a.get(x, z), m = 9; for (let k = 0; k < m; k++) { const a = a0 + (k + H() * 0.6) / m * TAU, ca = Math.cos(a), sa = Math.sin(a), l = rr * (0.8 + H() * 0.45), w = l * 0.42, q = k % 3 === 0 ? 0.75 : 0.42, e = 0.8 + H() * 0.35, hy = pkGround(x + ca * l, z + sa * l) - y;
+              plQ(pb, 0, [x, y + 0.05, z], [-sa * w, (H() - 0.5) * 0.2, ca * w], [ca * l, Math.max(0.1, hy * 0.6) + hh * q * 1.6, sa * l], [ca * 0.4, 0.9, sa * 0.4], [ca * 0.4, 0.9, sa * 0.4], [ca * 0.3, 0.95, sa * 0.3], [ca * 0.3, 0.95, sa * 0.3], plK(c, 0.6 * e), plK(c, 0.6 * e), plK(c, 1.5 * e), plK(c, 1.5 * e), H() < 0.5); } continue; }
           const jc = PK_REDKO ? [c[0] * 0.92, c[1] * 0.84, c[2] * 0.78] : c, cB = sh(jc, 0.62), cM = jc, cT = sh(jc, 1.12);
           for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.quadO(B[k], B[j], M[j], M[k], null, inn, null, [cB, cB, cM, cM]); g.triO(M[k], M[j], top, cM, inn, cM, cT); }
         } else if (u < 0.58) {   // a fallen, weathered log (its root plate on some), across the slope
@@ -4909,6 +5058,7 @@
     /* ---- knockable props' kinds are Core's; finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    const plDa = !!PL; if (PL) root.add(plTo(sceneryGroup));
     out.dyn.pkOps.cast = { list: sceneryGroup.children.map(m => [m, m.geometry.boundingSphere]), fr: new THREE.Frustum(), pm: new THREE.Matrix4(), v: new THREE.Vector3(), sp: new THREE.Sphere(), sun: null };   // (pkOpsCast: which chunks cast)
     { const ops = out.dyn.pkOps; out.dyn.afterCam = (cam, car) => pkOpsCast(ops, cam, car); }
     { const G = P.G, grp = out.ground, add = (g) => { const m = new THREE.Mesh(g, tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); };   // the terrain tiles, the verge and the far scenery in them
@@ -4962,8 +5112,10 @@
 
     if (rastje) out.rastje = rastje;   // (Realizem G: read by the tests and the docs)
     const chB = PK_REDKO ? API.chaseBt : null; if (chB) chB.mehka = () => {};   // (asphalt road: no flat patches of litter, gravel and tundra: the ground's own material has them, PKLEZI; the same random draws)
+    if (plDa) PL = { a: new Chunks(110, true), b: new Chunks(330, true) };   // (the ponderosa pines' needles)
     try { if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear }); }
     finally { if (chB) chB.mehka = null; }   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
+    if (plDa) { const g2 = new THREE.Group(); root.add(g2); root.add(plTo(g2)); }
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3) };   // (read by the tests)
     return out;
   }
