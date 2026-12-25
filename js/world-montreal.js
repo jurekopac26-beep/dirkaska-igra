@@ -169,7 +169,7 @@
      crops 0.2 % besides these three. Only the hue of the plants moves (World.rastje.MOC); the builder draws no tree more. */
   if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.montreal) {
     World.rastje.MERITVE.montreal = { podnebje: 'Dfb', lat: 45.50178, lon: -73.52325, delez: { drevesa: 0.352, trava: 0.101, pozidano: 0.296 },
-      barva: { drevesa: 0x4b4d44, trava: 0x5c5a53, pozidano: 0x65625d }, drevesa: ['javor', 'lipa', 'topol', 'vrba'] };
+      barva: { drevesa: 0x4b4d44, trava: 0x5c5a53, pozidano: 0x65625d }, drevesa: ['sibirski brest', 'pensilvanski jesen', 'zahodni koprivovec', 'vrba'] };
   }
 
   function buildMontreal(scene, tex, opts) {
@@ -594,12 +594,24 @@
       mtPlane(C, C.ownTex(new THREE.CanvasTexture(c2)), x, 1.8, z, 3.2, 2.0, hd); for (const q2 of [-1.2, 1.2]) box(scen.get(x, z), x + Math.cos(hd + Math.PI / 2) * q2, 0, z + Math.sin(hd + Math.PI / 2) * q2, 0.14, 2.0, 0.14, 0, [0.6, 0.62, 0.64]); } }
 
     /* the paddock building: 326 m along the lane (OSM), its front 22.2 m from the centre line; ground floor garages every 10 m (the crews'
-       open, team colours inside; the rest behind grey shutters), two glazed floors above set back behind white slabs, a roof terrace */
+       open, team colours inside; the rest behind grey shutters). Above it as the building of 2019 is described (its builders' and the park's own
+       pages; docs/proge/montreal.md): three storeys of concrete slabs, on the second and the third open lounges without outer walls, their
+       tiers of seats facing the lane, and over them one timber roof of glued- and cross-laminated wood, its beams in triangles, out to the
+       first row of seats (80,000 sq ft = 7,430 m2: 22.8 m deep on 326 m), on tapered steel columns that lean over both floors, more than
+       12 m apart. No source gives a height: the floors' levels and the roof's are as before; the number of rows, the columns' lean and the
+       triangles' size are simplified. The roof's top keeps its light tone (none is given). */
     const WH = [0.93, 0.93, 0.91], WT = [0.8, 0.8, 0.82], GLS = [0.3, 0.42, 0.55], GLD = [0.22, 0.3, 0.4], SH = [0.72, 0.74, 0.77], F0 = PB[2], BK = PB[3];
     const face = (g, s0, s1, o, y0, y1, col) => { const A = at(s0, o, y0), B = at(s1, o, y0), Cq = at(s1, o, y1), Dq = at(s0, o, y1), m = at((s0 + s1) / 2, o + 1, (y0 + y1) / 2); g.quadO(A, B, Cq, Dq, col, m); };
     const slab = (g, s0, s1, o0, o1, y0, y1, col, top) => {   // a block along the track between offsets o0 .. o1 (towards the pits), s0 .. s1
       const P8 = [at(s0, o0, y0), at(s1, o0, y0), at(s1, o1, y0), at(s0, o1, y0), at(s0, o0, y1), at(s1, o0, y1), at(s1, o1, y1), at(s0, o1, y1)], m = at((s0 + s1) / 2, (o0 + o1) / 2, (y0 + y1) / 2);
       for (const [a, b, c, d, cc] of [[0, 1, 5, 4, col], [1, 2, 6, 5, col], [2, 3, 7, 6, col], [3, 0, 4, 7, col], [4, 5, 6, 7, top || col]]) g.quadO(P8[a], P8[b], P8[c], P8[d], cc, m); };
+    const CON = [0.76, 0.76, 0.74], FLR = [0.6, 0.6, 0.59], SEAT = [0.52, 0.55, 0.59], STL = [0.6, 0.62, 0.65], WD = [0.6, 0.46, 0.31], WDU = [0.52, 0.4, 0.27];
+    const flat = (g, s0, s1, o0, o1, y, col, up) => g.quadO(at(s0, o0, y), at(s1, o0, y), at(s1, o1, y), at(s0, o1, y), col, at((s0 + s1) / 2, (o0 + o1) / 2, y - up));   // (a floor's or a roof's top, or its underside: up -1)
+    const back = (g, s0, s1, o, y0, y1, col) => g.quadO(at(s0, o, y0), at(s1, o, y0), at(s1, o, y1), at(s0, o, y1), col, at((s0 + s1) / 2, o - 1, (y0 + y1) / 2));
+    const end = (g, s, o0, o1, y0, y1, col, inn) => g.quadO(at(s, o0, y0), at(s, o1, y0), at(s, o1, y1), at(s, o0, y1), col, at(s + inn, (o0 + o1) / 2, (y0 + y1) / 2));
+    const bar = (g, A, B, w, h, col) => {   // a beam from A to B (its underside's middle line): two sides and the underside
+      const dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, px = -dz / l * w / 2, pz = dx / l * w / 2, m = [(A[0] + B[0]) / 2, A[1] + h / 2, (A[2] + B[2]) / 2], v = (P, k, y) => [P[0] + px * k, P[1] + y, P[2] + pz * k];
+      for (const k of [1, -1]) g.quadO(v(A, k, 0), v(B, k, 0), v(B, k, h), v(A, k, h), col, m); g.quadO(v(A, 1, 0), v(B, 1, 0), v(B, -1, 0), v(A, -1, 0), col, m); };
     const crewQ = new Set(); for (let q = pq0; q <= pq1; q += 10) crewQ.add(q);
     for (let q = pq0 - Math.floor((pq0 - PB[0]) / 10) * 10; q < PB[1] - 1; q += 10) {   // (the bays line up with the crews' boxes: the crews' garages open, each behind its box)
       const s0 = sStart + q, s1 = s0 + 10, mid = atSf(s0 + 5, sg * (F0 + 8)), g = scen.get(mid[0], mid[1]), crew = crewQ.has(q), k = crew ? ((q - pq0) / 10) | 0 : 0;
@@ -611,12 +623,31 @@
         for (const ca of [1.3, 8.7]) slab(g, s0 + ca - 0.55, s0 + ca + 0.55, F0 + 11.8, F0 + 12.6, 0, 1.0, [0.2, 0.21, 0.24]); }
       else { face(g, s0 + 0.25, s1 - 0.25, F0 + 0.3, 0, 3.4, SH); for (let y = 0.4; y < 3.3; y += 0.5) face(g, s0 + 0.25, s1 - 0.25, F0 + 0.29, y, y + 0.05, [0.6, 0.62, 0.65]); }
       slab(g, s0, s1, F0 + 13, BK, 0, 4.6, [0.84, 0.84, 0.82], WT);                     // the back half of the ground floor (offices)
-      slab(g, s0, s1, F0 + 0.8, BK - 0.5, 4.6, 8.2, GLS, WH); slab(g, s0, s1, F0, BK, 8.2, 8.6, WH, WT);   // the glazed floors, their slabs
-      slab(g, s0, s1, F0 + 1.6, BK - 1.0, 8.6, 11.8, GLD, WH); slab(g, s0, s1, F0 + 0.4, BK, 11.8, 12.2, WH, [0.86, 0.87, 0.88]);
-      slab(g, s0, s1, F0 + 0.5, F0 + 0.62, 12.2, 13.2, [0.75, 0.8, 0.85]);              // the terrace's glass railing
-      if (q % 30 === 0) { slab(g, s0 + 4.6, s0 + 5.4, F0 + 3, F0 + 9, 12.2, 15.2, WH); slab(g, s0, s1, F0 + 1.5, F0 + 10, 15.2, 15.5, [0.96, 0.96, 0.95], [0.97, 0.97, 0.96]); }   // shades over the terrace
+      // floors 2 and 3: the slab's edge, the lounge open to the front (a dark glazed wall 9 m in), three tiers of seats behind a railing
+      const e0 = q < PB[0] + 10, e1 = q + 10 >= PB[1] - 1;   // (a wall across the building only at its two ends)
+      const belt = (o0, o1, y0, y1, col, tp, bk) => { face(g, s0, s1, o0, y0, y1, col); flat(g, s0, s1, o0, o1, y1, tp || col, 1); if (bk !== 0) back(g, s0, s1, o1, y0, y1, bk || col);
+        if (e0) end(g, s0, o0, o1, y0, y1, col, 1); if (e1) end(g, s1, o0, o1, y0, y1, col, -1); };
+      belt(F0, BK, 8.2, 8.6, CON, FLR);
+      for (const [y, o1] of [[4.6, BK - 0.5], [8.6, BK - 3.4]]) {
+        belt(F0 + 9, o1, y, y + (y < 5 ? 3.6 : 3.2), GLD, GLD, GLS);
+        for (let r = 0; r < 3; r++) { const o = F0 + 0.5 + r * 0.85, yr = y + r * 0.42;
+          if (r) face(g, s0, s1, o - 0.1, yr - 0.42, yr, CON);
+          flat(g, s0, s1, o - 0.1, o + (r < 2 ? 0.75 : 1.6), yr + 0.01, FLR, 1);
+          face(g, s0 + 0.5, s1 - 0.5, o + 0.2, yr, yr + 0.42, SEAT); flat(g, s0 + 0.5, s1 - 0.5, o + 0.2, o + 0.6, yr + 0.42, SEAT, 1); face(g, s0 + 0.5, s1 - 0.5, o + 0.6, yr + 0.42, yr + 0.82, SEAT); }
+        back(g, s0, s1, F0 + 3.8, y, y + 0.84, CON);
+        for (const h of [0.5, 0.98]) face(g, s0, s1, F0 + 0.06, y + h, y + h + 0.07, STL);
+        for (let k = 0; k < 4; k++) face(g, s0 + k * 2.5, s0 + k * 2.5 + 0.07, F0 + 0.07, y, y + 1.0, STL);
+      }
+      // the roof: the deck's underside and edges of wood, the beams under it in triangles
+      belt(F0 - 0.1, BK - 2.7, 11.8, 12.2, WD, [0.86, 0.87, 0.88]); flat(g, s0, s1, F0 - 0.1, F0 + 9, 11.8, WDU, -1);
+      for (const [u, v] of [[0, 5], [10, 5]]) bar(g, at(s0 + u, F0 + 0.1, 11.36), at(s0 + v, F0 + 8.9, 11.36), 0.26, 0.44, WD);
+      face(g, s0, s1, F0 + 0.02, 11.36, 11.8, WD);
       exclPush(mid[0], mid[1], 16);
     }
+    // the roof's columns: tapered steel, leaning out over both floors to the roof's front beam
+    for (let n = Math.round((PB[1] - PB[0]) / 13), k = 0; k < n; k++) { const s = sStart + PB[0] + (PB[1] - PB[0]) * (k + 0.5) / n, y0 = 4.6, y1 = 11.5, o0 = F0 + 4.4, o1 = F0 + 0.45, p = at(s, F0 + 2, 0), g = scen.get(p[0], p[2]), m = at(s, (o0 + o1) / 2, 8);
+      const c4 = (o, y, h) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => at(s + a * h, o + b * h, y)), lo = c4(o0, y0, 0.24), hi = c4(o1, y1, 0.12);
+      for (let j = 0; j < 4; j++) { const j1 = (j + 1) % 4; g.quadO(lo[j], lo[j1], hi[j1], hi[j], STL, m); } }
     // the paddock behind the building: the teams' motorhomes and trucks in rows (between the building and the rowing basin)
     for (let q = PB[0] + 8, k = 0; q < PB[1] - 10; q += 16, k++) { const s0 = sStart + q, tc = TEAM[k % TEAM.length], [x, z, hd] = atSf(s0, sg * (BK + 7)), g = scen.get(x, z);
       if (k % 2) { box(g, x, 0.3, z, 13.6, 3.6, 2.5, hd, [0.92, 0.92, 0.93], tc); box(g, x + Math.cos(hd) * 7.9, 0.3, z + Math.sin(hd) * 7.9, 2.2, 3.2, 2.5, hd, tc, tc); }
@@ -844,7 +875,8 @@
       if (near(bx.x, bx.z).d < 1) continue;
       { let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= ring.length; cz /= ring.length;   // (a roof on posts, no building at all, or inside a stand: below)
         if (isRoof(cx, cz) || (def.bldGone || []).some(q => Math.hypot(q[0] - cx, q[1] - cz) < 1) || inFp(cx, cz) || ring.some(q => inFp(q[0], q[1]))) continue; }
-      const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(bx.x), Math.round(bx.z)));
+      // (no height on the map and an outline under 60 m²: a kiosk, a shed, a bus shelter, a carport, so one storey, not its kind's 6-8 m, which made towers of them)
+      const H = h0 > 0 ? h0 : (area < 60 ? 2.95 : BDEF[kd]) * (0.85 + 0.3 * hash(Math.round(bx.x), Math.round(bx.z)));
       put.push(ring); list.push([bx.x, bx.z, bx.L, bx.W, bx.ang, H, 0]);
     }
     const HS = World.stavbe && list.length ? World.stavbe.setup({ Chunks: K.Chunks, list, T: C.T, near: (x, z) => { const n = near(x, z); return { i: n.i, dd: n.d }; }, gH }) : null;
