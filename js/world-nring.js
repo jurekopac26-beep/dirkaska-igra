@@ -31,6 +31,44 @@
       c[0] = lerp(c[0], 0.56 + m * 0.16, t); c[1] = lerp(c[1], 0.52 + m * 0.1, t); c[2] = lerp(c[2], 0.52 + m * 0.06, t); };
   }
 
+  /* The bare, littered and shaded patches of the roadside ground (soil of js/world-chase-bt6.js, laid by the chase groups' files) with no outline:
+     instead of untextured polygons with a hard rim, the ground's own grass picture and colour, tinted towards the patch's colour and thinning out
+     to nothing at the rim. On while this track's roadside is laid; the same places and random draws. */
+  function mehkeKrpe(root, gMat, hide) {   // (hide(x, z, m): within m of asphalt, a car park or a public road: no patch over it, its random draws made)
+    const B = API.chaseBt, Ch = API.Chunks, map = new Map(), seen = new Set(), CELL = 512, REF = [0.4, 0.5, 0.25];   // (REF: the groups' plain meadow colour, which leaves the ground as it is)
+    if (!B) return () => {};
+    const cell = (c) => { const key = Math.floor(c[0] / CELL) + ',' + Math.floor(c[2] / CELL); let g = map.get(key); if (!g) map.set(key, g = new RB(true, true)); return g; }, uv = (p) => [p[0] / 14, -p[2] / 14];
+    const rad = (c, Q) => Math.max(...Q.map(p => Math.hypot(p[0] - c[0], p[2] - c[2])));
+    const up = (g, a, b, c, ia, ib, ic) => { if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0) g.I.push(ia, ib, ic); else g.I.push(ia, ic, ib); };   // (facing up; the corners shared)
+    const ton = (c, col) => { const gc = nrGCol(c[0], c[2]); return [0, 1, 2].map(k => gc[k] * lerp(1, clamp(col[k] / REF[k], 0.55, 1.5), 0.6)); };
+    B.mehka = (ctr, Q, col) => {
+      const g = cell(ctr), c = ton(ctr, col), C = [...c, 0.8], E = [...c, 0];
+      const O = Q.map(p => [ctr[0] + (p[0] - ctr[0]) * 1.25, p[1] + (p[1] - ctr[1]) * 0.25 + 0.005, ctr[2] + (p[2] - ctr[2]) * 1.25]);
+      if (hide(ctr[0], ctr[2], rad(ctr, O) * 0.8)) return;
+      const pts = [ctr, ...O], r0 = g.row(pts, pts.map((_, k) => k ? E : C), pts.map(uv)), n = O.length;
+      for (let q = 0; q < n; q++) up(g, ctr, O[q], O[(q + 1) % n], r0, r0 + 1 + q, r0 + 1 + (q + 1) % n);
+    };
+    /* the seventy-seventh group's wide patches (js/world-chase-bt77.js, patch: fans of two rings straight into the plants' mesh): each starts
+       with a triangle of one colour over a point 5 m under its middle, the next ones share that colour; the middle and the inner ring keep it, the outer ring thins out */
+    let last = null;
+    const wide = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, ref, cb, cc, ...r) {
+        if (col && cb === col && cc === col && ref[1] === a[1] - 5 && ref[0] === a[0] && ref[2] === a[2]) { if (!last || last.col !== col) last = { col, ctr: a, skip: hide(a[0], a[2], rad(a, [b, c]) * 1.7), c: ton(a, col), ix: new Map() }; }
+        else if (!last || last.col !== col) return triO.call(this, a, b, c, col, ref, cb, cc, ...r);
+        if (last.skip) return;
+        const G = cell(last.ctr), v = (p, q) => { let k = last.ix.get(p); if (k === undefined) last.ix.set(p, k = G.row([p], [[...last.c, q !== col ? 0 : p === last.ctr ? 0.75 : 0.6]], [uv(p)])); return k; };
+        up(G, a, b, c, v(a, col), v(b, cb), v(c, cc)); };
+      return g; };
+    API.Chunks = class extends Ch { get(x, z) { return wide(super.get(x, z)); } };
+    return () => {
+      B.mehka = null; API.Chunks = Ch; for (const g of seen) delete g.triO;
+      if (!map.size) return;
+      const mat = gMat.clone(), grp = new THREE.Group(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
+      for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+      root.add(grp);
+    };
+  }
+
   function* buildNring(scene, tex, opts) {
     const R = rng(9120), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def;
     const root = new THREE.Group(); scene.add(root);
@@ -164,12 +202,16 @@
     const postGeo = (() => { const g = new GB(); box(g, 0, 0, 0, 0.13, 1, 0.13, 0, [0.42, 0.43, 0.46], null, true); return g.geometry(); })();
     const posts = new IChunks(postGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
     const kind = (i) => (onBridge(i) ? 2 : t13(i) ? 1 : 0);   // 0 armco, 1 wall, 2 parapet
-    const steel = [0.8, 0.82, 0.85], steelD = [0.5, 0.52, 0.56], conc = [0.72, 0.72, 0.7], concD = [0.6, 0.6, 0.58];
+    /* the rail (OpenStreetMap: barrier=guard_rail, material=steel): two pressed W beams one over the other, [metres behind the front, height, shade]
+       from the bottom up, weathered galvanised steel; the dark row between them is the gap */
+    const RAIL = [[0.07, 0.32, 0.46], [0, 0.4, 0.72], [0.07, 0.47, 0.5], [0, 0.55, 0.76], [0.08, 0.635, 0.3], [0, 0.72, 0.74], [0.07, 0.79, 0.52], [0, 0.88, 0.8], [0.3, 0.95, 0.56]],
+      railC = RAIL.map(([, , k]) => [k * 0.97, k * 0.985, k]), RL = RAIL.length - 1;
+    const conc = [0.72, 0.72, 0.7], concD = [0.6, 0.6, 0.58];
     const railRow = (gr, i, side, k) => {   // guardrail / wall cross-section at station i (a fractional one beside a side road's mouth; rows run so that the faces look at the road)
       const bar = barF(i, side), o = side * (bar + 0.12), h = k === 1 ? 1.05 : 1.15, Pt = PtF;
-      const o2 = side * (bar + (k === 0 ? 0.42 : 0.45));   // the top: the rail's back (a W-beam is ~0.3 m deep) / the wall's thickness, seen from the high cameras
-      let p = k === 0 ? [Pt(i, o, 0.32), Pt(i, o, 0.6), Pt(i, o, 0.66), Pt(i, o, 0.95), Pt(i, o2, 0.95)] : [Pt(i, o, -0.4), Pt(i, o, 0.1), Pt(i, o, h - 0.1), Pt(i, o, h), Pt(i, o2, h)];
-      let c = k === 0 ? [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]] : [concD, conc, conc, [0.84, 0.84, 0.82], [0.8, 0.8, 0.78]];
+      const o2 = side * (bar + 0.45);   // the top: the wall's thickness, seen from the high cameras
+      let p = k === 0 ? RAIL.map(([a, h]) => Pt(i, side * (bar + 0.12 + a), h)) : [Pt(i, o, -0.4), Pt(i, o, 0.1), Pt(i, o, h - 0.1), Pt(i, o, h), Pt(i, o2, h)];
+      let c = k === 0 ? railC : [concD, conc, conc, [0.84, 0.84, 0.82], [0.8, 0.8, 0.78]];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
@@ -185,8 +227,8 @@
         for (let t = 0; t <= S.L - 0.5; t += 0.25) { const P0 = at(t); if (P0.e < 0) { A.length = 0; continue; } if (!A.length) { hit = P0; const pt = PtF(P0.f, S.side * (barF(P0.f, S.side) + 0.12), 0); P0.x = pt[0]; P0.y = pt[1]; P0.z = pt[2]; A.push(P0); } else if (Math.abs(t * 0.5 - Math.round(t * 0.5)) < 1e-6) A.push(P0); }
         A.push(at(S.L - 0.5)); C.push(A); A.hit = hit; }
       const fa = Math.min(C[0].hit.f, C[1].hit.f), fb = Math.max(C[0].hit.f, C[1].hit.f); krR.push([fa, fb, S.side]);
-      const E = T.stubPt(S.k, S.L - 0.5, {}), row = (p, nx, nz) => gk.row([[0, 0.32], [0, 0.6], [0, 0.66], [0, 0.95], [0.3, 0.95]].map(([o, h]) => [p.x + nx * o, p.y + h, p.z + nz * o]), [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]]);
-      const run = (L, n) => { let pv = -1; L.forEach((p, k) => { const [nx, nz] = n(p), r = row(p, nx, nz); if (pv >= 0) gk.link(pv, r, 0, 4); pv = r; if (k % 2 === 0 || k === L.length - 1) posts.add(p.x + nx * 0.12, p.y - 0.35, p.z + nz * 0.12, Math.atan2(nx, nz), 1, 1.25); }); };
+      const E = T.stubPt(S.k, S.L - 0.5, {}), row = (p, nx, nz) => gk.row(RAIL.map(([o, h]) => [p.x + nx * o, p.y + h, p.z + nz * o]), railC);
+      const run = (L, n) => { let pv = -1; L.forEach((p, k) => { const [nx, nz] = n(p), r = row(p, nx, nz); if (pv >= 0) gk.link(pv, r, 0, RL); pv = r; if (k % 2 === 0 || k === L.length - 1) posts.add(p.x + nx * 0.12, p.y - 0.35, p.z + nz * 0.12, Math.atan2(nx, nz), 1, 1.25); }); };
       for (const A of C) run(A, (p) => [p.nx, p.nz]);
       const a = C[0][C[0].length - 1], b = C[1][C[1].length - 1], M = []; for (let k = 0; k <= 4; k++) M.push({ x: lerp(a.x, b.x, k / 4), y: lerp(a.y, b.y, k / 4), z: lerp(a.z, b.z, k / 4) }); run(M, () => [E.tx, E.tz]);
       addM(gk, rMat, true);
@@ -198,8 +240,8 @@
         let prev = -1, pk = -1; const nR = run.length;
         for (let q = 0; q < nR; q++) {
           const ii = run[q], i = Math.round(ii) % N, k = kind(i), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
-          if (prev >= 0 && k !== pk) { gr.link(prev, railRow(gr, ii, side, pk), 0, 4); prev = -1; }   // the old kind of barrier runs up to here, the new one starts here
-          const r = railRow(gr, ii, side, k); if (prev >= 0) gr.link(prev, r, 0, 4); prev = r; pk = k;
+          if (prev >= 0 && k !== pk) { gr.link(prev, railRow(gr, ii, side, pk), 0, pk === 0 ? RL : 4); prev = -1; }   // the old kind of barrier runs up to here, the new one starts here
+          const r = railRow(gr, ii, side, k); if (prev >= 0) gr.link(prev, r, 0, k === 0 ? RL : 4); prev = r; pk = k;
           if (k === 0 && (e0 || e1 || (ii === i && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's ends by a mouth too)
         }
       }
@@ -267,7 +309,7 @@
           if (t < 0.7) { const hw = 3.2 + RD() * 1.1; put(i, Math.max(2, Math.round(hw / ds)), (RD() - 0.5) * 1.6, hw, Math.floor(RD() * 16), 0.62 + RD() * 0.33, 3); }   // words (the cell's 2:1)
           else put(i, 1, (RD() - 0.5) * 4, 1.8 + RD() * 0.4, t < 0.85 ? 16 + Math.floor(RD() * 4) : 20 + Math.floor(RD() * 4), 0.7 + RD() * 0.25, 3); }   // signs, flags
         if (RD() < 0.11) put(i, 5 + Math.floor(RD() * 4), (RD() - 0.5) * 6, 1.2 + RD() * 0.6, 24 + Math.floor(RD() * 2), 0.9, 1);   // tar snakes
-        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (T.wAt(i) - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 1, 0); }   // repair patches
+        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (T.wAt(i) - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 0.6, 0); }   // repair patches (worn into the old asphalt, not laid on it)
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = RD() < 0.6 ? 2 : 1; n > 0; n--) put((c.i0 - 8 - Math.floor(RD() * 22) + N) % N, 10 + Math.floor(RD() * 5), (RD() - 0.5) * 1.2, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.55 + RD() * 0.3, 2, true);   // tyre marks into the corner
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under tar under tyre marks under paint)
@@ -883,11 +925,14 @@
         for (const g of SC.asfalt(RB, nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
-      G.col = G.cov = P.edge = null;   // (build only)
+      G.cov = P.edge = null;   // (build only; G.col after the roadside ground below)
     }
     yield;
 
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z) || naKraku(x, z, 1.2), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5), hide: (x, z) => naSpodnji(x, z, 0.8) || !!(OK && OK.on(x, z, 0.8)) });   // (the roadside ground: js/world-chase-bt17.js; hide: drawn but not shown on the roads under the track and on the asphalt round the houses, so that the plants elsewhere stay where they are)
+const krpe = mehkeKrpe(root, gMat, (x, z, m) => naSpodnji(x, z, m) || naPark(x, z, m) || naBoksih(x, z, m) || !!(OK && OK.on(x, z, m)));
+    try {
+      if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z) || naKraku(x, z, 1.2), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5), hide: (x, z) => naSpodnji(x, z, 0.8) || !!(OK && OK.on(x, z, 0.8)) });   // (the roadside ground: js/world-chase-bt17.js; hide: drawn but not shown on the roads under the track and on the asphalt round the houses, so that the plants elsewhere stay where they are)
+    } finally { krpe(); G.col = null; }   // (build only)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     if (HS) HS.addTo(sceneryGroup);   // (the builder's houses: one material, the façade atlas)

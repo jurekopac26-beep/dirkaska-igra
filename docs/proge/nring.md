@@ -167,3 +167,13 @@ Svoj graditelj `js/world-nring-dan.js` (`World.ext.nringDan`, kliče ga `js/worl
 - Zastavica `NRING_DAN` (0 izklop, 1 A služba, 2 B + zapore dovozov, 3 C + tabori; privzeto 3). Za slike `?nringdan=<0-3>` (`tools/shot.mjs --q nringdan=N`).
 - Brez dodatnih gledalcev (samo osebje), brez napisov in znakov; vse v obstoječih kosih `scen` in množici (brez novih klicev risanja), za ograjami, brez trkov.
 - Slike možnosti: `docs/slike/nring-dan-dirke/` (`brez-`, `A-`, `B-`, `C-15245`; `A-`, `C-14215` Brünnchen).
+
+## Videz, približan resnici (25. 12.)
+
+Samo videz: potek, širine, črta trka in fizika so nespremenjeni. Vse v `js/world-nring.js`.
+
+- **Tla ob progi**: lise zemlje, iglic in trave (`js/world-chase-bt6.js` `soil`, `js/world-chase-bt77.js` `patch`) so bile enobarvni mnogokotniki z ostrim robom. `mehkeKrpe` jih med gradnjo te proge prestreže: ista mesta in ista naključna števila, slika trave in barva terena na tistem mestu, odtenek lise, rob se izteče v nič. Na asfaltu, parkiriščih, javnih cestah in v boksih lis ni.
+- **Jeklena ograja** (OSM: `barrier=guard_rail`, večinoma `material=steel`): namesto gladkega belega traku dva valovita nosilca drug nad drugim s temno režo in sivo pocinkano barvo. Višina (0,32–0,95 m) in lega lica ostaneta; oblika vala, globina 7 cm in odtenek so **ocena** (v OSM jih ni).
+- **Krpe na asfaltu**: prosojnost 0,6 (prej neprosojne svetle plošče); mesta ista.
+- **Popis brez popravka v tej veji**: makadamske poti s topimi konci tik za ograjo (0,6, 1,1, 7,0, 15,9, 17,5 km; `js/world-stavbe.js`, skupna datoteka); krošnje in debla dreves ter izkop podvoza 18,72 km (`js/world.js`, partyslo); zelo živi rdeče-beli robniki (barva v OSM ni zapisana, brez vira se ne spreminja).
+- **Meritve** (telefon): 163 klicev na sliko (največ 181), 420 tisoč oglišč (največ 460; prej 389 / 410, meja proge v testu 462). Ograja je najdražji del; več vrst v prerezu bi mejo preseglo. `world.test.mjs` (golden) pade zaradi novega videza (`rob`); osveži ga `golden.yml`.
