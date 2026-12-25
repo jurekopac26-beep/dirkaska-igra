@@ -2818,3 +2818,23 @@ Slike pred in po (kamera za avtom), `docs/slike/trki-m4/`:
 | `jeklena-ograja-20-stopinj.jpg` | jeklena ograja, 95 km/h pod 20°, Klasična, brez vnosa | 61 → 60 km/h; razlika je na sliki komaj vidna |
 
 Za spremembe 1, 3, 4, 6 in 7 slik ni, ker `tools/trki/slike.mjs` nima prizora z rečmi ob progi, prometom ali cisterno.
+
+## Nadgradnja trkov (25. 12. 2026): pločevina, odboj, deli in sledi
+
+Veja `trki/nadgradnja-2512`, osnova = M3 (`6f27a9cd6`) in M4 (`2a7e0695f`), spojeni v `68c8e9d2f`. »Prej« v tem razdelku je vedno `68c8e9d2f`, torej že z M3 in M4.
+
+### Popis: kaj M3 in M4 že rešita in kaj je ostalo odprto
+
+| tema | že rešeno (tega nadgradnja ne podvaja) | ostalo odprto → delo te nadgradnje |
+|---|---|---|
+| oblika udrtine | plitvina po moči udarca, drsne praske na boku (P4), pokrov v obrnjen V in skrajšan nos od 14 m/s (P6), simetrična udrtina vzdolž ograje (M3 P3) | udrtina je bila gladka vdolbina okoli ene točke in vedno proti sredini avta: brez ploskve, ki je udarila, brez smeri sunka in brez gub zadaj in na boku |
+| gostota pločevine | igralčev avto | pod pasom (odbijač, vrata) so bili trikotniki 0,3–0,8 m, tekmeci pa čisto brez drobnih: bok zadetega tekmeca se skoraj ni vdrl |
+| viseči in odpadli deli | odpadli deli, viseč odbijač, vrata, pokrov (P1), nagnjeno kolo in poveseno podvozje (P3) | viseči deli so mirovali, deli so odpadli celi in ravni |
+| delci in sledi | iskre, steklo, prah betona, para, olje (P2, P4, P5) | ista količina in smer ne glede na podlago in hitrost |
+| poškodba in prevračanje po masi | M4.1 | – |
+| lega ob prvem dotiku avto–avto in s prometom | M4.2, M4.4 | – |
+| reči ob progi, svetilka ob ograji | M4.3, M4.7 | drevo in drog: vrtenje pri zadetku zunaj sredine |
+| jeklena ograja | M4.5 izravna in spusti avto | izhodni kot 0,8–1,2° (v resnici 5–20°); v fiziki Nova avto ostane ob vsaki ograji |
+| avto–avto | sunek po Coulombu, ohranitev gibalne količine, meja vrtenja 9 rad/s tudi v Novi (M4.8) | lahek dotik pod 3° pri 60 km/h zasuka avto za 21° (v resnici 1–2°); gneča |
+| ograja: trda, sprednje kolo, motor, krmilo, avto čez cesto | M3 (`m3-razrez.md`) | – |
+| cisterna, 7-tonska vozila, policija, hidrant in koš, spletna dirka | M4.6; ostalo je v M4 zapisano kot odprto | ostane odprto, ni del te naloge |

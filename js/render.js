@@ -5699,7 +5699,7 @@ const Render = (function () {
   let farRb = 0;   // (cars whose far mesh was built again this frame: frame() sets it back)
   let xQuiet = false;   // (a view's first frame, updateCars: xShards lays nothing)
   let unRb = 0;   // (rivals taken apart for their first knock this frame (updateCars, xWait): frame() sets it back)
-  const XUN = { amt: 0.04, dmg: 0.05, n: 12 }, xBig = (d) => d.amt >= XUN.amt || !!d.top;   // (a rival's graze: one mesh still, updateCars' xLz; n: that many waiting dents are a knock's worth)
+  const XUN = { amt: 0.04, dmg: 0.05, n: 12, dp: 0.06 }, xBig = (d) => { if (d.amt >= XUN.amt || d.top) return true; const h = d.xhi || Core.dentHit(d); return !!h && xWork(h) > XUN.dp * XUN.dp; };   // (a rival's graze: one mesh still, updateCars' xLz; n: that many waiting dents are a knock's worth; dp: a blow this deep by its speed, m, is one too: P7)
   let farMat = null;
   function farBuild(v) {
     v.grp.updateMatrixWorld(true);
@@ -8232,7 +8232,8 @@ const Render = (function () {
       if (xLz && !xNeed && c.dents && c.dents.length && !v.rep) { const xs = xSrcCol(v, c), sp = Math.max(v.xsW || 0, v.xsC || 0), L = v.dRe || (v.dRe = []);
         for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: Core.dentHit(d) || d.xhi || null }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
         v.xsW = v.xsC = 0; c.dents.length = 0; }
-      const xWait = xNeed && (v.xLt ? ltRb >= XLT_N : unRb++ >= 1);   // (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      const xWant = xWants(v, c), xWait = xNeed ? (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && unRb++ >= 1;   // (xWant: its body dense first, xDenser) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      if (xWant && !xWait) xDenser(v); else if (!v.xdA && xRival(v, c)) { const q = Math.hypot(x - camera.position.x, z - camera.position.z); if (!xAhV || q < xAhD) { xAhV = v; xAhD = q; } }   // (its model's dense body to be made ahead: the nearest one's, after the cars)
       if (xNeed && !xWait) unmerge(v);   // (Razbijanje · nov način: a rival one mesh while whole, its own panels again from its first knock)
       if (v.dRe && !v.rep && !xWait && !(v.xOn && v.mrg)) { for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
       if (c.dents && c.dents.length && !v.rep && !xWait) { const xs = v.xOn ? xSrcCol(v, c) : null; for (const d of c.dents) { udLog(v, d); _xT = d.old ? null : xs; _xSp = d.old || !v.xOn ? 0 : Math.max(v.xsW || 0, v.xsC || 0); _xHi = v.xOn ? Core.dentHit(d) : null; dLog(v, d, _xT, _xSp, _xHi); if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); xChips(v, d, c, x, y, z, h); if (!v.xt) xMirror(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); _xT = null; _xSp = 0; _xHi = null; v.xsW = v.xsC = 0; c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
@@ -8253,6 +8254,7 @@ const Render = (function () {
       engineFx(v, c, dt, x, y, z, h, opt, now);   // the damaged engine's smoke, a burning one's fire, the char
       if (!vis || fxm) particles.mute = sparkP.mute = glows.mute = false;
     }
+    if (xAhV) { if (!unRb && !ltRb && !farRb && xAhead(xBase(xAhV), X_AH)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
     glows.end();
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
@@ -9056,11 +9058,11 @@ const Render = (function () {
     if (S) { const ca = A.color.array; for (let j = 0; j < S.t.length; j++) { const o = S.t[j] * 9; for (let q = 0; q < 9; q++) S.prev[j * 9 + q] = ca[o + q]; } }   // (the shell's facets as drawn now)
     if (R.P) repLerp(A, R.D, R.P, R.idx, k, K && K.deadV);
     if (R.P && (R.bk || S)) repShellStep(R, A.color.array, k);
+    if ((K || v.oNose) && v.lights0) v.lights.forEach((L, i) => L.lerpVectors(R.L[i], v.lights0[i], k));   // (the glow points a loose part turned, or that went in with the metal)
     if (K) { if (R.T) repLerp(v.tail.geometry.attributes, R.T.D, R.T.P, R.T.idx, k, null);
-      v.lights.forEach((L, i) => L.lerpVectors(R.L[i], v.lights0[i], k));   // (the glow points a loose part turned)
       if (R.dec && v.dec0) { v.dec.position.lerpVectors(R.dec[0], v.dec0[0], k); v.dec.quaternion.slerpQuaternions(R.dec[1], v.dec0[1], k); }
       K.ver++; }
-    if (v.oNose) repNose(v, R, k);   // (an older body's bonnet, front bumper, wings and lenses back from the shortened nose: oldNose)
+    if (v.oNose) repNose(v, R, k);   // (an older body's panels, lenses and tail lamps back from where the metal took them: oldNose)
     if (k >= 1) { v.roofStep = 0; if (v.xtR) v.xtR = undefined; }   // (the Kolibri's default roof field: afresh, xtRoof)
   }
   function repGlass(v, R) {
@@ -9148,7 +9150,9 @@ const Render = (function () {
      xBody on:
      - a dense body (xDense): the outer shell's edges above 45 % of its height split to about h metres (an edge's count depends on the edge
        alone, so the shell stays closed where its triangles meet); a kit body's ranges, paint and stripe lists, number slots, lamps and
-       twins carried over. The player's car the finest; the rivals by Detajli avtov (Visoki: dense too; Normalni: as built)
+       twins carried over; below the belt the ends to 1.5 h, the sides to 2 h (a door as built is two triangles 0.8 m long: nothing for a
+       knock to bend). The player's car the finest; the rivals by Detajli avtov (Visoki: dense too; Normalni: as built until their first
+       real knock, then dense, X_RIV: xDenser)
      - the dents (the core's c.dents, consumed as they come) gather into clusters: a blow within half the car's half-size of an earlier
        one deepens it. A cluster pushes the metal in along its blow (from the point of it toward the car's middle: a corner diagonally),
        deepest at the point, fading over R (> 1.6 times its depth: nothing folds through itself), its depth growing with every blow and
@@ -9200,26 +9204,56 @@ const Render = (function () {
   // a car's body density (metres; 0: as built): the player's the finest, the rivals' by the detail setting; never the formula's nor the lm's
   const xDensity = (c) => !XC.body || !c || !c.m || c.m.body === 'formula' || c.m.body === 'lm' ? 0 : c.isPlayer ? (XC.detail === 'full' ? 0.11 : 0.13) : XC.detail === 'full' ? 0.17 : 0;
   const xDenseCache = new Map();
-  function xDense(base, h) { const key = base.uuid + '|' + h; let g = xDenseCache.get(key); if (!g) { g = ownRnd(() => xDensify(base, h)); xDenseCache.set(key, g); } return g; }   // (its objects named without Math.random: the race's own, as the AI draws it)
+  function xDense(base, h) { const key = base.uuid + '|' + h; let g = xDenseCache.get(key); if (!g) { g = ownRnd(() => { const J = xDensify(base, h); let r; do r = J.next(); while (!r.done); return r.value; }); xDenseCache.set(key, g); } return g; }   // (its objects named without Math.random: the race's own, as the AI draws it)
+  /* a rival's dense body from its first real knock (Normalni: X_RIV metres; as built it has two triangles a door and a bumper of a few long
+     strips: no dent of a real shape in it). Its model's dense copy is made ahead, X_AH ms a frame in frames in which no rival is taken apart
+     (updateCars, the nearest rival's first; xAhead), so at the knock only this car's own copy is left to make: one rival a frame (xWait).
+     Its colours, its number, its shadow as makeView gives them, its earlier grazes again (v.dRe). A car with a part or a pane already gone
+     stays as it is, so does a damage table's (v.xt: its own dents) */
+  const X_RIV = 0.22, X_AH = 2, X_RIVN = 24; let xJob = null, xAhV = null, xAhD = 0;
+  function xAhead(base, ms) {   // (true: this model's is made. One in the making at a time; uuRng not a step further for it: the looks after it the same whichever frame it is done in)
+    const key = base.uuid + '|' + X_RIV; if (xDenseCache.has(key)) return true;
+    const J = xJob && (xJob.key === key || ms < Infinity) ? xJob : { key, it: xDensify(base, X_RIV) }, s = uuRng.s, t0 = performance.now(); let r;
+    ownRnd(() => { do r = J.it.next(); while (!r.done && performance.now() - t0 < ms); }); uuRng.s = s;
+    if (!r.done) { xJob = J; return false; } if (J === xJob) xJob = null;
+    r.value.uuid = J.key; xDenseCache.set(J.key, r.value);
+    const L = [...xDenseCache.keys()].filter(k => k.endsWith('|' + X_RIV)); for (let i = 0; i < L.length - X_RIVN; i++) xDenseCache.delete(L[i]);   // (a field's worth of models kept)
+    return J.key === key;
+  }
+  const xBase = (v) => v.kit ? v.kit.E.geo : v.src;
+  function xWhole(v) { const K = v.kit; if (K) { if (K.deadV || K.xTorn) return false; for (const n in K.dead) if (K.dead[n]) return false; for (const n in K.ajar) if (K.ajar[n]) return false; }
+    return !(v.winBroken && v.winBroken.some(Boolean)); }
+  const xRival = (v, c) => v.xOn && !v.xdn && !c.isPlayer && !v.xt && !v.rep && XC.detail !== 'full';
+  const xWants = (v, c) => xRival(v, c) && ((c.dents && c.dents.some(xBig)) || (v.dRe && v.dRe.some(xBig))) && xWhole(v);
+  function xDenser(v) {
+    const c = v.car, K = v.kit, old = v.body.geometry; v.xdn = true; xAhead(xBase(v), Infinity);
+    ownRnd(() => {
+      if (K) { v.body.geometry = kitBodyGeo(K.E, c, false, X_RIV); K.R = v.body.geometry.userData; if (!XT_CARS.has(c.m.id)) xBayGrey(v); kitRange(v); }
+      else { v.src = xDense(v.src, X_RIV); v.body.geometry = v.src.clone();
+        if (!v.shadowOnly) { const m = new THREE.Mesh(v.src.userData.xBase, matHull); m.castShadow = true; m.visible = false; v.body.castShadow = false; v.bodyG.add(m); v.shadowOnly = [m]; } } });
+    old.dispose(); v.xc = null; v.poseC = null; v.xDragI = null; v.glassTris = findGlass(v);
+    if (v.dLog) { v.dRe = v.dLog.concat(v.dRe || []).slice(-40); v.dLog = null; }
+  }
   // the dense copy of a body geometry (a kit body: the outer block split, the lining as it is; one of the 11: all of it is 'outer')
-  function xDensify(base, h) {
+  function* xDensify(base, h) {   // (a yield every few triangles: xAhead)
     const U0 = base.userData || {}, kit = !!U0.kit, PA = base.attributes.position.array, NA = base.attributes.normal.array, CA = base.attributes.color ? base.attributes.color.array : null, IA = base.attributes.aIn ? base.attributes.aIn.array : null;
     const nV = PA.length / 3, outerN = kit ? U0.outerN : nV, nT = (outerN / 3) | 0;
     let y0 = Infinity, y1 = -Infinity, xA = 0; for (let i = 0; i < outerN; i++) { const y = PA[i * 3 + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; xA = Math.max(xA, Math.abs(PA[i * 3])); }
-    const belt = y0 + (y1 - y0) * 0.45, xEnd = xA * 0.62;   // (below the belt only the ends split: the bumpers, the valances can bend with the crush)
+    const belt = y0 + (y1 - y0) * 0.45, xEnd = xA * 0.62;   // (below the belt the ends, the bumpers and valances, finer than the doors, the wings: a door as built is two triangles 0.8 m long, nothing for a knock to bend)
     // how far each edge faces up: the most upward of the triangles that share it (by its two ends' places, so every triangle on it reads
     // the same): the top (roof, bonnet, boot lid) split to h, what faces sideways above the belt (the glass, the pillars) to 1.8 h
-    const key = (i) => Math.round(PA[i * 3] * 1e4) + ',' + Math.round(PA[i * 3 + 1] * 1e4) + ',' + Math.round(PA[i * 3 + 2] * 1e4);
-    const ek = (a, b) => { const ka = key(a), kb = key(b); return ka < kb ? ka + '|' + kb : kb + '|' + ka; }, up = new Map();
-    for (let t = 0; t < nT; t++) { const o = t * 9, ax = PA[o + 3] - PA[o], ay = PA[o + 4] - PA[o + 1], az = PA[o + 5] - PA[o + 2], bx = PA[o + 6] - PA[o], by = PA[o + 7] - PA[o + 1], bz = PA[o + 8] - PA[o + 2];
+    const id = new Int32Array(outerN), ids = new Map(), up = new Map();   // (id: the vertices of one place, to 0.1 mm, one number)
+    for (let i = 0; i < outerN; i++) { const k = ((Math.round(PA[i * 3] * 1e4) + 131072) * 131072 + Math.round(PA[i * 3 + 1] * 1e4) + 65536) * 131072 + Math.round(PA[i * 3 + 2] * 1e4) + 65536; let q = ids.get(k); if (q === undefined) ids.set(k, q = ids.size); id[i] = q; if (i % 600 === 599) yield; }
+    const ek = (a, b) => { const p = id[a], q = id[b]; return p < q ? p * outerN + q : q * outerN + p; };
+    for (let t = 0; t < nT; t++) { if (t % 200 === 199) yield; const o = t * 9, ax = PA[o + 3] - PA[o], ay = PA[o + 4] - PA[o + 1], az = PA[o + 5] - PA[o + 2], bx = PA[o + 6] - PA[o], by = PA[o + 7] - PA[o + 1], bz = PA[o + 8] - PA[o + 2];
       const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, ny1 = ny / (Math.hypot(nx, ny, nz) || 1);
       for (const [a, b] of [[t * 3, t * 3 + 1], [t * 3 + 1, t * 3 + 2], [t * 3 + 2, t * 3]]) { const k = ek(a, b), q = up.get(k); if (q === undefined || ny1 > q) up.set(k, ny1); } }
     const cnt = (a, b) => { const ya = PA[a * 3 + 1], yb = PA[b * 3 + 1], u = up.get(ek(a, b));
-      const hh = (ya + yb) * 0.5 <= belt ? (u > -0.2 && Math.abs(PA[a * 3] + PA[b * 3]) * 0.5 > xEnd ? Math.max(0.3, h * 2.6) : 1e9) : u > 0.45 ? h : u > -0.2 ? h * 1.8 : 1e9;   // (below the belt: only the ends, coarse)
+      const hh = u <= -0.2 ? 1e9 : (ya + yb) * 0.5 > belt ? (u > 0.45 ? h : h * 1.8) : Math.abs(PA[a * 3] + PA[b * 3]) * 0.5 > xEnd ? Math.max(0.2, h * 1.5) : Math.max(0.26, h * 2);   // (below the belt: the ends to 1.5 h, the sides to 2 h; what faces down never)
       return Math.max(1, Math.min(24, Math.ceil(Math.hypot(PA[b * 3] - PA[a * 3], yb - ya, PA[b * 3 + 2] - PA[a * 3 + 2]) / hh - 1e-6))); };
     const oP = [], oN = [], oC = [], oI = [], pre = new Int32Array(nT + 1), vmap = new Int32Array(nV).fill(-1), src = [], bar = [], st = { same: 0, zip: 0, grid: 0, zipIn: 0, gridIn: 0 };
     for (let t = 0; t < nT; t++) {
-      pre[t] = oP.length / 9; const t0 = oP.length / 9;
+      pre[t] = oP.length / 9; const t0 = oP.length / 9; if (t % 60 === 59) yield;
       const A = t * 3, B = A + 1, Cc = A + 2, nAB = cnt(A, B), nBC = cnt(B, Cc), nCA = cnt(Cc, A), N = Math.max(nAB, nBC, nCA);
       const eq = (arr, k) => { for (let q = 0; q < k; q++) if (arr[A * k + q] !== arr[B * k + q] || arr[A * k + q] !== arr[Cc * k + q]) return false; return true; };
       const sameN = eq(NA, 3), sameC = !CA || eq(CA, 3);
@@ -9285,7 +9319,7 @@ const Render = (function () {
       st.gridIn++; st.grid += oP.length / 9 - t0;
     }
     pre[nT] = oP.length / 9;
-    const nO = oP.length / 3, dO = nO - outerN, total = nO + (nV - outerN);
+    yield; const nO = oP.length / 3, dO = nO - outerN, total = nO + (nV - outerN);
     for (let i = outerN; i < nV; i++) vmap[i] = i + dO;
     const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3);
     P.set(oP); Nn.set(oN); P.set(PA.subarray(outerN * 3), nO * 3); Nn.set(NA.subarray(outerN * 3), nO * 3);
@@ -9293,7 +9327,7 @@ const Render = (function () {
     geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
     if (CA) { const C = new Float32Array(total * 3); C.set(oC); C.set(CA.subarray(outerN * 3), nO * 3); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); }
     if (IA) { const I = new Uint8Array(total); I.set(oI); I.set(IA.subarray(outerN), nO); geo.setAttribute('aIn', new THREE.BufferAttribute(I, 1, true)); }
-    // the user data: every vertex range (whole triangles) moved to where its triangles went, the lining's by the outer block's growth
+    yield;   // the user data: every vertex range (whole triangles) moved to where its triangles went, the lining's by the outer block's growth
     const rv = (s) => s >= outerN ? s + dO : pre[(s / 3) | 0] * 3, rr = (q) => q ? [rv(q[0]), rv(q[1])] : q;
     const U = {}; for (const k in U0) if (k[0] !== '_' && k !== 'ao') U[k] = U0[k];
     if (kit) {
@@ -9726,8 +9760,15 @@ const Render = (function () {
       rail: rail.map((q, s) => nr[s] ? +(q / nr[s]).toFixed(4) : 0), pull: pull.map((q, s) => nr[s] ? +(q / nr[s]).toFixed(4) : 0), hash: h.toString(16), dec: rf.dec ? { lo: +rf.dec.lo.toFixed(4), hidden: !!(v.dec && !v.dec.visible) } : null };
   }
   // a cluster's numbers from its blow's place (u, w: the car's half length / half width) and the sum of its blows (A)
+  /* P7 · how deep a blow goes by its speed, as crash tests have it (CRASH3: the car's own change of speed grows evenly with the crush): the
+     change (the closing speed v by the car's share of it q, Core.dentHit) past v0 m/s, which the bumper springs back from, times k metres: a
+     front 0.48 m into a wall at 56 km/h, a tail 0.23 m struck 50 km/h faster by a car alike, a flank 0.3 m at 60 km/h; a pole, a tree half
+     as deep again (the same blow on less metal). Blows on one place add as work, the depth's square: xWork gives that. The damage's own
+     depth (2.1 A) stays its least, and every limit above it as it was */
+  const X_KF = [0.035, 2], X_KR = [0.042, 1.5], X_KS = [0.04, 0.8];
+  const xWork = (h) => { const l = Math.hypot(h.nx, h.nz) || 1, k = Math.abs(h.nx) / l > 0.7 ? (h.nx < 0 ? X_KF : X_KR) : X_KS, d = k[0] * Math.max(0, h.v * (h.q || 1) - k[1]) * (h.w > 0 && h.w < 0.5 ? 1.5 : 1); return d * d; };
   function xParams(xc, K) {
-    const B = xc.B, l = Math.hypot(K.u, K.w) || 1; let A = K.A;
+    const B = xc.B, l = Math.hypot(K.u, K.w) || 1; let A = K.A, D = 0;
     K.dx = -K.u / l; K.dz = -K.w / l; K.P = 0;
     K.px = K.u * (K.u >= 0 ? B.x1 : -B.x0); K.pz = K.w * B.hw; K.py = B.y0 + B.H * 0.42;
     const nl = K.hA > 0 && !xc.tab ? Math.hypot(K.nx, K.nz) : 0;
@@ -9736,9 +9777,11 @@ const Render = (function () {
       K.P = 1; K.fx = K.nx / nl; K.fz = K.nz / nl;
       if (dl > 0.2 && (dx * K.fx + dz * K.fz) / dl > 0.35) { K.dx = dx / dl; K.dz = dz / dl; }
       if (K.wd > 0 && K.wd < 0.5) A *= 1.4;   // (a pole, a tree: the same blow on less metal goes deeper)
+      D = Math.sqrt(K.E || 0);
     }
     const cap = 1 / Math.hypot(K.dx / (K.dx < 0 ? B.capF : B.capR), K.dz / B.capS);
-    K.d = cap * Math.tanh(2.1 * A / cap); K.R = Math.min(2.8, 0.45 + 1.7 * K.d); K.end = Math.abs(K.dx) > 0.6 && (!K.P || K.dx * K.u < 0);
+    K.d = cap * Math.tanh(Math.max(2.1 * A, D) / cap); K.R = Math.min(2.8, 0.45 + 1.7 * K.d); K.end = Math.abs(K.dx) > 0.6 && (!K.P || K.dx * K.u < 0);
+    K.ms = K.P && D > 2.1 * A ? 0.35 + 0.65 * cap * Math.tanh(2.1 * A / cap) / K.d : 1;   // (the paint comes off by the damage, not by the depth the speed gave: xPaint)
     if (K.P) xFace(xc, K);
   }
   /* P7 · the shape of what struck it (Core.dentHit: the blow's way, the struck face's normal, the speed, the width of what struck; null:
@@ -9767,9 +9810,9 @@ const Render = (function () {
   // the folds the press leaves (after xPress): sheet does not shrink, it buckles; shortened by e along the blow, its zigzag of L0 rises by
   // what the length needs. An end: folds across the car, one behind the other; a flank: slanting creases at the press's edges
   function xFold(K, ex, y, ez, r1) {
-    const g = _xg, L0 = 0.45, e = Math.min(0.75, K.end ? K.d * 1.6 / K.fr * Math.pow(_xh, 0.6) * g : 3.6 * K.d / K.fr * g * (1 - g)), w = 1 - e;
-    const p = (K.end ? _xds : ez * K.fx - ex * K.fz + 0.35 * (y - K.py)) / L0 + 0.35 * r1, t = 4 * Math.abs(p - Math.floor(p + 0.5)) - 1;
-    return t * 0.15 * L0 * Math.sqrt(1 - w * w);
+    const g = _xg, L0 = 0.8, e = Math.min(0.75, K.end ? K.d * 1.6 / K.fr * Math.pow(_xh, 0.6) * g : 3.6 * K.d / K.fr * g * (1 - g)), w = 1 - e;
+    const p = (K.end ? _xds : ez * K.fx - ex * K.fz + 0.35 * (y - K.py)) / L0 + 0.15 * r1, t = 4 * Math.abs(p - Math.floor(p + 0.5)) - 1;
+    return t * 0.085 * L0 * Math.sqrt(1 - w * w);
   }
   // one cluster's push of the intact point i (out: dx, dy, dz, its depth there, its crumple); false: out of its reach
   function xPush(K, xc, x, y, z, i, out) {
@@ -9781,7 +9824,7 @@ const Render = (function () {
     const B = xc.B, amt = K.d * f, up = clamp((y - B.y0) / B.H, 0, 1), topW = Core.sstep(B.y0 + B.H * 0.4, B.y0 + B.H * 0.55, y);
     let ox = K.dx * amt, oy = -0.1 * amt * up, oz = K.dz * amt;
     const r1 = i >= 0 ? xc.r1[i] : 0.5, r2 = i >= 0 ? xc.r2[i] : 0.5; let cr = ((r1 - 0.5) * 0.75 + (r2 - 0.5) * 0.35) * (0.04 + 0.22 * amt) * Math.min(1, amt / 0.05);
-    if (K.P && f > 0 && amt > 0.015 && i >= 0) cr = cr * 0.6 + xFold(K, ex, y, ez, r1);   // (P7: folds with edges, not only bumps)
+    if (K.P && f > 0 && amt > 0.015 && i >= 0) cr = cr * 0.25 + xFold(K, ex, y, ez, r1);   // (P7: folds with edges, not only bumps)
     let nx = x / (B.hx * B.hx), nz = z / (B.hw * B.hw); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
     oy += cr * topW; ox += nx * cr * (1 - topW); oz += nz * cr * (1 - topW);
     if (K.end) {   // the crushed end's underside folds up with it, the deeper the crush the more: the chassis rails, the bay's floor and the bumper's lower edge bend upward (no wall down to the road)
@@ -9810,7 +9853,7 @@ const Render = (function () {
     if (i >= 0 && xc.obs) { const rw = xc.rw ? xc.rw[i] : 0, kL = sstep(0.25, 0.5, Math.abs(rw));   // (the roof field's points: only it moves them up and down; at most 3 cm sideways there, a cage under it as much (rw < 0))
       if (rw > 0) oy *= 1 - sstep(0.05, 0.5, rw); else if (oy > 0 && xc.obs[i]) oy = 0;   // (a seat, a driver, a cage never lifted into the roof; with no roof: the driver, a hoop, xStand)
       if (kL > 0) { ox -= kL * (ox - clamp(ox, -0.03, 0.03)); oz -= kL * (oz - clamp(oz, -0.03, 0.03)); } }
-    out[0] = ox; out[1] = oy; out[2] = oz; out[3] = amt; out[4] = Math.abs(cr); return true;
+    out[0] = ox; out[1] = oy; out[2] = oz; out[3] = amt * K.ms; out[4] = Math.abs(cr); return true;
   }
   const _xo0 = [0, 0, 0, 0, 0], _xo1 = [0, 0, 0, 0, 0];
   // a cluster changed (old: its numbers before, null: new): its old push taken back, its new one put on, on every point it reaches
@@ -9838,7 +9881,7 @@ const Render = (function () {
       if (_xT && da > 0 && xc.tw) { const t = xc.tw[i], f = da / (t + da); xc.tc[j] += (_xT.r - xc.tc[j]) * f; xc.tc[j + 1] += (_xT.g - xc.tc[j + 1]) * f; xc.tc[j + 2] += (_xT.b - xc.tc[j + 2]) * f; xc.tw[i] = t + da; }   // (P4: the knock's mark, xSrcCol)
     }
     xTouched(v, xc, geo, tris);
-    xTear(v, xc); xWheels(v, xc);
+    xTear(v, xc); xWheels(v, xc); if (v.kit) xTail(v, xc); else oldNose(v, xc);
   }
   // a blow (the core's dent: lx, lz in the car's frame, its amount): into the nearest cluster within reach, or a cluster of its own
   function xDent(v, d) {
@@ -9851,7 +9894,7 @@ const Render = (function () {
     if (!K) { K = { u, w, A: 0, top }; xc.cl.push(K); } else { const s = K.A + am; K.u = (K.u * K.A + u * am) / s; K.w = (K.w * K.A + w * am) / s; }
     const hi = _xHi; if (hi) {   // (P7: how it was struck, its blows' mean by their size; the width of the hardest)
       const h0 = K.hA || 0, s = h0 + am; K.ux = ((K.ux || 0) * h0 + hi.ux * am) / s; K.uz = ((K.uz || 0) * h0 + hi.uz * am) / s; K.nx = ((K.nx || 0) * h0 + hi.nx * am) / s; K.nz = ((K.nz || 0) * h0 + hi.nz * am) / s;
-      K.hA = s; K.v = Math.max(K.v || 0, hi.v); if (!(am < (K.wA || 0))) { K.wA = am; K.wd = hi.w; }
+      K.hA = s; K.E = (K.E || 0) + xWork(hi); K.v = Math.max(K.v || 0, hi.v); if (!(am < (K.wA || 0))) { K.wA = am; K.wd = hi.w; }
     }
     K.A += am; if (xc.tab && !top) K.rg = Math.max(K.rg || 0, xtPick(v.car.m, d).row.rg || 0);   // (the Kolibri: its bonnet's ridge, the table's)
     xParams(xc, K);
@@ -9900,34 +9943,55 @@ const Render = (function () {
     if (v.lights && v.lights0) for (let k = 0; k < 2; k++) { const L0 = v.lights0[k], Lk = v.lights[k], lx = Q.lx || (Q.lx = [0, 0]); if (!L0 || !Lk) continue; const d = xcAt(Q, B, L0.x, L0.z) - lx[k]; if (d > 0) { Lk.x -= d; lx[k] += d; } }
     xTouched(v, xc, geo, tris); xWheels(v, xc);
   }
-  // an older body without a kit: its panels are boxes laid over the skin (buildParts: the bonnet, the front bumper, the front wings, the
-  // lenses, what is under them), so they go back with the nose the crumple zone shortened, by the zone's own share at each of their
-  // corners (xcAt, as the skin under them: the bonnet shorter and steeper, its rear edge at the windscreen where it was; an offset blow
-  // askew), not left standing out over it. From the panel as built every time (v.oNose: mesh -> its points and normals as built), in its
-  // frame as built where it stands open (oldAjar turns the mesh, not its points: the 18 degrees stay). Nothing random, no draw more
-  // (a rival's: its one mesh built again, remerge). A pit repair walks them back with the bodywork (repNose)
+  // an older body without a kit: its panels are boxes laid over the skin (buildParts: the bonnet, the boot lid, the bumpers, the front wings,
+  // the lenses, what is under them) and its tail lamps a mesh of their own, so they go where the metal under them went, not left standing out
+  // over it: back with the nose the crumple zone shortened, by the zone's own share at each of their corners (xcAt, as the skin under them:
+  // the bonnet shorter and steeper, its rear edge at the windscreen where it was; an offset blow askew), and with the push of the knocks
+  // (xPush without its bumps and folds, held as the skin's). From the panel as built every time (v.oNose: mesh -> its points and normals as
+  // built), in its frame as built where it stands open (oldAjar turns the mesh, not its points: the 18 degrees stay). Nothing random, no draw
+  // more (a rival's: its one mesh built again, remerge). A pit repair walks them back with the bodywork (repNose)
   function oldNose(v, xc) {
-    const Q = xc.cz; if (!Q || v.kit || v.fp || !v.parts) return;
-    const B = xc.B, N = v.oNose || (v.oNose = new Map()), A = v.oAjar; let ch = false;
+    const Q = xc.cz; if (v.kit || v.fp || !v.parts || !(Q || xc.cl.length)) return;
+    const B = xc.B, N = v.oNose || (v.oNose = new Map()), A = v.oAjar, soft = !((v.car.dmg || 0) >= X_SOFT_DMG), e = [0, 0, 0], o = [0, 0, 0, 0, 0]; let ch = false;
+    // how far the metal at (X, Y, Z: as built, the car's frame) went, into e; d: how far the shortened nose went back there (the end's own push counted in it: xCrush)
+    const at = (X, Y, Z, d) => {
+      e[0] = e[1] = e[2] = 0; let lm = X_SOFT;
+      for (const K of xc.cl) if (xPush(K, xc, X, Y, Z, -1, o)) { e[0] += o[0]; e[1] += o[1]; e[2] += o[2]; if (K.lim > lm) lm = K.lim; }
+      const l = Math.hypot(e[0], e[1], e[2]); if (soft && l > lm) { const f = lm / l; e[0] *= f; e[1] *= f; e[2] *= f; }
+      if (d > 0 && -d < e[0]) e[0] = -d; return l > 0.004 || d > 1e-4;
+    };
     const one = (m, s, hinge) => {
       if (!m || !m.isMesh || m.rotation.x || m.rotation.y) return;
       const p = m.parent && m.parent !== v.det && m.parent !== v.bodyG ? m.parent : null; if (p && (p.rotation.x || p.rotation.y)) return;
       const mx = s ? s[0] : m.position.x, my = s ? s[1] : m.position.y, pr = p ? p.rotation.z : 0, cp = Math.cos(pr), sp = Math.sin(pr);
-      const ox = (p ? p.position.x : 0) + mx * cp - my * sp, oz = (p ? p.position.z : 0) + m.position.z, r = pr + (s ? s[2] : m.rotation.z), cr = Math.cos(r), sr = Math.sin(r);
-      const g = m.geometry, pa = g.attributes.position, a = pa.array; let S = N.get(m); const R0 = S ? S.p : a;
-      if (!S) { let far = !!(hinge && hinge.p); for (let j = 0; j < R0.length && !far; j += 3) far = xcAt(Q, B, ox + R0[j] * cr - R0[j + 1] * sr, oz + R0[j + 2]) > 1e-4; if (!far) return;   // (behind the firewall: as it is)
-        if (!g.boundingBox) g.computeBoundingBox();   // (as built: oldAjar's hinge edge)
-        S = { p: a.slice(), n: g.attributes.normal ? g.attributes.normal.array.slice() : null, D: null, R: null, x0: 0, x1: 0 }; N.set(m, S);
-        if (hinge && hinge.p) { S.x0 = hinge.x0; S.x1 = hinge.x1; }   // (what is under the bonnet: by the bonnet's own length, shorter with it and under it still; by its own the engine would be pressed flat)
-        else if (hinge) { let lo = Infinity, hi = -Infinity; for (let j = 0; j < a.length; j += 3) { const X = ox + a[j] * cr - a[j + 1] * sr; if (X < lo) lo = X; if (X > hi) hi = X; } S.x0 = lo; S.x1 = hi; } }
+      const ox = (p ? p.position.x : 0) + mx * cp - my * sp, oy = (p ? p.position.y : 0) + mx * sp + my * cp, oz = (p ? p.position.z : 0) + m.position.z, r = pr + (s ? s[2] : m.rotation.z), cr = Math.cos(r), sr = Math.sin(r);
+      let g = m.geometry, S = N.get(m); const H = hinge && hinge.p ? hinge : null;
+      if (!S) {
+        if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; let far = !!H;   // (as built: oldAjar's hinge edge)
+        for (let i = 0; i < 42 && !far; i++) { const lx = b.min.x + (b.max.x - b.min.x) * (i % 3) / 2, ly = (i / 3 | 0) % 2 ? b.max.y : b.min.y, X = ox + lx * cr - ly * sr, Z = oz + b.min.z + (b.max.z - b.min.z) * (i / 6 | 0) / 6; far = at(X, oy + lx * sr + ly * cr, Z, Q ? xcAt(Q, B, X, Z) : 0); }
+        if (!far) return;   // (out of the knocks' reach, behind the firewall: as it is)
+        const P = g.type === 'BoxGeometry' && !g.attributes.color ? g.parameters : null;   // (a plain box has corners only: a wide one gets points between them, to bend)
+        if (P && P.depth > 0.5 && !(P.depthSegments > 1)) { const g1 = ownRnd(() => new THREE.BoxGeometry(P.width, P.height, P.depth, P.width > 0.4 ? 4 : 1, 1, 6)); g1.computeBoundingBox(); m.geometry = g1; g.dispose(); g = g1; }
+        else if (m === v.tail) g = m.geometry = ownRnd(() => g.clone());   // (the model's shared tail lamps: this car's own copy)
+        const a0 = g.attributes.position.array; S = { p: a0.slice(), n: g.attributes.normal ? g.attributes.normal.array.slice() : null, D: null, R: null, x0: 0, x1: 0 }; N.set(m, S);
+        if (hinge && !H) { let lo = Infinity, hi = -Infinity; for (let j = 0; j < a0.length; j += 3) { const X = ox + a0[j] * cr - a0[j + 1] * sr; if (X < lo) lo = X; if (X > hi) hi = X; } S.x0 = lo; S.x1 = hi; }
+      }
+      if (H) { S.x0 = H.x0; S.x1 = H.x1; }   // (what is under the bonnet: by the bonnet's own length, shorter with it and under it still; by its own the engine would be pressed flat)
       // (the bonnet and what is under it: its front edge back with the nose, its rear edge at the windscreen where it was, even where
       // the firewall is behind it; evenly shorter between)
-      for (let j = 0; j < a.length; j += 3) { const lx = S.p[j], ly = S.p[j + 1], X = ox + lx * cr - ly * sr, Z = oz + S.p[j + 2], d = hinge ? xcAt(Q, B, S.x1, Z) * (X - S.x0) / Math.max(S.x1 - S.x0, 1e-3) : xcAt(Q, B, X, Z); a[j] = lx - d * cr; a[j + 1] = ly + d * sr; }
+      const pa = g.attributes.position, a = pa.array;
+      for (let j = 0; j < a.length; j += 3) {
+        const lx = S.p[j], ly = S.p[j + 1], lz = S.p[j + 2], X = ox + lx * cr - ly * sr, Z = oz + lz;
+        at(X, oy + lx * sr + ly * cr, Z, !Q ? 0 : hinge ? xcAt(Q, B, S.x1, Z) * (X - S.x0) / Math.max(S.x1 - S.x0, 1e-3) : xcAt(Q, B, X, Z));
+        a[j] = lx + e[0] * cr + e[1] * sr; a[j + 1] = ly - e[0] * sr + e[1] * cr; a[j + 2] = lz + e[2];
+      }
       pa.needsUpdate = true; if (S.n) g.computeVertexNormals(); g.computeBoundingSphere(); ch = true;
     };
     for (const n in v.parts) one(v.parts[n], A && (n === 'hood' || n === 'trunk') && A[n] && A[n].length === 3 && typeof A[n][0] === 'number' ? A[n] : null, n === 'hood');
-    for (const n in v.under) v.under[n].traverse(o => one(o, null, n === 'hood' && (N.get(v.parts.hood) || true)));
+    for (const n in v.under) v.under[n].traverse(u => one(u, null, n === 'hood' && (N.get(v.parts.hood) || true)));
     if (v.lens) for (let k = 0; k < 2; k++) one(v.lens[k], null);
+    one(v.tail, null);
+    if (v.lights && v.lights0) for (const k of [2, 3]) { const L0 = v.lights0[k], L = v.lights[k]; if (L0 && L) { at(L0.x, L0.y, L0.z, 0); L.set(L0.x + e[0], L0.y + e[1], L0.z + e[2]); } }   // (the tail lamps' glow points with them)
     if (ch) v.detDirty = true;
   }
   // a pit repair: those panels back to as built with the bodywork (k: 0 as they came in, 1 as built)
@@ -10163,6 +10227,41 @@ const Render = (function () {
     for (let i = 0, n = 6 + 10 * k; i < n; i++) { const a = rRnd() * Math.PI * 2, sp = (1.2 + rRnd() * 3) * k, sh = (wetL ? 0.68 : 0.92) + rRnd() * 0.12;
       particles.emit(hx + Math.cos(a) * 0.5, hy + 0.2 + rRnd() * 0.4, hz + Math.sin(a) * 0.5, Math.cos(a) * sp + c.vx * 0.3, 0.5 + rRnd() * 1.4 * k, Math.sin(a) * sp + c.vz * 0.3, 1.2 + rRnd() * 0.9, 1, (3.2 + rRnd() * 2.6) * (0.7 + 0.4 * k), dc[0] * sh, dc[1] * sh, dc[2] * sh, wetL ? 0.3 : 0.5, -0.06, 2, hy - 2); }
     if (k > 0.5) for (let i = 0, n = 8 * k; i < n; i++) particles.emit(hx, hy + 0.2, hz, (rRnd() - 0.5) * 6 * k + c.vx * 0.4, 1.5 + rRnd() * 3 * k, (rRnd() - 0.5) * 6 * k + c.vz * 0.4, 0.7 + rRnd() * 0.5, 0.3, 0.24, 0.32, 0.26, 0.19, 0.95, 14, 0.4, hy - 6);   // (stones, down the slope)
+  }
+  // a kit car's tail lamps, a mesh of their own over the tail, go in with the metal round them: each lamp point by the four nearest points of the
+  // outer shell (of the part it sits on: kitTailHost), its glow point with them; always from as built, so nothing adds up. Not a lamp that is
+  // out, nor one on a part gone or standing open (kitAjar turned it). A pit repair walks them back (repBody)
+  function xTail(v, xc) {
+    const K = v.kit; if (!K || !v.tail || xc.tab) return;
+    const t = v.tail.geometry, TR = t.userData.tail, E0 = K.E.tail.attributes.position; if (!TR || E0.count !== t.attributes.position.count) return;
+    const TH = kitTailHost(K.E), Rg = v.body.geometry.userData.ranges || {}, R = xc.rest, a = v.body.geometry.attributes.position.array, e = E0.array, ta = t.attributes.position.array, T = xc.tl || (xc.tl = {}); let ch = false;
+    for (const [s, k] of [['L', 2], ['R', 3]]) {
+      const r = TR[s], h = TH[s]; if (!r || r[1] <= r[0] || K.tailOut[s] || K.dead[h] || K.ajar[h]) continue;
+      let W = T[s];
+      if (!W) {   // (once a body: each lamp point's four points of the metal and their shares)
+        W = T[s] = { of: [], u: [] };
+        const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = r[0] * 3; i < r[1] * 3; i++) { const q = i % 3; if (e[i] < lo[q]) lo[q] = e[i]; if (e[i] > hi[q]) hi[q] = e[i]; }
+        const [i0, i1] = h !== 'body' && Rg[h] ? Rg[h].o : [0, xc.on], own = new Uint8Array(xc.on); if (h === 'body') for (const n in Rg) if (n !== 'body') own.fill(1, Rg[n].o[0], Rg[n].o[1]);
+        const C = [], seen = new Set(), key = (p, j) => Math.round(p[j] * 500) + ',' + Math.round(p[j + 1] * 500) + ',' + Math.round(p[j + 2] * 500);
+        for (let i = i0; i < Math.min(i1, xc.on); i++) {
+          const j = i * 3; if (own[i] || (K.deadV && K.deadV[i]) || R[j] < lo[0] - 0.3 || R[j] > hi[0] + 0.3 || R[j + 1] < lo[1] - 0.3 || R[j + 1] > hi[1] + 0.3 || R[j + 2] < lo[2] - 0.3 || R[j + 2] > hi[2] + 0.3) continue;
+          const q = key(R, j); if (!seen.has(q)) { seen.add(q); C.push(i); }
+        }
+        const M = new Map(); for (let i = r[0]; i < r[1]; i++) {
+          const j = i * 3, q = key(e, j); let P = M.get(q);
+          if (!P) {
+            const D = C.map(c => [(R[c * 3] - e[j]) ** 2 + (R[c * 3 + 1] - e[j + 1]) ** 2 + (R[c * 3 + 2] - e[j + 2]) ** 2, c]).sort((x, y) => x[0] - y[0]).slice(0, 4);
+            let sw = 0; for (const d of D) sw += d[0] = 1 / (d[0] + 1e-4); P = { q: D.map(d => [d[1] * 3, d[0] / sw]), d: [0, 0, 0] }; M.set(q, P); W.u.push(P);
+          }
+          W.of.push(P);
+        }
+      }
+      for (const P of W.u) { const d = P.d; d[0] = d[1] = d[2] = 0; for (const [j, w] of P.q) { d[0] += (a[j] - R[j]) * w; d[1] += (a[j + 1] - R[j + 1]) * w; d[2] += (a[j + 2] - R[j + 2]) * w; } }
+      const n = W.of.length; let mx = 0, my = 0, mz = 0;
+      for (let c = 0; c < n; c++) { const j = (r[0] + c) * 3, d = W.of[c].d; ta[j] = e[j] + d[0]; ta[j + 1] = e[j + 1] + d[1]; ta[j + 2] = e[j + 2] + d[2]; mx += d[0] / n; my += d[1] / n; mz += d[2] / n; }
+      const L0 = v.lights0 && v.lights0[k], L = v.lights && v.lights[k]; if (L0 && L) L.set(L0.x + mx, L0.y + my, L0.z + mz); ch = true;
+    }
+    if (ch) t.attributes.position.needsUpdate = true;
   }
   // the wheels go back (and toe out a little) with the metal crushed over them
   function xWheels(v, xc) {
