@@ -559,7 +559,7 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 // holding the output pipe or the processors (a test killed alone left Chromium running, the next tests slower)
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
 // golden.test.js drives its scenarios on every processor; beside a browser test (software WebGL, the page's one thread) it leaves two of them
-// free (25. 12. 2026, docs/nestabilni-testi.md 25: the first track of a page not built in 190 s beside it, 4 times in 30 rounds, never without it)
+// free (25. 12. 2026, docs/nestabilni-testi.md 25: the first track of a page not built in 190 s; every such failure found was in a share with it)
 const ENV = (f) => f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
   ? { ...process.env, GOLDEN_JOBS: String(Math.max(1, require('os').cpus().length - 2)) } : process.env;
 function run(i) {
