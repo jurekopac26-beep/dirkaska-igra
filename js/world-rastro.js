@@ -238,7 +238,7 @@
     const cTex = (() => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), R = rng(2898);
       for (let o = 0; o < im.data.length; o += 4) { const v = 236 + Math.floor(R() * 19); im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; }
       x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; out.ownTex.push(t); return t; })();
-    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898;
+    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; cMat.userData.wear = cMat.userData.beton = true;   // (wear: the rain darkens it and lies on it as on the asphalt; beton: js/render-cesta.js)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };

@@ -1,5 +1,6 @@
 /* =========================================================================
-   RENDER — the road's surface up close: the grain of the asphalt and the concrete, and the film of water on it in the rain
+   RENDER — the road's surface up close: the grain of the asphalt, the concrete, the gravel and the paving, the tyre marks broken on it, and
+   the film of water on it in the rain
    (docs/realizem/cesta-povrsina.md; paket E, 25. 12. 2026).
    A layer in the shader of the materials the road already has, in the world's own coordinates: no new meshes, no draw calls, no vertices.
    The same field runs over the road, its wear decals, the pit lane, the run-offs and the drying line, so no seam shows between them.
@@ -8,9 +9,12 @@
      wet: the sky in the water by Fresnel's law (little of it looking down at the car, much of it far ahead), broken on the rough film
           between the stones, whole where the water stands: in the hollows and, where the road's own shader knows them (js/world-cesta.js),
           in the wheel tracks; the drops' rings in it while it rains
+     gravel, setts, paving, concrete: the same field with their own strengths; on a slope steeper than about 45 degrees it fades out (the
+          gravel's picture also lies on banks and faces of rock, and the field is laid from above)
+     tyre marks: the rubber stays on the tops of the stones and goes first where the road is worn; an open road keeps little of it
    The colours are the screen's (no tone mapping in the race), so the reflection is added on their squares: near the light's own sum.
    Frozen tracks (test: true, pending: true, and MIRUJE) keep their look, bit for bit.
-   Render.ext.cesta: { look(m, def, dry, open) (js/render.js asphaltLook), step(…) (asStep), U, K }
+   Render.ext.cesta: { look(m, def, dry, open, asf) (js/render.js asphaltLook), world(w, tex, def, open) (asphaltWorld), step(…) (asStep), U, K }
    ========================================================================= */
 (function () {
   'use strict';
@@ -22,7 +26,10 @@
   // the stones), film (the sky on the rough wet surface), pool (the standing water)
   const K = {
     cesta: { tone: [1.16, 1.14, 1.07], grain: 0.52, blot: 0.34, sun: 0.5, film: 0.8, pool: 1 },       // (an open road: aged)
-    dirka: { tone: [1.08, 1.06, 1.02], grain: 0.45, blot: 0.24, sun: 0.4, film: 0.8, pool: 0.8 }      // (a circuit: a finer, darker mix; its own puddles, js/render.js puddles)
+    dirka: { tone: [1.08, 1.06, 1.02], grain: 0.45, blot: 0.24, sun: 0.4, film: 0.8, pool: 0.8 },     // (a circuit: a finer, darker mix; its own puddles, js/render.js puddles)
+    beton: { tone: [1, 1, 1], grain: 0.26, blot: 0.12, sun: 0.25, film: 0.5, pool: 0.8 },              // (concrete)
+    tlak: { tone: [1, 1, 1], grain: 0.2, blot: 0.16, sun: 0.2, film: 0.6, pool: 0.7 },                 // (setts and paving: their own picture carries the joints)
+    prod: { tone: [0.94, 1, 1.08], grain: 0.45, blot: 0.12, sun: 0.5, film: 0.3, pool: 1 }            // (gravel: the shared picture's mean is 0.60, 0.50, 0.39, a strong orange; crushed stone is greyer)
   };
 
   /* ---------------- the detail picture: 256 px over D1 m (2 cm a pixel), seamless; R the stones' tone, G and B the slope of the surface
@@ -84,7 +91,10 @@
     'float cqRing( vec2 q, float t ) { vec2 c = floor( q ), f = fract( q ) - 0.5 - ( vec2( cqHash( c ), cqHash( c + 7.3 ) ) - 0.5 ) * 0.3; float h = cqHash( c + 3.1 ), s = t * ( 0.9 + 0.6 * h ) + h, ph = fract( s );\n' +
     '  return smoothstep( 0.07, 0.0, abs( length( f ) - ph * 0.42 ) ) * ( 1.0 - ph ) * step( 0.35, cqHash( c + floor( s ) * 1.7 ) ); }';
   // dry: before the light. wt (the wheel tracks' own polish) comes from the road's shader where it has one
-  const DRY = (wt) => 'vec4 cqA = texture2D( uCqD, vAsW.xz * ' + (1 / D1).toFixed(5) + ' ), cqB = texture2D( uCqD, mat2( 0.829, -0.559, 0.559, 0.829 ) * vAsW.xz * ' + (1 / D2).toFixed(5) + ' );\n' +
+  const FIELD = 'vec4 cqA = texture2D( uCqD, vAsW.xz * ' + (1 / D1).toFixed(5) + ' ), cqB = texture2D( uCqD, mat2( 0.829, -0.559, 0.559, 0.829 ) * vAsW.xz * ' + (1 / D2).toFixed(5) + ' );\n';
+  // (a steep face: no field, no standing water; cqF0: 1 on the flat)
+  const RAVNO = 'float cqF0 = smoothstep( 0.35, 0.7, abs( vCqN.y ) / max( length( vCqN ), 0.001 ) ); cqA = mix( vec4( 0.5 ), cqA, cqF0 ); cqB = mix( vec4( 0.5 ), cqB, cqF0 );\n';
+  const DRY = (wt, svoj) => FIELD + (svoj ? RAVNO : '') +
     'float cqW = ' + wt + ';\n' +
     'diffuseColor.rgb *= uCqT.rgb * max( 0.2, 1.0 + uCqK.x * ( 1.0 - 0.4 * cqW ) * ( ( cqA.r - 0.5 ) + 0.55 * ( cqB.r - 0.5 ) ) + uCqK.y * ( 0.45 * ( cqA.a - 0.5 ) + ( cqB.a - 0.5 ) ) );\n';
   const SUN = 'max( 0.0, 1.0 + uCqK.z * dot( cqA.gb - 0.5, uCqS.xz ) / max( uCqS.y, 0.25 ) )';
@@ -104,31 +114,72 @@
     '}\n';
 
   for (const n in K) { const k = K[n]; k.uK = { value: new THREE.Vector4(k.grain, k.blot, k.sun, k.film) }; k.uT = { value: new THREE.Vector4(k.tone[0], k.tone[1], k.tone[2], k.pool) }; }
-  // the layer on the shader sh, after js/render.js asphaltLook (it hands over the world's position vAsW)
-  function patch(sh, k, dry) {
+  // the layer on the shader sh, after js/render.js asphaltLook (it hands over the world's position vAsW) or, svoj, after kraj() below
+  function patch(sh, k, dry, svoj) {
     sh.uniforms.uCqD = { value: detail() }; sh.uniforms.uCqK = k.uK; sh.uniforms.uCqT = k.uT;
     sh.uniforms.uCqP = dry ? { value: new THREE.Vector4(0, 0, 0, 0) } : U.P; sh.uniforms.uCqH = U.H; sh.uniforms.uCqZ = U.Z; sh.uniforms.uCqS = U.S; sh.uniforms.uCqW = U.W;
     let v = sh.vertexShader, f = sh.fragmentShader;
     const E = f.indexOf('float ceKol') >= 0;   // (E: js/world-cesta.js's road, its wheel tracks)
     v = v.replace('#include <common>', '#include <common>\nvarying vec3 vCqN;').replace('#include <beginnormal_vertex>', VS);
     f = f.replace('#include <common>', '#include <common>\n' + PARS)
-      .replace('#include <alphamap_fragment>', DRY(E ? 'ceKol' : '0.0') + '#include <alphamap_fragment>')
+      .replace('#include <alphamap_fragment>', DRY(E ? 'ceKol' : '0.0', svoj) + '#include <alphamap_fragment>')
       .replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm * ' + SUN + ';')
-      .replace('vec3 asV = normalize( cameraPosition - vAsW );', 'vec3 asV = normalize( cqEye() - vAsW );')
-      .replace('#include <envmap_fragment>', WET(E ? '0.1 * cqW' : '0.0') + '#include <envmap_fragment>');
+      .replace('vec3 asV = normalize( cameraPosition - vAsW );', 'vec3 asV = normalize( cqEye() - vAsW );');
+    if (!dry) f = f.replace('#include <envmap_fragment>', WET(svoj ? '0.4 * ( cqF0 - 1.0 )' : E ? '0.16 * cqW' : '0.0') + '#include <envmap_fragment>');
+    // (a Lambert material's light is one a vertex: the slope of the stones as a factor on the sun; a Phong one's is a pixel's: on its normal)
+    if (svoj) f = f.replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * ' + SUN + ';')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + mat3( viewMatrix ) * vec3( cqA.g - 0.5, 0.0, cqA.b - 0.5 ) * uCqK.z );');
     sh.vertexShader = v; sh.fragmentShader = f;
   }
 
-  // js/render.js asphaltLook: the layer of an asphalt material (dry: the drying line, never wet), or null: as it was
-  function look(m, def, dry, open) {
+  function kraj(sh) {   // the place in the world, for the materials js/render.js asphaltLook leaves alone
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAsW;').replace('#include <project_vertex>', '#include <project_vertex>\nvAsW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAsW;');
+  }
+  function veriga(m, key, fn) {   // after the material's own shader changes, once
+    if (m.userData.asLook || m.userData.cqLook) return; m.userData.cqLook = true;
+    const prev = m.onBeforeCompile, k = key + '|' + m.customProgramCacheKey();
+    m.onBeforeCompile = function (sh, r) { prev.call(m, sh, r); kraj(sh); fn(sh); };
+    m.customProgramCacheKey = () => k; m.needsUpdate = true;
+  }
+  const sloj = (m, k) => { const d = !!m.userData.dez; veriga(m, d ? 'cqsd' : 'cqs', (sh) => patch(sh, k, d, true)); };   // (gravel, paving; dez: as look() below)
+  // the tyre marks (js/world.js tyreMarks): broken by the stones and by the wear; on an open road half as strong and gone in long stretches
+  function marks(m, open) {
+    const g = open ? 0.5 : 0.85, c = open ? 0.8 : 0.35;
+    veriga(m, 'cqm' + (open ? 'c' : 'd'), (sh) => {
+      sh.uniforms.uCqD = { value: detail() }; sh.uniforms.uCqP = U.P;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCqD; uniform vec4 uCqP;').replace('#include <alphamap_fragment>', FIELD +
+        'diffuseColor.a *= ' + g.toFixed(2) + ' * clamp( 0.75 + 2.2 * ( cqA.r - 0.5 ), 0.0, 1.3 ) * mix( 1.0, smoothstep( 0.36, 0.62, cqB.a ), ' + c.toFixed(2) + ' ) * ( 1.0 - 0.6 * uCqP.x );\n#include <alphamap_fragment>');
+    });
+  }
+  // js/render.js asphaltWorld, after its own round: what else the wheels run on or beside
+  function world(w, tex, def, open) {
+    if (staro(def) || !w || !w.root) return;
+    const seen = new Set();
+    w.root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || !o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (seen.has(m)) continue; seen.add(m);
+        if (o.name === 'tyremarks') { marks(m, open); continue; }
+        if (!m.map || !(m.isMeshPhongMaterial || m.isMeshLambertMaterial)) continue;
+        if (m.map === tex.makadam || (m.isMeshPhongMaterial && (m.userData.wear || (def.roadSurface === 'makadam' && m === w.asphaltMat)))) sloj(m, K.prod);
+        else if (m.map === tex.paving) sloj(m, K.tlak);
+      }
+    });
+  }
+
+  // js/render.js asphaltLook: the layer of a road's material (dry: the drying line, never wet), or null: as it was. asf: the shared asphalt
+  // picture; a road with a picture of its own (setts, cobbles, concrete) keeps its colour. Where js/world-dez.js has already laid its film of water
+  // on the material (userData.dez: the tracks of its LOOK, the user's choice B of 5. 12., docs/mokra-cesta.md) this layer adds only the dry grain
+  function look(m, def, dry, open, asf) {
     if (staro(def)) return null;
-    const k = open ? K.cesta : K.dirka;
-    return { key: 'cq' + (dry ? 'd' : '') + '|', patch: (sh) => patch(sh, k, dry) };
+    const svoja = m.map && asf && m.map !== asf && m.map.image !== asf.image, k = m.userData.beton ? K.beton : svoja ? K.tlak : open ? K.cesta : K.dirka, d = dry || !!m.userData.dez;
+    return { key: 'cq' + (d ? 'd' : '') + '|', patch: (sh) => patch(sh, k, d) };
   }
   // every frame: the water on the road (w), the rain (r), the clock, the sky low (fog) and high (top), the sun's direction
   function step(w, r, t, fog, dim, top, sun) {
     U.P.value.set(w, r, t % 600, 0);
     U.H.value.copy(fog).multiplyScalar(dim); top(U.Z.value); U.S.value.copy(sun);
   }
-  Render.ext.cesta = { look, step, U, K, detail };
+  Render.ext.cesta = { look, world, step, U, K, detail };
 })();

@@ -4681,7 +4681,7 @@ const Render = (function () {
     if (!m || m.userData.asLook || !m.isMeshLambertMaterial) return;
     m.userData.asLook = true;
     m.defines = Object.assign(m.defines || {}, { FAR_FULL: '' });   // (the far beam on the road whole: farBeam's soft limit is for walls, fences and boards)
-    const X = EXT.cesta ? EXT.cesta.look(m, curTrack && curTrack.def, dry, !!curTrack && curTrack.open) : null;   // (the grain and the film of water: js/render-cesta.js)
+    const X = EXT.cesta ? EXT.cesta.look(m, curTrack && curTrack.def, dry, !!curTrack && curTrack.open, tex.asphalt) : null;   // (the grain and the film of water: js/render-cesta.js)
     const prev = m.onBeforeCompile, key = 'asph|' + (X ? X.key : '') + m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
@@ -4699,6 +4699,7 @@ const Render = (function () {
   function asphaltWorld() {
     if (!world || !world.root) return;
     world.root.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.map === tex.asphalt || m.userData.wear) asphaltLook(m); });
+    if (EXT.cesta) EXT.cesta.world(world, tex, curTrack && curTrack.def, !!curTrack && curTrack.open);   // (the gravel, the paving, the tyre marks)
   }
   function asStep() {   // (every frame: the sun, the time of day, the rain)
     const r = Math.max(0, wet), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)

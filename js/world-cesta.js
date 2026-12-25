@@ -140,7 +140,7 @@
      edge is nibbled only where the builder laid a gravel shoulder and only outside the edge line (rob: at most the room there is), never
      deeper: its lines stay whole and its meshes the builder's own. null in PROGE: a track that keeps its builder's road. The frozen
      tracks stay as they were: `test` and `pending`, and MIRUJE (their files carry no flag) ---- */
-  const MIRUJE = { london: 1, koli: 1 }, NEVT = [0.58, 0.55, 0.48], GRUSC = [0.6, 0.56, 0.48];   // (NEVT dry dust with no soil's colour, GRUSC the shared gravel texture's mean)
+  const MIRUJE = { london: 1, koli: 1 }, NEVT = [0.58, 0.55, 0.48], GRUSC = [0.56, 0.5, 0.42];   // (NEVT dry dust with no soil's colour; GRUSC the shared gravel picture's mean, 0.60, 0.50, 0.39, by its tone in js/render-cesta.js)
   const staro = (def) => !!(def.test || def.pending || MIRUJE[def.id]);
   const nastavitve = (def, open) => (def.id in PROGE ? PROGE[def.id] : staro(def) || def.roadSurface === 'makadam' ? null
     : open ? P(CESTA, { samo: 1, prah: NEVT, kOlje: 0.12, kKol: 0.1, rob: 0.2, robV: 0, kRobV: 0 }) : P(DIRKA, { samo: 1, prah: [0.56, 0.54, 0.47], kPrah: 0.42 }));
