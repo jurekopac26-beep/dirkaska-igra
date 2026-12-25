@@ -477,12 +477,13 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const c = await ev(page, 'const v = ' + VID + '; return { vt: v ? v.currentTime : -1, run: Menu.debug().run };');
     T.check(`map -> flyover: the flyover goes on from the map's moment (${c0.t.toFixed(1)} s), not from its start (the video at ${c.vt.toFixed(1)} s)`, c.vt >= c0.t - 0.05 && c.vt < c0.t + 8 && Math.abs(c.vt - c.run.t) < 0.5, JSON.stringify({ c0, c }));
     // the screen drawn again round the stage (the weather chosen, a sheet opened and closed): the same video plays on, from where it was
-    await ev(page, VID + '.__same = 1;');
-    const d0 = await ev(page, 'return ' + VID + '.currentTime;');
+    // (it plays in a loop, 18.8 s: on a loaded computer these steps can take it over its end; every fall of its time is written down with where
+    // it fell from, and only one from the end is the loop's own, one from anywhere else is a start again)
+    const d0 = await ev(page, 'const v = ' + VID + '; v.__same = 1; v.__falls = []; let t = v.currentTime; v.addEventListener("timeupdate", () => { if (v.currentTime < t - 0.05) v.__falls.push(+t.toFixed(2)); t = v.currentTime; }); return t;');
     await click(page, 'weather:rain'); await page.waitForTimeout(500); await click(page, 'weather:dry'); await page.waitForTimeout(500);
     await click(page, 'more-options'); await page.waitForTimeout(500); await done(page); await page.waitForTimeout(800);
-    const d = await ev(page, 'const v = ' + VID + '; return { same: !!v.__same, vt: v.currentTime, paused: v.paused, videos: root.querySelectorAll("video").length };');
-    T.check('the weather chosen, a sheet opened and closed: the same flyover plays on (not started again)', d.same && !d.paused && d.vt > d0 && d.videos === 1, JSON.stringify({ d0, d }));
+    const d = await ev(page, 'const v = ' + VID + '; return { same: !!v.__same, vt: v.currentTime, paused: v.paused, falls: v.__falls || [], dur: v.duration, videos: root.querySelectorAll("video").length };');
+    T.check('the weather chosen, a sheet opened and closed: the same flyover plays on (not started again)', d.same && !d.paused && (d.vt > d0 || d.falls.length > 0) && d.falls.every(t => t > d.dur - 2) && d.videos === 1, JSON.stringify({ d0, d }));
     // another track: a run of its own, from its start
     await click(page, 'track:1'); await page.waitForTimeout(400);
     const e = await page.evaluate(() => Menu.debug().run);
