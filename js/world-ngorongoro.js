@@ -25,7 +25,7 @@
      The one-way cobbled road down the western wall of the Ngorongoro crater (Tanzania), from the rim at Windy Gap past the ranger post and
      its barrier, round the one hairpin and down the open grassy wall to the crater's floor, on a clear afternoon of the dry season. A look of
      its own: the ground's colours (ngCol: the walls' tawny grass, straw where it is dry and fresher in the hollows, the red-brown volcanic
-     soil, the darker shrubs, the rim's forest, the streams' green strips, the steep faces' grey-brown rock, the floor's paler short grass),
+     soil, the darker shrubs, the rim's forest, the stream's dry bed, the steep faces' grey-brown rock, the floor's paler short grass),
      the road of rough grey-brown setts with the red dust in the joints (ngSettTex), the murram of the rim road before the start, the plants
      (ngTreeGeo: the rim's round dark trees, umbrella acacias, candelabra euphorbias, shrubs, tufts of grass), the ranger post (def.gates,
      def.bld), the lay-by at Windy Gap with the safari vehicles (generic, no names on them), the side roads that meet the road by the start
@@ -50,6 +50,10 @@
       const t = clamp(((x - ax) * ux + (z - az) * uz) / ll, 0, 1), dx = x - ax - ux * t, dz = z - az - uz * t, d = dx * dx + dz * dz; if (d < best) best = d; }
     return Math.sqrt(best);
   }
+  // the murram of the rim road and the side roads (OpenStreetMap: surface=compacted), the lay-by, the paths and the verges' dust: three cloudless dry
+  // season Sentinel-2 scenes (13. 8. 2024, 30. 8. and 7. 9. 2025) along those lines, on the screen's scale: G/R 0.86-0.88, B/R 0.74-0.79,
+  // the same as the land beside them within 0.04 (here 0.855 and 0.71, a touch warmer: the game's ground beside them is, too)
+  const MUR = [0.585, 0.5, 0.415];
   function ngCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): see above
     const P = API.VR, A = h + P.D.base, f = P.n4(x, z), q = P.c2(x, z), m = P.c1(x, z), s5 = P.c5(x * 1.3, z * 1.3);
     let R = 0.56, G = 0.49, B = 0.4;   // (the dry season's grass over the soil: the Sentinel-2 ratios of js/world-realizem5.js, so the verges and the terrain meet in one colour)
@@ -61,22 +65,22 @@
     // under the bush no bare grey: last season's tall grass gone straw and olive, the red-brown volcanic soil open between the tufts and wherever the
     // face is steep, a thin green undergrowth in the patches where the bush is thick (two scales, so it is not one tone from foot to rim);
     // the straw and the undergrowth in the ratios of the dry season's Sentinel-2 scenes on the screen's scale (js/world-realizem5.js: G/R 0.87 and 0.92,
-    // B/R 0.78 and 0.82), the soil in the murram's (0.77)
+    // B/R 0.78 and 0.82), the soil in red dust (0.79)
     const sh = vrLCf(x, z, 2) * 0.85;
     if (sh > 0) { const u = P.c5(x * 0.55, z * 0.55), so = clamp(sstep(0.48, 0.72, s5 * 0.55 + u * 0.45) * 0.8 + sstep(0.86, 0.6, ny) * 0.3, 0, 0.9), gn = sstep(0.5, 0.75, P.c5(x * 0.9, z * 0.9)) * 0.55;
       R = lerp(R, lerp(lerp(0.58, 0.45, gn), 0.5, so), sh); G = lerp(G, lerp(lerp(0.505, 0.425, gn), 0.395, so), sh); B = lerp(B, lerp(lerp(0.435, 0.355, gn), 0.315, so), sh); }
     const tr = vrLCf(x, z, 1) * 0.8; R = lerp(R, 0.22, tr); G = lerp(G, 0.3, tr); B = lerp(B, 0.15, tr);
     const wt = Math.max(vrLCf(x, z, 6), vrLCf(x, z, 5)) * 0.7; R = lerp(R, 0.3, wt); G = lerp(G, 0.43, wt); B = lerp(B, 0.21, wt);
     const bu = Math.max(vrLCf(x, z, 3), vrLCf(x, z, 4)) * 0.65; R = lerp(R, 0.58, bu); G = lerp(G, 0.49, bu); B = lerp(B, 0.38, bu);
-    const sd = segD(ST, x, z); if (sd < 9) { const t = sstep(9, 2, sd) * 0.6; R = lerp(R, 0.3, t); G = lerp(G, 0.42, t); B = lerp(B, 0.2, t); }   // (the streams)
+    const sd = segD(ST, x, z); if (sd < 3) { const t = sstep(3, 0.8, sd) * 0.6; R = lerp(R, 0.5, t); G = lerp(G, 0.435, t); B = lerp(B, 0.385, t); }   // (the stream: OpenStreetMap has it intermittent; in the dry season's Sentinel-2 scenes no greener than the land beside it: a dry bed of dusty earth)
     R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.05;
     const st = sstep(0.72, 0.45, ny) * (1 - 0.8 * vrLCf(x, z, 2));   // (the steep wall is bush to its foot in the land cover, not bare rock)
    
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 4.5 + P.c2(x * 0.4, z * 0.4) * 6), k = 0.86 + 0.16 * band, ledge = sstep(0.5, 0.75, s5) * 0.45 * sstep(0.3, 0.5, ny);
       R = lerp(R, lerp(0.45 * k, R, ledge), st); G = lerp(G, lerp(0.4 * k, G, ledge), st); B = lerp(B, lerp(0.34 * k, B, ledge), st); }
-    for (let k = 0; k < DU.length; k++) { const u = DU[k], e = Math.hypot(x - u[0], z - u[1]); if (e < u[2]) { const t = sstep(u[2], u[2] * 0.6, e) * 0.8; R = lerp(R, 0.62, t); G = lerp(G, 0.5, t); B = lerp(B, 0.38, t); } }
-    const pd = segD(PA, x, z); if (pd < 1.4) { const t = sstep(1.4, 0.4, pd) * 0.75; R = lerp(R, 0.6, t); G = lerp(G, 0.47, t); B = lerp(B, 0.35, t); }
-    if (dd < 2.6) { const t = sstep(2.6, 0.2, dd) * 0.55; R = lerp(R, 0.51, t); G = lerp(G, 0.405, t); B = lerp(B, 0.315, t); }   // (the verge: trodden red dust)
+    for (let k = 0; k < DU.length; k++) { const u = DU[k], e = Math.hypot(x - u[0], z - u[1]); if (e < u[2]) { const t = sstep(u[2], u[2] * 0.6, e) * 0.8; R = lerp(R, 0.6, t); G = lerp(G, 0.519, t); B = lerp(B, 0.45, t); } }
+    const pd = segD(PA, x, z); if (pd < 1.4) { const t = sstep(1.4, 0.4, pd) * 0.75; R = lerp(R, 0.6, t); G = lerp(G, 0.522, t); B = lerp(B, 0.46, t); }
+    if (dd < 2.6) { const t = sstep(2.6, 0.2, dd) * 0.55; R = lerp(R, 0.51, t); G = lerp(G, 0.444, t); B = lerp(B, 0.39, t); }   // (the verge: trodden dust)
     SCOL[0] = R; SCOL[1] = G; SCOL[2] = B; return SCOL;
   }
   function ngGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by ngCol)
@@ -179,8 +183,13 @@
       }
       P0.push(F.x0 + i * F.cell, h, F.z0 + j * F.cell); C.push(c[0], c[1], c[2]); RIM.push(ngRim(dr[k]));   // (the ring round the corridor's hole in the haze, as the corridor's edge; ngRim)
     }
+    const hole = new Uint8Array(n);
     for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
-      if (Math.min(dr[a], dr[b2], dr[c], dr[d]) < 470) continue; I.push(a, c, b2, b2, c, d); }
+      if (Math.min(dr[a], dr[b2], dr[c], dr[d]) < 470) { hole[a] = hole[b2] = hole[c] = hole[d] = 1; continue; } I.push(a, c, b2, b2, c, d); }
+    // a cell left out can have corners up to 900 m from the road, where the ring's haze is thin: the hole's border all in the haze (it stood out
+    // as a pale quadrilateral with a hard edge above the hairpin), the nodes next to it at least half
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (hole[k]) { RIM[k] = 1; continue; }
+      for (let b2 = Math.max(0, j - 1); b2 <= Math.min(nz - 1, j + 1); b2++) for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) if (hole[b2 * nx + a]) RIM[k] = Math.max(RIM[k], 0.5); }
     const fh = (x, z) => { const gx = clamp((x - F.x0) / F.cell, 0, nx - 1.001), gz = clamp((z - F.z0) / F.cell, 0, nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * nx + i;
       return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + nx] * (1 - u) + H[k + nx + 1] * u) * v; };
     const RH = rng(7311), spots = [];
@@ -719,8 +728,8 @@
   }
 
   /* The dry season's bunch grass beside the road (docs/proge/ngorongoro-raziskava.md: the land cover 8-60 m from the road): tussocks of splayed
-     blades, a darker foot and a straw tip, knee-high and in clumps with the bare soil between them. Thick on the grass (class 0), greener by the
-     streams (6), here and there between the shrubs (2), none under the trees' map (1), on bare rock (3) or in the ditches; denser near the road,
+     blades, a darker foot and a straw tip, knee-high and in clumps with the bare soil between them. Thick on the grass (class 0), greener on the
+     wetland (6; by the intermittent stream as dry as beside it), here and there between the shrubs (2), none under the trees' map (1), on bare rock (3) or in the ditches; denser near the road,
      out to 60 m. One triangle a blade, turned to the camera behind the car (the road runs one way); the normals mostly up, so a clump is lit as
      the ground it stands on. At the shoulder's outer edge they stand on the verge's own mesh. One mesh set of its own (256 m chunks, no shadow). */
   // a weathered block of lava: an ellipsoid cut by a few random planes, its edges worn round, shaded smooth over the edges it has; darker and
@@ -754,7 +763,7 @@
       const sl = caSlope(x, z); if (sl > (c === 2 ? 1.5 : 1.1)) continue;   // (the tall grass under the bush holds on the steep wall)
       const g = caGround(x, z), y = Math.max(g, ad < qb + 3.2 ? Math.min(T.hy[q.i] + verge(q.i, ad, qb), g + 0.5) : -1e9) - 0.04; if (y < T.hy[q.i] - 14) continue;
       const near = ad < qb + 12, k = near ? 8 : 5, H = (0.4 + r4 * 0.42) * (c === 6 ? 1.2 : 1) * (near ? 1 : 1.2), W = (0.4 + r4 * 0.36) * (near ? 1 : 1.35);
-      const dc = dry[Math.floor(R() * 3)], gr = c === 6 ? 0.75 : sstep(0.55, 0.85, P.c3(x, z)) * 0.2, v = (c === 2 ? 0.8 : 0.93) + R() * 0.12, col = [lerp(dc[0], wet[0], gr) * v, lerp(dc[1], wet[1], gr) * v, lerp(dc[2], wet[2], gr) * v];
+      const dc = dry[Math.floor(R() * 3)], gr = c === 6 && vrLC(x, z) === 6 ? 0.75 : sstep(0.55, 0.85, P.c3(x, z)) * 0.2, v = (c === 2 ? 0.8 : 0.93) + R() * 0.12, col = [lerp(dc[0], wet[0], gr) * v, lerp(dc[1], wet[1], gr) * v, lerp(dc[2], wet[2], gr) * v];
       const foot = [col[0] * 0.66, col[1] * 0.64, col[2] * 0.6], G = soft.get(x, z);
       let vx = -T.tx[q.i] - Math.sign(lat) * T.nx[q.i] * 0.5, vz = -T.tz[q.i] - Math.sign(lat) * T.nz[q.i] * 0.5; const vl = Math.hypot(vx, vz); vx /= vl; vz /= vl;   // (toward the camera)
       for (let b = 0; b < k; b++) {
@@ -834,7 +843,7 @@
 
     /* ---- the road: the setts (no lines on them), darker where the wheels polish them, a row of bigger stones along each edge, then the verge out
        to a ditch past the barrier line; where the ground falls far below, the dry-stone wall that holds the road (its face out over the drop); the
-       rim road before the start the red-brown murram, ruts in it (120 m chunks, culled) ---- */
+       rim road before the start the dusty murram (MUR), ruts in it (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const setT = ngSettTex(), aMat = new THREE.MeshLambertMaterial({ map: setT, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
@@ -860,7 +869,7 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 2.4, kerbL = 3.8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.94 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
         k *= 0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
-      const mur = (i, o) => { const rl = T.rl[i], k = (0.92 + 0.12 * P.n2(T.px[i] * 0.3 + o * 0.7, T.pz[i] * 0.3)) * (1 - 0.1 * Math.exp(-((o - rl - 0.9) ** 2) / 0.4) - 0.1 * Math.exp(-((o - rl + 0.9) ** 2) / 0.4)); return [0.62 * k, 0.47 * k, 0.35 * k]; };   // (the murram, the ruts darker)
+      const mur = (i, o) => { const rl = T.rl[i], k = (0.92 + 0.12 * P.n2(T.px[i] * 0.3 + o * 0.7, T.pz[i] * 0.3)) * (1 - 0.1 * Math.exp(-((o - rl - 0.9) ** 2) / 0.4) - 0.1 * Math.exp(-((o - rl + 0.9) ** 2) / 0.4)); return [MUR[0] * k, MUR[1] * k, MUR[2] * k]; };   // (the murram, the ruts darker)
       const kc = [1.1, 1.07, 1.03], wallC = [0.42, 0.39, 0.35], copeC = [0.55, 0.52, 0.47];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) {
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -878,7 +887,7 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vd[si][i], qj = vd[si][j];
             if (set) gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the edge: the same stones, bigger)
-            else { const a = Pt(i, side * w, 0.02), b = Pt(i, side * (w + sw), 0.0), cc = Pt(j, side * (w + sw), 0.0), d = Pt(j, side * w, 0.02), m0 = mur(i, side * w), m1 = mur(j, side * w); gm.quadUp(a, b, cc, d, [m0, m0, m1, m1], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
+            else { const a = Pt(i, side * w, 0.02), b = Pt(i, side * (w + sw), 0.0), cc = Pt(j, side * (w + sw), 0.0), d = Pt(j, side * w, 0.02), m0 = mur(i, side * w), m1 = mur(j, side * w); gm.quadUp(a, b, cc, d, [m0, ci[0], cj[0], m1], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);
@@ -909,7 +918,7 @@
           return { p: [x, inner ? Math.max(vis, rp) + 0.01 + 0.05 * sstep(E, E + 1.5, o) : vis + 0.03, z], cl };
         };
         for (const rd of SRD) {
-          const Q = rd.rows, sd = rd.sd, prim = rd.hw > 3, rr = rd.hw > 2 ? 0.85 : 0.8, base = rd.gravel ? [0.64, 0.57, 0.48] : [0.62, 0.47, 0.35];
+          const Q = rd.rows, sd = rd.sd, prim = rd.hw > 3, rr = rd.hw > 2 ? 0.85 : 0.8, base = rd.gravel ? [0.64, 0.57, 0.48] : MUR;
           const U = prim ? [-3.25, -2.8, -2.3, -1.8, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.8, 2.3, 2.8, 3.25] : [-rd.hw, -rr - 0.55, -rr, -rr + 0.55, rr - 0.55, rr, rr + 0.55, rd.hw];
           const ruts = prim ? [-2.3, -0.75, 0.75, 2.3] : [-rr, rr];   // (two lanes on the main road, one on the others)
           let prev = null;
@@ -1172,7 +1181,7 @@
           else if (sp === 2) { hgt = 3.5 + r4 * 3.5; wid = hgt * 0.95; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
           else if (sp === 3) { const big = c === 2 && r1 < 0.12 ? 1.5 : 1, dry = sstep(0.62, 0.95, r4); hgt = (0.9 + r4 * 1.4) * big; wid = (1.5 + r2 * 1.8) * big * (far ? 1.3 : 1);   // (most dull olive, one in a few half bare and brown at the end of the dry season; a tall thicket here and there)
             col = [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]; nShrubs++; }
-          else { hgt = 0.35 + r4 * 0.4; wid = 0.6 + r2 * 0.5; col = sd < 8 ? [0.8, 0.98, 0.8] : [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
+          else { hgt = 0.35 + r4 * 0.4; wid = 0.6 + r2 * 0.5; col = [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
           tk[sp === 3 && hd > 26 ? 5 : sp === 0 && hd > 26 ? 6 : sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
@@ -1226,7 +1235,7 @@
     /* ---- the animals by the road (ngLife; out.dyn.ext poses them every frame) ---- */
     const life = ngLife({ root, excluded, onSide, sStart, out, keep: [[padF.x, padF.z], onSide(sFin + 85, padF.sd, 6)] });   // (keep: the cars' park, the cabins and the water tank after it)
 
-    /* ---- the roadside grass for the chase camera (ngTrava): the streams' green margins as class 6, nothing in their beds
+    /* ---- the roadside grass for the chase camera (ngTrava): the streams' margins as class 6, as thick but dry, nothing in their beds
        nor on the animals' places (each group's ground with 8 m to spare and, for a crossing herd, the far side it walks to) ---- */
     if (World.ext && World.ext.goreRob) {
       const zA = [];

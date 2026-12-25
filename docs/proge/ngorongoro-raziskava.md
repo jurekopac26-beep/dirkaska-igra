@@ -54,7 +54,7 @@ Trasa proge odstopa od sredinske črte OpenStreetMap po odsekih za 0,13–0,37 m
 - **Serpentina**: edini ostri ovinek ceste, pri 319 m.
 - **Gozdni pas**: cesta pod robom za ~600 m teče skozi gozd in goščavo (karta zgoraj).
 - **Stena in polica**: odprta travnata in grmovnata stena s kamnitimi suhozidi pod cesto; na polovici stene je polica.
-- **Vznožje in dno**: potoki z zelenimi pasovi, okrogle koče bom zunaj kraterja so v daljavi; na dnu so črede ob cesti.
+- **Vznožje in dno**: potok (v OpenStreetMap presihajoč, v sušni dobi po Sentinel-2 nič bolj zelen od okolice), okrogle koče bom zunaj kraterja so v daljavi; na dnu so črede ob cesti.
 - Imen podjetij, lokalov in oseb igra ne navaja; na tablah so samo navadne svahili besede.
 
 ## Zvok kraja (po opisih kraja)
