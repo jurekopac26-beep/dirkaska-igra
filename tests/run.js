@@ -559,6 +559,10 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 // a test runs in its own process group (detached), so a stopped test takes its browser and the browser's helpers with it: none is left
 // holding the output pipe or the processors (a test killed alone left Chromium running, the next tests slower)
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
+// golden.test.js drives its scenarios on every processor; beside a browser test (software WebGL, the page's one thread) it leaves two of them
+// free (25. 12. 2026, docs/nestabilni-testi.md 25: the first track of a page not built in 190 s; every such failure found was in a share with it)
+const ENV = (f) => f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
+  ? { ...process.env, GOLDEN_JOBS: String(Math.max(1, require('os').cpus().length - 2)) } : process.env;
 function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];
   if (PREJ && PREJ.passed(f) != null) {   // (passed on this very code already: prejsnji)
@@ -568,7 +572,7 @@ function run(i) {
   }
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
-    const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
+    const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true, env: ENV(f) });
     running.set(f, { ch, t0, out });
     if (!live) { ch.stdout.on('data', d => out.push(d)); ch.stderr.on('data', d => out.push(d)); }
     let timedOut = false;
