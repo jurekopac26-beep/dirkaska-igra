@@ -34,6 +34,14 @@ Envalira (Andora): krog na ledu tik pod prelazom Port d'Envalira (2.408 m), na ~
   3. **Bočne zanke kroga** (OSM) so bile zelenkaste plošče z ostrim robom. Zdaj so v barvi snega, robovi se vanj pogreznejo (`snowWay`).
   Brez razlik: rastja ni (nad gozdno mejo, ESA WorldCover), vode ob krogu ni (OSM), stavbe po obrisih OSM. Os, širina, višine, trki in fizika so enaki. Meritve na 9 mestih: klici enaki (54–107), oglišča 390–627 tisoč (prej 342–546), ponoči pri 0 m 81 klicev in 620 tisoč.
   **Vprašanje** (V3, nič ni odločeno, na veji velja A): barva ledu: A sivo bel (ocena); B moder kot prej (na pogled se bolj loči od snega).
+- **Videz, drugi krog** (25. 12. 2026, samo videz; veja `proge/envalira-videz2-2512` na prejšnji; slike prej in potem na veji `slike/envalira-videz2-2512`, mapa `slike/envalira-videz2-2512/`). Popravljeno, od najbolj vidnega:
+  1. **Sneg na pobočjih je imel cikcak vzorec** (skupna slika snega v `js/render.js` se na odprtem pobočju ponavlja kot ribja kost). Envalira ima zdaj svojo sliko snega (`snowTex`, `LK.ground`): mehki valovi brez ene smeri in drobno zrno. Napaka risanja; videz zbitega snega je ocena.
+  2. **Odrov TV kamer z rdeče-belim senčnikom** ob ovinkih ni več (`tvSkip`): postavil jih je skupni graditelj, noben vir jih tu ne omenja.
+  3. **Nasipi ob ledu** imajo neenake odtenke grud (`LUMP`), oblika je ista (nov naključni tok). Ocena.
+  4. **Parkirišči** nista več enobarvni: steptane, temnejše lise. Ocena.
+  5. **Bočne zanke** so za odtenek bliže snegu ob njih.
+  Ostane drugače kot v resnici ali neznano: bele robne črte in štartna polja na ledu (vprašanje V4), meje bočnih zank se od blizu še vidijo, dolžina (javni opis navaja 980 m, OSM 721 m) in širina (javna opisa 10 m in 11–14 m). Os, širina, višine, trki in fizika so enaki.
+  **Vprašanje** (V4, nič ni odločeno, zdaj velja A): črte na ledu: A bele robne črte in štartna polja, kot zdaj; B brez robnih črt (javni opis: steza je v celoti sneg in led). B potrebuje izbirno nastavitev v skupni `js/world-rbring.js`.
 - **Imena**: samo zemljepisna (Envalira, Port d'Envalira, Pas de la Casa, Grau Roig, Canillo, Andorra, Pirineus). Ime športnega centra ob krogu je blagovna znamka, zato ga ni nikjer.
 - **Podatki**: sredinska črta, ceste in stavbe iz OpenStreetMap (ODbL 1.0); višine Copernicus DEM GLO-30; raba tal ESA WorldCover 2021 (CC BY 4.0); višina rastja Meta / WRI. Datoteke: `tools/envalira/config.json`, `envalira.json`, `osm-okolica.json`, `dem.png`, `far.png`, `lc.png`, `lu.png`, `chm.png`; `tools/envalira/build.py` napiše `js/tracks/envalira.js`.
 - **Približki**: oblika nasipov ob ledu je ocenjena (kupi snega čez steno skupnega graditelja, brez fotografij), nasip ob parkirišču in njegova odprtina sta ocenjena, stavbe so škatle po obrisih (ena, ki po OSM ni pravokotna, po obrisu L, `sk.bldP`) z ocenjenimi okni in vrati, višina brez oznake v OSM po velikosti, table generične.

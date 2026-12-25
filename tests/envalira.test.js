@@ -73,15 +73,17 @@ const race = (rain, ice) => {
 {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), World = { api: { rng: C.rng }, ext: {} };
   new Function('World', read('js/world-envalira-okolica.js'))(World);
-  let quads = 0, broken = 0, ice = 1e9, lo = 1e9, hi = -1e9;
+  let quads = 0, broken = 0, dark = 1e9, tones = new Set(), ice = 1e9, lo = 1e9, hi = -1e9;
   const g = { quadON(...a) { quads++;
     if (!a.flat().every(Number.isFinite)) broken++;
+    for (const c of a.slice(9)) { dark = Math.min(dark, ...c); tones.add(c[0].toFixed(3)); }   // (the corners' colours)
     if (quads % 5 === 1) { const [x, , z] = a[0], q = near(x, z); ice = Math.min(ice, q.off - T.wAt(q.i)); }   // (the toe on the ice side)
     if (quads % 5 === 4) { const [x, y, z] = a[0], h = y - T.hy[near(x, z).i]; lo = Math.min(lo, h); hi = Math.max(hi, h); } } };   // (the crest)
   const st = World.ext.envaliraOkolica({ scen: { get: () => g }, excluded: () => false, gy: (x, z) => T.hy[near(x, z).i], ringD: (x, z) => near(x, z).off, T });
   check('banks: a mound of snow on both sides all round, whole numbers, its toe over 1 m off the ice, the crest 1.1-1.7 m high, loaded by index.html after js/world-envalira.js',
     st.mound === 2 * T.N && quads === 10 * T.N && !broken && ice > 1 && lo > 1.05 && hi < 1.8 && /js\/world-envalira\.js"[\s\S]*js\/world-envalira-okolica\.js"/.test(read('index.html')),
     `${st.mound} pieces, toe ${ice.toFixed(2)} m off the ice, crest ${lo.toFixed(2)}-${hi.toFixed(2)} m, ${broken} broken`);
+  check('banks: the snow in lumps of many shades, all of them still snow (no channel under 0.6)', tones.size > 50 && dark > 0.6, `${tones.size} shades, the darkest ${dark.toFixed(2)}`);
 }
 
 // 7. the surroundings by OSM (js/world-envalira.js), built here without a browser on a stand-in for the scenery: the pass road beside
@@ -166,6 +168,8 @@ const race = (rain, ice) => {
   const ways = sk.road.filter((r) => r[0] < 2).map((r) => [r[1] / 20, pairs(r, 2)]), onWay = (x, z) => Math.min(...ways.map(([hw, P]) => Math.min(...P.slice(1).map((b, k) => { const a = P[k], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); })) - hw));
   const crest = bank.flatMap((q) => q.slice(0, 4)).filter((v) => v[1] - gy(v[0], v[2]) > 0.15), cut = crest.map((v) => onWay(v[0], v[2])), low = Math.min(...cut);
   check('surroundings: no bank of ploughed snow stands on a road or a service road (junctions, sharp bends)', crest.length > 200 && low > 0.2, `${crest.length} corners of crests, the nearest ${low.toFixed(2)} m from a way's edge`);
+  check('look: the ground wears its own snow picture (LK.ground: no herringbone of the shared one), no television towers by the corners',
+    /ground: \(m, ownTex\) => \{ const t = snowTex\(\)/.test(src) && /if \(LK\.ground\) LK\.ground\(gMat, ownTex\)/.test(read('js/world-rbring.js')) && def.turns.every((_, k) => new RegExp(`tvSkip: \\[[^\\]]*\\b${k}\\b`).test(src)));
   check('look: no wear of asphalt on the ice (roadWear 0, noWear), no mowing stripes on the snow (mowB 0), the night glow on the ring\'s own floodlights only (floodMasts)',
     def.roadWear === 0 && /noWear: true/.test(src) && /if \(LK\.noWear\) dcs\.length = 0/.test(read('js/world-rbring.js')) && /mowB: 0,/.test(src) && /LK\.mowB \?\? 5/.test(read('js/world-rbring.js')) && /out\.floodMasts = TOPS\.slice\(\)/.test(src) && st.flood > 0, `${st.flood} floodlights`);
 }

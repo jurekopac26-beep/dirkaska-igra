@@ -17,8 +17,11 @@
   // a mound's cross-section: the colour at each of its six points, from the toe on the ice side over the crest to the toe behind
   const MCOL = [[0.8, 0.85, 0.94], [0.88, 0.91, 0.97], [0.97, 0.98, 1], [1, 1, 1], [0.95, 0.96, 0.99], [0.9, 0.92, 0.97]];
 
+  // a lump's shade at a point of the section: ploughed snow lies in clods and layers, bluer in their hollows (the colours only: no new points)
+  const LUMP = [0.05, 0.24, 0.26, 0.22, 0.2, 0.05];
+
   World.ext.envaliraOkolica = function (K) {
-    const { scen, excluded, gy, ringD, T } = K, R = rng(9173), N = T.N, TAU = Math.PI * 2, st = { mound: 0 };
+    const { scen, excluded, gy, ringD, T } = K, R = rng(9173), Q = rng(9174), N = T.N, TAU = Math.PI * 2, st = { mound: 0 };
     for (const side of [1, -1]) {
       const bar = side > 0 ? T.br : T.bl, f1 = R() * TAU, f2 = R() * TAU, f3 = R() * TAU, f4 = R() * TAU;
       // the crest's height over the wall's top and how far behind the barrier line the mound ends, each sample its own
@@ -41,9 +44,10 @@
         const q = [[b - to, ty], [b - 0.1, y0 + 0.62], [b + 0.1, y0 + 1.04 + h * 0.5], [b + 0.62, top], [mo, (top + by) / 2 + 0.14], [bo, by]];
         return q.map(([o, y], k) => { const a = q[Math.max(0, k - 1)], c = q[Math.min(5, k + 1)]; let no = -(c[1] - a[1]), ny = c[0] - a[0]; const l = Math.hypot(no, ny) || 1; no /= l; ny /= l;
           return { p: [T.px[i] + T.nx[i] * side * o, y, T.pz[i] + T.nz[i] * side * o], n: [T.nx[i] * side * no, ny, T.nz[i] * side * no] }; }); };
+      const SH = Array.from({ length: N }, (_, i) => MCOL.map((c, k) => { const u = i / N * TAU, m = 0.45 * Q() + 0.3 * (0.5 + 0.5 * Math.sin(u * 151 + k * 1.9 + f1)) + 0.25 * (0.5 + 0.5 * Math.sin(u * 59 - k * 1.3 + f2)), q = LUMP[k] * m; return [c[0] - q * 1.25, c[1] - q, c[2] - q * 0.55]; }));
       let A = sect(0);
       for (let i = 0; i < N; i++) { const j = (i + 1) % N, B = sect(j), o = side * (bar[i] + 0.5), ins = [T.px[i] + T.nx[i] * o, T.hy[i] - 3, T.pz[i] + T.nz[i] * o], g = scen.get(ins[0], ins[2]);
-        for (let k = 0; k < 5; k++) g.quadON(A[k].p, B[k].p, B[k + 1].p, A[k + 1].p, A[k].n, B[k].n, B[k + 1].n, A[k + 1].n, ins, MCOL[k], MCOL[k], MCOL[k + 1], MCOL[k + 1]);
+        for (let k = 0; k < 5; k++) g.quadON(A[k].p, B[k].p, B[k + 1].p, A[k + 1].p, A[k].n, B[k].n, B[k + 1].n, A[k + 1].n, ins, SH[i][k], SH[j][k], SH[j][k + 1], SH[i][k + 1]);
         A = B; st.mound++; }
     }
     return st;
