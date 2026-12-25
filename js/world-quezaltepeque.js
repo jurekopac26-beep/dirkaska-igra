@@ -317,13 +317,13 @@
      of leaves; only shrubs (up to some 3.5 m; no trees: the user's choice A of 8. 12.), their species and shapes assumed ---- */
   const SCR_S = 1.1, SCR_P = 2.6;
   let qzLeafT = null;
-  function qzLeafTex() {   // 2.6 m of foliage, repeating: bunches of leaves, light on top of dark
+  function qzLeafTex() {   // 2.6 m of foliage, repeating: 150 bunches of 26 leaves, each dark round its foot and light on top, a little towards the sun
     if (qzLeafT) return qzLeafT;
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
     const x = c.getContext('2d'), r = rng(9127); x.fillStyle = 'rgb(66,70,62)'; x.fillRect(0, 0, S, S);
-    for (let k = 0; k < 2600; k++) {
-      const u = k / 2600, px = r() * S, py = r() * S, l = 3.2 + 4.6 * r(), a = r() * TAU, v = Math.round(lerp(84, 214, u) * (0.78 + 0.44 * r()));
-      x.fillStyle = `rgb(${Math.min(255, v)},${Math.min(255, Math.round(v * 1.03))},${Math.round(v * 0.93)})`;
+    for (let k = 0; k < 150; k++) for (let q = 0, cx = r() * S, cy = r() * S, B = 15 + 17 * r(), top = 0.8 + 0.4 * r(); q < 26; q++) {
+      const e = q / 25, d = B * Math.pow(1 - e, 0.55), t = r() * TAU, px = cx + Math.cos(t) * d - 3 * e, py = cy + Math.sin(t) * d + 3 * e, l = 3.4 + 4.4 * r(), a = r() * TAU, v = lerp(82, 240, e) * top * (0.84 + 0.32 * r());
+      x.fillStyle = `rgb(${Math.min(255, Math.round(v))},${Math.min(255, Math.round(v * 1.03))},${Math.min(255, Math.round(v * 0.93))})`;
       for (const dx of px < 9 ? [0, S] : px > S - 9 ? [0, -S] : [0]) for (const dy of py < 9 ? [0, S] : py > S - 9 ? [0, -S] : [0]) { x.beginPath(); x.ellipse(px + dx, py + dy, l, l * 0.46, a, 0, TAU); x.fill(); }
     }
     qzLeafT = new THREE.CanvasTexture(c); qzLeafT.wrapS = qzLeafT.wrapT = THREE.RepeatWrapping; qzLeafT.anisotropy = 4; return qzLeafT;
@@ -354,9 +354,13 @@
         const dx = x - s[0], dz = z - s[1], d2 = (dx * dx + dz * dz) / (s[2] * s[2]); if (d2 >= 1) continue;
         const w = Math.sqrt(1 - d2), y = s[3] * w; if (y > h) { h = y; B = s; const f = s[3] / (s[2] * s[2] * Math.max(0.3, w)); nx = dx * f; nz = dz * f; }
       }
-      let y = nrGround(x, z); if (lava) { const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, e = qzRockE(x, z, dd) * sstep(ROCK_W, ROCK_W - 8, dd); if (e > 0) y += Math.max(0, qzRockH(x, z, dd, e, 0.3)); }
+      const gr = nrGround(x, z), n = nrNear(x, z), ni = n.i, sd = n.lat < 0 ? -0.7 : 0.7, dd = ni < 0 ? 99 : n.dd; let y = gr, ax = 0, az = 0;
+      if (lava) { const e = qzRockE(x, z, dd) * sstep(ROCK_W, ROCK_W - 8, dd); if (e > 0) y += Math.max(0, qzRockH(x, z, dd, e, 0.3)); }
+      if (ni >= 0) { const T = API.T; ax = T.tx[ni] + sd * T.nx[ni]; az = T.tz[ni] + sd * T.nz[ni]; const q = 0.7 / Math.hypot(ax, az); ax *= q; az *= q; }   // (the way the sides seen from the road rise)
+      if (B) { h += (hash3(a, b, 24) - 0.5) * 0.7 * Math.min(1, h); nx += (hash3(a, b, 25) - 0.5) * 0.9; nz += (hash3(a, b, 26) - 0.5) * 0.9; }   // (lumps: crowns are not balls)
+      y += B ? h : -0.5;
       const l = Math.hypot(nx, 1, nz), dk = lerp(0.36, 1.06, sstep(0.1, 0.85, B ? h / B[3] : 0)) * (B ? B[5] : 1) * (0.92 + 0.16 * hash3(a, b, 23));
-      nodes.set(key, v = [x, y + (B ? h : -0.5), z, B, nx / l, 1 / l, nz / l, dk]); return v;
+      nodes.set(key, v = [x, y, z, B, nx / l, 1 / l, nz / l, dk, (x + (y - gr) * ax) / 2.6, (z + (y - gr) * az) / 2.6]); return v;   // (the height in the picture's place too, so that it is not drawn out down those sides)
     };
     st.scrub = 0;
     for (const key of cells.keys()) {
@@ -365,7 +369,7 @@
       const I = N.map((v, k) => {
         const id = Q[k][0] * KEY + Q[k][1]; let i = g.at.get(id); if (i !== undefined) return i;
         g.at.set(id, i = g.p.length / 3); const c = (v[3] || F[3])[4];
-        g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7]); g.u.push((v[0] + v[1] * 0.55) / 2.6, (v[2] + v[1] * 0.55) / 2.6); return i;   // (the height in the picture's place too, so that it is not drawn out down the sides)
+        g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7]); g.u.push(v[8], v[9]); return i;
       });
       if (Math.abs(N[0][1] - N[2][1]) < Math.abs(N[1][1] - N[3][1])) g.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); else g.i.push(I[0], I[1], I[3], I[1], I[2], I[3]);
       st.scrub += 2;
