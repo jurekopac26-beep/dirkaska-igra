@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { Chunks, IChunks, RB, TAU, box, brookMat, clamp, gable, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
+  const { Chunks, IChunks, RB, TAU, box, brookMat, clamp, gable, lerp, nrDist, nrFar, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village, the municipality, the villages and the ridge round the circuit, the river, the region, the
   // country), the grandstands' names (def.stands) and the start line's
   const KG_BAN = [['KÅGERÖD', '#005293', '#fff', '#fecb00'], ['SKÅNE', '#c8102e', '#fff', '#fecb00'], ['START · MÅL', '#16181c', '#fff', '#fecb00'], ['SVERIGE', '#005293', '#fecb00', '#fecb00'],
@@ -42,7 +42,7 @@
   };
 
   // the Vege å's bed (LK.pad: the builder's ground round the circuit, before it is built): the terrain lowered along the river's course
-  // (def.sk.river), 1.5 m under it, easing out 11 m from it; not inside the barriers (the run-offs, the culverts under the road), fully only
+  // (def.sk.river), 1.1 m under the scan's own (its water's surface, on 12 m cells), easing out 11 m from it; not inside the barriers (the run-offs, the culverts under the road), fully only
   // 5 m past them. kgRiv: the course's segments in a 16 m hash, the distance to the nearest
   let kgRiv = null;
   function kgRivDist(x, z) {
@@ -60,6 +60,10 @@
         const key = i + ',' + j; let L = kgRiv.get(key); if (!L) kgRiv.set(key, L = []); L.push(ax, az, bx, bz); } }
     const T = API.T, NRN = API.NRN, pd = T.def.pit, sd = pd && pd[0] < 0 ? -1 : 1;
     return (x, z, h) => {   // (NRN: the nearest road sample of the point being built, its offset and its distance past the barriers: js/world.js nrH)
+      // the land by the road as the laser scan has it (def.dem: tools/kagerod/visine.py): the builder eases it in over 60 m past the barriers,
+      // which flattens the river's bank by the straight and the slope down to the lower paddock; here over 22 m, its gentle rise right behind them kept
+      if (h !== 0 && NRN.i >= 0 && NRN.dd > 2 && NRN.dd < 60) {   // (h 0: the trees ask whether the ground is levelled here)
+        const dd = NRN.dd, hn = NRN.hn; h = lerp(lerp(hn, NRN.h, sstep(0, 6, dd)) - 0.3, nrFar(x, z), sstep(2, 22, dd)); if (dd < 6) h = Math.min(h, hn - 0.3 + 0.12 * dd * dd); }
       h = pad0(x, z, h);
       if (pd && NRN.i >= 0) {   // the ground under the pit lane level with it all along (the builder levels it by the pit building), easing out 10 m past it, by the garages past their apron
         const s = NRN.i * T.ds, p = T.pitAt(s), q = NRN.lat * sd;
@@ -67,15 +71,18 @@
       }
       if (!kgRiv.size) return h;
       const d = kgRivDist(x, z); if (d >= 11) return h;
-      return h - 1.9 * sstep(1, 5, NRN.dd) * sstep(11, 4, d);   // (the river bed: not inside the barriers)
+      return h - 1.1 * sstep(1, 5, NRN.dd) * sstep(11, 4, d);   // (the river bed: not inside the barriers)
     };
   }
 
-  // the river's water: js/world.js's brookMat, the sky in it darker and weaker (a stream between trees: much of what it mirrors is their green)
+  // the river's water: js/world.js's brookMat, but a slow, dark lowland stream seen from above: its own brown-green shows, the sky only in small moving
+  // glints and low over the water (part of what it mirrors is the trees' green), white water only where it is steep or by a culvert
   function kgWaterMat(U) {
     const m = brookMat(U), ob = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.65) * fr * 0.36'); };
-    m.customProgramCacheKey = () => 'brook1kg';
+    m.onBeforeCompile = (sh, r) => { ob(sh, r); const f = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
+      f('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.55) * fr * 0.25'); f('edge * smoothstep(0.7, 0.92, n1) * 0.5', 'edge * smoothstep(0.7, 0.92, n1) * 0.08');
+      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.6, 0.72, n2) * smoothstep(0.35, 0.65, n1) * 0.055 + 0.004 * n1)'); };
+    m.customProgramCacheKey = () => 'brook5kg';
     return m;
   }
 
@@ -94,10 +101,10 @@
     const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 6); q <= Math.min(n - 1, k + 6); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
     const top = pts.map(([x, z], k) => { let m = -1e9; for (const o of [-1.8, -0.9, 0, 0.9, 1.8]) m = Math.max(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return Math.min(m, bed[k] + 1.2); });
     const lv = run(run(top, 2, a => Math.max(...a)), 2, a => a.reduce((s, v) => s + v, 0) / a.length).map(v => v + 0.08);   // (the water's level: over the ground everywhere in its middle)
-    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, tea = [0.32, 0.25, 0.12], deep = [0.12, 0.1, 0.05], conc = [0.6, 0.6, 0.58];
+    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, tea = [0.12, 0.135, 0.055], deep = [0.032, 0.062, 0.036], conc = [0.6, 0.6, 0.58];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 240;
     // the banks: from under the water's edge up its mud to the rank grass and out into the ground (offset past the middle, over the water, over the ground)
-    const wet = KGS === 'winter' ? [[0.6, 0.56, 0.5], [0.82, 0.78, 0.7], [1.15, 1.12, 1.05], [1.4, 1.42, 1.45]] : [[0.42, 0.38, 0.28], [0.62, 0.6, 0.38], [0.55, 0.85, 0.36], [0.5, 0.95, 0.36]];
+    const wet = KGS === 'winter' ? [[0.6, 0.56, 0.5], [0.82, 0.78, 0.7], [1.15, 1.12, 1.05], [1.4, 1.42, 1.45]] : [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]];
     const BR = [[1.9, 0.02, 0.04, 0, 0], [2.6, 0.05, 0.05, 0.8, 0], [3.2, 0.12, 0.07, 0.85, 1], [4.2, 0.14, 0.07, 0.4, 2], [6.2, -9, 0.06, 0, 3]], tiles = new Map();
     const bank = (rb, k, sd) => { const P = [], C = [], U = [];
       for (const [o, w, g, al, c] of BR) { const e = o + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
@@ -117,7 +124,7 @@
       const l = Math.hypot(bx - ax, bz - az) || 1, [nax, naz] = nrm[k], [nbx, nbz] = nrm[k + 1];
       const W = (x, z, nx, nz, o, y) => [x + nx * o, y, z + nz * o];
       const g = wg.get(ax, az), w0 = W(ax, az, nax, naz, -HW, lv[k]), m0 = W(ax, az, nax, naz, 0, lv[k]), w1 = W(ax, az, nax, naz, HW, lv[k]), w2 = W(bx, bz, nbx, nbz, HW, lv[k + 1]), m1 = W(bx, bz, nbx, nbz, 0, lv[k + 1]), w3 = W(bx, bz, nbx, nbz, -HW, lv[k + 1]);
-      const sp = Math.max(clamp(((lvS[k] - lvS[k + 1]) / l - 0.05) / 0.1, 0, 1), mouth.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 36) ? 0.35 : 0), S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (steep, or a little by a culvert: white water; elsewhere the lowland stream runs smooth)
+      const sp = Math.max(clamp(((lvS[k] - lvS[k + 1]) / l - 0.05) / 0.1, 0, 0.2), mouth.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 36) ? 0.35 : 0), S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (white water only a little by a culvert: the lowland stream runs smooth, faster where the ground's 8 m grid makes it steep)
       g.quadUp(w0, m0, m1, w3, [tea, deep, deep, tea], [[S2, d0], [S2 + 0.5, d0], [S2 + 0.5, d1], [S2, d1]]); g.quadUp(m0, w1, w2, m1, [deep, tea, tea, deep], [[S2 + 0.5, d0], [S2 + 1, d0], [S2 + 1, d1], [S2 + 0.5, d1]]);   // (paler at the sides, dark in the middle)
       const key = Math.floor(ax / 256) + ',' + Math.floor(az / 256); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true, true));
       for (const sd of [-1, 1]) rb.link(bank(rb, k, sd), bank(rb, k + 1, sd), 0, BR.length - 1);
@@ -230,7 +237,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     kagerod: { ban: KG_BAN, at: KG_AT, nums: 0, shirts: KG_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.86], gravel: true, noVid: true,
-      pitBox: [-55, 75, 1], mow: 0.7, tabelMimo: true,   // (the pit building on the right of the straight; fainter mowing stripes)
+      pitBox: [-55, 75, 1], mow: 0.7, tabelMimo: true, tableEnkrat: true,   // (the pit building on the right of the straight; fainter mowing stripes)
       woods: KG_WOODS, extra: kgExtra, pad: kgPad, lane: true, fl: { se: SE, sc: SC }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ se: 0.65, sc: 0.2, tm: 0.15 }, { se: 0.5, sc: 0.2, tm: 0.15, rb: 0.15 }], ga: { se: 0.55, sc: 0.2, tm: 0.15, rb: 0.1 }, camp: { se: 0.7, sc: 0.3 }, pole: 'se', podium: 'se' },
       vid: [], poles: [-100, 100, -1], runoff: ['KÅGERÖD', 'SKÅNE', 'SVERIGE'], straight: [-150, 120, -1],
@@ -374,6 +381,51 @@
     });
   }
 
+  // The gravel beds of the run-offs (js/world-kagerod-obcestje.js: runoffs) lie level at the road's height, where the car drives. The builder lays
+  // its verge over them, from the road's edge to a row 0.4 m inside the barrier, and lifts that row onto the ground where the ground stands
+  // higher (js/world-rbring.js: lift). At 1812–1820 m of the lap on the right the ground climbs to the upper leg of the lap right at the barrier, so the
+  // verge sloped up across the whole bed there, up to 0.86 m above it: a tongue of grass over the gravel. The verge's points that stand above
+  // a bed inside its outline go down under it (8 cm, as the rows beside them lie), but not under the ground (6 cm over it, as the builder has
+  // it): in the last metre or two before the barrier the ground itself rises, and stays a grass bank at the foot of the tyre wall. The beds
+  // are not touched: the car drives at their height.
+  const KG_BED = [1811, 1821];   // (metres of the lap from the start line, the right side)
+  function kgBeds(out) {
+    const gm = out.ground && out.ground.children[0] && out.ground.children[0].material, gH = out.groundH, C = 4, G = new Map(), cell = v => Math.floor(v / C);
+    if (!gm || !gH) return;
+    out.root.traverse(m => {
+      if (!m.isMesh || m.name !== 'runoff-gravel') return;
+      const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, nt = (I ? I.length : P.length / 3) / 3;
+      for (let t = 0; t < nt; t++) {
+        const a = (I ? I[t * 3] : t * 3) * 3, b = (I ? I[t * 3 + 1] : t * 3 + 1) * 3, c = (I ? I[t * 3 + 2] : t * 3 + 2) * 3, q = [P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]];
+        for (let cx = cell(Math.min(q[0], q[3], q[6])); cx <= cell(Math.max(q[0], q[3], q[6])); cx++) for (let cz = cell(Math.min(q[2], q[5], q[8])); cz <= cell(Math.max(q[2], q[5], q[8])); cz++) {
+          const k = cx * 8192 + cz; let l = G.get(k); if (!l) G.set(k, l = []); l.push(q);
+        }
+      }
+    });
+    // (only there, KG_BED: the grass shoulder of the service road that leaves the track through the bed at 1800 m stays as it is)
+    const T = API.T, N = T.px.length, i0 = T.idx(API.wrapS(T.startS + KG_BED[0])), i1 = T.idx(API.wrapS(T.startS + KG_BED[1]));
+    const near = (x, z) => { for (let i = i0; i !== (i1 + 1) % N; i = (i + 1) % N) { const dx = x - T.px[i], dz = z - T.pz[i], q = dx * T.nx[i] + dz * T.nz[i];
+      if (q > 0 && q < T.br[i] && dx * dx + dz * dz - q * q < T.ds * T.ds) return true; } return false; };
+    let n = 0; if (!G.size) return;
+    out.root.traverse(m => {
+      if (!m.isMesh || m.material !== gm || m.parent === out.ground) return;
+      const pa = m.geometry.attributes.position, P = pa.array; let ch = false;
+      for (let v = 0; v < P.length; v += 3) {
+        const x = P[v], z = P[v + 2], l = G.get(cell(x) * 8192 + cell(z)); if (!l) continue;
+        let bed = -1e9;   // (the bed's height at the point; -1e9: the point is not inside a bed's outline)
+        for (const q of l) {
+          const d = (q[5] - q[8]) * (q[0] - q[6]) + (q[6] - q[3]) * (q[2] - q[8]); if (Math.abs(d) < 1e-9) continue;
+          const u = ((q[5] - q[8]) * (x - q[6]) + (q[6] - q[3]) * (z - q[8])) / d, w = ((q[8] - q[2]) * (x - q[6]) + (q[0] - q[6]) * (z - q[8])) / d, r = 1 - u - w;
+          if (u >= 0 && w >= 0 && r >= 0) bed = Math.max(bed, u * q[1] + w * q[4] + r * q[7]);
+        }
+        if (bed < -1e8 || P[v + 1] <= bed - 0.04 || !near(x, z)) continue;
+        const y = Math.max(bed - 0.08, gH(x, z) + 0.06); if (y < P[v + 1] - 0.005) { P[v + 1] = y; ch = true; n++; }
+      }
+      if (ch) { pa.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); }
+    });
+    if (out.stats) out.stats.kgBeds = n;   // (for the tests: how many points of the verges went down)
+  }
+
   World.keep('NR', 'kagerod');   // (its grids kept between its builds; World.build frees the others')
   // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so the
   // dark edge lies out on the grass and the foot is clear. Turned round here on this track's own strips, once, before the first frame (not
@@ -441,16 +493,18 @@
   World.ext.kagerod = (scene, tex, opts) => {
     KGS = opts && opts.season === 'winter' ? 'winter' : 'summer';
     kgSeason(API.rbLook.kagerod, KGS === 'winter');
-    const out = World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
       // the side roads' strips (def.stranske) are gravel here: the gravel's own picture, not the asphalt's (in winter packed snow: render.js seasonWorld)
       let sm = null;
-      out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= 0.6; c.needsUpdate = true; });
+      out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= [0.5, 0.56, 0.62][k % c.itemSize] || 1; c.needsUpdate = true; });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       kgApron(out);
+      kgBeds(out);
       if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); }
       kgFoot(out);
     }
     return out;
+    });
   };
 })();

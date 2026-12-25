@@ -147,8 +147,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     const x = p[k] + (p[k + 2] - p[k]) * i / m, z = p[k + 1] + (p[k + 3] - p[k + 1]) * i / m;
     for (const [bx, bz, L, W, a] of def.bld) { const c = Math.cos(a), s = Math.sin(a), u = (x - bx) * c + (z - bz) * s, v = (z - bz) * c - (x - bx) * s;
       gap = Math.min(gap, Math.hypot(Math.max(0, Math.abs(u) - L / 2), Math.max(0, Math.abs(v) - W / 2)) - r[3] / 2); } }
-  check('road: the twelve side roads from OpenStreetMap only for the look: the model the same without them, 5-70 m long, eight of them unpaved, none through a house',
-    S.length === 12 && same && len.every(l => l > 5 && l < 70) && S.filter(r => r[2] === 0).length === 8 && gap > 0, `${S.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m, a house at ${gap.toFixed(1)} m`);
+  check('road: the thirteen side roads from OpenStreetMap only for the look: the model the same without them, 5-70 m long, eight of them unpaved, none through a house',
+    S.length === 13 && same && len.every(l => l > 5 && l < 70) && S.filter(r => r[2] === 0).length === 8 && gap > 0, `${S.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m, a house at ${gap.toFixed(1)} m`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

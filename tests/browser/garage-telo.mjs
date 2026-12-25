@@ -41,6 +41,10 @@ try {
       return !!(m && /^data:image\/png/.test(m.src) && t[id] && m.src === t[id][c]); }); });
   { const b = await btnPics(); T.check('the cars\' buttons: both pictures there at once, the page opened', b.every(Boolean), JSON.stringify(b)); }
   await page.waitForTimeout(800);
+  // (the guide comes 0.4 s after the first picture; that one alone takes some 4 s in software drawing: two pictures waited for first,
+  // then the guide within 5 s, else it comes too late)
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction(() => document.getElementById('g-guide').classList.contains('on'), null, { timeout: 5000 }).catch(() => {});
   // the guide on the first visit (a fresh profile): six steps, each a ring round what to tap and a bubble; done, it is not shown again
   {
     const g = await page.evaluate(async () => { const el = document.getElementById('g-guide'), out = { on: el.classList.contains('on'), steps: [] };
@@ -255,6 +259,8 @@ try {
       const walk = async (b) => { for (let k = 0; k < 10; k++) { document.getElementById(b).click(); const t0 = performance.now(); g.advance(1 / 60); await tick(); out.ms.push(Math.round(performance.now() - t0)); } g.advance(0.5); await tick(); };
       const fast = () => { for (let k = 0; k < 10; k++) document.getElementById('g-next').click(); };
       fast(); await tick(); g.advance(1 / 60); await tick(); out.ten = snap();
+      // (first every car's picture drawn: the shapes shared by the pictures are made then, not by the queue's turn between two counts)
+      for (const id of O) { G.thumb({ M: Core.MODELS.find(m => m.id === id), color: '#c02020' }, 40, 18, { back: 0.5 }); await tick(); }
       for (let k = 0; k < 3; k++) { await walk('g-next'); await walk('g-prev'); out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); }
       g.pickCar(car0); await tick(); g.advance(1); await tick(); out.back = G.cur.M.id === car0; return out; });
     const ok = (s) => s.car === s.want && s.n === 1 && s.at[0] === 0 && s.at[1] === 0 && !s.busy && s.vis, [, a, b] = R.mem;
@@ -571,13 +577,19 @@ try {
         const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
         return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn, mv: +Garage3D.camera.position.distanceTo(c0).toFixed(3) } }; }, m);
       // (»Skrij neprikazljive« 17. 12.: a car that draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
-      // »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
+      // the tyres' »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
       // back as they were, the menus there by themselves)
       const own = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, r = !!(mt.vrata && mt.gume); window.__mt = { vrata: mt.vrata, gume: mt.gume }; delete mt.vrata; delete mt.gume; return r; });
-      const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await page.evaluate(() => document.getElementById('g-toast').textContent);
-      const nw = await hit({ key: 'car:wheel' });
-      T.check('Merjasec without the door\'s and the tyres\' mounts: their tap no menu, »tega dela nima«',
-        own && !nd.menu && !nw.menu && /tega dela nima/.test(ndT), JSON.stringify({ own, nd: nd.menu, nw: nw.menu, ndT }));
+      // (24. 12.: every door opens in the garage, one the shop sells nothing for too: its tap opens it, the next one shuts it, no menu and
+      // no word; the tyres do not open: the word stays)
+      const word = () => page.evaluate(() => document.getElementById('g-toast').textContent), noWord = () => page.evaluate(() => { const el = document.getElementById('g-toast'); el.textContent = ''; el.className = 'g-toast'; });
+      const all0 = await page.evaluate(() => Garage3D.openAll);
+      await noWord(); const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await word();
+      const ns = await hit({ key: 'car:door', part: 'doorR' }), nsT = await word(), nsA = await page.evaluate(() => Garage3D.openAll);
+      T.check('Merjasec without the door\'s mounts: a tap on the door opens it, the next one shuts it; no menu, no veil, no »tega dela nima«',
+        own && !('doorR' in all0) && !nd.menu && !nd.dim && nd.open && nd.open.name === 'doorR' && nd.open.k > 0.95 && ndT === '' && !ns.menu && !ns.dim && !('doorR' in nsA) && nsT === '', JSON.stringify({ own, all0, nd, ndT, ns, nsT, nsA }));
+      await noWord(); const nw = await hit({ key: 'car:wheel' }), nwT = await word();
+      T.check('Merjasec without the tyres\' mounts: their tap no menu, »tega dela nima«', own && !nw.menu && /tega dela nima/.test(nwT), JSON.stringify({ own, nw: nw.menu, nwT }));
       await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
       T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',

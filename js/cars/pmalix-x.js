@@ -17,18 +17,26 @@
     aerial: { z: 1, th: 0.55, corner: 3, cth: 0.6, m: 0.3, r: 0.12, h: 0.04, lx: -0.76, lz: 0, f: 0.99 },
   });
   def.partNames = Object.assign({}, def.partNames, { spoiler: 'roof spoiler', aerial: 'roof aerial' });
+  // the garage's parts (docs/deli/pmalix.md): the wing in the car's own spoiler, the aerial in its own part, the cap on its fuel flap
+  if (def.mounts) { const m = def.mounts;
+    m.krilo = { x: xRoofR, w: 0.495, part: 'spoiler' };
+    m.antena = Object.assign({}, m.antena, { x: -1.4, z: 0.3, fin: [xRoofR + 0.2, 0], front: [-0.3, 0.44], part: 'aerial' });   // (clear of a wing on the roof's edge)
+    const r3 = (v) => Math.round(v * 1000) / 1000; m.relijske_luci.bumper[0] = r3(m.relijske_luci.bumper[0] - 0.01); m.relijske_luci.nose[0] = r3(m.relijske_luci.nose[0] - 0.016);
+    m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0;
+    m.zamasek = { x: -1.52, y: 0.9, z: 0.869, r: 0.045 }; }
   const build = def.look.build;
   def.look.build = function (K) {
     build.call(this, K);
     const ROOF = K.rgb(0xe9e7e2), RED = [0.75, 0.08, 0.07];
     // the roof spoiler over the hatch's glass: its blade, two end fins under it, the third brake lamp in its trailing edge
-    K.part('spoiler', () => {
+    // (the garage's wing, krilo, in its place and in its part when fitted: the row has deliOwn krilo, antena)
+    K.part('spoiler', () => K.deli('krilo', () => {
       K.wingPlank(xRoofR + 0.06, H - 0.08, xRoofR - 0.2, H - 0.13, 0.03, -0.495, 0.495, ROOF);
       for (const sd of [-1, 1]) K.plate([[xRoofR + 0.05, H - 0.1, sd * 0.5], [xRoofR - 0.2, H - 0.15, sd * 0.5], [xRoofR - 0.2, H - 0.12, sd * 0.5], [xRoofR + 0.04, H - 0.07, sd * 0.5]], 0.02, ROOF);
       K.rect(xRoofR - 0.207, H - 0.142, 0, 0.32, 0.018, RED, { dir: '-x' });
-    }, { noCrush: true, hinge: [[xRoofR + 0.04, H - 0.09, -0.45], [xRoofR + 0.04, H - 0.09, 0.45]] });
+    }), { noCrush: true, hinge: [[xRoofR + 0.04, H - 0.09, -0.45], [xRoofR + 0.04, H - 0.09, 0.45]] });
     // the shark fin on the roof's rear, in the roof's colour
-    K.part('aerial', () => K.plate([[-1.43, 1.515, 0], [-1.64, 1.505, 0], [-1.63, 1.572, 0], [-1.585, 1.576, 0]], 0.04, ROOF), { noDent: true });
+    K.part('aerial', () => K.deli('antena', () => K.plate([[-1.43, 1.515, 0], [-1.64, 1.505, 0], [-1.63, 1.572, 0], [-1.585, 1.576, 0]], 0.04, ROOF)), { noDent: true });
     // ---- the cabin (the inner block: seen once a door opens, a pane breaks or a part is off) ----
     const IN = { inner: true, part: 'body' }, PL = [0.12, 0.12, 0.13], PL2 = [0.2, 0.2, 0.21], PL3 = [0.42, 0.43, 0.45];
     const SEAT = [0.43, 0.41, 0.38], SEAT2 = [0.16, 0.16, 0.17], CARP = [0.09, 0.09, 0.095], BLK = [0.04, 0.04, 0.045], TRIM = K.shade(K.paint, 0.8);
@@ -98,9 +106,9 @@
     // the handles' grips out of their recesses (mk's rects), the fuel flap on the right rear quarter
     for (const sd of [-1, 1]) for (const [x, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, 'body']])
       K.box(x - 0.01, 0.942, sd * (W + 0.016), 0.12, 0.016, 0.014, 0, GRIP, null, false, { host });
-    K.rect(-1.52, 0.9, W + 0.004, 0.15, 0.11, K.shade(P, 0.9), { dir: 'z', host: 'body' });
+    if (!K.deliOn.zamasek) { K.rect(-1.52, 0.9, W + 0.004, 0.15, 0.11, K.shade(P, 0.9), { dir: 'z', host: 'body' });   // (the garage's cap in the flap's place)
     for (const [y, h] of [[0.955, 0.006], [0.845, 0.006]]) K.rect(-1.52, y, W + 0.005, 0.15, h, GAP, { dir: 'z', host: 'body' });
-    for (const x of [-1.444, -1.596]) K.rect(x, 0.9, W + 0.005, 0.006, 0.116, GAP, { dir: 'z', host: 'body' });
+    for (const x of [-1.444, -1.596]) K.rect(x, 0.9, W + 0.005, 0.006, 0.116, GAP, { dir: 'z', host: 'body' }); }
     // the rubber round the windscreen's foot, the hatch's glass's foot; the drip rails along the roof's edges over the doors
     K.bar([xCowl - 0.005, 1.163, -0.64], [xCowl - 0.005, 1.163, 0.64], 0.009, RUB, { n: 4 });
     K.bar([T + 0.065, 1.085, -0.6], [T + 0.065, 1.085, 0.6], 0.009, RUB, { n: 4, part: 'trunk' });
@@ -111,17 +119,17 @@
       K.box(xCowl - 0.02, 1.0, z - 0.26, 0.03, 0.02, 0.03, 0, PL2, null, false, { part: 'wiperFront' }); }
     // the indicators beside the head lamps (their outer quarter), each head lamp's two reflectors; an indicator on each mirror's outer face
     for (const sd of [-1, 1]) { const host = sd < 0 ? 'headL' : 'headR', o = { host };
-      K.rect(N + 0.0105, hlY, sd * (hlZ + hlW * 0.36), hlW * 0.26, hlH * 0.8, AMB, o);
+      if (!K.deliOn.zarometi) { K.rect(N + 0.0105, hlY, sd * (hlZ + hlW * 0.36), hlW * 0.26, hlH * 0.8, AMB, o);   // (the garage's lamps bring their own insides)
       for (const dz of [-0.07, 0.025]) { K.discX(N + 0.0105, hlY, sd * (hlZ + dz), 0.031, 8, [0.78, 0.8, 0.83], 1, o);
-        K.discX(N + 0.0115, hlY, sd * (hlZ + dz), 0.013, 6, [0.98, 0.97, 0.92], 1, o); }
-      K.rect(0.735, 1.09, sd * 1.0015, 0.09, 0.014, AMB, { dir: sd < 0 ? '-z' : 'z', part: sd < 0 ? 'mirrorL' : 'mirrorR' }); }
+        K.discX(N + 0.0115, hlY, sd * (hlZ + dz), 0.013, 6, [0.98, 0.97, 0.92], 1, o); } }
+      if (!K.deliOn.zmigavci && !K.deliOn.ogledala) K.rect(0.735, 1.09, sd * 1.0015, 0.09, 0.014, AMB, { dir: sd < 0 ? '-z' : 'z', part: sd < 0 ? 'mirrorL' : 'mirrorR' }); }
     // the tail lamps' segments over their lenses: the reverse light inboard (white), the indicator outboard (amber), a dark rib between
-    for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR', o = { dir: '-x', host }, xL = T - 0.0575;
+    if (!K.deliOn.zadnje_luci) for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR', o = { dir: '-x', host }, xL = T - 0.0575;
       K.rect(xL, tlY - 0.025, sd * (tlZ - 0.12), 0.09, 0.045, [0.93, 0.93, 0.91], o);
       K.rect(xL, tlY - 0.025, sd * (tlZ + 0.12), 0.09, 0.045, AMB, o);
       K.rect(xL - 0.0005, tlY + 0.004, sd * tlZ, 0.34, 0.008, [0.42, 0.06, 0.05], o); }
     // a mesh over the grille (vertical bars across its two slats) and over the lower intake
-    { const gw = 2 * (hlZ - hlW / 2) - 0.06; for (let i = 0; i < 11; i++) K.rect(N + 0.008, hlY, (i - 5) / 5 * (gw / 2 - 0.03), 0.007, 0.06, MESH); }
+    if (!K.deliOn.maska) { const gw = 2 * (hlZ - hlW / 2) - 0.06; for (let i = 0; i < 11; i++) K.rect(N + 0.008, hlY, (i - 5) / 5 * (gw / 2 - 0.03), 0.007, 0.06, MESH); }
     K.part('bumperF', () => { const wI = W * 0.55; for (let i = 0; i < 7; i++) K.rect(N + 0.006, 0.41, (i - 3) / 3 * (wI / 2 - 0.03), 0.007, 0.05, MESH); });
     // the plates: a frame round each, a blue strip at its left end (as seen), five dark bars for the characters
     const plate = (x, y, dir, part) => { const s = dir === 'x' ? 1 : -1, o = { dir, part };
@@ -130,7 +138,7 @@
       for (let i = 0; i < 5; i++) K.rect(x + s * 0.0015, y, s * (0.12 - i * 0.075), 0.05, 0.045, CHR, o); };
     plate(N + 0.0045, 0.54, 'x', 'bumperF'); plate(T - 0.0065, 0.67, '-x', 'trunk');
     // the exhaust's tip (a bright ring, dark in it), the rear fog lamp on the left of the bumper
-    K.part('bumperR', () => { K.discX(T - 0.012, 0.32, -0.515, 0.037, 10, CH, -1); K.discX(T - 0.013, 0.32, -0.515, 0.025, 8, [0.1, 0.1, 0.11], -1);
+    K.part('bumperR', () => { if (!K.deliOn.auspuh) { K.discX(T - 0.012, 0.32, -0.515, 0.037, 10, CH, -1); K.discX(T - 0.013, 0.32, -0.515, 0.025, 8, [0.1, 0.1, 0.11], -1); }
       K.rect(T - 0.005, 0.42, -0.36, 0.09, 0.03, [0.62, 0.06, 0.05], { dir: '-x' }); });
     // ---- inside (Visoki): the rear-view mirror on the screen's top, the sun visors, the rear headrests, the belts, the pedals ----
     const inn = (x) => Object.assign({}, IN, x);

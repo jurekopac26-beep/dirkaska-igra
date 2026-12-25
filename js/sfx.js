@@ -12,10 +12,19 @@ const Sfx = (function () {
   let sirenV = null, radioV = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
   let lastCrash = 0, running = false;
 
-  function create(hint) {
+  function create(hint) { const g = createG(hint); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+  // the context and its voices in steps (prepare: the garage, a few ms each, so that no frame waits for all of them). Between two steps ctx
+  // is let go, so nothing plays on half of them; were it all made at once meanwhile (resume), these are left. raw: noise made beforehand
+  function* rest() {
+    const c = ctx; ctx = null; yield;
+    if (ctx) { try { const p = c.close(); if (p && p.catch) p.catch(() => { }); } catch (_) { } return true; }
+    ctx = c; return false;
+  }
+  function* createG(hint, raw) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { W.err = errName(e); return false; } }
+    if (yield* rest()) return true;
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
@@ -25,8 +34,10 @@ const Sfx = (function () {
     // noise buffer
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < d.length; i++) d[i] = raw ? raw[i % raw.length] : Math.random() * 2 - 1;
+    if (yield* rest()) return true;
     eng = engineVoice(1.0, false);
+    if (yield* rest()) return true;
     ai = [engineVoice(0.28, true), engineVoice(0.22, true), engineVoice(0.18, true)];
     squeal = squealVoice();
     rumble = noiseVoice('lowpass', 220, 0.8);
@@ -34,9 +45,13 @@ const Sfx = (function () {
     wind = noiseVoice('bandpass', 700, 0.6);
     rainV = noiseVoice('bandpass', 3200, 0.35);   // rain: the steady patter, and the hiss of the tyres through the water
     hiss = noiseVoice('bandpass', 1400, 0.8);
-    heli = heliVoice(); echo = echoFx();
+    if (yield* rest()) return true;
+    heli = heliVoice(); if (yield* rest()) return true;
+    echo = echoFx();
     gravel = noiseVoice('bandpass', 2600, 0.7); spray = noiseVoice('highpass', 1500, 0.5); crowd = crowdVoice();
+    if (yield* rest()) return true;
     stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); stEcho = standFx(); sirenV = sirenVoice(); radioV = radioBedVoice();
+    master.gain.value = enabled ? volume : 0; bus.gain.value = running ? 1 : 0;   // (set meanwhile)
     return true;
   }
   function shaperCurve(k) {
@@ -1371,18 +1386,28 @@ const Sfx = (function () {
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); } }   // (refused: heal and watch try again)
     idleKick();
   }
-  function setEnabled(v) { enabled = !!v; if (master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
+  // the garage (js/garage3d.js), so that no touch waits for the sound: prepare() makes the context and its voices in steps,
+  // after the first touch (before it the browser refuses them, with a warning each); warm(M), a step a frame, the model's two waves before its engine is heard: true when they are there
+  function* prepare(raw) { return !!ctx || (yield* createG(undefined, raw)); }
+  function warm(M) {
+    const k = M && M.sndP && M.sndP.kind; if (!ctx || !k || !KITS[k] || KITS[k].ev) return true;
+    for (const off of [false, true]) { const key = wkey(k, off); if ((kitWaves.get(ctx) || {})[key]) continue;
+      if ('spec:' + key in done) kitWave(ctx, k, off); else slice('spec:' + key, specJob(k, off), performance.now() + 4);
+      return false; }
+    return true;
+  }
+  function setEnabled(v) { enabled = !!v; if (ctx && master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
   function setRunning(v) { // race sounds audible?
     if (v && !running) { W.t = 0; W.bad = 0; W.tries = 0; }   // (watch: from the start again)
     running = !!v;
-    if (bus) bus.gain.setTargetAtTime(running ? 1 : 0, ctx.currentTime, running ? 0.08 : 0.03);
+    if (ctx && bus) bus.gain.setTargetAtTime(running ? 1 : 0, ctx.currentTime, running ? 0.08 : 0.03);
     idleKick();
   }
   function suspend() { if (ctx && ctx.state === 'running') { try { ctx.suspend(); } catch (_) { } } }
   // the commentator speaking (Comm.talking): everything else ~9 dB down under the voice, quickly in, slowly back (no pumping in the short
   // pause between two lines), so the speech (the browser's own, at full volume) is heard over the engines and the crowd
   const DUCK = 0.35;
-  function setDuck(v) { v = !!v; if (!duck || v === duckOn) return; duckOn = v; duck.gain.setTargetAtTime(v ? DUCK : 1, ctx.currentTime, v ? 0.08 : 0.45); }
+  function setDuck(v) { v = !!v; if (!ctx || !duck || v === duckOn) return; duckOn = v; duck.gain.setTargetAtTime(v ? DUCK : 1, ctx.currentTime, v ? 0.08 : 0.45); }
 
   // (a value that is not a number never reaches a param: setTargetAtTime throws on one, and update would stop halfway every frame)
   const set = (p, v, tc) => { if (Number.isFinite(v)) p.setTargetAtTime(v, ctx.currentTime, tc || 0.03); };
@@ -1560,7 +1585,7 @@ const Sfx = (function () {
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
     const ech = race && race.track && race.track.def && race.track.def.echo;   // (a track's own stretches under rock walls, def.echo: [from, to (m after the start line), level])
     let ev = 0; if (ech && player.q) { const dq = player.q.s - race.track.startS; for (const z of ech) ev = Math.max(ev, z[2] * Core.sstep(z[0] - 30, z[0], dq) * (1 - Core.sstep(z[1], z[1] + 30, dq))); }
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? caEcho(race.track, Wd, player.q ? player.q.s : 0) : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? caEcho(race.track, Wd, player.q ? player.q.s : 0) : race && race.track && race.track.def && race.track.def.id === 'trebevic' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Trebević: a soft echo off the forested slope (an approximation, no rock wall by the road in the sources); Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
     set(stEcho.send.gain, 0.3 * standLevel(race && race.track, player.q ? player.q.s : -1e9), 0.12);   // (a grandstand's slap: STAND_ECHO)
@@ -1699,7 +1724,7 @@ const Sfx = (function () {
   }
   // a knocked-over trackside prop: hollow plastic 'tock' for a cone, rubbery thump for tyres, soft thud for straw, woody knock for a crate
   let lastKnock = 0;
-  const POLES = new Set(['bollard', 'lamp', 'sign', 'bsign', 'nsign', 'zaprta', 'vboard', 'flagp', 'cflag', 'dpost', 'rssign', 'rschev', 'rsboard', 'bboard', 'iboard']);   // (Medvode's bollards, lamps, signs and flag poles, a circuit's braking board, the open roads' delineators, signs and boards: the same hollow 'tock' as a post)
+  const POLES = new Set(['bollard', 'lamp', 'sign', 'bsign', 'nsign', 'zaprta', 'vboard', 'flagp', 'cflag', 'dpost', 'rssign', 'rschev', 'rsboard', 'bboard', 'bboards', 'iboard']);   // (Medvode's bollards, lamps, signs and flag poles, a circuit's braking board, the open roads' delineators, signs and boards: the same hollow 'tock' as a post)
   function knock(kind, v) {
     if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(v)) return;
     const now = ctx.currentTime; if (now - lastKnock < 0.05) return; lastKnock = now;
@@ -1934,7 +1959,7 @@ const Sfx = (function () {
   // how the race's sound stands (the tests; Napake's report): the context, its gains, the last peak heard, how often it was built anew and why
   const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
     hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
-  const api = { health, resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
+  const api = { health, resume, prepare, warm, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
     crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;

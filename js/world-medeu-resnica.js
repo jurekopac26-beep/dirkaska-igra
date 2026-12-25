@@ -104,6 +104,7 @@
   /* ---- after the terrain: the drawing ---- */
   const baseX = LK.extra;
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuResnica = lay(o);
+    LK.medeuOnLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));   // (js/world-chase-bt35.js: no patch of grit on a lane or a side street)
     const ex = o.excluded; o.excluded = (x, z) => (ex ? !!ex(x, z) : false) || ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + 1.2); return r; };   // (the roadside's later tufts and ribs keep off the lanes, as js/world-chase-bt6.js widens it for the side roads)
 
   function lay({ scen, out, P, excl, CR }) {
@@ -127,8 +128,10 @@
     for (const [a, b, sd, h, th] of BYROAD) { const Q = []; for (let s = a; s <= b; s += 4) { const p = byBar(T.startS + s, sd, 2.1); Q.push([p[0], p[1]]); } st.byroad += wall(Q, h, th, CONC, CONC_T); }
     for (const [h, Q] of WALLS) st.walls += wall(walk(Q, 3), h, 0.4, CONC, CONC_T);
 
-    // the guard rails: a post every 4 m and the beam between them (two bands, as the wave of a real one)
-    for (const [a, b, sd] of RAILS) { let A = null; for (let s = a; s <= b; s += 4) { const p = byBar(T.startS + s, sd, 2.0), B = past(p[0], p[1]) >= OUT - 0.1 && !taken(p[0], p[1], 0.2) ? [p[0], caGround(p[0], p[1]), p[1]] : null;
+    // the guard rails: a post every 4 m and the beam between them (two bands, as the wave of a real one); the mapped rail runs between this road and the
+    // old one, and the game's wider verge pushes it out onto the old road: no post on a way's surface
+    const onWay = LK.medeuOnWay || (() => false);
+    for (const [a, b, sd] of RAILS) { let A = null; for (let s = a; s <= b; s += 4) { const p = byBar(T.startS + s, sd, 2.0), B = past(p[0], p[1]) >= OUT - 0.1 && !taken(p[0], p[1], 0.2) && !onWay(p[0], p[1], 0.3) ? [p[0], caGround(p[0], p[1]), p[1]] : null;
       if (B) { cyl(G(B[0], B[2]), B[0], B[1] - 0.3, B[2], 0.06, 1.0, 4, STEEL); if (A) { for (const y of [0.5, 0.66]) ouRod(G(B[0], B[2]), [A[0], A[1] + y, A[2]], [B[0], B[1] + y, B[2]], 0.075, STEEL, 4); st.rails += 4; } } A = B; } }
 
     // the fences: posts and three rails
@@ -154,8 +157,13 @@
     const yAt = (x, z) => { const g = caGround(x, z), n = near(x, z); if (!n) return [g + 0.07, 0]; const a = Math.abs(n.lat), w = T.wAt ? T.wAt(n.i) : T.w, ry = at(n.s, 0)[2]; if (a > bar(n.i, n.sd) + 1.9) return [g + 0.07, 0];
       if (a <= w - 0.3) return [ry - 0.06, 1]; if (a <= w) return [ry + 0.02, 0]; const f = clamp(n.s / T.ds, 0, T.N - 1), i = Math.min(T.N - 2, Math.floor(f)), v = (d) => PF({ d, i, s: -1 }, true) * (1 - f + i) + PF({ d, i: i + 1, s: -1 }, true) * (f - i); if (!PF) return [g + 0.07, 0];
       let y = v(n.lat); for (const e of [0.5, 1]) y = Math.max(y, Math.min(v(n.sd * Math.max(w, a - e)), v(n.lat + n.sd * e))); return [Math.max(g, ry + y) + 0.07, 0]; };   // (the ditch filled under the lane)
-    for (const [W, Q0] of ESCAPE) { const M = 6, Q = walk(Q0, 0.5).filter((p, j, A) => j % 3 === 0 || j === A.length - 1 || past(p[0], p[1]) < OUT + W), R = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = []; for (let m = 0; m <= M; m++) { const e = (m / M - 0.5) * W, x = p[0] - (b[1] - a[1]) / L * e, z = p[1] + (b[0] - a[0]) / L * e, y = yAt(x, z); r.push([x, y[0], z, y[1]]); } return r; });
-      for (let j = 0; j + 1 < R.length; j++) for (let m = 0; m < M; m++) { const q = [R[j][m], R[j][m + 1], R[j + 1][m + 1], R[j + 1][m]]; if (q.every((v) => v[3])) continue; const w = 0.95 + 0.08 * rpHash(j >> 4, 77), c = ASPH.map((v) => v * w); G(q[0][0], q[0][2]).quadUp(q[0].slice(0, 3), q[1].slice(0, 3), q[2].slice(0, 3), q[3].slice(0, 3), [c, c, c, c]); st.escape++; } }
+    // (the lane meets the road at a sharp angle: its cells are cut along the asphalt's edge, whole ones left a saw's teeth of the verge between them and
+    // lay over the edge line; lit by one normal to a row, as the other ways: each triangle's own showed as lighter and darker pieces)
+    const edge = (v) => { const n = near(v[0], v[2]); return n ? Math.abs(n.lat) - (T.wAt ? T.wAt(n.i) : T.w) : 9; };
+    const cut = (Q) => { const D = Q.map(edge), O = []; if (D.every((d) => d >= 0)) return Q; for (let k = 0; k < Q.length; k++) { const n = (k + 1) % Q.length, a = Q[k], b = Q[n]; if (D[k] >= 0) O.push(a);
+      if ((D[k] >= 0) !== (D[n] >= 0)) { let lo = 0, hi = 1, x = 0, z = 0; for (let t = 0; t < 14; t++) { const f = (lo + hi) / 2; x = a[0] + (b[0] - a[0]) * f; z = a[2] + (b[2] - a[2]) * f; if ((edge([x, 0, z]) >= 0) === (D[k] >= 0)) lo = f; else hi = f; } O.push([x, at(near(x, z).s, 0)[2] + 0.01, z]); } } return O; };
+    for (const [W, Q0] of ESCAPE) { const M = 6, Q = walk(Q0, 0.5).filter((p, j, A) => j % 3 === 0 || j === A.length - 1 || past(p[0], p[1]) < OUT + W), R = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = []; for (let m = 0; m <= M; m++) { const e = (m / M - 0.5) * W, x = p[0] - (b[1] - a[1]) / L * e, z = p[1] + (b[0] - a[0]) / L * e, y = yAt(x, z); r.push([x, y[0], z, y[1]]); } return r; }); if (LK.medeuDrape) LK.medeuDrape(R, 3); const NR = LK.medeuRowN ? LK.medeuRowN(R) : R.map(() => [0, 1, 0]);
+      for (let j = 0; j + 1 < R.length; j++) for (let m = 0; m < M; m++) { const q = cut([R[j][m], R[j][m + 1], R[j + 1][m + 1], R[j + 1][m]]); if (q.length < 3) continue; const w = 0.95 + 0.08 * rpHash(j >> 4, 77), c = ASPH.map((v) => v * w); const g = G(R[j][m][0], R[j][m][2]), V = q.map((v) => v.slice(0, 3)), nv = (k) => { const v = q[k]; return R[j + 1].includes(v) ? NR[j + 1] : NR[j]; }; for (let k = 1; k + 1 < V.length; k++) g.triON(V[0], V[k], V[k + 1], nv(0), nv(k), nv(k + 1), [V[0][0], V[0][1] - 9, V[0][2]], c, c, c); st.escape++; } }
 
     // the rows' trees: broadleaved, a trunk and three clumps of leaves
     let jt = 0; ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const y = caGround(x, z), g = G(x, z), h = 6.5 + 2.5 * rpHash(k, 51), c = LEAF[k % 3]; cyl(g, x, y - 0.3, z, 0.17, h * 0.5, 5, BARK, null, 0.11);

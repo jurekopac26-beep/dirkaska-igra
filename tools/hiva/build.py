@@ -140,6 +140,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     rainP: 0.06,   // (Khiva: a desert oasis, ~100 mm of rain a year, the most in spring)
     comm: %(comm)s,
     zivali: { a: ['stork'], t: [], city: true },
+    noAnimals: true,   // (a circuit has no animals: the user's choice of 24. 11. 2026, World.noAnimals, js/world-zivali.js)
     id: 'hiva', name: 'Hiva, Uzbekistan', theme: 'hiva', laps: 3, halfWidth: 4.6,
     desc: %(desc)s,
     en: { name: 'Khiva, Uzbekistan', desc: %(desc_en)s },
@@ -248,10 +249,13 @@ def build_world():
     gf, af = grid('far'); fh = af.astype(np.float32) / 10.0 - 100.0
     n2 = gf['nx'] // 2; fh = fh[:n2 * 2, :n2 * 2].reshape(n2, 2, n2, 2).max(axis=(1, 3))
     FAR = dict(x0=round(gf['x0'] - O[0], 1), z0=round(gf['z0'] - O[1], 1), n=n2, cell=gf['cell'] * 2, lo=0, step=2, b64=b64bytes(np.clip(np.round(fh / 2), 0, 255)))
+    keep = [i for i, b in enumerate(J['bld']) if max(b[2], b[3]) < 90]; BK = [J['bld'][i] for i in keep]; NEW = {o: n for n, o in enumerate(keep)}
+    BO = [[NEW[i], [round(v - O[k % 2], 1) for k, v in enumerate(fl)]] for i, fl in J.get('bldOutline', []) if i in NEW]
     KIND_W = {'wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
     data = {
         'dem': D, 'lc': LC, 'far': FAR,
-        'bld': [[round(b[0] - O[0], 1), round(b[1] - O[1], 1), b[2], b[3], round(b[4], 2), b[5], b[6]] for b in J['bld'] if max(b[2], b[3]) < 90],
+        'bld': [[round(b[0] - O[0], 1), round(b[1] - O[1], 1), b[2], b[3], round(b[4], 2), b[5], b[6]] for b in BK],
+        'bo': BO,   # (realizem 7: OSM's outlines of the non-rectangular footprints, [index into bld, [x, z, ...]])
         'walls': [[KIND_W.get(w[0], 3), sh(w[3])] for w in J['walls'] if w[0] != 'city_wall'],
         'cwall': [[h, sh(fl)] for _, h, fl in OB['cwall']],   # (tools/hiva/obzidje.py: OSM's walls whole, not clipped at 30 m)
         'towers': [sh(t[1:]) for t in OB['towers']], 'gates': [[h, sh(fl)] for _, h, fl in OB['gates']],

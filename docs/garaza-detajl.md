@@ -34,10 +34,13 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 
 - Shrani ga `js/game.js` ob koncu karierne dirke za avto, ki ga je vozil igralec: `career.skoda[<id>]` v obstoječi shrambi kariere. Nepopravljena škoda se sešteva (največja vrednost cone, unija delov).
 - V garaži ga bere `js/garage.js` (`spec.skoda`); servis »Karoserija« ali gumb »Popravi« ga izbriše.
+- Zrcalo samo za videz (24. 12.): `localStorage['tdgp-skoda'] = { <id>: zapis }`. Igra ga zapiše po vsaki končani dirki (cilj, odstop ali KONEC IGRE; enkrat na dirko; ne v spletu, izzivu in šoli) za vsak avto, tudi nekupljen ali najet; za lasten avto kariere je kopija `career.skoda[<id>]`. Garaža iz njega nariše nekupljene avte (način igre) in vse avte poskusnih profilov; »Popravi« in »Pranje« sta tam brezplačna. Na lastništvo, denar, kariero in vožnjo ne vpliva. Shrani se tudi najrahlejši udarec ali praska.
+- Meni kot garaža (24. 12.): povsod, kjer meni nariše igralčev avto (dvorišče novega menija `js/menu-car.js`, slika `carPic` → `Render.carShot`, zaslon avtov `Render.setShowCar`), je to avto iz garaže: barva, številka, deli (`deliOf`), črte (`stripeOf`) in zapis zadnje dirke (`skodaKaze`), narisan z `Render.garageQuiet` (kot `garageState`, brez delcev). Ključ avta na dvorišču in predpomnilnika slik vsebuje vse to, zato se po vrnitvi iz garaže avto zgradi znova. Izjeme: pripravljene slike šestih avtov (`HAS_CAR_IMG`) in sličice na zemljevidu (`js/newmap.js`) kažejo samo barvo.
+- Ista garaža povsod (24. 12.): poskusni profili garaže (Začetnik, Polna igra, Veteran) shranijo avte samo v `apex-garage`, ne v kariero. Meni in dirka jih zato bereta od tam (`js/game.js` `maketaLoad`, `vidCar`): barva, številka, deli in črte avta, ki ga ima profil v lasti; drugače velja kariera. Na dirki so deli takega profila **samo videz** (`playerVidez` v `js/core.js`): učinke dajejo samo deli prave garaže, v kariero se nič ne zapiše. Zunaj kariere avto začne dirko z udrtinami in umazanijo iz `tdgp-skoda` (`skodaVozi`), brez vpliva na vožnjo in poškodbe.
 
 ### Enako stanje kot na cilju (odločitev 4. 12.)
 Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
-`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
+`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), red?: [[koliko udarcev prej, del, biti]], lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`red`: kdaj med udarci se je del razmajal ali se je streha vdala, `#streha`; brez njega vse po zadnjem udarcu; krilni deli avtov z aerodinamiko samo po njem, ker imajo v dirki svoje cone; `char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
 - Garaža (`Render.garageState`) na avtu ponovi iste udarce (`applyDent`), iste izgubljene dele, kolesa, steklo in luči; umazanija, blato in praske so iste vrednosti kot na cilju. Prikaz je tedaj vedno poln (način `dirka`), ne glede na `?skoda`.
 - Nepopravljeno: udarci prejšnje dirke ostanejo in se dodajo novi; popravilo v boksu jih izbriše. Umazanija je vedno tista z zadnjega cilja.
 - **Popravi** / »Karoserija« pusti umazanijo (`GarazaOsnova.popravljeno`), **Pranje** pusti škodo (`GarazaOsnova.oprano`); oboje izbriše posnetek.
@@ -86,14 +89,31 @@ Znano: steklo osnovnega modela je ena mreža, zato se izgubljeno steklo v B ne s
 
 
 ## Vrata in šipe (24. 12. 2026)
-V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odprejo tudi v resnici. Koda: `js/garage-odpiranje.js` (popis, šipe zunaj vrat, navidezna vrata) in majhni kavlji v `js/garage3d.js` (`OPEN_KEY`, `partAt`, `hinged`, `winOf`, `winSet`, `winTap`). Samo garaža: dirka datoteke ne naloži, modeli (`js/cars/`) in `js/render.js` so nespremenjeni; dokler je vse zaprto, ni novih klicev risanja, in nič se ne računa v vsaki sličici. Preizkus: `node tests/garage-odpiranje.test.js` (z `--tabela` izpiše spodnjo tabelo).
+V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odprejo tudi v resnici. Koda: `js/garage-odpiranje.js` (popis, šipe zunaj vrat, navidezna vrata, izrez) in majhni kavlji v `js/garage3d.js` (`OPEN_KEY`, `partAt`, `hinged`, `winOf`, `winSet`, `winTap`, `odpMesh`, `odpHit`). Samo garaža: dirka datoteke ne naloži, modeli (`js/cars/`) in `js/render.js` so nespremenjeni; dokler je vse zaprto, ni novih klicev risanja, in nič se ne računa v vsaki sličici. Preizkus: `node tests/garage-odpiranje.test.js` (z `--tabela` izpiše spodnjo tabelo).
 
-- **Vrata**: klik na vrata jih zavrti okoli tečaja na sprednjem robu (prtljažna in zadnja na zgornjem); zadaj se vidi notranja stran dela. Zadnja stranska vrata s svojim razponom (`door2L`, `door2R`: predsednik, skobec) se zdaj odprejo; pri zlatici in mrmotu so izrezana iz lupine (navidezna vrata, podatki `VOZ` v `js/garage-odpiranje.js`).
-- **Šipe**: klik na šipo. Stranske v vratih (`DL`, `DR`, `D2L`, `D2R`) se spustijo v vrata; trikotne in zadnje bočne (`TL`, `TR`, `SL`, `SR`) se odklopijo (tečaj spredaj, zadnji rob ~6 cm navzven); zadnja šipa v prtljažnih vratih (`R`, stolpec »Z vrati«) se odpre z vrati. Imena so enaka kot v popisu šip za trke (`sipe`).
+- **Vrata**: klik na vrata jih zavrti okoli tečaja na sprednjem robu (prtljažna in zadnja na zgornjem); zadaj se vidi notranja stran dela. Zadnja stranska vrata s svojim razponom (`door2L`, `door2R`: predsednik, skobec, medved, kozorog) se zdaj odprejo; pri zlatici in mrmotu so cel kos lupine (navidezna vrata, podatki `VOZ` v `js/garage-odpiranje.js`); z aero kompletom s pragovi (2, 3, 5, 6, 7) prag seka rob vrat, zato jih garaža izreže kot spodaj. Vrata, ki jih trgovina za to vozilo nima (prtljažna pri kozorogu, medvedu, mrožu, turu, vranu), se ob dotiku vseeno odprejo, brez menija in brez napisa »tega dela nima«.
+- **Izrez samo v garaži** (»(izrez)« in »(drsna)« v tabeli): kjer so zadnja stranska vrata na modelu samo šiv na lupini (merjasec, tur, mrozdirka, prometna vozila) ali pa so sprednja in zadnja en del (vran, los4x4), garaža ob prvem odprtju enkrat razreže trikotnike, ki jih seka rob vrat (tudi lok kolesa). Dokler so rezana vrata odprta ali njihova šipa spuščena, se kosi rišejo v eni dodatni mreži (`odpMesh`, največ 2 klica risanja s senco); ko je vse zaprto, je mreža odstranjena in lupina natanko takšna kot prej. Drsna vrata (superkombi, nosorogmt, pdruzinski) gredo 11 cm ven in nazaj vzdolž vozila. Model vozila, dirka in golden se ne spremenijo.
+- **Šipe**: klik na šipo. Stranske v vratih (`DL`, `DR`, `D2L`, `D2R`) se spustijo v vrata; trikotne in zadnje bočne (`TL`, `TR`, `SL`, `SR`) se odklopijo (tečaj spredaj, zadnji rob ~6 cm navzven); zadnja šipa v prtljažnih vratih (`R`, stolpec »Z vrati«) se odpre z vrati, tudi pri bočno obešenih zadnjih vratih (medved, vran, los4x4 in prometni pterenec): steklo je vdelano v vrata (vran zaprt in odprt: `docs/slike/vrata-sipe-2-2412/vran-zadnja-vrata.webp`). Imena so enaka kot v popisu šip za trke (`sipe`).
 - **Ostane zaprto, kot v resnici**: vetrobransko steklo (`W`), vlepljeno zadnje steklo (`R` v stolpcu »Šipe zaprte«, `R2`), steklena streha, ozki trakovi (`T`) in bok vetrobrana pri odprtih avtih (`bok`).
 - **Škoda in deli**: razbita šipa se ne premika, odtrgana vrata se ne odprejo; zamenjana vrata, zatemnitev, barva in nalepke se premikajo z delom.
-- **Razlogi v tabeli**: `[stara]` karoserija iz enega kosa brez delov (nič se ne odpre); `[odprt]` odprto vozilo brez stranskih vrat; `[lupina]` zadnja stranska vrata so del lupine in jih brez spremembe modela ni mogoče čisto izrezati; `[skupaj]` sprednja in zadnja stranska vrata so na modelu en del in se odprejo skupaj; `[drsna]` drsna vrata, ki na modelu niso svoj del; `[ne]` vrata zaboja so samo narisana. »bočne (ni)«: vozilo nima bočnih šip.
+- **Razlogi v tabeli**: `[stara]` karoserija iz enega kosa brez delov (nič se ne odpre); `[odprt]` odprto vozilo brez stranskih vrat; `[ne]` vrata zaboja so samo narisana. »bočne (ni)«: vozilo nima bočnih šip.
 - Vozila iz prometa garaža ne kaže (popis je tu zaradi preizkusa); avtobus kot vozilo ne obstaja.
+
+### Stare karoserije brez kita (24. 12. 2026)
+Karoserije iz enega kosa (`[stara]` v spodnji tabeli, ki je izpis preizkusa in ostane tak) se v garaži zdaj odprejo z izrezom. Koda: `js/garage-odpiranje-stare.js` (`GarStare`: okvirji vrat, izrez, notranjost, motorni prostor) in kavlji v `js/garage3d.js` (`stareVd`, `stareLid`, `partAt`, `partGuess`, `winOf`, `odpHit`, `LID_OLD.formula`). Izrez se zgradi ob prvem odprtju; zaprto stanje je bitno enako (preizkus primerja položaje in normale), dirka datoteke ne naloži, `js/cars/` in `js/render.js` sta nespremenjena. Ker je za vrati lupina prazna, garaža ob odprtju doda preprosto notranjost (tla, sedeža, armatura, volan, obloga) in pod pokrovom motor (pri električnem korito).
+
+| Vozilo | Vrata | Pokrov | Šipe |
+|---|---|---|---|
+| kaze, rally, muscle | leva in desna (izrez, notranjost) | pokrov motorja spredaj (izrez, motor) | šipi vrat se spustita |
+| ev, truck | leva in desna (izrez, notranjost) | sprednji pokrov, zgrajen posebej (`loftBonnet`, brez izreza) | šipi vrat se spustita |
+| lm | boka kupole (izrez, približek) | pokrov motorja zadaj (kot prej) | šipi vrat se spustita |
+| formula | nima vrat | obloga motorja se dvigne | nima stranskih šip |
+| vortex, pico, strega, p206 | v garaži se rišejo s kitom: vrata delujejo že prej | pokrov deluje že prej | po zgornji tabeli |
+| kamen | vrata zaboja ostanejo `[ne]` (zadnja stena je del razpona lupine) | – | – |
+
+Klici risanja z vsem odprtim (kader avta): +6 pri kaze, rally in muscle, okoli +36 pri ev in +59 pri truck (večino doda zgrajeni motorni prostor), +9 pri formuli, +29 pri lm (večino doda že prej dvignjeni pokrov z motorjem). V dirki izgubljen pokrov se ne odpre (tako kot `loftBonnet`), vrata teh vozil se v dirki ne odtrgajo; pri umazanem ali poškodovanem avtu se plošča iz dirke odpre skupaj s pokrovom. Preizkusa: `tests/garage-odpiranje-stare.test.js`, `tests/browser/garage-odpiranje-stare.test.mjs`.
+
+![kaze](slike/vrata-stare-2412/kaze.webp) ![rally](slike/vrata-stare-2412/rally.webp) ![muscle](slike/vrata-stare-2412/muscle.webp) ![ev](slike/vrata-stare-2412/ev.webp) ![truck](slike/vrata-stare-2412/truck.webp) ![lm](slike/vrata-stare-2412/lm.webp) ![formula](slike/vrata-stare-2412/formula.webp)
 
 | Vozilo | Vrata se odprejo | Vrata zaprta [razlog] | Šipe: spust | Šipe: odklop | Z vrati | Šipe zaprte |
 |---|---|---|---|---|---|---|
@@ -125,10 +145,10 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 | lev | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
 | zmaj | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
 | pescenjak | – | stranska [odprt] | – | – | – | W bočne (ni) |
-| medved | leva, desna, zadnja | zadnji stranski [skupaj] | DL DR | SL SR | R | W |
+| medved | leva, desna, zadnja leva (novo), zadnja desna (novo), zadnja | – | DL DR D2L D2R | SL SR | R | W |
 | hrosc | leva, desna | – | DL DR | TL SL TR SR | – | W R streha |
 | gozdar | leva, desna, zadnja | – | DL DR | – | – | W R |
-| kozorog | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | – | – | W R streha |
+| kozorog | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | – | – | W R streha |
 | tiger | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
 | tornado | leva, desna, prtljažna | – | DL DR | SL SR | – | W R |
 | strelica | – | stranska [odprt] | – | – | – | W bok |
@@ -136,7 +156,7 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 | bizon | – | stranska [odprt] | – | – | – | W bok |
 | titan | leva, desna | – | DL DR | – | – | W R |
 | kamen | leva, desna | vrata zaboja [ne] | DL DR | – | – | W |
-| superkombi | leva, desna, prtljažna | zadnji stranski [drsna] | DL DR D2L D2R | TL TR | R | W |
+| superkombi | leva, desna, zadnja leva (drsna), zadnja desna (drsna), prtljažna | – | DL DR D2L D2R | TL TR | R | W |
 | predsednik | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | W R |
 | goljat | leva, desna, zadnja | – | – | – | – | W R bočne (ni) |
 | levs | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
@@ -145,35 +165,44 @@ V garaži se s klikom odprejo in spet zaprejo vsa vrata in vse šipe, ki se odpr
 | sakal | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha |
 | gams | leva, desna, prtljažna | – | DL DR | SL SR | R | W T |
 | orel | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha |
-| merjasec | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | SL SR | – | W R T |
+| merjasec | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | – | – | W R T |
 | kuna | leva, desna, prtljažna | – | DL DR | TL SL TR SR | R | W |
 | ris | leva, desna, prtljažna | – | DL DR | SL SR | – | W R T |
 | vidra | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha |
-| tur | leva, desna, zadnja | zadnji stranski [lupina] | DL DR D2L D2R | SL SR | – | W R T |
-| vran | leva, desna, zadnja | zadnji stranski [skupaj] | DL DR | SL SR | R | W |
+| tur | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | – | – | W R T |
+| vran | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | R | W R2 |
 | cisterna | leva, desna | – | DL DR | – | – | W R |
 | zrcalni | leva, desna | – | DL DR | – | – | W |
 | kondor | leva, desna, prtljažna | – | DL DR | SL SR | – | W R streha T |
 | zlatica | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | R | W |
 | mrmot | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | SL SR | – | W R |
 | skobec | leva, desna, zadnja leva (novo), zadnja desna (novo), prtljažna | – | DL DR D2L D2R | – | – | W R |
-| mrozdirka | leva, desna, zadnja | zadnji stranski [lupina] | DL DR D2L D2R | TL TR | – | W R |
+| mrozdirka | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | TL TR | – | W R |
 | sovadirka | leva, desna, prtljažna | – | – | – | – | W bok |
 | hudournik | – | stranska [odprt] | – | – | – | bočne (ni) |
 | srsen | – | stranska [odprt] | – | – | – | bočne (ni) |
-| los4x4 | leva, desna, zadnja | zadnji stranski [skupaj] | DL DR | SL SR | R | W |
+| los4x4 | leva, desna, zadnja leva (izrez), zadnja desna (izrez), zadnja | – | DL DR D2L D2R | SL SR | R | W R2 |
 | mamut | leva, desna, zadnja | – | DL DR | SL SR | R | W |
-| nosorogmt | leva, desna, zadnja | zadnji stranski [drsna] | DL DR | – | R | W R2 |
+| nosorogmt | leva, desna, zadnja leva (drsna), zadnja desna (drsna), zadnja | – | DL DR | – | R | W R2 |
 | slonmt | leva, desna, zadnja | – | DL DR | – | – | W R |
-| pmestni (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pobli (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pkompaktnix (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pdruzinski (promet) | leva, desna, prtljažna | zadnji stranski [drsna] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pkompaktni (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pmalix (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | SL SR | R | W T |
+| pmestni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pobli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pkompaktnix (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pdruzinski (promet) | leva, desna, zadnja leva (drsna), zadnja desna (drsna), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pkompaktni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pmalix (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | SL SR | R | W T |
 | postri (promet) | leva, desna, prtljažna | – | DL DR | SL SR | R | W |
-| pkupex (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pterenec (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pokrogli (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W |
-| pelektricni (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | R | W R2 streha |
-| plimuzina (promet) | leva, desna, prtljažna | zadnji stranski [lupina] | DL DR D2L D2R | TL SL TR SR | – | W R |
+| pkupex (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pterenec (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pokrogli (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W |
+| pelektricni (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | R | W R2 streha |
+| plimuzina (promet) | leva, desna, zadnja leva (izrez), zadnja desna (izrez), prtljažna | – | DL DR D2L D2R | TL SL TR SR | – | W R |
+
+## Notranjost samo za garažo (24. 12. 2026)
+Pet vozil ima za vrati prazno lupino: **nosorogmt, slonmt, los4x4, mrozdirka, mamut**. Ob prvem odprtju vrat jim garaža zgradi notranjost kot **eno dodatno mrežo na vozilo** (`GarOdp.NOTR` in `GarOdp.notr` v `js/garage-odpiranje.js`, kavelj `notrMesh` v `js/garage3d.js`, klican iz `hinged` tako kot `odpMesh`). Dirka, `js/cars/` in `js/render.js` so nespremenjeni.
+
+- **Kaj dobi vozilo**: tla s predpražniki, armatura z dvema urama in stikali (los4x4 celo armaturo, mrozdirka zaslon in sredinsko konzolo), volan na drogu, stranske opore sedežev (dirkalni sedež z oporo za čelado pri vozilih z voznikom na sredini, zadnja klop pri los4x4 in mrozdirka), obloga vsakih vrat (vložek, naslon za roko, žep, ročaj).
+- **Obloga vrat** pripada svojim vratom in se vrti ali drsi z njimi (ista preslikava kot vrata); ostalo miruje.
+- **Cena**: 494 do 838 trikotnikov in en klic risanja več, samo dokler so odprta katera vrata ali zadnja vrata (prtljažnik); mreža ne meče sence in ni klikljiva. Ko so vsa vrata zaprta, mreže ni in zaprto stanje je enako kot prej.
+- **Oblika** je verjetna za vrsto vozila (pošastni tovornjak, terenec, dirkalnik), brez znamk in napisov; barve so temno sive, nobena ni črna.
+- Podatki so mere v koordinatah modela (tla, armatura, volan, sedeži, notranja stran vrat); če se model spremeni, se popravijo v `NOTR`. Preizkus: `tests/garage-odpiranje.test.js`, `tests/browser/garage-odpiranje.test.mjs` (točka 4). Slike prej in potem: `docs/slike/notranjost-pet-2412/`.
