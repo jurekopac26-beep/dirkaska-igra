@@ -44,6 +44,11 @@ const least = (w, m) => [271, 204].map(far => { const { T, out } = w, F = out.dy
     const lat = dx * T.nx[i] + dz * T.nz[i]; q = Math.min(q, Math.hypot(lat, Math.max(0, Math.abs(dx * T.tx[i] + dz * T.tz[i]) - T.ds)) - (lat > 0 ? T.br[i] : T.bl[i])); } return q; };
   const pot = out.marks.pot, pec = out.marks.pec, off = pot.map(p => q0(p[0], p[1])), St = T.def.streams;
   check('the footway by the road: its slabs past the barrier', pot.length >= 10 && off.every(d => d > 0.85), `${pot.length} slabs, nearest ${Math.min(...off).toFixed(2)} m past it`);
+  const trg = out.marks.trg; let kr = 0, cone = 0;
+  out.root.traverse(m => { if (!m.isMesh || !m.userData.rob) return; const p = m.geometry.attributes.position.array, c = m.geometry.attributes.color; if (c.itemSize === 4) { kr++; return; }
+    for (let k = 0; k + 53 < p.length; k += 9) { let same = false; for (const v of [0, 3, 6]) if ([1, 2, 3, 4, 5].every(q => [0, 3, 6].some(u => p[k + q * 9 + u] === p[k + v] && p[k + q * 9 + u + 1] === p[k + v + 1] && p[k + q * 9 + u + 2] === p[k + v + 2]))) same = true; if (same && Math.max(p[k + 1], p[k + 4], p[k + 7]) - Math.min(p[k + 1], p[k + 4], p[k + 7]) > 0.15) cone++; } });
+  check('the paved area at the road\'s end (def.obcestje.trg): past the barrier', trg.length > 60 && trg.every(p => q0(p[0], p[1]) > 0.8), `${trg.length} pieces`);
+  check('the roadside: soft-edged patches, no six-sided cones for shrubs (the flat stones under 15 cm stay)', kr > 0 && out.robGrm > 1000 && cone === 0, `${kr} meshes of patches, ${out.robGrm} clumps, ${cone} cones left`);
   const bed = (x, z) => Math.min(...St.flatMap(q => { const o = []; for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = Math.max(0, Math.min(1, ((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz))); o.push(Math.hypot(x - q[k] - ux * t, z - q[k + 1] - uz * t)); } return o; }));
   check('the limestone outcrops: none in a stream\'s bed, none on the road', pec.length > 60 && pec.every(p => bed(p[0], p[1]) > p[2] * 0.9 && q0(p[0], p[1]) > 0.8), `${pec.length} outcrops`);
 }
