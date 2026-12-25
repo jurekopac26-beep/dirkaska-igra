@@ -10,6 +10,9 @@
 //     mouths of the side roads def.stranske (js/world-cesta.js): third phase, 24. 12. 2026;
 //   - OpenStreetMap's houses (def.bld) as the houses of a Samoan village (one storey of painted block walls on a raised concrete floor, a low
 //     hipped roof of corrugated iron) instead of the shared world's alpine huts (below, »houses«);
+//     within NEAR m of the road with windows, doors, verandas, posts and a sheeted roof (»fine«);
+//   - the shared dwarf pine and juniper mats become leafy bushes, and by the houses coconut palms (L.treeGeo, L.tree); no big grey boulders
+//     but on bare ground (L.noRockLC);
 //   - behind that edge, 14-36 m from the road where the land cover is forest or bush, a second, denser band: the vine's big blankets, tree
 //     ferns, wild banana and the pioneer trees of the secondary forest with their flat umbrella crowns over it (albizia and Macaranga:
 //     an assumption by the forest's kind, ESA WorldCover gives no species);
@@ -110,16 +113,16 @@
       puff(g, cx, y + h, cz, R * 0.8, 0.75, BREAD, r_, 0.25, 0.5, 1.05); leaves(g, cx, y + h, cz, R * 0.8, 0.75, 18, 0.7, 0.34, BREAD, BREAD2, r_); }
   }
   const BARK = [0.62, 0.6, 0.52], CANOPY = [0.16, 0.34, 0.11], CANOPY2 = [0.22, 0.4, 0.13];
-  function pioneer(g, x, y, z, h, q, r_) {   // a pioneer tree of the secondary forest: a tall thin pale trunk, three flat tiers of an umbrella crown
+  function pioneer(g, x, y, z, h, q, r_, n) {   // a pioneer tree of the secondary forest: a tall thin pale trunk, n (two or three) flat tiers of an umbrella crown
     cyl(g, x, y - 0.2, z, 0.16, h + 0.2, 4, BARK, null, 0.11);
     const col = mix(CANOPY, CANOPY2, q), R = 1.9 + 0.9 * q;
-    for (let k = 0; k < 3; k++) { const a = q * 11 + k * 2.094, d = R * 0.75, cy = y + h + 0.2 + 0.5 * k, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d;
+    for (let k = 0; k < n; k++) { const a = q * 11 + k * 6.283 / n, d = R * 0.75, cy = y + h + 0.2 + 0.5 * k, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d;
       puff(g, cx, cy, cz, R, 0.36, col, r_, 0.25, 0.55, 1.1); leaves(g, cx, cy, cz, R, 0.36, 8, 0.7, 0.36, col, CANOPY2, r_); }
   }
   function vine(g, x, y, z, r, q, r_, far) {   // the vine's blanket over the bush: a low mound of two or three uneven humps under broad heart-shaped leaves (far: the second band, fewer and larger leaves)
     const n = !far && r > 2.6 ? 3 : 2, col = mix(VINE, VINE2, q);
     for (let k = 0; k < n; k++) { const a = q * 17 + k * 6.283 / n, d = r * 0.42, rr = r * (0.72 - 0.12 * k), cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, cy = caGround(cx, cz) + rr * 0.12, f = 0.62 + 0.2 * rpHash(k, q * 71);
-      puff(g, cx, cy, cz, rr, f, VINE2, r_, 0.3, 0.45, 0.95); leaves(g, cx, cy, cz, rr, f, Math.round(far ? 8 + rr * 4 : 12 + rr * 9), far ? 0.62 : 0.5, far ? 0.44 : 0.35, VINE2, col, r_); }
+      puff(g, cx, cy, cz, rr, f, VINE2, r_, 0.3, 0.45, 0.95); leaves(g, cx, cy, cz, rr, f, Math.round(far ? 5 + rr * 2.4 : 9 + rr * 6), far ? 0.62 : 0.5, far ? 0.44 : 0.35, VINE2, col, r_); }
   }
   function shrub(g, x, y, z, r, r_) {   // a bush of the open ground: one low clump under small leaves
     puff(g, x, y + r * 0.3, z, r, 0.75, BUSH, r_, 0.3, 0.5, 1.05); leaves(g, x, y + r * 0.3, z, r, 0.75, 26, 0.34, 0.18, BUSH, [0.28, 0.46, 0.15], r_);
@@ -191,11 +194,55 @@
     return 1;
   }
 
+  /* ---- the villages' own plants instead of the shared world's (second round, 25. 12. 2026) ---- */
+  // no boulders and crags on the lawns, in the forest and the bush: the soil of Upolu's north slope is deep there and OpenStreetMap maps no
+  // rock (natural=bare_rock, scree, stone) anywhere round the road; the crags on bare ground (lc 4 up) stay
+  L.noRockLC = [0, 1, 2, 3];
+  // the roofs' iron as it weathers: the same four paints (bare, red, blue, green), duller than fresh paint
+  L.roofs = [[0.55, 0.56, 0.56], [0.42, 0.25, 0.2], [0.3, 0.38, 0.45], [0.33, 0.42, 0.34]];
+  // the shared dark mats (the mountain passes' dwarf pine and juniper) become leafy garden and wayside bushes, and here and there by the
+  // houses a coconut palm (the species and the places: an assumption; ESA WorldCover gives only the land cover)
+  function tube(b, a, e, ra, rb, n, col) {   // a slim tube from a to b, n sides
+    const lo = [], hi = [], inn = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2, (a[2] + e[2]) / 2];
+    for (let k = 0; k < n; k++) { const an = k / n * 6.283, c = Math.cos(an), w = Math.sin(an); lo.push(b.v(a[0] + c * ra, a[1], a[2] + w * ra, c, 0, w, sh(col, 0.85))); hi.push(b.v(e[0] + c * rb, e[1], e[2] + w * rb, c, 0, w, col)); }
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(lo[k], lo[j], hi[j], inn); b.t(lo[k], hi[j], hi[k], inn); }
+  }
+  function blade(b, x, y, z, a, len, rise, fall, wd, cb, ct) {   // a frond or a leaf, both its faces, lit from above
+    const c = Math.cos(a), w = Math.sin(a), mx = x + c * len * 0.5, mz = z + w * len * 0.5, my = y + rise;
+    const i0 = b.v(x, y, z, 0, 1, 0, cb), i1 = b.v(mx - w * wd, my, mz + c * wd, -w * 0.3, 0.95, c * 0.3, cb), i2 = b.v(mx + w * wd, my, mz - c * wd, w * 0.3, 0.95, -c * 0.3, cb), i3 = b.v(x + c * len, y + rise - fall, z + w * len, c * 0.3, 0.95, w * 0.3, ct);
+    for (const e of [1, -1]) { const inn = [mx, my - e * 5, mz]; b.t(i0, i1, i3, inn); b.t(i0, i3, i2, inn); }
+  }
+  function bushGeo() {   // unit height and width: two light clumps, broad leaves standing out of them
+    const b = new API.AB(), R = API.rng(8101);
+    for (const [x, y, z, r, c] of [[0.1, 0.4, 0.04, 0.33, [0.28, 0.45, 0.15]], [-0.2, 0.3, -0.14, 0.27, [0.34, 0.5, 0.18]]]) API.aPuff(b, x, y, z, r, 1.3, c, R, 0.35, 0.55, 1.15);
+    for (let k = 0; k < 7; k++) blade(b, 0, 0.5, 0, k / 7 * 6.283 + R() * 0.5, 0.38 + R() * 0.12, 0.34 + R() * 0.12, 0.3, 0.09, [0.26, 0.43, 0.14], [0.44, 0.58, 0.22]);
+    return b.geometry();
+  }
+  function palmGeo() {   // unit height: a slim leaning trunk, twelve arching fronds, the dark cluster of nuts under them
+    const b = new API.AB(), R = API.rng(8111), P = [[0, -0.02, 0], [0.03, 0.36, 0], [0.08, 0.66, 0], [0.13, 0.92, 0]];
+    for (let k = 0; k < 3; k++) tube(b, P[k], P[k + 1], 0.024 - k * 0.003, 0.021 - k * 0.003, 4, [0.56, 0.52, 0.45]);
+    API.aPuff(b, 0.13, 0.89, 0, 0.035, 0.9, [0.38, 0.36, 0.13], R, 0.3, 0.7, 1);
+    for (let k = 0; k < 12; k++) blade(b, 0.13, 0.92, 0, k / 12 * 6.283 + R() * 0.35, 0.42 + R() * 0.12, 0.02 + R() * 0.05, 0.1 + R() * 0.12, 0.042, k % 2 ? [0.24, 0.4, 0.13] : [0.3, 0.46, 0.16], [0.46, 0.5, 0.22]);
+    return b.geometry();
+  }
+  let HG = null;   // (the houses in a 32 m grid: made in L.pre)
+  const houseBy = (x, z) => { let d = 1e9; if (HG) for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const b of HG.get((Math.floor(x / 32) + a) + ',' + (Math.floor(z / 32) + c)) || []) d = Math.min(d, Math.hypot(b.x - x, b.z - z) - Math.max(b.L, b.W) / 2); return d; };
+  L.treeGeo = () => [bushGeo(), palmGeo()];
+  L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    if (sp !== 1 && sp !== 2) return [sp, hgt, wid, col];
+    const d = houseBy(x, z), yard = c === 3 || d < 22;
+    if (yard && r4 < 0.24) { if (d < 3.5 || vrNear(x, z).dd < 4.5) return null; return [own + 1, 8.5 + r2 * 6, 6.4 + r3 * 2.4, [0.92 + r3 * 0.16, 0.94 + r2 * 0.12, 0.92]]; }
+    if (yard && r4 < 0.6) return null;   // (the mown lawn between the houses)
+    if ((c === 1 || c === 2) && r4 < 0.88 && vrNear(x, z).dd > 14) return null;   // (in and behind the second band, which hides most of them)
+    const w = 1.4 + r2 * 1.8; return [own, w * (0.5 + r4 * 0.35), w, [0.88 + r3 * 0.24, 0.92 + r2 * 0.14, 0.86 + r4 * 0.16]];
+  };
+
   // room for them before the shared world spreads its trees, bushes and rocks (L.pre: exclusion circles over the shade houses and the court)
   const pre0 = L.pre;
   L.pre = function (o) {
     const r = pre0 ? pre0.call(this, o) : undefined;
     HOUSES = o.blds.splice(0);   // (OpenStreetMap's houses, drawn by this file: L.extra; their exclusion circles the shared world has already pushed)
+    HG = new Map(); for (const b of HOUSES) if (!b.site) { const key = Math.floor(b.x / 32) + ',' + Math.floor(b.z / 32); (HG.get(key) || HG.set(key, []).get(key)).push(b); }
     for (const p of SHADE.concat([COURT], PARKS)) { const ux = p[2] - p[0], uz = p[3] - p[1], vx = p[6] - p[0], vz = p[7] - p[1], nu = Math.ceil(Math.hypot(ux, uz) / 3), nv = Math.ceil(Math.hypot(vx, vz) / 3);
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) o.exclPush(p[0] + ux * i / nu + vx * j / nv, p[1] + uz * i / nu + vz * j / nv, 2.6); }
     return r;
@@ -213,6 +260,9 @@
   // the one building the map calls a church by the road (building=church, way 1433887306, 25 x 16 m): white, its walls and roof higher than a
   // house's (OpenStreetMap gives no height: an assumption); no tower, no cross, no name (nothing of them on the map)
   const CHURCH = [-861.2, 1730.7];
+  // the other big buildings OpenStreetMap maps by the road (the church at 806 m, the hall beside it, the school's long houses, the
+  // hotel, the kindergarten): by their footprints alone a village house's height would leave them flat sheds; [x, z, walls, roof] as above
+  const SITES = [[-256.2, 533.2, 1.7, 1.5], [-346.1, 611.3, 1.35, 1.3], [-1087.7, 2204.3, 1.2, 1.2], [-1230.3, 2304.4, 1.25, 1.2], [-891.9, 1462.1, 1.3, 1.3]];
   const AB = [1.15, 1.6, 2.3];   // the three proportions (length / width) of the unit shapes
   const WALL = [[0.93, 0.93, 0.9], [0.95, 0.94, 0.91], [0.88, 0.88, 0.86], [0.91, 0.89, 0.83]];   // neutral, light (no building:colour in OSM)
   const houseGeo = (a, part) => {   // the unit shape: 1 long (x) and 1 / a wide (z); heights in metres (walls 2.6 m, the plinth 1 m down, the roof's rise 1)
@@ -225,12 +275,53 @@
         const x = sd * 0.504, p = [[x, 0.95, -w * 0.45], [x, 0.95, w * 0.45], [x, 2.05, w * 0.45], [x, 2.05, -w * 0.45]]; if (sd > 0) p.reverse(); quad(p, DK); }
       quad([[-0.05, 0.02, w + 0.005], [0.05, 0.02, w + 0.005], [0.05, 2.1, w + 0.005], [-0.05, 2.1, w + 0.005]], DR);
     } else {   // the hipped roof, its eaves 6 % out past the walls, the ridge along the length; the soffit under the eaves
-      const ex = 0.56, ez = w + 0.06, rx = Math.max(0, ex - ez), e = [[-ex, 0, -ez], [ex, 0, -ez], [ex, 0, ez], [-ex, 0, ez]], r0 = [-rx, 1, 0], r1 = [rx, 1, 0];
-      quad([e[3], e[2], r1, r0], W1); quad([e[1], e[0], r0, r1], W1); g.tri(e[2], e[1], r1, W1); g.tri(e[0], e[3], r0, W1);
+      const ex = 0.56, ez = w + 0.06, rx = Math.max(0, ex - ez), e = [[-ex, 0, -ez], [ex, 0, -ez], [ex, 0, ez], [-ex, 0, ez]], r0 = [-rx, 1, 0], r1 = [rx, 1, 0], E = [0.86, 0.86, 0.86], T1 = [1.06, 1.06, 1.06];   // (the sheets darker with dirt towards the eaves)
+      const q4 = (a, b, c, d) => { g.tri(a, b, c, E, E, T1); g.tri(a, c, d, E, T1, T1); };
+      q4(e[3], e[2], r1, r0); q4(e[1], e[0], r0, r1); g.tri(e[2], e[1], r1, E, E, T1); g.tri(e[0], e[3], r0, E, E, T1);
       quad([e[0], e[1], e[2], e[3]], [0.55, 0.55, 0.55]);
     }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   };
+  // a house by the road (within NEAR m of it), in metres instead of the stretched unit shape: windows of a window's size in white frames, on the
+  // side to the road often a veranda under the roof (the wall set back, posts on the outline's edge), the roof's iron in sheets down the
+  // slope, and where the ground falls away posts and a dark set-back base under the floor instead of a tall blank plinth. The outline is
+  // OpenStreetMap's; the parts are an assumption (the map gives none of them). b: the house, Lb x Wb its sides, fl the floor, H the walls, rh the roof's rise
+  const NEAR = 34;
+  function fine(g, b, Lb, Wb, c, s, fl, lo, H, rh, wl, rf, pl, front, q, big) {
+    const hx = Lb / 2, hz = Wb / 2, P = (u, y, v) => [b.x + c * u - s * v, y, b.z + s * u + c * v], inn = [b.x, fl + H / 2, b.z], ang = Math.atan2(s, c);
+    const ver = !big && Wb > 6.5 && Lb > 7 && q < 0.7 ? 1.7 : 0;   // (the veranda's depth)
+    const z0 = front > 0 ? -hz : -hz + ver, z1 = front > 0 ? hz - ver : hz, FR = [0.9, 0.9, 0.87], DK = [0.17, 0.2, 0.22], wb = sh(wl, 0.84);
+    const bx = (u0, u1, v0, v1, y0, y1, col, bot) => { const [mx, , mz] = P((u0 + u1) / 2, 0, (v0 + v1) / 2); box(g, mx, y0, mz, u1 - u0, y1 - y0, v1 - v0, ang, col, null, !bot); };
+    const drop = fl - lo;
+    if (drop < 1.3) bx(-hx - 0.15, hx + 0.15, -hz - 0.15, hz + 0.15, lo - 0.3, fl, pl);
+    else {   // on a slope: the floor a slab, posts under its edge, the base behind them set back and dark
+      bx(-hx - 0.15, hx + 0.15, -hz - 0.15, hz + 0.15, fl - 0.28, fl, pl, 1); bx(-hx + 1, hx - 1, -hz + 1, hz - 1, lo - 0.3, fl - 0.28, sh(pl, 0.55));
+      const nu = Math.max(2, Math.round(Lb / 3.4)), nv = Math.max(1, Math.round(Wb / 3.4));
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { if (i && i < nu && j && j < nv) continue; const u = lerp(-hx + 0.15, hx - 0.15, i / nu), v = lerp(-hz + 0.15, hz - 0.15, j / nv), y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); if (y < fl - 0.5) bx(u - 0.13, u + 0.13, v - 0.13, v + 0.13, y - 0.4, fl - 0.28, sh(pl, 0.9)); }
+    }
+    const wall = (a, d) => { const A = P(a[0], fl, a[1]), B = P(d[0], fl, d[1]), up = (p) => [p[0], fl + H, p[2]]; g.quadO(A, B, up(B), up(A), wl, inn, null, [wb, wb, wl, wl]); };
+    wall([-hx, z0], [hx, z0]); wall([-hx, z1], [hx, z1]); wall([-hx, z0], [-hx, z1]); wall([hx, z0], [hx, z1]);
+    // an opening on a wall: long = on a long side (at v), else on an end (at u); at along it, w wide, from y0 to y1
+    const pane = (long, off, at, w, y0, y1, col, e) => { const o = off + Math.sign(off - (long ? (z0 + z1) / 2 : 0)) * e, p = (t, y) => long ? P(t, fl + y, o) : P(o, fl + y, t); g.quadO(p(at - w / 2, y0), p(at + w / 2, y0), p(at + w / 2, y1), p(at - w / 2, y1), col, inn); };
+    const w0 = big ? H * 0.28 : 0.95, w1 = big ? H * 0.72 : 2.1, ww = big ? 1.1 : 1.5;
+    const win = (long, off, at) => { pane(long, off, at, ww + 0.22, w0 - 0.11, w1 + 0.11, FR, 0.02); pane(long, off, at, ww, w0, w1, DK, 0.035); if (!big) pane(long, off, at, 0.07, w0, w1, FR, 0.05); };
+    const nw = clamp(Math.round(Lb / (big ? 3.2 : 3.4)), 2, 9), dk = Math.floor(nw / 2);
+    for (const off of [z0, z1]) for (let i = 0; i < nw; i++) { const at = (-0.5 + (i + 0.5) / nw) * Lb, isF = (off === z1) === (front > 0);
+      if (isF && i === dk) { pane(1, off, at, big ? 2.2 : 1.05, 0.02, big ? 2.6 : 2.1, FR, 0.02); pane(1, off, at, big ? 2 : 0.88, 0.02, big ? 2.5 : 2.02, [0.36, 0.27, 0.2], 0.035); } else win(1, off, at); }
+    if (z1 - z0 > 4) for (const off of [-hx, hx]) for (const t of z1 - z0 > 7 ? [0.27, 0.73] : [0.5]) win(0, off, lerp(z0, z1, t));
+    if (ver) { const v = front > 0 ? hz - 0.12 : -hz + 0.12, m = Math.max(2, Math.round(Lb / 3.2)); for (let i = 0; i <= m; i++) { const u = lerp(-hx + 0.12, hx - 0.12, i / m); bx(u - 0.07, u + 0.07, v - 0.07, v + 0.07, fl, fl + H, FR); }
+      bx(-hx, hx, v - 0.03, v + 0.03, fl + 0.82, fl + 0.9, FR, 1); }
+    // the roof: hips at 45 degrees in plan, its sheets ~1 m wide laid down the slope, a tone apart, now and then one rustier; the fascia light
+    const ex = hx + 0.55, ez = hz + 0.55, y = fl + H, m = Math.min(ex, ez);
+    const face = (half, turn, sg) => { const n = Math.max(2, Math.round((half - m) * 2 / 1.1)), k = Math.max(2, Math.round(m / 1.1)), U = []; for (let i = 0; i <= k; i++) U.push(-half + m * i / k); if (half > m + 0.01) for (let i = 1; i <= n; i++) U.push(-half + m + (half - m) * 2 * i / n); for (let i = 1; i <= k; i++) U.push(half - m + m * i / k);
+      const pt = (u, t) => { const v = sg * (turn ? ex : ez) - sg * m * t; return turn ? P(v, y + rh * t, u) : P(u, y + rh * t, v); };
+      for (let i = 0; i + 1 < U.length; i++) { const t0 = Math.min(1, (half - Math.abs(U[i])) / m), t1 = Math.min(1, (half - Math.abs(U[i + 1])) / m), h = rpHash(i + half * 10 | 0, q * 991 + sg + turn * 2), f = (i % 2 ? 0.95 : 1.02) * (0.98 + 0.04 * h);
+        const cl = h > 0.93 ? mix(rf, [0.45, 0.3, 0.2], 0.35) : rf, lo_ = sh(cl, f * 0.86), up = (t) => sh(cl, f * (0.86 + 0.2 * t)), A = pt(U[i], 0), B = pt(U[i + 1], 0), C = pt(U[i + 1], t1), D = pt(U[i], t0), in2 = [b.x, y - 6, b.z];
+        if (t1 > 1e-3) g.triO(A, B, C, lo_, in2, lo_, up(t1)); if (t0 > 1e-3) g.triO(A, C, D, lo_, in2, up(t1), up(t0)); }
+      const e0 = pt(-half, 0), e1 = pt(half, 0), dn = (p) => [p[0], p[1] - 0.18, p[2]]; g.quadO(dn(e0), dn(e1), e1, e0, sh(rf, 0.72), inn); };
+    face(ex, 0, 1); face(ex, 0, -1); face(ez, 1, 1); face(ez, 1, -1);
+    g.quadO(P(-ex, y - 0.02, -ez), P(ex, y - 0.02, -ez), P(ex, y - 0.02, ez), P(-ex, y - 0.02, ez), [0.5, 0.5, 0.48], [b.x, y + 5, b.z]);
+  }
   const houses = (k) => {
     const { vary, rng } = API, R = rng(L.seed + 29), parts = AB.map(a => [0, 1, 2].map(p => houseGeo(a, p).attributes));
     // a unit part into the chunk g: scaled (sxz along and across, sy up), turned by the house's angle (c, s), at (x, y, z), its colours times col
@@ -241,19 +332,27 @@
         g.P.push(x + c * u - s * v, y + P[i + 1] * sy, z + s * u + c * v); g.N.push((c * nu - s * nv) / l, nh / l, (s * nu + c * nv) / l);
         g.C.push(C[i] * col[0], C[i + 1] * col[1], C[i + 2] * col[2]);
       } };
-    let n = 0;
+    let n = 0, nf = 0;
     for (const b of HOUSES) {   // (b.site: OpenStreetMap's outline of a site, not a building: its random numbers drawn as a house's, its shape thrown away)
       let Lb = b.L, Wb = b.W, ang = b.ang; if (Wb > Lb) { Lb = b.W; Wb = b.L; ang += Math.PI / 2; }
       const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2], [Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-      const r = Lb / Wb, j = r < 1.36 ? 0 : r < 1.92 ? 1 : 2, sxz = Math.sqrt(Lb * Wb * AB[j]), small = b.kind === 1, ch = !b.site && Math.hypot(b.x - CHURCH[0], b.z - CHURCH[1]) < 4, fl = hi + (small ? 0.15 : 0.4), wh = ch ? 1.8 : small ? 0.85 : 1;
+      const r = Lb / Wb, j = r < 1.36 ? 0 : r < 1.92 ? 1 : 2, sxz = Math.sqrt(Lb * Wb * AB[j]), small = b.kind === 1, ch = !b.site && Math.hypot(b.x - CHURCH[0], b.z - CHURCH[1]) < 4, st = b.site ? null : ch ? [0, 0, 1.8, 1.7] : SITES.find(p => Math.hypot(b.x - p[0], b.z - p[1]) < 4), fl = hi + (small ? 0.15 : 0.4), wh = st ? st[2] : small ? 0.85 : 1;
       const g = b.site ? new World.GB() : k.scen.get(b.x, b.z), P = parts[j], wl0 = vary(WALL[Math.floor(R() * WALL.length)], R, 0.04), rf = vary(L.roofs[Math.floor(R() * L.roofs.length)], R, 0.07);
-      const wl = ch ? [0.95, 0.95, 0.93] : wl0; if (ch && k.out) k.out.vaoalaChurch = 1;
-      put(g, P[0], b.x, fl, b.z, c, s, sxz, fl - lo + 0.3, vary([0.64, 0.62, 0.58], R, 0.05));
+      const wl = st ? [0.95, 0.95, 0.93] : wl0; if (ch && k.out) k.out.vaoalaChurch = 1;
+      const pl = vary([0.64, 0.62, 0.58], R, 0.05), rh = clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2) * (st ? st[3] : 1);
+      if (b.site) continue;
+      const nr = vrNear(b.x, b.z), d = nr.i >= 0 ? nr.dd - Wb / 2 : 1e9, i = nr.i;
+      if (!small && (d < NEAR || st) && Lb > 5 && Wb > 4) {
+        const front = i >= 0 && (T.px[i] - b.x) * -s + (T.pz[i] - b.z) * c < 0 ? -1 : 1;
+        fine(g, b, Lb, Wb, c, s, fl, lo, 2.6 * wh, rh, wl, rf, pl, front, rpHash(Math.round(b.x), Math.round(b.z)), st); n++; nf++; continue;
+      }
+      put(g, P[0], b.x, fl, b.z, c, s, sxz, fl - lo + 0.3, pl);
       put(g, P[1], b.x, fl, b.z, c, s, sxz, wh, wl);
-      put(g, P[2], b.x, fl + 2.6 * wh, b.z, c, s, sxz, clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2) * (ch ? 1.7 : 1), rf);
-      if (!b.site) n++;
+      put(g, P[2], b.x, fl + 2.6 * wh, b.z, c, s, sxz, rh, rf);
+      n++;
     }
+    if (k.out) k.out.vaoalaFine = nf;
     return n;
   };
 
@@ -264,7 +363,7 @@
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
     // (and the chunks of the houses: the shared world filled them with its huts before the houses became this file's, so the plants in them stay)
     const hCh = new Set(HOUSES.map(b => Math.floor(b.x / scen.size) + ',' + Math.floor(b.z / scen.size)));
-    const chunk = (x, z) => { const key = Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size), g = hCh.has(key) ? scen.get(x, z) : scen.map.get(key); return g && (!g.empty || hCh.has(key)) ? g : null; };
+    const chunk = (x, z) => { const key = Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size), g = hCh.has(key) ? scen.get(x, z) : scen.map.get(key); return g && (!g.empty || g.skala || hCh.has(key)) ? g : null; };   // (skala: a chunk that only a left-out rock would have filled, L.noRockLC)
     let seed = 7711; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     // the houses (OpenStreetMap, def.bld) in a 40 m grid, to tell a village garden from the bush
     const hg = new Map(); for (const b of def.bld || []) { const key = Math.floor(b[0] / 40) + ',' + Math.floor(b[1] / 40); (hg.get(key) || hg.set(key, []).get(key)).push(b); }
@@ -297,7 +396,7 @@
     }
     // tall grass and low fern beyond the mown verge: tufts in drifts, thick along the forest and the bush, thin by the gardens
     st.tuft = 0;
-    for (let s = s0 - 40; s < sF + 150; s += 0.8) {
+    for (let s = s0 - 40; s < sF + 150; s += 1) {
       if (Math.abs(s - s0) < 22 || Math.abs(s - sF) < 30) continue;
       for (const side of [-1, 1]) {
         const q = rpHash(Math.round(s * 10) + 15485, side + 57), drift = 0.5 + 0.5 * Math.sin(s * 0.09 + side * 2) * Math.sin(s * 0.031 + side), [x, z] = onSide(s, side, 0.7 + q * q * 9);
@@ -309,7 +408,7 @@
     }
     // the second band, 14-36 m out where the land cover is forest or bush: denser and taller than the edge, so the road runs in a green cut
     st.band = 0;
-    for (let s = s0 - 40; s < sF + 150; s += 3) {
+    for (let s = s0 - 40; s < sF + 150; s += 4) {
       if (Math.abs(s - s0) < 30 || Math.abs(s - sF) < 40) continue;
       for (const side of [-1, 1]) for (const row of [0, 1]) {   // (two rows: 14-25 m and 25-36 m)
         const q = rpHash(Math.round(s * 10) + row * 7919, side + 31), o = 14 + 11 * row + 11 * q, [x, z] = onSide(s + row * 1.5, side, o);
@@ -319,7 +418,7 @@
         const y = caGround(x, z), q2 = rpHash(Math.round(s * 7) + row * 104729, side + 43);
         if (q2 < 0.45) { vine(g, x, y, z, 2.4 + 2.4 * q, q2 * 2, r_, 1); st.vine++; }
         else if (q2 < 0.7) { treeFern(g, x, y, z, 3 + 2.5 * q, 2.4 + q, q2 * 9); st.fern++; }
-        else if (q2 < 0.9) { pioneer(g, x, y, z, 6 + 3 * q, q, r_); st.pioneer = (st.pioneer || 0) + 1; }
+        else if (q2 < 0.9) { pioneer(g, x, y, z, 6 + 3 * q, q, r_, 2 + (row === 0 && q > 0.5)); st.pioneer = (st.pioneer || 0) + 1; }
         else { banana(g, x, y, z, 2.4 + q, q2 * 5, 1); st.banana++; }
         st.band++;
       }
