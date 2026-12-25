@@ -304,13 +304,17 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
   }
   /* the roadside ground's patches of bare soil (js/world-chase-bt6.js soil: flat seven-sided fans) laid softly instead: run() builds the roadside
      ground, its patches are taken out of its meshes and drawn here, each with a ring more, every point on the ground it lies on (the verge's
-     own surface or the terrain), smaller on a slope, fading out to nothing at its edge; none on the road or over a wall's edge */
-  function saPatches(root, vergeAt, run) {
-    const own = GB.prototype.triO, F = new Map();
+     own surface or the terrain), smaller on a slope, fading out to nothing at its edge; none on the road or over a wall's edge. The same
+     for its tufts, cushions and agaves (cones of five and six sides, little pyramids from the chase camera): taken out and drawn by saPlants */
+  function saPatches(root, vergeAt, run, plantMat) {
+    const own = GB.prototype.triO, F = new Map(), K = new Map();
     GB.prototype.triO = function (a, b, c, col, inside, ...r) {
       if (inside && a[0] === inside[0] && a[2] === inside[2] && Math.abs(a[1] - inside[1] - 5) < 1e-6) { let L = F.get(a); if (!L) F.set(a, L = { col, p: [] }); L.p.push(b); return; }
+      if (inside && b[0] === inside[0] && b[2] === inside[2] && a[1] === c[1] && Math.abs((b[1] - a[1]) * 0.3 - (inside[1] - a[1])) < 1e-6) {
+        let L = K.get(b); if (!L) K.set(b, L = { n: 0, col, tip: r[0], y: a[1], h: b[1] - a[1], r: Math.hypot(a[0] - b[0], a[2] - b[2]) }); L.n++; return; }
       return own.call(this, a, b, c, col, inside, ...r); };
     try { run(); } finally { GB.prototype.triO = own; }
+    saPlants(root, K, plantMat);
     const one = LOD.tier === 0, rings = one ? [[0.92, 0]] : [[0.55, 0.62], [1, 0]];   // (NIZKA: one ring, as many vertices as the flat fans had)
     const by = new Map(), S = 256, gy = (x, z) => { const v = vergeAt(x, z); return v ? (v.o < T.w + 0.6 ? null : v.y) : caGround(x, z); };
     for (const [a, { col, p }] of F) {
@@ -328,6 +332,35 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
       g.setAttribute('position', new THREE.Float32BufferAttribute(L.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(L.col, 4)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'saZaplate'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = true; root.add(m);
     }
+  }
+  /* the roadside ground's plants where its cones stood (K: apex -> { n sides, foot's height y, height h, radius r, colours }), as large as they were:
+     a tuft of grass blades for a five-sided cone, a low leafy bush for a six-sided one, an agave's rosette for the pair of a cushion and its heart.
+     All in one mesh per 256 m square, one material (saLeaf: uv.x 1 a leafy crown, 2 a blade) */
+  function saPlants(root, K, mat) {
+    const R = rng(7717), ch = new Chunks(256, true), low = LOD.tier === 0, at = (b) => b[0].toFixed(2) + ',' + b[2].toFixed(2), hearts = new Map(), base = new Map(), U = [0, 1, 2, 3, 4].map(k => k / 5 * TAU);
+    for (const [b, L] of K) if (L.n === 6) { if (L.col[2] / L.tip[2] < 0.633) hearts.set(at(b), L); else base.set(at(b), L); }
+    const foot = [0.27, 0.25, 0.17], tips = [[0.66, 0.6, 0.43], [0.57, 0.53, 0.38], [0.5, 0.49, 0.34]], bush = [[0.32, 0.335, 0.24], [0.345, 0.345, 0.25], [0.29, 0.31, 0.225], [0.36, 0.34, 0.255]], ag0 = [0.45, 0.47, 0.34], ag1 = [[0.33, 0.4, 0.31], [0.38, 0.45, 0.34]], dry = [0.5, 0.42, 0.29];
+    const blade = (g, x, y, z, a, r0, len, h, wb, c0, c1, up) => { const ux = Math.cos(a), uz = Math.sin(a), px = -uz * wb, pz = ux * wb, n = [ux * up, 0.95, uz * up], bx = x + ux * r0, bz = z + uz * r0;
+      g.triON([bx + px, y, bz + pz], [bx - px, y, bz - pz], [x + ux * (r0 + len), y + h, z + uz * (r0 + len)], n, n, n, [x, y - 9, z], c0, c0, c1); };
+    const dome = (g, x, y, z, r, h, c) => {   // (an icosahedron's upper fifteen faces, uneven, its foot in the ground)
+      const a0 = R() * TAU, j = () => 0.86 + R() * 0.28, A = U.map(u => { const k = r * j(); return [x + Math.cos(u + a0) * k, y - h * 0.12, z + Math.sin(u + a0) * k]; }), B = U.map(u => { const k = r * 0.84 * j(); return [x + Math.cos(u + a0 + 0.628) * k, y + h * (0.5 + R() * 0.16), z + Math.sin(u + a0 + 0.628) * k]; }), C = [x + (R() - 0.5) * r * 0.4, y + h, z + (R() - 0.5) * r * 0.4];
+      const N = (p) => { const u = (p[0] - x) / (r * r), v = Math.max(0, p[1] - y) / (h * h), w = (p[2] - z) / (r * r), l = Math.hypot(u, v, w) || 1; return [u / l, v / l, w / l]; }, inn = [x, y + h * 0.3, z], lo = [c[0] * 0.72, c[1] * 0.72, c[2] * 0.72];
+      for (let k = 0; k < 5; k++) { const q = (k + 1) % 5; g.triON(A[k], A[q], B[k], N(A[k]), N(A[q]), N(B[k]), inn, lo, lo, c); g.triON(A[q], B[q], B[k], N(A[q]), N(B[q]), N(B[k]), inn, lo, c, c); g.triON(B[k], B[q], C, N(B[k]), N(B[q]), N(C), inn, c, c, c); } };
+    for (const [b, L] of K) {
+      const x = b[0], z = b[2], g = ch.get(x, z), d = vrNear(x, z).d, q = 0.88 + R() * 0.24, w = L.r;
+      if (L.n === 5) {   // grass: thin blades leaning out, the middle ones upright
+        const nb = low ? 4 : d < 13 ? 8 : 5, y = L.y + 0.05, h = L.h * 1.25, t = tips[Math.floor(R() * 3)], a0 = R() * TAU, c0 = foot.map(v => v * q); g.dUV = [2, 0];
+        for (let k = 0; k < nb; k++) { const e = k < nb * 0.4 ? 0.25 : 1, s = (0.8 + R() * 0.4) * q; blade(g, x, y, z, a0 + k * 2.4 + R() * 0.6, w * 0.12, w * e * (0.75 + R() * 0.6), h * (e < 1 ? 0.85 + R() * 0.3 : 0.5 + R() * 0.35), (nb < 8 ? 0.034 : 0.024) + w * 0.05, c0, [t[0] * s, t[1] * s, t[2] * s], 0.3); }
+      } else if (hearts.get(at(b)) === L) {   // an agave: two rings of stiff leaves
+        const o = base.get(at(b)), y = L.y - 0.12, l = Math.max(0.42, (o ? o.r : w * 2) * 1.25), a0 = R() * TAU, g1 = ag1[Math.floor(R() * 2)]; g.dUV = [2, 0];
+        for (const [n, e, f] of low ? [[6, 0.7, 1]] : [[7, 0.42, 1], [5, 0.98, 0.95]]) for (let k = 0; k < n; k++) { const a = a0 + (k + (n === 5 ? 0.5 : 0)) / n * TAU + (R() - 0.5) * 0.3, el = e + (R() - 0.5) * 0.24, s = (0.88 + R() * 0.24) * q, c = n === 7 && R() < 0.14 ? dry : g1;
+          blade(g, x, y + 0.03, z, a, 0.05, Math.cos(el) * l * f, Math.sin(el) * l * f, 0.05 + l * 0.035, ag0.map(v => v * s), c.map(v => v * s), 0.35); }
+      } else if (!hearts.has(at(b)) && R() < (d < 13 ? 0.7 : 0.5)) {   // a low bush (of the old cushions somewhat more than a half, each larger)
+        const c = bush[Math.floor(R() * 4)]; g.dUV = [1, 2.4]; dome(g, x, L.y + 0.06, z, w * 1.22, L.h * 1.3, [c[0] * q, c[1] * q, c[2] * q]);
+      }
+      g.dUV = null;
+    }
+    for (const g of ch.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = m.userData.noAO = true; root.add(m); }
   }
   function saMergeRob(root, S) {   // the roadside ground's meshes (name 'rob': the chase groups' tufts, cushions and patches, each group its own 256 m
     // chunks, js/world-chase-bt6.js softScen) joined where they fall in the same S m square: one draw call there instead of one per group;
@@ -952,7 +985,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: saAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: saAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) saPatches(root, vergeAt, () => World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope }));   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    if (World.ext && World.ext.goreRob) saPatches(root, vergeAt, () => World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope }), saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut)));   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     saMergeRob(root, 256);   // (fewer draw calls: the roadside groups' grass in one mesh per 256 m square, the same geometry: docs/optimizacija-santoantao.md)
     out.stats = { trees: nTrees, shrubs: nShrubs, crowns: nCrowns, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, far: !!FAR };   // (read by the tests)
     return out;
