@@ -4763,8 +4763,8 @@ const Garage3D = (function () {
       if (hit.object === fCover(cv)) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (FORMULA ORKAN's engine cover: its own mesh, fLid)
         const wd = winBox(cv, _rc.ray, hit.distance) || (oh && oh[0] === 'car:win' ? oh[1] : hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
-        if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
-          return rr < w.r * 0.27 ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
+        if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2, px = 2 * Math.tan(camera.fov * Math.PI / 360) * hit.distance / H;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2; at least 13 px about it for a finger, never over 0.42 of the wheel: with no view from below it is their place on the car, 25. 12. 2026)
+          return rr < Math.max(w.r * 0.27, Math.min(w.r * 0.42, 13 * px)) ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = oh ? (oh[0] === 'src' ? partAt(cv, oh[1] * 3) || partGuess(cv, p) : oh) : hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
@@ -4988,6 +4988,13 @@ const Garage3D = (function () {
   function view(o, rel) {
     const p = o.at || [0, 0.6, 0];
     return { yaw: (o.yaw != null ? o.yaw : HOME.yaw) - (rel || 0), pitch: o.pitch != null ? o.pitch : HOME.pitch, dist: o.dist || HOME.dist, tx: p[0], ty: p[1], tz: p[2], fov: o.fov || HOME.fov };
+  }
+  // (a view mk(pitch) from as low as it can be (p0) with the point b on the floor's side seen over the chest in front of the table: on an
+  // upright screen the camera stands beyond it)
+  const _ci = MFC.clone().invert(), _ca = new V3(), _cb = new V3();
+  function overChest(mk, p0, b) {
+    for (let p = p0; ; p += 0.03) { const v = mk(p); camAt(v, _ca).applyMatrix4(_ci); _cb.set(b[0], b[1], b[2]).applyMatrix4(_ci); if (p > 0.7) return v;
+      if ([PC.face, PC.face - PC.D].every(z => { const k = (z - _cb.z) / (_ca.z - _cb.z); return !(k > 0 && k < 1) || Math.abs(_cb.x + (_ca.x - _cb.x) * k) > 2 || _cb.y + (_ca.y - _cb.y) * k > PC.H + 0.05; })) return v; }
   }
   // (a view round a point given in the car's own space, the car on its table)
   function viewC(o, rel, lf) { const p = o.at || [0, 0.6, 0]; return view(Object.assign({}, o, { at: [TTD.x + p[0], p[1], TTD.z + p[2]] }), rel, lf); }
@@ -6919,7 +6926,6 @@ const Garage3D = (function () {
     function* offOn(J) {
       const i = J.i, g = J.grab, pl = J.plan;
       yield* armCarry(i, pl.pre.s, pl.pre.ext, 1.3 * PC);
-      
       yield* armExt(i, pl.s, pl.ext, 0.4 * PC, EZ.sine); SFX.wrench();
       cv.root.updateMatrixWorld(true); J.rim.o.matrix.copy(J.w.obj.matrixWorld); scene.add(J.rim.o); J.rim.o.matrixWorldNeedsUpdate = true;
       hold(i, J.oldP.o, wheelFrame(cv, J.w).F); J.w.obj.visible = false; dust(J, 6); fitLog('off', { j: J.id, i: J.i, wf: J.w.front ? 1 : 0, ws: J.w.sd });
@@ -6948,7 +6954,8 @@ const Garage3D = (function () {
     // car's end on the far side as the part goes on; then the near side: each near wheel and the trolley from beyond the car's end
     // (close, as the plans' plates: the wheel, the arm over it and the trolley fill the picture between the page's buttons; the
     // picture is raised (SHIFT), so the views aim above the wheel)
-    const nearV = (J) => { const wx = TTD.x + J.w.x, dx = J.C.pk[0] - wx; return view({ at: [wx + dx * 0.45, J.WF.c.y + 0.6, TTD.z + J.w.z + 0.45], yaw: -Math.sign(dx || -1) * 0.62, pitch: 0.09, dist: 3.25 + Math.max(0, Math.abs(dx) - 0.95) * 0.9, fov: 33 }); };
+    const nearV = (J) => { const wx = TTD.x + J.w.x, dx = J.C.pk[0] - wx; 
+      return overChest((pitch) => view({ at: [wx + dx * 0.45, J.WF.c.y + 0.6, TTD.z + J.w.z + 0.45], yaw: -Math.sign(dx || -1) * 0.62, pitch, dist: 3.25 + Math.max(0, Math.abs(dx) - 0.95) * 0.9, fov: 33 }), 0.09, [wx, 0.02, TTD.z + J.w.z]); };
     const cams = function* () {
       if (far1) { const c = first.WF.c;
         yield* camTo(rglView(first.grab, bay), 1.3); yield* waitFor(() => E.grab, 9);

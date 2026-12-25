@@ -11,7 +11,7 @@ HUDOURNIK 26 (22. 12. 2026, jure.kopac26, veja `deli/hudournik`, po #1302): notr
 - Kokpit: obloga školjke, pregradi, sedež z naslonom za glavo, šesttočkovni pasovi, volan z zaslonom, gumbi, vrtljivimi stikali in prestavnima ročicama, drog volana, lok armature, stikalna plošča, pedala, gasilna jeklenka; noge in čevlji voznika (`sub: 'driver'`).
 - Pod pokrovom motorja: hranilnik energije, zračni kanal, blok V6 s pokrovi tuljav, izpušni kolektorji, zbiralnik, turbopolnilnik z izpušno cevjo, menjalnik; na Visoki še cevi goriva. V obeh stranskih ohišjih: položen hladilnik z rebri in rezervoarjema, ekspanzijska posoda, cevi, dve bočni zaščitni cevi, krmilna škatla, oranžen kabel. Sprednja pregrada: posodici, glavna valja, vzvoda, rumen blažilnik, stabilizator (Visoki: zavorni cevi).
 - Podvozje (`sub: 'dno'`): drsni bloki, tunela, rebra, obrabni letvi, vstopne pregrade, letve difuzorja in zaprt vrh difuzorja.
-- Kje se vidi: brez stranskega ohišja hladilnik in cevi, brez nosu sprednja pregrada, od spodaj podvozje. Kokpit je viden vedno, motor pod odprtim ali odpadlim pokrovom `cover` (tudi `Render.carShot`, `cut: ['cover']`). Pogled od spodaj v garaži (#1966): avto rabi `OPEN_UND` ali `look.ownBottom`.
+- Kje se vidi: brez stranskega ohišja hladilnik in cevi, brez nosu sprednja pregrada, od spodaj podvozje. Kokpit je viden vedno, motor pod odprtim ali odpadlim pokrovom `cover` (tudi `Render.carShot`, `cut: ['cover']`).
 
 ## K106: mesta do ravni KOLIBRIJA (24. 12. 2026, biketraveler)
 

@@ -13,6 +13,8 @@ const T = checker('garaza-trgovina-mesta');
 const srv = await serve();
 const browser = await launch();
 const NEW = ['relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'antena', 'zaluzije', 'matice', 'crte', 'soncni_pas'];
+// (25. 12. 2026: no view of the car from below: the brakes and the suspension by links out of the wheel's menus, the exhaust out of the tail lamps')
+const POD = ['zavore', 'celjusti', 'vzmeti', 'amortizerji', 'stabilizatorji', 'auspuh'], VSE = NEW.concat(POD);
 try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const page = await ctx.newPage();
@@ -24,17 +26,17 @@ try {
   await page.evaluate(() => { __garage.hold = true; document.querySelector('#g-guide').className = 'g-guide'; __garage.closeMenu(); });
 
   // 1. every car's places against the shop's elements; each of the eight in one menu the car shows, a car without the place in none
-  const A = await page.evaluate((NEW) => { const EL = GarageShop.EL, miss = [], noWay = [], extra = [], cars = [];
+  const A = await page.evaluate(([NEW, VSE]) => { const EL = GarageShop.EL, miss = [], noWay = [], extra = [], cars = [];
     for (const M of Core.MODELS) { const mt = M.def && M.def.mounts; if (!mt) continue; cars.push(M.id);
       const links = {}; for (const h in EL) for (const e of __garage.relOf(h, M.id)) links[e] = (links[e] || 0) + (__garage.shows(h, M.id) ? 1 : 0);
       for (const e in mt) if (mt[e] && DELI.has(e) && !EL[e])   // (a mount DELI draws no part on is no part: the old bodies' `lupina`, js/deli/stara.js, their outline for the ghost)
         miss.push(M.id + ':' + e);
-      for (const e of NEW) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e]) extra.push(M.id + ':' + e); } }
+      for (const e of VSE) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e] && !__garage.shows(e, M.id)) extra.push(M.id + ':' + e); } }
     const bad = NEW.filter(e => { const E = EL[e]; return !E || !E.n || E.c.length !== 4 || E.c.some(q => q[1].length !== 4 || q[1].some(o => !(o[1] > 0) || !o[0])); });
-    return { cars: cars.length, n: Object.keys(EL).length, miss, noWay, extra, bad, rel: Object.keys(__garage.REL).sort().join() === NEW.slice().sort().join() }; }, NEW);
+    return { cars: cars.length, n: Object.keys(EL).length, miss, noWay, extra, bad, rel: Object.keys(__garage.REL).sort().join() === VSE.slice().sort().join() }; }, [NEW, VSE]);
   T.check(`each place in a car's mounts is an element of the shop (${A.cars} cars with places, ${A.n} elements)`, A.cars >= 50 && !A.miss.length, A.miss.slice(0, 20).join(' '));
   T.check('the eight new elements: four classes of four parts each, each with a name and a price', !A.bad.length, A.bad.join(' '));
-  T.check('each of the eight: its link in one menu the car shows, on every car with the place', A.rel && !A.noWay.length, A.noWay.slice(0, 20).join(' '));
+  T.check('each of the eight and of the six under the car (brakes, calipers, springs, dampers, anti-roll bars, exhaust): its link in one menu the car shows, on every car with the place', A.rel && !A.noWay.length, A.noWay.slice(0, 20).join(' '));
   T.check('a car without the place: no link to it in any menu (hidden as the other parts the car has no place for)', !A.extra.length, A.extra.slice(0, 20).join(' '));
 
   // 2. the wheel nuts bought out of their menu on the player's own car
@@ -56,8 +58,8 @@ try {
         in: tl.every(t => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.width > 120; }) && q.left === 0 && Math.round(q.right) === innerWidth && document.documentElement.scrollWidth <= innerWidth }; }, e));
   }
   const car = await page.evaluate(() => { __garage.closeMenu(); return __garage.S.car; }), okB = b => b.link && b.el === b.e && b.tabs === 4 && b.tiles === 4 && b.pics === 4 && b.in;
-  T.check('the KOLIBRI: each of the eight opens by its link: its own menu, four classes, four parts with a picture, inside the phone\'s window',
-    car === 'kolibri' && B.length === NEW.length && NEW.every(e => B.some(b => b.e === e)) && B.every(okB), car + ' ' + JSON.stringify(B.filter(b => !okB(b))));
+  T.check('the KOLIBRI: each of the eight and of the six under the car opens by its link: its own menu, four classes, four parts with a picture, inside the phone\'s window',
+    car === 'kolibri' && B.length === VSE.length && VSE.every(e => B.some(b => b.e === e)) && B.every(okB), car + ' ' + JSON.stringify(B.filter(b => !okB(b))));
 
   // 4. what no tap finds on a car (no mirrors or bumper as sold, no glass in the doors, no filter in the bay, the grille one with the
   //    tilting bonnet) opens by a link out of the tyres' menu (its rows inside the phone's window); the list here on its own, not the page's
