@@ -135,7 +135,7 @@ const { goreTrack } = require('./lib/gore.js');
 const G = goreTrack('${id}');
 G.done();
 `);
-  let tr = rd('tests/README.md'); if (!tr.includes('`' + id + '.test.js`')) { tr = tr.replace(/(\n\| `hotham\.test\.js` \|[^\n]*)/, `$1\n| \`${id}.test.js\` | ${name}, kratka proga sklopa \`docs/gorske-proge.md\` (brez brskalnika): skupni preizkusi \`tests/lib/gore.js\` (ime, štirje načini vožnje, 2,5–3 km, podatki uvoza, ovinki, kraki narazen, cela dirka in dvoboj v prometu na avtopilotu, medalje) in posebnosti proge. |`); wr('tests/README.md', tr); }
+  let tr = rd('tests/README.md'); if (!tr.includes('`' + id + '.test.js`')) { tr = tr.replace(/(\n\| `koli\.test\.js` \|[^\n]*)/, `$1\n| \`${id}.test.js\` | ${name}, kratka proga sklopa \`docs/gorske-proge.md\` (brez brskalnika): skupni preizkusi \`tests/lib/gore.js\` (ime, štirje načini vožnje, 2,5–3 km, podatki uvoza, ovinki, kraki narazen, cela dirka in dvoboj v prometu na avtopilotu, medalje) in posebnosti proge. |`); wr('tests/README.md', tr); }
 }
 // the side roads' test: every open road with side roads is on its list
 { const src = rd(trackF), j = rd('tests/junctions.test.js'); if (/\n\s+sideRoads: \[/.test(src) && !j.includes("'" + id + "'")) { wr('tests/junctions.test.js', j.replace(/(const IDS = \[[^\]]*?)\];/, `$1, '${id}'];`)); } }

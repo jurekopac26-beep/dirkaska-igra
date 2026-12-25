@@ -1,13 +1,13 @@
 // A track's load on the phone, object by object: the same six samples round the lap as tests/browser/perf.test.mjs (844 x 390, normal
 // quality, NIZKA, shadows, the chase camera and its shake, Math.random seeded), and every draw call of each sample (the shadow pass's too) put down to
-// the mesh that made it: which builder line added it to the scene (`[mulholland:512<world:4344]`: world-mulholland.js line 512 by way of
+// the mesh that made it: which builder line added it to the scene (`[caracoles:512<world:4344]`: world-caracoles.js line 512 by way of
 // World's IChunks.addTo), its material and geometry (g: vertices, i: indices, inst: instances), W the world (Render.world.root) or O the
 // rest (cars, sky, effects), SH the shadow pass. For an instanced mesh also how much of it lies more than 60 / 100 / 150 m from the
 // camera (what a lighter far version would save). In test-results/obremenitev/<id>.json (all of it) and on the screen (the samples, then the
 // busiest by vertices and by draw calls, grouped).
-//   node tools/obremenitev.mjs mulholland
-//   node tools/obremenitev.mjs iroha --vzorec 5 --po klici --svet --n 40      (one sample, by draw calls, the world only, 40 lines)
-//   node tools/obremenitev.mjs iroha --vzorec 5 --posamezno                   (each mesh by itself, with its place: @x,y,z)
+//   node tools/obremenitev.mjs caracoles
+//   node tools/obremenitev.mjs hakone --vzorec 5 --po klici --svet --n 40      (one sample, by draw calls, the world only, 40 lines)
+//   node tools/obremenitev.mjs hakone --vzorec 5 --posamezno                   (each mesh by itself, with its place: @x,y,z)
 //   node tools/obremenitev.mjs canaries --q <key>=<value>                     (--q <query>: more of the address's parameters, for a build's temporary switch, as tools/shot.mjs)
 import fs from 'node:fs';
 import path from 'node:path';

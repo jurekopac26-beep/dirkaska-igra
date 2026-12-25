@@ -9,8 +9,8 @@
 // ROAD_WEAR -> roadWear, GRASS_NAT -> grassNat, LAWN -> lawn, BB_CLASSIC -> bbClassic, js/world-zivali.js ZIV -> zivali. Vnosi gredo na začetek
 // opisa proge (takoj za vrstico TRACK_DEFS.push(), v blok pod vrstico z oznako tega orodja); za vsakim seznamom je ustvarjena vrstica, ki ga
 // napolni iz TRACK_DEFS. V js/world.js še sproščanje mrež zadnje gradnje: vrstice »if (THEME !== ...) API.X = null;« postanejo
-// World.keep('X', tema) v datoteki sveta proge (pred World.ext.<tema> = ...) in ena skupna vrstica v build(). Lastni deli Bathursta, Ria in
-// Crystal Palace iz js/world-rbring.js gredo v js/world-bathurst.js, js/world-rio.js, js/world-cpalace.js (WSPLIT, korak 6).
+// World.keep('X', tema) v datoteki sveta proge (pred World.ext.<tema> = ...) in ena skupna vrstica v build(). Lastni deli Bathursta in
+// Ria iz js/world-rbring.js gredo v js/world-bathurst.js, js/world-rio.js (WSPLIT, korak 6).
 // Ponovni zagon ne spremeni ničesar. Spor ob spajanju v vrstici skupnega seznama: obdrži stran s starim seznamom (vsi vnosi), nato to orodje
 // (postopek v docs/razdelitev-prog.md); THEMES ali SPLIT sam (spoj obdrži eno polovico): druga polovica iz look v datoteki proge.
 import fs from 'node:fs';
@@ -269,7 +269,6 @@ for (const sp of SPECS) {
 const WSPLIT = [{ file: 'js/world-rbring.js', look: 'RB_LOOK', builder: 'rbring', copy: ['sAtS'], parts: [
   { theme: 'bathurst', re: /^(BT_\w+|bt[A-Z]\w*|au[A-Z]\w*|_rM)$/ },
   { theme: 'rio', re: /^(RIO_\w+|rio[A-Z]\w*)$/ },
-  { theme: 'cpalace', re: /^(CP_\w+|CPK|cp[A-Z]\w*)$/ },
 ] }];
 function codeOnly(t) {   // t without its comments and its strings' text (a template's ${...} kept)
   let o = '', i = 0;

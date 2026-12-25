@@ -402,6 +402,24 @@ function velikost(Q, st, i) {
   check('migrate and novo only read the save (frozen)', !(fz instanceof Error) && fz.pot.stopnja === 2 && !(nv instanceof Error) && nv.money === 1 && nv.v === 2, String(fz) + ' ' + String(nv));
 }
 
+/* ---- the saves of before the 36 deleted tracks (25. 12. 2026): the replaced events' stars and a championship's rounds ---- */
+{
+  const Z = Object.entries(K.ZAMENJANI), stari = { 'e4-dvoboj-giza': 1, 'e4-kronometer-caracoles': 2, 'e5-dirka-koror': 1, 'e5-dvoboj-killar': 1 };
+  const nalozi = (pokali) => { const x = K.migrate(freeze({ v: 2, money: 5, pot: { stopnja: 3, pokali } })); return Object.assign(x, { pot: K.zamenjane(freeze(x.pot), P) }); };
+  const c = nalozi(stari), zv = (x) => P.vse.reduce((z, e) => z + K.zvezdice(e, x.pot.pokali[e.id] || 0), 0);
+  check('the four replaced events: the old id in no path, the new one in it, of the same stage and kind', Z.length === 4 && Z.every(([a, b]) => !cupIn(P, a) && !!cupIn(P, b) && a.split('-').slice(0, 2).join() === b.split('-').slice(0, 2).join()), J(Z));
+  check('an old career keeps their stars (3 + 2 + 3 + 3) at the new events, the old places kept', zv(c) === 11 && Z.every(([a, b]) => c.pot.pokali[a] === stari[a] && c.pot.pokali[b] === stari[a]), J(c.pot.pokali));
+  const m = nalozi({ 'e4-dvoboj-giza': 2, 'e4-dvoboj-caracoles': 1, 'e5-dirka-koror': 1, 'e5-dirka-portobelo': 3 });
+  check('the better of the two places counts; cleaned again: the same', m.pot.pokali['e4-dvoboj-caracoles'] === 1 && m.pot.pokali['e5-dirka-portobelo'] === 1 && J(nalozi(m.pot.pokali).pot) === J(m.pot), J(m.pot.pokali));
+  check('a path that has the old event itself: its place counts only there', !K.zamenjane({ pokali: { 'e5-dirka-koror': 1 } }, { vse: [{ id: 'e5-dirka-koror' }, { id: 'e5-dirka-portobelo' }] }).pokali['e5-dirka-portobelo']);
+  const same = K.poPokalu(c, 'e4-dvoboj-caracoles', 1, P), more = K.poPokalu(c, 'e4-kronometer-tapini', 1, P);
+  check('the new event won again: nothing paid for the stars it has; a better place: the difference alone', !same.nagrade.some(n => n.id.startsWith('pokal:')) && same.zvezdice.prej === 3 && more.zvezdice.prej === 2 && more.zvezdice.zdaj === 3
+    && more.nagrade.filter(n => n.id.startsWith('pokal:')).length === 1, J([same.nagrade, more.nagrade]));
+  const kr = (ids) => ids.map(track => ({ track })), po = (ids) => K.krogiZdaj(freeze(kr(ids)), C.TRACKS).map(r => r.track).join();
+  check('a championship\'s rounds without the deleted tracks: the remaining in their order, wrong ones left to the loader', po(['gozd', 'toskana', 'grom']) === 'toskana' && po(['gozd']) === '' && po(['giza', 'caracoles', 'livorno']) === 'caracoles,livorno'
+    && K.krogiZdaj([null, {}, { track: 3 }], C.TRACKS).length === 3, po(['gozd', 'toskana', 'grom']));
+}
+
 /* ---- the other answers of the decisions (Kariera.ODLOCITVE: the plan's session switches them in one place) ---- */
 {
   const before = J(K.ODLOCITVE);

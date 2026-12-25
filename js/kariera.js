@@ -304,6 +304,18 @@
   /* ---- the saved state: career.pot = { stopnja, pokali: { event id: the best place (Atlas: every event's, not only the cups') }, cilji: { id: true },
      prve: [track id], km: { class: km } } ---- */
   const novaPot = () => ({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} });
+  // the four events whose track was replaced when 36 tracks were deleted (25. 12. 2026): the old event's id → the new one's. The old one's
+  // best place counts at the new one (its stars stay; the old id is kept too). Only while the path P has the new event and not the old one: the
+  // tracks Koror, Caracoles and Killarney stayed, so an old event may come back on another set of tracks
+  const ZAMENJANI = { 'e4-dvoboj-giza': 'e4-dvoboj-caracoles', 'e4-kronometer-caracoles': 'e4-kronometer-tapini',
+    'e5-dirka-koror': 'e5-dirka-portobelo', 'e5-dvoboj-killar': 'e5-dvoboj-eljem' };
+  function zamenjane(p, P) {
+    const o = Object.assign({}, p, { pokali: Object.assign({}, p.pokali) });
+    for (const k in ZAMENJANI) { const v = o.pokali[k], n = ZAMENJANI[k]; if (v && !cupOf(P, k) && cupOf(P, n) && !(o.pokali[n] <= v)) o.pokali[n] = v; }
+    return o;
+  }
+  // a saved championship's rounds without those on tracks that are no longer in the game (its cup lost the same tracks): it goes on with the rest
+  const krogiZdaj = (rounds, tracks) => rounds.filter(r => !isObj(r) || typeof r.track !== 'string' || tracks.some(d => d.id === r.track));
   function cistaPot(p) {
     if (!isObj(p)) return novaPot();
     const o = novaPot();
@@ -420,7 +432,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;
