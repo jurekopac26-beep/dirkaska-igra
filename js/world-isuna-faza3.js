@@ -161,3 +161,116 @@
     try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
   };
 })();
+/* ===================================================================================================================================
+   WORLD — Isuna, Bhutan: the ground and the roadside plants as the chase camera sees them (25. 12. 2026)
+   -----------------------------------------------------------------------------------------------------------------------------------
+   The chase camera looks 36 degrees down at the 5 to 80 m of road and slope ahead. Until now it met smooth colour there (the shared ground's
+   grain is 8 cm a texel) with flat polygons on it. Now:
+     the ground   the terrain's and the verge's own materials get a second, sharp detail picture (5 mm a texel, 2.6 m a tile, read again at
+                  14 and 73 m): bare stony soil, tufts of dry grass and lying stalks, how much grass by the land's own colour and by patches,
+                  the relief lit from the sun's side; no extra draw, no extra vertices;
+     the plants   low thorny shrubs, tussocks of dry grass and loose stones behind the barrier line, as cut-out pictures and small stones.
+   Why so: the Paro valley is a dry valley, its plant cover sparse and dried up, with barberry and rose shrubs where the forest is gone
+   (Würmli 1977, »Zur Ökologie der Trockentäler Bhutans«, Erdkunde 31(1), 69-71); under the OSM woods blue pine (FAO AD103E). How many plants
+   stand where, no source tells: the spread here is by the land cover (ESA WorldCover) and the slope, an estimate.
+   Hashes instead of the world's rng: nothing else moves.
+   =================================================================================================================================== */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function' || !World.isunaObcestje || !World.isunaObcestje.kit) return;
+  const API = World.api, { clamp, rng } = API;
+  const VI = World.isunaVidez = { ground: true, stats: null };
+
+  // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
+  const S = 512, TILE = 2.6;
+  let pix = null;
+  function detail() {
+    if (!pix) {
+      const R = rng(2512), A = new Float32Array(S * S), B = new Float32Array(S * S).fill(0.5), H = new Float32Array(S * S), C = new Float32Array(S * S);
+      const val = (n, seed) => {   // value noise that wraps, n cells across
+        const r = rng(seed), g = new Float32Array(n * n); for (let k = 0; k < g.length; k++) g[k] = r() - 0.5;
+        const I = new Int32Array(S), F = new Float32Array(S); for (let i = 0; i < S; i++) { const f = i / S * n, q = Math.floor(f), t = f - q; I[i] = q; F[i] = t * t * (3 - 2 * t); }
+        return (i, j) => { const a = I[i], b = I[j] * n, a1 = (a + 1) % n, b1 = ((I[j] + 1) % n) * n, u = F[i], v = F[j], p = g[b + a], q = g[b1 + a]; const x = p + (g[b + a1] - p) * u, y = q + (g[b1 + a1] - q) * u; return x + (y - x) * v; };
+      };
+      const n1 = val(5, 11), n2 = val(17, 12), n3 = val(53, 13), n4 = val(150, 14);
+      for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) {
+        const a = n1(i, j), b = n2(i, j), c = n3(i, j), d = n4(i, j);
+        A[k] = 0.46 + b * 0.16 + c * 0.2 + d * 0.22 + (R() - 0.5) * 0.08; H[k] = 0.3 + a * 0.22 + b * 0.16 + c * 0.1 + d * 0.06;
+      }
+      const M = S - 1, at = (x, y) => ((y & M) * S) + (x & M);
+      const stone = (px, py, r, tone) => { const e = 0.7 + R() * 0.5, th = R() * 6.283, ca = Math.cos(th), sa = Math.sin(th);
+        for (let y = Math.floor(py - r - 2); y <= py + r + 2; y++) for (let x = Math.floor(px - r - 2); x <= px + r + 2; x++) {
+          const u = x - px, v = y - py, q = Math.hypot((u * ca + v * sa) / e, (v * ca - u * sa) * e) / r, k = at(x, y);
+          if (q < 1) { const s = Math.sqrt(1 - q * q); A[k] = tone * (0.86 + 0.14 * s) + (R() - 0.5) * 0.04; H[k] = Math.max(H[k], 0.3 + Math.min(0.5, r * 0.045) * s); }
+          else if (q < 1.35) A[k] *= 0.74 + 0.26 * (q - 1) / 0.35;   // the shade at its foot
+        } };
+      for (let k = 0; k < 950; k++) stone(R() * S, R() * S, 1 + R() * 1.6, 0.42 + R() * 0.42);
+      for (let k = 0; k < 170; k++) stone(R() * S, R() * S, 2.6 + R() * R() * 4.5, 0.5 + R() * 0.36);
+      for (let k = 0; k < 16; k++) stone(R() * S, R() * S, 7 + R() * 7, 0.56 + R() * 0.26);
+      const blade = (x, y, a, len, br, c0, c1, bend) => { for (let t = 0; t < len; t += 0.8) { a += bend; x += Math.cos(a) * 0.8; y += Math.sin(a) * 0.8; const f = t / len, c = c0 + (c1 - c0) * f, k = at(Math.round(x), Math.round(y)); if (c >= C[k]) { C[k] = c; B[k] = br * (0.72 + 0.4 * f); H[k] = Math.max(H[k], 0.34 + c * 0.5); } } };
+      for (let k = 0; k < 4200; k++) blade(R() * S, R() * S, R() * 6.283, 12 + R() * 26, 0.42 + R() * 0.42, 0.12 + R() * 0.3, 0.1 + R() * 0.2, (R() - 0.5) * 0.06);   // the lying stalks
+      for (let k = 0; k < 210; k++) { const x = R() * S, y = R() * S, r = 10 + R() * 20, n = 26 + r * 2.2, t = 0.8 + R() * 0.3;   // the tufts
+        for (let q = 0; q < n; q++) { const a = R() * 6.283, d = R() * r * 0.3; blade(x + Math.cos(a) * d, y + Math.sin(a) * d, a + (R() - 0.5) * 0.9, r * (0.5 + R() * 0.6), (0.4 + R() * 0.42) * t, 0.72 + R() * 0.28, 0.34 + R() * 0.2, (R() - 0.5) * 0.08); } }
+      pix = new Uint8Array(S * S * 4); const b8 = (v) => Math.round(clamp(v, 0, 1) * 255);
+      for (let k = 0; k < S * S; k++) { pix[k * 4] = b8(A[k]); pix[k * 4 + 1] = b8(B[k]); pix[k * 4 + 2] = b8(H[k]); pix[k * 4 + 3] = b8(C[k]); }
+    }
+    const t = new THREE.DataTexture(pix, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  const f = (v) => v.toFixed(4);
+  const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT;';
+  // (vColor: the land's own colour. What of it is grass: its saturation; the rock and the trodden strip by the road are grey, so mostly soil and stones)
+  const LOOK = (steep) => `
+    float isE = 0.0;
+    {
+      vec2 isU = vIsP.xz * ${f(1 / TILE)};
+      vec4 isC = texture2D( isT, vIsP.xz * 0.0137 + vec2( 0.31, 0.77 ) ), isB = texture2D( isT, vIsP.zx * 0.071 + isC.ab * 0.2 ), isA = texture2D( isT, isU );
+      ${steep ? `if ( pkSt > 0.02 ) {
+        vec3 isN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float isX = isN.x / ( isN.x + isN.z + 1e-4 );
+        isA = mix( isA, mix( texture2D( isT, vec2( vIsP.x, vIsP.y ) * ${f(1 / TILE)} ), texture2D( isT, vec2( vIsP.z, vIsP.y ) * ${f(1 / TILE)} ), isX ), pkSt );
+      }` : ''}
+      float isM = max( vColor.r, max( vColor.g, vColor.b ) ), isL = dot( vColor, vec3( 0.3, 0.59, 0.11 ) ), isS = ( isM - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( isM, 0.01 );
+      float isH = mix( 1.0, 0.2, smoothstep( 0.14, 0.46, isS ) ) + ( 0.42 - isC.b ) * 1.3;
+      float isG = smoothstep( isH - 0.1, isH + 0.14, isA.a * 0.72 + isB.a * 0.42 );
+      vec3 isO = mix( vColor, isL * vec3( 1.09, 1.0, 0.87 ), 0.85 );
+      isO = mix( isO, isL * vec3( 1.03, 1.02, 0.99 ), smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
+      vec3 isF = mix( isL * vec3( 1.06, 1.03, 0.93 ), vColor, 0.42 ); isF = mix( isF, isL * vec3( 1.17, 1.06, 0.84 ), smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
+      diffuseColor.rgb = diffuse * mix( isO, isF, isG ) * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
+      #if NUM_DIR_LIGHTS > 0
+        vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
+        isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( 30.0, 80.0, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
+      #endif
+    }`;
+  const SUN = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
+  function ground(ctx, st) {
+    const grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null };
+    ctx.root.traverse((o) => {
+      const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || seen.has(m) || !m.isMeshLambertMaterial || !m.map) return;
+      const steep = m.customProgramCacheKey && m.customProgramCacheKey() === 'pkGround2';
+      if (!steep && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
+      seen.add(m); if (!T.value) T.value = detail();
+      const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+      m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
+        sh.uniforms.isT = T;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep))
+          .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
+      };
+      m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : ''); m.needsUpdate = true; st.ground++;
+    });
+  }
+
+  function extra(ctx) { const st = VI.stats = { ground: 0 }; if (!ctx || !ctx.root) return; if (VI.ground) ground(ctx, st); }
+
+  // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
+  const ext = World.ext, baseExt = ext.isuna;
+  ext.isuna = function () {
+    const gore = World.gore, build = gore.build;
+    gore.build = function (sc, tx, op, S) {
+      gore.build = build;
+      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; } }));
+    };
+    try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
+  };
+})();
