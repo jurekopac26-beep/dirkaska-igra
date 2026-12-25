@@ -411,11 +411,75 @@
   // the green stripe beside the run-offs (the builder's own meshes, all of one colour) goes
   const zeleno = (root) => { for (const m of root.children.slice()) { const c = m.isMesh && !m.isInstancedMesh && !m.material.map && m.geometry.attributes.color, a = c && c.array; if (a && a.length > 8 && Math.abs(a[0] - 0.22) < 0.004 && Math.abs(a[1] - 0.55) < 0.004 && Math.abs(a[2] - 0.32) < 0.004) { root.remove(m); m.geometry.dispose(); } } };
 
-  const base = LK.extra, after = LK.after;
+  /* ---------------- the ground cover: the shared layers (js/world-realizem-bt.js, js/world-chase-bt33.js, js/world-chase-bt65.js) stand a five-sided
+     cone for a tussock and lay a seven-sided fan for a patch of soil or grass, sharp-edged and of one colour. Here every such fan, in its place and
+     colour, becomes a square with a picture of blades, leaves or crumbs that fades into the ground: fewer triangles, one layer in 512 m squares ---------------- */
+  const tlaTex = () => {   // 4 x 2 cells of 256 px: three tussocks and a leafy cushion; two patches of soil with litter, two of grass. Grey on the colours of the vertices
+    const W = 1024, H = 512, L = new Float32Array(W * H), A = new Float32Array(W * H), R = rng(40417);
+    const put = (x, y, l, a) => { if (a <= 0 || x < 0 || y < 0 || x >= W || y >= H) return; const k = y * W + x, b = A[k] * (1 - a), s = a + b; L[k] = (l * a + L[k] * b) / s; A[k] = s; };
+    const pika = (x, y, r, l, a) => { for (let j = Math.floor(y - r - 1); j <= y + r + 1; j++) for (let i = Math.floor(x - r - 1); i <= x + r + 1; i++) put(i, j, l, a * clamp(r + 0.5 - Math.hypot(i + 0.5 - x, j + 0.5 - y), 0, 1)); };
+    const bilka = (x, y, f, d, u, w, l, a) => { const n = Math.max(2, Math.ceil(d)); for (let j = 0; j <= n; j++) { const q = j / n, g = f + u * q; pika(x, y, w * 0.5 * (1 - q * q) + 0.2, l * (0.74 + 0.34 * q), a); x += Math.cos(g) * d / n; y += Math.sin(g) * d / n; } };
+    const list = (x, y, f, d, w, l) => { const c = Math.cos(f), s = Math.sin(f); for (let j = Math.floor(y - d); j <= y + d; j++) for (let i = Math.floor(x - d); i <= x + d; i++) { const a = (i + 0.5 - x) * c + (j + 0.5 - y) * s, b = (j + 0.5 - y) * c - (i + 0.5 - x) * s, q = Math.abs(a) / d; if (q < 1) put(i, j, l * (Math.abs(b) < 0.8 ? 1.14 : b > 0 ? 1 : 0.86), clamp(w * (1 - q * q) - Math.abs(b) + 0.5, 0, 1)); } };
+    const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, sum = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return lerp(lerp(hs(i, j), hs(i + 1, j), u), lerp(hs(i, j + 1), hs(i + 1, j + 1), u), v); };
+    for (let c = 0; c < 8; c++) {
+      const cx = (c % 4) * 256 + 128, cy = (c >> 2) * 256 + 128, sop = c < 4;
+      for (let j = -128; j < 128; j++) for (let i = -128; i < 128; i++) { const r = Math.hypot(i + 0.5, j + 0.5) / 128, x = cx + i, y = cy + j;
+        if (sop) put(x, y, 0.36, (c === 3 ? 0.7 : 0.6) * (1 - sstep(0.1, 0.66, r)));
+        else { const a = sum(x / 34, y / 34), b = sum(x / 11 + 40, y / 11), e = 0.98 - 0.42 * a; put(x, y, 0.72 + 0.22 * b, (c < 6 ? 0.74 : 0.5) * (1 - sstep(e - 0.4, e, r)) * (0.66 + 0.5 * b)); } }
+      if (c < 3) { const n = [150, 105, 120][c]; for (let k = 0; k < n; k++) { const q = k / n, f = R() * 6.283, r0 = R() * 12 + q * 5; bilka(cx + Math.cos(f) * r0, cy + Math.sin(f) * r0, f + (R() - 0.5) * 0.5, lerp(112, 40, q) * (0.72 + 0.28 * R()), (R() - 0.5) * [0.7, 1.3, 0.9][c], 2.2 + 1.6 * R(), 0.6 + 0.46 * R(), 0.9); } }
+      else if (c === 3) for (let k = 0; k < 120; k++) { const q = 1 - k / 120, f = R() * 6.283, r = q * 88 * (0.8 + 0.2 * R()); list(cx + Math.cos(f) * r, cy + Math.sin(f) * r, f + (R() - 0.5) * 1.1, 11 + 7 * R(), 4.5 + 2 * R(), 0.62 + 0.4 * R()); }
+      else { const kje = () => { const f = R() * 6.283, r = Math.sqrt(R()) * 104; return [cx + Math.cos(f) * r, cy + Math.sin(f) * r, r / 104]; };
+        if (c < 6) { for (let k = 0; k < 330; k++) { const [x, y, q] = kje(); if (R() > q * 0.7) pika(x, y, 0.5 + R() * 1.4, R() < 0.5 ? 0.46 : 1.08, 0.75); }
+          for (let k = 0; k < 70; k++) { const [x, y] = kje(); list(x, y, R() * 6.283, 5 + R() * 5, 1.5 + R(), R() < 0.4 ? 0.55 : 0.98); } for (let k = 0; k < 12; k++) { const [x, y] = kje(); bilka(x, y, R() * 6.283, 14 + R() * 26, 0.4, 2, R() < 0.5 ? 0.48 : 0.95, 0.8); } }
+        else for (let k = 0; k < 420; k++) { const [x, y, q] = kje(); if (R() > q * 0.6) bilka(x, y, R() * 6.283, 8 + R() * 13, (R() - 0.5), 1.9, 0.56 + 0.5 * R(), 0.7); } }
+    }
+    const D = new Uint8Array(W * H * 4); for (let k = 0; k < W * H; k++) { const v = clamp((A[k] > 0.004 ? L[k] : 0.75) / 1.12, 0, 1) * 255; D[k * 4] = D[k * 4 + 1] = D[k * 4 + 2] = v; D[k * 4 + 3] = clamp(A[k], 0, 1) * 255; }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  };
+  // the closed fans of 4 to 9 loose triangles in P: fan(tip, rim) with the places of their corners, rest(t) for every other triangle
+  const pahljace = (P, nT, fan, rest) => { const eq = (a, b) => P[a] === P[b] && P[a + 1] === P[b + 1] && P[a + 2] === P[b + 2];
+    for (let t = 0; t < nT;) { const a = t * 9; let n = 0;
+      for (let c = 0; c < 6 && !n; c++) { const A = a + (c % 3) * 3, s = a + ((c + (c < 3 ? 1 : 2)) % 3) * 3, R = [s]; let e = a + ((c + (c < 3 ? 2 : 1)) % 3) * 3, k = 1;
+        while (t + k < nT && k < 9) { R.push(e); const b = (t + k) * 9; let i = -1, j = -1; for (let q = 0; q < 3; q++) { if (eq(b + q * 3, A)) i = q; else if (eq(b + q * 3, e)) j = q; } if (i < 0 || j < 0) break; e = b + (3 - i - j) * 3; k++; if (eq(e, s)) { if (k > 3) { n = k; fan(A, R); } break; } } }
+      if (n) t += n; else { rest(t); t++; } } };
+  const tla = (root, z) => {
+    const { scen, rec, out, st } = z, gH = API.nrGround, C = new Map(), S = 512;
+    const kv = (x, zz) => { const k = Math.floor(x / S) + ',' + Math.floor(zz / S); let o = C.get(k); if (!o) C.set(k, o = { p: [], n: [], c: [], t: [], i: [], j: [] }); return o; };
+    const predelaj = (P, K, nT, rest) => pahljace(P, nT, (A, R) => {
+      const x = P[A], y = P[A + 1], zz = P[A + 2], n = R.length; let r = 0, lo = 1e9, hi = -1e9; for (const q of R) { r += Math.hypot(P[q] - x, P[q + 2] - zz) / n; lo = Math.min(lo, P[q + 1]); hi = Math.max(hi, P[q + 1]); }
+      const g = gH(x, zz), stoz = hi - lo < 1e-4 && y - hi > 0.1, dn = Math.abs(y - g), t0 = Math.floor(A / 9);
+      if (stoz ? r > 1.6 || y - hi > 1.7 || Math.abs(hi - g) > 0.45 : r > 4.5 || dn > 0.3 || n < 6 || hi - lo > r * 1.6) { for (let k = 0; k < n; k++) rest(t0 + k); return; }
+      const h = Math.sin(x * 12.9898 + zz * 78.233) * 43758.5453, f = h - Math.floor(h), o = kv(x, zz), m = o.p.length / 3, r8 = K[A], g8 = K[A + 1], b8 = K[A + 2];
+      const cel = stoz ? (n === 6 ? 3 : Math.floor(f * 3)) : (g8 > r8 * 1.04 ? 6 : 4) + (f < 0.5 ? 0 : 1), F = f * 97 % 6.283, D = r * (stoz ? 1.62 : 1.38), v = stoz ? Math.min((y - hi) * 0.72, r * 0.85) : 0, sred = stoz ? v > 0.45 : r > 1.1, k0 = stoz ? 1.02 : 1.1, k1 = stoz ? 1.2 : 1.1;
+      const U = (cel % 4) * 0.25 + 0.125, V = (cel >> 2) * 0.5 + 0.25; let sx = 0, sz = 0;
+      if (!stoz) { let a = 0, b = 0, c = 0, d = 0, e = 0; for (const q of R) { const u = P[q] - x, w = P[q + 2] - zz, hh = P[q + 1] - y; a += u * u; b += u * w; c += w * w; d += u * hh; e += w * hh; } const q = a * c - b * b; if (Math.abs(q) > 1e-6) { sx = (d * c - e * b) / q; sz = (e * a - d * b) / q; } }   // (the slope under it)
+      const nl = Math.hypot(sx, 1, sz), y0 = stoz ? hi : y;
+      if (sred) { o.p.push(x, y0 + v, zz); o.n.push(-sx / nl, 1 / nl, -sz / nl); o.c.push(r8 * k0, g8 * k0, b8 * k0); o.t.push(U, V); }
+      for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, u = Math.cos(a) * D, w = Math.sin(a) * D, ll = stoz ? 0.5 : 0, nx = stoz ? Math.cos(a) * ll : -sx, nz = stoz ? Math.sin(a) * ll : -sz, l = Math.hypot(nx, 1, nz), X = x + u, Z = zz + w;
+        o.p.push(X, stoz ? hi + (sred ? 0.06 : 0.1) : y0 + sx * u + sz * w, Z); o.n.push(nx / l, 1 / l, nz / l); o.c.push(r8 * k1, g8 * k1, b8 * k1); o.t.push(U + (q === 0 || q === 3 ? 0.123 : -0.123), V + (q < 2 ? 0.246 : -0.246)); }
+      const I = stoz ? o.j : o.i; if (sred) for (let q = 0; q < 4; q++) I.push(m, m + 1 + (q + 1) % 4, m + 1 + q); else I.push(m, m + 2, m + 1, m, m + 3, m + 2);
+      if (!stoz) st.zaplate++; else if (n === 6) st.blazine++; else st.sopi++;
+    }, rest);
+    const T = (G, P, N, K, t) => { for (let k = t * 9; k < t * 9 + 9; k++) { G.P.push(P[k]); G.N.push(N[k]); G.C.push(K[k]); } st.ostalo++; };
+    for (const [k, g] of rec.map) { if (g.empty) continue; const [i, j] = k.split(',').map(Number), G = scen.get((i + 0.5) * rec.size, (j + 0.5) * rec.size);
+      if (g.U) { const n = g.P.length; for (let q = 0; q < n; q++) { G.P.push(g.P[q]); G.N.push(g.N[q]); G.C.push(g.C[q]); } for (const u of g.U) G.U.push(u); continue; }
+      predelaj(g.P, g.C, g.P.length / 9, (t) => T(G, g.P, g.N, g.C, t)); }
+    const rob = [], ost = new API.Chunks(S); root.traverse((m) => { if (m.isMesh && m.name === 'rob' && !m.isInstancedMesh && !m.geometry.index && !m.material.map && m.geometry.attributes.color && m.geometry.attributes.color.itemSize === 3) rob.push(m); });
+    for (const m of rob) { const a = m.geometry.attributes, P = a.position.array, N = a.normal.array, K = a.color.array; predelaj(P, K, P.length / 9, (t) => T(ost.get(P[t * 9], P[t * 9 + 2]), P, N, K, t)); const g = m.parent; g.remove(m); m.geometry.dispose(); if (g !== root && !g.children.length && g.parent) g.parent.remove(g); }
+    const mark = (m) => { m.name = 'rob'; m.userData.rob = m.userData.lj = true; }, gr = new THREE.Group(); ost.addTo(gr, out.matV, false, true); gr.children.forEach(mark);
+    const tx = tlaTex(), mat = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); out.ownTex.push(tx);
+    for (const o of C.values()) { const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k), ix = o.i.concat(o.j);
+      g.setAttribute('position', F(o.p, 3)); g.setAttribute('normal', F(o.n, 3)); g.setAttribute('color', F(o.c, 3)); g.setAttribute('uv', F(o.t, 2)); g.setIndex(new THREE.BufferAttribute(o.p.length / 3 > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1));
+      const m = new THREE.Mesh(g, mat); mark(m); m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); gr.add(m); st.kosi++; }
+    if (gr.children.length) root.add(gr);
+  };
+
+  const base = LK.extra, after = LK.after; let zapis = null;
   LK.extra = function (ctx) {
     const r = (base ? base.call(this, ctx) : null) || {};
     try { r.btZidovi = zidovi(ctx); } catch (e) { console.error('bathurst-zidovi:', e); }
+    zapis = { scen: ctx.scen, rec: new API.Chunks(ctx.scen.size, ctx.scen.uv), out: ctx.out, st: r.btTla = { sopi: 0, blazine: 0, zaplate: 0, ostalo: 0, kosi: 0 } }; ctx.scen = zapis.rec;   // (the shared ground cover, whose turn comes after ours, lands here)
     return r;
   };
-  LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); };
+  LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); const z = zapis; zapis = null; if (z) try { tla(o.root, z); } catch (e) { console.error('bathurst-tla:', e); } };
 })();
