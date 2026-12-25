@@ -96,6 +96,17 @@ export function analyse(html) {
     if (/\bWorld\.ext\[[^\]]+\](?!\s*=(?!=))/.test(src)) for (const m of src.matchAll(/'([a-z0-9_]+)'/g)) if (themes[m[1]]) w.add(themes[m[1]]);
     w.delete(f); wrapDeps[f] = w;
   }
+  // kljuke videza prelaza, ki jih datoteka ob nalaganju ovije (LK = API.PL_LOOK.izoard … LK.extra = …), in datoteke za njo v vrstnem redu
+  // strani, ki isto progo omenjajo v kodi (tudi one lahko ovijejo iste kljuke): vrstni red ovijanja je vrstni red gradnje sveta, zato mora
+  // ovijalka pred njimi ostati pred njimi (js/world-izoard.js pred js/world-izoard-dan.js; naložena leno bi prišla za njo in svet bi bil drugačen)
+  const bare = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
+  const code = Object.fromEntries(files.map(f => [f, bare(srcOf[f])])), before = {};
+  files.forEach((f, i) => { const src = code[f], later = new Set();
+    for (const m of src.matchAll(/\b([A-Za-z_$][\w$]*)\s*=\s*(?:World\.api|API)\.PL_LOOK\.([a-z0-9_]+)\b/g)) {
+      if (!new RegExp('\\b' + m[1].replace(/\$/g, '\\$') + '\\.[A-Za-z_$][\\w$]*\\s*=(?!=)').test(src)) continue;
+      const re = new RegExp('\\b' + m[2] + '\\b'); files.slice(i + 1).forEach(g => { if (!g.startsWith('js/data/') && re.test(code[g])) later.add(g); });
+    }
+    before[f] = later; });
   const deps = {};
   for (const f of files) {
     const d = new Set(wrapDeps[f]);
@@ -104,7 +115,7 @@ export function analyse(html) {
     deps[f] = d;
   }
   const closure = (f, seen = new Set()) => { if (seen.has(f)) return seen; seen.add(f); for (const d of deps[f] || []) closure(d, seen); return seen; };
-  return { files, deps, themes, closure };
+  return { files, deps, themes, closure, before };
 }
 
 // proge: id → { theme, frozen }
@@ -135,7 +146,9 @@ export function manifest(html) {
   for (const f of A.files) if (!used.has(f)) eager.add(f);
   // datoteke, ki jih rabi datoteka ob zagonu, so tudi ob zagonu (ob nalaganju ali gradnji) — do konca
   let grew = true;
-  while (grew) { grew = false; for (const f of [...eager]) for (const d of A.deps[f]) if (!eager.has(d)) { eager.add(d); grew = true; } }
+  while (grew) { grew = false; for (const f of [...eager]) for (const d of A.deps[f]) if (!eager.has(d)) { eager.add(d); grew = true; }
+    // (in ovijalka kljuk, za katero pride na strani datoteka ob zagonu za isto progo: vrstni red ovijanja ostane)
+    for (const f of A.files) if (!eager.has(f) && [...A.before[f]].some(g => eager.has(g))) { eager.add(f); grew = true; } }
   const lazy = A.files.filter(f => !eager.has(f));
   const real = {}, svet = {};
   for (const [id, t] of Object.entries(T)) if (!t.frozen) {

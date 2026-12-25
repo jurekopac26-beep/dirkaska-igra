@@ -30,6 +30,9 @@ const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
     for (const x of A.closure(f)) ok(!M.lazy.includes(x), id + ' (zamrznjena): ' + x + ' je lena');
   }
   // prave proge: njihove lene datoteke v vrstnem redu index.html, s temo proge v data-svet
+  // vrstni red ovijanja kljuk videza (PL_LOOK.<id>) kot na strani: ovijalka ni lena, če pride za njo datoteka ob zagonu za isto progo
+  for (const f of M.lazy) for (const g of A.before[f]) ok(M.lazy.includes(g), f + ': lena, a ' + g + ' (ob zagonu) ovija isto progo za njo');
+  ok(A.before['js/world-izoard.js'].has('js/world-izoard-dan.js') && M.eager.includes('js/world-izoard.js'), 'js/world-izoard.js: pred js/world-izoard-dan.js, ob zagonu');
   for (const [id, t] of Object.entries(M.tracks)) for (const f of t.lazy) ok(M.themes[f].includes(t.theme), id + ': ' + f + ' brez teme ' + t.theme);
   // World.need in World.needAll v js/world.js; World.build vrže napako, ko svet ni naložen
   const w = fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8');
