@@ -573,9 +573,9 @@ vec3 saFarLook( vec3 c ) {
       g.dUV = [2, 0]; const c0 = [0.47, 0.5, 0.36], cg = [[0.33, 0.4, 0.31], [0.38, 0.45, 0.34]], dry = [0.5, 0.42, 0.29], tp = [0.3, 0.29, 0.21];
       for (const [n, e0, e1, L, w] of [[9, 0.16, 0.42, 0.56, 0.05], [8, 0.62, 0.86, 0.55, 0.052], [5, 1.08, 1.32, 0.5, 0.045]]) { const a0 = R() * TAU; for (let k = 0; k < n; k++) { const c = e0 < 0.2 && k % 4 === 1 ? dry : cg[k % 2]; sword(a0 + (k + (R() - 0.5) * 0.5) / n * TAU, lerp(e0, e1, R()), L * (0.88 + R() * 0.2), w, mx(c0, c, e0 < 0.2 ? 0.7 : 0.35), mx(c, tp, 0.45)); } }
     } else {
-      g.dUV = [2, 0]; const big = kind === 5, c0 = [0.27, 0.25, 0.17], tip = [[0.68, 0.62, 0.44], [0.58, 0.54, 0.38], [0.5, 0.5, 0.33]], n1 = big ? 11 : 5, n2 = big ? 13 : 5, a0 = R() * TAU;
-      for (let k = 0; k < n1; k++) blade(a0 + (k + (R() - 0.5) * 0.7) / n1 * TAU, 0.03, 0.34 + R() * 0.16, 0.5 + R() * 0.3, 0.034, c0, tip[k % 3], true);
-      for (let k = 0; k < n2; k++) blade(a0 + (k + 0.5 + (R() - 0.5) * 0.7) / n2 * TAU, 0.02 + R() * 0.06, 0.06 + R() * 0.2, 0.7 + R() * 0.3, 0.036, c0, tip[(k + 1) % 3], false);
+      g.dUV = [2, 0]; const big = kind === 5, c0 = [0.27, 0.25, 0.17], tip = [[0.68, 0.62, 0.44], [0.58, 0.54, 0.38], [0.5, 0.5, 0.33]], n1 = big ? 11 : 4, n2 = big ? 13 : 4, wd = big ? 1 : 1.22, a0 = R() * TAU;   // (the verge's: 12 triangles, there are thousands of them)
+      for (let k = 0; k < n1; k++) blade(a0 + (k + (R() - 0.5) * 0.7) / n1 * TAU, 0.03, 0.34 + R() * 0.16, 0.5 + R() * 0.3, 0.034 * wd, c0, tip[k % 3], true);
+      for (let k = 0; k < n2; k++) blade(a0 + (k + 0.5 + (R() - 0.5) * 0.7) / n2 * TAU, 0.02 + R() * 0.06, 0.06 + R() * 0.2, 0.7 + R() * 0.3, 0.036 * wd, c0, tip[(k + 1) % 3], false);
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
