@@ -385,11 +385,11 @@
   "jsMs": 1.91
  },
  "quezaltepeque": {
-  "calls": 208,
+  "calls": 207,
   "maxCalls": 231,
-  "kverts": 424,
-  "maxKverts": 541,
-  "jsMs": 1.09
+  "kverts": 433,
+  "maxKverts": 550,
+  "jsMs": 1.65
  },
  "aguascalientes": {
   "calls": 174,
