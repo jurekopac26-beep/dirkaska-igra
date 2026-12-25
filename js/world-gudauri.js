@@ -1,15 +1,22 @@
-/* WORLD — Gudauri, Gruzija: its own world round the Georgian Military Road (docs/proge/gudauri.md, »Kavkaz na obzorju«). The road's corridor
-   stays the shared world of the passes (js/world-prelaz.js, PL_LOOK.gudauri, untouched for the other passes; the furniture beside the road:
-   js/world-gudauri-obcestje.js): this file wraps its builder for Gudauri alone and adds to the view beyond the corridor (def.farDem's mesh,
-   irFar: one mesh, World.update moves it with the camera) the Greater Caucasus beyond the far grid's ~9 km, out to ~36 km: the main ridge
-   to the north with Mkinvartsveri (Kazbek, 5,047 m, ~26 km off) and its glaciers, the Khevi's peaks beyond the Jvari pass, the Gudamakari
-   ridge east, the Aragvi valley falling south to the Zhinvali reservoir. A ring on a 500 m grid (1 km on the phones' tier), its inner nodes
-   the far grid's own (no seam), each node lowered by the earth's curvature (with the air's refraction, k = 0.13); its colours from ESA
-   WorldCover 2021: the beech and pine forest of the lower valleys, the late-summer alpine grass, the bare andesite and shale, the snow and
-   ice, the water. Heights: Copernicus DEM GLO-30, as the far grid's (each node halfway to the highest round it); built by
-   tools/proga/gudauri-kavkaz.py (README.md »Zasluge«). The haze of the far mesh a little lighter than the passes' (the dry, clear air of the
-   late summer at 2,000 m: Kazbek is seen from the road on a clear day). Graphics only, into the far mesh (vertex colours: no texture, no new
-   draw calls); the driving, the physics and def.hills untouched. */
+/* WORLD — Gudauri, Gruzija: its own world round the Georgian Military Road (docs/proge/gudauri.md, »Videz kot v resnici« and »Kavkaz na
+   obzorju«). The road's corridor stays the shared world of the passes (js/world-prelaz.js), built for Gudauri alone with a copy of
+   PL_LOOK.gudauri made at build time (no other pass is touched); the furniture beside the road and the guard rail:
+   js/world-gudauri-obcestje.js, the houses: js/world-gudauri-stavbe.js. This file has two parts.
+   1. The ground by the road, from look.extra (rob): grass, gravel and dark andesite by the ground's own colour and slope (ground,
+   groundShader), the meadow's tufts (tufts), the birch krummholz and the rhododendron (trees, tree), the stones of broken lava (stones,
+   the shared builder's places), the rock faces where the height model is steep (skale), the walls of broken andesite (wallPic, where the
+   shared builder has its walls), the stream under the road at 4,666 m (potok). Every picture is drawn here (noiseTile, rockPic,
+   grassPic, wallPic), none is loaded; the draw calls and the vertices are fewer than before (measured: docs/proge/gudauri.md).
+   2. The view beyond the corridor (def.farDem's mesh, irFar: one mesh, World.update moves it with the camera; kavkaz): the Greater
+   Caucasus beyond the far grid's ~9 km, out to ~36 km: the main ridge to the north with Mkinvartsveri (Kazbek, 5,047 m, ~26 km off)
+   and its glaciers, the Khevi's peaks beyond the Jvari pass, the Gudamakari ridge east, the Aragvi valley falling south to the Zhinvali
+   reservoir. A ring on a 500 m grid (1 km on the phones' tier), its inner nodes the far grid's own (no seam), each node lowered by the
+   earth's curvature (with the air's refraction, k = 0.13); its colours from ESA WorldCover 2021: the beech and pine forest of the lower
+   valleys, the late-summer alpine grass, the bare andesite and shale, the snow and ice, the water. Heights: Copernicus DEM GLO-30, as the
+   far grid's (each node halfway to the highest round it); built by tools/proga/gudauri-kavkaz.py (README.md »Zasluge«). The haze of the
+   far mesh a little lighter than the passes' (the dry, clear air of the late summer at 2,000 m: Kazbek is seen from the road on a clear
+   day). Vertex colours into the far mesh: no texture, no new draw call.
+   Graphics only: the driving, the physics and def.hills untouched. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.gudauri || !World.api.buildPrelaz) return;
@@ -511,7 +518,7 @@
     const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, railDown: true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.36, 0.36], [0.31, 0.31, 0.315], [0.42, 0.415, 0.405], [0.35, 0.345, 0.34], [0.29, 0.29, 0.3], [0.38, 0.35, 0.33]],
       extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
     const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
-    if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
+    if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; SOP = null; FAR.upd = (F, cam) => { update(F, cam); if (G && cam) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
     return out;
   };
 })();

@@ -146,3 +146,34 @@ Veja `dodelava/gudauri-odgovori-2312` (iz tretje faze). Vožnja, os, širina in 
 - Ob novi poti in svetilkah so trave in drobne rastline umaknjene; velike skale zaradi tega niso premaknjene (izmerjeno: 0 razlik). Tudi drobni material ob robu drugje ostane na mestu (B576): žrebi se izvedejo kot prej, kar bi stalo v novih krogih, se samo ne nariše (izmerjeno na treh stopnjah: odpadejo 4 trikotniki ob poti, nič se ne premakne).
 - Golden: `tests/golden/proge/gudauri.json` (svet) se z namerno spremembo razlikuje; osveži ga Združevanje.
 
+## Videz kot v resnici (25. 12. 2026, #2308)
+
+Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in potem `slike/gudauri-videz-2512`. Samo grafika v treh datotekah te proge (`js/world-gudauri.js`, `js/world-gudauri-obcestje.js`, `js/world-gudauri-stavbe.js`); os, širina, višine ceste, trki, fizika in kamere so enaki. Metri od starta, L levo, D desno.
+
+**Viri.** OSM (API 25. 12. 2026, ODbL): lastnosti ceste, potok, prepust, grmovje, gozd, stavbe z etažami, poti, oprema. Copernicus GLO-30: nakloni brežin (tla v igri). Sentinel-2 L2A (2. 9. 2024, 31. 7., 3. 8., 30. 8. in 31. 8. 2025; vsebuje spremenjene podatke Copernicus Sentinel): barva tal in streh. Splet: samo **izvlečki iskalnika** (strani omrežje seje ni odprlo; uporabljena so dejstva, nobena slika ali daljše besedilo): [lavni tok Gudauri–Mleti](https://repository.geologyscience.ru/bitstreams/e0ba0028-6aeb-4af0-9130-d62484344d6e/download), [cesta po toku, rdečkasti andezit](https://bibliotekar.ru/2-7-29-geologiya-kavkaza/52.htm), [subalpska zelišča](https://www.researchgate.net/publication/358384621), [travniki, EBRD Dariali](https://www.ebrd.com/english/pages/project/eia/45542atbc.pdf), [brezovo krivulje na 2240 m](https://aj.tubitak.gov.tr/botany/issues/bot-13-37-6/bot-37-6-12-1301-38.pdf), [krivulje do 3 m, ADB Kvešeti–Kobi](https://www.adb.org/sites/default/files/project-documents/51257/51257-001-dpta-en.pdf) (pri zadnjem eden od dveh dokumentov ADB).
+
+| Kaj | V resnici (vir) | V igri prej | Zdaj |
+|---|---|---|---|
+| Tla ob cesti | paša in senožeti, trava do vozišča, vmes golo in gramoz (Sentinel-2 31. 8. 2025; subalpski travniki z *Bromopsis variegata*, *Agrostis*: študija EBRD za Dariali) | enobarvna bež-olivna ploskev z raztegnjenim vzorcem in ostrimi zaplatami, rjava črta ob asfaltu | trava, gramoz in skala s svojimi teksturami po barvi in naklonu tal, brez ponavljanja in brez črte ob robu |
+| Trava in zelišča | visoka zelišča subalpskega pasu (*Trollius*, *Geranium*, *Betonica*: pregled rastja gruzijskega Kavkaza) | rumene piramide na redko | šopi trav in listov, ki se redčijo na golem; redki cvetovi |
+| Grmi in drevesa | gozdna meja: brezovo krivulje *Betula litwinowii*, »up to 3m tall«, z jerebiko in kavkaškim rododendronom (presoji vplivov ceste Kvešeti–Kobi, ADB); grmovje OSM w846666874 4316–4644 D do ceste, w846666597 4848–4882 L | temni šestkotniki, visoka drevesa | nizke večdebelne breze (do 3,4 m), preproge rododendrona, grmi; **iglavcev in brina ni** (noben vir) |
+| Skale ob strminah | cesta teče po lavnem toku Gudauri–Mleti: temno siv masiven andezit in trahiandezit (članek 2006, repository.geologyscience.ru); nižje proti Mleti rdečkasti andezit skozi zeleno grmovje (vodnik, bibliotekar.ru) | gladke olivne ploskve; stoječe plošče; ogromne sive krogle ob cesti (860 L, 1300 D, 1800 D, 2900 D, 3300 L, 4700 D) | povsod, kjer ima višinski model naklon nad ~40°, razpokane skalne stene s polico trave (najbolj 4400–4720 D, 1300 L, 3900 D); temno, oglato kamenje v skupinah; velikih krogel in plošč ni |
+| Zidovi | vira ni; po lavi ob cesti | svetel bež zidak v ravnih vrstah | na istih mestih lomljen temen andezit z malto |
+| Odbojne ograje | vira ni (OSM nima nobene) | tanka cev | na istih mestih jeklena ograja z W-profilom na stebričkih |
+| Potok 4666 m | OSM w571729386 (pobočje D), prepust w571729385 (`tunnel=culvert`), w571729393 (L čez rob, 7,1 m od osi) | ni bil narisan | struga s kamni in tekočo vodo do obeh glav prepusta; **širina (~1,2 m vode) je ocena**; most w170403209 ima v OSM samo `bridge=yes`, zato ograja mostu ni narisana |
+| Stavbe | obrisi in etaže OSM; hoteli opisujejo kamen, les, omet in balkone (izvlečki; imen ni v igri); strehe temno sive, nekaj rdečih (Sentinel-2) | črni pasovi oken, sivi podstavki, enake strehe | okna v okvirih po etažah, balkoni, les in kamen, napušči; barva strehe nad 120 m² izmerjena; podstavkov ni |
+| Oprema | OSM: 2 prehoda (176 in 722 m), postajališče 625 L, klopi, smerokaz, stolp, 5 kilometrskih kamnov, poljska ograja w1018915805 (118–166 L), zabojniki | narisano, zabojniki in ograja v skupni datoteki | isto, zabojniki in ograja prerisani v datoteki proge; postajališče iz preperelih betonskih plošč |
+
+### Rastje
+
+Kje kaj raste, določa raba tal (ESA WorldCover, višina krošenj) in OSM: na »gozdu« breze krivulje (72 %), grmi in rododendron, na »grmovju« rododendron in grmi, na travniku skoraj nič. Drevesa so visoka 1,9–3,4 m, široka 2,4–4,6 m. Oblika ostaja »mehke krogle« (5. 11. 2026).
+
+### Česar viri ne potrdijo
+
+Širina vozišča, bankine, jarki, robniki, barva in vrsta črt, odbojne ograje, podporni zidovi, ograja mostu, širina potoka, dimniki in frčade. To je ostalo, kjer je bilo (lepše narisano), ali pa ni narisano. Galerija w104267185 (od ~4964 m) je za ciljem (4772 m) in se z dirke ne vidi.
+
+### Zasluge (za ločen PR z dokumenti, O-19-4)
+
+V `docs/zasluge/gudauri.md` je treba dodati (nato `node tools/zasluge.mjs`), najpozneje hkrati s to vejo; OSM, Copernicus DEM in ESA WorldCover so že navedeni:
+
+- Barve streh Gudaurija (stavbe nad 120 m² ob cesti; `js/world-gudauri-stavbe.js`): Contains modified Copernicus Sentinel data (2024–2025): Sentinel-2 L2A, posnetki 2. 9. 2024, 31. 7., 3. 8. in 30. 8. 2025 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).
