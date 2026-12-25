@@ -186,10 +186,10 @@ svg { display: block; }
 .g-menu.d4::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 8px; border-radius: 5px; background: linear-gradient(180deg, #ffe27a, #e0b02c); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 .g-menu.d4 .g-mh h3 { color: #fff; }
 .g-mt { display: flex; gap: 3px; margin: 0 -8px; padding: 8px 8px 0; border-radius: 18px 18px 0 0; background: #d9dfe8; }
-.g-mt button { flex: 1 1 0; min-width: 0; padding: 7px 3px 6px; border-radius: 11px 11px 0 0; background: #c8d0dc; color: #5a6880; text-align: center; }
+.g-mt button { flex: 1 1 0; min-width: 0; padding: 7px 1px 6px; border-radius: 11px 11px 0 0; background: #c8d0dc; color: #5a6880; text-align: center; }
 .g-mt button { display: flex; flex-direction: column; justify-content: flex-end; }
 .g-mt button b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 800 clamp(9.5px, 2.7vw, 12px)/1.08 var(--f); text-transform: uppercase; letter-spacing: .01em; overflow: hidden; overflow-wrap: anywhere; }
-.g-mt button small { display: block; margin-top: 2px; font: 600 clamp(9px, 2.5vw, 11px)/1.1 var(--f); color: #6f7d95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-mt button small { display: block; margin-top: 2px; font: 600 clamp(9px, 2.5vw, 11px)/1.1 var(--f); letter-spacing: -.03em; color: #6f7d95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-mt button.sel { background: #f4f6fa; color: #142033; }
 .g-mt button.sel small { color: #46546c; }
 .g-mh { display: flex; align-items: baseline; gap: 8px; padding: 9px 4px 6px; }
