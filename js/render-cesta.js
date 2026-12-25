@@ -109,10 +109,10 @@
     sh.uniforms.uCqD = { value: detail() }; sh.uniforms.uCqK = k.uK; sh.uniforms.uCqT = k.uT;
     sh.uniforms.uCqP = dry ? { value: new THREE.Vector4(0, 0, 0, 0) } : U.P; sh.uniforms.uCqH = U.H; sh.uniforms.uCqZ = U.Z; sh.uniforms.uCqS = U.S; sh.uniforms.uCqW = U.W;
     let v = sh.vertexShader, f = sh.fragmentShader;
-    const E = f.indexOf('float ceWt') >= 0;   // (E: js/world-cesta.js's road, its wheel tracks)
+    const E = f.indexOf('float ceKol') >= 0;   // (E: js/world-cesta.js's road, its wheel tracks)
     v = v.replace('#include <common>', '#include <common>\nvarying vec3 vCqN;').replace('#include <beginnormal_vertex>', VS);
     f = f.replace('#include <common>', '#include <common>\n' + PARS)
-      .replace('#include <alphamap_fragment>', DRY(E ? 'exp( - ceWt * ceWt / 0.1 ) * ( 1.0 - uCeA.y )' : '0.0') + '#include <alphamap_fragment>')
+      .replace('#include <alphamap_fragment>', DRY(E ? 'ceKol' : '0.0') + '#include <alphamap_fragment>')
       .replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm * ' + SUN + ';')
       .replace('vec3 asV = normalize( cameraPosition - vAsW );', 'vec3 asV = normalize( cqEye() - vAsW );')
       .replace('#include <envmap_fragment>', WET(E ? '0.1 * cqW' : '0.0') + '#include <envmap_fragment>');

@@ -10,8 +10,10 @@
       cracks and the rubber of World's roadWear stay as they are (the rubbered line is a theme of its own: docs/zgumirana-linija.md).
    2. THE PAINT'S WEAR (paintMat): the lines on the road are no longer even bands of one colour: the paint is thin in patches a metre or
       so long and chipped, the asphalt showing through, and a little dirty.
-   Only the tracks named in PROGE take it (the real tracks on main; test: true and pending: true are frozen, CLAUDE.md, and the tracks of
-   open pull requests come later): for every other track finish() returns at once and the world is built as before.
+   - THE CRACKS (V.raz, the live tracks): the net in the wheels' tracks, cracks along and across, the paver's seam, more on old stretches.
+   The tracks named in PROGE take it with a row of their own; every other live track with the shared asphalt takes a row made from its own
+   data (nastavitve; null in PROGE: the builder's road as it is). For the frozen tracks (test: true, pending: true, MIRUJE) outside the
+   table finish() returns at once and the world is built as before.
    How the meshes are found (no builder is changed): the road proper is every mesh with the builder's own asphalt material (out.asphaltMat)
    whose UVs are the road's (u = (offset + half width) / 8, v = metres along / 8: every real track's builder lays them so); the lines are
    every mesh of plain vertex colours whose bright part lies on that road (within its width, at its height: measured against the road
@@ -108,8 +110,8 @@
      the edge line, which breaks off with the asphalt), kRobV: how many of them (0 none - 1; a well kept road few). bankina: the gravel's
      tint where the builder lays no shoulder of its own beside the road (Livorno: the verge's dry soil); where it does, the tint is read
      from that shoulder, sample by sample ---- */
-  const DIRKA = { vrsta: 'dirka', kPrah: 0.5, sPrah: 0.75, kProge: 0.07, kMadez: 0.3, kOdsek: 0.05, odsek: [140, 520], kLise: 0.08, kOlje: 0, kKol: 0, barva: 0.5 };
-  const CESTA = { vrsta: 'cesta', kPrah: 0.55, sPrah: 1.0, kProge: 0.08, kMadez: 0.2, kOdsek: 0.07, odsek: [80, 360], kLise: 0.09, kOlje: 0.13, kKol: 0.08, barva: 0.6, rob: 0.27, robV: 0.62, kRobV: 0.6 };
+  const DIRKA = { vrsta: 'dirka', kPrah: 0.5, sPrah: 0.75, kProge: 0.07, kMadez: 0.3, kOdsek: 0.05, odsek: [140, 520], kLise: 0.08, kOlje: 0, kKol: 0, barva: 0.5, kRaz: 0.22 };
+  const CESTA = { vrsta: 'cesta', kPrah: 0.55, sPrah: 1.0, kProge: 0.08, kMadez: 0.2, kOdsek: 0.07, odsek: [80, 360], kLise: 0.09, kOlje: 0.13, kKol: 0.08, barva: 0.6, rob: 0.27, robV: 0.62, kRobV: 0.6, kRaz: 0.6 };
   const P = (base, o) => Object.assign({}, base, o);
   const PROGE = {
     spa:       P(DIRKA, { prah: [0.56, 0.55, 0.47], kOdsek: 0.035, odsek: [220, 700], barva: 0.45 }),   // (the builder's own stretches show already)
@@ -118,7 +120,7 @@
     bathurst:  P(DIRKA, { prah: [0.62, 0.54, 0.42], kPrah: 0.55, sPrah: 0.9, kOdsek: 0.06, barva: 0.55 }),   // (a public road the rest of the year; the hill's ochre soil)
     montreal:  P(DIRKA, { prah: [0.57, 0.56, 0.50], sPrah: 0.75, kOdsek: 0.075, odsek: [70, 300], barva: 0.55 }),   // (a park's road the rest of the year, the winters' frost)
     livorno:   P(CESTA, { prah: [0.62, 0.57, 0.47], sPrah: 0.95, kOdsek: 0, kOlje: 0.11, barva: 0.65, rob: 0.19, robV: 0.52, kRobV: 0.7, bankina: [1.03, 1.07, 1.05] }),   // (the builder's own stretches; no shoulder: the verge's dry soil to the asphalt)
-    tianmen:   P(CESTA, { prah: [0.50, 0.50, 0.41], rob: 0.22, robV: 0.55, kRobV: 0.3 }),   // (a show road, well kept)
+    tianmen:   P(CESTA, { prah: [0.50, 0.50, 0.41], rob: 0.22, robV: 0.55, kRobV: 0.3, kRaz: 0.2 }),   // (a show road, well kept)
     rastro:    P(CESTA, { prah: [0.58, 0.46, 0.36], barva: 0.6 }),   // (the serra's red soil)
     chapman:   P(CESTA, { prah: [0.66, 0.60, 0.49], sPrah: 0.95, kOdsek: 0.055, barva: 0.5, kRobV: 0.3 }),   // (sand off the sandstone cliffs)
     canaries:  P(CESTA, { prah: [0.56, 0.44, 0.34], kPrah: 0.55, kOdsek: 0.07, odsek: [50, 240], barva: 0.6, kRobV: 0.75 }),   // (the island's red earth washed onto the road by the rains, many patches, the edges broken)
@@ -131,8 +133,17 @@
     irishtown: P(CESTA, { prah: [0.56, 0.46, 0.36], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (red-brown earth washed off the cuttings by the rains, the patched tarmac and broken edges of the mountain road)
     vaoala:    P(CESTA, { prah: [0.54, 0.44, 0.34], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (the ridge's rains wash the red-brown soil onto the edges; the steep tarmac patched)
     caracoles: P(CESTA, { prah: [0.67, 0.60, 0.49], kPrah: 0.62, sPrah: 1.1, kRobV: 0.8 }),   // (the dry Andes: dust everywhere; the lorries' road over the pass, its edges broken)
-    pikes:     P(CESTA, { prah: [0.62, 0.53, 0.45], kPrah: 0.5, kOdsek: 0.05, kOlje: 0.08, kKol: 0, barva: 0, rob: 0.25, robV: 0.6, kRobV: 0.4 }),   // (the builder's own wheel tracks, patches and faded paint, all in the road's mesh; the granite's pink grit)
+    pikes:     P(CESTA, { prah: [0.62, 0.53, 0.45], kPrah: 0.5, kOdsek: 0.05, kOlje: 0.08, kKol: 0, barva: 0, rob: 0.25, robV: 0.6, kRobV: 0.4, kRaz: 0.3 }),   // (the builder's own wheel tracks, patches and faded paint, all in the road's mesh; the granite's pink grit)
   };
+
+  /* ---- every other live track with the shared asphalt: a row made from its own data (docs/realizem/cesta-povrsina.md). An open road's
+     edge is nibbled only where the builder laid a gravel shoulder and only outside the edge line (rob: at most the room there is), never
+     deeper: its lines stay whole and its meshes the builder's own. null in PROGE: a track that keeps its builder's road. The frozen
+     tracks stay as they were: `test` and `pending`, and MIRUJE (their files carry no flag) ---- */
+  const MIRUJE = { london: 1, koli: 1 }, NEVT = [0.58, 0.55, 0.48], GRUSC = [0.6, 0.56, 0.48];   // (NEVT dry dust with no soil's colour, GRUSC the shared gravel texture's mean)
+  const staro = (def) => !!(def.test || def.pending || MIRUJE[def.id]);
+  const nastavitve = (def, open) => (def.id in PROGE ? PROGE[def.id] : staro(def) || def.roadSurface === 'makadam' ? null
+    : open ? P(CESTA, { samo: 1, prah: NEVT, kOlje: 0.12, kKol: 0.1, rob: 0.2, robV: 0, kRobV: 0 }) : P(DIRKA, { samo: 1, prah: [0.56, 0.54, 0.47], kPrah: 0.42 }));
 
   /* ---- the noise both shaders read: one 128 x 128 RGBA tile (it wraps both ways, with mipmaps), made once, seeded (the same on every
      device). R: broad blotches; G: a finer grain; B: blobs (thresholded in the shader: stains, the paint's worn patches); A: streaks, long
@@ -158,6 +169,44 @@
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return (NOISE = t);
+  }
+
+  /* ---- the cracks (the live tracks, V.raz): one 256 x 256 RGBA tile of 6.4 x 6.4 m (2.5 cm a texel; it wraps, with mipmaps), laid by
+     the road's own metres, made once, seeded. R the net tired asphalt breaks into under the wheels (cells of about 0.4 m, some of their
+     sides missing), G the cracks along the road, B those across it (between a fifth and four fifths of the tile: the shader leaves out
+     whole tiles), A small pits where stones have come out ---- */
+  let RAZ = null;
+  const RAZ_M = 6.4;
+  function razpokeTex() {
+    if (RAZ) return RAZ;
+    const S = 256, D = new Uint8Array(S * S * 4), R = Core.rng(25128), M = 16, jx = new Float32Array(M * M), jy = new Float32Array(M * M), H = new Float32Array(1024);
+    for (let k = 0; k < M * M; k++) { jx[k] = 0.12 + 0.76 * R(); jy[k] = 0.12 + 0.76 * R(); }
+    for (let k = 0; k < 1024; k++) H[k] = R();
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const fx = x / S * M, fy = y / S * M, cx = Math.floor(fx), cy = Math.floor(fy); let a = 9, b = 9, ka = 0, kb = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const k = ((cy + j + M) % M) * M + (cx + i + M) % M, dx = cx + i + jx[k] - fx, dy = cy + j + jy[k] - fy, d = dx * dx + dy * dy;
+        if (d < a) { b = a; kb = ka; a = d; ka = k; } else if (d < b) { b = d; kb = k; }
+      }
+      const e = (Math.sqrt(b) - Math.sqrt(a)) * S / M, h = H[(Math.min(ka, kb) * 31 + Math.max(ka, kb) * 17) & 1023];   // (e: twice the texels to the side between the two cells)
+      D[(y * S + x) * 4] = Math.round(255 * clamp(1.5 - 0.62 * e, 0, 1) * clamp((h - 0.22) * 2.2, 0, 1));
+    }
+    const crta = (c, p0) => {   // (one wandering crack: its place across, p0 (texels), wanders by sines and a jagged walk, its strength comes and goes)
+      const A = [], J = new Float32Array(65), W = new Float32Array(17);
+      for (let k = 1; k <= 7; k++) A.push([k, (4 + 5 * R()) / k, R() * 6.283]);
+      for (let k = 0; k < 64; k++) J[k] = (R() * 2 - 1) * 1.7; J[64] = J[0];
+      for (let k = 0; k < 16; k++) W[k] = clamp(R() * 1.7 - 0.25, 0, 1); W[16] = W[0];
+      for (let q = 0; q < S; q++) {
+        let p = p0; for (const [k, am, f] of A) p += am * Math.sin(k * q / S * 6.28319 + f);
+        const j = q / 4, j0 = Math.floor(j), w = q / 16, w0 = Math.floor(w); p += lerp(J[j0], J[j0 + 1], j - j0); const st = lerp(W[w0], W[w0 + 1], w - w0);
+        for (let d = -3; d <= 3; d++) { const t = Math.round(p) + d, v = Math.round(255 * st * clamp(1.45 - Math.abs(t - p) * 0.95, 0, 1)), o = (c === 1 ? q * S + ((t % S) + S) % S : ((t % S) + S) % S * S + q) * 4 + c; if (v > D[o]) D[o] = v; }
+      }
+    };
+    crta(1, 38); crta(1, 121); crta(1, 204); crta(2, 88); crta(2, 171);
+    for (let k = 0; k < 1500; k++) { const x = Math.floor(R() * S), y = Math.floor(R() * S), v = 90 + Math.floor(R() * 165); D[(y * S + x) * 4 + 3] = v; if (R() < 0.3) D[(y * S + (x + 1) % S) * 4 + 3] = v; }
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return (RAZ = t);
   }
 
   /* ---- the road along the lap, for the shader: NP texels, each [the racing line's offset, how hard the cars brake there (0-1), the tone
@@ -233,18 +282,35 @@
   float ceEc = smoothstep( 0.5, 0.62, ceN3.b );
   float ceEv = smoothstep( uCeF.y, uCeF.y + 0.08, ceN2.r ) * smoothstep( 0.4, 0.56, ceN1.b );
   float ceE = ceEm * ( uCeE.x * clamp( 0.2 + 0.3 * ceEb + 0.55 * ceEc * ( 0.45 + 0.55 * ceEb ) + 0.55 * ( ceN1.g - 0.5 ), 0.06, 1.0 ) + uCeF.x * ceEv * ( 0.85 + 0.4 * ( ceN3.g - 0.5 ) ) );`;
+  /* the cracks: the net in the wheels' tracks and along an open road's edge, more of it on the older (lighter) stretches; a crack across
+     in some of the tiles; the paver's seam beside the middle of an open road */
+  const RAZPOKE = `
+  vec4 ceC = texture2D( uCeR, vec2( ceO, ceS ) / ${RAZ_M.toFixed(1)} + ( ceN1.rg - 0.5 ) * 0.07 );
+  float ceOl = smoothstep( -0.6, 0.9, ceT + ( ceN1.r - 0.5 ) * 1.4 );
+  float ceEg = ( 1.0 - uCeA.y ) * ( 1.0 - smoothstep( 0.25, 1.0, ceW - ceAo ) );
+  float ceWl = ( 1.0 - uCeA.y ) * exp( - ceWt * ceWt / 0.14 );
+  float ceC1 = ceC.r * smoothstep( 0.56, 0.78, 0.5 * ceN1.b + 0.42 * ceN2.r + 0.2 * max( ceWl, ceEg ) );
+  float ceC2 = ceC.g * smoothstep( 0.42, 0.66, ceN2.g + 0.14 * ceEg );
+  float ceC3 = ceC.b * step( 0.52, fract( sin( floor( ceS / ${RAZ_M.toFixed(1)} ) * 78.233 ) * 437.585 ) );
+  ceK *= 1.0 - uCeX.x * ( 0.3 + 0.7 * ceOl ) * max( ceC1, max( ceC2, ceC3 ) );
+  ceK *= 1.0 - 0.45 * uCeX.x * ceC.a * smoothstep( 0.45, 0.8, ceN2.r + 0.3 * max( ceEg, ceWl ) );
+  float ceSw = 0.012 + 0.0018 * vCeZ;
+  ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.02 / ceSw ) * ( 1.0 - smoothstep( ceSw * 0.5, ceSw * 1.6, abs( ceO - 0.14 ) ) );
+`;
   const roadFrag = (V) => `
+float ceKol = 0.0;   // (how much of a wheel's track is here, 0-1: js/render-cesta.js lays the rain's water in it)
 {${HEAD(V)}
   float ceK = 1.0 + uCeB.y * ceT + uCeB.z * ( ceN1.r - 0.5 ) * 2.0 + uCeB.w * ( ceN2.a - 0.5 ) * 2.0;
-  float ceLane = ceAo - ceW * 0.5;
+  float ceLane = ${V.raz ? 'mix( ceAo - ceW * 0.5, ceAo, uCeX.y )' : 'ceAo - ceW * 0.5'};
   float ceLat = mix( ceLane, ceO - ceRl, uCeA.y );
   float ceG = max( ceP.g, uCeC.z );
   float ceSt = smoothstep( 0.74 - 0.16 * ceG, 0.86 - 0.16 * ceG, ceN3.b ) * smoothstep( 0.3, 0.62, ceN1.b ) * ceG * exp( - ceLat * ceLat / mix( 0.45, 2.6, uCeA.y ) );
   ceK *= 1.0 - uCeB.x * ceSt;
   float ceWt = abs( ceLane ) - 0.8;
+  ceKol = ( 1.0 - uCeA.y ) * exp( - ceWt * ceWt / 0.1 );
   ceK *= 1.0 - uCeA.w * ( 1.0 + 0.6 * ceP.g ) * exp( - ceLane * ceLane / 0.22 ) * ( 0.35 + 0.65 * ceN2.a );
   ceK *= 1.0 + uCeC.w * exp( - ceWt * ceWt / 0.07 ) * ( 0.4 + 0.6 * ceN2.r );
-${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= mix( 1.0, ceK, ceA0 );' : '  diffuseColor.rgb *= ceK;'}
+${V.raz ? RAZPOKE : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= mix( 1.0, ceK, ceA0 );' : '  diffuseColor.rgb *= ceK;'}
   float ceDw = uCeC.x * ( 0.4 + 1.1 * ceN2.a ) * mix( 1.0, clamp( ( ceW - sign( ceO ) * ceRl ) / ceW, 0.35, 2.2 ), uCeA.y );
   float ceDu = 1.0 - smoothstep( 0.0, ceDw, ceW - ceAo );
   ceDu *= 0.35 + 0.65 * ceDu;
@@ -258,17 +324,18 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
   diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, vec2( - ceEd * uCeE.z, ceS * uCeE.w ) ).rgb * ceQ.rgb * ( uCeE.y * ceWet ), ceSh );` : ''}
 }`;
   function roadMat(base, T, cfg, P, V) {
-    const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
+    const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
     const U = { uCeN: { value: noiseTex() }, uCeP: { value: P.tex }, uCeA: { value: new THREE.Vector4(1 / T.len, dirka, cfg.kPrah, cfg.kOlje) },
       uCeB: { value: new THREE.Vector4(cfg.kMadez, cfg.kOdsek, cfg.kLise, cfg.kProge || 0) }, uCeC: { value: new THREE.Vector4(cfg.sPrah, dirka ? 0 : 0.35, dirka ? 0 : 0.2, cfg.kKol || 0) }, uCeD: { value: new THREE.Vector4(cfg.prah[0], cfg.prah[1], cfg.prah[2], 1 / Math.max(0.01, base.color.r + base.color.g + base.color.b)) } };
     if (V.rob) { U.uCeM = { value: V.rob.tex }; U.uCeE = { value: new THREE.Vector4(cfg.rob, TMAX, V.rob.uv[0], V.rob.uv[1]) };
       U.uCeF = { value: new THREE.Vector4(Math.max(0, (cfg.robV || 0) - cfg.rob), cfg.kRobV > 0 && cfg.robV > cfg.rob ? 0.8 - 0.2 * cfg.kRobV : 2, 0, 0) }; }
+    if (V.raz) { U.uCeR = { value: razpokeTex() }; U.uCeX = { value: new THREE.Vector4(V.raz.k, V.raz.pas, dirka ? 0 : V.raz.stik, 0) }; }
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);   // (whatever the builder's material has in its shader already)
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCe;' + (V.rob ? '\nvarying float vCeZ;' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>\nvCe = vec2( uv.y * ${TILE.toFixed(1)}, uv.x * ${TILE.toFixed(1)} );`);
-      if (V.rob) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCeZ = - mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP; uniform vec4 uCeA, uCeB, uCeC, uCeD; varying vec2 vCe;' + (V.rob ? '\nuniform sampler2D uCeM; uniform vec4 uCeE, uCeF; varying float vCeZ;' : ''))
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCe;' + (V.rob || V.raz ? '\nvarying float vCeZ;' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>\nvCe = vec2( uv.y * ${TILE.toFixed(1)}, uv.x * ${TILE.toFixed(1)} );`);
+      if (V.rob || V.raz) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCeZ = - mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP; uniform vec4 uCeA, uCeB, uCeC, uCeD; varying vec2 vCe;' + (V.rob ? '\nuniform sampler2D uCeM; uniform vec4 uCeE, uCeF;' : '') + (V.raz ? '\nuniform sampler2D uCeR; uniform vec4 uCeX;' : '') + (V.rob || V.raz ? '\nvarying float vCeZ;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>' + frag);
     };
     m.customProgramCacheKey = () => key; m.userData.cesta = 'asfalt'; m.userData.ceU = U;
@@ -311,8 +378,9 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
 
   /* ---- at the end of a world's build (World's finish): the track's road and paint take their worn materials ---- */
   function finish(o, tex, T) {
-    const cfg = T && T.def && PROGE[T.def.id]; o.cesta = null;
+    const cfg = T && T.def && nastavitve(T.def, !!T.open); o.cesta = null;
     if (!cfg || !o || !o.root || !o.asphaltMat || !o.asphaltMat.isMeshLambertMaterial || !tex || !tex.asphalt || o.asphaltMat.map !== tex.asphalt) return;
+    if (cfg.samo && Object.prototype.hasOwnProperty.call(o.asphaltMat, 'onBeforeCompile')) return;   // (a builder with a street's shader of its own)
     const N = T.N, ds = T.ds, open = T.open, HY = (i) => T.hy[i];
     let seed = 0; for (const ch of String(T.def.id)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     // the track's samples in a grid of 12 m cells: the nearest one to a point
@@ -422,7 +490,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       const on = [new Uint8Array(N), new Uint8Array(N)]; let n1 = 0;   // (per side and sample: the edge broken there; profil() eases it in and out)
       for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (has[si][i] && !clean[si][i]) { on[si][i] = 1; n1++; }
       info.rob = Math.round(n1 / (2 * N) * 100);   // (for the tests: the share of the road's two edges that is broken, %)
-      return { tint, on, uv: uvs, tex: tex.makadam, shoulders: found };
+      return { tint, on, uv: uvs, tex: tex.makadam, shoulders: found, bankina: B };
     };
     // a line's place on the road, for the paint's shader (a road with an edge): per vertex [metres along, metres from the road's left edge],
     // as the road's own UVs (x 8) are; a vertex that is not on the road's surface: the road's middle (nothing breaks off there)
@@ -437,13 +505,31 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       if (!open && !mid && hi - lo > len / 2) for (let k = 0; k < n; k++) if (A[k * 2] < len / 2) A[k * 2] += len;   // (a chunk across the lap's seam: its metres run on, as the road's UVs do)
       g.setAttribute('ceSO', new THREE.BufferAttribute(A, 2));
     };
-    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob: cfg.rob > 0 && tex.makadam ? robData() : null };
+    const lines = cand.filter((m) => isPaint(m.geometry));
+    // a road outside the table: how far in its edge may be nibbled: the asphalt outside the outermost line (no line: the row's whole rob)
+    const prostor = () => { const L = [];
+      for (const m of lines) { const P = m.geometry.attributes.position, C = m.geometry.attributes.color;
+        for (let k = 0, st = Math.max(1, Math.floor(P.count / 60)); k < P.count; k += st) {
+          if (kind(P, C, k) !== 1) continue;
+          const x = P.getX(k), z = P.getZ(k), i = near(x, P.getY(k), z); if (i < 0) continue;
+          const w = T.wAt(i), e = w - Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]); if (e > -0.05 && e < 0.4 * w) L.push(e); } }
+      return L.length < 12 ? cfg.rob : L.sort((a, b) => a - b)[Math.floor(L.length * 0.04)] - 0.03; };
+    let rob = cfg.rob > 0 && tex.makadam ? robData() : null;
+    if (cfg.samo && rob) {
+      cfg.rob = Math.min(cfg.rob, prostor());
+      if (rob.shoulders) cfg.prah = NEVT.map((c, k) => clamp(0.5 * c + 0.5 * GRUSC[k] * rob.bankina[k], 0, 1));   // (the dust off the shoulder's own gravel, half of it)
+      if (!rob.shoulders || cfg.rob < 0.07) { rob = null; info.rob = 0; }
+    }
+    // the cracks: not on a road whose builder wants none (def.roadWear 0, o.wearBare most of the way: World's roadWear leaves it alone too)
+    const golo = T.def.roadWear === 0 || (!!o.wearBare && [0.1, 0.3, 0.5, 0.7, 0.9].filter((f) => o.wearBare(f * T.len)).length > 2);
+    const ozka = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2] < 2.5;   // (one lane: the wheels run either side of the road's middle)
+    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, raz: staro(T.def) ? null : { k: golo ? 0 : cfg.kRaz, pas: cfg.samo && ozka ? 1 : 0, stik: golo || ozka ? 0 : 0.3 } };
     const P = profil(T, cfg, seed, V.rob), rm = roadMat(o.asphaltMat, T, cfg, P, V); if (o.ownTex) o.ownTex.push(P.tex);
+    const R = V.rob && !cfg.samo;   // (the paint breaks off with the edge: only where the edge goes deeper than the line)
     for (const m of road) { m.material = rm; info.asfalt++; }
-    for (const m of cand) {
-      if (!isPaint(m.geometry)) continue;
-      const mt = m.material; let c = pm.get(mt); if (!c) pm.set(mt, c = paintMat(mt, cfg, under, V.rob ? rm.userData.ceU : null));
-      if (V.rob) soAttr(m.geometry);
+    for (const m of lines) {
+      const mt = m.material; let c = pm.get(mt); if (!c) pm.set(mt, c = paintMat(mt, cfg, under, R ? rm.userData.ceU : null));
+      if (R) soAttr(m.geometry);
       m.material = c; info.barva++;
     }
     o.cesta = info;   // (for the tests: how many meshes took each look)
