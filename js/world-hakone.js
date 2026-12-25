@@ -8,7 +8,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, RB, TAU, VRC, VRT, atSf, box, clamp, cone, crowdCtx, crowdFinish, crowdRun, cyl, gable, ico, lerp, ouCutMat, pkGroundMat,
+    Chunks, GB, IChunks, RB, TAU, VRC, VRT, atSf, box, clamp, cone, crowdCtx, crowdFinish, crowdRun, cyl, ico, lerp, ouCutMat, pkGroundMat,
     rng, rpHash, sstep, starCone, vary, vrDem, vrDist, vrGH, vrGritTex, vrGround, vrGroundRail, vrLCf, vrNear, vrPrep, vrSlope, vrWater
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -429,13 +429,6 @@
     hkFarBounds(F);
   }
 
-  /* ---- a hipped roof (yosemune) over the box L x D turned by rot: the ridge along L (L - D long; a pyramid on a square), its eaves at y ---- */
-  function hip(g, cx, y, cz, L, D, h, rot, col, col2) {
-    const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, y + ly, cz + lx * s + lz * c], r = Math.max(0, (L - D) / 2);
-    const a = P(-L / 2, 0, -D / 2), b = P(L / 2, 0, -D / 2), cc = P(L / 2, 0, D / 2), d = P(-L / 2, 0, D / 2), r0 = P(-r, h, 0), r1 = P(r, h, 0), inn = [cx, y + h * 0.3, cz];
-    g.quadO(a, b, r1, r0, col, inn); g.quadO(cc, d, r0, r1, col2 || col, inn); g.triO(b, cc, r1, col2 || col, inn); g.triO(d, a, r0, col, inn);
-  }
-
   function* buildHakone(scene, tex, opts) {
     const N = T.N, w = T.w, dens = opts.density || 1, def = T.def, ds = T.ds, W = (i) => (i % N + N) % N, L = T.len, H = hkData(), D = H ? H.D : null;
     const root = new THREE.Group(); scene.add(root);
@@ -721,18 +714,14 @@
     }
 
     /* ---- the buildings (HK_DATA.bld, OpenStreetMap's within 60 m): each moved back off the road where it stood inside the barrier line (its side
-       towards the road cut back; dropped when too little of it is left); on the lowest ground under it, a concrete plinth on the low side.
-       Houses (two storeys of white, cream, grey or brown walls, or dark timber; tiled roofs, gabled or hipped, dark grey, silver, brown or a
-       painted metal), the hotels and big buildings (concrete blocks in pale colours with dark window bands, flat roofs; the lower ones a big
-       hipped roof of dark tiles, as the old inns), shrines (a dark timber hall under a heavy roof of grey tiles or green copper), the stations
-       (a long low hall), roofs on posts, sheds ---- */
+       towards the road cut back; dropped when too little of it is left). How they look (walls with windows, doors and shutter boxes, roofs with
+       eaves of tiles or sheet metal, hotel floors with balconies, shop fronts) is drawn by API.hkHisa in js/world-hakone-dodelava.js, on one
+       sheet of facades of the track's own ---- */
+    const fac = new Chunks(110, true), FT = API.hkFasade();
     let nBld = 0;
     const bldAt = new Map();   // (the houses' hash for the utility poles: 20 m cells -> count)
     if (D) {
-      const WALL = [[0.92, 0.9, 0.85], [0.86, 0.82, 0.73], [0.94, 0.94, 0.92], [0.64, 0.63, 0.6], [0.4, 0.31, 0.24], [0.56, 0.46, 0.37], [0.74, 0.69, 0.6], [0.52, 0.57, 0.6]];
-      const ROOF = [[0.23, 0.25, 0.29], [0.24, 0.26, 0.3], [0.37, 0.39, 0.43], [0.41, 0.31, 0.25], [0.26, 0.34, 0.47], [0.48, 0.25, 0.2], [0.3, 0.37, 0.31]];
-      const CONC = [[0.88, 0.87, 0.83], [0.82, 0.79, 0.72], [0.92, 0.92, 0.9], [0.76, 0.74, 0.7], [0.86, 0.8, 0.7]], glass = [0.24, 0.29, 0.34], plinth = [0.55, 0.54, 0.52];
-      const B = D.bld, late = [], nB = B.length / 7;
+      const B = D.bld, late = [], put = [], nB = B.length / 7;
       // (the largest rectangle of a footprint, along its sides, clear of the barrier line by 1.2 m, of the side roads by 0.5 m, of the railway, the
       // water and the other houses: [x, z, length, width], or null when less than a quarter of it is left. For the buildings the shift below cannot
       // place: it asks only the road beside the footprint's middle, so on a bend a long one's corner stayed over the barrier and the whole building
@@ -777,58 +766,21 @@
           for (let iu = 0; iu <= nu && !on; iu++) for (let iv = 0; iv <= nv && !on; iv++) { const u = (iu / nu - 0.5) * Lb, v = (iv / nv - 0.5) * Wb; on = naCesti(x + ca * u - sa * v, z + sa * u + ca * v, 0.5); }
           if (on) { if (!again) late.push(k); continue; } }
         let ang = a; if (Lb < Wb) { const t = Lb; Lb = Wb; Wb = t; ang += Math.PI / 2; }   // (cut back across its length: the long side is the other one now)
-        const ca2 = Math.cos(ang), sa2 = Math.sin(ang);
-        const g = scen.get(x, z); nBld++; rectPush(x, z, Lb, Wb, ang); CR.block(x, z, Lb, Wb, ang); out.bldBoxes.push([x, z, Lb, Wb, ang]);
+        nBld++; put.push([x, z, Lb, Wb, ang, hb, kind, y0, y1, hr, B[k + 5] / 10]); rectPush(x, z, Lb, Wb, ang); CR.block(x, z, Lb, Wb, ang); out.bldBoxes.push([x, z, Lb, Wb, ang]);
         { const key = Math.floor(x / 20) * 65536 + Math.floor(z / 20); bldAt.set(key, (bldAt.get(key) || 0) + 1); }
-        const fy = y0 - 0.5, up = y1 - y0;   // (the plinth from the lowest ground up to the floor)
-        // the floor and the roof on a slope: OpenStreetMap's height is measured from the lowest ground beside a building (its `ele` lies there: -0.2 to -1.2 m
-        // from the lowest corner, but 12.6 m under the highest one on the steep ground, 3033 buildings against GSI's heights). So the roof is that high over
-        // the lowest corner (2.9 m over the highest one at least): the storeys of a hotel or of another big high building go down the slope to its low side, a
-        // small house stands as low as its roof lets it. (Before: the whole building on its highest corner, too high by the slope, up to 20 m of bare concrete
-        // under it, 24. 12. 2026)
-        const hf = kind === 0 ? (hb > 2 ? Math.max(1, Math.min(3, Math.round(hb / 3.1))) : (hr() < 0.7 ? 2 : 1)) : 0, hu = kind === 1 ? (hb > 2 ? hb : 9 + hr() * 9) : hf * 2.9 + 0.3;
-        const top = Math.max(y0 + (hb > 2 ? hb : hu), y1 + 2.9), blk = kind === 1 || (kind === 0 && Lb * Wb > 160 && top - y0 > 11);
-        let yb = y1 - Math.min(up, 0.6) * 0.5;
-        if (up > 1.2) { if (blk) yb = y0 + 0.2; else if (kind === 0) yb = Math.max(y0 + 0.2, Math.min(yb, top - hu)); }
-        out.bldY.push([y0, y1, yb, blk ? 1 : 0, kind]);
-        if (up > 0.25) box(g, x, fy, z, Lb, yb - fy + 0.05, Wb, ang, plinth, null, true);
-        if (blk) {   // a hotel or a big building
-          const hh = up > 1.2 || kind === 0 ? top - yb : hu, fl = Math.max(1, Math.round(hh / 3.3)), col = CONC[Math.floor(hr() * CONC.length)];
-          if (hh < 13 && Lb < 46 && hr() < 0.45) {   // an old inn: a timber and plaster block under a big hipped roof of dark tiles
-            box(g, x, yb, z, Lb, hh - 2.2, Wb, ang, hr() < 0.5 ? [0.9, 0.88, 0.82] : [0.46, 0.36, 0.28], null, true);
-            for (let f = 0; f < Math.max(1, fl - 1); f++) box(g, x, yb + 1.1 + f * 3.3, z, Lb + 0.06, 1.1, Wb + 0.06, ang, glass, null, true);
-            hip(g, x, yb + hh - 2.2, z, Lb + 1.6, Wb + 1.6, Math.min(4.2, Wb * 0.3), ang, ROOF[0], [0.27, 0.29, 0.33]);
-          } else {
-            box(g, x, yb, z, Lb, hh, Wb, ang, col, [0.6, 0.6, 0.6], true);
-            for (let f = 0; f < fl; f++) { const yy = yb + 1.15 + f * 3.3; if (yy + 1.1 > yb + hh - 0.4) break; box(g, x, yy, z, Lb + 0.06, 1.1, Wb + 0.06, ang, glass, null, true); }
-            box(g, x, yb + hh, z, Lb + 0.2, 0.7, Wb + 0.2, ang, [col[0] * 0.92, col[1] * 0.92, col[2] * 0.92], [0.5, 0.5, 0.5], true);   // (the parapet round the flat roof)
-            if (Lb * Wb > 250) box(g, x + ca2 * Lb * 0.2, yb + hh, z + sa2 * Lb * 0.2, Math.min(8, Lb * 0.25), 2.6, Math.min(6, Wb * 0.4), ang, [0.7, 0.7, 0.68], [0.55, 0.55, 0.55], true);   // (the lift's housing on it)
-          }
-        } else if (kind === 2) {   // a shrine's hall
-          const hh = Math.max(3.5, Math.min(hb > 2 ? hb * 0.55 : 4.5, 6)), copper = hr() < 0.4;
-          box(g, x, yb, z, Lb * 0.9, hh, Wb * 0.86, ang, [0.36, 0.22, 0.15], null, true);
-          box(g, x, yb + hh * 0.42, z, Lb * 0.9 + 0.08, 0.35, Wb * 0.86 + 0.08, ang, [0.8, 0.22, 0.12], null, true);
-          hip(g, x, yb + hh, z, Lb + 1.8, Wb + 1.8, Math.min(5.5, Wb * 0.42), ang, copper ? [0.34, 0.54, 0.48] : [0.22, 0.23, 0.26], copper ? [0.3, 0.5, 0.45] : [0.25, 0.26, 0.29]);
-        } else if (kind === 3) {   // a station: a long low hall, a gabled roof
-          const hh = Math.max(3.4, Math.min(hb > 2 ? hb : 4.5, 6));
-          box(g, x, yb, z, Lb, hh, Wb, ang, [0.86, 0.82, 0.72], null, true);
-          gable(g, x, yb + hh, z, Lb + 1.2, Wb + 1.4, Math.min(2.6, Wb * 0.32), ang, [0.3, 0.32, 0.36], [0.8, 0.76, 0.68]);
-        } else if (kind === 4) {   // a roof on posts
-          const hh = Math.max(2.6, Math.min(hb > 2 ? hb : 3.2, 5));
-          for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const px = x + ca2 * u * (Lb / 2 - 0.3) - sa2 * v * (Wb / 2 - 0.3), pz = z + sa2 * u * (Lb / 2 - 0.3) + ca2 * v * (Wb / 2 - 0.3); box(g, px, vrGround(px, pz) - 0.2, pz, 0.22, yb + hh - vrGround(px, pz) + 0.2, 0.22, ang, [0.42, 0.33, 0.26], null, true); }
-          gable(g, x, yb + hh, z, Lb + 0.6, Wb + 0.6, Math.min(1.6, Wb * 0.3), ang, ROOF[Math.floor(hr() * ROOF.length)], [0.42, 0.33, 0.26]);
-        } else if (kind === 5) {   // a shed or a garage: corrugated metal
-          const hh = Math.max(2.4, Math.min(hb > 2 ? hb : 2.8, 4.5));
-          box(g, x, yb, z, Lb, hh, Wb, ang, hr() < 0.5 ? [0.62, 0.64, 0.66] : [0.5, 0.42, 0.34], hr() < 0.5 ? [0.45, 0.47, 0.5] : [0.52, 0.28, 0.22], true);
-        } else {   // a house
-          const fl = hf, hh = hu, wall = vary(WALL[Math.floor(hr() * WALL.length)], hr, 0.06), roof = ROOF[Math.floor(hr() * ROOF.length)];
-          const flat = Lb * Wb > 240 || hr() < 0.07;
-          box(g, x, yb, z, Lb, hh, Wb, ang, wall, flat ? [0.56, 0.56, 0.55] : null, true);
-          if (fl >= 2 && !flat && hr() < 0.55) box(g, x, yb + 2.85, z, Lb + 0.7, 0.18, Wb + 0.7, ang, [roof[0] * 0.9, roof[1] * 0.9, roof[2] * 0.9], null);   // (the eave of the ground floor's roof)
-          if (flat) box(g, x, yb + hh, z, Lb + 0.1, 0.5, Wb + 0.1, ang, [wall[0] * 0.9, wall[1] * 0.9, wall[2] * 0.9], [0.5, 0.5, 0.5], true);
-          else if (hr() < 0.55) gable(g, x, yb + hh, z, Lb + 0.9, Wb + 0.9, Math.min(3.2, Wb * 0.27), ang, roof, wall);
-          else hip(g, x, yb + hh, z, Lb + 0.9, Wb + 0.9, Math.min(3, Wb * 0.27), ang, roof, [roof[0] * 1.08, roof[1] * 1.08, roof[2] * 1.08]);
-        }
+      }
+      // (one whose middle lies in a larger one at least as high is a part of it: not drawn, its roof would come out of the other's)
+      const large = put.filter((b) => b[2] * b[3] > 90 && b[6] !== 4);
+      for (const b of put) {
+        const [x, z, Lb, Wb, ang, hb, kind, y0, y1, hr] = b, ca2 = Math.cos(ang), sa2 = Math.sin(ang);
+        if (large.some((g) => { if (g === b || g[2] * g[3] < Lb * Wb * 1.5 || (b[10] || 7) > (g[10] || 9) + 1.5) return false; const dx = x - g[0], dz = z - g[1], c = Math.cos(g[4]), s = Math.sin(g[4]); return Math.abs(dx * c + dz * s) < g[2] / 2 && Math.abs(dz * c - dx * s) < g[3] / 2; })) { out.bldIn = (out.bldIn || 0) + 1; continue; }
+        // its front looks at the road: the side the nearest road sample lies beyond; `room` = how far that side stays behind the barrier line
+        const ns = vrNear(x, z), ni = ns.i, rx = ni < 0 ? 0 : T.px[ni] - x, rz = ni < 0 ? 0 : T.pz[ni] - z, ru = (rx * ca2 + rz * sa2) / Lb, rv = ni < 0 ? 1 : (-rx * sa2 + rz * ca2) / Wb;
+        const front = Math.abs(ru) > Math.abs(rv) ? (ru > 0 ? 2 : 3) : rv > 0 ? 0 : 1;
+        const onF = (e) => { const u = front === 2 ? Lb / 2 : front === 3 ? -Lb / 2 : e * Lb / 2, v = front === 0 ? Wb / 2 : front === 1 ? -Wb / 2 : e * Wb / 2; return [x + ca2 * u - sa2 * v, z + sa2 * u + ca2 * v]; };
+        let room = 9; for (const e of [-1, 0, 1]) { const p = onF(e), n = vrNear(p[0], p[1]); if (n.i >= 0) room = Math.min(room, n.dd); }
+        const fm = onF(0), H = API.hkHisa(fac.get(x, z), FT, { x, z, L: Lb, W: Wb, a: ang, hb, kind, y0, y1, hr, front, room, yf: vrGround(fm[0], fm[1]), shop: kind === 0 && API.hkLokal(x, z, Lb, Wb, ang) });
+        out.bldY.push([y0, y1, H.yb, H.blk ? 1 : 0, kind]);
       }
     }
 
@@ -1210,6 +1162,8 @@
     /* ---- finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    // the houses: one material of their own (the sheet of facades), faded before the car like the rest; its glass is lit at dusk (Render's lit windows)
+    fac.addTo(sceneryGroup, ouCutMat(new THREE.MeshLambertMaterial({ map: FT.tex, vertexColors: true }), cut), true, true); out.ownTex.push(FT.tex); out.winMaps = [FT.tex];
     if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); g.computeBoundingSphere();
       const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1c1d1f })); m.matrixAutoUpdate = false; m.name = 'hkWires'; root.add(m); }
     if (HW) out.hillProbe = { holds, skip: (i, side) => { const si = side > 0 ? 1 : 0; return !!(!HW[si][i] || onBr[i] || (SC && SC.rez[si][i] & 1)); },   // (the ground a car finds past the barrier line, o m from the centre line: the verge as drawn, the terrain past it)
@@ -1217,7 +1171,7 @@
         const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; } };
     crowdFinish(CR, root, out);
     yield;
-    if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => vrNear(x, z).dd < 0.05 || excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i], out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js)
+    if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => vrNear(x, z).dd < 0.05 || excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js; without `prof`, so that the older flat patches of js/world-chase-bt32.js do not lie over the forest floor and the river banks outside the barrier, 25. 12. 2026)
     out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), railWallM: Math.round(nRailWall), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;
   }

@@ -153,4 +153,251 @@
     out.marks.dodelava = st;   // (js/world-hakone.js sets out.stats at its end: the counts here go with the marks)
     return st;
   };
+
+  /* ================= the buildings' walls and roofs (25. 12. 2026): one sheet of its own (a canvas, 7.28 m = four bays of 1.82 m across), so the
+     whole street is one material: from the top a house's ground floor (G: the sliding door, the window down to the floor), its upper floor (U),
+     its side (S), dark timber (T), a hotel's floor with balconies (H) or with single windows (W), a shop's glass front (P), a tiled roof (R),
+     metal sheet (M), concrete (C), plain white (X: the parts without a pattern). The pattern of the windows is a general one, no picture of a
+     certain building; no signs, no names. Only the glass is bluish: the game lights those pixels at dusk (js/render.js litWindows) ================= */
+  let FAS = null;
+  API.hkFasade = function () {
+    if (FAS) return FAS;
+    const cv = document.createElement('canvas'), PW = 1024, PH = 2048, S = 232, BAY = 256; cv.width = PW; cv.height = PH;
+    const x = cv.getContext('2d'), R = rng(2512);
+    const f = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+    const g = (t) => 'rgb(' + Math.round(t) + ',' + Math.round(t) + ',' + Math.round(t) + ')';
+    const speck = (b, h, n, d) => { for (let k = 0; k < n; k++) { const v = R() < 0.55 ? 0 : 255; x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (d * (0.35 + R())).toFixed(3) + ')'; x.fillRect(R() * PW, b + R() * h, 1 + R() * 4, 1 + R() * 3); } };
+    const fade = (a, b, w, h, c0, c1) => { const q = x.createLinearGradient(0, b, 0, b + h); q.addColorStop(0, c0); q.addColorStop(1, c1); x.fillStyle = q; x.fillRect(a, b, w, h); };
+    const glass = (a, b, w, h) => { const q = x.createLinearGradient(a, b, a + w * 0.25, b + h); q.addColorStop(0, '#7f94ae'); q.addColorStop(0.4, '#53667f'); q.addColorStop(1, '#37475d'); x.fillStyle = q; x.fillRect(a, b, w, h); };
+    const stain = (b, h, n) => { for (let k = 0; k < n; k++) { const a = R() * PW, w = 3 + R() * 14, l = h * (0.25 + 0.6 * R()); fade(a, b, w, l, 'rgba(60,54,44,' + (0.05 + 0.08 * R()).toFixed(3) + ')', 'rgba(60,54,44,0)'); } };   // (rain marks)
+    // a sliding window of `n` leaves in an aluminium frame: the shade under its head, a net curtain behind some of the leaves, the sill
+    const win = (a, b, w, h, n, fr, cur) => {
+      f('rgba(0,0,0,0.26)', a - 6, b - 8, w + 12, 6); f(fr, a - 5, b - 4, w + 10, h + 9);
+      const lw = w / n;
+      for (let i = 0; i < n; i++) {
+        glass(a + i * lw + 2, b + 2, lw - 5, h - 4);
+        if (cur && R() < 0.6) { const cw = (lw - 5) * (0.35 + 0.65 * R()), ca = R() < 0.5 ? a + i * lw + 2 : a + (i + 1) * lw - 3 - cw; f('rgba(178,194,217,0.82)', ca, b + 2, cw, h - 4); for (let q = ca + 5; q < ca + cw - 2; q += 9) f('rgba(120,138,164,0.45)', q, b + 2, 2, h - 4); }
+        if (i) f(fr, a + i * lw - 3, b, 5, h);
+      }
+      fade(a, b, w, Math.min(18, h * 0.25), 'rgba(12,16,24,0.5)', 'rgba(12,16,24,0)');
+      f('rgba(255,255,255,0.5)', a - 8, b + h + 5, w + 16, 3); f('rgba(0,0,0,0.2)', a - 8, b + h + 8, w + 16, 3);
+    };
+    const boards = (b, base, step) => { f(base, 0, b, PW, S); for (let y = b + step; y < b + S - 3; y += step) { f('rgba(0,0,0,0.13)', 0, y, PW, 2); f('rgba(255,255,255,0.22)', 0, y + 2, PW, 1); } speck(b, S, 700, 0.05); };
+    const foot = (b) => { f('#a8a59e', 0, b + S - 20, PW, 20); f('rgba(0,0,0,0.25)', 0, b + S - 21, PW, 2); for (let k = 0; k < 4; k++) f('#55534f', 108 + k * BAY, b + S - 13, 38, 7); };
+    const shutter = (a, b, w, h) => { f('#c9c6be', a, b, w, h); for (let y = b + 8; y < b + h - 3; y += 9) f('rgba(0,0,0,0.12)', a + 2, y, w - 4, 2); f('rgba(0,0,0,0.22)', a + w, b + 3, 3, h); };
+    const AL = '#b7b5b0', BR = '#4d463f';
+    const v = {}; let b = 0;
+    const band = (k, h, inset) => { v[k] = [1 - (b + h - (inset == null ? 2 : inset)) / PH, 1 - (b + (inset == null ? 2 : inset)) / PH]; };
+
+    /* G: a house's ground floor (2.85 m) */
+    band('G', S); boards(b, '#e8e6e1', 37); stain(b + 30, S - 60, 14);
+    f('#40372f', 14, b + 34, 232, S - 54); f('#cbc8c0', 14, b + 28, 232, 7);   // the porch: a recess with the sliding door
+    for (const a of [26, 134]) { f('#6d5c4b', a, b + 46, 102, S - 68); glass(a + 8, b + 54, 86, S - 92); for (let q = a + 18; q < a + 92; q += 13) f('#6d5c4b', q, b + 50, 4, S - 80); }
+    f('#b9b6af', 8, b + S - 22, 244, 22); fade(14, b + 35, 232, 40, 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0)');
+    win(BAY + 84, b + 70, 104, 72, 2, AL, false); for (let q = BAY + 92; q < BAY + 186; q += 12) f('rgba(183,181,176,0.9)', q, b + 70, 3, 72);
+    win(2 * BAY + 52, b + 54, 392, 154, 4, AL, true); shutter(2 * BAY + 454, b + 50, 48, 162);
+    foot(b); f('#b9b6af', 8, b + S - 20, 244, 20);
+    f('#d9d7d0', BAY + 70, b + S - 62, 116, 46); f('#8d8b86', BAY + 78, b + S - 56, 66, 34); f('rgba(0,0,0,0.35)', BAY + 70, b + S - 16, 116, 4); for (let q = 0; q < 5; q++) f('#c9c7c0', BAY + 78, b + S - 52 + q * 7, 66, 2);   // the air conditioner's unit
+
+    /* U: its upper floor */
+    b += S; band('U', S); boards(b, '#e8e6e1', 37); stain(b + 20, S - 40, 14);
+    win(20, b + 68, 216, 90, 2, AL, true); win(BAY + 22, b + 68, 152, 90, 2, AL, true); shutter(BAY + 184, b + 62, 52, 102);
+    win(2 * BAY + 82, b + 74, 96, 60, 2, AL, false); win(3 * BAY + 20, b + 68, 216, 90, 2, AL, true);
+    for (let q = 0; q < 5; q++) f('#8f8d88', 3 * BAY + 12, b + 126 + q * 9, 232, 2);   // a low rail before the window
+    fade(0, b, PW, 40, 'rgba(0,0,0,0.36)', 'rgba(0,0,0,0)'); f('rgba(0,0,0,0.17)', 0, b + S - 6, PW, 3);
+
+    /* S: its side */
+    b += S; band('S', S); boards(b, '#e6e4df', 37); stain(b + 10, S - 30, 18);
+    win(BAY + 74, b + 72, 108, 84, 2, AL, true); win(3 * BAY + 54, b + 58, 118, 36, 2, AL, false);
+    f('#b5b2aa', 1002, b, 10, S); f('rgba(0,0,0,0.25)', 1012, b, 3, S); f('#c2bfb7', 2 * BAY + 40, b + 40, 9, S - 40);
+    fade(0, b, PW, 26, 'rgba(0,0,0,0.22)', 'rgba(0,0,0,0)');
+
+    /* T: dark timber: upright boards, a strip of plaster under the beam, latticed windows, a stone foot */
+    b += S; band('T', S); f('#5e4a3a', 0, b, PW, S);
+    for (let a = 0; a < PW; a += 21.33) { const t = R(); f('rgba(' + (t < 0.5 ? '0,0,0' : '255,225,190') + ',' + (0.02 + 0.09 * R()).toFixed(3) + ')', a, b, 21, S); f('rgba(20,12,6,0.55)', a, b, 2, S); }
+    speck(b, S, 900, 0.07); f('#dcd7ca', 0, b + 8, PW, 34); f('#3c2d21', 0, b, PW, 9); f('#3c2d21', 0, b + 42, PW, 9);
+    for (let k = 0; k < 4; k++) { const a = k * BAY, d = k === 0; f('#3c2d21', a - 6, b, 13, S); f('#33261c', a + 24, b + 58, 208, d ? S - 76 : 104); for (const e of [a + 30, a + 131]) { glass(e, b + 64, 95, d ? S - 90 : 92); f('rgba(186,199,219,0.55)', e, b + 64, 95, d ? 70 : 92); for (let q = e + 7; q < e + 92; q += 12) f('#3a2b20', q, b + 64, 4, d ? S - 90 : 92); for (let q = b + 92; q < b + (d ? S - 30 : 150); q += 30) f('#3a2b20', e, q, 95, 3); } }
+    f('#8d8980', 0, b + S - 20, PW, 20); for (let a = 0; a < PW; a += 64 + 30 * R()) f('rgba(0,0,0,0.3)', a, b + S - 20, 2, 20);
+
+    /* H: a hotel's floor with balconies: the slab's shade, the glass behind, the solid parapet, a fin between every two rooms */
+    b += S; band('H', S); f('#cfccc4', 0, b, PW, S);
+    for (let k = 0; k < 2; k++) { const a = k * 512; f('#a7a49d', a, b + 8, 512, 146); f(BR, a + 34, b + 22, 444, 134); for (let i = 0; i < 4; i++) { glass(a + 40 + i * 109, b + 28, 103, 128); if (R() < 0.7) f('rgba(178,194,217,0.75)', a + 40 + i * 109, b + 28, 40 + 60 * R(), 128); } }
+    fade(0, b, PW, 84, 'rgba(10,10,14,0.62)', 'rgba(10,10,14,0)');
+    f('#e9e6df', 0, b + 152, PW, 80); f('#f4f2ec', 0, b + 150, PW, 6); f('rgba(0,0,0,0.2)', 0, b + 156, PW, 2); f('rgba(0,0,0,0.28)', 0, b + 222, PW, 3); for (let k = 0; k < 4; k++) f('rgba(0,0,0,0.12)', k * BAY + 127, b + 158, 2, 64);
+    for (const a of [-7, 505, 1017]) { f('#dedbd3', a, b, 14, S); f('rgba(0,0,0,0.25)', a + 14, b, 4, 150); }
+    stain(b + 156, 70, 26); speck(b + 150, 82, 260, 0.05);
+
+    /* W: a hotel's floor with a window in every bay */
+    b += S; band('W', S); f('#e6e3dc', 0, b, PW, S); speck(b, S, 800, 0.05);
+    for (let k = 0; k < 4; k++) win(k * BAY + 36, b + 58, 184, 108, 2, k % 2 ? AL : '#a5a39e', true);
+    f('rgba(0,0,0,0.16)', 0, b + 2, PW, 3); f('rgba(255,255,255,0.35)', 0, b + 5, PW, 2); stain(b + 176, 50, 20);
+
+    /* P: a shop's front or a lobby: a plain fascia, glass between slim posts, a sliding door */
+    b += S; band('P', S); f('#dcd8ce', 0, b, PW, S); speck(b, 50, 200, 0.05); f('rgba(0,0,0,0.3)', 0, b + 44, PW, 6);
+    f('#77746f', 6, b + 50, PW - 12, 162);
+    for (let k = 0; k < 8; k++) { const a = k * 128 + 10; glass(a, b + 56, 112, 152); if (k < 6) { f('rgba(150,168,194,0.55)', a, b + 56 + 20 * R(), 112, 26); for (let q = 0; q < 3; q++) f('rgba(28,40,58,0.55)', a + 6, b + 128 + q * 24, 100, 9); } }
+    fade(6, b + 50, PW - 12, 34, 'rgba(10,12,18,0.55)', 'rgba(10,12,18,0)');
+    f('#8e8a82', 0, b + S - 22, 760, 22); f('#6f6c66', 760, b + S - 6, 264, 6);
+
+    /* R: a tiled roof: 16 rows of 28 tiles, each a wave, the lower edge of a row in the shade of its lip (4.8 m up the slope) */
+    b += S; band('R', S); const rh = S / 16, tw = PW / 28, wave = [0.80, 0.93, 1.05, 1.1, 1.06, 0.97, 0.87];
+    for (let r = 0; r < 16; r++) for (let c = 0; c < 28; c++) { const t = 203 + 18 * (R() - 0.5) + (R() < 0.05 ? -22 : 0); for (let q = 0; q < 7; q++) f(g(Math.min(250, t * wave[q])), c * tw + q * tw / 7, b + r * rh, tw / 7 + 0.6, rh + 0.6); }
+    for (let r = 0; r < 16; r++) { f('rgba(0,0,0,0.42)', 0, b + (r + 1) * rh - 3.2, PW, 3.2); f('rgba(255,255,255,0.2)', 0, b + r * rh, PW, 2); }
+
+    /* M: metal sheet with standing seams; C: concrete with its joints; X: plain */
+    b += S; band('M', 64); f('#cbcbcb', 0, b, PW, 64); for (let a = 0; a < PW; a += 64) { f('#e4e4e4', a, b, 4, 64); f('#8b8b8b', a + 4, b, 4, 64); f(g(196 + 14 * R()), a + 8, b, 56, 64); }
+    b += 64; band('C', 96); f('#cdcbc5', 0, b, PW, 96); speck(b, 96, 900, 0.08); for (let a = 0; a < PW; a += BAY) { f('rgba(0,0,0,0.32)', a, b, 3, 96); for (const [q, s] of [[52, 20], [200, 20], [52, 72], [200, 72]]) f('rgba(0,0,0,0.3)', a + q, b + s, 5, 4); } f('rgba(0,0,0,0.3)', 0, b + 93, PW, 3); stain(b, 90, 40);
+    b += 96; f('#ffffff', 0, b, PW, PH - b);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    return (FAS = { tex: t, v, white: [0.5, 1 - (b + 16) / PH] });
+  };
+
+  /* one slope of a roof: A, B the eave, C, D the upper edge over B and A; e = their places along the eave (m), sl = its length up the slope */
+  const lerp3 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+  function slope(F, FT, A, B, C, D, e, sl, bnd, col, ins) {
+    const V = FT.v[bnd], tiled = bnd === 'R', n = tiled ? Math.max(1, Math.ceil(sl / 4.8 - 0.12)) : 1, vt = V[0] + (V[1] - V[0]) * (tiled ? Math.min(1, sl / n / 4.8) : 1), mu = (p, q, t) => (p + (q - p) * t) / 7.28;
+    for (let s = 0; s < n; s++) {
+      const t0 = s / n, t1 = (s + 1) / n, a = lerp3(A, D, t0), b = lerp3(B, C, t0), c = lerp3(B, C, t1), d = lerp3(A, D, t1), ua = [mu(e[0], e[3], t0), V[0]], ub = [mu(e[1], e[2], t0), V[0]], uc = [mu(e[1], e[2], t1), vt], ud = [mu(e[0], e[3], t1), vt];
+      if (s === n - 1 && Math.abs(e[2] - e[3]) < 0.02) F.triO(a, b, c, col, ins, col, col, ua, ub, uc); else F.quadO(a, b, c, d, col, ins, [ua, ub, uc, ud]);
+    }
+  }
+  /* a whole roof on walls that end at y: L × W, h high over them; kind 0 gabled, 1 hipped, 2 hipped below and gabled above (the old inns' and
+     shrines'); its eaves reach og past the gables and oe past the long walls, 0.16 m thick, with their undersides; a ridge of tiles */
+  function roofOn(F, FT, P, y, L, W, h, kind, bnd, col, wall, og, oe, a) {
+    const hl = L / 2, hw = W / 2, p = h / hw, t = 0.16, V = hw + oe, U = hl + (kind ? oe : og), ye = y - p * oe + t, yr = y + h + t, k = Math.hypot(1, p), edge = [col[0] * 0.62, col[1] * 0.62, col[2] * 0.62], under = [0.42, 0.38, 0.33], dn = P(0, 0, y - 3), hi = P(0, 0, y + 90), ins = P(0, 0, y);
+    const eave = (A, B) => F.quadO(A, B, [B[0], B[1] - t, B[2]], [A[0], A[1] - t, A[2]], edge, ins);
+    let r;
+    if (!kind) {
+      r = U;
+      for (const s of [1, -1]) {
+        const A = P(-U, s * V, ye), B = P(U, s * V, ye), C = P(U, 0, yr), D = P(-U, 0, yr), lo = (q) => [q[0], q[1] - t, q[2]];
+        slope(F, FT, A, B, C, D, [-U, U, U, -U], V * k, bnd, col, dn); F.quadO(lo(A), lo(B), lo(C), lo(D), under, hi); eave(A, B); eave(B, C); eave(A, D);
+      }
+      for (const s of [1, -1]) F.triO(P(s * hl, hw, y), P(s * hl, -hw, y), P(s * hl, 0, y + h), wall, ins);
+    } else {
+      const m = kind === 1 ? 1 : 0.52, um = Math.max(0, U - V * m), vm = V * (1 - m), ym = ye + (yr - ye) * m;
+      r = kind === 1 ? um : um + 0.3;
+      for (const s of [1, -1]) {
+        slope(F, FT, P(-U, s * V, ye), P(U, s * V, ye), P(um, s * vm, ym), P(-um, s * vm, ym), [-U, U, um, -um], V * m * k, bnd, col, dn);
+        slope(F, FT, P(s * U, V, ye), P(s * U, -V, ye), P(s * um, -vm, ym), P(s * um, vm, ym), [V, -V, -vm, vm], V * m * k, bnd, col, dn);
+        eave(P(-U, s * V, ye), P(U, s * V, ye)); eave(P(s * U, V, ye), P(s * U, -V, ye));
+        if (kind === 2) {
+          slope(F, FT, P(-r, s * vm, ym), P(r, s * vm, ym), P(r, 0, yr), P(-r, 0, yr), [-r, r, r, -r], vm * k, bnd, col, dn);
+          for (const e of [1, -1]) eave(P(e * r, s * vm, ym), P(e * r, 0, yr));
+          F.triO(P(s * (um - 0.12), vm, ym - 0.1), P(s * (um - 0.12), -vm, ym - 0.1), P(s * (um - 0.12), 0, yr - t), wall, ins);
+        }
+      }
+      F.quadO(P(-U, V, ye - t), P(U, V, ye - t), P(U, -V, ye - t), P(-U, -V, ye - t), under, hi);
+    }
+    if (bnd === 'R' && r > 0.4) { const c = P(0, 0, yr - 0.05); box(F, c[0], c[1], c[2], 2 * r + 0.1, 0.27, 0.34, a, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], [col[0] * 0.92, col[1] * 0.92, col[2] * 0.92], true); }
+  }
+
+  /* a flat roof over walls that end at y: a parapet h high and 0.25 m thick with a light edge, inside it, a little lower, grey concrete in strips
+     with their joints */
+  function flatTop(F, FT, P, y, L, W, h, col) {
+    const hl = L / 2 + 0.06, hw = W / 2 + 0.06, il = hl - 0.25, iw = hw - 0.25, yt = y + h, ys = yt - Math.min(0.4, h - 0.08), mid = P(0, 0, y + h / 2), dn = P(0, 0, y - 9), n = Math.max(1, Math.round(iw / 1.6)), V = FT.v.C, dv = V[1] - V[0];
+    const out = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86], cap = [Math.min(1, col[0] * 1.06), Math.min(1, col[1] * 1.06), Math.min(1, col[2] * 1.06)], inn = [col[0] * 0.66, col[1] * 0.66, col[2] * 0.66];
+    for (const [a, b, c, d] of [[-1, 1, 1, 1], [1, -1, -1, -1], [1, 1, 1, -1], [-1, -1, -1, 1]]) {
+      const A = P(a * hl, b * hw, yt), B = P(c * hl, d * hw, yt), C = P(c * il, d * iw, yt), E = P(a * il, b * iw, yt), at = (q, yy) => [q[0], yy, q[2]];
+      F.quadO(at(A, y), at(B, y), B, A, out, mid); F.quadO(A, B, C, E, cap, dn); F.quadO(at(E, ys), at(C, ys), C, E, inn, at(P((a + c) * hl, (b + d) * hw, 0), mid[1]));
+    }
+    for (let k = 0; k < n; k++) {
+      const v0 = -iw + 2 * iw * k / n, v1 = -iw + 2 * iw * (k + 1) / n, q = 0.62 + 0.05 * ((k * 5) % 3), u = il / 6.4;
+      F.quadO(P(-il, v0, ys), P(il, v0, ys), P(il, v1, ys), P(-il, v1, ys), [q * 0.88, q * 0.93, q], dn, [[0, V[0] + dv * 0.3], [u, V[0] + dv * 0.3], [u, V[0] + dv * 0.7], [0, V[0] + dv * 0.7]]);
+    }
+  }
+
+  /* one building (HK_DATA.bld, js/world-hakone.js): o = { x, z, L, W, a, hb (OpenStreetMap's height or 0), kind, y0, y1 (the lowest and the highest
+     ground under it), hr (its own random stream), front (the side towards the road: 0 +w, 1 -w, 2 +l, 3 -l), room (m from that side to the barrier
+     line), yf (the ground before it), shop }. OpenStreetMap's height goes to the top of the roof, measured from the lowest ground; the number of
+     floors follows it as in the 1298 buildings here that carry both (the middle ones: one floor 7.2 m, two 9.4, three 12.2, four 16.2). Returns
+     { yb, blk }: the floor's height and whether it is a big block */
+  const PLASTER = [[0.93, 0.95, 0.98], [0.92, 0.88, 0.79], [0.96, 0.98, 1.02], [0.7, 0.73, 0.77], [0.7, 0.6, 0.5], [0.83, 0.78, 0.69], [0.62, 0.67, 0.72]];
+  const TILES = [[0.29, 0.31, 0.35], [0.31, 0.33, 0.36], [0.36, 0.37, 0.4], [0.5, 0.52, 0.55], [0.47, 0.37, 0.3]], SHEET = [[0.36, 0.4, 0.45], [0.47, 0.34, 0.29], [0.35, 0.42, 0.37], [0.52, 0.53, 0.55], [0.4, 0.33, 0.28]];
+  const BLOCK = [[0.9, 0.92, 0.96], [0.88, 0.85, 0.78], [0.95, 0.98, 1.02], [0.76, 0.78, 0.82], [0.92, 0.86, 0.76]];
+  // the shops, restaurants, cafes, banks and post offices within 70 m of the road (OpenStreetMap, ODbL; only the places, x, z in metres): the
+  // house such a point stands in has a glazed front on the ground floor and an awning, every other one is a dwelling
+  const LOKALI = [
+    -45, -5, -62, 5, -42, 45, -82, 21, -53, 57, -98, 89, -71, 63, -93, 47, -114, 46, -103, 51, -78, 71, -92, 80, -85, 76, -84, 87, -123, 56, -93, 90, -100, 89, -111,
+    104, -106, 99, -115, 110, -121, 117, -141, 131, -137, 130, -163, 118, -146, 154, -164, 147, -162, 147, -156, 156, -181, 135, -194, 141, -180, 161, -175, 157, -187,
+    165, -158, 199, -218, 144, -209, 158, -204, 152, -196, 175, -192, 190, -236, 150, -231, 162, -221, 162, -231, 178, -225, 239, -240, 202, -264, 162, -258, 188,
+    -257, 208, -254, 230, -270, 220, -263, 209, -262, 236, -293, 198, -282, 214, -301, 195, -314, 170, -309, 174, -300, 222, -324, 186, -335, 187, -327, 226, -322,
+    226, -330, 206, -345, 203, -359, 209, -357, 229, -370, 209, -368, 209, -404, 275, -380, 208, -417, 264, -862, 86, -2848, -488, -2862, -483, -2872, -465, -3786,
+    -951, -3796, -963, -3832, -1002, -3904, -1100, -4011, -1118, -4034, -1146, -4065, -1167, -4070, -1185, -4112, -1222, -4110, -1230, -4120, -1259, -4131, -1245,
+    -4166, -1315, -4162, -1185, -4201, -1226, -4214, -1222, -4222, -1220, -4246, -1211, -4401, -994, -4598, -744, -4802, -755, -4971, -761, -5207, -646, -5086, 3481,
+    -4330, 2793, -3805, 2294, -3835, 2459, -3788, 2374, -3784, 2287, -2247, 1258, -1419, 955, -1070, 733, -1018, 696, -975, 657, -560, 617, -524, 613, -228, 518, -222,
+    517, 122, 416, 186, 356, 292, 189, 315, 210, 428, 142, 305, 42];
+  API.hkLokal = function (x, z, L, W, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    for (let k = 0; k < LOKALI.length; k += 2) { const dx = LOKALI[k] - x, dz = LOKALI[k + 1] - z; if (Math.abs(dx * c + dz * s) < L / 2 + 3 && Math.abs(-dx * s + dz * c) < W / 2 + 3) return true; }
+    return false;
+  };
+  API.hkHisa = function (F, FT, o) {
+    const { x, z, L, W, a, hb, kind, y0, y1, hr, front, room, yf, shop } = o, ca = Math.cos(a), sa = Math.sin(a), up = y1 - y0, hl = L / 2, hw = W / 2;
+    const P = (u, v, y) => [x + ca * u - sa * v, y, z + sa * u + ca * v], pick = (A) => A[Math.floor(hr() * A.length)], tone = (c, d) => { const q = 1 + (hr() - 0.5) * 2 * d; return [c[0] * q, c[1] * q, c[2] * q]; };
+    const uo = Math.floor(hr() * 40), k0 = Math.floor(hr() * 4), mid = P(0, 0, (y0 + y1) / 2);
+    F.dUV = FT.white;
+    // one wall of one floor: side s, from ya up to yc, whole bays of the band `bnd`, `st` = its floor (a whole step of the sheet: other windows lit)
+    const wall = (s, ya, yc, bnd, col, st, shift) => {
+      const V = FT.v[bnd], len = s < 2 ? L : W, u0 = uo + s * 3 + ((k0 + (shift || 0)) % 4) / 4, u1 = u0 + Math.max(1, Math.round(len / 1.82)) / 4;
+      const A = s === 0 ? [-hl, hw] : s === 1 ? [hl, -hw] : s === 2 ? [hl, hw] : [-hl, -hw], E = s === 0 ? [hl, hw] : s === 1 ? [-hl, -hw] : s === 2 ? [hl, -hw] : [-hl, hw];
+      F.quadO(P(A[0], A[1], ya), P(E[0], E[1], ya), P(E[0], E[1], yc), P(A[0], A[1], yc), col, mid, [[u0, V[0] + st], [u1, V[0] + st], [u1, V[1] + st], [u0, V[1] + st]]);
+    };
+    // the concrete under it, from the lowest ground up to the floor, in lifts of about two metres
+    const base = (ya, yc) => { const n = Math.max(1, Math.ceil((yc - ya) / 2.3)); for (let s = 0; s < 4; s++) for (let k = 0; k < n; k++) wall(s, ya + (yc - ya) * k / n, ya + (yc - ya) * (k + 1) / n, 'C', [0.72, 0.71, 0.69], 0); };
+    // a small roof along the front over the ground floor (yt = its upper edge), d deep
+    const lean = (yt, d, bnd, col, inset) => {
+      const s = front, E = (s < 2 ? hl : hw) - (inset || 0), Q = (e, q, y) => s === 0 ? P(e, hw + q, y) : s === 1 ? P(e, -hw - q, y) : s === 2 ? P(hl + q, e, y) : P(-hl - q, e, y), yo = yt - 0.36 * d, c2 = [col[0] * 0.62, col[1] * 0.62, col[2] * 0.62];
+      const A = Q(-E, d, yo), B = Q(E, d, yo), C = Q(E, 0, yt), D = Q(-E, 0, yt), lo = (q) => [q[0], q[1] - 0.12, q[2]];
+      slope(F, FT, A, B, C, D, [-E, E, E, -E], d * 1.06, bnd, col, Q(0, 0, yt - 3)); F.quadO(lo(A), lo(B), lo(C), lo(D), [0.4, 0.36, 0.32], Q(0, 0, yt + 60)); F.quadO(A, B, lo(B), lo(A), c2, Q(0, -1, yo));
+      F.quadO(A, D, lo(D), lo(A), c2, Q(0, 0, yo)); F.quadO(B, C, lo(C), lo(B), c2, Q(0, 0, yo));
+    };
+    const deep = Math.min(0.95, room - 0.85);   // (how far a small roof may reach towards the road)
+    const he = hb > 2 ? hb - up * 0.4 : 0, pitched = (q) => Math.min(3.1, W * 0.5 * q);
+    // the house's own measures
+    const flat = kind === 0 && (L * W > 240 || hr() < 0.07), nf = kind !== 0 ? 0 : he ? (he < 6.75 ? 1 : he < 13.5 ? 2 : 3) : hr() < 0.7 ? 2 : 1, rf = flat ? 0.5 : pitched(0.4 + 0.12 * hr()), fh = he ? Math.max(2.65, Math.min(3.2, (he - 0.3 - rf) / Math.max(1, nf))) : 2.8;
+    const hu = kind === 1 ? (hb > 2 ? hb : 9 + hr() * 9) : nf * fh + 0.25 + rf;
+    const top = Math.max(y0 + (hb > 2 ? hb : hu), y1 + 2.9), blk = kind === 1 || (kind === 0 && L * W > 160 && top - y0 > 11);
+    let yb = y1 - Math.min(up, 0.6) * 0.5;
+    if (up > 1.2) { if (blk) yb = y0 + 0.2; else if (kind === 0) yb = Math.max(y0 + 0.2, Math.min(yb, top - hu)); }
+    const fy = y0 - 0.5;
+    if (yb - fy > 0.2 && kind !== 4) base(fy, yb + 0.02);
+    if (blk) {   // a hotel or a big building: its floors counted from the ground before its front, up and down
+      const hh = up > 1.2 || kind === 0 ? top - yb : hu, yt = yb + hh, inn = hh < 13 && L < 46 && hr() < 0.45, rh = inn ? Math.min(4.2, W * 0.26) : 0.6, ye = yt - rh;
+      const yg = Math.max(yb, Math.min(yf, ye - 2.9)), nu = Math.max(1, Math.round((ye - yg) / 3.5)), sh = (ye - yg) / nu, nd = Math.floor((yg - yb) / sh + 0.15);
+      const dark = inn && hr() < 0.5, col = dark ? tone([1, 0.97, 0.93], 0.06) : tone(pick(BLOCK), 0.04), room2 = inn ? (dark ? 'T' : 'U') : hr() < 0.55 ? 'H' : 'W', side = inn ? room2 : hr() < 0.35 ? room2 : 'W', y00 = yg - nd * sh;
+      if (y00 - yb > 0.15) base(yb, y00);
+      for (let n = -nd; n < nu; n++) for (let s = 0; s < 4; s++) { const lng = s < 2 === front < 2; wall(s, yg + n * sh, yg + (n + 1) * sh, n === 0 && s === front ? (dark ? 'T' : 'P') : lng ? room2 : side, col, n + nd + 1, n && s === front ? 0 : s); }
+      if (inn) { roofOn(F, FT, P, ye, L, W, rh, 2, 'R', tone(TILES[0], 0.08), dark ? [0.86, 0.83, 0.76] : [0.9, 0.87, 0.8], 0.8, 0.8, a); if (deep > 0.35) lean(yg + Math.min(3.1, sh - 0.05), deep, 'R', TILES[0], L * 0.12); }
+      else {
+        flatTop(F, FT, P, ye, L, W, rh, col);
+        if (L * W > 250) { const c = P(L * 0.2, 0, 0); box(F, c[0], yt, c[2], Math.min(8, L * 0.25), 2.6, Math.min(6, W * 0.4), a, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], [0.52, 0.52, 0.51], true); }   // the lift's housing
+        if (deep > 0.5) lean(yg + Math.min(3.2, sh - 0.05), Math.min(deep, 1.4), 'M', [0.55, 0.55, 0.54], L * 0.3);
+      }
+    } else if (kind === 2) {   // a shrine's or a temple's hall: dark timber under a heavy roof of tiles
+      const hh = Math.max(3.2, Math.min(hb > 2 ? hb * 0.5 : 4, 5.4)); for (let s = 0; s < 4; s++) wall(s, yb, yb + hh, 'T', [0.92, 0.84, 0.8], 0);
+      roofOn(F, FT, P, yb + hh, L, W, Math.min(5.4, W * 0.36), 2, 'R', TILES[0], [0.42, 0.32, 0.25], 1, 1.0, a);
+    } else if (kind === 3) {   // a station: a long low hall
+      const hh = Math.max(3.2, Math.min(hb > 2 ? hb * 0.7 : 3.8, 4.6)); for (let s = 0; s < 4; s++) wall(s, yb, yb + hh, s === front ? 'P' : 'S', [0.95, 0.91, 0.82], 0);
+      roofOn(F, FT, P, yb + hh, L, W, Math.min(2.2, W * 0.2), 0, 'M', [0.4, 0.43, 0.46], [0.86, 0.82, 0.74], 0.6, 0.7, a);
+    } else if (kind === 4) {   // a roof on four posts
+      const hh = Math.max(2.6, Math.min(hb > 2 ? hb * 0.75 : 3, 4.4)), sheet = hr() < 0.6;
+      for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const q = P(u * (hl - 0.3), v * (hw - 0.3), 0), gy = vrGround(q[0], q[2]); box(F, q[0], gy - 0.2, q[2], 0.2, yb + hh - gy + 0.25, 0.2, a, [0.44, 0.36, 0.29], null, true); }
+      roofOn(F, FT, P, yb + hh, L, W, Math.min(1.6, W * 0.24), 0, sheet ? 'M' : 'R', tone(pick(sheet ? SHEET : TILES), 0.08), [0.44, 0.36, 0.29], 0.3, 0.35, a);
+    } else if (kind === 5) {   // a shed or a garage of metal sheet
+      const hh = Math.max(2.3, Math.min(hb > 2 ? hb * 0.8 : 2.6, 3.8)), col = tone(hr() < 0.5 ? [0.78, 0.8, 0.82] : [0.62, 0.53, 0.44], 0.06); for (let s = 0; s < 4; s++) wall(s, yb, yb + hh, 'M', col, 0);
+      roofOn(F, FT, P, yb + hh, L, W, Math.min(1.1, W * 0.14), 0, 'M', tone(pick(SHEET), 0.08), col, 0.25, 0.3, a);
+    } else {   // a house
+      const timber = !flat && hr() < 0.17, col = timber ? tone([1, 0.96, 0.9], 0.1) : tone(pick(PLASTER), 0.05), ye = yb + nf * fh + 0.25, sheet = hr() < 0.4, rc = tone(pick(sheet ? SHEET : TILES), 0.09);
+      for (let n = 0; n < nf; n++) for (let s = 0; s < 4; s++) {
+        const ya = yb + n * fh, yc = n === nf - 1 ? ye : ya + fh, f0 = s === front, opp = (s ^ 1) === front;
+        wall(s, ya, yc, timber && !(shop && f0 && !n) ? 'T' : f0 && !n ? (shop ? 'P' : 'G') : flat ? 'W' : f0 || opp ? 'U' : 'S', col, n + 1, n ? 1 : 0);
+      }
+      if (flat) flatTop(F, FT, P, ye, L, W, 0.5, col);
+      else { const hip = hr(); roofOn(F, FT, P, ye, L, W, rf, hip < 0.5 ? 0 : hip < 0.86 ? 1 : 2, sheet ? 'M' : 'R', rc, timber ? [0.36, 0.28, 0.22] : [col[0] * 0.9, col[1] * 0.9, col[2] * 0.88], 0.42, 0.55, a); }
+      if (deep > 0.3 && (shop || (nf > 1 && !flat && hr() < 0.6))) lean(yb + Math.min(2.95, fh + 0.05), shop ? deep : Math.min(deep, 0.75), shop && hr() < 0.6 ? 'M' : sheet ? 'M' : 'R', shop ? tone(pick(AWN), 0.08) : rc, 0.1);
+    }
+    return { yb, blk };
+  };
+  const AWN = [[0.78, 0.74, 0.66], [0.38, 0.44, 0.4], [0.52, 0.36, 0.3], [0.42, 0.44, 0.47]];
 })();
