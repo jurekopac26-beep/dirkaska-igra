@@ -160,6 +160,15 @@
   let S = null;   // the world being shown, on a track of LOOK: { o, L, scene, sea: [materials], r, w }
   const CAM = []; let camD = 0;   // (the camera of each picture, put back after it)
   const _c = new THREE.Color(), _d = new THREE.Color();
+  // the scene's hooks, once for good: set outside World.build, whose scope holds the world (hooks set in it kept the first such world for ever, about 150 MB)
+  function hook(scene) {
+    if (scene.userData.dez) return; scene.userData.dez = true;
+    const pre = scene.onBeforeRender, post = scene.onAfterRender;
+    scene.onBeforeRender = function (renderer, sc, camera) { pre.apply(this, arguments);
+      (CAM[camD] || (CAM[camD] = new THREE.Vector3())).copy(U.dzC.value); camD++; if (camera) U.dzC.value.setFromMatrixPosition(camera.matrixWorld);
+      if (S && S.scene === this) before(S, this, renderer, camera); };
+    scene.onAfterRender = function (renderer) { post.apply(this, arguments); after(this, renderer); if (camD > 0) U.dzC.value.copy(CAM[--camD]); };
+  }
   const build = World.build;
   World.build = function (scene, track, tex, opts) {
     const o = build.apply(this, arguments), L = LOOK[track && track.def && track.def.id];
@@ -172,11 +181,7 @@
       else if (L.sea && tex.water && m.map === tex.water && m.color && !st.sea.includes(m)) st.sea.push(m);
     } });
     if (o.asphaltMat && o.asphaltMat.color && !maps.includes(o.asphaltMat.map)) patch(o.asphaltMat);   // (a road with its own picture: Katu-Jaryk's gravel)
-    if (!scene.userData.dez) { const pre = scene.onBeforeRender, post = scene.onAfterRender; scene.userData.dez = true;
-      scene.onBeforeRender = function (renderer, sc, camera) { pre.apply(this, arguments);
-        (CAM[camD] || (CAM[camD] = new THREE.Vector3())).copy(U.dzC.value); camD++; if (camera) U.dzC.value.setFromMatrixPosition(camera.matrixWorld);
-        if (S && S.scene === this) before(S, this, renderer, camera); };
-      scene.onAfterRender = function (renderer) { post.apply(this, arguments); after(this, renderer); if (camD > 0) U.dzC.value.copy(CAM[--camD]); }; }
+    hook(scene);
     return o;
   };
   const update = World.update;

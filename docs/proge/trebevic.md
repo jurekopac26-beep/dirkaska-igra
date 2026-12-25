@@ -9,7 +9,7 @@ Ozka cesta z jugovzhodnega roba Sarajeva na goro Trebević v pravem merilu (4,3 
 - **Promet**: dvoboj z enim tekmecem po odprti cesti (avtomobili, kombiji, avtobus na goro, kak motorist in tovornjak, kolesarji na vzponu), promet po desni.
 - **Policija**: beg pred policijo mimo Draguljca; patrulje imajo samo generičen napis POLICIJA.
 - **Imena pod uro**: Dolovi, Bukov gozd, Lasnice · 944 m, Stara bob steza, Vidikovac · 1.108 m, Draguljac · 1.154 m, Pitine stijene. Samo zemljepisna in opisna imena, brez imen lokalov, žičnice in oseb.
-- **Oblika in višine**: sredinska črta iz OpenStreetMap (prek Overture Maps), zglajena. Cesta je v igri široka ~6 m, dva ozka pasova. Višine iz Copernicus DEM GLO-30, očiščene: do 14 % navzgor v lasnicah in do 14 % navzdol s sedla za Draguljcem.
+- **Oblika in višine**: sredinska črta iz OpenStreetMap (prek Overture Maps), zglajena. Cesta je v igri široka 9 m (odločitev uporabnika 25. 12. 2026: vse ceste vsaj 9 m), dva pasova. Ob ruševini startne hiše bob steze (desno pri ~2,53 km) stoji ograja bližje cesti kot drugod, da ruševina ostane za njo. Višine iz Copernicus DEM GLO-30, očiščene: do 14 % navzgor v lasnicah in do 14 % navzdol s sedla za Draguljcem.
 - **Brez padca**: ob cesti jeklene ograje (kjer jih ni videti, nevidna stena). Padec čez rob je samo na Killarju.
 - **Izletna cona**: ovire do ~3 m od asfalta so na manj kot polovici dolžine (pravilo skupine #1090–#1097).
 
