@@ -213,8 +213,17 @@
       API.aPuff(b, x, y, z, r, 1, [C[0] * k, C[1] * k, C[2] * k], R, 0.26, 0.55, 1.3, -0.72);
     return b.geometry();
   }
+  // a low shrub of the thickets' edge and the open dune (0.6 to 1.35 m high): the same foliage in two lumps, its faces under the sand left out;
+  // there are many of them, so each has two fifths of the faces of zvBushGeo and they stand in chunks of their own, of ZV_LOW m (the phone's vertices: tests/browser/perf.test.mjs)
+  const ZV_LOW = 128;
+  function zvLowGeo() {
+    const b = new API.AB(), R = rng(5689), C = [0.37, 0.43, 0.3];
+    for (const [x, y, z, r, sy, k] of [[-0.14, 0.34, -0.06, 0.66, 0.9, 1], [0.5, 0.24, 0.24, 0.46, 0.85, 0.94]])
+      API.aPuff(b, x, y, z, r, sy, [C[0] * k, C[1] * k, C[2] * k], R, 0.26, 0.55, 1.3, -0.4);
+    return b.geometry();
+  }
   function zvDunes({ root, exclPush, excluded, CR }, st, tu) {
-    const T = API.T, P = API.NR, R = rng(5647), PO = POND, bush = new IChunks(zvBushGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
+    const T = API.T, P = API.NR, R = rng(5647), PO = POND, bm = new THREE.MeshLambertMaterial({ vertexColors: true }), bush = new IChunks(zvBushGeo(), bm, 512), low = new IChunks(zvLowGeo(), bm, ZV_LOW);
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
     const dune = (x, z) => nrLC(x, z) === 2 && !(PO && PO.f(x, z) > 0.05) && SAND(x, z) < 0.5;
@@ -233,10 +242,10 @@
         if (rr > k || !dune(bx, bz)) continue;
         const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 8 || nrDist(bx, bz) > 85 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
         const h = 0.6 + a * 0.75, w = h * (1.25 + c * 0.6), cv = 0.88 + c * 0.24;
-        bush.add(bx, nrGround(bx, bz) - h * 0.08, bz, a * TAU * 7, w, h, [cv * 1.02, cv, cv * 0.95]); st.low++;
+        low.add(bx, nrGround(bx, bz) - h * 0.08, bz, a * TAU * 7, w, h, [cv * 1.02, cv, cv * 0.95]); st.low++;
       }
     }
-    bush.addTo(root, false);
+    bush.addTo(root, false); low.addTo(root, false);
     for (let z = z0 - 40; z < z1 + 40; z += 3.4) for (let x = x0 - 40; x < x1 + 40; x += 3.4) {   // the marram grass
       const tx = x + (R() - 0.5) * 3.2, tz = z + (R() - 0.5) * 3.2, dr = P.n2(tx * 0.35 - 80, tz * 0.35 + 210);
       if (R() > Math.max(0.16, sstep(0.42, 0.6, dr) * 0.75)) continue;   // (in drifts, thinly between them)

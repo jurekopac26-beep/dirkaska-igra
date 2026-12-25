@@ -23,7 +23,7 @@ Videz okolice, bliže resnici. Spremenjeni sta `js/world-zandvoort.js` in `js/wo
 - **Oglate svetle lise** na produ, tratah in sipinah so izginile. Risale so jih skupne datoteke `js/world-chase-bt6.js`, `-bt34` in `-bt63`; svet te proge jim zdaj javi, da prostora ni (`o.excluded` v `js/world-zandvoort-dan.js`). Druge proge so enake.
 - **Ribniki** ([2.800 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz-2512/slike/zandvoort-videz-2512/2800m-suho-pred-po.webp)): voda je sivozelena in mirna, prej temno modra z velikimi valovi.
 - **Viri:** profila habitatov [2130](https://www.natura2000.nl/sites/default/files/profielen/Habitattypen_oud/Profiel_habitattype_2130.pdf) in [2120](https://www.natura2000.nl/sites/default/files/profielen/Habitattypen_oud/Profiel_habitattype_2120.pdf), povzetek [načrta upravljanja Kennemerland-Zuid](https://noord-holland.nl/bestanden/pdf/Samenvatting%20beheerplan%20Kennemerland-Zuid.pdf); prebrani so bili samo povzetki iskanja. Višine in gostote rastlin ter barva vode so ocena.
-- **Meritev** (telefon, nizke podrobnosti): 198 klicev risanja in 415 tisoč oglišč v najtežjem okvirju. Meja 300 in 900 tisoč.
+- **Meritev** (`perf.test.mjs`, telefon, nizke podrobnosti): 166 klicev risanja (največ 199) in 420 tisoč oglišč (največ 511). Meja 300 in 900 tisoč, meja reference 233 in 518 tisoč. Nizki grmi imajo preprostejšo obliko (dve kepi namesto štirih) in manjše kose; število in lega grmov sta enaka. Slike zgoraj so posnete pred to poenostavitvijo.
 - **Potreben golden:** `world` za `zandvoort`; osveži ga Združevanje.
 
 ## Odrezane servisne ceste in peščeni trikotniki (24. 12. 2026)
