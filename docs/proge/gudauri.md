@@ -163,6 +163,8 @@ Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in po
 | Potok 4666 m | OSM w571729386 (pobočje D), prepust w571729385 (`tunnel=culvert`), w571729393 (L čez rob, 7,1 m od osi) | ni bil narisan | struga s kamni in tekočo vodo do obeh glav prepusta; **širina (~1,2 m vode) je ocena**; most w170403209 ima v OSM samo `bridge=yes`, zato ograja mostu ni narisana |
 | Stavbe | obrisi in etaže OSM; hoteli opisujejo kamen, les, omet in balkone (izvlečki; imen ni v igri); strehe temno sive, nekaj rdečih (Sentinel-2) | črni pasovi oken, sivi podstavki, enake strehe | okna v okvirih po etažah, balkoni, les in kamen, napušči; barva strehe nad 120 m² izmerjena; podstavkov ni |
 | Oprema | OSM: 2 prehoda (176 in 722 m), postajališče 625 L, klopi, smerokaz, stolp, 5 kilometrskih kamnov, poljska ograja w1018915805 (118–166 L), zabojniki | narisano, zabojniki in ograja v skupni datoteki | isto, zabojniki in ograja prerisani v datoteki proge; postajališče iz preperelih betonskih plošč |
+| Cesta | OSM: glavna cesta (`trunk`), `lanes=2`, `surface=asphalt`, brez pločnika (w104267735), osvetljena od 0 do 304 m (w1270834030, w1270828860); širine, bankin in črt nima | dvopasovni asfalt, široko 10 m, luči na 0–304 m | enako: širina, asfalt in črte niso del te naloge; nov je samo rob proti tlom |
+| Svetloba | 31. 8. ob 15.34 po krajevnem času je sonce nad Gudaurijem v azimutu 236° in na višini 43° (izračun po enačbah NOAA); barve neba ne potrdi noben vir | azimut 236°, višina 42° | enako: lega sonca se ujema; nebo in luč sta skupna |
 
 ### Rastje
 
