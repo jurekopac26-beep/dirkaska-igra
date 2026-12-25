@@ -23,10 +23,9 @@ WIDTHS = [  # [from, to, half width]
     (-S0, S1 - S0 - 1, 4.5),   # the MR20: one two-lane gravel road all the way (~7 m between the banks), widened to race width
     (S1 - S0 - 1, L - S0, 4.5),
 ]
-BRIDGE = J['bridges'][0]   # the bridge over the Nkhomazana (along the line): the gravel road on a narrow concrete deck, its parapets
+BRIDGE = J['bridges'][0]   # the bridge over the Nkhomazana (along the line): the gravel road on a concrete deck, its parapets
 def widths():
-    a, b = BRIDGE[0] - S0, BRIDGE[1] - S0   # the bridge's deck a little narrower than the road (its parapets ~0.5 m inside the road's edge)
-    return [[-S0, 4.5], [round(a - 25, 1), 4.5], [round(a - 4, 1), 4.0], [round(b + 4, 1), 4.0], [round(b + 25, 1), 4.5], [round(L - S0, 1), 4.5]]
+    return [[-S0, 4.5], [round(L - S0, 1), 4.5]]   # the bridge's deck as wide as the road: every road at least 9 m (decision of 25. 12. 2026)
 
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, firms or plantations) ----
 NAMES = [

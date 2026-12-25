@@ -18,11 +18,11 @@ S0 = 160.0          # the start line: 160 m into the forest road from the farm g
 S1 = L - 190.0      # the finish line: on the forest road above the lower quarry, 190 m before the road's end (the cars' slots after it)
 def d2s(d): return S0 + d   # metres after the start line -> along the line
 
-# ---- half widths (metres after the start line): the forest roads are ~4-5 m of gravel, widened a little to race width ----
+# ---- half widths (metres after the start line): the forest roads are ~4-5 m of gravel, widened to race width, at least 9 m (decision of 25. 12. 2026) ----
 WIDTHS = [  # [from, to, half width]
-    (-S0, 2900 - S0, 4.2),        # the forest road from the farm north, past the hairpin and down to Plantain Loch
+    (-S0, 2900 - S0, 4.5),        # the forest road from the farm north, past the hairpin and down to Plantain Loch
     (2900 - S0, 3560 - S0, 4.6),  # across the stream and up into the old quarry (its floor wider)
-    (3560 - S0, S1 - S0, 4.2),    # the forest road round the lower quarry to the finish
+    (3560 - S0, S1 - S0, 4.5),    # the forest road round the lower quarry to the finish
 ]
 def widths():
     K = []
@@ -50,7 +50,7 @@ DESC_EN = ('The gravel forest roads of Dalbeattie Forest in Galloway, in the sou
            'the dark spruce, through a tight hairpin, past Plantain Loch, over the burn by the wooden totem and up into the old granite quarry '
            'above the town, then round the lower quarry to the finish. A time trial on gravel.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [147, 154, 166], 'wet': {'cs': [182, 191, 206]}, 'winter': {'cs': [286, 300, 323], 'wet': {'cs': [288, 303, 326]}}}
+MEDALS = {'cs': [147, 154, 166], 'wet': {'cs': [182, 191, 205]}, 'winter': {'cs': [285, 299, 322], 'wet': {'cs': [288, 302, 325]}}}
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -81,7 +81,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Dalbeattie', cloudTh: 0.1, rainP: 0.45,
     zivali: { a: ['stag', 'roe', 'fox', 'hare'], t: ['logPile', 'fallenTree', 'stumps', 'signPost'], open: true },
     id: 'dalbeattie', name: 'Dalbeattie, Škotska', theme: 'dalbeattie', open: true, timeTrial: true, rally: true, laps: 1,
-    halfWidth: 4.2,
+    halfWidth: 4.5,
     desc: %(desc)s,
     en: { name: 'Dalbeattie, Scotland', desc: %(desc_en)s },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],

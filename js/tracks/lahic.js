@@ -24,14 +24,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc4cfcf, sun: 0xfff0d8, sunI: 1.24, sky: 0x9dbadb, gnd: 0x4c5732, hemiI: 0.62, tint: [0.99, 1.01, 0.97], sat: 1.04, sunOff: [-70, 92, 48], split: [[0.96, 1.0, 1.06], [1.04, 1.0, 0.95]] },   // Lahıc: a hazy late-August afternoon in the southern Caucasus, the sun from the south-west into the wooded gorge
     say: 'Lahic',
     zivali: { a: ['cow', 'donkey', 'sheep', 'boar', 'fox'], t: ['logPile', 'fallenTree'], open: true },   // (the villagers' cows and donkeys by the road, a few sheep; boars and foxes in the forest)
-    id: 'lahic', name: 'Lahıc, Azerbajdžan', theme: 'lahic', open: true, modes: ['race', 'tt', 'traffic'], laps: 1, halfWidth: 4.0,
+    id: 'lahic', name: 'Lahıc, Azerbajdžan', theme: 'lahic', open: true, modes: ['race', 'tt', 'traffic'], laps: 1, halfWidth: 4.5,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road into the village (~190 m past the line to the end)
     desc: 'Ozka cesta skozi sotesko reke Girdimançay na južnem pobočju Velikega Kavkaza (Azerbajdžan) do stare vasi kotlarjev Lahıc. 7,3 km obrabljenega asfalta na polici v strmem gozdnatem pobočju, od mostu pod vasjo Qəndov na 949 m mimo zaselka Namazgah, dveh razgledišč in razgledne ploščadi nad reko do roba Lahıca na 1.199 m. Na levi prepad in reka, na desni skalni useki, ograja na strani prepada. Dirka s tekmeci, vožnja na čas ali dvoboj v prometu.',
     en: { name: 'Lahıc, Azerbaijan', desc: 'The narrow road through the gorge of the Girdimançay on the southern slope of the Greater Caucasus (Azerbaijan) to the old coppersmiths\' village of Lahıc. 7.3 km of worn asphalt on a shelf in the steep forested slope, from the bridge below Qəndov at 949 m past the hamlet of Namazgah, two viewpoints and an observation deck over the river, to the edge of Lahıc at 1,199 m. The drop and the river on the left, rock cuts on the right, a barrier on the side of the drop. A race against the rivals, a time trial or a duel in the traffic.' },
     roadSurface: 'asphalt', roadWear: 0.7, runoff: 0.3, inner: 2.2, side: 3.2, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: LAHIC_H.map((h, i) => [i / (LAHIC_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [219, 230, 247], wet: { cs: [265, 279, 300] } },
+    medals: { cs: [217, 228, 245], wet: { cs: [263, 277, 297] } },
     // the traffic of the open road (the duel): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the one road into
     // the village: the visitors' cars and off-roaders, the villagers' vans and old trucks, a minibus, hardly a motorbike
     traffic: { mix: [0.58, 0.24, 0.05, 0.03, 0.1], bike: 9000 },

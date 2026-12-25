@@ -26,7 +26,7 @@ check('track: in no championship (a single stage)', C.CHAMPS.every(s => !s.track
 check('world: its own builder (World.ext.encarnacion), not another track\'s', /World\.ext\.encarnacion\s*=/.test(world) && !/World\.ext\.(isalo|sani|moki)\b/.test(world));
 {
   const ws = (def.widths || []).map(w => w[1]);
-  check('road: the gravel road 7.6-9.2 m wide (the ridge road narrower, the road north of the hairpin wider)', ws.length > 0 && ws.every(w => w >= 3.8 && w <= 4.6), ws.join(' '));
+  check('road: the gravel road 9.0-9.2 m wide (at least 9 m everywhere, the road north of the hairpin a little wider)', ws.length > 0 && def.halfWidth >= 4.5 && ws.every(w => w >= 4.5 && w <= 4.6), ws.join(' '));
   const ns = def.names.map(q => q.n), ds = T.names.map(q => q.d), own = ['Ypecurú', 'Cuatro Potrero'];
   const mid = (n) => T.names.some(q => q.n === n && q.d / T.raceLen > 0.25 && q.d / T.raceLen < 0.75);
   check('road: the places on the HUD in their order along the road, each with its English in js/lang (the place names as they are), the pasture gate between a quarter and three quarters of the stage, the farm after it',

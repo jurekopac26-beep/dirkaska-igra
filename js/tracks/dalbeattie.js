@@ -17,18 +17,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Dalbeattie', cloudTh: 0.1, rainP: 0.45,
     zivali: { a: ['stag', 'roe', 'fox', 'hare'], t: ['logPile', 'fallenTree', 'stumps', 'signPost'], open: true },
     id: 'dalbeattie', name: 'Dalbeattie, Škotska', theme: 'dalbeattie', open: true, timeTrial: true, rally: true, laps: 1,
-    halfWidth: 4.2,
+    halfWidth: 4.5,
     desc: "Makadamske gozdne ceste v gozdu Dalbeattie na jugu Škotske, v pokrajini Galloway: od kmetije na robu gozda med temnimi smrekami, skozi ostro lasnico, mimo jezerca Plantain Loch, čez potok pri lesenem totemu in v star granitni kamnolom nad mestom, nato okoli spodnjega kamnoloma do cilja. Vožnja proti uri po makadamu.",
     en: { name: 'Dalbeattie, Scotland', desc: "The gravel forest roads of Dalbeattie Forest in Galloway, in the south of Scotland: from the farm at the edge of the woods among the dark spruce, through a tight hairpin, past Plantain Loch, over the burn by the wooden totem and up into the old granite quarry above the town, then round the lower quarry to the finish. A time trial on gravel." },
     realKm: 3.78, alt: [22, 53],
     start: [118.3, -4.9], finish: [203.3, -2586.4], cps: [[347.5, -450.8], [355.2, -1053.2], [201.4, -1612.8], [156.1, -2246.3]],
     roadSurface: 'makadam', runoff: 0.32, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
-    widths: [[-160.0, 4.2], [2728.0, 4.2], [2752.0, 4.6], [3388.0, 4.6], [3412.0, 4.2], [3777.6, 4.2]],
+    widths: [[-160.0, 4.5], [2728.0, 4.5], [2752.0, 4.6], [3388.0, 4.6], [3412.0, 4.5], [3777.6, 4.5]],
     dust: { rate: 1.1, life: 1.8, size: 1.3, s0: 2.1, rise: 1.3, alpha: 0.9, drag: 0.65, col: [0.6, 0.57, 0.52] },   // grey-brown granite grit, damp most days: less dust than on a dry road
     rain: { seed: 53, puddles: 22 },
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[147,154,166],wet:{cs:[182,191,206]},winter:{cs:[286,300,323],wet:{cs:[288,303,326]}}},
+    medals: {cs:[147,154,166],wet:{cs:[182,191,205]},winter:{cs:[285,299,322],wet:{cs:[288,302,325]}}},
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n": "Gozd Dalbeattie", "d": 40, "say": ["Into Dalbeattie Forest, gravel all the way!", "Under the spruce now, the gravel flying!"]},

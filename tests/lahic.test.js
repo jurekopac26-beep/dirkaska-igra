@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, three ways to drive it, its checkpoints; narrow (one worn carriageway); at full scale, about 7.3 km; no fall
-check('track: an open road with three ways to drive it (race, time trial, traffic), 4 checkpoints, the road 8 m wide, named "Kraj, Država", no sea',
-  def.open && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4 && def.name === 'Lahıc, Azerbajdžan' && def.en.name === 'Lahıc, Azerbaijan' && !def.sea,
+check('track: an open road with three ways to drive it (race, time trial, traffic), 4 checkpoints, the road 9 m wide, named "Kraj, Država", no sea',
+  def.open && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Lahıc, Azerbajdžan' && def.en.name === 'Lahıc, Azerbaijan' && !def.sea,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~949 m up the gorge to the edge of Lahıc (~1199 m), 7.2-7.4 km', Math.abs(def.alt[0] - 949) < 3 && Math.abs(def.alt[1] - 1199) < 3 && T.raceLen > 7200 && T.raceLen <= 7400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

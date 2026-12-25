@@ -12,7 +12,7 @@ Makadamska cesta MR20 na severozahodu Esvatinija med Bulembujem in Piggs Peakom,
 - **Promet**: dvoboj z enim tekmecem po odprti cesti: avtomobili in pickupi, kombiji, avtobusi, tovornjaki za les iz nasadov, redki kolesarji.
 - **Policija**: beg pred policijo, v rezultatih pobega piše »Do Piggs Peaka v …«.
 - **Imena v HUD** (po vrsti): Bulembu, Spust skozi borovce, Opekarna, Nasad evkaliptov, Zaselek, Most čez Nkhomazano, Vzpon, Skoraj lasnica, Proti Piggs Peaku. V angleščini prek `js/lang.js`.
-- **Oblika in višine**: sredinska črta iz OpenStreetMap (vsakih 5 m, zglajena), višine iz Copernicus DEM GLO-30 brez krošenj (Meta / WRI), profil zglajen. Prava cesta je ozka, v igri 8–9 m, na mostu ožja.
+- **Oblika in višine**: sredinska črta iz OpenStreetMap (vsakih 5 m, zglajena), višine iz Copernicus DEM GLO-30 brez krošenj (Meta / WRI), profil zglajen. Prava cesta je ozka, v igri 9 m, od 25. 12. 2026 tudi na mostu (odločitev uporabnika 25. 12. 2026: vse ceste vsaj 9 m).
 
 Okolica (lasten graditelj `js/world-piggspeak.js`, `World.ext.piggspeak`, podatki `js/data/piggspeak.js`):
 

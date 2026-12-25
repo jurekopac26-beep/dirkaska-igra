@@ -17,7 +17,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Encarnacion',
     zivali: { a: ['cow', 'cowB', 'horse', 'egret'], t: ['trough', 'logPile'], open: true },   // the pastures' pale zebu and brown cattle, horses, the cattle egrets that follow them; troughs, eucalyptus logs
     id: 'encarnacion', name: 'Encarnación, Paragvaj', theme: 'encarnacion', open: true, timeTrial: true, rally: true, laps: 1,
-    halfWidth: 4.2,
+    halfWidth: 4.5,
     desc: "Makadam iz rdeče zemlje v San Antoniu Ypecurú, severno od Encarnacióna v Itapúi, na jugu Paragvaja: vožnja na čas od točke do točke. Vzpon po vijugastem grebenu med dolinama dveh potokov z gozdnimi pasovi, oster desni na vrhu, čez sleme in navzdol mimo pašniških vrat do lasnice v levo, mimo kmetije in po široki cesti med pašniki in njivami soje do cilja v Cuatro Potrero.",
     en: { name: 'Encarnación, Paraguay', desc: "Red-earth gravel in San Antonio Ypecurú, north of Encarnación in Itapúa, in the south of Paraguay: a point-to-point run against the clock. Up the winding ridge between two stream valleys lined with strips of forest, a square right at the top, across the ridge and down past a pasture gate to a hairpin left, past a farm and along the wide road between the pastures and the soy fields to the finish at Cuatro Potrero." },
     realKm: 5.87, alt: [94, 155],
@@ -27,9 +27,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     dust: { rate: 1.4, life: 2.4, size: 1.4, s0: 2.4, rise: 1.6, alpha: 1.05, drag: 0.6, col: [0.74, 0.38, 0.24] },
     rain: { seed: 59, puddles: 7 },   // the red earth holds the water in the wheel tracks
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
-    widths: [[-35.0, 4.0], [3028.0, 4.0], [3052.0, 3.8], [4312.5, 3.8], [4336.5, 4.6], [5970.0, 4.6]],
+    widths: [[-35.0, 4.5], [3028.0, 4.5], [3052.0, 4.5], [4312.5, 4.5], [4336.5, 4.6], [5970.0, 4.6]],
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[182,191,206],wet:{cs:[226,237,255]},winter:{cs:[370,388,417],wet:{cs:[370,389,418]}}},
+    medals: {cs:[181,190,205],wet:{cs:[225,236,254]},winter:{cs:[369,387,416],wet:{cs:[369,387,417]}}},
     hudSigns: [[3016, 3052, 'bend'], [4301, 4337, 'bend']],   // the corner signs: the square right at the top of the ridge (11 m radius) and the hairpin left (10 m)
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [

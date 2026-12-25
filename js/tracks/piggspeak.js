@@ -25,7 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [142.4, -36.8], finish: [3818.9, -852.4], cps: [[1143.3, -549.0], [2131.6, -322.2], [2732.1, -610.0], [3378.7, -1511.2]],
     roadSurface: 'makadam', runoff: 0.5, inner: 2.6, side: 3.2, gradeForce: true, elevSmooth: 8,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
-    widths: [[-150.0, 4.5], [2379.6, 4.5], [2400.6, 4.0], [2427.1, 4.0], [2448.1, 4.5], [6440.0, 4.5]],
+    widths: [[-150.0, 4.5], [6440.0, 4.5]],
     bridges: [[2404.6, 2423.1]],   // (the bridge over the Nkhomazana: metres after the start line; World draws its deck and parapets)
     // the dust off the dry laterite gravel (Render): a red-brown cloud, the colour of the road
     dust: { rate: 1.3, life: 2.0, size: 1.3, s0: 2.2, rise: 1.4, alpha: 1.0, drag: 0.6, col: [0.72, 0.48, 0.34] },

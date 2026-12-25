@@ -25,7 +25,7 @@ check('track: 3.5-4.0 km of race in the real scale, the low hills above the town
 check('track: not in the big championship (a forest stage is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('dalbeattie'));
 {
   const ws = (def.widths || []).map(w => w[1]);
-  check('road: a forest road, 4.2-4.6 m (race width; the real ones ~3.5-5 m)', ws.length > 0 && ws.every(w => w >= 4.2 && w <= 4.6), ws.join(' '));
+  check('road: a forest road, 9.0-9.2 m wide (race width, at least 9 m everywhere; the real ones ~3.5-5 m)', ws.length > 0 && def.halfWidth >= 4.5 && ws.every(w => w >= 4.5 && w <= 4.6), ws.join(' '));
   const ns = def.names.map(q => q.n), ds = T.names.map(q => q.d), mid = (nm) => { const q = T.names.find(x => x.n === nm); return q && q.d / T.raceLen; };
   check('road: the places on the HUD in their order, each with its English in js/lang (Plantain Loch as it is), the loch, the totem and the quarry between a quarter and three quarters of the race',
     ns.length >= 6 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => x === 'Plantain Loch' || lang.includes(`'${x}':`)) &&

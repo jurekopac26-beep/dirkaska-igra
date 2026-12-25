@@ -18,10 +18,10 @@ S0 = 35.0           # the start line, 35 m up the ridge road from its junction w
 S1 = 5900.0         # the flying finish at Cuatro Potrero, on the tertiary road north (the line goes on ~105 m past it)
 def d2s(d): return S0 + d   # metres after the start line -> along the line
 
-# ---- half widths by road (metres after the start line): the real red-earth roads, graded ~7-9 m wide, at race width ----
+# ---- half widths by road (metres after the start line): the real red-earth roads, graded ~7-9 m wide, at race width, at least 9 m (decision of 25. 12. 2026) ----
 WIDTHS = [  # [from, to, half width]
-    (-S0, 3075 - S0, 4.0),       # the ridge road (unclassified): one graded lane each way between the fences
-    (3075 - S0, 4359.5 - S0, 3.8),   # across the top and down to the hairpin (unclassified, narrower)
+    (-S0, 3075 - S0, 4.5),       # the ridge road (unclassified): one graded lane each way between the fences
+    (3075 - S0, 4359.5 - S0, 4.5),   # across the top and down to the hairpin (unclassified, narrower)
     (4359.5 - S0, S1 - S0 + 105, 4.6),   # the tertiary road north to Cuatro Potrero: wider, the main way between the villages
 ]
 def widths():
@@ -57,7 +57,7 @@ DESC_EN = ('Red-earth gravel in San Antonio Ypecurú, north of Encarnación in I
            'Up the winding ridge between two stream valleys lined with strips of forest, a square right at the top, across the ridge and down past '
            'a pasture gate to a hairpin left, past a farm and along the wide road between the pastures and the soy fields to the finish at Cuatro Potrero.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [182, 191, 206], 'wet': {'cs': [226, 237, 255]}, 'winter': {'cs': [370, 388, 417], 'wet': {'cs': [370, 389, 418]}}}
+MEDALS = {'cs': [181, 190, 205], 'wet': {'cs': [225, 236, 254]}, 'winter': {'cs': [369, 387, 416], 'wet': {'cs': [369, 387, 417]}}}
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -89,7 +89,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Encarnacion',
     zivali: { a: ['cow', 'cowB', 'horse', 'egret'], t: ['trough', 'logPile'], open: true },   // the pastures' pale zebu and brown cattle, horses, the cattle egrets that follow them; troughs, eucalyptus logs
     id: 'encarnacion', name: 'Encarnación, Paragvaj', theme: 'encarnacion', open: true, timeTrial: true, rally: true, laps: 1,
-    halfWidth: 4.2,
+    halfWidth: 4.5,
     desc: %(desc)s,
     en: { name: 'Encarnación, Paraguay', desc: %(desc_en)s },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],

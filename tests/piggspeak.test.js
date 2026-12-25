@@ -29,7 +29,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 check('track: the bridge over the Nkhomazana (OSM) in the race, a little narrower', (def.bridges || []).length === 1 && def.bridges[0][1] - def.bridges[0][0] > 10);
 {
   const ws = (def.widths || []).map(w => w[1]);
-  check('road: the gravel MR20 widened to 8-9 m', ws.length > 0 && ws.every(w => w >= 4.0 && w <= 4.5), ws.join(' '));
+  check('road: the gravel MR20 widened to 9 m, the bridge too', ws.length > 0 && def.halfWidth >= 4.5 && ws.every(w => w === 4.5), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d), mid = (n) => T.names.some(q => q.n === n && q.d / T.raceLen > 0.25 && q.d / T.raceLen < 0.75);
   check('road: the places on the HUD in their order along the road, each with its English in js/lang, the bridge, the eucalyptus, the brickyard and the hamlet between a quarter and three quarters of the race',
     ns.length >= 6 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
