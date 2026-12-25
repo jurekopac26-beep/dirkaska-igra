@@ -248,11 +248,11 @@
     if (!P) prep();
     const { root, out, tex, scen, gH, gmAt, HYi, B, MC_ISLAND, excl, excluded, GM } = ctx, D = P.D, d = P.d, R = rng(74311);
     // Big: vse v enem kosu (Chunks se deli tudi pri 0,0). FA (meče senco) in FB (ne): vse stavbe v enem materialu, sedem slik; slika se izbere po v (32 + 64 × mesto: 0–2 pročelja, 3 pritličje, 4 prod, 5 korci, 6 pločevina)
-    const Big = () => { const c = new Chunks(4000, true), q = c.get.bind(c); c.get = (x, z) => q(x + 2000, z + 2000); return c; }, FA = new Chunks(900, true), FB = new Chunks(520, true);
+    const Big = () => { const c = new Chunks(4000, true), q = c.get.bind(c); c.get = (x, z) => q(x + 2000, z + 2000); return c; }, FA = new Chunks(240, true), FB = new Chunks(160, true);
     const slot = (ch, s) => { const w = (uv) => { if (!uv) return uv; const k = 32 + 64 * s - (s > 3 ? Math.floor(Math.min(...uv.map((q) => q[1]))) : 0); return uv.map((q) => [q[0], q[1] + k]); }; return { get: (x, z) => { const g = ch.get(x, z); return { quadO: (a, b, c, d, col, o, uv, cs) => g.quadO(a, b, c, d, col, o, w(uv), cs), triO: (a, b, c, col, o, c1, c2, ...uv) => g.triO(a, b, c, col, o, c1, c2, ...w(uv)), triUp: (a, b, c, cs, uv) => g.triUp(a, b, c, cs, w(uv)) }; } }; };
-    const far = new Chunks(260), facN = new Chunks(220, true), facF = new Chunks(330, true), facB = new GB(true), tun = new GB(), grs = new Chunks(900, true), poolW = new GB(), dive = [];
+    const far = new Chunks(130), facN = new Chunks(220, true), facF = new Chunks(330, true), facB = new GB(true), tun = new GB(), grs = new Chunks(900, true), poolW = new GB(), dive = [];
     // pročelja: tri vrste + pritličje; ravne strehe (prod in trakovi) in opeka; DE = skupen izrez za podrobnosti (ograje balkonov, venci, plošče, markize, listje): en material, malo klicev risanja
-    const RB = rng(5113), fsN = [0, 1, 2].map((q) => slot(FA, q)), fsF = [0, 1, 2].map((q) => slot(FB, q)), gfl = slot(FB, 3), rfC = slot(FB, 4), tlC = slot(FA, 5), roofC = slot(FB, 6), DE = new Chunks(330, true), DL = new Chunks(900, true);   // DE meče senco, DL ne (krošnje: senco meče jedro; ograje balkonov)
+    const RB = rng(5113), fsN = [0, 1, 2].map((q) => slot(FA, q)), fsF = [0, 1, 2].map((q) => slot(FB, q)), gfl = slot(FB, 3), rfC = slot(FB, 4), tlC = slot(FA, 5), roofC = slot(FB, 6), DE = new Chunks(160, true), DL = new Chunks(160, true);   // DE meče senco, DL ne (krošnje: senco meče jedro; ograje balkonov)
     const DV = { rail: [0.004, 0.121], sol: [0.14, 0.235], awn: [0.262, 0.363], hed: [0.385, 0.492] }, mul = (c, m) => [c[0] * m, c[1] * m, c[2] * m];
     // pas ob zidu: od a v smeri (ux, uz), navzven (ox, oz); spredaj, zgoraj, spodaj
     const ledge = (g, a, ux, uz, ox, oz, s0, s1, off, y0, y1, c, und) => { const X = (s, o) => a[0] + ux * s + ox * o, Z = (s, o) => a[1] + uz * s + oz * o, m = (s0 + s1) / 2, [v0, v1] = DV.sol, u = (s1 - s0) / 4;
@@ -368,8 +368,8 @@
 
     /* ---- ulice in stopnice: trakovi po tleh (ne mečejo sence). Ulice: asfalt z robnima črtama, pri širših (od 6 m) še prekinjena sredinska;
        stopnice: kamen s črtami stopnic. Čez strmo brežino (višinski model s celico 30 m ne pozna opornih zidov) se ulica ne riše. Robniki ulic: spodaj. ---- */
-    const quay = new Chunks(520, true), QU = (p) => [p[0] / 4, p[2] / 4];   // obala in pomoli: beton s fugami na 4 m
-    const strC = new Chunks(520, true), rGrid = new Map(), rEdge = [], RG = 12; let rId = 0;
+    const quay = new Chunks(170, true), QU = (p) => [p[0] / 4, p[2] / 4];   // obala in pomoli: beton s fugami na 4 m
+    const strC = new Chunks(170, true), rGrid = new Map(), rEdge = [], RG = 12; let rId = 0;
     const ribbon = (flat, w, col, lift, st) => { const pts = [], id = ++rId, L = [0];
       for (let k = 0; k + 3 < flat.length; k += 2) { const ax = flat[k] / 10, az = flat[k + 1] / 10, bx = flat[k + 2] / 10, bz = flat[k + 3] / 10, m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(ax, bx, q / m), lerp(az, bz, q / m)]); }
       for (let k = 1; k < pts.length; k++) L[k] = L[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
@@ -398,7 +398,7 @@
     for (const r of D.steps) ribbon(r[1], Math.max(2, r[0] / 10), vary([0.95, 0.91, 0.84], R, 0.05), 0.16, false);
 
     /* ---- tla ob cesti: površine po OSM (peš površine in trgi v kamnitem tlaku, parkirišča in dvorišča v asfaltu, igrišča), položene na trikotnike mreže tal; robnik po obodu; pločnik za ograjo ---- */
-    const pav = new Chunks(520, true), asf = Big();
+    const pav = new Chunks(170, true), asf = Big();
     if (GM) { const W = GM.nx + 1, gp = GM.pos, gc = GM.cell, Y = (k) => gp[k * 3 + 1];
       // osnovna tla (ulice, dvorišča): droben siv beton brez fug namesto tlaka povsod
       { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), im = g2.createImageData(128, 128), Rt = rng(5131);
