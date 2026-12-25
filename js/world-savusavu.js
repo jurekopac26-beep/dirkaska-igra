@@ -173,6 +173,21 @@
     for (let k = 0; k < 44; k++) { const f = (k + R()) / 44 - 0.5; blade(192 + f * 40, 766, f * 74 + (R() - 0.5) * 16, -70 - 50 * R(), 4.4, rgb([[96, 128, 56], [122, 146, 70], [146, 152, 84]][k % 3], 0.66 + 0.45 * R())); }
     c.restore();
     c.save(); c.beginPath(); c.rect(257, 641, 126, 126); c.clip(); leafy(256, 640, 330, 4, 7, [[84, 122, 50], [100, 136, 58], [70, 106, 46]], 0.75); c.restore();
+    c.save(); c.beginPath(); c.rect(385, 641, 126, 126); c.clip(); leafy(384, 640, 90, 7, 11, [[74, 118, 44], [90, 136, 52]], 0.8);   // 11: the tulip tree's flowers among its leaves
+    for (let k = 0; k < 9; k++) {
+      const x = 384 + 22 + R() * 84, y = 640 + 26 + R() * 72;
+      for (let q = 0; q < 7; q++) { const a = q * 0.898 + k; blade(x, y, Math.cos(a) * 11, Math.sin(a) * 11, 7, rgb([226, 84, 26], 0.78 + 0.34 * R())); }
+      c.fillStyle = 'rgb(250,180,60)'; c.beginPath(); c.arc(x, y, 2.4, 0, 6.3); c.fill();
+    }
+    c.restore();
+    for (const [x0, cols, n, r0, r1] of [[0, [[84, 128, 48], [98, 144, 56], [70, 112, 42]], 1500, 7, 11], [256, [[86, 124, 52], [102, 138, 60], [72, 108, 48]], 2600, 4, 7]]) {   // rows 6 and 7: two full tiles of leaves for the crowns' balls
+      c.save(); c.beginPath(); c.rect(x0, 768, 256, 256); c.clip(); c.fillStyle = rgb(cols[2], 0.42); c.fillRect(x0, 768, 256, 256);
+      for (let k = 0; k < n; k++) {
+        const a = R() * 6.283, r = r0 + (r1 - r0) * R(), x = x0 + R() * 256, y = 768 + R() * 256;
+        blade(x - Math.cos(a) * r * 0.85, y - Math.sin(a) * r * 0.85, Math.cos(a) * r * 1.7, Math.sin(a) * r * 1.7, r * 0.8, rgb(cols[(R() * 3) | 0], 0.5 + 0.5 * k / n + 0.16 * R()));
+      }
+      c.restore();
+    }
   }
   // the leaves' material: both faces lit as the upper one (light comes through a leaf); the depth material cuts the same outline in the shade
   function leafMaterial(out) {
@@ -275,8 +290,56 @@
         }
       }
     }
+    for (const [x, z, w, q, kind] of brush) {   // (instead of the shared pass's low mats, and the gardens' hibiscus)
+      if (q > keep || !free(x, z)) continue;
+      put(high, x, top(x, z), z, w, w * (0.66 + 0.4 * R()), 0.8 + 0.3 * R(), kind >= 0 ? kind : pick(R(), [0.4, 4, 0.36, 6, 0.24, 10])); st.grm = (st.grm || 0) + 1;
+    }
     edgeMeshes(root, tex, [[tuftGeo(), low, 'svTrava'], [bushGeo(), high, 'svGrm']], far, st);
   }
+  // the broad-leaved trees: soft round balls as before, now with leaves on them (a leaf tile round each ball, leaf cards on its outer side)
+  const CROWN = [[0, 0.66, 0, 0.3], [0.27, 0.56, 0.04, 0.24], [0.06, 0.5, 0.27, 0.23], [-0.25, 0.6, 0.12, 0.25], [-0.16, 0.52, -0.23, 0.22], [0.14, 0.61, -0.24, 0.24], [0.05, 0.84, -0.03, 0.21]];   // balls: x, y, z, r in a tree 1 high and 1 wide
+  const ICOV = (() => { const p = 1.618034, l = Math.hypot(1, p); return [[-1, p, 0], [1, p, 0], [-1, -p, 0], [1, -p, 0], [0, -1, p], [0, 1, p], [0, -1, -p], [0, 1, -p], [p, 0, -1], [p, 0, 1], [-p, 0, -1], [-p, 0, 1]].map((v) => v.map((w) => w / l)); })();
+  const ICOF = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
+  function crownGeo(lumps, per) {
+    const P = [], N = [], U = [], C = [], I = [], R = rng(4177), KY = 0.8;   // (a tree is a quarter higher than wide: KY keeps its balls round)
+    const lit = (y, up) => (0.5 + 0.6 * Math.max(0, Math.min(1, (y - 0.34) / 0.64))) * (0.74 + 0.26 * up);
+    const add = (p, n, u, v, c) => { const l = Math.hypot(n[0], n[1], n[2]) || 1; P.push(p[0], p[1], p[2]); N.push(n[0] / l, n[1] / l, n[2] / l); U.push(u, v); C.push(c[0], c[1], c[2]); return P.length / 3 - 1; };
+    for (let k = 0; k <= 5; k++) for (const [y, r] of [[-0.03, 0.03], [0.5, 0.018]]) { const a = k * 1.2566, c = Math.cos(a), s = Math.sin(a); add([c * r, y, s * r], [c, 0.1, s], 0.25 + k * 0.02, y > 0 ? 0.91 : 0.86, [0.86, 0.5, 0.95]); }   // the trunk (the leaves' tile, tinted brown)
+    for (let k = 0; k < 5; k++) { const a = k * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    for (const [lx, ly, lz, r] of lumps) {
+      const n0 = P.length / 3, ra = R() * 6.283, ca = Math.cos(ra), sa = Math.sin(ra);
+      for (const v of ICOV) {
+        const d = [v[0] * ca - v[2] * sa, v[1], v[0] * sa + v[2] * ca], q = r * (0.95 + 0.12 * R()), p = [lx + d[0] * q, ly + d[1] * q * KY, lz + d[2] * q], m = Math.min(1, Math.acos(d[1]) / 2.45), f = Math.atan2(d[2], d[0]), e = 0.82 * lit(p[1], d[1] * 0.5 + 0.5);
+        add(p, [d[0] + p[0], d[1] / KY + 0.3, d[2] + p[2]], 0.25 + Math.cos(f) * m * 0.234, 0.875 + Math.sin(f) * m * 0.117, [e, e, e]);
+      }
+      for (const j of ICOF) I.push(n0 + j);
+      for (let k = 0, got = 0; k < 40 && got < per; k++) {   // leaf cards on the ball's outer side, leaning out of it
+        const ny = 1 - 1.3 * R(), a = R() * 6.283, s = Math.sqrt(1 - ny * ny), d = [Math.cos(a) * s, ny, Math.sin(a) * s], p = [lx + d[0] * r, ly + d[1] * r * KY, lz + d[2] * r];
+        if (lumps.some((b) => Math.hypot(p[0] - b[0], (p[1] - b[1]) / KY, p[2] - b[2]) < b[3] * 0.86)) continue;
+        let e = [0, 1, 2].map((j) => d[j] + (R() - 0.5) * 1.1); const le = Math.hypot(...e) || 1; e = e.map((w) => w / le);
+        const up = Math.abs(e[1]) > 0.92 ? [Math.cos(a), 0, Math.sin(a)] : [0, 1, 0], dt = up[0] * e[0] + up[1] * e[1] + up[2] * e[2]; let t = [0, 1, 2].map((j) => up[j] - e[j] * dt); const lt = Math.hypot(...t) || 1; t = t.map((w) => w / lt);
+        const w = [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]], h = r * (0.56 + 0.2 * R()), fl = R() < 0.5 ? -1 : 1, g0 = 0.95 + 0.2 * R(), cell = R() < 0.6 ? 4 : 10, m0 = P.length / 3;
+        for (const [i, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          const c = [p[0] + (w[0] * i + t[0] * b) * h, p[1] + (w[1] * i + t[1] * b) * h * KY, p[2] + (w[2] * i + t[2] * b) * h], z = g0 * lit(c[1], d[1] * 0.5 + 0.5) * (b > 0 ? 1.06 : 0.86);
+          add(c, [d[0] + c[0], d[1] / KY + 0.4, d[2] + c[2]], (cell % 4) * 0.25 + (i * fl < 0 ? 0.006 : 0.244), (cell >> 2) * 0.125 + (b > 0 ? 0.379 : 0.4975), [z, z, z]);
+        }
+        I.push(m0, m0 + 1, m0 + 2, m0, m0 + 2, m0 + 3); got++;
+      }
+    }
+    const geo = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k);
+    geo.setAttribute('position', f(P, 3)); geo.setAttribute('normal', f(N, 3)); geo.setAttribute('uv', f(U, 2)); geo.setAttribute('color', f(C, 3)); geo.setIndex(I); geo.computeBoundingSphere(); return geo;
+  }
+  function treeMat(tex, cut) {   // as the leaves', and cut away between the camera and the car as the shared trees (ouCutMat, js/world-ouni.js)
+    const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.34, side: THREE.DoubleSide }); if (cut) API.ouCutMat(m, cut);
+    const c0 = cut ? m.onBeforeCompile : null;
+    m.onBeforeCompile = (h, r) => { if (c0) c0(h, r); h.fragmentShader = h.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront'); };
+    m.customProgramCacheKey = () => 'svDrevo' + (cut ? 1 : 0); return m;
+  }
+  function leafCard(g, p, w, t, n, c, cell) {   // one card of the picture's cell in the leaves' mesh
+    const u0 = (cell % 4) * 0.25 + 0.006, u1 = u0 + 0.238, v0 = 0.379 + (cell >> 2) * 0.125, v1 = v0 + 0.1185, q = (a, b) => [p[0] + w[0] * a + t[0] * b, p[1] + w[1] * a + t[1] * b, p[2] + w[2] * a + t[2] * b], A = q(-1, -1), B = q(1, -1), D = q(1, 1), E = q(-1, 1);
+    g.triN(A, B, D, n, n, n, c, c, c, [u0, v1], [u1, v1], [u1, v0]); g.triN(A, D, E, n, n, n, c, c, c, [u0, v1], [u1, v0], [u0, v0]);
+  }
+
   // the leaves' own meshes, one for each 96 m of the map (null: no picture, the leaves are kites in the shared chunk as before)
   let cells = null; const CELL = 96;
   const leafAt = (x, z) => { if (!cells) return null; const key = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = cells.get(key); if (!g) cells.set(key, g = new API.GB(true)); return g; };
@@ -346,12 +409,22 @@
       k === 5 && wild ? BANDRY : BAN, k === 5 && wild ? BANDRY : BAN2);
   }
   function breadfruit(g, x, y, z, q, r_) {   // a breadfruit tree: a short trunk, a broad dark crown
+    if (cells) { wood.push([x, z, 6.5 + 2 * q, 6 + 2 * q, [0.86, 0.9, 0.8], q]); return; }
     cyl(g, x, y - 0.2, z, 0.22, 3.6, 4, TRUNK, null, 0.17);
     ico(g, x, y + 5.2, z, 3.1 + q, 0.72, BREAD, r_, 0.25);
   }
   // an African tulip tree: a tall trunk, a broad crown, the orange flowers in three clusters on its top
   function tulip(g, x, y, z, q, r_) {
     const h = 7 + 3 * q;
+    const lv = leafAt(x, z);
+    if (lv) {   // the crown as the other trees', its red-orange flowers on the crown's upper side
+      const w = 6 + 2 * q; wood.push([x, z, h, w, [0.94, 1, 0.84], q]);
+      for (let k = 0; k < 10; k++) {
+        const a = k * 2.4 + q * 6, e = 0.2 + 0.32 * ((k * 0.37 + q) % 1), n = [Math.cos(a) * e * 1.5, 0.9, Math.sin(a) * e * 1.5], c = 0.92 + 0.2 * r_(), hw = 0.75 + 0.3 * r_();
+        leafCard(lv, [x + Math.cos(a) * w * e * 0.86, y + h * (0.93 - e * 0.44), z + Math.sin(a) * w * e * 0.86], [-Math.sin(a) * hw, 0, Math.cos(a) * hw], [Math.cos(a) * hw * 0.8, -hw * 0.6, Math.sin(a) * hw * 0.8], n, [c, c, c], 11);
+      }
+      return;
+    }
     cyl(g, x, y - 0.2, z, 0.3, h * 0.6, 5, TRUNK, null, 0.22);
     ico(g, x, y + h * 0.72, z, 3.4 + q, 0.62, sh(TULIP, 0.95 + 0.15 * q), r_, 0.25);
     for (let k = 0; k < 3; k++) {
@@ -360,6 +433,7 @@
     }
   }
   function hibiscus(g, x, y, z, q, r_) {   // a hibiscus bush with a few red flowers
+    if (cells) { brush.push([x, z, 0.8 + 0.35 * q, q, 5]); return; }
     ico(g, x, y + 0.7, z, 1 + 0.3 * q, 0.85, HIBISCUS, r_, 0.3);
     for (let k = 0; k < 2; k++) { const an = k * 3.1 + q * 5; ico(g, x + Math.cos(an) * 0.75, y + 1.2, z + Math.sin(an) * 0.75, 0.16, 1, HFLOWER, r_, 0.1); }
   }
@@ -627,6 +701,12 @@
         clump(x, z, h);
       }
     }
+    if (leaves) {   // the trees: at the shared pass's spots (L.tree, at the end) and the gardens' own
+      const ic = new API.IChunks(crownGeo(CROWN, 7), treeMat(leaves.tex, k.out && k.out.dyn.ouCut), 96), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.tex, alphaTest: 0.34 });
+      for (const [x, z, h, w, c, q] of wood) if (!excluded(x, z)) ic.add(x, caGround(x, z) - 0.15, z, q * 70, w, h, c, true);
+      const n0 = k.root.children.length; st.drevesa = ic.addTo(k.root, true);
+      for (let j = n0; j < k.root.children.length; j++) { k.root.children[j].name = 'svDrevo'; k.root.children[j].customDepthMaterial = dep; }
+    }
     // the road's edge: not in the water, not on another stretch of the road
     if (leaves) { st.rob = st.robM = st.grm = st.taro = 0; const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
       roadEdge(k, leaves.tex, st, (x, z, d) => { if (vrWater(x, z).e > -0.3 || (P.sea !== null && caGround(x, z) < P.sea + 0.35)) return false; if (d === undefined) return true; const n = vrNear(x, z); return n.i < 0 || n.dd > 0.15; });
@@ -635,5 +715,19 @@
     if (cells) { let n = 0; for (const g of cells.values()) { const m = k.addM(g, leaves.mat, true); if (m) { m.name = 'svListje'; m.customDepthMaterial = leaves.depth; n++; } } st.listje = n; cells = null; }
     if (k.out) k.out.savusavu = st;
     if (leaves) k.excluded = () => true;   // (the shared roadside groups that come after draw angular patches and clumps on the ground: here the own edge stands instead)
+  };
+  // The trees near the road are lower than the shared pass draws them (10 to 22 m): in the open canopy-height map (Meta / WRI, 1 m, the mean of each 10 m
+  // cell) nine in ten wooded cells are under 4 m within 15 m of the road, under 7 m to 30 m and under 8 m to 60 m, and only every sixth, then every third has 3 m or more.
+  const wood = [], brush = [], tree0 = L.tree, pre1 = L.pre;
+  L.pre = function (...a) { wood.length = brush.length = 0; return pre1 ? pre1.apply(this, a) : undefined; };
+  L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
+    if (sp > 2 || typeof document === 'undefined') return [sp, hgt, wid, col];
+    const n = vrNear(x, z), dd = n.i < 0 ? 70 : n.dd, q = rpHash(Math.round(x * 16), Math.round(z * 16));
+    if (sp) { if (dd < (c === 2 ? 71 : 45)) brush.push([x, z, 0.34 * wid, q, -1]); return null; }
+    const lim = dd < 12 ? 0.34 : dd < 30 ? 0.5 : 0.56;
+    if (q > lim) { if (dd < 45) brush.push([x, z, 0.9 + 0.9 * r4, (q - lim) / (1 - lim), -1]); return null; }   // (undergrowth where no tree stands)
+    const f = Math.max(0, Math.min(1, dd / 60)); hgt = (4.6 + 3.4 * r4) * (1 + 0.75 * f); wid = hgt * (0.78 + 0.3 * r2);
+    wood.push([x, z, hgt, wid, col, q / lim]); return null;
   };
 })();
