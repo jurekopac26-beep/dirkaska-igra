@@ -39,7 +39,8 @@ Harju dobi zrno in film vode, obrabe pa ne: njegova cesta ima drugo mero tekstur
 
 ## Popravljeno mimogrede
 
-Suhi lesk asfalta (`asphaltLook` v `js/render.js`) je računal z lego kamere, ki je three r128 temu materialu ne nastavi. Nova plast lego kamere vzame iz pogleda, zato lesk zdaj leži proti soncu.
+- Suhi lesk asfalta (`asphaltLook` v `js/render.js`) je računal z lego kamere, ki je three r128 temu materialu ne nastavi. Nova plast lego kamere vzame iz pogleda, zato lesk zdaj leži proti soncu.
+- **Dolge ceste se spet rišejo samo na vidnem odseku.** `js/perf-mesta.js` izpusti odseke zunaj pogleda le, če senčilnik postavi točke enako kot three.js. Obraba je svojo vrstico vstavila pred `project_vertex`, zato so se ceste z obrabo (prej 20 prog iz `PROGE`, z novo plastjo skoraj vse) risale cele. Vrstica je zdaj za `project_vertex`; slika je enaka. Kdor senčilniku ceste kaj doda, naj to stori za `project_vertex`, sicer test pade.
 
 ## Meritve
 
@@ -47,13 +48,15 @@ Suhi lesk asfalta (`asphaltLook` v `js/render.js`) je računal z lego kamere, ki
 
 | Mesto | Klici, oglišča (nizke podrobnosti) | Suho, nizke | Suho, visoke | Dež, visoke |
 |---|---|---|---|---|
-| Izoard 1900 m | 113 → 114, 366 → 376 tisoč | 115,8 → 130,3 ms (+13 %) | 165,9 → 186,8 ms (+13 %) | 161,0 → 176,3 ms (+10 %) |
+| Izoard 1900 m | 113, 366 tisoč | 115,8 → 130,3 ms (+13 %) | 165,9 → 186,8 ms (+13 %) | 161,0 → 176,3 ms (+10 %) |
 | Seul 1500 m | 103, 627 → 629 tisoč | 138,3 → 154,5 ms (+12 %) | 178,5 → 196,6 ms (+10 %) | brez izmenične meritve |
 | Zandvoort 1700 m | 86, 197 tisoč | 99,3 → 109,9 ms (+11 %) | 126,7 → 143,0 ms (+13 %) | 125,9 → 134,6 ms (+7 %) |
 | Katu-Jaryk 400 m | 152, 700 tisoč | 187,8 → 210,5 ms (+12 %) | 239,2 → 262,7 ms (+10 %) | brez izmenične meritve |
 | Rio do Rastro 800 m | 149, 598 tisoč | 139,9 → 143,0 ms (+2 %) | 204,5 → 211,8 ms (+4 %) | brez izmenične meritve |
 
 Pri visokih podrobnostih so klici in oglišča enaki kot prej. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
+
+Proračun za telefon (`tests/browser/perf.test.mjs`: nizke podrobnosti, sence, šest mest na krog) drži na vseh 28 izmerjenih progah, prej in potem. V povprečju je največ en klic in 3 tisoč oglišč več; na `caracoles`, `balea` in `rbring` je oglišč 12 do 14 tisoč manj, ker je spet narisan samo vidni odsek. Najvišji vrednosti sta enaki kot prej: 271 klicev (`kanaba`) in 885 tisoč oglišč (`portomoniz`).
 
 ## Kaj je ocena
 
