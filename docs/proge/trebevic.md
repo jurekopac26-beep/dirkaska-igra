@@ -204,3 +204,42 @@ VISOKA, 1280×720, kamera za avtom (prej: `9a2156c61`):
 Drevesa, tla trka, potek in meja vožnje so enaki kot prej (primerjava polj proge in vseh primerkov). Živali: 90 → 88 (vsaj 78, O-22-6): en par srn (pri 3339 m) je pri razporejanju nadomestil piknik (pri 3335 m). Telefon: 139 klicev (meja 158), 364 tisoč oglišč (meja 436).
 
 Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, tretji krog (25. 12., K411)
+
+Samo `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje, gozd in sredinska črta so enaki.
+
+| Razlika od resničnega kraja | Popravek | Vir (OpenStreetMap, prebrano 25. 12. 2026) | Približek |
+|---|---|---|---|
+| Pešpoti ob cesti ni bilo | 1,7 km poti do 60 m od ceste, samo za ograjo: shojena zemlja, makadam, star asfalt ali beton | `highway=path`, `footway` z njihovim `surface` (id-ji v `POTI`) | Širina (vir jo ima samo za w1424470514: 1,25 m); shojena zemlja, kjer `surface` manjka |
+| Stopnic ni bilo | Stopnice na legah z zemljevida, npr. pri startu bob steze (~2510–2550 m) | `highway=steps`: w759882890, w956161869, w1380339839; betonske w1558924832, w1558924833, w1558924835 | Število in videz stopnic |
+| Mostiča čez bob stezo (~1478 m desno) ni bilo | Betonska plošča s stopnicama na obeh straneh in ograjo | w482303004 (`bridge=yes`, `width=3`), w1443462198, w1443462197 (`steps`, `width=3`) | Višina 1,75 m, ograja, število stopnic |
+| Drugo melišče (~1935 m desno, 62 m od ceste) ni bilo narisano | Kamnita tla in kamenje | w750679228 `natural=scree` | Velikost kamnov |
+| Čez makadam parkirišča pri 2800 m je šel trak trave | Podlaga sledi pregibu terena | w33883735 `amenity=parking` | |
+
+**Ostane**: poti w1443462187 in w1443462186 (sta na bob stezi); w1105903015 in w1105903016 (vodita po koritu in čez že narisano brv); poti se končajo ob ograji, ker cestni pas ostane, kot je; zid w611264722 (~106 m od ceste) in melišče w750888612 sta predaleč; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
+
+Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Predmeti ob cesti imajo ~24 tisoč oglišč več (meja v testu 50 → 80 tisoč).
+
+VISOKA, kamera za avtom, isti prizor brez poti → s potmi:
+
+| m | klici | tisoč oglišč |
+|---|---|---|
+| 0 | 230 → 230 | 1059 → 1059 |
+| 400 | 188 → 188 | 942 → 943 |
+| 1000 | 168 → 168 | 951 → 949 |
+| 1350 | 246 → 247 | 1521 → 1525 |
+| 1500 | 182 → 183 | 1388 → 1402 |
+| 1600 | 202 → 202 | 1536 → 1542 |
+| 1800 | 153 → 153 | 1093 → 1097 |
+| 2000 | 192 → 192 | 1522 → 1531 |
+| 2130 | 163 → 163 | 1184 → 1193 |
+| 2320 | 203 → 204 | 1659 → 1671 |
+| 2540 | 193 → 195 | 1421 → 1433 |
+| 2800 | 208 → 209 | 1435 → 1439 |
+| 3200 | 229 → 230 | 1671 → 1674 |
+| 3600 | 224 → 228 | 1691 → 1696 |
+| 3700 | 212 → 214 | 1445 → 1450 |
+| 4100 | 199 → 203 | 1589 → 1598 |
+
+Nad 900 tisoč oglišč je VISOKA že od prej. Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
