@@ -2769,6 +2769,19 @@ Primerjava: isti vlačilec brez polpriklopnika dobi pri 90° in 120 km/h 10 %, s
 
 Meritev, ki je kazala neohranjeno gibalno količino pri vozilih s polpriklopnikom (razmerje 0,67–1,47 v `mase-razlicice.js --only prikolice`), ni napaka trka: brez oprijema gum vlačilca je razmerje v vseh 19 prizorih natanko 1,00, orodje v istem koraku šteje še zunanjo silo gum.
 
+### 7. Svetilka ob ograji ostane znotraj (`propLow`, `propStep` v `js/core.js`)
+
+Ograja je reč ob cesti zadržala samo, če je bila njena sredina nižja od 3,2 m. Stoječa svetilka ima sredino 4,0 ali 4,5 m visoko, zato je zbita šla skozi ograjo in bila, ko je padla, v enem koraku prestavljena nazaj na progo. Zdaj šteje njena najnižja točka.
+
+| svetilka tik ob ograji | hitrost avta | najdlje čez črto ograje | največji premik v enem koraku |
+|---|---|---|---|
+| velika, 110 kg | 200 km/h | 5,38 → 0,00 m | 5,37 → 0,00 m |
+| velika, 110 kg | 120 km/h | enako (znotraj) | enako |
+| mala, 5 kg | 200 km/h | 1,00 → 0,00 m | enako (0,00 m) |
+| mala, 5 kg | 120 km/h | 0,36 → 0,00 m | 0,35 → 0,00 m |
+
+Stožci, gume, bale, sodi, pokrov motorja in odbijač (`predmeti.js --cv 6 --del ograja`) so povsem enaki kot prej.
+
 ### Ostane in testi
 
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.

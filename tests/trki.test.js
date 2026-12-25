@@ -490,6 +490,17 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     ok('Realistična, a light thing is knocked away, not pushed along at the bumper (M4): a cone, a tyre and a bale, dead ahead and 0.6 m off the car\'s line to either side, at 60, 120 and 200 km/h, touch the car in one step; dead ahead they leave faster than the car, 1 to 1.4 times its speed (the goals with sources: 1 to 1.8), and none rises over 2.3 m',
       li.length === 9 && all.every(q => q.n === 1 && q.rise < 2.3) && li.every(x => x.r.vo >= 1 && x.r.vo < 1.4),
       `steps ${lo(all.map(q => q.n))}; the speed dead ahead ${lo(li.map(x => x.r.vo))} of the car's; the rise ${lo(all.map(q => q.rise))} m`);
+    // M4: the barrier held a thing while its middle was under the fence's top (3.2 m); a lamp post's middle stands 4 m up: it went 5.4 m through the fence and was set back in one step once it lay lower (propStep)
+    const pole = (tx, kind, side, kmh) => test(tx, () => {
+      const r = mkRace(), P = r.player, h = side * 20 * Math.PI / 180, z0 = side * 1.3, q = {}; placeCar(P, OV.px[I0], z0, h, kmh / 3.6);
+      const ahead = P.circles[P.circles.length - 1] + P.rad + 0.8; r.setProps([{ kind, x: P.x + Math.cos(h) * ahead, z: z0 + Math.sin(h) * ahead, yaw: 0, col: 0, i: I0 }], null);
+      const b = r.props[0]; let over = -Infinity, jump = 0, hit = 0;
+      for (let k = 1; k <= 480; k++) { const x = b.x, z = b.z, v = Math.hypot(b.vx, b.vz); stepR(r, k); if (P.hitDebris > 0) hit++; OV.query(b.x, b.z, I0, q);
+        over = Math.max(over, Math.abs(q.d) - (q.d > 0 ? q.br : q.bl) + b.K.rh); if (hit && !(P.hitDebris > 0)) jump = Math.max(jump, Math.hypot(b.x - x, b.z - z) - Math.max(v, Math.hypot(b.vx, b.vz)) * DT); }
+      return { over, jump, hit }; });
+    const po = ['lamp', 'mlamp'].flatMap(k => [1, -1].flatMap(s => [120, 200].map(v => pole(REAL, k, s, v)))), wo = (w) => Math.max(...po.map(p => p[w]));
+    ok('Realistična, a lamp post knocked at the barrier stays inside it (M4): a heavy and a light one, 1.9 m from the barrier, the car 20 deg toward it at 120 and 200 km/h, to the left and to the right, never stand over 2 cm beyond its line and are never set back by over 5 cm in a step',
+      po.length === 8 && po.every(p => p.hit > 0 && p.over < 0.02 && p.jump < 0.05), `beyond the line at most ${f(wo('over'), 3)} m, set back at most ${f(wo('jump'), 3)} m a step`);
   }
 
   // a loose part (Race.spawnDebris: shed by a car 12 m ahead at the same speed) in the car's way; beside it the same run without the part (the
