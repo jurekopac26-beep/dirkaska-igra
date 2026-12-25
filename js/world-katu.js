@@ -243,8 +243,9 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', [
         '{ float nr = 1.0 - smoothstep(50.0, 120.0, vGd), a = gNoise(vec2(vUv.x * 5.6, vUv.y * 0.85)), a2 = gNoise(vec2(vUv.x * 19.0 + 3.0, vUv.y * 1.3)), d0 = gNoise(vec2(vUv.x * 2.4 + 9.0, vUv.y * 0.4 + 3.0)), b = gNoise(vGw * 1.1 + 7.3), c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr), L = max(vColor.g, 0.01);',
-        '  float e = clamp((vColor.g - vColor.b) / L * 8.0 - 0.2, 0.0, 1.0), t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); e = smoothstep(0.35, 0.8, e + (b * 0.6 + c * 0.4 - 0.5) * smoothstep(0.0, 0.25, e));',   // (how much of it is verge)
-        '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = vec3(1.16, 1.12, 0.96) * L * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26));',   // (a: streaks along the road, as the wheels and the water leave them)
+        '  float q = (vColor.g - vColor.b) / L * 8.0 - 0.2, e = clamp(q, 0.0, 1.0), t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)), sh = smoothstep(0.05, 0.5, e), vk = smoothstep(0.3, 1.0, e) * 0.6; a = mix(a, 0.5, sh); a2 = mix(a2, 0.5, sh); d0 = mix(d0, 0.5, sh);',   // (no streaks on the shoulder: its picture lies another way round)
+        '  e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q)));',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
+        '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = mix(vec3(1.16, 1.12, 0.96) * L, vColor.rgb, vk) * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26));',   // (a: streaks along the road, as the wheels and the water leave them)
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
         '  diffuseColor.rgb *= mix(gv, ve, e); }'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktRoad';
@@ -845,14 +846,16 @@
       // edge, the shoulder and the ditch, in the units of the gravel's picture: VT brings the ground's there); a side road's mouth stays gravel
       const VT = [1.547, 1.611, 1.744], toR = (c) => [c[0] * VT[0], c[1] * VT[1], c[2] * VT[2]];
       const edge = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], e = at(w), n = sstep(0.28, 0.72, P.n6(e[0], e[1]) * 0.6 + P.n4(e[0] + 31, e[1]) * 0.4), m = SB.mouthV[si][i] ? 0.15 : 1;
-        const R = road(i, side * w), V0 = toR(vc[si][i][0]), V1 = toR(vc[si][i][1]); a.push([mix3(R, V0, (0.15 + 0.4 * n) * m), mix3(R, V0, (0.5 + 0.45 * n) * m), mix3(R, V1, m)]); } return a; });
-      const shade = (i, o) => { const c = road(i, o), ao = Math.abs(o); return ao < w - 0.6 ? c : mix3(c, edge[o > 0 ? 1 : 0][i][0], ao > w - 0.1 ? 1 : 0.35); };
+        const R = road(i, side * w), V0 = toR(vc[si][i][0]), V1 = toR(vc[si][i][1]), V = V0.map(c => c * R[1] / V0[1]);   // (V: the verge's hue as light as the gravel, so that no change of light runs along the road's edge)
+        a.push([mix3(R, V, (0.15 + 0.4 * n) * m), mix3(R, mix3(V, V0, 0.5), (0.5 + 0.45 * n) * m), mix3(R, V1, m)]); } return a; });
+      const shade = (i, o) => { const c = road(i, o), ao = Math.abs(o); return ao < w - 0.6 ? c : mix3(c, edge[o > 0 ? 1 : 0][i][0], ao > w - 0.1 ? 1 : 0.6); };
       // the verge's normals, smooth across it: [side][i][k] at the road's edge and the 5 points of the cross-section, each from the two faces it joins (the last one also from the strip beyond)
       const vn = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const m = Math.max(0, i - 1), n = Math.min(N - 1, i + 1), t = [T.px[n] - T.px[m], T.hy[n] - T.hy[m], T.pz[n] - T.pz[m]], tl = Math.hypot(t[0], t[1], t[2]);
         const A = [[w, 0.01]].concat(vp[si][i]), X = sX[si][i], face = (o, h) => { const x = T.nx[i] * side * o, z = T.nz[i] * side * o, v = [(t[1] * z - t[2] * h) / tl, (t[2] * x - t[0] * z) / tl, (t[0] * h - t[1] * x) / tl]; return v[1] < 0 ? v.map(c => -c) : v; };
         const sg = [face(1, 0)]; for (let k = 0; k < 5; k++) sg.push(face(A[k + 1][0] - A[k][0], A[k + 1][1] - A[k][1]));
         a.push(A.map((_, k) => { let v = k === 0 ? sg[0] : [0, 1, 2].map(c => sg[k][c] + (k < 5 ? sg[k + 1][c] : X ? X[0][4 + c] * 0.8 : 0)), l = Math.hypot(v[0], v[1], v[2]); if (l < 1e-4) { v = sg[0]; l = Math.hypot(v[0], v[1], v[2]); }
-          v = v.map(c => c / l); if (T.k[i] * side > 1 / 20) { v = [v[0] * 0.2, v[1] * 0.2 + 0.8, v[2] * 0.2]; l = Math.hypot(v[0], v[1], v[2]); v = v.map(c => c / l); }   // (the inside of a hairpin: thin, twisted slivers round the bend's centre, lit as one slope)
+          v = v.map(c => c / l); if (k > 1 && k < 5) { v = [v[0] * 0.55, v[1] * 0.55 + 0.45, v[2] * 0.55]; l = Math.hypot(v[0], v[1], v[2]); v = v.map(c => c / l); }   // (the ditch: grown in, no dark line along the road)
+          if (T.k[i] * side > 1 / 20) { v = [v[0] * 0.2, v[1] * 0.2 + 0.8, v[2] * 0.2]; l = Math.hypot(v[0], v[1], v[2]); v = v.map(c => c / l); }   // (the inside of a hairpin: thin, twisted slivers round the bend's centre, lit as one slope)
           return v; })); } return a; });
       // the inside of a hairpin: the wall under the upper leg ends where the lower one's begins, and the verge winds round the bend's centre between the
       // two: the slope of the same ground from the wall's last section (E) to the verge's edge (B), a fan with no gap, seen from both sides
