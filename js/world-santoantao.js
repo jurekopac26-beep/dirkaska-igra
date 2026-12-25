@@ -53,37 +53,123 @@
     if (!RK) return 0; const gx = (x - RK.x0) / RKC, gz = (z - RK.z0) / RKC, i = Math.floor(gx), j = Math.floor(gz); if (i < 0 || j < 0 || i >= RK.nx - 1 || j >= RK.nz - 1) return 0;
     const u = gx - i, v = gz - j, k = j * RK.nx + i, a = RK.a; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + RK.nx] * (1 - u) + a[k + RK.nx + 1] * u) * v;
   }
-  function saCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the grass of the slopes (lc 0) olive green with patches of straw and of the
+  function saCol(x, z, h, ny, dd, nx, nz) {   // ground colour (times the grey grit map): the grass of the slopes (lc 0) olive green with patches of straw and of the
     // red-brown soil, the shrubs (lc 2) and the trees (lc 1) darker, the terraced fields (lc 6) fresh green in bands along the contours with their
     // walls between, the yards (lc 3) grey, the bare ground (lc 4) dark; on the steep faces the basalt's dark grey and the tuff's reddish bands, the
     // grass hanging on in the ledges; the footpaths and the verge trodden
     const P = API.VR, A = h + P.D.base, f = P.n4(x, z), q = P.c2(x, z), m = P.c1(x, z), s5 = P.c5(x * 1.3, z * 1.3);
-    let R = 0.43, G = 0.48, B = 0.25;
-    const dry = sstep(0.5, 0.82, m) * 0.55; R = lerp(R, 0.62, dry); G = lerp(G, 0.57, dry); B = lerp(B, 0.34, dry);   // (straw)
-    const soil = sstep(0.64, 0.86, q) * 0.42; R = lerp(R, 0.52, soil); G = lerp(G, 0.37, soil); B = lerp(B, 0.27, soil);   // (the red-brown soil)
-    const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.3, sh); G = lerp(G, 0.38, sh); B = lerp(B, 0.2, sh);
-    const tr = vrLCf(x, z, 1) * 0.75; R = lerp(R, 0.24, tr); G = lerp(G, 0.32, tr); B = lerp(B, 0.16, tr);
+    let R = 0.465, G = 0.462, B = 0.305;
+    const fc = clamp((nx || 0) * 0.8 + (nz || 0) * 0.5, -0.4, 0.4) * 2.5;   // (-1 west and north .. 1 east and south: the satellite's slopes, greener and browner)
+    R += fc * 0.022; G -= fc * 0.014;
+    const dry = sstep(0.45, 0.8, m) * 0.6; R = lerp(R, 0.6, dry); G = lerp(G, 0.555, dry); B = lerp(B, 0.375, dry);   // (straw)
+    const soil = sstep(0.62, 0.86, q) * 0.4; R = lerp(R, 0.5, soil); G = lerp(G, 0.415, soil); B = lerp(B, 0.32, soil);   // (the brown soil)
+    const sh = vrLCf(x, z, 2) * 0.55; R = lerp(R, 0.37, sh); G = lerp(G, 0.385, sh); B = lerp(B, 0.25, sh);
+    const tr = vrLCf(x, z, 1) * 0.65; R = lerp(R, 0.29, tr); G = lerp(G, 0.32, tr); B = lerp(B, 0.205, tr);
     const fd = vrLCf(x, z, 6) * 0.85;
     if (fd > 0) { const band = 0.5 + 0.5 * Math.sin(A / 2.4 + P.c3(x, z) * 3), wall = sstep(0.8, 0.95, band) * 0.8;
-      const fr = lerp(0.38, 0.56, s5), fg = lerp(0.53, 0.52, s5), fb = lerp(0.2, 0.29, s5);   // (green crops and the stubble)
-      R = lerp(R, lerp(fr, 0.44, wall), fd); G = lerp(G, lerp(fg, 0.4, wall), fd); B = lerp(B, lerp(fb, 0.31, wall), fd); }
+      const fr = lerp(0.4, 0.56, s5), fg = lerp(0.5, 0.52, s5), fb = lerp(0.24, 0.33, s5);   // (green crops and the stubble)
+      R = lerp(R, lerp(fr, 0.44, wall), fd); G = lerp(G, lerp(fg, 0.41, wall), fd); B = lerp(B, lerp(fb, 0.34, wall), fd); }
     const bu = vrLCf(x, z, 3) * 0.6; R = lerp(R, 0.6, bu); G = lerp(G, 0.57, bu); B = lerp(B, 0.52, bu);
-    const ba = vrLCf(x, z, 4) * 0.8; R = lerp(R, 0.37, ba); G = lerp(G, 0.34, ba); B = lerp(B, 0.31, ba);
-    R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.05;
-    const st = Math.max(sstep(0.7, 0.42, ny), rockF(x, z) * lerp(0.3, 0.92, sstep(0.36, 0.6, s5 * 0.65 + f * 0.35 + (1 - ny) * 0.5))) * (1 - 0.6 * fd);   // (the steep faces; the map's bare rock on
-    // gentler ground too, in patches with the grass between)
-    if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 5.5 + P.c2(x * 0.4, z * 0.4) * 6), tuff = sstep(0.6, 0.9, band) * sstep(0.4, 0.7, P.c3(x, z)), k = 0.88 + 0.14 * band;
-      const ledge = sstep(0.5, 0.75, s5) * 0.4 * sstep(0.3, 0.5, ny);
-      const rr = lerp(lerp(0.34, 0.53, tuff) * k, R, ledge), rg = lerp(lerp(0.33, 0.37, tuff) * k, G, ledge), rb = lerp(lerp(0.31, 0.28, tuff) * k, B, ledge);
-      R = lerp(R, rr, st); G = lerp(G, rg, st); B = lerp(B, rb, st); }
+    const ba = vrLCf(x, z, 4) * 0.8; R = lerp(R, 0.44, ba); G = lerp(G, 0.4, ba); B = lerp(B, 0.345, ba);
+    R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.055;
+    const st = Math.max(sstep(0.7, 0.42, ny), rockF(x, z) * 0.7) * (1 - 0.6 * fd) * 0.35;   // (steep faces and the map's bare rock: poorer soil; the rock itself is saGround's)
+    R = lerp(R, 0.42, st); G = lerp(G, 0.38, st); B = lerp(B, 0.3, st);
     const pd = pathD(x, z); if (pd < 1.3) { const t = sstep(1.3, 0.4, pd) * 0.7; R = lerp(R, 0.52, t); G = lerp(G, 0.44, t); B = lerp(B, 0.33, t); }
     if (dd < 1.8) { const t = sstep(1.8, 0.2, dd) * 0.45; R = lerp(R, 0.5, t); G = lerp(G, 0.45, t); B = lerp(B, 0.31, t); }
     SCOL[0] = R; SCOL[1] = G; SCOL[2] = B; return SCOL;
   }
+  /* ---- the ground and the rock up close (25. 12. 2026, »kot v resnici«): the island's rock is chiefly basaltic lava flows with scoria between them, on
+     this ridge patchily overgrown even where it is steepest (the sources: issue #2308). Three pictures of our own, made once in the
+     browser and kept: the jointed basalt (r: the blocks lit from above, mean 0.5; g: where plants hold; b: slow noise), the dry grass on brown soil
+     (colour ratios round 0.5) and the shrubs seen from afar (r: tone, g: cover, b: a second cover) ---- */
+  let saTx = null;
+  function saGroundTex() {
+    if (saTx) return saTx;
+    const tex = (S, f) => { const c = document.createElement('canvas'); c.width = c.height = S; f(c.getContext('2d'), S); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+    const noise = (S, n, sd) => { const r = rng(sd), g = new Float32Array(n * n); for (let k = 0; k < g.length; k++) g[k] = r();   // (a tileable value noise, n cells across S pixels)
+      const o = new Float32Array(S * S); for (let y = 0; y < S; y++) { const fy = y * n / S, j = Math.floor(fy), v = sstep(0, 1, fy - j), a = j * n, b = ((j + 1) % n) * n;
+        for (let x = 0; x < S; x++) { const fx = x * n / S, i = Math.floor(fx), u = sstep(0, 1, fx - i), i1 = (i + 1) % n; o[y * S + x] = lerp(lerp(g[a + i], g[a + i1], u), lerp(g[b + i], g[b + i1], u), v); } } return o; };
+    const rockT = tex(512, (x, S) => {   // 8 x 8 m
+      const H = new Float32Array(S * S), Q = new Float32Array(S * S).fill(1), wob = noise(S, 24, 5204), wob2 = noise(S, 24, 5205);
+      const blocks = (nx, ny, sd, amp, gap, tone) => { const r = rng(sd), cx = S / nx, cy = S / ny, px = [], py = [], h = [], q = [];
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { px.push((i + 0.12 + r() * 0.76) * cx); py.push((j + 0.12 + r() * 0.76) * cy); h.push(r()); q.push(1 - tone / 2 + r() * tone); }
+        for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) { const k0 = y * S + xx, X = xx + (wob[k0] - 0.5) * cx * 0.5, Y = y + (wob2[k0] - 0.5) * cy * 0.5, ci = Math.floor(X / cx), cj = Math.floor(Y / cy); let f1 = 9, f2 = 9, kk = 0;
+          for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const ia = ci + a, jb = cj + b, k = ((jb + ny) % ny) * nx + (ia + nx) % nx;
+            const dx = (X - px[k] - Math.floor(ia / nx) * S) / cx, dy = (Y - py[k] - Math.floor(jb / ny) * S) / cy, e = Math.max(Math.abs(dx) + Math.abs(dy) * 0.35, Math.abs(dy) + Math.abs(dx) * 0.35);   // (a boxy distance: blocks, not cells)
+            if (e < f1) { f2 = f1; f1 = e; kk = k; } else if (e < f2) f2 = e; }
+          const t = sstep(0, gap, f2 - f1); H[k0] += amp * t * (0.45 + 0.55 * h[kk]); Q[k0] *= lerp(0.62, q[kk], sstep(0, gap * 0.7, f2 - f1)); } };
+      blocks(8, 6, 5201, 1, 0.16, 0.34); blocks(25, 21, 5202, 0.42, 0.2, 0.3);
+      const fine = noise(S, 128, 5203), low = noise(S, 5, 5206), low2 = noise(S, 11, 5207), mid = noise(S, 34, 5208), R = new Float32Array(S * S); let m = 0;
+      for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) { const k = y * S + xx, up = ((y + S - 2) % S) * S + xx, dn = ((y + 2) % S) * S + xx, lf = y * S + (xx + S - 2) % S, rt = y * S + (xx + 2) % S;
+        R[k] = clamp(Q[k] * (1 + clamp((H[dn] - H[up]) * 0.55 + (H[rt] - H[lf]) * 0.22, -0.5, 0.55)) * (0.86 + 0.28 * fine[k]), 0.1, 2); m += R[k]; }
+      m /= R.length; const im = x.createImageData(S, S), d = im.data;
+      for (let k = 0; k < R.length; k++) { d[k * 4] = clamp(R[k] / m * 127, 0, 255); d[k * 4 + 1] = 255 * clamp(low2[k] * 0.55 + mid[k] * 0.45, 0, 1); d[k * 4 + 2] = 255 * clamp(low[k] * 0.7 + low2[k] * 0.3, 0, 1); d[k * 4 + 3] = 255; }
+      x.putImageData(im, 0, 0); });
+    const turfT = tex(512, (x, S) => {   // 6 x 6 m
+      const r = rng(5211), n1 = noise(S, 16, 5212), n2 = noise(S, 96, 5213), im = x.createImageData(S, S), d = im.data;
+      for (let k = 0; k < S * S; k++) { const a = 0.72 + 0.34 * n1[k] + 0.5 * (n2[k] - 0.5); d[k * 4] = 138 * a; d[k * 4 + 1] = 116 * a; d[k * 4 + 2] = 84 * a; d[k * 4 + 3] = 255; }
+      x.putImageData(im, 0, 0);
+      const wrap = (v, R) => (v < R ? [0, S] : v > S - R ? [0, -S] : [0]);   // (near an edge also on the opposite one, so the tiles join)
+      const at = (X, Y, R, f) => { for (const a of wrap(X, R)) for (const b of wrap(Y, R)) { x.save(); x.translate(X + a, Y + b); f(); x.restore(); } };
+      for (let k = 0; k < 420; k++) { const X = r() * S, Y = r() * S, q = 1 + r() * r() * 4.5, g = 78 + r() * 74; at(X, Y, 8, () => { x.fillStyle = 'rgba(30,24,18,0.5)'; x.beginPath(); x.ellipse(0.8, 1.2, q * 1.1, q * 0.85, 0, 0, TAU); x.fill(); x.fillStyle = `rgb(${g},${g * 0.93},${g * 0.84})`; x.beginPath(); x.ellipse(0, 0, q, q * 0.75, k, 0, TAU); x.fill(); }); }   // (gravel)
+      const pal = [[196, 178, 118], [178, 160, 100], [150, 146, 88], [126, 132, 76], [164, 138, 88], [108, 118, 66]];
+      for (let k = 0; k < 520; k++) { const X = r() * S, Y = r() * S, R = 9 + r() * 17, nb = 12 + Math.floor(r() * 14), c = pal[Math.floor(r() * r() * pal.length)], sd = 5300 + k;
+        at(X, Y, 28, () => { const q = rng(sd); const gr = x.createRadialGradient(0, 0, 0, 0, 0, R * 0.8); gr.addColorStop(0, 'rgba(46,40,24,0.62)'); gr.addColorStop(1, 'rgba(46,40,24,0)'); x.fillStyle = gr; x.fillRect(-R, -R, 2 * R, 2 * R);
+          for (let b = 0; b < nb; b++) { const a = q() * TAU, l = R * (0.45 + q() * 0.6), w = 0.7 + q() * 0.5; x.strokeStyle = `rgb(${c.map(v => Math.round(v * w))})`; x.lineWidth = 1 + q() * 1.1; const bx = Math.cos(a), by = Math.sin(a), o = (q() - 0.5) * 0.9;
+            x.beginPath(); x.moveTo(bx * R * 0.08, by * R * 0.08); x.quadraticCurveTo(bx * l * 0.6, by * l * 0.6, (bx - by * o) * l, (by + bx * o) * l); x.stroke(); } }); }
+      const jm = x.getImageData(0, 0, S, S), e = jm.data, m = [0, 0, 0]; for (let k = 0; k < e.length; k += 4) for (let a = 0; a < 3; a++) m[a] += e[k + a]; for (let a = 0; a < 3; a++) m[a] /= S * S;
+      for (let k = 0; k < e.length; k += 4) for (let a = 0; a < 3; a++) e[k + a] = clamp(e[k + a] / m[a] * 127, 0, 255);
+      x.putImageData(jm, 0, 0); });
+    const clumpT = tex(512, (x, S) => {   // 28 x 28 m
+      const r = rng(5221), tone = new Float32Array(S * S).fill(0.5), cov = new Float32Array(S * S), cov2 = new Float32Array(S * S), n3 = noise(S, 128, 5222), ed = noise(S, 80, 5223);
+      const put = (C, n, r0, r1) => { for (let k = 0; k < n; k++) { const X = r() * S, Y = r() * S, R = r0 + r() * r() * (r1 - r0), t = 0.8 + r() * 0.4, B = Math.ceil(R * 1.5);
+        for (let b = -B; b <= B; b++) for (let a = -B; a <= B; a++) { const kx = (Math.floor(X) + a + 2 * S) % S, ky = (Math.floor(Y) + b + 2 * S) % S, q = ky * S + kx, l = Math.hypot(a, b) / R + (ed[q] - 0.5) * 0.7;
+          if (l < 1) { const v = Math.min(1, (1 - l) * 4); if (v > C[q]) { C[q] = v; if (C === cov) tone[q] = clamp((0.5 - (a + b) / R * 0.17 + (n3[q] - 0.5) * 0.45) * t, 0.12, 0.95); } }
+          else if (C === cov && Math.hypot(a - R * 0.35, b - R * 0.35) < R * 1.02 && cov[q] < 0.05) tone[q] = Math.min(tone[q], 0.3); } } };   // (its shadow on the ground, down and to the right)
+      put(cov, 330, 5, 19); put(cov2, 60, 14, 46);
+      const im = x.createImageData(S, S), d = im.data; for (let k = 0; k < S * S; k++) { d[k * 4] = 255 * tone[k]; d[k * 4 + 1] = 255 * cov[k]; d[k * 4 + 2] = 255 * cov2[k]; d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
+    return (saTx = { rock: rockT, turf: turfT, clump: clumpT });
+  }
+  const SA_GLSL = `
+uniform sampler2D saRockT, saTurfT, saClumpT;
+float saH1( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
+vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // base: the vertex colour; p: world x, z (m); st: 0 gentle .. 1 a rock face
+  vec3 t1 = texture2D( saTurfT, p / 6.0 ).rgb * 2.0, t2 = texture2D( saTurfT, vec2( p.y, -p.x ) / 17.3 ).rgb * 2.0;
+  vec3 g = base * mix( vec3( 1.0 ), t1, 0.85 ) * mix( vec3( 1.0 ), t2, 0.55 );
+  vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; float low = nz.b, away = smoothstep( 14.0, 34.0, dist );
+  vec3 cl = texture2D( saClumpT, p / 28.0 ).rgb; float green = smoothstep( -0.03, 0.03, base.g - base.r );
+  float sh = smoothstep( 0.35, 0.65, cl.g * ( 0.3 + 0.55 * low + 0.45 * green ) ) * away;   // (shrubs painted only from ~20 m on: nearer stand the real ones)
+  g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away );
+  g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ) * mix( vec3( 1.0 ), t1, 0.35 ), sh * 0.85 );
+  float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
+  float want = st * 1.3 + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6;   // (a flow's face stands out in its upper part, the scree and the plants below it: rock where f > edge)
+  float rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
+  if ( rk > 0.003 ) {
+    float ax = smoothstep( 0.42, 0.58, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) ), o = h * 7.0, up = smoothstep( 0.76, 0.84, n.y );
+    vec2 u1 = mix( vec2( p.x, y ), p, step( 0.5, up ) ), u2 = mix( vec2( p.y, y ), p.yx, step( 0.5, up ) );   // (upright faces from the side, flat rock from above)
+    vec3 q = mix( texture2D( saRockT, u1 / 8.0 + vec2( o, 0.0 ) ).rgb, texture2D( saRockT, u2 / 8.0 + vec2( o, 0.0 ) ).rgb, ax );
+    float big = mix( texture2D( saRockT, u1 / 29.0 + vec2( 0.0, o ) ).r, texture2D( saRockT, u2 / 29.0 + vec2( 0.0, o ) ).r, ax );
+    vec3 c = mix( vec3( 0.34, 0.318, 0.29 ), vec3( 0.47, 0.43, 0.375 ), h ) * ( 0.78 + 0.44 * q.b );
+    c = mix( c, vec3( 0.47, 0.35, 0.28 ), step( 0.74, saH1( id + 41.0 ) ) * smoothstep( 0.74, 0.82, f ) * 0.7 );   // (scoria on top of some flows)
+    c *= q.r * 2.0 * mix( 1.0, big * 2.0, 0.6 ) * mix( 1.0, 0.55 + 0.45 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ), 1.0 - up );   // (darker at its foot)
+    float pl = smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 );   // (plants in the joints and on the ledges)
+    g = mix( g, mix( c, g * 0.9, pl ), rk );
+  }
+  return g;
+}
+`;
+  function saGround(m) {   // the terrain's shared material (js/world-pikes.js pkGroundMat) with this track's look over its vertex colours
+    const tx = saGroundTex(), base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+    m.onBeforeCompile = (sh, r) => { base(sh, r); const mean = +(/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [0, 0.8])[1];
+      sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_GLSL)
+        .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`); };
+    m.customProgramCacheKey = () => key + 'saGround'; return m;
+  }
   function saGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by saCol)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
     for (const [a, b, w] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const ii = i + a, jj = j + b, h = caGH(ii, jj);
-      const nx = -(caGH(ii + 1, jj) - caGH(ii - 1, jj)) / (2 * VRC), nz = -(caGH(ii, jj + 1) - caGH(ii, jj - 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz), c = saCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, 1 / l, G.dd[jj * G.nx + ii]);
+      const nx = -(caGH(ii + 1, jj) - caGH(ii - 1, jj)) / (2 * VRC), nz = -(caGH(ii, jj + 1) - caGH(ii, jj - 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz), c = saCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, 1 / l, G.dd[jj * G.nx + ii], nx / l, nz / l);
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
   }
@@ -94,7 +180,7 @@
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
       let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
-      const c = saCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
+      const c = saCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)], nx, nz); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = Math.max(sstep(0.78, 0.5, ny), rockF(x, z) * 0.5);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
@@ -379,7 +465,7 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0;
-    const tMat = pkGroundMat();
+    const tMat = saGround(pkGroundMat());
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
