@@ -1364,6 +1364,22 @@ const Core = (function () {
       const OG = typeof OGRAJE_DATA !== 'undefined' && OGRAJE_DATA.proge, og = OG && Object.prototype.hasOwnProperty.call(OG, this.def.id) ? OG[this.def.id] : null;
       if (og && og.n === N && Array.isArray(og.o)) { const l = this.ogl = new Int8Array(N).fill(1), r = this.ogr = new Int8Array(N).fill(1);
         for (const o of og.o) (o[2] > 0 ? r : l).fill(o[3], Math.max(0, o[0]), Math.min(N, o[1] + 1)); }
+      this.ovr = null; this.ovire('2');
+    }
+
+    // The solid round things beside the road that the world draws and no barrier line knows (js/data/ovire.js, made by tools/trki/ovire.js): the
+    // trunks of trees, lamp posts, the legs of an arch. Only within a car's reach, none on the asphalt or less than 0.5 m from it. The trees stand
+    // in other places on every level of detail, so st names the drawn world: the tier (0 to 2) and an r with the thinner forest ('2', '1r' ...);
+    // the game says it where it builds the world, everything else gets the full one. ovr: a Map of 8 m squares (x, z) with the things a car whose
+    // middle is in that square could touch; null with no entry, or with one measured on another count of samples. Realistična only (wallCollide)
+    ovire(st) {
+      this.ovr = null;
+      const D = typeof OVIRE_DATA !== 'undefined' && OVIRE_DATA.proge, e = D && Object.prototype.hasOwnProperty.call(D, this.def.id) ? D[this.def.id] : null;
+      if (!e || e.n !== this.N) return;
+      const L = (e.o || []).concat(e.d && e.d[st] || []); if (!L.length) return;
+      const M = this.ovr = new Map();
+      for (const [a, b, r] of L) { const R = { x: a / 100, z: b / 100, r: r / 100 }, q = 6 + R.r;
+        for (let i = Math.floor((R.x - q) / 8); i <= Math.floor((R.x + q) / 8); i++) for (let j = Math.floor((R.z - q) / 8); j <= Math.floor((R.z + q) / 8); j++) { const k = i * 65536 + j, m = M.get(k); if (m) m.push(R); else M.set(k, [R]); } }
     }
 
     _buildRacingLine() {
@@ -4017,8 +4033,8 @@ const Core = (function () {
         Mz += clamp((this.wPath - att / K.yawTb - this.w) / K.yawTw, -K.yawAcc, K.yawAcc) * this.I * lo * (1 - (1 - nYs) * sT) * (1 - hb) * (1 - gl) * (1 - od) * (1 - sstep(0.5, 1, ab)) * (1 - (1 - nYp) * sT * sstep(K.yawPw, K.yawPw + 0.2, FxR / exR)); }   // (the yaw follow, K.yawTb)
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
-      else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
-      else { this.w += Mz / this.I * dt; if (lowGrip > 0) this.w += (vl * Math.tan(dl) / L - this.w) * Math.min(1, dt / 0.05) * lowGrip; }
+      else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR) * (gK > 0 && this.xgK === 2 ? 1 - gK : 1); }
+      else { this.w += Mz / this.I * dt; if (lowGrip > 0) this.w += (vl * Math.tan(dl) / L - this.w) * Math.min(1, dt / 0.05) * lowGrip * (gK > 0 && this.xgK === 2 ? 1 - gK : 1); }   // (xgK 2: a blow on a trunk, ovGrip: the car turns about it, not on rails)
       this.w = clamp(this.w, -K.rMax, K.rMax);
       // ---- integrate ----
       const ax = (Fx * ch - Fy * sh) / m, az = (Fx * sh + Fy * ch) / m;
@@ -5021,6 +5037,44 @@ const Core = (function () {
   // (P7, hitOf: how a wall struck the car's corner (cx, cz): along its normal (nx, nz), its friction by the corner's own speed (vx, vz, w: before the knock)
   // along it with it, as far as the material's own goes; R: a round thing's radius, 0 a wall)
   const wallHit = (c, cx, cz, nx, nz, hit, sn, vx, vz, w, ch, sh, R) => { const wx = cx * ch - cz * sh, wz = cx * sh + cz * ch, vt = (vz + w * wx) * nx - (vx - w * wz) * nz, mu = KC && KC.wall ? (SNOV ? SNOV.odziv(sn, KC.wall) : KC.wall).mu : 0.35, q = clamp(-vt / hit, -mu, mu); return hitOf(c, nx - nz * q, nz + nx * q, hit, 2 * R, nx, nz); };
+  // Realistična: the car against a thin round thing (a trunk, a post: Track.ovr). The car is its rectangle with the corners rounded by OVK, not the
+  // three circles of a round building's wall: a circle's nose would leave a trunk a hand's breadth inside the bumper and slide off it. ovSd: how far
+  // the point (x, z) of the car's frame is from that outline (o: the distance and the way out). ovStik: true if R touches the car now; then _ov has
+  // the contact (from the car's middle, in the world; lx, lz in the car's frame), the way out and how deep. What the car did in the step (dt) is
+  // gone over backwards to the moment the thing met the outline: at 200 km/h a step is half a metre and a trunk 0.3 m, it must neither be jumped
+  // over nor come out on the car's far side. A car that already stood in it is put out by at most 0.25 m a step
+  const OVK = 0.3, _ov = { wx: 0, wz: 0, nx: 0, nz: 0, pen: 0, lx: 0, lz: 0, k: 0 }, _os = [0, 0, 0];
+  const ovSd = (x, z, a, b, m, o) => {
+    const dx = Math.abs(x - m) - a, dz = Math.abs(z) - b, sx = x >= m ? 1 : -1, sz = z >= 0 ? 1 : -1;
+    if (dx > 0 && dz > 0) { const l = Math.hypot(dx, dz); o[0] = l - OVK; o[1] = sx * dx / l; o[2] = sz * dz / l; }
+    else if (dx > dz) { o[0] = dx - OVK; o[1] = sx; o[2] = 0; } else { o[0] = dz - OVK; o[1] = 0; o[2] = sz; }
+    return o[0];
+  };
+  function ovStik(c, R, ch, sh, dt) {
+    const P = c.corners, hx = R.x - c.x, hz = R.z - c.z, x1 = hx * ch + hz * sh, z1 = -hx * sh + hz * ch;
+    const m = (P[0][0] + P[2][0]) / 2, a = (P[0][0] - P[2][0]) / 2 - OVK, b = Math.max(Math.abs(P[0][1]), Math.abs(P[2][1])) - OVK;
+    // the thing's way in the car's frame in this step (straight), from (x0, z0) to (x1, z1); out of its reach the whole way: nothing
+    const fx = c.vx * ch + c.vz * sh - c.w * z1, fz = -c.vx * sh + c.vz * ch + c.w * x1, x0 = x1 + fx * dt, z0 = z1 + fz * dt, go = Math.hypot(fx, fz) * dt;
+    if (ovSd(x1, z1, a, b, m, _os) >= R.r + go) return false;
+    let ex = x1, ez = z1, pen = 0;
+    const in1 = _os[0] < R.r;
+    if (ovSd(x0, z0, a, b, m, _os) > R.r - 0.005) {   // (it was outside before the step: the first moment inside)
+      let t1 = in1 ? 1 : -1; if (!in1) for (let k = 1; k < 8; k++) if (ovSd(x0 + (x1 - x0) * k / 8, z0 + (z1 - z0) * k / 8, a, b, m, _os) < R.r) { t1 = k / 8; break; }
+      if (t1 < 0) return false;
+      let t0 = 0; for (let k = 0; k < 10; k++) { const t = (t0 + t1) / 2; if (ovSd(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, a, b, m, _os) >= R.r) t0 = t; else t1 = t; }
+      ex = x0 + (x1 - x0) * t0; ez = z0 + (z1 - z0) * t0; ovSd(ex, ez, a, b, m, _os); pen = Math.min(go, (ex - x1) * _os[1] + (ez - z1) * _os[2]);
+    }
+    if (!(pen > 1e-6)) { if (!in1) return false; ex = x1; ez = z1; pen = Math.min(0.25, R.r - ovSd(x1, z1, a, b, m, _os)); }
+    const gx = _os[1], gz = _os[2], lx = ex - gx * R.r, lz = ez - gz * R.r;
+    _ov.lx = lx; _ov.lz = lz; _ov.pen = pen; _ov.wx = lx * ch - lz * sh; _ov.wz = lx * sh + lz * ch; _ov.nx = -(gx * ch - gz * sh); _ov.nz = -(gx * sh + gz * ch); _ov.k = (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0);
+    return true;
+  }
+  // The new physics' grip after a blow on a trunk (vx, vz, w: the car before it), by the rule of a car's knock (kTakeN): with all of it the helpers
+  // stopped the turn about the trunk in a few hundredths of a second (60 km/h, half a metre off the middle: 107 deg/s gone after 2 deg)
+  function ovGrip(c, vx, vz, w, ch, sh) {
+    const G2 = kGripR(c, (c.vz - vz) * ch - (c.vx - vx) * sh, c.w - w, Math.hypot(vx, vz), Math.hypot(c.vx, c.vz), KC, c.isPlayer ? KC.glP : KC.glA), g = G2[0];
+    if (g > 0.02 && g >= (c.xgl || 0)) { c.xgl = g; c.xglT = KC.glT * (1 + KC.glX * clamp((G2[1] - 0.3) / 0.6, 0, 1)); c.xgK = 2; }
+  }
   function wallCollide(c, trk, canFall, rc, dt, dtC) {   // (canFall: a race car, which goes over the edge of a drop: Track.dropAt, Race._fall; rc: its race, a fence's panels: Track.fence; dt: the step, for a hill's soft limit, hillSoft)
     if (trk.free) {   // (NEW VERSION · TEST 1, js/newmap.js: no barriers along the road, the car drives anywhere on the map; only the map's edge [x0, x1, z0, z1] stops it)
       const B = trk.free; if (c.x < B[0]) { c.x = B[0]; c.vx = Math.max(0, c.vx); } else if (c.x > B[1]) { c.x = B[1]; c.vx = Math.min(0, c.vx); } if (c.z < B[2]) { c.z = B[2]; c.vz = Math.max(0, c.vz); } else if (c.z > B[3]) { c.z = B[3]; c.vz = Math.min(0, c.vz); }
@@ -5152,6 +5206,17 @@ const Core = (function () {
         rndR = R.mid; touch(wx, wz, pen, nx, nz, (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0), 1);
       }
     }
+    // (Realistična: the trunks and posts beside the road, Track.ovr; a track without them asks nothing more. ov: the hardest blow of this step was one
+    // of them, its dent is where it stands, (oX, oZ) in the car's frame, not at the nearest corner)
+    let hitO = 0, oX = 0, oZ = 0;
+    if (trk.ovr && krOn(c) && c.circles && c.corners.length === 4 && !pGh(c)) {
+      const L = trk.ovr.get(Math.floor(c.x / 8) * 65536 + Math.floor(c.z / 8));
+      if (L) for (const R of L) if (ovStik(c, R, ch, sh, dtC > 0 ? dtC : dt || 1 / 120)) {
+        const h0 = hit, vx = c.vx, vz = c.vz, w = c.w; rndR = R.r; touch(_ov.wx, _ov.wz, _ov.pen, _ov.nx, _ov.nz, _ov.k, 1);
+        if (hit > h0) { hitO = hit; oX = _ov.lx; oZ = _ov.lz; if (c.phys === 'nova' && !c.air && !c.rl) ovGrip(c, vx, vz, w, ch, sh); }
+      }
+    }
+    const ov = hitO > 0 && hitO === hit;
     // (P3: the corners as far toward the barrier as the knocked one, give or take what the car goes in a step, meet it in the same step (what the car itself goes toward it in a step): the blow
     // the fastest of those that touched it in this step (tch; a corner that only stands as far forward, the far one of a car scraping a post in a spin,
     // shares the dent and gives no blow) into it before the step's first push (the loop takes them one after the other, the first one's push slows the next),
@@ -5159,7 +5224,8 @@ const Core = (function () {
     // All of it only once a corner has knocked the barrier in this step, hit > 0: a car that touches nothing has not one operation more)
     let kx = 0, kz = 0, pk = hitK, fx = 0, fz = 0;
     if (hit > 0) fx = -(hnx * ch + hnz * sh), fz = -(-hnx * sh + hnz * ch);
-    if (hit > 0 && XR.net) { kx = c.corners[hitK][0]; kz = c.corners[hitK][1]; }   // (online: the knocked corner alone, as before P3)
+    if (ov) { kx = oX; kz = oZ; }
+    else if (hit > 0 && XR.net) { kx = c.corners[hitK][0]; kz = c.corners[hitK][1]; }   // (online: the knocked corner alone, as before P3)
     else if (hit > 0) {
       const P = c.corners, dk = Math.max(0.05, -(u0x * hnx + u0z * hnz) * (dt || 1 / 120)), ph = P[hitK][0] * fx + P[hitK][1] * fz;
       let pm = ph, kw = 0, h0 = 0; for (const p of P) { const q = p[0] * fx + p[1] * fz; if (q > pm && q - ph <= dk) pm = q; }
@@ -5171,8 +5237,8 @@ const Core = (function () {
     if (OGDRS && (drsN > 0 || c.ogrT > 0)) OGDRS.korak(c, drsN > 0, dtC > 0 ? dtC : dt);   // (Trki C4: the time the car has slid along a barrier, c.ogrT; a car that never leaned on one in Realistična has none. dtC: the time the car's own step covered, a far rival's under LOD: Race._lodPlan; none given: dt)
     if (hit > 0) { c.hitWall = Math.max(c.hitWall, hit); c.fxWall = Math.max(c.fxWall || 0, hit); }
     if (hit > 2.5) {   // 36 km/h into the wall ≈ 21 % (times model.knockK: the Kolibri's 6 %); which face hit follows from the wall direction seen from the car
-      const side = Math.abs(fz) > Math.abs(fx) * 0.9, cx = c.corners[pk][0], cz = c.corners[pk][1], a0 = (hit - 2.5) * 0.028 * (hitS !== 1 ? SNOV.skoda(hitS) : 1), amt = tlOne(c, a0, -1);
-      knock(c, amt, side ? kx * 0.45 : Math.sign(fx || kx) * Math.abs(kx) * 0.95, side ? Math.sign(fz) * Math.abs(kz) * 0.95 : kz * 0.6, wallHit(c, cx, cz, hnx, hnz, hit, hitS, u0x, u0z, u0w, ch, sh, hitR));
+      const side = Math.abs(fz) > Math.abs(fx) * 0.9, cx = ov ? oX : c.corners[pk][0], cz = ov ? oZ : c.corners[pk][1], a0 = (hit - 2.5) * 0.028 * (hitS !== 1 ? SNOV.skoda(hitS) : 1), amt = tlOne(c, a0, -1);
+      knock(c, amt, ov ? oX * 0.95 : side ? kx * 0.45 : Math.sign(fx || kx) * Math.abs(kx) * 0.95, ov ? oZ * 0.95 : side ? Math.sign(fz) * Math.abs(kz) * 0.95 : kz * 0.6, wallHit(c, cx, cz, hnx, hnz, hit, hitS, u0x, u0z, u0w, ch, sh, hitR));
       if (amt === a0) puncture(c, cx, cz, hit);   // (a tyre has one chance in a crash, not one with every push of the trailer)
       if (XR.roll && side && hit > 10) xRollStart(c, -Math.sign(fz), hit);   // (Razbijanje · nov način: slammed sideways into a wall: it rolls over)
     }

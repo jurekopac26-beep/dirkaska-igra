@@ -2217,7 +2217,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // a step that returns true has more to do and runs again after the next frame
     let gw = null;
     const steps = [
-      () => { if (!gw) { track = getTrack(id); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
+      () => { if (!gw) { track = getTrack(id); track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
         if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
       () => Render.precompile(),
     ];
@@ -8071,6 +8071,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       try { document.fonts.load('800 italic 20px ApexMenu'); } catch (e) { }   // (the HUD's face before the first race: its rows and clock laid out in it from the first frame)
       initAutoTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
       Render.setAtmos({ season: S.season, tod: S.tod });   // (before the first world: it is built in the season)
+      track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : ''));   // (the trunks a car can hit are those of the forest drawn here: js/data/ovire.js)
       Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
       applyDetailDist();   // the new world's far-vegetation cull distance for this tier
       Input.init($('touch'), () => { if (screen === 'pause') resume(); else if (screen === 'none') pause(); });
