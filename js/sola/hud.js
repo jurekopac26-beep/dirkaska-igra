@@ -72,7 +72,7 @@
       ins: q('.sola-ins'), kr: q('.sola-kr'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
       toast: q('.sola-toast'), map: q('.sola-map'), cv: q('.sola-map canvas'), maplab: q('.sola-maplab'), race: q('.sola-race'), rname: q('.sola-rname'), place: q('.sola-place'),
       rt: q('.sola-rt'), me: q('.sola-me'), rleft: q('.sola-left2'), count: q('.sola-count'), countN: q('.sola-count b') };
-    document.body.classList.add('sola-voz');
+    document.body.classList.add('sola-voz'); document.body.classList.toggle('sola-preprosto', !!g.Sola.preprosto);
     last = {}; acc = 0; macc = 0; toastT = 0; toastMsg = '';
     map = ctx && ctx.track ? mapBase(ctx.track) : null;
     update(ctx, 0, true);
@@ -81,7 +81,7 @@
     if (root && root.parentNode) root.parentNode.removeChild(root);
     if (mk && mk.parentNode) mk.parentNode.removeChild(mk);
     root = null; el = {}; map = null; mk = null; mkDrawn = false;
-    if (hasDoc()) document.body.classList.remove('sola-voz');
+    if (hasDoc()) document.body.classList.remove('sola-voz', 'sola-preprosto');
   }
 
   // set a text / a class / the shown state only when it changed (the DOM is touched ~15 times a second at most)
@@ -117,7 +117,7 @@
   }
 
   function update(ctx, dt, force) {
-    if (!root || !ctx) return;
+    if (!root || !ctx || g.Sola.preprosto) return;   // (preprosto: only the lit ring's marker, no panel: js/sola/do-cilja.js)
     const S = ctx.state || {}, ST = S.stebricki || {}, D = S.dirka || {}, V = raceTask(S.vodenje || {}, S.dirka);
     // the task's panel
     const all = num(V.n) ? V.n : num(V.vseh) ? V.vseh : taskCount(ctx) || 8, cur = num(V.naloga) ? V.naloga : 0;

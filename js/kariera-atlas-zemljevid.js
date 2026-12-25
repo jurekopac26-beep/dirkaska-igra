@@ -103,7 +103,7 @@
     if (typeof Sola !== 'undefined') {
       const ok = solaOk();
       return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol><li class="st"><small>opens CIRCUIT and OPEN ROADS' + (ok ? ' ✓' : '') + '</small></li>' +
-        '<li class="' + (ok ? 'ok' : '') + '"><div><b>1. Driving school' + (ok ? '\u00a0✓' : '') + '</b><small>One drive: the parking lot, the circuit and the town.</small></div>' +
+        '<li class="' + (ok ? 'ok' : '') + '"><div><b>1. Driving school' + (ok ? '\u00a0✓' : '') + '</b><small>Drive through the rings to the finish.</small></div>' +
         '<button type="button" class="go gold" data-sola="0">' + (ok ? 'AGAIN' : 'START') + '</button></li></ol></div>';
     }
     const S = o.view.sola; let rows = '';

@@ -37,6 +37,10 @@
 
   function result(ctx) {
     const R = rows(ctx); let pts = 0, max = 0; for (const r of R) { pts += r.pts; max += r.max; }
+    if (g.Sola.preprosto) {   // (js/sola/do-cilja.js: the finish reached = passed; the grade by the rings driven through)
+      const V = (ctx.state || {}).vodenje || {}, vsi = ((ctx.parts || {})['do-cilja'] || { krogi: [] }).krogi.length, ok = Math.min(vsi, V.lokacija || 0);
+      return { rows: [], pts: ok, max: vsi, grade: Math.max(2, grade(ok, vsi)) };
+    }
     return { rows: R, pts, max, grade: grade(pts, max) };
   }
 
@@ -46,7 +50,10 @@
     const res = result(ctx), S = ctx.state || {}, ST = S.stebricki || {}, gr = res.grade;
     const list = res.rows.map((r) => '<li><span><b>' + esc(L(r.ime)) + '</b>' + (r.txt ? '<small>' + esc(L(r.txt)) + '</small>' : '') + '</span><em>' + n1(r.pts) + ' / ' + n1(r.max) + '</em></li>').join('');
     box = document.createElement('div'); box.id = 'sola-izid'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L('Izid šole vožnje'));
-    box.innerHTML = '<div class="sola-iz">' +
+    if (g.Sola.preprosto) box.innerHTML = '<div class="sola-iz"><h2>' + esc(L('Cilj dosežen!')) + '</h2><div class="sola-grid">' +
+      '<div><small>' + esc(L('Čas')) + '</small><b>' + fmtT(ctx.t) + '</b></div><div><small>' + esc(L('Krogi')) + '</small><b class="sola-sum">' + res.pts + ' / ' + res.max + '</b></div></div>' +
+      '<div class="sola-btns"><button class="btn primary" data-act="sola-go">' + esc(L('Ponovi')) + '</button><button class="btn" data-act="to-school">' + esc(L('Nazaj')) + '</button></div></div>';
+    else box.innerHTML = '<div class="sola-iz">' +
       '<div class="sola-k"><b>' + esc(L('ŠOLA VOŽNJE')) + '</b></div>' +
       '<h2>' + esc(gr >= 2 ? L('Šola opravljena') : res.max ? L('Šola ni opravljena') : L('Vožnja končana')) + '</h2>' +
       '<div class="sola-grid">' +
@@ -72,6 +79,7 @@
     result,   // (for the tests: the rows, the total and the grade as the panel shows them)
     en: {
       'Izid šole vožnje': 'Driving school results', 'Šola opravljena': 'School passed', 'Šola ni opravljena': 'School not passed', 'Vožnja končana': 'Drive over',
+      'Cilj dosežen!': 'Finish reached!', 'Krogi': 'Rings',
       'Točke': 'Points', 'Ocena': 'Grade', 'Čas': 'Time', 'Ponovi': 'Retry', 'Nazaj': 'Back', 'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts',
       'nezadostno': 'fail', 'zadostno': 'pass', 'dobro': 'good', 'prav dobro': 'very good', 'odlično': 'excellent',
     },

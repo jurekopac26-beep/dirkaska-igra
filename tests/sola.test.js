@@ -25,8 +25,8 @@ check('sola is not in Core.TRACKS (nor in TRACK_DEFS: not on the menu, the caree
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const order = ['js/tracks/sola.js', 'js/core.js', 'js/world-sola.js', 'js/sola.js', 'js/game.js'].map(f => html.indexOf('src="' + f));
 check('index.html loads the track before core.js, the world and js/sola.js before game.js', order.every(i => i >= 0) && order[0] < order[1] && order[3] < order[4], JSON.stringify(order));
-const stubs = ['svet-parkirisce', 'svet-steza', 'svet-mesto', 'svet-okolje', 'vodenje', 'telesa', 'stebricki', 'naloge-parkirisce', 'tekmeci-steza', 'ulicna', 'hud', 'izid'];
-check('the twelve parts (js/sola/*.js) are there and linked in index.html', stubs.every(s => fs.existsSync(path.join(ROOT, 'js', 'sola', s + '.js')) && html.includes('src="js/sola/' + s + '.js')), stubs.filter(s => !html.includes('js/sola/' + s)).join(', '));
+const stubs = ['svet-parkirisce', 'svet-steza', 'svet-mesto', 'svet-okolje', 'vodenje', 'telesa', 'stebricki', 'do-cilja', 'hud', 'izid'];   // (25. 12.: one task; the parts of the 8 tasks are on disk, not loaded)
+check('the ten parts (js/sola/*.js) are there and linked in index.html', stubs.every(s => fs.existsSync(path.join(ROOT, 'js', 'sola', s + '.js')) && html.includes('src="js/sola/' + s + '.js')), stubs.filter(s => !html.includes('js/sola/' + s)).join(', '));
 check('css/sola.css linked', html.includes('href="css/sola.css'));
 check('no track file other than sola is hidden', fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => f !== 'sola.js' && /\bhidden:\s*true\b/.test(fs.readFileSync(path.join(ROOT, 'js', 'tracks', f), 'utf8'))).length === 0);
 
