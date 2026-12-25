@@ -53,7 +53,7 @@ check('Sola.add: a part once, by its id', S.add({ id: 'x-test' }) && !S.add({ id
 S.add({ id: 'x-en', en: { 'Preizkus šole (test)': 'School test' } });
 check('Sola.add brings the part\'s English (Lang.add), a text already there stays', Lang.EN['Preizkus šole (test)'] === 'School test' && (Lang.add({ 'Vožnja skozi šolo': 'X' }), Lang.EN['Vožnja skozi šolo'] === 'Drive through the school'));
 check('Sola.zone: the parking lot at the start, the circuit in the middle, the town at the end', S.zone(1, T).id === 'parkirisce' && S.zone(T.len * 0.4, T).id === 'steza' && S.zone(T.len * 0.9, T).id === 'mesto' && S.zone(T.len, T).id === 'mesto');
-check('the card: its button sola-go, the English strings in js/lang.js', /data-act="sola-go"/.test(S.card()) && ['Vožnja skozi šolo', 'Ena vožnja brez krogov: parkirišče, dirkališče in mesto.', 'Parkirišče · steza · mesto', 'Vožnja skozi šolo je končana.'].every(k => Lang.EN[k]));
+check('the card: its button sola-go, the English strings in js/lang.js', /data-act="sola-go"/.test(S.card()) && ['Vožnja skozi šolo', 'Zapelji skozi vse kroge do cilja: parkirišče, dirkališče in mesto.', 'Parkirišče · steza · mesto', 'Vožnja skozi šolo je končana.'].every(k => Lang.EN[k]));
 
 // 4. the drive with a stand-in bridge: go → the hidden track in Core.TRACKS; made → the hooks; stop/drop → out again
 const log = [];

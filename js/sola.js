@@ -197,7 +197,7 @@
     init(bridge) { B = bridge; },
     card() {   // the card on the »Šola vožnje« screen (after the four lessons)
       return '<div class="sola-card"><img class="sola-pic" src="assets/tracks/sola.webp" alt="" loading="lazy" decoding="async"><div class="sola-h"><b>' + esc(tr('Vožnja skozi šolo')) + '</b></div>' +
-        '<p>' + esc(tr('Ena vožnja brez krogov: parkirišče, dirkališče in mesto.')) + '</p>' +
+        '<p>' + esc(tr('Zapelji skozi vse kroge do cilja: parkirišče, dirkališče in mesto.')) + '</p>' +
         '<p class="sola-t">' + esc(tr('Parkirišče · steza · mesto')) + '</p>' +
         '<button class="btn mini primary" data-act="sola-go">' + esc(tr('Začni')) + '</button></div>';
     },

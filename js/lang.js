@@ -1210,7 +1210,7 @@
     'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
     // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
-    'Vožnja skozi šolo': 'Drive through the school', 'Ena vožnja brez krogov: parkirišče, dirkališče in mesto.': 'One drive, no laps: the parking lot, the circuit and the town.',
+    'Vožnja skozi šolo': 'Drive through the school', 'Zapelji skozi vse kroge do cilja: parkirišče, dirkališče in mesto.': 'Drive through all the rings to the finish: the parking lot, the circuit and the town.',
     'Parkirišče · steza · mesto': 'Parking lot · circuit · town', 'Vožnja skozi šolo je končana.': 'The drive through the school is over.',
   };
   for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
