@@ -260,8 +260,48 @@
     for (let k = 0; k <= hw * 8; k++) { const o = -hw + k / 4, nn = nrNear(x + nx * o, z + nz * o), ok = nn.i < 0 || nn.dd >= 0.3; if (ok && !on) b0 = o; if (ok && o - b0 > a1 - a0) { a0 = b0; a1 = o; } on = ok; }
     return [a0, a1];
   }
+  /* The service roads' surface (OSM: highway=service, surface=asphalt where it is given; no source for its state): narrow old asphalt on the dry
+     hills, not the circuit's own. A plain grey ribbon before. Paler and warmer than the track, patched and worn: two wheel paths swept
+     clean, the dust and the dry grit between them and toward the edges, cracks across every 9 m or so and one along, a mended piece here
+     and there; the edge crumbled by up to 0.3 m (never wider than the way was). Generic wear, none of it surveyed. The big road, the link and the
+     drift pad (tzRd.w = 1) keep their straight edges (their painted lines lie by them) and take the wear at a third. In the road's own
+     frame (tzRd: metres from the left edge, the width, metres along): no extra draw, no extra vertices. */
+  // (tzRd.w = 1.5: no wear at all: where a way crosses the asphalt before the garages, one surface with it (tzApron), no dusty strip over the boxes)
+  const tzApron = (nn) => { const T = API.T, s = (nn.i * T.ds - T.startS + T.len) % T.len; return nn.i >= 0 && nn.lat < 0 && nn.dd < 45 && (s > T.len - 275 || s < 105); };
+  function tzRoadLook(mat) {
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (sh, r) => {
+      prev.call(mat, sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tzRd; varying vec4 vTzRd; varying vec2 vTzRw;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvTzRd = tzRd; vTzRw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vTzRd; varying vec2 vTzRw;\n' + TZ_FN + '\n' + TZ_LINE).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float dE = min(vTzRd.x, vTzRd.y - vTzRd.x), dX = abs(vTzRd.x - 0.5 * vTzRd.y), dS = vTzRd.z, dW = max(0.0, 1.0 - 0.67 * vTzRd.w);   // (to the nearer edge, from the middle, along, how worn)
+          float dAx = fwidth(vTzRd.x), dAs = fwidth(vTzRd.z), dNr = 1.0 - smoothstep(0.1, 0.35, max(dAx, dAs));
+          float n1 = tzNoise(vTzRw * 0.09 + 41.0), n2 = tzNoise(vTzRw * 0.6 + 7.0), n3 = tzNoise(vTzRw * 2.7);
+          float crumb = (0.05 + 0.25 * n2 * n3 * 1.6) * dNr;
+          if (vTzRd.w < 0.5 && dE < crumb) discard;
+          vec3 rC = mix(vec3(1.12, 1.09, 1.03), vec3(1.34, 1.29, 1.19), n1);   // (aged: paler, warmer, in patches of ~10 m)
+          rC *= 0.95 + 0.1 * n2;
+          float cell = floor(dS / 23.0), ch = tzHash(vec2(cell * 1.7, vTzRd.y * 3.1)), cu = dS - cell * 23.0, cw = 1.6 + 5.0 * tzHash(vec2(cell, 5.0)), c0 = 4.0 + 10.0 * tzHash(vec2(cell, 9.0));
+          float half_ = step(0.5, tzHash(vec2(cell, 3.0))) > 0.5 ? 1.0 : -1.0, inP = step(ch, 0.2) * step(c0, cu) * step(cu, c0 + cw) * step(0.35, dE) * step(0.0, half_ * (vTzRd.x - 0.5 * vTzRd.y));
+          rC = mix(rC, vec3(0.86, 0.87, 0.9), inP * 0.75);   // (a mended piece: newer, darker, on one side)
+          float ck = floor(dS / 9.0), cp = 9.0 * ck + 1.5 + 6.0 * tzHash(vec2(ck, 17.0)) + (tzNoise(vec2(vTzRd.x * 1.6, ck * 3.0)) - 0.5) * 1.4;
+          float crk = tzLine(abs(dS - cp), 0.03, dAs) * step(tzHash(vec2(ck, 29.0)), 0.6), lng = tzLine(abs(vTzRd.x - 0.5 * vTzRd.y - 0.12 + (tzNoise(vec2(dS * 0.35, 3.0)) - 0.5) * 0.7), 0.025, dAx) * smoothstep(0.45, 0.6, tzNoise(vec2(dS * 0.045, 71.0)));
+          rC *= 1.0 - 0.38 * max(crk, lng) * (1.0 - inP);
+          float path = 1.0 - smoothstep(0.25, 0.7, abs(dX - 0.8));
+          float dust = max((1.0 - smoothstep(0.05, 0.95, dE + (n2 - 0.5) * 0.9)) * (0.55 + 0.45 * n3), 0.42 * (1.0 - path) * smoothstep(0.35, 0.8, n1 * 0.55 + n2 * 0.45));
+          diffuseColor.rgb *= mix(vec3(1.0), rC, dW) * (1.0 - 0.07 * path * dW);
+          diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * vec3(1.62, 1.36, 0.92), clamp(dust, 0.0, 1.0) * 0.55 * dW);   // (dust the hills' own straw brown)
+        }`);
+    };
+    mat.customProgramCacheKey = () => 'tzRoad';
+    mat.extensions = { derivatives: true };
+    return mat;
+  }
+  API.tzRoadLook = tzRoadLook;   // (the pieces of these roads at the underpasses, js/world-realizem15-tuzla.js: the same surface)
   function tzRoads({ root, tex, exclPush, CR }, st) {
-    const T = API.T, rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
+    const T = API.T, rb = new RB(true), rF = [], eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
     const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
     for (const W of TZ_WAYS) {
       const kind = W[0], HW = [2.5, 3, 1.75, 3.75][kind], B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
@@ -277,7 +317,7 @@
         const nx = -dz / dl, nz = dx / dl; let a0 = -HW, a1 = HW;
         if (nn.i >= 0 && nn.dd < lim + HW) { if (foot) [a0, a1] = tzPast(x, z, nx, nz, HW); if (!foot || a1 - a0 < 0.75) { rows.push(null); lp = -1; continue; } }
         const row = [a0, (a0 + a1) / 2, a1].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, (foot ? Math.max(tzGroundY(px, pz), tzVergeY(px, pz)) : tzGroundY(px, pz)) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        rows.push({ row, along });
+        rows.push({ row, along, fr: [0, (a1 - a0) / 2, a1 - a0].map(o => [o, a1 - a0, along, tzApron(nn) ? 1.5 : kind === 3 ? 1 : 0]) });
         if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
           if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
           else {
@@ -297,6 +337,7 @@
       for (let q = 0; q < rows.length;) {
         if (!rows[q]) { prev = -1; q++; continue; }
         const R = rows[q], r = B.row(R.row, C, R.row.map((e, j) => [j * HW / 4, R.along / 4]));
+        if (B === rb) for (const f of R.fr) rF.push(...f);
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
         let j = q + 1; while (kind !== 3 && rows[j] && j + 1 < rows.length && rows[j + 1] && rows[j + 1].along - R.along <= 24 && fits(q, j + 1)) j++;   // (a row left out next to the track ends the strip: nothing is measured across it)
         q = j;
@@ -318,6 +359,7 @@
         const row = U.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, Math.max(nrGround(px, pz), tzVergeY(px, pz)) + up, pz]; });
         if (cl ? row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; }) : wd < 0.75) { prev = lp = -1; continue; }
         const r = rb.row(row, [ED, CE, CE, CE, ED], U.map(o => [(o + hw) / 8, along / 8]));
+        for (const o of U) rF.push(o - a0, wd, along, 1);
         if (prev >= 0) rb.link(prev, r, 0, 4); prev = r;
         if (!cl) {   // (on the asphalt between its points across)
           const ln = LO.map(o => { const j = clamp(Math.floor((o - a0) / (wd / 4)), 0, 3), t = clamp((o - U[j]) / (wd / 4), 0, 1); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
@@ -329,7 +371,8 @@
     if (!lb.empty) { const m = new THREE.Mesh(lb.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla link lines'; root.add(m); }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const g = rb.geometry(); g.setAttribute('tzRd', new THREE.Float32BufferAttribute(rF, 4));
+    const m = new THREE.Mesh(g, tzRoadLook(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla service roads'; root.add(m);
   }
 
@@ -436,7 +479,7 @@
       const dry = nrLCf(x, z, 0), mq = nrLCf(x, z, 2);
       if (r1 > (dry + mq) * (1 - 0.35 * u)) continue;
       const nn = nrNear(x, z), dd = nn.i >= 0 ? nn.dd : 99; if (r1 > (dry + mq) * sstep(6, 20, dd)) continue;   // (off the watered lawn by every leg: on the straw, as colMod's)
-      if (excluded(x, z)) continue;
+      if (excluded(x, z) || tzApron(nn)) continue;   // (nor on the asphalt before the garages)
       const y = nrGround(x, z) - 0.03, g = scen.get(x, z);
       if (r2 < mq / (dry + mq + 1e-6) * 0.8 || r2 < 0.2) {   // a low bush of the maquis: one or two soft lumps, dark olive
         const h = 0.7 + 0.8 * r3, c = [0.22 + 0.04 * r3, 0.28 + 0.03 * r3, 0.14];
@@ -575,10 +618,11 @@
      The builder's quads carry the track's own frame in one more attribute (tzRo: metres across from the centreline, negative on the left;
      metres along; metres to the sheet's outer and inner edges): no extra draw, no extra vertices. The renderer's asphalt sheen and the rain
      chain on this material's shader after it (render.js, asphaltLook): only the colour changes here. */
+  const TZ_LINE = 'float tzLine(float d, float hw, float aw) { aw = max(aw, 1e-4); return clamp((hw + 0.5 * aw - d) / aw, 0.0, min(1.0, 2.0 * hw / aw)); }';
   const TZ_RO_GLSL = [
-    'varying vec4 vTzRo; varying vec2 vTzRw;', TZ_FN,
+    'varying vec4 vTzRo; varying vec2 vTzRw; varying float vTzRe;', TZ_FN,
     // a line's cover of the pixel: d metres from its middle, hw its half width, aw the pixel's width across it
-    'float tzLine(float d, float hw, float aw) { aw = max(aw, 1e-4); return clamp((hw + 0.5 * aw - d) / aw, 0.0, min(1.0, 2.0 * hw / aw)); }',
+    TZ_LINE,
     // the marks of a car that ran wide: one per 110 m and side at most, a shallow arc out from the track's edge and back (s along, sd the side, di from the inner edge, aw the pixel)
     'float tzMark(float s, float sd, float di, float aw, float fk) {',
     '  float sb = s + fk * 47.0, b = floor(sb / 110.0), u = sb - b * 110.0; vec2 hs = vec2(b * 3.17 + sd * 41.0 + fk * 7.0, b * 1.31 + 5.0 + fk * 3.0);',
@@ -601,9 +645,10 @@
       for (let i = 0; i < N; i++) { const dx = p[0] - T.px[i], dz = p[2] - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], e = Math.max(0, Math.abs(dx * T.nx[i] + dz * T.nz[i]) - w - 4), q = al * al + e * e; if (q < bs) { bs = q; bi = i; } }
       return bi;
     };
+    const paved = [new Uint8Array(N), new Uint8Array(N)], ends = [];   // (where a sheet begins and ends along the track: per side the samples with a quad on; each mesh's quads)
     for (const m of root.children) {
       if (m.material !== mat) continue;
-      const P = m.geometry.attributes.position.array, n = P.length / 3, A = new Float32Array(n * 4);
+      const P = m.geometry.attributes.position.array, n = P.length / 3, A = new Float32Array(n * 4), E = new Float32Array(n).fill(20), Q = []; ends.push([m, E, Q]);
       for (let q = 0; q < n; q += 6) {   // a quad of the builder's: (a, b, c) and (a, c, d), either one perhaps turned over: a and b across from sample i (inner, outer), c and d from i + 1 (outer, inner)
         const v = [0, 1, 2, 3, 4, 5].map(k => [P[(q + k) * 3], P[(q + k) * 3 + 1], P[(q + k) * 3 + 2]]), set = (k, x, s, o, i) => A.set([x, s, o, i], (q + k) * 4);
         const c1 = same(v[1], v[4]) || same(v[1], v[5]) ? 1 : same(v[2], v[4]) || same(v[2], v[5]) ? 2 : 0;
@@ -611,15 +656,22 @@
         const b1 = 3 - c1, c2 = same(v[4], v[c1]) ? 4 : 5, d2 = 9 - c2, i = across(v[0]), j = (i + 1) % N, sd = lat(v[0], i) < 0 ? -1 : 1, wi = gap(v[0], v[b1]), wj = gap(v[d2], v[c1]);
         const la = Math.abs(lat(v[0], i)), lb = Math.abs(lat(v[b1], i)), lc = Math.abs(lat(v[c1], j)), ld = Math.abs(lat(v[d2], j)), s0 = i * T.ds, s1 = s0 + T.ds;
         set(0, sd * la, s0, wi, 0); set(3, sd * la, s0, wi, 0); set(b1, sd * lb, s0, 0, wi); set(c1, sd * lc, s1, 0, wj); set(c2, sd * lc, s1, 0, wj); set(d2, sd * ld, s1, wj, 0);
+        paved[sd < 0 ? 0 : 1][i] = 1; Q.push([q, i, sd < 0 ? 0 : 1, c1, c2, d2]);
         st.runoff++;
       }
       m.geometry.setAttribute('tzRo', new THREE.BufferAttribute(A, 4));
     }
+    // metres along from a node to the sheet's nearer end (to 20 m)
+    const endAt = (h, i) => { let a = 0, b = 0; while (a * T.ds < 20 && paved[h][(i - 1 - a + N * 2) % N]) a++; while (b * T.ds < 20 && paved[h][(i + b) % N]) b++; return Math.min(20, a * T.ds, b * T.ds); };
+    for (const [m, E, Q] of ends) {
+      for (const [q, i, h, c1, c2, d2] of Q) { const e0 = endAt(h, i), e1 = endAt(h, (i + 1) % N); for (let k = 0; k < 6; k++) E[q + k] = k === c1 || k === c2 || k === d2 ? e1 : e0; }
+      m.geometry.setAttribute('tzRe', new THREE.BufferAttribute(E, 1));
+    }
     const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tzRo; varying vec4 vTzRo; varying vec2 vTzRw;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvTzRo = tzRo; vTzRw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tzRo; attribute float tzRe; varying vec4 vTzRo; varying vec2 vTzRw; varying float vTzRe;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvTzRo = tzRo; vTzRe = tzRe; vTzRw = (modelMatrix * vec4(transformed, 1.0)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + TZ_RO_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           float rSd = step(0.0, vTzRo.x), rL = abs(vTzRo.x), rS = vTzRo.y, rAl = fwidth(vTzRo.x), rAs = fwidth(vTzRo.y), rAi = fwidth(vTzRo.w);
@@ -633,7 +685,8 @@
           float rJ = max(tzLine(min(rLf, 5.2 - rLf), 0.035, rAl), tzLine(min(rBf, rLen - rBf), 0.035, rAs));   // the sealed joints: between two lanes, across a lane at a length's end
           rC *= 1.0 - 0.4 * rJ;
           rC *= 1.0 - 0.3 * max(tzMark(rS, rSd, vTzRo.w, rAi, 0.0), tzMark(rS, rSd, vTzRo.w, rAi, 1.0));
-          float rDu = (1.0 - smoothstep(0.5, 9.0, vTzRo.z)) * (0.2 + 0.8 * rN) * (0.45 + 0.55 * rN2) + (1.0 - smoothstep(0.0, 1.4, vTzRo.z)) * 0.5;   // dust and grit toward the outer edge, a strip of it along the edge itself
+          float rDu = (1.0 - smoothstep(0.5, 9.0, vTzRo.z)) * (0.2 + 0.8 * rN) * (0.45 + 0.55 * rN2) + (1.0 - smoothstep(0.0, 1.4, vTzRo.z)) * 0.5;
+          rDu = max(rDu, (1.0 - smoothstep(0.0, 5.5, vTzRe + (rN - 0.5) * 5.0)) * (0.45 + 0.55 * rN2));   // (and over a sheet's two ends, where nobody drives: no clean cut of new grey across the lawn)   // dust and grit toward the outer edge, a strip of it along the edge itself
           diffuseColor.rgb *= rC * mix(vec3(1.0), vec3(1.3, 1.2, 1.0), clamp(rDu, 0.0, 1.0) * 0.55);
         }`);
     };

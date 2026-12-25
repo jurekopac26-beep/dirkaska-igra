@@ -145,7 +145,7 @@
         let ux = dx / l, uz = dz / l; if (q === n) { ux += jx / jl; uz += jz / jl; const m = Math.hypot(ux, uz); ux /= m; uz /= m; }
         const x = A[k - 2] + dx * q / n, z = A[k - 1] + dz * q / n, pts = E.map((e) => { const px = x - uz * e, pz = z + ux * e; return [px, nrGround(px, pz) + 0.1, pz]; });
         if (on > 12 && !pts.some((p) => natH(p[0], p[2]) - p[1] > -0.05)) { on = REACH; break; }
-        const r = road.row(pts, E.map(() => col), E.map((e) => [e / 4, on / 4])); if (last >= 0) road.link(last, r, 0, 4); last = r;
+        const r = road.row(pts, E.map(() => col), E.map((e) => [e / 4, on / 4])); for (const e of E) road.rd.push(e + 2.5, 5, on + BACK, 0); if (last >= 0) road.link(last, r, 0, 4); last = r;
       }
     }
     // the service road over it, as js/world-tuzla.js draws it (5 m of asphalt, 8 cm over the ground), only where the ground under it is cut and 6 m on;
@@ -166,7 +166,7 @@
     for (let k = 0; k < W.length; k++) {
       if (!draw[k]) continue;
       let e = k; while (e + 1 < W.length && draw[e + 1]) e++;
-      if (W.slice(k, e + 1).some((w) => w.base)) { let prev = -1; for (let q = k; q <= e; q++) { const w = W[q], r = road.row(w.row, [col, col, col], [-2.5, 0, 2.5].map((c) => [c / 4, w.al / 4])); if (prev >= 0) road.link(prev, r, 0, 2); prev = r; } }
+      if (W.slice(k, e + 1).some((w) => w.base)) { let prev = -1; for (let q = k; q <= e; q++) { const w = W[q], r = road.row(w.row, [col, col, col], [-2.5, 0, 2.5].map((c) => [c / 4, w.al / 4])); for (const c of [0, 2.5, 5]) road.rd.push(c, 5, w.al, 0); if (prev >= 0) road.link(prev, r, 0, 2); prev = r; } }
       k = e;
     }
   }
@@ -188,10 +188,10 @@
 
   const extra0 = lk.extra;
   lk.extra = (o) => {
-    const st = extra0(o) || {}, add = (g, mt, name) => { if (g.empty) return; const m = new THREE.Mesh(g.geometry(), mt); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; o.root.add(m); };
-    const rMat = new THREE.MeshLambertMaterial({ map: o.tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const st = extra0(o) || {}, add = (g, mt, name) => { if (g.empty) return; const ge = g.geometry(); if (g.rd) ge.setAttribute('tzRd', new THREE.Float32BufferAttribute(g.rd, 4)); const m = new THREE.Mesh(ge, mt); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; o.root.add(m); };
+    const rMat = API.tzRoadLook(new THREE.MeshLambertMaterial({ map: o.tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));   // (worn as the roads it joins: js/world-tuzla.js)
     helipads(o);
-    for (const k of [0, 2]) { const lid = new GB(true), road = new RB(true); mouth(MOUTHS[k], o, lid, road); mouth(MOUTHS[k + 1], o, lid, road); add(lid, gMat, 'tuzla underpass land'); add(road, rMat, 'tuzla underpass road'); }
+    for (const k of [0, 2]) { const lid = new GB(true), road = new RB(true); road.rd = []; mouth(MOUTHS[k], o, lid, road); mouth(MOUTHS[k + 1], o, lid, road); add(lid, gMat, 'tuzla underpass land'); add(road, rMat, 'tuzla underpass road'); }
     st.underpasses = 2; st.helipads = HELI.length - OCT; NAT.clear();
     return st;
   };
