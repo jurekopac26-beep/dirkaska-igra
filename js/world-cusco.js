@@ -238,6 +238,51 @@
     const n0 = out.treeLod || 0; API.ownRnd(() => { tk.addTo(root, true); if (API.treeLod) { API.treeLod(root, out, mat); out.treeLod = (out.treeLod || 0) + n0; } });
   }
 
+  /* ---- the roadside, drawn by the track itself and not by the shared straw cones and agaves: grass as leaning cards with drawn blades, bare
+     trodden earth on the verge, leaf and bark litter under the eucalyptus, low cushion shrubs (the park's Baccharis). Its own random
+     numbers; nothing here is solid ---- */
+  let TRT = null;
+  function travaTex() {   // four tufts side by side (128 px each), pale blades for the vertex colours to tint
+    if (TRT) return TRT;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'), R = rng(5121);
+    x.fillStyle = 'rgba(205,205,190,0.02)'; x.fillRect(0, 0, 512, 128); x.lineCap = 'round';   // (a trace of colour, so that no dark edge comes in)
+    for (let t = 0; t < 4; t++) for (let k = 0; k < 46; k++) {
+      const m = t * 128 + 64, u = (R() - 0.5) * 2, x0 = m + u * 34, x1 = clamp(x0 + u * 20 + (R() - 0.5) * 30, m - 60, m + 60), h = 128 * (0.35 + R() * 0.6) * (1 - 0.4 * u * u), v = 150 + R() * 105 | 0;
+      x.strokeStyle = 'rgb(' + v + ',' + v + ',' + (v * 0.93 | 0) + ')'; x.lineWidth = 2.6 + R() * 2.4;
+      x.beginPath(); x.moveTo(x0, 131); x.quadraticCurveTo(x0 + (x1 - x0) * 0.2, 128 - h * 0.65, x1, 128 - h); x.stroke(); }
+    TRT = new THREE.CanvasTexture(c); TRT.anisotropy = 4; return TRT;
+  }
+  function rob(ctx) {
+    const T = API.T, B = API.chaseBt, R = rng(11402), ch = new API.Chunks(128, true), U = [0, 1, 0], st = { trava: 0, grm: 0, zemlja: 0, listje: 0 }; ctx.out.rob = st;
+    const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    // the ground's height, on the verge too
+    const tla = (x, z) => { const n = API.vrNear(x, z), h = vrGround(x, z); return n.i >= 0 && n.dd < 0 ? Math.max(h, ctx.vergeY(n.i, n.lat > 0 ? 1 : -1, Math.abs(n.lat))) : h; };
+    // one tuft: a card across the way the camera looks, leaned away from it; lit as the ground it stands on
+    const karta = (x, y, z, i, w, h, col) => {
+      const a = (R() - 0.5) * 1.2, c = Math.cos(a), s = Math.sin(a), dx = T.tx[i] * c - T.tz[i] * s, dz = T.tx[i] * s + T.tz[i] * c, n = 0.3 + R() * 0.25, e = w / 2, u = Math.floor(R() * 4) / 4 + 0.004, q = h * Math.cos(n), l = h * Math.sin(n);
+      const A = [x + dz * e, y - 0.03, z - dx * e], E = [x - dz * e, y - 0.03, z + dx * e], f = [col[0] * 0.66, col[1] * 0.68, col[2] * 0.62];
+      ch.get(x, z).quadON(A, E, [E[0] + dx * l, y + q, E[2] + dz * l], [A[0] + dx * l, y + q, A[2] + dz * l], U, U, U, U, [x + dx * 4, y - 3, z + dz * 4], f, f, col, col, [[u, 0], [u + 0.242, 0], [u + 0.242, 1], [u, 1]]); st.trava++; };
+    const barva = (x, z, suho) => { const g = ctx.gColAt(x, z), q = API.rpHash(Math.floor(x / 7), Math.floor(z / 7)), k = 1.08 + R() * 0.3; return mix([g[0] * k, g[1] * k, g[2] * k], [0.68, 0.62, 0.4], suho * (0.35 + 0.65 * q) * R()); };
+    for (let s = 0; s < (T.N - 1) * T.ds; s += 1) for (const sd of [1, -1]) {
+      const i = Math.floor(s / T.ds), bar = sd > 0 ? T.br[i] : T.bl[i], w = T.wAt ? T.wAt(i) : T.w;
+      const at = (o) => { const j = (R() - 0.5) * 1.4; return [T.px[i] + T.nx[i] * sd * o + T.tx[i] * j, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * j]; };
+      // the verge, flat to drive on: patches of bare earth, thickest beside the shoulder, and short grass
+      const pas = bar - w - 1.4;
+      if (pas > 0.8) {
+        if (R() < 0.42) { const o = w + 1.5 + R() * R() * pas, [x, z] = at(o); if (!(API.vrStubAt && API.vrStubAt(x, z, 1.6))) { const k = 0.9 + R() * 0.2; B.soil(ctx.scen, tla, x, z, 0.7 + R() * 1.1, [0.5 * k, 0.44 * k, 0.34 * k], R, 0.04); st.zemlja++; } }
+        for (let k = 0; k < 3; k++) { const q = Math.sqrt(R()), o = w + 1.5 + q * pas, [x, z] = at(o); if (R() * 10 > pas + 1.5 || (API.vrStubAt && API.vrStubAt(x, z, 0.6))) continue;
+          const h = 0.1 + R() * 0.08 + 0.08 * q; karta(x, tla(x, z), z, i, h * (2.6 + R() * 1.4), h, barva(x, z, 0.4)); } }
+      // past the barrier line: tall grass at its foot, thinner up to 34 m away
+      for (let k = 0; k < 6; k++) { const o = bar + (k < 2 ? 0.5 + R() * 2.6 : k < 5 ? 1 + R() * 12 : 12 + R() * 22), [x, z] = at(o), n = API.vrNear(x, z); if (n.i >= 0 && n.dd < 0.35) continue;
+        const lc = API.vrLC(x, z); if (lc === 3 || lc === 5 || ctx.excluded(x, z) || API.vrSlope(x, z) > 1.1) continue;
+        const y = vrGround(x, z); if (lc === 1) { if (R() < 0.3) { const q = 0.9 + R() * 0.2; B.soil(ctx.scen, vrGround, x, z, 0.8 + R() * 1.2, [0.43 * q, 0.38 * q, 0.29 * q], R, 0.05); st.listje++; continue; } if (R() < 0.55) continue; }
+        if (R() < (k < 2 ? 0.02 : 0.05)) { const r = 0.24 + R() * 0.16, q = 0.9 + R() * 0.25; listje(ctx.scen.get(x, z), x, y + r * 0.35, z, r, 0.75, [0.31 * q, 0.39 * q, 0.23 * q], R); st.grm++; continue; }
+        const h = 0.22 + R() * 0.2 + (k === 5 ? 0.12 : 0); karta(x, y, z, i, h * (1.5 + R() * 0.8), h, barva(x, z, 0.6)); }
+    }
+    const mat = new THREE.MeshLambertMaterial({ map: travaTex(), vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide }), grp = new THREE.Group();
+    ch.addTo(grp, mat, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } ctx.root.add(grp);
+  }
+
   World.ext.cusco = (scene, tex, opts) => { MESTA.length = 0; const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none',
     road: { line: 'yellow', edgeC: 'white', mouthFine: true, shoulder: [0.86, 1.02, 1.26] },   // (mouthFine: the side roads' mouths in small triangles, js/world-vrsic.js stubGeo)
@@ -254,7 +299,7 @@
       const fm = new THREE.Mesh(g.geometry(), ctx.out.matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; ctx.root.add(fm);
       ctx.out.landmarkFallback = fm;
       if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
-      const krpe = mehkeKrpe(ctx); try { if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco'); } finally { krpe(); }
+      const krpe = mehkeKrpe(ctx); try { rob(ctx); } finally { krpe(); }
       if (World.ext.cuscoDan) World.ext.cuscoDan(ctx);   // the race day beside the road (js/world-cusco-dan.js)
     },
   });
