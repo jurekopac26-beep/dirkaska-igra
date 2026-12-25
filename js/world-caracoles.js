@@ -356,6 +356,9 @@
         const m = new THREE.Mesh(caTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 60, specular: 0x2a3a44 });   // (the high sun: a brighter glint than Vršič's)
+      out.lifeAvoid = (x, z, r) => {   // (no animal in the river or its ponds: their turbid water has no picture, by which js/world-zivali.js knows water)
+        for (const b of P.gul) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.nx + dz * b.nz) < 56 + r && Math.abs(dx * b.tx + dz * b.tz) < 2.4 + r) return true; }
+        return API.vrWater(x, z).e > -r; };
       const siltMat = API.waterMat(tex, { plain: true, vc: true, len: 0.6, amp: 0.6, refl: 0.3, land: 0.9, shal: 0, lap: 0.4 });   // (the river and its ponds: turbid, the colour alone)
       for (const L of P.lakes) {   // a 4 m grid near the road, 8 m farther out, only where the corridor is built
         const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.2, 0.25, 0.21], shal = big ? [0.24, 0.58, 0.54] : [0.36, 0.35, 0.29], sky = big ? [0.5, 0.64, 0.76] : [0.3, 0.32, 0.29];   // (the ponds by the river: its silt, no blue picture)
