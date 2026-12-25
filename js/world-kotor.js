@@ -25,8 +25,8 @@
   // drawn, as far as the high one is within 2.6 m; chevIn: the hairpins' arrows stand on the verge before the low wall, 0.45 m on the road's
   // side of the barrier line. The look only: the barrier line stays, nothing meets the arrows
   LK.railWall = [1.6, 2.6]; LK.chevIn = 0.45;
-  // The ground as the satellite sees it (Sentinel-2, 22. 7. 2025, the same colours the track carries): 8-90 m from the road it is 0.43 / 0.46 /
-  // 0.37 on the flat and on the steep alike, the shared look's was a third darker (its scrub's dark mats, with the bushes themselves
+  // The ground as the satellite sees it (Sentinel-2, 22. 7. 2025, the same colours the track carries): 8-90 m from the road it is 0.40 / 0.43 /
+  // 0.33 on the flat, 0.43 / 0.46 / 0.37 on the slopes and 0.47 / 0.50 / 0.40 on the steep, one grey-green hue, the shared look's was a third darker (its scrub's dark mats, with the bushes themselves
   // standing on them again) and red-brown on the steep. shrub: the ground between the bushes; bank: the steep, grey stony earth; verge: the
   // limestone grit by the road; shoulder: the same grit along the asphalt (its picture is brown, the colour takes that out)
   LK.shrub = [0.37, 0.405, 0.305]; LK.bank = [0.5, 0.49, 0.42]; LK.verge = [0.58, 0.565, 0.515, 0.62]; LK.shoulder = [0.62, 0.74, 0.93];
