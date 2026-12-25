@@ -18,7 +18,7 @@
   // on Katu, the cuts along the road) are no walls, and from the chase camera those strips draw a steep slope as rows of dark steps (Katu 864 of
   // 3293 strips, Bâlea 94; docs/proge/katu.md: »brez stopnic«). aoWorld runs after this wrapper, so out.root.add is wrapped until it is done: an
   // 'ao' mesh loses the strips whose foot is the foot of a face of out.ground (found as aoWorld finds it), and one with none left is not added
-  const aoGround = (out, st) => {
+  const aoGround = (out, st, steep) => {   // (steep: also the strips lying on ground as steep as a wall, whatever stands at their foot: 0.9 m out, they run 20 m down the slope)
     const root = out.root, ground = out.ground; if (!root || !ground || typeof root.add !== 'function') return;
     st.aoQuads = 0; st.aoGround = 0;
     const key = (x, z) => Math.round(Math.fround(x) * 100) + ',' + Math.round(Math.fround(z) * 100);   // (as the strip's Float32 corners hold them)
@@ -40,10 +40,12 @@
       return s;
     };
     // one 'ao' mesh (a 256 m cell of strips; a strip's corners n..n+3, its foot n and n+1, its 6 indices begin with n): false when none is left
+    const lies = (P, n) => { const a = n * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; return ny * ny <= 0.0625 * (nx * nx + nz * nz); };
     const drop = (m, feet) => {
       const g = m.geometry, I = g.index.array, P = g.attributes.position.array, keep = [];
       for (let i = 0; i + 5 < I.length; i += 6) { const n = I[i]; st.aoQuads++;
-        if (feet.has(key(P[n * 3], P[n * 3 + 2]) + '|' + key(P[n * 3 + 3], P[n * 3 + 5]))) st.aoGround++; else keep.push(i); }
+        if (feet.has(key(P[n * 3], P[n * 3 + 2]) + '|' + key(P[n * 3 + 3], P[n * 3 + 5])) || (steep && lies(P, n))) st.aoGround++; else keep.push(i); }
       if (keep.length * 6 === I.length) return true;
       if (!keep.length) { g.dispose(); return false; }
       const nv = keep.length * 4, g2 = new THREE.BufferGeometry(), I2 = nv > 65535 ? new Uint32Array(keep.length * 6) : new Uint16Array(keep.length * 6);
@@ -83,5 +85,7 @@
 
   wrap('balea', aoGround);
   wrap('katu', aoGround);
+  // (Tianmen, with def.aoTeren only: from the chase camera these strips lay as sharp dark shards and squares on the slope below the road, ~3400 m)
+  wrap('tianmen', (out, st) => { if (((window.TRACK_DEFS || []).find(d => d.id === 'tianmen') || {}).aoTeren) aoGround(out, st, true); });
   wrap('caracoles', (out, st) => { aoGround(out, st); wetGround(out, st); });
 })();

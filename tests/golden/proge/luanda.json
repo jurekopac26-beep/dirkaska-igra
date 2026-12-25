@@ -1,7 +1,7 @@
 {
  "sim": {
   "luanda/race/cs": {
-   "digest": "0d6eca769dece709987c64bc",
+   "digest": "bbaf3d92b8292021c60ace38",
    "lead": 2731.3,
    "car0": [
     1013.61,
@@ -15,7 +15,7 @@
    }
   },
   "luanda/demo/cs": {
-   "digest": "52d85c1b3d7343fb6a9663d2",
+   "digest": "f2695f8dbcb423c81e113fe6",
    "lead": 2881.9,
    "car0": [
     1109.87,
@@ -29,7 +29,7 @@
    }
   },
   "luanda/upg/cs": {
-   "digest": "52a81951b34bc85d9265492f",
+   "digest": "ed33b3ba74357b5c67a52609",
    "lead": 2877.2,
    "car0": [
     1107.74,
@@ -43,7 +43,7 @@
    }
   },
   "luanda/crash/cs": {
-   "digest": "91fe8195bbf43587434879b8",
+   "digest": "c4c1ef055e68b78d64b47ba1",
    "lead": 2713.9,
    "car0": [
     955.34,
@@ -57,7 +57,7 @@
    }
   },
   "luanda/formula/cs": {
-   "digest": "2460c96027db0d37cb067592",
+   "digest": "3c3be6c0a444c81a446be350",
    "lead": 3381.3,
    "car0": [
     1271.64,
@@ -71,7 +71,7 @@
    }
   },
   "luanda/lm/cs": {
-   "digest": "bf90b4e0bba97191a615c27e",
+   "digest": "c9d02433fac721bc1d86349d",
    "lead": 3336.3,
    "car0": [
     1236.3,
@@ -85,7 +85,7 @@
    }
   },
   "luanda/car/cs": {
-   "digest": "9a60e38f572b697e7cf5a6d2",
+   "digest": "af7980052949418521fddeff",
    "lead": 2730.9,
    "car0": [
     998.53,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c69ce63431d2087d5290a400"
+   "digest": "2d767c5a15db9baf96749f65"
   },
   "luanda/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7e848115b680bf7a30153524"
+   "digest": "6c99fbee13abe632f36bc22d"
   },
   "luanda/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d4b742706a3e79e24255bf0d"
+   "digest": "16afc6d4404fed2f2cc62312"
   },
   "luanda/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "faaf1106f5bbf7faa1feb801"
+   "digest": "259f3a2f20492c98f7e07298"
   },
   "luanda/cs/car": {
    "finished": 13,
@@ -148,30 +148,31 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b4f029c71e3edafbe3e0c959"
+   "digest": "671a962fbfd13b8a69abcd5b"
   }
  },
  "world": {
   "luanda": {
-   "meshes": 555,
-   "verts": 888496,
-   "instances": 885,
+   "meshes": 551,
+   "verts": 791191,
+   "instances": 937,
    "props": 0,
-   "crowd": 138,
-   "world": "5d19a605",
+   "crowd": 137,
+   "world": "9f4d2e14",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "9ed7ecfa",
-    "-:MeshPhongMaterial": "7895dbf",
-    "rob:MeshLambertMaterial": "84026eb2",
-    "crowd:MeshLambertMaterial": "75e0143c",
+    "-:MeshLambertMaterial": "259c3c61",
+    "-:MeshPhongMaterial": "cb857048",
+    "rob:MeshLambertMaterial": "bf5750b4",
+    "crowd:MeshLambertMaterial": "2204c82a",
     "flags:MeshLambertMaterial": "31277791",
-    "ao:MeshBasicMaterial": "3fb779dd",
+    "ao:MeshBasicMaterial": "46bedeb0",
     "tyremarks:MeshBasicMaterial": "1dc307f5",
     "roadwear:MeshLambertMaterial": "4331d1e0",
-    "life:MeshLambertMaterial": "afbe1209",
-    "life:MeshBasicMaterial": "839e2035"
+    "life:MeshLambertMaterial": "8eeb6618",
+    "lifeShadow:MeshBasicMaterial": "e4b9cc9b",
+    "life:MeshBasicMaterial": "a9252cf3"
    }
   }
  }

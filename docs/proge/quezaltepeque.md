@@ -55,3 +55,23 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md` na zbirni `zbirna/
 - **Fizika, trasa, ograje nespremenjene;** spremeni se samo višina tal pokrajine (golden sveta osveži `golden.yml`). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč).
 - **Stranski učinek:** svet ima 423 kosov namesto 432 (571 tisoč oglišč namesto 575 tisoč): nekaj živali in drobne opreme, ki je stala na nasipu ali se razporeja po tleh, odpade ali se premakne; tribune, hišica redarjev in stavba boksov ostanejo. Preverjeno: brskalniški testi sveta (razen pričakovane razlike golden), grafike, ceste, realizma in obremenitve ter povezani testi.
 - **Slike** (levo prej, desno zdaj, 1015 m in 1030 m): `docs/slike/quezaltepeque/krak-boksi-pred-po.webp`.
+
+## Popravki iz popisa (23. 12. 2026)
+
+Popis na #1627; samo videz (`js/world-quezaltepeque.js`).
+
+- **Grma na boksih** (2996 in 3006 m): na uvozu v bokse in njegovi zunanji črti ni več rastja (`qzPit`); vse drugo rastje ostane, kjer je bilo. Slika (levo prej, desno zdaj, 2980 m): `docs/slike/quezaltepeque/grma-boksi-pred-po.webp`.
+- **Ni dodano, ker podatek ne zadošča**: parkirišča so v OSM samo točke brez obsega (n1543738870, n1543738889, n1543738954, n1700981325); vrata v OSM so ob progi pri 58, 188 in ~2410 m, 27–33 m od osi, ne pri metrih iz popisa; portala podvoza (w141016353) s kamere za avtom pri 2640 in 2680 m nista prepoznavna.
+- **V skupni kodi** (`js/world-rbring.js`, `js/world-realizem13.js`; druga seja): lebdeče in potopljene ograje, stebri mreže, zelena črta izletne cone, nazobčana mrežna ograja 1636–1730 m.
+
+## Tabla razdalje ob asfaltni coni (23. 12. 2026)
+
+Tabla 200 m (1.194 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17); avto jo lahko zbije.
+
+## Asfaltna izletna cona brez zaplat trave (23. 12. 2026)
+
+- **Napaka v risanju (tudi na `main`):** kjer teče ob izletni coni višji sosednji krak (do ~10 m višje), so trikotniki terena (mreža 8 m) in travnata bankina segli čez asfalt cone in del ograje, do 4,3 m nad asfaltom: 7 mest (1194–1222, 1892–1898 in 1930–1944 m levo; 1618–1620, 1638–1646, 1670–1686 in 1730–1744 m desno), skupaj ~1370 m².
+- **Zdaj** (`qzRunoffCap` v `pad`, `js/world-quezaltepeque.js`; skupni graditelj nespremenjen): teren pod cono in tik za njeno ograjo ne sega nad cesto; 0 zaplat (izmerjeno na 1225 točkah). Ograje in napis na coni pri 1200 m so spet vidni v celoti; zelena črta in napisi niso spremenjeni.
+- **Fizika, trasa, ograje nespremenjene** (test proge: isti časi). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč). Golden sveta osveži `golden.yml`: nekaj drobne opreme in gledalcev ob brežini odpade ali se premakne.
+- **Primerjava z OSM do 60 m od osi** (23. 12. 2026): vseh 8 dreves in vse hiše so v podatkih proge (odmik središč do 2,1 m); nič novega za dodati.
+- **Slika** (levo prej, desno zdaj, 1200 m in 1650 m): `docs/slike/quezaltepeque/zaplate-pred-po.webp`.

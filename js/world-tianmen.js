@@ -6,6 +6,12 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; the frame of js/geo.js, 0.85 with no shift, the best within 60 m; its built-up land, under 20 cells, has no colour and takes Rio do
+     Rastro's concrete, which no ground of its uses) */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.tianmen) {
+    World.rastje.MERITVE.tianmen = { podnebje: 'Cfa', lat: 29.06208, lon: 110.480365, delez: { drevesa: 0.847, trava: 0.139, pozidano: 0.002 },
+      barva: { drevesa: 0x374539, trava: 0x566255, pozidano: 0x5a574c }, drevesa: ['listavec', 'bor', 'bambus'] };
+  }
   const API = World.api;
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caH, caProps, caTileOn, clamp, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable,
@@ -55,13 +61,19 @@
   }
   function tmGH(i, j) {   // terrain height at grid vertex (i, j), computed once (VR.G)
     const G = API.VR.G; i = clamp(i, 0, G.nx - 1); j = clamp(j, 0, G.nz - 1); const k = j * G.nx + i; let h = G.h[k];
-    if (h !== h) { h = G.h[k] = tmH(G.x0 + i * VRC, G.z0 + j * VRC); G.dd[k] = CAN.i >= 0 ? CAN.dd : 999; }
+    if (h !== h) { h = tmH(G.x0 + i * VRC, G.z0 + j * VRC); if (T.def.prostDoOgraje) h = API.vrClear(G.x0 + i * VRC, G.z0 + j * VRC, h); G.h[k] = h; G.dd[k] = CAN.i >= 0 ? CAN.dd : 999; }   // (def.prostDoOgraje: js/world-vrsic.js vrClear)
     return h;
   }
   function tmGround(x, z) {   // height of the terrain mesh surface (the same two triangles per cell as the tiles)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
     if (u + v <= 1) { const a = tmGH(i, j); return a + u * (tmGH(i + 1, j) - a) + v * (tmGH(i, j + 1) - a); }
     const d = tmGH(i + 1, j + 1); return d + (1 - u) * (tmGH(i, j + 1) - d) + (1 - v) * (tmGH(i + 1, j) - d);
+  }
+  function tmGround0(x, z) {   // the same surface before def.prostDoOgraje's clearing (vrClear): the race day's barriers behind the hairpins' blocks keep their height
+    const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+    const H = (i, j) => tmH(G.x0 + i * VRC, G.z0 + j * VRC);
+    if (u + v <= 1) { const a = H(i, j); return a + u * (H(i + 1, j) - a) + v * (H(i, j + 1) - a); }
+    const d = H(i + 1, j + 1); return d + (1 - u) * (H(i, j + 1) - d) + (1 - v) * (H(i + 1, j) - d);
   }
   function tmSlope(x, z) { const a = tmGround(x - 2.5, z), b = tmGround(x + 2.5, z), c = tmGround(x, z - 2.5), d = tmGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   const TMCOL = [0, 0, 0];
@@ -214,13 +226,14 @@
     return n;
   }
   function tmFarLod(root, pk, out) {
-    if (API.LOD.tier !== 0 || (out.rastje && out.rastje.drevesa)) return 0;   // (the leaves with the measured hue: the lighter shape would bring back the old green)
-    const L = [];
+    if (API.LOD.tier !== 0) return 0;
+    const L = [], lt = out.rastje && out.rastje.drevesa;   // (lt: the measured hue's multiplier; the lighter shape's leaves take it too, World.rastje.listje: the green vertices)
     pk.slice(0, 4).forEach((t, kind) => {
       const pos = t.base.attributes.position; let lg = null;
       for (const m of root.children) {
         if (!m.isInstancedMesh || m.geometry.attributes.position !== pos) continue;
-        if (!lg) lg = API.ownRnd(() => tmPlantGeo(kind, true));
+        if (!lg) { lg = API.ownRnd(() => tmPlantGeo(kind, true)); const ca = lt && lg.attributes.color;
+          if (ca) for (let k = 0, a = ca.array; k < a.length; k += ca.itemSize) if (a[k + 1] > a[k]) { a[k] *= lt[0]; a[k + 1] *= lt[1]; a[k + 2] *= lt[2]; } }
         if (Object.keys(lg.attributes).sort().join() !== Object.keys(m.geometry.attributes).sort().join()) return;
         const g = m.geometry, lo = API.ownRnd(() => new THREE.BufferGeometry());
         for (const k in g.attributes) lo.setAttribute(k, lg.attributes[k]);
@@ -390,6 +403,7 @@
           if (k < 2 && !(wl && k)) { const q = 0.94 + 0.1 * rpHash(i >> 3, 57 + si); for (let u = 0; u < 3; u++) c[u] = lerp(c[u], pv[u] * q, 0.85); }   // (paved to the ditch's lip)
           return c; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const fuv = (p, i) => [i * T.ds / 10, p[1] / 10];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -403,7 +417,7 @@
             const ci = tr ? dkC : vc[si][i], cj = tr ? dkC : vc[si][j], qi = tr ? dkP(side > 0 ? T.br[i] : T.bl[i]) : vp[si][i], qj = tr ? dkP(side > 0 ? T.br[j] : T.bl[j]) : vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if ((k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) || ((dk[si][i] || tr) && k === 2)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
+              if ((k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) || ((dk[si][i] || tr) && k === 2)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(a, i), fuv(b, i), fuv(c, j), fuv(d, j)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below; fuv: the grit along the road and up the face. wuv, laid flat, has no height: on a face it smeared into vertical streaks)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
           if (onBr[i] && onBr[j]) { const a = Pt(i, -T.bl[i] - 0.68, -1.4), b = Pt(i, T.br[i] + 0.68, -1.4), c = Pt(j, T.br[j] + 0.68, -1.4), d = Pt(j, -T.bl[j] - 0.68, -1.4); gv.quadO(a, b, c, d, null, Pt(i, 0, 2), [wuv(a), wuv(b), wuv(c), wuv(d)], [deck, deck, deck, deck]); }   // (the deck's underside)
@@ -562,7 +576,7 @@
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 6); k <= Math.min(N - 1, c.i1 + 6); k++) { need[sd][k] = 1; blk[sd][k] = 1; } }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (tmGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, tmGH, tmH) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       if (X0) for (let i = 0; i < N; i++) if (Math.abs(i - X0.lo) * T.ds < X0.loZ + 24) { need[0][i] = need[1][i] = 1; blk[0][i] = blk[1][i] = 2; }   // (the lower road under the bridge: between low walls)
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52], cw = [0.92, 0.92, 0.9], ck = [0.1, 0.1, 0.11], cg = [0.66, 0.65, 0.62];
       for (const side of [-1, 1]) {
@@ -594,8 +608,9 @@
         box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.1], null, true);
       }
       if (X0) {   // the bridge's abutments: a concrete face along either side of the lower road, from the ground to the deck, closed to the wing walls at the deck's edges
-        const col = [0.62, 0.61, 0.58], lp = (f) => { const j0 = T.idx(Math.floor(f) * T.ds), j1 = T.idx((Math.floor(f) + 1) * T.ds), t = f - Math.floor(f); return [lerp(T.px[j0], T.px[j1], t), lerp(T.pz[j0], T.pz[j1], t), T.nx[j0], T.nz[j0]]; };
+        const col = [0.72, 0.71, 0.68], lp = (f) => { const j0 = T.idx(Math.floor(f) * T.ds), j1 = T.idx((Math.floor(f) + 1) * T.ds), t = f - Math.floor(f); return [lerp(T.px[j0], T.px[j1], t), lerp(T.pz[j0], T.pz[j1], t), T.nx[j0], T.nz[j0]]; };
         const post = (x, z, top, f, e) => ({ x, z, y0: tmGround(x, z) - 0.5, y1: top, f, e });   // (f: its place along the lower road, in samples)
+        const ga = new GB(true);   // (the faces under the wall's grit, as the retaining walls: plain, they were one flat sheet)
         for (const sd of [-1, 1]) { const pl = [];
           for (let f = X0.lo - 16; f <= X0.lo + 16; f += 0.25) { const [lx, lz, nx, nz] = lp(f), x = lx + nx * sd * abA, z = lz + nz * sd * abA, u = nearI(x, z, X0.up), q = (x - T.px[u]) * T.nx[u] + (z - T.pz[u]) * T.nz[u];
             if (q > -T.bl[u] - 0.6 && q < T.br[u] + 0.6) pl.push(post(x, z, T.hy[u] - 1.4, f, 0)); }
@@ -606,8 +621,15 @@
           { const ef = pl.filter(q => q.e).map(q => q.f), f0 = Math.min(...ef), f1 = Math.max(...ef), keep = pl.filter(q => q.e || ef.length < 2 || (q.f > f0 && q.f < f1)).sort((a, b) => a.f - b.f); pl.length = 0; pl.push(...keep); }
           if (pl.length < 2) continue;
           const ui = nearI(pl[pl.length >> 1].x, pl[pl.length >> 1].z, X0.up), sg = loLat(T.px[T.idx((ui + 4) * T.ds)], T.pz[T.idx((ui + 4) * T.ds)]) * sd > loLat(T.px[ui], T.pz[ui]) * sd ? 1 : -1, ii = T.idx((ui + sg * 5) * T.ds), ins = [T.px[ii], T.hy[ii] - 6, T.pz[ii]];
-          for (let k = 0; k + 1 < pl.length; k++) { const a = pl[k], b = pl[k + 1]; scen.get(a.x, a.z).quadO([a.x, a.y0, a.z], [b.x, b.y0, b.z], [b.x, b.y1, b.z], [a.x, a.y1, a.z], col, ins); }
+          // (the faces lean: their foot 0.4 m out over the lower road's side at the wing walls, so the rock and the wall behind them, battered back 8 cm a
+          // metre, stay behind the concrete all the way down to the lower road; the lean closed at the end with a return back into the wing wall)
+          for (const q of pl) { q.xb = q.x; q.zb = q.z; if (!q.e) continue; const j = nearI(q.x, q.z, X0.lo), d = Math.sign(loLat(q.x, q.z)) * -0.4; q.xb += T.nx[j] * d; q.zb += T.nz[j] * d; }
+          for (let k = 0, u = 0; k + 1 < pl.length; k++) { const a = pl[k], b = pl[k + 1], u1 = u + Math.hypot(b.x - a.x, b.z - a.z) / 10; ga.quadO([a.xb, a.y0, a.zb], [b.xb, b.y0, b.zb], [b.x, b.y1, b.z], [a.x, a.y1, a.z], null, ins, [[u, a.y0 / 10], [u1, b.y0 / 10], [u1, b.y1 / 10], [u, a.y1 / 10]], [col, col, col, col]); u = u1; }
+          for (const [q, r] of [[pl[0], pl[1]], [pl[pl.length - 1], pl[pl.length - 2]]]) { if (!q.e) continue;
+            const j = nearI(q.x, q.z, X0.up), l = Math.sign((q.x - T.px[j]) * T.nx[j] + (q.z - T.pz[j]) * T.nz[j]), x = q.x - T.nx[j] * l, z = q.z - T.nz[j] * l;   // (1 m back)
+            ga.quadO([q.xb, q.y0, q.zb], [x, q.y0, z], [x, q.y1, z], [q.x, q.y1, q.z], null, [r.x, (q.y0 + q.y1) / 2, r.z], [[0, q.y0 / 10], [0.1, q.y0 / 10], [0.1, q.y1 / 10], [0, q.y1 / 10]], [col, col, col, col]); }
         }
+        addM(ga, gMat, true);
       }
     }
 
@@ -779,7 +801,7 @@
         exclPush(x, z, 1.5); nSide++; }
     }
 
-    if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
+    if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, gy0: tmGround0, bar: out.barKind, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
 
     /* ---- spectators: the start and the finish, the checkpoints, every fourth bend, a few groups along the road ---- */
     {

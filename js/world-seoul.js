@@ -3,8 +3,8 @@
    (World.ext.seoul) in a file of its own, on World's shared corridor helpers (World.api: nrPrep's terrain from the track's dem and land
    cover; London's city builders, made for an open road: nothing wraps) and the scenery data of js/data/seoul.js (OpenStreetMap, Copernicus
    DEM, ESA WorldCover, Meta / WRI canopy).
-   The 60 m rule: the detail only within ~60 m of the road, as the chase camera sees it: the park's woods of red pine and oak and the cherry
-   trees along the road, the old city wall of granite with its parapet, the street race's concrete blocks and catch fences, the lamps, the
+   The 60 m rule: the detail only within ~60 m of the road, as the chase camera sees it: the park's woods of red pine and oak, the
+   old city wall of granite with its parapet, the street race's concrete blocks and catch fences, the lamps, the
    zebra crossings and the traffic lights in the town; the houses at the foot of the hill in their OSM footprints. Only generic shapes, with
    no names, words or signs: the tower on the summit (a concrete shaft, a cabin, a red and white mast), the octagonal pavilion, the
    viewpoints' decks, the bus park with its buses, the bus stops, the poem stone (no inscription) and a figure on a plinth (no name).
@@ -24,20 +24,17 @@
   const RIVER = 2.5;   // the Han in the game (m above the sea, as the track's heights): far out, beyond the haze
 
   // ---- the trees (unit height 1, instanced, the soft look A): 0 a red pine (a tall bare reddish trunk, its crown of dark clumps high up),
-  //      1 an oak (a broad round crown), 2 a cherry (lower, spreading: the rows along the road), 3 and 4 the pine and the oak far from the road
+  //      1 an oak (a broad round crown), 3 and 4 the pine and the oak far from the road
   //      (cheaper, no shadows) ----
   function seTreeGeo(kind) {
     const b = new AB(), R = rng(7110 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    const pn = [0.15, 0.26, 0.12], oak = [0.23, 0.36, 0.14], chy = [0.27, 0.4, 0.16];
+    const pn = [0.15, 0.26, 0.12], oak = [0.23, 0.36, 0.14];
     if (kind === 0) {   // (34 faces)
       aTrunk(b, 0, -0.02, 0, 0.024, 0.8, 4, [0.52, 0.33, 0.23]);
       aPuff(b, -0.04, 0.8, 0.02, 0.2, 0.42, pn, R, 0.35, 0.5, 1.3); aPuff(b, 0.09, 0.67, -0.05, 0.15, 0.45, sh(pn, 1.08), R, 0.35, 0.5, 1.3, -0.4);
     } else if (kind === 1) {   // (34 faces)
       aTrunk(b, 0, -0.02, 0, 0.035, 0.6, 4, [0.36, 0.32, 0.27]);
       aPuff(b, -0.03, 0.62, -0.02, 0.32, 0.85, oak, R, 0.24, 0.55, 1.35); aPuff(b, 0.12, 0.55, 0.08, 0.22, 0.85, sh(oak, 1.06), R, 0.22, 0.55, 1.35, -0.4);
-    } else if (kind === 2) {   // (24 faces)
-      aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, [0.3, 0.24, 0.22]);
-      aPuff(b, 0, 0.6, 0, 0.42, 0.6, chy, R, 0.25, 0.55, 1.35);
     } else if (kind === 3) {   // (23 faces)
       aTrunk(b, 0, -0.02, 0, 0.03, 0.7, 3, [0.45, 0.3, 0.22]); aPuff(b, 0, 0.76, 0, 0.22, 0.5, pn, R, 0.3, 0.5, 1.3);
     } else {   // (20 faces)
@@ -102,19 +99,22 @@
     };
     // the ground's colours: the woods' floor of needles and leaves, the park's lawns, the town's paving, the grass of the open slopes; bare earth
     // on the steep banks
+    // the bank down to the town on the left from ~2800 m on: grass, not the bare paving colour of its land cover (the user's choice; assumed, OSM
+    // maps nothing on it); 1 on the bank, fading out at its start and at 48-60 m from the road
+    const GRASS0 = sStart + 2780, bank = (x, z) => { const kp = Object.assign({}, NRN), n = nrNear(x, z), i = n.i, lat = n.lat; Object.assign(NRN, kp); return i < 0 || lat >= 0 ? 0 : sstep(GRASS0, GRASS0 + 25, i * ds) * sstep(60, 48, -lat); };   // (NRN, nrNear's shared answer, is put back for the caller)
     P.colFn = (x, z, ny, dd, cov, o) => {
-      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
+      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), gb = bank(x, z), se = nrLCf(x, z, 3) * (1 - gb);
       let r = 0.52 + (m - 0.5) * 0.1, g = 0.56 + (m - 0.5) * 0.08, b = 0.33 + (q - 0.5) * 0.06;
       const wd = clamp(fo + cov * 0.6, 0, 1); r = lerp(r, lerp(0.42, 0.3, q) + m * 0.06, wd); g = lerp(g, lerp(0.37, 0.41, q) + m * 0.05, wd); b = lerp(b, lerp(0.25, 0.2, q), wd);   // (the woods' floor: needles and leaves in patches of green undergrowth)
       r = lerp(r, 0.44 + m * 0.06, pk); g = lerp(g, 0.6 + m * 0.05, pk); b = lerp(b, 0.3, pk);
       const pv = se * (1 - clamp(cov, 0, 1) * 0.5); r = lerp(r, 0.78 + (m - 0.5) * 0.06, pv); g = lerp(g, 0.77 + (m - 0.5) * 0.06, pv); b = lerp(b, 0.74 + (q - 0.5) * 0.04, pv);
-      const st = sstep(0.85, 0.66, ny) * (1 - pv) * 0.7; r = lerp(r, 0.6, st); g = lerp(g, 0.52, st); b = lerp(b, 0.42, st);
+      const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * 0.7; r = lerp(r, 0.6, st); g = lerp(g, 0.52, st); b = lerp(b, 0.42, st);
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gTex = ownTex(seGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true });
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
-    /* ---- the road: asphalt in sections, the white edge lines and the lanes' dashes, the zebra crossings, the start's line and the finish's
+    /* ---- the road: asphalt in sections, the white edge lines (no dashes between the lanes: the user's choice), the zebra crossings, the start's line and the finish's
        chequered line ---- */
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -156,13 +156,6 @@
     const nearCross = (s, m) => CROSS.some(c => Math.abs(c.s - s) < m);
     {
       const gm = new Chunks(256), y = 0.036;
-      // the lanes' dashes (4 m in every 10, 15 cm wide): two lanes on the park's roads, as many as fit on Sowol-ro; none over the crossings
-      // and the lines of the start and the finish
-      for (let i = 0; i + 2 < N; i += 5) {
-        const s = i * ds; if (nearCross(s + 2, 9) || Math.abs(s - sStart) < 12 || Math.abs(s - sFin) < 12) continue;
-        const w = T.wAt(i), n = Math.max(2, Math.round(2 * w / 3.3)), g = gm.get(T.px[i], T.pz[i]);
-        for (let k = 1; k < n; k++) { const o = -w + k * 2 * w / n; g.quadUp(Pt(i, o - 0.075, y), Pt(i, o + 0.075, y), Pt(i + 2, o + 0.075, y), Pt(i + 2, o - 0.075, y), [WL, WL, WL, WL]); }
-      }
       // the zebra crossings: bars 45 cm wide along the road, 4 m long, across the whole width; a stop line before those with traffic lights
       // (their height between the samples as the asphalt's, not the nearest sample's: on a slope that one hid them under the asphalt)
       const hyF = (s) => { const [i, j, t] = fr(s / ds); return lerp(T.hy[i], T.hy[j], t); };
@@ -542,7 +535,7 @@
       }
     }
 
-    /* ---- the trees: the cherry rows along the road, the park's woods of red pine and oak (the woods' land cover), the lawns' and the town's
+    /* ---- the trees: the park's woods of red pine and oak (the woods' land cover), the lawns' and the town's
        few; within 250 m, farther than 70 m every other one and cheaper ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;   // the crowns sway a little, each tree in its own rhythm (the higher up, the more)
@@ -553,11 +546,11 @@
         'float wK = position.y * position.y * 0.016;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'seTreeWind';
-    const TK = [new IChunks(seTreeGeo(0), tMat, 192), new IChunks(seTreeGeo(1), tMat, 192), new IChunks(seTreeGeo(2), tMat, 192)];
+    const TK = [new IChunks(seTreeGeo(0), tMat, 192), new IChunks(seTreeGeo(1), tMat, 192)];
     const TF = [new IChunks(seTreeGeo(3), tMat, 256), new IChunks(seTreeGeo(4), tMat, 256)];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
-    const CRW = [0.2, 0.32, 0.42, 0.22, 0.36];   // (each kind's crown radius in its width)
+    const CRW = [0.2, 0.32, 0, 0.22, 0.36];   // (each kind's crown radius in its width; no kind 2)
     const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 3) TF[sp - 3].add(x, y, z, rot, wid, hgt, c); else TK[sp].add(x, y, z, rot, wid, hgt, c); nrShade(x, z, wid * CRW[sp], sp === 0 || sp === 3 ? 0.8 : 1); nTrees++; };
     const noTree = (x, z) => excluded(x, z) || inBld(x, z) || inMark(x, z);
@@ -568,16 +561,6 @@
       const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = ax + ux * t, pz = az + uz * t; if (Math.hypot(x - px, z - pz) >= m || nrDist(px, pz) > 70) continue;
       const nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; return true; } return false; };
     const danFit = (x, z, rad) => { let r = rad; for (const e of DAN) { const d = Math.hypot(x - e[0], z - e[1]) - e[2]; if (d < r) r = d; } return r; };
-    {   // the cherries along the road, behind the barriers, both sides: every ~9 m, a gap now and then
-      for (let s = 6; s < L - 6; s += 9) for (const side of [-1, 1]) {
-        if (crH(s, side, 31) < 0.3 || nearCross(s, 7)) continue;
-        const i = T.idx(s), o = side * (bar(i, side) + 2.0 + crH(s, side, 32) * 1.6), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
-        if (noTree(x, z) || nrLC(x, z) === 3 && crH(s, side, 33) < 0.5 || Math.abs(nrGround(x, z) - T.hy[i]) > 4 || onStreet(x, z)) continue;
-        // (the crown as the wood's by the barrier: no wider than 3 m + 1.4 m per metre from it, and off the race day's tents)
-        const hgt = 7 + crH(s, side, 34) * 3.5, cv = 0.9 + crH(s, side, 35) * 0.2, rr = danFit(x, z, Math.min(hgt, 3 + (Math.abs(o) - bar(i, side)) * 1.4) * CRW[2]); if (rr < 1.2) continue;
-        plant(2, x, z, hgt, rr / CRW[2], [cv, cv, cv * 0.95]);
-      }
-    }
     {   // the woods: where and how tall by the canopy model (SD.chm: 16 m cells, the trees' height and their share of the cell); mostly broadleaves, 15 % pines
       const Lt = NRC * NRT, seen = new Set(), CH = SD.chm, chb = CH ? atob(CH.b64) : '';
       const canopy = (x, z) => { const i = Math.floor((x - CH.x0) / CH.cell), j = Math.floor((z - CH.z0) / CH.cell); return i < 0 || j < 0 || i >= CH.nx || j >= CH.nz ? 0 : chb.charCodeAt(j * CH.nx + i); };
@@ -591,13 +574,13 @@
           const p = cl === 1 ? (far ? 0.36 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
           if (h1 >= p) continue;
           const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
-          let capH = 99, capW = 99;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
-          if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; } }
+          let capH = 99, capW = 99, low = false;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
+          if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; const s = nn.i * ds - sStart; low = nn.lat > 0 && s > 2180 && s < 2420; } }   // (low: the low wood on the right at ~2200-2400 m, its crowns wider: the user's choice)
           const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && onStreet(x, z)) continue; seen.add(k);
           const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
           if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
           if (pine) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(far ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (far ? 1.0 : 0.9)), c); }
-          else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(far ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2)), c); }
+          else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(far ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2) * (low ? lerp(1.6, 1, sstep(8, 13, hgt)) : 1)), c); }
         }
       }
     }

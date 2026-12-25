@@ -4,9 +4,9 @@
 
 Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnikov. Na poti so kontrolne točke CP1–CP4 z vmesnimi časi. Po cilju se osebni rekord in lestvica najboljših 10 časov shranita v brskalnik na tej napravi. Pred vožnjo lahko avto nadgradiš (motor, gume, zavore, aerodinamika); nadgradnje veljajo na vseh progah. Proga je sorazmerno skrajšana na ~6,2 km (prava je 19,99 km), višine na zaslonu so prave. Table pred ovinki na zaslonu so enake kot na drugih progah. Nad cesto ni dronov ne TV helikopterja, po zraku ne pada listje.
 
-- **Kronometer** je prvi način proge: rekordi, duhovi, lestvice razredov, medalje, legenda in komentatorjevi stavki vzpona so isti kot prej (shranjeni pod istim ključem `pikes@cs`).
+- **Kronometer** je prvi način proge: rekordi, duhovi, lestvice razredov, medalje, legenda in komentatorjevi stavki vzpona so isti kot prej (shranjeni pod istim ključem). Od 23. 12. 2026 se rekordi štejejo na novo (`recId: 'pikes2'`), ker je cesta dobila višinski profil po javnem modelu višin.
 - **Dirka**: 21 tekmecev (v meniju *Opponents* od 0 do največ 28: za ciljem na vrhu je le ~85 m ceste; `maxRivals`), en vzpon do vrha (izbira v *Circuit race* pod *Open roads*; asfalt ali makadam). Dirka se začne z letečim startom (kolona, glej »Leteči start«); pod štartno črto je le ~40 m ceste, zato se tvoj avto do črte pripelje počasneje. Brez letečega starta (spletna dirka) 22 avtov stoji v vrstah po štiri, 6,6 m narazen (`Race._gridWide`). Za ciljem je do konca ceste le ~100 m, zato so mesta, kamor po cilju zapelje vsak avto, bližje skupaj (od 38 m za črto, izmenično levo in desno, za vseh 22 avtov do konca ceste; pri 22 avtih v dveh vrstah na vsaki strani, zunanja ob asfaltu, zmagovalec na najbolj oddaljenem mestu, da nihče ne pelje mimo parkiranih avtov). Rekordi dirke so ločeni od kronometra (`pikes-race@cs`), komentator ima za dirko svoje stavke. Kvalifikacij ni (odprta cesta), v dirki s prijateljem Pikes Peaka ni.
-- **Vir poti in višin**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
+- **Vir poti in višin**: postavitev (`points`) je ročno narisana, pomanjšana različica (~6,2 km) resnične ceste. Višine (`PIKES_H`, ~440 m vzpona) so iz višinskega modela Copernicus DEM GLO-30 vzdolž črte ceste iz OpenStreetMap (prek Overture Maps): vsak meter proge ima naklon resnične ceste na istem deležu poti (blag začetek pri Crystal Reservoir, strma sredina, spust na grebenu za Devil's Playground, strm konec), postopek in viri v [pikes-profil.md](pikes-profil.md). Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
 - **Rastje**: skupni gozd po višinskih pasovih (`js/world-pikes.js`); v najnižjem pasu, ~180–700 m za startom, posamični rumeni bori (ponderosa) na suhih južnih in zahodnih pobočjih, isti kot na makadamski različici (`js/world-pikesg.js`, odločitev 6. 12.; raziskava in viri v `docs/proge/pikesg.md`, »Kraj«).
 - **Barve tal** (realizem, paket G, odločitev 9. 12. 2026): tla v odtenkih Sentinel-2 po pasovih ESA WorldCover in Copernicus DEM, ista kot na makadamski različici (`PKS2` v `js/world-pikes.js`): pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit; raziskava v `docs/proge/pikesg.md`, »Realizem: barve tal«; slike `docs/slike/realizem/pikes-pred.webp`, `pikes-po.webp`.
 - **Ime ovinka pod vrhom**: zadnji ovinek pred ciljem se imenuje »Ovinek pod vrhom« (angl. *Summit Bend*); prej ime iz tekmovanja. OSM (3. 12. 2026) ovinku imena ne daje; vse lasnice zadnjega kilometra ceste so 240–370 m od vrha *Pikes Peak* (OSM `node/358945053`), zato opisno ime po njem (Matejeva odločitev 3. 12., P118).
@@ -31,7 +31,7 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 | 1200–1400 | 4 | 4 | 4 | 3 | teren za 31/29 m previsok ali prenizek pri 60 m |
 | 1400–1600 | 4 | 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 1600–1800 | 4 | 3 → 4 | 3 | 3 | teren za 17 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj |
-| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica: v OSM je ni, neznano |
+| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica odstranjena 23. 12. (v OSM je ni), jasa in tabla ostaneta |
 | 2000–2200 | 4 | 4 | 4 | 4 | – |
 | 2200–2400 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 2400–2600 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
@@ -59,6 +59,25 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 - **Teren ob cesti** čaka odločitev uporabnika (d12-pikes-teren).
 - **Gozd od ~2600 do ~3300** je delo odprtega #1581.
 - **Melišča** (po krajih d ~2791, 2951, 3072, 3217 in 3423): preizkušene ploskve na slikah niso bile videti kot melišče, zato jih v kodi ni.
-- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; žičnica pri 1959 in potok pri 3564 v OSM nista zapisana, zato je njun izvor neznan.
+- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan (žičnica pri 1959 je odstranjena, glej spodaj).
 
 Popravki in slike: [pikes-osm.md](pikes-osm.md).
+
+## Tretja faza (23. 12. 2026, veja `dodelava/pikes-faza-3`)
+
+Izvedene so izbire uporabnika s strani Odločitve (kartice 318–320); velja za `pikes` in `pikesg` (skupni svet `js/world-pikes.js`).
+
+- **318, Glen Cove, desno parkirišče: še ni dodano.** Izbrano je bilo »dodamo, ko je teren urejen«. Teren ob cesti še ni urejen (#2102 je odprt osnutek in `js/world-pikes.js` ne spreminja; desno pri 2600–2700 m teren pade 4–14 m), zato parkirišče čaka nanj.
+- **319, žičnica pri 1959 m: odstranjena** (postaji, stebri, vrv, sedeži, stojalo in hišica); heliport pri Glen Cove ostane nespremenjen. Jasa žičnice ostane (isti izključitveni krogi v istem vrstnem redu in istih 38 naključnih števil), zato gozd, skale in vse drugo ob progi stoji, kjer je stalo. Obledela tabla ob serpentini ostane. Komentator stebrov in trase žičnice ne omenja več (`js/tracks/pikes.js`, `js/tracks/pikesg.js`).
+- **320, rob snega: mehkejši in nepravilen.** Prehod je trikrat širši (pas šuma ±0,12 namesto ±0,04) in rob premikata dva dodatna šuma (9 m in 60 m). Razporeda snega konec junija ni v nobenem viru, zato je oblika roba **ocena**. Količina snega, izmerjena kot vsota deleža snega v 9209 točkah 8–60 m ob cesti nad mejo snega: 2905 prej, 2938 zdaj (+1,1 %); točk v prehodnem pasu 1569 prej, 2757 zdaj.
+- **Rob trka in naklon ceste se nista spremenila** (spremenjeni so samo okrasni predmeti in barva tal), zato meritev pred/po ni. Risanje: žičnica je odpadla, novega ni nič, torej manj klicev in oglišč kot prej.
+- **Golden**: potrebna sta `pikes` in `pikesg` (samo `golden.yml`, v tej veji ni osvežen).
+- **Odprto vprašanje** (ni odločeno): ali ostaneta obledela tabla ob serpentini in jasa nekdanje žičnice.
+
+Slike s kamero za avtom, prej in potem:
+
+| | prej | potem |
+|---|---|---|
+| 1940 m, žičnica | ![prej](../slike/pikes-faza-3/zicnica-1940m-pred.webp) | ![potem](../slike/pikes-faza-3/zicnica-1940m-po.webp) |
+| 5200 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5200m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5200m-po.webp) |
+| 5900 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5900m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5900m-po.webp) |
