@@ -693,6 +693,7 @@
       if (!L.hills) for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+      if (L.railKeep) for (const [si, a, b] of L.railKeep) for (let i = a; i <= b; i++) need[si][i] = 1;   // (L.railKeep, [side, first, last sample]: the rail kept where L.bkEnd's raised ground alone would take it away, as js/data/ograje.js has it)
       if (L.mostovi) for (let i = 0; i < N; i++) if (kn[0][i]) need[0][i] = need[1][i] = 1;   // (L.mostovi: the rails along both sides of each bridge)
       const noRail = [new Uint8Array(N), new Uint8Array(N)];   // (the bridges: parapets along the upper road's barriers, low walls along the lower road's, none in the arch where its abutments stand)
       abut = noRail;
