@@ -403,7 +403,7 @@
   const kosi = (C) => { const M = new Map(); return { M, at: (x, z) => { const k = Math.floor(x / C) + ',' + Math.floor(z / C); let o = M.get(k); if (!o) M.set(k, o = { p: [], n: [], t: [], c: [], i: [] }); return o; } }; };
   const tocka = (o, x, y, z, nx, ny, nz, u, v, c) => { o.p.push(x, y, z); o.n.push(nx, ny, nz); o.t.push(u, v); if (c !== undefined) o.c.push(c, c, c); return o.p.length / 3 - 1; };
   const vMreze = (K, root, mat, recv) => { let n = 0; for (const o of K.M.values()) { if (!o.i.length) continue; const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k);
-    g.setAttribute('position', F(o.p, 3)); g.setAttribute('normal', F(o.n, 3)); g.setAttribute('uv', F(o.t, 2)); if (o.c.length) g.setAttribute('color', F(o.c, 3));
+    g.setAttribute('position', F(o.p, 3)); g.setAttribute('normal', F(o.n, 3)); g.setAttribute('uv', F(o.t, 2)); if (o.c.length) g.setAttribute('color', F(o.c, o.c.length * 3 / o.p.length));
     g.setIndex(new THREE.BufferAttribute(o.p.length / 3 > 65535 ? new Uint32Array(o.i) : new Uint16Array(o.i), 1));
     const m = new THREE.Mesh(g, mat); m.receiveShadow = !!recv; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); n += o.p.length / 3; } return n; };
 
@@ -600,13 +600,42 @@
     if (gr.children.length) root.add(gr);
   };
 
+  /* ---------------- the sand traps (T.sand: OpenStreetMap's outlines, def.sand): the builder shades them in long waves that read as dunes. Here level sand of fine
+     grain, a little paler and darker in patches without a pattern, its edge run out over the asphalt in loose grains instead of a cut line. No furrows: no open source
+     tells how it is raked ---------------- */
+  const pesekTex = () => {   // 512 x 512 px, 5 x 5 m, seamless: shallow hollows, grains and small stones; alpha: how far out past the edge a grain still lies
+    const S = 512, D = new Uint8Array(S * S * 4), R = rng(51730), V = new Float32Array(S * S);
+    const sum = (n) => { const G = Float32Array.from({ length: n * n }, R), c = n / S; return (x, y) => { x = (x + S) % S * c; y = (y + S) % S * c; const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + 1) % n;
+      return lerp(lerp(G[j * n + i], G[j * n + i1], u), lerp(G[j1 * n + i], G[j1 * n + i1], u), v); }; };
+    const a = sum(9), b = sum(23), c = sum(61), d = sum(170), H = new Float32Array(S * S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) H[y * S + x] = a(x, y) * 0.5 + b(x, y) * 0.32 + c(x, y) * 0.18;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, q = H[((y + 3) % S) * S + (x + 3) % S] - H[k]; V[k] = 1 + clamp(q * 1.5, -0.1, 0.1) + (d(x, y) - 0.5) * 0.09 + (R() - 0.5) * 0.13; }
+    for (let k = 0; k < 520; k++) { const x = Math.floor(R() * S), y = Math.floor(R() * S), r = R() < 0.85 ? 0.8 : 1.6, l = R() < 0.6 ? 0.7 : 1.16; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) <= r) V[((y + j + S) % S) * S + (x + i + S) % S] *= l; }
+    for (let k = 0; k < S * S; k++) { const v = V[k]; D[k * 4] = clamp(v * 157, 0, 255); D[k * 4 + 1] = clamp(v * 137, 0, 255); D[k * 4 + 2] = clamp(v * 110, 0, 255); D[k * 4 + 3] = clamp(46 + 150 * R() + 90 * (d(k % S, Math.floor(k / S)) - 0.35), 40, 255); }
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  };
+  const pesek = (root, tex, out) => {
+    const L = root.children.filter((m) => m.isMesh && m.material && tex && m.material.map === tex), T = API.T, n4 = API.NR && API.NR.n4, st = { ploskev: L.length, rob: 0 }; if (!L.length || !T.sand || !n4) return st;
+    const ton = (x, z) => 1 + 0.13 * (n4(x, z) - 0.5) + 0.07 * (n4(x * 2.7 + 90, z * 2.7) - 0.5), tx = pesekTex(), mat = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true }); out.ownTex.push(tx);
+    for (const m of L) { const p = m.geometry.attributes.position, c = m.geometry.attributes.color; for (let i = 0; i < p.count; i++) { const k = ton(p.getX(i), p.getZ(i)); c.setXYZ(i, k, k, k); } m.material = mat; }
+    const K = kosi(256), N = T.N, W = [-0.12, 0.22, 0.6, 1.05], A = [3.2, 1.5, 0.8, 0.46];   // the edge: every 4 m, four points across it (m out from it, how much of the sand is left there)
+    for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl;
+      for (const kraj of [0, 1]) { let pr = null, po = null;
+        for (let i = 0; i <= N; i += 2) { const q = i % N, a = G[2 * q], b = Math.min(G[2 * q + 1], br[q] - 0.1); if (!b || b - a < 0.3 || (kraj && br[q] - b < 0.7)) { pr = null; continue; }
+          const x0 = T.px[q], z0 = T.pz[q], o = kraj ? b : a, sm = kraj ? 1 : -1, w = 0.5 + 1.1 * n4(x0 * 3.3 + o * 5 + 40, z0 * 3.3 - o * 2), P = K.at(x0 + side * T.nx[q] * o, z0 + side * T.nz[q] * o), r = [];
+          for (let k = 0; k < 4; k++) { const d = side * (o + sm * (W[k] > 0 ? W[k] * w : W[k])), x = x0 + T.nx[q] * d, z = z0 + T.nz[q] * d, t = ton(x, z); r.push(P.p.length / 3); P.p.push(x, T.hy[q] + 0.052, z); P.n.push(0, 1, 0); P.c.push(t, t, t, A[k]); P.t.push(x / 5, -z / 5); }
+          if (pr && po === P) for (let k = 0; k < 3; k++) { const [a0, a1, b0, b1] = [pr[k], pr[k + 1], r[k], r[k + 1]]; if (side * sm > 0) P.i.push(a0, a1, b1, a0, b1, b0); else P.i.push(a0, b1, a1, a0, b0, b1); st.rob += 2; }
+          pr = r; po = P; } } }
+    const rm = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); st.kosov = vMreze(K, root, rm, true); return st;
+  };
+
   const base = LK.extra, after = LK.after; let zapis = null;
   LK.extra = function (ctx) {
     const r = (base ? base.call(this, ctx) : null) || {};
     try { r.btZidovi = zidovi(ctx); } catch (e) { console.error('bathurst-zidovi:', e); }
-    zapis = { scen: ctx.scen, rec: new API.Chunks(ctx.scen.size, ctx.scen.uv), out: ctx.out, st: r.btTla = { sopi: 0, blazine: 0, zaplate: 0, ostalo: 0, kosi: 0 }, police: [] }; ctx.scen = zapis.rec;   // (the shared ground cover, whose turn comes after ours, lands here)
+    zapis = { scen: ctx.scen, rec: new API.Chunks(ctx.scen.size, ctx.scen.uv), out: ctx.out, st: r.btTla = { sopi: 0, blazine: 0, zaplate: 0, ostalo: 0, kosi: 0 }, police: [], sand: ctx.tex && ctx.tex.sand, r }; ctx.scen = zapis.rec;   // (the shared ground cover, whose turn comes after ours, lands here)
     try { if (LK.cut) r.btUsek = usek(ctx, zapis); } catch (e) { console.error('bathurst-usek:', e); }
     return r;
   };
-  LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); const z = zapis; zapis = null; if (z) try { if (z.polica) polica(o, z.polica); tla(o.root, z); } catch (e) { console.error('bathurst-tla:', e); } };
+  LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); const z = zapis; zapis = null; if (z) try { if (z.polica) polica(o, z.polica); z.r.btPesek = pesek(o.root, z.sand, z.out); tla(o.root, z); } catch (e) { console.error('bathurst-tla:', e); } };
 })();
