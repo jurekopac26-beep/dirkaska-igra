@@ -1,6 +1,6 @@
 # Šipe po vozilih
 
-Pravilo: ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem še vsaj ena; vse so razbite **vsaj en trk pred** tistim, ki vozilo uniči (`Core.PANE`, `js/core.js`; glej »Zadnje šipe«). Vsaka skupina vozil doda samo svoje vrstice. Test: `tests/sipe-vsa-vozila.test.js`.
+Pravilo: ob prvem večjem trku poči ena šipa, ob vsakem naslednjem še ena; vse so razbite **vsaj en trk pred** tistim, ki vozilo uniči (`Core.PANE`, `js/core.js`; glej »Zadnje šipe« in »Po ena šipa na večji trk«). Vsaka skupina vozil doda samo svoje vrstice. Test: `tests/sipe-vsa-vozila.test.js`.
 
 ## Zadnje šipe: vsaj en trk pred uničenjem (25. 12. 2026)
 
@@ -17,6 +17,30 @@ Najslabši primer (veliko malih trkov, ustavljeno tik pred zadnjo šipo, nato ze
 | STRELICA 61 | 2/3 pri 65 %, 97 % | 2/3 pri 35 %, 67 % |
 
 HUDOURNIK 26, SRŠEN 3 in MRAVLJA nimajo stekla, zato pri njih ni česa razbiti. Velja za vseh 261 vozil s steklom in za kombi, avtobus, vlačilec in dostavni tovornjak v prometu. Izjema, ki je nobeno pravilo ne more odpraviti: vozilo skoraj brez škode, ki ga en sam trk, močnejši od zelo hudega, uniči takoj.
+
+## Po ena šipa na večji trk (25. 12. 2026)
+
+Popravek po pregledu (#2308, 8076688526). Večji trk (od 3 povprečnih naprej) razbije **natanko eno** šipo več, najbližjo udarcu. Majhen trk vzame največ enakomeren delež preostalih. Več šip naenkrat vzame samo en trk v vrsti, zadnji pred mejo: to je trk, po katerem bi lahko že naslednji enak ali en zelo hud (`PANE.hard`) vozilo končal, zato takrat počijo vse preostale. KOLIBRI pri enakih udarcih po 10 % škode: prej 1, 2, 3, 4, 6 šip, zdaj 1, 2, 3, 4, 5, 6. Kot prej ostaneta stari pravili: povsem zmečkana stran vozila izgubi vse svoje šipe hkrati, odtrgano kolo pa vse, ki so še cele.
+
+»Ob vsakem večjem trku ena« in »vse vsaj en trk pred uničenjem« se izključita, kadar je trkov do te meje manj kot šip. Meja je pri 70 % škode manj 25 povprečnih udarcev; pri enakih udarcih se to zgodi od moči (0,7 × trkov do uničenja − 25) / (šip − 1) naprej:
+
+| Vozila | Trkov do uničenja | Šip | Vse razbite do | Več šip naenkrat od udarca (povprečnih; škoda) |
+|---|---|---|---|---|
+| avtobus v prometu (`tf2`) | 100 | 16 | 45 % | 3,0; 3 % |
+| vsa druga z 8 šipami (38) | 100 | 8 | 45 % | 6,4; 6,4 % |
+| `pelektricni` | 100 | 7 | 45 % | 7,5; 7,5 % |
+| PREDSEDNIK | 125,5 | 8 | 50 % | 9,0; 7,2 % |
+| vsa druga s 6 šipami (177) | 100 | 6 | 45 % | 9,0; 9 % |
+| MAMUT | 140 | 6 | 52 % | 14,6; 10,4 % |
+| STRELICA 61 | 77,5 | 3 | 38 % | 14,6; 18,9 % |
+| vsa druga s 4 šipami (24) | 100 | 4 | 45 % | 15,0; 15 % |
+| KOLIBRI | 150 | 6 | 53 % | 16,0; 10,7 % |
+| BLISK 30 | 82,2 | 3 | 40 % | 16,3; 19,8 % |
+| `nosorogmt` | 140 | 5 | 52 % | 18,3; 13 % |
+| vsa druga s 3 šipami (6) | 100 | 3 | 45 % | 22,5; 22,5 % |
+| `titan`, `cisterna`, `slonmt` | 140 | 4 | 52 % | 24,3; 17,4 % |
+
+Preostalih devet (`lisica`, `gad`, `levk`, `gibon`, `pescenjak`, `formula`, `goljat`, `kamen`, `zrcalni`) do 25 povprečnih nikoli ne izgubi več šip naenkrat. Test gre po posameznem trku čez vseh 265 vozil s steklom (261 in 4 vozila prometa) z enakimi, mešanimi in naključnimi trki.
 
 ## Promet: avtobus in tovornjaki (#2098 K225b)
 
