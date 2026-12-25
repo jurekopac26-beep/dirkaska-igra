@@ -1010,13 +1010,14 @@
       pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask, cut: null }); });
       API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } });
+      const late = new THREE.Group(); late.matrixAutoUpdate = false;   // (the meshes made on the way, below: the quarters and the joined far chunks)
       // (VISOKA alone: a chunk of 120 m whose nearest edge is within D[0] drawn in quarters of 60 m, each with the shape of its own distance and none outside the picture)
       // only the bushes without flowers (1) and the pines (5): the light shapes of 2, 6 and 7 have the flowers' colour averaged, from 40 to 100 m they paled in plain sight
       const CUT = LOD.tier > 1 ? [1, 5] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
         for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + e.m.position.x) / 60) + ',' + Math.floor((A[i * 16 + 14] + e.m.position.z) / 60); (c.get(q) || c.set(q, []).get(q)).push(i); }
         for (const L of c.values()) { const M = new Float32Array(L.length * 16), C = new Float32Array(L.length * 3), s = new THREE.Sphere(); L.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); C.set(K.subarray(i * 3, i * 3 + 3), o * 3); u.copy(bs).applyMatrix4(m4.fromArray(A, i * 16)); if (o) s.union(u); else s.copy(u); });
           const g = e.g.slice(0, 2).map(b => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = s; return f; });
-          const m = new THREE.InstancedMesh(g[0], e.m.material, L.length); m.instanceMatrix.array.set(M); m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); m.position.copy(e.m.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; root.add(m); m.updateMatrixWorld(true);
+          const m = new THREE.InstancedMesh(g[0], e.m.material, L.length); m.instanceMatrix.array.set(M); m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); m.position.copy(e.m.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; late.add(m); m.updateMatrixWorld(true);
           res.push({ m, g, L: 0, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius }); }
         return res; };
       // (VISOKA alone: where all the chunks of a 240 m square stand in their farthest shape, one mesh of the same instances draws them instead, a quarter of the draw calls; made at the first
@@ -1031,10 +1032,10 @@
             for (let k = o; k < o + c; k++) { M[k * 16 + 12] += dx; M[k * 16 + 14] += dz; } o += c; y0 = Math.min(y0, s.center.y - s.radius); y1 = Math.max(y1, s.center.y + s.radius); }
           for (const e of of) { const s = e.g[0].boundingSphere; r = Math.max(r, Math.hypot(e.m.position.x - x, s.center.y - (y0 + y1) / 2, e.m.position.z - z) + s.radius); }
           m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (y0 + y1) / 2, 0), r);
-          m.position.set(x, 0, z); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; root.add(m); m.updateMatrixWorld(true); res.push({ m, of, on: false }); }
+          m.position.set(x, 0, z); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; late.add(m); m.updateMatrixWorld(true); res.push({ m, of, on: false }); }
         return res; };
       const prev = out.dyn.afterCam;
-      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld);
+      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld); if (late.parent !== root) root.add(late);
         for (const e of sw) { const m = e.m, d = Math.hypot(v.x - m.position.x, v.z - m.position.z) - e.g[0].boundingSphere.radius; let L = 0;
           while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
           if (L !== e.L) { e.L = L; m.geometry = e.g[L]; }
@@ -1044,6 +1045,13 @@
         if (!far) far = API.ownRnd(() => farSets(sw));
         fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));   // (only where three or more of them are in the picture: with fewer the joined mesh saves next to nothing and draws the rest of the square for nothing)
         for (const f of far) { let q = 0; const on = f.of.every(e => e.L === e.g.length - 1 && e.m.visible) && (f.of.forEach(e => { sp.copy(e.g[0].boundingSphere); sp.center.add(e.m.position); if (!e.h && fr.intersectsSphere(sp)) q++; }), q > 2); if (on === f.on) continue; f.on = f.m.visible = on; for (const e of f.of) { e.j = on; e.m.layers.mask = on || e.h ? 0 : e.ly; } } };
+      // no camera (World.update(W, 0, null), the world test's pose): as built, every chunk whole in its full shape and none of the meshes made on the way in the world; which shapes and
+      // which of those meshes there are follows where the camera has been, so the same world was another one at every look. The next picture's afterCam sets them all again
+      const pose = out.dyn.ext;
+      out.dyn.ext = (t, car, cam, race) => { if (pose) pose(t, car, cam, race); if (cam) return;
+        for (const e of sw) { e.L = 0; e.m.geometry = e.g[0]; if (e.on) for (const q of e.cut) q.m.visible = false; e.on = e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; }
+        for (const f of far || []) f.on = f.m.visible = false;
+        root.remove(late); };
       out.plantLod = sw;
     }
 
