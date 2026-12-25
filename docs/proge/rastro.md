@@ -33,3 +33,12 @@ Okolica:
 - Table in napisi so generični (imena krajev, CURVA, NEBLINA, MIRANTE …), brez imen podjetij in znamk.
 
 **Videz, 25. 12. 2026** (samo `js/world-rastro.js`): oporni zidovi med serpentinami imajo lice iz litega betona (opažne plošče, delovni stiki, izcejalne odprtine s sledmi vode, umazanija pod krono, mah ob nogi), krošnje gozda so zaobljene in imajo listje, debla so tanjša, skale ležijo v pobočju v plasteh kot bazalt Serra Geral. Potek ceste, širine in svetilke so nespremenjeni.
+
+Viri za ta videz (navedeni v oddaji 25. 12. 2026; samo dejstva, brez prevzetega besedila ali slik; prvi trije so novinarski članki brez odprte licence):
+
+- betonsko vozišče: [Autopapo, Serra do Rio do Rastro](https://autopapo.com.br/curta/serra-do-rio-do-rastro-a-historia-a-engenharia-e-o-roteiro-da-estrada-mais-sinuosa-do-brasil/);
+- oporni zidovi in odvodnjavanje: [EM](https://www.em.com.br/emfoco/?p=254084);
+- gozd Mata Atlântica: [Gazeta do Povo](https://www.gazetadopovo.com.br/turismo/como-chegar-na-serra-do-rio-do-rastro/);
+- skladi bazaltnih lav: [CPRM, zdaj SGB (brazilska geološka služba)](https://rigeo.sgb.gov.br/handle/doc/24787?locale=en), uporabljen samo povzetek; licenca zapisa ni preverjena.
+
+**Sklep iz opisov, ne posnetek resničnega zidu ali skale**: vzorec opaža, izcejalne odprtine s sledmi vode in oblika skal. Fotografij z odprto licenco pri izdelavi ni bilo mogoče odpreti. Neodvisni pregled in ta dopis vsebine štirih strani nista mogla preveriti (omrežje jih zavrne). Potek ceste, raba tal in višine so še naprej iz OpenStreetMap, ESA WorldCover in Copernicus DEM (`README.md`, »Zasluge«).
