@@ -818,7 +818,7 @@
         const hh = T.hd[v.i], c = Math.cos(hh), sn = Math.sin(hh), nx = T.nx[v.i] * v.sd, nz = T.nz[v.i] * v.sd;
         for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3 || osmAt.some(([x, z]) => Math.hypot(px - x, pz - z) < 3.6)) continue;
           parkOn(caCar, chGround, 4.4, scen.get(px, pz), px, chGround(px, pz), pz, hh + PI / 2, carCols[Math.floor(RV() * carCols.length)]); }
-        { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.6, 0.52, 0.42], RV, 0.1), [0.66, 0.6, 0.5], true); } }   // the wall at the drop
+        { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.5, 0.45, 0.38], RV, 0.1), [0.52, 0.49, 0.44], true); } }   // the wall at the drop
         for (let k = 0; k < 4; k++) { const u = (RV() - 0.5) * v.r * 1.4, px = v.x + c * u + nx * (v.r - 1.6), pz = v.z + sn * u + nz * (v.r - 1.6); if (vrNear(px, pz).dd < 1) continue; person(px, pz, Math.atan2(nz, nx) - PI / 2); }
       }
     }
@@ -856,7 +856,8 @@
           const g = scen.get(T.px[i], T.pz[i]);
           if (onBr[i] && onBr[i + 1]) {   // the bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
-            g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn); nRail++;
+            const kb = 0.88 + 0.2 * rpHash(i, 83 + side), lo = [0.34 * kb, 0.34 * kb, 0.32 * kb], hi = [0.47 * kb, 0.475 * kb, 0.47 * kb], tp = [0.52 * kb, 0.52 * kb, 0.51 * kb];   // (weathered concrete: darker towards its foot, each cast a shade of its own)
+            g.quadO(a, b, c, d, hi, inn, null, [lo, lo, hi, hi]); g.quadO(a2, b2, c2, d2, hi, inn, null, [lo, lo, hi, hi]); g.quadO(d, c, c2, d2, tp, inn); nRail++;
           } else if (nd[i] && nd[i + 1] && steelAt(i, side)) {   // the steel crash barrier OpenStreetMap maps (def.osm.odbojna): a W-beam as high as the wall, a front, a back and a top face, a post every 4 m
             const a = Q(i, 0.42), b = Q(i + 1, 0.42), c = Q(i + 1, 0.75), d = Q(i, 0.75), a2 = Q(i, 0.42, 0.09), b2 = Q(i + 1, 0.42, 0.09), c2 = Q(i + 1, 0.75, 0.09), d2 = Q(i, 0.75, 0.09), inn = Q(i, 0.6, 0.045);
             g.quadO(a, b, c, d, [0.72, 0.74, 0.76], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.62, 0.64], inn); g.quadO(d, c, c2, d2, [0.74, 0.76, 0.78], inn);
