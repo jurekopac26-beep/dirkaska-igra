@@ -63,7 +63,8 @@ try {
   T.check('from below, the truck tapped: the car down, then the large one on the table', u && !v.under && v.car === big && v.lift < 0.001, JSON.stringify({ u, v }));
 
   // 5. (a garage never leafed in yet: the car it opened with, not the half's first, comes back after the first look at the large ones)
-  await page.evaluate(() => { __garage.hold = false; }); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), p5 = await c2.newPage(); p5.on('pageerror', e => errors.push(e.message));
+  // (the first page is done: closed, so that its drawing does not hold up the second page's loading; a request cut off by the closing is no error)
+  page.removeAllListeners('requestfailed'); await ctx.close(); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), p5 = await c2.newPage(); p5.on('pageerror', e => errors.push(e.message));
   await p5.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', guide: 1 })));
   await p5.goto(srv.base + '/garaza.html'); await p5.waitForFunction(() => window.__garage && Garage3D.ready && document.getElementById('g-load').classList.contains('done'), null, { timeout: 180000, polling: 200 });
   const car5 = () => p5.evaluate(() => __garage.S.car), a5 = await car5(); await p5.click('#g-vrsta [data-act=velika]'); const b5 = await car5(); await p5.click('#g-vrsta [data-act=osebna]'); const d5 = await car5(); await c2.close();
