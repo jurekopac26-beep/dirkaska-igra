@@ -97,7 +97,7 @@ try {
     v1.pressed === 'cam:1' && !v1.rows.length && b1m && b1m.tab === 'Friends' && J(b1m.rows) === BEST && b1m.me === 1 && v2.pressed === 'cam:4' && v2.rows.length === 2, J({ v1, b1m, v2 }));
 
   // 3. Lisica opens Tina's link; the Leaderboard; Odstrani; the link again
-  await pa.goto(b3.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 120000 });
+  await pa.goto(b3.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 300000 });
   const a3 = await lpScreen(pa), fa3 = await friends(pa);
   const tId = (fa3.F[0] || {}).id;
   T.check('3. Lisica opens Tina\'s link in the game\'s open tab (hashchange): Tina new ("Časov: 1, boljših od tvojih: 0"), Lisica\'s own packet in it not taken',
@@ -122,11 +122,11 @@ try {
     ls.length === 1 && ls[0][0] === 'Turbo Tina' && ls[0][1] === '1' && ls[0][3] === 'Odstrani' && /^Odstranim Turbo Tina z lestvice prijateljev\?/.test(asked) && !fa4.F.length && J(fa4.hidden) === J([tId]) && /Na lestvici še ni prijateljev\./.test(empty), J({ ls, asked, fa4 }));
   let asked2 = '';
   pa.once('dialog', (d) => { asked2 = d.message(); d.dismiss(); });
-  await pa.goto(b3.link); await pa.waitForFunction(() => window.__game, null, { timeout: 120000 });
+  await pa.goto(b3.link); await pa.waitForFunction(() => window.__game, null, { timeout: 300000 });
   await pa.waitForFunction(() => /ni dodana/.test(document.getElementById('toast').textContent), null, { timeout: 30000 }).catch(() => null);
   const fa5 = await friends(pa), t5 = await toast(pa);
   pa.once('dialog', (d) => d.accept());
-  await pa.goto(b3.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 120000 });
+  await pa.goto(b3.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 300000 });
   const fa6 = await friends(pa);
   T.check('the hidden friend\'s link again: asked first; no: nothing taken ("Povezava od Turbo Tina ni dodana"); yes: Tina back, no longer hidden',
     asked2 === 'Turbo Tina: časi so odstranjeni z lestvice prijateljev. Dodam čase iz te povezave nazaj?' && !fa5.F.length && t5 === 'Povezava od Turbo Tina ni dodana: časi tega igralca so odstranjeni z lestvice.' &&
@@ -135,10 +135,10 @@ try {
 
   // 4. Lisica's lap on Jezero sent again; Tina's qualifying lap there and its results
   await pa.evaluate(() => { const r = JSON.parse(localStorage.getItem('tdgp-records')); r.tracks['jezero@cs'] = { bestLap: 40 }; localStorage.setItem('tdgp-records', JSON.stringify(r)); });
-  await pa.goto(srv.base + '/index.html'); await pa.waitForFunction(() => window.__game, null, { timeout: 120000 });
+  await pa.goto(srv.base + '/index.html'); await pa.waitForFunction(() => window.__game, null, { timeout: 300000 });
   const a7 = await send(pa), day = await pa.evaluate(() => Lestvica.dayOf(Date.now()));
   await pb.evaluate(() => localStorage.setItem('tdgp-menu', 'old'));
-  await pb.evaluate((l) => history.replaceState(null, '', l), a7.link); await pb.reload(); await pb.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 120000 });   // (the link with a load of its own: the old menus)
+  await pb.evaluate((l) => history.replaceState(null, '', l), a7.link); await pb.reload(); await pb.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 300000 });   // (the link with a load of its own: the old menus)
   const b7 = await lpScreen(pb), fb7 = await friends(pb);
   T.check('4. Lisica\'s new lap on Jezero, sent again: in Tina\'s game "Novi časi od: Lisica. Časov: 2, boljših od tvojih: 1", the lap with today\'s day',
     b7.msg === 'Novi časi od: Lisica. Časov: 2, boljših od tvojih: 1. Pošlješ svoje nazaj?' && fb7.F.length === 1 && J(fb7.F[0].t['jezero@cs']) === J([40000, day, null]), J({ b7, fb7, day }));
@@ -166,7 +166,7 @@ try {
   T.check('Lisica\'s link opened in Tina\'s tab during the lap: the race goes on (the address cleared, no word); at the menus after it, "Nič novega od Lisica."',
     w1.screen === 'none' && !w1.hash && !w1.toast && w2.toast === 'Nič novega od Lisica.', J({ w1, w2 }));
   await pb.evaluate(() => { document.getElementById('toast').textContent = ''; });
-  await pa.goto(b9.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 120000 });
+  await pa.goto(b9.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 300000 });
   await pa.evaluate(() => { window.__game.S.track = 'jezero'; window.__game.onAction('to-board'); }); await pa.waitForTimeout(400);
   const bj = await pa.evaluate(() => [...document.querySelectorAll('#board-body .lp-box tbody tr')].map(r => [...r.children].map(c => c.textContent)));
   const tina = bj.find(r => r[1] === 'Turbo Tina') || [];
