@@ -266,3 +266,150 @@
     return r;
   };
 })();
+
+/* =========================================================================
+   The concrete walls, the fences and the paint beside the road. By OpenStreetMap (ODbL 1.0) walls (barrier=wall) line the whole lap and there is
+   no guard rail anywhere: the builder's steel rails become walls where the map has one. A wall is bare weathered concrete cast in panels (own texture:
+   joints, water streaks, dirt at the foot, tyre marks where the cars come close at a bend's exit). The map has no colour, height or panel length: assumed
+   1.1 m as in the game, 4 m panels, grey. The coloured name boards, the high mesh fence all round the lap and the green stripe by the run-offs have no source
+   and are gone; the debris fence stands on the pit straight (570 m, up to 2.5 m above the road's edge: docs/proge/bathurst.md) and the
+   wire fences (barrier=fence) where the map has them, 1.8 m high (assumed). The barriers of the driving (Core) stay where they are.
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api) return;
+  const API = World.api, LK = (API.rbLook || {}).bathurst;
+  if (!LK) return;
+  const { rng, clamp, lerp, sstep } = API;
+  // a wall by the map where the builder would set a steel rail ([from, to (m), side; 0 = both])
+  const ZID = [[1318, 1678, 0], [3838, 3858, 0], [5498, 5668, -1], [5068, 5228, 1], [5540, 5776, 1]];
+  // tyre marks on the wall: outside of a bend, from its apex to some 50 m past it, where the wall stands close to the asphalt
+  const SLEDI = [[300, 400, 1], [1756, 1830, 1], [1876, 1965, 1], [2016, 2100, -1], [2193, 2270, -1], [3180, 3245, -1], [3250, 3320, 1], [3330, 3410, -1], [3390, 3460, 1], [3440, 3510, -1], [3630, 3700, -1], [3757, 3850, 1]];
+  const MREZA = [[5804, 6195], [0, 180]], TABLE = [[5800, 6195], [0, 280]];   // the debris fence (right) and the boards on the pit straight (m)
+  // w1107940975, w1107940976 (two runs), w1108462287, w1108462317, w1120533344, w1120533346, w1120533347, w1149000680
+  const OGRAJE = [
+    [-897.8, 1067.9, -867.9, 1073, -846.8, 1100.1, -842.3, 1137.9, -861.4, 1245.4, -884.9, 1275.1, -926.2, 1299, -932.5, 1305.3],
+    [-915.4, 1292.8, -924.1, 1284.5, -927, 1283.3, -958.8, 1311.4, -1063.1, 1417.7, -1085.7, 1479.6, -1091.5, 1488.5, -1091.6, 1497, -1110.9, 1565.2, -1006.9, 1732.4, -962.7, 1799.9, -963.6, 1809, -958.3, 1809.2, -953.7, 1810.7, -949.7, 1814, -923.9, 1840.1, -907.1, 1844.9, -899.5, 1848, -894.5, 1851, -886, 1858.3, -872.8, 1862.8, -834.4, 1859, -740.5, 1833.1, -677, 1832.6, -671.8, 1834.4, -671.6, 1830.4, -629.7, 1833.7, -573.2, 1864.9, -562.6, 1872.8, -502.6, 1862.3, -472.6, 1887.5, -470.3, 1925.8, -410.9, 1923.7, -388.1, 1944.3, -307.3, 2005.4, -251.5, 2028.7, -223, 2069.9, -204.1, 2113.3, -185.3, 2130.7, -156.1, 2141.2, -149, 2131.3, -106.2, 2164],
+    [-147.8, 2183.9, -219.4, 2136.4, -261.1, 2063.5, -296.4, 2037.9, -326.3, 2012.4, -347.1, 1992.7, -353.2, 1982.1, -377.9, 1960.7, -412.8, 1928.6, -470.7, 1937.9, -489.4, 1939.2, -507.4, 1937.7],
+    [-222.8, 122.1, -227.3, 121.1, -206.4, -2.3],
+    [-276.3, 240.5, -268.7, 243.7, -277.6, 291.1, -328.4, 541.7, -344.1, 538.8],
+    [-297.4, -65.7, 92.3, 0, 110, 1.7, 122.1, 4.2],
+    [133.2, 5.7, 151.9, 10.1, 174.1, 12.3, 193.4, 12.2, 210.1, 10.7, 234, 6.1, 251.9, 0.9, 270.5, -6.5],
+    [297.9, 25.8, 277.8, 45.4, 261.9, 75, 224.1, 311.6],
+    [-328.4, 541.7, -296.4, 547.4],
+  ];
+  const inR = (L, m, s) => { for (const [a, b, q] of L) if (m >= a && m < b && (!q || !s || q === s)) return true; return false; };
+  const kind0 = LK.barKind;
+  LK.barKind = (f, s) => (inR(ZID, f * (API.T ? API.T.len : 6194.1), s) ? 1 : kind0 ? kind0(f, s) : undefined);
+  LK.wallLook = () => ({ c: [[0.4, 0.37, 0.31], [0.55, 0.54, 0.51], [0.6, 0.59, 0.56], [0.63, 0.62, 0.59], [0.58, 0.57, 0.54]], h: 1.1 });   // (the builder's wall under the texture: its ends and its back)
+  LK.noAds = true;
+  LK.fence = { sides: [], col: [0.46, 0.47, 0.46], top: 2.5, post: [0.46, 0.47, 0.46] };
+
+  /* 12 m of wall in three panels, four rows: the face with few tyre marks, its top, the face with many, its top */
+  const FOOT = -0.1, TOP = 1.12, ROWS = [[0, 98, 1, 4], [100, 27, 0, 0], [128, 98, 1, 24], [228, 27, 0, 0]];
+  const betonTex = () => {
+    const W = 1024, H = 256, R = rng(2512), D = new Uint8Array(W * H * 4), L = new Float32Array(W * H).fill(0.6), Z = new Float32Array(W * H);
+    const noise = (nx, ny) => { const g = Float32Array.from({ length: nx * (ny + 1) }, () => R() * 2 - 1);
+      return (x, y) => { const a = x / W * nx, b = y / H * ny, i = Math.floor(a), j = Math.min(ny - 1, Math.floor(b)), p = a - i, q = b - j, s = p * p * (3 - 2 * p), t = q * q * (3 - 2 * q), k = (i + 1) % nx;
+        return lerp(lerp(g[i + j * nx], g[k + j * nx], s), lerp(g[i + (j + 1) * nx], g[k + (j + 1) * nx], s), t); }; };
+    const n1 = noise(11, 8), n2 = noise(52, 20), n3 = noise(210, 64), tint = [0, 1, 2].map(() => (R() - 0.5) * 0.07);
+    for (const [r0, h, face, marks] of ROWS) {
+      const sk = new Float32Array(W), sl = new Float32Array(W).fill(1);   // water streaks from the top: how dark, how long (m)
+      if (face) for (let k = 0; k < 44; k++) { const x0 = R() * W, w = 2 + R() * 9, d = 0.04 + R() * R() * 0.17, l = 0.25 + R() * 0.8; for (let x = Math.floor(-w); x <= w; x++) { const i = (Math.floor(x0 + x) + W) % W, e = d * (1 - Math.abs(x) / (w + 1)); if (e > sk[i]) { sk[i] = e; sl[i] = l; } } }
+      for (let r = 0; r < h; r++) { const y = face ? FOOT + (TOP - FOOT) * r / (h - 1) : 0; for (let x = 0; x < W; x++) {
+        const i = x + (r0 + r) * W, pan = Math.floor(x / W * 3), jo = Math.abs(((x / W * 3 + 0.5) % 1) - 0.5) * W / 3, a = n2(x, r0 + r);
+        let b = (face ? 0.605 : 0.64) + 0.045 * n1(x, r0 + r) + 0.035 * a + 0.03 * n3(x, r0 + r) + 0.03 * (R() - 0.5) + tint[pan];
+        if (face) { b -= sk[x] * clamp(1 - (TOP - y) / sl[x], 0, 1); if (y > TOP - 0.03) b += 0.04; Z[i] = sstep(0.24, -0.04, y + 0.07 * a) * 0.75; }   // (Z: earth washed up at the foot)
+        else if (a > 0.35) b -= 0.09 * sstep(0.35, 0.8, a);   // (lichen on the top)
+        L[i] = b * (jo < 1.1 ? 0.5 : jo < 2.4 ? 0.84 : 1);
+      } }
+      for (let k = 0; k < marks; k++) {   // a tyre's mark: long, nearly level, streaked, fading at both ends
+        const x0 = R() * W, len = (0.5 + R() * R() * 3.2) / 12 * W, y0 = r0 + (0.32 + R() * 0.42 - FOOT) / (TOP - FOOT) * (h - 1), th = 0.8 + R() * 3.4, dk = 0.2 + R() * 0.42, sl1 = (R() - 0.5) * 0.05;
+        for (let x = 0; x < len; x++) { const t = x / len, e = dk * Math.pow(Math.sin(Math.PI * t), 0.6), i = Math.floor(x0 + x) % W, c = y0 + sl1 * x; for (let r = Math.floor(c - th); r <= c + th; r++) if (r > r0 + 4 && r < r0 + h - 8) L[i + r * W] *= 1 - e * (1 - Math.abs(r - c) / (th + 1)) * (0.65 + 0.35 * n3((x0 + x) * 0.25 % W, r * 2 % H)); }
+      }
+    }
+    for (const [r, from] of [[98, 97], [99, 100], [127, 126], [226, 225], [227, 228], [255, 254]]) for (let x = 0; x < W; x++) { L[x + r * W] = L[x + from * W]; Z[x + r * W] = Z[x + from * W]; }
+    for (let i = 0; i < W * H; i++) { const b = L[i], z = Z[i]; D[i * 4] = clamp(lerp(b, 0.44 * b / 0.6, z), 0, 1) * 255; D[i * 4 + 1] = clamp(lerp(b * 0.985, 0.37 * b / 0.6, z), 0, 1) * 255; D[i * 4 + 2] = clamp(lerp(b * 0.94, 0.27 * b / 0.6, z), 0, 1) * 255; D[i * 4 + 3] = 255; }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return t;
+  };
+  /* 1 m of wire mesh, 2.5 m high (rows 0-383), over it the soft shade at a wall's foot (rows 400-511) */
+  const mrezaTex = () => {
+    const W = 128, H = 512, D = new Uint8Array(W * H * 4), w = (t) => Math.abs(t - Math.round(t)) * 0.1 / Math.SQRT2;
+    for (let r = 0; r < H; r++) for (let x = 0; x < W; x++) {
+      const i = (x + r * W) * 4; let a = 0, c = 118;
+      if (r < 384) { const u = (x + 0.5) / W, y = (r + 0.5) / 384 * 2.5, d = Math.min(w((u + y) * 10), w((u - y) * 10)); a = clamp((0.0069 - d) / 0.0078, 0, 1) * 0.9; for (const k of [0.04, 0.9, 1.78, 2.47]) a = Math.max(a, clamp((0.011 - Math.abs(y - k)) / 0.0078, 0, 1) * 0.9); }
+      else if (r >= 392) { c = 14; a = 0.36 * Math.pow(1 - clamp((r - 400) / 111, 0, 1), 1.7); }
+      D[i] = c; D[i + 1] = c; D[i + 2] = c * 0.98; D[i + 3] = a * 255;
+    }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return t;
+  };
+
+  // indexed pieces by squares of the map, one mesh each
+  const kosi = (C) => { const M = new Map(); return { M, at: (x, z) => { const k = Math.floor(x / C) + ',' + Math.floor(z / C); let o = M.get(k); if (!o) M.set(k, o = { p: [], n: [], t: [], c: [], i: [] }); return o; } }; };
+  const tocka = (o, x, y, z, nx, ny, nz, u, v, c) => { o.p.push(x, y, z); o.n.push(nx, ny, nz); o.t.push(u, v); if (c !== undefined) o.c.push(c, c, c); return o.p.length / 3 - 1; };
+  const vMreze = (K, root, mat, recv) => { let n = 0; for (const o of K.M.values()) { if (!o.i.length) continue; const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k);
+    g.setAttribute('position', F(o.p, 3)); g.setAttribute('normal', F(o.n, 3)); g.setAttribute('uv', F(o.t, 2)); if (o.c.length) g.setAttribute('color', F(o.c, 3));
+    g.setIndex(new THREE.BufferAttribute(o.p.length / 3 > 65535 ? new Uint32Array(o.i) : new Uint16Array(o.i), 1));
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = !!recv; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); n += o.p.length / 3; } return n; };
+
+  const zidovi = (ctx) => {
+    const { nrGround: gH, nrNear, cyl } = API, T = API.T, N = T.N, root = ctx.root, bk = ctx.out.barKind, st = { beton: 0, mreza: 0, table: 0, ograje: 0 };
+    if (!bk || !ctx.vergeAt) return st;
+    const bar = (s) => (s > 0 ? T.br : T.bl), jeVal = (s) => { const b = bar(s), L = new Float32Array(N); for (let i = 0; i < N; i++) { const v = ctx.vergeAt(i, s, b[i] + 0.12) + 0.126; L[i] = v > 0.03 ? v : 0; } return L; };
+    const X = (i, o) => T.px[i] + T.nx[i] * o, Zz = (i, o) => T.pz[i] + T.nz[i] * o, B = kosi(256), M = kosi(256), rv = (r) => (r + 0.5) / 256, mv = (r) => (r + 0.5) / 512;
+    for (const s of [-1, 1]) {
+      const b = bar(s), dv = jeVal(s), on = (i) => bk(i, s) === 1;
+      for (let t = 0; t * 6 < N; t++) {
+        const h = Math.sin(t * 127.1 + s * 311.7) * 43758.5453, f = h - Math.floor(h), off = Math.floor(f * 3) / 3, r0 = inR(SLEDI, (t * 6 + 3) * T.ds, s) ? 128 : 0; let pr = null;
+        for (let j = 0; j <= 6; j++) {
+          const i = (t * 6 + j) % N; if (t * 6 + j > N) break; if (!on(i)) { pr = null; continue; }
+          const o = B.at(X((t * 6 + 3) % N, 0), Zz((t * 6 + 3) % N, 0)), u = j / 6 + off, y = T.hy[i] + dv[i], a = s * (b[i] + 0.1), e = s * (b[i] + 0.46), nx = -s * T.nx[i], nz = -s * T.nz[i], k = 0.97 + 0.045 * Math.sin(i * 0.037 + s) + 0.03 * Math.sin(i * 0.0113 + 2 * s) + 0.03 * (f - 0.5);
+          const q = [tocka(o, X(i, a), y + FOOT, Zz(i, a), nx, 0, nz, u, rv(r0), k * 0.86), tocka(o, X(i, a), y + TOP, Zz(i, a), nx, 0, nz, u, rv(r0 + 97), k), tocka(o, X(i, a), y + TOP, Zz(i, a), 0, 1, 0, u, rv(r0 + 100), k), tocka(o, X(i, e), y + TOP, Zz(i, e), 0, 1, 0, u, rv(r0 + 126), k)];
+          if (pr) for (const c of [0, 2]) { const A = pr[c], Bb = q[c], C = q[c + 1], D = pr[c + 1]; if (s > 0) o.i.push(A, C, Bb, A, D, C); else o.i.push(A, Bb, C, A, C, D); }
+          pr = q;
+        }
+      }
+      // the soft shade on the verge at the wall's foot
+      let p = null; for (let i = 0; i <= N; i++) { const k = i % N; if (!on(k)) { p = null; continue; }
+        const a = b[k] + 0.09, e = b[k] - 0.5, g = (d) => { const v = ctx.vergeAt(k, s, d); return T.hy[k] + (v > -5 ? v : 0) + 0.08; }, o = M.at(X(k - k % 60, 0), Zz(k - k % 60, 0)), nov = k % 60 === 0;
+        const put = (o) => [tocka(o, X(k, s * a), g(a), Zz(k, s * a), 0, 1, 0, 0.5, mv(400)), tocka(o, X(k, s * e), g(e), Zz(k, s * e), 0, 1, 0, 0.5, mv(511))];
+        if (p) { const q = nov && p.o !== o ? put(p.o) : put(o), A = p.q[0], Bb = q[0], C = q[1], D = p.q[1]; if (s > 0) p.o.i.push(A, Bb, C, A, C, D); else p.o.i.push(A, C, Bb, A, D, C); p = nov && p.o !== o ? { o, q: put(o) } : { o, q }; }
+        else p = { o, q: put(o) }; }
+    }
+    // a piece of wire mesh between two feet, seen from both sides and lit alike (normals up)
+    const kos = (x0, y0, z0, x1, y1, z1, u, h0, h1) => { const o = M.at((x0 + x1) / 2, (z0 + z1) / 2), l = Math.hypot(x1 - x0, z1 - z0), v = (h) => mv(clamp(h / 2.5 * 384, 0, 383)), a = tocka(o, x0, y0 + h0, z0, 0, 1, 0, u, v(h0)), b = tocka(o, x1, y1 + h0, z1, 0, 1, 0, u + l, v(h0)), c = tocka(o, x1, y1 + h1, z1, 0, 1, 0, u + l, v(h1)), d = tocka(o, x0, y0 + h1, z0, 0, 1, 0, u, v(h1));
+      o.i.push(a, b, c, a, c, d, a, c, b, a, d, c); return (u + l) % 1; };
+    const JEKLO = [0.42, 0.43, 0.43];
+    { const b = T.br, dv = jeVal(1), at = (i) => { const o = b[i] + 0.29; return [X(i, o), T.hy[i] + dv[i], Zz(i, o)]; }; let u = 0;   // the debris fence on the pit straight's wall
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N, k = bk(i, 1); if (!inR(MREZA, i * T.ds) || k < 1 || bk(j, 1) < 1) continue; const P = at(i), Q = at(j); u = kos(P[0], P[1], P[2], Q[0], Q[1], Q[2], u, 1.1, 2.5); st.mreza++;
+        if (i % 2 === 0) cyl(ctx.scen.get(P[0], P[2]), P[0], P[1] + 1.05, P[2], 0.04, 1.48, 4, JEKLO, JEKLO); } }
+    for (const f of OGRAJE) {   // the map's fences: every 3 m, past the game's barrier, none where they cross the road or a building
+      let p = null, u = 0; const put = (x, z) => { const q = nrNear(x, z), i = q.i; if (i < 0 || q.d > 62) { p = null; return; } const s = q.lat > 0 ? 1 : -1, b = bar(s)[i], e = q.dd > 0 ? q.dd : q.d - b;
+        let d = q.d; if (e < 0.6) { if (e < -4 || d < T.w + 1) { p = null; return; } d = b + 0.6; x = X(i, s * d); z = Zz(i, s * d); } if (ctx.excluded(x, z)) { p = null; return; }
+        const v = ctx.vergeAt(i, s, d), P = [x, Math.max(gH(x, z), v > -5 ? T.hy[i] + v : -1e9), z]; if (p && Math.hypot(P[0] - p[0], P[2] - p[2]) < 9) { u = kos(p[0], p[1], p[2], P[0], P[1], P[2], u, 0.02, 1.8); st.ograje++; }
+        cyl(ctx.scen.get(x, z), x, P[1] - 0.1, z, 0.03, 1.98, 4, JEKLO, JEKLO); if (d < 30) { ctx.exclPush(x, z, 1); ctx.CR.exclAdd(x, z, 0.8); } p = P; };
+      for (let k = 0; k + 3 < f.length; k += 2) { const l = Math.hypot(f[k + 2] - f[k], f[k + 3] - f[k + 1]), n = Math.max(1, Math.round(l / 3)); for (let j = k ? 1 : 0; j <= n; j++) put(lerp(f[k], f[k + 2], j / n), lerp(f[k + 1], f[k + 3], j / n)); }
+    }
+    { const C = new API.Chunks(512, true); let k = 0;   // a few boards with the places' names on the pit straight's walls
+      for (const s of [-1, 1]) { const b = bar(s), dv = jeVal(s); for (let i = 0; i + 2 < N; i += 6) { if (!inR(TABLE, i * T.ds) || bk(i, s) !== 1 || bk(i + 1, s) !== 1 || bk(i + 2, s) !== 1) continue;
+        const P = (i, y, o) => [X(i, s * (b[i] + o)), T.hy[i] + dv[i] + y, Zz(i, s * (b[i] + o))], c = k++ % 8, u0 = (c % 2) * 0.5, v1 = 1 - Math.floor(c / 2) * 0.25, uL = s < 0 ? u0 : u0 + 0.5, uR = s < 0 ? u0 + 0.5 : u0;
+        C.get(X(i, 0), Zz(i, 0)).quadO(P(i, 0.2, 0.07), P(i + 2, 0.2, 0.07), P(i + 2, 0.94, 0.07), P(i, 0.94, 0.07), [0.86, 0.86, 0.86], P(i, 0.5, 2), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); st.table++; } }
+      if (st.table) C.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def), vertexColors: true }), false, true); }
+    const bt = betonTex(), mt = mrezaTex(); ctx.out.ownTex.push(bt, mt);
+    st.beton = vMreze(B, root, new THREE.MeshLambertMaterial({ map: bt, vertexColors: true }), true);
+    vMreze(M, root, new THREE.MeshLambertMaterial({ map: mt, transparent: true, depthWrite: false }), false);
+    return st;
+  };
+  // the green stripe beside the run-offs (the builder's own meshes, all of one colour) goes
+  const zeleno = (root) => { for (const m of root.children.slice()) { const c = m.isMesh && !m.isInstancedMesh && !m.material.map && m.geometry.attributes.color, a = c && c.array; if (a && a.length > 8 && Math.abs(a[0] - 0.22) < 0.004 && Math.abs(a[1] - 0.55) < 0.004 && Math.abs(a[2] - 0.32) < 0.004) { root.remove(m); m.geometry.dispose(); } } };
+
+  const base = LK.extra, after = LK.after;
+  LK.extra = function (ctx) {
+    const r = (base ? base.call(this, ctx) : null) || {};
+    try { r.btZidovi = zidovi(ctx); } catch (e) { console.error('bathurst-zidovi:', e); }
+    return r;
+  };
+  LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); };
+})();
