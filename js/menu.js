@@ -1083,7 +1083,7 @@
   })();
   // the player's car in the yard: in 3D with the wind round it (js/menu-car.js), else (no WebGL for it) its picture (assets/cars/img), else
   // the game's own showroom drawn once per car and colour
-  const car3d = (car) => window.MenuCar && MenuCar.supported() && car.hex != null ? { id: car.id, color: car.hex, num: car.num, skoda: car.skoda } : null;
+  const car3d = (car) => window.MenuCar && MenuCar.supported() && car.hex != null ? { id: car.id, color: car.hex, num: car.num, deli: car.deli, stripe: car.stripe, skoda: car.skoda } : null;
   function carOn() {
     const y = screen === 'track' && $('#s-track .yard', app), c = y && car3d(G.car());
     if (!c) { if (window.MenuCar) MenuCar.detach(); return; }
@@ -1093,7 +1093,7 @@
   const carPics = {};
   function carPicOf(car) {
     if (HAS_CAR_IMG.includes(car.id)) return carImg(car, car.color);
-    const k = car.id + '-' + car.color;
+    const k = car.id + '-' + car.color + '-' + car.num + '-' + car.stripe + '-' + JSON.stringify(car.deli || 0) + '-' + JSON.stringify(car.skoda || 0);
     if (!(k in carPics)) { carPics[k] = ''; try { carPics[k] = G.carPic ? G.carPic(640, 360) || '' : ''; } catch (_) { /* (no showroom: the letter) */ } }
     return carPics[k];
   }
@@ -1696,7 +1696,7 @@
   // a big vehicle's field fewer) and Close. A pick is the game's setting at once (rivals: the next race; -1, the track's own field, until the
   // first pick); the slider moves the number as it goes and keeps it when let go, the screen behind it (the row) follows
   const RIV_QUICK = [[0, 'Trial'], [1], [5], [12], [21], [50], [100]];
-  const rivOf = (d) => G.rivPick ? G.rivPick(d) : null;   // ({ max, car }: the most the track takes with this car, car: a big vehicle's field the limit; null: no choice here, the career)
+  const rivOf = (d) => G.rivPick ? G.rivPick(d) : null;   // ({ max, car }: the most the track takes with this car, car: a big vehicle's field the limit; null: no choice here)
   const rivSub = (n) => n === 0 ? 'Trial · you alone against the clock' : n === 1 ? '1 rival · 2 cars' : n + ' rivals · ' + (n + 1) + ' cars';
   function rivSheet() {
     const t = curTrack(), p = t && rivOf(t.def); if (!p) return '';
