@@ -101,15 +101,22 @@
         }
         if (u < 0.09) { const px = x + 1.8, pz = z - 1.2, r = 0.5 + R() * 0.7; rock(scen.get(px, pz), px, gy(px, pz) + r * 0.2, pz, r, r * 0.75, r * 0.9, R() * Math.PI, STONE, R, 0.3); st.stones++; }
       }
-      // the outcrops: about two cells in three, one to three low angular stones each, most of them under the snow (own random stream)
+      // the outcrops: five cells in six, one to three low angular stones each, most of them under the snow (own random stream)
       const RR = rng(60201);
+      // one stone: five corners in the snow and a short slanted ridge, seven flat faces (rock() has 28 to 33: too many vertices for the track's limit)
+      const crag = (g, x, z, r, rot, col) => {
+        const c = Math.cos(rot), s = Math.sin(rot), y = gy(x, z), P = (u, v, h) => { const px = x + u * c - v * s, pz = z + u * s + v * c; return [px, h == null ? gy(px, pz) - 0.12 : y + h, pz]; };
+        const B = [0, 1, 2, 3, 4].map((k) => { const t = (k + (RR() - 0.5) * 0.5) / 5 * Math.PI * 2, f = 0.85 + RR() * 0.35; return P(Math.cos(t) * r * 1.35 * f, Math.sin(t) * r * 0.85 * f); });
+        const h = r * (0.42 + RR() * 0.24), E = P(r * 0.55, (RR() - 0.5) * r * 0.4, h * (0.5 + RR() * 0.4)), W = P(-r * 0.4, (RR() - 0.5) * r * 0.4, h), ins = [x, y - 3, z];
+        [[B[0], B[1], E], [B[1], W, E], [B[1], B[2], W], [B[2], B[3], W], [B[3], B[4], W], [B[4], E, W], [B[4], B[0], E]].forEach((q, k) => { const f = [1, 1.1, 0.95, 0.84, 0.92, 1.08, 0.9][k]; g.triO(q[0], q[1], q[2], col.map((w) => w * f), ins); });
+      };
       for (let k = 0; k + 1 < EVO_ROCK.length; k += 2) {
         const x = EVO_ROCK[k] + (RR() - 0.5) * 9, z = EVO_ROCK[k + 1] + (RR() - 0.5) * 9, u = RR(), n = 1 + Math.floor(RR() * 3), a = RR() * Math.PI;
-        if (u > 0.66 || !inDem(x, z)) continue;
+        if (u > 0.85 || !inDem(x, z)) continue;
         const d = ringD(x, z); if (d < 26 || d > 200 || roadD(x, z) < 6 || lineD(x, z, TR) < 5 || onPiste(x, z) || excluded(x, z)) continue;
         for (let q = 0; q < n; q++) {
-          const px = x + (RR() - 0.5) * 4.4, pz = z + (RR() - 0.5) * 4.4, r = 0.6 + RR() * RR() * 1.7, v = 0.8 + RR() * 0.35;
-          rock(scen.get(px, pz), px, gy(px, pz) + r * 0.02, pz, r * 1.35, r * 0.62, r * 0.8, a + (RR() - 0.5) * 0.6, STONE.map((c) => c * v), RR, 0.55, 0.45, 6); st.rocks++;
+          const px = x + (RR() - 0.5) * 4.4, pz = z + (RR() - 0.5) * 4.4, r = 0.9 + RR() * RR() * 2.1, v = 0.8 + RR() * 0.35;
+          crag(scen.get(px, pz), px, pz, r, a + (RR() - 0.5) * 0.6, STONE.map((c) => c * v)); st.rocks++;
         }
       }
     }

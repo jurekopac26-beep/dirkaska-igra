@@ -159,19 +159,20 @@
     // its light band is not broken by the ground. Where a bank passes the opening of a car park's bank (sk.berm) it is left out over the
     // opening's width and rises to its height over the next 1.2 m; a road's only on the car park's side.
     // heap: the two banks along a line as one heap of snow, flat on top (no trough between them).
-    // A way's cells are 2.5 m long and cut to strips of 2 m or so across, so the ground (a 3D mesh of its own) never comes through between
+    // A way's cells are 2.5 m long (a service road's to 2.9 m) and cut to strips of 2 m or so across, so the ground (a 3D mesh of its own) never comes through between
     // their corners. A bank runs out to the snow over its last 2.4 m at a way's open end and stops where its crest would stand on another
     // way (self: the way's own number in sk.road).
-    // The service roads (kind 1) turn in a curve: each corner of OSM's line cut 3.5 m before and after it at most (within 1.4 m of the line).
+    // The service roads (kind 1) turn in a curve: each corner of OSM's line cut 3.5 m before and after it at most (within 1.3 m of the line).
     const round = (P) => { const Q = [P[0]]; for (let k = 1; k + 1 < P.length; k++) { const [a, b, c] = [P[k - 1], P[k], P[k + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), d = Math.min(3.5, la * 0.45, lc * 0.45), p = [lerp(b[0], a[0], d / la), lerp(b[1], a[1], d / la)], q = [lerp(b[0], c[0], d / lc), lerp(b[1], c[1], d / lc)];
-      for (const t of [0, 0.33, 0.67, 1]) Q.push([0, 1].map((m) => (1 - t) * (1 - t) * p[m] + 2 * t * (1 - t) * b[m] + t * t * q[m])); } Q.push(P[P.length - 1]); return Q; };
+      if ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) > 0.97 * la * lc) { Q.push(b); continue; }   // (a turn under 14 degrees: as it is)
+      for (const t of [0, 0.5, 1]) Q.push([0, 1].map((m) => (1 - t) * (1 - t) * p[m] + 2 * t * (1 - t) * b[m] + t * t * q[m])); } Q.push(P[P.length - 1]); return Q; };
     const LINE = (sk.road || []).map((r) => { const P = pairs(r, 2); return r[0] === 1 && P.length > 2 ? round(P) : P; }), WAYS = (sk.road || []).map((r, i) => [r[1] / 20, r[0] < 2 ? LINE[i] : []]); st.ways = WAYS;
     const offWay = (x, z, self) => { let m = 1e9; WAYS.forEach(([hw, P], i) => { if (i !== self) for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], dx = P[k + 1][0] - ax, dz = P[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z) - hw); } }); return m; };   // (m from the edge of the nearest other way)
     const PRO = [[0, 0], [0.35, 0.5], [0.68, 0.9], [1.0, 1], [1.6, 0.66], [2.4, 0]], HEAP = [[0, 1], [0.5, 0.97], [1.0, 0.82], [1.5, 0.5], [2.0, 0.18], [2.5, 0]], BC = [C.foot, C.bank, C.bank, C.bank, C.bank, C.side];   // (a bank's profile: m out, the share of its height; its shades)
     const OPEN = (sk.berm || []).map((b) => [b[2], b[3], b[4] / 20]), along = (o, ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; return [(o[0] - ax) * ux + (o[1] - az) * uz, (o[1] - az) * ux - (o[0] - ax) * uz, L]; };   // ([m along a line to the opening's middle, m to its side, the line's length])
     function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap, self) {
       const Q = [], BK = [], stp = soft || 2.5, hw = w / 2, ns = Math.max(1, Math.round(w / (soft || 2.1)));   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
-      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L5 = Math.hypot(bx - ax, bz - az), n = soft ? Math.max(1, Math.ceil(L5 / stp)) : 2 * Math.max(1, Math.ceil(L5 / 5)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
+      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L5 = Math.hypot(bx - ax, bz - az), n = soft ? Math.max(1, Math.ceil(L5 / stp)) : lines ? 2 * Math.max(1, Math.ceil(L5 / 5)) : Math.max(1, Math.ceil(L5 / 2.9)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
         const o = bank ? OPEN.find((q) => { const [u, v, L] = along(q, ax, az, bx, bz); return u > 0 && u < L && Math.abs(v) < 6; }) : null, [u, v, L] = o ? along(o, ax, az, bx, bz) : [0, 0, 1];
         if (o) { for (const e of [-o[2] - 1.2, -o[2], o[2], o[2] + 1.2]) if (u + e > 0 && u + e < L) ts.push((u + e) / L); ts.sort((a, b) => a - b); }
         for (const t of ts) { if (o) BK[Q.length] = [w < 1 ? 0 : Math.sign(v), Math.max(0, Math.min(1, (Math.abs(t * L - u) - o[2]) / 1.2))]; Q.push([lerp(ax, bx, t), lerp(az, bz, t)]); } }
