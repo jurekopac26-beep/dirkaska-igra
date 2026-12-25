@@ -106,6 +106,58 @@
       txt(n, x0 + 256, y0 + 66, 54, warn ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (rrA2Tex = t);
   }
+  // the retaining walls' concrete (24 m along the road x 6 m of height): cast in lifts and panels, the joints between them, the formwork's boards, a row of
+  // weep holes with the damp under them, runs of dark water and lime down the face. Grey values close to white: the vertex colours give the hue
+  function rrWallTex() {
+    const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), R = rng(3371);
+    x.fillStyle = '#d6d5d0'; x.fillRect(0, 0, W, H);
+    const lift = H / 3, pan = W / 8;
+    for (let a = 0; a < 8; a++) for (let b = 0; b < 3; b++) { const v = 196 + Math.floor(R() * 34); x.fillStyle = `rgba(${v},${v},${v - 5},0.75)`; x.fillRect(a * pan, b * lift, pan, lift); }
+    for (let b = 0; b < H; b += 5) { x.fillStyle = `rgba(60,60,55,${(0.03 + R() * 0.06).toFixed(3)})`; x.fillRect(0, b, W, 1); }   // (the boards)
+    const soft = (cx, cy, rx, ry, col, al) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { x.save(); x.translate(cx + ox, cy + oy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); } };
+    for (let k = 0; k < 46; k++) soft(R() * W, R() * H, 14 + R() * 46, 8 + R() * 24, R() < 0.6 ? '84,86,74' : '240,238,228', 0.1 + R() * 0.16);
+    for (let k = 0; k < 34; k++) soft(R() * W, R() * H, 2 + R() * 6, 30 + R() * 70, R() < 0.75 ? '58,60,52' : '236,234,224', 0.16 + R() * 0.24);   // (the runs)
+    x.fillStyle = 'rgba(52,52,48,0.62)'; for (let b = 0; b < 3; b++) x.fillRect(0, Math.round(b * lift), W, 2);
+    x.fillStyle = 'rgba(52,52,48,0.5)'; for (let a = 0; a < 8; a++) x.fillRect(Math.round(a * pan), 0, 2, H);
+    for (let a = 0; a < 8; a++) { const cx = (a + 0.5) * pan, cy = lift * 1.55; soft(cx, cy + 26, 5, 30, '48,52,42', 0.6); x.fillStyle = '#24241f'; x.beginPath(); x.arc(cx, cy, 2.6, 0, TAU); x.fill(); }
+    const d = x.getImageData(0, 0, W, H); for (let o = 0; o < d.data.length; o += 4) { const n = (R() - 0.5) * 16; d.data[o] += n; d.data[o + 1] += n; d.data[o + 2] += n; } x.putImageData(d, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  // the canopy's material: the crowns' green broken up into leaves and gaps by a small map laid over the world (no vertices of its own), trunks left alone
+  function rrLeafTex() {
+    const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(3373);
+    x.fillStyle = '#8c8c8c'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < 900; k++) { const a = R() * TAU, l = 3 + R() * 4, q = k / 900, v = Math.floor(R() < 0.42 ? 40 + R() * 50 : 120 + 60 * q + R() * 70), px = R() * S, py = R() * S; x.fillStyle = `rgb(${v},${v},${v})`;
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -9 || Y < -9 || X > S + 9 || Y > S + 9) continue; x.beginPath(); x.ellipse(X, Y, l, l * 0.45, a, 0, TAU); x.fill(); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function rrLeafMat(m, map) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, rd) => { prev.call(m, sh, rd); sh.uniforms.rrLeaf = { value: map };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrN;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvRrN = objectNormal;\n#ifdef USE_INSTANCING\nvRrN = mat3( instanceMatrix ) * vRrN;\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rrLeaf;\nvarying vec3 vRrN;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+        '  float rrG = smoothstep( 0.02, 0.09, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );\n' +
+        '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n' +
+        '  float rrT = mix( texture2D( rrLeaf, rrS ).r, texture2D( rrLeaf, vOuW.xz * 0.2 ).r, smoothstep( 0.45, 0.75, rrA.y ) );\n' +   // (from above or from the side, by the way the face looks: no streaks)
+        '  diffuseColor.rgb *= mix( 1.0, 0.42 + 1.12 * rrT, rrG );'); };
+    m.customProgramCacheKey = () => key + '|rrLeaf';
+    return m;
+  }
+  // a crag or a boulder of the mountain's layered rock (lava flows, sandstone beds): three beds stepping in towards the top
+  // and back into the slope, so it reads as the bedrock coming out, not as a tower; its foot let into the ground all the
+  // way round (the downhill side too), moss on the ledges. Draws as many random numbers as API's rock with 7 sides (63), so nothing after it moves
+  function rrCrag(g, cx, cy, cz, rx, ry, rz, rot, col, R, jit) {
+    const e = rx * 0.6, gx = caGround(cx + e, cz) - caGround(cx - e, cz), gz = caGround(cx, cz + e) - caGround(cx, cz - e), gl = Math.hypot(gx, gz) || 1, bk = Math.min(1, gl / (2 * e)) * 0.3 * rx, ux = gx / gl * bk, uz = gz / gl * bk, g0 = caGround(cx, cz), fol = 0.75 * sstep(0.5, 1.2, gl / (2 * e));   // (uphill; fol: on a steep slope the beds follow the ground)
+    const n = 7, Q = []; for (let k = 0; k < n * 9; k++) Q.push(R());
+    const c = Math.cos(rot), s = Math.sin(rot), yb = cy - 0.4 * ry, yt = cy + 0.6 * ry, inn = [cx, yb, cz], moss = [0.21, 0.29, 0.13], sh = (k) => [col[0] * k, col[1] * k, col[2] * k], mx = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const ring = (b, f, y, own) => { const out = []; for (let k = 0; k < n; k++) { const a = (k + (Q[k] - 0.5) * 0.5) / n * TAU, kk = f * (1 + (Q[n + k] - 0.5) * jit + (Q[2 * n + (k + b * 3) % n] - 0.5) * jit * 0.5), lx = Math.cos(a) * rx * kk, lz = Math.sin(a) * rz * kk, px = cx + ux * b + lx * c - lz * s, pz = cz + uz * b + lx * s + lz * c;
+      out.push([px, own ? Math.min(yb, caGround(px, pz) - 0.35) : y + (Q[(3 + b) * n + k] - 0.5) * ry * 0.1 + (caGround(px, pz) - g0) * fol, pz]); } return out; };
+    const H = yt - yb, L = [ring(0, 1.02, 0, true), ring(0, 1, yb + H * 0.4), ring(1, 0.84, yb + H * 0.43), ring(1, 0.8, yb + H * 0.74), ring(2, 0.64, yb + H * 0.77), ring(2, 0.56, yt)];
+    for (let q = 0; q < 5; q++) { const led = q % 2 === 1, t = 0.86 + 0.07 * (q >> 1); for (let k = 0; k < n; k++) { const j = (k + 1) % n, v = t * (0.9 + 0.2 * Q[(6 + (q >> 1)) * n + k]);
+      const lo = led ? mx(sh(1.08), moss, 0.35 + 0.5 * Q[7 * n + k]) : sh(v * (q === 0 ? 0.8 : 0.88)), hi = led ? mx(sh(1.0), moss, 0.6) : sh(v * 1.05);
+      g.quadO(L[q][k], L[q][j], L[q + 1][j], L[q + 1][k], null, led ? [cx, yb - ry * 3, cz] : inn, null, [lo, lo, hi, hi]); } }
+    const top = [cx + ux * 2, yt + ry * 0.05 + (caGround(cx + ux * 2, cz + uz * 2) - g0) * fol, cz + uz * 2], ct = mx(sh(1.12), moss, 0.3 + 0.4 * Q[8 * n]); for (let k = 0; k < n; k++) g.triO(L[5][k], L[5][(k + 1) % n], top, sh(1.06), [cx, yb - 5, cz], sh(1.06), ct);
+  }
   function rrTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a broadleaf of the rainforest (a lumpy crown of three clumps on a pale trunk),
     // 1 an emergent tree (a tall bare trunk, a wide flat umbrella crown), 2 a palm (palmito juçara: a slim ringed trunk, a crown of arching fronds),
     // 3 a tree fern (xaxim: a dark fibrous trunk, a rosette of long fronds), 4 an araucaria (a straight trunk, the branches turned up at their ends
@@ -116,12 +168,13 @@
       g.triO(b, l1, m, col, dn, col, col); g.triO(b, m, l1, col, up, col, col); g.triO(b, m, r1, col, dn, col, col); g.triO(b, r1, m, col, up, col, col);
       g.triO(l1, e, m, col, dn, tip, col); g.triO(l1, m, e, col, up, col, tip); g.triO(m, e, r1, col, dn, tip, col); g.triO(m, r1, e, col, up, col, tip); };
     if (kind === 0) {
-      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.035, 0.5, 4, [0.6, 0.57, 0.5], null, 0.025);
+      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.024, 0.5, 5, [0.43, 0.39, 0.32], null, 0.014);
       const cs = [[0.19, 0.31, 0.12], [0.15, 0.27, 0.1], [0.24, 0.36, 0.14], [0.17, 0.3, 0.13]];
-      ico(g, 0, 0.66, 0, 0.3, 0.62, cs[0], R, 0.32); ico(g, 0.2, 0.55, 0.1, 0.22, 0.7, cs[1], R, 0.35); ico(g, -0.16, 0.56, -0.16, 0.23, 0.7, cs[2], R, 0.35);
+      API.puff(g, 0, 0.7, 0, 0.25, 0.66, cs[0], R, 0.3, 0.6, 1.34); [[0.21, 0.58, 0.06, 0.2, 3], [-0.03, 0.57, 0.22, 0.19, 2], [-0.21, 0.6, 0, 0.2, 0], [0.02, 0.56, -0.21, 0.2, 1]].forEach(([x, y, z, q, k]) => API.puff(g, x, y, z, q, 0.72, cs[k], R, 0.34, 0.52, 1.3));   // (a lumpy crown of five clumps: dark inside and underneath, sunlit on top)
     } else if (kind === 1) {
-      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.025, 0.74, 4, [0.66, 0.62, 0.55], null, 0.016);
-      ico(g, 0, 0.84, 0, 0.42, 0.32, [0.27, 0.4, 0.15], R, 0.3); ico(g, 0.25, 0.8, 0.12, 0.24, 0.42, [0.22, 0.35, 0.13], R, 0.35); ico(g, -0.24, 0.81, -0.1, 0.24, 0.42, [0.31, 0.43, 0.17], R, 0.35);
+      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.018, 0.76, 5, [0.52, 0.48, 0.4], null, 0.01);
+      const cs = [[0.27, 0.4, 0.15], [0.22, 0.35, 0.13], [0.31, 0.43, 0.17]]; API.puff(g, 0, 0.87, 0, 0.24, 0.42, cs[0], R, 0.3, 0.62, 1.28);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.5, d = 0.24 + R() * 0.07; API.puff(g, Math.cos(a) * d, 0.8 + R() * 0.05, Math.sin(a) * d, 0.17 + R() * 0.05, 0.46, cs[k % 3], R, 0.34, 0.55, 1.28); }
     } else if (kind === 2) {
       API.ROCK_SMOOTH = false; cyl(g, 0, -0.02, 0, 0.022, 0.86, 4, [0.55, 0.53, 0.46], null, 0.016); cyl(g, 0, 0.78, 0, 0.026, 0.1, 4, [0.36, 0.48, 0.2]);   // (the green crown shaft)
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.4; frond(0, 0.88, 0, a, 0.42 + R() * 0.1, 0.07, 0.26, 0.05, k % 2 ? [0.2, 0.36, 0.12] : [0.24, 0.4, 0.14], [0.3, 0.44, 0.18]); }
@@ -138,7 +191,7 @@
       cone(g, 0, 0.9, 0, 0.1, 0.1, 5, ndt, ndt, 0);
     } else {
       API.ROCK_SMOOTH = true; const cs = [[0.3, 0.44, 0.15], [0.36, 0.5, 0.18], [0.26, 0.38, 0.14]];
-      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + R() * 0.5, d = k ? 0.3 : 0; ico(g, Math.cos(a) * d, 0.45 - d * 0.3, Math.sin(a) * d, 0.36, 1.1, cs[k % 3], R, 0.35); }
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + R() * 0.5, d = k ? 0.3 : 0; API.puff(g, Math.cos(a) * d, 0.45 - d * 0.3, Math.sin(a) * d, 0.33, 1.1, cs[k % 3], R, 0.4, 0.55, 1.2); }
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -242,6 +295,7 @@
     const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
+    const wTex = rrWallTex(); wTex.userData = { rrWall: true }; out.ownTex.push(wTex); const wallMat = new THREE.MeshLambertMaterial({ map: wTex, vertexColors: true }); out.oporniZid = 0;   // (the retaining walls' faces: .oporniZid counts their metres)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.5;
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
@@ -282,8 +336,16 @@
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return rrCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); }));
           const p1 = vp[si][i][1], x1 = T.px[i] + T.nx[i] * side * p1[0], z1 = T.pz[i] + T.nz[i] * side * p1[0]; a[i].push(!onBr[i] && vp[si][i][2][1] < -2.6 ? rrCol(x1, z1, T.hy[i] + p1[1], 1, 0).slice() : a[i][1]); } return a; });   // ([5]: the verge at the coping: earth and grass up to the wall, only the wall's face is concrete)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // the wall's face in four bands from the coping (a, d) to the foot (b, c), so its joints lie level and the stains hang from the coping: the damp dirt under it,
+      // the bare concrete, the greenish lower part, the mossy foot. The shades wander along the wall (hashed by the station), the texture runs along the road and down
+      const wNoise = (i, si, q, n) => { const f = i / n, k = Math.floor(f), t = f - k; return lerp(rpHash(k, 71 + si * 2 + q * 5), rpHash(k + 1, 71 + si * 2 + q * 5), t * t * (3 - 2 * t)); };
+      const wallFace = (gz, i, si, a, b, c, d, inn) => {
+        const P = [i, i + 1].map((m, e) => { const t = e ? d : a, f = e ? c : b, h = Math.max(0.05, t[1] - f[1]), n1 = wNoise(m, si, 0, 5), n2 = wNoise(m, si, 1, 17), n3 = wNoise(m, si, 2, 9), k = 0.9 + 0.16 * n2, u = m * T.ds / 24;
+          return [[0, 0.62 - 0.12 * n1, 0], [Math.min(0.45 + 0.9 * n1, h * 0.3), 0.7, 0], [h * (0.62 - 0.1 * n3), 0.63, 0.25 + 0.2 * n3], [Math.max(h * 0.7, h - 0.5 - 1.1 * n3), 0.5, 0.65], [h, 0.36, 0.9]].map(([o, v, m2]) => { const q = o / h, g = v * k;
+            return { p: [lerp(t[0], f[0], q), t[1] - o, lerp(t[2], f[2], q)], c: [lerp(g, 0.27 * k, m2 * 0.8), lerp(g * 0.99, 0.34 * k, m2 * 0.8), lerp(g * 0.93, 0.2 * k, m2 * 0.8)], uv: [u, 1 - o / 6] }; }); });
+        for (let q = 0; q < 4; q++) { const A = P[0][q], B = P[0][q + 1], C = P[1][q + 1], D = P[1][q]; gz.quadO(A.p, B.p, C.p, D.p, null, inn, [A.uv, B.uv, C.uv, D.uv], [A.c, B.c, C.c, D.c]); } };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
-        const gr = new GB(true), grc = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N - 1);
+        const gr = new GB(true), grc = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gz = new GB(true), cE = Math.min(c0 + 60, N - 1);
         for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);   // (the white edge lines, open at the side roads' mouths)
           for (const run of SC ? SC.tek(si, 2, c0, cE) : [Array.from({ length: cE - c0 + 1 }, (_, k) => c0 + k)]) for (let k = 0; k + 1 < run.length; k++) { const f0 = run[k], f1 = run[k + 1];
             gl.quadUp(PtF(f0, o0, 0.036), PtF(f0, o1, 0.036), PtF(f1, o1, 0.036), PtF(f1, o0, 0.036), [wht, wht, wht, wht]); } }
@@ -296,11 +358,11 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) { wallFace(gz, i, si, a, b, c, d, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5)); out.oporniZid += T.ds; }   // (the wall's face: out, towards the leg below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k ? k + 1 : 5], cj[k ? k + 1 : 5], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        addM(gr, aMat); addM(grc, cMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        addM(gr, aMat); addM(grc, cMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gz, wallMat);
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), rrGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, rrGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
@@ -594,7 +656,7 @@
     /* ---- the forest (instanced per 96 m chunk): the closed canopy of the Atlantic rainforest on the slopes (broadleaf crowns in many greens, emergent
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
        shrubs. Right up to the ditch, thinner and bigger farther out, none on the cliffs ---- */
-    const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
+    const leafT = rrLeafTex(); out.ownTex.push(leafT); const tMatT = rrLeafMat(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), leafT);
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(rrTreeGeo(k), tMatT, 96));
     let nTrees = 0, nArauc = 0;
     {
@@ -658,7 +720,7 @@
         const i = T.idx(s); if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || vrDist(x, z) > LOD.cap(90)) continue;
         const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rocks.push([x, z, sz * 1.3 + 0.2]); rock(excluded(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(rockC(T.hy[i] + base), RV, 0.1), RV, 0.3);
+        rocks.push([x, z, sz * 1.3 + 0.2]); rrCrag(excluded(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(rockC(T.hy[i] + base), RV, 0.1), RV, 0.3);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RV() < 0.35) continue;
@@ -668,7 +730,7 @@
         const mv = (def.skalePremik || []).find((e) => e[0] === s && e[1] === side);   // (def.skalePremik: [s, side, dx, dz]: this crag moved, its numbers drawn as before, so nothing after it re-rolls)
         for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4; let qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9; if (vrNear(qx, qz).dd < r0 + 1) continue;
           if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz); rocks.push([qx, qz, r0 * 1.2 + 0.2]);
-          rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RV() * 0.9), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
+          rrCrag(g, qx, qy + r0 * 0.15, qz, r0 * 1.15, r0 * (0.65 + RV() * 0.45), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
 

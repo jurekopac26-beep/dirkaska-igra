@@ -129,5 +129,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
+// 9. the look (25. 12. 2026): the retaining walls are cast concrete with a picture of its own, the crowns of the forest carry leaves
+{
+  const { scene, out } = require('./lib/svet.js').buildWorld(C, 'rastro');
+  let walls = 0, tris = 0, leaves = 0, nan = 0; const own = new Set(out.ownTex || []);
+  scene.traverse(o => { const m = o.material, g = o.geometry; if (!m || !g || Array.isArray(m)) return;
+    const key = typeof m.customProgramCacheKey === 'function' ? String(m.customProgramCacheKey()) : '';
+    if (key.includes('rrLeaf')) leaves++;
+    if (own.has(m.map) && (m.map.userData || {}).rrWall) { walls++; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; const u = g.attributes.uv.array, v = g.attributes.position.array; for (const x of [u, v]) for (const y of x) if (!Number.isFinite(y)) nan++; } });
+  check('the retaining walls: hundreds of metres of faces with the cast concrete\'s own picture', out.oporniZid > 200 && walls > 3 && tris > 500 && !nan, `${Math.round(out.oporniZid)} m, ${walls} pieces, ${tris} triangles`);
+  check('the crowns of the forest carry leaves', leaves > 0, `${leaves} meshes`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
