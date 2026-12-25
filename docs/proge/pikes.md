@@ -245,12 +245,12 @@ Mere so metri od starta (vzorci od začetka podatkov proge so za 40 m večji):
 | levo | 1524–1536, 1994–2006, 2634–2646, 2716–2728, 4296–4302, 4542–4554, 4658–4670, 4976–5030, 5310–5322, 5390–5402, 5768–5780, 6032–6072 | 1494–1536, 1962–2006, 2634–2674, 2692–2728, 4542–4670, 5310–5324, 5356–5402, 5728–5780 |
 | desno | 104–142, 286–308, 338–394, 526–538, 602–614, 880–896, 1134–1150, 1328–1374, 1770–1774, 2160–2182, 2228–2480, 2960–2972, 3710–3734, 5110–5208, 5878–5978 | 526–614, 2950–2972, 5876–5978 |
 
-- **Kako**: `def.hillAt` v `js/tracks/pikes.js` našteje odseke, `node tools/pikes-hribi.mjs` iz narisanega terena obeh cest zapiše `def.hills` (`--check`, `--stats`). Skupna koda trkov, črta trka, os in višine so nespremenjene. Avto zapelje do 0,4–4,1 m čez nekdanjo črto ograje in se mehko ustavi; meja je tam, kjer se začne strmina ali stoji kaj trdnega.
+- **Kako**: `def.hillAt` v `js/tracks/pikes.js` našteje odseke, `node tools/pikes-hribi.mjs` iz narisanega terena obeh cest zapiše `def.hills` (`--check`, `--stats`). Skupna koda trkov, črta trka, os in višine so nespremenjene. Avto zapelje do 0,4–4,0 m čez nekdanjo črto ograje in se mehko ustavi; meja je tam, kjer se začne strmina ali stoji kaj trdnega.
 - **Umaknjeno z brežin**: penaste stene, lovilne mreže, vreče z balastom, plastične pregrade in stožci; drogovi za sneg, smreke in gledalci so malo dlje od ceste.
 - **Preverjeno**: `tests/pikes.test.js` zapelje v vsako brežino na dveh mestih (10, 20, 30 m/s; 10°, 30°, 60°; 1116 voženj): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal. `tests/browser/world.test.mjs` primerja `def.hills` s terenom in pregleda, da na brežini ni ograje.
 - **Nevidna stena proč** (metri od starta; konci odsekov so mehki, zato je prvih in zadnjih 8 m meja še pri črti): levo 1494–1724, 1962–2016, 2044–2110, 2370–2490, 2598–2676, 2692–2738, 2828–2882, 3250–3410, 3880–3918, 4044–4136, 4294–4834, 4976–5086, 5300–5336, 5354–5448, 5480–5542, 5728–5786, 6032–6110; desno 32–162, 268–312, 334–748, 878–1040, 1132–1228, 1326–1508, 1512–1548, 1768–1924, 2158–2680, 2932–3166, 3710–3860, 5108–5354, 5600–5732, 5874–5978.
 - **Stena je ostala, čeprav se teren dviga** (približno 0,7 km): levo 2016–2044, 2110–2154, 2548–2598, 2738–2828, 2882–2922, 3918–3954, 4136–4192, 5204–5300, 5448–5480, 6110–6148; desno od −30 do 32, 250–268, 1924–1958, 3960–4036. Tam tik za črto stojijo table, stebri, gledalci ali skale ali pa je takoj za njo jarek, zato bi se avto ustavil že na črti. Ob prepadu stena ostane povsod.
-- **Mehko ustavljanje skoraj na črti**: levo 2692–2720 in 4484–4508, desno 3048–3068; avto zapelje čez črto manj kot 0,3 m, brez udarca.
+- **Mehko ustavljanje skoraj na črti**: levo 2692–2720 in 4484–4508 manj kot 0,3 m čez črto, desno 3046–3068 največ 0,35 m; brez udarca.
 
 Slika (prej, potem): [desno pri 520 m, levo pri 4560 m](../slike/pikes-demo-2412/ograje-v-teren-prej-potem.webp).
 
@@ -318,7 +318,7 @@ Slike (prej = 2. krog pri 72fe4f0fa, potem) so na veji `slike/pikes-demo-3-2412`
 
 ## Peti krog videza (25. 12. 2026, veja `proge/pikes-demo-5-2512`)
 
-Samo videz, obe cesti (`pikes`, `pikesg`). Os, širina, višine, ograje, rob trka in seznam podrtljivih predmetov so do bita enaki stanju pred krogom (`516ba750`). Cestna površina in relief makadama ostaneta, potok pri 3564 m tudi. Gledalcev ni nič več.
+Samo videz, obe cesti (`pikes`, `pikesg`). Os, širina, višine, ograje, rob trka in seznam podrtljivih predmetov so do bita enaki stanju pred krogom (`516ba750`); mehka meja v hribu je bila premaknjena pozneje (naslednje poglavje). Cestna površina in relief makadama ostaneta, potok pri 3564 m tudi. Gledalcev ni nič več.
 
 - **Drevesa in grmi**: smreke, bori, trepetlike in grmi so iz izrezanih vej in listja, ki prepuščajo svetlobo; prej so bili iz gladkih stožcev in kep. V podrasti so suha trava, mladice, nizke blazine in podrta debla.
 - **Skale in useki**: zaobljen, razpokan granit s kristali, lišajem in temnejšim vznožjem namesto gladkih oglatih kep. Na strmih mestih gleda iz tal matična skala. Na nekaterih skalah nad okoli 335 m višine v igri leži star sneg.
@@ -335,8 +335,25 @@ Samo videz, obe cesti (`pikes`, `pikesg`). Os, širina, višine, ograje, rob trk
 
 **Pobočja, kamor zapelje avto**: nove skale, šopi in debla so tam nižji od 0,42 m, parkirani avti ne stojijo v njih. Zato del parkiranih avtov ob cesti stoji drugje kot prej (samo videz, trki so enaki).
 
-**Odprto, `def.hills` na asfaltu**: `world.test.mjs` zahteva, da je mehka meja v `js/tracks/pikes.js` enaka izračunu iz sveta. Nove oblike ob cesti izračun spremenijo, zato je ta pregled rdeč (pred krogom je bil zelen). `node tools/pikes-hribi.mjs` bi ga ozelenil, a bi premaknil mejo, do kam avto zapelje v hrib; največja razlika je 1,06 m. Ni zapisano, ker rob trka ostane enak.
+**`def.hills`**: nove oblike ob cesti so spremenile izračun mehke meje v hribu, zato je bil ta pregled v `world.test.mjs` po krogu rdeč. Urejeno je v naslednjem poglavju. Tu prej zapisana razlika 1,06 m je enaka največjemu premiku nazaj, proti cesti; naprej, v hrib, je premik ponekod večji.
 
 **Ostane**: na zasneženem vrhu je nasip ponekod še gladek; svetlobni prehod med soncem in senco oblaka je na snegu precej močan.
 
 Slike (levo prej, desno potem): asfalt podnevi [600 m](../slike/pikes-demo-5/asfalt-600-dan.webp), [1500 m](../slike/pikes-demo-5/asfalt-1500-dan.webp), [2300 m](../slike/pikes-demo-5/asfalt-2300-dan.webp), [2900 m](../slike/pikes-demo-5/asfalt-2900-dan.webp), [3500 m](../slike/pikes-demo-5/asfalt-3500-dan.webp), [3900 m](../slike/pikes-demo-5/asfalt-3900-dan.webp), [4700 m](../slike/pikes-demo-5/asfalt-4700-dan.webp), [5300 m](../slike/pikes-demo-5/asfalt-5300-dan.webp); asfalt dež [900 m](../slike/pikes-demo-5/asfalt-900-dez.webp), [2900 m](../slike/pikes-demo-5/asfalt-2900-dez.webp), [5800 m](../slike/pikes-demo-5/asfalt-5800-dez.webp); asfalt noč [900 m](../slike/pikes-demo-5/asfalt-900-noc.webp), [3500 m](../slike/pikes-demo-5/asfalt-3500-noc.webp); makadam podnevi [900 m](../slike/pikes-demo-5/makadam-900-dan.webp), [1900 m](../slike/pikes-demo-5/makadam-1900-dan.webp), [4700 m](../slike/pikes-demo-5/makadam-4700-dan.webp), [5800 m](../slike/pikes-demo-5/makadam-5800-dan.webp).
+
+## Meja v hribu po novih oblikah (25. 12. 2026, veja `proge/pikes-demo-6-2512`)
+
+`node tools/pikes-hribi.mjs` je mejo, do kod avto zapelje v hrib ob cesti, znova izračunal iz sveta petega kroga. Spremenjena je ena vrstica (`def.hills` v `js/tracks/pikes.js`, velja za obe cesti). Odseki (31, skupaj 4526 m), višina tal pod kolesi, os, širina, ograje in črta trka so ostali enaki.
+
+| Stran | Naprej, globlje v hrib | Nazaj, proti cesti |
+|---|---|---|
+| levo | 2618–2626 m (+0,25), 3290–3306 (+0,37), 4306–4412 (+1,10), 4520–4556 (+0,83), 4576–4608 (+0,51), 4708–4782 (**+1,19**), 5024–5048 (+0,82), 5760–5772 (+0,38) | 1576–1602 m (−0,54), 1632–1644 (−0,35), 2064–2094 (−0,67), 2432–2462 (**−1,06**) |
+| desno | 696–728 m (**+1,55**), 1202–1204 (+0,22), 1816–1856 (+1,48), 5928–5972 (+1,37) | 1186–1188 m (−0,22), 1866–1872 (−0,28), 2502–2508 (−0,25), 3078–3086 (−0,26) |
+
+V oklepaju je največji premik na odseku v metrih; drugod je do 0,2 m. Avto zdaj zapelje največ 3,97 m čez črto (prej 4,14 m).
+
+- **Zakaj**: meja se ustavi 0,55 m pred vsem, kar je višje od 0,45 m. Desno pri 712 m je prej 2,84 m za črto stalo nekaj visokega 0,5 m, zdaj tam ni ničesar; levo pri 2448 m zdaj na makadamu 3,52 m za črto stoji nekaj visokega 0,7 m.
+- **Čaka na potrditev**: naloga navaja premik do 1,06 m. Naprej je večji na petih mestih (desno 712, 1830 in 5944 m, levo 4384 in 4750 m), največ 1,55 m; [slika prej in zdaj](../slike/pikes-demo-6/meja-v-hribu.webp). Premik je v svojem commitu (`81de0eb7a`); brez njega je pregled `def.hills` v `world.test.mjs` spet rdeč.
+- **Vožnja v brežine** (`tests/pikes.test.js`, 1116 voženj, 10, 20 in 30 m/s, 10°, 30° in 60°): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal.
+- **Videz po spoju `main`**: na vseh 17 potrjenih mestih enak (razlikuje se 0,04–0,15 % slikovnih točk, ob zadnjih lučeh avta in ponoči na koncu snopa žarometov).
+- **Meritev** (nastavitev telefona): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč (največ 196 in 788 tisoč), makadam 160 in 644 tisoč (največ 181 in 826 tisoč).
