@@ -7,6 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
   // the traffic and a run from the police.
   TRACK_DEFS.push({
+    ptice: 'jastreb',   // (the birds over it: the black vulture, circling; BIRD_KIND in js/render.js, the sources in docs/ptice.md)
     id: 'ujarras', name: 'Ujarrás, Kostarika', theme: 'ujarras', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.3, mouths: 'round',
     recId: 'ujarras3',   // (the road 200-2000 m after the start up to 24 m higher, as Copernicus has it, since 23. 12. 2026, up to 15 % steep: its records and ghost apart from the lower road's, 'ujarras2')
     desc: 'Ujarrás (Kostarika): zavit vzpon po cesti 224 skozi tropski gozd nad dolino Orosi, 3,5 km in 290 m navkreber od vznožja klanca iz doline Ujarrás. Na polovici proge greš tik mimo razgledišča s teraso, belo balustrado in nadstreškom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',

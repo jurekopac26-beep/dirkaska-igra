@@ -1,5 +1,5 @@
 /* Tuzla: the race day (World.ext.tuzlaDan, called once from tzExtra in js/world-tuzla.js, before the crowds and the trees keep clear of it).
-   From the sources (docs/proge/tuzla.md, OpenStreetMap): the shuttle buses' stops on the perimeter road outside the circuit, named after the
+   From the sources (docs/proge/tuzla.md, OpenStreetMap): the shuttle buses' stops on the service roads outside the circuit, named after the
    stands, the open areas and the car parks ("Açık Alan" 1-3: the general-admission areas on the grassy hills outside Turn 8 and on the
    climb between Turns 2 and 3, where the fans bring their own chairs; "Fan Zone": ~70 m from the start, ~140 m out, behind the main stand),
    the helipads by the paddock. The usual race-day
@@ -11,7 +11,9 @@
      B  A and the fans on the grassy hills (Turn 8, Turns 2-3): groups on folding chairs and blankets, sunshades, a steel fence in front,
         a canopy and portable toilets at the back
      C  B and the fan zone behind the main stand where OSM has it (canopies, food stalls, toilets, feather flags; hidden from the road)
-   (No shuttle buses: their stops are 110-280 m out, on a perimeter road the track data leaves out; a coach on bare grass is not real.)
+   (No shuttle buses: OSM has 16 of their stops 113-286 m out on the circuit's outer service roads (w179047662, w730457171) and 6 on the
+    main road north of it (189-303 m out); js/world-tuzla.js draws both from OSM (tzRoads). The sources do not say where the coaches
+    stand or what they look like, so none is drawn.)
    Everything is static scenery in the builder's chunks (no new material, no new draw call) and stands beyond every barrier (nrNear's dd):
    out of the cars' reach, nothing here collides. The people go into the builder's instanced crowd (the marshals as staff, the fans not:
    a small device leaves them out). Own random stream: the builder's is not drawn from. */

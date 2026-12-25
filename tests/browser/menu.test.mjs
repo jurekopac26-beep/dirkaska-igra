@@ -13,18 +13,18 @@
 // Part 1 of 3 (split on 27. 11. 2026 so each part runs under 15 min on GitHub; what they share: menu-lib.mjs): sections 1 (the title,
 // the modes, the tracks of every mode), 4 (the track step) and 4b (the row's Opponents). Part 2: menu-2.test.mjs; part 3: menu-3.test.mjs.
 //   node tests/browser/menu.test.mjs
-import { openGame } from './lib.mjs';
+import { openGame, startTrack } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
 await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
-  const first = 'const id = Menu.debug().list[0], d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !window.MENU.stanje(d), race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
+  const first = 'const id = "chapman", d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !window.MENU.stanje(d), race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
   // (opened on its own, before the title's page below: two pages share the browser's one GPU process, and on a loaded machine the drawing of
   // the first made the second's start, its shaders, about twice as long or more: docs/nestabilni-testi.md 20)
-  {   // (a fresh player, no track saved: the game's own default track is that one, firstTrackId in js/game.js)
+  {   // (a fresh player, no track saved: the game's own default track, named in js/game.js: FIRST, firstTrackId)
     const o = await openGame(browser, PAGE, '{"sound":0,"intro":2,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
     await ready(o.page);
     const g = await ev(o.page, first);
-    T.check('a fresh player (no track saved): the game\'s own track is the first real one of Circuit race, the one on the title', g.real && g.race && g.game === g.id, JSON.stringify(g));
+    T.check('a fresh player (no track saved): the game\'s own track is Chapman\'s Peak, a real one of Circuit race', g.real && g.race && g.game === g.id, JSON.stringify(g));
     await o.ctx.close();
   }
   // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
@@ -42,9 +42,9 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       const c1 = c0 && await tap(), c2 = c1 && await tap();
       T.check('the title: no "Full screen" among the small buttons; the blue corner icon top right (within 12 px of the edges, ≥ 40 px, on top), a tap turns full screen on (corners in), another off', !t.small.includes('Full screen') && !!c0 && !c0.on && c0.top <= 12 && c0.right <= 12 && c0.w >= 40 && c0.hit && /rgb\(59, 149, 255\)/.test(c0.bg) && c1.fs && c1.on && c1.pressed === 'true' && !c2.fs && !c2.on && c2.pressed === 'false', JSON.stringify({ small: t.small, c0, c1, c2 }));
     }
-    // (the game's track here Jezero, hidden behind NEUPORABNO: the title shows the first real one of Circuit race, the default mode, instead)
+    // (the game's track here Jezero, hidden behind NEUPORABNO: the title shows a new player's, Chapman's Peak, instead)
     const f = await ev(page, first);
-    T.check('the menu is the screen on show; a new player starts on a real track, not the test one (Jezero): the first real one of Circuit race, the default mode (now Aguascalientes, the shortest; Hai Van, Batangas and Sogeri are pending; a rally stage, a time trial only, is not in it)', (await shown(page)).join() === 's-menu' && !/Jezero/.test(t.sub) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
+    T.check('the menu is the screen on show; a new player starts on a real track, not the test one (Jezero): Chapman\'s Peak, a real one of Circuit race, the default mode', (await shown(page)).join() === 's-menu' && !/Jezero/.test(t.sub) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
 
     // 2. the modes (behind NEUPORABNO since 14. 12. 2026: the title's Single race goes straight to Circuit race's tracks)
     await modes(page);
@@ -275,6 +275,18 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Snow: the season winter and the rain (snow in the race), Snow the one lit, the picture under snow (not rain)', s.w === 'rain' && s.season === 'winter' && s.snowy && !s.rainy && s.on === 'weather:snow', JSON.stringify(s));
     await click(page, 'weather:storm'); s = await wxNow();
     T.check('Storm after Snow: the season as it was before (summer), the storm, wet again', s.w === 'storm' && s.season === 'summer' && s.rainy && !s.snowy && s.on === 'weather:storm', JSON.stringify(s));
+    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; no track has the flag yet: set here at run time): no Snow among
+    // the weathers, no Winter among the seasons; the place kept for the country's extreme weather (def.extreme) shown but not to be chosen
+    const nwSet = (o) => page.evaluate((o) => { const d = Core.TRACKS.find(x => x.id === 'nring'); d.noWinter = o.nw; d.extreme = o.ex; }, o);
+    const nwWx = () => ev(page, 'return [...root.querySelectorAll("#track-stage .wxv > button:not(.wxmore)")].map(b => b.className.replace("w-", "") + (b.getAttribute("aria-pressed") === "true" ? "*" : "") + (b.disabled ? "!" : ""));');
+    await nwSet({ nw: true }); await click(page, 'weather:rain'); let nw = await nwWx();
+    T.check('a track without winter (noWinter): Dry, Rain, Changing, Storm, no Snow', JSON.stringify(nw) === '["dry","rain*","change","storm"]', JSON.stringify(nw));
+    await click(page, 'more-options'); nw = await ev(page, 'return [...root.querySelectorAll("[data-act^=\\"opt:season:\\"]")].map(b => b.dataset.act.slice(11));'); await done(page);
+    T.check('a track without winter: the seasons Summer and Autumn only', JSON.stringify(nw) === '["summer","autumn"]', JSON.stringify(nw));
+    await nwSet({ nw: true, ex: { name: 'Extreme' } }); await click(page, 'weather:storm'); nw = await nwWx();
+    T.check('the place for the country\'s extreme weather (def.extreme): after Storm, shown, not to be chosen', JSON.stringify(nw) === '["dry","rain","change","storm*","extreme!"]', JSON.stringify(nw));
+    await nwSet({}); await click(page, 'weather:storm'); nw = await nwWx();
+    T.check('without the flag: Snow back', JSON.stringify(nw) === '["dry","rain","change","storm*","snow"]', JSON.stringify(nw));
     await click(page, 'more-options'); await click(page, 'opt:season:autumn'); await click(page, 'opt:tod:dusk'); await click(page, 'opt:length:short');
     s = await page.evaluate(() => ({ season: __game.S.season, tod: __game.S.tod, length: __game.S.length }));
     T.check('the race options sheet: Autumn, Dusk and a Short race are the game\'s settings', s.season === 'autumn' && s.tod === 'dusk' && s.length === 'short', JSON.stringify(s));
@@ -367,12 +379,17 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const rc = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, cars: __game.race && __game.race.cars.length }));
     T.check('a race from the menu with 12 rivals: 13 cars (the Nordschleife\'s own 20 not added)', rc.id === 'nring' && rc.cars === 13, JSON.stringify(rc));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(500);
-    // the career: its races keep their own field, the row no choice
+    // the career: the same choice (since 24. 12. 2026), the race with it
     await page.evaluate(() => __game.onAction('career-toggle'));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
     await click(page, 'single');
     const car = await ev(page, 'const o = root.querySelector(".trow .opp"); return { txt: o.textContent, btn: !!o.querySelector("button"), riv: __game.S.rivals };');
-    T.check('the career: the row\'s Opponents the track\'s own field, no choice (no button)', /^Opponents\d+$/.test(car.txt) && car.txt !== 'Opponents12' && !car.btn && car.riv === 12, JSON.stringify(car));
+    T.check('the career: the row\'s Opponents a button too, the same choice (12)', car.txt === 'Opponents12' && car.btn && car.riv === 12, JSON.stringify(car));
+    await click(page, 'riv'); await page.waitForTimeout(300); await click(page, 'riv-n:5'); await done(page);
+    const cid = await ev(page, 'const d = Menu.debug(); return d.list[d.trackIdx];');
+    await click(page, 'race-single'); await raceOn(page, cid).catch(() => null);
+    const cr = await page.evaluate(() => ({ cars: __game.race && __game.race.cars.length, on: !!__game.career.on }));
+    T.check('the career: 5 picked, the race with 6 cars', cr.on && cr.cars === 6, JSON.stringify(cr));
     T.check('no page errors with the opponents\' sheet', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
@@ -468,6 +485,22 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     });
     T.check('a tablet held upright: the menu a column, the demo at its sides drawn on', !dm.covers && dm.raf >= 4 && dm.n >= dm.raf - 1, JSON.stringify(dm));
     T.check('no page errors on the tablet', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+  // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; the flag set here at run time): a winter chosen elsewhere is set
+  // aside for its race (the summer, the race not a winter one) and is back on the next track that has a winter (js/game.js seasonGuard)
+  {
+    const { ctx, page, errors } = await openGame(browser, PAGE, { season: 'winter' }, { width: 412, height: 915 }, {});   // (no opts.menu: lib.mjs startTrack goes through the old cards)
+    const sea = () => page.evaluate(() => ({ s: __game.S.season, w: !!(__game.race && __game.race.opts && __game.race.opts.winter), saved: JSON.parse(localStorage.getItem('tdgp-settings')).season }));
+    await page.evaluate(() => { Core.TRACKS.find(x => x.id === 'jezero').noWinter = true; });
+    const s0 = await sea();
+    await startTrack(page, 'jezero'); const s1 = await sea();
+    T.check('a track without winter, the game in winter: its race in summer (not a winter race), the setting saved so', s0.s === 'winter' && s1.s === 'summer' && !s1.w && s1.saved === 'summer', JSON.stringify({ s0, s1 }));
+    await startTrack(page, 'toskana'); const s2 = await sea();
+    T.check('the next track with a winter: the winter back, its race a winter one', s2.s === 'winter' && s2.w && s2.saved === 'winter', JSON.stringify(s2));
+    await startTrack(page, 'jezero'); const s3 = await sea();
+    T.check('and the track without winter again: the summer again', s3.s === 'summer' && !s3.w, JSON.stringify(s3));
+    T.check('a track without winter: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
 });

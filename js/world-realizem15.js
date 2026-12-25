@@ -4,7 +4,8 @@
    tagged surface=asphalt in asphalt, the others in pale gravel), the service yard (area:highway=service) in full, the gate
    (barrier=gate) of way 38715379 closed across its road, and the true outlines of two buildings the circuit drew as boxes: the single-storey
    flat-roofed hall (building=retail, building:levels=1, roof:shape=flat) and the carport (building=carport), an open roof on posts.
-   OSM has no trees, hedges, fences, walls, ditches or water here, and no surface, width, lanes or lit on the service roads.
+   OSM has no trees, hedges, fences, walls, ditches or water here, and no width, lanes or lit on the service roads; a surface on two of
+   them only (ways 87185965 and 88611291: surface=asphalt, drawn in asphalt).
    Assumed and said so in the pull request: the widths, the pale gravel of the untagged ways and of the yard (as the roads' package
    draws a service road without a surface), the hall's 4.5 m for its one level, the carport's 2.6 m under its roof and its posts, the
    gate as a galvanised bar gate 4 m wide. A road is cut 66 m from the lap and fades into the ground there; it ends at the lap's grass
@@ -27,12 +28,13 @@
   if (!lk || !lk.extra) return;
   const { GB, box, clamp, inPoly, polyDist, nrGround, nrGCol, nrDist, nrNear } = API;
 
-  // the ways, cut 66 m from the lap: [OSM way, kind (0 service road, 1 footway, 2 asphalt footway), fades at its start, at its end, [x, z, …]]
+  // the ways, cut 66 m from the lap: [OSM way, kind (0 service road, 1 footway, 2 asphalt footway, 3 asphalt service road), fades at its start, at its end, [x, z, …]]
+  // (kind 3: ways 87185965 and 88611291 are surface=asphalt in OSM since its edits of 2026-11-29, as js/world-kildare-obcestje.js draws them beyond 66 m)
   const WAYS = [
     [38715379, 0, 1, 0, [1.4, -166.3, -29.8, -157.1, -31.3, -162, -68.5, -279.7, -84.7, -325, -103.7, -319.7, -128.7, -304.7, -145.5, -280.9, -171.6, -217.5, -179.1, -190.5]],
-    [87185965, 0, 0, 1, [-29.8, -157.1, -23, -134.5, -9.3, -93.1, 1.7, -62, 18, -27.9, 35.9, -3.9, 44.7, 18.7, 50.6, 28.6, 53.1, 32.7, 68.6, 69.3, 71.9, 79.7, 73.7, 94.9, 73.6, 100.2, 73.9, 100.9]],
+    [87185965, 3, 0, 1, [-29.8, -157.1, -23, -134.5, -9.3, -93.1, 1.7, -62, 18, -27.9, 35.9, -3.9, 44.7, 18.7, 50.6, 28.6, 53.1, 32.7, 68.6, 69.3, 71.9, 79.7, 73.7, 94.9, 73.6, 100.2, 73.9, 100.9]],
     [88611279, 0, 0, 0, [-103.8, 38.7, -105.5, 28.6, -109.5, 17.1, -112.3, 9.4, -116.7, -7.1]],
-    [88611291, 0, 1, 0, [76, 9.2, 44.7, 18.7]],
+    [88611291, 3, 1, 0, [76, 9.2, 44.7, 18.7]],
     [88611296, 0, 0, 0, [44.7, 18.7, 28.9, 26.4, 14.8, 33.3]],
     [265528120, 2, 0, 0, [33.1, 34.7, 48.9, 29.2]],
     [265528122, 0, 1, 0, [-148.1, -96.2, -179.2, -108, -209.5, -120.6]],
@@ -64,7 +66,8 @@
   const PORT = [-105.7, -3.6, -104.7, -2.6, -106.7, -0.7, -102.6, 3.7, -100.7, 1.9, -93.8, -4.6, -98.9, -10], PORT_T = [0, 6, 5, 4, 3, 2, 5, 4, 2, 5, 2, 1, 5, 1, 0];
   const GATE = [[28.9, 26.4, -29.9, 14.6], [-145.5, -280.9, -42.9, 87.2]];   // n1028976635 on w88611296 (inside the lap's barriers: not drawn), n458892242 on w38715379: x, z, its way's direction
   const OLD = [[-100.7, -3.1], [-67, -55.7]];   // the middles of the circuit's own boxes for the carport and the hall (def.sk.bld), which the outlines stand in for
-  const HW = [1.8, 0.9, 0.9], LIFT = [0.03, 0.036, 0.042], GRAVEL = [1.485, 1.406, 1.247], ASPHALT = [0.95, 0.95, 0.97], GALV = [0.62, 0.64, 0.66];
+  const HW = [1.8, 0.9, 0.9, 1.8], LIFT = [0.03, 0.036, 0.042, 0.048];   // (asphalt lies over the gravel roads and the footpaths that meet it, under the roads' package's own 0.052)
+  const GRAVEL = [1.485, 1.406, 1.247], ASPHALT = [0.95, 0.95, 0.97], GALV = [0.62, 0.64, 0.66];
   const FADE = 6, STEP = 3.5, EPS = 1e-9, VERGE = 2.9;   // (VERGE: a ribbon ends 0.3 m under the outer edge of the lap's verge)
 
   const pts = (f) => { const P = []; for (let k = 0; k + 1 < f.length; k += 2) P.push([f[k], f[k + 1]]); return P; };
@@ -193,7 +196,7 @@
     };
     let runs = 0, metres = 0;
     for (const [, kind, f0, f1, flat] of WAYS) {
-      const hw = HW[kind], base = kind === 2 ? ASPHALT : GRAVEL, { S, U } = sections(pts(flat), hw);
+      const hw = HW[kind], base = kind >= 2 ? ASPHALT : GRAVEL, { S, U } = sections(pts(flat), hw);
       for (const s of S) {
         s.a0 = s.a.slice(); s.b0 = s.b.slice();
         s.ok = !onLap(s.c[0], s.c[1]) && free(s.c[0], s.c[1]) && pull(s.c, s.a) + pull(s.c, s.b) >= 1;

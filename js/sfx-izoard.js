@@ -10,7 +10,7 @@
   const O = window.SfxOkolje, step0 = O.step, silence0 = O.silence;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const M = { live: [], tNext: 0, ctx: null, n: 0 };   // (the whistles playing; when the next may come; how many so far: the tests)
-  const RISE = 280;   // m over the start (its height 1973 m): the whistles from here up
+  const RISE = 282;   // m over the start (its height 1969 m): the whistles from here up
 
   function whistle(ctx, bus, t0, gain, pan) {   // one: ~2.6-3.1 kHz falling ~15 % in 0.12-0.2 s, a quick onset, a short tail
     const o = ctx.createOscillator(), h = ctx.createOscillator(), hg = ctx.createGain(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;

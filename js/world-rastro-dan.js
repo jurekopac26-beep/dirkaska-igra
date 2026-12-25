@@ -51,14 +51,16 @@
             dq(g, L(t0, 0.9), L(t1, 0.9), L(t1, 0.98), L(t0, 0.98), k % 2 ? WHITE : RED, [p.ox, p.oz]); } }
         a = p; }
     };
+    // (to K.zidDo metres past the start a concrete wall 0.3 m thick stands on the barrier's line, js/world-rastro.js: the cones and the barricades go behind it)
+    const zid = (s) => (K.zidDo != null && s <= sStart + K.zidDo ? 0.42 : 0);
     const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex); if (ok(p, 0.25)) trafficCone(p); } };
+    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex + zid(sa + k * step)); if (ok(p, 0.25)) trafficCone(p); } };
     const barricade = (p) => {   // a sawhorse barricade: a 1.6 m board in orange and white stripes on two A-legs
       if (!ok(p, 0.3)) return; const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 0.8) - 0.03;
       for (const d of [-0.68, 0.68]) for (const e of [-0.22, 0.22]) box(g, p.x + c * d - s * e, y, p.z + s * d + c * e, 0.05, 0.98 + p.y - y, 0.05, p.rot, WHITE, null, true);
       for (let k = 0; k < 4; k++) { const d = -0.6 + k * 0.4; box(g, p.x + c * d, p.y + 0.72, p.z + s * d, 0.4, 0.24, 0.04, p.rot, k % 2 ? WHITE : ORANGE, null, true); }
     };
-    const closure = (s0, step) => { for (const side of [-1, 1]) for (let k = 0; k < 3; k++) barricade(pt(s0 + k * step * 2.2, side, 0.45)); conesRow(s0 - step * 4, 4, 1, 0.35, step * 2.5); conesRow(s0 - step * 4, 4, -1, 0.35, step * 2.5); };
+    const closure = (s0, step) => { for (const side of [-1, 1]) for (let k = 0; k < 3; k++) barricade(pt(s0 + k * step * 2.2, side, 0.45 + zid(s0 + k * step * 2.2))); conesRow(s0 - step * 4, 4, 1, 0.35, step * 2.5); conesRow(s0 - step * 4, 4, -1, 0.35, step * 2.5); };
     const canopy = (p) => {   // a plain white canopy, 3 m x 3 m on four legs
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
@@ -115,7 +117,9 @@
     {
       const s1 = sFin, sd = calmer(s1 + 8, Math.min(sMax, s1 + 50), 6);
       for (const side of [-1, 1]) front(s1 - 72, s1 + 16, side, 1.5);
-      const b = pt(s1 + 2, sd, 1.1); if (ok(b, 0.5)) crowdPut(CR, b.x, b.y, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: VEST, staff: true, pose: 5 }, 1);
+      // (the flag marshal: at the line, back along the road where a side road of the map leaves there, K.excl's sc circles: at least 2.5 m off their rim)
+      const offRoad = (p) => !K.excl.some(e => e.sc && (p.x - e.x) ** 2 + (p.z - e.z) ** 2 < (e.r + 2.5) ** 2);
+      const b = [2, -2, -6, -10, -14].map(d => pt(s1 + d, sd, 1.1)).find(p => ok(p, 0.5) && offRoad(p)) || pt(s1 + 2, sd, 1.1); if (ok(b, 0.5)) crowdPut(CR, b.x, b.y, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: VEST, staff: true, pose: 5 }, 1);
       if (opt !== 'C') { vehicles(Math.min(sMax, s1 + 20), sd, 4.5, [ambulance, fire]);
         const p = spot(s1 - 40, s1 - 10, -sd, [6.5, 8.5, 10.5], 2.3, 3.5, 0.8); if (p) canopy(p); }
       for (let k = 0; k < 4; k++) marshal(pt(Math.min(sMax, s1 + 12 + k * 2), k % 2 ? -sd : sd, 1.3));

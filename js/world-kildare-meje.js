@@ -62,6 +62,8 @@
       const msh = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }));
       msh.castShadow = msh.receiveShadow = true; msh.matrixAutoUpdate = false; msh.updateMatrix(); msh.name = 'kdMeje'; o.root.add(msh);
     }
+    // the patches along the gravel, half of them (js/world-kildare.js, kdLise): here, the circuit's outermost own wrap, on the builder's own object
+    if (World.ext.kildareLise) st.lise = World.ext.kildareLise(o);
     return st;
   };
 })();
