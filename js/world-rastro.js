@@ -198,6 +198,42 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  /* NIZKA: a chunk of the forest whose nearest tree stands more than RR_DALEC metres from the camera draws its crowns with fewer faces. The light
+     crown is the full one with edges closed up (a clump's corner moved onto its neighbour, those hidden inside the other clumps first): the same
+     vertices and colours, a closed surface still, only another index, so a chunk stays one draw call and no tree moves, goes or comes. The index is
+     there only while the chunk is being drawn; between the draws the mesh is as World's IChunks made it (js/perf-rastro.js, the tests). */
+  const RR_DALEC = 110;
+  function rrLahka(geo, keep) {   // the index of the light crowns, `keep` of the clumps' faces left (a clump: a closed part of 20 faces; the trunk stays whole)
+    const I = geo.index.array, A = geo.attributes.position.array, n = A.length / 3, par = Array.from({ length: n }, (_, i) => i), root = (i) => { while (par[i] !== i) i = par[i]; return i; };
+    for (let t = 0; t < I.length; t += 3) { par[root(I[t])] = root(I[t + 1]); par[root(I[t + 1])] = root(I[t + 2]); }
+    const by = new Map(), vol = (a, b, c, d) => { const q = (i, k) => A[i * 3 + k] - A[d * 3 + k], x = (i, j) => [q(i, 1) * q(j, 2) - q(i, 2) * q(j, 1), q(i, 2) * q(j, 0) - q(i, 0) * q(j, 2), q(i, 0) * q(j, 1) - q(i, 1) * q(j, 0)], m = x(b, c); return (q(a, 0) * m[0] + q(a, 1) * m[1] + q(a, 2) * m[2]) / 6; };
+    for (let t = 0; t < I.length; t += 3) { const r = root(I[t]); let L = by.get(r); if (!L) by.set(r, L = []); L.push([I[t], I[t + 1], I[t + 2]]); }
+    const rest = [], cl = []; for (const F of by.values()) { if (F.length !== 20) { rest.push(...F); continue; }
+      const V = [...new Set(F.flat())], c = [0, 1, 2].map(k => V.reduce((s, v) => s + A[v * 3 + k], 0) / V.length), r = [0, 1, 2].map(k => V.reduce((s, v) => Math.max(s, Math.abs(A[v * 3 + k] - c[k])), 0)); cl.push({ F, V, c, r }); }
+    const hid = new Set(); for (const p of cl) for (const v of p.V) if (cl.some(o => o !== p && Math.hypot(...[0, 1, 2].map(k => (A[v * 3 + k] - o.c[k]) / o.r[k])) < 0.85)) hid.add(v);   // (a corner inside another clump)
+    let nF = cl.length * 20; const want = Math.round(nF * keep);
+    while (nF > want) {
+      let best = null;
+      for (const p of cl) { if (p.F.length <= 8) continue;
+        for (const f of p.F) for (let k = 0; k < 3; k++) for (const [v, u] of [[f[k], f[(k + 1) % 3]], [f[(k + 1) % 3], f[k]]]) {   // v onto u
+          const Nv = p.F.filter(q => q.includes(v)), nb = (w) => new Set(p.F.filter(q => q.includes(w)).flat()), a = nb(v), b = nb(u); let com = 0; for (const w of a) if (w !== u && w !== v && b.has(w)) com++; if (com !== 2) continue;
+          let cost = 0, ok = true; for (const q of Nv) { if (q.includes(u)) continue; cost += Math.abs(vol(q[0], q[1], q[2], u));
+            const m = q.map(w => w === v ? u : w), e = [0, 1, 2].map(j => A[m[1] * 3 + j] - A[m[0] * 3 + j]), g = [0, 1, 2].map(j => A[m[2] * 3 + j] - A[m[0] * 3 + j]), o = [0, 1, 2].map(j => (A[m[0] * 3 + j] + A[m[1] * 3 + j] + A[m[2] * 3 + j]) / 3 - p.c[j]);
+            if ((e[1] * g[2] - e[2] * g[1]) * o[0] + (e[2] * g[0] - e[0] * g[2]) * o[1] + (e[0] * g[1] - e[1] * g[0]) * o[2] <= 1e-9) { ok = false; break; } }
+          if (!ok) continue; if (hid.has(v)) cost *= 0.1; if (!best || cost < best.cost) best = { cost, p, v, u }; } }
+      if (!best) break;
+      best.p.F = best.p.F.filter(q => !(q.includes(best.v) && q.includes(best.u))).map(q => q.map(w => w === best.v ? best.u : w)); nF -= 2;
+    }
+    return new THREE.BufferAttribute(new Uint16Array(rest.concat(...cl.map(p => p.F)).flat()), 1);
+  }
+  function rrDalec(chunks, root, from, keep) {   // the chunks just added to root (its children from `from` on)
+    const full = chunks.base.index; if (!full) return; const lite = rrLahka(chunks.base, keep);
+    for (let i = from; i < root.children.length; i++) { const m = root.children[i], g = m.geometry; if (!m.isInstancedMesh || g.index !== full) continue;
+      const M = m.instanceMatrix.array; let r = 0; for (let k = 0; k < M.length; k += 16) r = Math.max(r, Math.hypot(M[k + 12], M[k + 14]));
+      m.onBeforeRender = (rd, sc, cam) => { const e = cam.matrixWorld.elements; if (Math.hypot(e[12] - m.position.x, e[14] - m.position.z) - r > RR_DALEC) g.index = lite; };
+      m.onAfterRender = () => { g.index = full; }; }
+    return lite.count / full.count;
+  }
   /* The roadside ground's plants and patches (js/world-chase-bt6.js, shared by many tracks) as on the Serra Geral, for this track only: while fn builds
      them, its triangles pass through here. A patch of soil (a fan whose rim's colour is made from the middle's) melts into the ground: the rim takes the
      drawn ground's colour, the middle keeps a part of its own. A tuft or a cushion (a cone of 5 or 6 sides, all sharing one apex) becomes a tussock of
@@ -744,7 +780,7 @@
         }
       }
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)));   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+    tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); if (LOD.tier === 0 && k < 2) rrDalec(t, root, n0, 0.6); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
     /* ---- the verges and the cliffs: ferns and shrubs right behind the barrier, the red earth and rocks at the foot of the cuts, crags of dark basalt
        (pink sandstone lower down) where the slope rises steep beside the road and out on the escarpment. All three share one random sequence, and one
