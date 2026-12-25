@@ -164,8 +164,9 @@
         if (seen.has(m)) continue; seen.add(m);
         if (o.name === 'tyremarks') { marks(m, open); continue; }
         if (!m.map || !(m.isMeshPhongMaterial || m.isMeshLambertMaterial)) continue;
-        if (m.map === tex.makadam || (m.isMeshPhongMaterial && (m.userData.wear || (def.roadSurface === 'makadam' && m === w.asphaltMat)))) sloj(m, K.prod);
-        else if (m.map === tex.paving) sloj(m, K.tlak);
+        const map = m.userData.map0 || m.map;   // (map0: the picture under the winter's snow, js/render.js seasonWorld)
+        if (map === tex.makadam || (m.isMeshPhongMaterial && (m.userData.wear || (def.roadSurface === 'makadam' && m === w.asphaltMat)))) sloj(m, K.prod);
+        else if (map === tex.paving) sloj(m, K.tlak);
       }
     });
   }
@@ -178,10 +179,13 @@
     const svoja = m.map && asf && m.map !== asf && m.map.image !== asf.image, k = m.userData.beton ? K.beton : svoja ? K.tlak : open ? K.cesta : K.dirka, d = dry || !!m.userData.dez;
     return { key: 'cq' + (d ? 'd' : '') + '|', patch: (sh) => patch(sh, k, d) };
   }
-  // every frame: the water on the road (w), the rain (r), the clock, the sky low (fog) and high (top), the sun's direction
-  function step(w, r, t, fog, dim, top, sun) {
+  // every frame: the water on the road (w), the rain (r), the clock, the sky low (fog) and high (top), the sun's direction; snow: a winter world,
+  // where js/render.js seasonWorld packs the gravel roads with snow: no stones and no water to see on them
+  function step(w, r, t, fog, dim, top, sun, snow) {
     U.P.value.set(w, r, t % 600, 0);
     U.H.value.copy(fog).multiplyScalar(dim); top(U.Z.value); U.S.value.copy(sun);
+    const k = K.prod, s = snow ? 0 : 1, c = k.tone;
+    k.uK.value.set(k.grain * s, k.blot * s, k.sun * s, k.film * s); k.uT.value.set(1 + (c[0] - 1) * s, 1 + (c[1] - 1) * s, 1 + (c[2] - 1) * s, k.pool * s);
   }
   Render.ext.cesta = { look, world, step, U, K, detail };
 })();

@@ -4704,7 +4704,7 @@ const Render = (function () {
   function asStep() {   // (every frame: the sun, the time of day, the rain)
     const r = Math.max(0, wet), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
-    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), r, time, scene.fog.color, atmos.tod === 'night' ? 0.8 : 1, skyTop, asU.uAsS.value);
+    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), snowy() ? 0 : r, time, scene.fog.color, atmos.tod === 'night' ? 0.8 : 1, skyTop, asU.uAsS.value, !!world && world.seasonKey === 'winter');   // (falling snow draws no drops' rings)
   }
   function seasonCol(c, seed, out, ground, lawn) {   // (lawn: a tint over a grass picture that is now snow)
     out.copy(c); if (seaW === 'summer') return out;

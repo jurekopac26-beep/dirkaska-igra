@@ -4,7 +4,8 @@
 // water, not two), as many meshes and vertices as the same world built without the wear; Zandvoort (a circuit without that look): the
 // circuit's wear and this file's own film of water, which changes the picture in the rain and not on a dry day; Katu: the whole gravel road
 // takes the gravel's grain and no asphalt wear; Rastro: the concrete takes the concrete's grain and gets wet; the frozen tracks (Jezero,
-// Toskana; Sogeri, which has a row in the table) and London are left as they were; no shader that fails and no page errors.
+// Toskana; Sogeri, which has a row in the table) and London are left as they were; in the winter (Katu) no drops' rings in the snowfall and
+// no stones or water on the gravel packed with snow; no shader that fails and no page errors.
 // @run 60 s
 // @run with ^js\/(render|world)-cesta\.js$
 // @run with ^js\/world-(dez|rastro)\.js$
@@ -91,6 +92,22 @@ try {
   }
   const p = await bad();
   T.check('every shader compiled', p === '', p);
+
+  console.log('-- winter: the rain falls as snow (a race on Katu in the rain, its world built in the winter)');
+  // (a page of its own: openGame writes the settings anew at every load)
+  const z = await openGame(browser, srv.base + '/index.html?proga=katu&t=0.5&vreme=dez', { quality: 'normal', detail: 'low', camera: 'chase', season: 'winter' }, { width: 480, height: 270 });
+  await z.page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 120000 });
+  // what the layer is told in the frames drawn now: the water on the road, the rain, the gravel's grain and its pools
+  const now = (sea) => z.page.evaluate(async (sea) => {
+    if (sea) Render.setAtmos({ season: sea, tod: 'day' });
+    for (let k = 0; k < 3; k++) await new Promise(r => requestAnimationFrame(r));
+    const X = Render.ext.cesta, m = Render.world.asphaltMat, G = X.K.prod;
+    return { season: Render.world.seasonKey, look: !!m.userData.cqLook, snow: !!m.userData.snowMap && m.map === m.userData.snowMap, w: X.U.P.value.x, r: X.U.P.value.y, grain: G.uK.value.x, film: G.uK.value.w, pool: G.uT.value.w, full: [G.grain, G.film, G.pool] };
+  }, sea);
+  const zi = await now(null), po = await now('summer');
+  T.check('no drops\' rings in the falling snow, no stones and no water on a gravel road packed with snow', zi.season === 'winter' && zi.snow && zi.w > 0.5 && zi.r === 0 && zi.grain === 0 && zi.film === 0 && zi.pool === 0, JSON.stringify(zi));
+  T.check('and the same world turned to summer has them all', po.season === 'summer' && !po.snow && po.look && po.r > 0.5 && po.grain === po.full[0] && po.film === po.full[1] && po.pool === po.full[2], JSON.stringify(po));
+  errors.push(...z.errors);
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close && srv.close(); }
 T.done();
