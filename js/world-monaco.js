@@ -825,7 +825,9 @@
         g.strokeStyle = '#b7b27a'; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 128); g.lineTo(60, 128); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(60, 128); g.lineTo(240, 128); g.stroke();
         // listnata krpa (256–512): šop listov, na robu redkejši
         for (let q = 0; q < 1500; q++) { const a = Rt() * 6.283, d2 = Math.pow(Rt(), 0.62) * 112, x = 384 + Math.cos(a) * d2, y = 128 + Math.sin(a) * d2, t = Rt(), up = (128 - y) / 256 + 0.5; g.fillStyle = t < 0.3 ? '#5d7a42' : t < 0.6 ? '#7b9a55' : t < 0.85 ? '#94b069' : '#48633a'; g.globalAlpha = 1; g.beginPath(); g.ellipse(x, y, 4 + Rt() * 6, 2.5 + Rt() * 3, Rt() * 3.14, 0, 7); g.fill(); if (up < 0.45 && Rt() < 0.5) { g.fillStyle = 'rgba(24,38,20,0.4)'; g.beginPath(); g.ellipse(x, y, 5, 3, a, 0, 7); g.fill(); } } });
-      DE.addTo(grp, new THREE.MeshLambertMaterial({ map: dt, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 }), true, true); }
+      const mD = new THREE.MeshLambertMaterial({ map: dt, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 }); DE.addTo(grp, mD, true, true);
+      // (senca po izrezu listov: brez tega so sence palm okrogle pege)
+      const dD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: dt, alphaTest: 0.42 }); for (const m of grp.children) if (m.material === mD) m.customDepthMaterial = dD; }
     if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = pool(new THREE.MeshLambertMaterial({ color: 0x55b6da }))); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
     if (!facB.empty) { const m = new THREE.Mesh(facB.geometry(), new THREE.MeshLambertMaterial({ map: tex.facadeBal || tex.facade, vertexColors: true })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
   }
