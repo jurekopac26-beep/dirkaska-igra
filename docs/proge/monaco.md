@@ -26,13 +26,52 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 - **Vseh 22 avtov tik pred kamero** (najslabši primer, 12 mest): pri visoki podrobnosti je bilo suho največ 345 klicev, dež 346, dež ponoči 374. Vzrok niso bili samo avti: nova proga je v isti gneči risala do 36 klicev več kot stara. Zdaj: suho **316**, dež **291**, dež ponoči **318** (neodvisen pregled je izmeril do 328); pred dodano peno ob obrežju 312, 289 in 316 ter največ 694 tisoč oglišč (po dodani peni oglišč nismo znova izpisali, pas ima okoli 26 tisoč indeksov). Kar ostane nad mejo, so avti s senco: na 1180 m sami okoli 229 klicev. Pri nizki podrobnosti (5 mest, pred spremembo) 235, 237 in 256.
 - **Predmeti za meglo** (`world.fogOut`, `js/world.js` `fogMeshes`, `js/render.js` `cullByDistance`): mirujoči predmeti sveta, ki so v celoti za koncem megle (164 m v dežju, 231 m suho), se ne rišejo, ker so tam povsem v barvi megle. Velja samo za Monako. Polna dirka s 13 avti pred kamero: suho 271 → **242** klicev, dež 275 → **232**, dež ponoči 293 → **250**; oglišč 844 → 642 tisoč. Preverjeno po točkah slike, z izpuščanjem in brez, brez tekmecev: suh dan, suh mrak in deževna noč po 12 mest pri visoki, suh dan 6 mest pri nizki podrobnosti; nobene različne točke. Dežja podnevi tako nismo primerjali.
 - **Pena ob obrežju** (`World.monaco.shore`, `js/world-monaco.js`): ozek pas pene ob vznožju obalnega zidu, po obali iz OpenStreetMap, samo do 260 m od ceste in brez robov izreza podatkov; 4 ploščice, 2 do 4 klici več. Izza avta se vidi predvsem na nasprotnem pomolu pri ~2040 m; bližnjo obalo zakriva pomol. Ponoči ne žari.
-- **Čolni in jahte** (25. 12. 2026; `js/world-monaco.js`, `boats`): prej zaboj s trikotnim premcem in kabino, zdaj pet vrst po dolžini: do 7,5 m odprt čoln s konzolo ali gumenjak (124), 7,5–11 m motorni čoln s poševnim vetrobranom (169), čoln s kabino (93) ali jadrnica (94), nad 11 m jadrnica (74) ali jahta z dvema palubama in radarskim lokom (145). Tri stopnje po razdalji do proge: do 55 m podrobni (82 čolnov), do 120 m brez drobne opreme, ki je s ceste ni videti (214), dlje poenostavljeni (403); pri nizki podrobnosti srednje stopnje ni. Lege, dolžine in smeri so ostale; vsi so v istih zlitih mrežah kot prej. Poraba (največ, prej → zdaj, kamera za avtom): pri visoki podrobnosti na 34 mestih kroga podnevi 238 → 238 klicev risanja in 668 → 776 tisoč oglišč, ponoči 267 → 267 in 674 → 777 tisoč; pri nizki podrobnosti (844 × 390) 173 → 173 in 571 → 632 tisoč; vseh 22 avtov tik pred kamero (10 mest) suho 306 → 306 in 784 → **886** tisoč (1900 m), dež ponoči 329 → 329 in 690 → 829 tisoč. S podrobnimi čolni do 120 m bi bilo v najhujši gneči 982 tisoč, čez mejo 900 tisoč, zato tri stopnje. Nočne luči na čolnih nad 11 m so na istih mestih kot prej, višina se ravna po obliki čolna.
+- **Čolni in jahte** (25. 12. 2026; `js/world-monaco.js`, `boats`): prej zaboj s trikotnim premcem in kabino, zdaj pet vrst po dolžini: do 7,5 m odprt čoln s konzolo ali gumenjak (124), 7,5–11 m motorni čoln s poševnim vetrobranom (169), čoln s kabino (93) ali jadrnica (94), nad 11 m jadrnica (74) ali jahta z dvema palubama in radarskim lokom (145). Tri stopnje po razdalji do proge: do 55 m podrobni (82 čolnov), do 120 m brez drobne opreme, ki je s ceste ni videti (214), dlje poenostavljeni (403); pri nizki podrobnosti srednje stopnje ni. Lege, dolžine in smeri so ostale; vsi so v istih zlitih mrežah kot prej. Poraba (največ, prej → zdaj, kamera za avtom): pri visoki podrobnosti na 34 mestih kroga podnevi 238 → 238 klicev risanja in 668 → 776 tisoč oglišč, ponoči 267 → 267 in 674 → 777 tisoč; pri nizki podrobnosti (844 × 390) 173 → 173 in 571 → 632 tisoč; vseh 22 avtov tik pred kamero (10 mest) suho 306 → 306 in 784 → **886** tisoč (1900 m), dež ponoči 329 → 329 in 690 → 829 tisoč. S podrobnimi čolni do 120 m bi bilo v najhujši gneči 982 tisoč, čez mejo 900 tisoč, zato tri stopnje. Od posodobitve videza istega dne (spodaj) sta meji 34 in 66 m namesto 55 in 120 m, obris prvih dveh stopenj se konča pri 80 m (nad 11 m dolžine pri 130 m); števila čolnov po stopnjah in poraba v tem odstavku so še za stari meji. Nočne luči na čolnih nad 11 m so na istih mestih kot prej, višina se ravna po obliki čolna.
 - **Izhod iz predora**: streha je bila pri 1886–1890 m spet narisana in je zakrila avto. Zdaj ostane skrita do 26 m za ustjem (1900 m); odmev se neha ob ustju kot prej. Preverjeno s slikami od 1868 do 1910 m, suho, podnevi (`docs/slike/monaco/predor-izhod.webp`, levo prej, desno zdaj).
 - **Pregled risanja**: cel krog po ~100 m v suhem, 14 mest v dežju in ponoči, 10 mest v nasprotni smeri. Cesta je sklenjena, stavb na njej ni.
 - **Tempo dveh avtov** (`tests/fleet.test.js`, del 9): PANTER 6 je na novi osi v krogu 2,52 % hitrejši od KAZE RS (na stari 2,05 %), SOKOL R 0,57 %. Splošna meja testa ostane 2,5 %; samo za Monako je 2,55 % (odločeno 24. 12. 2026), razlog in izmerjena vrednost sta zapisana v testu. Avta nista spremenjena.
 - **Sila klanca** (`gradeForce`) ostane izklopljena. Izmerjeno samo lokalno, drugi leteči krog, brez nje / z njo: KOLIBRI suho 116,48 / 116,93 s, mokro 125,62 / 125,86 s; KAZE RS suho 97,93 / 97,95 s, mokro 115,91 / 115,81 s. Slika istega klanca: `docs/slike/monaco/klanec-sila-ab.webp`.
 
 ![Stara os proge (do 24. 12. 2026) in os po OpenStreetMap](../slike/monaco/os-igra-osm.webp)
+
+## Posodobitev videza (25. 12. 2026)
+
+Samo `js/world-monaco.js`. Os, širina, višine, oprijem, ograje in rob trka so do bita enaki (zgostitev vseh številskih polj proge pred in po je ista, suho in v dežju). Novih gledalcev ni.
+
+- **Pročelja**: na stenah, ki gledajo na progo, prava globina: strešni venec, pas nad pritličjem, balkoni z ograjami, markize brez napisov. Okna so zamaknjena v zid, s polkni ali drsnimi vrati, pritličje ima izložbe in vrata, omet madeže. Stene, ki jih s proge ni mogoče videti, se ne rišejo.
+- **Strehe**: ravne imajo rob, plošče, prod in zaplate, velike tudi prezračevalne naprave in izhod; štirikapne so iz korcev s posameznimi toni.
+- **Rastje**: krošnje iz listnatih krp z mehkim senčenjem, palme z ukrivljenimi listi in senco po obliki listov, na strminah grmovje in suha trava.
+- **Tla in zidovi**: plošče različnih tonov, madeži, razpoke, na zidovih lise in curki; mehka senca ob vznožju stavb in pod krošnjami. Robniki so zbledeli, z gumo po temenu.
+- **Voda**: morje z dvojnimi drobnimi valovi, brez belih lis; bazen s ploščicami in svetlobno mrežo.
+- **Dež in noč**: luže z odsevom neba, topli krogi svetlobe pod svetilkami.
+
+**Viri**: tlorisi stavb, lege dreves, pomolov in ulic so še vedno iz OpenStreetMap, rastje in višine kot prej (»Viri«). **Ocena brez vira**: razpored balkonov, markiz, izložb in strešnih naprav, barve ometa, madeži, luže, vrsta grmovja. Vse teksture so narisane v kodi.
+
+**Meritve** (kamera za avtom, 844 × 390, 10 mest kroga, največ; meji 300 klicev in 900 tisoč oglišč):
+
+| Primer | Klici prej | Klici zdaj | Oglišča prej | Oglišča zdaj |
+|---|---|---|---|---|
+| 13 avtov pred kamero, suho, visoka | 296 | **301** | 858 tisoč | **902 tisoč** |
+| 13 avtov, dež ponoči, visoka | 317 | **319** | 726 tisoč | 828 tisoč |
+| 13 avtov, suho, nizka | 211 | 225 | 722 tisoč | 792 tisoč |
+| 22 avtov, suho, visoka | 334 | **337** | 911 tisoč | **954 tisoč** |
+| 22 avtov, dež ponoči, visoka | 358 | **364** | 781 tisoč | 883 tisoč |
+| Vožnja, nizka, povprečje (največ) | 163 (186) | 175 (195) | 546 (608) tisoč | 654 (712) tisoč |
+| Vožnja, visoka, povprečje (največ) | 215 (252) | 219 (248) | 624 (720) tisoč | 745 (851) tisoč |
+
+Odebeljeno je nad mejo: suho s 13 avti za 1 klic (400 m) in 2 tisoč oglišč (1180 m); v dežju ponoči in pri 22 avtih tik pred kamero je bila meja presežena že prej, zdaj je še nekoliko bolj. Hitrost na pravem telefonu ni izmerjena. Svet je v treh svežih nalaganjih enak (378 mrež, 4 715 909 oglišč, ista zgostitev).
+
+**Ostane**: prazni ploščadi desno pri 0–150 in 2500 m, ponoči pri 2200 m morje brez vidnih valov, krošnje precej enakomerno okrogle.
+
+V vsakem paru levo prej, desno zdaj; pari so po vrsticah, dva v vsaki.
+
+![Dan: 0, 200, 400, 550, 700, 950 m](../slike/monaco-demo-6/dan-1.webp)
+
+![Dan: 1300, 1450, 1800, 2100, 2300, 3000 m](../slike/monaco-demo-6/dan-2.webp)
+
+![Dež: 150, 850, 1150, 2100, 2600, 3000 m](../slike/monaco-demo-6/dez.webp)
+
+![Noč: 150, 550, 850, 1450, 2200, 2600 m](../slike/monaco-demo-6/noc.webp)
 
 ## Vprašanja
 
@@ -115,10 +154,10 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 
 **Še odprto** (in zakaj):
 
-1. Velike prazne ploščadi: 0–150 in 2750–3250 m desno, 2950 m levo, 1450 m desno. V podatkih za opremo ni vira (vprašanje 3).
+1. Velike prazne ploščadi (od 25. 12. 2026 imajo plošče, madeže in razpoke, opreme pa ne): 0–150 in 2750–3250 m desno, 2950 m levo, 1450 m desno. V podatkih za opremo ni vira (vprašanje 3).
 2. Rdeče-beli robniki so ob skoraj vseh ovinkih; v resnici naj bi bili krajši. Točnih leg v podatkih ni.
-3. Pročelja so ravna, brez balkonov in arkad; različica B je pod stikalom `?mcb=1` in čaka na odločitev.
-4. Goli pobočji na 250 in 2250 m desno: tudi ESA WorldCover tam ne kaže rastja, drugega vira ni.
+3. Pročelja ob progi imajo od 25. 12. 2026 balkone, vence in markize; arkad ni, ker zanje ni podatkov.
+4. Pobočji na 250 in 2250 m desno (od 25. 12. 2026 po naklonu suha trava in nizko grmovje, ocena): ESA WorldCover tam ne kaže rastja, drugega vira ni.
 5. Palme in svetilke ob ograji niso kartirane (vprašanje 4).
 6. Ograja je povsod enaka mreža; vira za druge vrste ni.
 7. Višine 643 od 1045 stavb in oblike streh so ocena; podatka o višini ni.
