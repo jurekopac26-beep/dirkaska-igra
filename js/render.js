@@ -8698,6 +8698,7 @@ const Render = (function () {
     for (let k = 0; k < 4; k++) { const G = v.glassTris[k]; if (!G || !G.some(inR)) continue;
       if (!moved) v.glassTris[k] = G.filter(t => !inR(t));
       if (v.winBroken[k]) ownRnd(() => crackDecal(v, k)); }
+    if (!moved && v.xtP) { const L = new Set(v.glassTris.flat()); for (const key in v.xtP) { const P = v.xtP[key]; if (!P.tris.some(t => L.has(t))) { P.gone = 1; P.dirty = 0; } } }   // (a pane gone with its part, a lost rear door's: no picture of it any more, it held up the queue for the other panes' (xtFlush); a car built again has none of it either)
   }
   // a tail lamp out (smashed, or gone with the part it sits on): its side (L / R) of the car's own tail mesh collapsed
   function kitTailOut(v, s) {
@@ -10536,7 +10537,7 @@ const Render = (function () {
     if (!v.xp || !(f > 0) || !v.glassTris) return;
     if (key === 'ML' || key === 'MR') return xtMirGlass(v, c, key[1], f, x, y, z, h); const P = xtPanes(v)[key]; if (!P || P.st >= f) return;
     if (d && !P.ci) { const w = P.pl(d.lx, P.cy, d.lz); P.ci = [clamp(w[0], P.u0 + 0.2 * (P.u1 - P.u0), P.u1 - 0.2 * (P.u1 - P.u0)), clamp(w[1], P.v0 + 0.2 * (P.v1 - P.v0), P.v1 - 0.2 * (P.v1 - P.v0))]; }
-    const df = f - P.st; P.st = f; P.dirty = 1;
+    const df = f - P.st; P.st = f; P.dirty = P.gone ? 0 : 1;
     const ch = Math.cos(h), sh = Math.sin(h), wx = x + P.cx * ch - P.cz * sh, wz = z + P.cx * sh + P.cz * ch, side = key.length > 1 && key[0] !== 'R' ? (key[1] === 'L' ? -1 : 1) : 0;
     for (let n = 0, m = Math.round(6 + 20 * df); n < m; n++) particles.emit(wx, y + P.cy, wz, c.vx * 0.5 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.5 + (rRnd() - 0.5) * 5, 0.8 + rRnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     const out = side ? [-sh * side, ch * side] : [ch * Math.sign(P.cx || 1), sh * Math.sign(P.cx || 1)];   // (outwards from the pane's side)
