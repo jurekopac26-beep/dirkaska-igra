@@ -1,5 +1,5 @@
 {
- "vir": "main 92e4932ed: node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
+ "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
  "prizori": {
   "spa/rally/vklop": {
    "koraki": 3600,
@@ -15,7 +15,7 @@
   },
   "pikes/miska/vklop": {
    "koraki": 3600,
-   "odtis": "dc1f265c50252035ac5b708ff1fd4095"
+   "odtis": "d1b231393852a34935afdf9ed41735bc"
   },
   "sosnova/sokol/vklop": {
    "koraki": 3600,

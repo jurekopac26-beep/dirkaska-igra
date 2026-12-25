@@ -8,6 +8,7 @@
 //      git archive 92e4932ed index.html js | tar -x -C <mapa>
 //      node tests/neposkodovan.test.js --odtisi <mapa>          (writes the file; each run cut a second before that core's first touch)
 //    A run that differs here is M3's fault, to be mended in its part of the knocks, never by writing the fingerprints anew from M3.
+//    (pikes/miska alone: from main f7c88f8a, which changed the track, b9b80c11; the other scenes are the same bits from both cores.)
 //      node tests/neposkodovan.test.js --primerjaj <mapa>       (both cores side by side: the first step, car and number that differ)
 // 2. The hooks M3 put into the step (Core.dmgSteer, engStep, engK): an undamaged car passes them untouched (0, 1, nothing
 //    laid on the car), in every damage mode.
