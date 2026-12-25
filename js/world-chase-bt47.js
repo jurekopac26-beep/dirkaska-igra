@@ -24,7 +24,7 @@
   };
   /* the tufts in meshes of their own, as BT.softScen (userData.rob: the animals' and the people's tests of a free place leave them out),
      but in big chunks: a few meshes for the whole short circuit, so a draw call or two more at most */
-  const soft = (ctx, size) => { const ch = new API.Chunks(size); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, ctx.matV, false, true);   // (no shadow of their own: low, and the shadow pass would draw them twice)
+  const soft = (ctx, size) => { const ch = new API.Chunks(size); return { get: (x, z) => { const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, ctx.matV, false, true);   // (no shadow of their own: low, and the shadow pass would draw them twice)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) ctx.root.add(grp); } }; };
   const wrap = (id, size, fn) => {
     const L = (API.rbLook || {})[id]; if (!L) return;

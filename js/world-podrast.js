@@ -14,11 +14,34 @@
   const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC);
   let S = null; API.sync.push(() => { S = null; });
 
+  const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
+    if (IZKLOP) return null;
+    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: [[], []], T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
+    return S.ok && !S.konec ? S : null;
+  };
   // graditelj postavlja šop (vr 0 trava, 1 grm): true = prevzet, piramide ni treba
-  function sop(vr, x, y, z, w, h, col, a) {
-    if (IZKLOP) return false;
-    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: [[], []], P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
-    if (!S.ok || S.konec) return false; S.L[vr].push(x, y, z, w, h, a, col[0], col[1], col[2]); return true;
+  function sop(vr, x, y, z, w, h, col, a) { const st = zacni(); if (!st) return false; st.L[vr].push(x, y, z, w, h, a, col[0], col[1], col[2]); return true; }
+  /* zaplata golih tal, kot jo zlagajo graditelji: ležeči trikotniki, sredina v barvi col, rob v drugi (g.triO). Tu gre v prosojno mrežo na 256 m, sredina
+     polna, rob 0: od tretjine proti robu se pretanji do nič, črto nagrize še šum v snovi (snovTal) */
+  function tla(st, a, b, c, ca, cb, cc, u, v, w) {
+    const key = Math.floor(a[0] / 256) + ',' + Math.floor(a[2] / 256); let B = st.T.get(key); if (!B) st.T.set(key, B = { p: [], c: [], i: [], m: new Map() });
+    const dod = (v, k, q) => { let i = B.m.get(v); if (i === undefined) { i = B.p.length / 3; B.p.push(v[0], v[1], v[2]); B.c.push(k[0], k[1], k[2], q); B.m.set(v, i); } return i; };
+    if (B.m.size > 60) B.m.clear(); B.i.push(dod(a, ca, u), dod(b, cb, v), dod(c, cc, w));
+  }
+  /* kos mreže za drobnarije ob cesti (softScen in podobni; ne bere ga nihče drug): šopi v njem postanejo trava in grmi, zaplate dobijo mehak rob.
+     Prestreže se šele tri, ki ga kliče triO: tako velja tudi obarvanje prog, ki triO ovijejo same (Kanarski otoki, Hiva Oa) */
+  function kos(g) {
+    if (g.mehko !== undefined) return g; const st = zacni(); g.mehko = !!st; if (!st) return g; const prej = g.triO, tri = g.tri; let Z = null;
+    const pol = v => v === Z[0] || v === Z[1] || v === Z[2] ? 1.6 : 0;
+    g.tri = function (a, b, c, ca, cb, cc, ua, ub, uc) { if (Z) tla(st, a, b, c, ca, cb || ca, cc || ca, pol(a), pol(b), pol(c)); else tri.call(g, a, b, c, ca, cb, cc, ua, ub, uc); };
+    g.triO = function (a, b, c, col, inside, cb, cc, ua, ub, uc) {
+      if (cb && cc && (cb !== col || cc !== col) && (cb === cc || cb === col || cc === col) && inside && inside[1] < a[1] - 2.5 && !st.konec) {
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        if (ny * ny > 0.5 * (nx * nx + ny * ny + nz * nz)) Z = [a, cb === col ? b : null, cc === col ? c : null];
+      }
+      prej.call(g, a, b, c, col, inside, cb, cc, ua, ub, uc); Z = null;
+    };
+    return g;
   }
 
   /* ---------------- oblika in snov ---------------- */
@@ -49,9 +72,20 @@
     m.customProgramCacheKey = () => 'podrast' + vr; return m;
   }
 
+  // gola tla: prosojna, brez pisanja globine, malo nad tlemi; šum (dve velikosti) naredi neraven rob in lisasto sredino
+  function snovTal() {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.name = 'podrast-tla';
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 pdP;').replace('#include <begin_vertex>', '#include <begin_vertex>\npdP = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 pdP;\nfloat pdH( vec2 p ) { p = fract( mod( p, 289.0 ) * vec2( 0.1031, 0.1137 ) ); p += dot( p, p.yx + 19.19 ); return fract( ( p.x + p.y ) * p.x * 7.31 ); }\nfloat pdS( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( pdH( i ), pdH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( pdH( i + vec2( 0.0, 1.0 ) ), pdH( i + vec2( 1.0 ) ), f.x ), f.y ); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat pdA = 0.55 * pdS( pdP * 0.9 ) + 0.3 * pdS( pdP * 2.7 ) + 0.15 * pdS( pdP * 8.3 );\ndiffuseColor.a = smoothstep( 0.16, 0.7, diffuseColor.a + 1.1 * ( pdA - 0.5 ) ) * smoothstep( 0.0, 0.3, diffuseColor.a ) * 0.82;\ndiffuseColor.rgb *= 0.86 + 0.28 * pdA;');
+    };
+    m.customProgramCacheKey = () => 'podrast-tla'; return m;
+  }
+
   /* ---------------- konec gradnje: seznam po celicah in mreži ---------------- */
   function* finish(o) {
-    const st = S; if (!st || st.konec) return; st.konec = true; if (!st.ok || !(st.L[0].length + st.L[1].length)) return;
+    const st = S; if (!st || st.konec) return; st.konec = true; if (!st.ok || !(st.L[0].length + st.L[1].length + st.T.size)) return;
     const grp = ownRnd(() => new THREE.Group()); grp.name = 'podrast'; grp.matrixAutoUpdate = false;
     for (let vr = 0; vr < 2; vr++) {
       const L = st.L[vr], n = L.length / 9, K = NAJVEC[st.tier][vr]; if (!n) continue; const cel = new Map();
@@ -75,13 +109,21 @@
         st.P.push({ im, A, E, C, Z, K, bar, ver: -1, zad: 0 });
       }); yield;
     }
-    st.L = null; o.root.add(grp); const prev = o.dyn.afterCam; o.dyn.afterCam = (cam, target) => { if (prev) prev(cam, target); posodobi(st, o, cam); };
+    if (st.T.size) {
+      const mat = ownRnd(() => snovTal()); yield;
+      for (const B of st.T.values()) ownRnd(() => {
+        const g = new THREE.BufferGeometry(), nv = B.p.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 4)); g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(B.i, 1) : new THREE.Uint16BufferAttribute(B.i, 1)); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat); m.name = 'podrast-tla'; m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = true; grp.add(m);
+      });
+      yield;
+    }
+    st.L = st.T = null; o.root.add(grp); const prev = o.dyn.afterCam; o.dyn.afterCam = (cam, target) => { if (prev) prev(cam, target); posodobi(st, o, cam); };
   }
 
   /* ---------------- vsako sličico: vidne celice, od bližnjih k daljnim ---------------- */
   function posodobi(st, o, cam) {
-    const p = cam.position, R = st.kam.value.w; st.kam.value.set(p.x, p.y, p.z, R); st.wind.value = o.dyn.wind ? o.dyn.wind.value : 0;
-    VID.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR.setFromProjectionMatrix(VID);   // (matrixWorldInverse je svež: js/world-vrste.js ali kamera sama)
+    const p = cam.position, R = st.kam.value.w; cam.updateMatrixWorld(); st.kam.value.set(p.x, p.y, p.z, R); st.wind.value = o.dyn.wind ? o.dyn.wind.value : 0;
+    VID.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR.setFromProjectionMatrix(VID);
     for (const V of st.P) {
       const C = V.C, Z = V.Z; let n = 0, m = 0, zg = V.bar.version;
       for (let u = 0, e = 0; e < C.length; u++, e += 4) {
@@ -96,5 +138,5 @@
     }
   }
 
-  World.podrast = { sop, finish, DOMET, NAJVEC, stanje: () => S };
+  World.podrast = { sop, kos, finish, DOMET, NAJVEC, stanje: () => S };
 })();

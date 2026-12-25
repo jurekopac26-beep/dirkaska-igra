@@ -24,7 +24,7 @@
     const ex = ctx.excluded || (() => false);
     return { near: nrNear, excluded: (x, z) => ex(x, z) || bad(x, z), pit: (s, sd) => !!ps && sd === ps && !!T.pitAt(s) };
   };
-  const soft = (ctx, size) => { const ch = new API.Chunks(size); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, ctx.matV, false, true);
+  const soft = (ctx, size) => { const ch = new API.Chunks(size); return { get: (x, z) => { const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, ctx.matV, false, true);
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) ctx.root.add(grp); } }; };
   const wrap = (id, fn) => {
     const L = (API.rbLook || {})[id]; if (!L) return;

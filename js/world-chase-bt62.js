@@ -22,7 +22,7 @@
   /* (as the sixth group's softScen, but casting no shadow — flat patches on the ground throw none, and the shadow pass would draw them
      twice — and in 64 m chunks, so less of the strip far ahead is drawn: both tracks' busiest places are near CLAUDE.md's 900k) */
   const FAR = 140;   // (a chunk whose middle is farther from the camera draws nothing: a patch of a metre is under a pixel there)
-  const softScen = (root, matV) => { const ch = new API.Chunks(64); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);
+  const softScen = (root, matV) => { const ch = new API.Chunks(64); return { get: (x, z) => { const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true;
       const geo = m.geometry; geo.computeBoundingSphere(); const c = geo.boundingSphere.center.clone(), f2 = (FAR + geo.boundingSphere.radius) ** 2;
       m.onBeforeRender = (r, sc, cam) => { geo.setDrawRange(0, cam.position.distanceToSquared(c) > f2 ? 0 : Infinity); }; }
