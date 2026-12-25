@@ -110,20 +110,12 @@
   }
   function stopAt() { const T = API.T, i = T.idx(T.startS + STOP[0]), o = STOP[1] > 0 ? T.br[i] + 0.6 : -T.bl[i] - 0.6; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, Math.atan2(T.nz[i], T.nx[i])]; }
 
-  // a unit tree (non-indexed) copied into a scenery chunk, as js/world-gore.js's putGeo does
-  function putGeo(g, geo, x, y, z, rot, sxz, sy, col) {
-    const P = geo.attributes.position.array, N = geo.attributes.normal.array, C = geo.attributes.color.array, c = Math.cos(rot), s = Math.sin(rot);
-    for (let k = 0; k < P.length; k += 3) { const u = P[k] * sxz, v = P[k + 2] * sxz; g.P.push(x + u * c - v * s, y + P[k + 1] * sy, z + u * s + v * c);
-      const nu = N[k] / sxz, nv = N[k + 2] / sxz, ny = N[k + 1] / sy, l = Math.hypot(nu, ny, nv) || 1; g.N.push((nu * c - nv * s) / l, ny / l, (nu * s + nv * c) / l);
-      g.C.push(C[k] * col[0], C[k + 1] * col[1], C[k + 2] * col[2]); if (g.U) g.U.push(0, 0); }
-  }
-
   function rows(ctx, st) {
-    const geo = World.ext.cuscoEvkalipt();   // (the eucalyptus of world-cusco.js: tall, a narrow crown)
+    const E = World.ext.cuscoEvkalipt, mat = API.ownRnd(() => E.mat(ctx.out.dyn.ouCut)), tk = API.ownRnd(() => new API.IChunks(E(), mat, 192));   // (the eucalyptus of world-cusco.js: tall, a narrow crown)
     ROWS.forEach((L, r) => { let k = 0;
       points(L, 8, (x0, z0) => { const q = ++k + r * 100, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), x = x0 + (h1 - 0.5) * 1.6, z = z0 + (h2 - 0.5) * 1.6, hgt = 9 + 5 * h3, wid = hgt * (0.38 + 0.1 * h1), n = vrNear(x, z);
         if ((n.i >= 0 && (n.dd < 1.5 || n.d - wid / 2 < 9)) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; return; }
-        putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; }); });
+        tk.add(x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12], true); st.rows++; }); });
     { const T = API.T, [m0, m1, side, out] = ROWOUT, put = []; let k = 0;   // the row moved out: by the road's metres, no nearer than OSM has it
       for (let m = m0; m <= m1; m += 8) { const i = T.idx(T.startS + m), q = ++k + 900, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + out + h1 * 0.5),
         hgt = 8 + 4 * h3, wid = hgt * 0.4; let x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = vrNear(x, z);
@@ -133,7 +125,8 @@
           if (b < ROWIN || put.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) { st.rowsOut++; continue; } }
         if (ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; continue; }
         put.push([x, z]);
-        putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
+        tk.add(x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12], true); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
+    API.ownRnd(() => { tk.addTo(ctx.root, true); E.sence(ctx.root, mat); });
   }
 
   // is (x, z), with m to a side, on a wall or on the earth walls() puts behind it (0-6.5 m to the left of the way; none where the wall is left out by the road)
