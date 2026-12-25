@@ -72,7 +72,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: pogled od spodaj, izbran predlog A (K147, K161) | biketraveler | `garaza/pogled-spodaj-2412` | brez PR | V delu (24. 12.). |
 | Tretja faza prog: skupni sveženj vej z oceno DA | jure.kopac26 | `zbirna/faza-3-ostali-c-2512`, `zbirna/faza-3-jure-d-2512` | brez PR | `ostali-c` ima DA in čaka golden; `jure-d` v pregledu pri partyslo (25. 12.). |
 | Popravki #788 in majhni popravki: sveženj vej z oceno DA | partyslo | `zbirna/788-majhni-10-2512` (iz `zbirna/788-popravki-b-2512`, `zbirna/majhni-10-2512`) | brez PR | Partyslo sestavlja (25. 12.); sveženj je začel jure.kopac26. |
-| Nova fizika: izboljšave načina »Nova« (po #2277, ki je na `main`) | partyslo | `fizika/nova-izboljsave-b-2512` | brez PR | Pregled DA za `-2512` (25. 12.); partyslo dela spoj z `main` in slike zdaj/potem za uporabnika. |
+| Nova fizika: izboljšave načina »Nova« (po #2277, ki je na `main`) | jure.kopac26 | `fizika/nova-izboljsave-2512`, `fizika/nova-izboljsave-b-2512` | brez PR | Pregled DA; na `main`, ko uporabnik potrdi slike zdaj/potem (25. 12.). |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; #2309 je na `main` (25. 12.), golden v svežnju po njem. |
 | Vsi deli za BURJA R7, VIHAR V8 in STRELA EV | jure.kopac26 | `zbirna/garaza-d-2412` | brez PR | Popravljeno po NE, v ponovnem pregledu pri partyslo (24. 12.). |
 | Garaža: vrata pri LASTOVKI in GASILCU (B760) | jure.kopac26 | `garaza/vrata-lastovka-gasilec-2412` | brez PR | Pregled DA; na `main` šele za #685 (24. 12.). |
@@ -103,7 +103,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Proge v meniju: Hafit, Ouninpohja, Vršič, Rio | partyslo | `zbirna/menijske-proge-d-2512` | #2327 | Ready (25. 12.); pregled DA, čaka golden in zelen CI; vsebuje `zbirna/menijske-proge-b-2412`. suzuka, dades, kudowa, sogeri ostanejo zamrznjene. |
 | Kariera: šola vožnje na parkirišču kot edina naloga (predogled) | jure.kopac26 | `kariera/sola-parkirisce-2512` | #2314 | Osnutek (25. 12.): samo za predogled, ne za združitev; čaka mnenje uporabnika. |
 | Testi: poškodbe na dva dela, promet brez zastoja | partyslo | `testi/promet-poskodbe-2512` | #2328 | Ready (25. 12.); pregled DA, v testih, gre prvi na `main`. |
-| Dokumenti: drobni popravki in odtenek rastja Quezaltepeque | partyslo | `docs/zbirka-2512` | #2329 | Ready (25. 12.). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
@@ -147,11 +146,11 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 |---|---|---|---|
 | biketraveler | 27 | 9 | 18 |
 | jure.kopac26 | 12 | 5 | 7 |
-| partyslo | 40 | 9 | 31 |
+| partyslo | 39 | 8 | 31 |
 | croatiadata | 4 | 1 | 3 |
 | — (brez oznake) | 21 | 1 | 20 |
 
-Skupaj 104 odprtih (25 Ready, 79 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 103 odprtih (24 Ready, 79 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
