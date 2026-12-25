@@ -17,7 +17,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
+    AB, aPuff, aTrunk, Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng,
     sstep, valueNoise2, vary
   } = API;
@@ -27,23 +27,33 @@
   // the two minarets inside the walls (OSM nodes, the track's frame: metres from the start line, x east, z south): [x, z, height, base radius]
   const MINARETS = [[153.6, -109.7, 29, 7.1, 'short'], [332.6, 84.3, 48.8, 4.75, 'tall']];   // (as tools/znamenitost/hiva.py: the tall one's shaft to the gallery, ~56 m to the tip)
 
-  // ---- the trees (unit height 1, instanced): 0 a poplar (a slim tall column), 1 a round crown (the mulberries and elms of the streets and
-  //      the gardens; squat and sunk: the bushes), 2 a wide elm (a short trunk, a broad flattened crown over the yards) ----
+  /* the trees and the bushes (unit height 1 and unit width 1, instanced), after the species that grow in and round the town (docs/proge/hiva.md):
+     soft clumps of leaves, each species by its own outline from above and from the side:
+       0 the pyramidal poplar: a slim column of upright clumps from close over the ground, the trunk barely showing
+       1 the white mulberry: a short trunk, a round dense crown of several clumps
+       2 the elm of the yards: a thick short trunk, a broad low dome, darker
+       3 the tamarisk: a bush of upright feathery plumes from the ground, grey-green
+       4 the oleaster: a loose silvery crown over a leaning, forked trunk */
   function hvTreeGeo(kind) {
-    const g = new GB(), R = rng(1850 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    const bark = [0.5, 0.44, 0.36];
+    const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36];
+    const kup = (L, col, jit, lo, hi, cut) => { for (const [x, y, z, r, sy] of L) aPuff(b, x, y, z, r, sy, col, R, jit, lo, hi, cut); };
+    const ven = (n, d, y, dy, r, dr, sy, a0) => { const o = []; for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, q = d * (0.9 + 0.2 * R()); o.push([Math.cos(a) * q, y + dy * (R() - 0.5) * 2, Math.sin(a) * q, r + dr * (R() - 0.5) * 2, sy]); } return o; };
     if (kind === 0) {
-      cyl(g, 0, -0.02, 0, 0.022, 0.34, 4, bark, null, 0.018);   // (the trunk well into the crown, whose foot is uneven)
-      ico(g, 0, 0.58, 0, 0.09, 0.46 / 0.09, [0.35, 0.48, 0.23], R, 0.18);   // (ico's sy is a share of the radius: the crown reaches from 0.12 to 1.04)
+      aTrunk(b, 0, -0.02, 0, 0.022, 0.3, 5, bark);
+      kup([[0, 0.21, 0, 0.066, 2.1], [0.012, 0.37, 0.01, 0.086, 1.9], [-0.012, 0.54, 0.008, 0.084, 1.8], [0.008, 0.7, -0.01, 0.07, 1.8], [0, 0.85, 0, 0.048, 2.4]], [0.33, 0.43, 0.22], 0.24, 0.56, 1.24);
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
-      ico(g, 0, 0.64, 0, 0.42, 0.72, [0.32, 0.42, 0.2], R, 0.22);
+      aTrunk(b, 0, -0.02, 0, 0.035, 0.6, 5, bark);
+      kup([[0, 0.7, 0, 0.3, 0.86]].concat(ven(5, 0.25, 0.56, 0.05, 0.2, 0.02, 0.9, 0.4)), [0.34, 0.45, 0.2], 0.2, 0.5, 1.2);
+    } else if (kind === 2) {
+      aTrunk(b, 0, -0.02, 0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
+      kup([[0, 0.74, 0, 0.34, 0.66]].concat(ven(6, 0.31, 0.62, 0.05, 0.2, 0.03, 0.8, 0.1)), [0.28, 0.375, 0.175], 0.22, 0.48, 1.22);
+    } else if (kind === 3) {
+      kup([[0, 0.5, 0, 0.2, 2.3]].concat(ven(5, 0.25, 0.36, 0.06, 0.15, 0.025, 2.1, 0.7)), [0.45, 0.5, 0.35], 0.34, 0.55, 1.2);
     } else {
-      cyl(g, 0, -0.02, 0, 0.06, 0.46, 5, [0.46, 0.4, 0.33], null, 0.045);
-      ico(g, 0, 0.7, 0, 0.5, 0.4, [0.3, 0.4, 0.2], R, 0.26);
+      aTrunk(b, 0.04, -0.02, 0, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
+      kup([[0.05, 0.74, 0.02, 0.23, 0.9], [-0.24, 0.62, 0.06, 0.19, 0.85], [0.28, 0.58, -0.1, 0.18, 0.85], [0.02, 0.56, -0.27, 0.19, 0.8], [0.06, 0.55, 0.28, 0.18, 0.85]], [0.52, 0.565, 0.42], 0.34, 0.52, 1.14);
     }
-    API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    return b.geometry();
   }
   /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
      (the soil of Khorezm: docs/proge/hiva.md). Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
@@ -512,8 +522,8 @@
       }
     }
 
-    /* ---- the trees, within 60 m of the road only: the poplars in lines along the streets and the ditches, the mulberries and the elms in the
-       yards and the gardens, bushes on the scrub; the ground under the crowns turns to leaf litter (G.cov) ---- */
+    /* ---- the trees, within 60 m of the road only: the poplars, the mulberries and the elms of the streets, the
+       yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     tMat.onBeforeCompile = (sh) => {
@@ -523,14 +533,12 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'hvTreeWind';
-    const TK = [new IChunks(hvTreeGeo(0), tMat, 256), new IChunks(hvTreeGeo(1), tMat, 256), new IChunks(hvTreeGeo(2), tMat, 256)];
+    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(hvTreeGeo(k), tMat, 256));
     let nTrees = 0;
     const NEAR = 60;
-    const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 poplar, 1 round crown, 2 wide elm, 3 a bush (sunk)
-      const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.6 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
-      else TK[sp].add(x, y, z, rot, wid, hgt, c);
-      nrShade(x, z, wid * (sp === 0 ? 0.3 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
+    const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster
+      TK[sp].add(x, nrGround(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
+      nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 ? 0.6 : 1); nTrees++; };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
       for (let tj = 0; tj < G.ntz && nTrees < maxT; tj++) for (let ti = 0; ti < G.ntx && nTrees < maxT; ti++) {
@@ -545,14 +553,14 @@
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni >= 0 && ndd < 3) continue;
           if (excluded(x, z) || nearLandmark(x, z, 9)) continue;
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
-          let sp;
-          if (cl === 1) sp = hs < 0.35 ? 0 : hs < 0.8 ? 1 : 2;
-          else if (cl === 2) sp = hs < 0.6 ? 3 : hs < 0.85 ? 1 : 0;
-          else if (cl === 3) sp = hs < 0.4 ? 0 : hs < 0.85 ? 1 : 2;
-          else sp = hs < 0.5 ? 0 : hs < 0.8 ? 1 : 3;
+          let sp;   // (what grows where, by the class of the land: the trees of the streets and yards, the oleaster and the tamarisk on the dry and salty ground)
+          if (cl === 1) sp = hs < 0.3 ? 0 : hs < 0.64 ? 1 : hs < 0.88 ? 2 : 4;
+          else if (cl === 2) sp = hs < 0.6 ? 3 : hs < 0.85 ? 4 : 0;
+          else if (cl === 3) sp = hs < 0.35 ? 0 : hs < 0.78 ? 1 : 2;
+          else sp = hs < 0.4 ? 0 : hs < 0.7 ? 4 : 3;
           const hgt = sp === 0 ? (14 + hq * 8) * (ni >= 0 && ndd < 14 ? 0.5 : 1) :   // (a young poplar by the road: a grown one would hide it from the camera)
-             sp === 1 ? 6 + hq * 4 : sp === 2 ? 8 + hq * 4 : 1.3 + hq * 1.6;
-          const wid = sp === 0 ? hgt * (0.9 + hs * 0.2) : sp === 1 ? hgt * (0.9 + hs * 0.2) : sp === 2 ? hgt * (1.1 + hs * 0.2) : hgt * 1.2;
+             sp === 1 ? 6 + hq * 3.5 : sp === 2 ? 8 + hq * 4 : sp === 4 ? 4.5 + hq * 3 : 1.6 + hq * 1.6;
+          const wid = sp === 0 ? hgt * (0.9 + hs * 0.2) : sp === 1 ? hgt * (0.95 + hs * 0.2) : sp === 2 ? hgt * (1.1 + hs * 0.2) : sp === 4 ? hgt * (1 + hs * 0.2) : hgt * 1.25;
           if (ni >= 0 && ndd < 3 + (sp === 0 ? 1 : wid * 0.3) && sp !== 3) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
         }
@@ -617,27 +625,19 @@
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    // the roadside ground from the camera behind the car (js/world-chase-bt6.js, -bt42.js, -bt74.js); its patches of soil (fans round a middle,
-    // the rim's colour made from the middle's) melt into the ground here: the rim takes the colour of the ground it lies on, the middle
-    // only a part of its own, so no angular yellow or white shapes stand on the loess. tlaBarva: the drawn ground's colour, its texture's mean included
-    const tlaBarva = (x, z) => {
-      const q = nrNear(x, z), gc = API.nrGCol(x, z), TX = gTex.hvMean; let c = gc;
-      if (q.i >= 0) { const o = Math.abs(q.lat), b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], t = sstep(b - 0.3, b + 3.2, o); c = [lerp(VG[0], gc[0], t), lerp(VG[1], gc[1], t), lerp(VG[2], gc[2], t)]; }
-      return [c[0] * TX[0], c[1] * TX[1], c[2] * TX[2]]; };
-    // a patch that would touch an area of OSM drawn over the ground (API.hvTla: the paved square, the park, the gardens, the grass, the scrub) is
-    // left out whole: it lay 0.02-0.04 m higher and showed through as a hole. r: how far its corners can reach (soil: 0.65-1.25 of its size,
-    // three quarters of it along z), told once from its first triangle (its middle a is one array for all of them)
-    let nLuknje = 0; const krpe = new WeakMap(), vPloskvi = (a, b) => {
-      let v = krpe.get(a); if (v === undefined) { krpe.set(a, v = !!API.hvTla && API.hvTla(a[0], a[2], Math.hypot(b[0] - a[0], (b[2] - a[2]) / 0.75) * 1.25 / 0.65)); if (v) nLuknje++; }
-      return v; };
+    // the roadside ground from the camera behind the car (js/world-chase-bt6.js, -bt42.js, -bt74.js): the plants below; its patches of soil (flat
+    // fans with angular rims) are left out, the ground has its own patches of silt, crust and dry grass (P.colFn and hvGroundTex)
+    let nLuknje = 0;
     /* the dry plants by the road: the shared files set out five-sided cones; here each stands in the same place and size as a tuft of dry
        grass, blades fanned out of one root, or as a low grey-green herb of the salty ground (camel thorn and its like: docs/proge/hiva.md) */
     const sop = (g, x, y, z, w, h, col) => {
       const a0 = crH(x, z, 11) * TAU, dol = [x, y - 5, z];
-      if (crH(z, x, 12) < 0.38) {   // the herb: a low soft dome with an uneven rim
-        const n = 7, k = 0.9 + 0.25 * crH(x, z, 13), c1 = [0.56 * k, 0.58 * k, 0.43 * k], c0 = [0.3 * k, 0.31 * k, 0.23 * k], t = [x, y + h * 0.95, z], P = [], W = [];
-        for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, r = w * (0.75 + 0.6 * crH(x + q, z, 14)), cs = Math.cos(a), sn = Math.sin(a); P.push([x + cs * r, y + 0.03, z + sn * r]); W.push([cs * 0.8, 0.6, sn * 0.8]); }
-        for (let q = 0; q < n; q++) { const e = (q + 1) % n; g.triON(P[q], t, P[e], W[q], [0, 1, 0], W[e], dol, c0, c1, c0); }
+      if (crH(z, x, 12) < 0.38) {   // the herb: a low spiky cushion, its shoots standing out all round over dark gaps
+        const n = 7, k = 0.88 + 0.24 * crH(x, z, 13), cs = [0.46 * k, 0.49 * k, 0.34 * k], ct = [0.64 * k, 0.66 * k, 0.49 * k], cg = [0.25 * k, 0.26 * k, 0.18 * k], t = [x, y + h * 0.72, z], P = [], W = [], C = [];
+        for (let q = 0; q < 2 * n; q++) {
+          const kon = !(q & 1), a = a0 + (q + (kon ? 0.7 * (crH(x, z + q, 15) - 0.5) : 0)) / (2 * n) * TAU, r = w * (kon ? 0.95 + 0.6 * crH(x + q, z, 14) : 0.45), co = Math.cos(a), si = Math.sin(a);
+          P.push([x + co * r, y + (kon ? 0.05 + h * 0.42 * crH(z, x + q, 16) : 0.03), z + si * r]); W.push([co * 0.55, 0.83, si * 0.55]); C.push(kon ? ct : cg); }
+        for (let q = 0; q < 2 * n; q++) { const e = (q + 1) % (2 * n); g.triON(P[q], t, P[e], W[q], [0, 1, 0], W[e], dol, C[q], cs, C[e]); }
         return; }
       const n = 8, c1 = [col[0], col[1], lerp(col[2], col[1], 0.3)], c0 = [c1[0] * 0.58, c1[1] * 0.57, c1[2] * 0.52];
       for (let q = 0; q < n; q++) {
@@ -651,9 +651,7 @@
           if (inn !== stozec) { stozec = inn; const y = (inn[1] - 0.3 * b[1]) / 0.7; sop(this, b[0], y, b[2], Math.hypot(a[0] - b[0], a[2] - b[2]), b[1] - y, cb); }
           return this; }
         if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
-        if (vPloskvi(a, b)) return this;
-        const t = tlaBarva(a[0], a[2]), k = lerp(1, clamp((col[0] + col[1] + col[2]) / (t[0] + t[1] + t[2]), 0.7, 1.35), 0.5);   // (lighter or darker, the ground's own hue)
-        return triO.call(this, a, b, c, [t[0] * k, t[1] * k, t[2] * k], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+        nLuknje++; return this; };
       return g; };
     let rob = null;
     if (World.ext && World.ext.hivaRob) {

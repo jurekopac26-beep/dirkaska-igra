@@ -173,12 +173,8 @@
 
   /* ---- the pond: level water under the lowest ground beside it; the grid of the terrain shaped to it (the shore on the outline of OSM) ---- */
   let pond = null;   // (of the build in hand: the level and the triangles of the water)
-  /* the ground of OSM drawn here, for the loose patches of soil and the dry tufts of the roadside (js/world-hiva.js, hivaRob): those patches lie
-     0.04-0.08 m over the ground, these at LIFT, so the soil showed through them as holes. hvTla: the place on (or within r m of) one of the areas
-     without the pond; hvTrdo: on the hard ones (the paved square, the parking, the dry fountain), where no grass grows either */
-  const TRDO = [PAVING, PARKING, FOUNTAIN], TLA = [...TRDO, PARK, ...GARDENS, ...GRASS, ...SCRUB].map(p => {
-    const X = p.map(q => q[0]), Z = p.map(q => q[1]); return { p, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
-  A.hvTla = (x, z, r) => TLA.some(o => x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r && (inPoly(o.p, x, z) || Math.abs(polyDist(o.p, x, z)) < r));
+  /* hvTrdo: the place on one of OSM's hard areas (the paved square, the parking, the dry fountain), where no grass and no herbs grow (js/world-hiva.js, hivaRob) */
+  const TRDO = [PAVING, PARKING, FOUNTAIN];
   A.hvTrdo = (x, z) => TRDO.some(p => inPoly(p, x, z));
 
   A.hvPad = (P) => {
