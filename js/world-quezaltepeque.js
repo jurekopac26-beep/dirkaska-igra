@@ -117,7 +117,7 @@
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
       if (x != null && qzPit(x, z)) return [2, 0.02, 0.02];   // (none on the pit lane: a speck under the ground, so the rest of the woods stay where they were)
-      if (x != null && qzLava(x, z) > 0.5) return [2, 0.7 + r2 * 1.1, 1.3 + r3 * 0.6];   // (on the lava: low bushes only)
+      if (x != null && qzLava(x, z) > 0.5) { const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, y = far ? 0 : Math.max(0, qzRockH(x, z, dd, qzRockE(x, z, dd) * sstep(ROCK_W, ROCK_W - 8, dd), 0.3)); return [2, y + 0.9 + r2 * 1.2, 1.5 + r3 * 0.9]; }   // (on the lava: low bushes only)
       const sp = cl === 1 ? (r < 0.65 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.5 ? 0 : 1) : r < 0.25 ? 0 : r < 0.6 ? 1 : 2;
       let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
@@ -223,6 +223,158 @@
       return lerp(B, lerp(v, lerp(T.hy[j] - 0.3, v, sstep(8, 18, t)), k), w);
     };
   }
+  /* ---- the old lava (OSM natural=bare_rock, def.sk.lava) as ground of its own: broken rock of the aa kind, as the flows of this flank are.
+     From the barriers up to ROCK_W m behind them hard faces some 1.6 m across over a picture of clinker, its relief and the picture from noise
+     (no source gives them); farther out the painted ground (colMod), the stones of js/world-realizem-bt.js and the shrubs ---- */
+  const ROCK_S = 1.6, ROCK_W = 26, ROCK_T = 5, ROCK_M = 0.315, KEY = 8192;
+  const qzRockAt = (x, z) => sstep(0.4, 0.62, qzLava(x, z) + (API.NR.n4(x * 1.3 + 50, z * 1.3) - 0.5) * 0.3);   // (the 16 m cells' edge broken up; the ground's colour and the rock have the same)
+  const qzPocket = (x, z) => sstep(0.66, 0.78, API.NR.n4(x * 1.2 - 400, z * 1.2 + 70));   // (the hollows between the rock where soil and grass have gathered)
+  const hash3 = (a, b, k) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(k, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  // how much rock there is, dd = metres past the barrier; its height over the ground (below 0: none), j = the corner's own share (0.3: the mean)
+  const qzRockE = (x, z, dd) => qzRockAt(x, z) * sstep(0, 1.4, dd) * (1 - 0.85 * qzPocket(x, z));
+  const qzRockH = (x, z, dd, e, j) => {
+    const P = API.NR, up = sstep(1.5, 9, dd), hump = sstep(0.3, 0.75, P.n4(x * 1.1 - 90, z * 1.1)), rid = 1 - Math.abs(2 * P.n7(x * 1.6, z * 1.6 + 40) - 1);
+    return -0.4 + e * (0.5 + (0.25 + 0.85 * up) * hump + 0.45 * up * rid * rid + (0.35 + 0.3 * up) * (j - 0.3));
+  };
+  // the strip behind the barriers in square cells of S m: cell -> how far it is from the strip's outer edge; width(at) = how wide it is at a place (0: none), at(ex) = the point ex m past the barrier
+  function qzBand(S, width) {
+    const T = API.T, cells = new Map(), d = S * 0.87, past = (i, side, ex) => { const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + ex); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; };
+    for (const side of [-1, 1]) for (let i = 0; i < T.N; i++) {
+      const W = width((ex) => past(i, side, ex), T.hy[i]); if (!W) continue;
+      for (let ex = 0; ex <= W; ex += d) {
+        const A = past(i, side, ex), B = past((i + 1) % T.N, side, ex), n = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / d));
+        for (let q = 0; q < n; q++) { const k = Math.floor(lerp(A[0], B[0], q / n) / S) * KEY + Math.floor(lerp(A[1], B[1], q / n) / S) + KEY / 2; cells.set(k, Math.max(cells.get(k) || 0, W - ex)); }
+      }
+    }
+    return cells;
+  }
+  const qzFront = (at, y) => Math.max(...[34, 46, 58].map((ex) => { const p = at(ex); return nrGround(p[0], p[1]); })) - y > 3;   // (the flow's front, a bank of up to 10 m behind the barrier: m 1160-1340)
+  const cellOf = (key) => { const b = (key % KEY + KEY) % KEY - KEY / 2; return [Math.round((key - b - KEY / 2) / KEY), b]; };
+  let qzRockT = null;
+  function qzRockTex() {   // ROCK_T m of it, repeating: blocks of some 80 cm, half of them broken into smaller ones and those again, dark gaps between; each its own grey or rusty brown and with a ridge across it
+    if (qzRockT) return qzRockT;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(7351), val = new Float32Array(S * S), tint = new Float32Array(S * S); let sum = 0;
+    const layer = (G, whole, gap) => {
+      const p = new Float32Array(G * G * 6).map(() => r());
+      return (i, j) => {   // [the block's shade (0 in the gap), its tint, whole or broken further]
+        const u = i / S * G, v = j / S * G, cu = Math.floor(u), cv = Math.floor(v); let a = 9, b = 9, q = 0, ax = 0, ay = 0;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          const k = ((cv + dj + G) % G * G + (cu + di + G) % G) * 6, ex = cu + di + p[k] - u, ey = cv + dj + p[k + 1] - v, e = Math.hypot(ex, ey);
+          if (e < a) { b = a; a = e; q = k; ax = ex; ay = ey; } else if (e < b) b = e;
+        }
+        const t = p[q + 3] * TAU, f = ax * Math.cos(t) + ay * Math.sin(t), g = sstep(0, gap, b - a);
+        return [(0.66 + 0.3 * p[q + 2] + (f > 0 ? 0.1 : -0.08) + f * 0.16) * (0.2 + 0.8 * g), p[q + 4], p[q + 5] < whole];
+      };
+    };
+    const L = [layer(6, 0.5, 0.1), layer(13, 0.6, 0.16), layer(27, 1, 0.3)];
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) {
+      let A = L[0](i, j), w = 1; if (!A[2]) { A = L[1](i, j); w = 0.92; } if (!A[2]) { A = L[2](i, j); w = 0.8; }
+      val[k] = A[0] * w * (0.93 + 0.14 * r()); tint[k] = A[1]; sum += val[k];
+    }
+    for (let k = 0, m = ROCK_M * S * S / sum; k < S * S; k++) {   // (its mean ROCK_M)
+      const v = val[k] * m * 255, b = sstep(0.7, 0.95, tint[k]);
+      d[k * 4] = Math.min(255, v * lerp(1, 1.02, b)); d[k * 4 + 1] = Math.min(255, v * lerp(0.975, 0.93, b)); d[k * 4 + 2] = Math.min(255, v * lerp(0.97, 0.86, b)); d[k * 4 + 3] = 255;
+    }
+    x.putImageData(img, 0, 0); qzRockT = new THREE.CanvasTexture(c); qzRockT.wrapS = qzRockT.wrapT = THREE.RepeatWrapping; qzRockT.anisotropy = 4; return qzRockT;
+  }
+  function qzRock({ root, naCesti, excluded, vergeAt }, st) {
+    const T = API.T, P = API.NR, S = ROCK_S, nodes = new Map(), parts = new Map();
+    const cells = qzBand(S, (at, y) => [3, 13, 23].some((ex) => { const p = at(ex); return qzLava(p[0], p[1]) > 0.2; }) ? (qzFront(at, y) ? 62 : ROCK_W) : 0);
+    // a corner of the cells: its place off the grid by up to a third of a cell, its height over the ground (below it where there is no rock)
+    const node = (a, b) => {
+      const key = a * KEY + b; let v = nodes.get(key); if (v) return v;
+      const x = (a + (hash3(a, b, 1) - 0.5) * 0.66) * S, z = (b + (hash3(a, b, 2) - 0.5) * 0.66) * S, n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, vg = dd < 3.4 ? T.hy[n.i] + vergeAt(n.i, n.lat > 0 ? 1 : -1, n.d) : -99;   // (vg: the verge's ribbon, which reaches 3.2 m past the barrier)
+      const out = Math.min(...[[0, 0], [-1, 0], [0, -1], [-1, -1]].map(([p, q]) => cells.get((a + p) * KEY + b + q + KEY / 2) || 0));
+      let e = qzRockE(x, z, dd) * sstep(0, 8, out);
+      if (e > 0 && (excluded(x, z) || (naCesti && naCesti(x, z, 0.5)))) e = 0;
+      const h = qzRockH(x, z, dd, e, hash3(a, b, 3));
+      nodes.set(key, v = [x, Math.max(nrGround(x, z), vg) + h, z, h]); return v;
+    };
+    st.lava = 0;
+    for (const key of cells.keys()) {
+      const [a, b] = cellOf(key), Q = [node(a, b), node(a, b + 1), node(a + 1, b + 1), node(a + 1, b)];
+      if (Q.every((q) => q[3] <= 0)) continue;
+      const pk = Math.floor(Q[0][0] / 160) + ',' + Math.floor(Q[0][2] / 160); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [] });
+      for (const t of hash3(a, b, 4) < 0.5 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) {
+        const [A, B, C] = t.map((k) => Q[k]), ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+        const hm = (A[3] + B[3] + C[3]) / 3, f = lerp(0.7, 1.05, sstep(-0.1, 0.9, hm)) * (0.9 + 0.2 * hash3(a, b, 5 + t[1])), br = sstep(0.45, 0.8, P.n4(A[0] * 0.8 + 300, A[2] * 0.8));
+        const s = ny > Math.max(Math.abs(nx), Math.abs(nz)) ? [0, 2] : Math.abs(nx) > Math.abs(nz) ? [2, 1] : [0, 1];   // (the picture laid on from above, on steep faces from the side)
+        for (const q of [A, B, C]) { g.p.push(q[0], q[1], q[2]); g.n.push(nx / l, ny / l, nz / l); g.c.push(f, f * lerp(0.985, 0.95, br), f * lerp(0.975, 0.9, br)); g.u.push(q[s[0]] / ROCK_T, q[s[1]] / ROCK_T); }
+        st.lava++;
+      }
+    }
+    const mat = new THREE.MeshLambertMaterial({ map: qzRockTex(), vertexColors: true });
+    for (const g of parts.values()) {
+      const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', g.p, 3], ['normal', g.n, 3], ['color', g.c, 3], ['uv', g.u, 2]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n));
+      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'quezaltepeque lava'; root.add(m);
+    }
+  }
+  /* ---- the scrub: what OSM maps as heath beside the lap is dense growth (WorldCover: trees; canopy heights mostly over 3 m) and on the old lava
+     about two fifths of the ground carry growth over 1 m. As one cover of rounded crowns standing into each other, a cell of SCR_S m and a picture
+     of leaves; only shrubs (up to some 3.5 m; no trees: the user's choice A of 8. 12.), their species and shapes assumed ---- */
+  const SCR_S = 1.1, SCR_P = 2.6;
+  let qzLeafT = null;
+  function qzLeafTex() {   // 2.6 m of foliage, repeating: bunches of leaves, light on top of dark
+    if (qzLeafT) return qzLeafT;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d'), r = rng(9127); x.fillStyle = 'rgb(66,70,62)'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < 2600; k++) {
+      const u = k / 2600, px = r() * S, py = r() * S, l = 3.2 + 4.6 * r(), a = r() * TAU, v = Math.round(lerp(84, 214, u) * (0.78 + 0.44 * r()));
+      x.fillStyle = `rgb(${Math.min(255, v)},${Math.min(255, Math.round(v * 1.03))},${Math.round(v * 0.93)})`;
+      for (const dx of px < 9 ? [0, S] : px > S - 9 ? [0, -S] : [0]) for (const dy of py < 9 ? [0, S] : py > S - 9 ? [0, -S] : [0]) { x.beginPath(); x.ellipse(px + dx, py + dy, l, l * 0.46, a, 0, TAU); x.fill(); }
+    }
+    qzLeafT = new THREE.CanvasTexture(c); qzLeafT.wrapS = qzLeafT.wrapT = THREE.RepeatWrapping; qzLeafT.anisotropy = 4; return qzLeafT;
+  }
+  function qzScrub({ root, naCesti, excluded }, st) {
+    const P = API.NR, S = SCR_S, G = SCR_P, lava = !!(API.T.def.sk || {}).lava, bush = new Map(), nodes = new Map(), parts = new Map();
+    const cells = qzBand(S, (at, y) => ([6, 14, 24, 34].some((ex) => { const p = at(ex); return nrLCf(p[0], p[1], 2) > 0.4 || lava && qzLava(p[0], p[1]) > 0.2; }) ? (lava && qzFront(at, y) ? 60 : 46) : 0));
+    const LEAF = [[0.4, 0.62, 0.25], [0.33, 0.57, 0.22], [0.46, 0.62, 0.27], [0.27, 0.48, 0.2], [0.56, 0.6, 0.31]].map((c) => qzLeaf(c, 'shrub'));
+    // the shrub of a square of G m: [x, z, radius, height, shade, on rock], or null
+    const shrub = (a, b) => {
+      const key = a * KEY + b; let v = bush.get(key); if (v !== undefined) return v; v = null;
+      const x = (a + 0.5 + (hash3(a, b, 11) - 0.5) * 0.8) * G, z = (b + 0.5 + (hash3(a, b, 12) - 0.5) * 0.8) * G, n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, lv = lava ? qzRockAt(x, z) : 0;
+      if (dd > 2.6 && dd < 58) {
+        const m = P.n2(x * 1.2 + 60, z * 1.2 - 20), near = sstep(2.6, 9, dd), hs = sstep(0.35, 0.75, nrLCf(x, z, 2)) * (1 - lv) * lerp(0.4, 1, near) * (1 - sstep(36, 46, dd)) * lerp(0.45, 1, sstep(0.3, 0.55, m));
+        const ls = lv * lerp(0.15, 1, near) * (1 - sstep(48, 58, dd)) * lerp(0.1, 0.8, sstep(0.45, 0.68, m)), h5 = hash3(a, b, 13);
+        if (h5 < Math.max(hs, ls) && !excluded(x, z) && !(naCesti && naCesti(x, z, 1.6)) && !qzPit(x, z)) {
+          const big = hash3(a, b, 14), k = lerp(0.6, 1, near) * (ls > hs ? 0.72 : 1);
+          v = [x, z, lerp(1.5, 2.35, hash3(a, b, 15)) * (0.6 + 0.4 * k), lerp(1.5, 3.5, big * big * 0.6 + big * 0.4) * k, LEAF[Math.floor(hash3(a, b, 16) * LEAF.length)], 0.86 + 0.28 * hash3(a, b, 17)];
+        }
+      }
+      bush.set(key, v); return v;
+    };
+    const node = (a, b) => {
+      const key = a * KEY + b; let v = nodes.get(key); if (v !== undefined) return v; v = null;
+      const x = (a + (hash3(a, b, 21) - 0.5) * 0.5) * S, z = (b + (hash3(a, b, 22) - 0.5) * 0.5) * S, p = Math.floor(x / G), q = Math.floor(z / G); let h = 0, nx = 0, nz = 0, B = null;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const s = shrub(p + i, q + j); if (!s) continue;
+        const dx = x - s[0], dz = z - s[1], d2 = (dx * dx + dz * dz) / (s[2] * s[2]); if (d2 >= 1) continue;
+        const w = Math.sqrt(1 - d2), y = s[3] * w; if (y > h) { h = y; B = s; const f = s[3] / (s[2] * s[2] * Math.max(0.3, w)); nx = dx * f; nz = dz * f; }
+      }
+      let y = nrGround(x, z); if (lava) { const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, e = qzRockE(x, z, dd) * sstep(ROCK_W, ROCK_W - 8, dd); if (e > 0) y += Math.max(0, qzRockH(x, z, dd, e, 0.3)); }
+      const l = Math.hypot(nx, 1, nz), dk = lerp(0.36, 1.06, sstep(0.1, 0.85, B ? h / B[3] : 0)) * (B ? B[5] : 1) * (0.92 + 0.16 * hash3(a, b, 23));
+      nodes.set(key, v = [x, y + (B ? h : -0.5), z, B, nx / l, 1 / l, nz / l, dk]); return v;
+    };
+    st.scrub = 0;
+    for (const key of cells.keys()) {
+      const [a, b] = cellOf(key), Q = [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]], N = Q.map((q) => node(q[0], q[1])), F = N.find((q) => q[3]); if (!F) continue;
+      const pk = Math.floor(N[0][0] / 160) + ',' + Math.floor(N[0][2] / 160); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [], i: [], at: new Map() });
+      const I = N.map((v, k) => {
+        const id = Q[k][0] * KEY + Q[k][1]; let i = g.at.get(id); if (i !== undefined) return i;
+        g.at.set(id, i = g.p.length / 3); const c = (v[3] || F[3])[4];
+        g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7]); g.u.push((v[0] + v[1] * 0.55) / 2.6, (v[2] + v[1] * 0.55) / 2.6); return i;   // (the height in the picture's place too, so that it is not drawn out down the sides)
+      });
+      if (Math.abs(N[0][1] - N[2][1]) < Math.abs(N[1][1] - N[3][1])) g.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); else g.i.push(I[0], I[1], I[3], I[1], I[2], I[3]);
+      st.scrub += 2;
+    }
+    const mat = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true });
+    for (const g of parts.values()) {
+      const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', g.p, 3], ['normal', g.n, 3], ['color', g.c, 3], ['uv', g.u, 2]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); geo.setIndex(g.i);
+      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'quezaltepeque grmovje'; root.add(m);
+    }
+  }
   // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
   // roof of sheet metal), the horizon; before the crowds and the trees, which keep clear of them
   function qzExtra(o) {
@@ -239,6 +391,8 @@
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, qzFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext && World.ext.quezaltepequeDan) st.dan = World.ext.quezaltepequeDan(o);   // the race day (js/world-quezaltepeque-dan.js)
+    if (sk.lava) qzRock(o, st);
+    qzScrub(o, st);
     return st;
   }
 
@@ -265,15 +419,15 @@
           const dry = sstep(0.5, 0.75, P.n3(x * 0.35 + 90, z * 0.35 - 40)) * fm * far;   // (the dry season's grass: yellow-green)
           if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));
             c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, dry * 0.7); c[1] = lerp(c[1], lerp(1.25, 1.35, q) * v, dry * 0.7); c[2] = lerp(c[2], lerp(0.7, 0.82, q) * v, dry * 0.7); }
-          if (sc > 0) { const t = sc * 0.4; c[0] = lerp(c[0], 0.9 * v, t); c[1] = lerp(c[1], 1.1 * v, t); c[2] = lerp(c[2], 0.75 * v, t); }
+          if (sc > 0) { const t = sc * 0.9; c[0] *= lerp(1, 0.66, t); c[1] *= lerp(1, 0.74, t); c[2] *= lerp(1, 0.74, t); }
           if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.6 * v / K[0], t); c[1] = lerp(c[1], 1.5 * v / K[1], t); c[2] = lerp(c[2], 1.4 * v / K[2], t); }
           if (qzDry && (fm > 0 || sc > 0)) {   // the dry season (Sentinel-2, 12. 2. 2026): the grass and the scrub take the satellite's tint at the builder's brightness (the multiplier over the grass picture's average)
             const g = qzDryOf(c, QZ_DRYN.grass), b = qzDryOf(c, QZ_DRYN.shrub), t = Math.min(1, fm + sc);
             for (let i = 0; i < 3; i++) c[i] = lerp(c[i], lerp(g[i], b[i], sc / (fm + sc)) / K[i], t);   // (/ K: Realizem G multiplies afterwards, as with the lava)
           }
-          const lv = qzLava(x, z) * sstep(6, 14, dd == null ? 99 : dd);   // (the old lava: black-brown rock, rough, a little moss and grass in its cracks)
-          if (lv > 0) { const r = 0.25 + 0.15 * P.n1(x * 2.6 + 30, z * 2.6 - 80) + 0.08 * m, g = sstep(0.62, 0.8, P.n3(x * 1.1 - 400, z * 1.1 + 70)) * 0.35;
-            c[0] = lerp(c[0], lerp(r * 1.5 / K[0], 0.8, g), lv); c[1] = lerp(c[1], lerp(r / K[1], 0.9, g), lv); c[2] = lerp(c[2], lerp(r * 1.7 / K[2], 0.6, g), lv); }   // (on the green ground colour: grey-brown)
+          const lv = qzRockAt(x, z);   // (the old lava, from the barrier on: grey-brown rock, a little moss and grass in its cracks)
+          if (lv > 0) { const r = 0.25 + 0.15 * P.n1(x * 2.6 + 30, z * 2.6 - 80) + 0.08 * m, g = 0.1 + 0.65 * qzPocket(x, z);
+            c[0] = lerp(c[0], lerp(r * 2.1 / K[0], 0.76, g), lv); c[1] = lerp(c[1], lerp(r * 1.28 / K[1], 0.68, g), lv); c[2] = lerp(c[2], lerp(r * 2.45 / K[2], 0.55, g), lv); }   // (on the green ground colour: grey-brown)
         };
       } },
   });
