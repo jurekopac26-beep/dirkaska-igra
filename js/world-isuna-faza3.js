@@ -179,7 +179,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function' || !World.isunaObcestje || !World.isunaObcestje.kit) return;
   const API = World.api, { clamp, rng } = API;
-  const VI = World.isunaVidez = { ground: true, plants: true, stats: null };
+  const VI = World.isunaVidez = { ground: true, plants: true, pines: true, stats: null };
 
   // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
   const S = 512, TILE = 2.6;
@@ -253,6 +253,7 @@
         if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
         sh.uniforms.isT = T;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;')
+          .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (steep ? '' : '\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.6 ) );'))   // (the verge: its ditch is a shallow, worn one, no dark line)
           .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep))
           .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
@@ -263,7 +264,7 @@
 
   // ---- the plants' picture, 4 x 2 cells of 256 texels: two thorny shrubs from the side and from above; a tussock, a row of small tufts, a tussock from above, stone ----
   const AW = 1024, AH = 512, AC = 256, CUT = 0.42, TAU = Math.PI * 2, K = World.isunaObcestje.kit, { hash, patch, vergeY } = K;
-  const CELL = { s0: [0, 0], s1: [1, 0], t0: [2, 0], t1: [3, 0], g0: [0, 1], g1: [1, 1], gt: [2, 1], st: [3, 1] };
+  const CELL = { s0: [0, 0], s1: [1, 0], t0: [2, 0], t1: [3, 0], g0: [0, 1], g1: [1, 1], pb: [2, 1], st: [3, 1] };
   let levels = null;
   function plantLevels() {
     if (levels) return levels;
@@ -292,7 +293,11 @@
     cell(CELL.t1); above(84, 12, 9, 0.4);
     cell(CELL.g0); tuft(C2, 150, 225, 34, 0.85); for (let q = 0; q < 14; q++) { const l = (R() - 0.5) * 2; stem(C2 + l * 16, 0, Math.PI / 2 - l * 0.3, 190 + R() * 50, 1.6, 1.2, -l * 0.0016, STRAW[2], 0.7, 1, (x, y, a, t) => { if (t > 0.82) leaf(x, y, a + (R() - 0.5) * 0.9, 6, 1.3, STRAW[R() * 3 | 0], 1); }); }
     cell(CELL.g1); for (let q = 0; q < 9; q++) tuft(20 + q * 27 + (R() - 0.5) * 16, 34, 52 + R() * 44, 13, 0.8);
-    cell(CELL.gt); for (let q = 0; q < 260; q++) { const a = R() * TAU, r0 = R() * 26, k = 0.58 + 0.5 * q / 260; stem(C2 + Math.cos(a) * r0, C2 + Math.sin(a) * r0, a + (R() - 0.5) * 0.6, 40 + R() * 72, 3.2, 0.9, (R() - 0.5) * 0.012, STRAW[R() * 5 | 0], k * 0.62, k * 1.08); }
+    cell(CELL.pb); { const PINE = [[0.33, 0.41, 0.31], [0.39, 0.47, 0.35], [0.27, 0.34, 0.27], [0.46, 0.53, 0.42]], TW = [0.42, 0.34, 0.27];   // a blue pine's bough from above, the trunk at the left edge: twigs with long needles in brushes, light between them
+      const brush = (x, y, a, n, len, k) => { for (let q = 0; q < n; q++) { const d = (R() - 0.5) * 2.1; stem(x, y, a + d, len * (0.6 + R() * 0.5) * (1 - 0.25 * Math.abs(d)), 1.6, 0.8, d * 0.012, PINE[R() * 4 | 0], k * 0.76, k * (1 + R() * 0.25)); } };
+      const twig = (x, a, len, k) => { let l = len * 0.24; stem(x, C2 + Math.sin(x * 0.03) * 5, a, len, 2.6, 1.2, a > 0 ? -0.0045 : 0.0045, TW, k * 0.7, k, (x2, y2, a2, t, d) => { if (d < l) return; l = d + 9; brush(x2, y2, a2, t > 0.86 ? 13 : 5, 19 + 5 * t, k * (0.68 + 0.4 * t)); }); };
+      for (let q = 0; q < 2; q++) for (let d = 26 + q * 9; d < 232; d += 25) for (const s of [-1, 1]) twig(d + R() * 12, s * (1.15 + R() * 0.25 - d * 0.0018), 112 * Math.min(1, 0.5 + d / 150) * Math.min(1, (270 - d) / 125) * (0.62 + R() * 0.42), (q ? 1 : 0.6) * (0.86 + R() * 0.24));
+      stem(3, C2, 0, 228, 5, 1.8, 0, TW, 0.75, 1); for (let d = 90; d < 240; d += 14) brush(d, C2, 0, 5, 20, 1); brush(230, C2, 0, 18, 22, 1.1); }
     const nz = (x, y, c, q) => { const u = x / c, v = y / c, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a = hash(i + q, j), b = hash(i + q, j + 1); return a + (hash(i + 1 + q, j) - a) * su + (b + (hash(i + 1 + q, j + 1) - b) * su - a - (hash(i + 1 + q, j) - a) * su) * sv; };
     cell(CELL.st); for (let y = 0; y < AC; y++) for (let x = 0; x < AC; x++) {   // stone: bands, grain, a few pits
       const a = nz(x, y, 46, 7), b = nz(x, y, 13, 97), c = nz(x, y, 3.4, 197), v = 0.72 + (a - 0.5) * 0.22 + (b - 0.5) * 0.2 + (c - 0.5) * 0.24 + Math.sin(y * 0.22 + a * 9 + x * 0.03) * 0.035 - (c < 0.12 ? 0.14 : 0), q = ((Y + y) * AW + X + x) * 4;
@@ -362,8 +367,8 @@
   }
 
   // ---- where they stand: rows along both sides; beyond the barrier line from a to b m, a place every `step` m, how likely grass and a shrub ----
-  const ROWS = [[0.1, 0.8, 0.45, 0.85, 0], [0.8, 1.9, 0.5, 0.85, 0], [1.9, 3.2, 0.75, 0.75, 0.03], [3.2, 5.2, 1, 0.72, 0.09], [5.2, 8, 1.4, 0.7, 0.15], [8, 12, 2.3, 0.7, 0.2], [12, 18, 3, 0.7, 0.26], [18, 27, 4, 0.65, 0.3], [27, 40, 5.5, 0.6, 0.36]];
-  function plants(ctx, st, tier) {
+  const ROWS = [[-1.35, -0.05, 0.42, 0.8, 0], [0.1, 0.8, 0.4, 0.85, 0], [0.8, 1.9, 0.5, 0.85, 0], [1.9, 3.2, 0.75, 0.75, 0.03], [3.2, 5.2, 1, 0.72, 0.09], [5.2, 8, 1.4, 0.7, 0.15], [8, 12, 2.3, 0.7, 0.2], [12, 18, 3, 0.7, 0.26], [18, 27, 4, 0.65, 0.3], [27, 40, 5.5, 0.6, 0.36]];
+  function plants(ctx, st, tier, mat) {
     const T = API.T, { vrNear, vrGround, vrWater, vrLC, vrSlope } = API; if (!T || !T.br || !vrNear) return;
     const dens = tier >= 2 ? 1 : tier === 1 ? 0.75 : 0.5, QL = {}, SIZE = 128, M = new Map();
     const at = (x, z) => { const k = Math.floor(x / SIZE) * 4096 + Math.floor(z / SIZE); let B = M.get(k); if (!B) M.set(k, B = { p: [], n: [], c: [], u: [], i: [] }); return B; };
@@ -382,22 +387,23 @@
     const spot = (i, side, o, along) => { const off = side * o, x = T.px[i] + T.nx[i] * off + T.tx[i] * along, z = T.pz[i] + T.nz[i] * off + T.tz[i] * along; return [x, z]; };
     const place = (x, z, sink) => { const y = surf(x, z), gx = clamp((surf(x + 0.35, z) - y) / 0.35, -1.2, 1.2), gz = clamp((surf(x, z + 0.35) - y) / 0.35, -1.2, 1.2); return { x, y: y - sink, z, gx, gz }; };
     const tone = (x, z) => { const c = ctx.gColAt ? ctx.gColAt(x, z) : null; if (!c) return [1, 1, 1]; const l = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) || 1; return [0.7 + 0.3 * c[0] / l, 0.7 + 0.3 * c[1] / l, 0.7 + 0.3 * c[2] / l]; };
+    const own = (i, j) => { let a = Math.imul(i + 11, 0x9E3779B1) ^ Math.imul(j + 7, 0x85EBCA77); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
     const s0 = Math.max(4, T.startS - 90), s1 = Math.min(T.len - 4, T.finishS + 260), wave = (x, z) => patch(x * 0.55 + 300, z * 0.55 - 120);
     ROWS.forEach(([a, b, step, pg, ps], row) => { for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
-      const key = n * 2 + (side > 0 ? 1 : 0), q = row * 16 + 3000, h1 = hash(key, q); if (h1 > Math.max(pg, ps) * dens + ps * dens) continue;
-      const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = hash(key, q + 1), h3 = hash(key, q + 2), h4 = hash(key, q + 3), h5 = hash(key, q + 4), o = bar + a + (b - a) * h2, [x, z] = spot(i, side, o, (h3 - 0.5) * step);
-      const near = vrNear(x, z); if (near.i < 0 ? false : near.dd < 0.05) continue;
+      const h = own(n * 2 + (side > 0 ? 1 : 0), row + 100), h1 = h(); if (h1 > Math.max(pg, ps) * dens + ps * dens) continue;
+      const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = h(), h3 = h(), h4 = h(), h5 = h(), h6 = h(), [x, z] = spot(i, side, bar + a + (b - a) * h2, (h3 - 0.5) * step * 1.6), o = bar + a + (b - a) * h2, low = a < 0;
+      const near = vrNear(x, z); if (near.i >= 0 && near.dd < (low ? a : 0.05)) continue;
       const lc = vrLC(x, z), wood = lc === 1, w = wave(x, z), shrub = h1 < ps * dens * (w > 0.5 ? 1.5 : 0.35) * (lc === 2 ? 1.5 : wood ? 0.8 : 1);
-      if (!shrub && h4 > (0.3 + 1.25 * patch(x, z)) * (wood ? 0.6 : 1) && row > 1) continue;
+      if (!shrub && h6 > clamp(1.9 * patch(x * 1.7 + 40, z * 1.7) - 0.3, 0.1, 1) * (wood ? 0.6 : 1)) continue;
       if (shut(x, z, shrub ? 1 : 0.2)) continue;
-      const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * hash(key, q + 5);
+      const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * h();
       if (shrub) {
         const far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
-        const thin = hash(key, q + 6) < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 1.02, c0[1] * v, c0[2] * v * 0.98];
-        for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 6, ax = Math.cos(t), az = Math.sin(t), l = (hash(key, q + 7 + k) - 0.5) * 0.5 * H; card(B, P, ax, az, W, H, -az * l, ax * l, sc, k & 1, 1, c, 0.55); }
+        const thin = h() < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 1.02, c0[1] * v, c0[2] * v * 0.98];
+        for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 6, ax = Math.cos(t), az = Math.sin(t), l = (h() - 0.5) * 0.5 * H; card(B, P, ax, az, W, H, -az * l, ax * l, sc, k & 1, 1, c, 0.55); }
         disc(B, P, W * 0.5, H * 0.62, T.tx[i], T.tz[i], 0.35, tc, rot, [c[0] * 1.06, c[1] * 1.06, c[2] * 1.06]); disc(B, P, W * 0.42, 0.09, T.tx[i], T.tz[i], 0, tc, rot + 1, [0.3, 0.3, 0.28]); st.shrubs++;
-      } else if (row < 6 || h5 < 0.5) {   // a tussock: three leaning cut-outs, open to the top
-        const H = (row < 2 ? 0.26 : 0.3) + 0.34 * h4 * h4 + 0.14 * h5, W = H * (1.25 + 0.5 * h2), P = place(x, z, 0.03), c = [c0[0] * v, c0[1] * v, c0[2] * v];
+      } else if (row < 7 || h5 < 0.5) {   // a tussock: three leaning cut-outs, open to the top
+        const H = low ? 0.09 + 0.07 * h4 : 0.24 + 0.46 * h4 * h4 * h4 + 0.16 * h5, W = low ? 0.34 + 0.3 * h6 : H * (1.3 + 0.7 * h2), P = place(x, z, 0.03), w1 = v * 0.86, c = [c0[0] * w1, c0[1] * w1, c0[2] * w1];
         for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 3, ax = Math.cos(t), az = Math.sin(t); card(B, { x: P.x - az * W * 0.05, y: P.y, z: P.z + ax * W * 0.05, gx: P.gx, gz: P.gz }, ax, az, W, H, -az * W * 0.34, ax * W * 0.34, CELL.g0, k & 1, 1, c, 0.62); }
         st.tufts++;
       } else { const W = 1.1 + 0.8 * h4, H = 0.3 + 0.14 * h2, P = place(x, z, 0.03), c = [c0[0] * v, c0[1] * v, c0[2] * v];   // farther off: two rows of small tufts, crossed
@@ -406,22 +412,62 @@
     // loose stones: small ones at the verge, larger ones farther off, boulders only where the slope is steep or the land is rock
     for (const [a, b, step, p, r0, r1, row] of [[0.2, 2.3, 1.7, 0.5, 0.05, 0.12, 0], [2.3, 9, 3.2, 0.42, 0.08, 0.26, 1], [9, 26, 6.5, 0.4, 0.14, 0.42, 2], [1.8, 30, 8, 0.36, 0.4, 0.6, 3]])
       for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
-        const key = n * 2 + (side > 0 ? 1 : 0), q = row * 16 + 5000, h1 = hash(key, q); if (h1 > p * (row === 3 ? 1 : dens)) continue;
-        const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = hash(key, q + 1), h3 = hash(key, q + 2), h4 = hash(key, q + 3), r = r0 + (r1) * h3 * h3, o = bar + a + r + (b - a) * h2, [x, z] = spot(i, side, o, (h4 - 0.5) * step), near = vrNear(x, z);
+        const h = own(n * 2 + (side > 0 ? 1 : 0), row + 300), h1 = h(); if (h1 > p * (row === 3 ? 1 : dens)) continue;
+        const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = h(), h3 = h(), h4 = h(), r = r0 + (r1) * h3 * h3, o = bar + a + r + (b - a) * h2, [x, z] = spot(i, side, o, (h4 - 0.5) * step), near = vrNear(x, z);
         if (near.i >= 0 && near.dd < r + 0.1) continue; if (row === 3 && vrLC(x, z) !== 4 && vrSlope(x, z) < 0.35) continue; if (shut(x, z, r)) continue;
         let y = surf(x, z); if (r > 0.25) for (let k = 0; k < 4; k++) y = Math.min(y, surf(x + Math.cos(k * TAU / 4) * r * 0.8, z + Math.sin(k * TAU / 4) * r * 0.8) + r * 0.1);
-        stoneAt(at(x, z), x, y, z, r, r > 0.3, h4, hash(key, q + 4)); st.stones++; }
-    const mat = plantMat(), grp = new THREE.Group();
+        stoneAt(at(x, z), x, y, z, r, r > 0.3, h4, h()); st.stones++; }
+    const grp = new THREE.Group();
     for (const B of M.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
       g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); st.quads += B.i.length; }
     ctx.root.add(grp);
   }
 
+  // ---- the blue pine in the place of the builder's trees: boughs in whorls, each a low roof of two cut-outs. 'fir': a young one, a broad cone with boughs low
+  // down; 'pine': an old one with a bare foot and a rounder, open crown. (It departs from the "soft balls" of docs/realizem.md: the user's order of 25. 12. 2026.) ----
+  const size = (g) => { const p = g.attributes.position.array; let r = 0, y = 0, lo = 1e9; for (let i = 0; i < p.length; i += 3) { r = Math.max(r, Math.hypot(p[i], p[i + 2])); y = Math.max(y, p[i + 1]); lo = Math.min(lo, p[i + 1]); } return [r, y, lo]; };
+  const REACH = { fir: 0.215, pine: 0.27 }, WIDE = { fir: 0.47, pine: 0.875 };   // the crown's reach for a height of 1; the builder's mean width for it (js/world-gore.js, widOf)
+  function pineGeo(kind, top, light) {   // top: the height of the tree it replaces (the instance scales it); light: far off on the lowest tier
+    const old = kind === 'pine', R = rng(old ? 881 : 557), B = { p: [], n: [], c: [], u: [], i: [] }, q = WIDE[kind], wide = REACH[kind];
+    const low = old ? 0.3 : 0.1, tall = top * 0.98, cnt = light ? (old ? [4, 5, 4, 3] : [5, 5, 4, 3]) : old ? [4, 6, 6, 5, 5, 4] : [5, 6, 5, 5, 5, 4, 4, 3];
+    const vert = (x, y, z, n, k, c, u, v, t) => { const l = Math.hypot(n[0], n[1], n[2]) || 1; B.p.push(x, y, z); B.n.push(n[0] / l, n[1] / l, n[2] / l); B.c.push(t[0] * k, t[1] * k, t[2] * k); B.u.push((c[0] + 0.014 + 0.972 * u) / 4, (c[1] + 0.014 + 0.972 * v) / 2); };
+    const bark = [0.56, 0.47, 0.39], r1 = 0.017 / q, SD = light ? 3 : 5;
+    for (let k = 0; k <= SD; k++) { const a = k * TAU / SD, x = Math.cos(a), z = Math.sin(a); vert(x * r1, -0.02, z * r1, [x, 0.25, z], 0.8, CELL.st, k / SD, 0, bark); vert(x * r1 * 0.25, tall * 0.9, z * r1 * 0.25, [x, 0.25, z], 1, CELL.st, k / SD, 1, bark); }
+    for (let k = 0; k < SD; k++) { const v = k * 2; B.i.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); }
+    const bough = (y, a, len, e, k0, k1, hw, dr) => { const q0 = B.p.length / 3, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e), v = 0.88 + R() * 0.24, t = [v * (0.98 + R() * 0.08), v, v * (0.92 + R() * 0.1)], fl = R() < 0.5 ? 1 : -1;
+      for (const [u, k] of [[0, k0], [1, k1]]) for (const s of [-1, 0, 1]) { const l = len * u, m = u ? 1 : 0.62, w = s * hw * m, h = s ? hw * dr * m : 0;
+        vert((ca * l * ce - sa * w) / q, Math.min(tall, y + l * se - h), (sa * l * ce + ca * w) / q, [ca * 0.45 - sa * s * 0.5, 0.85, sa * 0.45 + ca * s * 0.5], k * (s ? 0.94 : 1), CELL.pb, u, 0.5 + fl * s * 0.5 * m, t); }
+      B.i.push(q0, q0 + 3, q0 + 1, q0 + 1, q0 + 3, q0 + 4, q0 + 1, q0 + 4, q0 + 2, q0 + 2, q0 + 4, q0 + 5); };
+    let turn = R() * TAU; cnt.forEach((n, w) => { const f = (w + 0.1) / cnt.length, y = tall * (low + (0.96 - low) * f), g = (old ? Math.sqrt(Math.max(0.05, 1 - Math.pow(Math.max(0, f - 0.3) / 0.74, 2))) : Math.pow(1 - f, 0.85)) * (w ? 1 : 0.86); turn += 0.7 + R() * 0.5;
+      for (let k = 0; k < n; k++) { const l = Math.max(0.045, wide * g * (old ? 0.66 + R() * 0.34 : 0.78 + R() * 0.22)); bough(y + (R() - 0.5) * (old ? 0.045 : 0.025), turn + (k + (R() - 0.5) * 0.4) * TAU / n, l, -0.2 + 0.72 * f + (R() - 0.5) * 0.16, 0.44 + 0.2 * f, 0.94 + 0.2 * f, l * (light ? 0.56 : 0.46), 0.42); } });
+    for (let k = 0; k < 2; k++) bough(tall * 0.88, turn + k * 1.57, tall * 0.12, 1.5, 0.85, 1.1, 0.02, 0);
+    const G = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['color', B.c, 3], ['uv', B.u, 2]]) G.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); G.setIndex(B.i); return G;   // ~490 indices (the balls: ~570)
+  }
+  function pines(ctx, st, tier, tex) {
+    const key = (g) => size(g).map((v) => v.toFixed(3)).join(), ref = new Map(), got = new Map(), L = [], all = [], { vrNear } = API, M = new THREE.Vector3();
+    for (const k of ['fir', 'pine']) { const g = World.gore.treeGeo(k, false); ref.set(key(g), [k, size(g)]); }
+    ctx.root.traverse((o) => { if (!o.isInstancedMesh) return; all.push(o); if (o.geometry.attributes.color && ref.has(key(o.geometry))) L.push(o); }); if (!L.length) return;
+    const was = L[0].material, k0 = was.customProgramCacheKey(), mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.4 });
+    mat.onBeforeCompile = (sh, r) => { was.onBeforeCompile(sh, r); sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )'); }; mat.customProgramCacheKey = () => 'isunaBor' + k0;
+    const like = (G, ball) => { const g = new THREE.BufferGeometry(); for (const n in G.attributes) g.setAttribute(n, G.attributes[n]); g.setIndex(G.index); g.boundingSphere = ball; return g; }, swap = [];
+    for (const o of L) { const [k, e] = ref.get(key(o.geometry)); if (!got.has(k)) { const G = pineGeo(k, e[1], false); got.set(k, { G, lo: tier === 0 ? pineGeo(k, e[1], true) : null, r: size(G)[0], r0: e[0] }); }
+      const w = got.get(k), a = o.instanceMatrix.array; let grow = 0, cx = 0, cz = 0, rr = 0;
+      for (let i = 0; i < o.count; i++) { const j = i * 16, sx = Math.hypot(a[j], a[j + 2]), nr = vrNear(o.position.x + a[j + 12], o.position.z + a[j + 14]); let far = w.r * sx;   // no crown past the barrier's line: a tree beside the road is a narrower one
+        if (nr.i >= 0 && nr.dd < far + 0.4) { const f = clamp((nr.dd - 0.4) / far, 0.3, 1); far *= f; for (const c of [0, 1, 2, 8, 9, 10]) a[j + c] *= f; } grow = Math.max(grow, far - w.r0 * sx); }
+      o.instanceMatrix.needsUpdate = true; const bs = o.geometry.boundingSphere, ball = new THREE.Sphere(bs.center.clone(), bs.radius + grow); if (o.userData.vb) for (const b of o.userData.vb) b.expandByVector(M.set(grow, 0, grow));
+      o.geometry = like(w.G, ball); o.material = mat; o.customDepthMaterial = dep; st.pines += o.count;
+      if (tier !== 0) continue;
+      for (let i = 0; i < o.count; i++) { cx += a[i * 16 + 12] / o.count; cz += a[i * 16 + 14] / o.count; } for (let i = 0; i < o.count; i++) rr = Math.max(rr, Math.hypot(a[i * 16 + 12] - cx, a[i * 16 + 14] - cz));
+      const lo = like(w.lo, ball); swap.push([o, o.geometry, lo, o.position.x + cx, o.position.z + cz, rr]); for (const s of all) if (s !== o && s.instanceMatrix === o.instanceMatrix) { s.geometry = lo; s.customDepthMaterial = dep; } }   // (NIZKA's shadow copies: the light one)
+    if (swap.length) { const d = ctx.out.dyn, prev = d.afterCam;   // (the lowest tier: the light tree past 50 m, as the shared treeLod does it for the balls, js/world-prelaz.js; ours after it)
+      d.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z; for (const [m, hi, lo, cx, cz, rr] of swap) m.geometry = Math.hypot(cx - x, cz - z) < 50 + rr ? hi : lo; }; }
+  }
+
   // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
   function extra(ctx, tier) {
-    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
-    own(() => { if (VI.ground) ground(ctx, st); if (VI.plants) plants(ctx, st, tier); }); st.ms = Date.now() - t0;
+    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, pines: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
+    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); if (VI.plants) plants(ctx, st, tier, mat); if (VI.pines) pines(ctx, st, tier, mat.map); }); st.ms = Date.now() - t0;
   }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
@@ -430,7 +476,7 @@
     const gore = World.gore, build = gore.build;
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
-      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; } }));
+      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, op && op.tier != null ? op.tier : 2); return r; } }));
     };
     try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
   };
