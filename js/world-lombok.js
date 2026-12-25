@@ -10,7 +10,8 @@
    (def.sk.sea: its level, the terrain's sea lowered under it), the hills on the horizon (def.far: Riverside's rsFar), the service roads and
    the dirt tracks round the circuit (def.sk.svc, sk.trk: OpenStreetMap) as plain asphalt and earth on the ground, the paved car parks
    (def.sk.park: OpenStreetMap), the bare grey belt round the circuit and the green ground (def.sk.tla: Sentinel-2), the long building past
-   the end of the pit lane and ten more (def.sk.bld: OpenStreetMap), the Indonesian flag among the fans' flags, red turn numbers. Only place names on its
+   the end of the pit lane and ten more (def.sk.bld: OpenStreetMap), the paddock building's front (def.sk.pb), the helipads, the observation deck and the
+   fences (LB_HELI, LB_STOLP, LB_OGR: OpenStreetMap), the Indonesian flag among the fans' flags, red turn numbers. Only place names on its
    boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
 (function () {
@@ -100,13 +101,13 @@
     return [lerp(c[0], 1.3, t) * n, lerp(c[1], 1.18, t) * n, lerp(c[2], 1.0, t) * n];
   }
   // a way's bends rounded (OSM draws them with a few points: a road with corners): each corner of 12 to 100 degrees becomes an arc cut back up to
-  // 9 m along its two pieces, no more than 45 % of either; the points by a bridge (def.sk.brg) as they are
+  // 9 m along its two pieces, no more than 45 % of either (90 % towards a bridge's end, def.sk.brg, which is not rounded itself); the bridges' own points as they are
   function lbRound(p) {
-    const br = lbPolys((API.T.def.sk || {}).brg || [], 0), out = [p[0]];
+    const br = lbPolys((API.T.def.sk || {}).brg || [], 0), out = [p[0]], onBr = (x, z) => br.some(({ p: b }) => b.some(([u, v]) => Math.hypot(u - x, v - z) < 0.5));
     for (let q = 1; q + 1 < p.length; q++) {
       const [ax, az] = p[q - 1], [x, z] = p[q], [bx, bz] = p[q + 1], la = Math.hypot(ax - x, az - z), lb = Math.hypot(bx - x, bz - z), cs = la && lb ? -((ax - x) * (bx - x) + (az - z) * (bz - z)) / (la * lb) : 1;
-      if (cs > 0.978 || cs < -0.17 || br.some(({ p: b }) => b.some(([u, v]) => Math.hypot(u - x, v - z) < 14))) { out.push(p[q]); continue; }
-      const d = Math.min(9, la * 0.45, lb * 0.45), A = [x + (ax - x) * d / la, z + (az - z) * d / la], B = [x + (bx - x) * d / lb, z + (bz - z) * d / lb], n = Math.max(2, Math.ceil(d / 2));
+      if (cs > 0.978 || cs < -0.17 || onBr(x, z)) { out.push(p[q]); continue; }
+      const d = Math.min(9, la * (onBr(ax, az) ? 0.9 : 0.45), lb * (onBr(bx, bz) ? 0.9 : 0.45)), A = [x + (ax - x) * d / la, z + (az - z) * d / la], B = [x + (bx - x) * d / lb, z + (bz - z) * d / lb], n = Math.max(2, Math.ceil(d / 2));
       for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t; out.push([u * u * A[0] + 2 * u * t * x + t * t * B[0], u * u * A[1] + 2 * u * t * z + t * t * B[1]]); }
     }
     out.push(p[p.length - 1]); return out;
@@ -556,16 +557,27 @@
   // the way round, and wide red fields on the run-offs on the left, plain (R 0.55, G 0.11) or with white in them (G 0.23 .. 0.31): the metres
   // after the start line, how far out from the run-off's inner edge, white zigzags or not. Paint only: the grip is Core's as before.
   const LB_RED = [0.58, 0.2, 0.16], LB_WHT = [0.84, 0.82, 0.78], LB_POLJA = [[1738, 1830, 8, 0], [2130, 2262, 19, 1], [2428, 2556, 17, 0], [3457, 3835, 16, 1]];
+  const LB_ROB = 12;   // (m: the ease of the red edge round a kerb's end: an estimate, the picture's pixel is 10 m)
   function lbPaint({ root, tex }) {
     const T = API.T, P = API.NR, N = T.N, w = T.w || 6.5, pg = new Chunks(512), st = { trak: 0, polj: 0, zelen: 0 };
     const red = (x, z) => { const n = 0.88 + 0.24 * P.n3(x * 0.9 + 11, z * 0.9 - 7), d = 0.22 * P.n5(x * 0.6, z * 0.6 + 33); return [lerp(LB_RED[0], 0.6, d) * n, lerp(LB_RED[1], 0.52, d) * n, lerp(LB_RED[2], 0.45, d) * n]; };
     const quad = (a, b, c, d, col) => { const K = [a, b, c, d].map((p) => col || red(p[0], p[2])); pg.get(a[0], a[2]).quadUp(a, b, c, d, K); };
     const at = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
-    const PS = T.def.pit ? (T.def.pit[0] < 0 ? -1 : 1) : 0, sM = (i) => (i * T.ds - T.startS + T.len) % T.len, pole = (i) => LB_POLJA.find((f) => sM(i) >= f[0] && sM(i) < f[1]), iAt = (p) => { const i = nrNear(p[0], p[2]).i; return i < 0 ? i : i + ((p[0] - T.px[i]) * T.tx[i] + (p[2] - T.pz[i]) * T.tz[i]) / T.ds; };
+    const PS = T.def.pit ? (T.def.pit[0] < 0 ? -1 : 1) : 0, sM = (i) => (i * T.ds - T.startS + T.len) % T.len, iAt = (p) => { const i = nrNear(p[0], p[2]).i; return i < 0 ? i : i + ((p[0] - T.px[i]) * T.tx[i] + (p[2] - T.pz[i]) * T.tz[i]) / T.ds; };
+    // (the red edge's outer line runs outside the kerbs as the shared builder draws them by a run-off (the inside of a bend, both sides of a tight
+    // one, none shorter than kerbMin), eased in and out over LB_ROB m beyond their ends; its inner line stays at the track's edge, under the kerb: no
+    // step in it at a kerb's end and no strip of asphalt between it and the white line)
+    const kerbE = [-1, 1].map((side) => {
+      const K = new Uint8Array(N), gv = side > 0 ? T.gravR : T.gravL, S = T.kerbLR || T.curbS, e = new Float32Array(N), n = Math.ceil(LB_ROB / T.ds), min = API.rbLook.lombok.kerbMin; if (!T.curb) return e;
+      for (let i = 0; i < N; i++) K[i] = S ? S[side > 0 ? 1 : 0][i] : T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70) ? 1 : 0;
+      let i0 = 0; while (i0 < N && K[i0]) i0++;
+      for (let q = 1, m = 0; q <= N; q++) { const i = (i0 + q) % N; if (K[i]) { m++; continue; } if (m && m * T.ds < min) for (let u = 1; u <= m; u++) K[(i - u + N) % N] = 0; m = 0; }
+      for (let i = 0; i < N; i++) if (K[i] && gv && gv[i]) for (let u = -n; u <= n; u++) { const q = (i + u + N) % N; e[q] = Math.max(e[q], (T.curbW || 0) * sstep(LB_ROB, 0, Math.abs(u) * T.ds)); }
+      return e; });
     for (const side of [-1, 1]) for (let i = 0; i < N; i++) { const j = (i + 1) % N, sW = i * T.ds;
       if (side === PS && T.pitAt && (T.pitLead(sW) >= 0 || (T.pitAt(sW) || {}).gap)) continue;   // (open where the pit lane leaves and joins)
-      const gv = side > 0 ? T.gravR : T.gravL, e = (q) => w + (gv && gv[q] && T.curb && T.curb[q] ? T.curbW || 0 : 0), a = e(i), b = e(j);   // (by a run-off outside the kerb)
-      quad(at(i, side * a, 0.036), at(i, side * (a + 1), 0.036), at(j, side * (b + 1), 0.036), at(j, side * b, 0.036)); st.trak++; }
+      const e = kerbE[side > 0 ? 1 : 0];
+      quad(at(i, side * w, 0.036), at(i, side * (w + 1 + e[i]), 0.036), at(j, side * (w + 1 + e[j]), 0.036), at(j, side * w, 0.036)); st.trak++; }
     const eq = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 1e-5;
     for (const m of root.children) {
       if (!m.isMesh || m.name || !m.material || !m.material.vertexColors) continue;
@@ -615,11 +627,74 @@
       cols[k] = [lerp(c[0], 1.06, t) * v, lerp(c[1], 1.04, t) * v, lerp(c[2], 0.88, t) * v];
     }
   }
+  // What stands by the grounds in OpenStreetMap and was not drawn (metres, game's frame): the fences (barrier=fence, ways 1041715025, ..26,
+  // ..27: [x, z, x, z, ...]), the three helipads north of the paddock (aeroway=helipad, ways 1190562136 .. 38: their middles, 28.9 m square,
+  // turned by -15.3 degrees) and the observation deck by Turn 2 (man_made=tower, tower:type=observation, tower:construction=observation_deck, way
+  // 1041715052: a crescent open to the east, [the inner line, the outer line]). Their looks and heights are not in the sources: estimates
+  const LB_OGR = [[-105.7, -282.3, -77.5, -287.1, -57.2, -290.1, -38, -292.5, -21, -298.3, -1.5, -311.6, 34.3, -332, 40.1, -334.3, 45.1, -333.3, 48.2, -329, 68.7, -255.3, 68.1, -251.2, 65.7, -248.7],
+    [-289.3, -235.7, -240.5, -254.3, -218.8, -261, -204.5, -264, -182.1, -268.5, -141.4, -276], [-474.3, -196.9, -450.4, -197, -386.1, -209.8, -355.4, -213.1, -303.6, -231.9]];
+  const LB_HELI = { at: [[-205.2, -189.1], [-176.1, -197.2], [-146.5, -205.9]], a: 28.9, rot: -15.3 };
+  const LB_STOLP = [[587.9, -130.5, 584.6, -131.3, 581.5, -132.8, 578.9, -135, 576.9, -137.8, 575.5, -140.9, 574.9, -144.2, 575.1, -147.5, 576, -150.6, 577.6, -153.5, 579.7, -156, 582.4, -157.9, 585.4, -159.2],
+    [587.9, -122.6, 583.5, -123.6, 579.3, -125.4, 575.7, -128.1, 572.6, -131.4, 570.3, -135.2, 568.8, -139.5, 568.1, -144, 568.3, -148, 569.3, -151.9, 570.9, -155.6, 573.2, -159, 576, -161.9, 579.3, -164.2, 583, -165.9]];
+  // points evenly along a line [x, z, ...]: n pieces
+  function lbEven(a, n) {
+    const L = [0]; for (let k = 2; k < a.length; k += 2) L.push(L[L.length - 1] + Math.hypot(a[k] - a[k - 2], a[k + 1] - a[k - 1]));
+    const out = []; for (let q = 0, k = 0; q <= n; q++) { const s = L[L.length - 1] * q / n; while (k < L.length - 2 && L[k + 1] < s) k++; const t = (s - L[k]) / (L[k + 1] - L[k]); out.push([lerp(a[2 * k], a[2 * k + 2], t), lerp(a[2 * k + 1], a[2 * k + 3], t)]); }
+    return out;
+  }
+  // the helipads' slabs into the service roads' mesh (no draw of their own): pale concrete, a white ring and a plain H
+  function lbHeli({ exclPush, CR }, rb, st) {
+    const { at, a, rot } = LB_HELI, c = Math.cos(rot * Math.PI / 180), s = Math.sin(rot * Math.PI / 180), CON = [1.62, 1.58, 1.5], W = [2.6, 2.6, 2.55];
+    for (const [x, z] of at) {
+      const P = (u, v, y, col) => { const px = x + u * c - v * s, pz = z + u * s + v * c; return rb.row([[px, nrGround(px, pz) + y, pz]], [col], [[px / 8, pz / 8]]); };
+      const rect = (u0, v0, u1, v1, y, col) => { const nu = Math.max(1, Math.ceil((u1 - u0) / 5)), nv = Math.max(1, Math.ceil((v1 - v0) / 5)), I = []; for (let q = 0; q <= nv; q++) for (let k = 0; k <= nu; k++) I.push(P(lerp(u0, u1, k / nu), lerp(v0, v1, q / nv), y, col));
+        for (let q = 0; q < nv; q++) for (let k = 0; k < nu; k++) { const i = q * (nu + 1) + k, A = I[i], B = I[i + 1], C = I[i + nu + 2], D = I[i + nu + 1]; rb.I.push(A, D, C, A, C, B); } };
+      rect(-a / 2, -a / 2, a / 2, a / 2, 0.08, CON);
+      const n = 28, R0 = a * 0.36, ring = []; for (let k = 0; k < n; k++) { const t = k / n * TAU; ring.push([P(Math.cos(t) * (R0 - 0.5), Math.sin(t) * (R0 - 0.5), 0.12, W), P(Math.cos(t) * R0, Math.sin(t) * R0, 0.12, W)]); }
+      for (let k = 0; k < n; k++) { const [A, B] = ring[k], [D, C] = ring[(k + 1) % n]; rb.I.push(A, D, C, A, C, B); }
+      for (const [u0, v0, u1, v1] of [[-2.6, -4.5, -1.5, 4.5], [1.5, -4.5, 2.6, 4.5], [-1.5, -0.55, 1.5, 0.55]]) rect(u0, v0, u1, v1, 0.12, W);
+      for (let v = -12; v <= 12; v += 6) for (let u = -12; u <= 12; u += 6) { const px = x + u * c - v * s, pz = z + u * s + v * c; exclPush(px, pz, 4.5); if (nrDist(px, pz) < 90) CR.avoid(px, pz, 4); }
+      st.heli++;
+    }
+  }
+  // the fences: steel posts every 3 m, two rails and a low one between them, on the ground's line; open where a way of the circuit crosses
+  function lbFences(scen, st) {
+    const C = [0.6, 0.62, 0.62], w = st.way, open = (x, z) => { for (let k = 0; k < w.length; k += 3) if ((w[k] - x) ** 2 + (w[k + 1] - z) ** 2 < (w[k + 2] + 0.6) ** 2) return true; return false; };
+    for (const a of LB_OGR) {
+      let l = 0; for (let k = 2; k < a.length; k += 2) l += Math.hypot(a[k] - a[k - 2], a[k + 1] - a[k - 1]);
+      const p = lbEven(a, Math.round(l / 3)).map(([x, z]) => [x, nrGround(x, z), z, open(x, z)]);
+      for (let k = 0; k < p.length; k++) { const [x, y, z, o] = p[k]; if (o) continue; const g = scen.get(x, z); box(g, x, y - 0.3, z, 0.09, 2.3, 0.09, 0, C, C, true); st.fence++;
+        const q = p[k + 1]; if (!q || q[3]) continue; const dx = q[0] - x, dz = q[2] - z, L = Math.hypot(dx, dz), nx = -dz / L * 0.03, nz = dx / L * 0.03, inn = [(x + q[0]) / 2, 0, (z + q[2]) / 2];
+        for (const h of [0.25, 1.05, 1.9]) for (const e of [-1, 1]) g.quadO([x + nx * e, y + h, z + nz * e], [q[0] + nx * e, q[1] + h, q[2] + nz * e], [q[0] + nx * e, q[1] + h + 0.07, q[2] + nz * e], [x + nx * e, y + h + 0.07, z + nz * e], C, [inn[0], y + h, inn[2]]); }
+    }
+  }
+  // the observation deck: OSM's crescent as a deck on columns with a parapet along both its lines and a stair block at its south end
+  function lbDeck({ scen, exclPush, CR }, st) {
+    const n = 14, A = lbEven(LB_STOLP[0], n), B = lbEven(LB_STOLP[1], n), WH = [0.93, 0.92, 0.89], UN = [0.5, 0.5, 0.49], FL = [0.72, 0.7, 0.66], RAIL = [0.62, 0.64, 0.65];
+    let y0 = -1e9; for (const [x, z] of A.concat(B)) y0 = Math.max(y0, nrGround(x, z)); const top = y0 + 6;   // (6 m over the highest ground under it)
+    const g = scen.get(576, -145), v = (p, y) => [p[0], y, p[1]];
+    for (let k = 0; k < n; k++) {
+      const a = A[k], b = B[k], a1 = A[k + 1], b1 = B[k + 1], m = [(a[0] + b1[0]) / 2, top - 0.3, (a[1] + b1[1]) / 2];
+      g.quadO(v(a, top), v(b, top), v(b1, top), v(a1, top), FL, m); g.quadO(v(a, top - 0.6), v(b, top - 0.6), v(b1, top - 0.6), v(a1, top - 0.6), UN, m);
+      for (const [p, q] of [[a, a1], [b, b1]]) { g.quadO(v(p, top - 0.6), v(q, top - 0.6), v(q, top + 0.15), v(p, top + 0.15), WH, m);
+        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], L = Math.hypot(q[0] - p[0], q[1] - p[1]), rot = Math.atan2(q[1] - p[1], q[0] - p[0]);
+        for (const h of [0.6, 1.1]) box(g, c[0], top + h, c[1], L, 0.06, 0.06, rot, RAIL, RAIL, true); }
+    }
+    for (const [p, q] of [[A[0], B[0]], [A[n], B[n]]]) g.quadO(v(p, top - 0.6), v(q, top - 0.6), v(q, top), v(p, top), WH, [576, top, -145]);
+    for (let k = 0; k <= n; k++) for (const [p, o, f] of [[A[k], B[k], 0.12], [B[k], A[k], 0.12]]) {
+      const x = lerp(p[0], o[0], f), z = lerp(p[1], o[1], f), y = nrGround(x, z) - 0.4; if (k % 2 === 0) cyl(g, x, y, z, 0.28, top - 0.6 - y, 8, WH);
+      box(g, p[0], top, p[1], 0.07, 1.12, 0.07, 0, RAIL, RAIL, true); }
+    const e = [(A[n][0] + B[n][0]) / 2, (A[n][1] + B[n][1]) / 2], d = [(A[n - 1][0] + B[n - 1][0]) / 2 - e[0], (A[n - 1][1] + B[n - 1][1]) / 2 - e[1]], l = Math.hypot(d[0], d[1]), r = Math.atan2(d[1], d[0]), ex = e[0] + d[0] / l * 2, ez = e[1] + d[1] / l * 2, y = nrGround(ex, ez) - 0.6;
+    box(g, ex, y, ez, 3.6, top - 0.6 - y, 5, r, WH, WH, true);
+    for (let k = 0; k <= n; k += 2) { const x = (A[k][0] + B[k][0]) / 2, z = (A[k][1] + B[k][1]) / 2; exclPush(x, z, 6.5); CR.avoid(x, z, 6); }
+    st.deck = 1;
+  }
   function lbExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0, way: [] };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0, heli: 0, fence: 0, deck: 0, way: [] };
     st.paint = lbPaint(o);
-    lbWays(o, sk.svc || [], 2.5, [0.98, 0.94, 0.88], tex.asphalt, 'lombok service roads', st, (rb) => lbParkSlabs(o, rb, st));
+    lbWays(o, sk.svc || [], 2.5, [0.98, 0.94, 0.88], tex.asphalt, 'lombok service roads', st, (rb) => { lbParkSlabs(o, rb, st); lbHeli(o, rb, st); });
     lbWays(o, sk.trk || [], 1.75, [1.62, 1.2, 0.86], tex.asphalt, 'lombok dirt tracks', st);
+    lbFences(scen, st); lbDeck(o, st);
     // (the lowest ground under a building's walls, every ~4 m: a long wall over a dip between its corners stood in the air)
     const lowest = (x, z, L, W, c, s) => { let m = 1e9; for (const [A, B, e] of [[L, W, 0], [W, L, 1]]) for (let n = Math.ceil(A / 4), q = 0; q <= n; q++) for (const sd of [-0.5, 0.5]) { const u = (q / n - 0.5) * A, a = e ? sd * B : u, b = e ? u : sd * B; m = Math.min(m, nrGround(x + a * c - b * s, z + a * s + b * c)); } return m; };
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.38, 0.4, 0.42]];
@@ -659,6 +734,16 @@
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const y0 = lowest(x, z, L, W, c, s) - 0.4;
       box(scen.get(x, z), x, y0, z, L, top - y0, W, rot, PW, PR, true);
+      // (its paddock side, away from the garages: piers, a roller door or a glazed front at the ground, a band of windows upstairs under the
+      // roof's edge; an annex: windows on its three open sides. The outline is OSM's, way 1041715055; the front is not in the sources: an estimate)
+      const put = (u, w, yy, l, hh, d, col, tc) => { const wx = x + u * c - w * s, wz = z + u * s + w * c; box(scen.get(wx, wz), wx, yy, wz, l, hh, d, rot, col, tc || col, true); }, gAt = (u, w) => nrGround(x + u * c - w * s, z + u * s + w * c), GLASS = [0.24, 0.3, 0.35], ALU = [0.7, 0.72, 0.73], ROLL = [0.62, 0.64, 0.66];
+      const long = L > 20, nb = long ? 6 : 2, bw = L / nb, wf = -W / 2, ann = (u) => { const ax = x + u * c - wf * s, az = z + u * s + wf * c; for (let j = 0; j < pb.length; j += 6) if (j !== k && pb[j + 2] < 20 && Math.hypot(pb[j] - ax, pb[j + 1] - az) < pb[j + 2] / 2 + 2.2) return true; return false; };
+      for (let j = 0; j < nb; j++) { const u = (j + 0.5 - nb / 2) * bw; if (long && ann(u)) continue; const gy = gAt(u, wf);
+        put(u, wf - 0.02, top - 2.75, bw - 0.9, 1.6, 0.08, ALU); for (const e of [-1, 1]) put(u + e * (bw - 1.1) / 4, wf - 0.05, top - 2.65, (bw - 1.1) / 2 - 0.1, 1.4, 0.08, GLASS);
+        if (long && (j + k / 6) % 3 !== 1) { put(u, wf - 0.02, gy - 0.1, bw - 2, 3.5, 0.08, ALU); put(u, wf - 0.05, gy, bw - 2.3, 3.25, 0.08, ROLL); for (const h of [0.8, 1.6, 2.4]) put(u, wf - 0.08, gy + h, bw - 2.3, 0.05, 0.06, [0.5, 0.52, 0.54]); }
+        else { put(u, wf - 0.02, gy - 0.1, Math.min(bw - 1.2, 3.2), 2.8, 0.08, ALU); put(u, wf - 0.05, gy, Math.min(bw - 1.5, 2.9), 2.55, 0.08, GLASS); } }
+      if (long) { for (let j = 0; j <= nb; j++) { const u = (j - nb / 2) * bw, gy = gAt(u, wf) - 0.3; if (!ann(u)) put(u, wf - 0.14, gy, 0.36, top - gy, 0.32, [0.86, 0.86, 0.84]); } put(0, wf - 0.45, top - 0.32, L, 0.3, 1.1, PW, PR); put(0, wf - 0.1, top - 4.3, L, 0.24, 0.24, [0.86, 0.86, 0.84]); }
+      else { put(0, 0, top, L + 0.5, 0.2, W + 0.5, PW, PR); for (const e of [-1, 1]) for (const h of [2.75, 6.1]) if (top - h > gAt(e * L / 2, 0) + 0.8) put(e * (L / 2 + 0.03), -W / 4, top - h, 0.08, 1.4, W / 2 - 1, GLASS, ALU); }
       const nk = Math.max(1, Math.round(L / W));   // (circles along a long block: none reach the garages or the pit lane)
       for (let j = 0; j < nk; j++) { const f = ((j + 0.5) / nk - 0.5) * L, ex = x + c * f, ez = z + s * f, r = Math.hypot(L / nk, W) / 2; exclPush(ex, ez, r + 1); CR.avoid(ex, ez, r); }
       st.buildings++;

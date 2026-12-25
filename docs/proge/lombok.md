@@ -152,3 +152,23 @@ Veja `proge/lombok-videz2-2512` (z vrha `proge/lombok-videz-2512`), slike: veja 
 **Meritve (telefon, `perf.test.mjs`):** povprečno 191 klicev in 490 tisoč oglišč, največ 212 in 587 tisoč (prej 191 / 479, 211 / 588). Golden: potreben `tests/golden/proge/lombok.json`; ni osvežen (`world.test.mjs` zato pade že na izhodiščni veji).
 
 **Ostane:** rdeče polje 1740–2010 m do 1830 m (fizika); druga stavba v padoku (OSM 1041715055) skoraj brez podrobnosti; helikopterska vzletišča, razgledni stolp in ograje iz OSM (1190562136–8, 1041715052, 1041715025–27) niso narisani; zlomi rdečega roba na začetkih izletnih con (480, 1280 m). V skupni kodi: asfalt premoder in pretemen, ponoči oster rob snopa pri 2700 m.
+
+## Videz, tretji krog (25. 12. 2026)
+Veja `proge/lombok-videz3-2512` (z vrha `proge/lombok-videz2-2512`), slike: veja `slike/lombok-videz3-2512`. Potek, širine, višine in robovi nespremenjeni (enak odtis 2145 točk), suhi pas in cikcaki nedotaknjeni (odloča uporabnik). Čaka na pregled in »ok«.
+
+| Razlika | Vir | V igri zdaj |
+|---|---|---|
+| Rdeči rob je na začetkih in koncih robnikov ob izletnih conah skočil za 1,5 m, med belo črto in rdečo pa je ostal pas asfalta (480, 1280, 2960 m) | napaka risanja: rob je sledil oznaki robnika, ne narisanemu robniku | rob sledi narisanim robnikom, se razširi in zoži na 12 m, pas asfalta je zapolnjen (tudi 1 m ob polju pri 3560 m; polje in cikcaki enaki) |
+| Oster kot makadama tik ob mostu (2900 m) | OSM poti 1427920023 in 1427920024: kot je posledica redkih točk | zaobljen do mostu, most na istem mestu |
+| Druga stavba v padoku kot gladka škatla | OSM pot 1041715055 (samo obris, 15 delov) | proti padoku stebri, rolo vrata, zasteklitev, okna v nadstropju, rob strehe; prizidki z okni na treh straneh |
+| Manjkajo helikopterska vzletišča | OSM `aeroway=helipad`, poti 1190562136–38 | tri plošče 28,9 × 28,9 m na mestu iz OSM, s krogom in črko H |
+| Manjka razgledni stolp pri 455 m | OSM `man_made=tower`, `tower:type=observation`, `tower:construction=observation_deck`, pot 1041715052 | ploščad v obliki polmeseca iz OSM, na stebrih, z ograjo |
+| Manjkajo ograje | OSM `barrier=fence`, poti 1041715025–27 | 196 stebričkov s prečkami po črti iz OSM, odprto na servisnih poteh |
+
+**Ocena, ne vir:** pročelja druge stavbe, videz in višina stolpa (6 m nad najvišjimi tlemi pod njim), oznake in barva vzletišč, vrsta in višina ograje (2 m), dolžina prehoda rdečega roba.
+
+**Kamera za avtom:** vidna sta predvsem rdeči rob in makadam. Stavba, vzletišča, stolp in ograje so 110–310 m od proge ali za boksi, zato jih na preverjenih mestih ni videti ali so komaj opazni.
+
+**Meritve (telefon, `perf.test.mjs`):** povprečno 191 klicev in 493 tisoč oglišč, največ 212 in 587 tisoč (prej 191 / 490, 212 / 587). Dreves 1187 in grmov 252 kot prej; na drugem mestu sta 2 drevesi ali grma in nekaj šopov trave. Golden ni osvežen.
+
+**Ostane:** rdeče polje 1740–2010 m do 1830 m (fizika). V skupni kodi: asfalt premoder in pretemen, ponoči oster rob snopa pri 2700 m.
