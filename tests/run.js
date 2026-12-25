@@ -217,6 +217,7 @@ const RELATED = [
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
   [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
+  [/^js\/render(-svetloba)?\.js$/, ['browser/svetloba.test.mjs', 'browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the light as in reality: js/render-svetloba.js)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
   [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs']],   // (the intro's sounds let go: js/menu.js make)

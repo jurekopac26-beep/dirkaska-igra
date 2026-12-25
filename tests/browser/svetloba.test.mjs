@@ -1,0 +1,75 @@
+// The light as in reality (js/render-svetloba.js, issue #2308): three.js's Lambert shader changed once, before any is compiled; on a real
+// track the sun on a slanted face, the light back from the ground, the exposure, the shoulder and the darkest surface (the uniforms are set
+// just for the drawing of the race's scene, 0 before and after it), with the same draw calls, vertices and shader programs; at night the
+// lamps' light as it was; on a frozen track (Jezero), on the title screen and in the garage nothing at all.
+//   node tests/browser/svetloba.test.mjs
+import { serve, launch, openGame, checker } from './lib.mjs';
+
+const T = checker('the light as in reality (js/render-svetloba.js)');
+const srv = await serve();
+const browser = await launch();
+const SET = { quality: 'high', detail: 'low', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' };
+const race = async (page, id, m) => {
+  await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5');
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+  await page.evaluate(async (m) => {
+    const g = window.__game, R = g.race, Tr = R.track, P = R.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
+    const i = Tr.idx((Tr.startS + m) % Tr.len); P.place(Tr.px[i], Tr.pz[i], Tr.hd[i]); if (Tr.hasElev) P.y = P.py = Tr.hy[i];
+    P.q = Tr.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = P.vz = 0;
+    for (let k = 0; k < 60; k++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); }
+    Render.resetCam(); for (let k = 0; k < 8; k++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
+  }, m);
+};
+// a frame at the hour tod with the light as asked (on: null as the track says, 0 off, 1 on): the uniforms while the scene is drawn and after
+// it, the lights, the draw calls, triangles and programs, the picture's pixels
+const frame = (page, tod, on) => page.evaluate(([tod, on]) => {
+  const S = Render.ext.svet, P = window.__game.race.player, I = Render.info(), f0 = S.frame, val = () => ({ k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value });
+  S.debug.on = on; Render.setAtmos({ season: 'summer', tod: tod === 'day' ? 'night' : 'day' }, true); Render.setAtmos({ season: 'summer', tod }, true);
+  Render.frame(0, 1, P, 'chase', {}); let u = null; S.frame = (...a) => { f0(...a); u = val(); };
+  I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls, tris = I.render.triangles; I.autoReset = true; S.frame = f0;
+  const src = document.querySelector('canvas'), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0); const px = Array.from(x.getImageData(0, 0, c.width, c.height).data);
+  const hemi = Render.scene.children.find((o) => o.isHemisphereLight), sun = Render.scene.children.find((o) => o.isDirectionalLight);
+  S.debug.on = null;
+  return { u, after: val(), calls, tris, progs: I.programs.length, px, hemiI: hemi.intensity, sunI: sun.intensity, gnd: hemi.groundColor.toArray() };
+}, [tod, on]);
+const near = (a, b) => Math.abs(a - b) < 1e-9;   // (the blend of the two hours rounds in the last places)
+const zero = (u) => !!u && u.k.every((v) => v === 0) && u.t === 0 && u.f === 0 && u.c === 0;
+const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++; return +(n / (a.length / 4) * 100).toFixed(3); };
+// the picture's darkest tenth and its middle, 0 .. 1
+const tone = (px) => { const l = []; for (let i = 0; i < px.length; i += 16) l.push(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114); l.sort((a, b) => a - b); return { d: +(l[Math.floor(l.length * 0.1)] / 255).toFixed(3), m: +(l[l.length >> 1] / 255).toFixed(3) }; };
+try {
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 640, height: 300 }, { seed: 11 });
+  // 1. the shader changed once, the texts other files hang on still there; the title screen's uniforms 0
+  const t0 = await page.evaluate(() => {
+    const S = Render.ext && Render.ext.svet, f = THREE.ShaderLib.lambert.fragmentShader, n = (q) => f.split(q).length - 1;
+    return { ext: !!S, n: ['uniform vec4 uSvK;', 'uniform vec4 uSvT;', 'uniform float uSvF;', '#include <emissivemap_fragment>', '#include <envmap_fragment>', '#include <tonemapping_fragment>', '#include <fog_fragment>', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a );'].map(n), u: S && { k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value } };
+  });
+  T.check('js/render-svetloba.js loaded: the Lambert shader changed once, the anchors of the other files kept, the uniforms 0 on the title screen', t0.ext && t0.n.every((v) => v === 1) && zero(t0.u), JSON.stringify(t0));
+
+  // 2. Chapman's Peak (a real track) by day: on by itself, the uniforms set for the scene only
+  await race(page, 'chapman', 1200);
+  const d1 = await frame(page, 'day', null), d0 = await frame(page, 'day', 0), n = JSON.stringify([d1.u, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs]);
+  T.check('Chapman, day: on (the uniforms set for the scene, 0 after it), off with debug.on 0', d1.u.k[3] === 1 && d1.u.k[0] > 0.8 && d1.u.t > 0 && d1.u.f > 0 && d1.u.c > 0 && zero(d1.after) && zero(d0.u), n);
+  T.check('Chapman, day: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
+  const a = tone(d1.px), b = tone(d0.px);
+  T.check('Chapman, day: more light on what the sun does not reach (the ground\'s own, the picture\'s darkest tenth), the picture not burnt out', d1.gnd[1] > d0.gnd[1] * 1.3 && a.d > b.d * 1.1 && a.m > b.m && a.m < 0.62, JSON.stringify([a, b, d1.gnd, d0.gnd]));
+  // the evening: brighter than before, still darker than the day; the night: the lamps' light as it was (2 off), the sun and the sky the same
+  const e1 = await frame(page, 'dusk', null), e0 = await frame(page, 'dusk', 0), e = tone(e1.px), f = tone(e0.px);
+  T.check('Chapman, evening: lighter than before, darker than the day', e.m > f.m * 1.3 && e.m < a.m * 0.8, JSON.stringify([e, f, a]));
+  const n1 = await frame(page, 'night', null), n0 = await frame(page, 'night', 0);
+  T.check('Chapman, night: the moon and the sky as they were, no film\'s curve, the sun\'s part of the shader off', near(n1.hemiI, n0.hemiI) && near(n1.sunI, n0.sunI) && n1.gnd.every((v, i) => near(v, n0.gnd[i])) && n1.u.k[3] === 0 && n1.u.c === 0, JSON.stringify([n1.u, n1.hemiI, n0.hemiI]));
+
+  // 3. Jezero (frozen): nothing changed, the picture the same to the bit; so too with the light asked for and taken away again
+  await race(page, 'jezero', 600);
+  const j1 = await frame(page, 'day', null), jx = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0);
+  T.check('Jezero (frozen): the uniforms 0, the picture as with the light off', zero(j1.u) && diff(j1.px, j0.px) === 0, JSON.stringify([j1.u, diff(j1.px, j0.px)]));
+  T.check('Jezero: forced on (debug.on 1) the light works there too', !zero(jx.u) && diff(jx.px, j0.px) > 5, JSON.stringify([jx.u, diff(jx.px, j0.px)]));
+  T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
+} catch (e) {
+  T.check('test ran through', false, e.stack || String(e));
+} finally {
+  await browser.close();
+  await srv.close();
+}
+T.done();
