@@ -46,13 +46,16 @@
           return [b, d2 - d1]; }; };
       const big = cells(4, 6, 0.75), sml = cells(10, 14, 0.8);
       // the long joints: straight lines right across the tile (whole turns of it both ways, so that it repeats), the rock a little further out on one side
-      const JL = [[1, 3], [-1, 2], [3, -1], [2, 1]].map(([a, b]) => ({ a, b, c: r(), l: Math.hypot(a, b), h: 0.1 + r() * 0.14 }));
-      const joint = (u, v) => { let h = 0; for (const q of JL) { const w = q.a * u / S + q.b * v / S + q.c, f = w - Math.floor(w), e = Math.min(f, 1 - f) * M / q.l; h += q.h * (0.5 - f) - 0.07 * (1 - sm(0, 0.06, e)) * sm(0.35, 0.65, f2(u + q.c * S, v)); } return h; };
+      const JL = [[1, 3], [-1, 2], [3, -1]].map(([a, b]) => ({ a, b, c: r(), l: Math.hypot(a, b), h: 0.12 + r() * 0.16 }));
+      const joint = (u, v) => { let h = 0; for (const q of JL) { const w = q.a * u / S + q.b * v / S + q.c, f = w - Math.floor(w), e = Math.min(f, 1 - f) * M / q.l; h += (q.h * (0.5 - f) - 0.05 * (1 - sm(0, 0.08, e))) * sm(0.38, 0.62, f2(u + q.c * S, v)); } return h; };
       for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) {
         const wu = u + (f1(u, v) - 0.5) * S * 0.07 + (f3(u, v) - 0.5) * S * 0.016, wv = v + (f1(v, u) - 0.5) * S * 0.05 + (f3(v, u) - 0.5) * S * 0.014, k = v * S + u, [A, ea] = big(wu, wv), [B, eb] = sml(wu, wv), br = sm(0.45, 0.7, f2(u, v));   // (br: where the block is broken up smaller)
-        H[k] = A[0][4] * 0.42 + A[1] * A[0][2] * 0.5 + A[2] * A[0][3] * 0.62 + sm(0.42, 0.66, f2(v, u)) * (0.12 * (sm(0, 0.2, ea) - 1) - 0.12 * (1 - sm(0, 0.05, ea))) * 0.7 + joint(u + (wu - u) * 0.35, v + (wv - v) * 0.35)
-          + br * (B[0][4] * 0.13 + B[1] * B[0][2] * 0.42 + B[2] * B[0][3] * 0.5 + 0.035 * (sm(0, 0.2, eb) - 1)) + (f2(u, v) - 0.5) * 0.24 + (f3(u, v) - 0.5) * 0.13 + (f4(u, v) - 0.5) * 0.06 + (f5(u, v) - 0.5) * 0.02;
-        T[k] = 0.5 + (A[0][5] - 0.5) * 0.12 + br * (B[0][5] - 0.5) * 0.08 + (f1(u + 9, v) - 0.5) * 0.2 + (f4(v, u) - 0.5) * 0.1 + (f5(v, u) - 0.5) * 0.14; }
+        H[k] = A[0][4] * 0.34 + A[1] * A[0][2] * 0.5 + A[2] * A[0][3] * 0.62 + sm(0.42, 0.66, f2(v, u)) * (0.12 * (sm(0, 0.2, ea) - 1) - 0.12 * (1 - sm(0, 0.05, ea))) * 0.7 + joint(u + (wu - u) * 0.35, v + (wv - v) * 0.35)
+          + br * (B[0][4] * 0.13 + B[1] * B[0][2] * 0.42 + B[2] * B[0][3] * 0.5 + 0.035 * (sm(0, 0.2, eb) - 1)) + (f2(u, v) - 0.5) * 0.24;
+        T[k] = 0.5 + (A[0][5] - 0.5) * 0.12 + br * (B[0][5] - 0.5) * 0.08 + (f1(u + 9, v) - 0.5) * 0.2 + (f4(v, u) - 0.5) * 0.12 + (f5(v, u) - 0.5) * 0.2; }
+      // (the weather has rounded every step over 0.2-0.3 m: cut sharp they drew a net of black lines on the face; the grain of the rock stays on top)
+      const Q = new Float32Array(S); for (let pass = 0; pass < 4; pass++) for (let a = 0; a < S; a++) { const at = pass & 1 ? (b) => wr(b) * S + a : (b) => a * S + wr(b); let q = 0; for (let b = -4; b <= 4; b++) q += H[at(b)]; for (let b = 0; b < S; b++) { Q[b] = q / 9; q += H[at(b + 5)] - H[at(b - 4)]; } for (let b = 0; b < S; b++) H[at(b)] = Q[b]; }
+      for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) H[v * S + u] += (f3(u, v) - 0.5) * 0.17 + (f4(u, v) - 0.5) * 0.1 + (f5(u, v) - 0.5) * 0.045;
     } else if (kind === 1 || kind === 3) {
       const wl = kind === 3, z = wl ? 0.22 : 1, jo = wl ? 1 : 0.24, en = wl ? 0.1 : 0.3;   // (wl: masonry; jo: the share of the joints that stand open)
       const beds = []; let y = 0; while (y < M - en) { let t = wl ? 0.13 + r() * 0.2 : r() < 0.4 ? 0.22 + r() * 0.3 : 0.5 + r() * 1.0; if (y + t > M - en - 0.05) t = M - y; const J = []; let x = r() * 2; const x0 = x; while (x < x0 + M - (wl ? 0.15 : 0.5)) { J.push([x, (r() - 0.5) * (wl ? 0.05 : 0.2), (r() - 0.5) * z, r(), (r() - 0.5) * 0.35, r()]); x += wl ? Math.max(0.16, t * (1 + r() * 1.7)) : Math.max(0.35, t * (0.9 + r() * 3.2)); } beds.push({ y, t, J, o: (r() - 0.5) * (wl ? 0.03 : 0.5), c: r(), w: 0.02 + r() * 0.05, s: r() }); y += t; }
@@ -105,7 +108,7 @@
     '  if ( warm < 0.99 ) { a = texture2D( k3Gr, p / 14.0 ); b = texture2D( k3Gr, vec2( p.x + p.y * 0.2, p.y ) / 67.0 + 0.31 ); }',
     '  if ( warm > 0.01 ) { c = texture2D( k3Sa, ( p + w ) / 16.0 ); d = texture2D( k3Sa, ( p + w * 2.0 ) / 83.0 + 0.23 ); }',
     '  a = mix( a, c, warm ); b = mix( b, d, warm ); float far = smoothstep( 30.0, 160.0, dist );',
-    '  k3Sl = ( a.rg * 4.05 - 2.025 ) * mix( 0.8, 0.5, far ) + ( b.rg * 4.05 - 2.025 ) * mix( 0.5, 0.95, far ); k3Ao = mix( mix( 0.3, 0.36, warm ), 1.1, a.a ) * mix( 0.6, 1.1, b.a );',
+    '  k3Sl = ( a.rg * 4.05 - 2.025 ) * mix( 0.8, 0.5, far ) + ( b.rg * 4.05 - 2.025 ) * mix( 0.5, 0.95, far ); k3Ao = mix( mix( 0.42, 0.36, warm ), 1.1, a.a ) * mix( 0.6, 1.1, b.a );',
     // stains: iron (rusty) in patches and under the beds, black water marks down the granite, pale lichen
     '  float st = smoothstep( 0.5, 0.72, b.b + 0.25 * ( a.b - 0.5 ) ), bk = smoothstep( 0.46, 0.3, texture2D( k3Gr, vec2( p.x / 9.0, p.y / 90.0 ) ).b + 0.2 * ( a.b - 0.5 ) );',
     '  k3Tint = mix( vec3( 1.0 ), mix( vec3( 1.1, 0.98, 0.84 ), vec3( 1.06, 0.95, 0.82 ), warm ), st ) * mix( vec3( 1.0 ), vec3( 0.62, 0.63, 0.65 ), bk * mix( 0.8, 0.45, warm ) );',
