@@ -19,7 +19,7 @@ try {
       const A = World.api, W = Render.world, tr = window.__game.race.track, dn = new THREE.Vector3(0, -1, 0), rc = new THREE.Raycaster(), M = [];
       W.root.updateMatrixWorld(true); W.root.traverse(o => { if (o.name === 'river') M.push(o); });
       const at = (x, z) => { rc.set(new THREE.Vector3(x, 5000, z), dn); const q = rc.intersectObjects(M, false); return q.length ? q[0].point.y : null; };
-      const o = { meshes: M.length, n: 0, dry: 0, air: 0, road: 0, buildings: W.stats && W.stats.buildings };
+      const o = { meshes: M.length, n: 0, dry: 0, air: 0, road: 0, buildings: W.stats && W.stats.buildings, own: W.stats && W.stats.ownBuildings };
       for (const R of A.VR.rivers) for (let k = 1; k < R.pts.length - 1; k++) {
         const [x, z] = R.pts[k], y = at(x, z), n = A.vrNear(x, z); if (y === null) continue; o.n++;
         const tx = R.pts[k + 1][0] - R.pts[k - 1][0], tz = R.pts[k + 1][1] - R.pts[k - 1][1], l = Math.hypot(tx, tz) || 1, e = R.w / 2 + 3.8;
@@ -31,7 +31,7 @@ try {
     });
     T.check(`${id}: water in the river's bed`, r.meshes > 0 && r.n > 0, `${r.meshes} meshes, ${r.n} cross-sections`);
     T.check(`${id}: wet in the middle, its edges not in the air, not on the road`, r.dry <= r.n * 0.02 && r.air <= r.n * 0.02 && r.road === 0, `dry ${r.dry}, in the air ${r.air}, on the road ${r.road} of ${r.n}`);
-    if (id === 'isuna') T.check('isuna: its houses drawn by the track itself (S.ownBld)', r.buildings === 0, `${r.buildings} of the shared ones`);
+    if (id === 'isuna') T.check('isuna: its houses drawn by the track itself (S.ownHouse)', r.own > 0 && r.own === r.buildings, `${r.own} of ${r.buildings}`);
   }
   await startTrack(page, 'krasnahorka');
   const h = await page.evaluate(() => World.api.vrGround(-1430, 1357.4) + World.api.T.def.dem.base);   // (metres over the sea: the start's own height, dem.base, moves with a new import)
