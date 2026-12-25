@@ -47,7 +47,7 @@ try {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); }, id); await settle();
     const s0 = await st();
     T.check(`${id}: the stock car's lamps are out`, s0.id === id && !s0.deli && !s0.part && none(s0.lit), JSON.stringify(s0));
-    await page.evaluate(() => __garage.fit('zarometi', [1, 0])); await settle();
+    await page.evaluate(() => __garage.fit('zarometi', [0, 2])); await settle();
     const s1 = await st();
     T.check(`${id}: the LED lamps are on the car, kept for the race, lit`, s1.deli === 5 && !!s1.part && s1.race === 5 && both(s1.lit) && s1.col[0] !== s0.col[0], JSON.stringify(s1));
     if (id === 'lisica') { await page.evaluate(() => { Garage3D.lamp(0, true); Garage3D.lamp(1, true); }); const t = await st(); T.check('lisica: both lamps lit by a tap', both(t.tap) && both(t.lit), JSON.stringify(t)); }
@@ -72,7 +72,7 @@ try {
       const tap = (on) => page.evaluate((on) => { for (const i of [0, 1]) Garage3D.lamp(i, on); }, on);
       await tap(true); const t1 = await st(); await tap(false); const t2 = await st();
       T.check('lisica: a tap still lights them and puts them out', both(t1.tap) && both(t1.lit) && none(t2.tap) && none(t2.lit), JSON.stringify([t1, t2]));
-      await page.evaluate(() => __garage.fit('zarometi', [1, 0])); await settle();
+      await page.evaluate(() => __garage.fit('zarometi', [0, 2])); await settle();
       const s5 = await st();
       T.check('lisica: lamps put out by a tap stay out, as before', !!s5.deli && none(s5.lit), JSON.stringify(s5));
     }

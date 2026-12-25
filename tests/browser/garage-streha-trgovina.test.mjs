@@ -23,9 +23,9 @@ try {
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { __garage.hold = true; });
   const ELS = ['streha', 'stresna_zajemalka'];
-  const shop = await page.evaluate((ELS) => ELS.map(el => { const E = GarageShop.EL[el], D = DELI_DATA.elementi.find(q => q.id === el); return !!E && !!D && E.n[0] === D.element && E.n[1] === D.element_en && E.c.length === 4 && E.c.every((c, t) => c[1].length === 4 && c[1].every((o, j) => o[1] === D.kategorije[t].moznosti[j].cena_eur && o[1] > 0)); }), ELS)
+  const shop = await page.evaluate((ELS) => ELS.map(el => { const E = GarageShop.EL[el], D = DELI_DATA.elementi.find(q => q.id === el); return !!E && !!D && E.n[0] === D.element && E.n[1] === D.element_en && E.c.length === 1 && E.c[0][1].length === 4 && E.c[0][1][0][1] === 0 && D.kategorije.flatMap(k => k.moznosti).length === 3 && D.kategorije.flatMap(k => k.moznosti).every((o, j) => E.c[0][1][j + 1][1] === o.cena_eur && o.cena_eur > E.c[0][1][j][1]); }), ELS)
     .catch(e => [String(e)]);
-  T.check('the shop sells streha and stresna_zajemalka: the names and the sixteen prices of js/data/deli.js', shop.length === 2 && shop.every(q => q === true), JSON.stringify(shop));
+  T.check('the shop sells streha and stresna_zajemalka: the names, the car\'s own free and three to buy, each dearer than the one before, by js/data/deli.js', shop.length === 2 && shop.every(q => q === true), JSON.stringify(shop));
   const shot = async (n) => { if (SHOT) await page.screenshot({ path: SHOT + '/' + n + '.png' }); };
   const settle = async (s) => { let t = 0; while (t < s) { t += 0.5; if (!await page.evaluate(() => { __garage.advance(0.5); return Garage3D.busy || Garage3D.swapping; })) break; } await page.evaluate(() => __garage.advance(1)); return t; };
   // (the car: the user's own, money enough; where on the picture its roof answers for each of the two)

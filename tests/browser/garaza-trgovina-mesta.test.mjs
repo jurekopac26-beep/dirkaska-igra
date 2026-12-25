@@ -30,17 +30,17 @@ try {
       for (const e in mt) if (mt[e] && DELI.has(e) && !EL[e])   // (a mount DELI draws no part on is no part: the old bodies' `lupina`, js/deli/stara.js, their outline for the ghost)
         miss.push(M.id + ':' + e);
       for (const e of NEW) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e]) extra.push(M.id + ':' + e); } }
-    const bad = NEW.filter(e => { const E = EL[e]; return !E || !E.n || E.c.length !== 4 || E.c.some(q => q[1].length !== 4 || q[1].some(o => !(o[1] > 0) || !o[0])); });
+    const bad = NEW.filter(e => { const E = EL[e]; return !E || !E.n || E.c.length !== 1 || E.c[0][1].length !== 4 || E.c[0][1].some((o, j) => (j ? !(o[1] > E.c[0][1][j - 1][1]) : o[1] !== 0) || !o[0]); });
     return { cars: cars.length, n: Object.keys(EL).length, miss, noWay, extra, bad, rel: Object.keys(__garage.REL).sort().join() === NEW.slice().sort().join() }; }, NEW);
   T.check(`each place in a car's mounts is an element of the shop (${A.cars} cars with places, ${A.n} elements)`, A.cars >= 50 && !A.miss.length, A.miss.slice(0, 20).join(' '));
-  T.check('the eight new elements: four classes of four parts each, each with a name and a price', !A.bad.length, A.bad.join(' '));
+  T.check('the eight new elements: one row of four parts, each with a name: the car\'s own free, the others dearer and dearer', !A.bad.length, A.bad.join(' '));
   T.check('each of the eight: its link in one menu the car shows, on every car with the place', A.rel && !A.noWay.length, A.noWay.slice(0, 20).join(' '));
   T.check('a car without the place: no link to it in any menu (hidden as the other parts the car has no place for)', !A.extra.length, A.extra.slice(0, 20).join(' '));
 
   // 2. the wheel nuts bought out of their menu on the player's own car
   const C = await page.evaluate(() => { const S = __garage.S, id = S.car; __garage.closeMenu(); __garage.openMenu({ el: 'platisca', key: null, car: true });
     const b = document.querySelector('#g-menu button[data-mact="el:matice"]'); if (!b) return { link: false }; b.click(); const m = __garage.menu && __garage.menu.el, m0 = S.money; __garage.buyMenu(); __garage.advance(30);
-    const c = S.cars[id]; __garage.closeMenu(); return { link: true, id, m, paid: m0 - S.money, price: __garage.price('matice', 0, 0), part: c.parts && c.parts.matice }; });
+    const c = S.cars[id]; __garage.closeMenu(); return { link: true, id, m, paid: m0 - S.money, price: __garage.price('matice', ...(__garage.S.cars[id].parts.matice || [0, 0])), part: c.parts && c.parts.matice }; });
   T.check('the wheel nuts by the rims\' menu\'s link: bought, paid for and on the car', C.link && C.m === 'matice' && C.paid === C.price && C.price > 0 && !!C.part, JSON.stringify(C));
 
   // 3. the KOLIBRI (all the places): each link opens the element's menu, whole on the phone
@@ -55,8 +55,8 @@ try {
       return { e, link: true, el: m && m.el, tiles: tl.length, pics: tl.filter(t => t.querySelector('.pi svg, .pi img')).length, tabs: document.querySelectorAll('#g-menu .g-mt button').length,
         in: tl.every(t => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.width > 120; }) && q.left === 0 && Math.round(q.right) === innerWidth && document.documentElement.scrollWidth <= innerWidth }; }, e));
   }
-  const car = await page.evaluate(() => { __garage.closeMenu(); return __garage.S.car; }), okB = b => b.link && b.el === b.e && b.tabs === 4 && b.tiles === 4 && b.pics === 4 && b.in;
-  T.check('the KOLIBRI: each of the eight opens by its link: its own menu, four classes, four parts with a picture, inside the phone\'s window',
+  const car = await page.evaluate(() => { __garage.closeMenu(); return __garage.S.car; }), okB = b => b.link && b.el === b.e && b.tabs === 0 && b.tiles === 4 && b.pics === 4 && b.in;
+  T.check('the KOLIBRI: each of the eight opens by its link: its own menu, no classes, four parts with a picture, inside the phone\'s window',
     car === 'kolibri' && B.length === NEW.length && NEW.every(e => B.some(b => b.e === e)) && B.every(okB), car + ' ' + JSON.stringify(B.filter(b => !okB(b))));
 
   // 4. what no tap finds on a car (no mirrors or bumper as sold, no glass in the doors, no filter in the bay, the grille one with the
@@ -69,9 +69,9 @@ try {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); __garage.advance(3); __garage.closeMenu(); }, id);
     for (const e of LINK[id].split(' ')) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
       const b = page.locator(`#g-menu button[data-mact="el:${e}"]`), n = await b.count();
-      const inside = n === 1 && await b.evaluate(q => [...q.parentNode.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0; }));
+      const box = n === 1 ? await b.evaluate(q => [...q.parentNode.children].map(x => { const r = x.getBoundingClientRect(); return [r.left, r.right, r.top].map(Math.round); })) : [], inside = n === 1 && box.every(r => r[0] >= 0 && r[1] <= 412 && r[2] >= 0);
       if (n === 1) await b.click();
-      D.push(await page.evaluate(([id, e, n, inside]) => ({ id, e, n, inside, car: __garage.S.car, el: __garage.menu && __garage.menu.el }), [id, e, n, inside])); } }
+      D.push(await page.evaluate(([id, e, n, inside, box]) => ({ id, e, n, inside, box: inside ? 0 : box, car: __garage.S.car, el: __garage.menu && __garage.menu.el }), [id, e, n, inside, box])); } }
   const okD = (q) => q.n === 1 && q.inside && q.car === q.id && q.el === q.e;
   T.check(`what no tap finds on a car: by a link out of the tyres' menu (${Object.keys(LINK).length} cars, ${D.length} parts)`, D.length === 59 && D.every(okD), JSON.stringify(D.filter(q => !okD(q))));
 
@@ -87,11 +87,11 @@ try {
       for (let y = 90; y < 830; y += 8) for (let x = 3; x < 412; x += 8) { const h = G.pick(x, y); if (!h || h.kind === 'mq' || h.kind === 'col') continue;
         const e = h.kind === 'drw' || h.key === 'car:el' ? h.el : h.lamp != null ? 'zarometi' : { 'car:wheel': 'gume', 'car:win': 'zatemnitev', 'car:door': 'vrata', 'car:trunk': 'prtljaznik', 'car:hood': 'hauba' }[h.key] || (h.name && g.REGAL[h.name] ? g.REGAL[h.name][0] : null); if (e) P[e] = 1; } }
     const way = (e, d = 0) => !!P[e] || d < 2 && Object.keys(EL).some(h => g.relOf(h, id).includes(e) && g.shows(h, id) && way(h, d + 1));
-    const change = async (e, own) => { o.n++; c.parts = own ? { [e]: [0, 0] } : {}; g.closeMenu();
+    const change = async (e, own) => { o.n++; c.parts = own ? { [e]: [0, 1] } : {}; g.closeMenu();
       if (!g.shows(e, id) || !way(e)) { o.bad.push(e + ': no way'); return; }
       const open = () => { g.closeMenu(); g.openMenu({ el: e, key: null, car: true }); return !!g.menu && g.menu.el === e; };
-      if (!open()) { o.bad.push(e + ': no menu'); return; } if (!g.D4[e]) click('[data-tab="0"]');
-      click(g.D4[e] ? '[data-d4="2"]' : '[data-tile="0,2"]'); click('.buy'); await settle(); const v = c.parts[e]; if (!v || own && !v[0] && !v[1]) { o.bad.push(e + ': not changed'); return; }
+      if (!open()) { o.bad.push(e + ': no menu'); return; }
+      click(g.D4[e] ? '[data-d4="2"]' : '[data-tile="0,2"]'); click('.buy'); await settle(); const v = c.parts[e]; if (!v || own && v[1] === 1) { o.bad.push(e + ': not changed'); return; }
       if (!open()) { o.bad.push(e + ': no menu after'); return; } if (g.D4[e]) { click('[data-d4="0"]'); click('.buy'); } else click('[data-mact="stock"]'); await settle();
       if (c.parts[e]) o.bad.push(e + ': not back to stock'); };
     for (const e of VSI.split(' ')) await change(e, false);

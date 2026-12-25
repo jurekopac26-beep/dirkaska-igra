@@ -21,7 +21,7 @@ try {
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   const g1 = await page.evaluate(() => {
     const G = window.__garage; G.hold = true;
-    G.paintNow(2); G.S.cars.levs.num = 42; G.fit('vzmeti', [3, 3]);   // (the number saved with the part)
+    G.paintNow(2); G.S.cars.levs.num = 42; G.fit('vzmeti', [0, 3]);   // (the number saved with the part)
     const k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), r = k && k.garage && k.garage.cars && k.garage.cars.levs;
     return { mode: G.S.mode, on: k && k.on, color: r && r.color, deli: r && r.deli, num: r && r.num };
   });
@@ -86,7 +86,7 @@ try {
     await put(career(['kaze', id], { kaze: { deli: {}, color: 3, stripe: true, cond: {}, have: {} }, [id]: old() }));
     const a = await garage('?car=' + h + '&color=d81f2a'), k1 = await kept(), c1 = JSON.parse(k1).garage.cars, b = await garage('?car=' + h + '&color=d81f2a'), k2 = await kept();
     T.check(id + ' in an old career, the garage opened: its paint, parts, stripes, number, wear and damage on its heir (' + h + '), shown and saved; the second opening changes nothing',
-      a.cars[h].own && isOld(a.cars[h]) && same(a.cars[h].parts.vzmeti, [3, 3]) && isOld(c1[h]) && c1[h].deli.vzmeti === 16 && !(id in c1) && c1.kaze.color === 3 && k1 === k2 && same(a.cars, b.cars), JSON.stringify({ shown: a.cars[h], saved: c1[h] }));
+      a.cars[h].own && isOld(a.cars[h]) && same(a.cars[h].parts.vzmeti, [0, 3]) && isOld(c1[h]) && c1[h].deli.vzmeti === 16 && !(id in c1) && c1.kaze.color === 3 && k1 === k2 && same(a.cars, b.cars), JSON.stringify({ shown: a.cars[h], saved: c1[h] }));
   }
   // both cars with data of their own: the heir's stay, the parts bought are both's; an old one not an object: passed over; one rented
   const own = { deli: { vzmeti: 4 }, color: 5, stripe: true, num: 9, cond: { clean: 0.9, body: 0.9, engine: 0.9 }, have: { vzmeti: [4], krilo: [2] } };
@@ -114,7 +114,7 @@ try {
   const b7 = await garage('?car=ris'), k7 = await kept(), b8 = await garage('?car=ris'), k8 = await kept();
   const isRaced = (k) => !!k && k.color === 5 && k.num === 42 && k.cond.engine === 0.98 && !k.wreck && same(k.have.vzmeti, [15, 16]);
   T.check('the heir only raced, never in the garage, and broken keys in the save: the game and the garage load, the old car\'s parts and number on it, its own paint and wear; the second opening changes nothing',
-    g7 && isRaced(g7.ris) && g7.ris.deli.vzmeti === 16 && !('vortex' in g7) && isRaced(b7.cars.ris) && same(b7.cars.ris.parts.vzmeti, [3, 3]) && same(b7.cars, b8.cars) && k7 === k8, JSON.stringify({ g: g7 && g7.ris, k: b7.cars.ris }));
+    g7 && isRaced(g7.ris) && g7.ris.deli.vzmeti === 16 && !('vortex' in g7) && isRaced(b7.cars.ris) && same(b7.cars.ris.parts.vzmeti, [0, 3]) && same(b7.cars, b8.cars) && k7 === k8, JSON.stringify({ g: g7 && g7.ris, k: b7.cars.ris }));
   // no retired car: the career as it was, to the letter
   const plain = career(['kaze', 'ris'], { ris: own, kaze: old() }, { rent: { id: 'merjasec' } });
   T.check('a career with no retired car: passed through unchanged', await page.evaluate((c) => { const s = JSON.stringify(c); Core.heirGarage(c); return JSON.stringify(c) === s; }, plain));
@@ -123,7 +123,7 @@ try {
   await put(plain, ap(true, false)); const p1 = await garage('?car=merjasec'), p2 = await garage('?car=merjasec');
   await put(plain, ap(true, true)); const p3 = await garage('?car=merjasec');
   T.check('the garage\'s own profile: the old car\'s heir owned, with its paint, number, parts and wear, the same when opened again; both owned: the heir\'s stay, the parts bought of both',
-    p1.mode === 'full' && p1.car === 'merjasec' && p1.cars.merjasec.own && p1.cars.merjasec.color === 7 && p1.cars.merjasec.num === 42 && same(p1.cars.merjasec.parts.vzmeti, [3, 3]) && same(p1.cars, p2.cars) && isBoth(p3.cars.merjasec) && p3.cars.merjasec.own, JSON.stringify({ a: p1.cars.merjasec, b: p3.cars.merjasec }));
+    p1.mode === 'full' && p1.car === 'merjasec' && p1.cars.merjasec.own && p1.cars.merjasec.color === 7 && p1.cars.merjasec.num === 42 && same(p1.cars.merjasec.parts.vzmeti, [0, 3]) && same(p1.cars, p2.cars) && isBoth(p3.cars.merjasec) && p3.cars.merjasec.own, JSON.stringify({ a: p1.cars.merjasec, b: p3.cars.merjasec }));
   }
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

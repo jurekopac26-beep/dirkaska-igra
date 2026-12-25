@@ -14,7 +14,7 @@ const browser = await launch();
 try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&avto=kolibri&t=4', {}, { width: 640, height: 360 });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
-  const deli = { barva: 14, zatemnitev: 3, crte: 8, zamasek: 16, nalepke: 9, soncni_pas: 13, celjusti: 13, gume: 13, luc_pod_avtom: 11, vzmeti: 16, dim_gum: 6, turbo: 16 };
+  const deli = { barva: 14, zatemnitev: 2, crte: 7, zamasek: 16, nalepke: 7, soncni_pas: 16, celjusti: 16, gume: 16, luc_pod_avtom: 11, vzmeti: 16, dim_gum: 6, turbo: 16 };
   const A = await page.evaluate((deli) => {
     const g = window.__game, P = g.race.player; Core.applyDeli(P, deli); Render.attachRace(g.race);
     let glow = null; Render.scene.traverse(m => { if (m.name === 'deli:luc_pod_avtom') glow = m; });
@@ -22,7 +22,7 @@ try {
     const c0 = glow ? Array.from(glow.geometry.attributes.color.array.slice(0, 30)) : null;
     return { deli: P.deli, low: P.dLower, tint: P.dTint, ty: P.dTy, glow: !!glow, c0, bodyY: bodyG ? bodyG.position.y : null, aDl: !!(body && body.geometry.attributes.aDl), kw: P.m.kw, kw0: P.m === Core.MODELS.find(m => m.id === 'kolibri') };
   }, deli);
-  T.check('the parts on the player\'s car: the effects (the springs 5 cm lower, the tint, the tyres\' grip by surface, the turbo\'s power)', A.low === 0.05 && A.tint > 0 && A.ty && A.ty.dry > 1 && A.ty.wet < 1 && !A.kw0, JSON.stringify({ low: A.low, tint: A.tint, ty: A.ty, deli: A.deli }));
+  T.check('the parts on the player\'s car: the effects (the springs 5 cm lower, the tint, the tyres\' grip by surface, the turbo\'s power)', A.low === 0.05 && A.tint > 0 && A.ty && A.ty.dry > 1 && A.ty.wet > 1 && A.ty.wet < A.ty.dry && !A.kw0, JSON.stringify({ low: A.low, tint: A.tint, ty: A.ty, deli: A.deli }));
   T.check('drawn: the underglow\'s mesh under the car, the sheen\'s attribute on the body', A.glow && A.aDl, JSON.stringify({ glow: A.glow, aDl: A.aDl }));
   const nan = await simulate(page, 4);
   const B = await page.evaluate(() => {

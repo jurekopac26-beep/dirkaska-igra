@@ -49,7 +49,7 @@ try {
   const fr = await (await page.waitForSelector('#garaza', { state: 'attached' })).contentFrame();
   await fr.waitForFunction(() => window.__garage && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: 180000 });
   const g = await fr.evaluate(() => { const G = window.__garage; G.hold = true; document.querySelector('#g-modes [data-mode="vet"]').click();
-    if (G.S.car !== 'ris') { G.pickCar('ris'); G.advance(6); } G.paintNow(2); G.S.cars.ris.num = 42; G.fit('vzmeti', [3, 3]); G.advance(8);
+    if (G.S.car !== 'ris') { G.pickCar('ris'); G.advance(6); } G.paintNow(2); G.S.cars.ris.num = 42; G.fit('vzmeti', [0, 3]); G.advance(8);
     const r = { mode: G.S.mode, car: G.S.car, color: G.S.cars.ris.color, own: G.S.cars.ris.own }; for (let i = 0; i < 4 && window.__garageEmbed.shown; i++) window.__garageEmbed.back(); return r; });
   await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 });
   await page.waitForFunction(() => window.MenuCar && MenuCar.info().drawn && MenuCar.info().car === 'ris', null, { timeout: 60000 }).catch(() => null);
@@ -93,7 +93,7 @@ try {
     const f = await (await page.waitForSelector('#garaza', { state: 'attached' })).contentFrame();
     await f.waitForFunction(() => window.__garage && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: 180000 });
     const r = await f.evaluate(([mode, id, barva]) => { const G = window.__garage; G.hold = true; if (G.S.mode !== mode) document.querySelector('#g-modes [data-mode="' + mode + '"]').click();
-      if (G.S.car !== id) { G.pickCar(id); G.advance(6); } if (barva != null) { G.paintNow(barva); G.S.cars[id].num = 42; G.fit('vzmeti', [3, 3]); G.advance(8); }
+      if (G.S.car !== id) { G.pickCar(id); G.advance(6); } if (barva != null) { G.paintNow(barva); G.S.cars[id].num = 42; G.fit('vzmeti', [0, 3]); G.advance(8); }
       const go = document.getElementById('g-go'), r = { mode: G.S.mode, car: G.S.car, own: G.S.cars[id].own, act: go.dataset.act }; if (r.act === 'go') go.click();
       for (let i = 0; i < 4 && window.__garageEmbed.shown; i++) window.__garageEmbed.back(); return r; }, [mode, id, barva]);
     await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 });

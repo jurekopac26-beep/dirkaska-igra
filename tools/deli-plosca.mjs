@@ -1,8 +1,10 @@
 // The garage's parts (docs/deli.md): the plate the user confirms, from the real game (Render.carShot with car.deli). Per element: the stock
-// part and three wider views (the race camera behind the car, the whole car), then its 16 options (4 pages x 4) with their names, prices
+// part and three wider views (the race camera behind the car, the whole car), then its options to buy (25. 12. 2026: three, with the
+// car's own four; the paint and the numbers 16: 4 pages x 4) with their names, prices
 // and what they give (js/data/deli.js). Into test-results/deli/<car>-<elements>.jpg, 1600 px wide (one picture per sklop's step).
 //   node tools/deli-plosca.mjs krilo,platisca,zarometi [--car kolibri] [--ns 1,6,11,16] [--title "…"] [--color 0x2f6fd6] [--compact] [--ask "…|…"]
 // --compact: every element in two rows of nine small pictures (a whole sklop on one plate), --ask: questions for the user at its end
+// --stirje: one plate per element, all four options side by side, a row for each of the cars (--car kolibri,panter,titan [--out docs/slike/…]: .webp there)
 // The cameras (VIEWS, car frame in metres: x forward, y up, z right) are KOLIBRI's; on another car they are scaled by its length, height
 // and width. A new element gets its close-up in VIEWS (two cameras: the tile in two halves, e.g. the tow hooks front and rear, the tail lamps off and lit (brake); else the whole car from the front or the rear three quarters, by REAR) and which
 // options the top row shows in TOP. --ns 1,6,11,16: only those options (a row of 4 each: a smaller plate, e.g. a category of cars).
@@ -14,7 +16,8 @@ import { serve, launch, openGame } from '../tests/browser/lib.mjs';
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const compact = args.includes('--compact') ? (args.splice(args.indexOf('--compact'), 1), true) : false, ask = (flag('--ask') || '').split('|').filter(Boolean);
-const car = flag('--car') || 'kolibri', title = flag('--title'), color = parseInt(flag('--color') || '0x2f6fd6'), NS = (flag('--ns') || '').split(',').filter(Boolean).map(Number);
+const four = args.includes('--stirje') ? (args.splice(args.indexOf('--stirje'), 1), true) : false, outDir = flag('--out');
+let car = flag('--car') || 'kolibri'; const cars = car.split(','); car = cars[0]; const title = flag('--title'), color = parseInt(flag('--color') || '0x2f6fd6'), NS = (flag('--ns') || '').split(',').filter(Boolean).map(Number);
 const els = (args[0] || '').split(',').filter(Boolean);
 if (!els.length || NS.some(n => !(n >= 1 && n <= 16))) { console.log('usage: node tools/deli-plosca.mjs <element[,element …]> [--car kolibri] [--ns 1,6,11,16] [--title "…"] [--color 0xRRGGBB]'); process.exit(2); }
 
@@ -68,8 +71,8 @@ const srv = await serve(ROOT), browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, carDet: 'high' }, { width: 960, height: 540 }, { seed: 11 });
   await page.evaluate(async () => { window.__game.onAction('to-car'); await new Promise(r => setTimeout(r, 400)); });   // (the showroom exists)
-  const M = await page.evaluate((id) => { const m = Core.MODELS.find(m => m.id === id); return m && { len: m.len, wid: m.wid, ht: Render.kitInfo(id) ? Render.kitInfo(id).bbox.max[1] : 1.4, mounts: Object.keys((m.def && m.def.mounts) || {}), wing: m.def && m.def.mounts && (a => a && a.rods && /^fender/.test(a.part || '') ? [a.x, a.z] : null)(m.def.mounts.antena), lamp: m.def && m.def.mounts && m.def.mounts.zarometi ? [m.def.mounts.zarometi.x, m.def.mounts.zarometi.yc] : null }; }, car);
-  if (!M) throw new Error('no such vehicle: ' + car);
+  const model = (id) => page.evaluate((id) => { const m = Core.MODELS.find(m => m.id === id); return m && { len: m.len, wid: m.wid, ht: Render.kitInfo(id) ? Render.kitInfo(id).bbox.max[1] : 1.4, mounts: Object.keys((m.def && m.def.mounts) || {}), wing: m.def && m.def.mounts && (a => a && a.rods && /^fender/.test(a.part || '') ? [a.x, a.z] : null)(m.def.mounts.antena), lamp: m.def && m.def.mounts && m.def.mounts.zarometi ? [m.def.mounts.zarometi.x, m.def.mounts.zarometi.yc] : null }; }, id);
+  let M = await model(car); if (!M) throw new Error('no such vehicle: ' + car);
   const K = { len: 3.7, wid: 1.65, ht: 1.36 }, sc = (v) => [v[0] * M.len / K.len, v[1] * M.ht / K.ht, v[2] * M.wid / K.wid];   // (KOLIBRI's size: its cameras on another car)
   const cam = (el) => { const v = VIEWS[GHOST[el] || el] || VIEWS[REAR.includes(el) ? 'car34r' : 'car34f'], f = (v) => { const p = sc(v.p), t = sc(v.t);
       if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.22, z], fov: 19 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
@@ -83,23 +86,39 @@ try {
     return o.toDataURL('image/jpeg', 0.9);
   }, { car, color, cs: cam(view), deli, ghost: GHOST[view] ? [view, deli ? deli[view] || 0 : 0] : null });
   const DATA = await page.evaluate(() => DELI.DATA.elementi), sections = [];
+  if (four) {   // (--stirje: the car's own and the three to buy, a row a car)
+    for (const el of els) { const E = DATA.find(e => e.id === el), rows = []; if (!E || !E.stari) throw new Error('no four options: ' + el);
+      for (const id of cars) { car = id; M = await model(id); if (!M) throw new Error('no such vehicle: ' + id); if (!M.mounts.includes(el)) console.log(id + ' has no mount for ' + el);
+        const t = []; for (const m of E.kategorije[0].moznosti) t.push({ src: await shot(el, m.n ? { [el]: m.n } : null), name: m.ime, price: m.n ? m.cena_eur.toLocaleString('de-DE') + ' €' : 'serijski', stat: m.kaj_nudi }); rows.push({ id, t }); }
+      const src = await page.evaluate(async ({ rows, head }) => { const TW = 400, TH = 236, HD = 44, c = document.createElement('canvas'); c.width = 4 * TW; c.height = HD + rows.length * (TH + 4); const x = c.getContext('2d');
+        x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#ffd34d'; x.font = 'bold 26px sans-serif'; x.fillText(head, 12, 31);
+        const img = (src) => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = src; });
+        for (let r = 0; r < rows.length; r++) for (let k = 0; k < 4; k++) { const t = rows[r].t[k], cx = k * TW, cy = HD + r * (TH + 4); x.drawImage(await img(t.src), cx + 2, cy, TW - 4, TH);
+          x.fillStyle = 'rgba(8,12,18,0.72)'; x.fillRect(cx + 2, cy, TW - 4, r ? 24 : 46); x.fillStyle = '#fff'; x.font = 'bold 16px sans-serif'; x.fillText(r ? rows[r].id.toUpperCase() : (k + 1) + ' · ' + t.name, cx + 10, cy + 18);
+          if (!r) { x.fillStyle = '#ffd34d'; x.textAlign = 'right'; x.fillText(t.price, cx + TW - 10, cy + 18); x.textAlign = 'left'; x.fillStyle = '#e8f1fa'; x.font = '14px sans-serif'; x.fillText(rows[r].id.toUpperCase() + (t.stat ? ' · ' + t.stat : ''), cx + 10, cy + 38); } }
+        return c.toDataURL('image/webp', 0.8); }, { rows, head: title || E.element });
+      const f = path.join(ROOT, outDir || 'test-results/deli', 'stirje-' + el + '.webp'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(src.split(',')[1], 'base64')); console.log('wrote ' + path.relative(ROOT, f)); }
+    if (errors.length) { console.log('page errors: ' + errors.slice(0, 10).join(' | ')); process.exitCode = 1; }
+    els.length = 0;
+  }
   for (const el of els) {
     const E = DATA.find(e => e.id === el); if (!E) throw new Error('no such element: ' + el);
     if (!M.mounts.includes(el)) { console.log(car + ' has no mount for ' + el + ' (mounts: ' + M.mounts.join(', ') + ')'); continue; }
-    const all = E.kategorije.flatMap(k => k.moznosti), T = TOP[el] || (GHOST[el] ? { view: el, ns: [4, 9, 16] } : { view: REAR.includes(el) ? 'car34r' : 'car34f', ns: [4, 9, 16] }), wide = T.view === 'chase' ? 'kamera za avtom' : GHOST[T.view] ? 'skozi karoserijo' : T.view === 'platisca' ? 'kolo' : 'cel avto';
+    const all = E.kategorije.flatMap(k => k.moznosti).map((m, i) => 'n' in m ? m : { ...m, n: i + 1 }), of = (n) => all.find(m => m.n === (E.stari ? E.stari[n - 1] : n)), T = TOP[el] || (GHOST[el] ? { view: el, ns: [4, 9, 16] } : { view: REAR.includes(el) ? 'car34r' : 'car34f', ns: [4, 9, 16] }), wide = T.view === 'chase' ? 'kamera za avtom' : GHOST[T.view] ? 'skozi karoserijo' : T.view === 'platisca' ? 'kolo' : 'cel avto';
     const top = [{ src: await shot(el, null), name: 'SERIJSKO' + (car === 'kolibri' && E.serijsko && E.serijsko.ime ? ' · ' + E.serijsko.ime : '') }];   // (the list's stock name is KOLIBRI's)
-    if (!compact) for (const n of T.ns) top.push({ src: await shot(T.view, { [el]: n }), name: n + '. ' + all[n - 1].ime + ' · ' + wide });
+    if (!compact) for (const n of T.ns.map(n => of(n).n)) top.push({ src: await shot(T.view, { [el]: n }), name: n + '. ' + of(n).ime + ' · ' + wide });
     else if (T.view !== el) top.push({ src: await shot(T.view, { [el]: T.ns[2] }), name: T.ns[2] + '. ' + wide });   // (--compact: one wider view)
     const opts = [];
-    for (const n of NS.length ? NS : all.map((m, i) => i + 1)) {
+    for (const n of NS.length ? NS : all.map(m => m.n).filter(Boolean)) {
       const built = await page.evaluate(({ car, el, n }) => Render.kitInfo(car, { [el]: n }).deli, { car, el, n });
       if (built !== el + n) console.log(el + ' ' + n + ': not built (' + built + ')');
-      const m = all[n - 1]; opts.push({ src: await shot(el, { [el]: n }), name: n + '. ' + m.ime, price: m.cena_eur.toLocaleString('de-DE') + ' €', stat: m.kaj_nudi });
+      const m = of(n); opts.push({ src: await shot(el, { [el]: n }), name: n + '. ' + m.ime, price: m.cena_eur.toLocaleString('de-DE') + ' €', stat: m.kaj_nudi });
     }
     sections.push({ title: E.element.toUpperCase(), id: el, top, opts, cats: NS.length ? null : E.kategorije.map(k => k.ime), pages: Math.ceil(opts.length / 4) });
     console.log(el + ': done');
   }
-  if (!sections.length) throw new Error('nothing to draw');
+  if (!sections.length && !four) throw new Error('nothing to draw');
+  if (!four) {
   const head = title || car.toUpperCase() + ' · ' + sections.map(s => s.title.toLowerCase()).join(', ');
   // --compact: every element in two rows of nine small pictures (the stock part and a wider view framed, then its 16 options), the
   // questions (--ask "…|…") at the end: one plate for a whole sklop
@@ -162,7 +181,7 @@ try {
   }, { sections, TW, TH, head });
   const out = path.join(ROOT, 'test-results', 'deli', car + '-' + (compact ? 'plosca-' + sections.length : sections.map(s => s.id).join('-')) + '.jpg');
   fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, Buffer.from(data.split(',')[1], 'base64'));
-  console.log('wrote ' + path.relative(ROOT, out));
+  console.log('wrote ' + path.relative(ROOT, out)); }
   if (errors.length) { console.log('page errors:'); for (const e of errors.slice(0, 10)) console.log('  ' + e); process.exitCode = 1; }
 } finally {
   await browser.close(); await srv.close();
