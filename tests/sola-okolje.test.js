@@ -6,6 +6,7 @@ const { loadCore } = require('./lib/core.js'); const C = loadCore();
 const DEF = new Function(fs.readFileSync(path.join(ROOT, 'js', 'tracks', 'sola.js'), 'utf8') + '\n;return SOLA_DEF;')();
 global.SOLA_DEF = DEF; global.Core = C; global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js')); global.Sola = S;
+require(path.join(ROOT, 'js', 'sola', 'vozila.js'));   // (the vehicles: before the worlds)
 require(path.join(ROOT, 'js', 'sola', 'svet-parkirisce.js'));
 const St = require(path.join(ROOT, 'js', 'sola', 'svet-steza.js'));
 const Me = require(path.join(ROOT, 'js', 'sola', 'svet-mesto.js'));

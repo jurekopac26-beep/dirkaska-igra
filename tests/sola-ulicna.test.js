@@ -20,6 +20,7 @@ global.SOLA_DEF = DEF; global.Core = C;
 global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js'));
 const V = require(path.join(ROOT, 'js', 'sola', 'vodenje.js'));
+require(path.join(ROOT, 'js', 'sola', 'vozila.js'));   // (the vehicles: before the worlds)
 const M = require(path.join(ROOT, 'js', 'sola', 'svet-mesto.js'));
 const D = require(path.join(ROOT, 'js', 'sola', 'ulicna.js'));
 const BODIES = M._layout.bodies;

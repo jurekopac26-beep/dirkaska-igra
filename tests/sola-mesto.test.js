@@ -3,6 +3,7 @@
 // so the rivals' way through the junctions stays free), the surface (asphalt on the path, kerb, paving, not the town's outside it), and the
 // lettering (only STOP, 50, P and the house numbers: no names, no brands).
 //   node tests/sola-mesto.test.js
+// @run with ^js/sola/vozila\.js$
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -18,6 +19,7 @@ global.SOLA_DEF = DEF; global.Core = C;
 global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js'));
 global.Sola = S;
+require(path.join(ROOT, 'js', 'sola', 'vozila.js'));   // (the vehicles: before the worlds)
 const M = require(path.join(ROOT, 'js', 'sola', 'svet-mesto.js'));
 const T = new C.Track(DEF);
 const Z = DEF.zones.find(z => z.id === 'mesto');
@@ -43,7 +45,8 @@ check('five junctions passed by the path (within 6 m of each centre)', JS.length
 const B = M.bodies;
 const okFmt = (b) => Number.isFinite(b.x) && Number.isFinite(b.z) && (b.r > 0 ? b.hx == null : (b.hx > 0 && b.hz > 0 && Number.isFinite(b.a)));
 check('bodies: {x, z, r} or {x, z, hx, hz, a}, finite', B.length > 200 && B.every(okFmt), B.length + ' bodies, bad ' + B.filter(b => !okFmt(b)).length);
-const cars = B.filter(b => b.hz === 0.9), other = B.filter(b => b.hz !== 0.9);
+const parked = new Set(M._layout.cars.map(c => +c.x.toFixed(2) + ',' + +c.z.toFixed(2))), isCar = (b) => b.hx > 0 && parked.has(b.x + ',' + b.z), cars = B.filter(isCar), other = B.filter(b => !isCar(b));
+check('every parked car is a body of its own size', cars.length === M._layout.cars.length && M._layout.cars.every(c => { const m = global.SolaVozila.MERE[c.id]; return m && c.len === m[0] && c.wid === m[1] && cars.some(b => b.x === +c.x.toFixed(2) && b.z === +c.z.toFixed(2) && b.hx === +(c.len / 2).toFixed(2) && b.hz === +(c.wid / 2).toFixed(2)); }), cars.length + ' cars');
 const edgeDist = (b) => { if (b.r) return dPath(b.x, b.z) - b.r; let m = 1e9; const c = Math.cos(b.a), s = Math.sin(b.a);
   for (const p of path_) { const dx = p[0] - b.x, dz = p[1] - b.z, u = Math.abs(dx * c + dz * s) - b.hx, v = Math.abs(-dx * s + dz * c) - b.hz, d = Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0); if (d < m) m = d; } return m; };
 const nearBuild = other.map(edgeDist).filter(d => d < 6.5);

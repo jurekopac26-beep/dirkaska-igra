@@ -21,7 +21,7 @@ const DEF = new Function(fs.readFileSync(path.join(ROOT, 'js', 'tracks', 'sola.j
 global.SOLA_DEF = DEF; global.Core = C; global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js'));
 global.Sola = S;
-for (const f of ['svet-parkirisce', 'svet-steza', 'svet-mesto', 'svet-okolje', 'telesa', 'vodenje']) require(path.join(ROOT, 'js', 'sola', f + '.js'));
+for (const f of ['vozila', 'svet-parkirisce', 'svet-steza', 'svet-mesto', 'svet-okolje', 'telesa', 'vodenje']) require(path.join(ROOT, 'js', 'sola', f + '.js'));
 const St = require(path.join(ROOT, 'js', 'sola', 'stebricki.js'));
 const B = global.SolaTelesa;
 const random0 = Math.random;
@@ -35,7 +35,7 @@ S.go('jezero');
 let O = [], T = null;
 function drive(numAI) {
   const race = makeRace(C, 'sola', () => Object.assign({ numAI: numAI || 0, playerGrid: (numAI || 0) + 1, laps: 1, playerModel: C.MODELS.find(m => m.id === 'kaze'), assist: 0, seed: 9, difficulty: 1, damage: 0, phys: 'cs' }, S.opts()));
-  S.made(race); S.begin(race); O = St.list(); T = race.track;   // (a new race has its own track: the part lays them out again)
+  S.made(race); S.begin(race); S.ctx.parts.vozila.nastavi({ promet: false }); O = St.list(); T = race.track;   // (a new race has its own track: the part lays them out again)
   return race;
 }
 const state = () => S.ctx.state.stebricki;

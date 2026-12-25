@@ -42,6 +42,8 @@ const FILES = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAl
 const NOT_LOADED = ['naloge-parkirisce.js', 'tekmeci-steza.js', 'ulicna.js'];   // (the 8 tasks' parts, replaced by do-cilja.js)
 const onDisk = fs.readdirSync(path.join(ROOT, 'js', 'sola')).filter(f => f.endsWith('.js')).filter(f => !NOT_LOADED.includes(f)).map(f => 'js/sola/' + f);
 for (const f of FILES) require(path.join(ROOT, f));
+// the town's traffic (js/sola/vozila.js) moves: its own test is tests/sola-vozila.test.js
+S.ctx.parts.vozila.nastavi({ promet: false });
 // the street race (js/sola/ulicna.js) brings its own rivals and oncoming traffic; this test is about the standing bodies only
 if (S.ctx.parts.ulicna && S.ctx.parts.ulicna.nastavi) S.ctx.parts.ulicna.nastavi({ tekmeci: false, promet: false });
 const B = global.SolaTelesa;
@@ -267,7 +269,9 @@ function shot(o) {
   if (R.hit > 0 || R.pen > 0 || R.pen2 > 0) {
     leans = new Set(); go(240, 0, 1, 0); go(120, 1, 0, 0);
     if (R.way < 1) { go(240, 0, 1, 1); go(240, 1, 0, -1); go(240, 0, 1, -1); go(240, 1, 0, 1); }
-    const L = near(P.x, P.z); for (let i = 0; i < L.length; i++) { const g = carGap(P, L[i]); if (g > R.rest) R.rest = g; }
+    const lies = () => { R.rest = 0; const L = near(P.x, P.z); for (let i = 0; i < L.length; i++) { const g = carGap(P, L[i]); if (g > R.rest) R.rest = g; } };
+    // (a car still under way at the end, its throttle pressing it on into the next body, does not lie there yet: off the pedals, 2 s)
+    lies(); if (R.rest > 0.08 && P.speed > 0.5) { for (let k = 0; k < 240; k++) { step(race, 0, 0, 0); look(); } lies(); }
     R.touch = leans.size;
   } else R.way = Infinity;
   R.gone = !!(P.finished || P.locked);

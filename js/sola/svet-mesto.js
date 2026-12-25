@@ -63,6 +63,7 @@
   const AWN = [0xd9342b, 0x2f8bf2, 0x3cc45a, 0xffc61a, 0xf05ab4, 0xff7a1a, 0x1fc7a8], DOORS = [0x7a4b2a, 0x2f6b4f, 0x8a2f2a, 0x34587a, 0x5b6770, 0x9a6b3f];
   const GLASS = [0x7fb0cf, 0x8fbcd8, 0x9cc4dc, 0x86b4cc, 0xb7d3e2, 0xa9c6d8], SHUT = [0x4f7d5a, 0x7a4b2a, 0x34587a, 0x8a2f2a, 0x6b7a86];
   const KERB = 0xb5b1a6, KTOP = 0xcfcbc0, BRICK = [0xd08466, 0xc67a60, 0xd89670, 0xbe7864, 0xdca47c], STONE = [0xddd3bf, 0xd0c6b1, 0xe4dac7, 0xd6cab3];
+  const VO = (typeof window !== 'undefined' ? window : globalThis).SolaVozila, small = VO.vrsta(VO.MESTO);   // the parked cars: the game's own (js/sola/vozila.js, loaded before this)
   const CARS = [0xe53a2f, 0xff7a1a, 0xffc61a, 0xf2e23a, 0x9bd62f, 0x3cc45a, 0x1fc7a8, 0x2ec4f0, 0x2f8bf2, 0x6a6cf5, 0xa55cf0, 0xf05ab4, 0xff8fa8, 0xf5f5f0, 0xcdd5dc, 0x8fd8ff, 0xffa24a, 0x58e0c0];
   const WHITE = 0xf2f2ec;
 
@@ -103,9 +104,9 @@
       for (let sc = BAY0 + 3.1; sc + 3.1 <= pEnd; sc += 6.2) {
         if (st.name === 'b' && k > 0 && sc > 30 && sc < 60) continue;
         if (rnd() > fill) continue;
-        const p = st.at(sc, k * PARK_T), h = p.a + (k < 0 ? PI : 0) + rr(-0.03, 0.03), len = rr(3.9, 4.6);
-        L.cars.push({ x: p.x, z: p.z, h, len, col: pick(CARS), cell: st.name + ':' + Math.floor(sc / 16) });
-        addBox(p.x, p.z, len / 2, 0.9, h);
+        const p = st.at(sc, k * PARK_T), h = p.a + (k < 0 ? PI : 0) + rr(-0.03, 0.03), id = (rnd(), small.zdaj()), [len, wid] = VO.MERE[id]; small.naprej();
+        L.cars.push({ x: p.x, z: p.z, h, id, len, wid, col: pick(CARS), cell: st.name + ':' + Math.floor(sc / 16) });
+        addBox(p.x, p.z, len / 2, wid / 2, h);
       }
     }
     // lamps midway between the trees (T5's: every 14 m from 11 m at t 10.3), sides by turns; furniture across from them
@@ -209,7 +210,6 @@
   function world(root, tex) {
     if (typeof THREE === 'undefined') return {};
     const cells = new Map(), cellOf = (id) => { let c = cells.get(id); if (!c) { c = { g: new Batch(true), w: new Batch(true), b: new Batch(false), h: new Batch(false), p: new Batch(true) }; cells.set(id, c); } return c; };
-    const carCells = new Map(), carOf = (id) => { let c = carCells.get(id); if (!c) { c = new Batch(false); carCells.set(id, c); } return c; };
     const lit = new Batch(false);
     const ASPH = col(0xc8ccd2), SIDE = col(0xece6da), PAVE = col(0x9d9993), GUT = col(0x8b8f95), CYC = col(0xb8695a), TACT = col(0xe3c85a), MARK = col(WHITE), YEL = col(0xf2c21a);
     const uvW = (A) => [A[0] / 3, A[2] / 3];
@@ -429,16 +429,6 @@
       C.h.quad([p.x - ux * 1.9 + wx * 1.1, KH + 0.2, p.z - uz * 1.9 + wz * 1.1], [p.x + ux * 1.9 + wx * 1.1, KH + 0.2, p.z + uz * 1.9 + wz * 1.1], [p.x + ux * 1.9 + wx * 1.1, KH + 2.4, p.z + uz * 1.9 + wz * 1.1], [p.x - ux * 1.9 + wx * 1.1, KH + 2.4, p.z - uz * 1.9 + wz * 1.1], col(0xb7d3e2), [-wx, 0, -wz], null, true);
       bench(C.h, p.x + wx * 0.6, p.z + wz * 0.6, a + PI); const q = f(42, 9.6); C.h.cyl(q.x, KH, q.z, 0.045, 2.6, 5, col(0xa9afb6), true); plate(C.p, [q.x - ux * 0.06, KH + 2.3, q.z - uz * 0.06], [ux, uz], 0.6, 0.6, 4); }
 
-    // -- parked cars: light colours, a body, a glass cabin, a roof, wheels and lights (merged per 16 m cell)
-    for (const K of L.cars) { const B = carOf(K.cell), ux = Math.cos(K.h), uz = Math.sin(K.h), wx = -uz, wz = ux, hl = K.len / 2, c = col(K.col);
-      B.box(K.x, 0.62, K.z, ux, uz, hl, 0.3, 0.87, c);
-      const F = { ox: K.x, oz: K.z, ex: [ux, uz], en: [wx, wz] };
-      roofFr(B, F, -hl * 0.55, hl * 0.42, -0.82, 0.82, 0.92, -hl * 0.35, hl * 0.18, -0.7, 0.7, 1.42, col(0xb3c4d0));
-      B.quad(FL(F, -hl * 0.35, 1.43, -0.7), FL(F, hl * 0.18, 1.43, -0.7), FL(F, hl * 0.18, 1.43, 0.7), FL(F, -hl * 0.35, 1.43, 0.7), c, [0, 1, 0]);
-      for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const p = FL(F, a * hl * 0.66, 0, b * 0.8); B.box(p[0], 0.32, p[2], ux, uz, 0.32, 0.3, 0.12, col(0x4a4e55)); }
-      for (const b of [-0.55, 0.55]) { B.quad(FL(F, hl + 0.01, 0.66, b - 0.2), FL(F, hl + 0.01, 0.66, b + 0.2), FL(F, hl + 0.01, 0.8, b + 0.2), FL(F, hl + 0.01, 0.8, b - 0.2), col(0xfff6d8), [ux, 0, uz]);
-        B.quad(FL(F, -hl - 0.01, 0.7, b - 0.2), FL(F, -hl - 0.01, 0.7, b + 0.2), FL(F, -hl - 0.01, 0.82, b + 0.2), FL(F, -hl - 0.01, 0.82, b - 0.2), col(0xd23a2a), [-ux, 0, -uz]); } }
-
     // -- the plates' atlas (8 × 8 cells: 0 STOP, 1 priority, 2 yield, 3 crossing, 4 bus stop, 5 limit 50, 6 parking, 16.. the house numbers 1..48)
     function plate(B, c, en, w, h, cell) {   // a plate facing -en (toward the street / the coming cars)
       const nx = -en[0], nz = -en[1], rx = -nz, rz = nx;   // the viewer's right (looking along -n)
@@ -477,7 +467,10 @@
     const list = [];
     for (const [id, C] of cells) { const it = { g: mk(C.g, mAsph, 'mesto-asfalt-' + id), w: mk(C.w, mPave, 'mesto-plocnik-' + id), b: mk(C.b, mSolid, 'mesto-' + id), h: mk(C.h, mSolid, 'mesto-detajli-' + id), p: mk(C.p, mPlate, 'mesto-tablice-' + id), near: 110, far: 520 };
       const any = it.b || it.g || it.w; if (!any) continue; it.s = any.geometry.boundingSphere; list.push(it); }
-    for (const [id, B] of carCells) { const m = mk(B, mSolid, 'mesto-avti-' + id); if (m) list.push({ b: m, s: m.geometry.boundingSphere, near: 0, far: 150 }); }
+    // -- parked cars: the game's own (js/sola/vozila.js), one mesh per 16 m cell
+    const carCells = new Map(), carMat = VO.mat();
+    for (const K of L.cars) { if (!carCells.has(K.cell)) carCells.set(K.cell, []); carCells.get(K.cell).push({ id: K.id, x: K.x, z: K.z, a: K.h, col: K.col }); }
+    for (const [id, cars] of carCells) { const c = VO.dvojna(cars, carMat, 'mesto-avti-' + id, root); c.n.castShadow = false; list.push({ c, s: c.s, near: 0, far: 150 }); }
     mk(lit, mLit, 'mesto-luci');
     const fr = new THREE.Frustum(), pm = new THREE.Matrix4();
     return {
@@ -486,7 +479,7 @@
         pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm);
         const cx = cam.position.x, cz = cam.position.z;
         for (const it of list) { const s = it.s, d = Math.hypot(s.center.x - cx, s.center.z - cz) - s.radius, on = d < it.far && fr.intersectsSphere(s);
-          if (it.g) it.g.visible = on; if (it.w) it.w.visible = on; if (it.b) it.b.visible = on; if (it.h) it.h.visible = on && d < it.near; if (it.p) it.p.visible = on && d < 70; }
+          if (it.g) it.g.visible = on; if (it.w) it.w.visible = on; if (it.b) it.b.visible = on; if (it.c) VO.pokazi(it.c, on ? d : Infinity, it.far); if (it.h) it.h.visible = on && d < it.near; if (it.p) it.p.visible = on && d < 70; }
       }
     };
   }

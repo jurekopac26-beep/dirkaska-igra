@@ -2,6 +2,7 @@
 // the real path, nothing solid in the free band round it (CLR), light car colours only, the solid bodies, the surface (grass on the
 // islands and round the lot, asphalt in the lot, -1 past the parking zone), the zone replaced; Jezero and Toskana still there.
 //   node tests/sola-parkirisce.test.js
+// @run with ^js/sola/vozila\.js$
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,6 +18,7 @@ global.SOLA_DEF = DEF; global.Core = C;
 global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js'));
 global.Sola = S;
+require(path.join(ROOT, 'js', 'sola', 'vozila.js'));   // (the vehicles: before the worlds)
 require(path.join(ROOT, 'js', 'sola', 'svet-parkirisce.js'));
 const P = S.ctx.parts['svet-parkirisce'];
 check('the part is registered and replaces the zone parkirisce', !!P && Array.isArray(P.replaces) && P.replaces.includes('parkirisce'));

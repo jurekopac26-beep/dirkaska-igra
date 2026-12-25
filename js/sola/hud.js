@@ -63,7 +63,8 @@
       '<div class="sola-map"><canvas></canvas><span class="sola-maplab"></span></div>' +
       '<div class="sola-race"><div class="sola-rh"><b class="sola-rname">' + L('DIRKA PO MESTU') + '</b><span class="sola-place"></span><span class="sola-rt"></span></div>' +
         '<div class="sola-track"><i class="sola-me"></i></div><div class="sola-rl"><span>' + L('START') + '</span><span class="sola-left2"></span><span>' + L('CILJ') + '</span></div></div>' +
-      '<div class="sola-count"><b></b><span>' + L('PRIPRAVI SE') + '</span></div>';
+      '<div class="sola-count"><b></b><span>' + L('PRIPRAVI SE') + '</span></div>' +
+      '<div class="sola-vrsta"><div class="sola-vrsta-n"></div><div class="sola-vrsta-b"><i></i></div><div class="sola-vrsta-h sola-off"></div></div>';   // (preprosto: the one row)
     host.appendChild(root);
     try { FONT = getComputedStyle(root).fontFamily || FONT; } catch (e) { /* (no style) */ }
     mk = document.createElement('canvas'); mk.id = 'sola-mark'; host.insertBefore(mk, host.firstChild);   // (the lit ring's marker: under every HUD part)
@@ -71,7 +72,8 @@
     el = { task: q('.sola-task'), n: q('.sola-n'), name: q('.sola-name'), pips: q('.sola-pips'), tip: q('.sola-tip'), ico: q('.sola-ico'),
       ins: q('.sola-ins'), kr: q('.sola-kr'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
       toast: q('.sola-toast'), map: q('.sola-map'), cv: q('.sola-map canvas'), maplab: q('.sola-maplab'), race: q('.sola-race'), rname: q('.sola-rname'), place: q('.sola-place'),
-      rt: q('.sola-rt'), me: q('.sola-me'), rleft: q('.sola-left2'), count: q('.sola-count'), countN: q('.sola-count b') };
+      rt: q('.sola-rt'), me: q('.sola-me'), rleft: q('.sola-left2'), count: q('.sola-count'), countN: q('.sola-count b'),
+      vN: q('.sola-vrsta-n'), vB: q('.sola-vrsta-b i'), vH: q('.sola-vrsta-h') };
     document.body.classList.add('sola-voz'); document.body.classList.toggle('sola-preprosto', !!g.Sola.preprosto);
     last = {}; acc = 0; macc = 0; toastT = 0; toastMsg = '';
     map = ctx && ctx.track ? mapBase(ctx.track) : null;
@@ -116,8 +118,19 @@
     return V;
   }
 
+  // the simple drive (js/sola/do-cilja.js): one row, the rings done of all with a bar, and under it the hint back to a ring driven past
+  function vrsta(ctx) {
+    const V = (ctx.state || {}).vodenje || {}, D = (ctx.parts || {})['do-cilja'], n = num(V.krogov) && V.krogov ? V.krogov : D && D.krogi ? D.krogi.length : 0;
+    const ok = V.konec ? n : Math.min(n, num(V.lokacija) ? V.lokacija : 0), w = (n ? ok / n * 100 : 0).toFixed(1) + '%', h = D && D.namig || '';
+    put('vn', el.vN, L('Krogi {0} / {1}', ok, V.konec && D && D.krogi ? D.krogi.length : n));
+    if (last.vb !== w) { last.vb = w; el.vB.style.width = V.konec ? '100%' : w; }
+    if (h) put('vh', el.vH, L(h));
+    show('vh', el.vH, !!h);
+  }
+
   function update(ctx, dt, force) {
-    if (!root || !ctx || g.Sola.preprosto) return;   // (preprosto: only the lit ring's marker, no panel: js/sola/do-cilja.js)
+    if (!root || !ctx) return;
+    if (g.Sola.preprosto) { vrsta(ctx); return; }
     const S = ctx.state || {}, ST = S.stebricki || {}, D = S.dirka || {}, V = raceTask(S.vodenje || {}, S.dirka);
     // the task's panel
     const all = num(V.n) ? V.n : num(V.vseh) ? V.vseh : taskCount(ctx) || 8, cur = num(V.naloga) ? V.naloga : 0;
@@ -286,7 +299,7 @@
     get map() { return map; },
     en: {
       'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
-      'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', '{0} točk': '{0} pts',
+      'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', 'Krogi {0} / {1}': 'Rings {0} / {1}', '{0} točk': '{0} pts',
       'Mesto {0}/{1}': 'Place {0}/{1}', 'še {0} m': '{0} m to go',
       'ŠPRINT': 'SPRINT', 'DIRKA 500 m': '500 m RACE', 'ULIČNA DIRKA': 'STREET RACE', 'DIRKA NA STEZI': 'CIRCUIT RACE',
     },

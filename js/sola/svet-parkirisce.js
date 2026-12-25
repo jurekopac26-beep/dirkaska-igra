@@ -1,11 +1,11 @@
 /* Šola vožnje · svet-parkirisce (T2): the parking lot's world, after the confirmed mock-up (maketa-sola: scena.js, drobno.js D.lot,
-   maketa.js parked cars, steza.js freight bays). Everything made up: no names, no brands, no text but numbers and STOP.
+   steza.js freight bays). Everything made up: no names, no brands, no text but numbers and STOP.
    - layout(T): the plan (bays, islands, lamps, fence, building, parked cars), pure data from the path (tests read it without THREE);
      nothing solid stands within CLR of the school path (the free band round it), the bays that would reach into it stay empty.
    - world(): the asphalt plate and the approach road to the gate (this part replaces the T1 plate: replaces ['parkirisce']), worn ground
      paint (lines, numbered bays, EV / accessible fills, a walkway, stop lines, arrows, the cloverleaf), ground details (patches, sealed
      cracks, ruts, wheel marks, oil blots, gullies, a drainage channel, contact shadows), kerbed grass islands, the fence with its gate,
-     lamps, the school building (no name) with its pavement, low-poly parked cars and trucks (light colours only) merged in 32 m cells.
+     lamps, the school building (no name) with its pavement, the game's own cars and trucks parked (js/sola/vozila.js), merged in 32 m cells.
    - frame(cam): the car cells past FAR m are hidden (three.js culls the rest by the frustum).
    - bodies: the parked cars and trucks, the lamp posts, the fence, the gate pillars, the planters and the building (T7: the collisions).
    - surf: grass on the islands and round the lot, kerb on the approach road's kerbs, asphalt in the lot; -1 past the parking zone. */
@@ -17,7 +17,7 @@
   const AISLES = [-33, -16.5, 0, 16.5, 33], SEGS = [[-58, 20], [6, 17]];
   const LOT = { x0: -66, x1: 147, z0: -42, z1: 42 }, GATE = { x: 84, z: -43.2, w: 13 };
   const CL = { x: 84, z: 0, d: 19, rI: 5.2, r0: 5.9, r1: 11.0, n: 14 };
-  const TB = { x0: 128.6, x1: 146.4, z0: -39.2, pitch: 4.35, n: 18 }, TANK = { x: 120.5, z: 0.5, a: Math.PI / 2 };
+  const TB = { x0: 128.6, x1: 146.4, z0: -39.2, pitch: 4.35, n: 18 };
   const PAVE = { x0: -40, x1: 132, z0: 42, z1: 52 }, BLD = { x0: -30, x1: 124, z0: 53, z1: 85, h: 8.5 };
   const FENCE_H = 1.9;
   // soften toward white so the lot reads pastel like the mock-up
@@ -25,15 +25,7 @@
   // light car colours only (the rule: never black or very dark)
   const COLS = [0xe53a2f, 0xff7a1a, 0xffc61a, 0xf2e23a, 0x9bd62f, 0x3cc45a, 0x1fc7a8, 0x2ec4f0, 0x2f8bf2, 0x6a6cf5, 0xa55cf0, 0xf05ab4,
     0xff8fa8, 0xf5f5f0, 0xcdd5dc, 0x8fd8ff, 0xffa24a, 0x58e0c0, 0xeceae4, 0xd9dde2, 0xc4ccd4].map(pastel);
-  // body types: length, width, ground, body top, cabin [rear x, front x, roof inset rear, roof inset front, height], wheel radius
-  const TYPES = {
-    hatch: { L: 3.95, W: 1.72, y0: 0.3, y1: 0.82, cab: [-1.88, 0.55, 0.16, 0.78, 0.62], r: 0.31 },
-    sedan: { L: 4.6, W: 1.8, y0: 0.3, y1: 0.8, cab: [-1.3, 0.78, 0.45, 0.72, 0.6], r: 0.32 },
-    estate: { L: 4.7, W: 1.8, y0: 0.3, y1: 0.8, cab: [-2.25, 0.72, 0.12, 0.76, 0.62], r: 0.32 },
-    suv: { L: 4.55, W: 1.86, y0: 0.4, y1: 0.98, cab: [-2.12, 0.55, 0.14, 0.66, 0.7], r: 0.37 },
-    van: { L: 4.9, W: 1.95, y0: 0.36, y1: 1.0, cab: [-2.42, 1.25, 0.04, 0.52, 0.95], r: 0.34 }
-  };
-  const TYPE_MIX = ['hatch', 'hatch', 'sedan', 'sedan', 'estate', 'suv', 'suv', 'van'];
+  const VO = g.SolaVozila;   // the vehicles: the game's own cars (js/sola/vozila.js, loaded before this)
 
   function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -99,28 +91,29 @@
       }
     }
     // parked cars: about three in four bays, none reaching into the free band
+    const small = VO.vrsta(VO.PARK);   // (every model that fits a bay at least once)
     for (const b of L.bays) {
       const occ = b.kind === 'walk' ? 0 : b.kind === 'ev' ? 0.6 : b.kind === 'chair' ? 0.3 : b.kind === 'leaf' ? 0.72 : 0.74;
-      const r1 = R(), r2 = R(), r3 = R(), r4 = R();
+      const r1 = R(), r3 = (R(), R()), r4 = R();
       if (r1 >= occ) continue;
-      const type = TYPE_MIX[Math.floor(r2 * TYPE_MIX.length) % TYPE_MIX.length], t = TYPES[type];
+      const id = small.zdaj(), [len, wid] = VO.MERE[id];
       // nose toward the aisle (most park forwards) or toward the island
       let a = b.a, x = b.x, z = b.z;
       if (b.kind === 'leaf') { a = b.an + (r4 < 0.7 ? Math.PI : 0); }
-      else { a = (b.side > 0 ? -Math.PI / 2 : Math.PI / 2) + (r4 < 0.75 ? 0 : Math.PI); x += (r3 - 0.5) * 0.28; }
+      else { a = (b.side > 0 ? -Math.PI / 2 : Math.PI / 2) + (r4 < 0.75 ? 0 : Math.PI); x += (r3 - 0.5) * 0.28; if (len > 4.8) z += (b.side > 0 ? -1 : 1) * (len - 4.8) / 2; }   // (a long one stands out into the aisle, not into the row behind)
       a += (r3 - 0.5) * 0.06;
-      const c = Math.cos(a), s = Math.sin(a), hl = t.L / 2, hw = t.W / 2;
+      const c = Math.cos(a), s = Math.sin(a), hl = len / 2, hw = wid / 2;
       const pts = [[hl, hw], [hl, -hw], [-hl, hw], [-hl, -hw], [0, hw], [0, -hw]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]);
-      if (!clear(pts)) continue;
-      L.cars.push({ x, z, a, type, col: COLS[Math.floor(r3 * 997) % COLS.length], L: t.L, W: t.W });
+      if (!clear(pts, 0.8)) continue;   // (a wide line through the bends clears them too)
+      L.cars.push({ x, z, a, id, col: COLS[Math.floor(r3 * 997) % COLS.length], L: len, W: wid }); small.naprej();
     }
-    // freight bays on the east edge: box trucks, and a tanker
-    for (let k = 0; k < TB.n; k++) {
-      const z = TB.z0 + (k + 0.5) * TB.pitch; if (R() > 0.72) continue;
-      const len = 7.2 + R() * 2.4, x = TB.x1 - 0.8 - len / 2;
-      L.trucks.push({ x, z, a: Math.PI, len, w: 2.45, kind: 'box', col: COLS[Math.floor(R() * 997) % COLS.length] });
+    // freight bays on the east edge: the trucks and whatever else is too long or too wide for a car's bay, each once, the bus among them
+    const big = VO.VELIKA.slice();
+    for (let k = 0; k < TB.n && big.length; k++) {
+      const z = TB.z0 + (k + 0.5) * TB.pitch; if (R() > 0.72 && TB.n - k > big.length) continue;
+      const id = big.shift(), [len, w] = VO.MERE[id];
+      L.trucks.push({ x: TB.x1 - 0.5 - len / 2, z, a: Math.PI, len, w, id, col: id === 'gasilsko' ? 0xe53a2f : id === 'bus' ? 0x5fd07a : COLS[Math.floor(R() * 997) % COLS.length] });
     }
-    if (clear([[TANK.x, TANK.z - 5], [TANK.x, TANK.z + 5]], 1.3)) L.trucks.push({ x: TANK.x, z: TANK.z, a: TANK.a, len: 10, w: 2.5, kind: 'tank', col: 0xeceae4 });
     // fence: the north side with the gate's gap, east and west; posts every 3 m; gate pillars
     const gw = GATE.w / 2 + 1.1;
     L.fence.push([LOT.x0 - 1.2, GATE.z, GATE.x - gw, GATE.z], [GATE.x + gw, GATE.z, LOT.x1 + 1, GATE.z], [LOT.x1 + 1, GATE.z, LOT.x1 + 1, 43], [LOT.x0 - 1.2, GATE.z, LOT.x0 - 1.2, 43]);
@@ -196,67 +189,6 @@
       quad(B, A, D, C, Bq, col);
       if (cap) tri(B, [x, y1, z], C, D, col);
     }
-  }
-  // a car-style extrusion: profile [[u, y]...] (convex, CCW seen from +v) between v0 and v1, placed at (x, z, a)
-  function extrude(B, prof, v0, v1, x, z, a, colFace, colEdge) {
-    const c = Math.cos(a), s = Math.sin(a), P = (u, y, v) => [x + c * u - s * v, y, z + s * u + c * v], n = prof.length;
-    for (let k = 1; k + 1 < n; k++) {
-      tri(B, P(prof[0][0], prof[0][1], v1), P(prof[k][0], prof[k][1], v1), P(prof[k + 1][0], prof[k + 1][1], v1), colFace);
-      tri(B, P(prof[0][0], prof[0][1], v0), P(prof[k + 1][0], prof[k + 1][1], v0), P(prof[k][0], prof[k][1], v0), colFace);
-    }
-    for (let k = 0; k < n; k++) {
-      const p0 = prof[k], p1 = prof[(k + 1) % n];
-      quad(B, P(p0[0], p0[1], v0), P(p1[0], p1[1], v0), P(p1[0], p1[1], v1), P(p0[0], p0[1], v1), colEdge(k));
-    }
-  }
-  function wheel(B, x, z, a, u, v, r, w, col) {   // an axle-sideways hexagonal prism
-    const c = Math.cos(a), s = Math.sin(a), P = (uu, y, vv) => [x + c * uu - s * vv, y, z + s * uu + c * vv], n = 6, H = [];
-    for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2 + Math.PI / 6; H.push([u + Math.cos(t) * r, r + Math.sin(t) * r]); }
-    const va = v - w / 2, vb = v + w / 2;
-    for (let k = 0; k < n; k++) { const p0 = H[k], p1 = H[(k + 1) % n]; quad(B, P(p0[0], p0[1], va), P(p1[0], p1[1], va), P(p1[0], p1[1], vb), P(p0[0], p0[1], vb), col); }
-    const hub = col3(0xb8bcc2), outer = v > 0 ? vb : va;
-    for (let k = 1; k + 1 < n; k++) tri(B, P(H[0][0], H[0][1], outer), P(H[k][0], H[k][1], outer), P(H[k + 1][0], H[k + 1][1], outer), hub);
-  }
-  function carMesh(B, o) {
-    const t = TYPES[o.type], hl = t.L / 2, hw = t.W / 2, body = col3(o.col), dim = col3(o.col, 0.86), glass = col3(0x3f5262), trim = col3(0x6f747a);
-    const tyre = col3(0x2b2d30), [cr, cf, ir, iff, ch] = t.cab, y0 = t.y0, y1 = t.y1;
-    // body: chamfered nose and tail
-    const prof = [[-hl, y0], [hl, y0], [hl, y1 - 0.2], [hl - 0.22, y1], [-hl + 0.12, y1 + 0.02], [-hl, y1 - 0.14]];
-    extrude(B, prof, -hw, hw, o.x, o.z, o.a, body, k => k === 0 ? trim : k === 1 || k === 5 ? dim : body);
-    // the cabin: glass round, the roof in the body colour
-    const cw = hw * 0.88, cprof = [[cr, y1], [cf, y1], [cf - iff, y1 + ch], [cr + ir, y1 + ch]];
-    extrude(B, cprof, -cw, cw, o.x, o.z, o.a, glass, k => k === 2 ? body : glass);
-    // bumpers, lights
-    const c = Math.cos(o.a), s = Math.sin(o.a), at = (u, v) => [o.x + c * u - s * v, o.z + s * u + c * v];
-    for (const sg of [-1, 1]) {
-      const [bx, bz] = at(sg * (hl + 0.03), 0); box(B, bx, bz, y0 + 0.02, y0 + 0.24, 0.06, hw * 0.98, o.a, trim);
-      for (const sv of [-1, 1]) {
-        const [lx, lz] = at(sg * (hl + 0.005), sv * (hw - 0.3)), lc = sg > 0 ? col3(0xf3efe0) : col3(0xd23a30), yL = y1 - 0.24;
-        const P = (v, y) => [lx - s * v, y, lz + c * v];
-        if (sg > 0) quad(B, P(-0.22, yL), P(-0.22, yL + 0.13), P(0.22, yL + 0.13), P(0.22, yL), lc);
-        else quad(B, P(0.22, yL), P(0.22, yL + 0.13), P(-0.22, yL + 0.13), P(-0.22, yL), lc);
-      }
-    }
-    for (const su of [-1, 1]) for (const sv of [-1, 1]) wheel(B, o.x, o.z, o.a, su * (hl - 0.78), sv * (hw - 0.1), t.r, 0.22, tyre);
-  }
-  function truckMesh(B, o) {
-    const c = Math.cos(o.a), s = Math.sin(o.a), at = (u, v) => [o.x + c * u - s * v, o.z + s * u + c * v], hl = o.len / 2, hw = o.w / 2;
-    const cab = col3(o.col), dim = col3(o.col, 0.85), glass = col3(0x3f5262), tyre = col3(0x2b2d30), chassis = col3(0x6f747a);
-    // the cab at the front (+u)
-    const cl = 2.1, [kx, kz] = at(hl - cl / 2, 0);
-    extrude(B, [[-cl / 2, 0.55], [cl / 2, 0.55], [cl / 2, 1.9], [cl / 2 - 0.25, 2.9], [-cl / 2, 2.9]], -hw, hw, kx, kz, o.a, cab, k => k === 0 ? chassis : k === 2 ? glass : k === 4 ? dim : cab);
-    const [ch1, ch2] = at(-0.6, 0); box(B, ch1, ch2, 0.42, 0.62, hl - 0.3, hw * 0.8, o.a, chassis);
-    if (o.kind === 'box') { const [bx, bz] = at(-cl / 2 - 0.1, 0); box(B, bx, bz, 0.95, 3.6, hl - cl / 2 - 0.15, hw, o.a, col3(0xe9e8e2), col3(0xdedcd6)); }
-    else {   // the tank: an octagonal drum lying along u
-      const n = 8, r = 1.05, yc = 1.85, u0 = -hl + 0.2, u1 = hl - cl - 0.2, steel = col3(0xd8dcdf), P = (u, y, v) => { const [x, z] = at(u, v); return [x, y, z]; };
-      for (let k = 0; k < n; k++) {
-        const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2;
-        quad(B, P(u0, yc + Math.sin(a0) * r, Math.cos(a0) * r), P(u0, yc + Math.sin(a1) * r, Math.cos(a1) * r), P(u1, yc + Math.sin(a1) * r, Math.cos(a1) * r), P(u1, yc + Math.sin(a0) * r, Math.cos(a0) * r), steel);
-        tri(B, P(u1, yc, 0), P(u1, yc + Math.sin(a1) * r, Math.cos(a1) * r), P(u1, yc + Math.sin(a0) * r, Math.cos(a0) * r), steel);
-        tri(B, P(u0, yc, 0), P(u0, yc + Math.sin(a0) * r, Math.cos(a0) * r), P(u0, yc + Math.sin(a1) * r, Math.cos(a1) * r), steel);
-      }
-    }
-    for (const u of [hl - 1.0, -hl + 1.6, -hl + 2.9]) for (const sv of [-1, 1]) wheel(B, o.x, o.z, o.a, u, sv * (hw - 0.15), 0.5, 0.32, tyre);
   }
 
   /* ---------------- textures (canvas) ---------------- */
@@ -495,18 +427,15 @@
       mesh(F, mat, 'sola-park-fence', root);
     }
 
-    // 5. parked cars and trucks, merged by 32 m cells (the frustum culls them; frame() hides the far cells)
-    const cells = new Map(), carMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 40, specular: 0x333333 });
-    const cellOf = (x, z) => { const k = Math.floor((x - LOT.x0) / CELL) + ':' + Math.floor((z - LOT.z0) / CELL); if (!cells.has(k)) cells.set(k, Buf()); return cells.get(k); };
-    for (const c of L.cars) carMesh(cellOf(c.x, c.z), c);
-    for (const t of L.trucks) truckMesh(cellOf(t.x, t.z), t);
-    const carMeshes = [];
-    for (const [k, B] of cells) { const m = mesh(B, carMat, 'sola-park-cars-' + k, root); if (m) carMeshes.push(m); }
+    // 5. the parked cars and trucks, one mesh per 32 m cell (the frustum culls them; frame() draws the far cells coarse and hides the farthest)
+    const cells = new Map(), carMat = VO.mat(), carMeshes = [];
+    for (const c of L.cars.concat(L.trucks)) { const k = Math.floor((c.x - LOT.x0) / CELL) + ':' + Math.floor((c.z - LOT.z0) / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(c); }
+    for (const [k, list] of cells) carMeshes.push(VO.dvojna(list, carMat, 'sola-park-cars-' + k, root));
 
     return {
       frame(cam) {
         if (!cam) return; const p = cam.position;
-        for (const m of carMeshes) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) - s.radius < FAR; }
+        for (const m of carMeshes) VO.pokazi(m, Math.hypot(m.s.center.x - p.x, m.s.center.z - p.z) - m.s.radius, FAR);
       }
     };
   }

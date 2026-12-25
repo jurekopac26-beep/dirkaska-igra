@@ -398,8 +398,8 @@
     const R = race, K = R.track, N = K && K.N, s = P.q ? P.q.s : NaN;
     if (!K || !K.px || !(N > 8) || !(K.ds > 0) || !Number.isFinite(s) || typeof P.place !== 'function') return false;
     const zone = S.zone ? S.zone(s, K) : null, d = zone && zone.id === 'mesto' ? LANE : 0, i0 = K.open ? Math.min(N - 4, Math.max(3, K.idx(s))) : K.idx(s);
-    const cars = (R.cars || []).slice(), m = Math.ceil(REACH / K.ds), U = S.ctx.parts.ulicna;
-    if (U && typeof U.promet === 'function') { const L = U.promet(); if (Array.isArray(L)) for (let n = 0; n < L.length; n++) cars.push(L[n]); }   // (the street race's oncoming traffic: not cars of the race)
+    const cars = (R.cars || []).slice(), m = Math.ceil(REACH / K.ds);
+    for (const id of ['ulicna', 'vozila']) { const U = S.ctx.parts[id]; if (U && typeof U.promet === 'function') { const L = U.promet(); if (Array.isArray(L)) for (let n = 0; n < L.length; n++) cars.push(L[n]); } }   // (the oncoming traffic: not cars of the race)
     for (let k = 0; k <= 2 * m; k++) {
       let i = i0 + (k & 1 ? (k + 1) >> 1 : -(k >> 1));   // (i0, then ahead and behind in turn)
       if (K.open) { if (i < 3 || i > N - 4) continue; } else i = ((i % N) + N) % N;

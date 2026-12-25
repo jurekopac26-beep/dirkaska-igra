@@ -43,6 +43,10 @@ try {
     const out = () => res({ src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, shown: im.getBoundingClientRect().width });
     if (im.complete) out(); else { im.onload = out; im.onerror = out; setTimeout(out, 5000); } }));
   T.check('T13: the school card shows its thumbnail (assets/tracks/sola.webp, 820×690)', card.src === 'assets/tracks/sola.webp' && card.w === 820 && card.h === 690 && card.shown > 40, JSON.stringify(card));
+  // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 32« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
+  // it to its end. The full HUD of the 8 tasks is still there for a school with tasks: this test turns it on)
+  const simple = await page.evaluate(() => { const v = Sola.preprosto; Sola.preprosto = false; return v; });
+  T.check('the school starts in the simple look (Sola.preprosto)', simple === true, String(simple));
   await act('sola-go');
   await page.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'sola' && window.__game.phase === 'racing', null, { timeout: 120000 });
   await simulate(page, 2);
