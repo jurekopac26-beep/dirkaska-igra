@@ -30,6 +30,12 @@
   // standing on them again) and red-brown on the steep. shrub: the ground between the bushes; bank: the steep, grey stony earth; verge: the
   // limestone grit by the road; shoulder: the same grit along the asphalt (its picture is brown, the colour takes that out)
   LK.shrub = [0.37, 0.405, 0.305]; LK.bank = [0.5, 0.49, 0.42]; LK.verge = [0.58, 0.565, 0.515, 0.62]; LK.shoulder = [0.62, 0.74, 0.93];
+  // The rock, the stones and the open ground: the same picture's hue. Its cells wholly of one land cover (the track's lc) read 0.46 / 0.49 / 0.40 in
+  // the dry grass, 0.47 / 0.51 / 0.41 in the scrub, 0.43 / 0.47 / 0.37 in the woods, 0.38 / 0.44 / 0.34 and 0.44 / 0.47 / 0.38 on the rock faces and
+  // the bare limestone: red never over green, red over blue by 0.04-0.07. The shared look's ochres (0.10-0.17) turned sand-yellow in the evening-side sun
+  LK.rockCols = [[0.6, 0.605, 0.59], [0.66, 0.665, 0.645], [0.54, 0.545, 0.535], [0.63, 0.63, 0.605], [0.575, 0.58, 0.56], [0.64, 0.645, 0.63]];
+  LK.rock = [0.61, 0.62, 0.595]; LK.rockWarm = [0.62, 0.62, 0.58]; LK.lichen = [0.48, 0.495, 0.455]; LK.scree = [0.62, 0.63, 0.6];
+  LK.grass = [0.455, 0.485, 0.385]; LK.grassDry = [0.5, 0.515, 0.42]; LK.grassLush = [0.39, 0.44, 0.32]; LK.sat = 0.55; LK.satV = 1;
   // The woods: the oriental hornbeam and the downy oak (Rusco-Carpinetum orientalis, the coastal mountains' wood above ~350 m, where the
   // evergreen oak ends), no Aleppo pines: low round crowns of a summer green on a short grey trunk in place of the pines and the holm oaks
   // (the shared holm oak's lumps, as many triangles; one kind drawn where there were two)
@@ -37,7 +43,7 @@
     const g = new API.GB(), R = API.rng(4148), rs = API.ROCK_SMOOTH;
     API.cyl(g, 0, 0, 0, 0.045, 0.34, 5, [0.44, 0.42, 0.38], null, 0.035);
     API.ROCK_SMOOTH = true;
-    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary([0.29, 0.4, 0.175], R, 0.1), R, 0.3);
+    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary([0.28, 0.365, 0.21], R, 0.1), R, 0.3);
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return [geo];
   };
@@ -68,6 +74,10 @@
   const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const ROOF = [[0.66, 0.36, 0.24], [0.6, 0.31, 0.2], [0.7, 0.42, 0.29], [0.55, 0.35, 0.26], [0.6, 0.6, 0.58], [0.68, 0.67, 0.64]];
   const WALL = [[0.86, 0.83, 0.76], [0.8, 0.76, 0.68], [0.9, 0.88, 0.84], [0.76, 0.71, 0.62], [0.84, 0.78, 0.66]];   // (the Boka's limestone, the plaster)
+  // the land beyond the corridor: drawn from HOLE metres off the road on (the shared far view from 470 m, with a blank white wedge below the hairpins
+  // between it and the corridor's own ground) and near the road only part lost in the haze (RIM; the shared one wholly, 800 m round the road)
+  const HOLE = 60, RIM = (d) => 0.4 * sstep(1400, 400, d);
+  const JASNO = 2.2;   // (the haze this many times farther off than the game's stock one)
   const SEA = [0.07, 0.25, 0.33];
 
   function bay(FAR, T, base, lo) {   // (lo: NIZKA, the phones' tier: the bay's grid every 125 m, no houses nor walls; its budget of CLAUDE.md)
@@ -90,6 +100,10 @@
     for (let k = 0, p = 0, v = 0; k < B.wet.length; k++) { if (v) wet.fill(1, p, p + B.wet[k]); p += B.wet[k]; v ^= 1; }
     const cs = B.cell / D.cell, near = new Uint8Array((D.nx - 1) * (D.nz - 1)), cdr = new Float32Array(cn).fill(-1);
     const cdrAt = (i, j) => { const k = j * D.nx + i; if (cdr[k] < 0) cdr[k] = dr(D.x0 + i * D.cell, D.z0 + j * D.cell); return cdr[k]; };
+    for (let k = 0; k < cn; k++) R[k] = RIM(cdrAt(k % D.nx, Math.floor(k / D.nx)));
+    for (let j = 0; j + 1 < D.nz; j++) for (let i = 0; i + 1 < D.nx; i++) { const a = j * D.nx + i, b = a + 1, c = a + D.nx, d = c + 1, m = Math.min(cdrAt(i, j), cdrAt(i + 1, j), cdrAt(i, j + 1), cdrAt(i + 1, j + 1));
+      if (m >= 470 || m < HOLE) continue;   // (the far grid's own cells between the corridor and 470 m, which the shared one leaves out)
+      if (!(inR(a) && inR(b) && inR(c))) I.push(a, c, b); if (!(inR(b) && inR(c) && inR(d))) I.push(b, c, d); }
     const v0 = P.length / 3, fy = new Float32Array(n);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const k = j * nx + i, x = B.x0 + i * B.cell, z = B.z0 + j * B.cell, u = (x - D.x0) / D.cell, w = (z - D.z0) / D.cell;
@@ -105,12 +119,12 @@
       const rk = sstep(0.55, 1.1, sl) * 0.55, q = hash(i, j) - 0.5;   // (the cliffs over the bay: the bare limestone; a little noise between the far grid's nodes)
       c = [c[0] + (LK.far.hi[0] - c[0]) * rk + q * 0.03, c[1] + (LK.far.hi[1] - c[1]) * rk + q * 0.03, c[2] + (LK.far.hi[2] - c[2]) * rk + q * 0.02];
       if (wet[k]) c = [0.3, 0.32, 0.3];   // (under the sea: hidden by it)
-      P.push(x, y, z); Cl.push(c[0], c[1], c[2]); R.push(sstep(1400, 800, dr(x, z)));
+      P.push(x, y, z); Cl.push(c[0], c[1], c[2]); R.push(RIM(dr(x, z)));
     }
     const st = lo ? 2 : 1;
     for (let j = 0; j + st < nz; j += st) for (let i = 0; i + st < nx; i += st) {
       const ci = Math.floor((i + 0.5 * st) / cs + (B.x0 - D.x0) / D.cell), cj = Math.floor((j + 0.5 * st) / cs + (B.z0 - D.z0) / D.cell);
-      if (Math.min(cdrAt(ci, cj), cdrAt(ci + 1, cj), cdrAt(ci, cj + 1), cdrAt(ci + 1, cj + 1)) < 470) continue;   // (the corridor's hole: as the far grid's own)
+      if (Math.min(cdrAt(ci, cj), cdrAt(ci + 1, cj), cdrAt(ci, cj + 1), cdrAt(ci + 1, cj + 1)) < HOLE) continue;   // (the corridor's hole: as the far grid's own)
       const a = v0 + j * nx + i, b = a + st, c = a + st * nx, d = c + st, k = j * nx + i;
       if (wet[k] && wet[k + st] && wet[k + st * nx] && wet[k + st * nx + st]) continue;   // (all under the sea)
       tri(a, c, b); tri(b, c, d);
@@ -118,7 +132,7 @@
     // the sea: flat at 0 m over every cell with a wet corner; the land under it sinks away from the shore, so the shoreline is where they cross
     const sv = new Int32Array(n).fill(-1), sea = -base;
     const sIdx = (i, j) => { const k = j * nx + i; if (sv[k] < 0) { const x = B.x0 + i * B.cell, z = B.z0 + j * B.cell, q = hash(j, i) - 0.5;
-      sv[k] = P.length / 3; P.push(x, sea, z); Cl.push(SEA[0] + q * 0.015, SEA[1] + q * 0.02, SEA[2] + q * 0.02); R.push(sstep(1400, 800, dr(x, z))); } return sv[k]; };
+      sv[k] = P.length / 3; P.push(x, sea, z); Cl.push(SEA[0] + q * 0.015, SEA[1] + q * 0.02, SEA[2] + q * 0.02); R.push(RIM(dr(x, z))); } return sv[k]; };
     // (in strips along each row: a run of such cells is one quad)
     for (let j = 0; j + st < nz; j += st) for (let i = 0; i + st < nx;) { const wc = (i) => { const k = j * nx + i; return wet[k] || wet[k + st] || wet[k + st * nx] || wet[k + st * nx + st]; };
       if (!wc(i)) { i += st; continue; } let e = i + st; while (e + st < nx && wc(e)) e += st;
@@ -171,7 +185,7 @@
      twos, the heavy verge as built), the walls and the tufts divided into compact pieces (ZID, ROB vertices at most: what is out of
      view is not drawn, in the shadow pass neither). Measured on the six places of tests/browser/perf.test.mjs. Every triangle stays as it was built: its place, normal, colour, UV, material and shadow.
      The new objects are made under World's own generator (API.ownRnd): a seeded race runs as before. ---- */
-  const KOS = [[1000, 8], [2000, 2]], ZID = 8000, ROB = 4000;
+  const KOS = [[1000, 8], [2000, 2]], ZID = 8000, ROB = 4000, STONE = [0.94, 0.97, 1.06];
   const plain = (m) => { if (!m || !m.isMesh || m.isInstancedMesh || !m.material || Array.isArray(m.material) || !m.geometry || m.geometry.index || m.children.length || m.position.lengthSq() || m.matrix.elements.some((e, k) => e !== (k % 5 ? 0 : 1))) return false;
     const A = m.geometry.attributes; return !!A.position && A.position.count >= 3 && A.position.count % 3 === 0 && Object.keys(A).every(k => A[k].array instanceof Float32Array && !A[k].isInterleavedBufferAttribute && A[k].count === A.position.count); };
   const alike = (a, b) => { const A = a.geometry.attributes, B = b.geometry.attributes, K = Object.keys(A);
@@ -217,7 +231,9 @@
         i += run.length; if (run.length < 2) continue;
         swap(run, [meshOf(run[0], run.map(m => [m, 0, V(m)]))]); st.cesta[0] += run.length; st.cesta[1]++; } }
     // the walls and the parapets: the big mesh with a texture of the world's own that is drawn whole
-    for (const m of ch) if (m.parent === root && plain(m) && V(m) > ZID * 2 && m.material.map && (out.ownTex || []).includes(m.material.map)) { const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
+    for (const m of ch) if (m.parent === root && plain(m) && V(m) > ZID * 2 && m.material.map && (out.ownTex || []).includes(m.material.map)) {
+      const c = m.geometry.attributes.color; if (c) for (let k = 0; k < c.array.length; k += c.itemSize) { c.array[k] *= STONE[0]; c.array[k + 1] *= STONE[1]; c.array[k + 2] *= STONE[2]; }   // (the masonry's limestone a little greyer)
+      const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
     // the tufts (js/world-chase-bt*.js: 'rob'): those of one material and one shadow together, then in pieces
     const robs = [], sets = []; root.traverse(m => { if (m.name === 'rob' && m.userData.rob && plain(m)) robs.push(m); });
     for (const m of robs) { const s = sets.find(q => alike(q[0], m)); if (s) s.push(m); else sets.push([m]); }
@@ -228,7 +244,17 @@
   World.ext.kotor = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LK), FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.root && API.ownRnd) { const s = API.ownRnd(() => lighter(out)); if (out.stats) Object.assign(out.stats, { kosi: s }); }
-    if (FAR && BAY && API.T && API.T.def.farDem) { const s = bay(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); if (out.stats) Object.assign(out.stats, { bayVerts: s.verts, bayHouses: s.houses }); }
+    if (FAR && BAY && API.T && API.T.def.farDem) {
+      const s = bay(FAR, API.T, API.VR.D.base, opts && opts.tier === 0);
+      FAR.mesh.onAfterRender = (r) => r.clearDepth();   // (drawn right after the sky, before all else: whatever is nearer covers it, it never covers the road)
+      if (out.stats) Object.assign(out.stats, { bayVerts: s.verts, bayHouses: s.houses }); }
+    // the air (js/render.js asks every frame): a clear afternoon, the lower legs, the woods and the bay seen from the hairpins; in the rain
+    // (Render.raining) the game's stock haze and the land beyond the corridor wholly in it as before, over some four seconds
+    if (out) { const rim = FAR && FAR.rim.slice(); let k = -1, n = 0;   // (n: the first second of frames: at once, the rain is not yet falling in the very first)
+      out.fogAt = () => { const to = typeof Render !== 'undefined' && Render.raining ? 1 : 0; n++;
+        if (k !== to) { k = k < 0 || n < 60 ? to : to ? Math.min(1, k + 0.004) : Math.max(0, k - 0.004);
+          if (FAR) { for (let q = 0; q < rim.length; q++) FAR.rim[q] = Math.min(1, rim[q] * (1 + 1.5 * k)); if (FAR.cx !== 1e9) FAR.cx = 1e8; } }
+        return JASNO + (1 - JASNO) * k; }; }
     return out;
   };
 })();

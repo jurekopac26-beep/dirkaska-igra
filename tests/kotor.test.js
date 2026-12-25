@@ -167,6 +167,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const tr = (m, sp) => L.tree(...at(m), null, sp, 10, 9, [1, 1, 1], 0.5, 0.5, 0.5, 9), p0 = tr(2500, 0), p3 = tr(2500, 3), b1 = tr(60, 1);
   check('the woods: a pine becomes a low broadleaf, the bushes stay, no crown over the vans past the start', far > 0 && p0 && p0[0] === 9 && p0[1] < 7 && p3 && p3[0] === 9 && p3[1] === 10 && b1 && b1[0] === 1 && tr(60, 0) === null && tr(60, 3) === null, JSON.stringify([p0, p3, b1]));
   check('the ground: the steep earth, the scrub\'s ground and the verge pale and greyish as on the satellite picture (red over blue under 0.12)', [L.bank, L.shrub, L.verge].every(c => c[0] - c[2] < 0.12 && c[0] > 0.35), JSON.stringify([L.bank, L.shrub, L.verge]));
+  // the second round (25. 12. 2026): the limestone grey, not ochre; the view clear and the far land up to the corridor
+  const kam = [...L.rockCols, L.rock, L.rockWarm, L.lichen, L.scree], tla = [L.grass, L.grassDry, L.grassLush];
+  check('the stones, the rock and the open ground: grey limestone and grey-green grass as on the satellite picture (red never over green, over blue by 0.045 at most in the stone, 0.09 in the grass)',
+    kam.every(c => c[0] <= c[1] && c[0] - c[2] <= 0.045) && tla.every(c => c[0] <= c[1] && c[0] - c[2] <= 0.09), JSON.stringify([L.rockWarm, L.grassDry]));
+  const F = out.dyn.irFar, I = F.mesh.geometry.index.array, P = F.P0, rd = v => { let b = 1e9; for (let q = 0; q < W.N; q += 5) b = Math.min(b, Math.hypot(P[3 * v] - W.px[q], P[3 * v + 2] - W.pz[q])); return b; }, D0 = new Map();
+  let lo = 1e9, in470 = 0, rim = 0; for (const v of I) if (!D0.has(v)) { const d = rd(v); D0.set(v, d); lo = Math.min(lo, d); if (d < 470) in470++; rim = Math.max(rim, F.rim[v]); }
+  check('the far land: drawn from ~60 m off the road on (no blank wedge below the hairpins), never wholly lost in the haze, under everything nearer (its depth cleared); the view 2.2 x the stock haze\'s',
+    lo > 25 && lo < 200 && in470 > 20 && rim <= 0.41 && typeof F.mesh.onAfterRender === 'function' && out.fogAt(0, 0) === 2.2, `nearest node ${lo.toFixed(0)} m, ${in470} nodes within 470 m, haze at the rim ${rim.toFixed(2)}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
