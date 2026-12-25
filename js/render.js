@@ -11657,8 +11657,8 @@ const Render = (function () {
     if (!live || !skids || mt < 0 || mt === 2 || mt === 3 || (sparkP.mute && !c.isPlayer) || v.fresh || curTrack.def.test || curTrack.def.pending || !(curTrack.ogr || (world && world.barKind))) { L[3] = false; return; }   // (nor where nobody says what stands on the line)
     if (!L[3] || d > 12) { L[0] = x; L[1] = z; L[2] = y; L[3] = true; L[4] = 0; return; }
     if (d < 0.2) return;
-    const P = v.pc || (v.pc = colArr(c.color || 0x888888)), a = clamp(0.35 + c.speed / 70, 0.35, 0.8) * (0.45 + 0.55 * rRnd()), b = L[4], lo = mt === 0 ? 0.48 : 0.3, hi = mt === 0 ? 0.74 : 0.78, g = mt === 1 ? 0.3 : 0.42;
-    skids.wall(L[0], L[1], x, z, lo, hi, g, g, g * 0.97, b * 0.5, a * 0.5, L[2], y); skids.wall(L[0], L[1], x, z, lo + 0.1, hi - 0.09, P[0], P[1], P[2], b, a, L[2], y);
+    const P = v.pc || (v.pc = colArr(c.color || 0x888888)), a = clamp(0.35 + c.speed / 70, 0.35, 0.8) * (0.45 + 0.55 * rRnd()), b = L[4], lo = mt === 0 ? 0.48 : 0.3, hi = mt === 0 ? 0.74 : 0.78, w = 0.88 - 0.62 * todK, g = (mt === 1 ? 0.3 : 0.42) * w;   // (w: these marks are unlit; darker at dusk and at night, or the paint would glow)
+    skids.wall(L[0], L[1], x, z, lo, hi, g, g, g * 0.97, b * 0.5, a * 0.5, L[2], y); skids.wall(L[0], L[1], x, z, lo + 0.1, hi - 0.09, P[0] * w, P[1] * w, P[2] * w, b, a, L[2], y);
     L[0] = x; L[1] = z; L[2] = y; L[4] = a;
   }
   function sparks(x, z, imp, y, flash = true) {   // (flash: the bright flash at the contact; off for a light knock between cars)

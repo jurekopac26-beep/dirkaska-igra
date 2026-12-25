@@ -15,12 +15,12 @@ class Obj { constructor() { this.userData = {}; } setAttribute() {} setIndex() {
 const THREE = { Color: class { constructor(h) { this.h = h; } }, BufferAttribute: Attr, BufferGeometry: Obj, Sphere: Obj, Vector3: Obj, MeshBasicMaterial: Obj, Mesh: class { constructor(g, m) { this.geometry = g; this.material = m; this.userData = {}; } } };
 let rnd = 0; const M = Object.create(Math); for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k]; M.random = () => { rnd++; return 0.5; };
 const T = { px: [0], pz: [0], nx: [0], nz: [1], def: {}, ogr: [0], ogl: [0], snov(q, s) { const v = (s > 0 ? this.ogr : this.ogl)[q.a]; return v < 0 ? 1 : v; } };
-const mk = new Function('Core', 'THREE', 'Math', 'curTrack', 'MK_LOG', `const clamp = Core.clamp; let world = null, wetW = 0, seed = 7; const rRnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const mk = new Function('Core', 'THREE', 'Math', 'curTrack', 'MK_LOG', `const clamp = Core.clamp; let world = null, wetW = 0, todK = 0, seed = 7; const rRnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const colArr = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255]; const dust = [], fire = [], laid = [];
 const pool = (L) => ({ mute: false, emit(...a) { if (!this.mute) L.push(a); } }), particles = pool(dust), sparkP = pool(fire), xShards = (n, x, y, z, out, vx, vz, col, sl, lg) => laid.push({ n, x, z, out: out.slice(), col, lg });
 ${skidsSrc}
 const skids = new Skids(400); ${code}
-return { barMat, KNOCK, knockFx, rubWall, sparks, skids, dust, fire, laid, sparkP, wet: (w) => { wetW = w; }, world: (w) => { world = w; } };`);
+return { barMat, KNOCK, knockFx, rubWall, sparks, skids, dust, fire, laid, sparkP, wet: (w) => { wetW = w; }, world: (w) => { world = w; }, tod: (k) => { todK = k; } };`);
 const R = mk(Core, THREE, M, T, 100);
 const car = (o) => Object.assign({ color: 0xc02030, x: 0, z: 3, vx: 20, vz: 0, speed: 20, roadY: 0, fxWall: 0, fxCar: 0, fxQ: 0, wallX: 1, wallZ: 5, contactX: 1, contactZ: 4, q: { a: 0, i: 0, k: -1, d: 4, t: 0 } }, o);
 const knock = (mt, w, o) => { R.dust.length = R.laid.length = 0; const c = Object.freeze(car(Object.assign({ fxWall: mt === 5 ? 0 : w, fxCar: mt === 5 ? w : 0 }, o))); R.knockFx({}, c, mt); return { dust: R.dust.slice(), laid: R.laid.slice() }; };
@@ -64,6 +64,7 @@ const IME = ['steel', 'concrete', 'tyres', 'bales', 'timber', 'car'];
   ok('the scrape is unbroken and as long as the slide', len > 29 && !gaps, `${len.toFixed(1)} m of 30, ${S.n} marks`); ok('upright on the barrier, at a car\'s side height', C.every(q => q[0] === q[5] && q[2] >= 0.5 + 0.29 && q[3] <= 0.5 + 0.79 && q[3] > q[2] && Math.abs(q[4] - 4.975) < 1e-5));
   { run(1); const q = S.col, A0 = [], A1 = []; for (let i = 1; i < S.n; i += 2) { A0.push(q[i * 16 + 3]); A1.push(q[i * 16 + 11]); } ok('now more, now less paint, without a step between the marks, faint at its start', A0[0] === 0 && A0.every((a, i) => !i || a === A1[i - 1]) && Math.max(...A1) <= 0.8 && Math.max(...A1) - Math.min(...A1) > 0.15, `${Math.min(...A1).toFixed(2)} .. ${Math.max(...A1).toFixed(2)}`); }
   ok('never in a time trial\'s log', !S.log.length); const st = run(0); ok('a rail takes it on its beam only', st.length && st.every(q => q[2] > 0.5 + 0.45)); ok('none on tyres, bales, where nothing stands or in a view\'s first frame', !run(2).length && !run(3).length && !run(-1).length && !run(1, { fresh: true }).length);
+  { const red = (k) => { R.tod(k); run(1); R.tod(0); return S.col[16]; }, d = red(0), n = red(1); ok('at night the paint on the barrier does not glow (the marks are unlit)', d > 0.6 && n < d * 0.35 && n > 0, `${d.toFixed(2)} by day, ${n.toFixed(2)} at night`); }
   S.clear(); const f = {}, c = car({ isPlayer: true }); R.rubWall({}, c, f, 0, 5, 0, 1, true); R.rubWall({}, c, f, 4.4, 5, 0, 1, true); ok('no stripe from one corner of the car to the other', !S.n);
 }
 // 6. the text: no random numbers but the renderer's own, nothing written into the car
