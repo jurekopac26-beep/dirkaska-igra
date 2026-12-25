@@ -24,8 +24,65 @@
   const box = (K, x, y, z, l, h, w, col, top) => K.box(x, y, z, l, h, w, 0, col, top || col, false, IN);
   const cyl = (K, a, b, r, col, o) => K.cyl(a, b, r, col, Object.assign({ n: K.hi ? 8 : 6 }, IN, o || {}));
 
+  // ================================================================ the three options the garage sells (docs/deli-stirje.md): each clearly bigger than the one
+  // before it and of its own shape; the other numbers further down are the shelf's (js/garage3d.js) and old saves'
+  // roof: how high a part may stand at (x, z), 3.5 cm under the main loft's top (a hull drawn after its engine bay: anything); fit: h, or as much of it as there is over the foot
+  const roof = (K, x, z) => { try { return K.topY(x, z) - 0.035; } catch (e) { return 9; } };
+  const fit = (K, x, y, z, l, w, h) => Math.max(h * 0.62, Math.min(h, ...[-1, 1].flatMap(a => [-1, 1].map(b => roof(K, x + a * l / 2, z + b * w / 2) - y))));
+  // a box or a drum w wide whose outer side stays where the stock part's is (e from its middle), against the inner wing: it grows towards the engine
+  const wing = (m, e, w) => (Math.sign(m.z) || 1) * (Math.abs(m.z) + e - w / 2);
+
+  function filter3(K, n, m) {   // 1: a taller box, its red panel's rim between the halves; 8: a big cone in an open heat-shield tray; 16: a stepped carbon airbox with its ram scoop
+    const { x, y } = m, to = m.to, sg = Math.sign(m.z) || 1, l = n === 1 ? 0.3 : n === 8 ? 0.35 : 0.44, w = n === 1 ? 0.22 : n === 8 ? 0.245 : 0.28, z = wing(m, 0.08, w), h = fit(K, x, y, z, l, w, n === 1 ? 0.155 : n === 8 ? 0.215 : 0.25), r = n === 1 ? 0.032 : n === 8 ? 0.045 : 0.056;
+    const zi = z - sg * (w / 2 - r - 0.004), xs = x + l / 2 - r - 0.01;   // (the intake: from the inner front corner, on a riser if the engine's end stands higher)
+    const duct = (top, col) => { if (!to) { cyl(K, [x + l / 2 - 0.02, y + Math.max(r + 0.01, top - r - 0.015), z], [x + l / 2 + 0.17, y + 0.09, m.z * 0.4], r, col); return; }
+      if (y + top < to[1]) cyl(K, [xs, y + top - 0.012, zi], [xs, to[1], zi], r, col); cyl(K, [xs, to[1], zi], to, r, col); };
+    if (n === 1) { box(K, x, y, z, l - 0.02, h * 0.52, w - 0.015, DK); box(K, x, y + h * 0.52, z, l, 0.022, w, RED); box(K, x, y + h * 0.52 + 0.022, z, l - 0.04, h * 0.48 - 0.022, w - 0.03, BLK, DK); duct(h, DK); return; }
+    if (n === 8) { const cy = y + h * 0.5, zf = z + sg * 0.012;
+      box(K, x, y, z, l, 0.012, w, AL); box(K, x, y + 0.012, z - sg * (w / 2 - 0.006), l, h - 0.012, 0.012, AL); box(K, x - l / 2 + 0.006, y + 0.012, z, 0.012, h - 0.012, w - 0.024, AL);
+      cyl(K, [x + 0.06, cy, zf], [x - 0.13, cy, zf], h * 0.44, BLU, { r2: h * 0.3, capB: CHR }); cyl(K, [x + 0.06, cy, zf], [x + 0.085, cy, zf], h * 0.46, CHR);
+      cyl(K, [x + 0.085, cy, zf], to ? [xs, cy, zi] : [x + l / 2 + 0.17, y + 0.1, m.z * 0.4], r, AL); if (to) duct(h * 0.5, AL); return; }
+    box(K, x, y, z, l, h * 0.5, w, CF, [0.13, 0.13, 0.14]); box(K, x - 0.02, y + h * 0.5, z, l - 0.1, h * 0.3, w - 0.06, CF, [0.13, 0.13, 0.14]); box(K, x, y + h * 0.5, z, l + 0.004, 0.012, w + 0.004, RED);
+    box(K, x + 0.05, y + h * 0.8, z, 0.17, h * 0.2, w - 0.12, CF, BLK); box(K, x - 0.11, y + h * 0.8, z, 0.05, 0.008, w - 0.07, RED); duct(h * 0.5, CF);
+  }
+  function cip3(K, n, m) {   // 1: a plug-in box; 3: two boxes side by side on one plug; 16: a finned gold case with three round plugs and its own loom
+    const { x, y, z } = m, lead = (x0, z0, r, col) => cyl(K, [x0, y + 0.018, z0], [x + 0.2, y + 0.04, z - 0.1 + (z0 - z) * 0.4], r, col, { n: 4 });
+    if (n === 1) { box(K, x, y, z, 0.11, 0.036, 0.085, BLK); box(K, x - 0.01, y + 0.036, z, 0.06, 0.006, 0.05, BLU); box(K, x + 0.063, y + 0.006, z, 0.018, 0.024, 0.06, DK); lead(x + 0.07, z, 0.01, BLK); return; }
+    if (n === 3) { for (const d of [-0.047, 0.047]) { box(K, x, y, z + d, 0.15, 0.048, 0.086, DK, [0.2, 0.2, 0.22]); box(K, x - 0.01, y + 0.048, z + d, 0.09, 0.007, 0.05, RED); lead(x + 0.09, z + d, 0.012, BLK); }
+      box(K, x + 0.085, y + 0.008, z, 0.022, 0.03, 0.165, BLK); return; }
+    box(K, x, y, z, 0.225, 0.046, 0.19, GOLD); for (let i = 0; i < 6; i++) box(K, x - 0.012, y + 0.046, z + (i - 2.5) * 0.032, 0.19, 0.024, 0.012, GOLD);   // (its cooling fins)
+    [RED, BLU, GRN].forEach((c, i) => { const zz = z + (i - 1) * 0.058; cyl(K, [x + 0.112, y + 0.024, zz], [x + 0.14, y + 0.024, zz], 0.021, AL); lead(x + 0.135, zz, 0.013, c); cyl(K, [x - 0.11, y + 0.022, zz], [x - 0.27, y - 0.04, z + (i - 1) * 0.08], 0.011, c, { n: 4 }); });
+  }
+  function turbo3(K, n, m) {   // 1: a small snail; 12: one half as big again, with its wastegate and downpipe; 16: two of them over a wide intercooler
+    const { x, y, z } = m, hot = [0.42, 0.24, 0.16], col = n === 1 ? DK : n === 12 ? [0.62, 0.63, 0.67] : CHR, to = m.to || [x - 0.15, y + 0.22, z - 0.2];
+    const snail = (cz, k) => { const cy = y + 0.08 * k; cyl(K, [x, cy, cz - 0.05 * k], [x, cy, cz], 0.07 * k, col, { capA: col, capB: DK }); cyl(K, [x, cy, cz], [x, cy, cz + 0.05 * k], 0.06 * k, hot); cyl(K, [x, cy, cz - 0.085 * k], [x, cy, cz - 0.05 * k], 0.036 * k, n === 16 ? BLU : AL, { capA: BLK, capB: null }); };
+    if (n === 1) { snail(z, 0.82); cyl(K, [x, y + 0.075, z - 0.05], to, 0.026, AL, { n: 6 }); return; }
+    if (n === 12) { snail(z, 1.3); cyl(K, [x, y + 0.13, z - 0.07], to, 0.04, BLU, { n: 6 });
+      cyl(K, [x - 0.05, y + 0.1, z + 0.05], [x - 0.15, y + 0.02, z + 0.07], 0.042, hot, { n: 6 }); cyl(K, [x + 0.075, y + 0.09, z + 0.01], [x + 0.075, y + 0.19, z + 0.01], 0.032, AL); return; }   // (its downpipe, its wastegate)
+    const tw = m.twin || [-0.11, 0.13], I = m.ic || [x + 0.06, y - 0.05, z]; for (const d of tw) snail(z + d, 1.12);
+    cyl(K, [x - 0.045, y + 0.09, z + tw[0]], [x - 0.045, y + 0.09, z + tw[1]], 0.036, hot, { n: 4 });   // (the manifold that joins them)
+    cyl(K, [x, y + 0.11, z + tw[0] - 0.06], to, 0.042, BLU, { n: 6 }); cyl(K, [x, y + 0.13, z + tw[1] - 0.02], to, 0.036, BLU, { n: 6 });
+    box(K, I[0], I[1], I[2], 0.05, 0.2, 0.46, AL); for (const d of [-1, 1]) box(K, I[0], I[1] - 0.004, I[2] + d * 0.235, 0.062, 0.208, 0.03, [0.5, 0.51, 0.54]);   // (the intercooler and its two end tanks)
+    box(K, I[0], I[1] + 0.094, I[2], 0.056, 0.012, 0.44, DK);
+  }
+  function aku3(K, n, m) {   // 4: a bigger case under a strap; 9: on an aluminium tray, held by two rods and a bar; 16: a finned carbon case with its bus bars, isolator and handles
+    const { y } = m, sg = Math.sign(m.z) || 1, l = n === 4 ? 0.25 : n === 9 ? 0.31 : 0.38, w = n === 4 ? 0.17 : n === 9 ? 0.205 : 0.245, x = m.back ? m.x + l / 2 : m.x, z = wing(m, 0.07, w);
+    const h = fit(K, x, y, z, l, w, n === 4 ? 0.215 : n === 9 ? 0.25 : 0.285), post = (dx, dz, y0, r, c) => cyl(K, [x + dx, y0, z + dz], [x + dx, y + h, z + dz], r, c);
+    if (n === 4) { box(K, x, y, z, l, h * 0.74, w, DK); box(K, x, y + h * 0.74, z, l + 0.008, h * 0.12, w + 0.006, RED, BLK); box(K, x + 0.02, y, z, 0.035, h * 0.89, w + 0.012, AL);
+      for (const d of [-0.05, 0.05]) post(-0.085, d, y + h * 0.85, 0.016, d < 0 ? RED : BLK); return; }
+    box(K, x, y, z, l + 0.012, 0.02, w + 0.006, AL);
+    if (n === 9) { const t = y + 0.02, H = h - 0.02; box(K, x, t, z, l - 0.035, H * 0.72, w - 0.02, BLU, [0.1, 0.24, 0.6]); box(K, x, t + H * 0.72, z, l - 0.028, H * 0.1, w - 0.014, BLK);
+      box(K, x + 0.03, t + H * 0.82, z, 0.03, 0.014, w + 0.004, AL); for (const d of [-1, 1]) cyl(K, [x + 0.03, t, z + d * (w / 2 - 0.004)], [x + 0.03, t + H * 0.82 + 0.02, z + d * (w / 2 - 0.004)], 0.007, CHR, { n: 4 });
+      for (const d of [-0.06, 0.06]) { box(K, x - 0.09, t + H * 0.82, z + d, 0.05, H * 0.1, 0.045, d < 0 ? RED : DK); post(-0.09, d, t + H * 0.9, 0.017, CHR); } return; }
+    const t = y + 0.02, H = h - 0.02; box(K, x, t, z, l - 0.03, H * 0.7, w - 0.03, CF, [0.13, 0.13, 0.14]); box(K, x, t + H * 0.7, z, l - 0.02, H * 0.1, w - 0.02, GOLD);
+    for (let i = 0; i < 5; i++) box(K, x + (i - 2) * 0.066, t, z - sg * (w / 2 - 0.009), 0.014, H * 0.66, 0.016, GOLD);   // (its fins, on the engine's side)
+    for (const d of [-0.07, 0.07]) { post(-0.13, d, t + H * 0.8, 0.02, CHR); box(K, x - 0.06, t + H * 0.8, z + d, 0.17, 0.014, 0.032, ORA); }   // (the bus bars)
+    cyl(K, [x + 0.1, t + H * 0.8, z], [x + 0.1, y + h, z], 0.034, RED); box(K, x + 0.1, y + h - 0.004, z, 0.055, 0.012, 0.014, WHT);   // (the isolator)
+    for (const d of [-1, 1]) cyl(K, [x - 0.1, t + H * 0.62, z + d * (w / 2 - 0.006)], [x + 0.1, t + H * 0.62, z + d * (w / 2 - 0.006)], 0.008, BLK, { n: 4 });   // (its handles)
+  }
   // ================================================================ filter_zraka: in its box, a cone on a pipe, a carbon airbox
   function filter_zraka(K, n, m) {
+    if (n === 1 || n === 8 || n === 16) return filter3(K, n, m);
     const { x, y } = m, P = [WHT, RED, GRN, BLU][n - 1], to = m.to;
     // a box w wide: its outer side where the stock drum's is (r 0.085: on the inner wing, not through it into the wheel well)
     const zb = (w) => Math.sign(m.z) * (Math.abs(m.z) + 0.08 - w / 2), z = m.z;
@@ -52,6 +109,7 @@
   }
   // ================================================================ cip: the engine's control box on the bulkhead
   function cip(K, n, m) {
+    if (n === 1 || n === 3 || n === 16) return cip3(K, n, m);
     const { x, y, z } = m, big = n >= 5, col = n <= 4 ? BLK : n <= 12 ? AL : n === 13 ? RED : n === 16 ? GOLD : DK;
     box(K, x, y, z, big ? 0.16 : 0.08, big ? 0.04 : 0.03, big ? 0.12 : 0.06, col, n === 16 ? GOLD : null);
     if (n === 3) box(K, x, y, z + 0.06, 0.08, 0.03, 0.06, BLK);   // (a piggyback box against it)
@@ -63,6 +121,7 @@
   }
   // ================================================================ turbo: the snail (the compressor and the turbine), the intercooler's pipe
   function turbo(K, n, m) {
+    if (n === 1 || n === 12 || n === 16) return turbo3(K, n, m);
     const { x, y, z } = m, s = 0.8 + n * 0.022, col = n <= 2 ? DK : n <= 6 ? AL : n <= 12 ? [0.55, 0.56, 0.6] : CHR, hot = [0.42, 0.24, 0.16];
     const snail = (cz, k) => { cyl(K, [x, y + 0.08 * k, cz - 0.05 * k], [x, y + 0.08 * k, cz], 0.07 * k, col, { capA: col, capB: DK }); cyl(K, [x, y + 0.08 * k, cz], [x, y + 0.08 * k, cz + 0.05 * k], 0.06 * k, hot); };
     const tw = m.twin || [-0.1, 0.12];   // (twin: the two snails' places across, from z: MIŠKA's side by side, in its narrow bay)
@@ -72,6 +131,7 @@
   }
   // ================================================================ akumulator: the battery, smaller and lighter
   function akumulator(K, n, m) {
+    if (n === 4 || n === 9 || n === 16) return aku3(K, n, m);
     const { y } = m, k = 1 - (n - 1) * 0.035, col = [BLK, DK, DK, RED, BLU, YEL, YEL, ORA, RED, WHT, BLK, GRN, RED, WHT, CF, GOLD][n - 1];
     const x = m.back ? m.x + 0.1 * k : m.x;   // (back: its rear face at x, the battery ahead of it: on a floor falling forward its rear edge stays on it)
     const z = m.z + Math.sign(m.z) * 0.07 * (1 - k);   // (its outer side where the stock one's is: against the inner wing)
