@@ -65,9 +65,9 @@
 
   // the rubber on the racing line (N8): render.js builds the layer in its frame after the world (js/render.js rubberLine: the object named
   // 'rubberline', its MeshPhongMaterial in userData.m, made again on each world) and sets the highlight by m.specular.setRGB as the rubber
-  // builds up. On a real-sun track (the world built by Render.buildWorld for def.sonce) that one Color's setRGB is scaled by SPEC_K when the
-  // layer comes into the scene, before its first setRGB (the material starts black): no frame with the full highlight. No other track's
-  // layer is touched; the world's own objects (its root) are not named 'rubberline'.
+  // builds up. On a real-sun track (the world last built, whole or in steps: render.js takes it by World.build either way) that one Color's
+  // setRGB is scaled by SPEC_K when the layer comes into the scene, before its first setRGB (the material starts black): no frame with the
+  // full highlight. No other track's layer is touched; the world's own objects (its root) are not named 'rubberline'.
   let realNow = false, hooked = false;
   function rubber(o) {
     const m = o && o.name === 'rubberline' && o.userData && o.userData.m, c = m && m.specular;
@@ -75,12 +75,12 @@
     const set = c.setRGB; c.sonceK = SPEC_K;
     c.setRGB = function (r, g, b, cs) { return set.call(this, r * SPEC_K, g * SPEC_K, b * SPEC_K, cs); };
   }
-  const build = Render.buildWorld;
-  if (typeof build === 'function') Render.buildWorld = function (track) {
-    realNow = real(track && track.def);
-    const sc = Render.scene;
-    if (!hooked && sc) { hooked = true; const add = sc.add; sc.add = function (...o) { if (realNow) o.forEach(rubber); return add.apply(this, o); }; }
-    return build.apply(this, arguments);
+  const build = typeof World !== 'undefined' && World.build;
+  if (typeof build === 'function') World.build = function (scene, track) {
+    const w = build.apply(this, arguments);
+    realNow = real(track && track.def);   // (after the build: until then the old world's layer is still the one drawn)
+    if (!hooked && scene) { hooked = true; const add = scene.add; scene.add = function (...o) { if (realNow) o.forEach(rubber); return add.apply(this, o); }; }
+    return w;
   };
 
   Render.ext.sonce = { MIN_EL, SPEC_K, pos, apply };

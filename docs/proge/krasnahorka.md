@@ -51,7 +51,7 @@ Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz) in na servisni cesti
 - **glavna cesta v križišču pri 2540 m** (OSM poti 1537287677, `secondary`, asfalt, 3 pasovi, in 1187075392, 2 pasova): 294 m od križišča na levo, zadnjih 30 m zbledi; tla so od 30 m naprej zravnana počez, drevja na njej ni; znak STOP stoji 1 m za robom njenega asfalta (po pregledu 23. 12. prestavljen: prej je stal ob dirkalni cesti, 1,5 m znotraj pasu glavne). **Črte so predpostavka** (robni, polna med smerema, prekinjena med pasovoma iste smeri in na dvopasovnem delu), prav tako širina pasu 3,5 m in iztek tretjega pasu čez 20 m: OSM pove samo število pasov.
 - **po pregledu 23. 12.**: skozi parkirani poltovornjak pri ~2505 m ne raste več grm; vozila na P2 (~2760 m) stojijo pravokotno na daljšo stranico, cela na asfaltu, pešpot za njim je prosta (`pullCar` v slogu; druge proge ga nimajo).
 
-Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Referenca proge v `tests/golden/perf.json` (313 tisoč) je starejša od gozda iz 22. 12., zato je ta test rdeč že pred to spremembo; osveži jo Združevanje.
+Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Takratna referenca proge v `tests/golden/perf.json` (313 tisoč) je bila starejša od gozda iz 22. 12.; na `main` je zdaj osvežena (povprečje 482, največ 572 tisoč oglišč).
 
 | Prej | Potem |
 |---|---|
@@ -92,7 +92,7 @@ Vprašanja druge faze (priporočena je možnost a):
 
 **Širine odcepov** (odgovor 2 a): ostanejo 7 m.
 
-Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Potrebni so novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json`.
+Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json` so na `main` z #2309.
 
 **Relief na makadamu pred gradom (24. 12. 2026)**: želja uporabnika, vse makadamske ceste nagubane kot Killar (`js/makadam-relief.js`, `def.cross` v `js/tracks/krasnahorka.js`, moč `K: 1.3`, seme 4604, `minR: 30`, `afterFinish: true`; slika `docs/slike/makadam-relief-2412-krasnahorka.webp`). Relief je samo na makadamu (`def.surf`, zadnjih 64 m pred ciljem in cesta za njim, skupaj 166 m): ena kotanja (pri 3352 m) in trije koloteki za ciljem (pri 3425, 3434 in 3442 m), od −0,25 do +0,06 m, največji nagib površine 10,1 %; prečni nagib se suka okoli sredine ceste (do 2,2 %) in je ob ovinkih, ostrejših od 30 m, raven; več kot 5 cm odmika na 42 % makadama; na cilju in na asfaltu ravno (asfalt do 6 mm ob stiku). Narisana cesta se od površine pod kolesi razlikuje največ 1,5 cm; na telefonu 113 klicev risanja in 482 tisoč oglišč (na najbolj polnem mestu 124 in 572 tisoč; meja 300 klicev in 900 tisoč oglišč). Vseh 80 avtov na suhem in v dežju (`node tools/makadam-relief.mjs krasnahorka`): 160 od 160 na cilj, povprečni čas 109,1 s (prej 109,1 s), najdlje čez rob 10,4 m (prej 10,4 m), voženj z več kot 2 m čez rob 12 (prej 12), padcev 0. Časi so enaki, zato ostaneta ključ rekordov in medalje. **Predpostavka brez vira:** moč reliefa.
 
@@ -137,3 +137,5 @@ Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resn
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno (API OSM 0.6, 8. 12. 2026); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (stran državnega muzeja, časopisni članki, spletni popis znamenitosti) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.

@@ -288,7 +288,7 @@
     'Najboljših 10 · {0} · kronometer': 'Top 10 · {0} · time trial', 'Osebni rekord {0} · vmesni časi': 'Personal best {0} · split times', 'Rekordi · {0} · {1}': 'Records · {0} · {1}',
     'dirka na vrh': 'race to the top', 'Najboljši krog': 'Best lap', 'Najboljša dirka': 'Best race', 'Najboljše mesto': 'Best place',
     'Lestvica najboljših časov se vodi za kronometre ({0}).': 'The leaderboard of best times is kept for the time trials ({0}).', ' v načinu Kronometer': ' in Time trial mode',
-    '{0}: tvoj najdaljši skok {1} · {2} {3} m': '{0}: your longest jump {1} · {2} {3} m',
+    '{0}: tvoj najdaljši skok {1} · {2} {3} m': '{0}: your longest jump {1} · {2} {3} m', 'rekord': 'record',
     'Razred {0} {1}': 'Class {0} {1}', ' · rekord razreda {0}': ' · class record {0}', ' · v razredu še ni časa': ' · no time in the class yet',
     '{0} v razredu {1}': '{0} in class {1}', 'Izven prvih 5 v razredu {0}': 'Outside the top 5 in class {0}', 'Prvi čas v razredu': 'The first time in the class',
     '{0} pod prejšnjim rekordom razreda ({1})': '{0} under the previous class record ({1})', '{0} za rekordom razreda ({1})': '{0} behind the class record ({1})',
@@ -672,9 +672,10 @@
     'Drugi avti': 'Other cars', 'Spodnja gumba pokažeta prejšnji ali naslednji avto.': 'The two buttons below show the car before or after this one.',
     'Kupi': 'Buy', 'Najemi': 'Rent', 'Popravi': 'Repair', 'NAJET ZA ENO DIRKO': 'RENTED FOR ONE RACE', '{0} je vrnjen, najemnina povrnjena.': '{0} returned, its rent refunded.', 'Najprej kupi ali najemi avto': 'Buy or rent the car first', 'Najet avto vozi tak, kot je.': 'A rented car is driven as it is.', '{0} tega dela nima.': '{0} has no such part.',
     'tvoj': 'yours', 'NAMESTI': 'FIT', '✓ imaš': '✓ owned', 'serijski del': 'stock part',
+    'že kupljeno': 'already bought', 'Nameščeno: {0} – {1}. Že kupljeno, brezplačno.': 'Fitted: {0} – {1}. Already bought, free of charge.',
     'PRESKOČI ›': 'SKIP ›', 'PREJ': 'BEFORE', 'Garaža': 'Garage', 'POTEM': 'AFTER',
     // e1 and f1 (#1068): two cars side by side, the car for the track
-    'Avti': 'Cars', 'Kamioni': 'Trucks', 'Pogled od spodaj': 'View from below',
+    'Avti': 'Cars', 'Kamioni': 'Trucks', 'Osebna vozila': 'Cars', 'Velika vozila': 'Large vehicles', 'Vrsta vozil': 'Kind of vehicle',
     'vsa štiri kolesa': 'all four wheels', 'spredaj': 'front', 'zadaj, motor spredaj': 'rear, engine in front', 'zadaj, motor v sredini': 'rear, mid engine',
     'zadaj, motor zadaj': 'rear, rear engine',
 
