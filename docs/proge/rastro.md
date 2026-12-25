@@ -42,3 +42,12 @@ Viri za ta videz (navedeni v oddaji 25. 12. 2026; samo dejstva, brez prevzetega 
 - skladi bazaltnih lav: [CPRM, zdaj SGB (brazilska geološka služba)](https://rigeo.sgb.gov.br/handle/doc/24787?locale=en), uporabljen samo povzetek; licenca zapisa ni preverjena.
 
 **Sklep iz opisov, ne posnetek resničnega zidu ali skale**: vzorec opaža, izcejalne odprtine s sledmi vode in oblika skal. Fotografij z odprto licenco pri izdelavi ni bilo mogoče odpreti. Neodvisni pregled in ta dopis vsebine štirih strani nista mogla preveriti (omrežje jih zavrne). Potek ceste, raba tal in višine so še naprej iz OpenStreetMap, ESA WorldCover in Copernicus DEM (`README.md`, »Zasluge«).
+
+**Videz 2, 25. 12. 2026** (samo videz ob cesti; potek, širine, trki in fizika so isti):
+
+- **krpe tal** ob cesti in na planoti niso več oglate rumene, rdeče in sive ploskve: rob krpe ima barvo tal pod njo, sredina le del svoje;
+- **zeleni stožci** so na planoti šopi trave (nekateri suhi, slamnati), vmes nekaj nizkih grmov; ob gozdu pod planoto so nizki neenakomerni grmi. Mesta in število so ostali. Vir: planota je naravno travišče (*campos de altitude*), v OSM (Overture, 21. 10. 2026) je v pasu 30 m na odseku 3,0–4,2 km 81 % travišča in 6 % grmičevja (`rastro-raziskava.md`);
+- **izogibališča** imajo gladek zunanji rob in sivino betona ceste namesto vijolične;
+- **araukarije** imajo tri vence vej, ki se na koncu dvignejo in končajo s ploščatim šopom iglic: raven, svečniku podoben vrh odraslega drevesa. Mesta in število so ostali.
+
+Oblika šopov, grmov in vej je sklep iz opisov, ne posnetek; fotografij z odprto licenco pri izdelavi ni bilo mogoče odpreti.
