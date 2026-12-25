@@ -10,6 +10,8 @@
      w452848829 on into the car park (w1476784171, the game's pull there); their width as the side roads' own, by OSM's class (service,
      no width nor lanes tagged: 4.8 m, as tools/proga-uvoz.mjs gives them), asphalt as theirs; laid on their drawn ends first, so the
      asphalt runs on where they fade into the ground;
+     the road w560265896 (highway=unclassified, no width tagged: 7 m as the game's side road 3) up the side valley from about 3883 m, on
+     past where that side road fades (added 25. 12. 2026; about 250 m more, beside the stream w560265854);
      the paths w452848826 (from the car park to the footbridge) and w452848828 (on the far bank, from the footbridge up, the first 115 m):
      highway=path with no width nor surface tagged: 1.2 m of earth (the class);
      the wall w1476784170 (barrier=wall, no height nor material tagged) along the car park's river side: a stone wall 1 m high and
@@ -18,7 +20,8 @@
    Where a way meets the car park it stops at its edge; its other ends and where it is not drawn further fade into the ground.
    The footbridge w452848827 (bridge=yes, about 10 m from the chain bridge js/world-isuna.js draws) is drawn by js/world-isuna-kraj.js.
    The path w1117014045 by the parking w1117014041 at about 3640 m (since the road was extended to the river bridge, 9. 12. 2026, inside the
-   race; added 21. 12. 2026): its first 115 m from the parking, the part along the road; further it goes 40 to 80 m up the slope.
+   race; added 21. 12. 2026): its first 115 m from the parking, the part along the road; further it goes 40 to 80 m up the slope. It starts
+   on the village road's middle (w1117014046, side road 2): since 25. 12. 2026 the paths are cut at a side road's asphalt too.
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
    =================================================================================================================================== */
@@ -28,7 +31,7 @@
   const API = World.api, { GB, clamp, vrGround, vrNear } = API;
 
   // ---- the data: x east, z south, metres from the track's origin (the start line); flat x, z lists ----
-  // [kind, the side road it carries on (its index in def.sideRoads, its own line from T0 m on) or -1, x, z, ...]
+  // [kind, the side road it carries on (its index in def.sideRoads, its own line from BACK m before its drivable end on) or -1, x, z, ...]
   const WAYS = [
     [0, 0, -1179.4, 337.9, -1175.2, 339.3, -1171.7, 339.2, -1169.0, 337.0, -1154.2, 317.6, -1146.1, 304.4, -1141.9, 300.8, -1139.5, 300.4, -1138.1, 301.9,
       -1137.5, 305.2, -1135.7, 321.3, -1136.2, 324.3, -1137.5, 327.0, -1146.8, 334.7, -1149.6, 337.9, -1150.7, 341.3, -1149.5, 344.5, -1146.9, 347.3,
@@ -40,11 +43,13 @@
       -1415.0, 171.7],   // w452848828
     [1, -1, -3189.9, 289.4, -3194.1, 290.6, -3199.3, 288.7, -3204.9, 288.7, -3211.2, 290.4, -3218.6, 292.8, -3226.8, 296.6, -3232.3, 295.9, -3242.3, 294.3, -3244.9, 293.0,
       -3248.0, 289.3, -3250.9, 288.7, -3254.9, 289.5, -3258.5, 288.5, -3268.6, 283.5, -3271.3, 282.7, -3279.1, 284.9, -3284.6, 282.9, -3287.9, 284.2, -3292.5, 285.4,
-      -3294.5, 288.9, -3294.3, 291.3, -3300.4, 295.4, -3301.0, 298.3, -3300.3, 301.4, -3300.7, 303.0, -3307.7, 307.3] ];   // w1117014045
+      -3294.5, 288.9, -3294.3, 291.3, -3300.4, 295.4, -3301.0, 298.3, -3300.3, 301.4, -3300.7, 303.0, -3307.7, 307.3],   // w1117014045
+    [2, 3, -3471.8, 164.3, -3483.5, 169.9, -3509.3, 196.3, -3526.8, 227.4, -3573.8, 241.9, -3598.7, 257.2, -3607.5, 260.7, -3618.6, 265.2, -3654.2, 266.0,
+      -3676.0, 285.0, -3688.7, 302.9] ];   // w560265896 past side road 3
   const WALL = [-1443.3, 246.5, -1422.6, 248.2, -1421.9, 248.3, -1407.4, 253.0, -1401.3, 261.3, -1395.8, 264.0];   // w1476784170
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
-  const WK = [[2.4, 0.45, [0.8, 0.8, 0.81], 1, 400], [0.6, 0.3, [0.5, 0.45, 0.36], 0, 115]];
-  const T0 = 56, FADE = 8, TILE = 400, FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28];
+  const WK = [[2.4, 0.45, [0.8, 0.8, 0.81], 1, 400], [0.6, 0.3, [0.5, 0.45, 0.36], 0, 115], [3.7, 0.45, [0.8, 0.8, 0.81], 1, 290]];
+  const BACK = 4, FADE = 8, TILE = 400, FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28];
   // the wall: its cross-section (across -1..1, up 0..1), height, width; its stone at the foot and at the top
   const WP = [[-1, 0], [-0.82, 1], [0.82, 1], [1, 0]], WALL_H = 1.0, WALL_W = 0.45, WB = [0.4, 0.39, 0.36], WT = [0.6, 0.59, 0.55];
   const CO = World.isunaObcestje = { wall: 'a', keepOut, extra, stats: null, kit: null };
@@ -76,12 +81,12 @@
     return F;
   };
   const along = (L, step, maxS, fn) => { const Q = resample(L, step); let s = 0; for (let k = 0; k < Q.length; k += 2) { if (k) s += Math.hypot(Q[k] - Q[k - 2], Q[k + 1] - Q[k - 1]); if (s > maxS) break; fn(Q[k], Q[k + 1]); } };
-  // a way's line: a side road's carrying on starts on that side road's own (smoothed) line T0 m from the road and runs to its end, then
-  // OSM's; S the side road (Track.stubs), t0 where on it the line starts, sEnd the metres of the line along it
+  // a way's line: a side road's carrying on starts on that side road's own (smoothed) line BACK m before its drivable end and runs to where
+  // it is drawn to, then OSM's; S the side road (Track.stubs), t0 where on it the line starts, sEnd the metres of the line along it
   const wayLine = (W, T) => {
     const L = W.slice(2), S = W[1] >= 0 && T && T.stubs ? T.stubs[W[1]] : null;
     if (!S || !S.x || S.n < 3) return { L, S: null, t0: 0, sEnd: -1 };
-    const D = S.Lend / (S.n - 1), j0 = clamp(Math.round(T0 / D), 1, S.n - 2), P = [];
+    const D = S.Lend / (S.n - 1), j0 = clamp(Math.round((S.L - BACK) / D), 1, S.n - 2), P = [];
     let sEnd = 0; for (let j = j0; j < S.n; j++) { P.push(S.x[j], S.z[j]); if (j > j0) sEnd += Math.hypot(S.x[j] - S.x[j - 1], S.z[j] - S.z[j - 1]); }
     return { L: P.concat(L), S, t0: j0 * D, sEnd };
   };
@@ -128,7 +133,7 @@
     const T = U.T, R0 = (T.w || 3.8) + 0.05, tiles = new Map();
     const grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, asphT = (tex && tex.asphalt) || grit;
     const onRoad = (x, z) => { const nr = vrNear(x, z); return nr.i >= 0 && nr.d < R0; };
-    const hard = (x, z) => onRoad(x, z) || U.inPad(x, z, 0.3);   // the cuts the ways run up to without fading: the asphalt, the car park
+    const cut = (x, z) => onRoad(x, z) || U.inPad(x, z, 0.3);   // the cuts the ways run up to without fading: the asphalt, the car park
     const gbAt = (x, z, asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o') + Math.floor(x / TILE) + ',' + Math.floor(z / TILE);
       let t = tiles.get(key); if (!t) tiles.set(key, t = { g: new GB(true, fade), asph, fade }); return t.g; };
     const joined = (W, x, z) => { for (const V of WAYS) if (V !== W) for (let q = 2; q + 3 < V.length; q += 2) if (segD(x, z, V[q], V[q + 1], V[q + 2], V[q + 3]) < 1.5) return true; return false; };
@@ -146,6 +151,10 @@
     // up; the ground under it is levelled 0.15 m below it (vrStubH), so that is the check (and the fallback) when the query strays
     const QQ = {}, SP = { S: null, j: -1, f: 0, t: 0, u: 0, kx: 1, kz: 0 };
     const stubT = (S, x, z, tg) => { if (typeof T._stubProj !== 'function') return tg; SP.S = null; return T._stubProj(S, x, z, SP) && SP.t > 0 ? SP.t : tg; };
+    // on a side road's asphalt: a cut for the paths too (they start on its middle in OSM and would lie across it)
+    const onSide = (x, z) => { if (typeof T._stubProj !== 'function') return false;
+      for (const S of T.stubs || []) { if (!S.x) continue; SP.S = null; if (T._stubProj(S, x, z, SP) && SP.t > 0 && SP.t < (S.end === 2 ? S.L + 0.5 : S.Lend) && Math.abs(SP.u) < S.hw + 0.05) return true; }
+      return false; };
     const stubTop = (S, x, z, t) => {
       const tEnd = S.end === 2 ? S.L + 0.5 : S.Lend, tt = Math.min(t, tEnd), sink = tEnd > S.L + 10 ? ss(tEnd - 6, tEnd, tt) * 0.12 : 0, ref = vrGround(x, z) + 0.205 - sink;
       let y = ref;
@@ -156,7 +165,7 @@
     // carried on to the middle, so it is cut at the asphalt's edge like the others and does not fade out on the verge
     const toRoad = (W, x, z) => { if (joined(W, x, z)) return null; const nr = vrNear(x, z); return nr.i >= 0 && nr.d >= R0 && nr.d < 8 ? [x - T.nx[nr.i] * nr.lat, z - T.nz[nr.i] * nr.lat] : null; };
     for (const W of WAYS) {
-      const WL = wayLine(W, T), S = WL.S;
+      const WL = wayLine(W, T), S = WL.S, hard = W[0] === 1 ? (x, z) => cut(x, z) || onSide(x, z) : cut;
       let L = WL.L; if (!S) { const a = toRoad(W, L[0], L[1]); if (a) L = a.concat(L); } if (L.length >= 4) { const b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (b) L = L.concat(b); }
       if (L.length < 4) continue;
       const [hw, e, col, asph, maxL] = WK[W[0]], Q = resample(L, 1.25), n = Q.length / 2, F = frame(Q);
