@@ -17,7 +17,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    AB, aPuff, aTrunk, Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
+    AB, aPuff, aTrunk, Chunks, GB, ICO1, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng,
     sstep, valueNoise2, vary
   } = API;
@@ -35,15 +35,24 @@
        3 the tamarisk: a bush of thin upright plumes from the ground, grey-green
        4 the oleaster: a loose silvery crown over a leaning trunk
        5 a clump of a clipped hedge
+       6 a low cushion of the salty ground's herbs (camel thorn and its like)
      The light falls on the crown as on one body (the normals lean to KR's ellipsoid), hvL keeps the clump's own normal for the leaves (hvTreeMat)
      and in w 1 for a leaf, 0 for the bark */
-  const KR = [[0, 0.5, 0.1, 0.52], [0, 0.6, 0.44, 0.34], [0, 0.6, 0.46, 0.36], [0, 0.2, 0.42, 0.62], [0.02, 0.6, 0.42, 0.32], [0, 0.35, 0.5, 0.55]];   // (the crown's middle x, y; its half width and half height)
+  const KR = [[0, 0.5, 0.1, 0.52], [0, 0.6, 0.44, 0.34], [0, 0.6, 0.46, 0.36], [0, 0.2, 0.42, 0.62], [0.02, 0.6, 0.42, 0.32], [0, 0.35, 0.5, 0.55], [0, 0.1, 0.5, 0.85]];   // (the crown's middle x, y; its half width and half height)
+  // a clump of leaves on the finer ball (42 corners, as World's aPuff with 12): its outline is round, not a hexagon; the corners only used faces need
+  function hvPuff(b, cx, cy, cz, r, sy, col, R, jit, lo, hi, cut) {
+    const V = ICO1.V, id = new Array(V.length).fill(-1), k = V.map(() => 1 + (R() - 0.5) * jit), inn = [cx, cy, cz];
+    const v = (i) => { if (id[i] >= 0) return id[i]; const q = V[i], t = q[1] * 0.5 + 0.5, s = lo + (hi - lo) * t * t, nx = q[0], ny = q[1] / sy + 0.25, nz = q[2], l = Math.hypot(nx, ny, nz) || 1;
+      return id[i] = b.v(cx + q[0] * r * k[i], cy + q[1] * r * sy * k[i], cz + q[2] * r * k[i], nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.1 * t), col[1] * s, col[2] * s * (1 - 0.18 * t)]); };
+    for (const f of ICO1.F) if (V[f[0]][1] + V[f[1]][1] + V[f[2]][1] >= cut * 3) b.t(v(f[0]), v(f[1]), v(f[2]), inn);
+  }
   function hvTreeGeo(kind) {
     const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36], GA = 2.39996;
     let nb = 0;   // (the trunk's vertices come first)
     const deblo = (x, r, h, n, col) => { aTrunk(b, x, -0.02, 0, r, h, n, col); nb = b.P.length / 3; };
     const jedro = (x, y, z, r, sy, col) => aPuff(b, x, y, z, r, sy, col, R, 0.12, 0.3, 0.62);   // (whole: its floor is what casts the crown's shade)
-    const sop = (x, y, z, r, sy, col, k) => aPuff(b, x, y, z, r, sy, [col[0] * k, col[1] * k, col[2] * k], R, 0.34, 0.56, 1.22, -0.45);
+    // (the trees' clumps are round; the bushes, hundreds of them in view along the wall, keep the ball of 12 corners)
+    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 3 || kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
     // a crown round (cx, cy): the core, n clumps of radius r over it from its top down to the share dn of its half height
     const krona = (cx, cy, rx, ry, n, r, sy, dn, col) => {
       jedro(cx, cy, 0, rx * 0.88, ry / rx, col);
@@ -51,24 +60,27 @@
         sop(cx + Math.cos(a) * q * rx * w, cy + y * ry * w, Math.sin(a) * q * rx * w, r * (0.8 + 0.4 * R()), sy, col, (0.94 + 0.12 * R()) * (1 - 0.14 * t)); }
     };
     if (kind === 0) {
-      const col = [0.33, 0.4, 0.235], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
+      const col = [0.365, 0.44, 0.255], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
       deblo(0, 0.022, 0.3, 5, bark);
       for (const y of [0.25, 0.5, 0.74]) jedro(0, y, 0, pr(y) * 0.92, 2.6, col);
       for (let k = 0; k < 13; k++) { const y = 0.13 + k / 12 * 0.77, q = pr(y), a = k * GA; sop(Math.cos(a) * q * 0.45, y, Math.sin(a) * q * 0.45, q * (0.66 + 0.16 * R()), 2.3, col, 0.92 + 0.14 * R()); }
     } else if (kind === 1) {
       deblo(0, 0.035, 0.6, 5, bark);
-      krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.355, 0.425, 0.235]);
+      krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.4, 0.475, 0.255]);
     } else if (kind === 2) {
       deblo(0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
-      krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.31, 0.37, 0.215]);
+      krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.345, 0.41, 0.235]);
     } else if (kind === 3) {
-      const col = [0.435, 0.485, 0.365]; jedro(0, 0.32, 0, 0.27, 1.05, col);
+      const col = [0.475, 0.525, 0.395]; jedro(0, 0.32, 0, 0.27, 1.05, col);
       for (let k = 0; k < 8; k++) { const q = k ? 0.17 + 0.14 * R() : 0, a = k * GA; sop(Math.cos(a) * q, 0.52 - q * 0.45 + 0.08 * R(), Math.sin(a) * q, 0.12 + 0.04 * R(), 2.3, col, 0.92 + 0.16 * R()); }
     } else if (kind === 4) {
       deblo(0.04, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
       krona(0.02, 0.6, 0.32, 0.24, 12, 0.16, 0.85, -0.5, [0.5, 0.548, 0.42]);
+    } else if (kind === 6) {
+      const col = [0.5, 0.53, 0.375];
+      for (let k = 0; k < 6; k++) { const q = k ? 0.24 + 0.08 * R() : 0, a = k * GA; aPuff(b, Math.cos(a) * q, k ? 0.2 : 0.42, Math.sin(a) * q, k ? 0.2 : 0.27, k ? 1.7 : 1.9, [col[0] * (0.9 + 0.2 * R()), col[1] * (0.9 + 0.2 * R()), col[2]], R, 0.3, 0.5, 1.16, -0.35); }
     } else {
-      const col = [0.32, 0.4, 0.22]; jedro(0, 0.42, 0, 0.4, 1.1, col);
+      const col = [0.345, 0.43, 0.235]; jedro(0, 0.42, 0, 0.4, 1.1, col);
       for (let k = 0; k < 4; k++) { const a = k * GA + 0.7; sop(Math.cos(a) * 0.2, 0.62 + 0.08 * R(), Math.sin(a) * 0.2, 0.26, 1, col, 0.92 + 0.2 * R()); }
     }
     const geo = b.geometry(), P = geo.attributes.position.array, N = geo.attributes.normal.array, n = P.length / 3, A = new Float32Array(n * 4), [kx, ky, kr, kh] = KR[kind], w = 0.62;
@@ -134,6 +146,22 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.hvMean = M.map(v => v / (S * S * 255)); return t;
   }
 
+  // the silt's frayed edge (128 px = 2.8 m, tileable): a noise that hvMelMat lays against the strip's own opacity
+  function hvMelTex() {
+    const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data;
+    const a = hvLat(1881, 5, 5), b = hvLat(1882, 14, 14), e = hvLat(1883, 37, 37);
+    for (let k = 0; k < S * S; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S; d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = 255 * clamp(0.5 + (a(u, v) - 0.5) * 0.7 + (b(u, v) - 0.5) * 0.65 + (e(u, v) - 0.5) * 0.4, 0, 1); d[k * 4 + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function hvMelMat(map, n) {
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    m.onBeforeCompile = (sh) => { sh.uniforms.hvN = { value: n };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvN;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a = smoothstep( 0.33, 0.7, diffuseColor.a + ( texture2D( hvN, vUv * 5.0 ).r - 0.5 ) * 0.64 );'); };
+    m.customProgramCacheKey = () => 'hvMel';
+    return m;
+  }
   /* ---- the look of the city wall, its towers and gates (assets/landmarks/hiva.glb has plain colours and no uv: js/znamenitost.js): sun-dried
      brick of 40 x 40 x 10 cm under clay plaster on the walls, bare fired brick on the gates (the sources: docs/proge/hiva.md). One tile of
      6.4 m holds three patterns by channel: R the clay (its rows, the courses where the plaster is thin, rain streaks), G the fired brick,
@@ -159,8 +187,10 @@
       // the fired brick, half a brick over in every other course
       const cy = v * NC, cj = Math.floor(cy), bx = u * NB + (cj % 2) * 0.5, bi = Math.floor(bx) % NB, fy = cy - cj, fx = bx - Math.floor(bx);
       const jt = Math.min(1, Math.max(0, (0.2 - fy) / 0.12, (0.07 - fx) / 0.04));
-      const b = 0.93 + (tone[cj * NB + bi] - 0.5) * 0.24 + (big(u, v) - 0.5) * 0.12 + (mid(u, v) - 0.5) * 0.08 + (r() - 0.5) * 0.04 - jt * 0.2;
-      const t = 0.92 + (big(u, v) - 0.5) * 0.24 + (mid(u, v) - 0.5) * 0.16 + (fine(u, v) - 0.5) * 0.1;
+      const b = 0.93 + (tone[cj * NB + bi] - 0.5) * 0.12 + (big(u, v) - 0.5) * 0.1 + (mid(u, v) - 0.5) * 0.07 + (r() - 0.5) * 0.04 - jt * 0.13;
+      // the trodden clay of the flat roofs: nearly even, its few pale and dark places bent out of the lattice they are drawn on
+      const wu = u + 1 + (wob(u, v) - 0.5) * 0.16, wv = v + 1 + (wob(v, u) - 0.5) * 0.16;
+      const t = 0.93 + (big(wu, wv) - 0.5) * 0.15 + (mid(wu, wv) - 0.5) * 0.06 + (fine(u, v) - 0.5) * 0.06 + (r() - 0.5) * 0.05;
       d[o] = 255 * clamp(m, 0, 1); d[o + 1] = 255 * clamp(b, 0, 1); d[o + 2] = 255 * clamp(t, 0, 1); d[o + 3] = 255;
     }
     x.putImageData(img, 0, 0);
@@ -592,7 +622,7 @@
        yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     const tMat = hvTreeMat(ownTex(hvLeafTex()), WIND);
-    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(hvTreeGeo(k), tMat, 128));   // (by 128 m: the thick scrub at the foot of the wall is drawn only where it is in view)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k), tMat, 128));   // (by 128 m: the thick scrub at the foot of the wall is drawn only where it is in view)
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
@@ -630,7 +660,7 @@
       for (let q = 0; q + 3 < fl.length; q += 2) { const dx = fl[q + 2] - fl[q], dz = fl[q + 3] - fl[q + 1], len = Math.hypot(dx, dz);
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
           plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
-    for (const t of TK) t.addTo(root, true);
+    for (let k = 0; k < 6; k++) TK[k].addTo(root, true);   // (the herbs, 6, with the roadside's plants below)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
        rounded against the rain; it follows the ground ---- */
@@ -676,10 +706,11 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = VG, dirt = [0.91, 0.84, 0.71];
+      const vwAt = (i) => { const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])); return [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)]; };
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
-          const i = ii % N, wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
+          const i = ii % N, vw = vwAt(i);
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
@@ -689,6 +720,21 @@
         }
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N), API.nrGCol);   // (the side roads' shoulders out to the ground)
         addM(gv, gMat);
+      }
+      /* the silt over the road's edges: no kerb is mapped (docs/proge/hiva.md), so the surface runs out into the ground instead of ending at a
+         ruled line. Outside the edge lines, wider where there are none (the paving, the earth); left open at the side roads' mouths */
+      const melMat = hvMelMat(gTex, ownTex(hvMelTex()));
+      for (let c0 = 0; c0 < N; c0 += RC) {
+        const gm = new RB(true, true), c1 = Math.min(c0 + RC, N);
+        for (const si of [0, 1]) for (const run of tek(si, 2, c0, c1)) {
+          let p = -1;
+          run.forEach((f, k) => {
+            const i = wrapI(Math.round(f)), w = wF(f), q = surf(i) ? 0.8 : 0.2, v = vwAt(i), odprt = (k === 0 && f > c0 + 1e-3) || (k === run.length - 1 && f < c1 - 1e-3) ? 0 : 1;   // (odprt 0: at a mouth it thins out)
+            const of = [[w - q, 0.027, 0], [w - q * 0.35, 0.027, 0.55], [w + 0.1, 0.018, 1], [w + 0.6, -0.018, 0]]; if (!si) of.reverse();
+            const pt = of.map(o => PtF(f, si ? o[0] : -o[0], o[1])), l = gm.row(pt, of.map(o => [v[0], v[1], v[2], o[2] * odprt]), pt.map(a => [a[0] / 14, -a[2] / 14]));
+            if (p >= 0) gm.link(p, l, 0, 3); p = l; });
+        }
+        const m = addM(gm, melMat); if (m) m.castShadow = false;
       }
       if (SC) {   // (the side roads' strips and the orange posts across their openings in the barrier)
         const sMat = aMat.clone();
@@ -705,16 +751,10 @@
        grass, blades fanned out of one root, or as a low grey-green herb of the salty ground (camel thorn and its like: docs/proge/hiva.md) */
     const sop = (g, x, y, z, w, h, col) => {
       const a0 = crH(x, z, 11) * TAU, dol = [x, y - 5, z];
-      if (crH(z, x, 12) < 0.38) {   // the herb: a low spiky cushion, its shoots standing out all round over dark gaps
-        const n = 7, k = 0.88 + 0.24 * crH(x, z, 13), cs = [0.46 * k, 0.49 * k, 0.34 * k], ct = [0.64 * k, 0.66 * k, 0.49 * k], cg = [0.25 * k, 0.26 * k, 0.18 * k], t = [x, y + h * 0.72, z], P = [], W = [], C = [];
-        for (let q = 0; q < 2 * n; q++) {
-          const kon = !(q & 1), a = a0 + (q + (kon ? 0.7 * (crH(x, z + q, 15) - 0.5) : 0)) / (2 * n) * TAU, r = w * (kon ? 0.95 + 0.6 * crH(x + q, z, 14) : 0.45), co = Math.cos(a), si = Math.sin(a);
-          P.push([x + co * r, y + (kon ? 0.05 + h * 0.42 * crH(z, x + q, 16) : 0.03), z + si * r]); W.push([co * 0.55, 0.83, si * 0.55]); C.push(kon ? ct : cg); }
-        for (let q = 0; q < 2 * n; q++) { const e = (q + 1) % (2 * n); g.triON(P[q], t, P[e], W[q], [0, 1, 0], W[e], dol, C[q], cs, C[e]); }
-        return; }
-      const n = 8, c1 = [col[0], col[1], lerp(col[2], col[1], 0.3)], c0 = [c1[0] * 0.58, c1[1] * 0.57, c1[2] * 0.52];
+      if (crH(z, x, 12) < 0.38) { const k = 0.88 + 0.24 * crH(x, z, 13); TK[6].add(x, y - 0.03, z, a0, w * (2.1 + 0.8 * crH(x, z, 14)), h * (0.85 + 0.4 * crH(z, x, 16)), [k, k, k]); return; }   // (the herb)
+      const n = 13, c1 = [col[0], col[1], lerp(col[2], col[1], 0.3)], c0 = [c1[0] * 0.58, c1[1] * 0.57, c1[2] * 0.52];
       for (let q = 0; q < n; q++) {
-        const a = a0 + (q + 0.7 * crH(x + q, z, 15)) / n * TAU, cs = Math.cos(a), sn = Math.sin(a), r = w * (0.7 + 0.6 * crH(z + q, x, 16)), bw = 0.05 + w * 0.09, N = [cs * 0.35, 0.94, sn * 0.35];
+        const a = a0 + (q + 0.7 * crH(x + q, z, 15)) / n * TAU, cs = Math.cos(a), sn = Math.sin(a), r = w * (0.5 + 0.85 * crH(z + q, x, 16)), bw = 0.022 + w * 0.05, N = [cs * 0.35, 0.94, sn * 0.35];
         g.triON([x + cs * 0.04 - sn * bw, y + 0.06, z + sn * 0.04 + cs * bw], [x + cs * r, y + h * (0.6 + 0.6 * crH(x, z + q, 17)), z + sn * r], [x + cs * 0.04 + sn * bw, y + 0.06, z + sn * 0.04 - cs * bw], N, N, N, dol, c0, c1, c0); }
     };
     let stozec = null; const mehki = new Set(), mehka = (g) => {
@@ -732,6 +772,7 @@
       API.Chunks = class extends Ch { get(x, z) { return trdo(x, z) ? nikjer.get(x, z) : mehka(super.get(x, z)); } };
       try { rob = World.ext.hivaRob({ scen: { get: (x, z) => trdo(x, z) ? nikjer.get(x, z) : mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
     }
+    TK[6].addTo(sceneryGroup, true);
     G.col = G.cov = P.edge = null;   // (build only)
     {   // the houses and the low walls in clay and brick (hvWallMat reads the chunks' uv as hvA)
       const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
