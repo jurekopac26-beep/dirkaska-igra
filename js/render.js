@@ -3611,7 +3611,8 @@ const Render = (function () {
   let propMeshes = {};
   const PROP_COLS = [[0.88, 0.33, 0.24], [0.95, 0.95, 0.94], [0.27, 0.6, 0.35], [0.2, 0.2, 0.22], [0.92, 0.89, 0.74]];   // instance tint: red / white / green / black / cream (painted tyres, the same as the tyre walls)
   const POST_SNOW = [1, 0.53, 0.13];                              // instance tint of the orange snow poles high up on Pikes Peak (a 'post' with col 1)
-  let propMat = null, propMatTyre = null;
+  let propMat = null, propMatTyre = null, propMatFar = null;
+  const PROP_FAR = new Set(['post', 'dpost', 'gpost', 'sign', 'stop', 'warn', 'msign', 'bsign', 'nsign', 'isign', 'iblock', 'iboard', 'zaprta', 'vboard']);   // (the delineators and the traffic signs: the far beam whole, as the road's, FAR_FULL; their own material, no draw call more)
   const RS_KINDS = new Set(['rssign', 'rschev', 'rsboard']);   // (the open roads' signs and boards: World's roadside, their faces on the world's atlas)
   const PROP_NOSHADOW = new Set(['sign', 'hydrant', 'bin', 'cabinet', 'mailbox', 'bollard', 'barrel', 'msign', 'bsign', 'nsign', 'zaprta', 'bench', 'rssign', 'rschev', 'rsboard', 'isign', 'iblock', 'iboard']);   // (the small street furniture, Medvode's thin signs on poles and bench, the open roads' signs and boards, the signs on the roundabouts' islands: no shadow pass of their own, the phone's budget)
   function propGeometry(kind) {
@@ -3791,7 +3792,7 @@ const Render = (function () {
     const ia = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); ia.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('iuv', ia);
     rsGlow(mat); return mat;
   }
-  function rsGlow(m) { if (m && m.emissive) m.emissive.setScalar(0.42 * sstep(0.6, 0.9, todK)); }   // (dusk and night: the sign faces in the headlights; by day as built)
+  function rsGlow(m) { if (!m || !m.emissive) return; m.emissive.setScalar(0.42 * sstep(0.6, 0.9, todK)); if (!m.defines) { m.defines = { FAR_FULL: '' }; m.needsUpdate = true; } }   // (dusk and night: the sign faces in the headlights; by day as built)
   // the knockable props drawn by the world's own mesh, not an instanced mesh of their kind: the braking boards on the verge (World's
   // brakeBoards: world.bbLoose; Core 'bboard', b.home: the pose it stood in). A board knocked (or pushed) moves its own vertices in that
   // mesh, rotated and moved as the prop is from where it stood: no draw call of its own, the number on it as it was. Only when its pose
@@ -3821,7 +3822,7 @@ const Render = (function () {
   function setupProps(race) {
     bbHome();   // (the braking boards, drawn in the world's own mesh: all standing where they were built for the new race)
     if (!race || !race.props) { for (const k in propMeshes) propMeshes[k].visible = false; return; }
-    if (!propMat) { propMat = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatTyre = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex.tyreTex }); }
+    if (!propMat) { propMat = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatTyre = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex.tyreTex }); propMatFar = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatFar.defines = { FAR_FULL: '' }; }
     const cap = race.propCap || {}, rg = (race.track && race.track.def && race.track.def.propRegion) || '';
     for (const kind in cap) {
       if (PROP_INWORLD.has(kind)) continue;   // (no instanced mesh of its own: see bbPose)
@@ -3830,7 +3831,7 @@ const Render = (function () {
       if (!m || m.userData.cap < cap[kind] || m.userData.rg !== rg || (m.userData.atlas || null) !== atlas) { propRg = rg;
         if (m) { scene.remove(m); m.geometry.dispose(); if (m.userData.atlas) m.material.dispose(); }
         const geo = propGeometry(kind);
-        m = new THREE.InstancedMesh(geo, atlas ? rsPropMat(geo, cap[kind]) : kind === 'tyre' || kind === 'tstack' ? propMatTyre : propMat, cap[kind]); m.userData.cap = cap[kind]; m.userData.rg = rg; m.userData.atlas = atlas;
+        m = new THREE.InstancedMesh(geo, atlas ? rsPropMat(geo, cap[kind]) : kind === 'tyre' || kind === 'tstack' ? propMatTyre : PROP_FAR.has(kind) ? propMatFar : propMat, cap[kind]); m.userData.cap = cap[kind]; m.userData.rg = rg; m.userData.atlas = atlas;
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = !PROP_NOSHADOW.has(kind); m.receiveShadow = true; m.frustumCulled = false;   // (the thin signs and the bench cast none: one draw call less each in the shadow pass)
         m.userData.warm = 2; scene.add(m); propMeshes[kind] = m;
       }
@@ -3887,13 +3888,14 @@ const Render = (function () {
   // the far beam (farBeam) on pale walls, fences and boards: only its own share of the light is held back, and only where it would burn out (up to
   // FAR_K nothing changes, above it the light flattens out towards FAR_M, in the surface's own colour). In every lit (Lambert) material; without the
   // far light (by day, on circuits, on a frozen track: farShow) NUM_SPOT_LIGHTS is 0 and the shader is the same as before
-  // (FAR_FULL, a material's own define: the far light whole, as before; the road's asphalt and what is laid on it, asphaltLook)
+  // (FAR_FULL, a material's own define: the far light whole, as before; the road's asphalt, asphaltLook, the delineators and the signs, PROP_FAR, rsGlow.
+  // farUp: what faces up, the lines and all that is laid on the road and the ground, is not held back either: only what stands, from 41 degrees off level whole)
   const FAR_K = '0.16', FAR_M = '0.42';
   { const L = THREE.ShaderLib.lambert, C = THREE.ShaderChunk, V = '#if NUM_SPOT_LIGHTS > 0\nvarying vec3 vFarF;\nvarying vec3 vFarB;\n#endif\n';
     const swap = (t, a, b) => { if (!t.includes(a)) throw new Error('farBeam: ' + a); return t.replace(a, () => b); };
     const at = C.lights_lambert_vertex.indexOf('#if NUM_SPOT_LIGHTS > 0'), add = 'directLightColor_Diffuse = PI * directLight.color;';
-    C.lights_lambert_vertex = C.lights_lambert_vertex.slice(0, at) + swap(swap(C.lights_lambert_vertex.slice(at), '#if NUM_SPOT_LIGHTS > 0', '#if NUM_SPOT_LIGHTS > 0\n\tvFarF = vec3( 0.0 ); vFarB = vec3( 0.0 );'),
-      add, add + '\n\t\tvFarF += saturate( dotNL ) * directLightColor_Diffuse; vFarB += saturate( -dotNL ) * directLightColor_Diffuse;');
+    C.lights_lambert_vertex = C.lights_lambert_vertex.slice(0, at) + swap(swap(C.lights_lambert_vertex.slice(at), '#if NUM_SPOT_LIGHTS > 0', '#if NUM_SPOT_LIGHTS > 0\n\tvFarF = vec3( 0.0 ); vFarB = vec3( 0.0 ); float farUp = inverseTransformDirection( geometry.normal, viewMatrix ).y;'),
+      add, add + '\n\t\tvFarF += saturate( dotNL ) * ( 1.0 - smoothstep( 0.75, 0.9, farUp ) ) * directLightColor_Diffuse; vFarB += saturate( -dotNL ) * ( 1.0 - smoothstep( 0.75, 0.9, -farUp ) ) * directLightColor_Diffuse;');
     L.vertexShader = V + L.vertexShader;
     const line = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';   // (left as it is: other materials replace it, the asphalt's asSm)
     L.fragmentShader = V + swap(L.fragmentShader, line, `#if NUM_SPOT_LIGHTS > 0 && ! defined( FAR_FULL )
