@@ -406,8 +406,8 @@
   "assets/tracks/ouninpohja.webp": "cdbe28093aff0082",
   "assets/tracks/palomar-rain.webp": "b74deefb2a7ad9f7",
   "assets/tracks/palomar.webp": "5c1e4fbe40f5e5d7",
-  "assets/tracks/rio-rain.webp": "dfe1cbe53fad171d",
-  "assets/tracks/rio.webp": "d1b40b2212910718",
+  "assets/tracks/rio-rain.webp": "e83126aca6dab8fc",
+  "assets/tracks/rio.webp": "30352617783cfd60",
   "assets/tracks/riverside-rain.webp": "aa7481b249913a73",
   "assets/tracks/riverside.webp": "e6fbe8256d0e31d1",
   "assets/tracks/riviera-rain.webp": "722bb147ce7f9083",
@@ -448,7 +448,7 @@
   "docs/proge/newcastle.md": "d9472bca17898568",
   "docs/proge/ouninpohja.md": "f16307d1f649bc3f",
   "docs/proge/palomar.md": "730cf722e931f108",
-  "docs/proge/rio.md": "d844e8cdd75182bc",
+  "docs/proge/rio.md": "7731edd6dc71a6e2",
   "docs/proge/riverside.md": "44aa59965dd246a8",
   "docs/proge/sani.md": "5ec334a368a3669d",
   "docs/proge/sogeri.md": "8755862b3392109b",
@@ -528,6 +528,10 @@
   "docs/slike/ouninpohja/vprasanje-start-0m.webp": "13a92186573f917a",
   "docs/slike/ouninpohja/vprasanje-vas-6250m.webp": "60f145db6b762b9b",
   "docs/slike/ouninpohja/vprasanje-vas-6450m.webp": "25073a41a52e83f5",
+  "docs/slike/rio/rio-notranji-del-potem.webp": "2e027c1e444107a4",
+  "docs/slike/rio/rio-notranji-del-prej.webp": "3289ff6dfc97bb13",
+  "docs/slike/rio/rio-osm-zgodovina.webp": "90a48e3848050361",
+  "docs/slike/rio/rio-stanje-2412.webp": "57b5d1df113c390c",
   "js/tracks/baldy.js": "44ba2ee7cd00870c",
   "js/tracks/bangsaen.js": "93e82ad6820273ce",
   "js/tracks/beartooth.js": "98aecd81b32c1336",
@@ -583,7 +587,7 @@
   "js/world-mulholland.js": "f7a5900740bccc8b",
   "js/world-newcastle.js": "11ebf321abf1a0ba",
   "js/world-palomar.js": "2765f57b8c68fe5b",
-  "js/world-rio.js": "07e265f0f1cb919e",
+  "js/world-rio.js": "3bbc5875a75dd9e2",
   "js/world-riverside.js": "247f7779ca7cbc5a",
   "js/world-sani.js": "d8562049d7c60750",
   "js/world-suzuka.js": "218fd81eced89da6",
@@ -694,7 +698,7 @@
   "tests/bangsaen.test.js": "02c21d8efe12f66c",
   "tests/beartooth.test.js": "2a2c00ed21a2fbb4",
   "tests/bigsur.test.js": "4068fc7d414012dd",
-  "tests/browser/rio.test.mjs": "f83193ae2e3cf134",
+  "tests/browser/rio.test.mjs": "db97bd6936c23ca3",
   "tests/browser/townsville.test.mjs": "5eac204579d71b58",
   "tests/detroit.test.js": "6266b08504f0522b",
   "tests/espinazo.test.js": "4ba2ae4a3310574b",
@@ -1037,6 +1041,11 @@
    "datum": "2026-12-25",
    "proga": "ouninpohja",
    "razlog": "Ouninpohja: »Posodobi se vse nove proge ki pridejo na menu« (uporabnik, 24. 12. 2026; docs/odlocitve.md, »Proge v meniju«); slike preimenovane po izbiri uporabnika 25. 12. 2026"
+  },
+  {
+   "datum": "2026-12-25",
+   "proga": "rio",
+   "razlog": "Rio de Janeiro: »Posodobi se vse nove proge ki pridejo na menu« (uporabnik, 24. 12. 2026; docs/odlocitve.md, »Proge v meniju«)"
   }
  ]
 }
