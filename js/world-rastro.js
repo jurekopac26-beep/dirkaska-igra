@@ -203,7 +203,7 @@
      drawn ground's colour, the middle keeps a part of its own. A tuft or a cushion (a cone of 5 or 6 sides, all sharing one apex) becomes a tussock of
      leaning blades on the plateau's natural grassland (campos de altitude), where the grass grows in clumps (three in ten of the
      wider cushions stay shrubs there), and at the forest's edge below it a low uneven bush. The places, the sizes and the random draws stay. tla(x, z): the drawn ground's colour there; base: the map's zero above the sea */
-  function rrMehko(tla, base, fn) {
+  function rrMehko(root, tla, base, fn) {
     const st = { krpe: 0, sopi: 0, grmi: 0 }, own = new Set(), m = API.pkGMean || 0.8, gnd = (p) => { const c = tla(p[0], p[2]); return [c[0] * m, c[1] * m, c[2] * m]; };
     const mix = (a, b, t, k) => [lerp(a[0], b[0], t) * k, lerp(a[1], b[1], t) * k, lerp(a[2], b[2], t) * k];
     const tussock = (g, x, y, z, w, h, c, gc, R) => {   // two rings of blades, each a single face seen from outside, its normals tipped up as the lawn's under it
@@ -227,7 +227,7 @@
         return triO.call(this, a, b, c, col, inn, cb, cc, ...uv); };
       return g; };
     const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return wrap(super.get(x, z)); } };
-    try { fn(); } finally { API.Chunks = Ch; for (const g of own) delete g.triO; }
+    try { fn(); root.traverse(o => { if (o.name === 'rob') o.userData.noAO = true; }); } finally { API.Chunks = Ch; for (const g of own) delete g.triO; }   // (noAO: World's contact shading would lay a dark strip at every steep face of a bush)
     return st;
   }
   // the knockable roadside posts: white with a black top
@@ -794,7 +794,7 @@
       out.dyn.rrMist = { L, root }; rrMist(out.dyn.rrMist, 0);
     }
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) out.mehko = rrMehko((x, z) => {   // (the roadside ground for the chase camera: js/world-chase-bt15.js, its shapes made natural: rrMehko)
+    if (World.ext && World.ext.goreRob) out.mehko = rrMehko(root, (x, z) => {   // (the roadside ground for the chase camera: js/world-chase-bt15.js, its shapes made natural: rrMehko)
       const q = vrNear(x, z), o = Math.abs(q.lat), si = q.lat > 0 ? 1 : 0, p = q.i >= 0 && vcR ? vp[si][q.i] : null; if (!p || o > p[4][0]) return rrGCol(x, z);
       const c = vcR[si][q.i]; for (let k = 1; k < 5; k++) if (o <= p[k][0]) { const a = c[k - 1], b = k === 1 ? c[5] : c[k], t = clamp((o - p[k - 1][0]) / (p[k][0] - p[k - 1][0] || 1), 0, 1); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
       return c[4]; }, base, () => World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: caSlope, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] }));
