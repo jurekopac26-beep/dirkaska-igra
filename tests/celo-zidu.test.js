@@ -23,6 +23,7 @@ const strm = (T, k, q, wx, wz, pen, nx, nz, out) => CELO.strmina({ vx: -20 * nx,
 
 // en avto (rally) sam na progi, brez vnosov, 3 s. hit: najmočnejši udarec v ograjo (m/s); skok: največ, kolikor se je avto v koraku premaknil
 // dlje od hitrost krat korak (m); dotik: koraki z dotikom ograje; boksi: koraki, ko ga igra šteje v bokse; odtis: lega in hitrost vsakega koraka
+// prva: udarec in škoda, dokler je avto na strani ceste, na kateri je začel (ob prvi ograji); po odhodu od nje gre v ovinku lahko še čez cesto v nasprotno
 function tek(K, o) {
   Math.random = SIM.seeded(20261223); K.setTest({ cv: o.cv });
   const T = new K.Track(K.TRACKS.find(d => d.id === o.tid));
@@ -34,17 +35,18 @@ function tek(K, o) {
   for (let g = 1; g <= m.gears.length; g++) { c.gear = g; if (v / m.rw * m.gears[g - 1] * m.final * 9.5493 < m.redline * 0.9) break; }
   T.query(c.x, c.z, -1, c.q);
   const h = crypto.createHash('sha256'), b = Buffer.alloc(48);
-  let hit = 0, skok = 0, dotik = 0, boksi = 0;
+  let hit = 0, skok = 0, dotik = 0, boksi = 0, prva = null; const stran = c.q.d;
   for (let k = 0; k < 3 * 120; k++) {
     const x = c.x, z = c.z, sp = Math.hypot(c.vx, c.vz);
     c.wallX = NaN; race.step(DT);
+    if (!prva && stran * c.q.d < 0) prva = { hit, dmg: c.dmg };
     skok = Math.max(skok, Math.hypot(c.x - x, c.z - z) - sp * DT); hit = Math.max(hit, c.hitWall);
     if (!Number.isNaN(c.wallX)) dotik++;
     if (c.inPit) boksi++;
     [c.x, c.z, c.h, c.vx, c.vz, c.w].forEach((n, i) => b.writeDoubleLE(n, i * 8)); h.update(b);
     c.hitWall = 0; c.hitCar = 0; c.fxWall = 0;   // (kot jih igra počisti po vsakem koraku)
   }
-  return { hit, skok, dotik, boksi, dmg: c.dmg, kmh: Math.hypot(c.vx, c.vz) * 3.6, odtis: h.digest('hex').slice(0, 16) };
+  return { hit, skok, dotik, boksi, prva: prva || { hit, dmg: c.dmg }, dmg: c.dmg, kmh: Math.hypot(c.vx, c.vz) * 3.6, odtis: h.digest('hex').slice(0, 16) };
 }
 // 45 m pred nosom zidu boksov na vhodu, sredina avta na črti zidu + odmik (m; + proti boksom, - proti stezi), naravnost
 const predNosom = (odmik) => (T) => { const J = T.pitJ(), sN = T.startS + J.ga, pz = T.pitAt(sN + 2), i = T.idx(sN - 45), off = pz.sd * (pz.wall + odmik);
@@ -137,7 +139,7 @@ for (const kmh of [60, 120]) {   // (60 km/h s krajšim zaletom: ob ograji je tr
   const ime = `sosnova, desna ograja v obratni smeri, končna točka poševnega dela, ${kmh} km/h`;
   const o = { tid: 'sosnova', cv: 6, kmh, kje: predKoncem(1, -1, 0.05, kmh < 100 ? 12 : 20) }, r = tek(C, o), s = tek(BREZ.Core, o), o1 = Object.assign({}, o, { cv: 1 });
   check(`${ime}: Realistična, udarec, skok manjši kot brez modula`, r.hit > 0.4 * kmh / 3.6 && r.dmg > 0.01 && r.skok < 0.06 && r.skok < s.skok, f(r));
-  check(`${ime}: brez modula zdrs vstran brez škode`, s.skok > 0.08 && s.hit < 3 && s.dmg === 0, f(s));
+  check(`${ime}: brez modula zdrs vstran brez škode`, s.skok > 0.08 && s.prva.hit < 3 && s.prva.dmg === 0, `ob tej ograji udarec ${s.prva.hit.toFixed(1)} m/s; vse 3 s: ${f(s)}`);
   check(`${ime}: Simulacija enaka kot brez modula`, tek(C, o1).odtis === tek(BREZ.Core, o1).odtis);
 }
 { // resnična geometrija: odriv modula na strmih odsekih (obe strani, začetek, sredina in konec odseka). S sredine odseka, če ostane v istem odseku, pristane

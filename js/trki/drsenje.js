@@ -33,7 +33,23 @@
    malo vrtenja. Trak in stebrički avto v resnici poravnajo in spustijo (izhodni kot 5–20°, dotik 0,3–0,6 s: OCENA), zato ob jeklu
    (in lesu) velja ves zasuk: v prvem dotiku in pri speljevanju (nos v ograji), v ustaljenem drsenju pri hitrosti pa spet delež jedra,
    da ograja drseči avto zavira tako kot prej. Beton, gume in bale: kot prej (ob betonu bi avto s 7° nato obstal ob njem, gume bi
-   manj zavirale). Samo klasična fizika: v novi drži avto ob vsaki ograji guma, ne delež zasuka.
+   manj zavirale). V oknu po udarcu (spodaj) velja ves zasuk ob vsaki snovi in v obeh fizikah.
+
+   Odhod po udarcu (nadgradnja trkov 25. 12. 2026): avto, ki je brez volana s 5–30° zadel ograjo, je ob njej ostal (klasična fizika pri
+   60 km/h ob vsaki snovi in kotu, nova skoraj vedno) ali jo je zapustil komaj 1–2° od nje (jeklo pri 100 km/h). Izpis po korakih:
+   udarec nosu da avtu zasuk in hitrost od ograje, vožnja pa oboje v 60–150 ms izniči. Klasična: krmilni zakon zasuka ustavlja vrtenje
+   s ~310 °/s2 ne glede na zdrs gum, zato se nos ustavi še pod kotom v ograji in udarca repa ni; bočno hitrost pobere trenje zdrsa. Nova:
+   skok smeri ob udarcu šteje za ovinek, zato nos zaniha 5° nazaj v ograjo in jo zadene še enkrat, nato gume avto zavijejo vanjo.
+   Zato prvi pravi udarec (ali naslon, hitrejši od vz) odpre okno T sekund, v katerem avto namesto krmilnih zakonov vozita dve osi gum
+   (gume: bočna sila po zdrsu osi, nasičena pri A), prednja s kolesi, kot jih ima volan. Rep v oknu udari ob ograjo že pri počasnem
+   dotiku (rep, prag), z ročico rk, ker je avto takrat skoraj vzporeden in sunek prevzame ves bok; nosu nikoli ne zasuka nazaj v ograjo.
+   Ko je nos o0 do o1 stopinj stran od vzporednice, ko se vrti v ograjo (gume, volan vanjo) ali ko okno poteče, vozijo spet običajni
+   zakoni (zvezen prehod). Okno se znova odpre šele, ko je avto G sekund prost ograje, zato je drsenje ob njej tako kot prej. Naključja
+   ni, avto brez dotika ograje okna nima.
+   Zgled (docs/trki-realizem.md: beton 20–25° pri 100 km/h izhod 3–10°, jeklo 5–20°, pri 5–10° 0–3°; dva sunka, udarec repa 0,15–0,3 s za
+   udarcem nosu). Vrednosti so OCENA, izbrane z meritvijo ob dveh snoveh, 5–90° in 60–200 km/h v obeh fizikah, po fizikalnem razlogu:
+   s0 (dirkaška guma ~20 na radian), st (statična rezerva 5–10 % medosja), vm (gumi naraste bočna sila s potjo 0,5–0,8 m, ne takoj),
+   eR in eTk (počasni sunki so bolj prožni od hitrih). Ostane: jeklo 30° pri 60 km/h, kjer nos ob mehkem traku ostane v ograji.
 
    Številke (docs/trki-realizem.md, odstopanja 13, 27 in 43: trenje avta ob betonu 0,15–0,4, karoserije ob jeklu 0,2–0,4; številke v
    dokumentu so navedene iz spomina, zato je vse spodaj OCENA; tako je potrdil uporabnik, kartica trki-c-drsenje, možnost 1:
@@ -74,12 +90,49 @@ var TRKI_DRSENJE = (function () {
   // -> množitelj praga udarca (KC.wall.v0) za avto, ki že drsi ob ograji: 1 ob prvem dotiku, do K_PRAG pri polnem drsenju
   function prag(c) { return 1 + (K_PRAG - 1) * delez(c); }
   // -> delež zasuka iz ročice, ki ga naslonjeni vogal da avtu: w (jedro, CSK.wallYaw), ob jeklu zas; v ustaljenem drsenju pri hitrosti spet w
-  function zasuk(c, sn, v, w) { var z = TABELA[vrsta(sn)].zas; return z > w ? z - (z - w) * delez(c) * hitrost(v) : w; }
+  function zasuk(c, sn, v, w) { if (c.ogd && c.ogd.t > 0) return w + (OD.zas - w) * okno(c); if (c.phys === 'nova') return w; var z = TABELA[vrsta(sn)].zas; return z > w ? z - (z - w) * delez(c) * hitrost(v) : w; }
   // en korak stanja: stik = avto se je v tem koraku naslonil na ograjo (jedro kliče samo, če se je, ali če stanje že obstaja)
   function korak(c, stik, dt) {
     var h = dt > 0 ? dt : DT0, t = c.ogrT > 0 ? c.ogrT : 0;
     t = stik ? Math.min(T_POLNO, t + h) : Math.max(0, t - h * T_POLNO / T_PUSTI);
     c.ogrT = t;
   }
-  return { tabela: TABELA, kot: KOT, T_POLNO: T_POLNO, T_PUSTI: T_PUSTI, K_PRAG: K_PRAG, V_NIC: V_NIC, V_POLNO: V_POLNO, vrsta: vrsta, delez: delez, hitrost: hitrost, mu: mu, prag: prag, zasuk: zasuk, korak: korak };
+  // ---- odhod po udarcu (vse OCENA, glej glavo) ----
+  // T, T1: trajanje okna in njegov iztek (s); T2: toliko s traja okno vsaj še po prvem udarcu repa, da avto ograjo res zapusti;
+  // G: s prostega teka do novega okna; vz: naslon, ki okno odpre (m/s pravokotno na ograjo);
+  // A: največji bočni pospešek gum (m/s2); s0: zdrs (tan kota), pri katerem se začnejo nasičiti; vm: najmanjša hitrost za zdrs (m/s);
+  // st: statična rezerva (zadnja os drži toliko več); vol: kot prednjih koles ob polnem volanu (rad); zas: delež zasuka naslonjenega vogala;
+  // prag, rk, eR, eTk: prvi udarec repa (delež praga udarca KC.wall.v0, ročica, dodana prožnost, delež KC.wall.eT); rw, rx: vrtenje, ki
+  // po njem ostane (delež, največ rad/s); o0, o1: nos stopinj stran od vzporednice, med katerima okno prepusti vožnjo običajnim zakonom;
+  // wi: vrtenje nosu v ograjo (rad/s), od katerega vozijo običajni zakoni, dokler nos kaže vanjo (ob gumah se avto sicer zavrti)
+  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wi: 0.3 };
+  // udarec ali hitrejši naslon enega vogala (nx, nz: pravokotnica ograje proti cesti; zadaj: zadnji vogal): odpre okno, če je avto prost
+  function udarec(c, nx, nz, zadaj) {
+    var o = c.ogd; if (!o) return;   // (avto brez tega stanja: goli avti v testih)
+    if (o.t > 0) { if (zadaj && o.n++ < 1 && o.t < OD.T2) o.t = OD.T2; } else { if (o.g > 0) return; o.t = OD.T; o.n = zadaj ? 1 : 0; }
+    o.x = nx; o.z = nz;
+  }
+  function stik(c) { if (c.ogd) c.ogd.g = OD.G; }
+  // -> ali avto po udarcu nosu še čaka na prvi udarec repa
+  function rep(c) { var o = c.ogd; return !!o && o.t > 0 && o.n < 1; }
+  // en korak časa (jedro: Car.step, samo dokler kaj teče)
+  function tek(c, dt) { var o = c.ogd; if (o.g > 0) o.g -= dt; if (o.t > 0) { o.t -= dt; if (!(o.t > 0)) o.t = 0; } }
+  // -> koliko je okno odprto, 0–1 (iztek zadnjih T1 s)
+  function okno(c) { var o = c.ogd; return o.t > 0 ? (o.t >= OD.T1 ? 1 : o.t / OD.T1) : 0; }
+  // -> delež vožnje, ki ga imata osi gum namesto krmilnih zakonov, 0–1
+  function vozi(c) {
+    var o = c.ogd, k = okno(c), h = c.h, u, a, i; if (!(k > 0)) return 0;
+    u = Math.asin(Math.max(-1, Math.min(1, Math.cos(h) * o.x + Math.sin(h) * o.z))) * 180 / Math.PI;
+    if (u < 0) { i = (Math.sin(h) * o.x - Math.cos(h) * o.z) * c.w; if (i > 0) k *= 1 - Math.min(1, u / -2) * Math.min(1, i / OD.wi); }
+    a = (u - OD.o0) / (OD.o1 - OD.o0); a = a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+    return k * (1 - a);
+  }
+  function sat(x) { return x / Math.sqrt(1 + x * x); }
+  // bočna sila (o.F, N) in sprememba zasuka v koraku (o.w, rad/s) dveh osi gum; vl, vt: hitrost naprej in vstran, s: volan −1..1, aL: oprijem (m/s2)
+  function gume(c, vl, vt, s, aL, dt) {
+    var M = c.m, a = M.a, b = M.b, L = a + b, vr = Math.max(OD.vm, Math.abs(vl)) * OD.s0, A = Math.min(aL, OD.A), o = c.ogd;
+    var Ff = -M.mass * A * (1 - OD.st) * (b / L) * sat((vt + a * c.w - OD.vol * s * vl) / vr), Fr = -M.mass * A * (1 + OD.st) * (a / L) * sat((vt - b * c.w) / vr);
+    o.F = Ff + Fr; o.w = (a * Ff - b * Fr) / c.I * dt;
+  }
+  return { odhod: OD, udarec: udarec, stik: stik, rep: rep, tek: tek, okno: okno, vozi: vozi, gume: gume, tabela: TABELA, kot: KOT, T_POLNO: T_POLNO, T_PUSTI: T_PUSTI, K_PRAG: K_PRAG, V_NIC: V_NIC, V_POLNO: V_POLNO, vrsta: vrsta, delez: delez, hitrost: hitrost, mu: mu, prag: prag, zasuk: zasuk, korak: korak };
 })();
