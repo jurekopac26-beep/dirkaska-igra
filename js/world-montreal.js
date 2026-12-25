@@ -222,9 +222,9 @@
      mower's lighter and darker ones, its stripes, the leaf litter and bare soil: js/world-chase-bt58.js, bt83.js, shared code, left as
      it is) are each drawn in around their own middle and toned towards the lawn, here, after they are built. A patch is a connected
      flat piece wider than 2 m; the tufts, cushions and shrubs stay, and so do the dust and rubber on the asphalt. ---- */
-  const MT_LAWN = [0.235, 0.445, 0.105], MT_PATCH = { k: 0.6, green: 0.62, brown: 0.45 };
+  const MT_PATCH = { k: 0.6, green: 0.85, brown: 0.6 };
   function mtPatches(C, n0) {
-    const { root, near } = C, st = { zelene: 0, rjave: 0 };
+    const { root, near } = C, st = { zelene: 0, rjave: 0 }, avg = C.tex.grass && C.tex.grass.avgCol || [0.35, 0.53, 0.23];   // (the grass picture's mean colour: the lawn's is this times its vertex colour)
     const ms = []; for (let q = n0; q < root.children.length; q++) root.children[q].traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry && m.position.lengthSq() === 0 && m.parent.position.lengthSq() === 0) ms.push(m); });
     for (const m of ms) {
       const g = m.geometry, P = g.attributes.position, Cc = g.attributes.color; if (!P || !Cc || g.index) continue;
@@ -244,10 +244,10 @@
         if (e.hi > 0.3 || e.lo < -0.3 || Math.hypot(e.x1 - e.x0, e.z1 - e.z0) < 2) continue;
         const cx = e.sx / e.n, cz = e.sz / e.n, green = e.g > 1.25 * e.r;
         if (!green && near(cx, cz).d < 0.3) continue;   // (the dust and the rubber by the asphalt, inside the walls)
-        const kc = green ? MT_PATCH.green : MT_PATCH.brown, ks = MT_PATCH.k;
+        const kc = green ? MT_PATCH.green : MT_PATCH.brown, ks = MT_PATCH.k, lawn = C.gcol(cx, cz).map((v, q) => v * avg[q]);
         for (const i of e.v) { const x = pa[i * 3], z = pa[i * 3 + 2], l = pa[i * 3 + 1] - mtGround(x, z), X = cx + (x - cx) * ks, Z = cz + (z - cz) * ks;
           pa[i * 3] = X; pa[i * 3 + 2] = Z; pa[i * 3 + 1] = mtGround(X, Z) + l;
-          for (let c = 0; c < 3; c++) ca[i * 3 + c] += (MT_LAWN[c] - ca[i * 3 + c]) * kc; }
+          for (let c = 0; c < 3; c++) ca[i * 3 + c] += (lawn[c] - ca[i * 3 + c]) * kc; }
         st[green ? 'zelene' : 'rjave']++; ch = true;
       }
       if (ch) { P.needsUpdate = true; Cc.needsUpdate = true; g.computeBoundingSphere(); if (g.boundingBox) g.computeBoundingBox(); }
@@ -267,22 +267,31 @@
     const VG = World.rastje ? World.rastje.tla(C.def, { lc: (x, z) => { const k = cell(x, z); return G.wet[k] ? 3 : G.kind[k]; }, dist: (x, z) => G.dT[cell(x, z)],
       gcol: (x, z) => KCOL[G.kind[cell(x, z)]].slice(), avg: (C.tex.grass && C.tex.grass.avgCol || [0.35, 0.53, 0.23]).map(v => v * 255), x0: G.x0, z0: G.z0, x1: G.x1, z1: G.z1 }) : null;
     C.rastjeTla = VG;
+    const nodeCol = (gi, gj) => {   // (the ground's colour at a node of the 4 m grid; C.gcol: the same anywhere, for what must melt into the lawn)
+      const k = gj * G.nx + gi, x = G.x0 + gi * G.c, z = G.z0 + gj * G.c, h = G.H[k], kd = G.wet[k] ? 3 : G.kind[k];
+      const n1 = hash(gi, gj), n2 = 0.92 + 0.16 * Math.sin(x * 0.031 + Math.sin(z * 0.027) * 2) * Math.sin(z * 0.023 + x * 0.007);
+      let col = KCOL[kd].map(v => v * n2 * (0.96 + 0.08 * n1));
+      if (kd === 0 || kd === 6 || kd === 7) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
+        const dry = sstep(0.35, 0.9, Math.sin(x * 0.011 + Math.sin(z * 0.017) * 1.7) * Math.sin(z * 0.013 - x * 0.004)) * 0.7, dt = G.dT[k];
+        const worn = dt > 7 && dt < 34 ? sstep(7, 11, dt) * sstep(34, 22, dt) * (0.45 + 0.35 * n1) : 0;
+        const t = Math.min(0.85, dry + worn), gy = (col[0] + col[1] + col[2]) / 3; col = [lerp(col[0], gy * 1.22, t), lerp(col[1], gy * 1.06, t), lerp(col[2], gy * 0.72, t)];
+      } else if (kd === 1) { const lit = sstep(0.55, 0.95, n1) * 0.45; col = [lerp(col[0], 0.6, lit), lerp(col[1], 0.52, lit), lerp(col[2], 0.38, lit)]; }   // (under the maples: leaf litter in the shade)
+      if (VG && PLANT[kd]) col = col.map((v, q) => v * VG[q]);
+      const sd = G.SD[k]; if (sd < 5) { const t = sstep(5, 0.5, sd); col = [lerp(col[0], 0.72, t), lerp(col[1], 0.69, t), lerp(col[2], 0.6, t)]; }   // (the banks: stony, rip-rap)
+      if (h < WL) { const t = sstep(WL, WL - 2, h); col = [lerp(col[0], 0.42, t), lerp(col[1], 0.42, t), lerp(col[2], 0.36, t)]; }
+      return col;
+    };
+    C.gcol = (x, z) => {   // (between the nodes as the mesh's own two triangles show it)
+      const u0 = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), v0 = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = Math.floor(u0), j = Math.floor(v0), u = u0 - i, v = v0 - j, b = nodeCol(i + 1, j), c = nodeCol(i, j + 1);
+      const o = u + v <= 1 ? nodeCol(i, j) : nodeCol(i + 1, j + 1), ko = u + v <= 1 ? 1 - u - v : u + v - 1, kb = u + v <= 1 ? u : 1 - v, kc = u + v <= 1 ? v : 1 - u;
+      return [0, 1, 2].map(q => o[q] * ko + b[q] * kb + c[q] * kc);
+    };
     for (let cj = 0; cj < G.nz - 1; cj += S) for (let ci = 0; ci < G.nx - 1; ci += S) {
       const ni = Math.min(S, G.nx - 1 - ci), nj = Math.min(S, G.nz - 1 - cj);
       const P = [], Cl = [], U = [], I = [];
       for (let j = 0; j <= nj; j++) for (let i = 0; i <= ni; i++) {
-        const k = (cj + j) * G.nx + ci + i, x = G.x0 + (ci + i) * G.c, z = G.z0 + (cj + j) * G.c, h = G.H[k], kd = G.wet[k] ? 3 : G.kind[k];
-        const n1 = hash(ci + i, cj + j), n2 = 0.92 + 0.16 * Math.sin(x * 0.031 + Math.sin(z * 0.027) * 2) * Math.sin(z * 0.023 + x * 0.007);
-        let col = KCOL[kd].map(v => v * n2 * (0.96 + 0.08 * n1));
-        if (kd === 0 || kd === 6 || kd === 7) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
-          const dry = sstep(0.35, 0.9, Math.sin(x * 0.011 + Math.sin(z * 0.017) * 1.7) * Math.sin(z * 0.013 - x * 0.004)) * 0.7, dt = G.dT[k];
-          const worn = dt > 7 && dt < 34 ? sstep(7, 11, dt) * sstep(34, 22, dt) * (0.45 + 0.35 * n1) : 0;
-          const t = Math.min(0.85, dry + worn), gy = (col[0] + col[1] + col[2]) / 3; col = [lerp(col[0], gy * 1.22, t), lerp(col[1], gy * 1.06, t), lerp(col[2], gy * 0.72, t)];
-        } else if (kd === 1) { const lit = sstep(0.55, 0.95, n1) * 0.45; col = [lerp(col[0], 0.6, lit), lerp(col[1], 0.52, lit), lerp(col[2], 0.38, lit)]; }   // (under the maples: leaf litter in the shade)
-        if (VG && PLANT[kd]) col = col.map((v, q) => v * VG[q]);
-        const sd = G.SD[k]; if (sd < 5) { const t = sstep(5, 0.5, sd); col = [lerp(col[0], 0.72, t), lerp(col[1], 0.69, t), lerp(col[2], 0.6, t)]; }   // (the banks: stony, rip-rap)
-        if (h < WL) { const t = sstep(WL, WL - 2, h); col = [lerp(col[0], 0.42, t), lerp(col[1], 0.42, t), lerp(col[2], 0.36, t)]; }
-        P.push(x, h, z); Cl.push(col[0], col[1], col[2]); U.push(x / 14, -z / 14);
+        const gi = ci + i, gj = cj + j, x = G.x0 + gi * G.c, z = G.z0 + gj * G.c, col = nodeCol(gi, gj);
+        P.push(x, G.H[gj * G.nx + gi], z); Cl.push(col[0], col[1], col[2]); U.push(x / 14, -z / 14);
       }
       const W1 = ni + 1;
       for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
@@ -338,29 +347,38 @@
   const MT_GLOD = 64;
 
   /* ---- the water: one plane at the water's level (the river, the seaway, the rowing basin, the lake, the canals: the ground keeps it out where
-     it is land), the shore band along the waterline near the island (paler shallows, the foam lapping on the rip-rap) ---- */
+     it is land), the shore band along the waterline near the island (paler shallows, the foam lapping on the bank). Its colour: a dark grey-green,
+     after the satellite's own mean over the water here (tools/montreal/montreal.json, cover: 393e3e), without the shared picture of blue water with
+     light lines on it. ---- */
   function mtWater(C) {
-    const G = MG, O = { color: 0x4a7f8e, len: 1.6, amp: 0.9, refl: 0.5, land: 0.25, shal: 0.25, lap: 0.3 };
+    const G = MG, O = { color: 0x35504c, len: 1.6, amp: 0.55, refl: 0.35, land: 0.45, shal: 0.25, lap: 0.25, plain: true };
     const wm = K.waterMat(C.tex, O), S = 7000, g = new THREE.PlaneGeometry(2 * S, 2 * S, 1, 1); g.rotateX(-Math.PI / 2);
     const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) - 0.5) * 2 * S / 9, (uv.getY(k) - 0.5) * 2 * S / 9);
     const m = new THREE.Mesh(g, wm); m.position.set((G.x0 + G.x1) / 2, WL, (G.z0 + G.z1) / 2); m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; C.root.add(m);
     C.out.dyn.water = C.tex.water;
+    // the shared rules know a water by its picture, and this one has none: no cloud shadows on it (worked out per corner, four of them on 14 km),
+    // and none of the shared picnic glades in the woods (js/world-zivali.js; under a pictured plane this wide it never found a free place either)
+    wm.userData.noCloud = true; C.out.lifeAvoid = () => true;
     const sd = (x, z) => gAt(G.dT, x, z) > 320 ? 99 : -gAt(G.SD, x, z);   // (the band only along the shores near the circuit: the rest is open water to it)
     for (let z = G.z0; z < G.z1; z += 512) for (let x = G.x0; x < G.x1; x += 512) {   // (in 512 m tiles: culled apart)
-      const band = K.shoreBand(x, z, Math.min(G.x1, x + 512), Math.min(G.z1, z + 512), WL + 0.01, sd, 9, { F: 4 }); if (band) K.addShore(C.root, band, wm, O); }
+      const band = K.shoreBand(x, z, Math.min(G.x1, x + 512), Math.min(G.z1, z + 512), WL + 0.01, sd, 9, { F: 4 }), sh = band && K.addShore(C.root, band, { map: C.tex.water, color: wm.color }, O); if (sh) sh.material.userData.noCloud = true; }   // (the waves' clock from the shared picture)
   }
 
   /* ---- the circuit: asphalt (the racing line rubbered in, darker in the braking zones), white edge lines, red and white kerbs, the verges
      inside the barriers (grass, or asphalt run-off where the barrier stands far out; the junctions' mouths paved), the start line and the grid ---- */
+  // where OpenStreetMap has a rolled kerb (metres after the start, side: 1 right): the bends' insides and the exits' outsides. Drawn only: what
+  // the tyres feel stays the shared model's (T.curb)
+  const MT_KERBS = [[436, 480, -1], [502, 592, 1], [616, 672, -1], [914, 946, 1], [962, 1006, -1], [978, 1068, 1], [1436, 1490, -1], [1496, 1544, 1],
+    [1600, 1640, -1], [2202, 2232, 1], [2246, 2296, -1], [2868, 2930, 1], [2974, 3034, -1], [4094, 4112, 1], [4120, 4146, -1], [4174, 4220, 1]];
   function mtRoad(C) {
     const { T, N, w, ds, tex, Pt, addM } = C, CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); C.out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: tex.curb, vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true });
     C.aMat = aMat; C.lMat = lMat;
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
-    for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) if (side * k > 0 || Math.abs(k) > 1 / 60) kerb[side > 0 ? 1 : 0][i] = 1; }
+    for (const [a, b, side] of MT_KERBS) for (let d = a; d <= b; d += 1) kerb[side > 0 ? 1 : 0][T.idx(C.sAt(d))] = 1;
     K.pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
-    for (let d = 4174; d <= 4219; d += 1) kerb[1][T.idx(C.sAt(d))] = 1;   // (OSM: a kerb on the right into the last straight's end, 4174-4219 m; drawn only, on the verge)
+    const rise = (a, i) => { let f = 1; for (const q of [-2, -1, 1, 2]) if (!a[(i + q + N) % N]) f = Math.min(f, Math.abs(q) < 2 ? 0.25 : 0.65); return f; };   // (a kerb rises out of the verge over its first 4 m and sinks into it again)
     const brk = new Float32Array(N);
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-60, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
     const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.84 - (0.15 + 0.12 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * (0.96 + 0.06 * Math.sin(i * 0.013)); if (Math.abs(o) > w * 0.92) k -= 0.03; return [k, k, k * 1.02]; };
@@ -377,10 +395,10 @@
         for (const side of [-1, 1]) {
           const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i], kb = kerb[si][i], e0 = w + (kb ? T.curbW : 0);
           if (kb) { const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], vv = ii * ds / 2, sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
-            const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], vv])); if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk; } else pk[si] = -1;
+            const f = rise(kerb[si], i), rk = gk.row(o.map(k => Pt(i, side * pf[k][0], lerp(0.024, pf[k][1], f))), o.map(k => sh[k]), o.map(k => [us[k], vv])); if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk; } else pk[si] = -1;
           // the verge from the kerb (or the edge) to the barrier: grass, paved in the run-offs (the barrier far out) and the junctions' mouths
-          const paved = (side > 0 ? T.gravR : T.gravL)[i] && !(jMouth[si][i] > 0.01), gc = C.rastjeTla ? [0.72, 0.78, 0.62].map((v, q) => v * C.rastjeTla[q]) : [0.72, 0.78, 0.62], ys = -0.02;
-          if (!kb) { const vp = [Pt(i, side * w, 0.022), Pt(i, side * (w + 0.7), -0.02)], vc = [gc, gc], op = side > 0 ? vp : vp.slice().reverse();   // (a narrow grass edge along the asphalt; the ground mesh beyond)
+          const paved = (side > 0 ? T.gravR : T.gravL)[i] && !(jMouth[si][i] > 0.01), ys = -0.02;
+          if (!kb) { const vp = [Pt(i, side * w, 0.022), Pt(i, side * (w + 0.7), -0.02)], op = side > 0 ? vp : vp.slice().reverse(), vc = op.map(p => C.gcol(p[0], p[2]));   // (a narrow edge along the asphalt in the colour of the ground beyond it)
             const rv = gv.row(op, vc, op.map(p => [p[0] / 14, -p[2] / 14])); if (pv[si] >= 0) gv.link(pv[si], rv, 0, 1); pv[si] = rv; } else pv[si] = -1;
           if (paved) { const pc = [1.02, 1.02, 1.04], q0 = Pt(i, side * (e0 + 0.05), 0.026), q1 = Pt(i, side * Math.max(e0 + 0.3, bar - 0.3), 0.026), qq = side > 0 ? [q0, q1] : [q1, q0];
             const rp = gp.row(qq, [pc, pc], qq.map(p => [p[0] / 8, -p[2] / 8])); if (pp[si] >= 0) gp.link(pp[si], rp, 0, 1); pp[si] = rp; } else pp[si] = -1;
@@ -882,15 +900,25 @@
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; C.root.add(m);
   }
 
-  /* ---- trees: from the land cover (ESA WorldCover's tree cells, 10 m), a few on the lawns too: maples and lindens (round crowns), poplars
-     (tall, narrow), willows by the water, a few spruces; instanced per 192 m chunk, kept off the road's corridor, the buildings, the roads ---- */
-  function mtTreeGeo(kind) {
-    const g = new GB(), R = rng(900 + kind), lf = [0.3, 0.46, 0.22], lfD = [0.24, 0.38, 0.18], bk = [0.36, 0.3, 0.24];
-    if (kind === 0) { cyl(g, 0, 0, 0, 0.022, 0.42, 5, bk, null, 0.015); K.puff(g, 0, 0.62, 0, 0.3, 0.82, lf, R, 0.22, 0.55, 1.12, true); K.nrLump(g, 0.12, 0.7, 0.06, 0.2, 0.85, lfD, R, 0.2); K.nrLump(g, -0.12, 0.72, -0.08, 0.19, 0.85, lf, R, 0.2); }   // maple
-    else if (kind === 1) { cyl(g, 0, 0, 0, 0.03, 0.3, 5, bk, null, 0.022); ico(g, 0, 0.6, 0, 0.13, 3.2, [0.28, 0.44, 0.2], R, 0.15); }   // poplar
-    else if (kind === 2) { cyl(g, 0, 0, 0, 0.034, 0.5, 5, bk, null, 0.024); K.puff(g, 0, 0.68, 0, 0.33, 0.78, [0.42, 0.55, 0.28], R, 0.22, 0.6, 1.1); ico(g, 0, 0.55, 0, 0.35, 0.55, [0.38, 0.5, 0.25], R, 0.2); }   // willow: wide, drooping, its crown clear of the ground (from the camera behind the car a crown down to 0.14 of the height hid the trunk)
-    else { cyl(g, 0, 0, 0, 0.03, 0.2, 5, bk, null, 0.02); cone(g, 0, 0.12, 0, 0.28, 0.5, 7, [0.16, 0.3, 0.2], [0.2, 0.36, 0.24], 0); cone(g, 0, 0.42, 0, 0.2, 0.58, 7, [0.17, 0.32, 0.21], [0.22, 0.38, 0.25], 0); }   // spruce
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  /* ---- trees: from the land cover (ESA WorldCover's tree cells, 10 m), a few on the lawns too: broad open crowns (the park's forestry plan names
+     Siberian elm, green ash and hackberry as its three commonest trees), taller narrow ones, willows by the water; instanced per 192 m chunk,
+     kept off the road's corridor, the buildings, the roads ---- */
+  function mtTreeGeo(kind) {   // (the soft crowns of docs/drevesa-a.md, no more faces than the lumpy ones had)
+    const { AB, aPuff, aTrunk } = World.api, b = new AB(), R = rng(900 + kind), bk = [0.36, 0.31, 0.26], sh = (c, k) => c.map(v => v * k);
+    if (kind === 0) {   // a broad, open crown (108 faces)
+      const lf = [0.3, 0.45, 0.21]; aTrunk(b, 0, -0.02, 0, 0.026, 0.48, 4, bk, 0.017);
+      aPuff(b, 0.02, 0.67, 0, 0.25, 1.1, lf, R, 0.3, 0.5, 1.2); aPuff(b, 0.2, 0.58, 0.07, 0.17, 0.95, sh(lf, 0.96), R, 0.3, 0.5, 1.15);
+      aPuff(b, -0.13, 0.6, 0.17, 0.18, 0.95, sh(lf, 1.04), R, 0.3, 0.5, 1.15); aPuff(b, -0.1, 0.55, -0.18, 0.18, 0.95, sh(lf, 0.93), R, 0.3, 0.5, 1.15);
+      aPuff(b, 0.05, 0.87, -0.04, 0.15, 0.8, sh(lf, 1.06), R, 0.3, 0.7, 1.2, -0.3);
+    } else if (kind === 1) {   // a taller, narrower one
+      const lf = [0.27, 0.42, 0.19]; aTrunk(b, 0, -0.02, 0, 0.022, 0.4, 3, bk, 0.015);
+      aPuff(b, 0, 0.57, 0, 0.18, 1.45, lf, R, 0.28, 0.5, 1.15); aPuff(b, 0.04, 0.82, 0.02, 0.13, 1.3, sh(lf, 1.06), R, 0.28, 0.7, 1.2, -0.3); aPuff(b, -0.08, 0.55, 0.06, 0.13, 1.2, sh(lf, 0.95), R, 0.28, 0.5, 1.1);
+    } else {   // a willow by the water: a wide dome of hanging branches over a trunk that shows
+      const lf = [0.38, 0.49, 0.26]; aTrunk(b, 0, -0.02, 0, 0.034, 0.5, 4, bk, 0.024);
+      aPuff(b, 0, 0.72, 0, 0.26, 0.95, lf, R, 0.22, 0.55, 1.15); aPuff(b, 0.19, 0.55, 0.06, 0.16, 1.4, sh(lf, 0.96), R, 0.22, 0.5, 1.12);
+      aPuff(b, -0.13, 0.54, 0.16, 0.16, 1.4, sh(lf, 1.04), R, 0.22, 0.5, 1.12); aPuff(b, -0.09, 0.55, -0.18, 0.16, 1.35, sh(lf, 0.93), R, 0.22, 0.5, 1.12);
+    }
+    return b.geometry();
   }
   const MT_WOODS = 0.5;   // (the chance of a tree in each further 4 m cell of the woods)
   function mtTrees(C) {
@@ -909,7 +937,7 @@
       const p = kd === 1 ? 0.5 : kd === 0 ? 0.06 : kd === 6 ? 0.1 : 0.015; if (R() > p) continue;
       const x = G.x0 + i * G.c + (R() - 0.5) * 7, z = G.z0 + j * G.c + (R() - 0.5) * 7, q = near(x, z);
       if (q.d < 3 || C.excluded(x, z, true) || (roadM && roadM(x, z)) || G.SD[k] < 1.5 || G.dT[k] > 760) continue;
-      const sd = G.SD[k], sp = sd < 14 && R() < 0.6 ? 2 : R() < 0.12 ? 1 : 0, h = sp === 1 ? 18 + R() * 8 : sp === 2 ? 9 + R() * 5 : 9 + R() * 8;   // (maples and lindens; poplars; willows by the water)
+      const sd = G.SD[k], sp = sd < 14 && R() < 0.6 ? 2 : R() < 0.12 ? 1 : 0, h = sp === 1 ? 14 + R() * 7 : sp === 2 ? 9 + R() * 5 : 9 + R() * 8;   // (the broad crowns; the narrow ones; willows by the water)
       const tone = 0.85 + 0.3 * R(), col = [tone * (0.95 + 0.1 * R()), tone, tone * (0.9 + 0.1 * R())];
       const yaw = R() * TAU; if (C.excluded(x, z)) continue;
       IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); n++;
@@ -922,7 +950,7 @@
       const k = j * G.nx + i; if (G.kind[k] !== 1 || G.wet[k] || Rw() > MT_WOODS * (1 - 0.7 * sstep(220, 420, G.dT[k]))) continue;   // (thinner far from the circuit: the vertices)
       const x = G.x0 + i * G.c + (Rw() - 0.5) * 4.4, z = G.z0 + j * G.c + (Rw() - 0.5) * 4.4, q = near(x, z);
       if (q.d < 5.5 || C.excluded(x, z, true) || (roadM && roadM(x, z)) || G.SD[k] < 1.5 || G.dT[k] > 760) continue;
-      const sd = G.SD[k], sp = sd < 14 && Rw() < 0.6 ? 2 : Rw() < 0.12 ? 1 : 0, h = sp === 1 ? 17 + Rw() * 8 : sp === 2 ? 8 + Rw() * 5 : 7.5 + Rw() * 8;
+      const sd = G.SD[k], sp = sd < 14 && Rw() < 0.6 ? 2 : Rw() < 0.12 ? 1 : 0, h = sp === 1 ? 13 + Rw() * 7 : sp === 2 ? 8 + Rw() * 5 : 7.5 + Rw() * 8;
       const tone = 0.8 + 0.32 * Rw(), col = [tone * (0.95 + 0.1 * Rw()), tone, tone * (0.9 + 0.1 * Rw())];
       const yaw = Rw() * TAU; if (C.excluded(x, z)) continue;
       IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); n++; nw++;
