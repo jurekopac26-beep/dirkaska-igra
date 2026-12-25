@@ -1,6 +1,6 @@
 """Zürich: what OSM says of the facades of tools/zurich/zurich.json's buildings (bld), each OSM building (a way or a multipolygon; the
 parts left out) matched to the footprint whose centre lies within 4 m of its own, as roof.py: building:colour, roof:colour,
-building:material, roof:material, building:levels, roof:levels, start_date; the town's quarter each house stands in (OSM's admin_level 10 boundaries, else
+building:material, roof:material, building:levels, roof:levels, start_date (a building whose colours are only on its building:parts: theirs); the town's quarter each house stands in (OSM's admin_level 10 boundaries, else
 the nearest quarter's label); the arcades along the streets within 60 m of the route (covered=arcade; a sidewalk covered=yes or under a
 building, tunnel=building_passage: not the passages through a house nor the station's halls).
     python3 -I tools/zurich/facade.py <folder with OSM .osm/.xml extracts of the route>   ->   tools/zurich/zurich-facade.json
@@ -105,6 +105,7 @@ def main(raw):
         if t.get('type') == 'multipolygon' and 'building' in t:
             outer = [m[1] for m in mem if m[0] == 'way' and m[2] == 'outer' and m[1] in ways]
             if len(outer) == 1: shapes.append(([r for r in ways[outer[0]][0] if r in nodes], t))
+    parts = [([r for r in refs if r in nodes], t) for refs, t in ways.values() if 'building:part' in t and 'building' not in t]
     lv, rl, yr, col, rcol, mat, rmat = ['0'] * len(B), ['0'] * len(B), {}, {}, {}, {}, {}
     for refs, t in shapes:
         P = [xy(nodes[r]) for r in refs]
@@ -128,6 +129,21 @@ def main(raw):
         if colour(t.get('roof:colour')): rcol[k] = colour(t['roof:colour'])
         if t.get('building:material') in MAT: mat[k] = MAT[t['building:material']]
         if t.get('roof:material') in RMAT: rmat[k] = RMAT[t['roof:material']]
+    # a building whose colours are only on its parts: a colour that the parts on at least half of its footprint share
+    for tag, D in (('building:colour', col), ('roof:colour', rcol)):
+        W = {}
+        for refs, tg in parts:
+            v = colour(tg.get(tag)); P = [xy(nodes[r]) for r in refs]
+            if not v or len(P) < 4: continue
+            P = P[:-1]; ce = centroid(P); ar = abs(sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P)))) / 2
+            for k, b in enumerate(B):
+                dx, dz = ce[0] - b[0], ce[1] - b[1]
+                if abs(dx) > 60 or abs(dz) > 60: continue
+                u, w = dx * math.cos(b[4]) + dz * math.sin(b[4]), -dx * math.sin(b[4]) + dz * math.cos(b[4])
+                if abs(u) < b[2] / 2 and abs(w) < b[3] / 2: W.setdefault(k, {}).setdefault(v, 0); W[k][v] += ar; break
+        for k, s in W.items():
+            v = max(s, key=s.get)
+            if k not in D and s[v] >= B[k][2] * B[k][3] / 2: D[k] = v; print('by its parts', tag, k, v)
     # the arcades along the streets
     L = J['line']; L = [(L[i], L[i + 1]) for i in range(0, len(L), 2)]
     near = lambda x, z: min(math.hypot(x - a, z - b) for a, b in L[::5])
