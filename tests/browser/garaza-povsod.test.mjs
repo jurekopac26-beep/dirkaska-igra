@@ -71,7 +71,8 @@ try {
 
   // 3. the career on
   await open(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'ris'; localStorage.setItem('tdgp-settings', JSON.stringify(s));
-    const k = JSON.parse(localStorage.getItem('tdgp-career')); k.on = true; k.garage = { car: 'ris', cars: { ris: { deli: { krilo: 2, vrata: 16 }, color: 0, stripe: true, cond: {}, have: {}, num: 7 } } }; localStorage.setItem('tdgp-career', JSON.stringify(k)); });
+    const k = JSON.parse(localStorage.getItem('tdgp-career')); k.on = true; k.upg.ris = { motor: 0, gume: 0, zavore: 0, aero: 1 };   // (the ducktail's level: the garage would raise it)
+    k.garage = { car: 'ris', cars: { ris: { deli: { krilo: 2, vrata: 16 }, color: 0, stripe: true, cond: {}, have: {}, num: 7 } } }; localStorage.setItem('tdgp-career', JSON.stringify(k)); });
   const m4 = await yard('ris'), r4 = await race(), k4 = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-career')).garage.cars.ris);
   T.check('3. the career: the test profile\'s paint, number and part in the menu and in the race', is(m4, 'ris', BLUE + '|42', '"vzmeti":16') && r4.color === BLUE && r4.num === 42 && !!r4.deli && r4.deli.vzmeti === 16 && !r4.deli.krilo, S({ m4, r4 }));
   T.check('3. ... the career\'s own paint and parts kept', k4.color === 0 && k4.num === 7 && k4.deli.krilo === 2 && k4.deli.vrata === 16 && !k4.deli.vzmeti, S(k4));

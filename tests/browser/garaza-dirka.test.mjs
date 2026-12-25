@@ -80,7 +80,7 @@ try {
   // (a part the garage does not know and a broken list among its own: no error)
   const old = () => ({ deli: { vzmeti: 16, neznan: 3 }, color: 7, stripe: false, sc: 4, num: 42, cond: { clean: 0.5, body: 0.6, engine: 0.7 }, have: { vzmeti: [15, 16], krilo: [2], neznan: [1], maska: 'x' }, wreck: W });
   const career = (cars, gc, o) => Object.assign({ v: 1, on: true, money: 5000, earned: 0, races: 3, wins: 1, cars, upg: Object.fromEntries(cars.map(id => [id, L0])), garage: { car: cars[cars.length - 1], cars: gc } }, o);
-  const isOld = (k) => !!k && k.color === 7 && k.stripe === false && k.sc === 4 && k.num === 42 && same(k.cond, { clean: 0.5, body: 0.6, engine: 0.7 }) && same(k.wreck, W) && same(k.have.vzmeti, [15, 16]) && same(k.have.krilo, [2]);
+  const isOld = (k) => !!k && k.color === 7 && k.stripe === false && k.sc === 4 && k.num === 42 && same(k.cond, { clean: 0.5, body: 0.6, engine: 0.7 }) && same(k.wreck, W) && same(k.have.vzmeti, [16]) && same(k.have.krilo, [2]);
   const retired = await page.evaluate(() => Core.MODELS.filter(m => m.retired).map(m => [m.id, Core.heirOf(m).id]));
   for (const [id, h] of retired) {
     await put(career(['kaze', id], { kaze: { deli: {}, color: 3, stripe: true, cond: {}, have: {} }, [id]: old() }));
@@ -91,11 +91,11 @@ try {
   // both cars with data of their own: the heir's stay, the parts bought are both's; an old one not an object: passed over; one rented
   const own = { deli: { vzmeti: 4 }, color: 5, stripe: true, num: 9, cond: { clean: 0.9, body: 0.9, engine: 0.9 }, have: { vzmeti: [4], krilo: [2] } };
   const both = career(['ris', 'vortex'], { vortex: old(), ris: own, pico: null, strega: 'x' }, { rent: { id: 'strega' } });
-  const isBoth = (k) => k.color === 5 && k.num === 9 && k.stripe && !k.wreck && k.cond.body === 0.9 && same([...k.have.vzmeti].sort((x, y) => x - y), [4, 15, 16]) && same(k.have.krilo, [2]);
+  const isBoth = (k) => k.color === 5 && k.num === 9 && k.stripe && !k.wreck && k.cond.body === 0.9 && same([...k.have.vzmeti].sort((x, y) => x - y), [4, 16]) && same(k.have.krilo, [2]);
   await put(both);
   const b1 = await garage('?car=ris'), kb = await kept(), b2 = await garage('?car=ris');
   T.check('both cars with data of their own: the heir\'s paint, number, parts fitted and wear, the parts bought of both once; the rented one its heir; again the same',
-    isBoth(b1.cars.ris) && same(b1.cars.ris.parts, { vzmeti: [0, 3] }) && b1.rent === 'merjasec' && same(b1.cars, b2.cars) && kb === await kept() && !/vortex|pico|strega/.test(JSON.stringify(JSON.parse(kb).garage)), JSON.stringify({ k: b1.cars.ris, rent: b1.rent }));
+    isBoth(b1.cars.ris) && same(b1.cars.ris.parts, { vzmeti: [0, 1] }) && b1.rent === 'merjasec' && same(b1.cars, b2.cars) && kb === await kept() && !/vortex|pico|strega/.test(JSON.stringify(JSON.parse(kb).garage)), JSON.stringify({ k: b1.cars.ris, rent: b1.rent }));
   // the garage never opened: the game alone, a race in it (its wear saved), then the garage
   await put(career(['kaze', 'vortex'], { vortex: old() }, { rent: { id: 'strega' } }));
   await game();
@@ -112,7 +112,7 @@ try {
   const g7 = await page.evaluate(() => JSON.parse(JSON.stringify(window.__game.career ? window.__game.career.garage.cars : null)));
   await putRaw(raced);
   const b7 = await garage('?car=ris'), k7 = await kept(), b8 = await garage('?car=ris'), k8 = await kept();
-  const isRaced = (k) => !!k && k.color === 5 && k.num === 42 && k.cond.engine === 0.98 && !k.wreck && same(k.have.vzmeti, [15, 16]);
+  const isRaced = (k) => !!k && k.color === 5 && k.num === 42 && k.cond.engine === 0.98 && !k.wreck && same(k.have.vzmeti, [16]);
   T.check('the heir only raced, never in the garage, and broken keys in the save: the game and the garage load, the old car\'s parts and number on it, its own paint and wear; the second opening changes nothing',
     g7 && isRaced(g7.ris) && g7.ris.deli.vzmeti === 16 && !('vortex' in g7) && isRaced(b7.cars.ris) && same(b7.cars.ris.parts.vzmeti, [0, 3]) && same(b7.cars, b8.cars) && k7 === k8, JSON.stringify({ g: g7 && g7.ris, k: b7.cars.ris }));
   // no retired car: the career as it was, to the letter

@@ -51,9 +51,10 @@ try {
     vlecne_kljuke: (p, K) => p[0] < K.rear + 0.5 && p[1] < K.bottom + 0.45, lovilci_blata: (p, K) => p[0] < K.wrx && p[1] < K.bottom + 0.5 && Math.abs(p[2]) > K.hw - 0.35 };
   const lit0 = await page.evaluate(() => [Garage3D.cur.head, Garage3D.cur.tailG].map(q => q && q[0] ? +q[0].material.opacity.toFixed(2) : null));   // (the lamps of the car as it stands)
   for (const el of HARD) {
-    const r = await run(el, 7), s = r.log.split(','), i = (k) => s.indexOf(k);
+    const n = el === 'lovilci_blata' ? 1 : 7;   // (the flaps' shape 7 is sold no more: the nearest of the four has all four wheels' flaps, too long for one hand; 1: the rear pair)
+    const r = await run(el, n), s = r.log.split(','), i = (k) => s.indexOf(k);
     T.check(`${el}: by an arm off the trolley, the real part, snapped on after the swap, looked at before the trolley leaves; the show over, the car has it`,
-      !r.busy && r.t < 30 && r.has === 7 && r.plan && r.plan.real && !r.plan.regal && i('cart.in') >= 0 && i('grab') > i('cart.in') && i('swap') > i('grab') && i('deli.snap') === i('swap') + 1 && i('deli.look') > i('put') && i('cart.out') > i('deli.look'),
+      !r.busy && r.t < 30 && r.has === n && r.plan && r.plan.real && !r.plan.regal && i('cart.in') >= 0 && i('grab') > i('cart.in') && i('swap') > i('grab') && i('deli.snap') === i('swap') + 1 && i('deli.look') > i('put') && i('cart.out') > i('deli.look'),
       JSON.stringify({ t: r.t, has: r.has, log: r.log, real: r.plan && r.plan.real }));
     T.check(`${el}: at its own place on the car`, !!r.loc && r.plan.hit && WHERE[el](r.loc, r.K), JSON.stringify({ loc: r.loc, K: r.K, out: r.plan && r.plan.out }));
     if (el === 'relijske_luci') T.check('relijske_luci: the car\'s lamps flash twice, then are as before the show', lit0[0] != null && r.flash.length === 2 && r.flash.every(q => q > 0.1) && r.lit.join() === lit0.join(), JSON.stringify({ before: lit0, flash: r.flash, after: r.lit }));

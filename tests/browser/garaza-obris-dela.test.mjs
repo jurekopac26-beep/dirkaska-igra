@@ -38,8 +38,9 @@ async function run(q, parts, car) {
     if (!at) { R[name] = { at }; continue; }
     // (a bonnet: marked as its menu marks it, but shut and seen from here; a tap flies the camera into the bay)
     if (name === 'hood') await page.evaluate(() => Garage3D.mark(null, [], true, { el: 'hauba', part: 'hood', out: false, win: false })); else await page.evaluate(([x, y]) => __garage.onTap(x, y), at); await adv(12);
-    const on = await look(), st = await page.evaluate((re) => ({ menu: __garage.menu && __garage.menu.el, sheet: Math.min(640, ...[...document.querySelectorAll('.g-menu, #g-menu')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().top)), open: Garage3D.openAll.doorR || 0, tap: Garage3D.tapState, pts: __find(re), calls: (Garage3D.frame(0), Garage3D.renderer.info.render.calls) }), re);
+    const on = await look(), st = await page.evaluate((re) => ({ menu: __garage.menu && __garage.menu.el, sheet: Math.min(640, ...[...document.querySelectorAll('.g-menu, #g-menu')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().top)), open: Garage3D.openAll.doorR || 0, tap: Garage3D.tapState, pts: __find(re.replace('^car:door:', '^car:(door|win):')), calls: (Garage3D.frame(0), Garage3D.renderer.info.render.calls) }), re);
     const nb = on.blue.filter(p => !old.has(String(p))), near = (p, L, d) => L.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) <= d), box = (L) => L.length ? [0, 1].flatMap(k => [Math.min(...L.map(p => p[k])), Math.max(...L.map(p => p[k]))]) : null;
+    // (pts: a door with its own window, both inside its outline: the glass of the car's own door is a thing of its own to the rays)
     // (the part's leftmost, rightmost, top and lowest points: blue near each. The rays know the door only down to its sill's panel and miss
     // a wing's end thinner than a pixel: up to 32 px from them)
     const B = box(st.pts), ends = B ? [0, 1].flatMap(k => [st.pts.find(p => p[k] === B[k * 2]), st.pts.find(p => p[k] === B[k * 2 + 1])]) : [];
