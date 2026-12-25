@@ -119,12 +119,13 @@ const Garage3D = (function () {
     for (let y = 0; y < H; y += 128) { const n = Math.min(128, H - y), im = x.createImageData(W, n); for (let i = 0; i < n; i++) im.data.set(px.subarray((H - 1 - y - i) * W * 4, (H - y - i) * W * 4), i * W * 4); x.putImageData(im, 0, y); yield; }
   }
   // a canvas as a PNG's address (the page's img): packed by a worker, off the page's thread (toBlob waits for the page's idle time: a
-  // second and more while it draws); no worker: by toBlob
+  // second and more while it draws); no worker: by toBlob. Given a picture's file (a Blob) the worker unpacks it into its pixels (picG)
   let pngW = null, pngN = 0; const pngs = new Map();
   function pngWorker() {
     if (pngW !== null) return pngW; pngW = false;
     try { if (!window.Worker || !window.OffscreenCanvas || !OffscreenCanvas.prototype.convertToBlob) return pngW;
-      const u = URL.createObjectURL(new Blob(['onmessage=async e=>{const [n,w,h,d]=e.data;try{const c=new OffscreenCanvas(w,h);c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d),w,h),0,0);'
+      const u = URL.createObjectURL(new Blob(['onmessage=async e=>{const [n,w,h,d]=e.data;try{const c=new OffscreenCanvas(w,h);if(d instanceof Blob){const b=await createImageBitmap(d),g=c.getContext("2d",{willReadFrequently:true});if(b.width!==w||b.height!==h)throw 0;'
+        + 'g.drawImage(b,0,0);b.close();const q=g.getImageData(0,0,w,h).data.buffer;postMessage([n,q],[q]);return}c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d),w,h),0,0);'
         + 'postMessage([n,new FileReaderSync().readAsDataURL(await c.convertToBlob({type:"image/png"}))])}catch(_){postMessage([n,null])}}'], { type: 'text/javascript' }));
       pngW = new Worker(u); URL.revokeObjectURL(u);
       pngW.onmessage = (e) => { const f = pngs.get(e.data[0]); pngs.delete(e.data[0]); if (f) f(e.data[1]); };
@@ -148,13 +149,17 @@ const Garage3D = (function () {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t.flipY ? H - y - n : y, W, n, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); yield; }
     if (t.generateMipmaps) { renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.generateMipmap(gl.TEXTURE_2D); } yield;
   }
-  // a loaded picture (img) unpacked off the page's thread, kept (the last 4); not possible: the img itself, unpacked when drawn
-  const BMP = new Map();
-  function* bmpG(im) {
-    if (WK.sync || !im.src || im.naturalWidth === undefined || !window.createImageBitmap || !window.fetch) return im;
-    let e = BMP.get(im); if (!e) { BMP.set(im, e = { b: null }); fetch(im.src).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { e.b = b.width === im.naturalWidth && b.height === im.naturalHeight ? b : im; }).catch(() => { e.b = im; }); }
-    while (!e.b && !WK.sync) yield 2; while (BMP.size > 4) BMP.delete(BMP.keys().next().value);   // (not closed: another job may be drawing it)
-    return e.b || im;
+  // a loaded picture (im: an img, or a canvas it is drawn on; url: its file) drawn on a canvas of its size, x: its pixels unpacked by the
+  // worker, kept (the last 4), and put on it a strip a step (25. 12. 2026: drawn whole, the first read after it stood for 200-300 ms on a
+  // slow machine); not possible, or at once: im drawn
+  const PIX = new Map();
+  function* picG(x, im, W, H, url) {
+    let e = PIX.get(im);
+    if (!e && !WK.sync && window.fetch && pngWorker()) { PIX.set(im, e = { d: null, bad: false }); const n = ++pngN;
+      fetch(url).then(r => r.blob()).then(b => { if (!pngW) { e.bad = true; return; } pngs.set(n, (d) => { if (d) e.d = new ImageData(new Uint8ClampedArray(d), W, H); else e.bad = true; }); pngW.postMessage([n, W, H, b]); }).catch(() => { e.bad = true; }); }
+    while (e && !e.d && !e.bad && !WK.sync) yield 2; while (PIX.size > 4) PIX.delete(PIX.keys().next().value);
+    if (!e || !e.d) { x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0); return; }
+    for (let y = 0; y < H; y += 144) { x.putImageData(e.d, 0, 0, 0, y, W, Math.min(144, H - y)); yield; }
   }
   // (in a show: the car built in steps while the show stands still a moment)
   function* built(spec) { const j = work(makeCarG(spec), 0); while (!j.done) yield; return j.v || makeCar(spec); }
@@ -10148,7 +10153,7 @@ const Garage3D = (function () {
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     ahead, get aheadState() { return { ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
-    partThumb, partThumbG, thumbG, work, texG, bmpG, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
+    partThumb, partThumbG, thumbG, work, texG, picG, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
     // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)

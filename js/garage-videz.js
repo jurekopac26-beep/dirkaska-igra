@@ -122,7 +122,7 @@
     }
     function texOf(img, o) {
       const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
-      c.getContext('2d').drawImage(img, 0, 0);
+      c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0);
       const t = new THREE.CanvasTexture(c); t.anisotropy = Math.min(o.aniso || 16, Garage3D.renderer.capabilities.getMaxAnisotropy());
       t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
     }
@@ -257,7 +257,7 @@
     // (24. 12.: in steps. What is drawn on a canvas is only written down, all of it drawn when it is first needed: the glows, together
     // ~110 ms on a phone. CUT has it drawn there and then, a yield after it lets a frame in between)
     const CUT = (g) => { g.getImageData(0, 0, 1, 1); };
-    function* own(x, i, k, im, car) {
+    function* own(x, i, k, mk, car) {
       const L = document.createElement('canvas'); L.width = CW; L.height = PIC; const g = L.getContext('2d', { willReadFrequently: true }), c = i ? car.top : car.side, drv = st.drv;
       const bg = g.createLinearGradient(0, 0, 0, PIC); bg.addColorStop(0, k ? '#060b1a' : '#010305'); bg.addColorStop(1, k ? '#0a1730' : '#0e1b31'); g.fillStyle = bg; g.fillRect(0, 0, CW, PIC);   // (19. 12., točka 6: 3D dark as on the plan, zaslon-*.webp)
       // (P848: by the plan. Right: a bright grid running away up the picture, the car's underbody upright in the middle; left: the floor's
@@ -318,15 +318,21 @@
       g.globalCompositeOperation = 'destination-out'; const fd = g.createLinearGradient(0, PIC - 8, 0, PIC); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = fd; g.fillRect(0, PIC - 8, CW, 8);
       if (!i && k) { const bx = 1498, by = 67, rg = g.createRadialGradient(bx, by, 60, bx, by, 110); rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(bx - 110, 0, 220, by + 110); }
       CUT(g); yield; x.drawImage(L, 0, 0);
-      if (!i && !k) { x.save(); x.beginPath(); x.roundRect(1436, 18, 132, 78, 39); x.clip(); x.drawImage(im, 1430 * im.width / 1600, 8 * im.height / 864, 150 * im.width / 1600, 96 * im.height / 864, 1430, 8, 150, 96); x.restore(); }   // (19. 12.: the plan's own 3D mark)
+      if (!i && !k) { x.save(); x.beginPath(); x.roundRect(1436, 18, 132, 78, 39); x.clip(); x.drawImage(mk, ...MK); x.restore(); }   // (19. 12.: the plan's own 3D mark)
     }
     function* paint(i, im, nums, car) {
-      const k = st.classic ? 1 : 0, B = NB[k], W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, sx = W / 1600, sy = H / 864;
-      const cv = cvs[i] || (cvs[i] = document.createElement('canvas')); cv.width = W; cv.height = H;
-      const x = cv.getContext('2d', { willReadFrequently: true }), pic = yield* Garage3D.bmpG(im); x.drawImage(pic, 0, 0); x.save(); x.scale(sx, sy); CUT(x); yield;
-      // (25. 12. 2026: the unpacked picture (pic) for the 3D mark too: from im the browser unpacked all of it again on the page's thread, in the
-      // first px below, 50-80 ms measured with the processor 4x slower, from pic 3-6; and what is drawn is drawn step by step, CUT)
-      if (car) { yield* own(x, i, k, pic, car); CUT(x); yield; }
+      const k = st.classic ? 1 : 0, W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, sx = W / 1600, sy = H / 864;
+      const cv = cvs[i] || (cvs[i] = document.createElement('canvas')); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      // (25. 12. 2026: the picture in strips, the canvas kept, not made anew; the plan's 3D mark copied from it before the car goes over it:
+      // drawn from im the browser unpacked all of it again on the page's thread; and what is drawn is drawn step by step, CUT)
+      const x = cv.getContext('2d', { willReadFrequently: true }); yield* Garage3D.picG(x, im, W, H, SCREEN(i, st.classic, st.drv)); CUT(x); yield;
+      x.save(); try { x.scale(sx, sy); if (car) { yield* own(x, i, k, i || k ? null : mark(x, sx, sy), car); CUT(x); yield; } yield* numbers(x, i, k, nums, sx, sy); } finally { x.restore(); }   // (finally: let go halfway, watch())
+      return cv;
+    }
+    const MK = [1430, 8, 150, 96];
+    function mark(x, sx, sy) { const [X, Y, w, h] = MK, d = x.getImageData(Math.round(X * sx), Math.round(Y * sy), Math.round(w * sx), Math.round(h * sy)), c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d', { willReadFrequently: true }).putImageData(d, 0, 0); return c; }
+    function* numbers(x, i, k, nums, sx, sy) {
+      const B = NB[k];
       const px = (X, Y) => { const d = x.getImageData(Math.round(X * sx), Math.round(Y * sy), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
       for (const [b, n] of nums[i].entries()) { yield;
         const [x0, x1] = B.bx[b], c0 = x0 + 14, lab = Math.min(x1 - 40, B.nx[b] + 400);
@@ -341,6 +347,7 @@
         else { const ge = x.createLinearGradient(r0, 0, fx, 0), hi = lite(fl); ge.addColorStop(0, fl); ge.addColorStop(1, hi); x.fillStyle = ge; x.fillRect(r0, B.bar[0], fx - r0, bh);   // (3D, po planu: lighter to its end,
           x.fillStyle = '#00163a'; for (let j = 1; j < 4; j++) x.fillRect(Math.round(r0 + (r1 - r0) * j / 4) - 2, B.bar[0], 4, bh); }                                                // four segments)
         x.fillStyle = '#fff'; x.fillRect(fx - 3, B.bar[0] - 4, 6, bh + 8);
+        CUT(x); yield;
         const room = x1 - 30 - B.nx[b], ux = B.ux, wt = 800; let f = B.px;   // (19. 12., po planu: as big and bold as the plan's)
         const fit = () => { x.font = 'italic ' + wt + ' ' + f + 'px system-ui, sans-serif'; const w = x.measureText(n.t).width; x.font = 'italic 700 ' + ux + 'px system-ui, sans-serif';
           return Math.max(w + (n.u ? 18 + x.measureText(n.u).width : 0), !k && !b ? w * room / 470 : 0); };   // (3D, the first box: under its icon no wider than 470)
@@ -349,7 +356,6 @@
         if (n.u) { const w = x.measureText(n.t).width; x.font = 'italic 700 ' + ux + 'px system-ui, sans-serif'; x.fillText(n.u, B.nx[b] + w + 18, B.base); }
         CUT(x);
       }
-      x.restore(); return cv;
     }
     let AP = null;   // (the screens being painted in steps, watch())
     function apply() { if (AP) { AP.stop(); AP = null; } const M = Garage3D.cur && Garage3D.cur.M; Garage3D.work(applyG(M ? carPics() : null), 2).run(); }
