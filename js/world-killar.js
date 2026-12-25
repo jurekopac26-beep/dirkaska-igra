@@ -442,7 +442,7 @@
         const u = clamp((x - Q.x0) / Q.cell, 0, nx - 1.001), v = clamp((z - Q.z0) / Q.cell, 0, nz - 1.001), o = Math.floor(v) * nx + Math.floor(u), a = u % 1, b = v % 1, d = (i) => h[i] - P.dem[i];
         g.attributes.position.array[k * 3 + 1] += lerp(lerp(d(o), d(o + 1), a), lerp(d(o + nx), d(o + nx + 1), a), b); } g.setAttribute('aRim', new THREE.BufferAttribute(F, 1)); }
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
-    mesh.material = m;
+    mesh.material = m; mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); air.value.set(3.912 / lerp(vis, 2.2, w), far - 121, far - 79); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
