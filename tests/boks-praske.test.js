@@ -7,7 +7,7 @@ const { loadCore } = require('./lib/core.js'), { DT, seeded } = require('./lib/s
 const Core = loadCore(), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'render.js'), 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + a.length); if (i < 0 || j < 0) throw new Error('js/render.js: not found: ' + a); return src.slice(i, j); };
 const mk = new Function('Core', 'curRace', 'dents', 'log', `let time = 0; const tierNow = 1, clamp = Core.clamp, xDent = (v, d) => dents.push(d), applyDent = xDent, udLog = (v, d) => log.push(d);
-${cut('const XT_SCR = ', '\n')}\n${cut('function hillOn(', '\n')}\n${cut('function xtScrape(', '\n  }\n')}\n  }\nreturn (v, c, dt) => { time += dt; xtScrape(v, c, dt); };`);
+${cut('const XT_SCR = ', '\n')}\n${cut('const XT_MIN = ', '\n')}\n${cut('function hillOn(', '\n')}\n${cut('function xtZone(', '\n  }\n')}\n  }\n${cut('const atFlank = ', '\n')}\n${cut('const xtScS = ', '\n')}\n${cut('function xtReach(', '\n')}\n${cut('function xtScrape(', '\n  }\n')}\n  }\nreturn (v, c, dt) => { time += dt; xtScrape(v, c, dt); };`);
 let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log(`${c ? 'ok  ' : 'FAIL'} ${n}${x ? ' · ' + x : ''}`); };
 
 // a car on its own beside the road's line: off = its place across, ang = its heading to the road's (deg, + to the right), at v (m/s), secs
