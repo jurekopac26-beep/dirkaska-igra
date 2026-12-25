@@ -28,32 +28,94 @@
   const MINARETS = [[153.6, -109.7, 29, 7.1, 'short'], [332.6, 84.3, 48.8, 4.75, 'tall']];   // (as tools/znamenitost/hiva.py: the tall one's shaft to the gallery, ~56 m to the tip)
 
   /* the trees and the bushes (unit height 1 and unit width 1, instanced), after the species that grow in and round the town (docs/proge/hiva.md):
-     soft clumps of leaves, each species by its own outline from above and from the side:
+     soft clumps of leaves over a dark core, laid in a spiral so no gap shows from above, each species by its own outline and its own size of clump:
        0 the pyramidal poplar: a slim column of upright clumps from close over the ground, the trunk barely showing
-       1 the white mulberry: a short trunk, a round dense crown of several clumps
+       1 the white mulberry: a short trunk, a round dense crown
        2 the elm of the yards: a thick short trunk, a broad low dome, darker
-       3 the tamarisk: a bush of upright feathery plumes from the ground, grey-green
-       4 the oleaster: a loose silvery crown over a leaning, forked trunk */
+       3 the tamarisk: a bush of thin upright plumes from the ground, grey-green
+       4 the oleaster: a loose silvery crown over a leaning trunk
+       5 a clump of a clipped hedge
+     The light falls on the crown as on one body (the normals lean to KR's ellipsoid), hvL keeps the clump's own normal for the leaves (hvTreeMat)
+     and in w 1 for a leaf, 0 for the bark */
+  const KR = [[0, 0.5, 0.1, 0.52], [0, 0.6, 0.44, 0.34], [0, 0.6, 0.46, 0.36], [0, 0.2, 0.42, 0.62], [0.02, 0.6, 0.42, 0.32], [0, 0.35, 0.5, 0.55]];   // (the crown's middle x, y; its half width and half height)
   function hvTreeGeo(kind) {
-    const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36];
-    const kup = (L, col, jit, lo, hi, cut) => { for (const [x, y, z, r, sy] of L) aPuff(b, x, y, z, r, sy, col, R, jit, lo, hi, cut); };
-    const ven = (n, d, y, dy, r, dr, sy, a0) => { const o = []; for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, q = d * (0.9 + 0.2 * R()); o.push([Math.cos(a) * q, y + dy * (R() - 0.5) * 2, Math.sin(a) * q, r + dr * (R() - 0.5) * 2, sy]); } return o; };
+    const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36], GA = 2.39996;
+    let nb = 0;   // (the trunk's vertices come first)
+    const deblo = (x, r, h, n, col) => { aTrunk(b, x, -0.02, 0, r, h, n, col); nb = b.P.length / 3; };
+    const jedro = (x, y, z, r, sy, col) => aPuff(b, x, y, z, r, sy, col, R, 0.12, 0.3, 0.62);   // (whole: its floor is what casts the crown's shade)
+    const sop = (x, y, z, r, sy, col, k) => aPuff(b, x, y, z, r, sy, [col[0] * k, col[1] * k, col[2] * k], R, 0.34, 0.56, 1.22, -0.45);
+    // a crown round (cx, cy): the core, n clumps of radius r over it from its top down to the share dn of its half height
+    const krona = (cx, cy, rx, ry, n, r, sy, dn, col) => {
+      jedro(cx, cy, 0, rx * 0.88, ry / rx, col);
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, y = 1 - t * (1 - dn), q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * GA + 0.4, w = 0.84 + 0.22 * R();
+        sop(cx + Math.cos(a) * q * rx * w, cy + y * ry * w, Math.sin(a) * q * rx * w, r * (0.8 + 0.4 * R()), sy, col, (0.94 + 0.12 * R()) * (1 - 0.14 * t)); }
+    };
     if (kind === 0) {
-      aTrunk(b, 0, -0.02, 0, 0.022, 0.3, 5, bark);
-      kup([[0, 0.21, 0, 0.066, 2.1], [0.012, 0.37, 0.01, 0.086, 1.9], [-0.012, 0.54, 0.008, 0.084, 1.8], [0.008, 0.7, -0.01, 0.07, 1.8], [0, 0.85, 0, 0.048, 2.4]], [0.33, 0.43, 0.22], 0.24, 0.56, 1.24);
+      const col = [0.33, 0.4, 0.235], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
+      deblo(0, 0.022, 0.3, 5, bark);
+      for (const y of [0.25, 0.5, 0.74]) jedro(0, y, 0, pr(y) * 0.92, 2.6, col);
+      for (let k = 0; k < 13; k++) { const y = 0.13 + k / 12 * 0.77, q = pr(y), a = k * GA; sop(Math.cos(a) * q * 0.45, y, Math.sin(a) * q * 0.45, q * (0.66 + 0.16 * R()), 2.3, col, 0.92 + 0.14 * R()); }
     } else if (kind === 1) {
-      aTrunk(b, 0, -0.02, 0, 0.035, 0.6, 5, bark);
-      kup([[0, 0.7, 0, 0.3, 0.86]].concat(ven(5, 0.25, 0.56, 0.05, 0.2, 0.02, 0.9, 0.4)), [0.34, 0.45, 0.2], 0.2, 0.5, 1.2);
+      deblo(0, 0.035, 0.6, 5, bark);
+      krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.355, 0.425, 0.235]);
     } else if (kind === 2) {
-      aTrunk(b, 0, -0.02, 0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
-      kup([[0, 0.74, 0, 0.34, 0.66]].concat(ven(6, 0.31, 0.62, 0.05, 0.2, 0.03, 0.8, 0.1)), [0.28, 0.375, 0.175], 0.22, 0.48, 1.22);
+      deblo(0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
+      krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.31, 0.37, 0.215]);
     } else if (kind === 3) {
-      kup([[0, 0.5, 0, 0.2, 2.3]].concat(ven(5, 0.25, 0.36, 0.06, 0.15, 0.025, 2.1, 0.7)), [0.45, 0.5, 0.35], 0.34, 0.55, 1.2);
+      const col = [0.435, 0.485, 0.365]; jedro(0, 0.32, 0, 0.27, 1.05, col);
+      for (let k = 0; k < 8; k++) { const q = k ? 0.17 + 0.14 * R() : 0, a = k * GA; sop(Math.cos(a) * q, 0.52 - q * 0.45 + 0.08 * R(), Math.sin(a) * q, 0.12 + 0.04 * R(), 2.3, col, 0.92 + 0.16 * R()); }
+    } else if (kind === 4) {
+      deblo(0.04, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
+      krona(0.02, 0.6, 0.32, 0.24, 12, 0.16, 0.85, -0.5, [0.5, 0.548, 0.42]);
     } else {
-      aTrunk(b, 0.04, -0.02, 0, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
-      kup([[0.05, 0.74, 0.02, 0.23, 0.9], [-0.24, 0.62, 0.06, 0.19, 0.85], [0.28, 0.58, -0.1, 0.18, 0.85], [0.02, 0.56, -0.27, 0.19, 0.8], [0.06, 0.55, 0.28, 0.18, 0.85]], [0.52, 0.565, 0.42], 0.34, 0.52, 1.14);
+      const col = [0.32, 0.4, 0.22]; jedro(0, 0.42, 0, 0.4, 1.1, col);
+      for (let k = 0; k < 4; k++) { const a = k * GA + 0.7; sop(Math.cos(a) * 0.2, 0.62 + 0.08 * R(), Math.sin(a) * 0.2, 0.26, 1, col, 0.92 + 0.2 * R()); }
     }
-    return b.geometry();
+    const geo = b.geometry(), P = geo.attributes.position.array, N = geo.attributes.normal.array, n = P.length / 3, A = new Float32Array(n * 4), [kx, ky, kr, kh] = KR[kind], w = 0.62;
+    for (let i = 0; i < n; i++) {
+      const j = i * 3; for (let e = 0; e < 3; e++) A[i * 4 + e] = N[j + e];
+      if (i < nb) continue;
+      A[i * 4 + 3] = 1;
+      const ex = (P[j] - kx) / (kr * kr), ey = (P[j + 1] - ky) / (kh * kh), ez = P[j + 2] / (kr * kr), q = w / (Math.hypot(ex, ey, ez) || 1);
+      const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
+    }
+    geo.setAttribute('hvL', new THREE.BufferAttribute(A, 4)); return geo;
+  }
+  /* the leaves over the clumps (256 px = 3.2 m, tileable): R how light, G how warm each leaf is; the gaps between the twigs dark. hvMean: R's mean */
+  function hvLeafTex() {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1870), veje = hvLat(1871, 9, 9), M = 1900;
+    x.fillStyle = 'rgb(44,128,0)'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < M; k++) {
+      const px = r() * S, py = r() * S, a = r() * TAU, l = 4.6 + r() * 4.6, w = l * (0.42 + r() * 0.22), v = k / M, up = veje(px / S, py / S);
+      const lum = 46 + 196 * v * (0.3 + 0.7 * sstep(0.24, 0.64, up)) * (0.78 + r() * 0.4), g = 70 + r() * 120;
+      x.fillStyle = 'rgb(' + Math.min(255, lum | 0) + ',' + (g | 0) + ',0)';
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -11 || X > S + 11 || Y < -11 || Y > S + 11) continue; x.beginPath(); x.ellipse(X, Y, l, w, a, 0, TAU); x.fill(); }
+    }
+    const d = x.getImageData(0, 0, S, S).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k];
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.hvMean = m / (S * S * 255); return t;
+  }
+  // the trees' material: they sway with the wind, the leaves lie over the clumps from three sides (by the place in the world), and where a
+  // clump turns away from the eye only the leaves that stick out are left, so its edge is a crown's and not a ball's
+  function hvTreeMat(t, W) {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uWind = W; sh.uniforms.hvT = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; attribute vec4 hvL; varying vec4 hvP; varying vec3 hvN; varying vec3 hvV;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+        '#ifdef USE_INSTANCING\nmat4 hvM = modelMatrix * instanceMatrix; float wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nmat4 hvM = modelMatrix; float wPh = 0.0;\n#endif\n' +
+        'hvP = vec4( ( hvM * vec4( position, 1.0 ) ).xyz, hvL.w ); hvN = mat3( hvM ) * hvL.xyz;\n' +
+        'hvV = -vec3( dot( viewMatrix[0].xyz, viewMatrix[3].xyz ), dot( viewMatrix[1].xyz, viewMatrix[3].xyz ), dot( viewMatrix[2].xyz, viewMatrix[3].xyz ) ) - hvP.xyz;\n' +   // (to the camera: three r128 sets cameraPosition for no Lambert material)
+        'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec4 hvP; varying vec3 hvN; varying vec3 hvV;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+	if ( hvP.w > 0.5 ) {
+		vec3 ln = normalize( hvN ), lw = ln * ln, lp = hvP.xyz / 3.2;
+		vec2 lf = texture2D( hvT, lp.zy ).rg * lw.x + texture2D( hvT, lp.xz ).rg * lw.y + texture2D( hvT, lp.xy ).rg * lw.z;
+		if ( lf.x < 0.98 - 1.75 * abs( dot( ln, normalize( hvV ) ) ) ) discard;
+		diffuseColor.rgb *= ( 0.14 + 1.72 * lf.x ) / ${(0.14 + 1.72 * t.hvMean).toFixed(4)} * mix( vec3( 0.93, 1.0, 1.04 ), vec3( 1.07, 1.0, 0.92 ), lf.y );
+	}`);
+    };
+    m.customProgramCacheKey = () => 'hvTree';
+    return m;
   }
   /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
      (the soil of Khorezm: docs/proge/hiva.md). Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
@@ -118,7 +180,8 @@
 		vec2 hs = hx.rg * hw.x + hz.rg * hw.z + vec2( hy ) * hw.y;
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
 		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
-	}`);
+	}`)   // the upright faces out of the sun: the light the pale, bare ground throws back at them
+        .replace('reflectedLight.indirectDiffuse += vIndirectFront;', 'reflectedLight.indirectDiffuse += vIndirectFront * ( 1.0 + 0.8 * ( 1.0 - abs( normalize( hvN ).y ) ) );');
     };
     return m;
   }
@@ -164,6 +227,7 @@
     if (API.hvPad) P.pad = API.hvPad(P);   // (realizem 15: the ground under the pond, js/world-realizem15-hiva.js)
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
+    const hvM = hvWallMat(ownTex(hvWallTex())), hise = new Chunks(250, true);   // (clay and brick: the city wall, the houses and the low walls; hise's uv: the height over the ground, the kind as hvWallMat's hvA)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => { i = wrapI(i); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
     const W1 = [1, 1, 1];
@@ -398,7 +462,7 @@
       }
       const fm = new THREE.Mesh(gF.geometry(), matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm);
       out.landmarkFallback = fm; out.marks = { Obzidje: WC.slice() };
-      if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 }).then((ok) => { if (ok) hvWallLook(out.landmark, hvWallMat(ownTex(hvWallTex())), valueNoise2(1868, 26)); });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
+      if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 }).then((ok) => { if (ok) hvWallLook(out.landmark, hvM, valueNoise2(1868, 26)); });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
     }
 
     /* ---- the buildings (OSM footprints within 60 m; realizem 7): each raised in OSM's own outline (LD.bo: the non-rectangular ones; else
@@ -407,6 +471,7 @@
        calls of their own); the windows (wooden frames, a mullion, a sill) and the carved wooden doors on the walls that face the road as two
        instanced shapes (IChunks) in 250 m chunks: a few draw calls ---- */
     const WALL = [[0.84, 0.72, 0.54], [0.88, 0.78, 0.62], [0.8, 0.68, 0.52], [0.92, 0.86, 0.74], [0.76, 0.64, 0.48], [0.94, 0.92, 0.86]];
+    const BRICK = [[0.72, 0.56, 0.4], [0.68, 0.52, 0.37], [0.76, 0.6, 0.44]];   // (fired brick; by the kind of the building, OSM names no material: the mosques and the big ones of brick, the houses plastered with clay)
     const FRAME = [[0.62, 0.46, 0.3], [0.56, 0.4, 0.26], [0.36, 0.58, 0.68], [0.9, 0.9, 0.86], [0.42, 0.6, 0.5]];   // (the frames: bare or oiled wood, painted blue, white, green)
     const hvWinGeo = () => {   // one window in its wall (local: x along the wall, z out of it, y up; the wall's face at z = 0, the sill's top at y = 0)
       // (only the faces that can be seen: none against the wall, none inside another part; 1088 windows in the town, so each face counts)
@@ -451,20 +516,21 @@
       for (let k = 0; k < n && !clash; k++) { const p = pts[k], q = pts[(k + 1) % n];
         for (const [cx, cz] of [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]]) { const nn = nrNear(cx, cz); if (nn.i >= 0 && nn.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); } }
       if (clash) return;
-      const g = scen.get(bx, bz), hk = crH(bx, bz, 11), big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
+      const g = hise.get(bx, bz), hk = crH(bx, bz, 11), big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const hh = Hb || (big ? (2 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 3.4 + hk * 2.6);
-      const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), wb = wc.map(v => v * 0.86), ROOF = vary([0.74, 0.66, 0.54], R, 0.04);
+      const brick = big || k0 === 1, wc = vary((brick ? BRICK : WALL)[Math.floor(crH(bx, bz, 12) * (brick ? BRICK : WALL).length)], R, 0.05), wb = wc.map(v => v * 0.92), ROOF = vary([0.77, 0.68, 0.54], R, 0.06);
+      const kd = brick ? 1 : 0, U = (p) => [p[1] - y0, kd], UR = [9, 0], w3 = (a, b, c, ca, cb, cc) => g.tri(a, b, c, ca, cb, cc, U(a), U(b), U(c)), u3 = (a, b, c, col) => g.triUp(a, b, c, [col, col, col], [UR, UR, UR]);
       const yb = y0 - 0.5, yr = y0 + hh, PAR = 0.45, yt = yr + PAR, TH = 0.3;
       // the inset of the parapet's inner face (the bisectors, the mitre held short at the sharp corners)
       const on = pts.map((p, k) => { const q = pts[(k + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; });
       const ins = pts.map((p, k) => { const a = on[(k + n - 1) % n], b = on[k], d = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]); return [p[0] - TH * (a[0] + b[0]) / d, p[1] - TH * (a[1] + b[1]) / d]; });
       for (let k = 0; k < n; k++) {
         const p = pts[k], q = pts[(k + 1) % n], pi = ins[k], qi = ins[(k + 1) % n];
-        g.tri([p[0], yb, p[1]], [q[0], yb, q[1]], [q[0], yt, q[1]], wb, wb, wc); g.tri([p[0], yb, p[1]], [q[0], yt, q[1]], [p[0], yt, p[1]], wb, wc, wc);   // (the wall up to the parapet's top)
-        g.tri([qi[0], yr, qi[1]], [pi[0], yr, pi[1]], [pi[0], yt, pi[1]], ROOF); g.tri([qi[0], yr, qi[1]], [pi[0], yt, pi[1]], [qi[0], yt, qi[1]], ROOF);   // (the parapet's inner face)
-        g.triUp([p[0], yt, p[1]], [q[0], yt, q[1]], [qi[0], yt, qi[1]], [wc, wc, wc]); g.triUp([p[0], yt, p[1]], [qi[0], yt, qi[1]], [pi[0], yt, pi[1]], [wc, wc, wc]);   // (its top)
+        w3([p[0], yb, p[1]], [q[0], yb, q[1]], [q[0], yt, q[1]], wb, wb, wc); w3([p[0], yb, p[1]], [q[0], yt, q[1]], [p[0], yt, p[1]], wb, wc, wc);   // (the wall up to the parapet's top)
+        g.tri([qi[0], yr, qi[1]], [pi[0], yr, pi[1]], [pi[0], yt, pi[1]], ROOF, ROOF, ROOF, UR, UR, UR); g.tri([qi[0], yr, qi[1]], [pi[0], yt, pi[1]], [qi[0], yt, qi[1]], ROOF, ROOF, ROOF, UR, UR, UR);   // (the parapet's inner face)
+        u3([p[0], yt, p[1]], [q[0], yt, q[1]], [qi[0], yt, qi[1]], wc); u3([p[0], yt, p[1]], [qi[0], yt, qi[1]], [pi[0], yt, pi[1]], wc);   // (its top)
       }
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) g.triUp([pts[a][0], yr, pts[a][1]], [pts[b][0], yr, pts[b][1]], [pts[c][0], yr, pts[c][1]], [ROOF, ROOF, ROOF]);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) u3([pts[a][0], yr, pts[a][1]], [pts[b][0], yr, pts[b][1]], [pts[c][0], yr, pts[c][1]], ROOF);
       // the door on the wall that faces the road most (the nearest edge, its outside nearer the road), the windows on the walls within 60 m
       let door = -1, dBest = 1e9, dT = 0;
       for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 2.6) continue;
@@ -524,21 +590,14 @@
 
     /* ---- the trees, within 60 m of the road only: the poplars, the mulberries and the elms of the streets, the
        yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
-    tMat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = WIND;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-        '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
-        'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
-    };
-    tMat.customProgramCacheKey = () => 'hvTreeWind';
-    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(hvTreeGeo(k), tMat, 256));
+    const tMat = hvTreeMat(ownTex(hvLeafTex()), WIND);
+    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(hvTreeGeo(k), tMat, 128));   // (by 128 m: the thick scrub at the foot of the wall is drawn only where it is in view)
     let nTrees = 0;
     const NEAR = 60;
-    const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster
+    const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
       TK[sp].add(x, nrGround(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
-      nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 ? 0.6 : 1); nTrees++; };
+      nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++; };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
       for (let tj = 0; tj < G.ntz && nTrees < maxT; tj++) for (let ti = 0; ti < G.ntx && nTrees < maxT; ti++) {
@@ -567,17 +626,31 @@
       }
     }
     if (API.hvBush) API.hvBush(plant, (x, z) => excluded(x, z));   // (realizem 15: the scrub of OSM at the foot of the city wall)
+    for (const [k, fl] of LD.walls) if (k === 2) {   // the hedges of OSM: clumps in a row
+      for (let q = 0; q + 3 < fl.length; q += 2) { const dx = fl[q + 2] - fl[q], dz = fl[q + 3] - fl[q + 1], len = Math.hypot(dx, dz);
+        for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
+          plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
     for (const t of TK) t.addTo(root, true);
 
-    /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line ---- */
+    /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
+       rounded against the rain; it follows the ground ---- */
+    const zid = (ax, az, bx, bz, h, w, col) => {
+      const len = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(len / 5)), ux = (bx - ax) / len, uz = (bz - az) / len, g = hise.get((ax + bx) / 2, (az + bz) / 2), top = col.map(v => Math.min(1, v * 1.05)), wb = col.map(v => v * 0.92);
+      const PR = [[-w / 2 - 0.07, -0.4, wb], [-w / 2, h - 0.13, col], [0, h, top], [w / 2, h - 0.13, col], [w / 2 + 0.07, -0.4, wb]];   // (the section: across, over the ground, the colour)
+      const rez = [];
+      for (let k = 0; k <= m; k++) { const d = k === 0 ? -0.1 : k === m ? len + 0.1 : len * k / m, x = ax + ux * d, z = az + uz * d, y = nrGround(x, z); rez.push(PR.map(([o, v]) => [x - uz * o, y + v, z + ux * o])); }
+      const inn = (r) => [(r[0][0] + r[4][0]) / 2, r[1][1] - h * 0.5, (r[0][2] + r[4][2]) / 2], u = (k) => [PR[k][1], 0];
+      for (let k = 0; k < m; k++) { const A = rez[k], B = rez[k + 1], a = inn(A), b = inn(B), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        for (let e = 0; e < 4; e++) { g.triO(A[e], B[e], B[e + 1], PR[e][2], c, PR[e][2], PR[e + 1][2], u(e), u(e), u(e + 1)); g.triO(A[e], B[e + 1], A[e + 1], PR[e][2], c, PR[e + 1][2], PR[e + 1][2], u(e), u(e + 1), u(e + 1)); } }
+      for (const [r, s] of [[rez[0], 1], [rez[m], -1]]) { const c = [r[2][0] + ux * s, r[2][1] - h * 0.5, r[2][2] + uz * s]; for (const [a, b, d] of [[0, 1, 4], [1, 3, 4], [1, 2, 3]]) g.triO(r[a], r[b], r[d], PR[a][2], c, PR[b][2], PR[d][2], u(a), u(b), u(d)); }
+    };
+    API.hvZid = zid;
     for (const [k, fl] of LD.walls) {
-      if (k > 2) continue;
+      if (k > 1) continue;
       for (let q = 0; q + 3 < fl.length; q += 2) {
-        const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
+        const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3]; if (Math.hypot(bx - ax, bz - az) < 0.6) continue;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || naStranski(mx, mz, -0.6)) continue;   // (nor across a side road)
-        const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
-        if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.6, 1.1, ang, vary([0.3, 0.4, 0.2], R, 0.08), [0.32, 0.44, 0.22], true);
-        else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 2.2 : 1.8, 0.45, ang, vary([0.82, 0.7, 0.54], R, 0.04), [0.86, 0.75, 0.58], true);
+        zid(ax, az, bx, bz, k === 1 ? 1.8 : 1.4, 0.45, vary([0.82, 0.7, 0.54], R, 0.04));
       }
     }
     const tlaCh = new Chunks(256, true); if (API.hvDraw) API.hvDraw(scen, out, tex, { ch: tlaCh, mean: gTex.hvMean });   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
@@ -660,6 +733,10 @@
       try { rob = World.ext.hivaRob({ scen: { get: (x, z) => trdo(x, z) ? nikjer.get(x, z) : mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
     }
     G.col = G.cov = P.edge = null;   // (build only)
+    {   // the houses and the low walls in clay and brick (hvWallMat reads the chunks' uv as hvA)
+      const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
+      for (const o of hG.children) { const q = o.geometry; q.setAttribute('hvA', q.attributes.uv); q.deleteAttribute('uv'); }
+    }
     scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true);   // (tlaCh: the gardens, lawns and scrub, over the ground and with its texture)
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)

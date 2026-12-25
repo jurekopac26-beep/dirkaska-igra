@@ -296,11 +296,7 @@
     };
     const clear = (x, z) => { const n = nrNear(x, z); return !(n.i >= 0 && n.dd < 0.8); };
     const near = (ax, az, bx, bz) => nrDist((ax + bx) / 2, (az + bz) / 2) <= 60 && clear(ax, az) && clear(bx, bz) && clear((ax + bx) / 2, (az + bz) / 2);
-    for (const f of WALLS) line(f, 6, (ax, az, bx, bz) => {   // the walls, as the world's mud-brick wall
-      if (!near(ax, az, bx, bz)) return;
-      const mx = (ax + bx) / 2, mz = (az + bz) / 2, gm = nrGround(mx, mz), y = Math.min(gm, nrGround(ax, az), nrGround(bx, bz)) - 0.4;
-      box(scen.get(mx, mz), mx, y, mz, Math.hypot(bx - ax, bz - az) + 0.2, gm + 1.4 - y, 0.45, Math.atan2(bz - az, bx - ax), vary([0.82, 0.7, 0.54], R, 0.04), [0.86, 0.75, 0.58], true);
-    });
+    for (const f of WALLS) line(f, 6, (ax, az, bx, bz) => { if (near(ax, az, bx, bz)) A.hvZid(ax, az, bx, bz, 1.4, 0.45, vary([0.82, 0.7, 0.54], R, 0.04)); });   // the walls, as the world's mud-brick wall
     const FC = [0.62, 0.62, 0.6];
     const post = (g, x, z, ang) => box(g, x, nrGround(x, z) - 0.2, z, 0.09, 1.8, 0.09, ang, FC, null, true);
     let ex = NaN, ez = NaN;   // (the end of the piece drawn last: its post stands already)
