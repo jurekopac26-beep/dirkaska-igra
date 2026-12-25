@@ -4207,11 +4207,13 @@ const Core = (function () {
   // uničenjem (ne z istim udarcem)«: a blow that leaves the vehicle within one more like it of PANE.end (the damage a wheel can come off from,
   // WRULE.d1; under the traffic's wreck, PM_WRECK) breaks all the panes still whole, so the blow that ends it finds none.
   // The user's, 25. 12. 2026 (#2308, 8071736633): so too when the blow that ends it is a harder one than those before: a car knocked to within
-  // one very hard blow of PANE.end (PANE.hard mean knocks, about a quarter of the vehicle: docs/sipe-tabela.md) has no pane whole any more. So
-  // several at once go with that one knock only, and only where the blows were too hard, so too few, for one pane each. Many small knocks, a
-  // hard landing too, break them on the way there, never before PANE.from of the damage and never more at once than the rest spread evenly over
-  // the knocks like that one still to come: one, while those are enough. What no rule can do: a car
-  // hardly touched and ended by one blow harder than that (the first blow of all, say) loses the panes still whole with it.
+  // one very hard blow of PANE.end (PANE.hard mean knocks, about a quarter of the vehicle: docs/sipe-tabela.md), or one like the hardest it has
+  // had (c.pane.s) where that was harder still, has no pane whole any more. So several at once go with that one knock only, and only where the
+  // blows were too hard, so too few, for one pane each; after a blow harder than PANE.hard already with the next big knock past PANE.from of the
+  // damage, when the panes still whole are more than the blows like it that can still come. Many small knocks, a hard landing too, break them on
+  // the way there, never before PANE.from of the damage and never more at once than the rest spread evenly over the knocks like that one still
+  // to come: one, while those are enough. What no rule can do: a blow harder than PANE.hard and than every one before it (the first of all,
+  // say) that ends the vehicle: the panes still whole go with it.
   // A group broken the old way (c.winOut): all its panes
   const PANE = { big: 3, hard: 25, d0: 0.5, d1: 0.72, end: 0.7, from: 0.3 };
   const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
@@ -4223,10 +4225,11 @@ const Core = (function () {
     if (!n) return;   // (no glass at all: nothing to break, nothing counted)
     let out = 0; for (let i = 0; i < n; i++) { if (!po[i] && c.winOut[PL[i].g]) po[i] = 1; if (po[i]) out++; }
     const hits = hitsOf(c.m), hard = PANE.hard / hits, H = PANE.end - hard, hi = amt > 0 ? H : PANE.d1, lo = amt > 0 ? Math.max(PANE.from, H - PANE.d1 + PANE.d0) : PANE.d0;   // (H: a very hard blow short of the end; the wear, amt 0: d0 to d1)
+    const S = amt > 0 ? (Q.s = Math.max(Q.s || 0, amt)) : 0;   // (the hardest blow so far)
     let need = Math.ceil(n * clamp((c.dmg - lo) / (hi - lo), 0, 1) - 1e-9);   // (by the damage alone)
     if (amt > 0) need = Math.min(need, out + Math.ceil((n - out) / (1 + Math.ceil(Math.max(0, H - c.dmg) / amt))));   // (a small knock, a landing: at most the rest spread evenly over the knocks like it still to come up to H, this one too)
-    if (lx != null && amt * hits >= PANE.big) { Q.n++; need = out + 1; }   // (a big one: exactly one more)
-    if (c.dmg + (amt > 0 ? Math.max(amt, hard) + 1e-9 : 0) >= PANE.end) need = n;   // (one more like this one, or a very hard one, could be its last: none whole after this one)
+    if (lx != null && amt * hits >= PANE.big) { Q.n++; need = S > hard + 1e-9 && c.dmg > PANE.from + 1e-9 && n - out > 1 + Math.ceil(Math.max(0, PANE.end - S - c.dmg) / S - 1e-6) ? n : out + 1; }   // (a big one: exactly one more; after one harder than a very hard one: all, where the blows like it still to come are too few)
+    if (c.dmg + (amt > 0 ? Math.max(S, hard) + 1e-9 : 0) >= PANE.end) need = n;   // (one more like the hardest so far, or a very hard one, could be its last: none whole after this one)
     if (need > n) need = n;
     const u = lx != null ? lx / (c.m.len * 0.5) : 0, w = lx != null ? lz / (c.m.wid * 0.5) : 0;
     while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : PL[i].h ? Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h) : Math.hypot(PL[i].lx - u, PL[i].lz - w); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }

@@ -185,6 +185,24 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   check(`… the nearest whole one to the blow`, nOne > 0 && !order.length, few(order));
   check(`… several at once only with the knock after which the next could end the vehicle, all the rest then (${nRest} times)`, nRest > 0 && !rest.length, few(rest) || 'vehicles by the knocks\' strength: ' + Object.keys(turns).sort((p, q) => p - q || (p < q ? -1 : 1)).map(t => `${t}: ${turns[t].size}`).join(', '));
   check(`… a small knock (${nSmall}): no more than its even share of the rest`, nSmall > EVERY.length * 100 && !share.length, few(share));
+  // blows harder than a very hard one too (up to 40 and 60 mean ones; every vehicle its own random rows). What no rule can foresee: a blow harder
+  // than HARD and than every one before it. Only such a one may end a vehicle with a pane still whole. Several at once: all the rest, once one
+  // more like the hardest so far could end it, or (a blow harder than HARD behind it, past PANE.from) once they are more than the knocks like it still to come
+  const surp = [], odd = []; let nLate = 0, nRows = 0;
+  EVERY.forEach((M, k) => { const PL = C.panesOf(M), N = PL.length, hits = C.hitsOf(M), h = HARD / hits;
+    for (const top of [40, 60]) for (let q = 0; q < 6; q++) {
+      const r = seeded((k + 1) * 7919 + q * 104729 + top), at = AIM[q % 2 ? 'round' : 'nose'], c = car(C, M); let S = 0; nRows++;
+      for (let i = 0; i < 90; i++) {
+        const p0 = c.pane.out.slice(), o0 = out(c), a = (C.PANE.big + r() * (top - C.PANE.big)) / hits, say = () => `${M.id} ${o0} → ${out(c)}/${N} at ${(c.dmg * 100).toFixed(0)} % (a blow of ${(a * hits).toFixed(0)}, before it up to ${(S * hits).toFixed(0)})`;
+        knock(C, c, a * hits, ...at(r));
+        if (c.dmg >= PM_WRECK || wheelOff(c)) { if (o0 < N) { nLate++; if (!(a > h && a > S)) surp.push(say()); } break; }
+        const own = PL.map((v, j) => !p0[j] && !c.winOut[v.g]), left = own.filter(Boolean).length, m = PL.filter((v, j) => own[j] && c.pane.out[j]).length, S0 = S; S = Math.max(S0, a);
+        const to = END - Math.max(S, h) - c.dmg, all = to < 1e-9 || S > h + 1e-9 && c.dmg > C.PANE.from + 1e-9 && left > 1 + Math.ceil(to / S - 1e-6);
+        if (m !== (all ? left : Math.min(1, left))) odd.push(say());
+      }
+    } });
+  check(`blows up to 40 and 60 mean ones, ${nRows} rows: only one harder than ${HARD} and than every one before it ends a vehicle with a pane still whole (${nLate} rows)`, nRows > EVERY.length * 10 && nLate < nRows / 10 && !surp.length, few(surp));
+  check('… one pane more a knock, all the rest at once where the knocks like the hardest so far are too few', !odd.length, few(odd));
   // the browser's crash test's own row (hits of 0.1 again and again on one side), here without the browser
   { const M = C.MODELS.find(m => m.id === 'kolibri'), rows = !M ? [] : [[1, 0], [-1, 0], [0, -1], [0, 1]].map(([u, w]) => { const c = car(C, M), L = []; for (let i = 0; i < 6; i++) { knock(C, c, 0.1 * C.hitsOf(M), u, w); L.push(out(c)); } return L.join(''); });
     check('the KOLIBRI, a tenth of its damage again and again on one side: one pane more each time, all six by the sixth (60 %)', rows.length === 4 && rows.every(L => L === '123456'), rows.join(', ')); }
