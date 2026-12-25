@@ -6,13 +6,14 @@
    Drawn, within ~62 m of the circuit (OSM highway=path/footway/track/steps/cycleway; no tunnel or bridge):
      the paths on the ground (surface=ground or none) 0.8 m wide, the faint ones (trail_visibility=bad and worse) 0.6 m and paler, the forest
      tracks (highway=track) 2.5 m, the asphalt footways and cycle path 2.0 m, the compacted forest track the cross-country ski trail runs on
-     in winter (surface=compacted, piste:type=nordic) 3.0 m, the steps as a path 1.2 m (no step geometry: OSM has none): the widths assumed
+     in winter (surface=compacted, piste:type=nordic) 3.0 m, the trodden ground under the steps 1.2 m: the widths assumed
      (OSM has no width tag on any of them); the colours of bare sandy forest ground, of grey asphalt and of compacted gravel;
      benches with a backrest (amenity=bench, backrest=yes; wooden seat and back on two grey legs, facing the nearest path), waste baskets
-     (amenity=waste_basket), logs laid across a path (barrier=log) and the fitness station's horizontal bar (fitness_station=horizontal_bar).
+     (amenity=waste_basket), the steps (highway=steps: step by step, a handrail where OSM has one), logs laid across a path (barrier=log) and the fitness station's horizontal bar (fitness_station=horizontal_bar),
+     the fallen concrete utility pole across a path (barrier=yes, note) and the block on a footway (barrier=block).
    Since Realizem 15 (js/world-realizem15-bikernieki.js) draws the paths, tracks and footways from the same OSM ways, only the faint paths,
      the steps and the furniture are drawn here (the rest stays in the data, for the benches and logs to face the paths).
-   Not drawn: a path inside the barriers (cut there and faded out over 20 m, as the roads); the gates (OSM barrier=gate has no type here),
+   Not drawn: a path inside the barriers (cut there and faded out over 20 m, as the roads), steps that reach into them; the gates (those in the fences: js/world-bikernieki-ograje.js),
      the towers (no shape in OSM); the bird feeder and the picnic site are in js/world-bikernieki-obcestje.js; no names.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-08 (tools/bikernieki/poti.py); metres, origin = the start
    line, x east, z south (tools/bikernieki/bikernieki.json's lat0/lon0); the lines simplified to 0.3 m.
@@ -24,7 +25,8 @@
   if (!LK || typeof LK.extra !== 'function') return;
 
   // the ways: [class, x0, z0, x1, z1, ...] (class as tools/bikernieki/poti.py: 0 path, 1 faint path, 2 forest track, 3 asphalt footway,
-  // 4 the ski trail's compacted track, 5 steps); the furniture: x, z each
+  // 4 the ski trail's compacted track, 5 the ground under steps); the steps: [step_count or 0, handrail,
+  // concrete, x0, z0, ...]; the furniture, the fallen pole and the block: x, z each
   // ---- DATA (tools/bikernieki/poti.py)
   const WAYS = [
     [0,-800.9,-500.3,-795.2,-499.2,-783.4,-494.2,-769.9,-475.8,-709.6,-447.3],
@@ -113,10 +115,21 @@
     [5,3.3,-390.5,7.8,-392.5],
     [5,13.8,-383.2,5.0,-380.2]
   ];
+  const STEPS = [
+    [0,1,0,-437.5,-894.0,-444.7,-897.2],
+    [0,1,0,-437.5,-894.0,-430.0,-890.5],
+    [0,0,0,-332.2,-64.0,-343.1,-64.8],
+    [0,0,0,-332.2,-64.0,-322.8,-63.2],
+    [8,1,1,-320.2,-107.3,-314.6,-106.3],
+    [9,1,0,3.3,-390.5,7.8,-392.5],
+    [25,0,0,13.8,-383.2,5.0,-380.2]
+  ];
   const BENCH = [-375.1,-245.6,-366.4,-237.3,-321.3,-160.8,-317.1,-157.8,-316.7,-137.5,-314.2,-147.4,51.8,562.3,114.3,486.0,138.0,466.8,170.3,417.2];
   const BINS = [-320.8,-98.3,-318.5,-160.8,-316.9,-134.5,50.6,564.0,136.7,470.4,169.1,418.8];
   const LOGS = [-703.6,-444.3,-655.9,-483.1,-431.2,-864.8,-264.4,-619.0];
   const BARS = [-466.1,-318.0];
+  const POLES = [-299.3,-750.9];
+  const BLOCKS = [-29.5,-248.9];
   // ---- END DATA
 
   // per class: width (m), colour (× the texture), the material (0 ground: the sand texture, 1 asphalt)
@@ -133,6 +146,10 @@
   // double drawing); all the ways stay in the data, for the benches to face and the logs to lie across
   const DRAWN = [false, true, false, false, false, true], ELSEWHERE = ['-387.7,-253.5'];
   const LEG = [0.4, 0.42, 0.44], SEAT = [0.6, 0.46, 0.32], BIN = [0.36, 0.4, 0.36], LOG = [0.5, 0.38, 0.27], BAR = [0.55, 0.57, 0.6];
+  // the steps: 1.2 m wide, one every 0.35 m where OSM has no step_count (assumed), treads ~0.1 m over the ground; the handrail 0.9 m high on one
+  // side (OSM: handrail=yes, no side); the pole 8 m long, the block 0.8 m (assumed: OSM has no sizes)
+  const STEP = { w: 1.2, run: 0.35, rise: 0.1, rail: 0.9 }, POLE = 8, BLOCK = 0.8;
+  const CONC = [0.6, 0.59, 0.56], CONCT = [0.74, 0.73, 0.7], WOOD = [0.36, 0.28, 0.2], EARTH = [0.62, 0.54, 0.42];
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const patch = (x, z) => {
     const u = x / 7, v = z / 7, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
@@ -152,11 +169,11 @@
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.poti = mine; return st; };
-  LK.potiData = { WAYS, BENCH, BINS, LOGS, BARS };
+  LK.potiData = { WAYS, STEPS, BENCH, BINS, LOGS, BARS, POLES, BLOCKS };
 
   function lay(o) {
-    const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
-    const st = { ways: 0, wayM: 0, benches: 0, bins: 0, logs: 0, bars: 0, meshes: 0 };
+    const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, { cyl, ouRod } = A;
+    const st = { steps: 0, treads: 0, rails: 0, poles: 0, blocks: 0, at: [], ways: 0, wayM: 0, benches: 0, bins: 0, logs: 0, bars: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // a mesh per 480 m square and material (opaque and see-through): few draw calls, three.js still leaves the far squares out of the frame
@@ -192,7 +209,7 @@
           const rb = rbAt(m, prev.a < 1 || a < 1 ? 1 : 0, x, z), pi = prev.rb === rb ? prev.i : rb.row(prev.row, prev.cols, prev.uvs);
           cur.rb = rb; cur.i = rb.row(row, cur.cols, cur.uvs); rb.link(pi, cur.i, 0, 1); st.wayM += cur.s - prev.s;
         } else st.ways++;
-        prev = cur; exclPush(x, z, h + 0.8);
+        prev = W[0] === 5 && LK.onWay && LK.onWay(x, z) ? null : cur; exclPush(x, z, h + 0.8);   // (the steps' ground: not over the road they lead to)
         if (k % 3 === 0 && near(x, z, 45)) CR.avoid(x, z, h + 0.3);
       }
     }
@@ -221,6 +238,43 @@
       box(g, x, y + 2.3, z, 1.6, 0.035, 0.035, ang, BAR, BAR);
       exclPush(x, z, 1.6); CR.avoid(x, z, 1.4); st.bars++;
     });
+
+    // the steps, the fallen pole, the block (no exclPush and no CR.avoid for them: they would move the forest's trees; the steps' ground has its own)
+    // the terrain has no height step there, so each tread follows the ground under it: as high as the ground at its higher end, its front edge down to
+    // the lower one. Whole flights only: none that reaches in front of the barrier (the ones into the tunnel and the wooden ones at 3,228 m left)
+    for (const W of STEPS) {
+      const P = W.slice(3), seg = []; let L = 0;
+      for (let q = 0; q + 3 < P.length; q += 2) { const l = Math.hypot(P[q + 2] - P[q], P[q + 3] - P[q + 1]); seg.push([L, l, P[q], P[q + 1], (P[q + 2] - P[q]) / l, (P[q + 3] - P[q + 1]) / l]); L += l; }
+      const at = (s) => { let c = seg[0]; for (const e of seg) if (s >= e[0]) c = e; const t = Math.min(s - c[0], c[1]); return [c[2] + c[4] * t, c[3] + c[5] * t, c[4], c[5]]; };
+      const n = W[0] || Math.max(2, Math.round(L / STEP.run)), d = L / n; let ok = true;
+      for (let k = 0; k <= n; k++) { const p = at(k * d); if (!past(p[0], p[1], STEP.w / 2 + 1.5)) ok = false; }
+      if (!ok) continue;
+      const side = W[2] ? CONC : WOOD, top = W[2] ? CONCT : EARTH;
+      for (let k = 0; k < n; k++) {
+        const [x, z, ux, uz] = at((k + 0.5) * d); let lo = 1e9, hi = -1e9;
+        if (LK.onWay && LK.onWay(x, z)) continue;   // (OSM starts them on the middle line of the road they lead to: none on it)
+        for (const a of [-d / 2, d / 2]) for (const b of [-STEP.w / 2, STEP.w / 2]) { const y = nrGround(x + ux * a - uz * b, z + uz * a + ux * b); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+        const y1 = hi + STEP.rise + (k % 2 ? 0.03 : 0), g = scen.get(x, z), rot = Math.atan2(uz, ux);
+        box(g, x, lo - 0.05, z, d - 0.05, y1 - lo + 0.05, STEP.w, rot, side, top);
+        st.treads++; for (const b of [-STEP.w / 2, STEP.w / 2]) st.at.push(x - uz * b, z + ux * b);
+      }
+      if (W[1] && ouRod) {   // the handrail: posts about 2 m apart, a rail along their tops
+        const m = Math.max(1, Math.round(L / 2)); let last = null;
+        for (let k = 0; k <= m; k++) {
+          const [x, z, ux, uz] = at(Math.min(L - 0.05, k * L / m + (k ? 0 : 0.05))), rx = x - uz * (STEP.w / 2 + 0.06), rz = z + ux * (STEP.w / 2 + 0.06), y = nrGround(rx, rz), tp = [rx, y + STEP.rise + STEP.rail, rz], g = scen.get(rx, rz);
+          if (LK.onWay && LK.onWay(rx, rz)) { last = null; continue; }
+          ouRod(g, [rx, y - 0.1, rz], tp, 0.025, BAR, 4); if (last) ouRod(g, last, tp, 0.025, BAR, 4); last = tp;
+        }
+        st.rails++;
+      }
+      st.steps++;
+    }
+    if (ouRod) each(POLES, (x, z) => {   // lying across the path, on the ground at both ends and over the path
+      const a = nearestWay(x, z)[1] + Math.PI / 2, r = 0.13, ux = Math.cos(a) * POLE / 2, uz = Math.sin(a) * POLE / 2, y0 = nrGround(x - ux, z - uz), y1 = nrGround(x + ux, z + uz);
+      const up = Math.max(0, nrGround(x, z) - (y0 + y1) / 2) + r * 0.8;
+      ouRod(scen.get(x, z), [x - ux, y0 + up, z - uz], [x + ux, y1 + up, z + uz], r, CONCT, 7); st.poles++; st.at.push(x - ux, z - uz, x, z, x + ux, z + uz);
+    });
+    each(BLOCKS, (x, z) => { box(scen.get(x, z), x, nrGround(x, z) - 0.1, z, BLOCK, BLOCK + 0.1, BLOCK, nearestWay(x, z)[1], CONC, CONCT); st.blocks++; st.at.push(x, z); });
 
     const mats = [tex.sand, tex.asphalt].map(map => {
       const opt = { map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };   // (under the roads' -3/-6 where they meet)

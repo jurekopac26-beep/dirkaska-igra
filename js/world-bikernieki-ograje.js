@@ -1,5 +1,5 @@
 /* Biķernieki, Latvija: what stands in the forest park round the circuit, from OpenStreetMap (tools/bikernieki/ograje.py; the data block below):
-   the chain-link fences with their openings, the retaining walls, the tyre walls, the row of concrete blocks, the crash barrier, the tree rows
+   the chain-link fences with their openings and the gates in them, the retaining walls, the tyre walls, the row of concrete blocks, the crash barrier, the tree rows
    and single trees, the street lamps, hydrants, cabinets, a shipping container and an open roof. On top of js/world-bikernieki.js, by LK.extra.
    Positions and lengths: OSM. Heights and post spacings: none in OSM, assumed (H below). Scenery only: outside the circuit's own barriers
    (which the builder draws, js/world-rbring.js), nothing the cars can reach. */
@@ -10,6 +10,13 @@
   if (!LK || typeof LK.extra !== 'function') return;
 
   // ---- DATA (tools/bikernieki/ograje.py)
+  const GATES = [
+    [0, -93.5, 330.1, -90.3, 333.1],
+    [0, 1.5, 401, -1.5, 397.8],
+    [0, 91.7, 153.7, 92.9, 157.9],
+    [1, -49.5, -556.2, -52.8, -557.3],
+    [2, -103.3, -565.8, -101.6, -569.9],
+  ];
   const FENCES = [
     [0, -771.8, -512.5, -793.7, -517.7, -802.9, -516],
     [0, -724.4, -598.6, -753.7, -562, -768.5, -532.7, -771.8, -512.5],
@@ -133,8 +140,8 @@
   // ---- END DATA
 
   // the assumed sizes (m): fences 2 m on posts every 3 m; retaining walls 0.9 m; tyre stacks 1 m; blocks 0.8 m every 2.5 m; crash barrier 0.8 m;
-  // a tree every 9 m of a row, 9-14 m high; lamps 7 m; the container 2.6 m (its standard height); the open roof 3 m
-  const H = { fence: 2, back: 1.5, push: 20, post: 3, run: 9, stub: 4, wall: 0.9, tyre: 1, block: 0.8, blockGap: 2.5, rail: 0.8, treeGap: 9, lamp: 7, box: 2.6, roof: 3 };
+  // a tree every 9 m of a row, 9-14 m high; a gate two leaves of the same mesh in a tube frame, 1.8 m, closed; lamps 7 m; the container 2.6 m (its standard height); the open roof 3 m
+  const H = { fence: 2, gate: 1.8, back: 1.5, push: 20, post: 3, run: 9, stub: 4, wall: 0.9, tyre: 1, block: 0.8, blockGap: 2.5, rail: 0.8, treeGap: 9, lamp: 7, box: 2.6, roof: 3 };
   const WIRE = [[0.8, 0.83, 0.8], [0.7, 0.72, 0.74], [0.74, 0.77, 0.74]], POST = [0.5, 0.53, 0.5];
   const CONC = [0.66, 0.65, 0.62], CONCT = [0.75, 0.74, 0.71], RUB = [0.2, 0.2, 0.21], STEEL = [0.7, 0.72, 0.74], RED = [0.66, 0.2, 0.16], CAB = [0.62, 0.64, 0.62];
   const BOXC = [0.36, 0.47, 0.5], ROOFC = [0.52, 0.55, 0.56];
@@ -142,18 +149,22 @@
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.ograje = mine; return st; };
-  LK.ograjeData = { FENCES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };
+  LK.ograjeData = { FENCES, GATES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };
 
   function lay(o) {
     const { root, scen, tex, matV, out } = o, { GB, IChunks, nrGround, nrNear, box, cyl, ouRod } = A, T = A.T, sk = T.def.sk || {};
-    const st = { fences: 0, fenceM: 0, walls: 0, trees: 0, things: 0, meshes: 0 };
+    const st = { gates: 0, gateAt: [], fences: 0, fenceM: 0, walls: 0, trees: 0, things: 0, meshes: 0 };
     // where nothing of this may stand: the circuit's ground up to m beyond its barriers, the buildings, the builder's stands and pit complex
     const bld = [], b6 = sk.bld || [], zones = [], L0 = T.len;
-    for (let k = 0; k + 5 < b6.length; k += 6) { const r = b6[k + 4] * Math.PI / 180; bld.push([b6[k], b6[k + 1], b6[k + 2] / 2 + 0.2, b6[k + 3] / 2 + 0.2, Math.cos(r), Math.sin(r)]); }
+    for (let k = 0; k + 5 < b6.length; k += 6) { if ((LK.outlined || []).includes(k / 6)) continue; const r = b6[k + 4] * Math.PI / 180; bld.push([b6[k], b6[k + 1], b6[k + 2] / 2 + 0.2, b6[k + 3] / 2 + 0.2, Math.cos(r), Math.sin(r)]); }
+    // the buildings js/world-bikernieki-stavbe.js draws in their OSM outlines instead of a box (LK.outlined): the outlines themselves
+    const OUT = ((LK.stavbeData || {}).BLD || []).map(B => B.slice(4));
+    const walled = (x, z) => OUT.some(P => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[i]) * (z - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; return c; });
     if (LK.pitBox) zones.push([LK.pitBox[0] - 22, LK.pitBox[1] + 22, LK.pitBox[2], 29]);
     for (const [a, b, sd, rows] of T.def.stands || []) zones.push([a - 3, b + 3, sd, rows * 0.95 + 6]);
     const free = (x, z, m) => {
       for (const b of bld) { const dx = x - b[0], dz = z - b[1]; if (Math.abs(dx * b[4] + dz * b[5]) < b[2] && Math.abs(dz * b[4] - dx * b[5]) < b[3]) return false; }
+      if (walled(x, z)) return false;
       const n = nrNear(x, z); if (n.i < 0) return true;
       if (n.dd < m) return false;
       const sd = n.lat < 0 ? -1 : 1; let s = n.i * T.ds - T.startS; s = ((s % L0) + L0) % L0; if (s > L0 / 2) s -= L0;
@@ -219,6 +230,24 @@
         post(bx, bz); acc += L;
       }
       st.fences++; st.fenceM += R[1];
+    }
+
+    // the gates in the fences' openings (OSM barrier=gate on the fence's line), [class, x0, z0, x1, z1]: two closed leaves of the fence's own mesh,
+    // framed and braced, between two posts; moved behind the barrier with the fence; none
+    // on its own (its fence left out on the asphalt round it)
+    const stand = runs.filter(whole).flatMap(ends);
+    for (const G of GATES) {
+      const P = behind(G[1], G[2]), Q = behind(G[3], G[4]); if (!P || !Q || !stand.some(e => [P, Q].some(p => Math.hypot(e[0] - p[0], e[1] - p[1]) < 1.6))) continue;
+      const mx = (P[0] + Q[0]) / 2, mz = (P[1] + Q[1]) / 2, m = P[2] || Q[2] ? H.back - 0.4 : 1.5; if (![P, Q, [mx, mz]].every(p => free(p[0], p[1], m))) continue;
+      const g = scen.get(mx, mz), v = (H.gate - 0.1) / 2.46;
+      for (const p of [P, Q]) { const y = nrGround(p[0], p[1]); ouRod(g, [p[0], y - 0.1, p[1]], [p[0], y + H.fence + 0.06, p[1]], 0.06, STEEL, 6); }
+      for (const [E, f] of [[P, 0.48], [Q, 0.48]]) {
+        const O = E === P ? Q : P, L = Math.hypot(O[0] - E[0], O[1] - E[1]), at = (t) => { const x = E[0] + (O[0] - E[0]) * t, z = E[1] + (O[1] - E[1]) * t; return [x, nrGround(x, z), z]; };
+        const a = at(0.03), b = at(f + 0.01), up = (p, h) => [p[0], p[1] + h, p[2]], l = L * f / 2.5;
+        tile(mx, mz).quadO(up(a, 0.1), up(b, 0.1), up(b, H.gate), up(a, H.gate), WIRE[G[0]], [mx - (Q[1] - P[1]), (a[1] + b[1]) / 2 + 1, mz + (Q[0] - P[0])], [[0, 0], [l, 0], [l, v], [0, v]]);
+        for (const [p, q] of [[up(a, 0.1), up(b, 0.1)], [up(a, H.gate), up(b, H.gate)], [up(a, 0.1), up(a, H.gate)], [up(b, 0.1), up(b, H.gate)], [up(a, 0.1), up(b, H.gate)]]) ouRod(g, p, q, 0.025, STEEL, 4);
+      }
+      st.gates++; st.gateAt.push(P[0], P[1], Q[0], Q[1]);
     }
 
     // the walls (no stub shorter than H.stub m between the places where nothing may stand)

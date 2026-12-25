@@ -89,14 +89,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // the builder loaded after the roadside one (it wraps its hook)
 {
   const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-bikernieki-poti.js'), 'utf8');
-  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { WAYS, BENCH, BINS, LOGS, BARS };')();
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { WAYS, STEPS, BENCH, BINS, LOGS, BARS, POLES, BLOCKS };')();
   let len = 0, far = 0;
   for (const W of D.WAYS) for (let q = 1; q + 3 < W.length; q += 2) { len += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); }
   for (const W of D.WAYS) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 70) far++;
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iR = html.indexOf('js/world-bikernieki-obcestje.js'), iP = html.indexOf('js/world-bikernieki-poti.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
-  check('paths: over 5 km of OSM paths, tracks and footways within ~62 m, each of a known class, none past 70 m; 10 benches, bins, 4 logs, the bar; loaded after the roadside builder',
+  check('paths: over 5 km of OSM paths, tracks and footways within ~62 m, each of a known class, none past 70 m; 10 benches, bins, 4 logs, the bar; 7 flights of steps, the fallen pole, the block; loaded after the roadside builder',
     D.WAYS.length >= 60 && len > 5000 && D.WAYS.every(W => W[0] >= 0 && W[0] <= 5 && W.length >= 5 && W.length % 2 === 1) && !far &&
-    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && iR > 0 && iP > iR && iD > iP,
+    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && D.STEPS.length === 7 && D.STEPS.every(W => W.length >= 7 && W.length % 2 === 1 && W[0] >= 0 && W[1] <= 1 && W[2] <= 1 && near(W[3], W[4]).off < 75) &&
+    D.POLES.length === 2 && D.BLOCKS.length === 2 && iR > 0 && iP > iR && iD > iP,
     `${D.WAYS.length} ways, ${Math.round(len)} m, ${far} points past 70 m; ${D.BENCH.length / 2} benches, ${D.BINS.length / 2} bins, ${D.LOGS.length / 2} logs, ${D.BARS.length / 2} bar`);
 }
 // 5c. no double drawing: the ways this builder draws (its DRAWN classes, less ELSEWHERE) do not lie on js/world-realizem15-bikernieki.js's ways
@@ -123,7 +124,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 {
   const fs = require('fs'), path = require('path'), rd = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
   const src = rd('js', 'world-bikernieki-ograje.js'), R = rd('js', 'world-realizem15-bikernieki.js'), html = rd('index.html');
-  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { FENCES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };')();
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { FENCES, GATES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };')();
   const RW = new Function(R.slice(R.indexOf('  const WAYS = ['), R.indexOf('];', R.indexOf('  const WAYS = [')) + 2) + 'return WAYS;')().filter(w => w[1] <= 1);
   const onRoad = (x, z) => RW.some(w => { const p = w[4], h = w[1] ? 2.5 : 5; for (let q = 0; q + 3 < p.length; q += 2) { const dx = p[q + 2] - p[q], dz = p[q + 3] - p[q + 1], t = Math.max(0, Math.min(1, ((x - p[q]) * dx + (z - p[q + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p[q] + dx * t - x, p[q + 1] + dz * t - z) < h) return true; } return false; });
   const sum = (L) => { let m = 0; for (const W of L) for (let q = 1; q + 3 < W.length; q += 2) m += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); return m; };
@@ -132,8 +133,8 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   for (const L of [D.FENCES, D.WALLS, D.ROWS]) for (const W of L) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 65) far++;
   for (const W of D.FENCES) for (let q = 1; q + 3 < W.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]))); for (let t = 0; t <= n; t++) if (onRoad(W[q] + (W[q + 2] - W[q]) * t / n, W[q + 1] + (W[q + 3] - W[q + 1]) * t / n)) road++; }
   const code = src.replace(/\/\/.*$/gm, ''), iP = html.indexOf('js/world-bikernieki-poti.js'), iO = html.indexOf('js/world-bikernieki-ograje.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
-  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 8 walls, 11 tree rows, the small things; draws of the forest untouched; loaded after the paths',
-    sum(D.FENCES) > 7000 && ok(D.FENCES, 2) && D.WALLS.length === 8 && ok(D.WALLS, 3) && D.ROWS.length === 11 && ok(D.ROWS, 1) && !far && !road &&
+  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 5 gates, 8 walls, 11 tree rows, the small things; draws of the forest untouched; loaded after the paths',
+    sum(D.FENCES) > 7000 && ok(D.FENCES, 2) && D.GATES.length === 5 && D.GATES.every(G => G.length === 5 && Math.hypot(G[3] - G[1], G[4] - G[2]) < 4.6) && D.WALLS.length === 8 && ok(D.WALLS, 3) && D.ROWS.length === 11 && ok(D.ROWS, 1) && !far && !road &&
     D.TREES.length === 10 && D.LAMPS.length === 4 && D.HYDR.length === 4 && D.CABS.length === 4 && D.ROOFS.length === 2 && D.BOX.length === 1 &&
     !/exclPush|\.avoid/.test(code) && iP > 0 && iO > iP && iD > iO,
     `${D.FENCES.length} fences ${Math.round(sum(D.FENCES))} m, ${D.WALLS.length} walls ${Math.round(sum(D.WALLS))} m, ${D.ROWS.length} rows; ${far} points past 65 m, ${road} on a raceway`);
