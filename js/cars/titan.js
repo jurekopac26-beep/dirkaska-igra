@@ -62,10 +62,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -2.902, zc: 0.72, yc: 1.0, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.17, -0.06], [-0.17, 0.06], [0.17, 0.06], [0.17, -0.06]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [2.95, 0.54, 0], r: [-2.95, 0.72, 0.3], tube: [2.95, null] },
       lovilci_blata: { x: [1.04, -2.815], z: [0.84, 1.2], y: [0.79, 0.3], parts: ['body', 'body', 'bumperR', 'bumperR'] },
-      // (sklop 2 · bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (no glass of the garage's:
-      // the stock ones' in the loft), the brakes, the nuts
+      // (sklop 2 · bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (their glass for the
+      // window net and the light glass, inside its black frame; the frame itself stays the stock one), the brakes, the nuts
       ogledala: { x: 2.54, y: 2.2, z: 1.29, w: 0.07, h: 0.12, d: 0.18, z0: 1.215 },
-      vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: null, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
+      vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: [[1.62, 0.06], [2.43, 0.06], [2.43, 0.92], [1.62, 0.92]], rub: 1.36, crease: [1.36, 1.4], rubSide: true },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       // (sklop 3 · barve) the stripes on the deflector's top (below; the roof is under it, no bonnet); the decals on the doors only
       // (between the handle and the start number, over the livery's band; the bonnet's options on the doors' lower panels under the band:

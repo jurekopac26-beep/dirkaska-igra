@@ -70,3 +70,10 @@ Popravki po pregledu: `nalepke.hood.z` [1,24, 1,40] (možnosti 5, 6, 8, 11, 14, 
 - Prvi klik dvigne kabino, kamera gre proti motorju. Med 0,2 in 0,4 s je bila na istem mestu zaslona polica: hiter drugi klik je odprl njen meni. Pozneje je bila tam spet kabina in jo je drugi klik zaprl.
 - Do konca dviga (1,1 s) klik ali dotik do 40 px od prvega ne naredi nič (`js/garage.js` `onTap`, `tipAt`). Klik drugam dela takoj, na istem mestu pa takoj po koncu dviga. Velja za vozila z `look.cabTilt` (TITAN, CISTERNA, TITAN AVTOVOZ, KRILO VETRNICE); pri drugih avtih je vse kot prej.
 - Test: `tests/browser/garaza-titan-klik.test.mjs` (miška in dotik). Slike po hitrem drugem dotiku: `docs/slike/titan-hiter-klik/` (pred, potem).
+
+## Deli v meniju in okno vrat (K375, 25. 12. 2026, veja `garaza/titan-2512`)
+
+- **Slika v meniju:** `js/menu-car.js` riše avto z deli iz garaže (`Render.garageCar(…, spec.stripe, spec.deli)`) in ga zgradi na novo, ko se deli spremenijo; ista sprememba kot pri KAZE RS. TITANOVI deli so v telesu (`K.deli`), dodatna plast (`oldMountFit`) ni potrebna. Meni v tej osnovi delov še ne pošilja (`car3d` v `js/menu.js`); to prinese meni kot garaža (#2354).
+- **Okno vrat:** `vrata.win` je zdaj steklo vrat v črnem okvirju (prej `null`), zato se na TITANU, CISTERNI, TITAN AVTOVOZU in KRILU VETRNICE narišejo mreža (13, 14, 16) in lahko steklo z drsno loputo (11) ali zračnikom (15). Prej je bila možnost 14 (vrata z mrežo) enaka serijski.
+- **Pregled slik:** vseh 30 elementov z vidno obliko po 16 možnosti: vse narisano in na svojem mestu. Serijski sliki sta po pričakovanju enaki `barva` 3 in `gume` 3.
+- Test: `tests/browser/garaza-titan-meni.test.mjs`.
