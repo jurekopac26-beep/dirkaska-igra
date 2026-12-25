@@ -151,11 +151,13 @@
         pr = row; });
     };
     const mid = sp === 2 ? 0.5 : 0.76, low = sp === 2 ? 0.15 : 0.55, up3 = (a, k, b, l) => [a[0] * k + b[0] * l, a[1] * k + b[1] * l, a[2] * k + b[2] * l];
+    const rim = (c) => { const r = Math.max(c[0], c[1] * 0.96); return [r, Math.min(c[1], r * 1.07), Math.min(c[2], c[1] * 0.9)]; };   // the same leaf, a touch drier
     const card = (c, ax, ay, hw, hh, top, col) => {   // a card of leaves: its middle, its axes, half its sizes; lit as a part of the round crown, darker low down and inside
       const fl = q() < 0.5 ? -1 : 1, br = 0.92 + q() * 0.16, id = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => {
         const p = [c[0] + ax[0] * hw * i + ay[0] * hh * j, c[1] + ax[1] * hw * i + ay[1] * hh * j, c[2] + ax[2] * hw * i + ay[2] * hh * j];
         const k = br * lerp(0.72, 1.1, clamp((p[1] - low) / (1 - low), 0, 1)) * lerp(0.88, 1.04, clamp(Math.hypot(p[0], p[2]) / 0.3, 0, 1));
-        return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [col[0] * k, col[1] * k, col[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
+        const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
+        return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
       I.push(id[0], id[1], id[2], id[0], id[2], id[3]);
     };
     const clump = (c, r, h, nH, nT, col) => {   // nH hanging cards round the middle, nT nearly flat ones on top
