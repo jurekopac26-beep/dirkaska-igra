@@ -23,14 +23,15 @@
      beech leaves in low patches under the trees, low green cushions of young growth among the grass, and out past the mown lawns the
      unmown meadow's grass in tufts with its yellow and white flowering patches. */
   const rbOpen = (c, x, z) => c === 0 || c === 2 ? Math.min(1, Math.max(0, (past(x, z) - 24) / 8)) : 0;   // (the meadow out past the mown lawns: their stripes fade out 20-36 m past the barrier)
+  const sop = (API.rbLook && API.rbLook.rbring || {}).sop || tuft;   // (Styria's own unmown grass, js/world-rbring-kraj.js: slim leaning blades, the same draws)
   LOOK.rbring = { fade: 1, seed: 17101, st: ['trava', 'blazine', 'listje', 'cvetje'],
     edge: { ok: (c, sl) => sl >= 0.9 ? 0 : c === 1 || c === 2 ? 0.65 : c === 0 ? 0.45 : 0, n: [2, 4],   // (on the lawns only the strip at the fence's foot the mower leaves)
-      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.26 + h * 0.2, 0.32 + h * 0.3, vary(mix3(S.c.grass, S.c.grass2, R()), R, 0.03), R, 5); S.st.trava++; } },
+      put: (S, x, y, z, h, R) => { sop(S.g(x, z), x, y, z, 0.26 + h * 0.2, 0.32 + h * 0.3, vary(mix3(S.c.grass, S.c.grass2, R()), R, 0.03), R, 5); S.st.trava++; } },
     mid: { ok: (c, sl, x, z, w) => sl > 1.0 ? 0 : c === 1 ? 0.65 : Math.max(c === 2 ? 0.6 : 0, 0.6 * rbOpen(c, x, z)), n: [2, 4], litter: 0.45, lit: 'leaf', lr: [1.0, 2.2], ln: 'listje', wood: true, litW: true,
       put: (S, x, y, z, h, R, w) => { if (w > 0.3 && R() < 0.4) { cushion(S.g(x, z), x, y, z, 0.4 + h * 0.4, 0.16 + h * 0.14, vary(mix3(S.c.young, S.c.grass2, R()), R, 0.03), R); S.st.blazine++; }
-        else { tuft(S.g(x, z), x, y, z, 0.3 + h * 0.24, 0.38 + h * 0.34, vary(mix3(S.c.grass, S.c.grass2, R()), R, 0.03), R, 5); S.st.trava++; } } },
+        else { sop(S.g(x, z), x, y, z, 0.3 + h * 0.24, 0.38 + h * 0.34, vary(mix3(S.c.grass, S.c.grass2, R()), R, 0.03), R, 5); S.st.trava++; } } },
     far: { ok: (c, sl, x, z, w) => sl > 0.9 ? 0 : Math.max(c === 2 ? 0.5 : 0, 0.6 * rbOpen(c, x, z) * (1 - w * 0.5)), n: [3, 5], litter: 0.35, lit: 'flower', lr: [1.0, 2.0], ln: 'cvetje',
-      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.3, 0.44 + h * 0.36, vary(mix3(S.c.grass, S.c.hay, R()), R, 0.03), R, 5); S.st.trava++; } },
+      put: (S, x, y, z, h, R) => { sop(S.g(x, z), x, y, z, 0.36 + h * 0.3, 0.44 + h * 0.36, vary(mix3(S.c.grass, S.c.hay, R()), R, 0.03), R, 5); S.st.trava++; } },
     col: { grass: [0.4, 0.52, 0.24], grass2: [0.47, 0.56, 0.28], young: [0.34, 0.46, 0.22], hay: [0.58, 0.58, 0.32], leaf: [0.34, 0.29, 0.18], flower: [0.62, 0.66, 0.32] } };   // (fade: the patches melt into the grass, no hard-edged discs)
 
   /* Nürburg: docs/proge/nring.md: »gozd ima smreke, bukve, macesne in suhe smreke, ob robu grmovje in mlado drevje, tla pod krošnjami

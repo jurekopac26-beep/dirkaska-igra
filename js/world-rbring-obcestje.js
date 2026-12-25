@@ -561,16 +561,16 @@
     for (let k = 0; k < parks.length; k += 2) exclPush(parks[k], parks[k + 1], 4);
 
     // the bushes on the scrub: a jittered grid, clear of everything above
-    const R = seeded(4318), R2 = seeded(4319), S = 5.5;
+    const R = seeded(4318), R2 = seeded(4319), R3 = seeded(4320), S = 5.5;
     for (const W of SCRUB) {
       const Q = W.slice(1); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
       for (let z = z0; z < z1; z += S) for (let x = x0; x < x1; x += S) {
         const px = x + R() * S, pz = z + R() * S, r = 0.7 + R() * 0.8, col = GREEN[Math.floor(R() * 3)];
         if (!inside(Q, px, pz) || !past(px, pz, 2.5) || !near(px, pz, 60) || excluded(px, pz)) continue;
-        // (a soft clump, the draws of R as before, and a smaller one leaning on it, on draws of its own)
+        // (a soft clump on the finer sphere, K358, the draws of R as before, and a smaller one leaning on it, on draws of its own)
         const g = scen.get(px, pz), a = R2() * 6.28, q = r * (0.5 + R2() * 0.25), bx = px + Math.cos(a) * r * 0.75, bz = pz + Math.sin(a) * r * 0.75;
-        puff(g, px, nrGround(px, pz) + r * 0.45, pz, r, 0.8, col, R, 0.35, 0.6, 1.2); puff(g, bx, nrGround(bx, bz) + q * 0.4, bz, q, 0.8, col.map(v => v * (0.9 + R2() * 0.25)), R2, 0.35, 0.6, 1.2); st.bushes++;
+        puff(g, px, nrGround(px, pz) + r * 0.45, pz, r, 0.8, col, R3, 0.3, 0.6, 1.2, true); for (let q = 0; q < 12; q++) R(); puff(g, bx, nrGround(bx, bz) + q * 0.4, bz, q, 0.8, col.map(v => v * (0.9 + R2() * 0.25)), R2, 0.35, 0.6, 1.2); st.bushes++;
       }
     }
     // the public roads on to the end of the terrain. Nothing gives way to them: no exclPush, no CR.avoid (an exclusion reshuffles every tree

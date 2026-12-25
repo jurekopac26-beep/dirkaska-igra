@@ -75,7 +75,7 @@
         const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, h = R();
         if (!free(x, z, 3) || env.excluded(x, z) || nrLC(x, z) === 1 || nrLC(x, z) > 2) continue;
         const dry = P ? sstep(0.45, 0.75, P.n3(x * 0.7 - 30, z * 0.7 + 80)) : 0.3;
-        tuft(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.4, 0.4 + h * 0.4, vary(mix3(RB.grass, RB.hay, Math.min(1, dry * 0.8 + R() * 0.25)), R, 0.03), R, 5); st.dalj++;
+        ((API.rbLook.rbring || {}).sop || tuft)(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.4, 0.4 + h * 0.4, vary(mix3(RB.grass, RB.hay, Math.min(1, dry * 0.8 + R() * 0.25)), R, 0.03), R, 5); st.dalj++;
       } });
     if (F) F.done();
   };

@@ -70,22 +70,96 @@
      spruce of three hexagonal tiers and the beech of two balls showed their edges. Styria's own near models, look A (docs/drevesa-a.md): a
      spruce of five drooping tiers, each turned and a little off the trunk's middle, a beech whose crown is four clumps of uneven size grown
      into one. The same height (1), the same reach, so the instances, the places and every random draw stay; the far ones are the shared ones */
+  // (K358: a spruce's tier with drooping twigs, every other corner of its rim drawn in and up, the twigs' tips lighter than the gaps between
+  // them; a beech's clump on the finer sphere (42 corners), its surface uneven in lumps with the light on them, so close by no large flat faces)
   LK.drevesa = function (kind) {
-    if (kind > 1 || !A.AB || !A.aTier || !A.aPuff || !A.aTrunk) return A.nrTreeGeo(kind);
-    const b = new A.AB(), R = seeded(7300 + kind), sh = (c, k) => c.map(v => v * k);
+    if (kind > 1 || !A.AB || !A.aTrunk || !A.ICO1) return A.nrTreeGeo(kind);
+    const b = new A.AB(), R = seeded(7300 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    const tier = (x, y0, z, r, h, n, lo, hi, rot) => {
+      const tip = b.v(x, y0 + h, z, 0, 1, 0, hi), inn = [x, y0 + h * 0.3, z], id = [];
+      for (let k = 0; k < n; k++) { const out = k % 2 === 0, a = rot + (k + (R() - 0.5) * 0.4) / n * 6.2832, q = r * (out ? 0.94 + R() * 0.12 : 0.66 + R() * 0.08), c = Math.cos(a), s = Math.sin(a), u = out ? 1.25 : 0.62;
+        id.push(b.v(x + c * q, y0 + (out ? -0.012 : 0.03), z + s * q, c * 0.72, 0.69, s * 0.72, sh(lo, u))); }
+      for (let k = 0; k < n; k++) b.t(id[k], id[(k + 1) % n], tip, inn);
+    };
+    const clump = (x, y, z, r, sy, col, lo, hi, cut) => {
+      const M = A.ICO1, ph = R() * 6.28, id = [], inn = [x, y, z];
+      for (const v of M.V) {
+        const e = Math.sin(v[0] * 5.3 + ph) * Math.sin(v[1] * 4.7 + ph * 1.7) * Math.sin(v[2] * 5.9 - ph), u = R() - 0.5, k = 1 + 0.14 * e + u * 0.26, t = v[1] * 0.5 + 0.5, nx = v[0] + (R() - 0.5) * 0.7, ny = v[1] / sy + 0.25 + (R() - 0.5) * 0.5, nz = v[2] + (R() - 0.5) * 0.7;
+        const g = (lo + (hi - lo) * t * t) * (1 + 0.2 * e + 0.55 * u), l = Math.hypot(nx, ny, nz) || 1;
+        id.push(b.v(x + v[0] * r * k, y + v[1] * r * sy * k, z + v[2] * r * k, nx / l, ny / l, nz / l, [col[0] * g * (1 + 0.1 * t), col[1] * g, col[2] * g * (1 - 0.18 * t)]));
+      }
+      for (const f of M.F) if (cut == null || M.V[f[0]][1] + M.V[f[1]][1] + M.V[f[2]][1] >= cut * 3) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
+    };
     if (kind === 0) {
-      const sp = [0.1, 0.22, 0.14], tip = [0.17, 0.33, 0.2];
-      A.aTrunk(b, 0, -0.02, 0, 0.032, 0.32, 5, [0.3, 0.22, 0.15]);
-      [[0.09, 0.3, 0.3], [0.23, 0.255, 0.28], [0.38, 0.205, 0.26], [0.53, 0.15, 0.25], [0.69, 0.09, 0.31]].forEach(([y, r, h], k) =>
-        A.aTier(b, (R() - 0.5) * 0.03, y, (R() - 0.5) * 0.03, r, h, 8, sh(sp, 0.55 + k * 0.08), sh(tip, 1.08 + k * 0.06), R() * 6.28));
+      const sp = [0.1, 0.22, 0.14], tip = [0.17, 0.33, 0.2]; A.aTrunk(b, 0, -0.02, 0, 0.032, 0.32, 5, [0.3, 0.22, 0.15]);
+      [[0.09, 0.3, 0.3], [0.23, 0.255, 0.28], [0.38, 0.205, 0.26], [0.53, 0.15, 0.25], [0.69, 0.09, 0.31]].forEach(([y, r, h], k) => tier((R() - 0.5) * 0.03, y, (R() - 0.5) * 0.03, r, h, k < 3 ? 12 : 8, sh(sp, 0.62 + k * 0.08), sh(tip, 1.05 + k * 0.06), R() * 6.28));
     } else {
-      const be = [0.2, 0.35, 0.13], kora = [0.42, 0.4, 0.36];
-      A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, kora);
-      [[-0.01, 0.67, 0, 0.27, 1.05, 0.62, 1.32], [0.11, 0.58, 0.06, 0.215, 0.95, 0.6, 1.26], [-0.12, 0.57, 0.05, 0.21, 0.95, 0.6, 1.25], [0.02, 0.55, -0.12, 0.21, 0.95, 0.58, 1.24]].forEach(([x, y, z, r, sy, lo, hi], k) =>
-        A.aPuff(b, x, y, z, r, sy, sh(be, 0.95 + R() * 0.12), R, 0.2, lo, hi, k ? null : -0.1));
+      const be = [0.2, 0.35, 0.13]; A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, [0.42, 0.4, 0.36]);
+      [[-0.01, 0.67, 0, 0.27, 1.05, 0.62, 1.32], [0.11, 0.58, 0.06, 0.215, 0.95, 0.6, 1.26], [-0.12, 0.57, 0.05, 0.21, 0.95, 0.6, 1.25], [0.02, 0.55, -0.12, 0.21, 0.95, 0.58, 1.24],
+        [0.14, 0.77, -0.07, 0.15, 0.9, 0.72, 1.42], [-0.13, 0.8, -0.03, 0.15, 0.9, 0.68, 1.36], [0.0, 0.79, 0.16, 0.145, 0.9, 0.74, 1.4]].forEach(([x, y, z, r, sy, lo, hi], k) => clump(x, y, z, r, sy, sh(be, 0.95 + R() * 0.12), lo, hi, k ? -0.35 : -0.6));
     }
     return b.geometry();
   };
+
+  // (K358: the unmown grass of the meadows and the fences' foot, js/world-chase-bt17.js and -bt48.js: three slim leaning blades from one
+  // root instead of a dark five-sided pyramid; lit as the ground they stand on, their foot in its colour. One draw of R, as the tuft it replaces)
+  LK.sop = function (g, x, y, z, w, h, col, R) {
+    const a0 = R() * 6.2832, lo = [col[0] * 0.86, col[1] * 0.88, col[2] * 0.84], hi = [col[0] * 1.06, col[1] * 1.06, col[2] * 1.02], N = [0, 1, 0];
+    for (let k = 0; k < 3; k++) {
+      const a = a0 + k * 2.1 + Math.sin(a0 * 7 + k * 5) * 0.4, c = Math.cos(a), s = Math.sin(a), b = w * 0.24, e = h * (0.72 + 0.28 * Math.sin(a0 * 3 + k * 2.4)), px = x + c * w * 0.2, pz = z + s * w * 0.2, Y = y - 0.08;
+      const T = [px + c * w * 0.62, Y + e, pz + s * w * 0.62], P = [0, 1, 2].map(q => { const u = a + q * 2.0944; return [px + Math.cos(u) * b, Y, pz + Math.sin(u) * b]; }), inn = [px + c * w * 0.15, Y + e * 0.25, pz + s * w * 0.15];
+      for (let q = 0; q < 3; q++) g.triON(P[q], T, P[(q + 1) % 3], N, N, N, inn, lo, hi, lo);
+    }
+  };
+
+  // (K358: no scrap of a kerb under 10 m drawn, single metres of paint standing by themselves; the drawing only, on Styria alone)
+  Object.defineProperty(LK, 'kerbMin', { configurable: true, enumerable: true, get: () => A.THEME === 'rbring' ? 10 : 0 });
+
+  // (K358: the ground as drawn never above the asphalt. The terrain's cells are 8 m wide: at the hairpin's inside edge (1265 m) a corner of
+  // one came 6 cm through the road, a green wedge on it; and the verge's row by the barrier, lifted onto the rising ground, came through the
+  // run-offs. So under the road and the run-offs the cells' corners are let down by what is missing, and that row under the run-off with
+  // them; heights drawn only: Core's ground, the asphalt and its ends stay)
+  const baseA = LK.after;
+  LK.after = function (o) {
+    if (baseA) baseA.call(this, o);
+    if (A.THEME === 'rbring') { try { LK.podAsfaltSt = podAsfalt(o.root, o.gMat); } catch (e) { console.error('rbring-kraj (tla):', e); } }
+  };
+  function podAsfalt(root, gMat) {
+    const T = TM, N = T.N, w = T.w, C = A.NRC, st = { celic: 0, roba: 0, najvec: 0 }, H = new Map(), key = (i, j) => i * 100003 + j, robovi = [];
+    let x0 = null, z0 = null;
+    root.traverse((m) => {
+      if (m.material !== gMat) return;   // (the ground and the verges)
+      const p = m.geometry && m.geometry.attributes.position; if (!p) return;
+      const n = Math.round(Math.sqrt(p.count)), mreza = n * n === p.count && n > 2 && Math.abs(p.getX(1) - p.getX(0) - C) < 1e-3 && Math.abs(p.getZ(n) - p.getZ(0) - C) < 1e-3 && p.getZ(1) === p.getZ(0);
+      if (!mreza) { robovi.push(p); return; }
+      if (x0 === null) { x0 = p.getX(0); z0 = p.getZ(0); }
+      for (let k = 0; k < p.count; k++) { const q = key(Math.round((p.getX(k) - x0) / C), Math.round((p.getZ(k) - z0) / C)); let L = H.get(q); if (!L) H.set(q, L = { y: p.getY(k), v: [] }); L.v.push(p, k); }
+    });
+    if (x0 === null) return st;
+    const bk = (i, q) => A.nrBankY ? A.nrBankY(i, q) : 0, flag = (i, s) => (s > 0 ? T.gravR : T.gravL)[(i + N) % N], bar = (i, s) => s > 0 ? T.br[i] : T.bl[i], low = new Set();
+    const pod = (i, q, d) => {   // the terrain under the point q m beside the sample i at least d m below the road's plane
+      const x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q, y = T.hy[i] + bk(i, q) - d, fx = (x - x0) / C, fz = (z - z0) / C, a = Math.floor(fx), b = Math.floor(fz), u = fx - a, v = fz - b;
+      const V = u + v < 1 ? [H.get(key(a, b)), H.get(key(a + 1, b)), H.get(key(a, b + 1))] : [H.get(key(a + 1, b + 1)), H.get(key(a, b + 1)), H.get(key(a + 1, b))], W = u + v < 1 ? [1 - u - v, u, v] : [u + v - 1, 1 - u, 1 - v];
+      if (!V[0] || !V[1] || !V[2]) return;
+      const e = V[0].y * W[0] + V[1].y * W[1] + V[2].y * W[2] - y; if (e <= 0) return;
+      const ww = W[0] * W[0] + W[1] * W[1] + W[2] * W[2];
+      for (let k = 0; k < 3; k++) { const dy = e * W[k] / ww; if (dy > 1e-4) { V[k].y -= dy; V[k].d = (V[k].d || 0) + dy; low.add(V[k]); st.najvec = Math.max(st.najvec, V[k].d); } }
+    };
+    for (let i = 0; i < N; i++) {
+      for (let k = -4; k <= 4; k++) pod(i, w * k / 4, 0.08);
+      for (const s of [-1, 1]) { pod(i, s * (w + 0.8), 0.08); if (flag(i, s)) for (let q = w + 2; q < bar(i, s) - 0.5; q += 2) pod(i, s * q, 0.1); }
+    }
+    for (const L of low) for (let k = 0; k < L.v.length; k += 2) { L.v[k].setY(L.v[k + 1], L.y); L.v[k].needsUpdate = true; }
+    st.celic = low.size;
+    // the verge's rows under a run-off (rbVerge and its mown bands: every 3 m from 1.2 m past the road's edge, the last 0.4 m inside the barrier)
+    const vrsta = new Map(), kk = (x, z) => Math.round(x * 20) + ',' + Math.round(z * 20);
+    for (let i = 0; i < N; i++) for (const s of [-1, 1]) if (flag(i, s) && flag(i - 1, s) && flag(i + 1, s)) {
+      const q2 = Math.max(w + 1.8, bar(i, s) - 0.4), Q = [q2]; for (let b = 1; b <= 6 && w + 1.2 + b * 3 < q2; b++) Q.push(w + 1.2 + b * 3);
+      for (const q of Q) { const x = T.px[i] + T.nx[i] * s * q, z = T.pz[i] + T.nz[i] * s * q, y = T.hy[i] + bk(i, s * q) - 0.03;
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) vrsta.set((Math.round(x * 20) + a) + ',' + (Math.round(z * 20) + b), y); } }
+    for (const p of robovi) for (let k = 0; k < p.count; k++) { const y = vrsta.get(kk(p.getX(k), p.getZ(k))); if (y != null && p.getY(k) > y && p.getY(k) < y + 1.5) { p.setY(k, y); p.needsUpdate = true; st.roba++; } }
+    return st;
+  }
 
   LK.podvozi = PODVOZI;   // (js/world-rbring-obcestje.js darkens the roads' last metres to them)
   const base = LK.extra;
@@ -111,11 +185,20 @@
     {
       const n = POND.length / 2; let cx = 0, cz = 0, gy = 0, gmin = 1e9;
       for (let k = 0; k < n; k++) { const x = POND[2 * k], z = POND[2 * k + 1], y = nrGround(x, z); cx += x / n; cz += z / n; gy += y / n; gmin = Math.min(gmin, y); }
-      const y = Math.max(gmin, gy - 0.25) + 0.04, pos = [cx, y, cz];
-      for (let k = 0; k < n; k++) pos.push(POND[2 * k], y, POND[2 * k + 1]);
-      const idx = []; for (let k = 0; k < n; k++) idx.push(0, 1 + ((k + 1) % n), 1 + k);
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x5e8790, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+      // (K358: the water darker by its shore, where the bank and its grass are mirrored, and round it the bank: wet earth, then the taller dark grass on it)
+      const y = Math.max(gmin, gy - 0.25) + 0.04, pos = [cx, y, cz], VODA = [0.37, 0.53, 0.57], PLIT = [0.2, 0.31, 0.3], col = [...VODA], idx = [], RING = [[0.72, 0, VODA], [1, 0, PLIT], [1, 0.05, [0.22, 0.2, 0.13]], [0.5, 0.06, [0.24, 0.33, 0.15]], [1.7, 0.03, [0.3, 0.4, 0.19]]];
+      // (the shoreline in steps of a metre: the bank follows the ground under it, a long edge of the map's polygon would sink into it)
+      const OB = [];
+      for (let k = 0; k < n; k++) { const j = (k + 1) % n, ax = POND[2 * k], az = POND[2 * k + 1], bx = POND[2 * j] - ax, bz = POND[2 * j + 1] - az, m = Math.max(1, Math.round(Math.hypot(bx, bz))); for (let a = 0; a < m; a++) OB.push(ax + bx * a / m, az + bz * a / m); }
+      const nb = OB.length / 2;
+      for (let e = 0; e < 5; e++) for (let k = 0; k < nb; k++) {
+        const dx = OB[2 * k] - cx, dz = OB[2 * k + 1] - cz, l = Math.hypot(dx, dz) || 1, f = e < 3 ? RING[e][0] : 1 + (RING[e][0] + (e === 4 ? 0.7 * Math.sin(k * 0.8) : 0)) / l, x = cx + dx * f, z = cz + dz * f;
+        pos.push(x, e < 2 ? y : Math.max(e < 4 ? y + 0.02 : -1e9, nrGround(x, z) + RING[e][1]), z); col.push(...RING[e][2]);
+      }
+      for (let k = 0; k < nb; k++) { const j = (k + 1) % nb; idx.push(0, 1 + j, 1 + k); for (let e = 0; e < 4; e++) { const a = 1 + e * nb + k, b = 1 + e * nb + j; idx.push(a, b, a + nb, b, b + nb, a + nb); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+      { const nn = new Float32Array(pos.length); for (let k = 1; k < nn.length; k += 3) nn[k] = 1; g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
       m.name = 'rbring-ribnik'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
       exclPush(cx, cz, 16); CR.avoid(cx, cz, 16); st.pond = 1;
     }
