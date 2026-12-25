@@ -704,7 +704,8 @@
     /* ---- the river to the horizon ---- */
     {
       const WO = { plain: true, len: 1.6, amp: 0.6, refl: 0.4, shal: 0, lap: 0.45, surf: 0.2 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x57573f }, WO))); sea.position.set(0, RIVER, 0); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x57573f }, WO))); sea.material.userData.noCloud = true;   // (as every water: no drifting cloud shadows on its few huge triangles)
+      sea.position.set(0, RIVER, 0); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       const WB = Object.assign({}, WO, { surf: 0.12, lap: 0.3 });
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
@@ -712,7 +713,7 @@
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, RIVER + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, RIVER), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99)) addShore(root, band, { map: tex.water, color: sea.material.color }, WB);
+        if (band && band.attributes.shore.array.some(v => v <= -1.99)) addShore(root, band, { map: tex.water, color: sea.material.color }, WB).material.userData.noCloud = true;
       }
     }
 
