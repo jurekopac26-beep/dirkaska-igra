@@ -33,7 +33,7 @@ var VRSTE_DATA = {
     koli: { f72v216: null, f230v690: null, f130v94: null },
     kotor: { f80v48: 'makija' }, sacalobra: { f80v48: 'makija' },
     krasnahorka: { f70v58: 'bukev' },
-    livorno: { f42v40: 'pinija', f28v28: 'hrast', f15v45: 'cipresa' },
+    livorno: { f42v40: 'pinija', f28v28: 'hrast', f15v45: ['h', 3, null, 'cipresa'] },
     llogara: { f64v192: 'jelka', f105v66: 'bor' },
     london: { f30v34: 'listavec' },
     luanda: { f28v28: 'tropsko', f86v258: 'baobab' }, mombasa: { f28v28: 'tropsko', f86v258: 'baobab' },

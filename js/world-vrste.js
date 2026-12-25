@@ -9,6 +9,7 @@
   if (typeof World === 'undefined' || !World.api || !World.vrsteLiki || typeof THREE === 'undefined') return;
   const API = World.api, LK = World.vrsteLiki, ownRnd = API.ownRnd, D = typeof VRSTE_DATA === 'undefined' ? { skupno: {}, proge: {} } : VRSTE_DATA;
   const IZKLOP = typeof location !== 'undefined' && /[?&]vrste=0\b/.test(location.search);
+  const LUC = 1.5;   // (listje prepušča svetlobo: krošnja iz ploskev je v povprečju enako svetla kot prejšnja gladka, izmerjeno na posnetkih)
   const DOMET = [55, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
@@ -92,7 +93,7 @@
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
       V.near = geo(g.p, g.n, g.c, g.u, g.i); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
       V.tex = prazna(); if (!TEX[n]) TEX[n] = nastavi(prazna(), LK.atlas(n));
-      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', TEX[n], LK.OJACENJE, THREE.DoubleSide);
+      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', TEX[n], LK.OJACENJE * LUC, THREE.DoubleSide);
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); V.kosi.push({ im, cx, cz, r }); };
       S.ics.push(V); return V;
     });
