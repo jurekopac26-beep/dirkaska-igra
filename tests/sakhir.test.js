@@ -4,7 +4,7 @@
 // tools/sakhir/build.py, smooth_bend); the heights (the desert's low hills: Turn 4 and the top of the climb to Turn 13 the highest, the
 // main straight and the valley of Turn 8 the lowest, about 15 m apart); the pits on the right of the main straight; the wide run-offs; the
 // scenery data (terrain, land cover, the eight grandstands named after the places of the island, the pit building, the tower, the
-// buildings, the service roads, the floodlight masts, the palms, the ponds; no names of the circuit, its stands or sponsors); a whole AI
+// buildings, the service roads, the floodlight masts, the street lamps, the walls, the palms, the ponds; no names of the circuit, its stands or sponsors); a whole AI
 // race in the dry and in the rain.
 //   node tests/sakhir.test.js
 'use strict';
@@ -113,6 +113,24 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
     nr >= 10 && !short && inb / np <= 0.15 && na >= 5 && drag >= 1, `${nr} roads, ${np} points, ${inb} inside the barriers; ${na} ways of the other layouts, ${drag} of the drag strip`);
   check('scenery: 100 or more floodlight masts, 200 or more palms, 3 ponds (OSM)', sk.mast.length / 2 >= 100 && sk.trees.length / 2 >= 200 && sk.lakes.length === 3,
     `${sk.mast.length / 2} masts, ${sk.trees.length / 2} palms, ${sk.lakes.length} ponds`);
+  {   // the gravel bed on the outside of Turn 4 (OSM natural=shingle; sakhir-prod B): part of its outline inside the left barrier at 1380-1440 m, drawn only: the run-off there drives as before (4, as asphalt)
+    const P = sk.prod || [], p = P[0] || [], pts = []; for (let k = 0; k + 1 < p.length; k += 2) pts.push(near(p[k], p[k + 1]));
+    const inside = pts.filter(q => q.lat < 0 && q.d > 1370 && q.d < 1445 && -q.lat < T.bl[q.i]).length, i = T.idx(T.startS + 1415), off = -(T.bl[i] - 4), sf = T.surface(T.query(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, i, {}));
+    check('scenery: one gravel bed (OSM), some of its outline inside the left barrier at Turn 4; the run-off there still drives as asphalt', P.length === 1 && pts.length >= 10 && inside >= 5 && sf === 4, `${P.length} bed, ${pts.length} points, ${inside} inside the barrier; surface ${sf}`);
+  }
+  let lOut = 0; for (let k = 0; k < sk.lamp.length; k += 2) if (past(sk.lamp[k], sk.lamp[k + 1]) >= 1.5) lOut++;
+  check('scenery: 250 or more street lamps (OSM) by the service roads, nine in ten of them past the barriers', sk.lamp.length / 2 >= 250 && lOut >= 0.9 * sk.lamp.length / 2, `${sk.lamp.length / 2} lamps, ${lOut} past the barriers`);
+  // the concrete along the track (wallS of the look in js/world-sakhir.js, read from the source: the world needs a browser)
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-sakhir.js'), 'utf8'), runs = (k) => JSON.parse(new RegExp(k + ': (\\[\\[.*\\]\\]),').exec(src)[1]);
+  const W = runs('wallS'), N = runs('netS'), sum = W.reduce((a, w) => a + w[1] - w[0], 0);
+  const apart = (r) => r.every((w, i) => r.every((v, j) => i === j || v[2] !== w[2] || v[1] <= w[0] || v[0] >= w[1]));
+  check('scenery: the concrete walls along the track (OSM) 3.5-4 km, each run on the lap, none over another on its side', sum > 3500 && sum < 4000 && [...W, ...N].every(w => w[0] >= 0 && w[1] > w[0] && w[1] < T.len && Math.abs(w[2]) === 1) && apart([...W, ...N]),
+    `${W.length} runs, ${sum} m; the fence alone ${N.reduce((a, w) => a + w[1] - w[0], 0)} m`);
+  // the two helipads (js/world-sakhir-dan.js, from its source): beyond the reach of the world's grid (nrNear: 64 m, its i then -1), so the road
+  // beside them, for their heading and the marshal's place, comes from the full scan (T.nearestIdx)
+  const dan = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-sakhir-dan.js'), 'utf8'), pads = JSON.parse((/of (\[\[121\.9.*?\]\])\)/.exec(dan) || [])[1] || '[]').map(([x, z]) => near(x, z));
+  check('scenery: the two helipads right of the straight before Turn 11 (3.1-3.25 km), 55-75 m from the road, turned by the road beside them (T.nearestIdx, not nrNear(x, z).i)',
+    pads.length === 2 && pads.every(q => q.d > 3100 && q.d < 3250 && q.lat > 0 && q.off > 55 && q.off < 75) && !/nrNear\([^()]*\)\.i\b/.test(dan), pads.map(q => `${Math.round(q.d)} m, ${q.off.toFixed(1)} m off`).join('; '));
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, S.map(s => s[8])]);
   check('names: only places and plain descriptions (no name of the circuit, its stands, races or sponsors)', !/formula|grand prix|\bgp\b|batelco|gulf air|international|university|victory|first turn|tower/i.test(words));
 }

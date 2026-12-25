@@ -16,10 +16,11 @@
 // Not drawn again (the world has them): the tower and the building at its foot, the pavilion, the bus park, the old city wall and the other
 //   walls, the bus stops, the crossings and the signals, the buildings, the other streets, and the world's own six points (three lookouts,
 //   a stone, a statue, a shelter).
-// Not drawn at all (said in the PR): the wooden deck, the two paved squares and the car park by the tower (ways 1214950314, 1214950315,
-//   1214950320, 1214950313): the elevation model has a steep hillside there (the deck's outline rises some 19 m over its 85 m) and the
-//   building the world draws (way 1554012455) stands in the middle of the deck's outline, so laid on that ground they read as a painted
-//   slope, not as level ground (a question in the PR); what OSM has inside the outline of that building (five benches, drinking water, a
+//  - by the tower: the wooden deck, the two paved squares and the car park (ways 1214950314, 1214950315, 1214950320, 1214950313) as level
+//    platforms in OSM's outlines, each at the mean height of the ground under it: grey walls on the valley's side, on the other the hillside
+//    runs over it (the user's choice). The elevation model has a steep slope there (~19 m over the deck's 85 m), so the walls are high; no height is mapped, the
+//    level is an estimate.
+// Not drawn at all (said in the PR): what OSM has inside the outline of the building at the road (way 1554012455, ~1350-1430 m right: five benches, drinking water, a
 //   waste basket, two bollards, a lookout); the fitness station's third bench (node 14325223293: it falls against the wall of a building
 //   the world draws); boards, guideposts and maps (words); cafes, restaurants and offices (venues);
 //   statues, artwork and memorials (the legal filter); a bollard in the woods, a gate in the road, a water tap and four benches before the
@@ -50,6 +51,12 @@
   const BEDS = [   // [OSM way, outline]
     [1572430695, [[-396.1, -497.7], [-398.0, -495.6], [-386.7, -487.7], [-384.9, -490.2]]],
     [1572430694, [[-409.0, -503.3], [-398.4, -495.8], [-396.5, -497.9], [-407.3, -505.1]]],
+  ];
+  const PLATFORMS = [   // [OSM way, kind (0 wood, 1 paving, 2 asphalt), outline]
+    [1214950314, 0, [[-844.8, -644.9], [-807.1, -656.0], [-807.9, -660.5], [-802.8, -661.7], [-781.8, -666.8], [-782.1, -667.6], [-760.9, -673.7], [-759.4, -666.4], [-783.2, -659.2], [-783.8, -656.1], [-823.3, -645.4], [-821.7, -639.4], [-835.1, -635.8], [-835.7, -641.4], [-840.8, -640.0], [-843.8, -639.0]]],
+    [1214950315, 1, [[-806.8, -684.6], [-806.3, -681.9], [-802.8, -661.7], [-781.8, -666.8], [-782.1, -667.6], [-785.4, -681.4], [-787.3, -689.2]]],
+    [1214950320, 1, [[-785.4, -681.4], [-763.9, -687.2], [-761.8, -678.2], [-760.9, -673.7], [-782.1, -667.6]]],
+    [1214950313, 2, [[-868.3, -639.2], [-867.0, -623.1], [-840.2, -629.5], [-840.8, -640.0], [-843.8, -639.0], [-844.8, -644.9], [-865.6, -639.9]]],
   ];
   const BENCHES = [   // [OSM node, x, z]
     [14138452844, -367.4, -261.5], [14143393984, -367.3, -265.8], [14325223294, -395.4, -505.5], [14325212362, -397.6, -506.3], [14325223293, -404.6, -508.3],
@@ -217,6 +224,28 @@
         exclPush(x, z, 2.6); st.shelters++;
       }
     }
+
+    /* ---- the platforms by the tower: level, at the mean height of the ground under each: they stand out of the slope below and run into it above ---- */
+    st.platforms = 0; st.platformWall = 0;   // (platformWall: the highest wall, m)
+    for (const [id, kind, pts0] of fr ? PLATFORMS : []) {
+      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.6, 0.45, 0.3], [0.66, 0.65, 0.62], [0.42, 0.42, 0.43]][kind], wall = [0.52, 0.52, 0.51];
+      if (pts.some(([x, z]) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 4; })) { st.skipped.push(id); continue; }
+      let sum = 0, cnt = 0;
+      for (let x = Math.min(...xs); x <= Math.max(...xs); x++) for (let z = Math.min(...zs); z <= Math.max(...zs); z++) if (inPoly(pts, x, z)) { sum += nrGround(x, z); cnt++; exclPush(x, z, 0.9); }
+      const y = sum / cnt;
+      const mx = xs.reduce((a, b) => a + b) / xs.length, mz = zs.reduce((a, b) => a + b) / zs.length, g = scen.get(mx, mz);
+      for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) g.triUp(...t.map(k => [pts[k][0], y, pts[k][1]]), [top, top, top]);
+      for (let k = 0; k < pts.length; k++) {
+        const a = pts[k], b = pts[(k + 1) % pts.length], l = len(a, b), n = Math.max(1, Math.ceil(l / 4)); if (l < 0.05) continue;
+        const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, m = mid(a, b), sg = inPoly(pts, m[0] + nx * 0.05, m[1] + nz * 0.05) ? 20 : -20;   // (sg: towards the inside, which the wall faces away from)
+        for (let q = 0; q < n; q++) {
+          const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u = at(q / n), v = at((q + 1) / n), gu = nrGround(u[0], u[1]) - 0.4, gv = nrGround(v[0], v[1]) - 0.4;
+          g.quadO([u[0], y, u[1]], [v[0], y, v[1]], [v[0], gv, v[1]], [u[0], gu, u[1]], wall, [m[0] + nx * sg, y, m[1] + nz * sg]); st.platformWall = Math.max(st.platformWall, y - Math.min(gu, gv));
+        }
+      }
+      st.platforms++;
+    }
+    st.platformWall = Math.round(st.platformWall * 10) / 10;
 
     /* ---- the flower beds: low heaps of soil, planted ---- */
     for (const [, pts0] of fr ? BEDS : []) { const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]); surface(pts, 0.22, 0.7, SOIL, () => R() < 0.36 ? vary(FLOWERS[Math.floor(R() * FLOWERS.length) % FLOWERS.length], R, 0.12) : vary(LEAF, R, 0.3)); st.beds++; }

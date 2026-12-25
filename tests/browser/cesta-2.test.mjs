@@ -119,7 +119,7 @@ try {
         model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])), drzava: dr, crte: !!World.cesta.CRTE[dr] };
     }, id);
     const want = {   // (Canaries, Kanaba and the other passes with def.sideRoads: their side roads are drawn by js/world-prelaz.js stubGeo, js/tracks/<id>.js sideRoads)
-      koli: [4, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
+      koli: [9, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
     if (q.osm) T.check(`${id}: OpenStreetMap's side roads by the road (${q.n} of ${q.osm}; the builder drops a road it finds no mouth for), each a strip through its mouth, a row of posts across it, nothing of the world's on it past the fence line, the track's model untouched, no paint (${want[1]})` +
       ({ koli: ', packed snow on the ground\'s material, not the asphalt', kanaba: ', pale gravel, not grey asphalt' }[id] || ''),
       q.n === want[0] && q.n <= q.osm && q.mouths === q.n && q.wMin >= 3 && q.wMax <= 40 && q.strips >= 1 && q.stripV > q.n * 20 && q.stripV <= q.verts * 0.1 && q.far === 0 &&
@@ -144,7 +144,7 @@ try {
   // and js/world-atimpoku.js), 2, 1, 2, 11 and 24 rows (since the export of 8. 12. 2026: »prave širine« there), the edge line broken at each mouth as on the passes (no country's colours: Oman,
   // Tajikistan, Cuba, Zambia and Ghana are not in CRTE); Darvaz is a gravel road (def.roadSurface 'makadam', as OpenStreetMap has it) without an edge line: its strip and posts only
   for (const [id, name, rob, least] of [['koror', 'Koror', 0.375, 1], ['savusavu', 'Savusavu', 0.375, 12], ['quezaltepeque', 'Quezaltepeque', 0, 2],
-    ['rbring', 'Štajerska', 0, 8], ['hiva', 'Hiva', 0.3, 17],
+    ['rbring', 'Štajerska', 0, 8], ['hiva', 'Hiva', 0.3, 20],
     ['mogyorod', 'Mogyoród', 0, 4], ['tocancipa', 'Tocancipá', 0, 2], ['musandam', 'Musandam', 0.375, 2], ['darvaz', 'Darvaz', 0, 1],
     ['vinales', 'Viñales', 0.375, 2], ['livingstone', 'Livingstone', 0.3, 11], ['atimpoku', 'Atimpoku', 0.3, 24]]) {   // (Štajerska's service roads and Hiva's streets: docs/realizem/paket-e.md »Preostale proge«)
     await startTrack(page, id);
@@ -176,25 +176,27 @@ try {
         if (top < -1e8) none++; else off = Math.max(off, Math.abs(y0 - top));
       }
       // (the edge line's middle rob m inside the asphalt's edge: the material of the highest surface there, under the rail's height)
-      let whole = 0, broken = 0, paint = false;
+      let whole = 0, broken = 0, bare = 0, paint = false;
       if (rob) {
         const tp = (s, sd) => { const i = T.idx(s), o = sd * (T.wAt(i) - rob), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; rc.set(from.set(x, T.hy[i] + 1.5, z), dn); rc.far = 4;
           const h = rc.intersectObjects(meshes, false)[0]; return h ? h.object.material : null; };
         const side = [], mid = []; for (const [a, b, sd] of M) { side.push(tp(a - 12, sd), tp(b + 12, sd)); mid.push(tp((a + b) / 2, sd)); }
         const tally = new Map(); for (const m of side) if (m) tally.set(m, (tally.get(m) || 0) + 1);
         const line = ([...tally.entries()].sort((p, q) => q[1] - p[1])[0] || [null])[0];   // (the paint's material: the commonest highest surface beside the mouths)
-        M.forEach((u, k) => { if (side[2 * k] === line || side[2 * k + 1] === line) whole++; if (mid[k] && mid[k] !== line) broken++; });
+        // (Hiva's road is paving stones or earth on two stretches, World.api.hvSurf: no line is painted there, so by a mouth on them there must be none)
+        const S = id === 'hiva' && World.api.hvSurf, un = (s) => !!S && S(T.idx(s) * T.ds) !== 0;
+        M.forEach((u, k) => { const a = side[2 * k] === line, b = side[2 * k + 1] === line; if (un(u[0] - 12) && un(u[1] + 12)) { if (!a && !b) bare++; } else if (a || b) whole++; if (mid[k] && mid[k] !== line) broken++; });
         paint = !!(line && line.isMeshLambertMaterial && !line.map && line !== W.asphaltMat);
       }
       return { n: W.stranske, osm: (T.def.stranske || []).length, stats: W.stats.stranske, mouths: M.length, wMin: +Math.min(...wid).toFixed(1), wMax: +Math.max(...wid).toFixed(1), strips, stripV: V.length / 2,
         worldV: verts, far, worst: +worst.toFixed(2), posts: W.stats.stebricki, np, rows: rows.size, lone, gMin: +gMin.toFixed(2), gMax: +gMax.toFixed(2), road: +road.toFixed(1), none, off: +off.toFixed(3),
-        whole, broken, paint, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])) };
+        whole, broken, bare, paint, model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])) };
     }, [id, rob]);
     if (!sx.osm) { noRoads(name, sx, sx.posts); continue; }
-    T.check(`${name}: OpenStreetMap's side roads for the look (every row of the track's data: a strip of asphalt through an opening at each mouth, 3 to 40 m wide, a row of orange posts across it, evenly on the fence line, each on the surface drawn under it, none within 1 m of the road's asphalt)${rob ? '; the white edge line broken across each mouth and whole beside it' : ''}; the track's model as a track built alone has it`,
+    T.check(`${name}: OpenStreetMap's side roads for the look (every row of the track's data: a strip of asphalt through an opening at each mouth, 3 to 40 m wide, a row of orange posts across it, evenly on the fence line, each on the surface drawn under it, none within 1 m of the road's asphalt)${rob ? '; the white edge line broken across each mouth and whole beside it (none where the road is not asphalt)' : ''}; the track's model as a track built alone has it`,
       sx.osm >= least && sx.n === sx.osm && sx.stats === sx.n && sx.mouths === sx.n && sx.wMin >= 3 && sx.wMax <= 40 && sx.strips >= 1 && sx.stripV > sx.n * 20 && sx.stripV <= sx.worldV * 0.05 && sx.far === 0 &&
       sx.posts === sx.np && sx.posts >= sx.n * 2 && sx.posts <= sx.n * 27 && sx.rows === sx.n && sx.lone === 0 && sx.gMin >= 1 && sx.gMax <= 2.2 && sx.none === 0 && sx.off <= 0.03 && sx.road >= 1 &&
-      (!rob || (sx.whole === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
+      (!rob || (sx.whole + sx.bare === sx.n && sx.broken === sx.n && sx.paint)) && sx.model, JSON.stringify(sx));
   }
   // (group N11's other four: on Sindia, Yahuarcocha and Houli OpenStreetMap holds no road that meets their line; Pärnu's three cross
   // run-offs to a barrier 20-27 m out and are left out (izpusti in tools/cesta/izvoz.py): none is built. The same on Cromwell, Hinboun and

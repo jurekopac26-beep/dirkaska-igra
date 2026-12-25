@@ -18,7 +18,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Izoard, Francija | `izoard` | odprta cesta | 4,9 km | 1095 | 28 % | 19 | +387 m |
 | Wadi Mujib, Jordanija | `mujib` | odprta cesta | 1,0 km | 1013 | 33 % | 5 | +96 m |
 | Dadès, Maroko | `dades` | odprta cesta | 3,2 km | 978 | 20 % | 4 | +5 m |
-| Mã Pí Lèng, Vietnam | `mapileng` | odprta cesta | 1,0 km | 963 | 24 % | 3 | +61 m |
 | Sosnová, Češka | `sosnova` | krog | 1,7 km | 948 | 28 % | 5 | ravno |
 | Sa Calobra, Španija | `sacalobra` | odprta cesta | 4,9 km | 946 | 35 % | 14 | −342 m |
 | Santo Antão, Zelenortski otoki | `santoantao` | odprta cesta | 5,0 km | 936 | 27 % | 6 | −336 m |
@@ -43,12 +42,13 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
 | Limalimo, Etiopija | `limalimo` | odprta cesta | 4,0 km | 604 | 44 % | 5 | +288 m |
 | Silkeborg, Danska | `silkeborg` | krog | 2,3 km | 595 | 49 % | 1 | ravno |
-| Gudauri, Gruzija | `gudauri` | odprta cesta | 4,8 km | 587 | 39 % | 5 | +260 m |
+| Gudauri, Gruzija | `gudauri` | odprta cesta | 4,8 km | 587 | 39 % | 5 | +255 m |
 | Houli, Tajvan | `houli` | krog | 3,5 km | 563 | 50 % | 2 | 25 m razpona |
 | Kågeröd, Švedska | `kagerod` | krog | 2,1 km | 557 | 45 % | 2 | 13 m razpona |
 | Los Caracoles, Čile | `caracoles` | odprta cesta | 10,8 km | 556 | 55 % | 26 | +666 m |
 | Cusco, Peru | `cusco` | odprta cesta | 2,9 km | 553 | 41 % | 3 | +155 m |
 | Pikes Peak, ZDA | `pikes` | kronometer | 6,1 km | 552 | 54 % | 11 | +439 m |
+| Mã Pí Lèng, Vietnam | `mapileng` | odprta cesta | 3,0 km | 544 | 40 % | 3 | −79 m |
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
 | Pärnu, Estonija | `parnu` | krog | 3,2 km | 524 | 46 % | 2 | ravno |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
@@ -63,8 +63,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Tapini, Papua Nova Gvineja | `tapini` | kronometer | 1,0 km | 444 | 40 % | 0 | −91 m |
 | Batangas, Filipini | `batangas` | krog | 3,6 km | 422 | 50 % | 2 | ravno |
 | Tocancipá, Kolumbija | `tocancipa` | krog | 2,7 km | 412 | 50 % | 0 | ravno |
-| Koli, Finska | `koli` | odprta cesta | 2,0 km | 407 | 59 % | 2 | +147 m |
-| Ghoufi, Alžirija | `ghoufi` | odprta cesta | 0,6 km | 406 | 35 % | 0 | +17 m |
 | Chapman's Peak, Južna Afrika | `chapman` | odprta cesta | 4,7 km | 405 | 49 % | 1 | +119 m |
 | Medeu, Kazahstan | `medeu` | odprta cesta | 5,0 km | 400 | 55 % | 2 | +297 m |
 | Marrakesh, Maroko | `marrakesh` | krog | 3,0 km | 392 | 64 % | 1 | 10 m razpona |
@@ -76,6 +74,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Ujarrás, Kostarika | `ujarras` | odprta cesta | 3,5 km | 360 | 58 % | 1 | +287 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
 | Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
+| Ghoufi, Alžirija | `ghoufi` | odprta cesta | 2,8 km | 355 | 54 % | 2 | +7 m |
 | Yahuarcocha, Ekvador | `yahuarcocha` | krog | 3,6 km | 355 | 53 % | 2 | 21 m razpona |
 | Musandam, Oman | `musandam` | odprta cesta | 3,9 km | 350 | 41 % | 0 | +179 m |
 | Mogyoród, Madžarska | `mogyorod` | krog | 4,4 km | 338 | 65 % | 4 | 35 m razpona |
@@ -91,9 +90,11 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Montréal, Kanada | `montreal` | krog | 4,4 km | 279 | 75 % | 2 | ravno |
 | Termas de Río Hondo, Argentina | `riohondo` | krog | 4,8 km | 275 | 63 % | 3 | ravno |
 | Lusail, Katar | `lusail` | krog | 5,4 km | 275 | 68 % | 3 | ravno |
+| Koli, Finska | `koli` | odprta cesta | 3,9 km | 271 | 72 % | 2 | +177 m |
 | Aguascalientes, Mehika | `aguascalientes` | krog | 1,3 km | 258 | 48 % | 0 | ravno |
 | Sakhir, Bahrajn | `sakhir` | krog | 5,4 km | 252 | 71 % | 2 | 16 m razpona |
 | Koror, Palau | `koror` | odprta cesta | 3,8 km | 234 | 70 % | 0 | +58 m |
+| Portobelo, Panama | `portobelo` | odprta cesta | 3,9 km | 232 | 65 % | 0 | +6 m |
 | Nürburg, Nemčija | `nring` | krog | 20,7 km | 230 | 67 % | 1 | 291 m razpona |
 | Spa, Belgija | `spa` | krog | 7,0 km | 230 | 73 % | 2 | 102 m razpona |
 | Biķernieki, Latvija | `bikernieki` | krog | 3,7 km | 228 | 68 % | 0 | 21 m razpona |
@@ -101,7 +102,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Štajerska, Avstrija | `rbring` | krog | 4,3 km | 213 | 75 % | 0 | 64 m razpona |
 | Bathurst, Avstralija | `bathurst` | krog | 6,2 km | 208 | 73 % | 0 | 172 m razpona |
 | Isuna, Butan | `isuna` | odprta cesta | 4,1 km | 198 | 64 % | 0 | +39 m |
-| Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Darvaz, Tadžikistan | `darvaz` | odprta cesta | 3,9 km | 174 | 71 % | 0 | +2 m |
 | Viñales, Kuba | `vinales` | odprta cesta | 1,3 km | 137 | 83 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 4,5 km | 136 | 88 % | 0 | −16 m |
@@ -145,7 +145,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Espinazo del Diablo, Mehika** (`espinazo`, asfalt): Rumena sredinska črta (v ovinkih dvojna polna), bele robne črte, pas gramoza in prah ob robu; Pocinkane varnostne ograje, kjer teren pada in okoli ovinkov, smerniki, kamniti podporni zidovi nad strminami, table s puščicami v obeh ostrih ovinkih, CURVA PELIGROSA in DESPACIO pred lasnico; Borovo-hrastov gozd na grebenu (visoki bori, hrasti, mladi bori), agave in šopi trave na skalnih tleh, olivna trava z zlatimi lisami, rožnato-sivi tuf v usekih in na strmih stenah, skale ob skalnih stenah; Domačije z rezervoarji za vodo, lope, obcestna restavracija z mizami pod nadstreškom, razgledišče s teraso, zidcem, ograjo in ljudmi, dve izogibališči s parkiranimi avti; Daljnovod z lesenimi drogovi, table krajev; koatiji, krave, konji in osli, kupi hlodov, podrta drevesa, obcestna svetišča; Pogled v kanjona na obeh straneh (greben za grebenom v meglici)
 - **Gudauri, Gruzija** (`gudauri`, asfalt): Jeklene varnostne ograje, kjer teren pada, in na zunanji strani ovinkov, beli smerni stebrički; opozorilni trikotniki 90 m pred vsako serpentino in rdeče table z belimi puščicami; Alpski travniki in pašniki, v zaplatah grmovje, pečine in melišča v strminah, potoki po grapah; Tropi ovc s pastirjem na pašnikih ob cesti, redki gledalci ob startu, cilju, kontrolnih točkah in serpentinah; Hoteli in apartmajski bloki naselja (ometane stene, pasovi oken, balkoni, barvne pločevinaste strehe), penzioni in stojnice, tri parkirišča z avtomobili; tri sedežnice s sedeži in vlečnica (postaje, jekleni stebri, vrvi), daljnovod z jeklenimi stebri čez cesto; za ciljem betonska plazovna galerija. Dlje: Grebeni Velikega Kavkaza nad naseljem, globoka dolina Belega Aragvija pod serpentinami, gozd na pobočjih onstran doline, sneg na najvišjih vrhovih.
 - **Hakone, Japonska** (`hakone`, asfalt): Bele jeklene ograje, kjer teren pada, in na zunanji strani ostrejših ovinkov, na mostovih betonski parapeti; Vasi s toplicami (Yumoto, Tōnosawa, Miyanoshita, Kowakidani, Moto-Hakone, Hatajuku): hiše z opečnimi strehami, hoteli, ryokani, svetišča, električni drogovi z žicami; Gorska železnica ob cesti: greda, tirnici, vozna mreža, rdeči jekleni mostovi (most čez cesto pri Deyami), nivojski prehod v Kowakidaniju, peroni, portali predorov, ob progi hortenzije; Zredčen gozd: listavci, kriptomerije, javorji, bambus ob vaseh, ob cesti sasa; cedrov drevored in kamnit tlak stare poti Tōkaidō, rdeča vrata (torii) v Hatajuku, jezeri Shōjin in Otama-ga-ike; Na startu portal s šahovnico, redke mirne skupine gledalcev. Dlje: Kaldera Hakone, jezero Ashi z rdečimi vrati v vodi in izletniškimi ladjami, Odawara in morje, gora Fuji (zakrijejo jo resnični grebeni).
-- **Ghoufi, Alžirija** (`ghoufi`, asfalt): Jeklene ograje na strani kanjona (padca čez rob ni); suha okrasta zemlja z redkim grmovjem in posameznimi drevesi; Pod cesto stare kamnite hiše, zložene po steni kanjona (ruševine brez streh in cele hiše z ravnimi strehami), 22–62 m od roba; Palme oaze in sadovnjak na dnu kanjona, globlje kot 45 m pod cesto; Kamnito razgledišče z nizkim zidom in dvema klopema ob cesti na sredini proge.
+- **Ghoufi, Alžirija** (`ghoufi`, asfalt): Jeklene ograje na strani kanjona (padca čez rob ni); suha okrasta zemlja z redkim grmovjem in posameznimi drevesi; Pod cesto stare kamnite hiše, zložene po steni kanjona (ruševine brez streh in cele hiše z ravnimi strehami), 22–62 m od roba; Palme oaze in sadovnjak na dnu kanjona, globlje kot 45 m pod cesto; Kamnito razgledišče z nizkim zidom in dvema klopema ob cesti na prvi četrtini proge; za njim rob kanjona, pečina in dve počivališči do cilja (podaljšava 9. 12.).
 - **El Jem, Tunizija** (`eljem`, asfalt): Mestne ulice, 9,6–12 m široke; Betonske ločilne ograje ob robovih (ograja prepreči izlet); Bele in peščene hiše z ravnimi strehami in parapeti; Oljke in palme na suhih okrastih tleh; Rimski amfiteater (trije nizi arkad, model iz Blenderja) ~23 m od ceste pri ~31 % dirke, cesta ga obvozi po vzhodni strani
 - **Giza, Egipt** (`giza`, asfalt): Pesek in kamnita tla planote do asfalta, brez ograj (O-28-33), nevidne ograje ~8 m za robom, v mestu 3,4 m; Sfinga ~55 m, Velika piramida ~86 m, Druga piramida ~81 m in mastabe ~50 m od ceste (obrisi iz OSM), Tretja piramida ~290 m; hiše mesta po obrisih OSM z ravnimi strehami, palme ob poljih in v naselju, nizko grmičevje; kamele in osli, malo gledalcev. Dlje: puščava in dolina Nila (površinski model).
 - **Harju, Finska** (`harju`, asfalt in makadam): Asfalt, ~460 m makadama (greben, park), ~130 m tlakovcev; cesta ponekod ožja; Jeklene ograje v mestu, oranžna mreža v parku, bale slame v šikanah in lasnicah; ~620 stavb (bloki, trgovine, lesene hiše, šola), vodni stolp 34 m, stadion ob spustu; Pločniki z granitnimi robniki, prehodi za pešce, ~800 parkiranih avtomobilov, cestne luči, semaforji; Park: ~3.600 dreves (rdeči bori, smreke, breze, lipe, javorji), borovnice, vresje, trave; Redke skupine gledalcev na pobočjih in stopnicah; stojnice, prenosna stranišča, redarji, TV stolpi. Dlje: Gozdnati griči okoli mesta in jezero Jyväsjärvi na obzorju.

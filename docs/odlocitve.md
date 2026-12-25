@@ -543,8 +543,10 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
 
-## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+## Odločitve 23. 12. 2026
 
+- **O-23-1 Bolj resnične višine ceste na treh progah (#2058): potrjene vse tri** (izbira A, stran Odločitve, `visine_2058_2312`). Pikes Peak, asfalt in makadam (`pikes`, `pikesg`): prvi kilometer skoraj raven, sredina bolj strma, 4,3 km po štartu 48 m više kot prej, nato kratek spust; cilj ostane pri 440 m. Kanaba: zadnjih 1,25 km do 21 m niže. Vožnja se zato na teh treh progah spremeni; pravila fizike ostanejo enaka. Golden za te tri proge posodobi Združevanje.
+## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
 - **O-23-4 Fizika vožnje.** Nastavitev »Fizika vožnje: Klasična / Nova«. »Klasična« se ne spreminja nikoli, izboljšave gredo samo v »Nova«. Za »Nova« je izbrana možnost C: zavore po masi, prenos teže, pravi oprijem, svoji časi medalj in tekmeci.
 - **O-23-5 Izlet na travo ali pesek.** Slabši oprijem po izletu samo v »Nova«, moč »malce«. Sledi gum po izletu: možnost C (močne), v obeh fizikah samo videz.
 - **O-23-6 Trki: možnost C** (ograje po materialu, novi trki, spletni trki; doskok po skoku samo v »Nova«). Stoječ ali razbit avto: eno pravilo za vse načine (AIF iz #1932).
@@ -575,10 +577,18 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Trak pri progi: Medium ostane med črtami z manjšimi črkami (13,5 px na zaslonih do 429 px širine), enako »65 %« in ime dirke. Širši zasloni in namizje enako. Slika: `docs/slike/meni-2312/odgovori-trak.webp`.
   - Dvojni naslov »Controls« ostane.
 - **Garaža, višina vrat** (veja `popravek/garaza-vrata-390-2312`): zavesa vrat je dvignjena s 3,47 na 3,90 m, da gre visoko krilo pod njo. Običajni pogled v garažo je skoraj enak, vožnja je enaka. Sliki: `docs/slike/garaza-visina-vrat/prej-potem-vrata.webp` in `prej-potem-obicajno.webp`.
+- **O-23-14 Table, ki jih avto podre.** Na 21 nezamrznjenih dirkališčih stojijo table znotraj ograje, ob cesti, da jih voznik lahko zbije (uporabnik, 23. 12. 2026: »Te table naj bodo znotraj ograje ob cesti da jih voznik lahko zbije«). Vir navedka: `docs/igra.md` (»Znotraj ograje«), commit 5be2376e5; seznam prog: `BB.loose` v `js/core.js`. Zamrznjene proge ostanejo, kot so.
+- **O-23-15 Zadnji odgovori za nočni golden** (uporabnik, 23. 12. 2026 zvečer, stran Odločitve).
+  - Portobelo: daljša proga (3,88 km, zlata 1:30, novi rekordi `portobelo2`); ostanejo ograja bliže, hiše iz OSM in dan dirke C.
+  - Ghoufi: dan dirke C (polno).
+  - Hakone: z živalmi, izjema od pravila »dirkališča brez živali«.
+  - Buriram: vseh enajst ustij servisnih cest v enaki sivi kot asfalt.
+- **O-23-16 Imena tekmecev: vzdevki.** Vseh 100 tekmecev AI ima izmišljen vzdevek iz ene besede (npr. Plazma, Kometar, Bliskavec), brez priimkov, dobro berljiv v rezultatih in stolpcu časov (po odločitvi uporabnika, 23. 12. 2026 ob 23.24, možnost A). Prve tri črke so pri vsakem druge. Vrstni red voznikov, značaji, avti in potek dirk ostanejo; začeto prvenstvo s starimi imeni se nadaljuje (`Core.nameNow`).
+- **O-23-17 Table ob širokih asfaltnih conah.** Po odločitvi uporabnika (23. 12. 2026, možnost B: »Tik ob stezo, na rob asfaltne cone, 2 do 3,5 m od steze; avto, ki tam zapelje široko, jo lahko zadene in zbije«): table 100, 200 in 300 m, ki jih postavi gradnja okolice, stojijo tudi ob asfaltni izletni coni tik ob stezi in ne več pri ograji (prej 14–23 m od steze). Notranji rob table je 1,9 do 3,4 m od asfalta. Velja za Batangas, Lombok, Sakhir, rbring in Quezaltepeque; na Tuzli `tableEnkrat` obe taki tabli izpusti. Koda: `Track.looseBoard` v `js/core.js`.
 
 ## Odločitev 24. 12. 2026: ohranjene proge v meniju (po prošnji uporabnika)
 
-- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Vršič (odgovor `vrsic-meni` A) so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo. London (#1753) in Zürich (#1989) sta že pravi progi. Posnetka ovinka (kamera 3) Monako, Suzuka, Rio, Sogeri in Ouninpohja nimajo, ker varovalo zamrznjenih prog ne dovoli novih datotek; kamera pokaže maketo. Vršič nima slike makete; meni pokaže sliko od zgoraj.
+- **Ohranjene zamrznjene proge se izbirajo kot prave**: Monako, Suzuka, Rio, Dadès, Hafit, Kudowa, Sogeri, Ouninpohja in Vršič (odgovor `vrsic-meni` A) so v običajnem meniju (naslov, korak proge, hitri seznam, države, Zemlja, spletna soba; Ouninpohja brez spletne sobe, ker je vožnja na čas tam izključena, `netTracks` v `js/game.js`), brez oznak TEST in PENDING. Datoteke prog in njihove oznake `test` ter `pending` ostanejo, zato v kariero, pokale in prvenstva ne gredo. London (#1753) in Zürich (#1989) sta že pravi progi. Posnetka ovinka (kamera 3) Monako, Suzuka, Rio, Sogeri in Ouninpohja nimajo, ker varovalo zamrznjenih prog ne dovoli novih datotek; kamera pokaže maketo. Vršič nima slike makete; meni pokaže sliko od zgoraj.
 - **Vožnja na čas** (odgovor `voznja-na-cas-meni` A): Ouninpohja, Katu-Yaryk, Tapini in Pikes Peak se izbirajo v običajnem meniju kot druge proge, z oznako »Time trial«; dirka na njih je vožnja na čas. Pikes Peak ima z enim dotikom na način tudi »Classic race«.
 - **Giza in Harju** sta do izbrisa (#1756) samo za gumbom NEUPORABNO. V karieri ostaneta, kjer sta: pokala »Dolge proge« (Giza) in »Kronometri« (Harju), dogodek »Dvoboj · Giza« in misija 10 (Harju); pred izbrisom jih je treba zamenjati. Kdor ima eno od njiju shranjeno, dobi ob vsakem zagonu prvo pravo progo, tudi dosedanji igralci.
 - En skupen seznam: `MENU.ohranjene`, `MENU.izbris` in `MENU.stanje(def)` na koncu `js/menu-data.js` (berejo ga igra, meni, orodja in testi). Slike: `docs/slike/meni-ohranjene-proge/`.
@@ -586,6 +596,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 ## Odločitve 24. 12. 2026 (po odločitvi uporabnika)
 
 - **London, Anglija, gre na `main`** (#1753). Uporabnik: »Ta podalsan london naj gre na main«. To je izrecna odmrznitev Londona (`pending` odpade) in razveljavi »ne« z 21. 12. 2026. Sprejeta znana odstopanja: ostri obrat s polmerom 12 m, brez mostu Waterloo in spomenika, tri znamenitosti dlje od 60 m od ceste. Crystal Palace ostane na odločanju (`pending: true`).
+- **Začetna proga** (`zacetna-proga` = A; #2263): nov igralec začne na progi Chapman's Peak, Južna Afrika. Določena je po imenu (`FIRST` v `js/game.js`), ne več po najkrajši dolžini.
 
 ## Odločitve 23. in 24. 12. 2026, tretji sklop (po odločitvi uporabnika)
 
@@ -620,3 +631,86 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-23-48 Aguascalientes, tlak** (24. 12. 2026, `aguascalientes-tlak` = B): postopno zoženje.
 - **O-23-49 Aguascalientes, črta** (24. 12. 2026, `aguascalientes-crta` = B): gladka krivulja.
 - **O-23-50 Grbine na travi** (24. 12. 2026, `trava-grbine` = B; PR #2027): nizke grbine.
+
+## Odločitve 24. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
+- **Demo različica:** Monaco, Pikes Peak (asfalt), Zürich in Chapman's Peak. Dodelajo se v več krogih in imajo prednost pred drugimi progami; prva proga za novega igralca je Chapman's Peak.
+- **Proge v meniju:** Monaco, Hafit, Rio, Ouninpohja in Vršič se smejo posodobiti; Suzuka, Dadès, Kudowa in Sogeri ostanejo zamrznjene, kot so.
+- **Monaco:** prava os in višine po OpenStreetMap; ob progi oprema dneva dirke (šotori in rešilec).
+- **Rio:** kartodrom se odstrani.
+- **Ouninpohja:** višine po viru.
+- **Hafit:** razgledišče B. Spust ima en pas, ker je tako v OSM (uporabnik: dva pasova samo, če je tako v resnici).
+- **Pikes Peak:** 127 gledalcev v skupinah, teren ob cesti po javnem višinskem modelu, ponoči malo več lunine svetlobe.
+- **Zürich:** stene B, slika menija B, voda kot zdaj.
+- **Chapman's Peak:** rjave skale s plastmi, morje in zaliv se vidita.
+- **Vse proge:** kjer je ob cesti hrib, ni ograje (niti nevidnega zidu).
+- **Makadam:** vse makadamske ceste dobijo relief čez cesto kot Killar (`js/makadam-relief.js`). Izjema od pravila o fiziki velja samo prek podatkov proge (`def.cross`), koda fizike se ne spreminja; nov `recId` in medalje po meritvi.
+- **Garaža:** pri vseh vozilih se odprejo vsa vrata in vse šipe, tudi zadnja vrata in okno nad njimi; vsi deli so zamenljivi na vseh vozilih.
+- **Poškodbe po dirki:** avto je v garaži in v meniju poškodovan, tudi če dirko zapustiš pred ciljem; avto v meniju je enak avtu v garaži.
+- **Šipe:** tudi na avtobusu, tovornjaku in zabojniku počijo in odpadejo.
+- **Boksi:** drugi avto počaka za zasedenim mestom.
+- **Skupine gledalcev z dejavnostmi:** samo Pikes Peak, Los Caracoles in Bâlea.
+- **Proge iz #1356 in #1369:** vseh sedem iz #1356 in vseh šest iz #1369 gre v igro zdaj (izjema od O-1-14 in O-13-1); #1369 ni več nedotakljiv.
+- **Bâlea:** podaljšek na 4,96 km.
+- **Río Hondo:** drevesa ob progi ostanejo, zeleni pas ob robnikih je gladek.
+- **Hakone:** prvi viadukt ostane, doda se drugi pokriti nadhod pri 90 m.
+
+## Odločitve 24. 12. 2026, četrti sklop (po odločitvi uporabnika; zapisi s table)
+
+Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor uporabnika; številka v oklepaju je komentar na tabli #2098 (kjer piše #2308, na tabli #2308). Zapisano je samo, česar zgornji razdelki še nimajo; kjer poznejši odgovor spremeni prejšnjega, velja poznejši.
+
+### Postopek
+
+- jure.kopac26 od zdaj vodi samo združevanje in pot PR na `main` (CI, golden, odpiranje in zapiranje PR); vse drugo delo prevzameta biketraveler in partyslo, novih sej s kodo jure ne zaganja (#2308, 8032451348).
+- Kdo združuje ob meji računa: za zdaj samo jure.kopac26; drug račun prevzame šele po objavi »PREDAJA ZDRUŽEVANJA« ali ko to uporabnik sam pove v njegovi seji. partyslo (rezerva biketraveler) je v komentarju predlog (#2308, 8032619487).
+- Menjava vseh delov na vseh vozilih v garaži gre med prvimi na `main` (8016387709).
+- #1275 se zapre, ko je #1756 na `main` (`zapri-1275` 1; 8011174178).
+
+### Garaža, vozila in deli
+
+- Menjava avta: nič ne odpelje (8016313284); prehod je preliv 0,16 s (C; 8020953443).
+- Pogled od spodaj: A, kamera pod dvigalom gleda naravnost navzgor, izbrani del je oranžen, drugi zamenljivi deli modri, seznam delov ob strani (8017599341). Prvi tap takoj odpre meni (B), vlečenje pogleda ne obrača (A; 8020953443).
+- Vrata brez dela v trgovini se odprejo namerno (8022204208).
+- Dvigalo z dvema rokama se dokonča (8019101960).
+- TITAN: ob kliku na motor se cela kabina nagne naprej (8019101960); enak nagib dobijo še CISTERNA, AVTOVOZ in VETRNICA (8021757654).
+- MRAVLJA: kamera se samo približa motorju (8019101960), brez pokanja (A; 8020953443).
+- PREDSEDNIK: dno gre v notranji del (8019101960); novo mesto turba potrjeno (8019128688); vseh 8 šip je posebej (8018473883).
+- MRMOT in ZLATICA: meja notranjega bloka 1420, Visoki 1770 (prej 1400 / 1750), za obloge zadnjih vrat; samo za ti dve vozili (8020953443, 8021413434).
+- TIGER: stebriček v barvi karoserije zapre ozek pas do roba vrat (B; 8021223198).
+- OSTRI in KUPE X: kupljena dela sta vidna oba (B; 8019074616). KUPE X: zavihek ostane, krilo se dvigne (B), krilo 3 s prtljažnikom s spojlerjem kot pri OSTREM (A). MALI X: antena 30 cm desno (B). KARAVAN: tretja zavorna luč in krilo oba vidna (B; 8020953443).
+- FORMULA, LM in TRUCK: gume, zavore in aero se pokažejo v meniju (B). BURJA R7, VIHAR V8 in STRELA EV: deli tudi na dirki (B). FORMULA: pokrov se zapre pred servisom (A). BLISK 30: pokrov cel na tečaju (A). MEDVED: skupna imena anten (A). Opis zajemalke v trgovini ostane (A; 8020953443).
+- FORMULA: odloženi pokrov leži na podlogi na tleh (8018473883).
+- Karbonska hauba je pri vseh avtih temno siva (`burja-hauba` A; 8017592207).
+- Dražji avti imajo dražje nadgradnje; vgradijo se cenejši deli po ceni in videz se spremeni (8019101960). Tudi deli samo za videz so pri dražjih avtih dražji (8021757654).
+- Vetrovnik se predvaja ob nakupu delov, ki vplivajo na zrak (8019101960), tudi ob zračnem filtru z zajemalko; oglasi se na koncu vgradnje. Aero 2 ne odklene kompleta RACE (8021757654).
+
+### Šipe, trki in fizika
+
+- Vsa vozila so z vsemi šipami razbita en udarec pred uničenjem, ne z istim udarcem (8018473883).
+- ORKAN: ščitnik poči ob drugem večjem trku (B). BURJA R7 in TAIFUN LM dobita narisano zadnje steklo (B), SRŠEN in HUDOURNIK majhen vetrobranski ščitnik (B). Kupeji: pri čelnem trku poči zadnje steklo vedno zadnje (B). LEVK, PEŠČENJAK in GOLJAT: po šipah pokajo žarometi ali ogledala (B). Uničujoč prvi udarec razbije samo šipe na strani udarca (B; 8020953443).
+- Promet: vsako pravo okno je svoja šipa (B), pri avtobusu vsako od 16 oken posebej (A), ko je udrtina na `main` (8020953443). Šipe avtobusa, tovornjaka in zabojnika se razbijejo, delci padejo na tla kot pri dirkalnih avtih (8019128688).
+- Razbito okno se ne spušča (8021757654).
+- Tudi 11 starejših avtov ob trku izgubi kolo (konec dirke; 8019101960); tekmecem odtrgano kolo ostane, pri »Samo videz« je prav tako konec dirke (8021757654). Goreča guma pri »Samo videz« ne vpliva na oprijem (8019101960).
+- Potiskanje-manj (veja `trki/potiskanje-manj-2412`): potrjeno. Predrtje in prevračanje sta enaka pri vseh ograjah (8019128688).
+- »Nova« fizika se začne šele, ko so trki na `main` (8019101960; začetek po trkih potrjen še s kartico `nova-zacetek`, 8021628628).
+- Tekmec, rešen iz zastoja na Tianmenu, se postavi približno 10 m nazaj (`zastoj-tianmen` 1; 8011174178).
+- #605: eno število po razredih (A), Chapman linija potrjena (A). Razlika med »super težka« in »težka« je v redu (A; 8020953443).
+
+### Proge
+
+- Boksi za postanke: Sosnová 7 (`boksi-sosnova` B; 8011501309), Kildare 13 (`boksi-kildare` B; 8011684285). Kildare: uvoz v bokse kot prej (A; 8016759304).
+- Spa: LOD po mediani treh razdalj in ista meja (`lod-spa-merilo` 1; 8011174178), test 101 po mediani treh dirk (`spa-101-test` A; 8011501309). Elektrėnai: medalje se omilijo. rbring: šotori 2,5 m od poti (8011174178).
+- Odgovori s kartic (8016759304): soj žarometov leži na cesti (B); Spa servisne ceste po OSM (B); Sosnová zaplate in Ella krpe z mehkim robom (B); Sepang tribuni na nasipih po zemljevidu (B); Río Hondo nižji šopi trave (B); Hinboun jeklena ograja (B); Katu-Yaryk razbrazdana skala ter manjše in temnejše krpe (B); Mapileng narisana voda (B); Pembrey količke odstranimo, fotografe prestavimo na travo (B); Viñales hiše ostanejo 2–3 etaže (A); Darvaz makadam kot v OSM, novi časi medalj (B).
+- Ostane, kot je: Luanda zelen blok, Cusco rumena sredinska črta in drevo, Sakhir table, Ghoufi hiše in votline (8019101960); Envalira, Porto Moniz in Silkeborg kot v veji (8019128688).
+- Livingstone: ograja za tirom (A). Atimpoku: dvignjen betonski pločnik na mostu. Ghoufi: preprostejša terasa. Trebević: preprostejše sence dreves (8019101960).
+- Sakhir: prod v 4. ovinku tudi slabše drži; Biķernieki: pesek tudi slabše drži (8019101960). Biķernieki: stari pas peska ostane trava, izletne cone se narišejo kot prod (8021757654).
+- Misija 10 je Tatev, Armenija (namesto Ujarrása; 8019101960).
+- Trebević VISOKA: pod približno 0,9 milijona oglišč (8018473883).
+- Llogara: nove sence. Dalbeattie ostane v #1356 (8019128688).
+- Popravki po odgovorih s kartic (8019128688): Kågeröd dvorana za ograjo; Portobelo cesta 78 m; Lombok potoček in klinaste izletne cone; Tuzla asfalt do ograje; Koli ožje zeleno jedro in brežina; Krasnahorka stebriček; Kotor zidec in puščice; Tapini strmejši breg; Tianmen rob trka k vznožju zidu; Zandvoort stavba in trije podhodi; Pikes (makadam) brez bele črte; Livorno ograja.
+- Krasnahorka: stebriček pri 2680 m stoji ob robu ustja servisne ceste (8019349491). Tianmen: rob trka je ob zidu (8019405747). Tuzla: asfalt notranje servisne ceste pri 3,84–3,87 km sega do vznožja ograje (8019338446).
+- Los Caracoles: nevidni zid se odstrani še na 6 odsekih brega brez ograje; avto ob mehki meji zdrsne nazaj na cesto (B; 8021223198).
+- Šipka: dodajo se parkirišča (km 3,43, 3,51, 3,59, 4,48, 4,61) in dva zidova iz OSM (A), brez klopi, dovozov in pokopališča (8018875480); manjkajočih 9 m zidu se zgradi z oviro (8021757654).
+- Isuna: gozd se razredči po virih. Yahuarcocha: trava slamnato olivna (8021757654).
+- Rastro: nočne cestne luči (`rastro-luci-2312` 1, `rastro-razmik-luci-2312` 1; 8020775333), videz potrjen (8021674909).
+- Killar v dežju: redkejša megla (`killar-megla-dez` B). Spa: raven zid iz gum (`spa-zid-gume` B; 8017592207).

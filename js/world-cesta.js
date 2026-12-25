@@ -420,7 +420,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       for (const [a, b] of d.bridges || []) span(S0 + a - 3, S0 + b + 3, 0);
       if (d.loopBridge) span(S0 + d.loopBridge[0] - 1, S0 + d.loopBridge[1] + 1, 0);
       for (const [a, b] of d.galleries || []) span(S0 + a - 2, S0 + b + 2, 0);
-      for (const [a, b, sd] of o.cestaRob || []) span(a, b, sd || 0);
+      for (const [a, b, sd] of (o.cestaRob || []).concat(o.cestaCelo || [])) span(a, b, sd || 0);   // (cestaCelo: spans that are no mouth, a passing place beside the lane)
       if (T.stubs && T.stubs.length && World.api && World.api.stubGeo) { const M = World.api.stubGeo({}).mouthE; for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (M[si][i]) { clean[si][i] = 1; if (i > 0) clean[si][i - 1] = 1; if (i < N - 1) clean[si][i + 1] = 1; } }
       const on = [new Uint8Array(N), new Uint8Array(N)]; let n1 = 0;   // (per side and sample: the edge broken there; profil() eases it in and out)
       for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (has[si][i] && !clean[si][i]) { on[si][i] = 1; n1++; }
@@ -457,7 +457,9 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
      ceste: the generator's rows [s, side, class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or a main road), width (m),
      one-way, end (0 fades into the terrain, 1 joins another of these roads, 2 sinks into the terrain: on a cross slope, where a strip level
      across would stand above the ground and end in a wall, the last 26 m take the ground's own tilt and the end goes under it), [x, z, …], optional sign (OpenStreetMap's, at the mouth:
-     1 a stop line, 2 a give-way line, 3 no paint; missing or 0: by the class)]; the side and the place of the mouth are taken
+     across would stand above the ground and end in a wall, the last 26 m take the ground's own tilt and the end goes under it), [x, z, …],
+     optional: a number is the sign (OpenStreetMap's, at the mouth: 1 a stop line, 2 a give-way line, 3 no paint; missing or 0: by the class),
+     a list is the colour over the asphalt texture (six numbers: then also the middle's)]; the side and the place of the mouth are taken
      from the geometry. Nothing here is part of the track's model: nobody drives on these strips (the barrier on the fence line stays),
      they are the picture of a junction. Two phases, as a builder needs them:
        const SC = stranske(T, ceste, { tla, rob, ton })   // measures: the mouths, the strips' rows and heights
@@ -521,7 +523,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     for (const [m, s, h] of o.vrata || []) { const si = s > 0 ? 1 : 0; odpri(si, 1, (m - h) / ds, (m + h) / ds); for (let i = Math.ceil((m - h) / ds); i <= Math.floor((m + h) / ds); i++) rez[si][wrap(i)] |= 4; }
     const hs = (px[1] - px[0]) * nz[0] - (pz[1] - pz[0]) * nx[0], E = [-1, -0.5, 0, 0.5, 1], R = [], ustja = [], krogi = [];
     for (let ri = 0; ri < ceste.length; ri++) {
-      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = c[7] || 0, np = xy.length >> 1; if (np < 2) continue;
+      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = typeof c[7] === 'number' ? c[7] : 0, np = xy.length >> 1; if (np < 2) continue;
       const cum = [0]; for (let k = 1; k < np; k++) cum.push(cum[k - 1] + Math.hypot(xy[2 * k] - xy[2 * k - 2], xy[2 * k + 1] - xy[2 * k - 1]));
       const U = cum[np - 1];
       const at = (u) => { let k = 1; while (k < np - 1 && cum[k] < u) k++; const a = k - 1, t = (u - cum[a]) / (cum[k] - cum[a] || 1); return [xy[2 * a] + (xy[2 * k] - xy[2 * a]) * t, xy[2 * a + 1] + (xy[2 * k + 1] - xy[2 * a + 1]) * t]; };   // (the end segments carry on straight)
@@ -577,7 +579,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       { let a = crt[0] * ds - 0.4, b = crt[1] * ds + 0.4; if (a < 0) { a += L; b += L; } ustja.push([a, b, side]); }
       for (let u = uc, st = Math.max(2, hw * 1.2); u <= uEnd; u += st) { const p = at(u); krogi.push([p[0], p[1], hwf(u) + 1.8]); }
       mr(V[1][2][0], V[1][2][2]);
-      R.push({ razred, znak, asf: razred || c[8], hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3), ua: !!o.ustjeAsfalt && o.ustjeAsfalt.includes(c[0]) });   // (ua: o.ustjeAsfalt, the metres of the mouths that lead onto a service road drawn in asphalt)
+      R.push({ razred, znak, asf: razred || c[8], barva: Array.isArray(c[7]) ? c[7] : null, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3), ua: !!o.ustjeAsfalt && o.ustjeAsfalt.includes(c[0]) });   // (ua: o.ustjeAsfalt, the metres of the mouths that lead onto a service road drawn in asphalt)
     }
     // a shoulder's two points beside the strip's edge in row k (sg -1 the left edge, 1 the right): the outer one under the ground, the
     // inner one at the edge
@@ -607,16 +609,17 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       }
     };
     // the strips (buckets of 256 samples by the mouth): the main road's tone at the mouth, then the road's own (a driveway or a track is
-    // pale gravel; asphalt with a ninth element 1 in its row (c[8]; the eighth is the sign, c[7]): Pembrey's), a fading end takes the ground's colour
+    // pale gravel, or o.dovoz: Sakhir's service roads; asphalt with a ninth element 1 in its row (c[8]; the eighth is the sign, c[7]): Pembrey's), a fading end takes the ground's colour
     const asfalt = (RBc, barva) => {
       const B = new Map();
       const zb = (T.def && T.def.stranskeZbledi) || 1.2;   // (the ground's colour on the strip's darker texture: brighter on pale bare ground, Musandam's)
       for (const r of R) {
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
-        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.ua ? [0.9, 0.9, 0.92] : r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.ua ? [0.9, 0.9, 0.92] : r.barva ? r.barva.slice(0, 3).map(v => v * (0.94 + 0.1 * r.hh)) : r.asf ? [k1, k1, k1 * 1.02] : o.dovoz ? o.dovoz : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const sr = r.barva && r.barva.length > 3 ? r.barva.slice(3) : null;
         for (let k = 0; k < r.nr; k++) {
           const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 || r.ua ? 0 : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
-          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : zb; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
+          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : zb; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
           const row = g.row(r.V[k], cols, r.V[k].map((p, j) => [(r.OFF[k][j] + r.hw) / TILE, r.UU[k][j] / TILE]));
           if (prev >= 0) g.link(prev, row, 0, 4); prev = row;
         }
@@ -800,6 +803,12 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     for (const e of [-1.7, 1.7]) box(g, x - s * e, y, z + c * e, 0.08, 2.3, 1.3, u, [0.6, 0.7, 0.78], null, true);
     box(g, x - c * 0.62, y, z - s * 0.62, 3.4, 2.3, 0.06, u, [0.55, 0.68, 0.76], null, true);
   }
+  function vrata(g, x, y, z, a, w) {   // (a closed field gate w metres wide along the way a: two posts, a tube leaf of five rails and a brace, nothing written on it)
+    const box = World.api.box, W = w || 4, c = Math.cos(a), s = Math.sin(a), at = (u) => [x + c * u, z + s * u];
+    for (const u of [-W / 2 - 0.1, W / 2 + 0.1]) { const [px, pz] = at(u); box(g, px, y - 0.4, pz, 0.16, 1.8, 0.16, a, SIVA2, null, true); }
+    for (const h of [0.2, 0.42, 0.66, 0.92, 1.2]) box(g, x, y + h, z, W - 0.1, 0.05, 0.05, a, SIVA, null, true);
+    for (const u of [-W / 2 + 0.08, 0, W / 2 - 0.08]) { const [px, pz] = at(u); box(g, px, y + 0.2, pz, 0.06, 1.05, 0.06, a, SIVA, null, true); }
+  }
 
-  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, CRTE, PROGE, BELA, RUMENA };
+  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, vrata, CRTE, PROGE, BELA, RUMENA };
 })();
