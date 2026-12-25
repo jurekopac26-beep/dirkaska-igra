@@ -70,11 +70,11 @@
   "jsMs": 1.22
  },
  "chapman": {
-  "calls": 154,
-  "maxCalls": 188,
-  "kverts": 555,
-  "maxKverts": 634,
-  "jsMs": 1.21
+  "calls": 163,
+  "maxCalls": 199,
+  "kverts": 540,
+  "maxKverts": 670,
+  "jsMs": 1.45
  },
  "tianmen": {
   "calls": 194,
@@ -462,11 +462,11 @@
   "jsMs": 1.71
  },
  "chamarel": {
-  "calls": 160,
-  "maxCalls": 214,
-  "kverts": 573,
-  "maxKverts": 740,
-  "jsMs": 2.38
+  "calls": 155,
+  "maxCalls": 209,
+  "kverts": 595,
+  "maxKverts": 774,
+  "jsMs": 2.5
  },
  "tatev": {
   "calls": 147,
@@ -511,11 +511,11 @@
   "jsMs": 0.89
  },
  "hafit": {
-  "calls": 108,
-  "maxCalls": 132,
-  "kverts": 480,
-  "maxKverts": 673,
-  "jsMs": 0.96
+  "calls": 117,
+  "maxCalls": 143,
+  "kverts": 529,
+  "maxKverts": 749,
+  "jsMs": 1.42
  },
  "kudowa": {
   "calls": 135,
