@@ -10,7 +10,8 @@
 // whole time; quicker, but only a little (more speed 1.5 s after the hand-back, a few metres more 3 and 6 s after it); its share 1 at
 // first, never up, gone after PIT_LAUNCH.win s. Without it the exit as before: the wheels spin in the lane; the late press further behind
 // still. Bathurst too (its lane on the left; Hell Corner right after the way out: quicker where the first of the two brakes for it).
-// Not a plain field (the golden references' digest): a car never given one has none.
+// Not a plain field (the golden references' digest): a car never given one has none. The runs are the classic physics (cs); three cars
+// also with the new one (Nova): the same clean launch there.
 //   node tests/pitexit.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -30,11 +31,11 @@ const near = (r, P) => { const s1 = P.q.s + Math.max(12, P.speed * 1.3), p1 = r.
 // from `press` s after it (clean: Race.pitLaunch at that press). For 6 s after the hand-back: the wheelspin (the most while the clean
 // launch's share is half or more, and over its whole time), when the car leaves the lane and the pit road (back on the circuit's
 // asphalt), its speed 1.5 s after the hand-back, the distance 3 and 6 s after it, the share each step
-function run(tid, mi, press, clean) {
+function run(tid, mi, press, clean, phys = 'cs') {
   const orig = Math.random; let k = 0;
   try {
     Math.random = seeded(7);
-    const T = track(tid), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 3, phys: 'cs', seed: 5, playerModel: C.MODELS[mi], assist: 2 }), P = r.player;
+    const T = track(tid), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 3, phys, seed: 5, playerModel: C.MODELS[mi], assist: 2 }), P = r.player;
     r.start();
     let hb = -1;
     while (r.time < 400) {
@@ -92,6 +93,10 @@ const rows = CARS.map(mi => ({ id: C.MODELS[mi].id, mi, a: run('rbring', mi, 0.1
     rows.map(x => `${x.id} +${f2(x.a.d6 - x.b.d6)} m`).join(', '));
   check('a late press (0.6 s): a normal exit, further behind still (6 s after the hand-back over 5 m behind the clean launch, behind the quick press without it)',
     rows.every(x => x.late.d6 < x.a.d6 - 5 && x.late.d6 < x.b.d6 && !x.late.plxEnd), rows.map(x => `${x.id} −${f2(x.a.d6 - x.late.d6)} m`).join(', '));
+  // the new physics (Nova, the default since 25. 12.; its own step, _nova): the same clean launch (before 25. 12. it did nothing there)
+  const nv = ['kaze', 'formula', 'truck'].map(id => CARS.find(i => C.MODELS[i].id === id)).filter(i => i != null).map(mi => ({ id: C.MODELS[mi].id, a: run('rbring', mi, 0.15, true, 'nova'), b: run('rbring', mi, 0.15, false, 'nova') }));
+  check('the new physics: with it no wheelspin either, more speed 1.5 s after the hand-back, more distance 6 s after it (under 12 m)', nv.length >= 2 && nv.every(x => x.a.spinHalf === 0 && x.b.spinLane > 0.3 && x.a.v15 > x.b.v15 + 0.3 && x.a.d6 > x.b.d6 + 0.5 && x.a.d6 - x.b.d6 < 12),
+    nv.map(x => `${x.id} spin ${f2(x.a.spinHalf)} (without ${f2(x.b.spinLane)}), +${f2((x.a.v15 - x.b.v15) * 3.6)} km/h, +${f2(x.a.d6 - x.b.d6)} m`).join(', '));
   const kOk = (o) => o.kind === 'object' && o.ks.length > 10 && o.ks[0] === 1 && o.ks.every((v, i) => i === 0 || v === null || v <= o.ks[i - 1]) && o.ks[o.ks.length - 1] === null && o.plxEnd === null
     && Math.abs(o.ks.indexOf(null) * DT - X.win) < 2 * DT && o.ks.slice(0, Math.floor(0.35 * X.win / DT) - 1).every(v => v === 1);
   check(`its share: 1 at first (for 0.35 x ${X.win} s), never up, then gone after ${X.win} s (the field cleared); an object (not in the golden references' digest)`, rows.every(x => kOk(x.a)),
