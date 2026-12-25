@@ -1,6 +1,22 @@
 # Šipe po vozilih
 
-Pravilo: ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem še ena; vse so razbite, preden je vozilo uničeno (`Core.PANE`, `js/core.js`). Vsaka skupina vozil doda samo svoje vrstice. Test: `tests/sipe-vsa-vozila.test.js`.
+Pravilo: ob prvem večjem trku poči vsaj ena šipa, ob vsakem naslednjem še vsaj ena; vse so razbite **vsaj en trk pred** tistim, ki vozilo uniči (`Core.PANE`, `js/core.js`; glej »Zadnje šipe«). Vsaka skupina vozil doda samo svoje vrstice. Test: `tests/sipe-vsa-vozila.test.js`.
+
+## Zadnje šipe: vsaj en trk pred uničenjem (25. 12. 2026)
+
+Odločitev uporabnika (#2308, 8071736633): zadnje šipe ne počijo šele z udarcem, ki vozilo uniči. Dokler je kakšna šipa cela, vozila ne konča niti zelo hud trk (`PANE.hard`: 25 povprečnih, približno četrtina vozila): zadnja šipa poči najpozneje tak trk pred mejo 70 %, od katere lahko odpade kolo. Mali trki in trdi pristanki razbijajo šipe postopoma od 30 % škode naprej (prej od 50 %); obrabljenost ob začetku dirke kot prej (50 do 72 %). Letve, luči in okrasni trakovi niso šipe in ne pokajo. Samo videz: škoda in število trkov do uničenja sta enaka.
+
+Najslabši primer (veliko malih trkov, ustavljeno tik pred zadnjo šipo, nato zelo hud trk v nos; konec vozila je lahko od 70 %):
+
+| Vozilo | Prej: razbitih, škoda, po zelo hudem trku | Zdaj |
+|---|---|---|
+| MIŠKA | 5/6 pri 68 %, 93 % | 5/6 pri 43 %, 68 % |
+| PREDSEDNIK | 7/8 pri 69 %, 89 % | 7/8 pri 47 %, 67 % |
+| KOLIBRI | 5/6 pri 68 %, 85 % | 5/6 pri 50 %, 66 % |
+| BLISK 30 | 2/3 pri 64 %, 95 % | 2/3 pri 36 %, 66 % |
+| STRELICA 61 | 2/3 pri 65 %, 97 % | 2/3 pri 35 %, 67 % |
+
+HUDOURNIK 26, SRŠEN 3 in MRAVLJA nimajo stekla, zato pri njih ni česa razbiti. Velja za vseh 261 vozil s steklom in za kombi, avtobus, vlačilec in dostavni tovornjak v prometu. Izjema, ki je nobeno pravilo ne more odpraviti: vozilo skoraj brez škode, ki ga en sam trk, močnejši od zelo hudega, uniči takoj.
 
 ## Promet: avtobus in tovornjaki (#2098 K225b)
 
