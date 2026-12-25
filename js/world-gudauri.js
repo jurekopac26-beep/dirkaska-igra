@@ -370,12 +370,79 @@
     return n;
   }
 
+  /* ---- the stream at 4666 m (OpenStreetMap: w571729386 down the slope on the right, w571729385 in a culvert under the road, w571729393 on the left and over the edge
+     into the valley; def.streams 5, 6 and 3): a bed of dark stones with a ragged edge, the shared brook's water in it (its clock, its sound), white where it falls,
+     stones along it and the culvert's mouth at each side of the road. The map gives no width: drawn as one a walker steps over ---- */
+  const POTOK = { ways: [5, 3], hw: 0.62, bed: 2.1, far: 130, step: 1 };
+  function bedPic(S) {   // r: the stones' grey, g: how long a stone stays towards the ragged edge, b: noise
+    const R = API.rng(7421), fine = noiseTile(S, R, [[29, 1], [61, 0.9], [S / 4 | 0, 0.7]]), big = noiseTile(S, R, [[3, 1], [7, 0.7]]), A = cellsOf(S, R, big, fine)(9, 0.95, 1.05, 0.08), r = new Float32Array(S * S), g = new Float32Array(S * S);
+    for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) { const q = v * S + u, a = A(u, v, q), k = sstep(0.05, 0.16, a[2]);
+      r[q] = lerp(0.1, (0.24 + 0.24 * a[0]) * (0.8 + 0.4 * fine[q]) * (1 + 0.2 * a[1]), k); g[q] = (0.25 + 0.75 * a[0]) * (0.4 + 0.6 * k); }
+    return tex3(S, r, g, fine);
+  }
+  function potok(o) {
+    const ST = T.def.streams; if (!ST || !API.brookMat || !API.vergeTop) return 0;
+    const pic = bedPic(LOD.tier === 0 ? 128 : 256), R = API.rng(7423), top = API.vergeTop, W = new API.GB(true), B = new API.IChunks(stoneGeo(1), o.matV, 260), cD = [0.1, 0.128, 0.12], cS = [0.21, 0.225, 0.2];
+    const pos = [], nor = [], uv = [], ed = [], ix = []; let len = 0;
+    for (const w of POTOK.ways) {
+      const q = ST[w] && ST[w].p; if (!q) continue; let P = [];
+      for (let j = 0; j + 3 < q.length; j += 2) { const m = Math.max(1, Math.round(Math.hypot(q[j + 2] - q[j], q[j + 3] - q[j + 1]) / POTOK.step)); for (let t = j ? 1 : 0; t <= m; t++) P.push([lerp(q[j], q[j + 2], t / m), lerp(q[j + 1], q[j + 3], t / m)]); }
+      const cut = P.findIndex(([x, z]) => API.vrDist(x, z) > POTOK.far); if (cut === 0) P.splice(0, P.findIndex(([x, z]) => API.vrDist(x, z) <= POTOK.far)); else if (cut > 0) P = P.slice(0, cut);
+      if (P.length < 3) continue;
+      for (let r = 0; r < 3; r++) P = P.map((p, i) => i && i < P.length - 1 ? [0, 1].map((c) => (P[i - 1][c] + 2 * p[c] + P[i + 1][c]) / 4) : p);   // (the map's corners rounded)
+      let d = 0, prev = -1, pw = null;
+      P.forEach(([x0, z0], i) => {
+        const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (i) d += Math.hypot(x0 - P[i - 1][0], z0 - P[i - 1][1]);
+        const off = Math.min(1, d / 6, (P.length - 1 - i) / 6) * (0.75 * Math.sin(d / 4.6 + w) + 0.4 * Math.sin(d / 2.1 + 2 * w)), x = x0 + nx * off, z = z0 + nz * off, bw = POTOK.bed * (0.82 + 0.24 * Math.sin(d / 4.7 + 2 * w) + 0.14 * Math.sin(d / 1.9)), v0 = pos.length / 3;
+        for (const e of [-1, -0.45, 0, 0.45, 1]) { const X = x + nx * e * bw, Z = z + nz * e * bw; pos.push(X, top(X, Z) + (e === 1 || e === -1 ? 0.02 : 0.05), Z); nor.push(0, 1, 0); uv.push(e * bw / 2.6, d / 2.6); ed.push(e); }
+        if (prev >= 0) for (let c = 0; c < 4; c++) ix.push(prev + c, prev + c + 1, v0 + c, prev + c + 1, v0 + c + 1, v0 + c);
+        prev = v0;
+        const hw = POTOK.hw * (1 + 0.3 * Math.sin(d / 2.7 + w)), hl = hw * (0.75 + 0.5 * R()), hr = hw * (0.75 + 0.5 * R()), y = Math.max(top(x, z), top(x + nx * hw * 0.7, z + nz * hw * 0.7), top(x - nx * hw * 0.7, z - nz * hw * 0.7)) + 0.1, n = { x, y, z, nx, nz, hl, hr, d };
+        if (pw) {
+          const s = 2 * Math.round(10 * Math.min(1, sstep(0.1, 0.5, (pw.y - y) / Math.max(0.5, d - pw.d)) + 0.6 * sstep(-0.25, 1, Math.sin(d / 1.7 + 0.8 * Math.sin(d / 5.3))))), p = (c, u) => { const k = u * (u < 0 ? c.hl : c.hr); return [c.x + c.nx * k, c.y, c.z + c.nz * k]; },   // (a riffle, a pool, a riffle)
+            e0 = pw.d / 2, e1 = d / 2;
+          W.quadUp(p(pw, -1), p(pw, 0), p(n, 0), p(n, -1), [cS, cD, cD, cS], [[s, e0], [s + 0.5, e0], [s + 0.5, e1], [s, e1]]);
+          W.quadUp(p(pw, 0), p(pw, 1), p(n, 1), p(n, 0), [cD, cS, cS, cD], [[s + 0.5, e0], [s + 0.98, e0], [s + 0.98, e1], [s + 0.5, e1]]);
+        }
+        pw = n;
+        const inn = API.vrNear(x, z).dd < 0.8;   // (inside the rail, where a car can get, only flat ones)
+        for (const sd of [-1, 1]) if (R() < 0.62) { const e = hw * 0.8 + R() * (bw - hw * 0.8), X = x + nx * e * sd, Z = z + nz * e * sd, k = inn ? 0.1 + 0.08 * R() : 0.22 + 0.5 * R() * R(); B.add(X, top(X, Z) - 0.1 * k, Z, R() * 6.283, k, k * (0.7 + 0.5 * R()), [1, 1, 1]); }
+        if (o.exclPush) o.exclPush(x, z, Math.max(1.2, bw));   // (no clumps of grass in the water)
+      });
+      len += d;
+      // the culvert's mouth at the road's end of this reach: a low concrete head along the road's edge with a dark opening under it, towards the stream
+      const near = API.vrDist(P[0][0], P[0][1]) < API.vrDist(P[P.length - 1][0], P[P.length - 1][1]) ? 0 : P.length - 1, m = P[near], nb = P[near ? near - 3 : 3], qn = API.vrNear(m[0], m[1]), tx = T.tx[qn.i], tz = T.tz[qn.i], sx = T.nx[qn.i] * Math.sign(qn.lat), sz = T.nz[qn.i] * Math.sign(qn.lat);
+      const g = o.scen.get(m[0], m[1]), cx = m[0] - sx * 0.5, cz = m[1] - sz * 0.5, y = top(m[0], m[1]), c0 = [0.42, 0.415, 0.4], h = Math.atan2(tz, tx); void nb;
+      API.box(g, cx, y - 0.5, cz, 3.4, 0.62, 0.4, h, c0, [0.47, 0.465, 0.45], true);
+      const fx = cx + sx * 0.215, fz = cz + sz * 0.215, v = (u, up) => [fx + tx * u, y + up, fz + tz * u]; g.quadO(v(-0.7, -0.4), v(0.7, -0.4), v(0.7, 0.04), v(-0.7, 0.04), [0.02, 0.022, 0.022], [cx, y, cz]);
+    }
+    if (!ix.length) return 0;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('gdE', new THREE.Float32BufferAttribute(ed, 1)); g.setIndex(ix);
+    { const A = pos, up = [ix[0], ix[1], ix[2]].map((k) => [A[3 * k], A[3 * k + 2]]), s = (up[1][0] - up[0][0]) * (up[2][1] - up[0][1]) - (up[1][1] - up[0][1]) * (up[2][0] - up[0][0]); if (s > 0) for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } g.setIndex(ix); }   // (facing up)
+    const bm = new THREE.MeshLambertMaterial({ map: pic.t, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); o.out.ownTex.push(pic.t);
+    bm.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float gdE; varying float vGdE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdE = gdE;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGdE;').replace('#include <map_fragment>',
+        'vec4 pB = texture2D( map, vUv ); float pE = abs( vGdE );\n' +
+        'diffuseColor.rgb = pB.r * vec3( 1.02, 1.0, 0.96 ) * mix( 0.62, 1.25, smoothstep( 0.3, 0.6, pE + 0.2 * ( pB.b - 0.5 ) ) ); diffuseColor.a = step( smoothstep( 0.55, 1.02, pE ), pB.g );');
+    };
+    bm.customProgramCacheKey = () => 'gudauriPotok';
+    const bed = new THREE.Mesh(g, bm); bed.name = 'gudauriStruga'; bed.receiveShadow = true; bed.matrixAutoUpdate = false; g.computeBoundingSphere(); o.root.add(bed);
+    const U = o.out.dyn.brook = { uT: { value: 0 } }, wm = API.brookMat(U), ob = wm.onBeforeCompile;
+    wm.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('cameraPosition - vBw', '- viewMatrix[ 3 ].xyz * mat3( viewMatrix ) - vBw'); };   // (the Lambert shader never gets the camera's place)
+    wm.customProgramCacheKey = () => 'water|gudauri';   // (js/sfx-okolje.js knows the water by it)
+    wm.polygonOffset = true; wm.polygonOffsetFactor = -2; wm.polygonOffsetUnits = -8;
+    const wa = new THREE.Mesh(W.geometry(), wm); wa.name = 'gudauriPotok'; wa.receiveShadow = true; wa.matrixAutoUpdate = false; o.root.add(wa);
+    B.addTo(o.root, true);
+    return Math.round(len);
+  }
+
   const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
   let LOD, T, SOP = null; API.sync.push(() => { ({ LOD, T } = API); });
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
-    st.kamni = stones(o); SOP = tufts(o, G); st.sopi = SOP.sum;
+    st.kamni = stones(o); st.potok = potok(o); SOP = tufts(o, G); st.sopi = SOP.sum;
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
