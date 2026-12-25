@@ -107,7 +107,7 @@
       x.putImageData(im, 0, 0); });
     const wallT = tex(512, (x, S, Sy) => {   // 8 x 4 m: rubble masonry of basalt, stones of 0.2-0.5 m in rough courses, the joints dark or with what is left of the mortar
       const nx = 21, ny = 14, r = rng(5231), cx = S / nx, cy = Sy / ny, px = [], py = [], q = [], h = [], hue = [], F = noise(S, 128, 5232), M = noise(S, 26, 5233), W = noise(S, 60, 5234), n = S * Sy, H = new Float32Array(n), C = new Float32Array(n * 3);
-      for (let j = 0; j < ny; j++) { const o = r(); for (let i = 0; i < nx; i++) { px.push((i + o + (r() - 0.5) * 0.62) * cx); py.push((j + 0.5 + (r() - 0.5) * 0.5) * cy); q.push(0.62 + r() * 0.78); h.push(r()); const t = r(); hue.push(t < 0.07 ? [1.2, 0.95, 0.8] : t < 0.4 ? [1.04, 1, 0.93] : [0.98, 1, 1.02]); } }
+      for (let j = 0; j < ny; j++) { const o = r(); for (let i = 0; i < nx; i++) { px.push((i + o + (r() - 0.5) * 0.62) * cx); py.push((j + 0.5 + (r() - 0.5) * 0.5) * cy); q.push(0.62 + r() * 0.78); h.push(r()); const t = r(); hue.push(t < 0.07 ? [1.1, 0.97, 0.87] : t < 0.4 ? [1.04, 1, 0.93] : [0.98, 1, 1.02]); } }
       for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k0 = y * S + xx, X = xx + (W[k0] - 0.5) * 9, Y = y + (W[((y + 97) % S) * S + xx] - 0.5) * 7, ci = Math.floor(X / cx), cj = Math.floor(Y / cy); let f1 = 9, f2 = 9, kk = 0;
         for (let b = -1; b <= 1; b++) for (let a = -2; a <= 1; a++) { const ia = ci + a, jb = cj + b, k = ((jb + ny) % ny) * nx + (ia + nx * 2) % nx;
           const dx = (X - px[k] - Math.floor(ia / nx) * S) / cx, dy = (Y - py[k] - Math.floor(jb / ny) * Sy) / cy, e = Math.max(Math.abs(dx) + Math.abs(dy) * 0.3, Math.abs(dy) + Math.abs(dx) * 0.3);
@@ -177,7 +177,7 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
     vec3 q = mix( texture2D( saRockT, u1 / 8.0 + vec2( o, 0.0 ) ).rgb, texture2D( saRockT, u2 / 8.0 + vec2( o, 0.0 ) ).rgb, ax );
     float big = mix( texture2D( saRockT, u1 / 29.0 + vec2( 0.0, o ) ).r, texture2D( saRockT, u2 / 29.0 + vec2( 0.0, o ) ).r, ax );
     vec3 c = mix( vec3( 0.34, 0.318, 0.29 ), vec3( 0.47, 0.43, 0.375 ), h ) * ( 0.78 + 0.44 * q.b );
-    c = mix( c, vec3( 0.47, 0.35, 0.28 ), step( 0.74, saH1( id + 41.0 ) ) * smoothstep( 0.74, 0.82, f ) * 0.7 );   // (scoria on top of some flows)
+    c = mix( c, vec3( 0.445, 0.37, 0.31 ), step( 0.74, saH1( id + 41.0 ) ) * smoothstep( 0.74, 0.82, f ) * 0.7 );   // (scoria on top of some flows)
     c *= q.r * 2.0 * mix( 1.0, big * 2.0, 0.6 ) * mix( 1.0, 0.55 + 0.45 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ), 1.0 - up );   // (darker at its foot)
     float pl = smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 );   // (plants in the joints and on the ledges)
     g = mix( g, mix( c, g * 0.9, pl ), rk );
@@ -262,8 +262,9 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
   function saBoulder(g, x, z, r, h, R) {
     const n = r > 0.6 ? 7 : r > 0.3 ? 6 : 5, a0 = R() * TAU, y0 = caGround(x, z), t = 0.8 + R() * 0.34, ex = 0.78 + R() * 0.44, ca = Math.cos(a0), sa = Math.sin(a0), ft = [], sh = [], tx = (R() - 0.5) * 0.35 * r, tz = (R() - 0.5) * 0.35 * r, inn = [x, y0, z];
     for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.75) / n * TAU, q = 0.8 + R() * 0.36, u = Math.cos(a) * q * ex, v = Math.sin(a) * q / ex, X = (u * ca - v * sa) * r, Z = (u * sa + v * ca) * r, w = 0.66 + R() * 0.26;
-      ft.push([x + X, caGround(x + X, z + Z) - 0.5, z + Z]); sh.push([x + X * w + tx, y0 + h * (0.55 + R() * 0.32), z + Z * w + tz]); }
-    const top = [x + tx * 1.5, y0 + h, z + tz * 1.5], c1 = [t, t, t], c0 = [t * 0.26, t * 0.26, t * 0.26], c2 = [t * 1.12, t * 1.12, t * 1.1];
+      const gy = caGround(x + X, z + Z), dy = clamp(gy - y0, -r, r) * 0.7;   // (it lies with the slope)
+      ft.push([x + X * (gy < y0 ? 0.92 : 1), gy - 0.5, z + Z * (gy < y0 ? 0.92 : 1)]); sh.push([x + X * w + tx, y0 + dy + h * (0.55 + R() * 0.32), z + Z * w + tz]); }
+    const top = [x + tx * 1.5, y0 + h, z + tz * 1.5], c1 = [t, t, t], c0 = [t * 0.42, t * 0.42, t * 0.42], c2 = [t * 1.12, t * 1.12, t * 1.1];
     const nr = (p, f, up) => { let a = (p[0] - x) / r * 0.8 + f[0], b = up + f[1], c = (p[2] - z) / r * 0.8 + f[2]; const l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
     const fn = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let X = uy * vz - uz * vy, Y = uz * vx - ux * vz, Z = ux * vy - uy * vx; const l = Math.hypot(X, Y, Z) || 1, s = X * (a[0] - x) + Z * (a[2] - z) + Y * (a[1] - y0 + 0.3) < 0 ? -1 / l : 1 / l; return [X * s, Y * s, Z * s]; };
     g.dUV = SA_ROCK;
@@ -792,7 +793,7 @@ vec3 saFarLook( vec3 c ) {
       const cols = [[0.92, 0.9, 0.84], [0.9, 0.82, 0.58], [0.88, 0.7, 0.66], [0.66, 0.78, 0.86], [0.86, 0.66, 0.42], [0.62, 0.61, 0.58], [0.95, 0.94, 0.9]], roofC = [0.56, 0.55, 0.52];
       for (const [x, z, L0, W0, ang] of def.bld || []) {
         const ti = Math.floor((x - G.x0) / Lt), tj = Math.floor((z - G.z0) / Lt); if (ti < 0 || tj < 0 || ti >= G.ntx || tj >= G.ntz || !caTileOn(ti, tj)) continue;
-        const L = Math.max(4, L0 * 1.6), W = Math.max(3.5, W0 * 1.6), c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9;   // (the map's outlines are of the roofs' cores: a little bigger)
+        const L = Math.max(4, L0), W = Math.max(3.5, W0), c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9;   // (the map's own outlines, not enlarged: about 10 x 6 m)
         for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2], [0, 0]]) lo = Math.min(lo, caGround(x + c * u - s * v, z + s * u + c * v));
         const col = vary(cols[Math.floor(RB() * cols.length)], RB, 0.05), H = RB() < 0.3 ? 5.8 : 3.1;
         box(gh, x, lo - 1.2, z, L, H + 1.2, W, -ang, col, col);
