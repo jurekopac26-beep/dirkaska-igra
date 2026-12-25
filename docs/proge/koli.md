@@ -207,3 +207,27 @@ Parkirani avti ob trgovini in vozila, šotori in table dneva dirke se umaknejo s
 **Testi**: `test:related` 117 od 118, brskalniški krog za Koli 12 od 13. Padeta samo primerjavi z golden: `golden` (7 scenarijev Kolija; vrednosti so enake že s samo širino 9 m iz #2318, hiše vožnje ne spremenijo) in `world` (novi predmeti; pade tudi na izhodišču). Osveži ju `golden.yml`.
 
 **Ostane**: redkejši gozd, oblika rdečega bora, viden temelj centra narave na pobočju, majhen svetel zobec pri ~3600 m (bil je že prej) in tri stavbe OSM (399346589 ruševina, 253566741 in 1555423929 bi bilo treba zamakniti za 9 m ali več).
+
+## Drugi krog: svetilke, bori, pešpot, cerkev (25. 12. 2026, naloga K389)
+
+Vir za lege in lastnosti: OSM © OpenStreetMap contributors, ODbL (stanje 25. 12. 2026). Fotografij in strani koli.fi ter Wikimedia iz seje ni bilo mogoče odpreti; bor je po izvlečkih iskalnika (Gymnosperm Database, Wikipedia, NC State).
+
+| kaj | v resnici (vir) | prej v igri | zdaj |
+|---|---|---|---|
+| razsvetljava | `lit=yes` 494–2303 in 3355–3980 m, `lit=no` 2384–3355 m (way 65744150, 1166099226, 125668507, 185268712, 1535788100, 28060023, 441911361) | brez svetilk ~690–1520 in ~1590–2220 m, redke zgoraj | 46 novih svetilk; ocena: razmik 40 m, stran, višina |
+| rdeči bor | zgornje deblo oranžno-rdeče, spodaj sivo-rjavo, krošnja mladega jajčasta | dežnikasta krošnja, rjavo deblo | ožja in globlja krošnja, tanjše deblo s prelivom (samo na Koliju, `pines`) |
+| pešpot in kolesarska pot | `highway=cycleway`, širina 2 m (way 335423500, 628041079, 185010018, 185010016, 185009325) | ni je bilo | 1,6 km steptanega snega; kjer jo pokrije širša cesta igre ali strmina, je ni; stanje pozimi je ocena |
+| tekaška proga | prečka cesto pri ~1325 m (way 335423501, `piste:type=nordic`) | ni je bilo | smučina na obeh straneh ceste |
+| cerkev, 592 m L | dve krili (way 185010160); obloga starejšega dela odstranjena do brun, okna zakrita (Yle, 74-20225570) | splošna hiša s polkni | tloris OSM, brunaste stene, zaprta okna; ocena: višina, barve, katero krilo je starejše |
+| manjši predmeti | spominski kamen (node 13139804198), kažipot (node 5928944669), ograja igrišča (way 1193782412), betonske stopnice brez držaja (way 965431980) | ni jih bilo | dodani, brez besedila; velikost je ocena |
+
+Samo narisano. Drevesa in breze se poti in svetilkam umaknejo, nizko grmovje graditelja se ne (posamezni grmi stojijo na robu poti).
+
+| meritev (`perf`, telefon) | prej | zdaj |
+|---|---|---|
+| največ klicev risanja | 262 | 262 |
+| največ oglišč | 736 tisoč | 737 tisoč |
+
+**Testi**: povezani s spremembo: 5 od 5 lokalnih, 9 od 10 brskalniških. Pade `world` (primerjava z golden), ki na izhodišču `174378964` pade enako; `golden` je na Koliju rdeč že na izhodišču, prstni odtisi vseh 7 voženj so prej in zdaj enaki.
+
+**Ostane**: videz cerkve po prenovi, prehod za pešce na stranski cesti (node 1955854118), center narave pri 3910 m (čaka odločitev), redkejši gozd.

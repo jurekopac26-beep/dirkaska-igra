@@ -53,6 +53,12 @@ try {
   T.check(`the ${hs.length} houses stand at least 1.5 m behind the barrier (${hs.join(', ')} m)`, hs.length === 8 && hs.every(d => d >= 1.5));
   const cars = await page.evaluate(() => World.ext.koli.cars);
   T.check(`none of the ${cars.length} parked cars stands in a house`, cars.length > 5 && !cars.some(c => c[2]), JSON.stringify(cars.filter(c => c[2])));
+  // the second round: the pines made over, the lamps on the lit stretches (one of them at the most 60 m from the next), the foot ways, the church
+  const k2 = await page.evaluate(() => { const T = World.api.T, P = World.ext.koli.plan, L = P.lamps; return { pines: P.pines, lit: L.map(l => l[2] * T.ds - T.startS), dd: L.map(l => +World.api.vrNear(l[0], l[1]).dd.toFixed(2)) }; });
+  T.check(`the pines have the Scots pine's shape (${k2.pines})`, k2.pines > 20);
+  const gaps = k2.lit.slice(1).map((v, i) => v - k2.lit[i]).filter(d => d < 900);
+  T.check(`${k2.lit.length} lamp places, all on the lit stretches, at most ${Math.round(Math.max(...gaps))} m apart`, k2.lit.length > 40 && k2.lit.every(m => (m > 490 && m < 2307) || (m > 3351 && m < 3984)) && Math.max(...gaps) < 60);
+  T.check(`every lamp stands behind the barrier (the nearest ${Math.min(...k2.dd)} m)`, k2.dd.every(d => d > 0.4));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
