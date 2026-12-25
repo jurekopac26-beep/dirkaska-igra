@@ -139,22 +139,14 @@ const Garage3D = (function () {
     try { c.toBlob(b => { if (!b) { bad = true; return; } const r = new FileReader(); r.onload = () => { u = r.result; }; r.onerror = () => { bad = true; }; r.readAsDataURL(b); }, 'image/png'); } catch (_) { bad = true; }
     while (!u && !bad && !WK.sync) yield 2; return u || c.toDataURL('image/png');
   }
-  // a canvas's new picture sent to its texture a strip a step (the same size as before; else, or at once: whole, with the next frame)
-  function* texG(t, c, x) {
+  // a canvas's new picture (px: its pixels, when they are at hand: the canvas is not read) sent to its texture a strip a step (the same size as before; else, or at once: whole, with the next frame)
+  function* texG(t, c, x, px) {
     const p = renderer.properties.get(t), W = c.width, H = c.height, gl = renderer.getContext(), S = 144;
     if (WK.sync || !p.__webglTexture || p.__version !== t.version || t._wh !== W + 'x' + H) { t._wh = W + 'x' + H; t.needsUpdate = true; yield 1; return; }
-    for (let y = 0; y < H; y += S) { const n = Math.min(S, H - y), d = x.getImageData(0, y, W, n).data;
+    for (let y = 0; y < H; y += S) { const n = Math.min(S, H - y), d = px ? new Uint8Array(px, y * W * 4, n * W * 4) : new Uint8Array(x.getImageData(0, y, W, n).data.buffer);
       renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, t.flipY); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t.flipY ? H - y - n : y, W, n, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); yield; }
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t.flipY ? H - y - n : y, W, n, gl.RGBA, gl.UNSIGNED_BYTE, d); yield; }
     if (t.generateMipmaps) { renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.generateMipmap(gl.TEXTURE_2D); } yield;
-  }
-  // a loaded picture (img) unpacked off the page's thread, kept (the last 4); not possible: the img itself, unpacked when drawn
-  const BMP = new Map();
-  function* bmpG(im) {
-    if (WK.sync || !im.src || im.naturalWidth === undefined || !window.createImageBitmap || !window.fetch) return im;
-    let e = BMP.get(im); if (!e) { BMP.set(im, e = { b: null }); fetch(im.src).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { e.b = b.width === im.naturalWidth && b.height === im.naturalHeight ? b : im; }).catch(() => { e.b = im; }); }
-    while (!e.b && !WK.sync) yield 2; while (BMP.size > 4) BMP.delete(BMP.keys().next().value);   // (not closed: another job may be drawing it)
-    return e.b || im;
   }
   // (in a show: the car built in steps while the show stands still a moment)
   function* built(spec) { const j = work(makeCarG(spec), 0); while (!j.done) yield; return j.v || makeCar(spec); }
@@ -9921,7 +9913,7 @@ const Garage3D = (function () {
         const vx = cam.view.offsetX, vy = cam.view.offsetY; cam.zoom *= k; cam.setViewOffset(w, h, k * (cx * w / 2 + vx), k * (-cy * h / 2 + vy), w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); yield* draw(); } }
     if (o.top) { yield* seen(1); c.box = box[1] < 0 ? [W2, 0, H2, 0] : [box[0], box[1], H2 - 1 - box[3], H2 - 1 - box[2]]; }   // (the hologram's plan: the car's place in it)
     c.width = W2; c.height = H2; yield* putG(c.getContext('2d'), px, W2, H2);
-    if (o.pts) { const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];
+    if (o.pts) { c.px = px; const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];
       c.wheels = cv.wheels.map(k => { cv.v.grp.localToWorld(p.set(k.x, o.top || o.under ? k.y : 0, k.z)); const far = p.z, c0 = p.clone(); q.copy(p); q.x += k.r; p.project(cam); q.project(cam); const a = P(p), b = P(q);
         // (ring: a circle of the wheel's radius on the floor round its foot, as the picture sees it)
         const ring = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; ring.push(P(q.set(c0.x + Math.cos(t) * k.r, c0.y, c0.z + Math.sin(t) * k.r).project(cam))); }
@@ -10148,7 +10140,7 @@ const Garage3D = (function () {
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     ahead, get aheadState() { return { ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
-    partThumb, partThumbG, thumbG, work, texG, bmpG, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
+    partThumb, partThumbG, thumbG, work, texG, get atOnce() { return WK.sync; }, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
     // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)
