@@ -43,11 +43,15 @@ try {
     window.__lv = R.mb.lv;
     return { bi, i0 };
   });
-  const shot = (on) => page.evaluate(([on, bi]) => {
+  // (the frames compared are of the same moment: the camera settles once, then a frame with the band, one without it and one with it again, no time
+  // passing between them (dt 0), in one go on the page. Whatever comes and goes by itself, the last puffs and sparks of the race dying out (no
+  // draw call once none is alive), a flock of birds flying in, is then the same in all three: the band alone differs. The third equal to the
+  // first says so)
+  const shots = () => page.evaluate((bi) => { const shot = (on, settle) => {
     const g = window.__game, R = g.race, Tk = R.track, M = Tk.marbles(), N = Tk.N, P = R.player, gl = document.getElementById('gl').getContext('webgl2') || document.getElementById('gl').getContext('webgl');
     R.mb.lv = on ? window.__lv : 0;
-    Render.resetCam(); for (let i = 0; i < 30; i++) Render.frame(1 / 60, 1, P, 'chase', {});
-    const c0 = window.__gl.calls; Render.frame(1 / 60, 1, P, 'chase', {}); const calls = window.__gl.calls - c0;
+    if (settle) { Render.resetCam(); for (let i = 0; i < 30; i++) Render.frame(1 / 60, 1, P, 'chase', {}); }
+    const c0 = window.__gl.calls; Render.frame(0, 1, P, 'chase', {}); const calls = window.__gl.calls - c0;
     // the band's middle a few rows into the corner on the screen: the mean luminance of a 12 x 6 block of the drawing buffer round each
     const C = Render.camera, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(12 * 6 * 4); let lum = 0, n = 0;
     for (let o = -6; o <= 6; o += 3) { const i = (bi + o + N) % N; if (M.k[i] < 0.5) continue; const y = (Tk.hasElev && Tk.hy ? Tk.hy[i] : 0) + 0.03;
@@ -56,9 +60,9 @@ try {
       gl.readPixels(Math.round((v.x + 1) / 2 * W) - 6, Math.round((v.y + 1) / 2 * H) - 3, 12, 6, gl.RGBA, gl.UNSIGNED_BYTE, px);
       let t = 0; for (let k = 0; k < px.length; k += 4) t += 0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]; lum += t / 72; n++; }
     return { calls, n, lum: n ? lum / n : -1, vis: Render.scene.getObjectByName('marbles').visible };
-  }, [on, spot.bi]);
-  const on = await shot(true), off = await shot(false); await shot(true);
-  T.check('from the camera behind the car: the band in sight before the corner, one draw call more than without it', on.vis && !off.vis && on.n >= 2 && on.calls === off.calls + 1, JSON.stringify({ spot, calls: [on.calls, off.calls], pts: on.n }));
+  }; return [shot(true, true), shot(false), shot(true)]; }, spot.bi);
+  const [on, off, on2] = await shots();
+  T.check('from the camera behind the car: the band in sight before the corner, one draw call more than without it', on.vis && !off.vis && on.n >= 2 && on.calls === off.calls + 1 && on2.calls === on.calls, JSON.stringify({ spot, calls: [on.calls, off.calls, on2.calls], pts: on.n }));
   T.check('... and the road there darker with the band than without it', on.lum > 0 && on.lum < off.lum - 4, `luminance ${on.lum.toFixed(1)} with the band, ${off.lum.toFixed(1)} without`);
 
   // the rubbered-in line (84): after two laps its layer drawn on the racing line (one mesh over the lap, a row every 4 m), faint and
@@ -67,12 +71,12 @@ try {
     return { rb: +R.mb.rb.toFixed(3), lv: +R.mb.lv.toFixed(3), mesh: m ? { vis: m.visible, op: +m.material.opacity.toFixed(3), rows: m.geometry.attributes.position.count / 5, N: R.track.N } : null }; });
   T.check('the rubbered-in line after two laps: drawn over the whole lap (a row every 4-8 m), fainter than the marbles laid (rb < lv), opacity as dark as rb', !!rub.mesh && rub.mesh.vis && rub.rb > 0.2 && rub.rb < rub.lv &&
     Math.abs(rub.mesh.op - (0.22 + 0.5 * Math.round(rub.rb * 100) / 100)) < 0.006 && rub.mesh.rows > rub.mesh.N / 4 && rub.mesh.rows <= Math.ceil(rub.mesh.N / 2) + 1, JSON.stringify(rub));
-  const shotR = (on) => page.evaluate(([on, bi]) => {
+  const shotsR = () => page.evaluate((bi) => { const shot = (on, settle) => {   // (as shots: the same moment with it, without it, with it again)
     const g = window.__game, R = g.race, Tk = R.track, N = Tk.N, P = R.player, gl = document.getElementById('gl').getContext('webgl2') || document.getElementById('gl').getContext('webgl');
     if (window.__rb == null) window.__rb = R.mb.rb;
     R.mb.rb = on ? window.__rb : 0;
-    Render.resetCam(); for (let i = 0; i < 30; i++) Render.frame(1 / 60, 1, P, 'chase', {});
-    const c0 = window.__gl.calls; Render.frame(1 / 60, 1, P, 'chase', {}); const calls = window.__gl.calls - c0;
+    if (settle) { Render.resetCam(); for (let i = 0; i < 30; i++) Render.frame(1 / 60, 1, P, 'chase', {}); }
+    const c0 = window.__gl.calls; Render.frame(0, 1, P, 'chase', {}); const calls = window.__gl.calls - c0;
     const C = Render.camera, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(8 * 4 * 4); let lum = 0, n = 0;
     for (let o = -14; o <= 14; o += 4) { const i = (bi + o + N) % N, y = (Tk.hasElev && Tk.hy ? Tk.hy[i] : 0) + 0.03;
       const v = new THREE.Vector3(Tk.px[i] + Tk.nx[i] * Tk.rl[i], y, Tk.pz[i] + Tk.nz[i] * Tk.rl[i]).project(C);
@@ -80,10 +84,10 @@ try {
       gl.readPixels(Math.round((v.x + 1) / 2 * W) - 4, Math.round((v.y + 1) / 2 * H) - 2, 8, 4, gl.RGBA, gl.UNSIGNED_BYTE, px);
       let t = 0; for (let k = 0; k < px.length; k += 4) t += 0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]; lum += t / 32; n++; }
     return { calls, n, lum: n ? lum / n : -1, vis: Render.scene.getObjectByName('rubberline').visible };
-  }, [on, spot.bi]);
-  const rOn = await shotR(true), rOff = await shotR(false); await shotR(true);
-  T.check('the rubbered-in line from the camera behind the car: one draw call more than without it, the racing line darker with it', rOn.vis && !rOff.vis && rOn.n >= 2 && rOn.calls === rOff.calls + 1 && rOn.lum < rOff.lum - 2,
-    `calls ${rOn.calls} / ${rOff.calls}, luminance ${rOn.lum.toFixed(1)} with it, ${rOff.lum.toFixed(1)} without (${rOn.n} points)`);
+  }; return [shot(true, true), shot(false), shot(true)]; }, spot.bi);
+  const [rOn, rOff, rOn2] = await shotsR();
+  T.check('the rubbered-in line from the camera behind the car: one draw call more than without it, the racing line darker with it', rOn.vis && !rOff.vis && rOn.n >= 2 && rOn.calls === rOff.calls + 1 && rOn2.calls === rOn.calls && rOn.lum < rOff.lum - 2,
+    `calls ${rOn.calls} / ${rOff.calls} / ${rOn2.calls}, luminance ${rOn.lum.toFixed(1)} with it, ${rOff.lum.toFixed(1)} without (${rOn.n} points)`);
 
   // the rain: the water on the road at once, a minute and a half of it washes the band away
   await page.evaluate(() => { const g = window.__game; g.race.setRain(1); Render.scene.visible = false; g.sim(90, true); Render.scene.visible = true; for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, g.race.player, 'chase', {}); });
