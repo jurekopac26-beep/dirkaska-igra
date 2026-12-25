@@ -179,3 +179,19 @@ Nad rebrasto steno (zgornji krak 3696–3800 m, videti s spodnjega 3600–3690 m
 **Dokaz, da je drugo enako**: zgoščenke osi, širin, višin, robov trka in tal so pred in po enake. Ploskev se začne 0,8 m za robom trka zgornje ceste in ostane najmanj 1,6 m za robom spodnje.
 
 **Testi**: test Koli 14/14, razdelitev 24/24, `stamp --check` čist; `perf` za Koli uspe (največ 720 tisoč oglišč in 260 klicev; meja 799 in 304). Kratki brskalniški krog 8 od 11; padejo ista preverjanja kot na izhodišču `93a3ca5e`: `world` (golden za Koli), `smoke` (»next race dry«), `perf` (`gneca-killar`, dim in prah 9,8 > 5,5).
+
+## Čim bliže resničnosti: hiše in skale (25. 12. 2026, naloga K284)
+
+**Popis razlik** (vir: OSM © OpenStreetMap contributors, ODbL, in opis kamnin: nationalparks.fi/koli, Wikipedia; fotografij ni bilo mogoče odpreti, zato so barve, višine nadstropij in oblika skladov ocena):
+
+| kaj | v resnici | prej v igri | zdaj |
+|---|---|---|---|
+| hiše ob cesti | tlorisi OSM | devet izpuščenih, praznine | 8 stavb s tlorisom, streho s snegom in okni |
+| skale | bled kvarcit v nagnjenih plasteh | gladke plošče | skladi z zamaknjenimi plastmi, sneg na policah |
+| brežina 3578–3608 m D | gladek sneg | beli zobci iz tal | gladka plast snega |
+| gozd | gostejši od igre (`SEC`) | redkejši | enako (proračun oglišč) |
+| rdeči bor | oranžen zgornji del debla, ozka krošnja | dežnikasta krošnja | enako (oblika je v skupnem `js/world-gore.js`) |
+
+**Stavbe** (way OSM: metri, stran, zamik od ceste, ker je cesta v igri širša): 399346593 (336 D, 4 m), 253566744 (336 L, 4 m), 185010013 (484 D, 3 m), 185010015 (524 L, 0,5 m), 185010014 (528 D, 4,5 m), 253763298 (3204 D, 6,5 m), 167079816 (hotel, tri etaže, sprednji rob severovzhodnega krila odrezan ob cesti), 167079817 (center narave, 3979 L, odrezan ob cesti). Stene so najmanj 1,5 m za pregrado (preverja `tests/browser/koli.test.mjs`). Niso narisane: 399346589 (ruševina), 253566741 in 1555423929 (potreben bi bil zamik nad 9 m).
+
+Samo narisano: cesta, širine, pregrade, tla in vožnja so enake. Drevesa in žbunje se stavbam umaknejo.

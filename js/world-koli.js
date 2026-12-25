@@ -431,33 +431,85 @@
     return n;
   }
 
-  // a slab of quartzite: a box tilted down its dip (rot: the strike's heading, dip: the tilt down the direction (-sin rot, cos rot)), its top face
-  // snow when it is flat enough, else the bare rock; the sides darker
-  function slab(g, c, L, W, H, rot, dip, col, top) {
-    const e1 = [Math.cos(rot), 0, Math.sin(rot)], d = [-Math.sin(rot), 0, Math.cos(rot)], cd = Math.cos(dip), sd = Math.sin(dip);
-    const e2 = [d[0] * cd, -sd, d[2] * cd], e3 = [d[0] * sd, cd, d[2] * sd];
-    const P = (a, b, h) => [c[0] + e1[0] * a * L / 2 + e2[0] * b * W / 2 + e3[0] * h * H / 2, c[1] + e2[1] * b * W / 2 + e3[1] * h * H / 2, c[2] + e1[2] * a * L / 2 + e2[2] * b * W / 2 + e3[2] * h * H / 2];
-    const side = [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8];
-    const v = [P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)];
-    g.quadO(v[4], v[5], v[6], v[7], top, c);
-    g.quadO(v[0], v[1], v[5], v[4], side, c); g.quadO(v[1], v[2], v[6], v[5], side, c);
-    g.quadO(v[2], v[3], v[7], v[6], col, c); g.quadO(v[3], v[0], v[4], v[7], side, c);
-    g.quadO(v[0], v[1], v[2], v[3], side, c);
+  // a ledge of quartzite: n beds one on another, each an uneven eight-sided outline of its own thickness, the upper ones stepped back up the slope,
+  // so the face to the downhill side shows the layers (Koli's tops: pale quartzite in inclined beds). It stands in the ground: its foot is under
+  // the lowest ground of its outline, its top rise metres over the highest, so no bed hangs in the air. Snow on every shelf, bare rock on the
+  // sides. rot: the strike's heading (downhill is (-sin rot, cos rot)), L along it, W across it. The shapes are an estimate
+  function ledge(g, x, z, L, W, rise, rot, n, R, A) {
+    const ux = Math.cos(rot), uz = Math.sin(rot), at = (u, v) => [x + ux * u - uz * v, z + uz * u + ux * v], M = 8, E = [];
+    for (let i = 0; i < M; i++) { const t = (i + 0.5 + (R() - 0.5) * 0.6) / M * A.TAU, c = Math.cos(t), s = Math.sin(t), k = Math.pow(c ** 4 + s ** 4, -0.25) * (0.84 + R() * 0.24); E.push([c * k * L / 2, s * k * W / 2]); }
+    const gs = E.map(e => A.vrGround(...at(e[0], e[1]))), y0 = Math.min(...gs) - 0.3, y1 = Math.max(...gs) + rise, tu = (R() - 0.5) * 0.14, tv = -(0.04 + R() * 0.1), cut = [0];
+    for (let k = 0; k < n; k++) cut.push(cut[k] + 0.4 + R() * 1.2);
+    let c0 = Math.floor(R() * QZ.length), back = 0;
+    for (let k = 0; k < n; k++) {
+      const lo = y0 + (y1 - y0) * cut[k] / cut[n], hi = y0 + (y1 - y0) * cut[k + 1] / cut[n], w = 1 - back, su = (R() - 0.5) * L * 0.08, lu = 1 - k * (0.05 + R() * 0.07), col = QZ[c0 % QZ.length];
+      const jt = E.map(() => 0.88 + R() * 0.16), ring = (y, f) => E.map((e, i) => { f *= jt[i]; const u = e[0] * lu * f + su, v = (e[1] * f - W / 2) * w + W / 2 - back * W, p = at(u, v); return [p[0], y + (k || y > lo ? tu * u + tv * v : 0), p[1]]; });
+      const a = ring(lo, 0.95), b = ring(hi, 1), mid = at(su, -back * W / 2), inn = [mid[0], (lo + hi) / 2, mid[1]];
+      for (let i = 0; i < M; i++) { const j = (i + 1) % M, q = 0.8 + R() * 0.22; g.quadO(a[i], a[j], b[j], b[i], [col[0] * q, col[1] * q, col[2] * q], inn); }
+      for (let i = 1; i < M - 1; i += 2) g.quadUp(b[0], b[i], b[i + 1], b[i + 2], [SNOWC, SNOWC, SNOWC, SNOWC]);
+      c0 += 1 + Math.floor(R() * 2); back += (R() < 0.4 ? 0.02 : 0.08 + R() * 0.2) * (1 - back);
+    }
+    return n;
   }
 
-  // a cluster of 2-4 slabs stepping down the dip from (x, z), half buried; the dip follows the slope with some noise
+  // an outcrop at (x, z): a ledge across the slope, now and then a lower one beside it
   function outcrop(g, x, z, size, R, A) {
     const gH = A.vrGround, gx = gH(x + 2, z) - gH(x - 2, z), gz = gH(x, z + 2) - gH(x, z - 2), sl = Math.hypot(gx, gz) / 4;
-    const down = sl > 0.02 ? Math.atan2(-gz, -gx) : R() * A.TAU, rot = down - Math.PI / 2 + (R() - 0.5) * 0.5;
-    const dip = Math.min(0.75, Math.atan(sl) * 0.6 + 0.08 + R() * 0.3), n = 2 + Math.floor(R() * 3), dx = Math.cos(down), dz = Math.sin(down);
-    let k = 0;
-    for (; k < n; k++) {
-      const L = size * (0.8 + R() * 0.6), W = size * (0.5 + R() * 0.4), H = 0.45 + size * (0.18 + R() * 0.1), o = k * W * 0.75;
-      const px = x + dx * o + (R() - 0.5) * size * 0.4, pz = z + dz * o + (R() - 0.5) * size * 0.4, col = QZ[Math.floor(R() * QZ.length)];
-      const top = dip < 0.6 && R() < 0.75 ? SNOWC : [col[0] * 1.04, col[1] * 1.04, col[2] * 1.04];
-      slab(g, [px, gH(px, pz) + H * 0.2, pz], L, W, H, rot + (R() - 0.5) * 0.2, dip * (0.85 + R() * 0.3), col, top);
-    }
+    const down = sl > 0.02 ? Math.atan2(-gz, -gx) : R() * A.TAU, rot = down - Math.PI / 2 + (R() - 0.5) * 0.4, W = size * (0.6 + R() * 0.25);
+    let k = ledge(g, x, z, size * (1 + R() * 0.4), W, size * (0.14 + R() * 0.12), rot, size > 1.6 ? 3 : 2, R, A);
+    if (size > 1.6 && R() < 0.5) { const o = (R() < 0.5 ? -1 : 1) * size * 0.6; k += ledge(g, x + Math.cos(rot) * o, z + Math.sin(rot) * o, size * 0.7, W * 0.7, size * 0.08, rot + (R() - 0.5) * 0.3, 2, R, A); }
     return k;
+  }
+
+  /* ---- the buildings by the road the builder leaves out, because their outlines on the map reach over the game's wider road: the village's
+     and Ylä-Koli's. Outlines, storeys and the flat roof: OpenStreetMap (ways in docs/proge/koli.md). Each whole house is moved off the road by the
+     least that clears the barrier (d: metres x, z), the two big ones past the finish stay in place with the corner by the road cut back.
+     The colours, the windows and the gables are an estimate. Looks only, all behind the barrier ---- */
+  const OCHRE = [0.8, 0.62, 0.3], RED = [0.55, 0.17, 0.12], PLASTER = [0.8, 0.78, 0.73], TIMBER = [0.5, 0.4, 0.31], ROOF = [0.84, 0.88, 0.95];   // (ROOF: the snow of a flat roof a shade bluer than the ground's, or the roof is lost in it)
+  const HOUSES = [
+    { d: [-2.8, -2.8], h: 3.6, col: OCHRE, p: [[-275.8, 187.2], [-282.6, 192.3], [-287.6, 185.7], [-292.3, 189.2], [-300.8, 177.9], [-289.3, 169.3]] },
+    { d: [3.2, 2.4], h: 3, col: RED, p: [[-268.2, 198.8], [-258.1, 212.5], [-263.2, 216.2], [-273.3, 202.6]] },
+    { d: [-2.9, -0.8], h: 4.2, col: PLASTER, p: [[-411.7, 299.4], [-427.9, 285.4], [-407.7, 261.9], [-405.4, 263.8], [-391.2, 276], [-395.1, 280.5], [-393.1, 282.3], [-403.9, 295], [-406.2, 293]] },
+    { d: [-0.4, -0.3], h: 3.4, col: TIMBER, p: [[-355.9, 306], [-349.3, 303.4], [-337, 298.5], [-332.6, 309.5], [-332, 311], [-328, 320.8], [-338.2, 324.8], [-340.9, 317.9], [-345.1, 319.6], [-346.9, 315.2], [-351.5, 317]] },
+    { d: [-2.2, 3.9], h: 3.4, col: RED, p: [[-377, 336.3], [-368, 349.7], [-376.9, 355.9], [-382.9, 347.3], [-386.5, 349.8], [-389.8, 345], [-384.3, 341.1]] },
+    { d: [-5.6, 3.2], h: 3, col: OCHRE, p: [[764.6, 2227.4], [773.3, 2224.1], [777.7, 2235.5], [769, 2238.9]] },
+    { d: [0, 0], h: 9.6, fl: 3, col: PLASTER, p: [[1024.6, 2191], [1022.5, 2187.8], [1018.1, 2189.8], [1014, 2185.1], [1017.1, 2182.6], [1012.6, 2172.2], [1015.2, 2171.1], [1012, 2162.5], [1015, 2161.4], [1005.7, 2141.2], [994.6, 2146.1], [996.1, 2152.1], [981.4, 2158.3], [992.1, 2181.9], [998.3, 2179.3], [1002.7, 2189.2], [1007.7, 2187.7], [1006.3, 2189.5], [1005.9, 2192], [1006.4, 2194.3], [1007.8, 2196], [1009.6, 2197.5], [1012, 2197.8], [1014.6, 2197.7], [1021, 2197.9], [1031, 2204.3], [1042, 2213.3], [1053.6, 2226.8], [1063.6, 2235.2], [1068.2, 2236.8], [1062.1, 2230.5], [1063.3, 2229], [1026, 2190]] },
+    { d: [0, 0], h: 4.4, col: TIMBER, p: [[1044.8, 2266.3], [1038.5, 2269.8], [1039.7, 2295.7], [1049.1, 2297.6], [1053.4, 2294.6], [1057.2, 2292], [1061.4, 2286.7], [1063, 2281], [1061.5, 2277], [1058.5, 2274.4], [1049.4, 2268.6]] },
+  ];
+  for (const H of HOUSES) { H.q = H.p.map(p => [p[0] + H.d[0], p[1] + H.d[1]]); if (H.q.reduce((s, p, i) => { const q = H.q[(i + 1) % H.q.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) < 0) H.q.reverse(); }
+  const segD = (x, z, s) => { const vx = s[2] - s[0], vz = s[3] - s[1], l2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - s[0]) * vx + (z - s[1]) * vz) / l2)); return Math.hypot(x - s[0] - vx * t, z - s[1] - vz * t); };
+  const inHouse = (x, z, r) => HOUSES.some(({ q }) => { let ins = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const a = q[i], b = q[j]; if (segD(x, z, [a[0], a[1], b[0], b[1]]) < r) return true; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins; });
+
+  function house(scen, A, { q: pl, h, fl: storeys = 1, col }) {
+    const n = pl.length, gs = pl.map(p => A.vrGround(p[0], p[1])).sort((a, b) => a - b), lo = gs[0] - 0.4, fl = Math.max(gs[n >> 2] + 0.25, gs[n - 1] - 2.4), y1 = fl + h;
+    const g = scen.get(pl.reduce((a, p) => a + p[0], 0) / n, pl.reduce((a, p) => a + p[1], 0) / n), DARK = [0.13, 0.16, 0.2], v = (p, y) => [p[0], y, p[1]];
+    // (each side with its own outward normal, the outline runs one way round: an outline with inner corners has no one middle to face away from)
+    const sides = (P) => P.map((p, k) => { const q = P[(k + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return { p, q, L, dx: (q[0] - p[0]) / L, dz: (q[1] - p[1]) / L }; });
+    const face = (e, a, b, c, d, cl) => g.quadO(a, b, c, d, cl, [(a[0] + c[0]) / 2 - e.dz, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2 + e.dx]);
+    const band = (P, a, b, cl) => { for (const e of sides(P)) face(e, v(e.p, a), v(e.q, a), v(e.q, b), v(e.p, b), cl); };
+    const S = sides(pl), grow = (r) => pl.map((_, k) => { const a = S[(k + n - 1) % n], b = S[k], nx = a.dz + b.dz, nz = -a.dx - b.dx, m = r * 2 / Math.max(1, nx * nx + nz * nz); return [pl[k][0] + nx * m, pl[k][1] + nz * m]; });
+    band(pl, lo, fl, CONC2); band(pl, fl, y1, col);
+    const pane = (e, u0, u1, a, b, o, cl) => { const P = (u, y) => [e.p[0] + e.dx * u + e.dz * o, y, e.p[1] + e.dz * u - e.dx * o]; face(e, P(u0, a), P(u1, a), P(u1, b), P(u0, b), cl); };
+    let win = 0;
+    for (const e of S) {
+      if (storeys === 1) { pane(e, 0, 0.14, fl, y1, 0.02, WHITE); pane(e, e.L - 0.14, e.L, fl, y1, 0.02, WHITE); }
+      const m = Math.floor((e.L - 0.8) / 2.9);
+      for (let k = 0; k < m; k++) { const u = e.L * (k + 0.5) / m, gy = A.vrGround(e.p[0] + e.dx * u + e.dz, e.p[1] + e.dz * u - e.dx);
+        for (let f = 0; f < storeys; f++) { const y = fl + f * h / storeys + 0.95; if (gy > y - 0.1) continue; pane(e, u - 0.7, u + 0.7, y, y + 1.35, 0.03, WHITE); pane(e, u - 0.6, u + 0.6, y + 0.1, y + 1.25, 0.05, DARK); win++; } }
+    }
+    if (n === 4) {   // (a gable: the ridge along the longer side, the eaves 0.45 m out, 0.3 m of snow on it)
+      const s = S[0].L >= S[1].L ? 0 : 1, a = S[s], b = S[(s + 2) % 4], w = S[(s + 1) % 4].L, r = w * 0.36, o = 0.45, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], m0 = mid(a.p, b.q), m1 = mid(a.q, b.p);
+      for (const [e, m] of [[S[(s + 1) % 4], m1], [S[(s + 3) % 4], m0]]) face(e, v(e.p, y1), v(mid(e.p, e.q), y1), v(e.q, y1), v(m, y1 + r), col);
+      for (const e of [a, b]) { const near = e === a ? [m0, m1] : [m1, m0], k = o * r / (w / 2), P = (p, sd, out, y) => [p[0] + e.dx * sd * o + (out ? e.dz * o : 0), y, p[1] + e.dz * sd * o - (out ? e.dx * o : 0)];
+        const c0 = (t) => [P(e.p, -1, 1, y1 - k + t), P(e.q, 1, 1, y1 - k + t), P(near[1], 1, 0, y1 + r + t), P(near[0], -1, 0, y1 + r + t)], u = c0(0), t = c0(0.3), up = [(u[0][0] + u[2][0]) / 2, y1 + r + 9, (u[0][2] + u[2][2]) / 2];
+        g.quadUp(...t, [SNOWC, SNOWC, SNOWC, SNOWC]); g.quadO(...u, STEEL2, up); face(e, u[0], u[1], t[1], t[0], SNOWC);
+        const back = { dx: -e.dz, dz: e.dx }, fwd = { dx: e.dz, dz: -e.dx };   // (the snow's edge over the two gables; the outward side is (dz, -dx))
+        face(back, u[0], u[3], t[3], t[0], SNOWC); face(fwd, u[1], u[2], t[2], t[1], SNOWC); }
+    } else {
+      const E = grow(0.3), yt = y1 + 0.55; band(E, y1, y1 + 0.2, STEEL2); band(E, y1 + 0.2, yt, SNOWC);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(E.map(p => new THREE.Vector2(p[0], p[1])), [])) { const p = v(E[a], yt), q = v(E[b], yt), r = v(E[c], yt); g.quadUp(p, q, [(q[0] + r[0]) / 2, yt, (q[2] + r[2]) / 2], r, [ROOF, ROOF, ROOF, ROOF]); }
+    }
+    return win;
   }
 
   // a spruce under tykky: a stack of white rime-snow blobs tapering up a leaning column, a narrow green core just showing between them, a white cap
@@ -490,7 +542,6 @@
     const blds = (def.bld || []).map(b => [b[0], b[1], Math.max(b[2], b[3]) / 2 + 4]);
     const lines = [];
     for (const L of def.lifts || []) { const p = L[2] || []; for (let k = 0; k + 5 < p.length; k += 3) lines.push([p[k], p[k + 1], p[k + 3], p[k + 4]]); }
-    const segD = (x, z, s) => { const vx = s[2] - s[0], vz = s[3] - s[1], l2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - s[0]) * vx + (z - s[1]) * vz) / l2)); return Math.hypot(x - s[0] - vx * t, z - s[1] - vz * t); };
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const clear = (x, z, r) => {
       const lc = A.vrLC(x, z); if (lc === 5 || lc === 6 || lc === 3) return false;
@@ -558,7 +609,7 @@
     const cable = OSM.wires.map(([i, j]) => [OSM.poles[i][0], OSM.poles[i][1], OSM.poles[j][0], OSM.poles[j][1]]);
     midPoles().forEach((mid, k) => { const [i, j] = OSM.spans[k], P = [OSM.poles[i], ...mid, j === 'trafo' ? OSM.trafo : OSM.poles[j]]; for (let q = 0; q + 1 < P.length; q++) cable.push([P[q][0], P[q][1], P[q + 1][0], P[q + 1][1]]); });
     const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3) || Math.hypot(x - OSM.trafo[0], z - OSM.trafo[1]) < 13;   // (and a small clearing about the transformer, an estimate)
-    P.wireOff = wireOff;
+    P.wireOff = (x, z) => wireOff(x, z) || inHouse(x, z, 2);   // (nor a tree in or against a house drawn from the map)
     line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
     for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
     // the bare quartzite the map has beside the upper road (natural=bare_rock): its outcrops on a jittered grid inside each polygon, 5-60 m out;
@@ -595,7 +646,7 @@
         const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = Math.max(4, hs * (0.62 + RB() * 0.6) * (d < 4 ? 0.8 : 1));
         if (roadOff(x, z) < 1.3 || A.vrLC(x, z) > 2 || A.vrSlope(x, z) > 1.2 || !clear(x, z, 1) || !offSide(x, z, 5) || clash(x, z, 1.1) || onPark(x, z)) continue;
         // (between the legs of the last hairpin the canopy height model has 7-12 m of trees and none taller: no 17 m spruce over the second leg)
-        P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h, wireOff(x, z)]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
+        P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h, P.wireOff(x, z)]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
       }
     }
     return P;
@@ -624,7 +675,7 @@
     for (let k = 0; k < n; k++) { const i = a + k, o0 = bar(i) + O0, foot = at(i, o0 + R1[k]); y1[k] = under(foot[0], foot[1]); }
     for (let k = 0; k < n; k++) { const i = a + k, o0 = bar(i) + O0; V.push(Array.from({ length: M }, (_, m) => { const d = off(R1[k], m), u = d / R1[k], o = o0 + d, [x, z] = at(i, o), s = 0.35 * u + 0.65 * u * u * (3 - 2 * u), g = under(x, z);
       let y = yC[k] + (y1[k] - yC[k]) * s; if (m === M - 1) y = g - 0.12;
-      else { const own = o < bar(i) + 3.6 ? ctx.vergeY(i, side, o) : -1e9; y = Math.max(y, own + 0.1, g + 0.05); y = m ? g - 0.15 + (y - g + 0.15) * W[k] : y; }
+      else { const own = o < bar(i) + 3.6 ? ctx.vergeY(i, side, o) : -1e9; y = Math.max(y, own + 0.1, g + 0.05); y = m ? Math.max(g - 0.15 + (y - g + 0.15) * W[k], own + 0.1) : y; }
       return [x, y, z]; })); }
     // (rows at the old bank's own breaks, EDGE, so its edge does not show through) smooth normals over the whole face, up and out
     const nr = V.map((r, k) => r.map((p, m) => { const A0 = V[Math.max(0, k - 1)][m], A1 = V[Math.min(n - 1, k + 1)][m], B0 = r[Math.max(0, m - 1)], B1 = r[Math.min(M - 1, m + 1)];
@@ -645,33 +696,48 @@
     return { faces, yAt, info: V.map((r, k) => [((a + k) * T.ds - T.startS).toFixed(0), W[k].toFixed(2), drop[k].toFixed(1), lim[k].toFixed(1), R1[k].toFixed(1), (yC[k] - y1[k]).toFixed(1)].join(' ')) };
   }
 
+  // the lower leg's bank where the hillside rises through its back (3578-3608 m, right): without this the bank's back shows out of the slope in
+  // separate teeth; a thin smooth sheet of snow from the bank's crest to the slope, sinking into the ground at its ends and its far edge
+  function snowSheet(ctx, A) {
+    const T = A.T || World.api.T, a = T.idx(T.startS + 3578), b = T.idx(T.startS + 3608), O = [1.2, 1.9, 2.6, 3.3, 4, 4.8], V = [];
+    for (let i = a; i <= b; i++) { const w = Math.min(1, (i - a) / 3, (b - i) / 3);
+      V.push(O.map((d, m) => { const o = T.br[i] + d, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, g = A.vrGround(x, z), y = d < 3.3 ? Math.max(g, ctx.vergeY(i, 1, o)) : g;
+        return [x, y + (m === O.length - 1 ? -0.15 : 0.16 * w - 0.06 * (1 - w)), z]; })); }
+    const N = V.map((r, k) => r.map((_, m) => { const p = V[Math.max(0, k - 1)][m], q = V[Math.min(V.length - 1, k + 1)][m], u = r[Math.max(0, m - 1)], v = r[Math.min(O.length - 1, m + 1)];
+      const e = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], f = [v[0] - u[0], v[1] - u[1], v[2] - u[2]], c = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = (Math.hypot(...c) || 1) * (c[1] < 0 ? -1 : 1);
+      return c.map(t => t / l); }));
+    for (let k = 0; k < V.length - 1; k++) for (let m = 0; m < O.length - 1; m++) {
+      const p = V[k][m], q = V[k + 1][m], r = V[k + 1][m + 1], s = V[k][m + 1], inn = [(p[0] + r[0]) / 2, Math.min(p[1], r[1]) - 9, (p[2] + r[2]) / 2], g = ctx.scen.get(p[0], p[2]);
+      g.triON(p, q, r, N[k][m], N[k + 1][m], N[k + 1][m + 1], inn, SNOWC, SNOWC, SNOWC); g.triON(p, r, s, N[k][m], N[k + 1][m + 1], N[k][m + 1], inn, SNOWC, SNOWC, SNOWC); }
+    return (V.length - 1) * (O.length - 1) * 2;
+  }
+
   function extra(ctx) {
-    const { scen, out } = ctx, A = World.api, face = snowFace(ctx, A), R = A.rng(27172);
+    const { scen, out } = ctx, A = World.api, face = snowFace(ctx, A), R = A.rng(27172), RK = A.rng(25122);
     const gH = (x, z) => { const y = face.yAt(x, z), g = A.vrGround(x, z); return y > g ? y : g; };   // (the trees on the snow face stand on its snow, the rocks stay in the ground under it)
     const P = PLAN || { rock: [], tyk: [], bir: [], cliff: [] };
     let slabs = 0;
-    for (const [x, z, size] of P.rock) slabs += outcrop(scen.get(x, z), x, z, size, R, A);
+    for (const [x, z, size] of P.rock) slabs += outcrop(scen.get(x, z), x, z, size, RK, A);
     const rs = A.ROCK_SMOOTH; A.ROCK_SMOOTH = true;   // (the snow round and soft)
     for (const [x, z, h] of P.tyk) tykky(scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
     A.ROCK_SMOOTH = rs;
     // (what stands under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
     const NONE = new Proxy({}, { get: () => () => {} }), under = P.wireOff || (() => false); let cut = 0;
     for (const [x, z, h] of P.bir) { const o = under(x, z); birch(o ? NONE : scen.get(x, z), x, gH(x, z), z, h, R, A); if (o) cut++; }
-    for (const [x, z, h, H] of P.cliff || []) {   // (the cliff: a tall slab, its face to the road's side, bare grey, the snow on its top)
-      const col = QZ[Math.floor(R() * QZ.length)]; slab(scen.get(x, z), [x, A.vrGround(x, z) + H * 0.25, z], 4.4 + R(), 1.6 + R(), H, h, 0.12 + R() * 0.15, col, SNOWC); slabs++;
-    }
+    // (the cliff: a long ledge of three beds, its face to the road's side)
+    for (const [x, z, h, H] of P.cliff || []) slabs += ledge(scen.get(x, z), x, z, 4.6 + RK(), 1.8 + RK() * 0.8, H * 0.6, h, 3, RK, A);
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
-    const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff), hut: hut(scen, A),
+    const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff), hut: hut(scen, A), okna: HOUSES.reduce((a, H) => a + house(scen, A, H), 0), hise: HOUSES.length,
       steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st, roadOff), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
-    out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm, brezina: face.faces };
+    out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm, brezina: face.faces, sneznaPlast: snowSheet(ctx, A) };
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
     let cutB = 0;
     for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
-    World.ext.koli.face = face; World.ext.koli.plan = P;   // (for the checks: tests/browser)
+    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.houses = HOUSES.map(H => H.q);   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
     // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
     // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)

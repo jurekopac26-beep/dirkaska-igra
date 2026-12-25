@@ -47,6 +47,10 @@ try {
   T.check(`the bank inside the hairpin low (${inn} m), full before it (${out} m) and on the upper leg (${up} m)`, inn < 0.5 && out > 0.7 && up > 0.7);
   let jump = 0; for (let i = 1; i < Math.round((3700 - 3640) / r.ds); i++) if (r.crest[i] > -1 && r.crest[i - 1] > -1) jump = Math.max(jump, Math.abs(r.crest[i] - r.crest[i - 1]));
   T.check(`no step in its height (${jump.toFixed(2)} m from one sample to the next)`, jump < 0.4);
+  // the houses by the road (js/world-koli.js, HOUSES): every wall behind the barrier, measured each half metre
+  const hs = await page.evaluate(() => World.ext.koli.houses.map(q => { let m = 1e9; q.forEach((p, k) => { const e = q[(k + 1) % q.length], n = Math.ceil(Math.hypot(e[0] - p[0], e[1] - p[1]) * 2);
+    for (let j = 0; j < n; j++) { const v = World.api.vrNear(p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n); if (v.i >= 0) m = Math.min(m, v.dd); } }); return +m.toFixed(2); }));
+  T.check(`the ${hs.length} houses stand at least 1.5 m behind the barrier (${hs.join(', ')} m)`, hs.length === 8 && hs.every(d => d >= 1.5));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
