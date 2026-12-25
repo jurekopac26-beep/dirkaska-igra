@@ -685,10 +685,10 @@
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
-      const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 });
+      const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 }), glob = !!World.voda && !def.test && !def.pending; wMat.userData.globina = glob;   // (js/world-voda.js: the depth in uv.x, for the shallows and the foam at the shore)
       for (const Lk of P.lakes) {   // a 4 m grid near the road, 8 m farther out: the glacial lake's deep blue-green, paler at the shore, the sky in it
         const deep = [0.05, 0.2, 0.26], shal = [0.22, 0.4, 0.4], sky = [0.5, 0.62, 0.74];
-        const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
+        const g = new GB(true), uv = (q) => glob ? [Lk.h - caGround(q[0], q[2]), 0] : [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let c = cc.get(key); if (c) return c;
           const e = API.vrWater(x, z).e, ks = 0.35 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(k => lerp(lerp(shal[k], deep[k], sstep(2, 26, e)), sky[k], ks)); cc.set(key, c); return c; };
         for (let z0 = Math.floor((Lk.z0 - 8) / 8) * 8; z0 < Lk.z1 + 8; z0 += 8) for (let x0 = Math.floor((Lk.x0 - 8) / 8) * 8; x0 < Lk.x1 + 8; x0 += 8) {
@@ -705,7 +705,7 @@
       if (P.sea !== null) {   // the sea (def.sea.y; Koror's lagoon): one plane at its level wherever the land is below it, turquoise over the shallows by the
         // shore, deeper blue farther out, the sky in it; 8 m cells within 330 m of the road, 24 m out to 620 m, 48 m to 1.5 km, then 240 m out to the far land's edge (480 m chunks near, 3 km ones far out; culled)
         const seaY = P.sea, sc = new Chunks(480, true), sf = new Chunks(3000, true), deep = [0.05, 0.26, 0.4], mid = [0.09, 0.44, 0.52], shal = [0.3, 0.66, 0.62], sky = [0.62, 0.76, 0.86];
-        const gH = (x, z) => vrDist(x, z) < 470 ? caGround(x, z) : vrFar(x, z), uv = (x, z) => [x / 14, -z / 14];
+        const gH = (x, z) => vrDist(x, z) < 470 ? caGround(x, z) : vrFar(x, z), uv = (x, z) => glob ? [seaY - gH(x, z), 0] : [x / 14, -z / 14];
         const wc = (x, z) => { const k = seaY - gH(x, z), c = k < 2 ? shal : k < 6 ? [0, 1, 2].map(q => lerp(shal[q], mid[q], sstep(2, 6, k))) : [0, 1, 2].map(q => lerp(mid[q], deep[q], sstep(6, 30, k)));
           const ks = 0.18 * sstep(0.55, 0.85, P.n2(x * 2.4, z * 2.4)); return [0, 1, 2].map(q => lerp(c[q], sky[q], ks)); };
         const FD = def.farDem, X0 = Math.floor(FD.x0 / 240) * 240, Z0 = Math.floor(FD.z0 / 240) * 240, X1 = FD.x0 + (FD.nx - 1) * FD.cell, Z1 = FD.z0 + (FD.nz - 1) * FD.cell;
