@@ -62,3 +62,8 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
   - *Cesta enaka*: vse tabele proge (vsi vzorci osi), teren ob cesti, ovire in sled samodejne vožnje (kronometer, dirka z 11 tekmeci, promet) so pred in po bitno enaki.
   - Slike pred in po (kamera za avtom): [za ciljem](../slike/ngorongoro-skale-2412/cilj-pred-po.webp), [1.435 m](../slike/ngorongoro-skale-2412/skale-1435m-pred-po.webp), [1.000 m](../slike/ngorongoro-skale-2412/skale-1000m-pred-po.webp).
   - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
+- **Rastje na steni kraterja** (25. 12. 2026, veja `proge/ngorongoro-videz-2512`; samo videz, samo `js/world-ngorongoro.js`):
+  - *Gostota*: grmišče je po ESA WorldCover na odseku 1.000–1.900 m 97–100 % površine, v igri pa so bili na steni redki grmi, strmejši pasovi (naklon nad 1,25) pa goli. Zdaj je grmičevje gostejše, raste do naklona 3,4 in se računa po površini pobočja; siva barva skale je v grmišču zmanjšana.
+  - *Oblika*: krošnje in grmi imajo namesto gladkih teles sliko listja (`ngLeafTex`, narisana v igri) s prosojnim robom; svečasta mlečka (*Euphorbia candelabrum*) ima kratko deblo in veje, ki se ukrivijo navzgor v široko krono. Velikosti, delež suhih grmov in razmerje vrst so **ocena**, ne meritev.
+  - *Risanje* (telefon, `perf.test.mjs`): 129 klicev na sličico (največ 146), 440 tisoč oglišč (največ 501 tisoč); `tests/golden/perf.json`: 123 (138), 397 (450) tisoč; v mejah. Dlje od 26 m od osi stojijo lažje oblike, pri NIZKI ravni je tam tretjina grmov manj.
+  - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).

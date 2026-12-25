@@ -64,7 +64,8 @@
     const bu = Math.max(vrLCf(x, z, 3), vrLCf(x, z, 4)) * 0.65; R = lerp(R, 0.58, bu); G = lerp(G, 0.49, bu); B = lerp(B, 0.38, bu);
     const sd = segD(ST, x, z); if (sd < 9) { const t = sstep(9, 2, sd) * 0.6; R = lerp(R, 0.3, t); G = lerp(G, 0.42, t); B = lerp(B, 0.2, t); }   // (the streams)
     R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.05;
-    const st = sstep(0.72, 0.45, ny);
+    const st = sstep(0.72, 0.45, ny) * (1 - 0.8 * vrLCf(x, z, 2));   // (the steep wall is bush to its foot in the land cover, not bare rock)
+   
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 4.5 + P.c2(x * 0.4, z * 0.4) * 6), k = 0.86 + 0.16 * band, ledge = sstep(0.5, 0.75, s5) * 0.45 * sstep(0.3, 0.5, ny);
       R = lerp(R, lerp(0.45 * k, R, ledge), st); G = lerp(G, lerp(0.4 * k, G, ledge), st); B = lerp(B, lerp(0.34 * k, B, ledge), st); }
     for (let k = 0; k < DU.length; k++) { const u = DU[k], e = Math.hypot(x - u[0], z - u[1]); if (e < u[2]) { const t = sstep(u[2], u[2] * 0.6, e) * 0.8; R = lerp(R, 0.62, t); G = lerp(G, 0.5, t); B = lerp(B, 0.38, t); } }
@@ -315,6 +316,18 @@
       txt(n, x0 + 256, y0 + 66, 52, warn ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (nA2Tex = t);
   }
+  let ngLeafT = null;
+  function ngLeafTex() {   // the plants' picture, drawn here: two sprays of small leaves on clear ground (top), a mass of leaves (bottom left), plain white (bottom right: stems, candles, grass)
+    if (ngLeafT) return ngLeafT;
+    const S = 256, H = S / 2, R = rng(5317), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+    const leaf = (px, py, a, l, w, v) => { x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = `rgb(${Math.round(v * 255)},${Math.round(v * 253)},${Math.round(v * 240)})`; x.beginPath(); x.ellipse(l / 2, 0, l / 2, w / 2, 0, 0, TAU); x.fill(); x.restore(); };
+    x.fillStyle = '#fff'; x.fillRect(H, H, H, H); x.fillStyle = 'rgb(112,112,102)'; x.fillRect(0, H, H, H);
+    x.save(); x.beginPath(); x.rect(0, H, H, H); x.clip(); for (let k = 0; k < 520; k++) leaf(R() * H, H + R() * H, R() * TAU, 9 + R() * 7, 4 + R() * 3, 0.5 + 0.45 * k / 520 + R() * 0.12 - 0.06); x.restore();
+    for (let t = 0; t < 2; t++) { x.save(); x.beginPath(); x.rect(t * H, 0, H, H); x.clip(); const m = t * H + H / 2;
+      for (let k = 0; k < 230; k++) { const a = R() * TAU, r = Math.pow(R(), 0.62) * (H / 2 - 13) * (0.72 + 0.28 * Math.sin(a * 5 + t * 2)), v = 0.52 + 0.42 * k / 230 + R() * 0.12 - 0.06; leaf(m + Math.cos(a) * r, H / 2 + Math.sin(a) * r, a + (R() - 0.5) * 1.6, 10 + R() * 7, 4.5 + R() * 3, v); }
+      x.restore(); }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ngLeafT = t);
+  }
   function ngTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a tree of the rim's forest (round dark crowns on a short trunk), 1 an
     // umbrella acacia (a wide flat crown on a leaning trunk), 2 a candelabra euphorbia (a thick stem branching into upright dull-green candles), 3 a
     // shrub (an olive mound), 4 a tuft of grass (blades with straw tips)
@@ -323,27 +336,48 @@
       const b = [cx, cy, cz], l1 = [m[0] + px, m[1], m[2] + pz], r1 = [m[0] - px, m[1], m[2] - pz], up = [cx, cy + 1, cz], dn = [cx, cy - 1, cz];
       g.triO(b, l1, m, col, dn, col, col); g.triO(b, m, l1, col, up, col, col); g.triO(b, m, r1, col, dn, col, col); g.triO(b, r1, m, col, up, col, col);
       g.triO(l1, e, m, col, dn, tip, col); g.triO(l1, m, e, col, up, col, tip); g.triO(m, e, r1, col, dn, tip, col); g.triO(m, r1, e, col, up, col, tip); };
+    // a leafy clump: a round body with the leaves' picture on it (ngLeafTex) and n sprays of leaves standing out of it, lit as one crown (darker
+    // below, paler on top), so the plant's outline is ragged; UV: the picture's coordinates, the rest of the plant on its white corner
+    const UV = [], white = () => { while (UV.length / 2 < g.P.length / 3) UV.push(0.75, 0.25); };
+    const clump = (cx, cy, cz, r, sy, col, n) => { white(); const O = [cx, cy, cz], V = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]].map((_, k) => { const a = k * TAU / 4 + R(), q = r * (0.72 + R() * 0.16); return [cx + Math.cos(a) * q, cy + (R() - 0.5) * r * 0.2, cz + Math.sin(a) * q]; }), top = [cx, cy + r * sy * 0.8, cz], bot = [cx, cy - r * sy * 0.8, cz];
+      for (let k = 0; k < 4; k++) for (const e of [top, bot]) { const A = V[k], B = V[(k + 1) % 4], nz = (p) => [(p[0] - cx) / r, (p[1] - cy) / r + 0.2, (p[2] - cz) / r], sh = (p) => { const v = 0.86 + 0.18 * (p[1] - cy) / (r * sy); return col.map(c => c * v); }; g.triON(A, B, e, nz(A), nz(B), nz(e), O, sh(A), sh(B), sh(e)); }
+      while (UV.length / 2 < g.P.length / 3) { const a = R() * TAU, u = 0.25 + (R() - 0.5) * 0.18, v = 0.25 + (R() - 0.5) * 0.18; for (let q = 0; q < 3; q++) UV.push(u + Math.cos(a + q * TAU / 3) * 0.14, v + Math.sin(a + q * TAU / 3) * 0.14); }
+      for (let k = 0; k < n; k++) { const y = 0.96 - (k + 0.5) / n * 1.4, q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996 + R() * 0.6, d = [Math.cos(a) * q, y, Math.sin(a) * q], c = [cx + d[0] * r * 0.84, cy + y * r * sy * 0.84, cz + d[2] * r * 0.84];
+        const t = [-Math.sin(a), 0, Math.cos(a)], u = [-Math.cos(a) * y, q, -Math.sin(a) * y], w = R() * TAU, L = r * (0.74 + R() * 0.24), tilt = r * (R() - 0.5) * 0.9, lc = (e) => { const v = 0.92 + 0.26 * ((y + e * 0.4) * 0.5 + 0.5); return [col[0] * v, col[1] * v, col[2] * v]; };
+        const pt = (b, o) => { const x = Math.cos(w + b) * L, z = Math.sin(w + b) * L; return [c[0] + t[0] * x + u[0] * z + d[0] * o, c[1] + (t[1] * x + u[1] * z) * sy + d[1] * o * sy, c[2] + t[2] * x + u[2] * z + d[2] * o]; };
+        const nn = [d[0] * 0.85, d[1] * 0.85 + 0.25, d[2] * 0.85], A = pt(0, tilt), B = pt(TAU / 4, tilt), C = pt(TAU / 2, -tilt), D = pt(TAU * 0.75, -tilt), inn = [cx, cy, cz], cA = lc(R() - 0.5), cC = lc(R() - 0.5), u0 = R() < 0.5 ? 0 : 0.5, n0 = g.P.length;
+        g.triON(A, B, C, nn, nn, nn, inn, cA, cA, cC); g.triON(A, C, D, nn, nn, nn, inn, cA, cC, cC);
+        for (let e = n0; e < g.P.length; e += 3) { const o = [A, B, C, D].findIndex(p => Math.hypot(p[0] - g.P[e], p[1] - g.P[e + 1], p[2] - g.P[e + 2]) < 1e-6); UV.push(u0 + (o === 1 || o === 2 ? 0.49 : 0.01), o > 1 ? 0.99 : 0.51); } } };
     if (kind === 0) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.4, 4, [0.36, 0.31, 0.26], null, 0.03);
-      const cs = [[0.2, 0.3, 0.15], [0.24, 0.33, 0.17], [0.18, 0.27, 0.14]];
-      ico(g, 0, 0.62, 0, 0.32, 0.85, cs[0], R, 0.35); ico(g, 0.22, 0.52, 0.12, 0.24, 0.8, cs[1], R, 0.35); ico(g, -0.2, 0.55, -0.14, 0.24, 0.85, cs[2], R, 0.35); ico(g, 0.02, 0.82, 0.04, 0.2, 0.75, cs[1], R, 0.3);
+      const cs = [[0.33, 0.44, 0.23], [0.39, 0.49, 0.27], [0.3, 0.41, 0.22]];
+      clump(0, 0.6, 0, 0.31, 0.85, cs[0], 12); clump(0.23, 0.5, 0.12, 0.23, 0.8, cs[1], 9); clump(-0.21, 0.53, -0.14, 0.23, 0.85, cs[2], 9); clump(0.03, 0.81, 0.04, 0.2, 0.75, cs[1], 9); clump(-0.06, 0.45, 0.22, 0.19, 0.75, cs[0], 7);
     } else if (kind === 1) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.03, 0.7, 4, [0.4, 0.33, 0.26], null, 0.022); cyl(g, 0.08, 0.5, 0.03, 0.018, 0.34, 3, [0.4, 0.33, 0.26], null, 0.01); cyl(g, -0.07, 0.48, -0.04, 0.016, 0.32, 3, [0.4, 0.33, 0.26], null, 0.01);
-      ico(g, 0, 0.84, 0, 0.5, 0.22, [0.33, 0.42, 0.19], R, 0.2); ico(g, 0.2, 0.9, 0.1, 0.32, 0.24, [0.38, 0.46, 0.22], R, 0.2); ico(g, -0.24, 0.8, -0.12, 0.3, 0.22, [0.3, 0.39, 0.18], R, 0.2);
+      clump(0, 0.84, 0, 0.46, 0.2, [0.4, 0.47, 0.26], 14); clump(0.24, 0.91, 0.1, 0.28, 0.24, [0.43, 0.49, 0.28], 9); clump(-0.26, 0.79, -0.12, 0.27, 0.22, [0.38, 0.45, 0.25], 9);
     } else if (kind === 2) {
       API.ROCK_SMOOTH = true; const sc = [0.34, 0.42, 0.27], sd = [0.3, 0.38, 0.24];
-      cyl(g, 0, -0.02, 0, 0.07, 0.38, 6, [0.42, 0.4, 0.33], null, 0.06);
-      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.4, r = k ? 0.12 + R() * 0.14 : 0, x = Math.cos(a) * r, z = Math.sin(a) * r, y0 = 0.32 + R() * 0.08, hh = (k ? 0.45 : 0.62) + R() * 0.15;
-        if (k) cyl(g, x * 0.5, y0 - 0.02, z * 0.5, 0.045, 0.06, 5, sd, null, 0.04);
-        cyl(g, x, y0, z, 0.05, hh, 5, k % 2 ? sc : sd, null, 0.032); }
+      // (Euphorbia candelabrum: one short stout trunk, from its top a crowd of branches that lean out and then turn straight up, their tips making
+      // one broad rounded crown; each branch a three-sided tube with one bend, as the plant's own three to five ribs, lighter to its tip)
+      cyl(g, 0, -0.02, 0, 0.055, 0.36, 6, [0.4, 0.37, 0.3], null, 0.045);
+      const tube = (P, rr, c0, c1) => { for (let k = 0; k + 1 < P.length; k++) { const A = P[k], B = P[k + 1], w0 = rr[k], w1 = rr[k + 1], m0 = lerp(0, 1, k / (P.length - 1)), m1 = lerp(0, 1, (k + 1) / (P.length - 1)), ca = c0.map((e, j) => lerp(e, c1[j], m0)), cb = c0.map((e, j) => lerp(e, c1[j], m1)), inn = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+        for (let q = 0; q < 3; q++) { const a0 = q * TAU / 3, a1 = a0 + TAU / 3, f = (O, w, a) => [O[0] + Math.cos(a) * w, O[1], O[2] + Math.sin(a) * w], n0 = [Math.cos(a0), 0.15, Math.sin(a0)], n1 = [Math.cos(a1), 0.15, Math.sin(a1)];
+          g.triON(f(A, w0, a0), f(A, w0, a1), f(B, w1, a1), n0, n1, n1, inn, ca, ca, cb); g.triON(f(A, w0, a0), f(B, w1, a1), f(B, w1, a0), n0, n1, n0, inn, ca, cb, cb); } } };
+      for (let k = 0; k < 14; k++) { const out = k < 1 ? 0 : k < 5 ? 0.17 : 0.34, a = k * 2.39996 + R() * 0.3, r = out * (0.85 + R() * 0.3), x = Math.cos(a) * r, z = Math.sin(a) * r, y0 = 0.28 + R() * 0.08, top = 0.98 - r * r * 1.5 - R() * 0.07;
+        tube([[x * 0.08, y0, z * 0.08], [x * 0.9, y0 + 0.14 + r * 0.28, z * 0.9], [x * 1.04, top, z * 1.04]], [0.026, 0.04, 0.022], sd, k % 3 ? sc : [0.4, 0.47, 0.28]); }
     } else if (kind === 3) {
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.52, 0.8, [0.33, 0.38, 0.2], R, 0.4); ico(g, 0.28, 0.32, 0.16, 0.32, 0.85, [0.37, 0.42, 0.22], R, 0.4); ico(g, -0.24, 0.3, -0.18, 0.3, 0.8, [0.3, 0.35, 0.19], R, 0.4);
+      API.ROCK_SMOOTH = true; clump(0, 0.42, 0, 0.5, 0.82, [0.46, 0.51, 0.31], 11); clump(0.3, 0.3, 0.17, 0.34, 0.85, [0.51, 0.555, 0.34], 6); clump(-0.27, 0.28, -0.2, 0.32, 0.8, [0.43, 0.475, 0.29], 6);
+    } else if (kind === 6) {   // (the forest tree away from the road, with fewer clumps and sprays)
+      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.4, 3, [0.36, 0.31, 0.26], null, 0.03);
+      clump(0.05, 0.6, 0.03, 0.38, 0.85, [0.34, 0.45, 0.24], 9); clump(-0.17, 0.52, -0.1, 0.28, 0.85, [0.3, 0.41, 0.22], 5); clump(0.08, 0.8, 0.02, 0.22, 0.75, [0.38, 0.48, 0.27], 3);
+    } else if (kind === 5) {   // (the same shrub away from the road, with fewer sprays)
+      API.ROCK_SMOOTH = true; clump(0, 0.4, 0, 0.6, 0.84, [0.46, 0.51, 0.31], 5);
     } else {
       const gc = [[0.52, 0.52, 0.28], [0.6, 0.57, 0.32]], gt = [0.76, 0.68, 0.44];
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5; frond(0, 0, 0, a, 0.28 + R() * 0.12, 0.62, -0.3, 0.035, gc[k % 2], gt); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    white(); const geo = g.geometry(); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.computeBoundingSphere(); return geo;
   }
   function ngSafari(g, x, y, z, rot, col) {   // a safari vehicle (generic: no make, no names on it): a long-wheelbase 4x4, its roof raised on posts for the game
     // viewing, a spare wheel at the back, a bull bar; its long side along rot
@@ -690,7 +724,7 @@
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(), r4 = R(), i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i];
       const d = bar + (r0 < 0.16 ? 0.15 + r1 * 2.2 : 1 + Math.pow(r1, 1.45) * 58), u = (r2 - 0.5) * 3, x = T.px[i] + T.nx[i] * side * d + T.tx[i] * u, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * u;
       const c = o.lc(x, z); if (c === 1 || c === 3 || c === 5) continue;
-      const cl = P.c5(x * 2.1, z * 2.1), keep = (c === 2 ? 0.5 : 0.95) * (0.25 + 0.75 * sstep(0.38, 0.6, cl)); if (r3 > keep) continue;   // (clumps, bare ground between)
+      const cl = P.c5(x * 2.1, z * 2.1), keep = (c === 2 ? 0.55 : 0.95) * (0.25 + 0.75 * sstep(0.38, 0.6, cl)); if (r3 > keep) continue;   // (clumps, bare ground between)
       const q = vrNear(x, z); if (q.i < 0) continue; const lat = (x - T.px[q.i]) * T.nx[q.i] + (z - T.pz[q.i]) * T.nz[q.i], qb = lat > 0 ? T.br[q.i] : T.bl[q.i], ad = Math.abs(lat);
       const wall = o.wall(q.i, lat > 0 ? 1 : -1); if (q.dd < 0.1 || ad < qb + (wall ? 0.95 : 0.1) || o.bad(x, z) || o.excluded(x, z)) continue;
       const sl = caSlope(x, z); if (sl > 1.1) continue;
@@ -1081,8 +1115,8 @@
     /* ---- the plants (instanced per 96 m chunk): on the grassy walls tufts of grass near the road, a shrub now and then, euphorbias on the steep
        and rocky ground, an umbrella acacia low down; in the shrubland the shrubs and euphorbias; the rim's trees where the map has trees; tufts
        by the streams; none on the bare rock ---- */
-    const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 4].map(k => new IChunks(ngTreeGeo(k), tMatT, 96));
+    const leafT = ngLeafTex(), tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: leafT, alphaTest: 0.42 }), cut), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: 0.42 });   // (leafD: the leaves' own shadows)
+    const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(ngTreeGeo(k), tMatT, 96));
     let nTrees = 0, nShrubs = 0, nRim = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(50000 * dens), RT = rng(4841), SP = 4 / Math.sqrt(dens), base = P.D.base;
@@ -1096,29 +1130,32 @@
           // road (Cassipourea, Nuxia, Albizia, crotons), denser and with a thicket under it and along its edges; above and below it the dry wall
           const c = vrLC(x, z), sd = segD(ST, x, z), y0 = caGround(x, z) + base, rim = y0 > 2060 && y0 < 2180 ? sstep(2060, 2085, y0) * (1 - sstep(2160, 2180, y0)) : 0;   // (soft edges at both ends)
           const edge = rim && c === 2 ? vrLCf(x, z, 1) : 0;
-          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? 0.34 + 0.1 * rim + 0.3 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
+          const sl = caSlope(x, z);   // (the bush as thick on a steep face as on the flat: more plants over the same ground plan)
+          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? (0.5 + 0.4 * sstep(0.36, 0.6, P.c5(x * 0.9, z * 0.9))) * Math.min(1.7, Math.hypot(1, sl)) + 0.1 * rim + 0.2 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
           if (r1 > p) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (excluded(x, z) || segD(PA, x, z) < 1.2) continue;
-          const sl = caSlope(x, z); if (sl > 1.25 || (sl > 0.7 && r2 < (sl - 0.7) / 0.55)) continue;
+          const sM = c === 1 || c === 2 ? 3.4 : 1.25; if (sl > sM || (sl > sM - 0.55 && r2 < (sl - sM + 0.55) / 0.55)) continue;   // (the bush holds on the steep wall too)
           const y = caGround(x, z), low = y + base < 1950;
-          const sp = c === 1 ? (rim ? (r3 < 0.66 ? 0 : 3) : r3 < 0.75 ? 0 : r3 < 0.9 ? 3 : 1)
-            : c === 2 ? (edge > 0.05 && r3 < 0.18 + 0.4 * edge ? 0 : rim && r3 < 0.75 ? 3 : r3 < 0.6 ? 3 : r3 < 0.75 ? 2 : r3 < 0.85 && low ? 1 : 4)
+          const sp = sl > 1.25 ? 3 : c === 1 ? (rim ? (r3 < 0.66 ? 0 : 3) : r3 < 0.75 ? 0 : r3 < 0.9 ? 3 : 1)
+            : c === 2 ? (edge > 0.05 && r3 < 0.18 + 0.4 * edge ? 0 : rim && r3 < 0.75 ? 3 : r3 < 0.86 ? 3 : r3 < 0.91 ? 2 : r3 < 0.935 && low ? 1 : 4)
             : c === 0 ? (r3 < 0.72 ? 4 : r3 < 0.86 ? 3 : sl > 0.45 ? 2 : low && r3 > 0.97 ? 1 : 4) : (r3 < 0.7 ? 4 : 3);
           if (sp === 4 && hd > LOD.radius(70)) continue;
+          const far = sp === 3 && hd > 55; if (sp === 3 && hd > 26 && r3 * 7.3 % 1 > (far ? 0.55 : 1) * (LOD.tier > 0 ? 1 : 0.68)) continue;   // (from the road only the top of the crowd shows out there: fewer and broader; NIZKA: a third fewer past the first 26 m)
           let hgt, wid, col;
           if (sp === 0) { hgt = (c === 2 ? 5 : 8) + r4 * 6; wid = hgt * 0.9; col = rim ? [0.97 + r2 * 0.08, 1, 0.97 + r2 * 0.06] : [0.95 + r2 * 0.1, 1, 0.95]; if (rim) nRim++; }   // (in the mist belt the crowns a touch greyer: the lichens on them)
           else if (sp === 1) { hgt = 5 + r4 * 4; wid = hgt * 1.35; col = [0.94 + r2 * 0.12, 1, 0.94]; }
-          else if (sp === 2) { hgt = 3.5 + r4 * 3; wid = hgt * 0.75; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
-          else if (sp === 3) { hgt = 1.0 + r4 * 1.3; wid = 1.0 + r2 * 1.3; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
+          else if (sp === 2) { hgt = 3.5 + r4 * 3.5; wid = hgt * 0.95; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
+          else if (sp === 3) { const big = c === 2 && r1 < 0.12 ? 1.5 : 1, dry = sstep(0.62, 0.95, r4); hgt = (0.9 + r4 * 1.4) * big; wid = (1.5 + r2 * 1.8) * big * (far ? 1.3 : 1);   // (most dull olive, one in a few half bare and brown at the end of the dry season; a tall thicket here and there)
+            col = [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]; nShrubs++; }
           else { hgt = 0.35 + r4 * 0.4; wid = 0.6 + r2 * 0.5; col = sd < 8 ? [0.8, 0.98, 0.8] : [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          tk[sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
+          tk[sp === 3 && hd > 26 ? 5 : sp === 0 && hd > 26 ? 6 : sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
       }
       for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[1].add(x, caGround(x, z) - 0.1, z, 1.3, 9, 7, [1, 1, 0.95]); nTrees++; }   // (the map's lone tree: an old acacia)
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 ? k !== 4 : k < 2));   // (NIZKA: only the trees cast shadows)
+    const tk0 = root.children.length; tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 ? k < 4 || k === 6 : k < 2)); for (const m of root.children.slice(tk0)) if (m.isInstancedMesh && m.castShadow) m.customDepthMaterial = leafD;   // (NIZKA: only the trees by the road cast shadows)
 
     /* ---- the stones and the rock: grey-brown volcanic stones on the grass by the road, blocks at the foot of the cuts, crags where the wall rises
        steep beside the road and along the map's cliffs (def.cliffs) ---- */
