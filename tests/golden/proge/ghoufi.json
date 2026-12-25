@@ -154,21 +154,21 @@
  "world": {
   "ghoufi": {
    "meshes": 334,
-   "verts": 767458,
+   "verts": 767334,
    "instances": 71,
    "props": 106,
    "crowd": 71,
-   "world": "1e1f394a",
+   "world": "adb24912",
    "propsHash": "eb563e68",
    "floor": "9cda38db/6328",
    "groups": {
-    "-:MeshLambertMaterial": "ec72abd3",
+    "-:MeshLambertMaterial": "81914bbb",
     "-:MeshPhongMaterial": "541c32b5",
     "-:MeshBasicMaterial": "1a0b325d",
     "rob:MeshLambertMaterial": "3ed6b74e",
     "crowd:MeshLambertMaterial": "dc8375e5",
     "flags:MeshLambertMaterial": "f78594be",
-    "ao:MeshBasicMaterial": "2596ef1c",
+    "ao:MeshBasicMaterial": "5450ab75",
     "tyremarks:MeshBasicMaterial": "539b49bc",
     "roadwear:MeshLambertMaterial": "149527c2"
    }
