@@ -333,6 +333,7 @@
     ['k', 2, -1316.9, 1309.8, -1319, 1305.5, -1323.1, 1293.4, -1328.5, 1283.6, -1334.1, 1275.6, -1347.2, 1262.6, -1371.5, 1247.1],   // 1486339347 (the castle's new road, under construction in 2026: the trail cut, no paving yet)
     ['s', 0, -975, 1103.9, -976.4, 1107.1, -978, 1110.6, -981.5, 1118.7],   // 1537282645
   ];
+  const GRADE3 = new Set([WAYS[4], WAYS[6]]);   // (371790336 and 1537275011: OSM tracktype grade3, the other tracks are grade5 or have none)
   const WAYC = { t: [2.5, [0.5, 0.5, 0.47]], p: [0.8, [0.48, 0.47, 0.43]], f: [1.5, [0.58, 0.58, 0.56]], s: [1.2, [0.56, 0.55, 0.51]],
     r: [4.4, [0.86, 0.85, 0.84]], v: [3.5, [0.86, 0.85, 0.84]], k: [5, [0.52, 0.56, 0.62]] };   // (r, v: asphalt service roads, k: a road under construction, its 5 m from OSM)
   // the car park P2 (way 1537278790, 1152 m², for coaches; no surface in OSM: asphalt, as the road through it has): its four corners (its long side
@@ -406,7 +407,7 @@
 
   function poti(ctx, tex) {
     const A = World.api, { box, RB } = A, T = A.T, gH = ctx.out.groundH, scen = ctx.scen, FADE = 20, U = 2.5;
-    const solid = new RB(true, false), fading = new RB(true, true);
+    const fading = new RB(true, true);   // (the unpaved ways: all of them with soft edges)
     // (the paved ones in meshes of their own, with the race road's asphalt picture at its scale (8 m), greyer and more worn than the race's own: UA)
     const solidA = new RB(true, false), fadingA = new RB(true, true), UA = 8;
     // (the ground as it is drawn: beyond 190 m from the race road the terrain's tiles are coarse, every other grid vertex, and stand up to 0.9 m off
@@ -434,20 +435,30 @@
       if (p) { const lat = (p.x - T.px[p.i]) * T.nx[p.i] + (p.z - T.pz[p.i]) * T.nz[p.i];
         const at = (m) => { const f = p.i + m / T.ds, i = Math.floor(f), t = f - i, X = (k) => T.px[k] + T.nx[k] * lat, Z = (k) => T.pz[k] + T.nz[k] * lat; return [X(i) + (X(i + 1) - X(i)) * t, Z(i) + (Z(i + 1) - Z(i)) * t, Math.round(f)]; };
         for (let m = 0.1; m <= 6; m += 0.1) { const q = [at(m), at(-m)].find(([x, z]) => off(x, z) >= need); if (q) { [p.x, p.z, p.i] = q; p.yaw = T.hd[p.i]; break; } } } }
+    // an unpaved way is drawn as far as the asphalt's edge (in OSM it comes to the road and runs on beside it; the verge is the game's), not on a
+    // side road, in P2 or in the building at 3150 m, which stands farther from the road than the real one, on two of the paths
+    const inSt = (x, z, m) => { const c = Math.cos(STAVBA[4]), q = Math.sin(STAVBA[4]), dx = x - STAVBA[0], dz = z - STAVBA[1]; return Math.abs(dx * c + dz * q) < STAVBA[2] / 2 + m && Math.abs(dz * c - dx * q) < STAVBA[3] / 2 + m; };
+    const open = (x, z, h) => { const n = A.vrNear(x, z); return (n.i < 0 || Math.abs(n.lat) > T.wAt(n.i) + h + 0.5) && !A.vrStubAt(x, z, h * 0.5) && !inP2(x, z, 0) && !inSt(x, z, h + 0.3); };
+    // (beside the road on the verge's profile, as `top`; farther out the ground)
+    const gN = (x, z) => { const n = A.vrNear(x, z); return n.i >= 0 && n.dd < 3 ? top(x, z) : gH(x, z); };
+    // does the way's end (x, z) lie on another way that is drawn there (or on the steps): only then has it no soft end
+    const joined = (W, x, z) => WAYS.some(V => { if (V === W) return false; for (let q = 2; q < V.length; q += 2) if (V[q] === x && V[q + 1] === z) return V[0] === 's' || V[0] === 'r' || V[0] === 'v' || open(x, z, WAYC[V[0]][0] / 2); return false; });
+    // the cross-section, [share of the half width, opacity]: soft edges; a grade5 track (OSM tracktype) is two wheel tracks with grass between them
+    const ROW = [[-1.25, 0], [-0.7, 1], [0.7, 1], [1.25, 0]], RUT = [[-1.15, 0], [-0.85, 1], [-0.45, 0.9], [0, 0.2], [0.45, 0.9], [0.85, 1], [1.15, 0]];
     for (const W of WAYS) {
       if (W[0] === 's') continue;
       // (paved: the asphalt service roads: up to the race's own asphalt and into P2, no soft edges)
-      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = dense(W, paved ? 1 : 2), n = P.length, s = [0], gY = paved ? topN : gH, up = paved ? 0.085 : 0.07;
-      const rs = paved ? solidA : solid, rf = paved ? fadingA : fading, uw = paved ? UA : U;
+      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = dense(W, paved ? 1 : 2), n = P.length, s = [0], gY = paved ? topN : gN, up = paved ? 0.085 : 0.07;
+      const rs = solidA, rf = fadingA, uw = UA;
       const nrm = (k) => { const a0 = P[Math.max(0, k - 1)], a1 = P[Math.min(n - 1, k + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1; return [-(a1[1] - a0[1]) / dl, (a1[0] - a0[0]) / dl]; };
       const SQ = {}, onStub = (x, z) => { const q = A.vrStubAt(x, z, 0); return !!q && q.t < q.S.Lend - 18; };   // (a side road's last 18 m fade out: a way goes on over them)
       const upY = (x, z) => { const y = gY(x, z) + up, q = paved ? A.vrStubAt(x, z, 0) : null; return q && q.t >= q.S.Lend - 18 ? Math.max(y, T.stubPt(q.S.k, q.t, SQ).y + 0.03) : y; };
-      const ok = P.map(([x, z], k) => { if (!paved) return free(x, z, h); const [nx, nz] = nrm(k); return !inP2(x, z, -3) && !onStub(x, z) && offRoad(x, z) && offRoad(x + nx * h, z + nz * h) && offRoad(x - nx * h, z - nz * h); });
+      const ok = P.map(([x, z], k) => { if (!paved) return open(x, z, h); const [nx, nz] = nrm(k); return !inP2(x, z, -3) && !onStub(x, z) && offRoad(x, z) && offRoad(x + nx * h, z + nz * h) && offRoad(x - nx * h, z - nz * h); });
       for (let k = 1; k < n; k++) s.push(s[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
       // cut: how far along the way from the nearest place where it is not drawn (the road, a side road, P2): its edge there is soft
-      const cut = new Float64Array(n).fill(1e9); let c0 = -1e9;
+      const cut = new Float64Array(n).fill(1e9), e0 = !paved && !(W[1] & 1) && !joined(W, W[2], W[3]), e1 = !paved && !(W[1] & 2) && !joined(W, W[W.length - 2], W[W.length - 1]); let c0 = e0 ? 0 : -1e9;
       for (let k = 0; k < n; k++) { if (!ok[k]) c0 = s[k]; cut[k] = s[k] - c0; }
-      c0 = 1e9; for (let k = n - 1; k >= 0; k--) { if (!ok[k]) c0 = s[k]; cut[k] = Math.min(cut[k], c0 - s[k]); }
+      c0 = e1 ? s[n - 1] : 1e9; for (let k = n - 1; k >= 0; k--) { if (!ok[k]) c0 = s[k]; cut[k] = Math.min(cut[k], c0 - s[k]); }
       // an asphalt way's mouth: a last row on the very edge of the asphalt it comes to (the race's own or a side road's), each of its three points
       // carried on along the way as far as that; none where there is no such asphalt within 8 m (P2: the way runs on into it)
       const mouth = (k, d) => { if (!paved || !ok[k] || ok[k + d] || (W[1] & 1 && k + d < 0)) return null;
@@ -461,6 +472,12 @@
         if (!ok[k]) { prev = null; continue; }
         const [x, z] = P[k], [nx, nz] = nrm(k), m0 = mouth(k, -1);
         const t = paved ? (W[1] & 1 ? Math.min(1, s[k] / 12) : 1) : Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], al];
+        if (!paved) {   // (all of them in the soft mesh; the edges wander a little)
+          const X = W[0] === 't' && !GRADE3.has(W) ? RUT : ROW, hl = h * (0.88 + 0.24 * hash(k, WAYS.indexOf(W) + 60)), hr = h * (0.88 + 0.24 * hash(k, WAYS.indexOf(W) + 160)), F = X.map(([q]) => q * (q < 0 ? hl : hr));
+          const j = fading.row(F.map(f => [x + nx * f, upY(x + nx * f, z + nz * f), z + nz * f]), X.map(([, a]) => [c[0], c[1], c[2], al * a]), F.map(f => [f / U, s[k] / U]));
+          if (prev) fading.link(prev.i, j, 0, X.length - 1);
+          prev = { i: j }; if (k % 3 === 0 && free(x, z, h)) ctx.CR.avoid(x, z, h + 0.3);   // (only where it was drawn before, so that nothing the builder plants moves; the verge has no plants)
+          continue; }
         const cur = { row: [-h, 0, h].map(f => [x + nx * f, upY(x + nx * f, z + nz * f), z + nz * f]), cols: [c4, c4, c4], uvs: [-h, 0, h].map(f => [f / uw, s[k] / uw]), al, rb: null, i: -1 };
         if (prev) { const rb = prev.al < 1 || al < 1 ? rf : rs, pi = prev.rb === rb ? prev.i : rb.row(prev.row, prev.cols, prev.uvs); cur.rb = rb; cur.i = rb.row(cur.row, cur.cols, cur.uvs); rb.link(pi, cur.i, 0, 2); }
         const m1 = mouth(k, 1);
@@ -534,7 +551,7 @@
       box(g, x, y - 0.4, z, L, 3.1, W, a, [0.86, 0.84, 0.78], [0.86, 0.84, 0.78], true); A.gable(g, x, y + 2.7, z, L + 0.5, W + 0.6, 1.5, a, [0.45, 0.3, 0.25], [0.86, 0.84, 0.78]); ctx.CR.block(x, z, L + 1, W + 1, a); }
     const opt = { map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
     const optA = { ...opt, map: tex.asphalt };
-    for (const [rb, o] of [[solid, opt], [fading, { ...opt, transparent: true, depthWrite: false }], [solidA, optA], [fadingA, { ...optA, transparent: true, depthWrite: false }]]) { if (rb.empty) continue;
+    for (const [rb, o] of [[fading, { ...opt, transparent: true, depthWrite: false }], [solidA, optA], [fadingA, { ...optA, transparent: true, depthWrite: false }]]) { if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial(o)); m.material.userData.wet = true;   // (darker in the rain, as the race road: Render's applyRoad)
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'poti'; ctx.root.add(m); }
     if (!lines.empty) { const m = new THREE.Mesh(lines.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));

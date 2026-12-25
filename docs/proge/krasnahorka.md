@@ -157,3 +157,9 @@ Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno
 **Videz, drugi krog (25. 12. 2026, K345)**: samo `js/world-krasnahorka.js` (`podrast`); potek, širine, ograje, predmeti dirkaškega dne in fizika nespremenjeni.
 - **Gozdni rob**: med črto ograje in debli so bila gola peščena tla; zdaj so tam zaplate starega hrastovega in gabrovega listja ter mahu, praprot, posamezni štori in podrta debla z mahom, samo kjer je gozd (tudi do 9 m naprej), od 2,1 m za ograjo do ~13 m, nikjer na poti, vozilu ali človeku. Vir: gozd iz ESA WorldCover, `leaf_type=broadleaved` in zavarovani hrasti v OSM; lege, gostota in odtenki so ocena.
 - Listje in praprot sta v svojih mrežah po 172 m brez senc: največ 5 klicev risanja in ~60 tisoč oglišč več na prizor.
+
+**Videz, tretji krog (25. 12. 2026, K413)**: samo `js/world-krasnahorka.js` (`poti`); potek, širine, višine, predmeti, rastje in fizika nespremenjeni.
+- **Poti in kolovozi segajo do asfalta**: prej jih je odrezal rob bankine, zato je ob zadnjih 500 m manjkal del pešpoti, konci pa so bili ravno odrezani pravokotniki. V OSM pešpot 1537276183 in 1537276182 teče tik ob cesti, 1537314272 prav tako, 589056749, 1177540602 in 589056750 se cesti pridružijo; zdaj so tako tudi narisane. Pot, ki se res konča, se izteče v travo.
+- **Rob in sredina poti**: rob je mehak in rahlo neraven; kolovozi z `tracktype=grade5` ali brez oznake imajo dve kolesnici in travo na sredini, `grade3` (371790336, 1537275011) so utrjeni po vsej širini. Vir: `tracktype` in `surface=ground`/`unpaved` v OSM; širine in odtenki so ocena, ker jih OSM nima.
+- **Stavba pri 3150 m**: poti 1302914616 in 1306890335 ne tečeta več skoznjo (stavba stoji po odločitvi uporabnika dlje od ceste kot v resnici).
+- Poraba: en klic risanja manj, ~1700 oglišč več na celi progi. Vir vseh poti: © OpenStreetMap contributors (ODbL 1.0), API OSM 0.6, 25. 12. 2026.
