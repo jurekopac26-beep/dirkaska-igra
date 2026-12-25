@@ -228,7 +228,8 @@
      (no source gives them); farther out the painted ground (colMod), the stones of js/world-realizem-bt.js and the shrubs ---- */
   const ROCK_S = 1.6, ROCK_W = 26, ROCK_T = 5, ROCK_M = 0.315, KEY = 8192;
   const qzRockAt = (x, z) => sstep(0.4, 0.62, qzLava(x, z) + (API.NR.n4(x * 1.3 + 50, z * 1.3) - 0.5) * 0.3);   // (the 16 m cells' edge broken up; the ground's colour and the rock have the same)
-  const qzPocket = (x, z) => sstep(0.66, 0.78, API.NR.n4(x * 1.2 - 400, z * 1.2 + 70));   // (the hollows between the rock where soil and grass have gathered)
+  const QZ_MOW = [0.9333, 0.9547, 0.9455];   // (the lawns' mean under the former stripes, mow 0.7, over the mean now, mow 0.1)
+  const qzPocket = (x, z) => sstep(0.66, 0.78, API.NR.n7(x * 0.9 - 400, z * 0.9 + 70));   // (the hollows between the rock where soil and grass have gathered)
   const hash3 = (a, b, k) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(k, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
   // how much rock there is, dd = metres past the barrier; its height over the ground (below 0: none), j = the corner's own share (0.3: the mean)
   const qzRockE = (x, z, dd) => qzRockAt(x, z) * sstep(0, 1.4, dd) * (1 - 0.85 * qzPocket(x, z));
@@ -330,7 +331,7 @@
   function qzScrub({ root, naCesti, excluded }, st) {
     const P = API.NR, S = SCR_S, G = SCR_P, lava = !!(API.T.def.sk || {}).lava, bush = new Map(), nodes = new Map(), parts = new Map();
     const cells = qzBand(S, (at, y) => ([6, 14, 24, 34].some((ex) => { const p = at(ex); return nrLCf(p[0], p[1], 2) > 0.4 || lava && qzLava(p[0], p[1]) > 0.2; }) ? (lava && qzFront(at, y) ? 60 : 46) : 0));
-    const LEAF = [[0.4, 0.62, 0.25], [0.33, 0.57, 0.22], [0.46, 0.62, 0.27], [0.27, 0.48, 0.2], [0.56, 0.6, 0.31]].map((c) => qzLeaf(c, 'shrub'));
+    const LEAF = [[0.37, 0.62, 0.34], [0.31, 0.57, 0.3], [0.43, 0.62, 0.36], [0.25, 0.48, 0.27], [0.52, 0.6, 0.4]].map((c) => qzLeaf(c, 'shrub'));
     // the shrub of a square of G m: [x, z, radius, height, shade, on rock], or null
     const shrub = (a, b) => {
       const key = a * KEY + b; let v = bush.get(key); if (v !== undefined) return v; v = null;
@@ -398,7 +399,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     quezaltepeque: { ban: QZ_BAN, at: QZ_AT, nums: 11, numC: ['#0047ab', '#fff', '#fff'], shirts: QZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
-      pitBox: [-72, 72, 1], mow: 0.7,   // (the pit building on the right of the main straight, its garages; fainter mowing stripes; no farms by the circuit)
+      pitBox: [-72, 72, 1], mow: 0.1,   // (the pit building on the right of the main straight, its garages; no mowing stripes, their mean kept in verge and colMod; no farms by the circuit)
       woods: QZ_WOODS, extra: qzExtra, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       /* the level pit ground (pitBox: up to 70 m right of the main straight) reached the leg after Turn 4, 55-70 m from the straight and some
          6 m lower, and lay as a mound of grass over its asphalt (1008-1046 m). Inside that leg's barriers the ground is the road's own again;
@@ -409,13 +410,21 @@
       vid: [], poles: [-70, 70, -1], runoff: ['QUEZALTEPEQUE', 'EL SALVADOR', 'OPICO'], straight: [-250, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [2, 3, 6], recov: [0, 7, 10], photo: [0, 4, 7, 8, 10], jets: [SV[0], SV[1], SV[0]],   // (TV towers at the big corners, not at the second parts of the double corners)
-      verge: (cols, pr, nb) => { if (qzDry) for (let k = 0; k <= nb; k++) cols[k] = qzDryOf(cols[k], QZ_DRYN.grass); },   // (the mown verge in the dry season: the grassland's tint, its stripes kept; new arrays: the builder shares its own)
-      colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, the dry season's yellow in patches away from the track, the old lava black-brown and rough, the scrub darker, the houses' ground pale
+      verge: (cols, pr, nb, i, side) => {   // (the grass between the asphalt and the barrier: soft patches instead of stripes, at the stripes' former mean, so its tint stays; the dry season: the grassland's tint; new arrays: the builder shares its own)
+        const T = API.T, P = API.NR;
+        for (let k = 0; k <= nb; k++) {
+          const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, a = P.n4(x * 0.8 + 210, z * 0.8 - 90) - 0.5, b = P.n7(x * 1.1 - 60, z * 1.1 + 340) - 0.5, f = 1 + a * 0.24 + b * 0.16;
+          const c = [cols[k][0] * QZ_MOW[0] * (f + a * 0.1), cols[k][1] * QZ_MOW[1] * f, cols[k][2] * QZ_MOW[2] * (f - a * 0.06)];
+          cols[k] = qzDry ? qzDryOf(c, QZ_DRYN.grass) : c;
+        }
+      },
+      colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, the dry season's yellow in patches away from the track, the old lava grey-brown and rough, the scrub darker, the houses' ground pale
         const K = World.rastje && World.rastje.aktivna(API.T.def) ? (qzDry ? QZ_TLA_ZIMA : QZ_TLA) : [1, 1, 1];   // (Realizem G: what is no plant is divided by the ground's multiplier)
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
           c[0] *= k * 0.95; c[1] *= k * 1.03; c[2] *= k * 0.92;
+          if (dd != null && dd < 42) { const t = sstep(2, 5, dd) * sstep(42, 36, dd) * (1 - sc); for (let j = 0; j < 3; j++) c[j] *= lerp(1, QZ_MOW[j], t); }   // (where the mowing stripes were: their mean kept)
           const dry = sstep(0.5, 0.75, P.n3(x * 0.35 + 90, z * 0.35 - 40)) * fm * far;   // (the dry season's grass: yellow-green)
           if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));
             c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, dry * 0.7); c[1] = lerp(c[1], lerp(1.25, 1.35, q) * v, dry * 0.7); c[2] = lerp(c[2], lerp(0.7, 0.82, q) * v, dry * 0.7); }
