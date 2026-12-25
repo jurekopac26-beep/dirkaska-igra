@@ -13,7 +13,7 @@
   World.ext.mombasaPlocnik = function (o) {
     const { OBALA, T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
     const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.7, 0.53, 0.47] /* (reddish paving blocks) */, UV = 5 /* (slabs of ~0.4 by 0.8 m) */;
-    const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0 };
+    const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0, ends: 0 };
     const straight = (a, b, c) => [1, 4].every(k => Math.abs(a[k][0] + c[k][0] - 2 * b[k][0]) + Math.abs(a[k][1] + c[k][1] - 2 * b[k][1]) + Math.abs(a[k][2] + c[k][2] - 2 * b[k][2]) < 0.06);
     // the distance of a point to the nearest side road's edge (def.stranske: x, z along its middle)
     const kStr = (x, z) => {
@@ -36,7 +36,14 @@
           const lay = () => {   // (a piece shorter than ~10 m is left out)
             if (rows.length > 5 || (rows.length > 1 && (rows[0].z || rows[rows.length - 1].k))) { let prev = -1; rows.forEach((q, n) => {
               st.m += n ? ds : 0; if (n % 2 && n < rows.length - 1 && straight(rows[n - 1].p, q.p, rows[n + 1].p)) return;   // (every other row on a straight)
-              const r = g.row(q.p, q.c, q.u); if (prev >= 0) g.link(prev, r, 0, 5); prev = r;
+              const E = n === 0 && !q.z ? rows[1] : n === rows.length - 1 && !q.k ? rows[n - 1] : null, R = [];   // (an end of the paving at a junction: the kerb goes round it, 0.26 m wide)
+              if (E) {
+                const t = Math.min(0.5, 0.26 / Math.hypot(E.p[2][0] - q.p[2][0], E.p[2][2] - q.p[2][2])), J = q.p.map((a, k) => a.map((v, u) => v + (E.p[k][u] - v) * t)), uk = q.u.map(() => [0.04, 0.04]);
+                const up = (P) => P.map(([x, y, z], k) => [x, y + (k > 0 && k < 5 ? 0.02 : 0), z]);
+                R.push([q.p.map(([x, y, z]) => [x, y - 0.12, z]), q.c.map(() => KERB_D), uk], [up(q.p), q.c.map((c, k) => (k > 0 && k < 5 ? KERB : KERB_D)), uk], [up(J), q.c.map((c, k) => (k > 0 && k < 5 ? KERB : KERB_D)), uk], [J, q.c, q.u]);
+                if (n) R.reverse(); st.ends++;
+              } else R.push([q.p, q.c, q.u]);
+              for (const [P, c, u] of R) { const r = g.row(P, c, u); if (prev >= 0) g.link(prev, r, 0, 5); prev = r; }
             }); }
             rows = [];
           };

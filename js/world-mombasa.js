@@ -22,29 +22,56 @@
   API.sync.push(() => { ({ T } = API); });
   const SEA = 0;   // the sea's level: the track's heights are metres above the sea
 
-  // ---- the trees (unit height 1, instanced): 0 a palm (a slender leaning trunk, a crown of fronds), 1 a round crown (the city's shade trees;
-  //      squat and sunk: the bushes of the dry scrub), 2 a baobab (a thick short trunk, a sparse wide flat crown) ----
+  // ---- the trees (unit height 1, instanced; docs/proge/mombasa.md, »Videz, drugi krog«): 0 a coconut palm (a slender grey-brown trunk with a slight
+  //      bend, ten feathered fronds in two tiers, the young ones up, the old ones hanging, a crown of 8-9 m), 1 a shade tree (a crown of four
+  //      clumps on a forked trunk), 2 a baobab (a swollen smooth grey trunk, stout bare limbs, a clump of leaves at the end of each), 3 a bush ----
+  function moTube(g, P, r, n, col) {   // a limb through the points P with the radii r, softly shaded
+    const ring = P.map(([x, y, z], k) => Array.from({ length: n }, (_, q) => { const a = q / n * TAU; return [[x + Math.cos(a) * r[k], y, z + Math.sin(a) * r[k]], [Math.cos(a), 0, Math.sin(a)]]; }));
+    for (let k = 0; k + 1 < P.length; k++) for (let q = 0; q < n; q++) {
+      const w = (q + 1) % n, A = ring[k][q], B = ring[k][w], C = ring[k + 1][w], D = ring[k + 1][q], inn = P[k].map((v, u) => (v + P[k + 1][u]) / 2);
+      g.triON(A[0], C[0], B[0], A[1], C[1], B[1], inn, col, col, col); g.triON(A[0], D[0], C[0], A[1], D[1], C[1], inn, col, col, col);
+    }
+  }
+  function moGruda(g, cx, cy, cz, r, sy, col, R, jit, lo, hi, fine) {   // a clump of leaves as World's puff, without its underside (the chase camera is above the crowns): 14 faces of 20, about 50 of 80
+    const h = new GB(); API.puff(h, cx, cy, cz, r, sy, col, R, jit, lo, hi, fine);
+    for (let k = 0; k < h.P.length; k += 9) if ((h.P[k + 1] + h.P[k + 4] + h.P[k + 7]) / 3 > cy - r * sy * (fine ? 0.2 : 0.5)) for (const q of ['P', 'N', 'C']) g[q].push(...h[q].slice(k, k + 9));
+  }
   function moTreeGeo(kind) {
     const g = new GB(), R = rng(1698 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    const bark = [0.52, 0.44, 0.34];
     if (kind === 0) {
-      const lf = [0.3, 0.52, 0.2], lfD = [0.22, 0.42, 0.16], lean = 0.08;
-      cyl(g, 0, -0.02, 0, 0.025, 0.5, 5, bark, null, 0.021); cyl(g, lean * 0.5, 0.48, 0, 0.021, 0.48, 5, [0.58, 0.5, 0.38], null, 0.018);
-      const n = 8, tx = lean, ty = 0.95;
+      const tx = 0.07, ty = 0.9, n = 10;
+      moTube(g, [[0, -0.02, 0], [0.018, 0.42, 0], [tx, ty + 0.01, 0]], [0.026, 0.019, 0.016], 4, [0.56, 0.5, 0.42]);
       for (let k = 0; k < n; k++) {
-        const a = k / n * TAU + R() * 0.3, Lf = 0.24 + R() * 0.06, w = 0.045, c = k % 2 ? lf : lfD;
-        const mid = [tx + Math.cos(a) * Lf * 0.5, ty + 0.05, Math.sin(a) * Lf * 0.5], tip = [tx + Math.cos(a) * Lf, ty - 0.12 - R() * 0.06, Math.sin(a) * Lf];
-        const pl = [mid[0] - Math.sin(a) * w, mid[1], mid[2] + Math.cos(a) * w], pr = [mid[0] + Math.sin(a) * w, mid[1], mid[2] - Math.cos(a) * w], base = [tx, ty, 0], up = [tx, ty - 1, 0];
-        g.triO(base, pl, mid, c, up); g.triO(base, mid, pr, c, up); g.triO(pl, tip, mid, c, up); g.triO(mid, tip, pr, c, up);
+        const old = k % 2, a = k / n * TAU + (R() - 0.5) * 0.25, ca = Math.cos(a), sa = Math.sin(a), Lf = (old ? 0.4 : 0.35) + R() * 0.04, up = old ? 0.02 : 0.13 + R() * 0.04, dn = old ? 0.23 : 0.14;
+        const c = (old ? [0.27, 0.43, 0.15] : [0.32, 0.52, 0.19]), y = (t) => ty + up * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) - dn * t * t;
+        // (the middle rib and the leaflets' two edges hanging under it, wide and narrow by turns: the feathered outline)
+        const mid = (t) => [tx + ca * Lf * t, y(t), sa * Lf * t], edge = (t, w, q) => [tx + ca * Lf * t - sa * w * q, y(t) - w * 0.55, sa * Lf * t + ca * w * q];
+        const S = [[0, 0.012], [0.3, 0.075], [0.45, 0.04], [0.72, 0.07]], tip = mid(1), cT = c.map(v => v * 1.12), cL = c.map(v => v * 0.8);
+        for (const q of [-1, 1]) {
+          const N = [-sa * q * 0.5, 0.86, ca * q * 0.5], below = [tx + ca * Lf * 0.5, ty - 2, sa * Lf * 0.5];
+          for (let i = 0; i + 1 < S.length; i++) {
+            const A = mid(S[i][0]), B = mid(S[i + 1][0]), D = edge(S[i][0], S[i][1], q), E = edge(S[i + 1][0], S[i + 1][1], q);
+            g.triON(A, B, E, N, N, N, below, cT, cT, cL); if (i) g.triON(A, E, D, N, N, N, below, cT, cL, cL);
+          }
+          g.triON(mid(S[3][0]), tip, edge(S[3][0], S[3][1], q), N, N, N, below, cT, cL, cL);
+        }
       }
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
-      ico(g, 0, 0.64, 0, 0.42, 0.72, [0.3, 0.4, 0.2], R, 0.22);
-    } else {
-      cyl(g, 0, -0.02, 0, 0.1, 0.56, 6, [0.6, 0.53, 0.46], null, 0.075);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.5; cyl(g, Math.cos(a) * 0.1, 0.5, Math.sin(a) * 0.1, 0.022, 0.2, 4, [0.58, 0.51, 0.44], null, 0.014); }
-      ico(g, 0, 0.74, 0, 0.44, 0.34, [0.36, 0.44, 0.22], R, 0.3); nrLump(g, 0.2, 0.78, -0.12, 0.24, 0.45, [0.3, 0.38, 0.18], R, 0.2);
-    }
+      const bark = [0.42, 0.36, 0.29];
+      moTube(g, [[0, -0.02, 0], [0.01, 0.34, 0], [-0.1, 0.56, 0.05]], [0.036, 0.026, 0.014], 3, bark); moTube(g, [[0.01, 0.32, 0], [0.13, 0.58, -0.05]], [0.022, 0.012], 3, bark);
+      const c = [0.3, 0.42, 0.18];
+      for (const [x, y, z, r, k] of [[0, 0.72, 0, 0.33, 1.05], [0.22, 0.6, 0.06, 0.25, 1], [-0.16, 0.61, 0.19, 0.25, 0.92], [-0.1, 0.63, -0.21, 0.24, 1.06]]) moGruda(g, x, y, z, r, 0.78, c.map(v => v * k), R, 0.2, 0.6, 1.12, !x);   // (the top one rounder: it is the one seen from the chase camera)
+    } else if (kind === 2) {
+      const bark = [0.58, 0.54, 0.5];
+      moTube(g, [[0, -0.02, 0], [0.01, 0.16, 0.01], [0, 0.36, 0], [0, 0.5, 0]], [0.15, 0.135, 0.115, 0.06], 6, bark);
+      const c = [0.34, 0.45, 0.2];
+      for (let k = 0; k < 5; k++) {
+        const a = k / 5 * TAU + R() * 0.5, L = 0.24 + R() * 0.1, y = 0.68 + (k % 3) * 0.06 + R() * 0.04, x1 = Math.cos(a) * L, z1 = Math.sin(a) * L;
+        moTube(g, [[Math.cos(a) * 0.05, 0.38, Math.sin(a) * 0.05], [x1 * 0.62, y - 0.14, z1 * 0.62], [x1, y, z1]], [0.05, 0.03, 0.012], 3, bark);
+        moGruda(g, x1 * 1.08, y + 0.05, z1 * 1.08, 0.19 + R() * 0.05, 0.62, c.map(v => v * (0.92 + R() * 0.16)), R, 0.2, 0.62, 1.12);
+      }
+      moGruda(g, 0.02, 0.88, -0.02, 0.22, 0.55, c, R, 0.2, 0.62, 1.12);
+    } else { moTube(g, [[0, -0.02, 0], [0, 0.4, 0]], [0.02, 0.02], 3, [0.42, 0.36, 0.29]); ico(g, 0, 0.64, 0, 0.42, 0.72, [0.3, 0.4, 0.2], R, 0.22); }   // (the stem is under the ground: IChunks thins by the height)
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -497,7 +524,7 @@
 
     /* ---- the trees, within 60 m of the road only: palms, round-crowned shade trees and baobabs on the dry ground, bushes on the scrub, palms
        and shade trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });   // (both sides: the fronds from below)
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
@@ -506,12 +533,12 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'moTreeWind';
-    const TK = [new IChunks(moTreeGeo(0), tMat, 384), new IChunks(moTreeGeo(1), tMat, 384), new IChunks(moTreeGeo(2), tMat, 384)];   // (384 m chunks: fewer draw calls for the same trees; the picture the same)
+    const TK = [new IChunks(moTreeGeo(0), tMat, 384), new IChunks(moTreeGeo(1), tMat, 384), new IChunks(moTreeGeo(2), tMat, 384), new IChunks(moTreeGeo(3), tMat, 384)];   // (384 m chunks: fewer draw calls for the same trees; the picture the same)
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 shade tree, 2 baobab, 3 a bush (sunk)
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
+      if (sp === 3) TK[3].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
       else TK[sp].add(x, y, z, rot, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.25 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
     {
@@ -569,7 +596,7 @@
 
     /* ---- the rocks along the shore within 60 m of the road (the grey and ochre coral rock where the land meets the sea, not on the beaches) ---- */
     {
-      const rk = [0.72, 0.55, 0.44]; let nR = 0;
+      const rk = [0.61, 0.58, 0.52]; let nR = 0;   // (weathered coral limestone: grey, a little ochre)
       for (const [ax, az, bx, bz] of CO) {
         const len = Math.hypot(bx - ax, bz - az);
         for (let t = 0; t < len; t += 3.5) {
@@ -578,7 +605,19 @@
           { const sr = inSR(x, z); nrLump(sr ? off : scen.get(x, z), x, y, z, r0, 0.62, vary(rk, R, 0.1), R, 0.25); if (!sr) nR++; }
         }
       }
-      out.rocks = nR;
+      // the low broken ledge of the raised reef between them: flat grey slabs on the land's edge, in stretches with gaps (their own draws: nothing after them moves)
+      const Rl = rng(1712), rs = API.ROCK_SMOOTH; let nL = 0; API.ROCK_SMOOTH = true;
+      for (const [ax, az, bx, bz] of CO) {
+        const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len;
+        for (let t = 1; t < len; t += 2.4) {
+          const x0 = ax + ux * t, z0 = az + uz * t; if (nrDist(x0, z0) > 75 || crH(Math.floor(x0 / 26), Math.floor(z0 / 26), 33) < 0.3) continue;
+          const q = crH(x0, z0, 34) * 3.6 - 0.4, x = x0 + uz * q, z = z0 - ux * q, r0 = 0.8 + crH(x0, z0, 35) * 1.3;
+          if (seaD(x, z) > 0.8 || nrDist(x, z) < 8 || inSR(x, z, r0) || excluded(x, z)) continue;
+          const k = 0.86 + crH(x0, z0, 36) * 0.26;
+          API.rock(scen.get(x, z), x, nrGround(x, z) + 0.05, z, r0 * 1.25, r0 * 0.55, r0 * 0.85, Math.atan2(uz, ux) + (crH(x0, z0, 37) - 0.5) * 0.9, rk.map(v => v * k), Rl, 0.3, 0.5, 6); nL++;
+        }
+      }
+      API.ROCK_SMOOTH = rs; out.rocks = nR; out.rocksLedge = nL;
     }
 
     /* ---- the sea to the horizon (the channel and the ocean), the shore band (foam) along the coast near the road ---- */
@@ -654,7 +693,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.tlorisi = TLO;
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, clash: CUT.length, cut: nCut, cutOpp: nVoz, cutParts: nPart, cutNo, fill: nFill, fillOpp: nFillVoz, front: nFront, palmeObala: nPalm, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, clash: CUT.length, cut: nCut, cutOpp: nVoz, cutParts: nPart, cutNo, fill: nFill, fillOpp: nFillVoz, front: nFront, palmeObala: nPalm, stone: nStone, fans: nFans, rocks: out.rocks, rocksLedge: out.rocksLedge, rob };   // (read by the tests)
     out.stats.plocnik = PL;
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     if (dan) out.stats.dan = dan;

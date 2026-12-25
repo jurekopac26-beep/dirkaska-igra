@@ -116,13 +116,27 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 
 // ---- the sea just off OSM's coastline (P307, 24. 12. 2026; the world built here, tests/lib/svet.js): the height model's noise makes no islets in it ----
 {
-  const { ctx } = require('./lib/svet.js').buildWorld(C, 'mombasa'), A = ctx.World.api, LD = require('vm').runInContext('MO_DATA', ctx), CO = [], c = A.NRC;
+  const { ctx, scene, out } = require('./lib/svet.js').buildWorld(C, 'mombasa'), A = ctx.World.api, LD = require('vm').runInContext('MO_DATA', ctx), CO = [], c = A.NRC;
   for (const f of LD.coast) for (let k = 0; k + 3 < f.length; k += 2) CO.push([f[k], f[k + 1], f[k + 2], f[k + 3]]);
   const sea = (x, z) => { let bd = 1e9, bs = 1; for (const [ax, az, bx, bz] of CO) { const vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
     if (d < bd) { bd = d; bs = dx * vz - dz * vx > 0 ? -1 : 1; } } return bd * bs; };   // (+ on the sea, metres off the coastline)
   let cells = 0; const up = [];
   for (let x = A.NR.x0; x < A.NR.x1; x += c) for (let z = A.NR.z0; z < A.NR.z1; z += c) { const d = sea(x, z); if (d < 12 || d > 45 || A.nrDem(x, z) >= 2) continue; cells++; if (A.nrGround(x, z) > -0.2) up.push([x, z]); }
   check('the sea 12-45 m off the coastline lies over its floor everywhere (no islets that OSM does not have, e.g. at 3156 m, left)', cells > 200 && !up.length, `${cells} cells, above the water ${up.length}${up.length ? ': ' + up.slice(0, 3).map(p => p.map(Math.round).join('/')).join(', ') : ''}`);
+
+  // ---- the second round of the look (docs/proge/mombasa.md, »Videz, drugi krog«) in the same built world ----
+  // the trees: a palm's crown 8-9 m wide on a trunk of 10-15 m, a baobab's trunk at least a fifth of its height thick, and cheap enough for the phone
+  const w = out.stats;
+  check('look: the paving ends at the junctions with a kerb, the coral ledge lies along the shore between the rocks', w.plocnik.ends >= 20 && w.rocks > 100 && w.rocksLedge > 60, `kerbed ends ${w.plocnik.ends}, rocks ${w.rocks}, ledge slabs ${w.rocksLedge}`);
+  const m4 = new ctx.THREE.Matrix4(), kinds = new Map();
+  scene.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor) return; const p = o.geometry.attributes.position; let r = 0, lo = 1e9, hi = -1e9, x0 = 1e9, x1 = -1e9;
+    for (let k = 0; k < p.count; k++) { lo = Math.min(lo, p.getY(k)); hi = Math.max(hi, p.getY(k)); }
+    for (let k = 0; k < p.count; k++) if (p.getY(k) > 0.6 * hi) { x0 = Math.min(x0, p.getX(k)); x1 = Math.max(x1, p.getX(k)); }
+    for (let k = 0; k < p.count; k++) if (p.getY(k) < 0.05) r = Math.max(r, Math.hypot(p.getX(k), p.getZ(k)));
+    const n = o.geometry.index ? o.geometry.index.count : p.count, key = [n, r.toFixed(3)].join('/'), q = kinds.get(key) || kinds.set(key, { n, r, hi, w: x1 - x0, num: 0, crowns: [] }).get(key);
+    for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); q.num++; q.crowns.push(Math.hypot(m4.elements[0], m4.elements[2]) * q.w); } });
+  const K = [...kinds.values()].filter(q => q.hi > 0.85 && q.hi < 1.15 && q.num > 50), palm = K.find(q => q.r > 0.015 && q.r < 0.03), bao = K.find(q => q.r > 0.13), med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+  check('look: the palms, the shade trees and the baobabs of the sources, each at most 210 faces', !!palm && !!bao && K.every(q => q.n <= 630) && bao.r * 2 >= 0.2 && med(palm.crowns) > 7.5 && med(palm.crowns) < 10, K.map(q => `${q.num} x ${q.n / 3} faces, foot ${q.r.toFixed(3)}, crown ${med(q.crowns).toFixed(1)} m`).join('; '));
 }
 
 // the look after the sources (docs/proge/mombasa.md, »Videz 25. 12.«): the walls' and the roofs' colours, the blue of the centre only

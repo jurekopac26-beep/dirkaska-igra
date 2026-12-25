@@ -149,6 +149,24 @@ Fizika, potek ceste in širine so nespremenjeni. Odprto licenciranih fotografij 
 | ob cesti po 1350 m širok pesek | »Tla 3« (večinoma trava) | trava v zaplatah čez bankino do ograje |
 | ribnika z risanimi valovi | OSM: vodna ovira golf igrišča | mirna temna voda brez vzorca |
 
-Ostane: uličnih svetilk, dreves in drogov OSM tu nima, zato niso dodani; pusto zelenje ob obali in oblika krošenj; robnik na koncu tlaka pri križiščih.
+Ostane: uličnih svetilk, dreves in drogov OSM tu nima, zato niso dodani; pusto zelenje ob obali, oblika krošenj in robnik na koncu tlaka so v drugem krogu (spodaj).
 
 Viri (samo dejstva, brez prenosa besedil ali slik): bele stene z modro v središču ([Nation](https://nation.africa/kenya/counties/mombasa/paint-town-houses-white-orders-mombasa-county-20600), [Standard](https://standardmedia.co.ke/counties/article/2001287784/court-stops-painting-of-buildings-in-mombasa)), rdeči tlakovci na pločnikih ([Nation](https://www.nation.co.ke/counties/mombasa/Artificial-grass-make-Mombasa-green/1954178-4715226-99mxdcz/index.html)), sprehajališče s palmami ob obali ([Kenyans](https://www.kenyans.co.ke/node/58323)), strehe starega dela ([World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html)).
+
+## Videz, drugi krog (25. 12. 2026)
+
+Os, širine, višine tal, rob trka in mesta vseh 1144 dreves in grmov so enaki kot prej (primerjava zgoščenih vrednosti). Strani virov so bile prebrane samo v povzetkih iskanja, ne v celoti.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| palme z osmimi ravnimi listi, krošnja ~5 m | kokosova palma: krošnja 8–9 m, listi 4,5–5,5 m, sivorjavo deblo 30–40 cm | deset lokastih, nazobčanih listov v dveh legah, krošnja ~8 m, vitko ukrivljeno deblo (pravih listov je 30–35; manj zaradi risanja) |
+| baobab z ravno ploščo listja | baobab: močno nabreklo gladko sivo deblo, debele veje | nabreklo deblo, pet debelih vej, šop listja na koncu vsake |
+| senčna drevesa kot ena oglata krogla | vira za vrsto dreves ob tej cesti ni: **ocena** | krošnja iz štirih grud na razvejanem deblu |
+| tlak pri križiščih odrezan brez robnika | posledica igre, ne kraja; oblika robnika je **ocena** | robnik gre tudi čez 32 koncev tlaka |
+| obala gola, skale oranžne | dvignjen koralni apnenec, nizek klif ob kanalu; obiskovalci sedijo na koralni skali | sive skale in 248 nizkih plošč med njimi (gostota je ocena) |
+
+Ostane, od bolj do manj vidnega: velike prazne ravne strehe prvega kilometra (vira za zbiralnike vode ali drugo opremo v Mombasi ni najden); nasprotno vozišče brez črt (OSM 734532813 nima podatka o pasovih); ulične svetilke in drogovi (v OSM jih ob progi ni); raven konec tlaka pri 1350 m; stavbi `LD.bld` 78 in 79.
+
+Risanje na telefonu: povprečno 140 klicev na sliko (največ 201), 373 tisoč oglišč (največ 433 tisoč; meja proge 438 tisoč). Golden (`world`) osveži nočni krog.
+
+Viri (samo dejstva): kokosova palma ([Agroforestry](https://webarchive.library.unt.edu/web/20090116112216/http:/www.agroforestry.net/tti/Cocos-coconut.pdf), [NParks](https://www.nparks.gov.sg/florafaunaweb/flora/5/6/5618)), baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)), koralni apnenec ([VLIZ](https://www.vliz.be/imisdocs/publications/ocrd/246208.pdf), [GSA](https://gsa.confex.com/gsa/inqu/webprogram/Paper52782.html)), klif in koralna skala ob obalni cesti ([Standard](https://www.standardmedia.co.ke/article/2001470553)).
