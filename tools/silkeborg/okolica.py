@@ -1,6 +1,7 @@
 # Silkeborg, Danska: the asphalt and the dirt off the lap (OpenStreetMap, ODbL), for the game's track file: sk.pads, sk.poti, sk.vrata, sk.fence, and the scrub and the heath by the lap: sk.grm, sk.resa;
 # the car parks, the mown grass, the tree row, the mast: sk.park, sk.trava, sk.drevored, sk.jambor, sk.hise.
 #   python3 -I tools/silkeborg/okolica.py <map.osm>   -> tools/silkeborg/okolica.json and the sk of js/tracks/silkeborg.js (nothing else in it)
+# the rest of what is seen past them: sk.zid, sk.njive, sk.fence2, sk.ceste.
 # <map.osm>: https://api.openstreetmap.org/api/0.6/map?bbox=9.652,56.169,9.669,56.180 (OSM API 0.6; not in the repository).
 # tools/silkeborg/build.py reads okolica.json (scenery()), so both write the same sk.
 import json, math, os, re, sys
@@ -14,11 +15,18 @@ NEAR = 62   # m from the lap's centre line: the strip the chase camera sees (the
 RACE = {'102145329': 3, '102145335': 3, '303657519': 3, '102145328': 3, '338068115': 4.5, '102145331': 4.5, '338068128': 4.5, '338068121': 4.5,
         '338068124': 6.5, '102145334': 6.5, '338068129': 6.5, '358560149': 4.5}
 SERVICE = {'102146046': 2.5, '338068120': 2.75}   # the service road behind the pits, the public road's end by the car parks
-# dirt: tracks 2.6 m, paths 1.4 m wide (estimates). Not here: the grass path 785571763 and the side road 102146053 (def.stranske)
-DIRT = {'102146056': 1.3, '286929201': 1.3, '443048233': 0.7, '102146044': 0.7, '785571762': 0.7, '292483756': 0.7, '672537575': 0.7}
+# dirt: tracks 2.6 m, paths 1.4 m wide (estimates). Not here: the side road 102146053 (def.stranske)
+DIRT = {'102146056': 1.3, '286929201': 1.3, '443048233': 0.7, '102146044': 0.7, '785571762': 0.7, '292483756': 0.7, '672537575': 0.7, '234013324': 0.7}
 RUTS = {'785571761': 0.3}   # the grass track (grade5): two worn ruts 1.5 m apart
+GRASS = {'785571763': 0.4}   # the path over the grass (surface=grass): one trodden line
+# the roads past the car parks, whole within FAR of the lap: way -> [surface: 0 gravel (surface=gravel), 1 asphalt (a public road; no surface in OSM), half width (m): 2 lanes 5.5 m, estimated]
+ROADS = {'102146049': (0, 2.5), '102144578': (1, 2.75), '338068120': (1, 2.75)}
+FAR = 220
+WALL = ('1278798674', 60)   # the metal wall (barrier=wall, material=metal): the game's shared part (js/world-realizem13.js) has its first 75 m, up to 60 m from the lap; the rest here
+FENCE2 = '1278798670'   # the long fence that goes on past the 62 m strip: round the back of the paddock and the car parks
 GATE = ('102146053', 1.75)   # the gate on the side road and that road's half width
-HISE = {'250344873': 3.2, '250345358': 2.8, '927073498': 2.8}   # buildings missing in silkeborg.json: way -> height (m, estimated): by the car parks, two huts by the mast
+HISE = {'250344873': 3.2, '250345358': 2.8, '927073498': 2.8,
+        '250345387': 3.2, '250343699': 3.6, '250344463': 2.8, '250344840': 2.8}   # buildings missing in silkeborg.json: way -> height (m, estimated): by the car parks, two huts by the mast, four at the camp site past the end of the straight
 
 def main(path):
     J = json.load(open(os.path.join(HERE, 'silkeborg.json'))); tp = os.path.join(ROOT, 'js', 'tracks', 'silkeborg.js'); src = open(tp).read()
@@ -31,7 +39,7 @@ def main(path):
     off = lambda p: min(math.dist(p, q) for q in P)
     r1 = lambda run: [round(v, 1) for p in run for v in p]
 
-    def near(g):   # the runs of a line within NEAR of the lap: cut every 2 m, then only its own corners and the runs' ends kept
+    def near(g, NEAR=NEAR):   # the runs of a line within NEAR of the lap: cut every 2 m, then only its own corners and the runs' ends kept
         D = [((p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n), k == 0) for p, q in zip(g, g[1:]) for n in [max(1, math.ceil(math.dist(p, q) / 2))] for k in range(n)] + [(g[-1], True)]
         runs, cur = [], []
         for d in D + [None]:
@@ -41,7 +49,8 @@ def main(path):
         return runs
 
     O = dict(pads=[[0, hw, r1(line(i))] for i, hw in RACE.items()] + [[1, hw, r1(r)] for i, hw in SERVICE.items() for r in near(line(i))],
-             poti=[[0, hw, r1(r)] for i, hw in DIRT.items() for r in near(line(i))] + [[1, hw, r1(r)] for i, hw in RUTS.items() for r in near(line(i))])
+             poti=[[0, hw, r1(r)] for i, hw in DIRT.items() for r in near(line(i))] + [[1, hw, r1(r)] for i, hw in RUTS.items() for r in near(line(i))]
+                  + [[2, hw, r1(r)] for i, hw in GRASS.items() for r in near(line(i))])
     road = line(GATE[0]); O['vrata'] = []
     for n in root.iter('node'):   # the gate on the side road: [x, z, the road's direction (deg), its half width]
         p = N[n.get('id')]
@@ -50,6 +59,20 @@ def main(path):
             O['vrata'].append([round(p[0], 1), round(p[1], 1), round(math.degrees(math.atan2(road[k + 1][1] - road[k][1], road[k + 1][0] - road[k][0]))), GATE[1]])
     half = lambda run: [round(v * 2) / 2 for p in run for v in p]
     O['fence'] = [half(r) for i, w in W.items() if tags(w).get('barrier') == 'fence' for r in near(line(i))]
+    O['fence2'] = []   # the same fence farther off: its corners from the strip's edge on (the corner before the cut too, so the two meet)
+    g = line(FENCE2); cut = []
+    for p, q in zip(g, g[1:]):
+        n = max(1, math.ceil(math.dist(p, q) / 2))
+        for k in range(n + 1):
+            v = (p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)
+            if off(v) <= NEAR or off(v) > FAR:
+                if len(cut) > 1: O['fence2'].append(half([c for j, (c, corner) in enumerate(cut) if corner or j in (0, len(cut) - 1)]))
+                cut = []
+            elif not cut or math.dist(cut[-1][0], v) > 0.1: cut.append((v, k in (0, n)))
+    if len(cut) > 1: O['fence2'].append(half([c for j, (c, corner) in enumerate(cut) if corner or j in (0, len(cut) - 1)]))
+    g = line(WALL[0]); k = next(k for k, p in enumerate(g) if off(p) > WALL[1]); O['zid'] = [r1(g[k - 1:])]
+    O['ceste'] = [[kind, hw, r1(r)] for i, (kind, hw) in ROADS.items() for r in near(line(i), FAR)]
+    O['njive'] = [half(line(i)[:-1]) for i, w in W.items() if tags(w).get('landuse') == 'farmland' and min(off(p) for p in line(i)) < 200]   # the fields
     # the scrub and the heath by the lap as OSM draws them (closed ways with a corner within 95 m of the lap, whole): sk.grm (natural=scrub:
     # the bushes stand in them), sk.resa (natural=heath: the heather's own edge, finer than the land cover's 16 m cells)
     area = lambda v: [half(line(i)) for i, w in W.items() if tags(w).get('natural') == v and min(off(p) for p in line(i)) < 95]

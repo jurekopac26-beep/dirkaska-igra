@@ -100,13 +100,19 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `asphalt ${Math.round(L[0])} m (${ends} pieces join), dirt ${Math.round(L[1])} m, fences ${Math.round(L[2])} m, through buildings or mounds: ${hit.length}`);
 }
 const pts2 = (p) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push([p[k], p[k + 1]]); return o; };
-// 5c. the surroundings (OSM too): the four car parks clear of the road, the mast 160 m off, the row of trees, the mown lawns, the three buildings added
+// 5c. the surroundings (OSM too): the four car parks clear of the road, the mast 160 m off, the row of trees, the mown lawns, the seven buildings added; farther off
+// the metal wall going on where js/world-realizem13.js's one ends, the paddock's fences and roads, the fields beyond the woods, none on the road
 {
   const sk = def.sk, area = (p) => { let a = 0; for (let k = 0; k < p.length; k += 2) { const j = (k + 2) % p.length; a += p[k] * p[j + 1] - p[j] * p[k + 1]; } return Math.abs(a) / 2; };
   const A = sk.park.reduce((a, p) => a + area(p), 0), off = Math.min(...sk.park.flatMap(p => pts2(p).map(([x, z]) => near(x, z).off))), m = near(...sk.jambor.flat());
-  check('the surroundings: 4 car parks of 2.5-2.8 ha together, none on the road; the lattice mast 150-170 m off; a row of trees, over 20 mown lawns, 3 buildings more',
-    sk.park.length === 4 && A > 25000 && A < 28000 && off > 14 && m.off > 150 && m.off < 170 && sk.drevored.length === 1 && sk.trava.length > 20 && sk.hise.length === 18,
+  check('the surroundings: 4 car parks of 2.5-2.8 ha together, none on the road; the lattice mast 150-170 m off; a row of trees, over 20 mown lawns, 7 buildings more',
+    sk.park.length === 4 && A > 25000 && A < 28000 && off > 14 && m.off > 150 && m.off < 170 && sk.drevored.length === 1 && sk.trava.length > 20 && sk.hise.length === 42,
     `${Math.round(A)} m2, ${off.toFixed(0)} m from the road's middle, mast ${m.off.toFixed(0)} m off at ${Math.round(m.d)} m, ${sk.trava.length} lawns`);
+  const len = (p) => { let a = 0; for (let k = 2; k < p.length; k += 2) a += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); return a; }, sum = (l) => l.reduce((a, p) => a + len(p), 0), min = (l) => Math.min(...l.flatMap(p => pts2(p).map(([x, z]) => near(x, z).off)));
+  const W = sk.zid[0], C = sk.ceste.map(q => q[2]), D = [min(sk.zid), min(sk.fence2), min(C), min(sk.njive)], F = sk.njive.reduce((a, p) => a + area(p), 0) / 1e4;
+  check('farther off: the metal wall\'s other 110-130 m, over 500 m of fences and over 300 m of roads round the paddock and the car parks, over 10 ha of fields; the wall, the fences and the fields over 40 m from the road\'s middle, the roads clear of the barriers (over 20 m)',
+    sk.zid.length === 1 && len(W) > 110 && len(W) < 130 && sum(sk.fence2) > 500 && sum(C) > 300 && F > 10 && Math.min(D[0], D[1], D[3]) > 40 && D[2] > 20,
+    `wall ${Math.round(len(W))} m, fences ${Math.round(sum(sk.fence2))} m, roads ${Math.round(sum(C))} m, fields ${F.toFixed(1)} ha; the nearest ${D.map(d => d.toFixed(0)).join(', ')} m off`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {

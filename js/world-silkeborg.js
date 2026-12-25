@@ -28,6 +28,7 @@
   let SAND = () => 0;   // (the sand's mask of the build under way: colMod makes it, the verges use it)
   API.skSand = (x, z) => SAND(x, z);   // (the sand's mask for the roadside tufts of js/world-chase-bt47.js: nothing grows on the sand)
   const SK_SANDC = [2.1, 1.46, 2.3];   // (the sand's colour over the grass picture: pale, not green, so the grass shader leaves it)
+  const NJIVE = [[1.75, 1.36, 1.5], [0.95, 1.05, 0.85], [1.6, 1.28, 1.35]];   // (OSM's fields, landuse=farmland, at the end of the summer: stubble after the harvest, a green crop, stubble; OSM has no crops: estimates)
   const SK_PADK = [0.9, 0.74];   // (the asphalt off the lap: the circuit's own a little paler than the lap, the service roads worn grey)
   // is (x, z) on one of the lines ([[kind, half width, [x, z, ...]], ...]), m metres wider: the lines' own boxes first
   function onLines(L) {
@@ -239,22 +240,24 @@
       house(scen.get(x, z), x, y, z, L, W, rot, h, wc, rc);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
-    const pg = new API.RB(true), DIRT = [[0.92, 1.0, 0.9], [0.74, 0.84, 0.72]];   // the dirt tracks and paths: ribbons on the ground, a row every 2 m, sandy; the grass track two worn ruts; ending at the barriers
-    const path = (p, hw, c, o) => {
+    const pg = new API.RB(true), DIRT = [[0.92, 1.0, 0.9], [0.74, 0.84, 0.72], [0.62, 0.8, 0.5]], ROADS = [[0.88, 1.0, 1.04], [0.4, 0.45, 0.52]];   // the dirt tracks and paths: ribbons on the ground, a row every 2 m, sandy; the grass track two worn ruts; ending at the barriers;
+    // the path over the grass one trodden line; the roads past the car parks (def.sk.ceste) gravel or worn asphalt, their edges straight
+    const path = (p, hw, c, o, road) => {
       let prev = -1, v = 0; const pts = [];
       for (let k = 2; k < p.length; k += 2) { const dx = p[k] - p[k - 2], dz = p[k + 1] - p[k - 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 2)); for (let q = k > 2 ? 1 : 0; q <= n; q++) pts.push([p[k - 2] + dx * q / n, p[k - 1] + dz * q / n]); }
       pts.forEach(([x, z], j) => {
         const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, i = T.nearestIdx(x, z), d = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i];
         if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / 3;
         if (Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) + hw + 0.8 || (naCesti && naCesti(x, z, 0)) || tar(x, z, 0)) { prev = -1; return; }
-        const w = hw * (0.9 + 0.2 * API.NR.n1(x * 9 + 70, z * 9)), k = 0.94 + 0.12 * API.NR.n3(x * 5, z * 5 + 30), E = [o - w, o, o + w].map(q => [x + nx * q, z + nz * q]);   // (its edges a little uneven)
+        const w = hw * (road ? 1 : 0.9 + 0.2 * API.NR.n1(x * 9 + 70, z * 9)), k = 0.94 + 0.12 * API.NR.n3(x * 5, z * 5 + 30), E = [o - w, o, o + w].map(q => [x + nx * q, z + nz * q]);   // (its edges a little uneven)
         const r = pg.row(E.map(([ex, ez]) => [ex, nrGround(ex, ez) + 0.05, ez]), [0.92, 1.04, 0.92].map(q => c.map(u => u * k * q)), [-w, 0, w].map(q => [q / 3, v]));
         if (prev >= 0) { pg.link(prev, r, 0, 2); st.poti += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]); } prev = r;
-        exclPush(x, z, 1.6);   // (no trees on it)
+        exclPush(x, z, road ? hw + 1 : 1.6);   // (no trees on it)
       });
     };
-    const tar = onLines(sk.pads), dirt = onLines(sk.poti);
-    for (const [kind, hw, p] of sk.poti || []) for (const o of kind ? [-0.75, 0.75] : [0]) path(p, hw, DIRT[kind], o);
+    const tar = onLines(sk.pads), dirt = onLines(sk.poti), cesta = onLines(sk.ceste);
+    for (const [kind, hw, p] of sk.poti || []) for (const o of kind === 1 ? [-0.75, 0.75] : [0]) path(p, hw, DIRT[kind], o);
+    { const m = st.poti; for (const [kind, hw, p] of sk.ceste || []) path(p, hw, ROADS[kind], 0, true); st.ceste = Math.round(st.poti - m); st.poti = m; }
     carParks(ctx, pg, st);
     if (!pg.empty) { const m = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'poti'; root.add(m); }
     st.poti = Math.round(st.poti);
@@ -266,7 +269,7 @@
       for (const q of [0.12, L / 2, L]) box(g, hx + tx * (q + 0.08), yy + 0.2, hz + tz * (q + 0.08), 0.05, 0.95, 0.05, a, C);
       exclPush(x, z, 3); st.vrata++;
     }
-    const open = (x, z) => (naCesti && naCesti(x, z, 0.3)) || tar(x, z, 0.3) || dirt(x, z, 0.3);   // (a fence opens where a side road, the circuit's asphalt or a path goes through)
+    const open = (x, z) => (naCesti && naCesti(x, z, 0.3)) || tar(x, z, 0.3) || dirt(x, z, 0.3) || cesta(x, z, 0.3);   // (a fence opens where a side road, the circuit's asphalt or a path goes through)
     const inStand = (i, o) => {   // (in a grandstand's plan, def.stands: from its front, 2.6 m behind the barrier, to 2.5 m behind its last row, 3 m past its ends; or from its own line)
       const m = ((i * T.ds - T.startS) % T.len + T.len) % T.len, bar = o > 0 ? T.br[i] : T.bl[i], d = Math.abs(o) - bar;
       for (const [sa, sb, side, rows, , , , , front, line] of T.def.stands || []) if (line) {   // (a stand on its own line: along it and out of it)
@@ -276,7 +279,7 @@
       return false;
     };
     const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds) && !inStand(i, o); };
-    for (const f of sk.fence || []) {   // a fence: chain link 2 m high (the debris fences' picture), a post every 3 m
+    for (const f of (sk.fence || []).concat(sk.fence2 || [])) {   // a fence: chain link 2 m high (the debris fences' picture), a post every 3 m; def.sk.fence2: the same one farther off, round the paddock and the car parks
       let acc = 0;
       for (let k = 2; k < f.length; k += 2) {
         const ax = f[k - 2], az = f[k - 1], bx = f[k], bz = f[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 3));
@@ -292,6 +295,21 @@
     }
     if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
     st.fence = Math.round(st.fence);
+    for (const f of sk.zid || []) {   // the metal wall's part farther off (OSM barrier=wall, material=metal), going on from js/world-realizem13.js's 75 m: 2 m high (an estimate, no height in OSM), its colour and thickness
+      const M = [0.6, 0.62, 0.65], t = 0.125, H = 2; st.zid = 0;
+      for (let k = 2; k < f.length; k += 2) {
+        const ax = f[k - 2], az = f[k - 1], L = Math.hypot(f[k] - ax, f[k + 1] - az), ux = (f[k] - ax) / L, uz = (f[k + 1] - az) / L, n = Math.ceil(L / 8);
+        for (let q = 0; q < n; q++) {
+          const at = (d) => { const x = ax + ux * d, z = az + uz * d, y = nrGround(x, z); return (s, u) => [x - uz * t * s, y + u, z + ux * t * s]; };
+          const a = at(L * q / n - (q ? 0 : t)), b = at(L * (q + 1) / n + (q + 1 < n ? 0 : t)), m = a(0, 1), e = b(0, 1), C = m.map((v, i) => (v + e[i]) / 2), g = scen.get(C[0], C[2]);
+          for (const s of [-1, 1]) g.quadO(a(s, -0.3), b(s, -0.3), b(s, H), a(s, H), M, C);
+          g.quadO(a(-1, H), b(-1, H), b(1, H), a(1, H), M, C);
+          if (k + 2 === f.length && q + 1 === n) g.quadO(b(-1, -0.3), b(1, -0.3), b(1, H), b(-1, H), M, C);
+          exclPush(C[0], C[2], 5); st.zid += L / n;
+        }
+      }
+      st.zid = Math.round(st.zid);
+    }
     for (const [x, z] of sk.jambor || []) { mast(scen.get(x, z), x, nrGround(x, z), z, 40); exclPush(x, z, 4); st.mast = 1; }   // (no height in OSM: 40 m is an estimate)
     if (World.ext.silkeborgDan) st.dan = World.ext.silkeborgDan(ctx);   // the race day round the circuit (js/world-silkeborg-dan.js)
     return st;
@@ -313,7 +331,7 @@
       tvSkip: [1, 5, 7, 12], recov: [0, 3, 10], photo: [0, 3, 8, 13], jets: [[0.97, 0.97, 0.97], [0.97, 0.97, 0.97], [0.97, 0.97, 0.97]],
       colMod: (P) => {   // late summer on the sandy heath: the grass drier and paler, the heather in bloom in purple patches, brown where it is old, the sand
         const sk = API.T.def.sk || {}, sand = SAND = skSand(API.T.def), heath = skHeath(API.T.def), T = API.T, lap = []; for (let i = 0; i < T.N; i += 4) lap.push(T.px[i], T.pz[i]);
-        const mownA = skMask(sk.trava || []), inLap = skMask([lap]), mown = (x, z) => Math.max(mownA(x, z), inLap(x, z));   // (the infield is mown all over: OSM leaves gaps between its lawns there)
+        const mownA = skMask(sk.trava || []), inLap = skMask([lap]), field = (sk.njive || []).map(p => skMask([p])), mown = (x, z) => Math.max(mownA(x, z), inLap(x, z));   // (the infield is mown all over: OSM leaves gaps between its lawns there)
         return (x, z, c) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.93 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
           c[0] *= k * 1.02; c[1] *= k * 0.97; c[2] *= k * 0.9;
@@ -321,6 +339,8 @@
             c[0] = lerp(c[0], c[0] * 1.22 + 0.04, dry); c[1] = lerp(c[1], c[1] * 1.06 + 0.02, dry); c[2] = lerp(c[2], c[2] * 1.02, dry); }
           const nn = API.nrNear(x, z), rough = (1 - mown(x, z)) * nrLCf(x, z, 0) * (nn.i < 0 ? 1 : sstep(0.5, 6, nn.dd)) * DRY * (1 - burnt);   // (past the barriers, outside the lap and OSM's landuse=grass: grass nobody mows, longer, straw and brown at the end of the summer)
           if (rough > 0) { const v = 0.9 + 0.3 * P.n3(x * 2.3 + 11, z * 2.3 - 70); c[0] = lerp(c[0], c[0] * 1.2 * v + 0.02, rough); c[1] = lerp(c[1], c[1] * 1.0 * v + 0.02, rough); c[2] = lerp(c[2], c[2] * 1.3 * v + 0.04, rough); }
+          let q = -1, fv = 0; for (let k = 0; k < field.length; k++) { const v = field[k](x, z); if (v > fv) { fv = v; q = k; } }
+          if (fv > 0 && (fv *= nrLCf(x, z, 0)) > 0) { const s = NJIVE[q % 3], v = 0.94 + 0.12 * n; for (let a = 0; a < 3; a++) c[a] = lerp(c[a], s[a] * v, fv); }   // (the fields)
           const hf = Math.max(nrLCf(x, z, 2), heath(x, z) * (1 - nrLCf(x, z, 1)));   // (the land cover's heath and scrub; the heath of OSM to its own edge, not under the plantations)
           if (hf > 0) { const bl = sstep(0.38, 0.66, P.n1(x * 0.9 + 40, z * 0.9 - 60)), dk = 0.92 + 0.16 * m;   // the heather: purple in bloom, brown where it is old
             c[0] = lerp(c[0], lerp(1.34, 1.52, bl) * dk, hf * 0.8); c[1] = lerp(c[1], lerp(0.84, 0.74, bl) * dk, hf * 0.8); c[2] = lerp(c[2], lerp(1.26, 1.96, bl) * dk, hf * 0.8); }
