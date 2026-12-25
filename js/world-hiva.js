@@ -646,14 +646,14 @@
     };
     API.hvZid = zid;
     for (const [k, fl] of LD.walls) {
-      if (k > 1) continue;
+      if (k !== 0) continue;   // (the retaining wall, kind 1, and the fences: API.hvDraw)
       for (let q = 0; q + 3 < fl.length; q += 2) {
         const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3]; if (Math.hypot(bx - ax, bz - az) < 0.6) continue;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || naStranski(mx, mz, -0.6)) continue;   // (nor across a side road)
-        zid(ax, az, bx, bz, k === 1 ? 1.8 : 1.4, 0.45, vary([0.82, 0.7, 0.54], R, 0.04));
+        zid(ax, az, bx, bz, 1.4, 0.45, vary([0.82, 0.7, 0.54], R, 0.04));
       }
     }
-    const tlaCh = new Chunks(256, true); if (API.hvDraw) API.hvDraw(scen, out, tex, { ch: tlaCh, mean: gTex.hvMean });   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
+    const tlaCh = new Chunks(256, true), pavCh = new Chunks(256, true); if (API.hvDraw) API.hvDraw(scen, out, tex, { ch: tlaCh, pav: pavCh, mean: gTex.hvMean });   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
 
     /* ---- the far land beyond the corridor (200 m cells): the oasis's fields and gardens and the town, a little lower so its edge hides under
        the near tiles ---- */
@@ -737,7 +737,7 @@
       const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
       for (const o of hG.children) { const q = o.geometry; q.setAttribute('hvA', q.attributes.uv); q.deleteAttribute('uv'); }
     }
-    scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true);   // (tlaCh: the gardens, lawns and scrub, over the ground and with its texture)
+    scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true); pavCh.addTo(sceneryGroup, pMat, false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;

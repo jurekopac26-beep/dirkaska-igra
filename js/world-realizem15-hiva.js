@@ -116,7 +116,8 @@
     [783.6, -266.1, 785.8, -261.1, 803.7, -219.1, 821.4, -190.1, 835.8, -163.5],   // way 1092293996
     [523, 101.9, 522.2, 97.4, 530.3, 71.8, 515, 64.1, 522.7, 39.6],   // way 1494642100
   ]];
-  const WAY_COL = [[0.76, 0.73, 0.68], [0.68, 0.65, 0.6], [0.7, 0.61, 0.47]], WAY_W = [2.2, 2, 1.4];
+  const WAY_COL = [[0.76, 0.73, 0.68], [0.68, 0.65, 0.6], [0.7, 0.61, 0.47]], WAY_W = [2.2, 2, 1.4], WAY_ROB = [1, 0.75, 0.4];   // (WAY_ROB: from what part of the half width the ground comes in)
+  const TLAK = [0.86, 0.845, 0.82];   // (the paving's tint on its texture, as the road's own stretch of it)
   // the scrub at the foot of the city wall (natural=scrub: 1038066655, 1038066656, 1038066657, 1038066659)
   const SCRUB = [
     [30.6, -58.5, -35.7, 147.7, -31.4, 149.3, -28.9, 145.8, -17, 149.6, -23.2, 170.6, -36.8, 166, -40.1, 166.8, -47.1, 191.1, -38.5, 196.5, -15.1, 207.1, 278.5, 307.3, 281.6, 296.9, -7, 206.4, -10.9, 203.4, -13.1, 199.2, 0.9, 104.2, 23.9, -1.7, 37, -55.8],
@@ -232,7 +233,7 @@
   };
 
   /* ---- the rest, into the scenery chunks: the ground patches, the water, the walls, the fences, the shelters, the benches ---- */
-  A.hvDraw = (scen, out, tex, gnd) => {   // (gnd: { ch, mean }, chunks with the ground's texture and that texture's mean)
+  A.hvDraw = (scen, out, tex, gnd) => {   // (gnd: { ch, pav, mean }, chunks with the ground's texture, with the paving's, and the mean of the ground's)
     const G = A.NR.G, R = rng(1860), n1 = valueNoise2(1861, 6), n2 = valueNoise2(1862, 21);
     const cov = (x, z) => {   // the trees' crowns over the ground (the grid of the terrain's own shade)
       const C = G.cov; if (!C) return 0;
@@ -241,23 +242,23 @@
     };
     const tone = (c, amt) => (x, z) => { const k = (1 + (n1(x, z) - 0.5) * amt + (n2(x, z) - 0.5) * amt) * (1 - 0.25 * cov(x, z)); return [c[0] * k, c[1] * k, c[2] * k]; };
     const nml = (p) => { const a = nrGround(p[0] - 4, p[2]) - nrGround(p[0] + 4, p[2]), b = nrGround(p[0], p[2] - 4) - nrGround(p[0], p[2] + 4), l = Math.hypot(a, 8, b); return [a / l, 8 / l, b / l]; };   // (the ground's slope, not the small triangles': the footways lit evenly)
-    const put = (poly, colf, lift, tla, gc) => {   // a small polygon in one triangle of the terrain, laid on it (gc: into the chunks with the ground's texture)
+    const put = (poly, colf, lift, tla, gc) => {   // a small polygon in one triangle of the terrain, laid on it (gc: into the chunks with the ground's or the paving's texture)
       if (poly.length < 3) return;
-      const v = poly.map(p => [p[0], (tla || nrGround)(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = (gc || scen).get(poly[0][0], poly[0][1]);
+      const v = poly.map(p => [p[0], (tla || nrGround)(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = (gc || scen).get(poly[0][0], poly[0][1]), uk = gc && gc === gnd.pav ? 5 : 14;
       for (let i = 1; i + 1 < v.length; i++) {
         if (Math.abs((v[i][0] - v[0][0]) * (v[i + 1][2] - v[0][2]) - (v[i + 1][0] - v[0][0]) * (v[i][2] - v[0][2])) < 2e-3) continue;
-        if (gc) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1], [v[0][0] / 14, -v[0][2] / 14], [v[i][0] / 14, -v[i][2] / 14], [v[i + 1][0] / 14, -v[i + 1][2] / 14]);
+        if (gc) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1], [v[0][0] / uk, -v[0][2] / uk], [v[i][0] / uk, -v[i][2] / uk], [v[i + 1][0] / uk, -v[i + 1][2] / uk]);
         else if (tla) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1]); else
         g.triUp(v[0], v[i], v[i + 1], [c[0], c[i], c[i + 1]]);
       }
     };
-    const patch = (con, holes, col, amt) => {   // an area of OSM as a patch on the terrain: a whole triangle of the mesh where the area covers it
+    const patch = (con, holes, col, amt, gc) => {   // an area of OSM as a patch on the terrain: a whole triangle of the mesh where the area covers it
       const B = new Map(), colf = tone(col, amt), H = NRC * NRC / 2;
       for (const t of tris(con, holes)) pieces(G, t, (p, i, j, h) => { const k = (j * G.nx + i) * 2 + h; let b = B.get(k); if (!b) B.set(k, b = { a: 0, p: [], i, j, h }); b.a += area(p); b.p.push(p); });
       for (const b of B.values()) {
         const xa = G.x0 + b.i * NRC, za = G.z0 + b.j * NRC;
-        if (b.a > H - 0.01) put(cutOff(b.h ? [[xa + NRC, za + NRC], [xa, za + NRC], [xa + NRC, za]] : [[xa, za], [xa + NRC, za], [xa, za + NRC]]), colf);
-        else for (const p of b.p) put(cutOff(p), colf);
+        if (b.a > H - 0.01) put(cutOff(b.h ? [[xa + NRC, za + NRC], [xa, za + NRC], [xa + NRC, za]] : [[xa, za], [xa + NRC, za], [xa, za + NRC]]), colf, 0, null, gc);
+        else for (const p of b.p) put(cutOff(p), colf, 0, null, gc);
       }
     };
     /* what grows: the same areas with the ground's texture, their colour coming in over the last w metres, unevenly (the outline of OSM is
@@ -278,7 +279,7 @@
     zelenica(PARK, [FOUNTAIN], [0.42, 0.48, 0.28], 0.18, 1.2);
     patch(FOUNTAIN, null, [0.76, 0.73, 0.68], 0.05);   // (fountain=dry: flat stone, no water)
     for (const p of GRASS) zelenica(p, null, [0.45, 0.5, 0.29], 0.18, 1.2);
-    patch(PAVING, null, [0.7, 0.67, 0.62], 0.06);
+    patch(PAVING, null, gnd ? TLAK : WAY_COL[0], 0.16, gnd && gnd.pav);
 
     if (pond) {   // the water: the game's shared water (waterMat), one mesh
       const gw = new GB(true), wc = [1, 1, 1], W = pond.W, Q = (p) => [p[0], W, p[1]], uv = (p) => [p[0] / 16, -p[1] / 16];
@@ -296,6 +297,11 @@
     };
     const clear = (x, z) => { const n = nrNear(x, z); return !(n.i >= 0 && n.dd < 0.8); };
     const near = (ax, az, bx, bz) => nrDist((ax + bx) / 2, (az + bz) / 2) <= 60 && clear(ax, az) && clear(bx, bz) && clear((ax + bx) / 2, (az + bz) / 2);
+    for (const [k, fl] of typeof HV_DATA !== 'undefined' && HV_DATA.walls || []) if (k === 1) line(fl, 3, (ax, az, bx, bz) => {   // (OSM's retaining wall by the paving: a low flat-topped one of pale stone; its height and stone have no source)
+      if (!near(ax, az, bx, bz)) return;
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2, c = vary([0.72, 0.68, 0.61], R, 0.03);
+      box(scen.get(mx, mz), mx, Math.min(nrGround(ax, az), nrGround(bx, bz)) - 0.3, mz, Math.hypot(bx - ax, bz - az) + 0.36, 0.8, 0.36, Math.atan2(bz - az, bx - ax), c, [c[0] * 1.08, c[1] * 1.08, c[2] * 1.07], true);
+    });
     for (const f of WALLS) line(f, 6, (ax, az, bx, bz) => { if (near(ax, az, bx, bz)) A.hvZid(ax, az, bx, bz, 1.4, 0.45, vary([0.82, 0.7, 0.54], R, 0.04)); });   // the walls, as the world's mud-brick wall
     const FC = [0.62, 0.62, 0.6];
     const post = (g, x, z, ang) => box(g, x, nrGround(x, z) - 0.2, z, 0.09, 1.8, 0.09, ang, FC, null, true);
@@ -343,15 +349,21 @@
       const x = (t[0][0] + t[1][0] + t[2][0]) / 3, z = (t[0][1] + t[1][1] + t[2][1]) / 3; if (!ovira(x, z)) fn(t);
     };
     WAYS.forEach((K, kind) => {
-      const colf = tone(WAY_COL[kind], 0.07), hw = WAY_W[kind] / 2;
+      const C = WAY_COL[kind], M = gnd && kind ? gnd.mean : [1, 1, 1], gc = gnd && (kind ? gnd.ch : gnd.pav), hw = WAY_W[kind] / 2, ro = gnd ? WAY_ROB[kind] : 1, vr = ro < 1 ? [1, ro, -ro, -1] : [1, -1];
+      const osn = tone(gnd && !kind ? TLAK : [C[0] / M[0], C[1] / M[1], C[2] / M[2]], gnd ? 0.16 : 0.07);
       for (const f of K) {
         const p = pts(f), n = p.length, e = p.map((q, i) => {   // (the mitred offsets)
           const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
           const U = lu ? [u[0] / lu, u[1] / lu] : [v[0] / lv, v[1] / lv], V = lv ? [v[0] / lv, v[1] / lv] : U; let mx = -(U[1] + V[1]), mz = U[0] + V[0]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
-          const m = hw / Math.max(0.5, -mx * U[1] + mz * U[0]); return [[q[0] + mx * m, q[1] + mz * m], [q[0] - mx * m, q[1] - mz * m]];
+          const m = hw / Math.max(0.5, -mx * U[1] + mz * U[0]); return vr.map(k => [q[0] + mx * m * k, q[1] + mz * m * k]);
         });
-        for (let i = 0; i + 1 < n; i++) for (const tr of [[e[i][0], e[i][1], e[i + 1][1]], [e[i][0], e[i + 1][1], e[i + 1][0]]])
-          pieces(G, tr, (q) => { for (let k = 1; k + 1 < q.length; k++) drobi([q[0], q[k], q[k + 1]], (t) => put(cutOff(t, offW), colf, 0.1, tlaP)); });
+        for (let i = 0; i + 1 < n; i++) {
+          const a = p[i], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, nz = (a[0] - b[0]) / l;
+          const colf = ro < 1 ? (x, z) => {   // (trodden into the ground: its colour comes in towards the sides, unevenly)
+            const c = osn(x, z), g = A.nrGCol(x, z), t = 1 - sstep(ro, 1, Math.abs((x - a[0]) * nx + (z - a[1]) * nz) / hw + (gub(x, z) - 0.5) * 0.3); return [lerp(g[0], c[0], t), lerp(g[1], c[1], t), lerp(g[2], c[2], t)]; } : osn;
+          for (let r = 0; r + 1 < vr.length; r++) for (const tr of [[e[i][r], e[i][r + 1], e[i + 1][r + 1]], [e[i][r], e[i + 1][r + 1], e[i + 1][r]]])
+          pieces(G, tr, (q) => { for (let k = 1; k + 1 < q.length; k++) drobi([q[0], q[k], q[k + 1]], (t) => put(cutOff(t, offW), colf, 0.1, tlaP, gc)); });
+        }
       }
     });
 
