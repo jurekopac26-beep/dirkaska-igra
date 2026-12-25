@@ -93,9 +93,197 @@
     pa.needsUpdate = ha.needsUpdate = true;
   }
 
+  /* ---- the ground by the road (the shared builder's meadow was flat colour under a stretched pebble picture, with hard-edged patches and
+     yellow cones on it): the terrain's and the verge's own materials get the grass, the gravel and the rock per pixel, from two small pictures
+     drawn here. No geometry and no draw call: where the vertex colour is green or straw it is grass, where it is grey it is bare ground, on a
+     steep face rock (projected from the side); beside the asphalt a gravel shoulder with a ragged edge. Soft patches of drier and lusher grass
+     by a slow noise. Late summer, the end of August: the hue stays the satellite's (Sentinel-2, 31. 8. 2025, def.col) ---- */
+  const TLA = { near: 0.41, mid: 0.067, wide: 0.0113, rock: 0.092, gravel: [0.44, 0.43, 0.405], lush: [0.86, 0.97, 0.9], dry: [1.13, 1.0, 0.98] };
+  function noiseTile(S, R, oct) {   // a seamless noise, 0..1: value noise of oct[k] cells to the tile, each octave as strong as given
+    const a = new Float32Array(S * S); let sum = 0;
+    for (const [n, k] of oct) {
+      const g = new Float32Array(n * n); for (let q = 0; q < g.length; q++) g[q] = R(); sum += k;
+      for (let y = 0; y < S; y++) { const v = y / S * n, j = Math.floor(v), tv = v - j, sv = tv * tv * (3 - 2 * tv), j0 = j % n * n, j1 = (j + 1) % n * n;
+        for (let x = 0; x < S; x++) { const u = x / S * n, i = Math.floor(u), tu = u - i, su = tu * tu * (3 - 2 * tu), i1 = (i + 1) % n;
+          a[y * S + x] += k * lerp(lerp(g[j0 + i], g[j0 + i1], su), lerp(g[j1 + i], g[j1 + i1], su), sv); } }
+    }
+    let lo = 9, hi = -9; for (let q = 0; q < a.length; q++) { a[q] /= sum; lo = Math.min(lo, a[q]); hi = Math.max(hi, a[q]); }
+    for (let q = 0; q < a.length; q++) a[q] = (a[q] - lo) / (hi - lo); return a;
+  }
+  // a grey picture of S x S px drawn by f(put): put(x, y, r, fn) calls fn at every copy of (x, y) that touches the tile, so the picture has no seam
+  function tilePic(S, base, f) {
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = grey(base); x.fillRect(0, 0, S, S); x.lineCap = 'round';
+    f(x, (px, py, r, fn) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = px + a * S, Y = py + b * S; if (X > -r && X < S + r && Y > -r && Y < S + r) fn(X, Y); } });
+    const d = x.getImageData(0, 0, S, S).data, o = new Float32Array(S * S); for (let q = 0; q < o.length; q++) o[q] = d[q * 4] / 255; return o;
+  }
+  const grey = (v) => { const g = Math.round(255 * Math.max(0, Math.min(1, v))); return 'rgb(' + g + ',' + g + ',' + g + ')'; };
+  function tex3(S, r, g, b) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), m = [0, 0, 0];
+    for (let q = 0; q < S * S; q++) { [r, g, b].forEach((a, k) => { im.data[q * 4 + k] = Math.round(255 * a[q]); m[k] += a[q]; }); im.data[q * 4 + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
+  }
+  // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
+  function grassPic(S) {
+    const R = API.rng(7411), k = S / 512;
+    const gr = tilePic(S, 0.2, (x, put) => {
+      const n = 15000; for (let q = 0; q < n; q++) {
+        const t = q / n, px = R() * S, py = R() * S, a = R() * 6.283, l = (13 + 25 * R()) * k, b = (R() - 0.5) * 0.9, v = 0.16 + 0.5 * t + (R() - 0.5) * 0.3;
+        x.strokeStyle = grey(v); x.lineWidth = (1.1 + 1.5 * R()) * k;
+        put(px, py, l, (X, Y) => { x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + Math.cos(a) * l * 0.55, Y + Math.sin(a) * l * 0.55, X + Math.cos(a + b) * l, Y + Math.sin(a + b) * l); x.stroke(); });
+        if (q % 23 === 0) { const w = (2.4 + 3.2 * R()) * k; x.fillStyle = grey(v * 0.9); put(px, py, w * 2, (X, Y) => { x.beginPath(); x.ellipse(X, Y, w * 1.6, w, a, 0, 6.283); x.fill(); }); }
+      } });
+    const st = tilePic(S, 0.44, (x, put) => {
+      for (let q = 0; q < 7000; q++) { const w = (0.8 + 5.4 * Math.pow(R(), 4)) * k, e = 0.6 + 0.4 * R(), a = R() * 3.14, v = 0.3 + 0.5 * R(), px = R() * S, py = R() * S;
+        put(px, py, w * 2, (X, Y) => { x.fillStyle = grey(0.2); x.beginPath(); x.ellipse(X + w * 0.25, Y + w * 0.3, w * 1.12, w * e * 1.12, a, 0, 6.283); x.fill();
+          x.fillStyle = grey(v); x.beginPath(); x.ellipse(X, Y, w, w * e, a, 0, 6.283); x.fill(); }); } });
+    return tex3(S, gr, st, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]));
+  }
+  // the lava's rock (dark grey massive andesite of the Gudauri flow): blocks parted by joints, big ones broken into smaller, each its own grey and tilted its own way,
+  // some joints open, most only a line, the faces grained; r: the colour, g: how much of a crack is here, b: noise
+  function rockPic(S) {
+    const R = API.rng(7417), col = new Float32Array(S * S), crk = new Float32Array(S * S), fine = noiseTile(S, R, [[17, 1], [41, 0.9], [89, 0.8], [S / 3 | 0, 0.6]]), big = noiseTile(S, R, [[3, 1], [7, 0.8], [13, 0.5]]);
+    const cells = (n, sx, sy, warp) => { const P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push([(i + 0.04 + 0.92 * R()) / n, (j + 0.04 + 0.92 * R()) / n, R(), R() * 6.283, 0.35 + 0.65 * R()]);
+      return (x, y, o) => { const u = (x + warp * (big[o] - 0.5) * S) / S, v = (y + warp * (fine[o] - 0.5) * S * 0.25) / S, ci = Math.floor(u * n), cj = Math.floor(v * n); let d1 = 9, d2 = 9, b = P[0], c2 = P[0], bx = 0, by = 0;
+        for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = P[((cj + q + 2 * n) % n) * n + (ci + p + 2 * n) % n], dx = (u - c[0] - Math.floor((ci + p) / n)) * n * sx, dy = (v - c[1] - Math.floor((cj + q) / n)) * n * sy, d = Math.hypot(dx, dy) * 0.6 + 0.4 * Math.max(Math.abs(dx), Math.abs(dy));
+          if (d < d1) { d2 = d1; c2 = b; d1 = d; b = c; bx = dx; by = dy; } else if (d < d2) { d2 = d; c2 = c; } }
+        return [b[2], Math.max(-1, Math.min(1, bx * Math.cos(b[3]) + by * Math.sin(b[3]))), d2 - d1, Math.min(b[4], c2[4])]; }; };
+    const A = cells(4, 0.8, 1.3, 0.16), B = cells(11, 0.95, 1.15, 0.05);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const o = y * S + x, a = A(x, y, o), b = B(x, y, o), f = fine[o], ca = Math.min(1, a[2] / 0.07), cb = Math.min(1, b[2] / 0.1), k = (0.3 + 0.7 * ca) * (1 - b[3] * 0.5 * (1 - cb) * (b[3] > 0.6 ? 1 : 0.35));
+      col[o] = Math.max(0, Math.min(1, (0.5 + 0.2 * (a[0] - 0.5) + 0.22 * a[1] + 0.12 * (b[0] - 0.5) + 0.12 * b[1] + 0.3 * (f - 0.5) + 0.26 * (big[o] - 0.5)) * k)); crk[o] = 1 - ca * (0.7 + 0.3 * cb);
+    }
+    return tex3(S, col, crk, big);
+  }
+  function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
+    const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mK = G.k.mean[0], c = TLA.gravel.map(f3).join(', ');
+    mat.onBeforeCompile = (sh, r) => {
+      prev.call(mat, sh, r); sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdK = { value: G.k.t };
+      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying float vGdO;\n';
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
+        (verge ? 'float gdE = 0.0;' : ''),
+        '#ifdef USE_COLOR',
+        '{',
+        '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );',
+        '  vec3 g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
+        '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b, gN = g2.b * 0.55 + gw * 0.45;',
+        '  float gk = smoothstep( 0.32, 0.68, smoothstep( 0.05, 0.17, vColor.g - vColor.b ) + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.3 );',   // (grass or bare ground)
+        '  float ge = 0.5 + 1.5 * ( g2.b - 0.42 ) + 0.9 * ( g1.b - 0.5 ), gs = smoothstep( ge + 0.3, ge - 0.22, vGdO + ( g1.g - 0.5 ) * 0.35 );',   // (the shoulder's gravel: a ragged edge half a metre from the asphalt, more or less)
+        '  vec3 gG = vColor * mix( vec3( ' + TLA.lush + ' ), vec3( ' + TLA.dry + ' ), smoothstep( 0.3, 0.75, gN ) ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
+        '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.6 + 0.4 * g2.r / ' + f3(mG) + ' ) * ( 0.84 + 0.32 * gw );',
+        '  vec3 gS = mix( vColor, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b );',
+        '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
+        '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk );',
+        '  if ( gr > 0.01 ) {',
+        '    float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) );',
+        '    vec3 k1 = mix( texture2D( gdK, vGdP.xy * ' + f3(TLA.rock) + ' ).rgb, texture2D( gdK, vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 ).rgb, gx );',
+        '    float gl = smoothstep( 0.4, 0.62, gN + 0.35 * ( k1.b - 0.5 ) + 0.5 * ( gn.y - 0.62 ) + 0.18 * k1.g );',   // (ledges and gullies between the outcrops: earth, scree and thin grass)
+        '    vec3 gR = vColor * mix( vec3( 0.86, 0.87, 0.89 ), vec3( 1.02, 0.86, 0.76 ), smoothstep( 0.5, 0.85, k1.b ) * 0.7 ) * ( 0.12 + 0.88 * k1.r / ' + f3(mK) + ' );',   // (dark grey; some of it weathered reddish)
+        '    vec3 gT = mix( gS, vec3( 0.37, 0.39, 0.2 ) * ( 0.3 + 0.7 * g1.r / ' + f3(mG) + ' ), smoothstep( 0.42, 0.62, g2.b + 0.4 * ( gn.y - 0.62 ) ) );',
+        '    gC = mix( gC, mix( gR, gT, gl ), gr );',
+        '  }',
+        '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
+        (low ? '' : ['  #if NUM_DIR_LIGHTS > 0',
+          '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gl = length( gL.xz );',
+          '    vec3 g3 = texture2D( gdA, ( gp + gL.xz / max( gl, 1e-3 ) * 0.022 ) * ' + f3(TLA.near) + ' ).rgb;',
+          '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, g1.r - g3.r, gk * ( 1.0 - gs ) ) * 1.1 * min( gl / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gr );',
+          '  #endif'].join('\n')),
+        '}',
+        '#endif'].join('\n'));
+      if (verge) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
+    };
+    const key = 'gudauriTla|' + (verge ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
+  }
+  // how far past the asphalt's edge each vertex of the verge lies (attribute gdO); the vertices stand on the road's cross-sections, in order along it
+  function vergeOff(geo, far) {
+    const p = geo.attributes.position, a = new Float32Array(p.count); let i = 0;
+    for (let q = 0; q < p.count; q++) {
+      const x = p.getX(q), z = p.getZ(q); if (far) { a[q] = far; continue; }
+      if (!q) { let b = Infinity; for (let k = 0; k < T.N; k++) { const d = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (d < b) { b = d; i = k; } } }
+      let bi = i, bd = Infinity; for (let k = Math.max(0, i - 6); k <= Math.min(T.N - 1, i + 6); k++) { const dx = x - T.px[k], dz = z - T.pz[k], al = Math.abs(dx * T.tx[k] + dz * T.tz[k]) + 0.001 * Math.abs(dx * T.nx[k] + dz * T.nz[k]); if (al < bd) { bd = al; bi = k; } }
+      i = bi; a[q] = Math.max(0, Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) - T.wAt(i));
+    }
+    geo.setAttribute('gdO', new THREE.BufferAttribute(a, 1));
+  }
+  function ground(o) {
+    const low = LOD.tier === 0, S = low ? 256 : 512, grit = API.vrGritTex(), G = { a: grassPic(S), k: rockPic(S / 2) };
+    const gi = grit.image, d = gi.getContext('2d').getImageData(0, 0, gi.width, gi.height).data; let m = 0; for (let q = 0; q < d.length; q += 4) m += d[q]; G.mean = m / (d.length / 4) / 255;
+    if (o.out.ownTex) o.out.ownTex.push(G.a.t, G.k.t); groundShader(o.tMat, G, false, low);
+    const seen = new Set(); let n = 0;
+    o.root.traverse((q) => { const M = q.isMesh && q.material; if (!M || M.map !== grit || M.transparent || M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry, 0); n++; });
+    G.n = n; return G;
+  }
+
+  /* ---- the grass that stands up: tufts of blades beside the road, two crossed cards each with a picture of blades drawn here, in the ground's own colours and
+     patches (tint()), short on the verge and taller farther out. One instanced mesh to CH metres of road, drawn within TUFT.far of the camera only (it sinks into the
+     ground before that), so there are two to four draw calls; none on asphalt, side roads, paths, forecourts, bare ground and rock ---- */
+  const TUFT = { ch: 80, far: 135, per: 5.6, reach: 13 };
+  function bladePic(low) {   // two pictures side by side: blades fanning out of the ground; light tips, dark feet
+    const W = low ? 256 : 512, H = W / 4, c = document.createElement('canvas'), R = API.rng(7433), k = W / 512; c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
+    for (const half of [0, 1]) for (let q = 0; q < 120; q++) {
+      const t = q / 120, bx = (half + 0.06 + 0.88 * R()) * W / 2, l = H * (0.36 + 0.6 * Math.pow(R(), 1.3)) * (1 - 0.35 * Math.abs(((bx * 2 / W) % 1) - 0.5) * 2), lean = (R() - 0.5) * 0.9 * l, w = (2.2 + 2.6 * R()) * k, v = 0.5 + 0.42 * t + 0.12 * (R() - 0.5), n = 7;
+      for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1) / n, P = (u) => [Math.max(half * W / 2 + 2 * k, Math.min((half + 1) * W / 2 - 2 * k, bx + lean * u * u)), H - l * (u - 0.12 * u * u) * 1.1]; const A = P(a), B = P(b);
+        x.strokeStyle = 'rgb(' + [1.02, 1, 0.92].map((m, e) => Math.round(255 * Math.min(1, v * (0.5 + 0.5 * a) * (e === 0 ? m + 0.1 * a : m)))).join(',') + ')'; x.lineWidth = Math.max(0.7 * k, w * (1 - 0.8 * a)); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke(); }
+    }
+    const im = x.getImageData(0, 0, W, H), d = im.data; for (let q = 0; q < d.length; q += 4) if (!d[q + 3]) { d[q] = 120; d[q + 1] = 122; d[q + 2] = 105; } x.putImageData(im, 0, 0);   // (no black fringe where nothing is drawn)
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z)
+    const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
+    return (x, z) => { const n = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37) * 0.55 + at(x * TLA.wide + 0.11, z * TLA.wide + 0.11) * 0.45, t = sstep(0.3, 0.75, n); return [0, 1, 2].map(k => lerp(TLA.lush[k], TLA.dry[k], t) * (0.94 + 0.12 * n)); };
+  }
+  function tuftMat(map, W, low) {
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uWind = W || { value: 0 };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
+        'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); transformed.y *= 1.0 - smoothstep( ' + (TUFT.far - 45).toFixed(1) + ', ' + (TUFT.far - 8).toFixed(1) + ', distance( tfO.xyz, cameraPosition ) );',
+        low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.1 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.07 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+    };
+    const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
+  }
+  function tufts(o, G) {
+    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [];
+    if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
+    const base = new THREE.BufferGeometry(), P = [], U = [], C = [], N = [], I = [];
+    for (const [k, a] of [[0, 0.3], [1, 1.87]]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.06, -cz, cx, -0.06, cz, cx, 1, cz, -cx, 1, -cz); U.push(k / 2 + 0.004, 0, k / 2 + 0.496, 0, k / 2 + 0.496, 1, k / 2 + 0.004, 1); for (let q = 0; q < 4; q++) { N.push(0, 1, 0); const c = q < 2 ? 0.78 : 1.12; C.push(c, c, c); } I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+    const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
+    const nCh = Math.ceil(T.N * T.ds / TUFT.ch), step = Math.round(TUFT.ch / T.ds), mx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(); let sum = 0;
+    for (let c = 0; c < nCh; c++) {
+      const i0 = c * step, i1 = Math.min(T.N - 1, i0 + step), L = []; let x0 = 0, y0 = 0, z0 = 0; if (i0 >= T.N - 1) break;
+      const im = (i0 + i1) >> 1; x0 = T.px[im]; z0 = T.pz[im]; y0 = T.hy[im];
+      for (let n = Math.round((i1 - i0) * T.ds * 2 * TUFT.per * (low ? 0.45 : 1)); n-- > 0;) {
+        const f = i0 + R() * (i1 - i0), i = Math.floor(f), s = R() < 0.5 ? -1 : 1, e = 0.8 + TUFT.reach * Math.pow(R(), 1.55), r1 = R(), r2 = R(), r3 = R(), r4 = R(), w = T.wAt(i) + e, t = f - i;
+        const x = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, q = API.vrNear(x, z); if (q.dd < 0.75 || excluded(x, z) || inLake && inLake(x, z)) continue;
+        const g = API.plGCol(x, z), gb = g[1] - g[2]; if (gb < 0.085 + 0.05 * r4) continue;   // (bare ground, rock)
+        const y = API.vergeTop(x, z); if (!(y > -1e5)) continue;
+        const far = sstep(2.5, 8, q.dd), h = lerp(0.15 + 0.13 * r1, 0.24 + 0.3 * r1 * r1, far), wd = lerp(0.75, 1.15, far) * (0.8 + 0.5 * r2), k = tn(x, z), v = 1.55 * (0.9 + 0.2 * r3);
+        L.push([x - x0, y - y0, z - z0, r3 * 6.283, wd, h, g[0] * k[0] * v, g[1] * k[1] * v, g[2] * k[2] * v]);
+      }
+      if (!L.length) continue;
+      const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex(I); let rad = 0;
+      const m = new THREE.InstancedMesh(geo, mat, L.length); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3);
+      L.forEach((a, k) => { q4.setFromAxisAngle(up, a[3]); mx.compose(ps.set(a[0], a[1], a[2]), q4, sc.set(a[4], a[5], a[4])); m.setMatrixAt(k, mx); m.setColorAt(k, col.setRGB(a[6], a[7], a[8])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = m.receiveShadow = false; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
+    }
+    root.add(grp); return { M, sum, upd: (cam) => { const p = cam.position; for (const c of M) { const q = c.m.position; c.m.visible = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
+  }
+
+  const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
+  let LOD, T, SOP = null; API.sync.push(() => { ({ LOD, T } = API); });
+  function rob(o) {   // all that this file draws by the road
+    const st = o.out.gudauriRob = {};
+    const G = ground(o); st.verge = G.n;
+    SOP = tufts(o, G); st.sopi = SOP.sum;
+  }
   World.ext.gudauri = (scene, tex, opts) => {
-    const out = API.buildPrelaz(scene, tex, opts, LK), FAR = out && out.dyn && out.dyn.irFar;
-    if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); FAR.upd = update; if (out.stats) out.stats.kavkazVerts = s.verts; }
+    // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
+    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, plantR: [120, 45], flowers: 0.3,
+      extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
+    const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
+    if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
     return out;
   };
 })();
