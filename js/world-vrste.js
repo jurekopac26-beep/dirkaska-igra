@@ -26,7 +26,12 @@
       .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
   }
   function blizu(sh) {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <begin_vertex>', ['#include <begin_vertex>', VRF,
+    // kot: ogel šopa v smeri zaslona (desno, gor, proti kameri); 0 pri deblu in vejah
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA + '\nattribute vec3 kot;').replace('#include <beginnormal_vertex>', ['#include <beginnormal_vertex>', VRF,
+      'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz );',
+      'vec3 vrN = normalize( cameraPosition - vrF - vec3( 0.0, 0.6 * uMere.y * vrY, 0.0 ) ), vrR = normalize( vec3( vrN.z + 1e-4, 0.0, - vrN.x ) ), vrK = ( vrR * kot.x + cross( vrN, vrR ) * kot.y + vrN * kot.z ) * vrY;'].join('\n'))
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = normalize( transformedNormal ) + ( viewMatrix * vec4( vrK * 0.45 / max( length( vrK ), 1e-5 ), 0.0 ) ).xyz;')
+      .replace('#include <begin_vertex>', ['#include <begin_vertex>', 'transformed += vec3( dot( vrK, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrK.y / vrY, dot( vrK, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );',
       'float vrS = position.y * position.y / uMere.y * 0.011, vrP = vrF.x * 0.31 + vrF.z * 0.23, vrO = position.y / uMere.y * 2.5;',
       'transformed.x += vrS * sin( uVrW * 1.7 + vrP + vrO ); transformed.z += vrS * 0.7 * sin( uVrW * 1.31 + vrP * 1.3 );'].join('\n')).replace('#include <shadowmap_vertex>', SENCA);
     pike(sh, 'vrT < vVr');
@@ -54,8 +59,8 @@
   }
   const prazna = () => new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
   function nastavi(t, at) { t.image = { data: at.mip[0].data, width: at.N, height: at.N }; t.mipmaps = at.mip; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
-  function geo(p, n, c, u, i) {
-    const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(a, k); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('color', A(c, 3)); g.setAttribute('uv', A(u, 2)); g.setIndex(A(i, 1)); return g;
+  function geo(p, n, c, u, i, o) {
+    const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(a, k); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('color', A(c, 3)); g.setAttribute('uv', A(u, 2)); if (o) g.setAttribute('kot', A(o, 3)); g.setIndex(A(i, 1)); return g;
   }
 
   /* ---------------- 2. katera vrsta je to ---------------- */
@@ -91,7 +96,7 @@
     return ownRnd(() => {
       const n = S.tier === 0 ? 128 : 256, l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
-      V.near = geo(g.p, g.n, g.c, g.u, g.i); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
+      V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
       V.tex = prazna(); if (!TEX[n]) TEX[n] = nastavi(prazna(), LK.atlas(n));
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', TEX[n], LK.OJACENJE * LUC, THREE.DoubleSide);
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); V.kosi.push({ im, cx, cz, r }); };
