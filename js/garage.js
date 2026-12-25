@@ -110,9 +110,9 @@
   const haveAdd = (k, el, v) => { if (!v || !EL[el] || isStock(el, v)) return; const a = k.have[el] || (k.have[el] = []), n = optN(v); if (!a.includes(n)) a.push(n); };
   const haveIt = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(v))));
   const haveFitted = (k) => { for (const el in k.parts) haveAdd(k, el, k.parts[el]); };
-  // (a car's parts, colour and wear as saved: { deli, color, stripe, cond })
+  // (a car's parts, colour and wear as saved: { deli, color, stripe, cond }; izb: the colour the player's own pick, kept on a car not bought in its factory colour too, B860)
   const carFrom = (o, c) => { o.parts = fromDeli(c.deli); if (c.wreck && typeof c.wreck === 'object') o.wreck = c.wreck; else delete o.wreck;   // (point 16 A: the race's damage, kept till the service)
-    o.color = Number.isInteger(c.color) && c.color >= 0 && c.color < COLORS.length ? c.color : o.color; o.stripe = c.stripe !== false; o.sc = Number.isInteger(c.sc) && c.sc >= 0 && c.sc < COLORS.length ? c.sc : -1; o.num = Number.isInteger(c.num) && c.num >= 1 && c.num <= 99 ? c.num : 0;
+    o.color = Number.isInteger(c.color) && c.color >= 0 && c.color < COLORS.length ? c.color : o.color; if (c.izb === true) o.izb = true; else delete o.izb; o.stripe = c.stripe !== false; o.sc = Number.isInteger(c.sc) && c.sc >= 0 && c.sc < COLORS.length ? c.sc : -1; o.num = Number.isInteger(c.num) && c.num >= 1 && c.num <= 99 ? c.num : 0;
     o.have = {}; if (c.have && typeof c.have === 'object') for (const el in c.have) if (EL[el] && Array.isArray(c.have[el])) o.have[el] = c.have[el].filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= 16 && a.indexOf(n) === i);
     for (const k of ['clean', 'body', 'engine']) o.cond[k] = c.cond && Number.isFinite(c.cond[k]) ? Math.min(1, Math.max(0, c.cond[k])) : o.cond[k]; };
   // (a save kept safe as the game's: a full storage makes room by dropping ghosts, js/shramba.js)
@@ -248,8 +248,8 @@
     for (const id of ORDER) if (S.cars[id].own && !cars.includes(id)) cars.push(id);
     c.money = Math.max(0, Math.round(S.money)); c.cars = cars; c.upg = {}; for (const id of cars) c.upg[id] = levels(S.cars[id].parts);
     const gc = {}; for (const id of ORDER) { const k = S.cars[id], d = toDeli(k.parts);
-      if (k.own || Object.keys(d).length || k.color !== color0(id) || !k.stripe || k.sc >= 0 || k.num) { gc[id] = { deli: d, color: k.color, stripe: k.stripe, cond: Object.assign({}, k.cond), have: JSON.parse(JSON.stringify(k.have)) };
-        if (k.sc >= 0) gc[id].sc = k.sc; if (k.num) gc[id].num = k.num; if (k.wreck) gc[id].wreck = k.wreck; } }   // (sc: the stripes' colour, an index into COLORS; num: the car's own number, 1..99; none: auto, the model's: docs/novosti-e.md V2)
+      if (k.own || Object.keys(d).length || k.color !== color0(id) || k.izb || !k.stripe || k.sc >= 0 || k.num) { gc[id] = { deli: d, color: k.color, stripe: k.stripe, cond: Object.assign({}, k.cond), have: JSON.parse(JSON.stringify(k.have)) };
+        if (k.izb) gc[id].izb = true; if (k.sc >= 0) gc[id].sc = k.sc; if (k.num) gc[id].num = k.num; if (k.wreck) gc[id].wreck = k.wreck; } }   // (sc: the stripes' colour, an index into COLORS; num: the car's own number, 1..99; none: auto, the model's: docs/novosti-e.md V2)
     const sk = {}; for (const id of ORDER) if (S.cars[id].own && S.cars[id].skoda) sk[id] = S.cars[id].skoda; if (Object.keys(sk).length) c.skoda = sk; else delete c.skoda;
     c.garage = { car: S.car, cars: gc }; if (S.rent) c.rent = { id: S.rent }; else delete c.rent;
     keepItem(CKEY, JSON.stringify(c));
@@ -428,6 +428,7 @@
       el.setAttribute('aria-label', (el.id === 'g-prev' ? tr('Prejšnji avto') : tr('Naslednji avto')) + ': ' + model(id).name); }
     near = new Set([S.car, pv, nx, at(2), at(-2)]);   // (P864: the cars whose pictures are wanted now; those queued for cars tapped past: dropped)
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
+    if (G.ahead) G.ahead((back ? [pv, nx] : [nx, pv]).filter(id => id !== S.car).map(spec));   // (built beforehand: there at the next tap)
     // IZBERI PROGO: the flag, for the player's car or one rented; else grey, its words: buy or rent the car first (answer 3 of 2. 11.)
     const tb = $('g-track');
     if (own || rented) { tb.disabled = false; tb.classList.remove('not'); flagButton(); }
@@ -691,7 +692,8 @@
   }
   // (another profile: its car on the table (the same car again: shown at once with its parts and colour, else a swap))
   function carAgain() { if (G.cur && G.cur.M.id === S.car) G.reshow(spec(S.car)); else G.swap(spec(S.car)); }   // (queued: not over a show that plays)
-  function step(d) { const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
+  let back = false;   // (the way the cars were leafed last)
+  function step(d) { back = d < 0; const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
@@ -715,9 +717,11 @@
     if (G.cabTilts) { hoodOff(); G.openPart('hood', false); }   // (B742: a cab over its engine down before the service)
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
+  // (a car not bought: the colour picked is the player's, saved also when it is the one shown already or the factory's: the menu and the race draw it, B860)
+  const izbral = (c, col) => { if (c.own || c.izb) return; c.izb = true; if (col === c.color) save(); };
   // a colour circle: the car painted in the glass chamber (the paint's show, G.paint), free, no menu (N24, 16. 12. 2026)
   function doPaint(col) {
-    const c = C(); if (!c || !COLORS[col] || col === c.color) return;
+    const c = C(); if (!c || !COLORS[col]) return; izbral(c, col); if (col === c.color) return;
     if (!c.own) { ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.paint(COLORS[col][0], stripeOf(c)); return; }   // (a car not bought: the same paint show, free, nothing else changed; user 18. 12. 2026: »vrni animacijo«)
     lastCost = 0; ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; delete c.wreck; delete c.skoda; karOut(S.car, 0); save(); render(); queueThumbs([S.car]);
     G.paint(COLORS[col][0], stripeOf(c));
@@ -731,7 +735,7 @@
   }
   function doNum(d) { const c = C(); if (!c.own) return; c.num = (numOf(S.car) - 1 + d + 99) % 99 + 1; save(); if (menu) drawMenu(); }
   function paintNow(col) {
-    const c = C(); if (!c || !COLORS[col] || col === c.color) return;
+    const c = C(); if (!c || !COLORS[col]) return; izbral(c, col); if (col === c.color) return;
     ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
   }
   function buy() {
