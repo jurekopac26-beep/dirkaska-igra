@@ -18,6 +18,9 @@
 // - the grass, two wheels on it at 100 km/h, coasting: 0.08-0.18 g more slowing than on the asphalt (the video: 0.1-0.15 g), the car
 //   fidgets (the path's turn jitters, rms > 1.5 deg/s; on the asphalt < 0.3); slicks on the makadam corner about as hard as in
 //   cs (0.95-1.15 x: their stages as quick as in cs)
+// - the brakes on loose ground (NVK.brkLs): the tyres' share of them follows the side grip there, so 100-0 km/h on the grass, the tall
+//   grass and the sand is longer than on the asphalt (before 25. 12. as short, the drag on top of brakes almost as good as there), in a
+//   puddle about as long as on the makadam beside it; on the makadam as in cs
 // - the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
 // - the rivals' pace (NVK.aiSpr): their skills spread 0.6 as far as in cs, the fastest the same
 // - the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: at least as far as in
@@ -134,6 +137,11 @@ for (const id of ['rally', 'kaze']) {
   const fN = ay(HN, 'formula'), fS = ay(HC, 'formula'), lN = ay(HN, 'lm'), lS = ay(HC, 'lm');
   ok('slicks on the makadam: the formula and the prototype corner about as hard as in cs (0.95-1.15 x; 70 km/h, full lock)', [fN / fS, lN / lS].every(r => r >= 0.95 && r <= 1.15),
     `formula ${f(fN)} g (cs ${f(fS)}), prototype ${f(lN)} g (cs ${f(lS)})`);
+  const d100 = (H, id, sf) => { H.surf(sf); const r = H.longi(id).d100; H.surf(0); return r; };
+  const br = ['kaze', 'rally', 'titan'].map(id => { const as = d100(HN, id, 0); return { id, gr: d100(HN, id, 2) / as, tall: d100(HN, id, 9) / as, sand: d100(HN, id, 3) / as, pud: d100(HN, id, 6) / d100(HN, id, 5), mak: d100(HN, id, 5) - d100(HC, id, 5) }; });
+  ok('the brakes on loose ground (100-0 km/h): longer than on the asphalt on the grass (1.1-1.5 x) and on the sand (1.2-1.7 x), in a puddle no shorter than on the makadam beside it (0.9 x or more); on the makadam as in cs',
+    br.every(r => r.gr >= 1.1 && r.gr <= 1.5 && r.tall >= 1 && r.tall <= 1.5 && r.sand >= 1.2 && r.sand <= 1.7 && r.pud >= 0.9 && Math.abs(r.mak) < 0.05),
+    br.map(r => `${r.id} grass ${f(r.gr)} x, tall ${f(r.tall)} x, sand ${f(r.sand)} x, puddle ${f(r.pud)} x`).join('; '));
 }
 
 // ---- the Kolibri's own tyres (Car.kt, as cs): worn tyres corner less hard, a burning one less still ----

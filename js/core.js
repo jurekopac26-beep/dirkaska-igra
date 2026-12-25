@@ -2647,6 +2647,9 @@ const Core = (function () {
                        // that would lift the rear off on the brakes; 1.6 g of braking moves ~10 % of the weight to the front)
     comb: 1.1,         // friction ellipse: the drive / brake force that leaves an axle no side grip, x its side peak
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
+    brkLs: [0, 0, 1, 1, 0, 0, 1, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
+                       // grip (0.55 + 0.45 x tr): on the grass, the sand and in a puddle the drag came on top of brakes almost as good as on asphalt, and the
+                       // car stopped sooner than there (0 = as cs: the hard ground, the makadam)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
     capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
     lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02, knW: 0.05, knT: 0.6, knA: 0.3, knM: 0.45,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
@@ -3788,7 +3791,7 @@ const Core = (function () {
       // ---- per-wheel surfaces (as cs): each axle's drive and side grip, the drag on each side; a wheel kicked up off a kerb grips less ----
       const Z = this.nvZ || (this.nvZ = [0, 0, 0, 0, 0, 0, 0, 0]);   // (the kerbs' lift of each wheel, m, and its rate, m/s: below)
       const tw = this.tw, wpos = _wpos; wpos[0][0] = a; wpos[0][1] = -tw; wpos[1][0] = a; wpos[1][1] = tw; wpos[2][0] = -b; wpos[2][1] = -tw; wpos[3][0] = -b; wpos[3][1] = tw;
-      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0, bmF = 0, bmR = 0, lsn = 0;
+      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0, bmF = 0, bmR = 0, lsn = 0, bL = 1;
       const gn = this.nvG || (this.nvG = [0, 0, 0, 0]);   // (the grass's bumps under each wheel, -1..1: below)
       const kg = this.kt ? ktGrip(this) : null;   // (the Kolibri's own tyres, Car.kt, as cs: each wheel's wear, cold after a stop; a tyre on fire)
       for (let k = 0; k < 4; k++) {
@@ -3800,6 +3803,7 @@ const Core = (function () {
         const bmp = 1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35); if (k < 2) bmF += bmp * 0.5; else bmR += bmp * 0.5;   // (a wheel going up over a kerb or a bump grips less)
         const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * bmp;   // (slicks on loose ground: K.slick of cs's side grip lost)
         if (k < 2) muF += tr * 0.5; else muR += tr * 0.5; if (sf === 1) { curb++; kb |= 1 << k; }
+        if (K.brkLs[sf]) bL -= 0.25 * K.brkLs[sf] * (1 - S.lat / (0.55 + 0.45 * S.tr));   // (the brakes on loose ground: K.brkLs)
         if (sf === 2 || sf === 9) { const n = Math.sin(K.grK * (1.9 * wx + 0.7 * wz)) * Math.sin(K.grK * (1.3 * wz - 0.4 * wx) + 1.7); gn[k] = n; gb |= 1 << k; if (k < 2) gF += n; else gR += n; }   // (the grass, the tall grass too: a bumpy field, the same bumps in the same place)
         const ld = (M.looseDrag && off ? M.looseDrag : 1) * (sf === 2 || sf === 9 ? K.grassD + (1 - K.grassD) * sstep(K.grassS[0], K.grassS[1], Math.abs(this.nvA || 0)) : 1);   // (the grass: K.grassD of cs's drag, all of it in a seen slide, K.grassS; the tall grass: cs's own drag for it, as much more than the grass's as in cs)
         const c0 = wl ? S.c0 * ld + LOSTW.c0 : fl ? S.c0 * ld + FLAT.c0 : S.c0 * ld + FLAT.c0 * pf, c1 = wl ? S.c1 * ld + LOSTW.c1 : fl ? S.c1 * ld + FLAT.c1 : S.c1 * ld + FLAT.c1 * pf;
@@ -3876,10 +3880,10 @@ const Core = (function () {
       let spin = 0;
       if (Math.abs(F) > Fdmax) { spin = Math.abs(F) / Fdmax - 1; F = Math.sign(F) * Fdmax; }
       this.spin = thr > 0.2 && grounded ? spin * (M.spinK || 1) : 0;
-      // ---- brakes (as cs): a quick ramp, capped below the grip ----
+      // ---- brakes (as cs, but for loose ground: bL): a quick ramp, capped below the grip ----
       this.csB += clamp(brk - this.csB, -KC.brkDn * dt, KC.brkUp * dt);
       const bF = this.csB;
-      const fb = spd > 0.05 && grounded ? Math.min((bF * KC.brk * this.brakeG * (this.flt ? 1 - (1 - FADE_K) * sstep(BRK_FADE[0], BRK_FADE[1], this.flt.brT) : 1) + hb * KC.hbBrk) * G * m * (0.55 + 0.45 * muBrk) * wB, spd * m / dt) : 0;
+      const fb = spd > 0.05 && grounded ? Math.min((bF * KC.brk * this.brakeG * (this.flt ? 1 - (1 - FADE_K) * sstep(BRK_FADE[0], BRK_FADE[1], this.flt.brT) : 1) + hb * KC.hbBrk) * G * m * (0.55 + 0.45 * muBrk) * wB * bL, spd * m / dt) : 0;   // (bL: on loose ground the brakes follow the side grip)
       this.lock = grounded && hb > 0.5 && spd > 4 ? 1 : 0;
       // ---- the demand: a path rate (the steer x its cap, as cs), and the wheels turned as far as the car's steady model needs for it ----
       const v = Math.max(spd, 0.5), gA = this.aeroK ? 1 + this.aeroK * spd * spd : 1;
