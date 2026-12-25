@@ -81,6 +81,24 @@
   }
 
   // a sloping plate from a to b (the middle of its top), w wide, th thick under it: the flights of steps
+  // The pit boxes' panels on the garages' true front (LK.pitGar, called by the shared builder for each box): the straight OSM building
+  // stands a little askew to the axis (68°, the road beside it 66.5–70.5°), so from the pit wall's offset the bands hung 0.06–0.86 m
+  // before its wall (tests/browser/garages.test.mjs). w: from the centre line out along the box's normal (Render's crRoadAt: interpolated)
+  // to the wall over the doors (the band), to the roller doors' fronts 0.05 m before it (the player's door) and between the two (the
+  // pillars: on a door or on the wall between two doors, in the test's 0.05 m either way); dir: the building's direction, the panels lie
+  // along it. Boxes with no garage behind them (gap) and a box off the building's ends keep the builder's measures.
+  function kdPitGar(bx) {
+    const T = API.T, b7 = (T.def.sk || {}).bld || [], G = bx.gar; if (bx.gap || !G || !G.wall) return;
+    const f = (((bx.s % T.len) + T.len) % T.len) / T.ds, i = Math.floor(f) % T.N, j = (i + 1) % T.N, u = f - Math.floor(f), k0 = T.idx(bx.s);
+    const px = T.px[i] + (T.px[j] - T.px[i]) * u, pz = T.pz[i] + (T.pz[j] - T.pz[i]) * u, sg = bx.nx * T.nx[k0] + bx.nz * T.nz[k0] < 0 ? -1 : 1;
+    const nx = sg * (T.nx[i] + (T.nx[j] - T.nx[i]) * u), nz = sg * (T.nz[i] + (T.nz[j] - T.nz[i]) * u);
+    for (let k = 0; k < b7.length; k += 7) { if (b7[k + 6] !== 4) continue;
+      const [x, z, L, W, deg] = b7.slice(k, k + 5), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      const h0 = (px - x) * -s + (pz - z) * c, sd = h0 < 0 ? -1 : 1, den = sd * (nx * -s + nz * c); if (den > -0.9) continue;   // (the front faces the road)
+      const d = (W / 2 - sd * h0) / den, al = (px + nx * d - x) * c + (pz + nz * d - z) * s; if (d < 0 || Math.abs(al) > L / 2 - G.wall[3]) continue;
+      bx.gar = { band: [d, G.band[1], G.band[2], G.band[3]], wall: [d - 0.05, G.wall[1], G.wall[2], G.wall[3]], jamb: [d - 0.045, G.jamb[1], G.jamb[2], G.jamb[3]], dir: c * bx.tx + s * bx.tz < 0 ? rot + Math.PI : rot };
+      return; }
+  }
   function kdSlab(g, a, b, w, th, col, top) {
     const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, ox = -dz / l * w / 2, oz = dx / l * w / 2;
     const A = [a[0] - ox, a[1], a[2] - oz], B = [b[0] - ox, b[1], b[2] - oz], C = [b[0] + ox, b[1], b[2] + oz], D = [a[0] + ox, a[1], a[2] + oz];
@@ -423,7 +441,7 @@
       woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 2, vStep: 2, air: false,   // (vStep: every other verge section, a flat plain; ck 2: chunks twice as big, from most places much of the short circuit is in view: ck 1 drew 288 calls at most, ck 2 265, #1433)
       flags: { stand: [{ ie: 0.7, tm: 0.2, rb: 0.1 }, { ie: 0.6, tm: 0.25, rb: 0.15 }], ga: { ie: 0.65, tm: 0.25, rb: 0.1 }, camp: { ie: 0.8, tm: 0.2 }, pole: 'ie', podium: 'ie' },
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
-      pitBox: [-185, -10, 1], lane: true, pitF: 12.15, pitOwn: true, gantryPit: true, pitGaps: [[-102, -55]],   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings; the start gantry's leg on the pit wall, not at the lane's edge; pitGaps: the OSM garages end 102 m before the line, the last five boxes have none behind them: no team band, the boxes' lines end at the apron's edge)
+      pitBox: [-185, -10, 1], lane: true, pitF: 12.15, pitOwn: true, pitGar: kdPitGar, gantryPit: true, pitGaps: [[-102, -55]],   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings; the start gantry's leg on the pit wall, not at the lane's edge; pitGaps: the OSM garages end 102 m before the line, the last five boxes have none behind them: no team band, the boxes' lines end at the apron's edge)
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.5, 0.52, 0.5], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.5, 0.52, 0.5] },   // a white farmhouse under slate, a grey barn under dark sheeting
       tvSkip: [1, 2, 4, 5, 6], recov: [3], photo: [0, 3, 7], jets: [[0.09, 0.61, 0.38], [0.95, 0.95, 0.95], [1.0, 0.53, 0.24]],   // (TV towers at the gravel right after the start and at the two hairpins)
       colMod: (P) => (x, z, c) => {   // the plain in summer: the pasture lush and deep green, in lighter and darker patches, rushes in the wet hollows; the fields grazed, cut for silage, barley; the paddock grey through the grass
