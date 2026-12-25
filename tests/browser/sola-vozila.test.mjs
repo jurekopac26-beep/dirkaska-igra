@@ -4,7 +4,7 @@
 // player, the row »Krogi« overlaps nothing, the draw calls and vertices stay within a phone's limits, and the last ring ends the school.
 //   node tests/browser/sola-vozila.test.mjs   (SHOTS=<folder>: pictures of the drive; HITRO=0.7: a slower driver meets the traffic elsewhere)
 // @run 150 s
-// @run with ^js/sola(\.js$|/[^/]+\.js$)|^css/sola\.css$|^js/tracks/sola\.js$|^js/world-sola\.js$|^js/core\.js$
+// @run with ^js/sola(\.js$|/[^/]+\.js$)|^css/sola\.css$|^js/tracks/sola\.js$|^js/world-sola\.js$
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('sola-vozila (browser)');

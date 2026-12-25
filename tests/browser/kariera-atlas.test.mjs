@@ -11,6 +11,8 @@
 //      moves the camera; no new pictures while nothing moves
 // (the data, the roads and the build without a browser: tests/kariera-atlas.test.js)
 // Run: node tests/browser/kariera-atlas.test.mjs
+// (its time: 89 s in a session's container on 25. 12. 2026, where quick.test.mjs took 75 s, 54 s on GitHub)
+// @run 64 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('kariera-atlas');

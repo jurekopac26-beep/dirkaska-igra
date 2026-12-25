@@ -1,6 +1,8 @@
 // The career's CIRCUIT cards (js/menu.js kvCard, kvAvti, 19. 12.): every card its own car, one picture assets/menu/kariera/avti/<id>.webp, lazy;
 // a class's event (the Electric Cup) a car of its class; two cards side by side never the same car; the same when the sheet opens again
 // Run: node tests/browser/kariera-avto.test.mjs   (SHOT=<file.png>: the CIRCUIT sheet's picture too)
+// (its time: 75 s in a session's container on 25. 12. 2026, where quick.test.mjs took 75 s, 54 s on GitHub)
+// @run 54 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('kariera-avto');

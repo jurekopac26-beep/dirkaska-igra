@@ -1,6 +1,8 @@
 // Career map clicks (17. 12.): on a phone (390 × 845) the map's OPEN ROADS opens its sheet (5 cups · 39 tracks · 48 races), CIRCUIT
 // its own; their ‹ opens the map again; a cup's ‹ its list; OPEN ROADS' first cup starts its race (Balea, one run, no pit)
 // Run: node tests/browser/atlas-klik.test.mjs
+// (its time: 80 s in a session's container on 25. 12. 2026, where quick.test.mjs took 75 s, 54 s on GitHub)
+// @run 58 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('atlas-klik');
@@ -25,7 +27,7 @@ try {
   T.check('the career map open', (await st()).atlas);
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);   // (SCHOOL off the phone's first view: its capsule clicked as a tap would)
   const sc = await lst();
-  T.check('SCHOOL tapped: its list, 12 tasks with START in 4 stages, ★ 0/12', sc && /atl-sola/.test(sc.cls) && sc.rows === 12 && sc.st === 4 && sc.sub === '★ 0/12', JSON.stringify(sc));
+  T.check('SCHOOL tapped: its list, one task (the drive through the rings) in one stage, ★ 0/1', sc && /atl-sola/.test(sc.cls) && sc.rows === 1 && sc.st === 1 && sc.sub === '★ 0/1', JSON.stringify(sc));
   if (shot) await page.screenshot({ path: shot + '/sola-390.png' });
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click()); await page.waitForTimeout(500);
   const zk = await page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.krog'); if (!s) return null; const L = [...s.querySelectorAll('.kk-list .kk-card')];
