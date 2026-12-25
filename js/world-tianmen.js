@@ -225,6 +225,22 @@
     });
     return n;
   }
+  // def.bankina: the flat patches (js/world-chase-bt24.js: moss, leaves, earth) whose middle lies on the paved strip are left out: there the shoulder is
+  // clean grey (the choice of 23. 12. 2026, »manj krp«); past the strip they lie on the forest floor as before. The streaks by the asphalt's edge stay
+  function tmRobClean(root) {
+    const w = T.w, lim = w + T.def.bankina + 0.45; let n = 0;
+    root.traverse(m => {
+      const g = m.isMesh && m.userData.rob ? m.geometry : null, P = g && !g.index ? g.attributes.position : null; if (!P) return;
+      const a = P.array, keep = [];
+      for (let k = 0; k + 8 < a.length; k += 9) { let out = false;
+        if (Math.max(a[k + 1], a[k + 4], a[k + 7]) - Math.min(a[k + 1], a[k + 4], a[k + 7]) < 0.12) { const q = vrNear(a[k], a[k + 2]), d = Math.abs(q.lat); out = q.i >= 0 && q.dd <= 0 && d > w + 0.85 && d < lim && Math.abs(a[k + 1] - T.hy[q.i]) < 0.3; }
+        if (out) n++; else keep.push(k / 3); }
+      if (keep.length * 9 === a.length || !keep.length) return;
+      for (const nm of Object.keys(g.attributes)) { const A = g.attributes[nm], z = A.itemSize, b = new A.array.constructor(keep.length * 3 * z); keep.forEach((v, q) => b.set(A.array.subarray(v * z, (v + 3) * z), q * 3 * z)); g.setAttribute(nm, new THREE.BufferAttribute(b, z, A.normalized)); }
+      g.computeBoundingBox(); g.computeBoundingSphere();
+    });
+    return n;
+  }
   function tmFarLod(root, pk, out) {
     if (API.LOD.tier !== 0) return 0;
     const L = [], lt = out.rastje && out.rastje.drevesa;   // (lt: the measured hue's multiplier; the lighter shape's leaves take it too, World.rastje.listje: the green vertices)
@@ -372,7 +388,7 @@
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
-    const onBr = new Uint8Array(N), sw = 0.5, X0 = T.cross[0] || null;
+    const onBr = new Uint8Array(N), sw = 0.5, BK = def.bankina ? w + def.bankina : 0, X0 = T.cross[0] || null;
     if (def.loopBridge) for (let s = sStart + def.loopBridge[0]; s <= sStart + def.loopBridge[1]; s += T.ds / 2) onBr[T.idx(s)] = 1;
     // (the short bridge, 23. 12. 2026: the deck is open only over the lower road's corridor, skewed with it (dk, each edge its own); the rest of the span
     // stands on wing walls. loLat: a point's signed distance from the lower road's axis; abA: the abutments' faces, just behind the lower road's low walls)
@@ -392,7 +408,7 @@
       const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.8 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       // (the shoulder, 23. 12. 2026: grey and paved, no brown strip. gc: the 0.5 m strip by the edge line keeps the shared gravel texture (the road's
       // broken edge reads its tint from it, js/world-cesta.js), tinted against the texture's brown so it comes out grey; pv: the verge on to the barrier)
-      const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.86, 1.02, 1.26], pv = [0.57, 0.57, 0.55], deck = [0.62, 0.61, 0.58];
+      const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.86, 1.02, 1.26], pv = def.bankina ? [0.47, 0.485, 0.52] : [0.57, 0.57, 0.55], deck = [0.62, 0.61, 0.58];
       const dkC = [deck, deck, deck, [0.5, 0.49, 0.47], [0.5, 0.49, 0.47]];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -400,9 +416,16 @@
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [0.72 * q, 0.71 * q, 0.68 * q] : [0.5 * q, 0.5 * q, 0.47 * q]; }   // (the retaining wall's coping, its stained face)
           if (k === 4) return tmGCol(x, z);
           const sl = k === 2 ? tmSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = tmCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar), 0, 0).slice();
+          if (BK && k === 1 && o - 0.05 > BK + 0.9) return c;   // (def.bankina: past the paved strip the forest floor)
           if (k < 2 && !(wl && k)) { const q = 0.94 + 0.1 * rpHash(i >> 3, 57 + si); for (let u = 0; u < 3; u++) c[u] = lerp(c[u], pv[u] * q, 0.85); }   // (paved to the ditch's lip)
           return c; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // (def.bankina, 25. 12. 2026: the paved shoulder that many metres wide from the asphalt's edge, then within 0.9 m the forest floor's own colour out
+      // to the barrier: the forest comes right down to this road (ESA WorldCover, the canopy height maps), the wide bays were one pale concrete apron. The
+      // profile is the same: the strip's one face cut along its own plane; bkP: the cuts of sample i, [offset, height, colour], the same four on both ends)
+      const bkP = (i, si) => { const side = si ? 1 : -1, q = vp[si][i], [o0, y0] = q[0], [o1, y1] = q[1], bar = side > 0 ? T.br[i] : T.bl[i], wl = q[2][1] < -2.6, e = Math.max(o0, wl ? bar - 0.35 : o1), a = Math.min(e, BK), b = Math.min(e, BK + 0.9), c0 = vc[si][i][0], c1 = vc[si][i][1];
+        const at = (o, c) => [o, lerp(y0, y1, clamp((o - o0) / (o1 - o0), 0, 1)), c], fl = (o) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, k = 0.9 + 0.22 * P.n4(x, z); return tmCol(x, z, T.hy[i], 1, 0, 0, 0).map(v => v * k); };
+        const g = (o) => o > BK + 0.45 ? fl(o) : c0; return [at(o0, c0), at(a, c0), at(b, g(b)), at(e, wl ? g(e) : c1), at(o1, c1)]; };
       const fuv = (p, i) => [i * T.ds / 10, p[1] / 10];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
@@ -417,6 +440,10 @@
             const ci = tr ? dkC : vc[si][i], cj = tr ? dkC : vc[si][j], qi = tr ? dkP(side > 0 ? T.br[i] : T.bl[i]) : vp[si][i], qj = tr ? dkP(side > 0 ? T.br[j] : T.bl[j]) : vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+              if (!k && BK && !tr && !dk[si][i]) { const A = bkP(i, si), B = bkP(j, si);
+                for (let u = 0; u < 4; u++) { if (A[u + 1][0] - A[u][0] < 0.02 && B[u + 1][0] - B[u][0] < 0.02) continue;
+                  const e = [Pt(i, side * A[u][0], A[u][1]), Pt(i, side * A[u + 1][0], A[u + 1][1]), Pt(j, side * B[u + 1][0], B[u + 1][1]), Pt(j, side * B[u][0], B[u][1])]; gv.quadUp(...e, [A[u][2], A[u + 1][2], B[u + 1][2], B[u][2]], e.map(wuv)); }
+                continue; }
               if ((k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) || ((dk[si][i] || tr) && k === 2)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(a, i), fuv(b, i), fuv(c, j), fuv(d, j)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below; fuv: the grit along the road and up the face. wuv, laid flat, has no height: on a face it smeared into vertical streaks)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
@@ -929,6 +956,7 @@
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'tianmen', { gH: tmGround, slope: tmSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
     tmRobLevel(root);   // (no patch of the verge hung from an upper leg over the wall)
+    if (def.bankina) out.robBankina = tmRobClean(root);
     const nLod = tmFarLod(root, pk, out);   // (NIZKA: the far plants lighter)
     out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, brook: nBrook, stena: Math.round(nStena), side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
