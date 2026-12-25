@@ -172,7 +172,7 @@
         '  float ge = 0.5 + 1.5 * ( g2.b - 0.42 ) + 0.9 * ( g1.b - 0.5 ), gs = smoothstep( ge + 0.3, ge - 0.22, vGdO + ( g1.g - 0.5 ) * 0.35 );',   // (the shoulder's gravel: a ragged edge half a metre from the asphalt, more or less)
         '  vec3 gG = vColor * mix( vec3( ' + TLA.lush + ' ), vec3( ' + TLA.dry + ' ), smoothstep( 0.3, 0.75, gN ) ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
         '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.6 + 0.4 * g2.r / ' + f3(mG) + ' ) * ( 0.84 + 0.32 * gw );',
-        '  vec3 gS = mix( vColor, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( clamp( 0.3 + 0.7 * g2.g / ' + f3(mS) + ', 0.5, 1.5 ), 1.0, gs * 0.75 );',   // (and stones of 5 to 35 cm: the same picture, six times as large)
+        '  vec3 gS = mix( vColor, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.6, 1.4 ), ( 1.0 - gs * 0.75 ) * ( 0.3 + 0.7 * smoothstep( 0.42, 0.6, gw ) ) );',   // (and stones of 5 to 35 cm, in patches with finer grit between: the same picture, six times as large)
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk );',
         '  if ( gr > 0.01 ) {',
@@ -330,7 +330,12 @@
     const P = [], C = [], I = [], R = API.rng(7481 + kind);
     if (kind) block(P, C, I, R, 0, 0, 0.62, 0.5, 0.52, 0.45, true);   // (a single block)
     else for (let k = 0; k < 4; k++) { const a = k * 2.2 + R(), d = k ? 0.26 + R() * 0.3 : 0, r = k ? 0.07 + R() * 0.09 : 0.19; block(P, C, I, R, Math.cos(a) * d, Math.sin(a) * d, r * 1.15, r * 0.8, r * 0.9, 0.32, false); }   // (one of a head's size with three smaller about it)
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+    const h = g.toNonIndexed(), A = h.attributes.position.array, N = h.attributes.normal.array;   // (broken lava, not river pebbles: each corner's light half the facet's own)
+    for (let k = 0; k < A.length; k += 9) { const a = [A[k + 3] - A[k], A[k + 4] - A[k + 1], A[k + 5] - A[k + 2]], b = [A[k + 6] - A[k], A[k + 7] - A[k + 1], A[k + 8] - A[k + 2]];
+      const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(n[0], n[1], n[2]) || 1;
+      for (let j = 0; j < 9; j += 3) { const u = [0, 1, 2].map((c) => N[k + j + c] * 0.45 + n[c] / l * 0.55), m = Math.hypot(u[0], u[1], u[2]) || 1; for (let c = 0; c < 3; c++) N[k + j + c] = u[c] / m; } }
+    return h;
   }
   function stones(o) {
     const G = {}; let n = 0;
@@ -348,7 +353,7 @@
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
-    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.36, 0.36], [0.31, 0.31, 0.315], [0.42, 0.415, 0.405], [0.35, 0.345, 0.34], [0.29, 0.29, 0.3], [0.38, 0.35, 0.33]],
+    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, railDown: true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.36, 0.36], [0.31, 0.31, 0.315], [0.42, 0.415, 0.405], [0.35, 0.345, 0.34], [0.29, 0.29, 0.3], [0.38, 0.35, 0.33]],
       extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
     const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
     if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }

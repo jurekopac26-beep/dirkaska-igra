@@ -275,6 +275,10 @@
     return { y: top + f + lift, b: top, hid: false };
   }
 
+  // the map's waste containers and the field fence by the start (OSM; w1018915805), metres from the start line, x east, z south
+  const BINS = [[-171.1, -37.5], [-275.7, -312.4], [-340.2, -456], [-454.2, -628.1]];
+  const FENCE = [[-176.3, 59.8], [-179.8, 15.8], [-134.4, 13.6], [-129.3, 59.6], [-162.2, 67.1], [-176.3, 59.8]];
+
   // where the road has its rails (world-prelaz.js's own rule, as there: the corners from sev 2 on, the drops beside the road; not at the start's
   // and the finish's 30 m nor by the pull-offs; short gaps closed, short pieces dropped): a junction there has no gap in them, so its way starts
   // past the road's room
@@ -303,7 +307,7 @@
       g.quadO([A[0] + p[0], A[1] + p[1], A[2] + p[2]], [B[0] + p[0], B[1] + p[1], B[2] + p[2]], [B[0] + q[0], B[1] + q[1], B[2] + q[2]], [A[0] + q[0], A[1] + q[1], A[2] + q[2]], col, M); }
   }
 
-  function lay({ scen, P, CR }) {
+  function lay({ scen, P, CR, out }) {
     const st = { ways: 0, ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), bldCells: 0, steps: 0, zebras: 0, platform: 0, benches: 0, guide: 0, mast: 0, km: 0, city: 0, verts: 0,
       at: { bench: SPOT.bench.map((b) => +b.moved.toFixed(2)), guide: +SPOT.guide.moved.toFixed(2), mast: +SPOT.mast.moved.toFixed(2), km: SPOT.km.map((k) => +k.moved.toFixed(2)), city: SPOT.city.map((c) => +c.moved.toFixed(2)) },
       stuck: [...SPOT.bench.filter((b) => b.stuck).map(() => 'bench'), ...(SPOT.mast.stuck ? ['mast'] : []), ...SPOT.km.filter((k) => k.stuck).map(() => 'km'), ...SPOT.city.filter((c) => c.stuck).map(() => 'city')] };
@@ -419,6 +423,31 @@
     // the street lamps of the lit stretch (none on a bank far below or above the road)
     st.lamps = 0; for (const q of LAMPS) { const y = caGround(q.x, q.z), d = T.hy[q.i] - y; if (Math.abs(d) > 4) continue;
       World.cesta.svetilka(scen.get(q.x, q.z), q.x, y, q.z, Math.atan2(-q.sd * T.nz[q.i], -q.sd * T.nx[q.i]), 8.2 + Math.max(0, d)); if (CR && CR.avoid) CR.avoid(q.x, q.z, 0.7); st.lamps++; }
+
+    // the guard rails, where the builder has its flat steel strip: in front of it a beam pressed to a W, as high as the strip, in lengths
+    // of 4 m from post to post, each a shade of its own, dusty below
+    st.beam = 0; if (out && out.barKind) {
+      const W = [[-0.01, 0.44, 0.62], [0.07, 0.5, 0.8], [0.08, 0.55, 0.95], [0.02, 0.625, 0.8], [0.08, 0.7, 0.92], [0.07, 0.75, 1], [-0.01, 0.815, 1.05]];
+      for (const sd of [-1, 1]) for (let i = 0; i < T.N - 1; i++) { const j = i + 1; if (out.barKind(i, sd) !== 0 || out.barKind(j, sd) !== 0) continue;
+        const g = scen.get(T.px[i], T.pz[i]), q = (k, [e, y]) => { const o = sd * (bar(k, sd) + 0.115 - e); return [T.px[k] + T.nx[k] * o, T.hy[k] + y, T.pz[k] + T.nz[k] * o]; }, back = q(i, [-3, 0.62]);
+        const f = 0.93 + 0.14 * (((i >> 1) * 0.618034 + (sd > 0 ? 0.31 : 0)) % 1), c = (m, k) => { const d = k < 2 ? 0.94 : 1; return [0.76 * m * f, 0.775 * m * f * (d + 0.03), 0.78 * m * f * d]; };
+        for (let k = 0; k < W.length - 1; k++) { const a = c(W[k][2], k), b = c(W[k + 1][2], k + 1); g.quadO(q(i, W[k]), q(j, W[k]), q(j, W[k + 1]), q(i, W[k + 1]), null, back, null, [a, a, b, b]); }
+        st.beam++; } }
+
+    // the waste containers of the map (amenity=waste_disposal): four-wheeled, of galvanised sheet, 1.4 m wide, tapered down, with a domed lid
+    for (const [x0, z0] of BINS) { const p = spot(x0, z0, 0.9, 0.7, 0.7); if (p.stuck || !p.n) continue; const g = scen.get(p.x, p.z), y = caGround(p.x, p.z) + 0.17, h = Math.atan2(T.tz[p.n.i], T.tx[p.n.i]);
+      const cs = Math.cos(h), sn = Math.sin(h), pt = (u, v, w) => [p.x + u * cs - v * sn, y + w, p.z + u * sn + v * cs], C = [0.52, 0.55, 0.54], D = [0.42, 0.45, 0.44], L = [0.6, 0.63, 0.62], mid = pt(0, 0, 0.6);
+      const ring = (a, b, w) => [pt(-a, -b, w), pt(a, -b, w), pt(a, b, w), pt(-a, b, w)], r0 = ring(0.56, 0.4, 0), r1 = ring(0.68, 0.52, 0.92), r2 = ring(0.7, 0.54, 0.98), r3 = ring(0.64, 0.4, 1.12), r4 = ring(0.6, 0.16, 1.2);
+      for (const [lo, hi, a, b] of [[r0, r1, D, C], [r1, r2, L, L], [r2, r3, L, L], [r3, r4, L, L]]) for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.quadO(lo[k], lo[j], hi[j], hi[k], null, mid, null, [a, a, b, b]); }
+      g.quadO(r4[0], r4[1], r4[2], r4[3], L, mid);
+      for (const [u, v] of [[-0.5, -0.33], [0.5, -0.33], [0.5, 0.33], [-0.5, 0.33]]) { const w = pt(u, v, 0); box(g, w[0], y - 0.2, w[2], 0.16, 0.2, 0.05, h, [0.12, 0.12, 0.12], [0.12, 0.12, 0.12]); }
+      st.bins = (st.bins || 0) + 1; }
+
+    // the field fence of the map (its kind not mapped: plain posts every 3 m and two wires), 40 m off the road
+    { const S = []; for (let k = 0; k < FENCE.length - 1; k++) { const [ax, az] = FENCE[k], [bx, bz] = FENCE[k + 1], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 3)); for (let j = 0; j < m; j++) S.push([ax + (bx - ax) * j / m, az + (bz - az) * j / m]); } S.push(FENCE[FENCE.length - 1]);
+      const free = ([x, z]) => { const n = near(x, z); return !(n && Math.abs(n.lat) < bar(n.i, n.sd) + 1) && !inB(x, z); }, PC = [0.4, 0.36, 0.31], WC = [0.5, 0.5, 0.48];
+      for (let k = 0; k < S.length; k++) { const a = S[k]; if (!free(a)) continue; const y = caGround(a[0], a[1]), g = scen.get(a[0], a[1]); box(g, a[0], y - 0.25, a[1], 0.1, 1.5, 0.1, k * 0.7, PC); st.posts = (st.posts || 0) + 1;
+        const b = S[k + 1]; if (!b || !free(b)) continue; const yb = caGround(b[0], b[1]); for (const w of [0.55, 1.05]) beam(g, [a[0], y + w, a[1]], [b[0], yb + w, b[1]], 0.013, WC); } }
 
     st.inHouse = [['guide', SPOT.guide], ['mast', SPOT.mast], ...SPOT.bench.map((q) => ['bench', q]), ...SPOT.km.map((q) => ['km', q]), ...SPOT.city.map((q) => ['city', q])].filter(([, q]) => inB(q.x, q.z)).map(([k]) => k);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
