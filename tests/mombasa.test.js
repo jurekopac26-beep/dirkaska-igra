@@ -150,6 +150,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     if (c.concat(r).some(v => !(v > 0.25 && v <= 1))) slabe++;
   }
   check('look: the walls mostly white and cream, the blue on a part of the white houses of the centre and none beyond it, no dark wall or roof', bele > 650 && bele < 850 && modre > 450 && modre < 750 && !zunaj && !slabe, `white ${bele}, blue ${modre}, beyond ${zunaj}, dark ${slabe} of ${M}`);
+  // the line in the middle: yellow where the lap runs on two-way streets, white on the one-way ones (OSM), never a third colour
+  const Cr = w.ext.mombasaCrta, zuta = (d) => { const c = Cr(d); return c[0] > 0.8 && c[2] < 0.3; }, bela = (d) => Math.min(...Cr(d)) > 0.8;
+  check('look: the centre line yellow on the two-way streets, white on the one-way ones', [580, 750, 925, 1005, 1200, 1235, 1285, 1330, 2000, 3300].every(zuta) && [-120, 0, 300, 570, 935, 1000, 1215, 1295, 1320].every(bela), '');
   // the iron sheets stay within the parapet (0.95 m high)
   const V = []; for (let k = 0; k < 60; k++) w.ext.mombasaPlocevina({ quadO: (...a) => V.push(...a.slice(0, 4)) }, k * 0.001, 0, 10, 9, 0, 0, 600);
   check('look: the low iron roofs lie within the walled edge', V.length > 0 && V.every(p => p[1] > 0 && p[1] < 0.95 && Math.abs(p[0]) < 5 && Math.abs(p[2]) < 4.5), `${V.length} points`);

@@ -125,6 +125,12 @@
     link: [455.7, 199.4, 16.7, 3.9, -1.367, [1, 2, 4]],   // (the corridors: centre x, z, length, width, angle, the floors they are on)
   };
 
+  /* The colour of the line in the middle of the road at d (m from the start line): Kenya's design manual, part 5b (road markings, 2009): on a
+     two-lane road 5.5 m wide and more the centre line is yellow, the edges white. Where OSM's ways under the lap are one-way (oneway=yes, the
+     roundabouts too) the line parts two lanes of one direction: white, as before. */
+  const ENOSMERNO = [[-1e9, 576], [930, 1002], [1212, 1230], [1290, 1326]], CRTA_B = [0.9, 0.9, 0.86], CRTA_R = [0.86, 0.66, 0.16];   // (the tone of the worn yellow: an estimate)
+  World.ext.mombasaCrta = (d) => (ENOSMERNO.some(([a, b]) => d >= a && d < b) ? CRTA_B : CRTA_R);
+
   /* The colours of the houses (docs/proge/mombasa.md, »Videz 25. 12.«): walls mostly white and cream (the county's order of 2018 for the town
      centre: white walls, blue on the edges and above the windows; many owners painted, not all: a share of the white houses of the centre has
      the blue), the rest muted. The roofs' tone: weathered concrete, no source for the colour (an estimate). */

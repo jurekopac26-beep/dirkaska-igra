@@ -170,3 +170,17 @@ Ostane, od bolj do manj vidnega: velike prazne ravne strehe prvega kilometra (vi
 Ves svet: 899 tisoč oglišč (prej 878 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 201), 373 tisoč oglišč (največ 433 tisoč; meja proge 438 tisoč). Golden (`world`) osveži nočni krog.
 
 Viri (samo dejstva): kokosova palma ([Agroforestry](https://webarchive.library.unt.edu/web/20090116112216/http:/www.agroforestry.net/tti/Cocos-coconut.pdf), [NParks](https://www.nparks.gov.sg/florafaunaweb/flora/5/6/5618)), baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)), koralni apnenec ([VLIZ](https://www.vliz.be/imisdocs/publications/ocrd/246208.pdf), [GSA](https://gsa.confex.com/gsa/inqu/webprogram/Paper52782.html)), klif in koralna skala ob obalni cesti ([Standard](https://www.standardmedia.co.ke/article/2001470553)).
+
+## Videz, tretji krog (25. 12. 2026)
+
+OSM do ~62 m od ceste je bil primerjan znova: stavbe, zidovi, ulice in krožišča so že narisani. Ostala je ena razlika, vidna skoraj ves čas vožnje.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| sredinska črta povsod bela | kenijski priročnik za projektiranje cest, del 5b »Road Markings« (2009): na dvopasovni cesti, široki vsaj 5,5 m, je sredinska črta rumena, robni sta beli; enosmerne ulice po OSM (`oneway`) | rumena na dvosmernih odsekih 576–930, 1002–1212, 1230–1290 in od 1326 m do konca; drugje loči pasova iste smeri in ostane bela (`mombasaCrta` v `js/world-mombasa-mesto.js`); obrabljen ton je **ocena** |
+
+Lega, širina in prekinitve črte, os, širine, tla in drevesa so nespremenjeni. Priročnik je bil prebran samo v povzetku iskanja (omrežje seje strani ne dovoli); nekateri drugi opisi navajajo belo črto, upoštevan je uradni priročnik. Mejo barv na narisani cesti preverja `tests/browser/mombasa-stavbe.test.mjs`.
+
+Ostane: zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); nadstrešek OSM 1482048866 (1224 m, 53 m levo) je narisan kot zaprta hiša; stavba OSM 543451531 (488 m, 36 m desno) ima v viru 12 nadstropij na 4 × 2,5 m, verjetno napaka vira.
+
+Viri (samo dejstva): [Road Design Manual, Part 5b](https://transport.go.ke/sites/default/files/2023-07/Part%205b%20-%20Road%20Markings.pdf), © avtorji OpenStreetMap (ODbL).

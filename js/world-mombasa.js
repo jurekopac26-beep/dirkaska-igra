@@ -223,7 +223,11 @@
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
         const cl = CL ? CL[i] : 0;
-        if (cl) { const l = gl.row([Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034)], [WL, WL]); if (pc) gl.link(pl, l, 0, 1); pl = l; } pc = cl;
+        if (cl) {   // (yellow between the two directions, white between the lanes of a one-way street: World.ext.mombasaCrta; a clean cut where it changes)
+          const c = World.ext.mombasaCrta(dS(i * ds)), cut = pc && i > c0 && World.ext.mombasaCrta(dS((i - 1) * ds)) !== c, y = 0.034;
+          if (cut) { const e = World.ext.mombasaCrta(dS((i - 1) * ds)); gl.link(pl, gl.row([Pt(i, -0.08, y), Pt(i, 0.08, y)], [e, e]), 0, 1); }
+          const l = gl.row([Pt(i, -0.08, y), Pt(i, 0.08, y)], [c, c]); if (pc && !cut) gl.link(pl, l, 0, 1); pl = l;
+        } pc = cl;
       }
       for (const si of [0, 1]) for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) { let pq = -1; for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [WL, WL]); if (pq >= 0) gl.link(pq, l, 0, 1); pq = l; } }   // (the edge lines, open at the side roads' mouths)
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
