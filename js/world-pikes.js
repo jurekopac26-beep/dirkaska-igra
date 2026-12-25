@@ -409,7 +409,7 @@
       const q = [], c = []; for (let k = 0; k < n; k++) { const t = k / n * TAU, e = (i === 0 || i === m) ? (H() - 0.4) * rb * 1.1 * (i ? 1 : -1) : 0, u = Math.sin(t); q.push([o[0] + px * Math.cos(t) * r + ca * e, o[1] + u * r, o[2] + pz * Math.cos(t) * r + sa * e]); const v = H() < gol ? siv : lub, y = (0.62 + 0.38 * (u * 0.5 + 0.5)) * (0.8 + H() * 0.35); c.push([v[0] * y, v[1] * y, v[2] * y]); } R.push(q); C.push(c); }
     for (let i = 0; i < m; i++) { const mid = [(O[i][0] + O[i + 1][0]) / 2, (O[i][1] + O[i + 1][1]) / 2, (O[i][2] + O[i + 1][2]) / 2]; for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.quadO(R[i][k], R[i + 1][k], R[i + 1][j], R[i][j], null, mid, null, [C[i][k], C[i + 1][k], C[i + 1][j], C[i][j]]); } }
     for (const i of [0, m]) { const e = [0.3, 0.235, 0.165]; for (let k = 1; k < n - 1; k++) g.triO(R[i][0], R[i][k], R[i][k + 1], e, O[i ? m - 1 : 1]); }
-    for (let q = 2 + Math.floor(H() * 4); q > 0; q--) { const f = 0.2 + H() * 0.7, i = Math.min(m - 1, Math.floor(f * m)), o = [lerp(O[i][0], O[i + 1][0], f * m - i), lerp(O[i][1], O[i + 1][1], f * m - i), lerp(O[i][2], O[i + 1][2], f * m - i)], sd = H() < 0.5 ? -1 : 1, L = 0.25 + H() * 0.8, up = H() * 0.9, rr = rb * 0.2, tp = [o[0] + (px * sd * 0.8 + ca * 0.4) * L, o[1] + rb * 0.5 + up * L, o[2] + (pz * sd * 0.8 + sa * 0.4) * L];
+    for (let q = 2 + Math.floor(H() * 4); q > 0; q--) { const f = 0.2 + H() * 0.7, i = Math.min(m - 1, Math.floor(f * m)), o = [lerp(O[i][0], O[i + 1][0], f * m - i), lerp(O[i][1], O[i + 1][1], f * m - i), lerp(O[i][2], O[i + 1][2], f * m - i)], sd = H() < 0.5 ? -1 : 1, L = 0.25 + H() * 0.8, up = H() * 0.9, rr = rb * 0.2, tp = [o[0] + (px * sd * 0.8 + ca * 0.4) * L, o[1] + rb * 0.5 + up * L, o[2] + (pz * sd * 0.8 + sa * 0.4) * L]; if (plHrib(tp[0], tp[2], 0.6)) continue;
       for (let k = 0; k < 3; k++) { const a = k / 3 * TAU, b = a + TAU / 3; g.triO([o[0] + Math.cos(a) * rr, o[1] + rb * 0.3, o[2] + Math.sin(a) * rr], tp, [o[0] + Math.cos(b) * rr, o[1] + rb * 0.3, o[2] + Math.sin(b) * rr], lub, [o[0], o[1] - 1, o[2]], siv, lub); } }
     for (const f of [0.15, 0.5, 0.85]) plSenca(lerp(p0[0], p1[0], f), lerp(p0[2], p1[2], f), Math.max(0.6, l * 0.2), 40);
   }
@@ -537,7 +537,32 @@
     m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'mix( vLightFront, vLightBack, 0.22 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'mix( vIndirectFront, vIndirectBack, 0.3 )'); };
     m.customProgramCacheKey = () => 'pkListje'; return m;
   }
-  function plTo(group) {   // the finished chunks into the scenery group
+  // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
+  function plNizko(T, hp) {
+    if (!T.hill || !hp) return; const N = T.N, HL = T.hill, cell = 12, map = new Map(), key = (x, z) => Math.floor(x / cell) * 100003 + Math.floor(z / cell), Z = [new Float32Array(N), new Float32Array(N)];
+    for (const si of [0, 1]) { const sd = si ? 1 : -1, bar = si ? T.br : T.bl; for (let i = 0; i < N; i++) { let l = 0; for (let k = Math.max(0, i - 2); k <= Math.min(N - 1, i + 2); k++) if (HL.on[si][k]) l = Math.max(l, HL.lim[si][k]);
+      if (!l) continue; Z[si][i] = l + 0.535; const o = sd * (bar[i] + 3), k = key(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o); if (!map.has(k)) map.set(k, []); map.get(k).push([i, si]); } }
+    const visina = (x, y, z) => { let b = null, bd = 1.3; const cx = Math.floor(x / cell), cz = Math.floor(z / cell);   // (above the ground there; -1 off the bank)
+      for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of map.get((cx + a) * 100003 + cz + c) || []) { const [i, si] = q, dx = x - T.px[i], dz = z - T.pz[i], t = Math.abs(dx * T.tx[i] + dz * T.tz[i]); if (t >= bd) continue;
+        const u = (dx * T.nx[i] + dz * T.nz[i]) * (si ? 1 : -1) - (si ? T.br : T.bl)[i]; if (u > 0 && u < Z[si][i]) { bd = t; b = [i, si, u]; } }
+      if (!b) return -1; const [i, si, u] = b; return y - T.hy[i] - hp.g(i, si ? 1 : -1, (si ? T.br : T.bl)[i] + u); };
+    const nizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
+    for (const g of PL.r.map.values()) for (let v = 1; v < g.P.length; v += 3) { const h = visina(g.P[v - 1], g.P[v], g.P[v + 1]); if (h > 0.22 && h < 2.7) g.P[v] += nizje(h) - h; }
+    for (const ch of [PL.a, PL.b]) for (const g of ch.map.values()) { const P = g.P, C = g.C, n = P.length / 3; let w = 0;   // (six vertices a card; green leaves may stay, as the tool has it)
+      for (let v = 0; v < n; v += 6) { let hit = false, mx = 0; const hh = [];
+        for (let k = v; k < v + 6; k++) { const h = visina(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]), r = C[k * 3], q = C[k * 3 + 1], b = C[k * 3 + 2]; hh.push(h); mx = Math.max(mx, h); if (h > 0.42 && h < 2.7 && !(q > r * 1.06 && q > b * 1.01 || h < 1.38 && q > b * 2.02 && r < q * 1.59)) hit = true; }
+        if (hit && mx > 1.3) continue;
+        for (let k = 0; k < 6; k++) { if (hit && hh[k] > 0.22) P[(v + k) * 3 + 1] += nizje(hh[k]) - hh[k]; }
+        if (w !== v) { for (let k = 0; k < 18; k++) { P[w * 3 + k] = P[v * 3 + k]; g.N[w * 3 + k] = g.N[v * 3 + k]; C[w * 3 + k] = C[v * 3 + k]; } for (let k = 0; k < 12; k++) g.U[w * 2 + k] = g.U[v * 2 + k]; } w += 6; }
+      P.length = g.N.length = C.length = w * 3; g.U.length = w * 2; }
+  }
+  let plT = null;
+  function plHrib(x, z, m) {   // is (x, z) on a bank a car can drive up (T.hill), or less than m beyond its end?
+    const H = plT && plT.hill, q = H && pkNear(x, z), i = q ? q.i : -1; if (i < 0) return false; const si = q.lat > 0 ? 1 : 0, dd = q.dd;
+    for (let k = Math.max(0, i - 3); k <= Math.min(plT.N - 1, i + 3); k++) if (H.on[si][k] && dd < H.lim[si][k] + m) return true; return false;
+  }
+  function plTo(group, T, hp) {   // the finished chunks into the scenery group
+    plNizko(T, hp);
     const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: plTex(), alphaTest: 0.45 }), k = group.children.length;
     PL.a.addTo(group, m, true, true); for (let i = k; i < group.children.length; i++) group.children[i].customDepthMaterial = dm;
     const b = new THREE.Group(); PL.b.addTo(b, m, false, true); PL.r.addTo(group, plSkMat(), true, true); const q = b.children.length; PL.s.addTo(b, plSenMat(), false, false); for (let i = q; i < b.children.length; i++) b.children[i].renderOrder = 1; PL = null; return b;
@@ -4035,7 +4060,7 @@
         for (let i = Math.floor(x0); i <= x1; i++) for (let j = Math.floor(z0); j <= z1; j++) { const k = i * 65536 + j, L = q.get(k); if (L) L.push(t); else q.set(k, [t]); } }
       return q; };
     const taken = (x, z, rot, hl, hw, y, H) => { const c = Math.cos(rot), s = Math.sin(rot), rx = Math.abs(c) * hl + Math.abs(s) * hw, rz = Math.abs(s) * hl + Math.abs(c) * hw, Q = [];   // anything 0.25 m or more over the ground in the box?
-      for (const [u, w] of [[0, 0], [rx, rz], [rx, -rz], [-rx, rz], [-rx, -rz]]) for (const g of [scen.map.get(Math.floor((x + u) / 110) + ',' + Math.floor((z + w) / 110)), K.noShadow(x + u, z + w)]) if (g && !g.empty && !Q.includes(g)) Q.push(g);
+      for (const [u, w] of [[0, 0], [rx, rz], [rx, -rz], [-rx, rz], [-rx, -rz]]) for (const g of [scen.map.get(Math.floor((x + u) / 110) + ',' + Math.floor((z + w) / 110)), K.noShadow(x + u, z + w), PL && PL.r.map.get(Math.floor((x + u) / 110) + ',' + Math.floor((z + w) / 110))]) if (g && !g.empty && !Q.includes(g)) Q.push(g);
       for (const g of Q) { const q = tkG(g), P = g.P, seen = new Set();
         for (let i = Math.floor(x - rx); i <= x + rx; i++) for (let j = Math.floor(z - rz); j <= z + rz; j++) for (const t of q.get(i * 65536 + j) || []) { if (seen.has(t)) continue; seen.add(t);
           for (let m = 0; m <= 6; m++) for (let n = 0; n <= 6 - m; n++) { const a = m / 6, b = n / 6, d = 1 - a - b, py = P[t + 1] * a + P[t + 4] * b + P[t + 7] * d; if (py < y + 0.25 || py > y + H) continue;
@@ -4207,7 +4232,7 @@
       let n = 0; for (let s = sa; s < sb && n < nMax;) { const q = crAt(s); if (!q) break; const rot = tang(q) + (R() < 0.5 ? PI : 0), kind = carKinds[Math.floor(R() * carKinds.length)], hl = kind === 3 ? 3.9 : 2.8, bar = side > 0 ? q.br : q.bl;
         let done = false;
         for (let v = 2.6; v <= (vMax || 9) && !done; v += 0.7) { const x = q.px + q.nx * side * (bar + v), z = q.pz + q.nz * side * (bar + v);
-          if (!fits(x, z, rot, hl + 0.2, 1.4) || pkSlope(x, z) > 0.24 || taken(x, z, rot, hl, 1, gy(x, z), kind === 3 ? 2.9 : 1.7) || gy(x, z) < q.hy - 2.2 || gy(x, z) > q.hy + 2.5) continue;
+          if (!fits(x, z, rot, hl + 0.2, 1.4) || PL && [-1, 0, 1].some(k => plHrib(x + Math.cos(rot) * hl * k, z + Math.sin(rot) * hl * k, 1.7)) || pkSlope(x, z) > 0.24 || taken(x, z, rot, hl, 1, gy(x, z), kind === 3 ? 2.9 : 1.7) || gy(x, z) < q.hy - 2.2 || gy(x, z) > q.hy + 2.5) continue;
           pcar(x, z, rot, kind, vary(faded[Math.floor(R() * faded.length)], R, 0.12)); ex(x, z, hl + 0.4); CR.block(x, z, hl * 2, 2.2, rot); n++; done = true; }
         s += done ? hl * 2 + 0.6 + R() * 2.5 : 1.5; }
       return n; };
@@ -4769,7 +4794,7 @@
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), W1 = [1, 1, 1];
-    PL = T.def.id === 'pikes' || T.def.id === 'pikesg' ? { a: new Chunks(110, true), b: new Chunks(330, true), r: new Chunks(110), s: new Chunks(220, true) } : null;
+    PL = T.def.id === 'pikes' || T.def.id === 'pikesg' ? { a: new Chunks(110, true), b: new Chunks(330, true), r: new Chunks(110), s: new Chunks(220, true) } : null; plT = PL ? T : null;
     const txt = () => { const C = new Chunks(250, true); return { quadO: (...a) => C.get(a[0][0], a[0][2]).quadO(...a), addTo: (mat) => C.addTo(root, mat, false, true) }; };   // text boards: 250 m chunks (each one a mesh drawn only near them)
     const ban = txt();
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
@@ -5197,7 +5222,7 @@
     /* ---- knockable props' kinds are Core's; finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
-    const plDa = !!PL; if (PL) root.add(plTo(sceneryGroup));
+    const plDa = !!PL; if (PL) root.add(plTo(sceneryGroup, T, out.hillProbe));
     out.dyn.pkOps.cast = { list: sceneryGroup.children.map(m => [m, m.geometry.boundingSphere]), fr: new THREE.Frustum(), pm: new THREE.Matrix4(), v: new THREE.Vector3(), sp: new THREE.Sphere(), sun: null };   // (pkOpsCast: which chunks cast)
     { const ops = out.dyn.pkOps; out.dyn.afterCam = (cam, car) => pkOpsCast(ops, cam, car); }
     { const G = P.G, grp = out.ground, add = (g) => { const m = new THREE.Mesh(g, tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); };   // the terrain tiles, the verge and the far scenery in them
@@ -5254,7 +5279,7 @@
     if (plDa) PL = { a: new Chunks(110, true), b: new Chunks(330, true), r: new Chunks(110), s: new Chunks(220, true) };   // (the ponderosa pines' needles)
     try { if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear }); }
     finally { if (chB) chB.mehka = null; }   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
-    if (plDa) { out.plOb = plOb(T, excluded); const g2 = new THREE.Group(); root.add(g2); root.add(plTo(g2)); }
+    if (plDa) { out.plOb = plOb(T, excluded); const g2 = new THREE.Group(); root.add(g2); root.add(plTo(g2, T, out.hillProbe)); }
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3) };   // (read by the tests)
     return out;
   }
