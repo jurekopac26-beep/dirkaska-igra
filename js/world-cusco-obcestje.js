@@ -381,13 +381,16 @@
   ext.cusco = function (scene, tex, opts) {
     const gore = World.gore, build = gore.build;
     gore.build = function (sc, tx, op, S) {
-      gore.build = build;
+      gore.build = build; let root = null;
       const S2 = Object.assign({}, S, {
         rockOff,
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
-        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, tx); return r; },
+        extra: (ctx) => { root = ctx.root; const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, tx); return r; },
       });
-      return build.call(this, sc, tx, op, S2);
+      const out = build.call(this, sc, tx, op, S2);
+      // the boards share one picture, clear round the curve signs: cut there, or each yellow diamond stands on a black square
+      if (root) root.traverse((o) => { const m = o.isMesh && o.material, i = m && m.map && m.map.isCanvasTexture && m.map.image; if (i && i.width === 1024 && i.height === 1024 && !m.alphaTest && !m.transparent) { m.alphaTest = 0.5; m.needsUpdate = true; } });
+      return out;
     };
     try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
   };
