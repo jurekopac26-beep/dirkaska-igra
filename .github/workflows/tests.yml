@@ -314,7 +314,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4]   # (štirje od 25. 12. 2026: s pravima časoma testov poškodb, SECS, bi bili trije po ~33 min, meja je 30)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
