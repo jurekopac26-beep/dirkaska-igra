@@ -38,23 +38,32 @@
     if (kind === 0) {
       const lean = 0.06, seg = far ? 2 : 4;
       for (let s = 0; s < seg; s++) { const y0 = 0.9 * s / seg, y1 = 0.9 * (s + 1) / seg; cyl(g, lean * y0 * y0, y0, 0, 0.028 - 0.008 * s / seg, y1 - y0 + 0.01, far ? 3 : 5, s % 2 ? bark : barkD, null, 0.028 - 0.008 * (s + 1) / seg); }
-      const cx = lean * 0.81, n = far ? 6 : 9, fr = [0.35, 0.42, 0.2], frD = [0.22, 0.29, 0.14];
+      // the crown: feather leaves, each a rib of three pieces rising and then hanging over, with narrow leaflets down both sides of it (far: one long leaflet pair a piece)
+      const cx = lean * 0.81, n = far ? 7 : 13, fr = [0.4, 0.5, 0.21], frD = [0.29, 0.38, 0.17], old = [0.52, 0.44, 0.24];
       for (let f = 0; f < n; f++) {
-        const a = f / n * TAU + (R() - 0.5) * 0.4, c = Math.cos(a), sn = Math.sin(a), up = f % 2 ? 0.05 : 0, L = 0.4 + R() * 0.1, dr = 0.17 + R() * 0.1 - up;
-        const B = [cx + c * 0.02, 0.91, sn * 0.02], M = [cx + c * L * 0.5, 0.97 + up, sn * L * 0.5], Tp = [cx + c * L, 0.91 - dr, sn * L], w = 0.06 + R() * 0.02;
-        const Ml = [M[0] - sn * w, M[1] - 0.02, M[2] + c * w], Mr = [M[0] + sn * w, M[1] - 0.02, M[2] - c * w];
-        for (const [p, q, r] of [[B, Mr, M], [B, M, Ml], [M, Mr, Tp], [M, Tp, Ml]]) { g.tri(p, q, r, fr); g.tri(p, r, q, frD); }
+        const a = f * 2.4 + (R() - 0.5) * 0.35, c = Math.cos(a), sn = Math.sin(a), tier = f / (n - 1), L = 0.5 + R() * 0.12, up = 0.13 * (1 - tier), dr = 0.05 + 0.3 * tier, dry = !far && f > n - 3;   // (from the young upright leaves on top to the old hanging ones, the last two browned)
+        const at = (t) => [cx + c * L * t * (1 - 0.12 * tier * t), 0.9 + (up * 4 * t * (1 - t * 0.75)) - dr * t * t, sn * L * t * (1 - 0.12 * tier * t)], N = [0.25 * c, 0.94, 0.25 * sn], ca = dry ? old : fr, cb = dry ? old : frD, m = far ? 2 : 5;
+        for (let q = 0; q < m; q++) {
+          const t0 = 0.08 + 0.92 * q / m, t1 = 0.08 + 0.92 * (q + 1) / m, A = at(t0), B = at(t1), w = (far ? 0.12 : 0.13) * Math.sin(Math.PI * (0.22 + 0.7 * (t0 + t1) / 2)), Q = at(Math.min(1.06, t1 + 0.1));
+          for (const sd of [-1, 1]) { const E = [Q[0] - sn * w * sd, Q[1] - w * 0.55, Q[2] + c * w * sd], k = 0.9 + 0.2 * R(), h = [ca[0] * k, ca[1] * k, ca[2] * k], l = [cb[0] * k, cb[1] * k, cb[2] * k];
+            const [p, r] = sd > 0 ? [B, E] : [E, B]; g.triN(A, r, p, N, N, N, h, h, h); g.triN(A, p, r, N, N, N, l, l, l); }
+        }
       }
-      if (!far) for (let q = 0; q < 3; q++) { const a = q / 3 * TAU + 0.5; ico(g, cx + Math.cos(a) * 0.03, 0.88, Math.sin(a) * 0.03, 0.022, 1, [0.4, 0.33, 0.14], R, 0.2); }   // (the coconuts)
+      if (!far) for (let q = 0; q < 4; q++) { const a = q / 4 * TAU + 0.5; cyl(g, cx + Math.cos(a) * 0.032, 0.85, Math.sin(a) * 0.032, 0.02, 0.045, 4, [0.45, 0.42, 0.18], [0.5, 0.46, 0.2]); }   // (the coconuts)
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.05, 0.46, far ? 4 : 5, barkD, null, 0.04);
-      const LF = [[0.18, 0.27, 0.13], [0.23, 0.32, 0.15], [0.28, 0.35, 0.17], [0.2, 0.29, 0.14]];
-      const cl = far ? [[0, 0.64, 0, 0.38, 0.6], [0.1, 0.8, 0.05, 0.26, 0.6]]
-        : [[0.24, 0.62, 0.1, 0.27, 0.7], [-0.22, 0.63, 0.12, 0.26, 0.7], [0, 0.62, -0.25, 0.26, 0.7], [0.02, 0.67, 0.26, 0.23, 0.7], [0.04, 0.8, 0.02, 0.27, 0.72]];   // (four round the lower tier, one on top)
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
+      // a wide, flat, uneven crown on forked boughs: soft clumps on a low dome, light green in the sun, with sprays of leaves breaking its outline
+      cyl(g, 0, -0.02, 0, 0.045, 0.36, far ? 4 : 5, barkD, null, 0.034);
+      const LF = [[0.27, 0.36, 0.16], [0.33, 0.41, 0.19], [0.38, 0.44, 0.22], [0.3, 0.38, 0.18]], cl = [], nc = far ? 3 : 7;
+      for (let q = 0; q < nc; q++) { const a = q * 2.4 + R() * 0.5, d = (far ? 0.22 : 0.34) * Math.sqrt((q + 0.2) / nc); cl.push([Math.cos(a) * d, 0.8 - d * d * 1.5 + (R() - 0.5) * 0.09, Math.sin(a) * d, (far ? 0.3 : 0.19) + R() * 0.05]); }
+      if (!far) for (let q = 0; q < 4; q++) { const [x, y, z] = cl[q + 3], u = Math.hypot(x, z) || 1, w = 0.018;   // (the boughs)
+        for (const [ex, ez] of [[-z / u, x / u], [z / u, -x / u]]) g.triO([ex * w, 0.32, ez * w], [-ex * w, 0.32, -ez * w], [x, y, z], barkD, [x / 2 - ex, 0.3, z / 2 - ez]); }
+      cl.forEach(([x, y, z, r], q) => { const col = LF[q % 4]; puff(g, x, y, z, r, 0.68, col, R, 0.3, 0.62, 1.2, !far);
+        if (!far) for (let e = 0; e < 11; e++) { const a = R() * TAU, b = R() * 1.5 - 0.45, cb = Math.cos(b), n = [Math.cos(a) * cb, Math.sin(b), Math.sin(a) * cb], P = [x + n[0] * r * 0.88, y + n[1] * r * 0.6, z + n[2] * r * 0.88], l = r * (0.3 + R() * 0.25), t = R() * TAU, ux = Math.cos(t) * l * 0.55, uz = Math.sin(t) * l * 0.55, k = 0.8 + 0.45 * Math.max(0, n[1]) + R() * 0.15, cc = [col[0] * k, col[1] * k, col[2] * k];
+          const A = [P[0] + ux, P[1] - l * 0.2, P[2] + uz], B = [P[0] - ux, P[1] - l * 0.1, P[2] - uz], C = [P[0] + n[0] * l, P[1] + n[1] * l * 0.7 + l * 0.1, P[2] + n[2] * l], N = [n[0] * 0.6, 0.75, n[2] * 0.6];
+          g.triN(A, B, C, N, N, N, cc); g.triN(A, C, B, N, N, N, cc); } });
     } else {
-      const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.27, 0.31, 0.18] : [0.32, 0.35, 0.2], R, 0.28, 0.55, 1.08, false));
+      const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.4, 0.8], [-0.18, 0.38, -0.06, 0.36, 0.8], [0.02, 0.44, -0.2, 0.33, 0.85], [-0.03, 0.33, 0.24, 0.29, 0.8]];
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.33, 0.36, 0.19] : [0.38, 0.4, 0.22], R, 0.28, 0.6, 1.12, false));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -90,10 +99,33 @@
     const P = API.NR, n = 0.86 + 0.28 * P.n3(x * 1.1 + 40, z * 1.1 - 90), t = (edge ? 0.55 : 0.12) * (0.6 + 0.8 * P.n5(x * 0.8 - 30, z * 0.8 + 60));
     return [lerp(c[0], 1.3, t) * n, lerp(c[1], 1.18, t) * n, lerp(c[2], 1.0, t) * n];
   }
+  // a way's bends rounded (OSM draws them with a few points: a road with corners): each corner of 12 to 100 degrees becomes an arc cut back up to
+  // 9 m along its two pieces, no more than 45 % of either; the points by a bridge (def.sk.brg) as they are
+  function lbRound(p) {
+    const br = lbPolys((API.T.def.sk || {}).brg || [], 0), out = [p[0]];
+    for (let q = 1; q + 1 < p.length; q++) {
+      const [ax, az] = p[q - 1], [x, z] = p[q], [bx, bz] = p[q + 1], la = Math.hypot(ax - x, az - z), lb = Math.hypot(bx - x, bz - z), cs = la && lb ? -((ax - x) * (bx - x) + (az - z) * (bz - z)) / (la * lb) : 1;
+      if (cs > 0.978 || cs < -0.17 || br.some(({ p: b }) => b.some(([u, v]) => Math.hypot(u - x, v - z) < 14))) { out.push(p[q]); continue; }
+      const d = Math.min(9, la * 0.45, lb * 0.45), A = [x + (ax - x) * d / la, z + (az - z) * d / la], B = [x + (bx - x) * d / lb, z + (bz - z) * d / lb], n = Math.max(2, Math.ceil(d / 2));
+      for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t; out.push([u * u * A[0] + 2 * u * t * x + t * t * B[0], u * u * A[1] + 2 * u * t * z + t * t * B[1]]); }
+    }
+    out.push(p[p.length - 1]); return out;
+  }
+  // the ways as they are drawn (metres, game's frame): two ways whose ends alone meet at a point are one road (OSM cuts a road where a tag changes), then lbRound
+  function lbRoads(S) {
+    const W = lbPolys(S, 0).map((o) => o.p.map((q) => [q[0], q[1]])), key = (q) => q[0].toFixed(1) + ',' + q[1].toFixed(1), cnt = new Map();
+    for (const p of W) p.forEach((q, i) => cnt.set(key(q), (cnt.get(key(q)) || 0) + (i && i < p.length - 1 ? 2 : 1)));   // (a point in the middle of a way counts as two: a junction)
+    for (let a = 0; a < W.length; a++) for (let b = a + 1; b < W.length; b++) {
+      const A = W[a], B = W[b]; let C = null; const k = (p, e) => key(e ? p[p.length - 1] : p[0]);
+      for (const [ea, eb] of [[1, 0], [1, 1], [0, 0], [0, 1]]) if (!C && k(A, ea) === k(B, eb) && cnt.get(k(A, ea)) === 2 && k(A, 0) !== k(A, 1) && k(B, 0) !== k(B, 1)) { const u = ea ? A : A.slice().reverse(), v = eb ? B.slice().reverse() : B; C = u.concat(v.slice(1)); }
+      if (C) { W[a] = C; W.splice(b, 1); b = a; }
+    }
+    return W.map((p) => (p.length > 2 ? lbRound(p) : p));
+  }
   function lbWays({ root, exclPush, CR }, S, HW, col, map, name, st, more) {   // (more: other slabs into the same mesh)
     const rb = new RB(true);
-    for (let k = 0; k < S.length;) {
-      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+    for (const p of lbRoads(S)) {
+      const n = p.length;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
       // (rows every 4 m, every metre by the barriers: there a row's points inside them are drawn back onto the barrier's line, and the last row lies along it)
@@ -189,7 +221,7 @@
     const T = API.T, def = T.def; if (LBS && LBS.def === def) return LBS;
     const sk = def.sk || {}, L = T.len, sAt = (d) => (((T.startS + d) % L) + L) % L;
     const all = lbPolys(sk.str || [], 1), ways = lbHash(), stands = lbHash(), pads = lbHash(), samp = lbHash(), segs = [];
-    for (const [S, hw] of [[sk.svc || [], 2.5], [sk.trk || [], 1.75]]) for (const { p } of lbPolys(S, 0)) for (let q = 0; q + 1 < p.length; q++) {   // (the ways' half widths: lbWays')
+    for (const [S, hw] of [[sk.svc || [], 2.5], [sk.trk || [], 1.75]]) for (const p of lbRoads(S)) for (let q = 0; q + 1 < p.length; q++) {   // (the ways as drawn, their half widths: lbWays')
       const s = [p[q][0], p[q][1], p[q + 1][0], p[q + 1][1], hw], e = hw + 5; segs.push(s);
       ways.add(Math.min(s[0], s[2]) - e, Math.min(s[1], s[3]) - e, Math.max(s[0], s[2]) + e, Math.max(s[1], s[3]) + e, s); }
     const wayF = (x, z) => { let f = 1; for (const [ax, az, bx, bz, hw] of ways.at(x, z)) f = Math.min(f, sstep(hw + 1, hw + 5, lbSegD(x, z, ax, az, bx, bz))); return f; };
@@ -587,7 +619,7 @@
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0, way: [] };
     st.paint = lbPaint(o);
     lbWays(o, sk.svc || [], 2.5, [0.98, 0.94, 0.88], tex.asphalt, 'lombok service roads', st, (rb) => lbParkSlabs(o, rb, st));
-    lbWays(o, sk.trk || [], 1.75, [1.0, 0.9, 0.8], tex.sand, 'lombok dirt tracks', st);
+    lbWays(o, sk.trk || [], 1.75, [1.62, 1.2, 0.86], tex.asphalt, 'lombok dirt tracks', st);
     // (the lowest ground under a building's walls, every ~4 m: a long wall over a dip between its corners stood in the air)
     const lowest = (x, z, L, W, c, s) => { let m = 1e9; for (const [A, B, e] of [[L, W, 0], [W, L, 1]]) for (let n = Math.ceil(A / 4), q = 0; q <= n; q++) for (const sd of [-0.5, 0.5]) { const u = (q / n - 0.5) * A, a = e ? sd * B : u, b = e ? u : sd * B; m = Math.min(m, nrGround(x + a * c - b * s, z + a * s + b * c)); } return m; };
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.38, 0.4, 0.42]];
@@ -598,7 +630,17 @@
       const y0 = lowest(x, z, L, W, c, s) - 0.4;
       box(g, x, y0, z, L, top - y0, W, rot, wall, roof, true);
       box(g, x, top, z, L + 1.2, 0.25, W + 1.2, rot, [0.8, 0.8, 0.78], roof);   // (the roof's slab, its eaves 0.6 m out)
-      for (let f = 0; f < Math.max(1, Math.round(h / 3.3)); f++) for (const [A, B, e] of [[L, W, 0], [W, L, 1]]) for (const sd of [-1, 1]) {   // (plain windows by the storey: the fronts are not in the sources)
+      if (L > 100) {   // the long building by the pit lane's exit (OSM way 1041715029): bays of 7.4 m between slim piers, a band of glass and a pale floor edge a storey, doors at the ground (its front is not in the sources: an estimate)
+        const nb = Math.round(L / 7.4), bw = L / nb, nf = Math.round(h / 3), GL = [0.34, 0.42, 0.48], AL = [0.72, 0.74, 0.75], PALE = [0.98, 0.97, 0.94];
+        const put = (u, w, yy, l, hh, d, col, tc) => { const wx = x + u * c - w * s, wz = z + u * s + w * c; box(scen.get(wx, wz), wx, yy, wz, l, hh, d, rot, col, tc || col, true); };
+        for (const sd of [-1, 1]) { const w = sd * W / 2;
+          for (let q = 0; q <= nb; q++) { const u = (q - nb / 2) * bw, gy = nrGround(x + u * c - w * s, z + u * s + w * c) - 0.3; put(u, w + sd * 0.15, gy, 0.4, top - gy, 0.4, PALE); }
+          for (let q = 0; q < nb; q++) { const u = (q + 0.5 - nb / 2) * bw, gy = nrGround(x + u * c - w * s, z + u * s + w * c);
+            for (let f = 0; f < nf; f++) { const wy = top - 2.35 - f * 3; if (wy < gy + 0.5) continue;
+              if (f === nf - 1 && q % 4 === 1) { put(u, w + sd * 0.03, gy - 0.1, 2.4, wy + 1.5 - gy + 0.1, 0.1, AL); put(u, w + sd * 0.06, gy, 2.1, wy + 1.3 - gy, 0.1, GL); }
+              else { put(u, w + sd * 0.02, wy - 0.08, bw - 1.1, 1.66, 0.08, AL); for (const e of [-1, 1]) put(u + e * (bw - 1.3) / 4, w + sd * 0.04, wy, (bw - 1.3) / 2 - 0.12, 1.5, 0.1, GL, AL); } } }
+          for (let f = 1; f < nf; f++) put(0, w + sd * 0.1, top - f * 3 - 0.05, L, 0.22, 0.24, PALE); }
+      } else for (let f = 0; f < Math.max(1, Math.round(h / 3.3)); f++) for (const [A, B, e] of [[L, W, 0], [W, L, 1]]) for (const sd of [-1, 1]) {   // (plain windows by the storey: the fronts are not in the sources)
         const nw = Math.floor((A - 1.2) / 3.6), wy = top - 1.9 - f * 3.2;
         for (let q = 0; q < nw; q++) { const u = (q + 0.5 - nw / 2) * 3.6, w = sd * (B / 2 + 0.02), a = e ? w : u, b = e ? u : w, wx = x + a * c - b * s, wz = z + a * s + b * c;
           if (wy > nrGround(wx, wz) + 0.4) box(g, wx, wy, wz, e ? 0.08 : 1.6, 1.2, e ? 1.6 : 0.08, rot, [0.2, 0.24, 0.28], [0.7, 0.7, 0.68]); }
