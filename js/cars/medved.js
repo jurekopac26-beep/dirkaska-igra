@@ -21,7 +21,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     snd: { kind: 'v8', hz: 0.8, loud: 1.1 },
     expect: { t100: [3.18, 3.73], vmax: [184, 195], latG: [1.99, 2.09], d100: [25.8, 28.5] },
     partNames: { tailgate: 'tailgate', spare: 'spare wheel', roofRack: 'roof rack', bullBar: 'bull bar', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
-      plate: 'number plate', wiperFront: 'windscreen wipers', wiperRear: 'rear wiper' },
+      plate: 'number plate', wiperFront: 'windscreen wipers', wiperRear: 'rear wiper', door2L: 'rear left door', door2R: 'rear right door' },
     parts: { set: 'car', ht: 1.95, y0: 0.32, drop: ['trunk'],
       extra: {
         tailgate: { z: 1, th: 0.78, m: 12, rW: 0.4, h: 0.11, lx: -0.94, lz: 0, y: 1.11 },   // (with the ladder on it, its spare wheel a part of its own on it)
@@ -37,12 +37,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.25, h: 0.05, lx: -0.9, lz: 0.81, y: 0.9, on: 'quarterR' },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.94, lz: 0, y: 0.47, on: 'bumperR' },
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.4, h: 0.03, lx: 0.45, lz: -0.07, y: 1.23 },
+        door2L: { z: 2, th: 0.72, m: 9, r: 0.6, h: 0.08, lx: -0.18, lz: -1, y: 1.1 }, door2R: { z: 3, th: 0.72, m: 9, r: 0.6, h: 0.08, lx: -0.18, lz: 1, y: 1.1 },
         wiperRear: { z: 1, th: 0.45, m: 0.5, r: 0.2, h: 0.03, lx: -0.9, lz: 0.18, y: 1.53, on: 'tailgate' },
       },
       // (where the look has them: the mirrors on the doors' front corners, the bonnet's middle, the bumpers' and the tailgate's faces; a
-      // lost one flies off from there. The fenders lie as thick as their pods over the lamps)
+      // lost one flies off from there. The fenders lie as thick as their pods over the lamps. The front doors: from the front arch to the
+      // B-pillar's line, the rear doors, extra's door2L / door2R, behind it)
       over: { mirrorL: { lx: 0.395, y: 1.31 }, mirrorR: { lx: 0.395, y: 1.31 }, hood: { lx: 0.655, y: 1.17 }, bumperF: { lx: 0.94 }, bumperR: { lx: -0.89 },
-        fenderL: { h: 0.17 }, fenderR: { h: 0.17 } },
+        fenderL: { h: 0.17 }, fenderR: { h: 0.17 }, doorL: { lx: 0.22, y: 1.1 }, doorR: { lx: 0.22, y: 1.1 } },
     },
     // where the garage's parts go (js/deli.js, look units): the head lamps in the place of the round lamps in the fenders' pods (every option
     // in their outline, ROUND; the dark socket with the lamp), in the lamps' parts; the rims. No wing: the roof rack covers the roof to its
@@ -80,7 +82,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // from the B-pillar to the A-pillar's foot (the quarter-light under the windscreen's edge: the band's decals off its long triangles), its handle (the rear door's stays), the rubbing strip on its own height (the stock one
       // goes with the garage's doors)
       ogledala: { x: 0.95, y: 1.33, z: 0.97, w: 0.08, h: 0.17, d: 0.12, z0: 0.925 },
-      vrata: { x: [-0.86, 1.05], y: [0.5, 1.2], handle: [0.16, 1.06, 0.937, 0.17, 0.035], win: [[0.05, 0.01], [0.79, 0.01], [0.79, 0.99], [0.05, 0.99]], frame: [0.01, 0.05, 0.95, 1.0], rub: 0.835, crease: [0.7, 0.98], rubSide: true },
+      vrata: { x: [-0.86, 1.05], y: [0.5, 1.2], handle: [0.16, 1.06, 0.937, 0.17, 0.035], win: [[0.05, 0.01], [0.79, 0.01], [0.79, 0.99], [0.05, 0.99]], frame: [0.01, 0.05, 0.95, 1.0], rub: 0.835, crease: [0.7, 0.98], rubSide: true, split: 0.01, parts: ['doorL', 'doorR', 'door2L', 'door2R'] },
       zavore: { s: 1 },
       matice: { k: 6, r: 0.2 },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet between its bulge and the vents (the roof in the stripe colour, under
@@ -90,7 +92,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // windscreen's header; the fuel cap where the stock flap is; the calipers
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.28, 0.42], x: [[1.08, 2.24]], sx: [-0.8, 0.95] },
-      nalepke: { side: [[0.07, 0.78], [1.33, 2.1], [-1.66, -0.92]], y: [0.94, 1.17], hood: { x: [1.1, 2.15], z: [0.63, 0.86] } },
+      nalepke: { side: [[0.07, 0.78], [1.33, 2.1], [-1.66, -0.92]], y: [0.94, 1.17], hood: { x: [1.1, 2.15], z: [0.63, 0.86] }, band: [-1.54, 2.05] },
       soncni_pas: { x: [0.84, 0.885], w: 0.78 }, zamasek: { x: -1.76, y: 1.02, z: 0.93, r: 0.055 },
       celjusti: { r: [0.11, 0.19], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) the V8's bay under the bonnet, on its floor: the filter behind the block's left, the turbo
@@ -101,7 +103,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // the look (KIT API v1, render.js; look units = metres): one loft, the box: slab sides, flat glass leaning in a little, a flat roof (the
     // stripe colour: a two-tone roof), an upright windscreen, a flat bonnet; its end caps the grille's panel (front) and the tailgate (rear,
-    // over the bumper). Each side: the fender, both doors (one part, their glass with them; the sill under them stays), the quarter under
+    // over the bumper). Each side: the fender, the front and the rear door (a part each, its glass with it; the sill under them stays), the quarter under
     // the belt (its long window and the pillars stay with the roof). The bumpers, the bull bar in front of the grille, the tailgate with the
     // spare and the ladder on it, the roof rack with the light bar and the load, the black flares over the tyres (with the fenders and the
     // quarters), the snorkel (with the right fender) in their parts. What the two cameras see first (from above, from behind) gets the
@@ -120,12 +122,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [1.68, 1.08] },   // (the fire's and the smoke's seat: the V8's top under the bonnet)
       wheels: { style: 'knob', w: 0.27, rimK: 0.58, rim: [0.66, 0.67, 0.7], cap: [0.28, 0.28, 0.3], gap: 0.06 },
       budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (the cabin in the inner block: its own budget, as KOLIBRI's)
-      // the parts' regions (look units): the doors from behind the front arch to the rear door's edge (side, window: their glass), the
-      // fenders forward of them, the quarters behind them under the belt (the long window, the C- and D-pillars stay with the roof), the
-      // bonnet over the fenders' tops. (The doors' front edge at the cowl's section: no sliver of a segment between them)
+      // the parts' regions (look units): the front doors from behind the front arch to the shut line at the B-pillar, the rear doors
+      // (door2L / door2R, parts.extra) from there to their rear edge (side, window: each door's own glass), the fenders forward of them, the
+      // quarters behind them under the belt (the long window, the C- and D-pillars stay with the roof), the bonnet over the fenders' tops.
+      // (The front doors' front edge at the cowl's section: no sliver of a segment between them)
       regions: [
-        { part: 'doorL', x: [-0.86, 1.06], bands: ['side', 'window'], side: 'L', y: [0.5, 1.85] },
-        { part: 'doorR', x: [-0.86, 1.06], bands: ['side', 'window'], side: 'R', y: [0.5, 1.85] },
+        { part: 'doorL', x: [0.01, 1.06], bands: ['side', 'window'], side: 'L', y: [0.5, 1.85] },
+        { part: 'doorR', x: [0.01, 1.06], bands: ['side', 'window'], side: 'R', y: [0.5, 1.85] },
+        { part: 'door2L', x: [-0.86, 0.01], bands: ['side', 'window'], side: 'L', y: [0.5, 1.85] },
+        { part: 'door2R', x: [-0.86, 0.01], bands: ['side', 'window'], side: 'R', y: [0.5, 1.85] },
         { part: 'fenderL', x: [1.06, 2.3], bands: ['tuck', 'side', 'window'], side: 'L', y: [-1, 1.3] },
         { part: 'fenderR', x: [1.06, 2.3], bands: ['tuck', 'side', 'window'], side: 'R', y: [-1, 1.3] },
         { part: 'quarterL', x: [-2.3, -0.86], bands: ['tuck', 'side'], side: 'L', y: [-1, 1.25] },
@@ -268,6 +273,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }, { inner: true, sub: 'dno', noCrush: true });
         K.hinge('hood', [1.08, 1.19, -0.8], [1.08, 1.19, 0.8]);
         K.hinge('doorL', [1.05, 0.6, -0.93], [1.05, 1.2, -0.93]); K.hinge('doorR', [1.05, 0.6, 0.93], [1.05, 1.2, 0.93]);
+        K.hinge('door2L', [0.01, 0.6, -0.93], [0.01, 1.2, -0.93]); K.hinge('door2R', [0.01, 0.6, 0.93], [0.01, 1.2, 0.93]);   // (the rear doors: on the B-pillar)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin: the carpet with its mats, the sills,
         //      the tunnel, the dashboard with its binnacle (four dials) and the wood band, the centre stack (vents, the display, the heater's
         //      knobs, the three lock switches), the glovebox under the grab handle, the wheel, the leather seats and the bench (bolsters,
@@ -287,6 +293,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             fc([[0.93, 0.487, sd * 0.13], [1.035, 0.64, sd * 0.13], [1.035, 0.64, sd * 0.87], [0.93, 0.487, sd * 0.87]], MAT, [-0.8, 0.6, 0]);
           }
           K.box(0.07, 0.47, 0, 1.92, 0.12, 0.26, 0, CP, null, true, IN);
+          // the rear wheels' housings in the load bay (the rear doors open: no way through to the wheels beside the bench): the wall to the
+          // door, the wall to the load, the shelf over the wheel
+          for (const sd of [-1, 1]) { const z0 = sd * 0.62, z1 = sd * 0.9;
+            fc([[-0.9, 0.485, z0], [-0.9, 0.485, z1], [-0.9, 0.85, z1], [-0.9, 0.85, z0]], PL, [1, 0, 0]);
+            fc([[-2.08, 0.485, z0], [-0.9, 0.485, z0], [-0.9, 0.85, z0], [-2.08, 0.85, z0]], PL, [0, 0, -sd]);
+            fc([[-2.08, 0.85, z0], [-0.9, 0.85, z0], [-0.9, 0.85, z1], [-2.08, 0.85, z1]], MAT, UP); }
           fc([[1.036, 0.47, -0.88], [1.036, 0.47, 0.88], [1.036, 0.82, 0.88], [1.036, 0.82, -0.88]], PL, BK);
           // the dashboard under the upright windscreen: a flat face, the wood band along it, a padded brow; its middle a shade lighter
           const prof = (z) => [[1.04, 0.8], [0.84, 0.8], [0.74, 0.88], [0.725, 1.0], [0.72, 1.08], [0.745, 1.165], [0.84, 1.195], [1.04, 1.195]].map(([x, y]) => [x, y, z]);
@@ -310,16 +322,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) { K.rect(0.7195, 1.04, sd * 0.75, 0.15, 0.05, BLK, Object.assign({ dir: '-x' }, IN)); K.rect(0.7185, 1.04, sd * 0.75, 0.15, 0.006, AL, Object.assign({ dir: '-x' }, IN)); }
           fc([[0.7365, 0.895, 0.24], [0.7365, 0.895, 0.8], [0.7245, 0.99, 0.8], [0.7245, 0.99, 0.24]], PL3, BK);
           K.rect(0.7225, 0.975, 0.52, 0.06, 0.014, AL, Object.assign({ dir: '-x' }, IN));
-          K.bar([0.685, 1.04, 0.3], [0.685, 1.04, 0.62], 0.012, PL, inn());
+          K.bar([0.685, 1.04, 0.3], [0.685, 1.04, 0.62], 0.012, PL, inn({ n: 3 }));
           for (const z of [0.3, 0.62]) K.bar([0.724, 1.04, z], [0.685, 1.04, z], 0.01, AL, inn({ n: 3 }));
           // the wheel: a thick rim on three spokes, a padded hub, the column into the binnacle, the two stalks
           { const C = [0.6, 1.2, SZ], ax = [0.94, -0.34], R = 0.185, rr = 0.018, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
             const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.08, 0.08, 0.085], null, null, IN);
-            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, AL, inn());
+            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, AL, inn({ n: 3 }));
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.05, PL, inn({ n: 8, capA: PL2 }));
-            K.cyl(at(0, 0, 0.02), at(0, 0, 0.2), 0.03, PL2, inn({ n: 6 }));
+            K.cyl(at(0, 0, 0.02), at(0, 0, 0.2), 0.03, PL2, inn({ n: 5 }));
             for (const s of [-1, 1]) K.bar(at(0, 0, 0.07), at(0, s * 0.15, 0.05), 0.008, PL3, inn({ n: 3 })); }
           // the seats: tan leather, darker bolsters; the base, the cushion between its bolsters, the back (its panel, the belt across it), the headrest, the buckle at the console
           const back = (x0, tl, h) => (t, z, off) => [x0 - Math.sin(tl) * h * t + Math.cos(tl) * (off || 0), 0.93 + Math.cos(tl) * h * t + Math.sin(tl) * (off || 0), z];
@@ -352,15 +364,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(0.53, 0.98, 0, 0.05, 0.045, 0.045, 0, PL, PL3, false, IN);
           K.bar([0.45, 0.8, 0.06], [0.43, 0.9, 0.06], 0.009, AL, inn({ n: 3 }));
           K.box(0.43, 0.895, 0.06, 0.04, 0.035, 0.04, 0, RED, null, false, IN);
-          K.bar([0.33, 0.815, -0.07], [0.46, 0.875, -0.07], 0.015, PL, inn());
-          // the pedals (the clutch, the brake, the accelerator) on their arms from under the dashboard, the foot rest beside them
+          K.bar([0.33, 0.815, -0.07], [0.46, 0.875, -0.07], 0.015, PL, inn({ n: 3 }));
+          // the pedals (the clutch, the brake, the accelerator; their arms under the dashboard left out: the inner block's room), the foot rest beside them
           for (const [dz, w, h] of [[-0.13, 0.07, 0.07], [0, 0.08, 0.07], [0.13, 0.05, 0.12]]) { const z = SZ + dz;
-            fc([[0.93, 0.6, z - w / 2], [0.93, 0.6, z + w / 2], [0.93 + h * 0.3, 0.6 + h, z + w / 2], [0.93 + h * 0.3, 0.6 + h, z - w / 2]], PL3, [-0.9, 0.3, 0]);
-            K.bar([0.94, 0.65, z], [1.0, 0.81, z], 0.008, AL, inn({ n: 3 })); }
+            fc([[0.93, 0.6, z - w / 2], [0.93, 0.6, z + w / 2], [0.93 + h * 0.3, 0.6 + h, z + w / 2], [0.93 + h * 0.3, 0.6 + h, z - w / 2]], PL3, [-0.9, 0.3, 0]); }
           fc([[0.9, 0.5, SZ - 0.32], [0.9, 0.5, SZ - 0.22], [0.99, 0.66, SZ - 0.22], [0.99, 0.66, SZ - 0.32]], PL3, [-0.9, 0.3, 0]);
-          // the doors' cards (inside both doors of a side, going with them): the panel, the leather insert under the wood strip, the arm rest and its pull, the latch, the speaker and the pocket
-          for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.885, oo = { inner: true, host }, od = () => ({ dir: sd < 0 ? 'z' : '-z', inner: true, host });
-            for (const [xc, w, front] of [[0.54, 0.92, 1], [-0.44, 0.76, 0]]) {
+          // the doors' cards (inside each of the four doors, going with it): the panel, the leather insert under the wood strip, the arm rest and its pull, the latch, the speaker and the pocket
+          for (const sd of [-1, 1]) { const z = sd * 0.885;
+            for (const [xc, w, front] of [[0.54, 0.92, 1], [-0.44, 0.76, 0]]) { const host = (front ? 'door' : 'door2') + (sd < 0 ? 'L' : 'R'), oo = { inner: true, host }, od = () => ({ dir: sd < 0 ? 'z' : '-z', inner: true, host });   // (the rear cards with the rear doors)
               K.rect(xc, 0.86, z, w, 0.6, PL2, od());
               K.rect(xc, 1.0, z - sd * 0.002, w - 0.1, 0.17, LE, od());
               K.rect(xc, 1.125, z - sd * 0.002, w - 0.04, 0.035, WD, od());

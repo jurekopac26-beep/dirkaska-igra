@@ -410,7 +410,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const quad = (x, y0, y1, z0, z1, col) => face([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, BK, IN);   // (a flat piece on the dashboard's face)
           // (dr: the smallest pieces, hidden under and behind the others; not in the HRAST, drawn in one look within the kit's budget: K.lightIn, js/cars/hrast.js)
           // the rubber mat over the floor, the tunnel over the gearbox, the rear wall's lining with its rail
-          K.face([[-0.36, 1.312, 1.04], [1.16, 1.312, 1.04], [1.16, 1.312, -1.04], [-0.36, 1.312, -1.04]], MAT, IN);
+          K.face([[-0.36, 1.312, 1.1], [1.16, 1.312, 1.1], [1.16, 1.312, -1.1], [-0.36, 1.312, -1.1]], MAT, IN);
           if (dr) K.box(0.82, 1.31, 0, 0.66, 0.2, 0.46, 0, PL, PL2, true, IN);
           face([[-0.362, 1.32, -1.02], [-0.362, 1.32, 1.02], [-0.362, 2.16, 1.02], [-0.362, 2.16, -1.02]], PL2, [1, 0, 0], IN);
           if (hi) face([[-0.36, 1.98, -1.0], [-0.36, 1.98, 1.0], [-0.36, 2.03, 1.0], [-0.36, 2.03, -1.0]], [0.55, 0.56, 0.58], [1, 0, 0], IN);

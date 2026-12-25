@@ -329,7 +329,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // (a flat piece facing back, towards the seat: wound to it)
           const bk = (pts, col) => { const [a, b, c] = pts, n = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]); K.face(n > 0 ? pts.slice().reverse() : pts, col); };
           // the floor: a rubber mat, a plate under the feet
-          K.rect(0.25, 1.312, 0, 1.32, 2.0, MAT, { dir: 'y' });
+          K.rect(0.25, 1.312, 0, 1.32, 2.2, MAT, { dir: 'y' });
           K.rect(0.62, 1.316, 0, 0.4, 0.62, AL, { dir: 'y' });
           // the dashboard's face: two plates either side of the column; a rev counter on the left one, three small dials on the right one (a
           // rim, a black face, white ticks, a red needle each), a row of toggle switches under them, the cut-off's red knob

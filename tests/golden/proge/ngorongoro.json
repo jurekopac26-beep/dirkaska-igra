@@ -1,7 +1,7 @@
 {
  "sim": {
   "ngorongoro/race/cs": {
-   "digest": "de873c2ca5071da4847efc01",
+   "digest": "35c15772631ad82bc0814f66",
    "lead": 1866.4,
    "car0": [
     606.39,
@@ -15,7 +15,7 @@
    }
   },
   "ngorongoro/demo/cs": {
-   "digest": "92f5970e82c2017f55c7b123",
+   "digest": "36bf0602be2cb69c23d1fe9e",
    "lead": 2023.7,
    "car0": [
     791.2,
@@ -29,7 +29,7 @@
    }
   },
   "ngorongoro/upg/cs": {
-   "digest": "35912815f2b8317d4a45ee89",
+   "digest": "7c254f1d23eccfd468ed33a7",
    "lead": 2001.7,
    "car0": [
     746.09,
@@ -43,7 +43,7 @@
    }
   },
   "ngorongoro/crash/cs": {
-   "digest": "67c9971c95b2b25f5a95e1e5",
+   "digest": "8211503d44a54ae198b07963",
    "lead": 1862.4,
    "car0": [
     615.86,
@@ -57,7 +57,7 @@
    }
   },
   "ngorongoro/formula/cs": {
-   "digest": "5c45080053886d341bf5a3e5",
+   "digest": "09f33feb8f89b4e0b1d9dd78",
    "lead": 2027.9,
    "car0": [
     604.56,
@@ -71,7 +71,7 @@
    }
   },
   "ngorongoro/lm/cs": {
-   "digest": "3befa076b9d05dd41db2ba86",
+   "digest": "ad783bd0ee88c3cef537e17f",
    "lead": 1990.7,
    "car0": [
     604.74,
@@ -85,7 +85,7 @@
    }
   },
   "ngorongoro/car/cs": {
-   "digest": "1314bf996744ef7a8afdf9a1",
+   "digest": "c5d22ce93b444936ecc75c1d",
    "lead": 1862.6,
    "car0": [
     558.72,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "eb905359d0851c01c7c21d72"
+   "digest": "36c1c053ed3a7d4225e4f12d"
   },
   "ngorongoro/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a4962b1a01a3574203125515"
+   "digest": "b8e02df2e852d55c91bd7e41"
   },
   "ngorongoro/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2578daa967865597dd67dac5"
+   "digest": "c21153fc666e8ff3abbe2ac0"
   },
   "ngorongoro/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b9ef5f0e30a5347d1422be45"
+   "digest": "6c70046ea5e309b9fe792ed5"
   },
   "ngorongoro/cs/car": {
    "finished": 13,
@@ -148,40 +148,39 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3171c612ebc5c5314d933c28"
+   "digest": "4a2058a603300ee93035d4a1"
   }
  },
  "world": {
   "ngorongoro": {
-   "meshes": 1097,
-   "verts": 1130807,
-   "instances": 13030,
+   "meshes": 1089,
+   "verts": 1117661,
+   "instances": 13368,
    "props": 63,
    "crowd": 77,
-   "world": "f041206d",
+   "world": "4ea08677",
    "propsHash": "752dbb08",
-   "floor": "cae8594e/6860",
+   "floor": "a3e60b4d/6860",
    "groups": {
-    "-:MeshLambertMaterial": "7be511e7",
-    "sideRoads:MeshLambertMaterial": "d8397acd",
+    "-:MeshLambertMaterial": "1a673c38",
+    "sideRoads:MeshLambertMaterial": "52ac493a",
     "-:MeshBasicMaterial": "88683b4d",
     "ng_buffalo:MeshLambertMaterial": "f1052b04",
     "ng_elephant:MeshLambertMaterial": "ac708fdd",
     "ng_zebra:MeshLambertMaterial": "38078486",
-    "ng_gnu:MeshLambertMaterial": "15c41ccd",
-    "ng_warthog:MeshLambertMaterial": "8f256183",
+    "ng_gnu:MeshLambertMaterial": "5e9c8ead",
+    "ng_warthog:MeshLambertMaterial": "2f7e203",
     "ng_gazelle:MeshLambertMaterial": "9ab201c2",
     "ng_ostrich:MeshLambertMaterial": "d32011b1",
     "ng_hyena:MeshLambertMaterial": "7a538fe0",
     "ng_lionM:MeshLambertMaterial": "9ea899b9",
     "ng_lion:MeshLambertMaterial": "1f2411ed",
     "ng_crane:MeshLambertMaterial": "a3f8ff0b",
-    "rob:MeshLambertMaterial": "ad0b973",
+    "rob:MeshLambertMaterial": "93841e7b",
     "ngFar:MeshLambertMaterial": "ac88f2fa",
     "crowd:MeshLambertMaterial": "a7f712b9",
-    "ao:MeshBasicMaterial": "845c093c",
-    "tyremarks:MeshBasicMaterial": "cdd714e2",
-    "roadwear:MeshLambertMaterial": "1acc288"
+    "ao:MeshBasicMaterial": "90399dc6",
+    "tyremarks:MeshBasicMaterial": "cdd714e2"
    }
   }
  }

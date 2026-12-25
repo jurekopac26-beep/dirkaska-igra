@@ -15,8 +15,9 @@
 //    stock part ids (the wing's range in 'spoiler', the lamps' in 'headL' / 'headR'); Render.deliMesh: the part alone where it sits, a
 //    vehicle without a mount: null and its body the stock one; a car's own lamp shape (mounts.zarometi.shape: PANTER's triangles,
 //    JASTREB's lamps the noses of their glass domes): every option within it, its lens bulging
-//  - the vehicles in three parts (over every car and option it took more than 35 min on GitHub): every third one here, the others in
-//    deli-2.test.js and deli-3.test.js (DELI_KOS=2/3, 3/3; DELI_KOS=1/1: all of them in one)
+//  - the vehicles in six parts (over every car and option it took more than 35 min on GitHub, in three parts more than 17 min each on
+//    24. 12. 2026: 65 vehicles, 36016 options): every sixth one here, the others in deli-2.test.js .. deli-6.test.js (DELI_KOS=2/6 .. 6/6;
+//    DELI_KOS=1/1: all of them in one)
 //   node tests/deli.test.js
 'use strict';
 const fs = require('fs');
@@ -89,16 +90,20 @@ const d0 = stop(null), dz = stop({ zavore: 16 });
 check('the brakes: zavore 16 stop shorter from 100 km/h', dz < d0 - 0.3, `${d0.toFixed(1)} m -> ${dz.toFixed(1)} m`);
 
 // ---- the render kit in a sandbox (as kit.test.js) with the parts' scripts ----
+// Each script a function of the names it sees, in the realm three.js runs in, not in a vm context of its own (24. 12. 2026: the same
+// kitInfo to the last digit, ~40 % less time): new Float32Array(an array of another realm), three's BufferAttribute, goes value by
+// value through the iterator, and every global name of a context (Math ...) through its interceptor.
 function loadRender() {
   const THREE = require(path.join(ROOT, 'js/vendor/three.r128.min.js'));
-  const ctx = { THREE, Core: C, console, Math, JSON, Date, Map, Set, WeakMap, Float32Array, Uint32Array, Uint8Array, Uint16Array, Int16Array, Int8Array, Int32Array, Array, Object, Number, String, Error, isFinite, parseFloat, parseInt,
-    atob: (b) => Buffer.from(b, 'base64').toString('binary'), performance: { now: () => 0 }, requestAnimationFrame() {},
-    window: { innerWidth: 800, innerHeight: 450, addEventListener() {} }, document: { createElement: () => ({ getContext: () => null, width: 0, height: 0 }) } };
-  ctx.globalThis = ctx; vm.createContext(ctx);
-  for (const f of ['js/data/deli.js', 'js/deli.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8') + (f === 'js/deli.js' ? '\n;globalThis.DELI = DELI;' : '\n;globalThis.DELI_DATA = DELI_DATA;'), ctx, { filename: f });
-  for (const f of GROUPS) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
-  for (const [f, name] of [['js/world.js', 'World'], ['js/render.js', 'Render']]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8') + `\n;globalThis.${name} = ${name};`, ctx, { filename: f });
-  return ctx;
+  const S = { THREE, Core: C, atob: (b) => Buffer.from(b, 'base64').toString('binary'), performance: { now: () => 0 }, requestAnimationFrame() {},
+    window: { innerWidth: 800, innerHeight: 450, addEventListener() {} }, document: { createElement: () => ({ getContext: () => null, width: 0, height: 0 }) },
+    process: undefined, require: undefined, module: undefined };   // (Node's own names hidden, as in a context)
+  const run = (f, name) => { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'), names = Object.keys(S);
+    const v = vm.runInThisContext(`(function (${names.join(', ')}) { ${src}\n;return ${name || 'null'}; })`, { filename: f })(...names.map(k => S[k])); if (name) S[name] = v; };
+  run('js/data/deli.js', 'DELI_DATA'); run('js/deli.js', 'DELI');
+  for (const f of GROUPS) run(f);
+  run('js/world.js', 'World'); run('js/render.js', 'Render');
+  return S;
 }
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 const X = loadRender(), R = X.Render;
@@ -110,7 +115,7 @@ const IH = R.kitInfo('hudournik');
 check('HUDOURNIK 26: the shell within its own 1575 (po odločitvi uporabnika 23. 12.), Normalni and Visoki; the engine cover a part of its own', IH.budget.outer === 1575 && [IH, IH.hi].every(q => q.status === 'ok' && q.tris.outer <= 1575 && q.tris.inner <= q.budget.inner) &&
   !!IH.ranges.cover && IH.ranges.cover.o[1] > IH.ranges.cover.o[0], `${IH.tris.outer}/${IH.tris.inner}, Visoki ${IH.hi.tris.outer}/${IH.hi.tris.inner}`);
 // every vehicle with mounts (KOLIBRI; the trial's PANTER, JASTREB, TITAN): each element it has a mount for, all 16 options  (AVTI: only the changed cars)
-const [KOS, KOSOV] = (process.env.DELI_KOS || '1/3').split('/').map(Number);
+const [KOS, KOSOV] = (process.env.DELI_KOS || '1/6').split('/').map(Number);
 const MOUNTED = samoAvti(C.MODELS.filter(m => m.kit && m.def.mounts)).filter((m, i) => i % KOSOV === KOS - 1), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'];   // (js/deli/skriti.js: drawn in the inner block, under the bonnet and in the arches)
 // a car whose shell has its stock suspension part drawn and leaves it out for the garage's (K.fitted): only there may the shell be smaller, never larger
