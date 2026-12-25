@@ -271,12 +271,33 @@
        shallower sheet over the road; across it damp earth, the shallow edge, the middle, all fading out to the sides (vertex alpha) ---- */
     {
       const wMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, shininess: 60, specular: 0x3c423e, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      /* the verges' triangles near the streams, as they are drawn below (rows a sample apart: between two rows, and where rows cross inside a
+         bend, the drawn surface is up to ~0.2 m above the cross-section's own height), by 2 m squares */
+      const VT = new Map(), sq = (v) => Math.floor(v / 2), wet = new Set();
+      for (const p of STREAMS) for (const [x, z] of p) if (nrDist(x, z) < 34) for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) wet.add((sq(x) + a) + ',' + (sq(z) + b));
+      const vTri = (a, b, c) => {
+        for (let i = sq(Math.min(a[0], b[0], c[0])); i <= sq(Math.max(a[0], b[0], c[0])); i++) for (let j = sq(Math.min(a[2], b[2], c[2])); j <= sq(Math.max(a[2], b[2], c[2])); j++) {
+          const k = i + ',' + j; if (!wet.has(k)) continue; const l = VT.get(k); if (l) l.push([a, b, c]); else VT.set(k, [[a, b, c]]);
+        }
+      };
+      for (const side of [-1, 1]) {
+        let pv = null;
+        for (let i = 0; i < N; i++) {
+          if (onBridge(i)) { pv = null; continue; }
+          const v = vergeRow(i, side).map(([o, h]) => Pt(i, side * o, h)); if (side < 0) v.reverse();
+          if (pv) for (let k = 0; k < 4; k++) { vTri(pv[k], pv[k + 1], v[k]); vTri(pv[k + 1], v[k + 1], v[k]); }
+          pv = v;
+        }
+      }
       const surf = (x, z) => {   // the height of what is drawn at (x, z): the road, its verge or the ground (under the bridge the ground)
-        const g = nrGround(x, z), n = nrNear(x, z), i = n.i, lat = n.lat, hn = n.hn; if (i < 0 || onBridge(i)) return g;
-        const o = Math.abs(lat); if (o <= T.wAt(i)) return hn + 0.02;
-        const v = vergeRow(i, lat < 0 ? -1 : 1); if (o >= v[4][0]) return g;
-        for (let k = 0; k < 4; k++) if (o <= v[k + 1][0]) return Math.max(g, hn + lerp(v[k][1], v[k + 1][1], (o - v[k][0]) / Math.max(0.01, v[k + 1][0] - v[k][0])));
-        return g;
+        let y = nrGround(x, z); const n = nrNear(x, z), i = n.i; if (i < 0 || onBridge(i)) return y;
+        if (Math.abs(n.lat) <= T.wAt(i)) y = Math.max(y, n.hn + 0.02);
+        for (const [a, b, c] of VT.get(sq(x) + ',' + sq(z)) || []) {
+          const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]); if (Math.abs(d) < 1e-9) continue;
+          const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, w = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d;
+          if (u >= -1e-6 && w >= -1e-6 && u + w <= 1 + 1e-6) y = Math.max(y, u * a[1] + w * b[1] + (1 - u - w) * c[1]);
+        }
+        return y;
       };
       const DAMP = [0.3, 0.21, 0.13], EDGE = [0.46, 0.46, 0.38], MID = [0.44, 0.52, 0.48], gw = new RB(false, true);
       for (const p of STREAMS) {
@@ -290,6 +311,13 @@
           const r = gw.row(prof.map(([o]) => { const X = x + nx * o * W, Z = z + nz * o * W; return [X, surf(X, Z) + 0.045, Z]; }), prof.map(([, c, q]) => [c[0], c[1], c[2], q * a]));
           if (pr >= 0) gw.link(pr, r, 0, 6); pr = r;
         }
+      }
+      // where the ground or the verge still comes through between the ribbon's points, the points round it are lifted
+      const Q = gw.P, IN = [[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.34, 0.33, 0.33], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]];
+      const SY = new Float64Array(gw.I.length / 3 * IN.length); let s0 = 0;
+      for (let k = 0; k < gw.I.length; k += 3) for (const [u, v, w] of IN) { const a = gw.I[k] * 3, b = gw.I[k + 1] * 3, c = gw.I[k + 2] * 3; SY[s0++] = surf(u * Q[a] + v * Q[b] + w * Q[c], u * Q[a + 2] + v * Q[b + 2] + w * Q[c + 2]) + 0.025; }
+      for (let pass = 0; pass < 3; pass++) for (let k = 0, s = 0; k < gw.I.length; k += 3) for (const [u, v, w] of IN) {
+        const a = gw.I[k] * 3 + 1, b = gw.I[k + 1] * 3 + 1, c = gw.I[k + 2] * 3 + 1, up = SY[s++] - (u * Q[a] + v * Q[b] + w * Q[c]); if (up > 0) { Q[a] += up; Q[b] += up; Q[c] += up; }
       }
       const m = addM(gw, wMat); if (m) m.renderOrder = 1;
     }
