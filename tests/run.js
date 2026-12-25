@@ -243,7 +243,7 @@ const RELATED = [
   [/^js\/avti-realizem\.js$/, ['browser/fleet.test.mjs', 'browser/kit.test.mjs', 'browser/garage.test.mjs', 'browser/cars-ui.test.mjs', 'browser/perf.test.mjs']],   // (the race cars' details over their looks: the kit's budgets, the draw calls, the fields' cost, the garage and the car screen)
   [/^js\/core\.js$|^js\/cars\//, ['rezervna-kolesa.test.js']],   // (the spare wheels: off at 80 % of the damage, docs/deli.md »Rezervno kolo«)
   [/^js\/core\.js$/, ['debris.test.js', 'odpadli-deli.test.js']],   // (the parts a car sheds: how they stop on the road, what they do to the cars; docs/trki-realizem.md »Odpadli deli«)
-  [/^js\/(core|game|render)\.js$|^index\.html$/, ['poskodbe.test.js', 'browser/poskodbe.test.mjs']],   // (the damage's looks by default: the settings of Podrobnosti poškodb, the draws of Math.random in a crash scene; the looks' load: docs/realizem/paket-p.md, P1.12 and P1.13)
+  [/^js\/(core|game|render)\.js$|^index\.html$/, ['poskodbe.test.js', 'browser/poskodbe.test.mjs', 'browser/poskodbe2.test.mjs']],   // (the damage's looks by default: the settings of Podrobnosti poškodb, the draws of Math.random in a crash scene; the looks' load: docs/realizem/paket-p.md, P1.12 and P1.13)
   [/^js\/render\.js$/, ['browser/sled-zapah.test.mjs']],   // (the latch of a contact's source and speed while a rival's dents wait: docs/trki-realizem.md, P4.1)
   [/^js\/game\.js$/, ['trki.test.js', 'browser/zvok-izklopljen.test.mjs']],   // (the online race's rule, js/game.js testOf: with a friend online the version of the knocks stays the default; the test reads it there)
   [/^js\/render\.js$|^js\/cars\/(kamen|pescenjak|medved|cisterna)\.js$/, ['browser/rezervna-kolesa.test.mjs']],   // (their rocking from 50 %, their pieces)
