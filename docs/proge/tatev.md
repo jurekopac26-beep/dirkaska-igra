@@ -194,3 +194,5 @@ Veja `popravek/faza-3-najdbe-2312`. Os, širina, višine, rob trka in fizika vo�
 - Potreben golden (samo `golden.yml`): drevored je na posnetkih okoli 5230–5400 m.
 
 **Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 7,6 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
