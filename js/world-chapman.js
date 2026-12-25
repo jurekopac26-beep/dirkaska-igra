@@ -165,6 +165,53 @@
       g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, L[0].material); m.receiveShadow = true; m.matrixAutoUpdate = false; for (const q of L) { grp.remove(q); q.geometry.dispose(); } grp.add(m); }
   }
+  // (VISOKA) what stands wholly behind a hill is not drawn. The ground as it is drawn (the meshes of the materials gm) is laid on a 4 m grid, each node the lowest of its neighbourhood, so a hill
+  // hides a little less than it does in truth; a mesh of the materials pm (or a roadside layer, or a chunk of plants) is hidden only while the sight lines to all its samples (the highest point of each cell of an 8 x 8 net over it)
+  // pass under that ground, from the camera and from where it will be in half a second. A few meshes a picture take their turn, all of them after a jump of the camera; what stands near is never tried
+  function chHide(root, out, gm, pm) {
+    const C = 4, v = new THREE.Vector3(), L = []; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; root.updateMatrixWorld(true);
+    const gs = []; root.traverse(m => { if (!m.isMesh || m.isInstancedMesh) return; if (gm.includes(m.material) && m.name !== 'chVerge') { gs.push(m); const b = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox); if (m.material === gm[0]) { x0 = Math.min(x0, b.min.x); z0 = Math.min(z0, b.min.z); x1 = Math.max(x1, b.max.x); z1 = Math.max(z1, b.max.z); } }
+      if (pm.includes(m.material) || m.userData.rob) L.push(m); });
+    const nx = Math.ceil((x1 - x0) / C) + 1, nz = Math.ceil((z1 - z0) / C) + 1, H = new Float32Array(nx * nz).fill(-1e9), K = new Float32Array(nx * nz);
+    for (const m of gs) { const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : P.length / 3;
+      for (let t = 0; t < n; t += 3) { const a = (I ? I[t] : t) * 3, b = (I ? I[t + 1] : t + 1) * 3, c = (I ? I[t + 2] : t + 2) * 3, ax = P[a], az = P[a + 2], bx = P[b], bz = P[b + 2], cx = P[c], cz = P[c + 2], D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-6) continue;
+        const i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - x0) / C)), j1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - z0) / C));
+        for (let j = Math.max(0, Math.ceil((Math.min(az, bz, cz) - z0) / C)); j <= j1; j++) for (let i = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - x0) / C)); i <= i1; i++) { const x = x0 + i * C - cx, z = z0 + j * C - cz, u = ((bz - cz) * x + (cx - bx) * z) / D, w = ((cz - az) * x + (ax - cx) * z) / D; if (u < -1e-3 || w < -1e-3 || u + w > 1.001) continue;
+          const y = u * P[a + 1] + w * P[b + 1] + (1 - u - w) * P[c + 1], q = j * nx + i; if (y > H[q]) H[q] = y; } } }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let y = 1e9; for (let q = -1; q < 3; q++) for (let p = -1; p < 3; p++) { const a = i + p, b = j + q; y = Math.min(y, a < 0 || b < 0 || a >= nx || b >= nz ? -1e9 : H[b * nx + a]); } K[j * nx + i] = y; }   // (the four corners of the cell and one more all round)
+    const under = (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dz), n = Math.floor(d / C); for (let k = 2; k < n; k++) { const f = k / n, i = Math.floor((ax + dx * f - x0) / C), j = Math.floor((az + dz * f - z0) / C); if (i >= 0 && j >= 0 && i < nx && j < nz && K[j * nx + i] > ay + dy * f + 0.3) return true; } return false; };
+    const E = L.map(m => { const g = m.geometry, P = g.attributes.position, b = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), e = b.max.x - b.min.x || 1, f = b.max.z - b.min.z || 1, S = new Map();
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = Math.min(7, Math.floor((x - b.min.x) / e * 8)) * 8 + Math.min(7, Math.floor((z - b.min.z) / f * 8)), o = S.get(q); if (!o || y > o[1]) S.set(q, [x, y, z]); }
+      const s = [...S.values()].sort((a, b) => b[1] - a[1]); return { m, s: Float32Array.from([].concat(...s)), b, near: m.castShadow ? 190 : 60, on: false, last: 0 }; });
+    for (const e of out.plantLod || []) { const m = e.m, g = e.g[0], b = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), A = m.instanceMatrix.array, B = new THREE.Box3(), S = new Map();   // (the chunks of plants and stones: the highest tip in each cell)
+      const at = []; for (let k = 0; k < m.count; k++) { const o = k * 16, sc = Math.hypot(A[o + 4], A[o + 5], A[o + 6]); at.push(v.set(m.position.x + A[o + 12], m.position.y + A[o + 13] + b.max.y * sc, m.position.z + A[o + 14]).clone()); B.expandByPoint(v); }
+      for (const q of at) { const c = Math.floor((q.x - B.min.x) / 16) * 64 + Math.floor((q.z - B.min.z) / 16), o = S.get(c); if (!o || q.y > o.y) S.set(c, q); }
+      if (at.length) E.push({ m, p: e, s: Float32Array.from([].concat(...[...S.values()].sort((a, b) => b.y - a.y).map(q => [q.x, q.y, q.z]))), b: B, near: m.castShadow ? 190 : 60, on: false, last: 0 }); }
+    const set = (e, on) => { const p = e.p; e.on = on; if (p) { p.h = on; e.m.layers.mask = on || p.on || p.j ? 0 : p.ly; } else e.m.layers.mask = on ? 0 : 1; };
+    const hid = (e, x, y, z) => { const b = e.b; if (Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)) < e.near) return false; const s = e.s, n = s.length;
+      for (let k = 0, q = e.last; k < n; k += 3, q = q + 3 >= n ? 0 : q + 3) if (!under(x, y, z, s[q], s[q + 1] + 0.3 + 0.003 * Math.hypot(s[q] - x, s[q + 2] - z), s[q + 2])) { e.last = q; return false; } return true; };
+    const old = new THREE.Vector3(1e9, 0, 0), mv = new THREE.Vector3(), prev = out.dyn.afterCam; let at = 0, all = true;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (LOD.tier < 2) { if (!all) for (const e of E) if (e.on) set(e, false); all = true; return; }
+      v.setFromMatrixPosition(cam.matrixWorld); if (v.distanceTo(old) > 12) all = true; else mv.lerp(old.sub(v).negate(), 0.2); if (all) mv.set(0, 0, 0); old.copy(v);
+      const n = all ? E.length : Math.ceil(E.length / 15), a = mv.x * 30, b = mv.y * 30, c = mv.z * 30; all = false;
+      for (let k = 0; k < n; k++) { const e = E[at = (at + 1) % E.length], on = hid(e, v.x, v.y, v.z) && (a * a + c * c < 1 || hid(e, v.x + a, v.y + b, v.z + c)); if (on !== e.on) set(e, on); } };
+    out.hidden = E;
+  }
+  function chRecut(root, S, pick) {   // (VISOKA) the picked meshes joined by material (and name, order, shadow) and cut anew into squares of S m: the same triangles in the same order, in fewer draw calls or fewer of them drawn outside the picture
+    const by = new Map(), I4 = new THREE.Matrix4(), same = (m) => m.type === 'MeshLambertMaterial' && m.transparent && !m.map && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ? ['fade', m.color.getHex(), m.opacity, m.side, m.depthWrite, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.vertexColors].join() : m.uuid;   // (same: each pass's soft patches have a material of their own with the same settings)
+    root.updateMatrixWorld(true);
+    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !pick(m) || !m.matrixWorld.equals(I4) || Array.isArray(m.material)) return; const g = m.geometry, a = Object.keys(g.attributes).sort().map(n => n + g.attributes[n].itemSize).join(); const k = [m.name, same(m.material), m.renderOrder, m.castShadow, m.receiveShadow, m.visible, !!g.index, a].join('|'); (by.get(k) || by.set(k, []).get(k)).push(m); });
+    for (const L of by.values()) { const cells = new Map(), names = Object.keys(L[0].geometry.attributes), p = L[0].parent;
+      L.forEach((m, u) => { const g = m.geometry, P = g.attributes.position.array, X = g.index ? g.index.array : null, n = X ? X.length : P.length / 3;
+        for (let q = 0; q < n; q += 3) { const a = X ? X[q] : q, b = X ? X[q + 1] : q + 1, c = X ? X[q + 2] : q + 2, k = Math.floor((P[a * 3] + P[b * 3] + P[c * 3]) / 3 / S) + ',' + Math.floor((P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3 / S); (cells.get(k) || cells.set(k, []).get(k)).push(u, a, b, c); } });
+      for (const T of cells.values()) { const map = new Map(), src = [], I = [], ix = !!L[0].geometry.index;
+        for (let q = 0; q < T.length; q += 4) for (let e = 1; e < 4; e++) { const k = T[q] * 4194304 + T[q + e]; let v = ix ? map.get(k) : undefined; if (v === undefined) { v = src.length / 2; src.push(T[q], T[q + e]); if (ix) map.set(k, v); } if (ix) I.push(v); }
+        const g = new THREE.BufferGeometry(), nv = src.length / 2;
+        for (const name of names) { const z = L[0].geometry.attributes[name].itemSize, A = new Float32Array(nv * z); for (let v = 0; v < nv; v++) { const B = L[src[v * 2]].geometry.attributes[name].array, o = src[v * 2 + 1] * z; for (let j = 0; j < z; j++) A[v * z + j] = B[o + j]; } g.setAttribute(name, new THREE.BufferAttribute(A, z)); }
+        if (ix) g.setIndex(I); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, L[0].material); m.name = L[0].name; Object.assign(m.userData, L[0].userData); m.renderOrder = L[0].renderOrder; m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.visible = L[0].visible; m.matrixAutoUpdate = false; p.add(m); }
+      for (const m of L) { const q = m.parent; q.remove(m); m.geometry.dispose(); if (!q.children.length && q.parent && q !== root) q.parent.remove(q); } }
+  }
   function chFace(m, x, y, z) {   // the drawn colour of the face round a point (the steep points count most), and its normal (a terrain tile's own points within 9 m, the nearer the more): what a ledge has to match
     if (!m) return null; const A = m.geometry.attributes, p = A.position, n0 = m.userData.n0 || (m.userData.n0 = p.count), c = [0, 0, 0], n = [0, 0, 0]; let w = 0;
     for (let i = 0; i < n0; i++) { const d = Math.hypot(p.getX(i) - x, (p.getY(i) - y) * 0.7, p.getZ(i) - z); if (d > 9) continue; const q = (0.1 + A.steep.getX(i)) / (0.5 + d * d); w += q;
@@ -317,6 +364,7 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function buildChapman(scene, tex, opts) {
+    let farLand = null;
     const R = rng(3011), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: chGround, camFloor: chGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.64, 0.54], noSnow: true };   // (noSnow: the Cape's winter is green and rainy)
@@ -414,7 +462,7 @@
         if (Math.max(A[1], B[1], C[1], E[1]) < seaY - 0.5) continue;
         fg.quadUp(A, B, C, E, [fc(A[0], A[2], A[1]), fc(B[0], B[2], B[1]), fc(C[0], C[2], C[1]), fc(E[0], E[2], E[1])], [uv(A[0], A[2]), uv(B[0], B[2]), uv(C[0], C[2]), uv(E[0], E[2])]);
       }
-      if (!fg.empty) { const fm = new THREE.Mesh(fg.geometry(), gMat); fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm); }
+      if (!fg.empty) { const fm = farLand = new THREE.Mesh(fg.geometry(), gMat); fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm); }
     }
 
     /* ---- the road: asphalt with yellow edge lines and a white double centre line (South Africa), a gravel shoulder, then the verge out past the
@@ -953,11 +1001,19 @@
       const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
     }
-    { // the chunks farther than ~70 m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls; VISOKA already from 40 m: compared picture by picture at 640 x 360, no plant looks different, and up to 100 thousand vertices less
+    { // the chunks farther than LOD.radius(70) m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls; VISOKA already from 40 m: compared picture by picture at 640 x 360, no plant looks different, and up to 100 thousand vertices less
       const sw = [], D = LOD.tier > 1 ? [40, 105] : [LOD.radius(70), LOD.radius(170)], v = new THREE.Vector3();
-      pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry] }); });
+      pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask, cut: null }); });
       API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } });
+      // (VISOKA alone: a chunk of 120 m whose nearest edge is within D[0] drawn in quarters of 60 m, each with the shape of its own distance and none outside the picture)
+      const CUT = LOD.tier > 1 ? [1, 2, 5, 6, 7] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
+        for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + e.m.position.x) / 60) + ',' + Math.floor((A[i * 16 + 14] + e.m.position.z) / 60); (c.get(q) || c.set(q, []).get(q)).push(i); }
+        for (const L of c.values()) { const M = new Float32Array(L.length * 16), C = new Float32Array(L.length * 3), s = new THREE.Sphere(); L.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); C.set(K.subarray(i * 3, i * 3 + 3), o * 3); u.copy(bs).applyMatrix4(m4.fromArray(A, i * 16)); if (o) s.union(u); else s.copy(u); });
+          const g = e.g.slice(0, 2).map(b => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = s; return f; });
+          const m = new THREE.InstancedMesh(g[0], e.m.material, L.length); m.instanceMatrix.array.set(M); m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); m.position.copy(e.m.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; root.add(m); m.updateMatrixWorld(true);
+          res.push({ m, g, L: 0, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius }); }
+        return res; };
       // (VISOKA alone: where all the chunks of a 240 m square stand in their farthest shape, one mesh of the same instances draws them instead, a quarter of the draw calls; made at the first
       // picture, when the world is finished. The lower tiers hide the far chunks one by one: Render's cull)
       let far = null; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere();
@@ -970,17 +1026,19 @@
             for (let k = o; k < o + c; k++) { M[k * 16 + 12] += dx; M[k * 16 + 14] += dz; } o += c; y0 = Math.min(y0, s.center.y - s.radius); y1 = Math.max(y1, s.center.y + s.radius); }
           for (const e of of) { const s = e.g[0].boundingSphere; r = Math.max(r, Math.hypot(e.m.position.x - x, s.center.y - (y0 + y1) / 2, e.m.position.z - z) + s.radius); }
           m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (y0 + y1) / 2, 0), r);
-          m.position.set(x, 0, z); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; root.add(m); m.updateMatrixWorld(true); for (const e of of) e.ly = e.m.layers.mask; res.push({ m, of, on: false }); }
+          m.position.set(x, 0, z); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; root.add(m); m.updateMatrixWorld(true); res.push({ m, of, on: false }); }
         return res; };
       const prev = out.dyn.afterCam;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld);
         for (const e of sw) { const m = e.m, d = Math.hypot(v.x - m.position.x, v.z - m.position.z) - e.g[0].boundingSphere.radius; let L = 0;
           while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
-          if (L !== e.L) { e.L = L; m.geometry = e.g[L]; } }
-        if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) e.m.layers.mask = e.ly; } return; }
+          if (L !== e.L) { e.L = L; m.geometry = e.g[L]; }
+          if (CUT.includes(e.k)) { const on = L === 0 && LOD.tier > 1 && m.visible; if (on && !e.cut) e.cut = API.ownRnd(() => cutUp(e)); if (on !== !!e.on) { e.on = on; m.layers.mask = on || e.h ? 0 : e.ly; if (!on) for (const q of e.cut) q.m.visible = false; }
+            if (on) for (const q of e.cut) { q.m.visible = true; const l = Math.hypot(v.x - q.x, v.z - q.z) - q.r > D[0] - (q.L ? 6 : 0) ? 1 : 0; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
+        if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) { e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; } } return; }
         if (!far) far = API.ownRnd(() => farSets(sw));
         fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));   // (only where three or more of them are in the picture: with fewer the joined mesh saves next to nothing and draws the rest of the square for nothing)
-        for (const f of far) { let q = 0; const on = f.of.every(e => e.L === e.g.length - 1 && e.m.visible) && (f.of.forEach(e => { sp.copy(e.g[0].boundingSphere); sp.center.add(e.m.position); if (fr.intersectsSphere(sp)) q++; }), q > 2); if (on === f.on) continue; f.on = f.m.visible = on; for (const e of f.of) e.m.layers.mask = on ? 0 : e.ly; } };
+        for (const f of far) { let q = 0; const on = f.of.every(e => e.L === e.g.length - 1 && e.m.visible) && (f.of.forEach(e => { sp.copy(e.g[0].boundingSphere); sp.center.add(e.m.position); if (!e.h && fr.intersectsSphere(sp)) q++; }), q > 2); if (on === f.on) continue; f.on = f.m.visible = on; for (const e of f.of) { e.j = on; e.m.layers.mask = on || e.h ? 0 : e.ly; } } };
       out.plantLod = sw;
     }
 
@@ -1182,6 +1240,9 @@
         v.setFromMatrixPosition(cam.matrixWorld);
         for (const o of L) { const far = (o.x - v.x) ** 2 + (o.z - v.z) ** 2 > o.R; if (far) { if (o.m.visible) { o.m.visible = false; o.off = true; } } else if (o.off) { o.m.visible = true; o.off = false; } } };
     }
+    if (opts.tier > 1) API.ownRnd(() => { 
+      chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
+      chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
