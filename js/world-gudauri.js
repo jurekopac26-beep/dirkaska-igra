@@ -218,15 +218,23 @@
   /* ---- the grass that stands up: tufts of blades beside the road, two crossed cards each with a picture of blades drawn here, in the ground's own colours and
      patches (tint()), short on the verge and taller farther out. One instanced mesh to CH metres of road, drawn within TUFT.far of the camera only (it sinks into the
      ground before that), so there are two to four draw calls; none on asphalt, side roads, paths, forecourts, bare ground and rock ---- */
-  const TUFT = { ch: 80, far: 135, per: 5.6, reach: 13 };
-  function bladePic(low) {   // two pictures side by side: blades fanning out of the ground; light tips, dark feet
-    const W = low ? 256 : 512, H = W / 4, c = document.createElement('canvas'), R = API.rng(7433), k = W / 512; c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
-    for (const half of [0, 1]) for (let q = 0; q < 120; q++) {
-      const t = q / 120, bx = (half + 0.06 + 0.88 * R()) * W / 2, l = H * (0.36 + 0.6 * Math.pow(R(), 1.3)) * (1 - 0.35 * Math.abs(((bx * 2 / W) % 1) - 0.5) * 2), lean = (R() - 0.5) * 0.9 * l, w = (2.2 + 2.6 * R()) * k, v = 0.5 + 0.42 * t + 0.12 * (R() - 0.5), n = 7;
-      for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1) / n, P = (u) => [Math.max(half * W / 2 + 2 * k, Math.min((half + 1) * W / 2 - 2 * k, bx + lean * u * u)), H - l * (u - 0.12 * u * u) * 1.1]; const A = P(a), B = P(b);
-        x.strokeStyle = 'rgb(' + [1.02, 1, 0.92].map((m, e) => Math.round(255 * Math.min(1, v * (0.5 + 0.5 * a) * (e === 0 ? m + 0.1 * a : m)))).join(',') + ')'; x.lineWidth = Math.max(0.7 * k, w * (1 - 0.8 * a)); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke(); }
-    }
-    const im = x.getImageData(0, 0, W, H), d = im.data; for (let q = 0; q < d.length; q += 4) if (!d[q + 3]) { d[q] = 120; d[q + 1] = 122; d[q + 2] = 105; } x.putImageData(im, 0, 0);   // (no black fringe where nothing is drawn)
+  const TUFT = { ch: 80, far: 135, per: 0.088, reach: 15 };   // stretch (m), sight (m), clumps per m2, how far off the asphalt (m)
+  function bladePic(low) {   // four pictures side by side: short grass, broad-leaved herbs, seeding grass, herbs in flower; light tips, dark feet
+    const S = low ? 64 : 128, H = S / 2, c = document.createElement('canvas'), R = API.rng(7433), k = S / 128; c.width = S * 4; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
+    const rgb = (r, g, b) => 'rgb(' + [r, g, b].map(v => Math.round(255 * Math.max(0, Math.min(1, v)))).join(',') + ')';
+    [[70, 0.42, 0.5, 2.6, 0], [46, 0.34, 0.5, 3.2, 1], [64, 0.5, 0.5, 2.1, 2], [44, 0.36, 0.45, 3, 3]].forEach(([n, lo, hi, wd, kind], q) => {
+      const cx = (q + 0.5) * S, lim = (v) => Math.max(q * S + 2 * k, Math.min((q + 1) * S - 2 * k, v));
+      for (let j = 0; j < n; j++) {
+        const t = j / n, u0 = (R() - 0.5) * 0.8, l = H * (lo + hi * R()) * (1 - 1.1 * u0 * u0), bx = cx + u0 * S, lean = (u0 * 0.55 + (R() - 0.5) * 0.35) * l, v = 0.56 + 0.34 * t + 0.14 * (R() - 0.5), w = (wd + 1.6 * R()) * k;
+        for (let i = 0; i < 6; i++) {
+          const e = i / 6, f = (i + 1) / 6, X = (z) => lim(bx + lean * z * z), Y = (z) => H - l * (1.08 * z - 0.08 * z * z), sh = v * (0.6 + 0.4 * e);
+          x.strokeStyle = kind === 2 && e > 0.6 ? rgb(sh * 1.13, sh * 1.07, sh * 0.92) : rgb(sh * (0.98 + 0.1 * e), sh, sh * 0.9); x.lineWidth = Math.max(0.9 * k, w * (1 - 0.65 * e)); x.beginPath(); x.moveTo(X(e), Y(e)); x.lineTo(X(f), Y(f)); x.stroke();
+          if (kind & 1 && i > 0) { x.fillStyle = rgb(sh * 0.9, sh * 1.04, sh * 0.8); x.beginPath(); x.ellipse(lim(X(e) + (R() - 0.5) * 9 * k), Y(e), (4.6 - 2.4 * e) * k, 2.1 * k, (R() - 0.5) * 1.6, 0, 6.3); x.fill(); }
+        }
+        if (kind === 3 && t > 0.6) { x.fillStyle = R() < 0.62 ? rgb(0.78, 0.5, 0.86) : rgb(1, 0.86, 0.34); x.beginPath(); x.arc(lim(bx + lean), H - l, 2.2 * k, 0, 6.3); x.fill(); }
+      }
+    });
+    const im = x.getImageData(0, 0, c.width, H), d = im.data; for (let q = 0; q < d.length; q += 4) if (d[q + 3] < 40) { d[q] = 112; d[q + 1] = 114; d[q + 2] = 98; } x.putImageData(im, 0, 0);   // (no black fringe where nothing is drawn)
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
   function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z)
@@ -234,39 +242,43 @@
     return (x, z) => { const n = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37) * 0.55 + at(x * TLA.wide + 0.11, z * TLA.wide + 0.11) * 0.45, t = sstep(0.3, 0.75, n); return [0, 1, 2].map(k => lerp(TLA.lush[k], TLA.dry[k], t) * (0.94 + 0.12 * n)); };
   }
   function tuftMat(map, W, low) {
-    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34 });
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.3 });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = W || { value: 0 };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
-        'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); transformed.y *= 1.0 - smoothstep( ' + (TUFT.far - 45).toFixed(1) + ', ' + (TUFT.far - 8).toFixed(1) + ', distance( tfO.xyz, cameraPosition ) );',
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float tfU;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.x += tfU;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
+        'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); transformed.y *= 1.0 - smoothstep( ' + (TUFT.far - 45).toFixed(1) + ', ' + (TUFT.far - 8).toFixed(1) + ', length( ( viewMatrix * tfO ).xyz ) );',
         low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.1 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.07 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
     };
     const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
   }
-  function tufts(o, G) {
+  function tufts(o, G) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
     const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [];
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
-    const base = new THREE.BufferGeometry(), P = [], U = [], C = [], N = [], I = [];
-    for (const [k, a] of [[0, 0.3], [1, 1.87]]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.06, -cz, cx, -0.06, cz, cx, 1, cz, -cx, 1, -cz); U.push(k / 2 + 0.004, 0, k / 2 + 0.496, 0, k / 2 + 0.496, 1, k / 2 + 0.004, 1); for (let q = 0; q < 4; q++) { N.push(0, 1, 0); const c = q < 2 ? 0.78 : 1.12; C.push(c, c, c); } I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+    const P = [], U = [], C = [], N = [], I = [];
+    for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.004, 0, 0.246, 0, 0.246, 1, 0.004, 1); C.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
     const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
     const nCh = Math.ceil(T.N * T.ds / TUFT.ch), step = Math.round(TUFT.ch / T.ds), mx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(); let sum = 0;
     for (let c = 0; c < nCh; c++) {
-      const i0 = c * step, i1 = Math.min(T.N - 1, i0 + step), L = []; let x0 = 0, y0 = 0, z0 = 0; if (i0 >= T.N - 1) break;
-      const im = (i0 + i1) >> 1; x0 = T.px[im]; z0 = T.pz[im]; y0 = T.hy[im];
-      for (let n = Math.round((i1 - i0) * T.ds * 2 * TUFT.per * (low ? 0.45 : 1)); n-- > 0;) {
-        const f = i0 + R() * (i1 - i0), i = Math.floor(f), s = R() < 0.5 ? -1 : 1, e = 0.8 + TUFT.reach * Math.pow(R(), 1.55), r1 = R(), r2 = R(), r3 = R(), r4 = R(), w = T.wAt(i) + e, t = f - i;
-        const x = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, q = API.vrNear(x, z); if (q.dd < 0.75 || excluded(x, z) || inLake && inLake(x, z)) continue;
-        const g = API.plGCol(x, z), gb = g[1] - g[2]; if (gb < 0.085 + 0.05 * r4) continue;   // (bare ground, rock)
-        const y = API.vergeTop(x, z); if (!(y > -1e5)) continue;
-        const far = sstep(2.5, 8, q.dd), h = lerp(0.15 + 0.13 * r1, 0.24 + 0.3 * r1 * r1, far), wd = lerp(0.75, 1.15, far) * (0.8 + 0.5 * r2), k = tn(x, z), v = 1.55 * (0.9 + 0.2 * r3);
-        L.push([x - x0, y - y0, z - z0, r3 * 6.283, wd, h, g[0] * k[0] * v, g[1] * k[1] * v, g[2] * k[2] * v]);
+      const i0 = c * step, i1 = Math.min(T.N - 1, i0 + step), L = []; if (i0 >= T.N - 1) break;
+      const im = (i0 + i1) >> 1, x0 = T.px[im], z0 = T.pz[im], y0 = T.hy[im];
+      for (let n = Math.round((i1 - i0) * T.ds * 2 * TUFT.reach * TUFT.per * (low ? 0.5 : 1)); n-- > 0;) {
+        const f = i0 + R() * (i1 - i0), i = Math.floor(f), s = R() < 0.5 ? -1 : 1, e = 0.55 + TUFT.reach * Math.pow(R(), 1.25), r1 = R(), r2 = R(), r3 = R(), w = T.wAt(i) + e, t = f - i, m = 3 + Math.floor(4 * R());
+        const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), gb = g[1] - g[2], thin = sstep(0.05, 0.15, gb); if (thin < 0.12 + 0.6 * r3) { for (let k = 0; k < m * 5; k++) R(); continue; }   // (bare ground, rock)
+        const k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
+        for (let j = 0; j < m; j++) {
+          const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, q = API.vrNear(x, z), off = Math.abs(q.lat) - T.wAt(q.i); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z)) continue;
+          const y = API.vergeTop(x, z); if (!(y > -1e5)) continue;
+          const far = sstep(1.5, 5.5, off), kd = off < 2 || q3 < 0.45 ? 0 : kind, h = kd === 0 ? lerp(0.16 + 0.12 * q1, 0.26 + 0.2 * q1, far) : lerp(0.34, 0.5 + 0.36 * q1, far), wd = h * (kd === 0 ? 2.6 : 1.9) * (0.85 + 0.5 * q2);
+          const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.86, 1, 0.9] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
+          L.push([x - x0, y - y0, z - z0, a + q1, wd, h, g[0] * k[0] * v * gr[0], g[1] * k[1] * v * gr[1], g[2] * k[2] * v * gr[2], kd / 4]);
+        }
       }
       if (!L.length) continue;
-      const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex(I); let rad = 0;
+      const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex(I); geo.setAttribute('tfU', new THREE.InstancedBufferAttribute(new Float32Array(L.map(a => a[9])), 1)); let rad = 0;
       const m = new THREE.InstancedMesh(geo, mat, L.length); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3);
       L.forEach((a, k) => { q4.setFromAxisAngle(up, a[3]); mx.compose(ps.set(a[0], a[1], a[2]), q4, sc.set(a[4], a[5], a[4])); m.setMatrixAt(k, mx); m.setColorAt(k, col.setRGB(a[6], a[7], a[8])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
-      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = m.receiveShadow = false; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = false; m.receiveShadow = !low; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
     }
     root.add(grp); return { M, sum, upd: (cam) => { const p = cam.position; for (const c of M) { const q = c.m.position; c.m.visible = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
   }
