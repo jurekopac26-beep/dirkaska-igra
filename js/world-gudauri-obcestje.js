@@ -366,13 +366,15 @@
     // the bus platform: a low concrete slab beside the asphalt past its strip (out to just past the map's point), 10 m along the road, its kerb
     // lighter; low (0.1 m over the road), as the cars' wheels may run onto it (graphics only)
     if (SPOT.plat) { const n = SPOT.plat, sd = n.sd, w = wAt(n.i), o0 = w + 0.45, o1 = Math.min(bar(n.i, sd) - 0.3, Math.abs(n.lat) + 0.6), TOP = 0.1, Pp = (s, o, y) => at(s, sd * o, y);
-      for (let k = 0; k < 10; k++) { const s0 = n.s - 5 + k, s1 = s0 + 1, ins = at(s0 + 0.5, sd * (o0 + o1) / 2, -1);
-        quad(Pp(s0, o0, TOP), Pp(s0, o0 + 0.3, TOP), Pp(s1, o0 + 0.3, TOP), Pp(s1, o0, TOP), CONC_T);
-        quad(Pp(s0, o0 + 0.3, TOP), Pp(s0, o1, TOP), Pp(s1, o1, TOP), Pp(s1, o0 + 0.3, TOP), CONC);
-        wall(Pp(s0, o0, -0.06), Pp(s1, o0, -0.06), Pp(s1, o0, TOP), Pp(s0, o0, TOP), CONC_T, ins);
-        wall(Pp(s0, o1, -0.3), Pp(s1, o1, -0.3), Pp(s1, o1, TOP), Pp(s0, o1, TOP), CONC, ins);
-        if (k === 0 || k === 9) { const s = k ? s1 : s0; wall(Pp(s, o0, -0.3), Pp(s, o1, -0.3), Pp(s, o1, TOP), Pp(s, o0, TOP), CONC, ins); } }
-      st.platform = 1; }
+      const Rp = API.rng(6251), tone = (c) => { const k = 0.93 + 0.12 * Rp(); return [c[0] * k, c[1] * k, c[2] * (k - 0.01 * Rp())]; }, SL = [0.475, 0.468, 0.45], KB = [0.55, 0.545, 0.525], GAP = [0.25, 0.24, 0.215];   // (weathered concrete, cast in slabs of 2 m)
+      for (let k = 0; k < 10; k++) { const s0 = n.s - 5 + k, s1 = s0 + 1, ins = at(s0 + 0.5, sd * (o0 + o1) / 2, -1), sj = k % 2 ? s1 - 0.035 : s1, om = (o0 + 0.3 + o1) / 2;
+        quad(Pp(s0, o0, TOP), Pp(s0, o0 + 0.3, TOP), Pp(sj, o0 + 0.3, TOP), Pp(sj, o0, TOP), tone(KB));
+        for (const [oa, ob] of [[o0 + 0.3, om], [om, o1]]) quad(Pp(s0, oa, TOP), Pp(s0, ob, TOP), Pp(sj, ob, TOP), Pp(sj, oa, TOP), tone(SL));
+        if (sj < s1) quad(Pp(sj, o0, TOP), Pp(sj, o1, TOP), Pp(s1, o1, TOP), Pp(s1, o0, TOP), GAP);
+        wall(Pp(s0, o0, -0.06), Pp(s1, o0, -0.06), Pp(s1, o0, TOP), Pp(s0, o0, TOP), KB, ins);
+        wall(Pp(s0, o1, -0.3), Pp(s1, o1, -0.3), Pp(s1, o1, TOP), Pp(s0, o1, TOP), SL, ins);
+        if (k === 0 || k === 9) { const s = k ? s1 : s0; wall(Pp(s, o0, -0.3), Pp(s, o1, -0.3), Pp(s, o1, TOP), Pp(s, o0, TOP), SL, ins); } }
+      st.platform = 1; st.off = [-4.2, -1.4, 1.4, 4.2].map((d) => { const p = Pp(n.s + d, (o0 + o1) / 2, 0); return [p[0], p[2], 1.9]; }); }   // (off: the grass's places it takes, js/world-gudauri.js tufts)
 
     // the benches: a wooden seat on the ground and its back, along the road, facing it
     for (const b of SPOT.bench) { const n = near(b.x, b.z); if (!n) continue; const g = scen.get(b.x, b.z), hd = Math.atan2(T.tz[n.i], T.tx[n.i]), ox = T.nx[n.i] * n.sd, oz = T.nz[n.i] * n.sd;

@@ -294,8 +294,8 @@
   // which of them stands where (the shared builder's place, class of the ground c and random numbers): birches where the land-cover map has trees, mats and bushes on its shrubs, hardly any on the open meadow
   function tree(x, z, c, sp, hgt, wid, col, r2, r3, r4, own) {
     const t = [0.9 + 0.2 * r3, 0.93 + 0.14 * r2, 0.9 + 0.2 * r4];
-    if (c === 1) return r3 < 0.72 ? [own, 2.8 + 3.4 * r4, 2.8 + 2.6 * r2, t] : r3 < 0.88 ? [own + 2, 1 + 1.3 * r4, 1.5 + 1.5 * r2, t] : [own + 1, 0.6 + 0.6 * r4, 2 + 2.4 * r2, t];
-    if (c === 2) return r3 < 0.52 ? [own + 1, 0.55 + 0.6 * r4, 1.9 + 2.8 * r2, t] : r3 < 0.94 ? [own + 2, 0.8 + 1.2 * r4, 1.3 + 1.6 * r2, t] : [own, 2.3 + 2 * r4, 2.4 + 1.8 * r2, t];
+    if (c === 1) return r3 < 0.72 ? [own, 1.9 + 1.5 * r4, 2.4 + 2.2 * r2, t] : r3 < 0.88 ? [own + 2, 1 + 1.3 * r4, 1.5 + 1.5 * r2, t] : [own + 1, 0.6 + 0.6 * r4, 2 + 2.4 * r2, t];
+    if (c === 2) return r3 < 0.52 ? [own + 1, 0.55 + 0.6 * r4, 1.9 + 2.8 * r2, t] : r3 < 0.94 ? [own + 2, 0.8 + 1.2 * r4, 1.3 + 1.6 * r2, t] : [own, 1.6 + 1.2 * r4, 2.1 + 1.6 * r2, t];
     return r4 < 0.14 ? [own + 2, 0.5 + 5 * r4, 0.9 + 1.2 * r2, t] : null;
   }
   function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z)
@@ -314,7 +314,7 @@
     const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
   }
   function tufts(o, G) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
-    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [];
+    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [];
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
     const P = [], U = [], C = [], N = [], I = [];
     for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.004, 0, 0.246, 0, 0.246, 1, 0.004, 1); C.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
@@ -328,7 +328,7 @@
         const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), gb = g[1] - g[2], thin = sstep(0.05, 0.15, gb); if (thin < 0.12 + 0.6 * r3) { for (let k = 0; k < m * 5; k++) R(); continue; }   // (bare ground, rock)
         const k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
         for (let j = 0; j < m; j++) {
-          const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, q = API.vrNear(x, z), off = Math.abs(q.lat) - T.wAt(q.i); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z)) continue;
+          const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, q = API.vrNear(x, z), off = Math.abs(q.lat) - T.wAt(q.i); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;
           const y = API.vergeTop(x, z); if (!(y > -1e5)) continue;
           const far = sstep(1.5, 5.5, off), kd = off < 2 || q3 < 0.45 ? 0 : kind, h = kd === 0 ? lerp(0.16 + 0.12 * q1, 0.26 + 0.2 * q1, far) : lerp(0.34, 0.5 + 0.36 * q1, far), wd = h * (kd === 0 ? 2.6 : 1.9) * (0.85 + 0.5 * q2);
           const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.86, 1, 0.9] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
@@ -412,8 +412,8 @@
       });
       len += d;
       // the culvert's mouth at the road's end of this reach: a low concrete head along the road's edge with a dark opening under it, towards the stream
-      const near = API.vrDist(P[0][0], P[0][1]) < API.vrDist(P[P.length - 1][0], P[P.length - 1][1]) ? 0 : P.length - 1, m = P[near], nb = P[near ? near - 3 : 3], qn = API.vrNear(m[0], m[1]), tx = T.tx[qn.i], tz = T.tz[qn.i], sx = T.nx[qn.i] * Math.sign(qn.lat), sz = T.nz[qn.i] * Math.sign(qn.lat);
-      const g = o.scen.get(m[0], m[1]), cx = m[0] - sx * 0.5, cz = m[1] - sz * 0.5, y = top(m[0], m[1]), c0 = [0.42, 0.415, 0.4], h = Math.atan2(tz, tx); void nb;
+      const near = API.vrDist(P[0][0], P[0][1]) < API.vrDist(P[P.length - 1][0], P[P.length - 1][1]) ? 0 : P.length - 1, m = P[near], qn = API.vrNear(m[0], m[1]), tx = T.tx[qn.i], tz = T.tz[qn.i], sx = T.nx[qn.i] * Math.sign(qn.lat), sz = T.nz[qn.i] * Math.sign(qn.lat);
+      const g = o.scen.get(m[0], m[1]), cx = m[0] - sx * 0.5, cz = m[1] - sz * 0.5, y = top(m[0], m[1]), c0 = [0.42, 0.415, 0.4], h = Math.atan2(tz, tx);
       API.box(g, cx, y - 0.5, cz, 3.4, 0.62, 0.4, h, c0, [0.47, 0.465, 0.45], true);
       const fx = cx + sx * 0.215, fz = cz + sz * 0.215, v = (u, up) => [fx + tx * u, y + up, fz + tz * u]; g.quadO(v(-0.7, -0.4), v(0.7, -0.4), v(0.7, 0.04), v(-0.7, 0.04), [0.02, 0.022, 0.022], [cx, y, cz]);
     }
