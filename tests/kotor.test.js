@@ -173,8 +173,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     kam.every(c => c[0] <= c[1] && c[0] - c[2] <= 0.045) && tla.every(c => c[0] <= c[1] && c[0] - c[2] <= 0.09), JSON.stringify([L.rockWarm, L.grassDry]));
   const F = out.dyn.irFar, I = F.mesh.geometry.index.array, P = F.P0, rd = v => { let b = 1e9; for (let q = 0; q < W.N; q += 5) b = Math.min(b, Math.hypot(P[3 * v] - W.px[q], P[3 * v + 2] - W.pz[q])); return b; }, D0 = new Map();
   let lo = 1e9, in470 = 0, rim = 0; for (const v of I) if (!D0.has(v)) { const d = rd(v); D0.set(v, d); lo = Math.min(lo, d); if (d < 470) in470++; rim = Math.max(rim, F.rim[v]); }
-  check('the far land: drawn from ~60 m off the road on (no blank wedge below the hairpins), never wholly lost in the haze, under everything nearer (its depth cleared); the view 2.2 x the stock haze\'s',
-    lo > 25 && lo < 200 && in470 > 20 && rim <= 0.41 && typeof F.mesh.onAfterRender === 'function' && out.fogAt(0, 0) === 2.2, `nearest node ${lo.toFixed(0)} m, ${in470} nodes within 470 m, haze at the rim ${rim.toFixed(2)}`);
+  check('the far land: drawn from ~60 m off the road on (no blank wedge below the hairpins), never wholly lost in the haze, under everything nearer (its depth cleared); the view 1.4 x the stock haze\'s',
+    lo > 25 && lo < 200 && in470 > 20 && rim <= 0.41 && typeof F.mesh.onAfterRender === 'function' && out.fogAt(0, 0) === 1.4, `nearest node ${lo.toFixed(0)} m, ${in470} nodes within 470 m, haze at the rim ${rim.toFixed(2)}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

@@ -77,7 +77,7 @@
   // the land beyond the corridor: drawn from HOLE metres off the road on (the shared far view from 470 m, with a blank white wedge below the hairpins
   // between it and the corridor's own ground) and near the road only part lost in the haze (RIM; the shared one wholly, 800 m round the road)
   const HOLE = 60, RIM = (d) => 0.4 * sstep(1400, 400, d);
-  const JASNO = 2.2;   // (the haze this many times farther off than the game's stock one)
+  const JASNO = 1.4;   // (the haze this many times farther off than the game's stock one; from 1.6 on over 900 thousand vertices at 4000 m by night, tests/browser/kotor.test.mjs)
   const SEA = [0.07, 0.25, 0.33];
 
   function bay(FAR, T, base, lo) {   // (lo: NIZKA, the phones' tier: the bay's grid every 125 m, no houses nor walls; its budget of CLAUDE.md)
