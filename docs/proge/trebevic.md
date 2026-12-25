@@ -171,7 +171,7 @@ Samo `js/world-trebevic.js` in `js/world-trebevic-obcestje.js`; potek, širine, 
 | Stari kamnolom (~2890 m) iz navpičnih kvadrov | Odkopana stena, visoka na strani hriba, na spodnji strani odprta | w567044640 `archaeological_site=quarry`; višine Copernicus DEM | Višina stene do ~7 m |
 | Parkirišči z ostrim robom | Makadam se na robu zlije s travo | w33883735, w419650395 `parking=surface` | Podlaga (vir je nima) |
 
-**Ostane**: posekan pas w1047816466 (`man_made=clearcut`, ~602 m levo; gozda ta krog ne spreminja); zid w611264722 (~2618 m, 105 m od ceste); melišči w750679228 in w750888612; hiše pri 200–400 m so preproste škatle skupne okolice; sredinska črta na ozkem delu (`?presek`, odloča uporabnik). Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti, zato so barve in višine ocenjene.
+**Ostane**: posekan pas w1047816466 (`man_made=clearcut`, ~602 m levo; gozda ta krog ne spreminja); zid w611264722 (~2618 m, 105 m od ceste); melišče w750679228; hiše pri 200–400 m so preproste škatle skupne okolice; sredinska črta na ozkem delu (`?presek`, odloča uporabnik). Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti, zato so barve in višine ocenjene.
 
 VISOKA, 1280×720, kamera za avtom (prej: `9a2156c61`):
 
@@ -214,14 +214,14 @@ Samo `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje, goz
 | Pešpoti ob cesti ni bilo | 1,7 km poti do 60 m od ceste, samo za ograjo: shojena zemlja, makadam, star asfalt ali beton | `highway=path`, `footway` z njihovim `surface` (id-ji v `POTI`) | Širina (vir jo ima samo za w1424470514: 1,25 m); shojena zemlja, kjer `surface` manjka |
 | Stopnic ni bilo | Stopnice na legah z zemljevida, npr. pri startu bob steze (~2510–2550 m) | `highway=steps`: w759882890, w956161869, w1380339839; betonske w1558924832, w1558924833, w1558924835 | Število in videz stopnic |
 | Mostiča čez bob stezo (~1478 m desno) ni bilo | Betonska plošča s stopnicama na obeh straneh in ograjo | w482303004 (`bridge=yes`, `width=3`), w1443462198, w1443462197 (`steps`, `width=3`) | Višina 1,75 m, ograja, število stopnic |
-| Drugo melišče (~1935 m desno, 62 m od ceste) ni bilo narisano | Kamnita tla in kamenje | w750679228 `natural=scree` | Velikost kamnov |
+| Drugo melišče (~1935 m desno, 62 m od ceste) ni bilo narisano | Kamnita tla in kamenje | w750679228 `natural=scree`; prvo melišče ob cesti (2543–2619 m), w750888612, je narisano že od prej | Velikost kamnov |
 | Čez makadam parkirišča pri 2800 m je šel trak trave | Podlaga sledi pregibu terena | w33883735 `amenity=parking` | |
 
-**Ostane**: poti w1443462187 in w1443462186 (sta na bob stezi); w1105903015 in w1105903016 (vodita po koritu in čez že narisano brv); poti se končajo ob ograji, ker cestni pas ostane, kot je; zid w611264722 (~106 m od ceste) in melišče w750888612 sta predaleč; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
+**Ostane**: poti w1443462187 in w1443462186 (sta na bob stezi); w1105903015 in w1105903016 (vodita po koritu in čez že narisano brv); poti se končajo ob ograji, ker cestni pas ostane, kot je; zid w611264722 (~106 m od ceste) je predaleč; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
 
-Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Poti in mostič so v svojih mrežah (`userData.rob`), ki jih iskanje prostora za živali ne upošteva: vseh 82 mest živali in stvari ter vseh 46.089 primerkov dreves in rastja je istih kot brez njih (prvo primerja test). Predmeti ob cesti imajo ~24 tisoč oglišč več (meja v testu 50 → 80 tisoč) in 16 mrež več po vsej progi (meja 2 → 16). Telefon: 140 klicev (meja 159), 367 tisoč oglišč (meja 436).
+Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Poti in mostič so med gradnjo v svojih mrežah (`userData.rob`), ki jih iskanje prostora za živali ne upošteva; ko živali in ljudje stojijo, gredo v obstoječe mreže okolice (`fold`): vseh 82 mest živali in stvari ter vseh 46.089 primerkov dreves in rastja je istih kot brez njih (prvo primerja test). Meji v testu ostaneta 2 mreži in 50 tisoč oglišč: predmeti ob cesti imajo 2 mreži in 49,2 tisoč oglišč več kot svet brez njih (K452; prej 16 in 71,6 tisoč). Enake točke okolice so shranjene enkrat (z indeksom), zato ima ves svet 944 tisoč oglišč namesto 1017 tisoč.
 
-VISOKA, kamera za avtom, isti prizor brez poti → s potmi:
+VISOKA, kamera za avtom, isti prizor brez poti → s potmi (izmerjeno pred K452, ko so bile poti še v svojih mrežah):
 
 | m | klici | tisoč oglišč |
 |---|---|---|

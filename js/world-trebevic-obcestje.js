@@ -169,7 +169,7 @@
     const P = []; for (let k = 0; k <= BRV_N; k++) { const [x, z] = at(k / BRV_N, e); P.push({ x, z }); }
     return P;
   }
-  let RUNS = [], RAVNI = [], BRVP = null;
+  let RUNS = [], RAVNI = [], BRVP = null, MATV = null, POTG = null;   // (MATV: the scenery's material; POTG: the paths' own meshes until fold() below)
   const pre0 = LK.pre, extra0 = LK.extra;
   LK.pre = function (o) {
     if (pre0) pre0(o);
@@ -201,6 +201,13 @@
     if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); O.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return O; }
 
   // the trough: its floor, the two walls rounded into it (the outer one of a bend higher), their outer faces down into the ground
+  // a nearly flat quad (its two triangles within ~6 degrees) with one normal: four points once welded, not six; any other as quadO makes it
+  function flat(g, a, b, c, d, col, inside) {
+    const nor = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n) || 1; return n.map(v => v / l); };
+    const m = nor(a, b, c), k = nor(a, c, d); if (m[0] * k[0] + m[1] * k[1] + m[2] * k[2] < 0.995) { g.quadO(a, b, c, d, col, inside); return; }
+    let n = m.map((v, i) => v + k[i]); const e = (n[0] * (a[0] + c[0] - 2 * inside[0]) + n[1] * (a[1] + c[1] - 2 * inside[1]) + n[2] * (a[2] + c[2] - 2 * inside[2]) < 0 ? -1 : 1) / Math.hypot(...n); n = n.map(v => v * e);
+    g.triON(a, b, c, n, n, n, inside, col); g.triON(a, c, d, n, n, n, inside, col);
+  }
   function trough(scen, run, R) {
     const S = run.map((p) => { const nx = -p.tz, nz = p.tx, G = (o) => caGround(p.x + nx * o, p.z + nz * o); return { nx, nz, f: Math.max(G(0), G(p.w * 0.6), G(-p.w * 0.6)) + 0.08, gl: G(-p.w), gr: G(p.w) }; });
     const fl = S.map((s, k) => { let a = 0, n = 0; for (let q = Math.max(0, k - 2); q <= Math.min(S.length - 1, k + 2); q++) { a += S[q].f; n++; } return Math.max(s.f, a / n); });   // (level along, never under the ground)
@@ -213,7 +220,7 @@
       const A = rows[k], B = rows[k + 1], p = run[k], s = S[k], g = scen.get(p.x, p.z), old = R() < 0.35 ? MOSS : CONC;
       const nrm = [[-1, 0], [0, 1], [1, 0.2], [1, 1], [0, 1], [-1, 1], [-1, 0.2], [0, 1], [1, 0]];   // (each face's outward way: across, up)
       for (let j = 0; j < 9; j++) { const m = mid(A[j], A[j + 1], B[j], B[j + 1]), [o, u] = nrm[j];
-        g.quadO(A[j], A[j + 1], B[j + 1], B[j], vary(j === 4 ? LEAF : j === 1 || j === 7 ? CONC_T : j === 0 || j === 8 ? old : CONC, R, 0.05), [m[0] - s.nx * o, m[1] - u, m[2] - s.nz * o]); }
+        flat(g, A[j], A[j + 1], B[j + 1], B[j], vary(j === 4 ? LEAF : j === 1 || j === 7 ? CONC_T : j === 0 || j === 8 ? old : CONC, R, 0.05), [m[0] - s.nx * o, m[1] - u, m[2] - s.nz * o]); }
     }
     if (LK.gozd !== false) { const Q = rng(LK.seed + 74 + rows.length); for (let k = 0; k + 1 < rows.length; k++) { const A = rows[k], B = rows[k + 1], p = run[k], g = scen.get(p.x, p.z), eye = [p.x, A[4][1] + 1, p.z];
       API.trebevicGrafit(g, A[3], A[2], B[2], B[3], Q, eye); API.trebevicGrafit(g, A[6], A[7], B[7], B[6], Q, eye); } }
@@ -333,19 +340,26 @@
     for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / step)); for (let q = 0; q < n; q++) PT.push([L[k] + dx * q / n, L[k + 1] + dz * q / n]); }
     PT.push(L.slice(-2));
     const M = PT.length - 1, P = PT.map((p, k) => k && k < M ? [0, 1].map(j => (PT[k - 1][j] + 2 * p[j] + PT[k + 1][j]) / 4) : p);   // (its corners rounded)
-    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what]; let prev = null, any = 0;
+    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what], SEG = []; let prev = null, any = 0;
     P.forEach(([x, z], k) => {
       const a = P[Math.max(0, k - 1)], b = P[Math.min(M, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, t = 0.9 + R() * 0.2, j = (R() - 0.5) * 0.3 * (soft > 0.3 ? 1 : 0.3), q = near(x, z);
       if (q.d < q.bar + w + soft + 0.3 || q.d > FAR || roadGap(x, z) < 2.6 + w || BLOCK.some(H => inside(H, x, z)) || onBob(x, z, w + 0.5)) { prev = null; return; }
       const row = O.map((o, e) => { const X = x + nx * (o + j), Z = z + nz * (o + j); return [X, caGround(X, Z) + (e % 3 ? 0.07 : 0.015), Z]; }), C = row.map((v, e) => { const g = API.plGCol(v[0], v[2]); return e % 3 ? c0.map((h, i) => h * t * (what === 'Z' ? 0.8 : 0.9) + g[i] * (what === 'Z' ? 0.2 : 0.1)) : what === 'Z' || what === 'M' ? g.slice() : c0.map((h, i) => (h * 0.55 + g[i]) * 0.5); });
       if (prev) {
         const g = scen.get(x, z), A = prev.row, K = prev.C;
-        for (let e = 0; e < 3; e++) { g.triUp(A[e], A[e + 1], row[e + 1], [K[e], K[e + 1], C[e + 1]]); g.triUp(A[e], row[e + 1], row[e], [K[e], C[e + 1], C[e]]); }
+        for (let e = 0; e < 3; e++) for (const t of [[[A, K, e], [A, K, e + 1], [row, C, e + 1]], [[A, K, e], [row, C, e + 1], [row, C, e]]]) SEG.push([g, t]);
         if (what === 'S') box(g, x, caGround(x, z) - 0.2, z, 0.16, 0.34, w * 2, Math.atan2(-nx, nz), vary(CONC, R, 0.08), CONC_T, true);
         st.potM += Math.hypot(x - prev.x, z - prev.z); any = 1;
       }
       st.places.push([x, z, w + soft]); prev = { row, C, x, z };
     });
+    // (one normal a point, of all the triangles that meet there: the points of a strip are shared, four a piece instead of eighteen once welded)
+    const NN = new Map();
+    for (const [, t] of SEG) { const [a, b, c] = t.map(([w3, , e]) => w3[e]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], m = uz * vx - ux * vz < 0 ? -1 : 1;
+      if (m < 0) t.reverse();
+      for (const [w3, , e] of t) { const p = w3[e]; let n = NN.get(p); if (!n) NN.set(p, n = [0, 0, 0]); n[0] += m * (uy * vz - uz * vy); n[1] += m * (uz * vx - ux * vz); n[2] += m * (ux * vy - uy * vx); } }
+    for (const n of NN.values()) { const l = Math.hypot(...n) || 1; for (let j = 0; j < 3; j++) n[j] /= l; }
+    for (const [g, t] of SEG) g.triN(...t.map(([w3, , e]) => w3[e]), ...t.map(([w3, , e]) => NN.get(w3[e])), ...t.map(([, K, e]) => K[e]));
     st.potN += any; if (!any) st.brez.push(id);
   }
   const BLOCK = [LOT2, LOTS[0][0], ...HOUSES, ...RUINS];
@@ -403,6 +417,7 @@
 
   LK.extra = function (o) {
     if (extra0) extra0(o);
+    MATV = o.matV; POTG = null;
     if (LK.obcestje === false) return;
     const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, ruins: 0, lots: 0, cars: 0, items: 0, scree: 0, lot2: 0, brvM: 0, fence: 0, places: [] };
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
@@ -443,12 +458,58 @@
     if (LK.fence !== false) fence(o, st);
     // the paths, the steps, the footbridge over the bobsleigh track and the second scree (the third round), with draws of chance of their own, in meshes of
     // their own that the animals' and the people's tests of a free place leave out (userData.rob, userData.lj): the trees, the animals and the things stay where they were
+    // (once those stand, fold() below puts them into the scenery's own meshes: no draw call of their own)
     if (LK.poti !== false) { const sc = new API.Chunks(250), Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
       for (const p of POTI) path(sc, p, Q, P);
       most(sc, Q, st); lot(sc, SCREE2, STONE); st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
       const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(sc.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; }
-      const grp = new THREE.Group(); sc.addTo(grp, o.matV, true, true); for (const m of grp.children) m.userData.rob = m.userData.lj = true; o.root.add(grp); }
+      const grp = new THREE.Group(); sc.addTo(grp, o.matV, true, true); for (const m of grp.children) m.userData.rob = m.userData.lj = true; o.root.add(grp); POTG = grp; }
     out.trebevicOb = st;   // (what was built and where: the tests)
     RUNS = []; BRVP = null;
+  };
+
+  /* ---- the finished world made lighter, the picture the same: once the animals and the people stand (World.build done), the paths' triangles go into the
+     nearest meshes of the scenery (the same material and shadows), and in every one of those the vertices that are the same in place, normal and
+     colour are kept once, with an index. The geometries are changed in place: no new objects, so a seeded race draws the same numbers. ---- */
+  const AT = ['position', 'normal', 'color'];
+  const plain = (m) => m.isMesh && !m.isInstancedMesh && m.material === MATV && !m.geometry.index && !m.geometry.groups.length && Object.keys(m.geometry.attributes).join() === AT.join() && AT.every(n => m.geometry.attributes[n].itemSize === 3);
+  function weld(g, more) {   // more: the triangles put in, [geometry, first vertex]
+    const n0 = g.attributes.position.count, n = n0 + more.length * 3, V = new Float32Array(n * 9), I = new Int32Array(V.buffer);
+    AT.forEach((name, k) => { const a = g.attributes[name].array; for (let i = 0; i < n0; i++) for (let j = 0; j < 3; j++) V[i * 9 + k * 3 + j] = a[i * 3 + j];
+      more.forEach(([h, t], q) => { const b = h.attributes[name].array; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) V[(n0 + q * 3 + i) * 9 + k * 3 + j] = b[(t + i) * 3 + j]; }); });
+    let size = 1024; while (size < n * 2) size *= 2;
+    const tab = new Int32Array(size).fill(-1), ix = new Uint32Array(n); let used = 0;   // (used: the vertices kept, moved to the front of V)
+    for (let i = 0; i < n; i++) {
+      let h = 0; for (let j = 0; j < 9; j++) h = Math.imul(h ^ I[i * 9 + j], 0x9e3779b1) ^ (h >>> 15);
+      h = (h ^ (h >>> 16)) & (size - 1);
+      for (;; h = (h + 1) & (size - 1)) {
+        const u = tab[h]; if (u < 0) { tab[h] = used; if (used !== i) I.copyWithin(used * 9, i * 9, i * 9 + 9); ix[i] = used++; break; }
+        let j = 0; while (j < 9 && I[u * 9 + j] === I[i * 9 + j]) j++;
+        if (j === 9) { ix[i] = u; break; }
+      }
+    }
+    AT.forEach((name, k) => { const a = new Float32Array(used * 3); for (let i = 0; i < used; i++) for (let j = 0; j < 3; j++) a[i * 3 + j] = V[i * 9 + k * 3 + j]; g.setAttribute(name, new THREE.BufferAttribute(a, 3)); });
+    g.setIndex(new THREE.BufferAttribute(used > 65535 ? ix : new Uint16Array(ix), 1));
+    if (g.boundingBox) g.computeBoundingBox();
+    g.computeBoundingSphere();
+  }
+  function fold(root) {
+    const M = [], grp = POTG && POTG.parent === root ? POTG : null;
+    root.traverse(m => { if (plain(m) && m.parent !== grp && m.castShadow && m.receiveShadow && m.visible && !Object.keys(m.userData).length && m.matrix.equals(ONE)) M.push(m); });
+    if (!M.length) return;
+    const more = new Map(M.map(m => [m, []])), S = M.map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere; });
+    if (grp) { for (const c of grp.children) { const P = c.geometry.attributes.position;
+        for (let t = 0; t < P.count; t += 3) { const x = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, y = (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3, z = (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3; let b = 0, bd = Infinity;
+          for (let k = 0; k < S.length; k++) { const q = S[k], d = Math.hypot(x - q.center.x, y - q.center.y, z - q.center.z) - q.radius; if (d < bd) { bd = d; b = k; } }   // (the deepest inside its sphere: the mesh hardly grows)
+          more.get(M[b]).push([c.geometry, t]); } }
+      root.remove(grp); }
+    for (const m of M) weld(m.geometry, more.get(m));
+    if (grp) for (const c of grp.children) c.geometry.dispose();
+  }
+  const ONE = new THREE.Matrix4(), build0 = World.build;
+  if (build0) World.build = function (scene, track) {
+    const w = build0.apply(this, arguments);
+    if (MATV && w && w.root && track && track.def && track.def.id === 'trebevic') fold(w.root);
+    MATV = POTG = null; return w;
   };
 })();
