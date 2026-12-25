@@ -17,10 +17,10 @@ const dS = (s) => s - T.startS;   // metres after the start line
 const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.ds), off: Math.hypot(T.px[i] - x, T.pz[i] - z) }; };
 
 // 1. the track: its name (a place and its country), an open point-to-point stage of one run, 2.47 km from flag to flag (within 2 %), the
-// rally and the time trial flags, not a test track nor one waiting for a choice, the road 9 m wide
-check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally time trial, 2.47 km from flag to flag within 2 %, the road 9 m wide, not a test track',
+// rally and the time trial flags, not a test track nor one waiting for a choice, the road 4 m wide
+check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally time trial, 2.47 km from flag to flag within 2 %, the road 4 m wide, not a test track',
   def.name === 'Harju, Finska' && def.en && def.en.name === 'Harju, Finland' && T.open && def.open === true && def.laps === 1 && def.rally === true && def.timeTrial === true
-  && Math.abs(T.raceLen / 2470 - 1) < 0.02 && T.w === 4.5 && !def.test && !def.pending,
+  && Math.abs(T.raceLen / 2470 - 1) < 0.02 && T.w === 4 && !def.test && !def.pending,
   `${T.raceLen.toFixed(1)} m (${((T.raceLen / 2470 - 1) * 100).toFixed(2)} %)`);
 
 // 2. the named places: 16 or more, in their order from the start line, each on the road and in the race length, two or more commentator's

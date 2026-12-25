@@ -46,18 +46,6 @@
   // the town's streets and paths (def.scen.roads, class in the code's top bits): 0 main street, 1 residential, 2 living street, 3 service road, 4 track,
   // 5 footway, 6 path, 7 cycleway, 8 steps, 9 pedestrian street; their half widths (m)
   const HJ_RHW = [4.4, 3.2, 2.8, 2.1, 1.5, 1.05, 0.75, 1.2, 1.3, 2.6];
-  // the corners of a mapped house in the road since the stage is at least 9 m wide (25. 12. 2026: five corners of three houses, by 0.6-1 m) move
-  // straight away from it, to 0.5 m from the asphalt; every other corner stands exactly where the map has it
-  function hjClear(poly) {
-    const P = HJ;
-    for (const v of poly) {
-      const cx = Math.floor(v[0] / HJHC) - P.cx0, cz = Math.floor(v[1] / HJHC) - P.cz0; let e = 0, nx = 0, nz = 0;
-      for (let b = Math.max(0, cz - 1); b <= Math.min(P.ncz - 1, cz + 1); b++) for (let a = Math.max(0, cx - 1); a <= Math.min(P.ncx - 1, cx + 1); a++) for (const i of P.cells[b * P.ncx + a] || []) {
-        const dx = v[0] - T.px[i], dz = v[1] - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
-        const lat = dx * T.nx[i] + dz * T.nz[i], d = Math.abs(lat) - T.wAt(i); if (d < e) { e = d; nx = Math.sign(lat) * T.nx[i]; nz = Math.sign(lat) * T.nz[i]; } }
-      if (e < 0) { v[0] += nx * (0.5 - e); v[1] += nz * (0.5 - e); }
-    }
-  }
   function hjPrep() {
     const def = T.def, S = def.scen, N = T.N;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -83,7 +71,7 @@
     for (let k = 0; k < A.length;) { const n = A[k], t = A[k + 1], poly = []; for (let q = 0; q < n; q++) poly.push([A[k + 2 + q * 2] / 2, A[k + 3 + q * 2] / 2]); k += 2 + n * 2;
       P.areas.push({ t, poly }); hjFill(poly, (v) => { if (HJ_PRI[t] > pri[v]) { pri[v] = HJ_PRI[t]; G.gt[v] = t; } }); }
     const B = hjI16(S.bld); P.blds = [];
-    for (let k = 0; k < B.length;) { const n = B[k], kr = B[k + 1], h = B[k + 2] / 10, poly = []; for (let q = 0; q < n; q++) poly.push([B[k + 3 + q * 2] / 4, B[k + 4 + q * 2] / 4]); k += 3 + n * 2; hjClear(poly);
+    for (let k = 0; k < B.length;) { const n = B[k], kr = B[k + 1], h = B[k + 2] / 10, poly = []; for (let q = 0; q < n; q++) poly.push([B[k + 3 + q * 2] / 4, B[k + 4 + q * 2] / 4]); k += 3 + n * 2;
       P.blds.push({ kind: kr >> 4, roof: kr & 15, h, poly }); hjFill(poly, (v) => { G.bm[v] = 1; }, 1.2); if (kr >> 4 === 1) hjFill(poly, (v) => { G.gd[v] = 1; }, 12); }   // (gd: the gardens round the houses)
     // the tarmac streets (sw): the ground under them and just beside them is tarmac (2: no yard shows where the ribbons leave gaps at the junctions),
     // a strip of verge beyond (1: a mown lawn rather than the yards' gravel and worn grass)
