@@ -200,7 +200,7 @@
     klVT.o = new THREE.Vector4(L.x0, L.z0, 1 / (L.nx * L.cell), 1 / (L.nz * L.cell)); return klVT;
   }
   function unSharp(m) {
-    const f0 = m.onBeforeCompile, hi = LOD.tier > 0;
+    const f0 = m.onBeforeCompile, hi = LOD.tier > 0, au = UNS !== 'summer';   // (au: painted for autumn, which winter snows over: the vertex colours' darkest part is then over a half, as never in the other seasons)
     m.onBeforeCompile = (sh, rr) => {
       f0(sh, rr); sh.uniforms.uKG = { value: klGround() }; sh.uniforms.uKC = { value: klCliff() }; sh.uniforms.uKP = { value: klPat() }; sh.uniforms.uKV = { value: klTurf() }; sh.uniforms.uKVo = { value: klTurf().o }; const mean = +/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader)[1];
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uKG;\nuniform sampler2D uKC;\nuniform sampler2D uKP;\nuniform sampler2D uKV;\nuniform vec4 uKVo;').replace('pkSt = min( vSteep, 1.0 )', 'pkSt = clamp( vSteep, 0.0, 1.0 )').replace('#include <color_fragment>', [
@@ -223,8 +223,10 @@
         '    float kGv = smoothstep( -0.17, 0.17, mix( 1.05, 0.22 - 0.24 * kDry, kGn ) + ( kP.r - 0.38 ) * 1.1 * kGn + kEd * 1.5 - 0.12 - kA.a * 0.72 );',   // (1: bare; the clumps stand over the dust)
         '    vec3 kDu = mix( kVc, vec3( 0.47, 0.40, 0.315 ), max( kGn * 0.5, min( kEd * 1.6, 1.0 ) ) ) * kA.r * 2.0;',
         '    float kGb = clamp( 0.5 + ( kA.b - 0.5 ) * 1.6, 0.0, 1.0 );',
-        '    vec3 kGs = mix( kVc * vec3( 0.93, 1.06, 0.9 ), vec3( 0.5, 0.455, 0.31 ), kGn * ( 0.12 + 0.42 * kDry ) ) * mix( vec3( 0.86, 0.95, 0.9 ), vec3( 1.12, 1.05, 0.95 ), kGb ) * ( 0.6 + 0.8 * kGb );',
+        au ? '    float kSn = smoothstep( 0.49, 0.54, min( kVc.r, min( kVc.g, kVc.b ) ) );' : '',
+        '    vec3 kGs = mix( ' + (au ? 'kVc' : 'kVc * vec3( 0.93, 1.06, 0.9 )') + ', vec3( 0.5, 0.455, 0.31 ), kGn * ( 0.12 + 0.42 * kDry ) ) * mix( vec3( 0.86, 0.95, 0.9 ), vec3( 1.12, 1.05, 0.95 ), kGb ) * ( 0.6 + 0.8 * kGb );',
         '    kC = mix( kGs, kDu, kGv );',
+        au ? '    kC = mix( kC, mix( mix( kVc, vec3( 0.92, 0.95, 0.99 ), 0.6 ), vec3( 0.62, 0.55, 0.4 ), 0.5 * kGn * smoothstep( 0.7, 0.95, kGb ) ), kSn );' : '',   // (snow on the slopes too steep for World's; a few dry blades through it)
         '    kE = ( kO.x * kGv * 1.5 + kO.y * ( 1.0 - kGv ) * 1.1 ) * ( 1.0 - 0.85 * pkW );',
         '    if ( pkSt > 0.01 ) {',
         '      vec3 kN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz; float kWx = smoothstep( 0.35, 0.65, abs( kN.x ) / ( abs( kN.x ) + abs( kN.z ) + 1e-4 ) );',
@@ -242,7 +244,7 @@
         '#endif',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => 'pkGround2-killar' + (hi ? '' : '|lo');
+    m.customProgramCacheKey = () => 'pkGround2-killar' + (au ? '|au' : '') + (hi ? '' : '|lo');
     return m;
   }
   /* ================= KILLAR, the plants and stones by the road (25. 12. 2026) =================
@@ -373,7 +375,7 @@
     for (let j = 0; j < lz; j++) for (let i = 0; i < lx; i++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = CH[P.lc[clamp(j + b, 0, lz - 1) * lx + clamp(i + a, 0, lx - 1)]]; if (c != null) B[(j * lx + i) * 4 + c] += W[a + 1] * W[b + 1] * 15; }
     const U = { tN: { value: tex(A, nx, nz) }, tL: { value: tex(B, lx, lz) }, tP: { value: klPat() }, tC: { value: klCrowns(lo ? 256 : 512) }, uCam: { value: new THREE.Vector3() }, uKR: { value: new THREE.Vector2(196, 260) }, uHz: { value: new THREE.Color(0xc4d0de) }, uAir: air, uFg: { value: new THREE.Vector3(56, 231, 0) },
       uDem: { value: new THREE.Vector4(Q.x0 - Q.cell / 2, Q.z0 - Q.cell / 2, 1 / (nx * Q.cell), 1 / (nz * Q.cell)) }, uLc: { value: new THREE.Vector4(L.x0, L.z0, 1 / (lx * L.cell), 1 / (lz * L.cell)) } };
-    let far = 271; const vis = (def.megla && def.megla.vid) || 23, m = new THREE.MeshLambertMaterial({ fog: false }), mesh = V.mesh, g = mesh.geometry;
+    let far = 271; const vis = (def.megla && def.megla.vid) || 23, m = new THREE.MeshLambertMaterial({ fog: false, color: new THREE.Color(0.5, 0.4, 0.3) }), mesh = V.mesh, g = mesh.geometry, au = UNS !== 'summer';   // (the colour is not drawn: it is earth, which winter's season code snows over, and kWi reads the snow from it)
     m.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRim;\nuniform vec3 uCam;\nuniform vec2 uKR;\nvarying vec3 vKW;\nvarying float vKr;')
         .replace('#include <project_vertex>', ['#include <project_vertex>', 'vKW = position; vKr = aRim;',
@@ -407,13 +409,14 @@
             : ['  vec2 kc2 = kCr( k0 + kd * 0.62 ); kfm = mix( kf0, kf1, 0.62 ); kH = kTree( kc2, kfm ); kid = kc2.y; kq = k0 + kd * 0.62;']),
           '}',
           'float kT = smoothstep( 0.03, 0.09, kH ), kNL = dot( kN, kS ), kLit = smoothstep( -0.04, 0.1, kNL );   // (kT: a crown here; kLit: the slope itself in the sun)',
-          'vec3 kc = mix( vec3( 0.33, 0.36, 0.205 ), vec3( 0.49, 0.44, 0.295 ), clamp( 0.45 + ( kw.b - 0.5 ) * 2.4 + dot( kN.xz, vec2( -0.5, 0.75 ) ) * 0.5, 0.0, 1.0 ) ) * kg.b * 2.0;   // (the meadow: drier towards the south-west)',
+          'vec3 kc = mix( ' + (au ? 'vec3( 0.45, 0.395, 0.215 ), vec3( 0.54, 0.46, 0.29 )' : 'vec3( 0.33, 0.36, 0.205 ), vec3( 0.49, 0.44, 0.295 )') + ', clamp( 0.45 + ( kw.b - 0.5 ) * 2.4 + dot( kN.xz, vec2( -0.5, 0.75 ) ) * 0.5, 0.0, 1.0 ) ) * kg.b * 2.0;   // (the meadow: drier towards the south-west)',
           'kc = mix( kc, vec3( 0.47, 0.435, 0.39 ) * kg.r * 2.0, kro * 0.75 );   // (scree)',
           'kc = mix( kc, vec3( 0.2, 0.185, 0.13 ) * ( 0.6 + kg.b ), kf1 * 0.8 );   // (the wood\'s floor)',
           'float kr = max( kst, kro * ( 1.0 - smoothstep( 0.7, 0.88, kN.y ) ) );',
           'kc = mix( kc, vec3( 0.47, 0.41, 0.36 ) * ( 0.86 + 0.28 * kw.g ) * kp.g * 2.0, kr );   // (rock: the warm brown of the rocks by the road)',
           'kc = mix( kc, vec3( 0.52, 0.5, 0.46 ) * kg.r * 2.0, smoothstep( 0.16, 0.36, kl.b ) * ( 1.0 - kr ) );   // (the river\'s gravel)',
           'kc = mix( kc, mix( vec3( 0.36, 0.45, 0.43 ), vec3( 0.8, 0.84, 0.83 ), smoothstep( 0.52, 0.72, kg.g * 0.6 + kw.g * 0.4 ) ), kwa );   // (the Chenab: silty, white over the rapids)',
+          ...(au ? ['float kWi = clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 );', 'kc = mix( kc, vec3( 0.86, 0.89, 0.94 ) * ( 0.94 + 0.12 * kg.b ), kWi * 0.95 * ( 1.0 - kwa ) * ( 1.0 - 0.8 * smoothstep( 0.3, 0.7, kr + ( 0.5 - kp.g ) * 0.5 ) ) );   // (winter: snow on all but the river and the steep rock)'] : []),
           'float ks = ( kp.a * 2.0 - 1.0 ) * ( 1.0 - kwa ) * ( 1.0 - smoothstep( 0.8, 0.97, kN.y ) );',
           'vec3 kTa = kA > 0.5 ? ( kax ? vec3( 0.0, 0.0, 1.0 ) : vec3( 1.0, 0.0, 0.0 ) ) : ( kbx ? vec3( 0.70711, 0.0, -0.70711 ) : vec3( 0.70711, 0.0, 0.70711 ) );',
           'vec3 kM = normalize( mix( kN, vec3( 0.0, 1.0, 0.0 ), kwa ) - kTa * ks * 0.45 );',
@@ -422,6 +425,7 @@
           ...(lo ? ['  vec3 kC = normalize( vec3( kS.x * ( kH - 0.4 ), 0.8, kS.z * ( kH - 0.4 ) ) );']
             : ['  float kx = kTree( kCr( kq + vec2( 1.0, 0.0 ) ), kfm ) - kTree( kCr( kq - vec2( 1.0, 0.0 ) ), kfm ), kz = kTree( kCr( kq + vec2( 0.0, 1.0 ) ), kfm ) - kTree( kCr( kq - vec2( 0.0, 1.0 ) ), kfm );', '  vec3 kC = normalize( vec3( -kx * 27.0, 5.0, -kz * 27.0 ) );']),
           '  kc = mix( kc, mix( vec3( 0.11, 0.18, 0.14 ), vec3( 0.225, 0.345, 0.27 ), kH * 1.1 ) * ( 0.8 + 0.4 * fract( kid * 7.31 ) ), kT ); kM = normalize( mix( kM, kC, kT ) ); kAo = mix( kAo, 0.4 + 0.85 * kH, kT );',
+          au ? '  kc = mix( kc, vec3( 0.86, 0.9, 0.95 ), kT * kWi * ( 0.12 + 0.3 * kH ) );' : '',
           '}',
           'float kSh = 0.0, khs = max( 0.25, kS.y + dot( kgr, kS.xz ) );   // (the trees\' shadows)',
           ...(lo ? [] : ['if ( kLit > 0.0 && kfm > 0.02 ) for ( int i = 1; i <= 3; i ++ ) { float kt = ( 1.0 - kH ) * ( float( i ) * float( i ) ) / 10.0; kSh = max( kSh, smoothstep( 0.0, 0.12, kTree( kCr( kq + kS.xz * kt * 27.0 / khs ), kfm ) - kH - kt ) ); }']),
@@ -432,7 +436,7 @@
         .replace(/reflectedLight\.directDiffuse \*= BRDF_Diffuse_Lambert\( diffuseColor\.rgb \) \* getShadowMask\(\);/, 'reflectedLight.directDiffuse = kDir * diffuseColor.rgb; reflectedLight.indirectDiffuse = kInd * diffuseColor.rgb;')
         .replace('#include <dithering_fragment>', ['#include <dithering_fragment>', 'float kDist = distance( vKW, uCam ), kHz = min( smoothstep( uFg.x, uFg.y, kDist ), 1.0 - exp( -kDist * 0.001 * uAir.x ) );   // (as klAir)',
           'kHz = max( kHz, vKr ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uHz * mix( vec3( 0.74, 0.88, 1.04 ), vec3( 1.0 ), kHz ), kHz );   // (thin air blue, thick air pale)'].join('\n')); };
-    m.customProgramCacheKey = () => 'klValley' + (lo ? '-lo' : '');
+    m.customProgramCacheKey = () => 'klValley' + (au ? '-au' : '') + (lo ? '-lo' : '');
     g.attributes.position.array.set(V.P0); g.attributes.position.needsUpdate = true; { const X1 = Q.x0 + (nx - 1) * Q.cell, Z1 = Q.z0 + (nz - 1) * Q.cell, F = new Float32Array(V.rim);   // (the model's end hidden in 420 m of thickening air)
       for (let k = 0; k < F.length; k++) { const x = V.P0[k * 3], z = V.P0[k * 3 + 2], e = Math.min(x - Q.x0, X1 - x, z - Q.z0, Z1 - z); F[k] = Math.max(F[k], Math.pow(sstep(420, 0, e), 1.5));
         const u = clamp((x - Q.x0) / Q.cell, 0, nx - 1.001), v = clamp((z - Q.z0) / Q.cell, 0, nz - 1.001), o = Math.floor(v) * nx + Math.floor(u), a = u % 1, b = v % 1, d = (i) => h[i] - P.dem[i];
