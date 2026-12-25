@@ -46,27 +46,37 @@
     145, 175];
   // no source for them on this coast: cushions of alpine flowers, loose blocks at the foot of the cuts, crags
   L.flowers = 0; L.blockFar = 0.01; L.cragFar = 0.01;
+  // nor for loose boulders in the grass, the forest and the gardens (rock only where the land-cover map has bare ground); the small stones by the road
+  // in basalt greys (the shared list's orange one off)
+  L.noRockLC = [0, 1, 2, 3]; L.rockCols = [[0.34, 0.33, 0.3], [0.3, 0.29, 0.27], [0.37, 0.35, 0.31], [0.27, 0.27, 0.26]];
   // the verge grown over to the asphalt (the shared pale gravel strip off), the bare shoulder only in places, few onlookers (CLAUDE.md)
-  L.verge = [0.235, 0.335, 0.15, 0.72]; L.fansK = 0.25;
+  L.verge = [0.285, 0.35, 0.215, 0.72]; L.fansK = 0.25;
+  // no ditch beside the road (the look only): the shared one is a single dark straight line from the chase camera, and no source says where drains run here
+  L.flatV = [[-90, 4000, -1], [-90, 4000, 1]];
   // the ground beside the road: in the satellite's 10 m picture the asphalt, the roofs and the grass run together into a pale mixture; within some
   // 20 m of the barrier the ground goes back to grass here, in greener and drier patches, so that no straight edge runs beside the road
   const gcol0 = L.gcol;
   L.gcol = (x, z, A, c, dd) => {
     if (gcol0) gcol0(x, z, A, c, dd);
-    if (!(dd < 26) || A < 0.8) return;
+    if (A < 0.8) return;
+    // the greens as measured (ESA WorldCover's Sentinel-2 composite of 2021, the pure cells of each class in this track's box, red : green : blue):
+    // grass 0.67 : 1 : 0.55, forest 0.45 : 1 : 0.49; the picture on the screen comes out about as the square of these colours' ratios
+    const wood = vrLC(x, z), dark = wood === 1 || wood === 2;
+    if (c[1] > c[0] && c[1] > c[2]) { const kr = dark ? 0.69 : 0.79, kb = dark ? 0.6 : 0.62; for (const [q, k] of [[0, kr], [2, kb]]) { const v = c[1] * k; if (c[q] < v) c[q] = lerp(c[q], v, 0.8); } }
+    if (!(dd < 26)) return;
     const a = Math.sin(x * 0.31 + 1.7 * Math.sin(z * 0.17)), b = Math.sin(z * 0.27 + 1.9 * Math.sin(x * 0.13)), f = Math.sin(x * 0.93 + z * 0.41) * Math.sin(z * 0.87 - x * 0.33), n = 0.5 + 0.25 * (a + b);
-    const wood = vrLC(x, z), dark = wood === 1 || wood === 2, w = Math.max(0, Math.min(1, (24 - dd + 6 * (n - 0.5)) / 20)) * (dd < 0.05 ? 0.55 : 0.8), d = 0.94 + 0.09 * f;
-    const g = dark ? [0.17 + 0.05 * n, 0.27 + 0.05 * n, 0.11 + 0.02 * n] : [0.225 + 0.11 * n * n, 0.335 + 0.045 * n, 0.14 + 0.035 * n];
+    const w = Math.max(0, Math.min(1, (24 - dd + 6 * (n - 0.5)) / 20)) * (dd < 0.05 ? 0.55 : 0.8), d = 0.94 + 0.09 * f;
+    const g = dark ? [0.185 + 0.05 * n, 0.27 + 0.05 * n, 0.155 + 0.03 * n] : [0.265 + 0.1 * n * n, 0.345 + 0.045 * n, 0.205 + 0.035 * n];
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], g[q] * d, w);
   };
-  L.shoulderAt = (i, side) => { const s = i * (T ? T.ds : 1); return 0.3 * Math.sin(s * 0.043 + side * 1.7) * Math.sin(s * 0.017 + side) + 0.16 * Math.sin(s * 0.21 + side * 3) > 0.08 ? 2.2 : -1; };   // (bare earth or grass; between the two the colour runs over one section, with no square end)
+  L.shoulderAt = () => -1;   // (grass up to the asphalt; the worn earth is drawn below, wornEdge, without square ends)
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const PALM = [0.27, 0.5, 0.14], PALM2 = [0.5, 0.58, 0.2], PALMDRY = [0.56, 0.46, 0.24], PTRUNK = [0.45, 0.39, 0.31], NUT = [0.36, 0.4, 0.12];
   const FERN = [0.22, 0.44, 0.12], FERN2 = [0.34, 0.54, 0.17], TRUNK = [0.25, 0.18, 0.12];
   const BAN = [0.33, 0.57, 0.16], BAN2 = [0.5, 0.6, 0.22], BANDRY = [0.55, 0.47, 0.26], STEM = [0.44, 0.5, 0.26];
   const BREAD = [0.12, 0.3, 0.1], TULIP = [0.13, 0.3, 0.1], FLOWER = [[0.93, 0.36, 0.08], [0.86, 0.22, 0.06], [0.96, 0.5, 0.12]];
   const HIBISCUS = [0.17, 0.36, 0.12], HFLOWER = [0.84, 0.12, 0.14], REED = [0.42, 0.52, 0.2], REED2 = [0.6, 0.6, 0.3];
-  const LPALM = [0.23, 0.42, 0.13], LPALM2 = [0.37, 0.52, 0.19], LFERN = [0.26, 0.5, 0.15], LFERN2 = [0.44, 0.64, 0.22], LBAN = [0.38, 0.62, 0.18], LBAN2 = [0.52, 0.7, 0.26];   // (the leaves with their own outline: the picture darkens them)
+  const LPALM = [0.265, 0.42, 0.2], LPALM2 = [0.41, 0.53, 0.28], LFERN = [0.29, 0.48, 0.22], LFERN2 = [0.45, 0.6, 0.3], LBAN = [0.4, 0.58, 0.27], LBAN2 = [0.53, 0.67, 0.34];   // (the leaves with their own outline: the picture darkens them)
   const MANG = [0.1, 0.24, 0.08], MANG2 = [0.15, 0.32, 0.1], ROOT = [0.3, 0.25, 0.18];
 
   // one leaf triangle, wound so it faces up (the chase camera looks down on it)
@@ -125,14 +135,14 @@
       blade(x, y - r * 0.5, dx, dy, r * 1.35, grey(v)); c.strokeStyle = grey(v * 0.8); c.lineWidth = 1; c.beginPath(); c.moveTo(x, y - r * 0.5); c.lineTo(x + dx * 0.8, y - r * 0.5 + dy * 0.8); c.stroke(); }
     // the four tufts: short verge grass, tall grass with pale stalks, the creeping plant with yellow flowers, grass half gone to straw
     const rgb = (q, k) => `rgb(${Math.round(Math.min(255, q[0] * k))},${Math.round(Math.min(255, q[1] * k))},${Math.round(Math.min(255, q[2] * k))})`;
-    const tuft = (x0, n, h0, h1, lean, w, cols) => { for (let k = 0; k < n; k++) { const f = (k + R()) / n, bx = x0 + 64 + (f - 0.5) * 62, h = h0 + (h1 - h0) * R(), tx = bx + (f - 0.5) * lean + (R() - 0.5) * 22; blade(bx, 510, tx - bx, -h, w * (0.8 + 0.5 * R()), rgb(cols[(R() * cols.length) | 0], 0.72 + 0.42 * R())); } };
+    const tuft = (x0, n, h0, h1, lean, w, cols) => { for (let k = 0; k < n; k++) { const f = (k + R()) / n, bx = x0 + 64 + (f - 0.5) * 62, h = h0 + (h1 - h0) * R(), tx = bx + (f - 0.5) * lean + (R() - 0.5) * 22; blade(bx, 510, tx - bx, -h, w * (0.8 + 0.5 * R()), rgb(cols[(R() * cols.length) | 0], 0.8 + 0.3 * R())); } };
     c.save(); c.beginPath(); c.rect(0, 385, 512, 127); c.clip();
-    tuft(0, 34, 46, 112, 62, 6.5, [[98, 126, 54], [112, 138, 60], [86, 114, 48], [126, 140, 72]]);
-    tuft(128, 30, 60, 120, 50, 6, [[98, 124, 56], [114, 134, 64], [132, 140, 80]]);
+    tuft(0, 34, 46, 112, 62, 6.5, [[102, 124, 66], [108, 130, 68], [94, 117, 60], [113, 130, 75]]);
+    tuft(128, 30, 60, 120, 50, 6, [[98, 121, 64], [108, 128, 70], [120, 132, 80]]);
     for (let k = 0; k < 4; k++) { const x = 164 + k * 18 + R() * 8, tx = x + (R() - 0.5) * 30, up = 92 + R() * 24; blade(x, 508, tx - x, -up, 2.2, 'rgb(142,138,84)'); blade(tx, 512 - up, (R() - 0.5) * 8, -20, 4, 'rgb(150,136,92)'); }
     for (let k = 0; k < 74; k++) { const x = 256 + 16 + R() * 96, y = 510 - Math.pow(R(), 1.3) * 66, an = -1.57 + (R() - 0.5) * 2.4, r = 9 + R() * 6; blade(x, y, Math.cos(an) * r * 1.5, Math.sin(an) * r * 1.5, r * 0.95, rgb([[80, 120, 46], [98, 136, 54], [66, 106, 40]][k % 3], 0.8 + 0.35 * R())); }
     for (let k = 0; k < 4; k++) { const x = 256 + 24 + R() * 80, y = 446 + R() * 34; c.fillStyle = 'rgb(222,178,44)'; c.beginPath(); c.arc(x, y, 4.2, 0, 6.3); c.fill(); c.fillStyle = 'rgb(206,146,24)'; c.beginPath(); c.arc(x, y, 1.8, 0, 6.3); c.fill(); }
-    tuft(384, 32, 44, 106, 66, 5.5, [[126, 134, 68], [112, 130, 60], [98, 122, 54], [140, 138, 80]]);
+    tuft(384, 32, 44, 106, 66, 5.5, [[120, 130, 76], [110, 126, 70], [100, 120, 64], [128, 132, 84]]);
     c.restore();
     bushes(c, R, rgb, blade);
     const im = c.getImageData(0, 0, AT, AH), p = im && im.data; if (!p || p.length !== AT * AH * 4) return null;
@@ -265,8 +275,11 @@
   function roadEdge(k, tex, st, free) {
     const { excluded, root, P } = k, R = rng(90217), keep = LOD ? LOD.count(1000) / 1000 : 1, far = LOD && LOD.tier === 0 ? 70 : EFAR;
     const low = new Map(), high = new Map(), gc = new Map(), G = L.grass;
-    const tint = (x, z) => { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let c = gc.get(key); if (!c) { const p = API.plGCol ? API.plGCol(x, z) : G; gc.set(key, c = [0, 1, 2].map((q) => Math.max(0.7, Math.min(1.08, 0.45 + 0.55 * p[q] / G[q])))); } return c; };
-    const put = (map, x, y, z, w, h, v, kind) => { const key = Math.floor(x / EK) + ',' + Math.floor(z / EK), c = tint(x, z); let a = map.get(key); if (!a) map.set(key, a = []); a.push(x, y, z, R() * 6.283, w, h, c[0] * v, c[1] * v, c[2] * v, kind); };
+    const tint = (x, z) => { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let c = gc.get(key); if (!c) gc.set(key, c = API.plGCol ? API.plGCol(x, z) : G); return c; };
+    // grass takes the ground's own colour at its foot (GM: the mean of its picture), a little lighter; the broad leaves keep their own, a little lighter and darker with it
+    const GM = [0.392, 0.47, 0.252], WM = [0.95, 0.95, 1.1], own = (c, kind, q) => (kind === 0 || kind === 1 || kind === 3 ? Math.max(0.55, Math.min(1.25, c[q] / GM[q] * 1.08)) : WM[q] * (0.86 + 0.14 * Math.min(1.3, c[1] / 0.36)));
+    const put = (map, x, y, z, w, h, v, kind) => { const key = Math.floor(x / EK) + ',' + Math.floor(z / EK), c = tint(x, z); let a = map.get(key); if (!a) map.set(key, a = []); a.push(x, y, z, R() * 6.283, w, h, own(c, kind, 0) * v, own(c, kind, 1) * v, own(c, kind, 2) * v, kind); };
+    const clumps = (x, z) => 0.5 + 0.5 * Math.sin(x * 0.83 + 1.3 * Math.sin(z * 0.47)) * Math.sin(z * 0.77 + 1.2 * Math.sin(x * 0.53));   // (0 to 1, some 4 m across)
     const top = API.vergeTop || caGround, pick = (r, L) => { for (let q = 0; q < L.length; q += 2) { if (r < L[q]) return L[q + 1]; r -= L[q]; } return L[1]; };
     for (let s = Math.max(1, T.startS - 40); s < Math.min(T.len - 2, T.finishS + 150); s++) {
       const i = Math.min(T.N - 1, Math.round(s / T.ds));
@@ -277,9 +290,9 @@
         const n1 = Math.min(6, bar - T.w - 0.4), patch = 0.5 + 0.5 * Math.sin(s * 0.13 + side) * Math.sin(s * 0.047 + 2 * side);
         for (let q = 0; q < n1 * 1.9; q++) {   // inside the barrier
           const f = Math.pow(R(), 0.8), d = T.w + 0.4 + f * n1, a = a0 + R() - 0.5, r = R(), r2 = R(), r3 = R();
-          if (r > keep || r2 > 0.35 + 0.65 * f + 0.4 * patch) continue;
-          const [x, z] = at(d, a); if (excluded(x, z) || !free(x, z)) continue;
-          put(low, x, k.vergeAt(i, side, d) > -8 ? T.hy[i] + gr * a + k.vergeAt(i, side, d) : top(x, z), z, 0.42 + 0.34 * r3, (0.13 + 0.16 * r3) * (town ? 0.8 : 1), 0.88 + 0.26 * R(), pick(R(), wood ? [0.74, 0, 0.24, 2, 0.02, 3] : [0.84, 0, 0.12, 2, 0.04, 3]));
+          if (r > keep) continue;
+          const [x, z] = at(d, a), cl = clumps(x, z); if (r2 > 0.12 + 0.3 * f + 0.25 * patch + 0.75 * cl * cl || excluded(x, z) || !free(x, z)) continue;
+          put(low, x, k.vergeAt(i, side, d) > -8 ? T.hy[i] + gr * a + k.vergeAt(i, side, d) : top(x, z), z, 0.42 + 0.34 * r3, (0.1 + 0.1 * r3 + 0.13 * cl) * (town ? 0.8 : 1), 0.92 + 0.16 * R(), pick(R(), wood ? [0.75, 0, 0.25, 2] : [0.85, 0, 0.13, 2, 0.02, 3]));
         }
         for (let q = 0; q < 13; q++) {   // behind it
           const d = q < 6 ? R() * 4 : 4 + R() * R() * 13, a = a0 + R() - 0.5, r = R(), r2 = R(), r3 = R(); if (r > keep) continue;
@@ -287,7 +300,7 @@
           const sl = caSlope(x, z); if (sl > 1.4) continue;
           const kind = pick(r2, wood ? [0.42, 2, 0.1, 1, 0.24, 7, 0.24, 0] : town ? [0.86, 0, 0.12, 2, 0.02, 3] : [0.6, 0, 0.14, 1, 0.06, 3, 0.2, 2]), y = top(x, z);
           const h = town ? 0.16 + 0.16 * r3 : kind === 1 ? 0.55 + 0.6 * r3 : kind === 7 ? 0.5 + 0.5 * r3 : kind === 2 ? 0.3 + 0.35 * r3 : 0.28 + 0.36 * r3;
-          put(low, x, y, z, kind === 2 ? 0.9 + 0.7 * r3 : kind === 7 ? 0.9 + 0.8 * r3 : 0.55 + 0.5 * r3, h, 0.8 + 0.3 * R(), kind);
+          put(low, x, y, z, kind === 2 ? 0.9 + 0.7 * r3 : kind === 7 ? 0.9 + 0.8 * r3 : 0.55 + 0.5 * r3, h, 0.88 + 0.2 * R(), kind);
         }
         if (R() < (wood ? 0.62 : town ? 0.09 : 0.07)) {   // a bush, a clump of taro
           const d = 1.7 + R() * (wood ? 8 : 12), r3 = R(), r2 = R(), r = R(), [x, z] = at(bar + d, a0 + R() - 0.5), w = wood ? 0.8 + 0.8 * r3 : 0.6 + 0.5 * r3;
@@ -302,6 +315,42 @@
       put(high, x, top(x, z), z, w, w * (0.66 + 0.4 * R()), 0.8 + 0.3 * R(), kind >= 0 ? kind : pick(R(), [0.4, 4, 0.36, 6, 0.24, 10])); st.grm = (st.grm || 0) + 1;
     }
     edgeMeshes(root, tex, [[tuftGeo(), low, 'svTrava'], [bushGeo(), high, 'svGrm']], far, st);
+  }
+  // The worn earth beside the asphalt: a strip on the verge whose outline comes from a noise picture, wide in one place and gone in the next (more of it
+  // on the inside of the bends and in the settlement: an assumption, no source maps the shoulders). Its colour is measured: the unpaved roads here in the
+  // same composite, against the ground beside them, with the road over half of a 10 m cell: 1.03 : 1 : 0.73, a third brighter than the grass
+  function wornEdge(k, out, free) {
+    if (typeof document === 'undefined') return 0;
+    const N = 128, px = new Uint8Array(N * N * 4), R = rng(5521), grid = (n) => { const g = Array.from({ length: n * n }, R), at = (a, b) => g[(a % n) + (b % n) * n]; return (u, v) => { const i = Math.floor(u * n), j = Math.floor(v * n), t = u * n - i, w = v * n - j, p = t * t * (3 - 2 * t), q = w * w * (3 - 2 * w); return lerp(lerp(at(i, j), at(i + 1, j), p), lerp(at(i, j + 1), at(i + 1, j + 1), p), q); }; };
+    const n1 = grid(5), n2 = grid(13), n3 = grid(37), n4 = grid(64);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = (x + 0.5) / N, v = (y + 0.5) / N, h = 0.46 * n1(u, v) + 0.32 * n2(u, v) + 0.22 * n3(u, v), l = 0.78 + 0.2 * n3(u, v) + 0.2 * (n4(u, v) - 0.5) + (n4(v, u) > 0.93 ? 0.16 : 0), o = (x + y * N) * 4;
+      for (let q = 0; q < 3; q++) px[o + q] = Math.max(0, Math.min(255, l * [255, 252, 246][q])); px[o + 3] = Math.max(0, Math.min(255, (h - 0.2) / 0.6 * 255));
+    }
+    const tex = new THREE.DataTexture(px, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
+    if (out && out.ownTex) out.ownTex.push(tex);
+    const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    mat.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb; diffuseColor.a = 0.92 * smoothstep( 0.0, 0.2, vColor.a - diffuseColor.a * 0.9 );'); };
+    mat.customProgramCacheKey = () => 'svPrst';
+    const i0 = Math.max(1, Math.round((T.startS - 40) / T.ds)), i1 = Math.min(T.N - 2, Math.round((T.finishS + 150) / T.ds)), PART = Math.round(170 / T.ds), C = [0.47, 0.455, 0.385]; let parts = 0;
+    for (let p0 = i0; p0 < i1; p0 += PART) {
+      const P = [], U = [], Q = [], I = [], e = Math.min(i1, p0 + PART);
+      for (const side of [-1, 1]) for (let i = p0; i <= e; i++) {
+        const s = i * T.ds, a = Math.max(1, i - 4), b = Math.min(T.N - 2, i + 4), turn = (T.tx[a] * T.tz[b] - T.tz[a] * T.tx[b]) * side, x3 = T.px[i] + T.nx[i] * side * (T.w + 3), z3 = T.pz[i] + T.nz[i] * side * (T.w + 3);
+        const ns = 0.5 + 0.3 * Math.sin(s * 0.043 + side * 1.7 + 1.3 * Math.sin(s * 0.017)) + 0.2 * Math.sin(s * 0.19 + side * 3), v = (free(x3, z3) ? 1 : 0) * Math.max(0, Math.min(1, 0.95 * ns - 0.05 + Math.max(-0.2, Math.min(0.35, turn * 0.7)) + (vrLC(x3, z3) === 3 ? 0.14 : 0)));
+        const w = 0.55 + 0.85 * v, n0 = P.length / 3;
+        for (const [d, y, f] of [[T.w - 0.03, 0.03, 1], [T.w + 0.4 * w, 0, 0.72], [T.w + w, 0, 0]]) {
+          const o = side * d, g = y || Math.max(-0.02, k.vergeAt(i, side, Math.max(T.w + 0.46, d))) + 0.02; P.push(T.px[i] + T.nx[i] * o, T.hy[i] + g, T.pz[i] + T.nz[i] * o);
+          U.push(s / 3.4, (d - T.w) / 3.4 + (side > 0 ? 0.5 : 0)); Q.push(C[0], C[1], C[2], v * f);
+        }
+        if (i < e) for (let q = 0; q < 2; q++) { const m = n0 + q; if (side < 0) I.push(m, m + 3, m + 1, m + 1, m + 3, m + 4); else I.push(m, m + 1, m + 3, m + 1, m + 4, m + 3); }
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Q, 4)); geo.setIndex(I); geo.computeVertexNormals(); geo.computeBoundingSphere();
+      if (geo.attributes.normal.array[1] < 0) { for (let q = 0; q < I.length; q += 3) { const t = I[q + 1]; I[q + 1] = I[q + 2]; I[q + 2] = t; } geo.setIndex(I); geo.computeVertexNormals(); }
+      const m = new THREE.Mesh(geo, mat); m.name = 'svPrst'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; k.root.add(m); parts++;
+    }
+    return parts;
   }
   // the broad-leaved trees: soft round balls as before, now with leaves on them (a leaf tile round each ball, leaf cards on its outer side)
   const CROWN = [[0, 0.66, 0, 0.3], [0.27, 0.56, 0.04, 0.24], [0.06, 0.5, 0.27, 0.23], [-0.25, 0.6, 0.12, 0.25], [-0.16, 0.52, -0.23, 0.22], [0.14, 0.61, -0.24, 0.24], [0.05, 0.84, -0.03, 0.21]];   // balls: x, y, z, r in a tree 1 high and 1 wide
@@ -674,7 +723,7 @@
     const { scen, excluded, onSide, P } = k, def = T.def, leaves = leafMaterial(k.out); cells = leaves ? new Map() : null;
     { const RB = rng(L.seed + 29); shaped.forEach(({ b, r }) => shapedHouse(scen.get(b.x, b.z), b, r, RB)); plain.forEach(({ b, f, far }) => house(scen.get(b.x, b.z), b, f, far, RB)); if (k.out) k.out.shaped = shaped.length; }   // (the houses: in the chunk the shared pass draws a house in)
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
-    const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
+    const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && (!g.empty || g.skala) ? g : null; };   // (g.skala: a chunk that only a left-out boulder would have filled)
     let seed = 6791; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     // the houses (OpenStreetMap, def.bld) in a 40 m grid, to tell a garden from the bush
     const hg = new Map(); for (const b of def.bld || []) { const key = Math.floor(b[0] / 40) + ',' + Math.floor(b[1] / 40); (hg.get(key) || hg.set(key, []).get(key)).push(b); }
@@ -755,13 +804,14 @@
     }
     if (leaves) {   // the trees: at the shared pass's spots (L.tree, at the end) and the gardens' own
       const ic = new API.IChunks(crownGeo(CROWN, 9), treeMat(leaves.tex, k.out && k.out.dyn.ouCut), 96), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.tex, alphaTest: 0.34 });
-      for (const [x, z, h, w, c, q] of wood) if (!excluded(x, z)) ic.add(x, caGround(x, z) - 0.15, z, q * 70, w, h, c, true);
+      for (const [x, z, h, w, c, q] of wood) if (!excluded(x, z)) ic.add(x, caGround(x, z) - 0.15, z, q * 70, w, h, [c[0] * 1.2, c[1] * 1.08, c[2] * 1.36], true);   // (towards the measured forest, as the ground above)
       const n0 = k.root.children.length; st.drevesa = ic.addTo(k.root, true);
       for (let j = n0; j < k.root.children.length; j++) { k.root.children[j].name = 'svDrevo'; k.root.children[j].customDepthMaterial = dep; }
     }
     // the road's edge: not in the water, not on another stretch of the road
     if (leaves) { st.rob = st.robM = st.grm = st.taro = 0; const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
       roadEdge(k, leaves.tex, st, (x, z, d) => { if (vrWater(x, z).e > -0.3 || (P.sea !== null && caGround(x, z) < P.sea + 0.35)) return false; if (d === undefined) return true; const n = vrNear(x, z); return n.i < 0 || n.dd > 0.15; });
+      st.prst = wornEdge(k, k.out, (x, z) => !excluded(x, z));
       st.robMs = typeof performance !== 'undefined' ? Math.round(performance.now() - t0) : 0; }
     // the leaves' meshes: named, so that js/perf-gore.js leaves them alone
     if (cells) { let n = 0; for (const g of cells.values()) { const m = k.addM(g, leaves.mat, true); if (m) { m.name = 'svListje'; m.customDepthMaterial = leaves.depth; n++; } } st.listje = n; cells = null; }
