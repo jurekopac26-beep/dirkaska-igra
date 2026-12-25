@@ -4782,26 +4782,80 @@ const Garage3D = (function () {
   function litOnly(cv, q) {
     const b = cv && cv.v && cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U || G.index) return null;
     const out = [], R = U.ranges || {}, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {};
-    const want = (n) => q.part ? n === q.part : (q.key && OPEN_KEY[n] === q.key) || (q.el && rangeEl(n) === q.el);
+    const cover = lidName(U, cv) === 'cover', cut = litCuts(cv), KEY_EL = { hauba: 'car:hood', vrata: 'car:door', prtljaznik: 'car:trunk' }, key = q.key && /^car:(hood|door|trunk)$/.test(q.key) ? q.key : KEY_EL[q.el];
+    const wantN = (n) => q.part ? n === q.part : (key && OPEN_KEY[n] === key) || (q.el && rangeEl(n) === q.el), want = (n) => wantN(cover && n === 'cover' ? 'hood' : n);   // (a bonnet that is the kit's 'cover': lidName)
     const inBay = q.part === 'hood' && q.el && q.el !== 'hauba';   // (a part in the bay: it alone, the bonnet over it dark)
     if (q.win) { const W = winOf(cv), S = W && W.s[q.part]; if (S && S.v.length) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(S.v); g.boundingSphere = G.boundingSphere;   // (a door's window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
       const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = 'win:' + q.part; b.add(m); DIM.own.push(m); return [m]; } }
-    const names = inBay ? [] : Object.keys(R).filter(n => want(n) || (PT[n] && PT[n].on && want(PT[n].on)));
+    const names = inBay ? [] : Object.keys(R).filter(n => (want(n) && !cut[n]) || (PT[n] && PT[n].on && want(PT[n].on)));
     if (BAY.g && inBay) for (const c of BAY.g.children) if (c.userData.bayEl === q.el) out.push(c);   // (the bonnet itself: the lid alone outlined (25. 12.), the bay under it bright with the car)
     for (const n of names) for (const r of [R[n].o, R[n].i]) if (r && r[1] > r[0]) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]);
       g.setDrawRange(r[0], r[1] - r[0]); g.boundingSphere = G.boundingSphere; const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = n; b.add(m); DIM.own.push(m); out.push(m); }
     const D = U.deli && q.el && (U.deli[q.el] || []).concat(U.deli[q.el + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
       g.setDrawRange(a, e - a); const m = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); }
+    if (!inBay) for (const n in cut) if (want(n)) out.push(...litCut(cv, n));
     if (q.el === 'krilo' && cv.parts && cv.parts.aero) out.push(cv.parts.aero);
     if (q.el === 'platisca' || q.key === 'car:wheel') for (const w of cv.wheels || []) if (w.obj) out.push(w.obj);
     if (q.el === 'zavore' || q.el === 'celjusti' || q.el === 'dim_gum') { const mx = (cv.kit.wfx + cv.kit.wrx) / 2; for (const w of cv.wheels || []) if (w.obj && (w.x > mx) === (q.el === 'zavore')) out.push(w.obj); }   // (N2: the brakes the front wheels, the calipers and the smoke the rear ones)
-    if (!out.length && q.el && !q.part && cv.kit) { const S = spotsOf(cv), ps = [1, -1].map(sd => S[sd][q.el]).filter(Boolean).map(v => b.worldToLocal(cv.v.grp.localToWorld(v.clone())));   // (N2: a part with no mesh of its own: the body's paint about its place, both sides)
-      if (ps.length) { const P = G.attributes.position.array, nt = Math.floor(P.length / 9), keep = [], r2 = 0.32 * 0.32;
-        for (let t = 0; t < nt; t++) { const i = t * 9, cx = (P[i] + P[i + 3] + P[i + 6]) / 3, cy = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, cz = (P[i + 2] + P[i + 5] + P[i + 8]) / 3; for (const c of ps) if ((cx - c.x) ** 2 + (cy - c.y) ** 2 + (cz - c.z) ** 2 < r2) { keep.push(t); break; } }
-        if (keep.length) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) { const a = G.attributes[k], n = a.itemSize * 3, arr = new a.array.constructor(keep.length * n); keep.forEach((t, j) => arr.set(a.array.subarray(t * n, t * n + n), j * n)); g.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
-          const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); } } }
+    if (!out.length && !inBay && !(q.part && /^door2/.test(q.part))) out.push(...litPlace(cv, q, key));
     return out.length ? out : null;
   }
+  // (25. 12., the outline on every car: the parts that are no range of the body. litCuts: the doors and bonnets cut out of the shell (U.__vd);
+  // litIx: an overlay of the body's vertices ix, the same buffers (an opening door in them); litCut: such a panel's whole triangles, and the
+  // pieces of those its edge crosses (U.__cut) in a mesh of their own, set again whenever they move (odpMesh))
+  function litCuts(cv) { const U = cv.v.body.geometry.userData; winOf(cv); return U.__vd || {}; }
+  function litIx(cv, ix) { const b = cv.v.body, G = b.geometry, g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(ix); g.boundingSphere = G.boundingSphere; return litAdd(b, g); }
+  function litAdd(b, g) { const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.raycast = () => {}; m.layers.set(DIM_L); m.userData.lit = true; b.add(m); DIM.own.push(m); return m; }
+  function litCut(cv, n) {
+    const b = cv.v.body, U = b.geometry.userData, V = U.__vd[n], X = U.__cut, out = [], ix = []; for (const r of [V.o].concat(V.x || [], V.i ? [V.i] : [])) for (let i = r[0]; i < r[1]; i++) ix.push(i);
+    if (ix.length) out.push(litIx(cv, ix)); const own = []; if (X && X.own) X.own.forEach((o, i) => { if (o === n) own.push(i); }); if (!own.length) return out;
+    const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(own.length * 9), 3)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60);
+    const m = litAdd(b, g); m.userData.cut = { X, own }; litCutSet(b, m); out.push(m); return out;
+  }
+  function litCutSet(b, m) { const { X, own } = m.userData.cut, A = b.geometry.attributes, D = m.geometry.attributes, pa = A.position.array, na = A.normal.array;
+    own.forEach((i, j) => { if (X.on) { D.position.array.set(X.pos.subarray(i * 9, i * 9 + 9), j * 9); D.normal.array.set(X.nor.subarray(i * 9, i * 9 + 9), j * 9); return; }
+      const s = X.src[X.T[i]] * 9; for (let q = 0; q < 3; q++) { const w = i * 9 + q * 3, o = j * 9 + q * 3; for (let d = 0; d < 3; d++) { let p = 0, n = 0; for (let e = 0; e < 3; e++) { p += X.W[w + e] * pa[s + e * 3 + d]; n += X.W[w + e] * na[s + e * 3 + d]; } D.position.array[o + d] = p; D.normal.array[o + d] = n; } } });
+    D.position.needsUpdate = D.normal.needsUpdate = true; }
+  // (a part neither a range nor cut out: the car's own object of it (the open racers' panels, a loft's bonnet), else the body's triangles where
+  // the part is: where a tap finds it (partZone), at the lamps, low at both ends; found once a geometry, with every panel shut)
+  const PLACE_EL = { zarometi: 1, aero: 1 };
+  function litPlace(cv, q, key) {
+    const v = cv.v, b = v.body, G = b.geometry, U = G.userData, F = v.fp && v.fp.parts, seen = (l) => l.filter(o => o && o.visible && o.parent), at = key || q.el; if (!at || !cv.kit) return [];
+    if (key === 'car:hood' && v.loft && v.loft.D.open && v.loft.tub && G === v.loft.G) { const ix = []; for (const i of v.loft.tris) ix.push(i, i + 1, i + 2); return [litIx(cv, ix), ...seen([v.loft.lid, !F && v.parts && v.parts.hood])]; }
+    if (F) { const l = seen(key === 'car:hood' ? [q.part || !F.hood ? F.trunk : F.hood] : key === 'car:trunk' ? [F.trunk] : at === 'aero' ? [F.bumperF, F.bumperR] : at === 'ogledala' ? [F.mirrorL, F.mirrorR] : at === 'maska' || at === 'zmigavci' ? [F.bumperF] : at === 'auspuh' ? [F.bumperR] : at === 'nalepke' ? [F.fenderL, F.fenderR] : []); if (l.length) return l; }
+    const C = U.__lit || (U.__lit = {}), id = at + (q.part || ''); let ix = C[id]; if (!ix) { ix = litNear(cv, q, key); if (!(OPN.cv === cv && Object.keys(OPN.P).length)) C[id] = ix; }
+    if (ix.disc) return ix.disc[0].length ? [litAdd(b, litGeo(ix.disc))] : []; return ix.length ? [litIx(cv, ix)] : [];
+  }
+  function litNear(cv, q, key) {
+    const v = cv.v, b = v.body, G = b.geometry, P = G.attributes.position.array, K = G.attributes.color && G.attributes.color.array, n = Math.floor(Math.min(P.length / 3, isFinite(G.drawRange.count) ? G.drawRange.count : 1e9) / 3), ix = [], c = new V3();
+    const all = (ok) => { ix.length = 0; for (let t = 0; t < n; t++) { const i = t * 9; c.set((P[i] + P[i + 3] + P[i + 6]) / 3, (P[i + 1] + P[i + 4] + P[i + 7]) / 3, (P[i + 2] + P[i + 5] + P[i + 8]) / 3); if (ok(i)) ix.push(t * 3, t * 3 + 1, t * 3 + 2); } return ix.length; };
+    if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, L = bb.max.x - bb.min.x, H = bb.max.y - bb.min.y;
+    b.updateWorldMatrix(true, false); const w = new V3();
+    if (key) { const sd = q.part === 'doorL' ? -1 : q.part === 'doorR' ? 1 : 0; all((i) => { if (K && isGl(K, i)) return false; const z = partZone(b, G, b.localToWorld(w.copy(c))); return !!z && z[0] === key && (!sd || c.z * sd > 0); }); return ix.slice(); }
+    if (q.el === 'aero') { all((i) => { const fx = (c.x - bb.min.x) / L, fy = (Math.max(P[i + 1], P[i + 4], P[i + 7]) - bb.min.y) / H; if (!((fx > 0.93 || fx < 0.07) && fy < 0.45)) return false;
+      const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; return Math.abs(ny) < 0.7 * Math.hypot(nx, ny, nz); }); return ix.slice(); }
+    const spot = (sd) => { try { return partSpot(cv, q.el, sd).p.clone(); } catch (_) { return null; } }, S = spotsOf(cv);
+    const lampy = q.el === 'zarometi' && !v.noHead && v.lights, at = (lampy ? [v.lights[0], v.lights[1]].map(p => v.bodyG.localToWorld(p.clone())) : [1, -1].map(sd => S[sd][q.el] ? v.grp.localToWorld(S[sd][q.el].clone()) : PLACE_EL[q.el] ? spot(sd) : null)).filter(Boolean).map(p => b.worldToLocal(p)); if (!at.length) return [];
+    const near = (r) => at.some(p => c.distanceToSquared(p) < r * r);
+    if (lampy && K && all((i) => K[i] > 0.9 && K[i + 1] > 0.85 && K[i + 2] > 0.6 && K[i] - K[i + 2] > 0.1 && near(0.4))) return ix.slice();   // (the lamp's own glass, warm white, no white paint)
+    const ax = q.el === 'nalepke' || !/^(zarometi|maska|zmigavci|zadnje_luci|auspuh|zamasek)$/.test(q.el) ? 2 : 0;
+    for (const r of [0.2, 0.32, 0.5, 0.8]) { const d = litDisc(G, n, at, ax, r); if (d[2] > (r < 0.5 ? at.length * r * r : 0) || r === 0.8) return { disc: d }; }   // (a third of the round at least, no scrap of an edge)
+  }
+  // (a part that is only a place on the body (the decals, a lamp with no glass of its own): the body's surface within r of it, cut to a round
+  // patch seen along ax (0 the car's length, 2 its side), so the outline is a clean ring and not the triangles' own jags)
+  function litDisc(G, n, at, ax, r) {
+    let area = 0; const A = G.attributes, P = A.position.array, N = A.normal.array, K = A.color && A.color.array, u = ax === 2 ? 0 : 2, op = [], on = [], SEG = 24;
+    for (const c of at) { const o = [c.x, c.y, c.z];
+      for (let t = 0; t < n; t++) { const i = t * 9; if (K && isGl(K, i)) continue; let far = false; for (let k = 0; k < 3 && !far; k++) far = Math.min(P[i + k], P[i + 3 + k], P[i + 6 + k]) > o[k] + r || Math.max(P[i + k], P[i + 3 + k], P[i + 6 + k]) < o[k] - r; if (far) continue;
+        let F = [0, 3, 6].map(j => [P[i + j], P[i + j + 1], P[i + j + 2], N[i + j], N[i + j + 1], N[i + j + 2]]);
+        const cut = (f) => { const O = []; for (let j = 0; j < F.length; j++) { const a = F[j], b = F[(j + 1) % F.length], da = f(a), db = f(b); if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const w = da / (da - db); O.push(a.map((x, k) => x + (b[k] - x) * w)); } } F = O; };
+        for (let k = 0; k < SEG && F.length > 2; k++) { const cs = Math.cos(k / SEG * 2 * Math.PI), sn = Math.sin(k / SEG * 2 * Math.PI); cut(p => r - (p[u] - o[u]) * cs - (p[1] - o[1]) * sn); }
+        if (F.length > 2) cut(p => r - (p[ax] - o[ax])); if (F.length > 2) cut(p => r + (p[ax] - o[ax]));
+        for (let j = 2; j < F.length; j++) area += Math.abs((F[j - 1][u] - F[0][u]) * (F[j][1] - F[0][1]) - (F[j][u] - F[0][u]) * (F[j - 1][1] - F[0][1])) / 2;
+        for (let j = 2; j < F.length; j++) for (const p of [F[0], F[j - 1], F[j]]) { op.push(p[0], p[1], p[2]); on.push(p[3], p[4], p[5]); } } }
+    return [new Float32Array(op), new Float32Array(on), area];
+  }
+  function litGeo(d) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d[0], 3)); g.setAttribute('normal', new THREE.BufferAttribute(d[1], 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(d[0].length), 3)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60); return g; }
   // the tyres tapped (A4, the user 15. 12. 2026: »gume naj gredo samo 15cm iz avta in naj bodo vse 4 osvetlene«): all four wheels (the
   // tyre and its rim) slide 15 cm out along their axles, the car stays on the floor, the patches under the tyres go with them; over
   // each wheel's meshes the same shapes once more in the shelf's light blue sheen (tapMats), no depth written. The menu closed: back
@@ -8144,7 +8198,7 @@ const Garage3D = (function () {
     const b = cv.v.body, G = b && b.geometry, X = G && G.userData.__cut; if (!X) return; const A = G.attributes;
     const on = GarOdp.cutApply(X, A.position.array, A.normal.array, A.color.array, A.aIn ? A.aIn.array : null, G.userData.__win, G.drawRange.count); A.position.needsUpdate = true; A.normal.needsUpdate = true;
     let m = X.mesh; if (m && (m.parent !== b || !on)) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m = X.mesh = null; }
-    X.cv = A.color.version; X.dr = G.drawRange.count; shadowDirty = 2; if (!on) return;
+    X.cv = A.color.version; X.dr = G.drawRange.count; shadowDirty = 2; for (const o of DIM.own) if (o.userData.cut && o.userData.cut.X === X) litCutSet(b, o); if (!on) return;   // (its outline's pieces with it)
     if (!m) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(X.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(X.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(X.col, 3));
       if (A.aIn) g.setAttribute('aIn', new THREE.BufferAttribute(X.ain, 1, true)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60);
       m = X.mesh = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.castShadow = b.castShadow; m.receiveShadow = b.receiveShadow; m.renderOrder = b.renderOrder; m.layers.mask = b.layers.mask;
