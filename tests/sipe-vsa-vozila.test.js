@@ -159,6 +159,35 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   }
   check(`${EVERY.length} vehicles (the traffic's ${SHELL.length} shells with them): while a pane is whole, one very hard blow (${HARD} mean ones) does not end the vehicle`, SHELL.length >= 4 && !un.length, few(un));
   check(`rows of unequal blows (${C.PANE.big} to ${HARD} mean ones), ${ends} vehicles ended: every pane out a blow before the one that ends it`, ends > EVERY.length * 10 && !mix.length, few(mix));
+  // both of the user's rules at once, knock by knock (#2308, 8076688526: the KOLIBRI's fifth equal knock broke two, tests/browser/crash.test.mjs):
+  // a big knock breaks exactly ONE pane more, the nearest whole one, for as long as the knocks still to come are enough. Several at once only
+  // with the knock after which the next one like it, or one very hard blow (HARD), could bring it to END: it takes all the rest, there is no
+  // other way (the two checks above). A small knock: at most its even share of the rest over the knocks like it still to come up to there.
+  // Equal, mixed and random rows on every vehicle; the panes of a group crushed the old way by that very knock (winOut) are not counted
+  const one = [], rest = [], share = [], order = [], turns = {}; let nOne = 0, nRest = 0, nSmall = 0;
+  const row = (M, tag, k, at) => {
+    const PL = C.panesOf(M), N = PL.length, hits = C.hitsOf(M), c = car(C, M);
+    for (let i = 0; i < 400 && c.dmg < PM_WRECK; i++) {
+      const p0 = c.pane.out.slice(), o0 = out(c), s = k(), a = s / hits, [u, w] = at(); knock(C, c, s, u, w); if (wheelOff(c)) return;   // (a wheel off: every pane with it, the check above)
+      const own = PL.map((q, j) => !p0[j] && !c.winOut[q.g]), left = own.filter(Boolean).length, new1 = PL.map((q, j) => j).filter(j => own[j] && c.pane.out[j]), m = new1.length;
+      const to = END - Math.max(a, HARD / hits) - c.dmg, say = `${M.id} ${tag}: ${o0} → ${out(c)}/${N} at ${(c.dmg * 100).toFixed(0)} %`;
+      if (to < 1e-9) { if (m !== left) rest.push(say); if (m > 1) { nRest++; (turns[tag] = turns[tag] || new Set()).add(M.id); } }
+      else if (s < C.PANE.big) { nSmall++; if (m > Math.ceil(left / (1 + Math.ceil(to / a - 1e-6)))) share.push(say); }
+      else { nOne += m; if (m !== Math.min(1, left)) one.push(say); const e = (q) => Math.hypot(q.lx - u, q.lz - w, q.h || 0); if (m === 1 && e(PL[new1[0]]) > Math.min(...PL.filter((q, j) => own[j]).map(e)) + 1e-9) order.push(say); }
+    }
+  };
+  for (const M of EVERY) {
+    for (const s of [3.2, 5, 8, 10, 15, 20, 25]) for (const aim in AIM) { const r = seeded(31); row(M, String(s), () => s, () => AIM[aim](r)); }
+    for (const s of [0.5, 1, 2]) { const r = seeded(37); row(M, String(s), () => s, () => AIM.round(r)); }
+    for (let q = 0; q < 8; q++) { const r = seeded(q * 11 + 5), at = AIM[q % 2 ? 'round' : 'nose']; row(M, 'mixed', () => C.PANE.big + r() * (HARD - C.PANE.big), () => at(r)); row(M, 'random', () => 0.5 + r() * (HARD - 0.5), () => AIM.round(r)); }
+  }
+  check(`equal, mixed and random rows on ${EVERY.length} vehicles: a big knock breaks exactly one pane more while the knocks still to come are enough (${nOne} panes so)`, nOne > EVERY.length * 100 && !one.length, few(one));
+  check(`… the nearest whole one to the blow`, nOne > 0 && !order.length, few(order));
+  check(`… several at once only with the knock after which the next could end the vehicle, all the rest then (${nRest} times)`, nRest > 0 && !rest.length, few(rest) || 'vehicles by the knocks\' strength: ' + Object.keys(turns).sort((p, q) => p - q || (p < q ? -1 : 1)).map(t => `${t}: ${turns[t].size}`).join(', '));
+  check(`… a small knock (${nSmall}): no more than its even share of the rest`, nSmall > EVERY.length * 100 && !share.length, few(share));
+  // the browser's crash test's own row (hits of 0.1 again and again on one side), here without the browser
+  { const M = C.MODELS.find(m => m.id === 'kolibri'), rows = !M ? [] : [[1, 0], [-1, 0], [0, -1], [0, 1]].map(([u, w]) => { const c = car(C, M), L = []; for (let i = 0; i < 6; i++) { knock(C, c, 0.1 * C.hitsOf(M), u, w); L.push(out(c)); } return L.join(''); });
+    check('the KOLIBRI, a tenth of its damage again and again on one side: one pane more each time, all six by the sixth (60 %)', rows.length === 4 && rows.every(L => L === '123456'), rows.join(', ')); }
   // the wear kept for the garage and the next start (wreckOf, wreckWear) carries the panes by their names; the garage's groups (paneG)
   const KO = C.MODELS.find(M => M.id === 'kolibri') || C.MODELS[0], a = car(C, KO); knock(C, a, C.PANE.big + 0.2, 0.05, -1);
   const w = C.wreckOf(a), b = car(C, KO); if (w) C.wreckWear(b, JSON.parse(JSON.stringify(w)));
