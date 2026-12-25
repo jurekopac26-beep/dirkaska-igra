@@ -567,11 +567,15 @@
     const predelaj = (P, K, nT, rest) => pahljace(P, nT, (A, R) => {
       const x = P[A], y = P[A + 1], zz = P[A + 2], n = R.length; let r = 0, lo = 1e9, hi = -1e9; for (const q of R) { r += Math.hypot(P[q] - x, P[q + 2] - zz) / n; lo = Math.min(lo, P[q + 1]); hi = Math.max(hi, P[q + 1]); }
       const g = gH(x, zz), stoz = hi - lo < 1e-4 && y - hi > 0.1, dn = Math.abs(y - g), t0 = Math.floor(A / 9);
-      if (stoz ? r > 1.6 || y - hi > 1.7 || Math.abs(hi - g) > 0.45 : r > 4.5 || dn > 0.3 || n < 6 || hi - lo > r * 1.6) { for (let k = 0; k < n; k++) rest(t0 + k); return; }
+      if (stoz ? r > 1.6 || y - hi > 1.7 || Math.abs(hi - g) > 0.45 : r > 7 || dn > 0.3 || n < 6 || hi - lo > r * 1.6) { for (let k = 0; k < n; k++) rest(t0 + k); return; }
       const h = Math.sin(x * 12.9898 + zz * 78.233) * 43758.5453, f = h - Math.floor(h), o = kv(x, zz), m = o.p.length / 3, r8 = K[A], g8 = K[A + 1], b8 = K[A + 2];
       const cel = stoz ? (n === 6 ? 3 : Math.floor(f * 3)) : (g8 > r8 * 1.04 ? 6 : 4) + (f < 0.5 ? 0 : 1), F = f * 97 % 6.283, D = r * (stoz ? 1.62 : 1.38), v = stoz ? Math.min((y - hi) * 0.72, r * 0.85) : 0, sred = stoz ? v > 0.45 : r > 1.1, k0 = stoz ? 1.02 : 1.1, k1 = stoz ? 1.2 : 1.1;
       const U = (cel % 4) * 0.25 + 0.125, V = (cel >> 2) * 0.5 + 0.25; let sx = 0, sz = 0;
       if (!stoz) { let a = 0, b = 0, c = 0, d = 0, e = 0; for (const q of R) { const u = P[q] - x, w = P[q + 2] - zz, hh = P[q + 1] - y; a += u * u; b += u * w; c += w * w; d += u * hh; e += w * hh; } const q = a * c - b * b; if (Math.abs(q) > 1e-6) { sx = (d * c - e * b) / q; sz = (e * a - d * b) / q; } }   // (the slope under it)
+      if (!stoz && r > 2.4) {   // (a wide patch lies on the ground's own shape: 6 x 6 points)
+        const c = Math.cos(F), w = Math.sin(F); for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const u = (i / 2.5 - 1) * D * 0.72, q = (j / 2.5 - 1) * D * 0.72, X = x + u * c - q * w, Z = zz + u * w + q * c, gx = gH(X + 0.8, Z) - gH(X - 0.8, Z), gz = gH(X, Z + 0.8) - gH(X, Z - 0.8), l = Math.hypot(gx, 1.6, gz);
+          o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(-gx / l, 1.6 / l, -gz / l); o.c.push(r8 * 1.1, g8 * 1.1, b8 * 1.1); o.t.push(U + (i / 2.5 - 1) * 0.123, V + (j / 2.5 - 1) * 0.246); if (i < 5 && j < 5) { const e = m + j * 6 + i; o.i.push(e, e + 6, e + 1, e + 1, e + 6, e + 7); } }
+        st.zaplate++; st.siroke = (st.siroke || 0) + 1; return; }
       const nl = Math.hypot(sx, 1, sz), y0 = stoz ? hi : y;
       if (sred) { o.p.push(x, y0 + v, zz); o.n.push(-sx / nl, 1 / nl, -sz / nl); o.c.push(r8 * k0, g8 * k0, b8 * k0); o.t.push(U, V); }
       for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, u = Math.cos(a) * D, w = Math.sin(a) * D, ll = stoz ? 0.5 : 0, nx = stoz ? Math.cos(a) * ll : -sx, nz = stoz ? Math.sin(a) * ll : -sz, l = Math.hypot(nx, 1, nz), X = x + u, Z = zz + w;
