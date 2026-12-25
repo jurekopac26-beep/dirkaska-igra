@@ -233,15 +233,16 @@
   // look of the player's car (the paint, the parts, the stripes, the number) is that garage's too, in the menu and in the race (the user,
   // 24. 12. 2026: blue in the garage, orange in the menu and in the race). Read as the garage reads it (js/garage.js load), with the career
   // (careerLoad); its look alone: the parts' effects, the wear, the coins and the upgrades stay the career's garage's (garCar)
-  // (maketaIma: the cars that profile has, bought or rented there, as js/garage.js load and rentFrom have them)
-  let maketa = null, maketaIma = null;
+  // (maketaIma: the cars that profile has, bought or rented there, as js/garage.js load and rentFrom have them; maketaNajem: the one only rented there)
+  let maketa = null, maketaIma = null, maketaNajem = null;
   function maketaLoad() {
-    maketa = maketaIma = null; if (typeof Denar !== 'undefined' && Denar.set) return;
+    maketa = maketaIma = maketaNajem = null; if (typeof Denar !== 'undefined' && Denar.set) return;
     let a = null; try { a = JSON.parse(localStorage.getItem('apex-garage') || 'null'); } catch (_) { return; }
     if (!isObj(a) || a.v !== 2 || !a.g || !['free', 'full', 'vet'].includes(a.mode) || !isObj(a.cars)) return;
     const own = Object.keys(a.cars).filter(id => isObj(a.cars[id]) && a.cars[id].own);
     const najem = isObj(a.rent) ? a.rent.id : a.rent;
-    maketaIma = new Set([Core.CAREER.car0].concat(own, typeof najem === 'string' ? najem : []).map(heirId));
+    maketaIma = new Set([Core.CAREER.car0].concat(own).map(heirId));
+    if (typeof najem === 'string' && !maketaIma.has(heirId(najem))) maketaIma.add(maketaNajem = heirId(najem));
     Core.heirGarage({ cars: own, garage: { cars: a.cars } });
     maketa = {}; for (const M of Core.MODELS) if (heirId(M.id) === M.id && isObj(a.cars[M.id])) maketa[M.id] = a.cars[M.id];   // (every car as the profile shows it, one it has not bought too: painted there, painted everywhere)
   }
@@ -250,6 +251,14 @@
   // profile's look (the user, 25. 12. 2026: a car chosen in the garage is the menu's and the race's). Not the career's: no championship with
   // it, no upgrades, no wear kept (all by bought and career.cars); the garage back on Kariera: not the player's again
   const profilov = (id) => inCareer() && !!maketaIma && maketaIma.has(id) && !career.cars.includes(id) && rentId() !== id;
+  // a race over (its result) in the car the test profile has rented: given back there, for one race as the career's rent (careerAfter); with
+  // the career's own or rented one the profile's stays
+  function maketaVrni() {
+    const P = race && race.player; if (!P || !maketaNajem || (mp && mp.race) || race.chal || school) return;
+    const id = P.m.id; if (heirId(id) !== maketaNajem || (inCareer() && !profilov(id))) return;
+    maketaIma.delete(maketaNajem); maketaNajem = null;
+    try { const a = JSON.parse(localStorage.getItem('apex-garage') || 'null'); if (isObj(a)) { a.rent = null; Shramba.keep('apex-garage', JSON.stringify(a)); } } catch (_) { }
+  }
   const videzIma = (id) => bought(id) || profilov(id);   // (the car takes its garage's parts, stripes and number)
   // (the car screen's colour on such a car: into its garage as well, the rest of the save as it is)
   function maketaBarva(id, k) {
@@ -961,9 +970,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('car-desc').textContent = tr(DRIVE_TXT[M.drive] || '') + '. ' + tr(CAR_DESC[M.id] || (M.def && M.def.desc) || '') + ' ' + tr('{0} KM', Math.round(st.kw * 1.36)) + (nUp ? tr(' (nadgrajen)') : '') + ', ' + M.mass + ' kg.';   // (a registered vehicle: its def's text)
     $('car-stats').innerHTML = statRows(M.stats, st);
     $('btn-upg').innerHTML = '<span>' + tr('Nadgradnje') + ' \u203a' + (nUp ? '<b class="upg-n">' + nUp + '/' + UPG_IDS.length * 3 + '</b>' : '') + '</span>';
-    { const ch = carFrom === 'champ', own = ch ? bought(M.id) : owned(M.id), rent = own && rentId() === M.id, svoj = own && !profilov(M.id), pr = priceOf(M.id), el = $('car-price'), nb = $('car-next');   // (the career: the car's price, or in the garage, or rented for one race (not for the championship); a test profile's car: driven, its price still the career's)
-      el.className = 'car-price' + (inCareer() ? svoj ? ' own' : '' : ' off');
-      el.textContent = inCareer() ? rent ? tr('Najet za eno dirko · imaš {0}', eur(career.money)) : svoj ? tr('V tvoji garaži · imaš {0}', eur(career.money)) : tr('Cena {0} · imaš {1}', eur(pr), eur(career.money)) : '';
+    { const ch = carFrom === 'champ', own = ch ? bought(M.id) : owned(M.id), rent = own && (rentId() === M.id || (profilov(M.id) && maketaNajem === heirId(M.id))), pr = priceOf(M.id), el = $('car-price'), nb = $('car-next');   // (the career: the car's price, or in the garage, or rented for one race (not for the championship); a test profile's car: driven as well, so in the garage or rented there)
+      el.className = 'car-price' + (inCareer() ? own ? ' own' : '' : ' off');
+      el.textContent = inCareer() ? rent ? tr('Najet za eno dirko · imaš {0}', eur(career.money)) : own ? tr('V tvoji garaži · imaš {0}', eur(career.money)) : tr('Cena {0} · imaš {1}', eur(pr), eur(career.money)) : '';
       nb.dataset.act = !own ? 'car-buy' : ch ? 'car-champ' : 'to-track'; nb.textContent = !own ? tr('Kupi · {0}', eur(pr)) : ch ? tr('Izberi') : tr('Naprej'); nb.classList.toggle('poor', !own && career.money < pr);
       $('car-back').dataset.act = ch ? 'car-champ' : 'to-title';   // (from the championship: back to it)
       $('btn-upg').classList.toggle('off', !bought(M.id)); }
@@ -3327,7 +3336,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (trackCards().every(droveCard)) achGet('allTracks');
       stSave();
     }
-    if (!inCareer()) skodaBrez();   // (the career off: the damage for the garage alone)
+    maketaVrni(); if (!inCareer()) skodaBrez();   // (the career off: the damage for the garage alone)
     if (inCareer() && !r.paid) {   // the career: a medal, a personal best, or a little for getting there (once per run)
       r.paid = true; const k = medalSet(T.def) ? medalOf(T.def, r.time) : -1, C = Core.CAREER, sum = k >= 0 ? C.medal[['gold', 'silver', 'bronze'][k]] : r.newPB ? C.pb : C.finishTT;
       career.races++; careerAfter(); const line = careerPay(sum, k >= 0 ? 'Nagrada za medaljo' : r.newPB ? 'Nagrada za osebni rekord' : 'Nagrada')
@@ -3913,7 +3922,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (race.tf) $('res-sub').textContent += tr(' Povoženi pešci: {0}, kolesarji: {1}', tfHits.ped, tfHits.bike) + (tfHits.ped + tfHits.bike ? tr(' (5 s kazni za vsakega)') : '') + '.';
     const fl = !up && best > 0 && race.cars.every(c => c === P || !c.lapTimes.length || Math.min(...c.lapTimes) >= best);   // (the fastest lap of the race)
     if (out) stRetired(); else stRace(pos, res.length, fl);   // (a retirement: a race, never a finish; see stRetired)
-    if (!inCareer()) skodaBrez();   // (the career off: the damage for the garage alone)
+    maketaVrni(); if (!inCareer()) skodaBrez();   // (the career off: the damage for the garage alone)
     if (inCareer()) {   // the career: prize money (the place, the distance, the difficulty), the fastest lap of the race (a race up the road: no laps); a retirement: nothing
       const diff = race.champ ? champ.diff : raceDiff();
       career.races++; if (pos === 1 && !out && !alone) career.wins++; careerAfter();
@@ -3989,7 +3998,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     rows.push(['Pobegi / aretacije', (R0.escapes || 0) + ' / ' + (R0.busts || 0)]);
     $('res-table').querySelector('thead').innerHTML = '<tr><th>' + tr('Kartoteka') + '</th><th></th></tr>';
     $('res-table').querySelector('tbody').innerHTML = rows.map(([a, b]) => '<tr' + (a === 'Čas' ? ' class="me"' : '') + '><td>' + tr(a) + '</td><td class="wrap">' + b + '</td></tr>').join('');   // (the offences one a line)
-    if (inCareer()) careerAfter(); else skodaBrez();
+    maketaVrni(); if (inCareer()) careerAfter(); else skodaBrez();
     if (inCareer() && esc) { career.races++; career.wins++; $('res-sub').textContent += careerPay(Core.careerPrize(1, 2, L, S.difficulty), 'Nagrada za pobeg'); }
     $('res-sub').textContent += achLine();
     ZB.resEnd('police');   // (Zabava: the challenges by the road)
@@ -7596,7 +7605,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'resume': resume(); break;
       case 'over-again': if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else newRace(); break;   // (KONEC IGRE: the same race again, a championship's round too)
       case 'over-res': finishRace(); break;
-      case 'restart': if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); break; }   // (a rented car's race over: its rent given back at the results)
+      case 'restart': depoPosodi(); if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); break; }   // (a rented car's race over: its rent given back at the results; the depot's truck lent again)
         if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else newRace(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
       case 'calibrate': Input.calibrate(); toast(tr('Sredina nagiba je nastavljena.')); break;
       case 'tilt-invert': S.tiltInvert = S.tiltInvert ? 0 : 1; save(); applySettings(); break;
@@ -7679,16 +7688,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
     depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
-    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
-    S.car = T; save();
+    S.car = T; save(); depoPosodi(true);
     if (S.control === 'tilt') enableTilt(true);
     kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
   }
-  // the player's own car back (the race over or left); the lent truck's rent ended
+  // the depot's truck lent for its race: at its start, and again for the same race once more (its rent over at the results)
+  function depoPosodi(start) {
+    const id = Core.MODELS[S.car].id; if (!(start || depoNow()) || !inCareer() || S.car !== depoTruck() || career.cars.includes(id) || (!start && rentId() === id)) return;
+    career.rent = { id }; careerSave();
+  }
+  // the player's own car back (the race over or left); the lent truck's rent ended, the garage's rent from before given back, the race over or not
   function depoBack() {
     if (!kDepo) return;
     const k = kDepo.car, prej = kDepo.rent; kDepo = null;
-    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id && career.rent !== prej) { if (prej) career.rent = prej; else delete career.rent; careerSave(); }
+    if (inCareer() && career.rent !== prej && (isObj(career.rent) ? rentId() === Core.MODELS[S.car].id : prej)) { if (prej && !career.cars.includes(prej.id)) career.rent = prej; else delete career.rent; careerSave(); }
     if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
   }
   /* the AIRFIELD's TV filming (KarieraMesta: 60 s, the % of the time the player's car is in the frame → 0–3 ★ and the money of a single
