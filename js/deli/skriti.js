@@ -41,14 +41,14 @@
     hrosc: { akumulator: [0, 0, 0.06] },
     hudournik: { filter_zraka: [-0.05, 0, -0.06], cip: [0.3, 0, 0, 1.2], turbo: [0, 0, -0.03, 0.83], akumulator: [-0.16, 0, 0.03, 1.15] },
     jelen: { filter_zraka: [0, 0.071, -0.03, 1.32] }, jezek: { akumulator: [-0.4, 0, -0.06, 1.03] },
-    kamen: { filter_zraka: [0, 0, 0, 1.59], turbo: [0, 0, 0, 1.6], akumulator: [0, 0, 0, 1.22] }, kolibri: { akumulator: [0, 0, -0.03] },
+    kamen: { filter_zraka: [0, 0, 0, 1.59], turbo: [0, 0, 0, 1.6], akumulator: [-0.4, 0, 0, 1.46] }, kolibri: { akumulator: [0, 0, -0.03] },
     kondor: { filter_zraka: [0, 0, 0, 1.05], cip: [-0.05, 0.076, -0.15, 1.2] },
     kozorog: { filter_zraka: [0, 0, -0.03, 1.14], turbo: [-0.05, 0, 0, 1.18], akumulator: [0, -0.121, 0.03] }, kuna: { turbo: [0, 0, 0, 1.18], akumulator: [0.1, 0, 0.03] },
-    lev: { akumulator: [0, 0, -0.1] }, levk: { cip: [0.1, 0, 0.03, 1.03], akumulator: [-0.05, 0.108, -0.27, 0.76] },
+    lev: { akumulator: [0, 0, -0.1] }, levk: { cip: [0.1, 0, 0.03, 1.03], akumulator: [-0.4, 0.432, -0.1] },
     levs: { turbo: [-0.05, 0, 0, 1.27], akumulator: [-0.6, 0.452, -0.06] },
     lisica: { filter_zraka: [0, 0.073, 0, 1.07], turbo: [-0.05, 0, 0, 1.56], akumulator: [0, 0.01, 0] },
     los4x4: { filter_zraka: [0.16, 0.082, 0, 1.5], cip: [0, -0.006, 0], akumulator: [-0.22, 0.097, 0.1, 1.2] },
-    mamut: { filter_zraka: [0, 0.066, 0, 1.12], akumulator: [0, 0, 0, 1.27] }, medved: { turbo: [0, -0.03, -0.06], akumulator: [0, 0, 0, 0.6] },
+    mamut: { filter_zraka: [0, 0.066, 0, 1.12], akumulator: [0, 0, 0, 1.27] }, medved: { turbo: [0, -0.03, -0.06], akumulator: [-0.1, 0.324, 0.03] },
     merjasec: { filter_zraka: [-0.1, 0, 0.06, 1.11], turbo: [0, 0.1, 0], akumulator: [0.16, 0, 0, 1.05] },
     miska: { filter_zraka: [0.05, 0, 0.06], cip: [-0.05, -0.1, 0], turbo: [0.05, 0, -0.1], akumulator: [-0.05, 0.104, 0.1] },
     modras: { filter_zraka: [0, 0, 0.06, 1.6], cip: [0, 0, -0.03, 1.39], turbo: [0, 0, -0.03, 1.6] }, mrmot: { turbo: [0, 0, 0, 1.25], akumulator: [0, 0.109, -0.06] },
@@ -138,22 +138,20 @@
       case 5: cone(x, z, ORA, 1); duct(z, AL); break;
       case 6: cone(x, z, RED, 1); duct(z, AL); break;
       case 7: { const [d1, d2] = m.twin || [-0.06, 0.08], zm = m.twin ? z + (d1 + d2) / 2 : z + 0.01; cone(x, z + d1, RED, 0.8); cone(x, z + d2, RED, 0.8); box(K, x + 0.14, y + 0.055, zm, 0.05, 0.09, 0.26, AL); duct(zm, AL); break; }   // (both into one plenum)
-      case 8: cone(x, z, BLU, 1); K.box(x - 0.03, y, z + 0.11, 0.24, 0.2, 0.01, 0, AL, AL, false, IN); duct(z, AL); break;
       case 9: case 10: cone(n === 10 ? x + 0.3 : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 && to ? x + 0.44 : 0); break;
       case 11: box(K, x, y, zb(0.2), 0.26, 0.12, 0.2, AL); if (to) pipe(zb(0.2), 0.12, 0.2, 0.035, AL); else cyl(K, [x + 0.13, y + 0.06, zb(0.2)], [x + 0.3, y + 0.08, z * 0.4], 0.035, AL); break;
       case 12: box(K, x, y, zb(0.24), 0.32, 0.15, 0.24, BLK); if (to) pipe(zb(0.24), 0.15, 0.24, 0.04, BLK); else cyl(K, [x + 0.16, y + 0.08, zb(0.24)], [x + 0.32, y + 0.08, z * 0.4], 0.04, BLK); break;
       case 13: cone(x, z, RED, 1); duct(z, CF, 0.04); break;
-      case 14: case 15: case 16: { const zc = zb(0.22); box(K, x, y, zc, 0.3 + (n - 14) * 0.02, 0.14, 0.22, CF, [0.13, 0.13, 0.14]); if (to) pipe(zc, 0.14, 0.22, 0.04, CF); else cyl(K, [x + 0.15, y + 0.07, zc], [x + 0.32, y + 0.08, z * 0.4], 0.04, CF);
-        if (n >= 15) K.box(x + 0.08, y + 0.14, zc, 0.1, 0.04, 0.12, 0, CF, BLK, false, IN);   // (its scoop)
-        if (n === 16) box(K, x - 0.05, y + 0.14, zc, 0.08, 0.008, 0.18, RED); break; }
+      case 14: case 15: { const zc = zb(0.22); box(K, x, y, zc, 0.3 + (n - 14) * 0.02, 0.14, 0.22, CF, [0.13, 0.13, 0.14]); if (to) pipe(zc, 0.14, 0.22, 0.04, CF); else cyl(K, [x + 0.15, y + 0.07, zc], [x + 0.32, y + 0.08, z * 0.4], 0.04, CF);
+        if (n === 15) K.box(x + 0.08, y + 0.14, zc, 0.1, 0.04, 0.12, 0, CF, BLK, false, IN);   // (its scoop)
+        break; }
     }
   }
   // ================================================================ cip: the engine's control box on the bulkhead
   function cip(K, n, m) {
     if (n === 1 || n === 3 || n === 16) return cip3(K, n, m);
-    const { x, y, z } = m, big = n >= 5, col = n <= 4 ? BLK : n <= 12 ? AL : n === 13 ? RED : n === 16 ? GOLD : DK;
-    box(K, x, y, z, big ? 0.16 : 0.08, big ? 0.04 : 0.03, big ? 0.12 : 0.06, col, n === 16 ? GOLD : null);
-    if (n === 3) box(K, x, y, z + 0.06, 0.08, 0.03, 0.06, BLK);   // (a piggyback box against it)
+    const { x, y, z } = m, big = n >= 5, col = n <= 4 ? BLK : n <= 12 ? AL : n === 13 ? RED : DK;
+    box(K, x, y, z, big ? 0.16 : 0.08, big ? 0.04 : 0.03, big ? 0.12 : 0.06, col);
     if (n === 2 || n === 4) box(K, x - 0.02, y + 0.03, z, 0.012, 0.006, 0.012, n === 2 ? BLU : RED);   // (its light, its knob)
     if (n >= 10 && n <= 12) box(K, x, y + 0.04, z, 0.05, 0.006, 0.03, n === 11 ? GRN : BLU);
     cyl(K, [x + (big ? 0.08 : 0.04), y + 0.015, z], [x + 0.2, y + 0.04, z - 0.1], 0.01, BLK, { n: 4 });   // (its lead to the engine)
@@ -170,7 +168,7 @@
     cyl(K, [x, y + 0.08 * s, z - 0.06], m.to || [x - 0.15, y + 0.22, z - 0.2], 0.03, n >= 9 ? BLU : AL, { n: 6 });   // (to the intercooler; to: the pipe's end)
     if (n === 8 || n === 10 || n === 15) { const I = m.ic || [x + 0.06, y - 0.05, z]; box(K, I[0], I[1], I[2], 0.04, 0.16, 0.42, AL); }   // (a bigger intercooler in front of it; ic: its own place)
   }
-  // ================================================================ akumulator: the battery, smaller and lighter
+  // ================================================================ akumulator: the battery: the dearer, the bigger its case (lighter all the same: lithium, carbon)
   function akumulator(K, n, m) {
     if (n === 4 || n === 9 || n === 16) return aku3(K, n, m);
     const { y } = m, k = 1 - (n - 1) * 0.035, col = [BLK, DK, DK, RED, BLU, YEL, YEL, ORA, RED, WHT, BLK, GRN, RED, WHT, CF, GOLD][n - 1];
@@ -181,45 +179,60 @@
   }
   // ================================================================ at the wheels: the springs, the dampers, the anti-roll bars, the tyres' smoke
   const wheels = (K, fn) => { for (const A of K.arches) for (const sd of [-1, 1]) fn(A.x, sd, A === K.arches[0]); };
+  // (all four or six wheels of an element <= 300 triangles: `few` at six)
+  // vzmeti: 1-4 a sport spring of three thin coils on the strut; 5-11 a progressive one: four coils, each fatter than the one above it, in a seat;
+  // 12-16 a coilover: a fat main spring, its helper in another colour, the alloy collar between them on a thick threaded body
+  const level = (n, a, b) => n < a ? 0 : n < b ? 1 : 2;
   function vzmeti(K, n, m) {
-    const low = DELI.effect('vzmeti', n).lower || 0, k = 3, col = [AL, RED, AL, AL, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, GOLD][n - 1], ti = m.in || 0.13, top = (m.top || 0.66) - low;
-    wheels(K, (x, sd, front) => { const z = sd * (K.hw - ti), y0 = m.seat == null ? K.rw + 0.04 : [].concat(m.seat)[front ? 0 : [].concat(m.seat).length - 1], h = (top - y0) / (k * 2 - 1);   // (seat: the coils' foot on a low arm)
-      for (let i = 0; i < k; i++) cyl(K, [x, y0 + i * 2 * h, z], [x, y0 + (i * 2 + 1) * h, z], 0.06, col, { capA: null, capB: null });   // (its coils: bands with gaps)
-      cyl(K, [x, y0 - 0.01, z], [x, top, z], 0.036, DK, { n: 4, capA: null, capB: null }); });   // (the strut inside)
+    const low = DELI.effect('vzmeti', n).lower || 0, q = level(n, 5, 12), col = [AL, RED, AL, RED, YEL, YEL, RED, PUR, BLU, BLU, BLU, GRN, RED, ORA, YEL, ORA][n - 1], ti = m.in || 0.13, top = (m.top || 0.66) - low, few = K.arches.length > 2;
+    wheels(K, (x, sd, front) => { const y0 = m.seat == null ? K.rw + 0.04 : [].concat(m.seat)[front ? 0 : [].concat(m.seat).length - 1], H = top - y0;   // (seat: the coils' foot on a low arm)
+      const at = (r) => sd * (K.hw - ti - (r - 0.06)), band = (t0, t1, r, c, N, cap = DK) => cyl(K, [x, y0 + t0 * H, at(r)], [x, y0 + t1 * H, at(r)], r, c, { n: N, capA: cap, capB: null });   // (a coil: a band closed below, on the strut; its outer side stays at the wheel, the rest grows inboard)
+      if (q === 0) { for (const t of [0, 0.38, 0.76]) band(t, t + 0.2, 0.05, col, few ? 4 : 6); }
+      else if (q === 1) for (let i = 0; i < (few ? 3 : 4); i++) band((few ? [0, 0.26, 0.6] : [0, 0.2, 0.44, 0.74])[i], (few ? [0.18, 0.48, 0.9] : [0.14, 0.36, 0.62, 0.95])[i], [0.076, 0.071, 0.066, 0.06][i], col, few ? 4 : 5);
+      else { for (const t of few ? [0, 0.34] : [0, 0.23, 0.46]) band(t, t + (few ? 0.24 : 0.16), 0.092, col, few ? 4 : 5); band(0.77, 0.95, 0.07, BLU, 4, null);
+        cyl(K, [x, y0 + 0.69 * H, at(0.092)], [x, y0 + 0.77 * H, at(0.092)], 0.084, AL, { n: 4, capA: null }); }   // (the collar the spring sits against)
+      const r = [0.03, 0.036, 0.048][q], z = at([0.05, 0.066, 0.092][q]); cyl(K, [x, y0 - 0.01, z], [x, top, z], r, q > 1 ? GOLD : DK, { n: few ? 3 : 4, capA: null, capB: null }); });   // (the strut inside)
   }
+  // amortizerji: 1-9 a sport damper; 10-15 a thicker one, a gas reservoir against it, a plate on top; 16 the biggest: a hose to a tall reservoir of its own, an adjuster
   function amortizerji(K, n, m) {
-    const col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, RED][n - 1], ti = (m.in || 0.13) + 0.005, top = m.top || 0.66;
-    wheels(K, (x, sd) => { const z = sd * (K.hw - ti), y0 = K.rw + 0.02;
-      cyl(K, [x, y0, z], [x, y0 + (top - y0) * 0.6, z], 0.032, col, { capA: null });
-      cyl(K, [x, y0 + (top - y0) * 0.6, z], [x, top + 0.02, z], 0.012, CHR, { n: 4, capA: null, capB: null });
-      if (n >= 6) box(K, x, top - 0.02, z, 0.06, 0.03, 0.06, n >= 13 ? GOLD : AL);   // (its top mount, adjustable)
-      if (n === 10 || n >= 15) cyl(K, [x + 0.038, y0 + 0.08, z - sd * 0.038], [x + 0.038, y0 + 0.2, z - sd * 0.038], 0.022, col, { n: 5, capA: null, capB: AL }); });   // (a reservoir, against the body)
+    const q = level(n, 10, 16), col = [DK, YEL, YEL, RED, RED, BLU, BLU, GOLD, RED, BLU, ORA, GRN, GOLD, YEL, BLU, GOLD][n - 1], ti = (m.in || 0.13) + 0.005, top = m.top || 0.66, r = [0.033, 0.043, 0.054][q], few = K.arches.length > 2, N = few ? 5 : 6;
+    wheels(K, (x, sd) => { const z = sd * (K.hw - ti - (r - 0.033)), y0 = K.rw + 0.02, y1 = y0 + (top - y0) * [0.58, 0.62, 0.66][q], g = [0, 0.03, 0.038][q], d = (r + g) * (few ? 0.6 : Math.SQRT1_2);
+      cyl(K, [x, y0, z], [x, y1, z], r, col, { n: N, capA: null });
+      cyl(K, [x, y1, z], [x, top + 0.02, z], [0.012, 0.016, 0.022][q], CHR, { n: few ? 3 : 4, capA: null, capB: null });
+      if (!q) return;
+      box(K, x, top - [0, 0.02, 0.03][q], z, [0, 0.085, 0.12][q], [0, 0.03, 0.045][q], [0, 0.085, 0.12][q], q > 1 ? AL : DK);   // (its top mount)
+      cyl(K, [x + d, Math.min(y0 + 0.06, y1 - 0.03), z - sd * d], [x + d, y0 + [0, 0.2, 0.27][q], z - sd * d], g, q > 1 ? RED : AL, { n: 5, capA: null });   // (its reservoir, against the body)
+      if (q > 1 && !few) { cyl(K, [x, y0 + 0.02, z], [x, y0 + 0.05, z], r + 0.014, BLK, { n: 5, capA: null }); K.bar([x + d, y0 + 0.265, z - sd * d], [x, y1 + 0.03, z], 0.01, BLK, Object.assign({ n: 3 }, IN)); } });   // (the adjuster's ring; the hose)
   }
+  // stabilizatorji: 1-4 a thin bar at the rear (2: at the front); 5-15 thicker ones on both axles; 16 the thickest: blade arms, wide alloy clamps, an adjuster in the middle
   function stabilizatorji(K, n, m) {
-    const col = [BLK, BLK, RED, RED, BLU, BLU, YEL, YEL, RED, RED, BLU, BLU, GOLD, GOLD, AL, ORA][n - 1], r = 0.011 + Math.min(n, 12) * 0.0008, ti = (m.in || 0.13) + 0.06;
-    const F = m.floor != null ? [].concat(m.floor) : [K.rw - 0.06];   // (the floor under it: the bar 3.5 cm above, in two clamps)
-    const axle = (A, front) => { const fl = F[front ? 0 : F.length - 1], y = fl + 0.035, x = A.x + (front ? -0.12 : 0.12); K.bar([x, y, -(K.hw - ti)], [x, y, K.hw - ti], r, col, Object.assign({ n: K.hi ? 6 : 5 }, IN));
-      for (const sd of [-1, 1]) { K.bar([x, y, sd * (K.hw - ti)], [A.x, y + 0.08, sd * (K.hw - ti)], r * 0.8, col, Object.assign({ n: 4 }, IN));   // (its arms forward to the wheel)
-        box(K, x, fl - 0.006, sd * (K.hw - ti) * 0.55, 0.05, y - fl + r + 0.012, 0.035, DK); } };   // (a clamp on the floor)
+    const q = level(n, 5, 16), col = [BLK, BLK, RED, RED, BLU, BLU, YEL, YEL, BLU, RED, BLU, BLU, GOLD, GOLD, AL, ORA][n - 1], r = [0.013, 0.021, 0.031][q], ti = (m.in || 0.13) + 0.06, N = K.hi ? 6 : 5;
+    const F = m.floor != null ? [].concat(m.floor) : [K.rw - 0.06];   // (the floor under it: the bar above it, in two clamps)
+    const mid = (x, y) => { if (q > 1) cyl(K, [x, y, -0.05], [x, y, 0.05], r + 0.022, GOLD, { n: 6 }); };   // (the adjuster in the middle)
+    const axle = (A, front) => { const fl = F[front ? 0 : F.length - 1], y = fl + r + 0.015, x = A.x + (front ? -0.12 : 0.12), zz = K.hw - ti; K.bar([x, y, -zz], [x, y, zz], r, col, Object.assign({ n: N }, IN)); mid(x, y);
+      for (const sd of [-1, 1]) { const e = [A.x, y + 0.08, sd * zz]; if (q > 1) K.bar([x, y, sd * zz], e, 0.034, AL, Object.assign({ n: 4, r2: 0.02 }, IN)); else K.bar([x, y, sd * zz], e, r * 0.8, col, Object.assign({ n: 4 }, IN));   // (its arms forward to the wheel)
+        if (q) cyl(K, e, [e[0], e[1] + 0.07 * q, e[2]], 0.009 + 0.003 * q, CHR, { n: 4, capA: null });   // (the drop links)
+        box(K, x, fl - 0.006, sd * zz * 0.55, 0.045 + 0.018 * q, y - fl + r + 0.012, 0.03 + 0.016 * q, q > 1 ? AL : DK); } };   // (a clamp on the floor)
     // at: [[x, y, half] front, [x, y, half] rear]: a frame without a floor or arms (a kart's): each bar across between the frame's tubes at x, its
     // middle y high, half long a side, a clamp at each end (a fourth number: the clamps' foot, standing on a floor; none: at the axles over the floor, as ever)
-    const tube = (a) => { const [x, y, h, ft] = a; K.bar([x, y, -h], [x, y, h], r, col, Object.assign({ n: K.hi ? 6 : 5 }, IN));
-      for (const sd of [-1, 1]) { const y0 = ft != null ? ft : y - r - 0.005; box(K, x, y0, sd * (h - 0.016), 0.03, y + r + 0.005 - y0, 0.03, DK); } };
+    const tube = (a) => { const [x, y, h, ft] = a; K.bar([x, y, -h], [x, y, h], r, col, Object.assign({ n: N }, IN)); mid(x, y);
+      for (const sd of [-1, 1]) { const y0 = ft != null ? ft : y - r - 0.005, w = 0.026 + 0.008 * q; box(K, x, y0, sd * (h - 0.016), w, y + r + 0.005 - y0, w, q > 1 ? AL : DK); } };
     if (m.at) { if (n !== 2) tube(m.at[1]); if (n === 2 || n >= 5) tube(m.at[0]); return; }
     if (n !== 2) axle(K.arches[1], false);
     if (n === 2 || n >= 5) axle(K.arches[0], true);
   }
+  // dim_gum: the tyre's inner wall: a thin ring in the smoke's colour, a wide one, the whole wall in every colour
   function dim_gum(K, n, m) {
-    const S = DIM[n] || DIM[1];
+    const S = DIM[n] || DIM[1], [k0, k1] = S.c.length > 2 ? [0.58, 0.93] : (S.a || 0) > 1.3 ? [0.7, 0.9] : [0.79, 0.87];
     for (const sd of [-1, 1]) { const A = K.arches[1], z = sd * (K.hw - (m.w ? m.w / 2 : K.wheels && K.wheels.w ? K.wheels.w / 2 : 0.09) - 0.012), c = S.c[sd < 0 || S.c.length < 2 ? 0 : 1];
-      K.at(A.x, K.rw, z, () => { for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2, r0 = K.rw * 0.72, r1 = K.rw * 0.9, P = (a, rr) => [A.x + Math.cos(a) * rr / K.sx, K.rw + Math.sin(a) * rr, z];
-        const f = [P(a0, r0), P(a1, r0), P(a1, r1), P(a0, r1)]; K.face(sd < 0 ? f : f.slice().reverse(), S.c.length > 2 ? S.c[i % S.c.length] : c); } }, IN); }   // (the tyre's inner wall: its band in the smoke's colour)
+      K.at(A.x, K.rw, z, () => { for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2, r0 = K.rw * k0, r1 = K.rw * k1, P = (a, rr) => [A.x + Math.cos(a) * rr / K.sx, K.rw + Math.sin(a) * rr, z];
+        const f = [P(a0, r0), P(a1, r0), P(a1, r1), P(a0, r1)]; K.face(sd < 0 ? f : f.slice().reverse(), S.c.length > 2 ? S.c[i % S.c.length] : c); } }, IN); }
   }
   // ---- the effect the car shows: the tyre smoke's colour ----
   // DELI.dim(n): the drift's tyre smoke: { c: colours, at(k, t) -> [r, g, b, alpha x, life x] } (k the wheel: 2 rear left, 3 rear right)
   const DIM = { 1: { c: [[0.9, 0.9, 0.92]], a: 1, l: 1 }, 2: { c: [[0.94, 0.94, 0.95]], a: 1.35, l: 1 }, 3: { c: [[0.9, 0.9, 0.92]], a: 1, l: 1.5 }, 4: { c: [[0.94, 0.94, 0.95]], a: 1.35, l: 1.5 },
-    5: { c: [[0.35, 0.6, 1]] }, 6: { c: [[1, 0.28, 0.2]] }, 7: { c: [[1, 0.88, 0.25]] }, 8: { c: [[0.7, 0.4, 1]] }, 9: { c: [[0.35, 0.6, 1]], a: 1.35 }, 10: { c: [[0.4, 1, 0.35]] },
-    11: { c: [[1, 0.6, 0.25]] }, 12: { c: [[1, 0.55, 0.8]] }, 13: { c: [[0.35, 0.6, 1], [1, 0.28, 0.2]] }, 14: { c: [[1, 0.3, 0.3], [1, 0.85, 0.3], [0.4, 1, 0.4], [0.35, 0.6, 1], [0.75, 0.4, 1]], rb: true },
+    5: { c: [[0.35, 0.6, 1]] }, 6: { c: [[1, 0.28, 0.2]], a: 1.4, l: 1.4 }, 7: { c: [[1, 0.88, 0.25]] }, 8: { c: [[0.7, 0.4, 1]] }, 9: { c: [[0.35, 0.6, 1]], a: 1.35 }, 10: { c: [[0.4, 1, 0.35]] },
+    11: { c: [[1, 0.6, 0.25]] }, 12: { c: [[1, 0.55, 0.8]] }, 13: { c: [[0.35, 0.6, 1], [1, 0.28, 0.2]] }, 14: { c: [[1, 0.3, 0.3], [1, 0.85, 0.3], [0.4, 1, 0.4], [0.35, 0.6, 1], [0.75, 0.4, 1]], a: 1.6, l: 1.7, rb: true },
     15: { c: [[0.94, 0.94, 0.95]], a: 1.6, l: 1.3 }, 16: { c: [[0.94, 0.94, 0.95]], a: 1.6, l: 1.7 } };
   DELI.dim = (n) => { const S = DIM[n] || DIM[1], a = S.a || 1.15, l = S.l || 1.15;
     return { c: S.c, at: (k, t) => { const c = S.rb ? S.c[Math.floor((t || 0) * 2.5) % S.c.length] : S.c[S.c.length > 1 && k % 2 ? 1 : 0]; return [c[0], c[1], c[2], a, l]; } }; };

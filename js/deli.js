@@ -386,7 +386,12 @@ var DELI = (function () {
   const add = (id, b) => { if (EL[id] && typeof b === 'function' && id !== 'platisca') BUILD[id] = b; };   // (js/deli/<group>.js: an element's options)
   const seg = (K, k) => K.hi ? k : Math.max(6, Math.round(k * 0.6));   // (a round shape's segments: fewer on Normalni)
   const has = (id) => !!BUILD[id] || id === 'platisca';
-  function build(K, id, n, m, M) { const b = BUILD[id]; if (!b || !m) return false; b(K, n, m, M); return true; }
+  const DRAWN = new WeakMap();   // (a body that asks for one element twice, its stock part and later that part's details, SOKOL's battery: the option drawn once)
+  function build(K, id, n, m, M) {
+    const b = BUILD[id]; if (!b || !m) return false;
+    if (K.deli) { const D = DRAWN.get(K) || new Set(); if (D.has(id)) return true; DRAWN.set(K, D.add(id)); }
+    b(K, n, m, M); return true;
+  }
   // a car's fitted parts as a vehicle can show them: an object of the elements DELI knows, options 1..16 (M: only those it has a mount for)
   function clean(deli, M) {
     const out = {}; if (!deli || typeof deli !== 'object') return out;
