@@ -4460,7 +4460,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4814,23 +4814,24 @@ const World = (function () {
       for (let k = 0; k < pa.length; k += 3) { rh = Math.max(rh, Math.hypot(pa[k], pa[k + 2])); by0 = Math.min(by0, pa[k + 1]); by1 = Math.max(by1, pa[k + 1]); }
       const ext = [rh + 0.16 * Math.max(by0 * by0, by1 * by1), by0, by1];
       const force = !!loAll && LOD.tier > 0;   // (made under World's own numbers above NIZKA: a seeded race draws the names it drew without them)
-      const lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
-      const own = !!(lo && (lo.userData.own || force));   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
+      const V = World.vrste ? World.vrste.za(this) : null, B = V ? V.geo : this.base;   // (js/world-vrste.js: the plant's true species, a picture far off and its shape near the camera; the shadow stays the builder's shape)
+      let lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
+      let own = !!(lo && (lo.userData.own || force)); if (V && cast && !lo) { lo = this.base; own = true; }   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
       if (this.gone) for (const k of this.gone) if (!this.map.has(k)) for (let u = 0; u < (lo && !own ? 4 : 2); u++) THREE.MathUtils.generateUUID();   // (a chunk thinned to nothing: its geometry's and mesh's names, NIZKA's shadow copy's)
       for (const L of this.map.values()) {
         const cnt = L.length / 9; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9, smax = 0;
         for (let k = 0; k < L.length; k += 9) { cx += L[k]; cz += L[k + 2]; y0 = Math.min(y0, L[k + 1]); y1 = Math.max(y1, L[k + 1]); smax = Math.max(smax, L[k + 4], L[k + 5]); }
         cx /= cnt; cz /= cnt;
-        const g = new THREE.BufferGeometry(); for (const a in this.base.attributes) g.setAttribute(a, this.base.attributes[a]); if (this.base.index) g.setIndex(this.base.index);
+        const g = new THREE.BufferGeometry(); for (const a in B.attributes) g.setAttribute(a, B.attributes[a]); if (B.index) g.setIndex(B.index);
         let r = 0; for (let k = 0; k < L.length; k += 9) r = Math.max(r, Math.hypot(L[k] - cx, L[k + 2] - cz));
         const ym = (y0 + y1) / 2; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, ym + bs.center.y * smax, 0), Math.hypot(r + bs.radius * smax, (y1 - y0) / 2 + bs.radius * smax));
-        const im = new THREE.InstancedMesh(g, this.mat, cnt); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = !!cast; im.receiveShadow = true;   // (r128 turns culling off for instanced meshes)
+        const im = new THREE.InstancedMesh(g, V ? V.mat : this.mat, cnt); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = !!cast; im.receiveShadow = true;   // (r128 turns culling off for instanced meshes)
         for (let k = 0, t = 0; k < L.length; k += 9, t++) {
           e.set(0, L[k + 3], 0); q.setFromEuler(e); v.set(L[k] - cx, L[k + 1], L[k + 2] - cz); s.set(L[k + 4], L[k + 5], L[k + 4]); m4.compose(v, q, s); im.setMatrixAt(t, m4);
           c.setRGB(L[k + 6], L[k + 7], L[k + 8]); im.setColorAt(t, c);
         }
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
-        group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt;   // vegetation/rocks: distance-cullable on the lower tiers
+        group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
           const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere;
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;

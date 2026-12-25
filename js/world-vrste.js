@@ -1,0 +1,137 @@
+/* WORLD — Vrste rastja: prave vrste dreves in grmov (js/world-vrste-liki.js) na mestih, ki jih je izbral graditelj proge.
+     blizu kamere   prava oblika: deblo, veje, listne ploskve (ena instancirana mreža na vrsto, vsako sličico najbližja vidna drevesa),
+     dlje           slika iste oblike: ena ploskev na drevo, obrnjena h kameri (štirje pogledi po višini kamere, dve strani, zrcaljeno),
+     vmes           osem metrov prehoda z vzorcem pik, da oblika ne preskoči.
+   Razpored, velikosti, barve, sence in trki ostanejo graditeljevi: oblika se zamenja šele v IChunks.addTo (js/world.js). Samo žive proge
+   (World.rastje.prava); ?vrste=0 v naslovu jih izklopi. Katera oblika je katera vrsta: js/data/vrste.js. */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.vrsteLiki || typeof THREE === 'undefined') return;
+  const API = World.api, LK = World.vrsteLiki, ownRnd = API.ownRnd, D = typeof VRSTE_DATA === 'undefined' ? { skupno: {}, proge: {} } : VRSTE_DATA;
+  const IZKLOP = typeof location !== 'undefined' && /[?&]vrste=0\b/.test(location.search);
+  const DOMET = [55, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
+  const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
+  const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
+  let S = null; API.sync.push(() => { S = null; });
+
+  /* ---------------- 1. snovi ---------------- */
+  // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
+  const GLAVA = '#include <common>\nuniform vec4 uBliz;\nuniform vec4 uMere;\nuniform float uVrW;\nvarying float vVr;';
+  const VRF = 'vec3 vrF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz;\nvVr = clamp( ( distance( vrF, uBliz.xyz ) - uBliz.w ) / 8.0 + 1.0, 0.0, 1.0 );';
+  const SENCA = '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHTS > 0\nworldPosition.xyz += inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix ) * uMere.w * length( instanceMatrix[ 0 ].xyz );\n#endif\n#include <shadowmap_vertex>';
+  const PIKE = 'vec2 vrQ = mod( floor( gl_FragCoord.xy ), 4.0 ), vrA = mod( vrQ, 2.0 ), vrB = floor( vrQ * 0.5 );\nfloat vrT = ( 4.0 * ( 2.0 * mod( vrA.x + vrA.y, 2.0 ) + vrA.y ) + 2.0 * mod( vrB.x + vrB.y, 2.0 ) + vrB.y + 0.5 ) / 16.0;\n';
+  function pike(sh, pogoj) {   // (list je z obeh strani osvetljen enako: normala kaže iz krošnje, ne iz ploskve)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vVr;').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n' + PIKE + 'if ( ' + pogoj + ' ) discard;')
+      .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+  }
+  function blizu(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <begin_vertex>', ['#include <begin_vertex>', VRF,
+      'float vrS = position.y * position.y / uMere.y * 0.011, vrP = vrF.x * 0.31 + vrF.z * 0.23, vrO = position.y / uMere.y * 2.5;',
+      'transformed.x += vrS * sin( uVrW * 1.7 + vrP + vrO ); transformed.z += vrS * 0.7 * sin( uVrW * 1.31 + vrP * 1.3 );'].join('\n')).replace('#include <shadowmap_vertex>', SENCA);
+    pike(sh, 'vrT < vVr');
+  }
+  function dalec(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <uv_vertex>', [VRF, 'vec3 vrC = cameraPosition - vrF;',
+      'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz ), vrD = max( length( vrC.xz ), 0.01 ); vec2 vrH = vrC.xz / vrD;',
+      'float vrE = clamp( atan( vrC.y - 0.5 * uMere.y * vrY, vrD ), 0.0, 1.35 );',
+      'float vrK = vrE < 0.195 ? 0.0 : vrE < 0.51 ? 1.0 : vrE < 0.915 ? 2.0 : 3.0, vrL = vrE < 0.195 ? 0.05 : vrE < 0.51 ? 0.34 : vrE < 0.915 ? 0.68 : 1.15;',
+      'vec3 vrR = vec3( vrH.y, 0.0, - vrH.x ), vrU = vec3( - vrH.x * sin( vrE ), cos( vrE ), - vrH.y * sin( vrE ) );',
+      'float vrV = mix( - uMere.x * sin( vrL ), uMere.y * cos( vrL ) + uMere.x * sin( vrL ), uv.y ) * clamp( cos( vrE ) / cos( vrL ), 0.7, 1.4 ) * vrY;',
+      'vec3 vrP = vrR * ( uv.x * 2.0 - 1.0 ) * uMere.x / uMere.z * vrX + vrU * vrV; if ( vVr <= 0.0 ) vrP = vec3( 0.0 );',
+      'vUv = vec2( vrK + ( instanceMatrix[ 0 ].z > 0.0 ? 1.0 - uv.x : uv.x ), ( instanceMatrix[ 0 ].x > 0.0 ? 0.0 : 1.0 ) + uv.y ) * vec2( 0.25, 0.5 );'].join('\n'))
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = ( viewMatrix * vec4( normalize( vrR * ( uv.x - 0.5 ) * 1.5 + vec3( vrH.x, 0.0, vrH.y ) * 0.55 + vec3( 0.0, 0.2 + 0.4 * uv.y, 0.0 ) ), 0.0 ) ).xyz;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = vec3( dot( vrP, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrP.y / vrY, dot( vrP, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 vrZ = projectionMatrix * vec4( mvPosition.xy, min( mvPosition.z + 0.7 * uMere.x / uMere.z * vrX, - 1.0 ), 1.0 ); gl_Position.z = vrZ.z / vrZ.w * gl_Position.w;')
+      .replace('#include <shadowmap_vertex>', SENCA);
+    pike(sh, 'vrT >= vVr');
+  }
+  function snov(ic, V, hook, ime, map, k, side) {   // (dodatek stare snovi ostane, npr. izrez krošenj pred avtom: ouCutMat)
+    const st = S, stara = ic.mat, prev = stara.onBeforeCompile, kljuc = stara.customProgramCacheKey ? stara.customProgramCacheKey() : '', m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side });
+    m.color.copy(stara.color).multiplyScalar(k); m.name = ime;
+    m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uVrW = st.wind; hook(sh); if (prev) prev.call(stara, sh, r); };
+    m.customProgramCacheKey = () => ime + '|' + kljuc; return m;
+  }
+  const prazna = () => new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
+  function nastavi(t, at) { t.image = { data: at.mip[0].data, width: at.N, height: at.N }; t.mipmaps = at.mip; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
+  function geo(p, n, c, u, i) {
+    const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(a, k); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('color', A(c, 3)); g.setAttribute('uv', A(u, 2)); g.setIndex(A(i, 1)); return g;
+  }
+
+  /* ---------------- 2. katera vrsta je to ---------------- */
+  function samodejno(h, a, foot, H, vrh, spodaj, delez) {   // drevo, ki ga v tabeli še ni (progo prav zdaj prenavlja druga seja): po obrisu
+    if (h < 2.6 || delez < 0.3) return null; if (foot > 0.7 * H) return 'palma'; if (a < 0.1) return 'cipresa';
+    if (vrh < 0.45 * spodaj) return 'smreka'; return foot > 0.5 * H && a > 0.33 ? 'pinija' : 'listavec';
+  }
+  const sredina = (q) => q.sort((x, y) => x - y)[q.length >> 1];
+  function mere(ic) {   // višina, doseg in začetek krošnje stare oblike, barva lista in lubja (zeleno = list), srednja velikost primerkov
+    const P = ic.base.attributes.position, C = ic.base.attributes.color, sx = [], sy = [], l = [0, 0, 0], d = [0, 0, 0]; if (!P || !C) return null;
+    for (const L of ic.map.values()) for (let i = 0; i < L.length; i += 9) { sx.push(L[i + 4]); sy.push(L[i + 5]); } if (!sx.length) return null;
+    let H = 0, R = 0, nl = 0, nd = 0, foot = 1e9, vrh = 0, spodaj = 0;
+    for (let i = 0; i < P.count; i++) {
+      const y = P.getY(i), r = C.getX(i), g = C.getY(i), q = C.getZ(i); H = Math.max(H, y); R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i)));
+      if (g > r) { l[0] += r; l[1] += g; l[2] += q; nl++; foot = Math.min(foot, y); } else { d[0] += r; d[1] += g; d[2] += q; nd++; }
+    }
+    if (H <= 0) return null; if (!nl) foot = 0.2 * H; foot = Math.max(0, foot);
+    for (let i = 0; i < P.count; i++) if (C.getY(i) > C.getX(i)) { const t = (P.getY(i) - foot) / (H - foot || 1), r = Math.hypot(P.getX(i), P.getZ(i)); if (t < 0.34) spodaj = Math.max(spodaj, r); if (t > 0.66) vrh = Math.max(vrh, r); }
+    const my = sredina(sy); return { sig: 'f' + (ic.base.index ? ic.base.index.count : P.count) / 3 + 'v' + P.count, H, R, asp: sredina(sx) / my, h: H * my, foot, vrh, spodaj, delez: nl / P.count,
+      list: nl ? l.map(q => q / nl) : d.map(q => q / nd), lub: nl && nd ? d.map(q => q / nd) : [0.3, 0.24, 0.18] };
+  }
+  function vrsta(id, m) {
+    const p = D.proge[id] || {}, a = m.R * m.asp / m.H; let v = m.sig in p ? p[m.sig] : D.skupno[m.sig]; if (Array.isArray(v)) v = (v[0] === 'a' ? a : m.h) < v[1] ? v[2] : v[3];
+    if (v === undefined) v = samodejno(m.h, a, m.foot, m.H, m.vrh, m.spodaj, m.delez); return v && v in LK.VRSTE ? v : null;
+  }
+
+  /* ---------------- 3. zamenjava ob gradnji ---------------- */
+  // IChunks.addTo vpraša ob vsaki skupini rastlin: null = stara oblika, sicer { geo, mat } za ploskve daljave in dodaj(mreža kosa, cx, cz)
+  function za(ic) {
+    const T = API.T, def = T && T.def; if (IZKLOP || !def || !World.rastje || !World.rastje.prava(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
+    const m = mere(ic), v = m && vrsta(def.id, m); if (!v) return null;
+    if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
+    return ownRnd(() => {
+      const n = S.tier === 0 ? 128 : 256, l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
+      const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
+      V.near = geo(g.p, g.n, g.c, g.u, g.i); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
+      V.tex = prazna(); if (!TEX[n]) TEX[n] = nastavi(prazna(), LK.atlas(n));
+      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', TEX[n], LK.OJACENJE, THREE.DoubleSide);
+      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); V.kosi.push({ im, cx, cz, r }); };
+      S.ics.push(V); return V;
+    });
+  }
+  function* finish(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
+    const st = S; if (!st) return; const K = NAJVEC[st.tier], grp = ownRnd(() => new THREE.Group()); grp.name = 'vrste'; grp.matrixAutoUpdate = false;
+    for (const V of st.ics) {
+      if (!V.kosi.length) continue; const q = LK.slike(V.g, 128, 128); nastavi(V.tex, q); V.mere.value.x = q.R; V.mere.value.y = q.H;
+      const im = V.im = ownRnd(() => new THREE.InstancedMesh(V.near, V.matN, K)); im.name = 'vrsta-' + V.v; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; grp.add(im); yield;
+    }
+    o.root.add(grp); const prev = o.dyn.afterCam; o.dyn.afterCam = (cam, target) => { if (prev) prev(cam, target); posodobi(st, o, cam); };
+  }
+
+  /* ---------------- 4. vsako sličico: najbližja vidna drevesa v mreže za blizu, od spredaj nazaj ---------------- */
+  function posodobi(st, o, cam) {
+    const p = cam.position, R0 = DOMET[st.tier], K = NAJVEC[st.tier], RR = R0 * R0; let n = 0; st.wind.value = o.dyn.wind ? o.dyn.wind.value : 0;
+    cam.updateMatrixWorld(); VID.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR.setFromProjectionMatrix(VID); zac.fill(0);
+    for (let k = 0; k < st.ics.length; k++) {
+      const V = st.ics[k]; if (!V.im) continue;
+      for (let u = 0; u < V.kosi.length; u++) {
+        const q = V.kosi[u], ax = q.cx - p.x, az = q.cz - p.z, rr = q.r + R0; if (ax * ax + az * az > rr * rr) continue; const A = q.im.instanceMatrix.array, e = q.im.count * 16;
+        for (let j = 0; j < e; j += 16) {
+          const dx = A[j + 12] + ax, dy = A[j + 13] - p.y, dz = A[j + 14] + az, dd = dx * dx + dy * dy + dz * dz; if (dd >= RR || n >= VEC) continue;
+          const hh = V.H * A[j + 5], rx = V.R * SV(A[j] * A[j] + A[j + 2] * A[j + 2]); SF.center.set(dx + p.x, dy + p.y + hh * 0.5, dz + p.z); SF.radius = SV(hh * hh * 0.3 + rx * rx * 1.5); if (!FR.intersectsSphere(SF)) continue;
+          cd[n] = SV(dd); cv[n] = k; cq[n] = u; ci[n] = j; zac[(cd[n] / KOS | 0) + 1]++; n++;
+        }
+      }
+    }
+    let c = 0, Rk = R0; for (let b = 0; b * KOS < R0; b++) { if (c + zac[b + 1] > K) { Rk = Math.max(b * KOS, 10); break; } c += zac[b + 1]; }   // (pregosto: krajši domet, da ni skokov)
+    st.R = Math.abs(p.x - st.px) + Math.abs(p.z - st.pz) > 30 || Rk < st.R ? Rk : Math.min(Rk, st.R + 0.4); st.px = p.x; st.pz = p.z;
+    for (let b = 1; b < zac.length; b++) zac[b] += zac[b - 1]; for (let i = 0; i < n; i++) red[zac[cd[i] / KOS | 0]++] = i; for (const V of st.ics) V.n = 0;
+    for (let u = 0; u < n; u++) {
+      const i = red[u], V = st.ics[cv[i]]; if (cd[i] >= st.R || V.n >= K) continue; const q = V.kosi[cq[i]], A = q.im.instanceMatrix.array, B = V.im.instanceMatrix.array, a = q.im.instanceColor, j = ci[i], w = V.n * 16;
+      for (let e = 0; e < 16; e++) B[w + e] = A[j + e]; B[w + 12] += q.cx; B[w + 14] += q.cz; if (a) { const E = V.im.instanceColor.array, f = V.n * 3, t = j / 16 * 3; E[f] = a.array[t]; E[f + 1] = a.array[t + 1]; E[f + 2] = a.array[t + 2]; } V.n++;
+    }
+    for (const V of st.ics) if (V.im) { const m = V.im; m.count = V.n; m.visible = V.n > 0; if (V.n) { m.instanceMatrix.updateRange.count = V.n * 16; m.instanceMatrix.needsUpdate = true; m.instanceColor.updateRange.count = V.n * 3; m.instanceColor.needsUpdate = true; } }
+    st.bliz.value.set(p.x, p.y, p.z, st.R);
+  }
+
+  World.vrste = { za, finish, IZKLOP, DOMET, NAJVEC, stanje: () => S };
+})();
