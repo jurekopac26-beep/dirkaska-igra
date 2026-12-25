@@ -7,7 +7,8 @@
       3 to 60 waves across its side (a heavier share along the wind): its slopes in red and green, its height in blue, the slopes' square
       in alpha. Three layers of it, about 6, 17 and 53 m on a side, turned and drifting as fast as waves that long run; a fourth far
       larger one makes the wind's patches, so nothing repeats. What the smaller mip levels lose of the slopes far off is known from alpha
-      and widens the sun's path there: no flicker, no plain mirror.
+      and widens the sun's path there: no flicker, no plain mirror. The picture is read from one mip level, not
+      anisotropically: the finer reading was most of the water's whole cost and does not show.
    2. THE COLOUR: the water's own (BARVE by the track, or the builder's vertex colours by depth) lit by the scene, paler where the light
       shines through a crest; over it the sky by Fresnel (the zenith in the near slopes, the horizon in the far ones; the dark land with
       `land`), added up as light is (squares of the picture's values, which are not linear). The sun's path from the share of slopes that
@@ -45,7 +46,7 @@
     v = 1 / Math.sqrt(v / (2 * N * N));
     const b = (x) => Math.max(0, Math.min(255, Math.round(x * 255)));
     for (let q = 0; q < N * N; q++) { const x = sx[q] * v, z = sz[q] * v; D[q * 4] = b(0.5 + x / OBSEG); D[q * 4 + 1] = b(0.5 + z / OBSEG); D[q * 4 + 2] = b(0.5 + h[q] / 8); D[q * 4 + 3] = b((x * x + z * z) / (OBSEG * OBSEG / 2)); }
-    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return VALOVI = t;
   }
 
