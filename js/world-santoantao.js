@@ -85,11 +85,11 @@
   let saTx = null;
   function saGroundTex() {
     if (saTx) return saTx;
-    const tex = (S, f) => { const c = document.createElement('canvas'); c.width = c.height = S; f(c.getContext('2d'), S); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+    const tex = (S, f, Sy) => { const c = document.createElement('canvas'); c.width = S; c.height = Sy || S; f(c.getContext('2d'), S, Sy); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
     const noise = (S, n, sd) => { const r = rng(sd), g = new Float32Array(n * n); for (let k = 0; k < g.length; k++) g[k] = r();   // (a tileable value noise, n cells across S pixels)
       const o = new Float32Array(S * S); for (let y = 0; y < S; y++) { const fy = y * n / S, j = Math.floor(fy), v = sstep(0, 1, fy - j), a = j * n, b = ((j + 1) % n) * n;
         for (let x = 0; x < S; x++) { const fx = x * n / S, i = Math.floor(fx), u = sstep(0, 1, fx - i), i1 = (i + 1) % n; o[y * S + x] = lerp(lerp(g[a + i], g[a + i1], u), lerp(g[b + i], g[b + i1], u), v); } } return o; };
-    const rockT = tex(512, (x, S) => {   // 8 x 8 m
+    const nz = {}, rockT = tex(512, (x, S) => {   // 8 x 8 m
       const H = new Float32Array(S * S), Q = new Float32Array(S * S).fill(1), wob = noise(S, 24, 5204), wob2 = noise(S, 24, 5205);
       const blocks = (nx, ny, sd, amp, gap, tone) => { const r = rng(sd), cx = S / nx, cy = S / ny, px = [], py = [], h = [], q = [];
         for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { px.push((i + 0.12 + r() * 0.76) * cx); py.push((j + 0.12 + r() * 0.76) * cy); h.push(r()); q.push(1 - tone / 2 + r() * tone); }
@@ -104,7 +104,22 @@
         R[k] = clamp(Q[k] * (1 + clamp((H[dn] - H[up]) * 0.55 + (H[rt] - H[lf]) * 0.22, -0.5, 0.55)) * (0.86 + 0.28 * fine[k]), 0.1, 2); m += R[k]; }
       m /= R.length; const im = x.createImageData(S, S), d = im.data;
       for (let k = 0; k < R.length; k++) { d[k * 4] = clamp(R[k] / m * 127, 0, 255); d[k * 4 + 1] = 255 * clamp(low2[k] * 0.55 + mid[k] * 0.45, 0, 1); d[k * 4 + 2] = 255 * clamp(low[k] * 0.7 + low2[k] * 0.3, 0, 1); d[k * 4 + 3] = 255; }
+      for (const [a, q] of [['g', 1], ['b', 2]]) { const v = nz[a] = new Float32Array(S * S); for (let k = 0; k < v.length; k++) v[k] = d[k * 4 + q] / 255; }
       x.putImageData(im, 0, 0); });
+    const wallT = tex(512, (x, S, Sy) => {   // 8 x 4 m: rubble masonry of basalt, stones of 0.2-0.5 m in rough courses, the joints dark or with what is left of the mortar
+      const nx = 21, ny = 14, r = rng(5231), cx = S / nx, cy = Sy / ny, px = [], py = [], q = [], h = [], hue = [], F = noise(S, 128, 5232), M = noise(S, 26, 5233), W = noise(S, 60, 5234), n = S * Sy, H = new Float32Array(n), C = new Float32Array(n * 3);
+      for (let j = 0; j < ny; j++) { const o = r(); for (let i = 0; i < nx; i++) { px.push((i + o + (r() - 0.5) * 0.62) * cx); py.push((j + 0.5 + (r() - 0.5) * 0.5) * cy); q.push(0.62 + r() * 0.78); h.push(r()); const t = r(); hue.push(t < 0.07 ? [1.2, 0.95, 0.8] : t < 0.4 ? [1.04, 1, 0.93] : [0.98, 1, 1.02]); } }
+      for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k0 = y * S + xx, X = xx + (W[k0] - 0.5) * 9, Y = y + (W[((y + 97) % S) * S + xx] - 0.5) * 7, ci = Math.floor(X / cx), cj = Math.floor(Y / cy); let f1 = 9, f2 = 9, kk = 0;
+        for (let b = -1; b <= 1; b++) for (let a = -2; a <= 1; a++) { const ia = ci + a, jb = cj + b, k = ((jb + ny) % ny) * nx + (ia + nx * 2) % nx;
+          const dx = (X - px[k] - Math.floor(ia / nx) * S) / cx, dy = (Y - py[k] - Math.floor(jb / ny) * Sy) / cy, e = Math.max(Math.abs(dx) + Math.abs(dy) * 0.3, Math.abs(dy) + Math.abs(dx) * 0.3);
+          if (e < f1) { f2 = f1; f1 = e; kk = k; } else if (e < f2) f2 = e; }
+        const t = sstep(0.03, 0.2, f2 - f1), jn = lerp(0.36, 0.95, sstep(0.5, 0.66, M[k0])) * (0.8 + 0.4 * F[k0]), st = q[kk] * (0.82 + 0.36 * F[k0]);
+        H[k0] = t * (0.6 + 0.4 * h[kk]); for (let a = 0; a < 3; a++) C[k0 * 3 + a] = lerp(jn, st * hue[kk][a], t); }
+      const im = x.createImageData(S, Sy), d = im.data, m = [0, 0, 0];
+      for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k = y * S + xx, up = ((y + Sy - 1) % Sy) * S + xx, dn = ((y + 1) % Sy) * S + xx, lf = y * S + (xx + S - 1) % S, rt = y * S + (xx + 1) % S, l = 1 + clamp((H[dn] - H[up]) * 0.75 + (H[rt] - H[lf]) * 0.3, -0.5, 0.5);
+        for (let a = 0; a < 3; a++) { C[k * 3 + a] *= l; m[a] += C[k * 3 + a] / n; } }
+      for (let k = 0; k < n; k++) { for (let a = 0; a < 3; a++) d[k * 4 + a] = clamp(C[k * 3 + a] / m[a] * 127, 0, 255); d[k * 4 + 3] = 255; }
+      x.putImageData(im, 0, 0); }, 256);
     const turfT = tex(512, (x, S) => {   // 6 x 6 m
       const r = rng(5211), n1 = noise(S, 16, 5212), n2 = noise(S, 96, 5213), im = x.createImageData(S, S), d = im.data;
       for (let k = 0; k < S * S; k++) { const a = 0.72 + 0.34 * n1[k] + 0.5 * (n2[k] - 0.5); d[k * 4] = 138 * a; d[k * 4 + 1] = 116 * a; d[k * 4 + 2] = 84 * a; d[k * 4 + 3] = 255; }
@@ -128,7 +143,7 @@
           else if (C === cov && Math.hypot(a - R * 0.35, b - R * 0.35) < R * 1.02 && cov[q] < 0.05) tone[q] = Math.min(tone[q], 0.3); } } };   // (its shadow on the ground, down and to the right)
       put(cov, 330, 5, 19); put(cov2, 60, 14, 46);
       const im = x.createImageData(S, S), d = im.data; for (let k = 0; k < S * S; k++) { d[k * 4] = 255 * tone[k]; d[k * 4 + 1] = 255 * cov[k]; d[k * 4 + 2] = 255 * cov2[k]; d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
-    return (saTx = { rock: rockT, turf: turfT, clump: clumpT });
+    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, nz });
   }
   const SA_GLSL = `
 uniform sampler2D saRockT, saTurfT, saClumpT;
@@ -165,6 +180,40 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_GLSL)
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`); };
     m.customProgramCacheKey = () => key + 'saGround'; return m;
+  }
+  // the flows of saLook as a number at (x, z): its whole part changes where a painted flow ends (the picture's noise read as the shader reads it)
+  function saFlow(x, z) { const { g, b } = saGroundTex().nz, u = x / 61, v = -z / 61, k = Math.min(511, Math.floor((v - Math.floor(v)) * 512)) * 512 + Math.min(511, Math.floor((u - Math.floor(u)) * 512)); return (caGround(x, z) + (b[k] - 0.5) * 10 + (g[k] - 0.5) * 2.2) / 4.1; }
+  // the scenery's one material (out.matV) with a surface told by the uv (v = 64 * kind + 8 + metres of height, u: metres along): 0 plain (all that has
+  // no uv), 1 the ground's basalt by the place in the world (the vertex colour: a factor round 1), 2 rubble masonry, 3 the same under worn whitewash,
+  // 4 masonry by the place in the world (boxes)
+  const SA_ROCK = [0, 72], SA_WALL = [0, 264];
+  const SA_SCEN = `
+uniform sampler2D saRockT, saWallT;
+varying vec2 vSaU; varying vec3 vSaN;
+float saH1( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
+vec3 saRk( vec2 p, float y, vec3 n ) {
+  vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; float h = saH1( floor( ( y + ( nz.b - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2 - 0.9 ) / 4.1 ) + 3.0 );
+  float ax = smoothstep( 0.42, 0.58, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) ), up = step( 0.75, n.y ), o = h * 7.0;
+  vec2 u1 = mix( vec2( p.x, y ), p, up ), u2 = mix( vec2( p.y, y ), p.yx, up );
+  vec3 q = mix( texture2D( saRockT, u1 / 5.0 + vec2( o, 0.0 ) ).rgb, texture2D( saRockT, u2 / 5.0 + vec2( o, 0.0 ) ).rgb, ax );
+  vec3 c = mix( vec3( 0.36, 0.338, 0.31 ), vec3( 0.48, 0.44, 0.385 ), h ) * ( 0.8 + 0.4 * nz.b ) * q.r * 2.0;
+  return mix( c, vec3( 0.42, 0.4, 0.27 ) * ( 0.6 + 0.8 * q.r ), up * smoothstep( 0.52, 0.66, q.g ) * 0.75 );   // (lichen and dry grass on its top)
+}
+`;
+  function saScen(m) {
+    const tx = saGroundTex(), base = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saWallT = { value: tx.wall };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaU; varying vec3 vSaN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaU = uv; vSaN = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_SCEN).replace('#include <color_fragment>', `#include <color_fragment>
+  float saK = floor( vSaU.y / 64.0 );
+  if ( saK > 0.5 ) { vec3 saV = normalize( vSaN );
+    if ( saK < 1.5 ) diffuseColor.rgb *= saRk( vOuW.xz, vOuW.y, saV );
+    else { vec2 saQ = saK < 3.5 ? vec2( vSaU.x, vSaU.y - saK * 64.0 - 8.0 ) : abs( saV.y ) > 0.7 ? vOuW.xz : vec2( dot( vOuW.xz, normalize( vec2( -saV.z, saV.x ) ) ), vOuW.y );
+      vec3 saW = texture2D( saWallT, vec2( saQ.x / 8.0, saQ.y / 4.0 ) ).rgb * 2.0, saB = texture2D( saRockT, vOuW.xz / 3.1 + saQ.y / 5.0 ).rgb; float saL = texture2D( saRockT, vOuW.xz / 47.0 ).b;
+      if ( saK > 2.5 && saK < 3.5 ) { float ch = smoothstep( 0.56, 0.7, saB.g + ( saL - 0.5 ) * 0.5 );   // (the whitewash worn off in places, the stones showing through it)
+        diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch ); }
+      else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL ); } }`); };
+    m.customProgramCacheKey = () => 'ouCutsaScen'; return m;
   }
   function saGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by saCol)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
@@ -424,7 +473,7 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
     const padF = padBeside(sFin + 60, 12); P.pads.push(padF);
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (the trees between the camera and the car fade out)
-    const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
+    const matV = saScen(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (crowds, plots, signs) for the plants and the rocks, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
@@ -551,7 +600,7 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(110), scenN = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
+    const scen = new Chunks(110, true), scenN = new Chunks(110, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.84, 0.16, 0.14], [0.95, 0.95, 0.94], [0.12, 0.26, 0.56], [0.97, 0.82, 0.1], [0.18, 0.46, 0.3], [0.5, 0.32, 0.2], [0.12, 0.14, 0.2], [0.86, 0.62, 0.42], [0.46, 0.66, 0.86], [0.7, 0.2, 0.36]];
     const CR = crowdCtx({ gH: caGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: () => false, shirts: fans }), crSoft = new Set();
@@ -691,12 +740,12 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
-            const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
+            const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.95 + 0.08 * rpHash(blk, 83 + si), u0 = (i * T.ds) % 64, u1 = u0 + T.ds, v0 = 136 + 1.1 * Math.floor(rpHash(Math.floor(i * T.ds / 48), 84 + si) * 3), uv = (x0, x1, y0, y1, k) => [[x0, v0 + y0 + k * 64], [x1, v0 + y0 + k * 64], [x1, v0 + y1 + k * 64], [x0, v0 + y1 + k * 64]], fc = [stone[0] * q, stone[1] * q, stone[2] * q];
             const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.2, stone[1] * q * 1.2, stone[2] * q * 1.2];
             const h0 = i > 0 && nd[i - 1] ? 0.6 : -0.12, h1 = i + 2 < N && nd[i + 2] ? 0.6 : -0.12;   // (its ends slope down into the ground)
             const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, h1), d = Q(i, h0);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, h1, 0.5), d2 = Q(i, h0, 0.5), inn = [0, 1, 2].map(q => (Q(i, -0.3, 0.25)[q] + Q(i + 1, -0.3, 0.25)[q]) / 2);
-            g.quadO(a, b, c, d, fc, inn); g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
+            g.quadO(a, b, c, d, fc, inn, uv(u0, u1, 0, h1 + 0.2, 0)); g.quadO(a2, b2, c2, d2, back, inn, uv(u0 + 3, u1 + 3, 0, h1 + 0.6, 0)); g.quadO(d, c, c2, d2, tc, inn, uv(u0, u1, 0.8, 1.3, tc === white ? 1 : 0));
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
         }
       }
