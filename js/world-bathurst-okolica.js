@@ -8,6 +8,9 @@
    long side, the orchard's trees 6 m apart (figs and pears by its product tag), trees 8-16 m, poles 10 m, walls 1 m; where a way has no surface tag, dirt.
    A way tagged surface = asphalt is old tar with dust on its fraying edges, the rest gravel with two wheel tracks and grass between them (the
    picture: potTex, computed, no photograph); the mapped trees stand in the shapes of the woods (js/world-bathurst.js), two boxes to a red gum.
+   The walkway behind the walls (surface = concrete; its lines: js/world-bathurst-steza.js) and the footpaths lie on the ground in the same way,
+   concrete grey, sealed ones as tar, untagged and dirt ones trodden into the grass. Assumed: the walkway 2 m wide with a joint every 2 m, a
+   sealed footpath 2.2 m, an unpaved one 1.6 m, a trodden one 1.2 m.
    Everything lies past the game's own barriers (nrNear: dd), within 62 m of the centre line and off the build's excluded places, in the
    builder's scenery chunks (no draw calls of its own). Loaded after the houses (js/world-realizem14.js) and the boardwalk, before the
    grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers (Turn 1,
@@ -137,21 +140,46 @@
     return (x, z, h) => { h = dno(T, x, z, b(x, z, h)); const c = cesta(T, x, z, 10, _c); if (!c.S) return h; const l = API.sstep(c.S.L + 6, c.S.L + 1, c.t); T.query(x, z, c.S.i0, _q); const y = _q.deep || _q.k !== c.S.k ? c.y : T.yAt(_q), e = y - 0.14 - h;
       return e < 0 ? h + e * l * API.sstep(10, 6, c.e) : h + e * l * API.sstep(5, 0.8, c.e) * API.sstep(T.w + 4, T.w + 7, Math.abs(_q.d)); }; };   // (down a whole cell of the terrain's grid beside it, else a high corner shows through its surface; up only away from the road: under it the ground stays as it was)
   const seznam = (L, zasedi) => function* () { const l = L || [], f = zasedi; L = zasedi = null; for (const e of l) { yield e; f(e[0], e[1], 1); } };   // (handed over once: a tree is planted, then its place is taken; nothing else is kept)
-  const potTex = () => {   // 512 x 512 px, 8 m along a way: a gravel track with its two worn wheel tracks and grass between them (u 0-0.5), old asphalt with dust on its crumbling edges (u 0.5-1)
-    const S = 512, R = API.rng(7151), D = new Uint8Array(S * S * 4), { lerp, sstep, clamp } = API;
+  // the footpaths near the road that are not the walkway: [1 asphalt or paved, 3 trodden earth (surface=dirt, unpaved or not tagged); half the width; the line]
+  // w1101588178, w132070213, w132070210, w132070216, w132070228, w132070227, w1107940980, w1107940979, w1564226463, w132071792,
+  // w132071788, w132070225, w842363816, w842363817, w842363813, w884269576, w37594850, w1580009611
+  const PESPOTI = [
+    [3, 0.6, [-760.8, 1872.8, -756, 1866.6, -747.2, 1862.2, -700.5, 1859.2]],
+    [3, 0.6, [-704.5, 1873.2, -695.5, 1874.1]],
+    [3, 0.6, [-695.5, 1874.1, -682.8, 1881.8, -676.6, 1884.4, -670.4, 1884.2, -664.9, 1882.1, -660.2, 1878.5, -657.1, 1873.7, -655.9, 1867.9, -657, 1861.4, -659.9, 1857.4, -669.5, 1846.8, -674.8, 1843.5, -679.7, 1842.9, -685.6, 1845.3, -693.7, 1850.1, -700.5, 1859.2, -704, 1865.1, -704.5, 1873.2, -709.4, 1880.4, -710.3, 1883.7, -711.1, 1896.1]],
+    [3, 0.6, [-679.7, 1842.9, -678.6, 1840, -675.2, 1836.5, -671.7, 1835.4]],
+    [3, 0.6, [-641.7, 1851.1, -632.3, 1861.7, -628.4, 1868.1, -627.5, 1876.2, -629.9, 1887.4, -632.1, 1892.4, -636.5, 1898.5]],
+    [3, 0.6, [-510.9, 1869.9, -564.1, 1879.8, -581.9, 1866.3, -601.1, 1857.6, -617.2, 1851.5, -630.2, 1849.7, -641.7, 1851.1, -650, 1853.1, -659.9, 1857.4]],
+    [3, 0.6, [-510.9, 1869.9, -481.5, 1889.3, -474, 1927.6, -470.7, 1934.4]],
+    [3, 0.6, [-126.4, 2152.5, -144.9, 2154.4, -161.5, 2150.9, -210.8, 2121.8, -215.4, 2109, -227.1, 2082.6, -240.5, 2063.7, -253.3, 2049.1, -277, 2034.4, -294.7, 2024.5, -310.3, 2007.3, -325.6, 1995.3, -365.4, 1963.8, -388.5, 1946.5, -411.5, 1926.4, -469.2, 1934.2, -470.7, 1934.4, -493.2, 1936.6, -530.1, 1932.2, -539.1, 1927, -542.5, 1915.2, -541.5, 1898.4, -547.6, 1893.6, -564.1, 1879.8]],
+    [3, 0.6, [-956.2, 1735.3, -949.8, 1742.7, -953, 1760.4, -951.5, 1763]],
+    [3, 0.8, [-2.8, -19.8, -263.1, -63.4, -297.1, -72.1]],
+    [3, 0.8, [-269.1, -89.8, -257.3, -88.6, -225.6, -85.1, -217.9, -84.4, -214.9, -85.4, -194.4, -73.4, -164.8, -67, -136.8, -48.8, -15.8, -27.3, -12.9, -39.6, -0.3, -37.1, -2.8, -19.8, 41.2, -12.5, 105.2, -2, 128.6, -7.1]],
+    [1, 1.1, [-922.7, 1880, -918.3, 1871.8, -876, 1873.5, -838.5, 1876.2, -765.7, 1879, -760.8, 1872.8]],
+    [1, 1.1, [-998.3, 1681.1, -996.5, 1684.3, -994, 1683.5, -995.3, 1680]],
+    [1, 1.1, [-951.2, 1761.1, -953, 1760.4, -952.6, 1758.9, -950.8, 1759.5]],
+    [1, 1.1, [-951.5, 1763, -949, 1765.9]],
+    [1, 1.1, [-255.4, 1980.7, -242, 1982.2]],
+    [1, 1.1, [188, 327.2, 172.8, 321.5, 162, 318.6, 95.3, 307]],
+    [1, 1.1, [221.9, 332.3, 233, 333.1, 243.8, 333.8]]];
+  const potTex = () => {   // 1024 x 512 px, 8 m along a way, four ways side by side: a gravel track with its two worn wheel tracks and grass between them; old asphalt with dust on its crumbling edges; a concrete path, 2 m wide in 3 m, a joint every 2 m; a path trodden in the earth
+    const S = 512, R = API.rng(7151), D = new Uint8Array(S * S * 8), { lerp, sstep, clamp } = API;
     const sum = (s) => { const n = S / s, G = new Float32Array(n * n).map(() => R()); return (x, y) => { const a = x / s, b = y / s, i = a | 0, j = (b | 0) * n, f = a - i, g = b - (b | 0), u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + n) % (n * n); return (G[j + i] * (1 - u) + G[j + i1] * u) * (1 - v) + (G[j1 + i] * (1 - u) + G[j1 + i1] * u) * v - 0.5; }; };
     const A = sum(64), B = sum(16), C = sum(4);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const q = Math.abs(((x & 255) + 0.5) / 128 - 1), a = A(x, y), b = B(x, y), c = C(x, y), k = (y * S + x) * 4, e = 0.79 + a * 0.16 + b * 0.22, w = sstep(0.21, 0.06, Math.abs(q - 0.37 + a * 0.07));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S * 2; x++) {
+      const q = Math.abs(((x & 255) + 0.5) / 128 - 1), a = A(x & 511, y), b = B(x & 511, y), c = C(x & 511, y), k = (y * S * 2 + x) * 4, e = 0.79 + a * 0.16 + b * 0.22, w = sstep(0.21, 0.06, Math.abs(q - 0.37 + a * 0.07));
       let al = sstep(e + 0.12, e - 0.1, q) * sstep(0.985, 0.92, q), K;
       if (x < 256) { const m = sstep(0.27, 0.09, q + b * 0.14), f = 1 + b * 0.24 + c * 0.2; K = [[0.47, 0.6, 0.35], [0.405, 0.53, 0.34], [0.31, 0.43, 0.2]].map(([p, s, t]) => lerp(lerp(p, s, w), t, m) * f); al *= (1 - m * clamp(0.45 + b, 0, 0.8)) * lerp(0.86, 1, w); }
-      else { const p = sstep(0.5, 0.88, q + b * 0.5 + a * 0.2) * 0.8, f = 1 + a * 0.14 + b * 0.12 + c * 0.22 + w * 0.09; K = [[0.355, 0.5], [0.355, 0.435], [0.362, 0.345]].map(([r, s]) => lerp(r * f, s * (1 + c * 0.2), p)); }
+      else if (x < 512) { const p = sstep(0.5, 0.88, q + b * 0.5 + a * 0.2) * 0.8, f = 1 + a * 0.14 + b * 0.12 + c * 0.22 + w * 0.09; K = [[0.355, 0.5], [0.355, 0.435], [0.362, 0.345]].map(([r, s]) => lerp(r * f, s * (1 + c * 0.2), p)); }
+      else if (x < 768) { const r = 0.667 + a * 0.03 + b * 0.05, n = sstep(r + 0.014, r - 0.014, q), g = (y & 127) < 2 ? 0.7 : 1, f = (1 + a * 0.1 + b * 0.1 + c * 0.1 + Math.sin((y >> 7) * 2.4) * 0.025) * g * (1 - 0.14 * sstep(r - 0.12, r, q)); K = [[0.5, 0.535], [0.44, 0.52], [0.335, 0.485]].map(([d, p]) => lerp(d * (1 + c * 0.3), p * f, n)); al = Math.max(n, 0.6 * sstep(0.93, 0.7, q + b * 0.3)); }
+      else { const r = 0.5 + a * 0.24 + b * 0.26, f = 1 + a * 0.1 + b * 0.16 + c * 0.24; K = [0.52, 0.45, 0.335].map(v => v * f); al = sstep(r + 0.3, r - 0.16, q) * sstep(0.985, 0.9, q) * 0.94; }
       for (let e = 0; e < 3; e++) D[k + e] = clamp(K[e], 0, 1) * 255; D[k + 3] = al * 255;
     }
-    const pika = (x, y, r, f) => { const o = x < 256 ? 0 : 256; for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) { if (i < o || i > o + 255 || Math.hypot(i + 0.5 - x, j + 0.5 - y) > r) continue; const k = (((j % S) + S) % S * S + i) * 4; for (let e = 0; e < 3; e++) D[k + e] = clamp(D[k + e] * f, 0, 255); } };
+    const pika = (x, y, r, f) => { const o = x >> 8 << 8; for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) { if (i < o || i > o + 255 || Math.hypot(i + 0.5 - x, j + 0.5 - y) > r) continue; const k = (((j % S) + S) % S * S * 2 + i) * 4; for (let e = 0; e < 3; e++) D[k + e] = clamp(D[k + e] * f, 0, 255); } };
     for (let k = 0; k < 5200; k++) { const g = k < 3600; pika((g ? 0 : 256) + 10 + R() * 236, R() * S, 0.6 + R() * R() * (g ? 2.4 : 1.1), R() < 0.55 ? 0.72 + R() * 0.12 : 1.14 + R() * 0.16); }   // (stones and grit)
     for (let k = 0; k < 9; k++) { let x = 300 + R() * 170, y = R() * S, f = (k % 3 ? 1.57 : 0.2) + (R() - 0.5) * 0.8; for (let j = 60 + R() * 130; j > 0; j--) { pika(x, y, 0.75, 0.68); f += (R() - 0.5) * 0.5; x = clamp(x + Math.cos(f), 285, 485); y += Math.sin(f); } }   // (cracks)
-    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    for (let k = 0; k < 2600; k++) { const g = k < 1700; pika((g ? 768 : 512) + (g ? 50 + R() * 156 : 44 + R() * 168), R() * S, 0.6 + R() * R() * (g ? 2 : 0.7), R() < 0.55 ? 0.76 + R() * 0.12 : 1.12 + R() * 0.12); }   // (the trodden path's stones, the concrete's pores)
+    const t = new THREE.DataTexture(D, S * 2, S, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   };
   const trtaGeo = () => {   // 4 m of a vine row, along x, in metres: two stems, the cane on its wire, young shoots in the picture of the trees' leaves (btDrevoTex in js/world-bathurst.js)
     const P = [], N = [], U = [], C = [], I = [], R = API.rng(5519), q4 = () => { const b = P.length / 3 - 4; I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
@@ -218,19 +246,20 @@
       }
     }
     // the ways in a picture (potTex): strips on the terrain that fray out into the grass, cut off at the barrier, running out before it and towards MAXD; one mesh for every 512 m
-    const poti = new Map(), trak = (P, dirt) => {   // a convex piece: [x, z, across 0-1, along in m, strength, y (or on the ground)]
+    const poti = new Map(), trak = (P, kind) => {   // kind: which way in the picture, 0 gravel, 1 asphalt, 2 concrete, 3 trodden earth; a convex piece: [x, z, across 0-1, along in m, strength, y (or on the ground)]
       if (P.length < 3) return 0;
       const key = Math.floor(P[0][0] / 512) + ',' + Math.floor(P[0][1] / 512); let m = poti.get(key); if (!m) poti.set(key, m = { P: [], N: [], U: [], C: [], I: [] });
       const b = m.P.length / 3; let up = 0;
       P.forEach(([x, z, u, v, al, y], k) => {
         const dx = y === undefined ? (gH(x - 1.5, z) - gH(x + 1.5, z)) / 3 : 0, dz = y === undefined ? (gH(x, z - 1.5) - gH(x, z + 1.5)) / 3 : 0, l = Math.hypot(dx, 1, dz), c = 1 + 0.05 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) + 0.04 * Math.sin(z * 0.53 + x * 0.12), n = P[(k + 1) % P.length];
-        m.P.push(x, y === undefined ? gH(x, z) + 0.11 : y, z); m.N.push(dx / l, 1 / l, dz / l); m.U.push((dirt ? 0 : 0.5) + clamp(u, 0.004, 0.996) * 0.5, v / 8); m.C.push(c, c, c, clamp(al, 0, 1)); up += z * n[0] - x * n[1];
+        m.P.push(x, y === undefined ? gH(x, z) + 0.11 : y, z); m.N.push(dx / l, 1 / l, dz / l); m.U.push((kind + clamp(u, 0.004, 0.996)) * 0.25, v / 8); m.C.push(c, c, c, clamp(al, 0, 1)); up += z * n[0] - x * n[1];
       });
       for (let k = 1; k + 1 < P.length; k++) up > 0 ? m.I.push(b, b + k, b + k + 1) : m.I.push(b, b + k + 1, b + k);
       return 1;
     };
     const moc = (x, z) => { const q = nrNear(x, z); return q.i < 0 ? 0 : API.sstep(0, 2, (q.dd > 0 ? q.dd : q.d - (q.lat > 0 ? T.br : T.bl)[q.i]) - 0.35) * API.sstep(0, 7, MAXD - q.d); };
-    for (const [dirt, hw, f] of ROADS) {   // the driveways and service roads: a smooth curve through the mapped points
+    const tla = [...ROADS.map(([dirt, hw, f]) => [dirt ? 0 : 1, hw, f]), ...(LK.steza || []).map(f => [2, 1, f]), ...PESPOTI];
+    for (const [kind, hw, f] of tla) {   // the driveways and service roads, the walkway, the footpaths: a smooth curve through the mapped points
       const P = pairs(f), n = P.length - 1, L = []; for (let k = 0; k < n; k++) L.push(Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]) || 0.01);
       const krog = n > 2 && P[0][0] === P[n][0] && P[0][1] === P[n][1], G = P.map((p, k) => { const a = P[k ? k - 1 : krog ? n - 1 : 0], b = P[k < n ? k + 1 : krog ? 1 : n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
       const E = []; let v = 0;   // the cross sections: x, z, the direction across, metres along
@@ -247,9 +276,9 @@
         const a = E[k], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (nrNear(x, z).d > MAXD || ctx.excluded(x, z) || pits(x, z)) return 0;
         const c = cesta(T, x, z, 0, _c); return c.S && c.t < c.S.L - 0.5 ? 2 : 1;
       });
-      const w = hw + 0.5, M = E.map((e, j) => [-1, 0, 1].map(s => { const x = e[0] + e[2] * s * w, z = e[1] + e[3] * s * w; return [x, z, (s + 1) / 2, e[4], (j ? ok[j - 1] : krog) && (j < ok.length ? ok[j] : krog) ? moc(x, z) : 0]; }));
+      const w = hw + 0.5, M = E.map((e, j) => [-1, 0, 1].map(s => { const x = e[0] + e[2] * s * w, z = e[1] + e[3] * s * w; return [x, z, (s + 1) / 2, e[4], (j ? ok[j - 1] : krog) && (j < ok.length ? ok[j] : krog) ? (kind === 2 ? 1 : moc(x, z)) : 0]; }));
       ok.forEach((o, j) => { if (o !== 1) return;
-        for (const s of [0, 1]) st.dovozi += trak(cut([M[j][s], M[j + 1][s], M[j + 1][s + 1], M[j][s + 1]], (p) => free(p[0], p[1], 0.35), true), dirt) ? 0.5 : 0;
+        for (const s of [0, 1]) st.dovozi += trak(cut([M[j][s], M[j + 1][s], M[j + 1][s + 1], M[j][s + 1]], (p) => free(p[0], p[1], kind === 2 ? 0.12 : 0.35), true), kind) ? 0.5 : 0;
         const x = (E[j][0] + E[j + 1][0]) / 2, z = (E[j][1] + E[j + 1][1]) / 2; if (free(x, z, 0.5) > 0) off.push([x, z, hw + 0.6]);
       });
     }
@@ -258,7 +287,7 @@
       const kraj = Math.min(S.L + 1, S.Lend);
       for (let t = S.te > 3 ? S.te - 3 : 0; t < kraj; t += 1) for (let k = 0; k < 4; k++) {
         const a = Math.min(t + 1, kraj), C = [[t, k], [t, k + 1], [a, k + 1], [a, k]].map(([tt, m]) => { const e = V(tt, (m < 2 ? -T.stubHw(S, tt, -1) - 0.3 : T.stubHw(S, tt, 1) + 0.3) * Math.abs(m - 2) / 2); return [e.p[0], e.p[2], m / 4, tt, tt > S.L && kraj > S.L ? (kraj - tt) / (kraj - S.L) : 1, e.p[1], e.d]; });
-        trak(cut(C, (p) => p[6]), S.grav);
+        trak(cut(C, (p) => p[6]), S.grav ? 0 : 1);
       }
       const bar = (S.side > 0 ? T.br : T.bl), rail = (A, B, y, h) => { const g = scen.get(A[0], A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1, nx = -(B[2] - A[2]) / l * 0.035, nz = (B[0] - A[0]) / l * 0.035, p = (E, s, w) => [E[0] + nx * s, E[1] + w, E[2] + nz * s], mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + y + h / 2, (A[2] + B[2]) / 2];
         for (const s of [-1, 1]) g.quadO(p(A, s, y), p(B, s, y), p(B, s, y + h), p(A, s, y + h), WOOD, mid); g.quadUp(p(A, -1, y + h), p(B, -1, y + h), p(B, 1, y + h), p(A, 1, y + h), [POST, POST, POST, POST]); };
