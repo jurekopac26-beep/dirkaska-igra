@@ -36,10 +36,10 @@
  },
  "rbring": {
   "calls": 198,
-  "maxCalls": 254,
-  "kverts": 333,
-  "maxKverts": 403,
-  "jsMs": 1.26
+  "maxCalls": 255,
+  "kverts": 342,
+  "maxKverts": 409,
+  "jsMs": 2.31
  },
  "caracoles": {
   "calls": 164,
@@ -63,11 +63,11 @@
   "jsMs": 0.45
  },
  "bathurst": {
-  "calls": 160,
-  "maxCalls": 222,
-  "kverts": 415,
-  "maxKverts": 509,
-  "jsMs": 1.83
+  "calls": 159,
+  "maxCalls": 221,
+  "kverts": 424,
+  "maxKverts": 517,
+  "jsMs": 2.13
  },
  "chapman": {
   "calls": 163,
@@ -385,11 +385,11 @@
   "jsMs": 1.91
  },
  "quezaltepeque": {
-  "calls": 208,
+  "calls": 207,
   "maxCalls": 231,
-  "kverts": 424,
-  "maxKverts": 541,
-  "jsMs": 1.09
+  "kverts": 433,
+  "maxKverts": 550,
+  "jsMs": 1.65
  },
  "aguascalientes": {
   "calls": 174,
