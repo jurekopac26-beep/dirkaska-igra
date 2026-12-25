@@ -23,7 +23,6 @@
   const b64 = (s) => { const b = atob(s), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return a; };
   const hash = (a, b) => { let h = Math.imul((a * 73856093) ^ (b * 19349663), 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca77); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 
-  // ---- a raster of polygons (even-odd, holes included) on a grid: fills M[k] = v where the cell centre lies inside ----
   /* ---- single surfaces as OpenStreetMap has them (extract of 25. 12. 2026, ODbL): a ring is known by the mean of its corners, a path by its class and first point ---- */
   // the loose car parks (surface gravel or unpaved: ways 433270360, 1193852235, 433270356, 439928582, 1208190872, 1555333561)
   const MT_GRAVEL = [[-20.2, -4.3], [-327.4, -289.4], [-277.4, -1145.6], [-272.0, -894.8], [132.0, -1759.9], [-375.7, -2029.0]];
@@ -40,6 +39,8 @@
     [-131.9, -372.7], [-134, -373], [-134.3, -369.6], [-162.1, -372.3], [-161.3, -381.5], [-163.6, -381.8], [-166.5, -358.8], [-165, -358.7], [-163.6, -358.6], [-163.4, -360.6], [-163, -364.2], [-162.7, -367.4], [-125.6, -363], [-117.7, -364],
     [-111.7, -365.4], [-104.9, -367.9], [-99.6, -370.4], [-95.7, -367.4], [-92.8, -370.4], [-89.1, -374.5], [-84.2, -379.9], [-79.4, -385.2], [-75.5, -389.4], [-72.8, -392.7], [-68.2, -400.6]];
   const mtOnDeck = (c0, pts) => { const a = pts[0], b = pts[pts.length - 1]; return c0 === 'footway' && Math.hypot(a[0] + 67.6, a[1] + 404.9) < 1 && Math.hypot(b[0] + 164.8, b[1] + 369.2) < 1; };
+
+  // ---- a raster of polygons (even-odd, holes included) on a grid: fills M[k] = v where the cell centre lies inside ----
   function rasterPoly(M, G, rings, v) {
     let z0 = 1e9, z1 = -1e9; for (const r of rings) for (const p of r) { z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
     const j0 = Math.max(0, Math.floor((z0 - G.z0) / G.c)), j1 = Math.min(G.nz - 1, Math.ceil((z1 - G.z0) / G.c)), xs = [];
