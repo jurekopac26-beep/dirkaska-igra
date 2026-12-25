@@ -1,6 +1,7 @@
 // The contact shade (js/render-stik.js, issue #2308): on a real track the soft picture under a car is the shade a car really makes, a little
 // wider than it was, darker at dusk and at night than in full sun; only while the race's scene is drawn, with the same draw calls, triangles
-// and shader programs, and only the ground round the car changes; on a frozen track (Jezero) and after the frame the old picture.
+// and shader programs, and only the ground round the car changes; on a frozen track (Jezero) and after the frame the old picture. And the
+// trees a track builds without a shadow (Chapman) cast one near the road (js/render-senca.js plants), but on NIZKA and on a frozen track not.
 //   node tests/browser/stik.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -54,6 +55,19 @@ try {
   T.check('Chapman: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
   T.check('Chapman, day: the ground round the car darker, nothing else changed', q.n > 40 && q.dark > q.n * 0.7 && q.far < 0.35, JSON.stringify(q));
   T.check('Chapman: weaker in full sun than at dusk and at night', d1.u.op >= 0.8 && d1.u.op < 0.95 && e1.u.op > 0.98 && n1.u.op > 0.98, JSON.stringify([d1.u, e1.u, n1.u]));
+  // 1b. Trees that a track builds without a shadow (Chapman): on SREDNJA and VISOKA the chunks with a tree near the road cast (this page is NIZKA: the
+  // rule asked for tier 0, for a frozen track, then for tier 2, and the picture drawn), the low shrubs stay as they are
+  const tr = await page.evaluate(() => {
+    const S = Render.ext.senca, W = Render.world, def = window.__game.race.track.def, all = []; W.root.traverse((o) => { if (o.isInstancedMesh && o.userData.th) all.push(o); });
+    // (whatever the track itself asks for: here none of them casts, nor do their coarse copies)
+    W.shadowLo = (W.shadowLo || []).filter(([m, o]) => !o.userData.th || (m.castShadow = m.visible = false)); for (const o of all) { o.castShadow = false; o.customDepthMaterial = undefined; }
+    const cast = () => all.filter((o) => o.castShadow).length, r = { all: all.length, n0: S.plants(W, def, 0), c0: cast(), n1: S.plants(W, { id: 'chapman', test: true }, 2), c1: cast(), n2: S.plants(W, def, 2), c2: cast() };
+    const L = all.filter((o) => o.castShadow), top = (o) => { const p = o.geometry.attributes.position, e = o.instanceMatrix.array; let h = 0, m = 0; for (let i = 0; i < p.count; i++) h = Math.max(h, p.getY(i)); for (let j = 0; j < o.count; j++) m = Math.max(m, h * Math.hypot(e[j * 16 + 4], e[j * 16 + 5], e[j * 16 + 6])); return m; };
+    r.low = +Math.min(...L.map(top)).toFixed(2); r.leaf = L.every((o) => o.customDepthMaterial && o.customDepthMaterial.customProgramCacheKey() === 'senca-leaf'); window.__trees = L; return r;
+  });
+  const s1 = await frame(page, 'day', 1); await page.evaluate(() => { for (const o of window.__trees) { o.castShadow = false; o.customDepthMaterial = undefined; } }); const s0 = await frame(page, 'day', 1), sd = diff(s1, s0), sn = JSON.stringify([tr, s1.calls, s0.calls, s1.tris, s0.tris, sd]);
+  T.check('Chapman: its trees near the road cast above NIZKA only, its shrubs as before', tr.n0 === 0 && tr.c0 === 0 && tr.n1 === 0 && tr.c1 === 0 && tr.c2 > 30 && tr.n2 === tr.c2 && tr.c2 < tr.all * 0.6 && tr.low >= 3 && tr.leaf, sn);
+  T.check('Chapman: their shadows on the ground, for a few draw calls', sd.n > 100 && sd.dark > sd.n * 0.95 && s1.calls > s0.calls && s1.calls - s0.calls <= 12 && s1.tris - s0.tris < 40000, sn);
   // 2. a trailer's plane does not lie round its own zero: made wider it stays under the trailer
   const f = await page.evaluate(() => {
     const D = { len: 12, wid: 2.5, f: 1 }, m = new THREE.Mesh(new THREE.PlaneGeometry(D.len * 1.06, D.wid * 1.3)), box = () => { m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m); return [b.min.x, b.max.x].map((v) => +v.toFixed(4)); };

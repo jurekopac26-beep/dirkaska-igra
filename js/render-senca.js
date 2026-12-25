@@ -32,10 +32,14 @@
      sun through between its leaves, more so towards its rim: specks of light, each a picture of the sun (9 cm wide from 10 m up). Here the
      shadow pass alone leaves those holes out of the green instanced plants (js/world.js IChunks marks them, userData.th), by a small picture
      laid across the light's rays and fixed to each plant, so the specks stand still. The trunk and small bushes stay whole. No draw call and
-     no triangle more. Not on NIZKA (a crown's shadow there is a body of 8 triangles) nor with the plain shadows (shadowLite).
+     no triangle more. Not on NIZKA (a crown's shadow there is a body of 8 triangles) nor with the plain shadows (shadowLite);
+   - the trees a track builds without a shadow (tree; Chapman: every one of its 5868) seemed to float over the slope: a chunk of them now
+     casts when one at least TREE metres high stands within NEAR metres of the road's barrier. The far woods, the maize and the shrubs stay
+     without, as their tracks chose them. On Chapman 5 to 7 draw calls and 5 to 22 thousand triangles more a frame; twelve other live tracks
+     have one to three such chunks, the rest none.
    The uniforms are set for the drawing of the race's scene (box) and 0 again after it (off).
-   Render.ext.senca: { ROB, FIT, ROB_M, FIT_M, KEEP, LEAF, uniform, soft, holes, on(def, tier), fit(tier, def), calm(def), plants(world, def, tier),
-   box(sc, def, tier, lite), off(), debug } (js/render.js buildWorldSteps: plants; fitShadow: fit, calm, box; frame: off)
+   Render.ext.senca: { ROB, FIT, ROB_M, FIT_M, KEEP, TREE, NEAR, LEAF, uniform, soft, holes, on(def, tier), fit(tier, def), calm(def),
+   plants(world, def, tier), box(sc, def, tier, lite), off(), debug } (js/render.js buildWorldSteps: plants; fitShadow: fit, calm, box; frame: off)
    ========================================================================= */
 (function () {
   'use strict';
@@ -45,6 +49,7 @@
   const ROB_M = 12;   // (the fade's width, m: NIZKA's margin round the view's corners, so on the ground the camera sees the shadows stay whole)
   const FIT_M = 4;   // (the same in a fitted box: a slope beside the road reaches into the margin, and its shadows stay whole)
   const KEEP = 32;   // (m: a fitted box shrinks only when it needs more than this less)
+  const TREE = 3, NEAR = 40;   // (m: the height of a tree that has to throw a shadow, and how near the road's barrier it stands)
   // (the crowns: the picture's side, m; the share of holes inside a crown and at its rim; whole within axis metres of the trunk's middle)
   const LEAF = { tile: 8, inside: 0.24, rim: 0.7, axis: 0.4 };
   const uniform = { value: new THREE.Vector2(0, 0) }, soft = { value: 0 }, holes = { value: new THREE.Vector4(1 / LEAF.tile, 0, 0, LEAF.axis) };
@@ -134,12 +139,20 @@
     };
     return m;
   }
-  // a new world, before the season paints it: its green instanced plants cast their shadows through that material. A stand-in, one plant of no
-  // size, is drawn with the first frame, so the program is ready behind the loading screen and not when the first tree comes near
+  // does a chunk of plants hold a tree near the road (H: the heights of the shapes seen so far, a shape's numbers to its height)
+  function tree(o, H) {
+    const g = o.geometry.attributes, p = g.position, e = o.instanceMatrix.array, x = o.position.x, z = o.position.z; if (!o.userData.vb || g.aPart || g.aCrowd) return false;
+    let h = H.get(p.array); if (h == null) { let a = 1e9, b = -1e9; for (let i = 0; i < p.count; i++) { const y = p.getY(i); a = Math.min(a, y); b = Math.max(b, y); } H.set(p.array, h = b - a); }
+    for (let n = 0; n < o.count * 16; n += 16) if (h * Math.hypot(e[n + 4], e[n + 5], e[n + 6]) >= TREE && World.api.clearance(x + e[n + 12], z + e[n + 14]) < NEAR) return true;
+    return false;
+  }
+  // a new world, before the season paints it: its trees near the road all cast, and its green instanced plants cast their shadows through that
+  // material. A stand-in, one plant of no size, is drawn with the first frame, so the program is ready behind the loading screen and not when
+  // the first tree comes near
   function plants(world, def, tier) {
     gone(); if (!world || !world.root || tier < 1 || !calm(def)) return 0;
-    const own = World.api.ownRnd, lo = new Map((world.shadowLo || []).map(([m, of]) => [of, m])); let n = 0, one = null;
-    world.root.traverse((o) => { if (!o.isInstancedMesh || !o.userData.th) return; const m = lo.get(o) || o; if (!m.castShadow || m.customDepthMaterial) return;
+    const own = World.api.ownRnd, lo = new Map((world.shadowLo || []).map(([m, of]) => [of, m])), H = new Map(); let n = 0, one = null;
+    world.root.traverse((o) => { if (!o.isInstancedMesh || !o.userData.th) return; const m = lo.get(o) || o; if (m === o && !o.castShadow && tree(o, H)) o.castShadow = true; if (!m.castShadow || m.customDepthMaterial) return;
       m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; one = one || o; });
     if (one) own(() => { first = new THREE.InstancedMesh(one.geometry, one.material, 1); first.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); if (one.instanceColor) first.setColorAt(0, new THREE.Color(1, 1, 1)); first.frustumCulled = false; first.castShadow = true; first.customDepthMaterial = leafMat; Render.scene.add(first); });
     return n;
@@ -157,5 +170,5 @@
   // the race's scene is drawn: the garage, the showroom and the cars' pictures get their shadows as before
   function off() { soft.value = 0; uniform.value.set(0, 0); if (first) gone(); }
 
-  Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, LEAF, uniform, soft, holes, on, fit, calm, plants, box, off, debug };
+  Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, TREE, NEAR, LEAF, uniform, soft, holes, on, fit, calm, plants, box, off, debug };
 })();
