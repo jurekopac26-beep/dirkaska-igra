@@ -90,12 +90,12 @@ try {
   r = run(tmp, '--seznam=cpalace');
   check('--seznam=cpalace: the changed part in js/world-cpalace.js, gone from js/world-rbring.js', r.status === 0 && rd('js/world-cpalace.js').includes('{ return T.len + 1; }') && !rd('js/world-cpalace.js').includes('{ return T.len; }') && !rd('js/world-rbring.js').includes('cpTest'), said(r));
   // what the shared builder reads of a part, and what it exported of it the old way: exported by the part, taken from API by the builder
-  edit('js/world-rbring.js', '  function* buildRbring(', '  function rbKart() { return rioKartGeo(); }   // (the builder reads a part of Rio\'s it did not)\n  function* buildRbring(');
+  edit('js/world-rbring.js', '  function* buildRbring(', '  function rbBoat() { return rioBoatGeo(); }   // (the builder reads a part of Rio\'s it did not)\n  function* buildRbring(');
   edit('js/world-rbring.js', '  Object.assign(API, { ', '  Object.assign(API, { rioGround, ');
   r = run(tmp);
   const rioEx = lineOf('js/world-rio.js', /^  Object\.assign\(API, \{/), rbTake = lineOf('js/world-rbring.js', /^  const \{ .*\} = API;.*razdeli-proge/);
-  check("rioKartGeo read by js/world-rbring.js, rioGround in its export: both exported by js/world-rio.js, taken from API by js/world-rbring.js, gone from its export",
-    r.status === 0 && /\brioGround\b.*\brioKartGeo\b/.test(rioEx) && /\brioKartGeo\b/.test(rbTake) && !/\brioGround\b/.test(lineOf('js/world-rbring.js', /^  Object\.assign\(API, \{/)) && run(tmp, '--check').status === 0, said(r) || rioEx);
+  check("rioBoatGeo read by js/world-rbring.js, rioGround in its export: both exported by js/world-rio.js, taken from API by js/world-rbring.js, gone from its export",
+    r.status === 0 && /\brioGround\b.*\brioBoatGeo\b/.test(rioEx) && /\brioBoatGeo\b/.test(rbTake) && !/\brioGround\b/.test(lineOf('js/world-rbring.js', /^  Object\.assign\(API, \{/)) && run(tmp, '--check').status === 0, said(r) || rioEx);
   // a let of a part read by the shared builder: World.api would hold its value at the load only, so not exported (exit 2, no change)
   const rb1 = rd('js/world-rbring.js');
   edit('js/world-rbring.js', '  function* buildRbring(', '  function rbW() { return RIO_W; }\n  function* buildRbring(');

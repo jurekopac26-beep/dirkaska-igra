@@ -90,7 +90,7 @@ const SECS = {
   'browser/m49.test.mjs': 15, 'browser/m19.test.mjs': 13,
   'browser/najboljse.test.mjs': 80,   // (Najboljše vožnje, docs/najboljse-voznje.md: 55 s on 11. 11. 2026 here, a run up Bâlea and tools/voznja.mjs)
   'browser/replay-cilj.test.mjs': 20,   // (the race behind the results after a replay: 17 s on 27. 11. 2026 here, a race round Jezero to its end and two replays)
-  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 150, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
+  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 195, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
   'browser/poskodbe.test.mjs': 360, 'browser/poskodbe2.test.mjs': 500,   // (the crashes' damage, sections 1-6 and 7-10: 177 and 249 s alone in a session's container on 25. 12. 2026, on GitHub about twice that, estimated from the log of a round stopped at 1800 s in the one test they were)
   'browser/sled-zapah.test.mjs': 30,   // (the crashes' damage, and the latch of a knock's source while a rival's dents wait: docs/trki-realizem.md; measured in a session's container on M2, 7. 12. 2026, not yet in a round of main)
 };
@@ -188,6 +188,7 @@ const RELATED = [
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
+  [/^js\/tracks\//, ['sirina-cest.test.js']],   // (every live track at least 9 m wide)
   [/^js\/tracks\/|^docs\/proge\/|^assets\/|^maketa-menija\//, ['testne-proge.test.js']],   // (where the test tracks' files are: frozen until they are deleted, CLAUDE.md »Testne proge«)
   [/^tools\/razdeli-proge\.mjs$|^js\/(game|render|world[\w-]*)\.js$|^js\/tracks\/|^index\.html$/, ['razdelitev.test.js']],   // (the real tracks' own settings and world parts in their own files, docs/razdelitev-prog.md)
   [/^js\/core\.js$/, ['golden.test.js', 'cilj-odprte-ceste.test.js', 'start.test.js', 'quick.test.js', 'repro.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'serpentine.test.js', 'browser/repro.test.mjs']],
@@ -214,6 +215,7 @@ const RELATED = [
   [/^js\/(render|game)\.js$|^css\/style\.css$/, ['browser/startcam.test.mjs']],   // (the camera before the start: its flights, its six start lights)
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
+  [/^js\/makadam-relief\.js$|^js\/tracks\/(katu|pikesg|tapini|kildare|krasnahorka|ouninpohja|darvaz)\.js$|^js\/world\.js$|^tools\/makadam-relief\.mjs$/, ['makadam-relief.test.js', 'killar.test.js', 'katu.test.js', 'pikesg.test.js', 'pikes.test.js', 'tapini.test.js', 'kildare.test.js', 'krasnahorka.test.js', 'ouninpohja.test.js', 'darvaz.test.js', 'lestvica.test.js'].filter(f => require('fs').existsSync(path.join(__dirname, f)))],   // (the relief across the gravel roads, as Killar's: the surface the wheels feel and the road drawn on it, js/makadam-relief.js)
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
   [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)

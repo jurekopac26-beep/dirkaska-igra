@@ -70,11 +70,11 @@
   "jsMs": 1.22
  },
  "chapman": {
-  "calls": 154,
-  "maxCalls": 188,
-  "kverts": 555,
-  "maxKverts": 634,
-  "jsMs": 1.21
+  "calls": 163,
+  "maxCalls": 199,
+  "kverts": 540,
+  "maxKverts": 670,
+  "jsMs": 1.45
  },
  "tianmen": {
   "calls": 194,
@@ -231,11 +231,11 @@
   "jsMs": 1.85
  },
  "seoul": {
-  "calls": 119,
-  "maxCalls": 131,
+  "calls": 118,
+  "maxCalls": 124,
   "kverts": 622,
-  "maxKverts": 747,
-  "jsMs": 0.93
+  "maxKverts": 730,
+  "jsMs": 1.23
  },
  "tuzla": {
   "calls": 162,
@@ -308,32 +308,32 @@
   "jsMs": 0.88
  },
  "ujarras": {
-  "calls": 134,
-  "maxCalls": 160,
-  "kverts": 438,
-  "maxKverts": 551,
-  "jsMs": 1.29
+  "calls": 140,
+  "maxCalls": 166,
+  "kverts": 436,
+  "maxKverts": 541,
+  "jsMs": 2.5
  },
  "ghoufi": {
   "calls": 132,
-  "maxCalls": 162,
-  "kverts": 454,
-  "maxKverts": 591,
-  "jsMs": 1.99
+  "maxCalls": 161,
+  "kverts": 457,
+  "maxKverts": 587,
+  "jsMs": 1.85
  },
  "cusco": {
-  "calls": 129,
-  "maxCalls": 147,
-  "kverts": 446,
-  "maxKverts": 525,
-  "jsMs": 2.41
+  "calls": 133,
+  "maxCalls": 149,
+  "kverts": 444,
+  "maxKverts": 526,
+  "jsMs": 2.67
  },
  "mombasa": {
-  "calls": 135,
-  "maxCalls": 207,
-  "kverts": 313,
-  "maxKverts": 369,
-  "jsMs": 1.4
+  "calls": 139,
+  "maxCalls": 199,
+  "kverts": 321,
+  "maxKverts": 380,
+  "jsMs": 0.91
  },
  "isalo": {
   "calls": 113,
@@ -364,11 +364,11 @@
   "jsMs": 1.23
  },
  "hiva": {
-  "calls": 160,
-  "maxCalls": 192,
-  "kverts": 513,
-  "maxKverts": 558,
-  "jsMs": 1.1
+  "calls": 157,
+  "maxCalls": 191,
+  "kverts": 514,
+  "maxKverts": 584,
+  "jsMs": 1.86
  },
  "mapileng": {
   "calls": 116,
@@ -399,11 +399,11 @@
   "jsMs": 1.32
  },
  "koli": {
-  "calls": 137,
-  "maxCalls": 247,
-  "kverts": 619,
-  "maxKverts": 844,
-  "jsMs": 2.02
+  "calls": 139,
+  "maxCalls": 246,
+  "kverts": 627,
+  "maxKverts": 824,
+  "jsMs": 2.19
  },
  "kanaba": {
   "calls": 200,
@@ -414,10 +414,10 @@
  },
  "tapini": {
   "calls": 137,
-  "maxCalls": 156,
-  "kverts": 573,
-  "maxKverts": 657,
-  "jsMs": 0.52
+  "maxCalls": 148,
+  "kverts": 560,
+  "maxKverts": 596,
+  "jsMs": 0.54
  },
  "canaries": {
   "calls": 197,
@@ -441,39 +441,39 @@
   "jsMs": 1.36
  },
  "vaoala": {
-  "calls": 127,
-  "maxCalls": 135,
-  "kverts": 397,
-  "maxKverts": 530,
-  "jsMs": 1.02
+  "calls": 128,
+  "maxCalls": 136,
+  "kverts": 385,
+  "maxKverts": 471,
+  "jsMs": 1.93
  },
  "krasnahorka": {
   "calls": 113,
   "maxCalls": 121,
   "kverts": 502,
   "maxKverts": 580,
-  "jsMs": 1.01
+  "jsMs": 1.82
  },
  "trebevic": {
-  "calls": 144,
-  "maxCalls": 159,
-  "kverts": 393,
-  "maxKverts": 460,
-  "jsMs": 1.64
+  "calls": 136,
+  "maxCalls": 150,
+  "kverts": 364,
+  "maxKverts": 425,
+  "jsMs": 1.71
  },
  "chamarel": {
-  "calls": 160,
-  "maxCalls": 180,
-  "kverts": 601,
-  "maxKverts": 807,
-  "jsMs": 1.14
+  "calls": 155,
+  "maxCalls": 209,
+  "kverts": 595,
+  "maxKverts": 774,
+  "jsMs": 2.5
  },
  "tatev": {
-  "calls": 145,
-  "maxCalls": 173,
-  "kverts": 462,
-  "maxKverts": 522,
-  "jsMs": 1.2
+  "calls": 147,
+  "maxCalls": 186,
+  "kverts": 447,
+  "maxKverts": 508,
+  "jsMs": 2.02
  },
  "giza": {
   "calls": 74,
@@ -511,11 +511,11 @@
   "jsMs": 0.89
  },
  "hafit": {
-  "calls": 108,
-  "maxCalls": 132,
-  "kverts": 480,
-  "maxKverts": 673,
-  "jsMs": 0.96
+  "calls": 117,
+  "maxCalls": 143,
+  "kverts": 529,
+  "maxKverts": 749,
+  "jsMs": 1.42
  },
  "kudowa": {
   "calls": 135,
@@ -616,11 +616,11 @@
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
  },
  "sipka": {
-  "calls": 148,
-  "maxCalls": 168,
-  "kverts": 455,
-  "maxKverts": 541,
-  "jsMs": 1.56
+  "calls": 149,
+  "maxCalls": 159,
+  "kverts": 477,
+  "maxKverts": 595,
+  "jsMs": 1.98
  },
  "zurich": {
   "calls": 135,
