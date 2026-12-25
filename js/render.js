@@ -5562,7 +5562,7 @@ const Render = (function () {
     const lat = clamp(T.w * Math.hypot(T.vx, T.vz), -16, 16);
     v.tlRoll += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll, -h, pit, 'YZX');
-    v.tlS.material = settings.shadows ? matBlob : matBlobS;
+    v.tlS.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
     v.tlL.material = braking ? matTailOn : matTailOff;
     if (v.tlG2) tl2Draw(v, c, T, G, u, dt, braking, vis);
     if (v.tlR.sp) tlSpare(v, c);   // (its spare tyres rocking on the rack, thrown off)
@@ -5587,7 +5587,7 @@ const Render = (function () {
     const lat = clamp(T.w * Math.hypot(T.vx, T.vz), -16, 16);
     v.tlRoll2 += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll2) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll2, -h, pit, 'YZX');
-    v.tlS2.material = settings.shadows ? matBlob : matBlobS;
+    v.tlS2.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS2, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
     v.tlL2.material = braking ? matTailOn : matTailOff;
     if (!vis) return;
     G.updateMatrixWorld(true);
@@ -8200,6 +8200,7 @@ const Render = (function () {
       const e = v.grp.matrixWorld.elements;   // (the car's forward, up and right)
       if (v.blob && vis) {   // without shadow maps: a shadow of the car's shape, cast a little away from the sun (with them: the soft contact shadow only)
         const off = !settings.shadows; if (v.blobOff !== off) { v.blobOff = off; v.blob.material = off ? matBlobS : matBlob; }
+        if (EXT.stik) EXT.stik.fit(v.blob, !off && curTrack && curTrack.def, 1.25, 1.45);   // (its size for the contact shade's picture: js/render-stik.js)
         let bx = 0, bz = 0; if (off && atmos.tod !== 'night') { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = l > 1.3 ? 1.3 / l : 1; bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
         v.blob.position.x = bx; v.blob.position.z = bz;
       }
@@ -12387,6 +12388,7 @@ const Render = (function () {
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
     asStep(); xShardsSee(); sideNumSee(); farBeam(target);
     if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);
+    if (EXT.stik) EXT.stik.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK, matBlob);   // (the contact shade: js/render-stik.js)
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
@@ -12411,7 +12413,7 @@ const Render = (function () {
     } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); renderer.render(scene, camera); blobBatch(false); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
-    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off();   // (the garage, the showroom and the cars' pictures stay as they are)
+    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off(); if (EXT.stik) EXT.stik.off();   // (the garage, the showroom and the cars' pictures stay as they are)
   }
   // a still of the view as it is now (the photo mode): drawn again at a higher resolution (the long side up to maxSide pixels, never less
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)

@@ -1,0 +1,76 @@
+// The contact shade (js/render-stik.js, issue #2308): on a real track the soft picture under a car is the shade a car really makes, a little
+// wider than it was, darker at dusk and at night than in full sun; only while the race's scene is drawn, with the same draw calls, triangles
+// and shader programs, and only the ground round the car changes; on a frozen track (Jezero) and after the frame the old picture.
+//   node tests/browser/stik.test.mjs
+import { serve, launch, openGame, checker } from './lib.mjs';
+
+const T = checker('the contact shade under the cars (js/render-stik.js)');
+const srv = await serve();
+const browser = await launch();
+const SET = { quality: 'high', detail: 'low', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' };
+const race = async (page, id, m) => {
+  await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5');
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+  await page.evaluate(async (m) => {
+    const g = window.__game, R = g.race, Tr = R.track, P = R.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
+    const i = Tr.idx((Tr.startS + m) % Tr.len); P.place(Tr.px[i], Tr.pz[i], Tr.hd[i]); if (Tr.hasElev) P.y = P.py = Tr.hy[i];
+    P.q = Tr.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = P.vz = 0;
+    for (let k = 0; k < 60; k++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); }
+    Render.resetCam(); for (let k = 0; k < 8; k++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
+  }, m);
+};
+// a frame at the hour tod, with the contact shade (on 1) or with the old picture (on 0): the shared material while the scene is drawn and
+// after it, the player's plane, the draw calls, triangles and programs, the picture's pixels, where the car stands in it
+const frame = (page, tod, on) => page.evaluate(([tod, on]) => {
+  const S = Render.ext.stik, g = window.__game, P = g.race.player, I = Render.info(), f0 = S.frame, t0 = S.fit; let mat = null, u = null;
+  const val = () => mat && ({ tex: !!mat.map.isDataTexture, op: mat.opacity });
+  Render.setAtmos({ season: 'summer', tod: tod === 'day' ? 'night' : 'day' }, true); Render.setAtmos({ season: 'summer', tod }, true);
+  S.frame = (...a) => { mat = a[5]; if (on) f0(...a); u = val(); }; if (!on) S.fit = (b, d, ...a) => t0(b, null, ...a);
+  Render.frame(0, 1, P, 'chase', {}); I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls, tris = I.render.triangles; I.autoReset = true;
+  const src = document.querySelector('canvas'), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0); const px = Array.from(x.getImageData(0, 0, c.width, c.height).data);
+  let b = null; Render.scene.traverse((o) => { if (!b && o.isMesh && o.material === mat && o.geometry.type === 'PlaneGeometry' && Math.hypot(o.matrixWorld.elements[12] - P.x, o.matrixWorld.elements[14] - P.z) < 1) b = o; });
+  const at = new THREE.Vector3(P.x, P.y, P.z).project(Render.camera);
+  S.frame = f0; S.fit = t0;
+  return { u, after: val(), calls, tris, progs: I.programs.length, px, w: c.width, h: c.height, k: b && b.scale.toArray(), at: [(at.x + 1) / 2 * c.width, (1 - at.y) / 2 * c.height] };
+}, [tod, on]);
+// the pixels that differ: how many, how many of them became darker, how far from the car (in the picture's heights) the farthest is
+const diff = (a, b) => {
+  let n = 0, dark = 0, far = 0;
+  for (let i = 0; i < a.px.length; i += 4) {
+    const d = a.px[i] + a.px[i + 1] + a.px[i + 2] - b.px[i] - b.px[i + 1] - b.px[i + 2]; if (Math.abs(d) <= 6) continue;
+    n++; if (d < 0) dark++; const p = i / 4; far = Math.max(far, Math.hypot(p % a.w - a.at[0], Math.floor(p / a.w) - a.at[1]) / a.h);
+  }
+  return { n, dark, far: +far.toFixed(3) };
+};
+try {
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 640, height: 300 }, { seed: 11 });
+  // 1. a real track by day and by night: the new picture while the scene is drawn, the old one after it, the ground round the car darker
+  await race(page, 'chapman', 1200);
+  const d1 = await frame(page, 'day', 1), d0 = await frame(page, 'day', 0), n1 = await frame(page, 'night', 1), e1 = await frame(page, 'dusk', 1), q = diff(d1, d0);
+  const n = JSON.stringify([d1.u, d1.after, d0.u, d1.k, d0.k, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs, q]);
+  T.check('Chapman: the car\'s contact shade while the scene is drawn, the old picture after it', d1.u.tex && !d1.after.tex && !d0.u.tex && Math.abs(d1.after.op - 0.8) < 1e-9, n);
+  T.check('Chapman: its plane wider than the old one, by the car\'s own size', d1.k && Math.abs(d1.k[0] - 1.43 / 1.25) < 1e-6 && Math.abs(d1.k[2] - 2.03 / 1.45) < 1e-6 && d0.k && d0.k[0] === 1 && d0.k[2] === 1, n);
+  T.check('Chapman: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
+  T.check('Chapman, day: the ground round the car darker, nothing else changed', q.n > 40 && q.dark > q.n * 0.7 && q.far < 0.35, JSON.stringify(q));
+  T.check('Chapman: weaker in full sun than at dusk and at night', d1.u.op >= 0.8 && d1.u.op < 0.95 && e1.u.op > 0.98 && n1.u.op > 0.98, JSON.stringify([d1.u, e1.u, n1.u]));
+  // 2. a trailer's plane does not lie round its own zero: made wider it stays under the trailer
+  const f = await page.evaluate(() => {
+    const D = { len: 12, wid: 2.5, f: 1 }, m = new THREE.Mesh(new THREE.PlaneGeometry(D.len * 1.06, D.wid * 1.3)), box = () => { m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m); return [b.min.x, b.max.x].map((v) => +v.toFixed(4)); };
+    m.geometry.rotateX(-Math.PI / 2); m.geometry.translate(D.f - D.len / 2, 0, 0); const def = window.__game.race.track.def, a = box();
+    Render.ext.stik.fit(m, def, 1.06, 1.3, D.f - D.len / 2); const b = box(); Render.ext.stik.fit(m, null, 1.06, 1.3, D.f - D.len / 2); return [a, b, box()];
+  });
+  T.check('a trailer\'s plane grows round its own middle, and goes back', Math.abs(f[1][0] + f[1][1] - f[0][0] - f[0][1]) < 1e-3 && Math.abs(f[1][1] - f[1][0] - 12 * 1.43) < 1e-3 && f[2][0] === f[0][0] && f[2][1] === f[0][1], JSON.stringify(f));
+
+  // 3. Jezero (frozen): the old picture and size, the same to the bit
+  await race(page, 'jezero', 600);
+  const j1 = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0), j = diff(j1, j0);
+  T.check('Jezero (frozen): the car\'s soft picture as it always was', !j1.u.tex && Math.abs(j1.u.op - 0.8) < 1e-9 && j1.k && j1.k[0] === 1 && j1.k[2] === 1 && j.n === 0, JSON.stringify([j1.u, j1.k, j]));
+  T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
+} catch (e) {
+  T.check('test ran through', false, e.stack || String(e));
+} finally {
+  await browser.close();
+  await srv.close();
+}
+T.done();
