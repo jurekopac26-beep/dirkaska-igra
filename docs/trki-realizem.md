@@ -2685,7 +2685,7 @@ Velja za en par avtov dveh telefonov, oba z Realistično; trup prikolice ni zaje
 
 `js/trki/pristanek-nova.js` je prazno ogrodje (`TRKI_PRISTANEK = {}`), jedro ga ne kliče: pristanek je tak kot prej.
 
-## Trki M4 (25. 12. 2026): masa, prvi dotik, predmeti in jeklena ograja
+## Trki M4 (25. 12. 2026): masa, prvi dotik, predmeti, jeklena ograja in cisterna
 
 Velja samo z **Realistična** (`krOn`); različice 1–5 so nespremenjene, vožnja brez dotika tudi. Pred = osnova `3d6fe8ddc` (okvare M3), meritve `tools/trki/avto-avto.js`, `predmeti.js`, `udarci.js`, vse s `cv 6`. »24 mest« = isti trk, začet na 24 mestih znotraj enega koraka (1/120 s; pri 200 km/h gre avto v koraku 46 cm).
 
@@ -2751,6 +2751,26 @@ Avto, ki je s 15–30° udaril v jekleno ograjo, je ob njej ostal: vogal, ki se 
 | skozi R 60 m po ograji proti cesti | 2,9 % hitreje | 3,6 % hitreje |
 | ravno ob ograji, od 150 km/h po 3 s | 112,8 km/h | 112,6 km/h |
 
-Ostane: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
 
-Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti), `tests/promet-trki.test.js` (promet, 12 mest v koraku) in `tests/drsenje.test.js` (jeklena ograja); vsak brez svojega popravka pade.
+### 6. En nalet cisterne je en trk (`tlOne` v `js/core.js`)
+
+Vlačilec cisterne, ki trči v ograjo, polpriklopnik (30 od 35 ton) v 0,13 s potisne vanjo še do petnajstkrat, vsakič s približno 85 % prejšnje hitrosti. Vsak potisk je štel kot nov, cel trk, zato je bila cisterna po enem samem naletu razbitina. Enako je štel vsak udarec cisterne v kabino, ko se zlomi (do 5 % vsakič, do petnajstkrat). Zdaj potiski v isto stvar, ki si sledijo v 0,25 s (`TLK.one`), seštejejo energijo (kvadrate) in ne poškodb; prvi da toliko kot prej, pnevmatika pa ima v enem trku eno priložnost, da poči. Gibanje je enako kot prej; velja samo za Realistično in samo za vozila s polpriklopnikom.
+
+| cisterna v betonsko ograjo, poškodba po 2 s | 60 km/h | 120 km/h | 200 km/h |
+|---|---|---|---|
+| 90°, obe fiziki | 35 → 14 % | 92 → 32 % | 100 → 56 % |
+| 60°, klasična | 27 → 11 % | 69 → 29 % | 100 → 52 % |
+| 60°, nova | 21 → 10 % | 54 → 24 % | 100 → 43 % |
+| 30°, klasična | enako | enako | 16 → 15 % |
+| 5° in 15°, klasična | enako | enako | enako |
+| 15° in 30°, nova | enako; 4 → 3 % | enako | 15 → 11 %, 25 → 18 % |
+
+Primerjava: isti vlačilec brez polpriklopnika dobi pri 90° in 120 km/h 10 %, sestav ima 6,7-krat več energije (koren iz tega je 2,6). Čelni trk dveh cistern (80 + 80 km/h) šteje 69 → 24 %.
+
+Meritev, ki je kazala neohranjeno gibalno količino pri vozilih s polpriklopnikom (razmerje 0,67–1,47 v `mase-razlicice.js --only prikolice`), ni napaka trka: brez oprijema gum vlačilca je razmerje v vseh 19 prizorih natanko 1,00, orodje v istem koraku šteje še zunanjo silo gum.
+
+### Ostane in testi
+
+Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
+
+Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti), `tests/promet-trki.test.js` (promet, 12 mest v koraku), `tests/drsenje.test.js` (jeklena ograja) in `tests/cisterna.test.js` (nalet cisterne); vsak brez svojega popravka pade.
