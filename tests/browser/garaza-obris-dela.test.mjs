@@ -7,7 +7,7 @@
 //  5. The cars whose panels are no range of the body (the doors cut out of the shell, a bonnet of the loft or the kit's 'cover'): VIHAR V8,
 //     SAMUM 4x4 and HUDOURNIK; every run says which car it looked at (the career opens LEV S, whatever car is saved).
 //   node tests/browser/garaza-obris-dela.test.mjs
-// @run 240 s
+// @run 400 s
 // @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -24,7 +24,7 @@ async function run(q, parts, car) {
     window.__find = (re) => { const r = new RegExp(re), L = []; for (let y = 240; y < 460; y += 3) for (let x = 4; x < 410; x += 3) if (r.test(key(__garage.G.pick(x, y)))) L.push([x, y]); return L; }; });
   const adv = (n) => page.evaluate(async n => { for (let i = 0; i < n; i++) { __garage.advance(0.25); await new Promise(r => setTimeout(r, 0)); } }, n);
   // (the picture: its pixels in the outline's blue and in white, the brightness of the shelves above the car)
-  const look = async () => { await page.evaluate(() => Garage3D.frame(0)); const png = (await page.screenshot()).toString('base64');
+  const look = async () => { await page.evaluate(() => Garage3D.frame(0)); const png = (await page.screenshot({ timeout: 180000 })).toString('base64');
     return page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
       const g = c.getContext('2d'); g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, c.width, c.height).data, blue = [], white = []; let sh = 0, n = 0;
       for (let y = 150; y < 640; y++) for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4, [r, G, b] = [D[i], D[i + 1], D[i + 2]];
@@ -58,7 +58,8 @@ async function run(q, parts, car) {
   await ctx.close(); return R;
 }
 try {
-  const [A, L] = await Promise.all([run('', PARTS), run('?gfx=low', PARTS.filter(p => p[0] !== 'wing'))]);
+  // (one page after the other: with software drawing a second garage being built keeps the first one's picture waiting past its time)
+  const A = await run('', PARTS), L = await run('?gfx=low', PARTS.filter(p => p[0] !== 'wing'));
   for (const [R, name, how] of [[A, 'door', ''], [A, 'wing', ''], [A, 'wheel', ''], [L, 'door', ', ?gfx=low'], [L, 'wheel', ', ?gfx=low']]) { const r = R[name], o = r.off || {};
     T.check('the ' + name + ' tapped' + how + ': blue all round it and nowhere else, a white line along it, its menu', r.ok && r.dim && r.line > 0.6 && (name !== 'door' || r.open > 0.95), J(r));
     T.check('the ' + name + how + ': the garage round it 58 % darker, at most 300 draw calls', r.dark > 0.36 && r.dark < 0.48 && r.calls <= 300, J([r.dark, r.calls]));
