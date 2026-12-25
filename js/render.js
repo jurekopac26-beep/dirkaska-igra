@@ -3133,6 +3133,18 @@ const Render = (function () {
       this.dirty = true;
       const L = this.log; if (L && !this.noLog && L.length < MK_LOG * 13) L.push(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0 || 0, y1 == null ? (y0 || 0) : y1, this.off ? 1 : 0);   // (a time trial's run: every mark it lays and whether it is off the road, marksRec)
     }
+    // an upright mark on a barrier's face from (x0, z0) to (x1, z1), lo .. hi m over the road's height there (y0, y1): a scrape along it
+    // (rubWall). In the same buffer, so no draw call of its own; never in a time trial's log (that keeps the marks on the road)
+    wall(x0, z0, x1, z1, lo, hi, r, g, b, a0, a1, y0, y1) {
+      const i = this.cur, p = this.pos, o = i * 12, c = this.col, q = i * 16; this.cur = (i + 1) % this.max;
+      if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
+      if (i >= this.n) { this.n = i + 1; this.mesh.geometry.setDrawRange(0, this.n * 6); }
+      p[o] = p[o + 3] = x0; p[o + 2] = p[o + 5] = z0; p[o + 1] = y0 + lo; p[o + 4] = y0 + hi;
+      p[o + 6] = p[o + 9] = x1; p[o + 8] = p[o + 11] = z1; p[o + 7] = y1 + lo; p[o + 10] = y1 + hi;
+      for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = k < 2 ? a0 : a1; }
+      if (this.fade) { this.born[i] = this.now; this.al[i * 2] = a0; this.al[i * 2 + 1] = a1; }
+      this.dirty = true;
+    }
     tick(now) {   // (a fading set: every 2 s its marks a little fainter, gone after this.fade seconds)
       this.now = now; if (!this.fade || now - this.lastFade < 2) return; this.lastFade = now; const B = this.born, A = this.al, c = this.col; let any = false;
       for (let i = 0; i < this.n; i++) { if (!B[i]) continue; const f = 1 - (now - B[i]) / this.fade, q = i * 16; if (f <= 0) B[i] = 0; const a0 = f > 0 ? A[i * 2] * f : 0, a1 = f > 0 ? A[i * 2 + 1] * f : 0; c[q + 3] = c[q + 7] = a0; c[q + 11] = c[q + 15] = a1; any = true; }
@@ -6138,7 +6150,7 @@ const Render = (function () {
         glows.add(_pkE.x - fx * 0.3, _pkE.y, _pkE.z - fz * 0.3, 1.6 * big, 1, 0.5, 0.15, 0.45 * night + 0.2);
       }
     } else if (f.pop > 0) f.pop -= dt;
-    if (c.air || spd < 2 || !near) { f.sc = f.pl = 0; return; }
+    if (c.air || spd < 2 || !near) { f.sc = f.pl = 0; if (f.rw) f.rw[3] = false; return; }
     // the barrier: a stream of sparks from the corner that rubs along it (and a burst for a light knock the stock sparks leave out)
     const q = c.q, T = curRace && curRace.track;
     if (q && q.br != null && spd > 3 && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && !c.inPit) {   // (on the pit road, c.inPit: no rail beside the car either, the circuit's barriers are not the lane's walls; in a side road, or in its mouth: no rail beside the car; the new map's free driving, T.free: no rails at all)
@@ -6146,10 +6158,16 @@ const Render = (function () {
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       if ((gap < 0.12 && !hillOn(T, q, side)) || (c.fxWall > 0 && c.fxWall <= 2.5)) {   // (a hill behind the line: no rail there to rub, hillOn)
         const sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, px = X + fx * sx + lx * sz + nx * side * Math.max(0, gap), pz = Z + fz * sx + lz * sz + nz * side * Math.max(0, gap);
+        const nw = XC.dust && v.xOn, mt = nw ? barMat(c) : 1, sm = sparkP.mute, gm = glows.mute;
+        if (nw && gap < 0.15 && T && !(q.k >= 0)) {   // (the scrape lies on the barrier's own line beside that corner, at the road's height there: the gap beside the car's middle is another one where the barrier closes in or leads away)
+          const N = T.N, B = side > 0 ? T.br : T.bl, u = q.a + q.t + ((px - X) * nz - (pz - Z) * nx) / T.ds, fl = Math.floor(u), t = u - fl, j = ((fl % N) + N) % N, k = (j + 1) % N, oj = side * (B[j] - 0.025), ok = side * (B[k] - 0.025);
+          rubWall(v, c, f, (T.px[j] + T.nx[j] * oj) * (1 - t) + (T.px[k] + T.nx[k] * ok) * t, (T.pz[j] + T.nz[j] * oj) * (1 - t) + (T.pz[k] + T.nz[k] * ok) * t, T.hy ? T.hy[j] * (1 - t) + T.hy[k] * t : gy, mt, live);
+        }
+        if (mt > 1) sparkP.mute = glows.mute = true;   // (Razbijanje · nov način: tyres, bales and timber give no spark; the numbers drawn all the same)
         f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
         while (f.sc >= 1) { f.sc -= 1; sparkP.emit(px, gy + 0.35 + R() * 0.3, pz, c.vx * 0.55 + (R() - 0.5) * 3 - nx * side * R() * 2, 1 + R() * 3, c.vz * 0.55 + (R() - 0.5) * 3 - nz * side * R() * 2, 0.2 + R() * 0.3, 0.85, 0.2, 1, 0.72 + R() * 0.2, 0.3, 1, 11, 1.2, gy); }
-        glows.add(px, gy + 0.5, pz, 1.4, 1, 0.7, 0.3, 0.3 + 0.3 * night);
-      } else f.sc = 0;
+        glows.add(px, gy + 0.5, pz, 1.4, 1, 0.7, 0.3, 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
+      } else { f.sc = 0; if (f.rw) f.rw[3] = false; }
     }
     // a formula's plank on the road at speed (the prototype's too): bursts of sparks from under its floor, trailing behind (more over a kerb; a shower on landing)
     if (v.noHead || (v.fp && v.fp.lm)) {
@@ -8546,7 +8564,7 @@ const Render = (function () {
     const k = Math.max(1, Math.abs(n || 1)), nb = Math.max(4, Math.round(14 / Math.sqrt(k))), ns = Math.max(2, Math.round(10 / k)), pc = colArr(c.color);
     for (let i = 0; i < nb; i++) { const q = i < nb * 0.65 ? [0.2, 0.2, 0.22] : pc; particles.emit(wx, wy, wz, c.vx * 0.6 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.6 + (rRnd() - 0.5) * 5, 0.9 + rRnd() * 0.5, 0.22, 0.16, q[0], q[1], q[2], 0.9, 9, 0.7, y); }
     for (let i = 0; i < ns; i++) { const a = rRnd() * Math.PI * 2, sp = 3 + rRnd() * 6; sparkP.emit(wx, wy, wz, c.vx * 0.5 + Math.cos(a) * sp, 1.5 + rRnd() * 3.5, c.vz * 0.5 + Math.sin(a) * sp, 0.25 + rRnd() * 0.3, 0.7, 0.18, 1, 0.8 + rRnd() * 0.15, 0.32, 1, 11, 1.2, y); }
-    if (!(n < 0)) sparkP.emit(wx, wy, wz, c.vx * 0.5, 0.4, c.vz * 0.5, 0.14, 2.6, 3.4, 1, 0.82, 0.45, 0.85, 0, 0, y);
+    if (!(n < 0) && !XC.dust) sparkP.emit(wx, wy, wz, c.vx * 0.5, 0.4, c.vz * 0.5, 0.14, 2.6, 3.4, 1, 0.82, 0.45, 0.85, 0, 0, y);   // (a bright flash: not in Razbijanje · nov način, the user's)
   }
   // the spare wheels (Core.SPARE: a part's entry spare, docs/deli.md »Rezervno kolo«; never loose, kitParts): from SPARE.wob of the car's
   // damage each wobbles on its carrier as if it were about to come off, more and more (KIT_SPARE: deg0 at SPARE.wob, deg1 at SPARE.off)
@@ -10483,7 +10501,7 @@ const Render = (function () {
   // XSH_N, enough to keep every piece of a race on the road (only past that the oldest go first); a new race clears it
   const XSH_N = 6000; let xSh = null; const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xe = new THREE.Euler(), _xv = new THREE.Vector3(), _xs = new THREE.Vector3();
   const XSH_GLASS = new THREE.Color(0xe4f6ff), XSH_TAIL = new THREE.Color(0xff2a14), XSH_LENS = new THREE.Color(0xfff4d8);
-  function xShards(n, wx, wy, wz, out, vx, vz, col, sl) {   // (sl: the road's slope there along x and z, the pieces lie on it)
+  function xShards(n, wx, wy, wz, out, vx, vz, col, sl, lg) {   // (sl: the road's slope there along x and z, the pieces lie on it; lg: long thin ones, that much longer: knockFx's strips)
     if (!scene) return;
     if (!xSh) ownRnd(() => xShardsMake());
     if (!xSh) return;
@@ -10493,7 +10511,7 @@ const Render = (function () {
       const a = rRnd() * Math.PI * 2, r = 0.15 + Math.pow(rRnd(), 0.7) * 1.4, fw = rRnd() * Math.min(1.5, sp * 0.06);   // (round the pane, out from it, some carried on with the car)
       _xv.set(wx + Math.cos(a) * r * 0.7 + out[0] * r * 0.6 + vx / sp * fw, wy + 0.012 + rRnd() * 0.006, wz + Math.sin(a) * r * 0.7 + out[1] * r * 0.6 + vz / sp * fw);
       if (sl) _xv.y += (_xv.x - wx) * sl[0] + (_xv.z - wz) * sl[1];
-      _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = 0.6 + rRnd() * 1.1; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6));
+      _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = 0.6 + rRnd() * 1.1; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6)); if (lg) { _xs.x *= lg; _xs.z *= 0.32; }
       if (xQuiet) continue;   // (the numbers drawn all the same)
       xSh.setMatrixAt(xSh.k, _xm.compose(_xv, _xq, _xs)); xSh.setColorAt(xSh.k, col || XSH_GLASS); xShSpot(xSh.k, _xv.x, _xv.y, _xv.z, k);
       xSh.k = (xSh.k + 1) % XSH_N; xSh.count = Math.min(XSH_N, xSh.count + 1);
@@ -11549,9 +11567,11 @@ const Render = (function () {
       particles.cap = Infinity;
     }
     // sparks
-    if (c.fxWall > 2.5) { sparks(c.wallX, c.wallZ, c.fxWall, yb); }
-    if (c.fxCar > 3 && !c.fxQ) { sparks(c.contactX, c.contactZ, c.fxCar * 0.7, yb, c.fxCar > 7 || Core.TX.cv === 5); }   // (c.fxQ: Trki med avti: Iskre izklop, a knock between cars without sparks or dust; the bright flash only in a hard knock, over 7 m/s: the user's, a touch does not light up; Stara, the old knock: as before, at every knock)
-    if (XC.dust && (c.fxWall > 4 || (c.fxCar > 4 && !c.fxQ))) { const w = c.fxCar > c.fxWall && !c.fxQ, px = w ? c.contactX : c.wallX, pz = w ? c.contactZ : c.wallZ, n = Math.min(14, 4 + (w ? c.fxCar : c.fxWall)), gy = c.roadY || 0;   // (Razbijanje · nov način: a puff of dust and bits at the knock)
+    const kn = XC.dust && v.xOn && Core.TX.cv === 6, hm = kn ? barMat(c) : 1, sm = sparkP.mute;   // (kn: Razbijanje · nov način with the knocks Realistična: by what was hit, KNOCK; no bright flash: the user's)
+    if (c.fxWall > 2.5) { if (hm > 1) sparkP.mute = true; sparks(c.wallX, c.wallZ, c.fxWall, yb, !kn); sparkP.mute = sm; }   // (off tyres, bales and timber no sparks: their random numbers drawn all the same)
+    if (c.fxCar > 3 && !c.fxQ) { sparks(c.contactX, c.contactZ, c.fxCar * 0.7, yb, !kn && (c.fxCar > 7 || Core.TX.cv === 5)); }   // (c.fxQ: Trki med avti: Iskre izklop, a knock between cars without sparks or dust; the bright flash only in a hard knock, over 7 m/s: the user's, a touch does not light up; Stara, the old knock: as before, at every knock)
+    if (kn) { if (c.fxWall > 3 || (c.fxCar > 3 && !c.fxQ)) knockFx(v, c, hm); }
+    else if (XC.dust && (c.fxWall > 4 || (c.fxCar > 4 && !c.fxQ))) { const w = c.fxCar > c.fxWall && !c.fxQ, px = w ? c.contactX : c.wallX, pz = w ? c.contactZ : c.wallZ, n = Math.min(14, 4 + (w ? c.fxCar : c.fxWall)), gy = c.roadY || 0;   // (Razbijanje · nov način: a puff of dust and bits at the knock)
       for (let k = 0; k < n; k++) { const a = rRnd() * Math.PI * 2, sp = 1 + rRnd() * 2.5; particles.emit(px + Math.cos(a) * 0.5, gy + 0.3 + rRnd() * 0.5, pz + Math.sin(a) * 0.5, Math.cos(a) * sp + c.vx * 0.2, 0.4 + rRnd(), Math.sin(a) * sp + c.vz * 0.2, 0.7 + rRnd() * 0.6, 0.8, 3 + rRnd() * 2, 0.74, 0.7, 0.64, 0.42, -0.06, 2, gy); }
       for (let k = 0; k < n * 0.6; k++) particles.emit(px, gy + 0.5, pz, (rRnd() - 0.5) * 7 + c.vx * 0.4, 1.5 + rRnd() * 3, (rRnd() - 0.5) * 7 + c.vz * 0.4, 0.6 + rRnd() * 0.5, 0.12, 0.08, 0.2, 0.2, 0.22, 0.95, 9, 0.7, gy); }
     // (P4, Realistična: a hard knock into a concrete wall, over 8 m/s into it, breaks grit off it: a coarse pale cloud that stays low and close, thrown back
@@ -11595,6 +11615,51 @@ const Render = (function () {
       const p = wheelWorld(c, -M.len * 0.5 - 0.1, 0.35, x, z, h);
       for (let k = 0; k < 3; k++) particles.emit(p.x, 0.35 + yb, p.z, -Math.cos(h) * 3 + (Math.random() - 0.5), 0.3, -Math.sin(h) * 3 + (Math.random() - 0.5), 0.14, 0.35, 0.8, 1, 0.55 + Math.random() * 0.3, 0.1, 0.95, 0, 3, yb);
     }
+  }
+  // what the barrier on car c's side is made of (the one it touches is the nearer one, q.d's side): Track.snov's 0 a steel rail, 1 concrete or
+  // stone, 2 tyres, 3 straw bales, 4 timber, the physics' own answer; without its data the world's (barKind), else concrete; -1: nothing is
+  // drawn on the line there
+  function barMat(c) {
+    const T = curTrack, q = c.q; if (!T || T.free || !q || !(q.i >= 0) || q.k >= 0 || c.inPit) return 1;
+    const sd = q.d > 0 ? 1 : -1, o = sd > 0 ? T.ogr : T.ogl, b = world && world.barKind ? world.barKind(q.i, sd) : o ? o[q.a] : 1;
+    return b < 0 ? -1 : o ? T.snov(q, sd) : b;
+  }
+  // a knock's dust and bits by what was hit (Razbijanje · nov način, Realistična), how many by how fast it was (m/s into it), not by the
+  // car's damage. dust: r, g, b, alpha, size; bit: r, g, b of the barrier's own crumbs, own: the share of the bits that are the car's paint
+  // (car to car: all of them, and each of the two throws its own colour), g their weight, n how many, t how long they fly; lay: what stays
+  // lying on the road (xShards, no draw call more): from v m/s on, n + k a m/s, max at most, col, lg long thin ones (torn strips, splinters)
+  const KNOCK = {
+    '-1': { dust: [0.74, 0.7, 0.64, 0.36, 0.9], bit: [0.5, 0.48, 0.44], own: 0.7, g: 10, n: 0.8, t: 1 },
+    0: { dust: [0.6, 0.57, 0.52, 0.3, 0.75], bit: [0.72, 0.72, 0.7], own: 0.7, g: 10, n: 1, t: 1, lay: { v: 10, n: 2, k: 0.25, max: 6, lg: 1.5, col: new THREE.Color(0x9a9c9e) } },
+    1: { dust: [0.83, 0.81, 0.76, 0.46, 1.1], bit: [0.68, 0.67, 0.63], own: 0.3, g: 12, n: 1.1, t: 1, lay: { v: 8, n: 2, k: 0.35, max: 9, col: new THREE.Color(0xb4b0a6) } },
+    2: { dust: [0.46, 0.45, 0.43, 0.38, 0.9], bit: [0.5, 0.49, 0.47], own: 0.5, g: 9, n: 0.5, t: 1 },
+    3: { dust: [0.84, 0.75, 0.52, 0.36, 1.05], bit: [0.88, 0.76, 0.42], own: 0, g: 2.6, n: 2.2, t: 2.2, lay: { v: 5, n: 5, k: 0.5, max: 16, lg: 1.4, col: new THREE.Color(0xd8bc6a) } },
+    4: { dust: [0.6, 0.5, 0.39, 0.32, 0.8], bit: [0.64, 0.48, 0.3], own: 0.2, g: 10, n: 1.4, t: 1.1, lay: { v: 6, n: 3, k: 0.4, max: 10, lg: 1.6, col: new THREE.Color(0x9b7a50) } },
+    5: { dust: [0.74, 0.7, 0.64, 0.32, 0.85], bit: null, own: 1, g: 10, n: 1, t: 1 } };
+  const _kn = [0, 0];
+  function knockFx(v, c, mt) {
+    const car = c.fxCar > c.fxWall && !c.fxQ, px = car ? c.contactX : c.wallX, pz = car ? c.contactZ : c.wallZ, w = car ? c.fxCar : c.fxWall, K = KNOCK[car ? 5 : mt] || KNOCK[1], gy = c.roadY || 0; if (px == null) return;
+    const D = K.dust, B = K.bit, P = v.pc || (v.pc = colArr(c.color || 0x888888)), wet = wetW > 0.1, nd = Math.min(15, 2 + w * 0.85) * (wet ? 0.45 : 1), nb = Math.min(38, (2 + w * 1.15) * K.n), sp0 = 3.5 + Math.min(8, w * 0.4);
+    // away from what was hit: off a barrier towards the road, off another car towards this one
+    let ox = 0, oz = 0; if (!car && c.q && c.q.i >= 0 && !(c.q.k >= 0) && curTrack && !curTrack.free) { const sd = c.q.d > 0 ? -1 : 1; ox = sd * curTrack.nx[c.q.i]; oz = sd * curTrack.nz[c.q.i]; } else { ox = c.x - px; oz = c.z - pz; const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l; }
+    for (let k = 0; k < nd; k++) { const a = rRnd() * Math.PI * 2, sp = 0.6 + rRnd() * (1.4 + w * 0.12), sh = 0.92 + rRnd() * 0.12;
+      particles.emit(px + Math.cos(a) * 0.4, gy + 0.25 + rRnd() * 0.5, pz + Math.sin(a) * 0.4, Math.cos(a) * sp + ox * w * 0.08 + c.vx * 0.2, 0.3 + rRnd(), Math.sin(a) * sp + oz * w * 0.08 + c.vz * 0.2, 0.7 + rRnd() * 0.7, 0.7 * D[4], (2.4 + rRnd() * 2) * D[4], D[0] * sh, D[1] * sh, D[2] * sh, D[3] * (wet ? 0.7 : 1), -0.05, 2, gy); }
+    for (let k = 0; k < nb; k++) { const C = !B || rRnd() < K.own ? P : B, sz = 0.09 + rRnd() * 0.09, sh = 0.88 + rRnd() * 0.18;
+      particles.emit(px, gy + 0.35 + rRnd() * 0.4, pz, (rRnd() - 0.5) * sp0 + ox * w * 0.16 + c.vx * 0.4, 1.2 + rRnd() * (2 + w * 0.09), (rRnd() - 0.5) * sp0 + oz * w * 0.16 + c.vz * 0.4, (0.6 + rRnd() * 0.6) * K.t, sz, sz * 0.75, C[0] * sh, C[1] * sh, C[2] * sh, 0.95, K.g, 0.7, gy); }
+    const L = K.lay; if (!L || w < L.v || v.fresh || v.rep || !curTrack || curTrack.def.test || curTrack.def.pending) return;
+    _kn[0] = ox; _kn[1] = oz; xShards(Math.round(Math.min(L.max, L.n + (w - L.v) * L.k)), px + ox * 0.45, gy, pz + oz * 0.45, _kn, c.vx, c.vz, L.col, null, L.lg);
+  }
+  // the scrape a car leaves on a barrier it rubs along (Razbijanje · nov način): a stripe of its own paint with a wider grey scuff round it,
+  // as long as the rub, bit by bit from where the contact was last (f.rw: x, z, y, laid, how strong there: now more, now less paint); a rail takes it on its beam only. Steel, concrete
+  // and timber; the skid marks' own buffer (Skids.wall), so no draw call more. Not where the car's other corner took over, not over a jump
+  function rubWall(v, c, f, x, z, y, mt, live) {
+    const L = f.rw || (f.rw = [0, 0, 0, false, 0]), d = (x - L[0]) ** 2 + (z - L[1]) ** 2;
+    if (!live || !skids || mt < 0 || mt === 2 || mt === 3 || (sparkP.mute && !c.isPlayer) || v.fresh || curTrack.def.test || curTrack.def.pending || !(curTrack.ogr || (world && world.barKind))) { L[3] = false; return; }   // (nor where nobody says what stands on the line)
+    if (!L[3] || d > 12) { L[0] = x; L[1] = z; L[2] = y; L[3] = true; L[4] = 0; return; }
+    if (d < 0.2) return;
+    const P = v.pc || (v.pc = colArr(c.color || 0x888888)), a = clamp(0.35 + c.speed / 70, 0.35, 0.8) * (0.45 + 0.55 * rRnd()), b = L[4], lo = mt === 0 ? 0.48 : 0.3, hi = mt === 0 ? 0.74 : 0.78, g = mt === 1 ? 0.3 : 0.42;
+    skids.wall(L[0], L[1], x, z, lo, hi, g, g, g * 0.97, b * 0.5, a * 0.5, L[2], y); skids.wall(L[0], L[1], x, z, lo + 0.1, hi - 0.09, P[0], P[1], P[2], b, a, L[2], y);
+    L[0] = x; L[1] = z; L[2] = y; L[4] = a;
   }
   function sparks(x, z, imp, y, flash = true) {   // (flash: the bright flash at the contact; off for a light knock between cars)
     if (x == null) return;
