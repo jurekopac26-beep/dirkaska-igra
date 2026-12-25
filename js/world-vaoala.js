@@ -24,7 +24,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.vaoala) return;
   const API = World.api, L = API.PL_LOOK.vaoala;
-  const { caGround, caSlope, clamp, cyl, ico, lerp, rpHash, vrLC, vrNear } = API;
+  const { caGround, caSlope, clamp, cyl, ico, lerp, puff, rpHash, vrLC, vrLCf, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
   // the far sea: open water off the north coast of Upolu
@@ -52,7 +52,19 @@
   const box = World.box;
 
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-  const FERN = [0.24, 0.46, 0.13], FERN2 = [0.36, 0.56, 0.18], TRUNK = [0.24, 0.17, 0.12], VINE = [0.42, 0.58, 0.12], VINE2 = [0.34, 0.5, 0.1];
+
+  // the ground: about a tenth of the satellite's cells near the road (def.col) are white with cloud, which left the grass pale as chalk above
+  // Tiapapata (~2500 m): their brightness is held to that of the clear cells' median; and the plots of the villages (lc 3) are lawn between the
+  // houses, not grey yard (the houses, car parks and side roads are drawn as shapes of their own; the lawn: an assumption, no source by plot)
+  L.satL = 0.4;
+  const gcol0 = L.gcol;
+  L.gcol = function (x, z, A, c, dd) {
+    if (gcol0) gcol0(x, z, A, c, dd);
+    const vi = vrLCf(x, z, 3) * 0.6; if (vi <= 0) return;
+    for (let k = 0; k < 3; k++) c[k] = lerp(c[k], (L.grass[k] + L.grassDry[k]) / 2, vi);
+  };
+
+  const FERN = [0.24, 0.46, 0.13], FERN2 = [0.36, 0.56, 0.18], TRUNK = [0.24, 0.17, 0.12], VINE = [0.3, 0.47, 0.13], VINE2 = [0.23, 0.4, 0.11];
   const BAN = [0.32, 0.56, 0.16], BAN2 = [0.5, 0.6, 0.22], BANDRY = [0.55, 0.47, 0.26], STEM = [0.44, 0.5, 0.26];
   const BREAD = [0.13, 0.31, 0.1], BUSH = [0.16, 0.34, 0.11], CROTON = [[0.62, 0.16, 0.1], [0.78, 0.6, 0.12], [0.22, 0.4, 0.14], [0.55, 0.3, 0.1]];
 
@@ -77,17 +89,45 @@
     for (let k = 0; k < 6; k++) frond(g, x, y + h, z, (k + q) / 6 * 6.283 + q, 1.7 + 0.5 * rpHash(k, q * 31), 0.34, 0.45, 0.7,
       k === 5 && wild ? BANDRY : BAN, k === 5 && wild ? BANDRY : BAN2);
   }
-  function breadfruit(g, x, y, z, q, r_) {   // a breadfruit tree: a short trunk, a broad dark crown
-    cyl(g, x, y - 0.2, z, 0.22, 3.6, 4, TRUNK, null, 0.17);
-    ico(g, x, y + 5.2, z, 3.1 + q, 0.72, BREAD, r_, 0.25);
+  // leaves over a clump (centre x, y, z, radius r, flattened by sy): n kites lying on its upper side, tipped out of it, light and dark, so that
+  // the crown's outline is broken and it reads as foliage; spread evenly (the golden angle), hl and hw a leaf's half length and half width
+  function leaves(g, x, y, z, r, sy, n, hl, hw, c0, c1, r_) {
+    const inn = [x, y - r * sy, z], a0 = r_() * 6.283;
+    for (let k = 0; k < n; k++) {
+      const u = 1 - (k + 0.5) / n * 1.15, w = Math.sqrt(Math.max(0, 1 - u * u)), a = a0 + k * 2.39996, c = Math.cos(a), s = Math.sin(a), f = 0.9 + 0.2 * r_(), hk = 0.75 + 0.5 * r_();
+      const px = x + c * w * r * f, py = y + u * r * sy * f, pz = z + s * w * r * f, tw = (r_() - 0.5) * 1.6, ca = Math.cos(a + tw), sa = Math.sin(a + tw), L1 = hl * hk, W1 = hw * hk;
+      const dy = L1 * (0.25 - 0.75 * w), col = mix(c0, c1, r_()), sd = 0.8 + 0.25 * (u * 0.5 + 0.5), ct = sh(col, sd * 1.12), cb = sh(col, sd * 0.86);
+      const B = [px - ca * L1 * 0.7, py - dy * 0.5, pz - sa * L1 * 0.7], E = [px + ca * L1, py + dy, pz + sa * L1], M = [px - sa * W1, py + 0.12 * hl, pz + ca * W1], N = [px + sa * W1, py + 0.12 * hl, pz - ca * W1];
+      g.triO(B, M, E, cb, inn, col, ct); g.triO(B, N, E, cb, inn, col, ct);
+    }
+  }
+  const BREAD2 = [0.22, 0.42, 0.13];
+  function breadfruit(g, x, y, z, q, r_) {   // a breadfruit tree: a short trunk, a broad dark crown of four clumps under big lobed leaves
+    cyl(g, x, y - 0.2, z, 0.22, 4, 5, TRUNK, null, 0.15);
+    const R = 2.2 + 0.7 * q, a0 = q * 9;
+    puff(g, x, y + 6, z, R, 0.8, BREAD, r_, 0.25, 0.55, 1.15); leaves(g, x, y + 6, z, R, 0.8, 26, 0.75, 0.36, BREAD, BREAD2, r_);
+    for (let k = 0; k < 3; k++) { const a = a0 + k * 2.094, d = R * 0.85, h = 4.5 + 0.8 * rpHash(k, q * 53), cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d;
+      puff(g, cx, y + h, cz, R * 0.8, 0.75, BREAD, r_, 0.25, 0.5, 1.05); leaves(g, cx, y + h, cz, R * 0.8, 0.75, 18, 0.7, 0.34, BREAD, BREAD2, r_); }
   }
   const BARK = [0.62, 0.6, 0.52], CANOPY = [0.16, 0.34, 0.11], CANOPY2 = [0.22, 0.4, 0.13];
-  function pioneer(g, x, y, z, h, q, r_) {   // a pioneer tree of the secondary forest: a tall thin pale trunk, a flat umbrella crown
+  function pioneer(g, x, y, z, h, q, r_) {   // a pioneer tree of the secondary forest: a tall thin pale trunk, three flat tiers of an umbrella crown
     cyl(g, x, y - 0.2, z, 0.16, h + 0.2, 4, BARK, null, 0.11);
-    ico(g, x, y + h + 0.6, z, 2.8 + 1.6 * q, 0.34, mix(CANOPY, CANOPY2, q), r_, 0.25);
+    const col = mix(CANOPY, CANOPY2, q), R = 1.9 + 0.9 * q;
+    for (let k = 0; k < 3; k++) { const a = q * 11 + k * 2.094, d = R * 0.75, cy = y + h + 0.2 + 0.5 * k, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d;
+      puff(g, cx, cy, cz, R, 0.36, col, r_, 0.25, 0.55, 1.1); leaves(g, cx, cy, cz, R, 0.36, 8, 0.7, 0.36, col, CANOPY2, r_); }
   }
-  function vine(g, x, y, z, r, q, r_) {   // the vine's blanket over the bush: a low lime-green mound
-    ico(g, x, y + r * 0.35, z, r, 0.55, mix(VINE, VINE2, q), r_, 0.3);
+  function vine(g, x, y, z, r, q, r_, far) {   // the vine's blanket over the bush: a low mound of two or three uneven humps under broad heart-shaped leaves (far: the second band, fewer and larger leaves)
+    const n = !far && r > 2.6 ? 3 : 2, col = mix(VINE, VINE2, q);
+    for (let k = 0; k < n; k++) { const a = q * 17 + k * 6.283 / n, d = r * 0.42, rr = r * (0.72 - 0.12 * k), cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, cy = caGround(cx, cz) + rr * 0.12, f = 0.62 + 0.2 * rpHash(k, q * 71);
+      puff(g, cx, cy, cz, rr, f, VINE2, r_, 0.3, 0.45, 0.95); leaves(g, cx, cy, cz, rr, f, Math.round(far ? 8 + rr * 4 : 12 + rr * 9), far ? 0.62 : 0.5, far ? 0.44 : 0.35, VINE2, col, r_); }
+  }
+  function shrub(g, x, y, z, r, r_) {   // a bush of the open ground: one low clump under small leaves
+    puff(g, x, y + r * 0.3, z, r, 0.75, BUSH, r_, 0.3, 0.5, 1.05); leaves(g, x, y + r * 0.3, z, r, 0.75, 26, 0.34, 0.18, BUSH, [0.28, 0.46, 0.15], r_);
+  }
+  const GRASS = [[0.28, 0.46, 0.15], [0.36, 0.5, 0.18], [0.22, 0.4, 0.13]];
+  function tuft(g, x, y, z, h, q) {   // a tuft of tall grass or low fern: six blades fanning out
+    for (let k = 0; k < 6; k++) { const a = (k + q) * 1.047 + rpHash(k, q * 131) * 0.6, c = Math.cos(a), s = Math.sin(a), l = h * (0.55 + 0.35 * rpHash(k, q * 61)), w = 0.12, col = GRASS[(k + Math.floor(q * 3)) % 3];
+      leafTri(g, [x - s * w, y - 0.05, z + c * w], [x + s * w, y - 0.05, z - c * w], [x + c * l, y + h * (0.6 + 0.4 * rpHash(k, q * 17)), z + s * l], sh(col, 0.7), sh(col, 1.1)); }
   }
 
   const CLOTH = [0.13, 0.31, 0.18], CLOTH2 = [0.14, 0.33, 0.19], POST = [0.6, 0.6, 0.58], CONC = [0.62, 0.6, 0.56], PAINT = [0.86, 0.86, 0.82];
@@ -121,7 +161,7 @@
   }
   // a garden's croton: a low green bush with a few coloured leaves standing out of it (a plain red or yellow ball read as a painted boulder)
   function croton(g, x, y, z, q, r_) {
-    ico(g, x, y + 0.42, z, 0.62, 0.9, [0.2, 0.38, 0.13], r_, 0.3);
+    puff(g, x, y + 0.36, z, 0.5, 0.9, [0.2, 0.38, 0.13], r_, 0.3, 0.55, 1.05);
     for (let k = 0; k < 8; k++) { const col = CROTON[Math.floor(rpHash(k, q * 977) * 4)]; frond(g, x, y + 0.45, z, (k + q) / 8 * 6.283, 0.8 + 0.25 * rpHash(k, q * 331), 0.17, 0.5, -0.1 - 0.25 * (k % 2), sh([0.24, 0.42, 0.14], 0.9), sh(col, 0.85)); }
   }
   // a car park: its outline draped over the ground in cells of ~1.5 m, the gravel's tone a little uneven
@@ -170,6 +210,9 @@
   // buildings OpenStreetMap has around the road carries building:colour, so none is pastel. One shape per part for each of three proportions of length to width
   // (the footprint's area kept), written into the scenery chunks, which the shared world filled with its huts before: no draw calls of their own.
   let HOUSES = [];
+  // the one building the map calls a church by the road (building=church, way 1433887306, 25 x 16 m): white, its walls and roof higher than a
+  // house's (OpenStreetMap gives no height: an assumption); no tower, no cross, no name (nothing of them on the map)
+  const CHURCH = [-861.2, 1730.7];
   const AB = [1.15, 1.6, 2.3];   // the three proportions (length / width) of the unit shapes
   const WALL = [[0.93, 0.93, 0.9], [0.95, 0.94, 0.91], [0.88, 0.88, 0.86], [0.91, 0.89, 0.83]];   // neutral, light (no building:colour in OSM)
   const houseGeo = (a, part) => {   // the unit shape: 1 long (x) and 1 / a wide (z); heights in metres (walls 2.6 m, the plinth 1 m down, the roof's rise 1)
@@ -203,11 +246,12 @@
       let Lb = b.L, Wb = b.W, ang = b.ang; if (Wb > Lb) { Lb = b.W; Wb = b.L; ang += Math.PI / 2; }
       const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2], [Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-      const r = Lb / Wb, j = r < 1.36 ? 0 : r < 1.92 ? 1 : 2, sxz = Math.sqrt(Lb * Wb * AB[j]), small = b.kind === 1, fl = hi + (small ? 0.15 : 0.4), wh = small ? 0.85 : 1;
-      const g = b.site ? new World.GB() : k.scen.get(b.x, b.z), P = parts[j], wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.04), rf = vary(L.roofs[Math.floor(R() * L.roofs.length)], R, 0.07);
+      const r = Lb / Wb, j = r < 1.36 ? 0 : r < 1.92 ? 1 : 2, sxz = Math.sqrt(Lb * Wb * AB[j]), small = b.kind === 1, ch = !b.site && Math.hypot(b.x - CHURCH[0], b.z - CHURCH[1]) < 4, fl = hi + (small ? 0.15 : 0.4), wh = ch ? 1.8 : small ? 0.85 : 1;
+      const g = b.site ? new World.GB() : k.scen.get(b.x, b.z), P = parts[j], wl0 = vary(WALL[Math.floor(R() * WALL.length)], R, 0.04), rf = vary(L.roofs[Math.floor(R() * L.roofs.length)], R, 0.07);
+      const wl = ch ? [0.95, 0.95, 0.93] : wl0; if (ch && k.out) k.out.vaoalaChurch = 1;
       put(g, P[0], b.x, fl, b.z, c, s, sxz, fl - lo + 0.3, vary([0.64, 0.62, 0.58], R, 0.05));
       put(g, P[1], b.x, fl, b.z, c, s, sxz, wh, wl);
-      put(g, P[2], b.x, fl + 2.6 * wh, b.z, c, s, sxz, clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2), rf);
+      put(g, P[2], b.x, fl + 2.6 * wh, b.z, c, s, sxz, clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2) * (ch ? 1.7 : 1), rf);
       if (!b.site) n++;
     }
     return n;
@@ -239,16 +283,28 @@
         if (!vil && (c === 1 || c === 2)) {   // the forest's edge and the bush
           if (q2 < 0.34) { treeFern(g, x, y, z, 2.2 + 2.6 * q, 2.2 + q, q2 * 9); st.fern++; }
           else if (q2 < 0.56) { banana(g, x, y, z, 2.3 + q, q2 * 5, 1); st.banana++; }
-          else { vine(g, x, y, z, 1.6 + 2.2 * q2, q, r_); st.vine++; }
+          else { vine(g, x, y, z, Math.min(1.6 + 2.2 * q2, 0.5 + o * 0.9), q, r_); st.vine++; }
         } else if (vil) {   // the gardens by the houses
           if (q2 < 0.4) { banana(g, x, y, z, 2.1 + q * 0.8, q2 * 5, 0); st.banana++; }
           else if (q2 < 0.52 && o > 6) { breadfruit(g, x, y, z, q, r_); st.bread++; }
-          else if (q2 < 0.62) { croton(g, x, y, z, q, r_); st.bush++; }
-        } else if (q2 < 0.3) {   // the open ground: a few clumps of fern and bush, banana gone wild
+          else if (q2 < 0.74) { croton(g, x, y, z, q, r_); st.bush++; }
+        } else if (q2 < 0.48) {   // the open ground: a few clumps of fern and bush, banana gone wild
           if (q2 < 0.12) { treeFern(g, x, y, z, 1.6 + 1.5 * q, 1.8, q2 * 9); st.fern++; }
           else if (q2 < 0.2) { banana(g, x, y, z, 2 + q, q2 * 5, 1); st.banana++; }
-          else { ico(g, x, y + 0.5, z, 1.1 + q, 0.7, sh(BUSH, 0.9 + 0.3 * q), r_, 0.3); st.bush++; }
+          else { shrub(g, x, y, z, 1 + 0.7 * q, r_); st.bush++; }
         }
+      }
+    }
+    // tall grass and low fern beyond the mown verge: tufts in drifts, thick along the forest and the bush, thin by the gardens
+    st.tuft = 0;
+    for (let s = s0 - 40; s < sF + 150; s += 0.8) {
+      if (Math.abs(s - s0) < 22 || Math.abs(s - sF) < 30) continue;
+      for (const side of [-1, 1]) {
+        const q = rpHash(Math.round(s * 10) + 15485, side + 57), drift = 0.5 + 0.5 * Math.sin(s * 0.09 + side * 2) * Math.sin(s * 0.031 + side), [x, z] = onSide(s, side, 0.7 + q * q * 9);
+        const c = vrLC(x, z), vil = c === 3 || nearHouse(x, z, 18); if (rpHash(Math.round(s * 7) + 32452, side + 71) > (vil ? 0.15 : c === 1 || c === 2 ? 0.55 + 0.45 * drift : 0.75 * drift)) continue;
+        if (excluded(x, z) || !clearOf(x, z, 0.5) || caSlope(x, z) > 1.1) continue;
+        const g = chunk(x, z); if (!g) continue;
+        tuft(g, x, caGround(x, z), z, 0.6 + 0.6 * q, q); st.tuft++;
       }
     }
     // the second band, 14-36 m out where the land cover is forest or bush: denser and taller than the edge, so the road runs in a green cut
@@ -261,7 +317,7 @@
         const c = vrLC(x, z); if (c !== 1 && c !== 2 || nearHouse(x, z, 25)) continue;
         const g = chunk(x, z); if (!g) continue;
         const y = caGround(x, z), q2 = rpHash(Math.round(s * 7) + row * 104729, side + 43);
-        if (q2 < 0.45) { vine(g, x, y, z, 2.4 + 2.4 * q, q2 * 2, r_); st.vine++; }
+        if (q2 < 0.45) { vine(g, x, y, z, 2.4 + 2.4 * q, q2 * 2, r_, 1); st.vine++; }
         else if (q2 < 0.7) { treeFern(g, x, y, z, 3 + 2.5 * q, 2.4 + q, q2 * 9); st.fern++; }
         else if (q2 < 0.9) { pioneer(g, x, y, z, 6 + 3 * q, q, r_); st.pioneer = (st.pioneer || 0) + 1; }
         else { banana(g, x, y, z, 2.4 + q, q2 * 5, 1); st.banana++; }

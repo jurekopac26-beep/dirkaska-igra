@@ -61,4 +61,14 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 8 m, na vsej progi s podaljškom vred; sredinska črta je enaka, ograje so ostale na svojem mestu. Čas samodejnega voznika je skoraj enak (suho 93,5 → 93,0 s, zima 110,4 → 109,9 s), zato medalje in `recId` ostanejo. Slike (levo prej, desno zdaj): `docs/slike/vaoala/vaoala-sirina-9m-*.webp`.
 
+**Videz ob cesti (25. 12. 2026)**, samo v `js/world-vaoala.js` in podatkih proge:
+
+- **Rastline**: ovijalka, kruhovci, pionirska drevesa, grmi in krotoni so sestavljeni iz več nižjih kop z listi po površju; prej je bila vsaka krošnja ena oglata kepa. Zelena ovijalke je manj rumena. Blazine ovijalke ob ograji so manjše, da ne segajo čeznjo.
+- **Visoka trava** in nizka praprot v šopih ob robu košenega pasu, gosto ob gozdu, redko ob vrtovih; na odprtem svetu več grmov in vrtnih rastlin.
+- **Barva tal**: približno desetina celic Sentinel-2 v pasu ob cesti je belih (sklep po barvi: oblaki), zato je bila trava pri ~2500 m bleda. Svetlost posnetka je omejena (`L.satL` 0,4); parcele vasi so trata namesto sivega dvorišča.
+- **Stranske ceste** (`stranske`, OpenStreetMap, ODbL) na podaljšanem delu: 20 namesto 10.
+- **Cerkev** pri ~2260 m (`building=church`, pot 1433887306): bela, višja od hiš; brez zvonika, križa in imena, ker jih zemljevid nima.
+- **Domneve brez vira**: vrste in gostota rastlin, trata na parcelah, višina cerkve. Odprto licencirane fotografije iz tega okolja niso bile dosegljive, zato primerjave s fotografijo še ni.
+- **Meritve** (telefon, 844 × 390): največ 140 klicev risanja in 695 tisoč oglišč na sliko, povprečje 134 in 464 tisoč.
+
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py vaoala --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
