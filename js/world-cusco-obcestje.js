@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.cusco !== 'function') return;
-  const API = World.api, { GB, box, clamp, vrGround, vrNear } = API;
+  const API = World.api, { GB, box, clamp, lerp, rng, vrGround, vrNear } = API;
 
   // ---- the data: x east, z south, metres from the track's origin; flat x, z lists ----
   const HEDGES = [
@@ -70,7 +70,11 @@
     [3, 983.3, -1333.1, 985.7, -1355.6, 997.9, -1362.2, 1000.7, -1370.1],   // w1185064183 (from the road, down)
     [3, 983.3, -1333.1, 966.4, -1268.7, 935.9, -1269.6, 767.7, -1146.7] ];   // w1039906929 (from the road, s 2859)
   const BUMP = 656;   // n10252467931 (traffic_calming=bump): metres after the start
-  const RUINS = [[-150.7, -539.2, -143.3, -539.3, -143.1, -517.5, -137.5, -517.6], [-136.2, -565.5, -136.6, -545.6, -128.9, -545.4]];   // w480271264, w480271265
+  const RUINS = [[-150.7, -539.2, -143.3, -539.3, -143.1, -517.5, -137.5, -517.6], [-136.2, -565.5, -136.6, -545.6, -128.9, -545.4],   // w480271264, w480271265
+    [94.7, -692.9, 82.7, -670.0, 82.5, -657.4, 87.6, -645.8],
+    [105.6, -716.3, 111.0, -714.7, 120.6, -712.0, 119.5, -707.4, 117.7, -699.9, 117.1, -697.1, 109.1, -674.2],
+    [111.0, -714.7, 102.6, -677.4, 109.1, -674.2],
+    [119.5, -707.4, 128.8, -705.0, 126.7, -697.9, 117.7, -699.9]];   // w480271229, w480271236, w480271226, w480271233 (right of 1277-1347 m)
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
   const WK = [[1.7, 0.45, [0.74, 0.73, 0.7], 1, 150], [0.8, 0.15, [0.56, 0.555, 0.52], 0, 200], [0.6, 0.3, [0.5, 0.44, 0.34], 0, 200],
     [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.47, 0.43, 0.34], 0, 130],
@@ -298,18 +302,18 @@
   // the hedges: a tube of the cross-section every 1.5 m (wider at the corners), its foot in the ground (in the ditch over the verge);
   // left out where it would stand inside the barrier line, in a building or on a car park, closed with a lid where it stops
   function hedges(ctx, st, U) {
-    const K = hk(), PR = K.P, np = PR.length;
+    const K = hk(), PR = K.P, np = PR.length, E = World.ext.cuscoEvkalipt, LL = E && E.kepa ? new API.Chunks(128, true) : null, RL = rng(3391), jedro = LL ? 0.8 : 1;
     for (let h = 0; h < HEDGES.length; h++) {
       const Q = resample(HEDGES[h], 1.5), n = Q.length / 2, F = frame(Q), R = [];
       for (let k = 0; k < n; k++) {
         const x = Q[2 * k], z = Q[2 * k + 1], dd = U.dd(x, z);
         if (!hedgeOut(x, z, K) || U.inBld(x, z, K.W / 2 + 0.2) || U.inPad(x, z, K.W / 2 + 0.2)) { R.push(null); st.hedgeDropped++; continue; }
-        const f = F[k], gc = vrGround(x, z), Hk = K.H * (1 + K.j * (patch(x * 0.9 + 40, z * 0.9) - 0.5) * 2), Wk = K.W / 2 * (1 + K.j * (patch(x * 0.7, z * 0.7 + 90) - 0.5) * 2) * f.mi;
+        const f = F[k], gc = vrGround(x, z), Hk = K.H * jedro * (1 + K.j * (patch(x * 0.9 + 40, z * 0.9) - 0.5) * 2), Wk = K.W / 2 * jedro * (1 + K.j * (patch(x * 0.7, z * 0.7 + 90) - 0.5) * 2) * f.mi;
         const ring = [], cols = [], tn = 0.9 + 0.2 * patch(x * 0.5 + 200, z * 0.5);
         for (let j = 0; j < np; j++) {
           const px = PR[j][0], py = PR[j][1], jj = 1 + K.j * 0.6 * (hash(h * 7919 + k, j) - 0.5), o = px * Wk * jj, vx = x + f.nx * o, vz = z + f.nz * o;
           ring.push([vx, (1 - py) * U.base(vx, vz) + py * (gc + Hk * jj + (K.top || 0) * (hash(h * 15485863 + k, j + 53) - 0.5) * (py > 0.8 ? 2 : 0)), vz]);
-          const v = tn * (0.96 + 0.08 * hash(h * 104729 + k, j + 31));
+          const v = tn * (0.96 + 0.08 * hash(h * 104729 + k, j + 31)) * (LL ? 0.7 : 1);
           cols.push([(HB[0] + (HT[0] - HB[0]) * py) * v, (HB[1] + (HT[1] - HB[1]) * py) * v, (HB[2] + (HT[2] - HB[2]) * py) * v]);
         }
         R.push({ x, z, gc, Hk, ring, cols }); st.hedgeRings++;
@@ -319,6 +323,9 @@
         const A = R[k - 1], B = R[k]; if (!A || !B) continue;
         const g = ctx.scen.get((A.x + B.x) / 2, (A.z + B.z) / 2), inside = [(A.x + B.x) / 2, (A.gc + B.gc) / 2 + 0.45 * (A.Hk + B.Hk) / 2, (A.z + B.z) / 2];
         for (let j = 0; j + 1 < np; j++) g.quadO(A.ring[j], B.ring[j], B.ring[j + 1], A.ring[j + 1], A.cols[j], inside, null, [A.cols[j], B.cols[j], B.cols[j + 1], A.cols[j + 1]]);
+        if (LL) for (const q of [-0.25, 0.25]) {   // two clumps of leaves to a length, one to each side
+          const m = 0.5 + q + (RL() - 0.5) * 0.3, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, v = 0.85 + 0.3 * patch(x * 0.35 + 70, z * 0.35), r = K.W * (0.62 + RL() * 0.22);
+          E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + K.H * 0.62, z, r, K.H * 0.62 / r, [0.33 * v, 0.41 * v, 0.2 * v], RL, 7); }
         st.hedgeM += Math.hypot(B.x - A.x, B.z - A.z);
       }
       for (let k = 0; k < n; k++) {   // the lids
@@ -329,6 +336,7 @@
         for (let j = 0; j < np; j++) { const j1 = (j + 1) % np; g.triO(ctr, A.ring[j], A.ring[j1], cc, inside, A.cols[j], A.cols[j1]); }
       }
     }
+    if (LL) LL.addTo(ctx.root, E.listje(), false, true);
   }
 
   // the ruins: the fortress wall's stones in courses (0.9 m through, 0.5-1 m long, 0.3-0.5 m high), as many courses as a slow noise along
