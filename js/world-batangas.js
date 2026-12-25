@@ -68,8 +68,25 @@
     const i = Math.floor((x - c.x0) / c.cell), j = Math.floor((z - c.z0) / c.cell);
     return i < 0 || j < 0 || i >= c.nx || j >= c.nz ? 0 : btCh.a[j * c.nx + i];
   };
+  // the pit road with its way in and out, and the apron before the garages (T.pitLead, T.pitAt: js/core.js), 3 m past their edge for the crowns: the
+  // barrier there is the pit wall, so to nrNear they lie behind it as the grass does. Left out by skip: the other trees keep their random numbers
+  const btByPit = (x, z) => {
+    const T = API.T, n = nrNear(x, z); if (n.i < 0 || !T.def.pit) return false;
+    const sd = T.def.pit[0] < 0 ? -1 : 1, l = n.lat * sd; if (l < 0) return false;
+    for (let q = -2; q <= 2; q++) {
+      const s = (n.i + q) * T.ds, u = T.pitLead(s), p = u < 0 ? T.pitAt(s) : null;
+      if (u >= 0 ? l < T.w + 7 * u + 3.1 : p && l < p.lout + (p.t >= 0.999 ? T.def.pitApron || 9 : 0) + 3) return true;
+    }
+    return false;
+  };
+  // under a grandstand (def.stands: from, to, side, rows of 0.95 m, their front 2.6 m behind the barrier): on the outside of a bend the builder's
+  // circles round its stations every 5 m of the lap lie too far apart (2,380 m)
+  const btByStand = (x, z) => {
+    const T = API.T, n = nrNear(x, z), d = n.i * T.ds - T.startS;
+    return n.i >= 0 && T.def.stands.some(([a, b, sd, rows]) => n.lat * sd > 0 && n.dd < rows * 0.95 + 4 && (((d - a) % T.len) + T.len) % T.len <= b - a);
+  };
   const BT_WOODS = {
-    skip: (x, z) => late.some(([a, b, r]) => (x - a) * (x - a) + (z - b) * (z - b) < r * r), done() { for (const e of late) lateExcl(...e); },
+    skip: (x, z) => btByPit(x, z) || btByStand(x, z) || late.some(([a, b, r]) => (x - a) * (x - a) + (z - b) * (z - b) < r * r), done() { for (const e of late) lateExcl(...e); },
     n: 3, geo: (k) => btTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
@@ -84,7 +101,8 @@
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
     // the trees close behind the barriers by the 10 m canopy map (BT_NEAR), each at its own place, up to 2 m off the cell's middle: a
-    // palm only where the canopy is 9 m or more, the height the map's (x 0.85-1.15); the builder leaves out those on a pad or a road
+    // palm only where the canopy is 9 m or more, the height the map's (x 0.85-1.15); the builder leaves out those on a pad or a side
+    // road, skip those by the pit road
     at() {
       const f = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); }, out = [];
       for (let k = 0; k < BT_NEAR.length; k += 3) {
@@ -528,8 +546,8 @@
       pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.2, mowB: 0, vg: BT_VG, edge: [1.15, 0.92, 1.1], wear: [0, 3600, 1.8],
       curbTex: btCurbTex, barTone: btBarTone, paveC: [0.5, 0.43, 0.38],
       road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.1 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.08 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
-      //  // (four buildings by OSM's outlines: 70, 10 and 80 m of garages, the small one apart: btExtra)
-        // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
+      // (the pit buildings on the right of the main straight, their garages: four buildings by OSM's outlines, 70, 10 and 80 m of garages, the small one
+      // apart: btExtra; fainter mowing stripes; no farms by the circuit)
       pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
       flags: { stand: [{ ph: 0.8, rb: 0.2 }, { ph: 0.7, tm: 0.15, rb: 0.15 }], ga: { ph: 0.8, tm: 0.2 }, camp: { ph: 0.85, tm: 0.15 }, pole: 'ph', podium: 'ph' },
       vid: [], poles: [-170, 30, -1], runoff: ['BATANGAS', 'ROSARIO', 'PILIPINAS'], straight: [-200, 300, -1],
