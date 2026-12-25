@@ -462,11 +462,11 @@
   "jsMs": 1.71
  },
  "chamarel": {
-  "calls": 160,
-  "maxCalls": 214,
-  "kverts": 573,
-  "maxKverts": 740,
-  "jsMs": 2.38
+  "calls": 155,
+  "maxCalls": 209,
+  "kverts": 595,
+  "maxKverts": 774,
+  "jsMs": 2.5
  },
  "tatev": {
   "calls": 147,
