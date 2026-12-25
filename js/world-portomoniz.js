@@ -28,7 +28,7 @@
     shoulder: [0.5, 0.49, 0.47],
     fans: [[0.86, 0.1, 0.1], [0.12, 0.42, 0.2], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.12, 0.12, 0.14], [0.16, 0.2, 0.32], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
-    roofs: [[0.72, 0.36, 0.2], [0.66, 0.31, 0.18], [0.78, 0.43, 0.25], [0.6, 0.28, 0.17]],
+    roofs: [[0.8, 0.46, 0.32], [0.74, 0.41, 0.29], [0.84, 0.53, 0.38], [0.66, 0.4, 0.3], [0.72, 0.48, 0.38]],
     sheep: 0, portal: 0, shrubR: 110,   // (the phone's load: the heath's shrubs only within 110 m of the road, past it the ground's own shrub colour, as on the other passes)
     // (the far slopes: the woods of laurel, eucalyptus and pine up to ~1,250 m, the heath of the plateau above them, the basalt on the steep
     // faces; the sea: wet, the far land's water, the Atlantic's deep blue where the shared far view takes a look's own (irFar))
@@ -221,6 +221,26 @@
     out.ownTex.push(KT); return KT;
   }
 
+  /* ---- roofs. Most houses of the island have a roof with four slopes (vortexmag.net/?p=87085, the Santana ebook on issuu.com/ebookadrama), the
+     map gives no roof shapes: four slopes for the houses, two for the small outbuildings. L is the ridge's side; ends true = four slopes ---- */
+  function roof(g, cx, y, cz, L, D, h, rot, col, wall, ends, tiled) {
+    if (ends && D > L) { const q = L; L = D; D = q; rot += Math.PI / 2; }
+    const c = Math.cos(rot), s = Math.sin(rot), P = (u, k, v) => [cx + u * c - v * s, y + k, cz + u * s + v * c], r = ends ? Math.max(0, (L - D) / 2) : L / 2, inn = [cx, y + h * 0.25, cz], K = KIT.tile;
+    // one slope: its eaves a..b, its ridge p..q (one point where the ends meet), in strips of whole rows of tiles
+    const slope = (a, b, p, q, col) => {
+      const mid = [(a[0] + b[0] - p[0] - q[0]) / 2, a[1] - p[1], (a[2] + b[2] - p[2] - q[2]) / 2], W = Math.hypot(b[0] - a[0], b[2] - a[2]), len = Math.hypot(mid[0], mid[1], mid[2]), n = tiled ? Math.max(1, Math.round(len / 3.2)) : 1, at = (m, o, t) => [m[0] + (o[0] - m[0]) * t, m[1] + (o[1] - m[1]) * t, m[2] + (o[2] - m[2]) * t], U = (m) => ((m[0] - a[0]) * (b[0] - a[0]) + (m[2] - a[2]) * (b[2] - a[2])) / W * KU, V = K[0] + (K[1] - K[0]) * Math.min(1, len / n / K[2]);
+      for (let k = 0; k < n; k++) {
+        const A = at(a, p, k / n), B = at(b, q, k / n), C = at(b, q, (k + 1) / n), E = at(a, p, (k + 1) / n), one = k === n - 1 && Math.hypot(C[0] - E[0], C[2] - E[2]) < 0.05;
+        if (one) g.triO(A, B, C, col, inn, null, null, tiled && [U(A), K[0]], tiled && [U(B), K[0]], tiled && [U(C), V]);
+        else g.quadO(A, B, C, E, col, inn, tiled && [[U(A), K[0]], [U(B), K[0]], [U(C), V], [U(E), V]]);
+      }
+    };
+    const a = P(-L / 2, 0, -D / 2), b = P(L / 2, 0, -D / 2), e = P(L / 2, 0, D / 2), d = P(-L / 2, 0, D / 2), r0 = P(-r, h, 0), r1 = P(r, h, 0);
+    slope(a, b, r0, r1, col); slope(e, d, r1, r0, col);
+    if (ends) { slope(b, e, r1, r1, col); slope(d, a, r0, r0, col); }
+    else if (wall) { g.triO(b, e, r1, wall, inn); g.triO(d, a, r0, wall, inn); }
+  }
+
   /* ---- the contours round the road as chains of points { x, z, k }, level k * lvl above the sea: marching squares on a 4 m grid, only in the
      belt o0..o1 metres beyond the barriers ---- */
   function contours(seaY, lvl, o0, o1, s0, s1) {
@@ -400,15 +420,16 @@
     out.marks.palm = st.palms;
     tp.addTo(root, true);
 
-    // the houses (OpenStreetMap's footprints): white walls down to the ground (on a slope the downhill wall is taller), orange tiles (the big blocks of the town: a flat
-    // roof), the shutters on the long sides of those near the road
+    const kit = new Chunks(160, true), tread = new Chunks(160, true), kMat = API.ouCutMat(new THREE.MeshLambertMaterial({ map: kitTex(out), vertexColors: true }), out.dyn.ouCut);
+    // the houses (OpenStreetMap's footprints): white walls down to the ground (on a slope the downhill wall is taller), tiled roofs with four slopes (the big blocks of
+    // the town: a flat roof), the shutters on the long sides of those near the road
     {
       const RB = rng(LOOK.seed + 21), WALL = [[0.94, 0.93, 0.89], [0.96, 0.94, 0.87], [0.91, 0.91, 0.89], [0.95, 0.91, 0.82], [0.93, 0.86, 0.72], [0.9, 0.92, 0.9]];
       const shut = [[0.14, 0.3, 0.2], [0.16, 0.22, 0.3], [0.42, 0.24, 0.14], [0.13, 0.15, 0.17]];
       // the houses nearest the road (~70 m) in detail, on their own random numbers. The map gives only the footprint (few have a height): the stone frames,
       // the glass between the opened shutters, the door on the road's side, the balcony, the cornice and the chimney are the island's usual ones
       const RD = rng(LOOK.seed + 101), frame = [0.62, 0.6, 0.56], glass = [0.2, 0.25, 0.29], rail = [0.84, 0.84, 0.81];
-      function detail(b, g, c, s, hi, H, fl, flat) {
+      function detail(b, g, c, s, hi, H, fl, flat, rh) {
         const P = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], IN = [b.x, hi + H / 2, b.z], y0 = hi + 0.45, n = Math.max(1, Math.min(3, Math.floor(b.L / 3.4)));
         // a sheet on a wall: ax 0 the long sides, 1 the gables; sd its side; t along it, off out of it
         const pt = (ax, sd, t, y, off) => ax ? P(sd * (b.L / 2 + off), t, y) : P(t, sd * (b.W / 2 + off), y), sheet = (ax, sd, t, y, w, h, off, col) => g.quadO(pt(ax, sd, t - w / 2, y, off), pt(ax, sd, t + w / 2, y, off), pt(ax, sd, t + w / 2, y + h, off), pt(ax, sd, t - w / 2, y + h, off), col, IN);
@@ -437,7 +458,7 @@
           for (let t = -w / 2 + 0.05; t <= w / 2; t += (w - 0.1) / 8) sheet(0, front, t, y + 0.16, 0.05, 0.84, 1.06, sc);
           st.balconies++; } }
         if (!flat) { box(g, b.x, hi + H - 0.2, b.z, b.L + 0.36, 0.2, b.W + 0.36, b.ang, rail, null);   // (the cornice under the eaves)
-          if (RD() < 0.55) { const u = b.L * (RD() < 0.5 ? -0.28 : 0.28), q = P(u, 0, 0); box(g, q[0], hi + H + Math.min(b.W, 11) * 0.2, q[2], 0.6, Math.min(b.W, 11) * 0.1 + 0.95, 0.6, b.ang, [0.9, 0.89, 0.85], [0.45, 0.3, 0.24]); st.chimneys++; } }
+          if (RD() < 0.55) { const u = b.L * (RD() < 0.5 ? -0.28 : 0.28), q = P(u, 0, 0); box(g, q[0], hi + H + rh * 0.3, q[2], 0.6, rh * 0.7 + 0.6, 0.6, b.ang, [0.9, 0.89, 0.85], [0.45, 0.3, 0.24]); st.chimneys++; } }
         st.detailed++;
       }
       for (const b of HOUSES) {
@@ -445,23 +466,26 @@
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const yq = G(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, yq); hi = Math.max(hi, yq); }
         if (lo < seaY + 0.6) continue;   // (none in the water)
         const area = b.L * b.W, fl = b.h > 0 ? clamp(Math.round(b.h / 3), 1, 5) : area > 160 ? 2 + (RB() < 0.4 ? 1 : 0) : area > 55 && RB() < 0.45 ? 2 : 1, H = fl * 3.0;
-        const wc = vary(WALL[Math.floor(RB() * WALL.length)], RB, 0.03), flat = b.L > 22 || area > 320;
+        const wc = vary(WALL[Math.floor(RB() * WALL.length)], RB, 0.03), flat = b.L > 22 || area > 320, rh = Math.min(b.L, b.W, 11) * (area > 34 ? 0.27 : 0.3);
         const F0 = Math.max(lo, hi - 0.6);   // (the floor: the house is cut into the slope by up to 0.6 m, its windows stay 0.4 m clear of the ground on the uphill side)
         box(g, b.x, lo - 0.6, b.z, b.L, F0 - lo + 0.6 + H, b.W, b.ang, wc, null, true);   // (the wall down to the ground on the downhill side too: no dark plinth under the house, the user's decision of 24. 11.)
         if (flat) box(g, b.x, F0 + H, b.z, b.L + 0.3, 0.35, b.W + 0.3, b.ang, [0.82, 0.81, 0.78], [0.62, 0.6, 0.57], true);
-        else gable(g, b.x, F0 + H, b.z, b.L + 0.7, b.W + 0.7, Math.min(b.W, 11) * 0.3, b.ang, vary(LOOK.roofs[Math.floor(RB() * LOOK.roofs.length)], RB, 0.06), wc);
+        else {   // (near the road the tiles from the track's sheet; the plain roof just under them only throws the shadow)
+          const rc = vary(LOOK.roofs[Math.floor(RB() * LOOK.roofs.length)], RB, 0.06), ends = area > 34, near = d < 100;
+          if (near) roof(kit.get(b.x, b.z), b.x, F0 + H, b.z, b.L + 0.8, b.W + 0.8, rh, b.ang, rc, null, ends, true);
+          roof(g, b.x, F0 + H - (near ? 0.08 : 0), b.z, b.L + 0.7, b.W + 0.7, rh, b.ang, [rc[0] * 0.74, rc[1] * 0.74, rc[2] * 0.74], wc, ends, false);
+        }
         if (d < 110) { const n = Math.max(1, Math.min(3, Math.floor(b.L / 3.4))), sc = shut[Math.floor(RB() * shut.length)];
           for (let f = 0; f < Math.min(fl, 3); f++) for (const sd of [-1, 1]) for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * b.L / n, v = sd * (b.W / 2 + 0.03), wx = b.x + c * u - s * v, wz = b.z + s * u + c * v;
             if (!f && F0 + 1.0 < G(wx, wz) + 0.3) continue;   // (none with its sill in the ground: where the hillside rises over the footprint's corners)
             box(g, wx, F0 + 1.0 + f * 3.0, wz, 0.95, 1.25, 0.07, b.ang, sc, null, true); st.windows++; }
           st.windows += API.plLower(g, b, F0, lo, { SH: 3.0, sill: 1.0, w: 0.95, h: 1.25, col: sc, us: (len) => { const m = Math.max(1, Math.min(3, Math.floor(len / 3.4))), r = []; for (let q = 0; q < m; q++) r.push((q - (m - 1) / 2) * len / m); return r; } }); }   // (the storeys under the floor on the downhill side, js/world-prelaz.js plLower: their shutters, on all four sides wherever clear of the ground; the user's decision of 4. 12.)
-        if (d < 70) detail(b, g, c, s, F0, H, fl, flat);
+        if (d < 70) detail(b, g, c, s, F0, H, fl, flat, rh);
         st.houses++;
       }
     }
 
     // the slopes' terraces with their walls and vines (terraces above), in the track's own picture sheet; the treads in the ground's own material
-    const kit = new Chunks(160, true), tread = new Chunks(160, true), kMat = API.ouCutMat(new THREE.MeshLambertMaterial({ map: kitTex(out), vertexColors: true }), out.dyn.ouCut);
     terraces({ P, kit, tread, seaY, sFin, lcAt, excluded, st });
     ledges({ kit, seaY, sFin, lcAt, excluded, st });
 
