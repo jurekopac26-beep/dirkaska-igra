@@ -22,7 +22,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Vaoala',
     roadWear: 1.2,
     recId: 'vaoala2',   // (the road on to the Malololelei turn-off, 3.26 km: its records and ghost apart from the old 1.92 km road's)
-    id: 'vaoala', name: 'Vaoala, Samoa', theme: 'vaoala', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
+    id: 'vaoala', name: 'Vaoala, Samoa', theme: 'vaoala', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Vaoala na otoku Upolu na Samoi: 3,3 km ceste čez otok južno od Apie, od vasi Letava skozi Vaoalo in tropski deževni gozd do Tiapapate in naprej do odcepa za Malololelei (~590 m), ves čas navkreber (do 12 %) in skozi ostre ovinke. Levi promet.',
     en: { name: 'Vaoala, Samoa', desc: 'Vaoala on the island of Upolu in Samoa: 3.3 km of the cross-island road south of Apia, from the village of Letava through Vaoala and the tropical rain forest up through Tiapapata to the Malololelei turn-off (~590 m), uphill all the way (up to 12 %) and through tight bends. Left-hand traffic.', escTo: 'To the Malololelei turn-off' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
