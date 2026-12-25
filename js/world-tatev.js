@@ -83,7 +83,7 @@
       obrob: [0.4, 0.12],   // (clumps of dry grass and low scrub along the verge's outer edge)
       mix: { 0: [0.07, [0.03, 0.4, 0.57]], 1: [0.38, [0.62, 0.38, 0]], 2: [0.3, [0.08, 0.77, 0.15]], 3: [0.04, [0.3, 0.5, 0.2]], 4: [0.01, [0, 0.7, 0.3]],
         5: [0, [0, 1, 0]], 6: [0.04, [0, 0.3, 0.7]] },
-      house: { cols: [[0.66, 0.6, 0.52], [0.58, 0.53, 0.47], [0.78, 0.74, 0.66]], roof: [0.46, 0.3, 0.24], flat: [0.6, 0.58, 0.54], gable: 0.8, tall: 0.15, okna: true },   // (okna: windows on the four walls and a door on the wall to the road, as Mombasa's houses have them)
+      house: { cols: [[0.62, 0.59, 0.54], [0.56, 0.54, 0.51], [0.7, 0.68, 0.63]], roof: [0.5, 0.48, 0.46], roofs: [[0.53, 0.5, 0.49], [0.43, 0.43, 0.47], [0.57, 0.57, 0.6], [0.46, 0.44, 0.44], [0.46, 0.41, 0.39]], flat: [0.54, 0.52, 0.5], gable: 0.8, tall: 0.15, okna: true },   // (okna: windows on the four walls and a door on the wall to the road, as Mombasa's houses have them)
       words: { start: 'ՄԵԿՆԱՐԿ · START', finish: 'ԱՎԱՐՏ · FINISH', fin: 'ՏԱԹԵՎ · TATEV', title: 'ՏԱԹԵՎ · TATEV', sub: 'ՈՐՈՏԱՆԻ ԿԻՐՃ · Հ-46',
         cp: ['#1f3f8a', '#f2a400'], finBg: '#1f3f8a', ban: ['#d90012', '#f2a400'] },
       boards: [['ՏԱԹԵՎ\nTATEV', '#1d4f9a'], ['ՀԱԼԻՁՈՐ\nHALIDZOR', '#1d4f9a'], ['ՍԱՏԱՆԱՅԻ ԿԱՄՈՒՐՋ\nDEVIL\'S BRIDGE', '#6b4a22'], ['ՈՐՈՏԱՆ\nVOROTAN', '#6b4a22'],
@@ -396,7 +396,12 @@
 		sE = ( sB - texture2D( skT, sU + sO * 0.007 ).b ) * 1.3 * sK;
 	#endif
 	sK *= 1.0 - 0.7 * smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );
-	diffuseColor.rgb *= mix( mix( 1.0, ( 0.12 + 0.85 * sA.r ) * ( 1.01 + 0.3 * sD.r ), sG ), sB * ( 1.0 + 0.3125 * sM ), sK );`)
+	diffuseColor.rgb *= mix( mix( 1.0, ( 0.12 + 0.85 * sA.r ) * ( 1.01 + 0.3 * sD.r ), sG ), sB * ( 1.0 + 0.3125 * sM ), sK );
+	if ( vSk.x > 4.5 && vSk.x < 7.5 ) { vec2 hQ = vec2( vSk.y, vSp.y );   // a house (hisa): 7 its stone walls, 6 plaster, 5 a roof of sheet metal, ribbed along the slope, here and there rusty
+		if ( vSk.x > 6.5 ) diffuseColor.rgb *= mix( 1.0, 1.25 * texture2D( skT, hQ * vec2( 0.3, 0.42 ) ).b, 0.9 );
+		else if ( vSk.x > 5.5 ) diffuseColor.rgb *= mix( 1.0, 1.25 * texture2D( skT, hQ * 0.16 ).g, 0.3 );
+		else { float hR = ( 0.5 + 0.5 * cos( vSk.y * 31.416 ) ) * ( 1.0 - smoothstep( 30.0, 95.0, 1.0 / gl_FragCoord.w ) ), hT = 1.25 * texture2D( skT, vSp.xz * 0.11 ).r;
+			diffuseColor.rgb *= ( 1.0 - 0.3 * hR ) * ( 0.96 + 0.08 * fract( floor( vSk.y / 0.9 ) * 0.618 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.12, 0.84, 0.66 ), clamp( ( hT - 1.02 ) * 3.0, 0.0, 0.6 ) ); } }`)
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + sE, 0.4, 1.7 );'); };
     m.customProgramCacheKey = () => 'tatevSkala'; return m; }
   function krSkala(x, z) {   // the rock's colour at (x, z): the satellite's two tones of it (pal.rock, pal.rock2), as the ground's bare rock has them (tlaMat)
@@ -959,24 +964,46 @@
        mesh) ---- */
     let nBld = 0;
     {
-      const RB = rng(LK.seed + 20), ghAll = new GB(), ghNone = new GB(), HS = LK.house;
+      const RB = rng(LK.seed + 20), ghNone = new GB(true), HS = LK.house;
+      // a house on its footprint: a stone base, plastered or bare stone walls with the eaves' shade, framed windows and a door towards the road, a low gable roof of sheet metal
+      // (skaMat's uv.x: 7 stone, 6 plaster, 5 sheet metal, uv.y the metres along the wall or the ridge; 4 plain)
+      const hisa = (g, x, z, L0, W0, ang0, lo, hi, H, col, kam0, str, dc, q0) => {
+        const obr = W0 > L0, L = obr ? W0 : L0, W = obr ? L0 : W0, ang = ang0 + (obr ? Math.PI / 2 : 0), ca = Math.cos(ang), sa = Math.sin(ang), PW = (u, y, v) => [x + u * ca - v * sa, y, z + u * sa + v * ca];
+        const inn = [x, hi + H / 2, z], sc = (c, f) => [c[0] * f, c[1] * f, c[2] * f], q = (k, m0, m1, a, b, c, d, cl) => g.quadO(a, b, c, d, cl, inn, [[k, m0], [k, m1], [k, m1], [k, m0]]);
+        const gola = q0 < 0.6, K = gola ? 7 : 6, cz = gola ? sc(kam0, 1.06) : col, y1 = hi + H, r = L * W < 22 ? 0.35 : Math.min(W * 0.26, 1.9), e = 0.45, eg = 0.35, ye = y1 - r * e / (W / 2), yr = y1 + r;
+        const nr = vrNear(x, z), dx = nr.i >= 0 ? T.px[nr.i] - x : 0, dz = nr.i >= 0 ? T.pz[nr.i] - z : 1, lu = dx * ca + dz * sa, lv = -dx * sa + dz * ca, dAx = Math.abs(lv) >= Math.abs(lu) ? 0 : 1, dQ = (dAx ? lu : lv) >= 0 ? 1 : -1;
+        for (const [D, Hf, ax] of [[L, W / 2, 0], [W, L / 2, 1]]) for (const sd of [-1, 1]) {
+          const V = (t, y, o) => (ax ? PW(sd * (Hf + o), y, t) : PW(t, y, sd * (Hf + o))), del = (k, t0, t1, a, b, o, cl) => q(k, t0, t1, V(t0, a, o), V(t1, a, o), V(t1, b, o), V(t0, b, o), cl), h = D / 2;
+          del(7, -h, h, lo - 1.2, hi + 0.45, 0, kam0); del(K, -h, h, hi + 0.45, y1 - 0.35, 0, cz); del(K, -h, h, y1 - 0.35, y1, 0, sc(cz, ax ? 0.9 : 0.68));
+          const fl = Math.max(1, Math.round(H / 3)), fh = H / fl, n = Math.max(1, Math.floor(D / 3.2)), sp = D / n, hw = Math.min(1.1, sp * 0.45) / 2;
+          for (let f = 0; f < fl; f++) for (let k = 0; k < n; k++) { const t = -h + (k + 0.5) * sp, y = hi + f * fh + 0.95;
+            if (!f && ax === dAx && sd === dQ && k === n >> 1) { del(4, t - 0.6, t + 0.6, hi, hi + 2.15, 0.03, sc(dc, 1.6)); del(4, t - 0.47, t + 0.47, hi, hi + 2.05, 0.05, dc); continue; }
+            del(4, t - hw - 0.1, t + hw + 0.1, y - 0.12, y + 1.25, 0.03, [0.7, 0.68, 0.62]); del(4, t - hw, t - 0.04, y, y + 1.15, 0.05, [0.15, 0.18, 0.21]); del(4, t + 0.04, t + hw, y, y + 1.15, 0.05, [0.19, 0.22, 0.25]); }
+        }
+        for (const sd of [-1, 1]) { const u = L / 2 + eg, v = sd * (W / 2 + e), m = 2 * u;
+          q(5, 0, m, PW(-u, ye, v), PW(u, ye, v), PW(u, yr, 0), PW(-u, yr, 0), str); q(4, 0, m, PW(-u, ye - 0.14, v), PW(u, ye - 0.14, v), PW(u, ye, v), PW(-u, ye, v), sc(str, 0.6));
+          g.triO(PW(sd * L / 2, y1, -W / 2), PW(sd * L / 2, y1, W / 2), PW(sd * L / 2, yr, 0), cz, inn, cz, cz, [K, -W / 2], [K, W / 2], [K, 0]);
+          for (const s2 of [-1, 1]) q(4, 0, 1, PW(sd * u, ye - 0.14, s2 * (W / 2 + e)), PW(sd * u, yr - 0.14, 0), PW(sd * u, yr, 0), PW(sd * u, ye, s2 * (W / 2 + e)), sc(str, 0.55)); }
+        if (L * W > 40) { const [dimX, , dimZ] = PW(L * 0.5 * (q0 - 0.5), 0, W * 0.14); g.dUV = [9.2, q0]; box(g, dimX, yr - 0.9, dimZ, 0.55, 1.6, 0.55, ang, kam0, sc(kam0, 0.5)); g.dUV = null; }
+      };
       for (const b of B) {
         if (b.out) continue;
-        const gh = b.site ? ghNone : ghAll;   // (a site's outline: its random numbers drawn as a house's, its shape thrown away)
+        const gh = b.site ? ghNone : scen.get(b.x, b.z);   // (a site's outline: its random numbers drawn as a house's, its shape thrown away)
         let lo = 1e9, hi = -1e9; for (const [px, pz] of bPts(b)) { const h = caGround(px, pz); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const { x, z, L, W, ang, h0, kind } = b, tmpl = kind === 1, hall = kind === 2;
-        if (kind === 3) {   // a ruin: the footprint's broken walls of grey stone, each piece on its own ground, no roof, a doorway, fallen stones (its own random numbers: the houses' unchanged)
+        if (kind === 3) { gh.dUV = [9.2, 0.3];   // a ruin: the footprint's broken walls of grey stone, each piece on its own ground, no roof, a doorway, fallen stones (its own random numbers: the houses' unchanged)
           const RU = rng(LK.seed + 70 + nBld), c = Math.cos(ang), s = Math.sin(ang), at = (u, v) => [x + c * u - s * v, z + s * u + c * v], th = 0.7, door = Math.floor(RU() * 2);
           [[L, 0, -1], [L, 0, 1], [W, 1, -1], [W, 1, 1]].forEach(([len, ac, sd], k) => { const n = Math.max(2, Math.round(len / 2)), d = len / n; let h = 1 + RU() * 1.2;
             for (let q = 0; q < n; q++) { h = clamp(h + (RU() - 0.5) * 1.3, 0.5, 2.5); if ((k === door && q === n >> 1) || RU() < 0.1) continue;
               const t = (q + 0.5) * d - len / 2, o = sd * ((ac ? L : W) - th) / 2, [px, pz] = ac ? at(o, t) : at(t, o), hh = q === 0 || q === n - 1 ? Math.max(h, 1.6) : h, col = vary([0.5, 0.47, 0.42], RU, 0.12);
               box(gh, px, caGround(px, pz) - 0.7, pz, d + 0.05, hh + 0.7, th, ang + (ac ? PI / 2 : 0), col, [col[0] * 1.12, col[1] * 1.12, col[2] * 1.08]); } });
           for (let q = 0; q < 6; q++) { const [px, pz] = at((RU() - 0.5) * (L + 2), (RU() - 0.5) * (W + 2)), m = 0.35 + RU() * 0.4; rock(gh, px, caGround(px, pz) + m * 0.2, pz, m, m * 0.7, m, RU() * 6.3, vary([0.52, 0.49, 0.44], RU, 0.1), RU, 0.3); }
-          CR.block(x, z, L + 1, W + 1, ang); nBld++; continue;
+          gh.dUV = null; CR.block(x, z, L + 1, W + 1, ang); nBld++; continue;
         }
-        const col = tmpl ? vary([0.92, 0.9, 0.85], RB, 0.04) : vary(HS.cols[Math.floor(RB() * HS.cols.length)], RB, 0.05), H = h0 > 0 ? clamp(h0, 2.6, 12) : tmpl ? 5.6 : hall ? 4.2 : RB() < HS.tall ? 5.8 : 3.0;
-        box(gh, x, lo - 1.2, z, L, hi - lo + H + 1.2, W, ang, col, col);
-        if (HS.okna) {   // (the look's own switch: a window 1.2 x 1.3 m every ~3.5 m on each wall and floor, as World.ext.mombasaOkna lays them, and a door 1 x 2.1 m in the
+        const col = tmpl ? vary([0.92, 0.9, 0.85], RB, 0.04) : vary(HS.cols[Math.floor(RB() * HS.cols.length)], RB, 0.05), H = h0 > 0 ? clamp(h0, 2.6, 12) : tmpl ? 5.6 : hall ? 4.2 : RB() < HS.tall && L * W > 75 && Math.min(L, W) > 6.5 ? 5.6 : 2.8;   // (two storeys only over a footprint that carries them)
+        const hs = !tmpl && !hall; if (hs) hisa(gh, x, z, L, W, ang, lo, hi, H, col, vary([0.5, 0.47, 0.42], RB, 0.06), vary(HS.roofs ? HS.roofs[Math.floor(RB() * HS.roofs.length)] : HS.roof, RB, 0.05), [[0.24, 0.2, 0.17], [0.3, 0.32, 0.36], [0.36, 0.2, 0.15]][nBld % 3], Math.abs(Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1);
+        else box(gh, x, lo - 1.2, z, L, hi - lo + H + 1.2, W, ang, col, col);
+        if (!hs && HS.okna) {   // (the look's own switch: a window 1.2 x 1.3 m every ~3.5 m on each wall and floor, as World.ext.mombasaOkna lays them, and a door 1 x 2.1 m in the
           // middle of the wall that faces the road; its own random numbers for the door's colour: the houses' unchanged)
           const ca = Math.cos(ang), sa = Math.sin(ang), inn = [x, hi + H / 2, z], fl = Math.max(1, Math.round(H / 3)), fh = H / fl, PW = (u, y, v) => [x + u * ca - v * sa, y, z + u * sa + v * ca];
           const nr = vrNear(x, z), dx = nr.i >= 0 ? T.px[nr.i] - x : 0, dz = nr.i >= 0 ? T.pz[nr.i] - z : 1, lu = dx * ca + dz * sa, lv = -dx * sa + dz * ca, dAx = Math.abs(lv) >= Math.abs(lu) ? 0 : 1, dQ = (dAx ? lu : lv) >= 0 ? 1 : -1;
@@ -986,11 +1013,10 @@
               if (!f && ax === dAx && q === dQ && k === n >> 1) { gh.quadO(V(u - 0.5, hi), V(u + 0.5, hi), V(u + 0.5, hi + 2.1), V(u - 0.5, hi + 2.1), dc, inn); continue; }
               const y = hi + f * fh + Math.min(1.0, fh - 1.7); gh.quadO(V(u - hw, y), V(u + hw, y), V(u + hw, y + 1.3), V(u - hw, y + 1.3), glass, inn); } }
         }
-        if (tmpl || (!hall && RB() < HS.gable)) gable(gh, x, hi + H, z, L + 0.5, W + 0.5, tmpl ? Math.min(W * 0.6, 4) : Math.min(W * 0.42, 2.4), ang, vary(HS.roofs ? HS.roofs[Math.floor(RB() * HS.roofs.length)] : HS.roof, RB, 0.05), col);   // (the look's roofs: one of its colours each)
+        if (hs) ; else if (tmpl) gable(gh, x, hi + H, z, L + 0.5, W + 0.5, tmpl ? Math.min(W * 0.6, 4) : Math.min(W * 0.42, 2.4), ang, vary(HS.roofs ? HS.roofs[Math.floor(RB() * HS.roofs.length)] : HS.roof, RB, 0.05), col);   // (the look's roofs: one of its colours each)
         else box(gh, x, hi + H, z, L + 0.3, 0.22, W + 0.3, ang, HS.flat, HS.flat);
         CR.block(x, z, L + 1, W + 1, ang); nBld++;
       }
-      addM(ghAll, lMat);
     }
 
     /* ---- the start: gantry with the start lights, the timing hut, the road closed behind it ---- */
