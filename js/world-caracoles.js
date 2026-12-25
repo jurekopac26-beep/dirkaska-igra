@@ -203,6 +203,55 @@
       return { y, p: [cx + (d[0] * r * rx) * c - (d[2] * r * rz) * s, cy + y * ry, cz + (d[0] * r * rx) * s + (d[2] * r * rz) * c], n: [(nx * c - nz * s) / l, ny / l, (nx * s + nz * c) / l], c: [col[0] * m, col[1] * m, col[2] * m] }; });
     for (const [a, b, e] of M.f) { const A = vs[a], B = vs[b], C = vs[e]; if (A.y < -0.45 && B.y < -0.45 && C.y < -0.45) continue; g.triON(A.p, B.p, C.p, A.n, B.n, C.n, [cx, cy, cz], A.c, B.c, C.c); }   // (none of the faces in the ground)
   }
+  function caIzmera(C, k, hue, m) {   // the colour at C[k..k+2] pulled by m to a measured hue (0xrrggbb or a colour [r, g, b]), its own brightness kept
+    const H = hue.length ? hue : [hue >> 16 & 255, hue >> 8 & 255, hue & 255], L = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b, f = L(C[k], C[k + 1], C[k + 2]) / (L(H[0], H[1], H[2]) || 1);
+    for (let q = 0; q < 3; q++) C[k + q] += (H[q] * f - C[k + q]) * m;
+  }
+  /* the shared roadside bands (goreRob: the chase camera's plants and patches, js/world-chase-bt6.js, bt13, bt28, bt66), put right for this road in place, no vertex
+     more (docs/proge/caracoles.md, »Rastje in lise ob cesti«): the patches take the measured ground's hue, the bunch grass is five blades instead of a five-sided cone
+     and as grey-brown as the grass Sentinel-2 sees, a cushion plant is flat and olive above 2600 m and a dry grey-brown shrub below it */
+  function caRobPopravi(root, base) {
+    const st = { lise: 0, sopi: 0, blazine: 0, grmi: 0 };
+    root.updateMatrixWorld(true);
+    root.traverse((m) => {
+      if (!m.isMesh || !m.userData.rob || !m.geometry.attributes.color) return;
+      const g = m.geometry, C = g.attributes.color, c = C.array, P = g.attributes.position, p = P.array, N = g.attributes.normal, e = m.matrixWorld.elements;
+      if (C.itemSize === 4) {   // a faded patch: mostly the ground's own hue, the lighter and darker ones stay so
+        for (let i = 0; i < C.count; i++) caIzmera(c, i * 4, caGCol(p[i * 3] + e[12], p[i * 3 + 2] + e[14]), 0.75);
+        st.lise++; C.needsUpdate = true; return;
+      }
+      if (g.index || !N || N.itemSize !== 3) return;
+      const nT = P.count / 3, top = (t) => { let b = t * 9; for (const o of [t * 9 + 3, t * 9 + 6]) if (p[o + 1] > p[b + 1]) b = o; return b; };
+      for (let t = 0; t < nT;) {   // (a cone: a run of triangles with one apex)
+        const a = top(t), ax = p[a], ay = p[a + 1], az = p[a + 2]; let n = 1;
+        while (t + n < nT && n < 8) { const b = top(t + n); if (p[b] !== ax || p[b + 1] !== ay || p[b + 2] !== az) break; n++; }
+        const r = c[a], gr = c[a + 1], bl = c[a + 2], sop = n === 5 && bl < 0.8 * r, zel = n === 6 && bl < 0.85 * gr;   // (bt6: a tuft has five sides, a cushion or a low shrub six)
+        if (!(sop || zel)) { t += n; continue; }
+        let by = Infinity, cx = 0, cz = 0; for (let k = t * 9; k < (t + n) * 9; k += 3) if (p[k + 1] < by) by = p[k + 1];
+        let R = 0, nb = 0; for (let k = t * 9; k < (t + n) * 9; k += 3) if (p[k + 1] !== ay) { cx += p[k]; cz += p[k + 2]; nb++; }
+        cx /= nb; cz /= nb; for (let k = t * 9; k < (t + n) * 9; k += 3) if (p[k + 1] !== ay) R = Math.max(R, Math.hypot(p[k] - cx, p[k + 2] - cz));
+        const visoko = ay + e[13] + base > 2600;
+        for (let q = 0; q < n; q++) {
+          const o = (t + q) * 9;
+          if (sop) {   // a blade: from the tuft's foot out over its rim, its lit side up (the camera is above it)
+            const f = (q + 0.35 * Math.sin(ax * 7.1 + q * 2.3)) / n * TAU, dx = Math.cos(f), dz = Math.sin(f), h = (ay - by) * (0.8 + 0.2 * Math.sin(az * 5.3 + q * 1.7)), w = R * 0.3;
+            const V = [cx - dx * R * 0.1 + dz * w, by, cz - dz * R * 0.1 - dx * w, cx - dx * R * 0.1 - dz * w, by, cz - dz * R * 0.1 + dx * w, cx + dx * R * 0.95, by + h, cz + dz * R * 0.95];
+            const lo = [r * 0.72, gr * 0.72, bl * 0.72], hi = [r, gr, bl];
+            for (let k = 0; k < 9; k++) { p[o + k] = V[k]; c[o + k] = (k < 6 ? lo : hi)[k % 3]; }
+            for (let k = 0; k < 9; k += 3) { N.array[o + k] = -dx * 0.3; N.array[o + k + 1] = 0.95; N.array[o + k + 2] = -dz * 0.3; caIzmera(c, o + k, 0x60584d, 0.6); }
+          } else for (let k = 0; k < 9; k += 3) {
+            const vrh = p[o + k + 1] === ay, nx = vrh ? 0 : (p[o + k] - cx) / R, nz = vrh ? 0 : (p[o + k + 2] - cz) / R, l = Math.hypot(nx, 0.8, nz);
+            N.array[o + k] = nx / l; N.array[o + k + 1] = 0.8 / l; N.array[o + k + 2] = nz / l;   // (rounded, no longer a pyramid)
+            if (vrh) p[o + k + 1] = by + (ay - by) * (visoko ? 0.7 : 0.8);
+            caIzmera(c, o + k, 0x60584d, visoko ? 0.5 : 0.9);
+          }
+        }
+        st[sop ? 'sopi' : visoko ? 'blazine' : 'grmi']++; t += n;
+      }
+      P.needsUpdate = C.needsUpdate = N.needsUpdate = true;
+    });
+    return st;
+  }
   function caPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a tuft of bunch grass (coirón), 1 a low Andean shrub, 2 a cushion plant
     // (llareta: a hard green mound on the rocks), 3 a boulder half sunk in the scree, 4 a few stones of the scree
     const g = new GB(), R = rng(740 + kind), rs = API.ROCK_SMOOTH;
@@ -226,8 +275,11 @@
       }
     }
     if (NAS && kind >= 3) for (let k = 0; k < g.C.length; k += 3) { const l = (g.C[k] + g.C[k + 1] + g.C[k + 2]) / 3; g.C[k] = 0.78 * (0.6 * l + 0.4 * g.C[k]); g.C[k + 1] = 0.775 * (0.6 * l + 0.4 * g.C[k + 1]); g.C[k + 2] = 0.76 * (0.6 * l + 0.4 * g.C[k + 2]); }   // (this track's stones: the scree's own grey, docs/proge/caracoles.md)
+    if (NAS && kind < 3) for (let k = 0; k < g.C.length; k += 3) caIzmera(g.C, k, 0x60584d, [0.6, 0.8, 0.5][kind]);   // (this track's plants: towards the grass Sentinel-2 sees here, docs/proge/caracoles.md)
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere();
+    if (NAS && kind === 2) { geo.computeBoundingBox(); geo.userData.treeH = geo.boundingBox.max.y - geo.boundingBox.min.y; }   // (still a bush to js/world.js treeGeo, which goes by green alone: its shared corners and its simple shadow)
+    return geo;
   }
   // a truck (a tractor and its semi-trailer, 16.5 m; x along it, the cab at +x): for the queues at the closed road (scenery)
   function caTruck(g, x, y, z, rot, cab, box_, tarp) {
@@ -962,7 +1014,7 @@
           const ny = 1 / Math.sqrt(1 + sl * sl); if (caSnow(x, z, A, ny, 0) > 0.35) continue;
           if (excluded(x, z) || hillIn(x, z)) { if (++nPlants >= maxT) break grid; continue; }   // (in a late circle or where a car drives up into a hill: not planted but counted, so the cap falls where it did)
           if (kind === 0) pk[0].add(x, y0 - 0.05, z, r2 * TAU, 0.6 + r3 * 0.6, 0.45 + r4 * 0.45, [0.92 + r2 * 0.16, 0.92 + r3 * 0.12, 0.88 + r4 * 0.16]);
-          else if (kind === 1) pk[1].add(x, y0 - 0.1, z, r2 * TAU, 0.6 + r3 * 0.9, 0.5 + r4 * 0.6, [0.9 + r2 * 0.2, 0.92 + r3 * 0.12, 0.9]);
+          else if (kind === 1) pk[1].add(x, y0 - 0.1, z, r2 * TAU, 0.6 + r3 * 0.9, 0.5 + r4 * 0.6, [0.9 + r2 * 0.2, (0.9 + r2 * 0.2) * (0.97 + r3 * 0.04), (0.9 + r2 * 0.2) * 0.95]);   // (lighter and darker, not greener)
           else if (kind === 2) pk[2].add(x, y0 - 0.08, z, r2 * TAU, 0.5 + r3 * 0.9, 0.35 + r4 * 0.35, [0.9 + r2 * 0.2, 0.95 + r3 * 0.1, 0.9]);
           else { const k = 0.85 + r3 * 0.3, rc = r2 < 0.3 ? [1.03, 0.97, 0.92] : r2 < 0.55 ? [1.04, 1.01, 0.95] : [0.92, 0.92, 0.93]; pk[3].add(x, y0 - 0.15, z, r4 * TAU, 0.5 + r3 * 1.4, 0.4 + r4 * 1.0, [rc[0] * k, rc[1] * k, rc[2] * k]); }
           if (++nPlants >= maxT) break grid;
@@ -1028,7 +1080,9 @@
     if (CAT) out.rastje = { moc: World.rastje.MOC, tla: CAT.trava, golo: CAT.golo, pozidano: CAT.pozidano, drevesa: null };   // (Realizem G: no leaves to tint, docs/proge/caracoles.md)
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded: (x, z) => excluded(x, z, true), root, out }, 'caracoles', { gH: caGround, slope: caSlope,
       bad: (x, z) => { const n = API.vrNear(x, z); return (n.i >= 0 && galAt[n.i] !== 0 && n.dd < 1.2) || hillIn(x, z); } });   // (the roadside ground for the chase camera: js/world-chase-bt13.js; nothing in a gallery's parapet and pillars); the late circles of the bridge and the retaining wall are left out, so its random sequence stays as it was
+    const robSt = caRobPopravi(root, base);
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), railway: nRailway, galleries: GAL.length, sideRoads: out.stubStats.n };   // (read by the tests)
+    out.stats.robPopravek = robSt;
     if (HS) out.stats.stavbe = HS.stats;
     return out;
   }
