@@ -12,7 +12,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function') return;
   const API = World.api, { vrGround, vrNear, clamp } = API;
-  const CO = World.isunaReka = { stats: null, boulders };
+  const CO = World.isunaReka = { stats: null, boulders, noiseTex };
   const OVER = 1.5, SHOAL = 0.6;   // the water runs this far into the banks (the ground hides its edge); a hump of the bed up to this high is covered, a higher one is not
   // the soft edge (23. 12. 2026, review B555): the water thins out over the last ~2 m before the bank instead of ending in a line where its
   // level meets the ground. Two more columns each side, in from the bank line (the bed's shore crosses the level ~2.6 m in, vrFar): the
@@ -86,7 +86,7 @@
         OF.forEach((o, c) => { const x = q.x + q.nx * o, z = q.z + q.nz * o, gr = vrGround(x, z), up = c === 3 ? gr + 0.08 - q.h : 0; put(x, q.h + (up > 0 && up < SHOAL ? up : 0), z, o, q.s, c === 0 || c === last ? 0 : c === 3 ? 1 : sst(0.05, DEPTH, q.h - gr), 0, 0, 0); });
         if (prev >= 0) for (let c = 0; c < last; c++) { const a = prev + c, b = at + c; ix.push(a, b, b + 1, a, b + 1, a + 1); st.tris += 2; } prev = at; st.rows++;
       }
-      // (a: across to the left seen downstream? the first triangle tells: the water must face up)
+      // the water must face up: the first triangle tells which way round they were laid
       if (ix.length >= 3) { const [a, b, c] = ix, X = (i) => p[i * 3], Z = (i) => p[i * 3 + 2]; if ((Z(b) - Z(a)) * (X(c) - X(a)) - (X(b) - X(a)) * (Z(c) - Z(a)) < 0) for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }
     }
     if (!ix.length) return;
@@ -101,6 +101,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRv, aRw; varying vec3 vRv, vRw; varying float vRt;').replace('#include <project_vertex>', '#include <project_vertex>\nvRv = aRv; vRw = aRw; vRt = uvTransform[ 2 ].x;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRv, vRw; varying float vRt; uniform sampler2D rvN;').replace('#include <map_fragment>', LOOK); };
     mat.customProgramCacheKey = () => 'isunaReka';
+    for (const o of ctx.root.children.filter(c => c.name === 'river')) ctx.root.remove(o);   // (the shared builder's own ribbon, where it has one: one river, not two)
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'river'; m.renderOrder = 1; ctx.root.add(m);
     if (ctx.out && ctx.out.dyn) ctx.out.dyn.water = tex.water;   // (the water's picture moves, as the lakes')
   }
