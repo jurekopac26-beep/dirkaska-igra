@@ -1,5 +1,5 @@
 {
- "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
+ "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11; prizori */nova*: main 31da0863): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
  "prizori": {
   "spa/rally/vklop": {
    "koraki": 3600,
@@ -60,6 +60,26 @@
   "spa/polje12/vklop-dez": {
    "koraki": 1080,
    "odtis": "dc7afb26d0e482269c84193367e36464"
+  },
+  "spa/rally/nova": {
+   "koraki": 3600,
+   "odtis": "289572928734b8d46a6eb044cb2a448b"
+  },
+  "rbring/formula/nova": {
+   "koraki": 3600,
+   "odtis": "d189f10344cca82111ca5d2cc8468afc"
+  },
+  "kagerod/truck/nova": {
+   "koraki": 3600,
+   "odtis": "a26bf00ec5c86b8ba9f0fe6e2133d7ea"
+  },
+  "spa/polje6/nova": {
+   "koraki": 1080,
+   "odtis": "91dcc31d704b4efe89805efe51029734"
+  },
+  "montreal/polje10/nova-dez": {
+   "koraki": 1080,
+   "odtis": "f2fd71c13af580861db1f816381f0226"
   }
  }
 }

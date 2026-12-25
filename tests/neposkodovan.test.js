@@ -8,7 +8,8 @@
 //      git archive 92e4932ed index.html js | tar -x -C <mapa>
 //      node tests/neposkodovan.test.js --odtisi <mapa>          (writes the file; each run cut a second before that core's first touch)
 //    A run that differs here is M3's fault, to be mended in its part of the knocks, never by writing the fingerprints anew from M3.
-//    (pikes/miska alone: from main f7c88f8a, which changed the track, b9b80c11; the other scenes are the same bits from both cores.)
+//    (pikes/miska alone: from main f7c88f8a, which changed the track, b9b80c11; the other scenes are the same bits from both cores;
+//    the scenes of the Nova physics: from main 31da0863, which made it the default and turned it as the classic one, #2277)
 //      node tests/neposkodovan.test.js --primerjaj <mapa>       (both cores side by side: the first step, car and number that differ)
 // 2. The hooks M3 put into the step (Core.dmgSteer, engStep, engK): an undamaged car passes them untouched (0, 1, nothing
 //    laid on the car), in every damage mode.
@@ -41,6 +42,12 @@ const SCENES = [
   ['sepang/polje12/vklop-sim', 'sepang', 'kolibri', { damage: 2, numAI: 11, playerGrid: 12 }, SIM, 20],
   ['montreal/polje10/vklop-dez', 'montreal', 'strega', { damage: 2, numAI: 9, playerGrid: 10, rain: 0.5 }, REAL, 20],
   ['spa/polje12/vklop-dez', 'spa', 'vortex', { damage: 2, numAI: 11, playerGrid: 12, rain: 0.6 }, REAL, 20],
+  // the Nova physics (the game's default since 25. 12. 2026)
+  ['spa/rally/nova', 'spa', 'rally', { damage: 2, phys: 'nova' }, REAL, 30],
+  ['rbring/formula/nova', 'rbring', 'formula', { damage: 2, phys: 'nova' }, REAL, 30],
+  ['kagerod/truck/nova', 'kagerod', 'truck', { damage: 2, phys: 'nova' }, REAL, 30],
+  ['spa/polje6/nova', 'spa', 'rally', { damage: 2, numAI: 5, playerGrid: 6, phys: 'nova' }, REAL, 20],
+  ['montreal/polje10/nova-dez', 'montreal', 'strega', { damage: 2, numAI: 9, playerGrid: 10, rain: 0.5, phys: 'nova' }, REAL, 20],
 ];
 // a car's motion: the numbers hashed at every step (their bits, so the last digit counts)
 const NUM = ['x', 'y', 'z', 'h', 'vx', 'vz', 'w', 'steer', 'speed', 'dist', 'rpm', 'gear', 'lap', 'inThr', 'inBrk'];
