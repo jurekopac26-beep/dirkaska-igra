@@ -5,7 +5,7 @@
 // fails without a word (and false); another error is no reason to drop anything. The reminder on the results (from the fifth race, a
 // month after the last file, a week after Ne zdaj). A copy's contents (no ghosts, not the device's own, the missions' records beside)
 // and its numbers; a copy put back (the keys it did not have removed, the ghosts untouched; the saved game as it was when it does not
-// fit). The browser asked to keep the storage once.
+// fit). The browser asked to keep the storage once. A car's damage record read safely, whatever is in it (skodaCista).
 //   node tests/shramba.test.js
 'use strict';
 const path = require('path');
@@ -158,6 +158,16 @@ const fill = (S, k, len) => S.m.set(k, 'x'.repeat(Math.max(0, len - k.length)));
   Shramba.use(makeStore(100)); Shramba.set({ storage: { persisted: async () => { throw new Error('x'); }, persist: async () => true } });
   check('an error from the browser: false, no error', (await Shramba.persist()) === false);
   Shramba.set({ storage: null }); Shramba.use(null);
+  // a car's damage record (skodaCista): a sound one the same, a broken one safe to draw, the record given never changed
+  const rec = (o, r) => Object.assign({ dmg: 0.2, cona: { spredaj: 0.1 }, lost: ['krilo'], kolesa: [false, true, false, false], praske: 0.1, dirka: Object.assign({ k: 0.3, blato: 0.1, scr: 0, udarci: [{ lx: 0.2, lz: 1.6, amt: 0.5 }], lost: [], luc: [1, 0, 0, 0], okna: [0, 0, 0, 0], wl: 0, roof: 0, dmg: 0.2, dz: [0, 0, 0, 0], cd: [0, 0.2, 0, 0], red: [[0, 'krilo', 1]] }, o) }, r);
+  const C = Shramba.skodaCista, d = (o) => C(rec(o)).dirka;
+  check('a sound damage record comes back the same', J(C(rec())) === J(rec()), J(C(rec())));
+  check('no record at all: null', [null, undefined, 5, 'x', [], true].every(v => C(v) === null));
+  { const e = d({ cd: 3, dz: null }); check('cd: 3, dz: null: both gone, the rest kept', !('cd' in e) && !('dz' in e) && e.udarci.length === 1 && e.k === 0.3, J(e)); }
+  for (const v of ['x', 5, 7, null, {}]) { const e = d({ udarci: v, lost: v }); check('udarci, lost: ' + J(v) + ': none', J([e.udarci, e.lost]) === '[[],[]]', J(e)); }
+  { const e = d({ udarci: [null, { lx: 1 }, { lx: 0, lz: 1, amt: 0.4 }], luc: [1, 0], okna: 'abcd', k: 'x', red: [3, [0, 'krilo', 1]] }); check('a broken knock empty (the order kept), short or wrong fours gone, a wrong number 0', J(e.udarci) === J([{}, {}, { lx: 0, lz: 1, amt: 0.4 }]) && !('luc' in e) && !('okna' in e) && e.k === 0 && e.red.length === 1, J(e)); }
+  check('a broken dirka gone, the record\'s own fields safe', J(C({ dmg: 'a', cona: 4, lost: 5, kolesa: 1, dirka: 7 })) === J({ dmg: 0, cona: {}, lost: [] }), J(C({ dmg: 'a', cona: 4, lost: 5, kolesa: 1, dirka: 7 })));
+  { const r = rec({ cd: 3, lost: 5 }), j = J(r); C(r); check('the record given is not changed', J(r) === j); }
   console.log(bad ? `FAIL: ${bad} of ${n} checks` : `${n}/${n} checks passed`);
   process.exitCode = bad ? 1 : 0;
 })();
