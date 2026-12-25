@@ -51,4 +51,11 @@ check('the walls: two unbroken lines, no step over 2.6 m, all at least 1 m behin
   }
   check('the steps: concrete from the asphalt\'s edge on, no gap at the barrier', all > 60 && gap === 0, `${gap} of ${all} points without it, from ${from.toFixed(1)} m along the line`);
 }
+// 3. the pavements of the side streets (OpenStreetMap maps them only there, the main road has none): each of the three streets with room for one has its own, all behind the barrier
+{
+  const pl = out.plocniki || [], by = {}; for (const [m] of pl) by[m] = (by[m] || 0) + 1;
+  const near = Math.min(...pl.map(([, x, z]) => A.nrNear(x, z).dd));
+  check('the pavements: along the three side streets with one on the map, none in front of the barrier', [1908, 1947, 2041].every((m) => by[m] >= 10) && Object.keys(by).length === 3 && near > 0.8,
+    `${Object.entries(by).map(([m, k]) => `${m} m: ${k} pieces`).join(', ')}; the nearest ${near.toFixed(1)} m behind the barrier`);
+}
 console.log(`${n - bad}/${n} OK`); process.exit(bad ? 1 : 0);

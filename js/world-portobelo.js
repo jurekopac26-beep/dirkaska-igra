@@ -199,6 +199,12 @@
       return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
     out.robY = (i, side, d) => T.hy[i] + vergeAt(i, side, d);   // (the verge's height d m from the axis: js/world-realizem15-portobelo.js, the steps' path)
+    // the verge's colour o m from the axis (b: the barrier there, gc: the terrain's colour): trodden earth and dust at the asphalt's edge, then
+    // the grass of the land beside it, wholly the terrain's 3.2 m past the barrier; the earth's strip wider and narrower along the road
+    const robBarva = (i, o, b, gc) => {
+      const w = T.wAt(i), k = sstep(0.35, 0.8, P.n7(T.px[i], T.pz[i])), e = 1 - sstep(w + 0.3, Math.max(w + 1.6, lerp(w + 1.2, b, 0.35 + 0.5 * k)), o), g = 0.45 + 0.55 * sstep(b - 0.3, b + 3.2, o);
+      const c = [0.6, 0.62, 0.46], d = [0.66, 0.59, 0.46];
+      return [0, 1, 2].map((q) => lerp(lerp(c[q], gc[q], g), d[q], e * (0.45 + 0.35 * k))); };
     /* ---- the side roads (look only, from OSM: def.stranske): their strips, shoulders and posts; the walls and the edge lines open at their mouths ---- */
     const WL = [0.9, 0.9, 0.86], bar = (i, side) => (side > 0 ? T.br[i] : T.bl[i]);
     const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
@@ -617,15 +623,18 @@
 
     /* ---- the sea to the horizon (the calm Caribbean bay), the shore band (foam) along the coast near the road ---- */
     {
-      const WO = { len: 2.0, amp: 0.6, refl: 0.38, shal: 0.75, lap: 0.6, surf: 0.45 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x3a9ab0 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      // (25. 12.: the colour after the open Sentinel-2 pictures of the bay, clear days of 2023-2026: a dark green-blue, green and blue as strong,
+      //  the red a third of them; a sheltered bay: low waves, no surf, a thin line of foam at the waterline, the pale shallows narrow; the colour
+      //  alone, not the shared water picture: its bright winding lines are a pool's, not a bay's)
+      const WO = { len: 2.0, amp: 0.45, refl: 0.42, land: 0.3, shal: 0.5, lap: 0.35, surf: 0.08, plain: true }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x1c4644 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); sea.material.userData.noCloud = true; root.add(sea);   // (noCloud: the cloud shadows know the water by its picture, this one has none)
       out.dyn.water = tex.water; out.sea = sea;
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const [ax, az] of CO) if (ax >= x - 40 && ax < x + 552 && az >= z - 40 && az < z + 552 && nrDist(ax, az) < 250) { near = true; break; }
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, SEA + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, SEA), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WO);
+        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) { const sh = addShore(root, band, { map: tex.water, color: sea.material.color }, WO); if (sh) sh.material.userData.noCloud = true; }
       }
     }
 
@@ -648,13 +657,11 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.6, 0.62, 0.48], dirt = [0.66, 0.58, 0.44];
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), b = side > 0 ? T.br[i] : T.bl[i], cols = vr.map(([o], k) => { const p = pts[k], gc = API.nrGCol(p[0], p[2]); return k === 4 ? gc : robBarva(i, o, b, gc); });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
@@ -668,14 +675,35 @@
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti(World.cesta.CRTE['Panama'] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki;
       }
-      G.col = G.cov = P.edge = null;   // (build only)
     }
 
-    const rob = World.ext.portobeloRob ? World.ext.portobeloRob({ scen, excluded, seaD, inFort, inGlade, root, out }) : null;   // (the shore's bank and the forest floor by the road: js/world-realizem-bt.js)
+    /* the ground's patches by the road (js/world-realizem-bt.js, js/world-chase-bt*.js: earth, leaves, grass) as flat polygons in one
+       colour had sharp edges on the verge and the grass; the same patches, places, sizes and random numbers, but their rim in the drawn
+       ground's own colour and the middle 55 % of the way to it (as Hiva Oa's, js/world-hiva.js): no more faces, no more draws */
+    const TLA_T = [0.69, 0.72, 0.61];   // (the mean of the ground's texture, pbGroundTex)
+    const tlaBarva = (x, z) => {
+      const q = API.nrNear(x, z), gc = API.nrGCol(x, z); let c = gc;
+      if (q.i >= 0) { const b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], o = Math.abs(q.lat); if (o < b + 3.2) c = robBarva(q.i, o, b, gc); }
+      return [c[0] * TLA_T[0], c[1] * TLA_T[1], c[2] * TLA_T[2]]; };
+    const mehki = new Map(); let nKrp = 0;
+    const mehka = (g) => {
+      if (mehki.has(g)) return g; const own = Object.prototype.hasOwnProperty.call(g, 'triO'), triO = g.triO; mehki.set(g, own ? triO : null);
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {   // (a patch's face by its rim's colour, soil's in js/world-chase-bt6.js; every other face as it is)
+        if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const t = tlaBarva(a[0], a[2]); nKrp++;
+        return triO.call(this, a, b, c, [lerp(col[0], t[0], 0.55), lerp(col[1], t[1], 0.55), lerp(col[2], t[2], 0.55)], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+      return g; };
+    let rob = null;
+    if (World.ext.portobeloRob) {
+      const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
+      try { rob = World.ext.portobeloRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded, seaD, inFort, inGlade, root, out }); }
+      finally { API.Chunks = Ch; for (const [g, f] of mehki) if (f) g.triO = f; else delete g.triO; }
+    }
+    G.col = G.cov = P.edge = null;   // (build only)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, dan, grmi: nBush, ograjaStebri: nRail };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, krpe: nKrp, dan, grmi: nBush, ograjaStebri: nRail };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

@@ -125,6 +125,16 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
 - **Carinarnica**: polkrožni loki s svetlim kamnitim robom (prej stopničasti).
 - Meritve (844 × 390, NIZKA, sence): klici risanja 119 → 123 (največ 134 → 138), oglišča 327 → 428 tisoč (največ 408 → 580 tisoč); meja 300 klicev in 900 tisoč oglišč.
 
+## Videz, drugi krog (25. 12., veja `proge/portobelo-videz2-2512` iz `proge/portobelo-videz-2512`)
+
+- **Morje** je temno zelenomodro, brez svetlih vijugastih črt in brez valov, ki se lomijo (prej živo modro s svetlimi črtami skupne slike vode). Barva po jasnih posnetkih Copernicus Sentinel-2 L2A (ploščica 17PPL, 2023–2026): sredina zaliva okoli (13–33, 37–69, 38–78), zelena in modra enako močni, rdeča od tretjine do polovice. Zaliv je zaprt (OSM w671305572, `natural=bay`).
+- **Tla ob cesti**: bankina prehaja iz ozkega zemeljskega pasu ob asfaltu v travo okolice (prej en olivni odtenek do ograje); zaplate zemlje, trave in odpadlega listja imajo mehak rob (prej ostri večkotniki). Ocena videza, ne podatek iz vira.
+- **Igrišče in trga** (OSM): preperel siv beton in rjav tlak s fugami (prej skoraj bela plošča). Odtenek igrišča po Sentinel-2 (okoli 140, 130–150, 107–117); razmik fug je ocena.
+- **Pločniki stranskih ulic** pri 1908, 1947 in 2041 m, samo na straneh, ki jih označuje OSM (w338713122, w624771829, w557131801); širina 1,2 m je ocena. Pri 1803 m (w624771832) je pločnik v OSM, a hiše stojijo tik ob robu narisane ulice, zato zanj ni prostora. Glavna cesta v mestu pločnika nima (w745697233, w338713127: `sidewalk:both=no`), zato ga ni.
+- **Ostaja**: tlakovane ulice starega mesta (OSM `surface=unhewn_cobblestone`; igra jih riše asfaltne, vrsta podlage je v `js/tracks/portobelo.js` in skupni kodi), telovadno orodje na prostem (w668867044, naprave niso označene), klopi in tabla tik ob ograji, strehe in dimniki (odločitev uporabnika), skale (`d15-skale`).
+- Viri: © OpenStreetMap contributors (ODbL 1.0); vsebuje spremenjene podatke Copernicus Sentinel (2023–2026), uporabljene samo za izbiro barv.
+- MERITVE_TU
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).
