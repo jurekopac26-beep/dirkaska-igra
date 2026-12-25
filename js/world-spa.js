@@ -927,20 +927,28 @@
     // the grandstands: the ground as drawn, the verge where it lies over the terrain. Their paving is laid on it in pieces of 1 m (yardH: yardWorld in
     // js/world.js, slab in js/world-ljudje.js): no grass through it and no edge over the ground. The terrain itself, the camera's floor and the ground
     // everywhere else stay as they are
-    { const Q = 2, near = new Map(), key = (x, z) => Math.floor(x / Q) * 65536 + Math.floor(z / Q);
-      const mark = (x, z, r) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b); if (!near.has(k)) near.set(k, T.nearestIdx(a, b)); } };
+    { // T.nearestIdx with the same answer (the first of the nearest samples), quicker: the runs of 32 samples whose circle lies farther than the nearest yet are passed over
+      const RUN = 32, runs = []; let last = 0;
+      for (let a = 0; a < T.N; a += RUN) { const e = Math.min(T.N, a + RUN), m = (a + e) >> 1, cx = T.px[m], cz = T.pz[m]; let r = 0; for (let i = a; i < e; i++) r = Math.max(r, Math.hypot(T.px[i] - cx, T.pz[i] - cz)); runs.push([a, e, cx, cz, r + 0.01]); }
+      const nearIdx = (x, z) => { let best = 0, bd = 1e18, lim = Math.hypot(T.px[last] - x, T.pz[last] - z) + 0.01;   // (lim: no farther than the last answer's sample)
+        for (const [a, e, cx, cz, r] of runs) { const far = lim + r, ex = cx - x, ez = cz - z; if (ex * ex + ez * ez > far * far) continue;
+          for (let i = a; i < e; i++) { const dx = T.px[i] - x, dz = T.pz[i] - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = i; } }
+          lim = Math.min(lim, Math.sqrt(bd) + 0.01); }
+        return last = best; };
+      const Q = 2, near = new Map(), key = (x, z) => Math.floor(x / Q) * 65536 + Math.floor(z / Q);
+      const mark = (x, z, r) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b); if (!near.has(k)) near.set(k, nearIdx(a, b)); } };
       const cover = (x, z, i0) => {   // the highest drawn ground at (x, z)
         const g = nrGround(x, z); let i = i0; for (let k = 0; k < 6; k++) { const al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (Math.abs(al) <= ds * 0.6) break; i = T.idx((i + Math.sign(al)) * ds); }
         const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = lat > 0 ? 1 : -1, o = Math.abs(lat), bar = s > 0 ? T.br[i] : T.bl[i]; if (o < bar + 0.8 || o > bar + 3.2) return g;
         const at = (q, h) => Math.max(T.hy[i] + h, nrGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q) + 0.06);
         return Math.max(g, lerp(at(bar + 0.8, -0.16), at(bar + 3.2, -0.4), (o - bar - 0.8) / 2.4)); };
-      const top = (x, z, i0) => { const g = cover(x, z, i0), i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
+      const top = (x, z, i0) => { const g = cover(x, z, i0), i = nearIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], o = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]);
         return o > -0.7 && o < 0.9 ? Math.max(g, T.hy[i] - 0.13) : g; };   // (and the verge's flat part at the barrier)
       // (raised only by what it bulges over 1 m)
       const hug = (x, z, i) => { const g = top(x, z, i); let up = 0;
         for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) / 2, cz = Math.sin(a) / 2; up = Math.max(up, g - (top(x + cx, z + cz, i) + top(x - cx, z - cz, i)) / 2); }
         return g + Math.min(up, 0.2); };
-      out.yardH = (x, z) => hug(x, z, T.nearestIdx(x, z));
+      out.yardH = (x, z) => hug(x, z, nearIdx(x, z));
       for (const row of def.yard || []) if (row[0] < 2) for (let k = 1; k + 3 < row.length; k += 2) { const ax = row[k], az = row[k + 1], ex = row[k + 2] - ax, ez = row[k + 3] - az, n = Math.max(1, Math.ceil(Math.hypot(ex, ez) / 2)); for (let m = 0; m <= n; m++) mark(ax + ex * m / n, az + ez * m / n, 3); }
       for (const [bx, bz, Lb, Wb, ang, , k] of def.bld || []) { if (k !== 2) continue;
         const ca = Math.cos(ang), sa = Math.sin(ang);
