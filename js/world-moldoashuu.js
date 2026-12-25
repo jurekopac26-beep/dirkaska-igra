@@ -18,8 +18,9 @@
 
   /* ---- the look: the Moldo-Ashuu pass in early September (Sentinel-2, 4. 9. 2025): the pasture's grass dried golden-olive, greener in the
      hollows; the grey and the brown-grey of the shale, the rust of the scree; spruce in patches low on the north faces; a light, cool sky ---- */
+  // (bkEnd, bkJoin: the retaining wall's end runs out into the slope, no dark hole behind it; railKeep: the steel rail stays where the collisions have it)
   const LOOK = API.PL_LOOK.moldoashuu = {
-    seed: 7406, board: 'MOLDO-ASHUU', sub: 'KG', banner: ['SERPENTINES · PASS', '2759 M → 3234 M · 8.0 KM'],
+    seed: 7406, bkEnd: 14, bkJoin: 12, railKeep: [[1, 282, 283]], board: 'MOLDO-ASHUU', sub: 'KG', banner: ['SERPENTINES · PASS', '2759 M → 3234 M · 8.0 KM'],
     grass: [0.5, 0.49, 0.31], grassDry: [0.6, 0.55, 0.36], grassLush: [0.4, 0.45, 0.26], shrub: [0.3, 0.33, 0.21],
     rock: [0.5, 0.49, 0.47], rockWarm: [0.58, 0.49, 0.41], lichen: [0.5, 0.5, 0.41], scree: [0.55, 0.5, 0.44],
     sat: 0.78, satV: 1.04, snowLine: 3850, snowC: [1.0, 1.02, 1.06], bank: [0.5, 0.45, 0.36],

@@ -58,10 +58,33 @@
     const dS = (s) => s - sStart, sAt = (d) => clamp(sStart + d, 0, L - 0.01), dFin = sFin - sStart;   // (an open road: no wrapping)
     nrPrep();
     const P = API.NR, G = P.G;
+    /* the rock walls: where another leg lies right below the road (steeper than ~31 degrees between the two barriers), the 8 m terrain grid
+       cannot follow the drop (it stood there in teeth). The ground is held level there at the lower leg, right in under the upper verge, and
+       a face of basalt ledges of its own (below) stands between the two. Per side and road sample { o: how far out the lower leg's barrier
+       is, hl: its height, e: 0 at the wall's ends .. 1, fan }. Only looks: no solid body belongs to it. */
+    const WTOP = 1.8, rwall = [-1, 1].map((side) => {
+      const a = new Array(N).fill(null), bar = (i) => (side > 0 ? T.br[i] : T.bl[i]), pt = (i, o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
+      const below = (i, o) => { const [x, z] = pt(i, o), n = nrNear(x, z); return n.i >= 0 && n.dd < 0.5 && Math.abs(n.i - i) * T.ds > 30 && T.hy[n.i] < T.hy[i] - 1.2 ? n.i : -1; };
+      for (let i = 0; i < N; i++) for (let o = 2; o < bar(i) + 32; o += 0.5) { const k = below(i, o); if (k < 0) continue; if (T.hy[i] - T.hy[k] > 0.6 * Math.max(0.5, o - bar(i))) a[i] = { o, hl: T.hy[k] }; break; }
+      const runs = (f) => { for (let i = 0; i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; f(i, j); i = j; } };
+      let end = -1; runs((i, j) => { if (end > 0 && (i - end) * T.ds <= 16) for (let k = end; k < i; k++) { const t = (k - end + 1) / (i - end + 1), A = a[end - 1], B = a[i]; a[k] = { o: lerp(A.o, B.o, t), hl: lerp(A.hl, B.hl, t) }; } end = j; });   // (two walls close together are one)
+      runs((i, j) => { if ((j - i) * T.ds < 12) { a.fill(null, i, j); return; }
+        const m = Math.min(22, (j - i) * T.ds / 2), sm = []; for (let k = i; k < j; k++) { let o = 0, hl = 0, c = 0; for (let q = Math.max(i, k - 2); q <= Math.min(j - 1, k + 2); q++) { o += a[q].o; hl += a[q].hl; c++; } sm.push({ o: Math.min(a[k].o, o / c), hl: hl / c, e: sstep(0, m, (Math.min(k - i, j - 1 - k) + 0.5) * T.ds) }); }
+        for (let k = i; k < j; k++) a[k] = sm[k - i];
+        for (let k = i; k < j; k++) { const c = pt(k, a[k].o); a[k].fan = Math.max(T.ds, ...[k - 1, k + 1].map((q) => { if (q < i || q >= j) return 0; const e = pt(q, a[k].o); return Math.hypot(e[0] - c[0], e[1] - c[1]); })); } });
+      return a;
+    });
     {   // where two legs of a hairpin lie close, no corner of the 8 m terrain grid whose triangles reach the lower leg's gravel stands above it
       const C8 = 12, H = new Map(), key = (x, z) => Math.floor(x / C8) * 8192 + Math.floor(z / C8);
       for (let i = 0; i < N; i++) { const k = key(T.px[i], T.pz[i]); let a = H.get(k); if (!a) H.set(k, a = []); a.push(i); }
+      const WC = 24, WH = new Map();   // (the walls' sections, hashed by the cells they cross)
+      rwall.forEach((a, s) => { for (let i = 0; i < N; i++) if (a[i]) { const seen = new Set(); for (let o = -4; o <= a[i].o + 4; o += 4) for (const da of [-6, 6]) for (const db of [-6, 6]) {
+        const q = s ? o : -o, k = Math.floor((T.px[i] + T.nx[i] * q + da) / WC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * q + db) / WC); if (seen.has(k)) continue; seen.add(k); let l = WH.get(k); if (!l) WH.set(k, l = []); l.push(s * N + i); } } });
       P.pad = (x, z, h) => {
+        const wl = WH.get(Math.floor(x / WC) * 65536 + Math.floor(z / WC));
+        if (wl) { let lo = h; for (const q of wl) { const s = q >= N ? 1 : 0, i = q - s * N, b = rwall[s][i], dx = x - T.px[i], dz = z - T.pz[i], o = (dx * T.nx[i] + dz * T.nz[i]) * (s ? 1 : -1);
+          if (o < (s ? T.br[i] : T.bl[i]) + WTOP - 10 || o > b.o + 1 || Math.abs(dx * T.tx[i] + dz * T.tz[i]) > lerp(T.ds, b.fan, clamp(o / b.o, 0, 1)) * 0.75) continue;
+          if (b.hl - 0.35 < h) lo = Math.min(lo, lerp(h, b.hl - 0.35, b.e)); } h = lo; }
         for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
           const q = H.get(key(x + a * C8, z + b * C8)); if (!q) continue;
           for (const i of q) if (T.hy[i] - 0.3 < h) { const d = Math.hypot(x - T.px[i], z - T.pz[i]) - T.wAt(i); if (d < 11.5) h = Math.min(h, T.hy[i] - 0.3 + Math.max(0, d - 9) * 1.5); }
@@ -294,7 +317,8 @@
     }
 
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
-    const vergeO = [(i) => T.wAt(i), (i, side) => cap(i, side, T.wAt(i) + 0.7), shelfO, ...[1, 2].map((k) => (i, side) => cap(i, side, vergeE(k, i, side)))], vergeLn = vergeO.map(along);
+    function wallAt(i, side) { return rwall[side > 0 ? 1 : 0][i]; }
+    const vergeO = [(i) => T.wAt(i), (i, side) => cap(i, side, T.wAt(i) + 0.7), shelfO, ...[1, 2].map((k) => (i, side) => cap(i, side, wallAt(i, side) ? Math.min(vergeE(k, i, side), barAt(i, side) + (k === 1 ? 1.2 : WTOP)) : vergeE(k, i, side)))], vergeLn = vergeO.map(along);
     function vergeE(k, i, side) { const w = T.wAt(i), bar = barAt(i, side); return k === 0 ? Math.max(w + 1.1, bar - 0.5) : bar + (k === 1 ? 2.6 : 4.2); }
     /* where the ground at the end of a short cross-section (lim) lies lower than the road, the verge stays level right up to the barrier and
        falls behind it (steep: true); from row to row alike, so no gaps open in the bank at a hairpin's inner side */
@@ -303,9 +327,33 @@
     const vergeRow = (i, side) => vergeLn.map((ln, k) => {   // (the row's points)
       if (k < 2) return on(ln, i, side, () => (k ? -0.05 : 0));
       if (k === 2 && steep(ln[side > 0 ? 1 : 0].at[i], side)) return on(ln, i, side, () => -0.1);
-      const l = ln[side > 0 ? 1 : 0], j = l.at[i], e = vergeE(k - 2, j, side), o = cap(j, side, e), lH = limH[side > 0 ? 1 : 0][j], g = nrGround(l.x[i], l.z[i]) + 0.06 - T.hy[j];
-      return [l.x[i], T.hy[j] + (o < e ? (lH < -0.4 ? Math.min(g, lH - 0.1) : Math.min(g, Math.max(0, o - T.wAt(j)) * 1.6 - 0.05)) : Math.max([-0.1, -0.25, -0.45][k - 2], g)), l.z[i]];   // (the upper leg's ends in a face down to the lower road)
+      const l = ln[side > 0 ? 1 : 0], j = l.at[i], e = vergeE(k - 2, j, side), o = cap(j, side, e), lH = limH[side > 0 ? 1 : 0][j], g = nrGround(l.x[i], l.z[i]) + 0.06 - T.hy[j], wl = wallAt(j, side);
+      const y = o < e ? (lH < -0.4 ? Math.min(g, lH - 0.1) : Math.min(g, Math.max(0, o - T.wAt(j)) * 1.6 - 0.05)) : Math.max([-0.1, -0.25, -0.45][k - 2], g);   // (the upper leg's ends in a face down to the lower road)
+      return [l.x[i], T.hy[j] + (wl ? lerp(y, [-0.1, -0.14, -0.22][k - 2], wl.e) : y), l.z[i]];   // (over a rock wall it stays level out to the wall's edge)
     });
+    /* the rock walls themselves (rwall): from the verge's edge down to the lower leg's bank in three steps of basalt with narrow, grassed
+       ledges, each point a little off the line; at the ends the face sinks into the slope. In the scenery's chunks: no draw call of its own. */
+    {
+      const V = [0, 0.05, 0.33, 0.39, 0.66, 0.72, 1], U = [0, 0.1, 0.2, 0.44, 0.54, 0.8, 1], K = V.length;
+      const row = (i, side) => {
+        const b = wallAt(i, side), l = vergeLn[4][side > 0 ? 1 : 0], x0 = l.x[i], z0 = l.z[i], y0 = vergeRow(i, side)[4][1], o1 = Math.max(Math.abs((x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i]) + 0.3, b.o - 1.6);
+        const x1 = T.px[i] + T.nx[i] * side * o1, z1 = T.pz[i] + T.nz[i] * side * o1, y1 = b.hl - 0.6, W = Math.hypot(x1 - x0, z1 - z0), jt = Math.min(0.5, 0.2 + W * 0.08);
+        return V.map((v, k) => {
+          if (!k) return [x0, y0, z0];
+          const inn = k < K - 1, u = clamp(U[k] + (inn ? (crH(i, k, 141 + side) - 0.5) * 2 * jt / W : 0), -0.3 / W, 1), x = lerp(x0, x1, u), z = lerp(z0, z1, u), y = lerp(y0, y1, v + (inn && k > 1 ? (crH(i >> 1, (k + 1) >> 1, 151 + side) - 0.5) * 0.12 + (crH(i, k, 156 + side) - 0.5) * 0.07 : 0));
+          return [x, lerp(Math.min(y, nrGround(x, z) - 0.3), y, b.e), z];
+        });
+      };
+      for (const side of [-1, 1]) for (let i = 0, p = null; i < N; i++) {
+        if (!wallAt(i, side)) { p = null; continue; }
+        const r = row(i, side); if (p) for (let k = 0; k + 1 < K; k++) {
+          const ledge = k === 0 || k === 2 || k === 4, q = (0.9 + crH(i >> 3, k, 161 + side) * 0.16) * (0.94 + crH(i, k, 166 + side) * 0.12), B = BAS[[1, 1, 0, 0, 3, 3][(k + (crH(i >> 2, k, 171 + side) < 0.25 ? 2 : 0)) % 6]];
+          const c = ledge ? [0.46 * q, 0.43 * q, 0.33 * q] : B.map((v) => v * q * 1.25), g = scen.get(r[k][0], r[k][2]), inside = [T.px[i], Math.min(p[k + 1][1], r[k + 1][1]) - 6, T.pz[i]];
+          g.quadO(p[k], r[k], r[k + 1], p[k + 1], c, inside);
+        }
+        p = r;
+      }
+    }
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
     let nStone = 0;

@@ -333,27 +333,40 @@
       exclPush(x, z, Math.max(len, wid) / 2 + 2.5); HOMES.push([x, z, Math.max(len, wid) / 2]); nHouses++;
     }
 
-    /* ---- the earth paths and the side roads of OSM that meet the road or run beside it: strips of trodden red earth on the ground, only
-       within ~150 m of the road (where the terrain is fine) and not on the road itself ---- */
+    /* ---- the earth paths and the side roads of OSM that meet the road or run beside it: trodden red earth on the ground, only within
+       ~150 m of the road (where the terrain is fine) and not on the road itself. Across: two (on the footpaths one) paler trodden lines, the
+       damper earth between them, and ragged edges that fade out into the grass (vertex alpha), as they do where the path comes to the road
+       or ends; the ground's own picture of clods over it ---- */
     {
-      const pMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), gp = new GB(true);
+      const pMat = new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), gp = new RB(true, true);
+      const AW = [-1.4, -0.55, 0, 0.55, 1.4], AA = [0, 1, 1, 1, 0], AT = [[0.92, 1.12, 0.88, 1.12, 0.92], [0.92, 1.1, 0.9, 1.1, 0.92], [0.9, 1.0, 1.1, 1.0, 0.9]];
       const PW = [3.2, 2.4, 1.2], PC = [[0.6, 0.4, 0.3], [0.58, 0.4, 0.3], [0.58, 0.42, 0.32]];
       for (const [kind, a] of LD.paths || []) {
         const pl = flat2(a), sm = [];
         for (let k = 0; k + 1 < pl.length; k++) { const [x0, z0] = pl[k], [x1, z1] = pl[k + 1], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 3)); for (let s = 0; s < n; s++) sm.push([lerp(x0, x1, s / n), lerp(z0, z1, s / n)]); }
         if (pl.length) sm.push(pl[pl.length - 1]);
-        const hw = PW[kind] / 2, col = PC[kind];
+        const hw = PW[kind] / 2, col = PC[kind], seen = new Map();
+        // (a row across the path at (x, z), k + t along its points: the pieces' common rows are one, square to the mean of the two directions)
+        const sq = sm.map((p, k) => { const a = sm[Math.max(0, k - 1)], b = sm[Math.min(sm.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+        const row = (k, t, al) => {
+          const id = k + t, c = seen.get(id); if (c !== undefined) return c;
+          const p = sm[k], q = sm[Math.min(sm.length - 1, k + 1)], x = lerp(p[0], q[0], t), z = lerp(p[1], q[1], t), n0 = sq[k], n1 = sq[Math.min(sm.length - 1, k + 1)], nx = lerp(n0[0], n1[0], t), nz = lerp(n0[1], n1[1], t), pts = [], cols = [], uvs = [];
+          const end = Math.min(id, sm.length - 1 - id) < 0.01 ? 0 : 1, tone = 0.93 + crH(Math.floor(x / 5), Math.floor(z / 5), 91) * 0.14;
+          AW.forEach((w, m) => { const o = hw * w * (m === 2 ? 1 : 0.88 + crH(Math.round(x * 4) + m * 7, Math.round(z * 4), 92) * 0.3), X = x + nx * o, Z = z + nz * o, j = tone * AT[kind][m] * (0.95 + crH(Math.round(X * 4), Math.round(Z * 4), 93) * 0.1);
+            pts.push([X, nrGround(X, Z) + 0.05, Z]); cols.push([Math.min(1, col[0] * j * 1.08), Math.min(1, col[1] * j * 0.98), Math.min(1, col[2] * j * 0.94), AA[m] * end * al]); uvs.push([X / 14, Z / 14]); });
+          const r = gp.row(pts, cols, uvs); seen.set(id, r); return r; };
+        const fade = (d) => sstep(2.6, 7, d);   // (towards the foot of the road's bank)
         for (let k = 0; k + 1 < sm.length; k++) {
-          const [x0, z0] = sm[k], [x1, z1] = sm[k + 1], dx = x1 - x0, dz = z1 - z0, dl = Math.hypot(dx, dz) || 1, ox = -dz / dl * hw, oz = dx / dl * hw;
+          const [x0, z0] = sm[k], [x1, z1] = sm[k + 1];
           if (nrDist(x0, z0) > 150 || nrDist(x1, z1) > 150) continue;
           const roadD = (x, z) => { const n = nrNear(x, z); return n.i >= 0 ? n.dd : 1e9; }, d0 = roadD(x0, z0), d1 = roadD(x1, z1); if (inLake(x0, z0)) continue;
-          const Y = (x, z) => nrGround(x, z) + 0.05, strip = (xa, za, xb, zb, cq) => gp.quadUp([xa + ox, Y(xa + ox, za + oz), za + oz], [xa - ox, Y(xa - ox, za - oz), za - oz], [xb - ox, Y(xb - ox, zb - oz), zb - oz], [xb + ox, Y(xb + ox, zb + oz), zb + oz], [cq, cq, cq, cq]);
+          const rw = (t) => (t > 0.999 ? row(k + 1, 0, fade(d1)) : row(k, t, fade(roadD(lerp(x0, x1, t), lerp(z0, z1, t))))), piece = (a, b) => gp.link(rw(a), rw(b), 0, AW.length - 1);
           if (d0 < 8 || d1 < 8) {   // (the last metres to the foot of the bank, not over it: the piece cut 2.5 m behind the barrier's line)
             if (Math.max(d0, d1) <= 2.5) continue;
             let a = 0, b = 1; if (Math.min(d0, d1) < 2.5) { let u = d0 < d1 ? 1 : 0, v = 1 - u; for (let q = 0; q < 8; q++) { const m = (u + v) / 2; if (roadD(lerp(x0, x1, m), lerp(z0, z1, m)) > 2.5) u = m; else v = m; } if (d0 < d1) a = u; else b = u; }
-            strip(lerp(x0, x1, a), lerp(z0, z1, a), lerp(x0, x1, b), lerp(z0, z1, b), col); continue;
+            piece(a, b); continue;
           }
-          strip(x0, z0, x1, z1, vary(col, R, 0.05));
+          piece(0, 1); R();   // (R: the random number the piece's tone once took, so everything placed after the paths stays where it was)
           exclPush((x0 + x1) / 2, (z0 + z1) / 2, hw + 1);
         }
       }

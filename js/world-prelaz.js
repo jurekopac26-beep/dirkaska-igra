@@ -783,6 +783,7 @@
           if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       if (L.railDrop) for (const side of [-1, 1]) { const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;   // (L.railDrop, Savusavu's: no source for a rail there, so it is drawn only by the drop, where the land 26 m out lies this many metres under the road; the limit of the road, T.bl / T.br, does not change)
         for (let i = 0; i < N; i++) if (nd[i]) { const o = side * (bar[i] + 26); if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) > T.hy[i] - L.railDrop) nd[i] = 0; } }
+      if (L.railKeep) for (const [si, a, b] of L.railKeep) for (let i = a; i <= b; i++) need[si][i] = 1;   // (L.railKeep, [side, first, last sample]: the rail kept where L.bkEnd's raised ground alone would take it away, as js/data/ograje.js has it)
       if (L.mostovi) for (let i = 0; i < N; i++) if (kn[0][i]) need[0][i] = need[1][i] = 1;   // (L.mostovi: the rails along both sides of each bridge)
       const noRail = [new Uint8Array(N), new Uint8Array(N)];   // (the bridges: parapets along the upper road's barriers, low walls along the lower road's, none in the arch where its abutments stand)
       abut = noRail;
