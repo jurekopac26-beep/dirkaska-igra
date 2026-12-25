@@ -50,4 +50,4 @@ Moči zrna, razpok in odseva so nastavljene po pogledu s kamere za avtom, ne po 
 
 ## Preverjanje
 
-`tests/browser/cesta-povrsina.test.mjs` (Izoard, Zandvoort, Katu, Rastro in zamrznjene Jezero, Toskana, Sogeri, London) in `tests/browser/cesta.test.mjs`. Prstni odtisi svetov v goldnu se na progah s privzeto obrabo spremenijo (nov podatek na robnih črtah in barve); vnovič jih naredi Združevanje.
+`tests/browser/cesta-povrsina.test.mjs` (Izoard, Zandvoort, Katu, Rastro in zamrznjene Jezero, Toskana, Sogeri, London) in `tests/browser/cesta.test.mjs`. Prstni odtisi svetov vseh 72 živih prog se ujemajo z goldnom (pet makadamskih, `katu`, `kildare`, `krasnahorka`, `pikesg` in `tapini`, s svežim goldnom iz #2323), zato ta plast novega goldna ne potrebuje.

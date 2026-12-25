@@ -62,11 +62,13 @@
     for (let i = 0; i < n; i++) A0[i] /= sum;
     const half = (F, s) => { const h = s >> 1, G = new Float32Array(h * h); for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) { const o = 2 * (y * s + x); G[y * h + x] = (F[o] + F[o + 1] + F[o + s] + F[o + s + 1]) / 4; } return G; };
     const norm = (F, k) => { let m = 0, q = 0; for (const v of F) m += v; m /= F.length; for (const v of F) q += (v - m) * (v - m); q = Math.sqrt(q / F.length) || 1; const G = new Float32Array(F.length); for (let i = 0; i < F.length; i++) G[i] = (F[i] - m) / q * k; return G; };
+    // (a little of its neighbours in every stone, 1-4-1 both ways: a stone a pixel, stretched between the pixels, shows their rows as a weave)
+    const soft = (F, s) => { const b = (F, p, q) => { const G = new Float32Array(s * s); for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) G[y * s + x] = (4 * F[y * s + x] + F[(y + s - q) % s * s + (x + s - p) % s] + F[(y + q) % s * s + (x + p) % s]) / 6; return G; }; return b(b(F, 1, 0), 0, 1); };
     const by = (v) => Math.max(0, Math.min(255, Math.round((v + 0.5) * 255)));
     const mips = []; let T = T0, H = H0, A = A0;
     for (let s = NP, l = 0; s >= 1; s >>= 1, l++) {
-      const k = (SIG[l] || 0) * 0.17, t = norm(T, k), a = A, px = new Uint8Array(s * s * 4), gx = new Float32Array(s * s), gz = new Float32Array(s * s);
-      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const i = y * s + x; gx[i] = H[y * s + (x + s - 1) % s] - H[y * s + (x + 1) % s]; gz[i] = H[((y + s - 1) % s) * s + x] - H[((y + 1) % s) * s + x]; }
+      const k = (SIG[l] || 0) * 0.17, t = norm(soft(T, s), k), h = soft(H, s), a = A, px = new Uint8Array(s * s * 4), gx = new Float32Array(s * s), gz = new Float32Array(s * s);
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const i = y * s + x; gx[i] = h[y * s + (x + s - 1) % s] - h[y * s + (x + 1) % s]; gz[i] = h[((y + s - 1) % s) * s + x] - h[((y + 1) % s) * s + x]; }
       const nx = norm(gx, k), nz = norm(gz, k);
       for (let i = 0; i < s * s; i++) { px[i * 4] = by(t[i]); px[i * 4 + 1] = by(nx[i]); px[i * 4 + 2] = by(nz[i]); px[i * 4 + 3] = by((a[i] - 0.5) * 1.6); }
       mips.push({ data: px, width: s, height: s });
