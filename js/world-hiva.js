@@ -45,14 +45,21 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function hvGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): pale loess dust with flecks
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1851), img = x.createImageData(S, S), d = img.data;
-    const n1 = valueNoise2(1852, 40), n2 = valueNoise2(1853, 9), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.8 + wr(n1, i, j) * 0.14 + wr(n2, i, j) * 0.1 + (r() - 0.5) * 0.1;
-      d[o] = Math.min(255, 212 * k); d[o + 1] = Math.min(255, 196 * k); d[o + 2] = Math.min(255, 170 * k); d[o + 3] = 255; }
+  /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
+     (the soil of Khorezm: docs/proge/hiva.md). Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
+  function hvGroundTex() {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1851), img = x.createImageData(S, S), d = img.data, M = [0, 0, 0];
+    const big = hvLat(1852, 4, 4), mid = hvLat(1853, 19, 19), fine = hvLat(1854, 83, 83), sol = hvLat(1855, 7, 7);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const o = (j * S + i) * 4, u = i / S, v = j / S, m = mid(u, v), f = fine(u, v), s = sstep(0.55, 0.78, sol(u, v) * 0.72 + m * 0.28) * (0.5 + 0.5 * f);
+      const k = 0.8 + (big(u, v) - 0.5) * 0.13 + (m - 0.5) * 0.15 + (f - 0.5) * 0.17 + (r() - 0.5) * 0.1 + s * 0.11;
+      d[o] = Math.min(255, 228 * k); d[o + 1] = Math.min(255, (218 + 3 * s) * k); d[o + 2] = Math.min(255, (202 + 12 * s) * k); d[o + 3] = 255;
+      M[0] += d[o]; M[1] += d[o + 1]; M[2] += d[o + 2]; }
     x.putImageData(img, 0, 0);
-    for (let k = 0; k < 500; k++) { const px = r() * S, py = r() * S, g = 90 + r() * 60; x.fillStyle = `rgba(${g + 12},${g + 4},${g - 12},0.32)`; x.fillRect(px, py, 1 + r() * 2, 1 + r() * 2); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    for (let k = 0; k < 1500; k++) {   // (crumbs and small clods, a lit side and a dark one)
+      const px = r() * S, py = r() * S, w = 1 + r() * 1.6, g = 96 + r() * 50;
+      x.fillStyle = `rgba(${g + 10},${g + 2},${g - 12},0.34)`; x.fillRect(px, py, w, w); x.fillStyle = 'rgba(238,228,210,0.3)'; x.fillRect(px - 1, py - 1, w, 1); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.hvMean = M.map(v => v / (S * S * 255)); return t;
   }
 
   /* ---- the look of the city wall, its towers and gates (assets/landmarks/hiva.glb has plain colours and no uv: js/znamenitost.js): sun-dried
@@ -180,16 +187,16 @@
     // irrigated gardens and the trees' canopy farther out, the leaf litter under the crowns near the road, the trodden earth of the town
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
-      let r = 0.9 + (m - 0.5) * 0.14, g = 0.8 + (m - 0.5) * 0.1 + (q - 0.5) * 0.05, b = 0.62 + (q - 0.5) * 0.08;
-      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.55; r = lerp(r, 0.7, gr); g = lerp(g, 0.7, gr); b = lerp(b, 0.46, gr);   // (dry grass)
-      r = lerp(r, 0.56, sc * 0.6); g = lerp(g, 0.6, sc * 0.6); b = lerp(b, 0.36, sc * 0.6);   // (the gardens)
+      let r = 0.92 + (m - 0.5) * 0.13, g = 0.865 + (m - 0.5) * 0.12 + (q - 0.5) * 0.03, b = 0.75 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06;   // (light grey-brown silt)
+      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.55; r = lerp(r, 0.73, gr); g = lerp(g, 0.72, gr); b = lerp(b, 0.54, gr);   // (dry grass)
+      r = lerp(r, 0.57, sc * 0.6); g = lerp(g, 0.61, sc * 0.6); b = lerp(b, 0.42, sc * 0.6);   // (the gardens)
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
-      r = lerp(r, 0.36 + m * 0.06, can * 0.85); g = lerp(g, 0.44 + m * 0.05, can * 0.85); b = lerp(b, 0.24, can * 0.85);
-      r = lerp(r, 0.6, cv * 0.8); g = lerp(g, 0.52, cv * 0.8); b = lerp(b, 0.38, cv * 0.8);
-      const k = 0.96 + (q - 0.5) * 0.1; r = lerp(r, 0.84 * k, se * 0.5); g = lerp(g, 0.74 * k, se * 0.5); b = lerp(b, 0.58 * k, se * 0.5);
-      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.8, t); b = lerp(b, 0.7, t); }
+      r = lerp(r, 0.37 + m * 0.06, can * 0.85); g = lerp(g, 0.44 + m * 0.05, can * 0.85); b = lerp(b, 0.28, can * 0.85);
+      r = lerp(r, 0.6, cv * 0.8); g = lerp(g, 0.545, cv * 0.8); b = lerp(b, 0.44, cv * 0.8);
+      const k = 0.96 + (q - 0.5) * 0.1; r = lerp(r, 0.88 * k, se * 0.5); g = lerp(g, 0.81 * k, se * 0.5); b = lerp(b, 0.69 * k, se * 0.5);
+      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.87, t); g = lerp(g, 0.825, t); b = lerp(b, 0.735, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gMat = new THREE.MeshLambertMaterial({ map: ownTex(hvGroundTex()), vertexColors: true });
+    const gTex = ownTex(hvGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), VG = [0.9, 0.85, 0.75];   // (VG: the verge)
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -565,7 +572,7 @@
         else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 2.2 : 1.8, 0.45, ang, vary([0.82, 0.7, 0.54], R, 0.04), [0.86, 0.75, 0.58], true);
       }
     }
-    if (API.hvDraw) API.hvDraw(scen, out, tex);   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
+    const tlaCh = new Chunks(256, true); if (API.hvDraw) API.hvDraw(scen, out, tex, { ch: tlaCh, mean: gTex.hvMean });   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
 
     /* ---- the far land beyond the corridor (200 m cells): the oasis's fields and gardens and the town, a little lower so its edge hides under
        the near tiles ---- */
@@ -587,7 +594,7 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.9, 0.82, 0.68], dirt = [0.94, 0.82, 0.64];
+      const vg = VG, dirt = [0.91, 0.84, 0.71];
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
@@ -614,8 +621,8 @@
     // the rim's colour made from the middle's) melt into the ground here: the rim takes the colour of the ground it lies on, the middle
     // only a part of its own, so no angular yellow or white shapes stand on the loess. tlaBarva: the drawn ground's colour, its texture's mean included
     const tlaBarva = (x, z) => {
-      const q = nrNear(x, z), gc = API.nrGCol(x, z), TX = [0.75, 0.695, 0.6]; let c = gc;
-      if (q.i >= 0) { const o = Math.abs(q.lat), b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], t = sstep(b - 0.3, b + 3.2, o); c = [lerp(0.9, gc[0], t), lerp(0.82, gc[1], t), lerp(0.68, gc[2], t)]; }
+      const q = nrNear(x, z), gc = API.nrGCol(x, z), TX = gTex.hvMean; let c = gc;
+      if (q.i >= 0) { const o = Math.abs(q.lat), b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], t = sstep(b - 0.3, b + 3.2, o); c = [lerp(VG[0], gc[0], t), lerp(VG[1], gc[1], t), lerp(VG[2], gc[2], t)]; }
       return [c[0] * TX[0], c[1] * TX[1], c[2] * TX[2]]; };
     // a patch that would touch an area of OSM drawn over the ground (API.hvTla: the paved square, the park, the gardens, the grass, the scrub) is
     // left out whole: it lay 0.02-0.04 m higher and showed through as a hole. r: how far its corners can reach (soil: 0.65-1.25 of its size,
@@ -623,12 +630,30 @@
     let nLuknje = 0; const krpe = new WeakMap(), vPloskvi = (a, b) => {
       let v = krpe.get(a); if (v === undefined) { krpe.set(a, v = !!API.hvTla && API.hvTla(a[0], a[2], Math.hypot(b[0] - a[0], (b[2] - a[2]) / 0.75) * 1.25 / 0.65)); if (v) nLuknje++; }
       return v; };
-    const mehki = new Set(), mehka = (g) => {
+    /* the dry plants by the road: the shared files set out five-sided cones; here each stands in the same place and size as a tuft of dry
+       grass, blades fanned out of one root, or as a low grey-green herb of the salty ground (camel thorn and its like: docs/proge/hiva.md) */
+    const sop = (g, x, y, z, w, h, col) => {
+      const a0 = crH(x, z, 11) * TAU, dol = [x, y - 5, z];
+      if (crH(z, x, 12) < 0.38) {   // the herb: a low soft dome with an uneven rim
+        const n = 7, k = 0.9 + 0.25 * crH(x, z, 13), c1 = [0.56 * k, 0.58 * k, 0.43 * k], c0 = [0.3 * k, 0.31 * k, 0.23 * k], t = [x, y + h * 0.95, z], P = [], W = [];
+        for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, r = w * (0.75 + 0.6 * crH(x + q, z, 14)), cs = Math.cos(a), sn = Math.sin(a); P.push([x + cs * r, y + 0.03, z + sn * r]); W.push([cs * 0.8, 0.6, sn * 0.8]); }
+        for (let q = 0; q < n; q++) { const e = (q + 1) % n; g.triON(P[q], t, P[e], W[q], [0, 1, 0], W[e], dol, c0, c1, c0); }
+        return; }
+      const n = 8, c1 = [col[0], col[1], lerp(col[2], col[1], 0.3)], c0 = [c1[0] * 0.58, c1[1] * 0.57, c1[2] * 0.52];
+      for (let q = 0; q < n; q++) {
+        const a = a0 + (q + 0.7 * crH(x + q, z, 15)) / n * TAU, cs = Math.cos(a), sn = Math.sin(a), r = w * (0.7 + 0.6 * crH(z + q, x, 16)), bw = 0.05 + w * 0.09, N = [cs * 0.35, 0.94, sn * 0.35];
+        g.triON([x + cs * 0.04 - sn * bw, y + 0.06, z + sn * 0.04 + cs * bw], [x + cs * r, y + h * (0.6 + 0.6 * crH(x, z + q, 17)), z + sn * r], [x + cs * 0.04 + sn * bw, y + 0.06, z + sn * 0.04 - cs * bw], N, N, N, dol, c0, c1, c0); }
+    };
+    let stozec = null; const mehki = new Set(), mehka = (g) => {
       if (mehki.has(g)) return g; mehki.add(g); const triO = g.triO;
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (cb && cc === col && cb !== col) {   // (a side of a cone, its tip b: the whole cone is drawn once, as a tuft)
+          if (inn !== stozec) { stozec = inn; const y = (inn[1] - 0.3 * b[1]) / 0.7; sop(this, b[0], y, b[2], Math.hypot(a[0] - b[0], a[2] - b[2]), b[1] - y, cb); }
+          return this; }
         if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
         if (vPloskvi(a, b)) return this;
-        const t = tlaBarva(a[0], a[2]); return triO.call(this, a, b, c, [lerp(t[0], col[0], 0.45), lerp(t[1], col[1], 0.45), lerp(t[2], col[2], 0.45)], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+        const t = tlaBarva(a[0], a[2]), k = lerp(1, clamp((col[0] + col[1] + col[2]) / (t[0] + t[1] + t[2]), 0.7, 1.35), 0.5);   // (lighter or darker, the ground's own hue)
+        return triO.call(this, a, b, c, [t[0] * k, t[1] * k, t[2] * k], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
       return g; };
     let rob = null;
     if (World.ext && World.ext.hivaRob) {
@@ -637,7 +662,7 @@
       try { rob = World.ext.hivaRob({ scen: { get: (x, z) => trdo(x, z) ? nikjer.get(x, z) : mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
     }
     G.col = G.cov = P.edge = null;   // (build only)
-    scen.addTo(sceneryGroup, matV, true, true);
+    scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true);   // (tlaCh: the gardens, lawns and scrub, over the ground and with its texture)
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;

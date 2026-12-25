@@ -25,7 +25,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const A = World.api, { GB, NRC, box, crH, cyl, clamp, inPoly, nrDist, nrGH, nrGround, nrNear, polyDist, rng, valueNoise2, vary, waterMat } = A;
+  const A = World.api, { GB, NRC, box, crH, cyl, clamp, inPoly, lerp, nrDist, nrGH, nrGround, nrNear, polyDist, rng, sstep, valueNoise2, vary, waterMat } = A;
   let T; A.sync.push(() => { ({ T } = A); });
   const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i], f[i + 1]]); return o; };
 
@@ -236,7 +236,7 @@
   };
 
   /* ---- the rest, into the scenery chunks: the ground patches, the water, the walls, the fences, the shelters, the benches ---- */
-  A.hvDraw = (scen, out, tex) => {
+  A.hvDraw = (scen, out, tex, gnd) => {   // (gnd: { ch, mean }, chunks with the ground's texture and that texture's mean)
     const G = A.NR.G, R = rng(1860), n1 = valueNoise2(1861, 6), n2 = valueNoise2(1862, 21);
     const cov = (x, z) => {   // the trees' crowns over the ground (the grid of the terrain's own shade)
       const C = G.cov; if (!C) return 0;
@@ -245,12 +245,13 @@
     };
     const tone = (c, amt) => (x, z) => { const k = (1 + (n1(x, z) - 0.5) * amt + (n2(x, z) - 0.5) * amt) * (1 - 0.25 * cov(x, z)); return [c[0] * k, c[1] * k, c[2] * k]; };
     const nml = (p) => { const a = nrGround(p[0] - 4, p[2]) - nrGround(p[0] + 4, p[2]), b = nrGround(p[0], p[2] - 4) - nrGround(p[0], p[2] + 4), l = Math.hypot(a, 8, b); return [a / l, 8 / l, b / l]; };   // (the ground's slope, not the small triangles': the footways lit evenly)
-    const put = (poly, colf, lift, tla) => {   // a small polygon in one triangle of the terrain, laid on it
+    const put = (poly, colf, lift, tla, gc) => {   // a small polygon in one triangle of the terrain, laid on it (gc: into the chunks with the ground's texture)
       if (poly.length < 3) return;
-      const v = poly.map(p => [p[0], (tla || nrGround)(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = scen.get(poly[0][0], poly[0][1]);
+      const v = poly.map(p => [p[0], (tla || nrGround)(p[0], p[1]) + (lift || LIFT), p[1]]), c = poly.map(p => colf(p[0], p[1])), g = (gc || scen).get(poly[0][0], poly[0][1]);
       for (let i = 1; i + 1 < v.length; i++) {
         if (Math.abs((v[i][0] - v[0][0]) * (v[i + 1][2] - v[0][2]) - (v[i + 1][0] - v[0][0]) * (v[i][2] - v[0][2])) < 2e-3) continue;
-        if (tla) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1]); else
+        if (gc) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1], [v[0][0] / 14, -v[0][2] / 14], [v[i][0] / 14, -v[i][2] / 14], [v[i + 1][0] / 14, -v[i + 1][2] / 14]);
+        else if (tla) g.triON(v[0], v[i], v[i + 1], nml(v[0]), nml(v[i]), nml(v[i + 1]), [v[0][0], v[0][1] - 5, v[0][2]], c[0], c[i], c[i + 1]); else
         g.triUp(v[0], v[i], v[i + 1], [c[0], c[i], c[i + 1]]);
       }
     };
@@ -263,11 +264,24 @@
         else for (const p of b.p) put(cutOff(p), colf);
       }
     };
+    /* what grows: the same areas with the ground's texture, their colour coming in over the last w metres, unevenly (the outline of OSM is
+       where a plot ends, not a cut edge); small triangles there, the terrain's own inside */
+    const gub = valueNoise2(1863, 2.6), deli = (t, rob, w, fn) => {
+      const L = [0, 1, 2].map(k => Math.hypot(t[(k + 1) % 3][0] - t[k][0], t[(k + 1) % 3][1] - t[k][1])), k = L[0] >= L[1] && L[0] >= L[2] ? 0 : L[1] >= L[2] ? 1 : 2;
+      if (L[k] < 2.6 || rob((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3) > w * 1.5 + L[k] * 0.6) return fn(t);
+      const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; deli([a, m, c], rob, w, fn); deli([m, b, c], rob, w, fn); };
+    const zelenica = (con, holes, col, amt, w) => {
+      if (!gnd) return patch(con, holes, col, amt);
+      const M = gnd.mean, bar = tone([col[0] / M[0], col[1] / M[1], col[2] / M[2]], amt);
+      const rob = (x, z) => { let d = Math.abs(polyDist(con, x, z)); for (const h of holes || []) d = Math.min(d, Math.abs(polyDist(h, x, z))); return d; };
+      const colf = (x, z) => { const t = sstep(0, 1, (rob(x, z) - 0.1) / (w * (0.5 + gub(x, z)))), c = bar(x, z), g = A.nrGCol(x, z); return [lerp(g[0], c[0], t), lerp(g[1], c[1], t), lerp(g[2], c[2], t)]; };
+      for (const t of tris(con, holes)) pieces(G, t, (p) => { for (let k = 1; k + 1 < p.length; k++) deli([p[0], p[k], p[k + 1]], rob, w, (q) => put(cutOff(q), colf, 0, null, gnd.ch)); });
+    };
     patch(PARKING, null, [0.4, 0.4, 0.41], 0.06);
-    for (const p of GARDENS) patch(p, null, [0.4, 0.47, 0.25], 0.16);
-    patch(PARK, [FOUNTAIN], [0.43, 0.5, 0.27], 0.14);
+    for (const p of GARDENS) zelenica(p, null, [0.4, 0.46, 0.26], 0.2, 2.5);
+    zelenica(PARK, [FOUNTAIN], [0.42, 0.48, 0.28], 0.18, 1.2);
     patch(FOUNTAIN, null, [0.76, 0.73, 0.68], 0.05);   // (fountain=dry: flat stone, no water)
-    for (const p of GRASS) patch(p, null, [0.46, 0.52, 0.28], 0.14);
+    for (const p of GRASS) zelenica(p, null, [0.45, 0.5, 0.29], 0.18, 1.2);
     patch(PAVING, null, [0.7, 0.67, 0.62], 0.06);
 
     if (pond) {   // the water: the game's shared water (waterMat), one mesh
@@ -322,7 +336,7 @@
       for (const lx of [-0.8, 0.8]) box(g, x + lx * c, y - 0.1, z + lx * s, 0.06, 0.5, 0.4, ang, [0.4, 0.4, 0.42], null, true);
     }
 
-    for (const p of SCRUB) patch(p, null, [0.56, 0.53, 0.35], 0.16);   // (the ground of the scrub)
+    for (const p of SCRUB) zelenica(p, null, [0.56, 0.53, 0.39], 0.2, 3.5);   // (the ground of the scrub)
 
     // the footways: strips on the ground, over the patches of the park, the gardens and the bare earth (up to 0.08 over the ground). By the
     // road, a house, a side road or the city wall in small pieces: over the verge as it lies there, and cut close to what stands in the way
