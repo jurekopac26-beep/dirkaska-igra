@@ -1,0 +1,14 @@
+diff --git a/js/world-pikes.js b/js/world-pikes.js
+index 70dae0fba..b8358a9fb 100644
+--- a/js/world-pikes.js
++++ b/js/world-pikes.js
+@@ -26,7 +26,8 @@
+      (and now and then one alone); the others are noted in CR.pkGone and taken out just before crowdFinish, so that nothing placed after them moves. No shade strips. */
+   const pkSkupina = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), n = pkNear(x, z), i = n.i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return true;
+     const s = i * T.ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 2, k = Math.floor(s / 13);
+-    return crH(k, sd, 91) < 0.55 && Math.abs(s - (k + 0.3 + 0.4 * crH(k, sd, 92)) * 13) < 1.5 + 2 * crH(k, sd, 93) || crH(x, z, 94) < 0.03; };
++    const V = s - T.startS >= 2700 && s - T.startS < 3450;   // (the band thinned out by pkRedko already: more and wider groups, so that the ~127 spectators of the user's choice of 24. 12. stand there)
++    return crH(k, sd, 91) < (V ? 1 : 0.55) && Math.abs(s - (k + 0.3 + 0.4 * crH(k, sd, 92)) * 13) < (V ? 4.7 : 1.5) + 2 * crH(k, sd, 93) || crH(x, z, 94) < 0.03; };
+   const pkVrste = (C, fn) => { if (!PK_REDKO) return fn(); const p = C.ppl.put, G = C.pkGone || (C.pkGone = new Set());
+     C.ppl.put = function (x, y, z, ...a) { if (!pkSkupina(x, z)) G.add(x + ',' + z); return p.call(this, x, y, z, ...a); };
+     try { return fn(); } finally { delete C.ppl.put; } };
