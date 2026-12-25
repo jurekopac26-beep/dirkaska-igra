@@ -3,8 +3,8 @@
    the hedgerows of the plain, its own parts on the shared builder of js/world-rbring.js (World.ext.rbring), loaded before it (index.html).
    Its look (RB_LOOK.kildare) goes on API.rbLook; World.ext.kildare builds it with World.ext.rbring. Plan: docs/nove-proge-1-0.md (A5), the
    track: docs/proge/kildare.md.
-   Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl): the hedgerows' ash and sycamore (js/world.js's beech), Sitka spruce planted
-   in blocks (js/world-harju.js's spruce); the road's gravel (def.surf: the builder draws it); the circuit's other raceways round the lap,
+   Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl): the low broadleaves by the canopy map (KD_CROWNS), farther out woods and Sitka
+   spruce planted in blocks (js/world-harju.js's spruce); the road's gravel (def.surf: the builder draws it); the circuit's other raceways round the lap,
    the layouts this lap leaves out (def.sk.race: OpenStreetMap), out past the barriers: the pit lane behind the pit wall along the finish
    straight, the old tarmac corners beside the gravel, the gravel crossing the south straight; the area of
    bare stones in the west (def.sk.prod); the footbridge over the lap after the start
@@ -28,16 +28,46 @@
   const IE = { up: [[0.09, 0.61, 0.38], [0.96, 0.96, 0.95], [1.0, 0.53, 0.24]] };   // the Irish flag: green, white and orange, the green at the pole (World.flagMesh's upright bands)
   const KD_POLE = [0.34, 0.26, 0.19];   // the wooden poles of the country's lines (soPower: a pole's colour)
 
-  // the trees (LK.woods, on the builder's land cover: 0 open, 1 the woods and the hedgerows' trees, 2 the fields, 3 built-up): 0 a broadleaf
-  // (the ash, sycamore and oak of the hedgerows: js/world.js's beech), 1 Sitka spruce (js/world-harju.js's spruce); 2-3 the plainer ones far
-  // from the road. The woods broadleaf, the spruce planted in blocks of their own (the noise); lone broadleaves in the hedgerows on the open
-  // land and by the buildings. (Two kinds, not three: a draw call less each in every chunk)
-  // p, the chance of a tree on a spot of each land cover: none on the open ground (0): the sources have no single trees (OSM has no
-  // natural=tree here, the land cover only the woods), and the lone ones by the lap at 120, 450, 630 and 770 m stood on nothing
+  // the trees (LK.woods). Within 150 m of the lap only where the canopy map has them, as tall as it says: KD_CROWNS, [x, z, height, ...], the
+  // 10 m cells of tools/kildare/chm.png (the mean of the 1 m canopy height map of Meta and the World Resources Institute) of 3 m and more,
+  // without those on a building, a raceway, a road or a hedge under 5 m (js/world-kildare-meje.js draws the hedges); by a road (OpenStreetMap)
+  // moved off it. Nearest: the belt of low trees left of the finish straight, 15-45 m behind its barrier, 3-10 m tall.
+  // Farther out by the builder's land cover (0 open, 1 the woods, 2 the fields, 3 built-up): p, the chance of a tree on a spot of each; none on
+  // the open ground: the sources have no single trees there
+  const KD_CROWNS = [
+    7, -66, 8, 17, -46, 5, 27, -27, 4, 5, -75, 9, 15, -55, 4, 25, -35, 5, 35, -15, 5, 15, -65, 7, 35, -25, 4, 15, -75, 10, 45, -5, 4, 45, -15, 4,
+    25, -65, 3, 25, -75, 8, 25, -85, 3, 35, -75, 4, -55, 165, 8, 35, -85, 5, -65, 165, 6, 45, -85, 4, 95, 35, 5, 45, -95, 3, 95, 25, 7, 55, -75, 4,
+    95, 15, 3, 45, -105, 3, 5, -205, 6, 55, -85, 3, 105, 55, 6, 105, 45, 8, 105, 65, 6, 105, 35, 7, -45, -325, 6, 105, 25, 6, 105, 15, 4, 115, 55, 8,
+    115, 45, 8, 115, 65, 8, 115, 35, 4, 113, 74, 5, -82, -355, 3, 115, 15, 4, -75, -355, 5, 115, 5, 4, 15, -265, 5, 125, 55, 7, -65, -355, 4,
+    125, 45, 7, 125, 65, 5, 125, 35, 4, 125, 75, 5, 125, 25, 3, -125, 175, 3, 125, 85, 3, -75, -365, 4, -65, -365, 3, 135, 55, 7, 135, 45, 9,
+    135, 65, 3, 135, 35, 3, -165, 145, 4, 145, 75, 4, 145, 125, 6, 155, 105, 5, 155, 115, 3];
+  // unit trees, height 1 (the soft trees' kit, docs/drevesa-a.md): 0 the broadleaf of the farmland, a slim trunk and a crown from the lower third
+  // up (js/world.js's beech is a tall forest tree: from behind the car only its bare trunks showed), 1 the bush, its crown from the ground up,
+  // 2 the broadleaf far from the road (one lump). The sources give the trees' places and heights; the crowns' shape is a guess by eye
+  function kdTreeGeo(kind) {
+    const b = new API.AB(), R = rng(640 + kind), be = (k) => [0.2 * k, 0.35 * k, 0.13 * k];
+    if (kind === 0) {
+      API.aTrunk(b, 0, -0.02, 0, 0.026, 0.6, 4, [0.42, 0.4, 0.36]);
+      API.aPuff(b, 0, 0.64, 0, 0.34, 1, be(1), R, 0.24, 0.6, 1.35); API.aPuff(b, 0.2, 0.43, 0.1, 0.25, 0.95, be(1.07), R, 0.24, 0.55, 1.2, -0.5);
+      API.aPuff(b, -0.18, 0.41, -0.13, 0.24, 0.95, be(0.94), R, 0.24, 0.55, 1.2, -0.5);
+    } else if (kind === 1) { API.aPuff(b, -0.08, 0.5, 0, 0.38, 1.22, be(0.95), R, 0.26, 0.5, 1.25); API.aPuff(b, 0.24, 0.32, 0.1, 0.27, 1.1, be(1.05), R, 0.26, 0.5, 1.15); }
+    else API.aPuff(b, 0, 0.52, 0, 0.4, 1.12, be(1), R, 0.25, 0.5, 1.3);
+    return b.geometry();
+  }
   const KD_WOODS = {
-    n: 2, geo: (k) => (k % 2 === 0 ? API.nrTreeGeo(k >= 2 ? 3 : 1) : API.hjTreeGeo(0, k >= 2)),
-    cr: [0.33, 0.26], p: [0, 0.9, 0.006, 0.02],
-    pick(cl, R, far, x, z) {
+    n: 2, geo: (k) => (k < 3 ? kdTreeGeo(k) : API.hjTreeGeo(0, true)), cr: [0.4, 0.36], p: [0, 0.9, 0.006, 0.02],
+    near: 150, at(R) {
+      const out = [];
+      for (let k = 0; k < KD_CROWNS.length; k += 3) {
+        const x = KD_CROWNS[k], z = KD_CROWNS[k + 1], h = KD_CROWNS[k + 2], low = h < 5;   // (low growth: two bushes to a cell)
+        for (let q = low ? 2 : 1; q > 0; q--) {
+          const t = h * (1.02 + R() * 0.2), off = low ? (q === 2 ? 2.2 : -2.2) : 0, bush = low && nrDist(x, z) <= 65;   // (a crown's top stands over its mean)
+          out.push([x + off + (R() - 0.5) * 2.4, z - off * 0.6 + (R() - 0.5) * 2.4, bush ? 1 : 0, t, low ? 4.6 + R() * 1.6 : t * (0.95 + R() * 0.25)]);
+        }
+      }
+      return out;
+    },
+    pick(cl, R, far, x, z) {   // (beyond 150 m: the woods broadleaf, the Sitka spruce planted in blocks of their own, the noise)
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 + 260, z * 0.6 - 410); sp = blk < 0.3 && r > 0.1 ? 1 : 0; h = sp === 0 ? 13 + r2 * 8 : 15 + r2 * 7; }
       else if (cl === 3) { sp = 0; h = 8 + r2 * 6; }
