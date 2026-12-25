@@ -165,3 +165,18 @@ Samo risanje: os, širine, robniki v jedru, ograje, tla za vožnjo in lege dreve
 - **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308, nespremenjen); kratki robniki nad 10 m (npr. 2607 m desno, 16 m); jedro skrite kose robnika še šteje za robnik; robovi potokov; ribnik pri ~960 m levo (OSM `natural=water`), ki ga narisana tla na višji strani prekrijejo za 1–1,5 m; svetla plošča pred boksi; oder z ekipo na servisni cesti pri ~3100 m (skupna `js/world-ljudje.js`).
 - **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): prej 204 klici risanja na sličico (največ 261) in 361 tisoč oglišč (največ 422 tisoč), potem 204 (največ 263) in 392 tisoč (največ 423 tisoč).
 - **Slike** pred in po: veja `slike/rbring-videz2-2512`.
+
+## Tretji krog videza (K424, 25. 12. 2026)
+
+Samo risanje, vse v `js/world-rbring-kraj.js`: os, širine, robniki, ograje, tla za vožnjo in lege dreves so nespremenjeni. Viri so isti kot v prejšnjih krogih; novih virov ni.
+
+| Razlika do kraja | Popravek | Vir |
+|---|---|---|
+| Ribnik pri ~960 m levo: na višji strani ga prekrijejo narisana tla, na nižji lebdi nad njimi, rob je lomljen | gladina na eni višini po celem obrisu; narisana tla okrog nje na mreži 1 m, vrezana ali nasuta do vode, pod vodo dno; obris zglajen | OSM `natural=water` (way 144379693); višine: DGM Österreich |
+| Potoki kot svetel trak z ravnim robom; potok se konča pred ribnikom | bregova neenakih širin iz tal, zemlja ob vodi, temnejša voda z odsevom neba, šopi trave; potok priteče v ribnik | OSM `waterway=stream`; širina in videz bregov: presoja |
+| Krošnje bukev iz gladkih gruč z ostrim robom, spodaj skoraj črne | pet neenakih gruč in čeznje majhni nagnjeni listnati šopi, svetlejša spodnja stran | OSM `leaf_type=mixed`; oblika: presoja |
+| Drevo ob kapelici iz dveh krogel z ravnimi ploskvami | ista krošnja kot pri bukvah | OSM `natural=tree` (node 7705622039); vrsta v viru ni |
+
+- **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308, nespremenjen); kratki robniki nad 10 m (npr. 2607 m desno) in svetla plošča pred boksi (v virih ni podatka); jedro skrite kose robnika še šteje za robnik in oder z ekipo pri ~3100 m (skupni datoteki).
+- **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): prej 204 klici risanja na sličico (največ 263) in 392 tisoč oglišč (največ 423 tisoč), potem 205 (največ 268) in 401 tisoč (največ 440 tisoč).
+- **Slike** pred in po: veja `slike/rbring-videz3-2512`.

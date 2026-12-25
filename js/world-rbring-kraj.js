@@ -2,7 +2,8 @@
    WORLD — Štajerska, Avstrija: the places beside the road within 60 m (docs/proge/rbring-raziskava.md), on the shared circuit builder
    (js/world-rbring.js: Styria's look's LK.extra wrapped; what is here is laid out first, so the trees and the crowds keep clear of it).
    Drawn, from OpenStreetMap (main API, 2026-11-28; metres, origin = the start line, x east, z south, js/geo.js's frame):
-     the pond w144379693 (natural=water, 41 m from the track by Turn 2) as a flat water surface on its outline;
+     the pond w144379693 (natural=water, 41 m from the track by Turn 2) as still water on its whole outline, in banks of its own (K424: the drawn
+       ground cut down to it or banked up round it, LK.after);
      the wayside shrine n7705622037 (historic=wayside_shrine, catholic; 34 m from the track before Turn 6) as the region's plastered
        pillar shrine under a small gabled roof, a niche towards the road, and the broadleaf tree beside it n7705622039 (natural=tree);
      the stream culverts' mouths (tunnel=yes / culvert: the Spielbergbach w144379682 out of the pond, two brooks w144379659, w144379662,
@@ -72,6 +73,32 @@
      into one. The same height (1), the same reach, so the instances, the places and every random draw stay; the far ones are the shared ones */
   // (K358: a spruce's tier with drooping twigs, every other corner of its rim drawn in and up, the twigs' tips lighter than the gaps between
   // them; a beech's clump on the finer sphere (42 corners), its surface uneven in lumps with the light on them, so close by no large flat faces)
+  // (K424: the crown closer by was still seven smooth balls with a hard edge, nearly black underneath. Now five uneven clumps, lit from below by
+  // the meadow, and over them the sprays of leaves: single leaning faces that stand out of the crown, so its edge is ragged and its light broken)
+  const LISTJE = 210;
+  function krosnja(b, R, col) {
+    const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], K = [];
+    const clump = (x, y, z, r, sy, cc, lo, hi, cut) => {
+      const M = A.ICO1, ph = R() * 6.28, id = [], inn = [x, y, z]; K.push([x, y, z, r, sy, cc, lo, hi]);
+      for (const v of M.V) {
+        const e = Math.sin(v[0] * 5.3 + ph) * Math.sin(v[1] * 4.7 + ph * 1.7) * Math.sin(v[2] * 5.9 - ph), u = R() - 0.5, k = 0.97 + 0.16 * e + u * 0.3, t = v[1] * 0.5 + 0.5, nx = v[0] + (R() - 0.5) * 0.8, ny = v[1] / sy + 0.4 + (R() - 0.5) * 0.6, nz = v[2] + (R() - 0.5) * 0.8;
+        const g = (lo + (hi - lo) * t * t) * (1 + 0.2 * e + 0.6 * u), l = Math.hypot(nx, ny, nz) || 1;
+        id.push(b.v(x + v[0] * r * k, y + v[1] * r * sy * k, z + v[2] * r * k, nx / l, ny / l, nz / l, [cc[0] * g * (1 + 0.1 * t), cc[1] * g, cc[2] * g * (1 - 0.18 * t)]));
+      }
+      for (const f of M.F) if (M.V[f[0]][1] + M.V[f[1]][1] + M.V[f[2]][1] >= cut * 3) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
+    };
+    [[-0.01, 0.69, 0, 0.27, 1.05, 0.72, 1.3], [0.13, 0.57, 0.07, 0.2, 0.92, 0.7, 1.24], [-0.14, 0.56, 0.06, 0.195, 0.92, 0.7, 1.24], [0.02, 0.54, -0.15, 0.195, 0.92, 0.68, 1.22],
+      [0.1, 0.81, -0.05, 0.155, 0.95, 0.8, 1.38]].forEach(([x, y, z, r, sy, lo, hi], k) => clump(x, y, z, r, sy, sh(col, 0.95 + R() * 0.12), lo, hi, k ? -0.4 : -0.6));
+    for (let q = 0, n = 0; n < LISTJE && q < 900; q++) {   // a spray on the surface of a clump where no other clump covers it
+      const c = K[Math.floor(R() * K.length)], y = R() * 1.45 - 0.45, a = R() * 6.2832, h = Math.sqrt(Math.max(0, 1 - y * y)), d = [Math.cos(a) * h, y, Math.sin(a) * h], rr = 0.97 + R() * 0.05, w = 0.026 + R() * 0.02, u = R() * 6.2832, lean = 0.1 + R() * 0.5;
+      const P = [c[0] + d[0] * c[3] * rr, c[1] + d[1] * c[3] * c[4] * rr, c[2] + d[2] * c[3] * rr];
+      if (K.some(k => k !== c && Math.hypot(P[0] - k[0], (P[1] - k[1]) / k[4], P[2] - k[2]) < k[3] * 0.95)) continue;
+      const m = Math.hypot(d[0], d[2]) || 1, e1 = [-d[2] / m, 0, d[0] / m], e2 = [d[1] * e1[2] - d[2] * e1[1], d[2] * e1[0] - d[0] * e1[2], d[0] * e1[1] - d[1] * e1[0]], t = y * 0.5 + 0.5, g = (c[6] + (c[7] - c[6]) * t * t) * (0.84 + R() * 0.34);
+      const id = [0, 2.3, 3.98].map((v, k) => { const l = k ? w * 0.8 : w * 1.35, o = k ? -0.016 : w * lean, x = Math.cos(u + v) * l, z = Math.sin(u + v) * l, ny = d[1] + 0.45, s = Math.hypot(d[0], ny, d[2]), gg = k ? g * 0.86 : g * 1.12;
+        return b.v(P[0] + e1[0] * x + e2[0] * z + d[0] * o, P[1] + e1[1] * x + e2[1] * z + d[1] * o, P[2] + e1[2] * x + e2[2] * z + d[2] * o, d[0] / s, ny / s, d[2] / s, [c[5][0] * gg * (1 + 0.1 * t), c[5][1] * gg, c[5][2] * gg * (1 - 0.18 * t)]); });
+      b.t(id[0], id[1], id[2], [c[0], c[1], c[2]]); n++;
+    }
+  }
   LK.drevesa = function (kind) {
     if (kind > 1 || !A.AB || !A.aTrunk || !A.ICO1) return A.nrTreeGeo(kind);
     const b = new A.AB(), R = seeded(7300 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -81,22 +108,11 @@
         id.push(b.v(x + c * q, y0 + (out ? -0.012 : 0.03), z + s * q, c * 0.72, 0.69, s * 0.72, sh(lo, u))); }
       for (let k = 0; k < n; k++) b.t(id[k], id[(k + 1) % n], tip, inn);
     };
-    const clump = (x, y, z, r, sy, col, lo, hi, cut) => {
-      const M = A.ICO1, ph = R() * 6.28, id = [], inn = [x, y, z];
-      for (const v of M.V) {
-        const e = Math.sin(v[0] * 5.3 + ph) * Math.sin(v[1] * 4.7 + ph * 1.7) * Math.sin(v[2] * 5.9 - ph), u = R() - 0.5, k = 1 + 0.14 * e + u * 0.26, t = v[1] * 0.5 + 0.5, nx = v[0] + (R() - 0.5) * 0.7, ny = v[1] / sy + 0.25 + (R() - 0.5) * 0.5, nz = v[2] + (R() - 0.5) * 0.7;
-        const g = (lo + (hi - lo) * t * t) * (1 + 0.2 * e + 0.55 * u), l = Math.hypot(nx, ny, nz) || 1;
-        id.push(b.v(x + v[0] * r * k, y + v[1] * r * sy * k, z + v[2] * r * k, nx / l, ny / l, nz / l, [col[0] * g * (1 + 0.1 * t), col[1] * g, col[2] * g * (1 - 0.18 * t)]));
-      }
-      for (const f of M.F) if (cut == null || M.V[f[0]][1] + M.V[f[1]][1] + M.V[f[2]][1] >= cut * 3) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
-    };
     if (kind === 0) {
       const sp = [0.1, 0.22, 0.14], tip = [0.17, 0.33, 0.2]; A.aTrunk(b, 0, -0.02, 0, 0.032, 0.32, 5, [0.3, 0.22, 0.15]);
       [[0.09, 0.3, 0.3], [0.23, 0.255, 0.28], [0.38, 0.205, 0.26], [0.53, 0.15, 0.25], [0.69, 0.09, 0.31]].forEach(([y, r, h], k) => tier((R() - 0.5) * 0.03, y, (R() - 0.5) * 0.03, r, h, k < 3 ? 12 : 8, sh(sp, 0.62 + k * 0.08), sh(tip, 1.05 + k * 0.06), R() * 6.28));
     } else {
-      const be = [0.2, 0.35, 0.13]; A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, [0.42, 0.4, 0.36]);
-      [[-0.01, 0.67, 0, 0.27, 1.05, 0.62, 1.32], [0.11, 0.58, 0.06, 0.215, 0.95, 0.6, 1.26], [-0.12, 0.57, 0.05, 0.21, 0.95, 0.6, 1.25], [0.02, 0.55, -0.12, 0.21, 0.95, 0.58, 1.24],
-        [0.14, 0.77, -0.07, 0.15, 0.9, 0.72, 1.42], [-0.13, 0.8, -0.03, 0.15, 0.9, 0.68, 1.36], [0.0, 0.79, 0.16, 0.145, 0.9, 0.74, 1.4]].forEach(([x, y, z, r, sy, lo, hi], k) => clump(x, y, z, r, sy, sh(be, 0.95 + R() * 0.12), lo, hi, k ? -0.35 : -0.6));
+      A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, [0.42, 0.4, 0.36]); krosnja(b, R, [0.2, 0.35, 0.13]);
     }
     return b.geometry();
   };
@@ -122,7 +138,8 @@
   const baseA = LK.after;
   LK.after = function (o) {
     if (baseA) baseA.call(this, o);
-    if (A.THEME === 'rbring') { try { LK.podAsfaltSt = podAsfalt(o.root, o.gMat); } catch (e) { console.error('rbring-kraj (tla):', e); } }
+    if (A.THEME === 'rbring') { try { LK.podAsfaltSt = podAsfalt(o.root, o.gMat); } catch (e) { console.error('rbring-kraj (tla):', e); }
+      try { LK.vodeSt = vode(o.root, o.grp || o.root, o.gMat); } catch (e) { console.error('rbring-kraj (vode):', e); } }
   };
   function podAsfalt(root, gMat) {
     const T = TM, N = T.N, w = T.w, C = A.NRC, st = { celic: 0, roba: 0, najvec: 0 }, H = new Map(), key = (i, j) => i * 100003 + j, robovi = [];
@@ -161,6 +178,82 @@
     return st;
   }
 
+  /* K424: the water in the ground. The terrain's cells are 8 m wide, so the pond's flat sheet was swallowed by the drawn ground on the side of
+     the track and floated over it on the other, and the brooks were a smooth bright ribbon with a ruled edge. Now the cells round the pond are
+     drawn on a 1 m net: cut down to the water's edge where the ground is higher, banked up to it where it is lower, the bed under it; the cells'
+     own faces there left out, the same heights and colours on the net's rim. The brooks' banks are the ground's own material and colour at
+     their outer edge, soil at the water. Heights drawn only, all of it outside the fences: Core's ground stays, and so do nrGround and the trees */
+  let GLAD = 0, TEX = null, OBRIS = null, SMER = 1;
+  const crta = (P) => { const pts = []; for (let k = 0; k + 3 < P.length; k += 2) { const ax = P[k], az = P[k + 1], dx = P[k + 2] - ax, dz = P[k + 3] - az, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(l / 2)); for (let q = k ? 1 : 0; q <= n; q++) pts.push([ax + dx * q / n, az + dz * q / n]); } return pts; };   // the line every 2 m or less
+  const zgladi = (pts, w, krog) => pts.map((p, k) => { const n = pts.length, m = krog ? w : Math.min(w, k, n - 1 - k); let x = 0, z = 0; for (let q = -m; q <= m; q++) { const r = pts[(k + q + n) % n]; x += r[0]; z += r[1]; } return [x / (2 * m + 1), z / (2 * m + 1)]; });
+  const sum = (x, z) => A.NR && A.NR.n3 ? A.NR.n3(x * 2.6 + 31, z * 2.6 - 17) - 0.5 : 0;   // (smooth noise, -0.5 .. 0.5)
+  function obris() {   // the pond's outline eased over ~4 m, its corners gone (OpenStreetMap's eleven points)
+    if (OBRIS) return OBRIS;
+    const c = crta(POND.concat(POND.slice(0, 2))); c.pop(); OBRIS = zgladi(c, 1, true);
+    let ar = 0; OBRIS.forEach((p, k) => { const q = OBRIS[(k + 1) % OBRIS.length]; ar += p[0] * q[1] - q[0] * p[1]; }); SMER = ar > 0 ? 1 : -1; return OBRIS;
+  }
+  function ribD(x, z) {   // metres from the pond's outline, negative in the water
+    if (Math.abs(x + 674) > 40 || Math.abs(z + 422) > 45) return 40;
+    const S = obris(); let c = false, d = 1e9;
+    for (let k = 0, n = S.length, j = n - 1; k < n; j = k++) { const [xi, zi] = S[k], [xj, zj] = S[j], dx = xj - xi, dz = zj - zi, t = Math.max(0, Math.min(1, ((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - xi - t * dx, z - zi - t * dz)); if ((zi > z) !== (zj > z) && x < dx * (z - zi) / dz + xi) c = !c; }
+    return c ? -d : d;
+  }
+  const breg = (x, z) => { const y = A.nrGround(x, z), d = ribD(x, z); if (d > 12) return y; if (d <= 0) return GLAD - Math.min(0.7, 0.05 - d * 0.4); const r = GLAD + 0.05 + Math.min(d, 0.5) * 0.3; return Math.max(r - Math.max(0, d - 0.5) * 0.45, Math.min(y, r + Math.max(0, d - 0.3) * 0.75)); };
+  const tlaP = (x, z) => { if (ribD(x, z) > 12) return A.nrGround(x, z); const G = A.NR.G, fx = x - G.x0, fz = z - G.z0, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, h = (a, b) => breg(G.x0 + a, G.z0 + b); if (u + v <= 1) { const a = h(i, j); return a + u * (h(i + 1, j) - a) + v * (h(i, j + 1) - a); } const d = h(i + 1, j + 1); return d + (1 - u) * (h(i, j + 1) - d) + (1 - v) * (h(i + 1, j) - d); };   // the ground as drawn there
+  function vode(root, grp, gMat) {
+    const { NRC, NR, nrGround, nrGCol } = A, G = NR.G, S = obris(), st = { celic: 0, voda: 0, breg: 0 }, sstep = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const B = { p: [], n: [], c: [], u: [], i: [] }, V = { p: [], c: [], i: [] };
+    const bv = (x, y, z, n, c) => { B.p.push(x, y, z); B.n.push(n[0], n[1], n[2]); B.c.push(c[0], c[1], c[2]); B.u.push(x / 14, -z / 14); return B.p.length / 3 - 1; };
+    const zemlja = (c, t, k) => { const m = [c[0] * 0.62 + 0.02, c[1] * 0.46, c[2] * 0.5]; return [0, 1, 2].map(q => (c[q] + (m[q] - c[q]) * t) * k); };   // the bare wet soil at the water
+    // the cells whose ground the pond changes
+    const cel = new Set(), i0 = Math.floor((-700 - G.x0) / NRC), i1 = Math.ceil((-645 - G.x0) / NRC), j0 = Math.floor((-455 - G.z0) / NRC), j1 = Math.ceil((-388 - G.z0) / NRC);
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { let da = false; for (let b = 0; b <= NRC && !da; b++) for (let a = 0; a <= NRC && !da; a++) { const x = G.x0 + i * NRC + a, z = G.z0 + j * NRC + b; da = Math.abs(breg(x, z) - nrGround(x, z)) > 1e-6; } if (da) cel.add(i + ',' + j); }
+    const nor = new Map();
+    grp.traverse((m) => {   // their own faces left out
+      const g = m.geometry, p = g && m.material === gMat && g.attributes.position, ix = g && g.index; if (!p || !ix) return;
+      const n = Math.round(Math.sqrt(p.count)); if (n * n !== p.count || n < 3 || Math.abs(p.getX(1) - p.getX(0) - NRC) > 1e-3 || p.getZ(1) !== p.getZ(0)) return;
+      const a0 = Math.round((p.getX(0) - G.x0) / NRC), b0 = Math.round((p.getZ(0) - G.z0) / NRC); let spr = false;
+      for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const k = b * n + a, N = g.attributes.normal; if (a0 + a >= i0 && a0 + a <= i1 && b0 + b >= j0 && b0 + b <= j1) nor.set((a0 + a) + ',' + (b0 + b), [N.getX(k) / N.getY(k), N.getZ(k) / N.getY(k)]);
+        if (a < n - 1 && b < n - 1 && cel.has((a0 + a) + ',' + (b0 + b))) { const q = (b * (n - 1) + a) * 6; for (let e = 0; e < 6; e++) ix.setX(q + e, 0); spr = true; st.celic++; } }
+      if (spr) ix.needsUpdate = true;
+    });
+    if (st.celic !== cel.size) throw new Error('celice ribnika ' + st.celic + ' / ' + cel.size);
+    const vz = new Map(), del = (x, z) => breg(x, z) - nrGround(x, z);
+    const vzl = (a, b) => { const q = a + ',' + b; if (vz.has(q)) return vz.get(q);
+      const x = G.x0 + a, z = G.z0 + b, i = Math.min(Math.floor(a / NRC), i1 - 1), j = Math.min(Math.floor(b / NRC), j1 - 1), u = a / NRC - i, v = b / NRC - j, N = (e, f) => nor.get((i + e) + ',' + (j + f)) || [0, 0], w = [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]];
+      let nx = 0, nz = 0; for (const [e, f, k] of w) { const n = N(e, f); nx += n[0] * k; nz += n[1] * k; } nx -= (del(x + 0.5, z) - del(x - 0.5, z)); nz -= (del(x, z + 0.5) - del(x, z - 0.5)); const l = Math.hypot(nx, 1, nz), d = ribD(x, z), t = 1 - sstep(0.2, 1.7 + 1.2 * sum(x, z), d);
+      const c = bv(x, breg(x, z), z, [nx / l, 1 / l, nz / l], zemlja(nrGCol(x, z), t * 0.9, d < 0 ? 0.6 : 1)); vz.set(q, c); return c; };
+    for (const q of cel) { const [i, j] = q.split(',').map(Number); for (let b = 0; b < NRC; b++) for (let a = 0; a < NRC; a++) { const x = i * NRC + a, z = j * NRC + b, P = vzl(x, z), Q = vzl(x + 1, z), C = vzl(x, z + 1), D = vzl(x + 1, z + 1); B.i.push(P, C, Q, Q, C, D); } }
+    // the pond's water: rings from its edge (a little into the bank) to its middle, darker as it deepens
+    const wv = (x, y, z, c) => { V.p.push(x, y, z); V.c.push(c[0], c[1], c[2]); return V.p.length / 3 - 1; };
+    { const n = S.length; let cx = 0, cz = 0; for (const p of S) { cx += p[0] / n; cz += p[1] / n; }
+      const RI = [[1.03, PLIT], [0.93, [0.2, 0.25, 0.18]], [0.75, GLOB], [0.4, GLOB]], id = RI.map(([f, c]) => S.map(p => wv(cx + (p[0] - cx) * f, GLAD, cz + (p[1] - cz) * f, c))), m = wv(cx, GLAD, cz, GLOB);
+      const tr = (a, b, c) => { if (SMER > 0) V.i.push(a, c, b); else V.i.push(a, b, c); };
+      for (let k = 0; k < n; k++) { const j = (k + 1) % n; for (let r = 0; r < 3; r++) { tr(id[r][k], id[r][j], id[r + 1][j]); tr(id[r][k], id[r + 1][j], id[r + 1][k]); } tr(id[3][k], id[3][j], m); } st.voda = 1; }
+    // the brooks: a row every 2 m along the eased line; the bank's outer edge is the ground's own colour, its inner one bare soil, the water dark
+    const TT = TM, out2 = (x, z) => { if (!TT || !NEAR) return true; const n = NEAR(x, z); return n.i < 0 || Math.abs(n.lat) > (n.lat > 0 ? TT.br[n.i] : TT.bl[n.i]) + 2.5; };
+    for (const P of POTOKI) {
+      const L = zgladi(crta(P), 3, false), line = []; L.forEach((p, k) => { line.push(p); if (k + 1 < L.length) line.push([(p[0] + L[k + 1][0]) / 2, (p[1] + L[k + 1][1]) / 2]); }); let pb = null, pw = null;
+      for (let k = 0; k < line.length; k++) {
+        const [x, z] = line[k], a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, vx = -(b[1] - a[1]) / dl, vz2 = (b[0] - a[0]) / dl, d = ribD(x, z);
+        if (d < -0.6 || !out2(x, z)) { pb = pw = null; continue; }
+        const s1 = sum(x * 3, z * 3), s2 = sum(x * 3 + 50, z * 3), wL = 0.42 + 0.4 * sum(x, z) + 0.35 * s1, wR = 0.42 + 0.4 * sum(x, z) + 0.35 * s2, l1 = 0.7 + 1.1 * s1, l2 = 0.7 + 1.1 * s2, OFF = [-wL - 0.35 - l1, -wL - 0.16, -wL + 0.1, wR - 0.1, wR + 0.16, wR + 0.35 + l2];
+        const at = (f) => [x + vx * f, z + vz2 * f], up = [0, 1, 0], yb = OFF.map((f) => { const [px, pz] = at(f); return tlaP(px, pz); });
+        const rb = d < 0.4 ? null : OFF.map((f, e) => { const [px, pz] = at(f), t = [0, 0.55, 1, 1, 0.55, 0][e], y = yb[e] + [0.012, 0.1, 0.03, 0.03, 0.1, 0.012][e]; return bv(px, y, pz, up, zemlja(nrGCol(px, pz), t, [1, 0.85, 0.6, 0.6, 0.85, 1][e])); });
+        const yw = Math.max(GLAD * (d < 3 ? 1 : 0), (yb[2] + yb[3]) / 2 + 0.045), rw = [[-wL, ROBW], [(wR - wL) / 2, WAT], [wR, ROBW]].map(([f, c]) => { const [px, pz] = at(f); return wv(px, Math.max(yw - 0.02, tlaP(px, pz) + 0.045), pz, c); });
+        const pas = (I, p, r) => { for (let e = 0; e + 1 < r.length; e++) I.push(p[e], p[e + 1], r[e + 1], p[e], r[e + 1], r[e]); };
+        if (pb && rb) pas(B.i, pb, rb); if (pw) pas(V.i, pw, rw); pb = rb; pw = rw;
+      }
+    }
+    const mesh = (D, mat, ime) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3)); if (D.n) g.setAttribute('normal', new THREE.Float32BufferAttribute(D.n, 3)); if (D.u) g.setAttribute('uv', new THREE.Float32BufferAttribute(D.u, 2)); g.setIndex(D.i); if (!D.n) g.computeVertexNormals(); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = ime; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
+    mesh(B, gMat, 'rbring-bregovi'); st.breg = B.i.length / 3;
+    const wm = A.waterMat && TEX && TEX.water ? A.waterMat(TEX, { plain: true, vc: true, amp: 0.25, len: 0.35 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
+    Object.assign(wm, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); mesh(V, wm, 'rbring-voda');
+    return st;
+  }
+  const PLIT = [0.27, 0.29, 0.19], GLOB = [0.1, 0.17, 0.15], ROBW = [0.16, 0.18, 0.12], WAT = [0.12, 0.18, 0.16];   // the water: over the mud by the shore, deep, and the brooks'
+
   LK.podvozi = PODVOZI;   // (js/world-rbring-obcestje.js darkens the roads' last metres to them)
   const base = LK.extra;
   LK.extra = function (o) {
@@ -181,16 +274,11 @@
     const { root, scen, exclPush, CR } = o, { box, cyl, gable, ico, nrGround } = A;
     const st = { pond: 0, shrine: 0, tree: 0, mouths: 0, podvozi: 0, potoki: 0 };
 
-    // the pond: a fan from its middle, a little under the mean ground of its shore
+    // the pond: its level a little under the mean ground of its shore; the water and its banks are drawn in LK.after (vode below)
     {
       const n = POND.length / 2; let cx = 0, cz = 0, gy = 0, gmin = 1e9;
       for (let k = 0; k < n; k++) { const x = POND[2 * k], z = POND[2 * k + 1], y = nrGround(x, z); cx += x / n; cz += z / n; gy += y / n; gmin = Math.min(gmin, y); }
-      const y = Math.max(gmin, gy - 0.25) + 0.04, pos = [cx, y, cz];
-      for (let k = 0; k < n; k++) pos.push(POND[2 * k], y, POND[2 * k + 1]);
-      const idx = []; for (let k = 0; k < n; k++) idx.push(0, 1 + ((k + 1) % n), 1 + k);
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x5e8790, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-      m.name = 'rbring-ribnik'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+      GLAD = Math.max(gmin, gy - 0.25) + 0.04; TEX = o.tex;
       exclPush(cx, cz, 16); CR.avoid(cx, cz, 16); st.pond = 1;
     }
 
@@ -204,8 +292,11 @@
       exclPush(x, z, 3); CR.avoid(x, z, 3); st.shrine = 1;
       const [tx, tz] = TREE, ty = nrGround(tx, tz), R = seeded(2407);
       cyl(g, tx, ty - 0.2, tz, 0.32, 4.6, 7, [0.38, 0.31, 0.24]);
-      ico(g, tx, ty + 7.0, tz, 3.6, 1.05, [0.33, 0.47, 0.22], R, 0.25);
-      ico(g, tx + 1.4, ty + 8.6, tz - 0.8, 2.6, 0.95, [0.37, 0.5, 0.24], R, 0.25);
+      // (K424: its crown of leaves, the beeches' (krosnja below), in place of two balls of twenty flat faces)
+      if (A.AB && A.ICO1) { const b = new A.AB(); krosnja(b, R, [0.24, 0.38, 0.16]); const H = 11, W = 11.5, q = (k) => [tx + b.P[3 * k] * W, ty + b.P[3 * k + 1] * H, tz + b.P[3 * k + 2] * W], n = (k) => [b.N[3 * k], b.N[3 * k + 1], b.N[3 * k + 2]], c = (k) => [b.C[3 * k], b.C[3 * k + 1], b.C[3 * k + 2]];
+        for (let k = 0; k < b.I.length; k += 3) { const [i, j, l] = [b.I[k], b.I[k + 1], b.I[k + 2]], P = q(i), Q = q(j), S = q(l), ux = Q[0] - P[0], uy = Q[1] - P[1], uz = Q[2] - P[2], vx = S[0] - P[0], vy = S[1] - P[1], vz = S[2] - P[2];
+          g.triON(P, Q, S, n(i), n(j), n(l), [P[0] - (uy * vz - uz * vy), P[1] - (uz * vx - ux * vz), P[2] - (ux * vy - uy * vx)], c(i), c(j), c(l)); } }   // (the face keeps the side it had)
+      else ico(g, tx, ty + 7.0, tz, 3.6, 1.05, [0.33, 0.47, 0.22], R, 0.25);
       exclPush(tx, tz, 4); st.tree = 1;
     }
 
@@ -223,36 +314,21 @@
     // (the trees that would stand in the water itself are taken out at the end: inWater above)
     {
       const TT = TM, out2 = (x, z) => { if (!TT || !NEAR) return true; const n = NEAR(x, z); return n.i < 0 || Math.abs(n.lat) > (n.lat > 0 ? TT.br[n.i] : TT.bl[n.i]) + 2.5; };
-      // The line OSM draws has corners; the water does not. So the points the crowds keep clear of (CR.avoid) stay on that line, and the brook is
-      // drawn along the line eased over ~6 m, its bed now wider and now narrower, its banks uneven, the water dark: a meadow brook a metre wide
-      // lies in the shade of its own banks. Drawing only
-      const pos = [], col = [], idx = [], BANK = [0.27, 0.35, 0.17], BANK2 = [0.2, 0.24, 0.13], ROBW = [0.17, 0.25, 0.23], WAT = [0.24, 0.35, 0.36], nz = A.NR && A.NR.n3;
-      const sum = (x, z) => nz ? nz(x * 2.6 + 31, z * 2.6 - 17) - 0.5 : 0, COL = [BANK, BANK2, ROBW, WAT, ROBW, BANK2, BANK], NC = COL.length;
+      // (the water and the banks: LK.after, vode below; here what the crowds keep clear of, and the grass that hangs over the banks, unmown)
+      const R = seeded(424);
       for (const P of POTOKI) {
-        const pts = [];   // the line every 2 m or less, with its direction
-        for (let k = 0; k + 3 < P.length; k += 2) { const ax = P[k], az = P[k + 1], dx = P[k + 2] - ax, dz = P[k + 3] - az, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(l / 2)); for (let q = k ? 1 : 0; q <= n; q++) pts.push([ax + dx * q / n, az + dz * q / n]); }
-        const line = pts.map((p, k) => { const m = Math.min(3, k, pts.length - 1 - k); let x = 0, z = 0; for (let q = -m; q <= m; q++) { x += pts[k + q][0]; z += pts[k + q][1]; } return [x / (2 * m + 1), z / (2 * m + 1)]; });
-        let prev = -1;
+        const pts = crta(P), line = zgladi(pts, 3, false);
         for (let k = 0; k < pts.length; k++) {
           if (!inPond(pts[k][0], pts[k][1]) && out2(pts[k][0], pts[k][1])) CR.avoid(pts[k][0], pts[k][1], 2.2);   // (nobody stands in the water: the crowds' own circles, no exclusion for the scenery)
-          const [x, z] = line[k], a = line[Math.max(0, k - 1)], b = line[Math.min(pts.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, vx = -(b[1] - a[1]) / dl, vz = (b[0] - a[0]) / dl;
-          if (inPond(x, z) || !out2(x, z)) { prev = -1; continue; }
-          const w = 0.45 + 0.4 * sum(x, z), l1 = 0.5 + 0.9 * sum(x + 90, z), l2 = 0.5 + 0.9 * sum(x, z + 90), OFF = [-w - 0.45 - l1, -w - 0.12, -w, 0, w, w + 0.12, w + 0.45 + l2];
-          const r0 = pos.length / 3;
-          for (let e = 0; e < NC; e++) { const px = x + vx * OFF[e], pz = z + vz * OFF[e]; pos.push(px, nrGround(px, pz) + (e === 0 || e === NC - 1 ? 0.02 : 0.07), pz); col.push(COL[e][0], COL[e][1], COL[e][2]); }
-          if (prev >= 0) for (let e = 0; e < NC - 1; e++) {
-            const A0 = prev + e, B0 = prev + e + 1, C0 = r0 + e + 1, D0 = r0 + e, ux = pos[3 * B0] - pos[3 * A0], uz = pos[3 * B0 + 2] - pos[3 * A0 + 2], wx = pos[3 * D0] - pos[3 * A0], wz = pos[3 * D0 + 2] - pos[3 * A0 + 2];
-            if (uz * wx - ux * wz > 0) idx.push(A0, B0, C0, A0, C0, D0); else idx.push(A0, C0, B0, A0, D0, C0);   // (facing up)
-          }
-          prev = r0;
+          const [x, z] = line[k], a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          for (const s of [-1, 1]) for (let q = 0; q < 2; q++) { const f = s * (0.75 + R() * 0.6), u = (R() - 0.5) * 2, h = 0.3 + R() * 0.35, m = R(), px = x - (b[1] - a[1]) / dl * f + (b[0] - a[0]) / dl * u, pz = z + (b[0] - a[0]) / dl * f + (b[1] - a[1]) / dl * u; if (R() < 0.35 || !out2(px, pz)) { R(); continue; }
+            if (ribD(px, pz) < 0.2) { R(); continue; } LK.sop(scen.get(px, pz), px, tlaP(px, pz), pz, 0.5, h, [0.2 + 0.1 * m, 0.33 + 0.07 * m, 0.13 + 0.03 * m], R); }
         }
         st.potoki++;
       }
-      if (idx.length) {
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-        const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-        m.name = 'rbring-potoki'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
-      }
+      const S = obris();   // and round the pond
+      for (let k = 0; k < S.length; k++) for (let q = 0; q < 2; q++) { const p = S[k], n = S[(k + 1) % S.length], t = R(), f = 0.25 + R() * 0.8, dl = Math.hypot(n[0] - p[0], n[1] - p[1]) || 1, m = R(), h = 0.35 + R() * 0.45; if (R() < 0.3) { R(); continue; }
+        const px = p[0] + (n[0] - p[0]) * t + SMER * (n[1] - p[1]) / dl * f, pz = p[1] + (n[1] - p[1]) * t - SMER * (n[0] - p[0]) / dl * f; LK.sop(scen.get(px, pz), px, tlaP(px, pz), pz, 0.6, h, [0.2 + 0.12 * m, 0.33 + 0.07 * m, 0.13 + 0.03 * m], R); }
     }
 
     // the underpasses' entrances: the parapet across over the opening, the ramp's two walls (lower towards their outer ends) and the
