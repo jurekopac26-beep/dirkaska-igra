@@ -55,3 +55,12 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Ostane:** ploščati kamni ob vznožju Kraljice so del modela `assets/landmarks/isalo.glb`; črede zebujev in trava ob samem asfaltu so skupna koda.
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
   - **Pred `main`:** spor z vejo `zbirna/majhni-10-2512` v `js/world-isalo.js` (tam je podaljšana Isalo); kdor gre na `main` drugi, ga razreši in ponovi meritev.
+- **Videz bližje resničnemu kraju, drugi krog** (25. 12. 2026; slike prej in potem na veji `slike/isalo-videz2-2512`), samo skale in samo videz (`js/world-isalo.js`, `tools/znamenitost/isalo.py`, oba modela):
+  - **Kraljica Isala (1894 m):** namesto ostro omejenih barvnih ploskev in zelene police ima tanke plasti (0,26–0,6 m), ki izstopajo in se umikajo, blede in rjaste proge ter sivo skorjo. Podstavek se ne zvija več okoli osi in plasti ne visijo čez njega. Vir: Isalski peščenjak, plastnat, oker, rožnat in rdeč s sivo skorjo (`docs/proge/isalo-raziskava.md`); mesto OSM `natural=rock` (vozlišče 726552822), višina Copernicus DEM. Podrobna oblika je **ocena**.
+  - **Kamni ob vznožju** so zaobljeni, delno pogreznjeni bloki namesto ploščatih desk. Razpored je **ocena**.
+  - **Skale in stolpi ob štartu** so iz vodoravnih plasti z navpičnimi razpokami in ravnim vrhom, prej gladka jajca in naložene krogle. Mesta, polmeri in število so isti. Vir: isti opis peščenjaka.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` je pred spremembo in po njej isti (vse `a1ed546d`; 504 dreves, 30 skal, 5 stolpov).
+  - **Meritev:** perf test 89 klicev in 418 tisoč oglišč (največ 116 in 470 tisoč), isto kot prej. Neposredno ob skalah: ob štartu 359 → 377 tisoč, ob Kraljici (1880 m) 566 → 581 tisoč, klicev največ 90. Podrobni model ima 336 KB (prej 501 KB).
+  - **Brez primerjave s fotografijami:** strani z odprtimi fotografijami so bile iz okolja nedosegljive.
+  - **Ostane:** oddaljeni masiv je oglat, a ga kamera za avtom ne pokaže.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.

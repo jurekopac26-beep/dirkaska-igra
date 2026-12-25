@@ -277,9 +277,34 @@
     // the burnt patches of the grass (each dry season the plains along the RN7 are burnt for the grazing: docs/proge/isalo-raziskava.md), ~15 % of it
     const burnN = valueNoise2(2291, 42), burnt = (x, z) => burnN(x, z) > 0.64 && nrDist(x, z) > 3.5;   // (where the Pachypodium grow, by the rocks: planted with the trees)
     /* ---- the sandstone outcrops within 60 m of the road: where the ground rises steeply (the massif's foot) and in patches on the plain,
-       groups of weathered blocks, stacked, pale ochre and pink with grey crusts ---- */
+       weathered blocks and towers of the bedded sandstone (docs/proge/isalo-raziskava.md): flat tops, sheer sides cut by upright joints, thin beds
+       standing out and falling back, ochre and pink with a grey crust on top ---- */
     {
-      const RK = [[0.86, 0.66, 0.5], [0.88, 0.72, 0.58], [0.74, 0.62, 0.54], [0.66, 0.6, 0.54]], Lt = NRC * 32; let nR = 0, nTow = 0;
+      const RK = [[0.82, 0.66, 0.5], [0.83, 0.68, 0.56], [0.78, 0.67, 0.56], [0.74, 0.65, 0.55]], CRUST = [0.62, 0.59, 0.54];
+      const skala = (g, x, z, beds, c) => {   // beds: [bottom, top, radius, the middle's offset x, z], from the ground up; one outline with its joints through all of them, each cut into beds of 0.3-0.7 m
+        const K = 10, rot = crH(x, z, 101) * TAU, el = 0.72 + crH(x, z, 102) * 0.2, out1 = [];
+        for (let k = 0; k < K; k++) {   // (between a block and an oval; the joints: a corner drawn in)
+          const a = (k + (crH(x + k, z, 103) - 0.5) * 0.5) / K * TAU, sq = 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)), 4) + Math.pow(Math.abs(Math.sin(a)), 4), 0.25), j = crH(x + k, z, 104) < 0.22 ? 0.8 : 1;
+          const r = (0.84 + crH(x + k, z, 105) * 0.2) * (0.5 + 0.5 * sq) * j; out1.push([Math.cos(a) * r, Math.sin(a) * r * el, j < 1 ? 0.72 : 1]);
+        }
+        const cr = Math.cos(rot), sr = Math.sin(rot); let below = null, n = 0;
+        const ring = (r, y, ox, oz, q) => out1.map(([u, v], k) => { const f = r * (1 + (crH(x + k, z + q, 106) - 0.5) * 0.07), px = x + ox + (u * cr - v * sr) * f, pz = z + oz + (u * sr + v * cr) * f; return [px, q < 0 ? nrGround(px, pz) - 0.35 : y, pz]; });
+        const mixC = (a, b, t, k) => [0, 1, 2].map(q => (a[q] + (b[q] - a[q]) * t) * k);
+        beds.forEach(([y0, y1, r, ox, oz], b) => {
+          const m = Math.max(1, Math.round((y1 - y0) / 0.55)), ctr = [x + ox, (y0 + y1) / 2, z + oz];
+          const cap = (R1, y, t) => { const top = [ctr[0], y + r * 0.04, ctr[2]]; for (let k = 0; k < K; k++) { const w = 0.9 + crH(x + k, z + n, 107) * 0.16, cc = mixC(c, CRUST, t, w); g.triO(top, R1[k], R1[(k + 1) % K], cc, [ctr[0], y - r, ctr[2]]); } };
+          for (let i = 0; i < m; i++, n++) {
+            const h0 = y0 + (y1 - y0) * i / m, h1 = y0 + (y1 - y0) * (i + 1) / m, hq = crH(x + n, z, 108), rr = r * (i === m - 1 ? 1 : 0.9 + hq * 0.14) * (1 - 0.05 * i / m), tone = 0.86 + crH(x + n, z, 109) * 0.24;
+            const lo = below && i ? below : ring(rr * 0.965, h0, ox, oz, n || -1), hi = ring(rr, h1, ox, oz, n), cb = mixC(c, RK[Math.floor(crH(x + n, z, 110) * 4)], 0.6, tone);
+            if (below && !i) for (let k = 0; k < K; k++) { const q = (k + 1) % K; g.quadO(below[k], below[q], lo[q], lo[k], mixC(cb, CRUST, 0.4, 0.8), [ctr[0], h0 - r * 3, ctr[2]]); }   // (the ledge on the block below, or the cap's shaded underside)
+            for (let k = 0; k < K; k++) { const q = (k + 1) % K, w = (0.94 + crH(x + k, z + n, 111) * 0.12), gr = i === m - 1 ? 0.35 : 0.08, dk = mixC(cb, CRUST, gr * 0.5, w * 0.72), lt = mixC(cb, CRUST, gr, w);
+              const D = (v, e) => v.map(t => t * e); g.quadO(lo[k], lo[q], hi[q], hi[k], lt, ctr, null, [D(dk, out1[k][2]), D(dk, out1[q][2]), D(lt, out1[q][2]), D(lt, out1[k][2])]); }
+            below = hi;
+          }
+          if (b === beds.length - 1 || beds[b + 1][2] < r) { cap(below, y1, 0.65); below = null; }   // (its flat top; the next block stands on it)
+        });
+      };
+      const Lt = NRC * 32; let nR = 0, nTow = 0;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -290,14 +315,17 @@
           const p = sl > 0.35 ? 0.8 : sl > 0.2 ? 0.35 : 0;   // (on the slopes only: the sources have no rocks on the flat grass)
           if (crH(x, z, 53) > p) continue;
           const g = scen.get(x, z), big = sl > 0.25 && rd > 18, r0 = (big ? 2.2 : 1.0) + crH(x, z, 54) * (big ? 3.2 : 1.6), y = nrGround(x, z), c = RK[Math.floor(crH(x, z, 55) * RK.length)];
-          nrLump(g, x, y - r0 * 0.3, z, r0, big ? 0.9 : 0.6, vary(c, R, 0.06), R, 0.28);
-          if (big && crH(x, z, 56) < 0.6) ico(g, x + (crH(x, z, 57) - 0.5) * r0, y + r0 * 0.7, z + (crH(x, z, 58) - 0.5) * r0, r0 * 0.6, 0.8, vary(RK[(Math.floor(crH(x, z, 59) * 4))], R, 0.06), R, 0.2);
-          else if (big && rd > 22 && crH(x, z, 60) < 0.5) {   // (a ruiniform tower: the sandstone in flat beds, each a little narrower, the cap wider again where the harder bed holds)
-            let yy = y + r0 * 0.3, rr = r0 * 0.75; const nb = 3 + Math.floor(crH(x, z, 61) * 3);
-            for (let k = 0; k < nb; k++) { const c2 = RK[(k + Math.floor(crH(x, z, 62) * 4)) % 4], last = k === nb - 1, rk = last ? rr * 1.25 : rr;
-              ico(g, x + (crH(x, z, 90 + k) - 0.5) * 0.3 * rr, yy + rk * 0.38, z + (crH(x, z, 70 + k) - 0.5) * 0.3 * rr, rk, 0.42, vary(c2, R, 0.05), R, 0.14);
-              yy += rk * 0.7; rr *= 0.82; }
-            nTow++;
+          if (!big) skala(g, x, z, [[y - 0.4, y + r0 * 0.34, r0, 0, 0]], c);
+          else {
+            const beds = [[y - 0.4, y + r0 * 0.58, r0, 0, 0]];
+            if (crH(x, z, 56) < 0.6) beds.push([y + r0 * 0.58, y + r0 * 1.12, r0 * 0.6, (crH(x, z, 57) - 0.5) * r0 * 0.7, (crH(x, z, 58) - 0.5) * r0 * 0.7]);   // (a block left on it)
+            else if (rd > 22 && crH(x, z, 60) < 0.5) {   // (a ruiniform tower: one column the joints have cut free, stepping in a little at the softer beds, the cap wider again where the harder bed holds)
+              let yy = y + r0 * 0.58, rr = r0 * 0.6, ox = (crH(x, z, 63) - 0.5) * r0 * 0.4, oz = (crH(x, z, 67) - 0.5) * r0 * 0.4; const nb = 3 + Math.floor(crH(x, z, 61) * 3);
+              for (let k = 0; k < nb; k++) { const last = k === nb - 1, h = rr * (last ? 0.42 : 0.55 + crH(x, z, 90 + k) * 0.35);
+                beds.push([yy, yy + h, last ? rr * 1.16 : rr, ox, oz]); yy += h; rr *= 0.86 + crH(x, z, 70 + k) * 0.1; ox += (crH(x, z, 80 + k) - 0.5) * 0.12 * rr; }
+              nTow++;
+            }
+            skala(g, x, z, beds, c);
           }
           if (crH(x, z, 64) < (big ? 0.35 : 0.15)) pachy.push([x + (crH(x, z, 65) - 0.5) * r0 * 1.6, z + (crH(x, z, 66) - 0.5) * r0 * 1.6]);
           exclPush(x, z, r0 + 1); nR++;
