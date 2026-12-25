@@ -52,6 +52,7 @@
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];
     return PLACE[id] || null;
   }
+  PLACE.portomoniz = [32.86, 465];   // (Porto Moniz: the start line, y = 0, 465 m, Copernicus GLO-30, def.alt in js/tracks/portomoniz.js; a line of its own, not in PLACE's)
   PLACE.ella = [6.854, 681];   // (OSM's start on the A23 at Pattiyakumbura, 681 m by Copernicus GLO-30, js/tracks/ella.js; a line of its own, not in PLACE's)
   // the villages the world has no lamp zones for: [from, to, how much of a village (1 a village, 0.5 a hamlet)], metres from the start
   // (kept here, not in the tracks' files: the places from OpenStreetMap, tools/zvoki-pasovi.mjs --osm, and tools/livorno/livorno.json)
@@ -69,6 +70,7 @@
     mapileng: [[-60, 110, 0.5]],   // (the hamlet below the road at the start: OSM landuse=residential ~110 m off it, its lane off the road at 30–56 m; a hamlet, no bells)
     chamarel: [[-80, 320, 0.5], [3450, 3790, 1]],   // (Case Noyale above the coast, the village of Chamarel round the junction for Plaine Champagne; docs/proge/chamarel-raziskava.md)
     savusavu: [[2300, 2650, 0.7]],   // (the town: OSM's place node at 2,500 m, its houses within 60 m of the road from 2,300 to 2,650 m; no church by the road in the OSM cache, so no bells: under 0.75)
+    portomoniz: [[2480, 2620, 0.5], [3280, 4000, 1]],   // (Pedra Mole, a hamlet; the town of Porto Moniz from Calhau to the finish: OSM's buildings within 80 m of the road)
     vaoala: [[-60, 300, 0.5], [330, 920, 1], [990, 1080, 0.5]],   // (Letava, Vaoala, the houses below Lamosa: OpenStreetMap's buildings within 60 m of the road)
   };
   // the churches within ~600 m of the road (OpenStreetMap, amenity=place_of_worship or building=church, tools/zvoki-pasovi.mjs --osm):
@@ -81,6 +83,7 @@
     harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
     chamarel: [[-150, 1, 591], [3670, -1, 26]],   // (Case Noyale by the coast, the village church of Chamarel by the junction)
+    portomoniz: [[3557, -1, 69]],   // (the parish church of Porto Moniz)
     vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)
     koror: [],   // (no church within 600 m nor a place within 400 m: OpenStreetMap, 9. 12. 2026; the nearest, the hamlet Ngerbodel, 433 m off the road at 2.4 km)
   };
