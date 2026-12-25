@@ -167,7 +167,7 @@
         const h = []; for (let c = 0; c <= 8; c++) { const o = -s.l + (s.l + s.r) * c / 8; h.push(vrGround(s.x + s.nx * o, s.z + s.nz * o)); }
         const gl = vrGround(s.x - s.nx * (s.l + 2), s.z - s.nz * (s.l + 2)), gr = vrGround(s.x + s.nx * (s.r + 2), s.z + s.nz * (s.r + 2)); h.sort((p, q) => p - q);
         s.lo = h[0] + 0.15; s.hi = Math.max(s.lo, Math.min(h[5] + 0.1, h[0] + 1.6, gl + 0.1, gr + 0.1)); s.y = s.hi;
-        const v = out.riverBed && dw > 4 && out.riverBed(s.x, s.z); if (v && v.e < 0) { s.y = s.lo = s.hi = v.y; s.bed = true; }   // (its bed is dug, js/world-hakone.js hkDig)
+        const v = out.riverBed && dw > 4 && out.riverBed(s.x, s.z); if (v && v.e < 0) { s.y = s.lo = s.hi = v.y; s.bed = true; s.l = v.l; s.r = v.r; }   // (its bed is dug, js/world-hakone.js hkDig)
       }
       const B = []; for (const s of S) { B.push([s.y, 1]); while (B.length > 1 && B[B.length - 2][0] < B[B.length - 1][0]) { const q = B.pop(), p = B[B.length - 1]; p[0] = (p[0] * p[1] + q[0] * q[1]) / (p[1] + q[1]); p[1] += q[1]; } }
       let k = 0; for (const [y, m] of B) for (let j = 0; j < m; j++, k++) S[k].y = clamp(y, S[k].lo, S[k].hi);
@@ -190,7 +190,7 @@
         keep(a.x, a.z, Math.max(2, Math.min(a.l, a.r))); if (a.l + a.r > 9) for (const f of [-0.55, 0.55]) { const o = f * (f < 0 ? a.l : a.r); keep(a.x + a.nx * o, a.z + a.nz * o, 3); }
         if (vrDist(a.x, a.z) < 50) for (let m = 0; m < 2; m++) {   // boulders in the bed and on its edge
           const o = -a.l + (a.l + a.r) * R(), x = a.x + a.nx * o, z = a.z + a.nz * o, q = vrNear(x, z), r = 0.3 + R() * R() * 1.1; if (q.i >= 0 && q.dd < r + 0.5) continue;
-          ico(chunkFor(x, z), x, vrGround(x, z) + r * 0.2, z, r, 0.62, STONES[Math.floor(R() * 4)], R, 0.35);
+          ico(chunkFor(x, z), x, Math.max(vrGround(x, z), a.bed ? a.y - 0.45 : -1e9) + r * 0.2, z, r, 0.62, STONES[Math.floor(R() * 4)], R, 0.35);
         }
       }
     }

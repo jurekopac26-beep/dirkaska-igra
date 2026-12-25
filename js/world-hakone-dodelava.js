@@ -150,6 +150,122 @@
         }
       }
     }
+    {   /* ---- the Hayakawa's two arch bridges and the rock-fall gallery across it ---- */
+      const mx = (a, b, f) => a + (b - a) * f, hs = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, sc = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+      const CON = [0.62, 0.63, 0.625], CON_T = [0.72, 0.73, 0.725], CON_D = [0.43, 0.44, 0.445];   // weathered concrete: its sides, what faces the sky, what lies in the shade
+      const beam = (g, a, b, nx, nz, w, h) => {   // from a to b (its axis), w wide along (nx, nz), h high
+        const q = (p, u, v) => [p[0] + nx * u * w / 2, p[1] + v * h / 2, p[2] + nz * u * w / 2], mid = [mx(a[0], b[0], 0.5), mx(a[1], b[1], 0.5), mx(a[2], b[2], 0.5)];
+        for (const s of [-1, 1]) g.quadO(q(a, s, -1), q(b, s, -1), q(b, s, 1), q(a, s, 1), CON, mid);
+        g.quadO(q(a, -1, 1), q(b, -1, 1), q(b, 1, 1), q(a, 1, 1), CON_T, mid); g.quadO(q(a, -1, -1), q(b, -1, -1), q(b, 1, -1), q(a, 1, -1), CON_D, mid);
+      };
+      /* Asahi-bashi (1933) and Chitose-bashi (1930): through tied arches of reinforced concrete, 38.5 and 25.5 m long (register of cultural property). Their rise is
+         not given there: assumed a sixth of the span. The ribs stand just outside the game's barriers, farther apart than the real 12.0 and 11.4 m */
+      st.loki = 0;
+      for (const [m0, m1, rise] of [[519.1, 558.1, 6.4], [999.2, 1026.2, 4.2]]) for (const sd of [-1, 1]) {
+        const i0 = Math.round(at(m0) / ds), n = Math.round((m1 - m0) / ds), K = [];
+        const rob = (k, e) => { const i = W(i0 + k), o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + e); return [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o]; };
+        for (let k = 0; k <= n; k++) K.push(rob(k, 1.15));
+        const A = K[0], B = K[n], L = Math.hypot(B[0] - A[0], B[2] - A[2]), ux = (B[0] - A[0]) / L, uz = (B[2] - A[2]) / L, im = W(i0 + (n >> 1)), s1 = (T.nz[im] * ux - T.nx[im] * uz) * sd > 0 ? 1 : -1, nx = -uz * s1, nz = ux * s1;   // (n: level, away from the road)
+        let sh = 0; for (const p of K) sh = Math.max(sh, (p[0] - A[0]) * nx + (p[2] - A[2]) * nz);   // (a straight rib, clear of the whole barrier)
+        const deck = (f) => { const k = Math.min(n - 1, Math.floor(f * n)); return mx(K[k][1], K[k + 1][1], f * n - k); }, os = (f) => mx(A[1], B[1], f) + 0.35 + rise * 4 * f * (1 - f);
+        const P = (f, y, o) => [A[0] + ux * L * f + nx * (sh + (o || 0)), y, A[2] + uz * L * f + nz * (sh + (o || 0))], g = scen.get(mx(A[0], B[0], 0.5), mx(A[2], B[2], 0.5)), NR = 16, nh = Math.round(L / 3.1);
+        for (let k = 0; k < NR; k++) {
+          const f0 = k / NR, f1 = (k + 1) / NR, a = P(f0, os(f0)), b = P(f1, os(f1)); beam(g, a, b, nx, nz, 0.8, Math.hypot(L / NR, b[1] - a[1]) / (L / NR));   // the rib, 1 m deep
+          beam(g, P(f0, deck(f0) - 0.45), P(f1, deck(f1) - 0.45), nx, nz, 0.9, 1.1);   // the tie, at the deck
+        }
+        for (let k = 0; k < n; k++) { const a = rob(k, 0.56), b = rob(k + 1, 0.56), c = P((k + 1) / n, K[k + 1][1] - 0.02, -0.3), d = P(k / n, K[k][1] - 0.02, -0.3); a[1] -= 0.02; b[1] -= 0.02; g.quadUp(a, b, c, d, [CON, CON, CON, CON]); }   // the deck on to the rib
+        for (let k = 1; k < nh; k++) { const f = k / nh, y = deck(f) - 0.1, h = os(f) - 0.4 - y; if (h > 0.9) { const p = P(f, y); box(g, p[0], y, p[2], 0.3, h, 0.3, T.hd[im], CON, null, true); } }   // the hangers
+        for (const f of [0, 1]) { const p = P(f, deck(f) - 1.2); box(g, p[0], p[1], p[2], 1.1, 2.6, 1.1, T.hd[im], CON, CON_T); }   // the posts at its feet
+        for (let k = 0; k <= n; k += 2) { const p = P(k / n, 0); exclPush(p[0], p[2], 2.6); }
+        st.loki++;
+      }
+      /* Kanreidomon, the old road's rock-fall gallery under the cliff across the river (~790-900 m, left): reinforced concrete, 1931, 100.9 m long, 6.3 m wide inside,
+         18 openings to the river, curved haunches between columns and beams, stone masonry at both ends (register of cultural property, civil engineers' list); its place is
+         OSM's outline, the old road's and the bank's heights the public 1 m terrain model's. Assumed: openings 4.9 m high, the roof's edge 6.3 m over the road, what covers the
+         roof, the wall under the front. Its first ~8 m lie inside the game's barriers and are left out */
+      /* the banks down to the Hayakawa: right ~564-774 m after the start and left behind the car park at ~820-880 m the ground drops 2.1-3.8 m within 2 m and 5.5-8.6 m in all in the public 1 m
+         terrain model, steeper than earth stands: battered retaining walls from the road or the terrace to the water (a conclusion from the heights; their plain stone rows are assumed) */
+      for (const w of (out.riverWalls ? out.riverWalls.list : [])) {
+        const V = [], RC = [0.47, 0.47, 0.45], NR = 10, sd = w[2];
+        for (let i = Math.round(at(w[0] + 2) / ds); i <= Math.round(at(w[1] - 2) / ds); i++) {
+          const j = W(i), e = out.riverWalls.edge(w, j), P = (o, y) => [T.px[j] + sd * T.nx[j] * (e + o), y, T.pz[j] + sd * T.nz[j] * (e + o)]; let f = 0, y = 0;
+          for (let o = 3.5; o < 14.5; o += 0.5) { const p = P(o, 0), v = out.riverBed(p[0], p[2]); if (v && v.e < 0.2) { f = Math.max(6.7, o + 0.8); y = v.y; break; } }
+          V.push(f ? { k: P(0, T.hy[j] + 0.01), a: P(1.5, T.hy[j] + 0.02), b: P(f, y - 0.8), i } : null);
+          if (f && i % 2 === 0) { const p = P(3.5, 0); exclPush(p[0], p[2], 3.6); }
+        }
+        const q = (p, u) => [mx(p.a[0], p.b[0], u), mx(p.a[1], p.b[1], u), mx(p.a[2], p.b[2], u)];
+        for (let k = 0; k + 1 < V.length; k++) {
+          const a = V[k], b = V[k + 1]; if (!a || !b) continue; const g = scen.get(a.a[0], a.a[2]), ins = [a.a[0] * 2 - a.b[0], a.b[1] - 4, a.a[2] * 2 - a.b[2]];
+          g.quadUp(a.k, b.k, b.a, a.a, [CON, CON, CON, CON]);
+          for (let r = 0; r < NR; r++) g.quadO(q(a, r / NR), q(b, r / NR), q(b, (r + 1) / NR), q(a, (r + 1) / NR), sc(RC, 0.82 + 0.3 * hs(a.i + r * 57, r)), ins);
+        }
+      }
+      if (C.gal) {
+        const F = C.gal, NB = 18, J = [], H = 4.9, RR = 1.1, cum = [0]; for (let k = 1; k < F.length; k++) cum.push(cum[k - 1] + Math.hypot(F[k][0] - F[k - 1][0], F[k][1] - F[k - 1][1]));
+        const S = cum[F.length - 1], na = (s) => { let k = 0; while (k < F.length - 2 && s > cum[k + 1]) k++; const f = (s - cum[k]) / (cum[k + 1] - cum[k]); return [mx(F[k][0], F[k + 1][0], f), mx(F[k][1], F[k + 1][1], f)]; };
+        for (let j = 0; j <= NB; j++) {   // the frames, a column each: t along the front, n into the hill, y the old road (its first bays down to the game's road)
+          const s = S * j / NB, p = na(s), a = na(Math.max(0, s - 4)), b = na(Math.min(S, s + 4)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
+          J.push({ x: p[0], z: p[1], tx, tz, nx: tz, nz: -tx, y: mx(22.05, 24.2, j / NB) - 0.7 * Math.pow(Math.max(0, 1 - j / 4), 2) });
+        }
+        const Q = (j, f, t, y) => { const a = J[j], b = J[j + 1]; return [mx(a.x + a.nx * t, b.x + b.nx * t, f), mx(a.y, b.y, f) + y, mx(a.z + a.nz * t, b.z + b.nz * t, f)]; };   // f between two frames, t metres in from the front, y over the old road
+        const uc = 0.42 * NB / S, ur = RR * NB / S, SHADE = [0.33, 0.335, 0.34], OLD = [0.36, 0.365, 0.375], ROOF_C = [0.46, 0.465, 0.44], EARTH = [0.27, 0.26, 0.18], ST = [0.5, 0.5, 0.48];
+        const zid = (a, b, ya, yb, yd, ins) => {   // stone masonry from a to b ([x, z]), its top from ya to yb, its foot at yd, looking away from ins
+          const nu = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.15)), nr = Math.ceil((Math.max(ya, yb) - yd) / 0.62), g = scen.get(a[0], a[1]), q = (u, y) => [mx(a[0], b[0], u), y, mx(a[1], b[1], u)];
+          for (let r = 0; r < nr; r++) for (let k = r % 2 ? -1 : 0; k < nu; k++) {
+            const o = r % 2 ? 0.5 : 0, u0 = Math.max(0, (k + o) / nu), u1 = Math.min(1, (k + 1 + o) / nu), y = yd + r * 0.62, t0 = Math.min(y + 0.62, mx(ya, yb, u0)), t1 = Math.min(y + 0.62, mx(ya, yb, u1)); if (Math.max(t0, t1) < y + 0.04) continue;
+            const m = vrNear(mx(a[0], b[0], (u0 + u1) / 2), mx(a[1], b[1], (u0 + u1) / 2)); if (m.i >= 0 && m.dd < 0.6) continue;   // (never inside the barriers)
+            g.quadO(q(u0, y), q(u1, y), q(u1, Math.max(y + 0.02, t1)), q(u0, Math.max(y + 0.02, t0)), sc(ST, 0.84 + 0.28 * hs(r * 31 + k, nu)), ins);
+          }
+        };
+        for (let j = 0; j < NB; j++) {
+          const m = Q(j, 0.5, 0, 0), g = scen.get(m[0], m[2]), far = Q(j, 0.5, 30, 2), c = sc(CON, 0.93 + 0.12 * hs(j, 3));
+          g.quadO(Q(j, 0, 0, -0.1), Q(j, uc, 0, -0.1), Q(j, uc, 0, H), Q(j, 0, 0, H), c, far); g.quadO(Q(j, 1 - uc, 0, -0.1), Q(j, 1, 0, -0.1), Q(j, 1, 0, H), Q(j, 1 - uc, 0, H), c, far);   // the columns
+          g.quadO(Q(j, 0, 0, H), Q(j, 1, 0, H), Q(j, 1, 0, 5.8), Q(j, 0, 0, 5.8), c, far);   // the beam
+          for (const s of [0, 1]) {   // the curved haunches and the columns' sides
+            const w = (u) => s ? 1 - u : u, arc = (k) => { const a = k * Math.PI / 6; return Q(j, w(uc + ur * (1 - Math.cos(a))), 0, H - RR + RR * Math.sin(a)); };
+            for (let k = 0; k < 3; k++) g.triO(Q(j, w(uc), 0, H), arc(k), arc(k + 1), c, far);
+            g.quadO(Q(j, w(uc), 0, -0.1), Q(j, w(uc), 0.9, -0.1), Q(j, w(uc), 0.9, H), Q(j, w(uc), 0, H), CON_D, Q(j, w(0), 0.45, 2));
+          }
+          g.quadUp(Q(j, 0, -0.5, 0), Q(j, 1, -0.5, 0), Q(j, 1, 7.2, 0), Q(j, 0, 7.2, 0), [OLD, OLD, OLD, OLD]);   // the old road
+          g.quadO(Q(j, 0, 7.2, -0.1), Q(j, 1, 7.2, -0.1), Q(j, 1, 7.2, 6.4), Q(j, 0, 7.2, 6.4), SHADE, far);   // the wall on the cliff's side
+          g.quadO(Q(j, 0, 0, 5.3), Q(j, 1, 0, 5.3), Q(j, 1, 7.2, 5.6), Q(j, 0, 7.2, 5.6), SHADE, Q(j, 0.5, 4, 30));   // the ceiling (keeps the sun out)
+          g.quadO(Q(j, 0, -0.3, 5.75), Q(j, 1, -0.3, 5.75), Q(j, 1, -0.3, 6.3), Q(j, 0, -0.3, 6.3), CON_T, far);   // the cornice, the roof rising to the slope (the ground comes through its back)
+          g.quadUp(Q(j, 0, -0.3, 6.3), Q(j, 1, -0.3, 6.3), Q(j, 1, 1.6, 6.35), Q(j, 0, 1.6, 6.35), [CON_T, CON_T, CON, CON]);
+          g.quadUp(Q(j, 0, 1.6, 6.35), Q(j, 1, 1.6, 6.35), Q(j, 1, 13, 9.6), Q(j, 0, 13, 9.6), [ROOF_C, ROOF_C, EARTH, EARTH]);
+          for (let r = 0; r < 6; r++) for (let q = 0; q < 2; q++) {   // the wall under the front, down into the river's bank
+            const y1 = -1.5 * r, y0 = y1 - 1.5, t = (y) => -0.5 + y * 0.1;
+            g.quadO(Q(j, q / 2, t(y0), y0), Q(j, (q + 1) / 2, t(y0), y0), Q(j, (q + 1) / 2, t(y1), y1), Q(j, q / 2, t(y1), y1), sc(ST, 0.92 + 0.16 * hs(j * 2 + q, r)), far);
+          }
+        }
+        for (const e of [0, NB]) {   // the portals, a frame on columns before the first and the last bay, and the masonry beside them
+          const a = J[e], dir = e ? 1 : -1, V = (v, o, y) => [a.x + a.nx * v + a.tx * dir * o, a.y + y, a.z + a.nz * v + a.tz * dir * o], D2 = (v, o) => { const p = V(v, o, 0); return [p[0], p[2]]; }, g = scen.get(a.x, a.z), ins = V(3.9, -20, 2), v0 = 0.75, v1 = 7.05, RB = 1.7;
+          for (const [p, q] of [[-0.25, v0], [v1, 8.1]]) g.quadO(V(p, 0.6, -0.3), V(q, 0.6, -0.3), V(q, 0.6, H), V(p, 0.6, H), CON, ins);
+          g.quadO(V(-0.25, 0.6, H), V(8.1, 0.6, H), V(8.1, 0.6, 6.5), V(-0.25, 0.6, 6.5), CON, ins);
+          for (const s of [0, 1]) {
+            const vs = s ? v1 : v0, arc = (k) => { const b = k * Math.PI / 8, d = RB * (1 - Math.cos(b)); return V(s ? v1 - d : v0 + d, 0.6, H - RB + RB * Math.sin(b)); };
+            for (let k = 0; k < 4; k++) g.triO(V(vs, 0.6, H), arc(k), arc(k + 1), CON, ins);
+            g.quadO(V(vs, 0.6, -0.3), V(vs, -0.6, -0.3), V(vs, -0.6, H), V(vs, 0.6, H), CON_D, V(s ? 9 : -2, 0, 2));
+          }
+          g.quadO(V(-0.25, 0.6, -0.3), V(-0.25, -0.6, -0.3), V(-0.25, -0.6, 6.5), V(-0.25, 0.6, 6.5), CON, V(4, 0, 3));
+          g.quadO(V(-0.55, 0.95, 6.5), V(8.4, 0.95, 6.5), V(8.4, 0.95, 6.95), V(-0.55, 0.95, 6.95), CON_T, ins); g.quadO(V(-0.55, 0.95, 6.5), V(-0.55, -0.6, 6.5), V(-0.55, -0.6, 6.95), V(-0.55, 0.95, 6.95), CON, V(4, 0, 6.7));
+          g.quadUp(V(-0.55, 0.95, 6.95), V(8.4, 0.95, 6.95), V(8.4, -0.6, 6.95), V(-0.55, -0.6, 6.95), [CON_T, CON_T, CON_T, CON_T]);
+          zid(D2(8.1, 0.3), D2(13.2, 0.3), a.y + 8.3, a.y + 9.75, a.y - 1.5, ins);   // under the roof's end, to the slope
+          const w = e ? [D2(8.1, 0.6), D2(8.8, 9)] : [D2(8.1, 0.6), [-681.5, 117.9], [-672, 120.2]], yt = [a.y + 5.2, a.y + 4, a.y + 2.4], back = V(40, 4, 0);
+          for (let k = 0; k + 1 < w.length; k++) {
+            zid(w[k], w[k + 1], yt[k], yt[k + 1], a.y - 2, back);
+            g.quadUp([w[k][0], yt[k], w[k][1]], [w[k + 1][0], yt[k + 1], w[k + 1][1]], [w[k + 1][0] + a.nx * 7, yt[k + 1] + 2.5, w[k + 1][1] + a.nz * 7], [w[k][0] + a.nx * 7, yt[k] + 3, w[k][1] + a.nz * 7], [sc(EARTH, 1.2), sc(EARTH, 1.2), EARTH, EARTH]);   // the slope it holds
+          }
+        }
+        {   // the old road from ours to the east portal, flush with the game's flat verge
+          const X = [[-652, 105.6], [-668, 108.2], [-682, 110.9], [-693.2, 113]], E = [];
+          for (let k = 0; k + 1 < X.length; k++) { const a = X[k], b = X[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.round(l / 2), ex = -(b[1] - a[1]) / l * 3.15, ez = (b[0] - a[0]) / l * 3.15;
+            for (let s = k ? 1 : 0; s <= m; s++) E.push([-1, 1].map(w => { const px = mx(a[0], b[0], s / m) + ex * w, pz = mx(a[1], b[1], s / m) + ez * w, q = vrNear(px, pz); return { p: [px, q.hn + 0.012, pz], o: Math.abs(q.lat) }; })); }
+          for (let k = 0; k + 1 < E.length; k++) { const [a, b] = E[k], [c, d] = E[k + 1]; if (Math.max(a.o, b.o, c.o, d.o) < 6.2) continue; scen.get(a.p[0], a.p[2]).quadUp(a.p, c.p, d.p, b.p, [OLD, OLD, OLD, OLD]); }
+        }
+        J.forEach((a, j) => { exclPush(a.x + a.nx * 4, a.z + a.nz * 4, 7); if (j % 2 === 0) exclPush(a.x - a.nx * 6, a.z - a.nz * 6, 5); });
+        st.galerija = 1;
+      }
+    }
     out.marks.dodelava = st;   // (js/world-hakone.js sets out.stats at its end: the counts here go with the marks)
     return st;
   };
