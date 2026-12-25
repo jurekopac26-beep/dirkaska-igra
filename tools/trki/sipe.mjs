@@ -2,10 +2,10 @@
 // Za vsak avto na Jezeru (dirka ustavljena): cele šipe, nato razbita leva stran (neposredni udarci v levi bok, mimo lestvice 100 udarcev, dokler jedro ne
 // razbije leve šipe, c.winOut[2]) in nato še vetrobran (udarci v nos, c.winOut[0]). Pogledi: kamera za avtom (avto povečan v kotu), od blizu levi bok
 // in od blizu spredaj levo. Slike 1920 px (dvojna gostota), list 3 × 3.
-//   node tools/trki/sipe.mjs [avto,…] [--out mapa] [--ime pripona] [--x glass=1,body=1,…] [--det high|normal] [--pane 0|1|2|3]
+//   node tools/trki/sipe.mjs [avto,…] [--out mapa] [--ime pripona] [--x body=1,paint=1,…] [--det high|normal] [--pane 0|1|2|3]
 //   --pane: način razbite šipe za avte iz kompleta (Render.setCrash pane). Brez stikala: kot v igri (1, odločitev uporabnika 14. 12. 2026: ob
 //           razbitju poči cela šipa in izpade polovica, z nadaljnjimi udarci več). 0 stara pobeljena šipa, 2 takoj 75 %, 3 takoj brez stekla
-//   --x: stikala »Razbijanje · nov način« (glass, body, paint, parts, drag, dust; privzeto vsa izklopljena kot v igri)
+//   --x: stikala »Razbijanje · nov način« (body, paint, parts, drag, dust; privzeto vsa izklopljena kot v igri)
 // V mapi (privzeto docs/slike/trki-100): <avto>-sipa-<pripona>.webp (list), <avto>-sipa-<pripona>-blizu.webp (levi bok od blizu, takoj ko se leva šipa
 // razbije) in <avto>-sipa-<pripona>-koraki.webp (od blizu: pred udarcem / po udarcu, ki šipo razbije / po več udarcih).
 import fs from 'node:fs';
@@ -47,7 +47,7 @@ try {
       const quarter = () => shot(at(hl + 1.5, -hw - 1.7, 1.45), at(0.1 * hl, 0, 0.8), 34);          // (front left: the windscreen and the left pane)
       const knocks = (k, lx, lz) => { let n = 0; while (!P.winOut[k] && n < 60) { Core.applyDamage(P, 0.05, lx(), lz()); n++; settle(1); } return n; };
       let sd = 20261214; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
-      if (setPane) Render.setCrash({ body: +g.S.xBody, glass: +g.S.xGlass, paint: +g.S.xPaint, detail: g.S.carDet === 'high' ? 'full' : 'lite', parts: +g.S.xParts, drag: +g.S.xDrag, dust: +g.S.xDust, pane });
+      if (setPane) Render.setCrash({ body: +g.S.xBody, paint: +g.S.xPaint, detail: g.S.carDet === 'high' ? 'full' : 'lite', parts: +g.S.xParts, drag: +g.S.xDrag, dust: +g.S.xDust, pane });
       P.vx = 0; P.vz = 0; P.w = 0; still(0.5); R.repairCar(P); settle(150);
       const out = [], take = (label) => out.push({ label: label + ' · poškodbe ' + Math.round(P.dmg * 100) + ' %', a: inset(), b: side(), c: quarter() });
       const nearShot = () => shot(at(-0.05 * hl, -hw - 1.5, 1.3), at(-0.05 * hl, 0, 0.9), 40), steps = [['pred udarcem', nearShot()]];

@@ -41,7 +41,7 @@ const png = (file, dataUrl) => { fs.mkdirSync(path.dirname(file), { recursive: t
 const srv = await serve(ROOT);
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({ quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, weather: 'dry' }, process.argv.includes('--x') ? { xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carDet: 'high' } : {}), { width: 960, height: 540 }, { seed: 11 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({ quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, weather: 'dry' }, process.argv.includes('--x') ? { xBody: 1, xPaint: 1, xParts: 1, carDet: 'high' } : {}), { width: 960, height: 540 }, { seed: 11 });
   const warns = []; page.on('console', m => { if (m.type() === 'warning') warns.push(m.text()); });
   await page.evaluate(async () => { const g = window.__game; g.onAction('to-car'); await new Promise(r => setTimeout(r, 400)); });   // (the showroom exists)
   const shot = (o) => page.evaluate((o) => { const c = Render.carShot(o); return c ? c.toDataURL('image/png') : null; }, o);
