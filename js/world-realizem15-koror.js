@@ -127,6 +127,7 @@
     }
     return y;
   }
+  L.laidDrawn = drawn;   // (js/world-koror-obala.js: the waterline)
 
   // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {

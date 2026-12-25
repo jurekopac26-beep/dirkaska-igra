@@ -16,7 +16,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.koror) return;
   const API = World.api, L = API.PL_LOOK.koror;
-  const { box, caGround, clamp, lerp, rng, sstep, vrDist, vrNear, waterMat } = API, TAU = Math.PI * 2;
+  const { box, caGround, clamp, lerp, rng, sstep, vrDist, vrNear, waterMat, waterline, shoreBand, addShore } = API, TAU = Math.PI * 2;
 
   // podatki (tools/koror/sentinel.py)
   const SEA = { x0: -2300, z0: -500, cell: 20, nx: 135, nz: 150, pal: '0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2b4f0a2c4f0c2c4e0b2c4f0d2d4e0b2d4f0c2e5011304e0d315116324b1035521e36441b394f133b54303e371843572a4048354840194c58404b3d31484e21545d3e524a3951534854452d60614a5c51216e6e545d4f396d614f655a3c76695c6a59487768437e6c5d7362438576557f6c4c8272697b675c8c774e91817388716c957f5c9c8b7f99815fac9b76b09c8ea88f6fc8b698bca4a7d7bf',
@@ -102,9 +102,11 @@
   // the composite's colours are of the water seen from above with the haze over it: darker and more saturated here, as from a car's height
   const tone = (q) => { const m = (C[0] + C[1] + C[2]) / 3; return Math.max(0, m + (C[q] - m) * 1.9) * [0.6, 0.64, 0.76][q]; };
   function sea(root, out, P) {
-    const map = out.dyn.water, Y = out.sea, m = waterMat({ water: map }, { vc: true, len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0 }), build = m.onBeforeCompile, key = m.customProgramCacheKey;
-    m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
-    m.customProgramCacheKey = () => key() + '|koror';
+    const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45 }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
+    const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
+      m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
+      m.customProgramCacheKey = () => key() + '|koror'; return m; };
+    const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
     let old = null;
     root.traverse((o) => {
       if (!o.isMesh || !o.material || o.material.map !== map || o.material === m || !o.geometry.attributes.color) return;
@@ -113,9 +115,19 @@
         const x = p.getX(k), z = p.getZ(k), t = lagoon(x, z); if (!t) continue;
         const f = 0.9 + 0.2 * P.n2(x * 1.3, z * 1.3), a = c.array, i = k * c.itemSize;
         for (let q = 0; q < 3; q++) a[i + q] = lerp(a[i + q] / one, clamp(tone(q) * f, 0, 1), t) * one; }
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = c.array, i = k * c.itemSize; if (x % 8 === 0 && z % 8 === 0) C8.set(k8(x / 8, z / 8), [a[i] / one, a[i + 1] / one, a[i + 2] / one]); }
       c.needsUpdate = true; old = o.material; o.material = m;
     });
-    if (old) old.dispose();
+    if (old) old.dispose(); if (!old) return;
+    // the water along the shore (World.api.shoreBand), within 160 m of the road: the ripple lapping at the waterline of the ground as drawn (laidDrawn: the laid land and
+    // the game's), no surf, for the reef keeps the swell out; its colour is the sea's under it
+    const G = API.VR.G, c = API.VRC, nI = G.nx - 1, nJ = G.nz - 1, H = new Float32Array((nI + 1) * (nJ + 1)).fill(NaN), R = 160;
+    const h = (i, j) => { const k = j * (nI + 1) + i; let y = H[k]; if (y !== y) { const x = G.x0 + i * c, z = G.z0 + j * c; H[k] = y = vrDist(x, z) > R + 60 ? Y + 9 : L.laidDrawn(x, z); } return y; };
+    const wl = waterline(h, G.x0, G.z0, c, 0, nI, 0, nJ, Y), sd = (x, z) => vrDist(x, z) > R ? 60 : wl(x, z);
+    const at = (i, j) => C8.get(k8(i, j)), col = (x, z) => { const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j, o = [0, 0, 0]; let w = 0;
+      for (const [q, f] of [[at(i, j), (1 - u) * (1 - v)], [at(i + 1, j), u * (1 - v)], [at(i, j + 1), (1 - u) * v], [at(i + 1, j + 1), u * v]]) if (q && f) { w += f; for (let n = 0; n < 3; n++) o[n] += q[n] * f; }
+      return w ? o.map(n => n / w) : [0.3, 0.45, 0.42]; };
+    const band = addShore(root, shoreBand(G.x0, G.z0, G.x0 + nI * c, G.z0 + nJ * c, Y + 0.015, sd, 14, { F: 4, col }), m, WO); if (band) own(band.material);
   }
 
   /* ---- the piers and the playground ---- */
