@@ -428,6 +428,8 @@
   "assets/tracks/troisrivieres.webp": "ed0f7e55fc6a85fa",
   "assets/tracks/uncompahgre-rain.webp": "0a3c49fef5f52e39",
   "assets/tracks/uncompahgre.webp": "12153db134d8f19b",
+  "assets/tracks/vrsic-rain.webp": "bad8a12c8da665f8",
+  "assets/tracks/vrsic.webp": "bb2d7eb7f03eac98",
   "docs/proge/baldy.md": "ad2d644deb3a22e8",
   "docs/proge/bangsaen.md": "171f68ea3f241d00",
   "docs/proge/beartooth.md": "5a8cc345f5f5321b",
@@ -458,7 +460,7 @@
   "docs/proge/townsville.md": "64fcad70c6dd82ba",
   "docs/proge/troisrivieres.md": "4e6c3019fcd6ea00",
   "docs/proge/uncompahgre.md": "17834aed39b874c4",
-  "docs/proge/vrsic.md": "4be7a13fb9b2bc7b",
+  "docs/proge/vrsic.md": "5b4ab7f5701e2e0a",
   "docs/slike/makadam-relief-2412-ouninpohja.webp": "ba4bc0eb13748af8",
   "docs/slike/ouninpohja/hassintie-9500m-po.webp": "74532ef8892ed126",
   "docs/slike/ouninpohja/hassintie-9500m-pred.webp": "cd6797a07026bc48",
@@ -1046,6 +1048,11 @@
    "datum": "2026-12-25",
    "proga": "rio",
    "razlog": "Rio de Janeiro: »Posodobi se vse nove proge ki pridejo na menu« (uporabnik, 24. 12. 2026; docs/odlocitve.md, »Proge v meniju«)"
+  },
+  {
+   "datum": "2026-12-25",
+   "proga": "vrsic",
+   "razlog": "Vršič: »Posodobi se vse nove proge ki pridejo na menu« (uporabnik, 24. 12. 2026; docs/odlocitve.md, »Proge v meniju«)"
   }
  ]
 }
