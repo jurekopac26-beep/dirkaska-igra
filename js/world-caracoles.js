@@ -91,7 +91,7 @@
     const P = API.VR, A = h + P.D.base, m = P.c1(x, z), q = P.c2(x, z), r = P.c3(x, z), f = P.n4(x, z);
     const gr = API.vrLCf(x, z, 1), sh = API.vrLCf(x, z, 2), se = API.vrLCf(x, z, 3);
     let R = 0.575, G = 0.555, B = 0.53;
-    const rust = sstep(0.6, 0.86, m), och = sstep(0.58, 0.84, q) * (1 - 0.6 * rust), dark = sstep(0.6, 0.84, r), ash = sstep(0.6, 0.86, P.c4(x * 1.4, z * 1.4)) * (1 - rust) * (1 - dark);
+    const kb = NAS ? 0.45 : 1, rust = kb * sstep(0.6, 0.86, m), och = kb * sstep(0.58, 0.84, q) * (1 - 0.6 * rust), dark = sstep(0.6, 0.84, r), ash = sstep(0.6, 0.86, P.c4(x * 1.4, z * 1.4)) * (1 - rust) * (1 - dark);
     R = lerp(R, 0.62, rust); G = lerp(G, 0.5, rust); B = lerp(B, 0.43, rust);
     R = lerp(R, 0.68, och); G = lerp(G, 0.6, och); B = lerp(B, 0.48, och);
     R = lerp(R, 0.45, dark * 0.75); G = lerp(G, 0.44, dark * 0.75); B = lerp(B, 0.43, dark * 0.75);
@@ -181,6 +181,28 @@
       txt(n, x0 + 256, y0 + 66, 54, warn ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (caA2Tex = t);
   }
+  // a frost-split block of this track's scree (rock's arguments and the same random draws, so nothing after it moves): a ball cut by eleven
+  // planes, their edges worn a little (the normals of the planes that meet there are mixed), each face its own shade, the foot dusty
+  const BLOK = {};
+  function blokMesh(n) {   // the directions of an octahedron split n times on each edge: { v, f }
+    if (BLOK[n]) return BLOK[n];
+    const v = [], f = [], id = new Map(), at = (x, y, z) => { const l = Math.hypot(x, y, z), k = [x, y, z].map(q => Math.round(q / l * 1e4)).join(); if (!id.has(k)) { id.set(k, v.length); v.push([x / l, y / l, z / l]); } return id.get(k); };
+    for (const sx of [1, -1]) for (const sy of [1, -1]) for (const sz of [1, -1]) { const P = (a, b) => at(sx * a, sy * b, sz * (n - a - b));
+      for (let a = 0; a < n; a++) for (let b = 0; b < n - a; b++) { f.push([P(a, b), P(a + 1, b), P(a, b + 1)]); if (a + b < n - 1) f.push([P(a + 1, b), P(a + 1, b + 1), P(a, b + 1)]); } }
+    return BLOK[n] = { v, f };
+  }
+  function blok(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit) {
+    API.rock(new API.GB(), cx, cy, cz, rx, ry, rz, rot, col, r_, jit);   // (the draws)
+    const R = API.rng(1 + Math.floor(API.rpHash(Math.round(cx * 7) + 3, Math.round(cz * 7) + 11) * 1e6)), M = blokMesh(rx > 2 ? 5 : rx > 0.6 ? 3 : 2), c = Math.cos(rot), s = Math.sin(rot), pl = [];
+    for (let k = 0; k < 11; k++) { const y = k === 0 ? 0.95 : 1 - 2 * (k + 0.5) / 11, a = k * 2.4 + R() * 0.9, h = Math.sqrt(1 - y * y); pl.push([Math.cos(a) * h, y, Math.sin(a) * h, 0.5 + 0.42 * R(), 0.8 + R() * 0.32]); }
+    const vs = M.v.map(d => {
+      let r = 1; const q = pl.map(p => { const e = d[0] * p[0] + d[1] * p[1] + d[2] * p[2], t = e > 0.05 ? p[3] / e : 9; r = Math.min(r, t); return t; });
+      let nx = 0, ny = 0, nz = 0, k = 0, w = 0; q.forEach((t, j) => { const e = Math.exp(-(t - r) / 0.012); nx += pl[j][0] * e; ny += pl[j][1] * e; nz += pl[j][2] * e; k += pl[j][4] * e; w += e; });
+      if (w < 0.05) { nx += d[0]; ny += d[1]; nz += d[2]; k += 1; w += 1; }
+      nx /= rx; ny /= ry; nz /= rz; const l = Math.hypot(nx, ny, nz) || 1, y = d[1] * r, m = (k / w) * (0.94 + 0.12 * R()) * (0.8 + 0.3 * API.sstep(-0.5, 0.35, y));
+      return { y, p: [cx + (d[0] * r * rx) * c - (d[2] * r * rz) * s, cy + y * ry, cz + (d[0] * r * rx) * s + (d[2] * r * rz) * c], n: [(nx * c - nz * s) / l, ny / l, (nx * s + nz * c) / l], c: [col[0] * m, col[1] * m, col[2] * m] }; });
+    for (const [a, b, e] of M.f) { const A = vs[a], B = vs[b], C = vs[e]; if (A.y < -0.45 && B.y < -0.45 && C.y < -0.45) continue; g.triON(A.p, B.p, C.p, A.n, B.n, C.n, [cx, cy, cz], A.c, B.c, C.c); }   // (none of the faces in the ground)
+  }
   function caPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a tuft of bunch grass (coirón), 1 a low Andean shrub, 2 a cushion plant
     // (llareta: a hard green mound on the rocks), 3 a boulder half sunk in the scree, 4 a few stones of the scree
     const g = new GB(), R = rng(740 + kind), rs = API.ROCK_SMOOTH;
@@ -189,11 +211,11 @@
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.6, lean = 0.22 + R() * 0.2, hh = 0.75 + R() * 0.25, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * 0.07, oz = Math.cos(a) * 0.07;
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
     } else if (kind === 1) {   // three soft grey-olive lumps
-      API.ROCK_SMOOTH = true; const col = [0.46, 0.47, 0.32];
+      API.ROCK_SMOOTH = true; const col = NAS ? [0.45, 0.43, 0.33] : [0.46, 0.47, 0.32];
       ico(g, 0, 0.45, 0, 0.42, 0.9, col, R, 0.3); ico(g, 0.3, 0.32, 0.14, 0.3, 0.85, [col[0] * 0.92, col[1] * 0.95, col[2] * 0.9], R, 0.35); ico(g, -0.26, 0.3, -0.16, 0.3, 0.85, [col[0] * 1.08, col[1] * 1.06, col[2]], R, 0.35);
     } else if (kind === 2) {   // a flat, deep olive-green dome, lumpy
       API.ROCK_SMOOTH = true; ico(g, 0, 0.33, 0, 0.5, 0.72, [0.31, 0.37, 0.16], R, 0.2); ico(g, 0.24, 0.27, 0.1, 0.3, 0.7, [0.29, 0.35, 0.15], R, 0.22); ico(g, -0.2, 0.25, -0.16, 0.26, 0.66, [0.35, 0.41, 0.19], R, 0.22);
-    } else if (kind === 3) { API.ROCK_SMOOTH = false; rock(g, 0, 0.3, 0, 0.6, 0.62, 0.5, 0, [0.66, 0.6, 0.53], R, 0.3); }
+    } else if (kind === 3) { API.ROCK_SMOOTH = false; (NAS ? blok : rock)(g, 0, 0.3, 0, 0.6, 0.62, 0.5, 0, [0.66, 0.6, 0.53], R, 0.3); }
     else {   // three stones of the scree, sunk in it (the unit about a metre across; 15 faces each, the foot darker, the top lit): grey, rust, dark
       const C = [[0.64, 0.6, 0.55], [0.63, 0.52, 0.45], [0.5, 0.48, 0.47]];
       for (let k = 0; k < 3; k++) {
@@ -203,6 +225,7 @@
         for (let q = 0; q < 5; q++) { const j = (q + 1) % 5; g.quadO(B[q], B[j], M[j], M[q], col, inn, null, [lo, lo, col, col]); g.triO(M[q], M[j], top, col, inn, col, hi); }
       }
     }
+    if (NAS && kind >= 3) for (let k = 0; k < g.C.length; k += 3) { const l = (g.C[k] + g.C[k + 1] + g.C[k + 2]) / 3; g.C[k] = 0.78 * (0.6 * l + 0.4 * g.C[k]); g.C[k + 1] = 0.775 * (0.6 * l + 0.4 * g.C[k + 1]); g.C[k + 2] = 0.76 * (0.6 * l + 0.4 * g.C[k + 2]); }   // (this track's stones: the scree's own grey, docs/proge/caracoles.md)
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -262,6 +285,7 @@
      at 2400–3200 m: Sarricolea, Herrera-Ossandón and Meseguer-Ruiz 2017 (Climatic regionalisation of continental Chile, Journal of Maps 13(2),
      66–73, doi 10.1080/17445647.2016.1259592) give the high Andes of central Chile the polar climates, ET the predominant, by their elevation;
      the class of the road's own cell is not read off a map (Beck et al.'s and their maps could not be downloaded here). Nothing reads podnebje yet. Only the hue moves (World.rastje.MOC, the brightness kept), on the ground's vertex colours by class; no plant and no draw call more. */
+  let NAS = false;   // true only while this track is built: the calmer scree and stones of docs/proge/caracoles.md (the other worlds that use caCol and caPlantGeo keep theirs, to the number)
   let CAT = null;   // { trava, golo, pozidano }: the measured hue's multipliers (null: the game's own colours, to the number)
   if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.caracoles) {
     World.rastje.MERITVE.caracoles = { podnebje: 'ET', lat: -32.86507, lon: -70.154635, delez: { drevesa: 0, trava: 0.221, pozidano: 0.013, golo: 0.765, grmovje: 0.001 },
@@ -332,8 +356,9 @@
         const m = new THREE.Mesh(caTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 60, specular: 0x2a3a44 });   // (the high sun: a brighter glint than Vršič's)
+      const siltMat = API.waterMat(tex, { plain: true, vc: true, len: 0.6, amp: 0.6, refl: 0.3, land: 0.9, shal: 0, lap: 0.4 });   // (the river and its ponds: turbid, the colour alone)
       for (const L of P.lakes) {   // a 4 m grid near the road, 8 m farther out, only where the corridor is built
-        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.12, 0.26, 0.2], shal = big ? [0.24, 0.58, 0.54] : [0.36, 0.5, 0.36], sky = [0.5, 0.64, 0.76];
+        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.2, 0.25, 0.21], shal = big ? [0.24, 0.58, 0.54] : [0.36, 0.35, 0.29], sky = big ? [0.5, 0.64, 0.76] : [0.3, 0.32, 0.29];   // (the ponds by the river: its silt, no blue picture)
         const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let c = cc.get(key); if (c) return c;
           const e = API.vrWater(x, z).e, ks = 0.4 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(k => lerp(lerp(shal[k], deep[k], sstep(2, big ? 40 : 14, e)), sky[k], ks)); cc.set(key, c); return c; };
@@ -345,13 +370,14 @@
             const A = [xx, L.h, zz], B = [xx + cs, L.h, zz], C = [xx + cs, L.h, zz + cs], D = [xx, L.h, zz + cs];
             g.quadUp(A, B, C, D, [wc(A[0], A[2]), wc(B[0], B[2]), wc(C[0], C[2]), wc(D[0], D[2])], [uv(A), uv(B), uv(C), uv(D)]); }
         }
-        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), big ? wMat : siltMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
       }
       for (const b of P.gul) {   // the Juncalillo in its bed under the bridge: a strip of water along the gully, out to 55 m either side
-        const g = new GB(true), cw = [0.3, 0.46, 0.44], hw = Math.min(2.4, b.bw * 0.4), y = b.y + 0.35;
-        for (let a = -56; a < 56; a += 4) { const P0 = (q, o) => [b.x + b.nx * q + b.tx * o, y, b.z + b.nz * q + b.tz * o];
-          g.quadUp(P0(a, -hw), P0(a, hw), P0(a + 4, hw), P0(a + 4, -hw), [cw, cw, cw, cw], [[a / 14, 0], [a / 14, 0.3], [(a + 4) / 14, 0.3], [(a + 4) / 14, 0]]); }
-        const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); out.dyn.water = tex.water; }
+        const g = new GB(true), cw = [0.36, 0.34, 0.29], hw0 = Math.min(2.4, b.bw * 0.4), yA = (a) => { let m = 1e9; for (const q of [-2, -1, 0, 1, 2]) m = Math.min(m, caGround(b.x + b.nx * a + b.tx * q, b.z + b.nz * a + b.tz * q)); return Math.max(b.y, m) + 0.35; };   // (turbid with the scree's silt; its width uneven, narrowing to nothing at both ends)
+        const hwA = (a, k) => hw0 * (0.5 + 0.5 * rpHash(Math.round(a / 4) + 40, 131 + k)) * sstep(56, 36, Math.abs(a));
+        for (let a = -56; a < 56; a += 4) { const P0 = (q, o) => [b.x + b.nx * q + b.tx * o, yA(q), b.z + b.nz * q + b.tz * o];
+          g.quadUp(P0(a, -hwA(a, 0)), P0(a, hwA(a, 1)), P0(a + 4, hwA(a + 4, 1)), P0(a + 4, -hwA(a + 4, 0)), [cw, cw, cw, cw], [[a / 14, 0], [a / 14, 0.3], [(a + 4) / 14, 0.3], [(a + 4) / 14, 0]]); }
+        const m = new THREE.Mesh(g.geometry(), siltMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); out.dyn.water = tex.water; }
       if (P.lakes.length) out.dyn.water = tex.water;
     }
 
@@ -396,7 +422,7 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (galAt[i]) return k < 2 ? [0.56, 0.55, 0.52] : conc;
-          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 41 + si); return k === 1 ? [0.7 * q, 0.69 * q, 0.65 * q] : [0.52 * q, 0.5 * q, 0.47 * q]; }   // (the retaining wall's coping, its weathered foot)
+          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 41 + si); return k === 1 ? [0.66 * q, 0.64 * q, 0.59 * q] : [0.58 * q, 0.555 * q, 0.505 * q]; }   // (the retaining wall's coping, its weathered foot)
           if (k === 4) return caGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return caCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
@@ -416,7 +442,7 @@
             const sg = (q) => { if (sc) return sc; const k = 0.9 + 0.2 * nz1(q, 5, 81 + side); return [0.8 * k, 0.88 * k, 0.99 * k]; }, s0c = sg(i), s1c = sg(j);   // (grey scree gravel; the gravel texture is warm)
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, oi, -0.02), Pt(j, oj, -0.02), Pt(j, side * w, 0.012), [s0c, s0c, s1c, s1c], [[0, s0], [(qi[0][0] - w) / 4, s0], [(qj[0][0] - w) / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [[i * T.ds / 10, a[1] / 10], [i * T.ds / 10, b[1] / 10], [j * T.ds / 10, c[1] / 10], [j * T.ds / 10, d[1] / 10]], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
@@ -864,7 +890,7 @@
           if (kind === 0) pk[0].add(x, y0 - 0.05, z, r2 * TAU, 0.6 + r3 * 0.6, 0.45 + r4 * 0.45, [0.92 + r2 * 0.16, 0.92 + r3 * 0.12, 0.88 + r4 * 0.16]);
           else if (kind === 1) pk[1].add(x, y0 - 0.1, z, r2 * TAU, 0.6 + r3 * 0.9, 0.5 + r4 * 0.6, [0.9 + r2 * 0.2, 0.92 + r3 * 0.12, 0.9]);
           else if (kind === 2) pk[2].add(x, y0 - 0.08, z, r2 * TAU, 0.5 + r3 * 0.9, 0.35 + r4 * 0.35, [0.9 + r2 * 0.2, 0.95 + r3 * 0.1, 0.9]);
-          else { const k = 0.85 + r3 * 0.3, rc = r2 < 0.3 ? [1.04, 0.92, 0.84] : r2 < 0.55 ? [1.04, 1.0, 0.9] : [0.92, 0.92, 0.94]; pk[3].add(x, y0 - 0.15, z, r4 * TAU, 0.5 + r3 * 1.4, 0.4 + r4 * 1.0, [rc[0] * k, rc[1] * k, rc[2] * k]); }
+          else { const k = 0.85 + r3 * 0.3, rc = r2 < 0.3 ? [1.03, 0.97, 0.92] : r2 < 0.55 ? [1.04, 1.01, 0.95] : [0.92, 0.92, 0.93]; pk[3].add(x, y0 - 0.15, z, r4 * TAU, 0.5 + r3 * 1.4, 0.4 + r4 * 1.0, [rc[0] * k, rc[1] * k, rc[2] * k]); }
           if (++nPlants >= maxT) break grid;
         }
       }
@@ -888,7 +914,7 @@
     /* ---- the verges and the slopes: scree and boulders at the foot of the cuts (grey, rust, ochre), crags where the slope rises steep beside the road,
        a few tufts right behind the barrier ---- */
     {
-      const RV = rng(2971), rockC = [[0.64, 0.6, 0.55], [0.63, 0.53, 0.46], [0.68, 0.62, 0.53], [0.5, 0.48, 0.47], [0.6, 0.58, 0.56]];
+      const RV = rng(2971), rockC = [[0.5, 0.475, 0.435], [0.49, 0.44, 0.39], [0.53, 0.49, 0.43], [0.42, 0.4, 0.38], [0.47, 0.45, 0.425]];   // (the grey-brown of the ground beside the road, Sentinel-2; rust and ochre only a touch)
       const walls = ((window.ZIVICE || {})[def.id] || []).map(r => r[2]);   // (the walls beside the road, js/data/zivice.js: no boulder comes out through one)
       const inWall = (x, z, r) => walls.some(w => { for (let k = 0; k + 3 < w.length; k += 2) { const dx = w[k + 2] - w[k], dz = w[k + 3] - w[k + 1], u = Math.max(0, Math.min(1, ((x - w[k]) * dx + (z - w[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - w[k] - u * dx, z - w[k + 1] - u * dz) < r) return true; } return false; });
       const lowAt = (x, z, r) => { let y = caGround(x, z); for (let k = 0; k < 8; k++) for (const q of [0.55, 1.05]) y = Math.min(y, caGround(x + Math.cos(k * PI / 4) * r * q, z + Math.sin(k * PI / 4) * r * q)); return y; };   // (the lowest ground under a rock of that radius)
@@ -897,7 +923,7 @@
         const o = 1.6 + Math.pow(RV(), 1.5) * 40, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.3; if (API.vrNear(x, z).dd < sz + 0.6 || excluded(x, z, true) || API.vrWater(x, z).e > -3) continue;
         const y = lowAt(x, z, sz), sl = caSlope(x, z); if (sl < 0.3 && API.vrLC(x, z) !== 0) continue;
         const g = scen.get(x, z), col = vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12);
-        rock(inWall(x, z, sz * 1.3 + 0.3) || excluded(x, z) || hillIn(x, z) || hillIn(x - T.nx[i] * side * sz, z - T.nz[i] * side * sz) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32);
+        blok(inWall(x, z, sz * 1.3 + 0.3) || excluded(x, z) || hillIn(x, z) || hillIn(x - T.nx[i] * side * sz, z - T.nz[i] * side * sz) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32);
       }
       for (let s = 16; s < T.len - 16; s += 16) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RV() < 0.4) continue;
@@ -907,7 +933,7 @@
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 3.8, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = caGround(qx, qz); if (API.vrNear(qx, qz).dd < r0 + 1) continue;
           // (its foot on the lowest ground under it: on a steep slope it stood out in the air below; as high as the slope needs, so that it comes out of it; on a cliff none)
           const lo = lowAt(qx, qz, r0), dh = qy - lo, ry = Math.max(r0 * (0.8 + RV() * 0.8), dh + r0 * 0.45), rz = r0 * (0.7 + RV() * 0.4);
-          rock(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
+          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
 
@@ -935,6 +961,6 @@
 
   Object.assign(API, { CAN, CA_SNC, caCar, caCondorGeo, caCondors, caGCol, caGH, caGround, caGroundRail, caH, caNear, caPlantGeo, caProps, caSlope, caTileGeo, caTileOn });   // (what World and the other worlds use of this one)
   World.keep('VR', 'caracoles');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
-  World.ext.caracoles = (scene, tex, opts) => { try { return buildCaracoles(scene, tex, opts); } finally { CAT = null; } };   // (Realizem G: the hue stays
+  World.ext.caracoles = (scene, tex, opts) => { NAS = true; try { return buildCaracoles(scene, tex, opts); } finally { CAT = null; NAS = false; } };   // (Realizem G: the hue stays
   // this track's: the other worlds' caCol, caGCol and caTileGeo calls get the game's own colours)
 })();

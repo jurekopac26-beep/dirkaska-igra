@@ -36,6 +36,8 @@ Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): sta
 
 Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten po kraju (`js/sfx.js`, `caEcho`): iz terena (Copernicus DEM) je izračunano, kako strmo se pobočja dvigajo ob cesti do 600 m daleč. Odmev je najmočnejši pod steno nad reko ob štartu, na lestvici in na prečnicah pod goro, na odprtem Llano La Calavera in pri Portillu skoraj potihne.
 
+**Videz ob cesti (25. 12.)**: skale in kamenje so razklani bloki v sivo rjavih tonih izmerjenega pasu (Sentinel-2: golo `#645e54`) namesto oranžnih mnogokotnikov, oporni zidovi nimajo več navpičnih reber, Juncalillo in ribnika ob njem so kalna voda (ledeniška reka) namesto modre slike vode. Barva vode in oblika blokov sta ocena, ne meritev.
+
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
 ## Realizem G: rastje in teren po meritvah
