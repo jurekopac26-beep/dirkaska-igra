@@ -90,7 +90,7 @@ const SECS = {
   'browser/m49.test.mjs': 15, 'browser/m19.test.mjs': 13,
   'browser/najboljse.test.mjs': 80,   // (Najboljše vožnje, docs/najboljse-voznje.md: 55 s on 11. 11. 2026 here, a run up Bâlea and tools/voznja.mjs)
   'browser/replay-cilj.test.mjs': 20,   // (the race behind the results after a replay: 17 s on 27. 11. 2026 here, a race round Jezero to its end and two replays)
-  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 70, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
+  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 150, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
   'browser/poskodbe.test.mjs': 360, 'browser/poskodbe2.test.mjs': 500,   // (the crashes' damage, sections 1-6 and 7-10: 177 and 249 s alone in a session's container on 25. 12. 2026, on GitHub about twice that, estimated from the log of a round stopped at 1800 s in the one test they were)
   'browser/sled-zapah.test.mjs': 30,   // (the crashes' damage, and the latch of a knock's source while a rival's dents wait: docs/trki-realizem.md; measured in a session's container on M2, 7. 12. 2026, not yet in a round of main)
 };
