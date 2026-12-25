@@ -261,20 +261,63 @@
       const m = addM(gs, rMat); if (m) m.material = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     }
 
+    /* ---- where the houses stand: the drawn road with its barriers, bank and fence is wider than the real lane, so OSM's houses at its edge would
+       stand in the bank: such a house is moved straight away from the road, as it is turned, until its eaves and its veranda are behind the bank and
+       the wire fence (HOUSE_OUT m past the barrier) and it stands on no other house and no side road. The road, the verge, the bank and the fence
+       stay where they are; only what is drawn moves (the houses are no obstacles in Core) ---- */
+    const WALL = [[0.92, 0.88, 0.78], [0.9, 0.76, 0.72], [0.76, 0.84, 0.86], [0.93, 0.86, 0.62], [0.86, 0.88, 0.8]], BRICK = [0.72, 0.4, 0.28], TILE = [0.68, 0.32, 0.2], TIN = [0.68, 0.7, 0.72], PLANK = [0.54, 0.42, 0.32];
+    const HOUSE_OUT = 4.2, HOMES = LD.bld.map((b) => {   // (the looks hashed from OSM's own place, so a moved house stays the same house)
+      const [x, z, len, wid, , h0] = b, hr = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5931), st = hr();
+      const shed = st > 0.84 || len * wid < 16, brick = !shed && st < 0.42, hw = (h0 > 0 ? clamp(h0, 2.4, 6) : 2.6 + hr() * 0.5) + 0.15;
+      const wc = shed ? PLANK : brick ? BRICK : WALL[Math.floor(hr() * WALL.length)], rc = shed || (!brick && hr() < 0.7) ? TIN : TILE;
+      const wv = vary(wc, hr, 0.04), rv = vary(rc, hr, 0.05), sd = hr() < 0.5 ? -1 : 1;
+      return { b, x, z, hr, shed, hw, wc, rc, wv, rv, sd };
+    });
+    {
+      const SR = 1.6 + ds / 2;
+      const rect = (h, x, z) => {   // the footprint with the eaves and the veranda: [x, z, half length, half width, angle]
+        const [, , len, wid, ang] = h.b, vd = !h.shed && len > 7 ? 2.1 : 0, v = h.sd * vd / 2; return [x - v * Math.sin(ang), z + v * Math.cos(ang), len / 2 + 0.25, wid / 2 + 0.35 + vd / 2, ang];
+      };
+      const edge = (r) => { const [, , hu, hv, ang] = r, c = Math.cos(ang), s = Math.sin(ang), p = []; for (const [u0, v0, u1, v1] of [[-hu, -hv, hu, -hv], [hu, -hv, hu, hv], [hu, hv, -hu, hv], [-hu, hv, -hu, -hv]]) { const n = Math.ceil(Math.hypot(u1 - u0, v1 - v0) / 1.2); for (let k = 0; k < n; k++) { const u = u0 + (u1 - u0) * k / n, v = v0 + (v1 - v0) * k / n; p.push([c * u - s * v, s * u + c * v]); } } return p; };
+      const onRoad = (r) => {   // how deep the footprint r reaches into the road's strip (up to HOUSE_OUT past the barrier), and the way out
+        const f = edge(r), R0 = Math.hypot(r[2], r[3]) + 22; let q = 0, qx = 0, qz = 0;
+        for (let i = 0; i < N; i++) {
+          const ax = r[0] - T.px[i], az = r[1] - T.pz[i]; if (ax * ax + az * az > R0 * R0) continue;
+          const side = ax * T.nx[i] + az * T.nz[i] < 0 ? -1 : 1, rc = Math.min(barAt(i, side) + HOUSE_OUT, limAt(i, side));
+          for (const [u, v] of f) { const dx = ax + u, dz = az + v; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > SR) continue; const d = rc - (dx * T.nx[i] + dz * T.nz[i]) * side; if (d > q) { q = d; qx = T.nx[i] * side; qz = T.nz[i] * side; } }
+        }
+        return [q, qx, qz];
+      };
+      const hits = (a, b, m) => {   // two rectangles with m metres between them (separating axes)
+        const dx = b[0] - a[0], dz = b[1] - a[1]; if (dx * dx + dz * dz > (Math.hypot(a[2], a[3]) + Math.hypot(b[2], b[3]) + m) ** 2) return false;
+        for (const t of [a[4], a[4] + Math.PI / 2, b[4], b[4] + Math.PI / 2]) { const c = Math.cos(t), s = Math.sin(t), ex = (q) => q[2] * Math.abs(Math.cos(q[4] - t)) + q[3] * Math.abs(Math.sin(q[4] - t)); if (Math.abs(dx * c + dz * s) > ex(a) + ex(b) + m) return false; }
+        return true;
+      };
+      const ways = []; for (const [, , , fl] of LD.side) for (let k = 0; k + 3 < fl.length; k += 2) { const dx = fl[k + 2] - fl[k], dz = fl[k + 3] - fl[k + 1]; ways.push([(fl[k] + fl[k + 2]) / 2, (fl[k + 1] + fl[k + 3]) / 2, Math.hypot(dx, dz) / 2, 2.2, Math.atan2(dz, dx)]); }
+      const stand = [], free = (r) => !stand.some(o => hits(r, o, 0.6)) && !ways.some(o => hits(r, o, 0.3));
+      const clear = (h, x, z) => { for (let k = 0; k < 16; k++) { const [q, qx, qz] = onRoad(rect(h, x, z)); if (q <= 0) return [x, z]; x += qx * (q + 0.05); z += qz * (q + 0.05); } return null; };
+      for (const h of HOMES) { [h.q, h.qx, h.qz] = onRoad(rect(h, h.x, h.z)); if (h.q <= 0) stand.push(rect(h, h.x, h.z)); }
+      const TRY = []; for (let a = 0; a <= 16; a += 2) for (let t = 0; t <= 12; t += 3) for (const e of t ? [t, -t] : [0]) TRY.push([a, e]); TRY.sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+      let moved = 0, stuck = 0;
+      for (const h of HOMES.filter(o => o.q > 0).sort((a, b) => a.q - b.q)) {
+        let to = null; for (const [a, t] of TRY) { const c = clear(h, h.x + h.qx * a - h.qz * t, h.z + h.qz * a + h.qx * t); if (c && free(rect(h, c[0], c[1]))) { to = c; break; } }
+        if (to) { h.x = to[0]; h.z = to[1]; moved++; } else stuck++;
+        stand.push(rect(h, h.x, h.z));
+      }
+      out.houses = { all: HOMES.length, moved, stuck, at: HOMES.map(h => ({ r: rect(h, h.x, h.z), from: [h.b[0], h.b[1]], d: Math.hypot(h.x - h.b[0], h.z - h.b[1]) })) };   // (read by the checks)
+    }
+
     /* ---- the houses (OSM, within 60 m): low, of the red brick bare or whitewashed in pale colours, a roof of tiles or of tin, the longer ones
        with a veranda on posts along one side; the sheds of planks ---- */
     let nBld = 0;
     {
-      const WALL = [[0.92, 0.88, 0.78], [0.9, 0.76, 0.72], [0.76, 0.84, 0.86], [0.93, 0.86, 0.62], [0.86, 0.88, 0.8]], BRICK = [0.72, 0.4, 0.28], TILE = [0.68, 0.32, 0.2], TIN = [0.68, 0.7, 0.72], PLANK = [0.54, 0.42, 0.32];
-      for (const [x, z, len, wid, ang, h0] of LD.bld) {
-        const hr = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5931), st = hr(), c = Math.cos(ang), s = Math.sin(ang);
+      for (const { b: [, , len, wid, ang], x, z, hr, shed, hw, wv, rc, rv, wc, sd } of HOMES) {
+        const c = Math.cos(ang), s = Math.sin(ang), g = scen.get(x, z);
         let y = Infinity; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + a * len / 2 * c - b * wid / 2 * s, z + a * len / 2 * s + b * wid / 2 * c));
         y -= 0.15;
-        const shed = st > 0.84 || len * wid < 16, brick = !shed && st < 0.42, hw = (h0 > 0 ? clamp(h0, 2.4, 6) : 2.6 + hr() * 0.5) + 0.15;
-        const wc = shed ? PLANK : brick ? BRICK : WALL[Math.floor(hr() * WALL.length)], rc = shed || (!brick && hr() < 0.7) ? TIN : TILE, g = scen.get(x, z);
-        box(g, x, y, z, len, hw, wid, ang, vary(wc, hr, 0.04));
-        gable(g, x, y + hw, z, len + 0.5, wid + 0.7, rc === TILE ? Math.min(2.2, wid * 0.32) : Math.min(1.2, wid * 0.18), ang, vary(rc, hr, 0.05), wc);
-        const P_ = (lx, lz) => [x + lx * c - lz * s, z + lx * s + lz * c], sd = hr() < 0.5 ? -1 : 1;
+        box(g, x, y, z, len, hw, wid, ang, wv);
+        gable(g, x, y + hw, z, len + 0.5, wid + 0.7, rc === TILE ? Math.min(2.2, wid * 0.32) : Math.min(1.2, wid * 0.18), ang, rv, wc);
+        const P_ = (lx, lz) => [x + lx * c - lz * s, z + lx * s + lz * c];
         if (!shed) {   // (a door and two windows on the long side to the yard; a veranda on the longer houses)
           const DOOR = [0.42, 0.3, 0.22], WIN = [0.36, 0.42, 0.46];
           const dp = P_((hr() - 0.5) * len * 0.3, sd * (wid / 2 + 0.03)); box(g, dp[0], y + 0.15, dp[1], 0.95, 2.05, 0.08, ang, DOOR);
@@ -304,7 +347,7 @@
        posts), the water tank up on its tower of steel, a heap of eucalyptus logs ---- */
     {
       let cx = 0, cz = 0; for (const [x, z] of YARD) { cx += x / YARD.length; cz += z / YARD.length; }
-      const free = (x, z, r) => !LD.bld.some(b => Math.hypot(b[0] - x, b[1] - z) < r + Math.hypot(b[2], b[3]) / 2);
+      const free = (x, z, r) => !HOMES.some(h => Math.hypot(h.x - x, h.z - z) < r + Math.hypot(h.b[2], h.b[3]) / 2);
       const spots = []; for (let k = 0; k < 40 && spots.length < 2; k++) { const a = k * 2.4, d = 4 + k * 0.6, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (inYard(x, z) && free(x, z, 6) && spots.every(p => Math.hypot(p[0] - x, p[1] - z) > 13)) spots.push([x, z]); }
       const [sx, sz] = spots[0] || [cx, cz], sy = nrGround(sx, sz) - 0.1, a = Math.atan2(YARD[1][1] - YARD[0][1], YARD[1][0] - YARD[0][0]), g = scen.get(sx, sz), c = Math.cos(a), s = Math.sin(a);
       for (const lx of [-5, -1.7, 1.7, 5]) for (const lz of [-3.3, 3.3]) box(g, sx + lx * c - lz * s, sy, sz + lx * s + lz * c, 0.18, 3.9, 0.18, a, [0.6, 0.52, 0.44]);
