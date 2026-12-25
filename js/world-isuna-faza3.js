@@ -154,7 +154,7 @@
       const S2 = Object.assign({}, S, {
         trees: Object.assign({}, S.trees, { near: NEAR }),
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
-        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; },
+        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, op && op.tier != null ? op.tier : 2); return r; },
       });
       return build.call(this, sc, tx, op, S2);
     };
@@ -179,7 +179,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function' || !World.isunaObcestje || !World.isunaObcestje.kit) return;
   const API = World.api, { clamp, rng } = API;
-  const VI = World.isunaVidez = { ground: true, stats: null };
+  const VI = World.isunaVidez = { ground: true, plants: true, stats: null };
 
   // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
   const S = 512, TILE = 2.6;
@@ -261,7 +261,168 @@
     });
   }
 
-  function extra(ctx) { const st = VI.stats = { ground: 0 }; if (!ctx || !ctx.root) return; if (VI.ground) ground(ctx, st); }
+  // ---- the plants' picture, 4 x 2 cells of 256 texels: two thorny shrubs from the side and from above; a tussock, a row of small tufts, a tussock from above, stone ----
+  const AW = 1024, AH = 512, AC = 256, CUT = 0.42, TAU = Math.PI * 2, K = World.isunaObcestje.kit, { hash, patch, vergeY } = K;
+  const CELL = { s0: [0, 0], s1: [1, 0], t0: [2, 0], t1: [3, 0], g0: [0, 1], g1: [1, 1], gt: [2, 1], st: [3, 1] };
+  let levels = null;
+  function plantLevels() {
+    if (levels) return levels;
+    const R = rng(1225), P = new Float32Array(AW * AH * 4), C2 = AC / 2; let X = 0, Y = 0;
+    const cell = (c) => { X = c[0] * AC; Y = c[1] * AC; };
+    const put = (x, y, c, k) => { x = Math.round(x); y = Math.round(y); if (x < 3 || y < 0 || x > AC - 4 || y > AC - 4) return; const q = ((Y + y) * AW + X + x) * 4; P[q] = c[0] * k; P[q + 1] = c[1] * k; P[q + 2] = c[2] * k; P[q + 3] = 1; };
+    // a stem or a blade from (x, y) along a, turning by `bend` a texel, w0 to w1 wide, k0 to k1 bright; each(x, y, a, t, d): what grows on it
+    const stem = (x, y, a, len, w0, w1, bend, c, k0, k1, each) => { for (let d = 0; d < len; d += 0.8) { a += bend * 0.8; x += Math.cos(a) * 0.8; y += Math.sin(a) * 0.8; const t = d / len, w = (w0 + (w1 - w0) * t) / 2, k = k0 + (k1 - k0) * t, nx = -Math.sin(a), ny = Math.cos(a);
+      for (let u = -w; u <= w; u += 0.7) put(x + nx * u, y + ny * u, c, k * (u > 0 ? 1.06 : 0.92)); if (each) each(x, y, a, t, d); } };
+    const leaf = (x, y, a, len, wid, c, k) => { const ca = Math.cos(a), sa = Math.sin(a); for (let t = 0; t <= len; t += 0.7) { const w = wid * Math.sin(Math.PI * Math.min(1, (t + 0.5) / (len + 0.7)));
+      for (let u = -w; u <= w; u += 0.7) put(x + ca * t - sa * u, y + sa * t + ca * u, c, k * (u > 0 ? 1.1 : 0.88) * (0.84 + 0.24 * t / len)); } };
+    const BARK = [0.42, 0.35, 0.28], LEAF = [[0.38, 0.42, 0.23], [0.45, 0.46, 0.25], [0.32, 0.37, 0.21], [0.53, 0.48, 0.27], [0.52, 0.36, 0.22]];
+    const STRAW = [[0.64, 0.57, 0.41], [0.57, 0.51, 0.35], [0.7, 0.64, 0.48], [0.51, 0.49, 0.32], [0.47, 0.41, 0.29]];
+    const leaves = (x, y, a, n, size, k, dry) => { for (let q = 0; q < n; q++) leaf(x, y, a + (R() - 0.5) * 3.4, size * (0.7 + R() * 0.6), size * 0.3, R() < dry ? LEAF[3 + (R() * 2 | 0)] : LEAF[R() * 3 | 0], k * (0.8 + R() * 0.4)); };
+    const shrub = (stems, tall, gap, size, dry, twigs) => { for (let n = 0; n < stems; n++) {   // the far stems first, and darker
+      const lean = (R() - 0.5) * 2, dim = 0.5 + 0.5 * n / stems; let last = 10 + R() * 14;
+      stem(C2 + lean * 16, 1, Math.PI / 2 - lean * 0.95, tall * (0.6 + R() * 0.42) * (1 - 0.18 * Math.abs(lean)), 4.4, 1.2, -lean * 0.005 + (R() - 0.5) * 0.003, BARK, dim * 0.78, dim * 1.05, (x, y, a, t, d) => {
+        if (d < last) return; last = d + gap * (0.6 + R() * 0.8); const k = dim * (0.56 + 0.54 * Math.min(1, y / 190)); if (t > 0.12) leaves(x, y, a, 4, size, k, dry);
+        if (R() < twigs && t > 0.18 && t < 0.92) { const s = R() < 0.5 ? -1 : 1; let l2 = 5; stem(x, y, a + s * (0.6 + R() * 0.5), 18 + R() * 36, 1.9, 0.8, -s * 0.008, BARK, k, k, (x2, y2, a2, t2, d2) => { if (d2 < l2) return; l2 = d2 + gap * 0.8; leaves(x2, y2, a2, 3, size, k * 1.05, dry); }); } }); } };
+    const above = (n, gap, size, dry) => { const p = R() * TAU; for (let q = 0; q < n; q++) { const a = R() * TAU, lobe = 0.78 + 0.18 * Math.sin(a * 3 + p) + 0.08 * Math.sin(a * 7 + p * 2), r0 = R() * 34, dim = 0.5 + 0.52 * q / n; let last = 2;
+      stem(C2 + Math.cos(a) * r0, C2 + Math.sin(a) * r0, a + (R() - 0.5) * 0.7, (120 * lobe - r0) * (0.6 + R() * 0.4), 2.6, 1, (R() - 0.5) * 0.01, BARK, dim * 0.8, dim, (x, y, a2, t, d) => { if (d < last) return; last = d + gap * (0.6 + R() * 0.8); leaves(x, y, a2, 4, size, dim * (1.08 - 0.4 * Math.hypot(x - C2, y - C2) / 118), dry); }); } };
+    const tuft = (x0, n, tall, foot, spread) => { for (let q = 0; q < n; q++) { const lean = (R() - 0.5) * 2, k = 0.6 + 0.48 * q / n; stem(x0 + lean * foot * (0.4 + R() * 0.6), 0, Math.PI / 2 - lean * spread * (0.5 + R() * 0.6), tall * (0.42 + R() * 0.58), 3.3, 0.9, -lean * 0.0045 + (R() - 0.5) * 0.004, STRAW[R() * 5 | 0], k * 0.58, k * 1.1); } };
+    cell(CELL.s0); shrub(30, 215, 8, 9, 0.16, 0.5);
+    cell(CELL.s1); shrub(22, 235, 12, 8, 0.4, 0.4);
+    cell(CELL.t0); above(120, 9, 10, 0.16);
+    cell(CELL.t1); above(84, 12, 9, 0.4);
+    cell(CELL.g0); tuft(C2, 150, 225, 34, 0.85); for (let q = 0; q < 14; q++) { const l = (R() - 0.5) * 2; stem(C2 + l * 16, 0, Math.PI / 2 - l * 0.3, 190 + R() * 50, 1.6, 1.2, -l * 0.0016, STRAW[2], 0.7, 1, (x, y, a, t) => { if (t > 0.82) leaf(x, y, a + (R() - 0.5) * 0.9, 6, 1.3, STRAW[R() * 3 | 0], 1); }); }
+    cell(CELL.g1); for (let q = 0; q < 9; q++) tuft(20 + q * 27 + (R() - 0.5) * 16, 34, 52 + R() * 44, 13, 0.8);
+    cell(CELL.gt); for (let q = 0; q < 260; q++) { const a = R() * TAU, r0 = R() * 26, k = 0.58 + 0.5 * q / 260; stem(C2 + Math.cos(a) * r0, C2 + Math.sin(a) * r0, a + (R() - 0.5) * 0.6, 40 + R() * 72, 3.2, 0.9, (R() - 0.5) * 0.012, STRAW[R() * 5 | 0], k * 0.62, k * 1.08); }
+    const nz = (x, y, c, q) => { const u = x / c, v = y / c, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a = hash(i + q, j), b = hash(i + q, j + 1); return a + (hash(i + 1 + q, j) - a) * su + (b + (hash(i + 1 + q, j + 1) - b) * su - a - (hash(i + 1 + q, j) - a) * su) * sv; };
+    cell(CELL.st); for (let y = 0; y < AC; y++) for (let x = 0; x < AC; x++) {   // stone: bands, grain, a few pits
+      const a = nz(x, y, 46, 7), b = nz(x, y, 13, 97), c = nz(x, y, 3.4, 197), v = 0.72 + (a - 0.5) * 0.22 + (b - 0.5) * 0.2 + (c - 0.5) * 0.24 + Math.sin(y * 0.22 + a * 9 + x * 0.03) * 0.035 - (c < 0.12 ? 0.14 : 0), q = ((Y + y) * AW + X + x) * 4;
+      P[q] = v; P[q + 1] = v * 0.985; P[q + 2] = v * 0.95; P[q + 3] = 1; }
+    // under the edges each cut-out's own mean colour, not black; and smaller copies which keep the share a cut-out covers (else the far plants thin out to nothing)
+    const cells = Object.values(CELL).filter(c => c !== CELL.st), share = new Map();
+    for (const c of cells) { let r = 0, g = 0, b = 0, n = 0; const all = (fn) => { for (let y = 0; y < AC; y++) for (let x = 0; x < AC; x++) fn(((c[1] * AC + y) * AW + c[0] * AC + x) * 4); };
+      all(q => { if (P[q + 3]) { r += P[q]; g += P[q + 1]; b += P[q + 2]; n++; } }); all(q => { if (!P[q + 3]) { P[q] = r / n * 0.85; P[q + 1] = g / n * 0.85; P[q + 2] = b / n * 0.85; } }); share.set(c, n / AC / AC); }
+    const out = []; let w = AW, h = AH, A = P; const up = new Map(cells.map(c => [c, 1]));
+    for (let L = 0; ; L++) {
+      const cs = AC >> L; if (L && cs >= 4) for (const c of cells) { const V = new Float32Array(cs * cs); for (let y = 0; y < cs; y++) for (let x = 0; x < cs; x++) V[y * cs + x] = A[((c[1] * cs + y) * w + c[0] * cs + x) * 4 + 3];
+        V.sort(); up.set(c, clamp(CUT / Math.max(0.02, V[Math.max(0, Math.floor(cs * cs * (1 - share.get(c))))]), 1, 5)); }
+      const D = new Uint8Array(w * h * 4), S1 = new Float32Array(8).fill(1); for (const c of cells) S1[c[1] * 4 + c[0]] = up.get(c);
+      for (let y = 0, q = 0; y < h; y++) for (let x = 0; x < w; x++, q += 4) { D[q] = clamp(A[q], 0, 1) * 255; D[q + 1] = clamp(A[q + 1], 0, 1) * 255; D[q + 2] = clamp(A[q + 2], 0, 1) * 255; D[q + 3] = Math.min(1, A[q + 3] * S1[(y * 2 / h | 0) * 4 + (x * 4 / w | 0)]) * 255; }
+      out.push({ data: D, width: w, height: h }); if (w === 1 && h === 1) break;
+      const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), B = new Float32Array(W * H * 4);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let r = 0, g = 0, b = 0, s = 0, al = 0; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const q = (Math.min(h - 1, y * 2 + j) * w + Math.min(w - 1, x * 2 + i)) * 4, k = A[q + 3] + 0.02; r += A[q] * k; g += A[q + 1] * k; b += A[q + 2] * k; s += k; al += A[q + 3]; }
+        const q = (y * W + x) * 4; B[q] = r / s; B[q + 1] = g / s; B[q + 2] = b / s; B[q + 3] = al / 4; }
+      A = B; w = W; h = H;
+    }
+    return (levels = out);
+  }
+  function plantMat() {
+    const L = plantLevels(), t = new THREE.DataTexture(L[0].data, AW, AH, THREE.RGBAFormat); t.mipmaps = L; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )'); };   // (a leaf is lit as the ground under it, from whichever side it is seen)
+    m.customProgramCacheKey = () => 'isunaRastje'; return m;
+  }
+
+  // ---- stones: a ball cut by a few planes, so flat faces with worn edges, the lower part in the ground left out ----
+  const BALL = [0, 1].map((n) => { const t = (1 + Math.sqrt(5)) / 2, unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+    const V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(unit);
+    let F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    if (n) { const mid = new Map(), m = (a, b) => { const k = a < b ? a * 100 + b : b * 100 + a; if (!mid.has(k)) { mid.set(k, V.length); V.push(unit([V[a][0] + V[b][0], V[a][1] + V[b][1], V[a][2] + V[b][2]])); } return mid.get(k); }; F = F.flatMap(([a, b, c]) => { const x = m(a, b), y = m(b, c), z = m(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; }); }
+    return { V, F }; });
+  const STONE = [[0.62, 0.59, 0.54], [0.7, 0.67, 0.61], [0.55, 0.54, 0.52], [0.66, 0.6, 0.52]];
+  // (x, y, z) the ground's point, r its half width; h1, h2: two numbers of its own (0 to 1)
+  function stoneAt(B, x, y, z, r, fine, h1, h2) {
+    const M = BALL[fine ? 1 : 0], id = Math.floor(h1 * 1e6), H = (q) => hash(id, q), sy = 0.55 + 0.35 * h2, rot = h2 * TAU, ca = Math.cos(rot), sa = Math.sin(rot), N = [];
+    for (let k = 0; k < 9; k++) { const a = H(k) * TAU, u = H(k + 20) * 1.7 - 0.7, c = Math.sqrt(1 - Math.min(1, u * u)); N.push([Math.cos(a) * c, u, Math.sin(a) * c, 0.58 + 0.34 * H(k + 40)]); }
+    const ex = 0.8 + 0.4 * H(60), V = M.V.map((v) => { let k = 1; for (const n of N) { const d = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; if (d > n[3]) k = Math.min(k, n[3] / d); } const a = v[0] * k * ex, b = v[2] * k / ex; return [(a * ca - b * sa) * r, v[1] * k * sy * r, (a * sa + b * ca) * r]; });
+    const fn = M.F.map(([a, b, c]) => { const p = V[a], q = V[b], s = V[c], ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = s[0] - p[0], vy = s[1] - p[1], vz = s[2] - p[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(n[0], n[1], n[2]) || 1; return [n[0] / l, n[1] / l, n[2] / l]; });
+    const vn = V.map(() => [0, 0, 0]); M.F.forEach((f, i) => { for (const q of f) for (let k = 0; k < 3; k++) vn[q][k] += fn[i][k]; });
+    const col = STONE[id % 4], lift = r * sy * (0.12 + 0.3 * H(61)), soft = fine ? 0.4 : 0.7;
+    M.F.forEach((f, i) => { if ((V[f[0]][1] + V[f[1]][1] + V[f[2]][1]) / 3 < -lift - r * 0.1) return;
+      const n = fn[i], ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]), q0 = B.p.length / 3, g = 0.94 + 0.12 * H(i + 70);
+      for (const q of f) { const v = V[q], w = vn[q], l = Math.hypot(w[0], w[1], w[2]) || 1, k = g * (0.62 + 0.42 * clamp((v[1] + lift) / (r * sy), 0, 1)), nx = n[0] + w[0] / l * soft, ny = n[1] + w[1] / l * soft, nz2 = n[2] + w[2] / l * soft, nl = Math.hypot(nx, ny, nz2) || 1;
+        const s = 0.44 / r, u = ay >= ax && ay >= az ? v[0] : ax >= az ? v[2] : v[0], t = ay >= ax && ay >= az ? v[2] : v[1];
+        B.p.push(x + v[0], y + v[1] + lift, z + v[2]); B.n.push(nx / nl, ny / nl, nz2 / nl); B.c.push(col[0] * k * 1.35, col[1] * k * 1.35, col[2] * k * 1.35); B.u.push((3 + clamp(0.5 + u * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + t * s, 0.02, 0.98)) / 2); }
+      B.i.push(q0, q0 + 1, q0 + 2); });
+  }
+
+  // ---- a cut-out: its foot in the middle at P = { x, y, z, gx, gz } (gx, gz: the ground's fall there), w wide along (ax, az), h high, its top out by (lx, lz); only the lower `part` of the cell ----
+  function card(B, P, ax, az, w, h, lx, lz, cell, flip, part, c, lo) {
+    const q = B.p.length / 3, hx = ax * w / 2, hz = az * w / 2, d = P.gx * hx + P.gz * hz, a = (cell[0] + 0.012) / 4, b = (cell[0] + 0.988) / 4, u0 = flip ? b : a, u1 = flip ? a : b, v0 = (cell[1] + 0.004) / 2, v1 = (cell[1] + 0.984 * part) / 2, n = 1 / Math.hypot(P.gx, 1, P.gz);
+    B.p.push(P.x - hx, P.y - d, P.z - hz, P.x + hx, P.y + d, P.z + hz, P.x + hx + lx, P.y + d + h, P.z + hz + lz, P.x - hx + lx, P.y - d + h, P.z - hz + lz);
+    for (let k = 0; k < 4; k++) { const m = k < 2 ? lo : 1; B.n.push(-P.gx * n, n, -P.gz * n); B.c.push(c[0] * m, c[1] * m, c[2] * m); }
+    B.u.push(u0, v0, u1, v0, u1, v1, u0, v1); B.i.push(q, q + 1, q + 2, q, q + 2, q + 3);
+  }
+  // the same plant from above: a disc of r at height h, its far side (along the road's tx, tz) higher by `tip` so that it faces the camera
+  function disc(B, P, r, h, tx, tz, tip, cell, rot, c) {
+    const q = B.p.length / 3, n = 1 / Math.hypot(P.gx, 1, P.gz), m = [(cell[0] + 0.5) / 4, (cell[1] + 0.5) / 2];
+    for (let k = 0; k < 4; k++) { const a = rot + (k + 0.5) * TAU / 4, dx = Math.cos(a) * r * 1.414, dz = Math.sin(a) * r * 1.414;
+      B.p.push(P.x + dx, P.y + h + P.gx * dx + P.gz * dz + (dx * tx + dz * tz) * tip, P.z + dz); B.n.push(-P.gx * n, n, -P.gz * n); B.c.push(c[0], c[1], c[2]);
+      B.u.push(m[0] + (k === 0 || k === 3 ? 0.485 : -0.485) / 4, m[1] + (k < 2 ? 0.485 : -0.485) / 2); }
+    B.i.push(q, q + 2, q + 1, q, q + 3, q + 2);
+  }
+
+  // ---- where they stand: rows along both sides; beyond the barrier line from a to b m, a place every `step` m, how likely grass and a shrub ----
+  const ROWS = [[0.1, 0.8, 0.45, 0.85, 0], [0.8, 1.9, 0.5, 0.85, 0], [1.9, 3.2, 0.75, 0.75, 0.03], [3.2, 5.2, 1, 0.72, 0.09], [5.2, 8, 1.4, 0.7, 0.15], [8, 12, 2.3, 0.7, 0.2], [12, 18, 3, 0.7, 0.26], [18, 27, 4, 0.65, 0.3], [27, 40, 5.5, 0.6, 0.36]];
+  function plants(ctx, st, tier) {
+    const T = API.T, { vrNear, vrGround, vrWater, vrLC, vrSlope } = API; if (!T || !T.br || !vrNear) return;
+    const dens = tier >= 2 ? 1 : tier === 1 ? 0.75 : 0.5, QL = {}, SIZE = 128, M = new Map();
+    const at = (x, z) => { const k = Math.floor(x / SIZE) * 4096 + Math.floor(z / SIZE); let B = M.get(k); if (!B) M.set(k, B = { p: [], n: [], c: [], u: [], i: [] }); return B; };
+    const surf = (x, z) => {   // the visible surface: the verge's near the road, else the ground
+      const nr = vrNear(x, z), g = vrGround(x, z); if (nr.i < 0) return g;
+      const i = nr.i, side = nr.lat > 0 ? 1 : -1, o = Math.abs(nr.lat); if (o >= (side > 0 ? T.br[i] : T.bl[i]) + 1.9) return g;
+      const G = T.gap && T.gap[side > 0 ? 1 : 0], v = vergeY(T, i, side, o) + nr.hn - T.hy[i];
+      return G && (G[i - 1] || G[i] || G[i + 1]) ? Math.max(g, v, T.yAt(T.queryLook(x, z, i, QL)) - 0.03) : Math.max(g, v);
+    };
+    const onStub = (x, z, m) => {   // on a side road, or m metres beside it
+      for (const S of T.stubs || []) { if (!S.x) continue;
+        for (let j = 0; j + 1 < S.n; j++) { const dx = S.x[j + 1] - S.x[j], dz = S.z[j + 1] - S.z[j], t = clamp(((x - S.x[j]) * dx + (z - S.z[j]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - S.x[j] - dx * t, z - S.z[j] - dz * t) < (S.w || 2.4) + m) return true; } }
+      return false; };
+    const inHouse = (x, z, m) => { for (const b of ctx.blds || []) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx) > 30 || Math.abs(dz) > 30) continue; const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), u = Math.abs(dx * c + dz * s), v = Math.abs(dz * c - dx * s), l = Math.max(b.L, b.W) / 2 + m; if (u < l && v < l) return true; } return false; };
+    const shut = (x, z, r) => ctx.excluded(x, z) || vrLC(x, z) >= 5 || vrWater(x, z).e > -0.6 - r || onStub(x, z, r + 0.5) || inHouse(x, z, r + 0.6);
+    const spot = (i, side, o, along) => { const off = side * o, x = T.px[i] + T.nx[i] * off + T.tx[i] * along, z = T.pz[i] + T.nz[i] * off + T.tz[i] * along; return [x, z]; };
+    const place = (x, z, sink) => { const y = surf(x, z), gx = clamp((surf(x + 0.35, z) - y) / 0.35, -1.2, 1.2), gz = clamp((surf(x, z + 0.35) - y) / 0.35, -1.2, 1.2); return { x, y: y - sink, z, gx, gz }; };
+    const tone = (x, z) => { const c = ctx.gColAt ? ctx.gColAt(x, z) : null; if (!c) return [1, 1, 1]; const l = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) || 1; return [0.7 + 0.3 * c[0] / l, 0.7 + 0.3 * c[1] / l, 0.7 + 0.3 * c[2] / l]; };
+    const s0 = Math.max(4, T.startS - 90), s1 = Math.min(T.len - 4, T.finishS + 260), wave = (x, z) => patch(x * 0.55 + 300, z * 0.55 - 120);
+    ROWS.forEach(([a, b, step, pg, ps], row) => { for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
+      const key = n * 2 + (side > 0 ? 1 : 0), q = row * 16 + 3000, h1 = hash(key, q); if (h1 > Math.max(pg, ps) * dens + ps * dens) continue;
+      const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = hash(key, q + 1), h3 = hash(key, q + 2), h4 = hash(key, q + 3), h5 = hash(key, q + 4), o = bar + a + (b - a) * h2, [x, z] = spot(i, side, o, (h3 - 0.5) * step);
+      const near = vrNear(x, z); if (near.i < 0 ? false : near.dd < 0.05) continue;
+      const lc = vrLC(x, z), wood = lc === 1, w = wave(x, z), shrub = h1 < ps * dens * (w > 0.5 ? 1.5 : 0.35) * (lc === 2 ? 1.5 : wood ? 0.8 : 1);
+      if (!shrub && h4 > (0.3 + 1.25 * patch(x, z)) * (wood ? 0.6 : 1) && row > 1) continue;
+      if (shut(x, z, shrub ? 1 : 0.2)) continue;
+      const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * hash(key, q + 5);
+      if (shrub) {
+        const far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
+        const thin = hash(key, q + 6) < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 1.02, c0[1] * v, c0[2] * v * 0.98];
+        for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 6, ax = Math.cos(t), az = Math.sin(t), l = (hash(key, q + 7 + k) - 0.5) * 0.5 * H; card(B, P, ax, az, W, H, -az * l, ax * l, sc, k & 1, 1, c, 0.55); }
+        disc(B, P, W * 0.5, H * 0.62, T.tx[i], T.tz[i], 0.35, tc, rot, [c[0] * 1.06, c[1] * 1.06, c[2] * 1.06]); disc(B, P, W * 0.42, 0.09, T.tx[i], T.tz[i], 0, tc, rot + 1, [0.3, 0.3, 0.28]); st.shrubs++;
+      } else if (row < 6 || h5 < 0.5) {   // a tussock: three leaning cut-outs, open to the top
+        const H = (row < 2 ? 0.26 : 0.3) + 0.34 * h4 * h4 + 0.14 * h5, W = H * (1.25 + 0.5 * h2), P = place(x, z, 0.03), c = [c0[0] * v, c0[1] * v, c0[2] * v];
+        for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 3, ax = Math.cos(t), az = Math.sin(t); card(B, { x: P.x - az * W * 0.05, y: P.y, z: P.z + ax * W * 0.05, gx: P.gx, gz: P.gz }, ax, az, W, H, -az * W * 0.34, ax * W * 0.34, CELL.g0, k & 1, 1, c, 0.62); }
+        st.tufts++;
+      } else { const W = 1.1 + 0.8 * h4, H = 0.3 + 0.14 * h2, P = place(x, z, 0.03), c = [c0[0] * v, c0[1] * v, c0[2] * v];   // farther off: two rows of small tufts, crossed
+        for (let k = 0; k < 2; k++) { const t = rot + k * 1.35, ax = Math.cos(t), az = Math.sin(t); card(B, P, ax, az, W, H, -az * 0.08, ax * 0.08, CELL.g1, k, 0.4, c, 0.7); } st.tufts++; }
+    } });
+    // loose stones: small ones at the verge, larger ones farther off, boulders only where the slope is steep or the land is rock
+    for (const [a, b, step, p, r0, r1, row] of [[0.2, 2.3, 1.7, 0.5, 0.05, 0.12, 0], [2.3, 9, 3.2, 0.42, 0.08, 0.26, 1], [9, 26, 6.5, 0.4, 0.14, 0.42, 2], [1.8, 30, 8, 0.36, 0.4, 0.6, 3]])
+      for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
+        const key = n * 2 + (side > 0 ? 1 : 0), q = row * 16 + 5000, h1 = hash(key, q); if (h1 > p * (row === 3 ? 1 : dens)) continue;
+        const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = hash(key, q + 1), h3 = hash(key, q + 2), h4 = hash(key, q + 3), r = r0 + (r1) * h3 * h3, o = bar + a + r + (b - a) * h2, [x, z] = spot(i, side, o, (h4 - 0.5) * step), near = vrNear(x, z);
+        if (near.i >= 0 && near.dd < r + 0.1) continue; if (row === 3 && vrLC(x, z) !== 4 && vrSlope(x, z) < 0.35) continue; if (shut(x, z, r)) continue;
+        let y = surf(x, z); if (r > 0.25) for (let k = 0; k < 4; k++) y = Math.min(y, surf(x + Math.cos(k * TAU / 4) * r * 0.8, z + Math.sin(k * TAU / 4) * r * 0.8) + r * 0.1);
+        stoneAt(at(x, z), x, y, z, r, r > 0.3, h4, hash(key, q + 4)); st.stones++; }
+    const mat = plantMat(), grp = new THREE.Group();
+    for (const B of M.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
+      g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); st.quads += B.i.length; }
+    ctx.root.add(grp);
+  }
+
+  // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
+  const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
+  function extra(ctx, tier) {
+    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
+    own(() => { if (VI.ground) ground(ctx, st); if (VI.plants) plants(ctx, st, tier); }); st.ms = Date.now() - t0;
+  }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
   const ext = World.ext, baseExt = ext.isuna;

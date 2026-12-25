@@ -51,13 +51,13 @@
   World.ext.isuna = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     road: { line: 'white' },
-    trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.04, young: 0.07, h: [8, 16] },   // (young: low shrubs within 50 m of the road, on the open grass and at the woods' edges: approximate, by the land cover)
+    trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.04, young: 0, h: [8, 16] },   // (young: none: the shrubs beside the road stand in js/world-isuna-faza3.js, plants)
     skiers: 0, nets: false, snowbanks: false,
     poles: null,   // (25. 12. 2026: no snow poles, the shared default: no source has them on the floor of this dry valley at 2150 m)
     // the ground of a dry valley (25. 12. 2026): sparse, dried-up grass over bare soil, blue pine litter under the woods (Würmli 1977, Erdkunde 31(1), 69-71:
     // Thimphu and Paro are dry valleys); the rock is the Paro Formation's: quartzite, schist, marble, gneiss (USGS OFR 2010-1099)
     ground: { grass: [0.45, 0.46, 0.27], dry: [0.6, 0.53, 0.37], forest: [0.38, 0.31, 0.2], shrub: [0.42, 0.42, 0.25], built: [0.5, 0.47, 0.4], rock: [0.53, 0.48, 0.41] },
-    rocks: { cols: [[0.5, 0.48, 0.45], [0.58, 0.55, 0.5], [0.43, 0.42, 0.41], [0.63, 0.6, 0.55]], moss: 0 },
+    rocks: false,
     animals: [{ kind: 'cow', n: 12 }],
     excl: [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]],
     extra(ctx) {
