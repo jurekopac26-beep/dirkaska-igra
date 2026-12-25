@@ -322,6 +322,18 @@
         const A = P.map(p => at(p, 0.62)), B = P.map(p => at(p, 1.3)); this.n++;
         for (let q = 0; q < n; q++) { const r = (q + 1) % n; g.triUp(ctr, A[q], A[r], [C, M, M], [uv(ctr), uv(A[q]), uv(A[r])]); g.quadUp(A[q], B[q], B[r], A[r], [M, E, E, M], [uv(A[q]), uv(B[q]), uv(B[r]), uv(A[r])]); }
       },
+      obris(P) {   // at the foot of a building's walls (P: its outline [[x, z], ...]): bare soil thinning out into the grass, none on the asphalt
+        const n = P.length, g = get(P[0][0], P[0][1], 'r'); let ar = 0, pr = -1, first = -1; for (let k = 0; k < n; k++) { const q = P[(k + 1) % n]; ar += P[k][0] * q[1] - q[0] * P[k][1]; }
+        const out = ar > 0 ? -1 : 1;   // (which side of the way round lies outside: 1 its right)
+        const row = (x, z, nx, nz) => { const f = API.NR.n3(x * 0.8 + 11, z * 0.8 - 7), w = 0.6 + f * 0.8, pts = [0, w * 0.45, w].map(o => { const X = x + nx * o, Z = z + nz * o; return [X, nrGround(X, Z) + 0.045, Z]; });
+          const v = 0.78 + f * 0.2, bare = API.soAsfalt && API.soAsfalt(x + nx * 0.5, z + nz * 0.5, 0.2) ? 0 : 1, col = [0.95, 0.7, 0].map(a => [SO_SOIL[0] * v, SO_SOIL[1] * v, SO_SOIL[2] * v, a * bare]), U = pts.map(uv);
+          return out > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
+        for (let k = 0; k < n; k++) {
+          const a = P[k], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, m = Math.max(1, Math.round(l / 1.6));
+          for (let j = 0; j <= m; j++) { const r = row(a[0] + ux * l * j / m, a[1] + uz * l * j / m, -uz * out, ux * out); if (pr >= 0) g.link(pr, r, 0, 2); else first = r; pr = r; }
+        }
+        g.link(pr, first, 0, 2);
+      },
       done(root, tex) {
         const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
         mat.onBeforeCompile = (sh) => soWorld(sh, `{
@@ -389,9 +401,9 @@
     const ch = new Map();
     return {
       n: 0,
-      add(x, z, a, w, h, cell, col) {
+      add(x, z, a, w, h, cell, col, y0) {
         const key = Math.floor(x / 128) + ',' + Math.floor(z / 128); let B = ch.get(key); if (!B) ch.set(key, B = { p: [], c: [], u: [], i: [] });
-        const y = nrGround(x, z) - 0.05, u0 = (cell % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cell < 4 ? 0.5 : 0) + 0.004, v1 = v0 + 0.492;   // (the canvas's upper row is v 0.5–1)
+        const y = (y0 === undefined ? nrGround(x, z) : y0) - 0.05, u0 = (cell % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cell < 4 ? 0.5 : 0) + 0.004, v1 = v0 + 0.492;   // (the canvas's upper row is v 0.5–1)
         for (const b of [a, a + 1.75]) {
           const c = Math.cos(b) * w / 2, s = Math.sin(b) * w / 2, ox = -Math.sin(b) * h * 0.24, oz = Math.cos(b) * h * 0.24, n0 = B.p.length / 3;
           B.p.push(x - c, y, z - s, x + c, y, z + s, x + c + ox, y + h, z + s + oz, x - c + ox, y + h, z - s + oz); B.u.push(u0, v0, u1, v0, u1, v1, u0, v1);
@@ -436,10 +448,10 @@
   }
   function soRob(tr, o) {   // this world's own growth: at the foot of the barriers, thinning out into the meadow; on the stream's banks
     const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.7, 0.63, 0.38], free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
-    const sop = (x, z, big) => {
+    const sop = (x, z, big, y) => {
       const a = H(x, z, 21), c = H(x, z, 22), d = H(x, z, 23), dry = sstep(0.42, 0.74, P.n3(x * 0.7 - 60, z * 0.7 + 210)), t = clamp(dry * 0.75 + (d - 0.35) * 0.6, 0, 1), q = 0.82 + 0.18 * a, n = 0.78 + 0.16 * a;
       const cell = c < 0.06 ? 3 : c < 0.1 ? 7 : c < (dry > 0.5 ? 0.14 : 0.22) ? 6 : t > 0.5 ? (c < 0.68 ? 0 : 2) : c < 0.76 ? 1 : 2, real = cell === 3 || cell === 7 || cell === 6;
-      tr.add(x, z, a * 19, (0.6 + d * 0.55) * big, (cell === 6 ? 0.55 + d * 0.3 : 0.3 + d * 0.34) * big, cell, real ? [n, n, n] : [0, 1, 2].map(k => lerp(grn[k], str[k], t) * q));
+      tr.add(x, z, a * 19, (0.6 + d * 0.55) * big, (cell === 6 ? 0.55 + d * 0.3 : 0.3 + d * 0.34) * big, cell, real ? [n, n, n] : [0, 1, 2].map(k => lerp(grn[k], str[k], t) * q), y);
     };
     for (let s = 0; s < T.len; s += 0.6) for (const side of [-1, 1]) {
       const i = T.idx(s), h1 = H(s, side, 31), h2 = H(s, side, 32), h3 = H(s, side, 33); if (soPaved(i, side)) continue;
@@ -449,14 +461,21 @@
       };
       at(0.25 + h1 * 0.95, 1.05, 0.68); at(1.1 + h1 * h1 * 11, 0.92, 0.3);
     }
+    for (const side of [-1, 1]) {   // low tufts over the sand's outer edge
+      const E = soPesekRob(T, side), bar = side > 0 ? T.br : T.bl;
+      for (let s = 0; s < T.len; s += 0.4) {
+        const i = T.idx(s), e = E[i]; if (!e) continue; const h1 = H(s, side, 71), h2 = H(s, side, 72), x0 = T.px[i], z0 = T.pz[i], g = soGruce(x0, z0, 3, 73); if (h2 > 0.16 + g * 0.8) continue;
+        const d = Math.min(bar[i] - 0.2, e - 0.25 + h1 * h1 * 1.6), al = (h2 - 0.4) * 0.8, x = x0 + T.nx[i] * side * d + T.tx[i] * al, z = z0 + T.nz[i] * side * d + T.tz[i] * al; sop(x, z, 0.5 + 0.34 * g, T.hy[i] + o.vergeAt(i, side, d));
+      }
+    }
     for (const [piped, rv] of (T.def.sk || {}).brooks || []) {
       if (piped) continue;
       for (let k = 0; k + 3 < rv.length; k += 2) {
         const ax = rv[k], az = rv[k + 1], dx = rv[k + 2] - ax, dz = rv[k + 3] - az, l = Math.hypot(dx, dz); if (l < 0.3) continue; const ux = dx / l, uz = dz / l;
         for (let t = 0.2; t < l; t += 0.4) for (const sd of [-1, 1]) {
-          const mx = ax + ux * t, mz = az + uz * t, h1 = H(mx, mz, 40 + sd), h2 = H(mx, mz, 43 + sd), h3 = H(mx, mz, 46 + sd), of = sd * (0.82 + h1 * h1 * 2.3), x = mx + ux * (h2 - 0.5) * 0.7 - uz * of, z = mz + uz * (h2 - 0.5) * 0.7 + ux * of, nn = nrNear(x, z);
-          if (nrDist(x, z) > 80 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue; const c = soGruce(x, z, 5, 51), n = 0.9 + 0.2 * h3, a = h3 * 19, gc = [0.4 * n, 0.54 * n, 0.24 * n];   // (not `excluded` here: the stream excludes itself)
-          if (c > 0.5 && h1 < 0.75) tr.add(x, z, a, 0.8 + h2 * 0.5, 1.1 + h3 * 0.75, 4, [0.76 * n, 0.8 * n, 0.72 * n]);
+          const mx = ax + ux * t, mz = az + uz * t, h1 = H(mx, mz, 40 + sd), h2 = H(mx, mz, 43 + sd), h3 = H(mx, mz, 46 + sd), of = sd * (0.7 + h1 * h1 * 2.3), x = mx + ux * (h2 - 0.5) * 0.7 - uz * of, z = mz + uz * (h2 - 0.5) * 0.7 + ux * of, nn = nrNear(x, z);
+          if (nrDist(x, z) > 80 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue; const c = soGruce(x, z, 5, 51), n = 0.9 + 0.2 * h3, a = h3 * 19, gc = [0.52 * n, 0.66 * n, 0.3 * n];   // (not `excluded` here: the stream excludes itself)
+          if (c > 0.44 && h1 < 0.75) tr.add(x, z, a, 0.8 + h2 * 0.5, 1.1 + h3 * 0.75, 4, [0.76 * n, 0.8 * n, 0.72 * n]);
           else if (h1 < 0.6) tr.add(x, z, a, 1 + h2 * 0.6, 0.55 + h3 * 0.45, 5, gc);
           else if (h3 < 0.62) { const w = h2 < 0.16; tr.add(x, z, a, 0.8 + h2 * 0.5, 0.42 + h3 * 0.5, w ? 6 : h2 < 0.6 ? 1 : 2, w ? [n * 0.85, n * 0.85, n * 0.85] : [gc[0] * 1.1, gc[1], gc[2]]); }
         }
@@ -487,11 +506,32 @@
         const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 3); pr = q; pg = g; }
     }
   }
+  // the outer edge of the sand (m from the road's middle, 0 where there is none), as the builder draws it (js/world-rbring.js: `o1`)
+  function soPesekRob(T, side) {   // (its ends rounded off over 30 m, none past the barrier)
+    const out = new Float32Array(T.N), o0 = T.w + T.curbW, bar = side > 0 ? T.br : T.bl;
+    for (const [a, b, sd, wd] of T.def.gravelStrips || []) if (sd === side) for (let d = a; d < b; d += T.ds) {
+      const f = clamp(Math.min((d - a) / 30, (b - d) / 30), 0, 1), i = T.idx((((T.startS + d) % T.L) + T.L) % T.L);
+      out[i] = Math.max(o0 + 0.04, Math.min(o0 + wd * Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))), bar[i] - 0.3)); }
+    return out;
+  }
+  function soPesek(soft, vergeAt) {   // the sand lies there after the orthophoto; how it ends: washed and thrown out into the grass (assumed), not a line
+    const T = API.T, N = T.N, P = API.NR;
+    for (const side of [-1, 1]) {
+      const E = soPesekRob(T, side); let pr = -1, pg = null;
+      const row = (g, i) => { const e = E[i], x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.7 + 90, z0 * 0.7 + side * 20), f = P.n3(x0 * 0.23 + 40, z0 * 0.23), a = clamp(0.72 + (n - 0.5) * 0.7, 0.35, 1), k = Math.min(1, (e - T.w - T.curbW) / 2.5);
+        const O = [e - (0.9 + f) * k, e - 0.3 * k, e + 0.15 + n * 0.5, e + 0.7 + f * 1.5], v = 0.86 + n * 0.2, col = [0, a, a * 0.85, 0].map(q => [SO_SOIL[0] * 1.12 * v, SO_SOIL[1] * 1.08 * v, SO_SOIL[2] * v, q]);
+        const pts = O.map(o => [x0 + T.nx[i] * side * o, T.hy[i] + vergeAt(i, side, o) + 0.065, z0 + T.nz[i] * side * o]), U = pts.map(soft.uv);
+        return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
+      for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (!E[a] || !E[b]) { pr = -1; continue; }
+        const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 3); pr = q; pg = g; }
+    }
+  }
   // no strip where the asphalt goes on past the road's edge: the wide asphalt right of the finish straight, the links joining it (js/world-sosnova-obcestje.js)
   function soPaved(i, side) {
     const T = API.T, s = i * T.ds; for (const v of T.def.verge || []) if (v[side > 0 ? 3 : 2] === 'asphalt' && s >= v[0] - 2 && s <= v[1] + 2) return true;
     if (!API.soAsfalt) return false; const o = T.w + (soKerb(T)[side > 0 ? 1 : 0][i] ? T.curbW : 0) + 0.7; return API.soAsfalt(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, 0.6);
   }
+  API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root }) {   // (after the terrain, the verges and every roadside layer)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil; soSoil = null; if (!S) return;
     ownRnd(() => { const t = soGritTex(); S.out.ownTex.push(t); S.soft.done(root, t); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); });
@@ -502,7 +542,7 @@
   // office and its hall); before the crowds and the trees, which keep clear of them
   function soExtra(o) {
     const { scen, exclPush, CR } = o, T = API.T, sk = T.def.sk || {}, R = rng(5723), st = { brook: 0, culverts: 0, pipes: 0, pylons: 0, spans: 0, buildings: 0 };
-    if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); API.chaseBt.mehka = h; soSoil = { soft, out: o.out, tr: soHooks(o, T), o }; }   // (the soft soil: the layers after this one lay their patches into it)
+    if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); soPesek(soft, o.vergeAt); API.chaseBt.mehka = h; soSoil = { T, soft, out: o.out, tr: soHooks(o, T), o }; }   // (the soft soil: the layers after this one lay their patches into it)
     soBrooks(o, st); soPower(o, st);
     const b7 = sk.bld || [], WALL = [[0.9, 0.86, 0.76], [0.85, 0.74, 0.5], [0.8, 0.8, 0.78], [0.92, 0.91, 0.88]], ROOF = [[0.56, 0.25, 0.17], [0.3, 0.3, 0.32], [0.62, 0.32, 0.2]];
     for (let k = 0; k < b7.length; k += 7) {

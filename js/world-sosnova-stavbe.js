@@ -11,7 +11,8 @@
      double-span halls and the low aisle of the hall by the last bends are the measured ones; the rest were level: flat roofs (as OSM has them).
    Colours: the white roofs of the three long halls by the finish straight, the tyre walls' and the coloured fences' places and colours as on the
      state orthophoto (ČÚZK, CC BY 4.0; seen 2026-12-23).
-   Assumed (no open source): the other colours, the fences' heights, the windows (a row a storey, ~3.6 m each), the garages' doors, the halls' gates.
+   Assumed (no open source): the other colours, the fences' heights, the windows (a row a storey, ~3.6 m each), the garages' doors, the halls' gates,
+     the parapets of the flat roofs (30 cm high, 25 cm wide), the wear and dirt on the roofs, the darker plaster and the bare soil at the walls' foot.
    Only what is seen: nothing here collides, all in the builder's chunks (no new material, no new draw call). No lettering, no names.
    ===================================================================================================================================== */
 (function () {
@@ -45,9 +46,9 @@
   ];
 
   // a wall from a to b, n its outward normal; windows (a row a storey) or the garages' doors on it, 6 cm before it
-  function wall(g, a, b, n, y0, ya, yb, col) {
+  function wall(g, a, b, n, y0, ya, yb, col, foot) {   // (foot: how much darker the plaster is down there)
     const m = [(a[0] + b[0]) / 2 - n[0], (y0 + ya) / 2, (a[1] + b[1]) / 2 - n[1]];
-    g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], yb, b[1]], [a[0], ya, a[1]], col, m);
+    g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], yb, b[1]], [a[0], ya, a[1]], col, m, undefined, foot && [0, 0, 1, 1].map(k => (k ? col : col.map(v => v * foot))));
   }
   function panel(g, a, b, n, u0, u1, y0, y1, col) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, P = (u) => [a[0] + ux * u + n[0] * 0.06, a[1] + uz * u + n[1] * 0.06];
@@ -55,15 +56,21 @@
   }
   const lenOf = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
+  // a roof's worn surface: lighter and darker by patches, dirt by its edge `e` m away (assumed; its colour itself as in the list above)
+  const FOOT = 0.8, worn = (c, x, z, e) => { const n = A.NR.n3, f = (0.88 + 0.2 * n(x * 0.28 + 15, z * 0.28) + 0.1 * n(x * 1.2, z * 1.2 + 90)) * (0.84 + 0.16 * Math.min(1, e / 1.3)); return [c[0] * f, c[1] * f, c[2] * f * 0.985]; };
   function flat(g, b, dx, dz, gy) {
     const n = b.p.length / 2, P = Array.from({ length: n }, (_, k) => [b.p[2 * k] + dx, b.p[2 * k + 1] + dz]), y = gy(P), y1 = y.m + b.f, lip = [0.6, 0.6, 0.6];
     let ar = 0, cx = 0, cz = 0; for (let k = 0; k < n; k++) { const q = P[(k + 1) % n]; ar += P[k][0] * q[1] - q[0] * P[k][1]; cx += P[k][0] / n; cz += P[k][1] / n; }
-    const sg = ar > 0 ? 1 : -1; let door = -1;
+    const sg = ar > 0 ? 1 : -1, yt = y1 + 0.3; let door = -1;
+    // the parapet (assumed: 30 cm high, 25 cm wide): Q its inner line
+    const nor = (k) => { const a = P[(k + n) % n], c = P[(k + 1) % n], L = lenOf(a, c); return [(c[1] - a[1]) / L * sg, -(c[0] - a[0]) / L * sg]; };
+    const Q = P.map((p, k) => { const u = nor(k - 1), v = nor(k), f = 0.25 / Math.max(0.3, 1 + u[0] * v[0] + u[1] * v[1]); return [p[0] - (u[0] + v[0]) * f, p[1] - (u[1] + v[1]) * f]; }), PL = P.flat();
     if (b.d) { const q = nrNear(cx, cz); let best = 1e9;   // (the doors: on the long wall nearest to the road)
       if (q.i >= 0) for (let k = 0; k < n; k++) { const c = P[(k + 1) % n], e = Math.hypot((P[k][0] + c[0]) / 2 - A.T.px[q.i], (P[k][1] + c[1]) / 2 - A.T.pz[q.i]); if (lenOf(P[k], c) > 15 && e < best) { best = e; door = k; } } }
     for (let k = 0; k < n; k++) {
       const a = P[k], c = P[(k + 1) % n], L = lenOf(a, c), nn = [(c[1] - a[1]) / L * sg, -(c[0] - a[0]) / L * sg], H = b.f / b.st;
-      wall(g, a, c, nn, y.lo, y1, y1, b.w); panel(g, a, c, nn, 0, L, y1 - 0.28, y1 + 0.02, lip);
+      wall(g, a, c, nn, y.lo, y1, y1, b.w, FOOT); panel(g, a, c, nn, 0, L, y1 - 0.12, yt, lip);
+      { const q = Q[k], r = Q[(k + 1) % n]; g.quadO([a[0], yt, a[1]], [c[0], yt, c[1]], [r[0], yt, r[1]], [q[0], yt, q[1]], lip, [(a[0] + r[0]) / 2, yt - 5, (a[1] + r[1]) / 2]); wall(g, q, r, [-nn[0], -nn[1]], y1, yt, yt, [0.5, 0.5, 0.5]); }
       const m = Math.max(1, Math.round(L / 3.6)), w = L / m;
       for (let s = 0; s < b.st; s++) for (let j = 0; j < m; j++) {
         if (k === door && s === 0) panel(g, a, c, nn, j * w + 0.4, (j + 1) * w - 0.4, y.m, y.m + 2.7, j % 4 === 1 ? BLUE : DOOR);
@@ -71,22 +78,32 @@
       }
     }
     for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(P.map(q => new THREE.Vector2(q[0], q[1])), []))
-      g.triO([P[i][0], y1, P[i][1]], [P[j][0], y1, P[j][1]], [P[k][0], y1, P[k][1]], b.r, [P[i][0], y1 - 5, P[i][1]], b.r, b.r);
+      split(P[i], P[j], P[k]);
+    function split(a, c, e) {   // (into pieces up to 2.4 m, for the patches)
+      const l = [lenOf(a, c), lenOf(c, e), lenOf(e, a)], m = Math.max(...l), h = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      if (m > 2.4) { const [p, q, r] = m === l[0] ? [a, c, e] : m === l[1] ? [c, e, a] : [e, a, c], s = h(p, q); split(p, s, r); split(s, q, r); return; }
+      const [ca, cc, ce] = [a, c, e].map(p => worn(b.r, p[0], p[1], toEdge(PL, p[0], p[1]))); g.triO([a[0], y1, a[1]], [c[0], y1, c[1]], [e[0], y1, e[1]], ca, [a[0], y1 - 5, a[1]], cc, ce);
+    }
+    if (A.soObris) A.soObris(P);
   }
 
   function hall(g, b, S, dx, dz, gy) {
     const [ax, az, bx, bz, W, side, R, gate] = S, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, vx = -uz * side, vz = ux * side;
     const at = (u, v) => [ax + dx + ux * u + vx * v, az + dz + uz * u + vz * v], y = gy([at(0, 0), at(L, 0), at(L, W), at(0, W)]), n = R.length / 2;
-    const eave = (v, h, out) => { const a = at(0, v), c = at(L, v), m = Math.max(1, Math.round(L / 6)), w = L / m; wall(g, a, c, out, y.lo, y.m + h, y.m + h, b.w);
+    const eave = (v, h, out) => { const a = at(0, v), c = at(L, v), m = Math.max(1, Math.round(L / 6)), w = L / m; wall(g, a, c, out, y.lo, y.m + h, y.m + h, b.w, FOOT);
       if (h > 4) for (let j = 0; j < m; j++) panel(g, a, c, out, j * w + 0.8, (j + 1) * w - 0.8, y.m + h - 1.7, y.m + h - 0.8, GLASS); };   // (a strip of windows under the eaves)
     eave(0, R[1], [-vx, -vz]); eave(W, R[2 * n - 1], [vx, vz]);
     for (let k = 0; k + 1 < n; k++) {
       const v0 = R[2 * k], h0 = y.m + R[2 * k + 1], v1 = R[2 * k + 2], h1 = y.m + R[2 * k + 3], o = 0.3;
       const p = at(-o, k ? v0 : -o), q = at(L + o, k ? v0 : -o), r = at(L + o, k + 2 < n ? v1 : W + o), t = at(-o, k + 2 < n ? v1 : W + o);
-      g.quadO([p[0], h0 + 0.05, p[1]], [q[0], h0 + 0.05, q[1]], [r[0], h1 + 0.05, r[1]], [t[0], h1 + 0.05, t[1]], b.r, [(p[0] + r[0]) / 2, (h0 + h1) / 2 - 5, (p[1] + r[1]) / 2]);
-      wall(g, at(0, v0), at(0, v1), [-ux, -uz], y.lo, h0, h1, b.w); wall(g, at(L, v0), at(L, v1), [ux, uz], y.lo, h0, h1, b.w);
+      for (let m = Math.max(1, Math.round(L / 3.5)), j = 0; j < m; j++) {   // (in lengths of ~3.5 m, for the patches)
+        const X = (e, f, u) => [e[0] + (f[0] - e[0]) * u, e[1] + (f[1] - e[1]) * u], C = [X(p, q, j / m), X(p, q, (j + 1) / m), X(t, r, (j + 1) / m), X(t, r, j / m)], c = C.map(w => worn(b.r, w[0], w[1], 9));
+        g.quadO([C[0][0], h0 + 0.05, C[0][1]], [C[1][0], h0 + 0.05, C[1][1]], [C[2][0], h1 + 0.05, C[2][1]], [C[3][0], h1 + 0.05, C[3][1]], c[0], [(p[0] + r[0]) / 2, (h0 + h1) / 2 - 5, (p[1] + r[1]) / 2], undefined, c);
+      }
+      wall(g, at(0, v0), at(0, v1), [-ux, -uz], y.lo, h0, h1, b.w, FOOT); wall(g, at(L, v0), at(L, v1), [ux, uz], y.lo, h0, h1, b.w, FOOT);
     }
     for (const [bit, u, s] of [[1, 0, -1], [2, L, 1]]) if (gate & bit) { const m = W / 2; panel(g, at(u, 0), at(u, W), [ux * s, uz * s], m - 2, m + 2, y.m, y.m + 3.2, DOOR); }   // (a sheet gate, 4 × 3.2 m)
+    if (A.soObris) A.soObris([at(0, 0), at(L, 0), at(L, W), at(0, W)]);
   }
 
   function draw(g, b, dx, dz) {
@@ -105,6 +122,7 @@
   // the car parks' camp cells (laid before this scenery) keep off the buildings too, as off the roads: none whose 16 m square (11 m to its corners)
   // would reach a wall
   const segD = (x, z, ax, az, bx, bz) => { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - ax - ex * t, z - az - ez * t); };
+  const toEdge = (P, x, z) => { let d = 1e9; for (let k = 0, n = P.length; k < n; k += 2) d = Math.min(d, segD(x, z, P[k], P[k + 1], P[(k + 2) % n], P[(k + 3) % n])); return d; };
   const PLANS = []; for (const b of B) { if (b.p) PLANS.push(b.p); else for (const [ax, az, bx, bz, W, side] of b.s) { const L = Math.hypot(bx - ax, bz - az), vx = -(bz - az) / L * side * W, vz = (bx - ax) / L * side * W; PLANS.push([ax, az, bx, bz, bx + vx, bz + vz, ax + vx, az + vz]); } }
   const toWall = (P, x, z) => { let d = 1e9, inside = false; for (let k = 0, n = P.length; k < n; k += 2) { const ax = P[k], az = P[k + 1], bx = P[(k + 2) % n], bz = P[(k + 3) % n]; d = Math.min(d, segD(x, z, ax, az, bx, bz)); if ((az > z) !== (bz > z) && x < ax + (z - az) / (bz - az) * (bx - ax)) inside = !inside; } return inside ? 0 : d; };
   const lotOk = LK.lotOk;
