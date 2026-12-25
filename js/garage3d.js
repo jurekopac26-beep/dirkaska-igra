@@ -119,13 +119,12 @@ const Garage3D = (function () {
     for (let y = 0; y < H; y += 128) { const n = Math.min(128, H - y), im = x.createImageData(W, n); for (let i = 0; i < n; i++) im.data.set(px.subarray((H - 1 - y - i) * W * 4, (H - y - i) * W * 4), i * W * 4); x.putImageData(im, 0, y); yield; }
   }
   // a canvas as a PNG's address (the page's img): packed by a worker, off the page's thread (toBlob waits for the page's idle time: a
-  // second and more while it draws); no worker: by toBlob. Given a picture's file (a Blob) the worker unpacks it into its pixels (picG)
+  // second and more while it draws); no worker: by toBlob
   let pngW = null, pngN = 0; const pngs = new Map();
   function pngWorker() {
     if (pngW !== null) return pngW; pngW = false;
     try { if (!window.Worker || !window.OffscreenCanvas || !OffscreenCanvas.prototype.convertToBlob) return pngW;
-      const u = URL.createObjectURL(new Blob(['onmessage=async e=>{const [n,w,h,d]=e.data;try{const c=new OffscreenCanvas(w,h);if(d instanceof Blob){const b=await createImageBitmap(d),g=c.getContext("2d",{willReadFrequently:true});if(b.width!==w||b.height!==h)throw 0;'
-        + 'g.drawImage(b,0,0);b.close();const q=g.getImageData(0,0,w,h).data.buffer;postMessage([n,q],[q]);return}c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d),w,h),0,0);'
+      const u = URL.createObjectURL(new Blob(['onmessage=async e=>{const [n,w,h,d]=e.data;try{const c=new OffscreenCanvas(w,h);c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d),w,h),0,0);'
         + 'postMessage([n,new FileReaderSync().readAsDataURL(await c.convertToBlob({type:"image/png"}))])}catch(_){postMessage([n,null])}}'], { type: 'text/javascript' }));
       pngW = new Worker(u); URL.revokeObjectURL(u);
       pngW.onmessage = (e) => { const f = pngs.get(e.data[0]); pngs.delete(e.data[0]); if (f) f(e.data[1]); };
@@ -140,26 +139,14 @@ const Garage3D = (function () {
     try { c.toBlob(b => { if (!b) { bad = true; return; } const r = new FileReader(); r.onload = () => { u = r.result; }; r.onerror = () => { bad = true; }; r.readAsDataURL(b); }, 'image/png'); } catch (_) { bad = true; }
     while (!u && !bad && !WK.sync) yield 2; return u || c.toDataURL('image/png');
   }
-  // a canvas's new picture sent to its texture a strip a step (the same size as before; else, or at once: whole, with the next frame)
-  function* texG(t, c, x) {
+  // a canvas's new picture (px: its pixels, when they are at hand: the canvas is not read) sent to its texture a strip a step (the same size as before; else, or at once: whole, with the next frame)
+  function* texG(t, c, x, px) {
     const p = renderer.properties.get(t), W = c.width, H = c.height, gl = renderer.getContext(), S = 144;
     if (WK.sync || !p.__webglTexture || p.__version !== t.version || t._wh !== W + 'x' + H) { t._wh = W + 'x' + H; t.needsUpdate = true; yield 1; return; }
-    for (let y = 0; y < H; y += S) { const n = Math.min(S, H - y), d = x.getImageData(0, y, W, n).data;
+    for (let y = 0; y < H; y += S) { const n = Math.min(S, H - y), d = px ? new Uint8Array(px, y * W * 4, n * W * 4) : new Uint8Array(x.getImageData(0, y, W, n).data.buffer);
       renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, t.flipY); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t.flipY ? H - y - n : y, W, n, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); yield; }
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, t.flipY ? H - y - n : y, W, n, gl.RGBA, gl.UNSIGNED_BYTE, d); yield; }
     if (t.generateMipmaps) { renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.generateMipmap(gl.TEXTURE_2D); } yield;
-  }
-  // a loaded picture (im: an img, or a canvas it is drawn on; url: its file) drawn on a canvas of its size, x: its pixels unpacked by the
-  // worker, kept (the last 4), and put on it a strip a step (25. 12. 2026: drawn whole, the first read after it stood for 200-300 ms on a
-  // slow machine); not possible, or at once: im drawn
-  const PIX = new Map();
-  function* picG(x, im, W, H, url) {
-    let e = PIX.get(im);
-    if (!e && !WK.sync && window.fetch && pngWorker()) { PIX.set(im, e = { d: null, bad: false }); const n = ++pngN;
-      fetch(url).then(r => r.blob()).then(b => { if (!pngW) { e.bad = true; return; } pngs.set(n, (d) => { if (d) e.d = new ImageData(new Uint8ClampedArray(d), W, H); else e.bad = true; }); pngW.postMessage([n, W, H, b]); }).catch(() => { e.bad = true; }); }
-    while (e && !e.d && !e.bad && !WK.sync) yield 2; while (PIX.size > 4) PIX.delete(PIX.keys().next().value);
-    if (!e || !e.d) { x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0); return; }
-    for (let y = 0; y < H; y += 144) { x.putImageData(e.d, 0, 0, 0, y, W, Math.min(144, H - y)); yield; }
   }
   // (in a show: the car built in steps while the show stands still a moment)
   function* built(spec) { const j = work(makeCarG(spec), 0); while (!j.done) yield; return j.v || makeCar(spec); }
@@ -9926,7 +9913,7 @@ const Garage3D = (function () {
         const vx = cam.view.offsetX, vy = cam.view.offsetY; cam.zoom *= k; cam.setViewOffset(w, h, k * (cx * w / 2 + vx), k * (-cy * h / 2 + vy), w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); yield* draw(); } }
     if (o.top) { yield* seen(1); c.box = box[1] < 0 ? [W2, 0, H2, 0] : [box[0], box[1], H2 - 1 - box[3], H2 - 1 - box[2]]; }   // (the hologram's plan: the car's place in it)
     c.width = W2; c.height = H2; yield* putG(c.getContext('2d'), px, W2, H2);
-    if (o.pts) { const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];
+    if (o.pts) { c.px = px; const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];
       c.wheels = cv.wheels.map(k => { cv.v.grp.localToWorld(p.set(k.x, o.top || o.under ? k.y : 0, k.z)); const far = p.z, c0 = p.clone(); q.copy(p); q.x += k.r; p.project(cam); q.project(cam); const a = P(p), b = P(q);
         // (ring: a circle of the wheel's radius on the floor round its foot, as the picture sees it)
         const ring = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; ring.push(P(q.set(c0.x + Math.cos(t) * k.r, c0.y, c0.z + Math.sin(t) * k.r).project(cam))); }
@@ -10153,7 +10140,7 @@ const Garage3D = (function () {
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     ahead, get aheadState() { return { ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
-    partThumb, partThumbG, thumbG, work, texG, picG, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
+    partThumb, partThumbG, thumbG, work, texG, get atOnce() { return WK.sync; }, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
     // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)
