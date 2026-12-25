@@ -154,6 +154,14 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
   check('the world: the dormers of the measured roofs have windows in their fronts and cheeks clad as the roof (at least 500 of each)', out.stats.dormerFronts >= 500 && out.stats.dormerCheeks >= 500,
     `${out.stats.dormerFronts} fronts, ${out.stats.dormerCheeks} cheeks`);
+  // (the user's choice, 25. 12. 2026: no sedum, no foil; the covering's texture is the one some mesh wears with the gravel's hue on every corner)
+  const cov = new Map();
+  scene.traverse(o => { const c = o.isMesh && o.material && o.material.map && o.geometry.attributes.color; if (!c) return;
+    let g = 0; for (let i = 0; i < c.count; i++) if (Math.abs(c.getX(i) / c.getY(i) - 0.61 / 0.6) < 0.004 && Math.abs(c.getZ(i) / c.getY(i) - 0.56 / 0.6) < 0.004) g++;
+    const e = cov.get(o.material.map) || { g: 0, n: 0, all: 0 }; e.g += g; e.n += c.count; if (g === c.count) e.all++; cov.set(o.material.map, e); });
+  const grv = [...cov.values()].sort((a, b) => b.all - a.all)[0];
+  check('the world: the flat roofs without a colour in OSM are gravel everywhere (at least 97 % of their covering\'s corners in its hue, the rest OSM\'s own colours)', grv && grv.all >= 20 && grv.g / grv.n >= 0.97,
+    grv ? `${grv.g} of ${grv.n} corners, ${grv.all} chunks` : 'none');
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
   check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));
