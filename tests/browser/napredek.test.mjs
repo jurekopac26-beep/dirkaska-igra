@@ -56,7 +56,7 @@ try {
 
   /* ---- 1. a recent build: every one-time move done; the update changes nothing ---- */
   const recent = {
-    'tdgp-defaults-v2': '1', 'tdgp-defaults-v3': '1', 'tdgp-defaults-v4': '1', 'tdgp-defaults-v5': '1', 'tdgp-nu1': '1', 'tdgp-pikes-w7': '1', 'tdgp-prvi': '1',
+    'tdgp-defaults-v2': '1', 'tdgp-defaults-v3': '1', 'tdgp-defaults-v4': '1', 'tdgp-defaults-v5': '1', 'tdgp-defaults-v8': '1', 'tdgp-nu1': '1', 'tdgp-pikes-w7': '1', 'tdgp-prvi': '1',
     'tdgp-settings': JSON.stringify({ sound: 0, music: 0, lang: 'en', name: 'Voznik', car: meta.idx.indexOf(other) < 11 ? meta.idx.indexOf(other) : meta.idx.indexOf('rally'), carId: other, carV: 3, color: 4, vibV: 2, vibrate: 1,
       track: meta.track, quali: 1, damage: 2, difficulty: 3, assist: 1, zoom: 1.7, phys: 'nova', weather: 'rain', season: 'winter', length: 'long', tower: 0, saver: 'auto',
       upg: { [other]: lvl([2, 1, 3, 0]) } }),

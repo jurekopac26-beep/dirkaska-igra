@@ -192,9 +192,27 @@ const Shramba = (function () {
   const list = () => withDb(all).then((a) => a.map(r => ({ id: r.id, t: r.t, why: r.why, track: r.track, sum: r.sum || summary(r.data || {}) })));
   const get = (id) => withDb((d) => req(d, 'readonly', (s) => s.get(id)));
 
+  // a car's damage record as read from the storage (career.skoda[id], tdgp-skoda[id]: js/game.js skodaOf, dirkaOf), safe to draw whatever is
+  // in it: a field of a wrong type goes (a number: 0), a sound record comes back the same; not a record at all: null. Every reader's one
+  // place (js/game.js skodaKaze, careerSkoda, skodaVid; js/garage.js skodaIz): »cd: 3« or »lost: 5« stopped the menu's and the garage's car
+  const jeObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v), stiri = (a) => Array.isArray(a) && a.length === 4 && a.every(x => typeof x === 'boolean' || Number.isFinite(x));
+  function skodaCista(s) {
+    if (!jeObj(s)) return null;
+    const st = (o, ks) => { for (const k of ks) if (k in o && !Number.isFinite(o[k])) o[k] = 0; }, po4 = (o, ks) => { for (const k of ks) if (k in o && !stiri(o[k])) delete o[k]; };
+    const imena = (o) => { if ('lost' in o) o.lost = Array.isArray(o.lost) ? o.lost.filter(n => typeof n === 'string' && n.length < 40) : []; };
+    const r = Object.assign({}, s); st(r, ['dmg', 'praske']); po4(r, ['kolesa']); imena(r);
+    if ('cona' in r) { r.cona = jeObj(r.cona) ? Object.assign({}, r.cona) : {}; st(r.cona, Object.keys(r.cona)); }
+    if (!('dirka' in r)) return r; if (!jeObj(r.dirka)) { delete r.dirka; return r; }
+    const d = r.dirka = Object.assign({}, r.dirka); st(d, ['k', 'blato', 'scr', 'wl', 'roof', 'dmg', 'lamp1', 'xOn']); po4(d, ['luc', 'okna', 'dz', 'cd', 'char']); imena(d);
+    if ('udarci' in d) d.udarci = Array.isArray(d.udarci) ? d.udarci.map(e => jeObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && Number.isFinite(e.amt) ? e : {}) : [];   // (a broken knock empty, not gone: red counts them)
+    if ('red' in d) { if (Array.isArray(d.red)) d.red = d.red.filter(q => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && typeof q[1] === 'string' && q[1].length < 40); else delete d.red; }
+    if ('strgi' in d && !(Array.isArray(d.strgi) && d.strgi.every(Number.isFinite))) delete d.strgi;
+    return r;
+  }
+
   function set(o) { hooks = Object.assign({}, hooks, o || {}); }
   function use(s) { store = s || null; asked = null; state.persisted = null; state.freed = 0; }   // (tests: a store of their own)
 
-  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, depoNajem, snap, daily, list, get, set, use, state };
+  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, depoNajem, snap, daily, list, get, set, use, state, skodaCista };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Shramba;

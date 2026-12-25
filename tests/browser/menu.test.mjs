@@ -379,12 +379,17 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const rc = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, cars: __game.race && __game.race.cars.length }));
     T.check('a race from the menu with 12 rivals: 13 cars (the Nordschleife\'s own 20 not added)', rc.id === 'nring' && rc.cars === 13, JSON.stringify(rc));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(500);
-    // the career: its races keep their own field, the row no choice
+    // the career: the same choice (since 24. 12. 2026), the race with it
     await page.evaluate(() => __game.onAction('career-toggle'));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
     await click(page, 'single');
     const car = await ev(page, 'const o = root.querySelector(".trow .opp"); return { txt: o.textContent, btn: !!o.querySelector("button"), riv: __game.S.rivals };');
-    T.check('the career: the row\'s Opponents the track\'s own field, no choice (no button)', /^Opponents\d+$/.test(car.txt) && car.txt !== 'Opponents12' && !car.btn && car.riv === 12, JSON.stringify(car));
+    T.check('the career: the row\'s Opponents a button too, the same choice (12)', car.txt === 'Opponents12' && car.btn && car.riv === 12, JSON.stringify(car));
+    await click(page, 'riv'); await page.waitForTimeout(300); await click(page, 'riv-n:5'); await done(page);
+    const cid = await ev(page, 'const d = Menu.debug(); return d.list[d.trackIdx];');
+    await click(page, 'race-single'); await raceOn(page, cid).catch(() => null);
+    const cr = await page.evaluate(() => ({ cars: __game.race && __game.race.cars.length, on: !!__game.career.on }));
+    T.check('the career: 5 picked, the race with 6 cars', cr.on && cr.cars === 6, JSON.stringify(cr));
     T.check('no page errors with the opponents\' sheet', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }

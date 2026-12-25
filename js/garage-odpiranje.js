@@ -38,10 +38,10 @@
        siv: x             sprednja in zadnja vrata sta en razpon door*: šiv med njimi; vsaka se odprejo posebej (virt)
        ne: { kaj: razlog } kar vozilo ima, a se ne odpre */
   const VOZ = {
-    kozorog: { zadnja: [-0.885, -0.25] }, mrmot: { zadnja: [-0.82, -0.2] }, zlatica: { zadnja: [-0.97, -0.22] }, merjasec: { zadnja: [-1.185, -0.16] },
+    mrmot: { zadnja: [-0.82, -0.2] }, zlatica: { zadnja: [-0.97, -0.22] }, merjasec: { zadnja: [-1.185, -0.16] },
     superkombi: { zadnja: [-0.99, -0.06], drsna: true }, mrozdirka: { zadnja: [-0.74, 0.0] }, tur: { zadnja: [-0.68, 0.08] },
     nosorogmt: { zadnja: [-1.0, 0.2], drsna: true },
-    los4x4: { siv: -0.16 }, medved: { siv: 0.01 }, vran: { siv: -0.12 },
+    los4x4: { siv: -0.16 }, vran: { siv: -0.12 },
     kamen: { ne: { 'vrata zaboja': 'vrata zaboja so na modelu samo narisana' } },
     // (vozila iz prometa: v garaži jih ni, popis in test jih pokrijeta)
     pmestni: { zadnja: [-1.153, -0.333] }, pobli: { zadnja: [-1.211, -0.311] }, pkompaktnix: { zadnja: [-1.174, -0.274] }, pdruzinski: { zadnja: [-1.061, -0.161], drsna: true },

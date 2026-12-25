@@ -93,9 +93,9 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // (carDet normal: the cars as a phone draws them, whatever the test browser's pointer: Nastavitve · Detajli avtov picks Visoki on a computer;
   // damage Vklop and the old timing tower under the map, as the tests were written for: the game's defaults are Samo videz and the tower at the top;
   // the track Jezero, the game's default the tests were written for: since 9. 11. 2026 the game's default is the first real track, Jezero a test track;
-  // crV 0: the knocks the tests were written for, Nastavitve · Trki: Kot zdaj (the version Simulacija): the game's default is Realistično
-  // (crV 5), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
-  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0 }, settings));
+  // crV 0: the knocks the tests were written for, Nastavitve · Trki: Kot zdaj (the version Simulacija): since 12. 11. 2026 the game's default
+  // is Realistično (crV 5), length normal: the laps the tests were written for (the default is Kratka), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
+  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, dmgDet: 0, length: 'normal' }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)
@@ -103,7 +103,7 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // (tdgp-nu1: the new menu's one-time move of a hidden track to the first real one done, so a test's Jezero stays the game's track)
   // (tdgp-nosever: no winter by default on the tracks of the north (Sever v snegu, js/game.js seaSync), the one season of the settings on
   // every track as the tests were written for; opts.sever: as the game, tests/browser/sever.test.mjs)
-  await page.addInitScript(([raw, adapt, sc, tips, sever]) => { if (!sever) localStorage.setItem('tdgp-nosever', '1'); localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v5', '1'); localStorage.setItem('tdgp-defaults-v6', '1'); localStorage.setItem('tdgp-nu1', '1'); if (!adapt) localStorage.setItem('tdgp-noadapt', '1'); if (!sc) localStorage.setItem('tdgp-nostartcam', '1'); if (raw !== null) localStorage.setItem('tdgp-settings', raw);
+  await page.addInitScript(([raw, adapt, sc, tips, sever]) => { if (!sever) localStorage.setItem('tdgp-nosever', '1'); localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v5', '1'); localStorage.setItem('tdgp-defaults-v6', '1'); localStorage.setItem('tdgp-defaults-v7', '1'); localStorage.setItem('tdgp-defaults-v8', '1'); localStorage.setItem('tdgp-nu1', '1'); if (!adapt) localStorage.setItem('tdgp-noadapt', '1'); if (!sc) localStorage.setItem('tdgp-nostartcam', '1'); if (raw !== null) localStorage.setItem('tdgp-settings', raw);
     if (!tips) localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1 })); }, [raw, !!opts.adaptive, !!opts.startCam, !!opts.tips, !!opts.sever]);
   // (tdgp-zvok-told: the note that the game's sound is off already shown this visit, the tests race with it off; opts.sndNote: not yet)
   if (!opts.sndNote) await page.addInitScript(() => { try { sessionStorage.setItem('tdgp-zvok-told', '1'); } catch (_) { /* no storage */ } });
@@ -163,7 +163,14 @@ function watchOpening(page, errors) {
 
 // start a race on a track through the menus (like a player would); resolves once the race runs on that track. mode: a way to drive
 // it, tapped on the card's switch (a track with def.modes: 'race', 'tt', 'traffic', 'police'), else the one the settings have
-export function startTrack(page, id, mode) {
+// not started: the error says what the game was doing (the track of the race, the screen, the loading, the page's errors since the click)
+export async function startTrack(page, id, mode) {
+  const er = [], on = (e) => er.push(String(e && e.message || e).slice(0, 200)); page.on('pageerror', on);
+  try { return await startTrackIn(page, id, mode); }
+  catch (e) { throw new Error(e.message.split('\n')[0] + (er.length ? ' | page errors: ' + er.slice(0, 3).join(' ; ') : ' | no page errors'), { cause: e }); }
+  finally { page.off('pageerror', on); }
+}
+function startTrackIn(page, id, mode) {
   return page.evaluate(async ([id, mode]) => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
@@ -174,7 +181,10 @@ export function startTrack(page, id, mode) {
     if (mode) { const b = document.querySelector(`[data-track="${id}"] [data-set="mode"] [data-v="${mode}"]`); if (!b) throw new Error('no way ' + mode + ' on ' + id); b.click(); await wait(150); }
     g.onAction('start');
     for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === id); k++) await wait(100);
-    if (!(g.race && g.race.track.def.id === id)) throw new Error('race did not start on ' + id);
+    if (!(g.race && g.race.track.def.id === id)) {
+      const ld = document.getElementById('loading'), msg = document.getElementById('ld-msg'); let set = null; try { set = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').track; } catch (_) { }
+      throw new Error('race did not start on ' + id + ' ' + JSON.stringify({ race: g.race && g.race.track.def.id, screen: g.screen, phase: g.phase, chosen: set, loading: !!ld && !ld.classList.contains('off'), msg: msg && msg.textContent, lost: !!(window.Render && Render.renderer && Render.renderer.getContext && Render.renderer.getContext().isContextLost()) }));
+    }
     await wait(300);
     return true;
   }, [id, mode]);
