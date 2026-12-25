@@ -85,7 +85,7 @@
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
     } else {
       const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, qzLeaf(q % 2 ? [0.24, 0.4, 0.15] : [0.28, 0.45, 0.17], 'shrub'), R, 0.28, 0.55, 1.08, false));
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, qzLeaf(q % 2 ? [0.17, 0.3, 0.155] : [0.21, 0.35, 0.18], 'shrub'), R, 0.28, 0.55, 1.08, false));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -112,15 +112,22 @@
     const T = API.T, n = API.nrNear(x, z); if (n.i < 0) return false;
     const p = T.pitAt(n.i * T.ds); return !!p && Math.abs((x - T.px[n.i]) * T.nx[n.i] + (z - T.pz[n.i]) * T.nz[n.i] - p.o) < 5.2;
   };
+  let qzKind = 0;
   const QZ_WOODS = {
     n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
+      qzKind = x != null && qzLava(x, z) > 0.5 ? 2 : -1;
       if (x != null && qzPit(x, z)) return [2, 0.02, 0.02];   // (none on the pit lane: a speck under the ground, so the rest of the woods stay where they were)
       if (x != null && qzLava(x, z) > 0.5) { const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, y = far ? 0 : Math.max(0, qzRockH(x, z, dd, qzRockE(x, z, dd) * sstep(ROCK_W, ROCK_W - 8, dd), 0.3)); return [2, y + 0.9 + r2 * 1.2, 1.5 + r3 * 0.9]; }   // (on the lava: low bushes only)
       const sp = cl === 1 ? (r < 0.65 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.5 ? 0 : 1) : r < 0.25 ? 0 : r < 0.6 ? 1 : 2;
+      qzKind = sp;
       let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
+    },
+    skip(x, z) {   // (no round bush of the woods' among qzScrub's: asked after the draws, so the others stay where they were)
+      if (qzKind !== 2) return false;
+      const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd; return dd < 41 && nrLCf(x, z, 2) > 0.5 || dd < 54 && qzLava(x, z) > 0.5;
     },
   };
 
@@ -326,12 +333,13 @@
       x.fillStyle = `rgb(${Math.min(255, Math.round(v))},${Math.min(255, Math.round(v * 1.03))},${Math.min(255, Math.round(v * 0.93))})`;
       for (const dx of px < 9 ? [0, S] : px > S - 9 ? [0, -S] : [0]) for (const dy of py < 9 ? [0, S] : py > S - 9 ? [0, -S] : [0]) { x.beginPath(); x.ellipse(px + dx, py + dy, l, l * 0.46, a, 0, TAU); x.fill(); }
     }
+    const im = x.getImageData(0, 0, S, S), d = im.data; for (let i = 0; i < d.length; i += 4) d[i + 3] = 102 + 153 * Math.min(1, Math.max(0, (d[i + 1] - 80) / 120)); x.putImageData(im, 0, 0);   // (the gaps between the leaves thinner: the rim of a shrub, whose vertices fade out, comes out ragged)
     qzLeafT = new THREE.CanvasTexture(c); qzLeafT.wrapS = qzLeafT.wrapT = THREE.RepeatWrapping; qzLeafT.anisotropy = 4; return qzLeafT;
   }
   function qzScrub({ root, naCesti, excluded }, st) {
     const P = API.NR, S = SCR_S, G = SCR_P, lava = !!(API.T.def.sk || {}).lava, bush = new Map(), nodes = new Map(), parts = new Map();
     const cells = qzBand(S, (at, y) => ([6, 14, 24, 34].some((ex) => { const p = at(ex); return nrLCf(p[0], p[1], 2) > 0.4 || lava && qzLava(p[0], p[1]) > 0.2; }) ? (lava && qzFront(at, y) ? 60 : 46) : 0));
-    const LEAF = [[0.37, 0.62, 0.34], [0.31, 0.57, 0.3], [0.43, 0.62, 0.36], [0.25, 0.48, 0.27], [0.52, 0.6, 0.4]].map((c) => qzLeaf(c, 'shrub'));
+    const LEAF = [[0.37, 0.62, 0.34], [0.31, 0.57, 0.3], [0.43, 0.62, 0.36], [0.25, 0.48, 0.27], [0.46, 0.63, 0.36]].map((c) => qzLeaf(c, 'shrub'));
     // the shrub of a square of G m: [x, z, radius, height, shade, on rock], or null
     const shrub = (a, b) => {
       const key = a * KEY + b; let v = bush.get(key); if (v !== undefined) return v; v = null;
@@ -360,7 +368,7 @@
       if (B) { h += (hash3(a, b, 24) - 0.5) * 0.7 * Math.min(1, h); nx += (hash3(a, b, 25) - 0.5) * 0.9; nz += (hash3(a, b, 26) - 0.5) * 0.9; }   // (lumps: crowns are not balls)
       y += B ? h : -0.5;
       const l = Math.hypot(nx, 1, nz), dk = lerp(0.36, 1.06, sstep(0.1, 0.85, B ? h / B[3] : 0)) * (B ? B[5] : 1) * (0.92 + 0.16 * hash3(a, b, 23));
-      nodes.set(key, v = [x, y, z, B, nx / l, 1 / l, nz / l, dk, (x + (y - gr) * ax) / 2.6, (z + (y - gr) * az) / 2.6]); return v;   // (the height in the picture's place too, so that it is not drawn out down those sides)
+      nodes.set(key, v = [x, y, z, B, nx / l, 1 / l, nz / l, dk, (x + (y - gr) * ax) / 2.6, (z + (y - gr) * az) / 2.6, B ? lerp(0.15, 1, sstep(0, 1.6, h)) : 0]); return v;   // (the height in the picture's place too, so that it is not drawn out down those sides)
     };
     st.scrub = 0;
     for (const key of cells.keys()) {
@@ -369,14 +377,14 @@
       const I = N.map((v, k) => {
         const id = Q[k][0] * KEY + Q[k][1]; let i = g.at.get(id); if (i !== undefined) return i;
         g.at.set(id, i = g.p.length / 3); const c = (v[3] || F[3])[4];
-        g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7]); g.u.push(v[8], v[9]); return i;
+        g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7], v[10]); g.u.push(v[8], v[9]); return i;
       });
       if (Math.abs(N[0][1] - N[2][1]) < Math.abs(N[1][1] - N[3][1])) g.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); else g.i.push(I[0], I[1], I[3], I[1], I[2], I[3]);
       st.scrub += 2;
     }
-    const mat = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true });
+    const mat = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
     for (const g of parts.values()) {
-      const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', g.p, 3], ['normal', g.n, 3], ['color', g.c, 3], ['uv', g.u, 2]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); geo.setIndex(g.i);
+      const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', g.p, 3], ['normal', g.n, 3], ['color', g.c, 4], ['uv', g.u, 2]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); geo.setIndex(g.i);
       const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'quezaltepeque grmovje'; root.add(m);
     }
   }
