@@ -257,7 +257,7 @@
 
   /* ---- the ground mesh: 256 m chunks of the 4 m grid (cells deep under the water left out), one grass material, the land's kind in its
      vertex colours (soft edges); the car parks, plazas and beaches on top as their own OSM outlines (crisp edges) ---- */
-  const KCOL = [[0.68, 0.74, 0.56], [0.52, 0.6, 0.42], [0.66, 0.66, 0.6], [0.6, 0.62, 0.55], [0.86, 0.82, 0.62], [0.62, 0.64, 0.58], [0.95, 1.05, 0.7], [0.82, 1.08, 0.66], [0.72, 0.72, 0.66]];
+  const KCOL = [[0.68, 0.74, 0.56], [0.52, 0.6, 0.42], [0.66, 0.66, 0.6], [0.6, 0.62, 0.55], [0.86, 0.82, 0.62], [0.62, 0.64, 0.58], [0.7, 0.76, 0.56], [0.67, 0.76, 0.55], [0.72, 0.72, 0.66]];
   function mtGroundMesh(C) {
     const G = MG, mat = new THREE.MeshLambertMaterial({ map: C.tex.grass, vertexColors: true }), grp = new THREE.Group(); C.root.add(grp); C.out.ground = grp;
     const S = 64;   // cells per chunk side (256 m)
@@ -274,7 +274,7 @@
         const k = (cj + j) * G.nx + ci + i, x = G.x0 + (ci + i) * G.c, z = G.z0 + (cj + j) * G.c, h = G.H[k], kd = G.wet[k] ? 3 : G.kind[k];
         const n1 = hash(ci + i, cj + j), n2 = 0.92 + 0.16 * Math.sin(x * 0.031 + Math.sin(z * 0.027) * 2) * Math.sin(z * 0.023 + x * 0.007);
         let col = KCOL[kd].map(v => v * n2 * (0.96 + 0.08 * n1));
-        if (kd === 0 || kd === 6) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
+        if (kd === 0 || kd === 6 || kd === 7) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
           const dry = sstep(0.35, 0.9, Math.sin(x * 0.011 + Math.sin(z * 0.017) * 1.7) * Math.sin(z * 0.013 - x * 0.004)) * 0.7, dt = G.dT[k];
           const worn = dt > 7 && dt < 34 ? sstep(7, 11, dt) * sstep(34, 22, dt) * (0.45 + 0.35 * n1) : 0;
           const t = Math.min(0.85, dry + worn), gy = (col[0] + col[1] + col[2]) / 3; col = [lerp(col[0], gy * 1.22, t), lerp(col[1], gy * 1.06, t), lerp(col[2], gy * 0.72, t)];
