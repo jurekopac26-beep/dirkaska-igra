@@ -38,6 +38,8 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
 
 **Videz ob cesti (25. 12.)**: skale in kamenje so prepereli, rahlo zaobljeni bloki v sivo rjavih tonih izmerjenega pasu (Sentinel-2: golo `#645e54`) namesto oranžnih mnogokotnikov, oporni zidovi nimajo več navpičnih reber, Juncalillo in ribnika ob njem so kalna voda (ledeniška reka) namesto modre slike vode. Barva vode in oblika blokov sta ocena, ne meritev.
 
+**Struge ob cesti (25. 12.)**: Río Juncalillo in potoki v pasu 70 m od sredinske črte tečejo po svojih črtah iz OpenStreetMap (`waterway=river` in `stream`, seznam `STRUGE` v `js/world-caracoles.js`): kalna voda na prodnati strugi, na strminah bela. Potoki z `intermittent=yes` so suhe prodnate struge brez vode. Kjer je del potoka `tunnel=yes` (prepust pod cesto), stoji na njegovem koncu nizko betonsko čelo s temno cevjo. Reka teče pod mostom po sredi grape in se nato priključi svoji črti (prej raven trak 56 m na vsako stran mostu). Širin OpenStreetMap nima: reka ~4 m, potok ~1,4 m in mere prepustov so ocena. Teren, višine, ograje in predmeti ob cesti so nespremenjeni.
+
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
 ## Realizem G: rastje in teren po meritvah

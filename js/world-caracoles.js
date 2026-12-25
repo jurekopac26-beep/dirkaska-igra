@@ -8,7 +8,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, TAU, atSf, box, parkedCar, clamp, cone, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable, ico, lerp, propFloorTable, rng,
+    Chunks, GB, IChunks, TAU, atSf, box, parkedCar, brookMat, clamp, cone, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable, ico, lerp, propFloorTable, rng,
     roadsideProps, rock, rpHash, sstep, tuftWindMat, valueNoise2, vary, parkOn
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -285,6 +285,37 @@
      at 2400–3200 m: Sarricolea, Herrera-Ossandón and Meseguer-Ruiz 2017 (Climatic regionalisation of continental Chile, Journal of Maps 13(2),
      66–73, doi 10.1080/17445647.2016.1259592) give the high Andes of central Chile the polar climates, ET the predominant, by their elevation;
      the class of the road's own cell is not read off a map (Beck et al.'s and their maps could not be downloaded here). Nothing reads podnebje yet. Only the hue moves (World.rastje.MOC, the brightness kept), on the ground's vertex colours by class; no plant and no draw call more. */
+  // the watercourses by the road (OpenStreetMap's waterway=river and stream within 70 m of the centre line, ODbL; read 25. 12. 2026; the frame of the
+  // track's points, whole metres, simplified to 1 m; the pieces with tunnel=yes left out): [kind (0 the Río Juncalillo, 1 a stream, 2 a stream with
+  // intermittent=yes: its dry bed), culvert mouths (1 at the first point, 2 at the last: a tunnel=yes piece goes on there), x, z, x, z ...]
+  const STRUGE = [
+    [0, 1, 1963, -1787, 1957, -1779, 1943, -1748, 1937, -1723, 1929, -1714],
+    [0, 0, 902, -762, 898, -730, 891, -717, 877, -704, 867, -685, 861, -682],
+    [0, 0, 823, -602, 820, -584, 816, -568, 799, -549, 795, -541, 792, -533, 791, -518, 787, -511, 777, -501, 774, -495, 769, -490, 768, -475, 769, -455, 767, -449],
+    [0, 0, 667, -264, 667, -258, 660, -238, 659, -221, 656, -212, 648, -207, 648, -196, 649, -186, 646, -181, 639, -176, 636, -170, 632, -147, 634, -138, 631, -123, 619, -99, 615, -86, 598, -73, 584, -65, 569, -52, 557, -37, 556, -31, 548, -23, 533, -12, 526, -12],
+    [0, 0, 287, 185, 271, 192, 255, 196, 246, 200, 236, 207, 213, 218, 201, 218, 191, 215, 179, 203, 165, 185, 156, 166, 113, 117, 91, 107, 78, 106],
+    [0, 0, -64, 52, -139, 14, -152, 15],
+    [1, 2, 2059, -1731, 2051, -1737, 2035, -1742, 2005, -1741],
+    [1, 2, 2006, -1576, 1990, -1587, 1982, -1590, 1977, -1595, 1970, -1606, 1964, -1609],
+    [1, 0, 1256, -754, 1245, -748, 1245, -735],
+    [1, 2, 1195, -683, 1174, -668, 1149, -656, 1133, -630, 1101, -609, 1092, -600, 1068, -588, 1051, -554, 1051, -539, 1033, -513, 1022, -485, 998, -465],
+    [1, 2, 2048, -1650, 2037, -1655, 2026, -1668, 2016, -1677],
+    [1, 2, 1841, -1383, 1827, -1403, 1804, -1424],
+    [2, 0, 1408, -2075, 1429, -2041, 1440, -2007, 1460, -1972, 1469, -1961],
+    [2, 2, 1480, -1947, 1488, -1935, 1502, -1923, 1524, -1914, 1536, -1902],
+    [2, 1, 1549, -1866, 1555, -1845, 1573, -1820],
+    [2, 1, 1846, -1833, 1846, -1796],
+    [1, 1, 841, -408, 823, -416, 811, -418, 789, -416],
+    [1, 1, 1763, -1454, 1730, -1461],
+    [1, 1, 1935, -1629, 1928, -1636, 1921, -1655, 1915, -1666, 1909, -1671],
+    [1, 1, 1977, -1699, 1958, -1705, 1948, -1712],
+    [1, 1, 1979, -1724, 1963, -1715, 1948, -1712, 1939, -1709, 1927, -1707],
+    [1, 0, 2289, -2255, 2283, -2250, 2257, -2240, 2232, -2234, 2222, -2228, 2208, -2199, 2206, -2173, 2203, -2156, 2203, -2141, 2199, -2122, 2185, -2105],
+    [1, 2, 2003, -1868, 2000, -1851, 1990, -1830, 1984, -1812, 1975, -1803],
+    [2, 0, 1879, -2330, 1871, -2297],
+    [2, 2, 1860, -2233, 1858, -2220, 1854, -2210, 1852, -2162],
+    [2, 1, 1847, -2004, 1842, -1948],
+    [2, 2, 1843, -1925, 1843, -1913, 1848, -1895]];
   let NAS = false;   // true only while this track is built: the calmer scree and stones of docs/proge/caracoles.md (the other worlds that use caCol and caPlantGeo keep theirs, to the number)
   let CAT = null;   // { trava, golo, pozidano }: the measured hue's multipliers (null: the game's own colours, to the number)
   if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.caracoles) {
@@ -347,7 +378,7 @@
     CAT = null; CAT = caRastje(def);   // (Realizem G: the game's own colours measured first, then every tile takes the measured hue)
 
     /* ---- terrain tiles, the lakes (the Laguna del Inca's emerald water, two greener ponds by the river) ---- */
-    let nFar = 0;
+    let nFar = 0; const mouths = [];   // (the culverts' mouths [x, z, the stream's way out of it])
     const tMat = API.pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true });
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -356,12 +387,13 @@
         const m = new THREE.Mesh(caTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 60, specular: 0x2a3a44 });   // (the high sun: a brighter glint than Vršič's)
+      const wets = [];
       out.lifeAvoid = (x, z, r) => {   // (no animal in the river or its ponds: their turbid water has no picture, by which js/world-zivali.js knows water)
-        for (const b of P.gul) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.nx + dz * b.nz) < 56 + r && Math.abs(dx * b.tx + dz * b.tz) < 2.4 + r) return true; }
+        for (const w of wets) if (Math.hypot(x - w[0], z - w[1]) < w[2] + r) return true;
         return API.vrWater(x, z).e > -r; };
       const siltMat = API.waterMat(tex, { plain: true, vc: true, len: 0.6, amp: 0.6, refl: 0.3, land: 0.9, shal: 0, lap: 0.4 });   // (the river and its ponds: turbid, the colour alone)
       for (const L of P.lakes) {   // a 4 m grid near the road, 8 m farther out, only where the corridor is built
-        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.2, 0.25, 0.21], shal = big ? [0.24, 0.58, 0.54] : [0.36, 0.35, 0.29], sky = big ? [0.5, 0.64, 0.76] : [0.3, 0.32, 0.29];   // (the ponds by the river: its silt, no blue picture)
+        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.28, 0.29, 0.28], shal = big ? [0.24, 0.58, 0.54] : [0.42, 0.42, 0.4], sky = big ? [0.5, 0.64, 0.76] : [0.46, 0.48, 0.49];   // (the ponds by the river: its grey silt, no blue picture)
         const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let c = cc.get(key); if (c) return c;
           const e = API.vrWater(x, z).e, ks = 0.4 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(k => lerp(lerp(shal[k], deep[k], sstep(2, big ? 40 : 14, e)), sky[k], ks)); cc.set(key, c); return c; };
@@ -375,12 +407,43 @@
         }
         if (!g.empty) { const m = new THREE.Mesh(g.geometry(), big ? wMat : siltMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
       }
-      for (const b of P.gul) {   // the Juncalillo in its bed under the bridge: a strip of water along the gully, out to 55 m either side
-        const g = new GB(true), cw = [0.36, 0.34, 0.29], hw0 = Math.min(2.4, b.bw * 0.4), yA = (a) => { let m = 1e9; for (const q of [-2, -1, 0, 1, 2]) m = Math.min(m, caGround(b.x + b.nx * a + b.tx * q, b.z + b.nz * a + b.tz * q)); return Math.max(b.y, m) + 0.35; };   // (turbid with the scree's silt; its width uneven, narrowing to nothing at both ends)
-        const hwA = (a, k) => hw0 * (0.5 + 0.5 * rpHash(Math.round(a / 4) + 40, 131 + k)) * sstep(56, 36, Math.abs(a));
-        for (let a = -56; a < 56; a += 4) { const P0 = (q, o) => [b.x + b.nx * q + b.tx * o, yA(q), b.z + b.nz * q + b.tz * o];
-          g.quadUp(P0(a, -hwA(a, 0)), P0(a, hwA(a, 1)), P0(a + 4, hwA(a + 4, 1)), P0(a + 4, -hwA(a + 4, 0)), [cw, cw, cw, cw], [[a / 14, 0], [a / 14, 0.3], [(a + 4) / 14, 0.3], [(a + 4) / 14, 0]]); }
-        const m = new THREE.Mesh(g.geometry(), siltMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); out.dyn.water = tex.water; }
+      // the Juncalillo and the streams on their lines (STRUGE): a strip of wet gravel and the turbid water on it, draped on the ground; the dry beds the
+      // gravel alone. The river passes under the road's bridge down the middle of its gully (P.gul); at the road's verge a stream ends in its culvert
+      // (mouths: built with the scenery below). OpenStreetMap gives no widths: ~4 m for the river, ~1.4 m for a stream are assumptions
+      const GG = [0, 1].map(() => [new GB(true), new GB(true)]), cW = [0.31, 0.28, 0.23], cF = [0.42, 0.4, 0.35], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
+      STRUGE.forEach(([kind, ends, ...q], si) => {
+        const pts = [], step = kind ? 3 : 5, [gB, gW] = GG[q[0] < 1500 ? 0 : 1];
+        for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / step));
+          for (let i = k ? 1 : 0; i <= n; i++) pts.push([lerp(q[k], q[k + 2], i / n), lerp(q[k + 1], q[k + 3], i / n), 0]); }
+        for (const p of pts) for (const b of P.gul) { const dx = p[0] - b.x, dz = p[1] - b.z, al = dx * b.tx + dz * b.tz, lat = Math.abs(dx * b.nx + dz * b.nz);
+          if (kind === 0 && Math.abs(al) < 45) { p[2] = sstep(66, 34, lat); p[0] -= b.tx * al * p[2]; p[1] -= b.tz * al * p[2]; } }
+        for (let r = 0; r < 2; r++) for (let i = 1; i < pts.length - 1; i++) for (const k of [0, 1]) pts[i][k] = 0.5 * pts[i][k] + 0.25 * (pts[i - 1][k] + pts[i + 1][k]);   // (no corners at the map's points)
+        const ok = pts.map(([x, z, g]) => { const n = API.vrNear(x, z); return g > 0.9 || ((n.i < 0 || n.dd > 3.4) && API.vrWater(x, z).e < 0); });
+        const cut0 = ends & 1 ? ok.indexOf(true) : -1, cut1 = ends & 2 ? ok.lastIndexOf(true) : -1;
+        const [j0, j1] = [[q[0], q[1]], q.slice(-2)].map(([x, z]) => STRUGE.some((s, k) => { for (let i = 2; k !== si && i < s.length; i += 2) if (s[i] === x && s[i + 1] === z) return true; return false; }));   // (an end at another watercourse: they join, whole)
+        const S = pts.map(([x, z, g], i) => {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+          const tp = Math.min(1, 0.15 + 0.3 * Math.min(cut0 === 0 || j0 ? 9 : i, cut1 === pts.length - 1 || j1 ? 9 : pts.length - 1 - i));   // (a line's end far from the road narrows away)
+          const hw = (k) => (kind ? 0.5 + 0.45 * rpHash(i + si * 97, 131 + k) : 1.3 + 1.1 * rpHash(i + si * 97, 131 + k)) * tp, e = [-hw(0), hw(1)], m = kind ? 0.5 : 0.9;
+          let lo = 1e9; for (const o of [-2, -1, 0, 1, 2]) lo = Math.min(lo, caGround(x + nx * o, z + nz * o));
+          const at = (o, up) => { const X = x + nx * o, Z = z + nz * o; return [X, lerp(caGround(X, Z) + up, lo + up + 0.2, g), Z]; };
+          if (ok[i]) exclPush(x, z, (kind ? 1.1 : 2.6)).late = true;
+          const j = Math.min(pts.length - 1, i + 3), h = Math.max(0, i - 3), f = sstep(0.2, 0.5, Math.abs(caGround(pts[j][0], pts[j][1]) - caGround(pts[h][0], pts[h][1])) / (Math.hypot(pts[j][0] - pts[h][0], pts[j][1] - pts[h][1]) || 1));
+          const v = 0.9 + 0.2 * rpHash(i + si * 31, 137);
+          const o0 = e[0] - m * tp, o1 = e[1] + m * tp, L = at(o0, 0.03), R = at(o1, 0.03), C = at(0, 0.1), on = (o) => { const [E, u] = o < 0 ? [L, o / o0] : [R, o / o1]; return [lerp(C[0], E[0], u), lerp(C[1], E[1], u) + 0.07, lerp(C[2], E[2], u)]; };   // (the water on the bed's own two planes: they never cross)
+          const sl = 2 * Math.min(9, Math.round(10 * f));   // (brookMat's uv: the place across, 0 .. 1, plus the steepness; the metres along)
+          return { sl, bed: [L, C, R], wat: [on(e[0]), on(0), on(e[1])], e: [caGCol(L[0], L[2]).slice(), caGCol(R[0], R[2]).slice()], c: cW.map((c, k) => lerp(c, cF[k], f)), b: (kind === 2 ? cD : cB).map(c => c * v) }; });
+        for (let i = 0; i + 1 < S.length; i++) if (ok[i] && ok[i + 1]) { const A = S[i], B = S[i + 1], uv = (p) => [p[0] / 10, -p[2] / 10], v0 = i * step, v1 = v0 + step;
+          for (const k of [0, 1]) { const Q = [A.bed[k], A.bed[k + 1], B.bed[k + 1], B.bed[k]], V = [A.wat[k], A.wat[k + 1], B.wat[k + 1], B.wat[k]];   // (the bed's edges in the ground's own colour: it fades into the scree)
+            gB.quadUp(...Q, k ? [A.b, A.e[1], B.e[1], B.b] : [A.e[0], A.b, B.b, B.e[0]], Q.map(uv));
+            if (kind < 2) gW.quadUp(...V, [A.c, A.c, B.c, B.c], [[A.sl + k / 2, v0], [A.sl + k / 2 + 0.499, v0], [A.sl + k / 2 + 0.499, v1], [A.sl + k / 2, v1]]); } }
+        for (const [i, j] of [[cut0, cut0 + 1], [cut1, cut1 - 1]]) if (i >= 0 && pts[j]) { const l = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]) || 1; mouths.push([pts[i][0], pts[i][1], (pts[j][0] - pts[i][0]) / l, (pts[j][1] - pts[i][1]) / l]); }
+        if (kind < 2) for (let i = 0; i < pts.length; i++) if (ok[i]) wets.push([pts[i][0], pts[i][1], kind ? 1 : 2.4]);
+      });
+      out.dyn.brook = { uT: { value: 0 } }; const wM = brookMat(out.dyn.brook); Object.assign(wM, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+      for (const [gB, gW] of GG) for (const [g, mat, name] of [[gB, gMat, 'struge'], [gW, wM, 'brook']]) {   // (the valley and the ladder with the lake's side: each half drawn only where it is in view)
+        const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
+      out.dyn.water = tex.water; out.marks.struge = mouths.map(m => m.slice(0, 2));
       if (P.lakes.length) out.dyn.water = tex.water;
     }
 
@@ -463,6 +526,12 @@
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), fac = new Chunks(110, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (fac: the walls with windows; ban: the race's boards, ban2: the signs)
+    for (const [x, z, ux, uz] of mouths) {   // the culverts' mouths (as Bâlea's, js/world-balea.js): a low concrete headwall and the pipe's dark mouth at its foot (their size an assumption, the place OpenStreetMap's tunnel=yes)
+      const g = scen.get(x, z), yg = caGround(x, z), cx = x - ux * 0.5, cz = z - uz * 0.5, back = Math.max(caGround(x - ux * 1.2, z - uz * 1.2), caGround(x - ux * 2.4, z - uz * 2.4)), top = yg + clamp(back - yg + 0.35, 0.6, 1.3), ang = Math.atan2(uz, ux);
+      box(g, cx, yg - 0.6, cz, 0.35, top - yg + 0.6, 2.8, ang, [0.6, 0.58, 0.54], [0.67, 0.65, 0.61], true);
+      const mx = cx + ux * 0.19, mz = cz + uz * 0.19, r = Math.min(0.5, top - yg - 0.15), at = (k) => { const a = PI * k / 8; return [mx - uz * Math.cos(a) * r, yg + 0.05 + Math.sin(a) * r, mz + ux * Math.cos(a) * r]; };
+      for (let k = 0; k < 8; k++) g.triO([mx, yg + 0.05, mz], at(k), at(k + 1), [0.1, 0.1, 0.1], [cx - ux, yg + 0.3, cz - uz]);
+    }
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.84, 0.12, 0.12], [0.95, 0.95, 0.95], [0.1, 0.24, 0.66], [0.46, 0.7, 0.92], [0.95, 0.95, 0.95], [0.96, 0.78, 0.18], [0.84, 0.12, 0.12], [0.12, 0.14, 0.2], [0.2, 0.55, 0.32], [1, 0.55, 0.1]];   // (Chile's red, white and blue, Argentina's sky blue)
     const CR = crowdCtx({ gH: caGround, near: (x, z) => API.vrNear(x, z).dd, excluded: (x, z, hard) => excluded(x, z, hard) || hillIn(x, z), maxSlope: 0.6, water: (x, z) => API.vrWater(x, z).e > -4, shirts: fans }), crSoft = new Set();
