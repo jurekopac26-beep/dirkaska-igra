@@ -209,9 +209,11 @@
         '  egC *= mix( 1.0, 0.5 + egT.g * 1.05, ( 1.0 - egM ) * max( egR, egU * 0.5 ) );',
         '  if ( egU > 0.0 ) {',
         '    float egX = ( egV.r - egV.b ) / ( egV.r + egV.b ), egL = 0.3 + 1.45 * texture2D( eGnd, vec2( ( vEgP.x + vEgP.z ) * 0.05, vEgP.y * 0.3 + ( vEgP.x - vEgP.z ) * 0.025 ) ).g;',
-        key === 'zid' ? '    egL = mix( egL, 0.24 + texture2D( eGnd, vUv * 3.4 ).b * 1.25, 1.0 - smoothstep( 0.1, 0.13, egX ) );' : '',
+        key === 'zid' ? '    egL = mix( egL * ( 0.66 + 0.68 * texture2D( eGnd, vec2( vUv.x * 4.3, vUv.y * 0.5 + 0.21 ) ).g ), 0.24 + texture2D( eGnd, vUv * 3.4 ).b * 1.25, 1.0 - smoothstep( 0.1, 0.13, egX ) );' : '',
         '    egC *= mix( 1.0, egL, egU * ( 1.0 - egM ) * smoothstep( 0.04, 0.055, egX ) );',
         '  }',
+        key === 'zid' ? '  float egG = smoothstep( 0.1, 0.13, ( egV.r - egV.b ) / ( egV.r + egV.b ) ) * ( 1.0 - smoothstep( 0.07, 0.1, ( egV.r - egV.g ) / ( egV.r + egV.g ) ) ) * ( 1.0 - egM );' : '',   // (gneiss: dark blotches, pale lichen)
+        key === 'zid' ? '  if ( egG > 0.0 ) { egC *= mix( 1.0, 0.6 + 0.85 * texture2D( eGnd, vUv * 1.3 + 0.4 ).g, egG ); egC = mix( egC, vec3( 0.6, 0.6, 0.52 ), 0.55 * egG * smoothstep( 0.6, 0.74, texture2D( eGnd, vUv * 2.6 + 0.17 ).g ) ); }' : '',
         '  diffuseColor.rgb *= egC / egV;',
         '}'].join('\n'));
     };
@@ -232,8 +234,7 @@
         '#include <color_fragment>',
         'if ( vColor.g > vColor.r * 1.02 ) {',
         '  vec3 elG = abs( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ) );',
-        '  float elS = texture2D( eLeaf, vec2( vOuW.x + vOuW.z, vOuW.y * 1.25 ) * 0.42 ).r, elT = texture2D( eLeaf, vOuW.xz * 0.42 ).r;',
-        '  float elL = mix( elS, elT, smoothstep( 0.35, 0.8, elG.y ) ), elF = abs( dot( normalize( vElN ), normalize( vElV ) ) );',
+        '  float elL = texture2D( eLeaf, ( elG.y > max( elG.x, elG.z ) ? vOuW.xz : elG.x > elG.z ? vOuW.zy : vOuW.xy ) * 0.42 ).r, elF = abs( dot( normalize( vElN ), normalize( vElV ) ) );',
         '  if ( elL < 0.98 - elF * 1.75 ) discard;',
         '  float elT2 = texture2D( eLeaf, vOuW.xz * 0.031 + vOuW.y * 0.017 ).r - 0.6;',
         '  diffuseColor.rgb *= ( 0.5 + elL * 0.95 ) * vec3( 1.0 + elT2 * 0.34, 1.0 + elT2 * 0.1, 1.0 - elT2 * 0.2 );',
@@ -241,6 +242,37 @@
     };
     m.customProgramCacheKey = () => 'ellaListje';
     return m;
+  }
+  /* The shared verge's tufts and ferns (BT.tuft and BT.cushion of js/world-chase-bt*.js, the 'rob' meshes) are cones of five and of six sides: under
+     the chase camera small green pyramids. Once they are all placed, each becomes grass blades or a fern's fronds: the same place, size and colours.
+     Whatever is no such cone (patches of soil, stones, any later shape) stays as it is; so do the cones over 35 m from the barrier. No new meshes. */
+  function eBlades(root, mat, cut) {
+    const R = rng(5881), m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, n = [0, 0];
+    m.onBeforeCompile = (sh, r) => { pre(sh, r); sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader; sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader; };   // (both faces lit as the upper one)
+    m.customProgramCacheKey = () => 'ellaBilke';
+    root.traverse((o) => { if (!o.isMesh || !o.userData.rob || o.material !== mat || o.geometry.index) return;
+      const G = o.geometry.attributes; o.material = m; if (Object.keys(G).length !== 3 || !G.position || !G.normal || !G.color) return;
+      const p = G.position.array, q = G.normal.array, c = G.color.array, nT = G.position.count / 3, P = new Float32Array(p.length * 2), Q = new Float32Array(p.length * 2), K = new Float32Array(p.length * 2); let w = 0, any = 0;
+      const top = (t) => {   // where triangle t's top corner begins, if its other two are level and lower (else -1)
+        const a = t * 9, y = [p[a + 1], p[a + 4], p[a + 7]], k = y[0] > y[1] ? (y[0] > y[2] ? 0 : 2) : y[1] > y[2] ? 1 : 2, u = y[k === 0 ? 1 : 0], v = y[k === 2 ? 1 : 2]; return Math.abs(u - v) < 2e-3 && y[k] - u > 0.05 ? a + 3 * k : -1; };
+      const put = (x, y, z, nx, ny, nz, C, f) => { P[w] = x; P[w + 1] = y; P[w + 2] = z; Q[w] = nx; Q[w + 1] = ny; Q[w + 2] = nz; K[w] = C[0] * f; K[w + 1] = C[1] * f; K[w + 2] = C[2] * f; w += 3; };
+      for (let t = 0; t < nT;) { const a = top(t); let e = t + 1; if (a >= 0) while (e < nT) { const b = top(e); if (b < 0 || Math.abs(p[b] - p[a]) + Math.abs(p[b + 1] - p[a + 1]) + Math.abs(p[b + 2] - p[a + 2]) > 4e-3) break; e++; }
+        const k = e - t; let x = 0, z = 0; if (k === 5 || k === 6) { for (let v = t * 9; v < e * 9; v += 3) if (p[v + 1] < p[a + 1] - 0.04) { x += p[v] / (2 * k); z += p[v + 2] / (2 * k); } }
+        if ((k !== 5 && k !== 6) || vrNear(x, z).dd > 35) { for (let v = t * 9; v < e * 9; v++, w++) { P[w] = p[v]; Q[w] = q[v]; K[w] = c[v]; } t = e; continue; }
+        let b = t * 9; while (p[b + 1] > p[a + 1] - 0.04) b += 3;   // (a corner at the foot)
+        const y = p[b + 1], h = p[a + 1] - y, r = Math.hypot(p[b] - x, p[b + 2] - z), cb = [c[b], c[b + 1], c[b + 2]], ct = [c[a], c[a + 1], c[a + 2]], a0 = R() * TAU; any++; n[k - 5]++;
+        if (k === 5) { const dry = R() < 0.25 ? 0.45 : 0.08, tp = [lerp(ct[0], 0.5, dry), lerp(ct[1], 0.47, dry), lerp(ct[2], 0.24, dry)];
+          for (let i = 0; i < 9; i++) { const inn = i < 3, d = a0 + i * 2.4 + (R() - 0.5) * 0.7, ux = Math.cos(d), uz = Math.sin(d), s = r * (inn ? 0.08 : 0.2), L = r * (inn ? 0.25 + 0.2 * R() : 0.85 + 0.55 * R()), hh = h * (inn ? 1 + 0.4 * R() : 0.55 + 0.4 * R()), wd = r * (0.1 + 0.07 * R()), f = 0.84 + 0.34 * R();
+            put(x + ux * s - uz * wd, y, z + uz * s + ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * s + uz * wd, y, z + uz * s - ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * L, y + hh, z + uz * L, ux * 0.15, 0.99, uz * 0.15, tp, f * 1.1); }
+        } else { const cs = [lerp(cb[0], ct[0], 0.7), lerp(cb[1], ct[1], 0.7), lerp(cb[2], ct[2], 0.7)];
+          for (let i = 0; i < 6; i++) { const d = a0 + (i + (R() - 0.5) * 0.5) * TAU / 6, ux = Math.cos(d), uz = Math.sin(d), L = r * (0.95 + 0.45 * R()), hm = h * (0.7 + 0.45 * R()), ht = hm * (0.35 + 0.35 * R()), wd = L * 0.19, f = 0.86 + 0.28 * R(), l = L * 0.52;
+            const A = [x + ux * l - uz * wd, y + hm, z + uz * l + ux * wd], B = [x + ux * l + uz * wd, y + hm, z + uz * l - ux * wd];   // (a frond: up from the root, widest in the middle, its end hanging)
+            put(x + ux * r * 0.05, y, z + uz * r * 0.05, ux * 0.3, 0.95, uz * 0.3, cb, f * 0.85); put(...A, 0, 1, 0, cs, f); put(...B, 0, 1, 0, cs, f);
+            put(...A, 0, 1, 0, cs, f); put(x + ux * L, y + ht, z + uz * L, ux * 0.45, 0.89, uz * 0.45, ct, f * 1.08); put(...B, 0, 1, 0, cs, f); } }
+        t = e; }
+      if (!any) return; const g = new THREE.BufferGeometry(); for (const [k, A] of [['position', P], ['normal', Q], ['color', K]]) g.setAttribute(k, new THREE.BufferAttribute(A.slice(0, w), 3));
+      g.computeBoundingSphere(); o.geometry = g; });
+    return n;
   }
   function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them) in the soft look A (AB, docs/drevesa-a.md): 0 a broadleaf tree of the
     // forest (a jak or a mango: a dark, dense crown of four clumps), 1 a tall grevillea or eucalyptus (a pale trunk, an airy grey-green crown in
@@ -965,10 +997,66 @@
     if (World.ext.ellaDan) World.ext.ellaDan({ scen, CR, crSoft, excl, exclPush, caGround, vrNear, stNear, SC, sStart, sFin, def, tukTuk, tukCols, out });   // the race day beside the road (js/world-ella-dan.js)
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
+    /* ---- the cut banks (25. 12. 2026): beside the road the height model's coarse grid leaves a flat strip and a soft slope, while the real road is cut into the hillside: red lateritic earth in the cuts, weathered
+       gneiss under it. How high a cut stands is reckoned, not surveyed (OSM and the height model hold no cuts): the hillside's own fall over 5 m, half the real road with its shoulder and drain, 3.2 m at most.
+       Beyond the ditch only (bar + 1.9 m and more), nothing here collides. From its foot up: fallen earth, the steep face, the dark zone of the roots, the lip of grass, the top that runs into the slope ---- */
+    const M2 = 2 * N - 1, bGrd = new Chunks(120, true), nzA = valueNoise2(5861, 7.3), nzB = valueNoise2(5862, 2.6), nzC = valueNoise2(5863, 17), BKX = new Set(), nBank = [0, 0];
+    const er = [0.48, 0.31, 0.22], gn = [0.47, 0.41, 0.335], hu = [0.37, 0.26, 0.175], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, weathered gneiss, the soil under the roots, fern)
+      mix = (a, b, f) => { f = clamp(f, 0, 1); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
+    const BP = [-1, 1].map((side) => {   // (by half stations, 1 m: eight points across the bank, metres from the axis and heights over the road)
+      const si = side > 0 ? 1 : 0, B = si ? T.br : T.bl, z0 = side * 400, H = new Float32Array(M2), yF = new Float32Array(M2), foot = new Float32Array(M2), E = new Float32Array(M2), out_ = new Array(M2).fill(null);
+      const gF = (k, o) => { const q = PtF(k / 2, side * o, 0); return caGround(q[0], q[2]) - q[1]; };
+      const free = (k, o) => { const q = PtF(k / 2, side * o, 0), x = q[0], z = q[2]; if (excluded(x, z) || stNear(x, z).d < 4) return false; const n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - k / 2) <= 8 && n.lat * side > 0; };
+      const even = () => { const d = 0.35 * T.ds / 2; for (let k = 1; k < M2; k++) H[k] = Math.min(H[k], H[k - 1] + d); for (let k = M2 - 2; k >= 0; k--) H[k] = Math.min(H[k], H[k + 1] + d); };   // (it rises and falls 0.35 m to a metre at most)
+      for (let k = 0; k < M2; k++) { const i = k >> 1, j = Math.min(N - 1, i + (k & 1)), b = foot[k] = (B[i] + B[j]) / 2 + 1.9, s = k * T.ds / 2;
+        if (bk[si][i] || bt[si][i] || bk[si][j] || bt[si][j]) continue;
+        let no = false; for (let d = -6; d <= 6 && !no; d++) no = !!onBr[Math.max(0, Math.min(N - 1, i + d))]; if (no) continue;
+        const y = yF[k] = gF(k, b); if (y < -1.4 || gF(k, b + 12) - y < 2.2) continue;
+        const h = clamp((gF(k, b + 22) - gF(k, b + 7)) / 15 * 5, 0, 3.2) * (0.74 + 0.5 * nzA(s, z0) + 0.26 * (nzB(s, z0) - 0.5));
+        if (h > 0.3 && [0, 1.6, 3.6].every(d => free(k, b + d))) H[k] = h; }
+      even();
+      // as high as its top still runs out on the hillside within 13 m and nothing else stands in it
+      const end = (k, h) => { const y = yF[k] + h, oL = foot[k] + 0.3 * h + 0.5; for (let o = oL + 0.3; o < foot[k] + 13; o += 0.5) if (gF(k, o) >= y + 0.2 * (o - oL)) return o; return 0; };
+      for (let k = 0; k < M2; k++) { let h = H[k], e = 0; if (!(h > 0)) continue; for (let q = 0; q < 7 && !(e = end(k, h)); q++) h *= 0.75;
+        for (let o = foot[k] + 0.3 * h + 1.5; e && o < e; o += 1.5) if (!free(k, o)) e = 0;
+        H[k] = e ? h : 0; }
+      even();
+      for (let k = 0; k < M2;) { if (!(H[k] > 0)) { k++; continue; } let j = k, m = 0; while (j < M2 && H[j] > 0) m = Math.max(m, H[j++]); if (m < 0.9) H.fill(0, k, j); k = j; }   // (no short low humps)
+      for (let k = 0; k < M2; k++) if (H[k] > 0) E[k] = end(k, H[k]) || foot[k] + 6;
+      for (let k = 0; k < M2; k++) { if (!(H[k] > 0) && !(H[k - 1] > 0) && !(H[k + 1] > 0)) continue;
+        const b = foot[k], y = H[k] > 0 ? yF[k] : gF(k, b), s = k * T.ds / 2, h = H[k] * sstep(0, 1.1, H[k]), w = Math.max(0.3, H[k]), u = Math.min(1, h), nb = (q) => nzB(s, z0 + q) - 0.5;
+        const t = 0.16 + 0.28 * nzA(s, z0 + 50), a2 = nb(130) * 0.6 * u, P = [[b - 0.15, -0.06]], put = (o, v) => { const l = P[P.length - 1][0]; o = Math.max(o, l + 0.03); P.push([o, Math.max(y + v, gF(k, o) - 0.07)]); return o; };
+        let o = put(b + 0.8 * t * w + 0.1 + nb(90) * 0.55 * u, t * h);   // (the fallen earth's top, the face's lower and upper ledge, under the roots, the lip)
+        o = put(o + 0.1 * w + a2, lerp(t, 1, 0.36) * h); o = put(o + 0.07 * w + nb(150) * 0.5 * u, lerp(t, 1, 0.7) * h); o = put(o + 0.04 * w - a2 * 0.4, 0.95 * h); o = put(o + 0.2, h);
+        const oE = Math.max(E[k - 1] || 0, E[k], E[k + 1] || 0, o + 0.5), yE = gF(k, oE) - 0.08; P[0][1] = y - 0.06; put((o + oE) / 2, h / 2 + (yE - y) / 2 + 0.06 * u); P.push([oE, yE]);
+        out_[k] = { h, s, P, ov: sstep(0.39, 0.57, nzC(s, z0 + 60)) }; nBank[si] += h > 0 ? T.ds / 2 : 0;
+        for (const d of [0, 6, 13]) { const q = PtF(k / 2, side * (b + d), 0), a = Math.floor(q[0] / 12), e = Math.floor(q[2] / 12); for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) BKX.add((a + da) * 65536 + e + de); } }
+      const col = (k) => { const e = out_[k]; if (e.C) return e; const { s, h, P, ov } = e, W = e.W = P.map(p => PtF(k / 2, side * p[0], p[1])), nb = (q) => nzB(s, z0 + q) - 0.5;
+        const m = sstep(0.42, 0.6, nzC(s, z0)) * sstep(0.9, 2, h), low = 1 - sstep(0.3, 1, h), wet = sstep(0.5, 0.75, nzA(s, z0 + 210)), v = 0.92 + 0.2 * nzB(s, z0 + 170);
+        const gr = (p, o) => mix(eCol(p[0], p[2], caGround(p[0], p[2]), 0.97, Math.max(4, o - foot[k] + 1.9)), eGCol(p[0], p[2]), 0.25), gT = gr(W[5], P[5][0]), gM = gr(W[6], P[6][0]), gE = eGCol(W[7][0], W[7][2]), fT = mix(gT, fe, 0.5);
+        // (bare red earth with weathered gneiss in the higher faces; grown over in stretches, always where it is low, more under the lip and at a damp foot)
+        e.C = [mix(mul(er, 0.94 * v), fT, low + 0.5 * wet + 0.45 * ov + nb(190)), mix(mul(mix(er, gn, m * 0.6), v), fT, low + 0.3 * wet + 0.5 * ov + nb(210)), mix(mul(mix(er, gn, m), v), fT, low + 0.75 * ov + nb(230) * 1.3 - 0.1),
+          mix(mul(mix(er, gn, m * 0.8), v), fT, low + 0.8 * ov + nb(250) * 1.4), mix(mul(mix(er, hu, 0.7), 0.74 + 0.3 * nzB(s, z0 + 310)), fT, low + 0.2 + 0.5 * ov + nb(270)), mix(hu, gT, 0.55 + 0.3 * low + nb(290)), gT, gM, gE];
+        return e; };
+      for (let k = 0; k + 1 < M2; k++) { if (!out_[k] || !out_[k + 1] || !(out_[k].h + out_[k + 1].h > 0)) continue;
+        const a = col(k), b = col(k + 1), g = bGrd.get(a.W[3][0], a.W[3][2]), ins = PtF(k / 2 + 0.25, side * (foot[k] + 6), -6), uF = (e, p) => [e.s / 10, p[1] / 10], uG = (e, p) => [p[0] / 10, -p[2] / 10];
+        for (let q = 0; q < 7; q++) { const u = q < 5 ? uF : uG, c0 = q < 5 ? q : q + 1, A = a.W, D = b.W; g.quadO(A[q], D[q], D[q + 1], A[q + 1], a.C[c0], ins, [u(a, A[q]), u(b, D[q]), u(b, D[q + 1]), u(a, A[q + 1])], [a.C[c0], b.C[c0], b.C[c0 + 1], a.C[c0 + 1]]); } }
+      return out_; });
+    const bankAt = (x, z) => {   // how high the bank stands over the ground's mesh at (x, z) (0 off the banks), and whether that is its face
+      BNK.up = 0; BNK.face = false; if (!BKX.has(Math.floor(x / 12) * 65536 + Math.floor(z / 12))) return BNK; const n = vrNear(x, z), i = n.i; if (i < 0 || n.dd < 1.5) return BNK;
+      const o = Math.abs(n.lat), e = BP[n.lat > 0 ? 1 : 0][clamp(Math.round(2 * (i + ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds)), 0, M2 - 1)]; if (!e || !(e.h > 0)) return BNK;
+      const p = e.P; if (o <= p[0][0] || o >= p[7][0]) return BNK; for (let q = 0; q < 7; q++) if (o <= p[q + 1][0]) { const f = (o - p[q][0]) / Math.max(0.01, p[q + 1][0] - p[q][0]); BNK.up = Math.max(0, T.hy[i] + lerp(p[q][1], p[q + 1][1], f) - caGround(x, z)); BNK.face = q < 4; break; }
+      return BNK; }, BNK = { up: 0, face: false }, bkGround = (x, z) => caGround(x, z) + bankAt(x, z).up;
+
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
     const tMatT = eLeafMat(cut), NR = 55;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 and 7)
     const tk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(eTreeGeo(k), tMatT, 96));
+    { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
+      for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
+        if (r < 0.62) { const o = lerp(P[4][0], P[5][0] + 0.5, r2); put(si, k, o, P[5][1] - 0.14, 0.75 + r3 * 0.55, 0.5 + r4 * 0.55, c); }
+        if (r5 < 0.28) put(si, k, P[0][0] + 0.1 + r2 * 0.3, P[0][1] - 0.02, 0.6 + r3 * 0.5, 0.4 + r4 * 0.5, c);
+        else if (r5 > 0.45 && e.ov > 0.35 && e.h > 0.9) { const q = r2 < 0.5 ? 1 : 2, f = r2 * 2 % 1; put(si, k, lerp(P[q][0], P[q + 1][0], f) + 0.05, lerp(P[q][1], P[q + 1][1], f) - 0.16, 0.7 + r3 * 0.5, 0.42 + r4 * 0.4, [0.74 + r3 * 0.12, 0.9 + r4 * 0.1, 0.82]); } } }
     let nTrees = 0, nShrubs = 0;
     // a broadleaf tree's crown stays off the asphalt: the unit crown (above 0.3 of its height) turned and scaled as the instance, against the
     // road's own edge; a crown over the edge line hid the bend from the chase camera (3.37 km after the start, 23. 12. 2026)
@@ -1009,7 +1097,7 @@
           // 7 m at 10-20 m and 9-10 m beyond 80 m (nine in ten of its cells under 9, 11 and 16-18 m)
           if (sp < 2) { const k = 0.55 + 0.45 * sstep(10, 100, hd); hgt *= k; wid *= k; if (hd < NR) sp += 6; }
           if (sp === 6 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
-          else tk[sp].add(x, caGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
+          else tk[sp].add(x, bkGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
       }
@@ -1077,40 +1165,53 @@
     }
     tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k < 4 || k > 5));   // (NIZKA: the shrubs and the tufts cast no shadow)
 
-    /* ---- the stones: grey gneiss boulders at the foot of the cuts and in the forest, crags where the slope is steep ---- */
+    /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in
+       ledges where the slope is steep; in the ground's own mesh (bGrd), their feet stained by the red soil ---- */
+    let nRock = 0;
     {
-      const RW = rng(5851), grey = [[0.5, 0.49, 0.46], [0.56, 0.54, 0.5], [0.44, 0.43, 0.41], [0.52, 0.47, 0.42]];
-      const rockC = () => grey[Math.floor(RW() * grey.length)];
-      API.ROCK_SMOOTH = false;
-      const off = new GB();   // (the stones on a side road: drawn as before, never added)
-      for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
-        if (RW() > 0.3) continue;
-        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || stNear(x, z).d < 3 || vrDist(x, z) > LOD.cap(90)) continue;
-        const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rock(inSR(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.3);
-      }
-      for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags where the slope is steep
+      const RW = rng(5851), gns = [[0.5, 0.455, 0.38], [0.55, 0.5, 0.42], [0.43, 0.39, 0.33], [0.5, 0.44, 0.37]], soil = [0.38, 0.28, 0.2];
+      const col0 = () => vary(gns[Math.floor(RW() * gns.length)], RW, 0.08);
+      // a block round (x, z) on height y, half sizes rx, rz and height ry, turned by rot; prof: rings [height, width]; bed: how far it leans with its beds
+      const eRock = (g, x, y, z, rx, ry, rz, rot, c, prof, n, bed) => {
+        const cr = Math.cos(rot), sr = Math.sin(rot), jr = [], ph = RW() * TAU, V = []; for (let i = 0; i < n; i++) jr.push(0.9 + 0.22 * RW());
+        prof.forEach(([h, w], j) => { const l = []; for (let i = 0; i < n; i++) { const a = ph + (i + 0.3 * (jr[i] - 1)) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), k = Math.pow(Math.abs(ca) ** 3 + Math.abs(sa) ** 3, -1 / 3) * jr[i] * w * (0.95 + 0.1 * RW());
+          const u = ca * k * rx + bed * h * ry, v = sa * k * rz, dy = j ? (0.14 * (jr[i] - 1) + 0.05 * (RW() - 0.5)) * ry + bed * 0.35 * u * (h > 0.05 ? 1 : 0) : 0; l.push([x + u * cr - v * sr, y + h * ry + dy, z + u * sr + v * cr]); } V.push(l); });
+        const J = V.length, tp = [0, 1, 2].map(q => V[J - 1].reduce((s, p) => s + p[q], 0) / n); tp[1] += 0.07 * ry;
+        const nr = (j, i) => { const l = V[j], a = l[(i + 1) % n], b = l[(i + n - 1) % n], u = V[Math.min(J - 1, j + 1)][i], d = V[Math.max(0, j - 1)][i], e = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], f = j < J - 1 ? [u[0] - d[0], u[1] - d[1], u[2] - d[2]] : [tp[0] - d[0], tp[1] - d[1], tp[2] - d[2]];
+          let v = [f[1] * e[2] - f[2] * e[1], f[2] * e[0] - f[0] * e[2], f[0] * e[1] - f[1] * e[0]]; const L = Math.hypot(...v) || 1, o = (v[0] * (l[i][0] - x) + v[2] * (l[i][2] - z)) < 0 ? -1 : 1; return v.map(t => t / L * o); };
+        const NR_ = V.map((l, j) => l.map((p, i) => nr(j, i))), inn = [x, y + ry * 0.35, z], cl = prof.map(([h], j) => j ? mul(c, 0.86 + 0.16 * h + 0.08 * (RW() - 0.5)) : mix(mul(c, 0.7), soil, 0.6)), wd = Math.PI * (rx + rz) / 10;
+        for (let j = 0; j + 1 < J; j++) for (let i = 0; i < n; i++) { const e = (i + 1) % n, A = V[j][i], B = V[j][e], C = V[j + 1][e], D = V[j + 1][i], uv = (t, p) => [t / n * wd, p[1] / 10];
+          g.quadON(A, B, C, D, NR_[j][i], NR_[j][e], NR_[j + 1][e], NR_[j + 1][i], inn, cl[j], cl[j], cl[j + 1], cl[j + 1], [uv(i, A), uv(i + 1, B), uv(i + 1, C), uv(i, D)]); }
+        for (let i = 0; i < n; i++) { const e = (i + 1) % n, A = V[J - 1][i], B = V[J - 1][e], uv = p => [p[0] / 10, -p[2] / 10]; g.triON(A, B, tp, NR_[J - 1][i], NR_[J - 1][e], [0, 1, 0], inn, cl[J - 1], cl[J - 1], mul(c, 1.04), uv(A), uv(B), uv(tp)); }
+        nRock++; };
+      const KAMEN = [[-0.25, 0.9], [0.18, 1.02], [0.6, 0.93], [0.9, 0.6]], GREBEN = [[-0.3, 1], [0.28, 0.98], [0.32, 0.84], [0.6, 0.8], [0.64, 0.64], [0.9, 0.52]];
+      for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // blocks at the foot of the cuts and in the forest, in twos and threes
+        if (RW() > 0.34) continue;
+        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.35 + 0.8 * RW() * RW(), rot = RW() * TAU, n = 1 + Math.floor(RW() * 2.6), c = col0(); if (caSlope(x, z) < 0.4) continue;
+        for (let q = 0; q < n; q++) { const k = sz * (q ? 0.35 + 0.35 * RW() : 1), a = rot + q * 2.2, x1 = x + (q ? Math.cos(a) * (sz + k * 1.1) : 0), z1 = z + (q ? Math.sin(a) * (sz + k * 1.1) : 0);
+          if (vrNear(x1, z1).dd < k + 0.6 || excluded(x1, z1, 1) || inSR(x1, z1) || stNear(x1, z1).d < 3 || bankAt(x1, z1).face || vrDist(x1, z1) > LOD.cap(90)) continue;
+          eRock(bGrd.get(x1, z1), x1, bkGround(x1, z1), z1, k * (1 + 0.35 * RW()), k * (1.05 + 0.4 * RW()), k * (0.8 + 0.3 * RW()), rot + (RW() - 0.5) * 0.6, vary(c, RW, 0.05), KAMEN, k > 0.6 ? 9 : 7, 0.12); } }
+      for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // outcrops where the slope is steep
         if (RW() < 0.4) continue;
-        const [x, z] = onSide(s, side, 8 + RW() * 110); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110)) continue;
-        const sl = caSlope(x, z); if (sl < 0.85) continue;
-        const g = scen.get(x, z), n = 2 + Math.floor(RW() * 2), b0 = vary(rockC(), RW, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = 1.8 + RW() * 3.5, qx = x + (RW() - 0.5) * 9, qz = z + (RW() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(inSR(qx, qz) ? off : g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.8 + RW() * 0.7), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); }
-      }
+        const [x, z] = onSide(s, side, 8 + RW() * 110), rot = RW() * TAU, n = 2 + Math.floor(RW() * 2), c = col0(); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110) || caSlope(x, z) < 0.85) continue;
+        for (let q = 0; q < n; q++) { const r0 = 1.6 + RW() * 2.8, x1 = x + (RW() - 0.5) * 9, z1 = z + (RW() - 0.5) * 9; if (vrNear(x1, z1).dd < r0 + 1.2 || excluded(x1, z1, 1) || inSR(x1, z1) || bankAt(x1, z1).face) continue;
+          eRock(bGrd.get(x1, z1), x1, bkGround(x1, z1) - r0 * 0.15, z1, r0 * (1 + 0.5 * RW()), r0 * (0.95 + 0.4 * RW()), r0 * (0.75 + 0.3 * RW()), rot + (RW() - 0.5) * 0.5, vary(c, RW, 0.05), GREBEN, 10, 0.16); } }
     }
 
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    scen.addTo(sceneryGroup, matV, true, true); bGrd.addTo(root, gMat, false, true);   // (bGrd: the cut banks and the rocks)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     const naBetonu = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (L) for (const e of L) if (e.pot && Math.hypot(x - e.x, z - e.z) < e.r + 0.6) return true;   // (the footpaths, the steps, the footbridge)
       const q = vrNear(x, z); if (q.i < 0 || Math.abs(q.lat) > 9) return false; for (let d = -2; d <= 2; d++) if (onBr[Math.max(0, Math.min(N - 1, q.i + d))]) return true; return false; };   // (a bridge's deck and its paved verge)
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: caGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    API.ROCK_SMOOTH = false;   // (the shared verge's stones and cones keep their flat faces: eBlades knows them by those)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: bkGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 || bankAt(x, z).face });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    const nBil = eBlades(root, matV, cut);
     out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
-      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, far: !!FAR };   // (read by the tests)
+      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
     return out;
   }
