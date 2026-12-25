@@ -78,7 +78,16 @@
   // (the user's choice »Skrij neprikazljive«, #1766 17. 12. 2026: a car that draws its own kit (M.kit) is offered only the parts it draws
   // (its def's mounts ∩ DELI.has: a mount added later, the part's menu there by itself); a part DELI never draws (the service) as before;
   // a car without a kit (its parts the garage's own levels) every part)
-  const shows = (el, id) => { const Mm = model(id || S.car); if (!Mm || !Mm.kit || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); return !!(mt && mt[el]); };
+  // (K110, 24. 12. 2026: an old body without a kit that has mounts of its own (js/deli/stara.js: its def.mounts.lupina) the same: only what it
+  // draws; an old body without mounts every part, as before)
+  // (the user's choice, K195 24. 12. 2026: FORMULA ORKAN, TAIFUN LM and SAMUM 4x4 offer the tyres, the brakes and the aero kit as any other
+  // car, with a mount for them or without: their effect and the garage's own look of the level (js/garage3d.js partsFor))
+  // (24. 12. 2026, the user: »menjaš vse elemente na vseh vozilih«: the rims on the three and the wing on the two that have no mount for it too,
+  // as before their mounts; and on every car a part it already has, mount or not: to change it or take it off, owned())
+  const VEDNO = { formula: ['gume', 'zavore', 'aero', 'platisca', 'krilo'], lm: ['gume', 'zavore', 'aero', 'platisca', 'krilo'], truck: ['gume', 'zavore', 'aero', 'platisca'] };
+  const owned = (el, id) => { const k = S.cars[id || S.car]; return !!(k && k.parts && k.parts[el]); };
+  const place = (el, id) => { const Mm = model(id || S.car); if (Mm && VEDNO[Mm.id] && VEDNO[Mm.id].includes(el)) return true; if (!Mm || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); if (!Mm.kit && !(mt && mt.lupina)) return true; return !!(mt && mt[el]); };
+  const shows = (el, id) => place(el, id) || owned(el, id);
   const findOpt = (el, en) => { const E = EL[el]; for (let t = 0; t < 4; t++) { const j = E.c[t][1].findIndex(o => o[0][1] === en); if (j >= 0) return [t, j]; } return null; };
   // (the stock part among the options (the tyres': Touring, docs/deli.md); what is on a car: its own part, else that one)
   const STOCK = { gume: findOpt('gume', 'Touring') }, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
@@ -93,7 +102,15 @@
     zmigavci: [[['Oranžne žarnice', 'Amber bulbs']], [['Prozorni', 'Clear'], 'Clear', 1500], [['LED', 'LED'], 'LED, clear', 3000], [['Tekoči', 'Sequential'], 'Sequential', 5000]] };
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
   const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
-  const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el);
+  // (24. 12. 2026: what no tap finds on a car, by a link too, out of its tyres' menu (every car has it): no mirrors or bumper as sold, no
+  // glass in the doors, no filter in the bay, the grille one with the tilting bonnet, no roof part to tap on a body without a kit or a short roof)
+  const REL_GUME = { aero: ['formula', 'lm', 'truck', 'muscle', 'kaze', 'ev', 'rally', 'hudournik', 'pescenjak', 'srsen', 'bizon'],
+    filter_zraka: ['formula', 'lm', 'muscle', 'kaze', 'ev', 'rally', 'srsen', 'titan', 'cisterna'],
+    ogledala: ['truck', 'muscle', 'kaze', 'ev', 'rally', 'slonmt', 'nosorogmt', 'mamut', 'goljat', 'strelica', 'hudournik', 'pescenjak', 'hrosc', 'srsen', 'blisk', 'bizon', 'titan', 'cisterna'],
+    zatemnitev: ['levk', 'goljat', 'strelica', 'pescenjak', 'sovadirka', 'gad', 'blisk', 'bizon', 'lisica'], maska: ['kamen', 'zrcalni'],
+    streha: ['muscle', 'kaze', 'ev', 'rally'], stresna_zajemalka: ['muscle', 'kaze', 'ev', 'rally', 'jelen', 'tiger'] };
+  const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el)
+    .concat(el === 'gume' ? Object.keys(REL_GUME).filter(e => EL[e] && (REL_GUME[e].includes((model(id || S.car) || {}).id) ? shows(e, id) : owned(e, id) && !place(e, id))) : []);   // (a part it has with no place for it: to change it or take it off)
   const D4P = {};
   for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
   // (an option's price for a car (none: the one on the table): the drawer's own, else the shop's, GarageShop.price: every part dearer on a
@@ -785,7 +802,9 @@
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); if (!on) { closeMenu(); return; } }   // (#1766, 19. 12.: a tap on either lamp lights or puts out both at once)
     // (#1766, 19. 12.: the doors, the boot lid and the bonnet each on its own, any of them open at once; an open one stays open whatever
     // else is tapped (a menu shut, back), it shuts only when tapped itself; the camera home again)
-    if ((h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
+    // (N20, 24. 12. again: the bonnet up with the camera over the bay and no menu, tapped: its menu (the car's that has one); tapped again: shut)
+    const hoodMenu = h.key === 'car:hood' && hoodView && !menu && shows('hauba');
+    if (!hoodMenu && (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
     if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
       closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart('hood', false); }
     let m = null;
@@ -1184,7 +1203,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { shows, REL, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
+    window.__garage = { shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
       get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

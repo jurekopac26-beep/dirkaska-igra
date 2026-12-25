@@ -55,9 +55,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zmigavci: { front: { x: 2.952, y: 1.2, z: 0.98, w: 0.2, h: 0.07, part: 'hood' }, side: { x: 1.2, y: 1.9, z: 1.17, host: 'body' },
         rear: { x: -3.108, y: 1.5, z: 0.73, hosts: ['tailL', 'tailR'] } },
       relijske_luci: { bumper: [3.114, 1.0, 0.75], nose: [3.033, 1.95], intake: [3.033, 1.55, 1.24, 0.6], roof: [0.86, 0.6], pod: [3.1, 1.9, 1.52, 0.6], foot: 1.14, part: 'bumperF' },
-      // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels; no exhaust of the garage's (the stock pipes under
-      // the frame) and no boot; the tow points in place of the hooks and the hitch; the flaps in place of the stock ones behind the wheels
+      // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels; the garage's exhaust under the frame's end on the left (in the place of the stock
+      // silencer and tail pipe under the frame; the centre exits beside the hitch, mid); no boot; the tow points in place of the hooks and the hitch; the flaps in place of the stock ones behind the wheels
       zadnje_luci: { x: -3.085, zc: 0.73, yc: 1.68, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.08, -0.09], [0.08, -0.09], [0.08, 0.09], [-0.08, 0.09]], hosts: ['tailL', 'tailR'] },
+      auspuh: { x: -3.16, y: 1.12, z: -0.6, r: 0.06, len: 0.22, part: 'body', hang: 1.416, drum: 1.12, pipe: 1.1, pipeX: 0.3, mid: -0.6 },   // (under the box's floor, over the bumper bar, on the stock one's side)
       vlecne_kljuke: { f: [3.12, 0.93, 0.42], r: [-3.13, 0.9, 0.3] },
       lovilci_blata: { x: [1.24, -2.98], z: [0.82, 1.24], y: [1.42, 0.32], part: 'body' },
       // (sklop 2 · streha) the cab's roof: the sunroof between the wing and the lamps' bar, the scoop ahead of it, the aerials; no louvres
@@ -262,11 +263,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           bar([K.fx + 0.34, 0.6, -0.5], [2.5, 0.93, -0.42], 0.02, STL);
           if (K.hi) bar([K.fx + 0.1, 0.925, -0.44], [K.rx - 0.1, 0.925, -0.44], 0.01, LN);                 // the brake line under the left rail
           // (the exhaust: from the engine's downpipe outside the right rail, the drum on two hangers, out ahead of the right tank)
+          // (the garage's exhaust: out under the frame's end instead, mounts.auspuh; the downpipe stays)
           bar([1.3, 0.98, 0.58], [1.05, 1.06, 0.64], 0.045, PIPE); bar([1.05, 1.06, 0.64], [0.3, 1.06, 0.64], 0.045, PIPE);
-          K.cyl([0.3, 1.06, 0.64], [-0.35, 1.06, 0.64], 0.1, DRUM, { n: 5 });
-          bar([-0.35, 1.06, 0.64], [-0.44, 1.0, 0.98], 0.04, PIPE);
-          if (K.hi) for (const x of [0.18, -0.23]) bar([x, 1.15, 0.62], [x, 1.17, 0.5], 0.012, STL);
+          if (!K.fitted.auspuh) { K.cyl([0.3, 1.06, 0.64], [-0.35, 1.06, 0.64], 0.1, DRUM, { n: 5 });
+            bar([-0.35, 1.06, 0.64], [-0.44, 1.0, 0.98], 0.04, PIPE);
+            if (K.hi) for (const x of [0.18, -0.23]) bar([x, 1.15, 0.62], [x, 1.17, 0.5], 0.012, STL); }
         }, { sub: 'dno', noCrush: true, inner: true });
+        K.part('body', () => K.deli('auspuh', () => {}));   // (the garage's exhaust under the frame's end, over the bumper bar: mounts.auspuh; the stock one out to the side under the box)
         // ---- the rear bumper bar across the frame's end, the towing hitch, the reflectors ----
         K.part('bumperR', () => {
           K.box(-3.06, 0.84, 0, 0.14, 0.18, 2.0, 0, STL);

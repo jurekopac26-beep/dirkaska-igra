@@ -63,10 +63,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       auspuh: { x: -2.2, y: 0.2, z: 0.62, r: 0.05, len: 0.2, part: 'body', drum: 0.15, pipe: 0.16 },
       vlecne_kljuke: { f: [2.174, 0.47, 0.3], r: [-2.175, 0.47, -0.38] },
       lovilci_blata: { x: [0.88, -1.78], z: [0.9, 0.975], y: [0.4, 0.1], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
-      // (sklop 2 · streha) no sunroof or roof scoop (the roof carries the number and the fin); the aerials beside the fin in place of the
+      // (sklop 2 · streha) the sunroof and the roof scoop ahead of the fin (K115, below; the number off with a sunroof); the aerials beside the fin in place of the
       // stock whip, the louvres on the rear glass
       antena: { x: -0.8, z: 0.3, fin: [-0.72, 0.45], front: [-0.45, 0.55], whip: -0.35 },
       zaluzije: { x0: -1.5, y0: 1.015, x1: -1.05, y1: 1.29, w: 0.55, part: 'body' },
+      // (K115) the roof hatch and scoop ahead of the fin (back: its front end), the boot lid under the wing
+      streha: { x0: -0.98, x1: -0.16, xf: -0.27, xr: -0.5, back: -0.53 },
+      stresna_zajemalka: { x: -0.05, z: 0, back: -0.53 },
+      prtljaznik: { x: [-1.95, -1.53], w: 0.74, part: 'trunk' },
       // (sklop 2 · bok) the mirrors, the front doors (no glass of the garage's: the stock ones' in the loft), the brakes, the centre lock
       ogledala: { x: 0.6, y: 1.0, z: 0.965, w: 0.1, h: 0.07, d: 0.11 },
       vrata: { x: [-0.25, 0.78], y: [0.3, 0.86], handle: [-0.12, 0.83, 0.915, 0.14, 0.025], win: null },
@@ -232,7 +236,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(-0.99, 1.36, 0, 0.14, 0.07, B, { dir: '-x', part: 'body' }); K.tailLamp(-0.992, 1.36, 0, 0.12, 0.05);
         // ---- the mirrors, the wiper ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.6, 1.0, sd * 0.965, { w: 0.1, h: 0.07, d: 0.11, col: S, crack: 1 }); });   // (crack: its glass breaks, it folds in: Razbijanje · nov način; the garage's: mounts.ogledala)
-        K.part('body', () => K.deli('zaluzije', () => {}));   // (the garage's louvres on the rear glass: none stock)
+        K.part('body', () => { K.deli('zaluzije', () => {}); K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
+        K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (K115: none stock)
+          // (the garage's louvres on the rear glass: none stock)
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         K.bar([0.8, 0.915, -0.5], [0.74, 0.94, 0.3], 0.01, B, { n: 4, part: 'wiperFront' });
         // the dashboard's top up to the windscreen's base as the driver sees it (the outer shell: the cockpit draws no cabin): no seeing

@@ -128,7 +128,8 @@ const model = (id) => C.MODELS.find(m => m.id === id);
 if (AVTI.length && !process.env.FLEET_ONLY) for (const M of C.MODELS) if (!IDS.includes(M.id) && ALL.includes(M.id) && [...(M.field || []), ...(M.fill || [])].some(id => AVTI.includes(id))) IDS.push(M.id);
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
 check('Core: the 11 first, in their places, then all the new ones in the roster order; no def skipped', C.MODELS.slice(0, 11).map(m => m.id).join() === OLD.join() && C.MODELS.slice(11).map(m => m.id).join() === ALL.join() &&
-  C.DEFS.length === ALL.length && C.DEFS_SKIPPED.length === 0, C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
+  C.DEFS.filter(d => !d.patch).length === ALL.length && C.DEFS_SKIPPED.length === 0,   // (a patch def is no vehicle of its own: js/deli/stara.js's three, the old bodies' mounts, K110)
+  C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
 
 // ---- 2. the registry: every model sound (the 11 and the new ones) ----
 {
