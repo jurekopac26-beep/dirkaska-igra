@@ -273,7 +273,7 @@
    joints, water streaks, dirt at the foot, tyre marks where the cars come close at a bend's exit). The map has no colour, height or panel length: assumed
    1.1 m as in the game, 4 m panels, grey. The coloured name boards, the high mesh fence all round the lap and the green stripe by the run-offs have no source
    and are gone; the debris fence stands on the pit straight (570 m, up to 2.5 m above the road's edge: docs/proge/bathurst.md) and the
-   wire fences (barrier=fence) where the map has them, 1.8 m high (assumed). The barriers of the driving (Core) stay where they are.
+   wire fences (barrier=fence) where the map has them, 2 m high (assumed). The barriers of the driving (Core) stay where they are.
    ========================================================================= */
 (function () {
   'use strict';
@@ -358,15 +358,16 @@
     const { nrGround: gH, nrNear, cyl } = API, T = API.T, N = T.N, root = ctx.root, bk = ctx.out.barKind, st = { beton: 0, mreza: 0, table: 0, ograje: 0 };
     if (!bk || !ctx.vergeAt) return st;
     const bar = (s) => (s > 0 ? T.br : T.bl), jeVal = (s) => { const b = bar(s), L = new Float32Array(N); for (let i = 0; i < N; i++) { const v = ctx.vergeAt(i, s, b[i] + 0.12) + 0.126; L[i] = v > 0.03 ? v : 0; } return L; };
-    const X = (i, o) => T.px[i] + T.nx[i] * o, Zz = (i, o) => T.pz[i] + T.nz[i] * o, B = kosi(256), M = kosi(256), rv = (r) => (r + 0.5) / 256, mv = (r) => (r + 0.5) / 512;
+    const so = (T.def.look || {}).sunOff || [-74, 86, -56], sl = Math.hypot(so[0], so[1], so[2]), senca = (nx, nz) => 1 + 0.8 * sstep(0.3, -0.05, (nx * so[0] + nz * so[2]) / sl);   // (faces away from the sun: open shade, not black)
+    const X = (i, o) => T.px[i] + T.nx[i] * o, Zz = (i, o) => T.pz[i] + T.nz[i] * o, B = kosi(512), M = kosi(512), rv = (r) => (r + 0.5) / 256, mv = (r) => (r + 0.5) / 512;
     for (const s of [-1, 1]) {
       const b = bar(s), dv = jeVal(s), on = (i) => bk(i, s) === 1;
       for (let t = 0; t * 6 < N; t++) {
         const h = Math.sin(t * 127.1 + s * 311.7) * 43758.5453, f = h - Math.floor(h), off = Math.floor(f * 3) / 3, r0 = inR(SLEDI, (t * 6 + 3) * T.ds, s) ? 128 : 0; let pr = null;
         for (let j = 0; j <= 6; j++) {
           const i = (t * 6 + j) % N; if (t * 6 + j > N) break; if (!on(i)) { pr = null; continue; }
-          const o = B.at(X((t * 6 + 3) % N, 0), Zz((t * 6 + 3) % N, 0)), u = j / 6 + off, y = T.hy[i] + dv[i], a = s * (b[i] + 0.1), e = s * (b[i] + 0.46), nx = -s * T.nx[i], nz = -s * T.nz[i], k = 0.97 + 0.045 * Math.sin(i * 0.037 + s) + 0.03 * Math.sin(i * 0.0113 + 2 * s) + 0.03 * (f - 0.5);
-          const q = [tocka(o, X(i, a), y + FOOT, Zz(i, a), nx, 0, nz, u, rv(r0), k * 0.86), tocka(o, X(i, a), y + TOP, Zz(i, a), nx, 0, nz, u, rv(r0 + 97), k), tocka(o, X(i, a), y + TOP, Zz(i, a), 0, 1, 0, u, rv(r0 + 100), k), tocka(o, X(i, e), y + TOP, Zz(i, e), 0, 1, 0, u, rv(r0 + 126), k)];
+          const o = B.at(X((t * 6 + 3) % N, 0), Zz((t * 6 + 3) % N, 0)), u = j / 6 + off, y = T.hy[i] + dv[i], a = s * (b[i] + 0.1), e = s * (b[i] + 0.46), nx = -s * T.nx[i], nz = -s * T.nz[i], k = 0.97 + 0.045 * Math.sin(i * 0.037 + s) + 0.03 * Math.sin(i * 0.0113 + 2 * s) + 0.03 * (f - 0.5), kf = k * senca(nx, nz);
+          const q = [tocka(o, X(i, a), y + FOOT, Zz(i, a), nx, 0, nz, u, rv(r0), kf * 0.86), tocka(o, X(i, a), y + TOP, Zz(i, a), nx, 0, nz, u, rv(r0 + 97), kf), tocka(o, X(i, a), y + TOP, Zz(i, a), 0, 1, 0, u, rv(r0 + 100), k), tocka(o, X(i, e), y + TOP, Zz(i, e), 0, 1, 0, u, rv(r0 + 126), k)];
           if (pr) for (const c of [0, 2]) { const A = pr[c], Bb = q[c], C = q[c + 1], D = pr[c + 1]; if (s > 0) o.i.push(A, C, Bb, A, D, C); else o.i.push(A, Bb, C, A, C, D); }
           pr = q;
         }
@@ -385,11 +386,17 @@
     { const b = T.br, dv = jeVal(1), at = (i) => { const o = b[i] + 0.29; return [X(i, o), T.hy[i] + dv[i], Zz(i, o)]; }; let u = 0;   // the debris fence on the pit straight's wall
       for (let i = 0; i < N; i++) { const j = (i + 1) % N, k = bk(i, 1); if (!inR(MREZA, i * T.ds) || k < 1 || bk(j, 1) < 1) continue; const P = at(i), Q = at(j); u = kos(P[0], P[1], P[2], Q[0], Q[1], Q[2], u, 1.1, 2.5); st.mreza++;
         if (i % 2 === 0) cyl(ctx.scen.get(P[0], P[2]), P[0], P[1] + 1.05, P[2], 0.04, 1.48, 4, JEKLO, JEKLO); } }
-    for (const f of OGRAJE) {   // the map's fences: every 3 m, past the game's barrier, none where they cross the road or a building
-      let p = null, u = 0; const put = (x, z) => { const q = nrNear(x, z), i = q.i; if (i < 0 || q.d > 62) { p = null; return; } const s = q.lat > 0 ? 1 : -1, b = bar(s)[i], e = q.dd > 0 ? q.dd : q.d - b;
+    const bt = betonTex(), mt = mrezaTex(), zica = new THREE.MeshLambertMaterial({ map: mt, transparent: true, depthWrite: false }), POK = new Set(); ctx.out.ownTex.push(bt, mt);
+    // the map's fences that js/world-realizem14.js draws (behind the walls it leaves gaps for the builder's debris fence, which is gone here): the same wire on them, ours in the gaps
+    const osm = root.children.find((m) => m.name === 'osmFences');
+    if (osm) { const g = osm.geometry, p = g.attributes.position, t = g.attributes.uv, n = p.count, uv = new Float32Array(n * 2), nr = new Float32Array(n * 3), ix = [];
+      for (let i = 0; i < n; i++) { uv[i * 2] = t.getX(i) * 2.5; uv[i * 2 + 1] = mv(clamp(t.getY(i) * 384, 0, 383)); nr[i * 3 + 1] = 1; if (i % 3 === 0) ix.push(i, i + 1, i + 2, i, i + 2, i + 1); for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) POK.add((Math.floor(p.getX(i) / 2) + a) + ',' + (Math.floor(p.getZ(i) / 2) + b)); }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.deleteAttribute('color'); g.setIndex(ix); osm.material.dispose(); osm.material = zica; osm.receiveShadow = false; }
+    for (const f of OGRAJE) {   // every 3 m, past the game's barrier, none where they cross the road or a building
+      let p = null, u = 0; const put = (x, z) => { if (POK.has(Math.floor(x / 2) + ',' + Math.floor(z / 2))) { p = null; return; } const q = nrNear(x, z), i = q.i; if (i < 0 || q.d > 62) { p = null; return; } const s = q.lat > 0 ? 1 : -1, b = bar(s)[i], e = q.dd > 0 ? q.dd : q.d - b;
         let d = q.d; if (e < 0.6) { if (e < -4 || d < T.w + 1) { p = null; return; } d = b + 0.6; x = X(i, s * d); z = Zz(i, s * d); } if (ctx.excluded(x, z)) { p = null; return; }
-        const v = ctx.vergeAt(i, s, d), P = [x, Math.max(gH(x, z), v > -5 ? T.hy[i] + v : -1e9), z]; if (p && Math.hypot(P[0] - p[0], P[2] - p[2]) < 9) { u = kos(p[0], p[1], p[2], P[0], P[1], P[2], u, 0.02, 1.8); st.ograje++; }
-        cyl(ctx.scen.get(x, z), x, P[1] - 0.1, z, 0.03, 1.98, 4, JEKLO, JEKLO); if (d < 30) { ctx.exclPush(x, z, 1); ctx.CR.exclAdd(x, z, 0.8); } p = P; };
+        const v = ctx.vergeAt(i, s, d), P = [x, Math.max(gH(x, z), v > -5 ? T.hy[i] + v : -1e9), z]; if (p && Math.hypot(P[0] - p[0], P[2] - p[2]) < 9) { u = kos(p[0], p[1], p[2], P[0], P[1], P[2], u, 0.05, 2.05); st.ograje++; }
+        cyl(ctx.scen.get(x, z), x, P[1] - 0.2, z, 0.05, 2.35, 3, JEKLO, JEKLO); if (d < 30) { ctx.exclPush(x, z, 1); ctx.CR.exclAdd(x, z, 0.8); } p = P; };
       for (let k = 0; k + 3 < f.length; k += 2) { const l = Math.hypot(f[k + 2] - f[k], f[k + 3] - f[k + 1]), n = Math.max(1, Math.round(l / 3)); for (let j = k ? 1 : 0; j <= n; j++) put(lerp(f[k], f[k + 2], j / n), lerp(f[k + 1], f[k + 3], j / n)); }
     }
     { const C = new API.Chunks(512, true); let k = 0;   // a few boards with the places' names on the pit straight's walls
@@ -397,9 +404,8 @@
         const P = (i, y, o) => [X(i, s * (b[i] + o)), T.hy[i] + dv[i] + y, Zz(i, s * (b[i] + o))], c = k++ % 8, u0 = (c % 2) * 0.5, v1 = 1 - Math.floor(c / 2) * 0.25, uL = s < 0 ? u0 : u0 + 0.5, uR = s < 0 ? u0 + 0.5 : u0;
         C.get(X(i, 0), Zz(i, 0)).quadO(P(i, 0.2, 0.07), P(i + 2, 0.2, 0.07), P(i + 2, 0.94, 0.07), P(i, 0.94, 0.07), [0.86, 0.86, 0.86], P(i, 0.5, 2), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); st.table++; } }
       if (st.table) C.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def), vertexColors: true }), false, true); }
-    const bt = betonTex(), mt = mrezaTex(); ctx.out.ownTex.push(bt, mt);
     st.beton = vMreze(B, root, new THREE.MeshLambertMaterial({ map: bt, vertexColors: true }), true);
-    vMreze(M, root, new THREE.MeshLambertMaterial({ map: mt, transparent: true, depthWrite: false }), false);
+    vMreze(M, root, zica, false);
     return st;
   };
   // the green stripe beside the run-offs (the builder's own meshes, all of one colour) goes
