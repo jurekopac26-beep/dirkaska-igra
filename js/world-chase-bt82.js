@@ -7,9 +7,8 @@
    lawns (2) the ground between the blocks and the houses was one smooth face: the earlier passes laid nothing there. So here, on the
    asphalt (docs/proge/seoul.md: parkovne ceste in mestna ulica) the gutter's grit in short streaks between the edge line and the kerb and,
    now and then, a mid-grey patch of newer asphalt in a lane (both below the lines' paint); in the town the kerb's drain grates (pale
-   steel grey, never near black), the paving's lighter and darker slabs between the kerb and the blocks and, past the blocks to ~60 m
-   (not in the buildings, the landmarks or at the crossings: noTree, nearCross), the pavement's slabs and the round covers; on the lawns
-   the mown grass in lighter and deeper patches and the bare worn earth, clover-green tufts at the blocks' foot. All of it in Seoul's own
+   steel grey, never near black) and, past the blocks to ~60 m (not in the buildings, the landmarks or at the crossings: noTree,
+   nearCross), the round covers; on the lawns the mown grass in lighter and deeper patches and the bare worn earth, clover-green tufts at the blocks' foot. All of it in Seoul's own
    scenery chunks (no draw is added).
    On pikesg (js/tracks/pikesg.js: »rožnato sivem granitnem gramozu s kolesnicami in valovi … prah in kamenje za avtom«; the builder's
    ground pkCol, js/world-pikes.js: rust needle litter under the trees, pink granite gravel with olive grass, green-brown tundra above
@@ -63,15 +62,14 @@
     grit: [[0.5, 0.48, 0.44], [0.55, 0.52, 0.47]], leaf: [[0.5, 0.41, 0.29], [0.46, 0.39, 0.28]],   // (the gutter's grey grit; under the woods its leaves)
     patch: [[0.4, 0.4, 0.41], [0.45, 0.45, 0.46]],   // (newer asphalt: a mid grey, darker than the worn lanes, never near black)
     grate: [[0.46, 0.47, 0.48], [0.5, 0.51, 0.52]],   // (the drain grates: pale steel grey)
-    paveL: [[0.84, 0.83, 0.8], [0.8, 0.79, 0.76]], paveD: [[0.68, 0.67, 0.64], [0.72, 0.7, 0.67]], paveR: [[0.72, 0.6, 0.54], [0.68, 0.58, 0.53]],   // (the slabs: pale, greyer, the brick-red ones of the pavements)
     cover: [[0.52, 0.52, 0.52], [0.57, 0.56, 0.54]],
     lawnL: [[0.5, 0.64, 0.33], [0.54, 0.66, 0.35]], lawnD: [[0.36, 0.52, 0.25], [0.4, 0.55, 0.27]], earth: [[0.56, 0.48, 0.37], [0.6, 0.51, 0.39]],
     clover: [[0.36, 0.54, 0.26], [0.42, 0.58, 0.29]],
   };
   const seoul = ({ scen, noTree, nearCross, tla }) => {
-    const T = API.T, { nrGround, nrLC, nrNear } = API, st = { zlebovi: 0, krpe: 0, resetke: 0, plosce: 0, pokrovi: 0, trata: 0, sopi: 0 };
+    const T = API.T, { nrGround, nrLC, nrNear } = API, st = { zlebovi: 0, krpe: 0, resetke: 0, pokrovi: 0, trata: 0, sopi: 0 };
     if (!T || !T.br || !T.wAt || !T.hy || !nrGround || !nrLC || !nrNear || !scen) return st;
-    const N = T.px.length, ds = T.ds, R = rng(82101), krpa = tla ? tla.add : (...a) => soil(scen, ...a);   // (tla: js/world-seoul.js)
+    const N = T.px.length, ds = T.ds, R = rng(82101), prazno = () => { R(); C_(R, SE.cover); R(); R(); }, krpa = tla ? tla.add : (...a) => soil(scen, ...a);   // (tla: js/world-seoul.js)
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
     const own = (x, z, i, sd) => { const q = nrNear(x, z); return q.i >= 0 && Math.abs(q.i - i) * ds < 6 && q.lat * sd > 0; };
     // the road's surface (js/world-seoul.js: the asphalt at +0.02, the lines' paint at +0.034); the verge's top from the kerb to the blocks
@@ -94,18 +92,18 @@
         if (r2 < 0.2) { const [x, z] = at(i, sd, w - 0.12, a);   // a drain grate at the kerb's foot (in the gutter, flush)
           if (own(x, z, i, sd)) { const g = scen.get(x, z), col = C_(R, SE.grate, 0.008), dk = [col[0] * 0.82, col[1] * 0.82, col[2] * 0.82];
             slab(g, asph, x, z, T.tx[i], T.tz[i], 0.9, 0.36, dk, col, 0.029); for (let k = -1; k <= 1; k++) slab(g, asph, x + T.tx[i] * k * 0.26, z + T.tz[i] * k * 0.26, T.nx[i], T.nz[i], 0.3, 0.05, col, col, 0.031); st.resetke++; } }
-        // the paving's slabs between the kerb and the blocks (where the strip is wider than ~1.4 m)
+        // no paving slabs between the kerb and the blocks nor past them (the drawn ground there is grass; the pavements are OSM's own ribbons,
+        // js/world-seoul.js); prazno: the random numbers they took, so that everything after them stays in its place
         const vw = bar - 0.3 - (w + 0.6);
         if (vw > 0.8 && r3 < 0.7) for (let k = 0; k < 2; k++) { const o = w + 0.6 + R() * vw, [x, z] = at(i, sd, o, (R() - 0.5) * 3);
           if (!own(x, z, i, sd) || noTree(x, z)) continue;
-          const u = R(), col = C_(R, u < 0.45 ? SE.paveL : u < 0.8 ? SE.paveD : SE.paveR, 0.01), sz = 0.5 + R() * 0.4;
-          slab(scen.get(x, z), top, x, z, T.tx[i], T.tz[i], sz * (1 + R()), sz, col, null, 0.03); st.plosce++; }
+          prazno(); }
       } else if (c === 2 || c === 0) {   // the park's lawns and the open grass: clover-green tufts at the blocks' foot
         if (r2 < 0.35 && bar - w > 1.6) { const [x, z] = at(i, sd, bar - 0.45 - R() * 0.25, a);
           if (own(x, z, i, sd) && !noTree(x, z)) { const h = R(); tuft(scen.get(x, z), x, top(x, z) - 0.02, z, 0.22 + h * 0.18, 0.18 + h * 0.18, C_(R, SE.clover, 0.025), R, 5); st.sopi++; } }
       }
     }
-    // past the blocks out to ~60 m: in the town the pavement's slabs and the round covers, on the lawns the mown patches and the bare earth
+    // past the blocks out to ~60 m: in the town the round covers, on the lawns the mown patches and the bare earth
     const slope = (x, z) => { const d = 0.8, a = nrGround(x + d, z) - nrGround(x - d, z), b = nrGround(x, z + d) - nrGround(x, z - d); return Math.hypot(a, b) / (2 * d); };
     const st2 = Math.max(1, Math.round(3.5 / ds));
     for (let i = 0; i < N; i += st2) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
@@ -115,8 +113,7 @@
       const c = nrLC(x, z), u = R(), kk = 1 + 0.7 * Math.min(1, (o - bar) / 55), g = scen.get(x, z), gr = (xx, zz) => nrGround(xx, zz);
       if (c === 3) {
         if (u < 0.16) { const col = C_(R, SE.cover, 0.01); disc(g, gr, x, z, 0.32 + R() * 0.1, col, [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9], 0.025, 8); st.pokrovi++; continue; }
-        const v = R(), col = C_(R, v < 0.45 ? SE.paveL : v < 0.8 ? SE.paveD : SE.paveR, 0.012), sz = (0.9 + R() * 1.1) * kk;
-        slab(g, gr, x, z, T.tx[i], T.tz[i], sz * (1 + R() * 0.8), sz, col, null, 0.03); st.plosce++;
+        prazno();
       } else if (c === 2 || c === 0) {
         if (u < 0.15) { krpa(gr, x, z, (0.6 + R() * 0.8) * kk, C_(R, SE.earth), R, 0.045); st.trata++; continue; }
         krpa(gr, x, z, (1.2 + R() * 1.6) * kk, C_(R, R() < 0.55 ? SE.lawnL : SE.lawnD, 0.012), R, 0.045); st.trata++;
