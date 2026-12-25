@@ -28,6 +28,13 @@
      in the water and its sightseeing boats, the sea to the east and Mount Fuji, def.fuji: 'real' hidden by every ridge in front of it as it
      really is, else over the far ridges, hidden only by the corridor's own terrain and trees) drawn behind everything. Only the places' names
      anywhere, no firms, brands or the railway's operator. */
+  // the real road's pieces from OpenStreetMap (© OpenStreetMap contributors, ODbL), metres after the start line, for the look only (def.bridges, the
+  // model's, stays): HK_BR the bridges, a few drawn on a little farther back over the gap where the ground beside the road drops; HK_WALK the
+  // pavements, side 1 right, -1 left in the driving direction
+  const HK_BR = [[519.1, 558.1], [775.1, 815.1], [886.1, 928.2], [999.2, 1026.2], [1119.2, 1143.2], [2685, 2712.6], [7081, 7092], [8096.4, 8103.4], [19211, 19271.4], [20899, 20924.3],
+    [22124, 22164.6], [22775.7, 22795.7], [23195, 23217.7], [23491.8, 23508.8], [24034.9, 24048.9], [24110.9, 24123.9], [24134, 24170.9], [24561, 24586], [26241.3, 26288.3]];
+  const HK_WALK = [[0, 30, -1], [30, 499, 1], [83, 499, -1], [519, 558, -1], [592, 751, 1], [775, 1026, 1], [945, 1026, -1], [1892, 1997, 1], [4233, 4402, 1], [4436, 4470, -1], [6334, 6469, -1],
+    [7805, 8867, 1], [8251, 8392, -1], [8745, 8796, -1], [19183, 19250, 1], [19271, 19751, 1], [19853, 19927, 1], [26241, 26680, -1]];
   const HKC = [0, 0, 0];
   let HKS = true;   // (the build's season: summer, else autumn's colours; winter: the autumn look, the render's season code snows it over)
   let HKD = null;   // (HK_DATA decoded once)
@@ -75,7 +82,7 @@
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9); r = lerp(r, 0.47 + m * 0.06, st); g = lerp(g, 0.43 + m * 0.05, st); b = lerp(b, 0.37 + m * 0.05, st);
     let wr = wa; if (wr > 0 && HKV) { const v = hkBed(x, z); if (v && h > v.y + 0.2) wr = 0; }   // (beside the dug river bed the land cover's 16 m water cells reach up its banks: those are land)
     r = lerp(r, 0.2, wr); g = lerp(g, 0.29, wr); b = lerp(b, 0.33, wr);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
-    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45; r = lerp(r, su ? 0.4 : 0.5, t); g = lerp(g, su ? 0.5 : 0.47, t); b = lerp(b, su ? 0.24 : 0.3, t); }
+    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - 0.9 * Math.min(1, fo + se)); r = lerp(r, su ? 0.37 : 0.5, t); g = lerp(g, su ? 0.45 : 0.47, t); b = lerp(b, su ? 0.2 : 0.3, t); }   // (mown only where the land is open)
     HKC[0] = r; HKC[1] = g; HKC[2] = b; return HKC;
   }
   function hkGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (bilinear over the grid vertices, each coloured as in hkTileGeo)
@@ -558,14 +565,18 @@
 
     yield;   // (krog 6: the water above, the road below: in separate frames)
     /* ---- the road, round the whole lap: asphalt, the white dashed line between the two lanes and the solid white edge lines (Japan's markings),
-       a gravel shoulder, then the verge out to a ditch past the barrier line; on a bridge the deck out to its parapets (120 m chunks, culled) ---- */
+       a grey edge strip, then the ground out to a ditch past the barrier line: the forest's litter and moss, the grey yards of the towns or mown grass, by
+       the land cover beside the road (def.lc, ESA WorldCover); a pavement with its kerb line where OpenStreetMap has one (HK_WALK, drawn flush: the
+       model is flat between the barriers); on a bridge (HK_BR) the deck's asphalt out to its parapets (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
+    const sMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true });   // (the edge strips, pavements and decks: the asphalt's grain, their tones in the vertex colours)
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
-    for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += ds / 2) onBr[T.idx(s)] = 1;
+    for (const [a, b] of HK_BR) for (let s = sStart + a; s <= sStart + b; s += ds / 2) onBr[T.idx(s)] = 1;
+    const onWalk = [new Uint8Array(N), new Uint8Array(N)];   // (per side; 2: concrete, 1: asphalt, OpenStreetMap's surface where it has one)
+    for (const [a, b, sd] of HK_WALK) for (let s = sStart + a; s <= sStart + b; s += ds / 2) onWalk[sd > 0 ? 1 : 0][T.idx(s)] = a === 592 ? 2 : 1;
     // def.hillAt (the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«): [[from, to (m after the start line),
     // side]], the only stretches where a hill may stand behind the barrier line (HW, per side); hOn: where def.hills has one there (Track.hill): no
     // rail drawn; holds: what stands past the line, [x, z, radius]: the soft limits stop short of it (hillProbe below, tools/ograja-hribi.mjs)
@@ -576,7 +587,7 @@
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (HW && HW[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (def.hillAt: no ditch, the verge runs on into the slope)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), onWalk[side > 0 ? 1 : 0][i] ? -0.03 : -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     yield;
     // the side roads for the look only (package Realizem E, docs/realizem/paket-e.md; OpenStreetMap's within ~60 m, def.stranske): an open road's
@@ -592,29 +603,44 @@
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
-      const wht = [0.95, 0.95, 0.92], gc = [0.8, 0.78, 0.74], deck = [0.64, 0.63, 0.6];
+      // (the tones over the asphalt map, whose mean is ~0.41: the edge strip a light neutral grey, a pavement of asphalt or of concrete, its kerb line, a bridge's deck)
+      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.26, 1.2, 1.12], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47];
+      const mixC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], mulC = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+      const zone = [-1, 1].map((side) => { const f = new Float32Array(N), h = new Float32Array(N), F = new Float32Array(N), H = new Float32Array(N);   // (the forest's and the built-up land's share 5 m past the barrier, over ~16 m of the road)
+        for (let i = 0; i < N; i++) { const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 5), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; f[i] = vrLCf(x, z, 1); h[i] = vrLCf(x, z, 3); }
+        for (let i = 0; i < N; i++) { let a = 0, b = 0; for (let k = -4; k <= 4; k++) { a += f[W(i + k)]; b += h[W(i + k)]; } F[i] = a / 9; H[i] = b / 9; }
+        return { F, H }; });
+      const strip = (i, si, x, z) => { const P = API.VR, k = 1 + (P.n3(x, z) - 0.5) * 0.3, lt = sstep(0.35, 0.7, P.n6(x * 1.7, z * 1.7));   // the ground between the edge strip and the barrier (times the grit map)
+        const op = HKS ? [0.36 * k, 0.42 * k, 0.19 * k] : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.31, 0.26, 0.17], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
+        return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.5 * k, 0.49 * k, 0.47 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.85); };
+      const edgeC = (i, si) => mulC(EDGE, (0.93 + 0.1 * API.VR.n3(T.px[i] + si * 40, T.pz[i])) * (1 - 0.14 * zone[si].F[i]));   // (darker, mossier under the trees)
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (k === 4) return hkGCol(x, z);
-          const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
+          if (k < 2) return strip(i, si, x, z);
+          const sl = k === 2 ? vrSlope(x, z) : 0, c = hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); return k === 2 ? mixC(c, strip(i, si, x, z), 0.5) : c; })); } return a; });
       yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N; c0 += 60) {
         if (c0 && (c0 / 60) % Math.ceil(N / 60 / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N);
         for (let i = c0; i < cE; i++) {
-          const j = W(i + 1), v0 = i * ds / tileL, v1 = (i + 1) * ds / tileL, s0 = i * ds / 6, s1 = (i + 1) * ds / 6;   // (the lap closes: the last sample joins the first)
+          const j = W(i + 1), v0 = i * ds / tileL, v1 = (i + 1) * ds / tileL;   // (the lap closes: the last sample joins the first)
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           const ln = SC ? [] : [[w - 0.45, w - 0.3], [-(w - 0.3), -(w - 0.45)]];   // (the edge lines; with the side roads below, by the runs between the mouths)
           if (Math.floor(i / 2) % 4 < 2) ln.push([-0.07, 0.07]);   // (between the lanes: 4 m dashes, 4 m gaps)
           for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], uv = (o, v) => [(side * o + w) / tileL, v];
+            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), nf = br ? 2 : wk && !mouth ? 1 : 0;   // (nf: the strips of deck or pavement)
+            const ei = edgeC(i, si), ej = edgeC(j, si), ft = wk === 2 || (br && !wk) ? WALKB : WALKA;
+            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [ei, ei, ej, ej], [uv(w, v0), uv(w + sw, v0), uv(w + sw, v1), uv(w, v1)]);
+            if (wk && !mouth) gs.quadUp(Pt(i, side * (w + sw - 0.17), 0.028), Pt(i, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw - 0.17), 0.028), [KERB, KERB, KERB, KERB], [uv(w + sw - 0.17, v0), uv(w + sw + 0.02, v0), uv(w + sw + 0.02, v1), uv(w + sw - 0.17, v1)]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              if (k < nf) gs.quadUp(a, b, c, d, [ft, ft, ft, ft], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
+              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
@@ -677,7 +703,7 @@
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N; i++) {
           const j = W(i + 1), g = scen.get(T.px[i], T.pz[i]);
-          if (onBr[i] && onBr[j]) {   // a bridge: a concrete parapet
+          if (onBr[i] && onBr[j] && !(open && open[i] & 1)) {   // a bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(j, -0.1, -0.05), c = Q(j, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(j, -0.1, 0.4), c2 = Q(j, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.7, 0.69, 0.66], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.78, 0.77, 0.74], inn);
           } else if (nd[i] && nd[j]) {   // the white W-beam guardrail: a front and a back face, a post every 4 m
@@ -1191,7 +1217,7 @@
         const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; } };
     crowdFinish(CR, root, out);
     yield;
-    if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i], out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js)
+    if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => vrNear(x, z).dd < 0.05 || excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i], out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js)
     out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), railWallM: Math.round(nRailWall), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;
   }
