@@ -672,6 +672,7 @@
     'Drugi avti': 'Other cars', 'Spodnja gumba pokažeta prejšnji ali naslednji avto.': 'The two buttons below show the car before or after this one.',
     'Kupi': 'Buy', 'Najemi': 'Rent', 'Popravi': 'Repair', 'NAJET ZA ENO DIRKO': 'RENTED FOR ONE RACE', '{0} je vrnjen, najemnina povrnjena.': '{0} returned, its rent refunded.', 'Najprej kupi ali najemi avto': 'Buy or rent the car first', 'Najet avto vozi tak, kot je.': 'A rented car is driven as it is.', '{0} tega dela nima.': '{0} has no such part.',
     'tvoj': 'yours', 'NAMESTI': 'FIT', '✓ imaš': '✓ owned', 'serijski del': 'stock part',
+    'že kupljeno': 'already bought', 'Nameščeno: {0} – {1}. Že kupljeno, brezplačno.': 'Fitted: {0} – {1}. Already bought, free of charge.',
     'PRESKOČI ›': 'SKIP ›', 'PREJ': 'BEFORE', 'Garaža': 'Garage', 'POTEM': 'AFTER',
     // e1 and f1 (#1068): two cars side by side, the car for the track
     'Avti': 'Cars', 'Kamioni': 'Trucks', 'Pogled od spodaj': 'View from below',

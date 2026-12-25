@@ -103,8 +103,8 @@
 
   /* ---- after the terrain: the drawing ---- */
   const baseX = LK.extra;
+  LK.medeuOnLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));   // (js/world-chase-bt35.js: no patch of grit on a lane or a side street; out here, not in the hook below: there it held the whole built world)
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuResnica = lay(o);
-    LK.medeuOnLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));   // (js/world-chase-bt35.js: no patch of grit on a lane or a side street)
     const ex = o.excluded; o.excluded = (x, z) => (ex ? !!ex(x, z) : false) || ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + 1.2); return r; };   // (the roadside's later tufts and ribs keep off the lanes, as js/world-chase-bt6.js widens it for the side roads)
 
   function lay({ scen, out, P, excl, CR }) {
