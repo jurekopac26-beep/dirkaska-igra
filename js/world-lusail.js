@@ -346,6 +346,7 @@
   function luExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
     out.wearBare = () => true;   // (js/world.js, roadWear: no patches nor sealed cracks on the asphalt of 2023, only the racing line's rubber)
+    out.wearGum = 1.6;   // (and that rubber laid down more strongly where the cars brake and turn, the straights nearly as pale as before: on an even new asphalt it is all there is to see)
     luRoads(o, st);
     luPaddock(o, st, fac);
     const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
