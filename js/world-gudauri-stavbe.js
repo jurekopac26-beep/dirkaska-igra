@@ -1,19 +1,20 @@
 /* =========================================================================
-   WORLD — Gudauri, Gruzija: the village's buildings that the pass's own generic house (js/world-prelaz.js, L.hotels) cannot show: the big hotels on
-   their own outlines (L, U and stepped plans; the generic one is a rectangle of at most 34 x 20 m), the petrol station's open canopy
-   (building=roof), the smallest houses (under 62 m²) with one storey, and a bound on the storeys where the map gives none: at most 3, over
-   400 m² at most 4 (docs/proge/gudauri.md, »Stavbe«). On top of js/world-gudauri-obcestje.js: its hooks LK.pre and LK.extra wrapped once more.
-   Outlines and storeys from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; README.md »Zasluge«); the walls' and roofs' colours and the
-   roofs' shapes are not on the map: generic, no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own)
+   WORLD — Gudauri, Gruzija: the village's buildings. All of them but the stalls are drawn here and taken out of the pass's generic list
+   (js/world-prelaz.js, L.hotels): the big hotels on their own outlines (L, U and stepped plans), the rest on the map's rectangle, walls down to
+   the ground in the house's own colour (no plinth: the user's decision of 24. 11.), the storeys below the floor on the downhill side with
+   windows of their own (4. 12.), single framed windows, balconies on the long sides of the big ones, pitched roofs. Sources: outlines and storeys
+   OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0); the colours of the roofs over 120 m² measured on Sentinel-2 (contains modified Copernicus
+   Sentinel data 2024, 2025; the median of four clear scenes at 10 m); README.md »Zasluge«. Not on the map: the storeys of most houses (a bound by
+   the footprint, docs/proge/gudauri.md »Stavbe«), the walls' materials (plaster, stone, timber, as the village's hotels describe themselves) and
+   the roofs' shapes: generic, no names, letters or signs. One picture for walls, windows and roofs, one mesh per 220 m cell. Graphics only
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api, LK = API.PL_LOOK.gudauri;
   if (!LK) return;
-  const { box, gable, rng, vary, caGround, vrNear, vrDist } = API;
-  let T; API.sync.push(() => { ({ T } = API); BIG = []; SMALL = []; });
-  let BIG = [], SMALL = [];
+  const { box, rng, vary, caGround, vrNear, vrDist } = API;
+  let LOD, T, BIG = [], REST = []; API.sync.push(() => { ({ LOD, T } = API); BIG = []; REST = []; });
 
   // [OSM way, 1 an open canopy, storeys (0: not on the map), its row in def.bld (x, z, angle), the outline x, z, ...], game metres
   const PLANS = [
@@ -43,26 +44,31 @@
     [1459139292, 0, 4, -359.3, -1740.4, -0.72, -361,-1724.9,-374.8,-1740.7,-357.2,-1756,-343.4,-1740.2],
     [1459139283, 0, 0, -760.3, -1936.8, -2.42, -768.1,-1955.7,-740.4,-1931.3,-752.2,-1918,-779.9,-1942.4],
   ];
-  const FL = 3, SMALL_A = 62, BIG_A = 400;
-  const WALL = [[0.88, 0.85, 0.77], [0.9, 0.9, 0.87], [0.85, 0.75, 0.58], [0.8, 0.64, 0.52], [0.7, 0.7, 0.68]], STONE = [0.56, 0.54, 0.5], GLASS = [0.15, 0.19, 0.23], SLAB = [0.74, 0.73, 0.7],
-    FLAT = [0.46, 0.46, 0.46], CANOPY = [0.84, 0.84, 0.82], POST = [0.6, 0.61, 0.62];
+
+  // the roofs' measured colours, three signs a house in the order of def.bld (64 steps each; ... = under 120 m², not measurable at 10 m)
+  const ROOF = "MRHNTJ...............ddcQUK.................................kWQ......ZYVUROTRM.........RTP...MSRSUPUXONSIPRM...YZRSSO......WZY......QSRRUN...RSLPQN...UTM...UQM...STSiie......kigTOL......WVQWYXQUNsrs.........PQKQUKWXO......RPK...UUQ...VXWXUQXXVbYWYXW......XUO...bbWXVS......aXUoSPYWS......SPPWUU...aOLTVWYXT...ZVUYXUdcYdWSUTRfcZaXUcZVfggqrq...VTPTTT...YWRbSOWYQRTLeeb............aYU.........QPORQPQPNTQPWUTYVVZUTYTP......ZROYTQ...............sss...PNM......QQJ............TRKUSR...QVP......TSR...ROJ......USM...VSN...XXWNOJ.........YWS...WZZ............QWT.........VRM...TPL..............................TUP......RUP...............QQJSUR...MOgSOMQTLQRO...TPM...dNK............bee......XYV...cee........................WTQ......PPNUTR......WSO...TSNTTPgROhQJUPM.........TUMRQL...UWVVTPaZZ...............TTPWWU......VURYZW......SUM...WRP...cTQ......lPITON...jbc...aVTbYR....................................XZZTXTTQLVXUUWTXaW...VXUWXTaNI......ZZZbWOkkfllh......", AL = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-';
+  const FL = 3, BAY = 3.2, SMALL_A = 62, BIG_A = 400, NEAR = 105;
+  const WALL = [[0.9, 0.87, 0.79], [0.92, 0.92, 0.89], [0.86, 0.77, 0.61], [0.82, 0.69, 0.57], [0.73, 0.73, 0.71], [0.6, 0.6, 0.6]], CANOPY = [0.84, 0.84, 0.82], FLAT = [0.46, 0.46, 0.46], POST = [0.6, 0.61, 0.62],
+    GREY = [0.37, 0.38, 0.4], RED = [0.56, 0.27, 0.22], SLAB = [0.8, 0.79, 0.76], RAIL = [0.86, 0.82, 0.76];
 
   const area = (P) => { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return a / 2; };
   // the storeys of a house the map gives none for: by its footprint, the choice between two the same every time (hashed from its place)
   const storeys = (A, x, z) => { const h = rng(Math.round(x * 10) * 7349 ^ Math.round(z * 10) * 9151)(); return A < SMALL_A ? 1 : A < 150 ? 2 : A <= BIG_A ? (h < 0.6 ? 2 : 3) : (h < 0.5 ? 3 : 4); };
   // the outline's edges in steps of ~2 m
   function edges(P, step, f) { for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / step)); for (let q = 0; q < n; q++) f(a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n); } }
-
   // the box along the outline's longest edge that holds it: its length, width, angle and centre
   function sides(P) { let a = 0, m = 0; P.forEach((p, k) => { const q = P[(k + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > m) { m = l; a = Math.atan2(q[1] - p[1], q[0] - p[0]); } });
     const c = Math.cos(a), s = Math.sin(a), U = P.map(([x, z]) => x * c + z * s), V = P.map(([x, z]) => z * c - x * s), u0 = Math.min(...U), u1 = Math.max(...U), v0 = Math.min(...V), v1 = Math.max(...V), u = (u0 + u1) / 2, v = (v0 + v1) / 2;
     return { L: u1 - u0, W: v1 - v0, a2: a, x: u * c - v * s, z: u * s + v * c }; }
+  // the measured roof of the row of def.bld at (x, z) with this angle, or null
+  function measured(x, z, ang) { let j = -1, m = 13; ((T.def && T.def.bld) || []).forEach((b, k) => { const d = Math.hypot(b[0] - x, b[1] - z); if (d < m && Math.abs(b[4] - ang) < 1e-6) { m = d; j = k; } });
+    const t = j < 0 ? '...' : ROOF.substr(j * 3, 3); return t[0] === '.' || t.length < 3 ? null : [0, 1, 2].map((k) => AL.indexOf(t[k]) / 63); }
 
-  /* ---- before the terrain: the houses drawn here taken out of the generic list, the storeys of the rest set ---- */
+  /* ---- before the terrain: the houses drawn here taken out of the generic list ---- */
   const basePre = LK.pre;
   LK.pre = function (o) {
     const { exclPush, blds } = o, r = basePre ? basePre.call(this, blds ? Object.assign({}, o, { blds: blds.slice() }) : o) : undefined;   // (the roadside keeps the whole list: its ways end at the houses)
-    BIG = []; SMALL = []; if (!T || !blds) return r;
+    BIG = []; REST = []; if (!T || !blds) return r;
     for (const [id, roof, lev, bx, bz, ang, flat] of PLANS.map((q) => [...q.slice(0, 6), q.slice(6)])) {
       const j = blds.findIndex((b) => b.ang === ang && Math.hypot(b.x - bx, b.z - bz) < 13); if (j < 0) continue;
       let P = []; for (let k = 0; k < flat.length; k += 2) P.push([flat[k], flat[k + 1]]);
@@ -73,57 +79,112 @@
         const i = hit.i, sd = (bx - T.px[i]) * T.nx[i] + (bz - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; P = P.map(([x, z]) => [x + T.nx[i] * sd * 2, z + T.nz[i] * sd * 2]); }
       if (!ok) continue;
       const A = Math.abs(area(P));
-      blds.splice(j, 1); BIG.push({ id, roof, P, A, nF: lev || storeys(A, bx, bz), ...sides(P) });
+      blds.splice(j, 1); BIG.push({ id, roof, P, A, plan: true, nF: lev || storeys(A, bx, bz), rf: measured(bx, bz, ang), ...sides(P) });
       edges(P, 6, (x, z) => exclPush(x, z, 5));
     }
-    for (let j = blds.length - 1; j >= 0; j--) { const b = blds[j]; if (b.kind === 1 || b.h > 0) continue; const A = b.L * b.W;
-      if (A < SMALL_A) { SMALL.push(b); blds.splice(j, 1); } else b.h = storeys(A, b.x, b.z) * FL; }   // (the generic house draws round(h / 3) storeys)
+    for (let j = blds.length - 1; j >= 0; j--) { const b = blds[j]; if (b.kind === 1) continue;
+      const A = b.L * b.W, c = Math.cos(b.ang), s = Math.sin(b.ang), w = b.L >= b.W, at = (u, v) => [b.x + c * u * b.L - s * v * b.W, b.z + s * u * b.L + c * v * b.W];
+      REST.push({ P: [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)], A, nF: A < SMALL_A ? 1 : b.h > 0 ? Math.min(8, Math.max(2, Math.round(b.h / 3))) : storeys(A, b.x, b.z), rf: measured(b.x, b.z, b.ang),
+        L: w ? b.L : b.W, W: w ? b.W : b.L, a2: w ? b.ang : b.ang + Math.PI / 2, x: b.x, z: b.z }); blds.splice(j, 1); }
     return r;
   };
 
+  /* ---- the picture: eight rows, each a storey (3 m) of eight bays (3.2 m); a plastered wall's colour comes from the vertices ---- */
+  const WIN = 0, BALC = 1, PLAIN = 2, WOOD = 3, BOARD = 4, STONE = 5, RUBBLE = 6, SHEET = 7;
+  function facade(low) {
+    const S = low ? 512 : 1024, H = S / 8, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(7719), mx = H / BAY, my = H / FL;
+    const rgb = (q, a) => `rgba(${q.map((v) => Math.round(255 * Math.min(1, v))).join()},${a == null ? 1 : a})`, box2 = (x0, y0, w, h, q, a) => { x.fillStyle = rgb(q, a); x.fillRect(x0, y0, w, h); };
+    const row = (r, f) => { x.save(); x.beginPath(); x.rect(0, r * H, S, H); x.clip(); x.translate(0, r * H); f(); x.restore(); };
+    const grain = (n, a) => { for (let k = 0; k < n; k++) { const w = 1 + R() * 3; box2(R() * S, R() * H, w, w * (0.6 + R()), R() < 0.5 ? [0, 0, 0] : [1, 1, 1], a * R()); } };
+    const plaster = () => { box2(0, 0, S, H, [0.96, 0.955, 0.94]); grain(low ? 500 : 1800, 0.09); for (let k = 0; k < 26; k++) box2(R() * S, 0, 1 + R() * 5, H * (0.3 + R() * 0.7), [0.3, 0.27, 0.22], 0.035); };
+    const boards = () => { const w = 0.16 * mx; for (let k = 0; k * w < S; k++) { const t = 0.84 + R() * 0.3; box2(k * w, 0, w + 1, H, [0.55 * t, 0.39 * t, 0.26 * t]); box2(k * w, 0, Math.max(1, w * 0.14), H, [0.12, 0.08, 0.05], 0.6); } grain(low ? 200 : 700, 0.08); };
+    const stones = () => { box2(0, 0, S, H, [0.42, 0.39, 0.35]); let y = 0; while (y < H) { const h = (0.2 + R() * 0.16) * my; let u = -R() * 20; while (u < S) { const w = (0.28 + R() * 0.55) * mx, t = 0.8 + R() * 0.36, q = R(); x.fillStyle = rgb((q < 0.45 ? [0.62, 0.57, 0.49] : q < 0.75 ? [0.54, 0.51, 0.46] : [0.66, 0.57, 0.45]).map((v) => v * t)); x.fillRect(u + 0.8, y + 0.8, w - 1.6, h - 1.6); box2(u + 0.8, y + 0.8, w - 1.6, 1, [1, 1, 1], 0.13); u += w; } y += h; } };
+    // a window: cx, sill, width and height in metres in the bay b, n panes, its frame's colour
+    const win = (b, cx, sill, w, h, n, fr) => { const x0 = b * H + (cx - w / 2) * mx, y1 = H - sill * my, W = w * mx, G = h * my, y0 = y1 - G, t = Math.max(1, 0.07 * mx);
+      box2(x0 - t, y0 - t, W + 2 * t, G + 2 * t, fr); const g = x.createLinearGradient(0, y0, W * 0.3, y1), k = 0.75 + R() * 0.45; g.addColorStop(0, rgb([0.4 * k, 0.48 * k, 0.55 * k])); g.addColorStop(0.45, rgb([0.2 * k, 0.24 * k, 0.28 * k])); g.addColorStop(1, rgb([0.1, 0.115, 0.13])); x.fillStyle = g; x.fillRect(x0, y0, W, G);
+      if (R() < 0.4) { const q = R() < 0.5 ? 0.24 : 0.4, a = 0.35 + R() * 0.35; box2(x0, y0, W * q, G, [0.86, 0.84, 0.78], a); box2(x0 + W * (1 - q), y0, W * q, G, [0.86, 0.84, 0.78], a); } else if (R() < 0.3) box2(x0, y0, W, G * (0.25 + R() * 0.3), [0.82, 0.8, 0.74], 0.75);
+      for (let i = 1; i < n; i++) box2(x0 + W * i / n - t / 2, y0, t, G, fr); box2(x0, y0, W, Math.max(1, 0.1 * my), [0, 0, 0], 0.42); box2(x0, y0, Math.max(1, 0.06 * mx), G, [0, 0, 0], 0.28);
+      if (sill > 0.3) { box2(x0 - 2 * t, y1, W + 4 * t, Math.max(1, 0.09 * my), fr.map((v) => v * 0.93)); box2(x0 - 2 * t, y1 + 0.09 * my, W + 4 * t, Math.max(1, 0.1 * my), [0, 0, 0], 0.22); } };
+    const LT = [0.95, 0.95, 0.93], DK = [0.24, 0.17, 0.12], AN = [0.25, 0.26, 0.28];
+    row(WIN, () => { plaster(); for (let b = 0; b < 8; b++) win(b, 1.6, 0.85, 1.5, 1.45, 2, LT); });
+    row(BALC, () => { plaster(); for (let b = 0; b < 8; b++) win(b, 1.6, 0.06, 2.1, 2.2, 3, b % 2 ? LT : [0.9, 0.9, 0.88]); });
+    row(PLAIN, plaster); row(BOARD, boards); row(RUBBLE, stones);
+    row(WOOD, () => { boards(); for (let b = 0; b < 8; b++) win(b, 1.6, 0.9, 1.35, 1.35, 2, DK); });
+    row(STONE, () => { stones(); for (let b = 0; b < 8; b++) if (b === 3) win(b, 1.6, 0.03, 1.5, 2.25, 2, DK); else win(b, 1.6, 0.9, 1.45, 1.4, 2, AN); });
+    row(SHEET, () => { const w = 0.5 * mx; for (let k = 0; k * w < S; k++) { const t = 0.9 + R() * 0.12; box2(k * w, 0, w + 1, H, [t, t, t]); box2(k * w, 0, Math.max(1, 0.05 * mx), H, [0.1, 0.1, 0.1], 0.5); box2(k * w + Math.max(1, 0.05 * mx), 0, Math.max(1, 0.05 * mx), H, [1, 1, 1], 0.5); } grain(low ? 150 : 500, 0.06); });
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = low ? 2 : 8; t.e = 1.5 / S; return t;
+  }
+
   /* ---- the buildings ---- */
   const baseX = LK.extra;
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !(BIG.length + SMALL.length)) return r; o.out.gudauriHouses = lay(o); return r; };
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !(BIG.length + REST.length)) return r; o.out.gudauriHouses = lay(o); return r; };
 
-  function lay({ scen, CR }) {
-    const st = { big: 0, canopy: 0, small: 0, verts: 0 }; let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
-    const roofs = LK.roofs;
-    for (const h of BIG) { const g = scen.get(h.x, h.z), R = rng(Math.round(h.x * 10) * 3571 ^ Math.round(h.z * 10) * 6833), P = area(h.P) < 0 ? h.P.slice().reverse() : h.P, n = P.length;
-      const gr = []; edges(P, 4, (x, z) => gr.push(caGround(x, z))); gr.sort((a, b) => a - b); const lo = gr[0], hi = gr[gr.length - 1], mid = gr[gr.length >> 1];
-      CR.block(h.x, h.z, h.L + 1, h.W + 1, h.a2);
-      if (h.roof) { // the open canopy: a flat roof ~4.8 m over the ground, on posts at the ends and the middle of its long sides
-        const c = Math.cos(h.a2), s = Math.sin(h.a2), y = Math.max(mid + 4.8, hi + 4);
-        box(g, h.x, y, h.z, h.L, 0.7, h.W, h.a2, CANOPY, FLAT);
-        for (const u of [-0.36, 0.36]) for (const v of [-0.22, 0.22]) { const x = h.x + c * u * h.L - s * v * h.W, z = h.z + s * u * h.L + c * v * h.W, b = caGround(x, z); box(g, x, b - 0.3, z, 0.4, y - b + 0.3, 0.4, h.a2, POST); }
-        st.canopy++; continue; }
-      const wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.05), rf = vary(roofs[Math.floor(R() * roofs.length)], R, 0.08);
-      // the ground floor at the outline's middle height: uphill it is dug in, downhill the storeys go on below it, with windows of their own
-      const y0 = mid + 0.3, top = Math.max(y0 + h.nF * FL, hi + FL + 0.4), near = vrDist(h.x, h.z) < 150;
+  function lay({ scen, CR, root, out }) {
+    const st = { big: 0, canopy: 0, small: 0, balconies: 0, verts: 0, cells: 0 }, low = LOD.tier === 0, tex = facade(low), E = tex.e, cells = new Map(); if (out.ownTex) out.ownTex.push(tex);
+    let m;
+    // a quad a b c d: a-b its lower edge, d-c its upper one; n the way it faces; the picture's row and bays u0-u1
+    const cross = (a, b, c) => [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+    const poly = (V, face, cols, uv) => { let q = cross(V[0], V[1], V[2]); const l = Math.hypot(q[0], q[1], q[2]) || 1, f = q[0] * face[0] + q[1] * face[1] + q[2] * face[2] < 0 ? -1 : 1, k = m.P.length / 3; q = q.map((v) => v * f / l);
+      V.forEach((p, i) => { m.P.push(p[0], p[1], p[2]); m.N.push(q[0], q[1], q[2]); m.C.push(cols[i][0], cols[i][1], cols[i][2]); m.U.push(uv[i][0], uv[i][1]); }); for (let i = 1; i + 1 < V.length; i++) f > 0 ? m.I.push(k, k + i, k + i + 1) : m.I.push(k, k + i + 1, k + i); };
+    const vOf = (row, t) => 1 - (row + 1) / 8 + E + t * (1 / 8 - 2 * E);
+    const quad = (a, b, c, d, face, lo, hi, row, u0, u1, t0 = 0, t1 = 1) => poly([a, b, c, d], face, [lo, lo, hi, hi], [[u0 / 8, vOf(row, t0)], [u1 / 8, vOf(row, t0)], [u1 / 8, vOf(row, t1)], [u0 / 8, vOf(row, t1)]]);
+    const mul = (q, f) => [q[0] * f, q[1] * f, q[2] * f];
+    // a rectangle: a gabled metal roof with eaves; its gables carry the top storey's wall
+    const gabled = (h, top, rf, row, wl) => { const { L, W } = h, c = Math.cos(h.a2), s = Math.sin(h.a2), p = (u, v, y) => [h.x + c * u - s * v, y, h.z + s * u + c * v], dir = (u, v, y) => [c * u - s * v, y, s * u + c * v];
+      const rise = Math.min(W, 18) * 0.3, k = rise / (W / 2), eo = L > 14 ? 0.7 : 0.5, hl = L / 2 + 0.5, hw = W / 2 + eo, yE = top - eo * k, yR = top + rise, t = 0.24, fc = mul(rf, 0.5);
+      for (const q of [-1, 1]) {
+        quad(p(-hl, q * hw, yE + t), p(hl, q * hw, yE + t), p(hl, 0, yR + t), p(-hl, 0, yR + t), dir(0, q * k, 1), mul(rf, 0.92), rf, SHEET, 0, 2 * hl / BAY);
+        quad(p(-hl, q * hw, yE), p(hl, q * hw, yE), p(hl, 0, yR), p(-hl, 0, yR), dir(0, -q * k, -1), fc, fc, PLAIN, 0.1, 0.2);
+        quad(p(-hl, q * hw, yE), p(hl, q * hw, yE), p(hl, q * hw, yE + t), p(-hl, q * hw, yE + t), dir(0, q, 0), fc, fc, PLAIN, 0.1, 0.2);
+        for (const e of [-1, 1]) quad(p(e * hl, q * hw, yE), p(e * hl, 0, yR), p(e * hl, 0, yR + t), p(e * hl, q * hw, yE + t), dir(e, 0, 0), fc, fc, PLAIN, 0.1, 0.2); }
+      for (const e of [-1, 1]) poly([p(e * L / 2, -W / 2, top), p(e * L / 2, W / 2, top), p(e * L / 2, 0, yR)], dir(e, 0, 0), [mul(wl, 0.9), mul(wl, 0.9), mul(wl, 0.96)], [[0, vOf(row, 0)], [W / 25.6, vOf(row, 0)], [W / 51.2, vOf(row, 1)]]); };
+    // any other plan: pitched on all sides up to a flat deck, the same metal
+    const skirt = (P, top, rf, W) => { const n = P.length, fc = mul(rf, 0.5), len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, at = (q, y) => [q[0], y, q[1]];
+      const off = (d) => P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], l1 = len(a, p), l2 = len(p, b), n1 = [(p[1] - a[1]) / l1, (a[0] - p[0]) / l1], n2 = [(b[1] - p[1]) / l2, (p[0] - b[0]) / l2], q = Math.max(0.3, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [p[0] - d * (n1[0] + n2[0]) / q, p[1] - d * (n1[1] + n2[1]) / q]; });
+      const ok = (Q) => Q.every((q, i) => { const j = (i + 1) % n; return (Q[j][0] - q[0]) * (P[j][0] - P[i][0]) + (Q[j][1] - q[1]) * (P[j][1] - P[i][1]) > 0; });
+      let d = Math.min(4.2, W * 0.3), Q = off(d); for (let k = 0; k < 6 && !ok(Q); k++) { d *= 0.7; Q = off(d); } if (!ok(Q)) { d = 0; Q = P; }
+      const O = off(-0.5), y0 = top - 0.05, y1 = y0 + (d + 0.5) * 0.58;
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = len(P[i], P[j]), N = [(P[j][1] - P[i][1]) / l, 0, (P[i][0] - P[j][0]) / l];
+        quad(at(O[i], y0), at(O[j], y0), at(Q[j], y1), at(Q[i], y1), [N[0], 1, N[2]], mul(rf, 0.92), rf, SHEET, 0, l / BAY);
+        quad(at(O[i], y0 - 0.32), at(O[j], y0 - 0.32), at(O[j], y0), at(O[i], y0), N, fc, fc, PLAIN, 0.1, 0.2); }
+      const F = mul(rf, 0.9); for (const t of THREE.ShapeUtils.triangulateShape(Q.map((q) => new THREE.Vector2(q[0], q[1])), [])) poly(t.map((i) => at(Q[i], y1)), [0, 1, 0], [F, F, F], t.map(() => [0.02, vOf(PLAIN, 0.5)])); };
+    // a balcony between u0 and u1 of a wall at the floor's height y: the slab, the boarded front with its inner face, the two sides
+    const balcony = (pt, N, u0, u1, y, col) => { const D = 1.25, side = [-N[2], 0, N[0]], back = [-N[0], 0, -N[2]], w = (u1 - u0) / BAY, lo = mul(col, 0.88);
+      quad(pt(u0, y, 0), pt(u1, y, 0), pt(u1, y, D), pt(u0, y, D), [0, 1, 0], mul(SLAB, 0.7), mul(SLAB, 0.9), PLAIN, 0, w);
+      quad(pt(u0, y - 0.18, 0), pt(u1, y - 0.18, 0), pt(u1, y - 0.18, D), pt(u0, y - 0.18, D), [0, -1, 0], mul(SLAB, 0.5), mul(SLAB, 0.5), PLAIN, 0, w);
+      quad(pt(u0, y - 0.18, D), pt(u1, y - 0.18, D), pt(u1, y, D), pt(u0, y, D), N, SLAB, SLAB, PLAIN, 0, w, 0, 0.1);
+      quad(pt(u0, y, D), pt(u1, y, D), pt(u1, y + 1, D), pt(u0, y + 1, D), N, lo, col, BOARD, 0, w, 0, 0.33);
+      quad(pt(u0, y, D - 0.06), pt(u1, y, D - 0.06), pt(u1, y + 1, D - 0.06), pt(u0, y + 1, D - 0.06), back, mul(col, 0.6), mul(col, 0.8), BOARD, 0, w, 0, 0.33);
+      for (const [u, q] of [[u0, -1], [u1, 1]]) quad(pt(u, y - 0.18, 0), pt(u, y - 0.18, D), pt(u, y + 1, D), pt(u, y + 1, 0), [side[0] * q, 0, side[2] * q], lo, col, BOARD, 0, D / BAY, 0, 0.36);
+      st.balconies++; };
+    const house = (h) => { const R = rng(Math.round(h.x * 10) * 3571 ^ Math.round(h.z * 10) * 6833), P = area(h.P) < 0 ? h.P.slice().reverse() : h.P, n = P.length, gr = [], key = Math.floor(h.x / 220) + ',' + Math.floor(h.z / 220);
+      const near = vrDist(h.x, h.z) < (low ? 60 : NEAR) + h.L / 2; m = cells.get(key); if (!m) cells.set(key, m = { P: [], N: [], C: [], U: [], I: [], near: false }); m.near = m.near || near; CR.block(h.x, h.z, h.L + 1, h.W + 1, h.a2);
+      edges(P, 4, (x, z) => gr.push(caGround(x, z))); gr.sort((a, b) => a - b);
+      // the floor: a house stands cut into the slope, its top storey clear of the ground uphill; downhill its storeys go on below the floor
+      const y0 = Math.max(gr[gr.length >> 1] + 0.3, gr[gr.length - 1] + 3.4 - h.nF * FL), top = y0 + h.nF * FL, big = h.nF >= 3, q = R();
+      const kind = big ? (q < 0.55 ? 0 : q < 0.78 ? 1 : q < 0.9 ? 2 : 3) : (q < 0.5 ? 0 : q < 0.65 ? 1 : q < 0.83 ? 2 : 3);   // 0 plaster, 1 plaster under a timber top storey, 2 stone, 3 timber
+      const wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.05), tm = vary([1, 0.95, 0.9], R, 0.12), sn = vary([1, 0.98, 0.95], R, 0.08), u8 = Math.floor(R() * 8), pat = big && kind < 2 ? [0, 2, 3, 3][Math.floor(R() * 4)] : 0, rf = h.rf || vary(R() < 0.68 ? GREY : RED, R, 0.1);
+      const set = (f) => kind === 3 || (kind === 1 && f === h.nF - 1) ? [WOOD, BOARD, tm] : kind === 2 ? [STONE, RUBBLE, sn] : [WIN, PLAIN, wl];
       for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < 0.05) continue;
-        const ux = dx / l, uz = dz / l, ox = uz, oz = -ux, ins = [(a[0] + b[0]) / 2 - ox * 3, top - 1, (a[1] + b[1]) / 2 - oz * 3];
-        const pt = (u, y, out) => [a[0] + ux * u + ox * out, y, a[1] + uz * u + oz * out], q = (u0, u1, y1, y2, out, col) => g.quadO(pt(u0, y1, out), pt(u1, y1, out), pt(u1, y2, out), pt(u0, y2, out), col, ins);
-        const ns = Math.max(1, Math.round(l / 8)), yb = []; for (let i = 0; i <= ns; i++) yb.push(caGround(a[0] + dx * i / ns, a[1] + dz * i / ns));
-        for (let i = 0; i < ns; i++) { const u0 = l * i / ns, u1 = l * (i + 1) / ns, gl = Math.min(yb[i], yb[i + 1]), gh = Math.max(yb[i], yb[i + 1]);
-          q(u0, u1, gl - 0.6, top, 0, wl); q(u0, u1, gl - 0.6, Math.min(gh + 0.5, top), 0.06, STONE);
-          if (u1 - u0 < 2.2) continue;
-          const nw = near ? Math.max(1, Math.round((u1 - u0) / 3.2)) : 1, wd = near ? 1.7 : (u1 - u0) - 0.8;
-          for (let f = Math.floor((gl - y0) / FL); y0 + (f + 1) * FL <= top + 0.01; f++) { const wy = y0 + f * FL + 0.9; if (wy < gh + 0.6) continue;
-            for (let w = 0; w < nw; w++) { const m = u0 + (u1 - u0) * (w + 0.5) / nw; q(m - wd / 2, m + wd / 2, wy, wy + 1.4, 0.05, GLASS); } } }
-        q(0, l, top - 0.25, top + 0.55, 0.12, SLAB); }   // (the eaves' band)
-      // a rectangle: the coloured metal's low gable over it; any other plan: a flat roof of the same metal inside the band (the shape is not on the map)
-      if (n === 4) gable(g, h.x, top + 0.5, h.z, h.L + 0.8, h.W + 0.8, Math.min(h.W, 18) * 0.3, h.a2, rf, wl);
-      else { const V = P.map((p) => new THREE.Vector2(p[0], p[1])); for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(V, [])) g.triO([P[i][0], top + 0.4, P[i][1]], [P[j][0], top + 0.4, P[j][1]], [P[k][0], top + 0.4, P[k][1]], rf, [h.x, top - 50, h.z]); }
-      st.big++; }
-
-    // the smallest houses: one storey, a window or two in each long side, a low gable
-    for (const b of SMALL) { const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), R = rng(Math.round(b.x * 10) * 3571 ^ Math.round(b.z * 10) * 6833); let lo = 1e9, hi = -1e9;
-      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const y = caGround(b.x + c * u * b.L / 2 - s * v * b.W / 2, b.z + s * u * b.L / 2 + c * v * b.W / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-      const wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.05), rf = vary(roofs[Math.floor(R() * roofs.length)], R, 0.08), y0 = lo + Math.min(hi - lo, 0.8) + 0.1, H = Math.max(2.7, hi - y0 + 2.2);
-      box(g, b.x, lo - 0.4, b.z, b.L, y0 + H - lo + 0.4, b.W, b.ang, wl, null, true);
-      for (const f of [-1, 1]) for (const u of b.L > 6 ? [-0.25, 0.25] : [0]) { const v = f * (b.W / 2 + 0.03); box(g, b.x + c * u * b.L - s * v, y0 + H - 1.75, b.z + s * u * b.L + c * v, 1.1, 1.1, 0.06, b.ang, GLASS, null, true); }
-      gable(g, b.x, y0 + H, b.z, b.L + 0.6, b.W + 0.6, Math.min(b.W, 12) * 0.3, b.ang, rf, wl);
-      CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); st.small++; }
-    for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
+        const ux = dx / l, uz = dz / l, N = [uz, 0, -ux], ns = Math.max(1, Math.round(l / BAY)), du = l / ns, pt = (u, y, o) => [a[0] + ux * u + uz * o, y, a[1] + uz * u - ux * o], yg = [];
+        for (let i = 0; i <= ns; i++) { const p = pt(i * du, 0, 0.3); yg.push(caGround(p[0], p[2])); }
+        const foot = Math.min(...yg), bal = pat && l > 11 && l > h.L * 0.55;
+        for (let f = Math.min(0, Math.floor((foot - 0.2 - y0) / FL)); f < h.nF; f++) { const y = y0 + f * FL, [rw, rb, col] = set(f), c0 = mul(col, y < foot + 1 ? 0.82 : 0.96), c1 = mul(col, f === h.nF - 1 ? 0.86 : 1);
+          const at = (i) => { const g0 = Math.min(yg[i], yg[i + 1]), g1 = Math.max(yg[i], yg[i + 1]); return y + FL < g0 ? -1 : du < 1.9 || y + 0.85 < g1 + 0.3 ? rb : bal && f > 0 && rw === WIN && i % pat < pat - 1 ? BALC : rw; };
+          for (let i = 0; i < ns;) { const r = at(i); let j = i + 1; while (j < ns && at(j) === r) j++;
+            if (r >= 0) quad(pt(i * du, y, 0), pt(j * du, y, 0), pt(j * du, y + FL, 0), pt(i * du, y + FL, 0), N, c0, c1, r, u8 + i, u8 + j);
+            if (r === BALC && near) balcony(pt, N, i * du + 0.25, j * du - 0.25, y + 0.05, mul(tm, 0.95)); i = j; } } }
+      const [, rb, wc] = set(h.nF - 1); if (n === 4) gabled(h, top, rf, rb, wc); else skirt(P, top, rf, h.W); };
+    for (const h of BIG) if (h.roof) { // the open canopy: a flat roof ~4.8 m over the ground, on posts at the ends and the middle of its long sides
+      const g = scen.get(h.x, h.z), gr = []; edges(h.P, 4, (x, z) => gr.push(caGround(x, z))); gr.sort((a, b) => a - b); CR.block(h.x, h.z, h.L + 1, h.W + 1, h.a2);
+      const c = Math.cos(h.a2), s = Math.sin(h.a2), y = Math.max(gr[gr.length >> 1] + 4.8, gr[gr.length - 1] + 4);
+      box(g, h.x, y, h.z, h.L, 0.7, h.W, h.a2, CANOPY, FLAT);
+      for (const u of [-0.36, 0.36]) for (const v of [-0.22, 0.22]) { const x = h.x + c * u * h.L - s * v * h.W, z = h.z + s * u * h.L + c * v * h.W, b = caGround(x, z); box(g, x, b - 0.3, z, 0.4, y - b + 0.3, 0.4, h.a2, POST); }
+      st.canopy++; } else { house(h); st.big++; }
+    for (const h of REST) { house(h); st.small++; }
+    const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true });
+    for (const c of cells.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.U, 2)); g.setIndex(c.I);
+      const q = new THREE.Mesh(g, mat); q.name = 'gudauriStavbe'; q.receiveShadow = true; q.castShadow = c.near; q.matrixAutoUpdate = false; root.add(q); st.verts += c.P.length / 3; st.cells++; }
     return st;
   }
 })();
