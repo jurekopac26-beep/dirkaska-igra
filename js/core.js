@@ -4138,10 +4138,12 @@ const Core = (function () {
   // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
   const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)
   // how each dent was made (packet P, P7), for the drawing alone: { ux, uz: the blow's direction on the car in the car's own frame (a unit vector,
-  // its friction with it: x forward, z right), v: the closing speed (m/s), w: how wide a thing struck it (m; 0: wide, or not known) }. Kept beside
+  // its friction with it: x forward, z right), nx, nz: the struck face's own normal there (into the car), v: the closing speed (m/s), w: how wide
+  // a thing struck it (m; 0: wide, or not known) }. Kept beside
   // the dent (as the garage's log, DLOG), not on it: no recorded state changes. Read by Core.dentHit(d)
   const _DH = new WeakMap(), dentHit = (d) => (d && _DH.get(d)) || null;
-  const hitOf = (c, px, pz, v, w) => { const l = Math.hypot(px, pz); if (!(l > 1e-9)) return undefined; const ch = Math.cos(c.h), sh = Math.sin(c.h); return { ux: (px * ch + pz * sh) / l, uz: (pz * ch - px * sh) / l, v, w: w || 0 }; };
+  const hitOf = (c, px, pz, v, w, nx, nz) => { const l = Math.hypot(px, pz); if (!(l > 1e-9)) return undefined; const ch = Math.cos(c.h), sh = Math.sin(c.h), s = nx * px + nz * pz < 0 ? -1 : 1;
+    return { ux: (px * ch + pz * sh) / l, uz: (pz * ch - px * sh) / l, nx: s * (nx * ch + nz * sh), nz: s * (nz * ch - nx * sh), v, w: w || 0 }; };
   // (the width of the car o where (nx, nz) meets it: its nose or tail its own width, a corner 0.6 m, a flank wide)
   const faceW = (o, nx, nz) => { const ch = Math.cos(o.h), sh = Math.sin(o.h), u = Math.abs(nx * ch + nz * sh), w = Math.abs(nz * ch - nx * sh); return Math.max(u, w) < 0.97 * Math.hypot(u, w) ? 0.6 : u > w ? o.m.wid : 0; };
   const knock = (c, amt, lx, lz, hi) => { const k = knockK(c); if (HITS.log) HITS.log(c, amt, k); applyDamage(c, amt * k, lx, lz, c.dmgK ? 1 : (c.m.knockK || 1) / k, hi); };   // (hi: hitOf, how it was struck)
@@ -4858,7 +4860,7 @@ const Core = (function () {
       b.vy = kr ? Math.max(b.vy, Math.min(5, vrel * K.lift * 0.22)) : Math.min(7.5, b.vy + Math.min(5, vrel * K.lift * 0.22)); b.wy += (rand() - 0.5) * Math.min(10, vrel * 0.5);   // (Realistična: a touch at the bumper's height pops it up once, a touch that goes on does not lift it higher and higher)
       const hs = Math.hypot(b.vx, b.vz), cap = kr ? K.vmax || 1e9 : Math.min(K.vmax || 18, 0.72 * Math.hypot(c.vx, c.vz) + 2); if (kr) b.air = PROP_AIR * K.rh * K.rb / K.m; if (hs > cap) { b.vx *= cap / hs; b.vz *= cap / hs; }   // (vmax: a braking board's legs in the ground: it tips over rather than flies)
       race.propFx(b, vrel);
-      if (K.dmg != null) { if (K.dmg && vrel > 6 && !b.hit1) knock(c, K.dmg * (vrel - 6) * 0.001, (px - c.x) * ch + (pz - c.z) * sh, -(px - c.x) * sh + (pz - c.z) * ch, hitOf(c, -nx, -nz, vrel, 2 * K.rh)); b.hit1 = true; }   // (heavy street furniture: a dent, once)
+      if (K.dmg != null) { if (K.dmg && vrel > 6 && !b.hit1) knock(c, K.dmg * (vrel - 6) * 0.001, (px - c.x) * ch + (pz - c.z) * sh, -(px - c.x) * sh + (pz - c.z) * ch, hitOf(c, -nx, -nz, vrel, 2 * K.rh, nx, nz)); b.hit1 = true; }   // (heavy street furniture: a dent, once)
       const wl = Math.hypot(b.wx, b.wy, b.wz); if (wl > PROP_W) { b.wx *= PROP_W / wl; b.wy *= PROP_W / wl; b.wz *= PROP_W / wl; }
       if (kr) { const eb = 0.5 * K.m * (b.vx * b.vx + b.vz * b.vz - bvx * bvx - bvz * bvz), a = hs > cap && (bvx || bvz) ? K.m * clamp((b.vx - bvx) * nx + (b.vz - bvz) * nz, 0, j / K.m) : -1;   // (a: it came moving and vmax held it: the car gets the knock along the contact only, no more than it was; what vmax took of the prop's own way went into the ground, not into the car)
         if (a < 0) propPush(c, -K.m * (b.vx - bvx), -K.m * (b.vz - bvz), rcx, rcz, eb); else if (a > 0) propPush(c, -nx * a, -nz * a, rcx, rcz, eb); }
@@ -5002,7 +5004,7 @@ const Core = (function () {
   }
   // (P7, hitOf: how a wall struck the car's corner (cx, cz): along its normal (nx, nz), its friction by the corner's own speed (vx, vz, w: before the knock)
   // along it with it, as far as the material's own goes; R: a round thing's radius, 0 a wall)
-  const wallHit = (c, cx, cz, nx, nz, hit, sn, vx, vz, w, ch, sh, R) => { const wx = cx * ch - cz * sh, wz = cx * sh + cz * ch, vt = (vz + w * wx) * nx - (vx - w * wz) * nz, mu = KC && KC.wall ? (SNOV ? SNOV.odziv(sn, KC.wall) : KC.wall).mu : 0.35, q = clamp(-vt / hit, -mu, mu); return hitOf(c, nx - nz * q, nz + nx * q, hit, 2 * R); };
+  const wallHit = (c, cx, cz, nx, nz, hit, sn, vx, vz, w, ch, sh, R) => { const wx = cx * ch - cz * sh, wz = cx * sh + cz * ch, vt = (vz + w * wx) * nx - (vx - w * wz) * nz, mu = KC && KC.wall ? (SNOV ? SNOV.odziv(sn, KC.wall) : KC.wall).mu : 0.35, q = clamp(-vt / hit, -mu, mu); return hitOf(c, nx - nz * q, nz + nx * q, hit, 2 * R, nx, nz); };
   function wallCollide(c, trk, canFall, rc, dt, dtC) {   // (canFall: a race car, which goes over the edge of a drop: Track.dropAt, Race._fall; rc: its race, a fence's panels: Track.fence; dt: the step, for a hill's soft limit, hillSoft)
     if (trk.free) {   // (NEW VERSION · TEST 1, js/newmap.js: no barriers along the road, the car drives anywhere on the map; only the map's edge [x0, x1, z0, z1] stops it)
       const B = trk.free; if (c.x < B[0]) { c.x = B[0]; c.vx = Math.max(0, c.vx); } else if (c.x > B[1]) { c.x = B[1]; c.vx = Math.min(0, c.vx); } if (c.z < B[2]) { c.z = B[2]; c.vz = Math.max(0, c.vz); } else if (c.z > B[3]) { c.z = B[3]; c.vz = Math.min(0, c.vz); }
@@ -5495,7 +5497,7 @@ const Core = (function () {
       const dx = bpx - c.x, dz = bpz - c.z, lx = dx * Math.cos(c.h) + dz * Math.sin(c.h), behind = lx < 0 ? Math.min(1, -lx / (c.m.len * 0.5)) : 0;
       c.xgl = Math.min(0.9, Math.max(c.xgl || 0, clamp((imp - 4) / 10, 0, 0.55) + 0.35 * behind)); }
     a.hitCar = Math.max(a.hitCar, imp); b.hitCar = Math.max(b.hitCar, imp); grudgeHit(a, b, imp, bpx, bpz);
-    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a0 = (imp - 3.5) * 0.016 * (c === a ? sa : sb), amt = tlOne(c, a0, (c === a ? b : a).id); knock(c, amt, dx * ch + dz * sh, -dx * sh + dz * ch, Px === undefined ? undefined : c === a ? hitOf(c, Px, Pz, imp, faceW(b, nx, nz)) : hitOf(c, -Px, -Pz, imp, faceW(a, nx, nz))); if (amt === a0) puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
+    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a0 = (imp - 3.5) * 0.016 * (c === a ? sa : sb), amt = tlOne(c, a0, (c === a ? b : a).id); knock(c, amt, dx * ch + dz * sh, -dx * sh + dz * ch, Px === undefined ? undefined : c === a ? hitOf(c, Px, Pz, imp, faceW(b, nx, nz), nx, nz) : hitOf(c, -Px, -Pz, imp, faceW(a, nx, nz), nx, nz)); if (amt === a0) puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
     fxSrc(a, b, imp); fxSrc(b, a, imp); a.fxCar = Math.max(a.fxCar || 0, imp); b.fxCar = Math.max(b.fxCar || 0, imp);
     if (KC && !KC.fx) a.fxQ = b.fxQ = 1;   // (Trki med avti: Iskre izklop: the renderer throws no sparks and no dust for it; the scrape marks stay)
     a.contactX = b.contactX = bpx; a.contactZ = b.contactZ = bpz;
@@ -6736,7 +6738,7 @@ const Core = (function () {
       const imp = vn;
       c.hitCar = Math.max(c.hitCar, imp); fxSrc(c, null, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = px; c.contactZ = pz;
       this._dent(v, imp, px, pz, ma);
-      if (imp > 3.5 && v.kind < 4) { const dx = px - c.x, dz = pz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * ch + dz * sh, -dx * sh + dz * ch, hitOf(c, Px, Pz, imp, 0)); }
+      if (imp > 3.5 && v.kind < 4) { const dx = px - c.x, dz = pz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * ch + dz * sh, -dx * sh + dz * ch, hitOf(c, Px, Pz, imp, 0, nx, nz)); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, px, pz);
       v.horn = Math.max(v.horn, v.kind < 4 ? 1.5 : 0);
       on(free, dl);
