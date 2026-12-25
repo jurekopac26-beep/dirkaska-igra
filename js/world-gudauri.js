@@ -237,6 +237,37 @@
     const im = x.getImageData(0, 0, c.width, H), d = im.data; for (let q = 0; q < d.length; q += 4) if (d[q + 3] < 40) { d[q] = 112; d[q + 1] = 114; d[q + 2] = 98; } x.putImageData(im, 0, 0);   // (no black fringe where nothing is drawn)
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
+  /* ---- the low growth of the treeline: Litvinov's birch as crooked, many-stemmed low trees, the mats of the Caucasian rhododendron and
+     the bushes of young birch and willow (docs/proge/gudauri.md, "Rastje"); crowns of soft round lumps, darker inside and below ---- */
+  const LEAF = { breza: [0.31, 0.4, 0.17], rodo: [0.17, 0.25, 0.13], grm: [0.25, 0.34, 0.16] };
+  function crown(R, lumps, col, amt, y0, y1, stems) {
+    const { GB, ico, vary } = API, g = new GB(), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    for (const [x, y, z, q, sy] of lumps) ico(g, x, y, z, q, sy || 0.86, vary(col, R, amt), R, 0.2);
+    API.ROCK_SMOOTH = rs;
+    const geo0 = g.geometry(), c = geo0.attributes.color, n0 = c.count, pp = geo0.attributes.position;
+    for (let k = 0; k < n0; k++) { const f = 0.56 + 0.56 * sstep(y0, y1, pp.getY(k)); c.setXYZ(k, c.getX(k) * f, c.getY(k) * f, c.getZ(k) * f * 0.97); }
+    if (!stems) { geo0.computeBoundingSphere(); return geo0; }
+    for (const [x, z, h, lx, lz, w] of stems) for (let j = 0; j < 3; j++) {   // pale stems leaning out of one foot
+      const a = j * 2.094, b = a + 2.094, A = [x + Math.cos(a) * w, 0, z + Math.sin(a) * w], B = [x + Math.cos(b) * w, 0, z + Math.sin(b) * w], t = [0.62, 0.6, 0.54], u = [0.4, 0.37, 0.32];
+      g.quadO(A, B, [B[0] * 0.5 + x * 0.5 + lx, h, B[2] * 0.5 + z * 0.5 + lz], [A[0] * 0.5 + x * 0.5 + lx, h, A[2] * 0.5 + z * 0.5 + lz], null, [x, 0, z], null, [u, u, t, t]);
+    }
+    const geo = g.geometry(), q = geo.attributes.color; for (let k = 0; k < n0; k++) q.setXYZ(k, c.getX(k), c.getY(k), c.getZ(k)); geo.computeBoundingSphere(); return geo;
+  }
+  function trees() {   // unit shapes (width and height 1): the birch, the rhododendron's mat, the bush
+    const R = API.rng(7467), low = LOD.tier === 0, ring = (n, r, y, q, j, sy) => Array.from({ length: n }, (_, k) => { const a = (k + 0.7 * R()) / n * 6.283; return [Math.cos(a) * r * (0.8 + 0.4 * R()), y + (R() - 0.5) * j, Math.sin(a) * r * (0.8 + 0.4 * R()), q * (0.85 + 0.3 * R()), sy]; });
+    return [
+      crown(R, [[0.03, 0.8, 0.02, 0.2], ...ring(low ? 3 : 5, 0.25, 0.56, 0.21, 0.22), ...(low ? [] : ring(4, 0.13, 0.72, 0.17, 0.14))], LEAF.breza, 0.16, 0.36, 0.92, [[0.02, 0.01, 0.62, 0.04, 0.02, 0.028], [-0.04, 0.03, 0.55, -0.16, 0.08, 0.024], [0.03, -0.04, 0.56, 0.12, -0.14, 0.022]]),
+      crown(R, [[0, 0.36, 0, 0.3, 0.95], ...ring(low ? 3 : 5, 0.29, 0.26, 0.24, 0.14, 1), ...(low ? [] : ring(3, 0.13, 0.5, 0.2, 0.1, 0.9))], LEAF.rodo, 0.2, 0.05, 0.8),
+      crown(R, [[0.02, 0.6, 0, 0.27, 1], ...ring(low ? 3 : 4, 0.22, 0.42, 0.25, 0.2, 1)], LEAF.grm, 0.18, 0.1, 0.85)
+    ];
+  }
+  // which of them stands where (the shared builder's place, class of the ground c and random numbers): birches where the land-cover map has trees, mats and bushes on its shrubs, hardly any on the open meadow
+  function tree(x, z, c, sp, hgt, wid, col, r2, r3, r4, own) {
+    const t = [0.9 + 0.2 * r3, 0.93 + 0.14 * r2, 0.9 + 0.2 * r4];
+    if (c === 1) return r3 < 0.72 ? [own, 2.8 + 3.4 * r4, 2.8 + 2.6 * r2, t] : r3 < 0.88 ? [own + 2, 1 + 1.3 * r4, 1.5 + 1.5 * r2, t] : [own + 1, 0.6 + 0.6 * r4, 2 + 2.4 * r2, t];
+    if (c === 2) return r3 < 0.52 ? [own + 1, 0.55 + 0.6 * r4, 1.9 + 2.8 * r2, t] : r3 < 0.94 ? [own + 2, 0.8 + 1.2 * r4, 1.3 + 1.6 * r2, t] : [own, 2.3 + 2 * r4, 2.4 + 1.8 * r2, t];
+    return r4 < 0.14 ? [own + 2, 0.5 + 5 * r4, 0.9 + 1.2 * r2, t] : null;
+  }
   function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z)
     const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
     return (x, z) => { const n = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37) * 0.55 + at(x * TLA.wide + 0.11, z * TLA.wide + 0.11) * 0.45, t = sstep(0.3, 0.75, n); return [0, 1, 2].map(k => lerp(TLA.lush[k], TLA.dry[k], t) * (0.94 + 0.12 * n)); };
@@ -292,7 +323,7 @@
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
-    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, plantR: [120, 45], flowers: 0.3,
+    const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.35, 0.34], [0.31, 0.305, 0.3], [0.42, 0.41, 0.39], [0.38, 0.35, 0.325], [0.29, 0.29, 0.295], [0.4, 0.36, 0.335]],
       extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
     const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
     if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
