@@ -1310,7 +1310,7 @@
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true); hs.addTo(sceneryGroup, eHouseMat(cut), true, true); bGrd.addTo(root, gMat, false, true);   // (bGrd: the cut banks and the rocks)
+    scen.addTo(sceneryGroup, matV, true, true); hs.addTo(sceneryGroup, eHouseMat(cut), true, true); const nB0 = root.children.length; bGrd.addTo(root, gMat, false, true); for (const m of root.children.slice(nB0)) m.name = 'ella-breg';   // (bGrd: the cut banks and the rocks; the name for tests/ella.test.js)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);

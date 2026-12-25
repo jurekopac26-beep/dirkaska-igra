@@ -214,5 +214,24 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
     !!br && Math.abs(br[0] - a) < 1 && Math.abs(br[1] - b) < 1 && on <= 1.7 && lim(at(a - 120)) > on + 1, `narrow ${a}-${b}, on the bridge ${on.toFixed(2)} m past the edge, 120 m before ${lim(at(a - 120)).toFixed(2)} m`);
 }
 
+// 12. the roadside as built (js/world-ella.js in Node, tests/lib/svet.js): the cut banks, the grass and ferns on them, the gneiss rocks; all of it
+// for the eye only, so every point of theirs stands past the race's barriers on both sides, well clear of the bridges' parapets
+{
+  const { T: W, scene, out } = require('./lib/svet.js').buildWorld(C, 'ella'), st = out.stats, CELL = 24;
+  check('world: cut banks along 2.5 km or more of the roadsides, grass, ferns and rocks on them, the trees and houses there', st.banks >= 2500 && st.tufts > 5000 && st.ferns > 3000 && st.rocks > 300 && st.trees > 25000 && st.buildings > 400,
+    `banks ${st.banks} m, tufts ${st.tufts}, ferns ${st.ferns}, rocks ${st.rocks}, trees ${st.trees}, buildings ${st.buildings}`);
+  const key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), line = new Map();
+  for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
+  let gap = 1e9, at = -1, nv = 0, nan = 0, over = 0;
+  const deck = (i) => (def.bridges || []).some(([a, b]) => { const d = i * W.ds - W.startS; return d > a - 2 && d < b + 2; });
+  scene.traverse((o) => { if (!o.isMesh || o.name !== 'ella-breg') return; const P = o.geometry.attributes.position.array;
+    for (let v = 0; v < P.length; v += 3) { const x = P[v], z = P[v + 2]; nv++; if (!Number.isFinite(x + P[v + 1] + z)) { nan++; continue; }
+      const a = Math.floor(x / CELL), b = Math.floor(z / CELL);
+      for (let da = -1; da < 2; da++) for (let db = -1; db < 2; db++) for (const i of line.get((a + da) + ',' + (b + db)) || []) { const dx = x - W.px[i], dz = z - W.pz[i];
+        if (Math.abs(dx * W.nz[i] - dz * W.nx[i]) > W.ds * 0.75) continue; const l = dx * W.nx[i] + dz * W.nz[i], g = Math.abs(l) - (l > 0 ? W.br[i] : W.bl[i]);
+        if (g < gap) { gap = g; at = i; } if (deck(i) && g < 6) over++; } } });
+  check('world: the banks and rocks keep past the barriers (0.7 m or more), 6 m or more at the bridges, no broken points', nv > 20000 && gap >= 0.7 && !over && !nan, `${nv} points, the nearest ${gap.toFixed(2)} m past the barrier at ${(at * W.ds - W.startS).toFixed(0)} m, too near a bridge ${over}, broken ${nan}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
