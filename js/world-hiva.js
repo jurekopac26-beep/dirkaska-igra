@@ -55,6 +55,85 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
+  /* ---- the look of the city wall, its towers and gates (assets/landmarks/hiva.glb has plain colours and no uv: js/znamenitost.js): sun-dried
+     brick of 40 x 40 x 10 cm under clay plaster on the walls, bare fired brick on the gates (the sources: docs/proge/hiva.md). One tile of
+     6.4 m holds three patterns by channel: R the clay (its rows, the courses where the plaster is thin, rain streaks), G the fired brick,
+     B the trodden tops. The streaks, the patches and the joints are ours (a generic clay wall and brick wall), no picture is copied. ---- */
+  const HV_TILE = 6.4;
+  function hvLat(seed, nx, ny) {   // value noise on a lattice that wraps (u, v 0..1 across the tile): long or tall spots by nx : ny
+    const r = rng(seed), A = Float32Array.from({ length: nx * ny }, () => r());
+    return (u, v) => { const X = u * nx, Y = v * ny, i = Math.floor(X), j = Math.floor(Y), f = X - i, g = Y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g);
+      const i0 = i % nx, i1 = (i + 1) % nx, j0 = (j % ny) * nx, j1 = ((j + 1) % ny) * nx;
+      return (A[j0 + i0] * (1 - a) + A[j0 + i1] * a) * (1 - b) + (A[j1 + i0] * (1 - a) + A[j1 + i1] * a) * b; };
+  }
+  function hvWallTex() {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(1860);
+    const big = hvLat(1861, 5, 5), mid = hvLat(1862, 17, 17), fine = hvLat(1863, 64, 64), bare = hvLat(1864, 6, 5), run = hvLat(1865, 46, 3), wob = hvLat(1866, 12, 12), row = hvLat(1867, 6, 8);
+    const NB = 24, NC = 96, tone = Float32Array.from({ length: NB * NC }, () => r());   // (the fired bricks: 27 cm long, 6.7 cm a course with its joint)
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const o = (j * S + i) * 4, u = i / S, v = j / S;
+      // the clay: rows ~0.8 m high (the lifts of the rammed clay), each a shade of its own, a soft joint between them
+      const rv = v * 8 + (wob(u, v) - 0.5) * 0.22, rf = rv - Math.floor(rv), rj = Math.max(0, 1 - Math.min(rf, 1 - rf) / 0.055);
+      const th = sstep(0.55, 0.8, bare(u, v)), cf = v * 64 - Math.floor(v * 64);   // (the plaster worn thin: the 10 cm courses show)
+      let m = 0.9 + (big(u, v) - 0.5) * 0.2 + (mid(u, v) - 0.5) * 0.13 + (fine(u, v) - 0.5) * 0.08 + (row(u, v) - 0.5) * 0.09 + (r() - 0.5) * 0.05;
+      m -= rj * 0.1 + th * (0.05 + (cf < 0.17 ? 0.15 : 0)) + sstep(0.62, 0.95, run(u, v)) * 0.13;
+      // the fired brick, half a brick over in every other course
+      const cy = v * NC, cj = Math.floor(cy), bx = u * NB + (cj % 2) * 0.5, bi = Math.floor(bx) % NB, fy = cy - cj, fx = bx - Math.floor(bx);
+      const jt = Math.min(1, Math.max(0, (0.2 - fy) / 0.12, (0.07 - fx) / 0.04));
+      const b = 0.93 + (tone[cj * NB + bi] - 0.5) * 0.24 + (big(u, v) - 0.5) * 0.12 + (mid(u, v) - 0.5) * 0.08 + (r() - 0.5) * 0.04 - jt * 0.2;
+      const t = 0.92 + (big(u, v) - 0.5) * 0.24 + (mid(u, v) - 0.5) * 0.16 + (fine(u, v) - 0.5) * 0.1;
+      d[o] = 255 * clamp(m, 0, 1); d[o + 1] = 255 * clamp(b, 0, 1); d[o + 2] = 255 * clamp(t, 0, 1); d[o + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  function hvWallMat(t) {   // the pattern laid from the four sides and from above by the place in the world (no uv; the rows run level round a tower)
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    m.customProgramCacheKey = () => 'hvWall';
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.hvT = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hvA; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n\thvP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz / ' + HV_TILE.toFixed(1) + '; hvN = objectNormal; hvK = hvA;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
+        .replace('#include <map_fragment>', `{
+		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
+		vec3 hx = texture2D( hvT, hvP.zy ).rgb, hz = texture2D( hvT, hvP.xy ).rgb; float hy = texture2D( hvT, hvP.xz ).b;
+		vec2 hs = hx.rg * hw.x + hz.rg * hw.z + vec2( hy ) * hw.y;
+		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
+		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
+	}`);
+    };
+    return m;
+  }
+  // the model once it is in: its near level drawn in cells of ~200 m (only the stretch of the wall in view, not all 2.2 km of it) with the look
+  // above; the whole mesh stays the level (its positions are what tests/browser/znamenitost-asfalt.test.mjs reads), only itself undrawn
+  function hvWallLook(lod, mat, n1) {
+    const near = lod && lod.levels && lod.levels[0] && lod.levels[0].object, g = near && near.geometry; if (!g || !g.index || !g.attributes.color) return 0;
+    const P = g.attributes.position, C = g.attributes.color, n = P.count, A = new Float32Array(n * 2), ox = lod.position.x, oz = lod.position.z;
+    for (let i = 0; i < n; i++) {
+      const x = P.getX(i) + ox, z = P.getZ(i) + oz, r = C.getX(i), gr = C.getY(i), b = C.getZ(i);
+      const clay = r > gr && gr > b && r > 0.75, brick = !clay && r > gr && gr > b && r > 0.5;   // (tools/znamenitost/hiva.py: mud, mud_top; brick; the rest glazed tile, dark openings)
+      A[i * 2] = P.getY(i) - nrGround(x, z); A[i * 2 + 1] = clay ? 0 : brick ? 1 : 2;
+      if (clay || brick) { const k = 0.93 + n1(x, z) * 0.14; C.setXYZ(i, r * k, gr * k, b * k * (0.97 + n1(z, x) * 0.06)); }   // (stretches repaired at other times: a shade apart)
+    }
+    C.needsUpdate = true;
+    const hA = new THREE.BufferAttribute(A, 2), cells = new Map(), ix = g.index.array;
+    for (let k = 0; k < ix.length; k += 3) {
+      const a = ix[k], b = ix[k + 1], c = ix[k + 2], key = Math.floor((P.getX(a) + P.getX(b) + P.getX(c)) / 600) + ',' + Math.floor((P.getZ(a) + P.getZ(b) + P.getZ(c)) / 600);
+      let L = cells.get(key); if (!L) cells.set(key, L = []); L.push(a, b, c);
+    }
+    for (const L of cells.values()) {
+      const q = new THREE.BufferGeometry(), bb = new THREE.Box3(), v = new THREE.Vector3(), sp = new THREE.Sphere(); let r2 = 0;
+      for (const k in g.attributes) q.setAttribute(k, g.attributes[k]);
+      q.setAttribute('hvA', hA); q.setIndex(new THREE.BufferAttribute(n > 65535 ? Uint32Array.from(L) : Uint16Array.from(L), 1));
+      for (const i of L) bb.expandByPoint(v.set(P.getX(i), P.getY(i), P.getZ(i)));
+      bb.getCenter(sp.center); for (const i of L) r2 = Math.max(r2, sp.center.distanceToSquared(v.set(P.getX(i), P.getY(i), P.getZ(i)))); sp.radius = Math.sqrt(r2); q.boundingSphere = sp;
+      const o = new THREE.Mesh(q, mat); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; near.add(o);
+    }
+    near.material = new THREE.MeshBasicMaterial({ visible: false });   // (the loader's own material is shared by all landmarks: never changed)
+    return cells.size;
+  }
+
   function buildHiva(scene, tex, opts) {
     const R = rng(1850), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = HV_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
@@ -84,7 +163,7 @@
       const n = fl.length / 2, closed = n > 3 && Math.hypot(fl[0] - fl[fl.length - 2], fl[1] - fl[fl.length - 1]) < 0.5;
       let ar = 0; if (closed) for (let k = 0; k + 3 < fl.length; k += 2) ar += fl[k] * fl[k + 3] - fl[k + 2] * fl[k + 1];
       const sd = !closed ? 0 : ar > 0 ? -1 : 1;
-      for (let k = 0; k + 3 < fl.length; k += 2) WS.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3], !hgt || hgt === 9 ? 10 : hgt, sd]);   // (OSM has no height: ~10 m by the sources, as the model; 9 is obzidje.py's placeholder)
+      for (let k = 0; k + 3 < fl.length; k += 2) WS.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3], (hgt || 9) - 1.1, sd]);   // (OSM: height=9 on five of the wall's areas, up to the merlons' tips; the wall under them 1.1 m lower, as the model)
     }
     WS.forEach((e, n) => { const x0 = Math.floor((Math.min(e[0], e[2]) - 20) / WH), x1 = Math.floor((Math.max(e[0], e[2]) + 20) / WH), z0 = Math.floor((Math.min(e[1], e[3]) - 20) / WH), z1 = Math.floor((Math.max(e[1], e[3]) + 20) / WH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = whash.get(k); if (!Lc) whash.set(k, Lc = []); Lc.push(n); } });
@@ -264,7 +343,7 @@
           box(gF, px, y0 + hgt + 1, pz, len / n - 0.9, 1.1, 0.7, ang, mud, mudT, true); }
       }
       // the round towers where OSM has them (tower:type=defensive), a little higher than the wall
-      for (const [x, z] of TOW) { const y = gH(x, z) - 1; cyl(gF, x, y, z, 3.6, 10 + 1.8 + 1, 10, mud, mudT, 3.1); }
+      for (const [x, z] of TOW) { const y = gH(x, z) - 1; cyl(gF, x, y, z, 3.6, 8.5 + 1, 10, mud, mudT, 3.1); }
       // the gates: a block in each footprint (its smallest bounding rectangle), the height from OSM, a parapet round the top
       for (const [h, fl] of GATES) {
         const P2 = []; for (let k = 0; k < fl.length; k += 2) P2.push([fl[k], fl[k + 1]]);
@@ -302,7 +381,7 @@
       }
       const fm = new THREE.Mesh(gF.geometry(), matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm);
       out.landmarkFallback = fm; out.marks = { Obzidje: WC.slice() };
-      if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
+      if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 }).then((ok) => { if (ok) hvWallLook(out.landmark, hvWallMat(ownTex(hvWallTex())), valueNoise2(1868, 26)); });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
     }
 
     /* ---- the buildings (OSM footprints within 60 m; realizem 7): each raised in OSM's own outline (LD.bo: the non-rectangular ones; else
