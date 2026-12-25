@@ -142,8 +142,14 @@ Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enak
 
 Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resnici na 48,6° S; prej s severozahoda, zato je bil grad s ceste v senci in siv), **kamnit okvir vrat** vhodnega stolpa, višji parapet ob vratih, **skale golega hriba** od 9 m od ceste (do 90), da se goli apnenčasti hrib vidi s kamere za avtom. Poraba: 116 klicev, 205 tisoč oglišč.
 
-Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
+Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno (API OSM 0.6, 8. 12. 2026); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (stran državnega muzeja, časopisni članki, spletni popis znamenitosti) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+**Videz (25. 12. 2026, K286)**: samo `js/world-krasnahorka.js`; potek, širine in fizika nespremenjeni.
+- **Asfaltne stranske ceste** (dovozi, stara cesta, glavna cesta v križišču, P2) imajo teksturo in barvo asfalta kot proga; prej so bile iz iste peščene teksture kot kolovozi. Kolovozi in poti ostanejo makadam. Vir: oznake `highway` in `surface` v OSM.
+- **Tla**: gozdna tla rjavkasta od listja, trava na golem hribu bolj suha in manj živo zelena. Vir: listnat gozd (`leaf_type=broadleaved`) in travišče (`natural=grassland`) v OSM; sami odtenki so ocena, ker odprto licenciranih fotografij iz seje ni bilo mogoče doseči.
+- **Apnenec na grajskem hribu**: zaobljene skale namesto kvadrov in nizi skal po plastnici ob zadnjih 330 m, od 14 m od roba ceste, nikjer v gozdu, na poti, vozilu ali človeku. Vir: goli apnenčasti hrib (javni opisi, samo dejstva). Lega posameznih skal je izmišljena.
+- Preizkušeno in opuščeno: bor med listavci (60 do 90 klicev risanja več, OSM pa vodi gozd kot listnat).
