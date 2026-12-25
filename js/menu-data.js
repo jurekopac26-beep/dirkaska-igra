@@ -120,7 +120,7 @@ window.MENU = {
   "livorno": 240,
   "furka": 300,
   "gudauri": 300,
-  "ghoufi": 300,
+  "ghoufi": 480,
   "hakone": 300,
   "riohondo": 240,
   "sakhir": 240,
@@ -687,8 +687,8 @@ window.MENU = {
    "start": "Ghoufi",
    "finish": "Ghoufi Canyon",
    "alt": [
-    724,
-    741
+    722,
+    729
    ]
   },
   "hakone": {
