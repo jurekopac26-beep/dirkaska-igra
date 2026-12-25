@@ -115,3 +115,23 @@ Vsa proga pregledana s kamero za avtom (slika na 50 m, v obe smeri; dež in noč
 **Meritve po izbirah:** odtisi osi, širine, višin in roba trka enaki kot prej. Telefon: povprečno 187 klicev risanja in 465 tisoč oglišč na sliko, največ 206 in 571 tisoč. Golden: še vedno potreben `tests/golden/proge/lombok.json`.
 
 V skupni kodi (samo opis): ponoči ima snop žarometov na pobočju pri 2700 m oster zgornji rob.
+
+## Videz čim bolj kot v resnici (25. 12. 2026)
+Veja `proge/lombok-videz-2512`, slike: veja `slike/lombok-videz-2512`. Potek, širine in fizika nespremenjeni (enak odtis osi, višin in robov). Čaka na pregled in »ok«.
+
+**Vir:** Sentinel-2 (Copernicus, 10 m; mediana petih jasnih posnetkov sušne dobe 2025–2026), že naveden v »Zaslugah«; metri so od štartne črte.
+
+| Razlika | V resnici (Sentinel-2) | V igri zdaj |
+|---|---|---|
+| Pas ob cesti | skoraj povsod gol in prašen (NDVI 0,03–0,1), zelen samo v pasovih | `lbVerge`: prah, grušč in suha trava, zeleno po razredu 3; prej zalita trata (ocena) |
+| Rob ceste | rdeč barvan pas ob obeh straneh skoraj ves krog | `lbPaint`: 1 m rdečega roba namesto zelenega pasu; odprt ob izvozu iz boksov |
+| Izletne cone levo | 1800–2000 in 2430–2570 rdeče; 2150–2230 in 3450–3870 rdeče-belo | `LB_POLJA`: rdeča polja, pri zadnjih dveh beli cikcaki |
+| Ravnina | medlo bež slama, R:G:B 1,1 : 1 : 0,89 | `lbGround`, `colMod`: brez rumene in brez zelenega roba za ograjami; pesek ni več zelenkast |
+| Servisne ceste, kolovozi | svetlo bež, prašni | `lbDust`: topel siv asfalt, prah ob robovih |
+| Rastje | zamolklo olivno | `lbTreeGeo`, `lbVeg`; skupne krpe in šopi ob robu prebarvani (`lbSuho`) |
+
+**Ocena, ne vir:** oblika in korak belih cikcakov (10 m posnetek pokaže samo mešanico rdeče in bele) in širina roba 1 m (posnetek kaže 2–3 m, a je za robom v igri trava).
+
+**Meritve (telefon):** povprečno 191 klicev in 479 tisoč oglišč, največ 211 in 588 tisoč (prej 187 / 465, 206 / 571).
+
+**Ostane:** rdeče polje 1800–2000 m je v igri samo do 1830 m, ker je naprej trava; krošnje dreves so še preveč okrogle; dolga stavba pri 200 m brez podrobnosti (pročelja ni v virih); enaka bela vozila pri 2000 m. V skupni kodi: asfalt ceste je premalo topel in izpran.
