@@ -159,6 +159,29 @@ Kariera za 1.0 je pot skozi pokale na pravih progah (logika `js/kariera.js`, v i
 - **Stara kariera** obdrži denar, avte in nadgradnje in začne na stopnji 1.
 - **Testi:** `tests/kariera.test.js`, `tests/kariera-pot.test.js`, `tests/browser/kariera-pot.test.mjs`.
 
+## Šola vožnje
+
+Šola vožnje je skrita proga `sola` (`hidden: true`; `js/sola.js` in `js/sola/`, slog `css/sola.css`), ena vožnja po poti **1854 m** z **8 nalogami**: 1–5 na parkirišču (Prvi krog, Levo in desno, Med stožci, Okoli kroga, Do vrat dirkališča), 6 sprint in 7 dirka 500 m na stezi s tremi tekmeci, 8 ulična dirka po mestu. Na koncu je izid z ocenami nalog. Kraj je **izmišljen**: vse (parkirišče, steza, mesto) je lastna geometrija igre, brez zemljevidnih virov in brez imen krajev, podjetij ali znamk. Kartica na zaslonu Šola vožnje ima sličico `assets/tracks/sola.webp` (in `sola-rain.webp` zaradi enotnega poimenovanja; šola je vedno suha). HUD (videz A privzeto, `?solahud=a|b|c`) pokaže nalogo, točke, stebričke, ime dirke (Sprint, Dirka 500 m, Ulična dirka) in mesto, ki ni nikoli večje od števila avtov; besedila so v slovenščini in angleščini (`Lang`).
+
+**Proračun cone:** 170 klicev risanja, 600 tisoč oglišč. Izmerjeno med pravo vožnjo (1280×720, kakovost normalna, brez senc; klici / oglišča):
+
+| s (m) | naloga | cona | klici | oglišča |
+|---|---|---|---|---|
+| 40 | 1 Prvi krog | parkirišče | 76 | 215.510 |
+| 151 | 3 Med stožci | parkirišče | 82 | 224.858 |
+| 331 | 6 Sprint (start) | steza | 90 | 251.511 |
+| 450 | 6 Sprint | steza | 141 | 455.529 |
+| 602 | 6 Sprint | steza | 90 | 231.102 |
+| 701 | 7 Dirka 500 m | steza | 88 | 225.026 |
+| 902 | 7 Dirka 500 m | steza | 134 | 403.034 |
+| 1102 | 7 Dirka 500 m | steza | 130 | 221.415 |
+| 1251 | 8 Ulična dirka | mesto | 127 | 210.920 |
+| 1400 | 8 Ulična dirka | mesto | 142 | 207.686 |
+| 1600 | 8 Ulična dirka | mesto | 119 | 166.700 |
+| 1781 | 8 Ulična dirka | mesto | 149 | 309.470 |
+
+Telefon pokončno (390×844): s 40 66 / 161 tisoč, s 452 114 / 296 tisoč; ležeče (844×390): s 40 84 / 232 tisoč, s 451 136 / 403 tisoč. Testi: `tests/browser/sola-hud.test.mjs` (HUD, ime dirke, mesto, prekrivanje pri treh velikostih zaslona, izid).
+
 ## Garaža (`garaza.html`)
 
 Garažo odpreš v igri: na zaslonu za izbiro avta **tapni avto na vrtljivi plošči** (pod njim piše »Tapni avto za garažo«, v angleščini »Tap the car for the garage«; z igralnim ploščkom ga izbereš kot gumb in pritisneš A) ali v novem meniju na izbiri proge **tapni avto pred tablo**. Odpre se stran `garaza.html` s tem avtom v izbrani barvi (`garaza.html?car=<id>&color=<rrggbb>`). Puščica nazaj v garaži te vrne na izbiro avta, na isti avto (`index.html?zaslon=avto&avto=<id>`; naslov je potem spet navaden), gumb **Nazaj** tam pa tja, od koder si izbiro avta odprl (naslovnica, korak s progo v novem meniju ali prvenstvo). Garaža, odprta v novem meniju z izbire proge, te s puščico nazaj vrne naravnost na izbiro proge (z avtom iz garaže, če je tvoj). Garaža in kariera imata **skupno denarnico**: pravi profil garaže (privzet, v vrstici MOCKUP »Kariera«) so kovančki, kupljeni avti in nadgradnje kariere, zato imaš, kar kupiš v garaži, tudi v karieri in obratno (glej MOCKUP spodaj). Garaža se odpre tudi sama, brez parametrov (z avtom iz svojega profila). Brez interneta se ne odpre (igra to pove), ker je v shranjeni kopiji igre (`sw.js`) ni.

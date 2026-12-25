@@ -496,6 +496,11 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **Lusail, širina steze:** izbrano »B · po OSM«: 11,4 m namesto 12 m (mediana tlakovane površine v OSM). Vožnja se zato malo spremeni (PR #1809, delo je v #2056).
 - **Pembrey, robniki, pesek in izletne cone:** potrjeno po OSM: peščene izletne cone samo tam, kjer jih ima OSM (drugod trava), robniki vsak na svoji strani. Vpliva na vožnjo (PR #1801, delo je v #2056).
 
+## Odločitve 20. 12. 2026 (uporabnik partyslo; nadomeščajo starejše)
+
+- **O-20-1** »Naredi zdaj. Vseh 10–13 sej. Začni«: šola vožnje se vgradi v igro zdaj (izjema od O-28-3 in O-1-14). Zasnova `maketa-sola/ZASNOVA.md`.
+- **O-20-2** »Da«: šola vožnje gre na `main` kot **en zbirni PR** z `koncept/sola-voznje` (izjema od meje 100 odprtih PR); privzeti izgled HUD A.
+
 ## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
 
 1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).

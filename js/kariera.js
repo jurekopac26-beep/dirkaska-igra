@@ -119,7 +119,7 @@
   const rimske = ['', '', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII'];
 
   /* ---- the tracks ---- */
-  const prava = (d) => !!d && !d.test && !d.pending;
+  const prava = (d) => !!d && !d.test && !d.pending && !d.hidden;
   // the kind: 'tt' a time trial, 'cesta' an open road, 'krog' a circuit
   const vrsta = (d) => d.timeTrial ? 'tt' : d.open ? 'cesta' : 'krog';
   // the laps of a circuit of `L` km in stage `s` (KROGI)

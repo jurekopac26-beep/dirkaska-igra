@@ -60,6 +60,7 @@
     if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
     if (cap.id === 'raceweek') { const d = (8 - new Date().getDay()) % 7 || 7; return 'Ends in ' + d + ' d'; }   // (the week ends on Sunday night)
     if (cap.id === 'truck') { const d = o.view.mesta && o.view.mesta.depo; if (d) return '★ ' + (d.zvezdice | 0) + '/' + (d.max | 0); }   // (#1573: the depot's stars, KarieraMesta.depoView)
+    if (cap.id === 'school' && o.view.sola && typeof Sola !== 'undefined') return '★ ' + (solaOk() ? 1 : 0) + '/1';
     if (cap.id === 'school' && o.view.sola) return '★ ' + (o.view.sola.zvezdice | 0) + '/' + (o.view.sola.max | 0);
     if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
     return cap.sub || '';
@@ -96,7 +97,15 @@
   const SOLA_ODPRE = { 1: 'opens CIRCUIT', 2: 'opens OPEN ROADS', 3: 'optional · stars', 4: 'optional · stars' };
   const head = (c, sub) => '<header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(sub) + '</small>' +
     '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>';
+  const solaOk = () => !!(o.view.sola && o.view.sola.zvezdice === o.view.sola.max);   // (the drive passed gives all the old tasks: js/game.js solaKonec)
   function solaHtml(c) {
+    // (25. 12., a trial by the user's wish: the drive on the parking lot, js/sola.js, is the list's only task; the 12 old ones are not shown)
+    if (typeof Sola !== 'undefined') {
+      const ok = solaOk();
+      return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol><li class="st"><small>opens CIRCUIT and OPEN ROADS' + (ok ? ' ✓' : '') + '</small></li>' +
+        '<li class="' + (ok ? 'ok' : '') + '"><div><b>1. Driving school' + (ok ? '\u00a0✓' : '') + '</b><small>One drive: the parking lot, the circuit and the town.</small></div>' +
+        '<button type="button" class="go gold" data-sola="0">' + (ok ? 'AGAIN' : 'START') + '</button></li></ol></div>';
+    }
     const S = o.view.sola; let rows = '';
     for (const st of S.stopnje) {
       rows += '<li class="st"><small>STAGE ' + st.n + ' · ' + SOLA_ODPRE[st.n] + ' · ' + st.done + '/' + st.of + (st.opravljena ? ' ✓' : '') + '</small></li>';
