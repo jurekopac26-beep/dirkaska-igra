@@ -177,8 +177,182 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
 
+  /* ---- the track's own picture sheet (one material for all of it). From the top: dry basalt masonry, basalt in layers with a thin reddish
+     seam of tuff between the flows (the geosites of Porto Moniz, geodiversidade.madeira.gov.pt), vine leaves, dry heather brush, rows of roof
+     tiles. Nearly grey, the colours come from the vertices; it repeats sideways every 3.5 m ---- */
+  const KU = 1 / 3.5, KIT = { stone: [0.754, 0.996, 1.7], rock: [0.504, 0.746, 3.4], vine: [0.379, 0.496, 2.2], heath: [0.254, 0.371, 1.6], tile: [0.004, 0.246, 2.9] };   // (v at the band's foot and top, its height in metres)
+  let KT = null;
+  function kitTex(out) {
+    if (!KT) {
+      const W = 512, H = 1024, c = document.createElement('canvas'), R = rng(5399); c.width = W; c.height = H;
+      const x = c.getContext('2d'), tone = (v, a, t) => { const q = (k) => Math.round(clamp(255 * v * k, 0, 255)); return 'rgba(' + q(1 + (t || 0)) + ',' + q(1) + ',' + q(1 - (t || 0)) + ',' + (a == null ? 1 : a) + ')'; };
+      const poly = (P) => { for (const dx of [-W, 0, W]) { x.beginPath(); P.forEach((p, k) => (k ? x.lineTo(p[0] + dx, p[1]) : x.moveTo(p[0] + dx, p[1]))); x.closePath(); x.fill(); } };
+      const line = (P, w) => { x.lineWidth = w; for (const dx of [-W, 0, W]) { x.beginPath(); P.forEach((p, k) => (k ? x.lineTo(p[0] + dx, p[1]) : x.moveTo(p[0] + dx, p[1]))); x.stroke(); } };
+      const band = (y0, y1, bg, f) => { x.save(); x.beginPath(); x.rect(0, y0, W, y1 - y0); x.clip(); x.fillStyle = bg; x.fillRect(0, y0, W, y1 - y0); f(); x.restore(); };
+      // a rough block: its shadow, its face, a lighter upper part, a few pits
+      const block = (cx, cy, w, h, v, t) => {
+        const n = 7 + Math.floor(R() * 3), P = []; for (let k = 0; k < n; k++) { const a = (k + 0.5 + (R() - 0.5) * 0.5) / n * TAU, e = Math.pow(Math.abs(Math.cos(a)), 4) + Math.pow(Math.abs(Math.sin(a)), 4), r = Math.pow(e, -0.25) * (0.86 + R() * 0.16); P.push([cx + Math.cos(a) * r * w / 2, cy + Math.sin(a) * r * h / 2]); }
+        x.fillStyle = tone(0.13, 0.75); poly(P.map(p => [p[0] + 1.5, p[1] + 3])); x.fillStyle = tone(v, 1, t); poly(P);
+        x.fillStyle = tone(Math.min(1, v * 1.22), 0.5, t); poly(P.map(p => [cx + (p[0] - cx) * 0.78, cy + (p[1] - cy) * 0.62 - h * 0.12]));
+        x.fillStyle = tone(v * 0.55, 0.45, t); poly(P.map(p => [cx + (p[0] - cx) * 0.86, Math.max(p[1], cy + h * 0.3)]));
+        for (let k = 0; k < 5; k++) { x.fillStyle = tone(R() < 0.6 ? v * 0.6 : Math.min(1, v * 1.35), 0.5, t); x.fillRect(cx + (R() - 0.5) * w * 0.7, cy + (R() - 0.5) * h * 0.6, 1 + R() * 2.5, 1 + R() * 2); }
+      };
+      band(0, 256, tone(0.16), () => {   // (no mortar: dark joints; uneven courses, some big stones across two of them)
+        for (let y = 4; y < 262;) { const h = 24 + R() * 20; let u = -R() * 50; const end = u + W; while (u < end - 14) { let w = 24 + R() * R() * 70; if (end - u - w < 22) w = end - u; block(u + w / 2, y + h / 2, w - 2, h - 1, 0.5 + R() * 0.42, (R() - 0.35) * 0.13); u += w; } y += h; }
+        for (let k = 0; k < 20; k++) block(R() * W, 16 + R() * 224, 46 + R() * 44, 38 + R() * 24, 0.5 + R() * 0.4, (R() - 0.35) * 0.13);
+      });
+      const wave = (y, A, f) => { const P = []; for (let k = 0; k <= 32; k++) P.push([k / 32 * W, y + A * Math.sin(TAU * k / 32 + f) + A * 0.5 * Math.sin(TAU * 3 * k / 32 + f * 2.7) + A * 0.3 * Math.sin(TAU * 7 * k / 32 + f * 5)]); P[32][1] = P[0][1]; return P; };
+      band(256, 512, tone(0.62), () => {   // (a flow of dense basalt broken into upright blocks, its rubbly foot, the seam of tuff, the next flow)
+        const flow = (y0, y1, v) => { for (let u = 0; u < W;) { let w = 26 + R() * 46; if (W - u - w < 24) w = W - u; let y = y0 - R() * 20; while (y < y1) { const h = 34 + R() * 60, s = (R() - 0.5) * 12, q = v * (0.7 + R() * 0.5); x.fillStyle = tone(q, 1, (R() - 0.4) * 0.08); poly([[u + s, y], [u + w + s * 0.6, y + (R() - 0.5) * 12], [u + w - s, y + h], [u - s * 0.5, y + h + (R() - 0.5) * 12]]); x.strokeStyle = tone(0.16, 0.6); line([[u + s, y], [u - s * 0.5, y + h]], 1.5 + R() * 2.5); x.strokeStyle = tone(Math.min(1, q * 1.4), 0.6); line([[u + s + 2, y + 2], [u + w * 0.8, y + 2 + (R() - 0.5) * 6]], 2); y += h; } u += w; } };
+        flow(256, 384, 0.74); flow(428, 520, 0.8);
+        const a = wave(372, 7, 1.1), b = wave(394, 6, 2.6), d = wave(424, 7, 4.2);
+        x.fillStyle = tone(0.4); poly(b.concat(d.slice().reverse())); for (let k = 0; k < 120; k++) block(R() * W, 396 + R() * 28, 9 + R() * 15, 7 + R() * 10, 0.42 + R() * 0.4, 0.08);
+        x.fillStyle = tone(0.7, 1, 0.26); poly(a.concat(b.slice().reverse())); for (let k = 0; k < 260; k++) { x.fillStyle = tone(0.5 + R() * 0.5, 0.45, 0.24); x.fillRect(R() * W, 368 + R() * 24, 2 + R() * 9, 1 + R() * 2); }
+        x.strokeStyle = tone(0.12, 0.75); line(a, 4); x.strokeStyle = tone(0.95, 0.5, 0.05); line(d.map(p => [p[0], p[1] + 3]), 3);
+        for (let k = 0; k < 700; k++) { x.fillStyle = tone(R() < 0.5 ? 0.25 : 0.95, 0.22); x.fillRect(R() * W, 256 + R() * 256, 1 + R() * 3, 1 + R() * 3); }
+      });
+      band(512, 640, tone(0.26), () => { for (let k = 0; k < 1300; k++) { const u = R() * W, y = 510 + R() * 132, r = 4 + R() * 6, a = R() * TAU, v = 0.36 + (k / 1300) * 0.5 + R() * 0.16; x.fillStyle = tone(Math.min(1, v), 1, (R() - 0.5) * 0.12); poly([0, 1, 2, 3, 4].map(q => [u + Math.cos(a + q / 5 * TAU) * r, y + Math.sin(a + q / 5 * TAU) * r * 0.8])); } });
+      band(640, 768, tone(0.24), () => { for (let k = 0; k < 900; k++) { const u = R() * W, y = 640 + R() * 60, l = 40 + R() * 90; x.strokeStyle = tone(0.35 + R() * 0.62, 0.9, (R() - 0.3) * 0.1); line([[u, y], [u + (R() - 0.5) * 16, y + l]], 1 + R() * 1.6); } x.strokeStyle = tone(0.9, 0.6); line(wave(676, 1.5, 0.4), 2); line(wave(732, 1.5, 2), 2); });
+      band(768, 1024, tone(0.6), () => {   // (rows of rounded tiles running down the slope, each row's edge over the next one)
+        const nU = 18, w = W / nU; for (let r = 0; r < 8; r++) for (let k = 0; k < nU; k++) { const q = 0.84 + R() * 0.16, t = (R() - 0.5) * 0.08, y = 768 + r * 32; for (let p = 0; p < 7; p++) { x.fillStyle = tone(q * (0.5 + 0.5 * Math.pow(Math.sin((p + 0.5) / 7 * Math.PI), 0.7)), 1, t); x.fillRect(k * w + p * w / 7, y, w / 7 + 1, 33); } x.fillStyle = tone(0.12, 0.5); x.fillRect(k * w + w * 0.12, y + 29, w * 0.76, 3); x.fillStyle = tone(1, 0.25); x.fillRect(k * w + w * 0.2, y, w * 0.6, 3); }
+      });
+      KT = new THREE.CanvasTexture(c); KT.wrapS = THREE.RepeatWrapping; KT.anisotropy = 4;
+    }
+    out.ownTex.push(KT); return KT;
+  }
+
+  /* ---- the contours round the road as chains of points { x, z, k }, level k * lvl above the sea: marching squares on a 4 m grid, only in the
+     belt o0..o1 metres beyond the barriers ---- */
+  function contours(seaY, lvl, o0, o1, s0, s1) {
+    const C4 = 4, hc = new Map(), cells = new Set(), pts = new Map(), runs = [];
+    const H = (i, j) => { const k = i + ',' + j; let h = hc.get(k); if (h === undefined) { h = caGround(i * C4, j * C4) - seaY; hc.set(k, h); } return h; };
+    for (let s = s0; s < s1; s += 2.5) {
+      const i = T.idx(s);
+      for (const sd of [-1, 1]) { const b = sd > 0 ? T.br[i] : T.bl[i]; for (let o = b + o0; o < b + o1; o += 3) cells.add(Math.floor((T.px[i] + T.nx[i] * sd * o) / C4) + ',' + Math.floor((T.pz[i] + T.nz[i] * sd * o) / C4)); }
+    }
+    const pt = (k, i, j, v) => {   // (the level's crossing of a cell's edge, shared by the two cells: v = the edge runs along z)
+      const key = k + (v ? 'v' : 'h') + i + ',' + j; let p = pts.get(key);
+      if (!p) { const a = H(i, j), b = v ? H(i, j + 1) : H(i + 1, j), t = clamp((k * lvl - a) / (b - a || 1), 0, 1); p = { x: (i + (v ? 0 : t)) * C4, z: (j + (v ? t : 0)) * C4, k, to: [] }; pts.set(key, p); }
+      return p;
+    };
+    for (const ck of cells) {
+      const [i, j] = ck.split(',').map(Number), a = H(i, j), b = H(i + 1, j), c = H(i + 1, j + 1), d = H(i, j + 1), lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+      for (let k = Math.ceil(lo / lvl); k * lvl < hi; k++) {
+        const y = k * lvl, e = [];
+        if ((a < y) !== (b < y)) e.push(pt(k, i, j, 0)); if ((b < y) !== (c < y)) e.push(pt(k, i + 1, j, 1));
+        if ((d < y) !== (c < y)) e.push(pt(k, i, j + 1, 0)); if ((a < y) !== (d < y)) e.push(pt(k, i, j, 1));
+        for (let q = 0; q + 1 < e.length; q += 2) { e[q].to.push(e[q + 1]); e[q + 1].to.push(e[q]); }
+      }
+    }
+    const walk = (p) => { const r = []; while (p) { p.was = 1; r.push(p); p = p.to.find(q => !q.was); } if (r.length > 2) runs.push(r); };
+    for (const p of pts.values()) if (!p.was && p.to.length === 1) walk(p);
+    for (const p of pts.values()) if (!p.was) walk(p);
+    return runs;
+  }
+  // a chain with fewer points: no corner cut by more than `tol`, no piece longer than `max`
+  function thinned(r, tol, max) {
+    const keep = [0], cut = (a, b) => {
+      const A = r[a], B = r[b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1; let w = -1, m = tol;
+      for (let k = a + 1; k < b; k++) { const e = Math.abs((r[k].x - A.x) * (B.z - A.z) - (r[k].z - A.z) * (B.x - A.x)) / L; if (e > m) { m = e; w = k; } }
+      if (w < 0 && L > max && b - a > 1) w = (a + b) >> 1;
+      if (w > 0) { cut(a, w); cut(w, b); } else keep.push(b);
+    };
+    cut(0, r.length - 1); return keep.map(k => r[k]);
+  }
+  // a smooth chance 0..1 over the land (fields and rocks come in groups, not one by one)
+  function patchAt(x, z, cell, k) { const i = Math.floor(x / cell), j = Math.floor(z / cell), u = sstep(0, 1, x / cell - i), v = sstep(0, 1, z / cell - j); return lerp(lerp(rpHash(i + k, j - k), rpHash(i + 1 + k, j - k), u), lerp(rpHash(i + k, j + 1 - k), rpHash(i + 1 + k, j + 1 - k), u), v); }
+
+  /* ---- the terraces: the slopes by the road stepped into narrow fields held by dry-stone walls of basalt (visitmadeira.com, The Madeira Wine
+     Route: terraces supported by stone walls), the lower ones under vines on low arbors behind hedges of heather brush (vinhomadeira.web.uma.pt).
+     The wall stands down the slope of its contour, the ground between them filled level ---- */
+  function terraces({ P, kit, tread, seaY, sFin, lcAt, excluded, st }) {
+    const lvl = 2.3, RW = rng(LOOK.seed + 31), G = caGround, K = KIT, S0 = 0.35;
+    for (const r0 of contours(seaY, lvl, 2, 37, T.startS - 120, Math.min(T.len - 4, sFin + 180))) {
+      const r = thinned(r0, S0, 8), Q = r.map((p) => {
+        const gx = (G(p.x + 2, p.z) - G(p.x - 2, p.z)) / 4, gz = (G(p.x, p.z + 2) - G(p.x, p.z - 2)) / 4, s = Math.hypot(gx, gz);
+        if (s < 0.25 || s > 1.2) return null;
+        const ux = gx / s, uz = gz / s, d = clamp(1.35 / s, 1.3, 4.2), x = p.x - ux * d, z = p.z - uz * d, yT = seaY + p.k * lvl, c = lcAt(x, z), wood = inWood(x, z);
+        if (yT < seaY + 15 || !(c === 0 || c === 2 || c === 3) || patchAt(x, z, 42, 3) < (wood ? 0.68 : c === 2 ? 0.44 : c === 3 ? 0.18 : 0.28)) return null;
+        const n = vrNear(x, z), m = vrNear(p.x, p.z); if (n.i < 0 || n.dd < 3 || m.i < 0 || m.dd < 3 || excluded(x, z) || excluded(p.x, p.z)) return null;
+        return { px: p.x, pz: p.z, ux, uz, x, z, yT, y0: G(x, z) - 0.3, d, s, wood, k: p.k };
+      });
+      for (let a = 0; a < Q.length; a++) {
+        if (!Q[a]) continue; let b = a, L = 0;
+        while (b + 1 < Q.length && Q[b + 1]) { const A = Q[b], B = Q[b + 1], mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2; if (A.ux * B.ux + A.uz * B.uz < 0.3 || excluded(mx, mz) || excluded((A.px + B.px) / 2, (A.pz + B.pz) / 2)) break; L += Math.hypot(B.x - A.x, B.z - A.z); A.dip = Math.min(0, G(mx, mz) - 0.3 - (A.y0 + B.y0) / 2); b++; }
+        if (L >= 9) terrace(Q.slice(a, b + 1), kit, tread, RW, st, P, seaY, sFin);
+        a = b;
+      }
+    }
+  }
+  function terrace(q, kit, tread, RW, st, P, seaY, sFin) {
+    const K = KIT, m = q[q.length >> 1], v = 0.94 + RW() * 0.14, stoneC = [0.78 * v, 0.73 * v, 0.67 * v], topC = [0.74 * v, 0.73 * v, 0.61 * v], foot = [0.46 * v, 0.46 * v, 0.38 * v];
+    const near = vrNear(m.x, m.z), vines = !m.wood && m.s <= 0.62 && m.yT < seaY + 240 && near.i >= 0 && near.i * T.ds > T.startS + 1900 && near.i * T.ds < sFin - 150 && patchAt(m.x, m.z, 60, 17) > 0.5;
+    const leaf = [0.42, 0.62, 0.23], heath = vary([0.56, 0.43, 0.28], RW, 0.06); let u = RW() * 7;
+    const vAt = (B, h) => Math.max(B[0], B[1] - h / B[2] * (B[1] - B[0]));
+    const end = (A, B) => {   // (the terrace's closed end: from the wall back into the slope)
+      const inn = [B.x, B.yT - 0.4, B.z]; kit.get(A.x, A.z).triO([A.x, A.y0, A.z], [A.x + A.ux * 0.12, A.yT + 0.12, A.z + A.uz * 0.12], [A.px, A.yT, A.pz], foot, inn, stoneC, stoneC, [0, vAt(K.stone, A.yT - A.y0)], [0, K.stone[1]], [A.d * KU, K.stone[1]]);
+      if (vines) hedge(kit, [A.x + A.ux * 0.3, A.yT, A.z + A.uz * 0.3], [A.px, A.yT, A.pz], heath, u);
+    };
+    end(q[0], q[1]); end(q[q.length - 1], q[q.length - 2]);
+    for (let n = 0; n + 1 < q.length; n++) {
+      const A = q[n], B = q[n + 1], L = Math.hypot(B.x - A.x, B.z - A.z), g = kit.get(A.x, A.z), t = tread.get(A.x, A.z), ya = A.y0 + A.dip, yb = B.y0 + A.dip, u1 = u + L * KU, w = 0.95 + RW() * 0.1, cc = [stoneC[0] * w, stoneC[1] * w, stoneC[2] * w];
+      const at = (E, o, y) => [E.x + E.ux * o, y, E.z + E.uz * o], inn = [(A.x + B.x) / 2 + A.ux, (ya + A.yT) / 2, (A.z + B.z) / 2 + A.uz];
+      g.quadO([A.x, ya, A.z], [B.x, yb, B.z], at(B, 0.12, B.yT + 0.12), at(A, 0.12, A.yT + 0.12), null, inn, [[u, vAt(K.stone, A.yT - ya)], [u1, vAt(K.stone, B.yT - yb)], [u1, K.stone[1]], [u, K.stone[1]]], [foot, foot, cc, cc]);
+      g.quadUp(at(A, 0.12, A.yT + 0.12), at(B, 0.12, B.yT + 0.12), at(B, 0.52, B.yT + 0.08), at(A, 0.52, A.yT + 0.08), [topC, topC, topC, topC], [[u, 0.9], [u1, 0.9], [u1, 0.955], [u, 0.955]]);
+      const gc = (x, z) => { const c = API.plGCol(x, z); return vines ? [c[0] * 0.55 + 0.17, c[1] * 0.55 + 0.13, c[2] * 0.55 + 0.09] : [c[0] * 1.02, c[1] * 1.02, c[2] * 1.02]; }, tp = [at(A, 0.52, A.yT + 0.06), at(B, 0.52, B.yT + 0.06), [B.px + B.ux * 0.5, B.yT + 0.03, B.pz + B.uz * 0.5], [A.px + A.ux * 0.5, A.yT + 0.03, A.pz + A.uz * 0.5]];
+      t.quadUp(...tp, tp.map(p => gc(p[0], p[2])), tp.map(p => [p[0] / 10, -p[2] / 10]));
+      if (vines) {   // (the low arbor: its leaves a metre up, hanging a little over the front; on every third terrace the heather hedge along the wall)
+        const lf = vary(leaf, RW, 0.07), dk = [lf[0] * 0.6, lf[1] * 0.6, lf[2] * 0.6], ya1 = A.yT + 0.95 + RW() * 0.15, yb1 = ya1 + B.yT - A.yT, V = K.vine, vd = V[0] + Math.min(1, (A.d - 0.6) / V[2]) * (V[1] - V[0]);
+        g.quadUp(at(A, 0.75, ya1), at(B, 0.75, yb1), at(B, B.d + 0.15, yb1 + 0.1), at(A, A.d + 0.15, ya1 + 0.1), [lf, lf, lf, lf], [[u, V[0]], [u1, V[0]], [u1, vd], [u, vd]]);
+        g.quadO(at(A, 0.68, ya1 - 0.42), at(B, 0.68, yb1 - 0.42), at(B, 0.75, yb1), at(A, 0.75, ya1), null, inn, [[u, V[0]], [u1, V[0]], [u1, V[0] + 0.024], [u, V[0] + 0.024]], [dk, dk, lf, lf]);
+        if (A.k % 3 === 0) hedge(kit, at(A, 0.3, A.yT + 0.06), at(B, 0.3, B.yT + 0.06), heath, u);
+      }
+      u = u1; st.walls++;
+    }
+    if (vines) st.corrals++;
+  }
+  /* ---- the rock of the steep slopes: ledges of basalt along the contours, the flows lying one on another with thin tuff between them
+     (geodiversidade.madeira.gov.pt, the geosites of Porto Moniz): broken faces that step out of the slope and run back into it, the ground's
+     own colour on their tops ---- */
+  function ledges({ kit, seaY, sFin, lcAt, excluded, st }) {
+    const lvl = 3.7, RK = rng(LOOK.seed + 33), G = caGround, K = KIT.rock;
+    for (const r0 of contours(seaY + 1.3, lvl, 1.2, 25, T.startS - 120, Math.min(T.len - 4, sFin + 180))) {
+      const Q = thinned(r0, 0.25, 3).map((p) => {
+        const gx = (G(p.x + 2, p.z) - G(p.x - 2, p.z)) / 4, gz = (G(p.x, p.z + 2) - G(p.x, p.z - 2)) / 4, s = Math.hypot(gx, gz), c = lcAt(p.x, p.z), bare = c === 4 || c === 7;
+        if (s < (bare ? 0.6 : 0.95)) return null;
+        const n = vrNear(p.x, p.z); if (n.i < 0 || n.dd < 1.6 || excluded(p.x, p.z)) return null;
+        if (patchAt(p.x, p.z, 19, 29) * 0.7 + patchAt(p.x, p.z, 7, 57) * 0.3 < (bare ? 0.2 : n.dd < 7 ? 0.42 : inWood(p.x, p.z) || c === 1 ? 0.6 : 0.5)) return null;
+        return { x: p.x, z: p.z, ux: gx / s, uz: gz / s, s, dd: n.dd, yT: seaY + 1.3 + p.k * lvl };
+      });
+      for (let a = 0; a < Q.length; a++) {
+        if (!Q[a]) continue; let b = a; while (b + 1 < Q.length && Q[b + 1] && Q[b].ux * Q[b + 1].ux + Q[b].uz * Q[b + 1].uz > 0.2) b++;
+        if (b - a >= 2) {
+          const q = Q.slice(a, b + 1), warm = RK(), v = 0.86 + RK() * 0.26, col = warm < 0.25 ? [0.74 * v, 0.6 * v, 0.5 * v] : [0.68 * v, 0.64 * v, 0.6 * v]; let u = RK() * 5;
+          q.forEach((E, n) => {   // (how far the face stands out of the slope, its top edge up and down; the two ends run into the slope)
+            const e = n === 0 || n === q.length - 1; E.d = e ? 0.1 : Math.min(E.dd - 1.2, 0.35 + RK() * 0.9 + patchAt(E.x, E.z, 9, 71) * 0.8); E.h = e ? 0.05 : 0.1 + (RK() - 0.35) * 1.1;
+            E.wx = E.x - E.ux * E.d; E.wz = E.z - E.uz * E.d; E.y0 = G(E.wx, E.wz) - 0.45; E.y1 = Math.max(E.y0 + 0.5, E.yT + E.h); E.bx = E.x + E.ux * (0.5 + Math.max(0, E.h) / E.s); E.bz = E.z + E.uz * (0.5 + Math.max(0, E.h) / E.s); E.yb = G(E.bx, E.bz) - 0.06; E.g = API.plGCol(E.bx, E.bz);
+          });
+          for (let n = 0; n + 1 < q.length; n++) {
+            const A = q[n], B = q[n + 1], u1 = u + Math.hypot(B.wx - A.wx, B.wz - A.wz) * KU, g = kit.get(A.x, A.z), w = 0.86 + RK() * 0.28, hi = [col[0] * w, col[1] * w, col[2] * w], lo = [hi[0] * 0.62, hi[1] * 0.64, hi[2] * 0.6], f = (E) => Math.max(K[0], K[1] - (E.y1 - E.y0) / K[2] * (K[1] - K[0])), tb = (E) => [E.g[0] * 0.8 + 0.1, E.g[1] * 0.8 + 0.1, E.g[2] * 0.8 + 0.08], lean = 0.18;
+            const a0 = [A.wx, A.y0, A.wz], b0 = [B.wx, B.y0, B.wz], a1 = [A.wx + A.ux * lean, A.y1, A.wz + A.uz * lean], b1 = [B.wx + B.ux * lean, B.y1, B.wz + B.uz * lean], inn = [(A.x + B.x) / 2 + A.ux * 2, (A.y0 + A.y1) / 2, (A.z + B.z) / 2 + A.uz * 2];
+            g.quadO(a0, b0, b1, a1, null, inn, [[u, f(A)], [u1, f(B)], [u1, K[1]], [u, K[1]]], [lo, lo, hi, hi]);
+            g.quadUp(a1, b1, [B.bx, B.yb, B.bz], [A.bx, A.yb, A.bz], [hi, hi, tb(B), tb(A)], [[u, 0.72], [u1, 0.72], [u1, 0.742], [u, 0.742]]);
+            u = u1; st.ledges = (st.ledges || 0) + 1;
+          }
+        }
+        a = b;
+      }
+    }
+  }
+  // a hedge of dry heather brush standing on the line a..b, seen from both sides
+  function hedge(kit, a, b, col, u) {
+    const h = 1.35, L = Math.hypot(b[0] - a[0], b[2] - a[2]); if (L < 0.5) return;
+    const nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L, u1 = u + L * KU, g = kit.get(a[0], a[2]), V = KIT.heath, dk = [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], ta = [a[0], a[1] + h, a[2]], tb = [b[0], b[1] + h, b[2]];
+    for (const s of [-1, 1]) { const f = (p, w) => [p[0] + nx * s * w, p[1], p[2] + nz * s * w]; g.quadO(f(a, 0.14), f(b, 0.14), f(tb, 0.05), f(ta, 0.05), null, [(a[0] + b[0]) / 2, a[1] + h / 2, (a[2] + b[2]) / 2], [[u, V[0]], [u1, V[0]], [u1, V[1]], [u, V[1]]], [dk, dk, col, col]); }
+  }
+
   /* ---- the landmarks, the houses, the terraces, the plants and the sea, after the rest of the road is built ---- */
-  LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
+  LOOK.extra = function ({ scen, root, out, P, excluded, matV, tMat }) {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
     const st = { houses: 0, windows: 0, detailed: 0, frames: 0, doors: 0, balconies: 0, chimneys: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
     const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], stoneP = [0.62, 0.6, 0.56];
@@ -286,56 +460,10 @@
       }
     }
 
-    // the terraces: dry-stone walls of dark basalt along the contours where the fields and the scrub step down the slope, from the road out to
-    // ~34 m. On a 4 m grid round the road: in each cell the nearest of the terraces' levels (every 2.3 m of height) where it crosses the cell, a
-    // wall through it along the contour, so the walls of the neighbouring cells join into the terrace's line; its face down the slope, its top
-    // flush with the terrace above, its foot a little in the ground (the shared builder's walls between the hairpins' legs left alone)
-    {
-      const RW = rng(LOOK.seed + 31), maxW = Math.round(2600 * dens), wd = { n: 0 }, lvl = 2.3, C4 = 4, seen = new Set();
-      for (let s = T.startS - 120; s < Math.min(T.len - 4, sFin + 180) && wd.n < maxW; s += C4) {
-        const i = T.idx(s);
-        for (const side of [-1, 1]) {
-          const bar = side > 0 ? T.br[i] : T.bl[i];
-          for (let o = bar + 4; o < bar + 34 && wd.n < maxW; o += C4) {
-            const ci = Math.floor((T.px[i] + T.nx[i] * side * o) / C4), cj = Math.floor((T.pz[i] + T.nz[i] * side * o) / C4), key = ci + ',' + cj;
-            if (seen.has(key)) continue; seen.add(key);
-            const xc = (ci + 0.5) * C4, zc = (cj + 0.5) * C4, yc = G(xc, zc), sl = caSlope(xc, zc);
-            if (sl < 0.25 || sl > 1.0 || yc < seaY + 15) continue;
-            const gx = G(xc + 1, zc) - G(xc - 1, zc), gz = G(xc, zc + 1) - G(xc, zc - 1), gl = Math.hypot(gx, gz); if (gl < 0.1) continue;
-            const ux = gx / gl, uz = gz / gl, t = (Math.round((yc - seaY) / lvl) * lvl + seaY - yc) / (gl / 2);   // (t: metres up the slope to the level)
-            if (Math.abs(t) > C4 / 2) continue;
-            const x = xc + ux * t, z = zc + uz * t, c = lcAt(x, z), n = vrNear(x, z);
-            if (!(c === 0 || c === 3 || (c === 2 && RW() < 0.6)) || n.i < 0 || n.dd < 3 || excluded(x, z, 1) || RW() > 0.85) continue;
-            const yUp = G(x + ux * 0.9, z + uz * 0.9), y0 = G(x - ux * 0.9, z - uz * 0.9) - 0.45, q = RW();
-            const wood = inWood(x, z) && rpHash(ci, 7 + cj) > 0.2;   // (in the low forest one in five)
-            box(wood || excluded(x, z) ? off : scen.get(x, z), x + ux * -0.3, y0, z + uz * -0.3, 4.7, Math.max(0.7, yUp + 0.12 - y0), 0.55, Math.atan2(-ux, uz), vary([0.34 + q * 0.06, 0.32 + q * 0.05, 0.29 + q * 0.04], RW, 0.04), [0.36, 0.43, 0.25], true); wd.n++; if (!wood) st.walls++;
-          }
-        }
-      }
-    }
-
-    // the vines on the lower slopes: small plots in windbreaks of dry heather (brushwood fences, brown), the vines in rows on low trellises inside
-    {
-      const RV = rng(LOOK.seed + 41), heath = [0.47, 0.36, 0.23], vine = [0.25, 0.41, 0.14], maxC = Math.round(110 * dens); let nC = 0;   // (none in the low forest: drawn into the builder thrown away, the others stay)
-      for (let s = T.startS + 1900; s < Math.min(T.len - 4, sFin - 150) && nC < maxC; s += 9) {
-        const i = T.idx(s);
-        for (const side of [-1, 1]) {
-          if (RV() > 0.42) continue;
-          const bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 7 + RV() * 26, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = G(x, z);
-          const c = lcAt(x, z), n = vrNear(x, z); if (!(c === 0 || c === 2 || c === 3) || n.i < 0 || n.dd < 4 || excluded(x, z, 1)) continue;
-          if (y > seaY + 240 || caSlope(x, z) > 0.6) continue;
-          const Lp = 7 + RV() * 4, Wp = 4.5 + RV() * 2, hd = T.hd[i] + (RV() - 0.5) * 0.2, cc = Math.cos(hd), ss = Math.sin(hd), g0 = scen.get(x, z), hc = vary(heath, RV, 0.08);
-          let ok = true, sc = excluded(x, z); for (const [u, v] of [[-Lp / 2, -Wp / 2], [Lp / 2, -Wp / 2], [Lp / 2, Wp / 2], [-Lp / 2, Wp / 2]]) { const qx = x + cc * u - ss * v, qz = z + ss * u + cc * v, m = vrNear(qx, qz); if ((m.i >= 0 && m.dd < 3) || excluded(qx, qz, 1)) ok = false; else if (excluded(qx, qz)) sc = true; }
-          if (!ok) continue;
-          const wood = inWood(x, z), g = sc || wood ? off : g0;
-          const at = (u, v) => [x + cc * u - ss * v, z + ss * u + cc * v];
-          for (const v of [-Wp / 2, Wp / 2]) { const [qx, qz] = at(0, v); box(g, qx, G(qx, qz) - 0.3, qz, Lp, 1.75, 0.22, hd, hc, null, true); }
-          for (const u of [-Lp / 2, Lp / 2]) { const [qx, qz] = at(u, 0); box(g, qx, G(qx, qz) - 0.3, qz, 0.22, 1.75, Wp, hd, hc, null, true); }
-          for (let r = 0; r < 2; r++) { const v = (r - 0.5) * Wp * 0.45, [qx, qz] = at(0, v); box(g, qx, G(qx, qz) + 0.15, qz, Lp - 1.2, 0.75, 0.75, hd, vary(vine, RV, 0.08), null, true); }
-          nC++; if (!wood) st.corrals++;
-        }
-      }
-    }
+    // the slopes' terraces with their walls and vines (terraces above), in the track's own picture sheet; the treads in the ground's own material
+    const kit = new Chunks(160, true), tread = new Chunks(160, true), kMat = API.ouCutMat(new THREE.MeshLambertMaterial({ map: kitTex(out), vertexColors: true }), out.dyn.ouCut);
+    terraces({ P, kit, tread, seaY, sFin, lcAt, excluded, st });
+    ledges({ kit, seaY, sFin, lcAt, excluded, st });
 
     // the trees (instanced per 160 m chunk): eucalyptus and laurel where the data has the woods, a few laurels and fruit trees among the fields
     // and the houses; none on the rock, the steepest slopes, by the road or in the landmarks' room
@@ -457,6 +585,7 @@
         if (n) a.needsUpdate = true; st.farSea = n;
       };
     }
+    kit.addTo(root, kMat, false, true); { const n0 = root.children.length; tread.addTo(root, tMat, false, true); for (const m of root.children.slice(n0)) m.geometry.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count), 1)); }
     out.portomoniz = st;   // (what was built: the tests)
   };
   // (the water's moving picture: the shared builder's, World.update scrolls it: out.dyn.water)
