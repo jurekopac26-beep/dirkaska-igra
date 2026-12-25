@@ -671,7 +671,12 @@
   // out), a maquette (its car onto the table), the SERVICE button,
   // a colour circle (the paint in that colour), the lift (the car up, seen from below; again: down), the car (its wheels: the tyres; its body: the
   // aero kits); elsewhere: the menu closed
+  // (B858, the user's decision of 25. 12., d14-kabina: a quick second tap on a truck's cab that is just tipping met the shelf behind it, the
+  // camera on its way: till the cab is up (cabTilt, ~1 s) a tap at the same place does nothing; one elsewhere, or after it, works at once)
+  const TIP_PX = 40; let tipAt = null;   // (the same place: within 40 CSS px of the tap that tipped the cab, a finger's double tap)
   function onTap(x, y) {
+    if (tipAt && G.cabTilts && G.isOpen('hood') && G.cabUp < 1 && Math.hypot(x - tipAt[0], y - tipAt[1]) <= TIP_PX) return;
+    tipAt = null;
     const h = G.pick(x, y); G.sound(S.sound);
     if (h && h.kind === 'pod') { closeMenu(); return; }   // (seen from below, no part by the finger: nothing but an open menu shut; the view stays)
     if (!h) { closeMenu(); return; }
@@ -685,7 +690,7 @@
     // else is tapped (a menu shut, back), it shuts only when tapped itself; the camera home again)
     if ((h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
     if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
-      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart('hood', false); }
+      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; if (G.cabTilts) tipAt = [x, y]; return; } G.openPart('hood', false); }
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
     if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))

@@ -64,3 +64,9 @@ Popravki po pregledu: `nalepke.hood.z` [1,24, 1,40] (možnosti 5, 6, 8, 11, 14, 
 - **Servis, pranje in »Popravi« z nagnjeno kabino**: kabina se najprej spusti, šele nato steče delo. Prej je bila po servisu narisana zaprta, stanje pa je bilo še odprto; po pranju poškodovane kabine so se ob zapiranju vrnile stare udrtine (`js/garage3d.js` `tiltShut`, `js/garage.js` `doService` in `popravi`; drugih avtov se ne dotakne).
 - **Test nagiba** (»the tap tips the cab«) je na obremenjenem stroju padel, ker je točko dotika poiskal, ko je bila kamera še na poti nazaj; do dotika je bila tam že ploščad dvigala. Kamera se zdaj najprej ustavi, iskanje in dotik sta v istem koraku. Nov razdelek 6 preveri poškodovano kabino, pranje in »Popravi«.
 - Slike pred (#685) in potem: `docs/slike/titan-kabina-c/` (TITAN in CISTERNA, zaprta in nagnjena).
+
+## Hiter drugi klik na kabino (B858, 25. 12. 2026, veja `garaza/titan-hiter-klik-2512`, odločitev `d14-kabina` A)
+
+- Prvi klik dvigne kabino, kamera gre proti motorju. Med 0,2 in 0,4 s je bila na istem mestu zaslona polica: hiter drugi klik je odprl njen meni. Pozneje je bila tam spet kabina in jo je drugi klik zaprl.
+- Do konca dviga (1,1 s) klik ali dotik do 40 px od prvega ne naredi nič (`js/garage.js` `onTap`, `tipAt`). Klik drugam dela takoj, na istem mestu pa takoj po koncu dviga. Velja za vozila z `look.cabTilt` (TITAN, CISTERNA, TITAN AVTOVOZ, KRILO VETRNICE); pri drugih avtih je vse kot prej.
+- Test: `tests/browser/garaza-titan-klik.test.mjs` (miška in dotik). Slike po hitrem drugem dotiku: `docs/slike/titan-hiter-klik/` (pred, potem).
