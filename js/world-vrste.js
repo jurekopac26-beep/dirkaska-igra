@@ -59,6 +59,7 @@
   }
   const prazna = () => new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
   function nastavi(t, at) { t.image = { data: at.mip[0].data, width: at.N, height: at.N }; t.mipmaps = at.mip; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
+  const atlas = (tier) => { const n = tier === 0 ? 128 : 256; return TEX[n] || (TEX[n] = nastavi(prazna(), LK.atlas(n))); };   // (ena slika listja za vse vrste in podrast)
   function geo(p, n, c, u, i, o) {
     const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(a, k); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('color', A(c, 3)); g.setAttribute('uv', A(u, 2)); if (o) g.setAttribute('kot', A(o, 3)); g.setIndex(A(i, 1)); return g;
   }
@@ -94,16 +95,17 @@
     const m = mere(ic), v = m && vrsta(def.id, m); if (!v) return null;
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
     return ownRnd(() => {
-      const n = S.tier === 0 ? 128 : 256, l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
+      const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
       V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
-      V.tex = prazna(); if (!TEX[n]) TEX[n] = nastavi(prazna(), LK.atlas(n));
-      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', TEX[n], LK.OJACENJE * LUC, THREE.DoubleSide);
+      V.tex = prazna();
+      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier), LK.OJACENJE * LUC, THREE.DoubleSide);
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); V.kosi.push({ im, cx, cz, r }); };
       S.ics.push(V); return V;
     });
   }
-  function* finish(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
+  function* finish(o) { yield* drevesa(o); if (World.podrast) yield* World.podrast.finish(o); }
+  function* drevesa(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
     const st = S; if (!st) return; const K = NAJVEC[st.tier], grp = ownRnd(() => new THREE.Group()); grp.name = 'vrste'; grp.matrixAutoUpdate = false;
     for (const V of st.ics) {
       if (!V.kosi.length) continue; const q = LK.slike(V.g, 128, 128); nastavi(V.tex, q); V.mere.value.x = q.R; V.mere.value.y = q.H;
@@ -139,5 +141,5 @@
     st.bliz.value.set(p.x, p.y, p.z, st.R);
   }
 
-  World.vrste = { za, finish, IZKLOP, DOMET, NAJVEC, stanje: () => S };
+  World.vrste = { za, finish, atlas, geo, IZKLOP, DOMET, NAJVEC, stanje: () => S };
 })();

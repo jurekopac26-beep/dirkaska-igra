@@ -311,7 +311,9 @@
       grozd(L, r, 'bor', 0, H * 0.96, 0, R * 0.34, H * 0.05, 3, 1, 0.9, 1.05, 0.5, 0); },
     kandelaber: (L, r, m) => { const { H, R } = m; L.cev([[0, 0, 0], [0, H * 0.4, 0]], [0.028 * H, 0.022 * H], 6, null, 0.7, 0.9, 'skorja'); for (let k = 0; k < 17; k++) { const q = R * Math.sqrt((k + 0.3) / 17) * 0.9, a = k * ZK, C = Math.cos(a), S = Math.sin(a), h = H * (0.98 - 0.12 * (q / R) - 0.06 * r());
       L.cev([[C * q * 0.3, H * 0.34, S * q * 0.3], [C * q * 0.86, H * 0.5, S * q * 0.86], [C * q, h, S * q]], [0.013 * H, 0.017 * H, 0.012 * H], 4, m.list, 0.6, 1.05); } },
-    trst: (L, r, m) => { const { H, R } = m; for (let k = 0; k < 8; k++) { const a = k * ZK, C = Math.cos(a), S = Math.sin(a), q = R * 0.42 * Math.sqrt((k + 0.2) / 8); L.pl('trava', C * q, H * 0.49, S * q, [-S * R * 0.62, 0, C * R * 0.62], [C * R * 0.16, H * 0.52, S * R * 0.16], [C * 0.6, 0.7, S * 0.6], 0.6, 1.05); } }
+    trst: (L, r, m) => { const { H, R } = m; for (let k = 0; k < 8; k++) { const a = k * ZK, C = Math.cos(a), S = Math.sin(a), q = R * 0.42 * Math.sqrt((k + 0.2) / 8); L.pl('trava', C * q, H * 0.49, S * q, [-S * R * 0.62, 0, C * R * 0.62], [C * R * 0.16, H * 0.52, S * R * 0.16], [C * 0.6, 0.7, S * 0.6], 0.6, 1.05); } },
+    // nizek grm ob cesti (js/world-podrast.js), v enotah: polmer 1, višina 1
+    blazina: (L, r) => { grozd(L, r, 'list', 0, 0.25, 0, 1, 0.82, 8, 0.52, 0.56, 1.06, 0.4, 0.1); },
   };
 
   // lik vrste v merah starega lika (enota je pri inštancah raztegnjena za sxz vodoravno in sy navpično; asp = sxz / sy)
