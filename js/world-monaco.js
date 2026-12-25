@@ -249,10 +249,10 @@
     const { root, out, tex, scen, gH, gmAt, HYi, B, MC_ISLAND, excl, excluded, GM } = ctx, D = P.D, d = P.d, R = rng(74311);
     // Big: vse v enem kosu (Chunks se deli tudi pri 0,0). FA (meče senco) in FB (ne): vse stavbe v enem materialu, sedem slik; slika se izbere po v (32 + 64 × mesto: 0–2 pročelja, 3 pritličje, 4 prod, 5 korci, 6 pločevina)
     const Big = () => { const c = new Chunks(4000, true), q = c.get.bind(c); c.get = (x, z) => q(x + 2000, z + 2000); return c; }, FA = new Chunks(240, true), FB = new Chunks(160, true);
-    const slot = (ch, s) => { const w = (uv) => { if (!uv) return uv; const k = 32 + 64 * s - (s > 3 ? Math.floor(Math.min(...uv.map((q) => q[1]))) : 0); return uv.map((q) => [q[0], q[1] + k]); }; return { get: (x, z) => { const g = ch.get(x, z); return { quadO: (a, b, c, d, col, o, uv, cs) => g.quadO(a, b, c, d, col, o, w(uv), cs), triO: (a, b, c, col, o, c1, c2, ...uv) => g.triO(a, b, c, col, o, c1, c2, ...w(uv)), triUp: (a, b, c, cs, uv) => g.triUp(a, b, c, cs, w(uv)) }; } }; };
+    const slot = (ch, s) => { const w = (uv) => { if (!uv) return uv; const k = 32 + 64 * s - (s > 3 && s < 7 ? Math.floor(Math.min(...uv.map((q) => q[1]))) : 0); return uv.map((q) => [q[0], q[1] + k]); }; return { get: (x, z) => { const g = ch.get(x, z); return { quadO: (a, b, c, d, col, o, uv, cs) => g.quadO(a, b, c, d, col, o, w(uv), cs), triO: (a, b, c, col, o, c1, c2, ...uv) => g.triO(a, b, c, col, o, c1, c2, ...w(uv)), triUp: (a, b, c, cs, uv) => g.triUp(a, b, c, cs, w(uv)) }; } }; };
     const far = new Chunks(130), facN = new Chunks(220, true), facF = new Chunks(330, true), facB = new GB(true), tun = new GB(), grs = new Chunks(900, true), poolW = new GB(), dive = [];
     // pročelja: tri vrste + pritličje; ravne strehe (prod in trakovi) in opeka; DE = skupen izrez za podrobnosti (ograje balkonov, venci, plošče, markize, listje): en material, malo klicev risanja
-    const RB = rng(5113), fsN = [0, 1, 2].map((q) => slot(FA, q)), fsF = [0, 1, 2].map((q) => slot(FB, q)), gfl = slot(FB, 3), rfC = slot(FB, 4), tlC = slot(FA, 5), roofC = slot(FB, 6), DE = new Chunks(160, true), DL = new Chunks(160, true);   // DE meče senco, DL ne (krošnje: senco meče jedro; ograje balkonov)
+    const RB = rng(5113), fsN = [0, 1, 2, 7].map((q) => slot(FA, q)), fsF = [0, 1, 2, 7].map((q) => slot(FB, q)), gfl = slot(FB, 3), rfC = slot(FB, 4), tlC = slot(FA, 5), roofC = slot(FB, 6), DE = new Chunks(160, true), DL = new Chunks(160, true);   // DE meče senco, DL ne (krošnje: senco meče jedro; ograje balkonov)
     const DV = { rail: [0.004, 0.121], sol: [0.14, 0.235], awn: [0.262, 0.363], hed: [0.385, 0.492] }, mul = (c, m) => [c[0] * m, c[1] * m, c[2] * m];
     // pas ob zidu: od a v smeri (ux, uz), navzven (ox, oz); spredaj, zgoraj, spodaj
     const ledge = (g, a, ux, uz, ox, oz, s0, s1, off, y0, y1, c, und) => { const X = (s, o) => a[0] + ux * s + ox * o, Z = (s, o) => a[1] + uz * s + oz * o, m = (s0 + s1) / 2, [v0, v1] = DV.sol, u = (s1 - s0) / 4;
@@ -336,7 +336,8 @@
       let bot = g0 - (near ? 0.8 : 4), top = Math.max(gy(p.cx, p.cz), (g0 + g1) / 2, g1 - 1) + p.h;
       if (inT) { const nn = nearest(p.cx, p.cz); bot = (nn.i >= 0 ? HYi(nn.i) : g0) + 7.0; top = bot + p.h; }
       const col = k === 2 ? vary([0.93, 0.92, 0.89], R, 0.06) : k === 1 ? [0.92, 0.87, 0.76] : k === 3 ? [0.74, 0.74, 0.74] : vary(WALLC[Math.floor(R() * WALLC.length)], R, 0.05);
-      const si = k === 0 && !inT ? Math.floor(RB() * 3) : -1, gw = inT ? tun : k === 2 ? facB : k === 1 || k === 3 ? (near ? scen : far).get(p.cx, p.cz) : si >= 0 ? (near ? fsN : fsF)[si].get(p.cx, p.cz) : (near ? facN : facF).get(p.cx, p.cz);
+      const st = k === 0 && !inT ? RB() : 0, si = k !== 0 || inT ? -1 : p.h >= 30 ? (st < 0.72 ? 2 : 3) : p.h >= 20 ? (st < 0.32 ? 0 : st < 0.58 ? 1 : st < 0.82 ? 2 : 3) : st < 0.42 ? 0 : st < 0.84 ? 1 : 3,   // vrsta pročelja po višini (OSM): stolpnice z ložami, nižje hiše z okni in polkni (ocena)
+        bid = Math.floor(Math.abs(p.cx * 7.3 + p.cz * 3.1)) % 16, gw = inT ? tun : k === 2 ? facB : k === 1 || k === 3 ? (near ? scen : far).get(p.cx, p.cz) : si >= 0 ? (near ? fsN : fsF)[si].get(p.cx, p.cz) : (near ? facN : facF).get(p.cx, p.cz);
       const floors = Math.max(1, Math.round((top - bot) / 3.1));
       // okna: mreža nadstropij teče od vrha navzdol z enim korakom za vso stavbo (na vogalih se ujema); spodnja vrsta stoji nad najvišjimi tlemi ob steni, pod njo je gladek podstavek do tal (teren ne reže oken)
       const txd = !inT && (k === 0 || k === 2) && top - g1 > 1.6, nf = Math.max(1, Math.round((top - g1) / 3.1)), fp = (top - g1) / nf, BL = [[0.06, 0.92], [0.06, 0.92], [0.06, 0.92], [0.06, 0.92]], lowc = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86];
@@ -344,15 +345,15 @@
       for (let e = 0; e < n; e++) { const a = p.pts[e], b = p.pts[(e + 1) % n], ex = b[0] - a[0], ez = b[1] - a[1], len = Math.hypot(ex, ez); if (len < 0.25) continue;
         if (k === 3 && !inT) { const wb = top - 0.45; gw.quadO([a[0], wb, a[1]], [b[0], wb, b[1]], [b[0], top + 0.02, b[1]], [a[0], top + 0.02, a[1]], [0.4, 0.42, 0.45], [(a[0] + b[0]) / 2 + (p.cx - (a[0] + b[0]) / 2) * 0.5, top, (a[1] + b[1]) / 2 + (p.cz - (a[1] + b[1]) / 2) * 0.5]);   // nadstrešek (building=roof): venec in stebri, spodaj odprt
           const qx = a[0] + (p.cx - a[0]) * 0.04, qz = a[1] + (p.cz - a[1]) * 0.04; box(gw, qx, bot, qz, 0.34, wb - bot, 0.34, Math.atan2(ez, ex), [0.5, 0.51, 0.53], null, true); continue; }
-        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, nx = -ez / len * 0.4, nz = ex / len * 0.4, sI = inPoly(p.pts, mx + nx, mz + nz) ? 1 : -1, bays = Math.max(1, Math.round(len / 3.3));
+        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, nx = -ez / len * 0.4, nz = ex / len * 0.4, sI = inPoly(p.pts, mx + nx, mz + nz) ? 1 : -1, bays = Math.max(1, Math.round(len / 3.3)), U0 = 32 * bid + (e * 5 + 1) % 8;
         if (!near && !inT && dd > 60 && !seen(mx, mz, -nx * sI / 0.4, -nz * sI / 0.4)) continue;   // stena, ki je ne vidi nobena točka proge
         if (txd) { let wm = -1e9; const ns = Math.max(1, Math.ceil(len / 5)); for (let q = 0; q <= ns; q++) wm = Math.max(wm, gy(a[0] + ex * q / ns, a[1] + ez * q / ns));
           const jw = Math.max(1, nf + Math.floor((g1 - wm) / fp + 0.02)), wy = top - jw * fp, ins = [mx + nx * sI * 5, (top + bot) / 2, mz + nz * sI * 5], win = len >= 1.7, cl = dd < 260;
           const Q = (g, y0, y1, c, uv, cs) => g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, ins, uv, cs);
           if (cl) Q(gw, bot, wy, lowc, BL, [mul(lowc, 0.62), mul(lowc, 0.62), lowc, lowc]);   // ob tleh temneje: senca stika
           let y0 = cl ? wy : bot, v0 = (y0 - wy) / fp;
-          if (si >= 0 && cl && win && jw >= 2 && len >= 2.4) { const gb = Math.max(1, Math.round(len / 4.2)); Q(gfl.get(p.cx, p.cz), wy, wy + fp, gcol, [[0, 0], [gb, 0], [gb, 1], [0, 1]], [mul(gcol, 0.7), mul(gcol, 0.7), gcol, gcol]); y0 = wy + fp; v0 = 1; }   // pritličje z izložbami
-          Q(gw, y0, top, col, win ? [[0, v0], [bays, v0], [bays, jw], [0, jw]] : BL, [mul(col, 0.86), mul(col, 0.86), top1, top1]);
+          if (si >= 0 && cl && win && jw >= 2 && len >= 2.4) { const gb = Math.max(1, Math.round(len / 4.2)); Q(gfl.get(p.cx, p.cz), wy, wy + fp, gcol, [[U0, 0], [U0 + gb, 0], [U0 + gb, 1], [U0, 1]], [mul(gcol, 0.7), mul(gcol, 0.7), gcol, gcol]); y0 = wy + fp; v0 = 1; }   // pritličje z izložbami
+          Q(gw, y0, top, col, win ? [[U0, v0], [U0 + bays, v0], [U0 + bays, jw], [U0, jw]] : BL, [mul(col, 0.86), mul(col, 0.86), top1, top1]);
           if (k === 0 && cl && win && len >= 3.4 && jw >= 2) { const nr = nearest(mx, mz), ux = ex / len, uz = ez / len, ox = -nx * sI / 0.4, oz = -nz * sI / 0.4;   // prava globina na zidovih, ki gledajo na progo: strešni venec, pas nad pritličjem, balkoni, markize
             if (nr.i >= 0 && Math.abs(nr.lat) < 58 && Math.abs(nr.lat) - nr.bar > 0.9 && (T.px[nr.i] - mx) * ox + (T.pz[nr.i] - mz) * oz > 0) { const g = DE.get(p.cx, p.cz), wc = [Math.min(1, col[0] * 0.45 + 0.52), Math.min(1, col[1] * 0.45 + 0.51), Math.min(1, col[2] * 0.45 + 0.49)], yg = wy + fp;
               ledge(g, a, ux, uz, ox, oz, -0.4, len + 0.4, 0.5, top - 0.4, top + 0.02, wc, true);
@@ -852,42 +853,133 @@
       g2.fillStyle = '#8f8a80'; g2.fillRect(0, 0, 128, 2); g2.fillRect(0, 0, 2, 128); g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(2, 2, 126, 1); g2.fillRect(2, 2, 1, 126);
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
       const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'obala'); add(quay, m, false, true); }
-    { // pročelja: ena ploščica = eno okno × eno nadstropje (modrikasto steklo ponoči sveti: out.winMaps); omet z madeži, zamik okna v zid, polkna z letvicami
+    { // pročelja: en izrez z osmimi vrsticami po 256 px; ploščica = eno okno × eno nadstropje, vrstica = vrsta stavbe, stolpec = različica okna (polkna, zavese, cvetje, klima), ki jo senčilnik izbere po oknu.
+      // Maska: R polkna (barva po stavbi), G steklo, B brez barve zidu. Odprtine so v senčilniku res vdolbene (mcQ: rob odprtine in globina v m): obokna, polica in senca sonca brez oglišč
       const cv = (w, h, sm, base, draw, lit) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), Rt = rng(sm); if (base) { g.fillStyle = base; g.fillRect(0, 0, w, h); } draw(g, Rt, w, h);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.facade.anisotropy; t.colorSpace = tex.facade.colorSpace; out.ownTex.push(t); if (lit) (out.winMaps = out.winMaps || []).push(t); return t; };
       const grain = (g, Rt, w, h, n, a) => { for (let q = 0; q < n; q++) { g.fillStyle = Rt() < 0.5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(40,34,26,' + a * 0.7 + ')'; g.fillRect(Rt() * w, Rt() * h, 1 + Rt() * 5, 1 + Rt() * 2); } };
       const G2 = (g, x, y, w, h, c0, c1) => { const k = g.createLinearGradient(0, y, 0, y + h); k.addColorStop(0, c0); k.addColorStop(1, c1); g.fillStyle = k; g.fillRect(x, y, w, h); };
-      const glass = (g, x, y, w, h, nx, ny) => { G2(g, x, y, w, h, '#4a5d76', '#7389a3'); g.fillStyle = 'rgba(190,212,236,0.5)'; g.beginPath(); g.moveTo(x, y + h * 0.5); g.lineTo(x + w * 0.62, y); g.lineTo(x + w * 0.9, y); g.lineTo(x, y + h * 0.78); g.fill();   // odsev neba
-        g.fillStyle = '#eeebe2'; for (let q = 1; q < nx; q++) g.fillRect(x + w * q / nx - 2, y, 4, h); for (let q = 1; q < ny; q++) g.fillRect(x, y + h * q / ny - 1.5, w, 3); G2(g, x, y, w, 16, 'rgba(18,24,34,0.62)', 'rgba(18,24,34,0)'); g.fillStyle = 'rgba(18,24,34,0.35)'; g.fillRect(x, y, 5, h); };
-      const shut = (g, x, y, w, h) => { g.fillStyle = 'rgba(30,26,20,0.3)'; g.fillRect(x + 3, y + 4, w, h); g.fillStyle = '#7f8f7d'; g.fillRect(x, y, w, h); for (let q = y + 7; q < y + h - 6; q += 7) { g.fillStyle = 'rgba(20,30,22,0.36)'; g.fillRect(x + 4, q, w - 8, 3); g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x + 4, q + 3, w - 8, 1.5); } g.fillStyle = 'rgba(20,30,22,0.3)'; g.fillRect(x + 4, y + h / 2 - 3, w - 8, 6); };
-      const wall = (g, Rt, w, h) => { grain(g, Rt, w, h, 1600, 0.06); for (let q = 0; q < 9; q++) { const x = Rt() * w; G2(g, x, 0, 3 + Rt() * 9, h * (0.3 + Rt() * 0.6), 'rgba(96,84,64,0.07)', 'rgba(96,84,64,0)'); } };
-      const ms = [cv(256, 256, 3301, '#f3f0e8', (g, Rt, w, h) => { wall(g, Rt, w, h);   // visoko okno, kamnit okvir, odprta polkna
-        g.fillStyle = 'rgba(40,34,26,0.24)'; g.fillRect(78, 40, 104, 180); g.fillStyle = '#e9e2d2'; g.fillRect(76, 34, 104, 182); g.fillStyle = '#f8f4ea'; g.fillRect(70, 28, 116, 9); g.fillStyle = 'rgba(40,34,26,0.35)'; g.fillRect(70, 37, 116, 4); glass(g, 86, 46, 84, 164, 2, 3); shut(g, 40, 42, 36, 172); shut(g, 180, 42, 36, 172);
-        g.fillStyle = '#f4efe2'; g.fillRect(70, 212, 116, 9); G2(g, 70, 221, 116, 14, 'rgba(40,34,26,0.34)', 'rgba(40,34,26,0)'); }, true),
-      cv(256, 256, 3302, '#f3f0e8', (g, Rt, w, h) => { wall(g, Rt, w, h);   // balkonska vrata z naličniki
-        g.fillStyle = 'rgba(40,34,26,0.22)'; g.fillRect(58, 26, 146, 230); g.fillStyle = '#ece6d8'; g.fillRect(56, 20, 144, 236); g.fillStyle = '#fbf7ee'; g.fillRect(48, 14, 160, 9); g.fillStyle = 'rgba(40,34,26,0.35)'; g.fillRect(48, 23, 160, 4); glass(g, 70, 34, 116, 212, 2, 3); shut(g, 24, 34, 34, 214); shut(g, 200, 34, 34, 214);
-        G2(g, 0, 150, w, 106, 'rgba(30,26,22,0)', 'rgba(30,26,22,0.24)'); }, true),
-      cv(256, 256, 3303, '#f1efe9', (g, Rt, w, h) => { wall(g, Rt, w, h);   // novejša stavba: drsna vrata v širino, zgoraj senca plošče
-        g.fillStyle = '#d9d6ce'; g.fillRect(10, 24, 236, 232); glass(g, 16, 32, 224, 216, 3, 1); g.fillStyle = 'rgba(236,228,210,0.75)'; g.fillRect(172, 34, 26, 212); g.fillStyle = 'rgba(120,108,90,0.3)'; for (let q = 175; q < 198; q += 6) g.fillRect(q, 34, 2, 212);   // zavesa
-        G2(g, 0, 0, w, 60, 'rgba(24,26,32,0.5)', 'rgba(24,26,32,0)'); g.fillStyle = '#e6e3da'; g.fillRect(0, 244, w, 12); }, true)];
-      ms.push(cv(512, 256, 3304, '#eee9dd', (g, Rt, w, h) => { grain(g, Rt, w, h, 2600, 0.07);   // pritličje: rustika, izložba, vrata, podstavek
-        for (let y = 26, k = 0; y < h; y += 30, k++) { g.fillStyle = 'rgba(60,50,36,0.24)'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(0, y + 3, w, 2); for (let x = (k % 2) * 34; x < w; x += 68) { g.fillStyle = 'rgba(60,50,36,0.2)'; g.fillRect(x, y + 3, 2.5, 27); } }
-        g.fillStyle = '#d8d0be'; g.fillRect(52, 40, 262, 216); glass(g, 64, 52, 238, 160, 3, 1); g.fillStyle = 'rgba(244,214,160,0.24)'; g.fillRect(64, 150, 238, 62); for (let q = 0; q < 12; q++) { g.fillStyle = ['rgba(150,96,70,0.5)', 'rgba(224,206,170,0.55)', 'rgba(92,112,96,0.5)'][q % 3]; const hh = 16 + Rt() * 42; g.fillRect(70 + q * 19, 212 - hh, 9 + Rt() * 7, hh); }
-        g.fillStyle = '#a89f8c'; g.fillRect(52, 212, 262, 44); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(52, 212, 262, 4);
-        g.fillStyle = '#d8d0be'; g.fillRect(362, 40, 112, 216); g.fillStyle = '#6d5238'; g.fillRect(374, 86, 88, 170); glass(g, 374, 52, 88, 32, 2, 1); g.fillStyle = 'rgba(30,18,8,0.4)'; g.fillRect(416, 86, 4, 170); for (const x of [382, 424]) { g.strokeStyle = 'rgba(30,18,8,0.45)'; g.lineWidth = 3; g.strokeRect(x, 98, 30, 62); g.strokeRect(x, 174, 30, 66); }
-        G2(g, 0, 0, w, 22, 'rgba(30,26,20,0.3)', 'rgba(30,26,20,0)'); }, true));
+      const KA = LOW ? 0.5 : 1; let mk = null;   // mk = platno maske, riše se hkrati s sliko v istih merah
+      const MK = { w: '#000', s: '#f00', t: '#00f', v: '#0ff' }, mr = (x, y, w, h, k) => { if (k) { mk.fillStyle = MK[k]; mk.fillRect(x, y, w, h); } };
+      const mask = document.createElement('canvas'); mask.width = mask.height = 1024 * KA;
+      const mcQ = [], mcE = [], op = (id, x0, y0, x1, y1, W, e) => { mcQ[id] = new THREE.Vector4(x0 / W, 1 - y1 / 256, x1 / W, 1 - y0 / 256); mcE[id] = e; };   // odprtina: rob v delih ploščice (y navzgor), globina
+      const pro = cv(2048 * KA, 2048 * KA, 3301, null, (g, Rt) => { g.scale(KA, KA); mk = mask.getContext('2d'); mk.scale(KA / 2, KA / 2); mk.fillStyle = '#000'; mk.fillRect(0, 0, 2048, 2048);
+        const r = (x, y, w, h, c, k) => { g.fillStyle = c; g.fillRect(x, y, w, h); mr(x, y, w, h, k); }, gr = (x, y, w, h, c0, c1, k) => { G2(g, x, y, w, h, c0, c1); mr(x, y, w, h, k); };
+        const cell = (x, y, w, base, f) => { g.save(); mk.save(); for (const c of [g, mk]) { c.translate(x, y); c.beginPath(); c.rect(0, 0, w, 256); c.clip(); } r(0, 0, w, 256, base); grain(g, Rt, w, 256, w * 5, 0.06); for (let q = 0; q < w / 36; q++) { const sx = Rt() * w; G2(g, sx, 0, 3 + Rt() * 8, 256 * (0.3 + Rt() * 0.6), 'rgba(96,84,64,0.06)', 'rgba(96,84,64,0)'); } f(); g.restore(); mk.restore(); };
+        // steklo z okvirjem (bel ali temen), zavese: 1 ob straneh, 2 tenka čez vse, 3 rolo do 45 %, 4 temna soba z odprtim krilom
+        const gl = (x, y, w, h, nx, ny, cur, fc) => { fc = fc || '#f0ede4'; gr(x, y, w, h, '#34445c', '#5a7190', 'v'); g.fillStyle = 'rgba(176,200,228,0.28)'; g.beginPath(); g.moveTo(x, y + h * 0.42); g.lineTo(x + w * 0.5, y); g.lineTo(x + w * 0.78, y); g.lineTo(x, y + h * 0.66); g.fill();
+          const fold = (fx, fw, a) => { g.fillStyle = 'rgba(212,218,232,' + a + ')'; g.fillRect(fx, y, fw, h); for (let q = fx + 3; q < fx + fw - 2; q += 6) { g.fillStyle = 'rgba(92,104,128,0.3)'; g.fillRect(q, y, 2, h); } };
+          if (cur === 1) { fold(x, w * 0.24, 0.8); fold(x + w * 0.76, w * 0.24, 0.8); } else if (cur === 2) fold(x, w, 0.55);
+          else if (cur === 3) { r(x, y, w, h * 0.45, '#ece6d6', 't'); for (let q = y + 5; q < y + h * 0.45; q += 6) r(x, q, w, 1.5, 'rgba(90,80,60,0.25)'); r(x, y + h * 0.45 - 4, w, 4, '#c9c1ae', 't'); }
+          else if (cur === 4) { gr(x, y, w, h, '#1d2430', '#39424f', 't'); r(x + w * 0.08, y + 4, w * 0.12, h - 8, '#e9e5da', 't'); r(x + w * 0.8, y + 4, w * 0.12, h - 8, '#e9e5da', 't'); }
+          for (let q = 0; q <= nx; q++) r(x + (w - 5) * q / nx, y, 5, h, fc, 't'); for (let q = 0; q <= ny; q++) r(x, y + (h - 4) * q / ny, w, 4, fc, 't'); };
+        const sh = (x, y, w, h, flat) => { if (!flat) r(x + 4, y + 5, w, h, 'rgba(30,26,20,0.28)'); r(x, y, w, h, '#e4e4e0', 's'); for (let q = y + 7; q < y + h - 6; q += 7) { r(x + 5, q, w - 10, 3, 'rgba(18,20,20,0.42)'); r(x + 5, q + 3, w - 10, 1.5, 'rgba(255,255,255,0.35)'); } r(x, y + h / 2 - 4, w, 8, '#d4d4d0', 's'); r(x, y, 1.5, h, 'rgba(255,255,255,0.4)'); r(x + w - 2, y, 2, h, 'rgba(20,20,20,0.35)'); };
+        const box_ = (x, y, w) => { gr(x, y, w, 15, '#a87350', '#8a5a3e', 't'); for (let q = 0; q < w * 1.1; q++) { const s = 3 + Rt() * 6; r(x + Rt() * (w - s), y - 13 + Rt() * 15, s, s * 0.8, ['#4d6b39', '#5f7f45', '#3f5a31', '#6e8d50'][Math.floor(Rt() * 4)], 't'); } for (let q = 0; q < w * 0.32; q++) r(x + Rt() * (w - 4), y - 13 + Rt() * 13, 4, 4, ['#c8374a', '#e0708c', '#d9482e', '#f0e6ea'][Math.floor(Rt() * 4)], 't'); };
+        const ac = (x, y, w, h) => { r(x + 4, y + 5, w, h + 3, 'rgba(30,26,20,0.34)'); gr(x, y, w, h, '#eceae4', '#cfccc4', 't'); g.fillStyle = '#7d7f80'; g.beginPath(); g.arc(x + w * 0.36, y + h / 2, h * 0.38, 0, 7); g.fill(); g.strokeStyle = '#d6d4cd'; g.lineWidth = 1.5; for (let q = 1; q < 4; q++) { g.beginPath(); g.arc(x + w * 0.36, y + h / 2, h * 0.095 * q, 0, 7); g.stroke(); } for (let q = 0; q < 5; q++) r(x + w * 0.72, y + 5 + q * (h - 8) / 5, w * 0.2, 2, 'rgba(60,60,60,0.4)'); };
+        const under = (x, y, w) => gr(x, y, w, 14, 'rgba(40,34,26,0.34)', 'rgba(40,34,26,0)');
+        for (let q = 0; q < 8; q++) {
+          cell(q * 256, 0, 256, '#f3f0e8', () => {   // A: visoko okno v kamnitem okvirju, polkna z letvicami
+            r(78, 42, 112, 180, 'rgba(40,34,26,0.2)'); r(74, 34, 108, 182, '#ece6d8', 't'); r(66, 24, 124, 11, '#fbf7ee', 't'); r(66, 35, 124, 4, 'rgba(40,34,26,0.4)'); r(74, 40, 2, 170, 'rgba(255,255,255,0.7)');
+            gl(88, 46, 80, 162, 2, 3, [1, 0, 0, 2, 1, 3, 0, 4][q]); if (q === 2) { sh(88, 46, 40, 162, true); sh(128, 46, 40, 162, true); } else { if (q === 3) sh(88, 46, 40, 162, true); else sh(42, 44, 42, 168); sh(172, 44, 42, 168); }
+            r(68, 208, 120, 11, '#f8f3e7', 't'); under(68, 219, 120); if (q === 4) box_(84, 194, 88); if (q === 6) ac(98, 224, 60, 30); });
+          cell(q * 256, 256, 256, '#f4f1ea', () => {   // B: balkonska vrata z naličniki, med nadstropji zidec
+            r(0, 0, 256, 7, '#f7f3ea', 't'); r(0, 7, 256, 4, 'rgba(40,34,26,0.28)'); r(62, 30, 136, 226, 'rgba(40,34,26,0.18)'); r(58, 28, 24, 228, '#efe9dc', 't'); r(174, 28, 24, 228, '#efe9dc', 't'); r(58, 26, 140, 16, '#efe9dc', 't'); r(50, 17, 156, 10, '#fbf8f0', 't'); r(50, 27, 156, 4, 'rgba(40,34,26,0.42)'); r(116, 10, 24, 20, '#fbf8f0', 't');
+            gl(76, 40, 104, 210, 2, 3, [0, 1, 0, 2, 4, 3, 1, 0][q]); if (q === 2) { sh(76, 40, 52, 210, true); sh(128, 40, 52, 210, true); } else if (q !== 7) { sh(18, 38, 40, 212); sh(198, 38, 40, 212); }
+            if (q === 3 || q === 6) { box_(84, 236, 88); } if (q === 5) ac(206, 206, 42, 34); });
+          cell(q * 256, 512, 256, '#f3f2ee', () => {   // C: loža: rob plošče, globoko zadaj drsna vrata, spredaj polni parapet
+            r(0, 0, 256, 20, '#f1efe8', 't'); r(0, 18, 256, 4, 'rgba(30,28,24,0.45)'); r(6, 22, 244, 146, '#cfcac0'); gl(26, 34, 204, 134, [3, 2, 3, 4, 3, 2, 3, 4][q], 1, [1, 2, 0, 1, 0, 2, 1, 0][q], ['#e9e6de', '#4b4f55', '#e9e6de'][q % 3]);
+            if (q === 1 || q === 4 || q === 6) { const c = [['#e3d4b0', '#f3ecda'], ['#b7663f', '#f0e2c8'], ['#d9b765', '#f5eed9']][q % 3]; for (let x = 6; x < 250; x += 16) r(x, 22, 16, q === 4 ? 82 : 46, c[(x - 6) / 16 % 2], 't'); r(6, q === 4 ? 100 : 64, 244, 5, 'rgba(60,40,20,0.35)'); }   // platnena senčila
+            if (q === 2 || q === 6) box_(30, 158, 70); if (q === 5) { ac(192, 120, 46, 34); } if (q === 3) { r(60, 120, 40, 48, 'rgba(60,50,40,0.55)', 't'); r(150, 112, 26, 56, '#51703f', 't'); }
+            r(0, 168, 256, 88, '#f0eee8'); r(0, 166, 256, 9, '#fbfaf6', 't'); r(0, 175, 256, 4, 'rgba(30,28,24,0.3)'); gr(0, 236, 256, 20, 'rgba(30,28,24,0)', 'rgba(30,28,24,0.2)'); r(0, 22, 6, 234, '#e6e3da'); r(250, 22, 6, 234, '#dedbd2'); });
+          cell(q * 256, 768, 256, '#efece4', () => {   // D: petdeseta do sedemdeseta: široko okno z roleto, pod njim barvna plošča, navpični pasovi
+            r(0, 0, 18, 256, '#f8f5ee', 't'); r(18, 0, 4, 256, 'rgba(40,34,26,0.22)'); r(34, 60, 188, 192, '#dcd7cb', 't'); gl(40, 66, 176, 118, 3, 1, [1, 0, 2, 0, 1, 2, 0, 0][q]);
+            const k = [0.12, 0.3, 0.12, 1, 0.45, 0.12, 0.62, 0.12][q]; r(40, 66, 176, 118 * k, '#e2dfd6', 's'); for (let y = 70; y < 66 + 118 * k; y += 6) r(40, y, 176, 1.5, 'rgba(30,30,30,0.28)'); r(34, 54, 188, 9, '#e9e5da', 't'); r(34, 63, 188, 3, 'rgba(30,28,24,0.4)');
+            r(30, 184, 196, 8, '#faf7ef', 't'); under(30, 192, 196); r(40, 198, 176, 50, '#dadad6', 's'); r(127, 198, 2, 50, 'rgba(20,20,20,0.3)'); if (q === 5) box_(60, 172, 120); if (q === 7) ac(150, 204, 58, 40); });
+        }
+        op(0, 88, 46, 168, 208, 256, 0.3); op(1, 76, 40, 180, 250, 256, 0.32); op(2, 6, 22, 250, 167, 256, 1.2); op(3, 40, 66, 216, 184, 256, 0.2);
+        // pritličja 4,2 m, osem različic: izložbi, vhod, garaža, steklena stena, spuščena rolojska vrata, okna z rešetko, gladek zid (brez napisov)
+        const good = (x, y, w, h) => { gr(x, y + h * 0.5, w, h * 0.5, 'rgba(244,214,160,0.05)', 'rgba(244,214,160,0.3)'); for (let q = x + 8; q < x + w - 14; q += 15 + Rt() * 12) { const hh = 14 + Rt() * h * 0.34; r(q, y + h - hh, 8 + Rt() * 8, hh, ['rgba(150,96,70,0.55)', 'rgba(224,206,170,0.6)', 'rgba(92,112,96,0.55)', 'rgba(190,190,196,0.5)'][Math.floor(Rt() * 4)]); } };
+        const door = (x, y, w, h, c) => { r(x - 12, y - 12, w + 24, h + 12, '#ddd5c4', 't'); r(x, y, w, h, c, 't'); gl(x, y, w, 34, 2, 1, 0); r(x + w / 2 - 2, y + 34, 4, h - 34, 'rgba(20,14,8,0.5)'); for (const q of [x + 8, x + w / 2 + 6]) for (const [y0, y1] of [[y + 46, y + 100], [y + 112, y + h - 10]]) { g.strokeStyle = 'rgba(20,14,8,0.5)'; g.lineWidth = 3; g.strokeRect(q, y0, w / 2 - 14, y1 - y0); } r(x + w / 2 + 6, y + 104, 4, 12, '#d8c27a', 't'); };
+        const lam = (x, y) => { r(x - 3, y - 6, 6, 8, '#3a3c40', 't'); r(x - 6, y + 2, 12, 18, '#ffe9bd', 't'); r(x - 7, y, 14, 3, '#3a3c40', 't'); r(x - 7, y + 20, 14, 3, '#3a3c40', 't'); };
+        const roll = (x, y, w, h) => { gr(x, y, w, h, '#a9adb0', '#c3c6c8', 't'); for (let q = y + 4; q < y + h; q += 8) { r(x, q, w, 2, 'rgba(30,32,36,0.35)'); r(x, q + 2, w, 1.5, 'rgba(255,255,255,0.35)'); } r(x, y + h - 8, w, 8, '#85898d', 't'); };
+        for (let q = 0; q < 8; q++) cell((q % 4) * 512, 1024 + (q >> 2) * 256, 512, '#ece7db', () => {
+          for (let y = 26, k = 0; y < 226; y += 30, k++) { r(0, y, 512, 3, 'rgba(60,50,36,0.22)'); r(0, y + 3, 512, 1.5, 'rgba(255,255,255,0.3)'); if (q !== 4 && q !== 7) for (let x = (k % 2) * 34; x < 512; x += 68) r(x, y + 3, 2.5, 27, 'rgba(60,50,36,0.18)'); }
+          r(0, 226, 512, 30, '#b5ab98', 't'); r(0, 224, 512, 3, 'rgba(255,255,255,0.4)');   // kamnit podstavek
+          if (q === 0 || q === 5) { r(40, 32, 286, 224, '#d8d0be', 't'); if (q === 0) { gl(52, 44, 262, 164, 3, 1, 0, '#3f4a44'); good(52, 44, 262, 164); } else roll(52, 44, 262, 164); r(52, 208, 262, 48, '#a89f8c', 't'); r(40, 206, 286, 6, '#e9e2d2', 't'); door(376, 54, 84, 202, q ? '#4c5a52' : '#6d5238'); }
+          else if (q === 1) { for (const x of [36, 276]) { r(x - 10, 34, 220, 222, '#d5cdbb', 't'); gl(x, 46, 200, 164, 2, 1, 0, '#5b4634'); good(x, 46, 200, 164); r(x, 210, 200, 46, '#5b4634', 't'); } }
+          else if (q === 2) { r(150, 20, 212, 236, '#ded6c6', 't'); r(140, 12, 232, 12, '#f4eee0', 't'); r(140, 24, 232, 4, 'rgba(40,34,26,0.4)'); door(186, 44, 140, 212, '#4a3626'); lam(122, 90); lam(390, 90); for (const x of [70, 410]) { r(x, 214, 36, 42, '#c9b89a', 't'); for (let n = 0; n < 40; n++) r(x - 4 + Rt() * 38, 158 + Rt() * 58, 7, 6, ['#456136', '#587844', '#37502c'][n % 3], 't'); } }
+          else if (q === 3) { r(50, 38, 412, 218, '#cfc8b8', 't'); roll(62, 50, 388, 206); }
+          else if (q === 4) { r(16, 34, 480, 206, '#e3dccd', 't'); gl(24, 44, 464, 190, 5, 1, 1, '#33383c'); gr(24, 150, 464, 84, 'rgba(250,214,150,0)', 'rgba(250,214,150,0.3)'); for (let x = 40; x < 470; x += 58) { r(x, 196, 30, 5, '#8a6a4a', 't'); r(x + 13, 200, 4, 34, '#5c4632', 't'); r(x - 6, 184, 6, 50, 'rgba(50,40,30,0.7)', 't'); } }
+          else if (q === 6) { for (const x of [48, 192]) { r(x - 8, 70, 96, 122, '#ded6c6', 't'); gl(x, 78, 80, 106, 2, 2, 2); for (let y = 84; y < 184; y += 12) r(x, y, 80, 2, '#3b3e40', 't'); for (let k = x + 8; k < x + 80; k += 12) r(k, 78, 2.5, 106, '#3b3e40', 't'); r(x - 10, 188, 100, 8, '#f3ede0', 't'); } door(352, 54, 96, 202, '#39506a'); }
+          else { r(196, 60, 120, 150, '#ded6c6', 't'); gl(208, 72, 96, 126, 2, 2, 1); r(192, 198, 128, 9, '#f3ede0', 't'); for (let n = 0; n < 420; n++) { const x = Rt() * 150, y = 256 - Rt() * Rt() * 230; r(n % 2 ? x : 512 - x, y, 8, 7, ['#456136', '#587844', '#37502c', '#6a8a4e'][n % 4], 't'); } }
+          gr(0, 0, 512, 24, 'rgba(30,26,20,0.32)', 'rgba(30,26,20,0)'); });
+        [[52, 44, 314, 208], [36, 46, 476, 210, 0.05], [186, 44, 326, 256, 0.5], [62, 50, 450, 256, 0.45], [24, 44, 488, 234], [52, 44, 314, 208, 0.15], [48, 78, 128, 184, 0.2], [208, 72, 304, 198, 0.25]].forEach((o, q) => op(4 + q, o[0], o[1], o[2], o[3], 512, o[4] || 0.35));
+        for (let q = 0; q < 8; q++) {
+          cell(q * 256, 1536, 256, '#eef0f1', () => {   // stavba ob boksih (q 0–3 garaža, 4–7 zgornje nadstropje)
+            if (q < 4) { r(0, 0, 256, 34, '#e3e6e8', 't'); r(0, 34, 256, 4, 'rgba(20,24,28,0.4)'); r(10, 38, 236, 218, '#c4c8cb', 't'); gr(20, 46, 216, 210, '#20242a', '#3a4048', 't'); for (let y = 0; y < 4 + q * 2; y++) { r(20, 46 + y * 12, 216, 10, '#d5d8da', 't'); r(20, 56 + y * 12, 216, 2, '#8d9296', 't'); }
+              r(34, 60, 60, 4, '#eaf2ff', 't'); r(160, 60, 60, 4, '#eaf2ff', 't'); if (q % 2) { r(150, 176, 74, 74, '#7a2f2c', 't'); for (let y = 0; y < 4; y++) r(154, 182 + y * 17, 66, 2, 'rgba(255,255,255,0.4)', 't'); } else { r(36, 190, 50, 60, '#5b6470', 't'); r(100, 170, 8, 80, '#aeb4ba', 't'); } r(0, 38, 10, 218, '#f6f7f8', 't'); r(246, 38, 10, 218, '#dfe2e4', 't'); }
+            else { r(0, 0, 256, 20, '#e6e9ea', 't'); r(0, 20, 256, 4, 'rgba(20,24,28,0.35)'); gl(8, 40, 240, 168, 4, 1, [0, 1, 2, 3][q - 4], '#6b7278'); r(0, 208, 256, 8, '#fbfcfc', 't'); r(0, 216, 256, 40, '#dfe3e5', 't'); for (let x = 32; x < 256; x += 64) r(x, 216, 2, 40, 'rgba(20,24,28,0.25)'); } });
+          cell(q * 256, 1792, 256, '#eeeeea', () => {   // velike sodobne stavbe: pas stekla, plošča nadstropja, navpične lamele
+            r(0, 0, 256, 34, '#f4f3ef', 't'); r(0, 34, 256, 5, 'rgba(24,28,34,0.45)'); gl(0, 39, 256, 176, 3, q % 3 ? 1 : 2, [0, 2, 0, 1, 0, 3, 0, 2][q], q % 2 ? '#5a6168' : '#e8e8e4'); r(0, 215, 256, 41, '#e6e5e0', 't'); r(0, 213, 256, 4, '#ffffff', 't'); gr(0, 236, 256, 20, 'rgba(24,28,34,0)', 'rgba(24,28,34,0.22)');
+            if (q === 3 || q === 6) for (let x = 6; x < 256; x += 21) { r(x + 5, 39, 4, 176, 'rgba(20,24,28,0.35)'); r(x, 39, 6, 176, '#dcd8cc', 't'); } });
+        }
+        op(12, 20, 46, 236, 256, 256, 1.6); op(13, 8, 40, 248, 208, 256, 0.3); op(14, 0, 39, 256, 215, 256, 0.35);
+      }, true); pro.wrapS = pro.wrapT = THREE.ClampToEdgeWrapping;
+      const mcM = new THREE.CanvasTexture(mask); mcM.anisotropy = 2; out.ownTex.push(mcM);
+      const ms = [
       // ravna streha 8 × 8 m: trakovi bitumna, prod v krpah, zaplate, zlivi vode
-      ms.push(cv(256, 256, 3305, '#a9a7a2', (g, Rt, w, h) => { for (let q = 0; q < 26; q++) { g.fillStyle = Rt() < 0.5 ? 'rgba(210,204,192,0.07)' : 'rgba(70,70,72,0.05)'; g.beginPath(); g.ellipse(Rt() * w, Rt() * h, 14 + Rt() * 40, 10 + Rt() * 26, Rt() * 3, 0, 7); g.fill(); } grain(g, Rt, w, h, 6000, 0.12);
-        for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(52,52,54,0.34)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x + 2, 0, 1.5, h); } for (let q = 0; q < 6; q++) { g.fillStyle = ['rgba(120,118,112,0.6)', 'rgba(196,192,182,0.5)'][q % 2]; g.fillRect(Rt() * 220, Rt() * 220, 14 + Rt() * 40, 12 + Rt() * 26); } }));
+      cv(256, 256, 3305, '#a9a7a2', (g, Rt, w, h) => { for (let q = 0; q < 26; q++) { g.fillStyle = Rt() < 0.5 ? 'rgba(210,204,192,0.07)' : 'rgba(70,70,72,0.05)'; g.beginPath(); g.ellipse(Rt() * w, Rt() * h, 14 + Rt() * 40, 10 + Rt() * 26, Rt() * 3, 0, 7); g.fill(); } grain(g, Rt, w, h, 6000, 0.12);
+        for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(52,52,54,0.34)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x + 2, 0, 1.5, h); } for (let q = 0; q < 6; q++) { g.fillStyle = ['rgba(120,118,112,0.6)', 'rgba(196,192,182,0.5)'][q % 2]; g.fillRect(Rt() * 220, Rt() * 220, 14 + Rt() * 40, 12 + Rt() * 26); } }),
       // korci: vrste s senco, posamezni opečnati toni
-      ms.push(cv(256, 256, 3306, '#b3704e', (g, Rt, w, h) => { for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 21.33) { const t = Rt(); g.fillStyle = t < 0.2 ? '#9c5f42' : t < 0.42 ? '#c98a63' : t < 0.55 ? '#d2a07c' : '#b87552'; g.fillRect(x, y, 21.33, 32); g.fillStyle = 'rgba(48,24,14,0.5)'; g.fillRect(x, y, 4, 32); g.fillStyle = 'rgba(255,236,214,0.24)'; g.fillRect(x + 9, y, 5, 32); g.fillStyle = 'rgba(48,24,14,0.42)'; g.fillRect(x, y + 27, 21.33, 5); } grain(g, Rt, w, h, 1500, 0.08); }), shT);
-      // en material za vse: slika po mestu (floor(v / 64)); ista izbira velja tudi za luči v oknih (Render: litWindows bere texture2D( map, vUv ))
-      const mA = new THREE.MeshLambertMaterial({ map: ms[0], vertexColors: true });
-      mA.onBeforeCompile = (sh) => { ms.forEach((t, q) => { if (q) sh.uniforms['mcF' + q] = { value: t }; }); sh.uniforms.mcRn = mcU.mcRn;
-        const T = (q) => 'if ( t < ' + (q + 0.5).toFixed(1) + ' ) return mcTx( ' + (q ? 'mcF' + q : 'map') + ' );';
-        sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform float mcRn; ' + [1, 2, 3, 4, 5, 6].map((q) => 'uniform sampler2D mcF' + q + ';').join(' ') +
-            '\n#if __VERSION__ >= 300\n#define mcTx(s) textureGrad( s, u, dx, dy )\n#else\n#define mcTx(s) texture2D( s, u )\n#endif\nvec4 mcPick( vec2 u ) { float t = floor( u.y / 64.0 ); vec2 dx = dFdx( u ), dy = dFdy( u ); ' + [0, 1, 2, 3, 5].map(T).join(' ').replace('if ( t < 5.5 )', 'if ( t > 4.5 && t < 5.5 )') + ' if ( t < 4.5 ) { vec4 c = mcTx( mcF4 ); c.rgb *= 1.0 - 0.3 * mcRn; return c; } return mcTx( mcF6 ); }')
+      cv(256, 256, 3306, '#b3704e', (g, Rt, w, h) => { for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 21.33) { const t = Rt(); g.fillStyle = t < 0.2 ? '#9c5f42' : t < 0.42 ? '#c98a63' : t < 0.55 ? '#d2a07c' : '#b87552'; g.fillRect(x, y, 21.33, 32); g.fillStyle = 'rgba(48,24,14,0.5)'; g.fillRect(x, y, 4, 32); g.fillStyle = 'rgba(255,236,214,0.24)'; g.fillRect(x + 9, y, 5, 32); g.fillStyle = 'rgba(48,24,14,0.42)'; g.fillRect(x, y + 27, 21.33, 5); } grain(g, Rt, w, h, 1500, 0.08); }), shT];
+      // en material za vse: vrsta po mestu (floor(v / 64)); ista izbira velja tudi za luči v oknih (Render: litWindows bere texture2D( map, vUv ))
+      const mA = new THREE.MeshLambertMaterial({ map: pro, vertexColors: true }), N = mcQ.length;
+      mA.onBeforeCompile = (sh) => { ms.forEach((t, q) => { sh.uniforms['mcF' + (q + 4)] = { value: t }; }); sh.uniforms.mcM = { value: mcM }; sh.uniforms.mcQ = { value: mcQ }; sh.uniforms.mcE = { value: mcE }; for (const k of ['mcRn', 'mcNi', 'mcS', 'mcB', 'mcTop', 'mcHor']) sh.uniforms[k] = mcU[k];
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 mcP; varying vec2 mcXZ;').replace('#include <project_vertex>', '#include <project_vertex>\nmcP = mvPosition.xyz; mcXZ = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmask_pars_fragment>', `#include <shadowmask_pars_fragment>
+uniform float mcRn; uniform float mcNi; uniform sampler2D mcM; uniform sampler2D mcF4; uniform sampler2D mcF5; uniform sampler2D mcF6; uniform sampler2D mcS; uniform vec4 mcB; uniform vec3 mcTop; uniform vec3 mcHor; uniform vec4 mcQ[ ${N} ]; uniform float mcE[ ${N} ]; varying vec3 mcP; varying vec2 mcXZ;
+#if __VERSION__ >= 300
+#define mcTx(s, q) textureGrad( s, q, dx, dy )
+#define mcI(a, r) r = a[ int( id + 0.5 ) ];
+#else
+#define mcTx(s, q) texture2D( s, q )
+#define mcI(a, r) for ( int i = 0; i < ${N}; i ++ ) if ( abs( float( i ) - id ) < 0.5 ) r = a[ i ];
+#endif
+float mcGl = 0.0, mcUt = 0.0, mcFl = 99.0; vec3 mcVn = vec3( 0.0, 0.0, 1.0 );
+float mcH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+vec3 mcPal( float b ) { return b < 1.0 ? vec3( 0.56, 0.66, 0.58 ) : b < 2.0 ? vec3( 0.97, 0.96, 0.92 ) : b < 3.0 ? vec3( 0.5, 0.58, 0.66 ) : b < 4.0 ? vec3( 0.52, 0.4, 0.32 ) : b < 5.0 ? vec3( 0.36, 0.5, 0.43 ) : vec3( 0.78, 0.75, 0.68 ); }
+vec4 mcPick( vec2 u ) { float t = floor( u.y / 64.0 ); vec2 dx = dFdx( u ), dy = dFdy( u );
+  if ( t > 3.5 && t < 6.5 ) { if ( t < 4.5 ) { vec4 c = mcTx( mcF4, u ); c.rgb *= 1.0 - 0.3 * mcRn; return c; } if ( t < 5.5 ) return mcTx( mcF5, u ); return mcTx( mcF6, u ); }
+  vec2 ce = floor( u ), f = fract( u ); float h = mcH( ce ), va = floor( h * 8.0 ), id = t, dp = 0.0, sd = 1.0, st = floor( ce.x / 32.0 ); vec2 gd = vec2( 8.0 ), o;
+  mcFl = u.y - 64.0 * t - 32.0;
+  if ( t < 2.5 ) { if ( va > 5.5 && va < 6.5 && fract( h * 57.0 ) > 0.4 ) va = 0.0; o = vec2( va, t ); }
+  else if ( t < 3.5 ) { gd.x = 4.0; id = 4.0 + va; o = vec2( mod( va, 4.0 ), 4.0 + floor( va / 4.0 ) ); mcFl = f.y; }
+  else if ( t < 7.5 ) { id = 3.0; o = vec2( va, 3.0 ); }
+  else if ( t < 8.5 ) { id = 14.0; o = vec2( va, 7.0 ); }
+  else { bool g0 = mcFl < 1.0; id = g0 ? 12.0 : 13.0; o = vec2( floor( h * 4.0 ) + ( g0 ? 0.0 : 4.0 ), 6.0 ); }
+  vec3 a1 = dFdx( mcP ), a2 = dFdy( mcP ), n = normalize( cross( a1, a2 ) ), v = normalize( mcP ); if ( dot( n, v ) > 0.0 ) n = - n;
+  mcVn = n; float de = dx.x * dy.y - dx.y * dy.x, rv = 0.0; vec4 r = vec4( 0.0 ); mcI( mcQ, r ) mcI( mcE, dp )
+  dp *= 1.0 - smoothstep( 0.03, 0.09, length( dx ) + length( dy ) );   // daleč brez globine (sicer bi robovi migetali)
+  if ( dp > 0.001 && abs( de ) > 1e-12 && f.x > r.x && f.y > r.y && f.x < r.z && f.y < r.w ) {
+    vec3 T = ( a1 * dy.y - a2 * dx.y ) / de, B = ( a2 * dx.x - a1 * dy.x ) / de; T /= dot( T, T ); B /= dot( B, B );
+    vec3 s = v * ( dp / max( - dot( v, n ), 0.06 ) ); vec2 e = vec2( dot( s, T ), dot( s, B ) ), k2 = ( mix( r.xy, r.zw, step( 0.0, e ) ) - f ) / ( e + vec2( 1e-6 ) ); float k = min( min( k2.x, k2.y ), 1.0 );
+    if ( k < 1.0 ) rv = k2.x < k2.y ? 0.72 : e.y > 0.0 ? 0.46 : 0.97;
+    f += e * k;
+#if NUM_DIR_LIGHTS > 0
+    vec3 L = directionalLights[ 0 ].direction; float ln = dot( L, n );
+    if ( ln > 0.03 ) { L *= dp * k / ln; vec2 g = f + vec2( dot( L, T ), dot( L, B ) ), m = min( g - r.xy, r.zw - g ); sd = mix( 0.5, 1.0, smoothstep( -0.012, 0.012, min( m.x, m.y ) ) ); }
+#endif
+  }
+  f = clamp( f, vec2( 0.003 ), vec2( 0.997 ) ); vec2 q = vec2( ( o.x + f.x ) / gd.x, 1.0 - ( o.y + 1.0 - f.y ) / 8.0 ); dx /= gd; dy /= gd;
+  if ( rv > 0.0 ) { mcGl = 0.0; mcUt = 0.35; return vec4( vec3( 0.93, 0.91, 0.87 ) * rv * ( 0.55 + 0.45 * sd ), 1.0 ); }
+  vec4 c = mcTx( map, q ), m = mcTx( mcM, q ); c.rgb *= mix( vec3( 1.0 ), mcPal( mod( st * 5.0 + floor( st / 6.0 ), 6.0 ) ), m.r ) * sd; mcGl = m.g; mcUt = max( m.b, m.r ); return c; }`)
           .replace('#include <map_fragment>', 'diffuseColor *= mapTexelToLinear( mcPick( vUv ) );')
+          .replace('#include <color_fragment>', '#include <color_fragment>\n{ float mx = max( vColor.r, max( vColor.g, vColor.b ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( mx ) / max( vColor.rgb, vec3( 0.05 ) ), mcUt ); }')
+          .replace('#include <envmap_fragment>', `#include <envmap_fragment>
+if ( mcFl < 90.0 ) { vec3 v = normalize( mcP ); float up = dot( v, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), fr = 0.1 + 0.8 * pow( 1.0 - clamp( - dot( v, mcVn ), 0.0, 1.0 ), 3.0 );
+  vec3 sk = mix( mcHor * 0.42, mix( mcHor, mcTop, clamp( up * 2.0, 0.0, 1.0 ) ) * 0.85, smoothstep( -0.25, 0.08, up ) );
+  outgoingLight = mix( outgoingLight, sk, mcGl * fr );
+  float lg = texture2D( mcS, ( mcXZ - mcB.xy ) * mcB.zw ).g; outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.66, 0.34 ) * ( mcNi * lg * 0.9 * exp( - max( mcFl, 0.0 ) * 0.75 ) ); }`)
           .replace('#include <emissivemap_fragment>', '\n#undef texture2D\n#define texture2D(s, u) mcPick( u )\n#include <emissivemap_fragment>\n').replace('#include <lightmap_fragment>', '\n#undef texture2D\n#if __VERSION__ >= 300\n#define texture2D texture\n#endif\n#include <lightmap_fragment>'); };
       mA.customProgramCacheKey = () => 'mc-stavbe'; mA.extensions = { derivatives: true }; add(FA, mA, true, true); add(FB, mA, false, true);
       // skupen izrez DE: spodaj ograje, gladek omet, markiza, cvetlična korita (ponovljivo po u), zgoraj palmov list in listnata krpa
