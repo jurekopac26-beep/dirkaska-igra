@@ -18,8 +18,11 @@ const RUN = path.join(__dirname, 'run.js');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 // (the shares as one test at a time deals them, whatever the session's TEST_JOBS and TEST_BROWSER_JOBS; par: as tests.yml's browser job, two at once)
-const run = (...a) => { const env = { ...process.env }; delete env.TEST_JOBS; delete env.TEST_BROWSER_JOBS; return spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env }); };
-const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...process.env, TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
+// (nor the choice of tracks and cars the outer tests/run.js made for its own round, Hitri krog: with PERF_ONLY the phone budget is one long test
+// instead of two halves, and the shares counted here would be another round's: #2318 and #2319, 25. 12. 2026)
+const cisto = () => { const env = { ...process.env }; for (const k of ['TEST_JOBS', 'TEST_BROWSER_JOBS', 'PROGE', 'AVTI', 'PERF_ONLY', 'PERF_TEZKE', 'PERF_DVA', 'MEM_PROG', 'OGRAJE_PROGE', 'OGRAJE_TRI']) delete env[k]; return env; };
+const run = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: cisto() });
+const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...cisto(), TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
 const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 
 // 1. every suite, 1-12 shares: each test in exactly one share
