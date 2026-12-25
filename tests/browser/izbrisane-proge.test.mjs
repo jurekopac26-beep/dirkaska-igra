@@ -28,12 +28,12 @@ try {
     await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ); }, null, { timeout: 120000 });
     return { c, track: await page.evaluate(() => window.__game.race.track.def.id) };
   };
-  // (kaze: the car chosen in the settings above, car 0; a career's championship only starts with a bought one)
+  // (rally: the car the game chooses for the settings above; a career's championship only starts with a bought one)
   for (const [name, id, driven, keep, then, career] of [
     ['Superstars after gozd, toskana and grom', 'superstars', ['gozd', 'toskana', 'grom'], ['toskana'], 'monaco', null],
     ['Domači pokal after jezero and gora', 'domaci', ['jezero', 'gora'], ['jezero'], 'toskana', null],
     ['Superstars after gozd alone', 'superstars', ['gozd'], [], 'toskana', null],
-    ['the career\'s s4-dolge after giza and caracoles', 's4-dolge', ['giza', 'caracoles'], ['caracoles'], 'livorno', { v: 2, on: true, money: 5000, cars: ['kaze', 'levs'], pot: { stopnja: 4 } }],
+    ['the career\'s s4-dolge after giza and caracoles', 's4-dolge', ['giza', 'caracoles'], ['caracoles'], 'livorno', { v: 2, on: true, money: 5000, cars: ['levs', 'rally'], pot: { stopnja: 4 } }],
   ]) {
     await load({ v: 1, id, diff: 1, car: 'levs', n: 19, rounds: rounds(driven) }, career);
     const r = await next();
