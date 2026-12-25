@@ -263,8 +263,48 @@
     ZN = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); ZN.wrapS = ZN.wrapT = THREE.RepeatWrapping; ZN.magFilter = THREE.LinearFilter; ZN.minFilter = THREE.LinearMipmapLinearFilter; ZN.generateMipmaps = true; ZN.anisotropy = 1; ZN.needsUpdate = true;
     return ZN;
   }
-  // the surfaces as they wear, by the place in the world, without a vertex more. kind: 'asph' (the mended trenches in other tones with their sealed
-  // edges, cracks, the paver's seams, the tyres' polished bands, manhole covers, oil), 'pave' (the slabs' larger courses, stains; on the green the lawn's
+  // ---- the asphalt's wear drawn beforehand, so that a pixel of the road needs one look-up for all of it: 13.6 m across (four of the paver's lanes) by
+  // 54.4 m along a repeat, 128 = as it was laid, three different sheets in the three channels (zhSurf takes one of them for each 54.4 m of a street;
+  // what crosses a sheet's ends, the seams and the tyres' bands, is the same in all three). On a sheet: a long mended trench and some across to the
+  // houses, small patches, their sealed joints, cracks, bitumen poured into some of them, manhole covers and valve caps, oil. Drawn in metres ----
+  const ZWR = [];
+  function zhWearTex() {
+    const lo = LOD.tier === 0 ? 1 : 0; if (ZWR[lo]) return ZWR[lo];
+    const W = lo ? 256 : 512, LX = 13.6, LY = 54.4, TU = Math.PI * 2, c = document.createElement('canvas'); c.width = W; c.height = W * 4;
+    const x = c.getContext('2d'), r = rng(1262), u = (a, b) => a + (b - a) * r(); let q = -1;   // (q: the sheet drawn on, -1 all three)
+    x.fillStyle = 'rgb(128,128,128)'; x.fillRect(0, 0, W, W * 4); x.scale(W / LX, W / LX); x.lineCap = x.lineJoin = 'round';
+    const rgb = (v, o) => 'rgb(' + [0, 1, 2].map(i => (q < 0 || i === q ? v : o)).join() + ')';
+    const tone = (k) => { x.globalCompositeOperation = k > 1 ? 'lighter' : 'multiply'; return k > 1 ? rgb(Math.round(128 * (k - 1)), 0) : rgb(Math.round(255 * k), 255); };
+    const each = (f) => { for (const d of [-LX, 0, LX]) { x.save(); x.translate(d, 0); f(); x.restore(); } };   // (what crosses the texture's sides comes in again across them)
+    const spot = (cx, cy, rx, ry, k) => { const a = tone(k), n = k > 1 ? 'rgb(0,0,0)' : 'rgb(255,255,255)'; each(() => { x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, a); g.addColorStop(0.45, a); g.addColorStop(1, n); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); }); };
+    const line = (P, w, k, dash) => { const a = tone(k); each(() => { x.strokeStyle = a; x.lineWidth = w; x.setLineDash(dash || []); x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke(); }); };
+    const walk = (a, b, len, dir, wob) => { const P = [[a, b]]; let t = 0, w = dir; while (t < len) { const s = u(0.12, 0.45); w += u(-wob, wob) - (w - dir) * 0.35; a += Math.cos(w) * s; b += Math.sin(w) * s; t += s; if (b < 1 || b > LY - 1) break; P.push([a, b]); } return P; };
+    const patch = (a, b, w, h, k) => {   // (a mended place: its cut edges not quite straight, its own coarser grain, the joint sealed, in places worn away)
+      const P = [], rim = (x0, y0, x1, y1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 1.6)); for (let i = 0; i < n; i++) P.push([x0 + (x1 - x0) * i / n + u(-0.02, 0.02), y0 + (y1 - y0) * i / n + u(-0.02, 0.02)]); };
+      rim(a, b, a + w, b); rim(a + w, b, a + w, b + h); rim(a + w, b + h, a, b + h); rim(a, b + h, a, b);
+      const f = tone(k); each(() => { x.fillStyle = f; x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.fill(); });
+      for (const g of [0.94, 1.05]) { const G = [], f2 = tone(g); for (let i = 0; i < Math.min(700, w * h * 26); i++) G.push([a + r() * w, b + r() * h, u(0.03, 0.12), u(0.03, 0.1)]); each(() => { x.fillStyle = f2; for (const e of G) x.fillRect(e[0], e[1], e[2], e[3]); }); }
+      line(P.concat([P[0]]), 0.045, 0.74, [u(1.5, 5), u(0.2, 1.4), u(0.6, 3), u(0.1, 0.5)]); };
+    // the tyres' polished bands in each lane and the drips between them, the paver's seams
+    for (let l = 0; l < 4; l++) for (const [o, w, k] of [[0.95, 0.42, 1.045], [2.45, 0.42, 1.045], [1.7, 0.5, 0.95], [0, 0.4, 0.96]]) { const a = tone(k), n = k > 1 ? 'rgb(0,0,0)' : 'rgb(255,255,255)', m = l * 3.4 + o;
+      each(() => { const g = x.createLinearGradient(m - w, 0, m + w, 0); g.addColorStop(0, n); g.addColorStop(0.5, a); g.addColorStop(1, n); x.fillStyle = g; x.fillRect(m - w, 0, 2 * w, LY); }); }
+    for (let l = 0; l < 4; l++) { const P = []; for (let k = 0; k <= 68; k++) P.push([l * 3.4 + 0.03 * Math.sin(k / 68 * TU * 3 + l) + 0.015 * Math.sin(k / 68 * TU * 11), k * 0.8]); line(P, 0.03, 0.74); }
+    for (q = 0; q < 3; q++) {
+      for (let k = 0; k < 34; k++) { const b = u(3.5, LY - 3.5); spot(u(0, LX), b, u(0.5, 1.7), u(1, 3.4), k % 2 ? u(0.92, 0.97) : u(1.03, 1.06)); }
+      const lane = (q * 2 + 1) % 4; patch(lane * 3.4 + u(0.5, 1.6), u(2, 9), u(0.65, 1.1), u(24, 40), [0.87, 1.09, 0.9][q]);   // a pipe's trench along the street
+      for (let k = 0; k < 2; k++) patch((q + k * 2) % 4 * 3.4 + u(-0.1, 0.1), u(4 + k * 26, 24 + k * 24), k ? 3.4 : 6.8, u(0.7, 1.15), u(0, 1) < 0.6 ? u(0.86, 0.92) : u(1.06, 1.1));   // to the houses, across
+      for (let k = 0; k < 4; k++) patch(u(0, LX), u(2 + k * 13, 11 + k * 13), u(0.5, 1.7), u(0.8, 2.8), r() < 0.55 ? u(0.86, 0.93) : u(1.05, 1.1));
+      for (let k = 0; k < 9; k++) spot(Math.floor(u(0, 4)) * 3.4 + 1.7 + u(-0.3, 0.3), u(2, LY - 2), u(0.12, 0.4), u(0.2, 0.9), u(0.78, 0.88));   // oil, between the wheels
+      for (let k = 0; k < 7; k++) { const P = walk(u(0, LX), u(3, LY - 14), u(3, 11), Math.PI / 2 + (k % 3 === 2 ? 1.35 : 0), 0.75), se = k % 3 === 1; line(P, se ? 0.07 : 0.024, se ? 0.72 : 0.6);   // cracks; every third with bitumen poured in
+        for (let b = 0; b < 3 && P.length > 6; b++) { const e = P[Math.floor(u(2, P.length - 2))]; line(walk(e[0], e[1], u(0.5, 1.9), u(0, TU), 0.9), se ? 0.05 : 0.02, se ? 0.76 : 0.66); } }
+      for (let k = 0; k < 2; k++) { const cx = Math.floor(u(0, 4)) * 3.4 + 1.7 + u(-0.5, 0.5), cy = u(4 + k * 26, 24 + k * 26);   // a manhole: the iron frame, the cover with its studs, the asphalt made good around it
+        const ring = (rr, k2) => { const a = tone(k2); each(() => { x.fillStyle = a; x.beginPath(); x.arc(cx, cy, rr, 0, TU); x.fill(); }); };
+        ring(0.62, k ? 0.93 : 1.05); ring(0.36, 0.62); ring(0.3, 1.3); const a = tone(0.74); each(() => { x.fillStyle = a; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j < 7) x.fillRect(cx + i * 0.1 - 0.025, cy + j * 0.1 - 0.025, 0.05, 0.05); }); }
+      for (let k = 0; k < 5; k++) { const cx = u(0, LX), cy = u(2, LY - 2), a = tone(0.6); each(() => { x.fillStyle = a; x.beginPath(); x.arc(cx, cy, 0.1, 0, TU); x.fill(); }); }   // the valves' caps
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lo ? 2 : 4; return (ZWR[lo] = t);
+  }
+  // the surfaces as they wear, by the place in the world, without a vertex more. kind: 'asph' (zhWearTex's sheets), 'pave' (the slabs' larger courses, stains; on the green the lawn's
   // uneven growth), 'line' (paint worn off, the granite's grain), 'wall' (concrete: rain runs, the damp foot), 'tile' (clay tiles of many shades, soot and
   // moss, the gutter, the snow guard along the eaves), 'grav' (the flat roofs' stains and damp hollows). wet (the first three): the rain's sheen, puddles
   // in the hollows and the street mirrored in them (how wet: by Render's own darkening of the material's colour, applyRoad)
@@ -272,20 +312,10 @@
   const ZBNC = (a, b, c) => 'float zlt = clamp( dot( reflectedLight.directDiffuse, vec3( 0.6 ) ) / max( dot( reflectedLight.indirectDiffuse, vec3( 1.0 ) ), 1e-3 ), 0.0, 1.0 );\n' +
     'outgoingLight = totalEmissiveRadiance + ( outgoingLight - totalEmissiveRadiance ) * mix( vec3( ' + [a, b, c].map(v => v.toFixed(2)).join(', ') + ' ), vec3( 1.0 ), zlt );\n#include <envmap_fragment>';
   function zhSurf(m, kind) {
-    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), wet = kind === 'asph' || kind === 'pave' || kind === 'line', lo = LOD.tier === 0, lines = {   // (lo, NIZKA: the asphalt without its manhole covers, two look-ups of the noise less)
-      asph: ['vec2 zq = vUv * 8.0; float zw = fwidth( zq.x ) + 0.004, zn = 1.0 - smoothstep( 0.05, 0.3, fwidth( zq.y ) );',
-        lo ? 'vec4 z3 = z1.brgb;' : 'vec4 z3 = texture2D( uZn, vec2( zq.x * 0.21, zq.y * 0.009 ) );',
-        'float zk = 0.98 + ( z1.r - 0.5 ) * 0.34 + ( z2.b - 0.5 ) * 0.26 + ( z3.r - 0.5 ) * 0.3;',
-        'vec2 zc = vec2( zq.x / 3.4, zq.y / 13.0 ), zi = floor( zc ), zf = ( zc - zi ) * vec2( 3.4, 13.0 ); float zh = zhS( zi ), zg = zhS( zi + 17.3 ), zj = zhS( zi + 41.9 );',
-        'if ( zh < 0.2 ) { vec4 zr = zh < 0.12 ? vec4( 0.25 + zg, 1.0 + 4.0 * zj, 1.5 + 1.8 * zg, 4.0 + 8.5 * zj ) : vec4( 0.0, 2.0 + 8.0 * zj, 3.4, 2.9 + 8.0 * zj + zg * 0.6 );',
-        '  zr.xy += ( z2.rb - 0.5 ) * 0.06; vec2 za = min( zf - zr.xy, zr.zw - zf ); float ze = min( za.x, za.y ); if ( zh > 0.12 ) ze = za.y;',
-        '  float zin = smoothstep( 0.0, zw, ze ); zk = mix( zk, ( zg > 0.42 ? 0.76 : 1.16 ) + ( z2.b - 0.5 ) * 0.16, zin * 0.8 ); zk *= 1.0 - 0.32 * ( 1.0 - smoothstep( 0.035, 0.035 + zw, abs( ze ) ) ); }',
-        'float zs = abs( fract( zq.x / 3.4 + 0.06 * ( z3.b - 0.5 ) ) - 0.5 ) * 3.4; zk *= 1.0 - 0.3 * zn * smoothstep( 1.7 - 0.025 - zw, 1.7 - 0.01, zs );',
-        lo ? 'zk *= 1.0 - 0.38 * z2.g * smoothstep( 0.54, 0.7, z1.b * 0.5 + z1.r * 0.5 );' : 'zk *= 1.0 - 0.38 * texture2D( uZn, vSw.xz * 0.115 ).g * smoothstep( 0.54, 0.7, z1.b * 0.5 + z1.r * 0.5 );',
-        'zk *= 1.0 - 0.3 * smoothstep( 0.66, 0.85, z2.r );',
-        lo ? '' : 'vec2 zmc = vec2( zq.x / 5.2, zq.y / 19.0 ), zmi = floor( zmc ); vec2 zmp = ( zmc - zmi ) * vec2( 5.2, 19.0 ) - vec2( 1.0 + 3.2 * zhS( zmi + 3.7 ), 2.0 + 15.0 * zhS( zmi + 8.1 ) ); float zmd = length( zmp );\n' +
-        'if ( zmd < 0.42 && zhS( zmi + 29.0 ) < 0.55 ) { float zmr = 1.0 - smoothstep( 0.3, 0.3 + zw, zmd ); zk = mix( 0.62, mix( 0.92, 0.66, step( 0.5, fract( zmp.x * 8.0 ) ) * step( 0.5, fract( zmp.y * 8.0 ) ) * zn ), zmr ) * ( zmd > 0.27 && zmd < 0.31 ? 0.6 : 1.0 ); }',
-        'diffuseColor.rgb *= zk * mix( vec3( 1.03, 1.0, 0.95 ), vec3( 0.97, 1.0, 1.04 ), z1.b );'],
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), wet = kind === 'asph' || kind === 'pave' || kind === 'line', lines = {
+      asph: ['vec2 zq = vUv * 8.0; float zsg = zhS( vec2( floor( zq.y / 54.4 ), 7.0 ) ); vec3 zwe = texture2D( uWe, zq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb;',
+        'float zk = 2.0 * ( zsg < 0.34 ? zwe.r : zsg < 0.67 ? zwe.g : zwe.b ) * ( 0.95 + 0.1 * fract( zsg * 17.0 ) ) * ( 0.82 + 0.36 * z1.r );',
+        'diffuseColor.rgb *= zk * mix( vec3( 1.13, 1.05, 0.96 ), vec3( 1.07, 1.05, 1.02 ), z1.b );'],
       pave: ['float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zw = fwidth( vUv.x ) + fwidth( vUv.y );',
         'float zk = 0.97 + ( z1.r - 0.5 ) * 0.3 + ( z2.b - 0.5 ) * 0.2;',
         'vec2 zsl = abs( fract( vUv * 8.0 + 0.5 ) - 0.5 ); zk *= 1.0 - 0.13 * ( 1.0 - smoothstep( 0.008, 0.012 + zw * 8.0, min( zsl.x, zsl.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.05, zw ) );',
@@ -307,14 +337,14 @@
       grav: ['diffuseColor.rgb *= ( 0.8 + 0.4 * z1.r ) * ( 0.86 + 0.28 * z2.b ) * mix( vec3( 1.0 ), vec3( 0.74, 0.78, 0.66 ), smoothstep( 0.56, 0.72, z2.r * 0.55 + z1.b * 0.45 ) );'] }[kind];
     m.extensions = Object.assign(m.extensions || {}, { derivatives: true });
     if (kind === 'pave' || kind === 'line') m.userData.wet = true;   // (Render's applyRoad darkens it in the rain, as the asphalt)
-    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() };
+    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph') sh.uniforms.uWe = { value: zhWearTex() };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw;').replace('#include <project_vertex>', '#include <project_vertex>\nvSw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;'))
-        .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 ), z2 = texture2D( uZn, vSw.xz * 0.13 );\n' + lines.join('\n').replace('UVM', '0.8'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (kind === 'asph' ? '\nuniform sampler2D uWe;' : '') + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;'))
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 )' + (kind === 'asph' ? '' : ', z2 = texture2D( uZn, vSw.xz * 0.13 )') + ';\n' + lines.join('\n').replace('UVM', '0.8'));
       if (wet) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
         '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) {' + (kind === 'line' ? '' : ' outgoingLight *= mix( vec3( 1.0 ), vec3( 0.63, 0.67, 0.73 ), zwt );'),
         '  vec3 zcm = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz, zvv = zcm - vSw; float zds = length( zvv ); zvv /= zds;',
-        '  float zpd = smoothstep( 0.5, 0.6, z1.b * 0.35 + z1.r * 0.3 + z2.r * 0.35 ), zfr = 0.08 + 0.92 * pow( 1.0 - clamp( zvv.y, 0.0, 1.0 ), 3.0 );',
+        '  float zpd = smoothstep( 0.5, 0.6, z1.b * 0.35 + z1.r * 0.3 + ' + (kind === 'asph' ? 'texture2D( uZn, vSw.xz * 0.13 )' : 'z2') + '.r * 0.35 ), zfr = 0.08 + 0.92 * pow( 1.0 - clamp( zvv.y, 0.0, 1.0 ), 3.0 );',
         '  vec2 zdr = normalize( zvv.xz + 1e-4 ), zst = vec2( dot( vSw.xz, vec2( - zdr.y, zdr.x ) ), dot( vSw.xz, zdr ) );',
         '  float zmr = texture2D( uZn, vec2( atan( zdr.x, zdr.y ) * 2.2, 0.31 + zst.y * 0.002 ) ).r, zsk = smoothstep( 0.12, 0.5, zvv.y + ( zmr - 0.5 ) * 0.5 );',   // (the houses mirrored: dark and light bands towards the viewer, over them the sky)
         '  vec3 zsc = vec3( 0.62, 0.66, 0.7 );\n#ifdef USE_FOG\nzsc = fogColor;\n#endif',
@@ -548,7 +578,7 @@
        it); the lane lines as OSM's lanes, in Swiss practice (white, dashed 3 m / 6 m, solid between the two directions of a road of four lanes
        or a divided one; a cycle lane's line and a bus lane's yellow); OSM's marked crossings, yellow bars along the road; the trams' grooved
        rails, metre gauge, where OSM's tracks run (all flush with the asphalt: only drawn) ---- */
-    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; ordM(aMat, 0.1); ordM(gMat, 0.2);
+    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; out.wearBare = () => true; ordM(aMat, 0.1); ordM(gMat, 0.2);
     const lMat = ordM(zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line'), 0.12);
     const RC = 128, tileL = 8, secT = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 41) * 50), t = 0.9 + crH(k, 5, 41) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
@@ -592,7 +622,7 @@
     }
     for (let i = 0; i < N; i++) { const w = T.wAt(i), tc = tracksAt(i);   // (nor where the tram's tracks run by the edge, or another carriageway on the bridge beyond it: one road)
       for (const sd of [0, 1]) if ((tc && tc.some(c => (sd ? c : -c) > w - 2.2)) || (sd ? cwR[i] - T.br[i] : cwL[i] - T.bl[i]) > 2) kerbOff[sd][i] = 1; }
-    const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.77, 0.76, 0.73], GROOVE = [0.09, 0.09, 0.09], YEL = [0.92, 0.78, 0.16];
+    const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.77, 0.76, 0.73], GROOVE = [0.09, 0.09, 0.09], SEAL = [0.15, 0.15, 0.155], YEL = [0.92, 0.78, 0.16];
     const KC = [GRAN, GRAN, FACE, FACE, SETT, SETT], KO = [-0.1, 0.12, 0.12, 0.16, 0.16, 0.46];   // (from the edge in: the granite top, its face's shadow, the gutter of setts)
     const quad = (g, a0, a1, b0, b1, c) => { const r0 = g.row([a0, a1], [c, c]), r1 = g.row([b0, b1], [c, c]); g.link(r0, r1, 0, 1); };
     // strips along the race, a row of points per sample: the samples between which everything lies in one line (1 cm sideways, 5 mm in height) make one
@@ -613,7 +643,7 @@
         for (const sd of [0, 1]) kerbS[sd].add(kerbOff[sd][i] ? null : sd ? KO.map(o => Pt(i, w - o, 0.034)).reverse() : KO.map(o => Pt(i, -w + o, 0.034)), sd ? KR : KC, 0);
         const tc = tracksAt(i);
         if (tc) { const rp = [], rcs = [];
-          for (const c of tc) for (const [o, col] of [[-0.565, STEEL], [-0.495, STEEL], [-0.495, GROOVE], [-0.46, GROOVE], [0.46, GROOVE], [0.495, GROOVE], [0.495, STEEL], [0.565, STEEL]]) { rp.push(Pt(i, c + o, 0.046)); rcs.push(col); }
+          for (const c of tc) for (const [o, col] of [[-0.64, SEAL], [-0.565, SEAL], [-0.565, STEEL], [-0.495, STEEL], [-0.495, GROOVE], [-0.41, SEAL], [0.41, SEAL], [0.495, GROOVE], [0.495, STEEL], [0.565, STEEL], [0.565, SEAL], [0.64, SEAL]]) { rp.push(Pt(i, c + o, 0.046)); rcs.push(col); }
           railS.add(rp, rcs, tramI[i]); } else railS.add(null);
         if (ii < Math.min(c0 + RC, N)) {   // the lane lines from this sample to the next (a line whose place changes there breaks off)
           const j = (ii + 1) % N, A = LS[i], B = LS[j], u = ii * ds;
@@ -1873,7 +1903,7 @@
           nCrossS++; }
       });
       // the trams' tracks in the side streets: the race's grooved rails (two per track, metre gauge, each its steel head and its groove)
-      const RAIL = [[-0.565, STEEL], [-0.495, GROOVE], [-0.46, null], [0.46, GROOVE], [0.495, STEEL], [0.565, null]], RAILF = [[-0.565, STEEL], [-0.46, null], [0.46, STEEL], [0.565, null]];
+      const RAIL = [[-0.64, SEAL], [-0.565, STEEL], [-0.495, GROOVE], [-0.42, null], [0.42, GROOVE], [0.495, STEEL], [0.565, SEAL], [0.64, null]], RAILF = [[-0.565, STEEL], [-0.46, null], [0.46, STEEL], [0.565, null]];
       const wireP = [], WH = 6.3;
       TR.forEach((pts) => { const VN = vnorm(pts), tr = { pts, VN }, at = along(tr), tot = tr.acc[tr.acc.length - 1];
         for (let k = 0; k + 1 < pts.length; k++) {
