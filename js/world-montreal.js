@@ -113,6 +113,36 @@
     const gx = (x - G.x0) / G.c, gz = (z - G.z0) / G.c, i = Math.min(G.nx - 2, Math.floor(gx)), j = Math.min(G.nz - 2, Math.floor(gz)), u = gx - i, v = gz - j, A = G.H, k = j * G.nx + i;
     return u + v <= 1 ? A[k] + u * (A[k + 1] - A[k]) + v * (A[k + G.nx] - A[k]) : A[k + G.nx + 1] + (1 - u) * (A[k + G.nx] - A[k + G.nx + 1]) + (1 - v) * (A[k + 1] - A[k + G.nx + 1]);
   }
+  // a convex polygon [[x, z], ...] cut by the half-plane a x + b z + c >= 0
+  function mtCut(P, a, b, c) {
+    const O = []; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length], u = a * p[0] + b * p[1] + c, v = a * q[0] + b * q[1] + c;
+      if (u >= 0) O.push(p); if ((u > 0 && v < 0) || (u < 0 && v > 0)) { const t = u / (u - v); O.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }
+    return O;
+  }
+  /* a convex polygon laid on the ground: out(points [x, y, z]) for the whole of it where the ground under it is level, else for its piece on each
+     triangle of the ground mesh, `up` over it (nothing comes through it, nothing hangs in the air), the part lower than hMin left out (split: in pieces even on level ground) */
+  function mtDrape(P, up, hMin, out, split) {
+    const G = MG, H = G.H, c = G.c; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const i0 = clamp(Math.floor((x0 - G.x0) / c), 0, G.nx - 2), i1 = clamp(Math.floor((x1 - G.x0) / c), 0, G.nx - 2), j0 = clamp(Math.floor((z0 - G.z0) / c), 0, G.nz - 2), j1 = clamp(Math.floor((z1 - G.z0) / c), 0, G.nz - 2);
+    let lo = 1e9, hi = -1e9; for (let j = j0; j <= j1 + 1; j++) for (let i = i0; i <= i1 + 1; i++) { const h = H[j * G.nx + i]; if (h < lo) lo = h; if (h > hi) hi = h; }
+    if (!split && hi - lo < 0.012) { out(P.map(p => [p[0], hi + up, p[1]])); return; }
+    for (let j = j0; j <= j1; j++) { const zc = G.z0 + j * c, R = mtCut(mtCut(P, 0, 1, -zc), 0, -1, zc + c); if (R.length < 3) continue;
+      for (let i = i0; i <= i1; i++) { const xc = G.x0 + i * c, Q = mtCut(mtCut(R, 1, 0, -xc), -1, 0, xc + c); if (Q.length < 3) continue;
+        const k = j * G.nx + i, a = H[k], b = H[k + 1], d = H[k + G.nx], e = H[k + G.nx + 1], s = xc + zc + c;
+        for (const t of [-1, 1]) { let F = mtCut(Q, t, t, -t * s); if (F.length < 3) continue;
+          const gx = (t < 0 ? b - a : e - d) / c, gz = (t < 0 ? d - a : e - b) / c, h0 = (t < 0 ? a : b + d - e) - gx * xc - gz * zc;   // (the triangle's plane)
+          if (Math.min(a, b, d, e) < hMin) F = mtCut(F, gx, gz, h0 - hMin); if (F.length < 3) continue;
+          let A2 = 0; for (let q = 1; q + 1 < F.length; q++) A2 += Math.abs((F[q][0] - F[0][0]) * (F[q + 1][1] - F[0][1]) - (F[q + 1][0] - F[0][0]) * (F[q][1] - F[0][1]));
+          if (A2 > 0.004) out(F.map(p => [p[0], h0 + gx * p[0] + gz * p[1] + up, p[1]])); } } }
+  }
+  const mtFan = (g, F, col, m) => { const uv = (p) => m ? [p[0] / m, -p[2] / m] : [0, 0];   // (4 corners at a time)
+    for (let k = 1; k + 1 < F.length; k += 2) { const q = [F[0], F[k], F[k + 1], F[Math.min(k + 2, F.length - 1)]]; const n0 = g.N.length; g.quadUp(q[0], q[1], q[2], q[3], [col, col, col, col], q.map(uv));
+      for (let i = n0; i < g.N.length; i += 3) { g.N[i] = g.N[i + 2] = 0; g.N[i + 1] = 1; } } };   // (one even shade: the ground's facets do not show on it)
+  // a flat piece F ([x, y, z] corners) cut along the circuit's barrier: only what lies more than `off` m behind its face is left
+  const mtBehind = (near, F, off) => { const E = F.map(p => near(p[0], p[2]).d - off), O = [];
+    for (let k = 0; k < F.length; k++) { const q = (k + 1) % F.length, u = E[k], v = E[q]; if (u >= 0) O.push(F[k]); if ((u > 0 && v < 0) || (u < 0 && v > 0)) O.push(F[k].map((w, i) => w + (F[q][i] - w) * u / (u - v))); }
+    return O; };
   const mtKind = (x, z) => { const G = MG, i = Math.round((x - G.x0) / G.c), j = Math.round((z - G.z0) / G.c); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? 3 : G.wet[j * G.nx + i] ? 3 : G.kind[j * G.nx + i]; };
 
   /* Realizem G (docs/realizem/paket-g.md, docs/proge/montreal.md): the band 8-60 m from the road as tools/proga-podatki.py `cover` measured it
@@ -227,7 +257,7 @@
 
   /* ---- the ground mesh: 256 m chunks of the 4 m grid (cells deep under the water left out), one grass material, the land's kind in its
      vertex colours (soft edges); the car parks, plazas and beaches on top as their own OSM outlines (crisp edges) ---- */
-  const KCOL = [[0.68, 0.74, 0.56], [0.52, 0.6, 0.42], [0.66, 0.66, 0.6], [0.6, 0.62, 0.55], [0.86, 0.82, 0.62], [0.62, 0.64, 0.58], [0.95, 1.05, 0.7], [0.82, 1.08, 0.66], [0.72, 0.72, 0.66]];
+  const KCOL = [[0.68, 0.74, 0.56], [0.52, 0.6, 0.42], [0.66, 0.66, 0.6], [0.6, 0.62, 0.55], [0.86, 0.82, 0.62], [0.62, 0.64, 0.58], [0.7, 0.76, 0.56], [0.67, 0.76, 0.55], [0.72, 0.72, 0.66]];
   function mtGroundMesh(C) {
     const G = MG, mat = new THREE.MeshLambertMaterial({ map: C.tex.grass, vertexColors: true }), grp = new THREE.Group(); C.root.add(grp); C.out.ground = grp;
     const S = 64;   // cells per chunk side (256 m)
@@ -244,7 +274,7 @@
         const k = (cj + j) * G.nx + ci + i, x = G.x0 + (ci + i) * G.c, z = G.z0 + (cj + j) * G.c, h = G.H[k], kd = G.wet[k] ? 3 : G.kind[k];
         const n1 = hash(ci + i, cj + j), n2 = 0.92 + 0.16 * Math.sin(x * 0.031 + Math.sin(z * 0.027) * 2) * Math.sin(z * 0.023 + x * 0.007);
         let col = KCOL[kd].map(v => v * n2 * (0.96 + 0.08 * n1));
-        if (kd === 0 || kd === 6) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
+        if (kd === 0 || kd === 6 || kd === 7) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
           const dry = sstep(0.35, 0.9, Math.sin(x * 0.011 + Math.sin(z * 0.017) * 1.7) * Math.sin(z * 0.013 - x * 0.004)) * 0.7, dt = G.dT[k];
           const worn = dt > 7 && dt < 34 ? sstep(7, 11, dt) * sstep(34, 22, dt) * (0.45 + 0.35 * n1) : 0;
           const t = Math.min(0.85, dry + worn), gy = (col[0] + col[1] + col[2]) / 3; col = [lerp(col[0], gy * 1.22, t), lerp(col[1], gy * 1.06, t), lerp(col[2], gy * 0.72, t)];
@@ -288,9 +318,12 @@
     for (const [cl, ring] of C.D.lu) { const o = OV[cl]; if (!o || ring.length < 3) continue;
       const pts = ring.map(p => new THREE.Vector2(p[0], p[1])); if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
       let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) { continue; }
-      const key = cl === 'beach' ? 'sand' : cl === 'plaza' ? 'pedestrian' : cl, g = ov[key] || (ov[key] = new K.Chunks(256, true)), y = (p) => Math.max(mtGround(p.x, p.y), WL + 0.05) + 0.04;
-      for (const [a, b, c] of tris) { const A = pts[a], B = pts[b], Cc = pts[c], m = [(A.x + B.x + Cc.x) / 3, (A.y + B.y + Cc.y) / 3]; if (near(m[0], m[1]).d < 0.5) continue;
-        g.get(m[0], m[1]).quadUp([A.x, y(A), A.y], [B.x, y(B), B.y], [Cc.x, y(Cc), Cc.y], [Cc.x, y(Cc), Cc.y], [o[1], o[1], o[1], o[1]], [[A.x / o[2], -A.y / o[2]], [B.x / o[2], -B.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]]]); }
+      const key = cl === 'beach' ? 'sand' : cl === 'plaza' ? 'pedestrian' : cl, g = ov[key] || (ov[key] = new K.Chunks(256, true));
+      for (const [a, b, c] of tris) { const A = pts[a], B = pts[b], Cc = pts[c], m = [(A.x + B.x + Cc.x) / 3, (A.y + B.y + Cc.y) / 3];
+        const dm = near(m[0], m[1]).d, cut = dm < 0.5 + Math.max(...[A, B, Cc].map(p => Math.hypot(p.x - m[0], p.y - m[1])));   // (cut along the circuit's barrier, not dropped whole)
+        mtDrape([[A.x, A.y], [B.x, B.y], [Cc.x, Cc.y]], 0.04, key === 'sand' ? WL + 0.02 : -1.2, F => {
+          if (cut) F = mtBehind(near, F, 0.5);
+          if (F.length > 2) mtFan(g.get(m[0], m[1]), F, o[1], o[2]); }, cut); }
     }
     for (const k in ov) { const o = OV[k]; ov[k].addTo(grp, new THREE.MeshLambertMaterial({ map: o[0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false, true); }
     // NIZKA: each chunk on its coarse index while its outline lies more than MT_GLOD m from the camera, on its fine one nearer (each frame)
@@ -666,21 +699,25 @@
     C.roadMask = (x, z) => { const i = Math.round((x - G.x0) / G.c), j = Math.round((z - G.z0) / G.c); return i >= 0 && j >= 0 && i < G.nx && j < G.nz && rm[j * G.nx + i] === 1; };
     for (const [cls, hw, lv, pts] of D.roads) {
       if (lv || mtOnBrv(pts)) continue;   // (the two paths of the footbridge at 2437 m are drawn as the bridge: mtBrv)
-      const c0 = cls.split('.')[0], isPath = /^(footway|path|cycleway|steps|pedestrian|track)$/.test(c0), half = isPath ? Math.min(hw, 1.1) : hw, y = isPath ? -0.1 : -0.085;
+      const c0 = cls.split('.')[0], isPath = /^(footway|path|cycleway|steps|pedestrian|track)$/.test(c0), half = isPath ? Math.min(hw, 1.1) : hw, up = isPath ? 0.04 : 0.055;
       const tgt = isPath ? path : road, col = isPath ? (c0 === 'cycleway' ? [0.62, 0.6, 0.58] : [0.84, 0.82, 0.76]) : [0.82, 0.82, 0.84];
       // densify, drop the parts on the circuit's corridor or in a junction's leg
       const P = []; for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let q = 0; q < n; q++) P.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]); }
       P.push(pts[pts.length - 1]);
-      let run = [];
-      const flush = () => {
-        if (run.length >= 2) {
+      let run = [], byC = false;
+      const MT_STUB = 30;   // (m: a path that OSM leads onto the circuit's road, its rest behind the barrier shorter than this, would be a scrap going nowhere: not drawn; its ground stays kept free, so no tree moves)
+      const flush = (atC) => {   // (atC: the run ends at the circuit's barrier, byC: it began there)
+        const stub = isPath && (atC || byC) && run.reduce((a, p, k) => k ? a + Math.hypot(p[0] - run[k - 1][0], p[1] - run[k - 1][1]) : 0, 0) < MT_STUB;
+        if (run.length >= 2 && !stub) {
           let acc = 0, prevL = null, prevR = null;
           for (let k = 0; k < run.length; k++) {
             const a = run[Math.max(0, k - 1)], b = run[Math.min(run.length - 1, k + 1)], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l, p = run[k];
             if (k) acc += Math.hypot(p[0] - run[k - 1][0], p[1] - run[k - 1][1]);
-            const Lp = [p[0] + nx * half, y, p[1] + nz * half], Rp = [p[0] - nx * half, y, p[1] - nz * half];
-            if (prevL) { const g = tgt.get(p[0], p[1]); g.quadUp(prevR, Rp, Lp, prevL, [col, col, col, col], [[prevR[0] / 8, -prevR[2] / 8], [Rp[0] / 8, -Rp[2] / 8], [Lp[0] / 8, -Lp[2] / 8], [prevL[0] / 8, -prevL[2] / 8]]);
-              if (!isPath && half >= 3.5 && Math.floor(acc / 4) % 3 === 0) { const q0 = run[k - 1], ml = mark.get(p[0], p[1]); ml.quadUp([q0[0] + nx * 0.07, y + 0.012, q0[1] + nz * 0.07], [q0[0] - nx * 0.07, y + 0.012, q0[1] - nz * 0.07], [p[0] - nx * 0.07, y + 0.012, p[1] - nz * 0.07], [p[0] + nx * 0.07, y + 0.012, p[1] + nz * 0.07], [yel, yel, yel, yel]); }
+            const Lp = [p[0] + nx * half, p[1] + nz * half], Rp = [p[0] - nx * half, p[1] - nz * half];
+            if (prevL) { const g = tgt.get(p[0], p[1]), Qd = [prevR, Rp, Lp, prevL], cut = Qd.some(q => near(q[0], q[1]).d < 0.5);   // (a road coming to the circuit at an angle: its corners cut along the barrier)
+              mtDrape(Qd, up, WL + 0.05, F => { if (cut) F = mtBehind(near, F, 0.5); if (F.length > 2) mtFan(g, F, col, 8); }, cut);
+              if (!isPath && half >= 3.5 && Math.floor(acc / 4) % 3 === 0) { const q0 = run[k - 1], ml = mark.get(p[0], p[1]);
+                mtDrape([[q0[0] + nx * 0.07, q0[1] + nz * 0.07], [q0[0] - nx * 0.07, q0[1] - nz * 0.07], [p[0] - nx * 0.07, p[1] - nz * 0.07], [p[0] + nx * 0.07, p[1] + nz * 0.07]], up + 0.012, WL + 0.05, F => mtFan(ml, F, yel)); }
               if (!isPath && Math.floor(acc / 38) !== Math.floor((acc - 4) / 38)) lampAt.push([p[0] + nx * (half + 1.2), p[1] + nz * (half + 1.2), Math.atan2(-nz, -nx)]); }
             prevL = Lp; prevR = Rp;
           }
@@ -688,8 +725,8 @@
         run = [];
       };
       for (const p of P) {
-        const q = near(p[0], p[1]), bad = q.d < (isPath ? 1.5 : 1.0) || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]) || mtGround(p[0], p[1]) < WL + 0.2;
-        if (bad) flush(); else { run.push(p); mk(p[0], p[1], half + 1); }
+        const q = near(p[0], p[1]), atC = q.d < (isPath ? 1.5 : 1.0), bad = atC || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]) || mtGround(p[0], p[1]) < WL + 0.2;
+        if (bad) { flush(atC); byC = atC; } else { run.push(p); mk(p[0], p[1], half + 1); }
       }
       flush();
     }
@@ -697,7 +734,7 @@
     // street lamps along the roads (static: away from the circuit's junctions)
     const realLamp = (D.fur && D.fur.street_lamp) || [];   // (a lamp OpenStreetMap maps stands for the generated ones beside it)
     for (const [x, z, a] of lampAt) { if (near(x, z).d < 2 || C.excluded(x, z) || realLamp.some(l => Math.hypot(l[0] - x, l[1] - z) < 19)) continue; const g = scen.get(x, z);
-      cyl(g, x, -0.2, z, 0.09, 8.6, 5, [0.55, 0.56, 0.58], null, 0.06); box(g, x + Math.cos(a) * 1.0, 8.2, z + Math.sin(a) * 1.0, 2.0, 0.1, 0.1, a, [0.55, 0.56, 0.58]); box(g, x + Math.cos(a) * 2.0, 8.0, z + Math.sin(a) * 2.0, 0.7, 0.2, 0.3, a, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
+      { const yb = Math.min(-0.2, mtGround(x, z) - 0.1); cyl(g, x, yb, z, 0.09, 8.4 - yb, 5, [0.55, 0.56, 0.58], null, 0.06); } box(g, x + Math.cos(a) * 1.0, 8.2, z + Math.sin(a) * 1.0, 2.0, 0.1, 0.1, a, [0.55, 0.56, 0.58]); box(g, x + Math.cos(a) * 2.0, 8.0, z + Math.sin(a) * 2.0, 0.7, 0.2, 0.3, a, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
     // the car parks: white bays and parked cars (the teams', the staff's on race day)
     const carG = mtCarGeo(), cars = new K.IChunks(carG, new THREE.MeshLambertMaterial({ vertexColors: true }), 192), R = rng(767);
     const CARC = [[0.9, 0.9, 0.9], [0.62, 0.64, 0.68], [0.5, 0.52, 0.55], [0.74, 0.14, 0.13], [0.24, 0.4, 0.7], [0.78, 0.78, 0.8], [0.72, 0.68, 0.58], [0.95, 0.95, 0.95]];
@@ -851,7 +888,7 @@
     const g = new GB(), R = rng(900 + kind), lf = [0.3, 0.46, 0.22], lfD = [0.24, 0.38, 0.18], bk = [0.36, 0.3, 0.24];
     if (kind === 0) { cyl(g, 0, 0, 0, 0.022, 0.42, 5, bk, null, 0.015); K.puff(g, 0, 0.62, 0, 0.3, 0.82, lf, R, 0.22, 0.55, 1.12, true); K.nrLump(g, 0.12, 0.7, 0.06, 0.2, 0.85, lfD, R, 0.2); K.nrLump(g, -0.12, 0.72, -0.08, 0.19, 0.85, lf, R, 0.2); }   // maple
     else if (kind === 1) { cyl(g, 0, 0, 0, 0.03, 0.3, 5, bk, null, 0.022); ico(g, 0, 0.6, 0, 0.13, 3.2, [0.28, 0.44, 0.2], R, 0.15); }   // poplar
-    else if (kind === 2) { cyl(g, 0, 0, 0, 0.026, 0.4, 5, bk, null, 0.02); K.puff(g, 0, 0.55, 0, 0.36, 0.7, [0.42, 0.55, 0.28], R, 0.25, 0.6, 1.1); ico(g, 0, 0.36, 0, 0.4, 0.55, [0.38, 0.5, 0.25], R, 0.3); }   // willow: wide, drooping
+    else if (kind === 2) { cyl(g, 0, 0, 0, 0.034, 0.5, 5, bk, null, 0.024); K.puff(g, 0, 0.68, 0, 0.33, 0.78, [0.42, 0.55, 0.28], R, 0.22, 0.6, 1.1); ico(g, 0, 0.55, 0, 0.35, 0.55, [0.38, 0.5, 0.25], R, 0.2); }   // willow: wide, drooping, its crown clear of the ground (from the camera behind the car a crown down to 0.14 of the height hid the trunk)
     else { cyl(g, 0, 0, 0, 0.03, 0.2, 5, bk, null, 0.02); cone(g, 0, 0.12, 0, 0.28, 0.5, 7, [0.16, 0.3, 0.2], [0.2, 0.36, 0.24], 0); cone(g, 0, 0.42, 0, 0.2, 0.58, 7, [0.17, 0.32, 0.21], [0.22, 0.38, 0.25], 0); }   // spruce
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -919,14 +956,18 @@
       // the leg beyond the fence: asphalt, sidewalks with curbs, lamps
       for (let r = L.r0 - 0.3; r < L.rF + 0.6; r += 3) { const r1 = Math.min(L.rF + 0.6, r + 3), g = gr.get(...P(r, 0)), y = 0.024, A = Q(r, -L.hw, y), B = Q(r, L.hw, y), Cq = Q(r1, L.hw, y), Dq = Q(r1, -L.hw, y), uv = (p) => [p[0] / 8, -p[2] / 8], c = [0.8, 0.8, 0.82];   // the carriageway in the mouth
         g.quadUp(A, B, Cq, Dq, [c, c, c, c], [uv(A), uv(B), uv(Cq), uv(Dq)]); }
-      for (let r = L.rF + 0.6; r < L.rEnd; r += 4) { const r1 = Math.min(L.rEnd, r + 4), g = gr.get(...P(r, 0)), y = -0.07;
-        const A = Q(r, -L.hw, y), B = Q(r, L.hw, y), Cq = Q(r1, L.hw, y), Dq = Q(r1, -L.hw, y), uv = (p) => [p[0] / 8, -p[2] / 8];
-        g.quadUp(A, B, Cq, Dq, [W1, W1, W1, W1].map(c => [0.86, 0.86, 0.88]), [uv(A), uv(B), uv(Cq), uv(Dq)]);
-        for (const sg of [-1, 1]) { const ys = 0.06, a0 = Q(r, sg * L.hw, ys), a1 = Q(r, sg * (L.hw + 2.2), ys), b1 = Q(r1, sg * (L.hw + 2.2), ys), b0 = Q(r1, sg * L.hw, ys), gg = gs.get(a0[0], a0[2]);
-          gg.quadUp(a0, a1, b1, b0, [walk, walk, walk, walk], [[a0[0] / 1.5, -a0[2] / 1.5], [a1[0] / 1.5, -a1[2] / 1.5], [b1[0] / 1.5, -b1[2] / 1.5], [b0[0] / 1.5, -b0[2] / 1.5]]);
-          gg.quadO(Q(r, sg * L.hw, -0.08), Q(r1, sg * L.hw, -0.08), Q(r1, sg * L.hw, ys), Q(r, sg * L.hw, ys), curbC, Q(r, sg * (L.hw + 1), 0)); }
-        if (Math.floor(r / 20) !== Math.floor((r + 4) / 20) && r > L.rF + 6) { const [lx, lz] = P(r, L.hw + 1.4), gL = scen.get(lx, lz);
-          cyl(gL, lx, -0.2, lz, 0.09, 8.4, 5, [0.55, 0.56, 0.58], null, 0.06); box(gL, lx - L.vx * 1.0, 8.0, lz - L.vz * 1.0, 2.0, 0.1, 0.1, yV, [0.55, 0.56, 0.58]); box(gL, lx - L.vx * 1.9, 7.8, lz - L.vz * 1.9, 0.7, 0.2, 0.3, yV, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
+      // (where the straight leg would run into the water it ends on the bank: OpenStreetMap has no road on over the water at any of them)
+      const low = (r) => Math.min(...[-1, 0, 1].map(k => mtGround(...P(r, k * (L.hw + 2.2)))));
+      let rE = L.rF + 0.6; while (rE < L.rEnd && low(rE) > WL + 0.3) rE += 0.5;
+      if (rE < L.rEnd) { while (rE > L.rF + 4 && low(rE) < -0.75) rE -= 0.5; } else rE = L.rEnd;
+      for (let r = L.rF + 0.6; r < rE; r += 4) { const r1 = Math.min(rE, r + 4), g = gr.get(...P(r, 0));
+        mtDrape([P(r, -L.hw), P(r, L.hw), P(r1, L.hw), P(r1, -L.hw)], 0.07, WL + 0.05, F => mtFan(g, F, [0.86, 0.86, 0.88], 8));
+        for (const sg of [-1, 1]) { const gg = gs.get(...P(r, sg * L.hw)), v0 = sg * L.hw, v1 = sg * (L.hw + 2.2), a = Math.min(v0, v1), b = Math.max(v0, v1);
+          mtDrape([P(r, a), P(r, b), P(r1, b), P(r1, a)], 0.2, WL + 0.05, F => mtFan(gg, F, walk, 1.5));
+          for (let q = r; q < r1; q += 2) { const q1 = Math.min(r1, q + 2), y0 = mtGround(...P(q, v0)), y1 = mtGround(...P(q1, v0));
+            gg.quadO(Q(q, v0, y0 - 0.1), Q(q1, v0, y1 - 0.1), Q(q1, v0, y1 + 0.2), Q(q, v0, y0 + 0.2), curbC, Q(q, sg * (L.hw + 1), y0)); } }
+        if (Math.floor(r / 20) !== Math.floor((r + 4) / 20) && r > L.rF + 6) { const [lx, lz] = P(r, L.hw + 1.4), gL = scen.get(lx, lz), ly = mtGround(lx, lz);
+          cyl(gL, lx, ly - 0.2, lz, 0.09, 8.4, 5, [0.55, 0.56, 0.58], null, 0.06); box(gL, lx - L.vx * 1.0, ly + 8.0, lz - L.vz * 1.0, 2.0, 0.1, 0.1, yV, [0.55, 0.56, 0.58]); box(gL, lx - L.vx * 1.9, ly + 7.8, lz - L.vz * 1.9, 0.7, 0.2, 0.3, yV, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
       }
       // the road closed beyond the fence: a barricade striped orange and white
       { const r = L.rF + 2.5, g = scen.get(...P(r, 0)); for (const v of [-L.hw * 0.5, L.hw * 0.5]) { const [x, z] = P(r, v); box(g, x, 0, z, 0.08, 1.0, 0.08, yV, [0.4, 0.4, 0.42]); }
@@ -936,10 +977,11 @@
       for (let q = L.qa - 3; q <= L.qb + 3; q += 0.5) {
         const s = L.s + q, i = T.idx(s), bar = L.sd > 0 ? T.br[i] : T.bl[i]; if (bar < w + 3) continue;
         for (let l = w + 0.6; l < bar - 0.3; l += 0.5) {
-          const l1 = Math.min(bar - 0.3, l + 0.5), cs = [[q, l], [q + 0.5, l], [q + 0.5, l1], [q, l1]].map(([qq, ll]) => { const p = C.atSf(L.s + qq, L.sd * ll); return [p[0], 0.06, p[1]]; });
-          const mx = (cs[0][0] + cs[2][0]) / 2, mz = (cs[0][2] + cs[2][2]) / 2, dx = mx - L.cx, dz = mz - L.cz, v = dx * L.vx + dz * L.vz, r = dx * L.ux + dz * L.uz;
-          if (r < L.r0 - 0.5 || Math.abs(v) < L.hw + 0.2 || Math.abs(v) > L.hw + 2.6) continue;   // (the sidewalks along the leg's edges; grass beyond them)
-          const g = gs.get(mx, mz); g.quadUp(cs[0], cs[1], cs[2], cs[3], [walk, walk, walk, walk], cs.map(p => [p[0] / 1.5, -p[2] / 1.5]));
+          const l1 = Math.min(bar - 0.3, l + 0.5), cs = [[q, l], [q + 0.5, l], [q + 0.5, l1], [q, l1]].map(([qq, ll]) => C.atSf(L.s + qq, L.sd * ll));
+          const mx = (cs[0][0] + cs[2][0]) / 2, mz = (cs[0][1] + cs[2][1]) / 2, v = (mx - L.cx) * L.vx + (mz - L.cz) * L.vz, r = (mx - L.cx) * L.ux + (mz - L.cz) * L.uz, sg = v < 0 ? -1 : 1;
+          if (r < L.r0 - 0.5 || Math.abs(v) < L.hw - 0.3 || Math.abs(v) > L.hw + 3.1) continue;   // (the sidewalks along the leg's edges; grass beyond them)
+          const v0 = -sg * (L.cx * L.vx + L.cz * L.vz), F = mtCut(mtCut(cs, sg * L.vx, sg * L.vz, v0 - L.hw - 0.2), -sg * L.vx, -sg * L.vz, L.hw + 2.6 - v0);   // (cut straight along both edges)
+          if (F.length > 2) mtFan(gs.get(mx, mz), F.map(p => [p[0], 0.06, p[1]]), walk, 1.5);
         }
       }
       // markings in the mouth: the zebra crossing over the leg, the stop line on the lane coming in
