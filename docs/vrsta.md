@@ -80,7 +80,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: tretja zavorna luč na KARAVANU in ENOPROSTORCU (K221, K233) | biketraveler | `garaza/karavan-luc-krilo-d-2412`, `zbirna/garaza-e-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (K240, 24. 12.). |
 | Garaža: zatemnitev stekel in barva kabine (K224) | biketraveler | `garaza/barva-zatemnitev-b-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (24. 12.). |
 | Kildare, Irska: faza 3 | partyslo | `proge/kildare-faza-3-2412` | brez PR | Pregled DA; gre v `zbirna/faza-3-jure-2412` (24. 12.). |
-| Ghoufi: terasa na stran kanjona (B762) | biketraveler | `proge/ghoufi-terasa-2412`, `osvezi/ghoufi-terasa-2412`, `zdruzi/ghoufi-2512` | #2317 | Osnutek (25. 12.): pregled DA; čaka golden `ghoufi`, združi jure.kopac26; nadomesti #1677. |
+| Ghoufi: terasa na stran kanjona (B762) | biketraveler | `proge/ghoufi-terasa-2412`, `osvezi/ghoufi-terasa-2412`, `zdruzi/ghoufi-2512` | #2317 | Ready (25. 12.): pregled DA; čaka golden `ghoufi`, združi jure.kopac26; nadomesti #1677. |
 | Skale ob cesti na strmem bregu v zraku (K243) | biketraveler | brez veje | brez PR | Čaka »ok« uporabnika (kartica `d15-skale`, 24. 12.). |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
@@ -95,7 +95,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kanaba, Uganda: dodelava realizma (B276) | biketraveler | `dodelava/kanaba-odgovori` (nad #2056) | – | narejeno 23. 12., brez PR; ostaneta ograja pri 2384 L (#2119) in konec zidu pri 4540 L (po #2058). |
 | Kanaba, Uganda: druga faza realizma (B381) | biketraveler | `dodelava/kanaba-faza-2` (nad `dodelava/kanaba-odgovori`) | – | narejeno 23. 12., brez PR: ustji 2384 L in 4700 D, vrzel 4681 D; vprašanja v `docs/proge/kanaba.md`. |
 | Spa: hitrejše nalaganje proge | jure.kopac26 | `zdruzi/spa-nalaganje-2512` | #2315 | Ready (25. 12.): pregled DA; na `main` po zelenih testih. |
-| Dokumenti: odločitve in zasluge prog | jure.kopac26 | `zdruzi/odlocitve-b-2512` | #2316 | Ready (25. 12.): pregled DA. |
 | Kariera: šola vožnje na parkirišču kot edina naloga (predogled) | jure.kopac26 | `kariera/sola-parkirisce-2512` | #2314 | Osnutek (25. 12.): samo za predogled, ne za združitev; čaka mnenje uporabnika. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
@@ -142,9 +141,9 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 | jure.kopac26 | 17 | 6 | 11 |
 | partyslo | 42 | 6 | 36 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 19 | 1 | 18 |
+| — (brez oznake) | 18 | 1 | 17 |
 
-Skupaj 111 odprtih (23 Ready, 88 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 110 odprtih (23 Ready, 87 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
