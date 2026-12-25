@@ -13,6 +13,19 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
 
+## Sipine, rakitovec in ribniki (25. 12. 2026)
+
+Videz okolice, bliže resnici. Spremenjeni sta `js/world-zandvoort.js` in `js/world-zandvoort-dan.js`; cesta, ograje in vožnja so iste.
+
+- **Rakitovec** ([800 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz-2512/slike/zandvoort-videz-2512/800m-suho-pred-po.webp), [3.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz-2512/slike/zandvoort-videz-2512/3400m-suho-pred-po.webp)): prej na pol vkopane krošnje dreves in temne piramide, zdaj sivozeleno grmovje v goščah, vmes nizki grmi. Habitat 2160 v območju Kennemerland-Zuid.
+- **Peščeni bilnjak in sive sipine** ([2.000 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz-2512/slike/zandvoort-videz-2512/2000m-suho-pred-po.webp)): šopi so gostejši in segajo do ograj; tla so bolj slamnata, razpihan pesek ima mehak, neenakomeren rob. Habitata 2120 in 2130.
+- **Nepokošen rob:** ob vznožju ograj na tratah stoji ozek pas višje trave; ob boksih in na produ ga ni.
+- **Oglate svetle lise** na produ, tratah in sipinah so izginile. Risale so jih skupne datoteke `js/world-chase-bt6.js`, `-bt34` in `-bt63`; svet te proge jim zdaj javi, da prostora ni (`o.excluded` v `js/world-zandvoort-dan.js`). Druge proge so enake.
+- **Ribniki** ([2.800 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz-2512/slike/zandvoort-videz-2512/2800m-suho-pred-po.webp)): voda je sivozelena in mirna, prej temno modra z velikimi valovi.
+- **Viri:** profila habitatov [2130](https://www.natura2000.nl/sites/default/files/profielen/Habitattypen_oud/Profiel_habitattype_2130.pdf) in [2120](https://www.natura2000.nl/sites/default/files/profielen/Habitattypen_oud/Profiel_habitattype_2120.pdf), povzetek [načrta upravljanja Kennemerland-Zuid](https://noord-holland.nl/bestanden/pdf/Samenvatting%20beheerplan%20Kennemerland-Zuid.pdf); prebrani so bili samo povzetki iskanja. Višine in gostote rastlin ter barva vode so ocena.
+- **Meritev** (telefon, nizke podrobnosti): 198 klicev risanja in 415 tisoč oglišč v najtežjem okvirju. Meja 300 in 900 tisoč.
+- **Potreben golden:** `world` za `zandvoort`; osveži ga Združevanje.
+
 ## Odrezane servisne ceste in peščeni trikotniki (24. 12. 2026)
 
 Najdbe pregleda P307 c; vse so bile na osnovi še vidne. Spremenjena je samo `js/world-zandvoort-obcestje.js`; novih virov ni.

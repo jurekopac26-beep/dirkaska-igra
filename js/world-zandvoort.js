@@ -194,7 +194,7 @@
       st.ponds++;
     });
     if (!gw.empty) {
-      const WO = { len: 0.7, amp: 0.35, refl: 0.4, land: 0.8, shal: 0.45, lap: 0.3, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: 0x3f5a52 }, WO)));   // (dark, the dunes and the reeds mirrored low round it)
+      const WO = { len: 0.5, amp: 0.14, refl: 0.22, land: 0.8, shal: 0.45, lap: 0.3, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: 0xa07448 }, WO)));   // (dark, the dunes and the reeds mirrored low round it)
       wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'ponds'; root.add(wm); out.dyn.water = tex.water;   // (World.update: the ripples)
       const sh = addShore(root, mergeBands(bands), wm.material, WO); if (sh) sh.name = 'pondShores';   // (all the ponds' bands in one draw)
     }
@@ -203,7 +203,7 @@
   }
 
   // the dunes by the road: clumps of marram grass on them, from 3 m past the barriers to 30 m out (in drifts: the noise; not on the bare sand
-  // of a blow-out, nor in the ponds); the sea buckthorn's bushes (js/world.js's beech, sunk into the ground, wider than tall, grey-green) in
+  // of a blow-out, nor in the ponds); the sea buckthorn's bushes (zvBushGeo: four soft lumps, wider than tall, grey-green) in
   // the dune valleys, in thickets with gaps, from 12 m past the barriers to 140 m out; the trees and the crowds keep clear of them
   // a thicket of sea buckthorn (height 1, about 2 wide): low, broad and rounded, its lumps down to the sand, silver grey-green (habitat 2160;
   // until 25. 12. 2026 the beech's crown sunk into the ground, of which only its pointed top was seen)
