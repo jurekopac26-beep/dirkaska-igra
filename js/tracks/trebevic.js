@@ -22,7 +22,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xc6d2da, sun: 0xfff2dc, sunI: 1.18, sky: 0x8eb2d8, gnd: 0x3c5a2c, hemiI: 0.66, tint: [0.99, 1.0, 1.0], sat: 1.04, sunOff: [70, 92, -40], split: [[0.97, 1.0, 1.04], [1.04, 1.0, 0.96]] },   // Trebević: a clear summer morning above Sarajevo, the haze of the valley below, the forest dark green
     say: 'Trebević',
-    zivali: { a: ['roe', 'fox'], t: ['logPile', 'picnic'], gost: 1.92, stvari: 0.22, tok: 1 },   // (the roe deer and the foxes of the mountain's forest; the picnic places in the clearings. gost, stvari, tok: at least 78 animals by the road, O-22-6, on the gentler ground now that the slopes by the road are the real ones, docs/proge/trebevic.md)
+    zivali: { a: ['roe', 'fox'], t: ['logPile', 'picnic'], gost: 2.2, stvari: 0.22, tok: 1 },   // (the roe deer and the foxes of the mountain's forest; the picnic places in the clearings. gost, stvari, tok: at least 78 animals by the road, O-22-6, on the gentler ground now that the slopes by the road are the real ones, docs/proge/trebevic.md)
     roadWear: 1.2,
     id: 'trebevic', name: 'Trebević, Bosna in Hercegovina', theme: 'trebevic', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     recId: 'trebevic2',   // (the road at least 9 m wide since 25. 12. 2026: its records and ghost apart from the narrower one's)

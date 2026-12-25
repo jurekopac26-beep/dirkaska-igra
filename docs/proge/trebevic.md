@@ -112,3 +112,47 @@ Uporabnik je 23. 12. na strani Odločitve izbral (kartice 329–331); narejeno j
 - **Živali: 81, vsaj 78 (O-22-6; `Render.world.lifeStats`, VISOKA).** Vzrok padca na 42, izmerjen: #2102 (`vrBlend` v `js/world-vrsic.js`) ima pravi teren že 20 m od ograje (prej 42 m), pobočja ob cesti so bolj strma in meja naklona jas (`js/world-zivali.js`: 0,55 živali, 0,32 predmeti) zavrne več mest. Ista veja s starim `vrBlend`: 78; z novim: 42. Meja naklona ni spremenjena. Samo Trebević ima v `zivali` gostejše poskuse (`gost: 1,92`), manjši delež predmetov (`stvari: 0,22`, da klad in piknik mest ni bistveno več: 24, prej 22) in `tok: 1`; živali zato stojijo na drugih, položnejših mestih. Število je odvisno od semena: ob spremembi terena ali gozda ob cesti ga je treba izmeriti znova.
 - **Smreke v koritu bob steze: 0 (prej 10 z deblom do 1,5 m od osi korita).** `LK.tree` v `js/world-trebevic-obcestje.js` izpusti smreko, ki bi imela deblo do polširine korita + 0,6 m od njegove osi (17 dreves; desno pri ~1480, ~1950, ~2470–2500 m in ob drugih kosih korita). Brez svojih žrebov: vsa druga drevesa, grmi in mreže okolice so na istih mestih (primerjava primerkov pred/po: 17 odstranjenih, 0 novih, mreže enake). Grmi ostanejo.
 - **Golden**: ni osvežen; po združitvi potreben za `trebevic`, samo prek `golden.yml`.
+
+## Videz čim bolj kot v resnici (25. 12., K299)
+
+Samo datoteke te proge; potek, širine, višine in meja vožnje so enaki (test `tests/browser/trebevic-obcestje.test.mjs`).
+
+| Razlika | Popravek | Vir | Približek |
+|---|---|---|---|
+| Gozd samo iz ozkih smrek, na jasah ruševje | Mešan gozd bukve, jelke in smreke, na jasah mlade bukve in leska, pod drevjem listje; samo iglavci v parcelah w751161940 in w751161942 | OpenStreetMap w34006479, w751161941 (`leaf_type=mixed`); vrste: Parks Dinarides, PeakVisor | Delež vrst, velikost in oblika krošenj |
+| Šest ruševin kot cele hiše s streho | Podrti zidovi brez strehe, okenske odprtine, ruševje kamenja, grmi; tudi startni hišici brez strehe | OpenStreetMap `building=ruins`: w750887236, w750679232, w394926133, w191220710, w191218500, w191218268 | Višina in obris podrtih zidov; deli obrisa čez črto ograje izpuščeni (bankina v igri je širša) |
+| Dvojni zavoj bob steze v stopnicah, brez poslikav | Gladek zavoj s previsnim robom in mostom; barvni madeži na betonu, brez črk in znakov | OpenStreetMap; opis: zapuščena, betonska, polna grafitov, zaraščena | Barve in lega madežev, višina sten |
+| Rjav pas ob asfaltu | Trava do asfalta | OpenStreetMap `width=2.5`, `asphalt` | Barva bankine |
+| Stranska cesta iz lebdečih plošč | Gladek trak po terenu | OpenStreetMap w23303191 | |
+
+Živali: na `main` izmerjenih 71 (pod 78, O-22-6), zdaj 90 (`zivali.gost` 1,92 → 2,2). Stikali za staro sliko: `LOOK.gozd = false`, `LOOK.grafiti = false`.
+
+VISOKA, 1280×720, kamera za avtom:
+
+| m | klici prej → zdaj | tisoč oglišč prej → zdaj |
+|---|---|---|
+| 0 | 228 → 230 | 1342 → 1064 |
+| 200 | 200 → 190 | 1644 → 1114 |
+| 400 | 196 → 187 | 1287 → 945 |
+| 600 | 163 → 154 | 930 → 748 |
+| 800 | 171 → 157 | 1108 → 840 |
+| 1000 | 172 → 168 | 1136 → 953 |
+| 1150 | 235 → 238 | 1576 → 1343 |
+| 1350 | 250 → 247 | 1663 → 1525 |
+| 1500 | 185 → 183 | 1557 → 1393 |
+| 1600 | 199 → 203 | 1784 → 1541 |
+| 1800 | 155 → 154 | 1199 → 1097 |
+| 2000 | 192 → 192 | 1649 → 1523 |
+| 2130 | 162 → 163 | 1287 → 1187 |
+| 2320 | 199 → 203 | 1837 → 1659 |
+| 2540 | 186 → 194 | 1674 → 1425 |
+| 2580 | 199 → 198 | 1754 → 1416 |
+| 2800 | 210 → 212 | 1729 → 1440 |
+| 3000 | 184 → 187 | 1531 → 1395 |
+| 3200 | 226 → 231 | 1833 → 1677 |
+| 3400 | 209 → 213 | 1681 → 1545 |
+| 3600 | 228 → 227 | 1784 → 1698 |
+| 3800 | 210 → 204 | 1548 → 1373 |
+| 4100 | 207 → 200 | 1836 → 1592 |
+
+Odprto licenciranih fotografij ni bilo mogoče odpreti (Wikimedia Commons, Mapillary in Openverse so v okolju zaprti), zato so barve in oblike po opisih, ne po slikah. Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).

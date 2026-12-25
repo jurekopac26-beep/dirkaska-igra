@@ -16,13 +16,13 @@ async function world(on) {
   const r = await page.evaluate(() => {
     const W = Render.world, tr = window.__game.race.track, st = W.trebevicOb || null; let meshes = 0, verts = 0, nan = 0;
     // (the animals' group 'life' not counted: the things at the road move the places they are drawn from, so another kind may stand there)
-    W.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; let an = false; for (let g = o; g && !an; g = g.parent) an = g.name === 'life'; if (!an) meshes++; const P = o.geometry.attributes.position; verts += P.count; if (!o.isInstancedMesh) for (let k = 0; k < P.array.length; k++) if (!Number.isFinite(P.array[k])) nan++; });
+    W.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; let an = false; for (let g = o; g && !an; g = g.parent) an = g.name === 'life'; const P = o.geometry.attributes.position; if (!an) { meshes++; verts += P.count; } if (!o.isInstancedMesh) for (let k = 0; k < P.array.length; k++) if (!Number.isFinite(P.array[k])) nan++; });
     let worst = 1e9; if (st) for (const [x, z, r] of st.places) { let b = 1e18, i = 0; for (let k = 0; k < tr.N; k++) { const d = (tr.px[k] - x) ** 2 + (tr.pz[k] - z) ** 2; if (d < b) { b = d; i = k; } }
       const sd = (x - tr.px[i]) * tr.nx[i] + (z - tr.pz[i]) * tr.nz[i] >= 0; worst = Math.min(worst, Math.sqrt(b) - r - (sd ? tr.br[i] : tr.bl[i])); }
     // (the third phase: the line the cars are held at and the road's heights as one number, what stands on that line on the left at 1454-1754 m)
     let edge = 0; for (const k of ['bl', 'br', 'hy']) for (let i = 0; i < tr.N; i++) edge = (edge * 31 + Math.round(tr[k][i] * 1000)) | 0;
     const kinds = [810, 880, 956].map(i => W.barKind(i, -1));
-    return { st: st && Object.assign({}, st, { places: st.places.length }), meshes, verts, nan, worst: +worst.toFixed(2), edge, kinds };
+    return { st: st && Object.assign({}, st, { places: st.places.length }), life: W.lifeStats || null, meshes, verts, nan, worst: +worst.toFixed(2), edge, kinds };
   });
   errs.push(...errors); await page.context().close(); return r;
 }
@@ -32,7 +32,9 @@ try {
   T.check('the third phase: the second car park\'s gravel, the footbridge (over 20 m, its deck at most 1.5 m above the ground), the rail on the left at 1454-1754 m', s.lot2 > 100 && s.brvM > 20 && s.brvUp <= 1.5 && s.fence >= 150 && q.kinds.every(k => k === 0) && z.kinds.every(k => k === -1), JSON.stringify([s.lot2, s.brvM, s.brvUp, s.fence, q.kinds, z.kinds]));
   T.check('the barrier\'s line and the road\'s heights the same with and without it', q.edge === z.edge, `${q.edge} / ${z.edge}`);
   T.check('clear: every part behind the barrier of the nearest leg of the road', q.worst > 0.3, `${q.worst} m`);
-  T.check('cost: one mesh more than without it (the scree, in the material of the ground), under 45 thousand vertices, every number finite', !z.st && q.meshes <= z.meshes + 1 && q.verts - z.verts < 45000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
+  T.check('cost: two meshes more than without it (the scree, in the material of the ground; the ruins, a chunk of their own where no house stands any more), under 50 thousand vertices (the ruins and the paint 5 thousand of them), every number finite', !z.st && q.meshes <= z.meshes + 2 && q.verts - z.verts < 50000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
+  T.check('the six ruins of the map stand as broken walls (building=ruins)', s.ruins === 6, String(s.ruins));
+  T.check('at least 78 animals by the road (O-22-6)', q.life && q.life.animals >= 78, JSON.stringify(q.life && q.life.animals));
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 } finally {
   await browser.close(); await srv.close();
