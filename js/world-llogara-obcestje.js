@@ -101,7 +101,7 @@
   // thinning out into the grass on both sides (null: none)
   function drawTrack(scen, t, R, tla) {
     const { ruts, hw } = t, inn = t.pts.inn || [], m = inn.length, pts = inn.concat(t.pts), sd = m ? sideOf(t.pts[0][0], t.pts[0][1]) : 0;
-    const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], gr = L.shoulder, ed = mix(gr, L.grass, 0.6), S = [], E = [], n = pts.length;
+    const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], gr = L.gravel, ed = mix(gr, L.grass, 0.6), S = [], E = [], n = pts.length;
     for (let q = 0; q < n; q++) { const k = q - m, a = pts[Math.max(0, q - 1)], b = pts[Math.min(n - 1, q + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
       const sh = k < 0 ? 1 : 0.93 + R() * 0.12, ex = k > 5 ? 0.92 + R() * 0.16 : 1.7 - 0.14 * Math.max(0, k), sa = k < 12 ? sd : 0, at = u => aside(pts[q][0] + nx * u * hw * ex, pts[q][1] + nz * u * hw * ex, sa);
       S.push([-1.35, -1, -0.62, 0, 0.62, 1, 1.35].map((u, j) => { const [x, z] = at(u), side = j === 0 || j === 6;

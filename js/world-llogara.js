@@ -25,10 +25,12 @@
     sat: 0.45, satV: 1.0, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.56, 0.55, 0.52], [0.61, 0.6, 0.56], [0.5, 0.49, 0.47], [0.64, 0.62, 0.58], [0.53, 0.51, 0.47], [0.46, 0.46, 0.44]],   // (the limestone: pale grey, a little warm, weathered)
     centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 70,
-    shoulder: [0.58, 0.56, 0.52],
+    // (the strip along the asphalt and the side roads wear the shared brown gravel map: a colour that takes its brown out, crushed pale limestone
+    // like the verge beside it; gravel: the same stone where there is no map, the tracks and the car park of the other files of this pass)
+    shoulder: [0.87, 1.03, 1.24], gravel: [0.58, 0.56, 0.52],
     fans: [[0.86, 0.1, 0.1], [0.1, 0.1, 0.12], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.12, 0.12, 0.14], [0.16, 0.2, 0.32], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
-    roofs: [[0.62, 0.28, 0.18], [0.55, 0.24, 0.16], [0.36, 0.36, 0.36], [0.48, 0.22, 0.15]],
+    roofs: [[0.44, 0.25, 0.18], [0.38, 0.22, 0.165], [0.36, 0.36, 0.36], [0.33, 0.2, 0.155]],   // (weathered tiles and grey sheet)
     sheep: 1, portal: 0,
     // (the far slopes: the dry grass and the maquis low down, the pine forest to ~1,300 m, bare limestone from ~1,300-1,700 m on the ridges;
     // the sea: wet, the far land's water, a deep blue where the shared far view takes a look's own (irFar))
@@ -123,7 +125,9 @@
   /* ---- the ground under the trees and by the road (L.gcol, over the shared builder's colours): in the forest the brown litter of the pines'
      needles in patches with the dry grass between them, not a lawn; no draw from any random stream ---- */
   LOOK.gcol = (x, z, A, c, dd) => {
-    const P = API.VR, f = vrLCf(x, z, 1); if (f <= 0.02) return;
+    const P = API.VR, f = vrLCf(x, z, 1);
+    if (f < 0.2) { const o = (1 - f * 5) * clamp((c[1] - c[0] * 0.97) * 14, 0, 1), m = (c[0] + c[1]) / 2; c[0] = lerp(c[0], m * 1.02, o); c[1] = lerp(c[1], m * 0.97, o); }   // (outside the forest no lawn green: the grass of the open slopes is dry in summer; the satellite's few green patches the same lightness in straw)
+    if (f <= 0.02) return;
     const n = P.n3(x * 1.4, z * 1.4), m = P.c1(x * 1.3 + 30, z * 1.3), k = f * (0.42 + 0.4 * clamp((n * 0.6 + m * 0.6 - 0.35) * 2.2, 0, 1)) * (dd < 2 ? 0.75 : 1);
     c[0] = lerp(c[0], 0.42, k); c[1] = lerp(c[1], 0.345, k); c[2] = lerp(c[2], 0.235, k);
   };
@@ -331,14 +335,19 @@
     // the pass at its own detail (llCoast): once, at the first update (irFar is built after this)
     {
       const WET = new Float32Array([0.18, 0.27, 0.3]), to = LOOK.far.wet, prev = out.dyn.ext;
-      let done = false;
+      let done = false, val = false;
       out.dyn.ext = (t, car, cam) => {
         if (prev) prev(t, car, cam);
+        if (done && cam && !val) { const m = root.children.find(o => o.name === 'dolina'); if (m) { val = true; llValley(m, out.dyn.irFar); } }   // (the valley's mesh, js/world-dolina-bt.js: built after the first frame)
         if (done || !out.dyn.irFar) return; done = true;
+        // (the dry tufts of the shared karst layers, js/world-chase-bt6.js, a bright gold: the straw of the ground they stand on)
+        st.tufts = 0; root.traverse((m) => { if (!m.isMesh || !m.userData.rob || !m.geometry.attributes.color) return; const a = m.geometry.attributes.color, c = a.array, w = a.itemSize; let k = 0;
+          for (let q = 0; q < c.length; q += w) { const R = c[q], Gr = c[q + 1], B = c[q + 2]; if (B > Gr * 0.72 || Gr < R * 0.8 || Gr > R * 1.02) continue; const l = (R + Gr) / 2 * 0.86; c[q] = l * 1.04; c[q + 1] = l * 0.97; c[q + 2] = l * 0.7; k++; }
+          if (k) { a.needsUpdate = true; st.tufts += k; } });
         const a = out.dyn.irFar.mesh.geometry.attributes.color, c = a.array; let n = 0;
         for (let k = 0; k < c.length; k += 3) if (c[k] === WET[0] && c[k + 1] === WET[1] && c[k + 2] === WET[2]) { c[k] = to[0]; c[k + 1] = to[1]; c[k + 2] = to[2]; n++; }
         if (n) a.needsUpdate = true; st.sea = n;
-        llBare(out.dyn.irFar); llCoast(out.dyn.irFar);
+        llBare(out.dyn.irFar); llNear(out.dyn.irFar); llCoast(out.dyn.irFar);
       };
     }
     st.forest = Object.assign({}, FOR); FOR.pine = FOR.fir = FOR.lone = 0;
@@ -347,6 +356,13 @@
        high enough; the same dark panes, no frames or shutters (the look of the fronts is not in the sources) ---- */
     st.houses = HOUSES.list ? HOUSES.list.length : 0; st.housesMoved = HOUSES.moved; st.gableWindows = 0;
     st.housesMovedAt = (HOUSES.list || []).filter(b => b.moved !== undefined).map(b => { const n = vrNear(b.x, b.z); return [Math.round(n.i * T.ds - sStart), Math.round(n.lat), b.moved]; });   // ([metres after the start, metres from the centre line (+ right), metres moved])
+    /* ---- the houses' timber as weather leaves it: the shared builder's is a fresh orange-brown (the walls, the gable triangles, the stalls), here
+       greyer and darker, the shade of each board kept; only the colours in the house's own footprint, told by their hue ---- */
+    st.timber = 0;
+    for (const b of HOUSES.list || []) { const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang);
+      for (let q = 0; q < g.C.length; q += 3) { const dx = g.P[q] - b.x, dz = g.P[q + 2] - b.z; if (Math.abs(dx * c + dz * s) > b.L / 2 + 0.6 || Math.abs(dz * c - dx * s) > b.W / 2 + 0.6) continue;
+        const R = g.C[q], Gr = g.C[q + 1], B = g.C[q + 2]; if (R < Gr * 1.2 || R > Gr * 1.7 || Gr < B * 1.3 || Gr > B * 1.85) continue;
+        const m = (R + Gr + B) / 3 * 0.86; g.C[q] = lerp(m, R, 0.34); g.C[q + 1] = lerp(m, Gr, 0.34); g.C[q + 2] = lerp(m, B, 0.34); st.timber++; } }
     for (const b of HOUSES.list || []) {
       if (b.kind === 1) continue;   // (a stall or a shed: none)
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), pane = [0.14, 0.17, 0.2]; let hi = -1e9;
@@ -373,6 +389,25 @@
         for (let e = 0; e < 3; e++) c[q + e] = lerp(c[q + e], lerp(to3[e], dk[e], mq * (1 - rk * 0.6)), s * 0.85); st.bare++;
       }
       FAR.mesh.geometry.attributes.color.needsUpdate = true;
+    }
+
+    /* ---- the slopes round the road as they are: the far view's nodes and the valley's mesh knew only the height, so the bare south face below
+       the pass was painted as forest. Where the track's own land colours reach (def.col: Sentinel-2, 32 m; the road's own ground wears them
+       too) they take those, brought to the far view's scale: the forest's mean to the far forest's colour, the bare rock's to the limestone's ---- */
+    let sat = null;
+    function satAt(x, z, r) {   // the mean over (2r + 1)^2 cells round (x, z) in the far view's scale, and the share of them the data covers
+      const D = T.def.dem; if (!sat) { sat = new Uint16Array(D.nx * D.nz); const b = atob(T.def.col.b64); let q = 0;
+        for (let j = 0; j < D.nz; j++) { const [s, n] = D.rows[j]; for (let i = s; i < s + n; i++, q += 2) sat[j * D.nx + i] = b.charCodeAt(q) * 256 + b.charCodeAt(q + 1); } }
+      const gi = Math.round((x - D.x0) / D.cell), gj = Math.round((z - D.z0) / D.cell); let n = 0, R = 0, Gr = 0, B = 0;
+      for (let j = gj - r; j <= gj + r; j++) for (let i = gi - r; i <= gi + r; i++) { const v = i < 0 || j < 0 || i >= D.nx || j >= D.nz ? 0 : sat[j * D.nx + i]; if (!v) continue; n++; R += (v >> 11) / 31; Gr += ((v >> 5) & 63) / 63; B += (v & 31) / 31; }
+      if (!n) return null; const k = clamp((R / n - 0.4) / 0.42, -0.2, 1), h = Math.sin(x * 0.0391 + z * 0.0173) * Math.sin(z * 0.0457 - x * 0.0119) * 0.07 * clamp(k * 3, 0, 1);   // (0 = the forest's mean, 1 = the bare rock's; the slope's ribs a little lighter and darker)
+      return [0.2 + 0.25 * k + h, 0.25 + 0.185 * k + h, 0.145 + 0.21 * k + h, n / (2 * r + 1) ** 2];
+    }
+    const satOver = (p, c, r) => { let n = 0; for (let q = 0; q < c.length; q += 3) { const s = satAt(p[q], p[q + 2], r); if (!s) continue; const k = clamp((s[3] - 0.1) / 0.6, 0, 1); for (let e = 0; e < 3; e++) c[q + e] = lerp(c[q + e], s[e], k); n++; } return n; };
+    function llNear(FAR) { if (!T.def.col) return; const a = FAR.mesh.geometry.attributes.color; st.nearFar = satOver(FAR.P0, a.array, 3); a.needsUpdate = true; }
+    function llValley(m, FAR) {
+      if (!T.def.col) return; FAR.upd(FAR, null);   // (no camera: the nodes back at their own places, the next frame moves them again)
+      const a = m.geometry.attributes.color; st.valley = satOver(m.geometry.attributes.position.array, a.array, 1); a.needsUpdate = true;
     }
 
     /* ---- the coast below the pass (tools/llogara/obala.py, COAST): the far view's cells along the shore within ~6.5 km of the road's top

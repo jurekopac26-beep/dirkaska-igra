@@ -67,3 +67,9 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
   - *Daljna pobočja* (`llBare`): pobočja, ki gledajo proti morju (jugozahod), so suha trava, apnenec in temne lise makije; pobočja proti kopnemu ostanejo gozdna. Lega in naklon sta iz Copernicus DEM.
   - *Viri*: opisa narodnega parka (Wikipedija, parksdinarides.org: črni bor, bolgarska jelka, apnenec) in južne strani (Lonely Planet: zelo suha). *Predpostavka*: odtenki, oblika krošnje in razmerje stelje in trave so ocena; fotografij z odprto licenco pri delu ni bilo mogoče odpreti.
   - *Obremenitev* (`perf.test.mjs --h0`, prej → zdaj, največ): VISOKA 259 → 259 klicev in 892 → 892 tisoč oglišč, NIZKA 207 → 207 in 578 → 571 tisoč. Lahka oblika dreves se zato začne pri 65 m namesto 75 m.
+- **Videz bližje resnici, drugi krog, 25. 12. 2026** (K372; `js/world-llogara.js`, `js/world-llogara-faza3.js`, `js/world-llogara-obcestje.js`). Samo barve: os, širine, višine, rob trka, število oglišč in tla gozda (odprto vprašanje) so enaki.
+  - Pobočja pod prelazom (daljni pogled in mreža doline) so bila enotno gozdno zelena; zdaj nosijo barve pokrova iz `def.col` (Sentinel-2, 32 m): gol apnenec svetel, makija in gozd temna.
+  - Pas ob asfaltu in stranske ceste: skupna rjava slika makadama dobi barvo, ki rjavo izniči (`shoulder`), torej svetel drobljen apnenec; poti in parkirišče brez slike ostanejo pri prejšnji barvi (`gravel`).
+  - Travnato zelena krpa pri 7400 m je suha trava; zlati šopi kraških plasti imajo barvo slame.
+  - Hiše: les posivel, strehe zamolkle. Ocena, ne meritev: viri potrjujejo les in kamen, odtenkov ne.
+  - *Obremenitev* (prej → zdaj, največ): VISOKA 259 → 259 klicev in 892 → 892 tisoč oglišč, NIZKA 196 klicev in 560 tisoč.

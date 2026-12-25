@@ -74,7 +74,7 @@
   }
   // the gravel 0.2 m above the slope (the way 312064075 runs along the second one, its own gravel up to 0.1 m above: under this one, not flickering through it), its outer points sunk into it; the shade drifts from place to place
   function drawPark(scen, rows, R) {
-    const gr = L.shoulder, ed = gr.map((v, i) => lerp(v, L.grass[i], 0.5)), K = rows.length - 1, C = rows[0].length - 1;
+    const gr = L.gravel, ed = gr.map((v, i) => lerp(v, L.grass[i], 0.5)), K = rows.length - 1, C = rows[0].length - 1;
     const S = rows.map((r, k) => r.map(([x, z], j) => { const e = k === 0 || k === K || j === 0 || j === C, sh = 0.92 + R() * 0.14; return [[x, caGround(x, z) + (e ? -0.1 : 0.2), z], (e ? ed : gr).map(v => v * sh)]; }));
     for (let k = 0; k < K; k++) for (let j = 0; j < C; j++) { const a = S[k][j], b = S[k][j + 1], c = S[k + 1][j + 1], d = S[k + 1][j];
       scen.get((a[0][0] + c[0][0]) / 2, (a[0][2] + c[0][2]) / 2).quadUp(a[0], b[0], c[0], d[0], [a[1], b[1], c[1], d[1]]); }
