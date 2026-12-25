@@ -330,7 +330,7 @@ Vozila iz vseh razredov (680–7000 kg in cisterna s priklopnikom), vse podlage,
 
 Klasična ostane, kot je: kaze trava 20,0, pesek 22,7, luža 20,4 m. Krogi (kaze, 72 prog): drugačnih 31, največ za 0,18 s, medalje iste.
 
-Zaradi tega popravka je v `tests/brez-dotika.odtisi.json` namerno shranjen en nov odtis od 22: Nova na Toskani v bokse zapelje čez travo in tam zavira (razlika do 6 mm). Vsi odtisi Klasične so enaki. Ustavljanje v boksu je tudi na 12 zamrznjenih progah, kjer steza v boksih šteje kot trava, enako do 1 cm, ker tam ustavlja omejevalnik.
+Zaradi tega popravka je v `tests/brez-dotika.odtisi.json` namerno shranjen en nov odtis od 22: Nova na Toskani v bokse zapelje čez travo in tam zavira (razlika do 44,8 mm vzdolž, 4,3 mm vstran). Vsi odtisi Klasične so enaki. Ustavljanje v boksu je tudi na 12 zamrznjenih progah, kjer steza v boksih šteje kot trava, enako do 1 cm, ker tam ustavlja omejevalnik.
 
 **2. Popoln izhod iz boksov** (`PIT_LAUNCH`). Napis se je v Novi izpisal, učinka pa ni bilo. Zdaj je enak kot v Klasični: kaze po 1,5 s +5,3 km/h in po 6 s +6,1 m, formula +8,8 km/h in +11,1 m, titan +3,1 km/h in +4,1 m (prej povsod 0).
 
