@@ -23,7 +23,7 @@ Raziskava 28. 11. 2026 za dodelavo proge. Vsak podatek ima vir. Kjer vira ni, je
 ## Rastje
 
 - Polja ločijo žive meje. Popis živih mej grofije Kildare iz leta 2022 je glog našel v 88,2 % mej in bezeg v 41,6 %. Najpogostejše drevo v mejah je jesen (50 %), sledita glog (29 %) in javor (17 %). Vir: »County Kildare Hedgerow Appraisal Survey 2022«, Kildare County Council.
-- Smreke (sitka) rastejo v nasadih, v OSM so v območjih `landuse=forest`. Pašniki in polja so po ESA WorldCover 2021, drevesa v mejah pa po višini krošenj (Meta in WRI).
+- Smreke (sitka) rastejo v nasadih. V izpisu OSM (25. 12. 2026, okoli 600 m na vsako stran štarta) ni nobenega območja `landuse=forest` in samo en `natural=wood` (w1012559097) brez vrste drevja, zato v igri do 150 m od proge smrek ni. Pašniki in polja so po ESA WorldCover 2021, drevesa v mejah in ob progi pa po višini krošenj (Meta in WRI).
 - V OSM je ob dirkališču vrisana samo ena živa meja (`barrier=hedge`), več kot 150 m od proge. Lege drugih mej so iz višine krošenj in rabe tal, ne iz OSM. To je približek.
 
 ## Gradnja ob cesti (OSM, do 60 m)

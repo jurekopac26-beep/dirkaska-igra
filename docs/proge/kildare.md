@@ -92,3 +92,17 @@ Odločitev uporabnika O-23-19 (kartica `boksi-kildare`, možnost B »Z boksi«).
 - **Znano:** tekmeca z istim boksom (12 boksov za tekmece: `i` in `i + 12`) se v boksu lahko prekrivata, ker zasedenost preverja samo ena od poti v `js/core.js`; pri 25 tekmecih se je to zgodilo v vseh 12 merjenih dirkah (ni popravljeno).
 - **Predpostavke:** vir za boksarsko stezo je OSM, za postanke v reli krosu vira ni (izbira uporabnika).
 - **Poraba** (`node tools/robot.mjs kildare`): največ 168 klicev risanja, 570 tisoč oglišč (24. 12. 2026, postavitev A); pred boksi 148 in 552. Potreben golden: `kildare` (ni osvežen).
+
+## Videz po odprtih virih (25. 12. 2026)
+
+Naročilo uporabnika 25. 12. 2026 (#2308): čim bolj podobno resničnemu kraju. Os, širina, `def.walls`, vožnja in kamere so enaki. Vir za lege in obrise: OSM, znova prenesen 25. 12. 2026 (© OpenStreetMap contributors, ODbL 1.0); za drevesa karta višin krošenj (Meta in World Resources Institute, CC BY 4.0). Oboje je že v »Zaslugah«.
+
+- **Stavbe:** vseh 18 ima par v OSM z isto dolžino in širino (razlika do ~0,1 m); ena (w88611295, 71 m od proge) je v OSM v obliki črke L, v igri pravokotna. Hiše in hale imajo zdaj podstavek, dvokapno streho z napuščem, vrata in okna (`kdHouse`), stolp svoj pravi desetkotni obris in 4 nadstropja (`kdTower`, OSM w88611275), hala ob njem okna in rob strehe (`kdHall`, w88611304), garaže streho v ploščah po 2 m. Oblika streh, vrata, okna, barve in višine so **domneva**: OSM jih nima.
+- **Rob makadama:** prvih 2–5 m trate ob makadamu mehko preide v barvo prahu (`kdVerge`), prej je bil rob oster kot rez. Domneva, vira za bankine ni.
+- **Trata:** pasovi košnje šibkejši (`mow` 0,6 → 0,35). Vira ni; vprašanje za uporabnika.
+- **Drevesa do 150 m od proge:** samo tam, kjer jih ima karta krošenj, in tako visoka kot v njej (`KD_CROWNS`, 65 celic po 10 m iz `tools/kildare/chm.png`): 34 dreves in 31 parov nižjega rastja, 3–12 m. Prej so stala po rabi tal, 13–22 m visoka, tudi smreke. Najbližji je pas levo od ciljne ravnine (1073–1140 m in 0–14 m, 15–45 m za ograjo), ki ga prej ni bilo. Vrste v virih ni: listavci po popisu mej 2022, oblika krošenj je na oko.
+- **Parkirani avtomobili** levo pri 250–390 m: prvi dve vrsti v polni obliki (okna, luči), tretja lahka.
+- **Preverjeno, v igri že prav:** v OSM do 300 m od proge ni nobene žive meje, ograje, zidu, gozda, vode ali svetilke (najbližji gozd 335 m, ograja 382 m, stebri z lučmi 504 m); odprtost ob progi je resnična. Stebri z lučmi ob progi so v igri zaradi nočne vožnje, vira nimajo. Vrata v OSM so pri 36 m (10 m levo) in 841 m (31 m levo); ograja ostane cela po odločitvi uporabnika.
+- **Odprto:** ograja desno pri 526–566 m gre skozi štiri hiše (njihovi vogali so 17,7–19,8 m od osi, ograja 19,5–24,4 m). Popravek bi premaknil črto, kjer se avto ustavi, zato čaka na uporabnika.
+- **Meritve, prej → zdaj:** `tools/robot.mjs` največ 168 → 169 klicev risanja in 570 → 590 tisoč oglišč; `perf.test.mjs` (telefon) 221 → 222 klicev (največ 251 → 251) in 599 → 617 tisoč oglišč (največ 648 → 669). `tests/kildare.test.js`: enaki časi in enak zmagovalec kot prej. Potreben golden: `kildare` (ni osvežen).
+- **Slike prej in potem:** veja `slike/kildare-videz-2512`.
