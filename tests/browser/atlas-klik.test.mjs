@@ -1,8 +1,8 @@
 // Career map clicks (17. 12.): on a phone (390 × 845) the map's OPEN ROADS opens its sheet (5 cups · 39 tracks · 48 races), CIRCUIT
-// its own; their ‹ opens the map again; a cup's ‹ its list; OPEN ROADS' first cup starts its race (Balea, one run, no pit)
+// its own; SCHOOL's drive records all 12 tasks; their ‹ opens the map again; a cup's ‹ its list; OPEN ROADS' first cup starts its race (Balea, one run, no pit)
 // Run: node tests/browser/atlas-klik.test.mjs
-// (its time: 80 s in a session's container on 25. 12. 2026, where quick.test.mjs took 75 s, 54 s on GitHub)
-// @run 58 s
+// (its time: 99 s in a session's container on 25. 12. 2026 with the 12 tasks and the drive; 80 s and 54 s on GitHub before them)
+// @run 70 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('atlas-klik');
@@ -40,7 +40,27 @@ try {
   { const s = await st(), b = await page.evaluate(() => ((document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog .kk-ban') || {}).textContent || ''));
     T.check('OPEN ROADS before stage 2: its sheet locked, "stages 1 and 2"', s.sheet === 'cesta' && /stages 1 and 2/.test(b), JSON.stringify(s) + b); }
   await menuClick('.kk-ban [data-act="kksola"]'); await page.waitForTimeout(600);
-  // stages 1 and 2 driven: both open
+  // the 12 stored tasks behind the list's one (js/kariera.js SOLA): each counts, with any of them missing the school is not passed
+  const n12 = await page.evaluate(() => { const c = window.__game.kariera().sola, vse = Array(12).fill(100), brez = vse.map((_, i) => Kariera.solaView({ sola: vse.map((v, k) => (k === i ? 0 : v)) }));
+    return { n: c.naloge.length, max: c.max, done: c.zvezdice, names: new Set(c.naloge.map(t => t.en)).size, all: Kariera.solaView({ sola: vse }).zvezdice,
+      bad: brez.map((v, i) => (v.zvezdice === 11 && !v.naloge[i].done && v.krog === (i > 2) && v.cesta === (i > 5) ? -1 : i)).filter(i => i >= 0) }; });
+  T.check('the 12 tasks: none done yet; without any one of them 11 of 12 (1-3 keep CIRCUIT closed, 1-6 OPEN ROADS)', n12.n === 12 && n12.max === 12 && n12.names === 12 && n12.done === 0 && n12.all === 12 && !n12.bad.length, JSON.stringify(n12));
+  // the list's START: the drive on the parking lot; its end (the way itself: sola-vozila.test.mjs) records all 12 in the career
+  const sola = () => page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-career')).pot.sola || []);
+  await page.evaluate(() => MenuAtlas.root().querySelector('[data-sola="0"]').click());
+  await page.waitForFunction(() => window.Sola && Sola.cur && Sola.cur.race && window.__game.race === Sola.cur.race, null, { timeout: 120000 });
+  await page.waitForFunction(() => { const g = window.__game; if (g.phase !== 'racing') g.sim(0.5, false, 0, 0, 0); return g.phase === 'racing'; }, null, { timeout: 60000 });
+  const before = await sola();
+  await page.evaluate(() => { const g = window.__game; g.race.player.finished = true; g.sim(0.1, false, 0, 0, 0); });
+  await page.waitForSelector('#sola-izid', { timeout: 30000 });
+  const after = await sola();
+  T.check('START: the drive; nothing recorded before its end, all 12 tasks done after it', !before.some(v => v > 0) && after.length === 12 && after.every(v => v >= 50), JSON.stringify({ before, after }));
+  await page.reload(); await ready();
+  await toMap();
+  await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);
+  const sp = await lst(), again = await page.evaluate(() => MenuAtlas.root().querySelector('[data-sola="0"]').textContent);
+  T.check('SCHOOL after the drive: its task done, ★ 1/1, AGAIN', sp && sp.sub === '★ 1/1' && again === 'AGAIN', JSON.stringify(sp) + again);
+  // stages 1 and 2 driven (the least a task needs, 50 %, in the last three): both open
   await page.evaluate(() => { MenuAtlas.close(true); const c = JSON.parse(localStorage.getItem('tdgp-career')); c.pot.sola = [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50]; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await page.reload(); await ready();
   await toMap();
