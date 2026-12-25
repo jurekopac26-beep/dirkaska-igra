@@ -2819,6 +2819,7 @@ const Core = (function () {
   // road is a ghost to every other as ever (Race.pitStep, c.pitG). true, choice 2: no ghost while it drives along the pit road at more than
   // a walking pace (c.pitS, Race._pitSolid); at its box, onto the apron and at a crawl a ghost as ever. Only with KR_PIT, only in Realistična
   const KR_PITB = false;
+  const KR_KF = true;       // (a fast knock in the pose the cars first touched in, not where the step found them: kFirst)
   const pGh = (c) => c.pitG && !c.pitS;   // (a ghost to the other cars: the pair's loop, the safety car, a semi-trailer)
   const krPit = (c) => KR_PIT && krOn(c);   // (Realistična's rules for this car also in the lane and on the pit road: the renderer's light scratches and grazes there, hitTouch, xtScrape)
   const pitDm = (c) => !c.pitG || krPit(c);   // (damage counts for this car: not on the pit road, except in Realistična with KR_PIT, where its walls dent a car as the circuit's do)
@@ -5134,6 +5135,21 @@ const Core = (function () {
      tyres do (kTake; Realistična: of the turn more where the two would else leave the knock with more energy than they came with, kTurnR). A
      friend's car online is not moved here (its own phone moves it): the local car takes the whole separation and only its own share of the push.
      Damage, sparks (the knock, or two flanks grinding past each other), the scrape marks: carKnockFx */
+  // kFirst (Realistična): the pose the two first touched in. A step finds two cars closing fast well into each other (at 200 km/h a car goes
+  // 0.46 m a step), by a depth that is chance; the least way out of two boxes that deep is another side of them than the one that met, so the
+  // same crash came out as a stop, a spin or a brush past by where in the step it fell. Closing at more than KF_M a step and apart a step ago:
+  // both cars go back along their way (up to a step, KF_N halvings) to the touch, _rb there. The time since then (s); 0: as they stand. kCollide
+  // knocks them there, then they go on for that time as the knock left them (kOn). Momentum and energy as before: only where they stand
+  const KF_DT = 1 / 120, KF_M = 0.1, KF_N = 8;
+  function kFirst(a, b) {
+    const vx = a.vx - b.vx, vz = a.vz - b.vz; if (vx * vx + vz * vz < KF_M * KF_M / (KF_DT * KF_DT)) return 0;
+    const ax = a.x, az = a.z, ah = a.h, bx = b.x, bz = b.z, bh = b.h;
+    const at = (t) => { a.x = ax - a.vx * t; a.z = az - a.vz * t; a.h = ah - a.w * t; b.x = bx - b.vx * t; b.z = bz - b.vz * t; b.h = bh - b.w * t; return !!rboxHit(a, b); };
+    let lo = 0, hi = KF_DT; if (at(hi)) { at(0); return 0; }   // (touching a step ago already: a touch that goes on)
+    for (let i = 0; i < KF_N; i++) { const t = (lo + hi) * 0.5; if (at(t)) lo = t; else hi = t; }
+    at(lo); return lo;
+  }
+  const kOn = (c, t) => { c.x += c.vx * t; c.z += c.vz * t; c.h += c.w * t; };
   function kCollide(a, b, K, S) {
     if (S === undefined && KR_NET && !a.net !== !b.net && a.tl !== true && b.tl !== true && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet; not a trailer's own body (tlMake, tl true): it has no grid number, and the friend's phone knows nothing of it: it takes the whole way apart and its own share, as below)
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;   // (the two boxes' reach)
@@ -5148,6 +5164,7 @@ const Core = (function () {
       if (b.net && !S) { a.x += q.nx * c; a.z += q.nz * c; } else if (!a.net) { a.x += q.nx * c * ia / tot; a.z += q.nz * c * ia / tot; }   // (S, kNet: its own share of the way apart, the friend's phone takes the other)
       if (a.net && !S) { b.x -= q.nx * c; b.z -= q.nz * c; } else if (!b.net) { b.x -= q.nx * c * ib / tot; b.z -= q.nz * c * ib / tot; }
       return 0; }
+    const t1 = KR_KF && !S && !a.net && !b.net && krOn(a) && krOn(b) ? kFirst(a, b) : 0;   // (the time since the first touch: both cars stand where they met; o is that touch)
     const nx = o.nx, nz = o.nz, px = o.px, pz = o.pz, pen = o.pen, q = obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid);
     let pe = pen;
     if (S && S.cak) {   // (kNet, the phone that does not decide, the two closing: the boxes left that far into each other until the other phone's push comes, or it would hold its car just short of the touch as the other phone sees it; TRKI_SPLET CAKA_M)
@@ -5160,7 +5177,7 @@ const Core = (function () {
     if (S) { if (!S.tch) S.tch = 1; if (!S.dec) return 0; }   // (kNet: the other phone decides this touch, or this one has and they have not parted since: only the way apart)
     const rax = px - a.x, raz = pz - a.z, rbx = px - b.x, rbz = pz - b.z;
     const vrx = (a.vx - a.w * raz) - (b.vx - b.w * rbz), vrz = (a.vz + a.w * rax) - (b.vz + b.w * rbx), vn = -(vrx * nx + vrz * nz);   // (vn: how fast they close)
-    if (vn <= 0) return 0;
+    if (vn <= 0) { if (t1 > 0) { kOn(a, t1); kOn(b, t1); } return 0; }
     const kx = K.x1 != null && !(krOn(a) && krOn(b)), e1 = kx ? K.x1 : K.e1, eV = kx ? K.xV : K.eV;   // (Realistična, one of the two outside its rule: the pair's bounce is Simulacija's, as the share of the one outside is)
     const e = vn < K.eT ? 0 : (e1 + (K.e0 - e1) * Math.exp(-(vn - K.eT) / eV)) * sstep(K.eT, K.eT + 0.5, vn);
     const rna = rax * nz - raz * nx, rnb = rbx * nz - rbz * nx, J = (1 + e) * vn / (tot + rna * rna / Ia + rnb * rnb / Ib);
@@ -5183,6 +5200,7 @@ const Core = (function () {
     if (S) { if (a.net) TRKI_SPLET.udarec(S, Px, Pz, rax, raz, vn, ka); else TRKI_SPLET.udarec(S, -Px, -Pz, rbx, rbz, vn, kb); }   // (kNet: the friend's car's share, to its phone)
     const imp = carKnockFx(a, b, vn, J, rna, rnb, Ia, Ib, false, px, pz, false, ma, mb), fx = Math.max(vn, Math.abs(vt) * 0.5 * sstep(20, 200, J));   // (two flanks grinding past each other throw sparks too, pressed hard enough)
     fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
+    if (t1 > 0) { kOn(a, t1); kOn(b, t1); }
     return imp;
   }
   // Realistična with a friend's car online (KR_NET; js/trki/splet.js, docs/trki-realizem.md odstopanje 8): one of the two is this phone's car, the

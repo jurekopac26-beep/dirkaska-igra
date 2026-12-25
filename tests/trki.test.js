@@ -261,6 +261,22 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       P.map(p => `${p.n} ${f(p.r.a, 3)} : ${f(p.r.b, 3)} (Simulacija ${f(p.s.a, 3)} : ${f(p.s.b, 3)})`).join('; '));
   }
 
+  // -- the first touch (trki M4, kFirst): at 200 km/h a car goes 0.46 m a step, so where in the step it meets another is chance; the knock is taken
+  // in the pose the two first touched in, so chance does not make a stop, a spin or a brush past of the same crash (before: A 103 to 161 km/h and
+  // 0 to 140 deg of turn at a quarter of the width, 200 km/h; 156 to 296 km/h at 300). A into the back of a standing one, 12 places in the step
+  {
+    const spread = (kmh, off) => { const V = kmh / 3.6, vA = [], vB = [], tA = [];
+      for (let k = 0; k < 12; k++) test(REAL, () => { const { A, B } = pairOf('rally', 'rally', 'PR'); put(B, 0, 0, 0, 0); put(A, -(A.m.len + 0.3 + k / 12 * V * DT), off * A.m.wid, 0, V);
+        let i1 = 0, turn = 0, h = A.h; for (let i = 1; i <= 140 && (!i1 || i < i1 + 90); i++) { HC.step(A, idle()); HC.step(B, idle()); const u = A.vx; C.carCollide(A, B); if (!i1 && A.vx < u - 1) i1 = i;
+          turn += wrap(A.h - h); h = A.h; if (i1 && i === i1 + 12) { vA.push(A.speed * 3.6); vB.push(B.speed * 3.6); } }
+        tA.push(Math.abs(turn) * D); });
+      const mm = (a) => [Math.min(...a), Math.max(...a)]; return { n: `${kmh} km/h, ${Math.round((1 - off) * 100)} %`, vA: mm(vA), vB: mm(vB), tA: mm(tA), hit: vA.length }; };
+    const P = [[120, 0.75], [200, 0.75], [300, 0.75], [200, 0.9], [300, 0.9], [200, 0.5], [200, 0]].map(([v, off]) => spread(v, off)), w = (a) => a[1] - a[0];
+    ok('Realistična, the first touch: the same crash (A into a standing car, 10, 25, 50 and 100 % of the width, 120 to 300 km/h) comes out the same wherever in the step the two meet (12 places): A\'s and B\'s speed 0.1 s on within 2 km/h, A\'s turn within 8 deg',
+      P.every(p => p.hit === 12 && w(p.vA) <= 2 && w(p.vB) <= 2 && w(p.tA) <= 8),
+      P.map(p => `${p.n}: A ${f(p.vA[0], 0)}..${f(p.vA[1], 0)}, B ${f(p.vB[0], 0)}..${f(p.vB[1], 0)} km/h, ${f(p.tA[0], 0)}..${f(p.tA[1], 0)} deg`).join('; '));
+  }
+
   // -- the safety car (c.sc) never loses its grip to a knock (kGripR, as kTake: no marshals and no reverse for it, the race would wait behind it):
   // the T-bone at the rear part at 120 km/h, which spins any other car, into a standing car with the mark and, beside it, without
   {
