@@ -8423,6 +8423,25 @@ const Render = (function () {
       v.detDirty = true;
     }
   }
+  // they swing as a kit car's do (HANG, hangStep): the bonnet and the boot lid about their hinge, a door on its pivot. Each is a mesh of its
+  // own, only its place and its turn change (s.H: its swing round the pose oldAjar gave it); a rival's merged ones (remerge) stand still
+  function oldSwing(v, c) {
+    const A = v.oAjar, dt = clamp(time - (v.oHt != null ? v.oHt : time), 0, 0.1); v.oHt = time;
+    if (!A || v.mrg || !(dt > 0)) return; let F = null, sk = 0; const sp = Math.abs(c.speed || 0);
+    for (const name in A) {
+      const s = A[name], door = s.length === 2, m = v.parts[name], sd = name === 'doorL' ? -1 : 1; let H = s.H; if (!door && (!m || !m.visible)) continue;
+      if (!H) { H = s.H = { k: door ? HANG.door : HANG.lid, a: 0, w: 0, b: 0, ph: (c.id || 0) * 0.77 + name.length + sd }; let r, p;
+        if (door) { const f = H.th = Math.abs(s[0].rotation.y), l = s[0].children[0].geometry.parameters.width / 2; r = [-Math.cos(f) * l, 0, sd * Math.sin(f) * l]; p = [Math.sin(f) * l, 0, sd * Math.cos(f) * l]; H.r2 = l * l * 4 / 3; }
+        else { const B = m.geometry.boundingBox, tall = B.max.y - B.min.y > B.max.x - B.min.x, hood = name === 'hood'; H.sg = hood ? 1 : -1; H.r1 = m.rotation.z; H.th = Math.abs(H.r1 - s[2]);
+          H.hx = tall ? 0 : hood ? B.min.x : B.max.x; H.hy = tall ? B.max.y : 0; const dx = (B.min.x + B.max.x) / 2 - H.hx, dy = (B.min.y + B.max.y) / 2 - H.hy, cs = Math.cos(H.r1), sn = Math.sin(H.r1);
+          r = [dx * cs - dy * sn, dx * sn + dy * cs, 0]; p = [-H.sg * r[1], H.sg * r[0], 0]; H.r2 = Math.max(0.01, (dx * dx + dy * dy) * 4 / 3); }
+        H.r = r; H.p = p; H.q = Math.abs(p[0]) < 0.02 ? 0 : p[0] > 0 ? -1 : 1; H.lo = H.k[3] * H.th; H.hi = H.k[2] * Math.PI / 180; if (!xQuiet && sp > 1) H.a = -H.lo; }
+      if (!F) { F = hangAcc(v, c, dt); sk = hangShake(c, sp); }
+      hangStep(H, dt, F.ax, F.ay, F.az, sp, sk, time);
+      if (door) s[0].rotation.y = sd * (H.th + H.a);
+      else { const r0 = s[2], r = H.r1 + H.sg * H.a, c0 = Math.cos(r0) - Math.cos(r), s0 = Math.sin(r0) - Math.sin(r); m.position.x = s[0] + H.hx * c0 - H.hy * s0; m.position.y = s[1] + H.hx * s0 + H.hy * c0; m.rotation.z = r; }
+    }
+  }
   // one of them shut again (a pit repair): the panel back as built, a door's panel and doorway gone
   function oldShut(v, name) {
     const A = v.oAjar, s = A && A[name]; if (!s) return;
@@ -8457,7 +8476,7 @@ const Render = (function () {
     const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * ROOF_RS >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
     if (v.kit) return;
-    oldAjar(v, c);   // (doors, bonnet and boot standing open: before a part goes for good)
+    oldAjar(v, c); oldSwing(v, c);   // (doors, bonnet and boot standing open, swinging: before a part goes for good)
     // parts that just came off: hide the panel, reveal what is underneath, a puff of bits
     for (const name in v.parts) {
       const m = v.parts[name];
@@ -8483,8 +8502,9 @@ const Render = (function () {
      Render only, from the core's state (c.dz, c.cd, c.lost, c.lightOut, c.winOut, c.wreck.wl / fix), the same each time it is drawn:
      - loose: a part whose zone has taken 60 % of what knocks it off (dz >= 0.6 th) turns once about its hinge (K.part opts.hinge,
        K.hinge; else one from its range's box: KIT_LOOSE): a bonnet pops 18 degrees open, a boot lid or a tailgate 30, a door hangs 28 ajar,
-       a fender or a quarter stands 12 out, a mirror dangles 45, a bumper's free end drops 16 cm, a wing's 12 cm, a deflector tilts 14 up;
-       the inner block shows from then on (the gap it opens is not a hole into nothing)
+       a fender or a quarter stands 12 out, a mirror dangles 45, a bumper's free end drops 16 cm (Razbijanje · nov način: 55, a car's
+       down on the road, by its end on the less battered side whatever its hinge), a wing's 12 cm, a deflector tilts 14 up; the inner block shows from then on (the gap it opens is not a hole into nothing).
+       From there it swings (HANG, kitHang): with the car's braking and cornering, the air, the road's bumps
      - lost (c.lost): its live ranges (dented, scraped, loose, frosted) are copied into a geometry of its own (car space: v.loose[name],
        waiting for the core's piece of that car and part: syncDebris), then collapsed to one point inside the car (v.kit.deadV: dents and the
        roof's crush leave them be); the inner block shows from then on (kitLod: the lining, the cabin, the engine bay behind the hole); its
@@ -8546,8 +8566,8 @@ const Render = (function () {
   function kitSpare(v, c) {
     const K = v.kit, geo = v.body.geometry, U = geo.userData, A = geo.attributes;
     if (K.spares === undefined) { const PT = Core.partsOf(c.m), L = Object.keys(U.ranges).filter(n => PT[n] && PT[n].spare); K.spares = L.length ? L : null; }
-    if (!K.spares && !K.wobV) return;
-    const W = K.wob || (K.wob = {}), pa = A.position.array, na = A.normal.array;
+    if (!K.spares && !K.wobV && !K.hang) return;
+    const W = K.wob || (K.wob = {}), pa = A.position.array, na = A.normal.array, pv0 = A.position.version;
     let lo = Infinity, hi = -1;
     for (let j = 0; K.spares && j < K.spares.length; j++) {
       const name = K.spares[j], R = U.ranges[name]; let st = W[name];
@@ -8561,10 +8581,27 @@ const Render = (function () {
         a[i] = b[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * e; a[i + 1] = b[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * e; a[i + 2] = b[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * e; };
       for (const [a0, b0] of [R.o, R.i]) { if (b0 <= a0) continue; for (let i = a0; i < b0; i++) { turn(pa, i * 3, P0); turn(na, i * 3, O); } lo = Math.min(lo, a0); hi = Math.max(hi, b0); }
     }
-    const V = K.wobV, mine = V && A.position.version === V[0] && A.normal.version === V[1];   // (no one else has changed the body since our last send)
-    if (hi < 0) { if (V && !mine) { for (const at of [A.position, A.normal]) { at.updateRange.count = -1; at.needsUpdate = true; } } if (V) K.wobV = null; return; }   // (none moved: what another sent after ours goes whole once)
-    for (const at of [A.position, A.normal]) { const r = at.updateRange; if (mine) { r.offset = lo * 3; r.count = (hi - lo) * 3; } else { r.offset = 0; r.count = -1; } at.needsUpdate = true; }
-    K.wobV = [A.position.version, A.normal.version];
+    const spun = hi >= 0; if (K.hang) kitHang(v, c);   // (what hangs loose swings: its spans, K.hs)
+    const S = K.hs, so = !!S && S.o1 > S.o0, si = !!S && S.i1 > S.i0;
+    if (so || si) {   // (a part's outer shell and its lining lie far apart in the buffer: both at once only when that is little, else by turns)
+      const all = !(so && si) || Math.max(S.o1, S.i1) - Math.min(S.o0, S.i0) <= HANG_SPAN, ou = all || (S.t = 1 - S.t) === 1;
+      if (so && (all || ou)) { lo = Math.min(lo, S.o0); hi = Math.max(hi, S.o1); S.o0 = 1e9; S.o1 = 0; }
+      if (si && (all || !ou)) { lo = Math.min(lo, S.i0); hi = Math.max(hi, S.i1); S.i0 = 1e9; S.i1 = 0; }
+    }
+    // the send: only the span while no one else has changed the body since our last one (K.wobV, the two versions it left), joined to the
+    // last one while that has not been drawn yet (count >= 0: three.js puts it back to -1 as it sends; a car out of view); else the whole
+    const PA = A.position, NA = A.normal, V = K.wobV, mine = !!V && PA.version === V[0] && NA.version === V[1];
+    if (hi < 0) {   // (none moved: what another sent after ours goes whole once; ours, not drawn yet, waits)
+      if (V && !mine) { PA.updateRange.count = NA.updateRange.count = -1; PA.needsUpdate = NA.needsUpdate = true; K.wobV = null; }
+      else if (V && PA.updateRange.count < 0 && NA.updateRange.count < 0) K.wobV = null;
+      return; }
+    for (let j = 0; j < 2; j++) { const at = j ? NA : PA, r = at.updateRange;
+      if (!mine) { r.offset = 0; r.count = at.array.length; }
+      else { const a0 = r.count >= 0 ? Math.min(lo * 3, r.offset) : lo * 3, b0 = r.count >= 0 ? Math.max(hi * 3, r.offset + r.count) : hi * 3; r.offset = a0; r.count = b0 - a0; }
+      at.needsUpdate = true; }
+    if (!mine && S) { S.o0 = S.i0 = 1e9; S.o1 = S.i1 = 0; }
+    if (V) { V[0] = PA.version; V[1] = NA.version; } else K.wobV = [PA.version, NA.version];
+    if (!spun && v.poseC && v.poseC.geo === geo && v.poseC.pv === pv0) v.poseC.pv = PA.version;   // (poseFit's points: none of a swinging part)
   }
   // a spare's foot (kitSpare): its outer range's box where it sits (car space): one on a side (its middle a sixth of the width or more out)
   // turns along the car at its foot's inner edge, the top out; one on an end across the car at its foot's edge by the car, the top off it
@@ -8574,6 +8611,111 @@ const Render = (function () {
       if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz; cx += px / n; cz += pz / n; }
     if (Math.abs(cz) > M.wid / 6 || !(Math.abs(cx) > 0.15 * M.len)) { const sd = cz < 0 ? -1 : 1; return { u: [sd, 0, 0], A: [(x0 + x1) / 2, y0, sd < 0 ? z1 : z0], th: 0 }; }
     const e = cx < 0 ? -1 : 1; return { u: [0, 0, -e], A: [e < 0 ? x1 : x0, y0, (z0 + z1) / 2], th: 0 };
+  }
+  // What hangs loose moves. A part kitLoosen turned open is a damped swing about its hinge round that pose (H.a, rad: over 0 further open),
+  // driven by the car's own acceleration (braking throws a door forward, a bend swings it out or shut, a landing shakes them all), by the
+  // air, with the speed squared (it gets under a bonnet and lifts it, it presses a boot lid and a door shut: H.q, from the way the part
+  // opens) and by the road (more on a kerb, off the asphalt); a stop at both ends of its travel. A bumper's low end also rides on the road
+  // (hangRoad), whatever the body's pose. HANG by KIT_LOOSE's kind: its own beat (Hz), the damping (share of critical), how far past its
+  // pose it opens (degrees), the share of its pose it may shut, the air's push and its flutter at 40 m/s (degrees). Only the player's car
+  // and the HANG_N nearest in view move (hangNear); the others keep the pose they have. The far mesh is not built again for it (K.ver
+  // stays); only the parts' own spans are sent (kitSpare). At rest it stands exactly where kitLoosen left it (a low bumper:
+  // where the road holds it)
+  const HANG = { lid: [2.2, 0.18, 14, 0.7, 8.5, 2.4], door: [0.8, 0.35, 12, 0.88, 26, 1.6], side: [3.2, 0.2, 5, 0.6, 3, 1.2], mirror: [3.6, 0.16, 14, 0.6, 0, 4],
+    bumper: [2.6, 0.2, 4, 0.7, 0, 0.6], drop: [2.6, 0.2, 4, 0.7, 0, 1.2], wing: [3, 0.18, 2, 0.7, 0, 1.2] };
+  const HANG_N = 5, HANG_D = 90, HANG_T = 0.06, HANG_SPAN = 2500, HANG_GREY = [0.34, 0.34, 0.36], _h0 = [0, 0, 0];   // (cars, metres from the camera, the acceleration's lag in s, vertices in one send)
+  // one swing's step: ax, ay, az the car's acceleration (ahead, up, right, m/s2), sp its speed (m/s), shake the road's (m/s2), t the clock
+  function hangStep(H, dt, ax, ay, az, sp, shake, t) {
+    const G = H.k, w0 = 2 * Math.PI * G[0], q = Math.min(2.25, sp * sp / 1600) * Math.PI / 180, n = Math.min(24, Math.max(1, Math.ceil(dt * 120))), d = dt / n;
+    for (let s = 1; s <= n; s++) {
+      const tt = 2 * Math.PI * (t - dt + s * d), ph = H.ph, fy = shake * (0.6 * Math.sin(2.3 * tt + ph) + 0.4 * Math.sin(5.1 * tt + 1.7 * ph)) - ay;
+      const fp = fy * H.p[1] - ax * H.p[0] - az * H.p[2], fr = fy * H.r[1] - ax * H.r[0] - az * H.r[2];   // (the pull along the way it opens, along the part)
+      const air = q * (G[4] * H.q + G[5] * (0.6 * Math.sin(0.9 * G[0] * tt + ph) + 0.4 * Math.sin(2.1 * G[0] * tt + 2.3 * ph)));
+      H.w += ((fp * Math.cos(H.a) - fr * Math.sin(H.a)) / H.r2 + w0 * w0 * (air - H.a) - 2 * G[1] * w0 * H.w) * d; H.a += H.w * d;
+      if (H.a > H.hi) { H.a = H.hi; if (H.w > 0) { if (H.w > H.b) H.b = H.w; H.w *= -0.25; } }   // (H.b: how hard it struck, the bumper's dust: emitFx)
+      if (H.a < -H.lo) { H.a = -H.lo; if (H.w < 0) H.w *= -0.25; }
+    }
+    if (!(sp > 0.05) && Math.abs(H.a) < 4e-4 && Math.abs(H.w) < 2e-3) H.a = H.w = 0;
+    return H.a;
+  }
+  // the car's own acceleration in its frame (v.hF.ax / ay / az), from its drawn speed and height through a lag (no division by the frame's
+  // time: no jitter); a car put elsewhere or not drawn a while: from nothing
+  function hangAcc(v, c, dt) {
+    const y = v.grp.position.y, vx = c.vx || 0, vz = c.vz || 0, F = v.hF || (v.hF = { vx, vz, y, vy: 0, ax: 0, ay: 0, az: 0, t: time }), dx = vx - F.vx, dz = vz - F.vz, dy = y - F.y;
+    if (time - F.t > 0.25 || dx * dx + dz * dz > 1600 || Math.abs(dy) > 1.5) { F.vx = vx; F.vz = vz; F.y = y; F.vy = F.ax = F.ay = F.az = 0; F.t = time; return F; }
+    const k = 1 - Math.exp(-dt / HANG_T), ch = Math.cos(c.h), sh = Math.sin(c.h), ex = dx / HANG_T, ez = dz / HANG_T, vy = dy / HANG_T, ey = (vy - F.vy) / HANG_T;
+    F.t = time; F.vx += dx * k; F.vz += dz * k; F.y += dy * k; F.vy += (vy - F.vy) * k;
+    F.ax = clamp(ex * ch + ez * sh, -30, 30); F.az = clamp(ez * ch - ex * sh, -30, 30); F.ay = clamp(ey, -15, 15); return F;
+  }
+  // the road's shaking (m/s2): with the speed, more on a kerb and off the asphalt, none in the air
+  function hangShake(c, sp) {
+    if (c.air) return 0; const W = c.ws; let sk = 1.2 + (c.onCurb ? 5 : 0); if (W) for (let k = 0; k < 4; k++) if (W[k] > 1) sk += 1.3;
+    return sk * Math.min(1, sp / 20);
+  }
+  // do this car's hanging parts move: the player's, and the HANG_N nearest in view within HANG_D of the camera (ranked once a frame)
+  let _hnT = -1; const _hnV = [null, null, null, null, null], _hnD = [0, 0, 0, 0, 0];
+  function hangNear(v) {
+    if (v.car.isPlayer) return true; if (v.cull) return false;
+    if (_hnT !== time) { _hnT = time; for (let i = 0; i < HANG_N; i++) { _hnV[i] = null; _hnD[i] = HANG_D * HANG_D; }
+      for (let j = 0; j < views.length; j++) { const w = views[j]; if (w.car.isPlayer || w.cull || !w.kit || !w.kit.hang) continue;
+        const dx = w.grp.position.x - (cam.vcx || 0), dz = w.grp.position.z - (cam.vcz || 0), d = dx * dx + dz * dz;
+        for (let i = 0; i < HANG_N; i++) if (d < _hnD[i]) { for (let m = HANG_N - 1; m > i; m--) { _hnV[m] = _hnV[m - 1]; _hnD[m] = _hnD[m - 1]; } _hnV[i] = w; _hnD[i] = d; break; } } }
+    for (let i = 0; i < HANG_N; i++) if (_hnV[i] === v) return true;
+    return false;
+  }
+  // how far a hanging bumper may go down (H.hi) in the body's pose of this frame (poseFit's sums): its lowest point a bare 1 cm over the road (kitLoosen's); H.g how
+  // high that point stands, H.gi which one it is (the dust where it rubs: emitFx)
+  function hangRoad(v, H) {
+    const U = v.body.geometry.userData, a = v.body.geometry.attributes.position.array, R = U.ranges[H.n], e = v.body.matrix.elements, Q = v.sagQ, qx = Q ? Q.x : 0, qy = Q ? Q.y : 0, qz = Q ? Q.z : 0, qw = Q ? Q.w : 1;
+    const nx = 2 * (qx * qy + qw * qz), ny = 1 - 2 * (qx * qx + qz * qz), nz = 2 * (qy * qz - qw * qx), roll = v.bodyG.rotation.x, pitch = v.bodyG.rotation.z, up = v.bodyG.position.y * ny + (v.sagP ? v.sagP.y : 0), u = H.u;
+    let lim = H.h0, g = 1e9, gi = R.o[0];
+    for (let i = R.o[0]; i < R.o[1]; i++) { const X = a[i * 3], Y = a[i * 3 + 1], Z = a[i * 3 + 2], x = e[0] * X + e[4] * Y + e[8] * Z + e[12], y = e[1] * X + e[5] * Y + e[9] * Z + e[13], z = e[2] * X + e[6] * Y + e[10] * Z + e[14];
+      const h = nx * x + ny * y + nz * z + up + pitch * (ny * x - nx * y) + roll * (nz * y - ny * z), dn = u[0] * (Z - H.A[2]) - u[2] * (X - H.A[0]);   // (dn: how much lower a further turn takes it, m per rad)
+      if (h < g) { g = h; gi = i; } if (dn > 0.05) { const l = H.s + (h - 0.009) / dn; if (l < lim) lim = l; } }
+    H.g = g; H.gi = gi; H.hi = lim < -H.lo ? -H.lo : lim;
+  }
+  // points (or normals: b _h0) i0..i1 of array a turned about the axis u through b
+  function kitRot(a, i0, i1, b, u, cs, sn) {
+    const k = 1 - cs, x = u[0], y = u[1], z = u[2], m0 = cs + k * x * x, m1 = k * x * y - sn * z, m2 = k * x * z + sn * y, m3 = k * x * y + sn * z, m4 = cs + k * y * y, m5 = k * y * z - sn * x, m6 = k * x * z - sn * y, m7 = k * y * z + sn * x, m8 = cs + k * z * z;
+    for (let i = i0 * 3; i < i1 * 3; i += 3) { const p = a[i] - b[0], q = a[i + 1] - b[1], r = a[i + 2] - b[2]; a[i] = b[0] + m0 * p + m1 * q + m2 * r; a[i + 1] = b[1] + m3 * p + m4 * q + m5 * r; a[i + 2] = b[2] + m6 * p + m7 * q + m8 * r; }
+  }
+  // a hanging part (H: kitLoosen's record) turned by th about its hinge, with all it carries: the parts mounted on it, its tail lamp's side of
+  // the tail mesh, its lamps' glow points, the start number, the crack decals on its panes; what of the body is to be sent: K.hs
+  const _hq = new THREE.Quaternion(), _hv = new THREE.Vector3(), _hp = [0, 0, 0];
+  function kitTurn(v, H, th) {
+    const K = v.kit, geo = v.body.geometry, RG = geo.userData.ranges, pa = geo.attributes.position.array, na = geo.attributes.normal.array, u = H.u, A = H.A, cs = Math.cos(th), sn = Math.sin(th), S = K.hs || (K.hs = { o0: 1e9, o1: 0, i0: 1e9, i1: 0, t: 0 });
+    for (let j = 0; j < H.on.length; j++) { const n = H.on[j], R = RG[n]; if (j && K.dead[n]) continue;
+      if (R.o[1] > R.o[0]) { kitRot(pa, R.o[0], R.o[1], A, u, cs, sn); kitRot(na, R.o[0], R.o[1], _h0, u, cs, sn); if (R.o[0] < S.o0) S.o0 = R.o[0]; if (R.o[1] > S.o1) S.o1 = R.o[1]; }
+      if (R.i[1] > R.i[0]) { kitRot(pa, R.i[0], R.i[1], A, u, cs, sn); kitRot(na, R.i[0], R.i[1], _h0, u, cs, sn); if (R.i[0] < S.i0) S.i0 = R.i[0]; if (R.i[1] > S.i1) S.i1 = R.i[1]; } }
+    const HL = K.hang; if (HL && H.on.length > 1) for (let j = 0; j < HL.length; j++) { const Q = HL[j]; if (Q !== H && H.on.indexOf(Q.n) > 0) { kitRot(Q.A, 0, 1, A, u, cs, sn); kitRot(Q.u, 0, 1, _h0, u, cs, sn); kitRot(Q.r, 0, 1, _h0, u, cs, sn); kitRot(Q.p, 0, 1, _h0, u, cs, sn); } }   // (a loose spoiler on a loose boot lid: its hinge goes with the lid)
+    if (H.tl.length) { const T = v.tail.geometry.attributes; for (let j = 0; j < H.tl.length; j += 2) { kitRot(T.position.array, H.tl[j], H.tl[j + 1], A, u, cs, sn); kitRot(T.normal.array, H.tl[j], H.tl[j + 1], _h0, u, cs, sn); } T.position.needsUpdate = T.normal.needsUpdate = true; }
+    for (let j = 0; j < H.gl.length; j++) { const L = v.lights[H.gl[j]]; _hp[0] = L.x; _hp[1] = L.y; _hp[2] = L.z; kitRot(_hp, 0, 1, A, u, cs, sn); L.set(_hp[0], _hp[1], _hp[2]); }
+    if (H.dec && v.dec) { const p = v.dec.position; _hp[0] = p.x; _hp[1] = p.y; _hp[2] = p.z; kitRot(_hp, 0, 1, A, u, cs, sn); p.set(_hp[0], _hp[1], _hp[2]); v.dec.quaternion.premultiply(_hq.setFromAxisAngle(_hv.set(u[0], u[1], u[2]), th)); }
+    for (let k = 0; k < 4; k++) { const m = v.crack && v.crack[k], G = m && v.glassTris[k]; if (!G) continue; const P = m.geometry.attributes.position, R = RG[H.n]; if (P.count !== G.length * 3) continue; let ch = false;
+      for (let j = 0; j < G.length; j++) { const i = G[j] * 3; if ((i >= R.o[0] && i < R.o[1]) || (i >= R.i[0] && i < R.i[1])) { kitRot(P.array, j * 3, j * 3 + 3, A, u, cs, sn); ch = true; } }
+      if (ch) P.needsUpdate = true; }
+  }
+  // kitLoosen's record of a part just turned open, for its swing: where its middle hangs from the hinge (r), the way it opens there (p), its
+  // mean square distance from the hinge (r2), the stops. One that comes loose on the move starts nearly shut and springs open
+  function hangRec(v, c, H, kind) {
+    const K = v.kit, a = v.body.geometry.attributes.position.array, R = v.body.geometry.userData.ranges[H.n], u = H.u, A = H.A, n = R.o[1] - R.o[0], r = [0, 0, 0], D = Math.PI / 180, G = HANG[kind]; let r2 = 0;
+    for (let i = R.o[0]; i < R.o[1]; i++) { const x = a[i * 3] - A[0], y = a[i * 3 + 1] - A[1], z = a[i * 3 + 2] - A[2], d = x * u[0] + y * u[1] + z * u[2], px = x - d * u[0], py = y - d * u[1], pz = z - d * u[2]; r[0] += px / n; r[1] += py / n; r[2] += pz / n; r2 += (px * px + py * py + pz * pz) / n; }
+    let ph = (c.id || 0) * 0.77; for (let i = 0; i < H.n.length; i++) ph += H.n.charCodeAt(i) * 0.31;
+    H.k = G; H.r = r; H.p = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]]; H.r2 = Math.max(0.004, r2); H.q = Math.abs(H.p[0]) < 0.02 ? 0 : H.p[0] > 0 ? -1 : 1; H.ph = ph;
+    H.lo = G[3] * H.th; H.h0 = H.hi = kind === 'lid' || kind === 'door' || kind === 'side' || kind === 'mirror' ? G[2] * D : Math.min(G[2] * D, 0.05 / Math.max(0.05, H.rm)); H.road = kind === 'bumper' || kind === 'drop'; H.g = 1; H.gi = -1; H.a = H.w = H.s = H.b = 0;
+    if (!xQuiet && (c.speed || 0) > 1) H.a = -H.lo;
+    if (!K.hang) { K.hang = []; K.ht = null; } K.hang.push(H);
+  }
+  // every frame, before the send (kitSpare): the hanging parts of a car near enough swung on; those shut again (a repair) or gone forgotten
+  function kitHang(v, c) {
+    const K = v.kit, L = K.hang, dt = clamp(time - (K.ht != null ? K.ht : time), 0, 0.1); K.ht = time;
+    for (let j = L.length - 1; j >= 0; j--) if (!K.ajar[L[j].n] || K.dead[L[j].n]) L.splice(j, 1);
+    if (!L.length) { K.hang = null; if (v.hangOn) { v.hangOn = false; K.sagV = undefined; } return; }
+    if (!hangNear(v)) { for (let j = 0; j < L.length; j++) { L[j].a = L[j].s; L[j].w = 0; } return; }
+    if (!v.hangOn) { v.hangOn = true; K.sagV = undefined; }   // (from its first swing on a bumper that rides on the road no longer holds the body up: poseFit, kitSag)
+    const F = dt > 0 ? hangAcc(v, c, dt) : null, sp = Math.abs(c.speed || 0), sk = hangShake(c, sp);
+    for (let j = 0; j < L.length; j++) { const H = L[j]; if (H.road) hangRoad(v, H); if (F) hangStep(H, dt, F.ax, F.ay, F.az, sp, sk, time);
+      const d = H.a - H.s; if (Math.abs(d) >= 4e-4 || (H.a === 0 && H.s !== 0)) { kitTurn(v, H, d); H.s = H.a; } }
   }
   // the loose stage: part `name` turned once about its hinge (both its ranges, the points and their normals); what lies on it turns with it
   function kitLoosen(v, c, name, deg, smer) {   // (smer: which way it turned in the race, 1 or -1 (udRed); returns the way it took)
@@ -8586,8 +8728,11 @@ const Render = (function () {
     if (!v.xc && (name === 'doorL' || name === 'doorR')) (K.hx0 || (K.hx0 = {}))[name] = x0;   // (a front door's rear edge while shut, for xRearDoor: with no damage field yet (a view drawn afresh in a race under way) nothing else keeps it, and the field made after has the door swung)
     const sd = cen[2] < 0 ? -1 : 1, T = KIT_LOOSE[name] || (Math.abs(cen[2]) > 0.15 * M.wid ? ['side', 12] : Math.abs(cen[0]) > 0.15 * M.len ? ['drop', 10] : ['wing', 0]), kind = T[0];   // (an extra: a side one swings out, one at an end drops, one on top tilts)
     const xin = Math.abs(x0) < Math.abs(x1) ? x0 : x1, zo = sd < 0 ? z0 : z1, zin = sd < 0 ? z1 : z0;   // (its edge by the car's middle; its outer and inner face)
+    // Razbijanje · nov način: a bumper always hangs by its end on the less battered side, the other end down on the road, whatever hinge the model
+    // gives it (on that one, across the car, it only tipped forward and stayed 10-30 cm up in the air); that end always drops, so smer says nothing
+    const konec = XC.body && kind === 'bumper';
     let A, B;
-    if (R.hinge) { A = R.hinge[0]; B = R.hinge[1]; }
+    if (R.hinge && !konec) { A = R.hinge[0]; B = R.hinge[1]; }
     else if (kind === 'lid') {   // (a bonnet, a boot lid: across, at its edge by the cabin, at its top there; a deflector at its front foot)
       const dfl = name === 'deflector', xe = dfl ? x1 : xin; let ye = dfl ? y0 : -1e9;
       if (!dfl) for (let i = R.o[0]; i < R.o[1]; i++) if (Math.abs(pa[i * 3] - xe) < 0.06 && pa[i * 3 + 1] > ye) ye = pa[i * 3 + 1];
@@ -8609,10 +8754,10 @@ const Render = (function () {
     const m = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]], ml = Math.hypot(m[0], m[1], m[2]);
     const nl = Math.hypot(N[0], N[1], N[2]), Nn = nl > 0.15 * no ? [N[0] / nl, N[1] / nl, N[2] / nl] : null, out = [0, 0, sd], down = [0, -1, 0], end = [cen[0] < 0 ? -1 : 1, 0, 0];   // (a part whose normals cancel out (a tube, a box): no face to go by)
     const pref = (kind === 'lid' ? [Nn, [0, 1, 0]] : kind === 'door' || kind === 'side' ? [out, Nn] : kind === 'bumper' || kind === 'drop' ? [end, down] : [down, out, Nn]).filter(Boolean);
-    let sg = smer || 1; if (!smer) for (const Q of pref) { const d = m[0] * Q[0] + m[1] * Q[1] + m[2] * Q[2]; if (Math.abs(d) > 0.2 * ml) { sg = Math.sign(d); break; } }
-    // how far: the table's angle; a bumper's free end 16 cm, a wing's 12 cm (a short one at most 30 / 17 degrees)
+    let sg = (!konec && smer) || 1; if (!smer || konec) for (const Q of pref) { const d = m[0] * Q[0] + m[1] * Q[1] + m[2] * Q[2]; if (Math.abs(d) > 0.2 * ml) { sg = Math.sign(d); break; } }
+    // how far: the table's angle; a bumper's free end 16 cm (nov način 55: a car's down to the road, below), a wing's 12 cm (a short one at most 30 / 17 degrees)
     let th = (deg != null ? deg : XC.body && kind === 'door' ? 62 : T[1]) * Math.PI / 180;   // (Razbijanje · nov način: a loose door swung wide open; deg: the Kolibri's table, a spoiler hanging)
-    if (kind === 'bumper' || kind === 'wing') th = Math.asin(Math.min(kind === 'wing' ? 0.3 : 0.5, (kind === 'wing' ? 0.12 : 0.16) / Math.max(0.05, rm)));
+    if (kind === 'bumper' || kind === 'wing') th = Math.asin(Math.min(kind === 'wing' ? 0.3 : 0.5, (kind === 'wing' ? 0.12 : XC.body ? 0.55 : 0.16) / Math.max(0.05, rm)));
     else if (XC.body && kind === 'drop' && deg == null) th = Math.min(th, Math.asin(Math.min(0.5, 0.12 / Math.max(0.05, rm))));   // (Razbijanje · nov način: a long part at an end (a roof rack) drops its free end 12 cm at most, never through the roof)
     th *= sg;
     if (kind === 'bumper' || kind === 'drop') {   // (a low car's bumper end: no lower than 1 cm over the road; the turn cut back as far as that takes)
@@ -8621,19 +8766,14 @@ const Render = (function () {
           lo = Math.min(lo, A[1] + qy * c1 + (u[2] * qx - u[0] * qz) * s1 + u[1] * d); } return lo; };
       if (lowAt(th) < 0.01) { let a = 0, b = 1; for (let it = 0; it < 12; it++) { const m = (a + b) / 2; if (lowAt(th * m) >= 0.01) a = m; else b = m; } th *= a; }
     }
-    const cs = Math.cos(th), sn = Math.sin(th), O = [0, 0, 0], turn = (a, i, b) => {   // (Rodrigues: about the axis u through b)
-      const qx = a[i] - b[0], qy = a[i + 1] - b[1], qz = a[i + 2] - b[2], d = (qx * u[0] + qy * u[1] + qz * u[2]) * (1 - cs);
-      a[i] = b[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * d; a[i + 1] = b[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * d; a[i + 2] = b[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * d; };
-    for (const [a, b] of [R.o, R.i]) for (let i = a; i < b; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); }
-    const PT = Core.partsOf(M);   // (the parts mounted on it (their entry's on: a plate, a wiper on a tailgate) turn with it)
-    for (const n in geo.userData.ranges) if (PT[n] && PT[n].on === name && !K.dead[n]) { const Q = geo.userData.ranges[n]; for (const [a, b] of [Q.o, Q.i]) for (let i = a; i < b; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); } }
-    geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
-    if (v.dec && K.E.body.decalPart === name) { const p = v.dec.position, q = [p.x, p.y, p.z]; turn(q, 0, A); p.set(q[0], q[1], q[2]); v.dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(u[0], u[1], u[2]), th)); }
-    // the lamps on it turn with it: a tail lamp's side of the tail mesh (its host: kitTailHost), the glow points of the lamps it carries
-    const TH = kitTailHost(K.E), tg = v.tail.geometry, TR = tg.userData.tail || {}, LU = geo.userData.lamps || {}, glow = (k) => { const L = v.lights[k], q = [L.x, L.y, L.z]; turn(q, 0, A); L.set(q[0], q[1], q[2]); };
-    for (const [s, k] of [['L', 2], ['R', 3]]) if (TH[s] === name && TR[s] && TR[s][1] > TR[s][0]) { const ta = tg.attributes.position.array, tn = tg.attributes.normal.array;
-      for (let i = TR[s][0]; i < TR[s][1]; i++) { turn(ta, i * 3, A); turn(tn, i * 3, O); } tg.attributes.position.needsUpdate = true; tg.attributes.normal.needsUpdate = true; glow(k); }
-    for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).some(e => e[2] === name)) glow(k);
+    // what turns with it: the parts mounted on it (their entry's on: a plate, a wiper on a tailgate), the lamps on it (a tail lamp's side of the
+    // tail mesh by its host, kitTailHost; the glow points of the lamps it carries), the start number (kitTurn; its swing from here on: HANG)
+    const H = { n: name, u: th < 0 ? [-u[0], -u[1], -u[2]] : u, A: A.slice(), th: Math.abs(th), rm, on: [name], tl: [], gl: [], dec: !!v.dec && K.E.body.decalPart === name };
+    const PT = Core.partsOf(M), RG = geo.userData.ranges, TH = kitTailHost(K.E), TR = v.tail.geometry.userData.tail || {}, LU = geo.userData.lamps || {};
+    for (const n in RG) if (PT[n] && PT[n].on === name && !K.dead[n]) H.on.push(n);
+    for (const [s, k] of [['L', 2], ['R', 3]]) if (TH[s] === name && TR[s] && TR[s][1] > TR[s][0]) { H.tl.push(TR[s][0], TR[s][1]); H.gl.push(k); }
+    for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).some(e => e[2] === name)) H.gl.push(k);
+    kitTurn(v, H, H.th); hangRec(v, c, H, kind); geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
     kitPanes(v, R, true); return sg;
   }
   // part `name` off: its live ranges copied (its piece's geometry, v.loose[name]), collapsed, its bits and sparks once where it was; what was on it goes
@@ -8809,8 +8949,8 @@ const Render = (function () {
       rows = A.map((r, p) => [r[0], r[1], r[2], b[p]]); }
     const s = kitSolve3(rows); if (!s) return;   // (y = s0 + s1 x + s2 z)
     if (!K) { v.sagQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-s[1], 1, -s[2]).normalize()); v.sagP = new THREE.Vector3(0, s[0], 0); return; }
-    const pa = v.body.geometry.attributes.position.array, dv = K.deadV; let a = 1;   // (each point drops by about s0 + s1 x + s2 z: no lower than 1 cm over the road)
-    for (let i = 0, nO = v.body.geometry.userData.outerN; i < nO; i++) { if (dv && dv[i]) continue; const d = s[0] + s[1] * pa[i * 3] + s[2] * pa[i * 3 + 2]; if (d < 0) a = Math.min(a, Math.max(0, pa[i * 3 + 1] - 0.01) / -d); }
+    const pa = v.body.geometry.attributes.position.array, dv = K.deadV, hs = hangSkip(v); let a = 1;   // (each point drops by about s0 + s1 x + s2 z: no lower than 1 cm over the road)
+    for (let i = 0, nO = v.body.geometry.userData.outerN; i < nO; i++) { if (dv && dv[i]) continue; if (hs) { const e = hangIn(hs, i); if (e) { i = e - 1; continue; } } const d = s[0] + s[1] * pa[i * 3] + s[2] * pa[i * 3 + 2]; if (d < 0) a = Math.min(a, Math.max(0, pa[i * 3 + 1] - 0.01) / -d); }
     if (K.E.W.xm != null) for (const z of [-hw, hw]) { const d = s[0] + s[1] * K.E.W.xm + s[2] * z; if (d < 0) a = Math.min(a, K.E.W.gap / -d); }   // (wheels.mid: down onto the middle wheels by their arch's clearance at most)
     if (!(a > 1e-3)) return; s[0] *= a; s[1] *= a; s[2] *= a;
     v.sagQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-s[1], 1, -s[2]).normalize()); v.sagP = new THREE.Vector3(0, s[0], 0);
@@ -8821,19 +8961,24 @@ const Render = (function () {
   // (x, y, z) of the body moves by pitch * A + roll * B + |roll| * C along the road's normal. The candidates (the few points the
   // widest pose could bring that low) are kept until the body's shape, its sag or its springs change; most cars have none.
   // A body without a kit whose rear wheels are part of its mesh (v.wr empty) is left alone: its lowest points are those tyres.
+  // A bumper hanging onto the road rides on it (hangRoad): it does not hold the body up here nor in kitSag (hangSkip: the outer ranges of
+  // such parts of a car whose parts swing, null: none; hangIn: the end of the one point i lies in, 0: in none)
+  const hangSkip = (v) => v.hangOn && v.kit && v.kit.hang && v.kit.hang.some(H => H.road) ? v.kit.hang.filter(H => H.road).map(H => v.body.geometry.userData.ranges[H.n].o) : null;
+  const hangIn = (L, i) => { for (let j = 0; j < L.length; j++) if (i >= L[j][0] && i < L[j][1]) return L[j][1]; return 0; };
   const POSE_ROOM = 0.01, POSE_P = 0.045, POSE_R = 0.06;   // (m; the widest dive and lean per M.sway, updateCars)
   function poseFit(v, roll, pitch, low) {
     if (!(roll || pitch) || !v.body || !(v.kit || (v.wr && v.wr.length))) return 1;
     const K = v.kit, geo = v.body.geometry, P = geo.attributes.position, kv = K ? K.ver : 0, ap = Math.abs(pitch), ar = Math.abs(roll); let F = v.poseC;
-    if (!F || F.geo !== geo || F.pv !== P.version || F.kv !== kv || F.q !== v.sagQ || F.low !== low || ap > F.pm || ar > F.rm) {
+    if (!F || F.geo !== geo || F.pv !== P.version || F.kv !== kv || F.q !== v.sagQ || F.low !== low || F.on !== !!v.hangOn || ap > F.pm || ar > F.rm) {
       const pa = P.array, n = K ? geo.userData.outerN || 0 : P.count, dv = K ? K.deadV : null, sw = (v.car && v.car.m.sway) || 1, pm = Math.max(POSE_P * sw, ap), rm = Math.max(POSE_R * sw, ar), c = [];
       v.body.updateMatrix(); const e = v.body.matrix.elements, Q = v.sagQ, qx = Q ? Q.x : 0, qy = Q ? Q.y : 0, qz = Q ? Q.z : 0, qw = Q ? Q.w : 1;
       const nx = 2 * (qx * qy + qw * qz), ny = 1 - 2 * (qx * qx + qz * qz), nz = 2 * (qy * qz - qw * qx), sy = v.sagP ? v.sagP.y : 0;   // (the sag's own turn: a point p of the body's frame stands n . p + sagP.y over the road)
-      for (let i = 0; i < n; i++) { if (dv && dv[i]) continue;
+      const hs = K ? hangSkip(v) : null;
+      for (let i = 0; i < n; i++) { if (dv && dv[i]) continue; if (hs) { const e1 = hangIn(hs, i); if (e1) { i = e1 - 1; continue; } }
         const X = pa[i * 3], Y = pa[i * 3 + 1], Z = pa[i * 3 + 2], x = e[0] * X + e[4] * Y + e[8] * Z + e[12], y = e[1] * X + e[5] * Y + e[9] * Z + e[13], z = e[2] * X + e[6] * Y + e[10] * Z + e[14];
         const h0 = nx * x + ny * (y - low) + nz * z + sy, A = ny * x - nx * y, B = nz * y - ny * z, room = Math.max(0, h0 - Math.min(POSE_ROOM, h0 / 2));
         if (room - pm * Math.abs(A) - rm * Math.abs(B) < 0.002) c.push(A, B, room); }
-      F = v.poseC = { geo, pv: P.version, kv, q: v.sagQ, low, pm, rm, c, C: 0.4 * ny };
+      F = v.poseC = { geo, pv: P.version, kv, q: v.sagQ, low, on: !!v.hangOn, pm, rm, c, C: 0.4 * ny };
     }
     const c = F.c, up = ar * F.C; let s = 1;
     for (let j = 0; j < c.length; j += 3) { const d = pitch * c[j] + roll * c[j + 1] + up; if (d < 0 && c[j + 2] < -d * s) s = c[j + 2] / -d; }
@@ -8997,7 +9142,8 @@ const Render = (function () {
     if (!(c.dmg > 0 || R.parts.length || v.roofStep > 0 || (v.xtSc && v.xtSc.dn[0] + v.xtSc.dn[1] > 0))) return R;   // (the Kolibri's graze dents: its bodywork back bit by bit too, xtScrape)
     // the body as new to repair towards: the crash mode's own (its denser body: xc.rest, as built at xInit), else the model's (its arrays kept:
     // nothing on the GPU); a layout that does not match (another density): the bodywork left as it is, the rebuild at the end puts it right
-    const A = v.body.geometry.attributes, xc = v.xc, g = K && !xc ? ownRnd(() => kitRecolour(K.E.geo.clone(), c.color, c.stripe !== false, c.num)) : null, B = g ? g.attributes : v.src ? v.src.attributes : null;
+    const A = v.body.geometry.attributes; if (K && K.wobV) { K.wobV = null; for (const at of [A.position, A.normal]) { at.updateRange.count = -1; at.needsUpdate = true; } }   // (a swing's send not drawn yet: the whole from here on, kitSpare)
+    const xc = v.xc, g = K && !xc ? ownRnd(() => kitRecolour(K.E.geo.clone(), c.color, c.stripe !== false, c.num)) : null, B = g ? g.attributes : v.src ? v.src.attributes : null;
     R.P = xc ? { p: xc.rest, n: xc.nor0, c: xc.col0 } : B ? { p: B.position.array, n: B.normal.array, c: B.color ? B.color.array : null } : null; if (g) g.dispose();
     if (R.P && (R.P.p.length !== A.position.array.length || !R.P.n || (A.color && !R.P.c))) R.P = null;
     R.D = { p: A.position.array.slice(), n: A.normal.array.slice(), c: A.color ? A.color.array.slice() : null }; R.idx = R.P ? repDiff(R.D, R.P, A.position.count) : null;
@@ -11359,12 +11505,16 @@ const Render = (function () {
           particles.emit(px, gy + 0.2 + rRnd() * 0.7, pz, Math.cos(a) * sp + bx * bk + c.vx * 0.3, 1.2 + rRnd() * 4 * (0.5 + k), Math.sin(a) * sp + bz * bk + c.vz * 0.3, 0.9 + rRnd() * 0.9, sz, sz * 0.8, sh, sh * 0.98, sh * 0.94, 0.95, 13, 0.5, gy); }
         for (let i = 0, n = 2 + 6 * k; i < n; i++) { const a = rRnd() * Math.PI * 2, sp = 0.8 + rRnd() * 3 * k, bk = 1.5 + rRnd() * 5 * k, sh = 0.5 + rRnd() * 0.16, sz = 0.32 + rRnd() * 0.18;
           particles.emit(px, gy + 0.3 + rRnd() * 0.5, pz, Math.cos(a) * sp + bx * bk + c.vx * 0.3, 1 + rRnd() * 2.5, Math.sin(a) * sp + bz * bk + c.vz * 0.3, 1.1 + rRnd() * 0.8, sz, sz * 0.85, sh, sh * 0.98, sh * 0.95, 0.95, 15, 0.4, gy); } } }
-    if (XC.drag && v.kit && spd > 4 && (x - (cam.vcx || 0)) ** 2 + (z - (cam.vcz || 0)) ** 2 < 150 * 150) for (const bn of ['bumperF', 'bumperR']) if (v.kit.ajar[bn] && !v.kit.dead[bn]) {   // (Razbijanje · nov način: a bumper hanging loose drags on the road: sparks off its low end)
-      const g = v.body.geometry, R = g.userData.ranges[bn]; if (!R) continue; let lo = v.xDragI && v.xDragI[bn];
-      if (lo == null) { const a = g.attributes.position.array; let ym = Infinity; for (let i = R.o[0]; i < R.o[1]; i++) if (a[i * 3 + 1] < ym) { ym = a[i * 3 + 1]; lo = i; } (v.xDragI || (v.xDragI = {}))[bn] = lo; }
-      const acc = v.xDragA || (v.xDragA = {}); acc[bn] = (acc[bn] || 0) + dt * (60 + spd * 6);   // (a stream: more the faster it drags; by time, not by frame)
-      if (acc[bn] >= 1) { const a = g.attributes.position.array, ch = Math.cos(h), sh = Math.sin(h), lx = a[lo * 3], lz = a[lo * 3 + 2], gy = c.roadY || 0, n = Math.min(12, Math.floor(acc[bn])); acc[bn] -= n;
-        for (let k = 0; k < n; k++) { const t = rRnd() * dt; sparkP.emit(x + lx * ch - lz * sh - c.vx * t, gy + 0.05, z + lx * sh + lz * ch - c.vz * t, c.vx * 0.45 + (rRnd() - 0.5) * 3, 0.3 + rRnd() * 1.2, c.vz * 0.45 + (rRnd() - 0.5) * 3, 0.25 + rRnd() * 0.3, 0.7, 0.15, 1, 0.8 + rRnd() * 0.15, 0.34, 1, 7, 2.2, gy); } } }
+    // a bumper hanging loose drags its low end along the road (Razbijanje · nov način; hangRoad: where it touches, H.gi, and how high it stands,
+    // H.g): dust and scraped-off chips of its paint, more the faster, a small burst at each strike (H.b); a thin stream of sparks off its
+    // bracket on the asphalt. By time, not by frame; wet: hardly any dust
+    if (XC.drag && v.kit && v.kit.hang && spd > 4 && (x - (cam.vcx || 0)) ** 2 + (z - (cam.vcz || 0)) ** 2 < 150 * 150) for (let q = 0; q < v.kit.hang.length; q++) { const H = v.kit.hang[q]; if (!H.road || H.gi < 0 || !(H.g < 0.06)) continue;
+      const a = v.body.geometry.attributes.position.array, ch = Math.cos(h), sh = Math.sin(h), lx = a[H.gi * 3], lz = a[H.gi * 3 + 2], px = x + lx * ch - lz * sh, pz = z + lx * sh + lz * ch, gy = c.roadY || 0, off = c.ws && c.ws[(H.A[0] > 0 ? 0 : 2) + (lz > 0 ? 1 : 0)] > 1, D = H.D || (H.D = [0, 0, 0]);
+      const hit = Math.min(1, H.b * H.rm / 2), k = Math.min(1, spd / 30), pc = H.pc || (H.pc = colArr(c.color)); H.b = 0;
+      D[0] += dt * (wetW > 0.1 ? 2 : 9 + 14 * k) + hit * 4; D[1] += dt * (3 + 7 * k) + hit * 5; D[2] += off ? 0 : dt * (8 + spd * 1.2);
+      for (; D[0] >= 1; D[0]--) { const t = rRnd() * dt; particles.emit(px - c.vx * t, gy + 0.06, pz - c.vz * t, c.vx * 0.22 + (rRnd() - 0.5) * 1.2, 0.25 + rRnd() * 0.5, c.vz * 0.22 + (rRnd() - 0.5) * 1.2, 0.5 + rRnd() * 0.5, 0.25, 1 + 1.2 * k + rRnd() * 0.5, off ? 0.56 : 0.62, off ? 0.49 : 0.6, off ? 0.38 : 0.57, 0.16 + 0.16 * k, -0.04, 2.2, gy); }
+      for (; D[1] >= 1; D[1]--) { const d = rRnd() < 0.55 ? pc : HANG_GREY; particles.emit(px, gy + 0.05, pz, c.vx * 0.5 + (rRnd() - 0.5) * 3, 0.8 + rRnd() * 1.8, c.vz * 0.5 + (rRnd() - 0.5) * 3, 0.5 + rRnd() * 0.4, 0.09, 0.07, d[0], d[1], d[2], 0.95, 9, 0.8, gy); }
+      for (; D[2] >= 1; D[2]--) { const t = rRnd() * dt; sparkP.emit(px - c.vx * t, gy + 0.04, pz - c.vz * t, c.vx * 0.5 + (rRnd() - 0.5) * 2, 0.2 + rRnd() * 0.8, c.vz * 0.5 + (rRnd() - 0.5) * 2, 0.14 + rRnd() * 0.16, 0.45, 0.12, 1, 0.76 + rRnd() * 0.15, 0.34, 0.9, 9, 2.2, gy); } }
     c.fxWall = 0; c.fxCar = 0; Core.fxKOf(c, true); if (c.fxQ) c.fxQ = 0;
     // a kit car's wheel off: its hub scrapes the road while the car moves, a trail of sparks off it (the renderer's own random numbers;
     // dragged long enough, they set the car on fire: fireScan)
@@ -12657,7 +12807,7 @@ const Render = (function () {
     // (what a loose or lost part took with it: its lamp's glow, the start number on it; nothing hangs, no tail lamp is out, no spare swung: else
     // the next state laid on this car, as when its detailed model loads (js/garaza-detajl/osnova.js), left them as they were)
     U.lights.forEach((L, i) => v.lights[i].copy(L)); if (U.dec) { v.dec.position.copy(U.dec[0]); v.dec.quaternion.copy(U.dec[1]); }
-    if (v.kit) { v.kit.ajar = {}; v.kit.tailOut = { L: 0, R: 0 }; v.kit.sagV = undefined; if (v.kit.wob) v.kit.wob = {}; }
+    if (v.kit) { v.kit.ajar = {}; v.kit.tailOut = { L: 0, R: 0 }; v.kit.sagV = undefined; v.kit.hang = null; if (v.kit.wob) v.kit.wob = {}; }
   }
   function garageState(v, s, o) {   // (o: the garage's car { m, color, num, stripe }: a garage mesh has no race car, nor the race's loose parts yet)
     if (!v || !v.body) return false; garageUndo(v); if (!s) return true;
@@ -12759,6 +12909,8 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  // (tests) a car's hanging parts and their swing: a now, s drawn (rad past the pose it hangs in), th that pose's angle, -lo..hi the stops, g its lowest point over the road
+  const hangInfo = (c) => { const v = viewOf(c), L = v && v.kit && v.kit.hang; return L ? { on: !!v.hangOn, parts: L.map(H => ({ n: H.n, a: H.a, w: H.w, s: H.s, th: H.th, lo: H.lo, hi: H.hi, g: H.g, road: H.road })) } : null; };
+  return { ext: EXT, hangInfo, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
