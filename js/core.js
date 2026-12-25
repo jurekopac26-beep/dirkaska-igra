@@ -10266,7 +10266,7 @@ const Core = (function () {
   const CHAMP_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], PLAYER_KEY = 'TI';
   const CHAMPS = [
     // (36 tracks were removed 22. 12. 2026: the Home Cup keeps the lake and Tuscany, Short tracks Tuscany and Monaco)
-    { id: 'domaci', name: 'Domači pokal', desc: 'Dve kratki proge za začetek: jezero in Toskana.', tracks: ['jezero', 'toskana'],
+    { id: 'domaci', name: 'Domači pokal', desc: 'Dve kratki progi za začetek: jezero in Toskana.', tracks: ['jezero', 'toskana'],
       en: { name: 'Home Cup', desc: 'Two short tracks to begin with: a lake and Tuscany.' } },
     { id: 'superstars', name: 'Kratke proge', desc: 'Dve kratki progi: Toskana z boksi in Monako.', tracks: ['toskana', 'monaco'],
       en: { name: 'Short tracks', desc: 'Two short tracks: Tuscany with pits, and Monaco.' } },
