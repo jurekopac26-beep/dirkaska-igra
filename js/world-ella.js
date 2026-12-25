@@ -157,6 +157,67 @@
       for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { if (x + dx < -10 || x + dx > n + 10 || y + dy < -10 || y + dy > n + 10) continue; g.beginPath(); g.ellipse(x + dx, y + dy, l, w, a, 0, TAU); g.fill(); } }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eLeafT = t);
   }
+  // the ground's own patterns, one texture (read only by eGndMat): r grass from above (tussocks: each one's blades out from its middle, dark between
+  // them), g bare earth (clods, small stones), b a wall's stones in rough courses with their joints
+  let eGndT = null;
+  function eGndTex() {
+    if (eGndT) return eGndT;
+    const n = 512, R = rng(9932), cv = (v) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = grey(v); g.fillRect(0, 0, n, n); return { c, g }; };
+    const grey = (v) => { v = clamp(Math.round(v), 0, 255); return 'rgb(' + v + ',' + v + ',' + v + ')'; };
+    const wrap = (x, y, r, f) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) if (x + dx > -r && x + dx < n + r && y + dy > -r && y + dy < n + r) f(x + dx, y + dy); };
+    const A = cv(46), E = cv(122), S = cv(62), g = A.g, e = E.g, z = S.g; g.lineCap = 'round';
+    for (let k = 0; k < 360; k++) {
+      const x = R() * n, y = R() * n, r = 20 + R() * 32, q = 0.66 + 0.4 * R(), bl = []; for (let j = 0; j < 17; j++) bl.push([R() * TAU, 0.5 + 0.5 * R(), (R() - 0.5) * 0.8]);
+      wrap(x, y, r + 4, (X, Y) => { for (const [a, b, lw, v] of [[0, 0.5, 5, 66], [0.25, 0.8, 4, 124], [0.55, 1, 2.6, 206]]) { g.strokeStyle = grey(v * q); g.lineWidth = lw; g.beginPath();
+        for (const [t, l, c] of bl) { const L = r * l; g.moveTo(X + Math.cos(t + c * a) * L * a, Y + Math.sin(t + c * a) * L * a); g.lineTo(X + Math.cos(t + c * b) * L * b, Y + Math.sin(t + c * b) * L * b); } g.stroke(); } });
+    }
+    const dot = (c, x, y, a, b, t) => { c.beginPath(); c.ellipse(x, y, a, b, t, 0, TAU); c.fill(); };
+    for (let k = 0; k < 90; k++) { const x = R() * n, y = R() * n, r = 14 + R() * 44, v = R() < 0.5 ? 84 : 164; e.globalAlpha = 0.16; e.fillStyle = grey(v); wrap(x, y, r, (X, Y) => dot(e, X, Y, r, r * 0.7, k)); }
+    e.globalAlpha = 1;
+    for (let k = 0; k < 900; k++) { const x = R() * n, y = R() * n, r = 1.2 + 6.5 * Math.pow(R(), 3), v = 96 + R() * 110, t = R() * 3; wrap(x, y, r + 3, (X, Y) => { e.fillStyle = grey(52); dot(e, X + r * 0.3, Y + r * 0.4, r, r * 0.75, t); e.fillStyle = grey(v); dot(e, X, Y, r, r * 0.75, t); }); }
+    const ys = [0]; for (let k = 0; k < 11; k++) ys.push(ys[k] + 0.7 + 0.6 * R());
+    for (let k = 0; k < 11; k++) {
+      const y0 = ys[k] / ys[11] * n, y1 = ys[k + 1] / ys[11] * n, h = y1 - y0, xs = [0], m = Math.round(n / (h * 1.55)), of = R() * n; for (let j = 0; j < m; j++) xs.push(xs[j] + 0.55 + 0.9 * R());
+      for (let j = 0; j < m; j++) {
+        const x0 = xs[j] / xs[m] * n + of, w = (xs[j + 1] - xs[j]) / xs[m] * n, v = 128 + 100 * R(), p = []; for (const [a, b] of [[0.16, 0.05], [0.84, 0.05], [0.95, 0.24], [0.95, 0.78], [0.82, 0.95], [0.18, 0.95], [0.05, 0.76], [0.05, 0.22]]) p.push([(a + (R() - 0.5) * 0.09) * w, (b + (R() - 0.5) * 0.09) * h]);
+        for (const dx of [-n, 0]) for (const [d, q] of [[2, 0.62], [0, 1]]) { z.fillStyle = grey(v * q); z.beginPath(); p.forEach(([a, b], i) => z[i ? 'lineTo' : 'moveTo'](x0 % n + dx + a, y0 + b * (d ? 1 : 0.93) + d)); z.closePath(); z.fill(); }
+      }
+    }
+    const ia = g.getImageData(0, 0, n, n), ie = e.getImageData(0, 0, n, n).data, iz = z.getImageData(0, 0, n, n).data, d = ia.data; for (let o = 0; o < d.length; o += 4) { d[o + 1] = ie[o]; d[o + 2] = iz[o]; }
+    g.putImageData(ia, 0, 0); const t = new THREE.CanvasTexture(A.c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (eGndT = t);
+  }
+  // the ground: over a ground material m (its grit times the vertex colour) the patterns above, told apart by the vertex colour itself: grass (green
+  // well over blue) in tussocks with straw tips; where it runs into bare earth, no even blend but tufts with the red soil between them; earth with
+  // clods and stones; a steep bare face in layers (the weathered gneiss); an upright wall's (key 'zid'; warm grey, the concrete is colder) of stones.
+  // Coordinates: the ground's own, 10 m to one (a wall's: along it and up)
+  function eGndMat(m, key) {
+    const pre = m.onBeforeCompile, tx = { value: eGndTex() };
+    m.extensions = { derivatives: true };
+    m.onBeforeCompile = (sh, r) => {
+      pre.call(m, sh, r); sh.uniforms.eGnd = tx;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEgP;').replace('#include <project_vertex>', '#include <project_vertex>\nvEgP = transformed;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eGnd;\nvarying vec3 vEgP;').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        '{',
+        '  vec3 egV = max( vColor, vec3( 0.02 ) ), egC = egV, egT = texture2D( eGnd, vUv * 2.0 ).rgb; float egF = texture2D( eGnd, vUv * 0.23 + vec2( 0.37, 0.11 ), 3.0 ).r - 0.4;',
+        '  float egA = smoothstep( 0.2, 0.36, ( egV.g - egV.b ) / ( egV.g + egV.b ) ), egR = smoothstep( 0.05, 0.15, ( egV.r - egV.g ) / ( egV.r + egV.g ) );',
+        '  float egU = 1.0 - smoothstep( 0.5, 0.8, abs( normalize( cross( dFdx( vEgP ), dFdy( vEgP ) ) ).y ) );',
+        '  float egM = smoothstep( 0.3, 0.7, egA + 4.0 * egA * ( 1.0 - egA ) * ( ( egT.r - 0.4 ) * 0.9 + egF * 0.8 ) );',
+        '  egC += ( egM - egA ) * ( vec3( 0.27, 0.4, 0.15 ) - mix( vec3( 0.5, 0.33, 0.23 ), vec3( 0.43, 0.37, 0.31 ), egU ) );',
+        '  egC *= mix( vec3( 1.0 ), ( 0.42 + egT.r * 1.4 ) * ( 1.0 + egF * vec3( 1.1, 0.55, 0.1 ) ), egM );',
+        '  egC += egM * smoothstep( 0.5, 0.85, egT.r ) * vec3( 0.08, 0.05, 0.005 );',
+        '  egC *= mix( 1.0, 0.5 + egT.g * 1.05, ( 1.0 - egM ) * max( egR, egU * 0.5 ) );',
+        '  if ( egU > 0.0 ) {',
+        '    float egX = ( egV.r - egV.b ) / ( egV.r + egV.b ), egL = 0.3 + 1.45 * texture2D( eGnd, vec2( ( vEgP.x + vEgP.z ) * 0.05, vEgP.y * 0.3 + ( vEgP.x - vEgP.z ) * 0.025 ) ).g;',
+        key === 'zid' ? '    egL = mix( egL, 0.24 + texture2D( eGnd, vUv * 3.4 ).b * 1.25, 1.0 - smoothstep( 0.1, 0.13, egX ) );' : '',
+        '    egC *= mix( 1.0, egL, egU * ( 1.0 - egM ) * smoothstep( 0.04, 0.055, egX ) );',
+        '  }',
+        '  diffuseColor.rgb *= egC / egV;',
+        '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaTla-' + key;
+    return m;
+  }
   // the plants' material: the soft clumps (their shape as it was agreed, docs/realizem.md) with the leaves' pattern on them, laid by the place in the
   // world (no coordinates in the shapes: not a vertex more), and a leafy instead of a cut edge where a clump turns away from the camera; the
   // bark (redder than green) stays plain. The cut near the car's line (ouCutMat) stays in front of it
@@ -182,7 +243,7 @@
     return m;
   }
   function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them) in the soft look A (AB, docs/drevesa-a.md): 0 a broadleaf tree of the
-    // forest (a jak or a mango: a dark, dense crown of three clumps), 1 a tall grevillea or eucalyptus (a pale trunk, an airy grey-green crown in
+    // forest (a jak or a mango: a dark, dense crown of four clumps), 1 a tall grevillea or eucalyptus (a pale trunk, an airy grey-green crown in
     // tiers), 2 a palm (an areca or a kitul: a slim ringed trunk, a crown of arching fronds), 3 a banana (a short green stem, broad drooping
     // leaves), 4 a shrub (a few low clumps), 5 a tuft of tall grass (leaning blades); by the road, where the camera sees them close: 6 the broadleaf tree
     // and 7 the tall slim one again, of more and smaller clumps on a forking trunk
@@ -353,7 +414,7 @@
     /* ---- terrain tiles; the streams' water in their ravines (Spa's brook shader: it flows, white where it runs steep), under each bridge across
        the gully; the culverts' headwalls where a stream passes under the road ---- */
     let nFar = 0, nWater = 0; const culv = [];
-    const tMat = pkGroundMat();
+    const tMat = eGndMat(pkGroundMat(), 'tla');
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -399,7 +460,7 @@
        bridges the deck's edge (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = eGndMat(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), 'zid');
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.5;
@@ -430,7 +491,7 @@
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.8 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.86) k -= 0.05; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 0.98]; };
-      const wht = [0.94, 0.93, 0.88], gc = [0.56, 0.44, 0.36], wallC = [0.42, 0.4, 0.36], copeC = [0.6, 0.58, 0.54], conc = [0.64, 0.63, 0.6];
+      const wht = [0.94, 0.93, 0.88], gc = [0.56, 0.44, 0.36], wallC = [0.62, 0.585, 0.525], copeC = [0.6, 0.58, 0.54], conc = [0.64, 0.63, 0.6];
       // the concrete drain on the cut's side: runs of 10 m and more; its colour begins at its own edge (vg: the grass's colour there, for the verge up to it, else the concrete's ran out over the whole verge as a white smear)
       const upR = [-1, 1].map((side) => { const a = []; for (let i = 0; i < N; i++) a.push(gAt(i, side, (side > 0 ? T.br[i] : T.bl[i]) + 1.9) > 0.35);
         for (let i = 0; i < N;) { let j = i; while (j < N && a[j] === a[i]) j++; if (a[i] && (j - i) * T.ds < 10) a.fill(false, i, j); i = j; } return a; }), vg = [{}, {}];
@@ -444,14 +505,15 @@
           const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw)).slice(); })); } return a; });
       const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); return c; };   // (a wall's last station: its foot in the ground's colour)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const wS = [-1, 1].map((side, si) => { const a = [0]; for (let i = 1; i < N; i++) { const o = side * (vp[si][i][3][0]), p = Pt(i - 1, o, 0), q = Pt(i, o, 0); a.push(a[i - 1] + Math.hypot(q[0] - p[0], q[2] - p[2])); } return a; });   // (along the walls' faces: their stones' coordinate)
       const solid = (s) => hairS.some(h => Math.abs(s - h) < 55), dashOn = (s) => solid(s) || (s % 9) < 3;
       const iL0 = Math.floor(3 / T.ds) + 1;   // (the lines' first station: as the centre line's, i * T.ds > 3)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
-        const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gw = new GB(true);
+        const gr = new GB(true), gl = new GB(), gv = new GB(true), gw = new GB(true);
         if (SC) { const a = Math.max(c0, iL0), b = Math.min(c0 + 60, N - 3); if (a < b) for (const sd of [-1, 1]) { const o0 = Math.min(sd * (w - 0.32), sd * (w - 0.2)), o1 = Math.max(sd * (w - 0.32), sd * (w - 0.2));   // (the white edge lines, open at the side roads' mouths)
           for (const run of SC.tek(sd > 0 ? 1 : 0, 2, a, b)) for (let k = 0; k + 1 < run.length; k++) { const f0 = run[k], f1 = run[k + 1]; gl.quadUp(PtF(f0, o0, 0.034), PtF(f0, o1, 0.034), PtF(f1, o1, 0.034), PtF(f1, o0, 0.034), [wht, wht, wht, wht]); } } }
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
-          const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
+          const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           if (i * T.ds > 3 && j < N - 2) {
@@ -460,20 +522,20 @@
           }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, end = !bk[si][i] !== !bk[si][j], ei = end && vEnd[si][i], ej = end && vEnd[si][j], ci = ei ? cEnd(si, i, ei) : vc[si][i], cj = ej ? cEnd(si, j, ej) : vc[si][j], qi = ei || vp[si][i], qj = ej || vp[si][j];
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            { const a = Pt(i, side * w, 0.012), b = Pt(i, side * (w + sw), -0.02), c = Pt(j, side * (w + sw), -0.02), d = Pt(j, side * w, 0.012); gv.quadUp(a, b, c, d, [gc, ci[0], cj[0], gc], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the worn shoulder runs out into the verge's grass)
             for (let k = 0; k < 5; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 3 && (qi[4][1] < -2.6 || qj[4][1] < -2.6 || end) && (end || !bk[si][i]) && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
+              if (k === 3 && (qi[4][1] < -2.6 || qj[4][1] < -2.6 || end) && (end || !bk[si][i]) && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
               else if (k >= 3 && deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the deck's edge and its underside)
               else gv.quadUp(a, b, c, d, [ci[k], k === 1 && vg[si][i] || ci[k + 1], k === 1 && vg[si][j] || cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
-              const q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
-              gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
+              const q = 0.95 + 0.07 * rpHash(i >> 3, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.86 * q, wallC[1] * 0.86 * q, wallC[2] * 0.86 * q];
+              gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [[wS[si][i] / 10, A[1] / 10], [wS[si][j] / 10, B[1] / 10], [wS[si][j] / 10, C[1] / 10], [wS[si][i] / 10, D[1] / 10]], [wc2, wc2, dk, dk]);
               const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.3, 0.36, 0.17];
               gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gv, gMat); addM(gw, gMat);
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), eGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, eGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
