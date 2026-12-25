@@ -8,6 +8,7 @@
 //   start    a pile-up at the start: the whole field (19 rivals) on the grid, eight of the rearmost stalled in a tight block behind it,
 //            the player into the block at 160 km/h, three more rivals right behind it at 150 km/h; how many rivals were knocked is printed (at least 6 is asked)
 //   tbone120 the player square into the side of a rival standing across the road at 120 km/h
+//   gneca12  the crowd of 12 (the scene gneca of tools/trki/slike-scenariji.json): the player among eight cars at 110 km/h, three standing across the road
 // Printed for a scene: the frames before the touch (pred), the busiest frame after it by draw calls and by vertices (vrh), the mean of
 // the 6 s (povp), and what the busiest frames are made of: every draw put down to the world, the cars (a part hanging on its car is
 // the car's), the shed pieces (Race.debris: flying, and lying on the road), instanced effects outside the world (the glass shards),
@@ -21,13 +22,17 @@
 //   --razrez 0.6            the cars of the frame that far after the touch: each one's draws by what of the car they are
 //   --slika f.png [--slika-t 0.6]   that frame drawn for real and saved (844 x 390, the chase camera)
 //   --xltk 99               the pile-up's rule (render.js xLtCut): how many knocked rivals keep their own panels (99: the rule off)
+//   --cas 3                 the TIME instead of the draws' breakdown: so many runs of the scene; the processor's time of one race step (1/120 s) and
+//                           of one frame's making (Render.frame; the draws are not made, so the graphics chip's work is not in it), before the
+//                           touch and after it. Compare two copies of the game only when nothing else runs on the machine, by turns
+//   --root <folder>         the game from another folder (a copy before the change); the default: this one
 // Writes test-results/obremenitev/trk.json (every frame of every scene).
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame } from '../../tests/browser/lib.mjs';
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; }, has = (k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const dets = (flag('--dmgdet') || '1,0').split(',').map(Number), proga = flag('--proga') || 'spa', secs = +(flag('--s') || 6), detajl = flag('--detajl') || 'low', risi = has('--risi'), razrez = flag('--razrez'), slika = flag('--slika'), slikaT = +(flag('--slika-t') || 0.6), xltk = flag('--xltk');
+const dets = (flag('--dmgdet') || '1,0').split(',').map(Number), proga = flag('--proga') || 'spa', secs = +(flag('--s') || 6), detajl = flag('--detajl') || 'low', risi = has('--risi'), razrez = flag('--razrez'), slika = flag('--slika'), slikaT = +(flag('--slika-t') || 0.6), xltk = flag('--xltk'), cas = +(flag('--cas') || 0), root = path.resolve(flag('--root') || REPO);
 // m: metres after the start (the straights tools/trki/slike-scenariji.json uses on Spa); igralec / tekmeci: the road's frame there
 // (naprej along it, desno across it to the right, kot the nose's angle to the road, do_ograje: the nearest corner that far from the barrier)
 const SCENES = {
@@ -36,6 +41,8 @@ const SCENES = {
     rivali: [[24, -2.3, 20, 0], [24, 0, -15, 0], [24, 2.3, 25, 0], [28.8, -2.3, -25, 0], [28.8, 0, 90, 0], [28.8, 2.3, 15, 0], [33.6, -1.3, -20, 0], [33.6, 1.3, 30, 0],
       [-9, -2.6, 0, 150], [-9, 2.6, 0, 150], [-16, 0, 0, 150]].map(([naprej, desno, kot, kmh]) => ({ naprej, desno, kot, kmh })) },
   tbone120: { naslov: 'T-bone: square into the side of a standing rival at 120 km/h', tekmeci: 1, m: 1700, igralec: { naprej: 0, desno: 0, kot: 0, kmh: 120 }, rivali: [{ naprej: 16.8, desno: 0, kot: 90, kmh: 0 }] },
+  gneca12: { naslov: 'a crowd of 12 at 110 km/h, three cars standing across the road', tekmeci: 11, m: 1700, igralec: { naprej: 0, desno: 0, kot: 0, kmh: 110 },
+    rivali: [[30, 0.4, 78, 0], [9.5, 0.3, 0, 110], [8, -3.1, 1, 112], [9, 3.3, -1, 111], [1, -2.9, 0, 113], [-1, 3, 0, 112], [-13, 0.2, 0, 116], [-12, -3.2, 0, 114], [-14, 3.2, 0, 115], [31, -4.9, 62, 0], [34, 4.9, -70, 0]].map(([naprej, desno, kot, kmh]) => ({ naprej, desno, kot, kmh })) },
 };
 const names = args.length ? args : Object.keys(SCENES);
 if (names.some(n => !SCENES[n]) || dets.some(d => d !== 0 && d !== 1)) { console.log('usage: node tools/trki/obremenitev-trk.mjs [' + Object.keys(SCENES).join('|') + ' …] [--dmgdet 1,0] [--proga spa] [--s 6] [--detajl low|high] [--risi]'); process.exit(2); }
@@ -76,7 +83,7 @@ function stageAndCount(o) {
   // this step's knocks, read before the game clears them; who was knocked at all
   const hit = { car: 0, wall: 0 }, knocked = new Set(), core = R.step;
   R.step = function (dt) { const r = core.call(this, dt); hit.car = P.hitCar || 0; hit.wall = P.hitWall || 0; for (const c of others) { if (c.hitCar > 0) knocked.add(c); if (c.locked) { c.stuckT = 0; c.wrongT = 0; } } return r; };
-  const inP = { thr: 0 }, one = () => { hit.car = hit.wall = 0; g.sim(STEP, false, 0, inP.thr, 0); };
+  let msK = 0; const inP = { thr: 0 }, one = () => { hit.car = hit.wall = 0; const t0 = performance.now(); g.sim(STEP, false, 0, inP.thr, 0); msK += performance.now() - t0; };
   let thP = tP.v > 1 ? 0.3 : 0;
   for (let k = 0; k < 150; k++) {   // (on the spot: the throttle that holds the speed is found)
     back(P, tP); staged.forEach((c, j) => back(c, tB[j])); inP.thr = thP; one();
@@ -99,16 +106,16 @@ function stageAndCount(o) {
       for (const k of Object.keys(v)) { const x = v[k]; if (!x || typeof x !== 'object' || k === 'grp' || k === 'bodyG' || k === '__role') continue; if (x.isObject3D) put(x, k); else if (k === 'far') put(x.mesh, 'far'); else if (Array.isArray(x)) x.forEach((o, i) => put(o, k + '.' + i)); else if (!x.isMaterial && !x.isBufferGeometry) for (const n of Object.keys(x)) put(x[n], k + '.' + n); } }
     let role = '?'; for (let q = obj; q && q !== top; q = q.parent) { const n = v.__role.get(q); if (n) { role = n + (q === obj ? '' : '>'); break; } }
     return { id: v.car.id, role }; };
-  RR.renderBufferDirect = function (cam, sc, geo, mat, obj) { const c0 = __gl.calls, v0 = __gl.verts, res = orig.apply(this, arguments); if (rec) { const k = kindOf(obj); rec.c[k] += __gl.calls - c0; rec.v[k] += __gl.verts - v0;
+  if (!o.cas) RR.renderBufferDirect = function (cam, sc, geo, mat, obj) { const c0 = __gl.calls, v0 = __gl.verts, res = orig.apply(this, arguments); if (rec) { const k = kindOf(obj); rec.c[k] += __gl.calls - c0; rec.v[k] += __gl.verts - v0;
     if (cut && k === 1) { const r = roleOf(obj); if (r) { const sh = mat.isMeshDepthMaterial || mat.isMeshDistanceMaterial, m = cut[r.id] || (cut[r.id] = {}), n = r.role + (sh ? '/s' : ''); m[n] = (m[n] || 0) + (__gl.calls - c0); } }
     else if (cut && k === 2) { const m = cut.deli || (cut.deli = {}); let top = obj; while (top.parent && top.parent.type !== 'Scene') top = top.parent; const n = (top.userData.xDeb ? 'road' : 'flying') + (top.userData.kit ? ' kit' : '') + ':' + (mat.name || mat.type) + (mat.isMeshDepthMaterial || mat.isMeshDistanceMaterial ? '/s' : ''); m[n] = (m[n] || 0) + (__gl.calls - c0); }
     else if (cut && k === 5) { const m = cut.drugo || (cut.drugo = {}), n = (obj.name || (obj.parent && obj.parent.name) || obj.type) + ':' + (mat.name || mat.type) + (mat.vertexColors ? ' vc' : '') + (mat.isMeshDepthMaterial || mat.isMeshDistanceMaterial ? '/s' : ''); m[n] = (m[n] || 0) + (__gl.calls - c0); } } return res; };   // (drugo, the rest: by the object's or its parent's name and its material)
   const frame = (dt) => {
     for (const c of R.cars) { const v = Render.viewOf(c); if (v && v.grp) carG.add(v.grp); }   // (a view built again after a knock)
     if (R.debris) for (const d of R.debris) if (d.mesh && d.mesh.isObject3D) deb.add(d.mesh);
-    rec = { c: [0, 0, 0, 0, 0, 0], v: [0, 0, 0, 0, 0, 0] }; const c0 = __gl.calls, v0 = __gl.verts; Render.frame(dt, 1, P, 'chase', {});
+    rec = { c: [0, 0, 0, 0, 0, 0], v: [0, 0, 0, 0, 0, 0] }; const c0 = __gl.calls, v0 = __gl.verts, t0 = performance.now(); Render.frame(dt, 1, P, 'chase', {}); const ms = performance.now() - t0, k2 = msK; msK = 0;
     if (R.debris) for (const d of R.debris) if (d.mesh && d.mesh.isObject3D) deb.add(d.mesh);
-    const I = Render.crashInfo ? Render.crashInfo() : {}, f = { calls: __gl.calls - c0, verts: __gl.verts - v0, c: rec.c, v: rec.v, deli: (R.debris || []).filter(d => !d.dead).length, natleh: I.ground || 0, drobci: I.shards || 0 }; rec = null; return f;
+    const I = Render.crashInfo ? Render.crashInfo() : {}, f = { ms, msK: k2, calls: __gl.calls - c0, verts: __gl.verts - v0, c: rec.c, v: rec.v, deli: (R.debris || []).filter(d => !d.dead).length, natleh: I.ground || 0, drobci: I.shards || 0 }; rec = null; return f;
   };
   try {
     __gl.mute = true; Render.resetCam(); for (let k = 0; k < 30; k++) Render.frame(0.1, 1, P, 'chase', {});   // (the camera there at once)
@@ -150,7 +157,7 @@ async function run(browser, base, name, det) {
     const st = await page.evaluate(([id, det]) => { const g = window.__game; return { ok: !!(g.race && g.race.track.def.id === id), bad: g.quick.q.bad, cv: Core.TX.cv, det: g.S.dmgDet, dmg: g.S.damage, test: !!g.race.track.def.test }; }, [proga, det]);
     if (!st.ok || st.bad.length) throw new Error(`no race on ${proga} (${st.bad.join(', ') || 'the quick entry did not start one'})`);
     if (st.cv !== 6 || +st.det !== det || +st.dmg !== 2) throw new Error(`the page's settings are not the ones asked for: cv ${st.cv}, dmgDet ${st.det}, damage ${st.dmg}`);
-    const r = await page.evaluate(stageAndCount, Object.assign({ secs, risi, razrez: razrez != null ? +razrez : null, slika: !!slika, slikaT, xltk: xltk != null ? +xltk : null }, S));
+    const r = await page.evaluate(stageAndCount, Object.assign({ secs, risi, razrez: razrez != null ? +razrez : null, slika: !!slika, slikaT, xltk: xltk != null ? +xltk : null, cas }, S));
     if (r.png) { const f = slika.replace(/\.png$/, '') + (names.length * dets.length > 1 ? `-${name}-${det}` : '') + '.png'; fs.mkdirSync(path.dirname(path.resolve(f)), { recursive: true }); fs.writeFileSync(f, Buffer.from(r.png.split(',')[1], 'base64')); console.log('picture: ' + f); } delete r.png;
     if (r.error) throw new Error(`${name}, dmgDet ${det}: ${r.error}`);
     if (errors.length) console.log(`(${errors.length} page errors: ${errors.slice(0, 3).join(' | ').slice(0, 300)})`);
@@ -179,12 +186,24 @@ function report(r) {
   return { scena: r.scena, dmgDet: r.dmgDet, pred: [pc, Math.round(pv / 1000)], vrh: [bc.calls, Math.round(bv.verts / 1000)], povp: [mc, Math.round(mv / 1000)], nad: over, zadetih: r.zadetih };
 }
 
-const srv = await serve(), browser = await launch(), all = [], sum = [];
+/* ---------------- --cas: the time of a race step and of a frame's making, all runs of a scene together ---------------- */
+const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))] : 0; };
+function reportTime(rs) {
+  const r = rs[0], line = (tag, fr, two) => { const fms = fr.map(f => f.ms), st = fr.map(f => f.msK * 1000 / two), o = { slicica: { mediana: q(fms, 0.5), povprecje: mean(fms), p95: q(fms, 0.95), max: Math.max(...fms) }, korak: { mediana: q(st, 0.5), povprecje: mean(st), p95: q(st, 0.95), max: Math.max(...st) } };
+    console.log(`  ${tag.padEnd(20)} frame ms: median ${o.slicica.mediana.toFixed(2)}  mean ${o.slicica.povprecje.toFixed(2)}  p95 ${o.slicica.p95.toFixed(2)}  max ${o.slicica.max.toFixed(1)}   |   step µs: median ${o.korak.mediana.toFixed(0)}  mean ${o.korak.povprecje.toFixed(0)}  p95 ${o.korak.p95.toFixed(0)}  max ${o.korak.max.toFixed(0)}   (${fr.length} frames)`); return o; };
+  console.log(`\n${r.scena} · dmgDet ${r.dmgDet} · ${r.avtov} cars · ${rs.length} runs · touch ${r.touch.kaj} at ${r.touch.zapiranje} m/s, rivals knocked ${rs.map(x => x.zadetih).join('/')}`);
+  const pred = line('before the touch', rs.flatMap(x => x.pre), 2), prva = line('the first 0.5 s', rs.flatMap(x => x.post.slice(0, 31)), 2), po = line(`0.5 to ${secs} s`, rs.flatMap(x => x.post.slice(31)), 2);
+  return { scena: r.scena, dmgDet: r.dmgDet, avtov: r.avtov, tekov: rs.length, pred, prva, po };
+}
+
+const srv = await serve(root), browser = await launch(), all = [], sum = [];
 try {
   console.log(`${proga}, 844 x 390, quality normal, detail ${detajl}, shadows, chase, cv 6, damage 2 (Vklop), seed 12345; ${secs} s after the touch, 60 frames a second${risi ? '' : ' (draws counted, not made)'}`);
   console.log('kinds: svet = the world, avti = the cars (and what hangs on them), deli = shed pieces, drobci = instanced effects outside the world (shards), delci = points and sprites, drugo = the rest; calls/vertices (difference to before the touch)');
-  for (const det of dets) for (const n of names) { const r = await run(browser, srv.base, n, det); all.push(r); sum.push(report(r)); }
+  if (cas) { for (const det of dets) for (const n of names) { const rs = []; for (let k = 0; k < cas; k++) rs.push(await run(browser, srv.base, n, det)); sum.push(reportTime(rs)); } }
+  else for (const det of dets) for (const n of names) { const r = await run(browser, srv.base, n, det); all.push(r); sum.push(report(r)); }
 } finally { await browser.close(); await srv.close(); }
+if (cas) { const out = path.join(REPO, 'test-results', 'obremenitev'), f = path.join(out, 'cas.jsonl'); fs.mkdirSync(out, { recursive: true }); fs.appendFileSync(f, sum.map(s => JSON.stringify(Object.assign({ root }, s))).join('\n') + '\n'); console.log(`\nadded to ${path.relative(REPO, f)}`); process.exit(0); }
 console.log('\nscene      dmgDet   pred calls/kv   vrh calls/kv   povp calls/kv   budget');
 for (const s of sum) console.log(`${s.scena.padEnd(10)} ${String(s.dmgDet).padEnd(8)} ${(s.pred[0] + '/' + s.pred[1]).padEnd(15)} ${(s.vrh[0] + '/' + s.vrh[1]).padEnd(14)} ${(s.povp[0] + '/' + s.povp[1]).padEnd(15)} ${s.nad ? 'OVER' : 'ok'}`);
 const out = path.join(REPO, 'test-results', 'obremenitev'); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'trk.json'), JSON.stringify(all));

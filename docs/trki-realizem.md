@@ -2838,3 +2838,59 @@ Veja `trki/nadgradnja-2512`, osnova = M3 (`6f27a9cd6`) in M4 (`2a7e0695f`), spoj
 | avto–avto | sunek po Coulombu, ohranitev gibalne količine, meja vrtenja 9 rad/s tudi v Novi (M4.8) | lahek dotik pod 3° pri 60 km/h zasuka avto za 21° (v resnici 1–2°); gneča |
 | ograja: trda, sprednje kolo, motor, krmilo, avto čez cesto | M3 (`m3-razrez.md`) | – |
 | cisterna, 7-tonska vozila, policija, hidrant in koš, spletna dirka | M4.6; ostalo je v M4 zapisano kot odprto | ostane odprto, ni del te naloge |
+
+### 1. Udrtina ima obliko, smer in gube udarca (`hitOf`, `dentHit` v `js/core.js`; `xFace`, `xPress`, `xFold` v `js/render.js`)
+
+Prej je bila vsaka udrtina okrogla vdolbina, ki je pločevino potisnila proti sredini avta, ne glede na to, kaj je avto zadelo in od kod. Zdaj jedro ob vsaki udrtini zapiše udarec: smer sunka, smer zadete ploskve, hitrost zapiranja, širino tistega, kar je udarilo, in avtov delež hitrosti po masah. Zapis leži ob udrtini (WeakMap), zato stanje avta, vožnja in goldni zanj ne vedo. Risanje iz njega naredi odtis:
+
+- ploskev je ravna in široka toliko, kolikor je bilo široko telo, ki je udarilo: zid čez ves konec avta, nos drugega avta, kolikor ga je zadel, vogal 0,6 m, drog po svoji debelini; rob odtisa se konča v 0,25 m in pol globine;
+- pločevina gre za tri četrtine v smeri udarca (poševen udarec jo potisne tudi vzdolž avta), preostanek proti sredini;
+- pločevina se ne skrči, temveč naguba: višina gub sledi iz izgubljene dolžine; na nosu in zadku gredo gube počez, ena za drugo, na boku so poševne ob robu odtisa.
+
+Brez zapisa (pristanek, vbokline iz garaže, spletna dirka) in pri 16 avtih z lastno tabelo poškodb (`XT_CARS`, odločitev 3B) velja stara oblika natanko kot prej.
+
+### 2. Globina po hitrosti udarca (`xWork`, `xParams` v `js/render.js`)
+
+Globina je bila odvisna samo od odstotka škode, ta pa je namenoma majhen (avto preživi okoli 100 trkov). Bok avta, ki ga je drug avto zadel s 100 km/h, je bil zato vdrt 14 cm, nos avta, ki je udaril, pa skoraj cel. Zdaj globino da hitrost po javnem pravilu preizkusnih trkov (globina raste linearno s hitrostjo, model CRASH3): nos 3,5 cm na vsak m/s nad 2 m/s, zadek 4,2 cm nad 1,5 m/s, bok 4 cm nad 0,8 m/s; ozka stvar (pod 0,5 m) vdre za polovico globlje. Več udarcev v isto mesto se sešteje kot delo (kvadrat globine). Barva odpada po škodi in ne po globini, zato zadeti avto ni ves gol.
+
+| trk (`sokol` in `vortex`, 0,6 s po dotiku) | zadeto mesto | globina prej → potem |
+|---|---|---|
+| s 100 km/h v bok stoječega avta | bok zadetega | 0,14 → 0,35 m |
+| | nos avta, ki je udaril | 0,08 → 0,30 m (in skrajšanje nosa P6 kot prej) |
+| nalet od zadaj, zapiranje 50 km/h | zadek zadetega | 0,04 → 0,24 m |
+| | nos avta, ki je udaril | nič → 0,16 m |
+
+Gibanje je v obeh trkih prej in potem enako. **Za uporabnikov ok**: globina po hitrosti je nova, prav tako zadek, ki se sme nad 14 m/s vdreti globlje od meje 0,30 m (pri 28 m/s do 0,55 m, `X_REAR`), tako kot to za nos že velja po odločitvi o P6. 16 avtov z lastno tabelo ostane pri 0,30 m.
+
+### 3. Gostejša pločevina (`xDensify`, `xDense`, `xAhead`, `xDenser`)
+
+Guba se vidi samo, če jo ima mreža s čim narisati. Igralčev avto ima pod pasom (odbijača, vrata) gostejšo mrežo (`sokol` 20.265 → 22.440 točk, samo ob poškodbi), tekmeci, ki so bili prej brez drobne mreže, dobijo ob udarcu mrežo z razmikom 0,22 m (`sokol` 13.668 točk). Mreža tekmecev se med vožnjo pripravlja vnaprej po 2 ms na sličico, da udarec ne ustavi slike. Podrobne karoserije ostajajo samo igralčeva in pet najbližjih.
+
+### 4. Zadek in stare karoserije (`xTail`, `oldNose`, `repNose`)
+
+Pri udarcu v zadek so luči in njihov sij prej obviseli v zraku, kjer je bila pločevina pred trkom; zdaj gredo s pločevino noter. Pri 11 starih karoserijah (`kaze`, `vortex`, `pico`, `strega`, `rally`, `p206`, `formula`, `lm`, `muscle`, `ev`, `truck`) stekla luči, letve, podvozje in zadnje luči sledijo skrajšanemu nosu in udrtinam. Popravilo v boksih jih pripelje nazaj na mesto.
+
+### 5. Po udarcu v ograjo avto ograjo zapusti (`OGDRS.udarec`, `OGDRS.stik` v `js/trki/drsenje.js`)
+
+V resnici zadnji del avta 0,15–0,3 s za sprednjim udari ob ograjo in avto odide od nje pod 3–10° (jeklo 5–20°). V igri ga je prej v Klasični zakon o zasuku ustavil, ko je bil nos še 5° v ograji, zato zadek ni nikoli udaril, na jeklu pa je drsno trenje že v 60 ms prepolovilo odriv. V fiziki Nova je skok smeri veljal za ovinek: nos je zanihal, gume so avto obrnile nazaj v ograjo. Zdaj avto 0,9 s po prvem pravem udarcu vozi po dvoosnem modelu gum, zadek udari po istem zakonu kot vsak drug dotik. Samo Realistična; vožnja brez dotika je do bita enaka.
+
+Avto `rally`, brez vnosa: delež hitrosti po trku, izhodni kot, čas ob ograji (»ne« = ograje ne zapusti):
+
+| ograja, kot / km/h | Klasična prej → potem | Nova prej → potem |
+|---|---|---|
+| beton 10° / 100 | 91 % 1,0° 0,17 s → 91 % 1,8° 0,16 s | 84 % 0,8° 0,64 s → 91 % 1,8° 0,16 s |
+| beton 20° / 60 | 57 % ne → 80 % 1,7° 0,38 s | 41 % ne → 80 % 1,7° 0,38 s |
+| beton 20° / 100 | 80 % 2,4° 0,17 s → 80 % 3,5° 0,17 s | 71 % 0,9° 0,96 s → 80 % 3,5° 0,17 s |
+| beton 25° / 100 | 73 % 2,9° 0,20 s → 73 % 4,0° 0,20 s | 63 % 1,0° 1,0 s → 73 % 4,0° 0,20 s |
+| beton 20° / 200 | 80 % 2,1° 0,09 s → 80 % 3,2° 0,09 s | 72 % 0,6° 0,57 s → 80 % 2,6° 0,15 s |
+| jeklo 5° / 60 | 68 % ne → 95 % 0,7° 0,24 s | 65 % ne → 94 % 0,4° 0,34 s |
+| jeklo 20° / 60 | 47 % ne → 70 % 1,6° 0,43 s | 26 % ne → 70 % 1,6° 0,43 s |
+| jeklo 20° / 100 | 70 % 0,8° 0,31 s → 70 % 2,7° 0,24 s | 42 % ne → 70 % 2,7° 0,24 s |
+| jeklo 25° / 100 | 61 % 0,9° 0,36 s → 61 % 3,0° 0,29 s | 32 % ne → 61 % 3,0° 0,29 s |
+| jeklo 30° / 60 | 25 % ne → 40 % ne | 10 % ne → 39 % ne |
+
+Zadek udari 0,17–0,19 s (beton) oziroma 0,23–0,28 s (jeklo) za nosom, škoda je praktično enaka kot prej. Dve sekundi po udarcu pod 20° pri 100 km/h je avto od betona v Klasični 3,4 m (prej 3,1), v Novi 2,7 m (prej 0), od jekla v obeh 1,8 m (prej 0,6 in 0).
+
+### 6. Rahel bočni dotik v fiziki Nova (`K.nvP` v `js/core.js`)
+
+Zasuk 21° iz popisa zgoraj ni bil posledica trka: orodje drži volan 1,5 s v drugi avto, isti ukazi brez drugega avta dajo 25,5°. Brez volana je bila napaka samo v fiziki Nova, kjer je skok smeri po sunku spet veljal za ovinek. Rahel dotik (bok ob bok, zapiranje 3°): pri 60 km/h zasuk 4,1 → 1,5°, pri 120 km/h 4,9 → 2,2°, pri 200 km/h 2,9 → 3,0°. Klasična je nespremenjena (0,7°, 1,9°, 2,7°). V celotni razpredelnici trkov avto–avto je Klasična enaka v 66 od 66 prizorov, Nova se spremeni v 50 od 66 (zasuk večinoma manjši, odboj in škoda enaka).

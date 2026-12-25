@@ -10,6 +10,8 @@
   "Odpadli deli (--deli; scenariji deli*, svez*, klanec*, kolo, sam120, kolosam): tekmec z do_ograje sam zapelje v ograjo (bočna razdalja njegovega najbližjega vogala), igralec s kmh 0 stoji in gleda.",
   "nacet (0..1): škoda avta pred trkom, razporejena po vsem avtu; udarci: prejšnji udarci v točko avta { naprej, desno: deleža polovice dolžine in širine od sredine, skoda }. Kar ti udarci odbijejo, v tem trku ni več na avtu.",
   "skoda: nastavitev Škoda (1 Samo videz, privzeto v igri; 2 Vklop: kolesa odpadejo samo tako). avto: igralčev avto (tekmec vozi, kar določa njegov razred: tiger -> TIGER GT, ki ima kolesa med deli).",
+  "gneca: seznam še drugih tekmecev z istimi polji kot tekmec; med seboj in igralca se na začetku ne smejo dotikati. Prvi dotik je tedaj prvi med katerima koli dvema od teh avtov.",
+  "dotik_ob: sekunda, ki velja za dotik, če se na eni strani nič ne zadene (avto pelje skozi oviro, ki je tista različica igre ne pozna); vzemi stik.s druge strani.",
   "izrez [x0, y0, x1, y1]: del slike igre, ki ga slika pokaže (deleži; z večjo --velikost je to bližnji pogled iste kamere). pripis: dodatek v podnaslov. casi in cakaj lahko določi tudi scenarij.",
   "Svež avto v privzeti škodi ob prvem trku ne izgubi skoraj nič (sprednji in zadnji deli držijo do 70 % škode), zato je tekmec v teh scenarijih že načet (nacet 0.85): izgubi 5 delov pri 60, 120 in 200 km/h. Svež (svez100, svez200) pri 20° izgubi do 90 km/h nič, od 100 do 200 km/h samo desno ogledalo.",
   "Mejnik M2 (6. 12. 2026): scenarija kolo in kolosam kažeta odpadlo kolo. Korak K paketa P (odpadlo kolo) pride z mejnikom M3; do takrat tečeta po dosedanjem pravilu koles in se za slike zdaj/potem mejnika M2 ne uporabljata."
@@ -193,6 +195,47 @@
    "skoda": 2,
    "pripis": "desni sprednji vogal zmečkan že prej",
    "igralec": { "do_ograje": 5, "kot": 20, "kmh": 200, "nacet": 0.35, "udarci": [{ "naprej": 1, "desno": 1, "skoda": 0.25 }], "zavora": 1 }
+  },
+  "zadaj50": {
+   "naslov": "Od zadaj pri 50 km/h razlike",
+   "opis": "tekmec s 130 km/h naravnost v zadek igralca, ki vozi 80 km/h: zadek igralčevega avta od blizu",
+   "m": 1700,
+   "igralec": { "desno": 0, "kot": 0, "kmh": 80 },
+   "tekmec": { "naprej": -9, "desno": 0, "kot": 0, "kmh": 130 }
+  },
+  "zadaj50o": {
+   "naslov": "Od zadaj pri 50 km/h razlike, z zamikom",
+   "opis": "kot zadaj50, tekmec za pol širine v desno: zadene desno polovico zadka",
+   "m": 1700,
+   "igralec": { "desno": 0, "kot": 0, "kmh": 80 },
+   "tekmec": { "naprej": -9, "desno": 0.9, "kot": 0, "kmh": 130 }
+  },
+  "zadaj100": {
+   "naslov": "Od zadaj pri 100 km/h razlike",
+   "opis": "tekmec s 160 km/h naravnost v zadek igralca, ki vozi 60 km/h",
+   "m": 1700,
+   "igralec": { "desno": 0, "kot": 0, "kmh": 60 },
+   "tekmec": { "naprej": -12, "desno": 0, "kot": 0, "kmh": 160 }
+  },
+  "gneca": {
+   "naslov": "Gneča: 12 avtov, trije stojijo počez na cesti",
+   "opis": "igralec sredi osmih avtov pri 110 km/h, pred njimi trije počez stoječi; po prvem dotiku nihče ne vozi (brez plina, volana in zavore)",
+   "m": 1700,
+   "casi": [0, 0.5, 1.2, 2.5],
+   "igralec": { "desno": 0, "kot": 0, "kmh": 110 },
+   "tekmec": { "naprej": 30, "desno": 0.4, "kot": 78, "kmh": 0 },
+   "gneca": [
+    { "naprej": 9.5, "desno": 0.3, "kot": 0, "kmh": 110 },
+    { "naprej": 8, "desno": -3.1, "kot": 1, "kmh": 112 },
+    { "naprej": 9, "desno": 3.3, "kot": -1, "kmh": 111 },
+    { "naprej": 1, "desno": -2.9, "kot": 0, "kmh": 113 },
+    { "naprej": -1, "desno": 3, "kot": 0, "kmh": 112 },
+    { "naprej": -13, "desno": 0.2, "kot": 0, "kmh": 116 },
+    { "naprej": -12, "desno": -3.2, "kot": 0, "kmh": 114 },
+    { "naprej": -14, "desno": 3.2, "kot": 0, "kmh": 115 },
+    { "naprej": 31, "desno": -4.9, "kot": 62, "kmh": 0 },
+    { "naprej": 34, "desno": 4.9, "kot": -70, "kmh": 0 }
+   ]
   }
  }
 }
