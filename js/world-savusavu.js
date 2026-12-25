@@ -322,12 +322,22 @@
       if (q > keep || !free(x, z)) continue;
       put(high, x, top(x, z), z, w, w * (0.66 + 0.4 * R()), 0.8 + 0.3 * R(), kind >= 0 ? kind : pick(R(), [0.4, 4, 0.36, 6, 0.24, 10])); st.grm = (st.grm || 0) + 1;
     }
+    // sedge in the grown-over pond at 420 m, and long grass left standing round the pitch
+    for (const Lk of k.P.lakes) if (meadow(Lk)) for (let x = Lk.x0 - 1; x < Lk.x1 + 1; x += 1.15) for (let z = Lk.z0 - 1; z < Lk.z1 + 1; z += 1.15) {
+      const px = x + R(), pz = z + R(), e = vrWater(px, pz).e, r = R(), r2 = R(); if (e < -1.2 || r > 0.35 + 0.45 * clumps(px * 0.6, pz * 0.6)) continue;
+      const w = 0.7 + 0.6 * r2; put(low, px, Math.max(Lk.h, caGround(px, pz)), pz, w, w * (0.8 + 0.5 * R()), 0.68 + 0.26 * R(), r2 < 0.62 ? 9 : 1); st.sas = (st.sas || 0) + 1;
+    }
+    for (let j = 0; j < 4; j++) { const [ax, az] = FIELD[j], [bx, bz] = FIELD[(j + 1) % 4], l = Math.hypot(bx - ax, bz - az), ox = (bz - az) / l * -FIELD_IN, oz = (bx - ax) / l * FIELD_IN;
+      for (let q = 0; q < l; q += 0.45) { const o = 1.1 + 1.5 * R(), x = ax + (bx - ax) * q / l + ox * o, z = az + (bz - az) * q / l + oz * o, n = vrNear(x, z), w = 0.55 + 0.4 * R(); if (n.i >= 0 && n.dd < 0.5) continue; put(low, x, caGround(x, z), z, w, w * (0.55 + 0.4 * R()), 0.9 + 0.25 * R(), R() < 0.6 ? 1 : 3); } }
     edgeMeshes(root, tex, [[tuftGeo(), low, 'svTrava'], [bushGeo(), high, 'svGrm']], far, st);
   }
+  // the football pitch, OpenStreetMap's outline (way 1232624466; js/world-realizem15-savusavu.js draws its turf and its goals)
+  const meadow = (Lk) => Lk.z1 > -1000;   // the grassed-over pond at 420 m (the other three lie by the shore, past 2800 m)
+  const FIELD = [[-256.9, -1231.1], [-278.1, -1229.9], [-280.0, -1261.0], [-258.8, -1262.2]], FIELD_IN = ((FIELD[1][1] - FIELD[0][1]) * (FIELD[2][0] - FIELD[0][0]) - (FIELD[1][0] - FIELD[0][0]) * (FIELD[2][1] - FIELD[0][1])) > 0 ? 1 : -1;   // (which side of the outline is inside)
   // The worn earth beside the asphalt: a strip on the verge whose outline comes from a noise picture, wide in one place and gone in the next (more of it
   // on the inside of the bends and in the settlement: an assumption, no source maps the shoulders). Its colour is measured: the unpaved roads here in the
   // same composite, against the ground beside them, with the road over half of a 10 m cell: 1.03 : 1 : 0.73, a third brighter than the grass
-  function wornEdge(k, out, free) {
+  function wornEdge(k, out, free, P0) {
     if (typeof document === 'undefined') return 0;
     const N = 128, px = new Uint8Array(N * N * 4), R = rng(5521), grid = (n) => { const g = Array.from({ length: n * n }, R), at = (a, b) => g[(a % n) + (b % n) * n]; return (u, v) => { const i = Math.floor(u * n), j = Math.floor(v * n), t = u * n - i, w = v * n - j, p = t * t * (3 - 2 * t), q = w * w * (3 - 2 * w); return lerp(lerp(at(i, j), at(i + 1, j), p), lerp(at(i, j + 1), at(i + 1, j + 1), p), q); }; };
     const n1 = grid(5), n2 = grid(13), n3 = grid(37), n4 = grid(64);
@@ -341,7 +351,13 @@
     const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     mat.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb; diffuseColor.a = 0.92 * smoothstep( 0.0, 0.2, vColor.a - diffuseColor.a * 0.9 );'); };
     mat.customProgramCacheKey = () => 'svPrst';
-    const i0 = Math.max(1, Math.round((T.startS - 40) / T.ds)), i1 = Math.min(T.N - 2, Math.round((T.finishS + 150) / T.ds)), PART = Math.round(170 / T.ds), C = [0.47, 0.455, 0.385]; let parts = 0;
+    let parts = 0;
+    const lay = (P, U, Q, I, name) => {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Q, 4)); geo.setIndex(I); geo.computeVertexNormals(); geo.computeBoundingSphere();
+      if (geo.attributes.normal.array[1] < 0) { for (let q = 0; q < I.length; q += 3) { const t = I[q + 1]; I[q + 1] = I[q + 2]; I[q + 2] = t; } geo.setIndex(I); geo.computeVertexNormals(); }
+      const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; k.root.add(m); parts++;
+    };
+    const i0 = Math.max(1, Math.round((T.startS - 40) / T.ds)), i1 = Math.min(T.N - 2, Math.round((T.finishS + 150) / T.ds)), PART = Math.round(170 / T.ds), C = [0.47, 0.455, 0.385];
     for (let p0 = i0; p0 < i1; p0 += PART) {
       const P = [], U = [], Q = [], I = [], e = Math.min(i1, p0 + PART);
       for (const side of [-1, 1]) for (let i = p0; i <= e; i++) {
@@ -354,10 +370,32 @@
         }
         if (i < e) for (let q = 0; q < 2; q++) { const m = n0 + q; if (side < 0) I.push(m, m + 3, m + 1, m + 1, m + 3, m + 4); else I.push(m, m + 1, m + 3, m + 1, m + 4, m + 3); }
       }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Q, 4)); geo.setIndex(I); geo.computeVertexNormals(); geo.computeBoundingSphere();
-      if (geo.attributes.normal.array[1] < 0) { for (let q = 0; q < I.length; q += 3) { const t = I[q + 1]; I[q + 1] = I[q + 2]; I[q + 2] = t; } geo.setIndex(I); geo.computeVertexNormals(); }
-      const m = new THREE.Mesh(geo, mat); m.name = 'svPrst'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; k.root.add(m); parts++;
+      lay(P, U, Q, I, 'svPrst');
     }
+    // two grounds more in the same material, each a grid with a colour and a cover at every corner: at(x, z) = [height, r, g, b, cover]
+    const soft = (name, x0, z0, x1, z1, dx, at) => {
+      const P = [], U = [], Q = [], I = [], on = [], nx = Math.ceil((x1 - x0) / dx), nz = Math.ceil((z1 - z0) / dx);
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * dx, z = z0 + j * dx, c = at(x, z); P.push(x, c[0], z); U.push(x / 5.3, z / 5.3); Q.push(c[1], c[2], c[3], Math.max(0, c[4])); on.push(c[4] > 0.01); }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; if (on[a] || on[b] || on[c] || on[d]) I.push(a, c, b, b, c, d); }
+      if (I.length) lay(P, U, Q, I, name);
+    };
+    const c01 = (v) => Math.max(0, Math.min(1, v)), wob = (x, z, q) => 0.5 + 0.5 * Math.sin(x * 0.31 * q + 1.4 * Math.sin(z * 0.23 * q)) * Math.sin(z * 0.27 * q + 1.1 * Math.sin(x * 0.19 * q));   // (0 to 1)
+    // the football pitch: trodden, half bare brown grass, not a lawn (the composite there: 1.04 to 1.22 : 1 : 0.73, some 1.4 times as bright as the grass
+    // beside it); barest before the goals and in the middle (an assumption: a pixel is 10 m)
+    { const edge = (x, z) => { let e = 1e9; for (let j = 0; j < 4; j++) { const [ax, az] = FIELD[j], [bx, bz] = FIELD[(j + 1) % 4], l = Math.hypot(bx - ax, bz - az); e = Math.min(e, ((bz - az) * (x - ax) - (bx - ax) * (z - az)) / l * FIELD_IN); } return e; };
+      const [cx, cz] = [0, 1].map((q) => (FIELD[0][q] + FIELD[1][q] + FIELD[2][q] + FIELD[3][q]) / 4), goal = [[0, 1], [2, 3]].map(([a, b]) => [(FIELD[a][0] + FIELD[b][0]) / 2, (FIELD[a][1] + FIELD[b][1]) / 2]);
+      soft('svIgrisce', cx - 14, cz - 19, cx + 14, cz + 19, 1, (x, z) => {
+        const e = edge(x, z), n = vrNear(x, z), a = Math.min(c01((e + 2.2) / 1.7), n.i < 0 ? 1 : c01((n.dd - 0.2) / 1.6));
+        const bare = Math.min(1, 0.25 + 0.55 * wob(x, z, 2.1) + 0.5 * Math.max(0, 1 - Math.hypot(x - cx, z - cz) / 7) + 0.7 * Math.max(0, ...goal.map(([gx, gz]) => 1 - Math.hypot(x - gx, z - gz) / 6))), g = mix([0.35, 0.42, 0.25], [0.475, 0.45, 0.375], bare);
+        return [caGround(x, z) + 0.14, g[0], g[1], g[2], a];
+      }); }
+    // the ponds: OpenStreetMap maps water, the composite of 2021 has none in the open: the one at 420 m is grown over with grass (its NDVI 0.73), the
+    // three by the shore stand under mangroves and trees (0.63 to 0.79). So a mat of plants lies on the water, with darker, wetter hollows in it
+    P0.forEach((Lk, w) => { const sea = !meadow(Lk);
+      soft('svMlaka', Lk.x0 - 3, Lk.z0 - 3, Lk.x1 + 3, Lk.z1 + 3, sea ? 2.5 : 1.6, (x, z) => {
+        const e = vrWater(x, z).e, wet = c01((wob(x, z, 1.3) - (sea ? 0.4 : 0.62)) * 3) * c01(e / 3), g = sea ? mix([0.16, 0.24, 0.13], [0.115, 0.15, 0.115], wet) : mix(mix([0.28, 0.36, 0.215], [0.34, 0.41, 0.23], wob(z, x, 2.3)), [0.17, 0.215, 0.15], wet);
+        return [Math.max(Lk.h + 0.07, caGround(x, z) + 0.06), g[0], g[1], g[2], c01((e + 2.4) / 1.8)];
+      }); });
     return parts;
   }
   // the broad-leaved trees: soft round balls as before, now with leaves on them (a leaf tile round each ball, leaf cards on its outer side)
@@ -764,8 +802,9 @@
         }
       }
     }
-    // the reeds round the ponds: along each pond's shore, 1.6 m apart, from its edge to 1 m into the water
-    for (const lk of def.lakes || []) {
+    const swamp = [];   // the mangroves and trees by the shore: x, height of the water, z, height, width to height, 0 to 1
+    // (without the leaf picture) the reeds round the ponds: along each pond's shore, 1.6 m apart, from its edge to 1 m into the water
+    if (!leaves) for (const lk of def.lakes || []) {
       for (let j = 1; j + 3 < lk.length; j += 2) {
         const ax = lk[j], az = lk[j + 1], bx = lk[j + 2], bz = lk[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.6));
         for (let m = 0; m < n; m++) {
@@ -782,7 +821,9 @@
     if (P.sea !== null) {
       const filled = [...scen.map.entries()].filter(([, g]) => !g.empty).map(([key, g]) => { const [a, b] = key.split(',').map(Number); return [(a + 0.5) * scen.size, (b + 0.5) * scen.size, g]; });
       const nearest = (x, z) => { let best = null, bd = 1e18; for (const f of filled) { const d = (f[0] - x) ** 2 + (f[1] - z) ** 2; if (d < bd) { bd = d; best = f[2]; } } return best; };
-      const clump = (x, z, h) => { const g = nearest(x, z); if (g) { mangrove(g, x, Math.max(caGround(x, z), P.sea), z, 3.2 + 1.6 * h, h, r_); st.mangrove++; } };
+      const clump = (x, z, h, near) => {
+        if (near && leaves) { swamp.push([x, Math.max(caGround(x, z), P.sea), z, 4.6 + 2 * h, 1.45, h]); st.mangrove++; return; }
+        const g = nearest(x, z); if (g) { mangrove(g, x, Math.max(caGround(x, z), P.sea), z, 3.2 + 1.6 * h, h, r_); st.mangrove++; } };
       MANGROVES.forEach((R, w) => {
         let area = 0; for (let j = 0; j + 3 < R.length; j += 2) area += R[j] * R[j + 3] - R[j + 2] * R[j + 1];
         const sg = area < 0 ? 1 : -1;   // (which side of the ring is inside)
@@ -807,19 +848,27 @@
       for (let j = 0; j < SHORE.length; j += 3) for (let cx = SHORE[j + 1]; cx <= SHORE[j + 2]; cx += 10) {
         const h = rpHash(cx, SHORE[j]), x = cx + (h - 0.5) * 6, z = SHORE[j] + (rpHash(SHORE[j], cx) - 0.5) * 6;
         if (excluded(x, z) || !clearOf(x, z, 7) || nearHouse(x, z, 5)) continue;
-        clump(x, z, h);
+        clump(x, z, h, true);
       }
     }
+    // the three ponds by the shore are wooded in the land-cover map and the composite: crowns 7.5 m apart on them, as high as the canopy-height map has them
+    // (its means there, from the west: 1 m, 6.6 m and 11 m); the easternmost keeps its wet middle open (NDVI below 0.6)
+    if (leaves) P.lakes.forEach((Lk) => { if (meadow(Lk)) return; const x9 = (Lk.x0 + Lk.x1) / 2, top = x9 < 120 ? 3.6 : x9 < 210 ? 6.6 : 10;
+      for (let x = Lk.x0 + 2; x < Lk.x1; x += 7.5) for (let z = Lk.z0 + 2; z < Lk.z1; z += 7.5) { const h = rpHash(Math.round(x), Math.round(z)), px = x + (h - 0.5) * 4.5, pz = z + (rpHash(Math.round(z), Math.round(x)) - 0.5) * 4.5;
+        if (vrWater(px, pz).e < -1 || excluded(px, pz) || !clearOf(px, pz, 5) || nearHouse(px, pz, 4) || (top < 5 && h > 0.72) || (top > 9 && vrWater(px, pz).e > 8)) continue;
+        swamp.push([px, Math.max(caGround(px, pz), Lk.h), pz, top * (1.15 + 0.4 * h), top > 9 ? 0.95 : 1.4, h]); st.mlaka = (st.mlaka || 0) + 1; } });
     if (leaves) {   // the trees: at the shared pass's spots (L.tree, at the end) and the gardens' own
       const ic = new API.IChunks(crownGeo(CROWN, 9), treeMat(leaves.tex, k.out && k.out.dyn.ouCut), 96), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.tex, alphaTest: 0.34 });
       for (const [x, z, h, w, c, q] of wood) if (!excluded(x, z)) ic.add(x, caGround(x, z) - 0.15, z, q * 70, w, h, [c[0] * 1.2, c[1] * 1.08, c[2] * 1.36], true);   // (towards the measured forest, as the ground above)
+      // the mangroves: the same crowns, wide and sunk by a third, so that the leaves begin at the water; darker (the composite: 0.8 of the forest)
+      for (const [x, y, z, h, w, q] of swamp) ic.add(x, y - 0.31 * h, z, q * 70, w * h, h, [0.93 + 0.12 * q, 0.83 + 0.1 * q, 0.9], true);
       const n0 = k.root.children.length; st.drevesa = ic.addTo(k.root, true);
       for (let j = n0; j < k.root.children.length; j++) { k.root.children[j].name = 'svDrevo'; k.root.children[j].customDepthMaterial = dep; }
     }
     // the road's edge: not in the water, not on another stretch of the road
     if (leaves) { st.rob = st.robM = st.grm = st.taro = 0; const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
       roadEdge(k, leaves.tex, st, (x, z, d) => { if (vrWater(x, z).e > -0.3 || (P.sea !== null && caGround(x, z) < P.sea + 0.35)) return false; if (d === undefined) return true; const n = vrNear(x, z); return n.i < 0 || n.dd > 0.15; });
-      st.prst = wornEdge(k, k.out, (x, z) => !excluded(x, z));
+      st.prst = wornEdge(k, k.out, (x, z) => !excluded(x, z), P.lakes);
       st.robMs = typeof performance !== 'undefined' ? Math.round(performance.now() - t0) : 0; }
     // the leaves' meshes: named, so that js/perf-gore.js leaves them alone
     if (cells) { let n = 0; for (const g of cells.values()) { const m = k.addM(g, leaves.mat, true); if (m) { m.name = 'svListje'; m.customDepthMaterial = leaves.depth; n++; } } st.listje = n; cells = null; }
