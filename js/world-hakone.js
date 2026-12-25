@@ -307,43 +307,87 @@
     const o = vrNear(x, z); return o.i < 0 ? r : Math.max(h, Math.min(r, T.hy[o.i] + 3.7 + 1.5 * Math.max(0, dd - 7.1)));
   }
 
-  /* ---- the unit plants (height 1; the instances scale and tint them): 0 Japanese cedar (sugi: a straight trunk, a tall narrow crown in drooping
-     tiers), 1 broadleaf (oaks, zelkovas, beeches: a broad crown of three clumps), 2 Japanese maple (a low, layered crown: scarlet in autumn),
-     3 a clump of bamboo (seven culms leaning out, feathery tufts at the top), 4 hydrangea (a mound of dark leaves under pale flower heads, the
-     instance colour tints them blue, violet or pink) ---- */
+  /* ---- the leaves of the plants (one sheet of four cells, light greys tinted by the vertex colours): 0 a spray of broad leaves (and a white patch
+     in its corner for the parts without leaves), 1 fronds of the Japanese cedar (row 0: their hanging rim), 2 leaves of the Japanese maple, 3
+     lance leaves of sasa and bamboo (their stems at row 0). The smaller sizes keep the leaves' share of the area, so far crowns do not thin out ---- */
+  const HKAT = 0.42;   // (the leaves' alpha test)
+  function hkLeafTex() {
+    const S = 512, C = 256, px = new Uint8Array(S * S * 4), R = rng(8101);
+    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 185;   // (between the leaves their mean grey: no dark rims)
+    const leaf = (cell, x, y, a, l, w, v, lance) => {   // (from its stem x, y along a; l long, w wide, of the grey v, one half of it in shade)
+      const X0 = (cell % 2) * C, Y0 = (cell >> 1) * C, ca = Math.cos(a), sa = Math.sin(a), r = l * C + 1;
+      for (let j = Math.max(3, Math.floor(y * C - r)); j <= Math.min(C - 4, y * C + r); j++) for (let i = Math.max(3, Math.floor(x * C - r)); i <= Math.min(C - 4, x * C + r); i++) {
+        const dx = i / C - x, dy = j / C - y, u = (dx * ca + dy * sa) / l, t = (dy * ca - dx * sa) / w * 2; if (u < 0 || u > 1) continue;
+        const hw = lance ? Math.min(1, u * 7) * Math.pow(1 - u, 0.8) : Math.pow(Math.sin(Math.PI * u), 0.75); if (Math.abs(t) > hw) continue;
+        const k = ((Y0 + j) * S + X0 + i) * 4, q = Math.min(255, v * (Math.abs(t) < 0.12 ? 1.1 : t > 0 ? 1 : 0.86) * (0.82 + 0.18 * u)); px[k] = q * 0.98; px[k + 1] = q; px[k + 2] = q * 0.9; px[k + 3] = 255; } };
+    for (let k = 0; k < 620; k++) { const a = R() * TAU, d = (0.36 + 0.06 * Math.sin(a * 5 + 1)) * Math.sqrt(R()); leaf(0, 0.5 + Math.cos(a) * d, 0.5 + Math.sin(a) * d, a + (R() - 0.5) * 2.6, 0.048 + R() * 0.024, 0.028 + R() * 0.011, 115 + 130 * k / 620 + R() * 12, false); }
+    for (let b = 0; b < 11; b++) { const bx = 0.04 + 0.92 * (b + 0.2 + R() * 0.6) / 11, ye = 0.05 + R() * 0.24, ln = (R() - 0.5) * 0.12;
+      for (let y = 0.95; y > ye; y -= 0.017) { const f = (0.95 - y) / 0.9; for (const sd of [-1, 1]) leaf(1, bx + ln * f, y, -Math.PI / 2 + sd * (0.35 + R() * 0.35), 0.085 + R() * 0.03, 0.03, 105 + 130 * f + R() * 14, true); } }
+    for (let k = 0; k < 260; k++) { const a = R() * TAU, d = (0.38 + 0.05 * Math.sin(a * 5)) * Math.sqrt(R()), x = 0.5 + Math.cos(a) * d, y = 0.5 + Math.sin(a) * d, o = R() * TAU, v = 125 + 115 * k / 260 + R() * 12;
+      for (let q = -2; q <= 2; q++) leaf(2, x, y, o + q * 0.62, 0.046 - Math.abs(q) * 0.006, 0.02, v, true); }
+    for (let k = 0; k < 150; k++) leaf(3, 0.5 + (R() - 0.5) * 0.66, 0.04 + R() * 0.68, Math.PI / 2 + (R() - 0.5) * 2.7, 0.17 + R() * 0.09, 0.032 + R() * 0.014, 110 + 130 * k / 150 + R() * 12, true);
+    for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const k = (j * S + i) * 4; px[k] = px[k + 1] = px[k + 2] = px[k + 3] = 255; }
+    const cov = (p, m) => { let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] * m > HKAT * 255) n++; return n * 4 / p.length; }, c0 = cov(px, 1), mips = [{ data: px, width: S, height: S }];
+    for (let s = S / 2, p0 = px; s >= 1; s /= 2) {
+      const q = new Uint8Array(s * s * 4), w = s * 8; for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) for (let c = 0; c < 4; c++) { const i = y * 2 * w + x * 8 + c; q[(y * s + x) * 4 + c] = (p0[i] + p0[i + 4] + p0[i + w] + p0[i + w + 4]) / 4; }
+      let lo = 1, hi = 4; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (cov(q, m) < c0) lo = m; else hi = m; }
+      const o = q.slice(); for (let i = 3; i < o.length; i += 4) o[i] = Math.min(255, o[i] * hi); mips.push({ data: o, width: s, height: s }); p0 = q; }
+    const t = new THREE.DataTexture(px, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.needsUpdate = true;
+    return t;
+  }
+
+  /* ---- the unit plants (height 1; the instances scale and tint them), each a dark heart under cards of leaves (hkLeafTex): 0 Japanese cedar (sugi: a
+     straight trunk, a tall narrow crown of drooping fronds), 1 broadleaf (the beeches, zelkovas and hornbeams of Hakone's woods: a round crown), 2
+     Japanese maple (a low, broad crown: scarlet in autumn), 3 a clump of bamboo (five culms leaning out, their leaves hanging from the upper half), 4
+     hydrangea (a mound of dark leaves under pale flower heads, the instance colour tints them blue, violet or pink), 5 sasa (lance leaves) ---- */
   function hkPlantGeo(kind) {
-    const g = new GB(), R = rng(930 + kind), rs = API.ROCK_SMOOTH, su = HKS;
+    const g = new GB(true), R = rng(930 + kind), rs = API.ROCK_SMOOTH, su = HKS; g.dUV = [6 / 512, 6 / 512];
+    const uvc = (c) => { const u = (c % 2) * 0.5 + 0.006, v = (c >> 1) * 0.5 + 0.006, d = 0.488; return [[u, v], [u + d, v], [u + d, v + d], [u, v + d]]; };
+    const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k], nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+    // a crown of lobes round E (one on top, nl round it, their bottoms in the shade): each four cards of leaves lying on it like shingles, lit half as the lobe and half as the whole crown
+    const crown = (E, rx, ry, nl, cell, h, c) => {
+      const Q = uvc(cell), H = [E[0], E[1] - ry * 0.35, E[2]], a0 = R() * TAU;
+      for (let l = 0; l <= nl; l++) {
+        const la = a0 + l / nl * TAU + (R() - 0.5) * 0.5, up = l === 0 ? 0.52 : (l % 2 ? 0.12 : -0.2) + R() * 0.16, q0 = l === 0 ? 0.06 : (l % 2 ? 0.56 : 0.7) + R() * 0.16, o = [E[0] + Math.cos(la) * q0 * rx, E[1] + up * ry, E[2] + Math.sin(la) * q0 * rx], tone = l === 0 ? 1.08 : 0.8 + R() * 0.36, hl = l === 0 ? h * 1.32 : h;
+        for (let k = 0; k < 4; k++) {
+          const a = la + (k ? (k - 2) * 1.5 + (l === 0 ? k * 0.6 : 0) + (R() - 0.5) * 0.5 : 0), dy = k ? 0.25 + R() * 0.25 : 0.96, q = Math.sqrt(1 - dy * dy), rl = hl * (l === 0 ? (k ? 0.72 : 0.6) : 0.78 + R() * 0.3), m = [Math.cos(a) * q, dy, Math.sin(a) * q], p = [o[0] + m[0] * rl, o[1] + m[1] * rl * 0.8, o[2] + m[2] * rl];
+          const t1 = nrm([m[2], 0, -m[0] + 1e-4]), t2 = [m[1] * t1[2] - m[2] * t1[1], m[2] * t1[0] - m[0] * t1[2], m[0] * t1[1] - m[1] * t1[0]], w = R() * TAU, cw = Math.cos(w), sw = Math.sin(w), tl = (R() - 0.5) * 0.9;
+          const U = [0, 1, 2].map(i => (t1[i] * cw + t2[i] * sw) * hl), V = [0, 1, 2].map(i => ((t2[i] * cw - t1[i] * sw) * Math.cos(tl) + m[i] * Math.sin(tl)) * hl);
+          const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [p[0] + U[0] * s + V[0] * t, p[1] + U[1] * s + V[1] * t, p[2] + U[2] * s + V[2] * t]);
+          const N = K.map(v => { const x = nrm([v[0] - H[0], v[1] - H[1], v[2] - H[2]]), y = nrm([v[0] - o[0], v[1] - o[1] + h * 0.3, v[2] - o[2]]); return nrm([x[0] + y[0], x[1] + y[1], x[2] + y[2]]); });
+          const L = K.map(v => mul(c, tone * lerp(0.42, 1.22, clamp((v[1] - o[1] + h * 0.9) / (2 * h), 0, 1)) * lerp(0.75, 1.1, clamp((v[1] - E[1] + ry) / (2 * ry), 0, 1))));
+          g.quadON(K[0], K[1], K[2], K[3], N[0], N[1], N[2], N[3], H, L[0], L[1], L[2], L[3], Q); } } };
+    API.ROCK_SMOOTH = true;
     if (kind === 0) {
-      API.ROCK_SMOOTH = false;
-      cyl(g, 0, -0.02, 0, 0.02, 0.34, 4, [0.4, 0.27, 0.19], null, 0.016);
-      const col = [0.1, 0.2, 0.11], tip = [0.18, 0.3, 0.17];
-      [[0.24, 0.22, 0.26, 0.05], [0.4, 0.19, 0.24, 0.045], [0.55, 0.15, 0.22, 0.04], [0.69, 0.11, 0.2, 0.03]].forEach(([y, r, h, dr], k) => {
-        const kk = k % 2 ? 1.08 : 1; starCone(g, 0, y, 0, r, h, 5, [col[0] * kk, col[1] * kk, col[2] * kk], tip, k * 0.7, dr); });
-      cone(g, 0, 0.84, 0, 0.045, 0.16, 4, col, tip, 0.4);
+      cyl(g, 0, -0.02, 0, 0.02, 0.34, 4, [0.36, 0.24, 0.17], null, 0.016);
+      const c = [0.15, 0.235, 0.135], Q = uvc(1); cone(g, 0, 0.26, 0, 0.19, 0.66, 5, mul(c, 0.35), mul(c, 0.5), 0.3);
+      [[0.22, 0.38, 0.27], [0.37, 0.34, 0.26], [0.52, 0.28, 0.24], [0.66, 0.2, 0.21], [0.79, 0.12, 0.21]].forEach(([y, r, h], k) => { const a0 = k * 0.66, rim = [];
+        for (let i = 0; i < 5; i++) rim.push([r * (0.84 + R() * 0.32), y + (R() - 0.5) * 0.05]);
+        for (let i = 0; i < 5; i++) { const A = a0 + i / 5 * TAU, B = a0 + (i + 1) / 5 * TAU, ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), p = rim[i], q = rim[(i + 1) % 5], rt = r * 0.1, tone = 0.88 + R() * 0.24;
+          const na = nrm([ca, 0.55, sa]), nb = nrm([cb, 0.55, sb]), lo = mul(c, 1.3 * tone), hi = mul(c, 0.72 * tone);
+          g.quadON([ca * p[0], p[1], sa * p[0]], [cb * q[0], q[1], sb * q[0]], [cb * rt, y + h, sb * rt], [ca * rt, y + h, sa * rt], na, nb, nb, na, [0, y, 0], lo, lo, hi, hi, Q); } });
     } else if (kind === 1) {
-      API.ROCK_SMOOTH = true;
-      cyl(g, 0, -0.02, 0, 0.03, 0.42, 4, [0.4, 0.36, 0.3], null, 0.022);
-      const c = su ? [0.21, 0.36, 0.13] : [0.7, 0.46, 0.15];
-      ico(g, 0, 0.62, 0, 0.3, 0.72, c, R, 0.3); ico(g, 0.15, 0.5, 0.08, 0.21, 0.8, vary(c, R, 0.2), R, 0.35); ico(g, -0.14, 0.52, -0.08, 0.21, 0.8, vary(c, R, 0.2), R, 0.35);
+      const c = su ? [0.24, 0.35, 0.145] : [0.7, 0.46, 0.15];
+      cyl(g, 0, -0.02, 0, 0.03, 0.42, 4, [0.4, 0.36, 0.3], null, 0.022); ico(g, 0, 0.55, 0, 0.29, 0.74, mul(c, 0.5), R, 0.3); crown([0, 0.6, 0], 0.36, 0.3, 5, 0, 0.165, c);
     } else if (kind === 2) {
-      API.ROCK_SMOOTH = true;
-      cyl(g, 0, -0.02, 0, 0.026, 0.32, 4, [0.3, 0.24, 0.2], null, 0.02);
-      const c = su ? [0.26, 0.44, 0.14] : [0.86, 0.17, 0.08];
-      [[0, 0.66, 0, 0.38, 0.46], [0.2, 0.52, 0.12, 0.26, 0.48], [-0.2, 0.5, -0.1, 0.27, 0.48]].forEach(([x, y, z, r, sy]) => ico(g, x, y, z, r, sy, vary(c, R, 0.16), R, 0.35));
+      const c = su ? [0.29, 0.42, 0.155] : [0.86, 0.17, 0.08];
+      cyl(g, 0, -0.02, 0, 0.026, 0.32, 4, [0.3, 0.24, 0.2], null, 0.02); ico(g, 0, 0.53, 0, 0.35, 0.4, mul(c, 0.5), R, 0.3); crown([0, 0.58, 0], 0.45, 0.24, 5, 2, 0.185, c);
     } else if (kind === 3) {
-      API.ROCK_SMOOTH = false;
-      const culm = su ? [0.5, 0.62, 0.26] : [0.56, 0.6, 0.3], leaf = su ? [0.42, 0.6, 0.2] : [0.5, 0.56, 0.22];
+      const culm = su ? [0.42, 0.52, 0.22] : [0.56, 0.6, 0.3], leaf = su ? [0.36, 0.5, 0.18] : [0.5, 0.56, 0.22], Q = uvc(3);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.6, d = k ? 0.05 + R() * 0.05 : 0, lean = 0.06 + R() * 0.08, x0 = Math.cos(a) * d, z0 = Math.sin(a) * d, x1 = x0 + Math.cos(a) * lean, z1 = z0 + Math.sin(a) * lean, h = 0.82 + R() * 0.18;
         const w = 0.014, P0 = [x0 - w, 0, z0], P1 = [x0 + w, 0, z0], P2 = [x1 + w * 0.6, h, z1], P3 = [x1 - w * 0.6, h, z1], Q0 = [x0, 0, z0 - w], Q1 = [x0, 0, z0 + w], Q2 = [x1, h, z1 + w * 0.6], Q3 = [x1, h, z1 - w * 0.6];
         g.quadO(P0, P1, P2, P3, culm, [x0, 0.4, z0 + 1]); g.quadO(Q0, Q1, Q2, Q3, culm, [x0 + 1, 0.4, z0]);   // (two crossed strips: a culm from every side)
-        ico(g, x0 + (x1 - x0) * 0.72, h * 0.72 + 0.06, z0 + (z1 - z0) * 0.72, 0.15, 0.62, vary(leaf, R, 0.2), R, 0.4); }
-    } else if (kind === 5) {   // sasa: two low, flattened clumps of bright leaves (green the year round)
-      API.ROCK_SMOOTH = true;
-      ico(g, -0.12, 0.42, 0.04, 0.42, 0.62, [0.22, 0.38, 0.12], R, 0.4); ico(g, 0.18, 0.36, -0.08, 0.34, 0.6, [0.26, 0.42, 0.14], R, 0.4);
+        for (let i = 0; i < 6; i++) { const f = 0.42 + 0.6 * (i + R() * 0.6) / 6, b = a + (i * 2.4 + R()), x = lerp(x0, x1, f), z = lerp(z0, z1, f), y = Math.min(h * f + 0.05, h + 0.03), l = 0.27 * (1.15 - f * 0.35), e = 0.13, cb = Math.cos(b), sb = Math.sin(b), nn = nrm([cb * 0.6, 1, sb * 0.6]), t = 0.8 + R() * 0.4;
+          g.quadON([x - sb * e, y, z + cb * e], [x + sb * e, y, z - cb * e], [x + sb * e + cb * l, y - l * 0.55, z - cb * e + sb * l], [x - sb * e + cb * l, y - l * 0.55, z + cb * e + sb * l], nn, nn, nn, nn, [x, y - 1, z], mul(leaf, t * 0.8), mul(leaf, t * 0.8), mul(leaf, t * 1.15), mul(leaf, t * 1.15), Q); } }
+    } else if (kind === 5) {   // (green the year round)
+      const c = [0.23, 0.32, 0.13], Q = uvc(3); ico(g, 0, 0.16, 0, 0.36, 0.5, mul(c, 0.55), R, 0.3);
+      for (let k = 0; k < 4; k++) { const a = k * 1.7 + R() * 0.7, ca = Math.cos(a), sa = Math.sin(a), e = 0.3 + R() * 0.06, y0 = 0.5 + R() * 0.12, l = 0.3, x = ca * 0.12, z = sa * 0.12, nn = nrm([ca * 0.4, 1, sa * 0.4]), t = 1.05 + R() * 0.3;   // (the blades bending over on top)
+        g.quadON([x - ca * l - sa * e, y0 + 0.2, z - sa * l + ca * e], [x - ca * l + sa * e, y0 + 0.2, z - sa * l - ca * e], [x + ca * l + sa * e, y0 - 0.06, z + sa * l - ca * e], [x + ca * l - sa * e, y0 - 0.06, z + sa * l + ca * e], nn, nn, nn, nn, [x, y0 - 2, z], mul(c, 0.8 * t), mul(c, 0.8 * t), mul(c, 1.15 * t), mul(c, 1.15 * t), Q); }
+      for (let k = 0; k < 7; k++) { const a = k * 2.39996 + R() * 0.5, d = 0.1 + R() * 0.16, o = 0.24 + R() * 0.18, e = 0.33 + R() * 0.08, hh = 0.62 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), nn = nrm([ca * 0.7, 0.8, sa * 0.7]), t = 0.85 + R() * 0.3;
+        g.quadON([ca * d - sa * e, 0, sa * d + ca * e], [ca * d + sa * e, 0, sa * d - ca * e], [ca * (d + o) + sa * e, hh, sa * (d + o) - ca * e], [ca * (d + o) - sa * e, hh, sa * (d + o) + ca * e], nn, nn, nn, nn, [ca * (d + 4), -3, sa * (d + 4)], mul(c, 0.62 * t), mul(c, 0.62 * t), mul(c, 1.25 * t), mul(c, 1.25 * t), Q); }
     } else {
-      API.ROCK_SMOOTH = true;
-      ico(g, 0, 0.34, 0, 0.56, 0.64, [0.15, 0.29, 0.11], R, 0.3);
-      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + R() * 0.6, d = 0.24 + R() * 0.12; ico(g, Math.cos(a) * d, 0.58 + R() * 0.08, Math.sin(a) * d, 0.13 + R() * 0.04, 0.8, su ? [0.9, 0.92, 0.98] : [0.42, 0.4, 0.26], R, 0.3); }
+      const c = [0.25, 0.4, 0.165]; ico(g, 0, 0.3, 0, 0.48, 0.6, mul(c, 0.55), R, 0.3); crown([0, 0.3, 0], 0.42, 0.28, 4, 0, 0.2, c);
+      for (let k = 0; k < 5; k++) { const a = k / 4 * TAU + R() * 0.6, d = k < 4 ? 0.29 + R() * 0.1 : 0.04; ico(g, Math.cos(a) * d, (k < 4 ? 0.6 : 0.74) + R() * 0.06, Math.sin(a) * d, 0.14 + R() * 0.035, 0.8, su ? [0.9, 0.92, 0.98] : [0.42, 0.4, 0.26], R, 0.3); }
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -879,7 +923,10 @@
     const gaps = [];   // (the pieces left out: [m past the start line, length]; tests/browser/hakone.test.mjs)
     let nHyd = 0, nCross = 0, nRailM = 0, nRailWall = 0, nStop = 0, nPortal = 0;
     yield;
-    const hyd = new IChunks(hkPlantGeo(4), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 96);
+    // the plants: one material of leaves (hkLeafTex), their shadows cut out like them
+    const leafT = hkLeafTex(); out.ownTex.push(leafT);
+    const leafMk = () => ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
+    const leafF = leafMk(), hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], steel = [0.44, 0.47, 0.47], steelD = [0.3, 0.32, 0.32], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
       /* the Deyama bridge over the Hayakawa (1917): the one span OpenStreetMap maps as a truss (way 242460443, 60 m). A through truss of the double Warren kind
@@ -1175,8 +1222,7 @@
        2. 11. 2026: fewer trees and cedars): of the model's trees ~70 % within 12 m of the road, ~55 % to 25 m, ~45 % beyond it (fewer still on
        the lower tiers), the fill sparser, the cedars' stands smaller; none on the railway's bed or under its bridges. Sasa (dwarf bamboo, green
        the year round) in clumps on the verges ---- */
-    const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), tMatT, 96)); out.treeMat = tMatT;
+    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), leafM, 96)); out.treeMat = leafM;
     let nTrees = 0, nFill = 0, nSasa = 0, nCedar = 0;
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
@@ -1235,6 +1281,7 @@
       }
     }
     for (const t of tk) t.addTo(root, true);
+    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafF)) o.customDepthMaterial = leafD; });
     yield;
 
     /* ---- the view: the caldera, Lake Ashi, the sea and Mount Fuji beyond the corridor (hkFar; World.update moves it with the camera: dyn.ext) ---- */
@@ -1254,6 +1301,10 @@
     crowdFinish(CR, root, out);
     yield;
     if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => vrNear(x, z).dd < 0.05 || excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js; without `prof`, so that the older flat patches of js/world-chase-bt32.js do not lie over the forest floor and the river banks outside the barrier, 25. 12. 2026)
+    // the shared packages draw the ferns, sasa and grass as bright faceted domes: here their greens come down to the plants' own (hkPlantGeo) and the facets' normals towards the vertical
+    root.traverse(o => { if (!o.isMesh || o.name !== 'rob' || !o.userData.rob) return; const c = o.geometry.attributes.color, n = o.geometry.attributes.normal; if (!c || !n) return;
+      for (let i = 0; i < c.count; i++) { const cr = c.getX(i), cg = c.getY(i), x = n.getX(i) * 0.4, y = n.getY(i) * 0.4 + 0.6, z = n.getZ(i) * 0.4, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l);
+        if (cg > cr * 1.05) c.setXYZ(i, cr * 0.74, cg * 0.6, c.getZ(i) * 0.8); } c.needsUpdate = n.needsUpdate = true; });
     out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), railWallM: Math.round(nRailWall), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;
   }
