@@ -23,8 +23,8 @@
 // Not drawn again: the ponds 548387865 (2.44 km, right, 57 m) and 548645035 (js/world-prelaz.js draws both, def.lakes).
 // Left out by the check in place(): the toilets 6139901317 and the showers 9530541686, 9530541684 (4-7 m from the centre line: on the game's wider
 //   road or at its wall). Not drawn: the shelters' points 6139893756 and 6139893750 (the pavilions' footprints are the same shelters); the house
-//   1034571513 (on the game's road); the playground 1164303722 (no equipment, no surface mapped); the slide 9530541664 (its form and direction not
-//   mapped); the piers 1034571508, 1034571514, 1034571515; the steps 655298668; the viewpoint 6139874057; the trees (none mapped); the names.
+//   1034571513 (on the game's road); the slide 9530541664 (its form and direction not mapped); the steps 655298668; the viewpoint 6139874057; the names.
+//   In js/world-koror-obala.js: the playground 1164303722, the piers 1034571508, 1034571514, 1034571515, the palms on the lawn (none mapped).
 // Assumed (OSM maps outlines and points only): the shore 0.35 m above the sea and the lawn 1.4 m; the tables of wood, 1.8 m, along the road; the
 //   pavilions open: a slab, posts about 3 m apart, a gable roof of corrugated iron in the island's colours (L.roofs); the houses one storey under the
 //   same iron; the fitness station a frame of galvanised bars; the toilets a painted block hut (3.2 x 2.6 m); the shower a steel pole on a pad;
@@ -74,6 +74,7 @@
   ];
   const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2;
   const GRASS = [0.31, 0.43, 0.2], DRY = [0.38, 0.46, 0.23], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
+  const DEEPG = [0.2, 0.34, 0.13], WORN = [0.55, 0.49, 0.36];
   const WOOD = [0.5, 0.36, 0.22], WOOD_TOP = [0.6, 0.45, 0.3], CONC = [0.66, 0.64, 0.6], CONC_TOP = [0.74, 0.72, 0.68], POST = [0.8, 0.78, 0.74],
     WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
   const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
@@ -107,6 +108,8 @@
     return y;
   }
 
+  // metres to the nearest service road's middle line (js/world-koror-obala.js: no palm on one)
+  L.laidWay = (x, z) => { let m = 1e9; for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - p[k] - dx * t, z - p[k + 1] - dz * t)); } return m; };
   L.laidGround = ground;   // (js/world-koror.js: the small islet's scrub stands on it)
 
   // the laid ground as drawn: its triangles by 6 m cells, and the height of the drawn ground (the laid one or the game's, the higher)
@@ -125,9 +128,9 @@
     return y;
   }
 
-  // the laid ground on a 6 m grid over each ring and the skirt beyond it, where it stands above the game's
+  // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const S = 6; TRI.clear();
+    const S = 5; TRI.clear();
     for (const R of LAND) {
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
       const nx = Math.ceil((Math.max(...X) + SKIRT + S - x0) / S) + 1, nz = Math.ceil((Math.max(...Z) + SKIRT + S - z0) / S) + 1, V = [];
@@ -136,6 +139,8 @@
         if (sd < -SKIRT - 9) continue;   // (out in the water)
         const n = vrNear(x, z); v[1] = landY(R, x, z, sd); v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
         const k = 0.9 + 0.2 * rpHash(i + 9, j + 4), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
+        // the lawn is worn: greener and drier parts of 15-40 m, bare sandy earth in small spots and along the service roads (where exactly is in no source)
+        if (sd > 3) { const a = Math.sin(x * 0.11 + 1.3) + Math.sin(z * 0.13 + x * 0.05) + 0.8 * Math.sin((x - z) * 0.19), w = Math.max(sstep(0.62, 0.95, rpHash(i + 71, j + 29)) * sstep(0.4, 1.4, a), 0.6 * sstep(6, 2.5, L.laidWay(x, z)) * rpHash(i + 5, j + 61)); v.c = mix(mix(v.c, a > 0 ? DRY : DEEPG, 0.6 * sstep(0.2, 1.8, Math.abs(a))), WORN, 0.75 * w * sstep(3, 6, sd)); }
       }
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = V[j * nx + i], b = V[j * nx + i + 1], c = V[(j + 1) * nx + i], d = V[(j + 1) * nx + i + 1];
@@ -161,6 +166,7 @@
   function place({ P, exclPush, blds }) {
     SEA = P.sea !== null ? P.sea : 0;
     const items = [], room = [], houses = [], own = [];
+    L.laidTaken = (x, z) => own.some(e => Math.hypot(e.x - x, e.z - z) < e.r + 2);   // (a table, a pavilion, a house or a stream there; js/world-koror-obala.js)
     for (const [, kind, x, z] of ITEMS) {
       if (ground(x, z, caH) < SEA + 0.3) continue;   // (before the terrain, so on caH, which keeps nothing: caGround would fill the terrain's grid before the walls' banks are known)
       if (vrWater(x, z).e > -ROOM[kind] - 1) continue;   // (in a pond: def.lakes; vrWater knows no stream)
