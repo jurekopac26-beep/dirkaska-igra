@@ -6573,8 +6573,11 @@ const Core = (function () {
     // the horn, the end of the endless drive: as the old touch
     _hitVehR(c, v, K) {
       const dx0 = v.x - c.x, dz0 = v.z - c.z, rr = (c.m.len + v.len) / 2 + 0.5; if (dx0 * dx0 + dz0 * dz0 > rr * rr) return 0;
-      const B = this._rbV || (this._rbV = { x: 0, z: 0, h: 0, m: { len: 0, wid: 0 } }); B.x = v.x; B.z = v.z; B.h = v.h; B.m.len = v.len; B.m.wid = v.wid;
+      const B = this._rbV || (this._rbV = { x: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, m: { len: 0, wid: 0 } }), x0 = v.x, z0 = v.z, h0 = v.h; B.x = x0; B.z = z0; B.h = h0; B.vx = v.vx; B.vz = v.vz; B.w = v.w; B.m.len = v.len; B.m.wid = v.wid;
       const o = rboxHit(c, B); if (!o || v.nc > 0) return 0;
+      const t1 = KR_KF && !(v.kind === 4 && v.st === 0) ? kFirst(c, B) : 0;   // (kCollide's first touch: the time since then; the two stand where they met, o is that touch, and go on from there as the knock leaves them, on())
+      if (t1 > 0) { v.x = B.x; v.z = B.z; v.h = B.h; }
+      const on = (free, dl) => { if (!(t1 > 0)) return; kOn(c, t1); if (free) kOn(v, t1); else if (v.st === 0) { v.x = x0; v.z = z0; v.h = h0; v.s += dl * t1; } };   // (one on its lane is where its s says: on by what its speed changed)
       const nx = o.nx, nz = o.nz, px = o.px, pz = o.pz, pen = o.pen, T = this.T;
       if (this.win && c === this.race.player) this.win.hit++;   // (the endless drive: any touch ends it, Endless)
       const ma = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer ? K.pm : 1), mb = v.mass, Ia = c.I * ma / c.m.mass, Ib = mb * (v.len * v.len + v.wid * v.wid) / 12, ia = 1 / ma, ib = 1 / mb, tot = ia + ib;
@@ -6585,7 +6588,7 @@ const Core = (function () {
       else { const f = corr * ib / tot; v.s -= (nx * T.tx[v.i] + nz * T.tz[v.i]) * f; v.d -= (nx * T.nx[v.i] + nz * T.nz[v.i]) * f; }
       const rax = px - c.x, raz = pz - c.z, rbx = px - v.x, rbz = pz - v.z;
       const vrx = (c.vx - c.w * raz) - (v.vx - v.w * rbz), vrz = (c.vz + c.w * rax) - (v.vz + v.w * rbx), vn = -(vrx * nx + vrz * nz);   // (vn: how fast they close)
-      if (vn <= 0) return 0;
+      if (vn <= 0) { on(v.st === 1, 0); return 0; }
       const e = vn < K.eT ? 0 : (K.e1 + (K.e0 - K.e1) * Math.exp(-(vn - K.eT) / K.eV)) * sstep(K.eT, K.eT + 0.5, vn);
       const tx = -nz, tz = nx, vt = vrx * tx + vrz * tz, rna = rax * nz - raz * nx, rta = rax * tz - raz * tx, rnb = rbx * nz - rbz * nx, rtb = rbx * tz - rbz * tx;
       const mu = K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, vn)), an = ia + rna * rna / Ia, at = ia + rta * rta / Ia;
@@ -6614,6 +6617,7 @@ const Core = (function () {
       if (imp > 3.5 && v.kind < 4) { const dx = px - c.x, dz = pz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * ch + dz * sh, -dx * sh + dz * ch); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, px, pz);
       v.horn = Math.max(v.horn, v.kind < 4 ? 1.5 : 0);
+      on(free, dl);
       return imp;
     }
     // ... a cyclist run over in Realistična (_runBike's rules: the rider dead on the road, the bicycle knocked on and out from under the car, no

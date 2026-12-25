@@ -2725,4 +2725,15 @@ Prej je predmet dobil največ 18 m/s, zato ga je avto porival pred seboj 26–98
 
 Ulična oprema (hidrant, koš, nadstrešek) gre skozi avto kot prej; to ostaja odprto (28).
 
-Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti); vsak brez svojega popravka pade.
+### 4. Promet: isti prvi dotik (`Traffic._hitVehR`)
+
+Isto kot v točki 2 za avto proti vozilu v prometu (tudi kombi, avtobus, tovornjak, motor). Vozilo na svojem pasu ostane na njem in gre naprej po svoji poti. Beg pred policijo (`_hitVehP`) ima svoj, namenoma igriv model in je nespremenjen; pri ozkem prekrivanju je izid tam še vedno odvisen od koraka.
+
+| dirkalnik v vozilo od zadaj, 24 mest, hitrost po 0,1 s | pred | po |
+|---|---|---|
+| avto, prekrivanje 25 %, 200 km/h | 97–153 km/h | 96–97 km/h |
+| avto, 10 %, 200 km/h; gre mimo | 147–198 km/h; 12 od 24 | 147 km/h; 0 od 24 |
+| avtobus, 25 %, 300 km/h | 58–300 km/h | 57–58 km/h |
+| tovornjak, 10 %, 200 km/h | 111–195 km/h | 110–111 km/h |
+
+Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti) in `tests/promet-trki.test.js` (promet, 12 mest v koraku); vsak brez svojega popravka pade.
