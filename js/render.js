@@ -4097,7 +4097,7 @@ const Render = (function () {
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
       g.computeVertexNormals();
       const base = world.asphaltMat, m = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-      if (base) m.color.copy(base.userData.dry || base.color); asphaltLook(m);
+      if (base) m.color.copy(base.userData.dry || base.color); asphaltLook(m, true);
       dryLn = new THREE.Mesh(g, m); dryLn.name = 'dryline'; dryLn.receiveShadow = true; dryLn.renderOrder = 0.25; dryLn.matrixAutoUpdate = false; scene.add(dryLn);
     }
     if (dryLn) { dryLn.visible = k > 0.01; dryLn.material.opacity = k; }
@@ -4677,11 +4677,12 @@ const Render = (function () {
      direction: brightest where the camera looks into the sun, warm and stronger in the low evening sun; none in the shade, at night or
      under the rain's cloud). Every material with the shared asphalt texture and the road's wear decals; own programs ---------------- */
   const asU = { uAsS: { value: new THREE.Vector3(0, 1, 0) }, uAsC: { value: new THREE.Color(0, 0, 0) } };
-  function asphaltLook(m) {
+  function asphaltLook(m, dry) {   // (dry: the drying line, never wet)
     if (!m || m.userData.asLook || !m.isMeshLambertMaterial) return;
     m.userData.asLook = true;
     m.defines = Object.assign(m.defines || {}, { FAR_FULL: '' });   // (the far beam on the road whole: farBeam's soft limit is for walls, fences and boards)
-    const prev = m.onBeforeCompile, key = 'asph|' + m.customProgramCacheKey();
+    const X = EXT.cesta ? EXT.cesta.look(m, curTrack && curTrack.def, dry, !!curTrack && curTrack.open) : null;   // (the grain and the film of water: js/render-cesta.js)
+    const prev = m.onBeforeCompile, key = 'asph|' + (X ? X.key : '') + m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
       sh.uniforms.uAsS = asU.uAsS; sh.uniforms.uAsC = asU.uAsC;
@@ -4691,6 +4692,7 @@ const Render = (function () {
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'float asSm = getShadowMask();\nreflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;')
         .replace('#include <envmap_fragment>', '{ vec3 asV = normalize( cameraPosition - vAsW ); float asL = max( dot( vec3( -asV.x, asV.y, -asV.z ), uAsS ), 0.0 ), asQ = asL * asL;\n' +
           '  outgoingLight += uAsC * ( asQ * asQ * asL * asSm ); }\n#include <envmap_fragment>');
+      if (X) X.patch(sh);
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
@@ -4701,6 +4703,7 @@ const Render = (function () {
   function asStep() {   // (every frame: the sun, the time of day, the rain)
     const r = Math.max(0, wet), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
+    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), r, time, scene.fog.color, atmos.tod === 'night' ? 0.8 : 1, skyTop, asU.uAsS.value);
   }
   function seasonCol(c, seed, out, ground, lawn) {   // (lawn: a tint over a grass picture that is now snow)
     out.copy(c); if (seaW === 'summer') return out;
