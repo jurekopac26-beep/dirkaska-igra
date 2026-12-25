@@ -184,9 +184,9 @@
 
   // a ruin without its roof: walls of blocks broken off at uneven heights (one line along their tops, no steps), the openings of its windows, rubble and young growth inside.
   // The game's verge is wider than the real one: what of an outline reaches over the barrier's line has fallen
-  function ruin(scen, H, st) {
+  function ruin(scen, H, st, WALL = [0.58, 0.55, 0.49]) {
     const R = rng(LK.seed + 75 + Math.round(H[0])), X = bounds(H), c = [(X[0] + X[2]) / 2, (X[1] + X[3]) / 2], lin = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
-    const WALL = [0.58, 0.55, 0.49], DARK = [0.2, 0.2, 0.18];
+    const DARK = [0.2, 0.2, 0.18];
     for (let k = 0; k + 3 < H.length; k += 2) {
       const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(2, Math.round(l / 1.5)); let nx = -dz / l, nz = dx / l; if ((c[0] - H[k]) * nx + (c[1] - H[k + 1]) * nz < 0) { nx = -nx; nz = -nz; }   // (n: inwards)
       const Q = []; let h = 1.6 + R() * 1.6;
@@ -206,7 +206,8 @@
   function lot(scen, L) {
     const [x0, z0, x1, z1] = bounds(L), P = []; let n = 0; for (let k = 0; k < L.length; k += 2) P.push([L[k], L[k + 1]]);
     const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); return [x, caGround(x, z) + 0.06, z]; };
-    const tone = ([x, , z]) => { const f = 0.93 + 0.08 * Math.sin(x * 0.31 + z * 0.17) + 0.06 * Math.sin(z * 0.43 - x * 0.23) + 0.09 * Math.sin(x * 2.3 + Math.sin(z * 1.7) * 2) * Math.sin(z * 2.9 - x * 0.7); return GRAVEL.map(v => v * f); };   // (worn patches, no squares)
+    const soft = (x, z) => { const t = Math.max(0, Math.min(1, (edge(L, x, z) + 0.5 * wob(x, z)) / 2.6)); return t * t * (3 - 2 * t); };   // (the gravel thins out into the grass at its edge)
+    const tone = ([x, , z]) => { const f = 0.93 + 0.08 * Math.sin(x * 0.31 + z * 0.17) + 0.06 * Math.sin(z * 0.43 - x * 0.23) + 0.09 * Math.sin(x * 2.3 + Math.sin(z * 1.7) * 2) * Math.sin(z * 2.9 - x * 0.7); const a = soft(x, z), g = API.plGCol(x, z).slice(); return GRAVEL.map((v, k) => g[k] * 0.8 + (v * f - g[k] * 0.8) * a); };   // (worn patches, no squares)
     for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
       const c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (c.length < 3) continue;
       const q = c.map(V), K = q.map(tone), g = scen.get(x, z); for (let k = 1; k + 1 < q.length; k++) g.triUp(q[0], q[k], q[k + 1], [K[0], K[k], K[k + 1]]); n++;
@@ -316,10 +317,11 @@
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
     st.bobM = Math.round(st.bobM);
     { const R2 = rng(LK.seed + 73); for (const run of RAVNI) { trough(scen, run, R2); for (const p of run) st.places.push([p.x, p.z, p.w]); } }
-    // the start houses: bare broken walls of concrete along their outlines, no roof
-    for (const H of HOUSES) { for (let k = 0; k + 3 < H.length; k += 2) { const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / 1.8)), hd = Math.atan2(dz, dx);
-      for (let q = 0; q < n; q++) { if (n > 2 && R() < 0.15) continue; const x = H[k] + dx * (q + 0.5) / n, z = H[k + 1] + dz * (q + 0.5) / n, y = caGround(x, z);
-        box(scen.get(x, z), x, y - 0.5, z, l / n + 0.02, 2.2 + R() * 1.2, 0.28, hd, vary(R() < 0.3 ? MOSS : CONC, R, 0.05), CONC_T, true); st.places.push([x, z, 1]); } } st.houses++; }
+    // the two start houses (OpenStreetMap: building=ruins, abandoned): ruins of concrete, as the houses at the road (the draws of chance of the boxes they
+    // were kept: the parked cars stay)
+    for (const H of HOUSES) { for (let k = 0; k + 3 < H.length; k += 2) { const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], n = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.8));
+      for (let q = 0; q < n; q++) { if (n > 2 && R() < 0.15) continue; R(); vary(R() < 0.3 ? MOSS : CONC, R, 0.05); st.places.push([H[k] + dx * (q + 0.5) / n, H[k + 1] + dz * (q + 0.5) / n, 1]); } }
+      ruin(scen, H, { places: [], ruins: 0 }, CONC); st.houses++; }
     if (LK.gozd !== false) for (const H of RUINS) ruin(scen, H, st);
     for (const [L, cars] of LOTS) {
       if (lot(scen, L)) st.lots++;

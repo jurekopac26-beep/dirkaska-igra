@@ -22,9 +22,9 @@
   const LOOK = API.PL_LOOK.trebevic = {
     seed: 4318, bkSmooth: 1, board: 'TREBEVIĆ', sub: 'BOSNA I HERCEGOVINA', banner: ['DOLOVI · DRAGULJAC', '813 M → 1114 M · 4.3 KM'],
     grass: [0.34, 0.5, 0.22], grassDry: [0.5, 0.52, 0.3], grassLush: [0.24, 0.46, 0.16], shrub: [0.16, 0.3, 0.12],
-    rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.54], lichen: [0.5, 0.52, 0.46], scree: [0.7, 0.68, 0.64],
+    rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.54], lichen: [0.5, 0.52, 0.46], scree: [0.56, 0.53, 0.46],
     sat: 0.6, satV: 1.2, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.42, 0.34, 0.26],   // (the banks: the brown earth of the forest)
-    rockCols: [[0.64, 0.63, 0.6], [0.7, 0.68, 0.64], [0.56, 0.55, 0.52], [0.66, 0.6, 0.52], [0.6, 0.6, 0.58], [0.74, 0.72, 0.68]],   // (limestone)
+    rockCols: [[0.45, 0.45, 0.41], [0.5, 0.49, 0.45], [0.39, 0.4, 0.35], [0.47, 0.43, 0.36], [0.42, 0.43, 0.4], [0.53, 0.52, 0.48]],   // (limestone out in the weather: grey, with lichen and moss; the pale one is only in a fresh cut)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, World.cesta's default)
     // (?presek: OpenStreetMap maps the road from Dolovi up as highway=unclassified, width=2.5 (ways 759892441, 33883736): one lane, no
     // centre line there. a: those two ways only; b: also the untagged piece between them and the lower unclassified way)
@@ -81,6 +81,10 @@
     }
   }
 
+  // the shared builder's big loose crags on the steep slopes: none here (OpenStreetMap has no bare rock or cliff by this road but the lines of CLIFFS, the
+  // forest runs on over those slopes). They are built out of sight, so the draws of chance, the trees and the animals stay as they were
+  LOOK.noCrag = () => LOOK.gozd !== false;
+
   /* ---- a natural cliff along a line: bare limestone in uneven beds that step back towards the crest, split by upright joints, the crest and some of the
      ledges grown over with grass, a few fallen blocks at the foot and low bushes on top. The heights are not in the sources (OpenStreetMap has the
      line only): a guess, 1.5-5 m over the slope. Scenery only: nothing of it is a barrier, and all of it stays CRAG_OFF from the road's centre ---- */
@@ -94,28 +98,31 @@
     const at = (s) => { s = clamp(s, 0, len); let k = 0; while (k < cum.length - 2 && s > cum[k + 1]) k++; const t = (s - cum[k]) / (cum[k + 1] - cum[k]);
       return [pts[2 * k] + (pts[2 * k + 2] - pts[2 * k]) * t, pts[2 * k + 1] + (pts[2 * k + 3] - pts[2 * k + 1]) * t]; };
     const mix = (a, b, t) => a.map((v, q) => v + (b[q] - v) * t), dim = (c, k) => c.map(v => Math.min(1, v * k));
-    const grey = [0.6, 0.59, 0.55], pale = [0.68, 0.66, 0.6], warm = [0.64, 0.57, 0.46], turf = [0.15, 0.29, 0.1], turfDry = [0.27, 0.35, 0.15];
+    const grey = [0.47, 0.47, 0.43], pale = [0.54, 0.53, 0.48], warm = [0.5, 0.45, 0.36], turf = [0.15, 0.29, 0.1], turfDry = [0.27, 0.35, 0.15];
     // which side of the line the road is on, from the line's piece nearest to it
     let sg = 1, near = 1e9; for (let s = 2; s < len; s += 4) { const [x, z] = at(s), d = roadDist(x, z); if (d < near) { near = d; const [x0, z0] = at(s - 1.5), [x1, z1] = at(s + 1.5), l = Math.hypot(x1 - x0, z1 - z0) || 1;
       sg = roadDist(x - (z1 - z0) / l * 3, z + (x1 - x0) / l * 3) < d ? 1 : -1; } }
     for (let s0 = R() * 4; s0 < len - 5;) {   // the outcrops one after another, a gap of grass between them
       const L = Math.min(len - s0, 9 + R() * 24), H = 2 + R() * 2.6, W = 1.7 + R() * 0.9, ph = R() * TAU, dip = (R() - 0.5) * 0.05, tone = mix(grey, warm, R() * 0.5), beds = [0, 1, 2, 3].map(() => 0.88 + R() * 0.24);
       const S = [];   // its stations along the line: [s, 1 in a joint]
-      for (let s = 0, j = 3 + R() * 4; s < L;) { S.push([s, 0]); s += 1.1 + R() * 1.3; if (s > j && s < L - 2) { S.push([s, 0], [s + 0.28, 1], [s + 0.56, 0]); s += 1.2 + R(); j = s + 3 + R() * 6; } }
+      for (let s = 0, j = 3 + R() * 4; s < L;) { S.push([s, 0]); s += 1.1 + R() * 1.3; if (s > j && s < L - 2) { S.push([s, 0], [s + 0.28, 1], [s + 0.56, 0]); s += 1.2 + R(); j = s + 1.6 + R() * 4.5; } }
       S.push([L, 0]);
-      let prev = null; const step = CRAG.map(() => 0);
+      // between two joints the rock is one block: its faces flat, its beds and its front at its own height and depth, so they do not run on from block to block
+      const block = () => ({ o: CRAG.map((c, k) => k && k < 7 ? (R() - 0.5) * 0.44 : 0), f: CRAG.map((c, k) => k && k < 7 ? (R() - 0.5) * 0.2 : 0), h: 0.6 + R() * 0.55, t: 0.84 + R() * 0.3 });
+      let prev = null, B = block(), was = 0; const step = CRAG.map(() => 0);
       for (const [u, joint] of S) {
+        if (was && !joint) B = block(); was = joint;
         const [x, z] = at(s0 + u), [x0, z0] = at(s0 + u - 3), [x1, z1] = at(s0 + u + 3), l = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / l * sg, nz = (x1 - x0) / l * sg, d = roadDist(x, z);
         const wob = 0.8 * Math.sin(u * 0.33 + ph) + 0.4 * Math.sin(u * 0.9 + 2 * ph), cx = x + nx * wob, cz = z + nz * wob;
         const gap = Math.hypot(cx - 1164.3, cz - 1049.4), end = clamp(Math.min(u, L - u, gap - 9) / 3.5, 0, 1),   // (the crag dips into the ground round the roe's glade at 3619 m: the 78 animals stay where they are)
-          h = H * Math.sqrt(end) * (0.82 + 0.2 * Math.sin(u * 0.41 + ph * 3) + (R() - 0.5) * 0.22) * (joint ? 0.72 : 1), w = W * (0.45 + 0.55 * end) * (joint ? 0.72 : 1), y0 = caGround(cx, cz);
+          h = H * Math.sqrt(end) * (0.94 + 0.08 * Math.sin(u * 0.41 + ph * 3) + (R() - 0.5) * 0.1) * B.h * (joint ? 0.6 : 1), w = W * (0.45 + 0.55 * end) * (joint ? 0.72 : 1), y0 = caGround(cx, cz);
         const V = CRAG.map(([o, f], k) => {
-          step[k] = step[k] * 0.5 + (R() - 0.5) * 0.34; const out = (o + step[k] * 0.6) * w, px = cx + nx * out, pz = cz + nz * out, g = caGround(px, pz);
-          return [px, f && end ? Math.max(g - 0.35, y0 - 0.25 + h * (f + step[k] * 0.16) + dip * (u - L / 2)) : g - 0.6, pz]; });
+          step[k] = step[k] * 0.5 + (R() - 0.5) * 0.16; const out = (o + B.o[k] + step[k] * 0.6) * w, px = cx + nx * out, pz = cz + nz * out, g = caGround(px, pz);
+          return [px, f && end ? Math.max(g - 0.35, y0 - 0.25 + h * (f + B.f[k] + step[k] * 0.16) + dip * (u - L / 2)) : g - 0.6, pz]; });
         // how much grass grows at this station on the lower ledge, the upper one and the crest (little in a joint)
         const me = { V, cx, cz, joint, soil: vary(mix(turf, turfDry, R()), R, 0.12), grass: [0.1, 0.15, 0.62].map((a, q) => a + 0.55 * Math.sin(u * (0.5 + q * 0.13) + ph * (q + 2)) + (R() - 0.5) * 0.5 - (joint ? 0.3 : 0)) };
         const ok = d < 60 && V.every(p => roadDist(p[0], p[2]) > CRAG_OFF);
-        if (prev && ok) { const g = scen.get(x, z), inn = [(cx + prev.cx) / 2, y0 - 1, (cz + prev.cz) / 2], dark = joint || prev.joint ? 0.62 : 1, wash = 0.88 + R() * 0.22;
+        if (prev && ok) { const g = scen.get(x, z), inn = [(cx + prev.cx) / 2, y0 - 1, (cz + prev.cz) / 2], dark = joint || prev.joint ? 0.62 : 1, wash = (0.92 + R() * 0.14) * B.t;
           for (let k = 0; k + 1 < CRAG.length; k++) {
             const what = CRAG[k][2], c = dim(vary(what === 'rock' ? tone : mix(tone, pale, 0.6), R, 0.07), wash * beds[k >> 1] * (what === 'rock' ? dark : 1));
             const lo = what === 'rock' && k < 6 ? dim(c, 0.82) : c;   // (each bed darker at its foot, under the ledge's edge the light)
@@ -129,6 +136,20 @@
       }
       st.cliffs++; s0 += L + 1 + R() * 5;
     }
+  }
+
+  // a rough stone wall or face along a closed outline in steps of about st: its top one uneven line, its courses each a little out of line, moss and grass
+  // on its crest. at(x, z, corner) gives { h the height, a, b its reach into the outline and out of it, out the height of its outer edge (of h), lean }
+  function broken(scen, pts, st, R, at, col, top) {
+    const P = []; let cx = 0, cz = 0, k0 = -1; for (let k = 0; k + 3 < pts.length; k += 2) { cx += pts[k] / (pts.length / 2 - 1); cz += pts[k + 1] / (pts.length / 2 - 1); }
+    for (let k = 0; k + 3 < pts.length; k += 2) { const dx = pts[k + 2] - pts[k], dz = pts[k + 3] - pts[k + 1], n = Math.max(1, Math.round(Math.hypot(dx, dz) / st));
+      for (let q = 0; q < n; q++) P.push([pts[k] + dx * q / n, pts[k + 1] + dz * q / n, k !== k0]), k0 = k; }
+    const S = P.map(([x, z, first], i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if ((cx - x) * nx + (cz - z) * nz < 0) { nx = -nx; nz = -nz; }
+      const w = at(x, z, first), V = (o, y) => { const X = x + nx * o, Z = z + nz * o, g = caGround(X, Z); return [X, y == null ? g - 0.5 : Math.max(g - 0.3, caGround(x, z) + y), Z]; }, j = () => (R() - 0.5) * 0.3 * Math.min(1, w.h / 3);
+      return { x, z, h: w.h, m: [x, caGround(x, z), z], c: vary(col, R, 0.12), t: vary(top, R, 0.14), V: [V(w.a + w.lean * w.h), V(w.a + w.lean * w.h * 0.66 + j(), w.h * 0.34), V(w.a + w.lean * w.h * 0.33 + j(), w.h * 0.68), V(w.a + j() * 0.5, w.h), V(-w.b, w.h * w.out), V(-w.b - 0.1)] }; });
+    S.forEach((a, i) => { const b = S[(i + 1) % S.length]; if (Math.max(a.h, b.h) < 0.4 || Math.min(roadDist(a.x, a.z), roadDist(b.x, b.z)) < CRAG_OFF) return;
+      const g = scen.get(a.x, a.z), m = [(a.m[0] + b.m[0]) / 2, Math.min(a.m[1], b.m[1]) - 1, (a.m[2] + b.m[2]) / 2], d = (c, k) => c.map(v => v * k), f = 0.9 + R() * 0.2;
+      for (let k = 0; k < 5; k++) { const lid = k === 3, c = (p, e) => lid ? p.t : d(p.c, (k === 4 ? 0.85 : [0.72, 0.9, 1.02][k] + e * 0.08) * f); g.quadO(a.V[k], b.V[k], b.V[k + 1], a.V[k + 1], lid ? a.t : a.c, m, null, [c(a, 0), c(b, 0), c(b, 1), c(a, 1)]); } });
   }
 
   /* ---- the forest: Trebević's is a mixed one of beech, fir and spruce (OpenStreetMap: way 34006479 leaf_type=mixed; the sources in
@@ -177,8 +198,19 @@
   };
   // (the narrow mountain road has no gravel edge of its own: the grass comes up to the asphalt)
   LOOK.shoulderAt = () => LOOK.gozd === false ? 1 : 0;
+  // the building site of a house on the left at ~4.07 km (OpenStreetMap: way 1380338273, landuse=construction, 2025): dug brown earth, weeds coming up in it
+  const SITE = [1454.1, 1295.2, 1423.4, 1350.8, 1458.1, 1366.5, 1469.4, 1345.7, 1488.2, 1297.8, 1473.8, 1298.2, 1454.1, 1295.2];
+  function siteCol(x, z, C, dd) {
+    if (x < 1395 || x > 1515 || z < 1268 || z > 1394) return;
+    let inn = false; for (let k = 0; k + 3 < SITE.length; k += 2) if ((SITE[k + 1] > z) !== (SITE[k + 3] > z) && x < SITE[k] + (SITE[k + 2] - SITE[k]) * (z - SITE[k + 1]) / (SITE[k + 3] - SITE[k + 1])) inn = !inn;
+    const n = PP ? PP.n2(x * 0.7, z * 0.7) : 0.5, m = PP ? PP.n3(x + 31, z) : 0.5, d = lineDist(SITE, x, z), e = smooth(-2.5, 2.5, (inn ? d : -d) + (n - 0.5) * 5) * smooth(3, 7, dd);
+    // (the land cover's bare cells reach out past the site: grass there)
+    const b = Math.min(1, API.vrLCf(x, z, 7) * 1.6) * (1 - e), g = [0.27 + 0.1 * m, 0.36 + 0.07 * m, 0.17 + 0.04 * m], w = 0.84 + 0.32 * n, k = e * (1 - 0.65 * smooth(0.55, 0.75, m));
+    for (let q = 0; q < 3; q++) { C[q] += (g[q] - C[q]) * Math.max(b, e); C[q] += ([0.4, 0.35, 0.25][q] * w - C[q]) * k; }
+  }
   LOOK.gcol = (x, z, A, C, dd) => {   // the litter under the trees by the road (farther off the crowns hide it: the ground keeps their green)
     if (LOOK.gozd === false || dd > 150) return;
+    siteCol(x, z, C, dd);
     const f = API.vrLCf(x, z, 1) * smooth(0.8, 5, dd) * smooth(150, 70, dd); if (f <= 0) return;
     const n = PP ? PP.n2(x * 1.1 + 9, z * 1.1) : 0.5, m = PP ? PP.n3(x, z) : 0.5, k = f * (0.62 + 0.3 * smooth(0.3, 0.6, n)), w = 0.86 + 0.28 * m;
     const h = 0.55 * smooth(0.45, 0.7, m);   // (h: herbs and moss in the litter)
@@ -292,18 +324,15 @@
       st.bob++;
     });
 
-    // the ruin of Draguljac: low broken walls of grey limestone along its outline, a corner standing higher
-    walk(RUIN, 2.2, (x, z, hd, len) => {
-      if (R() < 0.18) return;   // (the gaps of the fallen wall)
-      const g = scen.get(x, z), gy = G(x, z), h = 1.2 + R() * 2.4 + (R() < 0.08 ? 2.5 : 0);
-      gbox(g, x, gy - 0.4, z, len + 0.1, h + 0.4, 1.1, hd, vary(stone, R, 0.1), stoneT); st.ruin++;
-    });
-
-    // the old quarry: its pale limestone face, blocks of different heights round the pit, a few loose blocks on its floor
-    walk(QUARRY, 3, (x, z, hd, len) => {
-      const g = scen.get(x, z), gy = G(x, z), h = 3 + R() * 6;
-      gbox(g, x, gy - 1, z, len + 0.6, h + 1, 2.4 + R() * 2, hd + (R() - 0.5) * 0.3, vary(lime, R, 0.08), vary([0.56, 0.6, 0.48], R, 0.08)); st.quarry++;
-    });
+    // the ruin of the fort of Draguljac (its wall: OpenStreetMap, way 611264445) and the old quarry (way 567044640): see broken() (the draws of chance of
+    // the boxes they were kept: nothing else moves)
+    walk(RUIN, 2.2, () => { if (R() < 0.18) return; R(); R(); vary(stone, R, 0.1); st.ruin++; });
+    walk(QUARRY, 3, () => { R(); R(); R(); vary(lime, R, 0.08); vary([0.56, 0.6, 0.48], R, 0.08); st.quarry++; });
+    { const R2 = rng(LOOK.seed + 133); let h = 2;
+      broken(scen, RUIN, 1.7, R2, (x, z, first) => { h = clamp(h + (R2() - 0.5) * 1.5, 0.5, 3.3); return { h: first ? Math.max(h, 2.4) : h, a: 0.55, b: 0.55, out: 1, lean: 0.06 }; }, [0.5, 0.48, 0.43], [0.44, 0.46, 0.34]);
+      // the quarry: cut into the slope, so its face is high on the uphill side and runs out to nothing below, where the stone was carted away
+      const gc = G(548, 1041); let j = 0;
+      broken(scen, QUARRY, 2.1, R2, (x, z) => { j = j * 0.4 + (R2() - 0.5) * 1.4; const up = G(x, z) - gc; return { h: clamp(1.6 + up * 0.55 + j, 0.15, 7) * smooth(-3, 1.5, up), a: 0.2 + R2() * 1.1, b: 2.6, out: 0.12, lean: 0.22 }; }, [0.58, 0.56, 0.5], [0.3, 0.38, 0.2]); }
     { const cx = 548, cz = 1041, g = scen.get(cx, cz);
       for (let k = 0; k < 7; k++) { const a = R() * TAU, r = R() * 12, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 0.8 + R() * 1.6;
         gbox(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }

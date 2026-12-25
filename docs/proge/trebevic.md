@@ -37,7 +37,7 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) s sarajevsko kotlino in meglico pod goro.
 - **Cesta**: bela prekinjena sredinska črta, jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Živali**: srne in lisice v gozdu.
-- **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze z mostom, stranske ceste in ruševine so preproste oblike po obrisih. V OpenStreetMap ob tej cesti ni robnikov, prehodov in pločnikov, zato jih ni. Širina ceste v igri je ~6 m; OpenStreetMap ima na delih oznako 2,5 m (ozka gozdna cesta), kar bi spremenilo vožnjo.
+- **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze z mostom, stranske ceste in ruševine so preproste oblike po obrisih. V OpenStreetMap ob tej cesti ni robnikov, prehodov in pločnikov, zato jih ni. Širina ceste v igri je 9 m; OpenStreetMap ima na delih oznako 2,5 m (ozka gozdna cesta), kar bi spremenilo vožnjo.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py trebevic --zapisi`, nastavitve v `tools/proga/proge.json`, pot izbrana s `tools/trebevic/config.json`). Vire glej v `README.md` pod »Zasluge«.
 
@@ -156,3 +156,51 @@ VISOKA, 1280×720, kamera za avtom:
 | 4100 | 207 → 200 | 1836 → 1592 |
 
 Odprto licenciranih fotografij ni bilo mogoče odpreti (Wikimedia Commons, Mapillary in Openverse so v okolju zaprti), zato so barve in oblike po opisih, ne po slikah. Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, drugi krog (25. 12., K368)
+
+Samo `js/world-trebevic.js` in `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje, gozd in sredinska črta so enaki.
+
+| Razlika od resničnega kraja | Popravek | Vir (OpenStreetMap, prebrano 25. 12. 2026) | Približek |
+|---|---|---|---|
+| Veliki svetli skalni kupi v gozdu (npr. 200 in 3400 m) | Niso več narisani | Tam ni `bare_rock` ne `cliff`, gozd w34006479 teče naprej | |
+| Pečine Pitine stijene kot gladki svetli trakovi | Razpokane v bloke z lastnimi policami, sive kot preperel apnenec; prav tako drobno kamenje in melišče | `natural=cliff`: w1225194509, w480086055, w1225194508, w1225194519, w1225194515, w1225194518, w1225194517, n12878944397 | Višina (1,5–5 m), razpoke, barva |
+| Sivo kamnito polje levo pri ~4070 m | Rjava izkopana zemlja s plevelom, okoli trava | w1380338273 `landuse=construction`, `construction=house` | Barva; gradbenih strojev ni, ker jih vir ne pove |
+| Startni hišici bob steze (~2310 in ~2534 m desno) iz enakih kvadrov | Podrti betonski zidovi z neravnim vrhom, okni, ruševjem in grmi | w750679229, w750679230 `building=ruins`, `abandoned=yes` | Višina zidov |
+| Utrdba Draguljac (~3160 m) iz kvadrov z vrzelmi | Sklenjen podrt kamnit zid z mahom | w305847665 `archaeological_site`, w611264445 `barrier=wall` | Višina 0,5–3,3 m |
+| Stari kamnolom (~2890 m) iz navpičnih kvadrov | Odkopana stena, visoka na strani hriba, na spodnji strani odprta | w567044640 `archaeological_site=quarry`; višine Copernicus DEM | Višina stene do ~7 m |
+| Parkirišči z ostrim robom | Makadam se na robu zlije s travo | w33883735, w419650395 `parking=surface` | Podlaga (vir je nima) |
+
+**Ostane**: posekan pas w1047816466 (`man_made=clearcut`, ~602 m levo; gozda ta krog ne spreminja); zid w611264722 (~2618 m, 105 m od ceste); melišči w750679228 in w750888612; hiše pri 200–400 m so preproste škatle skupne okolice; sredinska črta na ozkem delu (`?presek`, odloča uporabnik). Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti, zato so barve in višine ocenjene.
+
+VISOKA, 1280×720, kamera za avtom (prej: `9a2156c61`):
+
+| m | klici prej → zdaj | tisoč oglišč prej → zdaj |
+|---|---|---|
+| 0 | 191 → 191 | 1037 → 1033 |
+| 200 | 170 → 170 | 1101 → 1100 |
+| 400 | 160 → 160 | 924 → 922 |
+| 600 | 151 → 151 | 744 → 741 |
+| 800 | 154 → 152 | 836 → 826 |
+| 1000 | 166 → 166 | 950 → 950 |
+| 1150 | 235 → 234 | 1340 → 1334 |
+| 1350 | 246 → 246 | 1529 → 1527 |
+| 1500 | 181 → 181 | 1422 → 1420 |
+| 1600 | 202 → 202 | 1554 → 1552 |
+| 1800 | 152 → 152 | 1095 → 1092 |
+| 2000 | 190 → 190 | 1518 → 1517 |
+| 2130 | 160 → 160 | 1184 → 1184 |
+| 2320 | 201 → 201 | 1661 → 1662 |
+| 2540 | 192 → 192 | 1422 → 1421 |
+| 2580 | 197 → 197 | 1423 → 1422 |
+| 2800 | 210 → 207 | 1438 → 1435 |
+| 3000 | 186 → 182 | 1395 → 1392 |
+| 3200 | 229 → 229 | 1664 → 1662 |
+| 3400 | 211 → 211 | 1556 → 1552 |
+| 3600 | 225 → 223 | 1692 → 1687 |
+| 3800 | 202 → 200 | 1372 → 1368 |
+| 4100 | 199 → 199 | 1583 → 1583 |
+
+Drevesa, tla trka, potek in meja vožnje so enaki kot prej (primerjava polj proge in vseh primerkov). Živali: 90 → 88 (vsaj 78, O-22-6): en par srn je pri razporejanju nadomestila skladovnica. Telefon: 139 klicev (meja 158), 364 tisoč oglišč (meja 436).
+
+Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).

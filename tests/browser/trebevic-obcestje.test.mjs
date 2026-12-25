@@ -32,7 +32,7 @@ try {
   T.check('the third phase: the second car park\'s gravel, the footbridge (over 20 m, its deck at most 1.5 m above the ground), the rail on the left at 1454-1754 m', s.lot2 > 100 && s.brvM > 20 && s.brvUp <= 1.5 && s.fence >= 150 && q.kinds.every(k => k === 0) && z.kinds.every(k => k === -1), JSON.stringify([s.lot2, s.brvM, s.brvUp, s.fence, q.kinds, z.kinds]));
   T.check('the barrier\'s line and the road\'s heights the same with and without it', q.edge === z.edge, `${q.edge} / ${z.edge}`);
   T.check('clear: every part behind the barrier of the nearest leg of the road', q.worst > 0.3, `${q.worst} m`);
-  T.check('cost: two meshes more than without it (the scree, in the material of the ground; the ruins, a chunk of their own where no house stands any more), under 50 thousand vertices (the ruins and the paint 5 thousand of them), every number finite', !z.st && q.meshes <= z.meshes + 2 && q.verts - z.verts < 50000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
+  T.check('cost: two meshes more than without it (the scree, in the material of the ground; the ruins, a chunk of their own where no house stands any more), under 50 thousand vertices (the ruins and the paint about 10 thousand of them), every number finite', !z.st && q.meshes <= z.meshes + 2 && q.verts - z.verts < 50000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
   T.check('the six ruins of the map stand as broken walls (building=ruins)', s.ruins === 6, String(s.ruins));
   T.check('at least 78 animals by the road (O-22-6)', q.life && q.life.animals >= 78, JSON.stringify(q.life && q.life.animals));
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
