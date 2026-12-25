@@ -40,7 +40,7 @@ try {
   const round = async () => { const n0 = await page.evaluate(() => __n.link);
     const pv = await page.evaluate(() => { __garage.openMenu({ el: 'gume', key: null, car: true }); return !!__garage.menu; }); await still();
     const p1 = await page.evaluate(() => { const m = __garage.menu, t = m.sel ? m.sel[0] : 0, j = ((m.sel ? m.sel[1] : 0) + 1) % 4; __garage.tile(t, j); return Garage3D.previewing; }); await frames(4); await still();
-    await page.evaluate(() => __garage.closeMenu()); await frames(4); await still();
+    await page.evaluate(() => __garage.closeMenu()); await page.waitForFunction(() => !Garage3D.previewing, null, { timeout: 120000 }).catch(() => {}); await frames(4); await still();   // (the car back is built in steps: on a slow machine more than four frames)
     return page.evaluate(([n0, pv, p1]) => ({ menu: pv, prev: p1, back: !Garage3D.previewing, link: __n.link - n0, prog: Garage3D._dbg.programs, pics: __garage.partPics.real }), [n0, pv, p1]); };
   const r1 = await round(), r2 = await round();
   T.check('a part\'s preview a second time (the tyres\' menu, another option on the car, the menu shut): no shader program made anew', r1.menu && r1.prev && r1.back && r2.prev && r2.back && r2.link === 0, JSON.stringify({ r1, r2 }));
