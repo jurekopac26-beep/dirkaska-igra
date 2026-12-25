@@ -4916,7 +4916,10 @@ const Core = (function () {
         // (the push with wallYaw of the turn, as ever. Realistična, krOn: where that would leave the car with more energy than it came with (a corner
         // its own spin drives into the barrier: the whole push into the speed, a part into the turn), the same push once more as a rigid body takes
         // it, the whole turn (wy 1): that one never adds any)
-        for (let wy = CSK.wallYaw; ; wy = 1) {
+        // (Trki M4: a steel barrier straightens the car, OGDRS.zasuk: for the first quarter of a second and at a crawl the corner that leans on it gets
+        // the whole turn; with 0.3 of it a car that hit steel at 15-25 deg and 100 km/h stayed on it for seconds. Realistična, the classic physics
+        // only: in the new one it is the tyres that hold the car there, whatever the barrier is made of)
+        for (let wy = OGDRS && !rnd && c.phys !== 'nova' && krOn(c) ? OGDRS.zasuk(c, sn, vcx * -nz + vcz * nx, CSK.wallYaw) : CSK.wallYaw; ; wy = 1) {
           const e = CSK.wallE;
           const J = -(1 + e) * vn / (1 / c.m.mass + rn * rn / c.I * wy);
           c.vx += J * nx / c.m.mass; c.vz += J * nz / c.m.mass;
