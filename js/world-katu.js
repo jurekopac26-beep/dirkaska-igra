@@ -208,7 +208,7 @@
     m.customProgramCacheKey = () => 'ktFoam';
     return m;
   }
-  let ktRdT = null;
+  let ktRdT = null, ktVp = null;   // (the gravel's pictures; the verge's cross-sections, only while the world is built)
   function ktRoadTex() {   // the pass's own gravel (7 m a tile, periodic): crushed grey stone trodden into dust, nearly grey as the bare ground by the road on the satellite
     // (Sentinel-2: 100 : 96 : 90; OpenStreetMap: surface=unpaved / gravel, smoothness=bad): pale dusty patches, darker worn ones, angular stones of
     // three sizes (mostly grey, some slate-dark, a few brown) with their shadows; the bump map of the same stones
@@ -220,7 +220,7 @@
     const n1 = pn(5, 732), n2 = pn(17, 733), n3 = pn(64, 734), nd = pn(9, 735), img = x.createImageData(S, S), ib = xb.createImageData(S, S), d = img.data, db = ib.data;
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const g = n3(i, j), k = 0.78 + n1(i, j) * 0.12 + n2(i, j) * 0.12 + g * 0.12 + (r() - 0.5) * 0.14, u = sstep(0.5, 0.85, nd(i, j)) * 0.5, o = (j * S + i) * 4;   // (u: dust)
-      d[o] = clamp(lerp(152, 182, u) * k, 0, 255); d[o + 1] = clamp(lerp(147, 175, u) * k, 0, 255); d[o + 2] = clamp(lerp(139, 163, u) * k, 0, 255); d[o + 3] = 255;
+      d[o] = clamp(lerp(152, 182, u) * k, 0, 255); d[o + 1] = clamp(lerp(146, 174, u) * k, 0, 255); d[o + 2] = clamp(lerp(135, 158, u) * k, 0, 255); d[o + 3] = 255;
       db[o] = db[o + 1] = db[o + 2] = clamp(112 + g * 40 * (1 - u) + (r() - 0.5) * 44 * (1 - u), 0, 255); db[o + 3] = 255;
     }
     x.putImageData(img, 0, 0); xb.putImageData(ib, 0, 0);
@@ -242,10 +242,10 @@
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', [
-        '{ float a = gNoise(vGw * 0.21), b = gNoise(vGw * 0.83 + 7.3), c = gNoise(vGw * 2.3 + 41.7), L = max(vColor.g, 0.01);',
-        '  float e = clamp((vColor.g - vColor.b) / L * 3.6 - 0.12, 0.0, 1.0); e = smoothstep(0.3, 0.7, e + (b * 0.6 + c * 0.4 - 0.5) * 1.1 * step(0.02, e));',   // (how much of it is verge)
-        '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.86 + 0.18 * a + 0.1 * b), ve = vec3(1.05, 1.0, 0.74) * L * (0.8 + 0.3 * c);',
-        '  gv = mix(gv, vec3(1.1, 1.06, 0.99) * L, smoothstep(0.55, 0.85, a) * 0.5);',   // (dust)
+        '{ float nr = 1.0 - smoothstep(50.0, 120.0, vGd), a = gNoise(vec2(vUv.x * 5.6, vUv.y * 0.85)), d0 = gNoise(vGw * 0.16 + 3.0), b = gNoise(vGw * 1.1 + 7.3), c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr), L = max(vColor.g, 0.01);',
+        '  float e = clamp((vColor.g - vColor.b) / L * 5.5 - 0.12, 0.0, 1.0); e = smoothstep(0.35, 0.8, e + (b * 0.6 + c * 0.4 - 0.5) * step(0.02, e));',   // (how much of it is verge)
+        '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.14 * a + 0.1 * d0), ve = vec3(1.02, 1.0, 0.86) * L * (0.82 + 0.3 * c);',   // (a: streaks along the road, as the wheels and the water leave them)
+        '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.3);',   // (dust)
         '  diffuseColor.rgb *= mix(gv, ve, e); }'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktRoad';
     return m;
@@ -255,9 +255,13 @@
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-        '{ float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.08) * 6.0, 0.0, 1.0);',   // (grass: yellow to green)
-        '  if (gg > 0.0) { vec3 gc = diffuseColor.rgb; float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3);',
-        '    gc *= mix(1.0, 0.84 + 0.3 * n1, gg); gc = mix(gc, gc * vec3(1.12, 1.04, 0.7), gg * smoothstep(0.62, 0.95, n2) * 0.6); diffuseColor.rgb = gc; } }'].join('\n')); };
+        '{ float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.05) * 8.0, 0.0, 1.0);',   // (grass: yellow to green)
+        '  if (gg > 0.0) { vec3 gc = diffuseColor.rgb; float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3), nr = 1.0 - smoothstep(60.0, 140.0, vGd);',
+        '    gc *= mix(1.0, 0.86 + 0.26 * n1, gg); gc = mix(gc, gc * vec3(1.08, 1.03, 0.82), gg * smoothstep(0.62, 0.95, n2) * 0.5);',
+        '    float ba = smoothstep(0.56, 0.74, gNoise(vGw * 0.17 + 21.0) * 0.6 + gNoise(vGw * 0.6 + 5.0) * 0.4);',   // (bare gritty places between the grass, without an outline)
+        '    gc = mix(gc, vec3(1.07, 0.99, 0.87) * dot(gc, vec3(0.3, 0.59, 0.11)) * 0.97, gg * ba * 0.65);',
+        '    if (nr > 0.0) { float t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); gc *= 1.0 + gg * (1.0 - ba) * nr * ((t - 0.5) * 0.3 + (t - t2) * 0.5); }',   // (the tussocks of the steppe grass, lit from one side)
+        '    diffuseColor.rgb = gc; } }'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktGrass';
     return m;
   }
@@ -335,15 +339,15 @@
     const P = KT, m = P.n3(x, z), q = P.n4(x, z), A = h + P.D.base, low = sstep(820, 700, A);
     let fo = ktLCf(x, z, 1), sh = ktLCf(x, z, 2); const cp = ktLCf(x, z, 3), rk = ktLCf(x, z, 4), wa = ktLCf(x, z, 5), Q = KTR;
     if (Q && fo > 0) { const k = ktKf(x, z); sh += fo * (1 - k); fo *= k; }   // (Realizem G: def.lc's forest that the measurement does not have by the road: the ground of the shrub steppe)
-    let r = 0.7 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08, g = 0.62 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.37 + (m - 0.5) * 0.05;
-    const gr = Math.max(sstep(0.48, 0.78, P.n2(x, z)) * 0.45, low * 0.75); r = lerp(r, 0.44, gr); g = lerp(g, 0.53, gr); b = lerp(b, 0.26, gr);
-    r = lerp(r, 0.52 + m * 0.06, sh * 0.4); g = lerp(g, 0.51 + m * 0.05, sh * 0.4); b = lerp(b, 0.3, sh * 0.4);
+    let r = 0.665 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08, g = 0.61 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.465 + (m - 0.5) * 0.07;
+    const gr = Math.max(sstep(0.48, 0.78, P.n2(x, z)) * 0.45, low * 0.75); r = lerp(r, 0.5, gr); g = lerp(g, 0.545, gr); b = lerp(b, 0.36, gr);
+    r = lerp(r, 0.52 + m * 0.06, sh * 0.4); g = lerp(g, 0.51 + m * 0.05, sh * 0.4); b = lerp(b, 0.38, sh * 0.4);
     const ms = sstep(0.5, 0.78, P.n7(x * 1.7 + 90, z * 1.7)) * 0.6; r = lerp(r, lerp(0.42, 0.26, ms) + m * 0.06, fo); g = lerp(g, lerp(0.38, 0.34, ms) + m * 0.05, fo); b = lerp(b, lerp(0.22, 0.18, ms), fo);
-    r = lerp(r, 0.62, cp * 0.45); g = lerp(g, 0.57, cp * 0.45); b = lerp(b, 0.42, cp * 0.45);
+    r = lerp(r, 0.62, cp * 0.45); g = lerp(g, 0.58, cp * 0.45); b = lerp(b, 0.47, cp * 0.45);
     const st = Math.max(rk * 0.85, sstep(0.86, 0.6, ny) * 0.95, sstep(0.6, 0.85, P.n5(x * 1.4, z * 1.4)) * sstep(0.95, 0.84, ny) * 0.7);   // (and the rocky patches of the slopes)
-    r = lerp(r, 0.6 + m * 0.08, st); g = lerp(g, 0.55 + m * 0.07, st); b = lerp(b, 0.49 + m * 0.06, st);
+    r = lerp(r, 0.6 + m * 0.08, st); g = lerp(g, 0.565 + m * 0.07, st); b = lerp(b, 0.51 + m * 0.06, st);
     r = lerp(r, 0.74, wa * 0.7); g = lerp(g, 0.72, wa * 0.7); b = lerp(b, 0.67, wa * 0.7);
-    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.4; r = lerp(r, 0.6, t); g = lerp(g, 0.52, t); b = lerp(b, 0.38, t); }
+    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.4; r = lerp(r, 0.62, t); g = lerp(g, 0.58, t); b = lerp(b, 0.5, t); }
     const ws = st * (1 - wa * 0.7), wo = (1 - fo) * (1 - cp * 0.45) * (1 - st) * (1 - wa * 0.7);   // (how much of it is stone, how much the open ground's grass)
     if (Q) { const a = Q.tla, c = Q.golo; r *= 1 + wo * (a[0] - 1) + ws * (c[0] - 1); g *= 1 + wo * (a[1] - 1) + ws * (c[1] - 1); b *= 1 + wo * (a[2] - 1) + ws * (c[2] - 1); }   // (Realizem G: the measured hues of the grass and of the stone)
     KTCOL[0] = r; KTCOL[1] = g; KTCOL[2] = b; KTCOL[3] = wo; KTCOL[4] = ws; return KTCOL;
@@ -734,7 +738,7 @@
       const o1 = Math.max(w + 1.2, bar - 0.7), h1 = clamp(ex(o1) + 0.05, -0.12, 0.16), nb = P.n6(T.px[i] + T.nx[i] * side * bar, T.pz[i] + T.nz[i] * side * bar);
       return [[w + 0.6, -0.03], [o1, h1], [bar + 0.45, clamp(Math.min(h1 + 0.05, ex(bar + 0.45) + 0.04) - 0.22 * nb, -1, 0.2)],   // (a shallow, uneven hollow: a deep one lay along the road as one dark band)
         [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]].map(([o, h]) => [Math.min(o, oM), h]); };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
-    const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; }); ktVp = vp;   // (kept until the stones stand on it: the end of the build)
     // the verge round the side roads' mouths (OpenStreetMap's tracks and camp roads): one flat quad across it stood up to 40 cm over the side road, or let it through in shreds. Under the
     // side road each point 3 cm below the surface the cars drive on (it is drawn 5.5 cm over it), elsewhere eased between it, the road's shoulder and the verge 16 m on (the side road
     // leaves level, the road falls 10%: a bank up to 0.9 m high): mG[side][i][n], the heights over the road at n / MM of the way from the verge's first point to its second
@@ -1212,11 +1216,8 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ktAtlas(cpAlt), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    // (odločitev 24. 12., samo videz: the roadside patches half the size and their colour two thirds of the way to the ground's own, BT.soil's
-    //  switch krpa of js/world-chase-bt6.js, only while Katu's roadside groups are built; the same random draws, so nothing else moves)
-    const BTk = API.chaseBt; if (BTk) BTk.krpa = { k: 0.5, col: (c, x, z) => { const g = ktCol(x, z, ktGround(x, z), 0.95, ktNear(x, z).dd), t = 0.66, f = 0.86; return [lerp(c[0], g[0] * f, t), lerp(c[1], g[1] * f, t), lerp(c[2], g[2] * f, t)]; } };
-    try { if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, bad: (x, z) => ktRiv(x, z) > -4 }); }
-    finally { if (BTk) BTk.krpa = null; }   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, near: ktNear, vp: ktVp, bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers)
+    ktVp = null;
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
     if (KTR) out.rastje = { moc: World.rastje.MOC, tla: KTR.tla, golo: KTR.golo, drevesa: lt };   // (Realizem G: the hue multipliers of this build)
     return out;

@@ -14,7 +14,7 @@
   // the passing places: [m from the start, side: 1 right, -1 left] (their nodes lie 5.6-8 m from the road's axis)
   const LAYBYS = [[1118, 1], [1455, -1], [1879, 1], [2099, -1], [2297, 1], [2678, -1], [2804, 1]];
   const LAY = { w: 4.2, flat: 8, taper: 8 };   // width past the road's edge, half the length at full width, the taper at each end (m)
-  const LAYC = [[1.03, 0.97, 0.9], [1.03, 0.97, 0.9], [0.98, 0.94, 0.87], [1.01, 0.97, 0.89], [0.96, 0.94, 0.86], [0.9, 0.92, 0.84]];   // its colours across, from the road's edge out
+  const LAYC = [[1.02, 1, 0.975], [1.02, 1, 0.975], [1, 0.98, 0.955], [1, 0.98, 0.955], [0.98, 0.96, 0.93], [0.97, 0.95, 0.925]];   // its colours across, from the road's edge out
   // the lines: k t = track, p = footpath, c = the road under construction
   const WAYS = [
     { k: 't', p: [559.8, -48.7, 555.3, -77.4, 535.5, -129.2, 525.7, -160.9, 524.9, -171.5, 526.1, -186.9, 526.1, -196.5, 526.4, -205.6] },   // w232839370
@@ -33,7 +33,7 @@
       -450.7, -1505, -462.7, -1502, -467, -1500.4] },   // w930118380
   ];
   // cross-sections: [offset, colour (times the grit map), height over the ground]; free: kept clear of trees and shrubs, from the middle (m)
-  const EDGE = [0.66, 0.59, 0.39], RUT = [0.7, 0.62, 0.5], MID = [0.68, 0.61, 0.41], FOOT = [0.72, 0.64, 0.51], DIRT = [0.74, 0.66, 0.54], PACK = [0.68, 0.61, 0.51];
+  const EDGE = [0.64, 0.6, 0.47], RUT = [0.7, 0.65, 0.57], MID = [0.66, 0.61, 0.47], FOOT = [0.71, 0.66, 0.57], DIRT = [0.74, 0.69, 0.6], PACK = [0.68, 0.64, 0.56];
   const KIND = {
     t: { free: 1.9, sec: [[-1.5, EDGE, 0.03], [-1.15, RUT, 0.05], [-0.55, RUT, 0.05], [-0.3, MID, 0.08], [0.3, MID, 0.08], [0.55, RUT, 0.05], [1.15, RUT, 0.05], [1.5, EDGE, 0.03]] },
     p: { free: 1.0, sec: [[-0.6, EDGE, 0.03], [-0.3, FOOT, 0.05], [0.3, FOOT, 0.05], [0.6, EDGE, 0.03]] },
@@ -52,13 +52,14 @@
   const onWay = (x, z, more) => WAYS.some((W, n) => { const b = BOX[n]; return x > b[0] && x < b[1] && z > b[2] && z < b[3] && segDist(W.p, x, z) < KIND[W.k].free + (more || 0); });
 
   const barAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]);
-  // the verge's surface over the road's height at sample i, `off` metres from the axis (js/world-katu.js, vProf: the same points), its ditch filled (a
-  // drive over it) where fill is set
+  // the verge's surface over the road's height at sample i, `off` metres from the axis (o.vp: the verge's own cross-sections, js/world-katu.js; the same
+  // points here without them), its ditch filled (a drive over it) where fill is set
   function vergeH(o, i, side, off, fill) {
     const w = T.w, bar = barAt(i, side), y = T.hy[i], ex = (q) => o.gH(T.px[i] + T.nx[i] * side * q, T.pz[i] + T.nz[i] * side * q) - y;
-    const o1 = Math.max(w + 1.2, bar - 0.7), y1 = clamp(ex(o1) + 0.05, -0.12, 0.3), end = clamp(ex(bar + 1.9), -1.6, 1.2);
-    const P = [[w, 0.01], [w + 0.6, -0.03], [o1, y1]];
-    if (fill) P.push([bar + 1.9, end]); else P.push([bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)], [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, end]);
+    let v = o.vp && o.vp[side > 0 ? 1 : 0][i];
+    if (!v) { const o1 = Math.max(w + 1.2, bar - 0.7), y1 = clamp(ex(o1) + 0.05, -0.12, 0.16);
+      v = [[w + 0.6, -0.03], [o1, y1], [bar + 0.45, clamp(Math.min(y1 + 0.05, ex(bar + 0.45) + 0.04) - 0.11, -1, 0.2)], [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, clamp(ex(bar + 1.9), -1.6, 1.2)]]; }
+    const end = v[4][1], P = fill ? [[w, 0.01], v[0], v[1], v[4]] : [[w, 0.01], ...v];
     if (off <= P[0][0]) return P[0][1];
     for (let k = 0; k + 1 < P.length; k++) if (off <= P[k + 1][0]) return lerp(P[k][1], P[k + 1][1], (off - P[k][0]) / Math.max(1e-6, P[k + 1][0] - P[k][0]));
     return end;
@@ -100,10 +101,10 @@
       const A = pts[Math.max(0, k - 2)], B = pts[Math.min(pts.length - 1, k + 2)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, nz = (B[0] - A[0]) / l, [x, z] = pts[k];
       const e = 1 + 0.08 * Math.sin(k * 0.9) + 0.05 * Math.sin(k * 2.3 + 1); let cut = false, on = 0;
       const row = sec.map(([q, c, up]) => { const f = Math.abs(q) === half ? e : 1, X = x + nx * q * f, Z = z + nz * q * f, r = roadAt(o, X, Z);
-        const road = r && r.off < T.w; if (road) on++;   // (a corner on the road goes under it: the strip ends along the road's edge)
+        const road = r && r.off < barAt(r.i, r.side) - 0.5; if (road) on++;   // (a corner on the road or its shoulder goes under them: the strip ends where the shoulder's own gravel does)
         if (r && r.off < barAt(r.i, r.side) + 0.9 && o.kind && o.kind(r.i, r.side) === 1) cut = true;
         const v = 0.95 + 0.1 * Math.abs(Math.sin(k * 0.37 + q));
-        return { p: [X, road ? r.hy - 0.06 : ground(o, X, Z, r) + up, Z], c: [c[0] * v, c[1] * v, c[2] * v], u: [X / 10, -Z / 10] }; });
+        return { p: [X, road ? r.hy + vergeH(o, r.i, r.side, r.off, false) - 0.06 : ground(o, X, Z, r) + up, Z], c: [c[0] * v, c[1] * v, c[2] * v], u: [X / 10, -Z / 10] }; });
       if (cut || on === row.length) { a = null; continue; }
       if (a) { for (let q = 0; q + 1 < row.length; q++) g.quadUp(a[q].p, a[q + 1].p, row[q + 1].p, row[q].p, [a[q].c, a[q + 1].c, row[q + 1].c, row[q].c], [a[q].u, a[q + 1].u, row[q + 1].u, row[q].u]); n++; }
       a = row;
@@ -124,17 +125,47 @@
 
   function build(ctx, o) {
     const { root, out } = ctx, wet = out.dyn && out.dyn.wet; if (!wet || !wet.road || !wet.ground) return;
-    const O = { gH: o.gH, near: o.near, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
+    const O = { gH: o.gH, near: o.near, vp: o.vp, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
     for (const W of WAYS) if (line(O, gv, W)) st.ways++;
     for (const [g, mat, name] of [[gr, wet.road, 'katuLaybys'], [gv, wet.ground, 'katuWays']]) { const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
     st.cleared = clearWays(root); out.katuWays = st;   // (read by tests/katu-obcestje.test.js)
   }
 
-  // ---- the hook: the world's last step, the roadside plants of goreRob (js/world-chase-bt11.js), with the lines laid before it and kept free of them ----
+  // ---- the loose stones of the gravel road's edges: small angular ones on the shoulders, in stretches, larger ones under a cut bank, grey as the road's own
+  // gravel; none on the road, in a side road's mouth or on a line. In place of the shared roadside layers (goreRob: patches with an outline, seen from
+  // above; its tufts are the track's own, js/world-katu.js). One mesh per cell of CELL metres; its own numbers, so nothing else moves ----
+  const CELL = 160, STONE = [[0.62, 0.59, 0.54], [0.5, 0.48, 0.45], [0.72, 0.68, 0.61], [0.42, 0.4, 0.38]];
+  function dress(ctx, o) {
+    const { root, out } = ctx, mat = out.matV; if (!mat) return;
+    const R = API.rng(7871), w = T.w, cells = new Map(), Q = {}, st = { stones: 0, verts: 0, cells: 0 };
+    const cell = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = cells.get(k); if (!g) cells.set(k, g = new GB()); return g; };
+    const free = (x, z, i) => { if ((o.bad && o.bad(x, z)) || (ctx.excluded && ctx.excluded(x, z)) || onWay(x, z, 0.3)) return false; T.queryLook(x, z, i, Q); return !(Q.k >= 0); };
+    const stone = (x, y, z, r) => {   // a broken stone: a ring of 4 or 5 corners, a smaller one over it, a flat top; the smallest a plain point
+      const g = cell(x, z), n = r > 0.13 ? 5 : 4, a0 = R() * 6.283, v = 0.86 + 0.28 * R(), c = STONE[Math.floor(R() * 4)].map(q => q * v), h = r * (0.55 + 0.6 * R()), sq = 0.7 + 0.3 * R(), ca = Math.cos(a0), sa = Math.sin(a0), lo = [], hi = [], mid = [x, y - r, z];
+      const tx = (R() - 0.5) * r * 0.5, tz = (R() - 0.5) * r * 0.5, at = (a, q, yy, ex, ez) => { const u = Math.cos(a) * q, s = Math.sin(a) * q * sq; return [x + ex + u * ca - s * sa, yy, z + ez + u * sa + s * ca]; };
+      for (let k = 0; k < n; k++) { const a = (k + 0.6 * R()) * 6.283 / n, q = r * (0.75 + 0.45 * R()); lo.push(at(a, q, y - 0.04, 0, 0)); if (n > 4) hi.push(at(a, q * 0.62, y + h * (0.8 + 0.35 * R()), tx, tz)); }
+      const top = [x + tx, y + h, z + tz], e = 1.06;
+      for (let k = 0; k < n; k++) { const m = (k + 1) % n; if (n === 4) { g.triO(lo[k], lo[m], top, c, mid); continue; }
+        g.triO(lo[k], lo[m], hi[m], c, mid); g.triO(lo[k], hi[m], hi[k], c, mid); if (k > 1) g.triO(hi[0], hi[k - 1], hi[k], [c[0] * e, c[1] * e, c[2] * e], mid); }
+      st.stones++; st.verts += n === 4 ? 12 : 39; };
+    for (let i = 3; i < T.N - 3; i++) for (const side of [-1, 1]) {
+      const bar = barAt(i, side); if (bar < w + 1.6) continue;
+      const wall = out.barKind && out.barKind(i, side) === 1, q5 = side * (bar + 5), up = o.gH(T.px[i] + T.nx[i] * q5, T.pz[i] + T.nz[i] * q5) - T.hy[i], cut = sstep(0.8, 3.5, up);   // (cut: under a cut bank)
+      const thick = clamp(0.5 + 0.5 * Math.sin(i * 0.23 + side * 1.7) * Math.sin(i * 0.061 + side * 0.4) + 0.25 * cut, 0, 1);
+      for (let k = 0; k < 5; k++) { const u = R(), a = R(), b = R(), s = R(); if (u > 0.08 + 0.4 * thick) continue;
+        const foot = !wall && s < 0.45 * cut, off = foot ? bar - 0.6 + 2 * a : lerp(w + 0.35, bar - (wall ? 0.4 : 0.1), Math.pow(a, 0.75)), al = (b - 0.5) * T.ds, j = al < 0 ? i - 1 : i + 1;
+        const x = T.px[i] + T.nx[i] * side * off + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * off + T.tz[i] * al; if (!free(x, z, i)) continue;
+        stone(x, lerp(T.hy[i], T.hy[j], Math.abs(al) / T.ds) + vergeH(o, i, side, off, false), z, foot ? 0.1 + 0.26 * Math.pow(R(), 2.2) : 0.05 + 0.17 * Math.pow(R(), 3)); }
+    }
+    for (const g of cells.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.cells++; }
+    out.katuRob = st;   // (read by tests/katu-obcestje.test.js)
+  }
+
+  // ---- the hook: the world's last step, its call of the shared roadside plants (goreRob, js/world-chase-bt11.js): the lines and the stones instead ----
   const ext = World.ext, base = ext.katu;
   ext.katu = function () {
     const rob = ext.goreRob; if (!rob) return base.apply(this, arguments);
-    const own = function (ctx, id, o) { build(ctx, o); const bad = o.bad; return rob(ctx, id, Object.assign({}, o, { bad: (x, z) => (bad && bad(x, z)) || onWay(x, z) })); };
+    const own = function (ctx, id, o) { build(ctx, o); dress(ctx, o); };
     ext.goreRob = Object.assign(own, rob);
     try { return base.apply(this, arguments); } finally { ext.goreRob = rob; }
   };
