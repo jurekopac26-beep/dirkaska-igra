@@ -29,7 +29,10 @@
   // GOZDAR and SUPERKOMBI stay under »Avti«); all the rest under »Avti«; change only here
   const KAMIONI = ['tovornjaki'], KAMIONI_ID = ['goljat', 'tur', 'truck'];
   const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); };
-  const row = () => ORDER;   // the cars « » step through: only that half
+  // the cars « » step through: only the shown car's own half (25. 12. 2026, the button with the car and the truck, #g-vrsta: »Osebna
+  // vozila«, »Velika vozila«); a new vehicle of the category tovornjaki is among the large ones by itself
+  const ROWS = [ORDER.filter(id => !isTruck(id)), ORDER.filter(isTruck)], half = (id) => (isTruck(id) ? 1 : 0), row = (id) => ROWS[half(id)];
+  const lastOf = (a) => ROWS.map((R, h) => (Array.isArray(a) && R.includes(a[h]) ? a[h] : ''));   // (the car shown last in each half)
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile: every car's own, so that a new car or a new order changes nobody's (only a car not
   // written here gets one by its place in the order; tests/garaza-barve.test.js); the older cars' are those they had by their place
@@ -182,7 +185,7 @@
   // (EL's own keys only: a broken save's '__proto__' would become the parts' prototype and stop the garage, B432)
   const fromDeli = (deli) => { const o = {}; for (const el in deli || {}) { const n = deli[el]; if (Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16) o[el] = [Math.floor((n - 1) / 4), (n - 1) % 4]; } return o; };
   // the page's own (the language, the guide seen, the track's flag, the mockup's row shown) from what was saved
-  const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; return d; };
+  const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; d.last = lastOf(s.last); return d; };
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { s = null; }
     // the real profile: a new player's, an older garage's (the mockup's only before: g unset), or chosen
@@ -200,8 +203,8 @@
   }
   // (saved with each car's parts as the game's contract has them: deli; the real profile's in the career, apex-garage only the page's own)
   function save() { try {
-    vidOut();
-    if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag })); return; }
+    vidOut(); S.last = lastOf(S.last); S.last[half(S.car)] = S.car;
+    if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag, last: S.last })); return; }
     const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; delete c.skoda; if (c.kar) { c.cond = c.kar.cond; if (c.kar.wreck) c.wreck = c.kar.wreck; else delete c.wreck; delete c.kar; } cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
 
   /* ---------------- the real profile: the career's (its coins, cars, upgrade levels) ---------------- */
@@ -417,14 +420,15 @@
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
     const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
     // (a button's picture missing: drawn even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
-    const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];
+    const at = (d) => R[(i + d + 2 * R.length) % R.length];
     // (a missing button picture: first in the queue, drawn in steps from the next frame on (24. 12.: no car built whole at a tap); at
     // once only behind the loading sign and in the tests' own clock)
     for (const [b, id] of [['g-prev', pv], ['g-next', nx]]) if (!thumbOf(id, S.cars[id].color)) { if (!G.ready || (!hold && $('g-load').classList.contains('done')) || G.swapping || (G.busy && $(b).querySelector('.th img'))) queueThumbs([id], true); else try { drawThumb(id, S.cars[id].color); } catch (e) { console.error(e); queueThumbs([id], true); } }
-    for (const [el, id] of [[$('g-prev'), pv], [$('g-next'), nx]]) { const k = S.cars[id], t = thumbOf(id, k.color), th = el.querySelector('.th'), was = th.firstElementChild;
-      if (!t) th.innerHTML = ''; else if (!was || was.getAttribute('src') !== t) th.innerHTML = '<img alt="" src="' + t + '">';   // (the same picture: not set again)
+    for (const [el, id] of [[$('g-prev'), pv], [$('g-next'), nx]]) { const th = el.querySelector('.th'), im = picOf(id);
+      if (th.firstElementChild !== im) th.replaceChildren(nx === pv && el.id === 'g-next' ? im.cloneNode() : im);   // (a picture already loaded is put in, the same one not again)
       el.querySelector('.nm').textContent = model(id).name;
       el.setAttribute('aria-label', (el.id === 'g-prev' ? tr('Prejšnji avto') : tr('Naslednji avto')) + ': ' + model(id).name); }
+    for (const b of $('g-vrsta').children) b.setAttribute('aria-pressed', b.dataset.act === (isTruck(S.car) ? 'velika' : 'osebna') ? 'true' : 'false');
     near = new Set([S.car, pv, nx, at(2), at(-2)]);   // (P864: the cars whose pictures are wanted now; those queued for cars tapped past: dropped)
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
     if (G.ahead) G.ahead((back ? [pv, nx] : [nx, pv]).filter(id => id !== S.car).map(spec));   // (built beforehand: there at the next tap)
@@ -446,6 +450,15 @@
   const thumbOf = (id, col) => { const t = thumbs[id]; return t && t.sig === tsig(id) ? t[col] : null; };
   const keepThumb = (id, col, sg, u) => { let t = thumbs[id]; if (!t || t.sig !== sg) t = thumbs[id] = { sig: sg }; t[col] = u; };
   const thumbArg = (id, col) => { const k = S.cars[id]; return [{ M: model(id), color: COLORS[col][0], stripe: stripeOf(k), upg: levels(k.parts) }, 160, 72, { back: 0.5 }]; };
+  // (25. 12. 2026: a button never without a picture: until the car's own (its colour, stripe, upgrades) is drawn and loaded, the ready-made
+  // one in its factory colour, assets/garaza/avti/<id>.webp (tools/garaza-slike.mjs, the same drawing). All loaded at the start and held;
+  // the held <img> itself goes into the button: a new one, even of a picture known already, would be empty for a frame)
+  const pics = {}, owns = {};
+  const newPic = (u) => { const im = new Image(); im.alt = ''; im.decoding = 'sync'; im.src = u; return im; };
+  const pic = (id) => pics[id] || (pics[id] = newPic('assets/garaza/avti/' + id + '.webp'));
+  function picOf(id) { const t = thumbOf(id, S.cars[id].color); if (!t) return pic(id);
+    let o = owns[id]; if (!o || o.t !== t) { const im = newPic(t); o = owns[id] = { t, im }; if (!im.complete) im.onload = () => { if (owns[id] === o && near && near.has(id)) head(); }; }
+    return o.im.complete || !pic(id).naturalWidth ? o.im : pic(id); }
   function drawThumb(id, col) { keepThumb(id, col, tsig(id), G.thumb(...thumbArg(id, col))); }
   // (first: the buttons' pictures, at the queue's head (drawn over a show too, q[2]); the others after them, when no show plays)
   function queueThumbs(ids, first) {
@@ -693,6 +706,8 @@
   function carAgain() { if (G.cur && G.cur.M.id === S.car) G.reshow(spec(S.car)); else G.swap(spec(S.car)); }   // (queued: not over a show that plays)
   let back = false;   // (the way the cars were leafed last)
   function step(d) { back = d < 0; const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
+  // (the button with the car and the truck: the other half's car shown last, at first its first)
+  function vrsta(h) { if (h === half(S.car)) return; back = false; pickCar(lastOf(S.last)[h] || ROWS[h][0]); }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
@@ -803,6 +818,8 @@
       case 'popravi': popravi(); break;
       case 'locked': toast(tr('{0} je na voljo v polni igri.', M().name)); break;
       case 'go': { const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
+      case 'osebna': vrsta(0); break;
+      case 'velika': vrsta(1); break;
       case 'under': closeMenu(); G.below(!G.under); break;
       case 'back': if (G.under) { closeMenu(); G.below(false); return true; }   // (from below first back to the garage, the garage closed only by the next one)
         if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
@@ -866,8 +883,7 @@
     window.addEventListener('popstate', () => { if (!EMB) G.below(false); });
     G.onTap = onTap;
     G.onHud = (k, d) => {
-      if (k === 'under') { const b = $('g-pod'); b.classList.toggle('on', !!d); b.setAttribute('aria-pressed', d ? 'true' : 'false');
-        if (!EMB) { const h = history.state && history.state.under; if (d && !h) history.pushState({ under: 1 }, ''); else if (!d && h) history.back(); } return; }   // (the page on its own: the phone's Back leaves the view, not the page)
+      if (k === 'under') { if (!EMB) { const h = history.state && history.state.under; if (d && !h) history.pushState({ under: 1 }, ''); else if (!d && h) history.back(); } return; }   // (the page on its own: the phone's Back leaves the view, not the page)
       if (k === 'busy') { $('g-stage').classList.toggle('busy', !!d); B = null; stepsOff(!d); cancelAnimationFrame(barRaf); barRaf = 0; if (d) { barZero(); if (pp && !pp.armed && !pp.tap) ppOff(); } else { if (pp) pp.tap = false; ppShow(); lampsStock(); } return; }
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }
@@ -1158,14 +1174,14 @@
     bind(); markMode();
     yield* G.initG($('g-gl')); stUp = true; resize();
     yield 1; G.show(spec(S.car));
-    yield 1; setLang();
+    yield 1; setLang(); for (const id of ORDER) pic(id);   // (the neighbours' ready-made pictures first, then all the others)
     yield 1; built = true;
     { const e = document.querySelector('script[src^="js/garage3d.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), v = $('g-ver'); if (v && m) { v.textContent = m[1]; v.hidden = false; } }   // (the stamp, only on a published page)
     if (EMB) {   // (built in the background: one picture drawn (its shaders and textures made), then still till the game shows it)
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { shows, REL, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { shows, REL, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
       get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 
