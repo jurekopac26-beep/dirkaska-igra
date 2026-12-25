@@ -2822,7 +2822,7 @@ const Core = (function () {
     soft: { pm: 1, e0: 0.15, e1: 0.06, eV: 4, eT: 0.8, mu: 0.2, muL: 0.2, muV: 0.6, yaw: 0.6, yawP: 1, aH: 0.15, aS: 0.12, glP: 1, glA: 1, glR: 0.5, glT: 0.7, slT: 0.8, wI: 2 },
     stunt: { pm: 1, e0: 0.4, e1: 0.2, eV: 6, eT: 0.5, mu: 0.5, muL: 0.6, muV: 0.3, yaw: 1.5, yawP: 1, aH: 0.06, aS: 0.04, glP: 1, glA: 1, glR: 1, glT: 1.3, slT: 1.2, wI: 4 },
     real: { pm: 1, e0: 0.3, e1: 0.03, eV: 10, eT: 0.5, mu: 0.35, muL: 0.4, muV: 0.5, yaw: 1, yawP: 1, aH: 0.1, aS: 0.06, glP: 1, glA: 1, glR: 0.5, glT: 0.6, slT: 1, wI: 3,   // (Realistična: Simulacija's numbers but a hard knock's bounce (e1, eV),
-      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // then its own)
+      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // then its own)
   };
   // the versions by their number (TX.cv; the settings' crV + 1): new ones go at the end, a number once given stays (the settings keep it, the
   // tests and the renderer ask for Stara as 5). The order of the choices on the page is its own (index.html: Realistična after Simulacija)
@@ -5372,7 +5372,8 @@ const Core = (function () {
   function kTake(c, Px, Pz, rx, rz, m, I, K, o, kMin, fp) {
     const pl = !!c.isPlayer, dvx = Px / m, dvz = Pz / m, dw = (rx * Pz - rz * Px) / I * K.yaw * (pl ? K.yawP : 1);
     if (c.phys === 'nova') { if (krOn(c) && !c.air && !c.rl) kTakeN(c, dvx, dvz, dw, K, o, fp);
-      if (fp < 1 && !c.air && !c.rl && c.vAngP != null && Math.hypot(c.vx, c.vz) > 2) c.vAngP += (1 - fp) * wrapPi(Math.atan2(c.vz + dvz, c.vx + dvx) - Math.atan2(c.vz, c.vx));   // (a push that goes on: the sidestep of a softened knock is, by the part softened, not a turn of the path the yaw and the nose are to follow, _nova; a knock of its own, fp 1, as before)
+      const nS = Math.max(krOn(c) ? K.nvP : 0, fp < 1 ? 1 - fp : 0);   // (how much of the knock's sidestep is not a turn of the path the yaw and the nose are to follow, _nova. A push that goes on: by the part softened. Realistična: half of any knock (nvP): all of it a turn, a light touch side by side swung the nose 4 deg away and back in 0.3 s; none of it, the nose turned into the other car. The others: a knock of its own, fp 1, as before)
+      if (nS > 0 && !c.air && !c.rl && c.vAngP != null && Math.hypot(c.vx, c.vz) > 2) c.vAngP += nS * wrapPi(Math.atan2(c.vz + dvz, c.vx + dvx) - Math.atan2(c.vz, c.vx));
       c.vx += dvx; c.vz += dvz; c.w += kTurnN(c, dw, K, fp); return;
     }
     if (c.air || c.rl) { c.vx += dvx; c.vz += dvz; if (kMin > 0) c.w += dw * Math.min(1, kMin); return; }   // (no tyres on the road; kMin: Realistična, of the turn that slows its spin, kCollide)
