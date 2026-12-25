@@ -16,6 +16,8 @@ const T = checker('garaza-vrsta');
 const srv = await serve(), browser = await launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), page = await ctx.newPage(), errors = [];
+  // (GitHub's machine draws in software: a tap may wait for a frame, above all from below; longer than the default 30 s)
+  page.setDefaultTimeout(180000);
   page.on('pageerror', e => errors.push(e.message)); page.on('requestfailed', r => errors.push('request failed: ' + r.url())); page.on('response', r => { if (r.status() >= 400 && /avti/.test(r.url())) errors.push(r.status() + ' ' + r.url()); });
   await page.addInitScript(() => { if (!localStorage.getItem('apex-garage')) localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', guide: 1 })); });
   const open = async () => { await page.goto(srv.base + '/garaza.html'); await page.waitForFunction(() => window.__garage && Garage3D.ready && document.getElementById('g-load').classList.contains('done'), null, { timeout: 180000, polling: 200 });
@@ -64,7 +66,7 @@ try {
 
   // 5. (a garage never leafed in yet: the car it opened with, not the half's first, comes back after the first look at the large ones)
   // (the first page is done: closed, so that its drawing does not hold up the second page's loading; a request cut off by the closing is no error)
-  page.removeAllListeners('requestfailed'); await ctx.close(); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), p5 = await c2.newPage(); p5.on('pageerror', e => errors.push(e.message));
+  page.removeAllListeners('requestfailed'); await ctx.close(); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), p5 = await c2.newPage(); p5.setDefaultTimeout(180000); p5.on('pageerror', e => errors.push(e.message));
   await p5.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', guide: 1 })));
   await p5.goto(srv.base + '/garaza.html'); await p5.waitForFunction(() => window.__garage && Garage3D.ready && document.getElementById('g-load').classList.contains('done'), null, { timeout: 180000, polling: 200 });
   const car5 = () => p5.evaluate(() => __garage.S.car), a5 = await car5(); await p5.click('#g-vrsta [data-act=velika]'); const b5 = await car5(); await p5.click('#g-vrsta [data-act=osebna]'); const d5 = await car5(); await c2.close();
