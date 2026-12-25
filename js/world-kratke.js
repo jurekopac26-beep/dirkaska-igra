@@ -87,7 +87,7 @@
       gladekRob: true,   // (no ditch along the verge's outer edge: the verge runs out into the slope)
       kinds: ['broad', 'shrub', 'tuft'],
       tint: { tuft: [1.18, 1.08, 1.0] },   // (the grass dry and straw-coloured in summer)
-      obrob: [1.1, 0.12],   // (clumps of dry grass and low scrub along the verge's outer edge)
+      obrob: [0.4, 0.12],   // (clumps of dry grass and low scrub along the verge's outer edge)
       mix: { 0: [0.07, [0.03, 0.4, 0.57]], 1: [0.38, [0.62, 0.38, 0]], 2: [0.3, [0.08, 0.77, 0.15]], 3: [0.04, [0.3, 0.5, 0.2]], 4: [0.01, [0, 0.7, 0.3]],
         5: [0, [0, 1, 0]], 6: [0.04, [0, 0.3, 0.7]] },
       house: { cols: [[0.66, 0.6, 0.52], [0.58, 0.53, 0.47], [0.78, 0.74, 0.66]], roof: [0.46, 0.3, 0.24], flat: [0.6, 0.58, 0.54], gable: 0.8, tall: 0.15, okna: true },   // (okna: windows on the four walls and a door on the wall to the road, as Mombasa's houses have them)
@@ -1719,7 +1719,7 @@
         // the outcrops on the gorge's slopes (rocks.izdanki: [the least slope, how many of the places]): short ribs along the contour, on a 15 m grid shaken by a hash, more
         // where it is steeper, fewer in the wood
         const IZ = LK.rocks.izdanki, G = P.G; if (IZ) for (let a = Math.ceil(G.x0 / 15) + 1; a * 15 < G.x0 + (G.nx - 3) * VRC; a++) for (let b = Math.ceil(G.z0 / 15) + 1; b * 15 < G.z0 + (G.nz - 3) * VRC; b++) {
-          let x = (a + 0.8 * rpHash(a, b * 3 + 1)) * 15, z = (b + 0.8 * rpHash(a * 3 + 1, b)) * 15; if (vrDist(x, z) > LOD.cap(75) || vrNear(x, z).dd < 9) continue; const sl = caSlope(x, z), lc = vrLC(x, z);
+          let x = (a + 0.8 * rpHash(a, b * 3 + 1)) * 15, z = (b + 0.8 * rpHash(a * 3 + 1, b)) * 15; if (vrDist(x, z) > Math.min(110, LOD.cap(75)) || vrNear(x, z).dd < 9) continue; const sl = caSlope(x, z), lc = vrLC(x, z);
           if (sl < IZ[0] || lc === 5 || lc === 3 || rpHash(a + 7, b + 13) > IZ[1] * sstep(IZ[0] - 0.12, IZ[0] + 0.45, sl) * (lc === 6 ? 0.5 : 1)) continue;
           const n = 5 + Math.floor(6 * rpHash(a + 3, b + 5)), pts = []; for (let q = 0; q < n; q++) { pts.push([x, z]); const gx = caGround(x + 4, z) - caGround(x - 4, z), gz = caGround(x, z + 4) - caGround(x, z - 4), l = Math.hypot(gx, gz) || 1; x += gz / l * 1.9; z -= gx / l * 1.9; }
           rebro(pts, 1000 + ((a * 131 + b) & 1023), 0.8, 2.6, 85, 0.45 + 0.3 * rpHash(a + 11, b + 17), 0.8); }
