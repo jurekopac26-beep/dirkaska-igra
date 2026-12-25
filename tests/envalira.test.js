@@ -89,9 +89,9 @@ const race = (rain, ice) => {
 //    an L plan, a door on every building with its leaf down to the wall's foot (no contact shadow of its own on the snow)
 {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), sk = def.sk, src = read('js/world-envalira.js');
-  const gy = (x, z) => T.hy[near(x, z).i] + 0.02 * (x + z), R = { quadO: [], quadUp: [], box: [], tri: 0 }; let cur = '';
-  const g = { quadO: (...a) => R.quadO.push({ a, at: cur }), quadUp: (...a) => R.quadUp.push(a), triO: () => R.tri++ };
-  const World = { keep() {}, ext: {}, api: { T, rng: C.rng, lerp: (a, b, t) => a + (b - a) * t, nrGround: gy, box: (...a) => R.box.push(a.slice(1)), cyl() {}, crowdPut: () => true, inPoly: () => false, hjTreeGeo: () => null } };
+  const gy = (x, z) => T.hy[near(x, z).i] + 0.02 * (x + z), R = { quadO: [], quadUp: [], bank: [], box: [], tri: 0 }; let cur = '';
+  const g = { quadO: (...a) => R.quadO.push({ a, at: cur }), quadUp: (...a) => R.quadUp.push(a), quadON: (...a) => R.bank.push([...a.slice(0, 4), a.slice(9, 13)]), triO: () => R.tri++ };
+  const World = { keep() {}, ext: {}, api: { T, rng: C.rng, sstep: C.sstep, lerp: (a, b, t) => a + (b - a) * t, nrGround: gy, box: (...a) => R.box.push(a.slice(1)), cyl() {}, crowdPut: () => true, inPoly: () => false, hjTreeGeo: () => null } };
   new Function('World', src)(World);
   const st = World.api.rbLook.envalira.extra({ scen: { get: (x, z) => { cur = x + ',' + z; return g; } }, exclPush() {}, excluded: () => false, CR: { avoid() {} } });
   const same = (c, d) => Array.isArray(c) && Math.abs(c[0] - d[0]) + Math.abs(c[1] - d[1]) + Math.abs(c[2] - d[2]) < 1e-6, pairs = (r, o) => { const P = []; for (let k = o; k + 1 < r.length; k += 2) P.push([r[k], r[k + 1]]); return P; };
@@ -146,7 +146,7 @@ const race = (rain, ice) => {
 
   // the car park at 303-442 m on the left (sk.berm): its bank 0.5 m high and an 8 m opening by its access, where neither its own bank nor the
   // access road's (on the car park's side) stands; the road's other bank and the other car park's (0.9 m) stay
-  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.quadUp.filter((q) => same(q[4][0], [0.96, 0.97, 1.0]));
+  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.bank.filter((q) => q[4].some((c) => same(c, [0.96, 0.97, 1.0])));   // (the banks' rounded heaps: quads with smooth normals)
   const e = lot.map((a, k) => [a, lot[(k + 1) % lot.length]]).sort((p, q) => Math.hypot((p[0][0] + p[1][0]) / 2 - ox, (p[0][1] + p[1][1]) / 2 - oz) - Math.hypot((q[0][0] + q[1][0]) / 2 - ox, (q[0][1] + q[1][1]) / 2 - oz))[0];
   const eL = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), ux = (e[1][0] - e[0][0]) / eL, uz = (e[1][1] - e[0][1]) / eL;
   const mid = [lot.reduce((a, v) => a + v[0], 0) / 4, lot.reduce((a, v) => a + v[1], 0) / 4], inw = Math.sign((mid[1] - oz) * ux - (mid[0] - ox) * uz);
