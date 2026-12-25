@@ -234,7 +234,9 @@
       vec3 isO = mix( vColor, isL * vec3( 1.09, 1.0, 0.87 ), 0.85 );
       isO = mix( isO, isL * vec3( 1.03, 1.02, 0.99 ), smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
       vec3 isF = mix( isL * vec3( 1.06, 1.03, 0.93 ), vColor, 0.42 ); isF = mix( isF, isL * vec3( 1.17, 1.06, 0.84 ), smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
-      diffuseColor.rgb = diffuse * mix( isO, isF, isG ) * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
+      vec3 isJ = mix( isO, isF, isG );${steep ? `
+      isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR ) );` : ''}
+      diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
         vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
         isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( 30.0, 80.0, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
@@ -243,19 +245,22 @@
   const SUN = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
   function ground(ctx, st) {
     const grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null };
+    // the river's gravel: how much of it each corner of the land (a 5 m grid) has, all of it at the water, none 8 m past the bank line
+    const bank = (g) => { const p = g.attributes.position; if (!p || g.attributes.isR) return; const a = new Float32Array(p.count); let any = false;
+      for (let k = 0; k < p.count; k++) { const e = API.vrWater(p.getX(k), p.getZ(k)).e; if (e > -8) { a[k] = clamp((e + 8) / 7, 0, 1); any = true; } } if (any) g.setAttribute('isR', new THREE.BufferAttribute(a, 1)); };
     ctx.root.traverse((o) => {
-      const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || seen.has(m) || !m.isMeshLambertMaterial || !m.map) return;
-      const steep = m.customProgramCacheKey && m.customProgramCacheKey() === 'pkGround2';
+      const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.map) return;
+      const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o.geometry); if (seen.has(m)) return;
       if (!steep && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
       seen.add(m); if (!T.value) T.value = detail();
       const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
       m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
         sh.uniforms.isT = T;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;')
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (steep ? '\nattribute float isR; varying float vIsR;' : ''))
           .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (steep ? '' : '\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.6 ) );'))   // (the verge: its ditch is a shallow, worn one, no dark line)
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep))
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (steep ? ' vIsR = isR;' : ''));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (steep ? ' varying float vIsR;' : '')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep))
           .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
       };
       m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : ''); m.needsUpdate = true; st.ground++;
@@ -346,13 +351,13 @@
       const n = fn[i], ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]), q0 = B.p.length / 3, g = 0.94 + 0.12 * H(i + 70);
       for (const q of f) { const v = V[q], w = vn[q], l = Math.hypot(w[0], w[1], w[2]) || 1, k = g * (0.62 + 0.42 * clamp((v[1] + lift) / (r * sy), 0, 1)), nx = n[0] + w[0] / l * soft, ny = n[1] + w[1] / l * soft, nz2 = n[2] + w[2] / l * soft, nl = Math.hypot(nx, ny, nz2) || 1;
         const s = 0.44 / r, u = ay >= ax && ay >= az ? v[0] : ax >= az ? v[2] : v[0], t = ay >= ax && ay >= az ? v[2] : v[1];
-        B.p.push(x + v[0], y + v[1] + lift, z + v[2]); B.n.push(nx / nl, ny / nl, nz2 / nl); B.c.push(col[0] * k * 1.35, col[1] * k * 1.35, col[2] * k * 1.35); B.u.push((3 + clamp(0.5 + u * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + t * s, 0.02, 0.98)) / 2); }
+        B.p.push(x + v[0], y + v[1] + lift, z + v[2]); B.n.push(nx / nl, ny / nl, nz2 / nl); B.c.push(col[0] * k * 1.14, col[1] * k * 1.14, col[2] * k * 1.14); B.u.push((3 + clamp(0.5 + u * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + t * s, 0.02, 0.98)) / 2); }
       B.i.push(q0, q0 + 1, q0 + 2); });
   }
 
   // ---- a cut-out: its foot in the middle at P = { x, y, z, gx, gz } (gx, gz: the ground's fall there), w wide along (ax, az), h high, its top out by (lx, lz); only the lower `part` of the cell ----
   function card(B, P, ax, az, w, h, lx, lz, cell, flip, part, c, lo) {
-    const q = B.p.length / 3, hx = ax * w / 2, hz = az * w / 2, d = P.gx * hx + P.gz * hz, a = (cell[0] + 0.012) / 4, b = (cell[0] + 0.988) / 4, u0 = flip ? b : a, u1 = flip ? a : b, v0 = (cell[1] + 0.004) / 2, v1 = (cell[1] + 0.984 * part) / 2, n = 1 / Math.hypot(P.gx, 1, P.gz);
+    const q = B.p.length / 3, hx = ax * w / 2, hz = az * w / 2, d = P.gx * hx + P.gz * hz, a = (cell[0] + 0.012) / 4, b = (cell[0] + 0.988) / 4, u0 = flip ? b : a, u1 = flip ? a : b, v0 = (cell[1] + 0.004) / 2, v1 = (cell[1] + 0.984 * part) / 2, n = 1 / Math.hypot(P.gx, 1, P.gz), up = h * (0.25 + 0.75 * n); lx -= P.gx * up * 0.9; lz -= P.gz * up * 0.9; h = up;
     B.p.push(P.x - hx, P.y - d, P.z - hz, P.x + hx, P.y + d, P.z + hz, P.x + hx + lx, P.y + d + h, P.z + hz + lz, P.x - hx + lx, P.y - d + h, P.z - hz + lz);
     for (let k = 0; k < 4; k++) { const m = k < 2 ? lo : 1; B.n.push(-P.gx * n, n, -P.gz * n); B.c.push(c[0] * m, c[1] * m, c[2] * m); }
     B.u.push(u0, v0, u1, v0, u1, v1, u0, v1); B.i.push(q, q + 1, q + 2, q, q + 2, q + 3);
@@ -361,13 +366,13 @@
   function disc(B, P, r, h, tx, tz, tip, cell, rot, c) {
     const q = B.p.length / 3, n = 1 / Math.hypot(P.gx, 1, P.gz), m = [(cell[0] + 0.5) / 4, (cell[1] + 0.5) / 2];
     for (let k = 0; k < 4; k++) { const a = rot + (k + 0.5) * TAU / 4, dx = Math.cos(a) * r * 1.414, dz = Math.sin(a) * r * 1.414;
-      B.p.push(P.x + dx, P.y + h + P.gx * dx + P.gz * dz + (dx * tx + dz * tz) * tip, P.z + dz); B.n.push(-P.gx * n, n, -P.gz * n); B.c.push(c[0], c[1], c[2]);
+      B.p.push(P.x + dx, P.y + h + (P.gx * dx + P.gz * dz) * 0.7 + (dx * tx + dz * tz) * tip, P.z + dz); B.n.push(-P.gx * n, n, -P.gz * n); B.c.push(c[0], c[1], c[2]);
       B.u.push(m[0] + (k === 0 || k === 3 ? 0.485 : -0.485) / 4, m[1] + (k < 2 ? 0.485 : -0.485) / 2); }
     B.i.push(q, q + 2, q + 1, q, q + 3, q + 2);
   }
 
   // ---- where they stand: rows along both sides; beyond the barrier line from a to b m, a place every `step` m, how likely grass and a shrub ----
-  const ROWS = [[-1.35, -0.05, 0.42, 0.8, 0], [0.1, 0.8, 0.4, 0.85, 0], [0.8, 1.9, 0.5, 0.85, 0], [1.9, 3.2, 0.75, 0.75, 0.03], [3.2, 5.2, 1, 0.72, 0.09], [5.2, 8, 1.4, 0.7, 0.15], [8, 12, 2.3, 0.7, 0.2], [12, 18, 3, 0.7, 0.26], [18, 27, 4, 0.65, 0.3], [27, 40, 5.5, 0.6, 0.36]];
+  const ROWS = [[-1.75, 0.2, 0.36, 0.85, 0], [0.05, 1.9, 0.42, 0.85, 0], [0.4, 3, 0.5, 0.85, 0], [1.4, 4.6, 0.75, 0.75, 0.03], [2.8, 6.4, 1, 0.72, 0.09], [4.8, 9, 1.4, 0.7, 0.15], [8, 12, 2.3, 0.7, 0.2], [12, 18, 3, 0.7, 0.26], [18, 27, 4, 0.65, 0.3], [27, 40, 5.5, 0.6, 0.36]];
   function plants(ctx, st, tier, mat) {
     const T = API.T, { vrNear, vrGround, vrWater, vrLC, vrSlope } = API; if (!T || !T.br || !vrNear) return;
     const dens = tier >= 2 ? 1 : tier === 1 ? 0.75 : 0.5, QL = {}, SIZE = 128, M = new Map();
@@ -386,12 +391,13 @@
     const shut = (x, z, r) => ctx.excluded(x, z) || vrLC(x, z) >= 5 || vrWater(x, z).e > -0.6 - r || onStub(x, z, r + 0.5) || inHouse(x, z, r + 0.6);
     const spot = (i, side, o, along) => { const off = side * o, x = T.px[i] + T.nx[i] * off + T.tx[i] * along, z = T.pz[i] + T.nz[i] * off + T.tz[i] * along; return [x, z]; };
     const place = (x, z, sink) => { const y = surf(x, z), gx = clamp((surf(x + 0.35, z) - y) / 0.35, -1.2, 1.2), gz = clamp((surf(x, z + 0.35) - y) / 0.35, -1.2, 1.2); return { x, y: y - sink, z, gx, gz }; };
+    const steep = (x, z) => { const P = place(x, z, 0); return Math.hypot(P.gx, P.gz) > 0.35; };
     const tone = (x, z) => { const c = ctx.gColAt ? ctx.gColAt(x, z) : null; if (!c) return [1, 1, 1]; const l = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) || 1; return [0.7 + 0.3 * c[0] / l, 0.7 + 0.3 * c[1] / l, 0.7 + 0.3 * c[2] / l]; };
     const own = (i, j) => { let a = Math.imul(i + 11, 0x9E3779B1) ^ Math.imul(j + 7, 0x85EBCA77); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
     const s0 = Math.max(4, T.startS - 90), s1 = Math.min(T.len - 4, T.finishS + 260), wave = (x, z) => patch(x * 0.55 + 300, z * 0.55 - 120);
     ROWS.forEach(([a, b, step, pg, ps], row) => { for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
       const h = own(n * 2 + (side > 0 ? 1 : 0), row + 100), h1 = h(); if (h1 > Math.max(pg, ps) * dens + ps * dens) continue;
-      const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = h(), h3 = h(), h4 = h(), h5 = h(), h6 = h(), [x, z] = spot(i, side, bar + a + (b - a) * h2, (h3 - 0.5) * step * 1.6), o = bar + a + (b - a) * h2, low = a < 0;
+      const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = h(), h3 = h(), h4 = h(), h5 = h(), h6 = h(), [x, z] = spot(i, side, bar + a + (b - a) * h2, s - i * T.ds + (h3 - 0.5) * step * 1.6), o = bar + a + (b - a) * h2, low = a < 0;
       const near = vrNear(x, z); if (near.i >= 0 && near.dd < (low ? a : 0.05)) continue;
       const lc = vrLC(x, z), wood = lc === 1, w = wave(x, z), shrub = h1 < ps * dens * (w > 0.5 ? 1.5 : 0.35) * (lc === 2 ? 1.5 : wood ? 0.8 : 1);
       if (!shrub && h6 > clamp(1.9 * patch(x * 1.7 + 40, z * 1.7) - 0.3, 0.1, 1) * (wood ? 0.6 : 1)) continue;
@@ -399,11 +405,11 @@
       const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * h();
       if (shrub) {
         const far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
-        const thin = h() < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 1.02, c0[1] * v, c0[2] * v * 0.98];
+        const thin = h() < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 0.86, c0[1] * v * 0.85, c0[2] * v * 0.9];
         for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 6, ax = Math.cos(t), az = Math.sin(t), l = (h() - 0.5) * 0.5 * H; card(B, P, ax, az, W, H, -az * l, ax * l, sc, k & 1, 1, c, 0.55); }
         disc(B, P, W * 0.5, H * 0.62, T.tx[i], T.tz[i], 0.35, tc, rot, [c[0] * 1.06, c[1] * 1.06, c[2] * 1.06]); disc(B, P, W * 0.42, 0.09, T.tx[i], T.tz[i], 0, tc, rot + 1, [0.3, 0.3, 0.28]); st.shrubs++;
-      } else if (row < 7 || h5 < 0.5) {   // a tussock: three leaning cut-outs, open to the top
-        const H = low ? 0.09 + 0.07 * h4 : 0.24 + 0.46 * h4 * h4 * h4 + 0.16 * h5, W = low ? 0.34 + 0.3 * h6 : H * (1.3 + 0.7 * h2), P = place(x, z, 0.03), w1 = v * 0.86, c = [c0[0] * w1, c0[1] * w1, c0[2] * w1];
+      } else if (row < 7 || h5 < 0.5 || steep(x, z)) {   // a tussock: three leaning cut-outs, open to the top
+        const H = low ? 0.11 + 0.11 * h4 : 0.24 + 0.46 * h4 * h4 * h4 + 0.16 * h5, W = low ? 0.4 + 0.45 * h2 : H * (1.3 + 0.7 * h2), P = place(x, z, 0.03), w1 = v * 0.86, c = [c0[0] * w1, c0[1] * w1, c0[2] * w1];
         for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 3, ax = Math.cos(t), az = Math.sin(t); card(B, { x: P.x - az * W * 0.05, y: P.y, z: P.z + ax * W * 0.05, gx: P.gx, gz: P.gz }, ax, az, W, H, -az * W * 0.34, ax * W * 0.34, CELL.g0, k & 1, 1, c, 0.62); }
         st.tufts++;
       } else { const W = 1.1 + 0.8 * h4, H = 0.3 + 0.14 * h2, P = place(x, z, 0.03), c = [c0[0] * v, c0[1] * v, c0[2] * v];   // farther off: two rows of small tufts, crossed
@@ -417,6 +423,7 @@
         if (near.i >= 0 && near.dd < r + 0.1) continue; if (row === 3 && vrLC(x, z) !== 4 && vrSlope(x, z) < 0.35) continue; if (shut(x, z, r)) continue;
         let y = surf(x, z); if (r > 0.25) for (let k = 0; k < 4; k++) y = Math.min(y, surf(x + Math.cos(k * TAU / 4) * r * 0.8, z + Math.sin(k * TAU / 4) * r * 0.8) + r * 0.1);
         stoneAt(at(x, z), x, y, z, r, r > 0.3, h4, h()); st.stones++; }
+    if (World.isunaReka && World.isunaReka.boulders) for (const b of World.isunaReka.boulders(ctx)) { if (tier < 2 && b.h > (tier ? 0.75 : 0.45)) continue; stoneAt(at(b.x, b.z), b.x, b.y, b.z, b.r, b.r > 0.55, b.h, b.h2); st.stones++; }   // (the river's own: js/world-isuna-reka.js)
     const grp = new THREE.Group();
     for (const B of M.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
       g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); st.quads += B.i.length; }
@@ -438,9 +445,9 @@
       for (const [u, k] of [[0, k0], [1, k1]]) for (const s of [-1, 0, 1]) { const l = len * u, m = u ? 1 : 0.62, w = s * hw * m, h = s ? hw * dr * m : 0;
         vert((ca * l * ce - sa * w) / q, Math.min(tall, y + l * se - h), (sa * l * ce + ca * w) / q, [ca * 0.45 - sa * s * 0.5, 0.85, sa * 0.45 + ca * s * 0.5], k * (s ? 0.94 : 1), CELL.pb, u, 0.5 + fl * s * 0.5 * m, t); }
       B.i.push(q0, q0 + 3, q0 + 1, q0 + 1, q0 + 3, q0 + 4, q0 + 1, q0 + 4, q0 + 2, q0 + 2, q0 + 4, q0 + 5); };
-    let turn = R() * TAU; cnt.forEach((n, w) => { const f = (w + 0.1) / cnt.length, y = tall * (low + (0.96 - low) * f), g = (old ? Math.sqrt(Math.max(0.05, 1 - Math.pow(Math.max(0, f - 0.3) / 0.74, 2))) : Math.pow(1 - f, 0.85)) * (w ? 1 : 0.86); turn += 0.7 + R() * 0.5;
-      for (let k = 0; k < n; k++) { const l = Math.max(0.045, wide * g * (old ? 0.66 + R() * 0.34 : 0.78 + R() * 0.22)); bough(y + (R() - 0.5) * (old ? 0.045 : 0.025), turn + (k + (R() - 0.5) * 0.4) * TAU / n, l, -0.2 + 0.72 * f + (R() - 0.5) * 0.16, 0.44 + 0.2 * f, 0.94 + 0.2 * f, l * (light ? 0.56 : 0.46), 0.42); } });
-    for (let k = 0; k < 2; k++) bough(tall * 0.88, turn + k * 1.57, tall * 0.12, 1.5, 0.85, 1.1, 0.02, 0);
+    let turn = R() * TAU; cnt.forEach((n, w) => { const f = (w + 0.1) / cnt.length, y = tall * (low + (0.96 - low) * f), g = (old ? Math.sqrt(Math.max(0.05, 1 - Math.pow(Math.max(0, f - 0.3) / 0.74, 2))) : 0.1 + 0.9 * Math.pow(1 - f, 0.74)) * (w ? 1 : 0.86); turn += 0.7 + R() * 0.5;
+      for (let k = 0; k < n; k++) { const l = Math.max(0.045, wide * g * (old ? 0.66 + R() * 0.34 : 0.78 + R() * 0.22)); bough(y + (R() - 0.5) * (old ? 0.045 : 0.025), turn + (k + (R() - 0.5) * 0.4) * TAU / n, l, -0.2 + (old ? 0.72 : 0.95) * f + (R() - 0.5) * 0.16, 0.44 + 0.2 * f, 0.94 + 0.2 * f, l * ((light ? 0.56 : 0.46) + (old ? 0 : 0.34 * f)), 0.42); } });
+    for (let k = 0; k < 2; k++) bough(tall * (old ? 0.88 : 0.62), turn + k * 1.57, tall * (old ? 0.12 : 0.39), 1.5, 0.6, 1.1, old ? 0.02 : 0.032, 0);
     const G = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['color', B.c, 3], ['uv', B.u, 2]]) G.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); G.setIndex(B.i); return G;   // ~490 indices (the balls: ~570)
   }
   function pines(ctx, st, tier, tex) {
