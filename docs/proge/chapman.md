@@ -101,6 +101,15 @@ Okolica:
     - **Ni napaka**: temna pasova na steni pri 4221 in 4262 m ponoči sta senci dveh skal nad njima (nočna luč s senco stoji skoraj navpično).
     - **Podatki o ogradah** (`js/data/ograje.js`) obnovljeni z orodjem: 2 vzorca (1860 in 1861, desno) sta zdaj »nič« namesto zidu, kot je narisano. Fizika oba bere kot beton, zato so trki enaki.
     - **Ostaja**: isto kot v šestem krogu.
+  - **Osmi krog: zmogljivost visoke podrobnosti** (25. 12. 2026; samo risanje, samo `js/world-chapman.js`; videz ostane enak, slike prej/zdaj: `docs/slike/chapman-krog-8-suho-prej-zdaj.webp`, `chapman-krog-8-dez-noc-prej-zdaj.webp`). Nizka in srednja podrobnost sta nespremenjeni.
+    1. **Za hribom**: kar je v celoti skrito za pobočjem, se ne riše. Preverjeno s kamero za avtom na vsej progi v obe smeri: 490 slik, nobena ni drugačna.
+    2. **Zemlja in cesta** se rišeta po manjših kosih, zato odpade del zunaj slike.
+    3. **Grmi brez cvetov in bori** v bližnjih kosih se rišejo v četrtinah po 60 m, lažja oblika šele od 70 m. Cvetoči grmi (roza in rumeni) niso razdeljeni: pri poskusu so jim cvetovi na 40–100 m zbledeli.
+    4. **Najbolj oddaljeno rastje** (lahke oblike) je združeno v kvadrate po 240 m: manj klicev, iste rastline.
+    - **Meritve** (visoka, en avto, suho, vsakih 100 m): naprej največ 251 klicev in 728 tisoč oglišč (prej 279 in 1016), nazaj 287 in 874 tisoč (prej 343 in 1189). Vsakih 50 m največ 290 klicev in 874 tisoč. V dežju in ponoči ne več kot v suhem. Povsod pod 300 klici in 900 tisoč oglišči.
+    - **Primerjava slik** (prej/zdaj iz istega trenutka): 16 mest v suhem, 8 v dežju, 8 ponoči: drugačnih je največ 0,14 % pik; med vožnjo (24 slik) največ 0,8 %.
+    - **Cena**: izbira, kaj se riše, vzame procesorju približno 1–2 ms na sliko (prej 0,1 ms; izmerjeno v oblaku, zelo niha), ob skoku na drugo mesto enkrat 5–14 ms. Na telefonu ni izmerjeno.
+    - Os, širina (13 m), višine, ograje, rob trka in oprijem so enaki (90 polj proge bitno enakih).
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).

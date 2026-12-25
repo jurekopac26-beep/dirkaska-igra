@@ -1011,7 +1011,8 @@
       API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } });
       // (VISOKA alone: a chunk of 120 m whose nearest edge is within D[0] drawn in quarters of 60 m, each with the shape of its own distance and none outside the picture)
-      const CUT = LOD.tier > 1 ? [1, 2, 5, 6, 7] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
+      // only the bushes without flowers (1) and the pines (5): the light shapes of 2, 6 and 7 have the flowers' colour averaged, from 40 to 100 m they paled in plain sight
+      const CUT = LOD.tier > 1 ? [1, 5] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
         for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + e.m.position.x) / 60) + ',' + Math.floor((A[i * 16 + 14] + e.m.position.z) / 60); (c.get(q) || c.set(q, []).get(q)).push(i); }
         for (const L of c.values()) { const M = new Float32Array(L.length * 16), C = new Float32Array(L.length * 3), s = new THREE.Sphere(); L.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); C.set(K.subarray(i * 3, i * 3 + 3), o * 3); u.copy(bs).applyMatrix4(m4.fromArray(A, i * 16)); if (o) s.union(u); else s.copy(u); });
           const g = e.g.slice(0, 2).map(b => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = s; return f; });
@@ -1038,7 +1039,7 @@
           while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
           if (L !== e.L) { e.L = L; m.geometry = e.g[L]; }
           if (CUT.includes(e.k)) { const on = L === 0 && LOD.tier > 1 && m.visible; if (on && !e.cut) e.cut = API.ownRnd(() => cutUp(e)); if (on !== !!e.on) { e.on = on; m.layers.mask = on || e.h ? 0 : e.ly; if (!on) for (const q of e.cut) q.m.visible = false; }
-            if (on) for (const q of e.cut) { q.m.visible = true; const l = Math.hypot(v.x - q.x, v.z - q.z) - q.r > D[0] - (q.L ? 6 : 0) ? 1 : 0; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
+            if (on) for (const q of e.cut) { q.m.visible = true; const l = Math.hypot(v.x - q.x, v.z - q.z) - q.r > 70 - (q.L ? 6 : 0) ? 1 : 0; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
         if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) { e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; } } return; }
         if (!far) far = API.ownRnd(() => farSets(sw));
         fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));   // (only where three or more of them are in the picture: with fewer the joined mesh saves next to nothing and draws the rest of the square for nothing)
