@@ -170,13 +170,14 @@
     }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  const FACE = -1e5;   // (a picture coordinate no terrain has: a rock face, whose second one says how level the place is)
   function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
     const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mK = G.k.mean[0], c = TLA.gravel.map(f3).join(', ');
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r); sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdK = { value: G.k.t };
       const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying float vGdO;\n';
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) vGdN = vec3( normalize( normal.xz + 1e-5 ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy;'));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
@@ -382,7 +383,7 @@
   }
   function potok(o) {
     const ST = T.def.streams; if (!ST || !API.brookMat || !API.vergeTop) return 0;
-    const pic = bedPic(LOD.tier === 0 ? 128 : 256), R = API.rng(7423), top = API.vergeTop, W = new API.GB(true), B = new API.IChunks(stoneGeo(1), o.matV, 260), cD = [0.1, 0.128, 0.12], cS = [0.21, 0.225, 0.2];
+    const pic = bedPic(LOD.tier === 0 ? 128 : 256), R = API.rng(7423), top = API.vergeTop, W = new API.GB(true), B = new API.IChunks(stoneGeo(1), o.matV, 260), cD = [0.175, 0.2, 0.18], cS = [0.28, 0.29, 0.26];
     const pos = [], nor = [], uv = [], ed = [], ix = []; let len = 0;
     for (const w of POTOK.ways) {
       const q = ST[w] && ST[w].p; if (!q) continue; let P = [];
@@ -429,7 +430,8 @@
     bm.customProgramCacheKey = () => 'gudauriPotok';
     const bed = new THREE.Mesh(g, bm); bed.name = 'gudauriStruga'; bed.receiveShadow = true; bed.matrixAutoUpdate = false; g.computeBoundingSphere(); o.root.add(bed);
     const U = o.out.dyn.brook = { uT: { value: 0 } }, wm = API.brookMat(U), ob = wm.onBeforeCompile;
-    wm.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('cameraPosition - vBw', '- viewMatrix[ 3 ].xyz * mat3( viewMatrix ) - vBw'); };   // (the Lambert shader never gets the camera's place)
+    wm.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('cameraPosition - vBw', '- viewMatrix[ 3 ].xyz * mat3( viewMatrix ) - vBw')
+      .replace('u * 5.0 + 4.0, fl * 2.1 - uT * 0.4', 'u * 6.5 + 4.0, fl * 3.6 - uT * 0.7').replace('vec3(0.92, 0.9, 0.84), foam * 0.85', 'vec3(0.8, 0.82, 0.79), foam * 0.6'); };   // (the Lambert shader never gets the camera's place; a brook a metre wide has small flecks, not a river's)
     wm.customProgramCacheKey = () => 'water|gudauri';   // (js/sfx-okolje.js knows the water by it)
     wm.polygonOffset = true; wm.polygonOffsetFactor = -2; wm.polygonOffsetUnits = -8;
     const wa = new THREE.Mesh(W.geometry(), wm); wa.name = 'gudauriPotok'; wa.receiveShadow = true; wa.matrixAutoUpdate = false; o.root.add(wa);
@@ -437,12 +439,72 @@
     return Math.round(len);
   }
 
+  /* ---- the rock of the cuttings and the cliffs above and below the road: where the height model's slope is steep the lava stands out of the turf in broken blocks (dark
+     grey massive andesite, some of it weathered reddish; docs/proge/gudauri.md), on gentler slopes only here and there. A patch follows the slope, pushed out by a
+     block's own height and sunk where the turf holds; the ground's own material, so its rock picture, colours and light go on over it ---- */
+  const SKALE = { reach: 44, d: 1.05, rows: 34, ch: 120 };   // how far off the centre line (m), the mesh (m), steps up the slope, road to a mesh (m)
+  const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const soft = (x, y, c) => { const a = Math.floor(x), b = Math.floor(y), u = sstep(0, 1, x - a), v = sstep(0, 1, y - b); return lerp(lerp(hs(a, b, c), hs(a + 1, b, c), u), lerp(hs(a, b + 1, c), hs(a + 1, b + 1, c), u), v); };
+  const blok = (u, v) => {   // the block a point of the face belongs to: its number, how far to the next one, where in it
+    let best = 1e9, sec = 1e9, id = 0, tu = 0, tv = 0; const a = Math.floor(u), b = Math.floor(v);
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const p = a + i, q = b + j, X = u - p - 0.12 - 0.76 * hs(p, q, 1), Y = v - q - 0.12 - 0.76 * hs(p, q, 2), d = X * X + Y * Y; if (d < best) { sec = best; best = d; id = hs(p, q, 3); tu = X; tv = Y; } else if (d < sec) sec = d; }
+    return [id, Math.sqrt(sec) - Math.sqrt(best), tu, tv];
+  };
+  function skale(o) {
+    const low = LOD.tier === 0, D = low ? 1.7 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = API.caGround, i0 = 2, i1 = T.N - 3; let sum = 0;
+    const flush = (B) => {
+      if (!B.p.length) return; const g = new THREE.BufferGeometry(), n = B.p.length / 3; sum += n / 3;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, o.tMat); m.name = 'gudauriSkala'; m.castShadow = !low; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m);
+    };
+    for (const s of [-1, 1]) {
+      const at = (f, e) => { const i = Math.floor(f), t = f - i; return [lerp(T.px[i], T.px[i + 1], t) + lerp(T.nx[i], T.nx[i + 1], t) * s * e, lerp(T.pz[i], T.pz[i + 1], t) + lerp(T.nz[i], T.nz[i + 1], t) * s * e]; };
+      let f = i0, u = s > 0 ? 5000 : 0, prev = null, before = null, B = { p: [], n: [], c: [], u: [] }, from = f;
+      const column = () => {   // up the slope from the rail, a step of the mesh at a time
+        const i = Math.floor(f), w = Math.abs((s > 0 ? T.br : T.bl)[i]), L = []; let e = w + (o.out.barKind && o.out.barKind(i, s) === 1 ? 1.5 : 0.8);
+        for (let r = 0; r < nR && e < SKALE.reach; r++) {
+          const [x, z] = at(f, e), q = API.vrNear(x, z); if (q.i < 0 || Math.abs(q.i - i) > 14 || q.dd < 0.5 || q.lat * s < 0) break;
+          const gx = (cg(x + 1.4, z) - cg(x - 1.4, z)) / 2.8, gz = (cg(x, z + 1.4) - cg(x, z - 1.4)) / 2.8, g = Math.hypot(gx, gz), y = top(x, z), l = Math.hypot(g, 1), lc = API.vrLC(x, z), up = (gx * T.nx[i] + gz * T.nz[i]) * s;
+          const c = sstep(0.78, 1.65, g); let k = c * 1.3 - 0.57 + 0.75 * (soft(u / 11, y / 7, 11) - 0.5) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); if (g < 0.72 || lc === 3 || lc === 5 || excluded(x, z) || inLake && inLake(x, z)) k = -1;
+          let h = -0.35, sh = 0.7, rd = 0;
+          if (k > 0) { const b = blok(u / 1.9 + 0.3 * soft(u / 2, y / 2, 5), y / 2.9), b2 = blok(u / 0.95 + 40, y / 1.3), j = sstep(0, 0.22, b[1]); h = Math.min(1, k / 0.3) * (0.1 + (0.35 + 0.75 * c) * (1.15 * b[0] + 0.3 * b[2] * (hs(b[0] * 99, 1, 4) - 0.5) * 2 + 0.28 * b2[0]) * (0.55 + 0.45 * j)); sh = (0.8 + 0.34 * hs(b[0] * 97, 2, 4)) * (0.74 + 0.26 * j); rd = sstep(0.56, 0.74, soft(u / 19, y / 9, 13)) * (0.5 + 0.5 * hs(b[0] * 89, 3, 4)); }
+          const jx = (hs(u, r, 6) - 0.5) * 0.5 * D, jy = k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0;
+          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx, jy, g }); if (up < -0.4 && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
+          e += D / Math.hypot(1, up);
+        }
+        return L;
+      };
+      const put = (A, C, M) => {   // the strip between two columns; M = the column after, for the ends of its rows
+        const n = Math.min(A.length, C.length); if (n < 3) return;
+        const P = (Q, r) => { const v = Q[r], ends = r === 0 || r >= n - 1 || M && r >= M.length - 1, h = ends ? -0.35 : v.h, a = T.tx[Math.floor(f)], b = T.tz[Math.floor(f)]; return { q: [v.x + v.N[0] * h + a * v.jx, v.y + v.N[1] * h + v.jy, v.z + v.N[2] * h + b * v.jx], h, v }; };
+        for (let r = 0; r < n - 1; r++) {
+          const a = P(A, r), b = P(C, r), c = P(C, r + 1), d = P(A, r + 1); if (Math.max(a.h, b.h, c.h, d.h) <= 0) continue;
+          const dia = Math.abs(a.h - c.h) < Math.abs(b.h - d.h);
+          for (const t of dia ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) {
+            if (Math.max(t[0].h, t[1].h, t[2].h) <= 0) continue; const [p, q, w] = t.map((v) => v.q), A1 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], A2 = [w[0] - p[0], w[1] - p[1], w[2] - p[2]]; let m = [A1[1] * A2[2] - A1[2] * A2[1], A1[2] * A2[0] - A1[0] * A2[2], A1[0] * A2[1] - A1[1] * A2[0]]; const l = Math.hypot(m[0], m[1], m[2]); if (l < 1e-6) continue; m = m.map((v) => v / l);
+            const N0 = t[0].v.N, flip = m[0] * N0[0] + m[1] * N0[1] + m[2] * N0[2] < 0; if (flip) m = m.map((v) => -v);
+            for (const v of flip ? [t[0], t[2], t[1]] : t) { const E = v.v, k = E.sh * (v.h <= 0 ? 0.72 : 1), nn = [0, 1, 2].map((j) => m[j] * 0.7 + E.N[j] * 0.3), nl = Math.hypot(nn[0], nn[1], nn[2]) || 1; B.p.push(v.q[0], v.q[1], v.q[2]); B.n.push(nn[0] / nl, nn[1] / nl, nn[2] / nl); B.u.push(FACE, Math.min(0.7, 0.3 + 0.2 * E.N[1] + 0.3 * m[1]));   // (the ground's shader reads how level the place is from here: by the facet alone the turf came in triangles)
+              B.c.push(lerp(0.4, 0.45, E.rd) * k, lerp(0.388, 0.385, E.rd) * k, lerp(0.372, 0.345, E.rd) * k); }
+          }
+        }
+      };
+      while (f < i1) {
+        const C = column(); if (prev) { if (before) put(before, prev, C); before = prev; } prev = C;
+        const i = Math.floor(f), w = Math.abs((s > 0 ? T.br : T.bl)[i]) + 8, a = at(f, w), b = at(Math.min(f + 1, i1), w), l = Math.hypot(b[0] - a[0], b[1] - a[1]) / T.ds;
+        f += D / T.ds / Math.max(0.4, Math.min(2.6, l)); u += D;
+        if ((f - from) * T.ds > SKALE.ch) { flush(B); B = { p: [], n: [], c: [], u: [] }; from = f; }
+      }
+      flush(B);
+    }
+    return Math.round(sum);
+  }
+
   const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
   let LOD, T, SOP = null; API.sync.push(() => { ({ LOD, T } = API); });
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
-    st.kamni = stones(o); st.potok = potok(o); SOP = tufts(o, G); st.sopi = SOP.sum;
+    st.kamni = stones(o); st.potok = potok(o); st.skale = skale(o); SOP = tufts(o, G); st.sopi = SOP.sum;
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
