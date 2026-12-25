@@ -607,6 +607,7 @@
       if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); out.noBloom = true; }   // (noBloom: no flowers among world.js's roadside clumps, verge)
       kgNoMow(out); kgGrass(out);
       kgFoot(out);
+      if (API.rbLook.kagerod.dig) API.rbLook.kagerod.dig(out);   // (the underpass's cuttings: js/world-kagerod-obcestje.js)
     }
     return out;
     });
