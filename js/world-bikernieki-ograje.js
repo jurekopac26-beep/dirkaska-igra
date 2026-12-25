@@ -250,13 +250,17 @@
       for (const k of [0, 2, 4, 6]) y = Math.min(y, nrGround(P[k] + x - x0, P[k + 1] + z - z0));
       box(scen.get(x, z), x, y - 0.05, z, L, top - y + 0.05, D, rot, BOXC, BOXC.map(v => v * 0.85)); st.things++;
     }
-    // a flat roof on four posts, in its OSM outline; where that reaches over the game's barrier (it stands farther out than the real one), the
-    // roof hangs over it and the posts stand 0.5 m behind it
+    // a flat roof on four posts, in its OSM outline. Behind the game's barrier: where the outline reaches over it (it stands farther out than the
+    // real one), the roof hangs over it and the posts stand 0.5 m behind it. On the ground the cars drive on (the second, in the right run-off):
+    // drawn where it is, at the road's height there, each post 5 % in from its corner: the track's def.pillars, solid for the cars (Track._pillars)
     for (const P of ROOFS) {
-      const [x, z, L, D, rot] = quad(P), y = nrGround(x, z); if (nrNear(x, z).i >= 0 && nrNear(x, z).dd < 0.5) continue;
+      const [x, z, L, D, rot] = quad(P), n0 = nrNear(x, z), inside = n0.i >= 0 && n0.dd < 0.5, y = inside ? n0.hn : nrGround(x, z);
       const g = scen.get(x, z); box(g, x, y + H.roof, z, L, 0.2, D, rot, ROOFC, ROOFC.map(v => v * 0.85));
-      for (const k of [0, 2, 4, 6]) { let px, pz, t = 0.05; do { px = P[k] + (x - P[k]) * t; pz = P[k + 1] + (z - P[k + 1]) * t; t += 0.05; } while (t < 1 && nrNear(px, pz).i >= 0 && nrNear(px, pz).dd < 0.5); const yg = nrGround(px, pz) - 0.1; cyl(g, px, yg, pz, 0.07, y + H.roof + 0.1 - yg, 6, STEEL, STEEL); }   // (each from its own ground into the slab)
-      st.things++;
+      for (const k of [0, 2, 4, 6]) {
+        let px, pz, t = 0.05; do { px = P[k] + (x - P[k]) * t; pz = P[k + 1] + (z - P[k + 1]) * t; t += 0.05; } while (!inside && t < 1 && nrNear(px, pz).i >= 0 && nrNear(px, pz).dd < 0.5);
+        const yg = nrGround(px, pz) - 0.1; cyl(g, px, yg, pz, 0.07, y + H.roof + 0.1 - yg, 6, STEEL, STEEL);   // (each from its own ground into the slab)
+      }
+      st.things++; if (inside) st.roofIn = (st.roofIn || 0) + 1;
     }
 
     const mat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });

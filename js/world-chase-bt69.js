@@ -33,7 +33,10 @@
 
   /* the worn edge (as js/world-chase-bt59.js's, its first line only): from the asphalt's edge (or the kerb's) out 0.65-1.35 m, in
      lengths of 6-22 m with gaps, on the verge as the builder draws it; never on the run-offs (nor ~30 m past their ends) or by the pits */
-  const worn = (ctx, seed, V) => {
+  /* Silkeborg's switch (LOOK.softEdge, js/world-silkeborg.js; the list of 23. 12. 2026: from behind the car the pale lengths lay on the
+     grass as stepped blocks): with `tla` (BT.fadeSoil's see-through mesh) each length is one soft band, the same places and the same
+     random draws: full by the asphalt and thinned out to nothing at its outer edge and over ~3 m at both ends, its width even along it */
+  const worn = (ctx, seed, V, tla) => {
     const excluded = ctx.excluded || (() => false), T = API.T, { nrGround, nrNear } = API, scen = ctx.scen;
     if (!scen || !T || !T.br || !nrGround || !nrNear) return null;
     const bankY = API.nrBankY || (() => 0), N = T.px.length, w = T.w, cw = T.curbW || 1, ds = T.ds;
@@ -50,11 +53,20 @@
     const R = rng(seed), st = { rob: 0 };
     const pt = (i, sd, o, lift) => { const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o; return [x, hAt(i, sd, o) + lift, z]; };
     const step = Math.max(1, Math.round(1.6 / ds));
+    const run = [], rgba = (c, a) => [c[0], c[1], c[2], a], env = (k, n) => Math.max(0, Math.min(1, k / 2, (n - 1 - k) / 2));
+    const flush = () => { const n = run.length;
+      for (let k = 1; n > 2 && k < n; k++) { const p = run[k - 1], q = run[k], e0 = env(k - 1, n), e1 = env(k, n);
+        const P = (u, e) => [pt(u.i, u.sd, u.a, 0.032), pt(u.i, u.sd, u.a + (u.b - u.a) * 0.45 * (0.6 + 0.4 * e), 0.032), pt(u.i, u.sd, u.a + (u.b - u.a) * (0.6 + 0.4 * e), 0.032)], A = P(p, e0), B = P(q, e1);
+        const mid = (u) => [(u.dI[0] + u.dO[0]) / 2, (u.dI[1] + u.dO[1]) / 2, (u.dI[2] + u.dO[2]) / 2];
+        tla.quad(A[0], A[1], B[1], B[0], rgba(p.dI, 0.72 * e0), rgba(mid(p), 0.46 * e0), rgba(mid(q), 0.46 * e1), rgba(q.dI, 0.72 * e1));
+        tla.quad(A[1], A[2], B[2], B[1], rgba(mid(p), 0.46 * e0), rgba(p.dO, 0), rgba(q.dO, 0), rgba(mid(q), 0.46 * e1)); st.rob++; }
+      run.length = 0; };
     for (const sd of [-1, 1]) {
       let i = Math.floor(R() * N * 0.02), prevO = null, cI = null, cO = null, left = 0, wid = 0;
       for (let n = 0; n < N + step; n += step, i = (i + step) % N) {
+        if (tla && !prevO) flush();
         if (left <= 0) {
-          prevO = null;
+          prevO = null; if (tla) flush();
           if (R() > 0.7) { left = (3 + R() * 11) / ds; cI = null; continue; }
           left = (6 + R() * 16) / ds; cI = C_(R, V.dust); cO = C_(R, V.edge); wid = 0.75 + R() * 0.35;
         }
@@ -65,26 +77,31 @@
         const A = pt(i, sd, a, 0.032), B = pt(i, sd, b, 0.032);
         if (!own(i, sd, (A[0] + B[0]) / 2, (A[2] + B[2]) / 2, bar)) { prevO = null; continue; }
         const dI = vary(cI, R, 0.01), dO = vary(cO, R, 0.012);
+        if (tla) { run.push({ i, sd, a, b: Math.min(bar - 0.15, a + (b0 - a) * wid * 1.25), dI, dO }); prevO = run; continue; }
         if (prevO) { scen.get(A[0], A[2]).quadUp(prevO[0], prevO[1], B, A, [prevO[2], prevO[3], dO, dI]); st.rob++; }
         prevO = [A, B, dI, dO];
       }
+      if (tla) flush();
     }
     return st;
   };
 
   /* ~8 to ~58 m past the fences: wide low patches on the open heath and the dry grass (land cover 0 and 2) and under the plantations (1),
      a low heather cushion now and then (heather only on the heath of OpenStreetMap, land cover 2: on the grass straw in its place); never on the sand run-offs' own sand (js/world-silkeborg.js's mask: there the patch is the sand) */
-  const skBand = (ctx, env, st) => {
+  const skBand = (ctx, env, st, tla) => {
     const { nrGround: gH, nrLC, nrSlope, NR } = API, scen = ctx.scen, sand = API.skSand || (() => 0); if (!scen || !gH || !nrLC || !nrSlope) return;
     st.resa = 0; st.slama = 0; st.pesek = 0; st.iglice = 0; st.grmi = 0;
     const bl = (x, z) => NR && sstep ? sstep(0.38, 0.66, NR.n1(x * 0.9 + 40, z * 0.9 - 60)) : 0.4;
+    /* the user's choice (23. 12. 2026): patches only where the map has heath or sand, with a soft rim that thins out into the grass (BT.fadeSoil);
+       a patch left out on plain grass still takes its eight random draws, so every other patch stays where it was */
+    const put = (on, gx, gz, rr, col, R) => { if (!on) { for (let q = 0; q < 8; q++) R(); return 0; } if (tla) tla.add(gH, gx, gz, rr, col, R, 0.05); else soil(scen, gH, gx, gz, rr, col, R, 0.05); return 1; };
     walk(env, 69101, 3, 50, 8, (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 1 || c === 2) && nrSlope(x, z) < 0.8 && !(sand(x, z) > 0.2) ? 0.75 : 0; }, (gx, gz, k, R, free) => {
       if (!free(gx, gz, 4)) return;
       const c = nrLC(gx, gz), r = R(), y = gH(gx, gz);
-      if (c === 1) { if (r < 0.7) { soil(scen, gH, gx, gz, 1.6 + R() * 2.2, vary(mix3(SK.needle, SK.moss, R() * 0.4), R, 0.02), R, 0.05); st.iglice++; } return; }
-      if (c === 2 && r < 0.5) { soil(scen, gH, gx, gz, 1.8 + R() * 2.4, vary(mix3(SK.heath, SK.bloom, bl(gx, gz)), R, 0.02), R, 0.05); st.resa++; }
-      else if (r < 0.75) { soil(scen, gH, gx, gz, 1.8 + R() * 2.6, vary(mix3(SK.straw, SK.straw2, R()), R, 0.02), R, 0.05); st.slama++; }
-      else if (r < 0.88) { soil(scen, gH, gx, gz, 1.0 + R() * 1.4, vary(SK.sand, R, 0.02), R, 0.05); st.pesek++; }
+      if (c === 1) { if (r < 0.7) { st.iglice += put(1, gx, gz, 1.6 + R() * 2.2, vary(mix3(SK.needle, SK.moss, R() * 0.4), R, 0.02), R); } return; }   // (the needle litter with the soft rim too: the review of 23. 12. 2026)
+      if (c === 2 && r < 0.5) st.resa += put(1, gx, gz, 1.8 + R() * 2.4, vary(mix3(SK.heath, SK.bloom, bl(gx, gz)), R, 0.02), R);
+      else if (r < 0.75) st.slama += put(c === 2 || sand(gx, gz) > 0.02, gx, gz, 1.8 + R() * 2.6, vary(mix3(SK.straw, SK.straw2, R()), R, 0.02), R);
+      else if (r < 0.88) st.pesek += put(c === 2 || sand(gx, gz) > 0.02, gx, gz, 1.0 + R() * 1.4, vary(SK.sand, R, 0.02), R);
       else if (c === 2) { const h = R(); cushion(scen.get(gx, gz), gx, y + 0.02, gz, 0.5 + h * 0.4, 0.24 + h * 0.14, vary(mix3(SK.heath, SK.bloom, bl(gx, gz) * 0.9), R, 0.03), R); st.grmi++; }
     });
   };
@@ -94,8 +111,10 @@
     const pd = T.def.pit, ps = pd ? (pd[0] < 0 ? -1 : 1) : 0, { nrNear } = API;
     const bad = (x, z) => { if (!ps) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === ps && !!T.pitAt(q.i * T.ds); };
     const ex = ctx.excluded || (() => false), st = {};
-    skBand(ctx, { near: nrNear, excluded: (x, z) => ex(x, z) || bad(x, z), pit: (s, sd) => !!ps && sd === ps && !!T.pitAt(s) }, st);
-    st.rob = (worn(ctx, 69102, SK) || {}).rob || 0;
+    const tla = ctx.root && BT.fadeSoil ? BT.fadeSoil(ctx.root) : null;   // (one see-through mesh per 256 m for the patches and, with LOOK.softEdge, the worn edge)
+    skBand(ctx, { near: nrNear, excluded: (x, z) => ex(x, z) || bad(x, z), pit: (s, sd) => !!ps && sd === ps && !!T.pitAt(s) }, st, tla);
+    st.rob = (worn(ctx, 69102, SK, SL.softEdge && tla && tla.quad ? tla : null) || {}).rob || 0;
+    if (tla) tla.done();
     const o = ctx.out || r; if (o) o.robBt69 = st;
   });
 

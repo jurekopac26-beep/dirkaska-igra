@@ -23,7 +23,7 @@
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
     return KD_ON ? KD_DEF : null;
   };
-  World.ext.kanabaDan = { last: null };
+  World.ext.kanabaDan = { last: null, posts: null };
 
   function build(K) {
     const O = option(); World.ext.kanabaDan.last = null; if (!O || !K.CR || !K.exclPush) return 0;
@@ -174,6 +174,33 @@
     return nThings;
   }
 
+  /* ---- no race day (?dan=0): the side road's mouth at 4700 m, right, has no tape, so a row of posts shows where the driving ends (the user's choice of
+     23. 12. 2026, card kanaba-ustje-f2-2312: as at the junctions of the other tracks, js/world-cesta.js predmeti): on the barrier's line across the gap
+     in the rails (0.3 m beyond it, as there), a post every ~1.5 m, half a gap from the rails' ends, each on the surface one sees under it; a dark foot, an
+     orange body with two white bands, no inscriptions. Drawn into the scenery's chunks: no draw call of its own, nothing knockable, the limit of the
+     driving as it was. Whether anything stands there in the real place is not in the sources ---- */
+  function mouthPosts(K) {
+    World.ext.kanabaDan.posts = null; const out = K.out, sr = (T.def.sideRoads || []).find((r) => r[1] > 0 && Math.abs(r[0] - 4700) < 5);
+    if (!sr || !out || !out.barKind || !K.scen) return 0;
+    const side = sr[1], ic = T.idx(K.sStart + sr[0]), open = (i) => i > 1 && i < T.N - 2 && out.barKind(i, side) < 0;
+    let a = ic, b = ic; if (!open(ic)) return 0;
+    while (ic - a < 20 && open(a - 1)) a--; while (b - ic < 20 && open(b + 1)) b++;
+    // (the line from the last sample with a rail to the first with one again)
+    const LN = [], S = [0], Q = {}; for (let f = a - 1; f <= b + 1 + 1e-6; f += 0.25) { const i = Math.floor(f), t = f - i, j = Math.min(T.N - 1, i + 1), o = side * (T.br[i] + (T.br[j] - T.br[i]) * t + 0.3);
+      LN.push([T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * o, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * o, i]); }
+    for (let k = 1; k < LN.length; k++) S[k] = S[k - 1] + Math.hypot(LN[k][0] - LN[k - 1][0], LN[k][1] - LN[k - 1][1]);
+    const len = S[S.length - 1], n = Math.max(2, Math.round(len / 1.5)), OR = [0.96, 0.4, 0.06], WH = [0.94, 0.94, 0.91], DK = [0.14, 0.14, 0.15];
+    const POST = [[0.4, OR], [0.12, WH], [0.12, OR], [0.12, WH], [0.2, OR]], at = [];
+    for (let k = 0, m = 1; k < n; k++) { const s = len * (k + 0.5) / n; while (m < S.length - 1 && S[m] < s) m++;
+      const t = S[m] > S[m - 1] ? (s - S[m - 1]) / (S[m] - S[m - 1]) : 0, x = LN[m - 1][0] + (LN[m][0] - LN[m - 1][0]) * t, z = LN[m - 1][1] + (LN[m][1] - LN[m - 1][1]) * t;
+      let y0 = caGround(x, z); if (T.query && T.yAt) { const q = T.query(x, z, LN[m][2], Q); if (q && q.k >= 0) y0 = Math.max(y0, T.yAt(q)); }   // (on the side road: its own surface)
+      const g = K.scen.get(x, z); let y = y0 + 0.04; cyl(g, x, y0 - 0.04, z, 0.2, 0.08, 6, DK, DK);
+      for (let j = 0; j < POST.length; j++) { cyl(g, x, y, z, 0.1, POST[j][0], 6, POST[j][1], j === POST.length - 1 ? OR : null); y += POST[j][0]; }
+      at.push(+x.toFixed(2), +y0.toFixed(2), +z.toFixed(2)); }
+    World.ext.kanabaDan.posts = { n, from: +(a * T.ds - K.sStart).toFixed(0), to: +(b * T.ds - K.sStart).toFixed(0), len: +len.toFixed(1), at };   // (for the pictures and the tests)
+    return n;
+  }
+
   const prev = LOOK.extra;
-  LOOK.extra = (o) => { if (prev) prev(o); if (T) build(o); };
+  LOOK.extra = (o) => { if (prev) prev(o); if (T) { build(o); if (!option()) mouthPosts(o); else World.ext.kanabaDan.posts = null; } };
 })();

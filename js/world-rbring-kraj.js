@@ -34,6 +34,37 @@
   const PODVOZI = [[-236.4, 45.6, -239.6, 30.3, 5.5], [-226.4, 81.5, -223.3, 91, 5.5], [-68, -402.4, -68.1, -407.5, 5.5], [-62.7, -324.7, -59.8, -278.4, 5.5],
     [-648.8, -523.7, -641.5, -528.4, 3.8], [-681.7, -488.7, -687.5, -482.5, 3.8], [326.6, -336, 314.5, -326.7, 3.8], [358.1, -371.5, 371.9, -383.9, 3.8]];
 
+  const inPond = (x, z) => { let c = false; for (let k = 0, n = POND.length / 2, j = n - 1; k < n; j = k++) { const xi = POND[2 * k], zi = POND[2 * k + 1], xj = POND[2 * j], zj = POND[2 * j + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+
+  // No tree in the water (two stood in the Schönbergbach, 1048 and 1052 m on the left, one on the pond's north end, 924 m on the left).
+  // An exclusion in the builder is asked before a tree's numbers are drawn, so one for the water reshuffled every tree after it, and a
+  // tree fewer in the woods moves the glades of World.life (it counts the trees round each spot it tries). So the trees are taken out
+  // last, after World.people (the last to read the woods, finish in js/world.js), the way World.life cuts a glade: the instance scaled
+  // to nothing and its record dropped; on Styria alone. In the water: within 1.2 m of a brook's line (the water and its banks) or
+  // inside the pond's outline. The same for the trees on the public roads beyond ~70 m (LK.ceste of js/world-rbring-obcestje.js: x, z,
+  // half width, every 4 m), with 1 m of verge.
+  const inWater = (x, z) => { if (inPond(x, z)) return true;
+    for (const P of POTOKI) for (let k = 0; k + 3 < P.length; k += 2) { const dx = P[k + 2] - P[k], dz = P[k + 3] - P[k + 1], t = Math.max(0, Math.min(1, ((x - P[k]) * dx + (z - P[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(x - P[k] - t * dx, z - P[k + 1] - t * dz) < 1.2) return true; }
+    return false; };
+  const onRoad = () => {   // (a hash of 16 m cells: the woods have thousands of trees)
+    const H = new Map(), C = LK.ceste || [];
+    for (let k = 0; k < C.length; k += 3) { const key = Math.floor(C[k] / 16) + ',' + Math.floor(C[k + 1] / 16); let L = H.get(key); if (!L) H.set(key, L = []); L.push(k); }
+    return (x, z) => { const i = Math.floor(x / 16), j = Math.floor(z / 16);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const k of H.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(x - C[k], z - C[k + 1]) < C[k + 2] + 1.4) return true;
+      return false; };
+  };
+  if (World.people && World.woods) {
+    const base1 = World.people, ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+    World.people = function (o) {
+      const r = base1.apply(this, arguments), T = World.api && World.api.T;
+      if (o && o.root && T && T.def && T.def.id === 'rbring') { const W = World.woods(o), road = onRoad();
+        for (const L of W.trees.values()) for (let q = 0; q < L.length; q += 4) { const im = L[q + 3]; if (!im || !(inWater(L[q], L[q + 1]) || road(L[q], L[q + 1]))) continue;
+          im.setMatrixAt(L[q + 2], ZERO); im.instanceMatrix.needsUpdate = true; L[q + 3] = null; } }
+      return r;
+    };
+  }
+
   LK.podvozi = PODVOZI;   // (js/world-rbring-obcestje.js darkens the roads' last metres to them)
   const base = LK.extra;
   LK.extra = function (o) {
@@ -93,9 +124,9 @@
     // the open brooks: a row every 2 m along each line, the water between two banks, each point on the ground under it (not in the pond, whose
     // outline the Spielbergbach's line crosses, nor inside the fences). No exclusion for the
     // trees and the scrub: the brooks run through the scrub that OSM maps along them, and an exclusion here would reshuffle the scenery's draws
+    // (the trees that would stand in the water itself are taken out at the end: inWater above)
     {
       const TT = TM, out2 = (x, z) => { if (!TT || !NEAR) return true; const n = NEAR(x, z); return n.i < 0 || Math.abs(n.lat) > (n.lat > 0 ? TT.br[n.i] : TT.bl[n.i]) + 2.5; };
-      const inPond = (x, z) => { let c = false; for (let k = 0, n = POND.length / 2, j = n - 1; k < n; j = k++) { const xi = POND[2 * k], zi = POND[2 * k + 1], xj = POND[2 * j], zj = POND[2 * j + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
       const pos = [], col = [], idx = [], BANK = [0.23, 0.29, 0.15], WAT = [0.34, 0.49, 0.53], OFF = [-1.2, -0.55, -0.55, 0.55, 0.55, 1.2], COL = [BANK, BANK, WAT, WAT, BANK, BANK];
       for (const P of POTOKI) {
         const pts = [];   // the line every 2 m or less, with its direction

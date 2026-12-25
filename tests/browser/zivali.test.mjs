@@ -11,7 +11,8 @@
 //   node tests/browser/zivali.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const TRACKS = ['nring', 'katu', 'bathurst', 'spa', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
+const CIRC = ['nring', 'bathurst', 'spa'];   // (circuits: no animals since 24. 11. 2026, the user's choice; their glades keep only the things; which of them already, World.noAnimals says: a circuit still with its animals takes the ordinary checks)
+const TRACKS = ['katu', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
 // (how many glades a track must have: Katu-Jaryk's ladder of hairpins keeps each leg's run-off short of the middle between the legs since the
 // serpentines' barriers of Track._buildEdges (limitNear, 6. 11. 2026), so fewer spots fit between them: 5 glades, before 11)
 const MIN = { katu: 4 };
@@ -20,9 +21,18 @@ const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { seed: 7 });
-  for (const id of TRACKS.concat(['jezero'])) {
+  let bare = 0;
+  for (const id of CIRC.concat(TRACKS, ['jezero'])) {
     await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+    if (await page.evaluate(() => World.noAnimals(window.__game.race.track.def))) {
+      bare++;
+      const c = await page.evaluate(() => { const w = Render.world, st = w.lifeStats, grp = w.root.getObjectByName('life'); let moving = 0;
+        if (grp) grp.traverse(m => { const u = m.isMesh && m.material.userData; if (u && (u.U || u.herd || u.soft)) moving++; });
+        return { animals: st ? st.animals : 0, groups: st ? st.groups : 0, live: st ? st.live : 0, things: st ? st.things : 0, moving, roos: !!(w.dyn && w.dyn.roos), no: World.noAnimals(window.__game.race.track.def) }; });
+      T.check(`${id}: a circuit has no animals, no other road without them (no scene, no herd, no live one, no kangaroos; its glades keep their things)`, CIRC.includes(id) && c.no && !c.animals && !c.groups && !c.live && !c.moving && !c.roos, JSON.stringify(c));
+      continue;
+    }
     const r = await page.evaluate((id) => {
       const w = Render.world, st = w.lifeStats, Z = World.lifeTable[id], SOC = World.lifeSoc, SC = World.lifeScenes[id], A = World.api, T = window.__game.race.track;
       const grp = w.root.getObjectByName('life'); let meshes = 0, liveMeshes = 0, verts = 0, herdMeshes = 0, herdAnimals = 0;
@@ -97,6 +107,22 @@ try {
     if (want === 'float') T.check(`${id}: its scene's ${S0 && S0.kind} on the water (at the lake's level, over its bed), where they really are`, !!sc && Math.abs(sc.y - S0.float) < 0.01 && sc.g < sc.y - 0.2 && Math.abs(sc.m - S0.m) <= 2 && sc.side === S0.side, JSON.stringify(r));
     else T.check(`${id}: its scene's ${S0 && S0.kind} up on its thing (perched: it stays there)`, !!sc && sc.up >= 2, JSON.stringify(r));
   }
+  // flat asphalt, which the cells' heights do not show (o.lifeAvoid): no animal of Termas de Río Hondo in the pit lane, on the apron, in the paddock or on a service road
+  await page.goto(srv.base + '/index.html?proga=riohondo&t=0.5', { timeout: 300000 });
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+  const rh = await page.evaluate(() => {
+    const w = Render.world, T = window.__game.race.track, D = T.def, S = D.sk.svc, at = new Map(), bad = [];
+    w.root.getObjectByName('life').traverse(m => { const L = m.isMesh && m.geometry.attributes.aL, M = L && m.geometry.attributes.aM; if (L) for (let v = 0; v < L.count; v++) if (M.getX(v) >= 50) at.set(L.getX(v) + ',' + L.getZ(v), [L.getX(v), L.getZ(v)]); });
+    for (const a of w.dyn.life ? w.dyn.life.live : []) at.set('live' + a.cx + ',' + a.cz, [a.cx, a.cz]);
+    for (const [x, z] of at.values()) {
+      const i = T.nearestIdx(x, z), o = ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * Math.sign(D.pit[0]); let q = i * T.ds - T.startS; if (q > T.len / 2) q -= T.len;
+      if (q > D.pit[1] && q < D.pit[2] && o > 0 && o < 90) bad.push(['pits', Math.round(q), Math.round(o)]);
+      for (let k = 0; k < S.length; k += 1 + S[k] * 2) for (let n = 0; n + 1 < S[k]; n++) { const [xa, za, xb, zb] = S.slice(k + 1 + n * 2, k + 5 + n * 2), ex = xb - xa, ez = zb - za, f = Math.max(0, Math.min(1, ((x - xa) * ex + (z - za) * ez) / (ex * ex + ez * ez || 1)));
+        if (Math.hypot(x - xa - ex * f, z - za - ez * f) < 2.5) bad.push(['road', Math.round(q), Math.round(o)]); }
+    }
+    return { bare: World.noAnimals(D), n: at.size, bad };   // (bare: a circuit without animals, the user's choice of 24. 11. 2026: then none at all)
+  });
+  T.check('riohondo: no animal in the pit lane, before the garages, in the paddock or on the service roads', (rh.bare ? rh.n === 0 : rh.n >= 20) && !rh.bad.length, JSON.stringify(rh));
   const car = await page.evaluate(() => {   // every kind of the parked car, and the car parks' lite one
     const A = World.api, out = [];
     for (let k = 0; k < 6; k++) { const g = new World.GB(); A.parkedCar(g, 0, 0, 0, 0, [0.8, 0.2, 0.2], k); out.push(g.P.length / 3); }
@@ -104,6 +130,7 @@ try {
     for (const k of ['kamp', 'avtodomi', 'navijaci']) { const gl = new World.GB(); A.campLot(gl, () => 0, 0, 0, 0.3, k, 1); out.push(gl.P.length / 3); }   // (where the circuits' car parks were: one 16 m lot of each kind)
     return out;
   });
+  T.check('at least one circuit is without animals', bare > 0, bare + ' of ' + CIRC.length);
   T.check('the parked car: six kinds, each under 400 vertices', car.slice(0, 6).every(n => n > 100 && n < 400), car.slice(0, 6).join(', '));
   T.check('the car parks\' lite car: under 200 vertices (the full one\'s outline and glasshouse, no rims, bumpers, lights or shadow)', car[6] > 60 && car[6] < 200 && car[6] < Math.min(...car.slice(0, 6)), String(car[6]));
   T.check('where the car parks were: a 16 m lot of the fans\' camp, of motorhomes and caravans, of the fans\' area, each under 800 vertices (fewer than the 7-10 cars it replaces)', car.slice(7).every(n => n > 150 && n < 800), car.slice(7).join(', '));

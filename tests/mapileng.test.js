@@ -1,8 +1,8 @@
 // Mã Pí Lèng: an open road with four ways to drive it on one card, as Dadès and Santo Antão (def.modes: the race, the time trial, the duel
 // in the traffic and the run from the police); the first of the five short roads outside Europe (docs/nove-proge-1-0.md, Del 4: K1). The
-// road: the real line of the national road QL4C on the karst plateau of Đồng Văn (Hà Giang, Vietnam), at full scale and just under 1 km: up
-// from ~1184 m through three hairpins (def.curves) to the crest by the memorial to the road's builders (~1256 m, the road's own top) and a
-// little down to the finish (~1245 m); the viewpoint over the canyon a little past the line. Its data as tools/kratke/build.py wrote it and
+// road: the real line of the national road QL4C on the karst plateau of Đồng Văn (Hà Giang, Vietnam), at full scale, ~3 km (extended 9. 12. 2026): up
+// from ~1184 m through three hairpins (def.curves) to the crest by the memorial to the road's builders (~1256 m, the pass, def.altTop: the HUD's
+// altitude goes up to it), then down along the cliffs above the Nho Quế past two viewpoints to the finish (~1105 m). Its data as tools/kratke/build.py wrote it and
 // the road's own world (js/world-mapileng.js) reads it: the terrain's rows, the land cover's run-length code (7 classes), the viewpoint, the
 // information board, the memorial, the shrine, the museum and the café by the road, the far view's grid. The open road's traffic is its own
 // mix (def.traffic: the motorbikes of the mountain roads the most). A whole race (12 AI + the player on autopilot): every car finishes and
@@ -24,19 +24,19 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const sOf = (p) => { const q = T.query(p[0], p[1], -1, {}); return { s: q.s - T.startS, d: q.d }; };
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale and no longer than 1 km (the user's short roads); its name
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, ~3 km (extended 9. 12. 2026: every road to ~1:30); its name
 // as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 2 checkpoints, the road 9 m wide, named "Kraj, Država", a real track (not def.pending, not def.test: chosen by the user over Hải Vân, 22. 11. 2026)',
   !def.pending && !def.test && def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 2 && T.w === 4.5 && def.name === 'Mã Pí Lèng, Vietnam' && def.en.name === 'Mã Pí Lèng, Vietnam',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
 let top = -1e9, low = 1e9, sTop = 0;
 for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); if (a > top) { top = a; sTop = i * T.ds - T.startS; } low = Math.min(low, a); }
-check('track: up from ~1184 m through the hairpins to the crest by the memorial (~1256 m, the road\'s top) and a little down to the finish (~1245 m), 0.97-1.0 km',
-  Math.abs(def.alt[0] - 1184) < 5 && Math.abs(def.alt[1] - 1245) < 5 && Math.abs(top - 1256) < 4 && sTop > 780 && sTop < 940 && low > def.alt[0] - 3 &&
-  T.raceLen > 970 && T.raceLen <= 1000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
+check('track: up from ~1184 m through the hairpins to the crest by the memorial (~1256 m, the pass), then down along the cliffs to the finish (~1105 m, the lowest), 2.9-3.0 km',
+  Math.abs(def.alt[0] - 1184) < 5 && Math.abs(def.alt[1] - 1105) < 5 && Math.abs(top - 1256) < 4 && Math.abs(def.altTop - top) < 3 && sTop > 780 && sTop < 940 && low > def.alt[1] - 3 &&
+  T.raceLen > 2900 && T.raceLen <= 3000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
   `${Math.round(T.raceLen)} m, the road ${Math.round(low)}-${Math.round(top)} m (the top ${Math.round(sTop)} m from the start)`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('mapileng'));
-check('track: the run-up for the grid behind the start (~220 m) and the room for the cars past the finish (~245 m), on the same road',
+check('track: the run-up for the grid behind the start (~220 m) and the room for the cars past the finish (~260 m), on the same road',
   T.startS > 200 && T.len - T.finishS > 230, `${Math.round(T.startS)} m before the line, ${Math.round(T.len - T.finishS)} m past the finish`);
 
 // 2. the three hairpins: in order up the road, each a real bend of the line the way its sign says (135 degrees and more within 120 m of
@@ -57,13 +57,13 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
   const near = (s) => cv.some(([d]) => Math.abs(s - T.startS - d) < 12), far = (s) => cv.every(([d]) => Math.abs(s - T.startS - d) > 45);
   for (let i = T.startIdx; i < T.finishIdx; i++) { const s = i * T.ds, g = Math.abs(T.grade[i]); gmax = Math.max(gmax, g); if (near(s)) { gin += g; nin++; } else if (far(s)) { gout += g; nout++; } }
-  check('grades: the hairpins flatter than the legs, nowhere steeper than ~12.5 %, ~61 m up to the finish',
-    gin / nin < 0.95 * gout / nout && gmax < 0.125 && Math.abs(T.hFinish - T.hStart - 61) < 3,
-    `through the hairpins ${(gin / nin * 100).toFixed(1)} %, on the legs ${(gout / nout * 100).toFixed(1)} %, steepest ${(gmax * 100).toFixed(1)} %, finish +${(T.hFinish - T.hStart).toFixed(1)} m`);
+  check('grades: the hairpins flatter than the legs, nowhere steeper than ~12.5 %, the finish ~79 m below the start',
+    gin / nin < 0.95 * gout / nout && gmax < 0.125 && Math.abs(T.hFinish - T.hStart + 79) < 3,
+    `through the hairpins ${(gin / nin * 100).toFixed(1)} %, on the legs ${(gout / nout * 100).toFixed(1)} %, steepest ${(gmax * 100).toFixed(1)} %, finish ${(T.hFinish - T.hStart).toFixed(1)} m`);
 }
 
 // 3. the data for the road's own world (tools/kratke/build.py): the terrain rows, the land cover cell for cell (grass most of it, the trees,
-// the maize fields), the viewpoint over the canyon past the line, the information board, the memorial, the shrine and the museum by the
+// the maize fields), the two viewpoints by the road on the way down (OSM), the information board, the memorial, the shrine and the museum by the
 // crest, the café; no houses on this stretch; the far view's grid
 {
   const D = def.dem, L = def.lc, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -73,8 +73,9 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check('data: the terrain rows and residuals, the land cover cell for cell (grass most, trees, the maize fields)', rows && res && cells === L.nx * L.nz && maxC <= 6 && cnt[0] > cells / 2 && cnt[1] > 1000 && cnt[6] > 50,
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, trees ${cnt[1]}, shrubs ${cnt[2]}, built ${cnt[3]}, bare ${cnt[4]}, fields ${cnt[6]})`);
   const v = (def.views || []).map(sOf), b = (def.boards || []).map(sOf), mem = T.names.find(q => q.n === 'Spomenik') || { d: -1e9 };
-  check('data: the viewpoint over the canyon a little past the finish (by the road), the information board by the memorial',
-    v.length === 1 && v[0].s > T.raceLen + 100 && v[0].s < T.len - T.startS - 30 && Math.abs(v[0].d) < 12 && b.length === 1 && Math.abs(b[0].s - mem.d) < 40 && Math.abs(b[0].d) < 60,
+  const vn = T.names.filter(q => /^Razgledišče/.test(q.n));
+  check('data: the two viewpoints by the road on the way down (OSM, each with its name on the HUD), the information board by the memorial',
+    v.length === 2 && v.every((p, k) => p.s > 1000 && p.s < T.raceLen && Math.abs(p.d) < 30 && vn[k] && Math.abs(vn[k].d - p.s) < 10) && b.length === 1 && Math.abs(b[0].s - mem.d) < 40 && Math.abs(b[0].d) < 60,
     `viewpoint ${v.map(p => `${Math.round(p.s)} m/${p.d.toFixed(1)}`).join(' ')}, board ${b.map(p => `${Math.round(p.s)} m/${p.d.toFixed(1)}`).join(' ')}`);
   const M = (def.marks || []).map(m => Object.assign({ k: m[2] }, sOf(m))), kinds = M.map(m => m.k).sort().join(',');
   const byMem = M.filter(m => m.k !== 'cafe').every(m => Math.abs(m.s - mem.d) < 50);
@@ -147,7 +148,7 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, people hit ${hits}, longest stand ${standMax.toFixed(1)} s, ${r.tf.veh.length} vehicles`);
 }
 
-// 8. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
+// 8. the medal times of the time trial (dry, wet and in winter): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
 {
   const M = def.medals, asc = (a) => Array.isArray(a) && a.length === 3 && a[0] < a[1] && a[1] < a[2];
   const orig = Math.random; Math.random = seeded(3);
@@ -156,6 +157,14 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
+  // in winter (docs/dez-sneg.md): its own set, slower than the summer's, the snow slower still; gold = the same car's winter run x 1.01
+  const Z = M.winter; Math.random = seeded(3);
+  const rz = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, winter: true })), Pz = rz.player; rz.start();
+  t = 0; k = 0; while (!Pz.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(Pz, rz, DT); rz.step(DT); t += DT; if (Pz.stuckT > 3 || Pz.wrongT > 3) rz.rescue(Pz); }
+  Math.random = orig;
+  check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s winter run x 1.01',
+    !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
+    Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
 // 9. the places on the HUD in English (js/lang.js, Lang.place): the hairpins and their altitudes by its rules, the memorial and the escape's
@@ -166,8 +175,8 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
-  check('names: the HUD\'s places in English (Hairpin 1 · 1,210 m .. Hairpin 3 · 1,243 m, Monument: the word Spomenik as Llogara has it; the plateau, the terraces, the canyon, the cliff path), the escape\'s goal',
-    en.join(' | ') === 'Đồng Văn Plateau · 1,184 m | Stone Terraces | Hairpin 1 · 1,210 m | Hairpin 2 · 1,216 m | Nho Quế Canyon | Hairpin 3 · 1,243 m | Monument | Cliff Path · 1,256 m' &&
+  check('names: the HUD\'s places in English (Hairpin 1 · 1,210 m .. Hairpin 3 · 1,243 m, Monument: the word Spomenik as Llogara has it; the plateau, the terraces, the canyon, the cliff path, the two viewpoints), the escape\'s goal',
+    en.join(' | ') === 'Đồng Văn Plateau · 1,184 m | Stone Terraces | Hairpin 1 · 1,210 m | Hairpin 2 · 1,216 m | Nho Quế Canyon | Hairpin 3 · 1,243 m | Monument | Cliff Path · 1,254 m | Viewpoint · 1,232 m | Nho Quế Viewpoint · 1,135 m' &&
     T.names.every(q => q.say && q.say.length) && ctx.Lang.place(def.escTo) === 'To the Mã Pí Lèng pass', en.join(' | '));
   const F = def.fly || [], fd = F.map(f => f[0]).filter(d => d >= 0), fen = F.map(f => ctx.Lang.tr(f[1]));
   check('flyover: the start, three places of names[] in order along the road (their captions in English from the dictionary), the finish',
@@ -175,23 +184,34 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     F.slice(1, -1).every(f => T.names.some(q => q.n === f[1] && Math.abs(q.d - f[0]) < 1)) && fen.join(' | ') === 'START | Stone Terraces | Nho Quế Canyon | Monument | FINISH', fen.join(' | '));
 }
 
-// Realizem E (docs/realizem/paket-e.md, #1025): the side road from OpenStreetMap (def.stranske, World.cesta.stranske in js/world-kratke.js)
+// Realizem E (docs/realizem/paket-e.md, #1025): the side roads from OpenStreetMap (def.stranske, World.cesta.stranske, drawn by js/world-mapileng.js since 9. 12.)
 // only for the look: the track's model the same without it (the line, the heights, the barriers' lines), the road from its mouth at most
-// ~60 m into the land, at its real width (a track or a drive: 3.5 m)
+// ~60 m into the land, at their real width (tracks or drives: 3.5 m)
 {
   const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   const len = (def.stranske || []).map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
-  check('road: the one side road from OpenStreetMap (Realizem E) only for the look: the model the same without it, at most ~60 m from the road, 3.5 m wide',
-    len.length === 1 && same && len.every(l => l > 5 && l < 70) && def.stranske[0][3] === 3.5, `${len.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m`);
+  check('road: the two side roads from OpenStreetMap (Realizem E) only for the look: the model the same without them, at most ~60 m from the road, 3.5 m wide',
+    len.length === 2 && same && len.every(l => l > 5 && l < 70) && def.stranske.every(r => r[3] === 3.5), `${len.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m`);
+  // (the road's own world draws them: before 9. 12. only js/world-kratke.js had the block, so the roads stayed in the data, unseen)
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-mapileng.js'), 'utf8');
+  check('road: js/world-mapileng.js lays the side roads (World.cesta.stranske: their strips, shoulders, mouths and posts)',
+    ['World.cesta.stranske(T, def.stranske', 'SR.asfalt(', 'SR.robovi(', 'SR.predmeti(', 'SR.rez['].every(k => src.includes(k)));
 }
 
 // the lane down to the hamlet and the paved area round the memorial (OpenStreetMap, ODbL): where they leave the road, and by it (60 m)
 {
   const pairs = (a, k) => { const o = []; for (; k + 1 < a.length; k += 2) o.push(sOf([a[k], a[k + 1]])); return o; };
   const L = (def.lanes || []).map(l => pairs(l, 2)), Z = (def.plazas || []).map(z => pairs(z, 0));
-  check('the lane to the hamlet under the start (def.lanes): one, 4.2 m of concrete, from the asphalt\'s edge at 25-60 m, away from it on one side',
-    L.length === 1 && def.lanes[0][0] === 4.2 && def.lanes[0][1] === 0 && L[0][0].s > 25 && L[0][0].s < 60 && Math.abs(L[0][0].d) < 6 && L[0].slice(1).every((q, k) => Math.sign(q.d) === Math.sign(L[0][0].d) && Math.abs(q.d) > Math.abs(L[0][k].d)),
+  check('the lane to the hamlet under the start (def.lanes): 4.2 m of concrete, from the asphalt\'s edge at 25-60 m, away from it on one side',
+    L.length === 2 && def.lanes[0][0] === 4.2 && def.lanes[0][1] === 0 && L[0][0].s > 25 && L[0][0].s < 60 && Math.abs(L[0][0].d) < 6 && L[0].slice(1).every((q, k) => Math.sign(q.d) === Math.sign(L[0][0].d) && Math.abs(q.d) > Math.abs(L[0][k].d)),
     L.map(l => `${l[0].s.toFixed(0)} m, d ${l.map(q => q.d.toFixed(0)).join(' ')}`).join('; '));
+  // the turnaround's second arm (way 905645173): from the side road at ~1424 m on the left, ending short of the main road, past its barrier
+  const tk = (def.stranske || []).find(r => r[0] > 1400 && r[1] < 0), arm = (def.lanes || [])[1] || [0, 0];
+  check('the short second arm of the turnaround (def.lanes): 3.5 m, from a point of the side road at ~1424 m on the left, 30-36 m long, no mouth on the main road (OpenStreetMap joins it to nothing there)',
+    !!tk && arm[0] === tk[3] && arm[1] === 2 && tk[6].some((x, k) => k % 2 === 0 && x === arm[2] && tk[6][k + 1] === arm[3]) &&
+    Math.abs(Math.hypot(arm[8] - arm[6], arm[9] - arm[7]) + Math.hypot(arm[6] - arm[4], arm[7] - arm[5]) + Math.hypot(arm[4] - arm[2], arm[5] - arm[3]) - 33) < 3 &&
+    L[1].every(q => q.d < 0 && -q.d > T.bl[T.idx(T.startS + q.s)] + arm[0] / 2),
+    (L[1] || []).map(q => `${q.s.toFixed(0)}/${q.d.toFixed(1)} (${T.bl[T.idx(T.startS + q.s)].toFixed(1)})`).join(' '));
   check('the paved area by the memorial (def.plazas): one, from the asphalt out to at most 60 m, at 820-900 m, on one side of the road',
     Z.length === 1 && Math.min(...Z[0].map(q => Math.abs(q.d))) < 7 && Z[0].every(q => Math.abs(q.d) <= 60 && q.s > 800 && q.s < 920) && Math.min(...Z[0].map(q => q.s)) < 900,
     Z.map(z => z.map(q => `${q.s.toFixed(0)}/${q.d.toFixed(0)}`).join(' ')).join('; '));
