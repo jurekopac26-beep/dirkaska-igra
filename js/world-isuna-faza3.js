@@ -219,23 +219,26 @@
   const f = (v) => v.toFixed(4);
   const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT;';
   // (vColor: the land's own colour. What of it is grass: its saturation; the rock and the trodden strip by the road are grey, so mostly soil and stones)
-  const LOOK = (steep) => `
+  const LOOK = (steep, rows) => `
     float isE = 0.0;
     {
+      vec3 isV = vColor.rgb;
       vec2 isU = vIsP.xz * ${f(1 / TILE)};
       vec4 isC = texture2D( isT, vIsP.xz * 0.0137 + vec2( 0.31, 0.77 ) ), isB = texture2D( isT, vIsP.zx * 0.071 + isC.ab * 0.2 ), isA = texture2D( isT, isU );
       ${steep ? `if ( pkSt > 0.02 ) {
         vec3 isN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float isX = isN.x / ( isN.x + isN.z + 1e-4 );
         isA = mix( isA, mix( texture2D( isT, vec2( vIsP.x, vIsP.y ) * ${f(1 / TILE)} ), texture2D( isT, vec2( vIsP.z, vIsP.y ) * ${f(1 / TILE)} ), isX ), pkSt );
       }` : ''}
-      float isM = max( vColor.r, max( vColor.g, vColor.b ) ), isL = dot( vColor, vec3( 0.3, 0.59, 0.11 ) ), isS = ( isM - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( isM, 0.01 );
+      float isM = max( isV.r, max( isV.g, isV.b ) ), isL = dot( isV, vec3( 0.3, 0.59, 0.11 ) ), isS = ( isM - min( isV.r, min( isV.g, isV.b ) ) ) / max( isM, 0.01 );
       float isH = mix( 1.0, 0.2, smoothstep( 0.14, 0.46, isS ) ) + ( 0.42 - isC.b ) * 1.3;
       float isG = smoothstep( isH - 0.1, isH + 0.14, isA.a * 0.72 + isB.a * 0.42 );
-      vec3 isO = mix( vColor, isL * vec3( 1.09, 1.0, 0.87 ), 0.85 );
+      vec3 isO = mix( isV, isL * vec3( 1.09, 1.0, 0.87 ), 0.85 );
       isO = mix( isO, isL * vec3( 1.03, 1.02, 0.99 ), smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
-      vec3 isF = mix( isL * vec3( 1.06, 1.03, 0.93 ), vColor, 0.42 ); isF = mix( isF, isL * vec3( 1.17, 1.06, 0.84 ), smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
+      vec3 isF = mix( isL * vec3( 1.06, 1.03, 0.93 ), isV, ${rows ? 0.8 : 0.42} ); isF = mix( isF, isL * vec3( 1.17, 1.06, 0.84 ), smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
       vec3 isJ = mix( isO, isF, isG );${steep ? `
-      isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR ) );` : ''}
+      isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR ) );` : ''}${rows ? `
+      isJ *= 0.5 + 1.08 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r;   // (the stubble's rows)
+      diffuseColor.a = smoothstep( 0.2, 0.75, diffuseColor.a + ( isA.a - 0.35 ) * 0.5 + ( isB.r - 0.46 ) * 0.7 ) * step( 0.004, diffuseColor.a );` : ''}
       diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
         vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
@@ -251,7 +254,7 @@
     ctx.root.traverse((o) => {
       const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.map) return;
       const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o.geometry); if (seen.has(m)) return;
-      if (!steep && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
+      const rows = !!m.userData.njive; if (!steep && !rows && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
       seen.add(m); if (!T.value) T.value = detail();
       const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
       m.onBeforeCompile = function (sh, r) {
@@ -260,10 +263,10 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (steep ? '\nattribute float isR; varying float vIsR;' : ''))
           .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (steep ? '' : '\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.6 ) );'))   // (the verge: its ditch is a shallow, worn one, no dark line)
           .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (steep ? ' vIsR = isR;' : ''));
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (steep ? ' varying float vIsR;' : '')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep))
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (steep ? ' varying float vIsR;' : '')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep, rows))
           .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
       };
-      m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : ''); m.needsUpdate = true; st.ground++;
+      m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : rows ? 'N' : ''); m.needsUpdate = true; st.ground++;
     });
   }
 

@@ -44,7 +44,8 @@
   const KEMAR = [0.62, 0.24, 0.12], GOLD = [0.86, 0.66, 0.22], LOFT = [0.18, 0.14, 0.11];
   const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.3, 0.44, 0.32], [0.55, 0.2, 0.16], [0.4, 0.46, 0.54]];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
-  const FIELDS = [[0.42, 0.52, 0.24], [0.48, 0.57, 0.27], [0.38, 0.47, 0.22], [0.55, 0.52, 0.3], [0.5, 0.45, 0.29]], GRIT = 0.85;   // (GRIT: the terrain's grit map darkens its vertex colours by about this)
+  // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
+  const FIELDS = [[0.7, 0.58, 0.35], [0.64, 0.56, 0.39], [0.58, 0.52, 0.4], [0.5, 0.42, 0.35], [0.44, 0.365, 0.3], [0.44, 0.47, 0.27]];
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
@@ -226,10 +227,10 @@
   }
   const CELL = 5;
   function terraces(ctx, cells) {
-    const T = API.T, G = API.VR.G, blds = ctx.blds || [], pads = API.VR.pads || [], stub = API.vrStubAt || (() => false), DV = 1.5, pts = new Map(), vs = new Map(), flat = new API.GB(true, true);
+    const T = API.T, G = API.VR.G, blds = ctx.blds || [], pads = API.VR.pads || [], stub = API.vrStubAt || (() => false), DV = 1.5, pts = new Map(), vs = new Map(), segs = [], parts = new Map();
+    const part = (x, z) => { const key = Math.floor(x / 250) + ',' + Math.floor(z / 250); let p = parts.get(key); if (!p) parts.set(key, p = { f: new API.GB(true, true), b: new API.GB(true) }); return p; };
     const free = (x, z) => !blds.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2) && !pads.some(p => Math.hypot(p.x - x, p.z - z) < p.r + p.b * 0.5) && !stub(x, z, 2)
       && Math.hypot(CHORTEN[0] - x, CHORTEN[1] - z) > 9 && (() => { const n = vrNear(x, z); return n.i < 0 || n.dd > Math.max(T.bl[n.i], T.br[n.i]) + 3; })();
-    const grass = (x, z, f) => tint(ctx.gColAt(x, z), GRIT * f);
     const vtx = (i, j) => { const key = j * G.nx + i; let v = vs.get(key); if (!v) { const x = G.x0 + i * CELL, z = G.z0 + j * CELL; vs.set(key, v = { x, z, y: vrGround(x, z), ok: free(x, z) }); } return v; };
     const on = new Map(), kind = [];   // (the squares drawn flat: a corner whose four squares are not all of one plot fades out)
     const plot = (c, x) => c[2] * 8 + Math.floor((x + 5000) / 21) % 8;
@@ -248,10 +249,10 @@
       if (!kind[n]) return;
       const [i, j] = c, q = [vtx(i, j), vtx(i + 1, j), vtx(i + 1, j + 1), vtx(i, j + 1)];
       if (kind[n] === 1) {
-        const id = plot(c, c[3]), f = tint(colOf(hash(id, 3.7), hash(id, 9.1)), 1.25);
+        const id = plot(c, c[3]), f = colOf(hash(id, 3.7), hash(id, 9.1)), th = hash(id, 5.3) * Math.PI, ca = Math.cos(th), sa = Math.sin(th), flat = part(c[3], c[4]).f;
         const P = q.map(p => [p.x, p.y + 0.05, p.z]), C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b], m) => {
           for (const [da, db] of [[0, 0], [-1, 0], [-1, -1], [0, -1]]) if (on.get((b + db) * G.nx + a + da) !== id) return [f[0], f[1], f[2], 0];
-          return [f[0], f[1], f[2], 1]; }), U = P.map(p => [p[0] / 10, -p[2] / 10]);
+          return [f[0], f[1], f[2], 1]; }), U = P.map(p => [hash(id, 1.9), p[0] * ca + p[2] * sa]);   // (uv: a shift of its own, the metres across its rows)
         flat.triUp(P[0], P[1], P[3], [C[0], C[1], C[3]], [U[0], U[1], U[3]]); flat.triUp(P[1], P[2], P[3], [C[1], C[2], C[3]], [U[1], U[2], U[3]]);   // (the terrain's own two triangles)
         st.fields++; return;
       }
@@ -264,16 +265,27 @@
         if ((h0 - Lv) * (h3 - Lv) < 0) e.push(pt('v' + i + ',' + j + ',' + k, x, z + S * (Lv - h0) / (h3 - h0), top, h));
         for (let m = 0; m + 1 < e.length; m += 2) {
           const A = e[m], B = e[m + 1]; if (!A || !B) continue;
-          const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, g = ctx.scen.get(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), bk = grass(mx, mz, 0.92);
-          g.quadUp(A.t, B.t, B.u, A.u, [col, col, col, col]);
-          g.quadO(A.b, B.b, B.t, A.t, bk, [mx + A.ux * 4, top - 3, mz + A.uz * 4]);
-          st.fields++;
+          A.n = (A.n || 0) + 1; B.n = (B.n || 0) + 1; segs.push([A, B, k, top]);
         }
       }
     });
-    if (flat.empty) return;
-    const m = new THREE.Mesh(flat.geometry(), new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'njive'; m.renderOrder = 1; ctx.root.add(m);
+    // a strip: its crop runs out into the grass along the bank's edge, at the uphill side and where the strip ends
+    for (const [A, B, k, top] of segs) {
+      if (A.n < 2 && B.n < 2) continue;   // (a lone square's bit)
+      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), bk = ctx.gColAt(mx, mz), sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
+      const row = (P) => { const l = Math.hypot(P.u[0] - P.t[0], P.u[2] - P.t[2]) || 1, a = P.n < 2 ? 0 : 1;
+        return [[0, 0], [Math.min(0.3, 0.6 / l), a], [1 - Math.min(0.35, 1.2 / l), a], [1, 0]].map(([f, q]) => [[P.t[0] + (P.u[0] - P.t[0]) * f, P.t[1] + (P.u[1] - P.t[1]) * f, P.t[2] + (P.u[2] - P.t[2]) * f], [col[0], col[1], col[2], q], [sh, l * f]]); };
+      const a = row(A), b = row(B);
+      for (let m = 0; m < 3; m++) { const q = [a[m], b[m], b[m + 1], a[m + 1]]; p.f.quadUp(q[0][0], q[1][0], q[2][0], q[3][0], q.map(v => v[1]), q.map(v => v[2])); }
+      const l = Math.hypot(B.x - A.x, B.z - A.z);
+      p.b.quadO(A.b, B.b, up(B), up(A), bk, [mx + A.ux * 4, top - 3, mz + A.uz * 4], [[0, 0], [l / 10, 0], [l / 10, 0.15], [0, 0.15]]);
+      st.fields++;
+    }
+    // (the ground's own look, its rows and its worn edges: js/world-isuna-faza3.js)
+    const grit = API.vrGritTex(), bm = new THREE.MeshLambertMaterial({ map: grit, vertexColors: true }), fm = new THREE.MeshLambertMaterial({ map: grit, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    fm.userData.njive = true;
+    for (const p of parts.values()) for (const [g, mat] of [[p.b, bm], [p.f, fm]]) { if (g.empty) continue;
+      const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = mat === fm ? 'njive' : 'meje'; if (mat === fm) m.renderOrder = 1; ctx.root.add(m); }
   }
 
   // ---- the side roads' mouths: where a side road bends away from its corner, its curved edge and the straight side of the corner's fan
