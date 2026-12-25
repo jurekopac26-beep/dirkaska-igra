@@ -56,10 +56,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [1.93, 0.7, 0.3], nose: [1.82, 0.66], intake: [1.82, 0.6, 0.4, 0.03], roof: [0.3, 0.3], pod: [1.82, 0.6, 0.71, 0.6], foot: 0.632, part: 'body' },
       // (js/deli/zadaj.js) the tail lamps' room on the pods' faces (a square inside the round lamp, the lit faces just proud of the pods), the band across the engine lid's tail between them; the exhaust's tips
       // out behind the engine in the stinger's place (the silencer against the crank's pulley, the pipes from under the crankcase); no
-      // lid (the front trunk's lid is the bonnet's), no flaps (the wheels open); the tow points on the cage's tube bumpers (the front
+      // lid (the front trunk's lid is the bonnet's); the flaps hung from the short wings' tails (the front pair's low behind the wheels: zF,
+      // yF; the rear pair's high, under the tail lamps' pods: z, y), each in its wing; the tow points on the cage's tube bumpers (the front
       // arrow on the nose's face, none at the rear: the bare engine)
       zadnje_luci: { x: -1.45, zc: 0.71, yc: 0.86, w: 0.14, h: 0.3, s: 0.25, shape: [[-0.035, -0.035], [0.035, -0.035], [0.035, 0.035], [-0.035, 0.035]], hosts: ['tailL', 'tailR'], bar: { x: -1.57, y: 0.8, w: 0.19, h: 0.03, part: 'cover' } },
       auspuh: { x: -1.94, y: 0.52, z: 0.2, r: 0.045, len: 0.16, part: 'body', drum: 0.45, drumX: -1.81, pipe: 0.3, pipeX: -1.62 },
+      lovilci_blata: { x: [0.728, -1.462], z: [0.58, 0.86], y: [0.815, 0.34], zF: [0.56, 0.84], yF: [0.545, 0.22], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       vlecne_kljuke: { f: [1.962, 0.6, 0.12], r: [-1.962, 0.36, 0.3], tube: [1.82, null], partF: 'body', partR: 'body' },
       // (js/deli/streha.js) the louvres over the small rear window; on the roof between the cage's tubes (behind the front hoop, ahead of
       // the cross tube: back), a sunroof and a scoop no wider than the room between them (wr); the aerials beside them on the right: the
@@ -86,8 +88,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       nalepke: { side: [[-0.1, 0.54]], y: [0.68, 0.9], hood: { x: [1.05, 1.7], z: [0.2, 0.36] }, roof: { x: [-0.8, 0.45] } },
       soncni_pas: { x: [0.545, 0.6], w: 0.21 }, zamasek: { x: 0.87, y: 0.88, z: 0.633, r: 0.035 },
       celjusti: { r: [0.09, 0.16], a: [70, 125] },
-      // (sklop 3 · skriti deli, js/deli/skriti.js) the battery in the front trunk against the tank, beside the spare wheel, on the floor (the bare flat four has no bay: no filter
-      // nor turbo to hide), the control box on the dashboard; the springs and dampers at the stock shocks, the bars under the floor
+      // (sklop 3 · skriti deli, js/deli/skriti.js) the battery in the front trunk against the tank, beside the spare wheel, on the floor; the bare flat four has no bay: the
+      // filter on the right bank's head beside the fan shroud and the turbo on the left one's, in the outer shell with the engine (out: in
+      // sight; the twin snails side by side, the turbo's pipe into the shroud, to; the bigger intercooler across behind the fan); the control box on the dashboard; the springs and dampers at the stock shocks, the bars under the floor
+      filter_zraka: { x: -1.42, y: 0.52, z: 0.42, out: 'body' }, turbo: { x: -1.42, y: 0.52, z: -0.42, twin: [-0.05, 0.05], to: [-1.58, 0.68, -0.22], ic: [-1.63, 0.62, 0], out: 'body' },
       akumulator: { x: 1.17, y: 0.566, z: -0.4, back: true }, cip: { x: 0.64, y: 0.92, z: -0.35 },
       vzmeti: { in: 0.2, top: 0.88 }, amortizerji: { in: 0.2, top: 0.88 }, stabilizatorji: { in: 0.2, floor: [0.475, 0.414] }, dim_gum: {},
     },
@@ -387,7 +391,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }
         // (the garage's parts that have no stock piece: in their mounts' parts)
         K.part('body', () => { for (const id of ['zaluzije', 'streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });   // (the garage's on the roof and the rear window: none stock)
-        for (const id of ['ogledala', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
+        for (const id of ['ogledala', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum', 'filter_zraka', 'turbo', 'lovilci_blata']) K.deli(id, () => {});
       },
     },
   });

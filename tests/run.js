@@ -304,6 +304,16 @@ const RELATED = [
   [/^tests\/lib\//, ['quick.test.js']],
   [/^tests\/browser\/lib\.mjs$/, ['browser/quick.test.mjs']],
 ];
+// deli-pregled.test.js looks at one vehicle's parts (its id is the argument, KOLIBRI without it: the rule of js/deli above): a changed
+// js/cars/<id>.js with mounts runs it for that vehicle, as a test of its own in the list (deli-pregled.<id>.test.js), so the shares divide
+// them. Its time: 163 s on GitHub (24. 12. 2026), here 121-147 s a vehicle, all 57 ~2 h of work: so never every vehicle at once
+const PREGLED = 'deli-pregled.test.js', PREGLED_ID = /^deli-pregled\.([a-z0-9]+)\.test\.js$/;
+NODE_SECS[PREGLED] = 163;
+function pregledi(files) {
+  const ids = files.map(f => (/^js\/cars\/([a-z0-9]+)\.js$/.exec(f) || [])[1]).filter(id => id && id !== 'kolibri');
+  return [...new Set(ids)].filter(id => { try { const s = require('fs').readFileSync(path.join(__dirname, '..', 'js', 'cars', id + '.js'), 'utf8'); return /\bmounts\s*[:=]/.test(s) && new RegExp("\\bid:\\s*'" + id + "'").test(s); } catch (e) { return false; } })   // (the file's own vehicle: js/cars/promet.js holds the traffic's rows, no vehicle »promet«)
+    .map(id => { const t = `deli-pregled.${id}.test.js`; NODE_SECS[t] = NODE_SECS[PREGLED]; return t; });
+}
 const stem = (f) => path.basename(f).replace(/\.test\.m?js$/, '').replace(/\.[^.]+$/, '').toLowerCase();
 function related(files, all) {
   const want = new Set(), parts = (f) => stem(f).split(/[-_.]/).filter(Boolean);
@@ -313,7 +323,7 @@ function related(files, all) {
     if (!asset) for (const t of all) { const ts = stem(t); if (ts === stem(f) || fp.includes(ts) || fp.includes(ts.split('-')[0])) want.add(t); }
     for (const [re, ts] of [...RELATED, ...NABOR.related]) if (re.test(f)) for (const t of ts) want.add(t);
   }
-  return all.filter(t => want.has(t));
+  return [...all.filter(t => want.has(t)), ...(all.includes(PREGLED) ? pregledi(files) : [])];
 }
 // what changed against main: the commits since the branch left it, what is not committed yet, the new files
 const git = (...a) => { const r = spawnSync('git', a, { encoding: 'utf8', cwd: path.join(__dirname, '..'), maxBuffer: 256 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
@@ -574,7 +584,7 @@ function run(i) {
   }
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
-    const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true, env: ENV(f) });
+    const id = (PREGLED_ID.exec(f) || [])[1], ch = spawn(process.execPath, id ? [path.join(__dirname, PREGLED), id] : [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true, env: ENV(f) });
     running.set(f, { ch, t0, out });
     if (!live) { ch.stdout.on('data', d => out.push(d)); ch.stderr.on('data', d => out.push(d)); }
     let timedOut = false;

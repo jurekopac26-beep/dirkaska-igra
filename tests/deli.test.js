@@ -125,7 +125,7 @@ for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
     const I = R.kitInfo(M.id, { [id]: k }), tag = M.id + ' ' + id + k, swap = (SWAPS[M.id] || []).includes(id), shell = (n, n0) => swap ? n <= n0 : n === n0;
     if (I.status !== 'ok' || I.deli !== id + k || (I.hi && I.hi.status !== 'ok')) { fails.push(tag + ' ' + I.status + ' ' + I.deli); continue; }
     rows.push([tag, I.tris.outer - S0.tris.outer]);
-    const room = HIDDEN.includes(id)   // (sklop 3's hidden parts: only in the inner block, <= + 300, Normalni and Visoki, the shell unchanged, or smaller by a stock part left out, SWAPS; as tests/deli-barve.test.js)
+    const room = HIDDEN.includes(id) && !mo[id].out   // (a vehicle without an engine bay draws its filter and turbo in the shell, `out`: the outer room, as a drawn part; (sklop 3's hidden parts: only in the inner block, <= + 300, Normalni and Visoki, the shell unchanged, or smaller by a stock part left out, SWAPS; as tests/deli-barve.test.js)
       ? !shell(I.tris.outer, S0.tris.outer) || I.tris.inner > S0.tris.inner + 300 || (I.hi && S0.hi && (!shell(I.hi.tris.outer, S0.hi.tris.outer) || I.hi.tris.inner > S0.hi.tris.inner + 300))
       : I.tris.outer > S0.tris.outer + 300 || (id === 'auspuh' ? I.tris.inner > S0.tris.inner : I.tris.inner !== S0.tris.inner) || (I.hi &&   // (an exhaust's own pipes under the floor, in the inner block's underside: never over the stock ones)
          (I.hi.tris.outer > I.hi.budget.outer || I.hi.tris.inner > I.hi.budget.inner));
