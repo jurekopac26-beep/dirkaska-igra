@@ -170,7 +170,7 @@
     '   c += mix(vec3(1.0, 0.86, 0.7), vec3(0.78, 0.88, 1.0), o.x) * k * uStar * (1.0 - D); } }',
     ' gl_FragColor = vec4(c, 1.0); }'].join('\n');
   // skyStep's last word: the live tracks' dome (the other tracks keep the old one); S: { todK, r (rain), low (quality 'retro') }
-  const _a = new THREE.Color(), GLOW = 0xffc27c, LIT = 0xffdcc0;   // (a low sun's gold on the horizon, its light on the clouds)
+  let _a = null; const GLOW = 0xffc27c, LIT = 0xffdcc0;   // (a low sun's gold on the horizon, its light on the clouds)
   function kupola(mat, def, S) {
     const on = live(def), D = mat.userData, U = mat.uniforms;
     if (!D.old) D.old = [mat.vertexShader, mat.fragmentShader];
@@ -184,7 +184,7 @@
     U.uTau.value.set(k(0.14, 0.16, 0.3), k(0.18, 0.2, 0.3), k(0.3, 0.32, 0.3));
     // (the shaded side of a cloud: by day a light blue-grey, at dusk the colour of the sky behind it)
     const g = e * (1 - n) * (1 - S.r); U.uGlow.value = g;
-    if (g > 0) { U.uGlowC.value.setHex(GLOW).lerp(U.uBot.value, 0.25); U.uCD.value.lerp(_a.copy(U.uTop.value).lerp(U.uBot.value, 0.45), 0.6 * g); U.uCL.value.lerp(_a.setHex(LIT), 0.55 * g); }
+    if (g > 0) { _a = _a || new THREE.Color(); U.uGlowC.value.setHex(GLOW).lerp(U.uBot.value, 0.25); U.uCD.value.lerp(_a.copy(U.uTop.value).lerp(U.uBot.value, 0.45), 0.6 * g); U.uCL.value.lerp(_a.setHex(LIT), 0.55 * g); }
   }
 
   Render.ext.nebo = { LOW_EL, ura, season, zenith, warm, light, dol, live, kupola, FRAG };
