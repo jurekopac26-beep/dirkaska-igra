@@ -201,7 +201,7 @@ VISOKA, 1280×720, kamera za avtom (prej: `9a2156c61`):
 | 3800 | 202 → 200 | 1372 → 1368 |
 | 4100 | 199 → 199 | 1583 → 1583 |
 
-Drevesa, tla trka, potek in meja vožnje so enaki kot prej (primerjava polj proge in vseh primerkov). Živali: 90 → 88 (vsaj 78, O-22-6): en par srn (pri 3339 m) je pri razporejanju nadomestil piknik (pri 3335 m). Telefon: 139 klicev (meja 158), 364 tisoč oglišč (meja 436).
+Tla trka, potek in meja vožnje so enaki kot prej (primerjava polj proge). Drevesa so enaka, razen petih pri ~3335 m, ki so vidna na novo: piknik, ki jih je prej izsekal, stoji drugje (popravek po pregledu K388). Živali: 90 → 88 (vsaj 78, O-22-6): en par srn (pri 3339 m) je pri razporejanju nadomestil piknik (pri 3335 m). Telefon: 139 klicev (meja 158), 364 tisoč oglišč (meja 436).
 
 Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
 
@@ -219,27 +219,27 @@ Samo `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje, goz
 
 **Ostane**: poti w1443462187 in w1443462186 (sta na bob stezi); w1105903015 in w1105903016 (vodita po koritu in čez že narisano brv); poti se končajo ob ograji, ker cestni pas ostane, kot je; zid w611264722 (~106 m od ceste) in melišče w750888612 sta predaleč; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
 
-Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Predmeti ob cesti imajo ~24 tisoč oglišč več (meja v testu 50 → 80 tisoč).
+Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Poti in mostič so v svojih mrežah (`userData.rob`), ki jih iskanje prostora za živali ne upošteva: vseh 82 mest živali in stvari ter vseh 46.089 primerkov dreves in rastja je istih kot brez njih (prvo primerja test). Predmeti ob cesti imajo ~24 tisoč oglišč več (meja v testu 50 → 80 tisoč) in 16 mrež več po vsej progi (meja 2 → 16). Telefon: 140 klicev (meja 159), 367 tisoč oglišč (meja 436).
 
 VISOKA, kamera za avtom, isti prizor brez poti → s potmi:
 
 | m | klici | tisoč oglišč |
 |---|---|---|
-| 0 | 230 → 230 | 1059 → 1059 |
-| 400 | 188 → 188 | 942 → 943 |
-| 1000 | 168 → 168 | 951 → 949 |
-| 1350 | 246 → 247 | 1521 → 1525 |
-| 1500 | 182 → 183 | 1388 → 1402 |
-| 1600 | 202 → 202 | 1536 → 1542 |
-| 1800 | 153 → 153 | 1093 → 1097 |
-| 2000 | 192 → 192 | 1522 → 1531 |
-| 2130 | 163 → 163 | 1184 → 1193 |
-| 2320 | 203 → 204 | 1659 → 1671 |
-| 2540 | 193 → 195 | 1421 → 1433 |
-| 2800 | 208 → 209 | 1435 → 1439 |
-| 3200 | 229 → 230 | 1671 → 1674 |
-| 3600 | 224 → 228 | 1691 → 1696 |
-| 3700 | 212 → 214 | 1445 → 1450 |
-| 4100 | 199 → 203 | 1589 → 1598 |
+| 0 | 231 → 230 | 1061 → 1058 |
+| 400 | 189 → 190 | 944 → 943 |
+| 1000 | 169 → 172 | 953 → 951 |
+| 1350 | 247 → 248 | 1523 → 1528 |
+| 1500 | 183 → 184 | 1390 → 1395 |
+| 1600 | 204 → 209 | 1537 → 1552 |
+| 1800 | 154 → 157 | 1093 → 1104 |
+| 2000 | 193 → 195 | 1523 → 1533 |
+| 2130 | 161 → 163 | 1184 → 1191 |
+| 2320 | 202 → 206 | 1658 → 1673 |
+| 2540 | 195 → 199 | 1422 → 1431 |
+| 2800 | 209 → 211 | 1436 → 1438 |
+| 3200 | 230 → 230 | 1672 → 1672 |
+| 3600 | 225 → 230 | 1692 → 1694 |
+| 3700 | 213 → 217 | 1446 → 1448 |
+| 4100 | 199 → 203 | 1589 → 1596 |
 
 Nad 900 tisoč oglišč je VISOKA že od prej. Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).

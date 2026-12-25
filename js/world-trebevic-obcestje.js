@@ -441,11 +441,13 @@
     if (LK.lot2 !== false) st.lot2 = lot(scen, LOT2);
     if (BRVP) brv(scen, BRVP, st);
     if (LK.fence !== false) fence(o, st);
-    // the paths, the steps, the footbridge over the bobsleigh track and the second scree (the third round), with draws of chance of their own and no room taken: all else stays
-    if (LK.poti !== false) { const Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
-      for (const p of POTI) path(scen, p, Q, P);
-      most(scen, Q, st); lot(scen, SCREE2, STONE); st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
-      const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(scen.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; } }
+    // the paths, the steps, the footbridge over the bobsleigh track and the second scree (the third round), with draws of chance of their own, in meshes of
+    // their own that the animals' and the people's tests of a free place leave out (userData.rob, userData.lj): the trees, the animals and the things stay where they were
+    if (LK.poti !== false) { const sc = new API.Chunks(250), Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
+      for (const p of POTI) path(sc, p, Q, P);
+      most(sc, Q, st); lot(sc, SCREE2, STONE); st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
+      const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(sc.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; }
+      const grp = new THREE.Group(); sc.addTo(grp, o.matV, true, true); for (const m of grp.children) m.userData.rob = m.userData.lj = true; o.root.add(grp); }
     out.trebevicOb = st;   // (what was built and where: the tests)
     RUNS = []; BRVP = null;
   };

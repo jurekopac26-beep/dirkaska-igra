@@ -9,9 +9,9 @@ const srv = await serve();
 const browser = await launch();
 const errs = [];
 // (off: the look's own switch, so a page builds the world without this file's things)
-async function world(on) {
+async function world(on, poti = true) {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 320, height: 180 });
-  await page.evaluate((v) => { World.api.PL_LOOK.trebevic.obcestje = v; }, on);
+  await page.evaluate(([v, p]) => { World.api.PL_LOOK.trebevic.obcestje = v; World.api.PL_LOOK.trebevic.poti = p; }, [on, poti]);
   await startTrack(page, 'trebevic', 'race');
   const r = await page.evaluate(() => {
     const W = Render.world, tr = window.__game.race.track, st = W.trebevicOb || null; let meshes = 0, verts = 0, nan = 0;
@@ -27,14 +27,15 @@ async function world(on) {
   errs.push(...errors); await page.context().close(); return r;
 }
 try {
-  const [q, z] = await Promise.all([world(true), world(false)]), s = q.st || {};
+  const [q, z, b] = await Promise.all([world(true), world(false), world(true, false)]), s = q.st || {};
   T.check('built: over 600 m of the old bobsleigh track in at least 8 pieces, two ruined start houses, the car park with a car or more, the scree, 19 small things', s.bobM > 600 && s.runs >= 8 && s.houses === 2 && s.lots === 1 && s.cars >= 1 && s.scree === 1 && s.items === 19, JSON.stringify(q));
   T.check('the third phase: the second car park\'s gravel, the footbridge (over 20 m, its deck at most 1.5 m above the ground), the rail on the left at 1454-1754 m', s.lot2 > 100 && s.brvM > 20 && s.brvUp <= 1.5 && s.fence >= 150 && q.kinds.every(k => k === 0) && z.kinds.every(k => k === -1), JSON.stringify([s.lot2, s.brvM, s.brvUp, s.fence, q.kinds, z.kinds]));
   T.check('the barrier\'s line and the road\'s heights the same with and without it', q.edge === z.edge, `${q.edge} / ${z.edge}`);
   T.check('clear: every part behind the barrier of the nearest leg of the road', q.worst > 0.3, `${q.worst} m`);
-  T.check('cost: four meshes more than without it (the scree, in the material of the ground; the ruins and the paths, chunks of their own where nothing else stands), under 80 thousand vertices (the ruins and the paint about 10 thousand of them, the paths and the steps about 24), every number finite', !z.st && q.meshes <= z.meshes + 4 && q.verts - z.verts < 80000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
+  T.check('cost: at most 16 meshes more than without it (the scree, in the material of the ground; the ruins; the paths and the footbridge in meshes of their own, 250 m chunks along the whole road: at most 5 draw calls more in a picture), under 80 thousand vertices (the ruins and the paint about 10 thousand of them, the paths and the steps about 24), every number finite', !z.st && q.meshes <= z.meshes + 16 && q.verts - z.verts < 80000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
   T.check('the six ruins of the map stand as broken walls (building=ruins)', s.ruins === 6, String(s.ruins));
   T.check('the paths and the steps of the map: at least 25 of them, over 1.5 km, and the footbridge over the bobsleigh track', s.potN >= 25 && s.potM > 1500 && s.most === 1, JSON.stringify([s.potN, s.potM, s.most, s.potBrez]));
+  T.check('the animals and the things by the road stand where they stood without the paths and the footbridge', q.life && b.life && q.life.at.length > 0 && JSON.stringify(q.life.at) === JSON.stringify(b.life.at) && !b.st.potN, `${q.life && q.life.at.length} / ${b.life && b.life.at.length}`);
   T.check('at least 78 animals by the road (O-22-6)', q.life && q.life.animals >= 78, JSON.stringify(q.life && q.life.animals));
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 } finally {
