@@ -309,3 +309,87 @@ Igralčevih dotikov je v teh dirkah malo (14–24), zato p90 in celo p50 skačet
 Štart z 22 avti (40 s, 5 prog: Spa, Suzuka, Bathurst, Red Bull Ring, Montreal; koraki, v katerih ima avto sunek smeri nad 10°): Stara 1698 / 747 / 495 / 3323 / 653, Simulacija 73 / 100 / 92 / 72 / 2; vrtenj Stara 3, Simulacija 0; največji zdrs v polju Stara 25–46°, Simulacija 22–34°. Novi trki pokažejo več pravih dotikov v prvih lasnicah (La Source, 1. in 3. ovinek na Red Bull Ringu: tam se pri starem vogali prekrivajo brez sunka); trdih dotikov (nad 3,5 m/s, koraki obeh avtov) Stara 10 / 12 / 4 / 28 / 2, Simulacija 48 / 18 / 14 / 80 / 6, brez vrtenj in ustavljenih avtov ter brez avtov ob cesti (Stara 4). Preizkušen je bil razmik tekmecev po hitrosti (0,1 s za avtom pred sabo): trdih dotikov na štartih ni bilo zanesljivo manj (meritve hrupne), v zavetrju pa so tekmeci prehitevali manj (Red Bull Ring, 8 tekmecev, 3 krogi: 16 namesto 28), zato je opuščen; ostane 0,4 m med odbijačema (`RB_FOL`), tudi v zavetrju. Prehitevanja (isti preizkus, semena 1–8, brez zavetrja / z njim): Stara 60 / 115, Simulacija 67 / 96; z 0,1 m v zavetrju (`RB_FOLW`, do drugega pregleda) 67 / 91, torej manj prehitevanj in več trkov od zadaj pri zaviranju, zato je odstranjen (številki 86 / 121 v prejšnjem besedilu nista bili izmerjeni na shranjeni kodi). Čas fizike: 100 avtov na Nürburgu 0,56 ms na korak (Stara 0,73), 22 avtov 0,25 ms (0,26).
 
 Odprto: tekmeci se v lasnicah na štartu še dotikajo (vštric v dveh vrstah, oba hočeta na notranjo stran); to je vožnja tekmecev (`aiControl`: prostor ob boku, umik), ne trk.
+
+## 11. Nova in Klasična na istih vožnjah: popravki in predlogi (25. 12. 2026)
+
+Vozila iz vseh razredov (680–7000 kg in cisterna s priklopnikom), vse podlage, suho, dež, sneg in led, vzponi do 19 %. Poleg tega krogi avtopilota na 72 progah in dirke z 12 tekmeci na 22 progah. Klasična (`stepCS`) ni spremenjena.
+
+### Popravljeno v Novi
+
+**1. Zavore na travi, pesku in v luži** (`NVK.brkLs`). Gume so tam zavirale skoraj kot na asfaltu, upor podlage pa se je še prištel: na travi se je avto ustavil prej kot na cesti. Zdaj delež gum sledi bočnemu oprijemu podlage. Trda podlaga in makadam sta enaka kot prej.
+
+| 100–0 km/h, m (prej → zdaj) | asfalt | trava | visoka trava | pesek | luža |
+|---|---|---|---|---|---|
+| kaze (1240 kg) | 23,9 | 23,8 → 28,8 | 23,2 → 27,9 | 25,2 → 32,6 | 20,4 → 23,5 |
+| perun (1490 kg) | 22,9 | 23,1 → 27,9 | 22,5 → 27,1 | 24,3 → 31,6 | 19,7 → 22,9 |
+| formula (798 kg) | 18,3 | 22,7 → 25,5 | 22,0 → 24,8 | 23,5 → 28,3 | 16,9 → 19,2 |
+| medved (2300 kg) | 27,2 | 26,4 → 33,4 | 26,6 → 33,9 | 27,5 → 37,6 | 22,3 → 25,6 |
+| titan (5300 kg) | 31,6 | 28,5 → 35,6 | 26,8 → 33,4 | 29,5 → 40,2 | 24,9 → 28,2 |
+| kamen (7000 kg) | 35,5 | 31,7 → 41,0 | 31,3 → 41,6 | 32,1 → 45,8 | 26,9 → 30,2 |
+| cisterna | 47,1 | 55,6 → 59,1 | 57,7 → 62,0 | 62,7 → 67,3 | 51,0 → 53,1 |
+
+Klasična ostane, kot je: kaze trava 20,0, pesek 22,7, luža 20,4 m. Krogi (kaze, 72 prog): drugačnih 31, največ za 0,18 s, medalje iste.
+
+**2. Popoln izhod iz boksov** (`PIT_LAUNCH`). Napis se je v Novi izpisal, učinka pa ni bilo. Zdaj je enak kot v Klasični: kaze po 1,5 s +5,3 km/h in po 6 s +6,1 m, formula +8,8 km/h in +11,1 m, titan +3,1 km/h in +4,1 m (prej povsod 0).
+
+**3. Težka vozila navkreber** (`NVK.hillA`). Pod 9 m/s sme avto porabiti samo 42 % oprijema gnanih koles. Na klancu je moral ta delež nositi še klanec, zato je tovornjak na mokrih 11–18 % obstal ali zdrsnil nazaj. Zdaj klanec nosi poleg pogona, ki ga ima na ravnem, v mejah celega oprijema gum.
+
+| Speljevanje na najbolj strmem mestu 71 prog: na koliko progah obtiči (prej → zdaj) | dež | zima | suho |
+|---|---|---|---|
+| titan | 16 → 0 | 11 → 1 | 3 → 0 |
+| kamen | 8 → 0 | 7 → 0 | 1 → 0 |
+| predsednik (2900 kg) | 6 → 0 | 7 → 0 | 1 → 0 |
+| cisterna | 17 → 7 | 14 → 5 | 2 → 1 |
+| goljat (4500 kg) | 0 | 2 → 0 | 0 |
+| kaze | 1 → 0 | 4 → 0 | 0 |
+
+- V tem preizkusu nihče ne krmili (poln plin, volan naravnost), zato cisterna še ostane na nekaj progah in vozila na ledu zdrsnejo k robu. S krmiljenjem na Envaliri (led, 4 %) 25 m: goljat 14,8 → 9,1 s, kaze 11,6 → 8,2 s, titan obtiči → 12,1 s.
+- Spa, 15 % v dežju: titan prej −1,6 m po 20 s, zdaj 25 m v 7,6 s. Harju, 18 % v dežju: prej −20,9 m, zdaj 25 m v 11,1 s.
+- Krogi v dežju: titan harju prej ni prišel na cilj, zdaj 165,0 s; canaries 287,7 → 268,4 s; rastro 263,4 → 250,1 s. Cisterna pride na cilj povsod, prej na 9 progah v 25 minutah ni prišla.
+- Krogi na suhem: kaze, goljat, formula in kolibri na vseh 72 progah enaki. Hitrejši so kamen na envaliri (76,20 → 75,97 s), titan na rastru (0,03 s) in cisterna na okrog 15 progah (do 3,2 s, llogara 0,7 s počasneje); envaliro cisterna zdaj sploh prevozi. To velja namesto stavka o suhem v commitu `eb26801`.
+- V Klasični tovornjak na mokrem strmem klancu še vedno zdrsne nazaj (ne spreminjamo).
+
+**Dirke z 12 tekmeci** (22 prog, prej → zdaj): na suhem povprečni čas −0,83 do +0,88 % (srednje −0,07 %), vrtenj, dotikov ograje in reševanj 0 prej in zdaj. V dežju z igralcem v tovornjaku: povprečni čas srednje +0,07 %, reševanj tovornjaka 4 → 0.
+
+### Preverjeno, ostane
+
+Resnične vrednosti so okvirne. Igra ima približno 1,5- do 2,3-krat več oprijema kot resnična vozila, zato primerjamo razmerja, ne metrov.
+
+| | Nova | resnično |
+|---|---|---|
+| Ustavljanje: moker asfalt proti suhemu (kaze) | ×1,37 | ×1,3–1,5 |
+| sneg | ×2,0 | ×2,5–3 |
+| trava | ×1,21 (prej ×1,00) | ×1,8–2,5 |
+| makadam | ×0,98 | ×1,3–1,6 (predlog 1) |
+| tovornjak proti avtu, suho | ×1,32–1,49 | ×1,3–1,6 |
+
+- 0–100 km/h je enako kot v Klasični: kaze 3,6 s, formula 2,5 s, titan 7,3 s, cisterna 17,4 s.
+- Bočni oprijem pri 100 km/h, Klasična in Nova: kaze 2,25 in 2,18 g, formula 2,86 in 2,74 g, titan 1,87 in 1,80 g. Ostane, ker Nova zavija kot Klasična (odločitev uporabnika).
+- Klanci: brez pedal avto na 15–19 % zleze 0,3–0,4 m in stoji; 60–0 km/h navkreber in navzdol 8,4 in 9,2 m (kaze, suho), 14,4 in 19,6 m (titan, dež).
+- Igralec ročne zavore nima. Vzvratna hitrost, iztek in obračalni krog so enaki kot v Klasični.
+
+### Predlogi (ni izvedeno, odloči uporabnik)
+
+**1. Zaviranje na makadamu.** Zdaj je pot enaka kot na asfaltu.
+
+| 100–0 km/h, m | A: kot zdaj | B: zmerno | C: močno |
+|---|---|---|---|
+| kaze (asfalt 23,9) | 23,5 | 26,2 | 29,4 |
+| titan (asfalt 31,6) | 30,1 | 33,4 | 37,0 |
+| kamen (asfalt 35,5) | 32,9 | 36,7 | 41,0 |
+
+Krogi na makadamskih progah (pikesg, katu, killar, tapini) ob vožnji na meji zavor: B do +0,5 %, C do +1,2 %. Priporočilo: **B**.
+
+**2. Oprijem čez grebene in v dolinah.** Zdaj se oprijem ne zmeni za to, da avto čez greben postane lažji, v dolini pa težji. A: kot zdaj. B: polovica učinka. C: cel učinek.
+
+| | A | B | C |
+|---|---|---|---|
+| Bočni oprijem kaze čez greben z −0,5 g pri 100 km/h | ≈ 2,2 g | ≈ 1,6 g | ≈ 1,1 g |
+| Krog kaze na 72 progah proti zdaj | 0 | −0,35 do +0,40 % | −0,66 do +1,70 % |
+| Dirke na 12 progah z grebeni, povprečni čas | 0 | −0,47 do +0,73 % | −0,75 do +1,45 %, 2 dotika ograje |
+
+Opazno na okrog 12 progah (najbolj tapini, killar, bikernieki, harju, koror). Priporočilo: **B**.
+
+**3. Svoji časi medalj za Novo.** Odločitev O-23-4 jih predvideva, zdaj pa Nova uporablja čase Klasične. Isti avtopilot potrebuje v Novi od 0,43 % manj do 1,92 % več časa (mediana 0,75 % več). Na 42 progah z medaljami dobi v Klasični 1 zlato in 41 srebrnih, v Novi 1 zlato, 34 srebrnih in 7 bronastih (katu, tianmen, rastro, izoard, ngorongoro, killar, tatev). A: kot zdaj. B: enoten dodatek 0,75 %. C: svoji časi po progah (koda `medals.nova` že bere, manjkajo samo številke v datotekah prog). Priporočilo: **C**.
+
+**4. Nihanje avta na makadamu in kockah** (samo videz). Zdaj avto zaniha samo na robnikih in travi. A: kot zdaj. B: rahlo tudi na makadamu in kockah. C: močneje, težka vozila počasneje. Ni izmerjeno; pred odločitvijo je treba pripraviti slike.
