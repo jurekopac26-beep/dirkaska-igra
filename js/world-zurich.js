@@ -1136,6 +1136,60 @@
     // Its covering (flC, zhGravelTex's grain at 8 m a repeat): OSM's roof:colour where tagged; untagged (OSM tags no flat roof's
     // roof:material along the route) gravel everywhere (the user's choice, 25. 12. 2026)
     const GRV = [0.61, 0.6, 0.56];
+    // what stands on the roofs by the road. An estimate: neither OSM nor swissBUILDINGS3D has it (docs/proge/zurich.md, Približki); it goes where it fits
+    // on the measured roof. A flat one: the lift's house, ventilation, skylights, pipes, chimneys, solar panels, a line of slabs, a terrace. R: rings of
+    // [x, z], the outline first; y: the gravel's height
+    let nKit = 0, nTop = 0;
+    function roofKit(g, R, y, col, bx, bz, st) {
+      const P = R[0]; if (!P || P.length < 3) return; let A = Math.abs(areaP(P)), ln = 0, ax = 1, az = 0; for (let k = 1; k < R.length; k++) A -= Math.abs(areaP(R[k])); if (A < 40) return;
+      P.forEach((a, k) => { const b = P[(k + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > ln) { ln = l; ax = (b[0] - a[0]) / l; az = (b[1] - a[1]) / l; } });
+      const ang = Math.atan2(az, ax), at = (u, v) => [u * ax - v * az, u * az + v * ax], h = (k) => crH(bx + k * 1.7, bz - k * 0.9, 84), used = [];
+      let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [x, z] of P) { const u = x * ax + z * az, v = z * ax - x * az; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+      const inR = (u, v) => { const [x, z] = at(u, v); return inPoly(P, x, z) && !R.some((r, k) => k && inPoly(r, x, z)); };
+      const fits = (u, v, a, b, m = 0.7) => { for (const q of used) if (Math.abs(q[0] - u) < q[2] + a + 0.35 && Math.abs(q[1] - v) < q[3] + b + 0.35) return false;
+        const nu = Math.max(1, Math.ceil(a / 2)), nv = Math.max(1, Math.ceil(b / 2)); for (let i = -nu; i <= nu; i++) for (let j = -nv; j <= nv; j++) if ((Math.abs(i) === nu || Math.abs(j) === nv) && !inR(u + i / nu * (a + m), v + j / nv * (b + m))) return false; return true; };
+      let sp = 0; const put = (a, b, tries = 8) => { for (let t = 0; t < tries; t++) { sp++; const u = u0 + (u1 - u0) * (0.08 + 0.84 * h(sp)), v = v0 + (v1 - v0) * (0.1 + 0.8 * h(sp + 40)); if (fits(u, v, a, b)) { used.push([u, v, a, b]); return [u, v]; } } return null; };
+      const B = (u, v, yb, w, ht, d, c, ct) => { const [x, z] = at(u, v); box(g, x, yb, z, w, ht, d, ang, c, ct, true); }, Q = (u, v, a, b, yy, c) => { const p = (i, j) => { const [x, z] = at(u + i * a, v + j * b); return [x, yy, z]; }; g.quadUp(p(-1, -1), p(1, -1), p(1, 1), p(-1, 1), [c, c, c, c]); };
+      const metal = [0.6, 0.61, 0.61], lead = [0.46, 0.46, 0.45], dark = [0.13, 0.135, 0.14], pl = col.map(v => v * 0.94), off = st === 3; nKit++;
+      // the solar panels first (they need the most room): rows of dark panels, tilted to the south as far as the roof lets them
+      if (A > 110 && h(1) < (off ? 0.4 : 0.24)) { const s = ax > 0 ? 1 : -1, np = Math.min(8, Math.floor((u1 - u0 - 3) / 1.75)), nr = Math.min(4, Math.floor((v1 - v0 - 2.5) / 1.7)); if (np > 2 && nr > 0) for (let q = np; q > 2; q -= 2) { const c = put(q * 0.875, nr * 0.85, 5); if (!c) continue;
+        for (let r = 0; r < nr; r++) for (let i = 0; i < q; i++) { const u = c[0] + (i - (q - 1) / 2) * 1.75, v = c[1] + (r - (nr - 1) / 2) * 1.7, p = (a, b, yy) => { const [x, z] = at(u + a, v + b * s); return [x, yy, z]; }, k = 0.9 + 0.25 * h(r * 9 + i + 90), cl = [0.1 * k, 0.13 * k, 0.21 * k];
+          g.quadUp(p(-0.84, 0.5, y + 0.14), p(0.84, 0.5, y + 0.14), p(0.84, -0.5, y + 0.44), p(-0.84, -0.5, y + 0.44), [cl, cl, cl, cl]); g.quadO(p(-0.84, -0.5, y), p(0.84, -0.5, y), p(0.84, -0.5, y + 0.44), p(-0.84, -0.5, y + 0.44), metal, p(0, 0, y)); } nTop += q * nr; break; } }
+      // the lift's house, in the wall's plaster, with its own flat cap; a line of slabs leads to it
+      if (A > 130 && h(2) < 0.85) { const w = 3 + 1.6 * h(3), d = 2.4 + 0.8 * h(4), c = put(w / 2, d / 2, 12); if (c) { const ht = 2.2 + 0.5 * h(5); B(c[0], c[1], y, w, ht, d, off ? metal : pl); B(c[0], c[1], y + ht, w + 0.3, 0.16, d + 0.3, lead, [0.52, 0.52, 0.5]); B(c[0] + w * 0.2, c[1], y + ht + 0.16, 0.7, 0.45, 0.7, metal, dark); nTop++;
+        const s = c[0] > (u0 + u1) / 2 ? -1 : 1; for (let k = 0; k < 16; k++) { const u = c[0] + s * (w / 2 + 0.5 + k * 1.04); if (!fits(u, c[1], 0.45, 0.3, 0.4)) break; Q(u, c[1], 0.48, 0.3, y + 0.05, k % 3 ? [0.6, 0.59, 0.56] : [0.56, 0.55, 0.53]); } } }
+      // ventilation: grey boxes with their fans' dark rings on top, a duct beside them
+      for (let q = off ? Math.min(5, Math.max(1, Math.floor(A / 130))) : h(6) < 0.4 && A > 100 ? 1 : 0; q > 0; q--) { const w = 1.9 + 1.1 * h(q + 7), c = put(w / 2 + 0.2, 0.9, 6); if (!c) continue; B(c[0], c[1], y + 0.12, w, 1.05, 1.25, metal, [0.66, 0.67, 0.67]); nTop++;
+        for (const i of w > 2.3 ? [-1, 1] : [0]) { const o = (k) => { const a = k / 8 * Math.PI * 2, [x, z] = at(c[0] + i * w / 4 + Math.cos(a) * 0.42, c[1] + Math.sin(a) * 0.42); return [x, y + 1.19, z]; }, m = at(c[0] + i * w / 4, c[1]); for (let k = 0; k < 8; k++) g.triUp([m[0], y + 1.19, m[1]], o(k), o(k + 1), [lead, dark, dark]); }
+        const s = h(q + 14) < 0.5 ? -1 : 1, l = 2.4 + 2 * h(q + 16); if (fits(c[0] + s * (w / 2 + l / 2 + 0.6), c[1], l / 2, 0.25)) { used.push([c[0] + s * (w / 2 + l / 2), c[1], l / 2, 0.3]); B(c[0] + s * (w / 2 + l / 2), c[1], y + 0.3, l, 0.42, 0.46, [0.68, 0.69, 0.69]); B(c[0] + s * (w / 2 + l), c[1], y, 0.5, 0.8, 0.5, [0.64, 0.65, 0.65], dark); } }
+      // a terrace: a wooden floor, green in tubs, a parasol
+      if (!off && A > 70 && h(20) < 0.34) { const w = 4 + 2.4 * h(21), d = 3 + h(22), c = put(w / 2, d / 2, 10); if (c) { const nb = 6; for (let k = 0; k < nb; k++) { const t = 0.86 + 0.24 * h(k + 23); Q(c[0], c[1] + (k - (nb - 1) / 2) * d / nb, w / 2, d / nb / 2 - 0.03, y + 0.09, [0.5 * t, 0.37 * t, 0.26 * t]); } nTop++;
+        for (const [i, j] of [[-1, -1], [1, -1], [-1, 1]]) { const gr = 0.8 + 0.4 * h(30 + i + 2 * j); B(c[0] + i * (w / 2 - 0.8), c[1] + j * (d / 2 - 0.3), y + 0.05, 1.5, 0.45, 0.5, [0.42, 0.4, 0.38]); B(c[0] + i * (w / 2 - 0.8), c[1] + j * (d / 2 - 0.3), y + 0.5, 1.4, 0.4, 0.44, [0.17 * gr, 0.28 * gr, 0.11 * gr], [0.24 * gr, 0.38 * gr, 0.15 * gr]); }
+        const [px, pz] = at(c[0] + w * 0.16, c[1] + d * 0.12), pc = [[0.88, 0.85, 0.76], [0.62, 0.2, 0.16], [0.2, 0.34, 0.42]][Math.floor(h(34) * 2.99)]; cone(g, px, y + 2.1, pz, 1.35, 0.45, 8, pc.map(v => v * 0.86), pc, 0); } }
+      // skylights in a row
+      { const nl = Math.min(6, Math.floor(A / 90)), w = 0.6 + 0.2 * h(36); for (let q = nl; q > 0; q -= 2) { const c = put(q * 1.35, w, 6); if (!c) continue; for (let i = 0; i < q; i++) { const u = c[0] + (i - (q - 1) / 2) * 2.7, p = (a, b, yy) => { const [x, z] = at(u + a, c[1] + b); return [x, yy, z]; }, e = w * 0.72, gl = [0.62, 0.7, 0.76], gd = [0.5, 0.58, 0.65];
+          B(u, c[1], y, w * 2, 0.35, w * 2, [0.7, 0.7, 0.68], [0.72, 0.72, 0.7]); g.quadUp(p(-e, -e, y + 0.56), p(e, -e, y + 0.56), p(e, e, y + 0.56), p(-e, e, y + 0.56), [gl, gl, gl, gl]);
+          for (const [a, b, a2, b2] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) g.quadUp(p(a * w * 0.95, b * w * 0.95, y + 0.36), p(a2 * w * 0.95, b2 * w * 0.95, y + 0.36), p(a2 * e, b2 * e, y + 0.56), p(a * e, b * e, y + 0.56), [gd, gd, gd, gd]); } nTop += q; break; } }
+      // chimneys and pipes
+      if (!off) for (let q = A > 260 ? 2 : 1; q > 0; q--) { const c = put(0.7, 0.5); if (!c) continue; const w = 0.9 + 0.7 * h(q + 44); B(c[0], c[1], y, w, 1.5, 0.66, pl); B(c[0], c[1], y + 1.5, w + 0.18, 0.1, 0.84, lead); for (let i = -1; i < 2; i += 2) { const [x, z] = at(c[0] + i * w * 0.24, c[1]); cyl(g, x, y + 1.6, z, 0.13, 0.32, 6, [0.5, 0.33, 0.26], dark); } nTop++; }
+      for (let q = Math.min(6, 1 + Math.floor(A / 80)); q > 0; q--) { const c = put(0.2, 0.2, 4); if (!c) continue; const [x, z] = at(c[0], c[1]), r = 0.11 + 0.1 * h(q + 50); cyl(g, x, y, z, r, 0.5 + 0.4 * h(q + 56), 6, [0.62, 0.62, 0.61], dark); nTop++; }
+    }
+    // a pitched one: the ridges' and hips' row of tiles and the valleys' sheet metal, the snow guards over the eaves (EV), windows in the slope
+    function tileKit(rg, M, y0, rc, tk, EV) {
+      const V = M.V, rd = rc.map(v => v * (tk === 1 ? 1.12 : 0.8)), val = tk === 2 ? rc.map(v => v * 0.8) : [0.36, 0.36, 0.35], four = (c) => [c, c, c, c], hp = (f, x, z) => y0 + f.gx * x + f.gz * z + f.c;
+      for (const [[p, a, b], [q]] of M.inn) { const f = M.F[p], g = M.F[q]; if (f.fl || g.fl || f.gr < 0.2 || g.gr < 0.2 || f.gr > 3 || g.gr > 3 || Math.abs(f.h(a) - g.h(a)) > 0.04 || Math.abs(f.h(b) - g.h(b)) > 0.04) continue;
+        const A = V[a], B = V[b], l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 1.3) continue; const nx = -(B[1] - A[1]) / l, nz = (B[0] - A[0]) / l, df = f.gx * nx + f.gz * nz, dg = -g.gx * nx - g.gz * nz;   // (how the two planes go on from the edge: both down a ridge or a hip, both up a valley)
+        const top = df < -0.12 && dg < -0.12; if (!top && !(df > 0.12 && dg > 0.12)) continue; const w = top ? 0.17 : 0.24, up = top ? 0.13 : 0.05, c = top ? rd : val, ya = y0 + f.h(a), yb = y0 + f.h(b); nTop++;
+        for (const [s, d] of [[1, df], [-1, dg]]) rg.quadUp([A[0], ya + up, A[1]], [B[0], yb + up, B[1]], [B[0] + nx * s * w, yb + d * w + 0.05, B[1] + nz * s * w], [A[0] + nx * s * w, ya + d * w + 0.05, A[1] + nz * s * w], four(c)); }
+      for (const [f, a, b, nx, nz, l] of EV) { if (l < 4 || f.gr < 0.3 || f.gr > 1.4) continue; const A = V[a], B = V[b], ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, p = (t, d, e) => { const x = A[0] + ux * t - nx * d, z = A[1] + uz * t - nz * d; return [x, hp(f, x, z) + e, z]; };
+        const c = [0.34, 0.33, 0.32]; rg.quadUp(p(0.7, 0.62, 0.2), p(l - 0.7, 0.62, 0.2), p(l - 0.7, 0.72, 0.2), p(0.7, 0.72, 0.2), four(c)); rg.quadO(p(0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.2), p(0.7, 0.62, 0.2), c, p(l / 2, 2, 0)); }
+      for (const f of M.F) { if (f.fl || f.gr < 0.35 || f.gr > 1.5 || f.a < 16 || !f.R.length) continue; const r = f.R.map(q => q.map(i => V[i])), ex = f.gz / -f.gr, ez = f.gx / f.gr, sx = f.gx / f.gr, sz = f.gz / f.gr, k = 1 / Math.hypot(1, f.gr);
+        let e0 = 1e9, e1 = -1e9, s0 = 1e9, s1 = -1e9; for (const [x, z] of r[0]) { const e = x * ex + z * ez, t = x * sx + z * sz; e0 = Math.min(e0, e); e1 = Math.max(e1, e); s0 = Math.min(s0, t); s1 = Math.max(s1, t); }
+        const h = crH(r[0][0][0], r[0][0][1], 86), n = Math.min(5, Math.floor((e1 - e0) / 3.4)); if (h > 0.7 || s1 - s0 < 2.6) continue;
+        for (let i = 0; i < n; i++) { if (crH(e0 + i * 3, s0, 87) < 0.3) continue; const e = e0 + (e1 - e0) * (i + 0.5) / n, t = s0 + (s1 - s0) * (0.42 + 0.1 * h), at = (a, b, u) => { const x = (e + a) * ex + (t + b * k) * sx, z = (e + a) * ez + (t + b * k) * sz; return [x, hp(f, x, z) + u, z]; };
+          if (![[-0.7, -0.9], [0.7, -0.9], [0.7, 0.9], [-0.7, 0.9]].every(([a, b]) => { const p = at(a, b, 0); return inPoly(r[0], p[0], p[2]) && !r.some((q, j) => j && inPoly(q, p[0], p[2])); })) continue; nTop++;
+          const fc = [0.3, 0.3, 0.31], gt = [0.66, 0.74, 0.8], gb = [0.42, 0.5, 0.57]; rg.quadUp(at(-0.48, -0.68, 0.1), at(0.48, -0.68, 0.1), at(0.48, 0.68, 0.1), at(-0.48, 0.68, 0.1), four(fc)); rg.quadUp(at(-0.36, -0.54, 0.13), at(0.36, -0.54, 0.13), at(0.36, 0.54, 0.13), at(-0.36, 0.54, 0.13), [gb, gb, gt, gt]); } }
+    }
     function flatR(g, fg, pts, y, col, bx, bz, oc) {
       const P = cleanP(pts); if (P.length < 3) return false;
       const I = insetP(P, 0.35); if (!I) return false;
@@ -1161,7 +1215,7 @@
       }
       // a plant room or two (lift and ventilation), where they fit on the roof
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of Q) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-      const nb = A > 1500 ? 2 : A > 200 ? 1 : 0, ang = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
+      const nb = REL ? 0 : A > 1500 ? 2 : A > 200 ? 1 : 0, ang = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]); if (REL) roofKit(g, [Q], top, col, bx, bz, REL.st);
       for (let q = 0; q < nb; q++) { const x = x0 + (x1 - x0) * (0.25 + 0.5 * crH(bx, bz, 18 + q)), z = z0 + (z1 - z0) * (0.25 + 0.5 * crH(bx, bz, 20 + q));
         if (inPoly(Q, x, z) && inPoly(Q, x + 1.6, z) && inPoly(Q, x - 1.6, z) && inPoly(Q, x, z + 1.6) && inPoly(Q, x, z - 1.6)) box(g, x, top, z, 3 + 2 * crH(bx, bz, 22 + q), 2.2, 2.4, ang, [0.6, 0.6, 0.58], [0.48, 0.48, 0.47]); }
       return true;
@@ -1331,11 +1385,12 @@
       const O = (t, y, d) => [A[0] + tx * t + nx * d, y0 + y, A[1] + tz * t + nz * d], mix = (c, k) => col.map((v, i) => Math.min(1, v * (1 - k) + c[i] * k)), sc = mix(STO, st === 3 ? 0.35 : 0.65);
       const fr = (t0, t1, ya, yb, d, c) => fg.quadO(O(t0, ya, d), O(t1, ya, d), O(t1, yb, d), O(t0, yb, d), c, O((t0 + t1) / 2, (ya + yb) / 2, d - 1), PU4), top = (t0, t1, y, da, db, c, yb) => fg.quadUp(O(t0, y, da), O(t1, y, da), O(t1, yb ?? y, db), O(t0, yb ?? y, db), [c, c, c, c], PU4);
       const end = (t, s, ya, yb, da, db, c) => fg.quadO(O(t, ya, da), O(t, ya, db), O(t, yb, db), O(t, yb, da), c, O(t - s, (ya + yb) / 2, (da + db) / 2), PU4);
-      const led = (t0, t1, y, d, h, c, e) => { fr(t0, t1, y - h, y, d, c); top(t0, t1, y, 0, d, c); if (e) { end(t0, -1, y - h, y, 0, d, c); end(t1, 1, y - h, y, 0, d, c); } };
+      const under = (t0, t1, y, d, c) => fg.quadO(O(t0, y, 0), O(t1, y, 0), O(t1, y, d), O(t0, y, d), c.map(v => v * 0.8), O((t0 + t1) / 2, y + 1, d / 2), PU4);   // (the underside: hardly seen, but without it the shadow shows a slit of light)
+      const led = (t0, t1, y, d, h, c, e) => { fr(t0, t1, y - h, y, d, c); top(t0, t1, y, 0, d, c); if (d > 0.25) under(t0, t1, y - h, d, c); if (e) { end(t0, -1, y - h, y, 0, d, c); end(t1, 1, y - h, y, 0, d, c); } };
       const open = (t, d) => { const p = O(t, 0, d); return !inBld(p[0], p[2]) && clearOf(p[0], p[2], 0.35); }, cor = (t) => { const p = O(t, 0, -0.5); return !inBld(p[0], p[2]); }, x0 = J.ch ? 0.22 : J.e0 && cor(-0.6) ? 1 : 0, x1 = J.ch ? 0.22 : J.e1 && cor(len + 0.6) ? 1 : 0;   // (a free outer corner: the ledges go round it)
       const [w0, w1, wy] = SILL[st], bz = [], blk = new Set();   // (blk: the bays and storeys behind a balcony or a bay window: no sill there)
       // the cornice under the eaves (the roof's edge of a flat roof: the parapet's cap), a course over the ground floor, the corners' strips, a downpipe
-      if (J.fr) { const d = st === 2 ? 0.42 : 0.26 + 0.14 * h1; led(-x0 * d, len + x1 * d, lo + 0.47, d, st === 2 ? 0.62 : 0.34, st === 3 ? mix([0.62, 0.62, 0.6], 0.6) : sc, true); }
+      if (J.fr) { const d = st === 2 ? 0.42 : 0.26 + 0.14 * h1; led(-x0 * d, len + x1 * d, lo + 0.47, d, st === 2 ? 0.62 : 0.5, st === 3 ? mix([0.62, 0.62, 0.6], 0.6) : sc, true); }
       else if (st === 2 && J.ev) { const d = 0.52 + 0.16 * h1; led(-x0 * d, len + x1 * d, lo - 0.04, d, 0.3, sc, true); if (near) fr(-x0 * 0.2, len + x1 * 0.2, lo - 0.75, lo - 0.34, 0.2, mix(STO, 0.4)); }
       if (g0 > 0 && (J.ch || len > 2.5)) led(-x0 * 0.16, len + x1 * 0.16, g0 + 0.16, st === 2 ? 0.2 : 0.14, 0.28, sc, false);
       if (J.ch) return;
@@ -1356,7 +1411,7 @@
         const two = bays > 4 && h4 < 0.5, js = two ? [1, bays - 2] : [Math.min(bays - 1, Math.floor(bays * (0.25 + 0.5 * h3)))], w = Math.min(bw * 0.88, st === 2 ? 2.7 : 3.2), d = st === 2 ? 0.95 : 1.25, rc = RAIL[Math.floor(h1 * 3.99)] || mix([0.93, 0.91, 0.86], 0.5);
         for (const j of js) { if (bz.includes(j)) continue; const t = (j + 0.5) * bw, t0 = t - w / 2, t1 = t + w / 2; if (!open(t0, d + 0.3) || !open(t1, d + 0.3)) continue;
           for (let k = up; k < fl - (st === 2 ? 1 : 0); k++) { const y = g0 + k * sh + 0.1; if (y < 2.6) continue; blk.add(j + ',' + k); nBalc++;
-            fr(t0, t1, y - 0.22, y, d, sc); end(t0, -1, y - 0.22, y, 0, d, sc); end(t1, 1, y - 0.22, y, 0, d, sc); top(t0, t1, y, 0, d, mix([0.62, 0.6, 0.56], 0.8));
+            fr(t0, t1, y - 0.22, y, d, sc); under(t0, t1, y - 0.22, d, sc); end(t0, -1, y - 0.22, y, 0, d, sc); end(t1, 1, y - 0.22, y, 0, d, sc); top(t0, t1, y, 0, d, mix([0.62, 0.6, 0.56], 0.8));
             const ra = y + (st === 2 ? 0.1 : 0.06), rb = y + 0.98; fr(t0, t1, ra, rb, d - 0.03, rc); fg.quadO(O(t0, ra, d - 0.09), O(t1, ra, d - 0.09), O(t1, rb, d - 0.09), O(t0, rb, d - 0.09), rc.map(v => v * 0.8), O(t, ra + 0.4, d + 1), PU4); top(t0, t1, rb, d - 0.12, d, rc.map(v => Math.min(1, v * 1.25)));
             for (const [q, s] of [[t0, 1], [t1, -1]]) { end(q, -s, ra, rb, 0, d, rc); end(q + s * 0.05, s, ra, rb, 0, d, rc.map(v => v * 0.8)); }
             if (crH(mx + k * 3.1, mz + j, 75) < 0.4) { const g = [0.24, 0.36, 0.16], fc = crH(mx + k, mz, 76) < 0.6 ? [0.78, 0.2, 0.2] : [0.85, 0.5, 0.6]; fr(t0 + 0.15, t1 - 0.15, rb - 0.22, rb + 0.08, d + 0.2, g); top(t0 + 0.15, t1 - 0.15, rb + 0.08, d - 0.02, d + 0.2, fc); } } } }
@@ -1475,7 +1530,10 @@
       for (const f of M.F.filter(f => f.gr > 0.25 && f.gr < 1.2 && f.a > 18).sort((p, q) => q.a - p.a)) { if (nc-- <= 0) break;
         const r = f.R[0]; let i1 = r[0], cx = 0, cz = 0; for (const i of r) { if (f.h(i) > f.h(i1)) i1 = i; cx += V[i][0] / r.length; cz += V[i][1] / r.length; }
         const t = 0.45, x = cx + (V[i1][0] - cx) * t, z = cz + (V[i1][1] - cz) * t, y = y0 + f.gx * x + f.gz * z + f.c;
-        box(rg, x, y - 0.5, z, 0.7, 1.9, 0.9, Math.atan2(f.gx, -f.gz), [0.62, 0.55, 0.5], [0.17, 0.16, 0.16]); }
+        const an = Math.atan2(f.gx, -f.gz), h = crH(x, z, 88), wd = h < 0.4 ? 1.5 : 0.9, c = h < 0.25 || h > 0.8 ? [0.5, 0.35, 0.29] : h < 0.55 ? [0.74, 0.7, 0.64] : [0.62, 0.55, 0.5], [ux, uz] = [Math.cos(an), Math.sin(an)];   // (brick or plaster; one flue or two; a slab on top and the pots)
+        box(rg, x, y - 0.5, z, wd, 1.9, 0.7, an, c, null, true); box(rg, x, y + 1.4, z, wd + 0.2, 0.11, 0.9, an, [0.5, 0.49, 0.47]); for (const o of wd > 1 ? [-0.45, 0, 0.45] : [-0.2, 0.2]) cyl(rg, x + ux * o, y + 1.51, z + uz * o, 0.12, 0.34, 6, [0.5, 0.33, 0.26], [0.1, 0.1, 0.1]); }
+      tileKit(rg, M, y0, rc, tk, EV);
+      if (REL || M.area > 600) for (const f of M.F) if (f.fl && !f.slim && f.R.length) roofKit(rg, f.R.map(r => r.map(i => V[i])), y0 + f.h(f.R[0][0]), col, V[f.R[0][0]][0], V[f.R[0][0]][1], REL ? REL.st : 3);
       return n3;
     }
     // (the main station, OSM's building=train_station by the Bahnhofquai: its sandstone, arcades, great half-round windows and dark sheet-metal hall
@@ -2395,7 +2453,7 @@
     for (const [k, g] of scenN.map) { const h = sideGk.map.get(k); if (!h) { sideGk.map.set(k, g); continue; } for (const a of ['P', 'N', 'C']) { const A = g[a], B = h[a]; for (let v = 0; v < A.length; v++) B.push(A[v]); } }
     sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { relief: { walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     out.stats.lapMeshes = lapOrder(root, ORD);
     if (World.perfMesta) World.perfMesta.BY.zurich = (w, t, o, sc) => World.perfMesta.mark(w, t, o, sc, 300);   // (only the stretch in view)
     return out;
