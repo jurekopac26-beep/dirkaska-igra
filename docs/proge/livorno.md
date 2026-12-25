@@ -37,3 +37,13 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md`, moč 0,35 iz `Wor
 - **Kar ostane:** v `docs/realizem.md` najbolj odstopa »namesto borovcev in makije je gola zemlja«; to bi zahtevalo več dreves (več oglišč), česar paket G ne dovoli. Gozd v `def.lc` je pravi (korelacija zgoraj); redkost dreves je v gostoti sajenja do 60 m.
 - **Obremenitev** (`PERF_ONLY=livorno node tests/browser/perf.test.mjs`): prej in potem 141 klicev (najbolj obremenjeno 173), 289 tisoč oglišč (352 tisoč).
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js livorno`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,2 m od roba): izletna cona je.
+
+## Videz kot v resnici (25. 12. 2026)
+
+Spremenjeno samo v `js/world-livorno.js`; potek, širine, pregrade in vožnja so enaki.
+
+- **Rastje:** pinija (košata, spodaj ravna), črničevje (hrast), cipresa (prej zaradi napake široka le ~0,5 m), alepski bor in grm makije brez debla; listje ima vzorec. Pod gozdom do 28 m od ceste je podrast makije, divjih cipres v gozdu ni več. Vrste: opisi naravnega rezervata Calafuria (alepski bor, črničevje, mastika, mirta, jagodičnica); delež dreves in grmovja: ESA WorldCover 2021.
+- **Rob ceste:** barva gre od prahu ob asfaltu do barve tal za pregrado, v gozdu so iglice; zaplate in šopi ob robu so zliti s tlemi.
+- **Peščenjak:** manj oranžen, na strminah plasti; skale ob morju so naložene nagnjene plošče.
+- **Železnica:** temna greda, betonski pragovi ob cesti, greda tudi na mostovih. Razmik pragov je 0,9 m (v resnici ~0,6 m), zaradi oglišč.
+- **Naselja:** zeleni vrtovi se menjajo z utrjenimi dvorišči, več grmov (razpored je ocena, OSM ga nima).
