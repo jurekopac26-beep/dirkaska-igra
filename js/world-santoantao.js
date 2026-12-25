@@ -89,7 +89,7 @@
     const noise = (S, n, sd) => { const r = rng(sd), g = new Float32Array(n * n); for (let k = 0; k < g.length; k++) g[k] = r();   // (a tileable value noise, n cells across S pixels)
       const o = new Float32Array(S * S); for (let y = 0; y < S; y++) { const fy = y * n / S, j = Math.floor(fy), v = sstep(0, 1, fy - j), a = j * n, b = ((j + 1) % n) * n;
         for (let x = 0; x < S; x++) { const fx = x * n / S, i = Math.floor(fx), u = sstep(0, 1, fx - i), i1 = (i + 1) % n; o[y * S + x] = lerp(lerp(g[a + i], g[a + i1], u), lerp(g[b + i], g[b + i1], u), v); } } return o; };
-    const nz = {}, rockT = tex(512, (x, S) => {   // 8 x 8 m
+    const rockT = tex(512, (x, S) => {   // 8 x 8 m
       const H = new Float32Array(S * S), Q = new Float32Array(S * S).fill(1), wob = noise(S, 24, 5204), wob2 = noise(S, 24, 5205);
       const blocks = (nx, ny, sd, amp, gap, tone) => { const r = rng(sd), cx = S / nx, cy = S / ny, px = [], py = [], h = [], q = [];
         for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { px.push((i + 0.12 + r() * 0.76) * cx); py.push((j + 0.12 + r() * 0.76) * cy); h.push(r()); q.push(1 - tone / 2 + r() * tone); }
@@ -104,7 +104,6 @@
         R[k] = clamp(Q[k] * (1 + clamp((H[dn] - H[up]) * 0.55 + (H[rt] - H[lf]) * 0.22, -0.5, 0.55)) * (0.86 + 0.28 * fine[k]), 0.1, 2); m += R[k]; }
       m /= R.length; const im = x.createImageData(S, S), d = im.data;
       for (let k = 0; k < R.length; k++) { d[k * 4] = clamp(R[k] / m * 127, 0, 255); d[k * 4 + 1] = 255 * clamp(low2[k] * 0.55 + mid[k] * 0.45, 0, 1); d[k * 4 + 2] = 255 * clamp(low[k] * 0.7 + low2[k] * 0.3, 0, 1); d[k * 4 + 3] = 255; }
-      for (const [a, q] of [['g', 1], ['b', 2]]) { const v = nz[a] = new Float32Array(S * S); for (let k = 0; k < v.length; k++) v[k] = d[k * 4 + q] / 255; }
       x.putImageData(im, 0, 0); });
     const wallT = tex(512, (x, S, Sy) => {   // 8 x 4 m: rubble masonry of basalt, stones of 0.2-0.5 m in rough courses, the joints dark or with what is left of the mortar
       const nx = 21, ny = 14, r = rng(5231), cx = S / nx, cy = Sy / ny, px = [], py = [], q = [], h = [], hue = [], F = noise(S, 128, 5232), M = noise(S, 26, 5233), W = noise(S, 60, 5234), n = S * Sy, H = new Float32Array(n), C = new Float32Array(n * 3);
@@ -143,7 +142,7 @@
           else if (C === cov && Math.hypot(a - R * 0.35, b - R * 0.35) < R * 1.02 && cov[q] < 0.05) tone[q] = Math.min(tone[q], 0.3); } } };   // (its shadow on the ground, down and to the right)
       put(cov, 330, 5, 19); put(cov2, 60, 14, 46);
       const im = x.createImageData(S, S), d = im.data; for (let k = 0; k < S * S; k++) { d[k * 4] = 255 * tone[k]; d[k * 4 + 1] = 255 * cov[k]; d[k * 4 + 2] = 255 * cov2[k]; d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
-    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, nz });
+    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT });
   }
   const SA_GLSL = `
 uniform sampler2D saRockT, saTurfT, saClumpT;
@@ -181,12 +180,10 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`); };
     m.customProgramCacheKey = () => key + 'saGround'; return m;
   }
-  // the flows of saLook as a number at (x, z): its whole part changes where a painted flow ends (the picture's noise read as the shader reads it)
-  function saFlow(x, z) { const { g, b } = saGroundTex().nz, u = x / 61, v = -z / 61, k = Math.min(511, Math.floor((v - Math.floor(v)) * 512)) * 512 + Math.min(511, Math.floor((u - Math.floor(u)) * 512)); return (caGround(x, z) + (b[k] - 0.5) * 10 + (g[k] - 0.5) * 2.2) / 4.1; }
   // the scenery's one material (out.matV) with a surface told by the uv (v = 64 * kind + 8 + metres of height, u: metres along): 0 plain (all that has
   // no uv), 1 the ground's basalt by the place in the world (the vertex colour: a factor round 1), 2 rubble masonry, 3 the same under worn whitewash,
   // 4 masonry by the place in the world (boxes)
-  const SA_ROCK = [0, 72], SA_WALL = [0, 264];
+  const SA_ROCK = [0, 72], SA_WALL = [0, 264], saMw = (x0, x1, y0, y1, white) => { const v = white ? 200 : 136; return [[x0, v + y0], [x1, v + y0], [x1, v + y1], [x0, v + y1]]; };   // (a wall's quad: metres along it, metres of height)
   const SA_SCEN = `
 uniform sampler2D saRockT, saWallT;
 varying vec2 vSaU; varying vec3 vSaN;
@@ -214,6 +211,21 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
         diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch ); }
       else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL ); } }`); };
     m.customProgramCacheKey = () => 'ouCutsaScen'; return m;
+  }
+  // a block of basalt: its foot half a metre in the ground (dark where it goes in, so World's contact strips are not needed round it), an outline of
+  // 5-7 uneven corners, steep sides, a low top; the light between its faces and a round stone's
+  function saBoulder(g, x, z, r, h, R) {
+    const n = r > 0.6 ? 7 : r > 0.3 ? 6 : 5, a0 = R() * TAU, y0 = caGround(x, z), t = 0.8 + R() * 0.34, ex = 0.78 + R() * 0.44, ca = Math.cos(a0), sa = Math.sin(a0), ft = [], sh = [], tx = (R() - 0.5) * 0.35 * r, tz = (R() - 0.5) * 0.35 * r, inn = [x, y0, z];
+    for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.75) / n * TAU, q = 0.8 + R() * 0.36, u = Math.cos(a) * q * ex, v = Math.sin(a) * q / ex, X = (u * ca - v * sa) * r, Z = (u * sa + v * ca) * r, w = 0.66 + R() * 0.26;
+      ft.push([x + X, caGround(x + X, z + Z) - 0.5, z + Z]); sh.push([x + X * w + tx, y0 + h * (0.55 + R() * 0.32), z + Z * w + tz]); }
+    const top = [x + tx * 1.5, y0 + h, z + tz * 1.5], c1 = [t, t, t], c0 = [t * 0.26, t * 0.26, t * 0.26], c2 = [t * 1.12, t * 1.12, t * 1.1];
+    const nr = (p, f, up) => { let a = (p[0] - x) / r * 0.8 + f[0], b = up + f[1], c = (p[2] - z) / r * 0.8 + f[2]; const l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
+    const fn = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let X = uy * vz - uz * vy, Y = uz * vx - ux * vz, Z = ux * vy - uy * vx; const l = Math.hypot(X, Y, Z) || 1, s = X * (a[0] - x) + Z * (a[2] - z) + Y * (a[1] - y0 + 0.3) < 0 ? -1 / l : 1 / l; return [X * s, Y * s, Z * s]; };
+    g.dUV = SA_ROCK;
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n, f = fn(ft[k], ft[j], sh[j]), e = fn(sh[k], sh[j], top);
+      g.quadON(ft[k], ft[j], sh[j], sh[k], nr(ft[k], f, 0), nr(ft[j], f, 0), nr(sh[j], f, 0.35), nr(sh[k], f, 0.35), inn, c0, c0, c1, c1);
+      g.triON(sh[k], sh[j], top, nr(sh[k], e, 0.35), nr(sh[j], e, 0.35), nr(top, e, 0.6), inn, c1, c1, c2); }
+    g.dUV = null;
   }
   function saGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by saCol)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
@@ -688,15 +700,15 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
     /* ---- the viewpoints on the saddle (def.views): a level terrace beside the road on either side of the ridge, a low basalt wall round its outer
        half with a whitewashed top, a few people looking out; on the first a board with a picture of the island (no words) ---- */
     {
-      const st = [0.38, 0.37, 0.35], top = [0.88, 0.87, 0.83];
+      const st = [0.54, 0.525, 0.49], top = [0.88, 0.87, 0.83];
       views.forEach((v, kv) => {
         const g = scen.get(v.x, v.z), y = v.h, rx = v.x - T.px[v.i], rz = v.z - T.pz[v.i], rl = Math.hypot(rx, rz) || 1, oa = Math.atan2(rz / rl, rx / rl), rr = v.r;
         const at = (a, r, yy) => [v.x + Math.cos(a) * r, yy, v.z + Math.sin(a) * r];   // the wall: one curve of 16 pieces, its inner face, its outer face down onto the slope, its top
         for (let k = 0; k < 16; k++) { const a = oa - 1.35 + 2.7 * k / 16, b = oa - 1.35 + 2.7 * (k + 1) / 16, am = (a + b) / 2, mx = v.x + Math.cos(am) * rr, mz = v.z + Math.sin(am) * rr; if (vrNear(mx, mz).dd < 1.2) continue;
-          const q = 0.9 + 0.16 * rpHash(k, 91 + kv), fc = [st[0] * q, st[1] * q, st[2] * q], inn = at(am, rr, y + 0.1), lo = Math.min(caGround(mx, mz), y) - 1.2;
-          g.quadO(at(a, rr - 0.25, y - 0.3), at(b, rr - 0.25, y - 0.3), at(b, rr - 0.25, y + 0.6), at(a, rr - 0.25, y + 0.6), fc, inn);
-          g.quadO(at(a, rr + 0.25, lo), at(b, rr + 0.25, lo), at(b, rr + 0.25, y + 0.6), at(a, rr + 0.25, y + 0.6), fc, inn);
-          g.quadO(at(a, rr - 0.25, y + 0.6), at(b, rr - 0.25, y + 0.6), at(b, rr + 0.25, y + 0.6), at(a, rr + 0.25, y + 0.6), top, inn); }
+          const q = 0.9 + 0.16 * rpHash(k, 91 + kv), fc = [st[0] * q, st[1] * q, st[2] * q], inn = at(am, rr, y + 0.1), lo = Math.min(caGround(mx, mz), y) - 1.2, u0 = 2.7 * k / 16 * rr, u1 = u0 + 2.7 / 16 * rr;
+          g.quadO(at(a, rr - 0.25, y - 0.3), at(b, rr - 0.25, y - 0.3), at(b, rr - 0.25, y + 0.6), at(a, rr - 0.25, y + 0.6), fc, inn, saMw(u0, u1, 0, 0.9));
+          g.quadO(at(a, rr + 0.25, lo), at(b, rr + 0.25, lo), at(b, rr + 0.25, y + 0.6), at(a, rr + 0.25, y + 0.6), fc, inn, saMw(u0, u1, lo - y, 0.6));
+          g.quadO(at(a, rr - 0.25, y + 0.6), at(b, rr - 0.25, y + 0.6), at(b, rr + 0.25, y + 0.6), at(a, rr + 0.25, y + 0.6), top, inn, saMw(u0, u1, 0.8, 1.3, true)); }
         for (let k = 0; k < 3; k++) { const a = oa + (R() - 0.5) * 1.6, d = rr - 1 - R(); const px = v.x + Math.cos(a) * d, pz = v.z + Math.sin(a) * d; if (vrNear(px, pz).dd < 1.5) continue;
           crowdPut(CR, px, y + 0.05, pz, Math.cos(a), Math.sin(a), { col: fans[Math.floor(R() * fans.length)] }, 1); }
         CR.block(v.x, v.z, 2 * rr, 2 * rr, 0);
@@ -740,12 +752,12 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
-            const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.95 + 0.08 * rpHash(blk, 83 + si), u0 = (i * T.ds) % 64, u1 = u0 + T.ds, v0 = 136 + 1.1 * Math.floor(rpHash(Math.floor(i * T.ds / 48), 84 + si) * 3), uv = (x0, x1, y0, y1, k) => [[x0, v0 + y0 + k * 64], [x1, v0 + y0 + k * 64], [x1, v0 + y1 + k * 64], [x0, v0 + y1 + k * 64]], fc = [stone[0] * q, stone[1] * q, stone[2] * q];
+            const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.95 + 0.08 * rpHash(blk, 83 + si), u0 = (i * T.ds) % 64, u1 = u0 + T.ds, v0 = 1.1 * Math.floor(rpHash(Math.floor(i * T.ds / 48), 84 + si) * 3), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
             const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.2, stone[1] * q * 1.2, stone[2] * q * 1.2];
             const h0 = i > 0 && nd[i - 1] ? 0.6 : -0.12, h1 = i + 2 < N && nd[i + 2] ? 0.6 : -0.12;   // (its ends slope down into the ground)
             const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, h1), d = Q(i, h0);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, h1, 0.5), d2 = Q(i, h0, 0.5), inn = [0, 1, 2].map(q => (Q(i, -0.3, 0.25)[q] + Q(i + 1, -0.3, 0.25)[q]) / 2);
-            g.quadO(a, b, c, d, fc, inn, uv(u0, u1, 0, h1 + 0.2, 0)); g.quadO(a2, b2, c2, d2, back, inn, uv(u0 + 3, u1 + 3, 0, h1 + 0.6, 0)); g.quadO(d, c, c2, d2, tc, inn, uv(u0, u1, 0.8, 1.3, tc === white ? 1 : 0));
+            g.quadO(a, b, c, d, fc, inn, saMw(u0, u1, v0, v0 + h1 + 0.2)); g.quadO(a2, b2, c2, d2, back, inn, saMw(u0 + 3, u1 + 3, v0, v0 + h1 + 0.6)); g.quadO(d, c, c2, d2, tc, inn, saMw(u0, u1, v0 + 0.8, v0 + 1.3, tc === white));
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
         }
       }
@@ -877,38 +889,27 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
     /* ---- the stones and the rock: basalt stones strewn on the grass by the road, blocks at the foot of the cuts, crags of the dark basalt where the
        slope rises steep beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks) ---- */
     {
-      const RW = rng(4851), dark = [[0.32, 0.31, 0.3], [0.36, 0.34, 0.32], [0.28, 0.27, 0.27], [0.42, 0.4, 0.37]], tuff = [[0.44, 0.33, 0.28], [0.4, 0.31, 0.27]];
-      const rockC = () => (RW() < 0.9 ? dark[Math.floor(RW() * dark.length)] : tuff[Math.floor(RW() * 2)]);
-      API.ROCK_SMOOTH = false;
-      for (let s = 6; s < T.len - 6; s += 4.2) for (const side of [-1, 1]) {   // stones beside the road
-        if (RW() > 0.4) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 34, [x, z] = onSide(s, side, o), sz = 0.18 + RW() * 0.45;
-        if (vrNear(x, z).dd < sz + 0.5 || excluded(x, z) || vrLC(x, z) === 6) continue;
-        rock(scen.get(x, z), x, caGround(x, z) + sz * 0.2, z, sz * 1.3, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.35);
-      }
-      for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
-        if (RW() > 0.32) continue;
-        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.3; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
-        const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rock(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
-      }
-      const crag = (x, z, n, rMax) => { const g = scen.get(x, z), b0 = vary(rockC(), RW, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = 1.1 + RW() * rMax, qx = x + (RW() - 0.5) * 10, qz = z + (RW() - 0.5) * 10, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || excluded(qx, qz)) continue;
-          rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RW() * 0.9), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); } };
-      for (let s = 16; s < T.len - 16; s += 12) for (const side of [-1, 1]) {   // crags where the slope is steep
-        if (RW() < 0.6) continue;
-        const [x, z] = onSide(s, side, 12 + RW() * 120); if (excluded(x, z) || vrNear(x, z).dd < 10 || vrDist(x, z) > LOD.cap(110)) continue;
-        if (caSlope(x, z) < 1.0) continue;
-        crag(x, z, 1 + Math.floor(RW() * 3), 2.6);
-      }
-      for (const p of def.cliffs || []) for (let k = 0; k + 3 < p.length; k += 2) {   // the map's cliffs: crags along them, every ~12 m
+      const RW = rng(4851); let nB = 0;
+      const free = (x, z, r) => !excluded(x, z) && !(vrNear(x, z).dd < r), far = (x, z, m) => { const d = vrDist(x, z); return d > m || d > LOD.cap(m); };   // (far: past m metres from the road, at every quality: the camera behind the car sees no stone there)
+      const block = (x, z, r) => { if (!free(x, z, r + 0.5) || vrLC(x, z) === 6) return; saBoulder(scen.get(x, z), x, z, r, r * (0.55 + RW() * 0.6), RW); nB++; };
+      const heap = (x, z, n, r0, r1, w) => { for (; n > 0; n--) block(x + (RW() - 0.5) * w, z + (RW() - 0.5) * w, r0 + Math.pow(RW(), 1.8) * (r1 - r0)); };
+      for (let s = 6; s < T.len - 6; s += 5) for (const side of [-1, 1]) {   // stones beside the road, the most of them near it
+        if (RW() > 0.34) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 30, [x, z] = onSide(s, side, o); block(x, z, 0.14 + Math.pow(RW(), 2) * 0.42); }
+      for (let s = 10; s < T.len - 10; s += 9) for (const side of [-1, 1]) {   // blocks fallen from the steep faces: where the slope eases below them
+        const o = 2 + Math.pow(RW(), 1.4) * 34, [x, z] = onSide(s, side, o); if (excluded(x, z) || far(x, z, 80)) continue; const e = 2, sl = caSlope(x, z); if (sl > 0.8) continue;
+        const gx = caGround(x + e, z) - caGround(x - e, z), gz = caGround(x, z + e) - caGround(x, z - e), l = Math.hypot(gx, gz) || 1; if (caSlope(x + gx / l * 7, z + gz / l * 7) < 0.85) continue;
+        heap(x, z, 1 + Math.floor(RW() * 4), 0.25, 1.15, 5); }
+      for (const p of def.cliffs || []) for (let k = 0; k + 3 < p.length; k += 2) {   // the map's cliffs: blocks along them
         const ax = p[k], az = p[k + 1], bx = p[k + 2], bz = p[k + 3], L = Math.hypot(bx - ax, bz - az);
-        for (let t = 0; t < L; t += 12) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L; if (vrDist(x, z) > LOD.cap(130) || vrNear(x, z).dd < 8) continue; crag(x, z, 2, 2.4); }
+        for (let q = 4; q < L; q += 9) { const w = RW() < 0.5 ? -5 : 5, x = ax + (bx - ax) * q / L - (bz - az) / L * w, z = az + (bz - az) * q / L + (bx - ax) / L * w; if (far(x, z, 110) || vrNear(x, z).dd < 3) continue; heap(x, z, 1 + Math.floor(RW() * 3), 0.4, 1.3, 5); }
       }
-      for (const p of def.rocks || []) {   // the map's bare rock: crags inside its outlines, on a 14 m grid
+      for (const p of def.rocks || []) {   // the map's bare rock: heads of rock inside its outlines
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); }
         const inside = (x, z) => { let c = false; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) { const ya = p[a + 1], yb = p[b + 1]; if ((ya > z) !== (yb > z) && x < (p[b] - p[a]) * (z - ya) / (yb - ya) + p[a]) c = !c; } return c; };
-        for (let z = z0 + 7; z < z1; z += 14) for (let x = x0 + 7; x < x1; x += 14) { if (!inside(x, z) || RW() < 0.65 || vrDist(x, z) > LOD.cap(130) || vrNear(x, z).dd < 8) continue; crag(x, z, 1 + Math.floor(RW() * 2), 2.4); }
+        for (let z = z0 + 5; z < z1; z += 12) for (let x = x0 + 5; x < x1; x += 12) { const X = x + (RW() - 0.5) * 6, Z = z + (RW() - 0.5) * 6; if (!inside(X, Z) || RW() < 0.35 + vrDist(X, Z) / 170 || far(X, Z, 110) || vrNear(X, Z).dd < 3) continue;
+          heap(X, Z, 2 + Math.floor(RW() * 3), 0.6, 1.5, 3.4); }
       }
+      out.saRock = nB;
     }
 
     /* ---- the view beyond the corridor (def.farDem: the island's ridges and valleys, the sea all round: def.far.lake; irFar, World.update moves it with
