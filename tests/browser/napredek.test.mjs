@@ -109,8 +109,8 @@ try {
     const { ctx, page } = await open(old);
     const a = await dump(page);
     const s = J(a, 'tdgp-settings');
-    T.check('a very old build\'s settings: kept (sound, language, name, difficulty, colour of the car kept), the one-time moves done (chase camera, Srednje, assist, qualifying off, damage Samo videz, the classic physics, the old knock rows gone)',
-      s && s.sound === 0 && s.lang === 'en' && s.name === 'Stari' && s.difficulty === 2 && s.camera === 'chase' && s.zoom === 1.4 && s.assist === 2 && s.quali === 0 && s.damage === 1 && s.phys === 'cs' && !('crNB' in s) && s.vibrate === 2,
+    T.check('a very old build\'s settings: kept (sound, language, name, difficulty, colour of the car kept), the one-time moves done (chase camera, Srednje, assist, qualifying off, damage Samo videz, the Nova physics (since v9 the default), the old knock rows gone)',
+      s && s.sound === 0 && s.lang === 'en' && s.name === 'Stari' && s.difficulty === 2 && s.camera === 'chase' && s.zoom === 1.4 && s.assist === 2 && s.quali === 0 && s.damage === 1 && s.phys === 'nova' && !('crNB' in s) && s.vibrate === 2,
       JSON.stringify(s && { sound: s.sound, lang: s.lang, name: s.name, difficulty: s.difficulty, camera: s.camera, zoom: s.zoom, assist: s.assist, quali: s.quali, damage: s.damage, phys: s.phys, crNB: s.crNB, vibrate: s.vibrate }));
     const u = s && s.upg || {};
     T.check('its upgrades in the free game kept (a retired model\'s: its heir\'s)', same(u[other], lvl([1, 2, 0, 3])) && (!meta.ret || same(u[meta.ret.heir], lvl([2, 0, 0, 0]))), JSON.stringify(u));
