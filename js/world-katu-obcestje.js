@@ -134,7 +134,7 @@
   // ---- the loose stones of the gravel road's edges: small angular ones on the shoulders, in stretches, larger ones under a cut bank, grey as the road's own
   // gravel; none on the road, in a side road's mouth or on a line. In place of the shared roadside layers (goreRob: patches with an outline, seen from
   // above; its tufts are the track's own, js/world-katu.js). One mesh per cell of CELL metres; its own numbers, so nothing else moves ----
-  const CELL = 160, STONE = [[0.62, 0.59, 0.54], [0.5, 0.48, 0.45], [0.72, 0.68, 0.61], [0.42, 0.4, 0.38]];
+  const CELL = 160, STONE = [[0.72, 0.69, 0.63], [0.6, 0.575, 0.54], [0.82, 0.78, 0.7], [0.52, 0.5, 0.47]];
   function dress(ctx, o) {
     const { root, out } = ctx, mat = out.matV; if (!mat) return;
     const R = API.rng(7871), w = T.w, cells = new Map(), Q = {}, st = { stones: 0, verts: 0, cells: 0 };
