@@ -799,11 +799,38 @@
     /* ---- mreže ---- */
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
     const grp = new THREE.Group(); root.add(grp);
-    facN.addTo(grp, mF, true, true); facF.addTo(grp, mF, false, false); soil(mV, 'zid'); far.addTo(grp, mV, false, true);
-    grs.addTo(grp, soil(new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true }), 'trava'), false, true);
+    /* kosi: trikotniki enega materiala v malo kosih namesto v mreži enakih celic (enaka slika, precej manj klicev risanja). Kam rezati, odloči cena kosa = število mest na progi, s katerih je v sliki
+       kamere za avtom (OKO: os na 24 m, ~110 m naprej), krat (KLIC + oglišča); rez ostane, samo če je cena obeh polovic manjša. at: { ime: [polje, velikost] } brez kazala */
+    const OKO = [], KLIC = 7000; for (let k = 0, st = Math.max(1, Math.round(24 / T.ds)); k < T.N; k += st) { const j = (k + 2) % T.N, dx = T.px[j] - T.px[k], dz = T.pz[j] - T.pz[k], q = Math.hypot(dx, dz) || 1; OKO.push(T.px[k], T.pz[k], dx / q, dz / q); }
+    const vid = (x0, x1, z0, z1, hy) => { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = Math.hypot(x1 - x0, z1 - z0, hy) / 2 + 2; let n = 0.02; for (let k = 0; k < OKO.length; k += 4) { const dx = cx - OKO[k], dz = cz - OKO[k + 1], u = dx * OKO[k + 2] + dz * OKO[k + 3] + 8; if (u > -r && u < 110 + r && Math.abs(dz * OKO[k + 2] - dx * OKO[k + 3]) < Math.max(0, u) * 1.1 + 4 + r * 1.45) n++; } return n; };
+    const kosi = (at, mk) => { const p = at.position[0], n = p.length / 9, X = new Float32Array(n), Z = new Float32Array(n), all = new Uint32Array(n); let y0 = 1e9, y1 = -1e9;
+      for (let t = 0, k = 0; t < n; t++, k += 9) { X[t] = (p[k] + p[k + 3] + p[k + 6]) / 3; Z[t] = (p[k + 2] + p[k + 5] + p[k + 8]) / 3; all[t] = t; if (p[k + 1] < y0) y0 = p[k + 1]; if (p[k + 1] > y1) y1 = p[k + 1]; }
+      const hy = Math.min(24, y1 - y0), Q = 12, cn = new Int32Array(Q), bb = new Float32Array(Q * 4), up = (o, i, j) => { o[0] = Math.min(o[0], i[j]); o[1] = Math.max(o[1], i[j + 1]); o[2] = Math.min(o[2], i[j + 2]); o[3] = Math.max(o[3], i[j + 3]); };
+      const rec = (l) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < l.length; i++) { const x = X[l[i]], z = Z[l[i]]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+        const own = vid(x0, x1, z0, z1, hy) * (KLIC + l.length * 3), ax = x1 - x0 > z1 - z0, A = ax ? X : Z, a0 = ax ? x0 : z0, w = ax ? x1 - x0 : z1 - z0; if (l.length < 40 || w < 24) return [own, [l]];
+        cn.fill(0); for (let j = 0; j < Q; j++) bb.set([1e9, -1e9, 1e9, -1e9], j * 4); const f = (Q - 1e-3) / w; for (let i = 0; i < l.length; i++) { const x = X[l[i]], z = Z[l[i]], j = (((ax ? x : z) - a0) * f) | 0, o = j * 4; cn[j]++; if (x < bb[o]) bb[o] = x; if (x > bb[o + 1]) bb[o + 1] = x; if (z < bb[o + 2]) bb[o + 2] = z; if (z > bb[o + 3]) bb[o + 3] = z; }
+        let best = 1e18, bj = 0; for (let j = 1; j < Q; j++) { const L = [1e9, -1e9, 1e9, -1e9], M = [1e9, -1e9, 1e9, -1e9]; let nl = 0, nm = 0; for (let i = 0; i < Q; i++) if (cn[i]) { if (i < j) { up(L, bb, i * 4); nl += cn[i]; } else { up(M, bb, i * 4); nm += cn[i]; } } if (!nl || !nm) continue; const c = vid(...L, hy) * (KLIC + nl * 3) + vid(...M, hy) * (KLIC + nm * 3); if (c < best) { best = c; bj = j; } }
+        if (!bj) return [own, [l]]; const a = rec(l.filter((t) => (((A[t] - a0) * f) | 0) < bj)), b = rec(l.filter((t) => (((A[t] - a0) * f) | 0) >= bj)), c = a[0] + b[0]; return c < own ? [c, a[1].concat(b[1])] : [own, [l]]; };
+      if (n) for (const l of rec(all)[1]) { const q = new THREE.BufferGeometry(); for (const k in at) { const [f, w] = at[k], w3 = w * 3, a = new Float32Array(l.length * w3); for (let i = 0; i < l.length; i++) { const o = l[i] * w3; for (let j = 0; j < w3; j++) a[i * w3 + j] = f[o + j]; } q.setAttribute(k, new THREE.BufferAttribute(a, w)); } q.computeBoundingSphere(); mk(q); } };
+    const add = (ch, mat, cast, recv) => { const gs = [...ch.map.values()].filter((g) => !g.empty), at = {}; if (!gs.length) return; for (const [k, f, w] of [['position', 'P', 3], ['normal', 'N', 3], ['color', 'C', 3]].concat(ch.uv ? [['uv', 'U', 2]] : [])) { const a = new Float32Array(gs.reduce((q, g) => q + g[f].length, 0)); let o = 0; for (const g of gs) { a.set(g[f], o); o += g[f].length; g[f] = []; } at[k] = [a, w]; }
+      kosi(at, (q) => { const m = new THREE.Mesh(q, mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; grp.add(m); }); };
+    /* trakovi igre (cesta, robniki, črte, pločnik) in njene drobne celice: ob koncu gradnje (World zapiše out.fogOut, seznam mirujočih mrež) enak postopek po materialih; mreže, ki jih drugi držijo posebej, ostanejo */
+    const zlij = (L) => { const K = new Map(), skip = new Set(grp.children), out2 = []; for (const c of out.cull || []) skip.add(c.m || c); for (const c of out.shadowLo || []) for (const q of Array.isArray(c) ? c : [c]) skip.add(q); if (out.dyn.tunnel) skip.add(out.dyn.tunnel.mesh);
+      for (const m of L) { const g = m.geometry; if (m.material.map === tex.fence && !skip.has(m)) { m.layers.mask = 0; continue; }   // (mreža igre: tu jo zamenja NET)
+        if (skip.has(m) || Array.isArray(m.material) || g.groups.length || g.morphAttributes.position || m.isSkinnedMesh || m.customDepthMaterial || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array))) { out2.push(m); continue; }
+        const k = [m.material.uuid, m.castShadow, m.receiveShadow, m.renderOrder, m.name, Object.keys(g.attributes).sort()].join('|'); if (!K.has(k)) K.set(k, []); K.get(k).push(m); }
+      for (const l of K.values()) { const set = new Set(l); if (l.length < 2 || l.some((m) => m.children.some((c) => !set.has(c)))) { out2.push(...l); continue; }
+        const cnt = (m) => (m.geometry.index || m.geometry.attributes.position).count, n = l.reduce((q, m) => q + cnt(m), 0), at = {}, neu = [];
+        for (const k in l[0].geometry.attributes) { const w = l[0].geometry.attributes[k].itemSize, a = new Float32Array(n * w); let o = 0; for (const m of l) { const f = m.geometry.attributes[k].array, ix = m.geometry.index, c = cnt(m); for (let i = 0; i < c; i++) { const v = (ix ? ix.array[i] : i) * w; for (let j = 0; j < w; j++) a[o++] = f[v + j]; } } at[k] = [a, w]; }
+        kosi(at, (q) => { const m = new THREE.Mesh(q, l[0].material); m.name = l[0].name; m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; m.renderOrder = l[0].renderOrder; m.matrixAutoUpdate = false; neu.push(m); });
+        const cena = (L) => L.reduce((q, m) => { const b = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere), c = b.center, r = b.radius * 0.7; return q + vid(c.x - r, c.x + r, c.z - r, c.z + r, 0) * (KLIC + cnt(m)); }, 0); if (cena(neu) >= cena(l)) { out2.push(...l); continue; } for (const m of l) if (m.parent && !set.has(m.parent)) m.parent.remove(m); for (const m of l) if (m !== out.ground) m.geometry.dispose(); for (const m of neu) { root.add(m); out2.push(m); } }
+      return out2; };
+    Object.defineProperty(out, 'fogOut', { configurable: true, enumerable: true, get: () => undefined, set: (L) => Object.defineProperty(out, 'fogOut', { configurable: true, enumerable: true, writable: true, value: zlij(L) }) });
+    add(facN, mF, true, true); add(facF, mF, false, false); soil(mV, 'zid'); add(far, mV, false, true);
+    add(grs, soil(new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true }), 'trava'), false, true);
     const nG = grp.children.length;
-    asf.addTo(grp, soil(out.ground ? new THREE.MeshLambertMaterial({ map: out.ground.material.map, vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }), 'asf'), false, true);
-    pav.addTo(grp, soil(new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), 'tlak'), false, true);
+    add(asf, soil(out.ground ? new THREE.MeshLambertMaterial({ map: out.ground.material.map, vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }), 'asf'), false, true);
+    add(pav, soil(new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), 'tlak'), false, true);
     // položene površine: normale iz zglajenih tal (±5 m), sicer se vsak trikotnik mreže sveti drugače in ravna ploščad je videti zmečkana
     if (GM) for (const m of grp.children.slice(nG)) { const p = m.geometry.attributes.position.array, n = m.geometry.attributes.normal.array; for (let k = 0; k < p.length; k += 3) { const x = p[k], z = p[k + 2]; if (n[k + 1] < 0.75 || !inB(x, z, 6)) continue; const a = (gmAt(x + 5, z).y - gmAt(x - 5, z).y) / 10, b = (gmAt(x, z + 5).y - gmAt(x, z - 5).y) / 10; if (Math.abs(a) + Math.abs(b) > 0.7) continue; const l = Math.hypot(a, 1, b); n[k] = -a / l; n[k + 1] = 1 / l; n[k + 2] = -b / l; } }
     let shT; { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = c.getContext('2d'), Rt = rng(907);   // pločevina s stojnimi šivi (nadstreški)
@@ -817,14 +844,14 @@
       g2.fillStyle = '#e9e9e6'; g2.fillRect(6, 0, 6, 256); g2.fillRect(93, 0, 3, 96);
       for (let r = 0; r < 8; r++) { g2.fillStyle = '#9d978a'; g2.fillRect(128, r * 32, 128, 5); g2.fillStyle = '#f4efe4'; g2.fillRect(128, r * 32 + 5, 128, 2); }
       const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
-      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'str'); strC.addTo(grp, m, false, true); }
+      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'str'); add(strC, m, false, true); }
     { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), Rt = rng(7717);   // beton obale in pomolov: plošče 4 m s fugo
       g2.fillStyle = '#cfcbc2'; g2.fillRect(0, 0, 128, 128);
       for (let k = 0; k < 2600; k++) { g2.fillStyle = Rt() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'; g2.fillRect(Rt() * 128, Rt() * 128, 1 + Rt() * 4, 1 + Rt() * 2); }
       for (let k = 0; k < 14; k++) { g2.fillStyle = 'rgba(90,84,74,0.07)'; g2.fillRect(Rt() * 128, Rt() * 128, 6 + Rt() * 18, 4 + Rt() * 12); }
       g2.fillStyle = '#8f8a80'; g2.fillRect(0, 0, 128, 2); g2.fillRect(0, 0, 2, 128); g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(2, 2, 126, 1); g2.fillRect(2, 2, 1, 126);
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
-      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'obala'); quay.addTo(grp, m, false, true); }
+      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'obala'); add(quay, m, false, true); }
     { // pročelja: ena ploščica = eno okno × eno nadstropje (modrikasto steklo ponoči sveti: out.winMaps); omet z madeži, zamik okna v zid, polkna z letvicami
       const cv = (w, h, sm, base, draw, lit) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), Rt = rng(sm); if (base) { g.fillStyle = base; g.fillRect(0, 0, w, h); } draw(g, Rt, w, h);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.facade.anisotropy; t.colorSpace = tex.facade.colorSpace; out.ownTex.push(t); if (lit) (out.winMaps = out.winMaps || []).push(t); return t; };
@@ -862,7 +889,7 @@
             '\n#if __VERSION__ >= 300\n#define mcTx(s) textureGrad( s, u, dx, dy )\n#else\n#define mcTx(s) texture2D( s, u )\n#endif\nvec4 mcPick( vec2 u ) { float t = floor( u.y / 64.0 ); vec2 dx = dFdx( u ), dy = dFdy( u ); ' + [0, 1, 2, 3, 5].map(T).join(' ').replace('if ( t < 5.5 )', 'if ( t > 4.5 && t < 5.5 )') + ' if ( t < 4.5 ) { vec4 c = mcTx( mcF4 ); c.rgb *= 1.0 - 0.3 * mcRn; return c; } return mcTx( mcF6 ); }')
           .replace('#include <map_fragment>', 'diffuseColor *= mapTexelToLinear( mcPick( vUv ) );')
           .replace('#include <emissivemap_fragment>', '\n#undef texture2D\n#define texture2D(s, u) mcPick( u )\n#include <emissivemap_fragment>\n').replace('#include <lightmap_fragment>', '\n#undef texture2D\n#if __VERSION__ >= 300\n#define texture2D texture\n#endif\n#include <lightmap_fragment>'); };
-      mA.customProgramCacheKey = () => 'mc-stavbe'; mA.extensions = { derivatives: true }; FA.addTo(grp, mA, true, true); FB.addTo(grp, mA, false, true);
+      mA.customProgramCacheKey = () => 'mc-stavbe'; mA.extensions = { derivatives: true }; add(FA, mA, true, true); add(FB, mA, false, true);
       // skupen izrez DE: spodaj ograje, gladek omet, markiza, cvetlična korita (ponovljivo po u), zgoraj palmov list in listnata krpa
       const dt = cv(512, 512, 3307, '', (g, Rt, w) => { const Y = (v) => 512 - v * 512;
         g.fillStyle = '#ffffff'; g.fillRect(0, Y(0.125), w, 5); g.fillRect(0, Y(0.125) + 9, w, 3); g.fillRect(0, 505, w, 7); for (let x = 0; x < w; x += 16) { g.fillRect(x, Y(0.125), 6, 64); g.fillRect(x + 6, Y(0.07), 10, 4); }
@@ -895,8 +922,8 @@
         for (const y of [3, 44, 87, 172, 262, 352, 442]) { g.fillStyle = '#c8cdd1'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(60,66,72,0.8)'; g.fillRect(0, y + 3, w, 1.4); }
         for (let x = 128; x < w; x += 512) { g.fillStyle = '#848b91'; g.fillRect(x - 7, 0, 14, h); g.fillStyle = '#c0c6ca'; g.fillRect(x - 5, 0, 5, h); g.fillStyle = '#5d646a'; g.fillRect(x + 4, 0, 3, h); g.fillStyle = '#7b8288'; g.fillRect(x + 253, 87, 5, h); } }, [176, 182, 188]);
       const pick = (m, key) => { m.onBeforeCompile = (sh) => { sh.uniforms.mcD1 = { value: dk }; sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D mcD1;\n#if __VERSION__ >= 300\n#define mcTx(s) textureGrad( s, u, dx, dy )\n#else\n#define mcTx(s) texture2D( s, u )\n#endif\nvec4 mcPick( vec2 u ) { vec2 dx = dFdx( u ), dy = dFdy( u ); if ( u.y > 1.5 ) return mcTx( mcD1 ); return mcTx( map ); }').replace('#include <map_fragment>', 'diffuseColor *= mapTexelToLinear( mcPick( vUv ) );'); }; m.customProgramCacheKey = () => key; m.extensions = { derivatives: true }; return m; };
-      const mD = pick(new THREE.MeshLambertMaterial({ map: dt, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 }), 'mc-izrez'); DE.addTo(grp, mD, true, true); DL.addTo(grp, mD, false, true);
-      NET.addTo(grp, new THREE.MeshLambertMaterial({ map: nt, vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false }), false, true);
+      const mD = pick(new THREE.MeshLambertMaterial({ map: dt, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 }), 'mc-izrez'); add(DE, mD, true, true); add(DL, mD, false, true);
+      add(NET, new THREE.MeshLambertMaterial({ map: nt, vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false }), false, true);
       // (senca po izrezu listov: brez tega so sence palm okrogle pege)
       const dD = pick(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: dt, alphaTest: 0.42 }), 'mc-izrez-senca'); for (const m of grp.children) if (m.material === mD) m.customDepthMaterial = dD; }
     if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = pool(new THREE.MeshLambertMaterial({ color: 0x55b6da }))); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
