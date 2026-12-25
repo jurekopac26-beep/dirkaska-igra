@@ -31,23 +31,28 @@
        2 the fynbos: domed bushes and restio tufts of many sizes packed close, the ground's litter and small stones between them.
      Each is laid twice, the second time 5-6 times as large, so neither its repeat nor its loss in the distance shows. No draw calls, no vertices. ---- */
   const k3Tex = (kind, S) => {
-    const r = Core.rng(9100 + kind), wr = (i) => ((i % S) + S) % S, H = new Float32Array(S * S), T = new Float32Array(S * S).fill(0.5), M = [14, 16, 9, 4][kind], px = M / S;   // (M: the tile's side, m)
+    const r = Core.rng(9100 + kind), wr = (i) => i & (S - 1), mf = (x, m) => x - m * Math.floor(x / m), H = new Float32Array(S * S), T = new Float32Array(S * S).fill(0.5), M = [14, 16, 9, 4][kind], px = M / S;   // (M: the tile's side, m; S a power of two; mf: x % m of fractions, several times quicker than %)
     const noise = (n, ny) => { const N = ny || n, L = new Float32Array(n * N); for (let k = 0; k < L.length; k++) L[k] = r();   // smooth value noise, n x N cells to the tile
-      return (u, v) => { const x = u / S * n, y = v / S * N, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b), I = ((i % n) + n) % n, J = ((j % N) + N) % N, I1 = (I + 1) % n, J1 = (J + 1) % N;
-        const p = L[J * n + I], q = L[J * n + I1], c = L[J1 * n + I], d = L[J1 * n + I1]; return p + (q - p) * s + (c + (d - c) * s - p - (q - p) * s) * t; }; };
+      const at = (u, v) => { const x = u / S * n, y = v / S * N, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b), I = ((i % n) + n) % n, J = ((j % N) + N) % N, I1 = (I + 1) % n, J1 = (J + 1) % N;
+        const p = L[J * n + I], q = L[J * n + I1], c = L[J1 * n + I], d = L[J1 * n + I1]; return p + (q - p) * s + (c + (d - c) * s - p - (q - p) * s) * t; };
+      const tab = (c) => { const I = new Int32Array(S), J = new Int32Array(S), W = new Float64Array(S); for (let k = 0; k < S; k++) { const x = k / S * c, i = Math.floor(x), a = x - i; I[k] = i % c; J[k] = (i + 1) % c; W[k] = a * a * (3 - 2 * a); } return [I, J, W]; };
+      const [XI, XJ, XW] = tab(n), [YI, YJ, YW] = tab(N), m = S - 1;   // (whole texels: the cells and the weights from a table; f.at takes fractions)
+      const f = (u, v) => { u &= m; v &= m; const s = XW[u], y = YI[v] * n, y1 = YJ[v] * n, i = XI[u], j = XJ[u], p = L[y + i], q = L[y + j], c = L[y1 + i], d = L[y1 + j]; return p + (q - p) * s + (c + (d - c) * s - p - (q - p) * s) * YW[v]; };
+      f.at = at; return f; };
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const f1 = noise(5), f2 = noise(11), f3 = noise(24), f4 = noise(56), f5 = noise(110);
     if (kind === 0) {
       // the blocks: cells round scattered points (two sizes), wider than tall, leaning; the distance to the next cell rounds the edge
       const cells = (n, m, jit) => { const P = []; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) P.push([(i + 0.5 + (r() - 0.5) * jit + (j % 2) * 0.5) / n * S, (j + 0.5 + (r() - 0.5) * jit) / m * S, r() - 0.5, r() - 0.5, r(), r()]);
-        return (u, v) => { let d1 = 1e9, d2 = 1e9, b = null, jx = u / S * n, jy = v / S * m; const I = Math.floor(jx), J = Math.floor(jy);
-          for (let y = J - 1; y <= J + 1; y++) for (let x = I - 2; x <= I + 1; x++) { const p = P[((y % m) + m) % m * n + ((x % n) + n) % n], dx = (u - p[0] + S * 1.5) % S - S / 2, dy = (v - p[1] + S * 1.5) % S - S / 2, d = Math.max(Math.abs(dx * 0.92 + dy * 0.28) * n, Math.abs(dy * 0.96 - dx * 0.18) * m) / S;
-            if (d < d1) { d2 = d1; d1 = d; b = [p, dx * px, dy * px]; } else if (d < d2) d2 = d; }
-          return [b, d2 - d1]; }; };
+        const X = new Float64Array(n * m), Y = new Float64Array(n * m), o = [[null, 0, 0], 0]; P.forEach((p, k) => { X[k] = p[0]; Y[k] = p[1]; });
+        return (u, v) => { let d1 = 1e9, d2 = 1e9, b = 0, bx = 0, by = 0; const I = Math.floor(u / S * n), J = Math.floor(v / S * m);   // (-> o, one array for every texel)
+          for (let y = J - 1; y <= J + 1; y++) { const row = ((y % m) + m) % m * n; for (let x = I - 2; x <= I + 1; x++) { const k = row + ((x % n) + n) % n, dx = mf(u - X[k] + S * 1.5, S) - S / 2, dy = mf(v - Y[k] + S * 1.5, S) - S / 2, d = Math.max(Math.abs(dx * 0.92 + dy * 0.28) * n, Math.abs(dy * 0.96 - dx * 0.18) * m) / S;
+            if (d < d1) { d2 = d1; d1 = d; b = k; bx = dx; by = dy; } else if (d < d2) d2 = d; } }
+          const q = o[0]; q[0] = P[b]; q[1] = bx * px; q[2] = by * px; o[1] = d2 - d1; return o; }; };
       const big = cells(4, 6, 0.75), sml = cells(10, 14, 0.8);
       // the long joints: straight lines right across the tile (whole turns of it both ways, so that it repeats), the rock a little further out on one side
       const JL = [[1, 3], [-1, 2], [3, -1]].map(([a, b]) => ({ a, b, c: r(), l: Math.hypot(a, b), h: 0.12 + r() * 0.16 }));
-      const joint = (u, v) => { let h = 0; for (const q of JL) { const w = q.a * u / S + q.b * v / S + q.c, f = w - Math.floor(w), e = Math.min(f, 1 - f) * M / q.l; h += (q.h * (0.5 - f) - 0.05 * (1 - sm(0, 0.08, e))) * sm(0.38, 0.62, f2(u + q.c * S, v)); } return h; };
+      const joint = (u, v) => { let h = 0; for (const q of JL) { const w = q.a * u / S + q.b * v / S + q.c, f = w - Math.floor(w), e = Math.min(f, 1 - f) * M / q.l; h += (q.h * (0.5 - f) - 0.05 * (1 - sm(0, 0.08, e))) * sm(0.38, 0.62, f2.at(u + q.c * S, v)); } return h; };
       for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) {
         const wu = u + (f1(u, v) - 0.5) * S * 0.07 + (f3(u, v) - 0.5) * S * 0.016, wv = v + (f1(v, u) - 0.5) * S * 0.05 + (f3(v, u) - 0.5) * S * 0.014, k = v * S + u, [A, ea] = big(wu, wv), [B, eb] = sml(wu, wv), br = sm(0.45, 0.7, f2(u, v));   // (br: where the block is broken up smaller)
         H[k] = A[0][4] * 0.34 + A[1] * A[0][2] * 0.5 + A[2] * A[0][3] * 0.62 + sm(0.42, 0.66, f2(v, u)) * (0.12 * (sm(0, 0.2, ea) - 1) - 0.12 * (1 - sm(0, 0.05, ea))) * 0.7 + joint(u + (wu - u) * 0.35, v + (wv - v) * 0.35)
@@ -61,9 +66,9 @@
       const beds = []; let y = 0; while (y < M - en) { let t = wl ? 0.13 + r() * 0.2 : r() < 0.4 ? 0.22 + r() * 0.3 : 0.5 + r() * 1.0; if (y + t > M - en - 0.05) t = M - y; const J = []; let x = r() * 2; const x0 = x; while (x < x0 + M - (wl ? 0.15 : 0.5)) { J.push([x, (r() - 0.5) * (wl ? 0.05 : 0.2), (r() - 0.5) * z, r(), (r() - 0.5) * 0.35, r()]); x += wl ? Math.max(0.16, t * (1 + r() * 1.7)) : Math.max(0.35, t * (0.9 + r() * 3.2)); } beds.push({ y, t, J, o: (r() - 0.5) * (wl ? 0.03 : 0.5), c: r(), w: 0.02 + r() * 0.05, s: r() }); y += t; }
       const at = new Float32Array(S);
       for (let u = 0; u < S; u++) for (let v = 0; v < S; v++) {
-        const k = v * S + u, Y = ((v * px + (f1(u, 40) - 0.5) * 0.5 * z + (f3(u, v) - 0.5) * 0.12 * z) % M + M) % M; let b = beds[beds.length - 1]; for (const q of beds) if (Y >= q.y && Y < q.y + q.t) { b = q; break; }
+        const k = v * S + u, Y = mf(v * px + (f1(u, 40) - 0.5) * 0.5 * z + (f3(u, v) - 0.5) * 0.12 * z, M); let b = beds[beds.length - 1]; for (const q of beds) if (Y >= q.y && Y < q.y + q.t) { b = q; break; }
         const fy = Y - b.y, X = u * px + (f3(v, u) - 0.5) * 0.16 * z, J = b.J; let ji = -1, x = X, d0 = 9, d1 = 9;
-        for (let q = 0; q < J.length; q++) { let a = (X - J[q][0] - J[q][4] * fy) % M; if (a < 0) a += M; const nx = J[(q + 1) % J.length]; let e = (nx[0] + nx[4] * fy - X) % M; if (e < 0) e += M; if (a < d0) { d0 = a; ji = q; } if (e < d1) d1 = e; }
+        for (let q = 0; q < J.length; q++) { const a = mf(X - J[q][0] - J[q][4] * fy, M); const nx = J[(q + 1) % J.length]; const e = mf(nx[0] + nx[4] * fy - X, M); if (a < d0) { d0 = a; ji = q; } if (e < d1) d1 = e; }
         const g = J[ji], ey = Math.min(fy, b.t - fy), ex = Math.min(d0, d1), rd = Math.min(0.12, b.t * 0.25), op = g[3] < jo ? 1 : 0, bo = wl ? 1 : 0.3 + 0.7 * sm(0.35, 0.65, f2(v, u + 31) * 0.6 + b.s * 0.4);   // (rd: how far the weather has rounded the block's edge)
         H[k] = b.o + (g[1] + g[2] * d0 * 0.12) * (wl || op ? 1 : 0.2) - z * (0.13 * (1 - sm(0, rd, ey)) * bo + 0.13 * (1 - sm(0, b.w * (wl ? 0.5 : 1) + 0.03 * z, ey)) * bo + 0.1 * (1 - sm(0, rd, ex)) * (0.12 + 0.88 * op) + 0.1 * (1 - sm(0, 0.05 * (wl ? 0.5 : 1), ex)) * op)   // (bo: a bed's line is open here and closed there)
           + z * ((f2(u, v) - 0.5) * 0.34 + (f3(u, v * 2) - 0.5) * 0.13 + (f4(u, v * 2) - 0.5) * 0.06 + (f5(u, v) - 0.5) * 0.02);
@@ -78,9 +83,10 @@
       for (let k = 0; k < 260; k++) { const R = 0.13 + r() * r() * 0.62; dome(Math.floor(r() * S), Math.floor(r() * S), R, 0.12 + R * (0.55 + r() * 0.35), 0.62 + r() * 0.32, 1.1); }   // (tone from 0.56 up: a plant, its hue from the tone)
     }
     // the shade: how far the surface above (up the face; for the bush, all round) stands out over the point
-    const D = new Uint8Array(S * S * 4), n = Math.round(S / 16);
+    const D = new Uint8Array(S * S * 4), m = S - 1, QS = [1, 2, 3, 5, 8, 12, 18].filter(q => q <= Math.round(S / 16)), QW = QS.map(q => 1 / (1 + q * 0.12)), nq = QS.length;
     for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) { const k = v * S + u, h = H[k]; let s = 0, o = 0;
-      for (const q of [1, 2, 3, 5, 8, 12, 18]) { if (q > n) break; const l = q * px, w = 1 / (1 + q * 0.12); const a = H[wr(v + q) * S + u] - h; if (kind !== 2) s = Math.max(s, (a - l * 0.55) / (0.12 + l * 0.5) * w); o = Math.max(o, 0) + Math.max(0, a, H[wr(v - q) * S + u] - h, H[v * S + wr(u + q)] - h, H[v * S + wr(u - q)] - h) / (l + 0.08) * 0.16; }
+      for (let g = 0; g < nq; g++) { const q = QS[g], l = q * px, a = H[((v + q) & m) * S + u] - h; if (kind !== 2) s = Math.max(s, (a - l * 0.55) / (0.12 + l * 0.5) * QW[g]);
+        o += Math.max(0, a, H[((v - q) & m) * S + u] - h, H[v * S + ((u + q) & m)] - h, H[v * S + ((u - q) & m)] - h) / (l + 0.08) * 0.16; }
       const dx = (H[v * S + wr(u + 1)] - H[v * S + wr(u - 1)]) / (2 * px), dy = (H[wr(v + 1) * S + u] - H[wr(v - 1) * S + u]) / (2 * px), e = (x) => Math.max(0, Math.min(255, Math.round(127.5 + x * 63)));
       D[k * 4] = e(dx); D[k * 4 + 1] = e(dy); D[k * 4 + 2] = Math.max(0, Math.min(255, T[k] * 255)); D[k * 4 + 3] = 255 * Math.max(0.12, (1 - 0.72 * Math.min(1, Math.max(0, s))) * (1 - Math.min(0.62, o))); }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; t.name = 'k3Tex' + kind;
