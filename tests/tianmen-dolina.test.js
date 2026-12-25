@@ -1,6 +1,6 @@
 // Tianmen, what stands behind the car: the valley's far hills in the haze (js/world-dolina-bt.js, LAND.tianmen.megla) and the end face of a
 // level fill beside a slope running down past it (js/world-realizem1.js; the hole in the pit of the hairpin at ~1910 m, right). The whole world
-// built in Node in the page's order. Killar, on the same file, keeps the common haze.
+// built in Node in the page's order. And the shoulder's colours (def.bankina). Killar, on the same file, keeps the common haze.
 // @run with ^js/world-(dolina-bt|realizem1|tianmen)\.js$
 //   node tests/tianmen-dolina.test.js
 'use strict';
@@ -18,7 +18,7 @@ const least = (w, m) => [271, 204].map(far => { const { T, out } = w, F = out.dy
   return v; });
 
 {
-  const w = buildWorld(C, 'tianmen', null, true), { T, scene, THREE } = w;
+  const w = buildWorld(C, 'tianmen', null, true), { T, scene, THREE, out } = w;
   for (const m of [1710, 2510, 3810]) { const [dry, wet] = least(w, m);
     check(`${m} m: the far hills in the haze, still there in the dry, all but gone in rain`, dry > 0.7 && dry < 0.85 && wet > 0.94, `dry ${dry.toFixed(2)}, rain ${wet.toFixed(2)}`); }
   // the hole: from the slope's last sample (~1926 m) to the fill's first (~1928 m), between the two's heights: the fill's end face is there, facing us
@@ -29,6 +29,15 @@ const least = (w, m) => [271, 204].map(far => { const { T, out } = w, F = out.dy
     const a = at(0, o, y), b = at(1, o, y); R.set(a, b.clone().sub(a).normalize()); R.near = 0; R.far = a.distanceTo(b);
     if (R.intersectObjects(meshes, false).length) hit++; else miss.push(`${o}/${y}`); }
   check('1910 m, right: the end of the level fill in the hairpin\'s pit is closed', hit === all, `${hit} of ${all} rays stopped${miss.length ? ', through at ' + miss.join(' ') : ''}`);
+  // the shoulder (def.bankina): from above, grey on the paved strip and the forest floor's green past it, where the barrier stands far enough out
+  let g = 0, f = 0, all2 = 0; const w0 = T.w, D = new THREE.Vector3(0, -1, 0), M = meshes.filter(o => !o.isInstancedMesh);
+  const hue = (i, o) => { R.set(new THREE.Vector3(T.px[i] + T.nx[i] * o, T.hy[i] + 0.4, T.pz[i] + T.nz[i] * o), D); R.near = 0; R.far = 1.2;
+    const h = R.intersectObjects(M, false).find(q => q.object.geometry.attributes.color && !q.object.userData.rob); if (!h) return null;
+    const c = h.object.geometry.attributes.color; return [0, 1, 2].map(k => (c.array[h.face.a * c.itemSize + k] + c.array[h.face.b * c.itemSize + k] + c.array[h.face.c * c.itemSize + k]) / 3); };
+  for (let m = 700; m < 2700 && all2 < 12; m += 60) for (const sd of [1, -1]) { const i = T.idx(T.startS + m); if ((sd > 0 ? T.br : T.bl)[i] < w0 + 6) continue;
+    const a = hue(i, sd * (w0 + 1.6)), b = hue(i, sd * (w0 + 4.4)); if (!a || !b) continue; all2++;
+    if (Math.max(...a) - Math.min(...a) < 0.2 * Math.max(...a)) g++; if (b[1] > b[0] && b[1] > 1.2 * b[2]) f++; }
+  check('the shoulder: a grey paved strip by the asphalt, the forest floor past it, the patches off the strip', all2 >= 6 && g === all2 && f === all2 && out.robBankina > 0, `${all2} places, grey ${g}, green ${f}, ${out.robBankina} triangles of patches left out`);
 }
 {
   const [dry, wet] = least(buildWorld(C, 'killar', null, true), 1500);

@@ -60,3 +60,8 @@ Okolica:
   - **Daljni hribi v meglici** (`LAND.tianmen.megla`, `js/world-dolina-bt.js`): bližnji svet je bil že v megli, hribi za njim pa jasni in z ostrimi robovi. Meglica je zdaj odvisna od dosega kamere: v suhem najmanj 0,72 (prej 0,3), hribi ostanejo vidni; v dežju 0,95, zato ni več kosa hriba, ki je pri 3810 m D visel v zraku.
   - Drugih sedem prog z isto datoteko (Killar, Katu-Jaryk, Santo Antão, Sa Calobra, Ella, Llogara, Cusco) je do bita enakih. Test: `tests/tianmen-dolina.test.js`.
   - **Ostane**: pri 1710 in 2510 m so v suhem blede ploskve ob robu ceste mehkejše, a še rahlo vidne.
+- **Bankina** (25. 12. 2026, veja `proge/tianmen-videz-2512`; samo videz: vseh 24 polj proge, z osjo, širinami, višinami in robom trka, je do bita enakih):
+  - **Siv utrjen pas** je širok 2,6 m od roba asfalta (`def.bankina`); prej je bila svetla betonska ploskev vse do ograje, na širokih mestih širša od ceste. Naprej do ograje so gozdna tla: cesta teče skozi gozd (ESA WorldCover, model višine krošenj). Širina pasu je ocena, v virih je ni.
+  - **Manj krp** (izbira 23. 12., rob 2): ravnih zelenih in rjavih krp na utrjenem pasu ni več (`tmRobClean`, `js/world-tianmen.js`; skupna plast je nespremenjena), na gozdnih tleh ostanejo.
+  - **Meritev** (telefon): klicev risanja 194 (največ 244) prej in potem, oglišč 674 tisoč (največ 811) prej, 678 tisoč (največ 821) potem. Test: `tests/tianmen-dolina.test.js`.
+  - **Ostane**: groba tekstura skale na stenah in brežinah (skupna plast), poenostavljene krošnje, pešpot na 3970–4262 m in razgledišče pri ~1140 m (koordinat v repozitoriju ni).
