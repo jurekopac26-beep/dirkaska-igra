@@ -216,7 +216,7 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vK3n;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vK3n; uniform sampler2D k3Fy; float k3Ao = 1.0, k3E = 0.0;')
           .replace('#include <color_fragment>', ['#include <color_fragment>', '{ float g = vColor.g, lf = smoothstep( 1.1, 1.24, g / max( vColor.b, 0.01 ) ) * smoothstep( 0.86, 0.96, g / max( vColor.r, 0.01 ) );',
-            '  if ( lf > 0.01 ) { vec3 n = normalize( vK3n ), m = abs( n ), v = cameraPosition - vOuW; float d = length( v ), nv = dot( n, v ) / d; vec2 q; vec3 U, V;',
+            '  if ( lf > 0.01 ) { vec3 n = normalize( vK3n ), m = abs( n ), v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float d = length( v ), nv = dot( n, v ) / d; vec2 q; vec3 U, V;',
             '    if ( m.y > max( m.x, m.z ) * 0.8 ) { q = vOuW.xz; U = vec3( 1.0, 0.0, 0.0 ); V = vec3( 0.0, 0.0, 1.0 ); } else if ( m.x > m.z ) { q = vOuW.zy; U = vec3( 0.0, 0.0, 1.0 ); V = vec3( 0.0, 1.0, 0.0 ); } else { q = vOuW.xy; U = vec3( 1.0, 0.0, 0.0 ); V = vec3( 0.0, 1.0, 0.0 ); }',
             '    vec4 a = texture2D( k3Fy, q / 4.6 ), b = texture2D( k3Fy, q.yx / 11.3 + 0.41 ); float far = smoothstep( 40.0, 140.0, d ), h = a.a * 0.6 + b.a * 0.4;',
             '    if ( nv < 0.62 * lf * smoothstep( 0.78, 0.42, h ) * ( 1.0 - 0.6 * far ) ) discard;',
