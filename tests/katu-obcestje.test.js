@@ -13,7 +13,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 
 // the stand-ins: a builder that keeps its corners, the ground 0.5 m under the road (flat across), a wood of three trees
 const quads = [];
-class GB { constructor() { this.q = []; quads.push(this.q); } quadUp(a, b, c, d) { this.q.push(a, b, c, d); } triO(a, b, c) { this.q.push(a, b, c); } geometry() { return new THREE.BufferGeometry(); } }
+class GB { constructor() { this.q = []; this.N = []; quads.push(this.q); } quadUp(a, b, c, d) { this.q.push(a, b, c, d); } triO(a, b, c) { this.q.push(a, b, c); } geometry() { return new THREE.BufferGeometry(); } }
 const near = (x, z) => { let i = 0, m = 1e18; for (let k = 0; k < T.N; k += 4) { const d = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (d < m) { m = d; i = k; } } return { i, dd: Math.sqrt(m) }; };
 const root = new THREE.Group(), out = { barKind: () => 0, matV: new THREE.MeshLambertMaterial(), dyn: { wet: { road: new THREE.MeshBasicMaterial(), ground: new THREE.MeshBasicMaterial() } } };
 const trees = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 3);

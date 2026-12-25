@@ -134,20 +134,21 @@
   // ---- the loose stones of the gravel road's edges: small angular ones on the shoulders, in stretches, larger ones under a cut bank, grey as the road's own
   // gravel; none on the road, in a side road's mouth or on a line. In place of the shared roadside layers (goreRob: patches with an outline, seen from
   // above; its tufts are the track's own, js/world-katu.js). One mesh per cell of CELL metres; its own numbers, so nothing else moves ----
-  const CELL = 160, STONE = [[0.72, 0.69, 0.63], [0.6, 0.575, 0.54], [0.82, 0.78, 0.7], [0.52, 0.5, 0.47]];
+  const CELL = 160, STONE = [[0.5, 0.475, 0.43], [0.42, 0.4, 0.375], [0.58, 0.55, 0.495], [0.36, 0.345, 0.325]];
   function dress(ctx, o) {
     const { root, out } = ctx, mat = out.matV; if (!mat) return;
     const R = API.rng(7871), w = T.w, cells = new Map(), Q = {}, st = { stones: 0, verts: 0, cells: 0 };
     const cell = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = cells.get(k); if (!g) cells.set(k, g = new GB()); return g; };
     const free = (x, z, i) => { if ((o.bad && o.bad(x, z)) || (ctx.excluded && ctx.excluded(x, z)) || onWay(x, z, 0.3)) return false; T.queryLook(x, z, i, Q); return !(Q.k >= 0); };
+    const soft = (g, n0) => { const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + 1.6, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; } };   // (lit also by the sky: the shaded side does not go black)
     const stone = (x, y, z, r) => {   // a broken stone: a ring of 4 or 5 corners, a smaller one over it, a flat top; the smallest a plain point
-      const g = cell(x, z), n = r > 0.13 ? 5 : 4, a0 = R() * 6.283, v = 0.86 + 0.28 * R(), c = STONE[Math.floor(R() * 4)].map(q => q * v), h = r * (0.55 + 0.6 * R()), sq = 0.7 + 0.3 * R(), ca = Math.cos(a0), sa = Math.sin(a0), lo = [], hi = [], mid = [x, y - r, z];
+      const g = cell(x, z), n0 = g.N.length, n = r > 0.13 ? 5 : 4, a0 = R() * 6.283, v = 0.86 + 0.28 * R(), c = STONE[Math.floor(R() * 4)].map(q => q * v), h = r * (0.55 + 0.6 * R()), sq = 0.7 + 0.3 * R(), ca = Math.cos(a0), sa = Math.sin(a0), lo = [], hi = [], mid = [x, y - r, z];
       const tx = (R() - 0.5) * r * 0.5, tz = (R() - 0.5) * r * 0.5, at = (a, q, yy, ex, ez) => { const u = Math.cos(a) * q, s = Math.sin(a) * q * sq; return [x + ex + u * ca - s * sa, yy, z + ez + u * sa + s * ca]; };
       for (let k = 0; k < n; k++) { const a = (k + 0.6 * R()) * 6.283 / n, q = r * (0.75 + 0.45 * R()); lo.push(at(a, q, y - 0.04, 0, 0)); if (n > 4) hi.push(at(a, q * 0.62, y + h * (0.8 + 0.35 * R()), tx, tz)); }
       const top = [x + tx, y + h, z + tz], e = 1.06;
       for (let k = 0; k < n; k++) { const m = (k + 1) % n; if (n === 4) { g.triO(lo[k], lo[m], top, c, mid); continue; }
         g.triO(lo[k], lo[m], hi[m], c, mid); g.triO(lo[k], hi[m], hi[k], c, mid); if (k > 1) g.triO(hi[0], hi[k - 1], hi[k], [c[0] * e, c[1] * e, c[2] * e], mid); }
-      st.stones++; st.verts += n === 4 ? 12 : 39; };
+      soft(g, n0); st.stones++; st.verts += n === 4 ? 12 : 39; };
     for (let i = 3; i < T.N - 3; i++) for (const side of [-1, 1]) {
       const bar = barAt(i, side); if (bar < w + 1.6) continue;
       const wall = out.barKind && out.barKind(i, side) === 1, q5 = side * (bar + 5), up = o.gH(T.px[i] + T.nx[i] * q5, T.pz[i] + T.nz[i] * q5) - T.hy[i], cut = sstep(0.8, 3.5, up);   // (cut: under a cut bank)
