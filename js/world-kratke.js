@@ -940,10 +940,10 @@
       if (Lq) for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
         if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
         const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - (b.ext ? 1.5 : 6) || o > b.o1) continue;
-        if (b.ext) { const y = b.hl - 0.35 + (T.hy[i] - b.hl) * clamp(1 - (o - b.p[0][0]) / Math.max(0.1, b.p[1][0] - b.p[0][0]), 0, 1); if (y < h) h = y; continue; }   // (past the end of a cut: the ground just under its leaning face)
+        if (b.ext) { if (API.caBank.brez) continue; const y = b.hl - 0.35 + (T.hy[i] - b.hl) * clamp(1 - (o - b.p[0][0]) / Math.max(0.1, b.p[1][0] - b.p[0][0]), 0, 1); if (y < h) h = y; continue; }   // (past the end of a cut: the ground just under its leaning face)
         if (b.hl - 0.35 < h) h = b.hl - 0.35; }
       return h; };
-    API.caBank = { T, f: saBank };
+    API.caBank = { T, f: saBank, brez: false, ext: (x, z) => { const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); return !!Lq && Lq.some(q => bk[q >= N ? 1 : 0][q % N].ext); } };   // (ext: an end of a cut let down into the slope near (x, z); brez: the ground read without them)
 
     /* ---- the level plots: the viewpoints (def.views, the look's viewAt: on the road itself in the map, so each one a terrace beside it, on the
        side the ground falls the more), the cars' park past the finish (on the side the ground lies nearer the road's height), the landmarks'
@@ -1390,9 +1390,16 @@
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], hp = new Uint8Array(N);
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) { need[sd][k] = 1; hp[k] = 1; } }
+      // the drop is read on the ground without the map's gullies and the let-down ends of the cuts: what stands on the barrier line is also the physics'
+      // answer (js/data/ograje.js), and a dressing of the slope does not change it
+      const B = API.caBank, dod = (x, z) => guAt(x, z) > 0 || B.ext(x, z);
+      const brez = (x, z) => { const f = API.VR.hfix; API.VR.hfix = null; B.brez = true; const h = API.caH(x, z); API.VR.hfix = f; B.brez = false; return h; };
+      const ghB = (i, j) => { const h0 = API.caGH(i, j), G = API.VR.G; i = clamp(i, 0, G.nx - 1); j = clamp(j, 0, G.nz - 1); const x = G.x0 + i * API.VRC, z = G.z0 + j * API.VRC; if (!dod(x, z)) return h0;   // (caGH first: it fills G.dd, which the rule reads)
+        const h = brez(x, z); return T.def.prostDoOgraje ? API.vrClear(x, z, h) : h; }, hB = (x, z) => (dod(x, z) ? brez(x, z) : API.caH(x, z));
+      const tla = GU || LK.bank && LK.bank.konec ? (x, z) => API.caGroundRail(x, z, ghB, hB) : API.caGroundRail;
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (tla(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = LK.para.hp, stone = LK.para.stone, back = LK.para.back;
       const mouth = [new Uint8Array(N), new Uint8Array(N)];   // the mouths of the plots beside the road (the viewpoints' terraces, the lay-bys, the cars' park): open, no post in them
       for (const p of P.pads) if (p.sd) { const si = p.sd > 0 ? 1 : 0, bar = p.sd > 0 ? T.br : T.bl, n = Math.ceil((p.r + 8) / T.ds);

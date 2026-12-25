@@ -194,3 +194,25 @@ Veja `popravek/faza-3-najdbe-2312`. Os, širina, višine, rob trka in fizika vo�
 - Potreben golden (samo `golden.yml`): drevored je na posnetkih okoli 5230–5400 m.
 
 **Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?
+
+### Posodobitev proti resničnosti, 25. 12. 2026 (jure.kopac26)
+
+Veja `proge/tatev-posodobitev-2512` nad `main`. Trasa, širina, višine ceste, rob trka, snov ograj in fizika vožnje enake.
+
+- **Rob ceste**: rjavi pas in jarek ob asfaltu sta odstranjena, ob asfaltu je siv prod, ki se izgubi v travi (`gladekRob`, `pal.prod`).
+- **Vkopi med ključi**: gladki zidovi so zdaj groba skala do 0,8 m iz lica, konca se spustita v pobočje (`bank.skala`, `bank.konec`).
+- **Stene in izdanki**: stene soteske so razčlenjene v skalna rebra, na strmih pobočjih do 110 m od ceste so razpokani izdanki (`rocks.stene`, `rocks.izdanki`).
+- **Pobočja**: od ~30° naprej skozi travo gledata skala in grušč (`pal.skala`).
+- **Grape**: 9 grap iz OSM, do 5 m globoke, samo za pregrado (`gullies` v `js/tracks/tatev.js`).
+- **Rastje ob cesti**: šopi trave in grmi v gručah do ~8 m za pregrado (`obrob`).
+- **Ograje**: ali je na robu zid, se bere s terena brez grap in brez spuščenih koncev vkopov, zato `js/data/ograje.js` ostane enak.
+
+**Viri**: OpenStreetMap, © OpenStreetMap contributors, ODbL: grape 783549776, 783549777, 819730057, 819731986–819731989, 819731997, 819731998. Prosto licencirane fotografije (Wikimedia Commons) v tej seji niso bile dosegljive, zato barva skale ni preverjena po fotografiji.
+
+**Golden**: potreben (samo `golden.yml`): spremenjen je ves svet Tateva. Mapileng, druga proga istega graditelja, je enak referenci.
+
+**Zmogljivost** (844 × 390, šest mest kroga, največ): NIZKA 186 klicev in 596 tisoč oglišč (prej 178 / 516), VISOKA 299 in 809 tisoč (prej 300 / 705). Pod mejo ~300 / ~900 tisoč.
+
+**Slike**: veja `slike/tatev-2512`.
+
+**Vprašanje za uporabnika**: barva skale in moč proda ob asfaltu, slike `moznost-1` do `moznost-3` (izvedena je prva: topla skala, močan prod).
