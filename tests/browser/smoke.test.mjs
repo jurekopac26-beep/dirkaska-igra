@@ -22,8 +22,8 @@ const srv = await serve();
 const browser = await launch();
 try {
   // 1. settings: the row Fizika vožnje (Klasična, Nova; tests/browser/nova.test.mjs) and the migration of old saves (the 'rally' and 'arcade'
-  // physics were removed: Klasična; Nova kept)
-  if (ENA) for (const [seed, want] of [[null, 'cs'], ['{"phys":"rally"}', 'cs'], ['{"phys":"arcade"}', 'cs'], ['{"sound":0}', 'cs'], ['{"phys":"nova"}', 'nova']]) {
+  // physics were removed: Klasična; Nova kept; no physics stored: Nova, the default since 25. 12. 2026)
+  if (ENA) for (const [seed, want] of [[null, 'nova'], ['{"phys":"rally"}', 'cs'], ['{"phys":"arcade"}', 'cs'], ['{"sound":0}', 'nova'], ['{"phys":"nova"}', 'nova']]) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', seed);
     const got = await page.evaluate(() => window.__game.S.phys);
     T.check(`saved settings ${seed || '(none)'} -> physics '${want}'`, got === want && !errors.length, `got '${got}'${errors.length ? ', errors: ' + errors.join(' | ') : ''}`);

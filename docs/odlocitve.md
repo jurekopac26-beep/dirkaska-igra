@@ -641,7 +641,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **Rio:** kartodrom se odstrani.
 - **Ouninpohja:** višine po viru.
 - **Hafit:** razgledišče B. Spust ima en pas, ker je tako v OSM (uporabnik: dva pasova samo, če je tako v resnici).
-- **Pikes Peak:** 127 gledalcev v skupinah, teren ob cesti po javnem višinskem modelu, ponoči malo več lunine svetlobe.
+- **Pikes Peak:** gledalci v skupinah (127 jih je samo v pasu 2700–3450 m), teren ob cesti po javnem višinskem modelu, ponoči malo več lunine svetlobe.
 - **Zürich:** stene B, slika menija B, voda kot zdaj.
 - **Chapman's Peak:** rjave skale s plastmi, morje in zaliv se vidita.
 - **Vse proge:** kjer je ob cesti hrib, ni ograje (niti nevidnega zidu).

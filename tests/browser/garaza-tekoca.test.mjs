@@ -99,7 +99,9 @@ try {
       const g = __garage, n0 = W.n; g.hold = true; Garage3D.carCanvas({ ...Garage3D.cur.spec, M: Core.MODELS.find(m => m.id === 'kozorog') }, 400, 200, {}); g.hold = false;
       { const p = performance.now.bind(performance); let c = 0; performance.now = () => p() + (c += 6); }   // (the page's clock hurried: a callback's time is up after a few steps on a fast computer too)
       return { whole: W.n - n0 }; });
-    const act = async (nm, f, a) => { await page.evaluate(() => new Promise(r => setTimeout(() => { __w.max = __w.sum = __w.png = 0; r(); }, 0))); await page.evaluate(f, a); await frames(6); await still();
+    const act = async (nm, f, a) => { await page.evaluate(() => new Promise(r => setTimeout(() => { __w.max = __w.sum = __w.png = 0; r(); }, 0))); const was = await page.evaluate(() => JSON.stringify(Garage3D.aheadState.ready)); await page.evaluate(f, a); await frames(6); await still();
+      // (another car: the two next to it built beforehand too, waited for: a slow computer needs longer for them than the 15 s below, the work would be read half done)
+      if (nm === 'car') await page.waitForFunction((w) => { const q = Garage3D.aheadState.ready; return q.length === 2 && JSON.stringify(q) !== w; }, was, { timeout: 300000 }).catch(() => { });
       await page.waitForFunction(() => Garage3D.idle && !(Garage3D._dbg.big || {}).job, null, { timeout: 15000 }).catch(() => { }); r[nm] = await page.evaluate(() => [__w.max, __w.sum, __w.png]); };
     await act('menu', () => __garage.openMenu({ el: 'krilo', key: null, car: true }));
     await act('tile', () => __garage.tile(0, 1)); await act('shut', () => __garage.closeMenu());

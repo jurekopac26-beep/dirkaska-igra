@@ -36,10 +36,10 @@
  },
  "rbring": {
   "calls": 198,
-  "maxCalls": 254,
-  "kverts": 333,
-  "maxKverts": 403,
-  "jsMs": 1.26
+  "maxCalls": 255,
+  "kverts": 342,
+  "maxKverts": 409,
+  "jsMs": 2.31
  },
  "caracoles": {
   "calls": 164,
@@ -63,11 +63,11 @@
   "jsMs": 0.41
  },
  "bathurst": {
-  "calls": 160,
-  "maxCalls": 222,
-  "kverts": 415,
-  "maxKverts": 509,
-  "jsMs": 1.83
+  "calls": 159,
+  "maxCalls": 221,
+  "kverts": 424,
+  "maxKverts": 517,
+  "jsMs": 2.13
  },
  "chapman": {
   "calls": 155,
