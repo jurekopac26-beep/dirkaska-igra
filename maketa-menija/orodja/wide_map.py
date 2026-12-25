@@ -24,6 +24,7 @@ VERBOSE = os.environ.get('WIDE_VERBOSE')
 
 WIDE_F = 0.5        # the painted land's pixels per tile pixel (it is seen from afar: half the tile's detail is plenty)
 EXT = {824: 300, 1100: 240}   # the margin round the tile, in tile pixels, by the tile's width (a tall or wide frame shows this much more)
+EXT_T = {'ghoufi': 480}   # a track of its own margin: its route, nearly square, on its side clear of the weather and the cameras (js/menu.js fitMaps)
 SHADOW_K = 0.4   # how dark the sun's cast shadows are painted (the game's island has only its own; a mountain's long shadow would not fit it)
 FEATHER = 18.0  # the island's soft edge: from opaque to clear over this many tile pixels
 RING_M = 150.0  # the made-up rim of ground-only cells round the island's trees, in metres: cut off before the soft edge starts
@@ -63,7 +64,7 @@ class Frame:
         R, X, G = load(tid)
         self.tid, self.W, self.H, self.route = tid, R['W'], R['H'], np.array(R['route'], dtype=np.float64)
         self.A, self.B, self.tx, self.ty = X['fit']; self.q = self.A ** 2 + self.B ** 2; self.k = math.sqrt(self.q); self.mpp = 1 / self.k
-        self.ext = EXT[self.W]; self.f = WIDE_F
+        self.ext = EXT_T.get(tid, EXT[self.W]); self.f = WIDE_F
         self.wo, self.ho = int(round((self.W + 2 * self.ext) * self.f)), int(round((self.H + 2 * self.ext) * self.f))
         # the world on the Earth; a shortened copy of a real road (kind 'scaled' with a real finish) is stretched to reach the real finish
         s = 1.0
