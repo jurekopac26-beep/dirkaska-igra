@@ -100,7 +100,7 @@
     const atPipe = (x, z) => pipeEnds.some(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2 < 1);
     // a bank's row across (sd: its side): from under the water's edge up its mud to the rank grass and out into the meadow (offset past the
     // middle, over the ground, how much of it covers the ground, colour)
-    const wet = [[0.42, 0.38, 0.3], [0.5, 0.5, 0.34], [0.5, 0.72, 0.34], [0.58, 0.92, 0.38]], BR = [[0.3, 0.04, 0.8, 0], [0.85, 0.05, 0.8, 0], [1.15, 0.07, 0.85, 1], [1.8, 0.07, 0.45, 2], [3.1, 0.06, 0, 3]], tiles = new Map();
+    const wet = [[0.33, 0.37, 0.33], [0.42, 0.5, 0.36], [0.46, 0.7, 0.34], [0.56, 0.9, 0.38]], BR = [[0.3, 0.04, 0.8, 0], [0.85, 0.05, 0.8, 0], [1.15, 0.07, 0.85, 1], [1.8, 0.07, 0.45, 2], [3.1, 0.06, 0, 3]], tiles = new Map();
     const bank = (rb, pts, nrm, k, sd) => { const P = [], C = [], U = [];
       for (const [o, up, al, c] of BR) { const e = o * (o < 2.5 ? pts.hw[k] : 1) + (o > 0.8 ? 0.12 * Math.sin(k * 0.9 + sd * 2) + 0.08 * Math.sin(k * 2.3 + sd) : 0) + (o > 1.5 ? 0.3 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
         P.push([x, nrGround(x, z) + up, z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, al]); U.push([x / 3, z / 3]); }
@@ -368,7 +368,7 @@
     cell(0, () => sop(30, 50, 120, 4, 8, 70, sivo(150)));
     cell(1, () => sop(40, 40, 114, 5, 10, 84, sivo(120)));
     cell(2, () => { sop(20, 35, 78, 4, 8, 70, sivo(130)); for (let k = 0; k < 13; k++) { const bx = 64 + (r() - 0.5) * 46, [a, b] = blade(bx, (bx - 64) * 0.7 + (r() - 0.5) * 40, 84 + r() * 34, 4, sivo(180)(0.4)); for (let q = 0; q < 4; q++) el(a + (r() - 0.5) * 5, b + 2 + q * 4.5, 3.4, 5, (r() - 0.5) * 0.8, sivo(190)(r())); } });
-    cell(3, () => { sop(20, 25, 64, 5, 9, 80, mix([58, 78, 40], [116, 134, 74])); for (let k = 0; k < 9; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.9 + (r() - 0.5) * 30, 80 + r() * 34, 4, 'rgb(104,112,70)'); el(a, b + 4, 11, 4, 0, 'rgb(168,168,140)'); for (let q = 0; q < 6; q++) el(a + (r() - 0.5) * 17, b + (r() - 0.5) * 4, 4.5, 3, 0, 'rgb(238,236,224)'); } });
+    cell(3, () => { sop(20, 25, 64, 5, 9, 80, mix([58, 78, 40], [116, 134, 74])); for (let k = 0; k < 9; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.9 + (r() - 0.5) * 30, 80 + r() * 34, 4, 'rgb(104,112,70)'); el(a, b + 4, 11, 4, 0, 'rgb(168,168,140)'); for (let q = 0; q < 6; q++) el(a + (r() - 0.5) * 17, b + (r() - 0.5) * 4, 3.8, 2.4, 0, 'rgb(212,210,194)'); } });
     cell(4, () => {
       const st = mix([112, 120, 62], [180, 172, 108]);
       for (let k = 0; k < 17; k++) {
@@ -437,7 +437,7 @@
   function soRob(tr, o) {   // this world's own growth: at the foot of the barriers, thinning out into the meadow; on the stream's banks
     const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.7, 0.63, 0.38], free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const sop = (x, z, big) => {
-      const a = H(x, z, 21), c = H(x, z, 22), d = H(x, z, 23), dry = sstep(0.42, 0.74, P.n3(x * 0.7 - 60, z * 0.7 + 210)), t = clamp(dry * 0.75 + (d - 0.35) * 0.6, 0, 1), q = 0.74 + 0.18 * a, n = 0.78 + 0.16 * a;
+      const a = H(x, z, 21), c = H(x, z, 22), d = H(x, z, 23), dry = sstep(0.42, 0.74, P.n3(x * 0.7 - 60, z * 0.7 + 210)), t = clamp(dry * 0.75 + (d - 0.35) * 0.6, 0, 1), q = 0.82 + 0.18 * a, n = 0.78 + 0.16 * a;
       const cell = c < 0.06 ? 3 : c < 0.1 ? 7 : c < (dry > 0.5 ? 0.14 : 0.22) ? 6 : t > 0.5 ? (c < 0.68 ? 0 : 2) : c < 0.76 ? 1 : 2, real = cell === 3 || cell === 7 || cell === 6;
       tr.add(x, z, a * 19, (0.6 + d * 0.55) * big, (cell === 6 ? 0.55 + d * 0.3 : 0.3 + d * 0.34) * big, cell, real ? [n, n, n] : [0, 1, 2].map(k => lerp(grn[k], str[k], t) * q));
     };
@@ -453,13 +453,22 @@
       if (piped) continue;
       for (let k = 0; k + 3 < rv.length; k += 2) {
         const ax = rv[k], az = rv[k + 1], dx = rv[k + 2] - ax, dz = rv[k + 3] - az, l = Math.hypot(dx, dz); if (l < 0.3) continue; const ux = dx / l, uz = dz / l;
-        for (let t = 0.2; t < l; t += 0.5) for (const sd of [-1, 1]) {
+        for (let t = 0.2; t < l; t += 0.4) for (const sd of [-1, 1]) {
           const mx = ax + ux * t, mz = az + uz * t, h1 = H(mx, mz, 40 + sd), h2 = H(mx, mz, 43 + sd), h3 = H(mx, mz, 46 + sd), of = sd * (0.82 + h1 * h1 * 2.3), x = mx + ux * (h2 - 0.5) * 0.7 - uz * of, z = mz + uz * (h2 - 0.5) * 0.7 + ux * of, nn = nrNear(x, z);
           if (nrDist(x, z) > 80 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue; const c = soGruce(x, z, 5, 51), n = 0.9 + 0.2 * h3, a = h3 * 19, gc = [0.4 * n, 0.54 * n, 0.24 * n];   // (not `excluded` here: the stream excludes itself)
-          if (c > 0.6 && h1 < 0.75) tr.add(x, z, a, 0.8 + h2 * 0.5, 1.1 + h3 * 0.75, 4, [0.76 * n, 0.8 * n, 0.72 * n]);
-          else if (h1 < 0.55) tr.add(x, z, a, 0.9 + h2 * 0.6, 0.5 + h3 * 0.42, 5, gc);
+          if (c > 0.5 && h1 < 0.75) tr.add(x, z, a, 0.8 + h2 * 0.5, 1.1 + h3 * 0.75, 4, [0.76 * n, 0.8 * n, 0.72 * n]);
+          else if (h1 < 0.6) tr.add(x, z, a, 1 + h2 * 0.6, 0.55 + h3 * 0.45, 5, gc);
           else if (h3 < 0.62) { const w = h2 < 0.16; tr.add(x, z, a, 0.8 + h2 * 0.5, 0.42 + h3 * 0.5, w ? 6 : h2 < 0.6 ? 1 : 2, w ? [n * 0.85, n * 0.85, n * 0.85] : [gc[0] * 1.1, gc[1], gc[2]]); }
         }
+      }
+    }
+    const as = API.soAsfalt;   // the grass creeps in over the edge of the asphalt beside the circuit
+    for (const Q of (as && as.robovi) || []) for (let k = 0; k < Q.length; k += 2) {
+      const e = (k + 2) % Q.length, ax = Q[k], az = Q[k + 1], l = Math.hypot(Q[e] - ax, Q[e + 1] - az); if (l < 0.5) continue; const ux = (Q[e] - ax) / l, uz = (Q[e + 1] - az) / l;
+      for (let t = 0.2; t < l; t += 0.55) {
+        const mx = ax + ux * t, mz = az + uz * t; if (nrDist(mx, mz) > 90) continue; const h1 = H(mx, mz, 61), h2 = H(mx, mz, 62), g = soGruce(mx, mz, 4, 66); if (h2 > 0.3 + g * 0.65) continue;
+        const sd = as(mx - uz * 0.5, mz + ux * 0.5, 0.05) ? -1 : 1, of = sd * (0.06 + h1 * h1 * 0.8), x = mx - uz * of, z = mz + ux * of, nn = nrNear(x, z);
+        if ((nn.i >= 0 && nn.dd < 0.4) || !free(x, z, 0.03)) continue; sop(x, z, 0.62 + 0.4 * g);
       }
     }
   }

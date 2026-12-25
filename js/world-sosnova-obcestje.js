@@ -1,6 +1,6 @@
 /* =====================================================================================================================================
    WORLD — Sosnová, Češka: the roads by the circuit (grafika ob progi), from OpenStreetMap, on js/world-sosnova.js (the builder's hook
-   LK.extra wrapped: what is here is laid out first, so the alders, the woods' trees and the crowds keep clear of it, then
+   LK.extra wrapped: what is here is laid out first, so the woods' trees and the crowds keep clear of it, then
    js/world-sosnova.js's own parts: the streams, the power lines, the paddock's buildings).
    Drawn: the public roads round the circuit (OSM highway=primary/tertiary/unclassified/service within ~160 m), as OSM has them run and
      meet (every road ends at a node it shares with the next one: the junctions as in OSM): the main road I/9 to the west (surface=asphalt;
@@ -89,6 +89,7 @@
     return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
   };
   const tone = (c, x, z) => { const f = 0.95 + 0.08 * patch(x + 500, z); return [c[0] * f, c[1] * f, c[2] * f]; };
+  const worn = (c, x, z) => { const a = patch(x + 500, z), f = 0.8 + 0.22 * a + 0.16 * patch(x * 2.3 + 70, z * 2.3 - 40), w = 0.05 * (a - 0.5); return [c[0] * (f + w), c[1] * f, c[2] * (f - w)]; };   // (old asphalt: worn and patched unevenly; its tone is assumed)
 
   // the asphalt inside the lap, outlines from the orthophoto (ČÚZK, CC BY 4.0): x, z, ... (they may run over the road: cut at its edge).
   // The paddock and the field with the links at 200-280, 1090-1200 and 1640 m, the loop at 200-250 m and the patch across it, the link to 1500 m, the wide
@@ -105,6 +106,7 @@
   const inP = (P, x, z) => { let c = false; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) if ((P[k + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[k]) * (z - P[k + 1]) / (P[j + 1] - P[k + 1]) + P[k]) c = !c; return c; };
   const offP = (P, x, z) => { if (inP(P, x, z)) return 0; let d = 1e9; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) d = Math.min(d, segD(x, z, P[j], P[j + 1], P[k], P[k + 1])); return d; };   // (metres outside the outline)
   A.soAsfalt = (x, z, m) => SHEET.some(P => offP(P, x, z) < m);   // (is there asphalt within m metres: js/world-sosnova.js ends its strips of soil there)
+  A.soAsfalt.robovi = SHEET;   // (its outlines: the tufts along them)
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
@@ -224,7 +226,7 @@
     // the track from the road's edge, SU m over the verge the builder lays there (js/world-rbring.js: rbVerge's profile, and over its sand at
     // 0.028); farther out in 4 m cells on the ground, near a barrier in 1 m ones (the two overlap a little there: the same height, colour and
     // picture, so no seam). Every piece cut to the outline
-    const T = A.T, SU = 0.055, LC = [0.88, 0.88, 0.9], KC = [0.62, 0.64, 0.7], KW = [1.75, 1.75, 1.72];
+    const T = A.T, SU = 0.055, LC = [1.03, 1.01, 0.96], KC = [0.62, 0.64, 0.7], KW = [1.75, 1.75, 1.72];
     // the kerbs as js/world-rbring.js draws them (inside of every bend, outside in the tighter ones): the asphalt starts at their outer edge,
     // it does not cover them (Core's surface there is the kerb)
     const kerb = [new Uint8Array(T.N), new Uint8Array(T.N)];
@@ -254,7 +256,7 @@
     const cuts = (Q, P, cut) => { if (P.length < 8 || Math.abs(cover(P, triOf(P)) - Math.abs(area(P))) < 0.002) return [P]; st.recut++; return partsOf(Q).map(cut).filter(Boolean); };
     const piece = (rb, P, hy, col) => {   // a cut piece, triangulated, up-facing (x east, z south)
       const n = P.length / 2, b0 = rb.n;
-      for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1]; rb.row([[x, hy(x, z), z]], [tone(col, x, z)], [[x / U, z / U]]); }
+      for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1]; rb.row([[x, hy(x, z), z]], [(col === LC ? worn : tone)(col, x, z)], [[x / U, z / U]]); }
       const tri = n === 3 ? [[0, 1, 2]] : triOf(P);
       for (const [a, b, c] of tri) {
         const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
