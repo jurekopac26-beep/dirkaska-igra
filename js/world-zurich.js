@@ -208,6 +208,7 @@
           'diffuseColor.rgb *= mix( zwall * zsh, zroom * mix( 1.0, zsh, 0.6 ), zgl );',
           'totalEmissiveRadiance += zrc * ( zfr * zgl * ( 1.0 - 0.8 * uCity ) );'].join('\n'))
         .replace('void main() {', 'float zt0( vec3 p, vec3 t ) { return p.x * t.x + p.z * t.z; }\nvoid main() {'); };
+    const pv2 = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(1.34, 1.24, 1.08)); };
     m.customProgramCacheKey = () => key + '|zhF' + kind; return m;
   }
   // ---- the roofs (128 px a repeat, tileable; near white, tinted by the roofs' vertex colours): four courses of plain clay tiles (the old
@@ -231,6 +232,86 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  // ---- the surfaces' wear (256 px, tileable, one texture for all of them: zhSurf): r broad patches in four octaves, g a net of cracks (the
+  // edges of a jittered cell pattern), b finer blotches, a grain ----
+  let ZN = null;
+  function zhNoiseTex() {
+    if (ZN) return ZN;
+    const S = 256, d = new Uint8Array(S * S * 4), sm = (t) => t * t * (3 - 2 * t), r = rng(1260);
+    const pn = (i, j, n, sd) => { const u = i * n / S, v = j * n / S, a = Math.floor(u), b = Math.floor(v), fu = sm(u - a), fv = sm(v - b), h = (p, q) => crH(p % n, q % n, sd);
+      return (h(a, b) * (1 - fu) + h(a + 1, b) * fu) * (1 - fv) + (h(a, b + 1) * (1 - fu) + h(a + 1, b + 1) * fu) * fv; };
+    const C = 7, px = [], pz = []; for (let k = 0; k < C * C; k++) { px.push(k % C + 0.1 + r() * 0.8); pz.push(Math.floor(k / C) + 0.1 + r() * 0.8); }
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const o = (j * S + i) * 4, wx = (pn(i, j, 16, 61) - 0.5) * 0.4, wz = (pn(i, j, 16, 62) - 0.5) * 0.4, x = i * C / S + wx, z = j * C / S + wz; let d1 = 9, d2 = 9;
+      for (let k = 0; k < C * C; k++) { let ax = Math.abs(px[k] - x), az = Math.abs(pz[k] - z); if (ax > C / 2) ax = Math.abs(C - ax); if (az > C / 2) az = Math.abs(C - az); const q = Math.hypot(ax, az); if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; }
+      d[o] = 255 * clamp(0.5 + 1.25 * (0.5 * pn(i, j, 4, 63) + 0.27 * pn(i, j, 8, 64) + 0.15 * pn(i, j, 16, 65) + 0.08 * pn(i, j, 32, 66) - 0.5), 0, 1);
+      d[o + 1] = 255 * clamp(1 - (d2 - d1) / 0.07, 0, 1);
+      d[o + 2] = 255 * clamp(0.5 + 1.2 * (0.5 * pn(i, j, 16, 67) + 0.3 * pn(i, j, 32, 68) + 0.2 * pn(i, j, 64, 69) - 0.5), 0, 1);
+      d[o + 3] = 255 * r(); }
+    ZN = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); ZN.wrapS = ZN.wrapT = THREE.RepeatWrapping; ZN.magFilter = THREE.LinearFilter; ZN.minFilter = THREE.LinearMipmapLinearFilter; ZN.generateMipmaps = true; ZN.anisotropy = 4; ZN.needsUpdate = true;
+    return ZN;
+  }
+  // the surfaces as they wear, by the place in the world, without a vertex more. kind: 'asph' (the mended trenches in other tones with their sealed
+  // edges, cracks, the paver's seams, the tyres' polished bands, manhole covers, oil), 'pave' (the slabs' larger courses, stains; on the green the lawn's
+  // uneven growth), 'line' (paint worn off, the granite's grain), 'wall' (concrete: rain runs, the damp foot), 'tile' (clay tiles of many shades, soot and
+  // moss, the gutter, the snow guard along the eaves), 'grav' (the flat roofs' stains and damp hollows). wet (the first three): the rain's sheen, puddles
+  // in the hollows and the street mirrored in them (how wet: by Render's own darkening of the material's colour, applyRoad)
+  // the light a street throws back into its own shade (the sunlit setts and the plaster across it), warm: the more, the less sun the surface has
+  const ZBNC = (a, b, c) => 'float zlt = clamp( dot( reflectedLight.directDiffuse, vec3( 0.6 ) ) / max( dot( reflectedLight.indirectDiffuse, vec3( 1.0 ) ), 1e-3 ), 0.0, 1.0 );\n' +
+    'outgoingLight = totalEmissiveRadiance + ( outgoingLight - totalEmissiveRadiance ) * mix( vec3( ' + [a, b, c].map(v => v.toFixed(2)).join(', ') + ' ), vec3( 1.0 ), zlt );\n#include <envmap_fragment>';
+  function zhSurf(m, kind) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), wet = kind === 'asph' || kind === 'pave' || kind === 'line', lines = {
+      asph: ['vec2 zq = vUv * 8.0; float zw = fwidth( zq.x ) + 0.004, zn = 1.0 - smoothstep( 0.05, 0.3, fwidth( zq.y ) );',
+        'vec4 z3 = texture2D( uZn, vec2( zq.x * 0.21, zq.y * 0.009 ) );',
+        'float zk = 0.98 + ( z1.r - 0.5 ) * 0.34 + ( z2.b - 0.5 ) * 0.26 + ( z3.r - 0.5 ) * 0.3;',
+        'vec2 zc = vec2( zq.x / 3.4, zq.y / 13.0 ), zi = floor( zc ), zf = ( zc - zi ) * vec2( 3.4, 13.0 ); float zh = zhS( zi ), zg = zhS( zi + 17.3 ), zj = zhS( zi + 41.9 );',
+        'if ( zh < 0.34 ) { vec4 zr = zh < 0.2 ? vec4( 0.25 + zg, 1.0 + 4.0 * zj, 1.5 + 1.8 * zg, 4.0 + 8.5 * zj ) : vec4( 0.0, 2.0 + 8.0 * zj, 3.4, 2.9 + 8.0 * zj + zg * 0.6 );',
+        '  zr.xy += ( z2.rb - 0.5 ) * 0.06; vec2 za = min( zf - zr.xy, zr.zw - zf ); float ze = min( za.x, za.y ); if ( zh > 0.2 ) ze = za.y;',
+        '  float zin = smoothstep( 0.0, zw, ze ); zk = mix( zk, ( zg > 0.42 ? 0.72 : 1.2 ) + ( z2.b - 0.5 ) * 0.16, zin * 0.8 ); zk *= 1.0 - 0.42 * ( 1.0 - smoothstep( 0.035, 0.035 + zw, abs( ze ) ) ); }',
+        'float zs = abs( fract( zq.x / 3.4 + 0.06 * ( z3.b - 0.5 ) ) - 0.5 ) * 3.4; zk *= 1.0 - 0.3 * zn * smoothstep( 1.7 - 0.025 - zw, 1.7 - 0.01, zs );',
+        'zk *= 1.0 - 0.38 * texture2D( uZn, vSw.xz * 0.115 ).g * smoothstep( 0.54, 0.7, z1.b * 0.5 + z1.r * 0.5 );',
+        'zk *= 1.0 - 0.3 * smoothstep( 0.66, 0.85, z2.r );',
+        'vec2 zmc = vec2( zq.x / 5.2, zq.y / 19.0 ), zmi = floor( zmc ); vec2 zmp = ( zmc - zmi ) * vec2( 5.2, 19.0 ) - vec2( 1.0 + 3.2 * zhS( zmi + 3.7 ), 2.0 + 15.0 * zhS( zmi + 8.1 ) ); float zmd = length( zmp );',
+        'if ( zmd < 0.42 && zhS( zmi + 29.0 ) < 0.55 ) { float zmr = 1.0 - smoothstep( 0.3, 0.3 + zw, zmd ); zk = mix( 0.62, mix( 0.92, 0.66, step( 0.5, fract( zmp.x * 8.0 ) ) * step( 0.5, fract( zmp.y * 8.0 ) ) * zn ), zmr ) * ( zmd > 0.27 && zmd < 0.31 ? 0.6 : 1.0 ); }',
+        'diffuseColor.rgb *= zk * mix( vec3( 1.03, 1.0, 0.95 ), vec3( 0.97, 1.0, 1.04 ), z1.b );'],
+      pave: ['float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zw = fwidth( vUv.x ) + fwidth( vUv.y );',
+        'float zk = 0.97 + ( z1.r - 0.5 ) * 0.3 + ( z2.b - 0.5 ) * 0.2;',
+        'vec2 zsl = abs( fract( vUv * 8.0 + 0.5 ) - 0.5 ); zk *= 1.0 - 0.13 * ( 1.0 - smoothstep( 0.008, 0.012 + zw * 8.0, min( zsl.x, zsl.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.05, zw ) );',
+        'zk *= 0.93 + 0.14 * zhS( floor( vUv * 8.0 + 0.5 ) ); zk *= 1.0 - 0.24 * smoothstep( 0.6, 0.8, z2.r );',
+        'vec3 zgc = mix( vec3( 0.84, 0.72, 0.74 ), vec3( 1.2, 0.92, 0.84 ), smoothstep( 0.25, 0.75, z1.r ) ) * ( 0.8 + 0.4 * z2.b );',
+        'diffuseColor.rgb *= mix( vec3( zk * 1.02, zk, zk * 0.96 ), zgc, zgn );'],
+      line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
+        'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * 0.75 );'],
+      wall: ['float zx = vSw.x * 0.8 + vSw.z * 0.6; vec4 z3 = texture2D( uZn, vec2( zx * 0.31, vSw.y * 0.04 ) );',
+        'diffuseColor.rgb *= ( 0.74 + 0.5 * z3.b ) * ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.9, 0.92, 0.84 ), smoothstep( 0.5, 0.75, z1.r ) );'],
+      tile: ['float zpl = fwidth( vUv.x ) + fwidth( vUv.y ), zred = smoothstep( 0.05, 0.16, vColor.r - vColor.b );',
+        'if ( zpl > 1e-5 ) { float zst = step( abs( vUv.y - ' + (1 - 15.5 / 128).toFixed(5) + ' ), 1e-4 ), zn = ( 1.0 - smoothstep( 0.06, 0.16, zpl ) ) * ( 1.0 - zst ); vec2 zr = vec2( vUv.x * 8.0, vUv.y * 4.0 ); float zrw = floor( zr.y ), zh = zhS( vec2( floor( zr.x - 0.5 * mod( zrw, 2.0 ) ), zrw ) );',
+        '  vec3 zt = zh < 0.08 ? vec3( 0.82, 0.78, 0.78 ) : zh < 0.24 ? vec3( 1.07, 1.05, 1.0 ) : zh < 0.34 ? vec3( 1.03, 0.94, 0.86 ) : vec3( 0.94 + 0.1 * fract( zh * 9.0 ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), zt, zn * mix( 0.45, 1.0, zred ) );',
+        '  vec4 z3 = texture2D( uZn, vec2( vUv.x * 0.32, vUv.y * 0.035 ) ); float zso = smoothstep( 0.42, 0.8, z1.r * 0.6 + z3.r * 0.4 );',
+        '  diffuseColor.rgb *= mix( vec3( 1.0, 0.99, 0.96 ), vec3( 0.62, 0.62, 0.64 ), zso ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.38, 0.24 ) * diffuse, zred * 0.5 * smoothstep( 0.6, 0.8, z2.r * 0.5 + z1.b * 0.5 ) * smoothstep( 0.45, 0.6, z1.r ) );',
+        '  float zv = vUv.y * mix( UVM, 1.0, 1.0 - zred );',
+        '  if ( zst < 0.5 && zv >= 0.0 ) { if ( zv < 0.16 ) diffuseColor.rgb = vec3( 0.44, 0.4, 0.35 ) * ( 0.7 + 3.0 * zv ); else if ( zv < 0.24 ) diffuseColor.rgb *= 0.55; else if ( zv > 0.7 && zv < 0.78 ) diffuseColor.rgb = vec3( 0.3, 0.27, 0.24 ); else if ( zv > 0.6 && zv <= 0.7 ) diffuseColor.rgb *= 0.72; } }',
+        'else diffuseColor.rgb *= ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.86, 0.87, 0.84 ), smoothstep( 0.45, 0.7, z1.r ) );'],
+      grav: ['diffuseColor.rgb *= ( 0.8 + 0.4 * z1.r ) * ( 0.86 + 0.28 * z2.b ) * mix( vec3( 1.0 ), vec3( 0.74, 0.78, 0.66 ), smoothstep( 0.56, 0.72, z2.r * 0.55 + z1.b * 0.45 ) );'] }[kind];
+    m.extensions = Object.assign(m.extensions || {}, { derivatives: true });
+    if (kind === 'pave' || kind === 'line') m.userData.wet = true;   // (Render's applyRoad darkens it in the rain, as the asphalt)
+    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw;').replace('#include <project_vertex>', '#include <project_vertex>\nvSw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;'))
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 ), z2 = texture2D( uZn, vSw.xz * 0.13 );\n' + lines.join('\n').replace('UVM', '0.8'));
+      if (wet) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
+        '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) {',
+        '  vec3 zcm = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz, zvv = zcm - vSw; float zds = length( zvv ); zvv /= zds;',
+        '  float zpd = smoothstep( 0.5, 0.6, z1.b * 0.35 + z1.r * 0.3 + z2.r * 0.35 ), zfr = 0.08 + 0.92 * pow( 1.0 - clamp( zvv.y, 0.0, 1.0 ), 3.0 );',
+        '  vec2 zdr = normalize( zvv.xz + 1e-4 ), zst = vec2( dot( vSw.xz, vec2( - zdr.y, zdr.x ) ), dot( vSw.xz, zdr ) );',
+        '  float zmr = texture2D( uZn, vec2( atan( zdr.x, zdr.y ) * 2.2, 0.31 + zst.y * 0.002 ) ).r, zsk = smoothstep( 0.12, 0.5, zvv.y + ( zmr - 0.5 ) * 0.5 );',   // (the houses mirrored: dark and light bands towards the viewer, over them the sky)
+        '  vec3 zsc = vec3( 0.62, 0.66, 0.7 );\n#ifdef USE_FOG\nzsc = fogColor;\n#endif',
+        '  vec3 zrc = zsc * mix( vec3( 0.42, 0.4, 0.37 ), vec3( 1.12 ), zsk );',
+        '  outgoingLight = mix( outgoingLight, zrc, zwt * zfr * mix( 0.42, 0.95, zpd ) );',
+        '  outgoingLight += vec3( 1.0, 0.68, 0.36 ) * ( uCity * zwt * mix( 0.05, 0.3, zpd ) * smoothstep( 0.5, 0.75, zmr ) );', '} }', '#include <envmap_fragment>'].join('\n')); };
+    if (kind !== 'wall' && kind !== 'line') { const pv2 = m.onBeforeCompile, c = kind === 'tile' || kind === 'grav' ? [1.16, 1.1, 1.02] : [1.22, 1.15, 1.03]; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(...c)); }; }
+    m.customProgramCacheKey = () => key + '|zhS' + kind; return m;
+  }
   // ---- the flat roofs' covering (128 px a repeat at 8 m, tileable; near white, tinted by the vertex colours): its grain (2 px pebbles,
   // ~12 cm), the puddles' and the moss's patches of ~1 m and of ~4 m, a shade apart. OSM tags no flat roof's roof:material along the route,
   // so they are all gravel (docs/proge/zurich.md, Približki) ----
@@ -247,7 +328,7 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  const RUV = [(u, v) => [u / 1.6, v / 1.6], (u, v) => [u, v], (u) => [u / 4, ZRS]];   // (the tiles, the slate, the seams: metres along the eave and up the slope to the texture)
+  const RUV = [(u, v) => [u / 1.6, v / 0.8], (u, v) => [u, v], (u) => [u / 4, ZRS]];   // (the tiles, the slate, the seams: metres along the eave and up the slope to the texture)
   const flat2 = (fl) => { const p = []; for (let k = 0; k + 1 < fl.length; k += 2) p.push([fl[k], fl[k + 1]]); return p; };
   function obb(pts) {   // the oriented box of a footprint along its longest wall
     let bl = 0, ba = 0, cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } cx /= pts.length; cz /= pts.length;
@@ -379,7 +460,7 @@
       r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.6 + m * 0.06, gr); b = lerp(b, 0.32, gr);
       if (dd < 6) { const t = sstep(6, 1, dd); r = lerp(r, 0.8, t); g = lerp(g, 0.79, t); b = lerp(b, 0.76, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(zhGroundTex()), gMat = nightLit(turf(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), ownTex(zhTurfTex())), 0.13, 2);
+    const gTex = ownTex(zhGroundTex()), gMat = zhSurf(nightLit(turf(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), ownTex(zhTurfTex())), 0.13, 2), 'pave');
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -391,8 +472,8 @@
        it); the lane lines as OSM's lanes, in Swiss practice (white, dashed 3 m / 6 m, solid between the two directions of a road of four lanes
        or a divided one; a cycle lane's line and a bus lane's yellow); OSM's marked crossings, yellow bars along the road; the trams' grooved
        rails, metre gauge, where OSM's tracks run (all flush with the asphalt: only drawn) ---- */
-    const aMat = nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13); out.asphaltMat = aMat;
-    const lMat = nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13);
+    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat;
+    const lMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line');
     const RC = 128, tileL = 8, secT = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 41) * 50), t = 0.9 + crH(k, 5, 41) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.8 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
@@ -435,7 +516,7 @@
     }
     for (let i = 0; i < N; i++) { const w = T.wAt(i), tc = tracksAt(i);   // (nor where the tram's tracks run by the edge, or another carriageway on the bridge beyond it: one road)
       for (const sd of [0, 1]) if ((tc && tc.some(c => (sd ? c : -c) > w - 2.2)) || (sd ? cwR[i] - T.br[i] : cwL[i] - T.bl[i]) > 2) kerbOff[sd][i] = 1; }
-    const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.62, 0.61, 0.58], GROOVE = [0.16, 0.16, 0.16], YEL = [0.92, 0.78, 0.16];
+    const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.77, 0.76, 0.73], GROOVE = [0.09, 0.09, 0.09], YEL = [0.92, 0.78, 0.16];
     const KC = [GRAN, GRAN, FACE, FACE, SETT, SETT], KO = [-0.1, 0.12, 0.12, 0.16, 0.16, 0.46];   // (from the edge in: the granite top, its face's shadow, the gutter of setts)
     const quad = (g, a0, a1, b0, b1, c) => { const r0 = g.row([a0, a1], [c, c]), r1 = g.row([b0, b1], [c, c]); g.link(r0, r1, 0, 1); };
     // strips along the race, a row of points per sample: the samples between which everything lies in one line (1 cm sideways, 5 mm in height) make one
@@ -483,7 +564,7 @@
 
     /* ---- the barriers (Core's T.bl / T.br): the concrete blocks of a street race, 2 m each in two greys, red and white on the bends; the catch
        fence over them all the way round ---- */
-    const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const rMat = zhSurf(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wall');
     const CON = [0.74, 0.74, 0.72], COND = [0.58, 0.58, 0.57], RED = [0.78, 0.18, 0.16], WHT = [0.92, 0.92, 0.9];
     const bend = new Uint8Array(N); for (let i = 0; i < N; i++) { const a = T.hd[i], b = T.hd[(i + 4) % N]; let d = Math.abs(b - a); if (d > Math.PI) d = TAU - d; if (d > 0.22) for (let k = -6; k <= 10; k++) bend[(i + k + N) % N] = 1; }
     for (let c0 = 0; c0 < N; c0 += RC) {
@@ -1348,8 +1429,8 @@
     for (const [k, g] of [...flC.map]) { const r = roofs.map.get(k); if (!r || g.P.length > 750) continue;   // (a chunk with only a few flat roofs: they go in with the tiled ones, plain, a draw call less)
       for (const q of ['P', 'N', 'C']) for (const v of g[q]) r[q].push(v); for (let q = 0; q < g.P.length / 3; q++) r.U.push(ZRW[0], ZRW[1]); flC.map.delete(k); }
     facC.addTo(root, wMat('sht'), true, true); FA.addTo(root, wMat('alt'), true, true); FH.addTo(root, wMat('hist'), true, true); FM.addTo(root, wMat('com'), true, true);
-    gfl.addTo(root, nightLit(zhFacade(fMat(ZF.gnd), 'gnd'), 0.3, 3), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
-    flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);   // (the flat roofs' gravel, zhGravelTex)
+    gfl.addTo(root, nightLit(zhFacade(fMat(ZF.gnd), 'gnd'), 0.3, 3), true, true); roofs.addTo(root, nightLit(zhSurf(fMat(ownTex(zhRoofTex())), 'tile'), 0.1), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
+    flC.addTo(root, nightLit(zhSurf(fMat(ownTex(zhGravelTex())), 'grav'), 0.1), false, true);   // (the flat roofs' gravel, zhGravelTex)
 
     // the flat strips laid piece by piece (the side streets' 4 m, the kerbs, the lane lines, the pedestrian areas' cells): pieces of one colour that
     // run on in one line become one quad, where every corner left out lies within 1 cm of the long one's edge (8 mm in height): the same picture
@@ -1840,16 +1921,21 @@
       // the leaves: a small texture of leaves laid over the crowns in metres (zhLeafTex: r their light, g each leaf's own number; by the side the
       // surface faces, one look-up), with broad clumps of light and shade, darker underneath, and whole leaves missing where the surface turns away
       // from the camera, so the outline is ragged; not on the trunks (by the distance from the tree's axis, so in every season)
-      sh.uniforms.uLeaf = { value: zhLeafTex() };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
+      sh.uniforms.uLeaf = { value: zhLeafTex() }; sh.uniforms.uZn = { value: zhNoiseTex() };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf, uZn;\nvarying float vLt;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lfN = abs( vLn );\nvec2 lfU = lfN.y > lfN.x && lfN.y > lfN.z ? vLf.xz : ( lfN.x > lfN.z ? vLf.zy : vLf.xy );\nvec4 lfT = texture2D( uLeaf, lfU * 0.3 );\n' +
         'if ( vLh.y > 0.046 || vLh.x > 0.64 ) {\nfloat lfA = sin( vLf.x * 2.1 + sin( vLf.y * 1.7 ) ) * sin( vLf.y * 2.4 + sin( vLf.z * 1.9 ) ) * sin( vLf.z * 2.2 + 1.3 );\n' +
         'if ( vLf.w < 0.06 + 0.5 * lfT.g + 0.14 * lfA ) discard;\n' +
-        'diffuseColor.rgb *= ( 0.36 + 0.86 * lfT.r + 0.18 * lfA ) * mix( 0.7, 1.12, smoothstep( 0.3, 0.8, vLh.x ) );\n}');
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
+        // (the crown's boughs: clumps of ~1-2 m lit from above and dark in between, the greens a shade apart from tree to tree and from the shade to the tips)
+        'vec4 lfB = texture2D( uZn, lfU * 0.085 ), lfC = texture2D( uZn, lfU * 0.085 + vec2( 0.01, 0.03 ) );\nfloat lfH = lfB.r * 0.55 + lfB.b * 0.45, lfE = lfH - ( lfC.r * 0.55 + lfC.b * 0.45 ), lfD = smoothstep( 0.3, 0.68, lfH + 0.1 * lfA );\n' +
+        'if ( vLf.w < 0.36 - 0.6 * lfH + 0.3 * lfT.g ) discard;\n' +
+        'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.84 );\n' +
+        'diffuseColor.rgb *= mix( vec3( 0.66, 0.72, 0.72 ), vec3( 1.12, 1.03, 0.86 ), lfD ) * clamp( 1.0 + 1.5 * lfE, 0.74, 1.3 ) * ( 0.34 + 1.0 * lfT.r ) * mix( 0.62, 1.08, smoothstep( 0.3, 0.8, vLh.x ) ) * mix( vec3( 0.86, 0.92, 0.9 ), vec3( 1.12, 1.03, 0.86 ), vLt );\n}');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying float vLt;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLh = vec2( position.y, length( position.xz ) );\nvLn = normal;\nvLf = vec4( position, abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ) );\n' +
         '#ifdef USE_INSTANCING\nvLf.xyz = position * vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) ) + instanceMatrix[3].zxy * 0.37;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-        '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
+        '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\nvLt = fract( wPh * 13.7 );\n' +
+        'if ( length( position.xz ) > 0.05 && position.y > 0.22 ) { vec3 wQ = position * 9.0 + wPh * 31.0; transformed += normal * 0.055 * ( sin( wQ.x + wQ.y * 0.7 ) * sin( wQ.z - wQ.y * 0.9 ) + 0.5 * sin( wQ.y * 1.9 + wQ.x * 1.3 ) ); }\n' +
         'float wK = position.y * position.y * 0.014;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'zhTreeWind';
