@@ -50,7 +50,7 @@
     if (!T || !T.br || !T.wAt || !gH || !slope || !near || !lc || !ctx.root || !ctx.out || !ctx.out.matV) return st;
     const ex = ctx.excluded || (() => false);
     const bad = (x, z) => ex(x, z) || (o.bad && o.bad(x, z)) || (water && water(x, z).e > -1) || !C.cls(lc(x, z));
-    const R = rng(C.seed), soft = softScen(ctx.root, ctx.out.matV), N = T.px.length, step = Math.max(1, Math.round(3 / T.ds));
+    const R = rng(C.seed), soft = softScen(ctx.root, ctx.out.matV), bare = o.tla ? (g, ...a) => o.tla.add(...a) : soil, N = T.px.length, step = Math.max(1, Math.round(3 / T.ds));
     /* the verge's own height (the road mesh's shoulder, a little above the ground: as js/world-chase-bt43.js), so the shoulder's patches
        lie on it and not under it */
     const prof = (i, o2, side) => { const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i];
@@ -69,7 +69,7 @@
       if (e1 - e0 > 0.5) {   // the shoulder from the asphalt's edge to the barrier (or 3 m)
         const r0 = R(), r1 = R(), r2 = R(), r3 = R();
         if (r0 < V.share) { const o2 = e0 + r1 * (e1 - e0), [x, z] = at(o2, (R() - 0.5) * 2), P = dim(V.patch(R)), rr = Math.min(P.r, Math.max(0.35, (e1 - e0) * 0.6));
-          const y = gV(x, z); if (own(x, z, i, w + 0.3, bar) && !bad(x, z) && y > hy - 1.2 && y < hy + 1.2) { soil(soft, gV, x, z, rr, P.col, R, 0.04); st.rob++; } }
+          const y = gV(x, z); if (own(x, z, i, w + 0.3, bar) && !bad(x, z) && y > hy - 1.2 && y < hy + 1.2) { bare(soft, gV, x, z, rr, P.col, R, 0.04); st.rob++; } }
         if (r2 < V.foot) for (let k = 0, n = 1 + Math.floor(r3 * 3); k < n; k++) { const [x, z] = at(e1 - 0.1 - R() * 0.5, (R() - 0.5) * 2.6);
           if (!own(x, z, i, w + 0.5, bar) || bad(x, z)) continue; const y = gV(x, z); if (!(y > hy - 1.2)) continue;
           const h = R(); tuft(soft.get(x, z), x, y, z, 0.22 + h * 0.16, 0.26 + h * 0.24, V.tuft(R), R, 5); st.robSopi++; }
@@ -78,7 +78,7 @@
         const r0 = R(), r1 = R(), r2 = R(), r3 = R(), o2 = Math.max(bar, w + V.reach) + 0.4 + Math.pow(r1, 1.3) * B.reach, [x, z] = at(o2, (r2 - 0.5) * 3);
         if (!own(x, z, i, Math.min(bar, w + V.reach), 1e9) || bad(x, z)) continue;
         const sl = slope(x, z), y = gV(x, z); if (sl > B.maxSl || !(y > hy - 1.5)) continue;
-        if (r0 < B.share) { const P = dim(wetCol(B.patch(R), B, x, z)); soil(soft, gV, x, z, P.r, P.col, R, 0.05); st.breg++; }
+        if (r0 < B.share) { const P = dim(wetCol(B.patch(R), B, x, z)); bare(soft, gV, x, z, P.r, P.col, R, 0.05); st.breg++; }
         else if (sl < B.sl && r3 < B.bushShare) { const h = R(); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, B.bush(R), R); st.bregGrmi++; }
         else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.26 + h * 0.2, 0.32 + h * 0.3, B.tuft(R), R, 5); st.bregSopi++; }
       }
@@ -90,7 +90,7 @@
       const q = near(x, z); if (q.i < 0 || Math.abs(q.i - i) * T.ds > o2 + 10) continue;   // (another leg's road is nearer: its own band)
       if (bad(x, z)) continue;
       const y = gH(x, z); if (!(y > T.hy[i] - F.drop) || slope(x, z) > F.maxSl) continue;
-      const P = dim(wetCol(F.patch(R, o2), F, x, z)); soil(soft, gH, x, z, P.r, P.col, R, 0.06); st.pas++;
+      const P = dim(wetCol(F.patch(R, o2), F, x, z)); bare(soft, gH, x, z, P.r, P.col, R, 0.06); st.pas++;
     }
     soft.done();
     for (const g of ctx.root.children) if (g.isGroup) for (const m of g.children) if (m.userData.rob && m.name === 'rob') m.castShadow = false;   // (flat patches and knee-high plants: no shadow pass)

@@ -15,9 +15,9 @@ Najslavnejši odsek čilske ceste Ruta 60 (iz Los Andesa čez prelaz Los Liberta
 Okolica:
 
 - **Andsko poletje**: jasno popoldne, močno sonce s severozahoda (južna polobla), modrikasta izmaglica. Gola pobočja iz sivega, rjastega in okrastega melišča in skal, ponekod svetla od vulkanskega pepela, plasti kamnine na strmih stenah, po pobočjih vršaji svežega melišča in temnejši žlebovi, ob cesti povsod drobno kamenje, šopi rumene trave (coirón), ki se zibljejo v vetru, nizko grmičevje, višje gor olivno zelene blazine (llareta), balvani in skalne čeri. Raba tal je iz satelitske karte ESA WorldCover. Stari sneg leži na senčnih južnih pobočjih od ~2.700 m, na prisojnih šele nad ~3.350 m; pozimi (letni čas Zima) je vse pod snegom kot v smučarski sezoni v Portillu.
-- **Portillo**: rumeni hotel ob jezeru Laguna del Inca (smaragdna voda), Oktogon, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (sedežnica Juncalillo pelje čez cesto; stebri stojijo ob njej, nobeden na asfaltu).
-- **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi.
-- **Cesta**: dvojna rumena sredinska črta (prehitevanje prepovedano), bele robne črte, jeklene ograje, kjer teren pada, in na zunanji strani ovinkov, oranžni snežni količki pri Portillu, most čez Juncalillo s potokom, ribnik ob startu.
+- **Portillo**: velika rumena stavba ob jezeru Laguna del Inca (smaragdna voda), osmerokotna stavba, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (ena sedežnica pelje čez cesto; stebri petih žičnic stojijo, kjer jih ima OpenStreetMap, `def.liftPyl`, nobeden na asfaltu; nad cesto gredo sedeži višje od portalov).
+- **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi. Pri ~9,8 km gre proga čez cesto po jeklenem mostu (tretja faza, spodaj). Med ~10,1 in 10,4 km je po OpenStreetMap na trasi pešpot: ozek pas brez tirov. Brežina nasipa ima barvo in zrnatost okoliškega melišča.
+- **Cesta**: dvojna rumena sredinska črta (prehitevanje prepovedano), od 9,9 km do konca svetel beton s stiki plošč in tremi pasovi (dva navzgor, eden navzdol; `def.concrete`, samo s črtami, širina je ista), bele robne črte, jeklene ograje, kjer teren pada, in na zunanji strani ovinkov, oranžni snežni količki pri Portillu, most čez Juncalillo s potokom, ribnik ob startu.
 - **Dirka**: start z lučmi pod portalom LARGADA, modri portali kontrolnih točk z višino, cilj META v Portillu s tablo PORTILLO in modrima tablama proti meji, transparent SUBIDA LOS CARACOLES, čilske zastave ob štartni vrsti, gledalci ob startu, cilju, kontrolnih točkah, vsakem tretjem ovinku in pri razgledišču. Na zaprti cesti čakajo tovornjaki: ob startu v odstavnem pasu, v Portillu na parkirišču in na koncu ceste pred zaporo proti meji.
 - **Kondorji**: trije andski kondorji krožijo na vzgornikih nad cesto, blizu avta.
 
@@ -38,4 +38,70 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
+## Realizem G: rastje in teren po meritvah
+
+- **Meritev** (`tools/proga-podatki.py`, `cover`): pas 8–60 m od ceste, 232 odsekov po 50 m, ESA WorldCover 2021 (celice 5 m) in poletne barve Sentinel-2. Okvir je `js/geo.js` (lat −32,86507, lon −70,154635): trava iz `def.lc` leži na WorldCoverjevi s korelacijo 0,82 po celicah, brez zamika (najboljša v ±48 m).
+- **Deleži v pasu**: gola skala in melišče 76,5 % (Sentinel-2 `#645e54`), trava 22,1 % (`#60584d`), pozidano 1,3 % (Portillo, `#6c6156`), grmovje 0,1 %; dreves, vode in snega v pasu ni (poletni sneg v igri leži višje, zunaj pasu, in ostane, kot je). Igrin `def.lc` v istem pasu: golo 77,6 %, trava 21,4 %, grmovje 0,1 %, pozidano 0,9 %.
+- **V igri** (`js/world-caracoles.js`, ločen blok `caRastje` pred `buildCaracoles`): po razredu (trava in grmovje, golo, pozidano) se izmeri igrina barva tal v pasu in iz nje množilnik z `World.rastje.mnozilnik` (moč `MOC` 0,35, svetlost ostane). Množilnik gre v barve oglišč tal po deležih razredov, pred snegom in shojenim robom ceste, ki ostaneta igrina. Po gradnji se množilnik ponastavi (`World.ext.caracoles`, `finally`), zato `caCol`, `caGCol` in `caTileGeo` drugim progam dajejo igrine barve do številke. Izid: trava ×(1,004, 1,000, 0,991), golo ×(0,999, 1,001, 0,990), pozidano ×(1,020, 0,996, 0,977): igrine barve so meritvi že zelo blizu, premik je komaj viden.
+- **Svetloba po zemljepisni širini**: z vnosom v `MERITVE` je proga v `World.rastje.aktivna`, zato `js/render.js` (`applyTheme`) uporabi `World.rastje.look`: opoldansko poletno sonce na −32,9° stoji 80,6° visoko (zračna masa 1,014), barva sonca ×(1,0006; 1,0000; 0,9981), moč ×0,9987 – praktično nevidno. Slike zdaj/potem so iz igre in to že vsebujejo; `tests/golden/world.json` tega ne zajame.
+- **Listje**: brez množilnika (`out.rastje.drevesa` je `null`): v pasu ni krošenj, ki bi jih WorldCover ločil, šopi trave so slamnato rumeni (brez zelenih oglišč).
+- **Podnebje** (Köppen–Geiger): `ET` (tundra; visoke Ande, 2400–3200 m, brez dreves v pasu, kot ET v `PODNEBJA`). Vir: Sarricolea, Herrera-Ossandón, Meseguer-Ruiz 2017, »Climatic regionalisation of continental Chile«, *Journal of Maps* 13(2), 66–73, doi 10.1080/17445647.2016.1259592 (CC BY): visoke Ande osrednjega Čila imajo zaradi višine polarno podnebje, prevladuje ET. Razred celice same ceste ni odčitan z zemljevida (karti Beck in sod. 2018 in Sarricolea 2017 se iz okolja nista dali prenesti); nobena koda `podnebje` ne bere, zato igra ostane enaka.
+- **Obremenitev**: enako število klicev risanja in oglišč (nobene rastline ali mreže več); izračun doda ~0,2 s gradnje (višine, ki jih izračuna, tla uporabijo naprej).
 - **Izletna cona** (izmerjeno v igri 3. 12. 2026: `node tools/izletna-cona.js caracoles`): pregrada do 3 m od roba asfalta na 5 % dolžine (levo 5 %, desno 5 %, obe 5 %; povprečno 5,4 m od roba), manj kot polovica: izletna cona je.
+
+Odprta vprašanja (pregled 23. 12. 2026):
+
+- Prava višina stebrov žičnic: vira ni, v igri je tolikšna, da gredo sedeži nad portali.
+- Barva in širina peščenega roba ob asfaltu: vira ni, v igri siv droben pesek, širok 0,3 do 0,8 m.
+- **Google Open Buildings: 35 obrisov ostane** (odločitev uporabnika 23. 12. 2026, kartica »caracoles-stavbe«, izbira 1): 35 od 139 stavb v `def.bld` ostane kot izjema od pravila v `docs/realizem.md`; vir in licenca (CC BY 4.0, prek Overture Maps) sta v `README.md`, »Zasluge« (`docs/zasluge/caracoles.md`). Novih obrisov iz tega vira ne dodajamo.
+- Slika levo: stavba pri ~10.716 m z obrisom iz Microsoft ML Buildings.
+- Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni. Oporni zid je od 23. 12. 2026 v igri s približno višino (spodaj, »Odgovori 23. 12.«); zid ob zaselku ostane, kot je.
+- Pešpoti ob cesti iz OpenStreetMap (dve do 60 m od ceste) v igri namenoma nista narisani: ali ju dodamo.
+
+![Vprašanji: stavba pri 10,7 km in zid pri 600 m](../slike/dodelava/caracoles-vprasanja.webp)
+
+- Temne navpične stene in zobci na strmih brežinah (~1800, 2400–2600, 4200, 8600, 9200 m) so del naloge o pobočjih (#2102).
+- Veja `dodelava/caracoles-dan-dirke` (85a7a659) v tej ni vsebovana; je starejša in bi razveljavila poznejše delo, zato ni spojena.
+
+V zbirni veji ni zasilnih con, propustov, dovoza, znaka STOP in dvodelne stavbe pri cilju: ti pridejo s svežnjem P1 (#2062). Ocene in slike spodaj so z veje, ki jih že ima.
+
+Drugi krog po celi progi (23. 12. 2026, kamera za avtom, slike na 200 m; ocene 1–5):
+
+| odsek | cesta | obcestje | teren | opomba |
+|---|---|---|---|---|
+| 0–1600 m | 4 | 4 | 4 | krpe tal z mehkim robom |
+| 1600–2800 m | 4 | 4 | 3 | rebraste sive stene in zobci na brežinah (#2102) |
+| 2800–6800 m | 4 | 4 | 4 | skala pri 4600 m je od blizu oglata |
+| 6800–9200 m | 4 | 4 | 3 | rebraste stene pri 7200, 8000, 8600 in 9200 m (#2102) |
+| 9200–10.840 m | 4 | 4 | 4 | beton, opornika in brežina nasipa; skala pri 9600 m je od blizu oglata |
+
+Stavbe in rastje ostajajo pri oceni 3 iz popisa: izpuščene hiše so naloga #2119, za rastje popis ni imel dokazane najdbe z virom.
+
+Druga faza (23. 12. 2026, vsa proga s kamero za avtom, slike na 100 m, primerjava z OpenStreetMap in Copernicus DEM GLO-30):
+
+- **Popravljeno: viseči rob jarka.** Zunanji rob jarka za ograjo je ostal 0,3 m pod cesto tudi tam, kjer pobočje pada, zato je na robu visel temen nazobčan greben. Zdaj na padajočem pobočju sledi tlom; kjer so tla ravna, je jarek tak kot prej. Izmerjeno na narisani geometriji: točk roba več kot 0,8 m nad tlemi je bilo 686, zdaj jih je 44; več kot 0,35 m 2058, zdaj 564.
+- **Popravljeno: skala skozi zid** pri ~600 m desno: ob zidovih iz OpenStreetMap ni več balvanov. Druge skale so ostale na istih mestih.
+- **Brez popravka:** višine ceste se z modelom ujemajo v okviru njegove natančnosti (srednje odstopanje 2,5 m, največ 6,9 m pri 4800, 7300 in 9200 m). »Ploskvice nad tlemi« iz popisa (640–664 m desno) ležijo na ravni bankini, ne v zraku.
+
+![Pred (levo) in potem (desno): 9080, 7240, 2320 in 600 m](../slike/dodelava/caracoles-faza-2.webp)
+
+Tretja faza (23. 12. 2026, odločitvi uporabnika na karticah »caracoles-stavbe« in »caracoles-most«):
+
+- **Stavbe (izbira 1):** 35 obrisov iz Google Open Buildings ostane kot izjema; zapis izjeme z virom in licenco je v »Zaslugah«. V igri se ni spremenilo nič.
+- **Most stare železnice čez cesto (izbira 2)** pri 9789 m po startu (`js/world-caracoles.js`, `out.caRailBridge`). Iz OpenStreetMap sta lega in dolžina (železnica z `bridge=yes`, 65 m, cesto prečka poševno pod ~55°); **vse drugo je ocena, vira ni**: svetla višina 5,0 m nad najvišjo točko ceste pod mostom, jeklena polnostenska nosilca ob tiru (1,5 m pod gredo, 1 m nad njo), razpon nad cesto 39,2 m med betonskima stebroma, kamnita opornika na koncih, dovozna nasipa z naklonom 6 %.
+- **Rob trka in naklon ceste se nista spremenila** (izmerjeno pred in po): pregrada levo 9,9 m, desno 17,0–17,8 m od osi, širina asfalta 6,5 m od osi, naklon ceste 3,7 %. Stebra stojita 2,3 m zunaj pregrade (12,2 m levo in 20,2 m desno od osi), pod mostom ni ničesar, ob kar bi avto zadel. Višin ceste in `js/tracks/caracoles.js` ta faza ne spreminja.
+- **Kamera za avtom:** most je v isti mreži kot strehi galerij in postane prosojen, ko je avto do 30 m pred njim in pod njim; motor pod njim odmeva kot v galeriji.
+- **Zmogljivost** (kamera za avtom, pet mest med 9700 in 9805 m, štetje kot v `tests/browser/perf.test.mjs`): klici risanja prej 158–198, zdaj 158–196; oglišča prej 337–479 tisoč, zdaj 359–493 tisoč. Meja je ~300 klicev in ~900 tisoč oglišč.
+- **Golden:** potreben je nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml`; v tej veji ni osvežen. `tests/golden/perf.json` za Caracoles meri drugje na progi in ostane v svojih mejah.
+
+![Pred (levo) in potem (desno): 9740, 9770, 9790 in 9805 m](../slike/caracoles-faza-3/pred-po.webp)
+
+Odgovori 23. 12. 2026 (popravek po neodvisnem pregledu tretje faze in odločitev uporabnika na kartici »caracoles-zid«, izbira B):
+
+- **Popravek mostu:** prosti krogi za rastje in skale so v tretji fazi veljali za vse nasipe stare železnice, zato so se kamni in rastje premaknili po vsej progi (40 od 59 slik). Zdaj veljajo samo za dvignjeni del ob mostu (dovozna nasipa, opornika, stebra) in so »pozni«: kar bi stalo v njih, se ne nariše, zaporedje naključnih števil in zgornje meje števila rastlin in kamnov pa ostanejo, kot so bili. Preverjeno proti stanju pred mostom: mreže sveta so enake povsod razen ob mostu in ob opornem zidu; slike pri 3998, 7998 in 10.770 m so enake (0 %).
+- **Oporni zid za ciljem (izbira B)** levo pri 10.900–11.010 m po startu (`js/world-caracoles.js`, `out.caRetWall`). Iz OpenStreetMap sta lega in dolžina (`barrier=retaining_wall`, 149 m do 60 m od osi ceste, brez oznake višine in gradiva); **višina približno 2 m in siv beton s svetlejšo kapo sta približek, vira ni**. Zid je iz 50 kosov po ~3 m, ki sledijo zemljišču (vrh 2,0 m nad nižjo stranjo, najvišji kos 2,25 m), debel 0,4 m.
+- **Vožnja je enaka:** zid stoji 22–42 m od roba asfalta, za pregrado, in nima trka; os, širina, višine ceste in `js/tracks/caracoles.js` se ne spreminjajo.
+- **Zmogljivost** (kamera za avtom, en okvir): pri 10.880 in 10.930 m 167 klicev risanja prej in zdaj, trikotnikov prej 99 in 95 tisoč, zdaj 101 in 97 tisoč; pri mostu (9770 m) 199 klicev prej in zdaj. Meja je ~300 klicev in ~900 tisoč oglišč.
+- **Golden:** nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml` je še potreben (most in zid); v tej veji ni osvežen.
+
+![Pred (levo) in potem (desno): 10.880 in 10.930 m, oporni zid levo zgoraj](../slike/caracoles-odgovori-2312/pred-po.webp)

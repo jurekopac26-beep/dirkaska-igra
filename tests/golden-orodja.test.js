@@ -178,7 +178,8 @@ try {
     check('  posebni vnosi perf po enkrat, gneca-<id> in spa101 pri svoji progi', ['jezero', 'newmap', 'spa101', 'gneca-spa', 'gneca-nring', 'gneca-killar'].every(k => vsiPerf(V).filter(x => x === k).length === 1)
       && V.deli.every(d => ['spa101', 'gneca-spa'].every(k => d.perf.split(',').includes(k) === d.proge.split(',').includes('spa'))));
     check('  deli enako dolgi (razlika do 10 %)', Math.max(...min) <= Math.min(...min) * 1.1, min.join());
-    const ukaz = (...a) => spawnSync('node', ['tools/golden-deli.js', ...a], { cwd: KOREN, encoding: 'utf8' }), u = ukaz('razdeli', ''), n1 = ukaz('razdeli', 'nitake');
+    const { PROGE: _, ...okolje } = process.env;   // (načrt za to igro so vse prave proge, tudi kadar kratki krog s PROGE omeji ta test: tests/lib/sim.js)
+    const ukaz = (...a) => spawnSync('node', ['tools/golden-deli.js', ...a], { cwd: KOREN, encoding: 'utf8', env: okolje }), u = ukaz('razdeli', ''), n1 = ukaz('razdeli', 'nitake');
     check('  ukazna vrstica: načrt za to igro v eni vrstici, neznana proga izhod 1, brez ukaza 2', u.status === 0 && u.stdout.trim().split('\n').length === 1 && JSON.parse(u.stdout).deli.length === DELOV
       && n1.status === 1 && !n1.stdout && /nitake/.test(n1.stderr) && ukaz().status === 2, u.stderr);
     check('deli: ena in dve progi en del, ponovljena šteje enkrat', razdeli(prave, ['spa']).deli.length === 1 && razdeli(prave, ['spa', 'hakone']).deli.length === 1 && razdeli(prave, ['spa', 'spa']).deli[0].proge === 'spa');

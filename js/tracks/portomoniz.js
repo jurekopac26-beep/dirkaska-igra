@@ -24,7 +24,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d5e4, sun: 0xfff2df, sunI: 1.1, sky: 0x92bce4, gnd: 0x43603a, hemiI: 0.6, tint: [0.99, 1.0, 1.0], sat: 1.1, sunOff: [-58, 92, 66], split: [[0.95, 0.99, 1.07], [1.04, 1.0, 0.95]] },   // Porto Moniz: a bright summer afternoon over the Atlantic, a light haze over the sea, the sun from the south-west behind the slope
     say: 'Porto Moniz',
-    zivali: { a: ['goatW', 'cowB', 'hen', 'donkey'], t: ['trough', 'picnic', 'signPost'], open: true },   // (the goats and the cows of the smallholdings on the terraces, the hens by the houses, a donkey)
+    zivali: { a: ['goatW', 'cowB', 'hen', 'donkey'], t: ['trough', 'picnic', 'signPost'], open: true, gost: 2.5, stvari: 0.25 },   // (the goats and the cows of the smallholdings on the terraces, the hens by the houses, a donkey)
     id: 'portomoniz', name: 'Porto Moniz, Portugalska', theme: 'portomoniz', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.75,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Bâlea's
     sea: { gulls: true },   // (the gulls over the shore: the render's flock)

@@ -124,7 +124,8 @@ window.MenuCar = (function () {
     const M0 = Core.MODELS.find(m => m.id === spec.id); if (!M0) return false;
     const M = Core.heirOf ? Core.heirOf(M0) : M0;
     drop();
-    const v = Render.garageCar(M, spec.color, spec.num || 0, true);
+    const v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe === undefined ? true : spec.stripe, spec.deli);   // (the garage's parts and stripes on it)
+    if (spec.skoda && Render.garageQuiet) Render.garageQuiet(v, spec.skoda, { m: M, color: spec.color, num: spec.num || 0, stripe: spec.stripe !== false });   // (as its last race left it, till the garage repairs or washes it)
     if (!spec.num && v.dec) v.dec.visible = false;
     if (v.blob) v.blob.visible = false;   // (the race's blob: the menu's own shadow instead, shade)
     const rig = Render.garageTrailer ? Render.garageTrailer(v, M) : null;   // (a semi-trailer straight behind it, the TITAN CISTERNA's tank: the rig in the button, docs/titan-cisterna.md)
@@ -432,6 +433,7 @@ window.MenuCar = (function () {
   }
 
   /* ---------------- the menu's side ---------------- */
+  const keyOf = (spec) => spec.id + '|' + spec.color + '|' + (spec.num || 0) + '|' + (spec.stripe === undefined ? '' : spec.stripe) + '|' + (spec.deli ? JSON.stringify(spec.deli) : '') + '|' + (spec.skoda ? JSON.stringify(spec.skoda) : '');   // (the car again when the garage changed it or a race damaged it)
   function attach(el, spec, cb) {
     if (cb) onFail = cb;
     if (!supported() || !init()) return false;
@@ -442,7 +444,7 @@ window.MenuCar = (function () {
     }
     if (canvas.parentNode !== el) el.insertBefore(canvas, el.firstChild);
     place(el);
-    const k = spec.id + '|' + spec.color + '|' + (spec.num || 0);
+    const k = keyOf(spec);
     if (k !== key || !car) { key = k; try { if (!build(spec)) { key = ''; return false; } } catch (e) { try { console.error('menu car:', e && e.message ? e.message : e); } catch (_) { } fail(); return false; } }
     shade(spec.wx || 'dry');
     if (drawn) el.classList.add('c3d-on');
@@ -454,7 +456,7 @@ window.MenuCar = (function () {
     detach();
     if (renderer && !failed) { renderer.setSize(1, 1, false); W = H = 0; lay = ''; dirty = true; drawn = false; }   // (back from the race: drawn afresh, faded in)
   }
-  function live(spec) { return !!car && drawn && !failed && key === spec.id + '|' + spec.color + '|' + (spec.num || 0); }
+  function live(spec) { return !!car && drawn && !failed && key === keyOf(spec); }
   // the car as it is drawn now, in a picture of its own (the old screen's as it fades over a new track's, the car at the same place in
   // both: js/menu.js trackGo, ringLand)
   function snap() {
@@ -557,5 +559,9 @@ window.MenuCar = (function () {
     return { right: +(right / Math.max(1, nR)).toFixed(4), car: +(inCar / Math.max(1, nC)).toFixed(4), col: right ? [r, gg, b].map(v => +(v / right / 255).toFixed(3)) : null, rows: Math.round(rows / 255), px: [o.width, o.height], shade };
   }
   const cover = () => cov, watch = (fn) => { watcher = fn || null; };
-  return { supported, attach, detach, rest, live, placed, info, sample, snap, cover, watch, alpha };
+  // (tests) the car as drawn: its body's triangles (the garage's parts are in them), a sum of its points (a dent moves them), its dust and
+  // its broken lamps
+  function look() { if (!car) return null; const g = car.v.body.geometry, a = g.attributes.position.array; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i]);
+    return { id: car.M.id, key, tris: (g.index ? g.index.count : a.length / 3) / 3, sum: +s.toFixed(3), dirt: car.v.dirtU ? +car.v.dirtU.value.toFixed(3) : 0, luc: Array.from(car.v.lightBroken || []).filter(Boolean).length }; }
+  return { supported, attach, detach, rest, live, placed, info, look, sample, snap, cover, watch, alpha };
 })();
