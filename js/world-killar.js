@@ -872,6 +872,7 @@
       const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.7, 0.65, 0.58], deck = [0.62, 0.61, 0.58], conc = [0.6, 0.59, 0.56], rockL = [0.5, 0.46, 0.42];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
+          if (UNK && onBr[i] && k < 3) { const u = k ? 0.12 * (2 - k) : 0.62 + 0.38 * rpHash(i, 61 + si), q = k === 2 ? 0.86 + 0.1 * rpHash(i, 63 + si) : 1; return [lerp(deck[0], 0.66, u) * q, lerp(deck[1], 0.55, u) * q, lerp(deck[2], 0.43, u) * q]; }   // (Killar's bare deck: the gravel's dust by the road, thinning out to the concrete at its edge)
           if (onBr[i]) return k < 3 ? deck : [0.5, 0.49, 0.47];
           if (galAt[i]) return k < 2 ? [0.55, 0.54, 0.51] : conc;
           const lip = UNW && UNW[si][i] > 0.5; if (lip && (k === 1 || k === 2)) { const q = 0.9 + 0.16 * rpHash(i >> 1, 51 + si); return k === 1 ? [rockL[0] * q * 1.1, rockL[1] * q * 1.08, rockL[2] * q * 1.05] : [rockL[0] * q, rockL[1] * q * 0.94, rockL[2] * q * 0.9]; }   // (the rock lip of a drop)
@@ -897,8 +898,9 @@
           if (!UNK) for (const [o0, o1] of SB.edges(i, j, [[-(w - 0.25), -(w - 0.4)], [w - 0.4, w - 0.25]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           if (!UNK) for (const [o0, o1] of [[-0.21, -0.09], [0.09, 0.21]]) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ylw, ylw, ylw, ylw]);
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : galAt[i] ? [0.55, 0.54, 0.51] : gc;
-            const soil = UNK && !onBr[i] && !onBr[j] && !galAt[i] && !galAt[j], ni = soil && vn[si][i], nj = soil && vn[si][j], ki = soil && ks[si][i], kj = soil && ks[si][j];
+            const ie = UNK && onBr[i] && !onBr[j] ? j : i, je = UNK && onBr[j] && !onBr[i] ? i : j;   // (Killar: the piece between the bridge's end and the ground is ground, the concrete ends at its edge)
+            const si = side > 0 ? 1 : 0, ci = vc[si][ie], cj = vc[si][je], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? (UNK ? [0.8, 0.76, 0.72] : deck) : galAt[i] ? [0.55, 0.54, 0.51] : gc;
+            const soil = UNK && !(onBr[i] && onBr[j]) && !galAt[i] && !galAt[j], ni = soil && vn[si][ie], nj = soil && vn[si][je], ki = soil && ks[si][ie], kj = soil && ks[si][je];
             if (soil) gq([[Pt(i, side * w, 0.012), gravK, UP, -1], [Pt(i, side * ES, -0.02), gravK, UP, -1], [Pt(j, side * ES, -0.02), gravK, UP, -1], [Pt(j, side * w, 0.012), gravK, UP, -1]], UP);
             else gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
