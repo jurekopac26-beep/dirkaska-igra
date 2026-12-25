@@ -2,7 +2,8 @@
 // small body of plates driven by a made-up drive (braking, bends, kerbs, landings). They swing within their stops with no jerk, the same on
 // every run and close at 30 and 120 frames a second, stand again exactly where they were loosened once the car stops, and then nothing is
 // sent to the card; a bumper hangs by the end on the less battered side with the other end on the road, never under it; an undamaged car
-// has no hanging part and its frame ends at once. Nothing here draws a random number or writes into the race's car.
+// has no hanging part and its frame ends at once. A part that hangs is bent the more the harder its zone was hit, before it goes (BOW, kitBend),
+// one that goes at once is bent as it goes (kitBendOff). Nothing here draws a random number or writes into the race's car.
 //   node tests/viseci-deli.test.js
 // @run with ^js\/render\.js$
 const fs = require('fs'), path = require('path');
@@ -15,14 +16,14 @@ class V3 { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z
 class Quat { setFromAxisAngle() { return this; } }
 const mk = new Function('Core', 'THREE', 'XC', 'views', 'cam', 'clock', `let time = 0; const clamp = Core.clamp, xQuiet = false, kitTailHost = () => ({}), kitPanes = () => {}, kitSpareAx = () => null, spareTh = () => 0;
 ${cut('  const KIT_LOOSE = {', '\n  const KIT_WHEEL')}\n${code}\n${spare}
-return { HANG, kitLoosen, kitHang, kitSpare, hangNear, tick: (dt) => { time += dt; } };`);
+return { HANG, BOW, kitLoosen, kitHang, kitSpare, kitBend, kitBendOff, hangNear, tick: (dt) => { time += dt; } };`);
 
 // a body of plates: name -> [x0, x1, y0, y1, z0, z1], each a grid of points on its box's outer faces, its inner range a copy 2 cm in
 const PLOCE = { hood: [0.7, 2.1, 0.8, 0.9, -0.7, 0.7], trunk: [-2.1, -1.3, 0.85, 0.95, -0.65, 0.65], bumperF: [1.95, 2.3, 0.22, 0.6, -0.85, 0.85], bumperR: [-2.3, -1.95, 0.25, 0.6, -0.85, 0.85],
   doorL: [-0.5, 0.6, 0.3, 0.85, -0.88, -0.8], doorR: [-0.5, 0.6, 0.3, 0.85, 0.8, 0.88], mirrorL: [0.45, 0.62, 0.9, 1.05, -1.05, -0.88], fenderL: [0.65, 1.9, 0.35, 0.8, -0.88, -0.8], wing: [-2.2, -1.9, 1.15, 1.2, -0.7, 0.7] };
 function body(hinges) {
   const P = [], N = [], ranges = { body: { o: [0, 0], i: [0, 0] } }, put = (B, s) => { const a = P.length / 3; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) for (const k of [0, 1]) {
-    const f = [i / 6, j / 6, k], ax = B[1] - B[0] < 0.12 ? [2, 0, 1] : B[3] - B[2] < 0.12 ? [0, 2, 1] : [0, 1, 2], q = [f[ax[0]], f[ax[1]], f[ax[2]]];
+    const f = [i / 6, j / 6, k], D = [B[1] - B[0], B[3] - B[2], B[5] - B[4]], ax = D[0] <= D[1] && D[0] <= D[2] ? [2, 0, 1] : D[1] <= D[2] ? [0, 2, 1] : [0, 1, 2], q = [f[ax[0]], f[ax[1]], f[ax[2]]];
     P.push(B[0] + s + (B[1] - B[0] - 2 * s) * q[0], B[2] + s + (B[3] - B[2] - 2 * s) * q[1], B[4] + s + (B[5] - B[4] - 2 * s) * q[2]); N.push(0, 1, 0); } return [a, P.length / 3]; };
   for (const n in PLOCE) ranges[n] = { o: put(PLOCE[n], 0), i: [0, 0] }; for (const n in PLOCE) ranges[n].i = put(PLOCE[n], 0.02);
   for (const n in hinges || {}) ranges[n].hinge = hinges[n];
@@ -88,7 +89,32 @@ for (const [cd, side, h] of [[[0.2, 0.6, 0.2, 0.6], 1, null], [[0.6, 0.2, 0.6, 0
   const views = [], F = mk(Core, { Quaternion: Quat, Vector3: V3 }, { body: { on: 1 } }, views, { vcx: 0, vcz: 0 }), cars = Array.from({ length: 9 }, (_, i) => { const o = car(); o.c.isPlayer = false; o.c.id = i; o.v.grp.position.x = 10 + i * 12; F.kitLoosen(o.v, o.c, 'hood'); views.push(o.v); return o; });
   F.tick(1 / 60); const near = cars.map(o => F.hangNear(o.v)); ok('of nine rivals the five nearest within 90 m move', near.filter(Boolean).length === 5 && near.slice(0, 5).every(Boolean), near.map(Number).join(''));
 }
-// 5. the text of these functions: no Math.random, nothing written into the race's car
+// 5. bent before it goes: straight up to 65 % of what knocks it off, from there bent on in steps; its hanging end no lower than it was
+const shape = (o, n) => { const H = o.v.kit.hang && o.v.kit.hang.find(q => q.n === n), a = o.g.attributes.position.array, r = o.g.userData.ranges[n]; return { H, pts: a.slice(r.o[0] * 3, r.o[1] * 3), all: a.slice() }; };
+const gap = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 3) d = Math.max(d, Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1], a[i + 2] - b[i + 2])); return d; };
+// how far the part's middle stands off the straight line between its ends (along the way it opens), m: the outer points by thirds of its length from the hinge
+const bow = (pts, H) => { const l = Math.hypot(...H.r), e = H.r.map(x => x / l), n = [H.u[1] * e[2] - H.u[2] * e[1], H.u[2] * e[0] - H.u[0] * e[2], H.u[0] * e[1] - H.u[1] * e[0]], T = []; let L = 0;
+  for (let i = 0; i < pts.length; i += 3) { const x = pts[i] - H.A[0], y = pts[i + 1] - H.A[1], z = pts[i + 2] - H.A[2], t = x * e[0] + y * e[1] + z * e[2]; T.push([t, x * n[0] + y * n[1] + z * n[2]]); L = Math.max(L, t); }
+  const m = (a, b) => { const q = T.filter(p => p[0] / L >= a && p[0] / L <= b); return q.reduce((s, p) => s + p[1], 0) / q.length; }; return m(0.4, 0.6) - (m(-1, 0.1) + m(0.9, 1.1)) / 2; };
+{
+  const P = { z: 0, th: 1 }, bent = (n, steps, o) => { const R = mk(Core, { Quaternion: Quat, Vector3: V3 }, { body: { on: 1 } }, [], {}); o = o || car(); R.kitLoosen(o.v, o.c, n); const was = shape(o, n), lowWas = low(o, n); o.g.attributes.position.needsUpdate = false;
+    for (const z of steps) { o.c.dz = [z]; R.kitBend(o.v, o.c, n, P); } return { R, o, was, lowWas, now: shape(o, n), lowNow: low(o, n), sent: o.g.attributes.position.needsUpdate }; };
+  const names = Object.keys(mk(Core, { Quaternion: Quat, Vector3: V3 }, { body: null }, [], {}).BOW).filter(n => PLOCE[n]), res = names.map(n => ({ n, s: bent(n, [0.2, 0.6, 0.65]), b: bent(n, [1.2]), k: bent(n, [0.7, 0.75, 0.8, 0.85, 0.9, 0.95]) }));
+  ok('straight and nothing sent up to 65 % of what knocks a part off', res.every(q => gap(q.s.was.all, q.s.now.all) === 0 && !q.s.sent), names.join(' '));
+  const B = res.map(q => [bow(q.b.was.pts, q.b.was.H), bow(q.b.now.pts, q.b.was.H)]);
+  ok('bent along its length by the time it goes (its middle 2.5 cm or more off the line between its ends)', B.every(b => Math.abs(b[1] - b[0]) > 0.025 && Math.abs(b[1]) < 0.4), res.map((q, i) => `${q.n} ${(B[i][0] * 100).toFixed(1)} -> ${(B[i][1] * 100).toFixed(1)} cm`).join(', '));
+  ok('the end that hangs comes no nearer the road (a bumper, a wing)', res.filter(q => /bumper|wing/.test(q.n)).every(q => q.b.lowNow > q.b.lowWas - 0.004), res.filter(q => /bumper|wing/.test(q.n)).map(q => `${q.n} ${q.b.lowWas.toFixed(3)} -> ${q.b.lowNow.toFixed(3)} m`).join(', '));
+  ok('bent in steps or at once: the same within 1.5 cm', res.every(q => gap(q.b.now.pts, q.k.now.pts) < 0.015), res.map(q => `${q.n} ${(gap(q.b.now.pts, q.k.now.pts) * 1000).toFixed(1)} mm`).join(', '));
+  // (bent in the middle of a swing: the bend is the part's own, back at rest it is the one it would have had standing still)
+  const sw = ['hood', 'bumperR'].map(n => { const R = mk(Core, { Quaternion: Quat, Vector3: V3 }, { body: { on: 1 } }, [], {}), o = car(); R.kitLoosen(o.v, o.c, n); let k = 0, at = 0; drive(R, o, 60, 6, 6, () => { const H = o.v.kit.hang[0]; if (++k === 150) { at = H.s; o.c.dz = [1.2]; R.kitBend(o.v, o.c, n, P); } }); return [n, gap(shape(o, n).pts, res.find(q => q.n === n).b.now.pts), at]; });
+  ok('bent in the middle of a swing: at rest the same bend', sw.every(q => q[1] < 0.02), sw.map(q => `${q[0]} ${(q[1] * 1000).toFixed(1)} mm (at ${deg(q[2])} degrees)`).join(', '));
+  const T = ['hood', 'bumperR', 'bumperF', 'trunk'].map(n => { const o = car(); o.v.xt = {}; const q = bent(n, [1.2], o); return gap(q.was.all, q.now.all); });
+  ok('the table\'s cars: the bonnet and the rear bumper stay with their own rule, the front bumper and the boot lid bend', T[0] === 0 && T[1] === 0 && T[2] > 0.03 && T[3] > 0.03, T.map(x => (x * 100).toFixed(1)).join(' / ') + ' cm');
+  const off = names.map(n => { const R = mk(Core, { Quaternion: Quat, Vector3: V3 }, { body: { on: 1 } }, [], {}), o = car(), was = shape(o, n), l = low(o, n); R.kitBendOff(o.v, o.c, n); const now = shape(o, n), r = o.g.userData.ranges[n]; let other = 0; for (let i = 0; i < was.all.length / 3; i++) if (!(i >= r.o[0] && i < r.o[1]) && !(i >= r.i[0] && i < r.i[1])) for (let k = 0; k < 3; k++) other = Math.max(other, Math.abs(was.all[i * 3 + k] - now.all[i * 3 + k])); return { n, d: gap(was.pts, now.pts), other, l, l1: low(o, n), fin: now.all.every(Number.isFinite) }; });
+  ok('knocked off before it ever hung: bent too, only that part, never under the road', off.every(q => q.fin && q.d > 0.03 && q.d < 0.45 && q.other === 0 && q.l1 > 0.1), off.map(q => `${q.n} ${(q.d * 100).toFixed(1)} cm`).join(', '));
+  ok('only in the new look (kitParts, kitDetach)', /if \(K\.hang && K\.ajar\[name\] && XC\.body && BOW\[name\]\) kitBend\(/.test(src) && /if \(XC\.body && BOW\[name\]\) kitBendOff\(/.test(src));
+}
+// 6. the text of these functions: no Math.random, nothing written into the race's car
 {
   const T = (code + spare).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n'), w = T.match(/\bc\.\w+(\.\w+|\[[^\]]*\])*\s*(=(?!=)|\+=|-=|\*=|\/=|\|=|\+\+|--)/g);
   ok('no Math.random in them, nothing written into the car', !/Math\.random/.test(T) && !w, (w || []).join(' '));

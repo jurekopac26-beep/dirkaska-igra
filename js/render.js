@@ -8535,6 +8535,7 @@ const Render = (function () {
       if (name === 'body' || K.dead[name]) continue;
       const P = PT[name]; if (!P) continue;
       if (!K.ajar[name] && kitRahel(v, c, name, P)) { const q = udRed(v, c, name), s = kitLoosen(v, c, name); if (q && s) q[2] |= s < 0 ? 12 : 4; }
+      if (K.hang && K.ajar[name] && XC.body && BOW[name]) kitBend(v, c, name, P);
       if (c.lost[name] && !kept(name)) { kitDetach(v, c, name, x, y, z, h, nOff); nOff = -Math.abs(nOff); }   // (negative: the frame's flash is out)
     }
     if (K.sagV !== K.ver && (v.wheelOff.some(Boolean) || (v.bend && v.bend.some(Boolean)))) kitSag(v);   // (a wheel off and the body changed: a part loose or gone, a dent (applyDent before this))
@@ -8702,7 +8703,7 @@ const Render = (function () {
     for (let i = R.o[0]; i < R.o[1]; i++) { const x = a[i * 3] - A[0], y = a[i * 3 + 1] - A[1], z = a[i * 3 + 2] - A[2], d = x * u[0] + y * u[1] + z * u[2], px = x - d * u[0], py = y - d * u[1], pz = z - d * u[2]; r[0] += px / n; r[1] += py / n; r[2] += pz / n; r2 += (px * px + py * py + pz * pz) / n; }
     let ph = (c.id || 0) * 0.77; for (let i = 0; i < H.n.length; i++) ph += H.n.charCodeAt(i) * 0.31;
     H.k = G; H.r = r; H.p = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]]; H.r2 = Math.max(0.004, r2); H.q = Math.abs(H.p[0]) < 0.02 ? 0 : H.p[0] > 0 ? -1 : 1; H.ph = ph;
-    H.lo = G[3] * H.th; H.h0 = H.hi = kind === 'lid' || kind === 'door' || kind === 'side' || kind === 'mirror' ? G[2] * D : Math.min(G[2] * D, 0.05 / Math.max(0.05, H.rm)); H.road = kind === 'bumper' || kind === 'drop'; H.g = 1; H.gi = -1; H.a = H.w = H.s = H.b = 0;
+    H.lo = G[3] * H.th; H.h0 = H.hi = kind === 'lid' || kind === 'door' || kind === 'side' || kind === 'mirror' ? G[2] * D : Math.min(G[2] * D, 0.05 / Math.max(0.05, H.rm)); H.road = kind === 'bumper' || kind === 'drop'; H.g = 1; H.gi = -1; H.a = H.w = H.s = H.b = 0; H.bq = 0; H.x = A[0] + r[0];
     if (!xQuiet && (c.speed || 0) > 1) H.a = -H.lo;
     if (!K.hang) { K.hang = []; K.ht = null; } K.hang.push(H);
   }
@@ -8776,11 +8777,72 @@ const Render = (function () {
     kitTurn(v, H, H.th); hangRec(v, c, H, kind); geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
     kitPanes(v, R, true); return sg;
   }
+  // A part that hangs loose is bent too, the more the harder its zone has been battered (Razbijanje · nov način): straight at the 60 % that shook it
+  // loose, in eighths up to the 95 % of what knocks it off (kitBend); one knocked off at once is bent all the way as it goes (kitDetach), so the
+  // piece on the road keeps the shape. BOW: [a lid's fold (rad): its middle stands up, its outer half falls back towards the car; how far the
+  // hanging end of a bumper or a wing is pulled off the car, share of its length; how far its top edge leans out there, m]. A bumper and a wing
+  // stay level at the end that holds and curve down to the one that hangs. A bonnet the crumple zone has folded already (xCrush) and what the
+  // table's cars bend their own way (xtBent) are left alone; the doors, the mirrors and the side panels too (the dents are their bends)
+  const BOW = { hood: [0.42, 0, 0], trunk: [0.42, 0, 0], tailgate: [0.34, 0, 0], cover: [0.36, 0, 0], bumperF: [0, 0.075, 0.05], bumperR: [0, 0.13, 0.06], wing: [0, 0.05, 0.03], spoiler: [0, 0.05, 0.03] };
+  const bowSam = (v, name) => (v.xt && v.xOn && (name === 'hood' || name === 'bumperR' || name === 'wing' || name === 'spoiler')) || (name === 'hood' && !!v.xc && !!v.xc.cz && v.xc.cz.L > 0.12);
+  // points i0..i1 of a (their normals nn) bent by share q in the frame F: A the hinge, u its axis, e along the part from it, n the way it opens,
+  // L its length, th how far it hangs, end (1 / -1) which way along u is off the car. Every point moves square to e only: the steps add up
+  function bowPts(a, nn, i0, i1, F, B, q) {
+    const A = F.A, u = F.u, e = F.e, n = F.n, L = F.L, fold = B[0] * L * q, sag = F.th * L * q, off = F.end * B[1] * L * q, lean = F.end * B[2] * q / 0.2;
+    for (let i = i0 * 3; i < i1 * 3; i += 3) { const x = a[i] - A[0], y = a[i + 1] - A[1], z = a[i + 2] - A[2], t = clamp((x * e[0] + y * e[1] + z * e[2]) / L, 0, 1), h = clamp(x * n[0] + y * n[1] + z * n[2], -0.3, 0.3);
+      let wn, dn, wu, du, dh = 0;   // (how far along n and u; by t, by h)
+      if (fold) { const o = t > 0.5; wn = fold * (o ? 0.25 - 0.9 * (t - 0.5) : 0.5 * t); dn = fold * (o ? -0.9 : 0.5); wu = du = 0; }
+      else { wn = -sag * t * (1 - t); dn = -sag * (1 - 2 * t); wu = (off - lean * h) * t * t; du = 2 * (off - lean * h) * t; dh = -lean * t * t; }
+      a[i] += wn * n[0] + wu * u[0]; a[i + 1] += wn * n[1] + wu * u[1]; a[i + 2] += wn * n[2] + wu * u[2];
+      if (!nn) continue;
+      const nx = nn[i], ny = nn[i + 1], nz = nn[i + 2], cn = nx * n[0] + ny * n[1] + nz * n[2], cu = nx * u[0] + ny * u[1] + nz * u[2], ke = (dn * cn + du * cu) / L, kn = dh * cu;
+      const X = nx - ke * e[0] - kn * n[0], Y = ny - ke * e[1] - kn * n[1], Z = nz - ke * e[2] - kn * n[2], l = Math.hypot(X, Y, Z) || 1; nn[i] = X / l; nn[i + 1] = Y / l; nn[i + 2] = Z / l; }
+  }
+  // record H (kitLoosen's, or kitBendOff's of a part still in its place) bent on by share dq, with all it carries (as kitTurn)
+  function kitBow(v, H, dq) {
+    const K = v.kit, geo = v.body.geometry, RG = geo.userData.ranges, pa = geo.attributes.position.array, na = geo.attributes.normal.array, R = RG[H.n], B = BOW[H.n], u = H.u, A = H.A, s = H.s || 0;
+    const l = Math.hypot(H.r[0], H.r[1], H.r[2]); if (!(l > 0.02)) return;
+    const c0 = Math.cos(s) / l, s0 = Math.sin(s) / l, r = H.r, m = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]];   // (its frame as it has swung now)
+    const F = { A, u, e: [r[0] * c0 + m[0] * s0, r[1] * c0 + m[1] * s0, r[2] * c0 + m[2] * s0], n: [m[0] * c0 - r[0] * s0, m[1] * c0 - r[1] * s0, m[2] * c0 - r[2] * s0], L: H.bL || 0, th: H.th, end: 1 };
+    if (!F.L) { for (let i = R.o[0] * 3; i < R.o[1] * 3; i += 3) F.L = Math.max(F.L, (pa[i] - A[0]) * F.e[0] + (pa[i + 1] - A[1]) * F.e[1] + (pa[i + 2] - A[2]) * F.e[2]); H.bL = F.L; }
+    if (!(F.L > 0.1)) return; F.end = Math.abs(u[0]) < 0.5 ? 0 : u[0] * (H.x < 0 ? -1 : 1) < 0 ? -1 : 1;   // (a wing on a hinge of its model across the car: neither pulled off nor leaning)
+    for (const n of H.on) { const Q = RG[n]; if (n !== H.n && K.dead[n]) continue; for (const [a, b] of [Q.o, Q.i]) if (b > a) bowPts(pa, na, a, b, F, B, dq); }
+    for (const Q of K.hang || []) if (Q !== H && H.on.includes(Q.n)) bowPts(Q.A, null, 0, 1, F, B, dq);
+    if (H.tl.length) { const T = v.tail.geometry.attributes; for (let j = 0; j < H.tl.length; j += 2) bowPts(T.position.array, T.normal.array, H.tl[j], H.tl[j + 1], F, B, dq); T.position.needsUpdate = T.normal.needsUpdate = true; }
+    for (const k of H.gl) { const G = v.lights[k]; _hp[0] = G.x; _hp[1] = G.y; _hp[2] = G.z; bowPts(_hp, null, 0, 1, F, B, dq); G.set(_hp[0], _hp[1], _hp[2]); }
+    if (H.dec && v.dec && B[0]) {   // (the flat start number: up on the lid as it bends and along its slope there; with a crease too deep under it, gone)
+      const p = v.dec.position, hs = 0.43 * v.dec.scale.x, t = ((p.x - A[0]) * F.e[0] + (p.y - A[1]) * F.e[1] + (p.z - A[2]) * F.e[2]) / F.L, f = (x) => x > 0.5 ? 0.25 - 0.9 * (Math.min(1, x) - 0.5) : 0.5 * Math.max(0, x);
+      const a = f(t - hs / F.L), b = f(t + hs / F.L), w = Math.max(f(t), (a + b) / 2) * B[0] * F.L * dq; p.x += w * F.n[0]; p.y += w * F.n[1]; p.z += w * F.n[2];
+      v.dec.quaternion.premultiply(_hq.setFromAxisAngle(_hv.set(u[0], u[1], u[2]), Math.atan((b - a) * F.L / (2 * hs) * B[0] * dq)));
+      if (v.dec.visible && Math.abs(t - 0.5) * F.L < hs && 0.7 * B[0] * (H.bq + dq) * hs > 0.06) { v.dec.visible = false; v.dec.userData.dmgHid = 1; } }
+    geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; K.ver++; kitPanes(v, R, true);
+  }
+  function kitBend(v, c, name, P) {
+    let H = null; for (let j = 0; j < v.kit.hang.length; j++) if (v.kit.hang[j].n === name) H = v.kit.hang[j];
+    if (!H) return; const q = Math.floor(clamp((Core.partDz(c, name, P) / P.th - 0.66) / 0.29, 0, 1) * 8 + 1e-6) / 8;
+    if (!(q > H.bq) || bowSam(v, name)) return;
+    kitBow(v, H, q - H.bq); H.bq = q; if (BOW[name][0]) H.lo = H.k[3] * H.th * (1 - 0.35 * q);   // (folded it shuts less far: its edge hangs lower)
+  }
+  // part `name` about to go: bent to the end (kitDetach)
+  function kitBendOff(v, c, name) {
+    const K = v.kit, B = BOW[name]; if (bowSam(v, name)) return;
+    let H = null; for (const Q of K.hang || []) if (Q.n === name) H = Q;
+    if (!H) {   // (not loose before: about the hinge it would have hung by)
+      const R = v.body.geometry.userData.ranges[name], a = v.body.geometry.attributes.position.array, n = R.o[1] - R.o[0], b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], m = [0, 0, 0]; if (n < 3) return;
+      for (let i = R.o[0]; i < R.o[1]; i++) for (let q = 0; q < 3; q++) { const w = a[i * 3 + q]; if (w < b[q]) b[q] = w; if (w > b[q + 3]) b[q + 3] = w; m[q] += w / n; }
+      const end = m[0] < 0 ? -1 : 1; H = { n: name, on: [name], tl: [], gl: [], dec: false, s: 0, th: 0.2, bq: 0, x: m[0] };
+      if (B[0]) { const xe = Math.abs(b[0]) < Math.abs(b[3]) ? b[0] : b[3]; let ye = -1e9; for (let i = R.o[0]; i < R.o[1]; i++) if (Math.abs(a[i * 3] - xe) < 0.06 && a[i * 3 + 1] > ye) ye = a[i * 3 + 1];
+        H.A = [xe, ye, m[2]]; H.u = [0, 0, end]; H.r = [m[0] - xe, m[1] - ye, 0]; }
+      else { const hiR = m[0] > 0 ? c.cd[1] >= c.cd[0] : c.cd[3] >= c.cd[2]; H.A = [m[0], (b[1] + b[4]) / 2, hiR ? b[2] : b[5]]; H.u = [hiR ? 1 : -1, 0, 0]; H.r = [0, 0, m[2] - H.A[2]]; }
+    }
+    if (H.bq < 1) { kitBow(v, H, 1 - H.bq); H.bq = 1; }
+  }
   // part `name` off: its live ranges copied (its piece's geometry, v.loose[name]), collapsed, its bits and sparks once where it was; what was on it goes
   function kitDetach(v, c, name, x, y, z, h, nOff) {
     const K = v.kit, geo = v.body.geometry, U = geo.userData, R = U.ranges[name]; K.dead[name] = 1; K.ver++; if (!R) return;
     const pa = geo.attributes.position.array, na = geo.attributes.normal.array, ca = geo.attributes.color.array, no = R.o[1] - R.o[0], n = no + R.i[1] - R.i[0];
     if (!n) return;
+    if (XC.body && BOW[name]) kitBendOff(v, c, name);
     // the copy: the ranges as they are now (dented, scraped, loose, frosted), car space: the shell first, then its lining and what is inside
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), cen = [0, 0, 0], ai = geo.attributes.aIn ? geo.attributes.aIn.array : null, A = new Uint8Array(n); let j = 0;
     for (const [a, b] of [R.o, R.i]) { if (b <= a) continue; P.set(pa.subarray(a * 3, b * 3), j * 3); N.set(na.subarray(a * 3, b * 3), j * 3); C.set(ca.subarray(a * 3, b * 3), j * 3); if (ai) A.set(ai.subarray(a, b), j); j += b - a; }
