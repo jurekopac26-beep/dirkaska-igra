@@ -10034,11 +10034,12 @@ const Render = (function () {
     _xg = Math.pow(1 - q, 1.3); _xh = h; _xds = s; return _xg * (K.end ? Math.pow(h, 1.6) : h);
   }
   // the folds the press leaves (after xPress): sheet does not shrink, it buckles; shortened by e along the blow, its zigzag of L0 rises by
-  // what the length needs. An end: folds across the car, one behind the other; a flank: slanting creases at the press's edges
-  function xFold(K, ex, y, ez, r1) {
+  // what the length needs. An end: folds across the car, one behind the other; a flank: slanting creases at the press's edges. Never more
+  // than a share of how deep the metal went in there (amt): a graze of 6 cm creases by 1-2 cm, not by 5
+  function xFold(K, ex, y, ez, r1, amt) {
     const g = _xg, L0 = 0.8, e = Math.min(0.75, K.end ? K.d * 1.6 / K.fr * Math.pow(_xh, 0.6) * g : 3.6 * K.d / K.fr * g * (1 - g)), w = 1 - e;
     const p = (K.end ? _xds : ez * K.fx - ex * K.fz + 0.35 * (y - K.py)) / L0 + 0.15 * r1, t = 4 * Math.abs(p - Math.floor(p + 0.5)) - 1;
-    return t * 0.085 * L0 * Math.sqrt(1 - w * w);
+    return t * Math.min(0.085 * L0 * Math.sqrt(1 - w * w), 0.35 * Math.sqrt(K.d * amt));
   }
   // one cluster's push of the intact point i (out: dx, dy, dz, its depth there, its crumple); false: out of its reach
   function xPush(K, xc, x, y, z, i, out) {
@@ -10050,7 +10051,7 @@ const Render = (function () {
     const B = xc.B, amt = K.d * f, up = clamp((y - B.y0) / B.H, 0, 1), topW = Core.sstep(B.y0 + B.H * 0.4, B.y0 + B.H * 0.55, y);
     let ox = K.dx * amt, oy = -0.1 * amt * up, oz = K.dz * amt;
     const r1 = i >= 0 ? xc.r1[i] : 0.5, r2 = i >= 0 ? xc.r2[i] : 0.5; let cr = ((r1 - 0.5) * 0.75 + (r2 - 0.5) * 0.35) * (0.04 + 0.22 * amt) * Math.min(1, amt / 0.05);
-    if (K.P && f > 0 && amt > 0.015 && i >= 0) cr = cr * 0.25 + xFold(K, ex, y, ez, r1);   // (P7: folds with edges, not only bumps)
+    if (K.P && f > 0 && amt > 0.015 && i >= 0) cr = cr * 0.25 + xFold(K, ex, y, ez, r1, amt);   // (P7: folds with edges, not only bumps)
     let nx = x / (B.hx * B.hx), nz = z / (B.hw * B.hw); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
     oy += cr * topW; ox += nx * cr * (1 - topW); oz += nz * cr * (1 - topW);
     if (K.end) {   // the crushed end's underside folds up with it, the deeper the crush the more: the chassis rails, the bay's floor and the bumper's lower edge bend upward (no wall down to the road)
