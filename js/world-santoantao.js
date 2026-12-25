@@ -142,7 +142,18 @@
           else if (C === cov && Math.hypot(a - R * 0.35, b - R * 0.35) < R * 1.02 && cov[q] < 0.05) tone[q] = Math.min(tone[q], 0.3); } } };   // (its shadow on the ground, down and to the right)
       put(cov, 330, 5, 19); put(cov2, 60, 14, 46);
       const im = x.createImageData(S, S), d = im.data; for (let k = 0; k < S * S; k++) { d[k * 4] = 255 * tone[k]; d[k * 4 + 1] = 255 * cov[k]; d[k * 4 + 2] = 255 * cov2[k]; d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
-    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT });
+    const leafT = tex(512, (x, S) => {   // crowns and bushes: rosettes of leaves over dark gaps (as many metres to the tile as the plant's uv says)
+      const r = rng(5241), gy = (v) => { v = Math.round(clamp(v, 0, 255)); return `rgb(${v},${v},${v})`; };
+      x.fillStyle = gy(30); x.fillRect(0, 0, S, S);
+      for (let k = 0; k < 760; k++) { const X = r() * S, Y = r() * S, R = 11 + r() * 15, nb = 7 + Math.floor(r() * 5), t = 92 + r() * 74, a0 = r() * TAU, L = []; for (let b = 0; b < nb; b++) L.push(0.72 + r() * 0.4, 0.86 + r() * 0.28);
+        for (const ox of X < 32 ? [0, S] : X > S - 32 ? [0, -S] : [0]) for (const oy of Y < 32 ? [0, S] : Y > S - 32 ? [0, -S] : [0]) { x.save(); x.translate(X + ox, Y + oy);
+          const gr = x.createRadialGradient(0, 0, 0, 0, 0, R * 1.2); gr.addColorStop(0, 'rgba(12,12,12,0.7)'); gr.addColorStop(0.7, 'rgba(12,12,12,0.42)'); gr.addColorStop(1, 'rgba(12,12,12,0)'); x.fillStyle = gr; x.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
+          for (let b = 0; b < nb; b++) { const a = a0 + b / nb * TAU, l = R * L[b * 2]; x.fillStyle = gy(t * L[b * 2 + 1] * (1 - 0.3 * Math.sin(a))); x.beginPath(); x.ellipse(Math.cos(a) * l * 0.52, Math.sin(a) * l * 0.52, l * 0.5, l * 0.17, a, 0, TAU); x.fill(); }
+          x.restore(); } }
+      const im = x.getImageData(0, 0, S, S), d = im.data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; m /= S * S;
+      for (let k = 0; k < d.length; k += 4) d[k] = d[k + 1] = d[k + 2] = clamp(d[k] / m * 127, 0, 255);
+      x.putImageData(im, 0, 0); });
+    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, leaf: leafT });
   }
   const SA_GLSL = `
 uniform sampler2D saRockT, saTurfT, saClumpT;
@@ -211,6 +222,24 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
         diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch ); }
       else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL ); } }`); };
     m.customProgramCacheKey = () => 'ouCutsaScen'; return m;
+  }
+  // the plants' material: a crown or a bush (uv 1, metres to the tile) wears the leaves' texture by its place in the world, darker underneath, and its
+  // outline is ragged (the gaps between the leaves let through where the crown turns away from the camera); a blade (uv 2) is lit alike on both sides
+  function saLeaf(m) {
+    const tx = saGroundTex(), base = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saLeafT = { value: tx.leaf };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLfU; varying vec3 vLfN;').replace('#include <begin_vertex>', `#include <begin_vertex>
+vLfU = uv; vLfN = normal;
+#ifdef USE_INSTANCING
+mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lfM[ 0 ] ), dot( lfM[ 1 ], lfM[ 1 ] ), dot( lfM[ 2 ], lfM[ 2 ] ) ) );
+#endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront')
+        .replace('#include <common>', '#include <common>\nuniform sampler2D saLeafT; varying vec2 vLfU; varying vec3 vLfN;').replace('#include <color_fragment>', `#include <color_fragment>
+  if ( vLfU.x > 0.5 && vLfU.x < 1.5 ) { vec3 lfN = normalize( vLfN ), lfW = pow( abs( lfN ), vec3( 5.0 ) ), lfP = vOuW / vLfU.y; lfW /= lfW.x + lfW.y + lfW.z;
+    float lfT = texture2D( saLeafT, lfP.zy ).r * lfW.x + texture2D( saLeafT, lfP.xz ).r * lfW.y + texture2D( saLeafT, lfP.xy ).r * lfW.z;
+    if ( lfT < 0.47 * ( 1.0 - smoothstep( 0.05, 0.6, abs( dot( lfN, normalize( ouCam - vOuW ) ) ) ) ) ) discard;
+    diffuseColor.rgb *= ( 0.3 + 1.4 * lfT ) * mix( 0.6, 1.08, smoothstep( -0.7, 0.6, lfN.y ) ); }`); };
+    m.customProgramCacheKey = () => 'ouCutsaLeaf'; return m;
   }
   // a block of basalt: its foot half a metre in the ground (dark where it goes in, so World's contact strips are not needed round it), an outline of
   // 5-7 uneven corners, steep sides, a low top; the light between its faces and a round stone's
@@ -398,37 +427,40 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
       txt(n, x0 + 256, y0 + 66, 52, warn ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (sA2Tex = t);
   }
-  function saTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a cypress (a narrow dark column), 1 a eucalyptus (a tall pale
-    // trunk, an open grey-green crown), 2 an acacia (a flat umbrella of a crown on a leaning trunk), 3 a shrub (a rounded dark green mound), 4 an agave
-    // (a rosette of stiff grey-green leaves), 5 a tuft of grass (straw-tipped blades), 6 the same for the verge, of
-    // fewer triangles (there are thousands in view: five flat blades, their tips seen from above only)
-    const g = new GB(), R = rng(980 + kind), rs = API.ROCK_SMOOTH, frond = (cx, cy, cz, a, L, lift, droop, w, col, tip) => {
-      const ux = Math.cos(a), uz = Math.sin(a), px = -uz * w, pz = ux * w, m = [cx + ux * L * 0.55, cy + lift, cz + uz * L * 0.55], e = [cx + ux * L, cy + lift - droop, cz + uz * L];
-      const b = [cx, cy, cz], l1 = [m[0] + px, m[1], m[2] + pz], r1 = [m[0] - px, m[1], m[2] - pz], up = [cx, cy + 1, cz], dn = [cx, cy - 1, cz];
-      g.triO(b, l1, m, col, dn, col, col); g.triO(b, m, l1, col, up, col, col); g.triO(b, m, r1, col, dn, col, col); g.triO(b, r1, m, col, up, col, col);
-      g.triO(l1, e, m, col, dn, tip, col); g.triO(l1, m, e, col, up, col, tip); g.triO(m, e, r1, col, dn, tip, col); g.triO(m, r1, e, col, up, col, tip); };
+  function saTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them), the trees' crowns soft balls: 0 a cypress (a slim cone), 1 a eucalyptus (a tall
+    // pale trunk, an open crown), 2 an acacia (a low spreading crown), 3 a bush of spurge (Euphorbia tuckeyana: a dome of leaf rosettes), 4 an agave or a
+    // furcraea (a rosette of sword leaves), 5 a grass tuft, 6 the verge's small one
+    const g = new GB(true), R = rng(980 + kind), rs = API.ROCK_SMOOTH, dn = [0, -9, 0], mx = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const bark = () => { g.dUV = [0, 0]; }, leaf = (m) => { g.dUV = [1, m]; };
+    const blade = (a, r0, L, h, wb, c0, c1, bent) => {   // (one or two triangles, seen from both sides; its light the ground's: the normal up and a little outwards)
+      const ux = Math.cos(a), uz = Math.sin(a), n = [ux * 0.3, 0.95, uz * 0.3], px = -uz * wb, pz = ux * wb, b = [ux * r0, 0, uz * r0], t = [ux * (r0 + L), h, uz * (r0 + L)];
+      if (bent) { const X = ux * (r0 + L * 0.42), Z = uz * (r0 + L * 0.42), y = h * 0.82, l = [X + px, y, Z + pz], q = [X - px, y, Z - pz], cm = mx(c0, c1, 0.65); t[1] = h * 0.9; g.triON(b, l, q, n, n, n, dn, c0, cm, cm); g.triON(l, q, t, n, n, n, dn, cm, cm, c1); }
+      else g.triON([b[0] + px, 0, b[2] + pz], [b[0] - px, 0, b[2] - pz], t, n, n, n, dn, c0, c0, c1); };
+    const sword = (a, el, L, w, c0, c1) => {   // (a stiff leaf, a channel along it: its halves catch the light each in its own way)
+      const ux = Math.cos(a), uz = Math.sin(a), px = -uz, pz = ux, ce = Math.cos(el), se = Math.sin(el) * 1.6, X = L * ce, Y = L * se, b = [ux * 0.03, 0.02, uz * 0.03], t = [ux * X, 0.02 + Y * 0.94, uz * X], k = 0.4;
+      const l = [ux * X * k + px * w, 0.05 + Y * k + w * 0.5, uz * X * k + pz * w], r = [ux * X * k - px * w, 0.05 + Y * k + w * 0.5, uz * X * k - pz * w];
+      const nn = (q) => { const v = [-ux * se * 0.5 - px * q, ce + 0.35, -uz * se * 0.5 - pz * q], d = Math.hypot(v[0], v[1], v[2]); return [v[0] / d, v[1] / d, v[2] / d]; }, nl = nn(0.6), nr = nn(-0.6), cm = mx(c0, c1, 0.3);
+      g.triON(b, l, t, nl, nl, nl, dn, c0, cm, c1); g.triON(b, r, t, nr, nr, nr, dn, c0, cm, c1); };
+    API.ROCK_SMOOTH = true;
     if (kind === 0) {
-      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.022, 0.12, 4, [0.4, 0.33, 0.26], null, 0.016);
-      ico(g, 0, 0.42, 0, 0.16, 2.5, [0.2, 0.3, 0.16], R, 0.2); ico(g, 0, 0.7, 0, 0.1, 2.3, [0.23, 0.33, 0.18], R, 0.25);
+      bark(); cyl(g, 0, -0.02, 0, 0.022, 0.16, 4, [0.4, 0.34, 0.27], null, 0.018); leaf(5);
+      ico(g, 0, 0.33, 0, 0.185, 1.25, [0.215, 0.27, 0.165], R, 0.25); ico(g, 0.01, 0.56, -0.01, 0.14, 1.5, [0.225, 0.285, 0.175], R, 0.25); ico(g, 0, 0.8, 0.005, 0.08, 2.4, [0.24, 0.3, 0.185], R, 0.25);
     } else if (kind === 1) {
-      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.025, 0.64, 4, [0.72, 0.68, 0.6], null, 0.018);
-      const cs = [[0.36, 0.44, 0.3], [0.4, 0.47, 0.33], [0.33, 0.41, 0.28]];
-      ico(g, 0, 0.78, 0, 0.2, 1.1, cs[0], R, 0.4); ico(g, 0.14, 0.66, 0.08, 0.15, 1.0, cs[1], R, 0.4); ico(g, -0.13, 0.7, -0.1, 0.15, 1.1, cs[2], R, 0.4); ico(g, 0.02, 0.9, 0.05, 0.12, 0.8, cs[1], R, 0.4);
+      bark(); cyl(g, 0, -0.02, 0, 0.02, 0.72, 4, [0.66, 0.62, 0.55], null, 0.011); cyl(g, 0.05, 0.46, 0.03, 0.009, 0.26, 3, [0.62, 0.58, 0.51], null, 0.006); leaf(8);
+      const cs = [[0.33, 0.385, 0.27], [0.37, 0.42, 0.3], [0.3, 0.35, 0.245]];
+      ico(g, 0.0, 0.86, 0.02, 0.15, 0.95, cs[1], R, 0.45); ico(g, 0.15, 0.7, 0.07, 0.13, 0.8, cs[0], R, 0.45); ico(g, -0.14, 0.74, -0.08, 0.135, 0.85, cs[2], R, 0.45); ico(g, -0.05, 0.56, 0.12, 0.09, 0.8, cs[0], R, 0.45);
     } else if (kind === 2) {
-      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.03, 0.66, 4, [0.36, 0.3, 0.24], null, 0.02); cyl(g, 0.06, 0.5, 0.02, 0.016, 0.3, 3, [0.36, 0.3, 0.24], null, 0.01);
-      ico(g, 0, 0.8, 0, 0.4, 0.3, [0.3, 0.4, 0.18], R, 0.25); ico(g, 0.12, 0.9, 0.06, 0.26, 0.32, [0.36, 0.45, 0.21], R, 0.25); ico(g, -0.16, 0.74, -0.1, 0.24, 0.3, [0.28, 0.37, 0.17], R, 0.25);
+      bark(); cyl(g, 0, -0.02, 0, 0.032, 0.6, 4, [0.35, 0.3, 0.25], null, 0.02); cyl(g, 0.09, 0.42, 0.03, 0.016, 0.3, 3, [0.35, 0.3, 0.25], null, 0.01); leaf(6);
+      ico(g, 0.02, 0.76, 0, 0.32, 0.6, [0.29, 0.345, 0.19], R, 0.3); ico(g, 0.27, 0.68, 0.14, 0.22, 0.62, [0.33, 0.385, 0.215], R, 0.3); ico(g, -0.25, 0.66, -0.12, 0.23, 0.6, [0.27, 0.325, 0.18], R, 0.3);
     } else if (kind === 3) {
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.52, 0.8, [0.3, 0.4, 0.2], R, 0.4); ico(g, 0.28, 0.32, 0.16, 0.32, 0.85, [0.35, 0.44, 0.22], R, 0.4); ico(g, -0.24, 0.3, -0.18, 0.3, 0.8, [0.27, 0.36, 0.19], R, 0.4);
+      leaf(3.2); ico(g, 0, 0.36, 0, 0.5, 0.95, [0.31, 0.335, 0.235], R, 0.28); ico(g, 0.34, 0.24, 0.2, 0.3, 0.95, [0.34, 0.36, 0.255], R, 0.3); ico(g, -0.3, 0.22, -0.24, 0.28, 0.9, [0.285, 0.31, 0.22], R, 0.3);
     } else if (kind === 4) {
-      const lc = [[0.4, 0.5, 0.42], [0.45, 0.54, 0.44]], tp = [0.52, 0.56, 0.42];
-      for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + R() * 0.3, up = k % 2 ? 0.55 : 0.32; frond(0, 0.03, 0, a, 0.5 - up * 0.3, up, -up * 0.6, 0.07, lc[k % 2], tp); }
-    } else if (kind === 6) {
-      const gc = [[0.5, 0.52, 0.28], [0.58, 0.56, 0.32]], gt = [0.72, 0.66, 0.42];
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.6, L = 0.3 + R() * 0.12, ux = Math.cos(a), uz = Math.sin(a), c = gc[k % 2], b = [0, 0, 0], l1 = [ux * L * 0.5 - uz * 0.045, 0.62, uz * L * 0.5 + ux * 0.045], r1 = [ux * L * 0.5 + uz * 0.045, 0.62, uz * L * 0.5 - ux * 0.045], e = [ux * L, 0.94, uz * L];
-        g.triO(b, l1, r1, c, [ux * L, 0, uz * L], c, c); g.triO(b, l1, r1, c, [0, 1, 0], c, c); g.triO(l1, r1, e, c, [ux * L, 0, uz * L], c, gt); }
+      g.dUV = [2, 0]; const c0 = [0.47, 0.5, 0.36], cg = [[0.33, 0.4, 0.31], [0.38, 0.45, 0.34]], dry = [0.5, 0.42, 0.29], tp = [0.3, 0.29, 0.21];
+      for (const [n, e0, e1, L, w] of [[9, 0.16, 0.42, 0.56, 0.05], [8, 0.62, 0.86, 0.55, 0.052], [5, 1.08, 1.32, 0.5, 0.045]]) { const a0 = R() * TAU; for (let k = 0; k < n; k++) { const c = e0 < 0.2 && k % 4 === 1 ? dry : cg[k % 2]; sword(a0 + (k + (R() - 0.5) * 0.5) / n * TAU, lerp(e0, e1, R()), L * (0.88 + R() * 0.2), w, mx(c0, c, e0 < 0.2 ? 0.7 : 0.35), mx(c, tp, 0.45)); } }
     } else {
-      const gc = [[0.5, 0.52, 0.28], [0.58, 0.56, 0.32]], gt = [0.72, 0.66, 0.42];
-      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5; frond(0, 0, 0, a, 0.28 + R() * 0.12, 0.62, -0.3, 0.035, gc[k % 2], gt); }
+      g.dUV = [2, 0]; const big = kind === 5, c0 = [0.27, 0.25, 0.17], tip = [[0.68, 0.62, 0.44], [0.58, 0.54, 0.38], [0.5, 0.5, 0.33]], n1 = big ? 11 : 5, n2 = big ? 13 : 5, a0 = R() * TAU;
+      for (let k = 0; k < n1; k++) blade(a0 + (k + (R() - 0.5) * 0.7) / n1 * TAU, 0.03, 0.34 + R() * 0.16, 0.5 + R() * 0.3, 0.034, c0, tip[k % 3], true);
+      for (let k = 0; k < n2; k++) blade(a0 + (k + 0.5 + (R() - 0.5) * 0.7) / n2 * TAU, 0.02 + R() * 0.06, 0.06 + R() * 0.2, 0.7 + R() * 0.3, 0.036, c0, tip[(k + 1) % 3], false);
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -811,7 +843,7 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
           if (P.n6(x, z) < 0.22 + r3 * 0.25) continue;   // (in patches, not a lawn)
           const v = vergeAt(x, z); if (!v || Math.abs(v.i - i) > 1 || v.o < w + 0.7 || excluded(x, z) || pathD(x, z) < 0.8) continue;
           const h = (0.3 + r1 * 0.32) * (0.7 + 0.5 * u);
-          tk[6].add(x, v.y - 0.05, z, r2 * 70, 0.65 + r2 * 0.6, h, [1.08 + r3 * 0.16, 1.0 + r1 * 0.08, 0.9]);
+          tk[6].add(x, v.y - 0.04, z, r2 * 70, 0.6 + r2 * 0.55, h, [0.88 + r3 * 0.22, 0.9 + r3 * 0.16 + r1 * 0.06, 0.88 + r3 * 0.18]);
         }
       }
       API.ROCK_SMOOTH = false;
@@ -826,8 +858,8 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
     /* ---- the plants (instanced per 96 m chunk): on the grassy slopes tufts of grass near the road, shrubs and agaves; in the shrubland the shrubs,
        agaves and a few acacias; the trees (cypresses, eucalyptus, acacias) where the canopy height model has crowns (def.ch: saCrowns), at their
        heights; where it has none (by the road it covers all) the land cover's trees are shrubs; a few by the fields; none on the bare rock ---- */
-    const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(saTreeGeo(k), tMatT, 96));
+    const tMatT = saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)), tMatB = saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut));   // (the second one the blades': single triangles)
+    const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(saTreeGeo(k), k > 3 ? tMatB : tMatT, 96));
     const KR = saCrowns(def);
     let nTrees = 0, nShrubs = 0, nCrowns = 0;
     {
@@ -860,7 +892,7 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
       }
       if (KR) {   // the trees where the canopy height model has crowns: in each of its 8 m cells up to four (spots of 4 m), as many as its cover, about
         // as high as its top (the model's 90th percentile); the tallest eucalyptus and cypresses, the lower ones mostly acacias
-        const ch = KR.ch, RC = rng(4842), h2 = ch.cell / 2, PC = [0, 0.22, 0.5, 0.9], rCr = [0.15, 0.3, 0.4];   // (rCr: the crowns' reach of saTreeGeo's cypress, eucalyptus and acacia, in the tree's width)
+        const ch = KR.ch, RC = rng(4842), h2 = ch.cell / 2, PC = [0, 0.22, 0.5, 0.9], rCr = [0.19, 0.3, 0.52];   // (rCr: the crowns' reach of saTreeGeo's cypress, eucalyptus and acacia, in the tree's width)
         for (let j = 0; j < ch.nz; j++) for (let i = 0; i < ch.nx; i++) {
           const k = j * ch.nx + i, lv = KR.cov[k]; if (!lv) continue;
           const top = KR.top[k];
@@ -891,7 +923,7 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
     {
       const RW = rng(4851); let nB = 0;
       const free = (x, z, r) => !excluded(x, z) && !(vrNear(x, z).dd < r), far = (x, z, m) => { const d = vrDist(x, z); return d > m || d > LOD.cap(m); };   // (far: past m metres from the road, at every quality: the camera behind the car sees no stone there)
-      const block = (x, z, r) => { if (!free(x, z, r + 0.5) || vrLC(x, z) === 6) return; saBoulder(scen.get(x, z), x, z, r, r * (0.55 + RW() * 0.6), RW); nB++; };
+      const block = (x, z, r) => { if (!free(x, z, r + 0.5) || vrLC(x, z) === 6 || caSlope(x, z) > 0.9) return; saBoulder(scen.get(x, z), x, z, r, r * (0.55 + RW() * 0.6), RW); nB++; };
       const heap = (x, z, n, r0, r1, w) => { for (; n > 0; n--) block(x + (RW() - 0.5) * w, z + (RW() - 0.5) * w, r0 + Math.pow(RW(), 1.8) * (r1 - r0)); };
       for (let s = 6; s < T.len - 6; s += 5) for (const side of [-1, 1]) {   // stones beside the road, the most of them near it
         if (RW() > 0.34) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 30, [x, z] = onSide(s, side, o); block(x, z, 0.14 + Math.pow(RW(), 2) * 0.42); }
