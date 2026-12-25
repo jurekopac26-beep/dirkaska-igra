@@ -99,35 +99,36 @@
       for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) { const L = EH.get(a * 65536 + b); if (!L) continue;
         for (let q = 0; q < L.length; q += 4) { const ax = L[q], az = L[q + 1], vx = L[q + 2] - ax, vz = L[q + 3] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1e-9), 0, 1), dx = x - ax - vx * t, dz = z - az - vz * t, dd = dx * dx + dz * dz; if (dd < best) best = dd; } }
       return Math.sqrt(best); };
-    const H = new Float32Array(n), SD = new Float32Array(n);
+    const H = new Float32Array(n), SD = new Float32Array(n), H0 = new Float32Array(n);   // (H0: the banks as they were drawn before; only where the paths' tree-free strips lie goes by it, and with them the trees' random numbers)
     for (let k = 0; k < n; k++) {
       let sd = pond[k] ? -sdL[k] : sdW[k];
       if (Math.abs(sd) < 14) { const e = edgeD(G.x0 + (k % G.nx) * c, G.z0 + Math.floor(k / G.nx) * c); if (e < 15) sd = pond[k] ? -e : e; }
       SD[k] = sd;   // (+ on the land, metres to the waterline)
-      // the height, from the distance to the water only near its edge (a smooth waterline): the bed under the water, the bank rising out of it,
-      // steep (3 m) beside the circuit, where the verges stay level with the road, gentle (9 m) elsewhere
+      // the height, from the distance to the water only near its edge: the bed under the water, the bank rising out of it, steep (3 m) beside the
+      // circuit, where the verges stay level with the road, gentle (9 m) elsewhere; one slope on both sides of the water's outline, so that the
+      // mesh between two nodes meets the water where the outline runs (no teeth along the shore)
       const tgt = dT[k] < 26 ? lerp(-0.03, -0.14, sstep(17, 26, dT[k])) : -0.14;
-      let h;
-      if (sd <= 0) h = WL - 0.35 + Math.max(-3.2, sd * 0.4);
-      else h = lerp(lerp(WL - 0.35, tgt, sstep(0, 3, sd)), lerp(WL - 0.35, tgt, sstep(0, 9, sd)), sstep(26, 40, dT[k]));
-      H[k] = h;
+      const up = (tgt - WL) / lerp(3, 9, sstep(26, 40, dT[k]));   // (the bank's slope)
+      H[k] = sd > 0 ? Math.min(tgt, WL + sd * up) : WL + Math.max(-3.55, sd > -4 ? sd * up : -4 * up + (sd + 4) * 0.4);
+      H0[k] = sd <= 0 ? WL - 0.35 + Math.max(-3.2, sd * 0.4) : lerp(lerp(WL - 0.35, tgt, sstep(0, 3, sd)), lerp(WL - 0.35, tgt, sstep(0, 9, sd)), sstep(26, 40, dT[k]));
     }
     for (const [d, sd, ang, hw] of T.def.junctions || []) {   // (a junction's mouth: the ground level with the road, the furniture stands on it)
       const a = ang * Math.PI / 180, JO = T.def.junctionOff || 11.5, ct = Math.cos(a) / Math.sin(a), e = hw / Math.sin(a), qa = Math.min(T.w * ct, (T.w + JO) * ct) - e - 4.5, qb = Math.max(T.w * ct, (T.w + JO) * ct) + e + 4.5;
       for (let q = qa - 2; q <= qb + 2; q += 1.5) for (let l = T.w; l <= T.w + JO + 1; l += 1.5) { const p = K.atSf(((T.startS + d + q) % T.len + T.len) % T.len, sd * l), ia = Math.round((p[0] - G.x0) / c), ib = Math.round((p[1] - G.z0) / c);
-        for (let ee = -1; ee <= 1; ee++) for (let f = -1; f <= 1; f++) { const kk = (ib + f) * G.nx + ia + ee; if (kk >= 0 && kk < n && SD[kk] > 3) H[kk] = Math.max(H[kk], -0.02); } }
+        for (let ee = -1; ee <= 1; ee++) for (let f = -1; f <= 1; f++) { const kk = (ib + f) * G.nx + ia + ee; if (kk >= 0 && kk < n && SD[kk] > 3) for (const A of [H, H0]) A[kk] = Math.max(A[kk], -0.02); } }
     }
-    MG = Object.assign(G, { wet, kind, H, SD, dT, x1: G.x0 + (G.nx - 1) * c, z1: G.z0 + (G.nz - 1) * c });
+    MG = Object.assign(G, { wet, kind, H, H0, SD, dT, x1: G.x0 + (G.nx - 1) * c, z1: G.z0 + (G.nz - 1) * c });
     return MG;
   }
   function gAt(A, x, z) {   // bilinear lookup in a grid array of MG
     const G = MG, gx = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), gz = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * G.nx + i;
     return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + G.nx] * (1 - u) + A[k + G.nx + 1] * u) * v;
   }
-  function mtGround(x, z) {   // the ground mesh's surface (the same two triangles per cell)
-    const G = MG; if (!G) return -0.14;
+  const mtGround = (x, z) => MG ? mtAt(MG.H, x, z) : -0.14;   // the ground mesh's surface
+  function mtAt(A, x, z) {   // (a height array on the mesh's two triangles per cell)
+    const G = MG;
     if (x < G.x0 || z < G.z0 || x > G.x1 || z > G.z1) return WL - 3;
-    const gx = (x - G.x0) / G.c, gz = (z - G.z0) / G.c, i = Math.min(G.nx - 2, Math.floor(gx)), j = Math.min(G.nz - 2, Math.floor(gz)), u = gx - i, v = gz - j, A = G.H, k = j * G.nx + i;
+    const gx = (x - G.x0) / G.c, gz = (z - G.z0) / G.c, i = Math.min(G.nx - 2, Math.floor(gx)), j = Math.min(G.nz - 2, Math.floor(gz)), u = gx - i, v = gz - j, k = j * G.nx + i;
     return u + v <= 1 ? A[k] + u * (A[k + 1] - A[k]) + v * (A[k + G.nx] - A[k]) : A[k + G.nx + 1] + (1 - u) * (A[k + G.nx] - A[k + G.nx + 1]) + (1 - v) * (A[k + 1] - A[k + G.nx + 1]);
   }
   // a convex polygon [[x, z], ...] cut by the half-plane a x + b z + c >= 0
@@ -205,7 +206,7 @@
     tag(() => mtJunctions(ctx), 'mtJunctions');
     let fadeB = null; tag(() => { fadeB = mtBrv(ctx); }, 'mtBrv');
     let fade = null; tag(() => { fade = mtBridges(ctx); }, 'mtBridges');   // (before the trees: none through the ramp)
-    tag(() => mtTrees(ctx), 'mtTrees');
+    tag(() => mtTrees(ctx), 'mtTrees'); MG.H0 = null;
     tag(() => mtBasin(ctx), 'mtBasin');
     const ships = mtShips(ctx), far = mtFar(ctx);
     out.dyn.ext = (t, car, cam) => { ships(t); far(cam); fade(t, car); fadeB(t, car); };
@@ -339,7 +340,7 @@
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
     }
     // the car parks (asphalt), the plazas (paving) and the beaches (sand): OSM outlines, a few cm over the ground
-    const OV = { parking: [C.tex.asphalt, [0.8, 0.8, 0.82], 8], gravel: [C.tex.makadam, [0.82, 0.88, 1.03], 5], pedestrian: [C.tex.paving, [0.95, 0.93, 0.88], 3], plaza: [C.tex.paving, [0.95, 0.93, 0.88], 3], sand: [C.tex.sand, [1.0, 0.95, 0.8], 6], beach: [C.tex.sand, [1.0, 0.95, 0.8], 6] };
+    const OV = { parking: [C.tex.asphalt, [0.8, 0.8, 0.82], 8], gravel: [C.tex.makadam, [0.79, 0.9, 1.08], 5], pedestrian: [C.tex.paving, [0.95, 0.93, 0.88], 3], plaza: [C.tex.paving, [0.95, 0.93, 0.88], 3], sand: [C.tex.sand, [0.88, 0.88, 0.96], 6], beach: [C.tex.sand, [1.0, 0.95, 0.8], 6] };
     const ov = {}, near = C.near;
     for (const [lu, ring] of C.D.lu) { const cl = lu === 'parking' && mtIs(MT_GRAVEL, ring) ? 'gravel' : lu === 'pitch' && mtIs(MT_COURTS, ring) ? 'sand' : lu, o = OV[cl]; if (!o || ring.length < 3) continue;
       const pts = ring.map(p => new THREE.Vector2(p[0], p[1])); if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
@@ -763,8 +764,9 @@
       if (deck) mtDeck(scen);
       for (const p of P) {
         if (deck) { mk(p[0], p[1], hm + 1); exclPush(p[0], p[1], 3.5, 1); continue; }
-        const q = near(p[0], p[1]), atC = q.d < (isPath ? 1.5 : 1.0), bad = atC || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]) || mtGround(p[0], p[1]) < WL + 0.2;
-        if (bad) { flush(atC); byC = atC; } else { run.push(p); mk(p[0], p[1], hm + 1); }
+        const q = near(p[0], p[1]), atC = q.d < (isPath ? 1.5 : 1.0), off = atC || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]), bad = off || mtGround(p[0], p[1]) < WL + 0.2;
+        if (!off && mtAt(G.H0, p[0], p[1]) >= WL + 0.2) mk(p[0], p[1], hm + 1); else if (!bad) exclPush(p[0], p[1], hm + 1, 1);
+        if (bad) { flush(atC); byC = atC; } else run.push(p);
       }
       flush();
     }
@@ -794,7 +796,7 @@
     cars.addTo(root, true); C.out.parkedCars = nCars;
   }
   function mtDeck(scen) {   // the boardwalk: a flat deck a step over the water, its sides down into it
-    const g = scen.get(-115, -385), y = WL + 0.35, W = [0.56, 0.5, 0.42], S = [0.24, 0.21, 0.18], pts = MT_DECK.map(p => new THREE.Vector2(p[0], p[1])), v = (p, h) => [p.x, h, p.y];
+    const g = scen.get(-115, -385), y = WL + 0.35, W = [0.5, 0.47, 0.43], S = [0.22, 0.2, 0.18], pts = MT_DECK.map(p => new THREE.Vector2(p[0], p[1])), v = (p, h) => [p.x, h, p.y];
     if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
     for (const f of THREE.ShapeUtils.triangulateShape(pts, [])) g.triUp(v(pts[f[0]], y), v(pts[f[1]], y), v(pts[f[2]], y), [W, W, W]);
     for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length], ex = q.x - p.x, ez = q.y - p.y, L = Math.hypot(ex, ez) || 1;
