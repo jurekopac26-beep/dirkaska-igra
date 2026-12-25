@@ -74,7 +74,7 @@
         let c = [0.6 + q * 0.05, 0.56 + q * 0.04, 0.38 + q * 0.03]; c = [lerp(c[0], 0.3, wood), lerp(c[1], 0.36, wood), lerp(c[2], 0.22, wood)];
         return [lerp(c[0], 0.5 + q * 0.05, rk), lerp(c[1], 0.46 + q * 0.04, rk), lerp(c[2], 0.42 + q * 0.03, rk)]; },
       lines: { centre: [0.92, 0.91, 0.86], dash: [3, 6] },
-      para: { stone: [0.7, 0.69, 0.66], top: [0.84, 0.83, 0.8], hp: [0.8, 0.16, 0.13], back: [0.56, 0.55, 0.52], wall: [0.52, 0.49, 0.45], cope: [0.68, 0.66, 0.62] },
+      para: { stone: [0.6, 0.57, 0.52], top: [0.68, 0.66, 0.61], hp: null, back: [0.54, 0.51, 0.46], wall: [0.52, 0.49, 0.45], cope: [0.68, 0.66, 0.62] },
       rocks: { main: [[0.49, 0.47, 0.46], [0.53, 0.5, 0.49], [0.45, 0.43, 0.42], [0.55, 0.52, 0.51]], alt: [[0.41, 0.39, 0.38], [0.45, 0.42, 0.41]], karst: 0, scree: 0.35, crag: 0.6, stene: true, izdanki: [0.5, 0.75], tok: true },   // (tok: each place's rocks from its own random numbers, a change by the road moves only the rocks there)
       bank: { ratio: 0.8, batter: 0.2, skala: 0.8, konec: 9 },   // (skala: the cuts between the hairpins' legs as rough rock, standing out up to 0.8 m; konec: their ends let down into the slope over 9 stations)
       gladekRob: true,   // (no ditch along the verge's outer edge: the verge runs out into the slope)
@@ -1139,8 +1139,8 @@
     if (LK.extras) { const RX = rng(LK.seed + 60);   // (the look's own pieces: their own random numbers, the others' unchanged)
       nX = LK.extras({ vergeAt, scen, tex, out, R: RX, onSide, excluded, exclPush, CR, views, sStart, sFin, marks: out.marks, root, person: (x, z, ro, own, y) => crowdPut(CR, x, y == null ? caGround(x, z) : y, z, -Math.sin(ro), Math.cos(ro), { col: fans[Math.floor(RX() * fans.length)], staff: !!own }, 1) }); }   // (own: the place's own people, not spectators; y: on a floor)
 
-    /* ---- the low parapets where the ground falls away and round the outside of the bends (LK.para: the face, the top, its blocks round the
-       hairpins in the warning colour; the ends of each run shut), a concrete one on the bridges, a marker post every ~50 m where there is none
+    /* ---- the low parapets where the ground falls away and round the outside of the bends (LK.para: the face, the top, with hp its blocks round the
+       hairpins in that colour, none here: no source names them; the ends of each run shut; its stones are the material's, skaMat), a concrete one on the bridges, a marker post every ~50 m where there is none
        (knockable where it fits: krProps); chevrons on the outside of each hairpin ---- */
     let nRail = 0;
     {
@@ -1174,15 +1174,16 @@
         for (let i = 0; i < N - 1; i++) {
           if (onBr[i] && onBr[i + 1]) {   // the bridge: a concrete parapet (its face, its back, its top; its ends shut)
             const g = scen.get(T.px[i], T.pz[i]), a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
-            g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn);
+            const uB = [[6, i * T.ds], [6, (i + 1) * T.ds], [6, (i + 1) * T.ds], [6, i * T.ds]]; g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn, uB); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn, uB); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn);
             if (!onBr[i - 1]) g.quadO(a, a2, d2, d, [0.64, 0.63, 0.6], Q(i + 1, 0.4, 0.18)); if (!onBr[i + 2]) g.quadO(b, b2, c2, c, [0.64, 0.63, 0.6], inn);
-          } else if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
+          } else if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top in slabs (with LK.para.hp every other one in that colour round the hairpins), the back; the top's height a little uneven
             const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
-            const tc = hp[i] && blk % 2 ? white : LK.para.top;
-            const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, 0.6), d = Q(i, 0.6);
-            const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.6, 0.5), d2 = Q(i, 0.6, 0.5), inn = Q(i, 0.2, 0.25);
-            g.quadO(a, b, c, d, fc, inn); g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
-            if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0.2, 0.25)); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn);   // (where the run starts and ends: its end shut, no hollow towards the cars)
+            const qt = 0.92 + 0.14 * rpHash(blk, 97 + si), tp = LK.para.top, tc = white && hp[i] && blk % 2 ? white : [tp[0] * qt, tp[1] * qt, tp[2] * qt], hv = (k, e) => 0.6 + 0.08 * (rpHash(k, (e ? 131 : 127) + si) - 0.5);
+            const m0 = i * T.ds, m1 = m0 + T.ds, uS = [[7, m0], [7, m1], [7, m1], [7, m0]], uE = [[7, 0], [7, 0.5], [7, 0.5], [7, 0]], uT = [9.2, 0.4 + 0.2 * si];
+            const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, hv(i + 1)), d = Q(i, hv(i));
+            const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, hv(i + 1, 1), 0.5), d2 = Q(i, hv(i, 1), 0.5), inn = Q(i, 0.2, 0.25);
+            g.quadO(a, b, c, d, fc, inn, uS); g.quadO(a2, b2, c2, d2, back, inn, uS); g.quadO(d, c, c2, d2, tc, inn, [uT, uT, uT, uT]);
+            if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0.2, 0.25), uE); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn, uE);   // (where the run starts and ends: its end shut, no hollow towards the cars)
           } else if (!nd[i] && !mouth[si][i] && !onBr[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
         }
       }
