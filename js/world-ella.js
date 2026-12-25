@@ -146,6 +146,46 @@
     const above = [mx, my + 1, mz], below = [mx, my - 1, mz];
     b.t(i0, i1, i3, below); b.t(i0, i3, i2, below); b.t(i0, i1, i3, above); b.t(i0, i3, i2, above);
   }
+  // the same by the road (AB; its coordinates go to U for ePlumeMat: across -1..1, along v0 + 0..1): an arching strip of n pieces from its foot along
+  // a, rising at e0 and bent down by `bend` on its way, wf(s) of the half width wd wide, its edges hanging under its rib
+  function aPlume(b, U, v0, cx, cy, cz, a, e0, bend, L, wd, hang, n, col, tip, wf) {
+    const ux = Math.cos(a), uz = Math.sin(a); let r = 0, y = 0, p = null;
+    for (let j = 0; j <= n; j++) {
+      const s = j / n, e = e0 - bend * s, w = wd * wf(s), k = Math.hypot(Math.sin(e), Math.cos(e) + 0.7), nh = -Math.sin(e) / k, ny = (Math.cos(e) + 0.7) / k, c = [0, 1, 2].map(i => lerp(col[i], tip[i], s * s));
+      const q = (j === 0 || j === n ? [0] : [-1, 0, 1]).map(u => { const i = b.v(cx + ux * r + uz * w * u, cy + y - hang * w * Math.abs(u), cz + uz * r - ux * w * u, ux * nh, ny, uz * nh, c); U[2 * i] = u; U[2 * i + 1] = v0 + s; return i; });
+      if (p) for (let h = 0; h < 2; h++) { if (p.length > 1) b.I.push(p[h], q[Math.min(h, q.length - 1)], p[h + 1]); if (q.length > 1) b.I.push(q[h], q[h + 1], p[Math.min(h + 1, p.length - 1)]); }
+      p = q; const m = e - bend / n / 2; r += Math.cos(m) * L / n; y += Math.sin(m) * L / n;
+    }
+  }
+  /* Grass blades, ferns and the palms and bananas by the road: flat strips, both faces lit as the upper one. The coordinates say what a strip is
+     (its second one; none: a plain blade): 1..2 a palm's and -2..-1 a fern's frond, leaflets on both sides of a pale rib with the gaps between
+     them left out; from 3 on a banana's leaf, a pale rib and here and there a tear from its edge inwards (each leaf its own two units). Far away,
+     where a leaflet is under a pixel wide, the strip closes. */
+  function ePlumeMat(cut) {
+    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile;
+    m.extensions = { derivatives: true };
+    m.onBeforeCompile = (sh, r) => {
+      pre(sh, r);
+      sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vElP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvElP = uv;');
+      sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vElP;').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        'vec2 elD = fwidth( vElP );',
+        'float elU = abs( vElP.x );',
+        'if ( vElP.y > 2.5 ) {',
+        '  float elT = ( vElP.y - elU * 0.06 ) * 11.0 + step( 0.0, vElP.x ) * 5.3, elF = 0.5 - abs( fract( elT ) - 0.5 );',
+        '  float elB = fract( sin( floor( elT + 0.5 ) * 78.233 ) * 437.5453 ), elH = fract( sin( floor( elT ) * 12.9898 ) * 437.5453 );',
+        '  if ( elB < 0.6 && elF < 0.17 * smoothstep( 0.2, 1.0, elU ) * ( 1.0 - smoothstep( 0.4, 0.9, elD.y * 11.0 ) ) ) discard;',
+        '  diffuseColor.rgb *= elU < 0.07 ? vec3( 1.3, 1.22, 1.3 ) : vec3( 0.88 + 0.24 * elH );',
+        '} else if ( abs( vElP.y ) > 0.5 ) {',
+        '  float elN = vElP.y > 0.0 ? 20.0 : 11.0, elT = ( vElP.y - elU * 0.16 ) * elN, elF = abs( fract( elT ) - 0.5 ) * 2.0;',
+        '  float elH = mix( mix( 0.92, 0.4, elU ), 1.0, smoothstep( 0.35, 0.95, ( elD.y + elD.x * 0.16 ) * elN ) );',
+        '  if ( elU > 0.08 && elF > elH ) discard;',
+        '  diffuseColor.rgb *= elU < 0.08 ? vec3( 1.3, 1.18, 1.05 ) : vec3( mix( 1.14, 0.74, elF * elF ) );',
+        '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaBilke';
+    return m;
+  }
   // the leaves' pattern (128 px, tiled, grey: light leaves over the dark gaps between them), drawn once
   let eLeafT = null;
   function eLeafTex() {
@@ -232,8 +272,8 @@
         .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvElN = transformedNormal;').replace('#include <project_vertex>', '#include <project_vertex>\nvElV = -mvPosition.xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eLeaf;\nvarying vec3 vElN;\nvarying vec3 vElV;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
+        'vec3 elG = abs( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ) );',
         'if ( vColor.g > vColor.r * 1.02 ) {',
-        '  vec3 elG = abs( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ) );',
         '  float elL = texture2D( eLeaf, ( elG.y > max( elG.x, elG.z ) ? vOuW.xz : elG.x > elG.z ? vOuW.zy : vOuW.xy ) * 0.42 ).r, elF = abs( dot( normalize( vElN ), normalize( vElV ) ) );',
         '  if ( elL < 0.98 - elF * 1.75 ) discard;',
         '  float elT2 = texture2D( eLeaf, vOuW.xz * 0.031 + vOuW.y * 0.017 ).r - 0.6;',
@@ -287,16 +327,14 @@
      the chase camera small green pyramids. Once they are all placed, each becomes grass blades or a fern's fronds: the same place, size and colours.
      Whatever is no such cone (patches of soil, stones, any later shape) stays as it is; so do the cones over 35 m from the barrier. A big mesh is
      cut into squares of 128 m (the camera sees some 125 m of road ahead: what is behind it is then not drawn). */
-  function eBlades(root, mat, cut) {
-    const R = rng(5881), m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, n = [0, 0], more = [];
-    m.onBeforeCompile = (sh, r) => { pre(sh, r); sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader; sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader; };   // (both faces lit as the upper one)
-    m.customProgramCacheKey = () => 'ellaBilke';
+  function eBlades(root, mat, m) {   // (m: their new material, ePlumeMat)
+    const R = rng(5881), n = [0, 0], more = [];
     root.traverse((o) => { if (!o.isMesh || !o.userData.rob || o.material !== mat || o.geometry.index) return;
       const G = o.geometry.attributes; o.material = m; if (Object.keys(G).length !== 3 || !G.position || !G.normal || !G.color) return;
-      const p = G.position.array, q = G.normal.array, c = G.color.array, nT = G.position.count / 3, P = new Float32Array(p.length * 2), Q = new Float32Array(p.length * 2), K = new Float32Array(p.length * 2); let w = 0, any = 0;
+      const p = G.position.array, q = G.normal.array, c = G.color.array, nT = G.position.count / 3, P = new Float32Array(p.length * 2), Q = new Float32Array(p.length * 2), K = new Float32Array(p.length * 2), U = new Float32Array(p.length / 3 * 4); let w = 0, any = 0;
       const top = (t) => {   // where triangle t's top corner begins, if its other two are level and lower (else -1)
         const a = t * 9, y = [p[a + 1], p[a + 4], p[a + 7]], k = y[0] > y[1] ? (y[0] > y[2] ? 0 : 2) : y[1] > y[2] ? 1 : 2, u = y[k === 0 ? 1 : 0], v = y[k === 2 ? 1 : 2]; return Math.abs(u - v) < 2e-3 && y[k] - u > 0.05 ? a + 3 * k : -1; };
-      const put = (x, y, z, nx, ny, nz, C, f) => { P[w] = x; P[w + 1] = y; P[w + 2] = z; Q[w] = nx; Q[w + 1] = ny; Q[w + 2] = nz; K[w] = C[0] * f; K[w + 1] = C[1] * f; K[w + 2] = C[2] * f; w += 3; };
+      const put = (x, y, z, nx, ny, nz, C, f, u, v) => { if (v) { U[w / 3 * 2] = u; U[w / 3 * 2 + 1] = v; } P[w] = x; P[w + 1] = y; P[w + 2] = z; Q[w] = nx; Q[w + 1] = ny; Q[w + 2] = nz; K[w] = C[0] * f; K[w + 1] = C[1] * f; K[w + 2] = C[2] * f; w += 3; };
       for (let t = 0; t < nT;) { const a = top(t); let e = t + 1; if (a >= 0) while (e < nT) { const b = top(e); if (b < 0 || Math.abs(p[b] - p[a]) + Math.abs(p[b + 1] - p[a + 1]) + Math.abs(p[b + 2] - p[a + 2]) > 4e-3) break; e++; }
         const k = e - t; let x = 0, z = 0; if (k === 5 || k === 6) { for (let v = t * 9; v < e * 9; v += 3) if (p[v + 1] < p[a + 1] - 0.04) { x += p[v] / (2 * k); z += p[v + 2] / (2 * k); } }
         if ((k !== 5 && k !== 6) || vrNear(x, z).dd > 35) { for (let v = t * 9; v < e * 9; v++, w++) { P[w] = p[v]; Q[w] = q[v]; K[w] = c[v]; } t = e; continue; }
@@ -306,14 +344,14 @@
           for (let i = 0; i < 9; i++) { const inn = i < 3, d = a0 + i * 2.4 + (R() - 0.5) * 0.7, ux = Math.cos(d), uz = Math.sin(d), s = r * (inn ? 0.08 : 0.2), L = r * (inn ? 0.25 + 0.2 * R() : 0.85 + 0.55 * R()), hh = h * (inn ? 1 + 0.4 * R() : 0.55 + 0.4 * R()), wd = r * (0.1 + 0.07 * R()), f = 0.84 + 0.34 * R();
             put(x + ux * s - uz * wd, y, z + uz * s + ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * s + uz * wd, y, z + uz * s - ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * L, y + hh, z + uz * L, ux * 0.15, 0.99, uz * 0.15, tp, f * 1.1); }
         } else { const cs = [lerp(cb[0], ct[0], 0.7), lerp(cb[1], ct[1], 0.7), lerp(cb[2], ct[2], 0.7)];
-          for (let i = 0; i < 6; i++) { const d = a0 + (i + (R() - 0.5) * 0.5) * TAU / 6, ux = Math.cos(d), uz = Math.sin(d), L = r * (0.95 + 0.45 * R()), hm = h * (0.7 + 0.45 * R()), ht = hm * (0.35 + 0.35 * R()), wd = L * 0.19, f = 0.86 + 0.28 * R(), l = L * 0.52;
+          for (let i = 0; i < 6; i++) { const d = a0 + (i + (R() - 0.5) * 0.5) * TAU / 6, ux = Math.cos(d), uz = Math.sin(d), L = r * (0.95 + 0.45 * R()), hm = h * (0.7 + 0.45 * R()), ht = hm * (0.35 + 0.35 * R()), wd = L * 0.2, f = 0.7 + 0.26 * R(), l = L * 0.52;
             const A = [x + ux * l - uz * wd, y + hm, z + uz * l + ux * wd], B = [x + ux * l + uz * wd, y + hm, z + uz * l - ux * wd];   // (a frond: up from the root, widest in the middle, its end hanging)
-            put(x + ux * r * 0.05, y, z + uz * r * 0.05, ux * 0.3, 0.95, uz * 0.3, cb, f * 0.85); put(...A, 0, 1, 0, cs, f); put(...B, 0, 1, 0, cs, f);
-            put(...A, 0, 1, 0, cs, f); put(x + ux * L, y + ht, z + uz * L, ux * 0.45, 0.89, uz * 0.45, ct, f * 1.08); put(...B, 0, 1, 0, cs, f); } }
+            put(x + ux * r * 0.05, y, z + uz * r * 0.05, ux * 0.3, 0.95, uz * 0.3, cb, f * 0.85, 0, -2); put(...A, 0, 1, 0, cs, f, -1, -1.48); put(...B, 0, 1, 0, cs, f, 1, -1.48);
+            put(...A, 0, 1, 0, cs, f, -1, -1.48); put(x + ux * L, y + ht, z + uz * L, ux * 0.45, 0.89, uz * 0.45, ct, f * 1.08, 0, -1); put(...B, 0, 1, 0, cs, f, 1, -1.48); } }
         t = e; }
       if (!any) return; const cell = new Map(); for (let v = 0; v < w; v += 9) { const k = w < 27000 ? 0 : Math.floor(P[v] / 128) * 1024 + Math.floor(P[v + 2] / 128); let l = cell.get(k); if (!l) cell.set(k, l = []); l.push(v); }
       let first = true; for (const l of cell.values()) { const g = new THREE.BufferGeometry();
-        for (const [k, A] of [['position', P], ['normal', Q], ['color', K]]) { const B = new Float32Array(l.length * 9); for (let i = 0; i < l.length; i++) B.set(A.subarray(l[i], l[i] + 9), i * 9); g.setAttribute(k, new THREE.BufferAttribute(B, 3)); }
+        for (const [k, A, s] of [['position', P, 3], ['normal', Q, 3], ['color', K, 3], ['uv', U, 2]]) { const B = new Float32Array(l.length * 3 * s); for (let i = 0; i < l.length; i++) { const a = l[i] / 3 * s; B.set(A.subarray(a, a + 3 * s), i * 3 * s); } g.setAttribute(k, new THREE.BufferAttribute(B, s)); }
         g.computeBoundingSphere(); if (first) { o.geometry = g; first = false; } else { const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData); e.castShadow = o.castShadow; e.receiveShadow = o.receiveShadow; e.matrixAutoUpdate = false; more.push([o.parent, e]); } } });
     for (const [q, e] of more) q.add(e);
     return n;
@@ -322,8 +360,9 @@
     // forest (a jak or a mango: a dark, dense crown of four clumps), 1 a tall grevillea or eucalyptus (a pale trunk, an airy grey-green crown in
     // tiers), 2 a palm (an areca or a kitul: a slim ringed trunk, a crown of arching fronds), 3 a banana (a short green stem, broad drooping
     // leaves), 4 a shrub (a few low clumps), 5 a tuft of tall grass (leaning blades); by the road, where the camera sees them close: 6 the broadleaf tree
-    // and 7 the tall slim one again, of more and smaller clumps on a forking trunk
-    const b = new AB(), R = rng(980 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    // and 7 the tall slim one again, of more and smaller clumps on a forking trunk, 8 the palm and 9 the banana again, their fronds and leaves
+    // arching strips (aPlume; both faces, for ePlumeMat)
+    const b = new AB(), U = [], R = rng(980 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
     if (kind === 0) {   // (53 vertices)
       aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, [0.3, 0.24, 0.18]);
       const cs = [0.185, 0.31, 0.115]; aPuff(b, 0.03, 0.75, 0.02, 0.26, 0.8, sh(cs, 1.08), R, 0.5, 0.55, 1.28); aPuff(b, 0.25, 0.57, 0.12, 0.24, 0.8, cs, R, 0.5, 0.55, 1.28, -0.3);
@@ -350,13 +389,24 @@
       aPuff(b, 0.04, 0.82, -0.03, 0.18, 0.85, sh(cs, 1.1), R, 0.55, 0.55, 1.3);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.8, d = 0.17 + R() * 0.17; aPuff(b, Math.cos(a) * d, 0.6 + R() * 0.17, Math.sin(a) * d, 0.13 + R() * 0.11, 0.82, sh(cs, 0.84 + R() * 0.34), R, 0.55, 0.55, 1.3); }
       for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5 + R() * 0.9, d = 0.28 + R() * 0.12; aPuff(b, Math.cos(a) * d, 0.44 + R() * 0.12, Math.sin(a) * d, 0.09 + R() * 0.08, 0.82, sh(cs, 0.78 + R() * 0.32), R, 0.55, 0.55, 1.3); }
+    } else if (kind === 8) {   // (155 vertices) four young fronds upright, five arching out, four old ones hanging
+      const wf = s => 0.3 + 0.7 * Math.sin(Math.min(1, s * 1.15 + 0.06) * Math.PI * 0.86);
+      aTrunk(b, 0, -0.02, 0, 0.022, 0.885, 6, [0.5, 0.46, 0.39], 0.013);
+      for (let k = 0; k < 13; k++) { const t = k < 4 ? 0 : k < 9 ? 1 : 2, old = t === 2 && k % 2;
+        aPlume(b, U, 1, 0, 0.865 - t * 0.008, 0, k * 2.4 + (R() - 0.5) * 0.5, [1.2, 0.62, 0][t] + (R() - 0.5) * 0.25, [1.45, 1.35, 1][t], [0.4, 0.44, 0.41][t] * (0.92 + R() * 0.12), 0.078, 0.6, 4, sh(old ? [0.38, 0.34, 0.17] : [0.25, 0.39, 0.13], 0.9 + R() * 0.25), old ? [0.42, 0.35, 0.2] : [0.38, 0.47, 0.19], wf); }
+    } else if (kind === 9) {   // (220 vertices) a stem with nine leaves and its sucker with five: the youngest upright, the oldest hanging, dry at the tip
+      const wf = s => s < 0.3 ? 0.9 : s < 0.7 ? 1 : 0.8; let nl = 0;
+      for (const [x, z, k, m] of [[0, 0, 1, 9], [0.16, 0.1, 0.62, 5]]) { aTrunk(b, x, -0.02, z, 0.05 * k, 0.5 * k, 6, [0.42, 0.44, 0.22], 0.032 * k);
+        for (let j = 0; j < m; j++) { const t = j < m * 0.35 ? 0 : j < m * 0.8 ? 1 : 2, a = j * 2.4 + R() * 0.6 + x * 9;
+          aPlume(b, U, 3 + 2 * nl++, x, 0.47 * k, z, a, [1.3, 0.95, 0.35][t] + (R() - 0.5) * 0.2, [1.15, 1.7, 1.75][t], [0.56, 0.6, 0.5][t] * k * (0.9 + R() * 0.15), 0.075 * k, [0.2, 0.3, 0.5][t], 5, sh([0.41, 0.56, 0.17], 0.86 + R() * 0.26), t === 2 ? [0.52, 0.46, 0.22] : [0.47, 0.57, 0.21], wf); } }
     } else {   // 7 (kind 1 by the road; 109 vertices)
       const cs = [0.29, 0.38, 0.2], bk = [0.7, 0.66, 0.58];
       aTrunk(b, 0, -0.02, 0, 0.018, 0.86, 5, bk, 0.007);
       aPuff(b, 0.01, 0.93, 0, 0.075, 1.0, sh(cs, 1.1), R, 0.45, 0.6, 1.3);
       for (let k = 0; k < 7; k++) { const a = k * 2.4 + R() * 0.7, d = 0.06 + 0.1 * Math.sin((k + 1.2) / 8 * Math.PI), y = 0.84 - k * 0.062; aPuff(b, Math.cos(a) * d, y, Math.sin(a) * d, 0.066 + R() * 0.032, 0.8, sh(cs, 0.86 + R() * 0.3), R, 0.45, 0.6, 1.3); }
     }
-    return b.geometry();
+    const g = b.geometry(); if (U.length) { const uv = new Float32Array(b.P.length / 3 * 2); U.forEach((v, i) => { uv[i] = v; }); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+    return g;
   }
   function hipRoof(g, cx, cy, cz, L, D, h, rot, col) {   // a hipped roof (its eaves at cy): the long slopes and the two ends, the far slope a shade darker
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], r = Math.max(0, (L - D) / 2);
@@ -1109,8 +1159,8 @@
 
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
-    const tMatT = eLeafMat(cut), NR = 55;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 and 7)
-    const tk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(eTreeGeo(k), tMatT, 96));
+    const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 55;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
+    const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k < 8 ? tMatT : plM, 96));
     { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
       for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
         if (r < 0.62) { const o = lerp(P[4][0], P[5][0] + 0.5, r2); put(si, k, o, P[5][1] - 0.14, 0.75 + r3 * 0.55, 0.5 + r4 * 0.55, c); }
@@ -1154,7 +1204,7 @@
           else { hgt = 0.8 + r4 * 1.0; wid = 0.9 + r2 * 0.8; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
           // by the road the plants are lower: the measured canopy (Meta/WRI, 10 m) stands 5 m high on average where there is any 0-10 m from the axis,
           // 7 m at 10-20 m and 9-10 m beyond 80 m (nine in ten of its cells under 9, 11 and 16-18 m)
-          if (sp < 2) { const k = 0.55 + 0.45 * sstep(10, 100, hd); hgt *= k; wid *= k; if (hd < NR) sp += 6; }
+          if (sp < 2) { const k = 0.55 + 0.45 * sstep(10, 100, hd); hgt *= k; wid *= k; if (hd < NR) sp += 6; } else if (sp < 4 && hd < NR) sp += 6;
           if (sp === 6 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
           else tk[sp].add(x, bkGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
@@ -1268,7 +1318,7 @@
       const q = vrNear(x, z); if (q.i < 0 || Math.abs(q.lat) > 9) return false; for (let d = -2; d <= 2; d++) if (onBr[Math.max(0, Math.min(N - 1, q.i + d))]) return true; return false; };   // (a bridge's deck and its paved verge)
     API.ROCK_SMOOTH = false;   // (the shared verge's stones and cones keep their flat faces: eBlades knows them by those)
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: bkGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 || bankAt(x, z).face });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
-    const nBil = eBlades(root, matV, cut);
+    const nBil = eBlades(root, matV, plM);
     out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
       culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
