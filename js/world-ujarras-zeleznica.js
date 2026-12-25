@@ -5,9 +5,10 @@
    How: as js/world-ujarras-obcestje.js: World.ext.ujarras is wrapped, World.gore.build gets this file's keepOut and extra after the
    others'. Nothing else of the track is changed: no new def.sideRoads, stubs or gaps, so driving, physics and def.hills stay as they are.
    Drawn (OpenStreetMap):
-     w221608660 (disused:railway=rail, gauge=1067): rusty rails on a bed the grass has taken, 1,8 km into the race across the road at
+     w221608660 (disused:railway=rail, gauge=1067): rusty rails on a bed the grass has taken, 2,84 km into the race across the road at
        n2036650296 (railway=level_crossing), where the rails lie flush in the asphalt; a St Andrew's cross without words each way;
-     w572403515 (landuse=cemetery): its outline as a low white wall with a gate, plain white graves in rows, no names;
+     w572403515 (landuse=cemetery): its outline as a low white wall with a gate, plain white graves in rows, no names; the ten measured
+       buildings (def.bld) inside it as low white vaults, not as dwellings (24. 12. 2026);
    Calle El Rincón (w326466776) beside it is drawn in js/world-ujarras-obcestje.js, 245 m of it (23. 12. 2026: here no more, not twice).
    The wall, the graves' rows and the cross are not in OSM (only the outline and the crossing are): drawn plain, see docs/vprasanja.md,
    ujarras-prehod-7-12. Its answers: World.ujarrasPrehod.moznost, or ?prehod=1|2|3 in the address: 1 the crossing and the cemetery (drawn
@@ -82,7 +83,7 @@
 
   // ---- the meshes ----
   function extra(ctx) {
-    const st = CO.stats = { moznost: CO.moznost, railM: 0, sleepers: 0, graves: 0, far: 0, wallM: 0, signs: 0, meshes: 0 };
+    const st = CO.stats = { moznost: CO.moznost, railM: 0, sleepers: 0, graves: 0, far: 0, wallM: 0, vaults: 0, signs: 0, meshes: 0 };
     if (!ctx || !ctx.scen || !ctx.root) return;
     const CR = ctx.CR && typeof ctx.CR.avoid === 'function' ? ctx.CR : null, avoid = (x, z, r) => { if (CR && vrNear(x, z).i >= 0) CR.avoid(x, z, r); };
     const add = (g, o, order) => { if (g.empty) return; const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, o)));
@@ -162,12 +163,24 @@
     }
   }
 
+  // the measured buildings (def.bld) whose middle lies inside the cemetery's outline are no dwellings: cemetery() draws them, one low storey with a
+  // flat top; their place, the room the trees leave them and their collision block stay the builder's own
+  const VAULT = 2.5, ownHouse = (x, z) => CO.moznost === 1 && inPoly(at(CEM), x, z);
+
   // ---- the cemetery: the wall along OSM's outline (a gate on the side by the road), the graves in rows ----
   function cemetery(ctx, st, add) {
     const P = at(CEM), n = P.length / 2, plaster = [1, 0.99, 0.95], cap = [0.92, 0.91, 0.86], SX = (x, z) => ctx.scen.get(x, z), T = API.T;
     const clear = (x, z, m) => { const nr = vrNear(x, z); return nr.i < 0 || Math.abs(nr.lat) > barAt(nr) + m; };
     // the outline's corner reaches 5 m over the line the cars may drive to: there the wall stands just past that line instead
     const out = (x, z) => { const nr = vrNear(x, z); if (nr.i < 0) return [x, z]; const o = barAt(nr) + 1, d = o - Math.abs(nr.lat); if (d <= 0) return [x, z]; const s = nr.lat > 0 ? d : -d; return [x + T.nx[nr.i] * s, z + T.nz[nr.i] * s]; };
+    // the measured buildings: the ones on the graves' ground (own, see ownHouse below) are drawn here, low and white; the wall stops at any it meets
+    const own = ctx.blds.filter(b => b.own && inPoly(P, b.x, b.z)), inB = (b, x, z, m) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c + dz * s) < b.L / 2 + m && Math.abs(dz * c - dx * s) < b.W / 2 + m; };
+    const wallB = ctx.blds.filter(b => edgeD(P, b.x, b.z) < b.L / 2 + b.W / 2 + 1);
+    for (const b of own) {
+      const c = Math.cos(b.ang), s = Math.sin(b.ang), Y = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => vrGround(b.x + (c * u * b.L - s * v * b.W) / 2, b.z + (s * u * b.L + c * v * b.W) / 2)), lo = Math.min(...Y), hi = Math.max(...Y);
+      const g = SX(b.x, b.z), f = 0.9 + 0.1 * hash(Math.round(b.x), Math.round(b.z));
+      box(g, b.x, lo - 0.3, b.z, b.L - 0.3, hi - lo + 0.3 + VAULT, b.W - 0.3, b.ang, mul(plaster, f), null, true); box(g, b.x, hi + VAULT, b.z, b.L, 0.16, b.W, b.ang, mul(cap, f), null, true); st.vaults++;
+    }
     for (let k = 0; k < n; k++) {
       const j = (k + 1) % n, ax = P[2 * k], az = P[2 * k + 1], dx = P[2 * j] - ax, dz = P[2 * j + 1] - az, m = Math.max(1, Math.round(Math.hypot(dx, dz) / 3));
       const gate = k === 3 ? Math.floor(m * 0.62) : -1;   // (the side that looks onto the crossing)
@@ -176,7 +189,8 @@
         const x = (x0 + x1) / 2, z = (z0 + z1) / 2, rot = Math.atan2(z1 - z0, x1 - x0), h0 = vrGround(x0, z0), h1 = vrGround(x1, z1), lo = Math.min(h0, h1) - 0.3, top = Math.max(h0, h1) + 1.05;
         if (q === gate || q === gate + 1) {   // the gate: open, a pillar at each end
           const e = q === gate; box(SX(x, z), e ? x0 : x1, lo, e ? z0 : z1, 0.45, 2.5, 0.45, rot, plaster, cap, true); continue; }
-        box(SX(x, z), x, lo, z, len + 0.04, top - lo, 0.18, rot, mul(plaster, 0.92 + 0.1 * patch(x, z, 6)), cap, true); st.wallM += len;
+        const hit = (f) => wallB.some(b => inB(b, x0 + (x1 - x0) * f, z0 + (z1 - z0) * f, 0.1)), wall = (f0, f1) => { const f = (f0 + f1) / 2, l = len * (f1 - f0); box(SX(x, z), x0 + (x1 - x0) * f, lo, z0 + (z1 - z0) * f, l + 0.04, top - lo, 0.18, rot, mul(plaster, 0.92 + 0.1 * patch(x, z, 6)), cap, true); st.wallM += l; };
+        const Q = 12; let from = -1; for (let i = 0; i <= Q; i++) { const free = i < Q && !hit((i + 0.5) / Q); if (free && from < 0) from = i; if (!free && from >= 0) { wall(from / Q, i / Q); from = -1; } }
         if (q === 0) box(SX(x, z), x0, h0 - 0.3, z0, 0.34, 1.65, 0.34, rot, plaster, cap, true);
       }
     }
@@ -195,7 +209,7 @@
     for (let a = -40; a < 60; a++) for (let b = -40; b < 60; b++) {
       if ((a % 8 + 8) % 8 === 0 || (b % 10 + 10) % 10 === 0 || hash(a, b) < 0.24) continue;
       const u = a * 3.1 + (hash(a, b + 200) - 0.5) * 0.3, v = b * 1.75 + (hash(a + 200, b) - 0.5) * 0.25, x = ox + c * u - s * v, z = oz + s * u + c * v;
-      if (!inPoly(P, x, z) || edgeD(P, x, z) < 1.9 || !clear(x, z, 1.5)) continue;
+      if (!inPoly(P, x, z) || edgeD(P, x, z) < 1.9 || !clear(x, z, 2.9) || ctx.blds.some(b => inB(b, x, z, 1.3))) continue;
       const y = vrGround(x, z), yb = Math.min(y, vrGround(x + c, z + s), vrGround(x - c, z - s)) - 0.15, h = 0.35 + 0.5 * hash(a + 9, b + 5), col = mul(WH[Math.floor(hash(a + 31, b) * hash(a, b + 77) * 4)], 0.9 + 0.12 * hash(b, a)), g = SX(x, z);
       const cross = hash(a + 60, b + 60) < 0.55; st.graves++;
       if (!near(x, z, 24)) {
@@ -219,6 +233,7 @@
       gore.build = build;
       const S2 = Object.assign({}, S, {
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
+        ownHouse: (x, z) => (typeof S.ownHouse === 'function' && S.ownHouse(x, z)) || ownHouse(x, z),
         extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; },
       });
       return build.call(this, sc, tx, op, S2);

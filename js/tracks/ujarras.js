@@ -15,6 +15,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Ujarrás',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): kept from the 0.7 km road of before (2. 12. 2026: 2.5 km, the whole of the way; 9. 12. 2026: 3.5 km, from 1 km further down)
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
+    breg: [[150, 550, 1]],   // (the steep wall right of the road an even, gentler bank up to the real land: js/world-vrsic.js vrBreg; the user's choice of 24. 12. 2026)
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[91,95,103],wet:{cs:[109,115,123]},winter:{cs:[106,111,119],wet:{cs:[132,138,149]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
