@@ -60,6 +60,7 @@ var DRZAVE = (function () {
     'Butan':        { promet: 'L', vir: { promet: LEVO } },
     'Indija':       { promet: 'L', vir: { promet: LEVO } },
     'Indonezija':   { promet: 'L', vir: { promet: LEVO } },
+    'Bahrajn':      { crte: { rob: 'bela', sred: 'bela', crta: [4.5, 7.5], dvojna: false, prehod: [0.5, 0.5, 2.5, 4], stop: 0.5, prednost: [0.5, 0.6, 0.25], ustje: [1, 1], napis: '' }, vir: { crte: BREZ } },
     'Malezija':     { promet: 'L', vir: { promet: LEVO } },
     'Tajska':       { promet: 'L', vir: { promet: LEVO } },
     'Irska':        { promet: 'L', vir: { promet: LEVO } },
