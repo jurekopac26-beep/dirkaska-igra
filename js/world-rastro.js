@@ -231,6 +231,14 @@
        on the bridge the deck out to its parapets (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
+    // the concrete road (OSM surface=concrete to 2898 m past the start, asphalt beyond; the user's choice rastro-beton 2, 23. 12. 2026: an even grey
+    // concrete, no joints and no marks): its own material with a fine grain, so World.cesta's asphalt wear leaves it alone. The shade is assumed.
+    // The shared tyre marks, patches and tar bands begin where the asphalt does (slediOd in js/tracks/rastro.js, the user's choice rastro-asfalt-sledi 2,
+    // 23. 12. 2026); the rubber along the driven line stays on the concrete too (docs/zgumirana-linija.md).
+    const cTex = (() => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), R = rng(2898);
+      for (let o = 0; o < im.data.length; o += 4) { const v = 236 + Math.floor(R() * 19); im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; }
+      x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; out.ownTex.push(t); return t; })();
+    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
@@ -239,19 +247,31 @@
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
-      if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
+      if (gAt(bar + 0.45) < -2.6) { const r = [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; r.ret = 1; return r; }   // (a retaining wall: its top flush with the verge; .ret: the roadside wall stands on its coping)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske): measured here,
     // drawn with the road's chunks and the scenery below. The model, the barrier's line and the cars know nothing of them
     const vergeAt = (i, side, d) => { const pr = vp[side > 0 ? 1 : 0][i]; for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
+    // (the verge as it is drawn between the samples i and i + 1, a share t along, d from the centre line: the profiles' points joined one to one)
+    const vergeF = (si, i, t, d) => { const A = vp[si][i], B = vp[si][Math.min(N - 1, i + 1)]; let o0 = lerp(A[0][0], B[0][0], t), y0 = lerp(A[0][1], B[0][1], t);
+      for (let k = 1; k < A.length; k++) { const o1 = lerp(A[k][0], B[k][0], t), y1 = lerp(A[k][1], B[k][1], t); if (d <= o1) return lerp(y0, y1, clamp((d - o0) / (o1 - o0 || 1), 0, 1)); o0 = o1; y0 = y1; } return y0; };
     const edgeTone = (i) => { let sd = 1; for (const u of SC.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const d = sd * w - T.rl[i]; return 0.8 - 0.13 * Math.exp(-d * d / 5.5); };   // (the asphalt's tone at its edge on the mouth's side: shade below)
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: true, drzava: 'Brazilija' }) : null;
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
+    // the map's passing places (def.izogibalisca: [x, z] on the centre line, side, length, width in metres): the asphalt widened between the
+    // edge line and the barrier, for the look only (the model's edge, the barrier and the grip stay; its spots are kept free of bushes)
+    const IZ = (def.izogibalisca || []).map(([x, z, side, len, wid]) => {
+      const c = T.nearestIdx(x, z), h = Math.round(len / 2 / T.ds), tp = Math.max(1, Math.round(10 / T.ds)), a = c - h, b = c + h, bar = side > 0 ? T.br : T.bl, r = [];
+      for (let i = a; i <= b; i++) r.push([i, Math.max(0.02, Math.min(wid, bar[i] - w - 0.35) * sstep(0, tp, Math.min(i - a, b - i)))]);
+      for (const [i, q] of r) if (i % 2 === 0) exclPush(T.px[i] + T.nx[i] * side * (w + q / 2), T.pz[i] + T.nz[i] * side * (w + q / 2), q / 2 + 1).sc = 1;
+      return { side, a, b, r };
+    });
+    out.cestaCelo = IZ.map(q => [q.a * T.ds, q.b * T.ds, q.side]);
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
-      const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
+      const shade = (i, o) => { if (i < iConc) return concC; const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       const wht = [0.95, 0.95, 0.92], ylw = [0.96, 0.76, 0.16], gc = [0.66, 0.6, 0.54], deck = [0.64, 0.63, 0.6];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -261,14 +281,14 @@
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return rrCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
-        const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N - 1);
+        const gr = new GB(true), grc = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N - 1);
         for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);   // (the white edge lines, open at the side roads' mouths)
           for (const run of SC ? SC.tek(si, 2, c0, cE) : [Array.from({ length: cE - c0 + 1 }, (_, k) => c0 + k)]) for (let k = 0; k + 1 < run.length; k++) { const f0 = run[k], f1 = run[k + 1];
             gl.quadUp(PtF(f0, o0, 0.036), PtF(f0, o1, 0.036), PtF(f1, o1, 0.036), PtF(f1, o0, 0.036), [wht, wht, wht, wht]); } }
         for (let i = c0; i < cE; i++) {
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
-            gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
+            (j <= iConc ? grc : gr).quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           for (const [o0, o1] of [[-0.21, -0.09], [0.09, 0.21]]) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ylw, ylw, ylw, ylw]);
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
@@ -278,10 +298,18 @@
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        addM(gr, aMat); addM(grc, cMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), rrGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, rrGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
+      if (IZ.length) { const gi = new GB(true), iM = cMat.clone(); iM.polygonOffset = true; iM.polygonOffsetFactor = -1; iM.polygonOffsetUnits = -2;   // (the passing places: one mesh, a clone of the asphalt's material)
+        const lay = (i, side, d) => Math.max(vergeAt(i, side, d) + 0.03, lerp(0.02, -0.06, (d - w) / 3));   // (a slight fall to the outside, never under the verge)
+        for (const { side, r } of IZ) for (let k = 0; k + 1 < r.length; k++) {
+          const row = ([i, q]) => [0, 1 / 3, 2 / 3, 1].map(t => { const d = w - 0.02 + q * t, y = lay(i, side, d), s = shade(i, side * w)[0] - (i < iConc ? (t === 1 ? 0.05 : 0.02) : t === 1 ? 0.12 : 0.07); return { p: Pt(i, side * d, y), c: [s, s, s * 1.02], uv: [(side * d + w) / tileL, i * T.ds / tileL], f: Pt(i, side * (d + 0.12), vergeAt(i, side, d + 0.12) - 0.03) }; });
+          const A = row(r[k]), B = row(r[k + 1]);
+          for (let t = 0; t < 3; t++) gi.quadUp(A[t].p, A[t + 1].p, B[t + 1].p, B[t].p, [A[t].c, A[t + 1].c, B[t + 1].c, B[t].c], [A[t].uv, A[t + 1].uv, B[t + 1].uv, B[t].uv]);
+          gi.quadUp(A[3].p, A[3].f, B[3].f, B[3].p, [A[3].c, A[3].c, B[3].c, B[3].c], [A[3].uv, A[3].uv, B[3].uv, B[3].uv]); }   // (the asphalt's broken outer edge down to the verge)
+        addM(gi, iM); }
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
         gq.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); }
@@ -318,11 +346,14 @@
     /* ---- the buildings: kiosks and halls by the viewpoint, houses on the plateau (plastered walls with windows, tiled or metal roofs) ---- */
     let nBld = 0;
     {
-      const RB = rng(3321), walls = [[0.95, 0.94, 0.9], [0.93, 0.88, 0.76], [0.9, 0.84, 0.7], [0.86, 0.72, 0.56]], roofs = [[0.6, 0.28, 0.18], [0.52, 0.24, 0.16], [0.42, 0.44, 0.46], [0.3, 0.32, 0.36]], woods = [[0.42, 0.28, 0.16], [0.5, 0.34, 0.2], [0.36, 0.24, 0.15]];
+      const RB = rng(3321), walls = [[0.95, 0.94, 0.9], [0.93, 0.88, 0.76], [0.9, 0.84, 0.7]], roofs = [[0.6, 0.28, 0.18], [0.52, 0.24, 0.16]], woods = [[0.42, 0.28, 0.16], [0.5, 0.34, 0.2], [0.36, 0.24, 0.15]];
+      // (the user's choice rastro-stavbe 1, 23. 12. 2026: low houses of one floor, light plaster, a brick-red roof; an upper floor only on the two
+      // public buildings by the finish: the two largest within 160 m of the line. The map gives the outlines only: floors and colours are assumed)
+      const fX = T.px[T.idx(sFin)], fZ = T.pz[T.idx(sFin)], pub = blds.filter(b => Math.hypot(b.x - fX, b.z - fZ) < 160).sort((a, b) => b.L * b.W - a.L * a.W).slice(0, 2);
       for (const b of blds) {
         const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        const fl = b.hgt > 5 ? 2 : b.L * b.W > 220 ? 2 : 1;
+        const fl = pub.includes(b) ? 2 : 1;
         vrHouse(scen.get(b.x, b.z), fac.get(b.x, b.z), b.x, lo, hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: vary(woods[Math.floor(RB() * 3)], RB, 0.1), roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) });
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
@@ -355,7 +386,13 @@
        over the hairpins, the car park; the road closed farther on ---- */
     {
       arch(sFin, 1, [0.95, 0.95, 0.95], [0.1, 0.1, 0.12]);
-      const sdP = padF.sd, [sx, sz, si] = onSide(sFin + 18, sdP, 3.2), sy = caGround(sx, sz), gs = scen.get(sx, sz), tl = 0.9, W2 = 7, H2 = W2 / 8;   // the viewpoint's sign: a board on posts leaning back
+      // the viewpoint's sign (a board on posts leaning back): on the side the map has the viewpoint on (def.mirante), at the first place past the
+      // line where the whole board stands clear of the map's side roads (SC.krogi) and street lamps; without a free place where it stood before
+      const sdP = padF.sd, iF = T.idx(sFin), sdM = mir ? ((mir.x - T.px[iF]) * T.nx[iF] + (mir.z - T.pz[iF]) * T.nz[iF] > 0 ? 1 : -1) : sdP;
+      const sgFree = ([x, z, i]) => [-2.9, 0, 2.9].every(o => { const qx = x + T.nx[i] * o, qz = z + T.nz[i] * o;
+        return !(SC && SC.krogi.some(k => Math.hypot(qx - k[0], qz - k[1]) < k[2] + 1)) && !(def.svetilke || []).some(l => Math.hypot(qx - l[0], qz - l[1]) < 4); });
+      let sg = null; for (const sd of [sdM, -sdM]) for (const o of [18, 24, 30, 36, 42, 12]) { if (sg) break; const q = onSide(sFin + o, sd, 3.2); if (sgFree(q)) sg = q; }
+      const [sx, sz, si] = sg || onSide(sFin + 18, sdP, 3.2), sy = caGround(sx, sz), gs = scen.get(sx, sz), tl = 0.9, W2 = 7, H2 = W2 / 8;
       for (const o of [-2.9, 2.9]) { const px = sx + T.nx[si] * o, pz = sz + T.nz[si] * o; box(gs, px, sy, pz, 0.26, 1.3, 0.26, T.hd[si], [0.36, 0.24, 0.14]); box(gs, px + T.tx[si] * H2 * Math.sin(tl), sy, pz + T.tz[si] * H2 * Math.sin(tl), 0.26, 1.25 + H2 * Math.cos(tl), 0.26, T.hd[si], [0.36, 0.24, 0.14]); }
       box(gs, sx + T.tx[si] * 0.35, sy - 0.3, sz + T.tz[si] * 0.35, 1.5, 0.65, W2 + 1.1, T.hd[si], [0.42, 0.36, 0.32], [0.5, 0.44, 0.38]);
       { const [v0, v1] = row(6); bannerQ(sx, sy + 1.2, sz, T.tx[si], T.tz[si], W2, H2, v0, v1, 0, 1, null, tl); }
@@ -384,15 +421,20 @@
       }
     }
 
-    /* ---- guardrails where the ground falls away and round the outside of the bends (on the bridge a concrete parapet), a marker post every ~50 m
-       where there is neither (knockable where it fits: rrProps) ---- */
-    let nRail = 0;
+    /* ---- to 2568 m past the start a concrete wall 1 m high on the barrier's line on both sides (OSM barrier=wall, concrete, height 1; the user's
+       choice rastro-zid 1, 23. 12. 2026: the wall in place of the W-beam and the marker posts, on the line the cars hit already, so the collision
+       stays where it was; open across a side road's mouth; its foot follows the verge down, so it stands in the ground wherever the verge falls to the
+       ditch, on a retaining wall's coping it is thinner, an end has a face, and it runs into the bridge's parapet and into the W-beam); beyond it guardrails where the ground falls away and round the outside of the bends
+       (on the bridge a concrete parapet), a marker post every ~50 m where there is neither (knockable where it fits: rrProps) ---- */
+    let nRail = 0, zid = null;   // (zid: the wall's samples, [left, right])
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+      const iWall = T.idx(sStart + 2568), wl = zid = [new Uint8Array(N), new Uint8Array(N)];
+      const zidF = [new Float32Array(N), new Float32Array(N)], zidO = [new Float32Array(N), new Float32Array(N)];   // (the wall's foot from the road's height and how far its outer face stands past Q's line, [left, right])
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52];
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
@@ -400,14 +442,34 @@
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         const open = SC ? SC.rez[side > 0 ? 1 : 0] : null;   // (a side road's mouth: no rail and no marker post across it)
         if (open) for (let i = 0; i < N; i++) if (open[i] & 1) nd[i] = 0;
+        const wz = wl[side > 0 ? 1 : 0]; for (let i = 0; i <= iWall; i++) if (!onBr[i] && !(open && open[i] & 1)) { wz[i] = 1; nd[i] = 0; }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
-        nRail += nd.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < N - 1; i++) if (wz[i] && !wz[i + 1] && !onBr[i + 1]) for (let k = i + 1; k <= i + 3 && k < N; k++) if (nd[k]) { for (let m = i + 1; m < k; m++) if (!(open && open[m] & 1)) nd[m] = 1; break; }   // (the W-beam begins at the wall's end: no gap of a sample or two between them)
+        // the wall's foot: 0.12 m under the lowest verge beneath its two faces, measured along each piece as it is drawn (never above the old 0.35 m below the road)
+        const si = side > 0 ? 1 : 0, zf = zidF[si].fill(-0.35), zo = zidO[si];
+        const str = (k) => k >= 0 && k + 2 < N && wz[k] && wz[k + 1] && wz[k + 2] && Math.abs(Math.sin(T.hd[k + 2] - T.hd[k])) < 0.05;   // (two samples a piece where the road runs straight)
+        for (let i = 0; i < N; i++) zo[i] = vp[si][i].ret ? 0.16 : 0.25;
+        for (let i = 0; i < N - 1; i++) { if (!(wz[i] && wz[i + 1]) || (i % 2 && str(i - 1))) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1, n = (j - i) * 8; let m = -0.23;
+          for (let q = 0; q <= n; q++) { const u = q / n, f = i + u * (j - i), k = Math.min(j - 1, Math.floor(f)), t = f - k, b = lerp(bar[i], bar[j], u); m = Math.min(m, vergeF(si, k, t, b + 0.07), vergeF(si, k, t, b + 0.12 + lerp(zo[i], zo[j], u))); }
+          zf[i] = Math.min(zf[i], m - 0.12); zf[j] = Math.min(zf[j], m - 0.12); }
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]), both = (a) => a[i] && a[i + 1];
           if (both(onBr)) {   // the bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn);
+          } else if (wz[i] && wz[i + 1]) {   // the roadside wall: 1 m high, 0.3 m thick, its foot in the verge (two samples a piece where the road runs straight)
+            if (i % 2 && str(i - 1)) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1;
+            const q = 0.95 + 0.1 * rpHash(i >> 3, 77 + side), a = Q(i, zf[i], -0.05), b = Q(j, zf[j], -0.05), c = Q(j, 1.0, -0.05), d = Q(i, 1.0, -0.05), a2 = Q(i, zf[i], zo[i]), b2 = Q(j, zf[j], zo[j]), c2 = Q(j, 1.0, zo[j]), d2 = Q(i, 1.0, zo[i]), inn = Q(i, 0.4, 0.1);
+            g.quadO(a, b, c, d, [0.7 * q, 0.69 * q, 0.66 * q], inn); g.quadO(a2, b2, c2, d2, [0.6 * q, 0.59 * q, 0.56 * q], inn); g.quadO(d, c, c2, d2, [0.78 * q, 0.77 * q, 0.73 * q], inn);
+            if (i === 0) g.quadO(a, a2, d2, d, [0.66 * q, 0.65 * q, 0.62 * q], Q(1, 0.4, 0.1));   // (its face at the road's very beginning)
+          } else if ((wz[i] && onBr[i + 1]) || (onBr[i] && wz[i + 1])) {   // the wall runs into the bridge's parapet: one piece from the one's section to the other's
+            const k = wz[i] ? i : i + 1, F = zf[k], E = (m) => (m === k ? zo[k] : 0.4), H = (m) => (m === k ? 1.0 : 0.95), j = i + 1;
+            const a = Q(i, F, -0.05), b = Q(j, F, -0.05), c = Q(j, H(j), -0.05), d = Q(i, H(i), -0.05), a2 = Q(i, F, E(i)), b2 = Q(j, F, E(j)), c2 = Q(j, H(j), E(j)), d2 = Q(i, H(i), E(i)), inn = Q(i, 0.4, 0.1);
+            g.quadO(a, b, c, d, [0.69, 0.68, 0.65], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.77, 0.75, 0.71], inn);
+          } else if (wz[i]) {   // the wall's end: its end face, and the W-beam out of it where one follows (its first post past the wall)
+            g.quadO(Q(i, zf[i], -0.05), Q(i, zf[i], zo[i]), Q(i, 1.0, zo[i]), Q(i, 1.0, -0.05), [0.66, 0.65, 0.62], Q(i - 1, 0.4, 0.1));
+            if (nd[i + 1]) { const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8); g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3)); }
           } else if (nd[i] && nd[i + 1]) {   // W-beam: a front and a back face, a post every 4 m
             const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
             g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
@@ -415,7 +477,7 @@
           } else if (!nd[i] && !onBr[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !(open && open[i] & 1)) mkPosts.push([i, side]);
         }
       }
-      out.barKind = (i, side) => (onBr[i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's concrete parapet, 0 the W-beam, -1 nothing)
+      out.barKind = (i, side) => (onBr[i] || wl[side > 0 ? 1 : 0][i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1); out.zidDo = 2568;   // (Render: what stands on the barrier line at sample i: 1 concrete, the bridge's parapet or the roadside wall, 0 the W-beam, -1 nothing)
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
       const kp = rrProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
@@ -427,6 +489,8 @@
     /* ---- the side roads' posts across each mouth on the barrier's line and their paint; the street lamps of the map (def.svetilke) behind the
        barrier's line, off the houses, the car park and the side roads (package Realizem E: for the look, nothing to hit) ---- */
     let nStb = 0, nLamp = 0;
+    // (the road's lamps: OSM lit=yes on the whole road but the bridge, the user's choices rastro-luci 1 and rastro-razmik-luci 1 of 23. 12. 2026. Not here:
+    // the night's street lamps are Render's, lit only in World's own list of settlements (OB in js/world.js, lampZones), which this road is not on)
     if (SC) { nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki; }
     if (World.cesta && World.cesta.svetilka) { const LP = [];
       for (const [lx, lz] of def.svetilke || []) {
@@ -436,8 +500,13 @@
         LP.push([x, z]); World.cesta.svetilka(scen.get(x, z), x, caGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); exclPush(x, z, 1.2).sc = 1; CR.avoid(x, z, 0.7); nLamp++;
       } }
 
+    // the map's gates on the farm ways beside the road (def.vrata: [x, z, the way the leaf runs (radians), width])
+    let nVrata = 0;
+    if (World.cesta && World.cesta.vrata) for (const [x, z, a, vw] of def.vrata || []) { World.cesta.vrata(scen.get(x, z), x, caGround(x, z), z, a, vw); exclPush(x, z, vw / 2 + 0.8).sc = 1; CR.avoid(x, z, vw / 2 + 0.5); nVrata++; }
+
     /* ---- the bends' signs (CURVA and the number) 30 m before each, on the right, facing the cars coming up; three chevrons on the outside of each
        hairpin; the place boards (the waterfall, the mist warning on the ladder, the plateau) ---- */
+    out.tableDrogovi = [];
     (def.curves || []).forEach(([d, , turn], k) => {
       const [px, pz, ii] = onSide(sStart + d - 30, 1, 0.9);
       if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8;
@@ -448,8 +517,14 @@
       const out_ = -turn, cell = turn > 0 ? 30 : 31, u0 = (cell % 8) / 8, v1 = 1 - Math.floor(cell / 8) / 8;
       for (const o of [-10, 0, 10]) { const [cx, cz, ci] = onSide(sStart + d + o, out_, 0.7); if (excluded(cx, cz)) continue;
         const cy = caGround(cx, cz), g = scen.get(cx, cz), fx = T.px[ci] - cx, fz = T.pz[ci] - cz, fl = Math.hypot(fx, fz) || 1, tx = -T.tx[ci] * 0.75 + fx / fl * 0.25, tz = -T.tz[ci] * 0.75 + fz / fl * 0.25, tl = Math.hypot(tx, tz);
-        box(g, cx, cy - 0.2, cz, 0.08, 1.5, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
-        bannerQ(cx, cy + 0.75, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
+        // (behind the 1 m wall the whole board stands above its top: the user's choice rastro-puscice-za-zidom 1, 23. 12. 2026; for the look only)
+        const by = zid[out_ > 0 ? 1 : 0][ci] ? Math.max(cy + 0.75, T.hy[ci] + 1.15) : cy + 0.75;
+        // (where the wall holds the road up, the ground lies 8 to 40 m below: the post starts beside the wall and two steel arms hold it to the wall's outer face)
+        const naZidu = !!zid[out_ > 0 ? 1 : 0][ci] && cy < T.hy[ci] - 1, foot = naZidu ? T.hy[ci] + 0.3 : cy - 0.2, steel = [0.6, 0.61, 0.63];
+        box(g, cx, foot, cz, 0.08, by + 0.55 - foot, 0.08, T.hd[ci], steel);
+        if (naZidu) { const [ax, az] = onSide(sStart + d + o, out_, 0.47); for (const h of [0.4, 0.8]) box(g, ax, T.hy[ci] + h, az, 0.06, 0.06, 0.46, T.hd[ci], steel); }
+        out.tableDrogovi.push({ d: d + o, side: out_, zid: naZidu, drog: +(by + 0.55 - foot).toFixed(2), noga: +(foot - (naZidu ? T.hy[ci] : cy)).toFixed(2), tabla: +(by - T.hy[ci]).toFixed(2) });   // (the tests: the post's length, its foot over the road or the ground)
+        bannerQ(cx, by, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
     });
     { const nm = (n) => T.names.find(q => q.n.startsWith(n));
       for (const [n, k, o] of [['Cascata', 3, -40], ['Serpentina 4', 5, -60], ['Alto da Serra', 7, 20]]) { const q = nm(n); if (q) signAt(sStart + q.d + o, 1, k); } }
@@ -492,7 +567,7 @@
       for (let s = sStart + 400; s < sFin - 300; s += 600) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'RR group' }); }
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
-    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
+    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir, zidDo: 2568 }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
 
     /* ---- the forest (instanced per 96 m chunk): the closed canopy of the Atlantic rainforest on the slopes (broadleaf crowns in many greens, emergent
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
@@ -567,7 +642,9 @@
         const [x, z] = onSide(s, side, 8 + RV() * 120); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(90)) continue;
         const sl = caSlope(x, z); if (sl < 0.85) continue;
         const y = caGround(x, z), g = excluded(x, z) ? off : scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC(y + base), RV, 0.08);
-        for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
+        const mv = (def.skalePremik || []).find((e) => e[0] === s && e[1] === side);   // (def.skalePremik: [s, side, dx, dz]: this crag moved, its numbers drawn as before, so nothing after it re-rolls)
+        for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4; let qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9; if (vrNear(qx, qz).dd < r0 + 1) continue;
+          if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz);
           rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RV() * 0.9), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
@@ -593,7 +670,7 @@
     }
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: caSlope, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
-    out.stats = { trees: nTrees, araucarias: nArauc, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp };   // (read by the tests)
+    out.stats = { trees: nTrees, araucarias: nArauc, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp, izogibalisca: IZ.length, vrata: nVrata };   // (read by the tests)
     return out;
   }
 

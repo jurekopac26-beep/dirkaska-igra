@@ -39,6 +39,8 @@
 //     limits hold at it; the line stores the heights at 1)
 //   node tools/killar-cesta.mjs --nagib [--seme 7]                         writes only the tilt across (KILLAR_UND.camber) for the file's crests and
 //     ruts, the rest of the line as it is (a whole new line bisects the crests again: their flights hang on the step at the take-off)
+//   node tools/killar-cesta.mjs --relief-ostane                           writes the crests and the dips, keeps the file's relief and tilt across (after a
+//     change of the heights alone, 23. 12. 2026: the line in plan, its bends and the crests' places as they were)
 //   node tools/killar-cesta.mjs --check                                   only prints the numbers of the file's undulation (writes nothing)
 // After a new line: node tools/killar-skala.mjs (the rock and the floor a falling car lands on, from the ground drawn now), node tools/menu-lens.js,
 // the medals (tests/killar.test.js prints them: the rally car on the autopilot x 1.01 / 1.06 / 1.14) and Killar's references (docs/proge/killar.md).
@@ -229,7 +231,8 @@ else {
     if (over > 1.001) r[2] = r2(r[2] / over * 0.98); }
   for (const r of ruts.slice(bowls).sort((x, y) => x[0] - y[0])) if (r[2] * KT >= 0.17 && !calls.some(c => r[0] - c[0] < 250) && !crests.some(c => Math.abs(c.s - S0 - r[0]) < 120) && calls.length < 8) calls.push([r[0], Math.sign(r[1])]);   // (the co-driver's 'crest left / right': the highest ridges)
   ruts.sort((x, y) => x[0] - y[0]);
-  const camber = camberFor(crests.map(c => c.s), ruts);
+  let camber = camberFor(crests.map(c => c.s), ruts);
+  if (process.argv.includes('--relief-ostane')) { const f = fileLine(); ruts.splice(0, ruts.length, ...f.ruts); calls.splice(0, calls.length, ...f.calls); camber = f.camber; }
   const line = (cr) => ({ N, L: r2(T0.len), S0: r2(S0), crests: cr.map(c => [r1(c.s - S0), r2(c.h), c.w]), dips, ruts, calls, camber });
   // ---- each crest's height: the rally car on the autopilot flies FL s over it ----
   for (const c of crests) {

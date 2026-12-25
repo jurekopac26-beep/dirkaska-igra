@@ -74,7 +74,8 @@
     add(id, root, o) {
       if (typeof fetch === 'undefined') return Promise.resolve(false);
       const base = 'assets/landmarks/' + id;
-      const p = Promise.all([get(base + '.glb'), get(base + '-far.glb')]).then(([a, b]) => {
+      const later = World.afterBuild || ((f) => f());   // (a world built in steps, js/world.js: added once it is whole, the same place among its meshes as before)
+      const p = Promise.all([get(base + '.glb'), get(base + '-far.glb')]).then((ab) => new Promise((ok) => later(() => ok(ab)))).then(([a, b]) => {
         if (!root.parent) return false;   // (the world was rebuilt meanwhile)
         mat = mat || new THREE.MeshLambertMaterial({ vertexColors: true });
         const near = new THREE.Mesh(geometry(parse(a)), mat), far = new THREE.Mesh(geometry(parse(b)), mat);
