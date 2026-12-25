@@ -258,6 +258,7 @@
     ['f', 0, -1206.4, 1319.9, -1248.3, 1304.5, -1249.9, 1303.1, -1256.7, 1291.8],   // 1537314272
     ['r', 0, -882, 963.9, -891.9, 959, -902.1, 954.3, -910.2, 954.7, -915.4, 957.9, -919.2, 964.5, -919.9, 973.9, -921.5, 992.7, -924.3, 1001.2, -940, 1036.3, -953.7, 1069.1, -961.9, 1088, -967.2, 1102.1, -966.2, 1106, -964.2, 1109.1, -956.4, 1114.5, -941, 1120.7],   // 1187075389 (through P2: closed to cars, so to look at only)
     ['v', 0, -1237.1, 1274.2, -1183.9, 1290.6, -1176.3, 1290.4],   // 1537314273
+    ['v', 1, -1214, 1262.1, -1222.7, 1259.6, -1226.6, 1259.9, -1229.8, 1261.2, -1232.2, 1264.2, -1235.7, 1270.9, -1237.1, 1274.2],   // 4209126, its nodes 8-11: from the end of the drawn side road (its last 18 m, where its asphalt fades into the ground) to the way above
     ['k', 2, -1316.9, 1309.8, -1319, 1305.5, -1323.1, 1293.4, -1328.5, 1283.6, -1334.1, 1275.6, -1347.2, 1262.6, -1371.5, 1247.1],   // 1486339347 (the castle's new road, under construction in 2026: the trail cut, no paving yet)
     ['s', 0, -975, 1103.9, -976.4, 1107.1, -978, 1110.6, -981.5, 1118.7],   // 1537282645
   ];
@@ -291,7 +292,7 @@
   // the viewpoints: the one by the road looks WSW–NE (OSM direction), the one by the castle has no direction
   const VIEWS = [[-401.5, -93.4, [[-0.924, 0.383], [0.707, -0.707]]], [-1409.2, 1408.5, []]];
   // along a way every 2 m
-  const dense = (W) => { const P = []; for (let q = 2; q + 3 < W.length; q += 2) { const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));
+  const dense = (W, d = 2) => { const P = []; for (let q = 2; q + 3 < W.length; q += 2) { const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / d));
     for (let t = q > 2 ? 1 : 0; t <= n; t++) P.push([ax + (bx - ax) * t / n, az + (bz - az) * t / n]); } return P; };
 
   // the main road at the junction under the castle (2540 m; the cards, 23. 12. 2026): OSM way 1537287677 (secondary, asphalt, 3 lanes: two towards
@@ -334,30 +335,62 @@
   function poti(ctx, tex) {
     const A = World.api, { box, RB } = A, T = A.T, gH = ctx.out.groundH, scen = ctx.scen, FADE = 20, U = 2.5;
     const solid = new RB(true, false), fading = new RB(true, true);
+    // (the ground as it is drawn: beyond 190 m from the race road the terrain's tiles are coarse, every other grid vertex, and stand up to 0.9 m off
+    // groundH there; a full tile's edge to a coarse one runs straight between every other vertex. World.gore's tileGeo, the same two triangles a cell)
+    const G = A.VR.G, VT = A.VRT, VC = A.VRC, full = (ti, tj) => ti >= 0 && tj >= 0 && ti < G.ntx && tj < G.ntz && G.on[tj * G.ntx + ti] === 1;
+    const drawnH = (x, z) => { const gx = Math.max(0, Math.min(G.nx - 1.001, (x - G.x0) / VC)), gz = Math.max(0, Math.min(G.nz - 1.001, (z - G.z0) / VC)), ti = Math.floor(gx / VT), tj = Math.floor(gz / VT), st = full(ti, tj) ? 1 : 2;
+      const i = Math.floor(gx / st) * st, j = Math.floor(gz / st) * st, u = (gx - i) / st, v = (gz - j) / st;
+      const H = (a, b) => { if (st === 1) { const da = a - ti * VT, db = b - tj * VT;
+          if (da & 1 && ((db === 0 && !full(ti, tj - 1)) || (db === VT && !full(ti, tj + 1)))) return (A.vrGH(a - 1, b) + A.vrGH(a + 1, b)) / 2;
+          if (db & 1 && ((da === 0 && !full(ti - 1, tj)) || (da === VT && !full(ti + 1, tj)))) return (A.vrGH(a, b - 1) + A.vrGH(a, b + 1)) / 2; }
+        return A.vrGH(a, b); };
+      if (u + v <= 1) { const a = H(i, j); return a + u * (H(i + st, j) - a) + v * (H(i, j + st) - a); }
+      const d = H(i + st, j + st); return d + (1 - u) * (H(i, j + st) - d) + (1 - v) * (H(i + st, j) - d); };
     // the drawn ground: beside the road the verge's profile (it lies over the terrain there), else the terrain
     const top = (x, z) => { let y = gH(x, z); const n = A.vrNear(x, z); if (n.i >= 0) { const at = (i) => T.hy[i] + ctx.out.propFloor({ i, d: n.lat }, true), f = (Math.cos(T.hd[n.i]) * (x - T.px[n.i]) + Math.sin(T.hd[n.i]) * (z - T.pz[n.i])) / T.ds, j = T.idx((n.i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f)); y = Math.max(y, at(n.i) * (1 - k) + at(j) * k); } return y; };
+    // (the same for a way that goes on from the road: `top` only as far as the verge is drawn, 19 m from the axis; farther out it stood up to 5 m over the ground)
+    const topN = (x, z) => { const a = Math.abs(A.vrNear(x, z).lat), k = Math.max(0, Math.min(1, (a - 19) / 3)), g = drawnH(x, z); return k >= 1 ? g : g + (top(x, z) - g) * (1 - k); };
     const offRoad = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 || Math.abs(n.lat) > T.wAt(n.i) + 0.15; };
     const free = (x, z, h) => { const n = A.vrNear(x, z); return (n.i < 0 || n.dd > h + 1) && !A.vrStubAt(x, z, h * 0.5) && !inP2(x, z, 0); };
     const tone = (c, x, z) => { const k = 0.94 + 0.12 * hash(Math.round(x), Math.round(z)); return [c[0] * k, c[1] * k, c[2] * k]; };
+    // the knockable post the builder put into the mouth of the service road at 2680 m (every 50 m along the verge, it knows no such ways): moved on along
+    // the road, as far from it as before, to 0.6 m beside the mouth's edge (the user's choice, 24. 12. 2026). Its place in the list stays, so do all the others
+    { const [, , x0, z0, x1, z1] = WAYS.find(W => W[0] === 'r'), l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l, nz = (x1 - x0) / l, off = (x, z) => Math.abs((x - x0) * nx + (z - z0) * nz), need = WAYC.r[0] / 2 + 0.6;
+      const p = ctx.out.props.find(q => q.kind === 'post' && Math.hypot(q.x - x0, q.z - z0) < 8 && off(q.x, q.z) < need);
+      if (p) { const lat = (p.x - T.px[p.i]) * T.nx[p.i] + (p.z - T.pz[p.i]) * T.nz[p.i];
+        const at = (m) => { const f = p.i + m / T.ds, i = Math.floor(f), t = f - i, X = (k) => T.px[k] + T.nx[k] * lat, Z = (k) => T.pz[k] + T.nz[k] * lat; return [X(i) + (X(i + 1) - X(i)) * t, Z(i) + (Z(i + 1) - Z(i)) * t, Math.round(f)]; };
+        for (let m = 0.1; m <= 6; m += 0.1) { const q = [at(m), at(-m)].find(([x, z]) => off(x, z) >= need); if (q) { [p.x, p.z, p.i] = q; p.yaw = T.hd[p.i]; break; } } } }
     for (const W of WAYS) {
       if (W[0] === 's') continue;
       // (paved: the asphalt service roads: up to the race's own asphalt and into P2, no soft edges)
-      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = dense(W), n = P.length, s = [0], gY = paved ? top : gH, up = paved ? 0.085 : 0.07;
+      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = dense(W, paved ? 1 : 2), n = P.length, s = [0], gY = paved ? topN : gH, up = paved ? 0.085 : 0.07;
       const nrm = (k) => { const a0 = P[Math.max(0, k - 1)], a1 = P[Math.min(n - 1, k + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1; return [-(a1[1] - a0[1]) / dl, (a1[0] - a0[0]) / dl]; };
-      const ok = P.map(([x, z], k) => { if (!paved) return free(x, z, h); const [nx, nz] = nrm(k); return !inP2(x, z, -3) && !A.vrStubAt(x, z, 0) && offRoad(x, z) && offRoad(x + nx * h, z + nz * h) && offRoad(x - nx * h, z - nz * h); });
+      const SQ = {}, onStub = (x, z) => { const q = A.vrStubAt(x, z, 0); return !!q && q.t < q.S.Lend - 18; };   // (a side road's last 18 m fade out: a way goes on over them)
+      const upY = (x, z) => { const y = gY(x, z) + up, q = paved ? A.vrStubAt(x, z, 0) : null; return q && q.t >= q.S.Lend - 18 ? Math.max(y, T.stubPt(q.S.k, q.t, SQ).y + 0.03) : y; };
+      const ok = P.map(([x, z], k) => { if (!paved) return free(x, z, h); const [nx, nz] = nrm(k); return !inP2(x, z, -3) && !onStub(x, z) && offRoad(x, z) && offRoad(x + nx * h, z + nz * h) && offRoad(x - nx * h, z - nz * h); });
       for (let k = 1; k < n; k++) s.push(s[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
       // cut: how far along the way from the nearest place where it is not drawn (the road, a side road, P2): its edge there is soft
       const cut = new Float64Array(n).fill(1e9); let c0 = -1e9;
       for (let k = 0; k < n; k++) { if (!ok[k]) c0 = s[k]; cut[k] = s[k] - c0; }
       c0 = 1e9; for (let k = n - 1; k >= 0; k--) { if (!ok[k]) c0 = s[k]; cut[k] = Math.min(cut[k], c0 - s[k]); }
+      // an asphalt way's mouth: a last row on the very edge of the asphalt it comes to (the race's own or a side road's), each of its three points
+      // carried on along the way as far as that; none where there is no such asphalt within 8 m (P2: the way runs on into it)
+      const mouth = (k, d) => { if (!paved || !ok[k] || ok[k + d] || (W[1] & 1 && k + d < 0)) return null;
+        const a = P[k + d] ? P[k] : P[k - d], b = P[k + d] || P[k], [nx, nz] = nrm(k), l = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0; if (!l) return null; const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, R = [];
+        for (const f of [-h, 0, h]) { let e = 0, x = 0, z = 0, on = false;
+          for (; e <= 8 && !on; e += 0.1) { x = P[k][0] + nx * f + ux * e; z = P[k][1] + nz * f + uz * e; const q = A.vrStubAt(x, z, 0); on = !offRoad(x, z) || !!(q && Math.abs(q.u) <= q.hw); }
+          if (!on) return null; R.push([x, upY(x, z), z, s[k] + d * e]); }
+        const c = tone(col, P[k][0], P[k][1]), c4 = [c[0], c[1], c[2], 1]; return solid.row(R.map(q => q.slice(0, 3)), [c4, c4, c4], R.map((q, j) => [(j - 1) * h / U, q[3] / U])); };
       let prev = null;
       for (let k = 0; k < n; k++) {
         if (!ok[k]) { prev = null; continue; }
-        const [x, z] = P[k], [nx, nz] = nrm(k);
-        const t = paved ? 1 : Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], al];
-        const cur = { row: [-h, 0, h].map(f => [x + nx * f, gY(x + nx * f, z + nz * f) + up, z + nz * f]), cols: [c4, c4, c4], uvs: [-h, 0, h].map(f => [f / U, s[k] / U]), al, rb: null, i: -1 };
+        const [x, z] = P[k], [nx, nz] = nrm(k), m0 = mouth(k, -1);
+        const t = paved ? (W[1] & 1 ? Math.min(1, s[k] / 12) : 1) : Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], al];
+        const cur = { row: [-h, 0, h].map(f => [x + nx * f, upY(x + nx * f, z + nz * f), z + nz * f]), cols: [c4, c4, c4], uvs: [-h, 0, h].map(f => [f / U, s[k] / U]), al, rb: null, i: -1 };
         if (prev) { const rb = prev.al < 1 || al < 1 ? fading : solid, pi = prev.rb === rb ? prev.i : rb.row(prev.row, prev.cols, prev.uvs); cur.rb = rb; cur.i = rb.row(cur.row, cur.cols, cur.uvs); rb.link(pi, cur.i, 0, 2); }
-        prev = cur; if (k % 3 === 0) ctx.CR.avoid(x, z, h + 0.3);
+        const m1 = mouth(k, 1);
+        if (m0 !== null || m1 !== null) { if (cur.rb !== solid) { cur.rb = solid; cur.i = solid.row(cur.row, cur.cols, cur.uvs); } if (m0 !== null) solid.link(m0, cur.i, 0, 2); if (m1 !== null) solid.link(cur.i, m1, 0, 2); }
+        prev = cur; if (k % (paved ? 6 : 3) === 0) ctx.CR.avoid(x, z, h + 0.3);
       }
     }
     // the main road at the junction: asphalt as the service roads', up to the race's own asphalt (a point on that moves to its edge), fading out
@@ -370,17 +403,6 @@
         const tx = Math.cos(T.hd[i]), tz = Math.sin(T.hd[i]), f = tx * (x - T.px[i]) + tz * (z - T.pz[i]), sg = -tz * (far[0] - T.px[i]) + tx * (far[1] - T.pz[i]) < 0 ? -1 : 1, w = T.wAt(i) + EDGE;
         return [T.px[i] + tx * f - tz * sg * w, T.pz[i] + tz * f + tx * sg * w, 1]; };
       // its surface: the ground, on the race road's verge that; across the verge's ditch at the fence line (13…19 m from the axis) level from one to the other
-      // (the ground as it is drawn: beyond 190 m from the race road the terrain's tiles are coarse, every other grid vertex, and stand up to 0.9 m off
-      // groundH there; a full tile's edge to a coarse one runs straight between every other vertex. World.gore's tileGeo, the same two triangles a cell)
-      const G = A.VR.G, VT = A.VRT, VC = A.VRC, full = (ti, tj) => ti >= 0 && tj >= 0 && ti < G.ntx && tj < G.ntz && G.on[tj * G.ntx + ti] === 1;
-      const drawnH = (x, z) => { const gx = Math.max(0, Math.min(G.nx - 1.001, (x - G.x0) / VC)), gz = Math.max(0, Math.min(G.nz - 1.001, (z - G.z0) / VC)), ti = Math.floor(gx / VT), tj = Math.floor(gz / VT), st = full(ti, tj) ? 1 : 2;
-        const i = Math.floor(gx / st) * st, j = Math.floor(gz / st) * st, u = (gx - i) / st, v = (gz - j) / st;
-        const H = (a, b) => { if (st === 1) { const da = a - ti * VT, db = b - tj * VT;
-            if (da & 1 && ((db === 0 && !full(ti, tj - 1)) || (db === VT && !full(ti, tj + 1)))) return (A.vrGH(a - 1, b) + A.vrGH(a + 1, b)) / 2;
-            if (db & 1 && ((da === 0 && !full(ti - 1, tj)) || (da === VT && !full(ti + 1, tj)))) return (A.vrGH(a, b - 1) + A.vrGH(a, b + 1)) / 2; }
-          return A.vrGH(a, b); };
-        if (u + v <= 1) { const a = H(i, j); return a + u * (H(i + st, j) - a) + v * (H(i, j + st) - a); }
-        const d = H(i + st, j + st); return d + (1 - u) * (H(i, j + st) - d) + (1 - v) * (H(i + st, j) - d); };
       const surf = (x, z) => { const q = A.vrNear(x, z), a = Math.abs(q.lat); if (q.i < 0 || a > 19) return drawnH(x, z); const y = top(x, z); if (a < 13) return y;   // (beyond the verge `top` is not the ground: it keeps to the ditch's level)
         const i = q.i, f = (Math.cos(T.hd[i]) * (x - T.px[i]) + Math.sin(T.hd[i]) * (z - T.pz[i])) / T.ds, j = T.idx((i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f));
         return Math.max(y, T.hy[i] * (1 - k) + T.hy[j] * k - 0.09 - 0.21 * (a - 13) / 6); };
@@ -437,7 +459,8 @@
       box(g, x, y - 0.4, z, L, 3.1, W, a, [0.86, 0.84, 0.78], [0.86, 0.84, 0.78], true); A.gable(g, x, y + 2.7, z, L + 0.5, W + 0.6, 1.5, a, [0.45, 0.3, 0.25], [0.86, 0.84, 0.78]); ctx.CR.block(x, z, L + 1, W + 1, a); }
     const opt = { map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
     for (const [rb, o] of [[solid, opt], [fading, { ...opt, transparent: true, depthWrite: false }]]) { if (rb.empty) continue;
-      const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial(o)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'poti'; ctx.root.add(m); }
+      const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial(o)); m.material.userData.wet = true;   // (darker in the rain, as the race road: Render's applyRoad)
+      m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'poti'; ctx.root.add(m); }
     if (!lines.empty) { const m = new THREE.Mesh(lines.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.renderOrder = 1; m.name = 'crte'; ctx.root.add(m); }
 
