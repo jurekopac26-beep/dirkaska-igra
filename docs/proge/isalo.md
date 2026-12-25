@@ -64,3 +64,9 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Brez primerjave s fotografijami:** strani z odprtimi fotografijami so bile iz okolja nedosegljive.
   - **Ostane:** oddaljeni masiv je oglat, a ga kamera za avtom ne pokaže.
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Videz bližje resničnemu kraju, tretji krog** (25. 12. 2026; slike prej in potem na veji `slike/isalo-videz3-2512`), samo pogorišča in samo videz (`js/world-isalo.js`, `tools/isalo/pozgano.py`):
+  - **Pogorišča so tam, kjer je v resnici gorelo.** Prej so bila razmetana s šumom, zdaj stojijo po satelitu Copernicus Sentinel-2 L2A (ploščica 38KNV, 10 m, prosta uporaba z navedbo; javni COG na AWS): 20. 8. 2025 pred ognjem, 4. 9. in 19. 9. 2025 po njem. Celica 10 × 10 m je požgana, če je bližnja infrardeča padla pod 0,8 prejšnje in razmerje NBR za več kot 0,06. V igri: desno 240–580 m in 1530–1880 m, levo od 1960 m do cilja, manjše lise ob štartu in pri 710–980 m; med 1000 in 1500 m skoraj nič. Požganega je 13 % pasu do 70 m od osi (prej povprečna ocena 15 %).
+  - **Ocena:** pragova (0,8 in 0,06), do 5 m neraven rob lise ter barva in gostota ožganih šopov (nespremenjeni). Prikazana je ena suha doba, 2025; lise so vsako leto drugje.
+  - **Krošnje:** odstopanje od karte višin krošenj 1,3 odstotne točke (prej 1,2).
+  - **Ostane:** tla pod pogoriščem niso temnejša (satelit: vidna svetloba na 0,71–0,77 prejšnje); to spreminja splošni videz tal, zato odloči uporabnik.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
