@@ -93,8 +93,10 @@
     const a = ((B[2] - Cc[2]) * (x - Cc[0]) + (Cc[0] - B[0]) * (z - Cc[2])) / d, b = ((Cc[2] - A[2]) * (x - Cc[0]) + (A[0] - Cc[0]) * (z - Cc[2])) / d;
     return a * A[1] + b * B[1] + (1 - a - b) * Cc[1];
   }
-  // the colours by the ring (no logos, no firms' colours: the fuel stations plain white and grey)
-  const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.8, 0.82, 0.86], side: [0.78, 0.805, 0.874], foot: [0.82, 0.86, 0.94], bank: [0.96, 0.97, 1.0],
+  // the colours by the ring (no logos, no firms' colours: the fuel stations plain white and grey). side: the ground's own snow, as measured on
+  // pictures of the two side by side, packed: the same, trodden. Both blue enough (HSL saturation over 0.12) that the winter
+  // of js/render.js (seasonCol) leaves them as they are: it whitened parts of the car parks and the closed ways, cell by cell
+  const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.735, 0.775, 0.86], side: [0.72, 0.757, 0.88], foot: [0.82, 0.86, 0.94], bank: [0.96, 0.97, 1.0],
     steel: [0.56, 0.58, 0.61], wire: [0.36, 0.37, 0.4], conc: [0.7, 0.7, 0.68], white: [0.93, 0.93, 0.92], glass: [0.42, 0.56, 0.68],
     door: [0.74, 0.76, 0.8], win: [0.3, 0.38, 0.47], entr: [0.4, 0.33, 0.27], hut: [0.94, 0.94, 0.92], orange: [0.95, 0.48, 0.1], cat: [0.84, 0.16, 0.14], track: [0.36, 0.37, 0.4], wood: [0.62, 0.52, 0.4],
     pist: [[0.2, 0.62, 0.3], [0.12, 0.36, 0.82], [0.84, 0.12, 0.14], [0.2, 0.2, 0.22]], lamp: [1.0, 0.98, 0.88], yellow: [0.98, 0.84, 0.1] };
@@ -114,9 +116,9 @@
     const gy = (x, z) => nrGround(x, z), keep = (x, z, r) => { exclPush(x, z, r); CR.avoid(x, z, r); };
     const foot = (x, z, L, W, rot) => { const c = Math.cos(rot), s = Math.sin(rot); let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) y = Math.min(y, gy(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2)); return y; };
     const up = (A, B, Cc, D, col) => scen.get((A[0] + Cc[0]) / 2, (A[2] + Cc[2]) / 2).quadUp(A, B, Cc, D, [col, col, col, col]);
-    // seen(g): the chunk g without the faces that look away from every place the camera can stand at (on the ring; in the photo mode up to
-    // 40 m from the car: 47 m from the ring's middle) or stand 440 m and more from it (the fog closes at 400 m): they are never seen, only
-    // counted. For the banks, the lattice towers with their cables and the pistes' poles
+    // seen(g): the chunk g without the faces that look away from every place the camera can stand at (within 47 m of
+    // the ring's middle: the race's cameras and the photo mode, 40 m from the car) or stand 440 m and more from it (the fog closes at 400 m).
+    // Only the slow flight before the start goes further out (to 98 m from the track): there a far bank's back may be missing. For the banks, the lattice towers with their cables and the pistes' poles
     const EYE = []; for (let i = 0; i < N; i += 6) EYE.push([T.px[i], T.hy[i] + 3, T.pz[i]]);
     const away = (a, b, c, d, ins) => { const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return false;
       const mx = (a[0] + b[0] + c[0] + d[0]) / 4, my = (a[1] + b[1] + c[1] + d[1]) / 4, mz = (a[2] + b[2] + c[2] + d[2]) / 4, q = ((mx - ins[0]) * nx + (my - ins[1]) * ny + (mz - ins[2]) * nz < 0 ? -1 : 1) / l; nx *= q; ny *= q; nz *= q;
@@ -160,9 +162,12 @@
     // A way's cells are 2.5 m long and cut to strips of 2 m or so across, so the ground (a 3D mesh of its own) never comes through between
     // their corners. A bank runs out to the snow over its last 2.4 m at a way's open end and stops where its crest would stand on another
     // way (self: the way's own number in sk.road).
-    const WAYS = (sk.road || []).map((r) => [r[1] / 20, r[0] < 2 ? pairs(r, 2) : []]);
+    // The service roads (kind 1) turn in a curve: each corner of OSM's line cut 3.5 m before and after it at most (within 1.4 m of the line).
+    const round = (P) => { const Q = [P[0]]; for (let k = 1; k + 1 < P.length; k++) { const [a, b, c] = [P[k - 1], P[k], P[k + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), d = Math.min(3.5, la * 0.45, lc * 0.45), p = [lerp(b[0], a[0], d / la), lerp(b[1], a[1], d / la)], q = [lerp(b[0], c[0], d / lc), lerp(b[1], c[1], d / lc)];
+      for (const t of [0, 0.33, 0.67, 1]) Q.push([0, 1].map((m) => (1 - t) * (1 - t) * p[m] + 2 * t * (1 - t) * b[m] + t * t * q[m])); } Q.push(P[P.length - 1]); return Q; };
+    const LINE = (sk.road || []).map((r) => { const P = pairs(r, 2); return r[0] === 1 && P.length > 2 ? round(P) : P; }), WAYS = (sk.road || []).map((r, i) => [r[1] / 20, r[0] < 2 ? LINE[i] : []]); st.ways = WAYS;
     const offWay = (x, z, self) => { let m = 1e9; WAYS.forEach(([hw, P], i) => { if (i !== self) for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], dx = P[k + 1][0] - ax, dz = P[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z) - hw); } }); return m; };   // (m from the edge of the nearest other way)
-    const PRO = [[0, 0], [0.35, 0.5], [0.68, 0.9], [1.0, 1], [1.6, 0.66], [2.4, 0]], HEAP = [[0, 1], [0.5, 0.97], [1.0, 0.82], [1.5, 0.5], [2.0, 0.18], [2.5, 0]], BC = [C.foot, C.bank, C.bank, C.bank, C.bank, C.foot];   // (a bank's profile: m out, the share of its height; its shades)
+    const PRO = [[0, 0], [0.35, 0.5], [0.68, 0.9], [1.0, 1], [1.6, 0.66], [2.4, 0]], HEAP = [[0, 1], [0.5, 0.97], [1.0, 0.82], [1.5, 0.5], [2.0, 0.18], [2.5, 0]], BC = [C.foot, C.bank, C.bank, C.bank, C.bank, C.side];   // (a bank's profile: m out, the share of its height; its shades)
     const OPEN = (sk.berm || []).map((b) => [b[2], b[3], b[4] / 20]), along = (o, ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; return [(o[0] - ax) * ux + (o[1] - az) * uz, (o[1] - az) * ux - (o[0] - ax) * uz, L]; };   // ([m along a line to the opening's middle, m to its side, the line's length])
     function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap, self) {
       const Q = [], BK = [], stp = soft || 2.5, hw = w / 2, ns = Math.max(1, Math.round(w / (soft || 2.1)));   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
@@ -221,7 +226,7 @@
       Q.push(P[P.length - 1]); for (let j = 1; j < Q.length; j++) CU.push(CU[j - 1] + Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]));
       const row = (j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = Math.min(1, CU[j] / 4, (CU[Q.length - 1] - CU[j]) / 4);
         return O.map((o, k) => { const x = Q[j][0] - (b[1] - a[1]) / L * o, z = Q[j][1] + (b[0] - a[0]) / L * o, s = Math.max(0, Math.min(e, (ringD(x, z) - 9) / 3)), y = gy(x, z), gx = gy(x + 1, z) - gy(x - 1, z), gz = gy(x, z + 1) - gy(x, z - 1), m = Math.hypot(gx, 2, gz);
-          return { p: [x, y - 0.2 + (H[k] + 0.2) * s, z], n: [-gx / m, 2 / m, -gz / m], c: C.side.map((v) => v * (1 + 0.035 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) + 0.025 * Math.sin(z * 0.73 + x * 0.41))) }; }); };
+          return { p: [x, y - 0.2 + (H[k] + 0.2) * s, z], n: [-gx / m, 2 / m, -gz / m], c: C.side.map((v) => v * (1 + 0.05 * s * (H[k] + 0.2) / 0.42 + 0.035 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) + 0.025 * Math.sin(z * 0.73 + x * 0.41))) }; }); };
       let A = row(0);
       for (let j = 0; j + 1 < Q.length; j++) { const B = row(j + 1), [x, , z] = A[3].p;
         if (inDem(x, z) && ringD(x, z) > 7.6) { const g = scen.get(x, z), ins = [x, A[3].p[1] - 6, z]; for (let k = 0; k < 6; k++) g.quadON(A[k].p, B[k].p, B[k + 1].p, A[k + 1].p, A[k].n, B[k].n, B[k + 1].n, A[k + 1].n, ins, A[k].c, B[k].c, B[k + 1].c, A[k + 1].c); n++; }
@@ -230,7 +235,7 @@
     }
     const MK = new Map((sk.mark || []).map((m) => [m[0], [m[1], m[2]]]));
     (sk.road || []).forEach((r, i) => {   // the pass road (kind 0: asphalt, ploughed, its lines) and the service roads, the driveways (packed snow)
-      const kind = r[0], w = r[1] / 10, P = pairs(r, 2);
+      const kind = r[0], w = r[1] / 10, P = LINE[i];
       st.road += kind === 0 ? ribbon(P, w, C.road, 0.08, 1.1, 2, MK.get(i), 0, false, i) : ribbon(P, w, C.packed, 0.1, kind === 1 ? 0.7 : 0, 0, null, kind === 2 ? 2.5 : 0, false, i);
     });
     for (const sd of sk.side || []) st.side += snowWay(pairs(sd));   // the ring's other ways: under snow, its banks across them
@@ -238,7 +243,7 @@
     // longest edge), whiter where nobody drives: the corners' colours only
     const lotCol = (poly) => { let e = [1, 0, 0]; poly.forEach(([ax, az], i) => { const [bx, bz] = poly[(i + 1) % poly.length], L = Math.hypot(bx - ax, bz - az); if (L > e[2]) e = [(bx - ax) / L, (bz - az) / L, L]; });
       const [ox, oz] = poly[0]; return (x, z) => { const v = (z - oz) * e[0] - (x - ox) * e[1], u = (x - ox) * e[0] + (z - oz) * e[1], a = ((v % 16) + 16) % 16 - 8 + 0.9 * Math.sin(u * 0.11), aisle = 1 - sstep(1.6, 4.2, Math.abs(a));
-        const k = 1.07 - 0.24 * aisle + 0.035 * Math.sin(x * 0.37 + 2 * Math.sin(z * 0.21)) + 0.03 * Math.sin(z * 0.83 + 1.4 * Math.sin(x * 0.59)); return C.packed.map((c) => Math.min(1, c * k)); }; };
+        const k = 1.03 - 0.13 * aisle + 0.035 * Math.sin(x * 0.37 + 2 * Math.sin(z * 0.21)) + 0.03 * Math.sin(z * 0.83 + 1.4 * Math.sin(x * 0.59)); return C.packed.map((c) => Math.min(1, c * k)); }; };
     const BERM = new Map((sk.berm || []).map((b) => [b[0], b[1] / 10]));
     for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 2 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
       const poly = pairs(pk), lc = lotCol(poly); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
