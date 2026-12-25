@@ -5489,7 +5489,8 @@ const Garage3D = (function () {
   }
   // the wheels: where they are, their size, the face of their outer side (the race draws the front ones (and all four of a formula,
   // a prototype) as meshes of their own; the other rear ones are in the body; a kit's wheels.mid: two more, as rear ones, v.wm)
-  function wheelsOf(v, M) {
+  // (in steps, a wheel a step: its 80 rays are the longest piece of a car's build)
+  function* wheelsOfG(v, M) {
     const out = [], box = new THREE.Box3(), sz = new V3(), ctr = new V3();
     for (const [list, front] of [[v.wf, true], [v.wr, false], [v.wm || [], false]]) for (const w of list) {
       box.setFromObject(w); box.getSize(sz); box.getCenter(ctr);
@@ -5500,7 +5501,7 @@ const Garage3D = (function () {
       const many = (R) => { const o = []; for (let k = 0; k < 40; k++) { const d = at(R, k / 40 * TAU + 0.03); if (d != null) o.push(d); } return o; };
       const sw = many(q.r * 0.88), dk = many(q.r * 0.4);
       q.side = sw.length ? Math.max(...sw) : q.wd / 2; q.dish = dk.length ? Math.min(...dk) : q.wd / 2 - 0.01; q.spk = dk.length ? Math.max(...dk) : q.dish + 0.012;
-      out.push(q);
+      out.push(q); yield;
     }
     if (!v.wr.length) {   // (the rear wheels in the body: where render.js drew them (the body's userData.wr, rearWheel), else as the front ones at the race's rear axle)
       const W = v.body && v.body.geometry && v.body.geometry.userData.wr, Mb = new THREE.Matrix4(); let p = v.body;
@@ -5631,7 +5632,7 @@ const Garage3D = (function () {
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck }; X.cv = cv;
     const pb = bodyProbe(v); cv.probe = pb; cv.bb = pb.bb; yield;
     winTint(cv);   // (the glass as its tint has it; its windows found before)
-    cv.wheels = wheelsOf(v, M); root.userData.cv = cv; yield;
+    cv.wheels = yield* wheelsOfG(v, M); root.userData.cv = cv; yield;
     carMats(cv); carDiet(cv, v.grp, false); yield;
     if (v.blob) { v.blob.material.map = TX.under; v.blob.material.opacity = 0.9; v.blob.scale.set(1, 1, 1); v.blob.position.y = 0.012; v.blob.userData.floor = true; mainOnly(v.blob); }
     // where the tyres stand: a dark patch under each (one mesh, on the floor: it stays when the body moves on its springs; it fades
@@ -5651,7 +5652,7 @@ const Garage3D = (function () {
     cv.head = v.noHead ? [] : [gl(v.lights[0], hc, 0.9), gl(v.lights[1], hc, 0.9)];
     cv.tailG = [gl(v.lights[2], 0xff2a14, 0.6), gl(v.lights[3], 0xff2a14, 0.6)];
     for (const s of cv.head) { s.position.x += 0.04; glowNear(s, 1); } for (const s of cv.tailG) { s.position.x -= 0.04; glowNear(s, -1); }
-    yield; cv.kit = kitOf(cv); yield;
+    yield; cv.kit = yield* kitOfG(cv); yield;
     { const P = surfacePoints(cv, 32).sort((a, b) => a.x - b.x); cv.svPts = new Float32Array(P.length * 3); P.forEach((q, j) => q.toArray(cv.svPts, j * 3)); }   // (its glints' places, rear to front: sparkle)
     yield;
     // the underside: a dark plate under the body, seen only from below (in the floor's mirror the car stands on its own shadow)
@@ -5735,19 +5736,21 @@ const Garage3D = (function () {
   /* ---------------- the parts of the upgrades on a car ---------------- */
   // the kit's places on this car: measured on its own body (so every car gets them where they fit)
   const WINGED = { rally: 1, formula: 1, lm: 1 };   // (a big wing of their own already: no second one on top)
-  function kitOf(cv) {
+  // (in steps: the first ray along an axis lays the body's triangles into that axis's grid (rayGrid), a step each)
+  function* kitOfG(cv) {
     const M = cv.M, P = cv.probe, bb = cv.bb, front = bb.max.x, rear = bb.min.x, top = bb.max.y, hw = Math.max(bb.max.z, -bb.min.z);
     const open = M.body === 'formula' || M.body === 'lm';
     const wf = cv.wheels.find(w => w.front), wr = cv.wheels.find(w => !w.front), wfx = wf ? wf.x : front - 0.9, wrx = wr ? wr.x : rear + 0.9;
     // the lowest point of the body that a probe finds (the box's bottom is the wheels' in the bodies with the rear wheels in them)
     const lowAt = (fn, d) => { for (let y = 0.05; y < 1.5; y += 0.015) if (fn(y) != null) return y; return d; };
-    const xm = (wfx + wrx) / 2, bottom = lowAt((y) => P.side(xm, y, 1), 0.3);
+    const xm = (wfx + wrx) / 2, bottom = lowAt((y) => P.side(xm, y, 1), 0.3); yield;
     // (the nose's low edge: the body by the car's front end; a ray lower than the bumper finds the floor pan or the tail far behind it: not that)
     const nose = (y) => { const x = P.front(y, 0); return x != null && x > front - 0.7 ? x : null; };
-    const rearLow = lowAt((y) => P.back(y, hw * 0.45), bottom), frontLow = lowAt(nose, bottom);
+    const rearLow = lowAt((y) => P.back(y, hw * 0.45), bottom), frontLow = lowAt(nose, bottom); yield;
     // the deck at the back: the top of the body just in from its end (a boot, a hatch's roof edge, a truck's bed)
     let deckX = rear + 0.22, deckY = P.top(deckX, 0) || (bottom + 0.6);
     for (let x = rear + 0.08; x < rear + 0.6; x += 0.03) { const y = P.top(x, 0); if (y != null) { deckX = x + 0.07; deckY = P.top(deckX, 0) || y; break; } }
+    yield;
     // the bonnet: the body's top a little over a quarter of the way back from the nose
     let hoodEnd = front - (front - rear) * 0.3, py = P.top(front - 0.1, 0);   // (where the windscreen rises: the body's top steeper than 1 in 2)
     for (let x = front - 0.15; x > rear + 0.6; x -= 0.05) { const y = P.top(x, 0); if (y != null && py != null && (y - py) / 0.05 > 0.5) { hoodEnd = x + 0.05; break; } py = y; }
