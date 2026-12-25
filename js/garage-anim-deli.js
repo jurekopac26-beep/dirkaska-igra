@@ -67,7 +67,6 @@ const GarageAnimDeli = (function () {
     const F = FILM[el], cv = X.cur; if (!cv) return;
     X.previewOff(); X.FIT.n++; X.FIT.log.length = 0;
     yield* X.wheelsIn();   // (the wheels back in first, as in fitPart)
-    if (X.liftOn()) yield* X.liftDown(cv, false);
     const K = cv.kit, x0 = K.front + 0.25, x1 = K.rear - 0.25, hh = (f) => K.bottom + (K.top - K.bottom) * f;
     const dC = X.clamp(5.6 + (K.front - K.rear) * 0.52 + Math.max(0, K.top - 1.5) * 0.6, 7.2, 9.6) * F.dk, yC = 0.5 + K.top * 0.3;
     const V0 = X.view({ at: [x0 * 0.12, yC, 0], yaw: F.yaw, pitch: F.pitch, dist: dC }), V1 = X.view({ at: [x1 * 0.08, yC, 0], yaw: F.yaw - 0.14, pitch: F.pitch, dist: dC });
