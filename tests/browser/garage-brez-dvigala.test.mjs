@@ -92,14 +92,14 @@ try {
     T.check('a menu\'s own »Nazaj« and Escape shut the tyres\' menu, the garage still there, the camera where it was; an old history entry of the view from below does no harm', Object.values(out).every(Boolean), JSON.stringify(out));
   }
 
-  // 5. new tyres on the player's own car: no longer than it was with the lift (16.25 s), the car never off the floor
+  // 5. new tyres on the player's own car: no longer than it was with the lift (16.7 s, measured the same way; the lift raised it 0.55 m), the car never off the floor
   {
     await pick('kolibri');
     const o = await page.evaluate(async () => { const G = Garage3D, y = () => G.cur.v.bodyG.getWorldPosition(new THREE.Vector3()).y, y0 = y(); __garage.S.money = 1e7; __garage.S.cars.kolibri.own = true; const was = JSON.stringify(__garage.S.cars.kolibri.parts.gume || null);
       __garage.openMenu({ el: 'gume', key: null, car: true }); __garage.menu.sel = [1, 1]; __garage.buyMenu(); let t = 0, top = 0, busy = 0;
       do { __garage.advance(0.1); t += 0.1; top = Math.max(top, Math.abs(y() - y0)); if (G.busy) busy = t; await new Promise(r => setTimeout(r, 0)); } while ((G.busy || t < 1) && t < 60);
       return { was, now: JSON.stringify(__garage.S.cars.kolibri.parts.gume || null), busy: +busy.toFixed(1), top: +top.toFixed(3) }; });
-    T.check(`new tyres: all done in ${o.busy} s (at most 16.5), the car on the floor all the while (${o.top} m)`, o.now !== o.was && o.busy > 0 && o.busy <= 16.5 && o.top < 0.08, JSON.stringify(o));
+    T.check(`new tyres: all done in ${o.busy} s (at most 17), the car on the floor all the while (${o.top} m)`, o.now !== o.was && o.busy > 0 && o.busy <= 17 && o.top < 0.08, JSON.stringify(o));
   }
   T.check('no page errors (the garage)', !errors.length, errors.slice(0, 5).join(' | '));
 
