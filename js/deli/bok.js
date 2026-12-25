@@ -232,16 +232,18 @@
     const pl = h.fitted && h.fitted.platisca; if (pl && FIXED.includes(pl)) return;   // (behind a steel wheel or a cover: unseen)
     const IRON = [0.42, 0.42, 0.43], IRON2 = [0.3, 0.3, 0.31], CER = [0.3, 0.285, 0.27], CC = [0.1, 0.1, 0.105], HOLE = [0.05, 0.05, 0.055], STOCK = [0.2, 0.2, 0.21];
     // rd: the disc's outer radius (rim radii), hat: its hat (two-piece: its colour), slots, holes (rings of drilled holes), bob (bobbins),
-    // cal: the caliper's colour, span (degrees), deep (its depth in rim radii), pad: the pads' colour, win: its window over the pads
+    // cal: the caliper's colour, span (degrees), deep (its depth in rim radii), pad: the pads' colour, win: its windows over the pads (1, 3);
+    // cap: the most it grows to on a car with bigger brakes (0.88: the rim), so that each of the garage's levels stays bigger than the one
+    // before; edge: a painted band round the disc (thermal paint)
     const O = [null,
       { rd: 0.66, disc: IRON, cal: STOCK, span: 46, deep: 0.2, pad: [0.24, 0.24, 0.25] },                                        // 1 cestne
       { rd: 0.66, disc: IRON, cal: STOCK, span: 46, deep: 0.2, pad: [0.62, 0.62, 0.6] },                                         // 2 nizkoprašne
       { rd: 0.66, disc: IRON, cal: STOCK, span: 46, deep: 0.2, pad: [0.72, 0.64, 0.5] },                                         // 3 keramične cestne
-      { rd: 0.66, disc: IRON, cal: STOCK, span: 46, deep: 0.2, pad: [0.2, 0.55, 0.25] },                                         // 4 športne
+      { rd: 0.56, cap: 0.64, disc: IRON, cal: [0.3, 0.3, 0.32], span: 42, deep: 0.15, z: 0.0115, pad: [0.2, 0.55, 0.25] },                  // 4 športne (the garage's second level: the small plain disc, one piston)
       { rd: 0.7, disc: IRON, slots: 6, cal: STOCK, span: 48, deep: 0.2, pad: [0.2, 0.55, 0.25] },                                // 5 zarezani
       { rd: 0.72, disc: IRON, slots: 6, holes: 2, cal: STOCK, span: 48, deep: 0.2, pad: [0.2, 0.55, 0.25] },                     // 6 športni
       { rd: 0.74, disc: IRON, hat: AL, bob: 8, holes: 2, cal: STOCK, span: 50, deep: 0.21, pad: [0.2, 0.55, 0.25] },             // 7 plavajoči
-      { rd: 0.76, disc: IRON2, hat: [0.12, 0.12, 0.13], bob: 10, slots: 12, cal: STOCK, span: 50, deep: 0.21, pad: [0.2, 0.55, 0.25] },   // 8 dirkalni
+      { rd: 0.72, cap: 0.77, disc: IRON2, hat: AL, bob: 10, slots: 12, cal: [0.66, 0.67, 0.7], span: 72, deep: 0.25, win: 1, pad: [0.2, 0.55, 0.25] },   // 8 dirkalni (the third: two-piece, slotted, a wide bright caliper)
       { rd: 0.78, disc: IRON, hat: AL, bob: 8, holes: 2, cal: [0.8, 0.08, 0.06], span: 64, deep: 0.24, win: true },              // 9 komplet, 4 bati (red)
       { rd: 0.8, disc: IRON, hat: [0.15, 0.15, 0.16], bob: 10, slots: 6, holes: 1, cal: [0.95, 0.75, 0.08], span: 74, deep: 0.25, win: true },   // 10 6 batov (yellow)
       { rd: 0.82, disc: IRON2, hat: [0.15, 0.15, 0.16], bob: 10, slots: 12, cal: [0.08, 0.08, 0.09], span: 76, deep: 0.26, win: true, stripe: [0.85, 0.86, 0.88] },   // 11 dirkalni komplet (black)
@@ -249,12 +251,13 @@
       { rd: 0.82, disc: CER, hat: [0.15, 0.15, 0.16], bob: 10, holes: 3, cal: [0.96, 0.8, 0.06], span: 72, deep: 0.25, win: true },     // 13 keramične (yellow)
       { rd: 0.86, disc: CER, hat: [0.15, 0.15, 0.16], bob: 12, holes: 3, cal: [0.62, 0.63, 0.67], span: 80, deep: 0.27, win: true },    // 14 keramične, velike (titanium grey)
       { rd: 0.86, disc: CER, hat: AL, bob: 12, holes: 2, slots: 6, cal: [0.15, 0.32, 0.8], span: 84, deep: 0.27, win: true },           // 15 keramične, dirkalne (blue)
-      { rd: 0.86, disc: CC, hat: [0.6, 0.47, 0.18], bob: 12, vents: 12, cal: [0.08, 0.08, 0.09], span: 86, deep: 0.27, win: true, stripe: [0.85, 0.1, 0.07] },   // 16 karbon-karbon
+      { rd: 0.88, cap: 0.88, disc: [0.17, 0.165, 0.17], edge: [0.95, 0.45, 0.08], hat: [0.72, 0.56, 0.2], bob: 12, vents: 12, cal: [0.86, 0.87, 0.9], span: 108, deep: 0.3, win: 3, stripe: [0.85, 0.1, 0.07] },   // 16 karbon-karbon (the fourth: to the rim, its edge in the orange heat paint, a caliper a third of the way round)
     ][n];
     if (!O) return;
-    const s = (m && m.s) || 1, rr = h.rr, rd = Math.min(0.88, O.rd * s) * rr, rh = rd * 0.46, zD = h.zd + 0.002, zF = zD + 0.0008, G = h.g, k = h.vis ? 16 : 12, T = Math.PI * 2, V = h.vis;
+    const s = (m && m.s) || 1, rr = h.rr, rd = Math.min(O.cap || 0.88, O.rd * s) * rr, rh = rd * 0.46, zD = h.zd + 0.002, zF = zD + 0.0008, G = h.g, k = h.vis ? 16 : 12, T = Math.PI * 2, V = h.vis;
     // the disc: its face, the hat (a fan: two-piece aluminium or anodised, bobbins round its edge), slots, holes, vents (Normalni: fewer)
     ann(G, h, rh, rd, zD, k, O.disc);
+    if (O.edge) ann(G, h, rd - 0.05 * rr, rd, zD + 0.0004, k, O.edge);
     for (let i = 0; i < k; i++) G.triO([0, 0, zD + 0.0004], h.p(i / k * T, zD + 0.0004, rh), h.p((i + 1) / k * T, zD + 0.0004, rh), O.hat || K2(O.disc), h.out);
     const sq = (a, r, q, col) => { const c = h.p(a, zF, r); G.quadO([c[0] + q, c[1], zF], [c[0], c[1] + q, zF], [c[0] - q, c[1], zF], [c[0], c[1] - q, zF], col, h.out); };   // (a small square)
     if (O.bob) { const nb = V ? O.bob : 6; for (let i = 0; i < nb; i++) sq(i / nb * T, rh, 0.0045, [0.82, 0.83, 0.86]); }
@@ -272,7 +275,7 @@
   function caliper(h, O, rd, rr) {
     // (its face 14.5 mm over the dish: behind the spokes of every rim, the stock ones too (they rise from 1 cm over it at a fifth of the rim);
     // painted calipers (celjusti, js/deli/barve.js) colour it, no calipers of their own beside it; in the car's paint (celjusti 4, 8) it keeps its own)
-    const G = h.still, ac = Math.PI * 0.78, half = O.span / 2 * Math.PI / 180, ro = Math.min(rd + 0.035 * rr, 0.9 * rr), ri = rd - O.deep * rr, z0 = h.zd + 0.003, z1 = h.zd + 0.0145, q = h.vis ? 6 : 4;
+    const G = h.still, ac = Math.PI * 0.78, half = O.span / 2 * Math.PI / 180, ro = Math.min(rd + 0.035 * rr, 0.9 * rr), ri = rd - O.deep * rr, z0 = h.zd + 0.003, z1 = h.zd + (O.z || 0.0145), q = h.vis ? 6 : 4;
     const cj = h.fitted && h.fitted.celjusti && DELI.calColour ? DELI.calColour(h.fitted.celjusti) : null;
     const C = cj || O.cal, side = K2(C), at = (a, r, z) => [Math.cos(a) * r, Math.sin(a) * r, z], mid = at(ac, (ri + ro) / 2, (z0 + z1) / 2);
     const a0 = ac - half, a1 = ac + half, A = (i) => a0 + (a1 - a0) * i / q;
@@ -283,9 +286,9 @@
       G.quadO(at(b0, r0(b0), z1), at(b1, r0(b1), z1), at(b1, r0(b1), z0), at(b0, r0(b0), z0), side, mid); }   // (its inner edge)
     for (const b of [a0, a1]) { const rI = ri + 0.01 * rr, rO = ro - 0.02 * rr; G.quadO(at(b, rI, z1), at(b, rO, z1), at(b, rO, z0), at(b, rI, z0), side, mid); }
     if (O.pad) { const ri2 = ri - 0.012 * rr; for (let i = 0; i < q; i++) G.quadO(at(A(i), ri2, z0 + 0.001), at(A(i + 1), ri2, z0 + 0.001), at(A(i + 1), ri, z0 + 0.001), at(A(i), ri, z0 + 0.001), O.pad, [0, 0, z0 - 5]); }
-    if (O.win) { const w0 = ac - half * 0.45, w1 = ac + half * 0.45, rA = ri + (ro - ri) * 0.42, rB = ri + (ro - ri) * 0.68;   // (the window: the pads seen in it, dark)
-      G.quadO(at(w0, rA, z1 + 0.0006), at(w1, rA, z1 + 0.0006), at(w1, rB, z1 + 0.0006), at(w0, rB, z1 + 0.0006), [0.06, 0.06, 0.065], [0, 0, z1 - 5]);
-      for (const b of [w0 - 0.05, w1 + 0.05]) { const p = at(b, (ri + ro) / 2, z1 + 0.0006);   // (its two bridge bolts)
+    if (O.win) { const three = O.win === 3, wh = half * (three ? 0.18 : 0.45), rA = ri + (ro - ri) * (three ? 0.3 : 0.42), rB = ri + (ro - ri) * 0.68;   // (the windows: the pads seen in them, dark)
+      for (const c of three ? [ac - half * 0.6, ac, ac + half * 0.6] : [ac]) G.quadO(at(c - wh, rA, z1 + 0.0006), at(c + wh, rA, z1 + 0.0006), at(c + wh, rB, z1 + 0.0006), at(c - wh, rB, z1 + 0.0006), [0.06, 0.06, 0.065], [0, 0, z1 - 5]);
+      for (const b of three ? [ac - half * 0.3, ac + half * 0.3] : [ac - wh - 0.05, ac + wh + 0.05]) { const p = at(b, (ri + ro) / 2, z1 + 0.0006);   // (its two bridge bolts)
         for (let j = 0; j < 6; j++) { const c0 = j / 6 * Math.PI * 2, c1 = (j + 1) / 6 * Math.PI * 2, rb = 0.012 * rr;
           G.triO(p, [p[0] + Math.cos(c0) * rb, p[1] + Math.sin(c0) * rb, p[2]], [p[0] + Math.cos(c1) * rb, p[1] + Math.sin(c1) * rb, p[2]], [0.78, 0.79, 0.82], [0, 0, z1 - 5]); } } }
     if (O.stripe) { const rA = ri + (ro - ri) * 0.78, rB = ri + (ro - ri) * 0.86;
@@ -297,6 +300,13 @@
   // m: { k: the nuts on a wheel (KOLIBRI 4), r: their circle (rim radii, 0.2), lock: true: the car's own rims a centre lock (wire wheels'
   // knock-off: BLISK), on them one big nut over its spinner }. Each a prism standing on the hub, over the rims' own nuts (at their angles:
   // 45 degrees on), from 1 cm over the dish to 3.4 cm; a centre-lock rim (platisca 12, 14, 16; the car's own with lock): one big nut in the middle
+  // The three the garage sells, each of its own shape, thicker and longer (radius in rim radii, height in m): 2 a low chrome acorn, 7 a
+  // gold nut on a wide cone of a flange, open-ended, 14 a titanium bullet: a hex foot and a long tapering barrel burnt gold, purple, blue.
+  const NUT = {
+    2: { R: 0.046, H: 0.0245, S: [[0, 1, CHR], [0.84, 1, CHR]], tip: [1, [0.9, 0.91, 0.94]] },
+    7: { R: 0.058, H: 0.04, S: [[0, 1.28, [0.72, 0.53, 0.1]], [0.3, 0.86, [0.95, 0.74, 0.2]], [1, 0.86, [0.98, 0.8, 0.3]]], tip: [0.9, [0.12, 0.09, 0.04]] },
+    14: { R: 0.092, H: 0.07, S: [[0, 1, [0.9, 0.66, 0.2]], [0.22, 1, [0.85, 0.4, 0.45]], [0.86, 0.56, [0.2, 0.36, 0.95]]], tip: [1, [0.45, 0.3, 0.9]] },
+  };
   function matice(h, n, m) {
     if (!h.full) return;
     const RB = [[0.2, 0.32, 0.85], [0.55, 0.2, 0.62], [0.85, 0.62, 0.2]], TI = [0.6, 0.58, 0.54];   // (burnt titanium: blue, purple, gold)
@@ -337,8 +347,16 @@
       else fan(c, pts, zt, burnt ? RB[1] : top, dome ? z1 - zt : 0);   // (its top: flat, the acorn's dome, the chamfer's low cone)
       if (lock) fan(c, poly(cx, cy, R * 0.5, 10, 0, R * 0.25), z1 + 0.0008, [0.03, 0.03, 0.035]);   // (the lock's key pattern, dark)
     };
+    const k = (m && m.k) || 4, pr = rr * ((m && m.r) || 0.2), R = rr * (O.r || 0.062), tall = O.tall || 1, N3 = NUT[n];
+    if (N3) {   // (S: its rings from the foot up [height, radius, colour], tip: its end's height (over the last ring: a dome) and colour)
+      const one = (cx, cy, r, z0, H) => { const P = (s, j) => { const q = poly(cx, cy, r * s[1], 6, Math.PI / 6)[j % 6]; return [q[0], q[1], z0 + s[0] * H]; }, L = N3.S[N3.S.length - 1];
+        for (let i = 0; i + 1 < N3.S.length; i++) { const a = N3.S[i], b = N3.S[i + 1]; for (let j = 0; j < 6; j++) G.quadO(P(a, j), P(a, j + 1), P(b, j + 1), P(b, j), a[2], [cx, cy, z0 + a[0] * H - 0.01], null, [a[2], a[2], b[2], b[2]]); }
+        for (let j = 0; j < 6; j++) G.triO([cx, cy, z0 + N3.tip[0] * H], P(L, j), P(L, j + 1), N3.tip[1], [cx, cy, z0 - 1]); };
+      if (lockR) { one(0, 0, rr * N3.R * 2.6, h.zd + 0.05, N3.H); return; }   // (a centre lock: one big nut over the rim's own)
+      const f = Math.min(1, pr * Math.sin(Math.PI / k) / (0.092 * 1.06 * rr));   // (eight or ten of them: thinner, clear of each other)
+      for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + Math.PI / 4; one(Math.cos(a) * pr, Math.sin(a) * pr, rr * N3.R * f, h.zd + seat, N3.H); }
+      return; }
     if (lockR) { nut(0, 0, rr * 0.17, h.zd + 0.05, h.zd + 0.07, null); return; }   // (a centre lock: one big nut over the rim's own)
-    const k = (m && m.k) || 4, pr = rr * ((m && m.r) || 0.2), R = rr * (O.r || 0.062), tall = O.tall || 1;
     for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + Math.PI / 4;
       nut(Math.cos(a) * pr, Math.sin(a) * pr, R, h.zd + seat, h.zd + seat + 0.024 * tall, O.lock && i === 0 ? O.lock : null); }
   }
