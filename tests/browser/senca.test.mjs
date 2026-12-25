@@ -3,7 +3,8 @@
 // shadows fade out over the last 12 m inside the box's edges (the uniform set every frame from the box: its width over the box's), the
 // picture changed only by that (the same draw calls, no shader built again); on NIZKA (the user, 26. 11.), on a frozen track (Jezero) and
 // on the title screen the uniform 0 (the picture as before). The soft, calm shadows (issue #2308) on every real track: the smooth filter
-// (uShSoft) and a shadow map whose texels stand still on the ground while the car drives.
+// (uShSoft) and a shadow map whose texels stand still on the ground while the car drives; on SREDNJA and VISOKA the light through the crowns
+// (LEAF: holes in the green plants' shadows, in the shadow pass alone).
 //   node tests/browser/senca.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -23,17 +24,21 @@ const race = async (page, id, m) => {
   }, m);
 };
 // a frame with H6 as asked (rob: null as the track says, 0 off) and the soft, calm shadows (soft: the same): the uniforms while the scene is
-// drawn and after it, the draw calls, the programs and the picture's pixels
-const frame = (page, rob, soft = null) => page.evaluate(([rob, soft]) => {
+// drawn and after it, the draw calls, the triangles, the programs and the picture's pixels (leaf: the light through the crowns, the same)
+const frame = (page, rob, soft = null, leaf = null) => page.evaluate(([rob, soft, leaf]) => {
   const S = Render.ext.senca, P = window.__game.race.player, I = Render.info(), b0 = S.box; let u = null, sf = null;
-  S.debug.rob = rob; S.debug.soft = soft; Render.frame(0, 1, P, 'chase', {});
+  S.debug.rob = rob; S.debug.soft = soft; S.debug.leaf = leaf; Render.frame(0, 1, P, 'chase', {});
   S.box = (...a) => { b0(...a); u = S.uniform.value.toArray(); sf = S.soft.value; };
-  I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls; I.autoReset = true;
+  I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls, tris = I.render.triangles; I.autoReset = true;
   const src = document.querySelector('canvas'), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const x = c.getContext('2d'); x.drawImage(src, 0, 0); const px = Array.from(x.getImageData(0, 0, c.width, c.height).data);
-  S.debug.rob = S.debug.soft = null; S.box = b0;
-  return { u, soft: sf, after: [S.uniform.value.x, S.uniform.value.y, S.soft.value], calls, progs: I.programs.length, px };
-}, [rob, soft]);
+  S.debug.rob = S.debug.soft = S.debug.leaf = null; S.box = b0;
+  return { u, soft: sf, after: [S.uniform.value.x, S.uniform.value.y, S.soft.value], calls, tris, progs: I.programs.length, px };
+}, [rob, soft, leaf]);
+// the green plants whose shadow has the holes (their depth material), of all that cast, and the shader programs made for them
+const leaves = (page) => page.evaluate(() => { const own = (m) => !!m && !!m.customProgramCacheKey && m.customProgramCacheKey() === 'senca-leaf'; let n = 0, cast = 0;
+  Render.world.root.traverse((o) => { if (!o.isInstancedMesh) return; if (o.castShadow) cast++; if (own(o.customDepthMaterial)) n++; });
+  return { n, cast, progs: Render.info().programs.filter((p) => p.cacheKey.includes('senca-leaf')).length }; });
 // the car carried on, 14 steps of 0.42 m (25 m/s), the sun's box as every frame sets it (fit: 1 fitted, 0 the 160 m square): how far a point
 // of the road wanders inside its texel of the shadow map (0 .. 1: 0 the shadows' edges stand still), and the box's sizes
 const grid = (page, fit, soft) => page.evaluate(([fit, soft]) => {
@@ -82,6 +87,11 @@ try {
   T.check('Killar: the picture with the fade differs from the one without it (a little: the shadows at the box\'s edge), the same again with it', d > 0.01 && d < 25 && same === 0, JSON.stringify({ d, same }));
   T.check('Killar: no draw call and no shader program more for it', on.calls === off.calls && on.progs === off.progs && on2.progs === on.progs, JSON.stringify([on.calls, off.calls, on.progs, off.progs, on2.progs]));
 
+  const lk = await leaves(page), lb = await page.evaluate(() => { const S = Render.ext.senca, sc = { left: -80, right: 80, bottom: -80, top: 80 }, r = [], def = { id: 'killar' };
+    for (const a of [[def, 1, false], [def, 1, true], [{ id: 'killar', pending: true }, 1, false]]) { S.box(sc, ...a); r.push([S.holes.value.y, S.holes.value.z]); } S.off();
+    return { r, L: S.LEAF, none: [S.plants(Render.world, def, 0), S.plants(Render.world, { id: 'killar', test: true }, 2)] }; });
+  T.check('Killar on NIZKA: the plants\' shadows whole (no holes there, nor on a frozen track; none with the plain shadows)', lk.cast > 0 && lk.n === 0 && lk.progs === 0 && lb.none.every((v) => v === 0) && lb.r[0][0] === lb.L.inside && lb.r[0][1] === lb.L.rim && [...lb.r[1], ...lb.r[2]].every((v) => v === 0), JSON.stringify([lk, lb]));
+
   const n0 = await cast(page, true), n1 = await cast(page, false);
   T.check('Killar on NIZKA: castCut changes nothing (the same picture, triangles and draw calls)', anyPx(n0.px, n1.px) === 0 && n0.tris === n1.tris && n0.calls === n1.calls, JSON.stringify([n0.tris, n1.tris, n0.calls, n1.calls]));
 
@@ -112,6 +122,9 @@ try {
     T.check(`Kanarski otoki on SREDNJA, ${m} m: at least 10 % fewer triangles, fewer draw calls`, b.tris < a.tris * 0.9 && b.calls < a.calls, n);
     T.check(`Kanarski otoki on SREDNJA, ${m} m: after the frame every plant chunk is shown as before it`, b.kept && b.ov === 0 && a.vis === b.vis);
   }
+  const lv = await leaves(p2), l1 = await frame(p2, null), l0 = await frame(p2, null, null, 0), l2 = await frame(p2, null), ld = diff(l1.px, l0.px);
+  T.check('Kanarski otoki on SREDNJA: the light through the crowns changes a part of the picture (their shadows), the same again with it', lv.n > 0 && ld > 0.05 && ld < 25 && anyPx(l1.px, l2.px) === 0, JSON.stringify([lv, ld]));
+  T.check('Kanarski otoki on SREDNJA: one shader program for all of them, no draw call and no triangle more', lv.progs === 1 && l1.calls === l0.calls && l1.tris === l0.tris && l1.progs === l0.progs, JSON.stringify([lv.progs, l1.calls, l0.calls, l1.tris, l0.tris, l1.progs, l0.progs]));
   const g1 = await grid(p2, null, null), g0 = await grid(p2, null, 0);
   T.check('Kanarski otoki on SREDNJA, the car at 25 m/s: the same in the 160 m square (before, the point ran over the whole texel)', g1.w < 0.1 && g0.w > 0.5 && g1.sizes.join() === '160.0x160.0', JSON.stringify([g1, g0]));
   T.check('no page errors on SREDNJA', e2.length === 0, e2.slice(0, 5).join(' | '));

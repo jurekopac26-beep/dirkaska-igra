@@ -28,9 +28,14 @@
      Set in the world's x and z before, it moved by a part of a texel every frame, and every edge of a shadow shimmered at speed;
    - the fitted box keeps its size until it needs one KEEP metres smaller: each new size is a new grid, and the edges jump once;
    - H6 on every one of them (above NIZKA). In a fitted box the fade is narrower, FIT_M: its edge stands close to the view's.
-   Both uniforms are set for the drawing of the race's scene (box) and 0 again after it (off).
-   Render.ext.senca: { ROB, FIT, ROB_M, FIT_M, KEEP, uniform, soft, on(def, tier), fit(tier, def), calm(def), box(sc, def, tier), off(), debug }
-   (js/render.js fitShadow: fit, calm, box; frame: off)
+   - the crowns (plants, LEAF): a tree's shape is a closed body of some 60 triangles and its shadow was one dark patch. A real crown lets the
+     sun through between its leaves, more so towards its rim: specks of light, each a picture of the sun (9 cm wide from 10 m up). Here the
+     shadow pass alone leaves those holes out of the green instanced plants (js/world.js IChunks marks them, userData.th), by a small picture
+     laid across the light's rays and fixed to each plant, so the specks stand still. The trunk and small bushes stay whole. No draw call and
+     no triangle more. Not on NIZKA (a crown's shadow there is a body of 8 triangles) nor with the plain shadows (shadowLite).
+   The uniforms are set for the drawing of the race's scene (box) and 0 again after it (off).
+   Render.ext.senca: { ROB, FIT, ROB_M, FIT_M, KEEP, LEAF, uniform, soft, holes, on(def, tier), fit(tier, def), calm(def), plants(world, def, tier),
+   box(sc, def, tier, lite), off(), debug } (js/render.js buildWorldSteps: plants; fitShadow: fit, calm, box; frame: off)
    ========================================================================= */
 (function () {
   'use strict';
@@ -40,8 +45,10 @@
   const ROB_M = 12;   // (the fade's width, m: NIZKA's margin round the view's corners, so on the ground the camera sees the shadows stay whole)
   const FIT_M = 4;   // (the same in a fitted box: a slope beside the road reaches into the margin, and its shadows stay whole)
   const KEEP = 32;   // (m: a fitted box shrinks only when it needs more than this less)
-  const uniform = { value: new THREE.Vector2(0, 0) }, soft = { value: 0 };
-  const debug = { fit: null, rob: null, soft: null };   // (soft: the filter and the calm grid, 0 or 1 for the harness; null as calm says)
+  // (the crowns: the picture's side, m; the share of holes inside a crown and at its rim; whole within axis metres of the trunk's middle)
+  const LEAF = { tile: 8, inside: 0.24, rim: 0.7, axis: 0.4 };
+  const uniform = { value: new THREE.Vector2(0, 0) }, soft = { value: 0 }, holes = { value: new THREE.Vector4(1 / LEAF.tile, 0, 0, LEAF.axis) };
+  const debug = { fit: null, rob: null, soft: null, leaf: null };   // (soft: the filter and the calm grid, leaf: the crowns' holes, 0 or 1 for the harness; null as calm says)
   const real = (def) => !!def && !def.test && !def.pending;
   const calm = (def) => debug.soft != null ? !!debug.soft : !!(def && Render.ext.svet && Render.ext.svet.on(def));   // (js/render-svetloba.js is loaded after this file)
   const on = (def, tier) => debug.rob != null ? !!debug.rob : tier > 0 && (calm(def) || (real(def) && ROB.has(def.id)));   // (not on NIZKA: the user, 26. 11., #382, H6 option 1)
@@ -89,16 +96,66 @@
 
   // H7: is the box fitted on this tier (1 SREDNJA, 2 VISOKA) and track
   function fit(tier, def) { return debug.fit != null ? !!debug.fit : tier > 0 && real(def) && FIT.has(def.id); }
-  // every frame, once the box is set (sc: the sun's shadow camera, tier 0 NIZKA, 1 SREDNJA, 2 VISOKA): the filter, and the fade's width on
-  // SREDNJA and VISOKA, else 0
-  function box(sc, def, tier) {
-    const w = sc.right - sc.left, h = sc.top - sc.bottom, m = w > 159.5 && h > 159.5 ? ROB_M : FIT_M;
-    soft.value = calm(def) ? 1 : 0;
+  // the crowns' holes: one picture and one depth material for every plant of every track, made with the first world that needs them
+  const leaf = { value: null }; let leafMat = null, first = null;
+  // 128 x 128 numbers, repeating: broad and middling patches (value noise, 5 and 13 to a side) and 1100 round specks 5 to 20 cm in radius, then
+  // each number replaced by its rank, so that »above 1 - k« is a share k of the picture whatever k is
+  function leafTex() {
+    const N = 128; let a = 7; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const V = new Float32Array(N * N), S = new Float32Array(N * N);
+    for (const [c, w] of [[5, 0.5], [13, 0.35]]) {
+      const G = Array.from({ length: c * c }, rnd), ease = (f) => f * f * (3 - 2 * f), g = (i, j) => G[(j % c) * c + i % c];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const u = x / N * c, v = y / N * c, i = Math.floor(u), j = Math.floor(v), s = ease(u - i), t = ease(v - j);
+        V[y * N + x] += w * ((g(i, j) * (1 - s) + g(i + 1, j) * s) * (1 - t) + (g(i, j + 1) * (1 - s) + g(i + 1, j + 1) * s) * t); } }
+    for (let k = 0; k < 1100; k++) {
+      const u = rnd(), r = (0.05 + 0.15 * u * u * u) / LEAF.tile * N, cx = rnd() * N, cy = rnd() * N, w = 0.6 + 0.4 * rnd(), q = Math.ceil(r * 2);
+      for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) {
+        const x = Math.floor(cx) + i, y = Math.floor(cy) + j, v = w * Math.max(0, 1 - 0.5 * Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r), p = ((y % N + N) % N) * N + (x % N + N) % N;
+        if (v > S[p]) S[p] = v; } }
+    for (let p = 0; p < V.length; p++) V[p] += 0.5 * S[p];
+    const D = new Uint8Array(N * N); Array.from(V.keys()).sort((p, q) => V[p] - V[q]).forEach((p, k) => { D[p] = Math.round(k / (N * N - 1) * 255); });
+    const t = new THREE.DataTexture(D, N, N, THREE.LuminanceFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  }
+  function leafDepth() {
+    leaf.value = leafTex();
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    m.customProgramCacheKey = () => 'senca-leaf';
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLeaf = leaf; sh.uniforms.uHoles = holes;
+      // (vLf: the place in the picture, across the light's rays from the plant's foot; the distance from the trunk's middle, m; how squarely the crown's side faces the sun, 0 at its rim)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uHoles; varying vec4 vLf;').replace('#include <project_vertex>', ['#include <project_vertex>',
+        'vLf = vec4( 0.0 );', '#ifdef USE_INSTANCING',
+        'vec4 lo = modelViewMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ); vec3 ln = mat3( modelViewMatrix ) * mat3( instanceMatrix ) * normal;',
+        'vLf = vec4( ( mvPosition.xy - lo.xy ) * uHoles.x + fract( instanceMatrix[ 3 ].xz * 0.37 ), length( transformed.xz ) * length( instanceMatrix[ 0 ].xyz ), dot( ln, ln ) > 1e-8 ? abs( normalize( ln ).z ) : 1.0 );',
+        '#endif'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf; uniform vec4 uHoles; varying vec4 vLf;').replace('#include <logdepthbuf_fragment>',
+        '#include <logdepthbuf_fragment>\nif ( uHoles.z > 0.0 && vLf.z > uHoles.w && texture2D( uLeaf, vLf.xy ).r > 1.0 - mix( uHoles.z, uHoles.y, smoothstep( 0.0, 0.65, vLf.w ) ) ) discard;');
+    };
+    return m;
+  }
+  // a new world, before the season paints it: its green instanced plants cast their shadows through that material. A stand-in, one plant of no
+  // size, is drawn with the first frame, so the program is ready behind the loading screen and not when the first tree comes near
+  function plants(world, def, tier) {
+    gone(); if (!world || !world.root || tier < 1 || !calm(def)) return 0;
+    const own = World.api.ownRnd, lo = new Map((world.shadowLo || []).map(([m, of]) => [of, m])); let n = 0, one = null;
+    world.root.traverse((o) => { if (!o.isInstancedMesh || !o.userData.th) return; const m = lo.get(o) || o; if (!m.castShadow || m.customDepthMaterial) return;
+      m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; one = one || o; });
+    if (one) own(() => { first = new THREE.InstancedMesh(one.geometry, one.material, 1); first.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); if (one.instanceColor) first.setColorAt(0, new THREE.Color(1, 1, 1)); first.frustumCulled = false; first.castShadow = true; first.customDepthMaterial = leafMat; Render.scene.add(first); });
+    return n;
+  }
+  function gone() { if (!first) return; if (first.parent) first.parent.remove(first); first.dispose(); first = null; }
+
+  // every frame, once the box is set (sc: the sun's shadow camera, tier 0 NIZKA, 1 SREDNJA, 2 VISOKA; lite: the plain shadows of a weak
+  // phone): the filter, the crowns' holes, and the fade's width on SREDNJA and VISOKA, else 0
+  function box(sc, def, tier, lite) {
+    const w = sc.right - sc.left, h = sc.top - sc.bottom, m = w > 159.5 && h > 159.5 ? ROB_M : FIT_M, k = (debug.leaf != null ? debug.leaf : calm(def) && !lite) ? 1 : 0;
+    soft.value = calm(def) ? 1 : 0; holes.value.set(1 / LEAF.tile, k * LEAF.inside, k * LEAF.rim, LEAF.axis);
     if (on(def, tier) && w > 0 && h > 0) uniform.value.set(Math.min(0.5, m / w), Math.min(0.5, m / h));
     else uniform.value.set(0, 0);
   }
   // the race's scene is drawn: the garage, the showroom and the cars' pictures get their shadows as before
-  function off() { soft.value = 0; uniform.value.set(0, 0); }
+  function off() { soft.value = 0; uniform.value.set(0, 0); if (first) gone(); }
 
-  Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, uniform, soft, on, fit, calm, box, off, debug };
+  Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, LEAF, uniform, soft, holes, on, fit, calm, plants, box, off, debug };
 })();
