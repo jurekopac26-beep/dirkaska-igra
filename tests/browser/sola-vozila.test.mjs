@@ -60,9 +60,9 @@ try {
       return { a, over: o, inside: !!a && a[0] >= 0 && a[2] <= innerWidth && a[1] >= 0, others: ['.sola-task', '.sola-race', '.sola-map', '.sola-chips'].filter(q => r('#sola-hud ' + q)) }; });
     if (R.end || R.worst > 12) break;
   }
-  const n = await page.evaluate(() => { const v = Sola.ctx && Sola.ctx.state.vodenje, z = document.getElementById('sola-izid'); return { krog: v && v.krog, krogov: v && v.krogov, len: window.__game.race.track.len, h: z && z.querySelector('h2').textContent, sum: z && z.querySelector('.sola-sum').textContent, btns: z ? z.querySelectorAll('button').length : 0 }; });
+  const n = await page.evaluate(() => { const v = Sola.ctx && Sola.ctx.state.vodenje, z = document.getElementById('sola-izid'); return { row: (document.querySelector('#sola-hud .sola-vrsta-n') || {}).textContent, krog: v && v.krog, krogov: v && v.krogov, len: window.__game.race.track.len, h: z && z.querySelector('h2').textContent, sum: z && z.querySelector('.sola-sum').textContent, btns: z ? z.querySelectorAll('button').length : 0 }; });
   T.check('the drive ends with the last ring, at the very end of the path (its last 12 m)', R.end && R.s > n.len - 12, JSON.stringify(R));
-  T.check('the results: »Šola opravljena!«, 32 / 32 rings, two buttons', n.h === 'Šola opravljena!' && /^32 \/ 32$/.test(n.sum || '') && n.btns === 2, JSON.stringify(n));
+  T.check('the results: »Šola opravljena!«, 32 / 32 rings, two buttons; the row on top says 32 / 32 too', n.row === 'Krogi 32 / 32' && n.h === 'Šola opravljena!' && /^32 \/ 32$/.test(n.sum || '') && n.btns === 2, JSON.stringify(n));
   T.check('the player was never held up (no standing longer than 3 s) and met the traffic', R.worst < 3 && R.near < 6, 'stood ' + (R.worst || 0).toFixed(1) + ' s at most, the nearest vehicle ' + R.near.toFixed(1) + ' m');
   T.check('the row »Krogi« is all there is on top, inside the screen, over none of the game\'s buttons and numbers', !!box && box.inside && !Object.keys(box.over).length && !box.others.length, JSON.stringify(box));
   T.check('a phone\'s limits: at most 300 draw calls and 900 thousand vertices', max.calls > 0 && max.calls <= 300 && max.verts <= 900000, JSON.stringify(max));

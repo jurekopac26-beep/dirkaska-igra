@@ -292,6 +292,7 @@
     made(race, ctx) { build(ctx); },
     begin(race, ctx) { if (!root) build(ctx); update(ctx, 0, true); },
     step(dt, P, ctx) { if (g.Sola.cur && g.Sola.cur.done) return; acc += dt; if (acc < 1 / 15) return; update(ctx, acc); acc = 0; },
+    end(ctx) { if (g.Sola.preprosto) update(ctx, 0, true); },   // (step() is over by now: the last ring in the row, »Krogi 32 / 32«)
     stop() { drop(); },
     world() { return { frame: mark }; },
     // (for the tests: draw now, whatever the time since the last; the map's base)
