@@ -315,3 +315,24 @@ Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, šir
 **Meritev** (`browser/perf.test.mjs`, telefon): povprečno 128 klicev risanja in 397 tisoč oglišč, največ 161 in 518 tisoč (meja 300 in 900 tisoč).
 
 Slike (prej = 2. krog pri 72fe4f0fa, potem) so na veji `slike/pikes-demo-3-2412`.
+
+## Peti krog videza (25. 12. 2026, veja `proge/pikes-demo-5-2512`)
+
+Samo videz, obe cesti (`pikes`, `pikesg`). Os, širina, višine, ograje, rob trka in seznam podrtljivih predmetov so do bita enaki stanju pred krogom (`516ba750`). Cestna površina in relief makadama ostaneta, potok pri 3564 m tudi. Gledalcev ni nič več.
+
+- **Drevesa in grmi**: smreke, bori, trepetlike in grmi so iz izrezanih vej in listja, ki prepuščajo svetlobo; prej so bili iz gladkih stožcev in kep. V podrasti so suha trava, mladice, nizke blazine in podrta debla.
+- **Skale in useki**: zaobljen, razpokan granit s kristali, lišajem in temnejšim vznožjem namesto gladkih oglatih kep. Na strmih mestih gleda iz tal matična skala. Na nekaterih skalah nad okoli 335 m višine v igri leži star sneg.
+- **Gozdna meja**: gozd se konča postopno, na okoli 50 m vzpona, z nizkim pritlikavim smrekovjem in vrbo; prej je bila to črta.
+- **Tundra in grušč**: šopi šaša, blazinice in drobir v gručah, proti vrhu vse redkejši. Kamni v tleh so treh velikosti in ležijo v pesku, ne več kot tlakovci.
+- **Zameti** imajo raztrgan rob in raven vrh v snovi tal, brez ostrih belih klinov.
+- **Asfalt** (`pikes`): neenakomerno siv, s temnejšim pasom po sredi voznega pasu, preperelimi krpami in peskom ob robu.
+- **Jezero, oblak in prah**: jezero je temno modrozeleno s plitvinami ob bregu; na asfaltni cesti se svetloba neba na vodi, oblaka in prahu ravna po uri in vremenu (prej svetlo tudi ponoči).
+- **Stik s tlemi**: pod skalami, drevesi in grmi je mehka senca.
+
+**Vir**: lega cest, melišča (OSM way 418797484) in jezera © OpenStreetMap contributors (ODbL 1.0), višine Copernicus DEM GLO-30; zasluge so v `README.md`. Barve, oblika skal in rastja so ocena, ne meritev.
+
+**Meritev** (`browser/perf.test.mjs`, telefon): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč, največ 196 in 788 tisoč; makadam 159 in 642 tisoč, največ 182 in 806 tisoč (meja 300 in 900 tisoč). Test je rdeč do novega goldna, ker je v `tests/golden/perf.json` še staro stanje; isto velja za prstna odtisa v `world.test.mjs`.
+
+**Ostane**: na zasneženem vrhu je nasip ponekod še gladek; svetlobni prehod med soncem in senco oblaka je na snegu precej močan.
+
+Slike (levo prej, desno potem): asfalt podnevi [600 m](../slike/pikes-demo-5/asfalt-600-dan.webp), [1500 m](../slike/pikes-demo-5/asfalt-1500-dan.webp), [2300 m](../slike/pikes-demo-5/asfalt-2300-dan.webp), [2900 m](../slike/pikes-demo-5/asfalt-2900-dan.webp), [3500 m](../slike/pikes-demo-5/asfalt-3500-dan.webp), [3900 m](../slike/pikes-demo-5/asfalt-3900-dan.webp), [4700 m](../slike/pikes-demo-5/asfalt-4700-dan.webp), [5300 m](../slike/pikes-demo-5/asfalt-5300-dan.webp); asfalt dež [900 m](../slike/pikes-demo-5/asfalt-900-dez.webp), [2900 m](../slike/pikes-demo-5/asfalt-2900-dez.webp), [5800 m](../slike/pikes-demo-5/asfalt-5800-dez.webp); asfalt noč [900 m](../slike/pikes-demo-5/asfalt-900-noc.webp), [3500 m](../slike/pikes-demo-5/asfalt-3500-noc.webp); makadam podnevi [900 m](../slike/pikes-demo-5/makadam-900-dan.webp), [1900 m](../slike/pikes-demo-5/makadam-1900-dan.webp), [4700 m](../slike/pikes-demo-5/makadam-4700-dan.webp), [5800 m](../slike/pikes-demo-5/makadam-5800-dan.webp).
