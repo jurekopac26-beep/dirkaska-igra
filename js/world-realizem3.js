@@ -146,6 +146,9 @@
     'if ( pkSc < 0.5 ) { ' + K3_COV,
     '  vec2 k3Rs = k3Sl; float k3Ra = k3Ao; vec3 k3Bc = vec3( 1.0 );',
     '  if ( pkSt < 0.99 ) { k3Bc = k3Bush( vUv * 10.0, k3C, length( vPkV ) ); k3Bs = k3Sl; k3Bc = mix( k3Bc / 1.0, vec3( 1.0 ), pkW ); }',
+    '  float k3Fr = smoothstep( 70.0, 260.0, length( vPkV ) ) * ( 1.0 - pkSt ) * ( 1.0 - pkW );',
+    '  if ( k3Fr > 0.01 ) { vec4 m = texture2D( k3Fy, vUv * 10.0 / 151.0 + 0.13 ), n = texture2D( k3Fy, vUv.yx * 10.0 / 47.0 + 0.6 ); float l = dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) );',
+    '    diffuseColor.rgb = mix( diffuseColor.rgb, l * mix( vec3( 1.02, 1.0, 0.66 ), vec3( 1.2, 1.02, 0.72 ), smoothstep( 0.45, 0.75, m.b ) ) * ( 0.62 + 0.42 * m.b + 0.34 * n.b ), 0.62 * k3Fr ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
     '  diffuseColor.rgb *= mix( k3Bc, k3Tint, pkSt ); k3Ao = mix( mix( k3Ao, 1.0, pkW ), k3Ra, pkSt ); k3Sl = k3Rs;',
     K3_SUN('float k3Nl = max( dot( normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), k3Ld ), 0.3 ); pkE = mix( pkE * 0.3 - ( k3Bs.x * k3Ld.x - k3Bs.y * k3Ld.z ) * 0.55 / k3Nl * ( 1.0 - pkW ), -( k3Sl.x * dot( k3Up, k3Ld ) + k3Sl.y * k3Ld.y ) * 0.54 / k3Nl, pkSt );'),
     '}',
@@ -211,7 +214,7 @@
             '    if ( m.y > max( m.x, m.z ) * 0.8 ) { q = vOuW.xz; U = vec3( 1.0, 0.0, 0.0 ); V = vec3( 0.0, 0.0, 1.0 ); } else if ( m.x > m.z ) { q = vOuW.zy; U = vec3( 0.0, 0.0, 1.0 ); V = vec3( 0.0, 1.0, 0.0 ); } else { q = vOuW.xy; U = vec3( 1.0, 0.0, 0.0 ); V = vec3( 0.0, 1.0, 0.0 ); }',
             '    vec4 a = texture2D( k3Fy, q / 4.6 ), b = texture2D( k3Fy, q.yx / 11.3 + 0.41 ); float far = smoothstep( 40.0, 140.0, d ), h = a.a * 0.6 + b.a * 0.4;',
             '    if ( nv < 0.62 * lf * smoothstep( 0.78, 0.42, h ) * ( 1.0 - 0.6 * far ) ) discard;',
-            '    diffuseColor.rgb *= mix( vec3( 1.0 ), ( 0.62 + 0.62 * a.b ) * ( 0.8 + 0.4 * b.b ) * mix( vec3( 0.94, 1.0, 0.9 ), vec3( 1.1, 1.02, 0.9 ), smoothstep( 0.6, 0.85, a.b ) ), lf ); k3Ao = mix( 1.0, mix( 0.25, 1.12, a.a ) * mix( 0.6, 1.1, b.a ), lf );',
+            '    diffuseColor.rgb *= mix( vec3( 1.0 ), ( 0.62 + 0.62 * a.b ) * ( 0.8 + 0.4 * b.b ) * mix( vec3( 0.94, 1.0, 0.9 ), vec3( 1.1, 1.02, 0.9 ), smoothstep( 0.6, 0.85, a.b ) ), lf ); k3Ao = mix( 1.0, mix( 0.42, 1.12, a.a ) * mix( 0.72, 1.1, b.a ), lf );',
             '    vec2 l = ( a.rg * 4.05 - 2.025 ) * ( 1.0 - 0.5 * far ) + ( b.gr * 4.05 - 2.025 ) * 0.5;', '    ' + K3_SUN('k3E = -dot( l.x * U + l.y * V, k3Ld ) * 0.5 / max( dot( n, k3Ld ), 0.35 ) * lf;'), '  } }'].join('\n'))
           .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= k3Ao;').replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse *= clamp( 1.0 + k3E, 0.35, 1.7 ) * mix( 1.0, k3Ao, 0.75 );');
       };
