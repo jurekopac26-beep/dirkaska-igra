@@ -25,6 +25,19 @@
   // drawn, as far as the high one is within 2.6 m; chevIn: the hairpins' arrows stand on the verge before the low wall, 0.45 m on the road's
   // side of the barrier line. The look only: the barrier line stays, nothing meets the arrows
   LK.railWall = [1.6, 2.6]; LK.chevIn = 0.45;
+  // The ground as the satellite sees it (Sentinel-2, 22. 7. 2025, the same colours the track carries): 8-90 m from the road it is 0.43 / 0.46 /
+  // 0.37 on the flat and on the steep alike, the shared look's was a third darker (its scrub's dark mats, with the bushes themselves
+  // standing on them again) and red-brown on the steep. shrub: the ground between the bushes; bank: the steep, grey stony earth; verge: the
+  // limestone grit by the road; shoulder: the same grit along the asphalt (its picture is brown, the colour takes that out)
+  LK.shrub = [0.37, 0.405, 0.305]; LK.bank = [0.5, 0.49, 0.42]; LK.verge = [0.58, 0.565, 0.515, 0.62]; LK.shoulder = [0.62, 0.74, 0.93];
+  // The woods: the oriental hornbeam and the downy oak (Rusco-Carpinetum orientalis, the coastal mountains' wood above ~350 m, where the
+  // evergreen oak ends), no Aleppo pines: low round crowns of a summer green in place of the pines and of the holm oak's near black
+  LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4) => {
+    if (sp === 0 || sp === 3) { const T = API.T, n = API.vrNear(x, z); if (n.dd < 12) { const m = T.query(x, z).s - T.startS; if (m > 10 && m < 115) return null; } }   // (no crown over the service vans parked past the start, js/world-kotor-dan.js)
+    if (sp === 0) { hgt *= 0.66; wid *= 0.92; sp = 3; } else if (sp !== 3) return [sp, hgt, wid, col];
+    const q = 0.88 + 0.24 * r3, y = 0.12 * r2;   // (each tree its own shade: the hornbeam greener, the oak greyer and yellower)
+    return [sp, hgt, wid, [(2.1 + y * 2.5) * q, (1.95 + y) * q, (1.45 + 0.35 * r4) * q]];
+  };
   // no crag of the slope on the car park, on the viewpoints' plots nor where the rescue van and the tow truck wait halfway
   // (js/world-kotor-dan.js; one stood through them)
   { const pre0 = LK.pre; let keep = [];
