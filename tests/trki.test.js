@@ -1171,17 +1171,17 @@ for (const tid of ['spa', 'bathurst']) {
   const hold = (P, at) => { P.x = at.x; P.z = at.z; P.h = at.h; P.vx = P.vz = P.w = 0; };
   const lone = (K, tid, yawDeg) => {
     const r = mk(K, tid, 64, { numAI: 1, playerGrid: 2, laps: 3, seed: 9 }), P = r.player, c = r.cars.find(x => x !== P);
-    let at = null, hit = 0, v25 = null, before = 0, seen = null, pd = 0, past = false;
+    let at = null, hit = 0, v25 = null, before = 0, seen = null, pd = 0, d0 = 0, past = false;   // (d0: its damage as the other car is stood there; a touch at the start, on Cusco in cv 5 at 2 s, is not the standing car's)
     for (let k = 1; k <= 60 / DT && !past; k++) {
       Math.random = seeded(1000 + k);
-      if (!at && r.time > 9) { pd = c.dist + 160; at = stand(r.track, P, c.q.s + 160, yawDeg / D); }
+      if (!at && r.time > 9) { pd = c.dist + 160; d0 = c.dmg || 0; at = stand(r.track, P, c.q.s + 160, yawDeg / D); }
       if (at) { if (!(hit > 0)) hold(P, at); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; P.dist = pd; }
       else { K.aiControl(P, r, DT); if (c.aiSlow || P.aiSlow) before++; }
       c.hitCar = 0; r.step(DT);
       if (at) { P.dist = pd; const gap = pd - c.dist; if (c.aiSlow === P && seen == null) seen = gap;
         if (gap > 0) { if (c.hitCar > hit) hit = c.hitCar; if (v25 == null && gap <= 25) v25 = c.speed; } else past = true; }
     }
-    return { v25, hit, before, seen, past, dmg: c.dmg || 0 }; };
+    return { v25, hit, before, seen, past, dmg: (c.dmg || 0) - d0 }; };
   if (B) for (const [nm, tx] of [['cv 1', SIM], ['cv 5', OLD], ['Realistična', REAL]]) for (const [tid, yaw] of [['spa', 90], ['cusco', 90], ['spa', 180], ['cusco', 0]]) {
     const [a, q] = both(tx, () => [lone(B, tid, yaw), lone(C, tid, yaw)]);
     ok(`${nm}, a car standing ${yaw === 90 ? 'across' : yaw ? 'facing back on' : 'lengthways on'} the racing line 160 m ahead (${tid}): the rival sees it from over 60 m, is under 0.9 of the speed without AIF 25 m before it and passes it without a touch or damage; without AIF at racing speed into it, unseen; nothing seen before it stands there`,
