@@ -315,8 +315,8 @@
     /* ---- the bridges over the Thames ---- */
     const STONE = [0.86, 0.84, 0.78], STONED = [0.72, 0.7, 0.65], HONEY = [0.84, 0.76, 0.58], HONEYD = [0.7, 0.63, 0.47], LEAD = [0.42, 0.44, 0.46];
     const SLATE = [0.3, 0.32, 0.35], GILT = [0.86, 0.7, 0.32], DARK = [0.12, 0.12, 0.13], WHITE = [0.9, 0.9, 0.9], GREEN = [0.24, 0.4, 0.32];
-    let nBridge = 0; const bands = [];   // (the bridges' bands over the water: no boats under them; [ax, az, ux, uz, len, half width])
-    const inBand = (x, z, pad) => bands.some(([ax, az, ux, uz, len, hw]) => { const u = (x - ax) * ux + (z - az) * uz, v = -(x - ax) * uz + (z - az) * ux; return u > -pad && u < len + pad && Math.abs(v) < hw + pad; });
+    let nBridge = 0; const bands = [], moored = [];   // (the bridges' bands over the water: no boats under them; [ax, az, ux, uz, len, half width]; moored: the piers and the ship, for the boats only)
+    const inBand = (x, z, pad, L = bands) => L.some(([ax, az, ux, uz, len, hw]) => { const u = (x - ax) * ux + (z - az) * uz, v = -(x - ax) * uz + (z - az) * ux; return u > -pad && u < len + pad && Math.abs(v) < hw + pad; });
     {   // the arched bridge at the lap's south-east corner: seven green arches on stone piers, a parapet each side, lamps on it
       const wb = flat2(LD.wb), A = wb[0], B = wb[wb.length - 1], len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uz = (B[1] - A[1]) / len, ang = Math.atan2(uz, ux), Wb = 26;
       let tw0 = -1, tw1 = -1; for (let t = 0; t <= len; t += 1) if (isWater(A[0] + ux * t, A[1] + uz * t)) { if (tw0 < 0) tw0 = t; tw1 = t; }
@@ -720,7 +720,7 @@
 
     /* ---- the piers, the moored paddle ship and the cycleway along the embankment (LN_OSM) ---- */
     {
-      const DK = RIVER + 1.1, SIDE = [0.3, 0.32, 0.34], TOP = [0.56, 0.54, 0.5], bandOf = (pts) => { const o = obb(pts); bands.push([o.x - o.c * o.L / 2, o.z - o.s * o.L / 2, o.c, o.s, o.L, o.W / 2]); return o; };
+      const DK = RIVER + 1.1, SIDE = [0.3, 0.32, 0.34], TOP = [0.56, 0.54, 0.5], bandOf = (pts) => { const o = obb(pts); moored.push([o.x - o.c * o.L / 2, o.z - o.s * o.L / 2, o.c, o.s, o.L, o.W / 2]); return o; };
       const slab = (pts, y0, y1, side, top) => { const o = obb(pts), g = scen.get(o.x, o.z); let ar = 0; pts.forEach(([x, z], k) => { const q = pts[(k + 1) % pts.length]; ar += x * q[1] - q[0] * z; });
         pts.forEach((a, k) => { const b = pts[(k + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, s = ar > 0 ? 1 : -1, inn = [(a[0] + b[0]) / 2 - (b[1] - a[1]) / l * s, (y0 + y1) / 2, (a[1] + b[1]) / 2 + (b[0] - a[0]) / l * s];
           g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], side, inn); });
@@ -812,7 +812,7 @@
     let nBoat = 0;
     for (let z = Math.ceil(P.z0 / 14) * 14; z < P.z1; z += 14) for (let x = Math.ceil(P.x0 / 14) * 14; x < P.x1; x += 14) {
       if (crH(x, z, 41) > 0.2) continue; const bx = x + (crH(x, z, 42) - 0.5) * 8, bz = z + (crH(x, z, 43) - 0.5) * 8;
-      const rd = nrDist(bx, bz); if (rd < 24 || rd > 80 || !isWater(bx, bz) || inBand(bx, bz, 20)) continue; const ed = edgeD(bx, bz); if (ed < 7 || ed > 14) continue;
+      const rd = nrDist(bx, bz); if (rd < 24 || rd > 80 || !isWater(bx, bz) || inBand(bx, bz, 20) || inBand(bx, bz, 20, moored)) continue; const ed = edgeD(bx, bz); if (ed < 7 || ed > 14) continue;
       let bdx = 0, bdz = 0, bl = 1e9; for (const [ax, az, cx, cz] of ED) { const d = Math.hypot((ax + cx) / 2 - bx, (az + cz) / 2 - bz); if (d < bl) { bl = d; bdx = cx - ax; bdz = cz - az; } }
       const g = scen.get(bx, bz), L0 = 18 + crH(x, z, 44) * 14, rot = Math.atan2(bdz, bdx);
       box(g, bx, RIVER - 0.6, bz, L0, 1.6, 5.2, rot, [0.94, 0.94, 0.92], [0.6, 0.5, 0.4]); box(g, bx, RIVER + 1.0, bz, L0 * 0.7, 2.2, 4.2, rot, [0.9, 0.9, 0.88], [0.8, 0.8, 0.78]);
