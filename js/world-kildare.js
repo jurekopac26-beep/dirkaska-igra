@@ -411,6 +411,7 @@
       for (const [, pts] of RW) for (let k = 0; k + 3 < pts.length; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, dd = dx * dx + dz * dz || 1e-6;
         const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / dd)); if ((x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2 < d2) return true; }
       return false; };
+    o.out.floodLook = { along: 52, w: 3.6, k: 0.5, off: 0.12 };   // (the night's light on the lap, the user's choice of 25. 12. 2026: no bright blots, the poles' pools long along the road and softer, one even band: js/render.js floodlights, FL.along)
     const ct = kdStand(o, st); if (ct && o.out.ownTex) o.out.ownTex.push(ct);
     if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
