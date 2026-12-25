@@ -48,6 +48,7 @@
     return { ang, mid: at(L / 2, 0), ends: [at(-BR.tw / 2, 0), at(L + BR.tw / 2, 0)], L };
   }
 
+  const CLEAR = [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]];   // [x, z, radius]
   World.ext.isuna = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     road: { line: 'white' },
@@ -59,7 +60,7 @@
     ground: { grass: [0.45, 0.46, 0.27], dry: [0.6, 0.53, 0.37], forest: [0.38, 0.31, 0.2], shrub: [0.42, 0.42, 0.25], built: [0.5, 0.47, 0.4], rock: [0.53, 0.48, 0.41] },
     rocks: false,
     animals: [{ kind: 'cow', n: 12 }],
-    excl: [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]],
+    excl: CLEAR, keepOut(push) { for (const c of CLEAR) push(c[0], c[1], c[2]); },   // no trees on the bridge and at its gate towers (js/world-gore.js reads keepOut)
     extra(ctx) {
       const g = new GB(), info = bridge(g), m = new THREE.Mesh(g.geometry(), ctx.out.matV);
       m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m);
