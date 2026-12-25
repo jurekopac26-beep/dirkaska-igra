@@ -25,9 +25,10 @@
     sat: 0.5, satV: 1.15, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.34, 0.33, 0.31], [0.4, 0.37, 0.34], [0.29, 0.28, 0.27], [0.46, 0.41, 0.36], [0.37, 0.33, 0.3], [0.31, 0.3, 0.29]],   // (the basalt: dark grey, a little brown, the red-brown of the tuff)
     centre: [0.95, 0.95, 0.92], dash: [4, 10], solidNear: 70,
-    shoulder: [0.5, 0.49, 0.47],
+    shoulder: [0.68, 0.78, 0.92],
+    cragFar: 1, blockFar: 22, noRockLC: [1, 3], flowers: 0, plantR: [140, 45],   // (the ledges below carry the rock: no lone smooth boulders on the green slopes, no cushions of mixed flowers, no source names them here)
     fans: [[0.86, 0.1, 0.1], [0.12, 0.42, 0.2], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
-    cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.12, 0.12, 0.14], [0.16, 0.2, 0.32], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
+    cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.5, 0.53, 0.58], [0.24, 0.36, 0.6], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
     roofs: [[0.8, 0.46, 0.32], [0.74, 0.41, 0.29], [0.84, 0.53, 0.38], [0.66, 0.4, 0.3], [0.72, 0.48, 0.38]],
     sheep: 0, portal: 0, shrubR: 110,   // (the phone's load: the heath's shrubs only within 110 m of the road, past it the ground's own shrub colour, as on the other passes)
     // (the far slopes: the woods of laurel, eucalyptus and pine up to ~1,250 m, the heath of the plateau above them, the basalt on the steep
@@ -130,25 +131,59 @@
 
   /* ---- the plants and the lighthouse's islet in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit
      height 1, the instances scale and tint them ---- */
-  function eucGeo() {   // the eucalyptus: a tall pale trunk, bare to half its height, under a loose crown of grey-green clumps (~110 faces)
-    const b = new API.AB(), R = rng(5317), col = [0.3, 0.39, 0.28];
+  function eucGeo() {   // the eucalyptus: a tall pale trunk, bare to half its height, under a loose crown of grey-green clumps (~150 faces)
+    const b = new API.AB(), R = rng(5317), col = [0.33, 0.42, 0.33];
     API.aTrunk(b, 0, -0.02, 0, 0.022, 0.74, 5, [0.68, 0.64, 0.57]);
-    for (const [x, y, z, r, sy] of [[0, 0.88, 0, 0.17, 0.75], [0.13, 0.74, 0.06, 0.15, 0.8], [-0.12, 0.7, -0.07, 0.15, 0.8], [0.04, 0.62, -0.13, 0.13, 0.85], [-0.05, 0.58, 0.13, 0.12, 0.85]])
+    for (const [x, y, z, r, sy] of [[0, 0.88, 0, 0.17, 0.75], [0.13, 0.74, 0.06, 0.15, 0.8], [-0.12, 0.7, -0.07, 0.15, 0.8], [0.04, 0.62, -0.13, 0.13, 0.85], [-0.05, 0.58, 0.13, 0.12, 0.85], [0.21, 0.63, -0.07, 0.09, 0.85], [-0.18, 0.82, 0.08, 0.1, 0.8]])
       API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.35, 0.55, 1.15);
     return b.geometry();
   }
-  function laurelGeo() {   // the laurel and the til of the old woods, the fruit trees by the houses: a short trunk under a dense round crown (~100 faces)
-    const b = new API.AB(), R = rng(5319), col = [0.12, 0.24, 0.1];
+  function laurelGeo() {   // the laurel and the til of the old woods, the fruit trees by the houses: a short trunk under a dense round crown (~140 faces)
+    const b = new API.AB(), R = rng(5319), col = [0.17, 0.27, 0.13];
     API.aTrunk(b, 0, -0.02, 0, 0.035, 0.42, 5, [0.36, 0.3, 0.24]);
-    for (const [x, y, z, r, sy] of [[0, 0.66, 0, 0.36, 0.72], [0.24, 0.52, 0.1, 0.27, 0.72], [-0.22, 0.54, -0.12, 0.28, 0.72], [0.05, 0.5, -0.25, 0.25, 0.75]])
+    for (const [x, y, z, r, sy] of [[0, 0.66, 0, 0.36, 0.72], [0.24, 0.52, 0.1, 0.27, 0.72], [-0.22, 0.54, -0.12, 0.28, 0.72], [0.05, 0.5, -0.25, 0.25, 0.75], [0.27, 0.68, -0.18, 0.17, 0.78], [-0.2, 0.62, 0.24, 0.2, 0.76]])
       API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.1), R, 0.3, 0.55, 1.12);
     return b.geometry();
   }
   function lowGeo() {   // a low tree of the forest on the slope (laurel, tree heath): a short trunk, two dense clumps without their undersides (~35 faces)
-    const b = new API.AB(), R = rng(5327), col = [0.15, 0.255, 0.11];
+    const b = new API.AB(), R = rng(5327), col = [0.19, 0.29, 0.145];
     API.aTrunk(b, 0, -0.04, 0, 0.04, 0.45, 3, [0.34, 0.28, 0.22]);
     for (const [x, y, z, r, sy] of [[0.05, 0.6, -0.03, 0.44, 0.86], [-0.2, 0.42, 0.14, 0.35, 0.85]]) API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.1), R, 0.34, 0.5, 1.2, -0.6);
     return b.geometry();
+  }
+  /* the leaves on the crowns' soft clumps: sprays of leaves with dark gaps between them, 2.8 m a tile, laid on each clump from its own side; the
+     clump's rim is ragged (what is gap in the picture is left out there). r = tone, b = how solid (this build's own materials only; a trunk or
+     a stone keeps its plain colour: it is not green) */
+  let LT = null;
+  const LMEAN = 0.7;   // (the picture's mean tone, measured)
+  function leafTex() {
+    if (LT) return LT;
+    const S = 256, c = document.createElement('canvas'), R = rng(5407); c.width = c.height = S;
+    const x = c.getContext('2d'), q = (v) => Math.round(clamp(v, 0, 1) * 255), tone = (v, s) => 'rgb(' + q(v) + ',' + q(v) + ',' + q(s) + ')';
+    x.fillStyle = tone(0.3, 0.12); x.fillRect(0, 0, S, S);
+    for (let t = 0; t < 3; t++) for (let k = 0; k < 90; k++) {   // (three layers of sprays, the deep ones dark, the top ones light)
+      const px = R() * S, py = R() * S, r = 15 + R() * 13 - t * 3, n = 11 + Math.floor(R() * 6), a0 = R() * TAU, v = [0.42, 0.6, 0.8][t] * (0.88 + R() * 0.26), so = [0.35, 0.6, 0.92][t], L = [];
+      for (let i = 0; i < n; i++) L.push([a0 + i / n * TAU + (R() - 0.5) * 0.6, r * (0.35 + R() * 0.5), 5 + R() * 5, (R() - 0.5) * 1.1, v * (0.78 + R() * 0.44)]);
+      for (const dx of px < 40 ? [0, S] : px > S - 40 ? [0, -S] : [0]) for (const dy of py < 40 ? [0, S] : py > S - 40 ? [0, -S] : [0])
+        for (const [a, d, l, w, u] of L) { x.fillStyle = tone(u, so); x.beginPath(); x.ellipse(px + dx + Math.cos(a) * d, py + dy + Math.sin(a) * d, l, l * 0.46, a + w, 0, TAU); x.fill(); }
+    }
+    LT = new THREE.CanvasTexture(c); LT.name = 'pmLeaf'; LT.wrapS = LT.wrapT = THREE.RepeatWrapping; return LT;
+  }
+  function leafy(m, out) {   // (m: a material of js/world-ouni.js ouCutMat: its shader first, then the leaves)
+    const first = m.onBeforeCompile, tex = leafTex(); if (!out.ownTex.includes(tex)) out.ownTex.push(tex);
+    m.onBeforeCompile = (sh, r) => {
+      first(sh, r); sh.uniforms.pmLeaf = { value: tex };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmP;\nvarying vec3 vPmN;\nvarying vec3 vPmV;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvPmP = position; vPmN = normal;\n#ifdef USE_INSTANCING\nvPmP = mat3( instanceMatrix ) * position + fract( instanceMatrix[ 3 ].xyz * 0.173 ) * 2.78; vPmN = mat3( instanceMatrix ) * normal;\n#endif\nvPmV = - mvPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmLeaf;\nvarying vec3 vPmP;\nvarying vec3 vPmN;\nvarying vec3 vPmV;')
+        .replace('#include <color_fragment>', ['#include <color_fragment>',
+          'vec3 pmN = normalize( vPmN ), pmA = abs( pmN ); vec2 pmU = pmA.y > max( pmA.x, pmA.z ) ? vPmP.xz : ( pmA.x > pmA.z ? vPmP.zy : vPmP.xy );',
+          'vec4 pmL = texture2D( pmLeaf, pmU * 0.36 ); float pmG = step( vColor.r * 1.06, vColor.g ), pmC = texture2D( pmLeaf, pmU * 0.083 + vec2( 0.37, 0.11 ) ).r;',
+          'float pmR = abs( dot( normalize( vPmV ), ( viewMatrix * vec4( pmN, 0.0 ) ).xyz ) );',
+          'if ( pmG * ( 1.0 - smoothstep( 0.1, 0.55, pmR ) ) * 0.95 > pmL.b ) discard;',
+          'diffuseColor.rgb *= mix( vec3( 1.0 ), pmL.r / ' + LMEAN.toFixed(3) + ' * ( 0.62 + 0.38 * pmC / ' + LMEAN.toFixed(3) + ' ) * mix( vec3( 0.93, 0.98, 1.05 ), vec3( 1.05, 1.02, 0.92 ), pmL.r ), pmG );'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ouCut-pm'; m.needsUpdate = true; return m;
   }
   function palmGeo() {   // a Canary palm: a stout ringed trunk, a crown of long fronds arching out and down (both faces), a few dead ones hanging below
     const g = new GB(), tr = [0.48, 0.42, 0.34], fr = [0.2, 0.36, 0.14], dead = [0.55, 0.47, 0.3];
@@ -165,14 +200,17 @@
     }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function agaGeo() {   // an agapanthus: a fountain of strap leaves, three stalks with their round heads of blue flowers (36 faces)
-    const g = new GB(), R = rng(5323), lf = [0.2, 0.36, 0.13], fl = [0.4, 0.45, 0.88], st = [0.28, 0.42, 0.18];
-    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, ca = Math.cos(a), sa = Math.sin(a), px = -sa * 0.05, pz = ca * 0.05;
-      const A = [-px, 0, -pz], B = [px, 0, pz], C = [ca * 0.42, 0.34, sa * 0.42], c = vary(lf, R, 0.1); g.triO(A, B, C, c, [0, 1, 0]); g.triO(A, C, B, c, [0, -1, 0]); }
-    for (const [x, z, h] of [[0.05, 0.02, 0.92], [-0.08, 0.06, 0.8], [0.03, -0.09, 0.86]]) {
-      const A = [x - 0.02, 0, z], B = [x + 0.02, 0, z], C = [x, h, z]; g.triO(A, B, C, st, [x, h / 2, z + 1]); g.triO(A, C, B, st, [x, h / 2, z - 1]);   // (the stalk: a thin blade, both sides)
-      const c = vary(fl, R, 0.08), top = [x, h + 0.13, z], bot = [x, h - 0.06, z], ring = [0, 1, 2].map(q => { const a = q / 3 * TAU + x * 9; return [x + Math.cos(a) * 0.11, h + 0.04, z + Math.sin(a) * 0.11]; });
-      for (let q = 0; q < 3; q++) { const a = ring[q], b = ring[(q + 1) % 3], m = [x, h + 0.04, z]; g.triO(a, b, top, c, m); g.triO(a, b, bot, c, m); }   // (the head: a little double pyramid)
+  function agaGeo() {   // an agapanthus: a tuft of narrow leaves arching out and down, five stalks with their round heads of blue flowers (~95 faces)
+    const g = new GB(), R = rng(5323), lf = [0.2, 0.34, 0.13], fl = [0.42, 0.46, 0.84], st = [0.3, 0.42, 0.2];
+    for (let k = 0; k < 11; k++) {
+      const a = (k + (R() - 0.5) * 0.6) / 11 * TAU, ca = Math.cos(a), sa = Math.sin(a), l = 0.34 + R() * 0.16, h = 0.3 + R() * 0.14, w = 0.028, p = (r, y, s) => [ca * r - sa * w * s, y, sa * r + ca * w * s], c = vary(lf, R, 0.14), d = [c[0] * 0.62, c[1] * 0.62, c[2] * 0.62];
+      const A = p(0.03, 0, -1), B = p(0.03, 0, 1), C = p(l * 0.55, h, 1), D = p(l * 0.55, h, -1), E = [ca * l * 1.25, h * 0.5, sa * l * 1.25];
+      g.quadO(A, B, C, D, null, [ca, -1, sa], null, [d, d, c, c]); g.quadO(A, B, C, D, null, [0, 9, 0], null, [d, d, d, d]); g.triO(C, D, E, c, [0, -9, 0]);
+    }
+    for (const [x, z, h] of [[0.05, 0.02, 0.95], [-0.1, 0.07, 0.8], [0.04, -0.12, 0.86], [0.16, 0.09, 0.74], [-0.13, -0.1, 0.9]]) {
+      g.triO([x - 0.014, 0, z], [x + 0.014, 0, z], [x, h, z], st, [x, h / 2, z - 1]); g.triO([x, 0, z - 0.014], [x, 0, z + 0.014], [x, h, z], st, [x - 1, h / 2, z]);
+      const c = vary(fl, R, 0.1), m = [x, h + 0.04, z], hi = [c[0] * 1.12, c[1] * 1.12, Math.min(1, c[2] * 1.08)], lo = [c[0] * 0.72, c[1] * 0.72, c[2] * 0.82], ring = [0, 1, 2, 3].map(q => { const a = q / 4 * TAU + x * 9; return [x + Math.cos(a) * 0.085, m[1], z + Math.sin(a) * 0.085]; });
+      for (let q = 0; q < 4; q++) { const a = ring[q], b = ring[(q + 1) % 4]; g.triO(a, b, [x, m[1] + 0.075, z], hi, m); g.triO(a, b, [x, m[1] - 0.06, z], lo, m); }
     }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -182,10 +220,8 @@
      tiles. Nearly grey, the colours come from the vertices; it repeats sideways every 3.5 m ---- */
   const KU = 1 / 3.5, KIT = { stone: [0.754, 0.996, 1.7], rock: [0.504, 0.746, 3.4], vine: [0.379, 0.496, 2.2], heath: [0.254, 0.371, 1.6], tile: [0.004, 0.246, 2.9] };   // (v at the band's foot and top, its height in metres)
   let KT = null;
-  function kitTex(out) {
-    if (!KT) {
-      const W = 512, H = 1024, c = document.createElement('canvas'), R = rng(5399); c.width = W; c.height = H;
-      const x = c.getContext('2d'), tone = (v, a, t) => { const q = (k) => Math.round(clamp(255 * v * k, 0, 255)); return 'rgba(' + q(1 + (t || 0)) + ',' + q(1) + ',' + q(1 - (t || 0)) + ',' + (a == null ? 1 : a) + ')'; };
+  function brush(x, W, R) {
+      const tone = (v, a, t) => { const q = (k) => Math.round(clamp(255 * v * k, 0, 255)); return 'rgba(' + q(1 + (t || 0)) + ',' + q(1) + ',' + q(1 - (t || 0)) + ',' + (a == null ? 1 : a) + ')'; };
       const poly = (P) => { for (const dx of [-W, 0, W]) { x.beginPath(); P.forEach((p, k) => (k ? x.lineTo(p[0] + dx, p[1]) : x.moveTo(p[0] + dx, p[1]))); x.closePath(); x.fill(); } };
       const line = (P, w) => { x.lineWidth = w; for (const dx of [-W, 0, W]) { x.beginPath(); P.forEach((p, k) => (k ? x.lineTo(p[0] + dx, p[1]) : x.moveTo(p[0] + dx, p[1]))); x.stroke(); } };
       const band = (y0, y1, bg, f) => { x.save(); x.beginPath(); x.rect(0, y0, W, y1 - y0); x.clip(); x.fillStyle = bg; x.fillRect(0, y0, W, y1 - y0); f(); x.restore(); };
@@ -197,17 +233,31 @@
         x.fillStyle = tone(v * 0.55, 0.45, t); poly(P.map(p => [cx + (p[0] - cx) * 0.86, Math.max(p[1], cy + h * 0.3)]));
         for (let k = 0; k < 5; k++) { x.fillStyle = tone(R() < 0.6 ? v * 0.6 : Math.min(1, v * 1.35), 0.5, t); x.fillRect(cx + (R() - 0.5) * w * 0.7, cy + (R() - 0.5) * h * 0.6, 1 + R() * 2.5, 1 + R() * 2); }
       };
+      return { tone, poly, line, band, block };
+  }
+  function kitTex(out) {
+    if (!KT) {
+      const W = 512, H = 1024, c = document.createElement('canvas'), R = rng(5399); c.width = W; c.height = H;
+      const x = c.getContext('2d'), { tone, poly, line, band, block } = brush(x, W, R);
       band(0, 256, tone(0.16), () => {   // (no mortar: dark joints; uneven courses, some big stones across two of them)
         for (let y = 4; y < 262;) { const h = 24 + R() * 20; let u = -R() * 50; const end = u + W; while (u < end - 14) { let w = 24 + R() * R() * 70; if (end - u - w < 22) w = end - u; block(u + w / 2, y + h / 2, w - 2, h - 1, 0.5 + R() * 0.42, (R() - 0.35) * 0.13); u += w; } y += h; }
         for (let k = 0; k < 20; k++) block(R() * W, 16 + R() * 224, 46 + R() * 44, 38 + R() * 24, 0.5 + R() * 0.4, (R() - 0.35) * 0.13);
       });
       const wave = (y, A, f) => { const P = []; for (let k = 0; k <= 32; k++) P.push([k / 32 * W, y + A * Math.sin(TAU * k / 32 + f) + A * 0.5 * Math.sin(TAU * 3 * k / 32 + f * 2.7) + A * 0.3 * Math.sin(TAU * 7 * k / 32 + f * 5)]); P[32][1] = P[0][1]; return P; };
-      band(256, 512, tone(0.62), () => {   // (a flow of dense basalt broken into upright blocks, its rubbly foot, the seam of tuff, the next flow)
-        const flow = (y0, y1, v) => { for (let u = 0; u < W;) { let w = 26 + R() * 46; if (W - u - w < 24) w = W - u; let y = y0 - R() * 20; while (y < y1) { const h = 34 + R() * 60, s = (R() - 0.5) * 12, q = v * (0.7 + R() * 0.5); x.fillStyle = tone(q, 1, (R() - 0.4) * 0.08); poly([[u + s, y], [u + w + s * 0.6, y + (R() - 0.5) * 12], [u + w - s, y + h], [u - s * 0.5, y + h + (R() - 0.5) * 12]]); x.strokeStyle = tone(0.16, 0.6); line([[u + s, y], [u - s * 0.5, y + h]], 1.5 + R() * 2.5); x.strokeStyle = tone(Math.min(1, q * 1.4), 0.6); line([[u + s + 2, y + 2], [u + w * 0.8, y + 2 + (R() - 0.5) * 6]], 2); y += h; } u += w; } };
+      band(256, 512, tone(0.62), () => {   // (a flow of dense basalt broken by its joints, its rubbly foot, the seam of tuff, the next flow)
+        const cut = (P, px, py, a) => { const nx = -Math.sin(a), ny = Math.cos(a), A = [], B = [], d = P.map(p => (p[0] - px) * nx + (p[1] - py) * ny); P.forEach((p, i) => { const j = (i + 1) % P.length, q = P[j]; (d[i] >= 0 ? A : B).push(p); if (d[i] * d[j] < 0) { const k = d[i] / (d[i] - d[j]), m = [lerp(p[0], q[0], k), lerp(p[1], q[1], k)]; A.push(m); B.push(m); } }); return [A, B]; };
+        const split = (P, n) => {   // (a piece is cut across its longer side until it is small enough; some stay big)
+          if (P.length < 3) return []; const us = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...us) - Math.min(...us), h = Math.max(...ys) - Math.min(...ys);
+          if (n > 7 || w * h < 700 + R() * R() * 7000) return [P]; const [A, B] = cut(P, Math.min(...us) + w * (0.3 + R() * 0.4), Math.min(...ys) + h * (0.3 + R() * 0.4), (h > w * 0.8 ? 0 : Math.PI / 2) + (R() - 0.5) * 1.1); return [...split(A, n + 1), ...split(B, n + 1)]; };
+        const flow = (y0, y1, v) => { const e = [0, 1, 2].map(k => [k / 3 * W + (R() - 0.5) * 70, k / 3 * W + (R() - 0.5) * 70]); e.push([e[0][0] + W, e[0][1] + W]);
+          for (let k = 0; k < 3; k++) for (const P of split([[e[k][0], y0], [e[k + 1][0], y0], [e[k + 1][1], y1], [e[k][1], y1]], 0)) {
+            if (P.length < 3) continue; const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length, q = v * (0.7 + R() * 0.46), t = (R() - 0.4) * 0.07, at = (f, dy) => P.map(p => [cx + (p[0] - cx) * f, cy + (p[1] - cy) * f + dy]);
+            x.fillStyle = tone(q, 1, t); poly(at(0.97, 0)); x.fillStyle = tone(Math.min(1, q * 1.2), 0.45, t); poly(at(0.74, -2)); x.strokeStyle = tone(0.17, 0.55 + R() * 0.35); line([...P, P[0]], 0.8 + R() * 2.2);
+          } };
         flow(256, 384, 0.74); flow(428, 520, 0.8);
         const a = wave(372, 7, 1.1), b = wave(394, 6, 2.6), d = wave(424, 7, 4.2);
         x.fillStyle = tone(0.4); poly(b.concat(d.slice().reverse())); for (let k = 0; k < 120; k++) block(R() * W, 396 + R() * 28, 9 + R() * 15, 7 + R() * 10, 0.42 + R() * 0.4, 0.08);
-        x.fillStyle = tone(0.7, 1, 0.26); poly(a.concat(b.slice().reverse())); for (let k = 0; k < 260; k++) { x.fillStyle = tone(0.5 + R() * 0.5, 0.45, 0.24); x.fillRect(R() * W, 368 + R() * 24, 2 + R() * 9, 1 + R() * 2); }
+        x.fillStyle = tone(0.66, 1, 0.14); poly(a.concat(b.slice().reverse())); for (let k = 0; k < 260; k++) { x.fillStyle = tone(0.46 + R() * 0.46, 0.45, 0.12); x.fillRect(R() * W, 368 + R() * 24, 2 + R() * 9, 1 + R() * 2); }
         x.strokeStyle = tone(0.12, 0.75); line(a, 4); x.strokeStyle = tone(0.95, 0.5, 0.05); line(d.map(p => [p[0], p[1] + 3]), 3);
         for (let k = 0; k < 700; k++) { x.fillStyle = tone(R() < 0.5 ? 0.25 : 0.95, 0.22); x.fillRect(R() * W, 256 + R() * 256, 1 + R() * 3, 1 + R() * 3); }
       });
@@ -219,6 +269,21 @@
       KT = new THREE.CanvasTexture(c); KT.wrapS = THREE.RepeatWrapping; KT.anisotropy = 4;
     }
     out.ownTex.push(KT); return KT;
+  }
+
+  // the retaining walls by the road: the same basalt as the terraces, rough stones in uneven courses, in place of the passes' regular schist
+  // masonry (the shared picture's scale, 3.5 m both ways; its walls' vertex colours are over 1, so the stones are drawn darker)
+  let WT = null;
+  function wallTex(out) {
+    if (!WT) {
+      const S = 512, c = document.createElement('canvas'), R = rng(5413); c.width = c.height = S; const x = c.getContext('2d'), { tone, block } = brush(x, S, R), hs = []; let tot = 0;
+      const put = (u, y, w, h, v, t) => { block(u, y, w, h, v, t); if (y + h / 2 > S - 2) block(u, y - S, w, h, v, t); if (y - h / 2 < 2) block(u, y + S, w, h, v, t); };
+      x.fillStyle = tone(0.12); x.fillRect(0, 0, S, S); while (tot < S - 20) { const h = 30 + R() * 30; hs.push(h); tot += h; }
+      let y = 0; for (const h0 of hs) { const h = h0 / tot * S; let u = -R() * 60; const end = u + S; while (u < end - 18) { let w = 30 + R() * R() * 80; if (end - u - w < 28) w = end - u; put(u + w / 2, y + h / 2, w - 2, h - 1, 0.3 + R() * 0.27, (R() - 0.35) * 0.12); u += w; } y += h; }
+      for (let k = 0; k < 24; k++) put(R() * S, R() * S, 56 + R() * 50, 44 + R() * 30, 0.3 + R() * 0.26, (R() - 0.35) * 0.12);
+      WT = new THREE.CanvasTexture(c); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.anisotropy = 4;
+    }
+    out.ownTex.push(WT); return WT;
   }
 
   /* ---- roofs. Most houses of the island have a roof with four slopes (vortexmag.net/?p=87085, the Santana ebook on issuu.com/ebookadrama), the
@@ -240,6 +305,88 @@
     if (ends) { slope(b, e, r1, r1, col); slope(d, a, r0, r0, col); }
     else if (wall) { g.triO(b, e, r1, wall, inn); g.triO(d, a, r0, wall, inn); }
   }
+
+  /* ---- the ground seen from above: tussocks of grass with bare earth, flat weeds and small stones between them, 10 m a tile, in place of the
+     passes' shared grit (this build's own ground material only). r = tone, g = height (the relief towards the sun), b = share of bare earth ---- */
+  let GT = null;
+  const GMEAN = 0.643, GRIT = 0.909, EARTH = [0.46, 0.39, 0.31], vec = (a) => 'vec3( ' + a.map(v => v.toFixed(3)).join(', ') + ' )';   // (the mean tones of this picture and of the shared grit, both measured; the bare earth: weathered basalt and tuff)
+  const PATCHY = ' * smoothstep( 0.1, 0.24, texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b )';   // (the bare patches come in groups: a blurred, twenty times larger copy of the picture says where)
+  function groundTex(out) {
+    if (!GT) {
+      const S = 1024, c = document.createElement('canvas'), R = rng(5401); c.width = c.height = S;
+      const x = c.getContext('2d'), q = (v) => Math.round(clamp(v, 0, 1) * 255), tone = (v, h, e, a) => 'rgba(' + q(v) + ',' + q(h) + ',' + q(e) + ',' + (a == null ? 1 : a) + ')';
+      const wrap = (px, py, r, f) => { for (const dx of px < r ? [0, S] : px > S - r ? [0, -S] : [0]) for (const dy of py < r ? [0, S] : py > S - r ? [0, -S] : [0]) f(px + dx, py + dy); };
+      const blob = (r, n, j) => { const P = []; for (let k = 0; k < n; k++) { const a = k / n * TAU, d = r * (1 - j + R() * 2 * j); P.push([Math.cos(a) * d, Math.sin(a) * d]); } return P; };
+      const fill = (P, X, Y, k, dx, dy) => { x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(X + p[0] * k + dx, Y + p[1] * k + dy) : x.moveTo(X + p[0] * k + dx, Y + p[1] * k + dy))); x.closePath(); x.fill(); };
+      x.fillStyle = tone(0.56, 0.38, 0.12); x.fillRect(0, 0, S, S);
+      const earth = []; for (let k = 0; k < 44; k++) earth.push([R() * S, R() * S, 16 + R() * R() * R() * 150]);
+      for (const [px, py, r] of earth) { const P = blob(r, 18, 0.34), v = 0.6 + R() * 0.16; wrap(px, py, 240, (X, Y) => { for (const [f, e] of [[1.2, 0.3], [1.05, 0.5], [0.9, 0.7], [0.7, 0.9]]) { x.fillStyle = tone(v, 0.36, e, 0.5); fill(P, X, Y, f, 0, 0); } }); }   // (the earth, soft at its edge)
+      for (let k = 0; k < 2600; k++) { const px = R() * S, py = R() * S, r = 1.2 + R() * R() * 6, v = 0.62 + R() * 0.38, P = blob(r, 7, 0.22); wrap(px, py, 9, (X, Y) => { x.fillStyle = tone(0.4, 0.32, 0.5, 0.6); fill(P, X, Y, 1.1, 0.8, 1.2); x.fillStyle = tone(v, 0.46, 0.7); fill(P, X, Y, 1, 0, 0); }); }   // (stones)
+      // a tussock: its shade, then blades from its middle outwards, dark ones first, the light tips last; the earth stays bare, with a ragged edge
+      const isBare = (px, py) => { for (const [a, b, r] of earth) { let dx = Math.abs(px - a), dy = Math.abs(py - b); if (dx > S / 2) dx = S - dx; if (dy > S / 2) dy = S - dy; if (dx * dx + dy * dy < r * r * (0.35 + 0.9 * R())) return true; } return false; };
+      for (let k = 0; k < 3400; k++) {
+        const px = R() * S, py = R() * S; if (isBare(px, py)) continue;
+        const r = 9 + R() * R() * 25, v = 0.56 + R() * 0.24, dry = R() < 0.16 ? 0.3 : 0, n = 9 + Math.floor(r * 0.55), B = [[], [], []], lean = R() * TAU;
+        for (let t = 0; t < 3; t++) for (let i = 0; i < n; i++) { const a = R() * TAU, l = r * (0.55 + R() * 0.55) * (1 - t * 0.16), s = r * 0.12 * t, bx = Math.cos(a), by = Math.sin(a), w = (R() - 0.5) * 0.7; B[t].push([bx * s, by * s, bx * l * 0.6 - by * l * w * 0.3 + Math.cos(lean) * r * 0.08, by * l * 0.6 + bx * l * w * 0.3 + Math.sin(lean) * r * 0.08, bx * l - by * l * w + Math.cos(lean) * r * 0.22, by * l + bx * l * w + Math.sin(lean) * r * 0.22]); }
+        wrap(px, py, r * 1.5, (X, Y) => {
+          x.fillStyle = tone(0.4, 0.33, 0.06, 0.2); x.beginPath(); x.arc(X + 1.5, Y + 2, r * 0.8, 0, TAU); x.fill();
+          for (let t = 0; t < 3; t++) { x.strokeStyle = tone(v * [0.8, 1, 1.2][t], [0.38, 0.44, 0.52][t], dry); x.lineWidth = [2.6, 2.1, 1.5][t]; x.beginPath(); for (const b of B[t]) { x.moveTo(X + b[0], Y + b[1]); x.quadraticCurveTo(X + b[2], Y + b[3], X + b[4], Y + b[5]); } x.stroke(); }
+        });
+      }
+      for (let t = 0; t < 4; t++) for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {   // (long blades over the gaps between the tussocks, all leaning much the same way; the lean turns slowly over the tile)
+        const a0 = 1.1 * Math.sin(i / 8 * TAU) + 0.9 * Math.cos(j / 8 * TAU) + t * 0.35, L1 = []; for (let k = 0; k < 26; k++) { const px = (i + R()) * S / 8, py = (j + R()) * S / 8, a = a0 + (R() - 0.5) * 1.1, l = 16 + R() * 30, w = (R() - 0.5) * 0.5; if (!isBare(px, py)) L1.push([px, py, Math.cos(a) * l * 0.5 - Math.sin(a) * l * w * 0.3, Math.sin(a) * l * 0.5 + Math.cos(a) * l * w * 0.3, Math.cos(a) * l, Math.sin(a) * l]); }
+        x.strokeStyle = tone(0.5 + t * 0.09, 0.43 + t * 0.02, t === 3 ? 0.16 : 0); x.lineWidth = 2.2 - t * 0.2; x.beginPath(); for (const b of L1) wrap(b[0], b[1], 48, (X, Y) => { x.moveTo(X, Y); x.quadraticCurveTo(X + b[2], Y + b[3], X + b[4], Y + b[5]); }); x.stroke();
+      }
+      for (let k = 0; k < 260; k++) {   // (flat weeds: a rosette of broad leaves)
+        const px = R() * S, py = R() * S, r = 5 + R() * 9, n = 5 + Math.floor(R() * 4), a0 = R() * TAU, v = 0.55 + R() * 0.4, W = []; for (let i = 0; i < n; i++) W.push([a0 + i / n * TAU + (R() - 0.5) * 0.4, r * (0.75 + R() * 0.4), v * (0.8 + R() * 0.4)]);
+        wrap(px, py, 20, (X, Y) => { x.fillStyle = tone(0.4, 0.34, 0.06, 0.3); x.beginPath(); x.arc(X + 1, Y + 2, r * 0.9, 0, TAU); x.fill(); for (const [a, l, w] of W) { x.fillStyle = tone(w, 0.47, 0); x.beginPath(); x.ellipse(X + Math.cos(a) * l * 0.55, Y + Math.sin(a) * l * 0.55, l * 0.5, l * 0.24, a, 0, TAU); x.fill(); } });
+      }
+      GT = new THREE.CanvasTexture(c); GT.wrapS = GT.wrapT = THREE.RepeatWrapping; GT.anisotropy = 4;
+    }
+    out.ownTex.push(GT); return GT;
+  }
+  function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
+    const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
+    m.map = groundTex(out);
+    m.onBeforeCompile = (sh, r) => {
+      first(sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace(at, '  float pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc )' + PATCHY + ';\n  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );\n  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );\n' + at);
+    };
+    m.customProgramCacheKey = () => 'pkGround2-pm'; m.needsUpdate = true;
+  }
+  // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
+  // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
+  function verge(m) {
+    const g = GMEAN.toFixed(3);
+    m.map = GT;
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', [
+        'vec4 pmT = texture2D( map, vUv ); float pmE = 0.0;',
+        'diffuseColor.rgb *= pmT.r * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + g + ', 0.55 ) * ' + (GRIT / GMEAN).toFixed(3) + ';',
+        'diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pmT.r ), pmT.b * 0.9' + PATCHY + ' );',
+        '#if NUM_DIR_LIGHTS > 0',
+        '  vec3 pmL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pmO = vec2( pmL.x, -pmL.z ); float pmOl = length( pmO );',
+        '  pmE = ( pmT.g - texture2D( map, vUv + pmO / max( pmOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pmOl / max( pmL.y, 0.2 ), 2.5 );',
+        '#endif'].join('\n'))
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );');
+    };
+    m.customProgramCacheKey = () => 'vrGrit-pm'; m.needsUpdate = true;
+  }
+
+  // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
+  // colour); on banks steeper than about 45 degrees basalt and earth show through it
+  LOOK.gcol = (x, z, A, C) => {
+    if (C[1] <= C[0] || C[1] <= C[2]) return;
+    const a = patchAt(x, z, 34, 3), b = patchAt(x, z, 13, 47), u = 0.5 * sstep(0.5, 0.78, a * 0.65 + b * 0.35), d = 0.42 * sstep(0.56, 0.84, b * 0.7 + (1 - a) * 0.3), l = (C[0] + C[1] + C[2]) / 1.17;
+    C[0] = lerp(lerp(C[0], 0.3 * l, u), 0.47 * l, d); C[1] = lerp(lerp(C[1], 0.45 * l, u), 0.44 * l, d); C[2] = lerp(lerp(C[2], 0.17 * l, u), 0.25 * l, d);
+    const sl = caSlope(x, z); if (sl > 0.9) { const r = sstep(0.9, 1.4, sl) * (0.3 + 0.6 * sstep(0.35, 0.62, patchAt(x, z, 8, 83))); C[0] = lerp(C[0], 0.42, r); C[1] = lerp(C[1], 0.385, r); C[2] = lerp(C[2], 0.335, r); }
+  };
+  // beside the asphalt the grass comes up to its edge in most places, with bare gritty stretches between (the shared builder draws one brown strip, the
+  // same for the whole length); in the village, from the first houses by the shore on, the edge is bare more often
+  LOOK.shoulderAt = (i, side) => {
+    const s = i * T.ds, f = Math.sin(s * 0.071 + side * 1.3) + 0.6 * Math.sin(s * 0.193 + side * 2.1) + 0.4 * Math.sin(s * 0.047 + 0.7), t = clamp((f - (s > 3500 ? 0.1 : 0.75)) / 0.35, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
 
   /* ---- the contours round the road as chains of points { x, z, k }, level k * lvl above the sea: marching squares on a 4 m grid, only in the
      belt o0..o1 metres beyond the barriers ---- */
@@ -334,7 +481,7 @@
   /* ---- the rock of the steep slopes: ledges of basalt along the contours, the flows lying one on another with thin tuff between them
      (geodiversidade.madeira.gov.pt, the geosites of Porto Moniz): broken faces that step out of the slope and run back into it, the ground's
      own colour on their tops ---- */
-  function ledges({ kit, seaY, sFin, lcAt, excluded, st }) {
+  function ledges({ kit, tread, seaY, sFin, lcAt, excluded, st }) {
     const lvl = 3.7, RK = rng(LOOK.seed + 33), G = caGround, K = KIT.rock;
     for (const r0 of contours(seaY + 1.3, lvl, 1.2, 25, T.startS - 120, Math.min(T.len - 4, sFin + 180))) {
       const Q = thinned(r0, 0.25, 3).map((p) => {
@@ -346,17 +493,17 @@
       });
       for (let a = 0; a < Q.length; a++) {
         if (!Q[a]) continue; let b = a; while (b + 1 < Q.length && Q[b + 1] && Q[b].ux * Q[b + 1].ux + Q[b].uz * Q[b + 1].uz > 0.2) b++;
-        if (b - a >= 2) {
+        if (b - a >= 4) {
           const q = Q.slice(a, b + 1), warm = RK(), v = 0.86 + RK() * 0.26, col = warm < 0.25 ? [0.74 * v, 0.6 * v, 0.5 * v] : [0.68 * v, 0.64 * v, 0.6 * v]; let u = RK() * 5;
           q.forEach((E, n) => {   // (how far the face stands out of the slope, its top edge up and down; the two ends run into the slope)
             const e = n === 0 || n === q.length - 1; E.d = e ? 0.1 : Math.min(E.dd - 1.2, 0.35 + RK() * 0.9 + patchAt(E.x, E.z, 9, 71) * 0.8); E.h = e ? 0.05 : 0.1 + (RK() - 0.35) * 1.1;
             E.wx = E.x - E.ux * E.d; E.wz = E.z - E.uz * E.d; E.y0 = G(E.wx, E.wz) - 0.45; E.y1 = Math.max(E.y0 + 0.5, E.yT + E.h); E.bx = E.x + E.ux * (0.5 + Math.max(0, E.h) / E.s); E.bz = E.z + E.uz * (0.5 + Math.max(0, E.h) / E.s); E.yb = G(E.bx, E.bz) - 0.06; E.g = API.plGCol(E.bx, E.bz);
           });
           for (let n = 0; n + 1 < q.length; n++) {
-            const A = q[n], B = q[n + 1], u1 = u + Math.hypot(B.wx - A.wx, B.wz - A.wz) * KU, g = kit.get(A.x, A.z), w = 0.86 + RK() * 0.28, hi = [col[0] * w, col[1] * w, col[2] * w], lo = [hi[0] * 0.62, hi[1] * 0.64, hi[2] * 0.6], f = (E) => Math.max(K[0], K[1] - (E.y1 - E.y0) / K[2] * (K[1] - K[0])), tb = (E) => [E.g[0] * 0.8 + 0.1, E.g[1] * 0.8 + 0.1, E.g[2] * 0.8 + 0.08], lean = 0.18;
+            const A = q[n], B = q[n + 1], u1 = u + Math.hypot(B.wx - A.wx, B.wz - A.wz) * KU, g = kit.get(A.x, A.z), w = 0.86 + RK() * 0.28, hi = [col[0] * w, col[1] * w, col[2] * w], lo = [hi[0] * 0.62, hi[1] * 0.64, hi[2] * 0.6], f = (E) => Math.max(K[0], K[1] - (E.y1 - E.y0) / K[2] * (K[1] - K[0])), tf = (E) => [lerp(E.g[0], 0.47, 0.35), lerp(E.g[1], 0.44, 0.35), lerp(E.g[2], 0.38, 0.35)], lean = 0.18;
             const a0 = [A.wx, A.y0, A.wz], b0 = [B.wx, B.y0, B.wz], a1 = [A.wx + A.ux * lean, A.y1, A.wz + A.uz * lean], b1 = [B.wx + B.ux * lean, B.y1, B.wz + B.uz * lean], inn = [(A.x + B.x) / 2 + A.ux * 2, (A.y0 + A.y1) / 2, (A.z + B.z) / 2 + A.uz * 2];
             g.quadO(a0, b0, b1, a1, null, inn, [[u, f(A)], [u1, f(B)], [u1, K[1]], [u, K[1]]], [lo, lo, hi, hi]);
-            g.quadUp(a1, b1, [B.bx, B.yb, B.bz], [A.bx, A.yb, A.bz], [hi, hi, tb(B), tb(A)], [[u, 0.72], [u1, 0.72], [u1, 0.742], [u, 0.742]]);
+            const tp = [a1, b1, [B.bx, B.yb, B.bz], [A.bx, A.yb, A.bz]]; tread.get(A.x, A.z).quadUp(...tp, [tf(A), tf(B), B.g, A.g], tp.map(p => [p[0] / 10, -p[2] / 10]));   // (its top: the ground's own picture)
             u = u1; st.ledges = (st.ledges || 0) + 1;
           }
         }
@@ -372,7 +519,18 @@
   }
 
   /* ---- the landmarks, the houses, the terraces, the plants and the sea, after the rest of the road is built ---- */
+  // the shared group files (js/world-chase-bt7.js, -bt44.js, -bt73.js) lay flat many-sided patches on the verge and the banks after this look: the
+  // track's own ground (above) and its ledges stand in their place, the patches are taken out before the first picture (their materials are shared)
+  let ROOT = null, OUT = null, MAS = null;
+  LOOK.farPost = () => {
+    const root = ROOT, out = OUT, grit = API.vrGritTex(), done = new Set(), mas = MAS; ROOT = OUT = MAS = null; if (!root) return;
+    root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
+      if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); m.map = wallTex(out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); } });
+    for (const g of root.children.slice()) if (g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.userData.rob && m.userData.lj)) { root.remove(g); for (const m of g.children) m.geometry.dispose(); }
+  };
   LOOK.extra = function ({ scen, root, out, P, excluded, matV, tMat }) {
+    ROOT = root; OUT = out; MAS = out.ownTex[0]; ground(tMat, out);   // (the first own picture of the shared builder: its retaining walls')
+    const matL = leafy(API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut), out);
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
     const st = { houses: 0, windows: 0, detailed: 0, frames: 0, doors: 0, balconies: 0, chimneys: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
     const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], stoneP = [0.62, 0.6, 0.56];
@@ -487,12 +645,12 @@
 
     // the slopes' terraces with their walls and vines (terraces above), in the track's own picture sheet; the treads in the ground's own material
     terraces({ P, kit, tread, seaY, sFin, lcAt, excluded, st });
-    ledges({ kit, seaY, sFin, lcAt, excluded, st });
+    ledges({ kit, tread, seaY, sFin, lcAt, excluded, st });
 
     // the trees (instanced per 160 m chunk): eucalyptus and laurel where the data has the woods, a few laurels and fruit trees among the fields
     // and the houses; none on the rock, the steepest slopes, by the road or in the landmarks' room
     {
-      const te = new IChunks(eucGeo(), matV, 160), tl = new IChunks(laurelGeo(), matV, 160), RT = rng(LOOK.seed + 61), SP = 6.5 / Math.sqrt(dens), G0 = P.G, Lt = API.VRC * API.VRT, maxT = Math.round(9000 * dens);
+      const te = new IChunks(eucGeo(), matL, 160), tl = new IChunks(laurelGeo(), matL, 160), RT = rng(LOOK.seed + 61), SP = 6.5 / Math.sqrt(dens), G0 = P.G, Lt = API.VRC * API.VRT, maxT = Math.round(9000 * dens);
       grid: for (let tj = 0; tj < G0.ntz; tj++) for (let ti = 0; ti < G0.ntx; ti++) {
         if (!G0.on[tj * G0.ntx + ti]) continue;
         const xa = G0.x0 + ti * Lt, za = G0.z0 + tj * Lt;
@@ -518,7 +676,7 @@
     // the low forest (WOOD) where the land cover has scrub or grass under the map's wood: laurels and tree heaths of 3-5 m, crown to crown by the
     // road, sparser and broader farther out; on their own numbers. The viewpoint in it keeps its view
     {
-      const tw = new IChunks(lowGeo(), matV, 160), RW = rng(LOOK.seed + 91), SP = 3.3 / Math.sqrt(dens), R0 = LOD.radius(60), R1 = LOD.radius(170);
+      const tw = new IChunks(lowGeo(), matL, 160), RW = rng(LOOK.seed + 91), SP = 3.3 / Math.sqrt(dens), R0 = LOD.radius(60), R1 = LOD.radius(170);
       const views = marks.filter(m => m[0] === 'view');
       for (let zz = WB[1][0]; zz < WB[1][1]; zz += SP) for (let xx = WB[0][0]; xx < WB[0][1]; xx += SP) {
         const x = xx + (RW() - 0.5) * SP * 0.8, z = zz + (RW() - 0.5) * SP * 0.8, r1 = RW(), r2 = RW(), r3 = RW(), hd = vrDist(x, z);
