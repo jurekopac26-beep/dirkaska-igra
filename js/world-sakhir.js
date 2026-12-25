@@ -31,23 +31,23 @@
 
   // ---- the plants (unit height 1, instanced; LK.woods): 0 a date palm (a trunk of old leaf bases, a crown of stiff grey-green fronds
   //      arching out, the dead ones hanging under it), 1 a young tree planted on the sand (a thin trunk, a small round crown), 2 a shrub of the
-  //      desert (low, grey-olive); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn ----
+  //      desert (low, grey-olive); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn (the material's, not twice the triangles) ----
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
       const tr = [0.56, 0.46, 0.34], trD = [0.45, 0.36, 0.26], lean = 0.035, seg = far ? 1 : 4;
       for (let k = 0; k < seg; k++) { const y0 = 0.84 * k / seg; cyl(g, lean * y0, y0 - 0.02, 0, 0.05 - 0.01 * k / seg, 0.84 / seg + 0.03, far ? 3 : 5, k % 2 ? trD : tr, null, 0.05 - 0.01 * (k + 1) / seg); }
-      const top = [lean * 0.84, 0.86, 0], FR = [0.42, 0.5, 0.33], FRB = [0.33, 0.4, 0.27], FRD = [0.34, 0.42, 0.27], DEAD = [0.62, 0.52, 0.36], DEADB = [0.5, 0.42, 0.3];
-      const NF = far ? 7 : 13;
+      const top = [lean * 0.84, 0.86, 0], FR = [0.45, 0.51, 0.36], FRB = [0.35, 0.41, 0.29], FRD = [0.4, 0.46, 0.32], DEAD = [0.62, 0.52, 0.36], DEADB = [0.5, 0.42, 0.3];
+      const NF = far ? 13 : 25;   // (a full crown of narrow fronds; the material draws both their faces: LK.woods.obe)
       for (let k = 0; k < NF; k++) {   // a frond: from the crown out, up and over (the upper ones steeper), narrowing to its tip
-        const t = (k + 0.5) / NF, a = k * 2.39996 + R() * 0.3, up = lerp(0.95, -0.35, t) + (R() - 0.5) * 0.15, L = 0.4 + R() * 0.1, ca = Math.cos(a), sa = Math.sin(a), wd = 0.08;
-        const p1 = [top[0] + ca * L * 0.5, top[1] + up * L * 0.55 + 0.04, top[2] + sa * L * 0.5], p2 = [top[0] + ca * L, top[1] + up * L * 0.45 - 0.13, top[2] + sa * L];
-        const sx = -sa * wd, sz = ca * wd, l = [p1[0] - sx, p1[1] + 0.015, p1[2] - sz], r = [p1[0] + sx, p1[1] - 0.015, p1[2] + sz], c = k % 2 ? FR : FRD;
-        g.tri(top, r, l, c); g.tri(top, l, r, FRB); g.tri(l, r, p2, c); g.tri(r, l, p2, FRB);
+        const t = (k + 0.5) / NF, a = k * 2.39996 + R() * 0.25, up = lerp(1.05, -0.5, t) + (R() - 0.5) * 0.15, L = 0.42 + R() * 0.1, ca = Math.cos(a), sa = Math.sin(a), wd = far ? 0.055 : 0.042;
+        const p1 = [top[0] + ca * L * 0.52, top[1] + up * L * 0.55 + 0.05, top[2] + sa * L * 0.52], p2 = [top[0] + ca * L, top[1] + up * L * 0.45 - 0.15, top[2] + sa * L];
+        const sx = -sa * wd, sz = ca * wd, l = [p1[0] - sx, p1[1] + 0.012, p1[2] - sz], r = [p1[0] + sx, p1[1] - 0.012, p1[2] + sz], c = k % 3 === 0 ? FR : k % 3 === 1 ? FRD : FRB;
+        g.tri(top, r, l, c); g.tri(l, r, p2, c);
       }
-      if (!far) for (let k = 0; k < 4; k++) {   // the dead fronds, dry and brown, hanging under the crown
-        const a = k / 4 * TAU + 0.5, ca = Math.cos(a), sa = Math.sin(a), b = [top[0] + ca * 0.03, top[1] - 0.03, top[2] + sa * 0.03], tip = [top[0] + ca * 0.14, top[1] - 0.3, top[2] + sa * 0.14], w = [-sa * 0.05, 0, ca * 0.05];
-        const l = [b[0] - w[0], b[1], b[2] - w[2]], r = [b[0] + w[0], b[1], b[2] + w[2]]; g.tri(l, r, tip, DEAD); g.tri(r, l, tip, DEADB);
+      if (!far) for (let k = 0; k < 6; k++) {   // the dead fronds, dry and brown, hanging under the crown
+        const a = k / 6 * TAU + 0.5, ca = Math.cos(a), sa = Math.sin(a), b = [top[0] + ca * 0.03, top[1] - 0.03, top[2] + sa * 0.03], tip = [top[0] + ca * 0.14, top[1] - 0.3, top[2] + sa * 0.14], w = [-sa * 0.05, 0, ca * 0.05];
+        const l = [b[0] - w[0], b[1], b[2] - w[2]], r = [b[0] + w[0], b[1], b[2] + w[2]]; g.tri(l, r, tip, k % 2 ? DEAD : DEADB);
       }
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.035, 0.46, far ? 3 : 4, [0.47, 0.4, 0.31], null, 0.025);
@@ -65,7 +65,7 @@
   // lawns palms with a few young trees and shrubs; the circuit's sand its young trees and shrubs, a palm here and there; the open desert
   // a shrub now and then; palms and young trees by the car parks
   const SK_WOODS = {
-    n: 3, geo: (k) => skTreeGeo(k % 3, k >= 3), cr: [0.18, 0.34, 0.4], p: [0.02, 0.2, 0.004, 0.012],
+    n: 3, obe: true, geo: (k) => skTreeGeo(k % 3, k >= 3), cr: [0.18, 0.34, 0.4], p: [0.02, 0.2, 0.004, 0.012],
     pick(cl, R, far) {
       const r = R(), r2 = R(), r3 = R();
       const sp = cl === 1 ? (r < 0.7 ? 0 : r < 0.9 ? 1 : 2) : cl === 0 ? (r < 0.2 ? 0 : r < 0.6 ? 1 : 2) : cl === 2 ? (r < 0.85 ? 2 : 1) : r < 0.6 ? 0 : 1;
@@ -83,12 +83,12 @@
     'float skHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
     'float skNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(skHash(i), skHash(i + vec2(1.0, 0.0)), u.x), mix(skHash(i + vec2(0.0, 1.0)), skHash(i + vec2(1.0, 1.0)), u.x), u.y); }'].join('\n');
   let skAvg = [0.35, 0.49, 0.22];
-  // the sand's vertex colour at (x, z): golden sand, darker grit, paler drifts (own: how much of it is the circuit's own sand: graded, more
+  // the sand's vertex colour at (x, z): pale beige sand (desert dust with limestone, not a beach's yellow), darker grit, paler drifts (own: how much of it is the circuit's own sand: graded, more
   // even; raw: without the small noise v, which colMod lays over all its classes)
   const skPesek = (P, x, z, own = 1, raw = 0) => {
     const n1 = P.n5(x * 0.5 + 300, z * 0.5 - 120), n3 = P.n1(x * 0.35 + 510, z * 0.35 + 90), v = raw ? 1 : 0.95 + 0.1 * P.n3(x * 1.3 - 70, z * 1.3 + 40);
     const grit = sstep(0.45, 0.75, n3) * lerp(0.75, 0.35, own), drift = sstep(0.55, 0.85, n1) * (1 - grit);
-    return [[2.46, 2.0, 2.66], [1.51, 1.2, 1.67], [2.41, 1.91, 2.82]].map(([s, g, d]) => lerp(lerp(s, g, grit), d, drift) * v);
+    return [[2.24, 1.82, 2.46], [1.45, 1.14, 1.61], [2.74, 2.16, 3.14]].map(([s, g, d]) => lerp(lerp(s, g, grit), d, drift) * v);
   };
   function skGround(m) {
     const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22]; skAvg = avg;
@@ -104,7 +104,7 @@
           float n1 = skNoise(vSkW * 0.03) * 0.6 + skNoise(vSkW * 0.09 + 11.3) * 0.4, n2 = skNoise(vSkW * 0.6 + 3.7) * 0.6 + skNoise(vSkW * 1.9 + 9.1) * 0.4;
           vec3 gc = diffuseColor.rgb;
           gc *= mix(1.0, 0.86 + 0.28 * n1, gg); gc *= 1.0 + gg * (n2 - 0.5) * 0.2 * near;
-          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.75) * vec3(1.03, 0.97, 0.88), gg * 0.55);
+          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.62) * vec3(1.05, 0.93, 0.86), gg * 0.8);
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uSkAvg, vec3(0.3, 0.59, 0.11));
           float rip = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.4, dot(vSkW, vec2(-0.55, 0.83)) * 0.22));
           float near2 = 1.0 - smoothstep(25.0, 80.0, vSkD), near3 = 1.0 - smoothstep(10.0, 32.0, vSkD), pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
@@ -136,11 +136,11 @@
   // (laid in cells of SK_WAY m, the cells in one mesh in the order of the track nearest them, so the stretch js/perf-mesta.js draws of
   // it (the triangles from the first in view to the last) is shorter; a strip going from one cell into the next starts there again from
   // its last row: the same triangles, one draw as before)
-  const SK_WAY = 128, SK_FADE = 9, SK_SVC = [0.9, 0.9, 0.92];   // (SK_SVC: the service roads' asphalt, also of their strips through the gates: LK.dovoz)
+  const SK_WAY = 128, SK_FADE = 9, SK_SVC = [0.98, 0.95, 0.89];   // (SK_SVC: the service roads' asphalt, also of their strips through the gates: LK.dovoz)
   // the ground's vertex colour c as the eye sees it on average: over the grass picture's average, the green toned down as skGround does it
   const skVidna = (c) => {
     const b = c.map((v, k) => v * skAvg[k]), gg = clamp((b[1] - Math.max(b[0], b[2])) * 8, 0, 1), L = b[0] * 0.3 + b[1] * 0.59 + b[2] * 0.11;
-    return b.map((v, k) => lerp(v, lerp(L, v, 0.75) * [1.03, 0.97, 0.88][k], gg * gg * 0.55));   // (gg twice: the tone-down, and its share against the sand)
+    return b.map((v, k) => lerp(v, lerp(L, v, 0.62) * [1.05, 0.93, 0.86][k], gg * gg * 0.8));   // (gg twice: the tone-down, and its share against the sand)
   };
   // a strip's colour where it runs out: the ground's own, sand or lawn (skVidna, the strip's over the asphalt's average); straight from the
   // look's colMod: the ground's cached vertex colours (nrGCol) wait for the trees' shade
@@ -149,6 +149,24 @@
   const skDrugi = (L, own, x, z, o) => { let d = 1e9; for (const w of L) { if (w.p === own) continue; const P = w.pts || w.p; for (let q = 0; q + 1 < P.length; q++) {
     if (w.why && (w.why[q] === 1 || w.why[q + 1] === 1)) continue;   // (not where it is itself left out at the barriers)
     const [ax, az] = P[q], [bx, bz] = P[q + 1], ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), e = Math.hypot(ax + ex * t - x, az + ez * t - z) - w.HW; if (e < d) { d = e; if (o) o.col = w.col; } } } return d; };
+  // sand blown over the service roads: ragged along both edges, thin drifts and dust across (the ground's sand colour). skRob: how far in from
+  // the strip's left and right edge a vertex lies, m (an edge that runs inside another strip or a side road counts as far in: no sand there)
+  function skNanos(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skRob; varying vec2 vSkW; varying float vSkD; varying vec2 vSkR;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkR = skRob;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkR;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float rob = min(vSkR.x, vSkR.y), n1 = skNoise(vSkW * 0.35 + 3.0), n2 = skNoise(vSkW * 1.7 + 9.0), n3 = skNoise(vSkW * 0.08 + 21.0);
+          float s = (1.0 - smoothstep(0.0, 0.2 + 1.1 * n1 * n1, rob + (n2 - 0.5) * 0.3)) * 0.92;
+          s = max(s, smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45);
+          s = max(s, 0.05 + 0.13 * n1);
+          float dn = mix(1.0, 0.9 + 0.2 * skNoise(vSkW * 9.3), 1.0 - smoothstep(20.0, 70.0, vSkD));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES) * dn, s);
+        }`.replace('SK_PES', [0, 1, 2].map(k => ([2.24, 1.45, 2.74][k] * skAvg[k] * 0.98).toFixed(3)).join(', ')));
+    };
+    m.customProgramCacheKey = () => 'skNanos';
+  }
   function skWays({ root, exclPush, CR, naCesti }, ways, tex, st) {
     const na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     const rbs = new Map(), rbAt = (x, z) => { const k = Math.floor(x / SK_WAY) + ',' + Math.floor(z / SK_WAY); let rb = rbs.get(k); if (!rb) rbs.set(k, rb = new RB(true)); return rb; };
@@ -188,9 +206,11 @@
           let hrb = 0; if (gap > 3) for (const k of [0.25, 0.5, 0.75]) for (const a of [-2, 0, 2]) hrb = Math.max(hrb, nrGround(lerp(row[0][0], row[1][0], k) + dx * a, lerp(row[0][2], row[1][2], k) + dz * a) + 0.03 - lerp(row[0][1], row[1][1], k)); if (hrb < 0.5) { row[0][1] += hrb; row[1][1] += hrb; }   // (over a ridge of the ground between its edges and rows: the sand came through)
           const c = row.map(e => { if (f <= 0) return col; const t = to || skTla(e[0], e[2]); return [lerp(col[0], t[0], f), lerp(col[1], t[1], f), lerp(col[2], t[2], f)]; });
           const rb = rbAt(x, z), uv = row.map((e, j) => [j * wd / 2, along / 4]);
-          if (prev >= 0 && rb !== prb) prev = rb.row(pRow[0], pRow[2], pRow[1]);   // (into the next piece: its last row again, there)
-          const r = rb.row(row, c, uv);
-          if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; prb = rb; pRow = [row, uv, c];
+          const cv = row.map(e => na([e[0], e[2]]) || skDrugi(L, p, e[0], e[2]) < 0.1), sr = [cv[0] ? 6 : 0, cv[1] ? 6 : 2 * wd, cv[0] ? 6 : 2 * wd, cv[1] ? 6 : 0];   // (skNanos)
+          const pusti = (w) => (rb.Q || (rb.Q = [])).push(...w);
+          if (prev >= 0 && rb !== prb) { prev = rb.row(pRow[0], pRow[2], pRow[1]); pusti(pRow[3]); }   // (into the next piece: its last row again, there)
+          const r = rb.row(row, c, uv); pusti(sr);
+          if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; prb = rb; pRow = [row, uv, c, sr];
         };
         for (let q = q0; q <= q1; q++) {
           const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(M - 1, q + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / dl, dz = (b[1] - a[1]) / dl;
@@ -205,10 +225,11 @@
       }
     }
     const mat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    const one = new RB(true), at = (k) => { const [i, j] = k.split(',').map(Number), q = nrNear((i + 0.5) * SK_WAY, (j + 0.5) * SK_WAY); return q.i < 0 ? 1e9 : q.i; };
+    skNanos(mat);
+    const one = new RB(true), Q = [], at = (k) => { const [i, j] = k.split(',').map(Number), q = nrNear((i + 0.5) * SK_WAY, (j + 0.5) * SK_WAY); return q.i < 0 ? 1e9 : q.i; };
     for (const [, rb] of [...rbs].map(([k, rb]) => [at(k), rb]).sort((a, b) => a[0] - b[0])) {
-      const b = one.n; one.P.push(...rb.P); one.C.push(...rb.C); one.U.push(...rb.U); for (const i of rb.I) one.I.push(i + b); one.n += rb.n; }
-    if (!one.empty) { const m = new THREE.Mesh(one.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir ways'; root.add(m); }
+      const b = one.n; one.P.push(...rb.P); one.C.push(...rb.C); one.U.push(...rb.U); Q.push(...rb.Q); for (const i of rb.I) one.I.push(i + b); one.n += rb.n; }
+    if (!one.empty) { const g = one.geometry(); g.setAttribute('skRob', new THREE.Float32BufferAttribute(Q, 2)); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir ways'; root.add(m); }
   }
 
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
@@ -480,13 +501,16 @@
       const [x, z, L, W, deg, h] = sk.pitb, a = deg * Math.PI / 180; let y = 1e9;
       for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (p * L * Math.cos(a) - q * W * Math.sin(a)) / 2, z + (p * L * Math.sin(a) + q * W * Math.cos(a)) / 2));
       const g = scen.get(x, z); box(g, x, y - 0.4, z, L, h + 0.4, W, a, [0.93, 0.92, 0.89], [0.62, 0.63, 0.65], true);
-      box(g, x, y + h * 0.48, z, L + 0.3, h * 0.3, W + 0.3, a, [0.24, 0.31, 0.38], [0.62, 0.63, 0.65], true);
+      // two glazed floors over the garages, a white floor slab standing out over each (its shade on the glass), a roof edge
+      for (const [v, t] of [[0.46, 0.18], [0.72, 0.18]]) box(g, x, y + h * v, z, L + 0.3, h * t, W + 0.3, a, [0.24, 0.31, 0.38], [0.62, 0.63, 0.65], true);
+      for (const [v, t, d] of [[0.41, 0.03, 2.6], [0.67, 0.03, 2.6], [0.97, 0.05, 3.4]]) box(g, x, y + h * v, z, L + 0.6, h * t, W + d, a, [0.95, 0.94, 0.91], [0.84, 0.82, 0.77], true);
       for (let t = -L / 2; t <= L / 2; t += 12) { const px = x + Math.cos(a) * t, pz = z + Math.sin(a) * t; exclPush(px, pz, W / 2 + 3); CR.avoid(px, pz, W / 2 + 1); }
     }
     skTower(o, st);
     st.tops = []; skMasts(o, st);
-    // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here), warm and soft
-    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xffcf96, glow: [1, 0.84, 0.6, 0.6], size: 12, w: 3.6, k: 1.1 }; }
+    // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here): 126 masts
+    // all round light the whole circuit evenly, a white band along the road and its run-offs (band), no separate spots; the rest: def.look.night
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, band: [110, 64], k: 1.05 }; }
     delete st.tops;
     skLamps(o, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
@@ -513,7 +537,7 @@
       out.dan = World.ext.sakhirDan(o, { v: 'C' });   // option C of #1625, Matej's choice 9. 12. (A: marshals only, B: without the tents behind Turn 1)
     }
     {   // the palms OSM maps along the roads, the car parks and the buildings (def.sk.trees): date palms 8-12 m, not by the barriers
-      const t2 = sk.trees || [], pm = new THREE.MeshLambertMaterial({ vertexColors: true }), pc = new IChunks(skTreeGeo(0, false), pm, 384), pf = new IChunks(skTreeGeo(0, true), pm, 384);
+      const t2 = sk.trees || [], pm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), pc = new IChunks(skTreeGeo(0, false), pm, 384), pf = new IChunks(skTreeGeo(0, true), pm, 384);
       for (let k = 0; k + 1 < t2.length; k += 2) {
         const x = t2[k], z = t2[k + 1], q = nrNear(x, z); if ((q.i >= 0 && (q.dd < 2.5 || skLat(x, z, q.i) < 1.5)) || o.excluded(x, z)) continue;   // (none in the run-offs)
         const h = 8 + R() * 4, cv = 0.9 + R() * 0.2; (nrDist(x, z) > 70 ? pf : pc).add(x, nrGround(x, z) - 0.1, z, R() * TAU, h * (0.85 + R() * 0.2), h, [cv, cv, cv]); exclPush(x, z, 2.5); st.palms++;
@@ -547,7 +571,7 @@
       // without a wall: netS. [from, to (m after the start line), side (1 right)]
       wallS: [[1488, 1634, 1], [1810, 1846, 1], [2122, 2464, 1], [2556, 3266, 1], [3982, 4672, 1], [4886, 4950, 1], [718, 796, -1], [1048, 1344, -1], [1398, 1434, -1], [2038, 2072, -1], [2232, 2418, -1], [2708, 3242, -1], [3446, 3612, -1], [4262, 4732, -1]],
       netS: [[996, 1322, 1]],
-      pitBox: [-210, 180, 1], mow: 0.001, pasGladek: 10, vg: [2.12, 1.42, 2.22],   // (the pit garages on the right of the main straight; the verges inside the barriers sand, no mowing stripes)
+      pitBox: [-210, 180, 1], mow: 0.001, pasGladek: 10, vg: [1.95, 1.36, 2.5],   // (the pit garages on the right of the main straight; the verges inside the barriers sand, no mowing stripes)
       woods: SK_WOODS, extra: skExtra, pad: skPad, ground: skGround, stranskaBarva: skStranska, dovoz: SK_SVC, lane: true, fl: { bh: BH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ bh: 0.8, tm: 0.2 }, { bh: 0.7, tm: 0.2, rb: 0.1 }], ga: { bh: 0.8, tm: 0.2 }, camp: { bh: 0.85, tm: 0.15 }, pole: 'bh', podium: 'bh' },
       lotOk: skParcela,   // (no fans' lot across the service roads or against a building)
@@ -556,8 +580,11 @@
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.6, 0.56], end: [0.9, 0.87, 0.8], barn: [0.75, 0.68, 0.56], barnRoof: [0.6, 0.6, 0.6], barnEnd: [0.72, 0.65, 0.54] },
       tvSkip: [1, 2, 4, 5, 6, 11, 14], recov: [0, 3, 7, 9, 13], photo: [0, 3, 7, 9, 13], jets: [RED, WHITE, RED],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners)
       // the strip between the kerb and the barrier in the sand's own colours (skPesek), the same patches as the desert behind it: no edge of another colour there
-      verge: (cols, pr, nb, i, side) => { const T = API.T, vg = [2.12, 1.42, 2.22]; for (let k = 0; k <= nb + 1; k++) { const o = side * pr[k][0], c = skPesek(API.NR, T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o);
+      verge: (cols, pr, nb, i, side) => { const T = API.T, vg = [1.95, 1.36, 2.5]; for (let k = 0; k <= nb + 1; k++) { const o = side * pr[k][0], c = skPesek(API.NR, T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o);
         cols[k] = k <= nb ? c : c.map((v, q) => (v + 2 * cols[k][q] - vg[q]) / 2); } },
+      // the run-offs' asphalt: paler and sandier towards the barrier (the wind's sand, no tyre sweeps it there), its tone in broad patches along the lap
+      roTon: (i, side, out) => { const P = API.NR, T = API.T, n = P.n1(T.px[i] * 0.9 + side * 60 + 17, T.pz[i] * 0.9 - 43), t = 0.95 + 0.12 * n, d = out * (0.35 + 0.65 * n); return [t * (1 + 0.5 * d), t * (1 + 0.36 * d), t * (1 + 0.14 * d)]; },
+      grn: [0.21, 0.47, 0.29],   // (the band's green faded by the sun)
       colMod: (P) => {   // the desert in the spring: pale sand, darker grit and stones in patches, paler drifts; the watered lawns green, round the ponds too; the car parks dusty grey
         const PO = skPolys((API.T.def.sk || {}).lakes, 1);
         const wet = (x, z) => { let w = 0; for (const { p, b } of PO) { if (x < b[0] - 12 || x > b[1] + 12 || z < b[2] - 12 || z > b[3] + 12) continue; w = Math.max(w, inPoly(p, x, z) ? 1 : sstep(12, 2, polyDist(p, x, z))); } return w; };
