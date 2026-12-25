@@ -23,7 +23,7 @@
     grass: [0.3, 0.5, 0.18], grassDry: [0.46, 0.5, 0.26], grassLush: [0.2, 0.45, 0.14], shrub: [0.12, 0.28, 0.1],
     rock: [0.3, 0.29, 0.28], rockWarm: [0.33, 0.275, 0.24], lichen: [0.32, 0.34, 0.27], scree: [0.38, 0.3, 0.24],
     sat: 0.55, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.4, 0.29, 0.2],   // (the banks: the red-brown earth of the weathered basalt)
-    rockCols: [[0.28, 0.28, 0.28], [0.34, 0.33, 0.32], [0.24, 0.24, 0.25], [0.29, 0.255, 0.235], [0.32, 0.31, 0.3], [0.27, 0.24, 0.22]],   // (basalt, reddened by the soil)
+    rockCols: [[0.27, 0.27, 0.255], [0.325, 0.32, 0.3], [0.235, 0.235, 0.225], [0.285, 0.255, 0.225], [0.31, 0.305, 0.28], [0.265, 0.24, 0.21]],   // (basalt, reddened by the soil)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, World.cesta's default: the country's markings not in its table (no source))
     shoulder: [0.42, 0.36, 0.275],
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
@@ -599,6 +599,31 @@
     tMat.customProgramCacheKey = () => 'pkGroundRock'; return n;
   }
 
+  /* ---- the loose boulders in the grass (the shared pass's, at their places): basalt weathered round, pitted, with pale lichen on it, a fifth smaller and sunk into the ground ---- */
+  function boulders(root, out, st) {
+    const lo = LOD.tier === 0, ref = API.ownRnd(() => API.btPlantGeo(2)), was = root.children.filter(m => m.isInstancedMesh && m.count && same(m.geometry, ref)); st.boulders = 0;
+    if (!was.length) return;
+    const A = lattice(8201, 4, 4), B = lattice(8202, 13, 13), C = lattice(8203, 41, 41), pic = picture(128, 128, (u, v, c) => {
+      const n = A(u, v) * 0.3 + B(u, v) * 0.35 + C(u, v) * 0.35, l = 0.24 * ramp(0.56, 0.68, B(v, u) * 0.62 + C(u, v) * 0.38), q = (0.3 + 0.62 * n) * (1 - 0.4 * ramp(0.36, 0.22, C(v, u)));
+      c[0] = q + l; c[1] = q * 0.99 + l; c[2] = q * 0.93 + l * 0.7; });
+    const mat = new THREE.MeshLambertMaterial({ map: pic }); out.ownTex.push(pic);
+    // a ball of 20 (d + 1)^2 triangles, its corners shared, dented by a few waves; the picture laid on from above, slanting down the sides
+    const ball = API.ownRnd(() => new THREE.IcosahedronGeometry(1, lo ? 1 : 3)).attributes.position, key = new Map(), pos = [], uv = [], index = [];
+    for (let k = 0; k < ball.count; k++) {
+      const x = ball.getX(k), y = ball.getY(k), z = ball.getZ(k), id = [x, y, z].map(q => Math.round(q * 1e3)).join();
+      if (!key.has(id)) { const d = 1 + 0.13 * Math.sin(x * 3.1 + z * 1.7 + 0.6) + 0.1 * Math.sin(y * 4.3 - x * 2.2 + 1.9) + 0.07 * Math.sin(z * 6.1 + y * 3.7) + 0.05 * Math.sin(x * 9.3 - z * 7.1);
+        key.set(id, pos.length / 3); pos.push(x * d * 0.58, 0.14 + y * d * 0.42, z * d * 0.47); uv.push(x * 0.45 + y * 0.21, z * 0.45 - y * 0.17); }
+      index.push(key.get(id));
+    }
+    const unit = API.ownRnd(() => new THREE.BufferGeometry()); unit.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); unit.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); unit.setIndex(index); unit.computeVertexNormals();
+    for (const m of was) {
+      const g = API.ownRnd(() => new THREE.BufferGeometry()), a = m.instanceMatrix.array; for (const k in unit.attributes) g.setAttribute(k, unit.attributes[k]);
+      g.setIndex(unit.index); g.boundingSphere = m.geometry.boundingSphere.clone(); m.geometry = g; m.material = mat;
+      for (let k = 0; k < m.count; k++) for (const q of [0, 1, 2, 4, 5, 6, 8, 9, 10]) a[k * 16 + q] *= 0.8;
+      m.instanceMatrix.needsUpdate = true; st.boulders += m.count;
+    }
+  }
+
   /* ---- the village. The houses' outlines are the open building data along the road (Overture Maps Foundation, buildings 2026-12-16.0, ODbL: OpenStreetMap and
      Microsoft's footprints read from aerial pictures), split into right-angled parts; the game's road is wider than the real one, so those that would stand on it
      are moved straight out, past the barrier. The data holds no heights, roofs or colours: the storeys, the flat concrete slabs, the few sheet-iron roofs and
@@ -828,7 +853,7 @@
       tc.addTo(root, true);
     }
     village(root, out, st, scen, church);
-    faces(root, tMat, st); verges(root, out, matV, excluded, st);
+    faces(root, tMat, st); verges(root, out, matV, excluded, st); boulders(root, out, st);
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
