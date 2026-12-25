@@ -1156,6 +1156,7 @@
       const o = Math.abs(n.lat), e = BP[n.lat > 0 ? 1 : 0][clamp(Math.round(2 * (i + ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds)), 0, M2 - 1)]; if (!e || !(e.h > 0)) return BNK;
       const p = e.P; if (o <= p[0][0] || o >= p[7][0]) return BNK; for (let q = 0; q < 7; q++) if (o <= p[q + 1][0]) { const f = (o - p[q][0]) / Math.max(0.01, p[q + 1][0] - p[q][0]); BNK.up = Math.max(0, T.hy[i] + lerp(p[q][1], p[q + 1][1], f) - caGround(x, z)); BNK.face = q < 4; break; }
       return BNK; }, BNK = { up: 0, face: false }, bkGround = (x, z) => caGround(x, z) + bankAt(x, z).up;
+    out.groundH = bkGround;   // (what the shared files put on the ground after this stands on the banks too: the animals, the contact shadows, the mist)
 
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
@@ -1275,10 +1276,11 @@
     tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k < 4 || k > 5));   // (NIZKA: the shrubs and the tufts cast no shadow)
 
     /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in
-       ledges where the slope is steep; in the ground's own mesh (bGrd), their feet stained by the red soil ---- */
+       ledges where the slope is steep; in the ground's own mesh (bGrd), their feet stained by the red soil. The seed is one that leaves the
+       animals' glades free (js/world-zivali.js: none where a rock stands), as many animals as before the rocks ---- */
     let nRock = 0;
     {
-      const RW = rng(5851), gns = [[0.5, 0.455, 0.38], [0.55, 0.5, 0.42], [0.43, 0.39, 0.33], [0.5, 0.44, 0.37]], soil = [0.38, 0.28, 0.2];
+      const RW = rng(5854), gns = [[0.5, 0.455, 0.38], [0.55, 0.5, 0.42], [0.43, 0.39, 0.33], [0.5, 0.44, 0.37]], soil = [0.38, 0.28, 0.2];
       const col0 = () => vary(gns[Math.floor(RW() * gns.length)], RW, 0.08);
       // a block round (x, z) on height y, half sizes rx, rz and height ry, turned by rot; prof: rings [height, width]; bed: how far it leans with its beds
       const eRock = (g, x, y, z, rx, ry, rz, rot, c, prof, n, bed) => {

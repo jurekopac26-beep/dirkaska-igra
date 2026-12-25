@@ -231,6 +231,11 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
         if (Math.abs(dx * W.nz[i] - dz * W.nx[i]) > W.ds * 0.75) continue; const l = dx * W.nx[i] + dz * W.nz[i], g = Math.abs(l) - (l > 0 ? W.br[i] : W.bl[i]);
         if (g < gap) { gap = g; at = i; } if (deck(i) && g < 6) over++; } } });
   check('world: the banks and rocks keep past the barriers (0.7 m or more), 6 m or more at the bridges, no broken points', nv > 20000 && gap >= 0.7 && !over && !nan, `${nv} points, the nearest ${gap.toFixed(2)} m past the barrier at ${(at * W.ds - W.startS).toFixed(0)} m, too near a bridge ${over}, broken ${nan}`);
+  // the ground told to the shared files (out.groundH: animals, contact shadows, mist) holds the banks too, the camera's (out.camFloor) and the road's strip do not: with the banks as obstacles only 5 animals were left
+  let up = 0, near = 0, low = 0; for (let i = 0; i < W.N; i += 2) for (const l of [-1, 1]) for (let o = 0; o <= 30; o += 1.5) { const x = W.px[i] + W.nx[i] * l * o, z = W.pz[i] + W.nz[i] * l * o, d = out.groundH(x, z) - out.camFloor(x, z);
+    if (d < -1e-6) low++; if (d > 0.5) up++; if (Math.abs(d) > 1e-6 && o <= (l > 0 ? W.br[i] : W.bl[i])) near++; }
+  check('world: the ground of the shared files with the banks on it, as before between the barriers', up > 1000 && !near && !low, `${up} points on the banks, ${near} between the barriers, ${low} lower than before`);
+  const lf = out.lifeStats || {}; check('world: animals by the road (15 or more, macaques and egrets among them)', lf.animals >= 15 && lf.kinds.macaque > 0 && lf.kinds.egret > 0, JSON.stringify([lf.animals, lf.kinds]));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
