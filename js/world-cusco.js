@@ -332,10 +332,15 @@
     const poti = [], CO = World.cuscoObcestje, RE = World.cuscoRealizem;
     for (const f of [keepOut, CO && CO.keepOut, RE && RE.keepOut]) if (f) f((x, z, q) => { const n = API.vrNear(x, z); if (n.i >= 0 && n.dd < q + 3) poti.push([x, z, q * q]); });
     const usta = (p) => poti.some(e => (p[0] - e[0]) ** 2 + (p[1] - e[1]) ** 2 < e[2]) || (API.vrStubAt && API.vrStubAt(p[0], p[1], 0.8));
-    if (kos) for (const sd of [1, -1]) for (let s = 0, Z = null; s <= (T.N - 1) * T.ds; s += 4) {
-      const i = Math.min(T.N - 1, Math.floor(s / T.ds)), bar = sd > 0 ? T.br[i] : T.bl[i], pt = (o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o], a = pt(bar - 1.5), m = pt(bar - 0.7), e2 = pt(bar + 1.2), c = pt(bar + 2.6), n = API.vrNear(c[0], c[1]);
-      if (usta(a) || usta(m) || usta(c) || (n.i >= 0 && n.dd < 1.4)) { Z = null; continue; }
-      const ya = ctx.vergeY(i, sd, bar - 1.5) + 0.02, ym = ctx.vergeY(i, sd, bar - 0.7) + 0.03, yc = vrGround(c[0], c[1]) + 0.04, q = 0.9 + 0.14 * API.rpHash(i >> 2, sd), k = mix(ctx.gColAt(c[0], c[1]).map(v => v * q), [0.55, 0.52, 0.36], 0.25), V = [[a[0], ya, a[1]], [m[0], ym, m[1]], [e2[0], Math.max(lerp(ym, yc, 0.58) - 0.05, vrGround(e2[0], e2[1]) + 0.03), e2[1]], [c[0], yc, c[1]]], C = [0, 1, 1, 0].map(e => [k[0], k[1], k[2], e]), uv = V.map(p => [p[0] / 3, p[2] / 3]);
+    const prerez = (s, sd) => {   // null: a mouth, a wall or the other arm of a hairpin is in the way
+      if (s > (T.N - 1) * T.ds) return null;
+      const i = Math.min(T.N - 1, Math.floor(s / T.ds)), bar = sd > 0 ? T.br[i] : T.bl[i], pt = (o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o], a = pt(bar - 1.5), m = pt(bar - 0.7), c = pt(bar + 2.6), n = API.vrNear(c[0], c[1]);
+      return usta(a) || usta(m) || usta(c) || (n.i >= 0 && n.dd < 1.4) ? null : { i, bar, a, m, e2: pt(bar + 1.2), c };
+    };
+    if (kos) for (const sd of [1, -1]) for (let s = 0, Z = null, P = prerez(0, sd), D; s <= (T.N - 1) * T.ds; s += 4, P = D) {
+      D = prerez(s + 4, sd); if (!P) { Z = null; continue; }
+      const { i, bar, a, m, e2, c } = P, moc = Z && D ? 1 : 0;   // (each run of it fades out at its two ends)
+      const ya = ctx.vergeY(i, sd, bar - 1.5) + 0.02, ym = ctx.vergeY(i, sd, bar - 0.7) + 0.03, yc = vrGround(c[0], c[1]) + 0.04, q = 0.9 + 0.14 * API.rpHash(i >> 2, sd), k = mix(ctx.gColAt(c[0], c[1]).map(v => v * q), [0.55, 0.52, 0.36], 0.25), V = [[a[0], ya, a[1]], [m[0], ym, m[1]], [e2[0], Math.max(lerp(ym, yc, 0.58) - 0.05, vrGround(e2[0], e2[1]) + 0.03), e2[1]], [c[0], yc, c[1]]], C = [0, moc, moc, 0].map(e => [k[0], k[1], k[2], e]), uv = V.map(p => [p[0] / 3, p[2] / 3]);
       if (Z) { const g = kos(a[0], a[1]); for (let e = 0; e < 3; e++) { g.triUp(Z[0][e], Z[0][e + 1], V[e + 1], [Z[1][e], Z[1][e + 1], C[e + 1]], [Z[2][e], Z[2][e + 1], uv[e + 1]]); g.triUp(Z[0][e], V[e + 1], V[e], [Z[1][e], C[e + 1], C[e]], [Z[2][e], uv[e + 1], uv[e]]); } }
       Z = [V, C, uv];
     }
