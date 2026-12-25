@@ -292,11 +292,27 @@
       b.s.scale.set(b.r * (0.8 + 0.4 * ph), b.r * 0.55 * (0.8 + 0.4 * ph), 1);
     }
   }
+  // the plateau's rim by the viewpoint, along the map's own line of the cliff (OpenStreetMap natural=cliff, via Overture 2026-12-16.0). The 32 m
+  // height model rounds the edge off, so the viewpoint, the helipad and the car parks, which the map has on the level ground up to that line,
+  // hung over the slope and the plaza stood on a pillar 50 m high. Level inside the line, a rock face outside it down to the model's ground;
+  // only raised, never lowered, and nothing within 9 m of the barriers (vrBlend: the road and its verge keep their ground)
+  const RROB = [[-575, -82], [-562, -105], [-554, -111], [-545, -116], [-529, -152], [-530, -158], [-527, -171], [-533, -180], [-542, -189], [-547, -193], [-539, -198], [-529, -201], [-520, -239], [-526, -272], [-530, -297], [-545, -326], [-545, -356], [-592, -356], [-592, -82]];
+  function rrRob(x, z, h, dd) {
+    if (x < -600 || x > -495 || z < -384 || z > -56 || dd <= 9) return h;
+    let ins = false, q = 1e9;
+    for (let k = 0, m = RROB.length - 1; k < RROB.length; m = k++) {
+      const a = RROB[m], b = RROB[k], ex = b[0] - a[0], ez = b[1] - a[1], u = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez), 0, 1), gx = x - a[0] - ex * u, gz = z - a[1] - ez * u;
+      q = Math.min(q, gx * gx + gz * gz);
+      if ((a[1] > z) !== (b[1] > z) && x < a[0] + ex * (z - a[1]) / ez) ins = !ins;
+    }
+    const lev = 409 - 3.5 * sstep(-190, -100, z) - 3 * sstep(-310, -356, z), t = ins ? lev : lev - Math.sqrt(q) * 3.2;
+    return t > h ? lerp(h, t, sstep(9, 20, dd)) : h;
+  }
   function buildRastro(scene, tex, opts) {
     const R = rng(3311), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.55, 0.42, 0.32] };
-    vrPrep();
+    vrPrep(); API.VR.hfix = rrRob;   // (before any of the ground is read)
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(811, 150); P.c2 = valueNoise2(812, 64); P.c3 = valueNoise2(813, 210); P.c4 = valueNoise2(814, 120); P.c5 = valueNoise2(815, 26);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
@@ -403,13 +419,14 @@
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { if (i < iConc) return concC; const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
-      const wht = [0.95, 0.95, 0.92], ylw = [0.96, 0.76, 0.16], gc = [0.66, 0.6, 0.54], deck = [0.64, 0.63, 0.6];
+      const wht = [0.95, 0.95, 0.92], ylw = [0.96, 0.76, 0.16], gc = [0.66, 0.6, 0.54], deck = [0.46, 0.46, 0.445];   // (deck: the bridge's concrete beside the carriageway, OSM bridge + surface=concrete)
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [0.72 * q, 0.71 * q, 0.67 * q] : [0.5 * q, 0.5 * q, 0.46 * q]; }   // (the retaining wall's coping, its weathered, damp foot)
           if (k === 4) return rrGCol(x, z);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return rrCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); }));
+          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = rrCol(x, z, T.hy[i] + y, 1 / l, wl ? Math.max(0, o - bar) : [0, 1.1, 1.6, 1.6][k]).slice();
+          if (k !== 3 || wl) return c; const g = rrGCol(x, z); return [(c[0] + g[0]) / 2, (c[1] + g[1]) / 2, (c[2] + g[2]) / 2]; }));   // (the trodden red earth only by the shoulder, farther out grass to the barrier, as the map's grassland comes up to the road)
           const p1 = vp[si][i][1], x1 = T.px[i] + T.nx[i] * side * p1[0], z1 = T.pz[i] + T.nz[i] * side * p1[0]; a[i].push(!onBr[i] && vp[si][i][2][1] < -2.6 ? rrCol(x1, z1, T.hy[i] + p1[1], 1, 0).slice() : a[i][1]); } return a; });   // ([5]: the verge at the coping: earth and grass up to the wall, only the wall's face is concrete)
       vcR = vc;
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
@@ -432,11 +449,11 @@
             (j <= iConc ? grc : gr).quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           for (const [o0, o1] of [[-0.21, -0.09], [0.09, 0.21]]) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ylw, ylw, ylw, ylw]);
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            const si = side > 0 ? 1 : 0, br = onBr[i] && onBr[j], ci = vc[si][onBr[i] && !br ? j : i], cj = vc[si][onBr[j] && !br ? i : j], qi = vp[si][i], qj = vp[si][j], sc = br ? deck : gc;   // (the deck ends in a clean edge at the abutment: the piece before it has the verge's own colours)
+            (br ? grc : gs).quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) { wallFace(gz, i, si, a, b, c, d, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5)); out.oporniZid += T.ds; }   // (the wall's face: out, towards the leg below)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k ? k + 1 : 5], cj[k ? k + 1 : 5], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else (br && k < 2 ? grc : gv).quadUp(a, b, c, d, [ci[k], ci[k ? k + 1 : 5], cj[k ? k + 1 : 5], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
         addM(gr, aMat); addM(grc, cMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gz, wallMat);
@@ -718,6 +735,31 @@
           if (vrNear(bx, bz).dd < 2) continue; const r0 = 0.8 + RW() * 1.6; rock(gr, bx, caGround(bx, bz) + r0 * 0.3, bz, r0 * 1.2, r0, r0, RW() * TAU, vary([0.26, 0.26, 0.25], RW, 0.15), RW, 0.3); }
         for (const [x2, z2] of line) exclPush(x2, z2, wid / 2 + 1.5);
         nFalls++;
+      }
+    }
+
+    /* ---- what else the map has by the road (OpenStreetMap via Overture 2026-12-16.0; for the look only, no draw from the world's random numbers, no tree
+       moved): two communication towers and the helipad in its chain-link fence by the viewpoint. The places
+       and the outlines are the map's; the heights (towers 30 and 24 m, fence 2 m), the lattice are assumed ---- */
+    {
+      const st = out.karta = { stolpi: 0, heliport: 0, ograja: 0 }, steel = [0.62, 0.64, 0.65], beton = [0.56, 0.555, 0.53];
+      for (const [x, z, H] of [[-561.9, -292.8, 30], [-562.5, -286.6, 24]]) {
+        const g = scen.get(x, z), y = caGround(x, z), n = 6, P = (k, c) => { const q = lerp(1.25, 0.35, k / n), a = PI / 4 + c * PI / 2; return [x + Math.cos(a) * q, y - 0.3 + (H + 0.3) * k / n, z + Math.sin(a) * q]; };
+        for (let c = 0; c < 4; c++) { ouRod(g, P(0, c), P(n, c), 0.07, steel, 3); for (let k = 0; k < n; k++) { ouRod(g, P(k, c), P(k + 1, (c + 1) % 4), 0.035, steel, 3); ouRod(g, P(k + 1, c), P(k + 1, (c + 1) % 4), 0.035, steel, 3); } }
+        ouRod(g, [x, y + H - 1, z], [x, y + H + 3, z], 0.04, steel, 3); for (const a of [0.4, 2.5, 4.6]) box(g, x + Math.cos(a) * 0.7, y + H - 2.2, z + Math.sin(a) * 0.7, 0.16, 1.9, 0.3, a, [0.8, 0.81, 0.8]);
+        st.stolpi++;
+      }
+      {   // the helipad: its square of concrete, level, the white H; the fence round it with the gate's gap
+        const Q = [[-567.2, -126.3], [-562.1, -119.0], [-554.5, -124.3], [-559.6, -131.6]], y = Math.max(...Q.map(q => caGround(q[0], q[1]))) + 0.12, cx = -560.85, cz = -125.3, g = scen.get(cx, cz), at = (u, v, h) => [lerp(lerp(Q[0][0], Q[1][0], u), lerp(Q[3][0], Q[2][0], u), v), y + h, lerp(lerp(Q[0][1], Q[1][1], u), lerp(Q[3][1], Q[2][1], u), v)];
+        const sq = (u0, v0, u1, v1, h, c) => g.quadUp(at(u0, v0, h), at(u1, v0, h), at(u1, v1, h), at(u0, v1, h), [c, c, c, c]), wh = [0.9, 0.9, 0.88];
+        sq(0, 0, 1, 1, 0, beton); sq(0.32, 0.25, 0.4, 0.75, 0.03, wh); sq(0.6, 0.25, 0.68, 0.75, 0.03, wh); sq(0.4, 0.46, 0.6, 0.54, 0.03, wh);
+        for (let k = 0; k < 4; k++) { const a = Q[k], b = Q[(k + 1) % 4], A = [a[0], y, a[1]], B = [b[0], y, b[1]]; g.quadO(A, B, [b[0], caGround(b[0], b[1]) - 0.3, b[1]], [a[0], caGround(a[0], a[1]) - 0.3, a[1]], beton, [cx, y - 0.2, cz]); }
+        st.heliport = 1;
+        const F = [[-574.6, -126.4], [-564.5, -109.3], [-547.7, -125.0], [-558.0, -142.7], [-559.8, -140.7], [-566.8, -133.2], [-574.6, -126.4]];
+        for (let k = 0; k < 6; k++) { if (k === 3) continue;   // (the gate's own piece stays open)
+          const [ax, az] = F[k], [bx, bz] = F[k + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3)), p = (m, h) => { const x = lerp(ax, bx, m / n), z = lerp(az, bz, m / n); return [x, caGround(x, z) + h, z]; };
+          for (let m = 0; m <= n; m++) { if (m < n || k === 2) ouRod(g, p(m, -0.3), p(m, 2), 0.035, steel, 3); if (m < n) for (const h of [0.15, 0.75, 1.35, 1.95]) ouRod(g, p(m, h), p(m + 1, h), 0.012, steel, 3); }
+          st.ograja += l; }
       }
     }
 
