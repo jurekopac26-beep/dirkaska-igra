@@ -120,6 +120,15 @@
     st.L = st.T = null; o.root.add(grp); const prev = o.dyn.afterCam; o.dyn.afterCam = (cam, target) => { if (prev) prev(cam, target); posodobi(st, o, cam); };
   }
 
+  // zima (render.js travo skoraj pobeli): mrtva trava stoji iz tankega snega slamnata, grmički so rjavi od vejic, oboje malo zasneženo
+  const SUHO = [[[0.74, 0.66, 0.5], [0.64, 0.56, 0.43], [0.56, 0.5, 0.42], [0.68, 0.65, 0.58]], [[0.42, 0.34, 0.27], [0.36, 0.31, 0.26], [0.48, 0.42, 0.34], [0.33, 0.3, 0.27]]];
+  function barve(V, vr) {
+    const E = V.E; let s = 0, n = 0; for (let i = 0, kor = 3 * Math.ceil(E.length / 1200); i < E.length; i += kor) { s += Math.min(E[i], E[i + 1], E[i + 2]); n++; }
+    if (!V.bar.version || s / n < 0.6) return E;   // (kot zgrajeno ali drug letni čas)
+    const F = new Float32Array(E.length); for (let i = 0; i < E.length; i += 3) { const u = crH(i, 5, 1), c = SUHO[vr][Math.floor(u * 4) & 3], k = 0.08 + 0.34 * crH(1, i, 3); F[i] = c[0] + (0.92 - c[0]) * k; F[i + 1] = c[1] + (0.95 - c[1]) * k; F[i + 2] = c[2] + (0.99 - c[2]) * k; }
+    return F;
+  }
+
   /* ---------------- vsako sličico: vidne celice, od bližnjih k daljnim ---------------- */
   function posodobi(st, o, cam) {
     const p = cam.position, R = st.kam.value.w; cam.updateMatrixWorld(); st.kam.value.set(p.x, p.y, p.z, R); st.wind.value = o.dyn.wind ? o.dyn.wind.value : 0;
@@ -132,8 +141,9 @@
         let k = n++; while (k > 0 && vd[k - 1] > d) { vd[k] = vd[k - 1]; vc[k] = vc[k - 1]; k--; } vd[k] = d; vc[k] = u;
       }
       for (let k = 0; k < n; k++) zg = (Math.imul(zg, 31) + vc[k]) | 0; if (zg === V.zad && n === V.n) continue; V.zad = zg; V.n = n;   // (iste celice kot prej: v mreži je že vse)
+      if (V.ver !== V.bar.version) { V.ver = V.bar.version; V.F = barve(V, V.im.name === 'podrast-' + IME[1] ? 1 : 0); }
       const B = V.im.instanceMatrix.array, D = V.im.instanceColor.array;
-      for (let k = 0; k < n && m < V.K; k++) { const s = Z[vc[k]], e = Math.min(Z[vc[k] + 1], s + V.K - m); B.set(V.A.subarray(s * 16, e * 16), m * 16); D.set(V.E.subarray(s * 3, e * 3), m * 3); m += e - s; }
+      for (let k = 0; k < n && m < V.K; k++) { const s = Z[vc[k]], e = Math.min(Z[vc[k] + 1], s + V.K - m); B.set(V.A.subarray(s * 16, e * 16), m * 16); D.set(V.F.subarray(s * 3, e * 3), m * 3); m += e - s; }
       V.im.count = m; V.im.visible = m > 0; if (m) { V.im.instanceMatrix.updateRange.count = m * 16; V.im.instanceMatrix.needsUpdate = true; V.im.instanceColor.updateRange.count = m * 3; V.im.instanceColor.needsUpdate = true; }
     }
   }
