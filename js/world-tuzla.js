@@ -247,6 +247,19 @@
     if (u + v <= 1) { const a = nrGH(i, j); return a + u * (b - a) + v * (c - a); }
     const d = nrGH(i + 4, j + 4); return d + (1 - u) * (c - d) + (1 - v) * (b - d);
   }
+  // the height of the shared builder's verge just past the barrier (rbVerge in js/world-rbring.js, to 3.2 m from it), -1e9 elsewhere
+  function tzVergeY(x, z) {
+    const T = API.T, nn = nrNear(x, z), i = nn.i, lat = nn.lat; if (i < 0) return -1e9;
+    const sd = lat > 0 ? 1 : -1, bar = sd > 0 ? T.br[i] : T.bl[i], e = Math.abs(lat) - bar; if (e < 0 || e > 3.2) return -1e9;
+    const h = (o, low) => Math.max(low, nrGround(T.px[i] + T.nx[i] * sd * (bar + o), T.pz[i] + T.nz[i] * sd * (bar + o)) + 0.06 - T.hy[i]), a = h(0.8, -0.16);
+    return T.hy[i] + (e < 0.8 ? Math.max(a, h(-0.4, -0.1)) : lerp(a, h(3.2, -99), (e - 0.8) / 2.4));
+  }
+  // the widest part [from, to] (m across, -hw..hw) of a road's row at (x, z), its right (nx, nz), that lies 0.3 m or more past the barrier
+  function tzPast(x, z, nx, nz, hw) {
+    let a0 = 0, a1 = 0, b0 = 0, on = false;
+    for (let k = 0; k <= hw * 8; k++) { const o = -hw + k / 4, nn = nrNear(x + nx * o, z + nz * o), ok = nn.i < 0 || nn.dd >= 0.3; if (ok && !on) b0 = o; if (ok && o - b0 > a1 - a0) { a0 = b0; a1 = o; } on = ok; }
+    return [a0, a1];
+  }
   function tzRoads({ root, tex, exclPush, CR }, st) {
     const T = API.T, rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
     const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
@@ -255,13 +268,15 @@
       const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
       const rows = [];
       let along = 0, lp = -1;
-      const cut = W[1] === -279.1 && W[2] === 30.9 ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m)
+      const inner = W[1] === -279.1 && W[2] === 30.9, cut = inner ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m; only at 3.80-3.90 km on the left, where OSM's line crosses the game's wider run-off, its asphalt runs up to the barrier's foot (`foot`), the user's choice)
       const out = W[1] === -250 && W[2] === 76.4;   // (OSM's w691670621, the road round the outside: past the main grandstand, 5040 m - 148 m on the right, its centre line 4-6 m past the barrier: 1.5 m there too, the user's choice)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut; if (nn.i >= 0 && nn.dd < lim + HW) { rows.push(null); lp = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGroundY(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut, foot = inner && nn.lat < 0 && sn > 3800 && sn < 3900;
+        const nx = -dz / dl, nz = dx / dl; let a0 = -HW, a1 = HW;
+        if (nn.i >= 0 && nn.dd < lim + HW) { if (foot) [a0, a1] = tzPast(x, z, nx, nz, HW); if (!foot || a1 - a0 < 0.75) { rows.push(null); lp = -1; continue; } }
+        const row = [a0, (a0 + a1) / 2, a1].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, (foot ? Math.max(tzGroundY(px, pz), tzVergeY(px, pz)) : tzGroundY(px, pz)) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         rows.push({ row, along });
         if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
           if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
@@ -292,18 +307,21 @@
     const CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
     for (const [P, hw, cl] of [[TZ_LINK, TZ_LW, false], [TZ_DRIFT, TZ_DW, true]]) {
       const pts = tzPts(P, cl), n = pts.length, O = [-hw, -hw / 2, 0, hw / 2, hw], LO = [-(hw - 0.2), -(hw - 0.5), hw - 0.5, hw - 0.2];
-      let prev = -1, lp = -1, along = 0;
+      let prev = -1, lp = -1, along = 0, pL = false, pR = false;
       for (let q = 0; q < n; q++) {
         const [x, z] = pts[q], a = pts[q ? q - 1 : cl ? n - 2 : 0], b = pts[q < n - 1 ? q + 1 : cl ? 1 : q], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nx = -dz / dl, nz = dx / dl, up = 0.1 + (cl ? 0.04 * q / (n - 1) : 0);
-        const row = O.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + up, pz]; });
-        if (row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; })) { prev = lp = -1; continue; }
-        const r = rb.row(row, [ED, CE, CE, CE, ED], O.map(o => [(o + hw) / 8, along / 8]));
+        // (the link meets the track at a slant: a row by the barrier keeps the part of its width past it, so the asphalt runs up to the barrier's foot, not cut square short of it)
+        const [a0, a1] = cl ? [-hw, hw] : tzPast(x, z, nx, nz, hw);
+        const wd = a1 - a0, U = O.map((o, k) => a0 + wd * k / 4);
+        const row = U.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, Math.max(nrGround(px, pz), tzVergeY(px, pz)) + up, pz]; });
+        if (cl ? row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; }) : wd < 0.75) { prev = lp = -1; continue; }
+        const r = rb.row(row, [ED, CE, CE, CE, ED], U.map(o => [(o + hw) / 8, along / 8]));
         if (prev >= 0) rb.link(prev, r, 0, 4); prev = r;
         if (!cl) {   // (on the asphalt between its points across)
-          const ln = LO.map(o => { const j = Math.min(3, Math.floor((o + hw) / (hw / 2))), t = (o - O[j]) / (hw / 2); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
-          const l = lb.row(ln, [LC, LC, LC, LC]); if (lp >= 0) { lb.link(lp, l, 0, 1); lb.link(lp, l, 2, 3); } lp = l;
+          const ln = LO.map(o => { const j = clamp(Math.floor((o - a0) / (wd / 4)), 0, 3), t = clamp((o - U[j]) / (wd / 4), 0, 1); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
+          const l = lb.row(ln, [LC, LC, LC, LC]), eL = a0 < 0.3 - hw, eR = a1 > hw - 0.3; if (lp >= 0) { if (eL && pL) lb.link(lp, l, 0, 1); if (eR && pR) lb.link(lp, l, 2, 3); } lp = l; pL = eL; pR = eR;   // (an edge's line only where the row keeps that edge)
         }
         st[cl ? 'drift' : 'link'] += 4;
       }
@@ -721,6 +739,14 @@
       for (const [sa, sb, side, , , , , , front] of T.def.stands || []) for (let s = sa - 4; s <= sb + 4; s++) { const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], f = front || bar + 2.6;
         for (let o = Math.max(bar + 1, f - 14) - 3; o <= f + 3; o++) tzTlakG.add(Math.floor((T.px[i] + T.nx[i] * o * side) / 2) + ',' + Math.floor((T.pz[i] + T.nz[i] * o * side) / 2)); } }
     return tzTlakG.has(Math.floor(x / 2) + ',' + Math.floor(z / 2)); };
+  /* the narrow strip between the end of the pit building (`pitBox`) and the service road, ~24 m to the left of the main straight, 110-130 m past
+     the start: watered lawn as by the track (colMod), 0-1. By the distance from the barrier alone the shared ground's hay and field tones (from
+     5 m) and the straw (from 6 m) came into it, so it stood yellow beside the green lawn. Only this strip: the rest of the paddock is no lawn (OSM:
+     the building w295742112, the car park w1592828639; ESA WorldCover: built-up). From the straight's own line (a: along it from the start, o: to
+     its left), e: colMod's uneven edge, m */
+  const tzBoksi = (x, z, e) => { const T = API.T; if (!T || !T.tx) return 0;
+    const i = T.idx(T.startS), dx = x - T.px[i], dz = z - T.pz[i], a = dx * T.tx[i] + dz * T.tz[i] + e, o = -(dx * T.nx[i] + dz * T.nz[i]) + e * 0.5;
+    return a < 70 || a > 155 || o < 0 || o > 48 ? 0 : sstep(70, 90, a) * sstep(155, 132, a) * sstep(48, 34, o); };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
       pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
@@ -729,10 +755,11 @@
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
       vid: [], poles: [-240, 120, 1], runoff: ['TUZLA', 'İSTANBUL', 'TÜRKİYE'], straight: [-300, 130, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.32, 0.22], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.32, 0.22], barnEnd: [0.52, 0.42, 0.32] },
-      tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners)
+      tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], tvAt: { 0: [30, 102] }, photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners; tvAt: Turn 1's recovery truck 32 m further on: at the shared 70 m the bend put the medical car behind it into the fence)
       colMod: (P) => (x, z, c, dd) => {   // Istanbul at the end of the summer: the hills' grass burnt golden, in paler and browner patches; the circuit's watered lawns green by the track; the maquis dark olive
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
-        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
+        const bx = tzBoksi(x, z, (n - 0.5) * 14); if (bx > 0) { c[0] = lerp(c[0], Math.min(c[0], c[1] * 0.94), bx); c[2] = lerp(c[2], Math.min(c[2], c[1] * 0.92), bx); }   // (the strip by the pit building: no hay meadow, no field of the shared ground in it; the verge's own green, js/world.js nrCol)
+        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14) * (1 - bx), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
         if (dry > 0) { const q = sstep(0.2, 0.85, P.n1(x * 1.5 - 210, z * 1.5 + 75));   // (straw, paler and browner in patches: over the olive grass picture)

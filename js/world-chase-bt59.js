@@ -24,7 +24,10 @@
   const gap = (a, b, N) => { const d = Math.abs(a - b); return Math.min(d, N - d); };
   const C_ = (R, ab, k) => { const c = vary(mix3(ab[0], ab[1], R()), R, 0.012), f = k || 1; return [c[0] * f, c[1] * f, c[2] * f]; };
 
-  /* the two lines on a circuit of the shared builder (js/world-rbring.js); V: the colours, seed */
+  /* the two lines on a circuit of the shared builder (js/world-rbring.js); V: the colours, seed.
+     V.soft (Tuzla, 24. 12. 2026: from behind the car the lengths lay on the grass as olive blocks with cut ends): the same places and the
+     same random draws, each length one see-through band (BT.fadeSoil, as js/world-chase-bt69.js's): the worn edge full by the asphalt and
+     gone at its outer edge, the uncut strip full by the fence and gone at its road side, both thinned out over ~3 m at their ends */
   const lines = (ctx, seed, V) => {
     const { root, matV } = ctx, excluded = ctx.excluded || (() => false), T = API.T, { nrGround, nrNear } = API;
     if (!root || !matV || !T || !T.br || !nrGround || !nrNear) return null;
@@ -40,16 +43,25 @@
     const hAt = (i, sd, o) => { const Q = prof(i, sd); let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1];
       return T.hy[i] + bankY(i, sd * o) + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
     const own = (i, sd, x, z, bar) => { const q = nrNear(x, z); return q.i >= 0 && gap(q.i, i, N) * ds < 8 && q.dd <= 0 && Math.abs(q.lat) < bar - 0.2 && q.lat * sd > 0 && !excluded(x, z); };
-    const R = rng(seed), soft = softScen(root, matV), st = { rob: 0, ograja: 0 };
+    const tla = V.soft && BT.fadeSoil ? BT.fadeSoil(root) : null, R = rng(seed), soft = softScen(root, matV), st = { rob: 0, ograja: 0 };
     const pt = (i, sd, o, lift) => { const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o; return [x, hAt(i, sd, o) + lift, z]; };
     const step = Math.max(1, Math.round(1.6 / ds));
+    const run = [], rgba = (c, a) => [c[0], c[1], c[2], a], env = (k, n) => clamp(Math.min(k / 2, (n - 1 - k) / 2), 0, 1);
+    const flush = (kind, lift) => { const n = run.length, F = kind === 'ograja';   // (F: the full side is the outer one, by the fence)
+      for (let k = 1; n > 2 && k < n; k++) { const U = [run[k - 1], run[k]], e = [env(k - 1, n), env(k, n)];
+        const P = U.map((u, q) => { const wd = (u.b - u.a) * (0.6 + 0.4 * e[q]), c = u.dI.map((v, j) => (v + u.dO[j]) / 2), at = (t) => pt(u.i, u.sd, F ? u.b - wd * t : u.a + wd * t, lift);
+          return [at(0), at(0.45), at(1), rgba(F ? u.dO : u.dI, 0.72 * e[q]), rgba(c, 0.46 * e[q]), rgba(F ? u.dI : u.dO, 0)]; });
+        for (const m of [0, 1]) tla.quad(P[0][m], P[0][m + 1], P[1][m + 1], P[1][m], P[0][m + 3], P[0][m + 4], P[1][m + 4], P[1][m + 3]);
+        st[kind]++; }
+      run.length = 0; };
     /* one line: lengths of 6-22 m with gaps of 3-14 m; at each point the band from a(i) to b(i) m off the centre line, the inner vertex
        colour cI, the outer cO (both from the line's own pair, so a length keeps one tone with a little drift) */
     const band = (sd, kind, inner, outer, ci, co, share, lift) => {
       let i = Math.floor(R() * N * 0.02), prevO = null, cI = null, cO = null, left = 0, wid = 0;
       for (let n = 0; n < N + step; n += step, i = (i + step) % N) {
+        if (tla && !prevO) flush(kind, lift);
         if (left <= 0) {   // a new length or a gap
-          if (prevO) prevO = null;
+          if (prevO) prevO = null; if (tla) flush(kind, lift);
           if (R() > share) { left = (3 + R() * 11) / ds; cI = null; continue; }
           left = (6 + R() * 16) / ds; cI = ci(R); cO = co(R); wid = 0.75 + R() * 0.35;
         }
@@ -60,9 +72,11 @@
         const A = pt(i, sd, a, lift), B = pt(i, sd, b, lift);
         if (!own(i, sd, (A[0] + B[0]) / 2, (A[2] + B[2]) / 2, bar)) { prevO = null; continue; }
         const dI = vary(cI, R, 0.01), dO = vary(cO, R, 0.012);
+        if (tla) { const wd = Math.min((b0 - a) * wid * 1.25, bar - 0.15 - a); run.push(kind === 'ograja' ? { i, sd, a: b0 - wd, b: b0, dI, dO } : { i, sd, a, b: a + wd, dI, dO }); prevO = run; continue; }
         if (prevO) { soft.get(A[0], A[2]).quadUp(prevO[0], prevO[1], B, A, [prevO[2], prevO[3], dO, dI]); st[kind]++; }
         prevO = [A, B, dI, dO];
       }
+      if (tla) flush(kind, lift);
     };
     for (const sd of [-1, 1]) {
       // the worn edge: from the asphalt's edge (or the kerb's) out 0.65-1.35 m
@@ -72,13 +86,13 @@
       band(sd, 'ograja', (i, s, bar) => bar - 0.2 - (0.8 + 0.3 * Math.sin(i * 0.23 + 1.3)), (i, s, bar) => bar - 0.2,
         (R) => C_(R, V.lawnS), (R) => C_(R, V.foot), 0.7, 0.045);
     }
-    soft.done();
+    soft.done(); if (tla) tla.done();
     return st;
   };
 
   const L = API.rbLook || {};
   // Tuzla: the pale grey-brown dust off the asphalt into a yellowed green; at the fence the straw and gold of the uncut grass
-  const TZ = { dust: [[0.56, 0.53, 0.43], [0.6, 0.56, 0.45]], edge: [[0.4, 0.53, 0.22], [0.44, 0.55, 0.24]],
+  const TZ = { soft: true, dust: [[0.56, 0.53, 0.43], [0.6, 0.56, 0.45]], edge: [[0.4, 0.53, 0.22], [0.44, 0.55, 0.24]],
     lawnS: [[0.4, 0.56, 0.21], [0.43, 0.58, 0.23]], foot: [[0.56, 0.55, 0.3], [0.62, 0.58, 0.33]] };
   if (L.tuzla) chain(L.tuzla, (ctx) => { try { const T = API.T; if (T && T.def && T.def.id !== 'tuzla') return; const r = lines(ctx, 59101, TZ); if (r && ctx.out) ctx.out.robBt59 = r; } catch (e) { console.error('chase-bt59 (tuzla):', e); } });
   // Lombok: the red laterite dust into a straw green; at the fence the straw green of the dry season
