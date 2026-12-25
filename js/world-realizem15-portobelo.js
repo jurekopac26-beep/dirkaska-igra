@@ -13,6 +13,8 @@
 //     through it (way 668843826: surface=dirt); the concrete steps to the view point as far as the fort's wall (way 113896860:
 //     surface=concrete, no handrail), from the asphalt's edge: flat over the verge, treads from where it ends (24. 12.); the bus stop (node 5373764526, a pole with a blank plate: shelter, bench and bin
 //     are mapped as absent) and the net of the volleyball pitch.
+//   - (25. 12.) the old town's cobbled streets (surface=unhewn_cobblestone; ways of the streets that meet the road at 1803, 1908 and 1947 m of the
+//     race): the strips drawn there get the stones' texture of the other cobbled roads (World.api.saCobble) instead of the asphalt's.
 // Kept open (a hook in js/world-portobelo.js, World.api.pbFree): the track's world plants trees by the land cover; none stands on the pitch, on
 //   the squares, on the volleyball pitch (way 668708899) or in a stream's bed. The buildings that OpenStreetMap maps are not touched.
 // Not drawn again (the world has them): the buildings, the fort, the coast and the sea, the trees by the land cover, the road's two bridges, the pier.
@@ -24,7 +26,7 @@
 // Assumed and said so in the pull request: the streams' width (1.6 m of water, less between houses that stand closer; no width is mapped), the
 //   first stream's last 4 m (OpenStreetMap's stream ends at its coastline, the game's shore lies 2 m farther), the goals (3 m by 2 m, from sport=soccer
 //   on a pitch of 32 m by 15 m; no goal is mapped), the squares' paving (no surface is mapped); the slabs follow the game's ground;
-//   the width of the steps (1.6 m), the pavements' width (1.2 m; only their sides are mapped), the joints of the slabs, the size and the colour of the stop's plate, the height of the net.
+//   the width of the steps (1.6 m), the pavements' width (1.2 m; only their sides are mapped), the joints of the slabs, the size and the tone of the streets' stones, the size and the colour of the stop's plate, the height of the net.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
@@ -82,6 +84,10 @@
   // (sidewalk=left, drawn toward the main road: its right seen from here), 624771829 (both), 557131801 (left, drawn from the main road); 624771832 at 1803 m
   // has one mapped too (left), but the mapped houses stand at the drawn street's very edge there: no room
   const WALKS = { 1908: [1], 1947: [-1, 1], 2041: [-1] };
+
+  // the side streets paved with unhewn cobbles (surface=unhewn_cobblestone), by their metre in def.stranske; the stones' tone over the texture (an
+  // estimate: grey, a little warm; the map gives only the kind of the surface)
+  const COBBLED = [1803, 1908, 1947], STONE = [1.4, 1.35, 1.25];
 
   // the two hooks of the track's world: the circles nothing of its own is planted or built in (the areas a little past their edges, the
   // streams 2.6 m each side of their lines), and where no house of its own goes (its centre 8 m from an area: its far corner off it; 6.5 m
@@ -270,6 +276,37 @@
         for (const h of [1.5, 1.83, 2.16, 2.4]) box(g, (p[0] + q[0]) / 2, y + h, (p[1] + q[1]) / 2, len(p, q), h > 2.3 ? 0.07 : 0.025, 0.03, rot, PLATE); }
     }
     ch.addTo(out.root, out.matV, false, true);
+    tlak(out, T);
+  }
+
+  // the old town's three cobbled streets (COBBLED, by their metre in def.stranske): the same strip as drawn (its points, heights and tones), but
+  // its triangles taken out of the asphalt's mesh into one of their own with the stones' texture, its tile 2.4 m across and along the street
+  function tlak(out, T) {
+    if (!A.saCobble || typeof THREE === 'undefined') return;
+    const L = (T.def.stranske || []).filter((c) => COBBLED.includes(c[0])).map((c) => c[6].reduce((o, v, k) => (k % 2 ? o : [...o, [v, c[6][k + 1]]]), []));
+    const on = (x, z) => L.some((p) => p.some((q, k) => k && segD(x, z, p[k - 1], q) < 0.8));
+    const ms = []; out.root.traverse((m) => { if (m.userData.stranska && m.geometry.index) ms.push(m); });
+    const P = [], N = [], C = [], U = [], I = []; let like = null;
+    for (const m of ms) {
+      const g = m.geometry, p = g.attributes.position, ix = g.index.array, n = p.count, keep = [], to = new Map(), is = [];
+      for (let v = 0; v < n; v++) { const q = v - v % 5 + 2; is.push(on(p.getX(q), p.getZ(q))); }   // (a strip's row is five points: the whole row goes with its middle one, so the stones begin straight across the mouth)
+      for (let k = 0; k < ix.length; k += 3) {
+        const t = [ix[k], ix[k + 1], ix[k + 2]]; if (!t.every((v) => is[v])) { keep.push(...t); continue; }
+        for (const v of t) {
+          if (!to.has(v)) { to.set(v, P.length / 3); const a = g.attributes;
+            P.push(p.getX(v), p.getY(v), p.getZ(v)); N.push(a.normal.getX(v), a.normal.getY(v), a.normal.getZ(v)); U.push(a.uv.getX(v) * 8 / 2.4, a.uv.getY(v) * 8 / 2.4);   // (the strip's own tile is 8 m)
+            for (const [q, w] of [a.color.getX(v), a.color.getY(v), a.color.getZ(v)].entries()) C.push(w * STONE[q]); }
+          I.push(to.get(v));
+        }
+      }
+      if (keep.length === ix.length) continue;
+      like = m; if (keep.length) g.setIndex(keep); else m.visible = false;
+    }
+    if (!like) return;
+    const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k);
+    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(N, 3)); g.setAttribute('color', f(C, 3)); g.setAttribute('uv', f(U, 2)); g.setIndex(I);
+    const mat = like.material.clone(); mat.map = A.saCobble(); mat.userData.wet = true;   // (wet: darker in the rain, as the asphalt)
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.stranska = 1; m.userData.tlak = 1; out.root.add(m); out.tlak = m;
   }
 
   const base = World.ext.portobelo;

@@ -135,6 +135,14 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
 - Viri: © OpenStreetMap contributors (ODbL 1.0); vsebuje spremenjene podatke Copernicus Sentinel (2023–2026), uporabljene samo za izbiro barv.
 - **Meritve** (844 × 390, NIZKA, sence): klici risanja 123 (največ 138), kot prej; oglišča 428 → 431 tisoč (največ 580 tisoč, kot prej); meja 300 klicev in 900 tisoč oglišč. Potek, širine in fizika so nespremenjeni. Golden (`world`, `perf`) osveži Združevanje.
 
+## Videz, tretji krog (25. 12., veja `proge/portobelo-videz3-2512` iz `proge/portobelo-videz2-2512`)
+
+- **Tlakovane ulice starega mesta** pri 1803, 1908 in 1947 m: kamen namesto asfalta (OSM `surface=unhewn_cobblestone`), od roba glavne ceste do konca narisane ulice; v dežju potemnijo. Tekstura tlaka je skupna (`World.api.saCobble`, narisana v igri); velikost (~16 cm) in odtenek kamnov sta oceni, OSM pove samo vrsto podlage. Napis STOP ostane (`portobelo-napis`, A).
+- **Ulica pri 2260 m** je siv beton (OSM `surface=concrete`), **dovoz pri 222 m** rjava zemlja (OSM `surface=dirt`); prej oba svetel makadam. Odtenka sta oceni. Dovoz pri 1580 m (`compacted`) ostane, kot je; pri 2432, 2462, 2491, 2526 in 3213 m podlaga v OSM ni označena.
+- **Ostaja**: krak obzidja v mestu pri 2300 m (OSM w744925773, veja proti x 2168,8, z −705,1; v podatkih proge ga ni), telovadno orodje (w668867044, naprave niso označene), klopi (n6262245993, n6262245992) in tabla (n13233752536) tik ob ograji ali pred njo, pločnik pri 1803 m (ni prostora). Odločitve uporabnika: drevje, strehe in dimniki, loki carinarnice, skale.
+- Viri: © OpenStreetMap contributors (ODbL 1.0).
+- **Meritve** (844 × 390, NIZKA, sence): šest vzorcev kroga (`tools/obremenitev.mjs`), prej → potem v isti seriji: klici risanja povprečno 130 → 130, največ 148 → 149; oglišča povprečno 455 → 454 tisoč, največ 597 → 597 tisoč; meja 300 klicev in 900 tisoč oglišč. Mejo oglišč v testu `perf` proga presega že od prej (drevje)., širine in fizika so nespremenjeni. Golden (`world`, `perf`) osveži Združevanje.
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).

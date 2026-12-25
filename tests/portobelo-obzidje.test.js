@@ -58,4 +58,14 @@ check('the walls: two unbroken lines, no step over 2.6 m, all at least 1 m behin
   check('the pavements: along the three side streets with one on the map, none in front of the barrier', [1908, 1947, 2041].every((m) => by[m] >= 10) && Object.keys(by).length === 3 && near > 0.8,
     `${Object.entries(by).map(([m, k]) => `${m} m: ${k} pieces`).join(', ')}; the nearest ${near.toFixed(1)} m behind the barrier`);
 }
+// 4. the old town's cobbled streets (OSM surface=unhewn_cobblestone: 1803, 1908 and 1947 m): stones along the whole of each strip, no asphalt left under them, no other street cobbled
+{
+  const S = [], tri = { tlak: 0, both: 0 }, tl = out.tlak, ob = {}; for (const c of T.def.stranske) for (let k = 0; k + 3 < c[6].length; k += 2) S.push([c[0], ...c[6].slice(k, k + 4)]);
+  const street = (x, z) => { let d = 1e9, m = 0; for (const [q, x0, z0, x1, z1] of S) { const dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz))), e = Math.hypot(x - x0 - dx * t, z - z0 - dz * t); if (e < d) { d = e; m = q; } } return m; };
+  const cen = (g, f) => { const p = g.attributes.position, ix = g.index.array; for (let k = 0; k < ix.length; k += 3) f([0, 1, 2].reduce((s, j) => s + p.getX(ix[k + j]), 0) / 3, [0, 1, 2].reduce((s, j) => s + p.getZ(ix[k + j]), 0) / 3); };
+  if (tl) cen(tl.geometry, (x, z) => { tri.tlak++; const m = street(x, z); ob[m] = (ob[m] || 0) + 1; });
+  scene.traverse((o) => { if (o.userData.stranska && !o.userData.tlak && o.visible) cen(o.geometry, (x, z) => { if ([1803, 1908, 1947].includes(street(x, z))) tri.both++; }); });
+  check('the cobbled streets: stones on the three the map paves so and on no other, no asphalt left in them', !!tl && Object.keys(ob).join() === '1803,1908,1947' && tri.both === 0 && tl.material.map === A.saCobble(),
+    `${Object.entries(ob).map(([m, k]) => `${m} m: ${k} triangles`).join(', ')}; ${tri.both} of asphalt`);
+}
 console.log(`${n - bad}/${n} OK`); process.exit(bad ? 1 : 0);
