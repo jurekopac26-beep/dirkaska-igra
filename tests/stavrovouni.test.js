@@ -23,8 +23,8 @@ const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4.5 km; its name as the rules want it; no sea; no
 // fall off the edge (the rule: only Killar)
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, named "Kraj, Država", no sea',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4 && def.name === 'Stavrovouni, Ciper' && def.en.name === 'Stavrovouni, Cyprus' && !def.sea,
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, named "Kraj, Država", no sea',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Stavrovouni, Ciper' && def.en.name === 'Stavrovouni, Cyprus' && !def.sea,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from the foot of the hill (~325 m) up to the line below the monastery (~636 m), 4.3-4.8 km', Math.abs(def.alt[0] - 325) < 3 && Math.abs(def.alt[1] - 639.2) < 3 && T.raceLen > 4300 && T.raceLen <= 4800 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

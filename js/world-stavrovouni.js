@@ -147,7 +147,7 @@
       const [x0, z0] = OSM_FENCE[k], [x1, z1] = OSM_FENCE[k + 1], Ls = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(z1 - z0, x1 - x0), n = Math.max(1, Math.round(Ls / 2.5));
       for (let q = 0; q < n; q++) {
         const t = (q + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
-        if (vrDist(x, z) < 5) continue;
+        if (vrDist(x, z) < 5.5) continue;
         const g = scen.get(x, z), y = G(x, z);
         box(g, x, y - 0.4, z, Ls / n + 0.05, 1.0, 0.4, ang, stone, [0.8, 0.75, 0.66], true);   // (the plinth, 0.6 m above the ground)
         box(g, x, y + 1.45, z, Ls / n + 0.05, 0.06, 0.06, ang, steel, steel, true);   // (the rail)

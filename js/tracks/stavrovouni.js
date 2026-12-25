@@ -24,14 +24,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Stavrovouni', rainP: 0.12,
     cloudTh: 0.12,   // (a dry island, Cyprus Department of Meteorology's normals at Larnaca on the plain: ~38-47 wet days a year, nearly all in winter, so rainP 0.12, not the usual 0.35; ~3,350 hours of sunshine, the summer sky almost cloudless, so fainter cloud shadows than the usual 0.2)
     zivali: { a: ['goatW', 'sheep', 'hare'], t: ['beehive', 'waterTank', 'signPost'], open: true },   // (the goats on the bare slopes, a flock below, the beehives in the scrub)
-    id: 'stavrovouni', name: 'Stavrovouni, Ciper', theme: 'stavrovouni', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
+    id: 'stavrovouni', name: 'Stavrovouni, Ciper', theme: 'stavrovouni', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): ~20 m of road past the line to the monastery's gate; a bigger field's parking would stand car on car (the game's own 21 fit)
     desc: 'Stavrovouni, osamljen suh hrib na vzhodnem robu gričevja pod Troodosom, med Nikozijo in Larnako: 4,5 km ozke ceste od vznožja na 325 m po golih pobočjih z grmičevjem in redkimi borovci, v zadnjem kilometru v serpentinah, do samostana na vrhu na 640 m. Po en pas v vsako smer, ob prepadu jeklena ograja.',
     en: { name: 'Stavrovouni, Cyprus', desc: 'Stavrovouni, a lone dry hill at the eastern edge of the foothills below Troodos, between Nicosia and Larnaca: 4.5 km of a narrow road from the foot at 325 m over the bare slopes of scrub and the odd pine, in hairpins through the last kilometre, to the monastery on the summit at 640 m. One lane each way, a steel barrier on the drop side.', escTo: 'To the top' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: STAVROVOUNI_H.map((h, i) => [i / (STAVROVOUNI_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: the game's classic physics)
-    medals: { cs: [143, 150, 161], wet: { cs: [173, 182, 195] } },
+    medals: { cs: [142, 149, 161], wet: { cs: [172, 180, 194] } },
+    recId: 'stavrovouni2',   // (the road at least 9 m wide since 25. 12. 2026: its records and ghost apart from the narrower one's)
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the road
     // up to the monastery: the visitors' cars, a van, the odd coach, no lorries, cyclists now and then (a favourite climb from the plain)
     traffic: { mix: [0.78, 0.12, 0.05, 0.05, 0.0], bike: 3000 },
