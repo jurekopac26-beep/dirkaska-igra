@@ -7,6 +7,7 @@
 //  5. an old save (a painted car without the mark, a car without a record): as before
 //  6. the career on: the menu and a mission in that car (06) in the picked colour; the coins, cars and levels as they were, no part on it;
 //     the old car screen's colour circle repaints such a car (the game and the garage's record)
+//  7. its factory colour picked with that circle stays after another car is painted in the garage
 //   node tests/browser/barva-poskusni.test.mjs
 // @run 300 s
 // @run with ^js\/(garage|game|menu-car)\.js$
@@ -99,6 +100,16 @@ try {
       document.querySelector('#car-colors [data-col="5"]').click(); await wait(100);
       return { igra: parseInt(window.__garageNow().color, 16), gar: JSON.parse(localStorage.getItem('tdgp-career')).garage.cars[id].color }; }, ID);
     T.check('6. the car screen\'s circle on that car: green, in the garage\'s record too', z.igra === HEX[5] && z.gar === 5, h(z));
+    await ctx.close(); }
+  // 7. the circle's factory colour on such a car whose record has no mark, then the garage opened and another car painted (every car saved again)
+  { const { page, errors, ctx } = await odpri(ID, career(true, { money: 5000, garage: { car: 'levs', cars: { [ID]: { deli: {}, color: MODRA, stripe: true, cond: {}, have: {} } } } })); errs.push(errors);
+    await page.evaluate(() => localStorage.setItem('tdgp-menu', 'old'));
+    await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
+    const z = await page.evaluate(async () => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);
+      document.querySelector('#car-colors [data-col="12"]').click(); await wait(100); localStorage.removeItem('tdgp-menu'); return parseInt(window.__garageNow().color, 16); });
+    const g = await garaza(page, DRUGI, ([id, d]) => { const G = window.__garage; if (G.S.car !== d) G.pickCar(d); G.advance(6); G.doPaint(3); G.advance(40); const c = JSON.parse(localStorage.getItem('tdgp-career')).garage.cars; return { ta: c[id] ? c[id].color : null, drugi: c[d].color }; }, [ID, DRUGI]);
+    const m = await meni(page, ID);
+    T.check('7. the factory colour picked with the circle stays after another car is painted in the garage', z === HEX[12] && g.ta === 12 && g.drugi === 3 && vse(m, HEX[12]), h({ z, g, m }));
     await ctx.close(); }
   T.check('no page errors', !errs.flat().length, errs.flat().slice(0, 4).join(' | '));
 } finally { await browser.close(); await srv.close(); }
