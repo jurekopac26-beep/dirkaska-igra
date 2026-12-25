@@ -64,5 +64,32 @@ check('the tyres of a level as before on every car (1.: Premium, 2.: semi-slick,
     const a = pick(new Core.Car(m, { id: 0, upg, deli: OLD[k][l - 1] })), b = pick(new Core.Car(m, { id: 0, upg, deli: neu })); if (a !== b) { ok = false; why = id + ' ' + k + l + ' ' + a + ' ' + b; } }
   check('a level drives the same with the parts fitted before B665 and with the new ones (mass, power, drag, grip, brakes)', ok, why); }
 
+// 4. a part or a level once bought, taken off, put back: free (the user's answer d14-cene-ponovno, A, 25. 12. 2026); the first purchase at the full price
+{ const L0 = { motor: 0, gume: 0, zavore: 0, aero: 0 }, L = (o) => Object.assign({}, L0, o), nums = (parts) => Object.fromEntries(Object.entries(parts).map(([el, v]) => [el, v[0] * 4 + v[1] + 1]));
+  const worth = (have, id) => Object.entries(have).reduce((s, [el, a]) => s + a.reduce((q, n) => q + G.price(el, (n - 1) >> 2, (n - 1) & 3, id), 0), 0);
+  const all = (f) => cars.every(id => K.every(k => [1, 2, 3].every(n => f(id, k, n))));
+  check('the first purchase of every level on every car, with the garage\'s record of the car or without: the full price', all((id, k, n) => [null, {}, { deli: {}, have: {} }].every(g => { const q = G.ownLevel(G.ownCar(g, L0, id), k, n, id); return !q.own && q.price === G.levelPrice(k, n, id); })));
+  check('a save without the list of bought parts: what is on the car is bought, the level above costs the difference as before', all((id, k, n) => { const c = G.ownCar(null, L({ [k]: n }), id); return n === 3 || (() => { const q = G.ownLevel(c, k, n + 1, id); return !q.own && q.price === G.upgPrice(k, n, n + 1, id); })(); }));
+  check('a level bought in the game, its parts taken off in the garage: the same level free and exactly that level again; the one above for the difference; another car: the full price', all((id, k, n) => {
+    const g = { deli: {}, have: {} }, c = G.ownCar(g, L0, id); G.ownFit(g, c, k, G.ownLevel(c, k, n, id)); g.deli = {};
+    const d = G.ownCar(g, L0, id), q = G.ownLevel(d, k, n, id), up = n < 3 && G.ownLevel(d, k, n + 1, id), was = JSON.stringify(g.have); G.ownFit(g, d, k, q);
+    return q.own && q.price === 0 && !q.out.length && lvOf(k, q.parts) === n && JSON.stringify(g.have) === was && JSON.stringify(g.deli) === JSON.stringify(nums(q.parts)) && (!up || (!up.own && up.price === G.upgPrice(k, n, n + 1, id)))
+      && G.ownLevel(G.ownCar(null, L0, 'levs'), k, n, 'levs').price === G.levelPrice(k, n, 'levs'); }));
+  let ok = true, why = '', runs = 0, free = 0, traded = 0;
+  for (const id of ['mravlja', 'kaze', 'titan', 'skorpijon']) for (const k of K) { const els = Object.keys(G.EL).filter(el => G.EL[el].k === k);
+    for (let r = 0; r < 40; r++) { const g = { deli: {}, have: {} }; let paid = 0, U = L0;   // (a car's life: levels bought in the game, parts bought, taken off and put back in the garage)
+      for (let s = 0; s < 14; s++) {
+        if (rnd(2)) { const el = els[rnd(els.length)], t = rnd(G.EL[el].c.length), j = rnd(G.EL[el].c[t][1].length), n = t * 4 + j + 1, a = g.have[el] || [];
+          if (rnd(3)) delete g.deli[el]; else if (!(k === 'gume' && !t)) { if (!a.includes(n)) { paid += G.price(el, t, j, id); g.have[el] = a.concat(n); } g.deli[el] = n; }
+          U = L({ [k]: lvOf(k, Object.fromEntries(Object.entries(g.deli).map(([e, m]) => [e, [(m - 1) >> 2, (m - 1) & 3]]))) }); continue; }
+        if (U[k] === 3) continue;
+        const to = U[k] + 1 + rnd(3 - U[k]), c = G.ownCar(g, U, id), q = G.ownLevel(c, k, to, id), before = JSON.stringify(c.have); G.ownFit(g, c, k, q); paid += q.price; U = L({ [k]: to }); runs++; free += q.own; traded += q.out.length;
+        const back = G.ownCar(g, U, id);
+        if (lvOf(k, q.parts) !== to || q.own !== (q.price === 0) || (q.own && JSON.stringify(g.have) !== before) || worth(g.have, id) > paid || JSON.stringify(nums(back.parts)) !== JSON.stringify(g.deli)) { ok = false; why = JSON.stringify({ id, k, to, q, g, paid, worth: worth(g.have, id) }); }
+        for (const [el, v] of q.out) if ((g.have[el] || []).includes(v[0] * 4 + v[1] + 1)) { ok = false; why = 'traded, still the car\'s: ' + el; }
+      } } }
+  check(`parts bought, taken off, put back, levels bought between (${runs} picks, ${free} free, ${traded} parts in exchange): each pick its level, a free one keeps all parts, a part given in exchange is no longer the car's, all parts never worth more than was paid`, ok && runs > 1000 && free > 50 && traded > 50, why);
+  check('a broken record of a car: no crash, nothing free', [{ deli: 5, have: 'x' }, { deli: { cip: 99, constructor: 3, nic: 1 }, have: { cip: 'a', turbo: [0, 17, null], __proto__: [1] } }].every(g => K.every(k => G.ownLevel(G.ownCar(g, L0, 'levs'), k, 3, 'levs').price === G.levelPrice(k, 3, 'levs')))); }
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `all ${n} checks OK`);
 process.exit(bad ? 1 : 0);

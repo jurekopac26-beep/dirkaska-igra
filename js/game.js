@@ -1027,7 +1027,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   };
   // the career's price of an upgrade, from level `from` to `to`: the garage's (B488, the user's choice 23. 12. 2026: the garage's prices
   // everywhere), GarageShop.upgPrice (js/garage-shop.js): the cheapest parts of the shop that give the level, dearer on a dear car (B665)
-  const upgPrice = (part, from, to) => GarageShop.upgPrice(part, from, to, Core.MODELS[S.car].id);
+  // the parts the car already has (bought, then taken off in the garage) free (d14-cene-ponovno, 25. 12. 2026): GarageShop.ownCar, ownLevel
+  const upgCar = () => { const id = Core.MODELS[S.car].id; return GarageShop.ownCar(garOf(id), upgOf(id), id); };
   function upgEffect(id, lv) {
     if (!lv) return tr('serijsko');
     const U = {}; U[id] = lv; const m = Core.upgMods(U), pc = (x) => '+' + Math.round((x - 1) * 100) + '\u00a0%';
@@ -1037,25 +1038,28 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     return tr('+{0}\u00a0% oprijema pri 150\u00a0km/h, {1}\u00a0upora', Math.round(m.aeroK * 41.7 * 41.7 * 100), pc(m.drag));
   }
   function buildUpgScreen() {
-    const M = Core.MODELS[S.car], U = upgOf(M.id), st = Core.upgStats(M, U);
+    const M = Core.MODELS[S.car], U = upgOf(M.id), st = Core.upgStats(M, U), own = inCareer() ? upgCar() : null;
+    const pr = (k, i) => { const q = GarageShop.ownLevel(own, k, i, M.id); return '<span class="pr">' + (q.own ? tr('✓ imaš') : eur(q.price)) + '</span>'; };
     $('upg-car').textContent = M.name + (inCareer() ? ' · ' + eur(career.money) : '');
     document.querySelector('#s-upg [data-act="upg-reset"]').classList.toggle('off', inCareer());   // (the career: bought parts stay on)
     $('upg-stats').innerHTML = statRows(M.stats, st) + '<span class="upg-km">' + tr('{0} KM', Math.round(st.kw * 1.36)) + (U.motor ? tr(' (serijsko {0} KM)', Math.round(M.kw * 1.36)) : '') + ' · ' + M.mass + ' kg</span>';
     $('upg-list').innerHTML = Core.UPG.map(u => '<div class="upg-row"><div class="upg-top"><span class="rlbl">' + tr(u.name) + '</span><span class="upg-eff">' + upgEffect(u.id, U[u.id]) + '</span></div>' +
       '<div class="seg upg-seg" data-upg="' + u.id + '">' + u.lv.map((n, i) => '<button data-lv="' + i + '" class="' + (i === U[u.id] ? 'sel' : inCareer() && i < U[u.id] ? 'have' : '') + '">' + tr(n) +
-        (inCareer() && i > U[u.id] ? '<span class="pr">' + eur(upgPrice(u.id, U[u.id], i)) + '</span>' : '') + '</button>').join('') + '</div>' +
+        (own && i > U[u.id] ? pr(u.id, i) : '') + '</button>').join('') + '</div>' +
       '<p class="upg-desc">' + tr(UPG_TXT[u.id] || '') + '</p></div>').join('');
   }
 
-  // an upgrade level picked: free outside the career; in it a higher level is bought (the levels in between too), a lower one cannot be sold
+  // an upgrade level picked: free outside the career; in it a higher level is bought (the levels in between too), one the car has the parts for is fitted free, a lower one cannot be sold
   function upgPick(part, lv) {
     const M = Core.MODELS[S.car], U = upgOf(M.id), u = Core.UPG.find(x => x.id === part);
     if (inCareer()) {
       if (lv < U[part]) { toast(tr('V karieri kupljenih delov ne moreš prodati.'), 2600); return; }
       if (lv === U[part]) return;
-      const pr = upgPrice(part, U[part], lv);
+      const own = upgCar(), q = GarageShop.ownLevel(own, part, lv, M.id), pr = q.price, g = garOf(M.id);
       if (career.money < pr) { toast(tr('Premalo denarja: {0} {1} stane {2}, imaš {3}.', tr(u.name), tr(u.lv[lv]), eur(pr), eur(career.money)), 3200); return; }
+      if (g) GarageShop.ownFit(g, own, part, q);   // (the garage's list of the car's parts kept as it opens it; a car never in the garage: made there, from its levels)
       career.money -= pr; U[part] = lv; careerSave();
+      if (q.own) { toast(tr('Nameščeno: {0} – {1}. Že kupljeno, brezplačno.', tr(u.name), tr(u.lv[lv])), 3000); buildUpgScreen(); return; }
       toast(tr('Kupljeno: {0} – {1} za {2}. Ostane {3}.', tr(u.name), tr(u.lv[lv]), eur(pr), eur(career.money)), 3000);
     } else { U[part] = lv; save(); }
     buildUpgScreen();

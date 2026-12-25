@@ -98,3 +98,54 @@
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
   globalThis.GarageShop = { EL, SERVICE, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
 })();
+/* The parts a car already has, in the game's upgrade screen (the user's answer d14-cene-ponovno, A, 25. 12. 2026: a part or an upgrade once
+   bought, taken off and put back, is fitted free; the first purchase at the full price). Which parts are the car's: the garage's list of
+   that car (js/garage.js: have), kept in the career (career.garage.cars[id] = { deli, have }), so each car has its own; a save without the
+   list: the parts and levels on the car now. A part given in exchange for a dearer level (levelSet: out) was paid back in that level's
+   price, so it is off the list and not free again. A car here: { parts: { element: [t, j] }, have: { element: [1 .. 16] } } */
+(function () {
+  'use strict';
+  const S = globalThis.GarageShop, EL = S.EL, isO = (o) => !!o && typeof o === 'object' && !Array.isArray(o), num = (v) => v[0] * 4 + v[1] + 1, at = (n) => [n - 1 >> 2, n - 1 & 3];
+  const known = (el, n) => Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16 && !!(EL[el].c[n - 1 >> 2] && EL[el].c[n - 1 >> 2][1][n - 1 & 3]);
+  const has = (car, el, v) => !!(car.have[el] && car.have[el].includes(num(v)));
+  const add = (car, parts) => { for (const el in parts) if (!has(car, el, parts[el])) (car.have[el] || (car.have[el] = [])).push(num(parts[el])); };
+  // the parts of the upgrade k on the car
+  const partsOf = (car, k) => { const o = {}; for (const el in car.parts) if (EL[el].k === k) o[el] = car.parts[el]; return o; };
+  const levelOf = (car, k) => { const P = partsOf(car, k); if (k === 'gume') return P.gume ? P.gume[0] : 0; let s = 0; for (const el in P) s += EL[el].c[P[el][0]][1][P[el][1]][3]; return S.LV[k].filter(v => s >= v).length; };
+  // the car's own parts that give exactly level n (1 .. 3) of the upgrade k, the fewest on it changed; null: it has none
+  function ownSet(car, k, n) {
+    const on = partsOf(car, k), same = (el, n) => on[el] ? num(on[el]) === n : !n;
+    if (k === 'gume') { const L = (car.have.gume || []).filter(q => at(q)[0] === n); return L.length ? { gume: at(L.find(q => same('gume', q)) || L[0]) } : null; }
+    let st = new Map([[0, { ch: 0, parts: {} }]]);   // (the numbers' sum, in tenths → the parts that give it)
+    for (const el in EL) { if (EL[el].k !== k) continue; const nx = new Map();
+      for (const [sum, a] of st) for (const q of [0].concat(car.have[el] || [])) { const v = q ? at(q) : null, s = sum + (v ? Math.round(EL[el].c[v[0]][1][v[1]][3] * 10) : 0), ch = a.ch + (same(el, q) ? 0 : 1), w = nx.get(s);
+        if (!w || ch < w.ch) nx.set(s, { ch, parts: v ? Object.assign({}, a.parts, { [el]: v }) : a.parts }); }
+      st = nx; }
+    let best = null; const lo = S.LV[k][n - 1] * 10, hi = n < 3 ? S.LV[k][n] * 10 : Infinity;
+    for (const [s, a] of st) if (s >= lo && s < hi && (!best || a.ch < best.ch)) best = a;
+    return best && best.parts;
+  }
+  const put = (car, k, parts, out) => { for (const el in partsOf(car, k)) delete car.parts[el]; Object.assign(car.parts, parts); add(car, parts);
+    for (const [el, v] of out || []) { car.have[el] = (car.have[el] || []).filter(n => n !== num(v)); if (!car.have[el].length) delete car.have[el]; } };
+  // the car as the garage would open it (js/garage.js fromCareer): g what the career keeps of it (or none), U its four levels
+  function ownCar(g, U, id) {
+    const car = { parts: {}, have: {} }, D = isO(g) && isO(g.deli) ? g.deli : {}, H = isO(g) && isO(g.have) ? g.have : {};
+    for (const el in D) if (known(el, D[el])) car.parts[el] = at(D[el]);
+    for (const el in H) if (Array.isArray(H[el])) for (const n of H[el]) if (known(el, n)) add(car, { [el]: at(n) });
+    add(car, car.parts);
+    for (const k in U) { const lv = levelOf(car, k); if (lv === U[k]) continue;
+      const q = U[k] > 0 ? S.levelSet(k, lv, U[k], id, partsOf(car, k), (el, t, j) => has(car, el, [t, j])) : { parts: {}, out: [] }; put(car, k, q.parts, q.out); }
+    return car;
+  }
+  // level `to` of the upgrade k (over the one on the car): { price, own (the car has it: free), parts, out }. From the highest level the car's
+  // own parts give up to it: what it costs over that one
+  function ownLevel(car, k, to, id) {
+    let from = levelOf(car, k), on = partsOf(car, k);
+    for (let n = to; n > from; n--) { const q = ownSet(car, k, n); if (q) { from = n; on = q; } }
+    if (from === to) return { price: 0, own: true, parts: on, out: [] };
+    return Object.assign({ price: S.upgPrice(k, from, to, id), own: false }, S.levelSet(k, from, to, id, on, (el, t, j) => has(car, el, [t, j])));
+  }
+  // and fitted: what the career keeps of the car (g) changed to it, its other parts and the rest as they were
+  function ownFit(g, car, k, q) { put(car, k, q.parts, q.out); g.deli = {}; for (const el in car.parts) g.deli[el] = num(car.parts[el]); g.have = car.have; }
+  Object.assign(S, { ownCar, ownLevel, ownFit });
+})();

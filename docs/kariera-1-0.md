@@ -60,7 +60,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Cene so v `CAREER.car`. Deset novejših avtov ima ceno samo v `d.price`.
   - Nakup je v `carBuy`.
   - Najem za eno dirko stane 5 % cene, najmanj 1.000 (`rentOf` v `js/garage.js`).
-  - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo (`GarageShop.upgPrice`, `js/garage-shop.js`). Dražji avti imajo dražje nadgradnje (B665, odločitev 24. 12.): faktor `carK` = 1 + (`careerCarK` − 1) / 2, torej ×1 do 50.000 in gladko do ×3 pri 1,25 mio. in več; isti faktor imajo vsi deli v garaži: deli štirih nadgradenj, videzni (B718) in majhni (akumulator, vzmeti, amortizerji, stabilizatorji; B859, odločitev 25. 12.).
+  - Nadgradnje stanejo toliko kot v garaži (B488, odločitev 23. 12.): najcenejši deli trgovine, ki dajo stopnjo (`GarageShop.upgPrice`, `js/garage-shop.js`). Dražji avti imajo dražje nadgradnje (B665, odločitev 24. 12.): faktor `carK` = 1 + (`careerCarK` − 1) / 2, torej ×1 do 50.000 in gladko do ×3 pri 1,25 mio. in več; isti faktor imajo vsi deli v garaži: deli štirih nadgradenj, videzni (B718) in majhni (akumulator, vzmeti, amortizerji, stabilizatorji; B859, odločitev 25. 12.). Že kupljena nadgradnja ali del se po odstranitvi namesti zastonj, v garaži in v igri (d14-cene-ponovno, odločitev 25. 12.; `GarageShop.ownLevel`); prvi nakup je po polni ceni, vsak avto ima svoj seznam (`garage.cars[id].have`), del, dan v zameno za višjo stopnjo, ni več na njem.
 
     | Avto (cena) | Faktor | Motor 1/2/3 | Gume | Zavore | Aerodinamika | Vse do vrha |
     |---|---|---|---|---|---|---|
