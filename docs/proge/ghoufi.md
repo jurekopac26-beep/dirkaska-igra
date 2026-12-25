@@ -4,7 +4,7 @@
 
 Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratka proga z znamenitostjo (naloga koordinacije jure.kopac26, 15. 11. 2026; namesto opuščene Krásne Hôrke, PR #704), dirka 2,80 km (podaljšava 9. 12. 2026, prej 0,57 km), skoraj ravno (722 → 729 m, najstrmeje 6,7 %), tekoči ovinki za drsenje po robu kanjona v gorovju Aurès.
 
-- **Znamenitost** (465–735 m, okoli 17–26 % dolžine, najgostejša pri razgledišču na ~615 m): stara kamnita vas na steni kanjona pod cesto, 20–60 m od nje in 5–50 m niže; kockaste hiše iz okraste opeke in kamna, zložene po pobočju, ravne strehe z nizkim robom, temna vrata in okna, okoli 40 % razvalin brez streh. Na dnu kanjona (70–80 m pod cesto) reka Oued Labiod (OSM) v prodnati strugi in palme oaze ob njej (OSM: sadovnjak in reka). Razgledišče (OSM) je majhna tlakovana terasa z nizkim kamnitim zidom in dvema klopema; brez tabel in napisov.
+- **Znamenitost** (465–735 m, okoli 17–26 % dolžine, najgostejša pri razgledišču na ~615 m): stara kamnita vas na steni kanjona pod cesto, 20–60 m od nje in 5–50 m niže; kockaste hiše iz okraste opeke in kamna, zložene po pobočju, ravne strehe z nizkim robom, temna vrata in okna, okoli 40 % razvalin brez streh. Na dnu kanjona (70–80 m pod cesto) reka Oued Labiod (OSM) v prodnati strugi in palme oaze ob njej (OSM: sadovnjak in reka). Razgledišče (OSM, točka 3135560243) je preprosta terasa z nizkim kamnitim zidom, brez klopi in druge opreme, brez tabel in napisov. **Hiše, votline in terasa so označena predpostavka** (glej »Predpostavka brez obrisa v OSM« spodaj).
 - **Kanjon**: pod cesto; z dna se vidi s kamero za avtom pri razgledišču (čistejši zrak, `fogK` 2,6: dodelava 30. 11. 2026). Ograja skupnega graditelja (`S.rails`) in črta ograje preprečita padec čez rob.
 
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
@@ -47,5 +47,17 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
   Posnetki pred/po (kamera `chase`; 100, 1000, 1300 in 1450 m): na veji jih ni, po pravilu h-07 so samo na zbirnih PR. Pri 100 m se levo zgoraj vidi dovozna pot (prej je ni bilo); pri 1000 m sta rob pečine in balvani okrasti (prej svetel rob in sivi balvani); pri 1300 in 1450 m enako za pečino ob ovinku.
   - **Popravek po pregledu B551 (23. 12. 2026)**: svetel trak roba pečine pri 900–1100 m je odpravljen. Vrh skale je bil vodoravna polica brez teksture tal, zato ga je sonce osvetlilo kot ravna tla sredi zasenčenega pobočja. Zdaj je v isti mreži kot struga (tekstura tal) in se senči po naklonu terena pod njim; lega, oblika in višina skale so iste, klic risanja ni dodan. Samo videz: os, širina, rob trka in vožnja so isti.
+
+- **Predpostavka brez obrisa v OSM: hiše, votline in terasa (odločitev uporabnika 24. 12. 2026, »Ostanejo, terasa preprostejša«)**: 125 hiš stare vasi, 15 vklesanih bivališč (votlin) in terasa razgledišča v OSM nimajo obrisa (za razgledišče je samo točka 3135560243). Ostanejo v igri kot **predpostavka**: lega, število, velikost in oblika niso iz vira. Terasa je poenostavljena v razgledno ploščad: ravna tla (11 × 6,5 m) in nizek kamnit zid (0,85 m) na strani kanjona, na isti legi kot prej; dve kamniti klopi sta odstranjeni, okrasja in opreme ni. Samo grafika (`js/world-ghoufi.js`); os, širina ceste, rob trka in fizika so isti, terasa je za črto ograje in v Core nima ovire (kot prej), naključno zaporedje je isto (hiše, votline, palme in skale na istih mestih). Golden: potreben je nov posnetek sveta za `ghoufi` prek `golden.yml`; tu ni osvežen.
+
+  | Prej (610 m, kamera `chase`) | Potem |
+  |---|---|
+  | ![prej](../slike/realizem/ghoufi-terasa-pred.webp) | ![potem](../slike/realizem/ghoufi-terasa-po.webp) |
+
+  - **Popravek po pregledu B685 (24. 12. 2026)**: dolgi zid terase je stal ob cesti, zdaj stoji na strani kanjona, kot je opisano zgoraj; proti cesti je terasa odprta. Tla so 0,17 m višje (5 cm nad najvišjo točko terena pod njimi), ker je teren ob cestnem vogalu segal do 0,12 m skoznje. Lega in mere terase so iste in ostajajo predpostavka. Samo grafika; terasa je za črto ograje in v Core nima ovire.
+
+  | Prej (610 m, kamera `chase`) | Potem |
+  |---|---|
+  | ![prej](../slike/realizem/ghoufi-terasa-zid-pred.webp) | ![potem](../slike/realizem/ghoufi-terasa-zid-po.webp) |
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 6,8 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
