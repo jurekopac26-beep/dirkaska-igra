@@ -159,7 +159,7 @@
     const rect = (o) => 'zO = vec4( ' + [o[0] / 64, 1 - o[3] / 64, o[2] / 64, 1 - o[1] / 64].map(fx).join(', ') + ' ); zR = ' + fx(o[4] / 64) + '; zD = ' + fx(o[5]) + ';', Z = ZO[kind], lo = LOD.tier === 0;   // (lo, NIZKA: no sun's edge in the reveals and no houses mirrored in the glass)
     m.extensions = { derivatives: true, shaderTextureLOD: true };
     m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZhN = mat3( modelMatrix ) * normal;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;').replace('#include <begin_vertex>', 'vZhN = mat3( modelMatrix ) * normal;\n#include <begin_vertex>');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;\n' +
         'float zhH( vec3 p ) { return fract( sin( dot( p, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); }\n' +
         'bool zhIn( vec2 p, vec4 o, float r ) { return p.x > o.x && p.x < o.z && p.y > o.y && ( p.y < o.w - r || ( r > 0.0 && length( p - vec2( ( o.x + o.z ) * 0.5, o.w - r ) ) < r ) ); }')
@@ -341,6 +341,67 @@
     return { x: cx + c * (u0 + u1) / 2 - s * (v0 + v1) / 2, z: cz + s * (u0 + u1) / 2 + c * (v0 + v1) / 2, L: u1 - u0, W: v1 - v0, ang: ba, c, s };
   }
 
+  /* ---- the static meshes in lap order: the triangles of every material sorted along the lap (the nearest first for a car that drives it),
+     those within 45 m of the road and the rest apart, cut every 128 samples. js/perf-mesta.js then draws of each mesh only the stretch in
+     view, in the picture and in the shadow: the 256 m cells drew up to 36 times the triangles the camera saw. A quad's two triangles share
+     their corners (a third fewer runs of the vertex shader, less memory). ORD: material -> [renderOrder, samples a cut] ---- */
+  function lapOrder(root, ORD) {
+    const N = T.N, C = 12, cells = new Map(), grp = new Map(), NM = ['position', 'normal', 'color', 'uv'];
+    const key = (x, z) => {   // the nearest sample * 2, + 1 beyond 45 m (of a 12 m cell's middle)
+      const kx = Math.floor(x / C), kz = Math.floor(z / C), k = kx * 65536 + kz; let e = cells.get(k); if (e !== undefined) return e;
+      const cx = (kx + 0.5) * C, cz = (kz + 0.5) * C, D = (i) => (T.px[i] - cx) ** 2 + (T.pz[i] - cz) ** 2; let b = 0, bd = Infinity;
+      for (let i = 0; i < N; i += 4) { const d = D(i); if (d < bd) { bd = d; b = i; } }
+      for (let q = b - 3, e1 = b + 3, b0 = b; q <= e1; q++) { const i = ((q % N) + N) % N, d = D(i); if (i !== b0 && d < bd) { bd = d; b = i; } }
+      cells.set(k, e = b * 2 + (bd > 2025 ? 1 : 0)); return e;
+    };
+    root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.name || m.renderOrder || !m.frustumCulled || !ORD.has(m.material) || m.children.length || !m.position.equals(root.position)) return;
+      const k = m.material.uuid + m.castShadow + m.receiveShadow, L = grp.get(k); if (L) L.push(m); else grp.set(k, [m]);
+    });
+    let nM = 0;
+    for (const L of grp.values()) {
+      const mat = L[0].material, [ro, SEC] = ORD.get(mat), uv = !!L[0].geometry.attributes.uv, W = uv ? 4 : 3, WD = [3, 3, 3, 2];
+      const A = L.map(m => NM.slice(0, W).map(n => m.geometry.attributes[n].array)), X = L.map(m => m.geometry.index && m.geometry.index.array);
+      // the items: a triangle or a quad of a mesh without an index (kind 0 one, 1 and 2 two triangles, by the turn), a triangle of an index (3)
+      let cap = 0; L.forEach((m, q) => { cap += (X[q] ? X[q].length : A[q][0].length / 3) / 3; });
+      const iM = new Uint16Array(cap), iT = new Uint32Array(cap), iK = new Uint8Array(cap), iS = new Uint32Array(cap); let n = 0, nFar = 0;
+      const same = (a, u, v) => { for (let w = 0; w < W; w++) { const B = a[w], d = WD[w]; for (let c = 0; c < d; c++) if (B[u * d + c] !== B[v * d + c]) return false; } return true; };
+      L.forEach((m, q) => {
+        const a = A[q], P = a[0], I = X[q], nt = (I ? I.length : P.length / 3) / 3;
+        for (let t = 0; t < nt; t++) {
+          const v0 = I ? I[t * 3] : t * 3, v1 = I ? I[t * 3 + 1] : v0 + 1, v2 = I ? I[t * 3 + 2] : v0 + 2; let kd = I ? 3 : 0;
+          if (!I && t + 1 < nt && same(a, v0, v0 + 3)) { if (same(a, v0 + 2, v0 + 4)) kd = 1; else if (same(a, v0 + 1, v0 + 5)) kd = 2; }
+          const e = key((P[v0 * 3] + P[v1 * 3] + P[v2 * 3]) / 3, (P[v0 * 3 + 2] + P[v1 * 3 + 2] + P[v2 * 3 + 2]) / 3);
+          iM[n] = q; iT[n] = t; iK[n] = kd; iS[n++] = e; if (e & 1) nFar++; if (kd === 1 || kd === 2) t++;
+        }
+      });
+      // sorted by (far, sample), stable; few far ones: all together
+      const split = nFar > 1500 && nFar < n - 500, kOf = (e) => (e >> 1) + (split && e & 1 ? N : 0), cnt = new Uint32Array(2 * N + 1), ord = new Uint32Array(n);
+      for (let k = 0; k < n; k++) cnt[kOf(iS[k]) + 1]++;
+      for (let k = 0; k < 2 * N; k++) cnt[k + 1] += cnt[k];
+      const at = cnt.slice(); for (let k = 0; k < n; k++) ord[at[kOf(iS[k])]++] = k;
+      const seen = L.map((m, q) => X[q] ? new Int32Array(A[q][0].length / 3).fill(-1) : null), par = L[0].parent;
+      for (let h = 0; h < 2; h++) for (let i0 = 0; i0 < N; i0 += SEC) {
+        const s0 = cnt[h * N + i0], s1 = cnt[h * N + Math.min(N, i0 + SEC)]; if (s1 <= s0) continue;
+        let nv = 0, ni = 0; for (let k = s0; k < s1; k++) { const kd = iK[ord[k]]; nv += kd === 1 || kd === 2 ? 4 : 3; ni += kd === 1 || kd === 2 ? 6 : 3; }
+        const O = WD.slice(0, W).map(d => new Float32Array(nv * d)), J = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), touched = []; let v = 0, j = 0;
+        const put = (a, u) => { for (let w = 0; w < W; w++) { const B = a[w], R = O[w], d = WD[w]; for (let c = 0; c < d; c++) R[v * d + c] = B[u * d + c]; } return v++; };
+        for (let k = s0; k < s1; k++) {
+          const e = ord[k], q = iM[e], a = A[q], t = iT[e] * 3, kd = iK[e];
+          if (kd === 3) { const I = X[q], S = seen[q]; for (let c = 0; c < 3; c++) { const u = I[t + c]; if (S[u] < 0) { S[u] = put(a, u); touched.push(q, u); } J[j++] = S[u]; } continue; }
+          const b = put(a, t); put(a, t + 1); put(a, t + 2); J[j++] = b; J[j++] = b + 1; J[j++] = b + 2;
+          if (kd === 1) { put(a, t + 5); J[j++] = b; J[j++] = b + 2; J[j++] = b + 3; } else if (kd === 2) { put(a, t + 4); J[j++] = b; J[j++] = b + 3; J[j++] = b + 1; }
+        }
+        for (let k = 0; k < touched.length; k += 2) seen[touched[k]][touched[k + 1]] = -1;
+        const g = new THREE.BufferGeometry(); O.forEach((R, w) => g.setAttribute(NM[w], new THREE.BufferAttribute(v < nv ? R.slice(0, v * WD[w]) : R, WD[w])));
+        g.setIndex(new THREE.BufferAttribute(J, 1)); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, mat); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.matrixAutoUpdate = false; m.renderOrder = ro; par.add(m); nM++;
+      }
+      L.forEach(m => { m.parent.remove(m); m.geometry.dispose(); });
+    }
+    return nM;
+  }
+
   function buildZurich(scene, tex, opts) {
     const R = rng(1218), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, ZD = ZH_DATA;
     if (!def.dem) { def.dem = ZD.dem; def.lc = ZD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
@@ -355,6 +416,9 @@
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
+    // the drawing order inside the world (lapOrder; the cars stay at 0, the road's decals begin at 0.25): the houses first, then what
+    // stands by the road, the road, the ground and the water last: what a house hides is not shaded
+    const ORD = new Map([[matV, [0.05, 128]]]), ordM = (m, ro, sec) => { ORD.set(m, [ro, sec || 128]); return m; };
     // the night in a town: the street lamps' and shop fronts' warm light on the paving and on the lower floors (nightLit: k its strength; mode 1 a
     // facade, falling off floor by floor, 2 the ground, weaker on grass), and the lamps on the water, on the paving and round their lanterns (NL, the
     // night mesh below). Both come on with the windows (out.nightK from Render's litWindows: 0 by day, when nothing of it shows), no light of three.js
@@ -475,8 +539,8 @@
        it); the lane lines as OSM's lanes, in Swiss practice (white, dashed 3 m / 6 m, solid between the two directions of a road of four lanes
        or a divided one; a cycle lane's line and a bus lane's yellow); OSM's marked crossings, yellow bars along the road; the trams' grooved
        rails, metre gauge, where OSM's tracks run (all flush with the asphalt: only drawn) ---- */
-    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat;
-    const lMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line');
+    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; ordM(aMat, 0.1); ordM(gMat, 0.2);
+    const lMat = ordM(zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line'), 0.12);
     const RC = 128, tileL = 8, secT = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 41) * 50), t = 0.9 + crH(k, 5, 41) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.8 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
@@ -567,7 +631,7 @@
 
     /* ---- the barriers (Core's T.bl / T.br): the concrete blocks of a street race, 2 m each in two greys, red and white on the bends; the catch
        fence over them all the way round ---- */
-    const rMat = zhSurf(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wall');
+    const rMat = ordM(zhSurf(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wall'), 0.04);
     const CON = [0.74, 0.74, 0.72], COND = [0.58, 0.58, 0.57], RED = [0.78, 0.18, 0.16], WHT = [0.92, 0.92, 0.9];
     const bend = new Uint8Array(N); for (let i = 0; i < N; i++) { const a = T.hd[i], b = T.hd[(i + 4) % N]; let d = Math.abs(b - a); if (d > Math.PI) d = TAU - d; if (d > 0.22) for (let k = -6; k <= 10; k++) bend[(i + k + N) % N] = 1; }
     for (let c0 = 0; c0 < N; c0 += RC) {
@@ -583,7 +647,7 @@
       addM(gr, rMat, true);
     }
     {
-      const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+      const fMat = ordM(new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 0.06);
       for (let c0 = 0; c0 < N; c0 += RC) { const gf = new RB(true);
         for (const side of [-1, 1]) { let pr = -1;
           for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) { const i = ii % N, bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.35), acc = ii * ds;
@@ -1427,13 +1491,13 @@
       nPart++;
     }
     const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const wMat = (k) => nightLit(zhFacade(fMat(ZF[k]), k), 0.26, 1);
+    const wMat = (k) => ordM(nightLit(zhFacade(fMat(ZF[k]), k), 0.26, 1), 0.02);
     for (const t of [ZF.alt, ZF.sht, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
     for (const [k, g] of [...flC.map]) { const r = roofs.map.get(k); if (!r || g.P.length > 750) continue;   // (a chunk with only a few flat roofs: they go in with the tiled ones, plain, a draw call less)
       for (const q of ['P', 'N', 'C']) for (const v of g[q]) r[q].push(v); for (let q = 0; q < g.P.length / 3; q++) r.U.push(ZRW[0], ZRW[1]); flC.map.delete(k); }
     facC.addTo(root, wMat('sht'), true, true); FA.addTo(root, wMat('alt'), true, true); FH.addTo(root, wMat('hist'), true, true); FM.addTo(root, wMat('com'), true, true);
-    gfl.addTo(root, nightLit(zhFacade(fMat(ZF.gnd), 'gnd'), 0.3, 3), true, true); roofs.addTo(root, nightLit(zhSurf(fMat(ownTex(zhRoofTex())), 'tile'), 0.1), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
-    flC.addTo(root, nightLit(zhSurf(fMat(ownTex(zhGravelTex())), 'grav'), 0.1), false, true);   // (the flat roofs' gravel, zhGravelTex)
+    gfl.addTo(root, ordM(nightLit(zhFacade(fMat(ZF.gnd), 'gnd'), 0.3, 3), 0.02), true, true); roofs.addTo(root, ordM(nightLit(zhSurf(fMat(ownTex(zhRoofTex())), 'tile'), 0.1), 0.01), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
+    flC.addTo(root, ordM(nightLit(zhSurf(fMat(ownTex(zhGravelTex())), 'grav'), 0.1), 0.01, 64), false, true);   // (the flat roofs' gravel, zhGravelTex)
 
     // the flat strips laid piece by piece (the side streets' 4 m, the kerbs, the lane lines, the pedestrian areas' cells): pieces of one colour that
     // run on in one line become one quad, where every corner left out lies within 1 cm of the long one's edge (8 mm in height): the same picture
@@ -2110,7 +2174,7 @@
     /* ---- the lake and the river to the horizon ---- */
     {
       const WO = { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f8a9e }, WO))); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f8a9e }, WO))); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); sea.renderOrder = 0.21; root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       // the band along the quay walls where the lake comes within 250 m of the road (the water lapping at the stone: little foam)
       const WB = Object.assign({}, WO, { surf: 0.15, lap: 0.35 });
@@ -2122,7 +2186,7 @@
         if (!band || !band.attributes.shore.array.some(v => v <= -1.99) || !band.attributes.shore.array.some(v => v >= 9.99)) continue;
         // (the picture at the open water's own scale and place: no line of another picture where the band ends)
         const bp = band.attributes.position, bu = band.attributes.uv; for (let k = 0; k < bu.count; k++) bu.setXY(k, bp.getX(k) / 40000 + 0.5, 0.5 - (bp.getZ(k) - 6000) / 40000);
-        addShore(root, band, sea.material, WB);
+        addShore(root, band, sea.material, WB).renderOrder = 0.22;
       }
       if (LOD.tier > 0) nightMesh();
     }
@@ -2151,7 +2215,7 @@
       for (let j = 0; j + 1 < n; j += 2) for (let i = 0; i + 1 < n; i += 2) {
         if (i < E0[0] || i >= E1[0] || j < E0[1] || j >= E1[1]) { if (!(i & 3) && !(j & 3)) cell(i, j, 4); } else if (i >= c0[0] && i < c1[0] && j >= c0[1] && j < c1[1]) { cell(i, j, 1); cell(i + 1, j, 1); cell(i, j + 1, 1); cell(i + 1, j + 1, 1); } else cell(i, j, 2);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      const fm = addM(gf, matV); if (fm) { fm.castShadow = false; fm.name = 'zhFar'; }   // (not in the lap's order: beyond the fog)
     }
 
     /* ---- the terrain tiles and the verges ---- */
@@ -2235,6 +2299,8 @@
     sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
     out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats.lapMeshes = lapOrder(root, ORD);
+    if (World.perfMesta) World.perfMesta.BY.zurich = (w, t, o, sc) => World.perfMesta.mark(w, t, o, sc, 300);   // (only the stretch in view)
     return out;
   }
 
