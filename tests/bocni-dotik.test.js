@@ -6,6 +6,7 @@
 // obrne stran, gre avto stran skoraj tako, kot če drugega ne bi bilo.
 //   node tests/bocni-dotik.test.js
 // @run 15 s
+// @run with ^js/core\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { seeded } = require('./lib/sim.js');
