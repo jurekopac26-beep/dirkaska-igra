@@ -56,7 +56,7 @@
     // a point of side road S: t along it from its mouth, u across it (as Track.stubCones: u < 0 left going in); ox, oz: out of it on u's side
     const sp = (S, t, u) => { const p = T.stubPt(S.k, t, {}), x = p.x - p.tz * u, z = p.z + p.tx * u, sd = u < 0 ? -1 : 1;
       return { x, z, y: gy(x, z), rot: p.h, tx: p.tx, tz: p.tz, ox: -p.tz * sd, oz: p.tx * sd }; };
-    const mine = [];   // own footprints: [x, z, r]
+    const mine = World.ext.ujarrasDan.mine = [];   // own footprints: [x, z, r]; the plants (js/world-ujarras-obcestje.js) keep clear of them
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
     const rough = (x, z, r) => { const a = gy(x + r, z), b = gy(x - r, z), c = gy(x, z + r), d = gy(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
     // Vía 416 (OSM way 374904051), drawn by world-ujarras-obcestje.js, leaves the road before the grid: nothing of the day stands on it

@@ -17,6 +17,7 @@
   const { TAU, box, cyl, puff, rng, rock, vrGround, vrNear } = API;
 
   const MIRADOR = [-1113.1, -192.8];   // (track frame: OpenStreetMap's viewpoint, 17 m off the road's left edge on the inside of the bend at s 2045, 1855 m into the race)
+  World.ujarrasOgled = MIRADOR;   // (for the plants, js/world-ujarras-obcestje.js: nothing tall in front of the view)
   const W = 15, D = 9;   // (the terrace: along the road, out towards the valley, m)
 
   // the lookout, in its own frame: u along the road, v out towards the valley (from the nearest point of the road to the viewpoint)
@@ -303,7 +304,7 @@
     seed: 2020, snow: 'none',
     ground: { grass: [0.38, 0.52, 0.24], forest: [0.24, 0.32, 0.16], shrub: [0.34, 0.42, 0.2], built: [0.54, 0.52, 0.48], rock: [0.52, 0.48, 0.42], dry: [0.56, 0.52, 0.34], woodSteep: 0.9 },   // (woodSteep, trees.steep: ESA WorldCover has forest on 94-100 % of the steep slope right of the road at 200-500 m, no bare ground)
     road: { line: 'yellow' },
-    trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18], steep: 2.6 },   // (the coffee country's shade trees and the forest on the valley's slopes)
+    trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18], steep: 2.6, omit: World.ujarrasRastje ? World.ujarrasRastje.begin() : undefined },   // the places only: the trees are drawn in js/world-ujarras-obcestje.js   // (the coffee country's shade trees and the forest on the valley's slopes)
     skiers: 0, nets: false, snowbanks: false, lifts: false, poles: null,
     boards: { start: 'START', finish: 'FINISH', banner: 'HILL CLIMB', cp: '#1d5c3a', closed: 'ROAD CLOSED', gate: 'CLOSED' },
     animals: [{ kind: 'parrot', n: 6 }],
@@ -321,7 +322,8 @@
       out.noSnow = true;
       if (World.ext.goreRob) World.ext.goreRob(ctx, 'ujarras');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
       out.ujarras.patches = paler(ctx); out.ujarras.edge = whiteEdges(ctx);
-      if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
+      if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);
+    if (World.ujarrasRastje) out.ujarras.plants = World.ujarrasRastje.extra(ctx);   // after the race day: the plants keep clear of it   // the race day beside the road (js/world-ujarras-dan.js)
     },
   });
 })();
