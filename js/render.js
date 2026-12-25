@@ -12044,8 +12044,7 @@ const Render = (function () {
     const ax = -sunOff[0] / sl * Math.cos(el), ay = -Math.sin(el), az = -sunOff[2] / sl * Math.cos(el);   // (the point opposite the sun)
     m.visible = bow.a > 0.01; m.material.uniforms.uA.value = bow.a * (1 - clamp(wet * 2, 0, 1)) * (1 - sstep(0.4, 0.6, todK));
     m.position.set(camera.position.x + ax * D, camera.position.y + ay * D, camera.position.z + az * D);
-    m.lookAt(camera.position); m.scale.setScalar(D * Math.tan(42 * Math.PI / 180));
-    m.rotateZ(Math.atan2(0, 1));   // (the arc's flat side down: RingGeometry's half from 0 to pi is the upper half)
+    m.lookAt(camera.position); m.scale.setScalar(D * Math.tan(42 * Math.PI / 180));   // (the arc's flat side is down: RingGeometry's half from 0 to pi is the upper half)
   }
 
   // a thunderstorm (the weather Nevihta): now and then lightning, a flash over the world (two or three flickers) and, when it strikes within
