@@ -88,6 +88,7 @@
         WINGS.parts.forEach(([u, v, L, W, a], j) => { const q = { x: WINGS.x + c * u - s * v, z: WINGS.z + s * u + c * v, L, W, ang: WINGS.a + a, h: b.h, kind: b.kind };
           if (j) blds.push(q); else blds[k] = q; exclPush(q.x, q.z, Math.hypot(L, W) / 2 + 1.5); }); }
     }
+    for (const H of HOMES) for (let k = 3; k < H.length; k += 5) exclPush(H[k], H[k + 1], Math.hypot(H[k + 2], H[k + 3]) / 2 + 1.4);   // (no tree in the village's houses)
     houses = blds;
     for (let k = 0; k < FIELD.length; k += 2) exclPush(FIELD[k], FIELD[k + 1], 6.2);   // (no tree in the cane)
     { const [a, , m] = PARK_Q; for (const [u, v] of [a, m]) exclPush(u + (2392.8 - u) * 0.25, v + (955.1 - v) * 0.25, 9);
@@ -598,13 +599,150 @@
     tMat.customProgramCacheKey = () => 'pkGroundRock'; return n;
   }
 
+  /* ---- the village. The houses' outlines are the open building data along the road (Overture Maps Foundation, buildings 2026-12-16.0, ODbL: OpenStreetMap and
+     Microsoft's footprints read from aerial pictures), split into right-angled parts; the game's road is wider than the real one, so those that would stand on it
+     are moved straight out, past the barrier. The data holds no heights, roofs or colours: the storeys, the flat concrete slabs, the few sheet-iron roofs and
+     the plaster's tones are an estimate (the island has built in concrete since the 1960 cyclones); no name, no sign ---- */
+  // [storeys, roof (0 a slab, 1 sheet iron), tone, then x, z, length, width, heading of every part]
+  const HOMES = [
+    [1, 0, 0, 1212.5, 429.2, 9.7, 8.4, 0.74], [1, 0, 1, 1226, 444.2, 24.4, 11, 2.3, 1224.8, 428, 9.3, 5.4, 2.3, 1226.9, 432.4, 5.6, 3.5, 2.3],
+    [2, 0, 2, 1208.1, 461, 13.9, 7.6, -0.82], [1, 1, 0, 1197.3, 475.1, 4.6, 3.7, 1.33], [1, 1, 3, 1343.6, 482.9, 11.2, 6.2, -1.31],
+    [1, 1, 1, 1399.4, 523, 6.3, 4.8, -0.18], [1, 0, 0, 1547.8, 499.2, 14, 4.8, -1.92, 1553.3, 501.4, 6.1, 4, -1.92, 1543.2, 497.7, 7.9, 3, -1.92],
+    [1, 0, 4, 1561.6, 496.7, 9.4, 7.6, 1.14], [1, 1, 2, 1556.2, 507.9, 7.1, 3.8, -1.85], [1, 0, 0, 1564.9, 507.5, 8.4, 7.7, 1.15],
+    [1, 1, 1, 1456.9, 640.6, 5.1, 4.4, -1.7], [1, 0, 2, 1582.2, 733.3, 7.9, 4.2, -1.35], [1, 0, 0, 1746.8, 658, 7.5, 4.9, 1.78],
+    [1, 0, 3, 1703.3, 753.2, 6.3, 7.2, 0.51, 1698.8, 748.6, 6, 3.6, 0.51], [1, 0, 1, 1758.8, 670.7, 21.1, 8.5, -2.65],
+    [1, 0, 0, 1712.2, 768.9, 18.6, 16.8, -2.45, 1701.4, 777, 8.7, 9.3, -2.45, 1695.5, 768, 8.4, 5.4, -2.45], [1, 1, 4, 1759.4, 699.3, 8, 6.3, -0.99],
+    [2, 0, 2, 1768.7, 683.6, 22.8, 8.6, -1.08], [1, 0, 0, 1715.5, 788.7, 9.4, 9.2, -2.42], [1, 0, 1, 1722.9, 780.5, 12.1, 10.6, 2.24],
+    [2, 0, 2, 1707.2, 801.3, 11.8, 9.3, 0.53], [1, 0, 0, 1714.4, 833.2, 9, 8.7, 2.31], [1, 1, 3, 1723.4, 832.3, 5.1, 4.4, 0.25],
+    [1, 0, 1, 1737, 819.1, 10.2, 4.1, 2.26], [1, 0, 0, 1786.6, 850.5, 11, 12.9, 2.15, 1784.4, 859, 5.6, 7.3, 2.15], [1, 1, 4, 1852.6, 782, 5.9, 4.9, 2.22],
+    [2, 0, 2, 1864.3, 792, 20.7, 9.6, 2.03, 1867.6, 800.2, 9, 3.5, 2.03, 1873.6, 789.5, 4.5, 5, 2.03], [1, 1, 0, 1840.6, 847.8, 4.9, 4.7, 1.69],
+    [1, 1, 1, 1916.7, 824.2, 4.5, 4.3, 1.86], [1, 0, 2, 1901.6, 841.4, 11.9, 5.6, -2.83, 1903.1, 846.7, 5.9, 3.7, -2.83], [1, 0, 0, 1866.1, 859.6, 9.6, 5, 1.58],
+    [1, 0, 3, 1840.7, 871.5, 7.3, 5.3, 0.03], [1, 0, 1, 1855.1, 864.5, 11.6, 7.6, -1.59], [1, 1, 0, 1856.3, 872.8, 6.4, 4.1, -3.12],
+    [1, 1, 4, 1867.2, 870.9, 10.6, 6.2, 1.6, 1872.2, 873.5, 5.6, 3.9, 1.6], [1, 0, 2, 1856.5, 883.8, 8.1, 7, -0.04], [1, 1, 0, 1845.5, 891.1, 7.2, 3.6, -1.55],
+    [1, 0, 1, 1870.3, 884.6, 11.9, 4.8, -1.68], [1, 0, 2, 1856.6, 891.4, 7.8, 7, -3.09], [1, 1, 0, 1873.5, 892.4, 4.8, 3.5, 2.84],
+    [1, 1, 3, 1855, 908.7, 11.2, 8.6, -0.03], [2, 0, 1, 1846.2, 962.3, 17.6, 10.4, -2.59], [1, 0, 0, 2072.3, 1054.7, 15.9, 9.8, 1.75],
+    [1, 0, 4, 2321.2, 1007, 9, 5.7, -2.04], [2, 0, 2, 2434.4, 869.8, 12.3, 8.6, -1.02]
+  ];
+  const TONES = [[1.38, 1.16, 1.05], [1.38, 1.1, 0.84], [0.94, 0.84, 0.79], [1.28, 0.94, 0.62], [1.25, 0.86, 0.72]], SLAB = [0.86, 0.79, 0.74], IRON = [[0.7, 0.66, 0.65], [0.52, 0.28, 0.22]], PANE = [0.2, 0.2, 0.21], FRAME = [1.1, 0.98, 0.9], WOOD = [0.36, 0.24, 0.16];
+  // the walls' and the roofs' own picture (metres in uv; hk: what it is, the metres down from the top): plaster with the rain's streaks and red earth at its foot,
+  // a slab dark with weather, ribbed iron with rust, a wall of basalt stones
+  const homeMat = (out) => {
+    const A = [lattice(8101, 5, 5), lattice(8102, 11, 11), lattice(8103, 23, 23), lattice(8104, 51, 51)], B = stones(8105, 9, 14, 0.55), tone = share(8106, 126), o = [0, 0, 0, 0];
+    const pic = picture(256, 256, (u, v, c) => { B(u, v, o); c[0] = c[1] = A[0](u, v) * 0.36 + A[1](u, v) * 0.3 + A[2](u, v) * 0.2 + A[3](u, v) * 0.14; c[2] = (0.5 + 0.5 * tone[o[0]]) * (0.25 + 0.75 * ramp(0.02, 0.2, o[3])); });
+    const mat = new THREE.MeshLambertMaterial({ map: pic, vertexColors: true }); out.ownTex.push(pic);
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hk;\nvarying vec2 vHk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHk = hk;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHk;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', ['#include <color_fragment>',
+        'if ( vHk.x > 0.5 ) {',
+        '  float caA = texture2D( map, vUv * 0.13 ).r, caB = texture2D( map, vUv * 0.61 + 0.3 ).r;',
+        '  if ( vHk.x < 1.5 ) {',
+        '    float caS = smoothstep( 1.7, 0.0, vHk.y ) * smoothstep( 0.42, 0.62, texture2D( map, vec2( vUv.x * 0.4, vUv.y * 0.03 + 0.7 ) ).r );',
+        '    diffuseColor.rgb *= ( 0.88 + 0.17 * caA + 0.1 * caB ) * ( 1.0 - 0.27 * caS );',
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52, 0.35, 0.25 ), 0.42 * smoothstep( 0.8, 0.0, vUv.y + ( caB - 0.5 ) * 0.9 ) );',
+        '  } else if ( vHk.x < 2.5 ) {',
+        '    diffuseColor.rgb *= ( 0.88 + 0.24 * caB ) * mix( 1.0, 0.66, smoothstep( 0.34, 0.76, caA * 0.62 + caB * 0.38 ) ) * mix( 1.0, 0.78, smoothstep( 0.45, 0.0, vHk.y ) );',
+        '  } else if ( vHk.x < 3.5 ) {',
+        '    float caR = sin( vUv.x * 20.94 ), caF = 1.0;',
+        '    #if __VERSION__ >= 300',
+        '    caF = clamp( 1.3 - fwidth( vUv.x ) * 6.0, 0.0, 1.0 );',
+        '    #endif',
+        '    diffuseColor.rgb *= ( 0.86 + 0.24 * caB ) * ( 1.0 + 0.16 * caR * caF ) * ( fract( vUv.x / 0.9 ) < 0.07 ? 0.8 : 1.0 );',
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.25, 0.17 ), 0.62 * smoothstep( 0.46, 0.74, caA * 0.66 + caB * 0.34 ) );',
+        '  } else diffuseColor.rgb *= 0.3 + 1.15 * texture2D( map, vUv * vec2( 0.3, 0.29 ) ).b;',
+        '}'].join('\n'));
+    };
+    mat.customProgramCacheKey = () => 'caHome'; return mat;
+  };
+  function village(root, out, st, scen, church) {
+    const lo = LOD.tier === 0, G = (x, z) => caGround(x, z), bins = new Map(), up = [0, 1, 0]; let b = null, sh = 0;
+    const bin = (k) => { if (!bins.has(k)) bins.set(k, { position: [], normal: [], color: [], uv: [], hk: [], index: [] }); b = bins.get(k); };
+    const put = (P, N, col, U, kind) => {   // four corners, counter-clockwise from outside
+      const n = b.position.length / 3; for (let q = 0; q < 4; q++) { b.position.push(P[q][0], P[q][1], P[q][2]); b.normal.push(N[0], N[1], N[2]); b.color.push(col[0], col[1], col[2]); b.uv.push(U[q][0] + sh, U[q][1]); b.hk.push(kind, U[q][2]); }
+      b.index.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    };
+    const at = (F, u, v, y) => [F.x + u * F.c - v * F.s, y, F.z + u * F.s + v * F.c], frame = (x, z, a) => ({ x, z, c: Math.cos(a), s: Math.sin(a) });
+    const edge = (F, u0, v0, u1, v1, y0, y1, col, kind, foot) => {   // an upright face over (u0, v0)-(u1, v1), its outside on the right of the way
+      const d = Math.hypot(u1 - u0, v1 - v0), nu = (v1 - v0) / d, nv = -(u1 - u0) / d, h = y1 - y0, f = foot || 0;
+      put([at(F, u1, v1, y0), at(F, u0, v0, y0), at(F, u0, v0, y1), at(F, u1, v1, y1)], [nu * F.c - nv * F.s, 0, nu * F.s + nv * F.c], col, [[d, f, h], [0, f, h], [0, f + h, 0], [d, f + h, 0]], kind);
+    };
+    const round = (F, L, W, y0, y1, col, kind, foot) => { const a = L / 2, w = W / 2; edge(F, -a, -w, a, -w, y0, y1, col, kind, foot); edge(F, a, -w, a, w, y0, y1, col, kind, foot); edge(F, a, w, -a, w, y0, y1, col, kind, foot); edge(F, -a, w, -a, -w, y0, y1, col, kind, foot); };
+    const flat = (F, L, W, y, col, kind) => { const a = L / 2, w = W / 2; put([at(F, -a, -w, y), at(F, -a, w, y), at(F, a, w, y), at(F, a, -w, y)], up, col, [[0, 0, 0], [0, W, 0], [L, W, 0], [L, 0, 0]], kind); };
+    const block = (F, L, W, y0, y1, col, top, kind, kindT) => { round(F, L, W, y0, y1, col, kind, 1); flat(F, L, W, y1, top || col, kindT != null ? kindT : kind); };
+    const gab = (F, L, W, y, h, ov, col, wall) => {   // a roof of sheet iron, its ridge along the length; the walls' ends up to it
+      const a = L / 2 + ov, w = W / 2 + ov, d = h * ov / (W / 2), l = Math.hypot(w, h + d), e = [];
+      for (const q of [1, -1]) { const nv = q * (h + d) / l, ny = w / l, P = [at(F, -q * a, q * w, y - d), at(F, q * a, q * w, y - d), at(F, q * a, 0, y + h), at(F, -q * a, 0, y + h)]; put(P, [-nv * F.s, ny, nv * F.c], col, [[0, 0, l], [2 * a, 0, l], [2 * a, l, 0], [0, l, 0]], 3);
+        const E = at(F, q * L / 2, 0, y + h); put([at(F, q * L / 2, q * W / 2, y), at(F, q * L / 2, -q * W / 2, y), E, E], [q * F.c, 0, q * F.s], wall, [[W, 3, h], [0, 3, h], [W / 2, 3 + h, 0], [W / 2, 3 + h, 0]], 1); }
+      return e;
+    };
+    const hole = (F, u, v, nu, nv, w, y0, y1, col, frm) => {   // a window or a door on a wall: the frame, the dark pane before it
+      const tu = -nv * w / 2, tv = nu * w / 2, p = (o, m) => [u + nu * o - tu * m, v + nv * o - tv * m, u + nu * o + tu * m, v + nv * o + tv * m];
+      if (frm && !lo) { const [a, c, d, e] = p(0.04, 1.16); edge(F, a, c, d, e, y0 - 0.09, y1 + 0.09, frm, 0); }
+      const [a, c, d, e] = p(0.07, 1); edge(F, a, c, d, e, y0, y1, col, 0);
+      if (frm && !lo) { const [f, g, h, k] = p(0.09, 0.07); edge(F, f, g, h, k, y0, y1, frm, 0); }
+    };
+    let n = 0;
+    HOMES.forEach((H, hi) => {
+      const parts = []; for (let k = 3; k < H.length; k += 5) parts.push({ F: frame(H[k], H[k + 1], H[k + 4]), L: H[k + 2], W: H[k + 3] });
+      const m = parts[0], near = vrNear(m.F.x, m.F.z), wall = TONES[H[2]], S = 2.95; let y0 = -1e9, y9 = 1e9; if (near.i < 0) return;
+      for (const p of parts) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(p.F, u * p.L / 2, v * p.W / 2, 0), r = vrNear(q[0], q[2]); if (r.i >= 0 && r.dd < 1.2) p.off = true; const y = G(q[0], q[2]); y0 = Math.max(y0, y); y9 = Math.min(y9, y); }
+      if (m.off) return;
+      y0 = Math.min(y0 + 0.25, y9 + 3); sh = hi * 3.7; bin(Math.floor(near.i * T.ds / 260)); n++;
+      const rx = T.px[near.i] - m.F.x, rz = T.pz[near.i] - m.F.z, inside = (q) => parts.some(p => { if (p.off) return false; const x = q[0] - p.F.x, z = q[2] - p.F.z; return Math.abs(x * p.F.c + z * p.F.s) < p.L / 2 && Math.abs(z * p.F.c - x * p.F.s) < p.W / 2; });
+      parts.forEach((p, k) => {
+        if (p.off) return; const { F, L, W } = p, N = k && L * W < 26 ? 1 : H[0], y1 = y0 + S * N - (k ? 0.25 : 0), iron = H[1] && Math.min(L, W) > 2.6;
+        round(F, L + 0.16, W + 0.16, y9 - 0.4, y0, y0 - y9 > 0.9 ? [0.4, 0.37, 0.35] : wall, y0 - y9 > 0.9 ? 4 : 1);
+        round(F, L, W, y0, y1, wall, 1);
+        if (iron) { const F2 = L >= W ? F : { x: F.x, z: F.z, c: -F.s, s: F.c }; gab(F2, Math.max(L, W), Math.min(L, W), y1, Math.min(L, W) * 0.19, 0.4, IRON[hi % 3 ? 0 : 1], wall); }
+        else { block(F, L + 0.7, W + 0.7, y1, y1 + 0.2, wall, SLAB.map(c => c * (0.84 + 0.08 * (hi * 5 % 4))), 1, 2); if (N > 1) round(F, L + 0.24, W + 0.24, y0 + S - 0.1, y0 + S + 0.12, FRAME, 1, 1); }
+        // the windows of every wall that no other part covers; the door in the main part's wall towards the road
+        const sides = [[0, -W / 2, 0, -1, L], [L / 2, 0, 1, 0, W], [0, W / 2, 0, 1, L], [-L / 2, 0, -1, 0, W]], face = sides.map(([, , nu, nv]) => (nu * F.c - nv * F.s) * rx + (nu * F.s + nv * F.c) * rz), front = face.indexOf(Math.max(...face));
+        sides.forEach(([u, v, nu, nv, len], q) => { const c = Math.floor((len - 0.6) / 2.7); for (let f = 0; f < N; f++) for (let j = 0; j < c; j++) {
+          const t = (j - (c - 1) / 2) * (len / c), au = u - nv * t, av = v + nu * t, yb = y0 + f * S; if (inside(at(F, au + nu * 0.4, av + nv * 0.4, 0))) continue;
+          if (!k && !f && q === front && j === c >> 1) { hole(F, au, av, nu, nv, 1, yb, yb + 2.1, WOOD, FRAME);
+            const D = { x: at(F, au + nu * 0.6, 0, 0)[0], z: 0 }, w = at(F, au + nu * 0.6, av + nv * 0.6, 0); D.x = w[0]; D.z = w[2]; D.c = nu ? -F.s : F.c; D.s = nu ? F.c : F.s; block(D, 1.9, 1, yb + 2.35, yb + 2.45, wall, SLAB, 0, 2); block(D, 1.5, 1.1, y9 - 0.3, yb - 0.02, SLAB, SLAB, 2, 2); }   // (the door, the slab over it, the step)
+          else hole(F, au, av, nu, nv, 1.25, yb + 0.95, yb + 2.1, PANE, FRAME); } });
+      });
+    });
+    st.homes = n;
+    if (church) {   // the church by its outline (OpenStreetMap: a cross, the nave 21.3 x 7.5 m, two arms 5.7 m wide); white walls, a red iron roof and the small bell tower over the front as before, for want of a source
+      const [x, z, hd] = church, F = frame(x, z, hd), wall = [1.36, 1.13, 1.02], roof = [0.5, 0.26, 0.2], arms = [[4.5, -5.1, 6.8, 5.7], [4.5, 5.3, 6.6, 5.7]]; let lo_ = 1e9, hi_ = -1e9;
+      const base = [[F, 21.3, 7.5], ...arms.map(([u, v, L, W]) => { const p = at(F, u, v, 0); return [{ x: p[0], z: p[2], c: -F.s, s: F.c }, L, W]; })];
+      for (const [f, L, W] of base) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = at(f, u * L / 2, v * W / 2, 0), y = G(p[0], p[2]); lo_ = Math.min(lo_, y); hi_ = Math.max(hi_, y); }
+      const y0 = hi_ + 0.3, y1 = y0 + 5.2, D = frame(...((p) => [p[0], p[2]])(at(F, -10.65 + 1.7, 0, 0)), hd); bin('church'); sh = 0;
+      base.forEach(([f, L, W], k) => { round(f, L + 0.3, W + 0.3, lo_ - 0.4, y0, [0.4, 0.37, 0.35], 4); round(f, L, W, y0, y1, wall, 1); gab(f, L, W, y1, W * 0.42, 0.35, roof, wall);
+        if (k) { const q = k > 1 ? 1 : -1; hole(f, q * L / 2, 0, q, 0, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME); } });
+      for (const u of [-6.2, -3.2, -0.2, 9]) for (const q of [1, -1]) hole(F, u, q * 3.75, 0, q, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME);
+      round(D, 3.2, 3.2, y1, y1 + 5.4, wall, 1); gab(D, 3.2, 3.2, y1 + 5.4, 1.5, 0.3, roof, wall);
+      for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) hole(D, nu * 1.6, nv * 1.6, nu, nv, 0.9, y1 + 3.2, y1 + 4.8, PANE, FRAME);
+      hole(F, -10.65, 0, -1, 0, 1.7, y0, y0 + 2.9, WOOD, FRAME); { const p = at(F, -11.4, 0, 0); block(frame(p[0], p[2], hd), 1.5, 3, lo_ - 0.4, y0 - 0.02, SLAB, SLAB, 2, 2); }
+    }
+    for (const [what, x, z, hd, sd, i] of marks) if (what === 'view') {   // the viewpoint's parapet: laid of basalt stones, a coping on it
+      const yy = T.hy[i] + 0.45, F = frame(x - Math.sin(hd) * sd * 4.4, z + Math.cos(hd) * sd * 4.4, hd); let y = yy; for (let u = -6; u <= 6; u += 2) for (const v of [-0.4, 0.4]) { const p = at(F, u, v, 0); y = Math.min(y, G(p[0], p[2])); }
+      bin('view'); sh = 0; round(F, 11.4, 0.5, y - 0.6, yy, [0.44, 0.41, 0.39], 4); block(F, 11.6, 0.66, yy, yy + 0.12, [0.5, 0.47, 0.44], [0.62, 0.58, 0.54], 2, 2);
+    }
+    // the map's small things by the road (OpenStreetMap), just past the barrier: the basket at the viewpoint, the container for plastic bottles, the snack stand and the
+    // juice stand that is no longer open; how they look is in no source: plain ones, no name
+    const spot = (s, sd, o) => { const p = atS(s, sd, o), F = frame(p[0], p[1], p[2]), r = vrNear(p[0], p[1]); F.y = G(p[0], p[1]); F.sd = sd; bin(Math.floor(r.i * T.ds / 260)); sh = s; return r.i >= 0 && r.dd < 0.3 ? null : F; };
+    { const F = spot(2898, 1, 1), g = F && scen.get(F.x, F.z); if (F) { cyl(g, F.x, F.y + 0.12, F.z, 0.27, 0.72, 8, [0.42, 0.4, 0.39], [0.12, 0.11, 0.11], 0.31); cyl(g, F.x, F.y - 0.2, F.z, 0.05, 0.4, 5, [0.3, 0.29, 0.28]); } }
+    { const F = spot(3600, -1, 1.4); if (F) { block(F, 1.6, 1.2, F.y - 0.2, F.y + 1.45, [0.66, 0.62, 0.6], [0.55, 0.52, 0.5], 1, 2); hole(F, 0, 0.6, 0, 1, 1.1, F.y + 0.95, F.y + 1.25, PANE); } }
+    for (const [s, open] of [[3654, 1], [3662, 0]]) { const F = spot(s, 1, 1.9); if (!F) continue; const col = open ? TONES[1] : [0.74, 0.62, 0.53], q = -F.sd;
+      round(F, 2.8, 2.2, F.y - 0.3, F.y + 2.3, col, 1); gab(F, 3, 2.4, F.y + 2.3, 0.35, 0.3, IRON[open ? 1 : 0], col); hole(F, 0, q * 1.1, 0, q, 2.1, F.y + 1.02, F.y + 2, open ? PANE : WOOD, FRAME);
+      const c = at(F, 0, q * 1.32, 0); if (open) block(frame(c[0], c[2], Math.atan2(F.s, F.c)), 2.4, 0.42, F.y + 0.94, F.y + 1, WOOD, [0.5, 0.36, 0.25], 0, 0); }
+    if (!bins.size) return;
+    const mat = homeMat(out);
+    for (const q of bins.values()) if (q.index.length) {
+      const g = API.ownRnd(() => new THREE.BufferGeometry()); for (const [k, w] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2], ['hk', 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(q[k], w));
+      g.setIndex(q.index); g.computeBoundingSphere(); const o = new THREE.Mesh(g, mat); o.castShadow = !lo; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.home = (st.home || 0) + q.position.length / 3;
+    }
+  }
+
   /* ---- the rock cuts: the road is blasted into the mountainside (the slope works' descriptions: steep rock on one side, the ravine on the other), the
      open height model has only smooth banks there. A face of its own from 2.2 m past the barrier, 78 % of the rise high and at most 8.5 m (the camera
      behind the car sees over it in the tightest bend), above it the slope back to the ground; the course, the width and the barriers stay as they are ---- */
   LOOK.noCrag = (x, z, r) => { crags.push([x, z, r / 1.35]); return true; };   // (the shared crags' places: drawn here, of the same rock as the cuts)
   LOOK.blockFar = 1e-6;   // (the shared angular blocks: the fallen stones below instead)
   function faces(root, tMat, st) {
-    const lo = LOD.tier === 0, ds = T.ds, bins = new Map(), A = lattice(7921, 29, 5), B = lattice(7922, 97, 11), R = rng(7923), EARTH = [0.36, 0.28, 0.2], SOD = [0.25, 0.275, 0.145];
+    const lo = LOD.tier === 0, ds = T.ds, bins = new Map(), A = lattice(7921, 29, 5), B = lattice(7922, 97, 11), R = rng(7923), EARTH = [0.36, 0.28, 0.2], BOULD = [0.3, 0.27, 0.235], SOD = [0.25, 0.275, 0.145];
     const bin = (k) => { if (!bins.has(k)) bins.set(k, { position: [], normal: [], color: [], uv: [], steep: [] }); return bins.get(k); };
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, half = [0, 1, 2].map(q => (EARTH[q] + SOD[q]) / 2);
@@ -647,11 +785,12 @@
       const turn = R() * TAU, wide = 1 + R() * 0.5, h = r * (0.45 + R() * 0.4), first = [], M = [];
       for (let c = 0; c <= nc; c++) M.push(c === nc ? M[0] : up.map((a, q) => {
         const b = turn + c / nc * TAU, k = 0.8 + R() * 0.4, u = Math.cos(b) * Math.cos(a) * r * wide * k, v = Math.sin(b) * Math.cos(a) * r * k, cs = Math.cos(turn), sn = Math.sin(turn), X = x + u * cs - v * sn, Z = z + u * sn + v * cs, Y = y + Math.sin(a) * h * (0.9 + k * 0.15);
-        return { p: [X, q ? Y : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 ? half : EARTH, k: q > up.length - 3 && r > 1.5 ? 0.3 : 1 };
+        return { p: [X, q ? Y : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 ? half : BOULD, k: q > up.length - 3 && r > 1.5 ? 0.3 : 1 };
       }));
       net(M, (c, p) => [p[0] - x, p[1] - y + r, p[2] - z], () => 'r' + Math.floor(x / 120) + ',' + Math.floor(z / 120)); st.crags++;
     };
-    for (const [x, z, r] of crags) if (!inCut(x, z) && (!lo || vrNear(x, z).dd < 60)) lump(x, z, r, lo ? 7 : 10, lo ? [-0.45, 0.2, 0.75, 1.5] : [-0.45, 0.05, 0.42, 0.8, 1.15, 1.5]);
+    const view = atS(VIEW_S, 1, 4.4), clear = [[view[0], view[1], 8]]; for (const H of HOMES) for (let k = 3; k < H.length; k += 5) clear.push([H[k], H[k + 1], Math.hypot(H[k + 2], H[k + 3]) / 2]);
+    for (const [x, z, r] of crags) if (!inCut(x, z) && !clear.some(([X, Z, d]) => Math.hypot(x - X, z - Z) < d + r * 1.3) && (!lo || vrNear(x, z).dd < 60)) lump(x, z, r, lo ? 7 : 10, lo ? [-0.45, 0.2, 0.75, 1.5] : [-0.45, 0.05, 0.42, 0.8, 1.15, 1.5]);
     for (const [x, z, r] of fallen) lump(x, z, r, 6, [-0.45, 0.35, 0.9, 1.5]);
     for (const g of bins.values()) API.ownRnd(() => {
       const b = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) b.setAttribute(k, new THREE.Float32BufferAttribute(g[k], 3));
@@ -663,24 +802,12 @@
   LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR, pulls, vergeAt, tMat }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1);
     const st = { views: 0, cane: 0, churches: 0, parks: 0, parkCars: 0, parkCells: 0, parkLines: 0, parkBays: 0, footway: 0, grass: 0, bushes: 0, cuts: 0, crags: 0, rock: 0 }, basalt = [0.3, 0.29, 0.28], basaltT = [0.38, 0.36, 0.34];
-    for (const [what, x, z, hd, sd, i, bl, bw] of marks) {
-      const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
-      if (what === 'view') {   // the viewpoint: a paved lay-by beside the road, a low parapet of dark basalt blocks on its outer edge
-        const yy = T.hy[i] - 0.25;
-        for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4, gy = Math.min(yy, G(px, pz));
-          box(g, px, gy - 0.6, pz, 1.7, yy - gy + 1.3, 0.5, hd, basalt, basaltT); }
+    let church = null;
+    for (const [what, x, z, hd] of marks) {
+      if (what === 'view') {   // (the viewpoint: its parapet in village())
         st.views++;
-      } else if (what === 'church') {   // the church: a plinth to the lowest corner, white walls, a gable roof of red iron, a bell tower at one end
-        const L = Math.min(bl, 24), W = Math.min(bw, 14), ca = Math.cos(hd), sa = Math.sin(hd); let lo = 1e9, hi = -1e9;
-        for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const y = G(x + ca * u - sa * v, z + sa * u + ca * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        const y0 = hi + 0.3, wall = [1.36, 1.13, 1.02], roof = [0.48, 0.25, 0.2], pane = [0.2, 0.24, 0.27], tx = x + ca * (L / 2 - 1.6), tz = z + sa * (L / 2 - 1.6);
-        box(g, x, lo - 0.4, z, L + 0.4, y0 - lo + 0.4, W + 0.4, hd, basalt, basaltT, true);   // (the plinth of basalt)
-        box(g, x, y0, z, L, 6, W, hd, wall, null, true);
-        gable(g, x, y0 + 6, z, L + 1, W + 1, 3.6, hd, roof, wall);
-        box(g, tx, y0 + 6, tz, 3.2, 6.5, 3.2, hd, wall, wall);   // (the bell tower over the front)
-        gable(g, tx, y0 + 12.5, tz, 3.6, 3.6, 1.6, hd, roof, wall);
-        for (let k = 0; k < 5; k++) { const u = -L / 2 + 2 + k * (L - 6.5) / 4; for (const v of [-1, 1]) box(g, x + ca * u - sa * v * (W / 2 + 0.02), y0 + 1.7, z + sa * u + ca * v * (W / 2 + 0.02), 1.1, 2.6, 0.08, hd, pane, null, true); }   // (the windows, their number and size an estimate)
-        box(g, x + ca * (L / 2 + 0.02), y0, z + sa * (L / 2 + 0.02), 0.08, 3, 1.8, hd, [0.36, 0.24, 0.16], null, true);   // (the door)
+      } else if (what === 'church') {
+        church = [x, z, hd];   // (drawn in village())
         st.churches++;
       }
       out.marks[what] = (out.marks[what] || 0) + 1;
@@ -700,6 +827,7 @@
       }
       tc.addTo(root, true);
     }
+    village(root, out, st, scen, church);
     faces(root, tMat, st); verges(root, out, matV, excluded, st);
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
