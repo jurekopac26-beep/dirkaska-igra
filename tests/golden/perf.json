@@ -511,11 +511,11 @@
   "jsMs": 1.41
  },
  "hafit": {
-  "calls": 109,
-  "maxCalls": 133,
-  "kverts": 472,
-  "maxKverts": 665,
-  "jsMs": 1.65
+  "calls": 117,
+  "maxCalls": 143,
+  "kverts": 529,
+  "maxKverts": 749,
+  "jsMs": 1.39
  },
  "kudowa": {
   "calls": 136,
