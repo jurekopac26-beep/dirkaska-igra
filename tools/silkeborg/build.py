@@ -58,8 +58,9 @@ PIT_BOX = [-40, 90, 1]   # (the garages: World's RB_LOOK.silkeborg.pitBox)
 WALLS = [[-200, 165, 1, 2.5]]
 # the barrier's shift [from, to, side, metres, ease]: on the left it comes in before the building by the back section (its corner 17 m from the centre line at 1156 m)
 WIDE = [[1156, 1160, -1, -12.5, 36]]
-# grandstands [from, to, side, rows, roof, sections, orange, name]: the two by the double left and the four along the run to the grandstand corner (OSM)
-STANDS = [[195, 240, 1, 7, 0, 2, 0, 'SKELLERUP'], [535, 600, 1, 7, 0, 4, 0, 'HÅRUP']]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front, line]: OSM's six, two by the double left and four along the run to the grandstand corner (line: the front
+# edge in the world, from J['bld']: 11.9 x 7.5 m each; from..to only keeps the roadside and the barriers)
+STANDS = [[195, 217, 1, 7, 0, 1, 0, '', 0, [-198.2, -124.5, -209.0, -119.5]], [217, 240, 1, 7, 0, 1, 0, '', 0, [-211.0, -118.4, -221.8, -113.3]], [535, 551, 1, 7, 0, 1, 0, '', 0, [-110.8, 158.0, -105.2, 168.5]], [551, 567, 1, 7, 0, 1, 0, 'HÅRUP', 0, [-103.7, 171.4, -98.1, 181.9]], [567, 583, 1, 7, 0, 1, 0, '', 0, [-96.3, 184.2, -90.7, 194.7]], [583, 600, 1, 7, 0, 1, 0, '', 0, [-84.4, 207.3, -76.8, 216.5]]]
 SECTORS = [750, 1500]
 REAL_KM = 2.3
 
@@ -200,7 +201,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.silkeborg.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 36 m (1120-1196 m): the run-off narrower there
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: by the double left and along the run to the grandstand corner
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front, line]: OSM's six small ones (11.9 x 7.5 m each; the user's choice, 25. 12. 2026), two by the double left and
+    // four along the run to the grandstand corner; line: the front edge [x, z, x, z] in the world; from..to only keeps the roadside and the barriers as with the two long ones before
     stands: %(stands)s,
     zaslon: { d: 84, side: -1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs silkeborg)
     sectors: %(sectors)s,   // the three sectors of the timing screens: to the grandstand corner, the infield and the forest, the south loop and the straight
@@ -211,7 +213,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), skh=skh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), real=REAL_KM, names='\n'.join(names), turns=turns,
-           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', ').replace('[[', '[[').replace('], [', '], ['),
+           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=json.dumps(STANDS, ensure_ascii=False),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'silkeborg.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

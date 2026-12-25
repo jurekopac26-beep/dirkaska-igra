@@ -174,6 +174,8 @@
         for (let k = 0; k < S; k++) { const k1 = (k + 1) % S; g.quadO(A[k], A[k1], Bq[k1], Bq[k], c0, [x, y - 4 * r, z], null, [c0, c0, c1, c1]); } }
       exclPush(x, z, r + 2); CR.avoid(x, z, r + 1); st.mounds++;
     }
+    for (const q of T.def.stands || []) if (q[9]) for (let d = q[0]; d <= q[1]; d += 5) {   // (nobody stands at the barrier in front of the small grandstands, as before them)
+      const i = T.idx((T.startS || 0) + d), o = q[2] * ((q[2] > 0 ? T.br : T.bl)[i] + 2); CR.avoid(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 4); }
     const CLAD = [0.4, 0.42, 0.44];   // (the 43 x 18 m hall on the right at 2080-2123 m: darker grey cladding, so it stands out less; the user's choice, 23. 12. 2026; an estimate, there is no source for its colour)
     const b6 = sk.bld || [], WALL = [[0.8, 0.78, 0.74], [0.76, 0.72, 0.64], [0.56, 0.33, 0.27], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.34, 0.35, 0.37], [0.44, 0.24, 0.19]];   // (quiet tones: nothing brighter than the road's own white lines)
     for (let k = 0; k < b6.length; k += 6) {   // a building: walls of white render, yellow or red brick or grey cladding, a low pitched roof (house)
@@ -210,9 +212,12 @@
       exclPush(x, z, 3); st.vrata++;
     }
     const open = (x, z) => (naCesti && naCesti(x, z, 0.3)) || tar(x, z, 0.3) || dirt(x, z, 0.3);   // (a fence opens where a side road, the circuit's asphalt or a path goes through)
-    const inStand = (i, o) => {   // (in a grandstand's plan, def.stands: from its front, 2.6 m behind the barrier, to 2.5 m behind its last row, 3 m past its ends)
+    const inStand = (i, o) => {   // (in a grandstand's plan, def.stands: from its front, 2.6 m behind the barrier, to 2.5 m behind its last row, 3 m past its ends; or from its own line)
       const m = ((i * T.ds - T.startS) % T.len + T.len) % T.len, bar = o > 0 ? T.br[i] : T.bl[i], d = Math.abs(o) - bar;
-      for (const [sa, sb, side, rows, , , , , front] of T.def.stands || []) if (side * o > 0 && m > sa - 3 && m < sb + 3 && d > Math.max(2.6, (front || 0) - bar) - 1.6 && d < Math.max(2.6, (front || 0) - bar) + rows * 0.95 + 2.5) return true;
+      for (const [sa, sb, side, rows, , , , , front, line] of T.def.stands || []) if (line) {   // (a stand on its own line: along it and out of it)
+        const [x0, z0, x1, z1] = line, L = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / L, tz = (z1 - z0) / L, x = T.px[i] + T.nx[i] * o - x0, z = T.pz[i] + T.nz[i] * o - z0, u = x * tx + z * tz, v = side * (z * tx - x * tz);
+        if (u > -3 && u < L + 3 && v > -1.6 && v < rows * 0.95 + 2.5) return true;
+      } else if (side * o > 0 && m > sa - 3 && m < sb + 3 && d > Math.max(2.6, (front || 0) - bar) - 1.6 && d < Math.max(2.6, (front || 0) - bar) + rows * 0.95 + 2.5) return true;
       return false;
     };
     const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds) && !inStand(i, o); };

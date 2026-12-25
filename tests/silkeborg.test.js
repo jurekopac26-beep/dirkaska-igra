@@ -64,14 +64,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       && P[3] > def.pitRow[0] && P[3] < def.pitRow[1] + 10 && def.walls.some(w => w[0] <= P[1] && w[1] >= P[2] && w[2] === 1),
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
 }
-// 5. the scenery data (tools/silkeborg/build.py): terrain and land cover round the track, the grandstands (named after the villages they
-// face), the sand round the circuit (OSM), the three burial mounds (one by barrow corner, within 60 m of the road), the buildings and the fences
+// 5. the scenery data (tools/silkeborg/build.py): terrain and land cover round the track, the six small grandstands (OSM's, each on its own
+// front line at its real place, 36-49 m from the centre line), the sand round the circuit (OSM), the three burial mounds (one by barrow corner, within 60 m of the road), the buildings and the fences
 {
   const sk = def.sk, gomila = def.names.find(c => c[0] === 'Ovinek pri gomili'), dG = near(gomila[1], gomila[2]).d;
   const mounds = sk.mounds.map(([x, z, r, h]) => ({ ...near(x, z), r, h })), byCorner = mounds.find(m => m.off < 60 && Math.abs(m.d - dG) < 80);
+  const tr = def.stands.map(s => { const [x0, z0, x1, z1] = s[9]; return { ...near((x0 + x1) / 2, (z0 + z1) / 2), L: Math.hypot(x1 - x0, z1 - z0) }; });
   const inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
-  check('scenery: terrain and land cover 300 m and more round the whole track; 2 grandstands (SKELLERUP, HÅRUP); the sand (5 or more outlines), 3 burial mounds 2-3 m high (one by barrow corner, within 60 m of the road), buildings and fences',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 2 && def.stands.map(s => s[7]).join() === 'SKELLERUP,HÅRUP' && sk.sand.length >= 5 && sk.sand.every(p => p.length >= 8)
+  check('scenery: terrain and land cover 300 m and more round the whole track; the 6 small OSM grandstands 11.9 m long at their real places, two by the double left and four before the grandstand corner; the sand (5 or more outlines), 3 burial mounds 2-3 m high (one by barrow corner, within 60 m of the road), buildings and fences',
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 6 && tr.every(q => Math.abs(q.L - 11.9) < 0.2 && q.off > 30 && q.off < 46) && tr.filter(q => q.d > 200 && q.d < 235).length === 2 && tr.filter(q => q.d > 520 && q.d < 610).length === 4 && sk.sand.length >= 5 && sk.sand.every(p => p.length >= 8)
       && sk.mounds.length === 3 && mounds.every(m => m.h >= 2 && m.h <= 3) && !!byCorner && sk.bld.length / 6 >= 8 && sk.fence.length >= 8,
     `${sk.sand.length} sand outlines, mounds ${mounds.map(m => Math.round(m.off) + ' m off at ' + Math.round(m.d) + ' m').join(', ')}, ${sk.bld.length / 6} buildings, ${sk.fence.length} fences`);
 }
