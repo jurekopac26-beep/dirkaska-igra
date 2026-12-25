@@ -23,7 +23,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.savusavu) return;
   const API = World.api, L = API.PL_LOOK.savusavu;
-  const { box, caGround, caSlope, cyl, ico, lerp, rng, rpHash, vary, vrLC, vrNear, vrWater } = API;
+  const { box, caGround, caSlope, cyl, ico, lerp, rng, rpHash, vary, vrLC, vrLCf, vrNear, vrWater } = API;
   let T, LOD; API.sync.push(() => { ({ T, LOD } = API); });
 
   // the far sea: Savusavu bay and the Koro Sea seen from the ridge, open blue water instead of the default grey-blue
@@ -46,16 +46,17 @@
     145, 175];
   // no source for them on this coast: cushions of alpine flowers, loose blocks at the foot of the cuts, crags
   L.flowers = 0; L.blockFar = 0.01; L.cragFar = 0.01;
-  // nor for loose boulders in the grass, the forest and the gardens (rock only where the land-cover map has bare ground); the small stones by the road
-  // in basalt greys (the shared list's orange one off)
-  L.noRockLC = [0, 1, 2, 3]; L.rockCols = [[0.34, 0.33, 0.3], [0.3, 0.29, 0.27], [0.37, 0.35, 0.31], [0.27, 0.27, 0.26]];
+  // nor for loose boulders in the grass, the forest and the gardens, nor on the track data's »bare ground« (class 7, cells of a low vegetation index in
+  // one satellite picture): the land-cover map itself (ESA WorldCover 2021, 10 m) has grass and built-up ground there, OpenStreetMap houses and yards.
+  // The small stones by the road in basalt greys (the shared list's orange one off)
+  L.noRockLC = [0, 1, 2, 3, 7]; L.rockCols = [[0.34, 0.33, 0.3], [0.3, 0.29, 0.27], [0.37, 0.35, 0.31], [0.27, 0.27, 0.26]];
   // the verge grown over to the asphalt (the shared pale gravel strip off), the bare shoulder only in places, few onlookers (CLAUDE.md)
   L.verge = [0.285, 0.35, 0.215, 0.72]; L.fansK = 0.25;
   // no ditch beside the road (the look only): the shared one is a single dark straight line from the chase camera, and no source says where drains run here
   L.flatV = [[-90, 4000, -1], [-90, 4000, 1]];
   // the ground beside the road: in the satellite's 10 m picture the asphalt, the roofs and the grass run together into a pale mixture; within some
   // 20 m of the barrier the ground goes back to grass here, in greener and drier patches, so that no straight edge runs beside the road
-  const gcol0 = L.gcol;
+  const gcol0 = L.gcol, YARD = [0.5, 0.475, 0.415]; L.scree = [0.47, 0.455, 0.385];
   L.gcol = (x, z, A, c, dd) => {
     if (gcol0) gcol0(x, z, A, c, dd);
     if (A < 0.8) return;
@@ -63,8 +64,15 @@
     // grass 0.67 : 1 : 0.55, forest 0.45 : 1 : 0.49; the picture on the screen comes out about as the square of these colours' ratios
     const wood = vrLC(x, z), dark = wood === 1 || wood === 2;
     if (c[1] > c[0] && c[1] > c[2]) { const kr = dark ? 0.69 : 0.79, kb = dark ? 0.6 : 0.62; for (const [q, k] of [[0, kr], [2, kb]]) { const v = c[1] * k; if (c[q] < v) c[q] = lerp(c[q], v, 0.8); } }
-    if (!(dd < 26)) return;
+    const bare = vrLCf(x, z, 7); if (!(dd < 26) && !(bare > 0.02)) return;
     const a = Math.sin(x * 0.31 + 1.7 * Math.sin(z * 0.17)), b = Math.sin(z * 0.27 + 1.9 * Math.sin(x * 0.13)), f = Math.sin(x * 0.93 + z * 0.41) * Math.sin(z * 0.87 - x * 0.33), n = 0.5 + 0.25 * (a + b);
+    // the track data's »bare ground« (see L.noRockLC): grass with trodden, grey-brown patches on about a quarter of it (the yards as measured there,
+    // 1.13 : 1 : 0.82, about 1.5 times as bright as the grass) instead of orange scree
+    if (bare > 0.02) {
+      const y = Math.max(0, Math.min(1, (0.25 * (a - b) + 0.18 * f + 0.06) * 3.2)), k = Math.min(1, bare * 1.35), q = [lerp(0.33, YARD[0], y), lerp(0.415, YARD[1], y), lerp(0.25, YARD[2], y)];
+      for (let j = 0; j < 3; j++) c[j] = lerp(c[j], q[j] * (0.95 + 0.08 * f), k);
+      if (!(dd < 26)) return;
+    }
     const w = Math.max(0, Math.min(1, (24 - dd + 6 * (n - 0.5)) / 20)) * (dd < 0.05 ? 0.55 : 0.8), d = 0.94 + 0.09 * f;
     const g = dark ? [0.185 + 0.05 * n, 0.27 + 0.05 * n, 0.155 + 0.03 * n] : [0.265 + 0.1 * n * n, 0.345 + 0.045 * n, 0.205 + 0.035 * n];
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], g[q] * d, w);
