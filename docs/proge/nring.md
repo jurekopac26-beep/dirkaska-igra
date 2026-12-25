@@ -177,3 +177,13 @@ Samo videz: potek, širine, črta trka in fizika so nespremenjeni. Vse v `js/wor
 - **Krpe na asfaltu**: prosojnost 0,6 (prej neprosojne svetle plošče); mesta ista.
 - **Popis brez popravka v tej veji**: makadamske poti s topimi konci tik za ograjo (0,6, 1,1, 7,0, 15,9, 17,5 km; `js/world-stavbe.js`, skupna datoteka); krošnje in debla dreves ter izkop podvoza 18,72 km (`js/world.js`, partyslo); zelo živi rdeče-beli robniki (barva v OSM ni zapisana, brez vira se ne spreminja).
 - **Meritve** (telefon): 163 klicev na sliko (največ 181), 420 tisoč oglišč (največ 460; prej 389 / 410, meja proge v testu 462). Ograja je najdražji del; več vrst v prerezu bi mejo preseglo. `world.test.mjs` (golden) pade zaradi novega videza (`rob`); osveži ga `golden.yml`.
+
+### Drugi krog (25. 12.)
+
+Samo videz; potek, širine, trki in fizika so nespremenjeni, robniki tudi (o njih odloča uporabnik). Spremenjena sta `js/world-nring.js` in `js/tracks/nring.js`.
+
+- **Oznake na javnih cestah** (`javneCrte`, črka za vsak trak iz `javne`; OSM `lanes`, `lane_markings`, `overtaking`, © OpenStreetMap contributors, ODbL, dostop 25. 12. 2026): robni črti in sredinska, prekinjena, kjer je prehitevanje dovoljeno, in neprekinjena pri `overtaking=no`; tripasovne imajo dve ločilni. Brez črt so trakovi z `lane_markings=no`, enopasovni in ozki; v križiščih, na parkiriščih in na progi se črte prekinejo. Dolžina črtic (4 m, presledek 8 m), širina in obledelost so **ocena**. Isti klic risanja kot asfalt.
+- **Gozdna tla** (OSM `landuse=forest`, ESA WorldCover): rjavkasto listje in iglice segajo po vsem gozdu, tudi v vrzeli med krošnjami; prej je bila nad 14 m od ograje med drevesi zelena trata. Odtenek je **ocena**.
+- **Asfalt**: krp in zalitih razpok je približno pol manj (`roadWear` 0,5; OSM: glavnina `surface=asphalt`), lastne krpe proge so daljše, temnejše in z mehkimi konci, katran je bledejši (**ocena**).
+- **Popis brez popravka**: svetle krpe s trdim robom so skupna obraba ceste (`roadWear` v `js/world.js`); topi konci makadamskih poti (`js/world-stavbe.js`); krošnje in izkop podvoza 18,72 km (`js/world.js`); masivni goli oporniki mostu 19,7 km (oblika v OSM ni zapisana); prečna bankina javnih cest (širina v OSM ni zapisana).
+- **Meritve** (telefon): 163 klicev na sliko (največ 181), 420 tisoč oglišč (največ 460), enako kot prej.

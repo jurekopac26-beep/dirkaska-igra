@@ -24,11 +24,11 @@
   // the forest by the road (ESA WorldCover: ~76 % of the 8-60 m band is woods, the land cover 66 % since tools/proga/nring-rastje.py): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
   // thinned out to NR_T1 m (the strip the road keepers clear behind the rails); the floor there litter and moss, not a mown lawn (nrForestFloor)
   const NR_T0 = 2.0, NR_T1 = 4.5;
-  function nrForestFloor(P) {   // NR.colMod: in the woods the mown verge ends ~2 m past the barrier, the forest floor from ~4 m (lighter where no crown is above)
+  function nrForestFloor(P) {   // NR.colMod: in the woods the mown verge ends ~2 m past the barrier, the forest floor from ~4 m (fallen leaves and needles, browner than the grass; lighter where no crown is above) and on through the woods, also in the gaps between the crowns
     const fl = API.nrLCf;
-    return (x, z, c, dd) => { if (dd >= 14 || dd < 1.2) return; const fo = fl(x, z, 1); if (fo < 0.05) return;
-      const m = P.n3(x, z), t = fo * sstep(1.2, 4, dd) * (1 - sstep(9, 14, dd)) * 0.8;
-      c[0] = lerp(c[0], 0.56 + m * 0.16, t); c[1] = lerp(c[1], 0.52 + m * 0.1, t); c[2] = lerp(c[2], 0.52 + m * 0.06, t); };
+    return (x, z, c, dd) => { if (dd < 1.2) return; const fo = fl(x, z, 1); if (fo < 0.05) return;
+      const m = P.n3(x, z), t = fo * sstep(1.2, 4, dd) * lerp(0.86, 0.7, sstep(9, 30, dd));
+      c[0] = lerp(c[0], 0.7 + m * 0.26, t); c[1] = lerp(c[1], 0.52 + m * 0.12, t); c[2] = lerp(c[2], 0.56 + m * 0.08, t); };
   }
 
   /* The bare, littered and shaded patches of the roadside ground (soil of js/world-chase-bt6.js, laid by the chase groups' files) with no outline:
@@ -308,19 +308,19 @@
         if (RD() < 0.05 + 0.4 * hv) { const t = RD();
           if (t < 0.7) { const hw = 3.2 + RD() * 1.1; put(i, Math.max(2, Math.round(hw / ds)), (RD() - 0.5) * 1.6, hw, Math.floor(RD() * 16), 0.62 + RD() * 0.33, 3); }   // words (the cell's 2:1)
           else put(i, 1, (RD() - 0.5) * 4, 1.8 + RD() * 0.4, t < 0.85 ? 16 + Math.floor(RD() * 4) : 20 + Math.floor(RD() * 4), 0.7 + RD() * 0.25, 3); }   // signs, flags
-        if (RD() < 0.11) put(i, 5 + Math.floor(RD() * 4), (RD() - 0.5) * 6, 1.2 + RD() * 0.6, 24 + Math.floor(RD() * 2), 0.9, 1);   // tar snakes
-        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (T.wAt(i) - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 0.6, 0); }   // repair patches (worn into the old asphalt, not laid on it)
+        if (RD() < 0.11) put(i, 5 + Math.floor(RD() * 4), (RD() - 0.5) * 6, 1.2 + RD() * 0.6, 24 + Math.floor(RD() * 2), 0.6, 1);   // tar snakes
+        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 4 + 2 * Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (T.wAt(i) - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 0.5, 0); }   // repair patches (worn into the old asphalt, not laid on it: a little darker than it, long, their ends thinning out)
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = RD() < 0.6 ? 2 : 1; n > 0; n--) put((c.i0 - 8 - Math.floor(RD() * 22) + N) % N, 10 + Math.floor(RD() * 5), (RD() - 0.5) * 1.2, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.55 + RD() * 0.3, 2, true);   // tyre marks into the corner
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under tar under tyre marks under paint)
       const rbs = new Map();
       for (const [i0, n, c, hw, cell, a, , fol] of dcs) {
         const key = Math.floor(i0 / CH); let rb = rbs.get(key); if (!rb) rbs.set(key, rb = new RB(true, true));
-        const cu = cell % 4, cv = Math.floor(cell / 4), u0 = cu / 4 + 1 / 512, u1 = (cu + 1) / 4 - 1 / 512, vt = 1 - cv / 8 - 1 / 1024, vb = 1 - (cv + 1) / 8 + 1 / 1024, col = [1, 1, 1, a];
+        const cu = cell % 4, cv = Math.floor(cell / 4), u0 = cu / 4 + 1 / 512, u1 = (cu + 1) / 4 - 1 / 512, vt = 1 - cv / 8 - 1 / 1024, vb = 1 - (cv + 1) / 8 + 1 / 1024, krpa = cell >= 28, ton = krpa ? 0.42 : 1, col = [ton, ton, ton, a], rob = krpa ? [ton, ton, ton, 0] : col;
         let pr = -1;
         for (let k = 0; k <= n; k++) {
           const i = (i0 + k) % N, lm = Math.max(0, T.wAt(i) - 0.5 - hw), cc = clamp((fol ? (T.gl || T.rl)[i] : 0) + c, -lm, lm), v = vb + (vt - vb) * k / n;
-          const r = rb.row([Pt(i, cc - hw, 0.05), Pt(i, cc + hw, 0.05)], [col, col], [[u0, v], [u1, v]]);
+          const r = rb.row([Pt(i, cc - hw, 0.05), Pt(i, cc + hw, 0.05)], k % n ? [col, col] : [rob, rob], [[u0, v], [u1, v]]);
           if (pr >= 0) rb.link(pr, r, 0, 1); pr = r;
         }
       }
@@ -623,13 +623,14 @@
     // the public roads beside the long straight (def.javne, from OpenStreetMap: tools/proga/nring-ceste.py): each strip an outline like a car park's (mitred
     // edges: the quads of a strip meet without a gap), the concrete barrier beside them and the poles of a power line
     const ceste = [], zidJ = [], drogJ = [], zidP = [];
-    for (const [vr, w, q] of def.javne || []) { const c = []; for (let k = 0; k < q.length; k += 2) c.push([q[k], q[k + 1]]);
+    let nJ = 0;
+    for (const [vr, w, q] of def.javne || []) { const c = []; nJ++; for (let k = 0; k < q.length; k += 2) c.push([q[k], q[k + 1]]);
       if (vr === 1) { zidJ.push(c); continue; } if (vr === 2) { drogJ.push(c); continue; } if (vr === 3) { zidP.push(c); continue; } if (vr !== 0 || c.length < 2) continue;
       const u = []; for (let k = 0; k + 1 < c.length; k++) { const dx = c[k + 1][0] - c[k][0], dz = c[k + 1][1] - c[k][1], l = Math.hypot(dx, dz) || 1; u.push([dx / l, dz / l]); }
       const A = [], B = [];
       for (let k = 0; k < c.length; k++) { const a = u[Math.max(0, k - 1)], b = u[Math.min(u.length - 1, k)]; let tx = a[0] + b[0], tz = a[1] + b[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
         const h = w / 2 / Math.max(0.6, tx * a[0] + tz * a[1]); A.push([c[k][0] - tz * h, c[k][1] + tx * h]); B.push([c[k][0] + tz * h, c[k][1] - tx * h]); }
-      const p = A.concat(B.slice().reverse()), X = p.map(e => e[0]), Z = p.map(e => e[1]); ceste.push({ w, c, u, A, B, p, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
+      const p = A.concat(B.slice().reverse()), X = p.map(e => e[0]), Z = p.map(e => e[1]); ceste.push({ w, c, u, A, B, p, crte: (def.javneCrte || '')[nJ - 1], x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
     }
     const naPark = (x, z, m) => { for (const K of parks) if (inPark(K, x, z, m)) return true; for (const K of ceste) if (inPark(K, x, z, m)) return true; return naKraku(x, z, m + 0.8); };
     // Döttinger Höhe: a farm fence along the fields on both sides of the long straight (wooden posts, two rails)
@@ -737,7 +738,7 @@
             for (let n = 1; n + 1 < q.length; n++) { const [a, b, d] = [q[0], q[n], q[n + 1]], ar = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]); if (Math.abs(ar) < 0.02) continue;
               const w3 = ar > 0 ? [a, d, b] : [a, b, d]; g.tri(...w3.map(V), ...w3.map(p => tone(p[0], p[1])), ...w3.map(p => [p[0] / 8, -p[1] / 8])); } }
         } };
-      // the public roads: plain asphalt on the terrain (their markings are not in the sources: none drawn); over the cutting of a road that passes under the
+      // the public roads: plain asphalt on the terrain (their markings: further down); over the cutting of a road that passes under the
       // track (P.br) a public road goes level from rim to rim, on a concrete deck with parapets
       const hCesta = (x, z) => { let h = nrGround(x, z);
         for (const b of P.br) { const dx = x - b.x, dz = z - b.z, al = dx * b.tx + dz * b.tz, lat = dx * b.nx + dz * b.nz; if (Math.abs(al) >= 20 || lat >= b.r1 || lat <= -b.r0) continue;
@@ -756,6 +757,19 @@
             for (const p of e) box(g, p[0], p[1] - 0.3, p[2], l / n + 0.04, 1.2, 0.22, rt, conc, null, true); }
         }
       }
+      // the public roads' markings (def.javneCrte, a letter for each strip of def.javne, from OpenStreetMap's lanes, lane_markings and overtaking): lines along both
+      // edges, between the lanes dashes of 4 m with gaps of 8 m, unbroken where overtaking is forbidden; worn white on the asphalt's own picture (the same draw);
+      // none across a junction, a car park or the track
+      for (const K of ceste) { if (!K.crte || K.crte === '-') continue;
+        const V = (p) => [p[0], hCesta(p[0], p[1]) + 0.12, p[1]], polna = K.crte === 'P', h = K.w / 2, pas = K.w > 10 ? [-K.w / 6, K.w / 6] : [0], drugi = ceste.filter(q => q !== K && q.x1 > K.x0 && q.x0 < K.x1 && q.z1 > K.z0 && q.z0 < K.z1);
+        const at = (k, f, o) => { const e = o / h, P0 = (j) => [K.c[j][0] + (K.A[j][0] - K.c[j][0]) * e, K.c[j][1] + (K.A[j][1] - K.c[j][1]) * e], a = P0(k), b = P0(k + 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+        const prosto = (p) => !drugi.some(q => inPark(q, p[0], p[1], 0.2)) && !parks.some(q => inPark(q, p[0], p[1], 0.2));
+        for (const [o, crtk] of [[-h + 0.3, 0], [h - 0.3, 0], ...pas.map(q => [q, polna ? 0 : 1])]) { let s0 = 0;
+          for (let k = 0; k + 1 < K.c.length; k++) { const l = Math.hypot(K.c[k + 1][0] - K.c[k][0], K.c[k + 1][1] - K.c[k][1]), D = crtk ? 12 : 8;
+            for (let n = Math.floor(s0 / D); n * D < s0 + l; n++) { const a = Math.max(0, n * D - s0) / l, b = Math.min(l, n * D + (crtk ? 4 : 8) - s0) / l; if (b - a < 0.3 / l) continue;
+              if (![a, (a + b) / 2, b].every(f => prosto(at(k, f, o)))) continue;
+              const t = zaOgr([at(k, a, o + 0.08), at(k, b, o + 0.08), at(k, b, o - 0.08), at(k, a, o - 0.08)]); if (t.length >= 3) { lay(pk.get(K.c[k][0], K.c[k][1]), t, [2.3, 2.3, 2.2], V); nPr.crte = (nPr.crte || 0) + 1; } }
+            s0 += l; } } }
       for (const c of zidJ) for (let k = 0; k + 1 < c.length; k++) {   // the concrete barrier beside the road (barrier=jersey_barrier): 0.81 m high, in pieces of up to 4 m
         const a = c[k], b = c[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 4)), rt = Math.atan2(b[1] - a[1], b[0] - a[0]);
         for (let q = 0; q < n; q++) { const P0 = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], P1 = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], x = (P0[0] + P1[0]) / 2, z = (P0[1] + P1[1]) / 2;
