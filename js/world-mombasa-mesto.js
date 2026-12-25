@@ -140,7 +140,7 @@
   };
 
   /* A low pitched roof of iron sheets behind the parapet (the roofs of the old town are a flat slab or such a roof, both within a parapet:
-     the public description in docs/zasluge/mombasa.md): a share of the smaller houses, more in the old town; sheets in a few tones. */
+     the public description in docs/proge/mombasa.md): a share of the smaller houses, more in the old town; sheets in a few tones. */
   World.ext.mombasaPlocevina = function (g, bx, bz, Lb, Wb, ang, y, d) {
     const { crH } = A; if (Lb * Wb > 200 || Lb < 4 || Wb < 4 || crH(bx, bz, 96) > (d > SREDISCE && d < 1110 ? 0.55 : 0.3)) return;
     const ca = Math.cos(ang), sa = Math.sin(ang), a = Lb / 2 - 0.3, b = Wb / 2 - 0.3, n = Math.max(3, Math.round(Lb / 2.4)), rja = crH(bx, bz, 97) < 0.4;

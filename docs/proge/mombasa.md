@@ -138,7 +138,7 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 
 ## Videz 25. 12. 2026 (razlike od resničnega kraja, od najbolj vidne)
 
-Fizika, potek ceste in širine so nespremenjeni. Odprto licenciranih fotografij ni bilo mogoče pogledati (omrežje seje jih ne dovoli); podlaga so OSM in dejstva iz javnih opisov (`docs/zasluge/mombasa.md`).
+Fizika, potek ceste in širine so nespremenjeni. Odprto licenciranih fotografij ni bilo mogoče pogledati (omrežje seje jih ne dovoli); podlaga so OSM in dejstva iz javnih opisov (spodaj).
 
 | Razlika | Vir | Popravek |
 |---|---|---|
@@ -150,3 +150,5 @@ Fizika, potek ceste in širine so nespremenjeni. Odprto licenciranih fotografij 
 | ribnika z risanimi valovi | OSM: vodna ovira golf igrišča | mirna temna voda brez vzorca |
 
 Ostane: uličnih svetilk, dreves in drogov OSM tu nima, zato niso dodani; pusto zelenje ob obali in oblika krošenj; robnik na koncu tlaka pri križiščih.
+
+Viri (samo dejstva, brez prenosa besedil ali slik): bele stene z modro v središču ([Nation](https://nation.africa/kenya/counties/mombasa/paint-town-houses-white-orders-mombasa-county-20600), [Standard](https://standardmedia.co.ke/counties/article/2001287784/court-stops-painting-of-buildings-in-mombasa)), rdeči tlakovci na pločnikih ([Nation](https://www.nation.co.ke/counties/mombasa/Artificial-grass-make-Mombasa-green/1954178-4715226-99mxdcz/index.html)), sprehajališče s palmami ob obali ([Kenyans](https://www.kenyans.co.ke/node/58323)), strehe starega dela ([World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html)).
