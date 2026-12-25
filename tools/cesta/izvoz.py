@@ -61,6 +61,8 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Spa: the service road at the corner after the long straight (2519 m, left) meets the circuit behind an asphalt run-off wider
          # than the 22 m a strip could run inside the barrier's line until 24. 11. 2026; at 30 m it is drawn (under the run-off, out past the fence)
          'spa': dict(kinds={'raceway'}),
+         # Vaoala: the drive on the right at 822 m is mapped only ~30 m out; it ends on open ground (end 2: no straight dark edge)
+         'vaoala': dict(potoni=[(822, 1)]),
          # Biķernieki and Buriram: the ways that cross a run-off (a sand trap or a pale asphalt apron the game draws from the edge to
          # the barrier's far line, T.gravL/gravR): the strip would lie on it, 2 mm under its surface (most of them stranske drops anyway:
          # the barrier stands more than 22 m out; 2961 m left, 2481 m and 3755 m right it would draw them); Buriram 1728 m left: a 28 m

@@ -103,6 +103,8 @@ for (const id of process.argv.slice(2)) {
     ima: [].concat(d.sideRoads || [], d.junctions || [], d.views || []).filter(e => typeof e[0] === 'number' && typeof e[1] === 'number').map(e => [e[0], e[1]]).concat(lanes(T, d)),
     // the side roads of the track's own model (def.sideRoads, driven on): [m, side, half width, [x, z, ...]] for izvoz.py --b (their width by the same rule)
     sb: (d.sideRoads || []).map(e => [e[0], e[1], e[7], e[10].filter((v, i) => i % 3 !== 2).map(r)]),
+    // the invisible barriers (m from the centre line at every sample, left and right) for zivice.py's ZA_OGRAJO
+    ograja: [Array.from(T.bl, r), Array.from(T.br, r)],
     pulls: (d.pulls || []).filter(p => typeof p[0] === 'number').map(p => [p[0], p[1], p[2]]) };   // (World.gore's car parks [x, z, r]: no road across them)
 }
 process.stdout.write(JSON.stringify(out));

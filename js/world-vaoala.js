@@ -6,8 +6,8 @@
 //     of the climbing vine (Merremia peltata, the lime-green vine that smothers the forest edges and the clearings of Upolu) over the shrubs;
 //   - the open ground (lc 0) and the villages (lc 3, or a house of OpenStreetMap within 30 m): gardens beside the houses, banana and
 //     breadfruit, a few clumps of fern and bush between them;
-//   - the three hedges OpenStreetMap maps in Vaoala (barrier=hedge), drawn as hedges of croton (red, yellow and green leaves: an assumption,
-//     OpenStreetMap gives no species; croton is the common hedge plant of Samoan villages);
+//   - the two car parks OpenStreetMap maps by the road (amenity=parking), empty; the hedges (barrier=hedge) are js/world-zivice.js' and the
+//     mouths of the side roads def.stranske (js/world-cesta.js): third phase, 24. 12. 2026;
 //   - OpenStreetMap's houses (def.bld) as the houses of a Samoan village (one storey of painted block walls on a raised concrete floor, a low
 //     hipped roof of corrugated iron) instead of the shared world's alpine huts (below, »houses«);
 //   - behind that edge, 14-36 m from the road where the land cover is forest or bush, a second, denser band: the vine's big blankets, tree
@@ -39,21 +39,16 @@
     a.needsUpdate = true;
   };
 
-  // the hedges of OpenStreetMap (tools/vaoala/vaoala.json, walls: barrier=hedge), in the game's metres (the extract's frame + 1.1, -1.1)
-  const HEDGES = [
-    [-342.6, 487.4, -323, 495.4],
-    [-428.7, 445.6, -316.5, 490.8],
-    [-339.8, 528.8, -323, 495.4],
-  ];
-
-  // more of OpenStreetMap's own, in the same frame: the two shade houses of the market garden behind the produce shops of Letava
+  // more of OpenStreetMap's own, in the frame of def.bld (read anew on 24. 12. 2026; until then these stood 1-3 m south of the map): the two shade houses of the market garden behind the produce shops of Letava
   // (landuse=greenhouse_horticulture, ~26 x 6 m each), the two produce shops (shop=greengrocer: their stalls go between the shop and the
   // road; the shops themselves are the shared world's houses), the village's court in Vaoala (leisure=pitch, sport=basketball) and the
   // three rows of trees (natural=tree_row; OpenStreetMap gives no species: breadfruit, the common shade tree of the villages, an assumption)
-  const SHADE = [[-81.9, 290.9, -56.2, 276.7, -53.0, 282.5, -78.7, 296.7], [-85.4, 284.5, -59.8, 270.3, -56.5, 276.2, -82.2, 290.4]];
-  const SHOPS = [[-91.0, 291.0], [-102.9, 302.0]];
-  const COURT = [-371.2, 612.3, -332.4, 628.3, -338.6, 643.5, -377.5, 627.5];
-  const ROWS = [[-221.0, 531.7, -241.8, 579.1], [-288.4, 514.7, -297.9, 546.4], [-298.0, 484.1, -315.2, 547.4, -310.0, 564.0]];
+  const SHADE = [[-82.1, 289.6, -56.4, 275.5, -53.2, 281.2, -78.9, 295.4], [-85.7, 283.3, -60.0, 269.1, -56.7, 274.9, -82.5, 289.1]];
+  const SHOPS = [[-89.8, 289.0], [-103.2, 300.5]];
+  const COURT = [-371.8, 609.4, -333.0, 625.3, -339.2, 640.4, -378.1, 624.5];
+  const ROWS = [[-221.4, 529.2, -242.3, 576.3], [-288.9, 512.3, -298.4, 543.8], [-298.5, 481.9, -315.7, 544.8, -310.6, 561.3]];
+  // the two car parks (amenity=parking, ways 1458857455 and 1480468707): no surface is mapped, so gravel (an assumption), no lines, no cars
+  const PARKS = [[-280.5, 566.1, -261.5, 578.1, -267.8, 588.0, -286.8, 575.9], [-369.3, 323.2, -358.6, 314.7, -350.6, 329.6, -357.5, 334.1]];
   const box = World.box;
 
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -95,7 +90,7 @@
     ico(g, x, y + r * 0.35, z, r, 0.55, mix(VINE, VINE2, q), r_, 0.3);
   }
 
-  const CLOTH = [0.12, 0.3, 0.17], CLOTH2 = [0.16, 0.36, 0.2], POST = [0.6, 0.6, 0.58], CONC = [0.62, 0.6, 0.56], PAINT = [0.86, 0.86, 0.82];
+  const CLOTH = [0.13, 0.31, 0.18], CLOTH2 = [0.14, 0.33, 0.19], POST = [0.6, 0.6, 0.58], CONC = [0.62, 0.6, 0.56], PAINT = [0.86, 0.86, 0.82];
   const AWN = [[0.2, 0.42, 0.66], [0.72, 0.2, 0.16]], WOOD = [0.5, 0.36, 0.22], FRUIT = [[0.86, 0.76, 0.2], [0.42, 0.6, 0.16], [0.42, 0.3, 0.18], [0.5, 0.36, 0.3]];
   // a quad seen from both sides (the shade cloth: the camera sees its roof from the hill above and its underside from the road)
   function quad2(g, a, b, c, d, col) { g.tri(a, b, c, col, col, col); g.tri(a, c, d, col, col, col); g.tri(a, c, b, col, col, col); g.tri(a, d, c, col, col, col); }
@@ -108,7 +103,7 @@
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
       const [ax, az] = P(i, j), [bx, bz] = P(i + 1, j), [cx, cz] = P(i + 1, j + 1), [dx, dz] = P(i, j + 1), mx = (ax + cx) / 2, mz = (az + cz) / 2;
       if (!clear(mx, mz, 1.2)) continue; const g = get(mx, mz); if (!g) continue; n++;
-      quad2(g, [ax, top(ax, az), az], [bx, top(bx, bz), bz], [cx, top(cx, cz), cz], [dx, top(dx, dz), dz], (i + j) % 2 ? CLOTH : CLOTH2);
+      quad2(g, [ax, top(ax, az), az], [bx, top(bx, bz), bz], [cx, top(cx, cz), cz], [dx, top(dx, dz), dz], i % 2 ? CLOTH : CLOTH2);   // (the cloth in strips across the length, their tones nearly the same: a chequerboard before)
       const side = (x0, z0, x1, z1) => quad2(g, [x0, caGround(x0, z0) + 0.4, z0], [x1, caGround(x1, z1) + 0.4, z1], [x1, top(x1, z1), z1], [x0, top(x0, z0), z0], CLOTH);
       if (j === 0) side(ax, az, bx, bz); if (j === nv - 1) side(dx, dz, cx, cz); if (i === 0) side(ax, az, dx, dz); if (i === nu - 1) side(bx, bz, cx, cz);
       for (const [x, z] of [[ax, az], [bx, bz], [cx, cz], [dx, dz]]) if (clear(x, z, 0.6)) { const y = caGround(x, z); cyl(g, x, y - 0.2, z, 0.05, H + 0.2, 4, POST); }
@@ -123,6 +118,19 @@
     for (const [a, b] of [[-1.35, -0.7], [1.35, -0.7], [-1.35, 0.7], [1.35, 0.7]]) { const [px, pz] = at(a, b); cyl(g, px, y, pz, 0.04, 2.3, 4, POST); }
     for (let k = 0; k < 4; k++) { const [px, pz] = at(-1.35 + 0.675 * k + 0.3375, 0); box(g, px, y + 2.25, pz, 0.675, 0.05, 1.6, rot, AWN[(k + q) % 2]); }
     for (let k = 0; k < 5; k++) { const [px, pz] = at(-0.9 + 0.45 * k, -0.1 + 0.1 * (k % 2)); ico(g, px, y + 0.88, pz, 0.2, 0.7, FRUIT[(k + q) % 4], () => 0.5, 0); }
+  }
+  // a garden's croton: a low green bush with a few coloured leaves standing out of it (a plain red or yellow ball read as a painted boulder)
+  function croton(g, x, y, z, q, r_) {
+    ico(g, x, y + 0.42, z, 0.62, 0.9, [0.2, 0.38, 0.13], r_, 0.3);
+    for (let k = 0; k < 8; k++) { const col = CROTON[Math.floor(rpHash(k, q * 977) * 4)]; frond(g, x, y + 0.45, z, (k + q) / 8 * 6.283, 0.8 + 0.25 * rpHash(k, q * 331), 0.17, 0.5, -0.1 - 0.25 * (k % 2), sh([0.24, 0.42, 0.14], 0.9), sh(col, 0.85)); }
+  }
+  // a car park: its outline draped over the ground in cells of ~1.5 m, the gravel's tone a little uneven
+  function park(get, p) {
+    const nu = Math.max(2, Math.ceil(Math.hypot(p[2] - p[0], p[3] - p[1]) / 1.5)), nv = Math.max(2, Math.ceil(Math.hypot(p[6] - p[0], p[7] - p[1]) / 1.5));
+    const g = get((p[0] + p[4]) / 2, (p[1] + p[5]) / 2); if (!g) return 0;
+    const P = (i, j) => { const u = i / nu, v = j / nv, x = lerp(lerp(p[0], p[2], u), lerp(p[6], p[4], u), v), z = lerp(lerp(p[1], p[3], u), lerp(p[7], p[5], u), v); return [x, caGround(x, z) + 0.07, z]; };
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1), col = sh([0.47, 0.44, 0.39], 0.98 + 0.04 * rpHash(i + 5, j + 11)); leafTri(g, a, b, c, col, col); leafTri(g, a, c, d, col, col); }
+    return 1;
   }
   // the court: a slab of concrete draped over the ground, its white lines, a hoop at each end on a steel post
   function court(get, p) {
@@ -148,7 +156,7 @@
   L.pre = function (o) {
     const r = pre0 ? pre0.call(this, o) : undefined;
     HOUSES = o.blds.splice(0);   // (OpenStreetMap's houses, drawn by this file: L.extra; their exclusion circles the shared world has already pushed)
-    for (const p of SHADE.concat([COURT])) { const ux = p[2] - p[0], uz = p[3] - p[1], vx = p[6] - p[0], vz = p[7] - p[1], nu = Math.ceil(Math.hypot(ux, uz) / 3), nv = Math.ceil(Math.hypot(vx, vz) / 3);
+    for (const p of SHADE.concat([COURT], PARKS)) { const ux = p[2] - p[0], uz = p[3] - p[1], vx = p[6] - p[0], vz = p[7] - p[1], nu = Math.ceil(Math.hypot(ux, uz) / 3), nv = Math.ceil(Math.hypot(vx, vz) / 3);
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) o.exclPush(p[0] + ux * i / nu + vx * j / nv, p[1] + uz * i / nu + vz * j / nv, 2.6); }
     return r;
   };
@@ -218,7 +226,7 @@
     const hg = new Map(); for (const b of def.bld || []) { const key = Math.floor(b[0] / 40) + ',' + Math.floor(b[1] / 40); (hg.get(key) || hg.set(key, []).get(key)).push(b); }
     const nearHouse = (x, z, d) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const b of hg.get((Math.floor(x / 40) + a) + ',' + (Math.floor(z / 40) + c)) || [])
       if (Math.hypot(b[0] - x, b[1] - z) < d + Math.max(b[2], b[3]) * 0.5) return true; return false; };
-    const s0 = T.startS, sF = T.finishS, st = { fern: 0, banana: 0, bread: 0, vine: 0, bush: 0, hedge: 0 };
+    const s0 = T.startS, sF = T.finishS, st = { fern: 0, banana: 0, bread: 0, vine: 0, bush: 0 };
     const clearOf = (x, z, r) => { const n = vrNear(x, z); return n.i >= 0 && Math.abs(n.lat) > (T.bl[n.i] + T.br[n.i]) * 0.5 + r; };
     for (let s = s0 - 40; s < sF + 150; s += 2.6) {
       if (Math.abs(s - s0) < 22 || Math.abs(s - sF) < 30) continue;   // (the start's and the finish's gantries, the marshals, the crowd)
@@ -235,7 +243,7 @@
         } else if (vil) {   // the gardens by the houses
           if (q2 < 0.4) { banana(g, x, y, z, 2.1 + q * 0.8, q2 * 5, 0); st.banana++; }
           else if (q2 < 0.52 && o > 6) { breadfruit(g, x, y, z, q, r_); st.bread++; }
-          else if (q2 < 0.62) { ico(g, x, y + 0.5, z, 0.9, 0.8, CROTON[Math.floor(q * 4)], r_, 0.3); st.bush++; }
+          else if (q2 < 0.62) { croton(g, x, y, z, q, r_); st.bush++; }
         } else if (q2 < 0.3) {   // the open ground: a few clumps of fern and bush, banana gone wild
           if (q2 < 0.12) { treeFern(g, x, y, z, 1.6 + 1.5 * q, 1.8, q2 * 9); st.fern++; }
           else if (q2 < 0.2) { banana(g, x, y, z, 2 + q, q2 * 5, 1); st.banana++; }
@@ -260,12 +268,6 @@
         st.band++;
       }
     }
-    // the hedges: a row of croton clumps, 1.1 m apart
-    for (const [ax, az, bx, bz] of HEDGES) {
-      const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.1));
-      for (let j = 0; j <= n; j++) { const x = lerp(ax, bx, j / n), z = lerp(az, bz, j / n); const g = chunk(x, z); if (!g || !clearOf(x, z, 1)) continue;
-        ico(g, x, caGround(x, z) + 0.55, z, 0.62, 1.15, CROTON[(j * 7 + 3) % 4], r_, 0.25); st.hedge++; }
-    }
     // OpenStreetMap's shade houses, the stalls by the produce shops, the court, the rows of trees
     st.shade = 0; st.stall = 0; st.court = 0; st.row = 0;
     for (const p of SHADE) st.shade += shadeHouse(chunk, p, clearOf);
@@ -275,9 +277,12 @@
       const g = chunk(x, z); if (!g) return;
       stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
     st.court = court(chunk, COURT);
+    // (a mapped tree gives way only to a side road and to a house's own footprint, not to the round clearings the scattered plants keep)
+    const inHouse = (x, z) => HOUSES.some(b => { const c = Math.cos(b.ang), w = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(c * dx + w * dz) < b.L / 2 + 0.8 && Math.abs(c * dz - w * dx) < b.W / 2 + 0.8; });
+    st.park = 0; for (const p of PARKS) st.park += park(chunk, p);
     for (const r of ROWS) for (let j = 0; j + 3 < r.length; j += 2) {
       const ax = r[j], az = r[j + 1], bx = r[j + 2], bz = r[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 7));
-      for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (!clearOf(x, z, 3)) continue; const g = chunk(x, z); if (!g) continue;
+      for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (excluded(x, z, 2) || inHouse(x, z) || !clearOf(x, z, 3)) continue; const g = chunk(x, z); if (!g) continue;
         breadfruit(g, x, caGround(x, z), z, rpHash(i, j + 5) * 0.6, r_); st.row++; }
     }
     st.house = nHouse; if (k.out) k.out.vaoala = st;
