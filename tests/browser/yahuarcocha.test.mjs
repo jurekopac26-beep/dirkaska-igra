@@ -10,7 +10,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' });
   await startTrack(page, 'yahuarcocha');
   const q = await page.evaluate(() => {
-    const T = window.__game.race.track, G = World.api.nrGround, W = Render.world, r = { above: 0, top: -99, at: 0, pit: 99 };
+    const T = window.__game.race.track, G = World.api.nrGround, W = Render.world, r = { above: 0, top: -99, at: 0, pit: 99, none: World.noAnimals(T.def) };   // (none: a circuit without animals, js/world-zivali.js)
     for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], s = ((i * T.ds - T.startS) % T.len + T.len) % T.len, h = (o) => G(T.px[i] + T.nx[i] * o * sd, T.pz[i] + T.nz[i] * o * sd) - T.hy[i];
       let m = -99; for (let o = T.w + 0.3; o <= bar; o += 0.5) m = Math.max(m, h(o));
@@ -35,7 +35,7 @@ try {
   T.check('the ground between the barriers nowhere more than 2 cm above its own road (both sides, the whole lap)', q.above === 0, JSON.stringify([q.above, q.top, q.at]));
   T.check('no pit by the barrier on the right along the long left and the lake straight (2.69-3.17 km): at most 1.2 m under the road', q.pit > -1.2, String(q.pit));
   T.check('the motocross track laid on the ground (within 5 cm), at least 3 m outside the barriers', q.verts > 1000 && q.gap < 0.05 && q.clear >= 3, JSON.stringify([q.verts, q.gap, q.clear]));
-  T.check('nothing instanced (trees, agaves, animals) stands on it', q.seen > 1000 && q.life > 1000 && q.on === 0, JSON.stringify([q.seen, q.life, q.onBy]));
+  T.check('nothing instanced (trees, agaves, animals) stands on it', q.seen > 1000 && (q.none ? q.life === 0 : q.life > 1000) && q.on === 0, JSON.stringify([q.seen, q.life, q.onBy]));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));
