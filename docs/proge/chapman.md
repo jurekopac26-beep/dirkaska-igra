@@ -110,9 +110,10 @@ Okolica:
     - **Primerjava slik** (prej/zdaj iz istega trenutka): 16 mest v suhem, 8 v dežju, 8 ponoči: drugačnih je največ 0,14 % pik; med vožnjo (24 slik) največ 0,8 %.
     - **Cena**: izbira, kaj se riše, vzame procesorju približno 1–2 ms na sliko (prej 0,1 ms; izmerjeno v oblaku, zelo niha), ob skoku na drugo mesto enkrat 5–14 ms. Na telefonu ni izmerjeno.
     - Os, širina (13 m), višine, ograje, rob trka in oprijem so enaki (90 polj proge bitno enakih).
-  - **Deveti krog: videz na prvi pogled** (25. 12. 2026; samo risanje; po želji uporabnika, da je prva proga predstavitvene različice videti kot v resnici; pari prej/potem iz kamere za avtom: `docs/slike/chapman-demo-7/`, 20 mest: podnevi v obe smeri, dež, noč, deževna noč).
+  - **Deveti krog: videz na prvi pogled** (25. 12. 2026; samo risanje; po želji uporabnika, da je prva proga predstavitvene različice videti kot v resnici; 6 parov prej/potem iz kamere za avtom: veja `slike/chapman-demo-7-b-2512`, `docs/slike/chapman-demo-7-b/`: podnevi v obe smeri, dež, noč, deževna noč).
     1. **Stene**: prej gladka ploskev s tankimi črtami, zdaj relief, na katerega pada svetloba. Granit spodaj ima preperele bloke med razpokami, peščenjak nad njim plasti 0,25–1,6 m s policami in senco pod njimi; dodane so rjaste lise, temni sledovi vode in svetel lišaj. Kamnine in debeline so po razdelku »Skale« spodaj.
     2. **Fynbos in tla**: gosto grmičevje različnih velikosti z listjem in steljo med njim namesto gladkih zelenih ploskev; grmi in krošnje ob cesti imajo listnato površino in temnejšo sredino.
+       Popravek po pregledu: v pogledu nazaj so bile krošnje raztrgane (vidna so bila skoraj samo debla), ker senčilnik ni dobil lege kamere; zdaj so cele v obe smeri, podnevi in ponoči (preverjeno na 300, 350, 1600, 2250 in 2300 m).
     3. **Zidki** iz naloženega kamna z vidnimi fugami; betonska ograja mostu in zidki postajališč so siv, preperel beton (prej kremasti).
     4. **Cesta**: rob asfalta se izteče v tla brez ostre črte, zaplate asfalta so bližje barvi ceste, stranske ceste imajo utrjen siv pesek, les ograj je siv.
     5. **Morje** (različica B ostane): valovi in pena ob skalah, alge v raztrganih pasovih, ki se izgubijo v barvi vode.
