@@ -105,8 +105,9 @@
      fences, thicker the further from the lawns, tufts of the plain's dry grass stand in loose groups (straw-green, paler and browner
      where the ground's own colour is: the same noise as the look's colMod), fewer on the monte's dusty floor, and where the ground
      shows the pale grey-brown earth it lies bare in low patches between them. */
-  late.push(['riohondo', (L, { scen, excluded }, st) => {
+  late.push(['riohondo', (L, { scen, excluded, root }, st) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!T || !P || !nrGround) return;
+    const tla = root && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { en: true }) : null;   // (the bare earth's patches with a soft edge, in meshes of their own; the same draws from R)
     const R = rng(9479), smooth0 = API.ROCK_SMOOTH, straw = [0.66, 0.62, 0.36], pale = [0.78, 0.68, 0.46], earth = [0.66, 0.58, 0.44]; let n = 0, m = 0;
     API.ROCK_SMOOTH = true;
     for (let s = 0; s < T.len; s += 5) for (const side of [-1, 1]) {
@@ -114,7 +115,7 @@
       const o = 10 + Math.pow(r1, 1.3) * 28, [gx, gz] = rbSide(s + (r2 - 0.5) * 5, side, o), c = nrLC(gx, gz);
       if (!(c === 0 || c === 1) || !rbClear(excluded, gx, gz, 9)) continue;
       const dry = sstep(0.35, 0.7, P.n3(gx * 0.7 + 90, gz * 0.7 - 40)), q0 = sstep(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75)), far = sstep(8, 26, o);
-      if (P.n1(gx * 1.2 + 40, gz * 1.2 - 510) > 0.68 && r2 < 0.55 && o > 16 && nrSlope(gx, gz) < 0.4 && rbClear(excluded, gx, gz, 12)) { soil(scen, nrGround, gx, gz, 1.4 + R() * 1.9, vary(earth, R, 0.03), R); m++; }
+      if (P.n1(gx * 1.2 + 40, gz * 1.2 - 510) > 0.68 && r2 < 0.55 && o > 16 && nrSlope(gx, gz) < 0.4 && rbClear(excluded, gx, gz, 12)) { const rr = 1.4 + R() * 1.9, ce = vary(earth, R, 0.03); if (tla) tla.add(nrGround, gx, gz, rr, ce, R); else soil(scen, nrGround, gx, gz, rr, ce, R); m++; }
       if (r0 > (0.45 + 0.4 * dry) * (0.4 + 0.6 * far) * (c === 1 ? 0.5 : 1)) continue;
       for (let q = 0, cnt = 3 + Math.floor(R() * 4); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 8, z = gz + (R() - 0.5) * 8, k = R(), a = R(), cc = nrLC(x, z);
@@ -124,6 +125,7 @@
         if (API.peSop) API.peSop(scen.get(x, z), x, nrGround(x, z), z, 0.62 + k * 0.7, 0.3 + k * 0.32, col, R);
         else API.cone(scen.get(x, z), x, nrGround(x, z) - 0.08, z, 0.5 + k * 0.6, 0.34 + k * 0.44, 4, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU); n++; }
     }
+    if (tla) tla.done();
     API.ROCK_SMOOTH = smooth0; st.sopi = n; st.prst = m;
   }]);
 })();

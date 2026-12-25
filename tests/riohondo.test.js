@@ -132,6 +132,13 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   check('names: only places and plain descriptions (no name of the circuit, its stands, races or sponsors), the boards of the world\'s file too',
     ban.includes('RÍO HONDO') && !/aut[oó]dromo|internacional|international|moto ?gp|grand prix|\bgp\b|formula|tc ?2000|turismo carretera|gobierno|provincial|circuito/i.test(words));
 }
+{ // 5 b. the closer look of 25. 12. (js/world-riohondo-realizem.js): loaded after the chase-camera files it encloses, touching only this track's look, no words on it
+  const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), rs = fs.readFileSync(path.join(root, 'js', 'world-riohondo-realizem.js'), 'utf8');
+  const at = (f) => html.indexOf('js/' + f), me = at('world-riohondo-realizem.js');
+  check('closer look: loaded once, after the shared builder, the track\'s world and the chase-camera soil it encloses',
+    me > 0 && html.indexOf('js/world-riohondo-realizem.js', me + 1) < 0 && ['world-rbring.js', 'world-riohondo.js', 'world-chase-bt55.js'].every(f => at(f) > 0 && at(f) < me));
+  check('closer look: only this track\'s look, no text drawn, Core untouched', /LK = API\.rbLook && API\.rbLook\.riohondo;/.test(rs) && !/fillText|\bCore\b\.|rbLook\.(?!riohondo)/.test(rs.replace(/\/\*[\s\S]*?\*\//g, '')));
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);

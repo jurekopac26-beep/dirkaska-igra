@@ -1,0 +1,167 @@
+/* Termas de Río Hondo, Argentina: closer to the real circuit (docs/proge/riohondo.md, »Posodobitev 25. 12.«). Loaded after the shared
+   chase-camera files, so that LK.extra here encloses theirs (js/world-chase-bt55.js) and its soft-edged soil (chaseBt.mehka) holds for them.
+
+   1. The pit building rebuilt after the fire of February 2021: three storeys along the straight with a tribune on its roof terrace, the
+      control tower at one end (the museum, by OSM's node behind the other end, stays undrawn: no outline). The shared builder draws the
+      garages and the glazed first floor; here the second floor, its slab, the terrace's railing and steps, the shutters' ribs, the end
+      walls' windows and the tower. Storeys, length and the two ends: press and Wikipedia; every other size and the colours are assumed.
+   2. The asphalt: half of the lap (about 2.4 km round the first four corners) resurfaced later than the rest (2012-13): LK.road darkens
+      it, a transverse joint at both ends; the older half greyer, with sealed cracks.
+   3. The run-offs: paving seams every 4 m, lanes a shade apart, dust of the plain blown in along the barrier, tyre marks of cars that
+      ran wide out of the braking zones. Only drawing: Core's flags, grip and barriers stay.
+   4. The Chaco nearer the fences: low olive-green shrubs in loose groups from 7 m behind them, none on the
+      pits' paving or on the service roads; the bare earth's patches with soft edges.
+   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL); Wikipedia (CC BY-SA). */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api) return;
+  const API = World.api, { box, crAt, nrGround, nrNear, nrSlope, nrLC, rng } = API, LK = API.rbLook && API.rbLook.riohondo;
+  if (!LK || !LK.extra) return;
+  const cl = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const NEW0 = 4490, NEW1 = 2084;   // the newer surface: from between the last two corners past the start and Turns 1-4 to the end of the long straight (m after the start line)
+  const isNew = (T, i) => { let d = i * T.ds - T.startS; d = ((d % T.len) + T.len) % T.len; return d >= NEW0 || d < NEW1; };
+
+  LK.noTower = true;   // (the builder's tower over the middle of the garages: the real one stands at their end)
+  LK.road = (i, o, k) => { const T = API.T; if (isNew(T, i)) return k * 0.9; const w = T.w, e = Math.abs(o) / w; return Math.min(1.04, k * 1.1 + 0.03 * e); };
+
+  /* ---- the pit building's upper part and the tower ---- */
+  function boksi(o, T) {
+    const [q0, q1, sd] = LK.pitBox, F = LK.pitF || 18, g = new API.GB(), g2 = new API.GB(), f = new API.GB(true), FC = [0.86, 0.9, 0.96];
+    const WH = [0.9, 0.9, 0.88], SL = [0.78, 0.79, 0.8], DK = [0.2, 0.22, 0.25], CO = [0.7, 0.7, 0.68], RL = [0.62, 0.65, 0.68], GL = [0.3, 0.42, 0.55], SE = [[0.5, 0.68, 0.84], [0.9, 0.91, 0.92]];
+    const S = (q) => { const s = T.startS + q; return ((s % T.len) + T.len) % T.len; }, idx = (q) => T.idx(S(q)), f0 = (q) => (sd > 0 ? T.br : T.bl)[idx(q)] + F;
+    const at = (q, a, y) => { const c = crAt(S(q)), u = sd * a; return [c.px + c.nx * u, T.elevAt(S(q)).y + y, c.pz + c.nz * u]; };
+    const B = (q, a, y, sx, sy, sz, col, top, G) => { const p = at(q, a, y); box(G || g, p[0], p[1], p[2], sx, sy, sz, T.hd[idx(q)], col, top, true); };
+    const b = (q, a, y, sx, sy, sz, col, top) => B(q, a, y, sx, sy, sz, col, top, g2);   // the small parts, in a mesh that casts no shadow (its vertices are not drawn twice)
+    // a step or a bench of the terrace: only its front (at a, towards the straight) and its top, w long, h high, d deep
+    const st2 = (q, a, y, w, h, d, cf, ct) => { const l = q - w / 2, r = q + w / 2, ins = at(q, a + d, y - 1), A = at(l, a, y + h), C = at(r, a, y + h);
+      g2.quadO(at(l, a, y), at(r, a, y), C, A, cf, ins); g2.quadO(A, C, at(r, a + d, y + h), at(l, a + d, y + h), ct, ins); };
+    const win = (A, Bq, C, D, ins, nu, nv) => f.quadO(A, Bq, C, D, FC, ins, [[0, 0], [nu, 0], [nu, nv], [0, nv]]);
+    for (let q = q0, k = 0; q < q1; q += 10, k++) {
+      const m = q + 5, a = f0(m), pr = T.def.pitRow, crew = pr && q >= pr[0] && q <= pr[1] && q < pr[0] + 130;
+      if (!crew) for (let y = 0.7; y < 3.5; y += 0.8) g2.quadO(at(m - 4.65, a - 0.03, y), at(m + 4.65, a - 0.03, y), at(m + 4.65, a, y + 0.06), at(m - 4.65, a, y + 0.06), [0.5, 0.52, 0.56], at(m, a + 3, y - 1));   // a shutter's ribs
+      b(m, a - 0.12, 4.0, 0.9, 0.42, 0.06, DK);                                                                // the plate over the door
+      B(m, a + 5.4, 8.25, 10.02, 3.1, 7.4, GL, WH);                                                            // the second floor
+      win(at(q, a + 1.68, 8.25), at(q + 10, a + 1.68, 8.25), at(q + 10, a + 1.68, 11.35), at(q, a + 1.68, 11.35), at(m, a + 5, 9.8), 3, 1);
+      b(q, a + 1.45, 8.2, 0.3, 3.2, 0.5, WH);                                                                   // a pillar between the bays
+      B(m, a + 4.6, 11.35, 10.02, 0.4, 10, WH, SL);                                                             // its slab: the terrace
+      // the terrace: a railing (posts, two rails) towards the straight, five concrete steps with the seats rising to the back wall
+      st2(m, a - 0.28, 12.75, 10.02, 0.06, 0.06, RL, RL); g2.quadO(at(q, a - 0.25, 12.25), at(q + 10, a - 0.25, 12.25), at(q + 10, a - 0.25, 12.3), at(q, a - 0.25, 12.3), RL, at(m, a + 1, 12.2));
+      for (let e = 0; e < 10; e += 5) g2.quadO(at(q + e - 0.04, a - 0.25, 11.75), at(q + e + 0.04, a - 0.25, 11.75), at(q + e + 0.04, a - 0.25, 12.75), at(q + e - 0.04, a - 0.25, 12.75), RL, at(q + e, a + 1, 12.2));
+      const pr1 = k % 5 === 4;   // (a way up between the blocks: every fifth bay's last 1.4 m)
+      for (let r = 0; r < 5; r++) { const y = 11.75, h = 0.42 * (r + 1), c = a + 2.6 + r * 1.25;
+        st2(m, c - 0.63, y, 10.02, h, 1.27, CO, [0.76, 0.76, 0.74]);
+        { const e = SE[(k + (r > 2 ? 1 : 0)) % 2]; st2(m - (pr1 ? 0.8 : 0.1), c + 0.06, y + h, pr1 ? 8.0 : 9.4, 0.32, 0.42, e.map((v) => v * 0.8), e); } }
+      B(m, a + 9.1, 11.75, 10.02, 3.1, 0.2, WH);                                                                // the back wall
+    }
+    // the end walls: windows on both floors, a door below
+    for (const [q, e] of [[q0, -1], [q1, 1]]) { const a = f0(q - e), Q = q + e * 0.09;
+      for (const y of [4.7, 8.5]) win(at(Q, a + 2.2, y), at(Q, a + 8.6, y), at(Q, a + 8.6, y + 2.6), at(Q, a + 2.2, y + 2.6), at(q - e * 3, a + 5, y + 1), 2, 1);
+      B(Q, a + 4.5, 0, 0.12, 2.3, 1.2, DK); }
+    // the tower beside the start-side end: a slim white shaft with one narrow glazed strip up each side, the control room wider than it,
+    // glazed all round, with a balcony and a flat roof
+    { const q = q0 - 6.4, a = f0(q) + 5, h = 15.6, hs = 3.1, ins = at(q, a, 14);
+      B(q, a, -2.5, hs * 2, h + 2.5, hs * 2, WH);
+      const face = (hw, hu, y0, y1, n, nv) => { for (const [nx, nz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const P = (u, y) => at(q + nx * hw - nz * u, a + nz * hw + nx * u, y); win(P(-hu, y0), P(hu, y0), P(hu, y1), P(-hu, y1), ins, n, nv); } };
+      face(hs + 0.04, 0.7, 2.6, h - 0.8, 1, 4);
+      B(q, a, h, 9.4, 0.45, 9.4, SL, SL); B(q, a, h + 0.45, 8, 1.0, 8, WH); B(q, a, h + 1.45, 7.8, 2.3, 7.8, GL); face(3.95, 3.95, h + 1.45, h + 3.75, 4, 1);
+      B(q, a, h + 3.75, 9.8, 0.5, 9.8, WH, SL); B(q + 2, a + 2, h + 4.25, 0.12, 4.5, 0.12, RL);
+      for (const e of [-1, 1]) { b(q, a + e * 4.6, h + 1.4, 9.3, 0.06, 0.06, RL); b(q + e * 4.6, a, h + 1.4, 0.06, 0.06, 9.3, RL); for (const v of [-4.6, 0, 4.6]) b(q + v, a + e * 4.6, h + 0.45, 0.06, 1, 0.06, RL); }
+      const c = at(q, a, 0); o.exclPush(c[0], c[2], 7); o.CR.exclAdd && o.CR.exclAdd(c[0], c[2], 6); }
+    const add = (gb, mat, name, low) => { const m = new THREE.Mesh(gb.geometry(), mat); m.castShadow = !low; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; o.root.add(m); };
+    add(g, o.matV, 'rhBoksi'); add(g2, o.matV, 'rhBoksiMali', true); add(f, new THREE.MeshLambertMaterial({ map: o.tex.facade, vertexColors: true }), 'rhBoksiOkna');
+  }
+
+  /* ---- the asphalt: joints, sealed cracks, the run-offs' seams, dust and tyre marks (one soft transparent mesh per 256 m) ---- */
+  function asfalt(o, T) {
+    const N = T.N || T.px.length, ds = T.ds, w = T.w, R = rng(2512), Z = API.chaseBt.fadeSoil(o.root), bk = T.bank && API.nrBankY ? API.nrBankY : () => 0;
+    const P = (x, u, y) => { x = ((x % N) + N) % N; const i = Math.floor(x), j = (i + 1) % N, t = x - i, L = (a) => a[i] + (a[j] - a[i]) * t;   // x: a sample with its fraction
+      return [L(T.px) + L(T.nx) * u, L(T.hy) + bk(i, u) * (1 - t) + bk(j, u) * t + y, L(T.pz) + L(T.nz) * u]; };
+    const I = (d) => (T.startS + d) / ds, wrap = (i) => ((i % N) + N) % N, st = { sledi: 0, fuge: 0 };
+    const line = (x0, u0, x1, u1, hw, y, c, a0, a1) => {   // a thin line from (x0, u0) to (x1, u1), hw its half width across the track
+      Z.quad(P(x0, u0 - hw, y), P(x0, u0 + hw, y), P(x1, u1 + hw, y), P(x1, u1 - hw, y), [...c, a0], [...c, a0], [...c, a1], [...c, a1]); };
+    const TAR = [0.13, 0.13, 0.14], RUB = [0.1, 0.1, 0.105], DUST = [0.72, 0.63, 0.48];
+    // the transverse joints of the newer surface: a bitumen line and, on the older side, a rougher paler edge
+    for (const [d, e] of [[NEW0, -1], [NEW1, 1]]) { const x = I(d);
+      for (let u = -w; u < w - 0.01; u += w / 3) { const c0 = [...TAR, 0.75], v = u + w / 3;
+        Z.quad(P(x, u, 0.03), P(x, v, 0.03), P(x + 0.14 / ds, v, 0.03), P(x + 0.14 / ds, u, 0.03), c0, c0, c0, c0);
+        const c1 = [0.62, 0.61, 0.58, 0.45], c2 = [0.62, 0.61, 0.58, 0]; Z.quad(P(x, u, 0.028), P(x, v, 0.028), P(x + e * 1.6 / ds, v, 0.028), P(x + e * 1.6 / ds, u, 0.028), c1, c1, c2, c2); } }
+    // sealed cracks on the older half: long wandering ones along the paving's joints, short ones across
+    for (let i = 0; i < N; i += 7) { const r = R(), u0 = (R() - 0.5) * 2, n = 4 + Math.floor(R() * 7), j0 = R();
+      if (isNew(T, i) || isNew(T, wrap(i + 14)) || r > 0.62) continue;
+      if (r < 0.42) { let u = (Math.round(u0 * 1.4) * w) / 2.1 + (j0 - 0.5) * 0.3; for (let q = 0; q < n; q++) { const v = cl(u + (R() - 0.5) * 0.22, -w + 0.5, w - 0.5); line(i + q, u, i + q + 1, v, 0.035, 0.026, TAR, q ? 0.5 : 0, q === n - 1 ? 0 : 0.5); u = v; } }
+      else { let u = -w + 0.4 + j0 * 3, x = i; const m = u + 2.5 + (u0 + 1) * 3; while (u < m && u < w - 0.6) { const v = u + 0.8, y = x + (R() - 0.5) * 0.18, h = 0.03 / ds, c = [...TAR, 0.42]; Z.quad(P(x - h, u, 0.026), P(x + h, u, 0.026), P(y + h, v, 0.026), P(y - h, v, 0.026), c, c, c, c); u = v; x = y; } } st.fuge++; }
+    // the run-offs, by runs of Core's flags; their inner edge past the kerb, the outer 0.7 m before the barrier; nothing where the ends slant
+    for (const sd of [-1, 1]) {
+      const fl = sd > 0 ? T.gravR : T.gravL, bar = sd > 0 ? T.br : T.bl, In = (i) => w + T.curbW + 0.15, Out = (i) => bar[wrap(i)] - 0.75; if (!fl) continue;
+      const runs = []; let a0 = 0; while (a0 < N && fl[a0]) a0++;
+      for (let q = 0, a = -1; q <= N; q++) { const i = wrap(a0 + q), on = q < N && fl[i] > 0; if (on && a < 0) a = a0 + q; if (!on && a >= 0) { if (a0 + q - a > 20) runs.push([a + 8, a0 + q - 9]); a = -1; } }
+      for (const [a, b] of runs) {
+        const nK = Math.ceil((b - a) / 8), tone = Array.from({ length: 12 }, () => R()), dw = Array.from({ length: nK + 2 }, () => 1.2 + R() * R() * 5);
+        for (let k = 0; k < nK; k++) { const x0 = a + k * 8, x1 = Math.min(b, x0 + 8), o0 = Out(x0), o1 = Out(x1), en = (x) => ss(0, 6, Math.min(x - a, b - x)), e0 = en(x0), e1 = en(x1);
+          for (let l = 0; l < 11; l++) { const u = In(0) + 2.6 + l * 4, v = u + 4; if (Math.min(o0, o1) < u + 0.6) break;
+            line(x0, sd * u, x1, sd * u, 0.035, 0.05, TAR, 0.45 * e0, 0.45 * e1);
+            const t = tone[l], c = t < 0.5 ? [0.3, 0.3, 0.31] : [0.78, 0.76, 0.72], al = 0.05 + 0.2 * Math.abs(t - 0.5), m0 = Math.min(v, o0), m1 = Math.min(v, o1);
+            if (al > 0.1) Z.quad(P(x0, sd * u, 0.044), P(x0, sd * m0, 0.044), P(x1, sd * m1, 0.044), P(x1, sd * u, 0.044), [...c, al * e0], [...c, al * e0], [...c, al * e1], [...c, al * e1]); }
+          const w0 = Math.min(dw[k], o0 - In(0)), w1 = Math.min(dw[k + 1], o1 - In(0));   // the dust along the barrier, wider in tongues
+          if (w0 > 0.5 && w1 > 0.5) Z.quad(P(x0, sd * o0, 0.056), P(x0, sd * (o0 - w0), 0.056), P(x1, sd * (o1 - w1), 0.056), P(x1, sd * o1, 0.056), [...DUST, 0.62 * e0], [...DUST, 0], [...DUST, 0], [...DUST, 0.62 * e1]);
+          if (k % 5 === 3 && e0 > 0.9) { const c = [...TAR, 0.4], h = 0.04 / ds; Z.quad(P(x0 - h, sd * In(0), 0.05), P(x0 - h, sd * o0, 0.05), P(x0 + h, sd * o0, 0.05), P(x0 + h, sd * In(0), 0.05), c, c, c, c); } }
+      }
+      // tyre marks: out of each corner's braking zone and its exit, a pair of lines leaving the road at a shallow angle and fading
+      for (const c of T.corners || []) { if (!(c.sev >= 2)) continue; const len = wrap(c.i1 - c.i0);
+        for (let m = 0; m < 5; m++) { const r = R(), x0 = c.i0 - 12 + r * (len + 20), L = 14 + R() * 26, reach = 4 + R() * 15, u0 = w - 1.5 - R() * 2.5, al = 0.16 + R() * 0.24, two = R() < 0.75, i1 = wrap(Math.round(x0 + L));
+          if (!fl[wrap(Math.round(x0))] || !fl[i1]) continue; const lim = Math.min(Out(i1), Out(Math.round(x0 + L / 2))) - 2.2, n = 6;
+          for (const g of two ? [0, 1.55] : [0]) for (let k = 0; k < n; k++) { const f = (t) => Math.min(lim, u0 + reach * Math.pow(t, 1.35)) + g, A = (t) => al * ss(0, 0.12, t) * (1 - ss(0.55, 1, t));
+            const t0 = k / n, t1 = (k + 1) / n; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), 0.1, 0.06, RUB, A(t0), A(t1)); }
+          st.sledi++; } }
+    }
+    Z.done(); return st;
+  }
+
+  /* ---- the Chaco's low thorny shrubs behind the fences: ragged grey-green clumps, no stems (too small from the camera) ---- */
+  function grmi(o, T) {
+    let low = 0;   // (a clump's faces turned to the ground, never seen from above, are left out)
+    const R = rng(2513), soft = API.chaseBt.softScen(o.root, o.matV, o.naTribuni), N = T.px.length; let n = 0;
+    const LF = [[0.38, 0.42, 0.25], [0.44, 0.45, 0.28], [0.35, 0.4, 0.25], [0.47, 0.45, 0.3]];
+    const free = (x, z, r) => { const q = nrNear(x, z); return q.dd >= 6 && !o.excluded(x, z) && !o.excluded(x + r, z) && !o.excluded(x - r, z) && !o.excluded(x, z + r) && !o.excluded(x, z - r) && nrSlope(x, z) < 0.3; };
+    // flat asphalt the shared cells do not know: the pits' side (the lane, the apron, the paddock 62 m deep) and the service roads (OSM)
+    const D = T.def, ps = Math.sign(D.pit[0]), pq0 = Math.min(D.pit[1], LK.pitBox[0]) - 60, pq1 = Math.max(D.pit[2], LK.pitBox[1]) + 70, way = [], sv = (D.sk && D.sk.svc) || [];
+    for (let k = 0; k < sv.length; k += 1 + sv[k] * 2) for (let q = 0; q + 1 < sv[k]; q++) way.push(sv.slice(k + 1 + q * 2, k + 5 + q * 2));
+    const pits = (i, sd) => { let d = i * T.ds - T.startS; if (d > T.len / 2) d -= T.len; return sd === ps && d > pq0 && d < pq1; };
+    const onWay = (x, z) => way.some(([xa, za, xb, zb]) => { const ex = xb - xa, ez = zb - za, t = cl(((x - xa) * ex + (z - za) * ez) / (ex * ex + ez * ez || 1), 0, 1); return Math.hypot(x - xa - ex * t, z - za - ez * t) < 4.5; });
+    const smooth = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    for (let i = 0; i < N; i += 8) for (const sd of [-1, 1]) {
+      const r0 = R(), r1 = R(), r2 = R(), a = (sd > 0 ? T.br : T.bl)[i] + 7 + Math.pow(r1, 1.2) * 26, x = T.px[i] + T.nx[i] * sd * a, z = T.pz[i] + T.nz[i] * sd * a, d = API.NR.n1(x * 1.1 + 70, z * 1.1 + 20);
+      if (r0 > 0.12 + 0.62 * ss(0.4, 0.65, d)) continue; const lc = nrLC(x, z); if (!(lc === 0 || lc === 1) || pits(i, sd)) continue;
+      for (let q = 0, c = 1 + Math.floor(r2 * 3); q < c; q++) {
+        const gx = x + (R() - 0.5) * 7, gz = z + (R() - 0.5) * 7, h = 0.55 + R() * R() * 1.5, wd = h * (0.75 + R() * 0.5), co = LF[Math.floor(R() * 4)], k = 0.9 + R() * 0.2, a0 = R() * 6.28; if (!free(gx, gz, 2) || onWay(gx, gz) || (h < 0.7 && a > (sd > 0 ? T.br : T.bl)[i] + 18)) continue;   // (the smallest far ones: no more than specks)
+        const sg = soft.get(gx, gz), y = nrGround(gx, gz), g = { triON: (...t) => { if ((t[0][1] + t[1][1] + t[2][1]) / 3 > t[6][1] - low) sg.triON(...t); } }, col = co.map((v) => v * k);
+        for (let s = 0, m = h > 0.9 && a < (sd > 0 ? T.br : T.bl)[i] + 22 ? 2 : 1; s < m; s++) { const an = a0 + s * 2.1, rr = wd * (s ? 0.42 : 0.1), hh = h * (s ? 0.6 + R() * 0.3 : 0.95), r = wd * (s ? 0.42 : 0.55); low = hh * 0.16;   // loose rounded clumps, darker near the ground, as the trees' (js/world-riohondo.js)
+          API.puff(g, gx + Math.cos(an) * rr, y + hh * 0.42, gz + Math.sin(an) * rr, r, hh * 0.5 / r, col, R, 0.32, 0.5, 1.12, false); }
+        n++; }
+    }
+    API.ROCK_SMOOTH = smooth; soft.done(); return n;
+  }
+
+  /* ---- the soil patches of the files enclosed (js/world-chase-bt55.js): the flat hard-edged polygons on the verges with soft rims ---- */
+  function mehko(root) {
+    const BT = API.chaseBt, was = BT.mehka, ch = new Map();
+    BT.mehka = (ctr, P, col) => {
+      const key = Math.floor(ctr[0] / 160) + ',' + Math.floor(ctr[2] / 160); let g = ch.get(key); if (!g) ch.set(key, g = new API.GB(false, true));
+      const C = [col[0], col[1], col[2], 0.85], E = [col[0], col[1], col[2], 0], n = P.length;   // (one fan, as many triangles as the hard-edged polygon had)
+      const O = P.map((p) => { const x = ctr[0] + (p[0] - ctr[0]) * 1.3, z = ctr[2] + (p[2] - ctr[2]) * 1.3; return [x, Math.max(p[1], nrGround(x, z) + 0.03), z]; });
+      for (let q = 0; q < n; q++) g.triUp(ctr, O[q], O[(q + 1) % n], [C, E, E]); };
+    return () => { BT.mehka = was; if (!ch.size) return;
+      const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      for (const g of ch.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+      root.add(grp); };
+  }
+
+  const prev = LK.extra;
+  LK.extra = (o) => {
+    const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
+    try { st = prev(o) || {}; } finally { if (done) done(); }
+    boksi(o, T);
+    if (done) { st.asfalt = asfalt(o, T); st.grmi = grmi(o, T); }
+    return st;
+  };
+})();
