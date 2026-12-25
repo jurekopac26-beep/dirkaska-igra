@@ -79,7 +79,7 @@
     SCOL[0] = R; SCOL[1] = G; SCOL[2] = B; return SCOL;
   }
   /* ---- the ground and the rock up close (25. 12. 2026, »kot v resnici«): the island's rock is chiefly basaltic lava flows with scoria between them, on
-     this ridge patchily overgrown even where it is steepest (the sources: issue #2308). Three pictures of our own, made once in the
+     this ridge patchily overgrown even where it is steepest (the sources: issue #2308). Pictures of our own, made once in the
      browser and kept: the jointed basalt (r: the blocks lit from above, mean 0.5; g: where plants hold; b: slow noise), the dry grass on brown soil
      (colour ratios round 0.5) and the shrubs seen from afar (r: tone, g: cover, b: a second cover) ---- */
   let saTx = null;
@@ -602,7 +602,7 @@ vec3 saFarLook( vec3 c ) {
   function buildSantoAntao(scene, tex, opts) {
     const R = rng(4811), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.5, 0.43, 0.34] };
+    const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: Object.values(saGroundTex()), dust: [0.5, 0.43, 0.34] };   // (ownTex: the pictures only the shaders know, in no material's map: Render frees them with the scenery)
     vrPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS;
     P.c1 = valueNoise2(921, 150); P.c2 = valueNoise2(922, 64); P.c3 = valueNoise2(923, 90); P.c4 = valueNoise2(924, 120); P.c5 = valueNoise2(925, 26);
@@ -1063,7 +1063,7 @@ vec3 saFarLook( vec3 c ) {
        the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(saFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     if (FAR && LOD.tier > 0) { let near = 0, tx = null;   // (the far slopes' look: this mesh's at once, the valley's as soon as js/world-dolina-bt.js has made it, before it first moves it)
-      FAR.upd = (F, cam) => { API.irFarUpdate(F, cam); if (near || !cam) return; if (!tx) { tx = saFarTex(def, caGround); saFar(F.mesh, F.P0, 2.6, tx); }
+      FAR.upd = (F, cam) => { API.irFarUpdate(F, cam); if (near || !cam) return; if (!tx) { tx = saFarTex(def, caGround); out.ownTex.push(tx.dem, tx.lc); saFar(F.mesh, F.P0, 2.6, tx); }
         const d = root.children.find(c => c.name === 'dolina'); if (d) { near = 1; saFar(d, d.geometry.attributes.position.array, 1, tx); } }; }
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
