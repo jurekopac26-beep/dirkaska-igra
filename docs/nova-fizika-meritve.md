@@ -312,7 +312,7 @@ Odprto: tekmeci se v lasnicah na štartu še dotikajo (vštric v dveh vrstah, ob
 
 ## 11. Nova in Klasična na istih vožnjah: popravki in predlogi (25. 12. 2026)
 
-Vozila iz vseh razredov (680–7000 kg in cisterna s priklopnikom), vse podlage, suho, dež, sneg in led, vzponi do 19 %. Poleg tega krogi avtopilota na 72 progah in dirke z 12 tekmeci na 22 progah. Klasična (`stepCS`) ni spremenjena.
+Vozila iz vseh razredov (680–7000 kg in cisterna s priklopnikom), vse podlage, suho, dež, sneg in led, vzponi do 19 %. Poleg tega krogi avtopilota na 72 progah in dirke z 12 tekmeci na 22 progah. Klasična (`stepCS`) ni spremenjena: njena koda in stalnice so po besedilu enake, 78 voženj v Klasični (od tega 18 dirk z 12 tekmeci, 30,6 milijona zapisanih števil) je do bita enakih, tudi v testu `golden` je enakih vseh 560 voženj.
 
 ### Popravljeno v Novi
 
