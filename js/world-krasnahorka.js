@@ -295,7 +295,7 @@
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true });
     for (let s0 = 4; s0 < T.len - 8; s0 += 172) { G = new A.GB(true);
       for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) for (let q = 0; q < 5; q++) { k += 60; place(s, sd); }
-      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
+      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.userData.rob = true; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
     ctx.out.podrast = st;   // (read by the tests)
   }
 
