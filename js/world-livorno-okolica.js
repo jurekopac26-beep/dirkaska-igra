@@ -722,16 +722,24 @@
     const inB = (x, z, m) => { for (const b of BLD) { const dx = x - b[0], dz = z - b[1]; if (Math.abs(dx) + Math.abs(dz) < 90 && Math.abs(dx * b[4] + dz * b[5]) < b[2] + m && Math.abs(dz * b[4] - dx * b[5]) < b[3] + m) return true; } return false; };
     const onS = (x, z, m) => { for (const k of krogi) { const r = k[2] - 1.2 + m; if ((x - k[0]) ** 2 + (z - k[1]) ** 2 < r * r) return true; } return false; };
     const mat = matV.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
-    const TILE = 480, tiles = new Map(), rbAt = (x, z) => { const k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(k); if (!t) tiles.set(k, t = new RB()); return t; };
+    // the paths' and streams' ground: trodden earth in patches, the edge ragged where the grass grows in (the colour's 4th number: metres from the edge x 2; paving and asphalt keep a straight one)
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPot;').replace('#include <project_vertex>', '#include <project_vertex>\nvPot = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPot;\nfloat poH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }\n' +
+        'float poN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( poH( i ), poH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( poH( i + vec2( 0.0, 1.0 ) ), poH( i + 1.0 ), f.x ), f.y ); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ float a = vColor.a, n = poN( vPot * 1.7 ) * 0.6 + poN( vPot * 5.3 ) * 0.4; if ( a < 90.0 ) { if ( a < 1.5 * n - 0.12 ) discard; diffuseColor.rgb *= ( 0.62 + 0.28 * smoothstep( 0.1, 1.6, a ) ) * ( 0.84 + 0.18 * poN( vPot * 0.6 ) + 0.2 * n ); } diffuseColor.a = 1.0; }');
+    }; mat.customProgramCacheKey = () => 'lvPoti';
+    const TILE = 480, tiles = new Map(), rbAt = (x, z) => { const k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(k); if (!t) tiles.set(k, t = new RB(false, true)); return t; };
     const yAt = (x, z) => { const n = nrNear(x, z), g = nrGround(x, z) + 0.08; if (n.i < 0 || n.dd > 3.4) return g; return Math.max(g, T.hy[n.i] + vergeAt(n.i, n.lat < 0 ? -1 : 1, Math.abs(n.lat)) + 0.05); };   // (near the road: on the verge, which lies over the terrain)
     const walk = (P, dl) => { const q = []; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / dl)); for (let t = i ? 1 : 0; t <= n; t++) q.push([a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n]); } return q; };
     // a strip along the points: across = [[offset, lift, colour], ...]; ok(x, z) cuts it; each(x, z, dx, dz, k) at the kept points
-    function strip(P, across, ok, each) {
+    function strip(P, across, ok, each, raven) {
+      const f0 = across[0][0], f1 = across[across.length - 1][0], al = across.map(([f]) => raven ? 99 : Math.min(f - f0, f1 - f) * 2);
       const n = P.length; let prev = null, m = 0;
       for (let k = 0; k < n; k++) {
         const [x, z] = P[k]; if (!ok(x, z)) { prev = null; continue; }
         const p = P[Math.max(0, k - 1)], q = P[Math.min(n - 1, k + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, dx = (q[0] - p[0]) / l, dz = (q[1] - p[1]) / l, t = 0.94 + crH(x, z, 51) * 0.12;
-        const pts = across.map(([f, up]) => { const X = x - dz * f, Z = z + dx * f; return [X, yAt(X, Z) + up, Z]; }), cols = across.map(a => mul(a[2], t)), rb = rbAt(x, z), cur = { pts, cols, rb };
+        const pts = across.map(([f, up]) => { const X = x - dz * f, Z = z + dx * f; return [X, yAt(X, Z) + up, Z]; }), cols = across.map((a, j) => mul(a[2], t).concat(al[j])), rb = rbAt(x, z), cur = { pts, cols, rb };
         if (prev) { const r0 = prev.rb === rb && prev.r != null ? prev.r : rb.row(prev.pts, prev.cols); cur.r = rb.row(pts, cols); rb.link(r0, cur.r, 0, pts.length - 1); m += Math.hypot(x - prev.x, z - prev.z); }
         cur.x = x; cur.z = z; prev = cur; if (each) each(x, z, dx, dz, k);
       }
@@ -749,11 +757,12 @@
             box(scen.get(mx, mz), mx, y - 0.5, mz, Math.hypot(x1 - x, z1 - z) + 0.02, 0.5, w, Math.atan2(z1 - z, x1 - x), mul(STEP, 0.84), mul(STEP, k % 2 ? 1 : 0.95), true); st.stopnice++; if (k % 4 === 0) keep(mx, mz); }
           continue;
         }
-        const edge = c === 0 ? mul(col, 0.88) : mul(col, 0.93);
+        const e = c > 1 ? h : h + 0.2;   // (the ragged edge runs about the path's own width)
+        const edge = c === 0 ? mul(col, 0.7) : mul(col, 0.93);
         // (across a cutting's bank steeper than 0.7 the strip would hang on it as a pale upright slab: not drawn there; the trees keep off the whole path all the same)
         const strmo = P.map(([x, z]) => Math.hypot(nrGround(x + 1, z) - nrGround(x - 1, z), nrGround(x, z + 1) - nrGround(x, z - 1)) / 2 > 0.7), lezi = new Set(P.filter((p, k) => !strmo[k]).map((p) => p[0] + ',' + p[1]));
         for (const [k, [x, z]] of P.entries()) if (strmo[k] && ok(x, z)) { keep(x, z); st.potiStrmo = (st.potiStrmo || 0) + 1; }
-        st.potiM += strip(P, c === 0 && w > 2 ? [[-h, 0, edge], [-h * 0.35, 0.01, col], [h * 0.35, 0.01, col], [h, 0, edge]] : [[-h, 0, edge], [0, 0.01, col], [h, 0, edge]], (x, z) => ok(x, z) && lezi.has(x + ',' + z), keep);
+        st.potiM += strip(P, c === 0 && w > 2 ? [[-e, 0, edge], [-h * 0.35, 0.01, col], [h * 0.35, 0.01, col], [e, 0, edge]] : [[-e, 0, edge], [0, 0.01, col], [e, 0, edge]], (x, z) => ok(x, z) && lezi.has(x + ',' + z), keep, c > 1);
       }
       const bed = [0.7, 0.66, 0.58], wet = [0.46, 0.47, 0.42], water = [0.36, 0.45, 0.46], reed = [[0.5, 0.56, 0.28], [0.62, 0.6, 0.34], [0.42, 0.5, 0.26]], okS = free(2.4), R = rng(1927);
       const izliv = (x, z, dx, dz) => {   // where a stream ends at the road: a low stone head wall across it with the dark mouth of the pipe (the road runs over it; its look is an estimate)

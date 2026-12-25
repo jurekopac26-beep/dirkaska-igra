@@ -54,6 +54,8 @@
     } else if (kind === 3) {
       cyl(g, 0, -0.02, 0, 0.034, 0.86, 4, bark, null, 0.016);
       lvCrown(g, 0.03, 0.82, 0, 0.34, 0.42, [0.29, 0.4, 0.2], R, 0.34, 0.6); nrLump(g, -0.24, 0.68, 0.12, 0.2, 0.42, [0.25, 0.36, 0.18], R, 0.3); nrLump(g, 0.24, 0.62, -0.14, 0.2, 0.4, [0.26, 0.37, 0.19], R, 0.3);
+    } else if (kind === 5) {   // a low cushion of the cape's garrigue, wide at the foot (many stand grown together: one clump each)
+      nrLump(g, 0, 0.3, 0, 0.5, 1.4, [0.27, 0.32, 0.18], R, 0.34);
     } else {
       nrLump(g, 0, 0.42, 0, 0.36, 1.45, [0.27, 0.34, 0.18], R, 0.3); nrLump(g, 0.22, 0.26, 0.15, 0.31, 1.25, [0.31, 0.37, 0.2], R, 0.3);
     }
@@ -124,6 +126,13 @@
           'else if ( a < 0.2 && c.r > 0.7 && c.b > 0.42 ) { float q = vLvP.x + vLvP.z * 1.3; float b = lvNo( vec2( q * 0.45, vLvP.y * 0.6 ) ), st = lvNo( vec2( q * 2.6, vLvP.y * 0.22 ) ), f = lvNo( vec2( q * 5.0, vLvP.y * 6.0 ) );\n' +
           'diffuseColor.rgb *= vec3( 0.86, 0.85, 0.83 ) + vec3( 0.12, 0.13, 0.15 ) * b + 0.08 * st + 0.05 * f; } }');
     };
+    // the old towers', the castles' and the ruins' walls: courses of sandstone blocks about 0.4 m high, uneven in length and tone, dark joints, streaks and lichen
+    const kamM = new THREE.MeshLambertMaterial({ vertexColors: true });
+    kamM.onBeforeCompile = (sh) => { videz(sh); const f = sh.fragmentShader, a = f.indexOf('{ vec3 n = normalize( vLvN )'), b = f.indexOf('#include <map_fragment>') > a ? f.indexOf('#include <map_fragment>') : f.indexOf('#include <alphamap_fragment>');
+      sh.fragmentShader = f.slice(0, a) + '{ vec3 n = normalize( vLvN ); if ( abs( n.y ) < 0.5 ) { float z = dot( vLvP.xz, normalize( vec2( - n.z, n.x ) ) ) + 0.05 * lvNo( vLvP.xz * 3.0 ), h = vLvP.y * 2.4 + 0.12 * lvNo( vec2( z * 0.8, vLvP.y ) ), i = floor( h ), t = lvH( vec2( i, 3.0 ) ), u = z * ( 1.1 + 0.8 * t ) + 7.0 * t, m = floor( u ), k = lvH( vec2( m, i ) ), w = fwidth( h ), y = fwidth( u ), p = fract( h ), q = fract( u );\n' +
+        'float j = smoothstep( 0.0, 0.09 + w, min( p, 1.0 - p ) ) * smoothstep( 0.0, 0.06 + y, min( q, 1.0 - q ) ), far = smoothstep( 0.35, 0.9, max( w, y ) );\n' +
+        'diffuseColor.rgb *= mix( ( 0.7 + 0.3 * j ) * ( 0.92 + 0.3 * k ), 1.0, far ) * ( 0.94 + 0.2 * lvNo( vec2( z * 0.5, vLvP.y * 0.16 ) ) ) * mix( vec3( 1.0 ), vec3( 0.84, 0.88, 0.84 ), smoothstep( 0.55, 0.85, lvNo( vec2( z, vLvP.y ) * 0.7 ) ) ); } }\n' + f.slice(b); };
+    kamM.customProgramCacheKey = () => 'lvKamen';
     matV.onBeforeCompile = videz; matV.customProgramCacheKey = () => 'lvVidez';
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -268,16 +277,23 @@
     // bare ground there, 13.4-14.5 km): dark cushions of about a metre, grown together into clumps, with a lit top and a dark foot, bare sand and stone between them, denser away from the sea; only within
     // the circle round 13.9 km, only on open ground (not under the woods, whose colour is already dark). The cushions' size and shades are an estimate
     const iM = Math.round((13900 + T.startS) / T.ds) % N, uMak = { value: new THREE.Vector4(T.px[iM], T.pz[iM], 620, SEA + 1.6) };
-    const MAKI = '{ vec2 q = vPlast.xz; float o = ( 1.0 - smoothstep( 0.8, 1.0, distance( q, uMak.xy ) / uMak.z ) ) * smoothstep( 0.0, 2.5, vPlast.y - uMak.w ) * smoothstep( 0.6, 0.78, vPlast.w ) * smoothstep( 0.6, 0.74, vColor.r );\n' +
-      'if ( o > 0.0 ) { float g = lvN( q * 0.075 ), c = lvN( q * 0.27 ) * 0.3 + lvN( q * 0.95 + 7.0 ) * 0.45 + lvN( q * 2.3 + 1.0 ) * 0.25, l = lvN( q * 5.0 ), lim = mix( 0.7, 0.47, smoothstep( 0.25, 0.75, g ) );\n' +
-      'float e = smoothstep( lim, lim + 0.045, c ), foot = smoothstep( lim - 0.07, lim, c ), top = smoothstep( lim, lim + 0.2, c ), y = dot( diffuseColor.rgb, vec3( 0.33 ) );\n' +
+    // (the noise from a table of 256 x 256 random bytes, read alike by the shader and by makiAt below, so the bushes stand exactly on the shader's thickets)
+    const NOB = new Uint8Array(65536 * 4), uNo = { value: null }; { const rn = rng(1933); for (let k = 0; k < 65536; k++) NOB[4 * k] = NOB[4 * k + 1] = NOB[4 * k + 2] = NOB[4 * k + 3] = Math.floor(rn() * 256); }
+    { const t = new THREE.DataTexture(NOB, 256, 256, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; uNo.value = ownTex(t); }
+    const noT = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), q = (m, n) => NOB[((n & 255) * 256 + (m & 255)) * 4] / 255; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); };
+    // how deep in a thicket the point lies (0 at its edge, about 0.2 in its middle, below 0 outside), as the shader's c - lim; rob: 1 on the land, 0 at the rail
+    const makiAt = (x, z, rob) => noT(x * 0.27, z * 0.27) * 0.3 + noT(x * 0.95 + 7, z * 0.95 + 7) * 0.45 + noT(x * 2.3 + 1, z * 2.3 + 1) * 0.25 - lerp(0.7, 0.47, sstep(0.25, 0.75, noT(x * 0.075, z * 0.075))) - (1 - rob) * 0.16;
+    const MAKI = '{ vec2 q = vPlast.xz; float o = ( 1.0 - smoothstep( 0.8, 1.0, distance( q, uMak.xy ) / uMak.z ) ) * smoothstep( 0.0, 2.5, vPlast.y - uMak.w ) * smoothstep( 0.6, 0.78, vPlast.w ) * smoothstep( 0.6, 0.74, vColor.r ) * smoothstep( 0.0, 0.5, vRob );\n' +
+      'if ( o > 0.0 ) { float g = lvT( q * 0.075 ), c = lvT( q * 0.27 ) * 0.3 + lvT( q * 0.95 + 7.0 ) * 0.45 + lvT( q * 2.3 + 1.0 ) * 0.25, l = lvT( q * 5.0 ), lim = mix( 0.7, 0.47, smoothstep( 0.25, 0.75, g ) ) + ( 1.0 - vRob ) * 0.16;\n' +
+      'float e = smoothstep( lim - 0.03, lim + 0.09, c ), foot = smoothstep( lim - 0.07, lim, c ), top = smoothstep( lim, lim + 0.2, c ), y = dot( diffuseColor.rgb, vec3( 0.33 ) );\n' +
       'vec3 tl = mix( diffuseColor.rgb, y * vec3( 1.16, 1.03, 0.82 ), 0.6 ) * ( 0.88 + 0.2 * l ) * ( 1.0 - 0.3 * foot );\n' +
-      'vec3 gr = mix( vec3( 0.17, 0.2, 0.115 ), vec3( 0.29, 0.3, 0.17 ), lvN( q * 0.31 + 3.0 ) ) * ( 0.5 + 0.55 * top + 0.35 * l ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( tl, gr, e ), o ); } }\n';
+      'vec3 gr = mix( vec3( 0.17, 0.2, 0.115 ), vec3( 0.29, 0.3, 0.17 ), lvT( q * 0.31 + 3.0 ) ) * ( 0.5 + 0.55 * top + 0.35 * l ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( tl, gr, e ), o ); } }\n';
     const plasti = (maki) => (sh) => {
-      if (maki) sh.uniforms.uMak = uMak;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lvW = modelMatrix * vec4( transformed, 1.0 ); vPlast = vec4( lvW.xyz, normalize( mat3( modelMatrix ) * normal ).y ); }');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;\n' + (maki ? 'uniform vec4 uMak;\n' : '') +
+      sh.uniforms.uMak = uMak; sh.uniforms.uNo = uNo;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;\nvarying float vRob;' + (maki ? '' : '\nattribute float aRob;'))
+        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lvW = modelMatrix * vec4( transformed, 1.0 ); vPlast = vec4( lvW.xyz, normalize( mat3( modelMatrix ) * normal ).y ); vRob = ' + (maki ? '1.0' : 'aRob') + '; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;\nvarying float vRob;\nuniform vec4 uMak;\nuniform sampler2D uNo;\n' +
+        'float lvT( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return texture2D( uNo, ( i + f + 0.5 ) / 256.0 ).r; }\n' +
         'float lvR( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }\n' +
         'float lvN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( lvR( i ), lvR( i + vec2( 1.0, 0.0 ) ), f.x ), mix( lvR( i + vec2( 0.0, 1.0 ) ), lvR( i + 1.0 ), f.x ), f.y ); }')
         .replace('#include <color_fragment>', '#include <color_fragment>\n{ float lvS = 1.0 - smoothstep( 0.56, 0.74, vPlast.w );\n' +
@@ -285,10 +301,10 @@
           'float n = floor( h ), v = lvR( vec2( n, 3.0 ) ), f = fract( h ), w = fwidth( h ), g = 0.45 + 0.4 * lvR( vec2( n, 9.0 ) ), a = z * ( 0.16 + 0.2 * v ) + 7.0 * v + 0.3 * lvN( vec2( z, q.y * 2.0 ) ), m = floor( a ), t = lvR( vec2( n, m ) ), y = fwidth( a );\n' +
           'float j = smoothstep( 0.0, 0.1 + 0.1 * t + w, f ) * ( 0.86 + 0.14 * smoothstep( 0.0, 0.06 + w, abs( f - g ) ) ) * ( 1.0 - 0.22 * step( 0.55, t ) * ( 1.0 - smoothstep( 0.0, 0.03 + y, fract( a ) ) ) );\n' +
           'float kr = smoothstep( 0.46, 0.66, lvN( vec2( z * 0.22, q.y * 0.35 ) ) * 0.7 + lvN( vec2( z * 0.9, q.y * 1.3 ) ) * 0.3 );\n' +
-          'diffuseColor.rgb *= mix( 1.0, mix( mix( 0.8 + 0.2 * j, 0.94, smoothstep( 0.12, 0.45, w ) ) * ( 0.86 + 0.12 * t + 0.14 * v ), 0.8, kr * 0.7 ), lvS ); }\n' + (maki ? MAKI : '') + '}');
+          'diffuseColor.rgb *= mix( 1.0, mix( mix( 0.8 + 0.2 * j, 0.94, smoothstep( 0.12, 0.45, w ) ) * ( 0.86 + 0.12 * t + 0.14 * v ), 0.8, kr * 0.7 ), lvS ); }\n' + MAKI + '}');
     };
-    gMat.onBeforeCompile = plasti(true); gMat.customProgramCacheKey = () => 'lvPlasti2m';
-    const vMat = gMat.clone(); vMat.onBeforeCompile = plasti(false); vMat.customProgramCacheKey = () => 'lvPlasti2';   // (the verges: mown, no macchia)
+    gMat.onBeforeCompile = plasti(true); gMat.customProgramCacheKey = () => 'lvPlasti3m';
+    const vMat = gMat.clone(); vMat.onBeforeCompile = plasti(false); vMat.customProgramCacheKey = () => 'lvPlasti3';   // (the verges: aRob 0 at the asphalt and the rail, 1 at the outer edge, where the thickets of the land behind come in and thin out towards the rail)
     // Realizem G: the ground's multiplier from the plants' colours on the open land (the grass picture's base tone 196 / 192 / 182), before any
     // tile asks for a colour; the leaves' below, before the trees go in
     const Lg = NRC * 32, PL = [0, 0, 0];
@@ -539,7 +555,8 @@
         const sc = vary([0.74, 0.66, 0.55], R, 0.08), hh = kind === 2 ? Math.max(Hb, 13 + hk * 5) : grad ? yHi - yLo + 1 : kind === 3 ? Math.max(Hb, 9 + hk * 4) : 2.5 + hk * 2;
         // (a castle (14.57 km, left; the user's choice, 23. 12. 2026): low on the slope, its flat top 1 m over the ground's highest corner, the wall
         //  down to the lowest one towards the sea. OSM has no height: an estimate)
-        box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, sc, vary(sc, R, 0.05), true);
+        const gk = new GB(); box(gk, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, sc, vary(sc, R, 0.05), true);
+        addM(gk, kamM, true);   // (its walls in courses of cut stone: kamM)
         if (kind !== 8) crenel(g, bx, y0 + hh, bz, Lb - 0.4, Wb - 0.4, ang, sc);
         nCast++; exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 4);
       } else if (kind === 1) {   // a church: cream walls, a terracotta gable, a bell tower at one end
@@ -776,12 +793,14 @@
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n' +
         '{ vec4 lvW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\nlvW = instanceMatrix * lvW;\n#endif\nlvW = modelMatrix * lvW; vLeaf = lvW.xyz * 0.2; vLeafN = abs( normalize( normal ).y ); }')
-        .replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;\nvarying float vLeafN;');
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvRim = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;\nvarying float vLeafN;\nvarying float vRim;');
       // (the leaves' clumps on the green faces only, not on the bark)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;\nvarying float vLeafN;\nuniform sampler2D uLeaf;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix( 1.0, 0.42 + 1.26 * mix( texture2D( uLeaf, vec2( vLeaf.x + vLeaf.z, vLeaf.y * 1.3 ) ).r, texture2D( uLeaf, vLeaf.xz ).r, smoothstep( 0.4, 0.8, vLeafN ) ), step( vColor.r, vColor.g ) );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;\nvarying float vLeafN;\nvarying float vRim;\nuniform sampler2D uLeaf;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vColor.g >= vColor.r ) { float lf = mix( texture2D( uLeaf, vec2( vLeaf.x + vLeaf.z, vLeaf.y * 1.3 ) ).r, texture2D( uLeaf, vLeaf.xz ).r, smoothstep( 0.4, 0.8, vLeafN ) );\n' +
+          'if ( vRim < 0.62 * smoothstep( 0.66, 0.3, lf ) ) discard;\ndiffuseColor.rgb *= 0.42 + 1.26 * lf; }');   // (towards a crown's rim the gaps between the clumps of leaves are open: a ragged outline, no vertex more)
     };
-    tMat.customProgramCacheKey = () => 'lvTreeWind2';
+    tMat.customProgramCacheKey = () => 'lvTreeWind3';
     const TK = [new IChunks(lvTreeGeo(0), tMat, 256), new IChunks(lvTreeGeo(1), tMat, 256), new IChunks(lvTreeGeo(2), tMat, 256), new IChunks(lvTreeGeo(3), tMat, 256), new IChunks(lvTreeGeo(4), tMat, 256)];
     const terrace = marks.find(m => m.kind === 'terrace');
     let nTrees = 0;
@@ -932,19 +951,34 @@
         return [lerp(b[0] * k, gc[0], t), lerp(b[1] * k, gc[1], t), lerp(b[2] * k, gc[2], t)]; };
       LV_ROB = robBarva;
       for (let c0 = 0; c0 < N; c0 += RC) {
-        const gv = new RB(true), pv = [-1, -1];
+        const gv = new RB(true), pv = [-1, -1], kR = [];
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
           const i = ii % N, wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (bridgeAt[i]) return conc; return robBarva(p[0], p[2], k === 0 ? 0 : k === 1 ? 0.3 : k === 2 ? 0.72 : k === 3 ? 0.9 : 1, vw); });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
+            for (let k = 0; k < 5; k++) kR.push(bridgeAt[i] ? 0 : side > 0 ? k : 4 - k);
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
           }
         }
+        const nR = kR.length;
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N), tlaBarva);
-        addM(gv, vMat);
+        const mv = addM(gv, vMat); if (mv) { const nv = mv.geometry.attributes.position.count, ar = new Float32Array(nv); for (let k = 0; k < Math.min(nR, nv); k++) { const q = kR[k]; ar[k] = q === 4 ? 1 : q === 3 ? 0.45 : 0; } mv.geometry.setAttribute('aRob', new THREE.BufferAttribute(ar, 1)); }
       }
+      /* the macchia on the cape (13.3-14.5 km) as bushes: where the shader has its thickets (makiAt), within 34 m of the road: low at a thicket's edge,
+         up to about 1.3 m in its middle; beyond, the shader's thickets alone (placed after the ground's colours, no shade of theirs in the ground) */
+      { const ic = new IChunks(lvTreeGeo(5), tMat, 128), H = uMak.value, C = ic.base.attributes.color; let n = 0; if (LT) for (let k = 0; k < C.count; k++) C.setXYZ(k, C.getX(k) * LT[0], C.getY(k) * LT[1], C.getZ(k) * LT[2]);
+        const po = (st, r0, r1) => { for (let xx = H.x - 560; xx < H.x + 560; xx += st) for (let zz = H.y - 560; zz < H.y + 560; zz += st) {
+          if ((xx - H.x) ** 2 + (zz - H.y) ** 2 > 313600) continue; const x = xx + (crH(xx, zz, 91) - 0.5) * st, z = zz + (crH(xx, zz, 92) - 0.5) * st; if (makiAt(x, z, 1) < 0.02) continue;
+          const nn = nrNear(x, z); if (nn.i < 0 || nn.dd < Math.max(r0, 1.3) || nn.dd >= r1 || hillIn(nn)) continue;
+          const c = makiAt(x, z, clamp(0.45 + (nn.dd - 0.8) * 0.23, 0, 1)); if (c < 0.02) continue;
+          const y = nrGround(x, z); if (y < H.w + 1.4 || excluded(x, z) || seaD(x, z) > -4 || (PK && PK.on(x, z, 1.2)) || (BRC.length && deckH(x, z) != null) || nrLC(x, z) === 1) continue;
+          if (Math.hypot(nrGround(x + 1, z) - nrGround(x - 1, z), nrGround(x, z + 1) - nrGround(x, z - 1)) / 2 > 0.85 || API.nrGCol(x, z)[0] < 0.66) continue;
+          const Lc = RL.hash.get(Math.floor(x / 32) + ',' + Math.floor(z / 32)); if (Lc && Lc.some(q => (q.x - x) ** 2 + (q.z - z) ** 2 < 20)) continue;
+          const q = crH(x, z, 93), t = Math.min(1, c / 0.17), h = (0.38 + 0.72 * t) * (0.8 + 0.45 * q), w = st * (1.05 + 0.35 * t + 0.4 * crH(x, z, 94)), v = 0.8 + 0.42 * crH(x, z, 95), dry = noT(x * 0.31 + 3, z * 0.31 + 3);
+          ic.add(x, y - 0.12, z, q * TAU * 7, w, h + 0.12, [v * lerp(0.98, 1.14, dry), v * 1.02, v * lerp(0.95, 0.8, dry)]); n++; } };
+        po(1.35, 0, 13); po(2.2, 13, 34); if (n) ic.addTo(root, false); out.makija = n; }
       if (SC) {   // (the side roads' strips, the orange posts across their openings in the wall and the paint)
         const sMat = aMat.clone();
         for (const g of SC.asfalt(RB, tlaBarva)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }

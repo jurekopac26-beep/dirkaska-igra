@@ -59,3 +59,11 @@ Samo `js/world-livorno.js` in `js/world-livorno-okolica.js`; potek, širine, pre
 - **Peščenjak:** plasti samo na strmih ploskvah, neenakomerne in razpokane, brez vzorca zidakov.
 - **Oglišča:** senčilniki berejo lego po `gl_Position`, zato `js/perf-mesta.js` mreže spet reže na vidni del. Perf: povprečno 149 klicev (največ 193) in 417 tisoč oglišč (592 tisoč); pred tem krogom 151 (195) in 434 tisoč (605 tisoč).
 - **Kar ostane:** oglate krošnje, ravne strehe blokov brez podrobnosti, poti z ravnim robom (11,7 km), parkirišča brez črt, raven rob makije ob bankini (13,5–13,9 km).
+
+### Tretji krog
+
+- **Makija na rtu (13,3–14,5 km)** je do 34 m od ceste grmičevje z višino (0,4–1,3 m, najnižje na robu goščave), prej ploske lise. Grmi stojijo natanko tam, kjer ima tla senčilnik svoje goščave (isti šum na procesorju in v senčilniku: `makiAt`, `lvT`); dlje ostanejo samo lise. Goščave segajo v bankino in se proti ograji razredčijo (`aRob`), zato ravnega roba ob bankini ni več. Vir: rastlinstvo rta iz virov prejšnjih krogov; višina in gostota sta ocena.
+- **Krošnje in grmi** imajo nazobčan rob iz listja namesto ravnih ploskev (odprti deli ob robu, brez novih oglišč). Lastnost drevesnih krošenj, brez posebnega vira.
+- **Poti in potoki** (potek OSM) imajo neraven rob in lisasto, zbito zemljo; tlakovane, asfaltne poti in stopnice ostanejo ravne.
+- **Stolp, grad in ruševine** (obrisi OSM) imajo vrste kamnitih blokov s fugami. Velikost blokov je ocena.
+- Ostaja: ravne strehe brez podrobnosti, parkirišča brez črt (OSM jih nima), skupni šopi trave in lise ob cesti ter mnogokotne sence dreves (skupna koda). S fotografijami ni bilo mogoče primerjati (omrežje sejam ne pusti do Wikimedia Commons).
