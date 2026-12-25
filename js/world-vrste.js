@@ -20,7 +20,7 @@
   const GLAVA = '#include <common>\nuniform vec4 uBliz;\nuniform vec4 uMere;\nuniform float uVrW;\nvarying float vVr;';
   const VRF = 'vec3 vrF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz;\nvVr = clamp( ( distance( vrF, uBliz.xyz ) - uBliz.w ) / 8.0 + 1.0, 0.0, 1.0 );';
   const SENCA = '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHTS > 0\nworldPosition.xyz += inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix ) * uMere.w * length( instanceMatrix[ 0 ].xyz );\n#endif\n#include <shadowmap_vertex>';
-  const PIKE = 'vec2 vrQ = mod( floor( gl_FragCoord.xy ), 4.0 ), vrA = mod( vrQ, 2.0 ), vrB = floor( vrQ * 0.5 );\nfloat vrT = ( 4.0 * ( 2.0 * mod( vrA.x + vrA.y, 2.0 ) + vrA.y ) + 2.0 * mod( vrB.x + vrB.y, 2.0 ) + vrB.y + 0.5 ) / 16.0;\n';
+  const PIKE = 'float vrT = fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );\n';
   function pike(sh, pogoj) {   // (list je z obeh strani osvetljen enako: normala kaže iz krošnje, ne iz ploskve)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vVr;').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n' + PIKE + 'if ( ' + pogoj + ' ) discard;')
       .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
@@ -97,7 +97,7 @@
     const J = JESEN[v]; dst.set(src); if (!J) return; const q = new THREE.Color(), b = {};
     for (let i = 0; i < src.length; i += 3) {
       const u = API.crH(i, 3, 5), w = API.crH(i, 7, 5);
-      if (kaj === 2) { const t = u * 1.7 - 0.85, k = 0.9 + w * 0.2; dst[i] = src[i] * k * (1 + t * 0.16); dst[i + 1] = src[i + 1] * k * (1 - t * 0.42); dst[i + 2] = src[i + 2] * k; continue; }
+      if (kaj === 2) { const t = u * 1.3 - 0.65, k = 0.9 + w * 0.2; dst[i] = src[i] * k * (1 + t * 0.16); dst[i + 1] = src[i + 1] * k * (1 - t * 0.3); dst[i + 2] = src[i + 2] * k; continue; }
       if (src[i + 1] <= src[i]) continue; q.setRGB(src[i], src[i + 1], src[i + 2]).getHSL(b); if (!kaj && u < 0.12) { q.setHSL(b.h * 0.8, b.s, b.l); } else q.setHSL(J[0] + (kaj ? 0 : (w - 0.5) * 0.035), J[1], Math.min(0.62, b.l * J[2]));
       dst[i] = q.r; dst[i + 1] = q.g; dst[i + 2] = q.b;
     }
