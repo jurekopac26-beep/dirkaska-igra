@@ -271,17 +271,72 @@
     return L.length;
   }
   const TM_FAR_CHUNK = 24;   // (the far mountains' pieces: 24 cells of 96 m, ~2.3 km a side)
+  // (25. 12. 2026) a crown of leaf sprays: a dark octahedron inside (so no sky shows through its middle) and n leaning triangles over an
+  // ellipsoid's surface, their corners uneven, so the outline is ragged as leaves are, not a ball's; the light of the whole crown (the ellipsoid's
+  // normals), each spray its own shade, dark underneath. An icosahedron lump had 60 vertices; here 24 + 3 n. lim: no corner farther from the trunk
+  function tmSprays(g, cx, cy, cz, r, sy, col, R, n, size, lim) {
+    const inn = [cx, cy, cz], GA = Math.PI * (3 - Math.sqrt(5)), a0 = R() * TAU;
+    tmOct(g, cx, cy, cz, r * 0.88, sy, col.map(v => v * 0.62), R, 0.15);
+    for (let k = 0; k < n; k++) {
+      const y = 1 - (k + 0.5) / n * 1.8, h = Math.sqrt(1 - y * y), a = a0 + k * GA + (R() - 0.5) * 0.5, d = [Math.cos(a) * h, y, Math.sin(a) * h], e = 0.84 + R() * 0.16;
+      const c = [cx + d[0] * r * e, cy + d[1] * r * sy * e, cz + d[2] * r * e], t1 = [-Math.sin(a), 0, Math.cos(a)], t2 = [-d[1] * Math.cos(a), h, -d[1] * Math.sin(a)];
+      const p0 = R() * TAU, sh = 0.86 + R() * 0.3, P = [], N = [], K = [];
+      for (let q = 0; q < 3; q++) {
+        const p = p0 + q * TAU / 3 + (R() - 0.5) * 0.7, m = r * size * (q ? 0.6 + R() * 0.45 : 1.15 + R() * 0.45), u = Math.cos(p) * m, v = Math.sin(p) * m, o = (R() - 0.35) * r * 0.22;
+        const X = [c[0] + t1[0] * u + t2[0] * v + d[0] * o, c[1] + (t1[1] * u + t2[1] * v + d[1] * o) * sy, c[2] + t1[2] * u + t2[2] * v + d[2] * o];
+        const l = Math.hypot(X[0], X[2]); if (lim && l > lim) { X[0] *= lim / l; X[2] *= lim / l; }
+        const nx = X[0] - cx, ny = (X[1] - cy) / sy + r * 0.15, nz = X[2] - cz, nl = Math.hypot(nx, ny, nz) || 1, b = sh * (0.72 + 0.42 * clamp((X[1] - cy) / (r * sy) * 0.5 + 0.5, 0, 1));
+        P.push(X); N.push([nx / nl, ny / nl, nz / nl]); K.push([col[0] * b, col[1] * b, col[2] * b]);
+      }
+      g.triON(P[0], P[1], P[2], N[0], N[1], N[2], inn, K[0], K[1], K[2]);
+    }
+  }
+  // (25. 12. 2026) a clump of ferns and low leaves on the forest floor: n fronds, each two triangles bent over at the middle, rising from the root and
+  // leaning outwards, the inner ones steeper, darker at the root (before a single smooth lump, read as a small green tent)
+  function tmFern(g, col, R, n) {
+    const inn = [0, -0.6, 0];
+    for (let k = 0; k < n; k++) {
+      const a = k * 2.4 + R() * 0.7, u = k / n, L = 0.24 + 0.24 * u + R() * 0.06, h = (0.95 - 0.5 * u) * (0.8 + R() * 0.25), c = Math.cos(a), s = Math.sin(a), wd = 0.09 + R() * 0.05, b = 0.85 + R() * 0.35;
+      const A = [c * 0.03, 0, s * 0.03], B = [c * L * 0.6 - s * wd, h * 0.8, s * L * 0.6 + c * wd], D = [c * L * 0.6 + s * wd, h * 0.8, s * L * 0.6 - c * wd], E = [c * L * 1.15, h * 0.72, s * L * 1.15];
+      const nB = [c * 0.35, 0.94, s * 0.35], K = (q) => [col[0] * q, col[1] * q, col[2] * q], ka = K(0.5 * b), kb = K(0.95 * b), ke = K(1.12 * b);
+      g.triON(A, B, D, nB, nB, nB, inn, ka, kb, kb); g.triON(B, E, D, nB, nB, nB, inn, kb, ke, kb);
+    }
+  }
+  // (25. 12. 2026) a limestone outcrop on the slope (before a seven-sided boulder with flat faces): four rings of nine corners, upright flutes and
+  // a set-back at the beds as karst weathers, darker in the flutes and at the foot, moss and grass on its ledges and top; the same place and size
+  function tmCrag(g, cx, cy, cz, rx, ry, rz, rot, col, R) {
+    const n = 9, c = Math.cos(rot), s = Math.sin(rot), inn = [cx, cy, cz], moss = [0.22, 0.3, 0.14], fl = [], V = [], K = [];
+    for (let k = 0; k < n; k++) fl.push(k % 2 ? 0.68 + R() * 0.14 : 0.95 + R() * 0.25);
+    [[-0.6, 1.12], [0.1, 0.92], [0.16, 0.7], [0.52, 0.56]].forEach(([y, f], j) => { const row = [], kc = [];
+      for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.35) / n * TAU, m = f * fl[k] * (0.94 + R() * 0.12), lx = Math.cos(a) * rx * m, lz = Math.sin(a) * rz * m;
+        row.push([cx + lx * c - lz * s, cy + ry * (y + (j ? (R() - 0.5) * (j > 2 ? 0.3 : 0.12) : 0)), cz + lx * s + lz * c]);
+        const b = (0.7 + 0.1 * j) * (k % 2 ? 0.8 : 1), g0 = j > 1 ? 0.25 + R() * 0.45 : j ? R() * 0.3 : 0.25; kc.push(col.map((v, q) => lerp(v * b, moss[q], g0))); }
+      V.push(row); K.push(kc); });
+    const nn = (p) => { const x = (p[0] - cx) / rx, y = (p[1] - cy) / ry * 0.8 + 0.15, z = (p[2] - cz) / rz, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const mix = (p, q, w) => { const u = nn(p), fx = q[0] + (u[0] - q[0]) * w, fy = q[1] + (u[1] - q[1]) * w, fz = q[2] + (u[2] - q[2]) * w, l = Math.hypot(fx, fy, fz) || 1; return [fx / l, fy / l, fz / l]; };
+    const tri = (a, b, d, ka, kb, kd) => {   // (the face's own normal, a quarter of the lump's)
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let q = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(q[0], q[1], q[2]) || 1;
+      const o = q[0] * (a[0] - cx) + q[1] * (a[1] - cy) + q[2] * (a[2] - cz) < 0 ? -1 : 1; q = q.map(v => v * o / l); g.triON(a, b, d, mix(a, q, 0.25), mix(b, q, 0.25), mix(d, q, 0.25), inn, ka, kb, kd); };
+    const top = [cx, cy + ry * 0.56, cz], kt = moss.map((v, q) => lerp(v, col[q], 0.25));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n;
+      for (let q = 0; q < 3; q++) { tri(V[q][k], V[q][j], V[q + 1][k], K[q][k], K[q][j], K[q + 1][k]); tri(V[q][j], V[q + 1][j], V[q + 1][k], K[q][j], K[q + 1][j], K[q + 1][k]); }
+      tri(V[3][k], V[3][j], top, K[3][k], K[3][j], kt); }
+  }
   function tmPlantGeo(kind, lo) {   // (lo: the lighter far shape, each lump an octahedron: tmFarLod)   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
     // pine (a bare trunk, flat tiers of needles up top), 2 a clump of bamboo (thin canes, feathery tops), 3 a shrub of the ledges, 4 a limestone boulder
-    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico;
+    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico, fine = API.LOD.tier > 0 ? 2.4 : 1;   // (fine: more, smaller sprays past the phones)
     if (kind === 0) {
       cyl(g, 0, 0, 0, 0.035, 0.45, 5, [0.3, 0.24, 0.18]);
       API.ROCK_SMOOTH = true; const C = [[0.2, 0.33, 0.14], [0.17, 0.3, 0.13], [0.24, 0.37, 0.16]];
-      ico(g, 0.04, 0.68, 0.02, 0.34, 0.8, C[0], R, 0.2); ico(g, -0.14, 0.52, -0.08, 0.26, 0.75, C[2], R, 0.22);
+      if (lo) { ico(g, 0.04, 0.68, 0.02, 0.34, 0.8, C[0], R, 0.2); ico(g, -0.14, 0.52, -0.08, 0.26, 0.75, C[2], R, 0.22); }
+      else { const z = 0.5 / Math.sqrt(fine); tmSprays(g, 0.05, 0.7, 0.03, 0.31, 0.88, C[0], R, Math.round(18 * fine), z, 0.43); tmSprays(g, -0.15, 0.53, -0.09, 0.24, 0.8, C[2], R, Math.round(11 * fine), z * 1.1, 0.43);
+        if (fine > 1) tmSprays(g, 0.13, 0.5, -0.12, 0.2, 0.8, C[1], R, 14, z * 1.1, 0.43); }
     } else if (kind === 1) {
       cyl(g, 0, 0, 0, 0.025, 0.7, 5, [0.36, 0.26, 0.2]);
       API.ROCK_SMOOTH = true; const C = [0.16, 0.27, 0.15];
-      ico(g, 0, 0.78, 0, 0.27, 0.36, C, R, 0.2); ico(g, 0.06, 0.9, -0.03, 0.18, 0.3, [0.18, 0.3, 0.16], R, 0.2);
+      if (lo) { ico(g, 0, 0.78, 0, 0.27, 0.36, C, R, 0.2); ico(g, 0.06, 0.9, -0.03, 0.18, 0.3, [0.18, 0.3, 0.16], R, 0.2); }
+      else { const z = 0.52 / Math.sqrt(fine); tmSprays(g, 0.03, 0.72, 0, 0.26, 0.24, C, R, Math.round(13 * fine), z, 0.3); tmSprays(g, -0.04, 0.84, 0.04, 0.2, 0.26, C, R, Math.round(9 * fine), z * 1.1, 0.3);
+        if (fine > 1) tmSprays(g, 0.03, 0.94, -0.02, 0.13, 0.36, [0.18, 0.3, 0.16], R, 12, z * 1.2, 0.3); }
     } else if (kind === 2) {
       const cane = [0.42, 0.52, 0.24], leaf = [0.33, 0.47, 0.18];
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.5, r0 = 0.04 + R() * 0.06, lean = 0.08 + R() * 0.14, hh = 0.75 + R() * 0.25, bx = Math.cos(a) * r0, bz = Math.sin(a) * r0, tx = Math.cos(a) * (r0 + lean), tz = Math.sin(a) * (r0 + lean);
@@ -289,8 +344,9 @@
         API.ROCK_SMOOTH = true; ico(g, tx * 1.2, hh * 0.86, tz * 1.2, 0.13, 0.9, vary(leaf, R, 0.15), R, 0.3); }
     } else if (kind === 3) {
       API.ROCK_SMOOTH = true; const col = [0.25, 0.36, 0.16];
-      ico(g, 0, 0.42, 0, 0.42, 0.85, col, R, 0.28); ico(g, 0.3, 0.3, 0.14, 0.3, 0.8, [0.22, 0.33, 0.15], R, 0.3); ico(g, -0.26, 0.28, -0.16, 0.3, 0.8, [0.28, 0.39, 0.17], R, 0.3);
-    } else if (kind === 5) { API.ROCK_SMOOTH = true; ico(g, 0, 0.45, 0, 0.5, 0.9, [0.24, 0.35, 0.16], R, 0.3);   // 5 the forest's undergrowth: one soft lump (12 vertices, a third of the shrub)
+      if (!lo) { const z = 0.55 / Math.sqrt(fine); tmSprays(g, 0, 0.42, 0, 0.4, 0.85, col, R, Math.round(18 * fine), z); tmSprays(g, 0.28, 0.3, 0.12, 0.28, 0.8, [0.22, 0.33, 0.15], R, Math.round(9 * fine), z * 1.1); tmSprays(g, -0.25, 0.28, -0.15, 0.28, 0.8, [0.28, 0.39, 0.17], R, Math.round(9 * fine), z * 1.1); }
+      else { ico(g, 0, 0.42, 0, 0.42, 0.85, col, R, 0.28); ico(g, 0.3, 0.3, 0.14, 0.3, 0.8, [0.22, 0.33, 0.15], R, 0.3); ico(g, -0.26, 0.28, -0.16, 0.3, 0.8, [0.28, 0.39, 0.17], R, 0.3); }
+    } else if (kind === 5) { API.ROCK_SMOOTH = true; tmFern(g, [0.24, 0.35, 0.16], R, fine > 1 ? 15 : 10);   // 5 the forest's undergrowth: a clump of ferns (60 vertices on the phones, as the lump before)
     } else { API.ROCK_SMOOTH = false; rock(g, 0, 0.3, 0, 0.6, 0.62, 0.5, 0, [0.66, 0.65, 0.61], R, 0.3); }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -801,12 +857,20 @@
       const clear = (x, z, m) => { const n = vrNear(x, z); return !(n.i >= 0 && n.dd < m) && !excluded(x, z); };
       const away = (x, z, m) => { for (let k = 0; k < 14; k++) { const n = vrNear(x, z); if (n.i < 0 || n.dd >= m) return excluded(x, z) ? null : [x, z, n.i];
         const i = n.i, sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; x += T.nx[i] * sd * 0.5; z += T.nz[i] * sd * 0.5; } return null; };
+      // (25. 12. 2026) where the map's footway runs along the road closer than the game's barrier, its slab lies just past the barrier, along it, if the
+      // ground there carries it (nothing on a face, over another leg or on a slab already laid); the shoulder inside the barrier stays as it is
+      const laid = [], side = (x0, z0, L) => { const n = vrNear(x0, z0); if (n.i < 0 || n.dd >= 0.8 || n.d < w) return false; const p = away(x0, z0, 1.25); if (!p) return false; const [x, z, i] = p;
+        if (tmSlope(x, z) > 0.7 || Math.abs(tmGround(x, z) - T.hy[i]) > 2 || laid.some(q => Math.hypot(q[0] - x, q[1] - z) < 2)) return false;
+        const ux = T.tx[i] * L / 2, uz = T.tz[i] * L / 2, ga = tmGround(x - ux, z - uz), gb = tmGround(x + ux, z + uz), top = Math.max(ga, gb) + 0.06; if (Math.abs(ga - gb) > 0.9) return false;
+        box(scen.get(x, z), x, Math.min(ga, gb) - 0.3, z, L + 0.25, top - Math.min(ga, gb) + 0.3, 1.6, Math.atan2(uz, ux), vary(stone, RS, 0.06), null, true); laid.push([x, z]); return true; };
       for (const L of S.path || []) { let on = 0;
         for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, Ls = Math.hypot(dx, dz), m = Math.max(1, Math.round(Ls / 3)), ro = Math.atan2(dz, dx);
-          for (let q = 0; q < m; q++) { const f0 = q / m, f1 = (q + 1) / m, x = ax + dx * (f0 + f1) / 2, z = az + dz * (f0 + f1) / 2; if (!clear(x, z, 0.8)) continue;
+          for (let q = 0; q < m; q++) { const f0 = q / m, f1 = (q + 1) / m, x = ax + dx * (f0 + f1) / 2, z = az + dz * (f0 + f1) / 2; if (!clear(x, z, 0.8)) { if (side(x, z, Ls / m)) on = 1; continue; }
             const ga = tmGround(ax + dx * f0, az + dz * f0), gb = tmGround(ax + dx * f1, az + dz * f1), top = Math.max(ga, gb) + 0.06, bot = Math.min(ga, gb) - 0.3;
             box(scen.get(x, z), x, bot, z, Ls / m + 0.25, top - bot, 1.6, ro, vary(stone, RS, 0.06), null, true); exclPush(x, z, 1.8); on = 1; } }
         nSide += on; }
+      for (const [x, z] of laid) exclPush(x, z, 1.4);
+      out.marks.pot = laid;
       for (const [x0, z0] of S.view || []) { const p = away(x0, z0, 3); if (!p) continue; const [x, z, i] = p, ro = Math.atan2(z - T.pz[i], x - T.px[i]), c = Math.cos(ro), s = Math.sin(ro), g = scen.get(x, z);
         let lo = 1e9, hi = -1e9; for (const [u, v] of [[-3.5, -2.5], [3.5, -2.5], [3.5, 2.5], [-3.5, 2.5], [0, 0]]) { const h = tmGround(x + c * u - s * v, z + s * u + c * v); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const y = hi + 0.12; box(g, x, lo - 0.6, z, 7, y - lo + 0.6, 5, ro, conc, stone, true);
@@ -912,7 +976,9 @@
     }
     pk.forEach((t, k) => t.addTo(root, k < 3));   // (the trees cast shadows, the shrubs and the boulders do not)
     {   // crags: limestone boulders where the slope beside the road is steep
-      const no = new GB(), RV = rng(3991), rockC = [[0.68, 0.67, 0.63], [0.6, 0.6, 0.57], [0.64, 0.6, 0.54], [0.52, 0.53, 0.5]];
+      const no = new GB(), RV = rng(3991), RC = rng(3997), crags = out.marks.pec = [], rockC = [[0.68, 0.67, 0.63], [0.6, 0.6, 0.57], [0.64, 0.6, 0.54], [0.52, 0.53, 0.5]];
+      const wet = (x, z, m) => (def.streams || []).some(q => { for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = clamp(((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz || 1), 0, 1);
+        if (Math.hypot(x - q[k] - ux * t, z - q[k + 1] - uz * t) < m) return true; } return false; });   // (no outcrop in a stream's bed: one stood on the culvert's mouth at ~1140 m)
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
         if (RV() < 0.35) continue;
         const [x, z] = onSide(s, side, 6 + RV() * 60); if (excluded(x, z) || vrNear(x, z).dd < 5) continue;
@@ -922,7 +988,9 @@
         // places), and on a steep slope each sits deeper, its downhill side in the ground)
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = tmGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
           const ql = tmSlope(qx, qz);
-          rock(sl > 1.6 || ql > 1.6 ? no : g, qx, qy + r0 * (0.4 - 0.45 * Math.max(0, Math.min(1.6, ql) - 0.75)), qz, r0 * 0.8, r0 * (1.1 + RV() * 1.0), r0 * (0.6 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
+          const cy = qy + r0 * (0.4 - 0.45 * Math.max(0, Math.min(1.6, ql) - 0.75)), ry = r0 * (1.1 + RV() * 1.0), rz = r0 * (0.6 + RV() * 0.4), ro = RV() * TAU, bc = vary(b0, RV, 0.08);
+          rock(no, qx, cy, qz, r0 * 0.8, ry, rz, ro, bc, RV, 0.35);   // (the old shape only for its draws of RV: the others keep their places)
+          if (!(sl > 1.6 || ql > 1.6 || excluded(qx, qz) || wet(qx, qz, r0 * 0.9 + 1.2))) { crags.push([qx, qz, r0]); tmCrag(g, qx, cy, qz, r0 * 0.8, ry, rz, ro, bc.map(v => v * 0.86), RC); } }
       }
     }
 

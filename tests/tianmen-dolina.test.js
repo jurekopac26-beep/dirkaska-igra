@@ -38,6 +38,14 @@ const least = (w, m) => [271, 204].map(far => { const { T, out } = w, F = out.dy
     const a = hue(i, sd * (w0 + 1.6)), b = hue(i, sd * (w0 + 4.4)); if (!a || !b) continue; all2++;
     if (Math.max(...a) - Math.min(...a) < 0.2 * Math.max(...a)) g++; if (b[1] > b[0] && b[1] > 1.2 * b[2]) f++; }
   check('the shoulder: a grey paved strip by the asphalt, the forest floor past it, the patches off the strip', all2 >= 6 && g === all2 && f === all2 && out.robBankina > 0, `${all2} places, grey ${g}, green ${f}, ${out.robBankina} triangles of patches left out`);
+  // (25. 12. 2026) the map's second footway (way 1315619189) where it runs closer than the barrier: slabs past the barrier, none over the edge of the
+  // road; the outcrops off the streams' beds and off the road
+  const q0 = (x, z) => { let q = 1e9; for (let i = 0; i < T.px.length; i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue;
+    const lat = dx * T.nx[i] + dz * T.nz[i]; q = Math.min(q, Math.hypot(lat, Math.max(0, Math.abs(dx * T.tx[i] + dz * T.tz[i]) - T.ds)) - (lat > 0 ? T.br[i] : T.bl[i])); } return q; };
+  const pot = out.marks.pot, pec = out.marks.pec, off = pot.map(p => q0(p[0], p[1])), St = T.def.streams;
+  check('the footway by the road: its slabs past the barrier', pot.length >= 10 && off.every(d => d > 0.85), `${pot.length} slabs, nearest ${Math.min(...off).toFixed(2)} m past it`);
+  const bed = (x, z) => Math.min(...St.flatMap(q => { const o = []; for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = Math.max(0, Math.min(1, ((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz))); o.push(Math.hypot(x - q[k] - ux * t, z - q[k + 1] - uz * t)); } return o; }));
+  check('the limestone outcrops: none in a stream\'s bed, none on the road', pec.length > 60 && pec.every(p => bed(p[0], p[1]) > p[2] * 0.9 && q0(p[0], p[1]) > 0.8), `${pec.length} outcrops`);
 }
 {
   const [dry, wet] = least(buildWorld(C, 'killar', null, true), 1500);

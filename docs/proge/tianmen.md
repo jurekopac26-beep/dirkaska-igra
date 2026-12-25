@@ -65,3 +65,9 @@ Okolica:
   - **Manj krp** (izbira 23. 12., rob 2): ravnih zelenih in rjavih krp na utrjenem pasu ni več (`tmRobClean`, `js/world-tianmen.js`; skupna plast je nespremenjena), na gozdnih tleh ostanejo.
   - **Meritev** (telefon): klicev risanja 194 (največ 244) prej in potem, oglišč 674 tisoč (največ 811) prej, 678 tisoč (največ 821) potem. Test: `tests/tianmen-dolina.test.js`.
   - **Ostane**: groba tekstura skale na stenah in brežinah (skupna plast), poenostavljene krošnje, pešpot na 3970–4262 m in razgledišče pri ~1140 m (koordinat v repozitoriju ni).
+- **Drugi krog videza 2** (25. 12. 2026, veja `proge/tianmen-videz2-2512`; samo videz: polja proge z osjo, širinami, višinami in robom trka so do bita enaka):
+  - **Krošnje**: namesto gladkih teles so listnata drevesa, bori in grmi iz nagnjenih listov nad temnim jedrom (`tmSprays`), podrast ob cesti so šopi praproti (`tmFern`). Raba tal in gozd: ESA WorldCover, OpenStreetMap `natural=wood` 18882014 (vrste dreves v virih ni).
+  - **Skale**: apnenčasti izdanki z navpičnimi žlebovi, policami in mahom (`tmCrag`) namesto gladkih balvanov; v strugah potokov jih ni več (eden je stal na prepustu pri ~1140 m).
+  - **Pešpot ob cesti** (OpenStreetMap, pot 1315619189): 15 plošč tik za ograjo na 4048–4146 m desno in 4256–4262 m levo. Kjer pot na zemljevidu teče znotraj ograje igre ali po strmini, plošč ni.
+  - **Meritev** (telefon): klicev risanja 194 (največ 245), oglišč 691 tisoč (največ 839); prej 678 (največ 821). Test: `tests/tianmen-dolina.test.js`.
+  - **Ostane**: groba in temna tekstura skale (`js/world-realizem1.js`), gladki šotorasti grmički in barvne krpe ob cesti ter kratki mostički (skupne datoteke), razgledišče 5494520022 pri ~1140 m (4,3 m levo od osi, na vozišču igre), barve ograje in širina bankine (v virih jih ni).
