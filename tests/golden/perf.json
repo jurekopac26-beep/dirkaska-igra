@@ -315,11 +315,11 @@
   "jsMs": 1.7
  },
  "ghoufi": {
-  "calls": 128,
-  "maxCalls": 164,
-  "kverts": 453,
-  "maxKverts": 641,
-  "jsMs": 1.09
+  "calls": 132,
+  "maxCalls": 162,
+  "kverts": 454,
+  "maxKverts": 591,
+  "jsMs": 1.78
  },
  "cusco": {
   "calls": 130,
