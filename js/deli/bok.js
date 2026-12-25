@@ -29,20 +29,28 @@
   // m: { x, y, z: the stock mirror's middle (the right one; z out from the car's middle), w, h, d: its housing (along, up, out), z0: where its
   // arm meets the body (out from the middle) }. Each option: K.mirror (its glass on the back, the arm; a thin box: the glass's backing, its
   // rim round the glass) and the housing round it: a skin of rings out along z (the profile's back just in front of the glass)
-  function ogledala(K, n, m) {
+  // OWN: the cars whose own mirror is bigger than the place their mount names: a truck's tall one out on its arm (its middle, size and arm's
+  // foot: the options in its place, on two arms), two small cars' (the mount's size times that)
+  const OWN = { titan: [2.56, 2.22, 1.42, 0.07, 0.4, 0.18, 1.22], cisterna: [2.56, 2.22, 1.42, 0.07, 0.4, 0.18, 1.22],
+    kamen: [1.16, 2.5, 1.43, 0.07, 0.42, 0.2, 1.1], zrcalni: [1.16, 2.5, 1.43, 0.07, 0.42, 0.2, 1.1], miska: 1.36, jastreb: 1.36 };
+  function ogledala(K, n, m, M) {
+    const own = M && OWN[M.id], tall = Array.isArray(own);
+    if (tall) { const [x, y, z, w, h, d, z0] = own; m = Object.assign({}, m, { x, y, z, w, h, d, z0, up: 0, fwd: 0 }); }
+    else if (own) m = Object.assign({}, m, { w: m.w * own, h: m.h * own, d: m.d * own, z: m.z + m.d * (own - 1) / 2, z0: m.z0 != null ? m.z0 : m.z - m.d / 2 - 0.05 });
     const P = K.paint, LD = K.decal(K.body.secs), weave = (a, b) => (k, e) => (e + k) % 2 ? a : b, CFm = [0.15, 0.155, 0.17], DCFm = [0.21, 0.215, 0.23];   // (the weave's light facets: stronger than the wing's, the mirrors small)
     // the options: w, h, d (sizes against the stock one), dx, dy, dz (moved), shape (round: a cap; tear: a sport mirror, pointed forward;
     // flat: a race mirror, thin and wide), col (the housing: a colour or fn(k, e)), cap (its front's own colour: caps over a black base),
-    // rim (round the glass), stalk (a plate under it to the door: its colour), led (an indicator along its front: amber, the puddle lamp)
+    // rim (round the glass), stalk (a plate under it to the door: its colour), led (an indicator along its front: amber, the puddle lamp),
+    // out (it grows outwards: its inner end stays by the window), lift (its underside that much over the stock one's), fin (an end plate, two struts)
     const O = [null,
       { shape: 'round', col: BLK, cap: GLOSS },                                                        // 1 črni pokrovčki
-      { shape: 'round', col: BLK, cap: CHR },                                                          // 2 kromirani
+      { shape: 'round', w: 1.16, h: 1.16, d: 1.1, out: 1, col: BLK, cap: CHR },                        // 2 kromirani (a size over the stock one)
       { shape: 'round', col: BLK, cap: weave(CF, CFm) },                                               // 3 karbonski
       { shape: 'round', col: BLK, cap: weave(DCF, DCFm) },                                             // 4 suhi karbon
       { shape: 'tear', w: 1.25, h: 0.86, d: 1.08, col: P },                                            // 5 športna
       { shape: 'tear', w: 1.25, h: 0.86, d: 1.08, col: P, led: 1 },                                    // 6 z LED smernikom
       { shape: 'tear', w: 1.25, h: 0.86, d: 1.08, col: P, cap: BLK, half: 1 },                         // 7 ogrevana (two-tone: its underside black)
-      { shape: 'tear', w: 1.3, h: 0.95, d: 1.15, col: P, led: 2 },                                     // 8 z LED smernikom in lučjo
+      { shape: 'tear', w: 1.62, h: 1.22, d: 1.34, out: 1, col: P, led: 2 },                            // 8 z LED smernikom in lučjo (a big pointed one, its indicator seen from behind too)
       { shape: 'tear', w: 1.25, h: 0.86, d: 1.08, col: weave(CF, CFm) },                               // 9 karbonska
       { shape: 'tear', w: 1.25, h: 0.86, d: 1.08, col: weave(CF, CFm), led: 1 },                       // 10 karbonska z LED
       { shape: 'tear', w: 1.5, h: 0.72, d: 1.12, dy: 0.02, col: weave(CF, CFm), stalk: CF },           // 11 karbonska, aero (on a stalk)
@@ -50,12 +58,12 @@
       { shape: 'flat', w: 0.8, h: 0.78, d: 1.25, dy: 0.015, col: BLK, stalk: BLK },                    // 13 dirkalna
       { shape: 'tear', w: 1.35, h: 0.7, d: 1.3, dy: 0.03, col: weave(CF, CFm), stalk: CF },            // 14 dirkalna, aero
       { shape: 'flat', w: 0.8, h: 0.78, d: 1.25, dy: 0.015, col: weave(DCF, DCFm), stalk: DCF },       // 15 dirkalna, suhi karbon
-      { shape: 'flat', w: 0.85, h: 0.72, d: 1.5, dy: 0.03, dz: 0.01, col: P, cap: RED, capE: [2, 3], stalk: BLK },   // 16 motošport (wide, its nose red)
+      { shape: 'flat', w: 1.78, h: 1.28, d: 1.8, out: 1, lift: 0.03, col: P, cap: RED, capE: [2, 3], stalk: BLK, fin: CF },   // 16 motošport (the widest: its nose red, a carbon fin on its end, on two struts)
     ][n];
     if (!O) return;
     for (const sd of [-1, 1]) {
       const nm = sd < 0 ? 'mirrorL' : 'mirrorR', part = K.parts.includes(nm) ? nm : undefined, o = { part: part || (m.parts ? m.parts[sd < 0 ? 0 : 1] : undefined) }, w = m.w * (O.w || 1), h = m.h * (O.h || 1), d = m.d * (O.d || 1);
-      const x = m.x + (m.fwd || 0) + (O.dx || 0), y = m.y + (m.up || 0) + (O.dy || 0), zm = m.z + (O.dz || 0), z = sd * zm, bx = x - w / 2;   // (bx: the glass's plane, its back)
+      const x = m.x + (m.fwd || 0) + (O.dx || 0), y = m.y + (m.up || 0) + (O.out ? (h - m.h) / 2 + (O.lift || 0) : O.dy || 0), zm = m.z + (O.out ? (d - m.d) / 2 : O.dz || 0), z = sd * zm, bx = x - w / 2;   // (bx: the glass's plane, its back)
       const z0 = sd * (m.z0 != null ? m.z0 : m.z - m.d / 2 - 0.05);
       K.mirror(bx + 0.011, y, z, { col: O.rim || BLK, w: 0.022, h, d, crack: part ? 1 : 0, arm: O.stalk || BLK, z0, part: o.part });   // (the glass, its rim, the arm; its fold about the housing's inner rear corner)
       // the housing's profile (along x from the back, up from the middle): k points round, the back's two by the glass
@@ -74,17 +82,22 @@
         return e >= 1 && e <= nq - 3 ? cap(k, e) : base(k, e); };   // (a cap over its front and its top: the base round the glass)
       const ce = cap ? cap(0, 2) : base(0, 1);
       K.skin(R, col, base(0, 0), ce, o);
-      if (O.led) {   // (the indicator: an amber strip on its front's lower face (the profile's points 3 to 4) along its full section; 2: the puddle lamp under it)
-        const on = (r, t) => { const A = R[r][3], B = R[r][4], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1; return [A[0] + dx * t - dy / l * 0.0015, A[1] + dy * t + dx / l * 0.0015, A[2]]; };
-        faceOut(K, [on(1, 0.12), on(2, 0.12), on(2, 0.72), on(1, 0.72)], [1, 0.72, 0.2], [1, -0.6, 0], o);
-        if (O.led === 2) faceOut(K, [[x - w * 0.15, y - h / 2 - g - 0.001, z - d * 0.1], [x + w * 0.15, y - h / 2 - g - 0.001, z - d * 0.1], [x + w * 0.15, y - h / 2 - g - 0.001, z + d * 0.1], [x - w * 0.15, y - h / 2 - g - 0.001, z + d * 0.1]], WHT, [0, -1, 0], o);
+      if (O.led) {   // (the indicator: an amber strip on its front's lower face (the profile's points 3 to 4) along its full section; 2: the puddle lamp on its underside, points 5 to 6)
+        const on = (s, t, e) => { const at = (i) => [0, 1, 2].map((q) => R[1][i][q] + (R[2][i][q] - R[1][i][q]) * s), A = at(e || 3), B = at((e || 3) + 1), dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1; return [A[0] + dx * t - dy / l * 0.0015, A[1] + dy * t + dx / l * 0.0015, A[2]]; };
+        faceOut(K, [on(0, 0.12), on(1, 0.12), on(1, 0.72), on(0, 0.72)], [1, 0.72, 0.2], [1, -0.6, 0], o);
+        if (O.led === 2) faceOut(K, [[bx - 0.0015, y - h * 0.34, zo - sd * 0.02], [bx - 0.0015, y - h * 0.34, zo - sd * 0.008], [bx - 0.0015, y + h * 0.34, zo - sd * 0.008], [bx - 0.0015, y + h * 0.34, zo - sd * 0.02]], [1, 0.72, 0.2], [-1, 0, 0], o);   // (its outer edge lit too: seen from behind)
+        if (O.led === 2) faceOut(K, [on(0.3, 0.2, 5), on(0.7, 0.2, 5), on(0.7, 0.8, 5), on(0.3, 0.8, 5)], WHT, [0, -1, 0], o);
       }
       // its foot (every option, as the race mirrors'): the sail, a plate over the door glass's front corner (the triangle by the A-pillar) in
       // the paint, the door's; a plate from it up to the housing's underside (the race ones' in their colour, else the paint: one with the car)
       const W = (px, t, l) => [px, LD.prop(px, 'ybelt') + (LD.prop(px, 'yt') - LD.prop(px, 'ybelt')) * t, sd * (LD.prop(px, 'w') + (LD.prop(px, 'wt') - LD.prop(px, 'w')) * t + l)];
       if (m.sail) K.plate(m.sail.map(([px, t]) => W(px, t, 0.006)), 0.008, P, { host: sd < 0 ? 'doorL' : 'doorR' });
-      { const yb = y - h / 2 - g + 0.004, zh = sd * (zm - d * 0.2), f0 = W(x - w * 0.2, 0.06, 0.012), f1 = W(x + w * 0.25, 0.06, 0.012);
-        K.plate([[x - w * 0.2, yb, zh], [x + w * 0.3, yb, zh], [f1[0], f1[1], f1[2]], [f0[0], f1[1], f0[2]]], 0.012, O.stalk || P, o); }
+      if (tall) { for (const s of [-1, 1]) K.bar([x + 0.01, y + s * 0.02, z0], [x + 0.01, y + s * h * 0.32, zi + sd * 0.01], 0.014, O.stalk || BLK, { n: 5, part: o.part }); }   // (a truck's: two arms to the cab)
+      else { const yb = y - h / 2 - g + 0.004, zh = sd * (zm - d * 0.2), f0 = W(x - w * 0.2, 0.06, 0.012), f1 = W(x + w * 0.25, 0.06, 0.012);
+        if (O.fin) for (const [a, b] of [[-0.36, -0.2], [0.08, 0.26]]) { const g0 = W(x + w * a, 0.06, 0.004), g1 = W(x + w * b, 0.06, 0.004);   // (two struts)
+          K.plate([[x + w * a, yb, zh], [x + w * b, yb, zh], g1, [g0[0], g1[1], g0[2]]], 0.014, O.stalk, o); }
+        else K.plate([[x - w * 0.2, yb, zh], [x + w * 0.3, yb, zh], [f1[0], f1[1], f1[2]], [f0[0], f1[1], f0[2]]], 0.012, O.stalk || P, o); }
+      if (O.fin) K.endplate([[bx - 0.012, y - h * 0.6], [bx + w * 0.62, y - h * 0.68], [bx + w * 1.1, y - h * 0.1], [bx + w * 0.9, y + h * 0.5], [bx - 0.012, y + h * 0.72]], zo + sd * 0.003, 0.008, O.fin, o);
     }
   }
   DELI.add('ogledala', ogledala);
@@ -108,7 +121,8 @@
     // skin: the panel (null: the paint); frame: its window frame's colour (default: the skin, else the paint); handle: 'stock' (black),
     // 'paint', 'alu' (a flush silver one), 'carbon', 'flush' (the paint, a dark slot), null (a strap pull); trim: a strip along the belt;
     // mould: a rubbing strip (bolts on Visoki); crease: pressed lines; brush: brushed metal; rivets; seal: a rubber seal round its edge;
-    // sheen: carbon's weave in light bands (Visoki); net; lexan: 'slide' (a sliding hatch), 'vent' (a round vent); pins: quick releases
+    // sheen: carbon's weave in light bands (Visoki); net; lexan: 'slide' (a sliding hatch), 'vent' (a round vent); pins: quick releases;
+    // kick: a bolted aluminium guard over that much of its height from the sill
     const O = [null,
       { skin: PR, handle: 'stock' },                                                   // 1 jeklena, nadomestna (primer grey)
       { handle: 'paint', frame: CHR, trim: CHR },                                      // 2 jeklena, lakirana (chrome frame and belt trim)
@@ -123,7 +137,7 @@
       { skin: CF, handle: 'stock', sheen: CF2, lexan: 'slide' },                       // 11 karbonska, lahko steklo
       { skin: DCF, handle: 'alu', sheen: DCF2 },                                       // 12 karbonska, suha (matte)
       { skin: CF, handle: null, sheen: CF2, net: true },                               // 13 dirkalna
-      { handle: 'stock', net: true },                                                  // 14 vrata z mrežo
+      { handle: null, net: true, kick: 0.56 },                                         // 14 vrata z mrežo (a guard over its lower half, a strap pull)
       { skin: CF, handle: null, sheen: CF2, lexan: 'vent' },                           // 15 dirkalna, ultralahka
       { skin: CF, handle: null, sheen: CF2, net: true, pins: true },                   // 16 motošport
     ][n];
@@ -156,6 +170,9 @@
         side([[xa + 0.02, r0], [xb - 0.02, r0], [xb - 0.02, r3], [xa + 0.02, r3]], O.mould, 0.008);
         side([[xa + 0.02, r1], [xb - 0.02, r1], [xb - 0.02, r2], [xa + 0.02, r2]], [0.16, 0.16, 0.17], 0.0095);
         if (K.hi) for (let i = 0; i < 4; i++) { const bx = xa + 0.08 + i * (xb - xa - 0.16) / 3; K.discX(bx, rm, sd * (m.rubSide ? LD.prop(bx, 'w') + 0.0105 : hz + 0.01), 0.009, 6, AL2, 1, oAt(bx)); } }   // (rubSide: each bolt on the side's own line)
+      if (O.kick) { const yk = ya + (yb - ya) * O.kick, a = xa + 0.012, b = xb - 0.012;   // (the guard: its plate, a folded edge along its top, its bolts)
+        side([[a, ya], [b, ya], [b, yk], [a, yk]], AL, 0.0055); side([[a, yk - 0.03], [b, yk - 0.03], [b, yk], [a, yk]], AL2, 0.011);
+        if (K.hi) for (const y of [ya + 0.03, yk - 0.05]) for (let i = 0; i < 5; i++) { const bx = a + 0.04 + i * (b - a - 0.08) / 4; side([[bx - 0.008, y - 0.008], [bx + 0.008, y - 0.008], [bx + 0.008, y + 0.008], [bx - 0.008, y + 0.008]], D, 0.007); } }
       if (O.seal) { side([[xa, ya], [xb, ya], [xb, ya + 0.012], [xa, ya + 0.012]], BLK, 0.0045); side([[xa, ya], [xa + 0.012, ya], [xa + 0.012, yb], [xa, yb]], BLK, 0.0045); side([[xb - 0.012, ya], [xb, ya], [xb, yb], [xb - 0.012, yb]], BLK, 0.0045); }
       if (O.rivets && K.hi) for (const ry of [ya + 0.05, yb - 0.04]) for (let i = 0; i < 9; i++) { const rx = xa + 0.04 + i * (xb - xa - 0.08) / 8;
         side([[rx - 0.006, ry - 0.006], [rx + 0.006, ry - 0.006], [rx + 0.006, ry + 0.006], [rx - 0.006, ry + 0.006]], AL2, 0.0045); }
