@@ -302,6 +302,13 @@
           const [x, z] = at(d, a), cl = clumps(x, z); if (r2 > 0.12 + 0.3 * f + 0.25 * patch + 0.75 * cl * cl || excluded(x, z) || !free(x, z)) continue;
           put(low, x, k.vergeAt(i, side, d) > -8 ? T.hy[i] + gr * a + k.vergeAt(i, side, d) : top(x, z), z, 0.42 + 0.34 * r3, (0.1 + 0.1 * r3 + 0.13 * cl) * (town ? 0.8 : 1), 0.92 + 0.16 * R(), pick(R(), wood ? [0.75, 0, 0.25, 2] : [0.85, 0, 0.13, 2, 0.02, 3]));
         }
+        const n2 = bar - T.w - 6.2;   // the rest of a wide verge, the run-off in the bends (up to 12 m): grass less often cut, taller in its clumps and towards the barrier
+        for (let q = 0; q < n2 * 1.7; q++) {
+          const f = R(), d = T.w + 6 + f * n2, a = a0 + R() - 0.5, r = R(), r2 = R(), r3 = R(); if (r > keep) continue;
+          const [x, z] = at(d, a), cl = clumps(x * 0.7, z * 0.7); if (r2 > 0.2 + 0.2 * f + 0.9 * cl * cl || excluded(x, z) || !free(x, z)) continue;
+          const kind = pick(R(), wood ? [0.46, 0, 0.36, 2, 0.1, 1, 0.08, 7] : [0.62, 0, 0.17, 2, 0.12, 1, 0.09, 3]), h = (kind === 1 ? 0.3 + 0.22 * r3 : kind === 7 ? 0.32 + 0.2 * r3 : 0.16 + 0.12 * r3 + 0.16 * cl) * (town ? 0.7 : 1) * (0.8 + 0.3 * f);
+          put(low, x, k.vergeAt(i, side, d) > -8 ? T.hy[i] + gr * a + k.vergeAt(i, side, d) : top(x, z), z, 0.55 + 0.45 * r3 + (kind === 2 ? 0.3 : 0), h, 0.9 + 0.2 * R(), kind); st.robS = (st.robS || 0) + 1;
+        }
         for (let q = 0; q < 13; q++) {   // behind it
           const d = q < 6 ? R() * 4 : 4 + R() * R() * 13, a = a0 + R() - 0.5, r = R(), r2 = R(), r3 = R(); if (r > keep) continue;
           const [x, z] = at(bar + 0.3 + d, a); if (excluded(x, z) || !free(x, z, d)) continue;
