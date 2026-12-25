@@ -142,7 +142,7 @@
   }
 
   // the older plain waters of the live tracks (tex.water under the vertices' colours, which hold the depth: Koror's lagoon, mountain lakes, rivers): the same
-  // waves and sky on them. Not the ones with a shader of their own, nor the see-through films. Called from finish() in js/world.js.
+  // waves and sky on them. Not the ones with a shader of their own, nor the see-through films. Once a world is built (World.build, as js/render-megla.js).
   const STARA = [0.64, 0.76, 0.72], MORJE = [0.45, 0.50, 0.52];   // (their colours were lighter, for the blue picture they lay under)
   function finish(o, tex, T) {
     const d = T && T.def, done = new Set(), sea = o.sea != null; if (!d || d.test || d.pending || !o.root) return;
@@ -155,5 +155,7 @@
         shal: glob ? (sea ? 0.7 : 0.5) : 0, surf: glob && sea ? 0.35 : 0, lap: glob ? (sea ? 0.5 : 0.15) : 0, sm: 16 }); });
   }
 
+  const build = World.build;
+  World.build = function (scene, track, tex) { const w = build.apply(this, arguments); if (w) finish(w, tex, track); return w; };
   World.voda = { mat, shade, izbire, valovi, finish, BARVE };
 })();
