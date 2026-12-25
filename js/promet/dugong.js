@@ -240,7 +240,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
             K.box(x, 0.42, (z0 + z1) / 2, 0.44, 0.38, z1 - z0, 0, SEAT2, SEAT, true, IN);
             K.plate([[x - 0.2, 0.8, z0 + 0.01], [x - 0.2, 0.8, z1 - 0.01], [x - 0.3, 1.38, z1 - 0.02], [x - 0.3, 1.38, z0 + 0.02]], 0.08, SEAT, IN); };
           for (const x of [0.5, -0.42, -1.34, -2.26]) { seat(x, -0.9, -0.12); seat(x, 0.38, 0.9); }
-          seat(-2.86, -0.9, 0.9);
+          seat(-2.7, -0.9, 0.9);
           for (const sd of [-1, 1]) K.bar([-2.7, 2.2, sd * 0.42], [1.5, 2.2, sd * 0.42], 0.016, [0.72, 0.73, 0.76], inn({ n: 3 }));
           // the cab's divider behind the passenger door, the doors' cards (the driver's: its pull, the window's winder)
           K.plate([[XL0 - 0.02, 0.42, -0.93], [XL0 - 0.02, 0.42, -0.2], [XL0 - 0.02, 1.25, -0.2], [XL0 - 0.02, 1.25, -0.93]], 0.03, PL2, IN);
