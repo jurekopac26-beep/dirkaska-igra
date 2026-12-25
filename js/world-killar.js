@@ -89,11 +89,11 @@
     // streaked with rust, iron-red and ochre (the iron oxides of the San Juans), banded on the steep faces; the snow; a gravel verge by the road
     const P = API.VR, A = h + P.D.base, m = P.c1(x, z), q = P.c2(x, z), r = P.c3(x, z), f = P.n4(x, z), au = UNS !== 'summer';
     const fo = vrLCf(x, z, 1), gr = vrLCf(x, z, 0), sh = vrLCf(x, z, 2), ro = vrLCf(x, z, 4) + (UNK ? vrLCf(x, z, 6) : 0), se = vrLCf(x, z, 3);
-    let R = 0.41, G = 0.4, B = 0.4;   // grey quartzite and slate
+    let R = UNK ? 0.42 : 0.41, G = UNK ? 0.405 : 0.4, B = UNK ? 0.355 : 0.4;   // grey quartzite and slate (Killar: the ratios of the bare ground in the Sentinel-2 scenes of js/world-realizem5.js, G/R 0.95-1.01, B/R 0.83-0.88)
     const kr = UNK ? 0.25 : 1, rust = sstep(0.58, 0.86, m) * kr, red = sstep(0.64, 0.88, q) * (1 - 0.5 * rust) * kr, dark = sstep(0.52, 0.8, r);
     R = lerp(R, 0.5, rust * 0.75); G = lerp(G, 0.38, rust * 0.75); B = lerp(B, 0.29, rust * 0.75);   // (rust and iron-red, not too pink under the warm grit)
     R = lerp(R, 0.46, red * 0.7); G = lerp(G, 0.32, red * 0.7); B = lerp(B, 0.26, red * 0.7);
-    R = lerp(R, 0.29, dark * 0.8); G = lerp(G, 0.29, dark * 0.8); B = lerp(B, 0.31, dark * 0.8);
+    R = lerp(R, UNK ? 0.3 : 0.29, dark * 0.8); G = lerp(G, 0.29, dark * 0.8); B = lerp(B, UNK ? 0.26 : 0.31, dark * 0.8);
     const och = sstep(0.66, 0.88, P.c4(x * 1.3, z * 1.3)) * (1 - dark) * (UNK ? 0.5 : 1); R = lerp(R, 0.62, och * 0.4); G = lerp(G, 0.5, och * 0.4); B = lerp(B, 0.32, och * 0.4);
     R += (f - 0.5) * 0.1; G += (f - 0.5) * 0.095; B += (f - 0.5) * 0.09;
     const st = sstep(0.8, 0.5, ny);   // the steep faces: rock in bands along the height, streaked with rust down the fall line
@@ -107,7 +107,7 @@
     else { R = lerp(R, 0.31 + (m - 0.5) * 0.1, mg); G = lerp(G, 0.45 + (q - 0.5) * 0.08, mg); B = lerp(B, 0.19, mg); }
     const ff = fo * veg; R = lerp(R, UNK ? 0.31 : au ? 0.36 : 0.3, ff); G = lerp(G, UNK ? 0.355 : au ? 0.32 : 0.33, ff); B = lerp(B, UNK ? 0.19 : 0.2, ff);   // the forest floor (in autumn the aspens' leaves on it)
     R = lerp(R, au ? 0.58 : 0.4, sh * veg * 0.7); G = lerp(G, au ? 0.42 : 0.45, sh * veg * 0.7); B = lerp(B, 0.24, sh * veg * 0.7);
-    R = lerp(R, 0.55 + rust * 0.08, ro * 0.35 * (1 - st)); G = lerp(G, 0.52, ro * 0.35 * (1 - st)); B = lerp(B, 0.48, ro * 0.35 * (1 - st));   // the scree: paler
+    R = lerp(R, 0.55 + rust * 0.08, ro * 0.35 * (1 - st)); G = lerp(G, 0.52, ro * 0.35 * (1 - st)); B = lerp(B, UNK ? 0.46 : 0.48, ro * 0.35 * (1 - st));   // the scree: paler
     R = lerp(R, 0.62, se * 0.5); G = lerp(G, 0.6, se * 0.5); B = lerp(B, 0.56, se * 0.5);
     const sn = unSnow(x, z, A, ny, sz); R = lerp(R, 1.02, sn); G = lerp(G, 1.04, sn); B = lerp(B, 1.09, sn);
     if (dd < 4 && !UNK) { const t = sstep(4, 0.5, dd) * 0.5 * (1 - sn); R = lerp(R, 0.52, t); G = lerp(G, 0.5, t); B = lerp(B, 0.46, t); }   // (the gravel verge; Killar: none, the meadow up to the road's edge: the user's decision of 9. 11. 2026 at ~22.17)
@@ -223,7 +223,7 @@
         '    float kGv = smoothstep( -0.17, 0.17, mix( 1.05, 0.22 - 0.24 * kDry, kGn ) + ( kP.r - 0.38 ) * 1.1 * kGn + kEd * 1.5 - 0.12 - kA.a * 0.72 );',   // (1: bare; the clumps stand over the dust)
         '    vec3 kDu = mix( kVc, vec3( 0.47, 0.40, 0.315 ), max( kGn * 0.5, min( kEd * 1.6, 1.0 ) ) ) * kA.r * 2.0;',
         '    float kGb = clamp( 0.5 + ( kA.b - 0.5 ) * 1.6, 0.0, 1.0 );',
-        '    vec3 kGs = mix( kVc * vec3( 0.93, 1.06, 0.9 ), vec3( 0.5, 0.455, 0.31 ), kGn * ( 0.12 + 0.42 * kDry ) ) * mix( vec3( 0.8, 0.92, 0.86 ), vec3( 1.16, 1.08, 0.94 ), kGb ) * ( 0.46 + 1.08 * kGb );',
+        '    vec3 kGs = mix( kVc * vec3( 0.93, 1.06, 0.9 ), vec3( 0.5, 0.455, 0.31 ), kGn * ( 0.12 + 0.42 * kDry ) ) * mix( vec3( 0.86, 0.95, 0.9 ), vec3( 1.12, 1.05, 0.95 ), kGb ) * ( 0.6 + 0.8 * kGb );',
         '    kC = mix( kGs, kDu, kGv );',
         '    kE = ( kO.x * kGv * 1.5 + kO.y * ( 1.0 - kGv ) * 1.1 ) * ( 1.0 - 0.85 * pkW );',
         '    if ( pkSt > 0.01 ) {',
@@ -284,7 +284,8 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function klRock(g, x, y, z, rx, ry, rz, rot, col, R, gnd, crag) { if (crag) { rx *= 0.9; rz *= 0.9; ry *= 0.72; }   // a block of schist (up to 32 faces): two beds, the upper one broken back, lying askew (a crag's beds all dip one way); its foot follows the ground (gnd) into it: nothing hangs
-    const n = R() < 0.5 ? 5 : 6, c = Math.cos(rot), s = Math.sin(rot), da = crag ? 0.7 + (R() - 0.5) * 0.5 : R() * TAU, dp = (crag ? 0.14 : 0.08) + R() * 0.16, kf = crag ? 0.66 : 0.45, gx = Math.cos(da) * dp + clamp((gnd(x + rx, z) - gnd(x - rx, z)) / (2 * rx), -1.1, 1.1) * kf, gz = Math.sin(da) * dp + clamp((gnd(x, z + rx) - gnd(x, z - rx)) / (2 * rx), -1.1, 1.1) * kf, U = 1 / 4.2, uo = R() * 7, vo = R() * 7, ph = R() * TAU;
+    const n = R() < 0.5 ? 5 : 6, c = Math.cos(rot), s = Math.sin(rot), da = crag ? 0.7 + (R() - 0.5) * 0.5 : R() * TAU, dp = (crag ? 0.14 : 0.08) + R() * 0.16, kf = crag ? 0.86 : 0.45, km = crag ? 2.2 : 1.1, gx = Math.cos(da) * dp + clamp((gnd(x + rx, z) - gnd(x - rx, z)) / (2 * rx), -km, km) * kf, gz = Math.sin(da) * dp + clamp((gnd(x, z + rx) - gnd(x, z - rx)) / (2 * rx), -km, km) * kf, U = 1 / 4.2, uo = R() * 7, vo = R() * 7, ph = R() * TAU;
+    if (crag) { let o = 0; for (let k = 0; k < 8; k++) { const X = Math.cos(k * TAU / 8) * rx, Z = Math.sin(k * TAU / 8) * rx; o = Math.max(o, y + X * gx + Z * gz - gnd(x + X, z + Z)); } if (o > 1.6) return; y -= o * 0.8; }   // (a ledge of the wall, no fin over it)
     const L = []; for (let k = 0; k < n; k++) { const a = ph + (k + (R() - 0.5) * 0.66) / n * TAU, f = 0.8 + R() * 0.32; L.push([Math.cos(a) * rx * f, Math.sin(a) * rz * f]); }
     const h1 = ry * (0.34 + R() * 0.3), h2 = ry * (0.8 + R() * 0.3), f2 = 0.58 + R() * 0.3, ox = (R() - 0.5) * rx * 0.36, oz = (R() - 0.5) * rz * 0.36;
     const at = (lx, lz, h) => { const X = lx * c - lz * s, Z = lx * s + lz * c; return [x + X, y + h + X * gx + Z * gz, z + Z]; }, sh = (k) => [col[0] * k, col[1] * k, col[2] * k];
@@ -935,7 +936,7 @@
 
     /* ---- scenery (vertex coloured, 55 m cells, merged as above) ---- */
     const rkG = UNK ? new Chunks(110, true) : null, rkMat = UNK ? klRockMat(cut) : null, RB1 = rng(5727);
-    const rk = !UNK ? rock : (g, x, y, z, rx, ry, rz, rot, col, R, jit) => { for (let q = 0; q < 63; q++) R(); klRock(rkG.get(x, z), x, unGround(x, z), z, rx, ry, rz, rot, col, RB1, unGround, jit > 0.38); };   // (Killar's own blocks where World's boulders stood; as many draws of the seeded row as they took: the rest keeps its place)
+    const rk = !UNK ? rock : (g, x, y, z, rx, ry, rz, rot, col, R, jit) => { for (let q = 0; q < 63; q++) R(); if (jit > 0.38 && unSlope(x, z) > 1.2) return; klRock(rkG.get(x, z), x, unGround(x, z), z, rx, ry, rz, rot, col, RB1, unGround, jit > 0.38); };   // (Killar's own blocks where World's boulders stood; as many draws of the seeded row as they took: the rest keeps its place; no crags on walls over 50 degrees, where they would stand out like fins: the wall shows its own beds)
     const scen = new Chunks(55), det = scen, ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (det: the flat details on the ground, in the scenery's chunks: no draws of their own; ban: the race's boards, ban2: the signs)
     const fans = [[0.7, 0.13, 0.17], [0.95, 0.95, 0.95], [0.16, 0.2, 0.42], [0.36, 0.5, 0.3], [0.95, 0.95, 0.95], [0.9, 0.62, 0.16], [0.24, 0.26, 0.3], [0.5, 0.3, 0.2], [0.2, 0.42, 0.62], [0.95, 0.5, 0.12]];
     const CR = crowdCtx({ gH: unGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: (x, z) => vrWater(x, z).e > -4, shirts: fans }), crSoft = new Set();
@@ -1369,14 +1370,18 @@
     };
     let nCreek = 0;
     {
-      const wg = new Chunks(200, true), wcr = new Chunks(320, true), shal = [0.5, 0.22, 0.15], deep = [0.28, 0.13, 0.09], white = [2.2, 1.1, 0.85], wet = UNK ? [0.27, 0.25, 0.22] : [0.12, 0.12, 0.11], dry = UNK ? [0.47, 0.43, 0.375] : [0.22, 0.21, 0.19], RC = rng(5581);   // (wcr: the creeks' water, times the blue water map: a dark grey-green, white riffles; wg: the falls' white water)
+      const wg = new Chunks(200, true), wcr = new Chunks(320, true), shal = UNK ? [0.17, 0.165, 0.135] : [0.5, 0.22, 0.15], deep = UNK ? [0.09, 0.115, 0.112] : [0.28, 0.13, 0.09], white = UNK ? [0.68, 0.71, 0.71] : [2.2, 1.1, 0.85], wet = UNK ? [0.27, 0.25, 0.22] : [0.12, 0.12, 0.11], dry = UNK ? [0.47, 0.43, 0.375] : [0.22, 0.21, 0.19], RC = rng(5581);   // (wcr: the creeks' water, times the blue water map: a dark grey-green, white riffles; wg: the falls' white water)
       const cob = [[0.5, 0.48, 0.45], [0.44, 0.42, 0.4], [0.56, 0.5, 0.44], [0.38, 0.37, 0.36]];
       for (const C of UNC ? UNC.L : []) {
         let dist = 0; const hw = C.hw, W = hw * 2, bw = (0.6 + W * 0.18) * (UNK ? 0.6 : 1), SUB = 2, n = C.x.length, D = ukCourse(C, SUB), m = D.x.length;   // (bw: the wet gravel bank either side)
         const dry1 = D.x.map((x, j) => { const v = vrNear(x, D.z[j]); return v.i >= 0 && v.dd < 7 + hw; });   // (under the road: a culvert)
         for (let k = 0; k < n - 1; k++) {
           const j0 = k * SUB, ax = D.x[j0], az = D.z[j0], bx = D.x[j0 + SUB], bz = D.z[j0 + SUB], l = Math.hypot(bx - ax, bz - az) || 1; dist += l;
-          if (vrDist(ax, az) > 330) continue; if (dry1[j0] || dry1[j0 + SUB]) continue;
+          if (vrDist(ax, az) > 330) continue;
+          if (UNK && dry1[j0] !== dry1[j0 + SUB]) { const e = dry1[j0] ? j0 + SUB : j0, q = dry1[j0] ? -1 : 1, tx = q * (bx - ax) / l, tz = q * (bz - az) / l, RE = rng(5729 + k);   // (where the water ends short of the road: it goes in among boulders, not at a cut edge)
+            for (let b = 0, nb = Math.round(5 + hw * 2.5); b < nb; b++) { const o = ((b + 0.5) / nb * 2 - 1) * (hw + bw * 0.6), f = (RE() - 0.35) * 1.1, r0 = 0.42 + RE() * 0.38, cx = D.x[e] + D.nx[e] * o + tx * f, cz = D.z[e] + D.nz[e] * o + tz * f;
+              rk(null, cx, unGround(cx, cz), cz, r0 * 1.25, r0 * 0.95, r0, RE() * TAU, vary(cob[Math.floor(RE() * cob.length)], RE, 0.12), RE, 0.3); } }
+          if (dry1[j0] || dry1[j0 + SUB]) continue;
           const nx = D.nx[j0], nz = D.nz[j0], st = clamp((D.y[Math.max(0, j0 - 4)] - D.y[Math.min(m - 1, j0 + 6)]) / 15 / 0.14, 0, W >= 6 ? 0.45 : 0.9), g = wcr.get(ax, az), gd = det.get(ax, az);
           const rip = (j) => { const q = st * (0.45 + 0.55 * rpHash(j * 5 + (j & 1), 77 + n)); return [lerp(shal[0], white[0], q), lerp(shal[1], white[1], q), lerp(shal[2], white[2], q)]; }, mid = [lerp(deep[0], white[0], st * 0.6), lerp(deep[1], white[1], st * 0.6), lerp(deep[2], white[2], st * 0.6)];   // (riffles of white where it runs steep)
           const Pw = (j, o) => [D.x[j] + D.nx[j] * o, D.y[j], D.z[j] + D.nz[j] * o], uvw = (p) => [p[0] / 9, -p[2] / 9];   // the water: level across
@@ -1424,7 +1429,9 @@
         out.marks['Slap Bear Creek'] = [F.x, F.z]; out.fallsH = F.y - yb;
       }
       out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, brookMat(out.dyn.brook), false, true);
-      wcr.addTo(root, new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 60, specular: 0x2a3a44 }), false, true); out.dyn.water = tex.water;   // (the water map drifts: World.update)
+      const cM = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 60, specular: 0x2a3a44 });
+      if (UNK) { cM.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor.rgb *= 0.86 + 0.7 * smoothstep( 0.2, 0.42, texture2D( map, vUv ).r );\n#endif'); }; cM.customProgramCacheKey = () => 'klCreek'; }   // (Killar: no rust in the water; the water map only as its ripples)
+      wcr.addTo(root, cM, false, true); out.dyn.water = tex.water;   // (the water map drifts: World.update)
     }
 
     /* ---- spectators: the start and the finish, the checkpoints, the Bear Creek Falls overlook and the Alpine Loop junction, a few groups along the road
@@ -1448,7 +1455,7 @@
     let nTrees = 0, nSnag = 0, nShrub = 0, nLog = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(70000 * dens), RT = rng(5561), SP = 5.2 / Math.sqrt(dens), au = UNS !== 'summer', NEAR = 46;
-      const shrubC = au ? [[0.78, 0.6, 0.2], [0.66, 0.36, 0.14], [0.5, 0.42, 0.2], [0.82, 0.48, 0.16]] : [[0.3, 0.42, 0.17], [0.25, 0.36, 0.15], [0.36, 0.44, 0.2], [0.28, 0.38, 0.22]];
+      const shrubC = au ? [[0.78, 0.6, 0.2], [0.66, 0.36, 0.14], [0.5, 0.42, 0.2], [0.82, 0.48, 0.16]] : UNK ? [[0.3, 0.365, 0.2], [0.26, 0.315, 0.18], [0.34, 0.385, 0.225], [0.29, 0.34, 0.22]] : [[0.3, 0.42, 0.17], [0.25, 0.36, 0.15], [0.36, 0.44, 0.2], [0.28, 0.38, 0.22]];
       const logC = [[0.5, 0.45, 0.4], [0.42, 0.36, 0.3], [0.56, 0.52, 0.47]];
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
@@ -1482,7 +1489,7 @@
             col = au ? (r2 < 0.1 ? [0.84, 1.0, 0.76] : r2 < 0.8 ? [1.04, 1.0, 0.9] : [1.06, 0.72, 0.56]) : (r2 < 0.3 ? [0.92, 1.05, 0.86] : r2 < 0.85 ? [1, 1, 1] : [1.06, 1.06, 0.9]);   // (autumn: gold, a few still green, some orange)
             kind = 2;
           }
-          if (UNK && kind === 2) col = [col[0] * 0.72, col[1] * 0.78, col[2] * 0.68];   // (Killar: walnuts and poplars, a darker green than the aspen)
+          if (UNK && kind === 2) col = au ? [col[0] * 0.72, col[1] * 0.78, col[2] * 0.68] : [col[0] * 0.78, col[1] * 0.7, col[2] * 0.94];   // (Killar: walnuts and poplars, a darker and greyer green than the aspen: towards the G/R 1.14-1.23, B/R 0.77-0.91 of the Sentinel-2 scenes' trees)
           if (UNK) {   // (Killar: the same trees at the same places, their kind from the place alone, so the seeded order stays: one conifer in four a pine, two broadleaves in five a poplar; a broad crown near the road no wider than the spruce's or than its room)
             const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, alt = h - Math.floor(h) < (kind === 2 ? 0.4 : 0.25), room = Math.max(0.31 * wid, hd * 0.9);
             if (kind === 2) { if (alt) hgt *= 1.3; else { hgt *= 0.85; wid = Math.min(wid * 1.1, room / 0.72); } }
@@ -1719,7 +1726,7 @@
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     const AIR = UNK ? { value: new THREE.Vector3(0.17, 150, 192) } : null;   // (per km; the plants melt away between these two distances)
-    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^pkGround2-killar/.test(k)) klAir(m, AIR, pl); } }); }
+    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, AIR, pl); } }); }
     if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
   }
