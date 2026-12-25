@@ -1,0 +1,84 @@
+// Every part four options instead of sixteen (25. 12. 2026, the user: »vsak del ki ga lahko zamenjas na avtu ima samo 4 dele«): what was
+// bought before. Each of the old sixteen stands for one of the four and that one is never worse (its power, grip, braking, weight; only a
+// wing's top speed may fall, by at most 2 km/h, for more grip); a career saved before keeps its money, cars and every part's element and
+// no level falls; changed once, and a second time changes nothing.
+//   node tests/deli-stirje.test.js
+// @run with ^js/(garage-shop|deli|core)\.js$|^js/data/deli\.js$
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+let n = 0, bad = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${!ok && detail ? ' — ' + detail : ''}`); };
+const src = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
+for (const f of src.slice(0, src.indexOf('js/core.js') + 1)) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
+const [G, Core, D, DATA] = ['GarageShop', 'Core', 'DELI', 'DELI_DATA'].map(x => vm.runInThisContext(x));
+const sold = DATA.elementi.map(e => e.id).filter(id => id !== 'servis' && G.EL[id]);   // (the numbers and roundels were never in the shop)
+const four = DATA.elementi.filter(e => e.stari), K = ['motor', 'gume', 'zavore', 'aero'];
+
+// what the sixteen gave (the numbers of their kaj_nudi as they were on 24. 12. 2026), by element and what it changes; a weight less is better
+const OLD = {
+  gume: { 'suho #': [-4,-3,0,-10,4,-12,-6,-16,8,12,-14,-22,18,-8,24,30], 'mokro #': [-6,-2,0,0,4,0,0,0,-8,-16,0,0,-30,24,-34,-38], 'sneg #': [0,12,0,38,0,0,25,57,0,0,0,75,0,0,0,0], 'makadam #': [0,0,0,0,0,50,0,0,0,0,65,0,0,0,0,0] },
+  platisca: { '# kg': [6,6,4,4,0,-2,-4,-6,-7,-8,-9,-10,-11,-12,-14,-15] },
+  matice: { '# kg': [0,0,0,0,-0.4,-0.4,-0.4,-0.4,-0.5,-0.5,-0.5,-0.6,-0.7,-0.7,-0.7,-0.8] },
+  auspuh: { 'moč # %': [0.5,1,1.5,1.5,2,2.5,1.5,2,3,3.5,3.5,4,4,4.5,5,5], '# kg': [0,0,0,0,0,0,-3,-5,-3,-4,-5,-6,-8,-8,-9,-10] },
+  krilo: { 'oprijem # %': [1,2,3,3,6,7,9,10,11,13,14,15,16,17,18,19], '# km/h': [0,0,-1,-1,-2,-2,-3,-3,-4,-5,-5,-6,-6,-6,-7,-7], '# kg': [0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0] },
+  aero: { 'oprijem # %': [1,1,2,2,3,4,6,7,9,10,11,12,12,13,14,15], '# km/h': [0,0,0,0,-1,-1,-2,-2,-3,-3,-4,-4,-4,-4,-5,-5], '# kg': [0,0,0,0,0,0,0,0,0,0,0,0,-10,-12,-15,-18] },
+  zavore: { '# % zavorne moči': [2,3,5,8,9,10,12,16,17,18,19,20,25,26,27,28], '# kg': [0,0,0,0,0,0,0,0,0,0,0,0,-8,-10,-12,-14] },
+  filter_zraka: { 'moč # %': [0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8] },
+  cip: { 'moč # %': [2,3,4,5,6,8,10,11,12,13,13,14,14,15,15,16] },
+  turbo: { 'moč # %': [5,6,8,10,12,14,15,16,17,18,19,20,21,22,23,25] },
+  akumulator: { '# kg': [-2,-3,-4,-5,-6,-7,-8,-8,-9,-10,-11,-11,-12,-13,-13,-14] },
+  vzmeti: { 'oprijem # %': [0,0,0,0,0.5,1,1,1.5,1.5,2,2,2,2.5,2.5,3,3] },
+  amortizerji: { 'oprijem # %': [0.5,1,1,1.5,2,2,2.5,3,3.5,4,4.5,4.5,5,5,5.5,6], '# kg': [0,0,0,0,0,0,0,0,0,0,0,0,0,-4,0,0] },
+  stabilizatorji: { 'oprijem v ovinku # %': [0.5,0.5,1,1,1.5,1.5,2,2,2.5,2.5,3,3,3.5,3.5,4,4] },
+  hauba: { '# kg': [0,0,-4,-4,-6,-6,-5,-6,-8,-9,-9,-11,-12,-12,-12,-13], 'moč # %': [0,0,0,0,0,0,1,1,0,0,1,0,0,0,1,0] },
+  vrata: { '# kg': [0,0,0,-2,-6,-6,-7,-8,-10,-11,-11,-12,-12,-13,-14,-15] },
+  ogledala: { '# kg': [0,0,0,0,0,0,0,0,-1,-1,-1,-1.5,-2,-2,-2.5,-3] },
+  prtljaznik: { '# kg': [0,0,0,-3,-4,-4,-5,-5,-6,-6,-7,-8,-8,-8,-9,-10], 'oprijem # %': [0,0,0,0,0,1,0,1,0,1,0,0,0,1,0,0] },
+  streha: { '# kg': [2,2,3,4,4,5,4,6,7,9,10,8,12,12,15,9] },
+  stresna_zajemalka: { 'moč # %': [0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,1,1,1,1,1.5,1.5] },
+  zaluzije: { '# kg': [0,0,0,0,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2], 'oprijem # %': [0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1] },
+};
+const num = (s) => { const r = {}; for (const t of (s || '').split(' · ')) { const m = t.match(/([−+-])\s?(\d+(?:,\d+)?)/); if (m) r[t.replace(m[0], '#').trim()] = (m[1] === '+' ? 1 : -1) * +m[2].replace(',', '.'); } return r; };
+{ const no = [];
+  for (const e of four) { const now = new Map(e.kategorije[0].moznosti.map(m => [m.n, num(m.kaj_nudi)]));
+    e.stari.forEach((q, i) => { if (!now.has(q)) no.push(`${e.id} ${i + 1}→${q}`);
+      for (const k in OLD[e.id] || {}) { const a = OLD[e.id][k][i], b = (now.get(q) || {})[k] || 0;
+        if (k === '# kg' ? b > a : k === '# km/h' ? b < a - 2 : b < a) no.push(`${e.id} ${i + 1}→${q} ${k}: ${a} → ${b}`); } }); }
+  check(`${four.length} parts of four: each of the old sixteen stands for one of the four, which gives no less`, four.length >= 30 && !no.length, no.slice(0, 6).join('; ')); }
+check('one of the four stands for itself, in the game and in the shop alike; the dearest of the sixteen is the dearest of the four',
+  four.every(e => e.stari.length === 16 && e.kategorije[0].moznosti.every(m => !m.n || e.stari[m.n - 1] === m.n && D.near(e.id, m.n) === m.n) && e.stari[15] === e.kategorije[0].moznosti[3].n
+    && e.stari.every((q, i) => { const v = G.at(e.id, i + 1); return q ? v[0] === 0 && G.num(e.id, v) === q && D.near(e.id, i + 1) === q : v === null; })),
+  four.filter(e => e.stari[15] !== e.kategorije[0].moznosti[3].n).map(e => e.id + ' ' + e.stari[15]).join(' '));
+
+// a career: what the levels were with the old parts (the shop's own rule: the per cent of the parts on the car, 0 .. 3)
+const PCT = { motor: ['auspuh', 'filter_zraka', 'cip', 'turbo'], zavore: ['zavore'], aero: ['krilo', 'aero'] }, KEY = { motor: 'moč # %', zavore: '# % zavorne moči', aero: 'oprijem # %' };
+const oldLevel = (deli, k) => { if (k === 'gume') return deli.gume ? deli.gume - 1 >> 2 : 0; let s = 0; for (const el of PCT[k]) if (deli[el]) s += OLD[el][KEY[k]][deli[el] - 1]; return G.LV[k].filter(v => s >= v).length; };
+const J = (x) => JSON.parse(JSON.stringify(x)), ids = Core.MODELS.filter(m => !m.retired).map(m => m.id), car0 = Core.CAREER.car0;
+const save = (id, deli, have, upg) => ({ v: 1, on: true, money: 12345, earned: 999, races: 7, wins: 3, cars: id === car0 ? [car0] : [car0, id], upg: { [id]: upg }, garage: { cars: { [id]: { deli, have, color: [1, 2], stripe: 3, cond: 0.8 } } } });
+const upgOf = (deli) => { const u = {}; for (const k of K) u[k] = oldLevel(deli, k); return u; };
+function carry(id, deli, have, upg) {
+  const a = save(id, deli, have, upg), b = G.four(J(a)), why = [], x = a.garage.cars[id], y = b.garage.cars[id];
+  for (const k of ['v', 'on', 'money', 'earned', 'races', 'wins', 'cars']) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) why.push(k);
+  for (const k of ['color', 'stripe', 'cond']) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) why.push('car ' + k);
+  for (const el in x.deli) { const q = D.near(el, x.deli[el]); if (q ? y.deli[el] !== q || !y.have[el].includes(q) : el in y.deli) why.push(`on ${el} ${x.deli[el]} → ${y.deli[el]}`); }
+  for (const el in x.have) for (const p of x.have[el]) { const q = D.near(el, p); if (q && !(y.have[el] || []).includes(q)) why.push(`has ${el} ${p}`); }
+  for (const el in y.have) if (new Set(y.have[el]).size !== y.have[el].length) why.push('twice ' + el);
+  for (const k of K) if (b.upg[id][k] < upg[k]) why.push(`${k} ${upg[k]} → ${b.upg[id][k]}`);
+  if (!b.garage.stirje) why.push('no mark'); if (JSON.stringify(G.four(J(b))) !== JSON.stringify(b)) why.push('a second time');
+  const again = J(b); delete again.garage.stirje; if (JSON.stringify(G.four(again)) !== JSON.stringify(b)) why.push('a second time without the mark');
+  return why;
+}
+{ const no = []; let c = 0;
+  for (const id of sold) for (let p = 1; p <= 16; p++) { const d = { [id]: p }, w = carry(car0, d, { [id]: [p] }, upgOf(d)); c++; if (w.length) no.push(`${id} ${p}: ${w.join(', ')}`); }
+  check(`a career with one old part on the car, each of ${c}: the money, the cars, the part and the levels stay; once`, !no.length, no.slice(0, 5).join('; ')); }
+{ const no = []; let r = 7; const rnd = (m) => (r = (r * 48271) % 2147483647) % m, els = sold;
+  for (let i = 0; i < 600; i++) { const deli = {}, have = {}; for (const el of els) if (rnd(3)) { have[el] = [1 + rnd(16), 1 + rnd(16)]; if (rnd(4)) deli[el] = have[el][0]; }
+    const u = upgOf(deli); if (i & 1) u.motor = 3; const w = carry(ids[i % ids.length], deli, have, u); if (w.length) no.push(`${i} ${ids[i % ids.length]}: ${w.join(', ')}`); }
+  check('600 careers with many old parts, on every car: nothing bought is lost, no level falls (nor one bought in the menu); once', !no.length, no.slice(0, 5).join('; ')); }
+{ const old = Core.MODELS.find(m => m.retired && m.heir), h = Core.heirOf(old).id, c = save(h, { krilo: 11, turbo: 13 }, { krilo: 11 }, { motor: 0, gume: 0, zavore: 0, aero: 0 });
+  c.cars = [car0, old.id]; c.upg = { [old.id]: { motor: 0, gume: 0, zavore: 0, aero: 0 } }; const b = G.four(J(c));
+  check('a retired car\'s parts, kept under the car that took its place: its levels rise under the name it is owned by', b.upg[old.id].motor >= 1 && b.upg[old.id].aero >= 1 && !b.upg[h] && b.garage.cars[h].deli.krilo === D.near('krilo', 11), JSON.stringify(b.upg)); }
+check('no garage, a broken one or none at all: no crash and nothing added', [null, {}, { garage: 5 }, { garage: {} }, { garage: { cars: [] } }].every(c => JSON.stringify(G.four(J(c))) === JSON.stringify(c))
+  && !!G.four({ garage: { cars: { x: null, y: { deli: 3, have: [1] }, kolibri: { deli: { krilo: 99, nic: 4 }, have: { krilo: ['a', 0, 16] } } } } }).garage.stirje);
+console.log(bad ? `${bad} of ${n} checks FAILED` : `all ${n} checks OK`); process.exit(bad ? 1 : 0);

@@ -67,7 +67,7 @@ const inTyre = (p) => { let best = 0; for (const [hx, hz, front] of hubs) for (c
 const ELS = Object.keys(MO).filter(id => D.has(id)), alone = {}, fails = [], floats = [], deep = [], bay = [], glass = [], tyres = [], parts = [], none = [];
 const mm = (v) => (v * 1000).toFixed(0) + ' mm';
 for (const id of ELS) { alone[id] = [];
-  for (let k = 1; k <= 16; k++) {
+  for (const k of D.nums(id)) {
     const O = L.optionGeo(R, VID, { [id]: k }, id, true), tag = id + k;
     if (O.status !== 'ok') { fails.push(tag + ' ' + O.status); continue; }
     if (!O.part.length) { none.push(tag); continue; }
@@ -108,8 +108,8 @@ for (const id of ELS) { alone[id] = [];
         for (const u of GG.near(lo, hi)) { const T = GG.tri(u), s = L.segTri(p, q, T[0], T[1], T[2]); if (s > 1e-6 && s < 1 - 1e-6) { gx++; break; } } } }
       if (gx) glass.push(tag + ' ' + gx + ' edges'); }
   } }
-const built = ELS.length * 16 - fails.length;
-check(`every option builds on ${VID.toUpperCase()} in Visoki (${ELS.length} elements with a mount x 16)`, !fails.length && (VID !== 'kolibri' || ELS.length === 38), fails.slice(0, 4).join(', ') || built + ' options');
+const all = ELS.reduce((a, id) => a + D.nums(id).length, 0), built = all - fails.length;
+check(`every option builds on ${VID.toUpperCase()} in Visoki (${ELS.length} elements with a mount, ${all} options)`, !fails.length && (VID !== 'kolibri' || ELS.length === 38), fails.slice(0, 4).join(', ') || built + ' options');
 check('drawn in the body where they show (the wheels\' parts and the looks: on the wheels, in the paint, the glass, the light under the car)',
   none.every(t => /^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)) && !none.some(t => /^(krilo|zarometi|hauba)\d/.test(t)), none.filter(t => !/^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)).slice(0, 4).join(', ') || none.length + ' not in the body');
 check('nothing floats: every option touches the car or lies on it as a layer (13 mm)', !floats.length, floats.slice(0, 3).join(' | ') || 'none');
@@ -139,7 +139,7 @@ const underOf = (P, U, ids) => {   // a cut-out under the car as fitted: its she
   let G = null; return (x) => { if (!G) G = L.Grid(S.P, S.tris); return G.ray(x, [0, 1, 0], 4) < Infinity && G.ray(x, [0, -1, 0], 4) === Infinity; }; };
 const pairBad = [], pairSeen = []; let tried = 0;
 for (let i = 0; i < VIS.length; i++) for (let j = i + 1; j < VIS.length; j++) { const A = VIS[i], B = VIS[j], lim = CUT[A + '|' + B] || CUT[B + '|' + A] || 0.02;
-  for (let a = 1; a <= 16; a++) for (let b = 1; b <= 16; b++) { const oa = alone[A][a], ob = alone[B][b]; if (!oa || !ob || !ovB(oa.box, ob.box)) continue;
+  for (const a of D.nums(A)) for (const b of D.nums(B)) { const oa = alone[A][a], ob = alone[B][b]; if (!oa || !ob || !ovB(oa.box, ob.box)) continue;
     if (Math.max(cross(oa, ob), cross(ob, oa)) <= 0.02) continue;
     tried++; if (!pairSeen.includes(A + ' x ' + B)) pairSeen.push(A + ' x ' + B);
     const T = R.kitTry(VID, null, { [A]: a, [B]: b }, true); if (!T || T.status !== 'ok') { pairBad.push(`${A}${a} + ${B}${b} ${T ? T.status : 'none'}`); continue; }
@@ -163,8 +163,8 @@ const samp = (t, k) => { const o = []; for (let i = 0; i <= k; i++) for (let j =
 const rad = (p) => Math.hypot(p[0], p[1]);
 const wheels = (deli) => { cap = new Map(); R.kitInfo(VID, deli); const W = [...cap.values()]; cap = null; return W; };
 const calBad = [], nutBad = [], hidBad = [], celBad = []; let calN = 0, nutN = 0, worstCal = Infinity, worstNut = -Infinity;
-for (let p = 0; p <= 16; p++) { const PL = p ? D.wheel(p) : {}, FIXED = PL.dish === 'rim' || p === 16;   // (steel wheels, covers: the brakes unseen, js/deli/bok.js FIXED)
-  for (let z = 1; z <= 16; z++) for (const W of wheels(Object.assign(p ? { platisca: p } : {}, { zavore: z, matice: z }))) { const h = W.h;
+for (const p of [0].concat(D.nums('platisca'))) { const PL = p ? D.wheel(p) : {}, FIXED = PL.dish === 'rim' || p === 16;   // (steel wheels, covers: the brakes unseen, js/deli/bok.js FIXED)
+  for (const [z, mz] of D.nums('zavore').map((z, i) => [z, D.nums('matice')[i]]).concat([[D.nums('zavore')[2], D.nums('matice')[0]], [D.nums('zavore')[0], D.nums('matice')[2]]])) for (const W of wheels(Object.assign(p ? { platisca: p } : {}, { zavore: z, matice: mz }))) { const h = W.h;
     // the face: the rim's spokes and caps (over the dish, inside the barrel, facing out)
     const face = tris(W.f).filter(t => t.every(c => c[2] > h.zd + 0.003 && rad(c) < h.rr * 0.93) && Math.abs(nz(t)) >= 0.5);
     const fq = [].concat(...face.map(t => samp(t, 12))).map(c => [rad(c), c[2]]).sort((a, b) => a[0] - b[0]);
@@ -174,32 +174,33 @@ for (let p = 0; p <= 16; p++) { const PL = p ? D.wheel(p) : {}, FIXED = PL.dish 
     if (FIXED && cal.length) hidBad.push(`platisca ${p} zavore ${z}: a caliper behind it`);
     for (const t of cal) for (const c of samp(t, 3)) { const d = lowAt(rad(c)) - c[2]; if (d < worstCal) worstCal = d; if (d < 0.0005) { calBad.push(`platisca ${p} zavore ${z}: ${mm(-d)} in front`); break; } }
     const nAll = tris((W.parts.matice || {}).g || []); nutN += nAll.length;
-    if (PL.cover && nAll.length) hidBad.push(`platisca ${p} matice ${z}: nuts under the cover`);
+    if (PL.cover && nAll.length) hidBad.push(`platisca ${p} matice ${mz}: nuts under the cover`);
     if (nAll.length) { const zMax = Math.max(...nAll.map(t => Math.max(t[0][2], t[1][2], t[2][2])));   // (the nuts' tops: within 12 mm of their highest, facing out)
       const zAt = (x, y) => { let best = -Infinity; for (const [a, b, c] of face) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-12) continue;
         const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d, w = 1 - u - v;
         if (u >= -1e-9 && v >= -1e-9 && w >= -1e-9) { const zz = u * a[2] + v * b[2] + w * c[2]; if (zz > best) best = zz; } } return best; };
       let worst = -Infinity; for (const t of nAll) if (nz(t) > 0.5 && Math.min(t[0][2], t[1][2], t[2][2]) >= zMax - 0.012) for (const c of samp(t, 3)) worst = Math.max(worst, zAt(c[0], c[1]) - c[2]);
-      worstNut = Math.max(worstNut, worst); if (worst > 0.0005) nutBad.push(`platisca ${p} matice ${z}: ${mm(worst)} under the face`); }
-    if (z === 1 && !FIXED) { const cr = (MO.celjusti || {}).r || [0.075, 0.14]; let lo = Infinity; for (const [q, zz] of fq) if (q >= cr[0] && q <= cr[1] && zz < lo) lo = zz;
+      worstNut = Math.max(worstNut, worst); if (worst > 0.0005) nutBad.push(`platisca ${p} matice ${mz}: ${mm(worst)} under the face`); }
+    if (z === D.nums('zavore')[0] && !FIXED) { const cr = (MO.celjusti || {}).r || [0.075, 0.14]; let lo = Infinity; for (const [q, zz] of fq) if (q >= cr[0] && q <= cr[1] && zz < lo) lo = zz;
       if (lo < h.zd + 0.0075 + 0.0015 + 0.0005) celBad.push(`platisca ${p}: the spokes ${mm(lo - h.zd)} over the dish`); }   // (the body's calipers: their face 7.5 mm over it, its flash 1.5 mm more)
   } }
 D.build = build0;
-check('the brakes\' calipers (zavore) behind every rim\'s spokes (stock and 1-16, all 16 kits), none behind a steel wheel or a cover', !calBad.length && !hidBad.length && (calN > 0 || !MO.zavore),
+check('the brakes\' calipers (zavore) behind every rim\'s spokes (stock and the three to buy, every kit), none behind a steel wheel or a cover', !calBad.length && !hidBad.length && (calN > 0 || !MO.zavore),
   calBad.concat(hidBad).slice(0, 4).join(', ') || `nearest ${(worstCal * 1000).toFixed(1)} mm behind`);
-check('the nuts\' tops (matice) clear of every rim\'s face (all 16 sets)', !nutBad.length && (nutN > 0 || !MO.matice), nutBad.slice(0, 4).join(', ') || `deepest ${(Math.max(0, worstNut) * 1000).toFixed(1)} mm`);
+check('the nuts\' tops (matice) clear of every rim\'s face (every set)', !nutBad.length && (nutN > 0 || !MO.matice), nutBad.slice(0, 4).join(', ') || `deepest ${(Math.max(0, worstNut) * 1000).toFixed(1)} mm`);
 check('the body\'s calipers (celjusti, 7.5 mm over the dish) behind every alloy rim\'s spokes', !celBad.length, celBad.slice(0, 4).join(', ') || 'all');
 if (MO.celjusti && MO.zavore) { const cel = (deli) => { const O = L.optionGeo(R, VID, deli, 'celjusti', false); return O.status === 'ok' ? O.part.length : -1; };
-  const steel = [1, 2, 3, 4].map(p => cel({ platisca: p, celjusti: 5 })), alloy = cel({ platisca: 9, celjusti: 5 }), kit = cel({ platisca: 9, celjusti: 5, zavore: 9 });
+  const steel = D.nums('platisca').filter(p => D.wheel(p).dish === 'rim').map(p => cel({ platisca: p, celjusti: 3 })), alloy = cel({ platisca: 11, celjusti: 3 }), kit = cel({ platisca: 11, celjusti: 3, zavore: 8 });
+  const CJ = 1;
   cap = new Map(); D.build = function (K, id) { if (cap && K && K.g && 'still' in K && id === 'zavore') { const s = K.still.C.length, r = build0.apply(this, arguments); cap.set(K, K.still.C.slice(s)); return r; } return build0.apply(this, arguments); };
-  R.kitInfo(VID, { platisca: 9, zavore: 9, celjusti: 13 }); const cols = [...cap.values()]; cap = null; D.build = build0;
-  const red = D.calColour(13), hasRed = cols.length && cols.every(c => { for (let i = 0; i < c.length; i += 3) if (Math.abs(c[i] - red[0]) < 1e-6 && Math.abs(c[i + 1] - red[1]) < 1e-6 && Math.abs(c[i + 2] - red[2]) < 1e-6) return true; return false; });
-  check('the body\'s calipers: none behind a steel wheel (platisca 1-4), none beside a brake kit (its caliper in their colour)', steel.every(t => t === 0) && alloy > 0 && kit === 0 && hasRed && D.calColour(4) === null,
-    `steel ${steel.join('/')}, alloy ${alloy}, with zavore ${kit}, the kit's caliper ${hasRed ? 'in celjusti 13\'s red' : 'not red'}`); }
+  R.kitInfo(VID, { platisca: 11, zavore: 8, celjusti: CJ }); const cols = [...cap.values()]; cap = null; D.build = build0;
+  const red = D.calColour(CJ), hasRed = cols.length && cols.every(c => { for (let i = 0; i < c.length; i += 3) if (Math.abs(c[i] - red[0]) < 1e-6 && Math.abs(c[i + 1] - red[1]) < 1e-6 && Math.abs(c[i + 2] - red[2]) < 1e-6) return true; return false; });
+  check('the body\'s calipers: none behind a steel wheel (none of the four is one now), none beside a brake kit (its caliper in their colour)', steel.every(t => t === 0) && alloy > 0 && kit === 0 && hasRed && D.calColour(4) === null,
+    `steel ${steel.join('/')}, alloy ${alloy}, with zavore ${kit}, the kit's caliper ${hasRed ? 'in celjusti 1\'s red' : 'not red'}`); }
 
 // ---- 4. all at once: every element's heaviest option ----
-{ const ALL = {}; for (const id of ELS) { let best = 1, most = -1; for (let k = 1; k <= 16; k++) { const o = alone[id][k], t = o ? o.tris.length : 0; if (t > most) { most = t; best = k; } } ALL[id] = best; }
-  ALL.platisca = 11; ALL.zavore = 15; ALL.matice = 16;   // (the wheels' heaviest: tests/deli.test.js)
+{ const ALL = {}; for (const id of ELS) { let best = 1, most = -1; for (const k of D.nums(id)) { const o = alone[id][k], t = o ? o.tris.length : 0; if (t > most) { most = t; best = k; } } ALL[id] = best; }
+  ALL.platisca = 11; ALL.zavore = 16; ALL.matice = 14;   // (the wheels' heaviest: tests/deli.test.js)
   const I = R.kitInfo(VID, ALL), S0 = I0;
   // (the shell: what an intact car draws, ~4 stock shells; the inner block, drawn once panels come off: + 300 for each hidden part, as one alone)
   const hiOk = !S0.hi || (I.hi && I.hi.status === 'ok' && I.hi.tris.outer <= S0.hi.tris.outer + 8000 && I.hi.tris.inner <= S0.hi.tris.inner + 300 * HID.length);   // (no look.hi: no Visoki build)

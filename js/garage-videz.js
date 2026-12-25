@@ -400,7 +400,7 @@
     }
     function tyreName() {
       const c = Garage3D.cur, n = c && c.spec && c.spec.deli && c.spec.deli.gume, en = typeof Lang !== 'undefined' && Lang.cur === 'en' ? 1 : 0, E = window.GarageShop && GarageShop.EL.gume;
-      if (n && E) { const t = E.c[Math.floor((n - 1) / 4)], o = t && t[1][(n - 1) % 4]; if (o) return o[0][en]; }
+      if (n && E) { const v = GarageShop.at('gume', n), o = v && E.c[v[0]][1][v[1]]; if (o) return o[0][en]; }
       const d = typeof DELI_DATA !== 'undefined' && DELI_DATA.elementi.find(e => e.id === 'gume'), sr = d && d.serijsko;
       return sr ? (en ? sr.ime_en : sr.ime) : (en ? 'Touring' : 'Potovalne');
     }

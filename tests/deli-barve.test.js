@@ -42,7 +42,7 @@ const S0 = R.kitInfo('kolibri');
 check('stock KOLIBRI within its budgets, no part of the garage\'s in it (kit.test.js: as before)', S0.status === 'ok' && S0.deli === '' && S0.tris.outer <= S0.budget.outer && S0.tris.inner <= S0.budget.inner && S0.hi.tris.outer <= S0.hi.budget.outer && S0.hi.tris.inner <= S0.hi.budget.inner,
   `${S0.tris.outer}/${S0.tris.inner}, Visoki ${S0.hi.tris.outer}/${S0.hi.tris.inner}`);
 const fails = [], over = [], wheels = [], most = [];
-for (const id of ALL) for (let k = 1; k <= 16; k++) {
+for (const id of ALL) for (const k of D.nums(id)) {
   const I = R.kitInfo('kolibri', { [id]: k }), tag = id + k;
   if (I.status !== 'ok' || I.deli !== tag || I.hi.status !== 'ok') { fails.push(tag + ' ' + I.status + ' ' + I.deli); continue; }
   const dO = I.tris.outer - S0.tris.outer, dI = I.tris.inner - S0.tris.inner, hO = I.hi.tris.outer - S0.hi.tris.outer, hI = I.hi.tris.inner - S0.hi.tris.inner;
@@ -51,7 +51,7 @@ for (const id of ALL) for (let k = 1; k <= 16; k++) {
   if (!ok) over.push(`${tag} ${dO}/${dI} Visoki ${hO}/${hI}`);
   if (I.wheels.hi.some(t => t > 600) || I.hi.wheels.some(t => t > 850)) wheels.push(tag + ' ' + I.wheels.hi.join('/') + ' ' + I.hi.wheels.join('/'));
 }
-check('every option of the 17 builds on KOLIBRI (its own body, no fallback), Normalni and Visoki', !fails.length, fails.slice(0, 4).join(', ') || ALL.length * 16 + ' options');
+check('every option of the 17 builds on KOLIBRI (its own body, no fallback), Normalni and Visoki', !fails.length, fails.slice(0, 4).join(', ') || ALL.reduce((a, id) => a + D.nums(id).length, 0) + ' options');
 check('each within its room: a visible one outer <= stock + 300 (the cabin unchanged), a hidden one only in the inner block (<= + 300)', !over.length,
   over.slice(0, 4).join(', ') || 'most: ' + most.sort((a, b) => b[1] - a[1]).slice(0, 3).map(r => r[0] + ' +' + r[1]).join(', '));
 check('the tyres within the parts\' wheel budget (<= 600 triangles, Visoki <= 850)', !wheels.length, wheels.slice(0, 4).join(', ') || 'all');
@@ -59,9 +59,9 @@ check('none of them warned (no part fell back)', !warns.length, warns.slice(0, 2
 
 const box = (g) => { const b = new THREE.Box3().setFromObject(g); return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]; };
 const meshBad = [];
-for (const id of DRAWN.concat(HIDDEN)) for (const k of [1, 8, 16]) { const m = R.deliMesh(KO, id, k); if (!m || !m.children.length) meshBad.push(id + k + ' null'); }
+for (const id of DRAWN.concat(HIDDEN)) for (const k of D.nums(id)) { const m = R.deliMesh(KO, id, k); if (!m || !m.children.length) meshBad.push(id + k + ' null'); }
 for (const id of LOOK) if (R.deliMesh(KO, id, 5) !== null) meshBad.push(id + ' not null');
-const bC = box(R.deliMesh(KO, 'crte', 2)), bL = box(R.deliMesh(KO, 'celjusti', 1)), bS = box(R.deliMesh(KO, 'vzmeti', 3)), bF = box(R.deliMesh(KO, 'filter_zraka', 6));
+const bC = box(R.deliMesh(KO, 'crte', 1)), bL = box(R.deliMesh(KO, 'celjusti', 1)), bS = box(R.deliMesh(KO, 'vzmeti', 4)), bF = box(R.deliMesh(KO, 'filter_zraka', 8));
 check('Render.deliMesh: each drawn part alone where it sits (the stripes from the tail to the nose on the top, the calipers at the four wheels, the springs in the arches, the filter in the bay); the looks none',
   !meshBad.length && bC[0] < -1.6 && bC[3] > 1.6 && bC[4] > 1.3 && bL[0] < -1.1 && bL[3] > 1.1 && bL[4] < 0.45 && Math.abs(bL[2]) > 0.6 && bS[4] < 0.7 && bS[1] > 0.25 && bF[0] > 0.8 && bF[3] < 1.45,
   meshBad.slice(0, 3).join(', ') || `stripes x ${bC[0].toFixed(2)}..${bC[3].toFixed(2)}, calipers x ${bL[0].toFixed(2)}..${bL[3].toFixed(2)} y ..${bL[4].toFixed(2)}`);
@@ -82,21 +82,21 @@ check('the smoke: blue (5), red (6), two colours left and right (13)', D.dim(5).
 
 // ---- the effects in Core ----
 const car = (deli, o) => new C.Car(KO, Object.assign({ id: 1, deli }, o || {}));
-const lo = car({ vzmeti: 16 }), hiC = car({ vzmeti: 12 }), ti = car({ zatemnitev: 3 }), sl = car({ gume: 16 }), st = car(null);
-check('the effects: the springs lower (vzmeti 16: 5 cm, 12: 1 cm higher), the tint (3: 95 %), the tyres\' grip by surface (16: dry up, wet down), none on a stock car',
-  lo.dLower === 0.05 && Math.abs(hiC.dLower + 0.01) < 1e-9 && Math.abs(ti.dTint - 0.95) < 1e-9 && sl.dTy.dry > 1 && sl.dTy.wet < 1 && st.dTy === undefined && st.dLower === undefined,
-  JSON.stringify({ lower: [lo.dLower, hiC.dLower], tint: ti.dTint, ty: sl.dTy }));
+const lo = car({ vzmeti: 16 }), midC = car({ vzmeti: 4 }), ti = car({ zatemnitev: 2 }), sl = car({ gume: 16 }), st = car(null);
+check('the effects: the springs lower (vzmeti 16: 5 cm, 4: 3 cm), the tint (2: 80 %), the tyres\' grip by surface (16: up on every one, the most in the dry of the two on asphalt), none on a stock car',
+  lo.dLower === 0.05 && Math.abs(midC.dLower - 0.03) < 1e-9 && Math.abs(ti.dTint - 0.8) < 1e-9 && sl.dTy.dry > sl.dTy.wet && sl.dTy.wet > 1 && sl.dTy.snow > 1 && sl.dTy.gravel > 1 && st.dTy === undefined && st.dLower === undefined,
+  JSON.stringify({ lower: [lo.dLower, midC.dLower], tint: ti.dTint, ty: sl.dTy }));
 const H = require('./lib/handling.js')(C);
 const mk = (deli, v, wet) => { const c = new C.Car(KO, { isPlayer: true, phys: 'cs', assist: 2, deli }); c.place(0, 0, 0); c.locked = false; c.q = { i: 0, s: 0, d: 0, tx: 1, tz: 0, nx: 0, nz: 1 };
   if (wet) c.wet = wet; const s = (v || 0) / 3.6; c.vx = s; c.vz = 0; for (let g = 1; g <= KO.gears.length; g++) { c.gear = g; if (s / KO.rw * KO.gears[g - 1] * KO.final * 9.5493 < KO.redline * 0.9) break; }
   c._thrI = 0.3; c._vT = s; c._t = 0; c._v = s; c._om = 0; return c; };
 const lat = (deli, wet) => { const c = mk(deli, 90, wet), om = []; for (let i = 0; i < 5 / H.DT; i++) { H.step(c, { st: 1, thr: 'hold' }); om.push(c._om * c._v); } return Math.abs(om.slice(-120).reduce((a, b) => a + b, 0) / 120) / 9.81; };
 const g0 = lat(null), gS = lat({ gume: 16 }), w0 = lat(null, 0.8), wS = lat({ gume: 16 }, 0.8);
-check('the tyres on the flat test plane: the prototype slick corners harder in the dry, less in the wet than the stock road tyre', gS > g0 * 1.02 && wS < w0 * 0.98,
+check('the tyres on the flat test plane: the best set corners harder than the stock road tyre in the dry and in the wet', gS > g0 * 1.02 && wS > w0 * 1.02,
   `dry ${g0.toFixed(3)} -> ${gS.toFixed(3)} g, wet ${w0.toFixed(3)} -> ${wS.toFixed(3)} g`);
 const tyG = (deli, sf, winter) => { const c = car(deli); if (winter && c.dTy) c.dTy.winter = 1; return c.dTy ? [c.dTy.gravel, c.dTy.snow] : null; };
-const g11 = tyG({ gume: 11 }), g12 = tyG({ gume: 12 });
-check('the gravel and the snow tyres: rally gravel (11) more grip on gravel, rally snow (12) on snow, a winter race takes the snow grip', g11[0] > 1.2 && g12[1] > 1.25,
+const g11 = tyG({ gume: 11 }), g12 = tyG({ gume: 12 }), g5 = tyG({ gume: 5 }), g10 = tyG({ gume: 10 });   // (11 and 12: the old gravel and snow tyres, now the best set)
+check('the gravel and the snow tyres: the old rally gravel (11) still more grip on gravel, rally snow (12) on snow, a winter race takes the snow grip; the four rise on both', g11[0] > 1.2 && g12[1] > 1.25 && [0, 1].every(i => 1 < g5[i] && g5[i] < g10[i] && g10[i] < g11[i]),
   `gravel ${g11[0].toFixed(2)}, snow ${g12[1].toFixed(2)}`);
 
 // ---- the race with the career's levels too (sklop 8 of the garage): the parts of an upgrade give the level's effect, not their own as

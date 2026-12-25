@@ -21,7 +21,12 @@ var DELI = (function () {
   const DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] }, EL = {};
   for (const e of DATA.elementi) EL[e.id] = e;
   const element = (id) => EL[id] || null;
-  const option = (id, n) => { const e = EL[id]; if (!e || !e.kategorije) return null; let k = 0; for (const c of e.kategorije) for (const o of c.moznosti) if (++k === n) return o; return null; };
+  // (25. 12. 2026: an element has four options, each with its shape's number n (0: the car's own, 1 .. 16: as build draws it); near: the one of
+  // the four that stands for an old number 1 .. 16, never a worse one (0: the car's own). The paint keeps its sixteen, by their place)
+  const near = (id, n) => { const e = EL[id]; return e && e.stari ? e.stari[n - 1] || 0 : n; };
+  const option = (id, n) => { const e = EL[id]; if (!e || !e.kategorije) return null; const q = near(id, n); let k = 0; if (e.stari && !q) return null; for (const c of e.kategorije) for (const o of c.moznosti) { k++; if (e.stari ? o.n === q : k === n) return o; } return null; };
+  // the numbers an element's parts can have on a car (in its saves), the cheapest first
+  const nums = (id) => { const e = EL[id], a = []; if (e && e.kategorije) for (const c of e.kategorije) for (const o of c.moznosti) { if (!e.stari) a.push(a.length + 1); else if (o.n) a.push(o.n); } return a; };
   const CF = [0.075, 0.078, 0.085], CF2 = [0.11, 0.115, 0.125], AL = [0.74, 0.76, 0.8], AL2 = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], RED = [0.78, 0.09, 0.07];
   const rad = (d) => d * Math.PI / 180;
   // ---- shapes in a plane of their own (u, v) ----
@@ -368,7 +373,7 @@ var DELI = (function () {
   function clean(deli, M) {
     const out = {}; if (!deli || typeof deli !== 'object') return out;
     const mounts = M && M.def && M.def.mounts;
-    for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= 1 && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
+    for (const id of Object.keys(deli)) { const m = Math.round(+deli[id]), n = EL[id] && m >= 1 && m <= 16 ? near(id, m) : 0; if (n && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
     return out;
   }
   // the drawn parts' key (render.js: a car with parts has a body of its own, cached by it): '' when nothing of them shows on M
@@ -394,5 +399,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();

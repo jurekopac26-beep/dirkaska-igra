@@ -207,7 +207,7 @@
       if (cars.includes(h)) upg[h] = upgBest(upg[h], L); else { cars.push(h); upg[h] = L; }
     }
     if (!cars.includes(car0)) { cars.unshift(car0); upg[car0] = upgNorm(isObj(u[car0]) ? u[car0] : null); }
-    career.cars = cars; career.upg = {}; for (const id of cars) career.upg[id] = upg[id];
+    career.cars = cars; career.upg = {}; for (const id of cars) career.upg[id] = upg[id]; if (typeof GarageShop !== 'undefined') GarageShop.four(career);   // (parts bought when each had sixteen options: the four's)
     const rv = career.rival; career.rival = isObj(rv) && Number.isInteger(rv.k) && rv.k >= 0 && rv.k < Core.DRIVER_NAMES.length ? { k: rv.k, me: num(rv.me), him: num(rv.him) } : null;   // (the standing rival: a roster index (a new one is picked from every field's, under CH_AI; an older save's kept), the head-to-head)
     // the path of 1.0 (js/kariera.js): career.pot, cleaned; an older save without it gets it (Kariera.migrate: null, a new career). Kept as v 1
     // on disk: the garage (js/garage.js careerRead) and ?denar= (js/denar.js) read only v 1 and would start over on a v 2

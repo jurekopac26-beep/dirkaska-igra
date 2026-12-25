@@ -60,18 +60,18 @@
   // (the game's four upgrades from the parts fitted: the tyres' category; the power, the grip of the aero kit and the wing, the braking
   // they add (%) past each level's threshold)
   const LV = GarageShop.LV;   // (js/garage-shop.js; the aero kits STREET, SPORT, RACE: levels 1, 2, 3)
-  // (the regal's parts by their plates: the element, the option's English name; the maquettes' kits)
-  const REGAL = { SNOW: ['gume', 'Snow'], 'TRACK SLICK': ['gume', 'Track Slick'], MOUNTAIN: ['gume', 'Mountain'],
-    SPORT: ['auspuh', 'Sport'], CARBON: ['auspuh', 'Carbon'], RACE: ['auspuh', 'Racing'], TWIN: ['auspuh', 'Dual'], TITANIUM: ['auspuh', 'Titanium'], STRAIGHT: ['auspuh', 'Straight'],
-    'CHROME 3-SPOKE': ['platisca', 'Chrome, 3 spokes'], 'GOLD 5-SPOKE': ['platisca', 'Gold, 5 spokes'], 'ORANGE 10-SPOKE': ['platisca', 'Orange, 10 spokes'], 'BLACK MESH': ['platisca', 'Black mesh'],
-    'AIR FILTER': ['filter_zraka', 'Air filter'], 'ECU CHIP': ['cip', 'Chip'], TURBO: ['turbo', 'Turbo'], 'LIGHT BATTERY': ['akumulator', 'Light battery'], SPRINGS: ['vzmeti', 'Springs'],
-    DAMPERS: ['amortizerji', 'Coilovers'], 'ANTI-ROLL BARS': ['stabilizatorji', 'Anti-roll bars'], 'SPORT PADS': ['zavore', 'Sport pads'], 'FUEL CAP': ['zamasek', 'Anodised red'], 'TYRE SMOKE': ['dim_gum', 'Blue'],
-    DUCKTAIL: ['krilo', 'Ducktail'], 'SHORT WING': ['krilo', 'Short wing'], 'LOW WING': ['krilo', 'Low wing'], 'GT WING': ['krilo', 'GT wing'], 'DOUBLE WING': ['krilo', 'Double wing'] };
-  // (the cabinet's drawers, sklop 6d: each element's four parts in it (the options' English names), as Garage3D's DRW lays them out: the
+  // (the regal's parts by their plates: the element, its shape's number 1 .. 16: the menu opens on the one of the four that stands for it; the maquettes' kits)
+  const REGAL = { SNOW: ['gume', 8], 'TRACK SLICK': ['gume', 13], MOUNTAIN: ['gume', 7],
+    SPORT: ['auspuh', 2], CARBON: ['auspuh', 7], RACE: ['auspuh', 5], TWIN: ['auspuh', 3], TITANIUM: ['auspuh', 8], STRAIGHT: ['auspuh', 6],
+    'CHROME 3-SPOKE': ['platisca', 5], 'GOLD 5-SPOKE': ['platisca', 10], 'ORANGE 10-SPOKE': ['platisca', 7], 'BLACK MESH': ['platisca', 8],
+    'AIR FILTER': ['filter_zraka', 6], 'ECU CHIP': ['cip', 6], TURBO: ['turbo', 6], 'LIGHT BATTERY': ['akumulator', 5], SPRINGS: ['vzmeti', 2],
+    DAMPERS: ['amortizerji', 5], 'ANTI-ROLL BARS': ['stabilizatorji', 5], 'SPORT PADS': ['zavore', 4], 'FUEL CAP': ['zamasek', 7], 'TYRE SMOKE': ['dim_gum', 5],
+    DUCKTAIL: ['krilo', 2], 'SHORT WING': ['krilo', 5], 'LOW WING': ['krilo', 7], 'GT WING': ['krilo', 10], 'DOUBLE WING': ['krilo', 13] };
+  // (the cabinet's drawers, sklop 6d: each element's four parts in it (their shapes' numbers, as the regal's), as Garage3D's DRW lays them out: the
   // concept's mn/predali_pred_po with the user's four to a drawer (the chrome indicators, the bolt, the sport discs))
-  const DRAWER = { zarometi: ['LED', 'Yellow', 'Smoked', 'Bi-LED'], luc_pod_avtom: ['Blue', 'RGB strips', 'Running rainbow', 'Red'], zadnje_luci: ['Smoked', 'LED', 'OLED', 'LED strip'],
-    zmigavci: ['Clear', 'LED, clear', 'Sequential', 'Chrome'], maska: ['Honeycomb', 'Mesh', 'Chrome', 'Carbon'], celjusti: ['Red', 'Yellow', 'Gold', 'Body colour'],
-    nalepke: ['Flames', 'Chequers', 'Star', 'Big bolt'], zavore: ['Sport pads', 'Sport discs', 'Racing discs', 'Ceramic'] };
+  const DRAWER = { zarometi: [5, 6, 7, 9], luc_pod_avtom: [1, 5, 11, 4], zadnje_luci: [2, 5, 13, 8],
+    zmigavci: [2, 5, 9, 4], maska: [2, 3, 6, 10], celjusti: [1, 2, 3, 4],
+    nalepke: [6, 7, 5, 8], zavore: [4, 6, 8, 13] };
   // (a regal's part the shop sells: every plate's element in the game's list of parts (in the horn's place the fuel cap: the game has no
   // horn, docs/deli.md, the user's choice 2. 11. 2026))
   const sold = (n) => !!(REGAL[n] && EL[REGAL[n][0]]);
@@ -88,18 +88,14 @@
   const owned = (el, id) => { const k = S.cars[id || S.car]; return !!(k && k.parts && k.parts[el]); };
   const place = (el, id) => { const Mm = model(id || S.car); if (Mm && VEDNO[Mm.id] && VEDNO[Mm.id].includes(el)) return true; if (!Mm || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); if (!Mm.kit && !(mt && mt.lupina)) return true; return !!(mt && mt[el]); };
   const shows = (el, id) => place(el, id) || owned(el, id);
-  const findOpt = (el, en) => { const E = EL[el]; for (let t = 0; t < 4; t++) { const j = E.c[t][1].findIndex(o => o[0][1] === en); if (j >= 0) return [t, j]; } return null; };
-  // (the stock part among the options (the tyres': Touring, docs/deli.md); what is on a car: its own part, else that one)
-  const STOCK = { gume: findOpt('gume', 'Touring') }, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
+  const findOpt = (el, n) => GarageShop.at(el, n);   // (a shape's number: its option [t, j], null: the car's own)
+  // (a stock part among the options to buy: none, the car's own is the first tile of each menu)
+  const STOCK = {}, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
   const opt = (el, t, j) => EL[el].c[t][1][j];
-  // (P861, the user's choice A 16. 12. 2026: the four light drawers, each four kinds of its part: the car's own (»✓ imaš«) and three to
-  // buy, each an option of the game's list (its look on the car, its cell in the drawer) under the drawer's own name and price; kinds as
-  // sold everywhere (halogen, xenon, LED lamps, yellow rally lamps; one-colour, RGB and running underglow strips; bulb, LED, OLED tail
-  // lamps; amber bulbs, clear glass, LED, sequential indicators), no makes)
-  const D4 = { zarometi: [[['Halogen', 'Halogen']], [['Xenon', 'Xenon'], 'Bi-LED', 4000], [['LED', 'LED'], 'LED', 8000], [['Rally', 'Rally'], 'Yellow', 12000]],
-    luc_pod_avtom: [[['Brez', 'None']], [['Enobarvna', 'One colour'], 'Blue', 2000], [['Barvna RGB', 'RGB'], 'RGB strips', 4000], [['Tekoča mavrica', 'Running rainbow'], 'Running rainbow', 6000]],
-    zadnje_luci: [[['Žarnice', 'Bulbs']], [['LED', 'LED'], 'LED', 3000], [['LED-trak', 'LED strip'], 'LED strip', 6000], [['OLED', 'OLED'], 'OLED', 9000]],
-    zmigavci: [[['Oranžne žarnice', 'Amber bulbs']], [['Prozorni', 'Clear'], 'Clear', 1500], [['LED', 'LED'], 'LED, clear', 3000], [['Tekoči', 'Sequential'], 'Sequential', 5000]] };
+  // (25. 12. 2026, the user: »vsak del ki ga lahko zamenjas na avtu ima samo 4 dele«: every element's menu is one row of four, as the light
+  // drawers' since P861: the car's own (free, »✓ imaš«) and three to buy; no tabs. [name, English name, price, [0, j]]; the paint and the
+  // service not)
+  const D4 = {}; for (const el in EL) if (EL[el].c.length === 1) D4[el] = EL[el].c[0][1].map((o, j) => j ? [o[0], o[0][1], o[1], [0, j]] : [o[0]]);
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
   const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
   // (24. 12. 2026: what no tap finds on a car, by a link too, out of its tyres' menu (every car has it): no mirrors or bumper as sold, no
@@ -111,11 +107,9 @@
     streha: ['muscle', 'kaze', 'ev', 'rally'], stresna_zajemalka: ['muscle', 'kaze', 'ev', 'rally', 'jelen', 'tiger'] };
   const relOf = (el, id) => Object.keys(REL).filter(e => EL[e] && shows(e, id) && REL[e].find(h => EL[h] && shows(h, id)) === el)
     .concat(el === 'gume' ? Object.keys(REL_GUME).filter(e => EL[e] && (REL_GUME[e].includes((model(id || S.car) || {}).id) ? shows(e, id) : owned(e, id) && !place(e, id))) : []);   // (a part it has with no place for it: to change it or take it off)
-  const D4P = {};
-  for (const el in D4) { if (!EL[el]) { delete D4[el]; continue; } for (const q of D4[el]) if (q[1]) { q[3] = findOpt(el, q[1]); if (q[3]) D4P[el + ':' + q[3]] = q[2]; } }
-  // (an option's price for a car (none: the one on the table): the drawer's own, else the shop's, GarageShop.price: every part dearer on a
+  // (an option's price for a car (none: the one on the table): the shop's, GarageShop.price: every part dearer on a
   // dear car (the upgrades' B665, the looks and the drawers' own B718: GarageShop.forCar), the tyres on the regal on offer, 20 % off)
-  const price = (el, t, j, id) => { const d = D4P[el + ':' + t + ',' + j]; return d ? GarageShop.forCar(d, id || S.car) : GarageShop.price(el, t, j, id || S.car); };
+  const price = (el, t, j, id) => GarageShop.price(el, t, j, id || S.car);
 
   /* ---------------- the state: money, the cars (bought or not), each car's parts, wear and colour ---------------- */
   // Two kinds of profile. The real one (mode 'game', the default: odlocitve denarnica-mockup 1) is the career's (tdgp-career, js/game.js):
@@ -126,21 +120,21 @@
   const carNew = (id, own) => ({ own: !!own, parts: {}, have: {}, color: color0(id), stripe: true, sc: -1, num: 0, cond: { clean: 1, body: 1, engine: 1 } });
   // (the parts a car has bought, each element's options 1 .. 16 (have): a part taken off stays that car's, fitted again free (the user's
   // choice 2. 11. 2026, NAMESTI); every part on the car is among them)
-  const optN = (v) => v[0] * 4 + v[1] + 1;
-  const haveAdd = (k, el, v) => { if (!v || !EL[el] || isStock(el, v)) return; const a = k.have[el] || (k.have[el] = []), n = optN(v); if (!a.includes(n)) a.push(n); };
-  const haveIt = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(v))));
+  const optN = (el, v) => GarageShop.num(el, v);
+  const haveAdd = (k, el, v) => { if (!v || !EL[el] || isStock(el, v)) return; const a = k.have[el] || (k.have[el] = []), n = optN(el, v); if (!a.includes(n)) a.push(n); };
+  const haveIt = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(el, v))));
   const haveFitted = (k) => { for (const el in k.parts) haveAdd(k, el, k.parts[el]); };
   // (a car's parts, colour and wear as saved: { deli, color, stripe, cond }; izb: the colour the player's own pick, kept on a car not bought in its factory colour too, B860)
   const carFrom = (o, c) => { o.parts = fromDeli(c.deli); if (c.wreck && typeof c.wreck === 'object') o.wreck = c.wreck; else delete o.wreck;   // (point 16 A: the race's damage, kept till the service)
     o.color = Number.isInteger(c.color) && c.color >= 0 && c.color < COLORS.length ? c.color : o.color; if (c.izb === true) o.izb = true; else delete o.izb; o.stripe = c.stripe !== false; o.sc = Number.isInteger(c.sc) && c.sc >= 0 && c.sc < COLORS.length ? c.sc : -1; o.num = Number.isInteger(c.num) && c.num >= 1 && c.num <= 99 ? c.num : 0;
-    o.have = {}; if (c.have && typeof c.have === 'object') for (const el in c.have) if (EL[el] && Array.isArray(c.have[el])) o.have[el] = c.have[el].filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= 16 && a.indexOf(n) === i);
+    o.have = {}; if (c.have && typeof c.have === 'object') for (const el in c.have) if (EL[el] && Array.isArray(c.have[el])) o.have[el] = c.have[el].map(n => Number.isInteger(n) && n >= 1 && n <= 16 ? findOpt(el, n) : null).filter(Boolean).map(v => optN(el, v)).filter((n, i, a) => a.indexOf(n) === i);   // (an old number: the one that stands for it)
     for (const k of ['clean', 'body', 'engine']) o.cond[k] = c.cond && Number.isFinite(c.cond[k]) ? Math.min(1, Math.max(0, c.cond[k])) : o.cond[k]; };
   // (a save kept safe as the game's: a full storage makes room by dropping ghosts, js/shramba.js)
   const keepItem = (k, v) => { try { if (typeof Shramba !== 'undefined') Shramba.keep(k, v); else localStorage.setItem(k, v); } catch (_) { } };
-  // (the veteran's test money (the user's wish 9. 11. 2026, to test with: any car can be bought): the dearest car, every part for it (all 16
+  // (the veteran's test money (the user's wish 9. 11. 2026, to test with: any car can be bought): the dearest car, every part for it (all
   // options of each element the shop sells, js/data/deli.js) and its paint, up to the next 100.000 (2.100.000 with the cars and parts of
   // 9. 11. 2026); a veteran saved before it (no vm) gets it once when opened again, one saved since keeps what it has left)
-  const VET_V = 3;   // (3: B718, the looks dearer on the dearest car)
+  const VET_V = 4;   // (4: four options of an element, 25. 12. 2026; 3: B718, the looks dearer on the dearest car)
   function vetMoney() { const top = ORDER.reduce((a, id) => (PRICE[id] || 0) > (PRICE[a] || 0) ? id : a, ORDER[0]);
     let s = (PRICE[top] || 0) + paintPrice(top);
     for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j, top); }));
@@ -186,9 +180,9 @@
     if (mode === 'vet') {
       S.money = vetMoney(); S.vm = VET_V; S.car = 'kaze';
       const set = (id, P, c) => { const k = S.cars[id]; k.own = true; for (const el in P) { const o = findOpt(el, P[el]); if (o) k.parts[el] = o; } if (c) k.cond = c; };
-      set('levs', { turbo: 'Turbo', cip: 'Chip', gume: 'Track Semi-slick', zavore: 'Sport pads', krilo: 'Arch' }, { clean: 0.9, body: 0.85, engine: 0.8 });
-      set('kaze', { turbo: 'Turbo kit', cip: 'Stage 3 map', auspuh: 'Titanium', gume: 'Track Slick', zavore: 'Racing discs', aero: 'Sport', krilo: 'GT wing' }, { clean: 0.55, body: 0.72, engine: 0.66 });
-      set('muscle', { auspuh: 'Dual', gume: 'Premium Summer' }); set('merjasec', { aero: 'Street', gume: 'Street Semi-slick' }); set('ris', {}); set('rally', { gume: 'Rally Gravel', zavore: 'Slotted discs' }, { clean: 0.2, body: 0.5, engine: 0.7 }); set('ev', { cip: 'Stage 1 map' });
+      set('levs', { turbo: 6, cip: 6, gume: 10, zavore: 4, krilo: 3 }, { clean: 0.9, body: 0.85, engine: 0.8 });
+      set('kaze', { turbo: 9, cip: 9, auspuh: 8, gume: 13, zavore: 8, aero: 7, krilo: 10 }, { clean: 0.55, body: 0.72, engine: 0.66 });
+      set('muscle', { auspuh: 3, gume: 5 }); set('merjasec', { aero: 5, gume: 9 }); set('ris', {}); set('rally', { gume: 11, zavore: 5 }, { clean: 0.2, body: 0.5, engine: 0.7 }); set('ev', { cip: 5 });
     }
     return vidIn(S, true);
   }
@@ -199,9 +193,9 @@
   function S0sound() { try { const s = JSON.parse(localStorage.getItem('tdgp-settings') || 'null'); if (s && s.sound != null) return !!+s.sound; } catch (_) { } return true; }
   let S = null;
   // (a car's parts as the game's contract has them (docs/deli.md): { element: its option 1 .. 16 }; here [tab, place] each)
-  const toDeli = (parts) => { const o = {}; for (const el in parts) o[el] = parts[el][0] * 4 + parts[el][1] + 1; return o; };
+  const toDeli = (parts) => { const o = {}; for (const el in parts) o[el] = optN(el, parts[el]); return o; };
   // (EL's own keys only: a broken save's '__proto__' would become the parts' prototype and stop the garage, B432)
-  const fromDeli = (deli) => { const o = {}; for (const el in deli || {}) { const n = deli[el]; if (Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16) o[el] = [Math.floor((n - 1) / 4), (n - 1) % 4]; } return o; };
+  const fromDeli = (deli) => { const o = {}; for (const el in deli || {}) { const n = deli[el]; if (Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16) { const v = findOpt(el, n); if (v) o[el] = v; } } return o; };
   // the page's own (the language, the guide seen, the track's flag, the mockup's row shown) from what was saved
   const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; d.last = lastOf(s.last); return d; };
   function load() {
@@ -233,7 +227,7 @@
     let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || 'null'); } catch (_) { c = null; }
     // (v 1 and v 2: the career with the path of 1.0, career.pot of js/kariera.js; kept as it is, toCareer writes back only its own fields;
     // what the garage kept of a retired model: its heir's, Core.heirGarage)
-    return c && typeof c === 'object' && (c.v === 1 || c.v === 2) ? Core.heirGarage(c) : { v: 1, on: false, money: Core.CAREER.start, cars: [CAR0], upg: {}, earned: 0, races: 0, wins: 0 };
+    return c && typeof c === 'object' && (c.v === 1 || c.v === 2) ? GarageShop.four(Core.heirGarage(c)) : { v: 1, on: false, money: Core.CAREER.start, cars: [CAR0], upg: {}, earned: 0, races: 0, wins: 0 };
   }
   // (a car's four levels in the career: its own (a retired model's: its heir's; both: the better of each), 0 .. 3)
   function careerUpg(c, id) { const L = { motor: 0, gume: 0, zavore: 0, aero: 0 }, U = c.upg && typeof c.upg === 'object' ? c.upg : {};
@@ -244,7 +238,7 @@
   // than was paid; the rest kept (a part given in exchange is no longer the car's)
   function levelParts(k, id, u, n) { const on = {}, o = {}, from = levels(k.parts)[u]; for (const el in k.parts) (EL[el] && EL[el].k === u ? on : o)[el] = k.parts[el];
     if (n > 0) { const q = GarageShop.levelSet(u, from, n, id, on, (el, t, j) => haveIt(k, el, [t, j])); Object.assign(o, q.parts);
-      for (const [el, v] of q.out) if (k.have[el]) { k.have[el] = k.have[el].filter(x => x !== optN(v)); if (!k.have[el].length) delete k.have[el]; } }
+      for (const [el, v] of q.out) if (k.have[el]) { k.have[el] = k.have[el].filter(x => x !== optN(el, v)); if (!k.have[el].length) delete k.have[el]; } }
     k.parts = o; haveFitted(k); }
   // the real profile from the career: its coins, the cars it has (a retired model's: its heir), each car's parts, colour and wear (the
   // garage's, kept in the career) with the game's levels: a level the game set (its upgrade screen) the parts of it
@@ -271,14 +265,14 @@
       if (k.own || Object.keys(d).length || k.color !== color0(id) || k.izb || !k.stripe || k.sc >= 0 || k.num) { gc[id] = { deli: d, color: k.color, stripe: k.stripe, cond: Object.assign({}, k.cond), have: JSON.parse(JSON.stringify(k.have)) };
         if (k.izb) gc[id].izb = true; if (k.sc >= 0) gc[id].sc = k.sc; if (k.num) gc[id].num = k.num; if (k.wreck) gc[id].wreck = k.wreck; } }   // (sc: the stripes' colour, an index into COLORS; num: the car's own number, 1..99; none: auto, the model's: docs/novosti-e.md V2)
     const sk = {}; for (const id of ORDER) if (S.cars[id].own && S.cars[id].skoda) sk[id] = S.cars[id].skoda; if (Object.keys(sk).length) c.skoda = sk; else delete c.skoda;
-    c.garage = { car: S.car, cars: gc }; if (S.rent) c.rent = { id: S.rent }; else delete c.rent;
+    c.garage = { car: S.car, cars: gc, stirje: 1 }; if (S.rent) c.rent = { id: S.rent }; else delete c.rent;
     keepItem(CKEY, JSON.stringify(c));
   }
   const C = () => S.cars[S.car], M = () => model(S.car);
   const locked = (id) => S.mode === 'free' && !FREE.includes(id) && !S.cars[id].own;
   // the game's four upgrade levels from a car's parts (parts: those, or another set to try)
   function levels(parts) { const L = { motor: 0, gume: 0, zavore: 0, aero: 0 }, sum = { motor: 0, aero: 0, zavore: 0 };
-    for (const el in parts) { const E = EL[el], [t, j] = parts[el]; if (!E || !E.k) continue; if (E.k === 'gume') L.gume = t; else sum[E.k] += opt(el, t, j)[3]; }
+    for (const el in parts) { const E = EL[el], [t, j] = parts[el]; if (!E || !E.k) continue; if (E.k === 'gume') L.gume = j; else sum[E.k] += opt(el, t, j)[3]; }
     for (const k in sum) L[k] = LV[k].filter(v => sum[k] >= v).length; return L; }
   const worth = (id) => Math.max(20000, PRICE[id] || 48000);
   // the paint: one price by the car's size (the user's choice 2. and 3. 11. 2026: no tabs of finishes): a kart (under 4 m² of ground)
@@ -292,8 +286,8 @@
   // (the race's dirt alone on a car the service has no wash for (not bought, or a trial profile's, clean by its own state): Pranje from the car's view, free; the player's own is washed by the service: after Popravi its dirt stays, no button)
   const umazanJe = (c) => { const d = GO() && c.skoda && GO().prazen(c.skoda) ? GO().dirkaOf(c.skoda) : null; return !!d && d.k >= 0.005 && !c.kar && !(c.own && (S.mode === 'game' || svcCost(c, ['clean']).list.length)); };
   const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), wreck: c.wreck || null, num: 0, skoda: c.skoda || null }; };
-  // (the aero kits' RACE tab is locked till the SPORT kit or more is fitted)
-  const raceLocked = (c) => { const p = c.parts.aero; return !p || (p[0] < 1 || (p[0] === 1 && p[1] < 2)); };
+  // (the best aero kit, the fourth, is locked till the third is fitted)
+  const raceLocked = (c) => { const p = c.parts.aero; return !p || p[1] < 2; };
 
   /* ---------------- the parts' pictures in the menu's tiles (small drawings in the colours of the option's category) ---------------- */
   const TONE = ['#7d8796', '#2f9e5b', '#e7a020', '#d8261d'];
@@ -487,7 +481,7 @@
   // (N12) a menu tile's picture: the option itself, drawn once from the car's 3D part (G.partThumb) and kept (pthumbs: car, element,
   // option, colour); not drawn yet: the icon, the picture put in its tile when its turn comes (one a frame); nothing to draw: the icon stays
   const pthumbs = {}, pthQ = [];
-  const pkey = (el, t, j) => S.car + '|' + el + '|' + (t * 4 + j + 1) + '|' + C().color;   // (j -1: the car's own part, number 0)
+  const pkey = (el, t, j) => S.car + '|' + el + '|' + (j < 0 ? 0 : optN(el, [t, j])) + '|' + C().color;   // (j -1: the car's own part, number 0)
   // (N14, 18. 12. 2026: a car without its own parts (no kit: Pico ...): in every tile the sign »v izdelavi« for the part's picture, a
   // yellow road-works sign with a barrier on its stand; no part of another car)
   const WIP = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
@@ -505,11 +499,11 @@
   let ptN = 0; const thOn = [];
   function partStep() {
     if (ptN > 2 || !pthQ.length || !G.ready || !G.partThumb) return;
-    const q = (menu && pthQ.find(q => !q[6] && q[2] === menu.el && q[1] === S.car && (menu.tab === q[3] || D4[q[2]]))) || pthQ.find(q => !q[6]); if (!q) return;
+    const q = (menu && pthQ.find(q => !q[6] && q[2] === menu.el && q[1] === S.car && D4[q[2]])) || pthQ.find(q => !q[6]); if (!q) return;
     const [k, id, el, t, j, col] = q; q[6] = true; ptN++;
-    G.work(G.partThumbG(model(id), el, t * 4 + j + 1, COLORS[col][0]), 1, (u) => {
+    G.work(G.partThumbG(model(id), el, j < 0 ? 0 : optN(el, [t, j]), COLORS[col][0]), 1, (u) => {
       ptN--; pthQ.splice(pthQ.indexOf(q), 1); pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
-      const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
+      const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && D4[el]) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
     });
   }
   function thumbStep(now) {   // (now: at once, the hidden garage's drawing ahead)
@@ -524,11 +518,9 @@
     o.w = G.work(G.thumbG(...thumbArg(id, col)), first ? 1 : 2.5, (u) => { thOn.splice(thOn.indexOf(o), 1); if (!u) return; keepThumb(id, col, sg, u); head(); });
   }
 
-  /* ---------------- the menu of a tapped part: four tabs (its categories: the name and the prices), four tiles (the options: the chosen
-     one blue, the others orange), back and buy; ↺ SERIJSKO when the car has something else than its own; the service's and the paint's
-     the same (the service: its four as the tiles, no tabs; the paint: the colour of the circle tapped, its four kinds of work) ---------------- */
-  let menu = null;   // { el, tab, sel: [t, j], key: the tapped thing, color (the paint's) }
-  const tabRange = (el, t) => { const o = EL[el].c[t][1].map((q, j) => price(el, t, j)); return num(Math.min(...o)) + '–' + eur(Math.max(...o)); };   // (850–1.400 🪙 / 850–1,400 🪙)
+  /* ---------------- the menu of a tapped part: four tiles, no tabs (the car's own, three to buy: the chosen one blue, the others orange),
+     back and buy; the service's and the paint's the same (the service: its four as the tiles; the paint: the colour of the circle tapped, its four kinds of work) ---------------- */
+  let menu = null;   // { el, sel: [t, j], key: the tapped thing, color (the paint's) }
   // (the things on the screen of an element's menu: the regal's parts with its options, its drawer, the circles)
   function keysOf(el) { return G.items.filter(it => (it.kind !== 'car') && ((it.name && sold(it.name) && REGAL[it.name][0] === el) || (it.kind === 'drw' && it.el === el) || (el === 'servis' && it.kind === 'service'))).map(it => it.key); }
   // (an option's thing: its part on the regal, else its drawer (from: the menu's tapped thing, kept when it holds the option too))
@@ -541,7 +533,7 @@
     if (!m || m.el === 'barva' || !(m.rgl || shows(m.el))) return;   // (a part the car does not draw: no menu (shows); the paint has no menu: a colour circle paints, doPaint; N13, 15. 12.)
     ppOff();
     const c = C(); if (!c.own && (locked(S.car) || S.rent === S.car)) { toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : tr('Najet avto vozi tak, kot je.'), true); return; }   // (a car not bought: the menu opens too, as for one bought; its button says »Najprej kupi avto.« when pressed: user 14. 12. 2026)
-    m.given = !!m.sel && !m.stk; menu = m; if (!menu.sel) menu.sel = has(c, m.el) ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
+    m.given = !!m.sel && !m.stk; menu = m; if (!menu.sel) menu.sel = has(c, m.el) ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0];
     if (D4[m.el]) { if (m.stk == null) m.stk = !m.given && !c.parts[m.el]; if (!D4[m.el].some(q => q[3] && q[3][0] === menu.sel[0] && q[3][1] === menu.sel[1]) && !m.given) menu.sel = D4[m.el][1][3].slice(); }
     $('g-low').classList.add('hide'); drawMenu(); requestAnimationFrame(() => { if (menu) $('g-menu').classList.add('on'); });
   }
@@ -557,9 +549,9 @@
     const M = $('g-menu'), d = document.createElement('div'); d.className = 'g-menu bot'; d.setAttribute('aria-hidden', 'true'); d.style.visibility = 'hidden';
     const lay = (h) => { d.innerHTML = h; M.parentNode.insertBefore(d, M); void d.offsetHeight; d.remove(); };
     yield 1; if (menu) return; lay('<div class="g-mb"><button class="back">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy ok">' + esc(tr('NAMEŠČENO ✓')) + '</button><button class="buy">' + esc(tr('KUPI IN NAMESTI · {0}', eur(0))) + '</button></div>');
-    for (const el of new Set([...PV_EL, ...Object.keys(EL)])) { const E = EL[el]; if (!E || !E.c || D4[el] || !shows(el)) continue;
-      yield 1; if (menu) return; lay('<div class="g-mt">' + E.c.map((q, i) => '<button><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div><div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mx g-rel"><button>' + esc(L2(E.n)) + ' ›</button></div>');
-      yield 1; if (menu) return; lay('<div class="g-mg">' + E.c[0][1].map((o, j) => '<button class="g-tl' + (j ? '' : ' sel fit') + '"><span class="pi"></span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' + eur(price(el, 0, j)) + '</i></div></button>').join('') + '</div>'); }
+    for (const el of new Set([...PV_EL, ...Object.keys(EL)])) { const E = EL[el]; if (!E || !D4[el] || !shows(el)) continue;
+      yield 1; if (menu) return; lay('<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mx g-rel"><button>' + esc(L2(E.n)) + ' ›</button></div>');
+      yield 1; if (menu) return; lay('<div class="g-mg">' + E.c[0][1].map((o, j) => '<button class="g-tl' + (j ? '' : ' sel fit') + '"><span class="pi"></span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(j ? L2(o[2]) : tr('serijski del')) + '</small><i>' + eur(price(el, 0, j)) + '</i></div></button>').join('') + '</div>'); }
   }
   function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
@@ -571,36 +563,23 @@
         GarageShop.SERVICE.map((q, i) => { const p = i < 3 ? ps[i] : all, done = !p; return '<button class="g-tl' + (m.sel[1] === i ? ' sel' : '') + (done ? ' fit' : '') + '" data-tile="0,' + i + '"><span class="pi">' + ICON.servis(i) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(i < 3 ? tr('Stanje {0} %', Math.round(c.cond[SRV[i].id] * 100)) : L2(q[1])) + '</small><i>' + (done ? '✓' : eur(p)) + '</i></div></button>'; }).join('') + '</div>';
       const p = m.sel[1] < 3 ? ps[m.sel[1]] : all; ok = !p; buy = ok ? tr('KOT NOV ✓') : tr('SERVIS · {0}', eur(p)); can = !ok;
       if (!ok && p > denarZa(c)) note = tr('premalo denarja · imaš {0}', eur(denarZa(c)));
-    } else if (D4[el]) {   // (P861: a light drawer's four kinds, no tabs; the tray out of the drawer)
+    } else {   // (P861: the car's own and three to buy, no tabs; 25. 12. 2026 every element so)
       const E = EL[el], cur = c.parts[el] || null;
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + D4[el].map((q, k) => { const v = q[3] || null, st = !k;
-        const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v));
-        const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j);
-        return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](st ? 0 : t, st ? 0 : j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : L2(opt(el, t, j)[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(price(el, v[0], v[1]))) + '</i></div></button>'; }).join('') + '</div>';
+        const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v)), lock = el === 'aero' && k === 3 && raceLocked(c);
+        const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j), n = st ? 1 : optN(el, v), pr = st ? 0 : price(el, t, j), was = st ? 0 : GarageShop.full(el, t, j, S.car);   // (n: the icon by the part's shape)
+        return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](n - 1 >> 2, n - 1 & 3, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : lock ? tr('🔒 najprej športni paket') : L2(opt(el, t, j)[2])) + '</small><i>' +
+          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : pr !== was ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       if (m.stk) { ok = !cur; can = !!cur; buy = ok ? tr('NAMEŠČENO ✓') : tr('NAMESTI'); }
-      else { const [st, sj] = m.sel, fitSel = !!cur && cur[0] === st && cur[1] === sj, mineSel = haveIt(c, el, [st, sj]);
-        ok = fitSel; can = !fitSel; buy = fitSel ? tr('NAMEŠČENO ✓') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
-        if (!fitSel && mineSel) note = tr('že kupljeno'); else if (!fitSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money)); }
-    } else {
-      const E = EL[el], t = m.tab;
-      html += '<div class="g-mt">' + E.c.map((q, i) => '<button class="' + (i === t ? 'sel' : '') + '" data-tab="' + i + '"><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div>';
-      html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + E.c[t][1].map((o, j) => {
-        const fit = !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
-        const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), was = GarageShop.full(el, t, j, S.car), promo = pr !== was, mine = !fit && haveIt(c, el, [t, j]);
-        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
-      const [st, sj] = m.sel, fitSel = !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
-      const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
-      ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
-      if (!fitSel && !lockSel && mineSel) note = isStock(el, [st, sj]) ? '' : tr('že kupljeno'); else if (!fitSel && !lockSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
+      else { const [st, sj] = m.sel, fitSel = !!cur && cur[0] === st && cur[1] === sj, mineSel = haveIt(c, el, [st, sj]), lockSel = el === 'aero' && sj === 3 && raceLocked(c);
+        ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
+        if (!fitSel && !lockSel && mineSel) note = tr('že kupljeno'); else if (!fitSel && !lockSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money)); }
       if (el === 'nalepke') {   // (the stripes' colour and the car's number: out of the paint's menu (gone with N13) into the decals' drawer, free, at once; the user's decision 15. 12., N14)
         const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;
         html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo)
           offer(c.sc).map((i) => '<button class="g-sw' + (sc === i ? ' sel' : '') + '" data-sc="' + i + '" style="background:' + CSS(COLORS[i][0]) + '" aria-label="' + esc(tr(COLORS[i][1])) + '"></button>').join('') +
           '<button class="g-sa' + (sc === 'off' ? ' sel' : '') + '" data-sc="off">' + esc(tr('Brez črt')) + '</button></div>' : '') + '<div class="g-vr"><span>' + esc(tr('Številka')) + '</span><button class="g-sa" data-num="-1" aria-label="−">−</button><b class="g-nm">' + numOf(S.car) + '</b><button class="g-sa" data-num="1" aria-label="+">+</button></div></div>';
       }
-      if (c.parts[el] && !isStock(el, c.parts[el])) html += '<div class="g-mx"><button data-mact="stock">↺ ' + esc(tr('SERIJSKO')) + '</button></div>';
     }
     {   // (24. 12. 2026, the user: »menjaš vse elemente na vseh vozilih«: the parts with no drawer, shelf or sure place to tap on the car, by a link out of their neighbour's menu; only those the car has, shows())
       const rel = el !== 'servis' ? relOf(el) : [];
@@ -655,7 +634,7 @@
   function buyMenu() {
     const m = menu, c = C(); if (!m) return; if (!c.own && !(c.kar && m.el === 'servis')) { toast(tr('Najprej kupi avto.'), true); return; } const el = m.el;   // (the menu of a car not bought looks as for one bought; only its button says so)
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (denarZa(c) < p) { premalo(p, denarZa(c)); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
-    const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
+    const [t, j] = m.sel; if (el === 'aero' && j === 3 && raceLocked(c)) return;
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
     const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from);
   }
@@ -671,7 +650,7 @@
     // (the long shows by the ring's arms: kept, only for the tests now — __garage.longFit = true)
     if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null }); return; }
     const key = v ? keyOfOpt(el, v[0], v[1], from) : null, lvc = !!k && L1[k] !== L0[k], sp = spec(S.car), real = (w) => w && !isStock(el, w) ? w : null; if (lvc) sp.upg = L0;
-    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null });
+    G.fitPart(el, sp, { src: key, from: real(was) ? optN(el, was) : 0, to: real(v) ? optN(el, v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null });
   }
   let lastFit = null, lastCost = 0;
   // (K223, 24. 12.: ↺ SERIJSKO of the head lamps: the fitting's show ends with the lamps' test, both lit, which suits the lamps bought;
@@ -820,7 +799,6 @@
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en), rgl: true }; }   // (rgl: a shelf's part opens its menu as on main, user 18. 12. 2026)
     if (!m) { closeMenu(); return; }
     if (!m.rgl && !shows(m.el)) { closeMenu(); if (m.lit !== undefined || m.panel && m.part && G.openPart(m.part)) return; toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)   // (24. 12.: a panel the shop sells no other of for this car still opens on its hinge (the boot door of the Kozorog, Vran ...), no word; nor a word for a window, it has moved)
-    if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; openMenu(m);
     if (menu && m.part) G.openPart(m.part);
     G.bayCam(!!(menu && m.part === 'hood'));   // (#1766: a part's tap leaves the camera where it is; only the bonnet (and the lift) move it; tyres and wing no longer)
@@ -892,7 +870,6 @@
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.guide) { guide(gStep + 1); return; }
       if (t.dataset.act) return onAct(t.dataset.act);
-      if (t.dataset.tab) { G.sound(S.sound); if (menu) { menu.tab = +t.dataset.tab; drawMenu(); } return; }
       if (t.dataset.sc) { G.sound(S.sound); doStripe(t.dataset.sc === 'off' ? 'off' : +t.dataset.sc); return; }
       if (t.dataset.num) { G.sound(S.sound); doNum(+t.dataset.num); return; }
       if (t.dataset.tile) { G.sound(S.sound); const [a, b] = t.dataset.tile.split(',').map(Number); tile(a, b); return; }
