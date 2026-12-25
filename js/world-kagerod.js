@@ -101,10 +101,10 @@
     const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 6); q <= Math.min(n - 1, k + 6); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
     const top = pts.map(([x, z], k) => { let m = -1e9; for (const o of [-1.8, -0.9, 0, 0.9, 1.8]) m = Math.max(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return Math.min(m, bed[k] + 1.2); });
     const lv = run(run(top, 2, a => Math.max(...a)), 2, a => a.reduce((s, v) => s + v, 0) / a.length).map(v => v + 0.08);   // (the water's level: over the ground everywhere in its middle)
-    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, tea = [0.12, 0.135, 0.055], deep = [0.032, 0.062, 0.036], conc = [0.6, 0.6, 0.58];
+    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, [tea, deep] = KGS === 'winter' ? [[0.085, 0.075, 0.045], [0.035, 0.036, 0.028]] : [[0.12, 0.135, 0.055], [0.032, 0.062, 0.036]], conc = [0.6, 0.6, 0.58];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 240;
     // the banks: from under the water's edge up its mud to the rank grass and out into the ground (offset past the middle, over the water, over the ground)
-    const wet = KGS === 'winter' ? [[0.6, 0.56, 0.5], [0.82, 0.78, 0.7], [1.15, 1.12, 1.05], [1.4, 1.42, 1.45]] : [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]];
+    const wet = KGS === 'winter' ? [[0.26, 0.23, 0.18], [0.42, 0.37, 0.3], [0.86, 0.8, 0.7], [1.4, 1.42, 1.45]] : [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]];
     const BR = [[1.9, 0.02, 0.04, 0, 0], [2.6, 0.05, 0.05, 0.8, 0], [3.2, 0.12, 0.07, 0.85, 1], [4.2, 0.14, 0.07, 0.4, 2], [6.2, -9, 0.06, 0, 3]], tiles = new Map();
     const bank = (rb, k, sd) => { const P = [], C = [], U = [];
       for (const [o, w, g, al, c] of BR) { const e = o + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
@@ -132,7 +132,8 @@
       CR.block((ax + bx) / 2, (az + bz) / 2, l + 0.4, BW * 2 + 0.6, Math.atan2(bz - az, bx - ax));   // (nobody standing in it)
       st.river += l;
     }
-    out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, kgWaterMat(out.dyn.brook), false, true);   // (World.update makes it flow)
+    const w0 = root.children.length; out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, kgWaterMat(out.dyn.brook), false, true);   // (World.update makes it flow)
+    for (const m of root.children.slice(w0)) { m.name = 'vege'; m.geometry.attributes.color.noSeason = true; }   // (open, dark water in every season: render.js's snow painted it pale and it read as a road; in Skåne's mild December the river runs, docs/proge/kagerod-raziskava.md)
     const bm = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'river-bank'; root.add(m); }
     st.river = Math.round(st.river);
@@ -237,7 +238,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     kagerod: { ban: KG_BAN, at: KG_AT, nums: 0, shirts: KG_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.86], gravel: true, noVid: true,
-      pitBox: [-55, 75, 1], mow: 0.7, tabelMimo: true, tableEnkrat: true,   // (the pit building on the right of the straight; fainter mowing stripes)
+      pitBox: [-55, 75, 1], mow: 0.7, tabelMimo: true, tableEnkrat: true,   // (the pit building on the right of the straight; fainter mowing stripes, on the verges only: kgNoMow)
       woods: KG_WOODS, extra: kgExtra, pad: kgPad, lane: true, fl: { se: SE, sc: SC }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ se: 0.65, sc: 0.2, tm: 0.15 }, { se: 0.5, sc: 0.2, tm: 0.15, rb: 0.15 }], ga: { se: 0.55, sc: 0.2, tm: 0.15, rb: 0.1 }, camp: { se: 0.7, sc: 0.3 }, pole: 'se', podium: 'se' },
       vid: [], poles: [-100, 100, -1], runoff: ['KÅGERÖD', 'SKÅNE', 'SVERIGE'], straight: [-150, 120, -1],
@@ -263,17 +264,6 @@
      facing up: ground); the colours chosen here are ones it leaves as they are (dark and grey under its lightness, or red under its hue of
      soil): docs/proge/kagerod.md, »Zima« ---- */
   let KGS = 'summer';   // the season the world is painted in: 'winter' or 'summer' (the autumn: render.js's own colours over the summer)
-  const KG_BARE = new Map();   // the trees' winter shapes by their summer ones (once each)
-  function kgBare(g, col) {   // a tree's leaves (its plant-green vertices) as col, their light and shade kept; the trunk as it is
-    if (KG_BARE.has(g)) return KG_BARE.get(g);
-    const w = g.clone(), a = w.attributes.color, c = new THREE.Color(), hsl = {};
-    if (a) { a.array = a.array.slice(); for (let i = 0; i < a.count; i++) { c.setRGB(a.getX(i), a.getY(i), a.getZ(i)); c.getHSL(hsl);
-      if (!(hsl.h > 0.14 && hsl.h < 0.47 && hsl.s > 0.1)) continue;   // (the trunk and the branches: as they are)
-      const k = clamp(0.82 + (hsl.l - 0.2) * 1.2, 0.7, 1.08); a.setXYZ(i, col[0] * k, col[1] * k, col[2] * k); } }
-    KG_BARE.set(g, w); return w;
-  }
-  // the young beech's dry leaves (russet: a hue under the soil's, seasonWorld leaves it)
-  const KG_RUSSET = [0.46, 0.2, 0.125];
   // a leafless tree (unit height, as js/world.js's nrTreeGeo): a trunk, its main limbs fanning up and out, two twigs off each, the light
   // between them (no solid crown: a bare beech in winter is a grey lace with
   // the snow showing through it, its bark smooth and silver-grey). Its colours are its own (noSeason: render.js's winter leaves them, the
@@ -302,6 +292,14 @@
     }
     // far out (from 70 m) the crown's middle is filled by a few steep limbs, so it reads as an open, rounded bare crown (no closed puff: it looked like a flat umbrella)
     if (far) for (let k = 0; k < 4; k++) { const a = a0 + (k + 0.5) / 4 * TAU, rr = S.reach * (0.3 + R() * 0.25); limb([0, S.top * 0.8, 0], [Math.cos(a) * rr, 0.93 + R() * 0.07, Math.sin(a) * rr], S.r * 0.3, S.twig); }
+    // the young beech keeps its dry leaves over the winter (marcescence): tan and copper flakes in loose layers round its twigs, the light and the snow
+    // showing between them (it was the summer's closed crown painted russet: a dark red ball)
+    if (S.leaf) for (let k = 0, n = far ? 26 : 84; k < n; k++) {
+      const v = 0.16 + 0.8 * Math.pow(R(), 0.8), w = S.reach * 1.25 * Math.sqrt(Math.max(0.04, Math.sin(Math.min(1, (1.02 - v) / 0.86) * Math.PI * 0.72))), a = R() * TAU, r = w * (0.35 + 0.65 * Math.sqrt(R())), t = a + (R() - 0.5) * 2, z = (far ? 0.085 : 0.05) * (0.7 + R() * 0.7);
+      const c = [Math.cos(a) * r, v, Math.sin(a) * r], tx = -Math.sin(t) * z, tz = Math.cos(t) * z, q = 0.78 + R() * 0.4, L = S.leaf[Math.floor(R() * S.leaf.length)].map(u => u * q), nx = Math.cos(a) * 0.55, nz = Math.sin(a) * 0.55, dy = (R() - 0.5) * z * 0.7;
+      const id = [[-1, dy, 0], [1, -dy, 0], [(R() - 0.5) * 0.8, 0, 1]].map(([u, y, o]) => b.v(c[0] + tx * u + Math.cos(a) * o * z * 0.5, c[1] + y + (o ? z * 0.75 : 0), c[2] + tz * u + Math.sin(a) * o * z * 0.5, nx, 0.83, nz, L));
+      b.t(id[0], id[1], id[2], [0, c[1] - 0.12, 0]);
+    }
     const g = b.geometry(); g.attributes.color.noSeason = true; KG_BAREG.set(key, g); return g;
   }
   const KG_BARE_KIND = {   // r: the trunk's radius at its foot; top: its height (the limbs to 0.74-0.94); fork: the lowest limb; reach: the limbs'
@@ -309,11 +307,12 @@
     beech: { r: 0.034, top: 0.7, fork: 0.32, limbs: 7, reach: 0.3, bark: [0.6, 0.59, 0.56], limb: [0.52, 0.49, 0.48], twig: [0.58, 0.52, 0.52] },   // (smooth silver-grey bark, purple-grey twigs)
     birch: { r: 0.026, top: 0.82, fork: 0.42, limbs: 6, reach: 0.22, bark: [0.84, 0.83, 0.8], limb: [0.48, 0.4, 0.38], twig: [0.5, 0.38, 0.36] },   // (the white trunk, red-brown twigs)
     alder: { r: 0.034, top: 0.74, fork: 0.3, limbs: 6, reach: 0.27, bark: [0.44, 0.43, 0.41], limb: [0.42, 0.39, 0.38], twig: [0.45, 0.4, 0.39] },   // (darker bark, the catkins and cones dark)
+    young: { r: 0.022, top: 0.8, fork: 0.12, limbs: 7, reach: 0.34, bark: [0.55, 0.53, 0.5], limb: [0.5, 0.45, 0.42], twig: [0.5, 0.42, 0.36], leaf: [[0.6, 0.39, 0.22], [0.52, 0.31, 0.17], [0.66, 0.47, 0.29]] },   // (the understorey's young beech in its dry leaves)
   };
   const KG_WOODS_W = {   // the woods in winter: 0 the bare beech, 1 the spruce, 2 the bare birch, 4 the young beech in its dry leaves (3 is never
     // drawn: world-rbring.js keeps species 3 for Rio's trees in bloom); 5-9 the far ones
     n: 5, geo: (k) => { const sp = k % 5, far = k >= 5;
-      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 || sp === 3 ? kgBareGeo('birch', far) : sp === 4 ? kgBare(API.nrTreeGeo(far ? 3 : 1), KG_RUSSET) : kgBareGeo('beech', far); },
+      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 || sp === 3 ? kgBareGeo('birch', far) : sp === 4 ? kgBareGeo('young', far) : kgBareGeo('beech', far); },
     cr: [0.2, 0.26, 0.2, 0.2, 0.3], p: KG_WOODS.p,   // (the forest floor under the bare crowns less shaded)
     pick(cl, R, far, x, z) {   // the summer's draws (the woods stay where they were): the beeches under 21 m of the woods, a third of them, the young ones in their leaves
       const t = KG_WOODS.pick(cl, R, far, x, z);
@@ -343,18 +342,28 @@
   }
   // after the build, in winter: the run-offs' sand under snow (its picture as seasonWorld's snow, paler), the paddock's buildings' roofs;
   // the asphalt a touch paler and colder (dry, cold, the dust of the winter on it)
+  // the snow's own picture: soft lumps of every size and a fine grain, no direction and no repeat to be seen in it (sums of value noise that
+  // close over the picture's edges). Render.js's snow is made of two sine waves: along the straights they stood in rows, like ripples on sand
   let kgSnowTex = null;
+  function kgSnowPic() {
+    if (kgSnowTex) return kgSnowTex;
+    const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = rng(5711), sm = t => t * t * (3 - 2 * t);
+    const V = [[4, 0.012], [9, 0.018], [21, 0.022], [47, 0.026], [101, 0.03]].map(([n, a]) => { const G = new Float32Array(n * n); for (let k = 0; k < G.length; k++) G[k] = R() - 0.5; return (i, j) => {
+      const x = i / S * n, y = j / S * n, x0 = Math.floor(x), y0 = Math.floor(y), u = sm(x - x0), v = sm(y - y0), x1 = (x0 + 1) % n, y1 = (y0 + 1) % n;
+      return 2 * a * lerp(lerp(G[y0 * n + x0], G[y0 * n + x1], u), lerp(G[y1 * n + x0], G[y1 * n + x1], u), v); }; });
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { let n = 0.92 + (R() - 0.5) * 0.045; for (const f of V) n += f(i, j); const o = (j * S + i) * 4;
+      d[o] = Math.min(255, 231 * n); d[o + 1] = Math.min(255, 237 * n); d[o + 2] = Math.min(255, 246 * n); d[o + 3] = 255; }
+    g.putImageData(img, 0, 0); kgSnowTex = new THREE.CanvasTexture(cv); kgSnowTex.wrapS = kgSnowTex.wrapT = THREE.RepeatWrapping; return kgSnowTex;
+  }
   function kgWinterAfter(out, tex) {
-    if (!kgSnowTex) {
-      const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = rng(5711);
-      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const n = 0.9 + 0.05 * Math.sin(i * 0.21 + Math.sin(j * 0.11) * 2) * Math.sin(j * 0.19 + i * 0.07) + (R() - 0.5) * 0.08, o = (j * S + i) * 4;
-        d[o] = Math.min(255, 230 * n); d[o + 1] = Math.min(255, 236 * n); d[o + 2] = Math.min(255, 246 * n); d[o + 3] = 255; }
-      g.putImageData(img, 0, 0); kgSnowTex = new THREE.CanvasTexture(cv); kgSnowTex.wrapS = kgSnowTex.wrapT = THREE.RepeatWrapping;
-    }
+    const snowAs = (src) => { const t = kgSnowPic().clone(); t.needsUpdate = true; t.repeat.copy(src.repeat); t.offset.copy(src.offset); t.anisotropy = src.anisotropy; out.ownTex.push(t); return t; };
+    // (the ground's own materials take it for render.js's seasonWorld, which lays its own picture only where none is set)
+    { const gm = out.ground && out.ground.children[0] && out.ground.children[0].material, S = new Map(); if (gm && gm.map) out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [])
+      if (m.map === gm.map && !m.userData.snowMap) { if (!S.has(m.map)) S.set(m.map, snowAs(m.map)); m.userData.snowMap = S.get(m.map); } }); }
     const done = new Set();
     out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
       if (done.has(m) || !m.map || m.map !== tex.sand) continue; done.add(m);
-      const t = kgSnowTex.clone(); t.needsUpdate = true; t.repeat.copy(m.map.repeat); t.offset.copy(m.map.offset); t.anisotropy = m.map.anisotropy; out.ownTex.push(t);
+      const t = snowAs(m.map);
       const ca = o.geometry && o.geometry.attributes.color, r = ca ? ca.getX(0) : 1, g = ca ? ca.getY(0) : 1, b = ca ? ca.getZ(0) : 1;   // (the run-offs' beige vertex colours made white again: the snow over the gravel)
       m.map = t; m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b)); m.needsUpdate = true; } });
     // the flags keep their dyes: the season's snow turned the Swedish yellow cross pale, and the low sun burnt it white
@@ -380,6 +389,74 @@
       ca.noSeason = true; ca.needsUpdate = true;
     });
   }
+
+  // the shared builder's mown bands on the lawns past the barriers (js/world-rbring.js, MOW_B): 5 cm over the ground with normals of their own. Here
+  // they lay on meadows (cow parsley, buttercup), crossed one another inside the bends and in the low winter sun stood out as paler and darker
+  // slabs in the snow. They share the verges' meshes: a triangle is theirs when all three
+  // corners lie 5 cm over the ground; the verges themselves keep their stripes
+  function kgNoMow(out) {
+    const gm = out.ground && out.ground.children[0] && out.ground.children[0].material; let cut = 0; if (!gm) return;
+    out.root.traverse(o => { const g = o.isMesh && o.parent !== out.ground && o.material === gm && o.geometry; if (!g || !g.index) return;
+      const p = g.attributes.position, up = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) up[i] = Math.abs(p.getY(i) - API.nrGround(p.getX(i), p.getZ(i)) - 0.05) < 2e-3 ? 1 : 0;
+      const I = g.index.array, J = []; for (let k = 0; k < I.length; k += 3) if (!(up[I[k]] && up[I[k + 1]] && up[I[k + 2]])) J.push(I[k], I[k + 1], I[k + 2]);
+      if (J.length < I.length) { cut += (I.length - J.length) / 3; g.setIndex(J); } });
+    if (out.stats) out.stats.kgMow = cut;
+  }
+  // the tufts of grass at the roadside and on the meadows (js/world-chase-bt40.js, -bt65.js, js/world-realizem-bt.js): each was a closed five-sided
+  // cone, 0.3-0.8 m wide, and from behind the car they read as stones, straw-yellow in the snow and dark green in the summer; the buttercups were
+  // yellow lumps half a metre across. Here each cone (known by its five sides round one tip) becomes a bunch of narrow blades leaning outwards from
+  // the same place, in the cone's own colours: ten blades; a white-tipped one (cow parsley) thin stems with small white umbels; a yellow one or a
+  // yellow lump (buttercup) green blades with small flowers over them. Same meshes, no new draw call; the flat patches and the shrubs as built
+  function kgGrass(out) {
+    const R = rng(7741), nw = []; let tufts = 0, flowers = 0;
+    const tri = (A, a, b, c, n, ca, cc) => { A.p.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) A.n.push(...n); A.c.push(...ca, ...cc, ...ca); };   // (b: the tip)
+    const blade = (A, x, y, z, rr, h, base, tip, wd) => {
+      const a = R() * TAU, r = rr * Math.sqrt(R()) * 0.75, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r, t = R() * TAU, w = wd * (0.7 + R() * 0.6), H = h * (0.65 + R() * 0.7), l = H * (0.15 + R() * 0.4), f = a + (R() - 0.5) * 1.6, s = 0.9 + R() * 0.2;
+      const u = Math.cos(t) * w, v = Math.sin(t) * w; tri(A, [bx - u, y, bz - v], [bx + Math.cos(f) * l, y + H, bz + Math.sin(f) * l], [bx + u, y, bz + v], [-v / w * 0.6, 0.79, u / w * 0.6], base, tip.map(q => q * s));
+    };
+    const flower = (A, x, y, z, rr, h, col, sz) => { const a = R() * TAU, r = rr * Math.sqrt(R()), cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r, cy = y + h * (0.8 + R() * 0.4), t = R() * TAU, q = sz * (0.7 + R() * 0.6), P = k => [cx + Math.cos(t - k * TAU / 3) * q, cy + (R() - 0.3) * q * 0.7, cz + Math.sin(t - k * TAU / 3) * q];
+      tri(A, P(0), P(1), P(2), [0, 0.79, 0], col, col); };
+    out.root.traverse(o => {
+      const g = o.isMesh && !o.isInstancedMesh && o.geometry; if (!g || g.index || !g.attributes.color || !g.attributes.normal || g.attributes.color.itemSize !== 3 || Object.keys(g.attributes).length !== 3) return;
+      const p = g.attributes.position.array, c = g.attributes.color.array, n = g.attributes.normal.array, nt = p.length / 9, A = { p: [], n: [], c: [] }, keep = new Uint8Array(nt).fill(1);
+      const same = (a, b) => Math.abs(p[a] - p[b]) < 1e-3 && Math.abs(p[a + 1] - p[b + 1]) < 1e-3 && Math.abs(p[a + 2] - p[b + 2]) < 1e-3, C = v => [c[v], c[v + 1], c[v + 2]], yel = q => q[0] > 0.6 && q[1] > 0.5 && q[2] < 0.45 && q[2] < q[1] * 0.5;
+      for (let t = 0; t < nt; t++) {
+        const v = t * 9, h = p[v + 4] - p[v + 1];
+        // a cone: its five sides one after another round the same tip, the last closing on the first
+        let k = 0; if (h > 0.12 && h < 1.2) while (k < 7 && t + k < nt && same(v + 3, v + 9 * k + 3) && Math.abs(p[v + 9 * k + 1] - p[v + 1]) < 1e-3 && (k === 0 || same(v + 9 * k, v + 9 * k - 3))) k++;
+        if (k === 5 && same(v, v + 42)) {
+          const x = p[v + 3], z = p[v + 5], rr = Math.hypot(p[v] - x, p[v + 2] - z), y = p[v + 1]; if (rr > 0.95) { t += 4; continue; }
+          const base = C(v), tip = C(v + 3), white = Math.min(...tip) > 0.7 && Math.min(...base) < 0.35;
+          for (let q = 0; q < 5; q++) keep[t + q] = 0; t += 4; tufts++;
+          if (white || yel(tip)) { const gr = white ? base.map(q => q * 1.25) : [0.3, 0.42, 0.16], g0 = white ? base : [0.19, 0.27, 0.11]; flowers++;
+            for (let q = 0; q < 6; q++) blade(A, x, y, z, rr, h * (white ? 0.8 : 0.75), g0, gr, 0.045);
+            for (let q = 0; q < 6; q++) flower(A, x, y, z, rr, h * (white ? 0.95 : 0.85), tip, white ? 0.075 : 0.045); }
+          else for (let q = 0; q < 10; q++) blade(A, x, y, z, rr, h, base, tip, 0.055);
+          continue;
+        }
+        // a yellow lump of twenty faces (js/world-realizem-bt.js: blob)
+        if (yel(C(v)) && t + 19 < nt) {
+          let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, ok = true;
+          for (let q = 0; q < 180 && ok; q += 3) { x0 = Math.min(x0, p[v + q]); x1 = Math.max(x1, p[v + q]); y0 = Math.min(y0, p[v + q + 1]); y1 = Math.max(y1, p[v + q + 1]); z0 = Math.min(z0, p[v + q + 2]); z1 = Math.max(z1, p[v + q + 2]); ok = x1 - x0 < 1.8 && z1 - z0 < 1.8 && y1 - y0 < 0.9 && c[v + q] > c[v + q + 2] * 1.6; }
+          if (!ok) continue;
+          const x = (x0 + x1) / 2, z = (z0 + z1) / 2, rr = (x1 - x0) / 2 * 1.3, col = C(v); for (let q = 0; q < 20; q++) keep[t + q] = 0; t += 19; flowers++;
+          for (let q = 0; q < 10; q++) blade(A, x, (y0 + y1) / 2 - 0.1, z, rr, 0.3, [0.19, 0.27, 0.11], [0.34, 0.46, 0.18], 0.05);
+          for (let q = 0; q < 10; q++) flower(A, x, (y0 + y1) / 2 - 0.05, z, rr, 0.3, col, 0.045);
+        }
+      }
+      if (A.p.length) nw.push([o, g, A, keep]);
+    });
+    for (const [o, g, A, keep] of nw) {
+      const m = keep.reduce((a, b) => a + b, 0) * 9, G = new THREE.BufferGeometry();
+      for (const [nm, k] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) { const s = g.attributes[nm].array, d = new Float32Array(m + A[k].length); let w = 0;
+        for (let t = 0; t < keep.length; t++) if (keep[t]) { d.set(s.subarray(t * 9, t * 9 + 9), w); w += 9; }
+        d.set(A[k], w); const b = new THREE.BufferAttribute(d, 3); if (g.attributes[nm].noSeason) b.noSeason = true; G.setAttribute(nm, b); }
+      G.computeBoundingSphere(); G.computeBoundingBox(); g.dispose(); o.geometry = G;
+      if (o.userData.rob) { o.material = robMat(o.material); }   // (the blades are seen from both sides)
+    }
+    if (out.stats) { out.stats.kgSopi = tufts; out.stats.kgCvet = flowers; }
+  }
+  const robMat = (m) => { if (m.side === THREE.DoubleSide) return m; let d = robMat.of.get(m); if (!d) { d = m.clone(); d.side = THREE.DoubleSide; robMat.of.set(m, d); } return d; }; robMat.of = new WeakMap();
 
   // The gravel beds of the run-offs (js/world-kagerod-obcestje.js: runoffs) lie level at the road's height, where the car drives. The builder lays
   // its verge over them, from the road's edge to a row 0.4 m inside the barrier, and lifts that row onto the ground where the ground stands
@@ -502,6 +579,7 @@
       kgApron(out);
       kgBeds(out);
       if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); out.noBloom = true; }   // (noBloom: no flowers among world.js's roadside clumps, verge)
+      kgNoMow(out); kgGrass(out);
       kgFoot(out);
     }
     return out;
