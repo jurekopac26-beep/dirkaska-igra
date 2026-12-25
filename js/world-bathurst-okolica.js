@@ -161,7 +161,9 @@
     [1, 1.1, [-951.5, 1763, -949, 1765.9]],
     [1, 1.1, [-255.4, 1980.7, -242, 1982.2]],
     [1, 1.1, [188, 327.2, 172.8, 321.5, 162, 318.6, 95.3, 307]],
-    [1, 1.1, [221.9, 332.3, 233, 333.1, 243.8, 333.8]]];
+    [1, 1.1, [221.9, 332.3, 233, 333.1, 243.8, 333.8]],
+    [1, 1.1, [127.3, 8.2, 128.6, -7.1, 131.3, -21.5]],
+    [1, 1.1, [118.8, 57.7, 115.6, 71, 108.6, 73.5, 103.4, 73]]];
   const potTex = () => {   // 1024 x 512 px, 8 m along a way, four ways side by side: a gravel track with its two worn wheel tracks and grass between them; old asphalt with dust on its crumbling edges; a concrete path, 2 m wide in 3 m, a joint every 2 m; a path trodden in the earth
     const S = 512, R = API.rng(7151), D = new Uint8Array(S * S * 8), { lerp, sstep, clamp } = API;
     const sum = (s) => { const n = S / s, G = new Float32Array(n * n).map(() => R()); return (x, y) => { const a = x / s, b = y / s, i = a | 0, j = (b | 0) * n, f = a - i, g = b - (b | 0), u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + n) % (n * n); return (G[j + i] * (1 - u) + G[j + i1] * u) * (1 - v) + (G[j1 + i] * (1 - u) + G[j1 + i1] * u) * v - 0.5; }; };
@@ -331,7 +333,7 @@
       const len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = clamp(Math.round(len / 15), 2, 6), sg = scen.get((p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
       for (const o of [-1, 0, 1]) for (let e = 0; e < n; e++) { const w = (t, d) => [p[0] + (q[0] - p[0]) * t + nx * (o + d), y + (yq - y) * t + 9.5 - 4 * t * (1 - t) * Math.min(1.4, len * 0.014), p[1] + (q[1] - p[1]) * t + nz * (o + d)]; sg.quadUp(w(e / n, -0.025), w((e + 1) / n, -0.025), w((e + 1) / n, 0.025), w(e / n, 0.025), [WIRE, WIRE, WIRE, WIRE]); }
     }); }
-    for (const [x, z, r] of off) keep(x, z, r);
+    for (const [x, z, r] of off.concat(ctx.btPod || [])) keep(x, z, r);
     if (poti.size) {
       const t = potTex(), mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); ctx.out.ownTex.push(t);
       for (const m of poti.values()) {

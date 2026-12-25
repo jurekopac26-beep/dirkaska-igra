@@ -89,13 +89,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goTT: ['Green light... and away up the main straight!', 'Green light! Turn one, then the climb to the ridge!', 'Away you go! Six kilometres round the mountain!'],
     },
     // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only, and six places on the hill by what they are
-    // (OpenStreetMap, 7-32 m from the road: the vineyard, the footbridge over the road, the water reservoir, the campground on the slope,
-    // the lookout over the town at the top and the orchard by the long straight; no names of people, firms or events)
+    // (OpenStreetMap, up to 32 m from the road: the vineyard, the water reservoir, the campground on the slope, the lookout over the town at
+    // the top, the orchard by the long straight and the footbridge over the road past the chicane, way 37594849; no names of people, firms
+    // or events)
     names: [
       ["Zavoj 1", -255.5, -21.4, ["Turn one, hard on the brakes at the bottom of the hill!", "Into Turn One, and the climb begins!", "Turn one, a tight left, then up the mountain!"]],
       ["Vinograd ob klancu", -385, 827, ["Vines on the slope beside us as we climb!", "Past the vineyard, the hill gets steeper!", "Rows of vines on the left, and up we go!"]],
       ["Zavoj 2", -448.8, 1056.6, ["Turn two, the first of the mountain corners!", "Right through Turn Two, still climbing!", "Up through Turn Two!"]],
-      ["Lesena brv", -627, 1046, ["Under the wooden footbridge!", "The little footbridge over the road, flat out beneath it!", "Under the footbridge, the walls close in!"]],
       ["Vodni rezervoar", -810, 936, ["Past the water reservoir, high above the town!", "The reservoir on the hillside, keep climbing!", "By the reservoir, the steepest part of the climb!"]],
       ["Zavoj 4", -900.4, 973.4, ["Turn four, steep and tight, cut into the hill!", "Climbing hard through Turn Four!", "Turn four, the slowest corner on the way up!"]],
       ["Zavoj 5", -830.9, 1120.4, ["Along the ridge now, walls on both sides!", "Turn five, no room for mistakes up here!", "Turn five, the walls are close on both sides!"]],
@@ -107,6 +107,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Zavoj 15", -170.1, 2126.5, ["Turn fifteen, the last of the mountain!", "A tight left, and onto the long straight!", "Turn fifteen, a good exit is everything here!"]],
       ["Sadovnjak", 5, 1578, ["Past the orchard, top speed on the long straight!", "The orchard flashing by, flat out!", "Down past the orchard, still accelerating!"]],
       ["Zavoj 16", 242.0, 594.1, ["Flat out down the long straight, then the chicane!", "Turn sixteen, the hardest braking of the lap!", "Into the chicane at the end of the straight!"]],
+      ["Brv čez progo", 205.0, 329.8, ["Under the footbridge, one corner to go!", "Out of the chicane and beneath the footbridge!", "The footbridge flashes overhead, last corner coming up!"]],
       ["Zavoj 18", 244.7, 56.9, ["The last corner, Turn Eighteen!", "Turn eighteen, and onto the main straight!", "Through the last corner, the lap is nearly done!"]],
     ],
     turns: [[-255.5, -21.4], [-448.8, 1056.6], [-800.0, 948.2], [-900.4, 973.4], [-830.9, 1120.4], [-855.3, 1262.6], [-954.4, 1786.9], [-627.3, 1828.3], [-569.5, 1857.4], [-502.2, 1856.1], [-453.6, 1908.8], [-399.8, 1918.9], [-316.8, 1990.5], [-248.5, 2023.6], [-170.1, 2126.5], [242.0, 594.1], [183.6, 501.0], [244.7, 56.9]],   // the apexes of Turns 1-18 (their number boards)

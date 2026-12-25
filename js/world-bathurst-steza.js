@@ -10,8 +10,12 @@
    building=yes, each about 2 x 3.5 m, 33 of them within 35 m of the road; their OSM names are not used): a small open hut on a slab, its
    open side to the road, placed like the walkway's points; where the game's fence pushes a shelter back onto the
    walkway (s 3152 m), and at the marshal hut at s 1640 m, the walkway goes round behind it. The grid and the shelters stand in the builder's own scenery chunks (no draw calls of their own), the
-   concrete path is handed on as lines (L.steza) and drawn with the other ways on the ground (js/world-bathurst-okolica.js); only where it is past the walls (nrNear: dd), off the build's excluded places and within 60 m of the centre line. The terrain, the road,
-   the walls and the driving stay.
+   concrete path is handed on as lines (L.steza) and drawn with the other ways on the ground (js/world-bathurst-okolica.js); only where it is past the walls (nrNear: dd), off the build's excluded places and within 60 m of the centre line.
+   Two footbridges stand over the road (OSM: highway=footway, bridge=yes): past the chicane at s 5664 m (way 37594849, 34 m) and over the
+   main straight and the pit lane at s 6068 m (way 791554959, 50 m, with its steps 37594859 and 791554958; drawn 1.2 m further back along
+   the road, where the game's pit building ends). Their places and lengths are OSM's; no open source gives their build, so the steel sides,
+   the width, the height over the road (5.4 m) and the steps of the first one are assumed. The deck clears away between the camera and the car.
+   The terrain, the road, the walls and the driving stay.
    ========================================================================= */
 (function () {
   'use strict';
@@ -96,10 +100,87 @@
     }
     return st;
   };
+  // the two footbridges over the road (OpenStreetMap: highway=footway, bridge=yes, layer=1): the deck's two ends [x, z, x, z] (the one on the
+  // left of the road first), the point the steps at its left end and at its right end run towards, where the supports stand (m along the deck from its
+  // left end: behind the walls, beside the pit lane), the colour of its top. The first at the exit of The Chase (s 5664 m: w37594849, the paths
+  // w37594850 and w1580009611 at its ends, no steps mapped), the second over the pit entry (s 6068 m: w791554959, surface=asphalt, its steps
+  // w37594859 and w791554958), 1.2 m back along the road, clear of the game's pit building. Not in OpenStreetMap, so assumed: the clearance (5.4 m), the width, the plain grey steel
+  const BRVI = [
+    [[188, 327.2, 221.9, 332.3], [172.8, 321.5], [233, 333.1], [0.4, 6.1, 27.9, 33.8], [0.52, 0.52, 0.5]],
+    [[118.8, 57.7, 127.3, 8.2], [116.8, 71.2], [129.8, -6.9], [0.4, 16.7, 26.8, 49.8], [0.36, 0.36, 0.36]]];
+  const JEKLO = [0.56, 0.57, 0.56], KLOP = [0.46, 0.47, 0.46], CIST = 5.4, DEB = 0.45, SIR = 2.6, OGR = 1.25;   // (steel, the treads, the clearance, the deck's depth and width, its sides over it)
+  const brvi = (ctx) => {
+    const { nrGround: gH, nrNear, GB, ouRod, ouCutMat, T } = API, st = [];
+    if (!GB || !ouRod || !ouCutMat || !T || !ctx.root || !ctx.out || !ctx.out.dyn) return st;
+    // (what stands between the camera and the car fades, World's view: the deck never hides the car)
+    const cut = ctx.out.dyn.ouCut || (ctx.out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } });
+    const mat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), miss = (x, z, r) => { ctx.exclPush(x, z, r); if (ctx.CR && ctx.CR.avoid) ctx.CR.avoid(x, z, r); };
+    const pod = ctx.btPod = [];   // the ground under the steps: the footpaths run up to their foot, so js/world-bathurst-okolica.js closes it only once the paths are laid
+    for (const [E, levo, desno, stebri, vrh] of BRVI) {
+      const g = new GB(), len = Math.hypot(E[2] - E[0], E[3] - E[1]), ux = (E[2] - E[0]) / len, uz = (E[3] - E[1]) / len;
+      const P = (t, o, y) => [E[0] + ux * t - uz * o, y, E[1] + uz * t + ux * o];
+      // a straight member from a to b (the middle of its underside there), w wide, h high; konca: its two ends closed
+      const greda = (a, b, w, h, col, top, konca) => {
+        const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, px = -(b[2] - a[2]) / l * w / 2, pz = (b[0] - a[0]) / l * w / 2, C = [(a[0] + b[0]) / 2, (a[1] + b[1] + h) / 2, (a[2] + b[2]) / 2];
+        const v = (p, k, y) => [p[0] + px * k, p[1] + y, p[2] + pz * k], a0 = v(a, -1, 0), a1 = v(a, 1, 0), a2 = v(a, 1, h), a3 = v(a, -1, h), b0 = v(b, -1, 0), b1 = v(b, 1, 0), b2 = v(b, 1, h), b3 = v(b, -1, h);
+        g.quadO(a3, a2, b2, b3, top || col, C); g.quadO(a0, a1, b1, b0, col, C); g.quadO(a1, a2, b2, b1, col, C); g.quadO(a0, a3, b3, b0, col, C);
+        if (konca !== false) { g.quadO(a0, a1, a2, a3, col, C); g.quadO(b0, b1, b2, b3, col, C); }
+      };
+      const steber = (x, z, y0, y1, w, col) => greda([x - ux * w / 2, y0, z - uz * w / 2], [x + ux * w / 2, y0, z + uz * w / 2], w, y1 - y0, col);
+      let blizu = 1e9, cesta = 0;
+      for (let t = 0; t <= len; t += 0.5) { const q = nrNear(E[0] + ux * t, E[1] + uz * t); if (q.i >= 0 && q.d < blizu) { blizu = q.d; cesta = T.hy[q.i]; } }
+      if (blizu > 1) continue;
+      const yd = cesta + CIST, yt = yd + DEB, R = SIR / 2;
+      greda(P(0, 0, yt - 0.16), P(len, 0, yt - 0.16), SIR, 0.16, JEKLO, vrh);
+      const n = Math.round(len / 2.1);
+      for (const o of [-R, R]) {   // each side: the girder, the top chord with a hand rail under it, posts and diagonals
+        greda(P(0, o, yd), P(len, o, yd), 0.14, DEB + 0.12, JEKLO);
+        greda(P(0, o, yt + OGR - 0.12), P(len, o, yt + OGR - 0.12), 0.12, 0.12, JEKLO);
+        greda(P(0, o, yt + 0.66), P(len, o, yt + 0.66), 0.05, 0.05, JEKLO, null, false);
+        for (let k = 0; k <= n; k++) {
+          const t = len * k / n; ouRod(g, P(t, o, yt + 0.1), P(t, o, yt + OGR - 0.1), 0.055, JEKLO, 4);
+          if (k < n) { const t1 = len * (k + 1) / n, gor = k < n / 2; ouRod(g, P(t, o, gor ? yt + 0.1 : yt + OGR - 0.1), P(t1, o, gor ? yt + OGR - 0.1 : yt + 0.1), 0.04, JEKLO, 4); }
+        }
+      }
+      for (const t of stebri) {   // the supports: two posts on a footing, a head beam and a brace
+        let lo = 1e9; for (const o of [-R + 0.2, R - 0.2]) { const q = P(t, o, 0); lo = Math.min(lo, gH(q[0], q[2])); }
+        for (const o of [-R + 0.2, R - 0.2]) { const q = P(t, o, 0); steber(q[0], q[2], lo - 0.4, yd, 0.26, JEKLO); steber(q[0], q[2], lo - 0.4, gH(q[0], q[2]) + 0.14, 0.7, SLAB); }
+        greda(P(t, -R, yd - 0.28), P(t, R, yd - 0.28), 0.26, 0.28, JEKLO);
+        ouRod(g, P(t, -R + 0.2, lo + 0.5), P(t, R - 0.2, yd - 0.3), 0.045, JEKLO, 4); ouRod(g, P(t, R - 0.2, lo + 0.5), P(t, -R + 0.2, yd - 0.3), 0.045, JEKLO, 4);
+        const c = P(t, 0, 0); miss(c[0], c[2], 2);
+      }
+      for (let t = 0; t <= len; t += 3) { const c = P(t, 0, 0); miss(c[0], c[2], 2.6); }
+      // the steps down at each end: two flights with a landing between them, as many risers as the ground at their foot asks for
+      const S = [];
+      for (const [x0, z0, [tx, tz]] of [[E[0], E[1], levo], [E[2], E[3], desno]]) {
+        const l = Math.hypot(tx - x0, tz - z0), dx = (tx - x0) / l, dz = (tz - z0) / l, W = 0.95, G = 0.29, PL = 1.35, Q = (t, o, y) => [x0 + dx * t - dz * o, y, z0 + dz * t + dx * o];
+        let m = 36, m1 = 18, D = 0, tla = 0;
+        for (let k = 0; k < 6; k++) { m1 = Math.ceil(m / 2); D = (m - 2) * G + PL; tla = gH(x0 + dx * D, z0 + dz * D); const w = Math.max(6, Math.round((yt - tla) / 0.17)); if (w === m) break; m = w; }
+        const r = (yt - tla) / m, t1 = (m1 - 1) * G, t2 = t1 + PL, y1 = yt - m1 * r;
+        for (let k = 1; k < m; k++) { if (k === m1) continue; const a = k < m1 ? (k - 1) * G : t2 + (k - m1 - 1) * G, y = yt - k * r; greda(Q(a - 0.02, 0, y - 0.05), Q(a + G, 0, y - 0.05), W * 2, 0.05, KLOP, null, false); }
+        greda(Q(t1 - 0.02, 0, y1 - 0.1), Q(t2, 0, y1 - 0.1), W * 2, 0.1, JEKLO, KLOP);
+        for (const o of [-W, W]) {
+          for (const [a, ya, b, yb] of [[0, yt, t1, y1 + r], [t1, y1, t2, y1], [t2, y1, D, tla + r]]) {   // (the strings, the hand rail and the rail under it, posts)
+            greda(Q(a, o, ya - 0.34), Q(b, o, yb - 0.34), 0.07, 0.36, JEKLO);
+            greda(Q(a, o, ya + 0.96), Q(b, o, yb + 0.96), 0.06, 0.06, JEKLO, null, false); greda(Q(a, o, ya + 0.5), Q(b, o, yb + 0.5), 0.04, 0.04, JEKLO, null, false);
+            const e = Math.max(1, Math.round((b - a) / 1.3)); for (let k = 0; k <= e; k++) { const f = k / e, t = a + (b - a) * f, y = ya + (yb - ya) * f; ouRod(g, Q(t, o, y), Q(t, o, y + 0.98), 0.03, JEKLO, 4); }
+          }
+          const q = Q((t1 + t2) / 2, o * 0.9, 0); steber(q[0], q[2], gH(q[0], q[2]) - 0.3, y1 - 0.1, 0.16, JEKLO);
+        }
+        greda(Q(D - 0.15, 0, tla - 0.25), Q(D + 0.9, 0, tla - 0.25), W * 2 + 0.4, 0.29, SLAB);
+        for (let t = 0; t <= D + 1; t += 2) { const c = Q(t, 0, 0); pod.push([c[0], c[2], 2]); }
+        S.push([m, +r.toFixed(3), +D.toFixed(1)]);
+      }
+      const M = new THREE.Mesh(g.geometry(), mat); M.name = 'bt-brv'; M.castShadow = M.receiveShadow = true; ctx.root.add(M);
+      st.push({ y: +yt.toFixed(2), len: +len.toFixed(1), S, tri: g.P.length / 9 });
+    }
+    return st;
+  };
   const base = L.extra;
   L.extra = function (ctx) {
     const r = (base ? base.call(this, ctx) : null) || {};
     try { r.btSteza = build(ctx); } catch (e) { console.error('bathurst-steza:', e); }
+    try { r.btBrvi = brvi(ctx); } catch (e) { console.error('bathurst-brvi:', e); }
     return r;
   };
 })();
