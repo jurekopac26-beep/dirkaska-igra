@@ -175,6 +175,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   let lo = 1e9, in470 = 0, rim = 0; for (const v of I) if (!D0.has(v)) { const d = rd(v); D0.set(v, d); lo = Math.min(lo, d); if (d < 470) in470++; rim = Math.max(rim, F.rim[v]); }
   check('the far land: drawn from ~60 m off the road on (no blank wedge below the hairpins), never wholly lost in the haze, under everything nearer (its depth cleared); the view 1.4 x the stock haze\'s',
     lo > 25 && lo < 200 && in470 > 20 && rim <= 0.41 && typeof F.mesh.onAfterRender === 'function' && out.fogAt(0, 0) === 1.4, `nearest node ${lo.toFixed(0)} m, ${in470} nodes within 470 m, haze at the rim ${rim.toFixed(2)}`);
+  // the third round (25. 12. 2026): the far land in the satellite picture's colours, no straw-yellow tufts by the road
+  const fc = F.mesh.geometry.attributes.color.array, shade = new Set(); let land = 0, warm = 0; for (let k = 0; k < fc.length; k += 3) { const [r, g, b] = [fc[k], fc[k + 1], fc[k + 2]]; if (g > r && r > b && g < 0.6) { land++; shade.add(Math.round(g * 25)); } if (r > g && r < 0.5 && b > 0.9 * g) warm++; }
+  check('the land beyond the corridor: many shades from the dark woods to the bare limestone (Sentinel-2), not one green', land > 1000 && shade.size >= 6 && warm < land * 0.05, `${land} vertices, ${shade.size} steps of green, ${warm} violet`);
+  let slama = 0, robV = 0; out.root.traverse(m => { const c = m.isMesh && m.name === 'rob' && m.geometry.attributes.color; if (!c) return; for (let k = 0; k < c.array.length; k += c.itemSize) { robV++; const [r, g, b] = [c.array[k], c.array[k + 1], c.array[k + 2]]; if (r >= g && g > 0.8 * r && b < 0.8 * r) slama++; } });
+  check('the dry grass and its tufts by the road: grey-green as on the satellite picture, none straw yellow', robV > 1000 && slama === 0, `${slama} of ${robV} vertices`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
