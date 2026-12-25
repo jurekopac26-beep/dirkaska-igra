@@ -153,9 +153,9 @@
         const i0 = ((i % fu) + fu) % fu, i1 = (i0 + 1) % fu, j0 = (((j % fv) + fv) % fv) * fu, j1 = ((((j + 1) % fv) + fv) % fv) * fu;
         return lerp(lerp(a[j0 + i0], a[j0 + i1], s), lerp(a[j1 + i0], a[j1 + i1], s), w); }; };
     const C = new Float32Array(N).fill(0.72), H = new Float32Array(N), M = new Float32Array(N), G = new Float32Array(N);
-    const warp = noise(3, 3), beds = noise(4, 17), thin = noise(7, 47), joint = noise(29, 6), block = noise(15, 21), fine = noise(83, 97), m1 = noise(9, 11), m2 = noise(31, 27), m3 = noise(93, 89), g1 = noise(6, 2), g2 = noise(15, 4);
+    const warp = noise(3, 3), beds = noise(3, 11), thin = noise(9, 31), joint = noise(17, 5), block = noise(11, 13), fine = noise(83, 89), m1 = noise(9, 11), m2 = noise(31, 27), m3 = noise(93, 89), g1 = noise(6, 2), g2 = noise(15, 4);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i / n, v = j / n, k = j * n + i, w = v + (warp(u, v) - 0.5) * 0.11, jo = Math.abs(joint(u + (block(u, v) - 0.5) * 0.02, v) * 2 - 1);
-      H[k] = 0.5 * beds(u, w) + 0.3 * thin(u, w) + 0.24 * block(u, w) + 0.17 * fine(u, v) - 0.3 * sstep(0.13, 0, jo);   // (the rock stands out: beds, thin layers, blocks between the joints)
+      H[k] = 0.5 * beds(u, w) + 0.13 * thin(u, w) + 0.42 * block(u, w) + 0.15 * fine(u, v) - 0.3 * sstep(0.13, 0, jo);   // (the rock stands out: beds, thin layers, blocks between the joints)
       M[k] = 0.86 + 0.2 * m1(u, v) + 0.2 * m2(u, v) + 0.24 * (m3(u, v) - 0.5);
       G[k] = Math.pow(Math.abs(g1(u + (m2(u, v) - 0.5) * 0.03, v) * 2 - 1), 0.8) + 0.45 * Math.pow(Math.abs(g2(u, v) * 2 - 1), 0.8); }
     const dots = (num, r0, r1, dark, top) => { for (let q = 0; q < num; q++) { const x = R() * n, y = R() * n, r = (r0 + R() * R() * (r1 - r0)) * m, c = dark * (0.85 + R() * 0.3), rr = Math.ceil(r);   // (shrubs dark, stones pale, both lit from above)
@@ -165,7 +165,7 @@
       for (let b = -rr; b <= rr; b++) for (let a = -rr; a <= rr; a++) { const d = Math.hypot(a, b) / r; if (d < 1) C[wr(Math.floor(y) + b) * n + wr(Math.floor(x) + a)] = c * (1.1 - 0.45 * d); } }
     const by = (x) => clamp(Math.round(x * 127.5), 0, 255);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, dv = (H[wr(j - 1) * n + i] - H[wr(j + 1) * n + i]) * m, du = (H[j * n + wr(i - 1)] - H[j * n + wr(i + 1)]) * m;
-      D[k * 4] = by(C[k]); D[k * 4 + 1] = by(0.98 + clamp(dv * 1.5, -0.5, 0.42) + clamp(du * 0.5, -0.14, 0.14) + (H[k] - 0.5) * 0.5); D[k * 4 + 2] = by(M[k]);
+      D[k * 4] = by(C[k]); D[k * 4 + 1] = by(0.98 + clamp(dv * 1.15, -0.42, 0.34) + clamp(du * 0.9, -0.22, 0.22) + (H[k] - 0.5) * 0.5); D[k * 4 + 2] = by(M[k]);
       D[k * 4 + 3] = by(1 + clamp((G[j * n + wr(i + 1)] - G[j * n + wr(i - 1)]) * m * 6, -1, 1)); }
     const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
@@ -186,7 +186,18 @@
     const s = box(box(h, 4), 4), w = box(box(C, 3).map((v) => (v > 0.7 ? 1 : 0)), 5);
     return h.map((v, k) => lerp(v, s[k], clamp(w[k] * 2, 0, 1)));
   }
-  function klValley(V, def) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth
+  // the air of the near world: this track's own materials get the haze of the view (klValley) instead of the thick fog that used to hide the end of the near
+  // world, so the slope and the trees under the road go over into the valley; the plants melt away dot by dot over the last 46 m before it takes over (A.y..A.z)
+  function klAir(m, A, melt) {
+    if (!m || m.userData.klAir) return; m.userData.klAir = true; const f0 = m.onBeforeCompile, key = m.customProgramCacheKey() + (melt ? '|klAirM' : '|klAir');
+    m.onBeforeCompile = (sh, r) => { f0.call(m, sh, r); sh.uniforms.uKlA = A;
+      sh.fragmentShader = 'uniform vec3 uKlA;\n' + sh.fragmentShader.replace('#include <fog_fragment>', ['#ifdef USE_FOG',
+        'float klF = min( smoothstep( fogNear, fogFar, fogDepth ), 1.0 - exp( -fogDepth * 0.001 * uKlA.x ) ), klD = mix( fogNear, fogFar, 0.5 - sin( asin( 1.0 - 2.0 * klF ) / 3.0 ) );   // (the depth at which the fog is as thick as the air here)',
+        '#define fogDepth klD', '#endif', '#include <fog_fragment>'].join('\n'));
+      if (melt) sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n#ifdef USE_FOG\n  if ( fogDepth > uKlA.y && fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) < ( fogDepth - uKlA.y ) / ( uKlA.z - uKlA.y ) ) discard;\n#endif'); };
+    m.customProgramCacheKey = () => key;
+  }
+  function klValley(V, def, air) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth
     const P = API.VR, Q = P.D, L = P.L, lo = LOD.tier === 0, tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     // the slope at every node of the elevation model, and how hollow the ground is there (the gullies darker, the ribs paler)
     const nx = Q.nx, nz = Q.nz, h = klSoft(P), A = new Uint8Array(nx * nz * 4), at = (i, j) => h[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)];
@@ -196,7 +207,7 @@
     // the land cover's shares (r forest, g rock and scree, b water, a built-up), softened over 3 x 3 cells
     const lx = L.nx, lz = L.nz, B = new Uint8Array(lx * lz * 4), W = [1, 2, 1], CH = { 1: 0, 4: 1, 5: 2, 3: 3 };
     for (let j = 0; j < lz; j++) for (let i = 0; i < lx; i++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = CH[P.lc[clamp(j + b, 0, lz - 1) * lx + clamp(i + a, 0, lx - 1)]]; if (c != null) B[(j * lx + i) * 4 + c] += W[a + 1] * W[b + 1] * 15; }
-    const U = { tN: { value: tex(A, nx, nz) }, tL: { value: tex(B, lx, lz) }, tP: { value: klPattern(256) }, tC: { value: klCrowns(lo ? 256 : 512) }, uCam: { value: new THREE.Vector3() }, uKR: { value: new THREE.Vector2(196, 260) }, uHz: { value: new THREE.Color(0xc4d0de) }, uAir: { value: new THREE.Vector2(0.17, 0) },
+    const U = { tN: { value: tex(A, nx, nz) }, tL: { value: tex(B, lx, lz) }, tP: { value: klPattern(256) }, tC: { value: klCrowns(lo ? 256 : 512) }, uCam: { value: new THREE.Vector3() }, uKR: { value: new THREE.Vector2(196, 260) }, uHz: { value: new THREE.Color(0xc4d0de) }, uAir: air, uFg: { value: new THREE.Vector3(56, 231, 0) },
       uDem: { value: new THREE.Vector4(Q.x0 - Q.cell / 2, Q.z0 - Q.cell / 2, 1 / (nx * Q.cell), 1 / (nz * Q.cell)) }, uLc: { value: new THREE.Vector4(L.x0, L.z0, 1 / (lx * L.cell), 1 / (lz * L.cell)) } };
     let far = 271; const vis = (def.megla && def.megla.vid) || 23, m = new THREE.MeshLambertMaterial({ fog: false }), mesh = V.mesh, g = mesh.geometry;
     m.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, U);
@@ -205,7 +216,7 @@
           'float kD = length( position - uCam ), kR = uKR.x + ( uKR.y - uKR.x ) * ( 1.0 - exp( -max( 0.0, kD - 400.0 ) / 3000.0 ) );',
           'gl_Position.z = -projectionMatrix[ 2 ][ 2 ] * gl_Position.w + projectionMatrix[ 3 ][ 2 ] * kD / kR;   // (as if it stood at kR on the same line of sight)'].join('\n'));
       const W2 = r && r.capabilities && r.capabilities.isWebGL2, ST = lo || !W2 ? 0 : LOD.tier > 1 ? 14 : 8, two = (a, b) => (lo ? a : 'mix( ' + b + ', ' + a + ', kA )');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec2 uAir;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec3 uAir;', 'uniform vec3 uFg;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;',
           'vec2 kGx, kGy;', W2 ? 'vec2 kCr( vec2 p ) { return textureGrad( tC, p / 128.0, kGx, kGy ).ra; }' : 'vec2 kCr( vec2 p ) { return texture2D( tC, p / 128.0 ).ra; }',
           'float kTree( vec2 c, float f ) { return c.x * smoothstep( c.y - 0.07, c.y + 0.07, f * 1.2 - 0.1 ); }   // (a crown\'s height where the wood is f thick)'].join('\n'))
         .replace('#include <map_fragment>', [
@@ -250,13 +261,12 @@
           '}',
           'float kSh = 0.0, khs = max( 0.25, kS.y + dot( kgr, kS.xz ) );   // (the trees\' shadows)',
           ...(lo ? [] : ['if ( kLit > 0.0 && kfm > 0.02 ) for ( int i = 1; i <= 3; i ++ ) { float kt = ( 1.0 - kH ) * ( float( i ) * float( i ) ) / 10.0; kSh = max( kSh, smoothstep( 0.0, 0.12, kTree( kCr( kq + kS.xz * kt * 27.0 / khs ), kfm ) - kH - kt ) ); }']),
-          'diffuseColor.rgb = kc;',
+          'diffuseColor.rgb = kc * ( 1.0 - 0.36 * uFg.z * ( 1.0 - kwa ) );   // (wet in the rain)',
           'kDir = kSc * saturate( dot( kM, kS ) ) * kLit * ( 1.0 - 0.8 * kSh ); kInd = ambientLightColor + kSc * 0.1 * saturate( - dot( kN.xz, kS.xz ) * 1.4 );   // (and the sunlit slope opposite shines back into the shade)',
           '#if NUM_HEMI_LIGHTS > 0', 'kInd += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, 0.5 * kM.y + 0.5 );', '#endif',
-          'kInd *= kAo;'].join('\n'))
+          'kInd = kAo * mix( kInd, dot( kInd, vec3( 0.3333 ) ) * vec3( 1.12, 1.0, 0.88 ), 0.8 * kr * ( 1.0 - kT ) );   // (the rock stays warm in the shade too, like the rocks by the road)'].join('\n'))
         .replace(/reflectedLight\.directDiffuse \*= BRDF_Diffuse_Lambert\( diffuseColor\.rgb \) \* getShadowMask\(\);/, 'reflectedLight.directDiffuse = kDir * diffuseColor.rgb; reflectedLight.indirectDiffuse = kInd * diffuseColor.rgb;')
-        .replace('#include <dithering_fragment>', ['#include <dithering_fragment>', 'float kDist = distance( vKW, uCam ), kHz = 1.0 - exp( -kDist * 0.001 * uAir.x );',
-          'kHz = max( kHz, 0.4 * ( 1.0 - smoothstep( 190.0, 330.0, kDist ) ) );   // (where the near ground ends in its own fog)',
+        .replace('#include <dithering_fragment>', ['#include <dithering_fragment>', 'float kDist = distance( vKW, uCam ), kHz = min( smoothstep( uFg.x, uFg.y, kDist ), 1.0 - exp( -kDist * 0.001 * uAir.x ) );   // (as klAir)',
           'kHz = max( kHz, vKr ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uHz * mix( vec3( 0.74, 0.88, 1.04 ), vec3( 1.0 ), kHz ), kHz );   // (thin air blue, thick air pale)'].join('\n')); };
     m.customProgramCacheKey = () => 'klValley' + (lo ? '-lo' : '');
     g.attributes.position.array.set(V.P0); g.attributes.position.needsUpdate = true; { const X1 = Q.x0 + (nx - 1) * Q.cell, Z1 = Q.z0 + (nz - 1) * Q.cell, F = new Float32Array(V.rim);   // (the model's end hidden in 420 m of thickening air)
@@ -265,7 +275,7 @@
         g.attributes.position.array[k * 3 + 1] += lerp(lerp(d(o), d(o + 1), a), lerp(d(o + nx), d(o + nx + 1), a), b); } g.setAttribute('aRim', new THREE.BufferAttribute(F, 1)); }
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
     mesh.material = m;
-    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uAir.value.x = 3.912 / lerp(vis, 4, clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1)); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 4 km)
+    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); air.value.set(3.912 / lerp(vis, 2.2, w), far - 121, far - 79); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
   }
@@ -1523,7 +1533,9 @@
     if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
-    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
+    const AIR = UNK ? { value: new THREE.Vector3(0.17, 150, 192) } : null;   // (per km; the plants melt away between these two distances)
+    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || k === 'pkGround2-killar') klAir(m, AIR, pl); } }); }
+    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
   }
 
