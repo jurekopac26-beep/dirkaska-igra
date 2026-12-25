@@ -675,7 +675,7 @@
     'že kupljeno': 'already bought', 'Nameščeno: {0} – {1}. Že kupljeno, brezplačno.': 'Fitted: {0} – {1}. Already bought, free of charge.',
     'PRESKOČI ›': 'SKIP ›', 'PREJ': 'BEFORE', 'Garaža': 'Garage', 'POTEM': 'AFTER',
     // e1 and f1 (#1068): two cars side by side, the car for the track
-    'Avti': 'Cars', 'Kamioni': 'Trucks', 'Pogled od spodaj': 'View from below',
+    'Avti': 'Cars', 'Kamioni': 'Trucks', 'Osebna vozila': 'Cars', 'Velika vozila': 'Large vehicles', 'Vrsta vozil': 'Kind of vehicle',
     'vsa štiri kolesa': 'all four wheels', 'spredaj': 'front', 'zadaj, motor spredaj': 'rear, engine in front', 'zadaj, motor v sredini': 'rear, mid engine',
     'zadaj, motor zadaj': 'rear, rear engine',
 
