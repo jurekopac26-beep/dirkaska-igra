@@ -8,11 +8,11 @@
 'use strict';
 (() => {
   const A = World.api;
-  const DO = 1350, PRAH = 1.0;   // to d = 1350 m (the end of the built-up part); the kerb 1.0 m from the asphalt's edge, the paving from it to the barrier
+  const DO = 1350, OD = 2800, KO = 3400, PRAH = 1.0;   // to d = 1350 m (the end of the built-up part); the kerb 1.0 m from the asphalt's edge, the paving from it to the barrier
 
   World.ext.mombasaPlocnik = function (o) {
-    const { T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
-    const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.74, 0.7, 0.65], UV = 5 /* (slabs of ~0.4 by 0.8 m) */;
+    const { OBALA, T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
+    const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.7, 0.53, 0.47] /* (reddish paving blocks) */, UV = 5 /* (slabs of ~0.4 by 0.8 m) */;
     const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0 };
     const straight = (a, b, c) => [1, 4].every(k => Math.abs(a[k][0] + c[k][0] - 2 * b[k][0]) + Math.abs(a[k][1] + c[k][1] - 2 * b[k][1]) + Math.abs(a[k][2] + c[k][2] - 2 * b[k][2]) < 0.06);
     // the distance of a point to the nearest side road's edge (def.stranske: x, z along its middle)
@@ -24,7 +24,10 @@
       }
       return b;
     };
-    for (let c0 = 0; c0 < N - 1 && dS(c0 * ds) < DO; c0 += RC) {
+    // the town (both sides) and the promenade of the shore road (the sea's side only); its last 14 m narrow to the kerb
+    const kje = (f) => { const d = dS(f * ds); return Math.min(1, Math.max(0, (DO - d) / 14, Math.min((d - OD) / 14, (KO - d) / 14))); };
+    for (let c0 = 0; c0 < N - 1; c0 += RC) {
+      if (!kje(c0) && !kje(Math.min(c0 + RC, N - 1))) continue;
       const g = new RB(true);
       for (const si of [0, 1]) {
         const side = si ? 1 : -1;
@@ -38,8 +41,8 @@
             rows = [];
           };
           for (const f of run) {
-            const w = wAtF(f), a = w + PRAH, b = barF(f, side) - 0.1, i = Math.round(f), n = Math.ceil((b - a) / 2.2);
-            let prost = dS(f * ds) <= DO && b - a >= 0.7;   // (a point every ~1 m across: clear of the side roads and the rings)
+            const w = wAtF(f), a = w + PRAH, b = a + (barF(f, side) - 0.1 - a) * kje(f), i = Math.round(f), n = Math.ceil((b - a) / 2.2);
+            let prost = b - a >= 0.7 && (dS(f * ds) <= DO || OBALA(i) === side);   // (a point every ~1 m across: clear of the side roads and the rings)
             for (let k = 1; prost && k <= 2 * n; k++) { const q = PtF(f, side * (a + (b - a) * k / (2 * n)), 0); prost = kStr(q[0], q[2]) >= 0.4 && !naCesti(q[0], q[2]); }
             if (!prost) { lay(); continue; }
             const ya = vergeAt(i, side, a), yb = vergeAt(i, side, b), t = 0.92 + 0.12 * crH(i >> 2, side, 91), pc = PAV.map(v => v * t), v = f * ds / UV;
@@ -115,9 +118,42 @@
     link: [455.7, 199.4, 16.7, 3.9, -1.367, [1, 2, 4]],   // (the corridors: centre x, z, length, width, angle, the floors they are on)
   };
 
+  /* The colours of the houses (docs/proge/mombasa.md, »Videz 25. 12.«): walls mostly white and cream (the county's order of 2018 for the town
+     centre: white walls, blue on the edges and above the windows; many owners painted, not all: a share of the white houses of the centre has
+     the blue), the rest muted. The roofs' tone: weathered concrete, no source for the colour (an estimate). */
+  const BELE = [[0.95, 0.94, 0.9], [0.92, 0.9, 0.84], [0.94, 0.9, 0.8], [0.9, 0.88, 0.83]], DRUGE = [[0.88, 0.78, 0.6], [0.86, 0.74, 0.68], [0.8, 0.83, 0.82]];
+  const SREDISCE = 410, MODRA = [0.1, 0.23, 0.46];   // (the centre: up to where the old town begins)
+  World.ext.mombasaBarve = {
+    stena: (x, z, h) => (h < 0.74 ? BELE[Math.floor(h / 0.74 * 4)] : DRUGE[Math.min(2, Math.floor((h - 0.74) / 0.26 * 3))]),
+    modra: (x, z, d, wc) => (d < SREDISCE && Math.min(...wc) > 0.75 && A.crH(x, z, 94) < 0.6 ? MODRA : null),
+    streha: (x, z, c) => { const k = 0.48 + A.crH(x, z, 95) * 0.26; return [c[0] * k, c[1] * k * 1.03, c[2] * k * 1.1]; },
+  };
+
+  // the blue bands above the windows of every floor, round the house
+  World.ext.mombasaPasovi = function (g, bx, bz, Lb, Wb, ang, y0, hh, col) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], a = Lb / 2 + 0.06, b = Wb / 2 + 0.06, P = (x, y, z) => [bx + x * ca - z * sa, y, bz + x * sa + z * ca];
+    const K = [[-a, -b], [a, -b], [a, b], [-a, b]];
+    for (let f = 1; f <= Math.round(hh / 3.1); f++) for (let k = 0; k < 4; k++) {
+      const [p, q] = [K[k], K[(k + 1) % 4]], y = y0 + f * 3.1 - 0.68;
+      g.quadO(P(p[0], y, p[1]), P(q[0], y, q[1]), P(q[0], y + 0.24, q[1]), P(p[0], y + 0.24, p[1]), col, inn);
+    }
+  };
+
+  /* A low pitched roof of iron sheets behind the parapet (the roofs of the old town are a flat slab or such a roof, both within a parapet:
+     the public description in docs/zasluge/mombasa.md): a share of the smaller houses, more in the old town; sheets in a few tones. */
+  World.ext.mombasaPlocevina = function (g, bx, bz, Lb, Wb, ang, y, d) {
+    const { crH } = A; if (Lb * Wb > 200 || Lb < 4 || Wb < 4 || crH(bx, bz, 96) > (d > SREDISCE && d < 1110 ? 0.55 : 0.3)) return;
+    const ca = Math.cos(ang), sa = Math.sin(ang), a = Lb / 2 - 0.3, b = Wb / 2 - 0.3, n = Math.max(3, Math.round(Lb / 2.4)), rja = crH(bx, bz, 97) < 0.4;
+    const P = (x, h, z) => [bx + x * ca - z * sa, y + h, bz + x * sa + z * ca], inn = [bx, y - 5, bz];
+    for (let k = 0; k < n; k++) {
+      const u = -a + 2 * a * k / n, v = -a + 2 * a * (k + 1) / n, t = 0.86 + crH(bx + k, bz, 98) * 0.2, c = (rja && crH(bx + k, bz, 99) < 0.5 ? [0.6, 0.45, 0.36] : [0.66, 0.69, 0.71]).map(q => q * t);
+      for (const q of [-1, 1]) g.quadO(P(u, 0.25, q * b), P(v, 0.25, q * b), P(v, 0.9, 0), P(u, 0.9, 0), c, inn);
+    }
+  };
+
   /* The flat roof's walled edge (card mombasa-2312, »hiše 3«): four low walls round the roof, in the house's colour, a paler coping on top. */
-  World.ext.mombasaStresniRob = function (g, box, bx, bz, Lb, Wb, ang, y, wc) {
-    const ca = Math.cos(ang), sa = Math.sin(ang), c = wc.map(v => v * 0.93), top = wc.map(v => Math.min(1, v * 1.04)), t = 0.28, h = 0.95;
+  World.ext.mombasaStresniRob = function (g, box, bx, bz, Lb, Wb, ang, y, wc, modra) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), c = wc.map(v => v * 0.93), top = modra || wc.map(v => Math.min(1, v * 1.04)), t = 0.28, h = 0.95;
     for (const q of [-1, 1]) {
       const b = q * (Wb - t) / 2, a = q * (Lb - t) / 2;
       box(g, bx - sa * b, y, bz + ca * b, Lb, h, t, ang, c, top, true);

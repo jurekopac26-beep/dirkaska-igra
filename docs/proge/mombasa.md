@@ -135,3 +135,18 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 
 - Pri 3156 m levo je iz morja gledal otoček, ki ga v OpenStreetMap ni: dlje kot 25 m od obalne črte je o morju in kopnem odločal višinski model, njegov šum (0,6–1,3 m) pa je dal 46 celic kopnega na morski strani, 25–39 m od obale. Do 48 m od črte na njeni morski strani zdaj šteje kot morje vse pod 2 m (`seaD` v `js/world-mombasa.js`).
 - Samo videz: os, širina, višine, rob trka in tla do 24 m od osi so enaki kot prej. Preverja `tests/mombasa.test.js`. Novega vira ni.
+
+## Videz 25. 12. 2026 (razlike od resničnega kraja, od najbolj vidne)
+
+Fizika, potek ceste in širine so nespremenjeni. Odprto licenciranih fotografij ni bilo mogoče pogledati (omrežje seje jih ne dovoli); podlaga so OSM in dejstva iz javnih opisov (`docs/zasluge/mombasa.md`).
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| hiše v sedmih pastelnih barvah | odredba okrožja 2018: v središču bele stene, modra na robovih in nad okni; veliko hiš prebarvanih, ne vse (sodni spor, izid ni preverjen) | približno tri četrtine sten belih in krem; modra na delu belih hiš do 410 m (delež je ocena) |
+| vse ravne strehe enake, kremne | stari del: plošča ali nizka pločevinasta streha, oboje za zidcem | pločevina na delu manjših hiš; ton betona in delež sta oceni, vira za barvo ni |
+| sivi pločniki | rdeči tlakovci na mestnih pločnikih | rdečkast tlak; obseg po izbiri uporabnika (B) ostane |
+| ob obali gol pesek | s palmami obdano, tlakovano sprehajališče do golf igrišča | tlak na morski strani 2800–3400 m in vrsta palm za ograjo (razmik je ocena) |
+| ob cesti po 1350 m širok pesek | »Tla 3« (večinoma trava) | trava v zaplatah čez bankino do ograje |
+| ribnika z risanimi valovi | OSM: vodna ovira golf igrišča | mirna temna voda brez vzorca |
+
+Ostane: uličnih svetilk, dreves in drogov OSM tu nima, zato niso dodani; pusto zelenje ob obali in oblika krošenj; robnik na koncu tlaka pri križiščih.

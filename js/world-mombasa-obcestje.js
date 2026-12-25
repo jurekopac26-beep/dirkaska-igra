@@ -6,7 +6,7 @@
      (a) asphalt, faded and patched, (b) the red earth of the coast, murram);
    - the lawns (patches of dry grass in them) of the park in front of the fortress and of the park on the shore past the finish
      (leisure=park), and of the golf course (leisure=golf_course);
-   - the golf course's two ponds (natural=water, golf=water_hazard): the water picture in a dull blue-green, darker at the bank;
+   - the golf course's two ponds (natural=water, golf=water_hazard): plain dull green water (no wave picture), darker at the bank;
    - the roads that lead to the car parks (the user's wish in the PR, 23. 11.): the OSM ways (service, parking aisles, the ring and
      its spurs by the hotels) from the barrier's gap to and through each car park, in the car parks' asphalt; P0 and P5 have no way
      in OSM, so a short drive from the road straight to them; P3 lies on the road itself;
@@ -243,7 +243,7 @@
 
     const MAT = [[tex.asphalt, 'roadside-asphalt'], [tex.sand, 'roadside-murram'], [tex.grass, 'roadside-lawn'], [null, 'roadside-pond']], mats = [], off = { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 };
     const matOf = (mt) => mats[mt] || (mats[mt] = mt === 3
-      ? Object.assign(A.waterMat(tex, { vc: true, color: 0x7d7c4e, len: 0.5, amp: 0.3, refl: 0.38, land: 0.9, shal: 0, lap: 0.4, surf: 0 }), off, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 })
+      ? Object.assign(A.waterMat(tex, { vc: true, plain: true, color: 0x34503f, len: 0.5, amp: 0.12, refl: 0.38, land: 0.9, shal: 0, lap: 0.4, surf: 0 }), off, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 })
       : new THREE.MeshLambertMaterial(Object.assign({ map: MAT[mt][0], vertexColors: true }, off)));
     for (const { mt, rb } of tiles.values()) {
       if (rb.empty) continue;

@@ -125,5 +125,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('the sea 12-45 m off the coastline lies over its floor everywhere (no islets that OSM does not have, e.g. at 3156 m, left)', cells > 200 && !up.length, `${cells} cells, above the water ${up.length}${up.length ? ': ' + up.slice(0, 3).map(p => p.map(Math.round).join('/')).join(', ') : ''}`);
 }
 
+// the look after the sources (docs/proge/mombasa.md, »Videz 25. 12.«): the walls' and the roofs' colours, the blue of the centre only
+{
+  const w = { api: { crH: (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); } }, ext: {} };
+  new Function('World', 'THREE', fs.readFileSync(path.join(__dirname, '../js/world-mombasa-mesto.js'), 'utf8'))(w, {});
+  const B = w.ext.mombasaBarve; let bele = 0, modre = 0, zunaj = 0, slabe = 0; const M = 1000;
+  for (let k = 0; k < M; k++) {
+    const c = B.stena(k, 3, k / M), r = B.streha(k * 7.3, k, [0.72, 0.68, 0.62]);
+    if (Math.min(...c) >= 0.8) bele++; if (B.modra(k * 3.1, k, 200, [0.95, 0.94, 0.9])) modre++; if (B.modra(k * 3.1, k, 600, [0.95, 0.94, 0.9])) zunaj++;
+    if (c.concat(r).some(v => !(v > 0.25 && v <= 1))) slabe++;
+  }
+  check('look: the walls mostly white and cream, the blue on a part of the white houses of the centre and none beyond it, no dark wall or roof', bele > 650 && bele < 850 && modre > 450 && modre < 750 && !zunaj && !slabe, `white ${bele}, blue ${modre}, beyond ${zunaj}, dark ${slabe} of ${M}`);
+  // the iron sheets stay within the parapet (0.95 m high)
+  const V = []; for (let k = 0; k < 60; k++) w.ext.mombasaPlocevina({ quadO: (...a) => V.push(...a.slice(0, 4)) }, k * 0.001, 0, 10, 9, 0, 0, 600);
+  check('look: the low iron roofs lie within the walled edge', V.length > 0 && V.every(p => p[1] > 0 && p[1] < 0.95 && Math.abs(p[0]) < 5 && Math.abs(p[2]) < 4.5), `${V.length} points`);
+}
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
