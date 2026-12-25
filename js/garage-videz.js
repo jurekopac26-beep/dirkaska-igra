@@ -358,7 +358,7 @@
     // The screens' painter in a worker (25. 12. 2026: leafing through the cars, a canvas read back on the page's thread stood for up to 800 ms
     // on a slow machine, however little was drawn on it): it is given the pictures' files (img, by url) and the cars' pixels (car, rows from
     // the bottom up, the last 4 kept), and sends back a painted screen's pixels; null: it could not, painted here
-    let scrW = null, scrN = 0; const scrs = new Map(), sent = new Map();
+    let scrW = null, scrN = 0; const scrs = new Map(), sent = new Map(); let mute = false;
     function screenJob() {
       const PAINT = painter((w, h) => new OffscreenCanvas(w, h)), IMG = new Map(), CAR = new Map();
       const pic = ({ px, w, h, wheels }) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d'), d = x.createImageData(w, h), r = w * 4; for (let y = 0; y < h; y++) d.data.set(px.subarray((h - 1 - y) * r, (h - y) * r), y * r); x.putImageData(d, 0, 0); c.wheels = wheels; return c; };
@@ -376,22 +376,23 @@
       if (scrW !== null) return scrW; scrW = false;
       try { if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap || !window.fetch) return scrW;
         const u = URL.createObjectURL(new Blob([painter + '\n(' + screenJob + ')()'], { type: 'text/javascript' })); scrW = new Worker(u); URL.revokeObjectURL(u);
-        scrW.onmessage = (e) => { const f = scrs.get(e.data[0]); scrs.delete(e.data[0]); if (f) f(e.data[1]); };
+        scrW.onmessage = (e) => { mute = false; const f = scrs.get(e.data[0]); scrs.delete(e.data[0]); if (f) f(e.data[1]); };
         scrW.onerror = () => { scrW = false; for (const f of scrs.values()) f(null); scrs.clear(); };
       } catch (_) { scrW = false; }
       return scrW;
     }
-    // (its picture's file sent to the worker once; sent: 1 on its way, 2 there; it did not come: forgotten, asked for again the next time)
-    function sendPic(url) { if (sent.has(url)) return; sent.set(url, 1); fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(img => { if (scrW) scrW.postMessage({ url, img }); sent.set(url, 2); }).catch(() => { sent.delete(url); }); }
+    // (its picture's file sent to the worker once; sent: 1 on its way, 0 on its way for over 3 s: not waited for any more, 2 there; it did
+    // not come: forgotten, asked for again the next time)
+    function sendPic(url) { if (sent.has(url)) return; sent.set(url, 1); const late = setTimeout(() => { sent.set(url, 0); }, 3000); fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(img => { if (scrW) scrW.postMessage({ url, img }); sent.set(url, 2); }).catch(() => { sent.delete(url); }).then(() => { clearTimeout(late); }); }
     function sendCar(key, q) { const P = [q.side, q.top].map(c => { const px = c.px; c.px = null; return px && { px, w: c.width, h: c.height, wheels: c.wheels }; }); if (P[0] && P[1] && screenW()) scrW.postMessage({ key, side: P[0], top: P[1] }, [P[0].px.buffer, P[1].px.buffer]); }
     // (a screen painted: its canvas kept, not made anew; px: its pixels, put on it a strip a step)
     function* paint(i, im, nums, car) {
       const k = st.classic ? 1 : 0, W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, url = SCREEN(i, st.classic, st.drv), tyre = tyreName();
       const cv = cvs[i] || (cvs[i] = document.createElement('canvas')); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       const x = cv.getContext('2d', { willReadFrequently: true }); let px = null;
-      if (!Garage3D.atOnce && screenW()) {
+      if (!Garage3D.atOnce && screenW() && !mute) {
         sendPic(url); while (sent.get(url) === 1 && !Garage3D.atOnce) yield 2;
-        if (sent.get(url) === 2 && scrW && !Garage3D.atOnce) { const n = ++scrN; let there = false; const late = setTimeout(() => { there = true; }, 3000);   // (no answer in 3 s: painted here, one that comes later is dropped)
+        if (sent.get(url) === 2 && scrW && !Garage3D.atOnce) { const n = ++scrN; let there = false; const late = setTimeout(() => { there = mute = true; }, 3000);   // (no answer in 3 s: painted here, one that comes later is dropped; mute: not asked again until it says something)
           try { scrs.set(n, (b) => { px = b; there = true; }); scrW.postMessage({ n, url, W, H, i, k, nums: nums[i], key: car ? car.sent : null, drv: st.drv, tyre }); while (!there && !Garage3D.atOnce) yield 2; } finally { clearTimeout(late); scrs.delete(n); } }
       }
       if (px) { for (let y = 0; y < H; y += 144) { const h = Math.min(144, H - y); x.putImageData(new ImageData(new Uint8ClampedArray(px, y * W * 4, h * W * 4), W, h), 0, y); yield; } return { cv, px }; }

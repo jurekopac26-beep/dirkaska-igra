@@ -3,6 +3,8 @@
 //  1. A car sent to the worker again is the last to be let go there: it is still there when a new one comes.
 //  2. The worker silent: after 3 s the screen is painted on the page's thread; its late answer changes nothing. An answer in time is used.
 //  3. A picture's file that did not come: painted on the page's thread, asked for again the next time, then painted by the worker.
+//  4. A picture's file still on its way after 3 s: painted on the page's thread, not waited for again, not asked for twice; once there, used.
+//  5. A worker that stays silent costs the 3 s once, not at every screen; it is asked again once it says something. No request is left behind.
 //   node tests/garaza-delavec.test.js
 // @run 5 s
 // @run with ^js/garage-videz\.js$
@@ -25,7 +27,7 @@ function side(post, get) {
     document: { createElement: () => new Canvas(0, 0) }, window: { Worker: 1, OffscreenCanvas: 1, createImageBitmap: 1, fetch: 1 }, URL: { createObjectURL: () => '', revokeObjectURL() { } }, Blob: class { },
     Worker: class { constructor() { log.w = this; } postMessage(q) { log.sent.push(q); post(q, this); } }, fetch: get, ImageData: class { },
     setTimeout: (f, ms) => { timers.set(++tn, { f, ms }); return tn; }, clearTimeout: (n) => { timers.delete(n); }, OffscreenCanvas: Canvas };
-  const S = new Function(...Object.keys(env), code + '\nreturn { paint, sendCar, screenJob };')(...Object.values(env));
+  const S = new Function(...Object.keys(env), code + '\nreturn { paint, sendCar, screenJob, scrs };')(...Object.values(env));
   const late = (ms) => { for (const [n, t] of [...timers]) if (t.ms <= ms) { timers.delete(n); t.f(); } };
   // (a screen's painting to its end; at: what happens at a step; null: still waiting after 200 steps)
   const paint = async (at) => { const g = S.paint(0, { width: W, height: H }, [[]], null); for (let k = 0; k < 200; k++) { const r = g.next(); if (r.done) return r.value; await tick(); if (at) at(k); } g.return(); return null; };
@@ -57,5 +59,25 @@ const file = async () => ({ ok: true, blob: async () => 'datoteka' }), answer = 
     const r1 = await t.paint(), here = t.log.here, r2 = await t.paint(), r3 = await t.paint();
     check('a file that did not come: painted on the page\'s thread', !!r1 && !r1.px && here === 1, 'here ' + here);
     check('asked for again the next time and painted by the worker; once there, not asked for any more', !!r2 && !!r2.px && !!r3 && !!r3.px && t.log.here === 1 && n === 2, JSON.stringify({ fetches: n, here: t.log.here })); }
+
+  // 4. the picture's file: on its way for ever, then there after all
+  { let n = 0, come; const t = side((q, w) => { if (q.n) answer(w, q.n); }, () => { n++; return new Promise(r => { come = () => r({ ok: true, blob: async () => 'datoteka' }); }); });
+    const early = [], r1 = await t.paint((k) => { if (k === 20) { t.late(2000); early.push(t.log.here); } if (k === 40) { early.push(t.log.here); t.late(4000); } });
+    check('a file still on its way: painted on the page\'s thread after about 3 s (not after 2, before 4)', !!r1 && !r1.px && t.log.here === 1 && early.join() === '0,0', JSON.stringify({ done: !!r1, here: t.log.here, early }));
+    const r2 = await t.paint();
+    check('the next time: painted at once, not waited for and not asked for again', !!r2 && !r2.px && t.log.here === 2 && n === 1, JSON.stringify({ done: !!r2, here: t.log.here, fetches: n }));
+    come(); for (let k = 0; k < 5; k++) await tick(); const puts = r1 ? r1.cv.puts || 0 : 0, r3 = await t.paint();
+    check('there after all: nothing put on the screen by itself, the next one painted by the worker', !!r3 && !!r3.px && !puts && t.log.here === 2 && n === 1 && !t.timers.size, JSON.stringify({ puts, here: t.log.here, fetches: n, timers: t.timers.size })); }
+
+  // 5. the worker silent for good, then awake; a painting let go halfway
+  { let say = false; const t = side((q, w) => { if (q.n && say) answer(w, q.n); }, file), asked = () => t.log.sent.filter(m => m.n);
+    await t.paint((k) => { if (k === 20) t.late(4000); });
+    check('the worker silent: its request not kept', t.S.scrs.size === 0, 'kept ' + t.S.scrs.size);
+    const r2 = await t.paint(), r3 = await t.paint();
+    check('the next screens: painted here at once, no 3 s more, the worker not asked', !!r2 && !r2.px && !!r3 && !r3.px && t.log.here === 3 && asked().length === 1, JSON.stringify({ done: [!!r2, !!r3], here: t.log.here, asked: asked().length }));
+    say = true; answer(t.log.w, asked()[0].n); const r4 = await t.paint();
+    check('it said something: asked again, its picture used', !!r4 && !!r4.px && t.log.here === 3, JSON.stringify({ here: t.log.here }));
+    say = false; const g = t.S.paint(0, { width: W, height: H }, [[]], null); for (let k = 0; k < 5; k++) { g.next(); await tick(); } const open = t.S.scrs.size; g.return();
+    check('a painting let go halfway: its request and timer not kept', open === 1 && t.S.scrs.size === 0 && !t.timers.size, JSON.stringify({ open, kept: t.S.scrs.size, timers: t.timers.size })); }
   if (bad) { console.log(bad + ' failed'); process.exit(1); }
 })();
