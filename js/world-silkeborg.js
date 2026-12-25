@@ -128,7 +128,39 @@
     },
   };
 
-  // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines as boxes), its fences (chain link
+  // a building on its OSM outline (L along rot, W across, h m to the ridge; OSM has neither roofs nor doors: estimates, docs/proge/silkeborg.md):
+  // a gable roof along its length with eaves and a fascia, a dark plinth, a door and windows with pale frames; over 6 m high a hall of
+  // upright sheets (every second one a shade darker) with roller doors and a strip of windows under the eaves. All in the scenery's chunks: no draws of its own
+  function house(g, x, y, z, L, W, rot, h, wc, rc) {
+    const c = Math.cos(rot), s = Math.sin(rot), hall = h > 6, P = (a, u, b) => [x + a * c - b * s, y + u, z + a * s + b * c], A = L / 2, B = W / 2, I = P(0, 1, 0), mul = (v, k) => v.map(q => q * k);
+    const ev = h - Math.min(hall ? 0.9 : h * 0.3, W * 0.22), ov = hall ? 0.25 : 0.4, sl = (h - ev) / B, yo = ev - ov * sl, DARK = [0.13, 0.15, 0.17], TRIM = mul(rc, 0.7);
+    const T = API.T, i = T.nearestIdx(x, z), front = (T.px[i] - x) * -s + (T.pz[i] - z) * c > 0 ? 1 : -1;   // (the doors on the long side that faces the circuit)
+    const wall = (k, a0, a1, u0, u1, col, out) => {   // a piece of a wall: k 0 / 1 the long sides (b = -B / B), 2 / 3 the gable ends (a = -A / A), out m before it
+      const q = k < 2 ? (a, u) => P(a, u, (k ? 1 : -1) * (B + out)) : (b, u) => P((k > 2 ? 1 : -1) * (A + out), u, b); g.quadO(q(a0, u0), q(a1, u0), q(a1, u1), q(a0, u1), col, I); };
+    const PL = hall ? 0.5 : 0.25;
+    for (let k = 0; k < 4; k++) {
+      const H = k < 2 ? A : B; wall(k, -H, H, -0.4, PL, [0.36, 0.36, 0.35], 0.03);
+      if (hall) { const n = Math.round(2 * H / 2.4); for (let j = 0; j < n; j++) wall(k, lerp(-H, H, j / n), lerp(-H, H, (j + 1) / n), PL, ev, mul(wc, j % 2 ? 0.9 : 1), 0); } else wall(k, -H, H, PL, ev, wc, 0);
+    }
+    for (const e of [-1, 1]) g.triO(P(e * A, ev, -B), P(e * A, ev, B), P(e * A, h, 0), wc, I);   // the gables
+    for (const e of [-1, 1]) {   // the roof's two slopes over the eaves, their fascia, their edges on the gables
+      const r0 = P(-A - ov, h, 0), r1 = P(A + ov, h, 0), e0 = P(-A - ov, yo, e * (B + ov)), e1 = P(A + ov, yo, e * (B + ov)), dn = (p, d) => [p[0], p[1] - d, p[2]];
+      g.quadO(r0, r1, e1, e0, mul(rc, e > 0 ? 1 : 0.94), I); g.quadO(e0, e1, dn(e1, 0.22), dn(e0, 0.22), TRIM, I);
+      g.quadO(r0, e0, dn(e0, 0.22), dn(r0, 0.22), TRIM, I); g.quadO(r1, e1, dn(e1, 0.22), dn(r1, 0.22), TRIM, I);
+    }
+    const f = front > 0 ? 1 : 0, open = (k, m, w, u0, u1, col, fr) => { wall(k, m - w / 2 - 0.1, m + w / 2 + 0.1, u0 - (u0 > 0.3 ? 0.1 : 0), u1 + 0.1, fr, 0.06); wall(k, m - w / 2, m + w / 2, u0, u1, col, 0.12); };
+    if (hall) {
+      const n = Math.max(2, Math.floor(L / 10)); for (let j = 0; j < n; j++) open(f, lerp(-A, A, (j + 0.5) / n), 4, 0.05, 4.2, [0.5, 0.52, 0.53], DARK);   // the roller doors
+      for (const k of [0, 1]) wall(k, -A + 1, A - 1, ev - 1.3, ev - 0.5, [0.2, 0.25, 0.29], 0.05);
+      open(3, 0, 1.1, 0.05, 2.2, DARK, [0.6, 0.6, 0.6]); return;
+    }
+    const FR = [0.78, 0.78, 0.76], GL = [0.17, 0.21, 0.25], top = Math.min(2.15, ev - 0.22), n = Math.max(1, Math.floor(L / 3.2)), dj = Math.floor(n / 2);
+    if (L * W < 30) open(f, 0, Math.min(2.2, L * 0.4), 0.05, top, mul(rc, 0.9), FR);   // a shed: one wide door
+    else for (let j = 0; j < n; j++) { const m = lerp(-A, A, (j + 0.5) / n); if (j === dj) open(f, m, 1, 0.05, top, DARK, FR); else open(f, m, 1.3, 1, top, GL, FR); open(1 - f, m, 1.3, 1, top, GL, FR); }
+    if (L * W >= 30) for (const k of [2, 3]) open(k, 0, 1.2, 1, top, GL, FR);
+  }
+
+  // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines, house), its fences (chain link
   // on posts; not where they would stand in the circuit's barriers or run-offs or run through a grandstand, open where a side road, the asphalt or a path goes through), the dirt
   // tracks and paths (one mesh) and the open gate; before
   // the crowds and the trees, which keep clear of them
@@ -144,11 +176,11 @@
     }
     const CLAD = [0.4, 0.42, 0.44];   // (the 43 x 18 m hall on the right at 2080-2123 m: darker grey cladding, so it stands out less; the user's choice, 23. 12. 2026; an estimate, there is no source for its colour)
     const b6 = sk.bld || [], WALL = [[0.8, 0.78, 0.74], [0.76, 0.72, 0.64], [0.56, 0.33, 0.27], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.34, 0.35, 0.37], [0.44, 0.24, 0.19]];   // (quiet tones: nothing brighter than the road's own white lines)
-    for (let k = 0; k < b6.length; k += 6) {   // a building: walls of white render, yellow or red brick or grey cladding, a flat or low roof
+    for (let k = 0; k < b6.length; k += 6) {   // a building: walls of white render, yellow or red brick or grey cladding, a low pitched roof (house)
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? (L > 40 ? CLAD : WALL[3]) : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      house(scen.get(x, z), x, y, z, L, W, rot, h, wc, rc);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     const pg = new API.RB(true), DIRT = [[0.92, 1.0, 0.9], [0.74, 0.84, 0.72]];   // the dirt tracks and paths: ribbons on the ground, a row every 2 m, sandy; the grass track two worn ruts; ending at the barriers
@@ -205,8 +237,9 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true, padJoin: true, adBend: true, roRise: true, tableEnkrat: true,
+    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true, padJoin: true, adBend: true, roRise: true, tableEnkrat: true, roEnd: 14,
       padBar: [[495, 530, -1], [1890, 1925, -1], [2015, 2105, -1]],   // (low movable barriers on the asphalt of the other layouts where it crosses the barrier line on the left (the user's choice, 23. 12. 2026): only the picture, the crash edge as before; js/world-rbring.js)
+      // (roEnd: the sand traps' ends run out to the track's edge over 14 m instead of being cut square across, as OSM's rounded outlines; the drawing only, the grip as before)
       // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit; softEdge: the worn edge by the asphalt as soft bands, js/world-chase-bt69.js)
       pitGap: [40], noTower: true, pitTower: 0,   // (two pit buildings 10 m apart, as in OSM (the gap about 37-43 m past the line), in step with the boxes every 10 m: no garage at 40-50 m; no race control tower on the map: the name on the first one's roof edge)
       pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit buildings on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
