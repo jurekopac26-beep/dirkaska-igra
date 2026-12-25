@@ -566,7 +566,7 @@
     } else {   // (P861: the car's own and three to buy, no tabs; 25. 12. 2026 every element so)
       const E = EL[el], cur = c.parts[el] || null;
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + D4[el].map((q, k) => { const v = q[3] || null, st = !k;
-        const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v)), lock = el === 'aero' && k === 3 && raceLocked(c);
+        const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || fit || (!!v && haveIt(c, el, v)), lock = el === 'aero' && k === 3 && raceLocked(c);
         const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j), n = st ? 1 : optN(el, v), pr = st ? 0 : price(el, t, j), was = st ? 0 : GarageShop.full(el, t, j, S.car);   // (n: the icon by the part's shape)
         return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](n - 1 >> 2, n - 1 & 3, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : lock ? tr('🔒 najprej športni paket') : L2(opt(el, t, j)[2])) + '</small><i>' +
           (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : pr !== was ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';

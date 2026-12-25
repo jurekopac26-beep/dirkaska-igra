@@ -22,7 +22,7 @@ try {
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { __garage.hold = true; });
-  const ELS = ['streha', 'stresna_zajemalka'];
+  const ELS = ['streha', 'stresna_zajemalka'], N = { streha: 5, stresna_zajemalka: 2 };   // (N: the shape's number of each one's first to buy)
   const shop = await page.evaluate((ELS) => ELS.map(el => { const E = GarageShop.EL[el], D = DELI_DATA.elementi.find(q => q.id === el); return !!E && !!D && E.n[0] === D.element && E.n[1] === D.element_en && E.c.length === 1 && E.c[0][1].length === 4 && E.c[0][1][0][1] === 0 && D.kategorije.flatMap(k => k.moznosti).length === 3 && D.kategorije.flatMap(k => k.moznosti).every((o, j) => E.c[0][1][j + 1][1] === o.cena_eur && o.cena_eur > E.c[0][1][j][1]); }), ELS)
     .catch(e => [String(e)]);
   T.check('the shop sells streha and stresna_zajemalka: the names, the car\'s own free and three to buy, each dearer than the one before, by js/data/deli.js', shop.length === 2 && shop.every(q => q === true), JSON.stringify(shop));
@@ -46,15 +46,15 @@ try {
       if (id === 'kolibri') await shot(`${id}-${el}-1-meni`);
       await page.evaluate(() => __garage.buyMenu()); const tb = await settle(60), s1 = await state(id, el);
       await shot(`${id}-${el}-2-kupljeno`);
-      T.check(`${id} ${el}: a tap on the roof opens its menu, the chosen one shown on the car at once`, s0.car === id && m1.menu === el && /KUPI/.test(pv.btn) && pv.deli === 2, JSON.stringify({ at: R[el], m1: m1.menu, btn: pv.btn, pv: pv.deli }));
-      T.check(`${id} ${el}: bought (the money down by its price), fitted, on the car`, price > 0 && s1.money === s0.money - price && !!s1.part && s1.part.join() === '0,1' && s1.deli === 2 && s1.n !== s0.n && tb < 60 && !s1.menu, JSON.stringify({ price, m0: s0.money, m1: s1.money, part: s1.part, deli: s1.deli, n0: s0.n, n1: s1.n, t: tb }));
+      T.check(`${id} ${el}: a tap on the roof opens its menu, the chosen one shown on the car at once`, s0.car === id && m1.menu === el && /KUPI/.test(pv.btn) && pv.deli === N[el], JSON.stringify({ at: R[el], m1: m1.menu, btn: pv.btn, pv: pv.deli }));
+      T.check(`${id} ${el}: bought (the money down by its price), fitted, on the car`, price > 0 && s1.money === s0.money - price && !!s1.part && s1.part.join() === '0,1' && s1.deli === N[el] && s1.n !== s0.n && tb < 60 && !s1.menu, JSON.stringify({ price, m0: s0.money, m1: s1.money, part: s1.part, deli: s1.deli, n0: s0.n, n1: s1.n, t: tb }));
       const R2 = await roof(); await tap(R2[el] || R[el]); const m2 = await state(id, el);
-      await page.evaluate(() => { const b = document.querySelector('#g-menu [data-mact="stock"]'); if (b) b.click(); }); const ts = await settle(60), s2 = await state(id, el);
-      T.check(`${id} ${el}: SERIJSKO takes it off, the car as before, no money back or taken`, m2.menu === el && m2.stock && /NAMEŠČENO/.test(m2.btn) && !s2.part && !s2.deli && s2.n === s0.n && s2.money === s1.money && ts < 60, JSON.stringify({ m2: m2.menu, stock: m2.stock, btn: m2.btn, part: s2.part, deli: s2.deli, n0: s0.n, n2: s2.n, money: s2.money }));
+      const m2s = await page.evaluate(() => { const o = document.querySelector('#g-menu [data-d4="0"]'), had = !!o && !document.querySelector('#g-menu [data-mact="stock"]'); if (o) o.click(); const b = document.querySelector('#g-menu [data-mact="stock"]'); if (b) b.click(); return had && !!b; }); const ts = await settle(60), s2 = await state(id, el);
+      T.check(`${id} ${el}: SERIJSKO takes it off, the car as before, no money back or taken`, m2.menu === el && m2s && /NAMEŠČENO/.test(m2.btn) && !s2.part && !s2.deli && s2.n === s0.n && s2.money === s1.money && ts < 60, JSON.stringify({ m2: m2.menu, stock: m2s, btn: m2.btn, part: s2.part, deli: s2.deli, n0: s0.n, n2: s2.n, money: s2.money }));
       if (id === 'kolibri') await shot(`${id}-${el}-3-serijsko`);
       await tap(R[el]); await page.evaluate(() => __garage.tile(0, 1)); const m3 = await state(id, el);
       await page.evaluate(() => __garage.buyMenu()); const tr = await settle(60), s3 = await state(id, el);
-      T.check(`${id} ${el}: the owner's part fitted again free`, m3.menu === el && /NAMESTI/.test(m3.btn) && !/KUPI/.test(m3.btn) && s3.money === s1.money && s3.deli === 2 && s3.n === s1.n && tr < 60, JSON.stringify({ btn: m3.btn, money: s3.money, deli: s3.deli, n1: s1.n, n3: s3.n }));
+      T.check(`${id} ${el}: the owner's part fitted again free`, m3.menu === el && /NAMESTI/.test(m3.btn) && !/KUPI/.test(m3.btn) && s3.money === s1.money && s3.deli === N[el] && s3.n === s1.n && tr < 60, JSON.stringify({ btn: m3.btn, money: s3.money, deli: s3.deli, n1: s1.n, n3: s3.n }));
       await page.evaluate(([id, el]) => { const g = __garage; delete g.S.cars[id].parts[el]; g.render(); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { deli: {} })); g.advance(2); }, [id, el]);   // (the next part on the bare car)
     }
   }
