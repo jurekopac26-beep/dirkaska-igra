@@ -13,6 +13,20 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
 
+## Voda, trstičje, parkirišča in četrti portal (25. 12. 2026)
+
+Drugi krog videza. Spremenjene so `js/world-zandvoort.js`, `-obcestje.js` in `-stavbe.js`; cesta, ograje, širine, vožnja in gostota rakitovca so iste.
+
+- **Ribniki** ([2.800 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/2800m-suho-pred-po.webp), [3.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/3400m-suho-pred-po.webp)): prej turkizna voda s svetlimi vijugami in belim bleskom, zdaj temna, rjavozelena in mirna. Lega po OSM.
+- **Trstičje:** prej posamezni rumeni šopi, zdaj ožji pokončni šopi v pasovih ob bregu in v plitvini. Habitat 2190.
+- **Travnata parkirišča** ([2.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/2400m-suho-pred-po.webp)): prej zabrisane rumene lise, zdaj suha, pohojena trava s kolesnicami vzdolž vrst. Obrisi po OSM.
+- **Podvoz pri 4.021 m** ([4.000 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/4000m-suho-pred-po.webp)): servisna cesta je na desni končala z ravnim rezom; zdaj ima portal tudi tam, za robom boksarske steze. Podvoz po OSM (4.016–4.028 m).
+- **Dež in noč:** [2.800 m dež](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/2800m-dez-pred-po.webp), [2.800 m noč](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/2800m-noc-pred-po.webp), [4.000 m dež](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/4000m-dez-pred-po.webp), [4.000 m noč](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz2-2512/slike/zandvoort-videz2-2512/4000m-noc-pred-po.webp).
+- **Viri:** OpenStreetMap (ODbL); profil habitata [2190](https://natura2000.nl/sites/default/files/profielen/Habitattypen_profielen/Profiel_habitattype_2190.pdf), prebran samo povzetek iskanja. Barva vode, podlaga parkirišč, višina trsja in videz portala so ocena.
+- **Ostaja:** začetek servisne ceste v konici ob ograji (3.400 m desno), nazobčano razcepišče poti (1.200 m), kratek kos ceste med portalom in boksarsko stezo (4.021 m), prosto stoječi kosi ograj (600, 1.000, 2.000, 2.400 in 3.000 m; izvor ni preverjen), zelo zelene trate (skupni graditelj).
+- **Meritev** (`perf.test.mjs`): 166 klicev risanja (največ 199), 391 tisoč oglišč (največ 502); prej 420 in 511. Meja reference 233 in 518 tisoč.
+- **Potreben golden:** `world` za `zandvoort`; osveži ga Združevanje.
+
 ## Sipine, rakitovec in ribniki (25. 12. 2026)
 
 Videz okolice, bliže resnici. Spremenjeni sta `js/world-zandvoort.js` in `js/world-zandvoort-dan.js`; cesta, ograje in vožnja so iste.

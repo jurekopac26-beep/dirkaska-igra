@@ -106,9 +106,28 @@
     };
   }
 
+  // a clump of common reed (height 1, about 1 wide): upright leaves close together, brown-green, a brown plume on every third stalk
+  const ZV_WATER = 0x39422f;
+  // the sun's glint on a small sheltered pond: a faint sheen (the shared one, made for the open sea, is a white sheet at 2,800 m)
+  function zvDull(m) {
+    const f = m.onBeforeCompile, k = m.customProgramCacheKey;
+    m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('0.07 * pow( wSd, 8.0 ) + 1.1 * pow( wSd, 160.0 )', '0.03 * pow( wSd, 8.0 ) + 0.16 * pow( wSd, 160.0 )'); };
+    m.customProgramCacheKey = () => k.call(m) + '|dull';
+  }
+  function zvReedGeo() {
+    const P = [], C = [], N = [], R = rng(5663), LOW = [0.3, 0.33, 0.17], LEAF = [0.5, 0.56, 0.28], PLUME = [0.52, 0.42, 0.29];
+    for (let k = 0; k < 12; k++) {
+      const a = k * 2.4, d = 0.46 * Math.sqrt((k + 0.5) / 12), x = Math.cos(a) * d, z = Math.sin(a) * d, f = R() * Math.PI, w = 0.075, h = 0.7 + R() * 0.3, wx = Math.cos(f) * w, wz = Math.sin(f) * w;
+      P.push(x - wx, 0, z - wz, x + wx, 0, z + wz, x + (R() - 0.3) * 0.2, h, z + (R() - 0.5) * 0.2);
+      C.push(...LOW, ...LOW, ...(k % 3 ? LEAF : PLUME)); for (let q = 0; q < 3; q++) N.push(0, 1, 0);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    return g;
+  }
+
   // the ponds: each its water flat at its level (a little under the lowest ground round it, 15 m out of it, where the pad leaves the ground as
   // it is), over its cells and two more round them where the ground lies under it (the beds' sides cut the water into its shore); reeds round
-  // the shore (js/world.js's clumps of grass, tall, brown-green); nobody standing in the water, no tree in it (the trees keep off the pad's
+  // the shore (zvReedGeo); nobody standing in the water, no tree in it (the trees keep off the pad's
   // ground anyway)
   function zvPonds({ root, tex, out, exclPush, CR, excluded }, st, reed) {
     const PO = POND; if (!PO) return;
@@ -181,22 +200,25 @@
         const sd = (x, z) => { const i = Math.floor((x - x0) / C), j = Math.floor((z - z0) / C); return i >= 0 && j >= 0 && i < nx && j < nz && own[j * nx + i] === pid ? wl(x, z) : -10; };
         if (gi1 > gi0 && gj1 > gj0) bands.push(shoreBand(G.x0 + gi0 * NRC, G.z0 + gj0 * NRC, G.x0 + gi1 * NRC, G.z0 + gj1 * NRC, lv + 0.015, sd, 16));
       }
-      for (const k of R) {   // reeds along the shore: where the ground is within 0.3 m of the water, a clump or two in a cell, in stands with gaps
+      for (const k of R) {   // reeds along the shore: in the shallows (to 0.45 m deep) and on the wet edge (to 0.25 m over the water), up to four clumps in a cell, in belts with gaps
         const i = k % nx, j = (k - i) / nx;
-        for (let q = 0; q < 2; q++) {
+        for (let q = 0; q < 4; q++) {
           const x = x0 + (i + RR()) * C, z = z0 + (j + RR()) * C, y = nrGround(x, z);
-          if (Math.abs(y - lv) > 0.3 || API.NR.n2(x * 0.5 + 70, z * 0.5) < 0.38 || nrDist(x, z) > 160 || excluded(x, z)) continue;
+          if (y < lv - 0.45 || y > lv + 0.25 || API.NR.n2(x * 0.5 + 70, z * 0.5) < 0.45 || nrDist(x, z) > 160 || excluded(x, z)) continue;
           const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4) continue;
-          const hh = 1.4 + RR() * 0.9, cv = 0.86 + RR() * 0.2;
-          reed.add(x, Math.max(y, lv) - 0.15, z, RR() * TAU, hh * (0.75 + RR() * 0.3), hh, [0.6 * cv, 0.62 * cv, 0.36 * cv]); st.reeds++;
+          const hh = 1.3 + RR() * 0.8, cv = 0.86 + RR() * 0.24;
+          reed.add(x, Math.max(y, lv) - 0.15, z, RR() * TAU, 1.5 + RR() * 0.7, hh, [cv, cv, cv]); st.reeds++;
         }
       }
       st.ponds++;
     });
     if (!gw.empty) {
-      const WO = { len: 0.5, amp: 0.14, refl: 0.22, land: 0.8, shal: 0.45, lap: 0.3, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: 0xa07448 }, WO)));   // (dark, the dunes and the reeds mirrored low round it)
-      wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'ponds'; root.add(wm); out.dyn.water = tex.water;   // (World.update: the ripples)
-      const sh = addShore(root, mergeBands(bands), wm.material, WO); if (sh) sh.name = 'pondShores';   // (all the ponds' bands in one draw)
+      // standing water between the dunes: dark, olive-brown over its bed of mud and plants, the sky and the banks mirrored in it (plain: without the
+      // shared builder's picture of water, whose turquoise and pale lines belong to a pool or the sea)
+      const WO = { plain: true, len: 0.6, amp: 0.22, refl: 0.42, land: 0.85, shal: 0.2, lap: 0.12, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: ZV_WATER }, WO)));
+      wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'ponds'; root.add(wm); out.dyn.water = tex.water;   // (World.update: the ripples' clock)
+      const sh = addShore(root, mergeBands(bands), { map: tex.water, color: wm.material.color }, WO); if (sh) sh.name = 'pondShores';
+      for (const m of [wm, sh]) if (m) zvDull(m.material);   // (all the ponds' bands in one draw)
     }
     st.water = Math.round(st.water);
     for (let k = 0; k < n; k += 3) if (near[k]) { const i = k % nx, j = (k - i) / nx; exclPush(X(i), Z(j), C); }   // (no bush in the water)
@@ -351,7 +373,7 @@
   function zvExtra(o) {
     const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, low: 0, uncut: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
-    zvPonds(o, st, tu);
+    const rd = new IChunks(zvReedGeo(), tm, 512); zvPonds(o, st, rd); rd.addTo(root, false);
     zvDunes(o, st, tu);
     tu.addTo(root, false);
     zvCards(o, st);   // (before the bins are made anew: the wall's parts are in them)

@@ -84,7 +84,7 @@
   const WK = [[0.65, 1, [0.96, 0.88, 0.75]], [1.5, 0, [0.92, 0.92, 0.94]], [1.25, 1, [0.92, 0.88, 0.8]], [1.25, 1, [1.04, 0.99, 0.88]],
     [2, 0, [0.88, 0.88, 0.9]], [0.9, 0, [0.98, 0.98, 0.98]], [0.75, 0, [1.06, 1.02, 0.96]]];
   // the car parks: asphalt (faded, lighter than the circuit's) or (a) a trampled field: worn sand and dry grass in patches
-  const PK_ASP = [1.02, 1.02, 1.04], PK_SAND = [0.9, 0.84, 0.68], PK_GRASS = [0.66, 0.74, 0.42], GOLF_C = [[0.7, 1, 0.52], [0.6, 0.98, 0.46]];
+  const PK_ASP = [1.02, 1.02, 1.04], PK_SAND = [1.1, 1.04, 0.94], PK_GRASS = [0.86, 0.92, 0.82], GOLF_C = [[0.7, 1, 0.52], [0.6, 0.98, 0.46]];
   // smooth patches (value noise on a 9 m lattice, from the place alone: the same every time, no draw from the world's random numbers)
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const patch = (x, z) => {
@@ -95,6 +95,24 @@
   const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
   const asphaltAt = (x, z) => { const f = 0.94 + 0.1 * patch(x + 500, z); return PK_ASP.map(c => c * f); };
   const fieldAt = (x, z) => { const t = Math.min(1, Math.max(0, patch(x, z) * 1.6 - 0.3)); return mix(PK_SAND, PK_GRASS, t); };
+
+  // the trampled fields' picture (256 px = PK_U m, tileable): short dry grass, trodden thin in small patches, and the cars' wheel tracks in pairs
+  // along the rows (made here; how the real ones look no free source tells: an estimate)
+  const PK_U = 16; let fieldT = null;
+  const fieldTex = () => {
+    if (fieldT) return fieldT;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, r = A.rng(5669);
+    const n1 = A.nrPN(5, 5670), n2 = A.nrPN(16, 5671), n3 = A.nrPN(64, 5672), st = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const G = [124, 128, 74], D = [158, 146, 98], B = [178, 160, 120], TR = [0.13, 0.225, 0.63, 0.725];   // (green, dry, bare; the wheel tracks across the tile: 1.5 m apart, a row every 8 m)
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const u = i / S, v = j / S, a = n1(u, v), b = n2(u, v), f = n3(u, v), w = 0.012 * Math.sin(v * 2 * Math.PI) + 0.006 * Math.sin(v * 6 * Math.PI + 1);
+      let tr = 0; for (const t of TR) { const q = Math.abs(u - t - w); tr = Math.max(tr, 1 - st(0.008, 0.026, q)); }
+      const dry = st(0.3, 0.75, a * 0.5 + b * 0.5), bare = Math.min(1, st(0.62, 0.85, b * 0.6 + f * 0.4) * 0.7 + tr * (0.25 + 0.6 * st(0.25, 0.7, b)));
+      const k = 0.86 + f * 0.2 + (r() - 0.5) * 0.14, o = (j * S + i) * 4;
+      for (let q = 0; q < 3; q++) { const m = G[q] + (D[q] - G[q]) * dry; d[o + q] = Math.min(255, (m + (B[q] - m) * bare) * k); } d[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); fieldT = new THREE.CanvasTexture(c); fieldT.wrapS = fieldT.wrapT = THREE.RepeatWrapping; fieldT.anisotropy = 4; return fieldT;
+  };
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
@@ -238,11 +256,11 @@
       }
       return P;
     };
-    const drape = (mt, Q, C, colAt, lift, U, onCell) => {
+    const drape = (mt, Q, C, colAt, lift, U, onCell, dir = [1, 0]) => {   // (dir: the picture turned, its u along it)
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
       const i0 = Math.floor(x0 / C), i1 = Math.floor(x1 / C), j0 = Math.floor(z0 / C), j1 = Math.floor(z1 / C), V = new Map();
-      const vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + lift, z]], [colAt(x, z)], [[x / U, z / U]]);
+      const vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + lift, z]], [colAt(x, z)], [[(x * dir[0] + z * dir[1]) / U, (z * dir[0] - x * dir[1]) / U]]);
       const cor = (rb, i, j) => { let M = V.get(rb); if (!M) V.set(rb, M = new Map()); const key = i * 100003 + j; let v = M.get(key); if (v === undefined) M.set(key, v = vtx(rb, i * C, j * C)); return v; };
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         let P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
@@ -267,7 +285,9 @@
       // (a field has no edge of its own on the ground: OSM's outline is where the trampled sand has faded into the grass, FADE m wide, uneven)
       const P = Q.slice(1), FADE = 7, inD = (x, z) => { let d = 1e9; for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length, ux = P[j] - P[k], uz = P[j + 1] - P[k + 1], t = Math.min(1, Math.max(0, ((x - P[k]) * ux + (z - P[k + 1]) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(P[k] + ux * t - x, P[k + 1] + uz * t - z)); } const n = nrNear(x, z); return n.i < 0 ? d : Math.min(d, n.dd - 1.5); };
       const soft = (x, z) => { const t = Math.min(1, Math.max(0, inD(x, z) / FADE * (0.6 + 0.8 * patch(x + 200, z)))); return [...fieldAt(x, z), t * t * (3 - 2 * t)]; };
-      drape(asp ? 0 : 3, P, PC, asp ? asphaltAt : soft, 0.08, asp ? 3 : 4, (x, z) => { exclPush(x, z, 3); st.parkCells++; });
+      // (the rows, and the wheel tracks with them, along the field's longest side)
+      let lm = 0, dir = [1, 0]; if (!asp) for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length, ux = P[j] - P[k], uz = P[j + 1] - P[k + 1], l = Math.hypot(ux, uz); if (l > lm) { lm = l; dir = [-uz / l, ux / l]; } }
+      drape(asp ? 0 : 3, P, PC, asp ? asphaltAt : soft, 0.08, asp ? 3 : PK_U, (x, z) => { exclPush(x, z, 3); st.parkCells++; }, dir);
     }
     for (const Q of GOLF) drape(2, Q.slice(1), 2, () => GOLF_C[Q[0]], 0.06, 2, (x, z) => { exclPush(x, z, 1.6); st.golfCells++; });
 
@@ -281,7 +301,7 @@
       exclPush(x, z, 4); CR.avoid(x, z, 3); st.tower = 1;
     }
 
-    const MAT = [[tex.asphalt, 'roadside-asphalt'], [tex.sand, 'roadside-sand'], [tex.grass, 'roadside-grass'], [tex.sand, 'roadside-field']], mats = [];
+    const MAT = [[tex.asphalt, 'roadside-asphalt'], [tex.sand, 'roadside-sand'], [tex.grass, 'roadside-grass'], [fieldTex(), 'roadside-field']], mats = [];
     for (const { mt, rb } of tiles.values()) {
       if (rb.empty) continue;
       const mat = mats[mt] || (mats[mt] = new THREE.MeshLambertMaterial({ map: MAT[mt][0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, ...(mt === 3 ? { transparent: true, depthWrite: false } : {}) }));
