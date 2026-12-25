@@ -46,18 +46,36 @@
     [0.92, 0.92, 0.9], [0.55, 0.42, 0.3], [0.18, 0.5, 0.3], [0.0, 0.3, 0.7]];   // the fans' shirts in the tropics: lots of blue and white, black, navy and grey, a few yellow, red and green
   const SV = [[0.0, 0.28, 0.67], [0.97, 0.97, 0.97], [0.0, 0.28, 0.67]];   // the flag of El Salvador: blue, white, blue (the coat of arms left out)
 
-  // the old lava flow (def.sk.lava: World's land-cover grid, run-length coded as def.lc: 1 the lava), decoded once per build; its share
-  // round (x, z), bilinear over the cell centres (the soft edge of the black rock)
-  let qzLv = null, qzLvK = null;
-  function qzLava(x, z) {
-    const NR = API.NR, L = NR && NR.L, S = (API.T.def.sk || {}).lava; if (!L || !S) return 0;
-    if (qzLvK !== L) { qzLvK = L; qzLv = new Uint8Array(L.nx * L.nz); const A = API.NR_A64;
-      for (let p = 0, k = 0; k < qzLv.length && p < S.length;) { const v = A.indexOf(S[p++]); let n = (v & 15) + 1; if ((v & 15) === 15) { let e; do { e = A.indexOf(S[p++]); n += e; } while (e === 63); } qzLv.fill(v >> 4, k, Math.min(qzLv.length, k + n)); k += n; } }
-    const fx = (x - L.x0) / L.cell - 0.5, fz = (z - L.z0) / L.cell - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
-    const at = (a, b) => (a < 0 || b < 0 || a >= L.nx || b >= L.nz ? 0 : qzLv[b * L.nx + a]);
-    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
-  }
+  // a layer on World's land-cover grid (16 m cells, 0-3, run-length coded as def.lc), decoded once per build: its value round (x, z),
+  // bilinear over the cell centres
+  const qzLayer = (code) => {
+    let g = null, key = null;
+    return (x, z) => {
+      const NR = API.NR, L = NR && NR.L, S = code(); if (!L || !S) return 0;
+      if (key !== L) { key = L; g = new Uint8Array(L.nx * L.nz); const A = API.NR_A64;
+        for (let p = 0, k = 0; k < g.length && p < S.length;) { const v = A.indexOf(S[p++]); let n = (v & 15) + 1; if ((v & 15) === 15) { let e; do { e = A.indexOf(S[p++]); n += e; } while (e === 63); } g.fill(v >> 4, k, Math.min(g.length, k + n)); k += n; } }
+      const fx = (x - L.x0) / L.cell - 0.5, fz = (z - L.z0) / L.cell - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+      const at = (a, b) => (a < 0 || b < 0 || a >= L.nx || b >= L.nz ? 0 : g[b * L.nx + a]);
+      return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+    };
+  };
+  // the old lava flow (def.sk.lava: 1 the lava; its share is the soft edge of the black rock)
+  const qzLava = qzLayer(() => (API.T.def.sk || {}).lava);
+  // where the satellite sees the lawns browner and barer (Sentinel-2 2021, 10 m: red over green from 1.02 on, all of it (3) at 1.1; only
+  // open ground in WorldCover with a canopy up to 2 m, no paving or roofs, 13 m and more from the axis; a mean over 9 m): 0-3
+  const QZ_BARE = 'P______________________________zSP0RPfhP1RPfQgQP1QPWwgGQhQPrQPdgxgQFQhQP6QPOgygQEQgwgRPnQOSPNgzgQEQxgQPmRPARPNQwgQhQEQxgQPnUJTgPFQFQgRhQEQhQPpSIRhRgPDgQHRAhRBRASPoSHQARgSPDQgQASDRAQgVPrXBRhPKQBREQBXPrUAUiPYQP4WPERMRP2QFSPNRDTgQPwQCSDQAQDUPFRDhRgRPyQhEQFQxgQPFRDgwgAQhPySLgxgPGQEQgQBQgP_CgxRCQIQgQKSBRP_CQhRBRIRPBSP7QERCQgQPDQiQESP_GRPFiQFRP_eRGSP_aRKRPzQPVRP_BQPVRP_fRFRPXRPhRPCRFQFTPMQiQPfRPDRMSPMQgxgPYRPMRPbQgwPYSPJQCRIQPNUPahQPJQPCSPGRhQPaQgRPSQJRPHQgLQgPPQPUQPORPBQgQPnQgRHRPNQgQEQKQPoQhQHRFUOQBRESPzQhQHREQhRORGhTPzhQCQKQhQPBQEkTPyiQMQgwgQPGSgwjQPyQgwgLQAQgQPAQCgUiSPVRPNSNROSkRCQPZSPNSFQFQORjSJQPSXPKRGRPFRjRPdWhPaTLRATPeShQjPZSPORPPSkQkPaQPqQgTgQiwhRhQPBQPBQPgRMQkQlxgBRPCQJQPmSMQygRi0gQPFQJRPZTAQGRGQCQgzgRi0gQPFQJRPYQlQIRCRBQgzrQPvQKQgwiRCQhQBTBQAQgziQiUFQPoSgwgQgQDRhUCRgQCSDQgzgOSPFQGRPJQByiThRARhQDRJQgwgwPBRPFiFRPJQGjQhdJiNRPKiPamUAShQPMRPHQBRPbRjWhRgQPHQDRPvQGShVgxgTFQiLQgRPTQPRQgRjRgRjzhRFQiFRDQiGRPITPQThxm1hRFQhAwiCRCRgBQHSPETPARNSizj1hSDQAQgAxiQBQgRBQCQIQPHQHREQhQNVgykyjRCUmQBQhQPfRhQBRgwgQNUmRlSAQBQiRiQgCQiQPfQjRhyQOShQgQiXGQiShDQgSKQPUQlwgxgQCVgRBSgwiTNShQhFRNRCRPIREUjRDQgQAZgxgTNQiTPHQgTgQPFSJQgSFVhxgThQBQNWAQPHQhTPGRHUJSg0gSKRHSBQARPEgAVPRUKSg1gRgQMQgSBQCTPEiRPQThTGVgwiThQLQjQFUPFiPMVlQHUASFRiRFQjSGQAQPlQjQgxiQIQiQFSixgQEQiQPHQPaXiSIQiVoQERhQPIQPbUDQAQJRlRgxgRASEQhQP2QPGQgVjRCQFSP_SQCShQPERP0UPGQPFRgQPyUJgQBRPLRiQPySDQFwgQBRDgPDQhwiP0QESEwgQBQDhQhOQgyhP6QhQDhRGgRAQNQgxiPESPlREwhHRPCQgwgPGRPtxQIQPDgxP_GwgQP_mhQNSP_VhQKQBRP_jUGQPy';
+  const qzBare = qzLayer(() => QZ_BARE), QZ_BARE_C = [1.125, 0.983, 1.046];   // (that ground's colour over the green lawns', measured in the same picture)
+  // the ground between the houses, over the grass picture: the satellite's built-up cells are 1.40 / 1.30 / 1.47 times the lawns with their roofs
+  // and paving, which the game draws on their own, so the ground gets about half of that (the lawns' mean here: 0.943 / 0.924 / 1.033)
+  const QZ_BUILT = [1.13, 1.06, 1.27];
+  // how much of the bare ground's colour lies at (x, z): its mean is the satellite's share, a third of it even, the rest in soft patches (their shape is ours)
+  const qzSoil = (x, z) => {
+    const s = qzBare(x, z) / 3; if (s <= 0) return 0;
+    const P = API.NR, t = 0.79 - 0.257 * s, n = P.n4(x * 0.8 + 35, z * 0.8 - 310) * 0.7 + P.n7(x * 1.1 + 150, z * 1.1 + 20) * 0.3;
+    return s * 0.35 + 1.444 * sstep(t - 0.08, t + 0.08, n) * Math.min(1, s * 4);
+  };
   API.qzLava = qzLava;   // (the stones on the flow: js/world-realizem-bt.js)
+  API.qzBare = (x, z) => qzBare(x, z) / 3;
   API.qzDry = () => qzDry;   // (the dry season's tufts and patches by the road: js/world-chase-bt47.js, js/world-chase-bt68.js)
 
   // ---- the trees (unit height 1, instanced; LK.woods): 0 a palm (a slender ringed trunk leaning a little, a crown of drooping fronds,
@@ -309,7 +327,13 @@
         const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
         const hm = (A[3] + B[3] + C[3]) / 3, f = lerp(0.7, 1.05, sstep(-0.1, 0.9, hm)) * (0.9 + 0.2 * hash3(a, b, 5 + t[1])), br = sstep(0.45, 0.8, P.n4(A[0] * 0.8 + 300, A[2] * 0.8));
         const s = ny > Math.max(Math.abs(nx), Math.abs(nz)) ? [0, 2] : Math.abs(nx) > Math.abs(nz) ? [2, 1] : [0, 1];   // (the picture laid on from above, on steep faces from the side)
-        for (const q of [A, B, C]) { g.p.push(q[0], q[1], q[2]); g.n.push(nx / l, ny / l, nz / l); g.c.push(f, f * lerp(0.985, 0.95, br), f * lerp(0.975, 0.9, br)); g.u.push(q[s[0]] / ROCK_T, q[s[1]] / ROCK_T); }
+        const up = ny / l, top = sstep(0.55, 0.85, up), side = sstep(0.3, 0.7, up);
+        for (const q of [A, B, C]) {
+          // the first plants on the flow are lichens and mosses (a study of these lavas: docs/proge/quezaltepeque.md): pale crusts on the blocks' tops, green cushions lower and between them; how much and where is ours
+          const li = top * sstep(0.1, 0.5, q[3]) * sstep(0.54, 0.7, P.n7(q[0] * 1.3 + 500, q[2] * 1.3 - 60)), mo = side * (1 - li) * sstep(0.52, 0.72, P.n4(q[0] * 1.1 - 200, q[2] * 1.1 + 140) * 0.6 + P.n7(q[0] * 1.6 + 80, q[2] * 1.6 + 220) * 0.4);
+          g.p.push(q[0], q[1], q[2]); g.n.push(nx / l, ny / l, nz / l); g.u.push(q[s[0]] / ROCK_T, q[s[1]] / ROCK_T);
+          g.c.push(f * lerp(1, 1.09, li) * lerp(1, 0.82, mo), f * lerp(0.985, 0.95, br) * lerp(1, 1.13, li) * lerp(1, 1.04, mo), f * lerp(0.975, 0.9, br) * lerp(1, 1.09, li) * lerp(1, 0.62, mo));
+        }
         st.lava++;
       }
     }
@@ -427,21 +451,21 @@
         for (let k = 0; k <= nb; k++) {
           const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, a = P.n4(x * 0.8 + 210, z * 0.8 - 90) - 0.5, b = P.n7(x * 1.1 - 60, z * 1.1 + 340) - 0.5, f = 1 + a * 0.24 + b * 0.16;
           const c = [cols[k][0] * QZ_MOW[0] * (f + a * 0.1), cols[k][1] * QZ_MOW[1] * f, cols[k][2] * QZ_MOW[2] * (f - a * 0.06)];
+          const so = qzSoil(x, z); if (so > 0) for (let j = 0; j < 3; j++) c[j] *= 1 + (QZ_BARE_C[j] - 1) * so;
           cols[k] = qzDry ? qzDryOf(c, QZ_DRYN.grass) : c;
         }
       },
-      colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, the dry season's yellow in patches away from the track, the old lava grey-brown and rough, the scrub darker, the houses' ground pale
+      colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, browner where the satellite sees it so, the old lava grey-brown and rough, the scrub darker, the houses' ground pale
         const K = World.rastje && World.rastje.aktivna(API.T.def) ? (qzDry ? QZ_TLA_ZIMA : QZ_TLA) : [1, 1, 1];   // (Realizem G: what is no plant is divided by the ground's multiplier)
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
           c[0] *= k * 0.95; c[1] *= k * 1.03; c[2] *= k * 0.92;
           if (dd != null && dd < 42) { const t = sstep(2, 5, dd) * sstep(42, 36, dd) * (1 - sc); for (let j = 0; j < 3; j++) c[j] *= lerp(1, QZ_MOW[j], t); }   // (where the mowing stripes were: their mean kept)
-          const dry = sstep(0.5, 0.75, P.n3(x * 0.35 + 90, z * 0.35 - 40)) * fm * far;   // (the dry season's grass: yellow-green)
-          if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));
-            c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, dry * 0.7); c[1] = lerp(c[1], lerp(1.25, 1.35, q) * v, dry * 0.7); c[2] = lerp(c[2], lerp(0.7, 0.82, q) * v, dry * 0.7); }
+          const so = qzSoil(x, z) * fm;   // (the browner, barer places in the lawns, from the satellite; the rest of the open land's own mean tint)
+          if (so > 0) for (let j = 0; j < 3; j++) c[j] *= 1 + (QZ_BARE_C[j] - 1) * so;
           if (sc > 0) { const t = sc * 0.9; c[0] *= lerp(1, 0.66, t); c[1] *= lerp(1, 0.74, t); c[2] *= lerp(1, 0.74, t); }
-          if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.6 * v / K[0], t); c[1] = lerp(c[1], 1.5 * v / K[1], t); c[2] = lerp(c[2], 1.4 * v / K[2], t); }
+          if (se > 0) { const t = se * 0.85 * far; for (let j = 0; j < 3; j++) c[j] = lerp(c[j], QZ_BUILT[j] * v / K[j], t); }
           if (qzDry && (fm > 0 || sc > 0)) {   // the dry season (Sentinel-2, 12. 2. 2026): the grass and the scrub take the satellite's tint at the builder's brightness (the multiplier over the grass picture's average)
             const g = qzDryOf(c, QZ_DRYN.grass), b = qzDryOf(c, QZ_DRYN.shrub), t = Math.min(1, fm + sc);
             for (let i = 0; i < 3; i++) c[i] = lerp(c[i], lerp(g[i], b[i], sc / (fm + sc)) / K[i], t);   // (/ K: Realizem G multiplies afterwards, as with the lava)
