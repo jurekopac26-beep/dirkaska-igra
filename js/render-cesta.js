@@ -89,9 +89,10 @@
   const PARS = 'vec3 cqEye() { vec3 t = viewMatrix[ 3 ].xyz; return - vec3( dot( viewMatrix[ 0 ].xyz, t ), dot( viewMatrix[ 1 ].xyz, t ), dot( viewMatrix[ 2 ].xyz, t ) ); }\n' +
     'uniform sampler2D uCqD; uniform vec4 uCqK; uniform vec4 uCqT; uniform vec4 uCqP; uniform vec3 uCqH; uniform vec3 uCqZ; uniform vec3 uCqS; uniform vec4 uCqW; varying vec3 vCqN;\n' +
     'float cqHash( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x ); }\n' +
-    // (a drop's ring: one in each cell, at its own time)
-    'float cqRing( vec2 q, float t ) { vec2 c = floor( q ), f = fract( q ) - 0.5 - ( vec2( cqHash( c ), cqHash( c + 7.3 ) ) - 0.5 ) * 0.3; float h = cqHash( c + 3.1 ), s = t * ( 0.9 + 0.6 * h ) + h, ph = fract( s );\n' +
-    '  return smoothstep( 0.07, 0.0, abs( length( f ) - ph * 0.42 ) ) * ( 1.0 - ph ) * step( 0.35, cqHash( c + floor( s ) * 1.7 ) ); }';
+    // (a drop's ring: one in each cell, at its own time, every next drop at another place, so that no grid shows)
+    'float cqRing( vec2 q, float t ) { vec2 c = floor( q ); float h = cqHash( c + 3.1 ), s = t * ( 0.9 + 0.6 * h ) + h, ph = fract( s ), n = mod( floor( s ), 61.0 );\n' +
+    '  vec2 f = fract( q ) - 0.5 - ( vec2( cqHash( c + n * 1.3 ), cqHash( c + n * 2.1 + 7.3 ) ) - 0.5 ) * 0.56;\n' +
+    '  return ( 1.0 - smoothstep( 0.0, 0.055, abs( length( f ) - ph * ( 0.14 + 0.1 * h ) ) ) ) * ( 1.0 - ph ) * ( 0.4 + 0.6 * h ) * step( 0.35, cqHash( c + n * 1.7 ) ); }';
   // dry: before the light. wt (the wheel tracks' own polish) comes from the road's shader where it has one
   const FIELD = 'vec4 cqA = texture2D( uCqD, vAsW.xz * ' + (1 / D1).toFixed(5) + ' ), cqB = texture2D( uCqD, mat2( 0.829, -0.559, 0.559, 0.829 ) * vAsW.xz * ' + (1 / D2).toFixed(5) + ' );\n';
   // (a steep face: no field, no standing water; cqF0: 1 on the flat)
@@ -106,11 +107,11 @@
     '  float cqD = 0.42 * cqA.a + 0.58 * cqB.a + ' + rut + ';\n' +
     '  float cqP = smoothstep( uCqW.w, uCqW.w + 0.1, cqD + 0.12 * uCqP.x ) * uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );\n' +
     '  vec3 cqM = dot( vCqN, vCqN ) < 0.1 ? vec3( 0.0, 1.0, 0.0 ) : normalize( vCqN ); if ( cqM.y < 0.0 ) cqM = - cqM;\n' +
-    '  float cqR = uCqP.y > 0.02 && cqL < 34.0 ? ( cqRing( vAsW.xz / 0.34, uCqP.z ) + cqRing( vAsW.xz / 0.27 + 11.7, uCqP.z * 1.13 ) ) * uCqP.y * smoothstep( 34.0, 14.0, cqL ) : 0.0;\n' +
+    '  float cqR = uCqP.y > 0.02 && cqL < 34.0 ? ( cqRing( mat2( 0.8, 0.6, -0.6, 0.8 ) * vAsW.xz / 0.42, uCqP.z ) + cqRing( mat2( 0.28, 0.96, -0.96, 0.28 ) * vAsW.xz / 0.36 + 11.7, uCqP.z * 1.13 ) ) * uCqP.y * ( 1.0 - smoothstep( 14.0, 34.0, cqL ) ) : 0.0;\n' +
     '  cqM = normalize( cqM + vec3( cqA.g - 0.5, 0.0, cqA.b - 0.5 ) * uCqW.z * ( 1.0 - cqP ) );\n' +
     '  float cqC = clamp( dot( cqM, cqV ), 0.0, 1.0 ), cqF = 1.0 - cqC; cqF = 0.02 + 0.98 * cqF * cqF * cqF * cqF * cqF;\n' +
     '  vec3 cqY = mix( uCqH, uCqZ, smoothstep( 0.0, 0.6, reflect( - cqV, cqM ).y ) );\n' +
-    '  float cqG = clamp( cqF * mix( uCqK.w, 1.0, cqP ) + cqR * uCqW.y * ( 0.05 + 0.12 * cqP ), 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x );\n' +
+    '  float cqG = clamp( cqF * mix( uCqK.w, 1.0, cqP ) + cqR * uCqW.y * ( 0.11 + 0.12 * cqP ), 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x );\n' +
     '  outgoingLight *= 1.0 - 0.3 * cqP * uCqP.x;\n' +
     '  outgoingLight = sqrt( mix( outgoingLight * outgoingLight, cqY * cqY * uCqW.x * uCqW.x, cqG ) );\n' +
     '}\n';
