@@ -106,9 +106,11 @@
     // the banks: from under the water's edge up its mud to the rank grass and out into the ground (offset past the middle, over the water, over the ground)
     const wet = KGS === 'winter' ? [[0.26, 0.23, 0.18], [0.42, 0.37, 0.3], [0.86, 0.8, 0.7], [1.4, 1.42, 1.45]] : [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]];
     const BR = [[1.9, 0.02, 0.04, 0, 0], [2.6, 0.05, 0.05, 0.8, 0], [3.2, 0.12, 0.07, 0.85, 1], [4.2, 0.14, 0.07, 0.4, 2], [6.2, -9, 0.06, 0, 3]], tiles = new Map();
-    const bank = (rb, k, sd) => { const P = [], C = [], U = [];
-      for (const [o, w, g, al, c] of BR) { const e = o + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
-        P.push([x, Math.max(lv[k] + w, nrGround(x, z) + g), z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, al]); U.push([x / 3, z / 3]); }
+    // (where the ground's own triangles come up through the water's edge the mud covers them whole, or they stand in the dark water as pale wedges)
+    const poke = (k, sd) => { for (let q = Math.max(0, k - 1); q <= Math.min(n - 1, k + 1); q++) for (const o of [1, 1.5, 1.9, 2.3, 2.7]) if (nrGround(pts[q][0] + nrm[q][0] * sd * o, pts[q][1] + nrm[q][1] * sd * o) > lv[q] - 0.04) return true; return false; };
+    const bank = (rb, k, sd) => { const P = [], C = [], U = [], pk = poke(k, sd);
+      for (const [o, w, g, al, c] of BR) { const e = (pk && o < 2 ? 0.9 : o) + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
+        P.push([x, Math.max(lv[k] + w, nrGround(x, z) + g), z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, pk && o < 3 ? 0.92 : al]); U.push([x / 3, z / 3]); }
       return sd > 0 ? rb.row(P, C, U) : rb.row(P.reverse(), C.reverse(), U.reverse()); };
     const mouth = []; for (let k = 0; k < n - 1; k++) if (under(pts[k][0], pts[k][1]) !== under(pts[k + 1][0], pts[k + 1][1])) mouth.push(pts[k]);   // (white water by them)
     let dist = 0;
