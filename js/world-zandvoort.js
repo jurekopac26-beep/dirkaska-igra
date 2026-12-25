@@ -218,7 +218,7 @@
       const WO = { plain: true, len: 0.6, amp: 0.22, refl: 0.42, land: 0.85, shal: 0.2, lap: 0.12, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: ZV_WATER }, WO)));
       wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'ponds'; root.add(wm); out.dyn.water = tex.water;   // (World.update: the ripples' clock)
       const sh = addShore(root, mergeBands(bands), { map: tex.water, color: wm.material.color }, WO); if (sh) sh.name = 'pondShores';
-      for (const m of [wm, sh]) if (m) zvDull(m.material);   // (all the ponds' bands in one draw)
+      for (const m of [wm, sh]) if (m) { zvDull(m.material); m.material.userData.noCloud = true; }   // (all the ponds' bands in one draw; noCloud: the cloud shadows know the water by its picture, this one has none)
     }
     st.water = Math.round(st.water);
     for (let k = 0; k < n; k += 3) if (near[k]) { const i = k % nx, j = (k - i) / nx; exclPush(X(i), Z(j), C); }   // (no bush in the water)
