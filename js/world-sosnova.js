@@ -247,11 +247,137 @@
   }
   API.soPower = soPower;   // (Kildare's power lines too: js/world-kildare.js)
 
+  /* ---- the ground (LK.ground, LK.verge; js/world-rbring.js) ----
+     The country round Česká Lípa is sandy and dry: no even lawn but short grass in patches of green, olive and straw, darker lush clumps, bare sandy soil
+     showing through, and no stripes of a mower (no open source shows any). All of it in the ground material's own shader (no meshes, no draw calls);
+     only where the ground is green or marked worn, so not on the fields' stubble nor on snow. How much and where it is worn is an assumption
+     (docs/proge/sosnova.md), the kinds of soil and grass are not. */
+  const soPn = (P, seed) => { const q = rng(seed), g = new Float32Array(P * P); for (let k = 0; k < g.length; k++) g[k] = q();   // value noise on [0, 1)^2, its tile P cells
+    return (u, v) => { u *= P; v *= P; const i = Math.floor(u), j = Math.floor(v), f = u - i, e = v - j, I = (a, b) => g[(b % P) * P + (a % P)], s = f * f * (3 - 2 * f), t = e * e * (3 - 2 * e);
+      return lerp(lerp(I(i, j), I(i + 1, j), s), lerp(I(i, j + 1), I(i + 1, j + 1), s), t); }; };
+  const soTile = (S, px) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const q = px(i / S, j / S), o = (j * S + i) * 4; for (let k = 0; k < 3; k++) d[o + k] = clamp(Math.round(q[k] * 255), 0, 255); d[o + 3] = 255; }
+    x.putImageData(img, 0, 0); return [c, x]; };
+  const soTexOf = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  function soNoiseTex() {   // three independent noises in r, g and b, each of four octaves, stretched round the middle
+    const N = [0, 1, 2].map(k => [soPn(5, 5801 + k), soPn(11, 5811 + k), soPn(27, 5821 + k), soPn(64, 5831 + k)]);
+    return soTexOf(soTile(256, (u, v) => N.map(n => 0.5 + (n[0](u, v) * 0.42 + n[1](u, v) * 0.28 + n[2](u, v) * 0.18 + n[3](u, v) * 0.12 - 0.5) * 1.9))[0]);
+  }
+  function soGritTex() {   // sandy soil, near neutral (the vertex colours tint it), 256 px = 2.6 m: grains, a few pebbles with their shade, dry blades
+    const S = 256, a = soPn(9, 5841), b = soPn(31, 5842), e = soPn(90, 5843), r = rng(5844);
+    const [c, x] = soTile(S, (u, v) => { const n = 0.8 + (a(u, v) - 0.5) * 0.22 + (b(u, v) - 0.5) * 0.2 + (e(u, v) - 0.5) * 0.16 + (r() - 0.5) * 0.12; return [n, n * 0.985, n * 0.96]; });
+    const wrap = (px, py, m, f) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (px + i > -m && px + i < S + m && py + j > -m && py + j < S + m) f(px + i, py + j); };
+    for (let k = 0; k < 230; k++) { const px = r() * S, py = r() * S, q = 0.8 + r() * r() * 2.6, w = 0.75 + r() * 0.5, l = 170 + Math.floor(r() * 70);
+      wrap(px, py, 6, (i, j) => { x.fillStyle = 'rgba(70,58,44,0.45)'; x.beginPath(); x.ellipse(i + 0.6, j + 0.8, q * w, q, 0.4, 0, TAU); x.fill(); x.fillStyle = `rgba(${l},${l - 5},${l - 14},0.85)`; x.beginPath(); x.ellipse(i, j, q * w, q * 0.85, 0.4, 0, TAU); x.fill(); }); }
+    x.lineWidth = 1; for (const [st, n] of [['rgba(120,124,62,0.5)', 150], ['rgba(214,196,140,0.6)', 170]]) { x.strokeStyle = st; for (let k = 0; k < n; k++) { const px = r() * S, py = r() * S, an = r() * TAU, l = 3 + r() * 6; wrap(px, py, 10, (i, j) => { x.beginPath(); x.moveTo(i, j); x.lineTo(i + Math.cos(an) * l, j + Math.sin(an) * l); x.stroke(); }); } }
+    return soTexOf(c);
+  }
+  let soNoise = null;   // (this build's noise: made with the ground, used by the soil too)
+  const soWorld = (sh, frag) => {   // a material's shader with the place in the world and the noise at hand, frag run after its own colour
+    sh.uniforms.uSoN = { value: soNoise };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW; varying float vSoD;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN;\nvarying vec2 vSoW; varying float vSoD;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
+  };
+  const SO_SOIL = [0.66, 0.58, 0.43];   // the bare soil's tint: greyish tan, the sand of the Cretaceous sandstone country
+  function soGround(m, ownTex) {
+    soNoise = ownRnd(() => ownTex(soNoiseTex()));
+    m.userData.grassLook = true;   // (in place of World's grassLook, with what it does)
+    m.onBeforeCompile = (sh) => soWorld(sh, `{
+      vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.63);
+      float near = 1.0 - smoothstep(45.0, 140.0, vSoD), gr = vColor.r / max(vColor.g, 0.05);
+      vec3 cg = diffuseColor.rgb; float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);   // (where it is green)
+      float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.72) * vec3(1.08, 1.0, 0.84), gg * 0.85);   // the loud green toned down
+      cg *= mix(1.0, 0.78 + 0.44 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
+      cg *= 1.0 + gg * ((nC.b - 0.5) * 0.34 + (nD.r - 0.5) * 0.42) * near;   // clumps, a metre or two and a hand or two across
+      float lum = dot(cg, vec3(0.299, 0.587, 0.114));
+      float dry = smoothstep(0.47, 0.72, nA.r * 0.5 + nB.g * 0.5 + (nC.g - 0.5) * 0.12) * gg;
+      float lush = smoothstep(0.54, 0.78, nA.g * 0.5 + nB.b * 0.5) * (1.0 - dry) * gg;
+      float bare = smoothstep(0.56, 0.8, nB.r * 0.55 + nC.g * 0.45) * smoothstep(0.3, 0.9, dry) * 0.85;
+      cg = mix(cg, vec3(lum) * vec3(1.42, 1.24, 0.72), dry * 0.68);   // straw
+      cg *= mix(vec3(1.0), vec3(0.72, 0.85, 0.72), lush);   // dark lush clumps
+      float worn = smoothstep(1.24, 1.72, gr); worn = smoothstep(0.36, 0.6, worn + ((nC.r - 0.5) * 0.85 + (nD.g - 0.5) * 0.55) * smoothstep(0.0, 0.25, worn));   // the worn verge (soVerge), its edge ragged
+      vec3 so = diffuse * vec3(${SO_SOIL.join(', ')}) * (0.78 + 0.44 * nD.b) * (0.86 + 0.28 * nC.r);
+      diffuseColor.rgb = mix(cg, so, max(bare, worn * 0.94));
+    }`);
+    m.customProgramCacheKey = () => 'soGround';
+  }
+  /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
+  function soWear(T) {
+    if (T._soWear) return T._soWear; const N = T.N, q = Math.max(1, Math.round(16 / T.ds)), R = Math.max(1, Math.round(7 / T.ds)), at = (i) => T.k[((i % N) + N) % N];
+    return (T._soWear = [-1, 1].map(side => { const a = new Float32Array(N), b = new Float32Array(N);
+      for (let i = 0; i < N; i++) a[i] = Math.max(sstep(0.008, 0.035, side * at(i)), sstep(0.008, 0.035, -side * at(i - q)));
+      for (let i = 0; i < N; i++) { let m = 0; for (let k = -R; k <= R; k++) m += a[(i + k + N) % N]; b[i] = m / (2 * R + 1); }
+      return b; }));
+  }
+  const SO_WORN = [1.3, 0.66, 0.5];   // (the mark soGround knows the worn ground by: red to green nearly 2, which no grass or field here has)
+  function soVerge(cols, pr, nb, i, side) {   // the verge's rows: worn to the soil by the asphalt, more in the corners; the rest one colour, the shader makes the patches
+    const P = API.NR, T = API.T, x = T.px[i] + T.nx[i] * side * T.w, z = T.pz[i] + T.nz[i] * side * T.w, w = soWear(T)[side > 0 ? 1 : 0][i], n = P.n3(x * 0.9 + 33, z * 0.9 - 71);
+    const mark = (k, a) => { a = clamp(a, 0, 1); const c = cols[k]; cols[k] = [lerp(c[0], SO_WORN[0], a), lerp(c[1], SO_WORN[1], a), lerp(c[2], SO_WORN[2], a)]; };
+    mark(0, 0.8 + w * 0.2 + (n - 0.5) * 0.4); mark(1, 0.22 + w * 0.75 + (n - 0.5) * 0.7);
+    for (let k = 2; k < 4 && k < nb; k++) mark(k, (w - 0.55) * 1.5 + (n - 0.5) * 0.5);
+  }
+
+  /* soft soil: the patches the roadside layers lay (js/world-chase-bt6.js soil, by way of its B.mehka) and a strip along the asphalt and behind the kerbs,
+     all of them grains of sand thinning out raggedly into the grass, not polygons with a straight edge. One material, a mesh per 256 m */
+  const SO_TILE = 256;
+  function soSoft() {
+    const map = new Map(), get = (x, z, K) => { const key = K + Math.floor(x / SO_TILE) + ',' + Math.floor(z / SO_TILE); let g = map.get(key); if (!g) map.set(key, g = K ? new RB(true, true) : new API.GB(true, true)); return g; };
+    const uv = (p) => [p[0] / 2.6, -p[2] / 2.6];
+    return {
+      get, uv, n: 0, left: 0,
+      patch(ctr, P, col) {   // (a green one is left out: the grass has its own lush clumps, soGround)
+        if (col[1] > col[0] * 1.02) { this.left++; return; }
+        const h = Math.sin(ctr[0] * 12.9898 + ctr[2] * 78.233) * 43758.5453, f = h - Math.floor(h); if (f < 0.3) { this.left++; return; }
+        const v = 0.9 + f * 0.16, C = [SO_SOIL[0] * v, SO_SOIL[1] * v, SO_SOIL[2] * v, 0.95], M = [C[0], C[1], C[2], 0.62], E = [C[0], C[1], C[2], 0], g = get(ctr[0], ctr[2], ''), n = P.length;
+        const at = (p, k) => { const x = ctr[0] + (p[0] - ctr[0]) * k, z = ctr[2] + (p[2] - ctr[2]) * k; return [x, nrGround(x, z) + 0.05, z]; };
+        const A = P.map(p => at(p, 0.62)), B = P.map(p => at(p, 1.3)); this.n++;
+        for (let q = 0; q < n; q++) { const r = (q + 1) % n; g.triUp(ctr, A[q], A[r], [C, M, M], [uv(ctr), uv(A[q]), uv(A[r])]); g.quadUp(A[q], B[q], B[r], A[r], [M, E, E, M], [uv(A[q]), uv(B[q]), uv(B[r]), uv(A[r])]); }
+      },
+      done(root, tex) {
+        const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+        mat.onBeforeCompile = (sh) => soWorld(sh, `{
+          vec4 nB = texture2D(uSoN, vSoW * 0.06), nC = texture2D(uSoN, vSoW * 0.31 + nB.rg * 0.1), nD = texture2D(uSoN, vSoW * 1.1);
+          float a = diffuseColor.a;   // (the corners' alpha says how sandy; the noise tears its edge)
+          diffuseColor.a = smoothstep(0.3, 0.8, a + ((nC.r - 0.5) * 0.7 + (nD.g - 0.5) * 0.5 + (nB.b - 0.5) * 0.4) * smoothstep(0.0, 0.2, a)) * 0.86;
+          diffuseColor.rgb *= 0.86 + 0.28 * nC.b;
+        }`);
+        mat.customProgramCacheKey = () => 'soSoft';
+        for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
+      },
+    };
+  }
+  let soSoil = null;   // (this build's patches: begun in soExtra, before the roadside layers, drawn in soAfter)
+  const soKerb = (T) => T._soKerb || (T._soKerb = [-1, 1].map(side => { const a = new Uint8Array(T.N); for (let i = 0; i < T.N; i++) if (T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70)) a[i] = 1; return a; }));   // (where the builder draws a kerb: js/world-rbring.js)
+  /* the strip: grains and dry blades over the asphalt's outer edge where no kerb closes it, trodden soil behind a kerb. Only a look: the asphalt keeps its width */
+  function soEdge(soft, vergeAt, gapped) {
+    const T = API.T, N = T.N, P = API.NR, W = soWear(T), KB = soKerb(T);
+    for (const side of [-1, 1]) {
+      const cu = (i) => KB[side > 0 ? 1 : 0][i], wr = W[side > 0 ? 1 : 0]; let pr = -1, pg = null;
+      const row = (g, i) => { const w = T.w, k = cu(i), cw = k ? T.curbW : 0, x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.9 + 33, z0 * 0.9 + side * 40), a = clamp(0.62 + wr[i] * 0.35 + (n - 0.5) * 0.5, 0.25, 1);
+        const O = k ? [w + cw - 0.1, w + cw + 0.05, w + cw + 0.45 + wr[i] * 0.5, w + cw + 1.0 + wr[i] * 0.9] : [w - 0.2 - wr[i] * 0.12, w + 0.02, w + 0.4 + wr[i] * 0.4, w + 0.95 + wr[i] * 0.9], A = [0, a, a * 0.9, 0];
+        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q === 0 ? (k ? 0.1 : 0.036) : q === 1 ? (k ? 0.05 : 0.04) : vergeAt(i, side, o) + 0.03), z0 + T.nz[i] * side * o]), v = 0.82 + n * 0.2, col = O.map((o, q) => [SO_SOIL[0] * v, SO_SOIL[1] * v, SO_SOIL[2] * v, A[q]]), U = pts.map(soft.uv);
+        return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
+      for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (gapped(a, side) || gapped(b, side) || cu(a) !== cu(b)) { pr = -1; continue; }
+        const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 3); pr = q; pg = g; }
+    }
+  }
+  // no strip where the asphalt goes on past the road's edge: the wide asphalt right of the finish straight, the links joining it (js/world-sosnova-obcestje.js)
+  function soPaved(i, side) {
+    const T = API.T, s = i * T.ds; for (const v of T.def.verge || []) if (v[side > 0 ? 3 : 2] === 'asphalt' && s >= v[0] - 2 && s <= v[1] + 2) return true;
+    if (!API.soAsfalt) return false; const o = T.w + (soKerb(T)[side > 0 ? 1 : 0][i] ? T.curbW : 0) + 0.7; return API.soAsfalt(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, 0.6);
+  }
+  function soAfter({ root }) {   // (after the terrain, the verges and every roadside layer)
+    const B = API.chaseBt; if (B && B.mehka && B.mehka.so) B.mehka = null; const S = soSoil; soSoil = null; if (!S) return;
+    ownRnd(() => { const t = soGritTex(); S.out.ownTex.push(t); S.soft.done(root, t); });
+  }
+
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster
   // in cream, ochre or light grey, red-tiled or dark grey roofs; the paddock's garages in rows, their doors to the straight, flat roofs; its
   // office and its hall); before the crowds and the trees, which keep clear of them
   function soExtra(o) {
     const { scen, exclPush, CR } = o, T = API.T, sk = T.def.sk || {}, R = rng(5723), st = { brook: 0, culverts: 0, pipes: 0, alders: 0, pylons: 0, spans: 0, buildings: 0 };
+    if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); API.chaseBt.mehka = h; soSoil = { soft, out: o.out }; }   // (the soft soil: the layers after this one lay their patches into it)
     soBrooks(o, st); soPower(o, st);
     const b7 = sk.bld || [], WALL = [[0.9, 0.86, 0.76], [0.85, 0.74, 0.5], [0.8, 0.8, 0.78], [0.92, 0.91, 0.88]], ROOF = [[0.56, 0.25, 0.17], [0.3, 0.3, 0.32], [0.62, 0.32, 0.2]];
     for (let k = 0; k < b7.length; k += 7) {
@@ -278,7 +404,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    sosnova: { ban: SO_BAN, at: SO_AT, nums: 0, shirts: SO_SHIRTS, smoke: false, camps: 0, seC: [1.08, 1.04, 0.88], gravel: true, gravelClip: true, noVid: true, mow: 0.6,
+    sosnova: { ban: SO_BAN, at: SO_AT, nums: 0, shirts: SO_SHIRTS, smoke: false, camps: 0, seC: [1.08, 1.04, 0.88], gravel: true, gravelClip: true, noVid: true, mow: 0.001, vg: [0.93, 0.98, 0.82], ground: soGround, verge: soVerge, after: soAfter,   // (mow: no stripes; 0 would mean the builder's own)
       woods: SO_WOODS, extra: soExtra, pad: soPad, fl: { cz: CZ }, ck: 2, air: false, tableEnkrat: true,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, none across another: its eleven slow corners stand closer than 300 m)
       flags: { stand: [{ cz: 0.7, tm: 0.2, rb: 0.1 }, { cz: 0.6, tm: 0.25, rb: 0.15 }], ga: { cz: 0.65, tm: 0.25, rb: 0.1 }, camp: { cz: 0.8, tm: 0.2 }, pole: 'cz', podium: 'cz' },
       vid: [], poles: [-100, 60, -1], runoff: ['SOSNOVÁ', 'ČESKÁ LÍPA', 'ČESKO'], straight: [-90, 50, 1],

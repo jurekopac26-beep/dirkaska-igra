@@ -104,6 +104,7 @@
   const SKID = [-51.9, -116.6, -4.5, -130.9, -2.3, -122.3, -50.6, -110.6];
   const inP = (P, x, z) => { let c = false; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) if ((P[k + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[k]) * (z - P[k + 1]) / (P[j + 1] - P[k + 1]) + P[k]) c = !c; return c; };
   const offP = (P, x, z) => { if (inP(P, x, z)) return 0; let d = 1e9; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) d = Math.min(d, segD(x, z, P[j], P[j + 1], P[k], P[k + 1])); return d; };   // (metres outside the outline)
+  A.soAsfalt = (x, z, m) => SHEET.some(P => offP(P, x, z) < m);   // (is there asphalt within m metres: js/world-sosnova.js ends its strips of soil there)
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
