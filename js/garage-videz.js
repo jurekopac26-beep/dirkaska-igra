@@ -323,8 +323,10 @@
     function* paint(i, im, nums, car) {
       const k = st.classic ? 1 : 0, B = NB[k], W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, sx = W / 1600, sy = H / 864;
       const cv = cvs[i] || (cvs[i] = document.createElement('canvas')); cv.width = W; cv.height = H;
-      const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(yield* Garage3D.bmpG(im), 0, 0); x.save(); x.scale(sx, sy); yield;
-      if (car) { yield* own(x, i, k, im, car); yield; }
+      const x = cv.getContext('2d', { willReadFrequently: true }), pic = yield* Garage3D.bmpG(im); x.drawImage(pic, 0, 0); x.save(); x.scale(sx, sy); CUT(x); yield;
+      // (25. 12. 2026: the unpacked picture (pic) for the 3D mark too: from im the browser unpacked all of it again on the page's thread, in the
+      // first px below, 50-80 ms measured with the processor 4x slower, from pic 3-6; and what is drawn is drawn step by step, CUT)
+      if (car) { yield* own(x, i, k, pic, car); CUT(x); yield; }
       const px = (X, Y) => { const d = x.getImageData(Math.round(X * sx), Math.round(Y * sy), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
       for (const [b, n] of nums[i].entries()) { yield;
         const [x0, x1] = B.bx[b], c0 = x0 + 14, lab = Math.min(x1 - 40, B.nx[b] + 400);
@@ -345,6 +347,7 @@
         while (fit() > room && f > 80) f -= 10;
         x.fillStyle = '#f4f7fb'; x.font = 'italic ' + wt + ' ' + f + 'px system-ui, sans-serif'; x.fillText(n.t, B.nx[b], B.base);
         if (n.u) { const w = x.measureText(n.t).width; x.font = 'italic 700 ' + ux + 'px system-ui, sans-serif'; x.fillText(n.u, B.nx[b] + w + 18, B.base); }
+        CUT(x);
       }
       x.restore(); return cv;
     }
