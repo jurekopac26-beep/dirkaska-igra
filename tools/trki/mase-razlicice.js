@@ -17,7 +17,8 @@
 // rear, a trailer into a car, the tractor hit while towing, rig against rig, the road train); 3 razlicice (six scenarios, cv 1-5; then
 // where along the car the knock lands: rear axle, middle, front axle), vloge (player / rival / safety car / a friend's car online); 4 ohranitev (momentum, angular momentum and energy at the knocks, cv
 // 1-5, both physics); 5 proga (the same knock in a seeded race at Spa: the plane against the track; there the race's debris counts too).
-// Units in the tables: km/h, deg, s, cm; momentum and energy as shares (%).
+// Units in the tables: km/h, deg, s, cm; momentum and energy as shares (%). A share of momentum that is not 1.00 in part 2 (0.67-1.47, classic
+// physics) is not the knock's: the tractor's tyres hold it in the same step (tlJoin, tlHoldIt), a force from outside; without them it is 1.00.
 'use strict';
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');

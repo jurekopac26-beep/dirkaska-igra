@@ -5,7 +5,8 @@
 // fold within its stop (TLK.lim, 83 deg). After 120 s: every rig has gone on (the player and the field's slowest), few rescues of the player
 // (the game's autopilot: stuck 3 s), few contacts between the rigs. Then the rig on its own (the flat test plane): braking hard in a bend
 // folds it more, never past its stop; straight on it comes back in line. And its tractor is the TITAN (its look K.lookOf('titan')): its
-// breaking parts and the garage's mounts are the TITAN's (js/cars/cisterna.js keeps a copy).
+// breaking parts and the garage's mounts are the TITAN's (js/cars/cisterna.js keeps a copy). Last its crash into the barrier: what the
+// trailer behind pushes its tractor into it again and again is one crash, not up to fifteen (tlOne in js/core.js).
 //   node tests/cisterna.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -72,6 +73,39 @@ for (const phys of ['cs', 'nova']) {
   const relS = Math.abs(L.rel);
   check(`${phys}: the rig braked hard in a bend from ${v0.toFixed(0)} km/h — the fold grows (${deg(relT)} -> ${deg(relB)} deg), never past its stop (${deg(LIM)} deg); straight on it comes back in line (${deg(relS)} deg)`,
     ok && v0 > 80 && relB > relT + 0.05 && relB <= LIM + 0.01 && relS < 0.05, ok ? '' : 'not finite');
+}
+
+// a crash into the barrier (Realistična; docs/trki-realizem.md, »Trki M4«, 6): the 30 t behind it push the tractor into it again and again (at 120 km/h
+// fifteen times in 0.13 s), and that is ONE crash: its knocks add up by their energy (js/core.js, tlOne), and so do the tank's blows on the
+// cab when it folds. A flat wide road with a barrier on its right, 2 s of Race.step, no pedals, the wheel straight; beside it the TITAN with no
+// trailer. In Simulacija (an older crash version) every push still counts whole
+{ const pts = [], g = Math.PI / 180;
+  for (let x = 0; x < 1600; x += 100) pts.push([x, 0]);
+  for (let a = -90; a < 90; a += 15) pts.push([1600 + 260 * Math.cos(a * g), 260 + 260 * Math.sin(a * g)]);
+  for (let x = 1600; x > 0; x -= 100) pts.push([x, 520]);
+  for (let a = 90; a < 270; a += 15) pts.push([260 * Math.cos(a * g), 260 + 260 * Math.sin(a * g)]);
+  const T = new C.Track({ id: 'ravnina', name: 'Ravnina, Preizkus', halfWidth: 22, points: pts, startX: 50, edgeBar: 4, walls: [[100, 1400, 1, -1.5, 20]] });
+  const crash = (m, cv, phys, th, kmh) => {
+    C.setTest({ cv });
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: m, assist: 2, seed: 9, difficulty: 1, damage: 2, phys }), c = r.player, v = kmh / 3.6, i = T.nearestIdx(750, 0); r.start();
+    const h = T.hd[i] + th * g, d = T.br[i] - 0.3 - m.len / 2 * Math.sin(th * g) - m.wid / 2 * Math.cos(th * g), kn = [];
+    c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0;
+    for (const o of [c, c.tl]) if (o) { o.vx = Math.cos(h) * v; o.vz = Math.sin(h) * v; }
+    T.query(c.x, c.z, -1, c.q);
+    C.HITS.log = (o, amt, k) => { if (o === c) kn.push(amt * k); };
+    for (let k = 0; k < 240; k++) { c.inSteer = c.inThr = c.inBrk = 0; r.step(1 / 120); }
+    C.HITS.log = null; C.setTest({ cv: null });
+    return { n: kn.length, one: kn[0] || 0, all: kn.reduce((a, b) => a + b, 0), dmg: c.dmg };
+  };
+  const TI = C.MODELS.find(m => m.id === 'titan'), pc = (x) => (100 * x).toFixed(0) + ' %';
+  for (const phys of ['cs', 'nova']) {
+    const a = crash(CI, 6, phys, 90, 60), b = crash(CI, 6, phys, 90, 120), t = crash(TI, 6, phys, 90, 120), f = crash(CI, 6, phys, 60, 200), old = crash(CI, 1, phys, 90, 120);
+    check(`${phys}: square into a barrier the rig is pushed into it many times, but it is one crash: all its knocks together 1.4 to 2.2 of the first one`, [a, b].every(o => o.n >= 8 && o.all > 1.4 * o.one && o.all < 2.2 * o.one),
+      `60 km/h ${a.n} knocks ${pc(a.one)} -> ${pc(a.all)}, 120 km/h ${b.n} knocks ${pc(b.one)} -> ${pc(b.all)}`);
+    check(`${phys}: at 120 km/h it stands it, and it is hurt 2 to 4 times as much as its tractor alone (6.7 times the energy); at 60 deg and 200 km/h, folding, it is not a wreck yet`, b.dmg < 0.45 && b.dmg > 2 * t.dmg && b.dmg < 4 * t.dmg && f.dmg < 0.75,
+      `${pc(b.dmg)}, the tractor alone ${pc(t.dmg)}; 60 deg ${pc(f.dmg)}`);
+    check(`${phys}: in Simulacija every push counts whole, as before`, old.n >= 5 && old.all > 3 * old.one, `${old.n} knocks ${pc(old.one)} -> ${pc(old.all)}`);
+  }
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

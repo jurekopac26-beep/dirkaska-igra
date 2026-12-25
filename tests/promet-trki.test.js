@@ -170,6 +170,38 @@ for (const real of [0, 1]) {
   check('a semi that lost its bumper brakes to a stop, stands and drives on; only brushed it drives on', a.st === 0 && a.stop > 1 && a.stop < 4 && a.go - a.stop > 5 && a.go - a.stop < 9 && b.stop < 0, `stopped in ${f2(a.stop)} s and ${f2(a.far)} m, stood ${f2(a.go - a.stop)} s; brushed: ${b.stop < 0 ? 'no stop' : 'stopped'}`);
 }
 
+// where in a step of the game (1/120 s: 0.46 m at 200 km/h) the two first meet must not decide the crash (Trki M4: Realistična knocks them
+// where they first touched, kFirst, as it does two cars): the car from behind into a standing vehicle, over a quarter and a tenth of its
+// width, from PL places along one step; its speed 0.1 s later. Found as deep as chance had it, the car stopped or flew past untouched
+{
+  const DT = 1 / 120, PL = 12, u = 200 * KMH, L = [];
+  C.setTest({ cv: 6 });
+  const r = race(TRACK), tf = r.tf, P = r.player;
+  for (const [name, pick] of [['car', isCar], ['bus', kind(2)]]) {
+    const v = tf.veh.find(pick); if (!v) continue;
+    for (const o of tf.veh) o.nc = o === v ? 0 : 1e9;
+    const s0 = v.s, d0 = v.d, m = v.mass;
+    for (const part of [0.25, 0.1]) {
+      let lo = 1e9, hi = 0, past = 0, mom = 0;
+      for (let k = 0; k < PL; k++) {
+        tf._whole(v); v.st = 0; v.s = s0; v.d = d0; v.v = 0; v.w = 0; v.nc = 0; tf._pose(v, 0);
+        const ch = Math.cos(v.h), sh = Math.sin(v.h), gap = 0.05 + u * DT * (1 + k / PL), d = (v.len + P.m.len) / 2 + gap, off = (v.wid + P.m.wid) / 2 - part * P.m.wid;
+        P.place(v.x - ch * d - sh * off, v.z - sh * d + ch * off, v.h); P.vx = ch * u; P.vz = sh * u; P.dmg = 0; P.hitCar = 0;
+        for (let i = 0, t = 0; i < 60 && t <= 12; i++) {
+          P.x += P.vx * DT; P.z += P.vz * DT; P.h += P.w * DT; if (v.st) tf._loose(v, DT);
+          tf._hitVeh(P, v);
+          if (P.hitCar && !t++) mom = Math.max(mom, Math.abs((P.m.mass + (P.fuelKg || 0)) * (P.vx * ch + P.vz * sh) + m * (v.vx * ch + v.vz * sh) - (P.m.mass + (P.fuelKg || 0)) * u) / ((P.m.mass + (P.fuelKg || 0)) * u)); else if (t) t++;
+        }
+        const w = Math.hypot(P.vx, P.vz); lo = Math.min(lo, w); hi = Math.max(hi, w); if (w > 0.9 * u) past++;
+      }
+      L.push({ name, part, lo: lo / KMH, hi: hi / KMH, past, mom });
+    }
+  }
+  C.setTest(null);
+  check('Realistična: a narrow knock is the same wherever in the step the two meet (within 8 km/h), never past untouched, the momentum kept (2 %)',
+    L.length >= 2 && L.every(o => o.hi - o.lo < 8 && !o.past && o.mom < 0.02), L.map(o => `${o.name} ${o.part * 100} %: ${o.lo.toFixed(0)}..${o.hi.toFixed(0)} km/h, past ${o.past}/${PL}, mom ${(o.mom * 100).toFixed(1)} %`).join('; '));
+}
+
 // the same seed, the same damage
 {
   const one = () => { const k = knock(isCar, 'front', 50 * KMH, 30 * KMH, 0); return JSON.stringify([k.dmg, k.v.dz, k.own]); };

@@ -248,6 +248,48 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       `${SP.filter(x => x.r.hits > 0).length} of ${SP.length} scenes with a knock, ${SP.reduce((a, x) => a + x.r.hits, 0)} knocks; the largest change of the energy in a knock ${se.r.dE.toExponential(1)} J (${se.name}); momentum off by at most ${sp.r.dp.toExponential(1)} kg m/s (${sp.name})`);
   }
 
+  // -- the damage by the weights (trki M4): each car takes the share of the blow its own speed changes by, 2 m' / (m + m') (carKnockFx): what wrecks a
+  // small car hardly marks a lorry; the two shares together are those of two equal cars. The versions before: the same blow for both, whatever they weigh
+  {
+    const first = (tx, ia, ib) => test(tx, () => { const { A, B } = pairOf(ia, ib, 'RR'), got = new Map(), log = C.HITS.log, all = (c) => mOf(c) + (c.tl ? c.tl.m.mass : 0);
+      SX.head(A, B, 60 / 3.6, 0); C.HITS.log = (c, amt) => got.set(c, (got.get(c) || 0) + amt);
+      try { for (let i = 1; i <= Math.round(1 / DT) && !got.size; i++) { HC.step(A, idle()); HC.step(B, idle()); C.carCollide(A, B); } } finally { C.HITS.log = log; }
+      return { a: got.get(A) || 0, b: got.get(B) || 0, q: all(B) / all(A) }; });
+    const P = [['rally', 'rally'], ['rally', 'titan'], ['titan', 'rally'], ['miska', 'kamen'], ['rally', 'cisterna']].map(([ia, ib]) => ({ n: `${ia}/${ib}`, r: first(REAL, ia, ib), s: first(SIM, ia, ib) }));
+    ok('Realistična, the damage by the weights: head on at 2 x 60 km/h (BURJA R7 with itself, TITAN and the tanker with its semi-trailer, MIŠKA with KAMEN) each car takes the share of the blow the other\'s weight gives it (their ratio that of the weights, to 1e-9) and the two together what two equal cars do; in Simulacija both take the same',
+      P.every(p => p.s.a > 0 && p.s.a === p.s.b && Math.abs(p.r.a / p.r.b / p.r.q - 1) <= 1e-9 && Math.abs((p.r.a + p.r.b) / (p.s.a + p.s.b) - 1) <= 1e-9) && P[3].r.a > 8 * P[3].r.b,
+      P.map(p => `${p.n} ${f(p.r.a, 3)} : ${f(p.r.b, 3)} (Simulacija ${f(p.s.a, 3)} : ${f(p.s.b, 3)})`).join('; '));
+  }
+
+  // -- the first touch (trki M4, kFirst): at 200 km/h a car goes 0.46 m a step, so where in the step it meets another is chance; the knock is taken
+  // in the pose the two first touched in, so chance does not make a stop, a spin or a brush past of the same crash (before: A 103 to 161 km/h and
+  // 0 to 140 deg of turn at a quarter of the width, 200 km/h; 156 to 296 km/h at 300). A into the back of a standing one, 12 places in the step
+  {
+    const spread = (kmh, off) => { const V = kmh / 3.6, vA = [], vB = [], tA = [];
+      for (let k = 0; k < 12; k++) test(REAL, () => { const { A, B } = pairOf('rally', 'rally', 'PR'); put(B, 0, 0, 0, 0); put(A, -(A.m.len + 0.3 + k / 12 * V * DT), off * A.m.wid, 0, V);
+        let i1 = 0, turn = 0, h = A.h; for (let i = 1; i <= 140 && (!i1 || i < i1 + 90); i++) { HC.step(A, idle()); HC.step(B, idle()); const u = A.vx; C.carCollide(A, B); if (!i1 && A.vx < u - 1) i1 = i;
+          turn += wrap(A.h - h); h = A.h; if (i1 && i === i1 + 12) { vA.push(A.speed * 3.6); vB.push(B.speed * 3.6); } }
+        tA.push(Math.abs(turn) * D); });
+      const mm = (a) => [Math.min(...a), Math.max(...a)]; return { n: `${kmh} km/h, ${Math.round((1 - off) * 100)} %`, vA: mm(vA), vB: mm(vB), tA: mm(tA), hit: vA.length }; };
+    const P = [[120, 0.75], [200, 0.75], [300, 0.75], [200, 0.9], [300, 0.9], [200, 0.5], [200, 0]].map(([v, off]) => spread(v, off)), w = (a) => a[1] - a[0];
+    ok('Realistična, the first touch: the same crash (A into a standing car, 10, 25, 50 and 100 % of the width, 120 to 300 km/h) comes out the same wherever in the step the two meet (12 places): A\'s and B\'s speed 0.1 s on within 2 km/h, A\'s turn within 8 deg',
+      P.every(p => p.hit === 12 && w(p.vA) <= 2 && w(p.vB) <= 2 && w(p.tA) <= 8),
+      P.map(p => `${p.n}: A ${f(p.vA[0], 0)}..${f(p.vA[1], 0)}, B ${f(p.vB[0], 0)}..${f(p.vB[1], 0)} km/h, ${f(p.tA[0], 0)}..${f(p.tA[1], 0)} deg`).join('; '));
+  }
+
+  // -- the yaw rate after a knock at most 9 rad/s (516 deg/s) in the Nova physics too (trki M4, kTurnN; before: 607 to 1015 deg/s in these scenes): a T into
+  // a standing car at its front and rear part, half the width head-on; the same mirrored; the largest rate right after a carCollide
+  {
+    const top = (kmh, kind, m) => { const V = kmh / 3.6, wA = [], wB = []; test(REAL, () => { const { A, B } = pairOf('rally', 'rally', 'PR'); A.phys = B.phys = 'nova';
+      if (kind === 'head') { put(B, 0, 0, Math.PI, V); put(A, -(A.m.len + 0.5), m * 0.5 * A.m.wid, 0, V); }
+      else { put(B, kind === 'front' ? -0.3 * B.m.len : 0.3 * B.m.len, 0, 0, 0); put(A, 0, -m * (A.m.len / 2 + B.m.wid / 2 + 0.3), m * Math.PI / 2, V); }
+      for (let i = 0; i < 60; i++) { HC.step(A, idle()); HC.step(B, idle()); C.carCollide(A, B); wA.push(Math.abs(A.w)); wB.push(Math.abs(B.w)); } });
+      return { n: `${kind} ${kmh}`, a: Math.max(...wA), b: Math.max(...wB) }; };
+    const P = []; for (const v of [120, 200]) for (const k of ['front', 'rear', 'head']) for (const m of [1, -1]) P.push(top(v, k, m));
+    ok('Realistična, Nova: the yaw rate right after a knock at most 9 rad/s, as in the classic physics (a T at the front and rear part and half the width head-on, 120 and 200 km/h, both sides)',
+      P.every(p => p.a <= 9.001 && p.b <= 9.001) && P.some(p => Math.max(p.a, p.b) > 8.9), P.map(p => `${p.n}: ${f(p.a * D, 0)}/${f(p.b * D, 0)}`).join('; ') + ' deg/s');
+  }
+
   // -- the safety car (c.sc) never loses its grip to a knock (kGripR, as kTake: no marshals and no reverse for it, the race would wait behind it):
   // the T-bone at the rear part at 120 km/h, which spins any other car, into a standing car with the mark and, beside it, without
   {
@@ -398,22 +440,24 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
   }
 
   // a thing by the road (Race.setProps: cone, tyre, bale, bstack, lamp) in the car's way, off m off its line; beside it the same run without the
-  // thing (the twin). loss: the speed lost to the twin at the last touch, % of the speed before the first. o.pre(c): before the first step; o.id: the model
+  // thing (the twin). loss: the speed lost to the twin at the last touch, % of the speed before the first. n: the steps with a touch; vo: the
+  // thing's speed after the last one against the car's; rise: how high it goes, m; most: the loss that the knock of the two masses can take at
+  // most, (1 + e) m / (M + m), % (a stack: the e of its bales). o.pre(c): before the first step; o.id: the model
   function prop(tx, kind, kmh, off, secs, o) {
     return test(tx, () => {
       const mk = (withProp) => { const race = mkRace(o && o.id), P = race.player; placeCar(P, OV.px[I0], 0, 0, kmh / 3.6); if (o && o.pre) o.pre(P);
         if (withProp) { race.setProps([{ kind, x: P.x, z: P.z, yaw: 0, col: 0, i: I0 }], null); const K = race.props[0].K, ahead = P.circles[P.circles.length - 1] + P.rad + (K.reach || K.rh) + 0.6;
           race.setProps([{ kind, x: P.x + ahead, z: off, yaw: 0, col: 0, i: I0 }], null); }
         return race; };
-      const A = mk(true), B = mk(false), P = A.player, Q = B.player, L = [];
-      let first = 0, last = 0, fast = -Infinity, v0 = 0, st1 = null, nan = false, loss = 0;
+      const A = mk(true), B = mk(false), P = A.player, Q = B.player, L = [], b = A.props[0], K = b.K, y0 = b.y, most = 100 * (K.kick || 1 + (K.e || 0.12)) * K.m / (P.m.mass + (P.fuelKg || 0) + K.m);
+      let first = 0, last = 0, fast = -Infinity, v0 = 0, st1 = null, nan = false, loss = 0, n = 0, vo = 0, rise = 0;
       for (let k = 1; k <= Math.round(secs / DT); k++) {
-        const vb = Math.hypot(P.vx, P.vz); stepR(A, k); stepR(B, k);
-        if (P.hitDebris > 0) { last = k; if (!first) { first = k; v0 = vb; st1 = sv(P); } loss = (Math.hypot(Q.vx, Q.vz) - Math.hypot(P.vx, P.vz)) / v0 * 100; }
+        const vb = Math.hypot(P.vx, P.vz); stepR(A, k); stepR(B, k); rise = Math.max(rise, b.y - y0);
+        if (P.hitDebris > 0) { last = k; n++; vo = Math.hypot(b.vx, b.vz) / Math.hypot(P.vx, P.vz); if (!first) { first = k; v0 = vb; st1 = sv(P); } loss = (Math.hypot(Q.vx, Q.vz) - Math.hypot(P.vx, P.vz)) / v0 * 100; }
         fast = Math.max(fast, Math.hypot(P.vx, P.vz) - Math.hypot(Q.vx, Q.vz)); if (!fin(P)) nan = true;
         L.push(stateLine(P) + '|' + stateLine(A.props[0]) + (P.tl ? '|' + stateLine(P.tl) : ''));
       }
-      return { first, last, loss, fast, nan, st1, L, end: [loss, P.x, P.z, P.h * D, Math.hypot(P.vx, P.vz) * 3.6] };
+      return { first, last, loss, fast, nan, st1, L, n, vo, rise, most, end: [loss, P.x, P.z, P.h * D, Math.hypot(P.vx, P.vz) * 3.6] };
     });
   }
   // the first touch of a thing by the road, the car's and the thing's energy (fizika-5, 27. 11.): gain: what the car and the thing have more after
@@ -436,13 +480,13 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     });
   }
   {
-    const s5 = touch(REAL, 'isign', 5), s120 = touch(REAL, 'isign', 120), q5 = touch(SIM, 'isign', 5), q120 = touch(SIM, 'isign', 120), mv = touch(REAL, 'bale', 60, [16, 0, 0, 0.05]);
-    ok('Realistična, a stack that a slow car touches (a board on three blocks, isign, at 5 km/h): the car and the pieces together have no more energy than the car came with (1 J) and the pieces fly apart slower than the stack\'s own scatter (under 3 m/s); a hard hit (120 km/h) scatters them as in Simulacija (the same to 1e-9); Simulacija is as it was (its slow touch still flings them, 3 m/s or more)',
-      !!(s5 && s120 && q5 && q120) && s5.parts === 4 && !s5.nan && !s120.nan && s5.gain <= 1 && s5.side < 3 && s120.side >= 3 && Math.abs(s120.side - q120.side) <= 1e-9 && q5.side >= 3,
+    const s5 = touch(REAL, 'isign', 5), s120 = touch(REAL, 'isign', 120), q5 = touch(SIM, 'isign', 5), q120 = touch(SIM, 'isign', 120), mv = touch(REAL, 'bale', 60, [16, 0, 0, 0.05]), mb = touch(REAL, 'bboard', 60, [16, 0, 0, 0.05]);
+    ok('Realistična, a stack that a slow car touches (a board on three blocks, isign, at 5 km/h): the car and the pieces together have no more energy than the car came with (1 J) and the pieces fly apart slower than the stack\'s own scatter (under 3 m/s); a hard hit (120 km/h) scatters them as in Simulacija (within 2 %: since M4 the air slows what flies); Simulacija is as it was (its slow touch still flings them, 3 m/s or more)',
+      !!(s5 && s120 && q5 && q120) && s5.parts === 4 && !s5.nan && !s120.nan && s5.gain <= 1 && s5.side < 3 && s120.side >= 3 && Math.abs(s120.side - q120.side) <= 0.02 * q120.side && q5.side >= 3,
       s5 && s120 && q5 && q120 ? `5 km/h: the pair ${f(s5.gain, 1)} J, the pieces sideways up to ${f(s5.side)} m/s (Simulacija ${f(q5.gain, 1)} J, ${f(q5.side)} m/s); 120 km/h: ${f(s120.side)} m/s (Simulacija ${f(q120.side)})` : 'no touch');
-    ok('Realistična, a thing the car catches up with (a bale sliding ahead at 16 m/s, the car at 60 km/h): the limit of the thing\'s speed holds it below the speed it came with, and that does not push the car on: the car is no faster than its twin without the thing (1e-9) and the car and the thing together have no more energy than before the touch',
-      !!mv && !mv.nan && mv.v0 < 60 / 3.6 && mv.v1 < mv.v0 && mv.dx <= 1e-9 && mv.gain <= 1e-6,
-      mv ? `the bale ${f(mv.v0)} to ${f(mv.v1)} m/s; the car against its twin ${mv.dx.toExponential(1)} m/s; the pair ${f(mv.gain, 1)} J` : 'no touch');
+    ok('Realistična, a thing the car catches up with (sliding ahead at 16 m/s, the car at 60 km/h): a bale goes on faster than it came (since M4 nothing holds its speed), a braking board (its legs in the ground: K.vmax, 8 m/s) is held below the speed it came with, and neither pushes the car on: the car is no faster than its twin without the thing (1e-9) and the car and the thing together have no more energy than before the touch',
+      !!mv && !!mb && mv.v1 > mv.v0 && mb.v1 < mb.v0 && [mv, mb].every(q => !q.nan && q.v0 < 60 / 3.6 && q.dx <= 1e-9 && q.gain <= 1e-6),
+      mv && mb ? [['the bale', mv], ['the board', mb]].map(([n, q]) => `${n} ${f(q.v0)} to ${f(q.v1)} m/s; the car against its twin ${q.dx.toExponential(1)} m/s; the pair ${f(q.gain, 1)} J`).join('; ') : 'no touch');
   }
   const KINDS = ['cone', 'tyre', 'bale', 'bstack', 'lamp'], pr = {};
   for (const kind of KINDS) for (const kmh of [60, 120, 200]) pr[kind + '-' + kmh] = { name: kind + '-' + kmh, kind, r: prop(REAL, kind, kmh, 0, 1.2), a: kind === 'bstack' ? null : prop(REAL, kind, kmh, 0.6, 1.2), b: kind === 'bstack' ? null : prop(REAL, kind, kmh, -0.6, 1.2) };
@@ -451,9 +495,25 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     const l = (k) => pr[k].r.loss, sim = prop(SIM, 'cone', 120, 0, 1.2);
     ok('Realistična, the things by the road: a cone, a tyre, a bale, a stack of bales and a lamp post never speed the car up (15 scenes: 60, 120, 200 km/h, beside each the same run without the thing); 0.6 m off the car\'s line to the left and to the right gives mirror images at the first touch (1e-9); no NaN',
       Pq.every(x => x.r.first > 0 && !x.r.nan && x.r.fast <= 1e-9) && off.every(x => dm(x) <= 1e-9 && !x.a.nan && !x.b.nan), `the most gained on the twin ${fa.r.fast.toExponential(1)} m/s (${fa.name}); left and right off by at most ${dm(m).toExponential(1)} (${m.name})`);
-    ok('Realistična, the things by the road, limits: the car loses the speed the thing\'s mass takes: a cone under 0.5 %, a bale under 3.5 %, the heavier thing more at the same speed (cone, tyre, bale, stack) and every one less at 200 than at 60 km/h; Simulacija takes 20 times more at a cone',
-      [60, 120, 200].every(v => l('cone-' + v) > 0 && l('cone-' + v) < 0.5 && l('bale-' + v) < 3.5 && l('cone-' + v) < l('tyre-' + v) && l('tyre-' + v) < l('bale-' + v) && l('bale-' + v) < l('bstack-' + v)) && KINDS.every(k => l(k + '-200') < l(k + '-60')) && sim.loss > 20 * l('cone-120'),
-      `60 / 120 / 200 km/h: ${KINDS.map(k => `${k} ${[60, 120, 200].map(v => f(l(k + '-' + v), 2)).join(' / ')} %`).join('; ')}; Simulacija, a cone at 120: ${f(sim.loss, 2)} %`);
+    ok('Realistična, the things by the road, limits: the car loses the speed the thing\'s mass takes: a cone under 0.5 %, a bale under 3.5 %, the heavier thing more at the same speed (cone, tyre, bale, stack) and none more than the knock of the two masses can take, (1 + e) m / (M + m), at 60, 120 and 200 km/h (up to M4 the thing\'s speed was held at 18 m/s: less at 200 than at 60); Simulacija takes 20 times more at a cone',
+      [60, 120, 200].every(v => l('cone-' + v) > 0 && l('cone-' + v) < 0.5 && l('bale-' + v) < 3.5 && l('cone-' + v) < l('tyre-' + v) && l('tyre-' + v) < l('bale-' + v) && l('bale-' + v) < l('bstack-' + v)) && Pq.every(x => x.r.loss <= x.r.most) && sim.loss > 20 * l('cone-120'),
+      `60 / 120 / 200 km/h: ${KINDS.map(k => `${k} ${[60, 120, 200].map(v => f(l(k + '-' + v), 2)).join(' / ')} (at most ${f(pr[k + '-60'].r.most, 2)}) %`).join('; ')}; Simulacija, a cone at 120: ${f(sim.loss, 2)} %`);
+    // M4 (25. 12.; docs/trki-realizem.md, 20): up to then a cone touched the car in 26 to 30 steps, rose 3.6 m and flew off at 18 m/s at most: a car at 200 km/h drove through it
+    const li = off.filter(x => x.kind !== 'lamp'), all = li.flatMap(x => [x.r, x.a, x.b]), lo = (q) => `${f(Math.min(...q))} to ${f(Math.max(...q))}`;
+    ok('Realistična, a light thing is knocked away, not pushed along at the bumper (M4): a cone, a tyre and a bale, dead ahead and 0.6 m off the car\'s line to either side, at 60, 120 and 200 km/h, touch the car in one step; dead ahead they leave faster than the car, 1 to 1.4 times its speed (the goals with sources: 1 to 1.8), and none rises over 2.3 m',
+      li.length === 9 && all.every(q => q.n === 1 && q.rise < 2.3) && li.every(x => x.r.vo >= 1 && x.r.vo < 1.4),
+      `steps ${lo(all.map(q => q.n))}; the speed dead ahead ${lo(li.map(x => x.r.vo))} of the car's; the rise ${lo(all.map(q => q.rise))} m`);
+    // M4: the barrier held a thing while its middle was under the fence's top (3.2 m); a lamp post's middle stands 4 m up: it went 5.4 m through the fence and was set back in one step once it lay lower (propStep)
+    const pole = (tx, kind, side, kmh) => test(tx, () => {
+      const r = mkRace(), P = r.player, h = side * 20 * Math.PI / 180, z0 = side * 1.3, q = {}; placeCar(P, OV.px[I0], z0, h, kmh / 3.6);
+      const ahead = P.circles[P.circles.length - 1] + P.rad + 0.8; r.setProps([{ kind, x: P.x + Math.cos(h) * ahead, z: z0 + Math.sin(h) * ahead, yaw: 0, col: 0, i: I0 }], null);
+      const b = r.props[0]; let over = -Infinity, jump = 0, hit = 0;
+      for (let k = 1; k <= 480; k++) { const x = b.x, z = b.z, v = Math.hypot(b.vx, b.vz); stepR(r, k); if (P.hitDebris > 0) hit++; OV.query(b.x, b.z, I0, q);
+        over = Math.max(over, Math.abs(q.d) - (q.d > 0 ? q.br : q.bl) + b.K.rh); if (hit && !(P.hitDebris > 0)) jump = Math.max(jump, Math.hypot(b.x - x, b.z - z) - Math.max(v, Math.hypot(b.vx, b.vz)) * DT); }
+      return { over, jump, hit }; });
+    const po = ['lamp', 'mlamp'].flatMap(k => [1, -1].flatMap(s => [120, 200].map(v => pole(REAL, k, s, v)))), wo = (w) => Math.max(...po.map(p => p[w]));
+    ok('Realistična, a lamp post knocked at the barrier stays inside it (M4): a heavy and a light one, 1.9 m from the barrier, the car 20 deg toward it at 120 and 200 km/h, to the left and to the right, never stand over 2 cm beyond its line and are never set back by over 5 cm in a step',
+      po.length === 8 && po.every(p => p.hit > 0 && p.over < 0.02 && p.jump < 0.05), `beyond the line at most ${f(wo('over'), 3)} m, set back at most ${f(wo('jump'), 3)} m a step`);
   }
 
   // a loose part (Race.spawnDebris: shed by a car 12 m ahead at the same speed) in the car's way; beside it the same run without the part (the

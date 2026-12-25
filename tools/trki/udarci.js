@@ -16,6 +16,7 @@ const ids = !a2 || a2 === '10' ? TEN.filter((t) => ids0.includes(t)).concat(ids0
 const secs = +(process.argv[3] || 120), only = process.argv[4] ? process.argv[4].split(',') : null;
 const by = new Map(), all = { n: 0, raw: 0, ev: 0, list: [] };
 const PULSE = (process.env.SUNEK || '0.25,0.55,0').split(',').map(Number);   // (sunek volana: od, do sekund; 1 = s polnim plinom)
+if (process.env.CV) C.setTest({ cv: +process.env.CV });   // (CV=6: Realistična, privzeta različica igre; brez: jedrova privzeta, Simulacija)
 const SEME = +(process.env.SEME || 0);   // (drugo seme = druga vrsta dirk; IZPIS=json: na koncu še vrstica s seštevki po modelih, za umerjanje HITS.raw)
 let now = 0;
 C.HITS.log = (c, amt, k) => {

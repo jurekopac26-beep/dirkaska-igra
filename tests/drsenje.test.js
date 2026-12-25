@@ -4,11 +4,14 @@
 // enaki. Številke meritev: node tools/trki/drsenje.js. Vožnjo brez dotika varuje še tests/brez-dotika.test.js.
 // Speljevanje (pregled #2171): pri majhni hitrosti je trenje ob ograji tako kot v jedru, zato avto, ki stoji z nosom 10, 20 ali 30° v
 // ograji, s polnim plinom odpelje skoraj tako kot brez modula; polno trenje snovi velja od V_POLNO m/s drsenja naprej, prehod je zvezen.
+// Zasuk ob jeklu (Trki M4): jeklena ograja avto ob prvem dotiku in pri speljevanju poravna in spusti, v ustaljenem drsenju zavira kot prej.
 //   node tests/drsenje.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
 const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
+const SIM = require('./lib/sim.js');
 const { ovinek, ravnina, speljevanje, daljni } = require('../tools/trki/drsenje.js');
+const { trk } = require('../tools/trki/snovi.js');
 
 const nalozi = (src) => new Function('module', 'exports', 'require', src + '\n;return { C: Core, S: typeof TRKI_DRSENJE !== "undefined" ? TRKI_DRSENJE : null };')({ exports: {} }, {}, require);
 const { C, S } = nalozi(coreSource());
@@ -21,6 +24,8 @@ function check(name, cond, detail) { checks.push(!!cond); console.log(`${cond ? 
 const st = (r) => JSON.stringify(r.stanje), f1 = (v) => (v == null ? '-' : v.toFixed(1)), f2 = (v) => (v == null ? '-' : v.toFixed(2));
 const JEKLO = 0, BETON = 1, GUME = 2, BALE = 3, LES = 4, MU0 = 0.25;
 const rav = (core, sn, o) => ravnina(core, Object.assign({ sn, kmh: 150, cv: 6 }, o));
+// isti poskus z jeklom brez zasuka (zas, Trki M4): samo trenje, kot v C4
+const brezZas = (fn) => { const t = S.tabela[JEKLO], z = t.zas; delete t.zas; try { return fn(); } finally { t.zas = z; } };
 
 // ---- modul: tabela na enem mestu, katera snov kot katera, potek trenja s trajanjem dotika
 check('modul je naložen pred jedrom (index.html)', !!S && typeof S.mu === 'function' && typeof S.korak === 'function' && typeof S.prag === 'function');
@@ -50,8 +55,9 @@ check('stran brez js/trki/drsenje.js: jedro se naloži (varovalka typeof)', !!br
 
 // ---- Realistična (cv 6), speljevanje: avto stoji z nosom 10, 20 ali 30° v ograji, poln plin, brez volana (pregled #2171: prej je obstal)
 for (const kot of [10, 20, 30]) {
-  const p = speljevanje(brez.C, { sn: BETON, kot }), r = [JEKLO, BETON, GUME].map(sn => speljevanje(C, { sn, kot }));
-  check(`speljevanje, nos ${kot}° v ograji: jeklo, beton in gume po 10 s vsaj 95 % poti brez modula, ob ograji, brez NaN`,
+  const p = speljevanje(brez.C, { sn: BETON, kot }), r = [JEKLO, BETON, GUME].map(sn => brezZas(() => speljevanje(C, { sn, kot }))), z = speljevanje(C, { sn: JEKLO, kot });
+  check(`speljevanje, nos ${kot}° v jekleni ograji: ta avto poravna, zato odpelje prej kot ob betonu (Trki M4)`, !z.nan && z.stik > 2 && z.pot[4] > r[1].pot[4] * (kot > 10 ? 3 : 1.1) && z.pot[10] > r[1].pot[10], `pot po 4 s ${f1(z.pot[4])} : ${f1(r[1].pot[4])} m, po 10 s ${f1(z.pot[10])} : ${f1(r[1].pot[10])} m`);
+  check(`speljevanje, nos ${kot}° v ograji: jeklo (brez zasuka), beton in gume po 10 s vsaj 95 % poti brez modula, ob ograji, brez NaN`,
     p.stik > 2 && p.pot[10] > 20 && r.every(x => !x.nan && x.stik > 2 && x.pot[10] >= 0.95 * p.pot[10] && x.pot[10] <= p.pot[10] + 0.5 && x.kmh[10] >= 0.9 * p.kmh[10] && x.pot[4] >= 0.9 * p.pot[4]),
     `po 10 s: brez ${f1(p.pot[10])} m, jeklo ${f1(r[0].pot[10])}, beton ${f1(r[1].pot[10])}, gume ${f1(r[2].pot[10])} m (${f1(r[2].kmh[10])} km/h)`); }
 { const p = speljevanje(brez.C, { sn: GUME, kot: 20, vzvratno: true }), g = speljevanje(C, { sn: GUME, kot: 20, vzvratno: true }), a = speljevanje(brez.C, { sn: GUME, kot: 20, dt: 1 / 60 }), b = speljevanje(C, { sn: GUME, kot: 20, dt: 1 / 60 });
@@ -74,7 +80,9 @@ for (const sn of [JEKLO, BETON, GUME, BALE, LES]) { N[sn] = rav(C, sn); P[sn] = 
   check('ograja zavira bolj kot prej, beton bolj kot jeklo, gume bolj kot beton', p.v3 > j.v3 + 2 && j.v3 > b.v3 + 1 && b.v3 > g.v3 + 1, `po 3 s od 150 km/h: prej ${f1(p.v3)}, jeklo ${f1(j.v3)}, beton ${f1(b.v3)}, gume ${f1(g.v3)} km/h`);
   check('bale do zadnje števke kot gume, les kot jeklo (OCENA, OGRAJE_DATA.kot)', st(N[BALE]) === st(g) && st(N[LES]) === st(j));
   check('brez modula: med drsenjem vse snovi do zadnje števke enake (naslon kot prej; snov tam loči samo udarec, C2)', [JEKLO, GUME, BALE, LES].every(sn => P[sn].v1 === p.v1 && P[sn].v2 === p.v2 && P[sn].v3 === p.v3 && P[sn].stik === p.stik));
-  check('prvi dotik: korak dotika do zadnje števke kot brez modula (brez skoka hitrosti)', [JEKLO, BETON, GUME].every(sn => N[sn].prvi && JSON.stringify(N[sn].prvi) === JSON.stringify(P[sn].prvi)));
+  const jz = brezZas(() => rav(C, JEKLO));
+  check('prvi dotik: korak dotika do zadnje števke kot brez modula (brez skoka hitrosti; jeklo brez zasuka)', [[jz, JEKLO], [b, BETON], [g, GUME]].every(([r, sn]) => r.prvi && JSON.stringify(r.prvi) === JSON.stringify(P[sn].prvi)));
+  check('zasuk ob jeklu ustaljenega drsenja ne spremeni: od 150 km/h po 1, 2 in 3 s na 1 km/h enako', Math.abs(j.v1 - jz.v1) < 1 && Math.abs(j.v2 - jz.v2) < 1 && Math.abs(j.v3 - jz.v3) < 1, `po 3 s ${f1(j.v3)} : ${f1(jz.v3)} km/h`);
   check('hitrost v prvi sekundi pade zvezno (nič več kot 12 km/h pod stanjem brez modula)', [j, b, g].every(r => r.v1 <= p.v1 && p.v1 - r.v1 < 12), `po 1 s: prej ${f1(p.v1)}, gume ${f1(g.v1)} km/h`);
   check('brez lepljenja: po obratu volana avto ograjo zapusti v manj kot 0,5 s', [j, b, g].every(r => r.odhod != null && r.odhod < 0.5), `jeklo ${f2(j.odhod)}, beton ${f2(b.odhod)}, gume ${f2(g.odhod)} s`);
   check('ob ograji se ne ustavi in ne gre nazaj', [j, b, g].every(r => !r.nazaj && r.vMin > 60), `najmanj ${f1(g.vMin)} km/h`);
@@ -102,6 +110,19 @@ for (const sn of [JEKLO, BETON, GUME, BALE, LES]) { N[sn] = rav(C, sn); P[sn] = 
   check('R 60 m: avto pride skozi ovinek (ne obtiči)', b.ovinekS != null && j.ovinekS != null && b.vMin > 60 && j.vMin > 60, `najmanj beton ${f1(b.vMin)}, jeklo ${f1(j.vMin)} km/h`);
   const b30 = ovinek(C, { R: 30, sn: BETON, kaj: 'po ograji' }), p30 = ovinek(brez.C, { R: 30, sn: BETON, kaj: 'po ograji' });
   check('R 30 m, beton: po ograji počasneje kot prej in skozi ovinek', b30.skupajS > p30.skupajS && b30.ovinekS != null, `${f2(p30.skupajS)} -> ${f2(b30.skupajS)} s (odprto: še hitreje kot po cesti, udarci)`); }
+
+// ---- jeklo avto poravna in spusti (Trki M4, odstopanje 4): vogal, ki se nasloni, mu ob prvem dotiku in pri speljevanju da ves zasuk
+{ const w = 0.3, c = {}, prvi = [0, 1, 2, 3, 4, -1, 9].map(sn => S.zasuk(c, sn, 30, w)).join(); let pada = true, p = 1;
+  for (let k = 0; k < 60; k++) { S.korak(c, true, 1 / 120); const z = S.zasuk(c, JEKLO, 30, w); if (z > p || z < w - 1e-12) pada = false; p = z; }
+  check('zasuk: ob prvem dotiku jeklo in les ves, druge snovi in neznana delež jedra; v ustaljenem drsenju povsod delež jedra, pri speljevanju spet ves', prvi === '1,0.3,0.3,0.3,1,0.3,0.3' && pada && Math.abs(p - w) < 1e-12 && S.zasuk(c, JEKLO, S.V_NIC, w) === 1 && S.zasuk(c, JEKLO, -S.V_NIC, w) === 1 && S.zasuk(c, BETON, 0, w) === w);
+  const trci = (cv, sn, th, kmh) => { Math.random = SIM.seeded(20261223); C.setTest({ cv }); return trk(C, sn, th, kmh || 100, 1, 'rally'); };
+  const K = [15, 20, 25], z = K.map(th => trci(6, JEKLO, th)), b = brezZas(() => K.map(th => trci(6, JEKLO, th)));
+  const opis = (r) => (r.izh == null ? 'ostane ob njej' : `${f1(r.izh)}° po ${f2(r.stik)} s`);
+  check('jeklo, 15–25° pri 100 km/h: avto ograjo zapusti v 0,6 s, stran od nje', z.every(r => r.izh > 0.3 && r.izh < 20 && r.stik < 0.6), z.map(opis).join(', ') + '; brez zasuka: ' + b.map(opis).join(', '));
+  check('jeklo, 15–25° pri 100 km/h: ostane 45–85 % hitrosti, z ograjo brez dodane energije', z.every(r => r.ost >= 0.45 && r.ost <= 0.85 && r.eDod <= 1e-9), z.map(r => (r.ost * 100).toFixed(0) + ' %').join(', '));
+  const nova = (fn) => { const Race = C.Race; C.Race = class extends Race { constructor(t, o) { super(t, Object.assign({}, o, { phys: 'nova' })); } }; try { return fn(); } finally { C.Race = Race; } };
+  const vsi = () => [1, 2, 3, 4, 5].map(cv => st(trci(cv, JEKLO, 20))).join() + nova(() => st(trci(6, JEKLO, 20)));
+  check('jeklo: drugi načini trkov in nova fizika do zadnje števke kot brez zasuka', vsi() === brezZas(vsi)); }
 
 // ---- drugi načini trkov (cv 1–5): nič se ne spremeni, snov ograje ne vpliva
 for (const cv of [1, 2, 3, 4, 5]) {
