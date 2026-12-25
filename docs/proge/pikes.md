@@ -331,7 +331,11 @@ Samo videz, obe cesti (`pikes`, `pikesg`). Os, širina, višine, ograje, rob trk
 
 **Vir**: lega cest, melišča (OSM way 418797484) in jezera © OpenStreetMap contributors (ODbL 1.0), višine Copernicus DEM GLO-30; zasluge so v `README.md`. Barve, oblika skal in rastja so ocena, ne meritev.
 
-**Meritev** (`browser/perf.test.mjs`, telefon): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč, največ 196 in 788 tisoč; makadam 159 in 642 tisoč, največ 182 in 806 tisoč (meja 300 in 900 tisoč). Test je rdeč do novega goldna, ker je v `tests/golden/perf.json` še staro stanje; isto velja za prstna odtisa v `world.test.mjs`.
+**Meritev** (`browser/perf.test.mjs`, telefon): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč, največ 196 in 788 tisoč; makadam 160 in 643 tisoč, največ 181 in 825 tisoč (meja 300 in 900 tisoč). Test je rdeč do novega goldna, ker je v `tests/golden/perf.json` še staro stanje; isto velja za prstna odtisa v `world.test.mjs`.
+
+**Pobočja, kamor zapelje avto**: nove skale, šopi in debla so tam nižji od 0,42 m, parkirani avti ne stojijo v njih. Zato del parkiranih avtov ob cesti stoji drugje kot prej (samo videz, trki so enaki).
+
+**Odprto, `def.hills` na asfaltu**: `world.test.mjs` zahteva, da je mehka meja v `js/tracks/pikes.js` enaka izračunu iz sveta. Nove oblike ob cesti izračun spremenijo, zato je ta pregled rdeč (pred krogom je bil zelen). `node tools/pikes-hribi.mjs` bi ga ozelenil, a bi premaknil mejo, do kam avto zapelje v hrib; največja razlika je 1,06 m. Ni zapisano, ker rob trka ostane enak.
 
 **Ostane**: na zasneženem vrhu je nasip ponekod še gladek; svetlobni prehod med soncem in senco oblaka je na snegu precej močan.
 
