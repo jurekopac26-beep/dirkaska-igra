@@ -483,7 +483,7 @@
     }
     // (on the road down in a cutting, or within m of its edge: the roadside plants keep off it on both sides of the track)
     const naSpodnji = (x, z, m) => { for (const b of P.br) { const dx = x - b.x, dz = z - b.z, l = dx * b.nx + dz * b.nz; if (Math.abs(dx * b.tx + dz * b.tz) < 3.6 + m && l > -b.r0 - m && l < b.r1 + m) return true; } return false; };
-    const bankine = [];
+    const bankine = [], bregovi = [];
     for (const b of P.br) {   // the track on a bridge over a road: the deck under the road and its verges, the abutments, and the road down in its cutting (nrH)
       const i = b.i, hd = T.hd[i], Wd = T.bl[i] + T.br[i] + 7, off = (T.br[i] - T.bl[i]) / 2, cx = b.x + b.nx * off, cz = b.z + b.nz * off, g = scen.get(cx, cz);
       let y = 1e9; for (let k = -4; k <= 4; k++) y = Math.min(y, T.hy[(i + k + N) % N]);   // (the deck stays under the road on a gradient: its top at the lowest point of the span)
@@ -633,10 +633,12 @@
       const p = A.concat(B.slice().reverse()), X = p.map(e => e[0]), Z = p.map(e => e[1]); ceste.push({ w, c, u, A, B, p, crte: (def.javneCrte || '')[nJ - 1], x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
     }
     const naPark = (x, z, m) => { for (const K of parks) if (inPark(K, x, z, m)) return true; for (const K of ceste) if (inPark(K, x, z, m)) return true; return naKraku(x, z, m + 0.8); };
+    const bazeni = (def.vode || []).map(q => { const p = []; for (let k = 0; k < q.length; k += 2) p.push([q[k], q[k + 1]]); const X = p.map(e => e[0]), Z = p.map(e => e[1]); return { p, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
     // Döttinger Höhe: a farm fence along the fields on both sides of the long straight (wooden posts, two rails)
     for (const side of [-1, 1]) { let pv = null;
       for (let d = 17930; d < 19560; d += 4) {
         const [x, z, i] = onSide(sAt(d), side, 10.5); if (nrLC(x, z) === 1 || excluded(x, z) || nrSlope(x, z) > 0.5 || (OK && OK.on(x, z, 0.3)) || naPark(x, z, 0.3) || P.br.some(b => Math.abs((x - b.x) * b.tx + (z - b.z) * b.tz) < 16)) { pv = null; continue; }   // (not across a road's cutting, a car park, a yard or a driveway)
+        if (bazeni.some(K => inPark(K, x, z, 2))) { pv = null; exclPush(x, z, 1.2); continue; }   // (nor through a pond; its spot stays excluded, so that the forest's draws stay as they were)
         const y = nrGround(x, z), g = scen.get(x, z), wd = [0.44, 0.35, 0.25]; box(g, x, y - 0.15, z, 0.12, 1.35, 0.12, T.hd[i], wd, null, true);
         if (pv) { const dx = x - pv[0], dz = z - pv[2], L = Math.hypot(dx, dz), rt = Math.atan2(dz, dx), mx = (x + pv[0]) / 2, mz = (z + pv[2]) / 2, my = (y + pv[1]) / 2;
           for (const hh of [0.5, 0.98]) box(g, mx, my + hh, mz, L, 0.07, 0.05, rt, [0.5, 0.4, 0.29], null, true); }
@@ -815,6 +817,19 @@
             for (const hh of [h * 0.35, h * 0.68, h]) { const A = [pv[0], pv[1] + hh - 0.05, pv[2]], B = [x, y + hh - 0.05, z];
               for (const sg of [1, -1]) g.quadO(A, B, [B[0], B[1] + 0.03, B[2]], [A[0], A[1] + 0.03, A[2]], w, [(A[0] + B[0]) / 2 - sg * dz / L, A[1], (A[2] + B[2]) / 2 + sg * dx / L]); } }
           pv = [x, y, z]; } } }
+      // ditches (def.jarki): a dark, damp strip 0.9 m wide on the ground; ponds (def.vode, retention basins): level water as high as the highest ground on its edge and round it
+      // a low bank of earth and grass that runs out into the ground. Outlines and lines from OpenStreetMap; the water's level, the bank and the ditch's width are an estimate
+      for (const q of def.jarki || []) for (let k = 0; k + 3 < q.length; k += 2) { const [ax, az, bx, bz] = q.slice(k, k + 4), l = Math.hypot(bx - ax, bz - az) || 1, ox = -(bz - az) / l * 0.45, oz = (bx - ax) / l * 0.45;
+        lay(pk.get(ax, az), [[ax + ox, az + oz], [bx + ox, bz + oz], [bx - ox, bz - oz], [ax - ox, az - oz]], [0.5, 0.47, 0.33], (p) => [p[0], nrGround(p[0], p[1]) + 0.07, p[1]]);
+        for (let e = 0; e <= l; e += 1.5) nrLate.push([ax + (bx - ax) * e / l, az + (bz - az) * e / l, 1.6]); nPr.things++; }
+      for (const { p } of bazeni) {
+        const cx = p.reduce((a, b) => a + b[0], 0) / p.length, cz = p.reduce((a, b) => a + b[1], 0) / p.length, g = scen.get(cx, cz), y = Math.max(...p.map(e => nrGround(e[0], e[1]))) + 0.06, m = p.length;
+        let ar = 0; for (let k = 0; k < m; k++) { const a = p[k], b = p[(k + 1) % m]; ar += a[0] * b[1] - b[0] * a[1]; } const sg = ar > 0 ? 1 : -1;
+        const ven = (k, o) => { const a = p[(k + m - 1) % m], b = p[(k + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[k][0] + (b[1] - a[1]) / l * o * sg, p[k][1] - (b[0] - a[0]) / l * o * sg]; };   // (the outline moved o metres outwards)
+        for (const t of THREE.ShapeUtils.triangulateShape(p.map(e => new THREE.Vector2(e[0], e[1])), [])) g.triUp(...t.map(e => [p[e][0], y, p[e][1]]), [[0.2, 0.27, 0.28], [0.2, 0.27, 0.28], [0.2, 0.27, 0.28]]);
+        const br = []; for (let k = 0; k <= m; k++) { const a = p[k % m], b = ven(k % m, 0.45), c = ven(k % m, 1.6); br.push([[a[0], y - 0.02, a[1]], [b[0], y + 0.1, b[1]], [c[0], nrGround(c[0], c[1]) - 0.08, c[1]]]); }
+        bregovi.push(br);
+        nrLate.push([cx, cz, Math.max(...p.map(e => Math.hypot(e[0] - cx, e[1] - cz))) + 1.6]); nPr.things++; }
       pk.addTo(root, aMat, false, true);
       const steel = [0.72, 0.74, 0.76], white = [0.94, 0.94, 0.92], red = [0.8, 0.12, 0.1], stone = [0.6, 0.57, 0.51];
       for (const [kind, x, z, kot, L] of def.predmeti || []) {
@@ -829,6 +844,8 @@
           for (const h of [0.3, 0.7, 1.1]) box(g, x, y + h, z, L, 0.06, 0.05, kot, steel);
         } else if (kind === 2) {   // the wayside cross of stone, facing the road (its height from OpenStreetMap)
           const hd = T.hd[T.nearestIdx(x, z)]; box(g, x, y - 0.3, z, 1.0, 0.5, 0.8, hd, [0.52, 0.5, 0.45]); box(g, x, y + 0.2, z, 0.52, L - 0.2, 0.34, hd, stone); box(g, x, y + L * 0.62, z, 1.45, 0.46, 0.32, hd, stone);
+        } else if (kind === 5) {   // a video wall on a pole, blank and dark, turned to the drivers coming up (its size, height and angle: an estimate)
+          const hd = T.hd[T.nearestIdx(x, z)]; box(g, x, y - 0.3, z, 0.3, 3.3, 0.3, hd, steel, null, true); box(g, x, y + 3, z, 0.34, 2.3, 4, hd, [0.13, 0.14, 0.16], [0.4, 0.41, 0.43]); nrLate.push([x, z, 3]);
         } else {   // a radio mast: a slim tapered pole with aerials
           cyl(g, x, y - 0.3, z, 0.34, 20.3, 8, steel, null, 0.16); box(g, x + 1.6, y - 0.2, z, 1.6, 2.0, 1.1, 0, [0.82, 0.84, 0.82]);
           for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; box(g, x + Math.cos(a) * 0.5, y + 17.4, z + Math.sin(a) * 0.5, 0.14, 1.9, 0.32, a, white); }
@@ -913,6 +930,11 @@
       for (const V of bankine) {   // (the grass shoulders of the roads under the track)
         const gb = new RB(true); let pg = -1;
         for (const pts of V) { const q = gb.row(pts, pts.map(p => nrGCol(p[0], p[2])), pts.map(p => [p[0] / 14, -p[2] / 14])); if (pg >= 0) { gb.link(pg, q, 0, 2); gb.link(pg, q, 3, 5); } pg = q; }
+        addM(gb, gMat);
+      }
+      if (bregovi.length) {   // (the banks of the ponds: damp earth by the water, then the terrain's own colour and picture)
+        const gb = new GB(true), U = (p) => [p[0] / 14, -p[2] / 14], cr = (p, k) => { const c = nrGCol(p[0], p[2]); return k ? c : [c[0] * 0.6, c[1] * 0.52, c[2] * 0.5]; };
+        for (const V of bregovi) for (let k = 0; k + 1 < V.length; k++) for (const e of [0, 1]) { const q = [V[k][e], V[k + 1][e], V[k + 1][e + 1], V[k][e + 1]]; gb.quadUp(...q, [cr(q[0], e), cr(q[1], e), cr(q[2], 1), cr(q[3], 1)], q.map(U)); }
         addM(gb, gMat);
       }
       const vg = [0.96, 1.0, 0.9], dirt = [1.1, 0.84, 0.72];   // the mown verge; worn to earth along the road edge in patches

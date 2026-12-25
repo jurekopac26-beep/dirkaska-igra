@@ -1,7 +1,10 @@
 # Nürburg, predmeti in parkirišča ob progi (js/tracks/nring.js: predmeti, parkirisca) po OpenStreetMap (ODbL), pas PAS m od sredine ceste.
 #   predmeti  [vrsta, x, z, kot, dolžina]: 0 zapornica (barrier=lift_gate), 1 vrata (gate) na cestah in poteh ob progi, 2 kamnit križ
-#             (historic=wayside_cross ali memorial=cross; dolžina je višina iz OSM), 3 stolp za zveze (man_made=communications_tower, mast), 4 posamezno drevo (natural=tree)
+#             (historic=wayside_cross ali memorial=cross; dolžina je višina iz OSM), 3 stolp za zveze (man_made=communications_tower, mast), 4 posamezno drevo (natural=tree),
+#             5 video stena na drogu (man_made=video_wall)
 #   parkirisca [podlaga, [x, z, ...]]: amenity=parking; 0 asfalt ali brez podatka, 1 gramoz (travnata ostanejo travnik)
+#   vode      [[x, z, ...], ...]: zadrževalni bazeni do VODA m od sredine (natural=water, water=basin)
+#   jarki     [[x, z, ...], ...]: odprti jarki do VODA m od sredine (waterway=ditch brez tunnel)
 # Zapornica in vrata stojijo pravokotno na cesto iz OSM, na kateri je njihova točka; dolžina po vrsti ceste. Lega: ena poravnava na raceway
 # (tools/cesta/osm.py fit) in lokalni zamik proge (nring-rastje.py lokalno), kot stavbe. Kar bi v igri stalo bliže kot ROB m od ograje, izpade
 # (cesta v igri je širša od prave), prav tako zapornice in vrata na že narisanih dostopih (stranske). Imen in opisov orodje ne prepisuje.
@@ -14,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import osm
 import importlib.util
 _sp = importlib.util.spec_from_file_location('nring_rastje', os.path.join(HERE, 'nring-rastje.py')); _rs = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_rs)
-PAS, ROB, ROBP, OGRAJA, PMIN = 60.0, 1.5, 3.4, 25.0, 60.0   # ROBP: rob parkirišča za bankino (ta sega 3,2 m za ograjo); OGRAJA: zapornice in vrata samo do 25 m od sredine (naprej se s ceste ne vidijo); PMIN: najmanjša ploskev parkirišča, m²
+PAS, ROB, ROBP, OGRAJA, PMIN, VODA = 60.0, 1.5, 3.4, 25.0, 60.0, 30.0   # ROBP: rob parkirišča za bankino (ta sega 3,2 m za ograjo); OGRAJA: zapornice in vrata samo do 25 m od sredine (naprej se s ceste ne vidijo); PMIN: najmanjša ploskev parkirišča, m²
 TRACK = os.path.join(HERE, '..', '..', 'js', 'tracks', 'nring.js')
 TRAVA = {'grass', 'ground', 'dirt', 'earth'}
 GRAMOZ = {'gravel', 'fine_gravel', 'unpaved', 'compacted', 'pebblestone'}
@@ -26,6 +29,7 @@ def vrsta(t):
     if t.get('historic') == 'wayside_cross' or t.get('historic') == 'memorial' and t.get('memorial') == 'cross': return 2
     if t.get('man_made') in ('communications_tower', 'mast') or t.get('tower:type') == 'communication': return 3
     if t.get('natural') == 'tree': return 4
+    if t.get('man_made') == 'video_wall': return 5
     return None
 
 def poenostavi(X, tol):   # Douglas-Peucker za sklenjen obris (brez ponovljene zadnje točke)
@@ -41,7 +45,7 @@ def poenostavi(X, tol):   # Douglas-Peucker za sklenjen obris (brez ponovljene z
 def main():
     C = json.load(open(sys.argv[1]))['nring']; raw = sys.argv[2]
     g = C['geo']; geo = osm.Geo(g['lat0'], g['lon0'], g['rot'], g.get('scale', 1.0)); P = np.column_stack([C['px'], C['pz']])
-    nodes, tocke, ceste, park, Q = {}, {}, {}, {}, []
+    nodes, tocke, ceste, park, voda, jarek, Q = {}, {}, {}, {}, {}, {}, []
     for f in sorted(glob.glob(os.path.join(raw, '*'))):
         r = ET.parse(f).getroot()
         for n in r.iter('node'):
@@ -52,6 +56,8 @@ def main():
             if t.get('highway') == 'raceway': Q.append(nds)
             elif 'highway' in t: ceste[w.get('id')] = (nds, t)
             elif t.get('amenity') == 'parking' and len(nds) > 3 and nds[0] == nds[-1]: park[w.get('id')] = (nds, t)
+            elif t.get('water') == 'basin' and len(nds) > 3 and nds[0] == nds[-1]: voda[w.get('id')] = nds
+            elif t.get('waterway') == 'ditch' and 'tunnel' not in t: jarek[w.get('id')] = nds
     def xz(nds): ll = np.array([nodes[n] for n in nds if n in nodes]); return np.column_stack(geo.to_xz(*ll.T))
     Qg = np.array([p for nds in Q if len([n for n in nds if n in nodes]) > 1 for p in osm.dense([tuple(q) for q in xz(nds)])])
     R, t0, d0, d1, sc = osm.fit(P, Qg); print('poravnava OSM:', osm.stats(d1))
@@ -98,11 +104,20 @@ def main():
         Y = poenostavi(X, 0.6); x, y = np.array(Y).T
         if abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2 < PMIN: continue   # (posamezna mesta ob cesti)
         par.append((rob(D[n])[2], [1 if sf in GRAMOZ else 0, [round(float(c), 1) for p in Y for c in p]]))
+    vode, jarki = [], []   # (izpade, kar bi v igri segalo bliže ograji kot bankina, ROBP)
+    for D, zbir, zaprt in ((voda, vode, True), (jarek, jarki, False)):
+        for wid in sorted(D, key=int):
+            X = igra(xz(D[wid])); r = [rob(q) for q in osm.dense([tuple(q) for q in X])]
+            if min(q[0] for q in r) > VODA or min(q[1] for q in r) < ROBP: continue
+            Y = poenostavi(X[:-1], 0.3) if zaprt else X
+            zbir.append((min(r)[2], [round(float(c), 1) for p in Y for c in p]))
+    vode, jarki = ([e for _, e in sorted(q, key=lambda e: e[0])] for q in (vode, jarki))
     out = [e for _, e in sorted(out, key=lambda e: e[0])]; par = [e for _, e in sorted(par, key=lambda e: e[0])]
     if '--izpis' in sys.argv: print(*out, *[(q[0], len(q[1]) // 2, q[1][:2]) for q in par], sep='\n')
-    print('predmeti', [sum(e[0] == k for e in out) for k in range(5)], 'izpadlo', izp); print('parkirisca', len(par), [len(e[1]) // 2 for e in par])
+    print('predmeti', [sum(e[0] == k for e in out) for k in range(6)], 'izpadlo', izp); print('parkirisca', len(par), [len(e[1]) // 2 for e in par])
+    print('vode', vode, 'jarki', jarki)
     if '--pisi' in sys.argv:
-        for k, e in (('predmeti', out), ('parkirisca', par)):
+        for k, e in (('predmeti', out), ('parkirisca', par), ('vode', vode), ('jarki', jarki)):
             s = json.dumps(e, separators=(',', ':')); src, n = re.subn(r'(\n    ' + k + r': ).*?(,?\n)', lambda q: q.group(1) + s + ',\n', src, count=1); assert n == 1, k + ': v datoteki proge ni vrstice'
         open(TRACK, 'w').write(src); print('zapisano', TRACK)
 

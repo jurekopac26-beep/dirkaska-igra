@@ -187,3 +187,12 @@ Samo videz; potek, širine, trki in fizika so nespremenjeni, robniki tudi (o nji
 - **Asfalt**: krp in zalitih razpok je približno pol manj (`roadWear` 0,5; OSM: glavnina `surface=asphalt`), lastne krpe proge so daljše, temnejše in z mehkimi konci, katran je bledejši (**ocena**).
 - **Popis brez popravka**: svetle krpe s trdim robom so skupna obraba ceste (`roadWear` v `js/world.js`); topi konci makadamskih poti (`js/world-stavbe.js`); krošnje in izkop podvoza 18,72 km (`js/world.js`); masivni goli oporniki mostu 19,7 km (oblika v OSM ni zapisana); prečna bankina javnih cest (širina v OSM ni zapisana).
 - **Meritve** (telefon): 163 klicev na sliko (največ 181), 420 tisoč oglišč (največ 460), enako kot prej.
+
+### Tretji krog (25. 12.)
+
+Samo videz; potek, širine, trki, fizika, krpe in robniki so nespremenjeni. Spremenjeni so `js/world-nring.js`, `js/tracks/nring.js` in `tools/proga/nring-predmeti.py`. Vir vsega je OpenStreetMap (© OpenStreetMap contributors, ODbL, dostop 25. 12. 2026).
+
+- **Črke `javneCrte`** so preverjene na vseh 63 trakovih; popravljene so štiri: 15,22 km `-` v `C` (way 41455737, `lane_markings=yes`, `lanes=2`), 17,55 km `C` v `P` (1017207299, `overtaking=no`), 18,53 km `-` v `C` (1017217270, `lane_markings=yes`, `lanes=2`), 18,65 km `-` v `P` (612634086, `lane_markings=yes`, `overtaking=no`).
+- **Trije zadrževalni bazeni** pri 19,06–19,10 km desno (way 1365580973, 1365574113, 1365574110: `natural=water`, `water=basin`, `basin=retention`) in odprti jarki med njimi (`waterway=ditch`): prej je tam stal gozd, lesena ograja se zdaj prekine. Obrisi so iz OSM; gladina, nizek nasip, barva vode in širina jarkov so **ocena**.
+- **Video stena na drogu** pri 19,18 km desno (`man_made=video_wall`, `support=pole`): temna in prazna; velikost, višina in smer so **ocena**.
+- **Popis brez popravka**: zemeljski jez in akumulacija pri 8,4 km levo (way 1574340645, 233661684): višina krone in gladina v OSM nista zapisani, višinski model pa jezu ne pokaže; oporniki mostu 19,7 km (OSM ima samo `bridge:structure=beam`); drevored na Döttinger Höhe (opis; OSM ima posamezna drevesa samo pri 19,1–19,3 km); lovska opazovalnica 10,86 km, 30 m za ograjo v gozdu; tribuna pri 20,68 km (v igri bi segla v ograjo).
