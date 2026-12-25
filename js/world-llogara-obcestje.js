@@ -116,8 +116,8 @@
 
   // a wind-bent black pine (unit height 1, 60-odd faces): the trunk leans to lee (+x), the crown in flat puffs on that side only
   function flagGeo() {
-    const b = new API.AB(), R = rng(4831), col = [0.1, 0.19, 0.11];
-    API.aTrunk(b, 0, -0.02, 0, 0.03, 0.88, 5, [0.36, 0.3, 0.25]);
+    const b = new API.AB(), R = rng(4831), col = [0.175, 0.235, 0.165];
+    API.aTrunk(b, 0, -0.02, 0, 0.03, 0.88, 5, [0.42, 0.39, 0.35]);
     for (const [x, y, z, r, sy] of [[0.07, 0.9, 0, 0.16, 0.55], [0.26, 0.86, 0.07, 0.22, 0.42], [0.47, 0.81, -0.05, 0.2, 0.4], [0.2, 0.71, -0.09, 0.18, 0.45], [0.66, 0.77, 0.03, 0.14, 0.42]])
       API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.55, 1.15);
     const g = b.geometry(), p = g.attributes.position;

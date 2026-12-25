@@ -11,7 +11,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { GB, IChunks, TAU, box, caGround, caSlope, clamp, cone, cyl, gable, ico, lerp, ouRod, rng, vary, vrDist, vrFar, vrLC, vrNear } = API;
+  const { GB, IChunks, TAU, box, caGround, caSlope, clamp, cone, cyl, gable, ico, lerp, ouRod, rng, vary, vrDist, vrFar, vrLC, vrLCf, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
@@ -19,11 +19,11 @@
      face in ribs and screes with the maquis's dark clumps and the dry grass going gold between them, the sea a kilometre below; Albania's road
      markings (white, the centre line dashed 4 m / 8 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.llogara = {
-    seed: 4820, bkSmooth: 1, treeShLo: 1, treeLodHi: 75, plantLodHi: 60, board: 'PARKU KOMBËTAR I LLOGARASË', sub: 'VLORË', banner: ['QAFA E LLOGARASË', '1.027 M · 7 SERPENTINA'],
-    grass: [0.44, 0.46, 0.27], grassDry: [0.56, 0.52, 0.37], grassLush: [0.34, 0.45, 0.22], shrub: [0.18, 0.25, 0.13],
+    seed: 4820, bkSmooth: 1, treeShLo: 1, treeLodHi: 65, plantLodHi: 60, board: 'PARKU KOMBËTAR I LLOGARASË', sub: 'VLORË', banner: ['QAFA E LLOGARASË', '1.027 M · 7 SERPENTINA'],
+    grass: [0.44, 0.46, 0.27], grassDry: [0.56, 0.52, 0.37], grassLush: [0.34, 0.45, 0.22], shrub: [0.27, 0.29, 0.18],
     rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.56], lichen: [0.46, 0.46, 0.41], scree: [0.57, 0.56, 0.53],
     sat: 0.45, satV: 1.0, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-    rockCols: [[0.66, 0.64, 0.6], [0.72, 0.7, 0.65], [0.58, 0.57, 0.54], [0.76, 0.73, 0.68], [0.62, 0.59, 0.54], [0.54, 0.54, 0.52]],   // (the limestone: pale grey, a little warm, weathered)
+    rockCols: [[0.56, 0.55, 0.52], [0.61, 0.6, 0.56], [0.5, 0.49, 0.47], [0.64, 0.62, 0.58], [0.53, 0.51, 0.47], [0.46, 0.46, 0.44]],   // (the limestone: pale grey, a little warm, weathered)
     centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 70,
     shoulder: [0.58, 0.56, 0.52],
     fans: [[0.86, 0.1, 0.1], [0.1, 0.1, 0.12], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
@@ -32,7 +32,7 @@
     sheep: 1, portal: 0,
     // (the far slopes: the dry grass and the maquis low down, the pine forest to ~1,300 m, bare limestone from ~1,300-1,700 m on the ridges;
     // the sea: wet, the far land's water, a deep blue where the shared far view takes a look's own (irFar))
-    far: { lo: [0.5, 0.48, 0.32], hi: [0.64, 0.62, 0.57], dw: [0.22, 0.28, 0.16], snow: 9000, tree: [1450, 1200], fc: [0.17, 0.24, 0.13], dwb: [0, 120, 1500, 1200], rk: [1300, 1750], wet: [0.04, 0.22, 0.42] },
+    far: { lo: [0.5, 0.48, 0.32], hi: [0.64, 0.62, 0.57], dw: [0.22, 0.28, 0.16], snow: 9000, tree: [1450, 1200], fc: [0.17, 0.24, 0.13], dwb: [0, 120, 1500, 1200], rk: [1300, 1750], wet: [0.04, 0.22, 0.42], hz: [0.36, 0.42] },
   };
 
   // ---- obala (tools/llogara/obala.py) ----
@@ -101,20 +101,36 @@
     HOUSES.moved = blds.length - n0;
   }
 
-  /* ---- the black pine in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk): a straight trunk bare to
-     two thirds of its height under a broad, flat-topped crown of dark clumps, wider than it is tall (unit height 1; the instances scale and
-     tint it; 105 faces) ---- */
+  /* ---- the black pine in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aTrunk): a straight grey trunk bare to two
+     thirds of its height under a broad, flat-topped crown in layers of small flat clumps with gaps between them, a dull grey-green (unit
+     height 1; the instances scale and tint it; 89 faces where the five round clumps before it had 105; six clumps, for the light shape and the shadow cost by the clump: the forest is the most of the frame) ---- */
+  // a flat clump of needles (14 faces, 9 vertices): a ragged rim of seven, a low top over it and a shallow underside; lighter and darker tufts
+  function pinePad(b, cx, cy, cz, r, col, R) {
+    const n = 7, a0 = R() * TAU, inn = [cx, cy + r * 0.05, cz], id = [], sh = (k) => { const q = k * (0.85 + 0.3 * R()); return [col[0] * q, col[1] * q, col[2] * q]; };
+    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, c = Math.cos(a), d = Math.sin(a), q = r * (0.78 + 0.44 * R());
+      id.push(b.v(cx + c * q, cy + (R() - 0.5) * r * 0.22, cz + d * q, c * 0.8, 0.6, d * 0.8, sh(0.85))); }
+    const top = b.v(cx + (R() - 0.5) * r * 0.4, cy + r * 0.42, cz + (R() - 0.5) * r * 0.4, 0, 1, 0, sh(1.2)), low = b.v(cx, cy - r * 0.26, cz, 0, -0.6, 0.8, sh(0.6));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(id[k], id[j], top, inn); b.t(id[k], id[j], low, inn); }
+  }
   function pineGeo() {
-    const b = new API.AB(), R = rng(4827), col = [0.1, 0.19, 0.11];
-    API.aTrunk(b, 0, -0.02, 0, 0.026, 0.86, 5, [0.36, 0.3, 0.25]);
-    for (const [x, y, z, r, sy] of [[0, 0.9, 0, 0.3, 0.4], [0.21, 0.8, 0.07, 0.22, 0.46], [-0.22, 0.82, -0.06, 0.23, 0.44], [0.05, 0.75, -0.21, 0.2, 0.48], [-0.07, 0.73, 0.2, 0.19, 0.48]])
-      API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.55, 1.15);
+    const b = new API.AB(), R = rng(4827), col = [0.175, 0.235, 0.165];
+    API.aTrunk(b, 0, -0.02, 0, 0.022, 0.96, 5, [0.42, 0.39, 0.35]);
+    for (const [x, y, z, r] of [[0.02, 0.94, 0.01, 0.2], [0.25, 0.87, 0.08, 0.2], [-0.2, 0.89, -0.11, 0.21], [-0.12, 0.8, 0.23, 0.2], [0.1, 0.79, -0.25, 0.2], [-0.29, 0.72, 0.03, 0.17]])
+      pinePad(b, x, y, z, r, vary(col, R, 0.12), R);
     return b.geometry();
   }
 
+  /* ---- the ground under the trees and by the road (L.gcol, over the shared builder's colours): in the forest the brown litter of the pines'
+     needles in patches with the dry grass between them, not a lawn; no draw from any random stream ---- */
+  LOOK.gcol = (x, z, A, c, dd) => {
+    const P = API.VR, f = vrLCf(x, z, 1); if (f <= 0.02) return;
+    const n = P.n3(x * 1.4, z * 1.4), m = P.c1(x * 1.3 + 30, z * 1.3), k = f * (0.42 + 0.4 * clamp((n * 0.6 + m * 0.6 - 0.35) * 2.2, 0, 1)) * (dd < 2 ? 0.75 : 1);
+    c[0] = lerp(c[0], 0.42, k); c[1] = lerp(c[1], 0.345, k); c[2] = lerp(c[2], 0.235, k);
+  };
+
   /* ---- the maquis of the south face: a low, dense bush of kermes oak and juniper in two or three dark clumps (unit height 1; 60 faces) ---- */
   function bushGeo() {
-    const b = new API.AB(), R = rng(4829), col = [0.17, 0.23, 0.11];
+    const b = new API.AB(), R = rng(4829), col = [0.24, 0.27, 0.165];
     for (const [x, y, z, r, sy] of [[0, 0.46, 0, 0.42, 0.6], [0.34, 0.34, 0.1, 0.3, 0.62], [-0.3, 0.36, -0.12, 0.32, 0.6]])
       API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.1), R, 0.35, 0.55, 1.12, -0.5);
     return b.geometry();
@@ -139,7 +155,7 @@
   LOOK.treeGeo = () => [pineGeo()];
   const FOR = { pine: 0, fir: 0, lone: 0 };   // (what LOOK.tree made of the shared builder's trees: out.llogara.forest, the tests; LOOK.extra resets it)
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
-    if (sp !== 0 || (c === 1 && r2 >= 0.66)) { if (sp === 0) FOR.fir++; return [sp, hgt, wid, col]; }
+    if (sp !== 0 || (c === 1 && r2 >= 0.66)) { if (sp === 0) FOR.fir++; return [sp, hgt, wid, sp === 0 ? [col[0] * 1.6, col[1] * 1.08, col[2] * 1.25] : sp === 1 ? [col[0] * 1.75, col[1], col[2] * 1.25] : col]; }   // (the firs and the green shrubs a duller, greyer green than the shared builder's)
     if (c === 1) FOR.pine++; else FOR.lone++;
     const h = (c === 1 ? 13 : 9) + r4 * (c === 1 ? 11 : 8);
     return [own, h, h * (0.55 + 0.2 * clamp(r3 / 0.7, 0, 1)), [0.88 + r2 * 0.22, 0.92 + r4 * 0.16, 0.9 + r3 * 0.14]];
@@ -322,7 +338,7 @@
         const a = out.dyn.irFar.mesh.geometry.attributes.color, c = a.array; let n = 0;
         for (let k = 0; k < c.length; k += 3) if (c[k] === WET[0] && c[k + 1] === WET[1] && c[k + 2] === WET[2]) { c[k] = to[0]; c[k + 1] = to[1]; c[k + 2] = to[2]; n++; }
         if (n) a.needsUpdate = true; st.sea = n;
-        llCoast(out.dyn.irFar);
+        llBare(out.dyn.irFar); llCoast(out.dyn.irFar);
       };
     }
     st.forest = Object.assign({}, FOR); FOR.pine = FOR.fir = FOR.lone = 0;
@@ -342,6 +358,22 @@
         if (hR >= 2.0) win(f * (b.L / 2 + 0.43), 0, hi + H1 + 0.35, 0.8, 0.7); }   // (under the ridge, on the roof's own end, 0.4 m out over the wall)
     }
     out.llogara = st;   // (what was built: the tests)
+
+    /* ---- the far slopes by the way they face: the seaward ones (south-west, down to the Ionian Sea) are dry and all but bare, limestone and
+       screes in ribs with dry grass and maquis between them; the forest stays on the slopes that face inland. The far view's colours know only
+       the height and the steepness, so its nodes are coloured over once; the water and the snow stay ---- */
+    function llBare(FAR) {
+      const F = T.def.farDem, nx = F.nx, p = FAR.P0, c = FAR.mesh.geometry.attributes.color.array, to = LOOK.far.wet, h = (k) => p[3 * k + 1]; st.bare = 0;
+      for (let j = 1; j < F.nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
+        const k = j * nx + i, q = 3 * k; if (Math.abs(c[q] - to[0]) < 1e-4 && Math.abs(c[q + 2] - to[2]) < 1e-4) continue;
+        const gx = (h(k + 1) - h(k - 1)) / (2 * F.cell), gz = (h(k + nx) - h(k - nx)) / (2 * F.cell), g = Math.hypot(gx, gz); if (g < 0.02) continue;
+        const sea = (gx * 0.7 - gz * 0.7) / g, s = clamp((sea - 0.05) / 0.45, 0, 1) * clamp((g - 0.04) / 0.14, 0, 1); if (s <= 0) continue;
+        const n = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453 % 1), rk = clamp(g * 1.5 - 0.35 + n * 0.5, 0, 1), mq = n < 0.35 ? 0.8 : 0.22;
+        const to3 = [lerp(0.45, 0.53, rk), lerp(0.42, 0.51, rk), lerp(0.28, 0.46, rk)], dk = [0.21, 0.24, 0.14];
+        for (let e = 0; e < 3; e++) c[q + e] = lerp(c[q + e], lerp(to3[e], dk[e], mq * (1 - rk * 0.6)), s * 0.85); st.bare++;
+      }
+      FAR.mesh.geometry.attributes.color.needsUpdate = true;
+    }
 
     /* ---- the coast below the pass (tools/llogara/obala.py, COAST): the far view's cells along the shore within ~6.5 km of the road's top
        again at 50 m instead of 250 m: the heights of Copernicus DEM, the land's colour of Sentinel-2 (the villages' white walls, the pale pebbles

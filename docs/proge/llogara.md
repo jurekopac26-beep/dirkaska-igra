@@ -60,3 +60,10 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
     - Meritev (844 × 390, na 150 m v obe smeri): VISOKA do 282 klicev (prej 276) in 0,87 M oglišč (enako), NIZKA do 190 (prej 187) in 0,55 M (enako).
   - **Test sveta** (`world`, 1 od 5) pade že na osnovi in ni nestabilen: posnetek je starejši od glajenja brežin (`bkSmooth`, ced257c2; 794 točk tal pod predmeti, do 1,94 m, vse vsaj 8,4 m od osi) in poznejših sprememb zbirne veje. Tabele proge so enake kot na `main`. Posnetek osveži Združevanje.
   - **Čaka**: greben med krakoma in skale (`js/world-prelaz.js`) ter štiri stranske poti (297, 317, 2.290 in 2.774 m; `js/world-ljudje.js`).
+- **Videz bližje resnici, 25. 12. 2026** (K288; `js/world-llogara.js`, `js/world-llogara-obcestje.js`). Samo videz: os, širine, višine, rob trka in mesta rastlin so enaki.
+  - *Črni bor*: namesto petih velikih gladkih krogel šest ploščatih kep v nadstropjih s presledki, zamolkla sivozelena barva, sivo deblo; enake barve imajo bori, ukrivljeni od vetra.
+  - *Gozdna tla* (`LOOK.gcol`): rjava stelja iglic v lisah med suho travo po deležu gozda iz ESA WorldCover, prej enakomerno zelena trata; ob ograji manj.
+  - *Makija in jelke*: olivna in bolj siva zelena namesto nasičene; skale v sivini apnenca, nekoliko temnejše.
+  - *Daljna pobočja* (`llBare`): pobočja, ki gledajo proti morju (jugozahod), so suha trava, apnenec in temne lise makije; pobočja proti kopnemu ostanejo gozdna. Lega in naklon sta iz Copernicus DEM.
+  - *Viri*: opisa narodnega parka (Wikipedija, parksdinarides.org: črni bor, bolgarska jelka, apnenec) in južne strani (Lonely Planet: zelo suha). *Predpostavka*: odtenki, oblika krošnje in razmerje stelje in trave so ocena; fotografij z odprto licenco pri delu ni bilo mogoče odpreti.
+  - *Obremenitev* (`perf.test.mjs --h0`, prej → zdaj, največ): VISOKA 259 → 259 klicev in 892 → 892 tisoč oglišč, NIZKA 207 → 207 in 578 → 573 tisoč. Lahka oblika dreves se zato začne pri 65 m namesto 75 m.
