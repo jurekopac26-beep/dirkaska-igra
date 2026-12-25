@@ -101,7 +101,8 @@
     zadnje_luci: [[['Žarnice', 'Bulbs']], [['LED', 'LED'], 'LED', 3000], [['LED-trak', 'LED strip'], 'LED strip', 6000], [['OLED', 'OLED'], 'OLED', 9000]],
     zmigavci: [[['Oranžne žarnice', 'Amber bulbs']], [['Prozorni', 'Clear'], 'Clear', 1500], [['LED', 'LED'], 'LED, clear', 3000], [['Tekoči', 'Sequential'], 'Sequential', 5000]] };
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
-  const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
+  const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'],
+    zavore: ['platisca', 'gume'], celjusti: ['zavore', 'gume'], vzmeti: ['platisca', 'gume'], amortizerji: ['vzmeti', 'gume'], stabilizatorji: ['vzmeti', 'gume'], auspuh: ['zadnje_luci', 'gume'] };   // (25. 12. 2026, no view from below: the wheel leads to the brakes and the suspension, the tail to the exhaust; their places to tap on the car, the shelf and the drawers stay)
   // (24. 12. 2026: what no tap finds on a car, by a link too, out of its tyres' menu (every car has it): no mirrors or bumper as sold, no
   // glass in the doors, no filter in the bay, the grille one with the tilting bonnet, no roof part to tap on a body without a kit or a short roof)
   const REL_GUME = { aero: ['formula', 'lm', 'truck', 'muscle', 'kaze', 'ev', 'rally', 'hudournik', 'pescenjak', 'srsen', 'bizon'],
@@ -787,9 +788,8 @@
     chip(tr('NAJET ZA ENO DIRKO'), esc(M().name));
   }
   // a tap on the picture: a part of the regal (its element's menu, its option chosen), a drawer of the cabinet (its element's menu, it comes
-  // out), a maquette (its car onto the table), the SERVICE button,
-  // a colour circle (the paint in that colour), the car (its wheels: the tyres; its body: the
-  // aero kits); elsewhere: the menu closed
+  // out), a maquette (its car onto the table), the SERVICE button, a colour circle (the paint in that colour), the car (its wheels: the
+  // tyres; its body: the aero kits); elsewhere: the menu closed
   function onTap(x, y) {
     const h = G.pick(x, y); G.sound(S.sound);
     if (!h) { closeMenu(); return; }
