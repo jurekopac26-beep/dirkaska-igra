@@ -6,7 +6,7 @@ Igralec v garaži (veja z garažo: `garaza.html`, `js/garage3d.js`) kupi in name
 
 | Datoteka | Kaj |
 |---|---|
-| `js/data/deli.js` | seznam delov `DELI_DATA`: 40 elementov (krilo, platisca, zarometi … in servis), vsak 16 možnosti od najcenejše (1) do najdražje (16), imena SI/EN, cena, `kaj_nudi`, `na_regalu`. Kopija `nacrti/cene/cene.json` z veje garaže (commit 1998059), da sta meni garaže in igra isti seznam |
+| `js/data/deli.js` | seznam delov `DELI_DATA`: 40 elementov (krilo, platisca, zarometi … in servis), od 25. 12. 2026 vsak 4 možnosti (`docs/deli-stirje.md`; laki `barva` 16) od serijske (zastonj) do najdražje (4), `n` = številka oblike, imena SI/EN, cena, `kaj_nudi`, `na_regalu`. Kopija `nacrti/cene/cene.json` z veje garaže (commit 1998059), da sta meni garaže in igra isti seznam |
 | `js/deli.js` | `DELI`: risanje vseh možnosti, platišča, del posebej, učinek; naložen pred avti (`index.html`) |
 | `js/deli/<skupina>.js` | elementi sklopa 2 po skupinah (`spredaj`, `zadaj`, `streha`, `bok`) in sklopa 3 (`barve`, `skriti`): vsak element se prijavi z `DELI.add(id, build)`; naloženi za `js/deli.js` in pred avti (garaža jih naloži v istem vrstnem redu) |
 | `js/cars/<id>.js` | `mounts`: kje so mesta za dele na tem avtu; v `build(K)` ovoji `K.deli(id, serijski)` |
@@ -14,7 +14,7 @@ Igralec v garaži (veja z garažo: `garaza.html`, `js/garage3d.js`) kupi in name
 | `js/render.js` | `K.deli`, `K.topY`, avto z deli (`kitEntry(M, hi, deli)`), `Render.deliMesh`, `Render.kitInfo(id, deli)`, `Render.carShot({ deli })`, `Render.setShowCar(model, barva, številka, deli)`; deli na kolesih `KIT_WHEEL_DELI` (zavore, matice) in čeljusti, ki se ne vrtijo (`kitWheelMesh`) |
 | `js/core.js` | `Core.applyDeli(car, deli, lv)`: učinek na fiziko (`lv`: z ravnmi nadgradenj, glej točko 5 v Dogovoru; `DELI_UPG`); `Car` (`opts.deli`, `opts.upg`), `Race` (`opts.playerDeli`); `mounts` v definiciji vozila |
 | `tests/deli.test.js` | test dogovora (seznam, učinki, fizika, vse možnosti na vseh avtih z `mounts`) |
-| `tools/deli-plosca.mjs` | plošča za uporabnika iz prave igre: serijski del, širši pogledi in 16 možnosti elementa (ali izbor `--ns`) z imeni, cenami in učinki (`node tools/deli-plosca.mjs krilo,zarometi [--car kolibri] [--ns 1,6,11,16]` → `test-results/deli/`) |
+| `tools/deli-plosca.mjs` | plošča za uporabnika iz prave igre: serijski del, širši pogledi in 16 oblik elementa (ali izbor `--ns`; `--stirje` = štiri možnosti iz trgovine drug ob drugem na več avtih) z imeni, cenami in učinki (`node tools/deli-plosca.mjs krilo,zarometi [--car kolibri] [--ns 1,6,11,16]` → `test-results/deli/`) |
 
 ## Dogovor
 
@@ -109,7 +109,7 @@ Odločitve uporabnika (29. 10. 2026, po sklopu 1):
 
 Kako se doda element (vzorec sta `krilo` in `zarometi` v `js/deli.js`):
 1. V `js/cars/kolibri.js` dodaj mesto `mounts.<element>` (kje je del, koliko prostora ima) in ovoj `K.deli('<element>', () => <serijski del>)` okrog serijskega dela v `build(K)`. Serijski avto mora ostati enak (`tests/kit.test.js`, zlate reference).
-2. V `DELI.build` (`js/deli.js`) nariši 16 možnosti pod istimi imeni delov kot serijski. Možnosti naj bodo preproste: malo trikotnikov, podrobnosti samo z `K.hi`, okrogle oblike na Normalnem z manj odseki (`sq`).
+2. V `DELI.build` (`js/deli.js`) nariši oblike možnosti iz `js/data/deli.js` (štiri: serijska in tri) pod istimi imeni delov kot serijski. Možnosti naj bodo preproste: malo trikotnikov, podrobnosti samo z `K.hi`, okrogle oblike na Normalnem z manj odseki (`sq`).
 3. `tests/deli.test.js` vzame nov element sam, ko ima mesto v `mounts`: vseh 16 možnosti se zgradi, del posebej in meje iz točke 6.
 4. Ploščo narediš z `node tools/deli-plosca.mjs <element,…>`. Bližnji pogled novega elementa dodaj v `VIEWS` v orodju.
 5. Na koncu `node tools/stamp.js --check`, `npm run test:related` in posodobi kazalo.
@@ -224,6 +224,7 @@ FORMULA ORKAN, TAIFUN LM in SAMUM 4x4 nimajo kita (oblike so v `js/render.js`: `
 
 ## Spremembe dogovora
 
+- 25. 12. 2026 (želja uporabnika): **vsak element ima samo 4 možnosti** (serijska in tri; en meni brez zavihkov). Številka oblike 1..16 v `car.deli` ostane, trgovina jih prodaja tri na element; stari nakupi se preslikajo v najbližjo, ne v slabšo. Vse o tem in naloge za oblike: `docs/deli-stirje.md`.
 - 9. 11. 2026 (odločitev uporabnika): rezervno kolo na vidnem mestu je del z `spare: 1` (na prikolici še `tl: 1`, v videzu prikolice `B.spare`); od 50 % poškodb se maja, pri 80 % odpade (razdelek »Rezervno kolo«).
 - 29. 10. 2026 (sklop 1): datoteki sta `js/deli.js` in `js/data/deli.js` (ne `js/cars/_deli.js`): mapa `js/cars/` sme imeti samo vozila (`tests/fleet.test.js`), podatki so v `js/data/` kot pri svetovih.
 - 29. 10. 2026: `DELI.build(K, id, n, mount, M)` dobi model `M` (ne `car`): telo je skupno vsem avtom tega modela z istimi deli.
