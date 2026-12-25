@@ -31,5 +31,6 @@ Okolica: lastna gradnja `js/world-hatubuilico.js` (`World.ext.hatubuilico`) s sk
   - bela cerkev (obris iz OSM);
   - pokopališče s poslikanimi grobovi.
 - **Živali**: vodni bivoli, konji, koze, prašiči in kokoši ob vasi.
+- **Potok na brodu (25. 12. 2026, odločitev d15-hatubuilico A)**: prej je bila voda na cesti oster moder pravokotnik, potok pa se je končal pred njo. Zdaj teče po črti iz OpenStreetMap v enem kosu čez cesto (~3182 m), z mehkimi, vlažnimi robovi; zemeljski nasip je tam, kjer ga potok seka, odprt, vlaga na cesti sledi vodi. Samo videz: oprijem, višina ceste in trki so enaki. Koda: `STREAMS` v `js/world-hatubuilico.js`. Slike: `docs/slike/hatubuilico-potok-brod.webp`.
 
 Viri (licence v `README.md`, »Zasluge«): OpenStreetMap (ODbL), Copernicus DEM GLO-30 (© DLR e.V., © Airbus Defence and Space GmbH, ESA), ESA WorldCover 2021 (CC BY 4.0), Meta in WRI High Resolution Canopy Height Maps (CC BY 4.0). Podatki: `tools/proga-podatki.py` s `tools/hatubuilico/config.json`, proga: `tools/hatubuilico/build.py`.

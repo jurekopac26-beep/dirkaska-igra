@@ -128,6 +128,16 @@
     /* ---- the stream crossing (OSM's stream across the road): where it is, in the track's samples ---- */
     const fordI = LD.fords.map(s => T.idx(clamp(s, 0, L - 0.01)));
     const fordW = (i) => { let k = 0; for (const f of fordI) k = Math.max(k, sstep(9, 2, Math.abs(i - f) * ds)); return k; };
+    /* OSM's streams as smooth lines: a point every ~1 m by the road, ~3 m farther out, their corners rounded (the ends stay where they are);
+       streamD = how far a point is from the stream at a ford (99 = none near): the wet road follows the water */
+    const STREAMS = LD.water.map(flat2).map((line) => {
+      const p = []; for (let k = 0; k + 1 < line.length; k++) { const [ax, az] = line[k], [bx, bz] = line[k + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az))); for (let q = 0; q < n; q++) p.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]); }
+      p.push(line[line.length - 1]);
+      const s = p.map((_, k) => { const h = Math.min(6, k, p.length - 1 - k); let x = 0, z = 0; for (let q = -h; q <= h; q++) { x += p[k + q][0]; z += p[k + q][1]; } return [x / (2 * h + 1), z / (2 * h + 1)]; });
+      return s.filter(([x, z], k) => k === 0 || k === s.length - 1 || k % 3 === 0 || nrDist(x, z) < 22);
+    });
+    const FORDP = fordI.map(f => { const o = []; for (const s of STREAMS) for (const q of s) if (Math.hypot(q[0] - T.px[f], q[1] - T.pz[f]) < 34) o.push(q); return o; });
+    const streamD = (i, x, z) => { let m = 99; fordI.forEach((f, k) => { if (Math.abs(i - f) * ds < 24) for (const q of FORDP[k]) m = Math.min(m, Math.hypot(q[0] - x, q[1] - z)); }); return m; };
 
     /* ---- the road: pale crushed limestone over the red earth; the two wheel tracks worn darker and redder, the crown and the edges loose
        and pale, the edges ragged; damp at the stream crossing, plain grey concrete on the bridge. No painted lines; chequered lines at start and finish ---- */
@@ -138,7 +148,7 @@
     const edgeW = (i, side, w) => w + 0.32 * Math.sin(i * 0.37 + side * 1.1) * Math.sin(i * 0.091 + side * 2.3) + 0.12 * Math.sin(i * 1.31 + side * 0.5);
     const shadeR = (i, o, w) => {
       if (onBridge(i)) return [0.86, 0.86, 0.84];
-      const rl = T.rl[i] || 0, rut = Math.exp(-((o - rl - 0.8) ** 2) / 0.3) + Math.exp(-((o - rl + 0.8) ** 2) / 0.3), wet = fordW(i);
+      const rl = T.rl[i] || 0, rut = Math.exp(-((o - rl - 0.8) ** 2) / 0.3) + Math.exp(-((o - rl + 0.8) ** 2) / 0.3), wet = sstep(4.6, 1.2, streamD(i, T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o));
       let k = (0.98 - 0.1 * rut + 0.06 * sstep(w * 0.6, w, Math.abs(o))) * secT[i] * (1 - 0.3 * wet);
       const ptc = crH(Math.floor(i / 6), Math.floor((o + 6) / 2), 92); if (ptc < 0.12) k *= 0.92; else if (ptc > 0.92) k *= 1.05;
       const rd = rut * 0.5 + 0.12;   // (the red earth through the gravel, most in the wheel tracks)
@@ -164,31 +174,19 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
-    /* ---- the water: the shallow sheet of the stream crossing over the road (6 m along it) with grey stones at its banks; OSM's streams near the road
-       as thin ribbons on the ground ---- */
-    const wMat = new THREE.MeshPhongMaterial({ color: 0x66746c, transparent: true, opacity: 0.6, shininess: 70, specular: 0x8a9490, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    /* ---- grey stones at the stream's banks on both sides of the ford (the water itself comes after the verges, which it runs over) ---- */
     const scen = new Chunks(256), LIME = [[0.78, 0.76, 0.7], [0.7, 0.68, 0.63], [0.84, 0.82, 0.76], [0.64, 0.6, 0.55]];
     {
-      const gw = new GB(), WC = [1, 1, 1];
-      for (const f of fordI) {
-        const i0 = Math.max(0, f - Math.round(3 / ds)), i1 = Math.min(iE, f + Math.round(3 / ds));
-        for (let i = i0; i < i1; i++) { const wa = T.wAt(i) + 1.2, wb = T.wAt(i + 1) + 1.2; gw.quadUp(Pt(i, -wa, 0.06), Pt(i, wa, 0.06), Pt(i + 1, wb, 0.06), Pt(i + 1, -wb, 0.06), [WC, WC, WC, WC]); }
+      for (const [n, f] of fordI.entries()) {
+        const run = FORDP[n], off = (q) => Math.abs((q[0] - T.px[f]) * T.nx[f] + (q[1] - T.pz[f]) * T.nz[f]);
+        let mid = 0; run.forEach((q, k) => { if (off(q) < off(run[mid])) mid = k; });
         for (const side of [-1, 1]) for (let k = 0; k < 8; k++) {
-          const i = clamp(f + Math.round((R() - 0.5) * 7 / ds), 0, iE), o = side * (T.wAt(i) + 0.8 + R() * 2.6), p = Pt(i, o, 0), g = scen.get(p[0], p[2]);
-          nrLump(g, p[0], nrGround(p[0], p[2]) - 0.12, p[2], 0.18 + R() * 0.32, 0.55, vary(LIME[k % 4], R, 0.05), R, 0.25);
+          const a = R() - 0.5, b = R(); let q = mid; while (q > 0 && q < run.length - 1 && nrDist(run[q][0], run[q][1]) < T.wAt(f) + 1) q += side;
+          q = clamp(q + side * Math.round(b * 7), 1, Math.max(1, run.length - 2)); const [x0, z0] = run[q - 1] || run[q], [x1, z1] = run[q + 1] || run[q], l = Math.hypot(x1 - x0, z1 - z0) || 1, o = (a < 0 ? -1 : 1) * (1.15 + Math.abs(a) * 2);
+          let x = run[q][0] - (z1 - z0) / l * o, z = run[q][1] + (x1 - x0) / l * o; if (nrDist(x, z) < T.wAt(f) + 0.7) { x = 2 * run[q][0] - x; z = 2 * run[q][1] - z; }
+          nrLump(scen.get(x, z), x, nrGround(x, z) - 0.12, z, 0.18 + R() * 0.32, 0.55, vary(LIME[k % 4], R, 0.05), R, 0.25);
         }
       }
-      for (const line of LD.water.map(flat2)) for (let k = 0; k + 1 < line.length; k++) {
-        const [ax, az] = line[k], [bx, bz] = line[k + 1], sl = Math.hypot(bx - ax, bz - az); if (sl < 0.5) continue;
-        const nx = -(bz - az) / sl * 0.8, nz = (bx - ax) / sl * 0.8, n = Math.ceil(sl / 4);
-        for (let t = 0; t < n; t++) {
-          const x0 = ax + (bx - ax) * t / n, z0 = az + (bz - az) * t / n, x1 = ax + (bx - ax) * (t + 1) / n, z1 = az + (bz - az) * (t + 1) / n;
-          const d0 = nrDist(x0, z0), d1 = nrDist(x1, z1); if (Math.min(d0, d1) < 7.5 || Math.min(d0, d1) > 140) continue;
-          const y0 = nrGround(x0, z0) + 0.05, y1 = nrGround(x1, z1) + 0.05;
-          gw.quadUp([x0 - nx, y0, z0 - nz], [x0 + nx, y0, z0 + nz], [x1 + nx, y1, z1 + nz], [x1 - nx, y1, z1 - nz], [WC, WC, WC, WC]);
-        }
-      }
-      if (!gw.empty) { const m = new THREE.Mesh(gw.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; root.add(m); }
     }
 
     /* ---- the drop: for every sample how far the ground falls away past each barrier (6 and 16 m out); a side that falls more than 3 m, and
@@ -210,8 +208,10 @@
     const railMat = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 30, specular: 0x404448 });
     const bermMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const BERM = [0.62, 0.42, 0.3], BERMT = [0.7, 0.56, 0.42];
+    const NEARW = STREAMS.flat().filter(([x, z]) => nrDist(x, z) < 24);
+    const bermDip = (i, side, bar) => { const x = T.px[i] + T.nx[i] * side * (bar + 0.5), z = T.pz[i] + T.nz[i] * side * (bar + 0.5); let m = 99; for (const q of NEARW) m = Math.min(m, Math.hypot(q[0] - x, q[1] - z)); return sstep(4, 2, m); };   // (the bank is open where a stream runs through it)
     const bermRow = (gr, i, side) => {
-      const bar = barV(i, side), hN = 0.32 + 0.36 * crH(i >> 2, side, 93), tone = 0.92 + crH(i >> 3, side, 94) * 0.14;
+      const bar = barV(i, side), dip = 1 - bermDip(i, side, bar), hN = (0.32 + 0.36 * crH(i >> 2, side, 93)) * dip - 0.25 * (1 - dip), tone = 0.92 + crH(i >> 3, side, 94) * 0.14;
       let p = [Pt(i, side * (bar - 0.45), -0.08), Pt(i, side * (bar + 0.05), hN), Pt(i, side * (bar + 0.7), hN * 0.85), Pt(i, side * (bar + 1.6), -0.3)];
       let c = [BERM.map(v => v * tone), BERMT.map(v => v * tone), BERMT.map(v => v * tone * 0.96), BERM.map(v => v * tone * 0.9)];
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
@@ -266,6 +266,33 @@
       const h = lerp(l > w + 1 ? Math.max(m, lift(l, -99)[1]) : m, e, sstep(far - 2.4, far, l)), ya = lift(a, -0.1)[1];
       return [[w, tilt(i, side * w)], [Math.min(w + 0.7, a), -0.05 + tilt(i, side * Math.min(w + 0.7, a))], [a, ya], [(a + l) / 2, lift((a + l) / 2, (ya + h) / 2)[1]], [l, h]];
     };
+
+    /* ---- the water: OSM's streams near the road, each in one piece: a ribbon on the ground, over the verge and, at the ford, as a wider and
+       shallower sheet over the road; across it damp earth, the shallow edge, the middle, all fading out to the sides (vertex alpha) ---- */
+    {
+      const wMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, shininess: 60, specular: 0x3c423e, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const surf = (x, z) => {   // the height of what is drawn at (x, z): the road, its verge or the ground (under the bridge the ground)
+        const g = nrGround(x, z), n = nrNear(x, z), i = n.i, lat = n.lat, hn = n.hn; if (i < 0 || onBridge(i)) return g;
+        const o = Math.abs(lat); if (o <= T.wAt(i)) return hn + 0.02;
+        const v = vergeRow(i, lat < 0 ? -1 : 1); if (o >= v[4][0]) return g;
+        for (let k = 0; k < 4; k++) if (o <= v[k + 1][0]) return Math.max(g, hn + lerp(v[k][1], v[k + 1][1], (o - v[k][0]) / Math.max(0.01, v[k + 1][0] - v[k][0])));
+        return g;
+      };
+      const DAMP = [0.3, 0.21, 0.13], EDGE = [0.46, 0.46, 0.38], MID = [0.44, 0.52, 0.48], gw = new RB(false, true);
+      for (const p of STREAMS) {
+        let pr = -1; const far = p.map(([x, z]) => nrDist(x, z));
+        for (let k = 0; k < p.length; k++) {
+          if (far[k] > 140) { pr = -1; continue; }
+          const [x, z] = p[k], [x0, z0] = p[Math.max(0, k - 1)], [x1, z1] = p[Math.min(p.length - 1, k + 1)], l = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / l, nz = (x1 - x0) / l;
+          const nn = nrNear(x, z), on = nn.i >= 0 && !onBridge(nn.i) ? sstep(T.wAt(nn.i) + 2.5, T.wAt(nn.i) - 1, Math.abs(nn.lat)) : 0;   // (1 on the road)
+          const W = (0.72 + 0.34 * P.n7(x * 3, z * 3)) * (1 + on * 1.1), a = sstep(140, 128, far[k]) * sstep(-1, 3, k), wob = (q) => 1 + (P.n7(x * 5 + q * 9, z * 5) - 0.5) * 0.5;
+          const prof = [[-1.9, DAMP, 0], [-1.25 * wob(1), DAMP, 0.36], [-0.85 * wob(3), EDGE, 0.6 - on * 0.08], [0, MID, 0.8 - on * 0.12], [0.85 * wob(4), EDGE, 0.6 - on * 0.08], [1.25 * wob(2), DAMP, 0.36], [1.9, DAMP, 0]];
+          const r = gw.row(prof.map(([o]) => { const X = x + nx * o * W, Z = z + nz * o * W; return [X, surf(X, Z) + 0.045, Z]; }), prof.map(([, c, q]) => [c[0], c[1], c[2], q * a]));
+          if (pr >= 0) gw.link(pr, r, 0, 6); pr = r;
+        }
+      }
+      const m = addM(gw, wMat); if (m) m.renderOrder = 1;
+    }
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
     let nStone = 0;
