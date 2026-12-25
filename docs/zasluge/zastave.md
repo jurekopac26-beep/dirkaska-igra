@@ -1,3 +1,4 @@
+- Zastave (`assets/flags/*.svg`): narisane za igro po uradnih opisih in razmerjih, brez prevzetih slik; nobene licence tretjih oseb.
 - Zastava Združenih arabskih emiratov (`assets/flags/united-arab-emirates.svg`): narisana za igro po javni državni zastavi.
 - Zastava Poljske (`assets/flags/poland.svg`): narisana za igro po javni državni zastavi.
 - Zastava Bosne in Hercegovine (`assets/flags/bosnia-and-herzegovina.svg`): narisana za igro po javni državni zastavi.
