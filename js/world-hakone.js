@@ -738,7 +738,7 @@
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let n = -8; n <= (c.i1 - c.i0 + N) % N + 8; n++) need[sd][W(c.i0 + n)] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], si = side > 0 ? 1 : 0, gA = (d) => { const o = side * (bar + d); return vrGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
         for (const d of [4, 8, 13, 19, 26]) if (gA(d) < -(d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[si][i] = 1; need[si][W(i + 1)] = 1; break; } }
-      const white = [0.92, 0.92, 0.9], whiteB = [0.72, 0.72, 0.7], postC = [0.86, 0.86, 0.84];
+      const white = [0.92, 0.92, 0.9], whiteB = [0.72, 0.72, 0.7], whiteD = [0.74, 0.74, 0.73], postC = [0.86, 0.86, 0.84];
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (onBr[i]) nd[i] = 0;
@@ -756,10 +756,12 @@
           if (onBr[i] && onBr[j] && !(open && open[i] & 1)) {   // a bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(j, -0.1, -0.05), c = Q(j, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(j, -0.1, 0.4), c2 = Q(j, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.7, 0.69, 0.66], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.78, 0.77, 0.74], inn);
-          } else if (nd[i] && nd[j]) {   // the white W-beam guardrail: a front and a back face, a post every 4 m
-            const a = Q(i, 0.45), b = Q(j, 0.45), c = Q(j, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
-            g.quadO(a, b, c, d, white, ins); g.quadO(a, b, c, d, whiteB, ino);
-            if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.13, 1.13, 0.13, T.hd[i], postC, null, true); }
+          } else if (nd[i] && nd[j]) {   // the white W-beam guardrail
+            // (the roadside type Gr-C-4E: a 350 mm beam pressed into two waves on round 114 mm posts every 4 m)
+            const F = [[0, 0.8], [-0.07, 0.715], [0, 0.625], [-0.07, 0.535], [0, 0.45]], ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
+            for (let k = 0; k < 4; k++) g.quadO(Q(i, F[k][1], F[k][0]), Q(j, F[k][1], F[k][0]), Q(j, F[k + 1][1], F[k + 1][0]), Q(i, F[k + 1][1], F[k + 1][0]), k % 2 ? whiteD : white, ins);
+            g.quadO(Q(i, 0.45), Q(j, 0.45), Q(j, 0.8), Q(i, 0.8), whiteB, ino);
+            if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); cyl(g, p[0], p[1], p[2], 0.057, 1.13, 6, postC); }
           } else if (!onBr[i] && i % 25 === 0 && !(open && open[i] & 1) && !hOn(i, si)) {   // a delineator post (none in a mouth, none on a hill)
             const o = side * (bar[i] + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], gp = scen.get(p[0], p[2]);
             box(gp, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(gp, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.9, 0.5, 0.1], null, true);
@@ -870,8 +872,8 @@
     }
     let nStb = 0; if (SC) { nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki; }   // the rows of orange posts and the stop lines
 
-    /* ---- the mountain railway: on the ground its bed of ballast between low shoulders, two rails, on its bridges a steel deck on red girders (a
-       truss on the longer spans) and concrete piers; the overhead line's steel masts every ~40 m with their arms over the track, the wires;
+    /* ---- the mountain railway: on the ground its bed of ballast between low shoulders, two rails, on its bridges a steel deck on girders (a
+       truss on the Deyama bridge) and concrete piers; the overhead line's steel masts every ~40 m with their arms over the track, the wires;
        the tunnels' portals; the level crossing (the rails across the road, its gates and signals each side); the stations' platforms with a
        shelter; hydrangeas along the line, in flower in early summer ---- */
     const gaps = [];   // (the pieces left out: [m past the start line, length]; tests/browser/hakone.test.mjs)
@@ -879,7 +881,31 @@
     yield;
     const hyd = new IChunks(hkPlantGeo(4), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 96);
     if (rail.length) {
-      const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], red = [0.66, 0.2, 0.13], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
+      const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], steel = [0.44, 0.47, 0.47], steelD = [0.3, 0.32, 0.32], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
+      /* the Deyama bridge over the Hayakawa (1917): the one span OpenStreetMap maps as a truss (way 242460443, 60 m). A through truss of the double Warren kind
+         (two sets of diagonals, no posts), painted deep green (docs/proge/hakone.md); its depth is an estimate (clear of the overhead line). The other
+         bridges of the line are plain girders: their colour is not known, so a neutral grey */
+      const TR = [-1566.5, -70.9, -1626.7, -73.8], trL = Math.hypot(TR[2] - TR[0], TR[3] - TR[1]), trU = [(TR[2] - TR[0]) / trL, (TR[3] - TR[1]) / trL];
+      const inTruss = (x, z) => { const u = (x - TR[0]) * trU[0] + (z - TR[1]) * trU[1]; return u > -0.5 && u < trL + 0.5 && Math.abs((z - TR[1]) * trU[0] - (x - TR[0]) * trU[1]) < 5; };
+      {
+        const near = (x, z) => { let b = null, bd = 81; for (const q of rail) for (const p of q) if (p.g === 1) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; b = p; } } return b; }, A = near(TR[0], TR[1]), B = near(TR[2], TR[3]);
+        if (A && B && A !== B) {
+          const L = Math.hypot(B.x - A.x, B.z - A.z), ux = (B.x - A.x) / L, uz = (B.z - A.z) / L, NP = 10, H = 6.9, W2 = 2.45, G = [0.2, 0.32, 0.235], GT = [0.29, 0.43, 0.33], GD = [0.11, 0.18, 0.13];
+          const P = (k, o, y) => { const f = k / NP; return [lerp(A.x, B.x, f) - uz * o, lerp(A.y, B.y, f) + y, lerp(A.z, B.z, f) + ux * o]; };
+          const bar3 = (a, b, nx, nz, w, h) => { const q = (p, u, v) => [p[0] + nx * u * w / 2, p[1] + v * h / 2, p[2] + nz * u * w / 2], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], g = scen.get(mid[0], mid[2]);
+            for (const e of [-1, 1]) { g.quadO(q(a, e, -1), q(b, e, -1), q(b, e, 1), q(a, e, 1), G, mid); g.quadO(q(a, -1, e), q(b, -1, e), q(b, 1, e), q(a, 1, e), e > 0 ? GT : GD, mid); } };
+          for (const o of [-W2, W2]) {
+            for (let k = 0; k < NP; k++) {
+              bar3(P(k, o, -0.55), P(k + 1, o, -0.55), -uz, ux, 0.44, 0.7); if (k > 0 && k < NP - 1) bar3(P(k, o, H), P(k + 1, o, H), -uz, ux, 0.44, 0.44);
+              bar3(P(k, o, -0.4), P(k + 1, o, k === NP - 1 ? -0.4 : H), -uz, ux, k === 0 ? 0.44 : 0.2, k === 0 ? 0.55 : 0.38); if (k > 0) bar3(P(k, o, H), P(k + 1, o, -0.4), -uz, ux, k === NP - 1 ? 0.44 : 0.2, k === NP - 1 ? 0.55 : 0.38);
+            }
+          }
+          for (let k = 0; k <= NP; k++) { bar3(P(k, -W2, -0.6), P(k, W2, -0.6), ux, uz, 0.3, 0.6); if (k > 0 && k < NP) bar3(P(k, -W2, H), P(k, W2, H), ux, uz, 0.26, 0.3); }   // (the floor beams, the struts over the train)
+          for (let k = 1; k < NP - 1; k++) { bar3(P(k, k % 2 ? -W2 : W2, H), P(k + 1, k % 2 ? W2 : -W2, H), ux, uz, 0.16, 0.14); }
+          for (const p of [A, B]) { const gy = vrGround(p.x, p.z), nq = vrNear(p.x, p.z); if (gy < p.y - 2 && !(nq.i >= 0 && nq.dd < 0.5)) box(scen.get(p.x, p.z), p.x, gy - 1, p.z, 2, p.y - 0.95 - gy + 1, 5.4, Math.atan2(uz, ux), conc); }   // (its two ends stand on piers)
+          out.marks.dejama = { x0: A.x, z0: A.z, x1: B.x, z1: B.z, y: A.y, l: L };
+        }
+      }
       const HYD = su ? [[0.62, 0.7, 1], [0.76, 0.64, 0.96], [1, 0.74, 0.84], [0.68, 0.76, 1], [1, 1, 1]] : [[1, 1, 1]];
       const railNear = (x, z) => { const Lq = HKR.cells.get(Math.floor(x / 16) * 65536 + Math.floor(z / 16)); let b = 1e9; if (Lq) for (const s of Lq) { const ex = s[3] - s[0], ez = s[4] - s[1], t = clamp(((x - s[0]) * ex + (z - s[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1); b = Math.min(b, Math.hypot(s[0] + ex * t - x, s[1] + ez * t - z)); } return b; };
       // the platforms: a concrete slab at the height of the rails beside it, a shelter over its middle
@@ -906,17 +932,11 @@
           const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, tx = dx / l, tz = dz / l, nx = -tz, nz = tx, g = scen.get(a.x, a.z), inn = [(a.x + b.x) / 2, Math.min(a.y, b.y) - 3, (a.z + b.z) / 2];
           const Pq = (p, o, y) => [p.x + nx * o, p.y + y, p.z + nz * o];
           nRailM += l;
-          if (a.g === 1) {   // a bridge: the deck, the girders under its edges, a truss on the long ones, a pier every ~18 m
+          if (a.g === 1) {   // a bridge: the deck, the girders under its edges (the truss of the Deyama bridge is above), a pier every ~18 m
             g.quadUp(Pq(a, -1.9, 0.05), Pq(a, 1.9, 0.05), Pq(b, 1.9, 0.05), Pq(b, -1.9, 0.05), [balD, balD, balD, balD]);
-            for (const sd of [-1, 1]) { const o0 = sd * 1.9; g.quadO(Pq(a, o0, 0.05), Pq(b, o0, 0.05), Pq(b, o0, -1.25), Pq(a, o0, -1.25), red, [inn[0], a.y, inn[2]]); }
-            g.quadO(Pq(a, -1.9, -1.25), Pq(a, 1.9, -1.25), Pq(b, 1.9, -1.25), Pq(b, -1.9, -1.25), [0.5, 0.16, 0.1], [inn[0], a.y + 5, inn[2]]);
-            let run = 0; for (let j = k; j < q.length - 1 && q[j].g === 1; j++) run++;
-            let back = 0; for (let j = k; j >= 0 && q[j].g === 1; j--) back++;
-            if (run + back > 11) for (const sd of [-1, 1]) {   // (a truss on a span over ~30 m: its top chords and a post every ~6 m)
-              const p0 = Pq(a, sd * 2.0, 3.25), p1 = Pq(b, sd * 2.0, 3.25), ang = Math.atan2(tz, tx);
-              box(g, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2, l + 0.1, 0.36, 0.3, ang, red);
-              if (k % 2 === 0) box(g, p0[0], a.y + 0.05, p0[2], 0.24, 3.3, 0.24, ang, red); }
-            if (k % 6 === 0) { const gy = vrGround(a.x, a.z), nq = vrNear(a.x, a.z); if (gy < a.y - 2 && !(nq.i >= 0 && nq.dd < 0.5)) box(g, a.x, gy - 1, a.z, 1.6, a.y - 1.25 - gy + 1, 3.4, Math.atan2(tz, tx), conc); }
+            if (!inTruss(inn[0], inn[2])) for (const sd of [-1, 1]) { const o0 = sd * 1.9; g.quadO(Pq(a, o0, 0.05), Pq(b, o0, 0.05), Pq(b, o0, -1.25), Pq(a, o0, -1.25), steel, [inn[0], a.y, inn[2]]); }
+            g.quadO(Pq(a, -1.9, -1.25), Pq(a, 1.9, -1.25), Pq(b, 1.9, -1.25), Pq(b, -1.9, -1.25), steelD, [inn[0], a.y + 5, inn[2]]);
+            if (k % 6 === 0 && !inTruss(a.x, a.z)) { const gy = vrGround(a.x, a.z), nq = vrNear(a.x, a.z); if (gy < a.y - 2 && !(nq.i >= 0 && nq.dd < 0.5)) box(g, a.x, gy - 1, a.z, 1.6, a.y - 1.25 - gy + 1, 3.4, Math.atan2(tz, tx), conc); }
           } else {   // on the ground: the ballast bed between its shoulders
             // (right above the road the shoulder ends at the barrier line, and where the ground there is lower than the bed (hkLimit) a concrete wall holds it)
             const mit = (m) => { const c = q[Math.max(0, m - 1)], d = q[m], e = q[Math.min(q.length - 1, m + 1)], u = Math.hypot(d.x - c.x, d.z - c.z) || 1, v = Math.hypot(e.x - d.x, e.z - d.z) || 1, ex = (d.x - c.x) / u + (e.x - d.x) / v, ez = (d.z - c.z) / u + (e.z - d.z) / v, w = Math.hypot(ex, ez) || 1; return [-ez / w, ex / w]; };
@@ -951,8 +971,9 @@
           const along = k * 3;
           if (along - lastMast >= 39) { lastMast = along; const sd = (() => { const nq = vrNear(a.x + nx * 3, a.z + nz * 3), nq2 = vrNear(a.x - nx * 3, a.z - nz * 3); return (nq.i < 0 ? 99 : nq.d) >= (nq2.i < 0 ? 99 : nq2.d) ? 1 : -1; })();
             const p = Pq(a, sd * 2.5, 0), y0 = a.g === 1 ? a.y - 0.2 : Math.min(vrGround(p[0], p[2]), a.y) - 0.3;
-            box(g, p[0], y0, p[2], 0.28, a.y + 6.6 - y0, 0.28, Math.atan2(tz, tx), mast);
-            const arm = Pq(a, sd * 1.1, 6.15); box(g, arm[0], arm[1], arm[2], 2.9, 0.16, 0.16, Math.atan2(nz, nx), mast);
+            const onT = inTruss(a.x, a.z), arm = Pq(a, sd * 1.1, 6.15);   // (on the truss its struts carry the wire)
+            if (!onT) box(g, p[0], y0, p[2], 0.28, a.y + 6.6 - y0, 0.28, Math.atan2(tz, tx), mast);
+            if (!onT) box(g, arm[0], arm[1], arm[2], 2.9, 0.16, 0.16, Math.atan2(nz, nx), mast);
             if (a.mw) { sag(a.mw[0], [a.x, a.y + 6.2, a.z], 0.5, 3); sag(a.mw[1], [a.x, a.y + 5.3, a.z], 0.12, 2); }
             const nk = q.findIndex((o, j) => j > k && (j - k) * 3 >= 39); if (nk > 0) q[nk].mw = [[a.x, a.y + 6.2, a.z], [a.x, a.y + 5.3, a.z]];
           }
@@ -1027,7 +1048,7 @@
        either side of them, the footbridge's way); the heights, widths, grades, piers and looks are estimates (docs/proge/hakone.md). Scenery
        alone, in the fading material (the deck over the car gives way to the camera): no colliders, the piers stand off the barrier line ---- */
     {
-      const deckC = [0.8, 0.77, 0.7], parC = [0.56, 0.57, 0.59], girC = [0.44, 0.45, 0.48], pierC = [0.68, 0.67, 0.64];
+      const deckC = [0.34, 0.345, 0.36], lineC = [0.9, 0.9, 0.9], parC = [0.53, 0.565, 0.605], parT = [0.65, 0.69, 0.735], girC = [0.42, 0.445, 0.48], pierC = [0.53, 0.565, 0.6];
       const sOf = (i) => ((i * T.ds - T.startS) % T.len + T.len) % T.len;
       const offRoad = (x, z, m) => { const q = vrNear(x, z); return !(q.i >= 0 && q.dd < m); };
       const CLEAR = 5.5, DEP = 1.45, PAR = 0.9, STEP = 2;
@@ -1050,11 +1071,13 @@
         for (let j = e0; j < e1; j++) {
           const a = R[j], b = R[j + 1], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2, g = scen.get(mx, mz);
           g.quadUp(X(a, -hw, 0), X(a, hw, 0), X(b, hw, 0), X(b, -hw, 0), [deckC, deckC, deckC, deckC]);
+          // (two lanes, both ways, and paved: OpenStreetMap. An edge line either side, a broken one between the lanes)
+          for (const o of j % 5 < 2 ? [-(hw - 0.85), 0, hw - 0.85] : [-(hw - 0.85), hw - 0.85]) g.quadUp(X(a, o - 0.08, 0.04), X(a, o + 0.08, 0.04), X(b, o + 0.08, 0.04), X(b, o - 0.08, 0.04), [lineC, lineC, lineC, lineC]);
           for (const sg of [-1, 1]) {
             const o1 = sg * hw, o2 = sg * (hw - 0.3), inP = [mx + (a.nx + b.nx) / 2 * sg * (hw - 0.15), my + 0.3, mz + (a.nz + b.nz) / 2 * sg * (hw - 0.15)];
             g.quadO(X(a, o1, PAR), X(b, o1, PAR), X(b, o1, -0.35), X(a, o1, -0.35), parC, inP);
             g.quadO(X(a, o2, PAR), X(b, o2, PAR), X(b, o2, 0), X(a, o2, 0), parC, inP);
-            g.quadO(X(a, o2, PAR), X(a, o1, PAR), X(b, o1, PAR), X(b, o2, PAR), parC, inP);
+            g.quadO(X(a, o2, PAR), X(a, o1, PAR), X(b, o1, PAR), X(b, o2, PAR), parT, inP);
             g.quadO(X(a, sg * gw, -0.35), X(b, sg * gw, -0.35), X(b, sg * gw, -DEP), X(a, sg * gw, -DEP), girC, [mx, my - 0.9, mz]);
             g.quadO(X(a, o1, -0.35), X(a, sg * gw, -0.35), X(b, sg * gw, -0.35), X(b, o1, -0.35), girC, [mx, my - 0.1, mz]);
           }
