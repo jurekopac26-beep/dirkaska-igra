@@ -51,3 +51,5 @@ Viri za ta videz (navedeni v oddaji 25. 12. 2026; samo dejstva, brez prevzetega 
 - **araukarije** imajo tri vence vej, ki se na koncu dvignejo in končajo s ploščatim šopom iglic: raven, svečniku podoben vrh odraslega drevesa. Mesta in število so ostali.
 
 Oblika šopov, grmov in vej je sklep iz opisov, ne posnetek; fotografij z odprto licenco pri izdelavi ni bilo mogoče odpreti.
+
+**Manj oglišč ob cesti** (25. 12. 2026, po pregledu na #2308): grm je kopica z dvema neenakima vrhovoma (6 ali 7 ploskev namesto 12 ali 15), šop ima 4 ali 5 nekoliko širših bilk (prej 5 ali 7), krpa 4 ploskve (prej 7). Mesta, število in barve rastlin so enaki. Mreže `rob` imajo skupaj 342 tisoč oglišč (prej 529 tisoč); na telefonu je vrh na svežem `main` 849 tisoč (prej 918 tisoč), klicev je 225.

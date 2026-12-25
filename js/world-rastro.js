@@ -207,18 +207,23 @@
     const st = { krpe: 0, sopi: 0, grmi: 0 }, own = new Set(), m = API.pkGMean || 0.8, gnd = (p) => { const c = tla(p[0], p[2]); return [c[0] * m, c[1] * m, c[2] * m]; };
     const mix = (a, b, t, k) => [lerp(a[0], b[0], t) * k, lerp(a[1], b[1], t) * k, lerp(a[2], b[2], t) * k];
     const tussock = (g, x, y, z, w, h, c, gc, R) => {   // two rings of blades, each a single face seen from outside, its normals tipped up as the lawn's under it
-      const n = w > 0.45 ? 7 : 5, no = n > 5 ? 4 : 3, a0 = R() * TAU, dry = R() < 0.45 ? 0.55 : 0.15, tc = mix(mix(gc, c, 0.4, 1), [0.62, 0.56, 0.3], dry, 1); for (let k = 0; k < n; k++) { const inn = k >= no, a = a0 + (inn ? (k - no) / (n - no) + 0.17 : k / no) * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), b = w * 0.3, l = (inn ? 0.45 : 1.2) * w * (0.8 + R() * 0.45), t = h * (inn ? 1.25 : 0.85) * (0.75 + R() * 0.5), q = w * 0.3, v = 0.88 + R() * 0.24;
+      const n = w > 0.45 ? 5 : 4, no = 3, a0 = R() * TAU, dry = R() < 0.45 ? 0.55 : 0.15, tc = mix(mix(gc, c, 0.4, 1), [0.62, 0.56, 0.3], dry, 1); for (let k = 0; k < n; k++) { const inn = k >= no, a = a0 + (inn ? (k - no) / (n - no) + 0.17 : k / no) * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), b = w * 0.3, l = (inn ? 0.45 : 1.2) * w * (0.8 + R() * 0.45), t = h * (inn ? 1.25 : 0.85) * (0.75 + R() * 0.5), q = w * 0.38, v = 0.88 + R() * 0.24;
         const f = mix(gc, c, 0.4, 0.55), e = mix(tc, tc, 0, 1.2 * v), nn = [ca * 0.35, 0.94, sa * 0.35], A = [x + ca * b * 0.6 - sa * q, y, z + sa * b * 0.6 + ca * q], B = [x + ca * b * 0.6 + sa * q, y, z + sa * b * 0.6 - ca * q], E = [x + ca * (b * 0.6 + l), y + t, z + sa * (b * 0.6 + l)];
         g.triON(A, B, E, nn, nn, nn, [x - ca * 3, y + t + 0.6, z - sa * 3], f, f, e); } };
-    const bush = (g, x, y, z, w, h, c, gc, R) => {   // a low dome of an uneven outline: dark at the foot, sunlit on top
-      const n = w > 0.75 ? 5 : 4, a0 = R() * TAU, P0 = [], P1 = [], top = [x + (R() - 0.5) * w * 0.3, y + h * 0.92, z + (R() - 0.5) * w * 0.3], inn = [x, y + h * 0.2, z], d = mix(gc, c, 0.6, 0.6), t = mix(gc, c, 0.6, 1.06);
-      for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.4) / n * TAU, r = w * (0.72 + R() * 0.4), q = 0.55 + R() * 0.2, yy = y + h * (0.5 + R() * 0.28), v = 0.85 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a);
-        P0.push([[x + ca * r, y, z + sa * r], [ca * 0.8, 0.6, sa * 0.8]]); P1.push([[x + ca * r * q * 1.15, yy, z + sa * r * q * 1.15], [ca * 0.5, 0.87, sa * 0.5], mix(d, t, 0.62, v)]); }
-      for (let k = 0; k < n; k++) { const e = (k + 1) % n, A = P0[k], B = P0[e], C = P1[e], D = P1[k]; g.triON(A[0], B[0], C[0], A[1], B[1], C[1], inn, d, d, C[2]); g.triON(A[0], C[0], D[0], A[1], C[1], D[1], inn, d, C[2], D[2]); g.triON(D[0], C[0], top, D[1], C[1], [0, 1, 0], inn, D[2], C[2], t); } };
+    const bush = (g, x, y, z, w, h, c, gc, R) => {   // a low mound of an uneven outline with a short crooked ridge (two unlike tops): dark at the foot, sunlit on top; n + 2 faces
+      const n = w > 0.75 ? 5 : 4, a0 = R() * TAU, inn = [x, y + h * 0.2, z], d = mix(gc, c, 0.6, 0.62), P = [], T = [];
+      for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.4) / n * TAU, r = w * (0.74 + R() * 0.4), ca = Math.cos(a), sa = Math.sin(a); P.push([[x + ca * r, y, z + sa * r], [ca * 0.75, 0.66, sa * 0.75], mix(d, d, 0, 0.9 + R() * 0.25)]); }
+      const m = n >> 1, b0 = a0 + 0.5 * m / n * TAU;   // (the ridge lies between corner 0's side and corner m's)
+      for (let q = 0; q < 2; q++) { const a = b0 + q * Math.PI + (R() - 0.5) * 0.5, r = w * (0.26 + R() * 0.16), ca = Math.cos(a), sa = Math.sin(a); T.push([[x + ca * r, y + h * (q ? 0.62 + R() * 0.16 : 0.86 + R() * 0.1), z + sa * r], [ca * 0.3, 0.95, sa * 0.3], mix(gc, c, 0.6, 0.95 + R() * 0.16)]); }
+      const f = (A, B, C) => g.triON(A[0], B[0], C[0], A[1], B[1], C[1], inn, A[2], B[2], C[2]);
+      for (let k = 0; k < n; k++) f(P[k], P[(k + 1) % n], T[k < m ? 0 : 1]);
+      f(P[0], T[0], T[1]); f(P[m], T[1], T[0]); };
     const wrap = (g) => {
-      if (own.has(g)) return g; own.add(g); const triO = g.triO; let last = null;
+      if (own.has(g)) return g; own.add(g); const triO = g.triO; let last = null, kc = null, k0, kb, kq = 0;
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
-        if (cb && cb === cc && Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) < 1e-6) { st.krpe++; return triO.call(this, a, b, c, mix(gnd(a), col, 0.42, 1), inn, gnd(b), gnd(c), ...uv); }
+        if (cb && cb === cc && Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) < 1e-6) {   // (a patch: two of the fan's seven faces in one, its rim is the ground's own colour)
+          if (kc !== a) { kc = a; k0 = b; kq = 0; } if (!(kq++ & 1)) { kb = b; if (c !== k0) return undefined; }
+          st.krpe++; return triO.call(this, a, kb, c, mix(gnd(a), col, 0.42, 1), inn, gnd(kb), gnd(c), ...uv); }
         if (b === last) return undefined;   // (the rest of a cone already drawn anew)
         if (cb && cc === col && b[0] === inn[0] && b[2] === inn[2] && a[1] === c[1] && inn[1] > a[1] && b[1] > inn[1]) {
           const w = Math.hypot(a[0] - b[0], a[2] - b[2]), ch = Math.hypot(a[0] - c[0], a[2] - c[2]) / w, h = b[1] - a[1];
