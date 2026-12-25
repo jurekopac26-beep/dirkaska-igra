@@ -161,8 +161,7 @@ Samo risanje: os, širine, robniki v jedru, ograje, tla za vožnjo in lege dreve
 | Smreke z gladkim robom nadstropij | rob iz izmeničnih konic in zarez | OSM `leaf_type=mixed` |
 | Bukve iz velikih ploskev | sedem neenakih gruč, svetlejši vrhovi, razgibana senca | OSM `leaf_type=mixed` |
 | Grmi robati | drobnejša krogla | OSM `natural=scrub` |
-| Ribnik ene barve z ostrim robom | voda ob bregu temnejša, breg v pasovih | OSM `natural=water` |
 
-- **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308, nespremenjen); kratki robniki nad 10 m (npr. 2607 m desno, 16 m); jedro skrite kose robnika še šteje za robnik; robovi potokov; svetla plošča pred boksi; oder z ekipo na servisni cesti pri ~3100 m (skupna `js/world-ljudje.js`).
+- **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308, nespremenjen); kratki robniki nad 10 m (npr. 2607 m desno, 16 m); jedro skrite kose robnika še šteje za robnik; robovi potokov; ribnik pri ~960 m levo (OSM `natural=water`), ki ga narisana tla na višji strani prekrijejo za 1–1,5 m; svetla plošča pred boksi; oder z ekipo na servisni cesti pri ~3100 m (skupna `js/world-ljudje.js`).
 - **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): prej 204 klici risanja na sličico (največ 261) in 361 tisoč oglišč (največ 422 tisoč), potem 204 (največ 263) in 392 tisoč (največ 423 tisoč).
 - **Slike** pred in po: veja `slike/rbring-videz2-2512`.

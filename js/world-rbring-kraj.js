@@ -116,8 +116,8 @@
   Object.defineProperty(LK, 'kerbMin', { configurable: true, enumerable: true, get: () => A.THEME === 'rbring' ? 10 : 0 });
 
   // (K358: the ground as drawn never above the asphalt. The terrain's cells are 8 m wide: at the hairpin's inside edge (1265 m) a corner of
-  // one came 6 cm through the road, a green wedge on it; and the verge's row by the barrier, lifted onto the rising ground, came through the
-  // run-offs. So under the road and the run-offs the cells' corners are let down by what is missing, and that row under the run-off with
+  // one came 6 cm through the road, a green wedge on it; and the verge's rows (its mown bands), lifted onto the rising ground, came through the
+  // run-offs. So under the road and the run-offs the cells' corners are let down by what is missing, and those rows under the run-off with
   // them; heights drawn only: Core's ground, the asphalt and its ends stay)
   const baseA = LK.after;
   LK.after = function (o) {
@@ -185,20 +185,11 @@
     {
       const n = POND.length / 2; let cx = 0, cz = 0, gy = 0, gmin = 1e9;
       for (let k = 0; k < n; k++) { const x = POND[2 * k], z = POND[2 * k + 1], y = nrGround(x, z); cx += x / n; cz += z / n; gy += y / n; gmin = Math.min(gmin, y); }
-      // (K358: the water darker by its shore, where the bank and its grass are mirrored, and round it the bank: wet earth, then the taller dark grass on it)
-      const y = Math.max(gmin, gy - 0.25) + 0.04, pos = [cx, y, cz], VODA = [0.37, 0.53, 0.57], PLIT = [0.2, 0.31, 0.3], col = [...VODA], idx = [], RING = [[0.72, 0, VODA], [1, 0, PLIT], [1, 0.05, [0.22, 0.2, 0.13]], [0.5, 0.06, [0.24, 0.33, 0.15]], [1.7, 0.03, [0.3, 0.4, 0.19]]];
-      // (the shoreline in steps of a metre: the bank follows the ground under it, a long edge of the map's polygon would sink into it)
-      const OB = [];
-      for (let k = 0; k < n; k++) { const j = (k + 1) % n, ax = POND[2 * k], az = POND[2 * k + 1], bx = POND[2 * j] - ax, bz = POND[2 * j + 1] - az, m = Math.max(1, Math.round(Math.hypot(bx, bz))); for (let a = 0; a < m; a++) OB.push(ax + bx * a / m, az + bz * a / m); }
-      const nb = OB.length / 2;
-      for (let e = 0; e < 5; e++) for (let k = 0; k < nb; k++) {
-        const dx = OB[2 * k] - cx, dz = OB[2 * k + 1] - cz, l = Math.hypot(dx, dz) || 1, f = e < 3 ? RING[e][0] : 1 + (RING[e][0] + (e === 4 ? 0.7 * Math.sin(k * 0.8) : 0)) / l, x = cx + dx * f, z = cz + dz * f;
-        pos.push(x, e < 2 ? y : Math.max(e < 4 ? y + 0.02 : -1e9, nrGround(x, z) + RING[e][1]), z); col.push(...RING[e][2]);
-      }
-      for (let k = 0; k < nb; k++) { const j = (k + 1) % nb; idx.push(0, 1 + j, 1 + k); for (let e = 0; e < 4; e++) { const a = 1 + e * nb + k, b = 1 + e * nb + j; idx.push(a, b, a + nb, b, b + nb, a + nb); } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-      { const nn = new Float32Array(pos.length); for (let k = 1; k < nn.length; k += 3) nn[k] = 1; g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+      const y = Math.max(gmin, gy - 0.25) + 0.04, pos = [cx, y, cz];
+      for (let k = 0; k < n; k++) pos.push(POND[2 * k], y, POND[2 * k + 1]);
+      const idx = []; for (let k = 0; k < n; k++) idx.push(0, 1 + ((k + 1) % n), 1 + k);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x5e8790, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
       m.name = 'rbring-ribnik'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
       exclPush(cx, cz, 16); CR.avoid(cx, cz, 16); st.pond = 1;
     }
