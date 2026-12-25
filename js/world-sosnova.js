@@ -24,13 +24,13 @@
     [0.3, 0.52, 0.82], [0.9, 0.9, 0.88], [0.52, 0.42, 0.3], [0.96, 0.62, 0.12]];   // the fans' shirts: the national red, white and blue, navy, grey and black, a few green and bright ones
   const CZ = { wedge: [[0.95, 0.95, 0.94], [0.84, 0.08, 0.1], [0.07, 0.27, 0.49], 0.5] };   // the Czech flag: white over red, the blue wedge at the pole to the middle (World.flagMesh's wedge)
 
-  // the trees (LK.woods, on the builder's land cover: 0 open, 1 the woods, 2 the fields, 3 built-up): 0 Scots pine, 1 silver birch
-  // (js/world-harju.js's); 2-3 the plainer ones far from the road. The woods of the sandy country mostly pine, birch at their edges and here
-  // and there; lone birches and pines on the open land, birches by the buildings. (Two kinds, not three: a draw call less each in every
-  // cell of trees, where the short circuit's field is in view at once)
+  // the trees (LK.woods, on the builder's land cover: 0 open, 1 the woods, 2 the fields, 3 built-up): 0 Scots pine, 1 silver birch, 2 oak
+  // (js/world-harju.js's); 3-5 the plainer ones far from the road. Within 130 m of it they stand where the canopy height model has them, and
+  // as high (soTreesAt: none on the infield, tall ones by the stream east of the road); farther off the builder's own, on the woods' cells only
   const SO_WOODS = {
-    n: 2, geo: (k) => API.hjTreeGeo([1, 2][k % 2], k >= 2),
-    cr: [0.28, 0.3], p: [0.012, 0.9, 0.004, 0.02],
+    n: 3, geo: (k) => API.hjTreeGeo([1, 2, 4][k % 3], k >= 3),
+    cr: [0.28, 0.3, 0.42], p: [0.012, 0.9, 0.004, 0.02],
+    near: 130, skip: (x, z) => soCanopy(x, z) === 0, at: (R) => soTreesAt(R),
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(); let sp, h;
       if (cl === 1) { sp = r < 0.16 ? 1 : 0; h = sp === 0 ? 17 + r2 * 8 : 12 + r2 * 6; }
@@ -94,15 +94,15 @@
   // road: within 3 m past its barriers) and where a piece meets a piped one, a concrete headwall; within 260 m of the road
   function soBrooks({ root, tex, scen, exclPush, excluded, CR, out }, st) {
     const B = (API.T.def.sk || {}).brooks || []; if (!B.length) return;
-    const wg = new Chunks(512, true), HW = 0.95, BW = 2.4, tea = [0.12, 0.135, 0.055], deep = [0.032, 0.062, 0.036], conc = [0.6, 0.6, 0.57];
+    const wg = new Chunks(512, true), HW = 0.95, BW = 2.4, tea = [0.2, 0.2, 0.105], deep = [0.085, 0.115, 0.065], conc = [0.6, 0.6, 0.57];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 260;
     const pipeEnds = []; for (const [piped, rv] of B) if (piped) pipeEnds.push([rv[0], rv[1]], [rv[rv.length - 2], rv[rv.length - 1]]);
     const atPipe = (x, z) => pipeEnds.some(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2 < 1);
     // a bank's row across (sd: its side): from under the water's edge up its mud to the rank grass and out into the meadow (offset past the
     // middle, over the ground, how much of it covers the ground, colour)
-    const wet = [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]], BR = [[0.3, 0.04, 0.8, 0], [0.85, 0.05, 0.8, 0], [1.15, 0.07, 0.85, 1], [1.8, 0.07, 0.45, 2], [3.1, 0.06, 0, 3]], tiles = new Map();
+    const wet = [[0.42, 0.38, 0.3], [0.5, 0.5, 0.34], [0.5, 0.72, 0.34], [0.58, 0.92, 0.38]], BR = [[0.3, 0.04, 0.8, 0], [0.85, 0.05, 0.8, 0], [1.15, 0.07, 0.85, 1], [1.8, 0.07, 0.45, 2], [3.1, 0.06, 0, 3]], tiles = new Map();
     const bank = (rb, pts, nrm, k, sd) => { const P = [], C = [], U = [];
-      for (const [o, up, al, c] of BR) { const e = o + (o > 0.8 ? 0.12 * Math.sin(k * 0.9 + sd * 2) + 0.08 * Math.sin(k * 2.3 + sd) : 0) + (o > 1.5 ? 0.3 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
+      for (const [o, up, al, c] of BR) { const e = o * (o < 2.5 ? pts.hw[k] : 1) + (o > 0.8 ? 0.12 * Math.sin(k * 0.9 + sd * 2) + 0.08 * Math.sin(k * 2.3 + sd) : 0) + (o > 1.5 ? 0.3 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
         P.push([x, nrGround(x, z) + up, z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, al]); U.push([x / 3, z / 3]); }
       return sd > 0 ? rb.row(P, C, U) : rb.row(P.reverse(), C.reverse(), U.reverse()); };
     let any = false;
@@ -113,6 +113,9 @@
         for (let m = 0; m < n; m++) pts.push([ax + (bx - ax) * m / n, az + (bz - az) * m / n]); }
       pts.push([rv[rv.length - 2], rv[rv.length - 1]]);
       const n = pts.length, nrm = pts.map((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; });
+      // (a brook in a meadow, not a ditch: its width comes and goes, the course wanders by half a metre)
+      pts.hw = pts.map((p, k) => 0.9 + 0.22 * Math.sin(k * 0.63 + 1.3) * Math.sin(k * 0.21 + 0.4) + 0.1 * Math.sin(k * 1.9));
+      for (let k = 1; k < n - 1; k++) { const o = 0.42 * Math.sin(k * 0.55 + 0.7) * Math.sin(k * 0.17 + 2) + 0.16 * Math.sin(k * 1.35); pts[k][0] += nrm[k][0] * o; pts[k][1] += nrm[k][1] * o; }
       const bed = pts.map(([x, z], k) => { let m = 1e9; for (const o of [-1, -0.5, 0, 0.5, 1]) m = Math.min(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return m; });
       const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 5); q <= Math.min(n - 1, k + 5); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
       const lv = bed.map((v, k) => Math.max(lvS[k], v + 0.06) + 0.14);   // (the water's level: over the bed everywhere)
@@ -129,7 +132,7 @@
         if (ua || ub) continue;
         const l = Math.hypot(bx - ax, bz - az) || 1, [nax, naz] = nrm[k], [nbx, nbz] = nrm[k + 1];
         const W = (x, z, nx, nz, o, y) => [x + nx * o, y, z + nz * o];
-        const g = wg.get(ax, az), w0 = W(ax, az, nax, naz, -HW, lv[k]), m0 = W(ax, az, nax, naz, 0, lv[k]), w1 = W(ax, az, nax, naz, HW, lv[k]), w2 = W(bx, bz, nbx, nbz, HW, lv[k + 1]), m1 = W(bx, bz, nbx, nbz, 0, lv[k + 1]), w3 = W(bx, bz, nbx, nbz, -HW, lv[k + 1]);
+        const g = wg.get(ax, az), w0 = W(ax, az, nax, naz, -HW * pts.hw[k], lv[k]), m0 = W(ax, az, nax, naz, 0, lv[k]), w1 = W(ax, az, nax, naz, HW * pts.hw[k], lv[k]), w2 = W(bx, bz, nbx, nbz, HW * pts.hw[k + 1], lv[k + 1]), m1 = W(bx, bz, nbx, nbz, 0, lv[k + 1]), w3 = W(bx, bz, nbx, nbz, -HW * pts.hw[k + 1], lv[k + 1]);
         const sp = clamp((lvS[k] - lvS[k + 1]) / l / 0.05, 0, 1) * 0.6, S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (steeper: livelier water)
         g.quadUp(w0, m0, m1, w3, [tea, deep, deep, tea], [[S2, d0], [S2 + 0.5, d0], [S2 + 0.5, d1], [S2, d1]]); g.quadUp(m0, w1, w2, m1, [deep, tea, tea, deep], [[S2 + 0.5, d0], [S2 + 1, d0], [S2 + 1, d1], [S2 + 0.5, d1]]);
         const key = Math.floor(ax / 512) + ',' + Math.floor(az / 512); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true, true));
@@ -143,22 +146,7 @@
       ownRnd(() => { const bm = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
       for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'brook-bank'; root.add(m); } }); }   // (World's own numbers for their names: a seeded race runs as before)
     st.brook = Math.round(st.brook);
-    // alders and willows along the open banks where the land is open, in clumps with gaps; within 80 m of the road, not inside its barriers
-    // (js/world.js's beech, darker)
-    const al = new IChunks(API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512), RA = rng(5729);
-    for (const [piped, rv] of B) {
-      if (piped) continue;
-      for (let k = 0; k + 3 < rv.length; k += 2) { const ax = rv[k], az = rv[k + 1], bx = rv[k + 2], bz = rv[k + 3], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / (l || 1), nz = (bx - ax) / (l || 1);
-        for (let t = 4; t < l - 4; t += 7) {
-          if (RA() < 0.45) continue;
-          const sd = RA() < 0.5 ? -1 : 1, o = sd * (BW + 1 + RA() * 1.8), x = ax + (bx - ax) * t / l + nx * o, z = az + (bz - az) * t / l + nz * o, q = nrNear(x, z);
-          if (nrDist(x, z) > 80 || nrLC(x, z) === 1 || (q.i >= 0 && q.dd < 4) || excluded(x, z)) continue;
-          const h = 7 + RA() * 6, cv = 0.76 + RA() * 0.12;
-          al.add(x, nrGround(x, z) - 0.1, z, RA() * TAU, h * (0.75 + RA() * 0.2), h, [cv * 0.9, cv, cv * 0.88]);
-          exclPush(x, z, 2.5); CR.avoid(x, z, 2); st.alders++;
-        } }
-    }
-    al.addTo(root, true);
+    // (no trees on its banks across the infield: the canopy height model has none; reed and sedge, soRob)
   }
 
   // the power lines' pylons (def.sk.power: [kV, [x, z, kind (1 a tower, 2 a pole), ...]]) by voltage: the shaft's height and its half
@@ -347,6 +335,134 @@
       },
     };
   }
+  /* what grows here, drawn as cards: the tall trees where they really stand, the grass at the foot of the barriers, the stream's banks */
+  const SO_CHM = '///00000000000000000000000000000000000iiiihikhe9/00000000000000000000000000000000hghhhjjjlllk9dc9/000000000000000000000000000009efeefgfikkmlmkh96/00000000000000000000000000008bdbbadddghjljllk843/00000000000000000000000000027ac980542dgjkjkkjc332/0000000000000000000000000000478850000cgjjikjhe43/0000000000000000000250000000005600003cehigghgf5/000000000000000a7008a20000000002000028acdcbdfc3002/0000000000000023002ca200000000000000024689abcb95374/0000000000000000005c700000000000000000002477abc76b72/0000000000000000009a22000000000000000000004589a5343/000000000000000004740000000000000000000000002/0000000000000000003//0000000022/0000000242////////0000000000000000000000000000000000000000000000000000000h93/0000000000000000000000000000000000000000000000000000000cnb03/00000000000000000000000000000000000000000000000000000003a0002//0000000000000000000000000000000000000000000000000000000000000000000033/0000000000000000000000000000000000000000000000000000000000000000058/0000000000000000000000000000000000000000000000000000000000000000003/00000000000000000000000000000000000000000000000000000000000000000384/000000000000000000000000000000000000000000000000000000000000000003a7002045/000430034000000000000000000000000000000000000000000000000000000000540000786/0009867a6000000000000000000000000000000000000000000000000000000002647003858/000defed9200000000000000000000000000000000000000000000000000000005bce606995/000eefge90000000000000000000000000000000000000000000000000000000009fhlgi842/0000gefea0000000000000000000000000000000000000000000000000000000002bcejg979/0000iheea20000000000000000000000000000000000000000000000000000000666899558g/0000hgec900000000000000000000000000000000000000000000000000000003bddca8ba6a/00000fcc700000000030000000000000000000000000000000000000000000002befggggdb8/00000ecc5000000000900000000000000000000000000000000000000000000009eghjklkji/00000ebb3000000003950000000000000000000000000000000000000000000547dfijjlmml/000000bb5000000007b75300000000000000000000000000000000000000000564degjklnnn/000000a93000000007db5000000000000000000000000000000000000000003ab3dgfffgij/00000007000000000dhd3000000000000000000000000000000000000000000880dggbcehi/00000007000000000fk80000000000000000000000000000000000000000000000cfgfhgg/00000000000000000fnd80000000500000000000000000000000000000000000009ddddef/00000000000000002jmbf600000070000000000000000000000000000000000020bffdbd/00000000000000007jkcff200002700000000000000000000000022000000000005fhgf/00000000000000007fhgfe600000300000000000000000000000037400000000002cgh/00000000000000048aa9b97663000000000000000000000000000588633000000003e/0000000000000009cb87eb9ddd9200000000000000000000000006abcac72/0000000000000000da5bffiihhd8000000000000000000002600039cddfj82/00000000000000000000hikj0000000000000000000000000000007bdgikggb3/0000000000000000000000000000000000000000000000000000000befhijk'.split('/');   // the trees' mean height (m, base 36; under 2 m: 0) on a 10 m grid from (-450, -410): Meta/WRI canopy height, tools/sosnova/chm.png
+  const soCanopy = (x, z) => { const i = Math.floor((x + 450) / 10), j = Math.floor((z + 410) / 10); if (i < 0 || j < 0 || i > 77 || j > 61) return -1; const c = (SO_CHM[j] || '')[i]; return c ? parseInt(c, 36) : 0; };
+  function soTreesAt(R) {   // LK.woods.at: 1-3 trees in every cell with a canopy, as high as it says; beyond 130 m of the road the builder's own
+    const out = [];
+    for (let j = 0; j < 62; j++) for (let i = 0; i < 78; i++) {
+      const cx = i * 10 - 445, cz = j * 10 - 405, v = soCanopy(cx, cz); if (v < 2 || nrDist(cx, cz) > 130) continue;
+      const a0 = R() * TAU, n = v < 4 ? 1 : v < 12 ? 3 : 2;
+      for (let k = 0; k < n; k++) {
+        const a = a0 + k * TAU / n, q = n === 1 ? R() * 2.5 : 1.8 + R() * 2.2, r = R(), r2 = R(), h = clamp(v * (1.05 + R() * 0.35), 2.2, 26);
+        const sp = v < 8 ? (r < 0.5 ? 1 : r < 0.8 ? 2 : 0) : r < 0.5 ? 0 : r < 0.76 ? 1 : 2;   // 0 Scots pine, 1 birch, 2 oak
+        out.push([cx + Math.cos(a) * q, cz + Math.sin(a) * q, sp, h, h * (sp === 0 ? 0.62 + r2 * 0.2 : sp === 1 ? 0.56 + r2 * 0.2 : 0.8 + r2 * 0.25) * (h < 7 ? 1.25 : 1)]);
+      }
+    }
+    return out;
+  }
+  // a plant's own random numbers, from its place (the layers' R stays as it is), and clumps about c metres across
+  const soHash = (x, z, k) => { let h = Math.imul(Math.round(x * 16) + k * 7919, 374761393) + Math.imul(Math.round(z * 16), 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const soGruce = (x, z, c, k) => { x /= c; z /= c; const i = Math.floor(x), j = Math.floor(z), f = x - i, e = z - j, h = (a, b) => soHash(a, b, k), s = f * f * (3 - 2 * f), t = e * e * (3 - 2 * e); return lerp(lerp(h(i, j), h(i + 1, j), s), lerp(h(i, j + 1), h(i + 1, j + 1), s), t); };
+  // the sheet's cells: 0 dry grass, 1 green grass, 2 grass in seed, 3 yarrow, 4 reed, 5 sedge, 6 dock, 7 knapweed (0, 1, 2, 5 near neutral, tinted)
+  function soTravaTex() {
+    const C = 128, c = document.createElement('canvas'), r = rng(5861); c.width = C * 4; c.height = C * 2; const x = c.getContext('2d');
+    const mix = (a, b) => (t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`, sivo = (l) => mix([l, l * 0.98, l * 0.9], [255, 250, 232]);
+    const el = (a, b, w, h, rot, st) => { x.fillStyle = st; x.beginPath(); x.ellipse(a, b, w, h, rot, 0, TAU); x.fill(); };
+    const blade = (bx, lean, h, w, st) => {
+      const tx = clamp(bx + lean, 5, C - 5), ty = C - Math.min(h, C - 5), mx = bx + (tx - bx) * 0.3, my = C - h * 0.62;
+      x.fillStyle = st; x.beginPath(); x.moveTo(bx - w / 2, C); x.quadraticCurveTo(mx - w / 2, my, tx, ty); x.quadraticCurveTo(mx + w / 2, my, bx + w / 2, C); x.fill(); return [tx, ty];
+    };
+    const sop = (n, h0, h1, w0, w1, sp, st) => { for (let k = 0; k < n; k++) { const bx = 64 + (r() - 0.5) * 50; blade(bx, (bx - 64) * 0.8 + (r() - 0.5) * sp, h0 + r() * (h1 - h0), w0 + r() * (w1 - w0), st((k + r()) / n)); } };
+    const cell = (k, f) => { x.save(); x.beginPath(); x.rect((k % 4) * C, (k >> 2) * C, C, C); x.clip(); x.translate((k % 4) * C, (k >> 2) * C); f(); x.restore(); };
+    cell(0, () => sop(30, 50, 120, 4, 8, 70, sivo(150)));
+    cell(1, () => sop(40, 40, 114, 5, 10, 84, sivo(120)));
+    cell(2, () => { sop(20, 35, 78, 4, 8, 70, sivo(130)); for (let k = 0; k < 13; k++) { const bx = 64 + (r() - 0.5) * 46, [a, b] = blade(bx, (bx - 64) * 0.7 + (r() - 0.5) * 40, 84 + r() * 34, 4, sivo(180)(0.4)); for (let q = 0; q < 4; q++) el(a + (r() - 0.5) * 5, b + 2 + q * 4.5, 3.4, 5, (r() - 0.5) * 0.8, sivo(190)(r())); } });
+    cell(3, () => { sop(20, 25, 64, 5, 9, 80, mix([58, 78, 40], [116, 134, 74])); for (let k = 0; k < 9; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.9 + (r() - 0.5) * 30, 80 + r() * 34, 4, 'rgb(104,112,70)'); el(a, b + 4, 11, 4, 0, 'rgb(168,168,140)'); for (let q = 0; q < 6; q++) el(a + (r() - 0.5) * 17, b + (r() - 0.5) * 4, 4.5, 3, 0, 'rgb(238,236,224)'); } });
+    cell(4, () => {
+      const st = mix([112, 120, 62], [180, 172, 108]);
+      for (let k = 0; k < 17; k++) {
+        const bx = 64 + (r() - 0.5) * 66, [a, b] = blade(bx, (r() - 0.5) * 26, 88 + r() * 35, 5, st(r()));
+        for (let q = 0; q < 3; q++) { const y = C - 25 - r() * 55, sd = r() < 0.5 ? -1 : 1, l = 18 + r() * 16; x.fillStyle = st(r()); x.beginPath(); x.moveTo(bx, y); x.quadraticCurveTo(bx + sd * l * 0.5, y - 14, bx + sd * l, y - 3); x.quadraticCurveTo(bx + sd * l * 0.5, y - 6, bx, y + 6); x.fill(); }
+        if (k % 2) el(a, b + 8, 4.5, 11, (a - bx) * 0.02, 'rgb(142,116,92)');
+      }
+    });
+    cell(5, () => sop(36, 44, 100, 5, 10, 130, sivo(110)));
+    cell(6, () => {
+      for (let k = 0; k < 3; k++) { const bx = 50 + k * 14, [a, b] = blade(bx, (r() - 0.5) * 30, 92 + r() * 28, 5, 'rgb(96,66,44)'); for (let q = 0; q < 9; q++) { const t = q / 18; el(a + (bx - a) * t + (r() - 0.5) * 6, b + (C - b) * t, 4.5, 5, 0, q % 2 ? 'rgb(96,62,42)' : 'rgb(118,80,54)'); } }
+      sop(15, 28, 70, 13, 21, 96, mix([50, 80, 36], [112, 142, 66]));
+    });
+    cell(7, () => { sop(18, 28, 64, 4, 8, 72, mix([60, 82, 42], [120, 134, 80])); for (let k = 0; k < 11; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.8 + (r() - 0.5) * 34, 70 + r() * 44, 4, 'rgb(98,110,68)'); el(a, b + 2, 6.5, 5.5, 0, 'rgb(148,74,146)'); el(a, b - 1, 4.5, 2.8, 0, 'rgb(190,116,186)'); } });
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  function soKarte() {   // one merged mesh per 128 m; a plant: two crossed cards leaning outwards (8 vertices), lit as the ground is
+    const ch = new Map();
+    return {
+      n: 0,
+      add(x, z, a, w, h, cell, col) {
+        const key = Math.floor(x / 128) + ',' + Math.floor(z / 128); let B = ch.get(key); if (!B) ch.set(key, B = { p: [], c: [], u: [], i: [] });
+        const y = nrGround(x, z) - 0.05, u0 = (cell % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cell < 4 ? 0.5 : 0) + 0.004, v1 = v0 + 0.492;   // (the canvas's upper row is v 0.5–1)
+        for (const b of [a, a + 1.75]) {
+          const c = Math.cos(b) * w / 2, s = Math.sin(b) * w / 2, ox = -Math.sin(b) * h * 0.24, oz = Math.cos(b) * h * 0.24, n0 = B.p.length / 3;
+          B.p.push(x - c, y, z - s, x + c, y, z + s, x + c + ox, y + h, z + s + oz, x - c + ox, y + h, z - s + oz); B.u.push(u0, v0, u1, v0, u1, v1, u0, v1);
+          for (const f of [0.62, 0.62, 1.06, 1.06]) B.c.push(col[0] * f, col[1] * f, col[2] * f); B.i.push(n0, n0 + 1, n0 + 2, n0, n0 + 2, n0 + 3);
+        }
+        this.n++;
+      },
+      done(root, tex) {
+        const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.38, side: THREE.DoubleSide });
+        m.onBeforeCompile = (sh) => {   // (the colour freed of the transparent texels round a blade, the blades kept at a distance, both faces lit from above)
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoD = -mvPosition.z;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.012)));')
+            .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+        };
+        m.customProgramCacheKey = () => 'soTrava';
+        for (const B of ch.values()) {
+          const g = new THREE.BufferGeometry(), N = new Float32Array(B.p.length); for (let k = 1; k < N.length; k += 3) N[k] = 1;
+          g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
+          const o = new THREE.Mesh(g, m); o.name = 'rob'; o.userData.rob = o.userData.lj = true; o.receiveShadow = true; o.matrixAutoUpdate = false; o.updateMatrix(); root.add(o);
+        }
+      },
+    };
+  }
+  function soHooks(o, T) {   // the plants the shared layers set along this track as cards (js/world-chase-bt6.js's snop and bush, js/world-realizem-bt.js's meadow)
+    const B = API.chaseBt, tr = soKarte(), H = soHash, s0 = o.scen;
+    const rast = (x, z, w, h, col, herb, a) => {
+      const c = H(x, z, 3), X = x + (H(x, z, 1) - 0.5) * 0.8, Z = z + (H(x, z, 2) - 0.5) * 0.8, q = 0.8 + 0.18 * H(x, z, 4), m = 0.9 * q;
+      if (col[0] > 0.78 && col[2] > 0.66) return tr.add(X, Z, a, 0.6 + c * 0.4, 0.42 + c * 0.25, 3, [q, q, q]);
+      if (col[2] > col[1] * 1.08) return tr.add(X, Z, a, 0.6 + c * 0.4, 0.5 + c * 0.3, 7, [q, q, q]);
+      if (herb && c < 0.55) return tr.add(X, Z, a, clamp(w * 2, 0.8, 1.6), clamp(h * 1.4, 0.45, 0.95), 6, [q, q, q]);
+      tr.add(X, Z, a, clamp(w * 2.3, 0.6, 1.6), clamp(h * 1.25, 0.3, 0.95), col[0] > col[1] * 0.97 ? (c < 0.55 ? 0 : 2) : c < 0.72 ? 1 : 2, [col[0] * m, col[1] * m, col[2] * m]);
+    };
+    const hk = (k, dflt, herb) => { const f = (g, x, y, z, w, h, col, R) => { if (API.T !== T) { B[k] = null; return B[dflt](g, x, y, z, w, h, col, R); } rast(x, z, w, h, col, herb, R() * TAU); }; f.so = true; B[k] = f; };
+    hk('snop', 'tuft', false); hk('bush', 'cushion', true);
+    const rec = {
+      x: 0, z: 0, on: false,
+      put(col, h) { if (!rec.on) return; rec.on = false; rast(rec.x, rec.z, 0.42, clamp(h, 0.3, 0.6), col, false, H(rec.x, rec.z, 5) * TAU); },
+      triON(a, b, c, na, nb, nc, inn, ca, cb) { rec.put(cb, b[1] - a[1]); }, triO(a, b, c, col, inn, cb) { rec.put(cb || col, b[1] - a[1]); }, quadO() {}, quadUp() {}, triUp() {},
+    };
+    o.scen = Object.create(s0, { get: { value: (x, z) => API.ROCK_SMOOTH && API.T === T ? (rec.x = x, rec.z = z, rec.on = true, rec) : s0.get(x, z) } });   // (the meadow's cones and balls)
+    return tr;
+  }
+  function soRob(tr, o) {   // this world's own growth: at the foot of the barriers, thinning out into the meadow; on the stream's banks
+    const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.7, 0.63, 0.38], free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
+    const sop = (x, z, big) => {
+      const a = H(x, z, 21), c = H(x, z, 22), d = H(x, z, 23), dry = sstep(0.42, 0.74, P.n3(x * 0.7 - 60, z * 0.7 + 210)), t = clamp(dry * 0.75 + (d - 0.35) * 0.6, 0, 1), q = 0.74 + 0.18 * a, n = 0.78 + 0.16 * a;
+      const cell = c < 0.06 ? 3 : c < 0.1 ? 7 : c < (dry > 0.5 ? 0.14 : 0.22) ? 6 : t > 0.5 ? (c < 0.68 ? 0 : 2) : c < 0.76 ? 1 : 2, real = cell === 3 || cell === 7 || cell === 6;
+      tr.add(x, z, a * 19, (0.6 + d * 0.55) * big, (cell === 6 ? 0.55 + d * 0.3 : 0.3 + d * 0.34) * big, cell, real ? [n, n, n] : [0, 1, 2].map(k => lerp(grn[k], str[k], t) * q));
+    };
+    for (let s = 0; s < T.len; s += 0.6) for (const side of [-1, 1]) {
+      const i = T.idx(s), h1 = H(s, side, 31), h2 = H(s, side, 32), h3 = H(s, side, 33); if (soPaved(i, side)) continue;
+      const at = (off, big, m) => {
+        const d = side * ((side > 0 ? T.br[i] : T.bl[i]) + off), al = (h2 - 0.5) * 1.4, x = T.px[i] + T.nx[i] * d + T.tx[i] * al, z = T.pz[i] + T.nz[i] * d + T.tz[i] * al, nn = nrNear(x, z);
+        if ((nn.i >= 0 && nn.dd < 0.2) || o.excluded(x, z) || !free(x, z, 0.7)) return; const g = soGruce(x, z, 4, 35); if (h3 > m + (g - 0.5) * 1.6) return; sop(x, z, big * (0.8 + 0.5 * g));
+      };
+      at(0.25 + h1 * 0.95, 1.05, 0.68); at(1.1 + h1 * h1 * 11, 0.92, 0.3);
+    }
+    for (const [piped, rv] of (T.def.sk || {}).brooks || []) {
+      if (piped) continue;
+      for (let k = 0; k + 3 < rv.length; k += 2) {
+        const ax = rv[k], az = rv[k + 1], dx = rv[k + 2] - ax, dz = rv[k + 3] - az, l = Math.hypot(dx, dz); if (l < 0.3) continue; const ux = dx / l, uz = dz / l;
+        for (let t = 0.2; t < l; t += 0.5) for (const sd of [-1, 1]) {
+          const mx = ax + ux * t, mz = az + uz * t, h1 = H(mx, mz, 40 + sd), h2 = H(mx, mz, 43 + sd), h3 = H(mx, mz, 46 + sd), of = sd * (0.82 + h1 * h1 * 2.3), x = mx + ux * (h2 - 0.5) * 0.7 - uz * of, z = mz + uz * (h2 - 0.5) * 0.7 + ux * of, nn = nrNear(x, z);
+          if (nrDist(x, z) > 80 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue; const c = soGruce(x, z, 5, 51), n = 0.9 + 0.2 * h3, a = h3 * 19, gc = [0.4 * n, 0.54 * n, 0.24 * n];   // (not `excluded` here: the stream excludes itself)
+          if (c > 0.6 && h1 < 0.75) tr.add(x, z, a, 0.8 + h2 * 0.5, 1.1 + h3 * 0.75, 4, [0.76 * n, 0.8 * n, 0.72 * n]);
+          else if (h1 < 0.55) tr.add(x, z, a, 0.9 + h2 * 0.6, 0.5 + h3 * 0.42, 5, gc);
+          else if (h3 < 0.62) { const w = h2 < 0.16; tr.add(x, z, a, 0.8 + h2 * 0.5, 0.42 + h3 * 0.5, w ? 6 : h2 < 0.6 ? 1 : 2, w ? [n * 0.85, n * 0.85, n * 0.85] : [gc[0] * 1.1, gc[1], gc[2]]); }
+        }
+      }
+    }
+  }
   let soSoil = null;   // (this build's patches: begun in soExtra, before the roadside layers, drawn in soAfter)
   const soKerb = (T) => T._soKerb || (T._soKerb = [-1, 1].map(side => { const a = new Uint8Array(T.N); for (let i = 0; i < T.N; i++) if (T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70)) a[i] = 1; return a; }));   // (where the builder draws a kerb: js/world-rbring.js)
   /* the strip: grains and dry blades over the asphalt's outer edge where no kerb closes it, trodden soil behind a kerb. Only a look: the asphalt keeps its width */
@@ -368,16 +484,16 @@
     if (!API.soAsfalt) return false; const o = T.w + (soKerb(T)[side > 0 ? 1 : 0][i] ? T.curbW : 0) + 0.7; return API.soAsfalt(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, 0.6);
   }
   function soAfter({ root }) {   // (after the terrain, the verges and every roadside layer)
-    const B = API.chaseBt; if (B && B.mehka && B.mehka.so) B.mehka = null; const S = soSoil; soSoil = null; if (!S) return;
-    ownRnd(() => { const t = soGritTex(); S.out.ownTex.push(t); S.soft.done(root, t); });
+    const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil; soSoil = null; if (!S) return;
+    ownRnd(() => { const t = soGritTex(); S.out.ownTex.push(t); S.soft.done(root, t); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); });
   }
 
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster
   // in cream, ochre or light grey, red-tiled or dark grey roofs; the paddock's garages in rows, their doors to the straight, flat roofs; its
   // office and its hall); before the crowds and the trees, which keep clear of them
   function soExtra(o) {
-    const { scen, exclPush, CR } = o, T = API.T, sk = T.def.sk || {}, R = rng(5723), st = { brook: 0, culverts: 0, pipes: 0, alders: 0, pylons: 0, spans: 0, buildings: 0 };
-    if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); API.chaseBt.mehka = h; soSoil = { soft, out: o.out }; }   // (the soft soil: the layers after this one lay their patches into it)
+    const { scen, exclPush, CR } = o, T = API.T, sk = T.def.sk || {}, R = rng(5723), st = { brook: 0, culverts: 0, pipes: 0, pylons: 0, spans: 0, buildings: 0 };
+    if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); API.chaseBt.mehka = h; soSoil = { soft, out: o.out, tr: soHooks(o, T), o }; }   // (the soft soil: the layers after this one lay their patches into it)
     soBrooks(o, st); soPower(o, st);
     const b7 = sk.bld || [], WALL = [[0.9, 0.86, 0.76], [0.85, 0.74, 0.5], [0.8, 0.8, 0.78], [0.92, 0.91, 0.88]], ROOF = [[0.56, 0.25, 0.17], [0.3, 0.3, 0.32], [0.62, 0.32, 0.2]];
     for (let k = 0; k < b7.length; k += 7) {
