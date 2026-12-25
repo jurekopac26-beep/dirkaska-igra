@@ -25,6 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     roadSurface: 'makadam', runoff: 0.32, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: [[-160.0, 4.5], [2728.0, 4.5], [2752.0, 4.6], [3388.0, 4.6], [3412.0, 4.5], [3777.6, 4.5]],
+    narrow: [[2751.2, 2767.0]],   // (the timber bridge over the burn with its railings: the barriers close in to them)
     dust: { rate: 1.1, life: 1.8, size: 1.3, s0: 2.1, rise: 1.3, alpha: 0.9, drag: 0.65, col: [0.6, 0.57, 0.52] },   // grey-brown granite grit, damp most days: less dust than on a dry road
     rain: { seed: 53, puddles: 22 },
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)

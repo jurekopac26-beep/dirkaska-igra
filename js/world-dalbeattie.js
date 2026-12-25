@@ -236,15 +236,15 @@
       }
       const bm = addM(gb, pWater); if (bm) bm.castShadow = false;
       for (const [s0, s1] of LD.bridges) {
-        for (const side of [-1, 1]) {
+        for (const side of [-1, 1]) {   // (the railings on the line the car is stopped at: def.narrow)
           for (let s = s0 - 3; s <= s1 + 3.01; s += 2) {
-            const i = T.idx(s), o = side * (T.wAt(i) + 0.35), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = T.hy[i], g = scen.get(x, z);
+            const i = T.idx(s), o = side * (barAt(i, side) + 0.1), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = T.hy[i], g = scen.get(x, z);
             box(g, x, y - 0.9, z, 0.2, 2.0, 0.2, T.hd[i], woodD, wood);
           }
           for (let s = s0 - 3; s < s1 + 3; s += 2) {
-            const i = T.idx(s + 1), o = side * (T.wAt(i) + 0.35), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = T.hy[i], g = scen.get(x, z);
-            box(g, x, y + 0.95, z, 2.05, 0.14, 0.16, T.hd[i] + Math.PI / 2, wood, woodL); box(g, x, y + 0.45, z, 2.05, 0.12, 0.1, T.hd[i] + Math.PI / 2, woodD);
-            box(g, x, y - 0.55, z, 2.05, 0.5, 0.3, T.hd[i] + Math.PI / 2, woodD);   // (the deck's edge beam)
+            const i = T.idx(s + 1), o = side * (barAt(i, side) + 0.1), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = T.hy[i], g = scen.get(x, z);
+            box(g, x, y + 0.95, z, 2.05, 0.14, 0.16, T.hd[i], wood, woodL); box(g, x, y + 0.45, z, 2.05, 0.12, 0.1, T.hd[i], woodD);
+            box(g, x, y - 0.55, z, 2.05, 0.5, 0.3, T.hd[i], woodD);   // (the deck's edge beam)
           }
         }
         const im = T.idx((s0 + s1) / 2); exclPush(T.px[im], T.pz[im], 12);

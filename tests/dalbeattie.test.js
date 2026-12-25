@@ -42,6 +42,13 @@ check('track: not in the big championship (a forest stage is no circuit)', !C.CH
   check('world: its own builder (World.ext.dalbeattie) and data (DB_DATA: heights, land cover, canopy, lochs, burns, quarries, paths, totem, bridges), both in index.html',
     /World\.ext\.dalbeattie\s*=/.test(w) && ['dem', 'lc', 'canopy', 'lakes', 'streams', 'quarries', 'paths', 'totem', 'bridges'].every(k => new RegExp('"' + k + '"\\s*:').test(src)) &&
     idx.includes('js/data/dalbeattie.js') && idx.includes('js/world-dalbeattie.js') && idx.includes('js/tracks/dalbeattie.js'));
+  // the timber bridge: the car is stopped at its railings (def.narrow: 1.5 m past the road's edge, World draws them on that line), wider away from it
+  const [s0, s1] = JSON.parse(/"bridges":(\[\[.*?\]\])/.exec(src)[1])[0], past = [], ds = T.len / T.N;
+  for (let s = s0 - 3; s <= s1 + 3; s += ds) { const i = T.idx(s); past.push(T.bl[i] - T.wAt(i), T.br[i] - T.wAt(i)); }
+  const lo = Math.min(...past), hi = Math.max(...past), off = T.idx(s0 - 40);
+  check('bridge: the barriers close in to the railings (1.3-1.7 m past the road on both sides), the railings lie along the road (not across it)',
+    lo > 1.3 && hi < 1.7 && Math.max(T.bl[off], T.br[off]) - T.wAt(off) > 2.5 && /barAt\(i, side\) \+ 0\.1/.test(w) && !/2\.05, [\d.]+, [\d.]+, T\.hd\[i\] \+ Math\.PI/.test(w),
+    `${lo.toFixed(2)}-${hi.toFixed(2)} m`);
 }
 
 // 3. the stock rally car on the autopilot, dry and in the rain: no rescue; the medals its time x 1.01

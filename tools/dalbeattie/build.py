@@ -89,6 +89,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     roadSurface: 'makadam', runoff: 0.32, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: %(widths)s,
+    narrow: %(narrow)s,   // (the timber bridge over the burn with its railings: the barriers close in to them)
     dust: { rate: 1.1, life: 1.8, size: 1.3, s0: 2.1, rise: 1.3, alpha: 0.9, drag: 0.65, col: [0.6, 0.57, 0.52] },   // grey-brown granite grit, damp most days: less dust than on a dry road
     rain: { seed: 53, puddles: 22 },
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
@@ -109,7 +110,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
-           start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
+           start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), narrow=json.dumps([[round(a_ - 3 - S0, 1), round(b_ + 3 - S0, 1)] for a_, b_ in J['bridges']]), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
            names='\n'.join(names), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'dalbeattie.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
