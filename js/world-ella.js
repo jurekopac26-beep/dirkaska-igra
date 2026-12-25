@@ -243,11 +243,52 @@
     m.customProgramCacheKey = () => 'ellaListje';
     return m;
   }
+  /* The houses by the road, roofs, windows and doors: flat faces, their pattern drawn by the shader from the coordinates (metres on a roof, u along the
+     eave and v up the slope; 0..1 on a window and a door; v + 32 per kind: 0 corrugated sheets, 1 clay tiles, 2 a window, 3 a door, 4 plain). The
+     vertex colour is the roof's, the window frame's, the door's. The waves and the tiles fade out where they are finer than a pixel. */
+  function eHouseMat(cut) {
+    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), pre = m.onBeforeCompile; m.extensions = { derivatives: true };
+    m.onBeforeCompile = (sh, r) => {
+      pre(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vEh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEh = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec2 vEh;',
+        'float ehH( vec2 p ) { return fract( sin( dot( mod( p, 251.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
+        'float ehN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( ehH( i ), ehH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( ehH( i + vec2( 0.0, 1.0 ) ), ehH( i + 1.0 ), f.x ), f.y ); }'].join('\n'))
+        .replace('#include <color_fragment>', ['#include <color_fragment>', '{',
+        '  float ehK = floor( vEh.y / 32.0 ), ehU = vEh.x, ehV = vEh.y - ehK * 32.0; vec2 ehW = fwidth( vec2( vEh.x, vEh.y ) );',
+        '  if ( ehK < 2.0 ) {',
+        '    float ehS = ehN( vOuW.xz * 0.55 ) * 0.6 + ehN( vOuW.xz * 2.3 ) * 0.4;',   // (stains of the rain and the years)
+        '    if ( ehK < 1.0 ) { float s = ehV / 1.8, d = ( 1.0 - fract( s ) ) * 1.8, h = ehH( vec2( floor( ehU ), floor( s ) ) ), e = min( fract( ehU ), 1.0 - fract( ehU ) );',
+        '      diffuseColor.rgb *= ( 0.86 + 0.24 * h ) * ( 1.0 + 0.24 * sin( ehU * 37.699 ) * ( 1.0 - smoothstep( 0.03, 0.08, ehW.x ) ) ) * ( 1.0 - 0.34 * ( 1.0 - smoothstep( 0.03, 0.06 + ehW.y, d ) ) ) * ( 1.0 - 0.14 * ( 1.0 - smoothstep( 0.02, 0.03 + ehW.x, e ) ) );',
+        '      diffuseColor.rgb *= mix( vec3( 1.02 ), vec3( 0.66, 0.63, 0.56 ), smoothstep( 0.35, 0.9, ehS ) * 0.62 );',
+        '    } else { float s = ehV / 0.32, w = floor( s ), d = ( 1.0 - fract( s ) ) * 0.32, x = ehU / 0.22 + 0.5 * mod( w, 2.0 ), h = ehH( vec2( floor( x ), w ) );',
+        '      float fx = 1.0 - smoothstep( 0.05, 0.13, ehW.x ), fy = 1.0 - smoothstep( 0.1, 0.26, ehW.y );',
+        '      diffuseColor.rgb *= ( 1.0 + ( h - 0.5 ) * 0.34 * fx ) * ( 1.0 + 0.2 * cos( x * 6.2832 ) * fx ) * ( 1.0 - 0.5 * fy * ( 1.0 - smoothstep( 0.02, 0.06 + ehW.y, d ) ) );',
+        '      diffuseColor.rgb *= mix( vec3( 1.08 ), vec3( 0.46, 0.44, 0.42 ), smoothstep( 0.4, 0.85, ehS ) * 0.7 );',
+        '    }',
+        '  } else if ( ehK < 3.0 ) { vec2 b = min( vec2( ehU, ehV ), 1.0 - vec2( ehU, ehV ) ); float f = min( min( b.x * 1.1, b.y * 1.3 ) - 0.075, min( abs( ehU - 0.5 ) * 1.1 - 0.035, abs( ehV - 0.7 ) * 1.3 - 0.03 ) );',
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.055, 0.06, 0.062 ), vec3( 0.2, 0.25, 0.28 ), smoothstep( 0.2, 1.0, ehV + 0.25 * ehU ) ), smoothstep( -0.012, 0.012, f ) );',
+        '  } else if ( ehK < 4.0 ) { float b = min( min( ehU, 1.0 - ehU ) * 1.1, ( 1.0 - ehV ) * 2.15 ), p = abs( fract( ehU * 5.0 ) - 0.5 );',
+        '    diffuseColor.rgb *= b < 0.08 ? 1.25 : b < 0.1 ? 0.45 : ( 0.8 + 0.2 * smoothstep( 0.0, 0.1, 0.5 - p ) ) * ( abs( ehV - 0.47 ) < 0.025 ? 0.7 : 1.0 ); }',
+        '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaHisa';
+    return m;
+  }
+  /* a roof near the road, for eHouseMat: the outline of hipRoof or gable, kind 0 (sheets) or 1 (tiles), u0: where its pattern begins */
+  function eRoof(g, cx, cy, cz, L, D, h, rot, col, hip, kind, u0) {
+    const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], r = hip ? Math.max(0, (L - D) / 2) : L / 2, inn = [cx, cy - 2, cz], V = 32 * kind + 0.01;
+    const run = Math.hypot(D / 2, h), rn2 = Math.hypot(L / 2 - r, h);
+    for (const e of [-1, 1]) {
+      g.quadO(P(-L / 2, 0, e * D / 2), P(L / 2, 0, e * D / 2), P(r, h, 0), P(-r, h, 0), col, inn, [[u0 - L / 2, V], [u0 + L / 2, V], [u0 + r, V + run], [u0 - r, V + run]]);
+      if (hip) g.triO(P(e * L / 2, 0, -D / 2), P(e * L / 2, 0, D / 2), P(e * r, h, 0), col, inn, col, col, [u0 - D / 2, V], [u0 + D / 2, V], [u0, V + rn2]);
+    }
+  }
   /* The shared verge's tufts and ferns (BT.tuft and BT.cushion of js/world-chase-bt*.js, the 'rob' meshes) are cones of five and of six sides: under
      the chase camera small green pyramids. Once they are all placed, each becomes grass blades or a fern's fronds: the same place, size and colours.
-     Whatever is no such cone (patches of soil, stones, any later shape) stays as it is; so do the cones over 35 m from the barrier. No new meshes. */
+     Whatever is no such cone (patches of soil, stones, any later shape) stays as it is; so do the cones over 35 m from the barrier. A big mesh is
+     cut into squares of 128 m (the camera sees some 125 m of road ahead: what is behind it is then not drawn). */
   function eBlades(root, mat, cut) {
-    const R = rng(5881), m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, n = [0, 0];
+    const R = rng(5881), m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, n = [0, 0], more = [];
     m.onBeforeCompile = (sh, r) => { pre(sh, r); sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader; sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader; };   // (both faces lit as the upper one)
     m.customProgramCacheKey = () => 'ellaBilke';
     root.traverse((o) => { if (!o.isMesh || !o.userData.rob || o.material !== mat || o.geometry.index) return;
@@ -270,8 +311,11 @@
             put(x + ux * r * 0.05, y, z + uz * r * 0.05, ux * 0.3, 0.95, uz * 0.3, cb, f * 0.85); put(...A, 0, 1, 0, cs, f); put(...B, 0, 1, 0, cs, f);
             put(...A, 0, 1, 0, cs, f); put(x + ux * L, y + ht, z + uz * L, ux * 0.45, 0.89, uz * 0.45, ct, f * 1.08); put(...B, 0, 1, 0, cs, f); } }
         t = e; }
-      if (!any) return; const g = new THREE.BufferGeometry(); for (const [k, A] of [['position', P], ['normal', Q], ['color', K]]) g.setAttribute(k, new THREE.BufferAttribute(A.slice(0, w), 3));
-      g.computeBoundingSphere(); o.geometry = g; });
+      if (!any) return; const cell = new Map(); for (let v = 0; v < w; v += 9) { const k = w < 27000 ? 0 : Math.floor(P[v] / 128) * 1024 + Math.floor(P[v + 2] / 128); let l = cell.get(k); if (!l) cell.set(k, l = []); l.push(v); }
+      let first = true; for (const l of cell.values()) { const g = new THREE.BufferGeometry();
+        for (const [k, A] of [['position', P], ['normal', Q], ['color', K]]) { const B = new Float32Array(l.length * 9); for (let i = 0; i < l.length; i++) B.set(A.subarray(l[i], l[i] + 9), i * 9); g.setAttribute(k, new THREE.BufferAttribute(B, 3)); }
+        g.computeBoundingSphere(); if (first) { o.geometry = g; first = false; } else { const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData); e.castShadow = o.castShadow; e.receiveShadow = o.receiveShadow; e.matrixAutoUpdate = false; more.push([o.parent, e]); } } });
+    for (const [q, e] of more) q.add(e);
     return n;
   }
   function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them) in the soft look A (AB, docs/drevesa-a.md): 0 a broadleaf tree of the
@@ -580,6 +624,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
+    const hs = new Chunks(220, true);   // (hs: the near houses' roofs, windows and doors, eHouseMat)
     const scen = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.94, 0.94, 0.92], [0.86, 0.2, 0.18], [0.2, 0.42, 0.7], [0.95, 0.72, 0.18], [0.22, 0.5, 0.32], [0.62, 0.22, 0.44], [0.14, 0.15, 0.2], [0.9, 0.55, 0.3], [0.48, 0.7, 0.88], [0.8, 0.8, 0.74]];
@@ -611,7 +656,7 @@
        storeys with a balcony's band between the floors; a shrine white under an orange roof; small dark windows on the side to the road ---- */
     let nBld = 0;
     {
-      const RB = rng(5821), tile = [[0.62, 0.27, 0.18], [0.7, 0.33, 0.2], [0.56, 0.24, 0.17]], metal = [[0.55, 0.56, 0.58], [0.5, 0.33, 0.24], [0.24, 0.4, 0.3], [0.48, 0.18, 0.16]], win = [0.13, 0.12, 0.11], plinth = [0.34, 0.31, 0.3], wood = [0.36, 0.22, 0.14];
+      const RB = rng(5821), tile = [[0.62, 0.27, 0.18], [0.7, 0.33, 0.2], [0.56, 0.24, 0.17]], metal = [[0.5, 0.51, 0.52], [0.5, 0.33, 0.24], [0.24, 0.4, 0.3], [0.48, 0.18, 0.16]], grey = [[0.56, 0.555, 0.52], [0.5, 0.49, 0.455], [0.44, 0.44, 0.4]], plinth = [0.34, 0.31, 0.3], wood = [0.36, 0.22, 0.14];
       /* the floor's height (y) over the lowest corner (lo): the lowest corner's own, but on a slope that would stand above the eaves (the roof
          came up through the grass in pieces) higher, the eaves 0.8 m clear of the uphill ground, on a taller plinth; where that plinth would
          be over 3.6 m the house is in terraces, cut in two across the steeper way (twice at most), each part on its own floor */
@@ -656,24 +701,37 @@
               if (Math.min(gy((t0 + t1) / 2), gy(t0), gy(t1)) > y1) continue;
               any = true; g.quadO(P(t0, y1 - 0.5), P(t1, y1 - 0.5), P(t1, y1), P(t0, y1), [stoneC[0] * k + w, stoneC[1] * k, stoneC[2] * k - w], [q.x, (q.y + lo) / 2, q.z]); }
             if (!any) break; } } };
+      const RH = rng(5891);   // (the look's own numbers: the others' draws stay as they were)
       for (const b of blds) {
         const c = Math.cos(b.ang), s = Math.sin(b.ang), near = b.d < 75; let lo = 1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) lo = Math.min(lo, caGround(b.x + c * u - s * v, b.z + s * u + c * v));
         const g = scen.get(b.x, b.z), shrine = b.kind === 1, tall = b.kind === 5 || b.lv >= 2 || (b.L * b.W > 160 && RB() < 0.35), fl = b.lv >= 3 ? 3 : tall ? 2 : 1, H = fl * 3.0 + 0.2;
         const col = shrine ? [0.95, 0.94, 0.9] : vary(pastel[Math.floor(RB() * pastel.length)], RB, 0.04), dk = [col[0] * 0.88, col[1] * 0.88, col[2] * 0.88];
-        const roofC = shrine ? [0.8, 0.42, 0.16] : vary(RB() < 0.55 || b.kind === 5 ? tile[Math.floor(RB() * tile.length)] : metal[Math.floor(RB() * metal.length)], RB, 0.05);
+        // the roofs by the census of 2024 (docs/proge/ella.md): clay tiles 34 %, asbestos-cement sheets 53 %, tin 8 % (of these three together); the guest houses and shops under tiles
+        const uR = shrine ? 0 : RB(), sheet = !shrine && b.kind !== 5 && uR >= 0.35, rcs = !sheet ? tile : uR < 0.91 ? grey : metal, roofC = shrine ? [0.8, 0.42, 0.16] : vary(rcs[Math.floor(RB() * rcs.length)], RB, 0.05);
         const ov = 0.55, hip = RB() < 0.75 || shrine;
-        const tr = terraces(b, H, ov), stilts = tr.some(q => q.y - q.lo > 5);   // (stilts: the user's choice of 23. 12. 2026, ella-hise-strmina B)
+        const ni = T.nearestIdx(b.x, b.z), toRoad = ((T.px[ni] - b.x) * -s + (T.pz[ni] - b.z) * c) > 0 ? 1 : -1, frame = RH() < 0.5 ? [0.8, 0.78, 0.72] : [0.33, 0.21, 0.14], leaf = [0.34 + 0.08 * RH(), 0.21, 0.13];
+        const tr = terraces(b, H, ov), dq = tr.reduce((a, q) => Math.hypot(q.x - T.px[ni], q.z - T.pz[ni]) < Math.hypot(a.x - T.px[ni], a.z - T.pz[ni]) ? q : a, tr[0]), stilts = tr.some(q => q.y - q.lo > 5);   // (stilts: the user's choice of 23. 12. 2026, ella-hise-strmina B)
         for (const q of tr) {
           const up = q.y - q.lo;   // (under its floor: concrete columns, or the plinth down into the slope; a low part of a house on columns, up to 5 m, stands on the plinth too: the user's choice of 23. 12. 2026, ella-nizki-stebri B; its stones from their own numbers, the other houses' stay)
           if (stilts && up > 5) columns(g, q, b.ang); else footing(g, q, b.ang, near, stilts && up > 1.2 ? RSL : RS);
           box(g, q.x, q.y + 0.4, q.z, q.L, H - 0.4, q.W, b.ang, col, dk, true);
           if (fl > 1) for (let f = 1; f < fl; f++) box(g, q.x, q.y + f * 3.0, q.z, q.L + 0.5, 0.22, q.W + 0.5, b.ang, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], null, false);   // (the floors' slabs, a balcony's ledge)
           const rh = Math.min(q.W, 10) * 0.24 + 0.4;
-          if (hip) hipRoof(g, q.x, q.y + H, q.z, q.L + 2 * ov, q.W + 2 * ov, rh, b.ang, roofC); else gable(g, q.x, q.y + H, q.z, q.L + 2 * ov, q.W + 2 * ov, rh, b.ang, roofC, dk);
-          if (near) for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let u = -q.L / 2 + 1.6; u < q.L / 2 - 1.2; u += 3.2) {   // the windows
-            const px = q.x + c * u - s * (sd * (q.W / 2 + 0.02)), pz = q.z + s * u + c * (sd * (q.W / 2 + 0.02));
-            box(g, px, q.y + 1.2 + f * 3.0, pz, 0.9, 1.1, 0.1, b.ang, win, win, true); }
+          const RL = q.L + 2 * ov, RD = q.W + 2 * ov, lx = q.L / 2, lz = q.W / 2; if (!near || shrine) { if (hip) hipRoof(g, q.x, q.y + H, q.z, RL, RD, rh, b.ang, roofC); else gable(g, q.x, q.y + H, q.z, RL, RD, rh, b.ang, roofC, dk); }
+          if (!near) continue; const hg = hs.get(b.x, b.z), W = (u, y, v) => [q.x + c * u - s * v, y, q.z + s * u + c * v], inn = [q.x, q.y + H / 2, q.z];
+          if (!shrine) { eRoof(hg, q.x, q.y + H, q.z, RL, RD, rh, b.ang, roofC, hip, sheet ? 0 : 1, RH() * 5);
+            const rl = hip ? Math.max(0.3, RL - RD) : RL; box(g, q.x, q.y + H + rh - 0.09, q.z, rl + 0.1, 0.17, 0.36, b.ang, [roofC[0] * 0.92, roofC[1] * 0.92, roofC[2] * 0.92], null, true);   // (the ridge's cap)
+            if (!hip) for (const e of [-1, 1]) g.triO(W(e * lx, q.y + H, -lz), W(e * lx, q.y + H, lz), W(e * lx, q.y + H + rh * lz / (lz + ov), 0), dk, inn); }
+          // the windows on all four sides, a door to the road (or away from it, where the slope drops): faces of eHouseMat; the counts and the sizes are an estimate, no source
+          const face = (al, e, t, y0, w, h, o, kd, cl) => { const p = (a, y) => al ? W(a, y, e * (lz + o)) : W(e * (lx + o), y, a), k = 32 * kd; hg.quadO(p(t - w / 2, y0), p(t + w / 2, y0), p(t + w / 2, y0 + h), p(t - w / 2, y0 + h), cl, inn, [[0, k + 0.002], [1, k + 0.002], [1, k + 0.998], [0, k + 0.998]]); };
+          const sill = (al, e, t, y, w) => { const p = (a, o) => al ? W(a, y, e * (lz + o)) : W(e * (lx + o), y, a); hg.quadO(p(t - w / 2, 0), p(t + w / 2, 0), p(t + w / 2, 0.2), p(t - w / 2, 0.2), [0.74, 0.72, 0.67], [q.x, y - 1, q.z], [[0, 129], [1, 129], [1, 129], [0, 129]]); };
+          let door = null; if (!shrine && q === dq) for (const e of [toRoad, -toRoad]) { const n = Math.max(1, Math.ceil((q.L - 2.8) / 3.2)), t = -lx + 1.6 + 3.2 * Math.floor(n / 2), a = W(t, 0, e * (lz + 0.8)), gy = caGround(a[0], a[2]); if (t < lx - 1.2 && gy > q.y - 0.9 && gy < q.y + 0.9) { door = [e, t, gy]; break; } }
+          for (let f = 0; f < fl; f++) for (const e of [-1, 1]) {
+            for (let u = -lx + 1.6; u < lx - 1.2; u += 3.2) { if (door && !f && door[0] === e && Math.abs(door[1] - u) < 0.1) continue; face(true, e, u, q.y + 1.15 + f * 3.0, 1.1, 1.3, 0.04, 2, frame); sill(true, e, u, q.y + 1.14 + f * 3.0, 1.24); }
+            if (q.W > 5.5) for (const u of q.W > 8.5 ? [-lz / 2, lz / 2] : [0]) { face(false, e, u, q.y + 1.15 + f * 3.0, 1.1, 1.3, 0.04, 2, frame); sill(false, e, u, q.y + 1.14 + f * 3.0, 1.24); } }
+          if (door) { const [e, t, gy] = door; face(true, e, t, q.y + 0.42, 1.1, 2.15, 0.05, 3, leaf); const n = Math.min(5, Math.max(1, Math.round((q.y + 0.4 - gy) / 0.24)));
+            for (let i = 0; i < n; i++) { const a = W(t, 0, e * (lz + 0.17 + 0.32 * i)); box(g, a[0], gy - 0.4, a[2], 1.5, q.y + 0.4 - 0.24 * i - gy + 0.4 - 0.02, 0.34, b.ang, [0.5, 0.42, 0.37], [0.6, 0.53, 0.47], true); } }   // (its steps)
         }
         if (near) {
           if (!tall && !shrine && b.d < 45 && b.L > 6 && RB() < 0.6) {   // a veranda along the long side to the road: its lean-to roof on slim posts
@@ -681,6 +739,7 @@
             const q = tr[0], vg = [-1, 0, 1].map(k => caGround(b.x + ox + c * k * b.L / 2 - s * sd * vd / 2, b.z + oz + s * k * b.L / 2 + c * sd * vd / 2)), v0 = Math.min(q.y, ...vg);
             if (tr.length === 1 && Math.max(...vg) < q.y + 2.0) {   // (none on a house in terraces, nor where the slope would cover it)
               box(g, b.x + ox, q.y + 2.45, b.z + oz, b.L - 0.6, 0.12, vd + 0.4, b.ang, roofC, roofC);
+              { const at = (u, y, v) => [b.x + c * u - s * sd * v, y, b.z + s * u + c * sd * v], V = sheet ? 0.01 : 32.01, h2 = b.L / 2 - 0.25; hs.get(b.x, b.z).quadO(at(-h2, q.y + 2.56, b.W / 2 + vd + 0.3), at(h2, q.y + 2.56, b.W / 2 + vd + 0.3), at(h2, q.y + 3.05, b.W / 2), at(-h2, q.y + 3.05, b.W / 2), roofC, [b.x, q.y, b.z], [[-h2, V], [h2, V], [h2, V + 2.35], [-h2, V + 2.35]]); }
               for (const u of [-b.L / 2 + 0.6, 0, b.L / 2 - 0.6]) box(g, b.x + ox + c * u - s * sd * vd / 2, q.y, b.z + oz + s * u + c * sd * vd / 2, 0.14, 2.45, 0.14, b.ang, wood);
               box(g, b.x + ox, v0 - 0.3, b.z + oz, b.L - 0.4, q.y - v0 + 0.42, vd + 0.4, b.ang, [0.58, 0.4, 0.3], [0.62, 0.44, 0.34], true);   // (its floor of red cement)
             }
@@ -1201,7 +1260,7 @@
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true); bGrd.addTo(root, gMat, false, true);   // (bGrd: the cut banks and the rocks)
+    scen.addTo(sceneryGroup, matV, true, true); hs.addTo(sceneryGroup, eHouseMat(cut), true, true); bGrd.addTo(root, gMat, false, true);   // (bGrd: the cut banks and the rocks)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
