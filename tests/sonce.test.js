@@ -3,6 +3,7 @@
 // low-precision formulas: the mean longitude and anomaly, the ecliptic longitude, the obliquity, the sidereal time; the year 2026), within
 // 1°; the day's light keeps its length, comes from the real azimuth and never from lower than MIN_EL; a track without def.sonce, a test and
 // a pending track keep their light; the fog is off without def.megla and on test and pending tracks, its density 3.912 / visibility.
+// The air's own blue (aerial perspective, js/render-megla.js): on live tracks only, the end of the fog still the horizon's colour.
 //   node tests/sonce.test.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -13,7 +14,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const FV = '#ifdef USE_FOG\n\tfogDepth = - mvPosition.z;\n#endif';
 const lib = { basic: { uniforms: { fogColor: { value: 0 } } }, depth: { uniforms: {} } };
 const ctx = vm.createContext({ Render: { ext: {}, buildWorld() {} }, World: { build: () => ({}) }, Math, Float32Array, WeakMap, isFinite,
-  THREE: { ShaderChunk: { fog_vertex: FV, fog_pars_vertex: '', fog_pars_fragment: '', fog_fragment: '#ifdef USE_FOG\n\tx;\n#endif' }, ShaderLib: lib, UniformsLib: { fog: { fogColor: { value: 0 } } } } });
+  THREE: { ShaderChunk: { fog_vertex: FV, fog_pars_vertex: '', fog_pars_fragment: '', fog_fragment: '#ifdef USE_FOG\n\tfloat fogFactor = smoothstep( fogNear, fogFar, fogDepth );\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n#endif' }, ShaderLib: lib, UniformsLib: { fog: { fogColor: { value: 0 } } } } });
 for (const f of ['render-sonce.js', 'render-megla.js', 'render-nebo.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f), 'utf8'), ctx);
 const S = ctx.Render.ext.sonce, M = ctx.Render.ext.megla, NB = ctx.Render.ext.nebo;
 
@@ -82,6 +83,25 @@ for (const d of defs) {
 }
 // the shader chunk: the haze added to the fog's chunks once, the uniforms shared
 check('the fog chunks carry the haze, its uniforms one shared value', /hzV/.test(ctx.THREE.ShaderChunk.fog_vertex) && /hzV\.a/.test(ctx.THREE.ShaderChunk.fog_fragment) && lib.basic.uniforms.hzP.value === M.U.hzP && ctx.THREE.UniformsLib.fog.hzP.value === M.U.hzP && !lib.depth.uniforms.hzP);
+
+// the air's own blue (aerial perspective): on live tracks only, less of it in dusty air and in the rain; the share per channel ends at the
+// horizon's colour (f = 1: nothing seen less far) and grows with the distance; the far views of a live world take it, those of a test world not
+{
+  const T = (def) => ({ def, len: 1000, elevAt: () => ({ y: 0 }) }), sun = { r: 1, g: 1, b: 1 }, air = { color: { r: 0.8, g: 0.86, b: 0.9 } }, dust = { color: { r: 0.9, g: 0.84, b: 0.76 } };
+  const at = (def, fog, rain, root) => { M.frame(T(def), [0, 3, 4], sun, fog, false, rain, root); return Array.from(M.U.hzR); };
+  const day = at({ id: 'x' }, air, 0), gulf = at({ id: 'x' }, dust, 0), wet = at({ id: 'x' }, air, 1), off = [at({ id: 'x', test: true }, air, 0), at({ id: 'x', pending: true }, air, 0)];
+  check('the air\'s blue: red less, blue more on a live track, 0 on a test and a pending one', day[0] < 0 && day[2] > 0 && off.every(v => v.every(x => x === 0)), day.map(x => x.toFixed(2)).join(' '));
+  check('the air\'s blue: weaker in dusty air and in the rain, none of it lost', gulf[2] > 0 && gulf[2] < day[2] * 0.75 && wet[2] > 0 && wet[2] < day[2] * 0.5, `day ${day[2].toFixed(2)}, dust ${gulf[2].toFixed(2)}, rain ${wet[2].toFixed(2)}`);
+  const FF = ctx.THREE.ShaderChunk.fog_fragment, m = /fogColor, (\( .* \)) \);/.exec(FF), f = m && new Function('fogFactor', 'hzR', 'return ' + m[1]);
+  let ok = !!f, grows = ok; for (const b of [...M.AIR, ...M.FAR]) { ok = ok && f(0, b) === 0 && f(1, b) === 1 && f(0.37, 0) === 0.37; for (let i = 0; i < 100; i++) grows = grows && f((i + 1) / 100, b) > f(i / 100, b); }
+  check('the fog\'s share per channel: 0 near, the horizon\'s whole colour at the end, growing between; without the blue the old one', ok && grows, m && m[1]);
+  const far = () => ({ geometry: { attributes: { aHz: {} } }, material: { onBeforeCompile() { }, customProgramCacheKey: () => 'k' } });
+  const frag = (o) => { const sh = { uniforms: {}, fragmentShader: 'uniform vec3 uHz;\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, vHz );' }; o.material.onBeforeCompile(sh); return sh; };
+  const a = far(), b = far(), root = { children: [{}, a] }, root2 = { children: [b] }; at({ id: 'x' }, air, 0, root); at({ id: 'x' }, air, 0, root); at({ id: 'x', test: true }, air, 0, root2);
+  const A = frag(a), B = frag(b);
+  check('a far view of a live world takes the blue once, one of a test world stays as it was', A.uniforms.hzQ.value === M.Q && (A.fragmentShader.match(/hzQ/g) || []).length === 2 && a.material.customProgramCacheKey() === 'k|zrak'
+    && !B.uniforms.hzQ && B.fragmentShader.includes('uHz, vHz )') && b.material.customProgramCacheKey() === 'k');
+}
 
 // the rubber's highlight (N8) follows the world last built, however it is built: the real js/render.js takes the world by World.build, both in
 // one piece (Render.buildWorld) and in steps (Render.buildWorldSteps, the game's way since #2309), so here a build is one call of World.build
