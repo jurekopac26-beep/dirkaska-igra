@@ -13,6 +13,8 @@ Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/core.js`, tabela `OLD_M
 - Mehanik ima v roki pravi del, ne sivega kvadrata (`oldMountMesh`, skupno z BURJO R7, VIHARJEM V8 in STRELO EV): tudi kolesa (`oldWheelSet`), hauba in serijske luči (`OLD_LAMP`, `js/garage3d.js`).
 - Imena, cene in vrednosti fizike so nespremenjene.
 
-**Slika avta v meniju:** meni (`js/menu-car.js`) v tej osnovi delov ne riše pri nobenem avtu. Ko bo združen PR #2288 (meni kot garaža), je treba v `js/menu-car.js` takoj za `Render.garageCar(…, spec.deli)` in pred `garageQuiet` dodati `if (spec.deli && Render.oldMountFit) Render.oldMountFit(v, M, spec.deli, spec.color);` (KAZE RS, BURJA R7, VIHAR V8, STRELA EV); kolesa KAZE RS pridejo že iz `garageCar`.
+**Slika avta v meniju:** `js/menu-car.js` pokliče `Render.oldMountFit(v, M, spec.deli, spec.color)` takoj za `Render.garageCar(…, spec.deli)` (KAZE RS, BURJA R7, VIHAR V8, STRELA EV) in avto zgradi na novo, ko se deli spremenijo (`tests/browser/garaza-kaze-meni.test.mjs`). V tej osnovi meni delov avta še ne pošilja (`car3d` v `js/menu.js`, `car` v `js/game.js`); to prinese meni kot garaža (#2288, #2354). Pri združitvi mora vrstica ostati pred `garageQuiet`.
+
+**Pregled slik (25. 12. 2026):** vseh 16 žarometov v pravi garaži in vseh 29 elementov z vidno obliko po 16 možnosti na avtu: vse narisano in na svojem mestu, po SERIJSKO avto kot prej.
 
 Testi: `tests/deli-kaze.test.js`, `tests/browser/garaza-kaze-deli.test.mjs` (`garaza` ali `dirka`).
