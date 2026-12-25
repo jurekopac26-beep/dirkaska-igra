@@ -9,7 +9,7 @@ Cesta z jugozahodne obale Mavricija na planoto Chamarela v pravem merilu (5,0 km
 - **Promet**: dvoboj z enim tekmecem po odprti cesti (avtomobili, kombiji, avtobusi, kak tovornjak, motoristi, ob cesti kolesarji), **levi promet** kot na Mavriciju.
 - **Policija**: beg pred policijo do Plaine Champagne; patrulje imajo samo generičen napis POLICE.
 - **Imena pod uro** (13, vsa do 60 m od ceste, [raziskava](chamarel-raziskava.md)): Case Noyale, Gozd, Grmovje, Serpentine · 196 m, Druga serpentina, Tretja serpentina, Razgledišče · 300 m, Pešpot, Chamarel, Cerkev, Postajališče, Proti Plaine Champagne · 341 m, Gozd nad Rivière Noire. Samo zemljepisna in opisna imena, brez imen posestev, lokalov in znamenitosti s plačljivim vstopom.
-- **Oblika in višine**: sredinska črta iz OpenStreetMap, zglajena. Cesta je v igri široka ~7 m, dva ozka pasova, omejitev 40 km/h na večjem delu. Višine iz Copernicus DEM GLO-30, očiščene: do 13 % navzgor in do 9 % navzdol pri spustu v vas.
+- **Oblika in višine**: sredinska črta iz OpenStreetMap, zglajena. Cesta je v igri široka 9 m (odločitev uporabnika 25. 12. 2026: vse ceste vsaj 9 m), dva pasova, omejitev 40 km/h na večjem delu. Višine iz Copernicus DEM GLO-30, očiščene: do 13 % navzgor in do 9 % navzdol pri spustu v vas.
 - **Brez padca**: ob cesti jeklene ograje (kjer jih ni videti, nevidna stena). Padec čez rob je samo na Killarju.
 - **Izletna cona** (`docs/proge-po-drzavah.md`): v OpenStreetMap ni stavbe do 3 m od asfalta; v igri je ograja do 3 m od roba asfalta na 45 % dolžine (levo 30 %, desno 21 %; povprečno 4,9 m), manj kot polovica, zato se proga lahko začne.
 
@@ -63,5 +63,21 @@ Izvedeni sta dve odločitvi uporabnika, nič drugega. Besedila kartic v repozito
 - **`chamarel-zid`, izbira A (en zid)**: zid med krakoma lasnice teče naprej po notranji strani ovinka kot en kamnit zid, dokler svet za ograjo leži več kot 0,6 m pod cesto (največ 40 m in ne v sam vrh lasnice, kjer se točke ograje stisnejo). Prej je tam stal drug, temen kos (zunanji rob jarka kot zemljena stena) z ostrim vogalom ob zidu. Stikalo `wallRound` v `js/world-prelaz.js` je vključeno samo za Chamarel, druge proge se rišejo enako. Črta ograje (rob trka) in `js/tracks/chamarel.js` nista spremenjena. ![Prej, 2200 m](../slike/chamarel-odgovori-2312/zid-2200m-pred.webp) ![Potem, 2200 m](../slike/chamarel-odgovori-2312/zid-2200m-po.webp) ![Prej, 2500 m](../slike/chamarel-odgovori-2312/zid-2500m-pred.webp) ![Potem, 2500 m](../slike/chamarel-odgovori-2312/zid-2500m-po.webp)
 
 Ostane: v samem vrhu lasnic (zadnji ~2 m) so ozki trikotniki bankine vidni kot tanke temne črte, enako kot prej (tudi pri 560 m).
+
+## Bližje resničnosti (25. 12. 2026, veja `proge/chamarel-posodobitev-2512`)
+
+Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ograja, fizika in `js/tracks/chamarel.js` so enake. Primerjanih je bilo 16 točk s kamero za avtom, v treh krogih.
+
+- **Gozd**: višina krošenj je na vsakem mestu po javnem zemljevidu višin krošenj (mreža 40 m; pobočje večinoma nizek gozd do ~10 m, višji nad Rivière Noire). Prej so bila drevesa prevelika, z golimi debli in krošnjami nad cesto. Zdaj ima drevo več tankih debel in razrahljano krošnjo, nad cesto ne sega nobena. Oblike so splošne, vrsta drevesa na posameznem mestu ni v viru.
+- **Podrast**: goščava grmovja namesto okroglih blazin, na robu gozda gostejša; tu in tam palma ali pandan, več ob hišah in v nižini (delež je ocena).
+- **Tla**: pod drevesi rjavo zelena gozdna tla namesto pašniške trave, na odprtem posamezne suhe zaplate (konec sušne dobe).
+- **Rob ob asfaltu**: zaplate gole prsti ostajajo na istih mestih (odločitev 313), a so nazobčane, mehko izginejo v travo in so široke do ~1 m; prej so bile ravne deske širine 0,45 m.
+- **Skale in brežine**: temnejši bazalt in rjava prst namesto oranžnih kamnov.
+- **Cerkev**: svetle stene tudi v senci, okna, vrata in manj živa streha. Tloris je iz OpenStreetMap, okna in vrata so ocena.
+- **Gledalci**: ob lasnicah in cesti manj kot polovica prejšnjih. Vrsti ob štartu riše skupna koda in sta ostali.
+
+Pogled na morje: kamera za avtom gleda navzdol in obzorja ne pokaže, zato morja s ceste ni mogoče videti drugače kot čez rob; tu ni spremembe.
+
+Meritev na telefonu (`perf.test.mjs`): povprečno 155 in največ 174 klicev risanja, povprečno 619 in največ 825 tisoč oglišč (meja 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.

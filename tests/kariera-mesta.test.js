@@ -80,7 +80,26 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   check('the shadow root: css/kariera-mesta.css linked once', put.length === 1 && put[0].href === 'css/kariera-mesta.css' && put[0].rel === 'stylesheet');
   delete global.document;
   const g = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-  check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && /career\.rent = \{ id: Core\.MODELS\[T\]\.id \}/.test(g) && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g));
+  // the bridge's own functions (js/game.js: rentId, depoTruck … depoBack) run on a career without the truck, with a car already rented, with
+  // the truck bought, and outside the career: the car of the race is the depot's truck and it alone is in career.rent when the race starts
+  const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
+  const most = new Function('Core', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
+    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
+    const save = () => {}, careerSave = () => {}, toast = () => {}, tr = (t) => t, enableTilt = () => {}, champDone = () => true, Comm = { unlock() {} }, startRace = () => {};
+    const ensureTrack = (t) => { seen.push({ t, car: S.car, rent: career.rent && career.rent.id }); };
+    ${cut('const rentId = ', '\n')}
+    ${cut('function depoTruck()', "/* the AIRFIELD's TV filming")}
+    return { depoStart, depoBack, depoTruck, seen };`);
+  const najem = (cars, rent, on = true) => {
+    const career = { cars, ...(rent ? { rent } : {}) }, S = { car: 0, difficulty: 1 };
+    try { const b = most(C, { KarieraMesta: M }, career, S, on), T = b.depoTruck(), ok = b.depoStart(D.dirke[0].id), z = b.seen[0]; b.depoBack(); return { ok, z, truck: T, id: T >= 0 && C.MODELS[T].id, cat: T >= 0 && C.MODELS[T].cat, back: S.car, rent: career.rent }; }
+    catch (e) { return { err: e.message }; }
+  };
+  const own0 = C.MODELS[0].id, prej = { id: C.MODELS[1].id }, r1 = najem([own0], null), r2 = najem([own0], prej), r3 = najem([own0, r1.id], null), r4 = najem([own0], null, false);
+  const inTruck = (r) => r.ok === true && r.cat === M.DEPO_CAT && r.z.t === D.dirke[0].tracks[0] && r.z.car === r.truck && r.back === 0;
+  const lent = !r1.err && !r2.err && !r3.err && !r4.err && inTruck(r1) && r1.z.rent === r1.id && r1.rent === undefined && inTruck(r2) && r2.z.rent === r2.id && r2.rent === prej
+    && inTruck(r3) && r3.z.rent === undefined && r4.ok === false && !r4.z && r4.rent === undefined;
+  check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && lent && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g), lent ? '' : JSON.stringify([r1, r2, r3, r4]));
   check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
   check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;
