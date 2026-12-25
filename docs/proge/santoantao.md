@@ -109,7 +109,7 @@ Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po nj
 Pogledano in ni napaka: tabla in terasi razgledišč stojijo na tleh; v OSM (prenos 23. 12. 2026) do 150 m ni stavb, do 300 m ne vpisanih zidov.
 
 **Konec zidu pri ~3640 m levo** (tik pred 4. serpentino): zid na podpornem zidu se je obrnil sam vase in se s kavljem pogreznil v bankino. **Odločeno 24. 12. 2026: B**, sklenjen zid v gladkem loku okoli notranjosti. V `def.walls` sta dva nova vnosa (3632–3678 m levo 2,0 m od roba ceste, vrh loka 3656–3660 m 2,5 m; prehod 36 in 8 m). Številke so **ocena** po izbrani sliki, ne meritev v naravi.
-   - Premakne se tudi mesto trka: prej je bila črta 5,2–10,5 m od roba, zdaj 2,0–3,1 m (3624–3686 m). Izmerjeno: narisani zid stoji na vseh 19 preverjenih mestih (3620–3692 m) 0,15 m za črto trka, kot drugod na progi; avto, potisnjen v zid na 8 mestih, se ustavi ob novi črti. Vseh sedem simuliranih scenarijev (`tests/lib/sim.js`) je enakih kot prej.
+   - Premakne se tudi mesto trka: prej je bila črta 5,2–10,5 m od roba, zdaj 2,0–3,1 m (3624–3686 m). Izmerjeno: narisani zid stoji na vseh 19 preverjenih mestih (3620–3692 m) 0,15 m za črto trka, kot drugod na progi; avto, potisnjen v zid na 8 mestih, se ustavi ob novi črti. Vseh sedem simuliranih scenarijev (`tests/lib/sim.js`) je enakih kot prej. Celoten premik s prehodoma: 3598–3712 m, trčna črta s 15 na 6,5 m od osi. Razlog je odločitev O-23-46 (`santoantao-zid-3640` = B), commit 8b8f91fa; vira za lego zidu v naravi ni (v OpenStreetMap ga ni).
    - Slika prej in zdaj: `docs/slike/santoantao/zid-3640-pred-po.webp`. Spodaj je stanje pred popravkom.
 
 ![Konec zidu pri 3640 m](../slike/santoantao/vprasanje-3640-2312.webp)
