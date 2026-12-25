@@ -55,6 +55,10 @@ for (const [w, h] of SIZES) {
     const sel = `[data-act="${act}"] >> visible=true`;
     try {
       await page.waitForSelector(sel, { timeout: 30000 });
+      // (the screen slides into place: measured once its entrance is over, not on the way)
+      await page.locator(sel).first().evaluate(async (el) => {
+        for (let n = el; n; n = n.parentElement) await Promise.all(n.getAnimations().filter(a => isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished.catch(() => {})));
+      });
       const b = await page.locator(sel).first().boundingBox();
       if (!b || b.x < 0 || b.y < 0 || b.x + b.width > w + 1 || b.y + b.height > h + 1) { menuOk = false; menuWhy.push(act + ' off the screen ' + JSON.stringify(b)); }
       await page.tap(sel, { timeout: 30000 }); await page.waitForTimeout(400);
