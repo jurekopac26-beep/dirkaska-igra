@@ -2,7 +2,8 @@
    WORLD — Trebević, Bosnia and Herzegovina: what stands beside the road (docs/proge/trebevic.md, »Ob cesti«), on top of the pass's own world
    (js/world-trebevic.js; its hooks LOOK.pre and LOOK.extra wrapped, the base hook's own work first): the rest of the old concrete bobsleigh
    track within ~60 m of the road (the base draws only its finish, its double bend and its start), its two ruined start houses, the car
-   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The third phase (the user's choices): a second car park, a footbridge, the rail on the left at 1454-1754 m. The roads that meet
+   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The third phase (the user's choices): a second car park, a footbridge, the rail on the left at 1454-1754 m.
+   The third round of the looks: the paths and the steps of the map, the footbridge over the bobsleigh track, the second scree. The roads that meet
    this one are the shared builder's (def.stranske, World.cesta.stranske). Places, widths and surfaces from OpenStreetMap (© OpenStreetMap
    contributors, ODbL 1.0, read through the OpenStreetMap API 21. and 23. 12. 2026; docs/zasluge/trebevic.md; the ids by each list); heights and looks
    are not on the map: plain and generic, no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own),
@@ -81,6 +82,46 @@
   ];
   // the scree by the road at 2543-2619 m (natural=scree), w750888612
   const SCREE = [[200.9, 1063.1, 199, 1069.1, 187.4, 1065.7, 224.7, 1036, 254.1, 1025.8, 208.3, 1065.8]];
+  // the second scree (natural=scree), w750679228, between two legs of the road ~62 m from it: only coloured ground and stones, no mesh of its own
+  const SCREE2 = [-257.7, 988.3, -244.4, 947.5, -241.6, 973.5, -243.9, 981.4, -257.7, 988.3];
+  // the paths and the steps of the map near the road (highway=path, footway, steps; read 25. 12. 2026): [way, what it is laid with, half its width,
+  // its line]. Z trodden earth (no surface on the map, or surface=dirt, unpaved), M gravel (gravel), A old asphalt (asphalt), B concrete (concrete),
+  // S steps (highway=steps). The widths are ESTIMATES but for w1424470514 (width=1.25); the looks plain, no signs. Left out: what the map leads along the bobsleigh
+  // track's own floor or over the drawn footbridge (w1105903015, w1105903016)
+  const POTI = [
+    ['w1088012662', 'Z', 0.5, [-110.6, 179.2, -88.7, 177.7, -74.5, 172.9, -57, 160, -45.2, 146.3, -32.8, 127.8, -25, 113.2, -18.7, 102, -6.3, 93.3]],
+    ['w1088012664', 'Z', 0.45, [-110.6, 179.2, -99.3, 183.7, -90.2, 190.4, -83.7, 193.6, -74.5, 195.3, -63.6, 195.3, -57.1, 196.2, -49.1, 199.2, -35.9, 206, -29.8, 205.8]],
+    ['w1088012659', 'Z', 0.45, [-183, 335.4, -174.8, 330.6, -165.1, 324.6, -155.5, 319.4, -148.1, 313.8, -143.1, 308, -139.6, 299.6, -140.8, 289.5, -143.2, 278.3, -143.8, 272.7]],
+    ['w460911302', 'Z', 0.45, [-502.4, 596.3, -488.7, 596.5, -480.1, 595.1, -470.3, 585.3, -436.3, 546.8]],
+    ['w460911300', 'Z', 0.45, [-453.7, 789.8, -452.9, 807.1, -451.9, 822.6, -451.6, 833.2, -448.5, 836.3, -443.7, 837.8, -438, 837.8, -435.4, 838]],
+    ['w759882891', 'Z', 0.45, [-276.6, 765, -272.4, 775, -270.7, 782.7, -270.6, 791.5, -272, 799.3, -270.9, 805.3, -267.1, 815, -264, 824, -258.2, 834.3, -248.9, 847.6]],
+    ['w1443462196', 'Z', 0.45, [-232.6, 914.2, -176.1, 933.2]],
+    ['w1443462185', 'Z', 0.45, [-211.9, 1052, -211.8, 1047.7, -219, 1047.3, -224.3, 1047.1, -233.1, 1048.9, -238.7, 1051, -258.9, 1052.2]],
+    ['w1443462187', 'A', 0.7, [-199.9, 1053.5, -206.8, 1052.4, -211.9, 1052]],
+    ['w1443462184', 'A', 0.7, [-193.3, 1172.1, -200, 1166.8, -204.7, 1157.4, -205.5, 1145.1, -199.6, 1127.6, -192.8, 1106.8, -182.2, 1079.9, -180.5, 1070.2, -183.1, 1065.3, -187.3, 1060, -196.1, 1055.1]],
+    ['w956161870', 'A', 0.8, [-68.9, 1140.4, -84.9, 1140.4, -103.4, 1142.6, -120.2, 1145.1, -136.6, 1152.9, -149.5, 1164.9, -160.7, 1173.5, -177.7, 1185.9]],
+    ['w956161868', 'A', 0.8, [400.2, 1053.5, 389.3, 1052.2, 372.5, 1046.4, 350.8, 1041, 325.8, 1037.7, 319.5, 1038.4, 311.4, 1040.2, 295.7, 1045.7, 276.4, 1056.5, 250.1, 1067.7, 227.7, 1075, 207.4, 1084.5, 182, 1092.6, 151.6, 1091.6, 145.8, 1091.3, 122.1, 1094.4, 101, 1098.7, 62.6, 1092.2, 43.6, 1079.3, 24.2, 1074.1, 7.8, 1081, -9, 1090.9, -24.1, 1102.1, -40.5, 1119.3, -55.5, 1135.2]],
+    ['w759882889', 'M', 0.8, [-177.7, 1185.9, -179.3, 1196, -175.8, 1207.1, -166.9, 1220.6, -158.4, 1230.1]],
+    ['w1558924830', 'A', 0.8, [181, 1084.1, 164.5, 1087.2, 155.6, 1089.6, 151.6, 1091.6]],
+    ['w1558924831', 'B', 0.8, [162.9, 1080.4, 179.5, 1077.5, 198.7, 1074.1]],
+    ['w305847667', 'Z', 0.45, [695.8, 1050, 713.4, 1054.9, 722.9, 1055, 732.5, 1047, 734.1, 1045.7, 739.6, 1038.6]],
+    ['w1424470514', 'A', 0.625, [1239.2, 1092.3, 1217.1, 1099.7, 1204.3, 1105.1, 1193.2, 1109.6, 1175.3, 1110.2, 1158.8, 1109, 1147.4, 1113.9, 1136.3, 1114.7, 1115, 1124.1, 1100.8, 1126.9, 1091.4, 1126.6, 1080.9, 1126.4, 1052.1, 1132.9]],
+    ['w1059805591', 'Z', 0.6, [1303.3, 1060.3, 1292, 1075.9, 1255.6, 1088.8, 1239.2, 1092.3]],
+    ['w751161934', 'A', 1.1, [1502.9, 1670.3, 1471.9, 1652.7, 1460.2, 1642.8, 1448.8, 1623.1, 1444, 1608, 1440.6, 1586.1, 1440.6, 1559.8, 1450.9, 1532.7, 1455.7, 1523.7, 1455.3, 1512.5, 1450.1, 1489.7, 1449.2, 1458.7, 1448.4, 1428.2, 1446.6, 1404.9, 1440.6, 1391.2, 1429.4, 1375.7, 1424.6, 1369.7, 1412.7, 1361]],
+    ['w482303003', 'Z', 0.45, [-436.3, 851.2, -437, 852.5, -440, 861.9, -445.3, 870, -447.6, 888.2, -450.5, 903, -437.7, 912.9, -423.2, 925.6, -407.5, 934.7, -385.7, 938.7, -371.9, 940.2, -361.7, 943.1, -344.6, 949.7, -327.2, 956.6, -314.9, 959.9, -301.1, 958.6, -293.1, 949.1, -290.8, 935.3, -290.1, 904.4, -289.2, 893.7]],
+    ['w1443462194', 'Z', 0.45, [-255.1, 875.7, -254.8, 871.9, -264.5, 872.3, -273.2, 874.3, -281.3, 878.6, -286.6, 886.1, -289.2, 893.7]],
+    ['w1105903573', 'Z', 0.45, [-436.3, 851.2, -443.4, 847.7, -444.2, 844.5]],
+    ['w759882890', 'S', 0.7, [-186.4, 1149, -187.9, 1159.8, -188.4, 1170.3, -186.9, 1177.3, -183.5, 1182.2, -177.7, 1185.9]],
+    ['w1443462186', 'S', 0.7, [-199.9, 1053.5, -196.1, 1055.1]],
+    ['w956161869', 'S', 0.8, [-55.5, 1135.2, -68.9, 1140.4]],
+    ['w1558924832', 'S', 0.8, [162.9, 1080.4, 164.5, 1087.2]],
+    ['w1558924833', 'S', 0.8, [179.5, 1077.5, 181, 1084.1]],
+    ['w1558924835', 'S', 0.8, [198.7, 1074.1, 201.7, 1068.4]],
+    ['w1380339839', 'S', 0.6, [1339, 1645.3, 1348.6, 1638.5, 1353.1, 1628.3, 1353.1, 1618.2, 1353.4, 1607.7, 1357, 1607.3, 1364.3, 1617.1, 1370.4, 1618.4, 1378.1, 1612.8, 1384, 1609.1, 1394.5, 1605.2]],
+  ];
+  // the footbridge over the straight of the bobsleigh track at 1478 m (w482303004, bridge=yes, surface=paved, width=3) with its two flights of steps
+  // (w1443462198, w1443462197, width=3): the four ends in a row. ESTIMATES: the deck MOST_H above the ground, the steps' number, the railing
+  const MOST = [-435.4, 838, -435.6, 840, -436.1, 849, -436.3, 851.2], MOST_H = 1.75, MOST_W = 1.5, MOST_N = 9;
   const STONE = [0.5, 0.49, 0.45];
   const CONC = [0.6, 0.6, 0.57], CONC_T = [0.68, 0.68, 0.64], MOSS = [0.4, 0.44, 0.3], LEAF = [0.33, 0.31, 0.23], WOOD = [0.5, 0.36, 0.22], WOOD_T = [0.58, 0.43, 0.28];
   const STEEL = [0.6, 0.61, 0.6], PANEL = [0.9, 0.9, 0.86], ROOF = [0.42, 0.32, 0.24], GRAVEL = [0.53, 0.51, 0.45];
@@ -203,11 +244,13 @@
   }
 
   // a car park: gravel laid on the ground inside its outline, up to the barrier's line
-  function lot(scen, L) {
+  function lot(scen, L, col = GRAVEL) {
     const [x0, z0, x1, z1] = bounds(L), P = []; let n = 0; for (let k = 0; k < L.length; k += 2) P.push([L[k], L[k + 1]]);
-    const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); return [x, caGround(x, z) + 0.06, z]; };
+    const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); const h = caGround(x, z); let up = 0;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) up = Math.max(up, caGround(x + a, z + b) - (h + caGround(x + a * 2, z + b * 2)) / 2);   // (a crease of the ground between two corners: over it, so no strip of grass shows through)
+      return [x, h + 0.06 + up, z]; };
     const soft = (x, z) => { const t = Math.max(0, Math.min(1, (edge(L, x, z) + 0.5 * wob(x, z)) / 2.6)); return t * t * (3 - 2 * t); };   // (the gravel thins out into the grass at its edge)
-    const tone = ([x, , z]) => { const f = 0.93 + 0.08 * Math.sin(x * 0.31 + z * 0.17) + 0.06 * Math.sin(z * 0.43 - x * 0.23) + 0.09 * Math.sin(x * 2.3 + Math.sin(z * 1.7) * 2) * Math.sin(z * 2.9 - x * 0.7); const a = soft(x, z), g = API.plGCol(x, z).slice(); return GRAVEL.map((v, k) => g[k] * 0.8 + (v * f - g[k] * 0.8) * a); };   // (worn patches, no squares)
+    const tone = ([x, , z]) => { const f = 0.93 + 0.08 * Math.sin(x * 0.31 + z * 0.17) + 0.06 * Math.sin(z * 0.43 - x * 0.23) + 0.09 * Math.sin(x * 2.3 + Math.sin(z * 1.7) * 2) * Math.sin(z * 2.9 - x * 0.7); const a = soft(x, z), g = API.plGCol(x, z).slice(); return col.map((v, k) => g[k] * 0.8 + (v * f - g[k] * 0.8) * a); };   // (worn patches, no squares)
     for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
       const c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (c.length < 3) continue;
       const q = c.map(V), K = q.map(tone), g = scen.get(x, z); for (let k = 1; k + 1 < q.length; k++) g.triUp(q[0], q[k], q[k + 1], [K[0], K[k], K[k + 1]]); n++;
@@ -281,6 +324,54 @@
     m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } } return m; };
   const onRoad = (x, z, r0 = 4.5) => roadGap(x, z) < r0;
 
+  // a path: a strip on the ground that thins out into the grass at both edges, up to the barrier's line, not over the side roads, the car parks, the ruins or the
+  // bobsleigh track; steps: the same strip with a riser every ~0.9 m where it climbs
+  const LAID = { Z: [0.43, 0.36, 0.26], M: [0.56, 0.54, 0.48], A: [0.37, 0.37, 0.36], B: [0.58, 0.58, 0.55], S: [0.5, 0.48, 0.43] };
+  function path(scen, [id, what, w, L], R, st) {
+    const PT = []; let len = 0; for (let k = 0; k + 3 < L.length; k += 2) len += Math.hypot(L[k + 2] - L[k], L[k + 3] - L[k + 1]);
+    const step = what === 'S' ? Math.min(0.9, len / 6) : 2.4;
+    for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / step)); for (let q = 0; q < n; q++) PT.push([L[k] + dx * q / n, L[k + 1] + dz * q / n]); }
+    PT.push(L.slice(-2));
+    const M = PT.length - 1, P = PT.map((p, k) => k && k < M ? [0, 1].map(j => (PT[k - 1][j] + 2 * p[j] + PT[k + 1][j]) / 4) : p);   // (its corners rounded)
+    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what]; let prev = null, any = 0;
+    P.forEach(([x, z], k) => {
+      const a = P[Math.max(0, k - 1)], b = P[Math.min(M, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, t = 0.9 + R() * 0.2, j = (R() - 0.5) * 0.3 * (soft > 0.3 ? 1 : 0.3), q = near(x, z);
+      if (q.d < q.bar + w + soft + 0.3 || q.d > FAR || roadGap(x, z) < 2.6 + w || BLOCK.some(H => inside(H, x, z)) || onBob(x, z, w + 0.5)) { prev = null; return; }
+      const row = O.map((o, e) => { const X = x + nx * (o + j), Z = z + nz * (o + j); return [X, caGround(X, Z) + (e % 3 ? 0.07 : 0.015), Z]; }), C = row.map((v, e) => { const g = API.plGCol(v[0], v[2]); return e % 3 ? c0.map((h, i) => h * t * (what === 'Z' ? 0.8 : 0.9) + g[i] * (what === 'Z' ? 0.2 : 0.1)) : what === 'Z' || what === 'M' ? g.slice() : c0.map((h, i) => (h * 0.55 + g[i]) * 0.5); });
+      if (prev) {
+        const g = scen.get(x, z), A = prev.row, K = prev.C;
+        for (let e = 0; e < 3; e++) { g.triUp(A[e], A[e + 1], row[e + 1], [K[e], K[e + 1], C[e + 1]]); g.triUp(A[e], row[e + 1], row[e], [K[e], C[e + 1], C[e]]); }
+        if (what === 'S') box(g, x, caGround(x, z) - 0.2, z, 0.16, 0.34, w * 2, Math.atan2(-nx, nz), vary(CONC, R, 0.08), CONC_T, true);
+        st.potM += Math.hypot(x - prev.x, z - prev.z); any = 1;
+      }
+      st.places.push([x, z, w + soft]); prev = { row, C, x, z };
+    });
+    st.potN += any; if (!any) st.brez.push(id);
+  }
+  const BLOCK = [LOT2, LOTS[0][0], ...HOUSES, ...RUINS];
+  const onBob = (x, z, r) => [...RUNS, ...RAVNI].some(run => run.some(p => Math.hypot(p.x - x, p.z - z) < p.w + r));
+
+  // the footbridge over the bobsleigh track: a concrete deck on a wall at each end, steps down to the ground on both sides, a steel railing
+  function most(scen, R, st) {
+    const [ax, az, bx, bz, cx, cz, dx, dz] = MOST, l = Math.hypot(cx - bx, cz - bz), tx = (cx - bx) / l, tz = (cz - bz) / l, nx = -tz, nz = tx, hd = Math.atan2(tz, tx), g = scen.get(bx, bz), y = Math.max(caGround(bx, bz), caGround(cx, cz), caGround((bx + cx) / 2, (bz + cz) / 2)) + MOST_H;
+    const q4 = [[ax, az], [bx, bz], [cx, cz], [dx, dz]]; if (q4.some(([x, z]) => { const q = near(x, z); return q.d < q.bar + 2.2; })) return;
+    box(g, (bx + cx) / 2, y - 0.28, (bz + cz) / 2, l, 0.28, MOST_W * 2, hd, CONC, CONC_T);
+    for (const [ex, ez, fx, fz, s] of [[bx, bz, ax, az, -1], [cx, cz, dx, dz, 1]]) {
+      const run = Math.hypot(fx - ex, fz - ez), yb = caGround(fx, fz), gy = caGround(ex, ez); box(g, ex - tx * s * 0.2, gy - 0.5, ez - tz * s * 0.2, 0.4, y - 0.28 - gy + 0.5, MOST_W * 2, hd, vary(CONC, R, 0.05), null, true);
+      const n = MOST_N, d = Math.max(run, (y - yb) * 1.25) / n;   // (no steeper than ~39 degrees: on lower ground the flight reaches a little further out than mapped)
+      for (let k = 0; k < n; k++) { const x = ex + tx * s * d * (k + 0.5), z = ez + tz * s * d * (k + 0.5), h = y - (y - yb) * (k + 1) / (n + 1), b = caGround(x, z) - 0.4; if (h > b) box(g, x, b, z, d + 0.01, h - b, MOST_W * 2, hd, k % 2 ? CONC : CONC.map(v => v * 0.95), CONC_T, true); }
+      st.places.push([ex, ez, MOST_W], [ex + tx * s * d * n, ez + tz * s * d * n, MOST_W]);
+      for (const o of [-1, 1]) { const u = o * (MOST_W - 0.08), T0 = [ex + nx * u, y + 0.95, ez + nz * u], T1 = [ex + tx * s * d * n + nx * u, yb + 0.95, ez + tz * s * d * n + nz * u];   // (the flight's handrail)
+        for (const e of [-3, 3]) g.quadO(T0, T1, [T1[0], T1[1] + 0.07, T1[2]], [T0[0], T0[1] + 0.07, T0[2]], RAIL, [(T0[0] + T1[0]) / 2 + nx * e, (T0[1] + T1[1]) / 2, (T0[2] + T1[2]) / 2 + nz * e]);
+        box(g, T1[0], yb - 0.3, T1[2], 0.07, 1.3, 0.07, hd, RAIL, null, true); }
+    }
+    for (const o of [-1, 1]) { const u = o * (MOST_W - 0.08), mx = (bx + cx) / 2 + nx * u, mz = (bz + cz) / 2 + nz * u;
+      for (const h of [0.5, 0.95]) box(g, mx, y + h, mz, l, 0.07, 0.06, hd, RAIL);
+      for (let k = 0; k <= 5; k++) box(g, bx + tx * l * k / 5 + nx * u, y, bz + tz * l * k / 5 + nz * u, 0.07, 0.95, 0.07, hd, RAIL, null, true); }
+    st.most = 1;
+  }
+  const RAIL = [0.46, 0.48, 0.49];
+
   const OBJ = {
     // (g, x, y the ground, z, hd the road's heading, sx, sz the way to the road)
     post(g, x, y, z, hd, R) { box(g, x, y - 0.3, z, 0.1, 2.9, 0.1, hd, WOOD, WOOD_T, true); for (const [h, a] of [[2.25, 0.4], [1.95, -0.7]]) box(g, x + Math.cos(hd + a) * 0.36, y + h, z + Math.sin(hd + a) * 0.36, 0.72, 0.2, 0.04, hd + a, PANEL); },
@@ -350,6 +441,11 @@
     if (LK.lot2 !== false) st.lot2 = lot(scen, LOT2);
     if (BRVP) brv(scen, BRVP, st);
     if (LK.fence !== false) fence(o, st);
+    // the paths, the steps, the footbridge over the bobsleigh track and the second scree (the third round), with draws of chance of their own and no room taken: all else stays
+    if (LK.poti !== false) { const Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
+      for (const p of POTI) path(scen, p, Q, P);
+      most(scen, Q, st); lot(scen, SCREE2, STONE); st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
+      const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(scen.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; } }
     out.trebevicOb = st;   // (what was built and where: the tests)
     RUNS = []; BRVP = null;
   };
