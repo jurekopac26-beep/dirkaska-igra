@@ -2799,3 +2799,22 @@ Hitrosti po trku se spremenijo za največ 3 km/h (v enem prizoru za 7), zasuk av
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
 
 Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti), `tests/promet-trki.test.js` (promet, 12 mest v koraku), `tests/drsenje.test.js` (jeklena ograja) in `tests/cisterna.test.js` (nalet cisterne); vsak brez svojega popravka pade.
+
+### Ponovno preverjeno (25. 12. 2026, veja `trki/m4-realizem-b-2512`)
+
+M4 stoji na M3 (`3d6fe8ddc`); združen je `main` `dc4e80e`. Koda sprememb 1–8 je nespremenjena, vsaka je znova izmerjena proti igri z M3 in brez M4.
+
+- **Vožnja brez stika**: `tools/trki/brez-dotika.mjs`, 56 od 56 prizorov (Klasična in Nova, Simulacija in Realistična, suho in dež, prikolica, dirke do prvega stika) je do bita enakih kot brez M4 in kot na `main`.
+- **Samo Realistična**: v prizorih `tests/golden/trki.json` M4 spremeni 10 prizorov, vsi so `real`. V 560 prizorih `tests/golden.test.js` M4 ne spremeni nobenega.
+- **Meritve** potrdijo tabele zgoraj, razen pri cisterni v fiziki Nova: brez vnosa je poškodba pri 30° in 200 km/h 23 → 17 % (v tabeli 25 → 18), pri 15° in 200 km/h pa 7 → 7 % (v tabeli 15 → 11).
+- **Goldni** (na veji niso osveženi): `tests/golden/trki.json` (M3 in M4) ter `tests/golden/proge/*.json`, del `sim` (449 prizorov, samo M3; od tega je odvisen tudi `tests/odpadli-deli.test.js`).
+
+Slike pred in po (kamera za avtom), `docs/slike/trki-m4/`:
+
+| slika | kaj kaže | +0,30 s pred → po |
+|---|---|---|
+| `trk-od-zadaj-25-odstotkov.jpg` | 200 km/h v stoječi avto, prekrivanje 25 %, Klasična | avto 122 → 90 km/h, zasuk 4° → 52°; zadeti 61 → 84 km/h, 25° → 3° |
+| `t-trk-zadnja-os-nova-fizika.jpg` | 200 km/h v bok pri zadnji osi, Nova | 81 → 80 km/h, zasuk 6° → 26° |
+| `jeklena-ograja-20-stopinj.jpg` | jeklena ograja, 95 km/h pod 20°, Klasična, brez vnosa | 61 → 60 km/h; razlika je na sliki komaj vidna |
+
+Za spremembe 1, 3, 4, 6 in 7 slik ni, ker `tools/trki/slike.mjs` nima prizora z rečmi ob progi, prometom ali cisterno.
