@@ -3824,8 +3824,6 @@ const Render = (function () {
     for (let k = 0; k < 3; k++) { o.off[k] = L(a.off[k], b.off[k]); o.tint[k] = L(a.tint[k], b.tint[k]); o.hazeCol[k] = L(a.hazeCol[k], b.hazeCol[k]); o.shT[k] = L(a.shT[k], b.shT[k]); o.hiT[k] = L(a.hiT[k], b.hiT[k]); o.lit[k] = L(a.lit[k], b.lit[k]); }
     return o;
   }
-  // how much further the haze lies on this track (theme.fogK) in the rain r (0..1): the same, or towards the theme's own for the rain (theme.fogKr)
-  function fogKAt(r) { const t = THEMES[themeId] || {}, k = t.fogK || 1; return t.fogKr ? k + (t.fogKr - k) * r : k; }
   const _bl = _st();
   function applyTheme(id) {
     const t = THEMES[id] || THEMES.lake, r = Math.max(0, wet); themeId = id;
@@ -5084,7 +5082,7 @@ const Render = (function () {
     const Z = world && world.dyn && world.dyn.zaslon; if (!Z || !World.zaslon || snapping || !curTrack) return;
     zsX.race = curRace; zsX.dt = dt; zsX.tier = tierNow; zsX.low = saverK < 1; zsX.cam = camera;
     if (!World.zaslon.step(Z, zsX)) return;
-    const F = scene.fog, fn = F.near, ff = F.far, r = Math.max(0, wet), dC = Math.max(60, Z.dist || 0) * fogKAt(r), C = Z.cam;
+    const F = scene.fog, fn = F.near, ff = F.far, r = Math.max(0, wet), dC = Math.max(60, Z.dist || 0) * ((THEMES[themeId] || {}).fogK || 1), C = Z.cam;
     F.near = dC * (1.35 - 0.4 * r); F.far = dC * (5.5 - 1.6 * r);
     { const fr = Math.min(900, F.far + 40); if (Math.abs(C.far - fr) > 5) { C.far = fr; C.updateProjectionMatrix(); } }   // (nothing past the haze drawn into it)
     const sk = sky && sky.mesh.visible ? sky.mesh : null, mo = nsky.moon && nsky.moon.visible;
@@ -11182,9 +11180,9 @@ const Render = (function () {
     if (cam.shake > 0) { px += (Math.random() - 0.5) * cam.shake; py += (Math.random() - 0.5) * cam.shake; pz += (Math.random() - 0.5) * cam.shake; cam.shake = Math.max(0, cam.shake - dt * 3); }
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (roll) camera.rotateZ(roll); cam.vcx = tx; cam.vcz = tz; cam.vd = vd || Math.hypot(px - tx, py - ty, pz - tz);   // (the camera before the start: the chase view's own reach, vd, for what is drawn in detail: the props round the view, the rivals near the camera)
-    { let dC = shot ? shot.fogD : Math.min(fogCap, Math.hypot(px - tx, py - ty, pz - tz)); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; const r = Math.max(0, wet); dC *= shot ? 1 : fogKAt(r); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view, theme.fogKr the rain's: fogKAt; fogCap: the camera before the start; pw: the pit stop's side view, a 30 m view's haze)
+    { let dC = shot ? shot.fogD : Math.min(fogCap, Math.hypot(px - tx, py - ty, pz - tz)); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : (THEMES[themeId] || {}).fogK || 1; const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; fogCap: the camera before the start; pw: the pit stop's side view, a 30 m view's haze)
     if (EXT.megla) EXT.megla.frame(atmos.season === 'winter' ? null : curTrack, sunOff, sun.color, scene.fog);   // (a real track's height fog, on top of this one: js/render-megla.js)
-    if (world && (world.farClip || fogCap < Infinity)) { const f = Math.min((THEMES[themeId] || {}).far || 700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds (and the camera before the start, on every world): nothing past the fog is drawn (theme.far: this track's haze ends past 700 m, its terrain not cut before it)
+    if (world && (world.farClip || fogCap < Infinity)) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds (and the camera before the start, on every world): nothing past the fog is drawn
     else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the flight over: the world's own far plane again)
     // sun/shadow follows view center
     lastMode = mode === 'tv' ? 'tv' : 'chase';
