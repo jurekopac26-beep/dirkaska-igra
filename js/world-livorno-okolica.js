@@ -631,7 +631,9 @@
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 2.2) return;
       const tx = (b[0] - a[0]) / len, tz = (b[1] - a[1]) / len, e = [a[0], a[1], tx, tz, tz, -tx], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;   // (outward: the outline runs with area2 > 0)
       const n = nrNear(mx, mz); if (n.i < 0 || n.dd > 85) return;
-      const fx = T.px[n.i] - mx, fz = T.pz[n.i] - mz, fl = Math.hypot(fx, fz) || 1, face = (fx * e[4] + fz * e[5]) / fl; if (face < -0.35) return;   // (the back walls are never seen from the road)
+      const fx = T.px[n.i] - mx, fz = T.pz[n.i] - mz, fl = Math.hypot(fx, fz) || 1, face = (fx * e[4] + fz * e[5]) / fl; let vid = face >= -0.35;
+      if (!vid && n.dd < 45) for (let m = 20; m <= 120 && !vid; m += 20) { const i = (((n.i - Math.round(m / T.ds)) % T.N) + T.N) % T.N, x = T.px[i] - mx, z = T.pz[i] - mz, l = Math.hypot(x, z); vid = l < 125 && x * e[4] + z * e[5] > 0.2 * l; }   // (a wall across the road's line: the car coming up to it sees it)
+      if (!vid) return;   // (the back walls are never seen from the road)
       const step = S.flats ? 3.1 : 3.4, m = Math.max(1, Math.floor((len - 0.8) / step)), fh = hh / F, near = n.dd < 34;
       const door = S.door !== e.k && face > 0.5 && !S.done ? Math.floor(m / 2) : -1; if (door >= 0) S.done = true;
       for (let f = 0; f < F; f++) for (let k = 0; k < m; k++) {
@@ -640,7 +642,7 @@
         if (shop) { quad(g, e, u - step * 0.4, u + step * 0.4, y0 + 0.35, y0 + 2.6, 0.05, GLASS); st.okna++; continue; }
         const balc = S.flats && near && face > 0.3 && f > 0 && (k + S.odd) % 2 === 0, w0 = S.small ? 0.4 : 0.5, wy0 = yb + (balc ? 0.1 : fh * 0.32), wy1 = Math.min(yb + fh * 0.32 + (S.small ? 1.05 : 1.4), yb + fh - 0.2);
         if (q < 0.24) quad(g, e, u - w0, u + w0, wy0, wy1, 0.06, S.shut);   // (shut against the sun)
-        else { if (near) { quad(g, e, u - w0 * 2, u - w0, wy0, wy1, 0.07, S.shut); quad(g, e, u + w0, u + w0 * 2, wy0, wy1, 0.07, S.shut); } quad(g, e, u - w0, u + w0, wy0, wy1, 0.05, GLASS); }
+        else { if (near) quad(g, e, u - w0 * 2, u + w0 * 2, wy0, wy1, 0.05, S.shut); quad(g, e, u - w0, u + w0, wy0, wy1, near ? 0.08 : 0.05, GLASS); }   // (both shutters one rectangle behind the glass)
         st.okna++;
         if (balc) { const bx = e[0] + tx * u + e[4] * 0.55, bz = e[1] + tz * u + e[5] * 0.55, an = Math.atan2(tz, tx); box(g, bx, yb - 0.12, bz, step * 0.86, 0.16, 1.1, an, mul(S.wall, 0.9)); quad(g, e, u - step * 0.43, u + step * 0.43, yb + 0.04, yb + 1.0, 1.08, S.rail); st.balkoni++; }
       }

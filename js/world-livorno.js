@@ -106,6 +106,25 @@
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
+    // the scenery's surfaces by the vertex's own colour, no vertex more: a terracotta slope in rows of curved tiles (coppi, about 0.25 m apart, courses of 0.42 m
+    // down the slope, some darker with lichen), an upright pale wall with uneven, weathered plaster, a clipped hedge in leaves; each fades out where it is finer than a pixel
+    // (the varyings after gl_Position: js/perf-mesta.js still draws only the seen stretch of the mesh)
+    const videz = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLvP;\nvarying vec3 vLvN;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLvP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vLvN = mat3( modelMatrix ) * normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLvP;\nvarying vec3 vLvN;\n' +
+        'float lvH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }\n' +
+        'float lvNo( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( lvH( i ), lvH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( lvH( i + vec2( 0.0, 1.0 ) ), lvH( i + 1.0 ), f.x ), f.y ); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 n = normalize( vLvN ), c = vColor.rgb; float a = abs( n.y );\n' +
+          'if ( c.r > 1.5 * c.g && c.g > c.b && a > 0.5 && a < 0.985 ) { vec2 d = normalize( n.xz ); float u = dot( vLvP.xz, vec2( -d.y, d.x ) ) * 4.0, v = vLvP.y / max( 0.1, sqrt( 1.0 - a * a ) ) * 2.4, w = fwidth( u ), y = fwidth( v );\n' +
+          'float row = 0.5 + 0.5 * cos( 6.2832 * u ), t = lvH( vec2( floor( u ), floor( v ) ) ), co = smoothstep( 0.0, 0.2 + y, fract( v ) );\n' +
+          'float k = mix( 0.62 + 0.46 * row, 0.85, smoothstep( 0.3, 0.8, w ) ) * mix( 0.8 + 0.2 * co, 0.95, smoothstep( 0.3, 0.8, y ) ) * mix( 0.84 + 0.36 * t, 1.02, smoothstep( 0.5, 1.4, max( w, y ) ) );\n' +
+          'float li = smoothstep( 0.5, 0.85, lvNo( vLvP.xz * 0.9 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.4, 0.3 ), 0.2 ) * k * 1.1 * mix( vec3( 1.0 ), vec3( 0.8, 0.92, 0.95 ), li ); }\n' +
+          'else if ( c.g > c.r * 1.12 && c.g > c.b * 1.3 ) { vec2 q = a > 0.6 ? vLvP.xz : vec2( vLvP.x + vLvP.z, vLvP.y ); float w = fwidth( q.x ) + fwidth( q.y ), l = lvNo( q * 3.1 ) * 0.55 + lvNo( q * 9.0 ) * 0.45; diffuseColor.rgb *= mix( 0.45 + 1.05 * l, 0.97, smoothstep( 0.15, 0.5, w ) ) * ( 0.82 + 0.36 * lvNo( q * 0.6 ) ); }\n' +
+          'else if ( a < 0.2 && c.r > 0.7 && c.b > 0.42 ) { float q = vLvP.x + vLvP.z * 1.3; float b = lvNo( vec2( q * 0.45, vLvP.y * 0.6 ) ), st = lvNo( vec2( q * 2.6, vLvP.y * 0.22 ) ), f = lvNo( vec2( q * 5.0, vLvP.y * 6.0 ) );\n' +
+          'diffuseColor.rgb *= vec3( 0.86, 0.85, 0.83 ) + vec3( 0.12, 0.13, 0.15 ) * b + 0.08 * st + 0.05 * f; } }');
+    };
+    matV.onBeforeCompile = videz; matV.customProgramCacheKey = () => 'lvVidez';
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const W1 = [1, 1, 1];
@@ -245,17 +264,31 @@
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(lvGroundTex()), vertexColors: true });
     // the sandstone's layers on the steep faces (the coast of Calafuria, the road's cuttings): pale ledges and dark joints about a metre apart, a little tilted
     // and uneven; on the gentle ground nothing
-    gMat.onBeforeCompile = (sh) => {
+    // the low macchia on the open headlands of Calafuria (the macchia and the garrigue on the sandstone, as the reserve is described; ESA WorldCover has grass and
+    // bare ground there, 13.4-14.5 km): dark cushions of about a metre, grown together into clumps, with a lit top and a dark foot, bare sand and stone between them, denser away from the sea; only within
+    // the circle round 13.9 km, only on open ground (not under the woods, whose colour is already dark). The cushions' size and shades are an estimate
+    const iM = Math.round((13900 + T.startS) / T.ds) % N, uMak = { value: new THREE.Vector4(T.px[iM], T.pz[iM], 620, SEA + 1.6) };
+    const MAKI = '{ vec2 q = vPlast.xz; float o = ( 1.0 - smoothstep( 0.8, 1.0, distance( q, uMak.xy ) / uMak.z ) ) * smoothstep( 0.0, 2.5, vPlast.y - uMak.w ) * smoothstep( 0.6, 0.78, vPlast.w ) * smoothstep( 0.6, 0.74, vColor.r );\n' +
+      'if ( o > 0.0 ) { float g = lvN( q * 0.075 ), c = lvN( q * 0.27 ) * 0.3 + lvN( q * 0.95 + 7.0 ) * 0.45 + lvN( q * 2.3 + 1.0 ) * 0.25, l = lvN( q * 5.0 ), lim = mix( 0.7, 0.47, smoothstep( 0.25, 0.75, g ) );\n' +
+      'float e = smoothstep( lim, lim + 0.045, c ), foot = smoothstep( lim - 0.07, lim, c ), top = smoothstep( lim, lim + 0.2, c ), y = dot( diffuseColor.rgb, vec3( 0.33 ) );\n' +
+      'vec3 tl = mix( diffuseColor.rgb, y * vec3( 1.16, 1.03, 0.82 ), 0.6 ) * ( 0.88 + 0.2 * l ) * ( 1.0 - 0.3 * foot );\n' +
+      'vec3 gr = mix( vec3( 0.17, 0.2, 0.115 ), vec3( 0.29, 0.3, 0.17 ), lvN( q * 0.31 + 3.0 ) ) * ( 0.5 + 0.55 * top + 0.35 * l ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( tl, gr, e ), o ); } }\n';
+    const plasti = (maki) => (sh) => {
+      if (maki) sh.uniforms.uMak = uMak;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 lvW = modelMatrix * vec4( transformed, 1.0 ); vPlast = vec4( lvW.xyz, normalize( mat3( modelMatrix ) * normal ).y ); }');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n{ float lvS = 1.0 - smoothstep( 0.64, 0.82, vPlast.w );\n' +
-          'if ( lvS > 0.0 ) { vec3 q = vPlast.xyz; float h = q.y * 0.85 + q.x * 0.09 - q.z * 0.06 + 0.1 * sin( q.x * 0.31 + q.z * 0.23 ), a = ( q.x - q.z ) * 0.33 + 0.5 * floor( h );\n' +
-          'float f = fract( h ), n = floor( h ), m = floor( a ), u = fract( a ), t = fract( sin( n * 12.9898 + m * 78.233 ) * 43758.5453 ), v = fract( sin( n * 39.425 ) * 24634.6345 ), w = fwidth( h ), y = fwidth( a );\n' +
-          'float j = smoothstep( 0.0, 0.14 + w, f ) * ( 0.8 + 0.2 * smoothstep( 0.0, 0.05 + y, u ) );\n' +
-          'diffuseColor.rgb *= mix( 1.0, mix( 0.84 + 0.16 * j, 0.95, smoothstep( 0.12, 0.45, w ) ) * ( 0.84 + 0.16 * t + 0.14 * v ), lvS ); } }');
+        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lvW = modelMatrix * vec4( transformed, 1.0 ); vPlast = vec4( lvW.xyz, normalize( mat3( modelMatrix ) * normal ).y ); }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPlast;\n' + (maki ? 'uniform vec4 uMak;\n' : '') +
+        'float lvR( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }\n' +
+        'float lvN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( lvR( i ), lvR( i + vec2( 1.0, 0.0 ) ), f.x ), mix( lvR( i + vec2( 0.0, 1.0 ) ), lvR( i + 1.0 ), f.x ), f.y ); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ float lvS = 1.0 - smoothstep( 0.56, 0.74, vPlast.w );\n' +
+          'if ( lvS > 0.0 ) { vec3 q = vPlast.xyz; float z = q.x * 0.71 - q.z * 0.71, h = q.y * 0.85 + q.x * 0.09 - q.z * 0.06 + 0.35 * lvN( vec2( z * 0.16, q.y * 0.3 ) ) + 0.12 * lvN( vec2( z * 0.7, q.y ) );\n' +
+          'float n = floor( h ), v = lvR( vec2( n, 3.0 ) ), f = fract( h ), w = fwidth( h ), g = 0.45 + 0.4 * lvR( vec2( n, 9.0 ) ), a = z * ( 0.16 + 0.2 * v ) + 7.0 * v + 0.3 * lvN( vec2( z, q.y * 2.0 ) ), m = floor( a ), t = lvR( vec2( n, m ) ), y = fwidth( a );\n' +
+          'float j = smoothstep( 0.0, 0.1 + 0.1 * t + w, f ) * ( 0.86 + 0.14 * smoothstep( 0.0, 0.06 + w, abs( f - g ) ) ) * ( 1.0 - 0.22 * step( 0.55, t ) * ( 1.0 - smoothstep( 0.0, 0.03 + y, fract( a ) ) ) );\n' +
+          'float kr = smoothstep( 0.46, 0.66, lvN( vec2( z * 0.22, q.y * 0.35 ) ) * 0.7 + lvN( vec2( z * 0.9, q.y * 1.3 ) ) * 0.3 );\n' +
+          'diffuseColor.rgb *= mix( 1.0, mix( mix( 0.8 + 0.2 * j, 0.94, smoothstep( 0.12, 0.45, w ) ) * ( 0.86 + 0.12 * t + 0.14 * v ), 0.8, kr * 0.7 ), lvS ); }\n' + (maki ? MAKI : '') + '}');
     };
-    gMat.customProgramCacheKey = () => 'lvPlasti';
+    gMat.onBeforeCompile = plasti(true); gMat.customProgramCacheKey = () => 'lvPlasti2m';
+    const vMat = gMat.clone(); vMat.onBeforeCompile = plasti(false); vMat.customProgramCacheKey = () => 'lvPlasti2';   // (the verges: mown, no macchia)
     // Realizem G: the ground's multiplier from the plants' colours on the open land (the grass picture's base tone 196 / 192 / 182), before any
     // tile asks for a colour; the leaves' below, before the trees go in
     const Lg = NRC * 32, PL = [0, 0, 0];
@@ -512,6 +545,10 @@
       } else if (kind === 1) {   // a church: cream walls, a terracotta gable, a bell tower at one end
         const hh = Hb || 9 + hk * 3, wc = vary([0.94, 0.88, 0.76], R, 0.04), rc = ROOF[0];
         box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, null, true); gable(g, bx, y0 + hh, bz, Lb + 0.4, Wb + 0.4, Math.min(3.5, Wb * 0.3), ang, rc, wc);
+        // (tall narrow windows in the long walls, a door and a round window in the front: OSM has only the outline, so their number and size are an estimate)
+        if (nrNear(bx, bz).dd < 85) { const V = (a, b, y) => [bx + ca * a - sa * b, y, bz + sa * a + ca * b], inn = [bx, y0 + hh / 2, bz], gl = [0.24, 0.28, 0.31], fr = wc.map(v => v * 0.8), nw = Math.max(2, Math.floor(Lb / 5));
+          for (const s of [-1, 1]) for (let q = 0; q < nw; q++) { const a = Lb * ((q + 0.5) / nw - 0.5); for (const [w, o, c, u, v] of [[0.8, 0.04, fr, 0.36, 0.86], [0.55, 0.07, gl, 0.39, 0.83]]) { const b = s * (Wb / 2 + o); g.quadO(V(a - w, b, y0 + hh * u), V(a + w, b, y0 + hh * u), V(a + w, b, y0 + hh * v), V(a - w, b, y0 + hh * v), c, inn); } }
+          const f = -Lb / 2 - 0.05; g.quadO(V(f, -1.1, y0 - 0.2), V(f, 1.1, y0 - 0.2), V(f, 1.1, y0 + 3), V(f, -1.1, y0 + 3), [0.34, 0.23, 0.15], inn); g.quadO(V(f, 0, y0 + hh * 0.6), V(f, 0.9, y0 + hh * 0.72), V(f, 0, y0 + hh * 0.84), V(f, -0.9, y0 + hh * 0.72), gl, inn); }
         const tx = bx + ca * (Lb / 2 - 1.8), tz = bz + sa * (Lb / 2 - 1.8), th = hh + 8; box(g, tx, y0 - 0.5, tz, 3.4, th + 0.5, 3.4, ang, wc, null, true); cone(g, tx, y0 + th, tz, 2.3, 2.6, 4, rc, rc, ang + Math.PI / 4);
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 3);
       } else if (kind === 9 || kind === 5 || kind === 6) {   // flats, shops, a school: three to five floors, a flat roof with its parapet
@@ -805,7 +842,7 @@
       if (k > 2) continue; wi++;
       for (let q = 0; q + 3 < fl.length; q += 2) {
         const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
-        const np = Math.max(1, Math.ceil(len / 5)), hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
+        const np = Math.max(1, Math.ceil(len / 5)), hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.23, 0.3, 0.17], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.27, 0.34, 0.19] : stoneT;
         const ox = -(bz - az) / len * hw, oz = (bx - ax) / len * hw; let py = nrGround(ax, az), was = false;
         for (let p = 0; p < np; p++) {   // (each piece from the ground at its own two ends: no wall hanging over a slope or sunk in it)
           let x0 = ax + (bx - ax) * p / np, z0 = az + (bz - az) * p / np, x1 = ax + (bx - ax) * (p + 1) / np, z1 = az + (bz - az) * (p + 1) / np, ya = py, yb = nrGround(x1, z1); py = yb;
@@ -906,7 +943,7 @@
           }
         }
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N), tlaBarva);
-        addM(gv, gMat);
+        addM(gv, vMat);
       }
       if (SC) {   // (the side roads' strips, the orange posts across their openings in the wall and the paint)
         const sMat = aMat.clone();
@@ -965,7 +1002,7 @@
           const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, im = nrNear(mx, mz).i, oc = WOCC.get(sg * (im + 1));
           if ((oc && oc !== w) || !spot(mx, mz, 0.5) || !spot(x0, z0, 0.3) || !spot(x1, z1, 0.3) || STP.some(q => (q[0] - mx) ** 2 + (q[1] - mz) ** 2 < 16)) continue;
           for (let i = Math.min(i0, i1); i <= Math.max(i0, i1); i++) WOCC.set(sg * (i + 1), w);
-          const hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
+          const hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.23, 0.3, 0.17], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.27, 0.34, 0.19] : stoneT;
           const ox = -(z1 - z0) / len * hw, oz = (x1 - x0) / len * hw, ya = nrGround(x0, z0), yb = nrGround(x1, z1);
           let off0 = 0; for (const t of [0, 0.5, 1]) for (const sd of [-1, 0, 1]) off0 = Math.max(off0, Math.abs(drawnY(lerp(x0, x1, t) + ox * sd, lerp(z0, z1, t) + oz * sd) - lerp(ya, yb, t)));
           const fan = fanAt(x0, z0, x1, z1, hw);

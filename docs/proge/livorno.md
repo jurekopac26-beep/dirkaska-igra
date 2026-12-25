@@ -47,3 +47,15 @@ Spremenjeno samo v `js/world-livorno.js`; potek, širine, pregrade in vožnja so
 - **Peščenjak:** manj oranžen, na strminah plasti; skale ob morju so naložene nagnjene plošče.
 - **Železnica:** temna greda, betonski pragovi ob cesti, greda tudi na mostovih. Razmik pragov je 0,9 m (v resnici ~0,6 m), zaradi oglišč.
 - **Naselja:** zeleni vrtovi se menjajo z utrjenimi dvorišči, več grmov (razpored je ocena, OSM ga nima).
+
+### Drugi krog (25. 12. 2026)
+
+Samo `js/world-livorno.js` in `js/world-livorno-okolica.js`; potek, širine, pregrade in vožnja so enaki.
+
+- **Strehe, omet, žive meje:** opečne strehe imajo vrste korcev, svetle stene neenakomeren omet, žive meje so temnejše in listnate (senčilnik, brez oglišč). Vzorci in odtenki so ocena.
+- **Cerkev ob 1,24 km** (tloris iz OSM): prej gola stena, zdaj visoka ozka okna, vrata in okno v pročelju. Oblika in število oken sta ocena.
+- **Okna** tudi na stenah blokov, ki gledajo proti prihajajočemu vozniku (12,58 km; tlorisi iz OSM).
+- **Rt pri 13,4–14,5 km:** nizke blazine makije na odprtih tleh namesto golega rumenega pobočja (ESA WorldCover 2021: trava in golo, malo dreves). Velikost blazin je ocena.
+- **Peščenjak:** plasti samo na strmih ploskvah, neenakomerne in razpokane, brez vzorca zidakov.
+- **Oglišča:** senčilniki berejo lego po `gl_Position`, zato `js/perf-mesta.js` mreže spet reže na vidni del. Perf: povprečno 149 klicev (največ 193) in 417 tisoč oglišč (592 tisoč); pred tem krogom 151 (195) in 434 tisoč (605 tisoč).
+- **Kar ostane:** oglate krošnje, ravne strehe blokov brez podrobnosti, poti z ravnim robom (11,7 km), parkirišča brez črt, raven rob makije ob bankini (13,5–13,9 km).
