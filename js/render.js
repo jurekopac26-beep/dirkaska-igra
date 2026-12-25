@@ -3071,24 +3071,30 @@ const Render = (function () {
       this.aPos = new THREE.BufferAttribute(this.pos, 3); this.aPos.setUsage(THREE.DynamicDrawUsage);
       this.aCol = new THREE.BufferAttribute(this.col, 4); this.aCol.setUsage(THREE.DynamicDrawUsage);
       this.aSize = new THREE.BufferAttribute(this.size, 1); this.aSize.setUsage(THREE.DynamicDrawUsage);
+      this.road = new Float32Array(max * 4); this.aRoad = new THREE.BufferAttribute(this.road, 4); this.aRoad.setUsage(THREE.DynamicDrawUsage); g.setAttribute('proad', this.aRoad);   // (the road under a tail lamp: its normal, the lamp's height over it; 0: none)
       g.setAttribute('position', this.aPos); g.setAttribute('pcolor', this.aCol); g.setAttribute('psize', this.aSize);
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
       this.mat = new THREE.ShaderMaterial({
         uniforms: { uScale: { value: 400 } },
-        vertexShader: 'attribute float psize; attribute vec4 pcolor; uniform float uScale; varying vec4 vC; void main(){ vC = pcolor; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * uScale / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }',
-        fragmentShader: 'varying vec4 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = vC.a * pow(1.0 - r, 2.2); gl_FragColor = vec4(vC.rgb, a); }',
+        vertexShader: 'attribute float psize; attribute vec4 pcolor; attribute vec4 proad; uniform float uScale; varying vec4 vC; varying vec3 vR; void main(){ vC = pcolor; vR = vec3((viewMatrix * vec4(proad.xyz, 0.0)).xy * psize, proad.w); vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * uScale / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }',
+        // (vR: a tail lamp's glow fades out softly down to the road, where the road's surface cut it off in a straight line)
+        fragmentShader: 'varying vec4 vC; varying vec3 vR; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = vC.a * pow(1.0 - r, 2.2); if (vR.z > 0.0) a *= smoothstep(0.03, 0.03 + 0.8 * vR.z, vR.z + d.x * vR.x - d.y * vR.y); gl_FragColor = vec4(vC.rgb, a); }',
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       });
       this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 7;
     }
     begin() { this.n = 0; }
-    add(x, y, z, sz, r, g, b, a) {
+    add(x, y, z, sz, r, g, b, a, R) {   // (R: the road under a tail lamp, glowRoad; only a glow that reaches down to it fades)
       if (this.mute || this.n >= this.max) return; const i = this.n++;   // (mute: a car out of the view, updateCars)
+      const h = R ? R[0] * x + R[1] * y + R[2] * z - R[3] : 0, on = h > 0 && h < sz * 0.5; for (let k = 0; k < 3; k++) this.road[i * 4 + k] = on ? R[k] : 0; this.road[i * 4 + 3] = on ? h : 0;
       this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.size[i] = sz;
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
-    end() { this.points.geometry.setDrawRange(0, this.n); this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; }
+    end() { this.points.geometry.setDrawRange(0, this.n); this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; this.aRoad.needsUpdate = true; }
   }
+  // the road's plane at (x, y, z) with the up axis (ux, uy, uz), for Glows.add; null: a car tumbling, its up no longer the road's
+  const _glR = [0, 0, 0, 0];
+  function glowRoad(ux, uy, uz, x, y, z) { if (uy < 0.6) return null; _glR[0] = ux; _glR[1] = uy; _glR[2] = uz; _glR[3] = ux * x + uy * y + uz * z; return _glR; }
 
   /* ---------------- skid marks ---------------- */
   class Skids {
@@ -5559,9 +5565,10 @@ const Render = (function () {
     if (!vis) return;
     G.updateMatrixWorld(true);
     const Q = v.gq; if (!Q || !G.visible) return;
+    _tlP.set(0, -D.kp[1], 0).applyMatrix4(G.matrixWorld); const E = G.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], _tlP.x, _tlP.y, _tlP.z);   // (the road under it)
     for (const p of v.tlR.lamps) { _tlP.copy(p).applyMatrix4(G.matrixWorld);   // (its tail lamps' glow, as the tractor's: carGlows)
-      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl);
-      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl); }
+      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl, R);
+      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl, R); }
   }
   // the road train's second tank drawn this frame (tlDraw, after the first one): on the dolly's fifth wheel as the first tank is drawn (its
   // kingpin at kp0 behind the first one's, the dolly's height), its heading the core's, pitched down to the road under its axles
@@ -5581,9 +5588,10 @@ const Render = (function () {
     if (!vis) return;
     G.updateMatrixWorld(true);
     const Q = v.gq; if (!Q || !G.visible) return;
+    _tlP.set(0, -D.kp[1], 0).applyMatrix4(G.matrixWorld); const E = G.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], _tlP.x, _tlP.y, _tlP.z);
     for (const p of v.tlR2.lamps) { _tlP.copy(p).applyMatrix4(G.matrixWorld);
-      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl);
-      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl); }
+      glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl, R);
+      if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl, R); }
   }
   /* the trailer's spare tyres (its look's B.spare parts: entries with tl and spare, Core.SPARE; docs/deli.md »Rezervno kolo«): from half
      the rig's damage the stack rocks on its rack (one mesh of its own, the trailer drawn without it: one draw call more while it rocks; its
@@ -7835,11 +7843,11 @@ const Render = (function () {
       // the lights: headlights and tail lights at dusk and at night (the brake lights always), the hazard lights of a wreck, the indicators
       // (amber, blinking on the side it moves over to: pulling over for the police, back into its lane, round something)
       if (d2 < 120 * 120 && K < 4) { const ch = Math.cos(v.h), sh = Math.sin(v.h), hl = (kt ? kt.M.len : v.len) / 2 - 0.05, hw = K === 3 ? 0 : (kt ? kt.M.wid : v.wid) * 0.36, hy = v.y + (K === 2 ? 0.75 : 0.62);
-        const at = (lx, lz) => [v.x + ch * lx - sh * lz, v.z + sh * lx + ch * lz], haz = (v.st > 0 || v.hb > 0) && K < 3 && time % 0.9 < 0.45;
+        const at = (lx, lz) => [v.x + ch * lx - sh * lz, v.z + sh * lx + ch * lz], haz = (v.st > 0 || v.hb > 0) && K < 3 && time % 0.9 < 0.45, gr = v.st === 0 && T.grade ? (T.grade[v.i] || 0) * v.dir : 0, gn = 1 / Math.hypot(1, gr), R = glowRoad(-gr * ch * gn, gn, -gr * sh * gn, v.x, v.y, v.z);
         const CL = v.car && v.car.lightOut, D = v.dmg > 0 ? v.dz : null, on = (e, sd) => { if (!D) return true; const k = e > 0 ? 0 : 2; return CL ? !(sd <= 0 && CL[k] || sd >= 0 && CL[k + 1]) : D[k / 2] < RD_LAMP; };   // (a smashed lamp is out: by its Car, else by how hard that end was hit)
         for (const sd of K === 3 ? [0] : [-1, 1]) {
           if (dusk && v.st === 0 && on(1, sd)) { const [x, z] = at(hl, sd * hw); glows.add(x, hy, z, 0.95, 1.0, 0.88, 0.62, 0.17 * rl); }
-          if ((v.brake || dusk || haz) && on(-1, sd)) { const [x, z] = at(-hl, sd * hw); glows.add(x, hy + 0.1, z, v.brake ? 1.6 : 0.9, 1.0, 0.15, 0.08, v.brake ? 0.85 : 0.28 * rl); }
+          if ((v.brake || dusk || haz) && on(-1, sd)) { const [x, z] = at(-hl, sd * hw); glows.add(x, hy + 0.1, z, v.brake ? 1.6 : 0.9, 1.0, 0.15, 0.08, v.brake ? 0.85 : 0.28 * rl, R); }
           if (haz) for (const e of [hl, -hl]) if (on(e, sd)) { const [x, z] = at(e, sd * (hw + 0.1)); glows.add(x, hy, z, 1.3, 1.0, 0.55, 0.08, 0.9); }
         }
         // reversing: white at the back while it moves backwards (backing off after a knock, rolling back loose); in fog: two low lamps at the front
@@ -7849,7 +7857,7 @@ const Render = (function () {
         const fg = Math.max(fgR, v.y < fgTop ? 1 : 0);
         if (fg > 0.15 && v.st === 0 && K < 3) { const yel = u > 0.67, a = Math.min(1, fg) * (dusk ? 0.7 : 0.55);
           for (const sd of [-1, 1]) if (on(1, sd)) { const [x, z] = at(hl + 0.02, sd * (v.wid * 0.4)); glows.add(x, v.y + 0.38, z, 1.0, 1.0, yel ? 0.82 : 0.95, yel ? 0.35 : 0.82, a); }
-          if (on(-1, fgSd)) { const [x, z] = at(-hl - 0.02, fgSd * hw); glows.add(x, hy + 0.02, z, 1.5, 1.0, 0.1, 0.06, Math.min(1, fg) * 0.95); } }
+          if (on(-1, fgSd)) { const [x, z] = at(-hl - 0.02, fgSd * hw); glows.add(x, hy + 0.02, z, 1.5, 1.0, 0.1, 0.06, Math.min(1, fg) * 0.95, R); } }
         if (dusk && K === 2 && v.p !== 5 && d2 < 90 * 90) { const wy = v.y + 2.1, wa = 0.26 * rl;
           for (const sd of [-1, 1]) for (let j = 0; j < 5; j++) { const [x, z] = at(-4.9 + j * 2.3, sd * (v.wid / 2 + 0.01)); glows.add(x, wy, z, 1.25, 1.0, 0.8, 0.48, wa); } }
         if (v.ind && v.st === 0) { nind++; if ((time + v.id * 0.137) % 0.7 < 0.38) { const sd = v.ind * v.dir, lw = K === 3 ? 0.14 : v.wid / 2 + 0.04; for (const e of [hl + 0.03, -hl - 0.03]) { const [x, z] = at(e, sd * lw); glows.add(x, hy + 0.06, z, 1.1, 1.0, 0.6, 0.0, 1.0); } } } }
@@ -12255,17 +12263,17 @@ const Render = (function () {
   // also for a car carCull brings back into view (the camera cut to it this frame: its lamps not dark for a frame)
   function carGlows(v) {
     const c = v.car, M = c.m, G = v.gq; if (!G || !v.grp.visible) return;
-    const { braking, rainL, wk, sk, x, y, z, nt, rl, gy } = G;
+    const { braking, rainL, wk, sk, x, y, z, nt, rl, gy } = G, E = v.grp.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], x, gy - 0.03, z);
     for (let k = 0; k < 4; k++) {   // (not a hidden car's lamps)
       if (v.lampsOut || (v.lightBroken && v.lightBroken[k])) continue;   // smashed lamp (burnt out: all of them): no glow
       if (v.kit && (k < 2 ? v.kit.noHeadGlow : v.kit.noTailGlow)) continue;   // (a kit vehicle without head / tail lamps)
       _lv.copy(v.lights[k]).applyMatrix4(v.grp.matrixWorld); const cr = v.lCr && v.lCr[k] ? 0.6 : 1;   // (a cracked lens, xLampCrack: less light)
-      if (v.noHead) { if (k === 2 && rainL) { glows.add(_lv.x, _lv.y, _lv.z, 1.5, 1.0, 0.15, 0.08, 0.9); if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.16, 0.08, 0.6 * wk, 0.5, 5.5, c.id * 0.37 + k); } }
+      if (v.noHead) { if (k === 2 && rainL) { glows.add(_lv.x, _lv.y, _lv.z, 1.5, 1.0, 0.15, 0.08, 0.9, R); if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.16, 0.08, 0.6 * wk, 0.5, 5.5, c.id * 0.37 + k); } }
       else if (k < 2) { glows.add(_lv.x, _lv.y, _lv.z, 0.95, 1.0, 0.88, 0.62, 0.17 * rl * cr);
         if (nt) { glows.add(_lv.x, _lv.y, _lv.z, 0.42, 1.0, 0.97, 0.9, 0.85 * nt * cr); glows.add(_lv.x, _lv.y, _lv.z, 2.8, 1.0, 0.86, 0.66, 0.085 * nt * rl * cr); }
         if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.9, 0.72, 0.3 * wk * (0.35 + 0.65 * nt), 0.6, 5, c.id * 0.37 + k); }
-      else { glows.add(_lv.x, _lv.y, _lv.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, (braking ? 0.95 : 0.3 * rl) * cr);
-        if (nt) glows.add(_lv.x, _lv.y, _lv.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * nt * rl * cr);
+      else { glows.add(_lv.x, _lv.y, _lv.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, (braking ? 0.95 : 0.3 * rl) * cr, R);
+        if (nt) glows.add(_lv.x, _lv.y, _lv.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * nt * rl * cr, R);
         if (wk) streaks.add(_lv.x, gy, _lv.z, 1.0, 0.16, 0.08, (braking ? 0.75 : 0.36) * wk * (0.5 + 0.5 * nt), 0.55, braking ? 6.5 : 5, c.id * 0.37 + k); }
     }
     if (wk) { const pc = v.pc || (v.pc = colArr(c.color || 0x888888)); streaks.add(x, gy, z, pc[0], pc[1], pc[2], 0.2 * wk * (1 - 0.7 * nt), M.wid * 1.05, M.len * 1.1, c.id * 0.61); }   // (the car itself, a blur of its paint in the water)
