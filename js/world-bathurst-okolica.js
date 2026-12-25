@@ -5,7 +5,9 @@
    the orchard by the long straight, the power line's poles, the single trees, tree rows and shrubs that are mapped one by one, a pool.
    Data: © OpenStreetMap contributors, ODbL 1.0 (docs/zasluge/bathurst.md); metres, x east and z south of the start line. No names.
    OSM gives the outlines and lines only. Assumed: a driveway 3 m wide, a service road 4.4 m, the vines' rows 3 m apart along the vineyard's
-   long side, the orchard's trees 6 m apart, trees 7-11 m, poles 10 m, walls 1 m; where a way has no surface tag, dirt.
+   long side, the orchard's trees 6 m apart (figs and pears by its product tag), trees 8-16 m, poles 10 m, walls 1 m; where a way has no surface tag, dirt.
+   A way tagged surface = asphalt is old tar with dust on its fraying edges, the rest gravel with two wheel tracks and grass between them (the
+   picture: potTex, computed, no photograph); the mapped trees stand in the shapes of the woods (js/world-bathurst.js), two boxes to a red gum.
    Everything lies past the game's own barriers (nrNear: dd), within 62 m of the centre line and off the build's excluded places, in the
    builder's scenery chunks (no draw calls of its own). Loaded after the houses (js/world-realizem14.js) and the boardwalk, before the
    grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers (Turn 1,
@@ -113,9 +115,8 @@
   const ROWS = [[-23.1, 1577.3, -98.6, 1562.8], [-360, 733.6, -143, 768.7]];   // natural=tree_row: w276427654, w276427656
   const TREES = [-842.4, 958.4, -886.8, 1784.4, 54, 1471.2, 72.5, 891.8, -426.2, 812.6, -460.1, 1023.1, -828.9, 1207.1, -1072.9, 1629.8, -1115.2, 1605.7, -381, 556.8, -538.4, 1056.2, -346.6, 642.8, -789, 970.3, -1121.7, 1540.2, -269.9, -55.1, -818.9, 1168.3, 18.1, 1680.7, -341, 561.3, -509.2, 1043.3, -433.4, 874.7, -445.6, 929, -448.7, 962.3, -858.4, 1192.6, 129.8, 924.7, 262.4, 145.6, -1042.4, 1688.6, -956.2, 1307.5, -770.8, 1790.5, -435.1, 831.8, -491.8, 995.6, -502.9, 1071.4, 57.4, 1078.8, -416.9, 787, -353.4, 430.7, 161.8, 901.2, 144.4, 917.4, 136, 920.6, 131.3, 929.3, 126.4, 943.8, 126.5, 940.7, 127.1, 936.9, 126.1, 930.8, 166, 969.2, 141.4, 983.3, 132.6, 983.5, 157.5, 987.7];   // natural=tree, 46
   const SHRUBS = [127, 968.9, 130.2, 969.6, 132.8, 969.9, 135.7, 969.7, 138.6, 970.9, 141.7, 971.4, 145.1, 971.5, 148.5, 971.9, 151.2, 972.4, 153.5, 972.7, 156.9, 973.2, 160.1, 973.6];   // natural=shrub, 12
-  const SANDC = [0.63, 0.54, 0.4], TAR = [0.36, 0.36, 0.37], DIRT = [0.62, 0.52, 0.4], CON = [0.8, 0.79, 0.76], CONT = [0.88, 0.87, 0.84], WATER = [0.2, 0.55, 0.68], RIM = [0.82, 0.8, 0.76];
-  const VINE = [0.27, 0.4, 0.15], VINE2 = [0.33, 0.47, 0.18], POST = [0.5, 0.43, 0.34], WOOD = [0.45, 0.38, 0.31], WIRE = [0.2, 0.2, 0.2], TRUNK = [0.42, 0.35, 0.28];
-  const LEAF = [[0.36, 0.48, 0.22], [0.41, 0.52, 0.25], [0.33, 0.45, 0.22]], PALE = [0.86, 0.84, 0.78], GUM = [[0.31, 0.4, 0.33], [0.26, 0.34, 0.28], [0.36, 0.42, 0.3]];
+  const SANDC = [0.63, 0.54, 0.4], TAR = [0.36, 0.36, 0.37], CON = [0.8, 0.79, 0.76], CONT = [0.88, 0.87, 0.84], WATER = [0.2, 0.55, 0.68], RIM = [0.82, 0.8, 0.76];
+  const POST = [0.5, 0.43, 0.34], WOOD = [0.45, 0.38, 0.31], WIRE = [0.2, 0.2, 0.2];
   const MAXD = 62;
   /* ---- the driveways through the walls of the climb (def.prehodi): the ground levelled under them (LK.pad, before the terrain is built) ---- */
   const cesta = (T, x, z, m, o) => {   // the driveway nearest to (x, z) with its way within m of the fences: o.S, o.t, o.u, o.e (m past its fence, < 0 inside)
@@ -135,8 +136,36 @@
   LK.pad = (base) => { const b = pad0 ? pad0(base) : base, T = API.T; if (!T || !T.def.prehodi || !T.stubs) return b;
     return (x, z, h) => { h = dno(T, x, z, b(x, z, h)); const c = cesta(T, x, z, 10, _c); if (!c.S) return h; const l = API.sstep(c.S.L + 6, c.S.L + 1, c.t); T.query(x, z, c.S.i0, _q); const y = _q.deep || _q.k !== c.S.k ? c.y : T.yAt(_q), e = y - 0.14 - h;
       return e < 0 ? h + e * l * API.sstep(10, 6, c.e) : h + e * l * API.sstep(5, 0.8, c.e) * API.sstep(T.w + 4, T.w + 7, Math.abs(_q.d)); }; };   // (down a whole cell of the terrain's grid beside it, else a high corner shows through its surface; up only away from the road: under it the ground stays as it was)
+  const seznam = (L, zasedi) => function* () { const l = L || [], f = zasedi; L = zasedi = null; for (const e of l) { yield e; f(e[0], e[1], 1); } };   // (handed over once: a tree is planted, then its place is taken; nothing else is kept)
+  const potTex = () => {   // 512 x 512 px, 8 m along a way: a gravel track with its two worn wheel tracks and grass between them (u 0-0.5), old asphalt with dust on its crumbling edges (u 0.5-1)
+    const S = 512, R = API.rng(7151), D = new Uint8Array(S * S * 4), { lerp, sstep, clamp } = API;
+    const sum = (s) => { const n = S / s, G = new Float32Array(n * n).map(() => R()); return (x, y) => { const a = x / s, b = y / s, i = a | 0, j = (b | 0) * n, f = a - i, g = b - (b | 0), u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + n) % (n * n); return (G[j + i] * (1 - u) + G[j + i1] * u) * (1 - v) + (G[j1 + i] * (1 - u) + G[j1 + i1] * u) * v - 0.5; }; };
+    const A = sum(64), B = sum(16), C = sum(4);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const q = Math.abs(((x & 255) + 0.5) / 128 - 1), a = A(x, y), b = B(x, y), c = C(x, y), k = (y * S + x) * 4, e = 0.79 + a * 0.16 + b * 0.22, w = sstep(0.21, 0.06, Math.abs(q - 0.37 + a * 0.07));
+      let al = sstep(e + 0.12, e - 0.1, q) * sstep(0.985, 0.92, q), K;
+      if (x < 256) { const m = sstep(0.27, 0.09, q + b * 0.14), f = 1 + b * 0.24 + c * 0.2; K = [[0.47, 0.6, 0.35], [0.405, 0.53, 0.34], [0.31, 0.43, 0.2]].map(([p, s, t]) => lerp(lerp(p, s, w), t, m) * f); al *= (1 - m * clamp(0.45 + b, 0, 0.8)) * lerp(0.86, 1, w); }
+      else { const p = sstep(0.5, 0.88, q + b * 0.5 + a * 0.2) * 0.8, f = 1 + a * 0.14 + b * 0.12 + c * 0.22 + w * 0.09; K = [[0.355, 0.5], [0.355, 0.435], [0.362, 0.345]].map(([r, s]) => lerp(r * f, s * (1 + c * 0.2), p)); }
+      for (let e = 0; e < 3; e++) D[k + e] = clamp(K[e], 0, 1) * 255; D[k + 3] = al * 255;
+    }
+    const pika = (x, y, r, f) => { const o = x < 256 ? 0 : 256; for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) { if (i < o || i > o + 255 || Math.hypot(i + 0.5 - x, j + 0.5 - y) > r) continue; const k = (((j % S) + S) % S * S + i) * 4; for (let e = 0; e < 3; e++) D[k + e] = clamp(D[k + e] * f, 0, 255); } };
+    for (let k = 0; k < 5200; k++) { const g = k < 3600; pika((g ? 0 : 256) + 10 + R() * 236, R() * S, 0.6 + R() * R() * (g ? 2.4 : 1.1), R() < 0.55 ? 0.72 + R() * 0.12 : 1.14 + R() * 0.16); }   // (stones and grit)
+    for (let k = 0; k < 9; k++) { let x = 300 + R() * 170, y = R() * S, f = (k % 3 ? 1.57 : 0.2) + (R() - 0.5) * 0.8; for (let j = 60 + R() * 130; j > 0; j--) { pika(x, y, 0.75, 0.68); f += (R() - 0.5) * 0.5; x = clamp(x + Math.cos(f), 285, 485); y += Math.sin(f); } }   // (cracks)
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  };
+  const trtaGeo = () => {   // 4 m of a vine row, along x, in metres: two stems, the cane on its wire, young shoots in the picture of the trees' leaves (btDrevoTex in js/world-bathurst.js)
+    const P = [], N = [], U = [], C = [], I = [], R = API.rng(5519), q4 = () => { const b = P.length / 3 - 4; I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+    const les = (a, b, r) => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]); for (let k = 0; k < 3; k++) { const v = [k, k + 1].map(e => { const f = e * 2.094 + 0.5; return [-d[1] / l * Math.cos(f), d[0] / l * Math.cos(f), Math.sin(f)]; });
+      for (const [p, n, t, s] of [[a, v[0], 0, 0], [a, v[1], 0, 1], [b, v[1], 1, 1], [b, v[0], 1, 0]]) { P.push(p[0] + n[0] * r, p[1] + n[1] * r, n[2] * r); N.push(n[0], n[1], n[2]); U.push(0.05 + (k + s) * 0.12, 0.55 + t * 0.4); C.push(0.55, 0.46, 0.38); } q4(); } };
+    const listi = (x, y, nag, w, h, top) => { const c = Math.cos(nag), s = Math.sin(nag), o = R() < 0.5 ? 1 : -1, g = 0.9 + R() * 0.2, z = (R() - 0.5) * 0.14, f = (R() - 0.5) * 0.5;
+      for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + i * w * Math.cos(f), y + (top ? (j * 0.12) : j * h * c), z + (top ? -j * h : j * h * s) + i * w * Math.sin(f)); N.push(i * 0.25, 0.9, (top ? -j : s * 2) * 0.35); U.push((top ? 0.75 : 0.25) + i * o * 0.243, 0.25 - j * 0.243); C.push(0.66 * g, 0.78 * g, 0.36 * g); } q4(); };
+    for (const x of [-1, 1]) les([x + 0.05, -0.1], [x, 0.88], 0.035); les([-1.95, 0.86], [1.95, 0.9], 0.02);
+    for (let k = 0; k < 5; k++) listi(-1.6 + k * 0.8 + (R() - 0.5) * 0.2, 1.14 + R() * 0.1, (k % 2 ? 1 : -1) * (0.25 + R() * 0.25), 0.56, 0.42, false);
+    for (let k = 0; k < 3; k++) listi(-1.35 + k * 1.35, 1.24 + R() * 0.12, 0, 0.62, 0.4, true);
+    const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.setIndex(I); g.attributes.uv.bt = 1; g.userData.treeH = 0; return g;
+  };
   const build = (ctx) => {
-    const { nrGround: gH, nrNear, cyl, ico, rng, clamp } = API, scen = ctx.scen, st = { pesek: 0, zid: 0, dovozi: 0, trta: 0, sadje: 0, drogovi: 0, drevesa: 0 }, R = rng(2312);
+    const { nrGround: gH, nrNear, cyl, rng, clamp } = API, scen = ctx.scen, st = { pesek: 0, zid: 0, dovozi: 0, trta: 0, sadje: 0, drogovi: 0, drevesa: 0 }, R = rng(2312);
     if (!scen || !gH || !nrNear) return st;
     // how far a point is inside what may be built on (> 0): past the barrier by `gap`, within MAXD of the centre line
     const T = API.T, free = (x, z, gap) => { const q = nrNear(x, z); return q.i < 0 ? MAXD - 64 : Math.min((q.dd > 0 ? q.dd : q.d - (q.lat > 0 ? T.br : T.bl)[q.i]) - gap, MAXD - q.d); };
@@ -145,7 +174,7 @@
     const cut = (P, f, bent) => {   // the polygon's part where f >= 0 (bent: f not linear along an edge, the crossing is halved down to)
       const out = [], F = P.map(f);
       for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], fa = F[k], fb = F[(k + 1) % P.length]; if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) {
-        const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; let t = fa / (fa - fb);
+        const at = (t) => a.map((q, i) => q + (b[i] - q) * t); let t = fa / (fa - fb);
         if (bent) { let u = 0, v = 1; for (let i = 0; i < 7; i++) { t = (u + v) / 2; if ((f(at(t)) >= 0) === (fa >= 0)) u = t; else v = t; } }
         out.push(at(t));
       } }
@@ -188,27 +217,48 @@
         g.quadUp(p(a, -1, 1), p(b, -1, 1), p(b, 1, 1), p(a, 1, 1), [CONT, CONT, CONT, CONT]); st.zid++; off.push([mid[0], mid[2], 1.5]);
       }
     }
-    // the driveways and service roads: ribbons on the terrain, cut off at the barrier
-    for (const [dirt, hw, f] of ROADS) {
-      const P = pairs(f), N = P.map((p, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l * hw, (b[0] - a[0]) / l * hw]; });
-      for (let k = 0; k + 1 < P.length; k++) {
-        const L = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), n = Math.max(1, Math.ceil(L / 3)), at = (t, s) => [0, 1].map(e => P[k][e] + (P[k + 1][e] - P[k][e]) * t + s * (N[k][e] + (N[k + 1][e] - N[k][e]) * t));
-        for (let q = 0; q < n; q++) {
-          const m = at((q + 0.5) / n, 0), e = nrNear(m[0], m[1]); if (e.d > MAXD || ctx.excluded(m[0], m[1]) || pits(m[0], m[1])) continue;
-          { const c = cesta(T, m[0], m[1], 0, _c); if (c.S && c.t < c.S.L - 0.5) continue; }   // (a driveway through the wall: drawn from the track's own figures, below)
-          const cc = dirt ? DIRT : TAR;
-          for (const [s0, s1] of [[-1, 0], [0, 1]]) st.dovozi += lay(cut([at(q / n, s0), at((q + 1) / n, s0), at((q + 1) / n, s1), at(q / n, s1)], (p) => free(p[0], p[1], 0.35), true), 0.12, cc) ? 0.5 : 0;
-          if (free(m[0], m[1], 0.5) > 0) off.push([m[0], m[1], hw + 0.6]);
-        }
+    // the ways in a picture (potTex): strips on the terrain that fray out into the grass, cut off at the barrier, running out before it and towards MAXD; one mesh for every 512 m
+    const poti = new Map(), trak = (P, dirt) => {   // a convex piece: [x, z, across 0-1, along in m, strength, y (or on the ground)]
+      if (P.length < 3) return 0;
+      const key = Math.floor(P[0][0] / 512) + ',' + Math.floor(P[0][1] / 512); let m = poti.get(key); if (!m) poti.set(key, m = { P: [], N: [], U: [], C: [], I: [] });
+      const b = m.P.length / 3; let up = 0;
+      P.forEach(([x, z, u, v, al, y], k) => {
+        const dx = y === undefined ? (gH(x - 1.5, z) - gH(x + 1.5, z)) / 3 : 0, dz = y === undefined ? (gH(x, z - 1.5) - gH(x, z + 1.5)) / 3 : 0, l = Math.hypot(dx, 1, dz), c = 1 + 0.05 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) + 0.04 * Math.sin(z * 0.53 + x * 0.12), n = P[(k + 1) % P.length];
+        m.P.push(x, y === undefined ? gH(x, z) + 0.11 : y, z); m.N.push(dx / l, 1 / l, dz / l); m.U.push((dirt ? 0 : 0.5) + clamp(u, 0.004, 0.996) * 0.5, v / 8); m.C.push(c, c, c, clamp(al, 0, 1)); up += z * n[0] - x * n[1];
+      });
+      for (let k = 1; k + 1 < P.length; k++) up > 0 ? m.I.push(b, b + k, b + k + 1) : m.I.push(b, b + k + 1, b + k);
+      return 1;
+    };
+    const moc = (x, z) => { const q = nrNear(x, z); return q.i < 0 ? 0 : API.sstep(0, 2, (q.dd > 0 ? q.dd : q.d - (q.lat > 0 ? T.br : T.bl)[q.i]) - 0.35) * API.sstep(0, 7, MAXD - q.d); };
+    for (const [dirt, hw, f] of ROADS) {   // the driveways and service roads: a smooth curve through the mapped points
+      const P = pairs(f), n = P.length - 1, L = []; for (let k = 0; k < n; k++) L.push(Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]) || 0.01);
+      const krog = n > 2 && P[0][0] === P[n][0] && P[0][1] === P[n][1], G = P.map((p, k) => { const a = P[k ? k - 1 : krog ? n - 1 : 0], b = P[k < n ? k + 1 : krog ? 1 : n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
+      const E = []; let v = 0;   // the cross sections: x, z, the direction across, metres along
+      const prerez = (x, z, dx, dz, u) => { const l = Math.hypot(dx, dz) || 1; E.push([x, z, -dz / l, dx / l, u]); };
+      if (!krog) prerez(P[0][0] - G[0][0], P[0][1] - G[0][1], G[0][0], G[0][1], -1);
+      for (let k = 0; k < n; k++) {
+        const c = Math.ceil(L[k] / 2.5), m0 = Math.min(L[k], 1.3 * (L[k - 1] || L[k])), m1 = Math.min(L[k], 1.3 * (L[k + 1] || L[k]));
+        for (let j = 0; j < c + (k === n - 1 ? 1 : 0); j++) { const t = j / c, a = t * t, b = a * t, p = [0, 1].map(e => (2 * b - 3 * a + 1) * P[k][e] + (b - 2 * a + t) * m0 * G[k][e] + (3 * a - 2 * b) * P[k + 1][e] + (b - a) * m1 * G[k + 1][e]),
+          d = [0, 1].map(e => (6 * a - 6 * t) * (P[k][e] - P[k + 1][e]) + (3 * a - 4 * t + 1) * m0 * G[k][e] + (3 * a - 2 * t) * m1 * G[k + 1][e]); prerez(p[0], p[1], d[0], d[1], v + L[k] * t); }
+        v += L[k];
       }
+      if (!krog) prerez(P[n][0] + G[n][0], P[n][1] + G[n][1], G[n][0], G[n][1], v + 1);
+      const ok = E.slice(1).map((b, k) => {   // 1 drawn, 2 left to the driveway through the wall (below), 0 nothing (the pits, a house, a marshals' post)
+        const a = E[k], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (nrNear(x, z).d > MAXD || ctx.excluded(x, z) || pits(x, z)) return 0;
+        const c = cesta(T, x, z, 0, _c); return c.S && c.t < c.S.L - 0.5 ? 2 : 1;
+      });
+      const w = hw + 0.5, M = E.map((e, j) => [-1, 0, 1].map(s => { const x = e[0] + e[2] * s * w, z = e[1] + e[3] * s * w; return [x, z, (s + 1) / 2, e[4], (j ? ok[j - 1] : krog) && (j < ok.length ? ok[j] : krog) ? moc(x, z) : 0]; }));
+      ok.forEach((o, j) => { if (o !== 1) return;
+        for (const s of [0, 1]) st.dovozi += trak(cut([M[j][s], M[j + 1][s], M[j + 1][s + 1], M[j][s + 1]], (p) => free(p[0], p[1], 0.35), true), dirt) ? 0.5 : 0;
+        const x = (E[j][0] + E[j + 1][0]) / 2, z = (E[j][1] + E[j + 1][1]) / 2; if (free(x, z, 0.5) > 0) off.push([x, z, hw + 0.6]);
+      });
     }
     for (const S of (T.def.prehodi && T.stubs) || []) {   // the driveways through the walls (Core's stubs)
       const q = {}, V = (t, u) => { const p = T.stubPt(S.k, Math.max(0, Math.min(t, S.Lend)), {}), x = p.x - p.tz * u, z = p.z + p.tx * u; T.query(x, z, S.i0, q); return { p: [x, T.yAt(q) + 0.034, z], d: Math.abs(q.d) - T.w - 0.03 }; };
-      const col = S.grav ? DIRT : TAR, tone = (p) => { const k = 1 + 0.05 * Math.sin(p[0] * 0.9 + p[2] * 0.3) + 0.04 * Math.sin(p[2] * 1.3); return col.map(c => c * k); };
-      for (let t = S.te > 3 ? S.te - 3 : 0; t < S.L; t += 1) for (let k = 0; k < 4; k++) {
-        const a = Math.min(t + 1, S.L), us = (tt, m) => (m < 2 ? -T.stubHw(S, tt, -1) : T.stubHw(S, tt, 1)) * Math.abs(m - 2) / 2, C = [V(t, us(t, k)), V(t, us(t, k + 1)), V(a, us(a, k + 1)), V(a, us(a, k))], P = [];
-        for (let e = 0; e < 4; e++) { const A = C[e], B = C[(e + 1) % 4]; if (A.d >= 0) P.push(A.p); if ((A.d >= 0) !== (B.d >= 0)) { const f = A.d / (A.d - B.d); P.push([0, 1, 2].map(m => A.p[m] + (B.p[m] - A.p[m]) * f)); } }
-        for (let e = 1; e + 1 < P.length; e++) scen.get(P[0][0], P[0][2]).triUp(P[0], P[e], P[e + 1], [tone(P[0]), tone(P[e]), tone(P[e + 1])]);
+      const kraj = Math.min(S.L + 1, S.Lend);
+      for (let t = S.te > 3 ? S.te - 3 : 0; t < kraj; t += 1) for (let k = 0; k < 4; k++) {
+        const a = Math.min(t + 1, kraj), C = [[t, k], [t, k + 1], [a, k + 1], [a, k]].map(([tt, m]) => { const e = V(tt, (m < 2 ? -T.stubHw(S, tt, -1) - 0.3 : T.stubHw(S, tt, 1) + 0.3) * Math.abs(m - 2) / 2); return [e.p[0], e.p[2], m / 4, tt, tt > S.L && kraj > S.L ? (kraj - tt) / (kraj - S.L) : 1, e.p[1], e.d]; });
+        trak(cut(C, (p) => p[6]), S.grav);
       }
       const bar = (S.side > 0 ? T.br : T.bl), rail = (A, B, y, h) => { const g = scen.get(A[0], A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1, nx = -(B[2] - A[2]) / l * 0.035, nz = (B[0] - A[0]) / l * 0.035, p = (E, s, w) => [E[0] + nx * s, E[1] + w, E[2] + nz * s], mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + y + h / 2, (A[2] + B[2]) / 2];
         for (const s of [-1, 1]) g.quadO(p(A, s, y), p(B, s, y), p(B, s, y + h), p(A, s, y + h), WOOD, mid); g.quadUp(p(A, -1, y + h), p(B, -1, y + h), p(B, 1, y + h), p(A, 1, y + h), [POST, POST, POST, POST]); };
@@ -226,25 +276,21 @@
     // rows along an outline's first side, `gap` m apart; put(x, z, ux, uz) every `step` m
     const rows = (f, gap, step, margin, put) => {
       const P = pairs(f), l = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), ux = (P[1][0] - P[0][0]) / l, uz = (P[1][1] - P[0][1]) / l, U = P.map(p => p[0] * ux + p[1] * uz), V = P.map(p => -p[0] * uz + p[1] * ux);
-      for (let v = Math.min(...V) + gap / 2; v < Math.max(...V); v += gap) for (let u = Math.min(...U) + step / 2; u < Math.max(...U); u += step) { const x = u * ux - v * uz, z = u * uz + v * ux; if (nrNear(x, z).d < MAXD && inP(P, x, z) && clear(x, z, margin)) put(x, z, ux, uz); }
+      for (let v = Math.min(...V) + gap / 2; v < Math.max(...V); v += gap) for (let u = Math.min(...U) + step / 2, n = 0; u < Math.max(...U); u += step, n++) { const x = u * ux - v * uz, z = u * uz + v * ux; if (nrNear(x, z).d < MAXD && inP(P, x, z) && clear(x, z, margin)) put(x, z, ux, uz, n); }
     };
-    rows(VINES, 3, 4, 2.5, (x, z, ux, uz) => {   // a vine row's piece: a leafy hedge on its wires, a post at its end
-      if (R() < 0.04) return;   // (a gap in the row)
-      const g = scen.get(x, z), h = 1.45 + R() * 0.3, w = 0.42 + R() * 0.12, e = [-1, 1].map(s => { const X = x + ux * 1.95 * s, Z = z + uz * 1.95 * s; return [X, gH(X, Z), Z]; }), p = (k, s, y, ww) => [e[k][0] - uz * s * ww, e[k][1] + y, e[k][2] + ux * s * ww], mid = [x, (e[0][1] + e[1][1]) / 2 + 0.9, z], c = R() < 0.5 ? VINE : VINE2, t = VINE2.map(q => q * 1.12);
-      for (const s of [-1, 1]) g.quadO(p(0, s, 0.45, w * 0.6), p(1, s, 0.45, w * 0.6), p(1, s, h, w), p(0, s, h, w), c, mid);
-      g.quadUp(p(0, -1, h, w), p(1, -1, h, w), p(1, 1, h, w), p(0, 1, h, w), [t, t, t, t]);
-      for (const k of [0, 1]) g.quadO(p(k, -1, 0.45, w * 0.6), p(k, 1, 0.45, w * 0.6), p(k, 1, h, w), p(k, -1, h, w), c, mid);
-      cyl(g, e[0][0], e[0][1] - 0.1, e[0][2], 0.05, h + 0.25, 3, POST); st.trta++; off.push([x, z, 2]);
+    const trta = new API.IChunks(trtaGeo(), new THREE.MeshLambertMaterial({ map: ctx.root.userData.btList || null, vertexColors: true, alphaTest: 0.35 }), 512);   // (its picture and its shadow: btDrevesa in js/world-bathurst.js)
+    rows(VINES, 3, 4, 2.5, (x, z, ux, uz, n) => {   // a vine row's piece: two vines on their wires, a post at every second one
+      const c = 0.9 + R() * 0.2; if (R() > 0.04) trta.add(x, gH(x, z), z, Math.atan2(-uz, ux) + (R() < 0.5 ? Math.PI : 0), 1, 0.92 + R() * 0.16, [c * (0.95 + R() * 0.1), c, c * 0.95]);   // (now and then a gap in the row)
+      if (!(n % 2)) { const a = x - ux * 1.95, b = z - uz * 1.95; cyl(scen.get(a, b), a, gH(a, b) - 0.1, b, 0.05, 1.8, 3, POST); } st.trta++; off.push([x, z, 2]);
     });
-    const crown = (x, z, H, r, cols, trunk) => {   // a round-headed tree
-      const g = scen.get(x, z), y = gH(x, z); cyl(g, x, y - 0.2, z, 0.05 + H * 0.02, H * 0.55, 4, trunk);
-      ico(g, x, y + H * 0.62, z, r, 0.85, cols[Math.floor(R() * cols.length)], R, 0.25); if (H > 5) for (let k = 0; k < 2; k++) { const a = R() * 6.28; ico(g, x + Math.cos(a) * r * 0.7, y + H * (0.68 + 0.16 * k), z + Math.sin(a) * r * 0.7, r * 0.7, 0.8, cols[Math.floor(R() * cols.length)], R, 0.28); }
-      off.push([x, z, Math.max(1.5, r * 0.8)]);
-    };
-    rows(ORCHARD, 6, 6, 3, (x, z) => { if (R() < 0.06) return; crown(x + (R() - 0.5) * 0.5, z + (R() - 0.5) * 0.5, 3 + R() * 0.9, 1.35 + R() * 0.4, LEAF, TRUNK); st.sadje++; });
-    for (const f of ROWS) for (let k = 0; k + 3 < f.length; k += 2) { const L = Math.hypot(f[k + 2] - f[k], f[k + 3] - f[k + 1]); for (let u = 3; u < L; u += 7) { const x = f[k] + (f[k + 2] - f[k]) * u / L, z = f[k + 1] + (f[k + 3] - f[k + 1]) * u / L; if (nrNear(x, z).d < MAXD && clear(x, z, 2.5)) { crown(x, z, 7 + R() * 3, 2 + R() * 0.7, LEAF, TRUNK); st.drevesa++; } } }
-    for (const [x, z] of pairs(TREES)) if (clear(x, z, 2.5)) { crown(x, z, 7 + R() * 4, 2.1 + R() * 0.8, GUM, PALE); st.drevesa++; }
-    for (const [x, z] of pairs(SHRUBS)) if (clear(x, z, 1.5)) { ico(scen.get(x, z), x, gH(x, z) + 0.5, z, 0.95, 0.85, LEAF[1], R, 0.2); off.push([x, z, 1.4]); }
+    trta.addTo(ctx.root, true);
+    // the trees that are mapped one by one or in rows: the builder plants them in the shapes of its woods (LK.woods.at): 0 box, 1 red gum, 2 a low round tree
+    const D = [], posadi = (x, z, sp, h, w) => { D.push([x, z, sp, h, w * h]); st.drevesa++; }, gum = () => (R() < 0.65 ? 0 : 1);
+    rows(ORCHARD, 6, 6, 3, (x, z) => { if (R() < 0.06) return; posadi(x + (R() - 0.5) * 0.5, z + (R() - 0.5) * 0.5, 2, 3 + R() * 0.9, 1.05 + R() * 0.2); st.sadje++; });
+    for (const f of ROWS) for (let k = 0; k + 3 < f.length; k += 2) { const L = Math.hypot(f[k + 2] - f[k], f[k + 3] - f[k + 1]); for (let u = 3; u < L; u += 7) { const x = f[k] + (f[k + 2] - f[k]) * u / L, z = f[k + 1] + (f[k + 3] - f[k + 1]) * u / L; if (nrNear(x, z).d < MAXD && clear(x, z, 2.5)) posadi(x, z, gum(), 8 + R() * 5, 0.62 + R() * 0.2); } }
+    for (const [x, z] of pairs(TREES)) if (clear(x, z, 2.5)) posadi(x, z, gum(), 9 + R() * 7, 0.62 + R() * 0.2);
+    for (const [x, z] of pairs(SHRUBS)) if (clear(x, z, 1.5)) posadi(x, z, 2, 1.6 + R(), 1.15 + R() * 0.2);
+    if (LK.woods) LK.woods.at = seznam(D, ctx.CR.exclAdd);
     // the power lines: a pole with a crossarm at each mapped point, three wires between them (none over the road, where the camera is)
     const seen = new Set();
     for (const f of LINES) { const P = pairs(f); P.forEach((p, k) => {
@@ -257,6 +303,13 @@
       for (const o of [-1, 0, 1]) for (let e = 0; e < n; e++) { const w = (t, d) => [p[0] + (q[0] - p[0]) * t + nx * (o + d), y + (yq - y) * t + 9.5 - 4 * t * (1 - t) * Math.min(1.4, len * 0.014), p[1] + (q[1] - p[1]) * t + nz * (o + d)]; sg.quadUp(w(e / n, -0.025), w((e + 1) / n, -0.025), w((e + 1) / n, 0.025), w(e / n, 0.025), [WIRE, WIRE, WIRE, WIRE]); }
     }); }
     for (const [x, z, r] of off) keep(x, z, r);
+    if (poti.size) {
+      const t = potTex(), mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); ctx.out.ownTex.push(t);
+      for (const m of poti.values()) {
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(m.U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(m.C, 4)); g.setIndex(m.I);
+        const o = new THREE.Mesh(g, mat); o.name = 'poti'; o.renderOrder = -2; o.receiveShadow = true; o.matrixAutoUpdate = false; ctx.root.add(o); st.trakovi = (st.trakovi || 0) + 1;
+      }
+    }
     return st;
   };
   const base = LK.extra;
