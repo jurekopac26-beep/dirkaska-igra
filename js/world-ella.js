@@ -125,6 +125,20 @@
       txt(n, x0 + 256, y0 + 66, 52, warn ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (eA2Tex = t);
   }
+  // a blade of grass (AB): from its foot, leaning out along a to its tip; both its faces, lit from above
+  function eBlade(b, x, z, a, L, h, wd, col, tip) {
+    const ux = Math.cos(a), uz = Math.sin(a), px = -uz * wd, pz = ux * wd, i0 = b.v(x + px, 0, z + pz, ux * 0.35, 0.94, uz * 0.35, col), i1 = b.v(x - px, 0, z - pz, ux * 0.35, 0.94, uz * 0.35, col);
+    const i2 = b.v(x + ux * L * 0.4 + px * 0.8, h * 0.62, z + uz * L * 0.4 + pz * 0.8, ux * 0.2, 0.98, uz * 0.2, [(col[0] + tip[0]) / 2, (col[1] + tip[1]) / 2, (col[2] + tip[2]) / 2]), i3 = b.v(x + ux * L, h, z + uz * L, 0, 1, 0, tip);
+    const inA = [x - ux, h * 0.5, z - uz], inB = [x + ux * 3, h * 0.5, z + uz * 3];
+    for (const q of [inA, inB]) { b.t(i0, i1, i2, q); b.t(i1, i3, i2, q); }
+  }
+  // a branch (AB): a three-sided tube from (x0, y0, z0) to (x1, y1, z1), r thick at its foot
+  function aFork(b, x0, y0, z0, x1, y1, z1, r, col) {
+    const A = [], B = [];
+    for (let k = 0; k < 3; k++) { const a = k / 3 * TAU, c = Math.cos(a), s = Math.sin(a); A.push(b.v(x0 + c * r, y0, z0 + s * r, c, 0.2, s, col)); B.push(b.v(x1 + c * r * 0.5, y1, z1 + s * r * 0.5, c, 0.2, s, col)); }
+    const inn = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+    for (let k = 0; k < 3; k++) { const l = (k + 1) % 3; b.t(A[k], A[l], B[k], inn); b.t(A[l], B[l], B[k], inn); }
+  }
   // a frond or a leaf of the soft plants (AB): from its base along a, rising, then drooping to its tip; both its faces (lit from above)
   function aFrond(b, cx, cy, cz, a, L, lift, droop, wd, col, tip) {
     const ux = Math.cos(a), uz = Math.sin(a), px = -uz * wd, pz = ux * wd, mx = cx + ux * L * 0.5, mz = cz + uz * L * 0.5, my = cy + lift, up = 0.8, k = Math.hypot(0.25, up);
@@ -132,30 +146,78 @@
     const above = [mx, my + 1, mz], below = [mx, my - 1, mz];
     b.t(i0, i1, i3, below); b.t(i0, i3, i2, below); b.t(i0, i1, i3, above); b.t(i0, i3, i2, above);
   }
+  // the leaves' pattern (128 px, tiled, grey: light leaves over the dark gaps between them), drawn once
+  let eLeafT = null;
+  function eLeafTex() {
+    if (eLeafT) return eLeafT;
+    const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), R = rng(9931);
+    g.fillStyle = 'rgb(70,70,70)'; g.fillRect(0, 0, n, n);
+    for (let k = 0; k < 520; k++) { const x = R() * n, y = R() * n, a = R() * Math.PI, l = 4 + R() * 4.5, w = l * (0.36 + R() * 0.2), v = Math.round(96 + 150 * Math.pow(k / 520, 0.8) * (0.55 + 0.45 * R()));
+      g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+      for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { if (x + dx < -10 || x + dx > n + 10 || y + dy < -10 || y + dy > n + 10) continue; g.beginPath(); g.ellipse(x + dx, y + dy, l, w, a, 0, TAU); g.fill(); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eLeafT = t);
+  }
+  // the plants' material: the soft clumps (their shape as it was agreed, docs/realizem.md) with the leaves' pattern on them, laid by the place in the
+  // world (no coordinates in the shapes: not a vertex more), and a leafy instead of a cut edge where a clump turns away from the camera; the
+  // bark (redder than green) stays plain. The cut near the car's line (ouCutMat) stays in front of it
+  function eLeafMat(cut) {
+    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), pre = m.onBeforeCompile, tx = { value: eLeafTex() };
+    m.extensions = { derivatives: true };
+    m.onBeforeCompile = (sh, r) => {
+      pre(sh, r); sh.uniforms.eLeaf = tx;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vElN;\nvarying vec3 vElV;')
+        .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvElN = transformedNormal;').replace('#include <project_vertex>', '#include <project_vertex>\nvElV = -mvPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eLeaf;\nvarying vec3 vElN;\nvarying vec3 vElV;').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        'if ( vColor.g > vColor.r * 1.02 ) {',
+        '  vec3 elG = abs( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ) );',
+        '  float elS = texture2D( eLeaf, vec2( vOuW.x + vOuW.z, vOuW.y * 1.25 ) * 0.42 ).r, elT = texture2D( eLeaf, vOuW.xz * 0.42 ).r;',
+        '  float elL = mix( elS, elT, smoothstep( 0.35, 0.8, elG.y ) ), elF = abs( dot( normalize( vElN ), normalize( vElV ) ) );',
+        '  if ( elL < 0.98 - elF * 1.75 ) discard;',
+        '  float elT2 = texture2D( eLeaf, vOuW.xz * 0.031 + vOuW.y * 0.017 ).r - 0.6;',
+        '  diffuseColor.rgb *= ( 0.5 + elL * 0.95 ) * vec3( 1.0 + elT2 * 0.34, 1.0 + elT2 * 0.1, 1.0 - elT2 * 0.2 );',
+        '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaListje';
+    return m;
+  }
   function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them) in the soft look A (AB, docs/drevesa-a.md): 0 a broadleaf tree of the
     // forest (a jak or a mango: a dark, dense crown of three clumps), 1 a tall grevillea or eucalyptus (a pale trunk, an airy grey-green crown in
     // tiers), 2 a palm (an areca or a kitul: a slim ringed trunk, a crown of arching fronds), 3 a banana (a short green stem, broad drooping
-    // leaves), 4 a shrub (a low rounded clump), 5 a tuft of tall grass or fern
+    // leaves), 4 a shrub (a few low clumps), 5 a tuft of tall grass (leaning blades); by the road, where the camera sees them close: 6 the broadleaf tree
+    // and 7 the tall slim one again, of more and smaller clumps on a forking trunk
     const b = new AB(), R = rng(980 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    if (kind === 0) {   // (41 vertices)
+    if (kind === 0) {   // (53 vertices)
       aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, [0.3, 0.24, 0.18]);
-      const cs = [0.15, 0.29, 0.1]; aPuff(b, 0, 0.66, 0, 0.36, 0.7, cs, R, 0.3, 0.55, 1.25); aPuff(b, 0.24, 0.56, 0.12, 0.27, 0.72, sh(cs, 1.08), R, 0.3, 0.55, 1.25, -0.3);
-      aPuff(b, -0.22, 0.58, -0.14, 0.27, 0.72, sh(cs, 0.94), R, 0.3, 0.55, 1.25, -0.3);
-    } else if (kind === 1) {   // (41 vertices)
+      const cs = [0.185, 0.31, 0.115]; aPuff(b, 0.03, 0.75, 0.02, 0.26, 0.8, sh(cs, 1.08), R, 0.5, 0.55, 1.28); aPuff(b, 0.25, 0.57, 0.12, 0.24, 0.8, cs, R, 0.5, 0.55, 1.28, -0.3);
+      aPuff(b, -0.2, 0.6, -0.19, 0.23, 0.8, sh(cs, 0.92), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, -0.12, 0.52, 0.27, 0.2, 0.8, sh(cs, 1.02), R, 0.5, 0.55, 1.28, -0.3);
+    } else if (kind === 1) {   // (53 vertices)
       aTrunk(b, 0, -0.02, 0, 0.022, 0.72, 4, [0.72, 0.68, 0.6], 0.012);
-      const cs = [0.27, 0.36, 0.18]; aPuff(b, 0.02, 0.86, 0, 0.13, 1.1, cs, R, 0.35, 0.6, 1.3); aPuff(b, -0.05, 0.66, 0.04, 0.15, 0.9, sh(cs, 1.06), R, 0.35, 0.6, 1.3, -0.3);
-      aPuff(b, 0.06, 0.48, -0.04, 0.12, 0.9, sh(cs, 0.95), R, 0.35, 0.6, 1.3, -0.3);
+      const cs = [0.285, 0.375, 0.195]; aPuff(b, 0.015, 0.9, 0, 0.09, 1.05, cs, R, 0.5, 0.6, 1.3); aPuff(b, -0.07, 0.76, 0.05, 0.105, 0.85, sh(cs, 1.06), R, 0.5, 0.6, 1.3, -0.3);
+      aPuff(b, 0.08, 0.64, -0.03, 0.11, 0.8, sh(cs, 0.95), R, 0.5, 0.6, 1.3, -0.3); aPuff(b, -0.03, 0.51, -0.06, 0.09, 0.8, sh(cs, 0.9), R, 0.5, 0.6, 1.3, -0.3);
     } else if (kind === 2) {   // (37 vertices)
       aTrunk(b, 0, -0.02, 0, 0.026, 0.86, 4, [0.55, 0.5, 0.42], 0.018);
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.4; aFrond(b, 0, 0.86, 0, a, 0.34 + R() * 0.08, 0.07, 0.22, 0.05, k % 2 ? [0.24, 0.38, 0.13] : [0.3, 0.44, 0.16], [0.42, 0.48, 0.24]); }
     } else if (kind === 3) {   // (29 vertices)
       aTrunk(b, 0, -0.02, 0, 0.07, 0.5, 4, [0.4, 0.46, 0.22], 0.05);
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.5; aFrond(b, 0, 0.48, 0, a, 0.48 + R() * 0.1, 0.28, 0.34, 0.11, k % 3 ? [0.4, 0.56, 0.16] : [0.46, 0.6, 0.2], [0.5, 0.52, 0.24]); }
-    } else if (kind === 4) {   // (24 vertices)
-      const cs = [0.24, 0.38, 0.13]; aPuff(b, 0, 0.42, 0, 0.55, 0.75, cs, R, 0.4, 0.6, 1.3); aPuff(b, 0.32, 0.32, 0.14, 0.34, 0.8, sh(cs, 1.1), R, 0.4, 0.6, 1.3, -0.3);
-    } else {   // (12 vertices)
-      const cs = [0.42, 0.5, 0.2], tp = [0.62, 0.62, 0.32];
-      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + R() * 0.6, d = k ? 0.16 : 0; aTier(b, Math.cos(a) * d, 0, Math.sin(a) * d, 0.24, 1 - d * 0.8, 3, cs, tp, a); }
+    } else if (kind === 4) {   // (60 vertices)
+      const cs = [0.205, 0.335, 0.125]; aPuff(b, 0.05, 0.58, 0.03, 0.29, 1.0, cs, R, 0.6, 0.55, 1.3);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.9, d = 0.24 + R() * 0.24; aPuff(b, Math.cos(a) * d, 0.2 + R() * 0.24, Math.sin(a) * d, 0.16 + R() * 0.15, 0.95, sh(cs, 0.84 + R() * 0.34), R, 0.6, 0.55, 1.3, -0.5); }
+    } else if (kind === 5) {   // (44 vertices) eleven blades from one root, leaning out; both faces, lit from above
+      const cs = [0.3, 0.36, 0.14], tp = [0.66, 0.62, 0.34];
+      for (let k = 0; k < 11; k++) { const a = k / 11 * TAU + R() * 0.5, L = 0.2 + R() * 0.42, h = 0.95 - L * 0.55 + R() * 0.14; eBlade(b, Math.cos(a) * 0.05, Math.sin(a) * 0.05, a, L, h, 0.045 + R() * 0.02, sh(cs, 0.85 + R() * 0.3), sh(tp, 0.85 + R() * 0.25)); }
+    } else if (kind === 6) {   // (132 vertices)
+      const cs = [0.2, 0.32, 0.12], bk = [0.36, 0.3, 0.23];
+      aTrunk(b, 0, -0.02, 0, 0.034, 0.44, 4, bk, 0.024); aFork(b, 0, 0.36, 0, 0.19, 0.6, 0.08, 0.02, bk); aFork(b, 0, 0.32, 0, -0.17, 0.56, -0.1, 0.02, bk);
+      aPuff(b, 0.04, 0.82, -0.03, 0.18, 0.85, sh(cs, 1.1), R, 0.55, 0.55, 1.3);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.8, d = 0.17 + R() * 0.17; aPuff(b, Math.cos(a) * d, 0.6 + R() * 0.17, Math.sin(a) * d, 0.13 + R() * 0.11, 0.82, sh(cs, 0.84 + R() * 0.34), R, 0.55, 0.55, 1.3); }
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5 + R() * 0.9, d = 0.28 + R() * 0.12; aPuff(b, Math.cos(a) * d, 0.44 + R() * 0.12, Math.sin(a) * d, 0.09 + R() * 0.08, 0.82, sh(cs, 0.78 + R() * 0.32), R, 0.55, 0.55, 1.3); }
+    } else {   // 7 (kind 1 by the road; 109 vertices)
+      const cs = [0.29, 0.38, 0.2], bk = [0.7, 0.66, 0.58];
+      aTrunk(b, 0, -0.02, 0, 0.018, 0.86, 5, bk, 0.007);
+      aPuff(b, 0.01, 0.93, 0, 0.075, 1.0, sh(cs, 1.1), R, 0.45, 0.6, 1.3);
+      for (let k = 0; k < 7; k++) { const a = k * 2.4 + R() * 0.7, d = 0.06 + 0.1 * Math.sin((k + 1.2) / 8 * Math.PI), y = 0.84 - k * 0.062; aPuff(b, Math.cos(a) * d, y, Math.sin(a) * d, 0.066 + R() * 0.032, 0.8, sh(cs, 0.86 + R() * 0.3), R, 0.45, 0.6, 1.3); }
     }
     return b.geometry();
   }
@@ -843,12 +905,12 @@
 
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
-    const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(eTreeGeo(k), tMatT, 96));
+    const tMatT = eLeafMat(cut), NR = 55;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 and 7)
+    const tk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(eTreeGeo(k), tMatT, 96));
     let nTrees = 0, nShrubs = 0;
     // a broadleaf tree's crown stays off the asphalt: the unit crown (above 0.3 of its height) turned and scaled as the instance, against the
     // road's own edge; a crown over the edge line hid the bend from the chase camera (3.37 km after the start, 23. 12. 2026)
-    const crownPts = (() => { const a = tk[0].base.attributes.position.array, o = []; for (let k = 0; k < a.length; k += 3) if (a[k + 1] > 0.3) o.push(a[k], a[k + 2]); return o; })();
+    const crownPts = (() => { const a = tk[6].base.attributes.position.array, o = []; for (let k = 0; k < a.length; k += 3) if (a[k + 1] > 0.3) o.push(a[k], a[k + 2]); return o; })();
     const crownOver = (x, z, yaw, wid, i) => { const c = Math.cos(yaw) * wid, s = Math.sin(yaw) * wid, r = Math.ceil(30 / T.ds), lim = (T.w + 0.3) ** 2;
       for (let j = Math.max(0, i - r); j <= Math.min(T.N - 1, i + r); j++) { const dx = x - T.px[j], dz = z - T.pz[j]; if (dx * dx + dz * dz > 900) continue;
         for (let k = 0; k < crownPts.length; k += 2) { const u = dx + crownPts[k] * c + crownPts[k + 1] * s, v = dz - crownPts[k] * s + crownPts[k + 1] * c; if (u * u + v * v < lim) return true; } }
@@ -881,7 +943,10 @@
           else if (sp === 3) { hgt = 3 + r4 * 2.2; wid = hgt * 1.0; col = [0.95 + r2 * 0.1, 1, 0.92]; }
           else if (sp === 4) { const tea = c === 6; hgt = tea ? 0.9 + r4 * 0.3 : 1.2 + r4 * 1.6; wid = tea ? 1.4 + r2 * 0.4 : hgt * (1.1 + r2 * 0.4); col = tea ? [1.05, 1.15, 0.95] : [0.92 + r3 * 0.16, 1, 0.92]; nShrubs++; }
           else { hgt = 0.8 + r4 * 1.0; wid = 0.9 + r2 * 0.8; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          if (sp === 0 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
+          // by the road the plants are lower: the measured canopy (Meta/WRI, 10 m) stands 5 m high on average where there is any 0-10 m from the axis,
+          // 7 m at 10-20 m and 9-10 m beyond 80 m (nine in ten of its cells under 9, 11 and 16-18 m)
+          if (sp < 2) { const k = 0.55 + 0.45 * sstep(10, 100, hd); hgt *= k; wid *= k; if (hd < NR) sp += 6; }
+          if (sp === 6 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
           else tk[sp].add(x, caGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
@@ -948,7 +1013,7 @@
       }
       crop.addTo(root, false);
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k < 4));   // (NIZKA: the shrubs and the tufts cast no shadow)
+    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k < 4 || k > 5));   // (NIZKA: the shrubs and the tufts cast no shadow)
 
     /* ---- the stones: grey gneiss boulders at the foot of the cuts and in the forest, crags where the slope is steep ---- */
     {
