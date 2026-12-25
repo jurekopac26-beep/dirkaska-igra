@@ -16,10 +16,13 @@
 //  4. the five vehicles whose shell is empty behind the doors (two monster trucks, a fire engine, an off-roader, a race car): an
 //     interior for the garage only, one mesh more while a door is open (one draw call), its door trim turns with the door, gone when
 //     all is shut; a vehicle with an interior of its own gets none
+//  5. the coach (its two-leaf glass door and its windows cut out of the model in the garage only, the model drawn at half its size) and
+//     the fire engine (seven roller shutters, shelves with the equipment behind them): all opened and shut, every vertex back; real taps
+//     on a door leaf, a side window, a shutter
 //  Zero page errors.
 //   node tests/browser/garage-odpiranje.test.mjs
 // @run 600 s
-// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|vran|mrozdirka|tur|mrmot|nosorogmt|slonmt|los4x4)\.js$|^garaza\.html$
+// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$|^js\/cars\/(miska|zlatica|predsednik|osa|hrosc|titan|cisterna|mamut|kozorog|superkombi|medved|vran|mrozdirka|tur|mrmot|nosorogmt|slonmt|los4x4|lastovka|gasilec)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garage-odpiranje');
@@ -170,6 +173,40 @@ try {
         out.push({ ae, drawn, a, b, L: o.door2L, R: o.door2R, cut, d }); }
       return out; }, id);
     T.check(id + ': both rear doors open with every aero kit that has sills (2, 3, 5, 6, 7), cut out of the shell; shut, every vertex where it was', ar.length === 5 && ar.every(q => q.drawn === q.ae && q.a && q.b && q.L === 1 && q.R === 1 && q.cut > 0 && q.d === 0), JSON.stringify(ar));
+  }
+
+  // 5. the coach and the fire engine: panels cut out of the model (VOZ.plosce), at the size the garage draws the vehicle
+  for (const [id, doors, wins, yaws] of [['lastovka', ['door2R', 'doorR'], 22, [0.9, 2.2, 4.0, 5.4, 3.14, 0]], ['gasilec', ['doorL', 'doorR'], 13, [0.9, 2.2, 4.0, 5.4]]]) {
+    const r = await page.evaluate(async ([id, yaws]) => { const g = __garage; g.S.cars[id].own = true; g.pickCar(id);
+      const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(q => setTimeout(q, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
+      const R = {}; await adv(4); g.closeMenu(); await adv(1); const cv = Garage3D.cur, b = cv.v.body, G = b.geometry, U = G.userData, p = G.attributes.position.array, p0 = Float32Array.from(p), cl = () => { let top = b; while (top.parent) top = top.parent; const off = []; top.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); Garage3D.renderer.info.reset(); g.advance(0.02); const k = Garage3D.renderer.info.render.calls; for (const o of off) o.frustumCulled = true; return k; };   // (nothing left out at the edge of the picture, as for the Vran)
+     
+      const diff = () => { let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++; return d; }, kids = () => b.children.filter(m => m.isMesh && m.material === b.material).length;
+      const zapri = async () => { g.closeMenu(); Garage3D.openPart(null); for (const k of Object.keys(Garage3D.winState)) if (k !== 'tint' && Garage3D.winState[k] > 0) Garage3D.win(k); await adv(3); };
+      R.car = Garage3D.cur.M.id; R.k0 = kids(); R.c0 = cl(); const P = GarOdp.popis(p, G.attributes.color.array, U.ranges, cv.M, null, Render.garageK(cv.M));
+      R.d = P.vrata.filter(v => v.odpre && !v.roleta && !v.pokrov).map(v => v.ime).sort(); R.dOk = R.d.map(n => Garage3D.openPart(n));
+      const keys = Object.keys(Garage3D.winState).filter(k => k !== 'tint'); R.keys = keys; R.wOk = keys.map(k => Garage3D.win(k)); await adv(3);
+      R.open = R.d.map(n => Garage3D.openAll[n]); R.ws = keys.map(k => Garage3D.winState[k]); R.k1 = kids(); R.c1 = cl(); R.notr = U.__notr && U.__notr.mesh ? U.__notr.mesh.geometry.attributes.position.count / 3 : 0;
+      // (the inner side of an open cover has gone with it: at least 20 cm, its hinge edge a few cm; what belongs to no part has stayed)
+      { const D = GarOdp.notr(cv.M.id, Render.garageK(cv.M)), q = U.__notr.mesh.geometry.attributes.position.array, k = Render.garageK(cv.M), M = {}; R.mir = 0; for (let i = 0; i < D.n; i++) { const w = D.own[i], d = Math.hypot(q[i * 3] - D.pos[i * 3], q[i * 3 + 1] - D.pos[i * 3 + 1], q[i * 3 + 2] - D.pos[i * 3 + 2]) / k; if (!w) R.mir = Math.max(R.mir, d); else { const m = M[w] || (M[w] = [9, 0]); m[0] = Math.min(m[0], d); m[1] = Math.max(m[1], d); } }
+        R.obl = Object.fromEntries(Object.entries(M).map(([n, m]) => [n, m.map(v => +v.toFixed(3))])); }
+      await zapri(); R.diff = diff(); R.k2 = kids(); R.c2 = cl(); R.left = Object.values(Garage3D.openAll).some(k => k > 0) || keys.some(k => Garage3D.winState[k] > 0);
+      // (the real taps: the vehicle turned until the part is on the screen)
+      const tap = async (f) => { for (const y of yaws) { g.closeMenu(); Garage3D._dbg.user.yaw = y; await adv(1.5);
+        for (let y1 = 110; y1 < 640; y1 += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y1); if (h && f(h)) { g.onTap(x, y1); await adv(2.5); const r = { key: h.key, part: h.part, menu: g.menu ? g.menu.el : null, tint: g.shows('zatemnitev') }; r.k = st(r); g.onTap(x, y1); await adv(2.5); r.k2 = st(r); return r; } } } return null; };
+      const st = (h) => h && (/^door/.test(h.part) && h.key === 'car:door' ? Garage3D.openAll[h.part] : Garage3D.winState[h.part]);
+      R.t = {}; for (const [n, f] of id === 'lastovka' ? [['krilo', h => h.key === 'car:door' && /^door2?R$/.test(h.part || '')], ['okno', h => /^S[1-7][LR]$/.test(h.part || '')], ['prtljažni prostor', h => /^PR[1-3][LR]$/.test(h.part || '')], ['pokrov motorja', h => h.part === 'MOT']] : [['roleta', h => /^RO[1-3][LR]$/.test(h.part || '')], ['zadnja roleta', h => h.part === 'ROZ'], ['spodnja omara', h => /^OM[12][LR]$/.test(h.part || '')], ['vrata', h => h.key === 'car:door']]) {
+        // (a cover or a shutter: tapped as if the shop sold the window tint for this vehicle, else no tint menu could open and the check below would say nothing)
+        const has0 = DELI.has, pokrov = !/^(krilo|okno|vrata)$/.test(n); if (pokrov) DELI.has = (el) => el !== 'zatemnitev' && has0.call(DELI, el);
+        const h = await tap(f); DELI.has = has0; R.t[n] = [h, h && h.k]; await zapri(); }
+      R.diff2 = diff(); return R; }, [id, yaws]);
+    T.check(`${id}: every door and every window or shutter opens (${r.d.join(', ')}; ${r.keys.join(', ')})`, r.car === id && r.d.join() === doors.join() && r.dOk.every(x => x === true) && r.open.every(x => x === 1) && r.keys.length === wins && r.wOk.every(x => x === 1) && r.ws.every(x => x === 1), JSON.stringify(r));
+    T.check(`${id}: shut again, every vertex where it was, no mesh and no draw call left over (${r.c0}, open ${r.c1})`, r.diff === 0 && r.diff2 === 0 && !r.left && r.k2 === r.k0 && r.c2 === r.c0 && r.c1 <= r.c0 + 3, JSON.stringify([r.diff, r.diff2, r.left, r.k0, r.k1, r.k2, r.c0, r.c1, r.c2]));
+    T.check(`${id}: ${id === 'gasilec' ? 'shelves with the equipment behind the shutters and in the lower lockers' : 'luggage in the bays, the engine under its cover'}, for the garage only (${r.notr} triangles)`, r.notr > 300 && r.notr < 1750, String(r.notr));
+    { const im = Object.keys(r.obl), hoc = r.keys.filter(k => /^(PR|MOT|OM)/.test(k)).sort(); T.check(`${id}: the inner side of every open cover goes with the cover (${hoc.join(', ')})`, hoc.length > 3 && hoc.every(k => r.obl[k] && r.obl[k][0] < 0.12 && r.obl[k][1] > 0.2) && im.every(k => r.obl[k][1] > 0.1) && r.mir < 1e-4, JSON.stringify([r.obl, r.mir])); }
+    for (const [n, [h]] of Object.entries(r.t)) if (h && /^(PR|MOT|OM|RO)/.test(h.part)) T.check(`${id}: a tap on it opens no menu, not even with the window tint for sale: ${n}`, h.menu === null && h.tint === true, JSON.stringify(h));
+    for (const [n, [h, k]] of Object.entries(r.t)) T.check(`${id}: a real tap opens it: ${n}${h ? ' (' + h.part + ')' : ''}`, !!h && k === 1, JSON.stringify([h, k]));
+    for (const [n, [h]] of Object.entries(r.t)) if (h && /^(PR|MOT|OM)/.test(h.part)) T.check(`${id}: a second tap on the same place shuts it: ${n}`, h.k2 === 0, JSON.stringify(h));
   }
 
   T.check('zero page errors', !errors.length, errors.slice(0, 3).join(' | '));

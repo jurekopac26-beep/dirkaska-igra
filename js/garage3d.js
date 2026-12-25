@@ -8139,8 +8139,9 @@ const Garage3D = (function () {
     if (moved) openRange();
   }
   // (the inside drawn while any of them is open, the body as built when none (each part's set draws as if it were the only one))
-  function openRange() { const b = cur && cur.v && cur.v.body, G = b && b.geometry, U = G && G.userData; if (!U) return; let L = null, any = false;
-    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any ? U.N || U.__dr0 : U.__dr0); }
+  function openRange() { const b = cur && cur.v && cur.v.body, G = b && b.geometry, U = G && G.userData; if (!U) return; let L = null, any = false, pl = false;
+    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (U.__win) for (const k in U.__win.s) { const S = U.__win.s[k]; if (S.pl) { pl = true; if (S.a > 0) any = true; } }   // (24. 12.: a coach's pane, a locker's shutter: the inside is seen through it too)
+    if (pl && any && !U.__dr0) U.__dr0 = G.drawRange.count; if (!L && !pl || !U.__dr0) return; G.setDrawRange(0, any ? U.N || U.__dr0 : U.__dr0); }
   // (a door's window lowered as WST has it, written into the door's positions (as built, before it turns): the door and its glass one)
   function winIn(cv, sd, pa) { const W = cv && cv.v && cv.v.body && cv.v.body.geometry.attributes.color ? winOf(cv) : null, S = W && W.s[sd]; if (!S) return;
     const h = 0.97 * (S.box[3] - S.box[2]); for (let j = 0; j < S.v.length; j++) pa[S.v[j] * 3 + 1] = S.y[j] - S.a * h; }
@@ -8171,7 +8172,7 @@ const Garage3D = (function () {
       for (let q = 0; q < 3; q++) { const i = t * 3 + q, B = S.box; S.v.push(i); S.y.push(p[i * 3 + 1]);
         for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
     if (typeof GarOdp !== 'undefined') { const gap = cv.M && cv.M.def && cv.M.def.look && cv.M.def.look.wheels && cv.M.def.look.wheels.gap || 0.05, v = cv.v, tubs = () => [].concat(v.wf || [], v.wr || [], v.wm || []).filter(w => w.position.z < 0).map(w => ({ x: w.position.x, y: w.position.y, r: w.position.y + gap }));
-      if (R) GarOdp.virtAll(cv.M && cv.M.id, U, p, { c, tubs: tubs() });
+      if (R) GarOdp.virtAll(cv.M && cv.M.id, U, p, { c, k: GK(cv.M), tubs: tubs() });
       else if (typeof GarStare !== 'undefined' && cv.M && !U.kit) GarStare.build(cv.M.id, U, p, { c, tubs: tubs(), tri: W.tri });   // (a body with no kit: its doors and bonnet cut out of the shell)
       GarOdp.panes(W, p, c, R || null, cv.M && cv.M.id, U); }   // (24. 12.: the panes outside the doors, each its own (S.pop: it tilts out); the doors that are no range, U.__vd; found here, the body as built)
     W.c0 = Float32Array.from(W.gl.flatMap(i => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]));
@@ -8182,6 +8183,7 @@ const Garage3D = (function () {
     const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
     const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
     if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
+    else if (S.pl) { openRange(); if (S.rol) notrMesh(cv, sd, a > 0 ? (S.pl === 'gor' ? () => {} : S.mv(a)) : null); }   // (24. 12.: a panel cut out of the shell (GarOdp VOZ.plosce): its pieces alone move, odpMesh)
     else if (S.pop) GarOdp.pop(S, p, a);   // (24. 12.: a pane outside the doors tilts out on its front edge)
     else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; if (S.cut && !Q) odpMesh(cv); G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
   }
@@ -8204,10 +8206,10 @@ const Garage3D = (function () {
      shut: the mesh gone, the body as built, no draw call more. Not a part to tap (no raycast), no shadow of its own) */
   function notrMesh(cv, name, mv) {
     const b = cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U || typeof GarOdp === 'undefined' || !GarOdp.NOTR || !GarOdp.NOTR[cv.M.id]) return;
-    const S = U.__notr || (U.__notr = { mov: {}, mesh: null, D: null }); if (mv && /^(door|trunk|tailgate)/.test(name)) S.mov[name] = mv; else delete S.mov[name];   // (the back open: the cabin is seen through it too)
+    const S = U.__notr || (U.__notr = { mov: {}, mesh: null, D: null }); if (mv && (GarOdp.NOTR[cv.M.id].odp || /^(door|trunk|tailgate)/).test(name)) S.mov[name] = mv; else delete S.mov[name];   // (the back open: the cabin is seen through it too)
     const on = Object.keys(S.mov).length > 0; let m = S.mesh;
     if (m && (m.parent !== b || !on)) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m = S.mesh = null; shadowDirty = 2; }
-    if (!on) return; const D = S.D || (S.D = GarOdp.notr(cv.M.id));
+    if (!on) return; const D = S.D || (S.D = GarOdp.notr(cv.M.id, GK(cv.M)));
     if (!m) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(D.pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(D.nor), 3)); g.setAttribute('color', new THREE.BufferAttribute(D.col, 3));
       if (G.attributes.aIn) g.setAttribute('aIn', new THREE.BufferAttribute(new Uint8Array(D.n).fill(128), 1, true)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60);
       m = S.mesh = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = b.receiveShadow; m.renderOrder = b.renderOrder; m.layers.mask = b.layers.mask; m.raycast = () => {};
@@ -8234,7 +8236,7 @@ const Garage3D = (function () {
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)
   function winTap(sd) {
     const W = winOf(cur); if (!W || !W.s[sd]) return null;   // (#1766: an open door stays open, its window goes down in it)
-    if (typeof GarOdp !== 'undefined' && cur.v.winBroken && cur.v.winBroken[GarOdp.glassIx(sd)] || cur.v.kit && cur.v.kit.dead && (cur.v.kit.dead[sd] || cur.v.kit.dead[((cur.v.body.geometry.userData.__vd || {})[sd] || {}).src])) return null;   // (24. 12.: a broken pane does not move, nor the pane of a door torn off)
+    if (typeof GarOdp !== 'undefined' && !W.s[sd].rol && cur.v.winBroken && cur.v.winBroken[GarOdp.glassIx(sd)] || cur.v.kit && cur.v.kit.dead && (cur.v.kit.dead[sd] || cur.v.kit.dead[((cur.v.body.geometry.userData.__vd || {})[sd] || {}).src])) return null;   // (24. 12.: a broken pane does not move, nor the pane of a door torn off)
     if (WST.id !== cur.M.id) Object.assign(WST, { id: cur.M.id, k: {}, to: {} });
     WST.to[sd] = (WST.to[sd] != null ? WST.to[sd] : WST.k[sd] || 0) > 0.5 ? 0 : 1; if (WST.k[sd] == null) WST.k[sd] = 0; return WST.to[sd];
   }
