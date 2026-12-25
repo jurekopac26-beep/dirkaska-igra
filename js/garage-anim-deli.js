@@ -76,7 +76,7 @@ const GarageAnimDeli = (function () {
     X.chamberColor(0xdfeaff);
     X.fitLog('film.chamber', { el });
     yield* X.par(X.chamberTo(1, 1.2), X.armsPark(1.2), X.camTo(V0, 1.2));
-    const nw = X.makeCar(spec); X.bodyOver(cv, nw);
+    const nw = yield* X.built(spec); X.bodyOver(cv, nw);
     const h0 = K.top + 0.05, hA = Math.min(h0, hh(F.band[0]) + 0.05), hB = F.band[1] <= 0 ? -0.15 : hh(F.band[1]);
     const mist = (h, n) => { for (let j = 0; j < n; j++) { const sd = Math.random() < 0.5 ? -1 : 1, top = h > K.top - 0.2, p = X.carPt(cv, X.rnd(x1 + 0.3, x0 - 0.3), h + 0.03, top ? X.rnd(-0.8, 0.8) * K.hw : sd * K.hw * 1.02);
       X.puff(p.x, p.y, p.z, X.rnd(-0.1, 0.1), X.rnd(-0.35, -0.1), X.rnd(-0.1, 0.1), X.rnd(0.3, 0.6), 0.04, 0.22, F.col, 0.22, 0.3, 1.2, 0.02); } };
