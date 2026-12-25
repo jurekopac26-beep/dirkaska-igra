@@ -683,14 +683,78 @@
 
     out.fogDecals = true;   // sence ob vznožju, obraba in sledi gum za koncem megle (tam so povsem v njeni barvi) se ne rišejo: world.js finish
 
+    /* ---- površine: šum, karta stikov in senčilo tal (brez novih oglišč in klicev risanja) ---- */
+    // NT: R veliki madeži, G srednji, B drobno zrno; VT: R, G naklon valov, B višina (oboje ponovljivo)
+    const mkT = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; const g2 = c.getContext('2d'), im = g2.createImageData(n, n); f(im.data, n); g2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; out.ownTex.push(t); return t; };
+    const NT = mkT(256, (d, n) => { const Rt = rng(8821), lat = (k) => { const a = new Float32Array(k * k); for (let q = 0; q < a.length; q++) a[q] = Rt(); return (i, j) => { const x = i / n * k, y = j / n * k, x0 = Math.floor(x), y0 = Math.floor(y); let u = x - x0, v = y - y0; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const X = x0 % k, Y = y0 % k, X1 = (X + 1) % k, Y1 = (Y + 1) % k; return lerp(lerp(a[Y * k + X], a[Y * k + X1], u), lerp(a[Y1 * k + X], a[Y1 * k + X1], u), v); }; };
+      const a = [lat(5), lat(11), lat(23), lat(47)], b = [lat(16), lat(37), lat(73), lat(128)]; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = (j * n + i) * 4; d[o] = 255 * clamp((a[0](i, j) * 0.5 + a[1](i, j) * 0.27 + a[2](i, j) * 0.15 + a[3](i, j) * 0.08 - 0.5) * 1.7 + 0.5, 0, 1); d[o + 1] = 255 * clamp((b[0](i, j) * 0.42 + b[1](i, j) * 0.3 + b[2](i, j) * 0.18 + b[3](i, j) * 0.1 - 0.5) * 1.7 + 0.5, 0, 1); d[o + 2] = 255 * Rt(); d[o + 3] = 255; } });
+    const VT = mkT(256, (d, n) => { const Rt = rng(6607), w = []; for (let q = 0; q < 34; q++) { const l = 3 + Rt() * 21, a = Rt() * TAU; w.push([Math.round(l * Math.cos(a)), Math.round(l * Math.sin(a)), Rt() * TAU, 1 / l]); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let gx = 0, gz = 0, h = 0; for (const q of w) { const f = (q[0] * i + q[1] * j) / n * TAU + q[2], c = Math.cos(f); gx += q[0] * q[3] * c; gz += q[1] * q[3] * c; h += q[3] * Math.sin(f); } const o = (j * n + i) * 4; d[o] = clamp(128 + gx * 14, 0, 255); d[o + 1] = clamp(128 + gz * 14, 0, 255); d[o + 2] = clamp(128 + h * 95, 0, 255); d[o + 3] = 255; } });
+    // karta stikov čez območje proge: R mehka senca ob vznožju stavb in pod krošnjami, G svetloba uličnih svetilk
+    const ST = (() => { const n = LOW ? 1024 : 1536, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), sx = n / (B.maxX - B.minX), sz = n / (B.maxZ - B.minZ), X = (x) => (x - B.minX) * sx, Z = (z) => (z - B.minZ) * sz, on = (x, z, m) => x > B.minX - m && x < B.maxX + m && z > B.minZ - m && z < B.maxZ + m;
+      g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
+      const path = (pt) => { g.beginPath(); for (let k = 0; k < pt.length; k++) g[k ? 'lineTo' : 'moveTo'](X(pt[k][0]), Z(pt[k][1])); g.closePath(); };
+      for (const q of polys) { if (!on(q.cx, q.cz, 60)) continue; const f = clamp(q.h / 14, 0.35, 1); path(q.pts); for (const [w, a] of [[11, 0.07], [7, 0.1], [4, 0.14], [2, 0.18]]) { g.lineWidth = w * sx; g.strokeStyle = 'rgba(255,0,0,' + (a * f).toFixed(3) + ')'; g.stroke(); } }
+      const spot = (x, z, r, col, a) => { if (!on(x, z, r)) return; const k = g.createRadialGradient(0, 0, 0, 0, 0, 1); k.addColorStop(0, 'rgba(' + col + ',' + a + ')'); k.addColorStop(0.35, 'rgba(' + col + ',' + a * 0.55 + ')'); k.addColorStop(1, 'rgba(' + col + ',0)'); g.save(); g.translate(X(x), Z(z)); g.scale(r * sx, r * sz); g.fillStyle = k; g.fillRect(-1, -1, 2, 2); g.restore(); };
+      for (let k = 0; k + 2 < D.trees.length; k += 3) spot(D.trees[k] / 10, D.trees[k + 1] / 10, D.trees[k + 2] === 1 ? 3.2 : 4.6, '255,0,0', D.trees[k + 2] === 1 ? 0.3 : 0.42);
+      for (const q of tops) spot(q[0], q[2], 15, '0,255,0', 0.62);
+      const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = tex.paving.anisotropy; out.ownTex.push(t); return t; })();
+    const mcU = { mcN: { value: NT }, mcV: { value: VT }, mcS: { value: ST }, mcB: { value: new THREE.Vector4(B.minX, B.minZ, 1 / (B.maxX - B.minX), 1 / (B.maxZ - B.minZ)) }, mcRn: { value: 0 }, mcNi: { value: 0 }, mcT: { value: 0 }, mcTop: API.WSKY.top, mcHor: API.WSKY.hor };
+    const FJ = 'float mcJ( vec2 p, float w ) { vec2 q = abs( fract( p ) - 0.5 ); return smoothstep( 0.5 - w, 0.5 - w * 0.3, max( q.x, q.y ) ); }\nfloat mcH( vec2 p ) { return fract( sin( dot( floor( p ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }\n';
+    const SOIL = {
+      // tla med stavbami: betonske plošče različnih tonov, madeži, zaplate, razpoke
+      tla: 'vec2 q = mat2( 0.82, 0.572, -0.572, 0.82 ) * p; float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.86 + 0.3 * mix( b1.r, b2.g, 0.3 ); d *= mix( vec3( 1.1, 1.02, 0.91 ), vec3( 1.0, 0.99, 0.99 ), smoothstep( 0.35, 0.65, b3.r ) );' +
+        ' d *= 1.0 - u * 0.1 * ( mcH( q / 3.2 ) - 0.5 ) * 2.0; d *= 1.0 - u * 0.3 * mcJ( q / 3.2, 0.012 + dst * 0.0007 ); float zp = step( 0.9, mcH( q / vec2( 7.0, 4.5 ) + 31.0 ) ); d *= 1.0 - 0.24 * zp * u;' +
+        ' float cr = 1.0 - smoothstep( 0.0, 0.018 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.34 * cr * u * smoothstep( 0.45, 0.6, b1.g ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * b1.r; d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
+      asf: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.78 + 0.36 * mix( b1.r, b2.g, 0.4 ); vec2 z = p / vec2( 9.0, 5.5 ); float h = mcH( z ); d *= 1.0 - 0.22 * step( 0.8, h ) + 0.1 * step( h, 0.1 ); d *= 1.0 - 0.3 * u * step( 0.8, h ) * mcJ( z, 0.02 ); float cr = 1.0 - smoothstep( 0.0, 0.02 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.4 * cr * u; d *= 0.88 + 0.24 * mix( 0.5, b0.b, u );',
+      str: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.8 + 0.34 * mix( b1.r, b2.g, 0.45 ); float cr = 1.0 - smoothstep( 0.0, 0.016 + dst * 0.0004, abs( b2.r - 0.5 ) ); d *= 1.0 - 0.3 * cr * u; d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
+      // robniki: zbledela barva, guma po temenu, umazanija
+      rob: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ); d = mix( d, vec3( l ) * vec3( 1.06, 1.0, 0.94 ), 0.2 + 0.2 * b1.r ); d *= 0.72 + 0.28 * mix( b2.g, b1.r, 0.4 ); d *= 1.0 - 0.4 * smoothstep( 0.45, 0.8, b0.g ) * ( 0.4 + 0.6 * b2.r ) * ( 0.5 + 0.5 * u ); d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
+      tlak: 'float u = 1.0 - smoothstep( 50.0, 170.0, dst ); d *= 0.78 + 0.34 * mix( b1.r, b2.g, 0.4 ); d *= mix( vec3( 1.05, 0.99, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.35, 0.65, b3.r ) ); d *= 1.0 - 0.13 * u * ( mcH( p / 1.2 ) - 0.4 ); d *= 1.0 - 0.17 * smoothstep( 0.45, 0.95, b2.g );',
+      obala: 'float u = 1.0 - smoothstep( 60.0, 200.0, dst ); d *= 0.76 + 0.38 * mix( b1.r, b2.g, 0.45 ); d *= mix( vec3( 1.04, 1.0, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.38, 0.62, b3.r ) ); d *= 1.0 - u * 0.17 * ( mcH( p / 4.0 ) - 0.35 ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * smoothstep( 0.2, 0.8, b1.r ); d *= 0.92 + 0.16 * mix( 0.5, b0.b, u );',
+      trava: 'float u = 1.0 - smoothstep( 40.0, 150.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ); d = mix( d, vec3( l ) * vec3( 1.0, 1.06, 0.6 ), 0.72 ); d *= mix( vec3( 0.74, 0.86, 0.72 ), vec3( 1.16, 1.06, 0.84 ), smoothstep( 0.3, 0.72, b1.r * 0.6 + b2.g * 0.4 ) ); d *= 0.8 + 0.4 * mix( 0.5, b0.g, u ); d *= 0.86 + 0.28 * mix( 0.5, b0.b, u * 0.8 ); d = mix( d, vec3( 0.46, 0.39, 0.29 ) * ( 0.7 + 0.5 * b0.g ), 0.45 * smoothstep( 0.6, 0.95, b2.g ) );',
+      // navpično in pobočja (brez slike): lise, curki po zidovih, drobno zrno
+      zid: 'float u = 1.0 - smoothstep( 50.0, 260.0, dst ); vec3 w = vMw; vec4 c1 = texture2D( mcN, vec2( ( w.x + w.z ) * 0.045, w.y * 0.011 ) ), c2 = texture2D( mcN, vec2( w.x + w.z * 0.7, w.y + w.z * 0.35 ) * 0.09 ); d *= 0.8 + 0.22 * b1.r + 0.18 * c2.g; d *= 1.0 - 0.2 * u * smoothstep( 0.5, 0.8, c1.g ); d *= 0.93 + 0.14 * mix( 0.5, c2.b, u );'
+    };
+    // (kind) po barvi oglišč: madeži in plošče; stik s stavbami; v dežju luže z odsevom neba; ponoči krogi svetlobe pod svetilkami
+    const soil = (m, kind) => { if (!m || m.userData.mcSoil) return m; m.userData.mcSoil = kind; if (kind === 'trava') m.userData.grassLook = true; const prev = m.onBeforeCompile, pk = m.customProgramCacheKey, fl = kind !== 'zid', key = '|mc-' + kind;
+      m.onBeforeCompile = function (sh, r) { prev.call(m, sh, r); Object.assign(sh.uniforms, mcU);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D mcN; uniform sampler2D mcS; uniform vec4 mcB; uniform float mcRn; uniform float mcNi; uniform vec3 mcTop; uniform vec3 mcHor; float mcPd = 0.0; vec4 mcK = vec4( 0.0 );\n' + FJ)
+          .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 p = vMw.xz; float dst = length( vMw - cameraPosition ); vec3 d = diffuseColor.rgb; vec4 b0 = texture2D( mcN, p * 0.31 ), b1 = texture2D( mcN, p * 0.0137 + 0.37 ), b2 = clamp( ( texture2D( mcN, p.yx * 0.043 ) + texture2D( mcN, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.0291 + 0.19 ) - 1.0 ) * 0.78 + 0.5, 0.0, 1.0 ), b3 = texture2D( mcN, p * 0.0051 );\n' + SOIL[kind] +
+            (fl ? '\nvec2 mk = ( p - mcB.xy ) * mcB.zw; mcK = texture2D( mcS, mk ) * step( 0.0, min( min( mk.x, mk.y ), min( 1.0 - mk.x, 1.0 - mk.y ) ) ); d *= 1.0 - 0.62 * mcK.r;' + (kind === 'trava' || kind === 'rob' ? '' : ' mcPd = mcRn * smoothstep( 0.56, 0.7, b2.g * 0.5 + b1.g * 0.5 ); d *= 1.0 - 0.35 * mcPd;') : '') + '\ndiffuseColor.rgb = d; }');
+        if (fl) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ vec3 v = normalize( cameraPosition - vMw ); float f = pow( 1.0 - clamp( v.y, 0.0, 1.0 ), 3.0 ); outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.74, 0.45 ) * mcNi * mcK.g * 0.95;' +
+          (kind === 'trava' ? '' : ' vec3 sk = mix( mcTop, mcHor, 0.35 + 0.65 * f ) * 0.62 + vec3( 1.0, 0.72, 0.42 ) * mcNi * mcK.g * 0.55; outgoingLight = mix( outgoingLight, sk, mcRn * ( mcPd * ( 0.1 + 0.55 * f ) + 0.14 * f ) );') + ' }'); };
+      m.customProgramCacheKey = () => pk.call(m) + key; m.needsUpdate = true; return m; };
+    // morje: mirna podlaga, dvoje drobnih valov iz VT čez velike, brez belih zrcalnih lis; bazen: ploščice, svetlobna mreža, odsev neba
+    const seaT = mkT(64, (d, n) => { const Rt = rng(12), c = [44, 112, 142]; for (let k = 0; k < n * n; k++) { const v = (Rt() - 0.5) * 5; for (let q = 0; q < 3; q++) d[k * 4 + q] = c[q] + v; d[k * 4 + 3] = 255; } });
+    const sea = (m) => { if (!m || m.userData.mcSoil) return; m.userData.mcSoil = 'morje'; m.map = seaT; const prev = m.onBeforeCompile, pk = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) { prev.call(m, sh, r); Object.assign(sh.uniforms, mcU); let f = sh.fragmentShader;
+        f = f.replace('#include <common>', '#include <common>\nuniform sampler2D mcN; uniform sampler2D mcV; uniform float mcNi;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\n{ float a = texture2D( mcN, vWw.xz * 0.0047 ).r, b = texture2D( mcN, vWw.zx * 0.0131 ).r; diffuseColor.rgb *= mix( vec3( 0.7, 0.84, 0.92 ), vec3( 1.02, 1.1, 1.06 ), smoothstep( 0.25, 0.75, a * 0.6 + b * 0.4 ) ); }')
+          .replace(/wG \*= \( 1\.0 - smoothstep\( 50\.0, 220\.0/, 'vec2 mcG = ( texture2D( mcV, vWw.xz / 31.0 + vec2( vWt * 2.0, vWt ) ).rg + texture2D( mcV, vWw.zx / 13.0 - vec2( vWt * 4.0, vWt * 3.0 ) ).gr + texture2D( mcV, vWw.xz / 5.3 + vec2( -vWt * 7.0, vWt * 9.0 ) ).rg * ( 1.0 - smoothstep( 20.0, 90.0, length( vWw - cameraPosition ) ) ) + 0.5 * smoothstep( 20.0, 90.0, length( vWw - cameraPosition ) ) - 1.5 );\nwG = wG * 0.4 + mcG * 0.11;\nwG *= ( 1.0 - 0.75 * smoothstep( 90.0, 700.0')
+          .replace('0.07 * pow( wSd, 8.0 ) + 1.1 * pow( wSd, 160.0 )', '0.025 * pow( wSd, 8.0 ) + 0.35 * pow( wSd, 260.0 )');
+        sh.fragmentShader = f; };
+      m.customProgramCacheKey = () => pk.call(m) + '|mc'; m.needsUpdate = true; };
+    const pool = (m) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, mcU);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D mcV; uniform sampler2D mcN; uniform float mcT; uniform float mcNi; uniform vec3 mcTop; uniform vec3 mcHor; vec2 mcG;\n' + FJ)
+          .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 p = vMw.xz; float dst = length( vMw - cameraPosition ), u = 1.0 - smoothstep( 40.0, 140.0, dst ); vec4 a = texture2D( mcV, p / 11.0 + vec2( mcT * 5.0, mcT * 3.0 ) ), b = texture2D( mcV, p.yx / 7.0 - vec2( mcT * 4.0, mcT * 7.0 ) ); mcG = a.rg + b.gr - 1.0;\n' +
+            'float c = 1.0 - smoothstep( 0.0, 0.16, abs( a.b + b.b - 1.0 ) ); vec2 q = p + mcG * 0.5; diffuseColor.rgb *= 0.86 + 0.2 * texture2D( mcN, p * 0.02 ).r; diffuseColor.rgb *= 1.0 - 0.14 * u * mcJ( q / 0.9, 0.05 + dst * 0.002 ); diffuseColor.rgb += vec3( 0.1, 0.14, 0.12 ) * c * ( 0.25 + 0.75 * u ); }')
+          .replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ vec3 v = normalize( cameraPosition - vMw ), n = normalize( vec3( -mcG.x * 0.35, 1.0, -mcG.y * 0.35 ) ); float f = pow( 1.0 - clamp( dot( v, n ), 0.0, 1.0 ), 4.0 ); outgoingLight += diffuseColor.rgb * mcNi * vec3( 0.25, 0.55, 0.6 ); outgoingLight = mix( outgoingLight, mix( mcTop, mcHor, 0.5 ), 0.04 + 0.6 * f ); }'); };
+      m.customProgramCacheKey = () => 'mc-bazen'; return m; };
+    { const prev = out.dyn.ext; let first = true; out.dyn.ext = (t, car, cam, race) => { if (first) { first = false; if (out.dyn.mcSea) { sea(out.dyn.mcSea); sea(out.dyn.mcShore); out.dyn.water = seaT; } root.traverse((o) => { const m = o.material; if (m && m.isMeshLambertMaterial && m.map === tex.curb) soil(m, 'rob'); }); }
+        if (prev) prev(t, car, cam, race); const Rn = typeof Render !== 'undefined' ? Render : null, A = Rn && Rn.atmos; mcU.mcT.value = (t * 0.012) % 1; mcU.mcRn.value = Rn && Rn.raining ? 1 : 0; mcU.mcNi.value = A && A.tod === 'night' ? 1 : 0; }; }
+    if (out.ground) soil(out.ground.material, 'tla');
+
     /* ---- mreže ---- */
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
     const grp = new THREE.Group(); root.add(grp);
-    facN.addTo(grp, mF, true, true); facF.addTo(grp, mF, false, false); far.addTo(grp, mV, false, true);
-    grs.addTo(grp, new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true }), false, true);
+    facN.addTo(grp, mF, true, true); facF.addTo(grp, mF, false, false); soil(mV, 'zid'); far.addTo(grp, mV, false, true);
+    grs.addTo(grp, soil(new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true }), 'trava'), false, true);
     const nG = grp.children.length;
-    asf.addTo(grp, out.ground ? new THREE.MeshLambertMaterial({ map: out.ground.material.map, vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }), false, true);
-    pav.addTo(grp, new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), false, true);
+    asf.addTo(grp, soil(out.ground ? new THREE.MeshLambertMaterial({ map: out.ground.material.map, vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }), 'asf'), false, true);
+    pav.addTo(grp, soil(new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), 'tlak'), false, true);
     // položene površine: normale iz zglajenih tal (±5 m), sicer se vsak trikotnik mreže sveti drugače in ravna ploščad je videti zmečkana
     if (GM) for (const m of grp.children.slice(nG)) { const p = m.geometry.attributes.position.array, n = m.geometry.attributes.normal.array; for (let k = 0; k < p.length; k += 3) { const x = p[k], z = p[k + 2]; if (n[k + 1] < 0.75 || !inB(x, z, 6)) continue; const a = (gmAt(x + 5, z).y - gmAt(x - 5, z).y) / 10, b = (gmAt(x, z + 5).y - gmAt(x, z - 5).y) / 10; if (Math.abs(a) + Math.abs(b) > 0.7) continue; const l = Math.hypot(a, 1, b); n[k] = -a / l; n[k + 1] = 1 / l; n[k + 2] = -b / l; } }
     { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = c.getContext('2d'), Rt = rng(907);   // pločevina s stojnimi šivi (nadstreški)
@@ -704,14 +768,14 @@
       g2.fillStyle = '#e9e9e6'; g2.fillRect(6, 0, 6, 256); g2.fillRect(93, 0, 3, 96);
       for (let r = 0; r < 8; r++) { g2.fillStyle = '#9d978a'; g2.fillRect(128, r * 32, 128, 5); g2.fillStyle = '#f4efe4'; g2.fillRect(128, r * 32 + 5, 128, 2); }
       const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
-      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; strC.addTo(grp, m, false, true); }
+      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'str'); strC.addTo(grp, m, false, true); }
     { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), Rt = rng(7717);   // beton obale in pomolov: plošče 4 m s fugo
       g2.fillStyle = '#cfcbc2'; g2.fillRect(0, 0, 128, 128);
       for (let k = 0; k < 2600; k++) { g2.fillStyle = Rt() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'; g2.fillRect(Rt() * 128, Rt() * 128, 1 + Rt() * 4, 1 + Rt() * 2); }
       for (let k = 0; k < 14; k++) { g2.fillStyle = 'rgba(90,84,74,0.07)'; g2.fillRect(Rt() * 128, Rt() * 128, 6 + Rt() * 18, 4 + Rt() * 12); }
       g2.fillStyle = '#8f8a80'; g2.fillRect(0, 0, 128, 2); g2.fillRect(0, 0, 2, 128); g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(2, 2, 126, 1); g2.fillRect(2, 2, 1, 126);
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
-      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; quay.addTo(grp, m, false, true); }
+      const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'obala'); quay.addTo(grp, m, false, true); }
     { // pročelja: ena ploščica = eno okno × eno nadstropje (modrikasto steklo ponoči sveti: out.winMaps); omet z madeži, zamik okna v zid, polkna z letvicami
       const cv = (w, h, sm, base, draw, lit) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), Rt = rng(sm); if (base) { g.fillStyle = base; g.fillRect(0, 0, w, h); } draw(g, Rt, w, h);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.facade.anisotropy; t.colorSpace = tex.facade.colorSpace; out.ownTex.push(t); if (lit) (out.winMaps = out.winMaps || []).push(t); return t; };
@@ -755,7 +819,7 @@
         // listnata krpa (256–512): šop listov, na robu redkejši
         for (let q = 0; q < 1500; q++) { const a = Rt() * 6.283, d2 = Math.pow(Rt(), 0.62) * 112, x = 384 + Math.cos(a) * d2, y = 128 + Math.sin(a) * d2, t = Rt(), up = (128 - y) / 256 + 0.5; g.fillStyle = t < 0.3 ? '#5d7a42' : t < 0.6 ? '#7b9a55' : t < 0.85 ? '#94b069' : '#48633a'; g.globalAlpha = 1; g.beginPath(); g.ellipse(x, y, 4 + Rt() * 6, 2.5 + Rt() * 3, Rt() * 3.14, 0, 7); g.fill(); if (up < 0.45 && Rt() < 0.5) { g.fillStyle = 'rgba(24,38,20,0.4)'; g.beginPath(); g.ellipse(x, y, 5, 3, a, 0, 7); g.fill(); } } });
       DE.addTo(grp, new THREE.MeshLambertMaterial({ map: dt, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 }), true, true); }
-    if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = new THREE.MeshLambertMaterial({ color: 0x55b6da })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+    if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = pool(new THREE.MeshLambertMaterial({ color: 0x55b6da }))); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
     if (!facB.empty) { const m = new THREE.Mesh(facB.geometry(), new THREE.MeshLambertMaterial({ map: tex.facadeBal || tex.facade, vertexColors: true })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
   }
 
