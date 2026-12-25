@@ -362,8 +362,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // every pattern: Vse now (an old saved setting or an imported profile, once; never in DEF, or a stored one without it would pass as new)
   if (S.vibV !== 2) { S.vibrate = +S.vibrate ? 2 : 0; S.vibV = 2; save(); }
   // a special mission's options with its car from the garage (Matej 5. 12. 2026, garaza-dirka-0512: the garage's car in every mode): a mission
-  // that drives one of the game's own cars (its car: 'ev') drives the player's one from the garage, its paint, parts, stripes and number, if
-  // the garage has it; the missions' special vehicles (KIT.truckModel, not in Core.MODELS) stay as the mission made them
+  // that drives one of the game's own cars (its car: 'ev') drives the player's one: its paint always, its parts, stripes and number if the
+  // garage has it; the missions' special vehicles (KIT.truckModel, not in Core.MODELS) stay as the mission made them
   const misOpts = () => {
     const o = MS.opts(); if (!o || !o.playerModel || Core.MODELS.indexOf(o.playerModel) < 0) return o;
     const id = o.playerModel.id, v = vidCar(id), k = v && v.color, g = bought(id) && v;
@@ -3669,7 +3669,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function pkFlyCap(k) {   // the caption of place k: its name and height
     const C = Render.pkFly.caps, c = C[k], el = $('pk-fly'), al = track.def.alt, a = al && !k ? al[0] : al && k === C.length - 1 ? al[1] : track.altAt(track.hy[track.idx(c.s)]);   // (the start's and the finish's: as the HUD shows them)
-    el.children[1].textContent = tr(c.n); el.children[2].textContent = a != null ? numDot(al ? clamp(a, ...altSpan(track.def)) : a) + ' m' : '';   // (a descent: its alt falls)
+    el.children[1].textContent = Lang.place(c.n); el.children[2].textContent = a != null ? numDot(al ? clamp(a, ...altSpan(track.def)) : a) + ' m' : '';   // (a descent: its alt falls)
   }
   function pkFlyStep() {   // updatePhase, in the intro: the shot and its caption at this moment
     const o = Render.pkFly.at(phaseT), el = $('pk-fly');
