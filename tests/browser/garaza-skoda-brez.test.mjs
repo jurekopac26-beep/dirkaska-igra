@@ -87,9 +87,18 @@ try {
     for (const id of ['levs', 'formula', 'kolibri', 'titan']) { const M = Core.MODELS.find(m => m.id === id), L = M.len / 2, W = M.wid / 2;
       const dirka = { k: 0.7, blato: 0.5, scr: 0.6, udarci: [{ lx: L * 0.8, lz: -W * 0.6, amt: 0.3 }, { lx: 0.1, lz: W, amt: 0.25 }], lost: [], luc: [1, 0, 0, 1], okna: [1, 0, 1, 0], wl: 0, roof: 0.3, dmg: 0.6, dz: [0.3, 0.3, 0.3, 0.3], cd: [0.3, 0.3, 0.3, 0.3] };
       const show = (skoda) => { G.show(Object.assign({}, s0, { M, deli: null, wreck: null, cond: { clean: 1, body: 1, engine: 1 }, skoda })); return pos(); }, raz = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 0.005) n++; return n; };
-      const cel = show(null), sk = show({ dmg: 0.6, cona: { spredaj: 0.6 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0.6, dirka }), v = G.cur.v, vid = v.lightBroken[0] && v.lightBroken[3] && v.winBroken[0] && v.winBroken[2] && v.dirtU.value === 0.7 && v.scrU.value === 0.6;
+      const cel = show(null), sk = show({ dmg: 0.6, cona: { spredaj: 0.6 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0.6, dirka }), v = G.cur.v, vid = v.lightBroken[0] && v.lightBroken[3] && [0, 2].every(g => v.winBroken[g] || !Core.panesOf(M).some(q => q.g === g)) /* (a group the model has no pane in: the ORKAN has no windscreen, K209) */ && v.dirtU.value === 0.7 && v.scrU.value === 0.6;
       out[id] = { udrto: raz(cel, sk), vid: !!vid, potem: raz(cel, show(null)) }; }
     return out; });
+  // 4b. K219 (review B743): the vehicles with an empty list of panes really have no glass, counted on the built body (the renderer's glass triangles, not words in the source); a car with glass as the control
+  const stek = await page.evaluate(() => { const G = __garage.G, s0 = G.cur.spec, out = {};
+    for (const id of ['mravlja', 'srsen', 'hudournik', 'formula', 'kolibri']) { const M = Core.MODELS.find(m => m.id === id); G.show(Object.assign({}, s0, { M, deli: null, wreck: null, cond: { clean: 1, body: 1, engine: 1 }, skoda: null }));
+      let tri = 0; [G.cur.v.body].forEach(o => { const g = o.isMesh && o.geometry, c = g && g.attributes.color && g.attributes.color.array; if (!c || g.index) return;
+        const gl = (i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);   // (render.js findGlass: the two glass colours)
+        for (let o9 = 0; o9 + 8 < c.length; o9 += 9) if (gl(o9) && gl(o9 + 3) && gl(o9 + 6)) tri++; });
+      out[id] = { tri, tris: (G.cur.v.glassTris || []).reduce((n, t) => n + t.length, 0), sipe: Core.panesOf(M).length }; }
+    return out; });
+  T.check('K219: an empty list of panes where the built body has no triangle in the glass colours (the kart and the two open cars; the ORKAN is not one of them: the glass of its mirrors, K209; the control has glass and panes)', ['mravlja', 'srsen', 'hudournik'].every(id => stek[id].tri === 0 && stek[id].sipe === 0) && stek.kolibri.tri > 0 && stek.kolibri.sipe > 0, JSON.stringify(stek));
   T.check('every kind of body: the damage shows, and the same model built whole after it is whole', Object.values(vsi).every(q => q.udrto > 50 && q.vid && q.potem === 0), JSON.stringify(vsi));
   // 4b. the cars without a kit: the race's panels and lenses (Render.garageState, buildParts) only while damaged; the state Popravi leaves (popravljeno: nothing, or dirt alone) draws the whole car's meshes again (24. 12.: the panels stayed on it); damaged again: back
   const plo = await page.evaluate(() => { const G = __garage.G, s0 = G.cur.spec, out = {}, GO = GarazaOsnova;

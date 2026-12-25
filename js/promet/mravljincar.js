@@ -18,6 +18,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight)
     stats: { power: 3, grip: 3, weight: 7, drift: 3 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.5, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.97, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.2, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.2, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.71, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.71, lz: 1, k: 'QR' }, { id: 'EL', g: 2, lx: -0.23, lz: -1, k: 'EL' }, { id: 'ER', g: 3, lx: -0.23, lz: 1, k: 'ER' }],   // (šipe, core.js PANE, predloga P8: vetrobran, zadnje steklo, stekla v prednjih in zadnjih vratih, okni za vrati)
     snd: { kind: 'i4', hz: 1.0, turbo: 0, loud: 0.6 },
     partNames: { door2L: 'left sliding door', door2R: 'right sliding door', trunk: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', aerial: 'aerial', grille: 'nose panel' },
@@ -100,14 +101,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }, { caps: { front: { col: P, low: 'bumperF', high: 'bumperF' }, rear: { col: P, low: 'bumperR', high: 'bumperR' } }, glassBend: [20, 38],
           glassBendTop: { gf: [20, 38], gr: [10, 38] } });
         const LD = L.decal;
-        // ---- the glasshouse: black frames round the glass, the B-, C- and D-pillars black, the A-pillar's foot in paint ----
-        const XQ = -1.49;
+        // ---- the glasshouse: black frames round the glass, the B- and D-pillars black, the C-pillar in paint between the frames, the A-pillar's foot in paint ----
+        const XQ = -1.475, XC = -1.575;   // (the paint of the C-pillar between them)
         LD.band([[XQ, 0], [1.0, 0], [1.0, 0.05], [XQ, 0.05]], B, null, 0.009);                         // along the belt
-        LD.band([[-2.24, 0], [-1.61, 0], [-1.61, 0.05], [-2.24, 0.05]], B, null, 0.009);                // the rear window's frame: along the belt
+        LD.band([[-2.24, 0], [XC, 0], [XC, 0.05], [-2.24, 0.05]], B, null, 0.009);                // the rear window's frame: along the belt
         LD.band([[XQ, 0.93], [0.75, 0.93], [0.75, 0.98], [0.1, 0.98], [XQ, 1]], B, null, 0.009);        // under the roof's edge
-        LD.band([[-2.24, 0.93], [-1.61, 0.93], [-1.61, 1], [-2.24, 1]], B, null, 0.009);                // under the roof's edge
+        LD.band([[-2.24, 0.93], [XC, 0.93], [XC, 1], [-2.24, 1]], B, null, 0.009);                // under the roof's edge
         LD.band([[-0.11, 0], [0.01, 0], [0.01, 0.98], [-0.11, 0.98]], B, null, 0.009);                  // the B-pillar (split at the doors' edge)
-        LD.band([[-1.62, 0], [-1.42, 0], [-1.42, 1], [-1.62, 1]], B, null, 0.009);                      // the C-pillar (black: one band of glass along the side)
+        LD.band([[-1.62, 0], [XC, 0], [XC, 1], [-1.62, 1]], B, null, 0.009);                            // the C-pillar's edges: each window in its own frame,
+        LD.band([[XQ, 0], [-1.42, 0], [-1.42, 1], [XQ, 1]], B, null, 0.009);                            // the pillar between them in paint: it stays when the panes break
+        LD.band([[-1.08, 0], [-1.02, 0], [-1.02, 0.98], [-1.08, 0.98]], B, null, 0.009);                // the frame between the sliding door's glass and the window behind it (they break apart)
         LD.band([[-2.24, 0], [-2.17, 0], [-2.17, 1], [-2.24, 1]], B, null, 0.009);                      // the D-pillar (black)
         LD.band([[0.8, 0.88], [1.0, 0.04], [1.0, 1], [0.75, 1]], P, null, 0.01);                        // the A-pillar (paint, over the glass's edge)
         // ---- the roof's beads (the drip rail's moulding, down the A-pillar to the cowl) and the cowl's scuttle ----

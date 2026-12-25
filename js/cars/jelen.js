@@ -18,6 +18,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.12, pwr: 0.08, out: 1.2, turn: 0.95, w: 0.99 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, out, turn, w)
     stats: { power: 9, grip: 8, weight: 3, drift: 7 },
     price: 60000, pk: 'ppo', field: ['jelen'],
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the long rear window on the lid, each door's glass and the quarter window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: -0.08, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.63, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.16, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.16, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.49, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.49, lz: 1, k: 'QR' }],
     snd: { kind: 'v12', hz: 0.95, loud: 1.1 },
     expect: { t100: [3.28, 3.85], vmax: [245, 260], latG: [2.27, 2.37], d100: [21.9, 24.2] },
     partNames: { headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamps', tailR: 'right tail lamps', plate: 'number plate', wiperFront: 'windscreen wiper' },

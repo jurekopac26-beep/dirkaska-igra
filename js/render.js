@@ -178,7 +178,7 @@ const Render = (function () {
         const top = e >= 3 && e <= 5, upSide = e === 2 || e === 6;
         if (kind === 'gf' && (top || upSide)) c = GLASS;
         else if (kind === 'r' && upSide) c = GLASS;
-        else if (kind === 'gr') c = top ? (e === 4 ? K : [0.13, 0.13, 0.15]) : upSide ? GLASS : W;
+        else if (kind === 'gr') c = top ? (e === 4 ? K : [0.13, 0.13, 0.15]) : upSide ? GLASS : W;   // (the engine's cover, no window: the BURJA R7 has no rear pane, Core's panes of it)
         if (e === 0 || e === 8) c = c.map(v => v * 0.85);
         g.quadO(A[e], Bv[e], Bv[e + 1], A[e + 1], c, inside);
       }
@@ -701,7 +701,7 @@ const Render = (function () {
       (k, e) => e === 9 ? K : P, K2, K2);
     fLoft(g, [fSec(1.28, 0.5, 0.42, 0.56, 0.44, 0.6, 0.36, 0.7), fSec(0.8, 0.52, 0.47, 0.76, 0.48, 0.97, 0.36, 0.7), fSec(0.22, 0.52, 0.48, 0.86, 0.49, 1.07, 0.38, 0.75),
       fSec(-0.45, 0.52, 0.48, 0.84, 0.47, 1.05, 0.36, 0.75), fSec(-1.05, 0.52, 0.42, 0.72, 0.38, 0.87, 0.28, 0.7)],
-    (k, e) => (k <= 1 && e >= 3 && e <= 5) || ((k === 1 || k === 2) && (e === 2 || e === 6)) ? GLASS : e === 9 ? K : P, P, P);
+    (k, e) => (k <= 1 && e >= 3 && e <= 5) || ((k === 1 || k === 2) && (e === 2 || e === 6)) ? GLASS : e === 9 ? K : P, P, P);   // (no rear window: the canopy's back is the engine's cover, the TAIFUN LM has three panes, Core's panes of it)
     // ---- the pontoons: black underneath and inside, the humps' tops in the second colour; an intake at the front of each sidepod ----
     for (const sd of [-1, 1]) {
       fLoft(g, LM_POD.map(([x, zi, zo, yb, yt]) => lmPod(x, zi, zo, yb, yt, sd)), (k, e) => e <= 1 || e === 7 ? K : e === 4 && (k === 2 || k === 3 || k === 9 || k === 10) ? S : P, P, K);
@@ -1029,7 +1029,8 @@ const Render = (function () {
                                a wheel arch: e 0 / 8 are then the arch's ledge) }. o: { glass(k, e, kind, at): a glass panel (no lining), lining:
                                false, floor: false, arches: false | [{ x, r?, y? }] (default: every axle, wheels.mid's too: the lower edge follows the arch, a
                                ledge at its rim, a dark tub over the tyre), tubs: false, tubCol, caps: false | { front, rear: false | { col,
-                               colLow, cut (y), low (part), high (part) } }, regions: this loft's own (as K.regions takes), glassBend: [down,
+                               colLow, cut (y), low (part), high (part), win: [[z0, z1, y0, y1] ...] (openings over the cut, left to
+                               right, of one height: windows whose glass the author lays over them) } }, regions: this loft's own (as K.regions takes), glassBend: [down,
                                up] (degrees: the side glass (glass panels e 2 / 6) shaded as if curved: its normals turned down at its foot,
                                up at its top: it mirrors the ground below, the sky above; no triangle more), glassBendTop: { kind: [down,
                                up] } (the same for a glass panel of the top, e 3..5, of a segment of that kind: a windscreen ('gf') or a rear
@@ -1511,10 +1512,24 @@ const Render = (function () {
       };
       const fan = (pts, c, inn, rev) => { if (pts.length < 3) return; const m = [0, 0, 0]; for (const p of pts) for (let i = 0; i < 3; i++) m[i] += p[i] / pts.length;
         for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; if (rev) g.triO(m, p, q, c, [2 * m[0] - inn[0], m[1], m[2]]); else g.triO(m, p, q, c, inn); } };
+      // (C.win: the cap's part above the cut with openings in it (the twin windows of a van's rear doors): the paint and its lining round them, the
+      // openings' edges between the two; the windows' own glass is the author's, over them, so a broken one shows the cabin)
+      const capWin = (pts, pin, ccol, win, x, dir) => {
+        const clip = (L, ax, v, sg) => { const out = []; L.forEach((p, i) => { const q = L[(i + 1) % L.length], a = (p[ax] - v) * sg, b = (q[ax] - v) * sg; if (a >= -1e-9) out.push(p);
+          if ((a > 1e-9 && b < -1e-9) || (a < -1e-9 && b > 1e-9)) { const t = a / (a - b), r = p.map((c, k) => c + (q[k] - c) * t); r[ax] = v; out.push(r); } }); return out; };
+        const pieces = (L) => { if (!win.length) return [L]; const [, , y0, y1] = win[0], M = clip(clip(L, 1, y0, 1), 1, y1, -1), R = [clip(L, 1, y0, -1), clip(L, 1, y1, 1)]; let z = null;
+          for (const w of win) { R.push(clip(z == null ? M : clip(M, 2, z, 1), 2, w[0], -1)); z = w[1]; } R.push(clip(M, 2, z, 1)); return R; };
+        const poly = (L, col, inn) => { for (let i = 1; i + 1 < L.length; i++) g.triO(L[0], L[i], L[i + 1], col, inn); };
+        const xi = x - dir * d, inn = [x - dir * 0.4, s.yb + 0.3, 0];
+        for (const L of pieces(pts)) poly(L, ccol, inn);
+        if (lining) kx.scope('pr', Object.assign({}, kx.pr, { inner: !ev }), () => { const O = pieces(pts); pieces(pin).forEach((L, k) => { if (L.length === O[k].length) L.forEach((p, i) => twin(p, O[k][i])); poly(L, KIT_LINE, [xi + dir * 0.4, s.yb + 0.3, 0]); }); });
+        for (const [z0, z1, y0, y1] of win) { const m = [x, (y0 + y1) / 2, (z0 + z1) / 2], c = [[y0, z0], [y0, z1], [y1, z1], [y1, z0]];
+          c.forEach((p, i) => { const q = c[(i + 1) % 4], e = [x, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; g.quadO([x, ...p], [x, ...q], [xi, ...q], [xi, ...p], KIT_LINE, e.map((v, k) => 2 * v - m[k])); }); }
+      };
       for (const below of [true, false]) {
         const part = below ? low : high, ccol = below && C && C.colLow ? C.colLow : cc, pts = half(rg, below), pin = half(ri.map(p => [p[0] - dir * d, p[1], p[2]]), below);
         if (lining && pts.length >= 3 && pin.length === pts.length) { pin.forEach((p, i) => twin(p, pts[i])); twin(mean(pin), mean(pts)); }
-        const go = () => { fan(pts, ccol, [s.x - dir * 0.4, s.yb + 0.3, 0]); if (lining && !kitIsGlass(ccol)) kx.scope('pr', Object.assign({}, kx.pr || { part, sub: '' }, { inner: !ev }), () => fan(pin, KIT_LINE, [s.x - dir * 0.4, s.yb + 0.3, 0], true)); };
+        const go = C && C.win ? () => capWin(pts, pin, ccol, below ? [] : C.win, s.x, dir) : () => { fan(pts, ccol, [s.x - dir * 0.4, s.yb + 0.3, 0]); if (lining && !kitIsGlass(ccol)) kx.scope('pr', Object.assign({}, kx.pr || { part, sub: '' }, { inner: !ev }), () => fan(pin, KIT_LINE, [s.x - dir * 0.4, s.yb + 0.3, 0], true)); };
         if (explicit) go(); else kx.scope('pr', { part, sub: '' }, go);
       }
     };
@@ -2796,10 +2811,16 @@ const Render = (function () {
     refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
   }
   // glass panes of this car's body, grouped: 0 windscreen, 1 rear window, 2 left, 3 right (found by the glass colours)
+  // GLASS_BLUE: the bodies whose glass must be bluish too (the BURJA R7's and the TAIFUN LM's, #2098 K210): their black trim in the shade
+  // (0.055, 0.055, 0.063: the tail's panel, the mud flaps, the floor, the canopy's sill) is within the rally glass's 0.02 and broke as glass,
+  // the tail's panel as the rear window; the glass itself is bluer by 0.04 and more. Neither has a rear window (an engine's cover
+  // behind the cabin: the R7's black louvres, the LM's bodywork): group 1 of theirs is empty, their panes W, L, D (Core, model.panes)
+  const GLASS_BLUE = { rally: 1, lm: 1 };
   function findGlass(v) {
     const geo = v.body.geometry, p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, groups = [[], [], [], []];
-    if (!c) return groups;
-    const isGlass = (i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
+    if (!c || (v.fp && !v.fp.lm)) return groups;   // (the ORKAN: its body has no glass, only bare carbon near the glass's colour; its panes are the two mirrors', fMirStep)
+    const blue = v.car && v.car.m && GLASS_BLUE[v.car.m.body] ? 0.025 : -1;
+    const isGlass = (i) => c[i + 2] - c[i] > blue && ((Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02));
     // a door's glass is side glass of its side whichever way a triangle of it faces: the wedge of a door window's warped front quad faces up or
     // forward (by its normal a triangle of the windscreen or of the rear window), yet it swings and falls with the door, so it frosts and cracks with
     // the door's pane (doorL, door2L: the left panes, group 2; doorR, door2R: the right ones, group 3; a view without parts' ranges: by the normals alone)
@@ -2807,7 +2828,7 @@ const Render = (function () {
     if (RG) for (const n in RG) { const m = /^door2?([LR])$/.exec(n); if (m) for (const r of [RG[n].o, RG[n].i]) if (r && r[1] > r[0]) DR.push([r[0], r[1], m[1] === 'L' ? 2 : 3]); }
     const door = (i) => { for (const r of DR) if (i >= r[0] && i < r[1]) return r[2]; return 0; };
     for (let t = 0; t < p.length / 9; t++) {
-      const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue;
+      const o = t * 9; if (!isGlass(o) || !isGlass(o + 3) || !isGlass(o + 6)) continue; if (c[o + 2] - c[o] < 0.025 && v.car && v.car.m && GLASS_TRIM[v.car.m.body]) continue;
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
       const nx = ay * bz - az * by, nz = ax * by - ay * bx, cx = (p[o] + p[o + 3] + p[o + 6]) / 3;
       const l = Math.hypot(nx, ay * 0 + (az * bx - ax * bz), nz) || 1, ux = nx / l, uz = nz / l;
@@ -2816,6 +2837,10 @@ const Render = (function () {
     }
     return groups;
   }
+  // GLASS_TRIM (#2098 K222): the old bodies whose black trim is near the darker glass's colour (0.056..0.06 a channel, nearly grey: bumpers,
+  // sills, wheel arches, the VIHAR V8's slats, mud flaps, the rack): never a pane, so it neither frosts nor cracks when one breaks. Their
+  // glass is bluer by 0.09. The kits' trim is moved off the glass's colours already (kitOffGlass)
+  const GLASS_TRIM = { coupe: 1, muscle: 1, ev: 1, truck: 1 };
   // a broken pane: frosted glass + crack decal laid on the pane's own triangles, and a spray of shards (a pane with no triangles left (its
   // part gone with them: a kit car's door, tailgate): nothing)
   function breakWindow(v, k, c, x, y, z, h) {
@@ -5811,7 +5836,8 @@ const Render = (function () {
     m.castShadow = !v.hull || hs; m.receiveShadow = false; m.visible = false; v.bodyG.add(m);   // (a kit car's shadow stays its hull's but for hs; the others' from this)
     v.far = { mesh: m, list, on: false, ok: true, dirty: false, sig: farSig(v), ver: v.kit ? v.kit.ver : 0, pv: v.kit ? v.kit.ver - v.kit.dk : 0, hs }; carGlow(v);
   }
-  function farSig(v) { let s = v.roofStep || 0; for (let k = 0; k < 4; k++) s += (v.winBroken && v.winBroken[k] ? 8 : 0) * (1 << k) + (v.lightBroken && v.lightBroken[k] ? 128 : 0) * (1 << k); return s; }
+  function farSig(v) { let s = v.roofStep || 0; if (v.paneB) for (let i = 0; i < v.paneB.length; i++) if (v.paneB[i]) s += 4096;   // (a pane more broken: its far picture drawn again)
+    for (let k = 0; k < 4; k++) s += (v.winBroken && v.winBroken[k] ? 8 : 0) * (1 << k) + (v.lightBroken && v.lightBroken[k] ? 128 : 0) * (1 << k); return s; }
   function farRebuild(v) {   // (the far mesh built again from the car as it is now: its parts back on the camera's layer first, farStep then shows the new one)
     const F = v.far; if (F.on) { for (const o of F.list) o.layers.set(0); if (F.hs) v.hull.castShadow = true; }
     F.mesh.parent && F.mesh.parent.remove(F.mesh); F.mesh.geometry.dispose(); v.far = null;
@@ -7029,13 +7055,13 @@ const Render = (function () {
   function rdMaterial() {   // glossy paint for the traffic, the instance's colour where the vertices carry the code (see crewMaterial)
     const m = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x3a3a3a });
     m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n  { vec3 c0 = color.rgb; vColor.rgb = c0;\n    if (c0.g < 0.002 && abs(c0.r - c0.b) < 0.002 && c0.r > 0.004) vColor.rgb = instanceColor.rgb * c0.r;\n  }\n#endif')
-      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec4 aDim;\nattribute float aPart;\nvarying vec4 vRd;\nvarying vec3 vRe;\n#include <common>')
+      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec4 aDim;\nattribute float aPart;\nattribute float aPane;\nvarying vec4 vRd;\nvarying vec3 vRe;\n#include <common>')
       .replace('#include <beginnormal_vertex>', RD_CRUSH_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed = rdOut ? vec3(0.0, 1.0, 0.0) : transformed + rdOff;')
       .replace('#include <project_vertex>', RD_CRUSH_Z);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'varying vec4 vRd;\nvarying vec3 vRe;\n#include <common>').replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\n  if (vRd.y > 2.5) specularStrength = 0.0;').replace('#include <color_fragment>', '#include <color_fragment>\n' + RD_CRUSH_C)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + RD_CRUSH_F); };
-    m.extensions = { derivatives: true }; m.defaultAttributeValues = { aPart: [0] };   // (WebGL 1's own; a mesh without marked parts: all paint)
-    m.customProgramCacheKey = () => 'road-paint-crush-6'; return m;
+    m.extensions = { derivatives: true }; m.defaultAttributeValues = { aPart: [0], aPane: [0] };   // (WebGL 1's own; a mesh without marked parts: all paint)
+    m.customProgramCacheKey = () => 'road-paint-crush-7'; return m;
   }
   // a vehicle of the traffic hit, on its shell (the instanced meshes; the Core's v.dz: front, rear, left, right): the struck end pushed in,
   // its low half most (the bumper's height), more on the side that was struck, the bonnet folded up, all of it crumpled and its facets lit
@@ -7050,7 +7076,7 @@ const Render = (function () {
   const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'bool rdOut = false, rdGone = false, rdTop = aPart > 2.5 && (aPart < 8.5 || aPart > 13.5);',
     'vRd = vec4(0.0, aPart > 19.5 ? 2.0 : 0.0, position.y, position.z); vRe = vec3(0.0);',
     'if (aDim.z > 0.5 && aPart > 0.5 && aPart < 12.5 && mod(floor(aDim.z / floor(exp2(floor(aPart + 0.5) - 1.0) + 0.5)), 2.0) > 0.5) { if (rdTop) { vRd.y = 1.0; if (aPart < 6.5) rdOff.x -= 0.04 * sign(position.x); } else rdOut = true; }',
-    'if ((aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0 || aDim.z > 4095.5) && (aPart < 8.5 || aPart > 13.5)) {',
+    'if ((aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0 || aDim.z > 4095.5 || aPane > 0.5) && (aPart < 8.5 || aPart > 13.5)) {',
     '  float w = clamp(position.z / max(aDim.y, 0.001), -1.0, 1.0), h = 1.0 - 0.8 * smoothstep(0.6, 2.0, position.y), up = smoothstep(0.7, 1.0, position.y) * (1.0 - smoothstep(1.3, 1.7, position.y));',
     '  vec3 q = vec3(mod(aDim.w, 32.0), mod(floor(aDim.w / 32.0), 32.0), mod(floor(aDim.w / 1024.0), 32.0)) / 15.0 - 1.0;',
     '  vec2 d = max(vec2(aDim.x - position.x, aDim.x + position.x), 0.0), a = aCrush.xy * h * (1.0 - 0.45 * q.xy * w), e = min(0.5 + 1.6 * aCrush.xy, vec2(0.95 * aDim.x));',
@@ -7059,23 +7085,25 @@ const Render = (function () {
     '  float rdP = min(1.0, 1.8 * (f.x + f.y) + 2.4 * (l + g));',
     '  if (aDim.z > 4095.5) { float z = floor(aDim.z / 4096.0) - 1.0, u = floor(z / 31.0) * 0.01, t = (z - 31.0 * floor(z / 31.0)) / 15.0 - 1.0, c = (w - t) / 0.6;',
     '    f.x = max(f.x, u * (1.0 - 0.8 * smoothstep(0.9, 2.2, position.y)) * exp(-c * c) * (1.0 - smoothstep(0.0, min(0.5 + 1.6 * u, 0.95 * aDim.x), d.x)));',
-    '    if (aPart > 20.5 && (aPart < 21.5 || (aPart < 22.5 ? t < -0.3 : t > 0.3))) { rdP = max(rdP, min(1.0, 1.5 * u)); rdGone = mod(floor(z / 31.0), 2.0) > 0.5; }',
-    '    if (aPart > 21.5 && mod(floor(aDim.w / (aPart < 22.5 ? 32768.0 : 65536.0)), 2.0) > 0.5) rdGone = true; }',
+    '    if (aPart > 20.5 && aPart < 23.5 && (aPart < 21.5 || (aPart < 22.5 ? t < -0.3 : t > 0.3))) { rdP = max(rdP, min(1.0, 1.5 * u)); rdGone = mod(floor(z / 31.0), 2.0) > 0.5; }',
+    '    if (aPart > 21.5 && aPart < 23.5 && mod(floor(aDim.w / (aPart < 22.5 ? 32768.0 : 65536.0)), 2.0) > 0.5) rdGone = true; }',
+    '  if (aPane > 0.5 && aPart > 20.5 && mod(floor(aPane / floor(exp2(floor(aPart) - 21.0) + 0.5)), 2.0) > 0.5) rdGone = true;',
     '  rdK = min(1.0, 1.8 * (f.x + f.y) + 2.4 * (l + g));',
     '  rdOff += vec3(f.y - f.x, 0.4 * up * (f.x * sin(3.1416 * min(1.0, d.x / 0.9)) + f.y * sin(3.1416 * min(1.0, d.y / 0.9))), l - g);',
     '  rdOff += rdK * vec3(0.09 * sin(position.y * 9.0 + position.z * 5.3), 0.07 * sin(position.z * 7.0 + position.x * 4.1), 0.06 * sin(position.x * 8.0 + position.y * 6.1 + position.z * 3.7));',
-    '  vRd.x = aPart > 19.5 ? rdP : rdK; if (aPart > 21.5) vRd.w = position.x;',
+    '  vRd.x = aPart > 19.5 ? rdP : rdK; if (aPart > 21.5 && (aPart < 23.5 || aPart > 24.5)) vRd.w = position.x;',
     '  if (rdGone) { float n = floor(aPart), m = floor((aPart - n) * 2400.0 + 0.5); mat4 M = modelMatrix * instanceMatrix; vec3 e = position - (cameraPosition - M[3].xyz) * mat3(M);',
-    '    vRd = vec4(floor(m / 33.0) / 32.0, n < 21.5 ? 3.0 : 4.0, mod(m, 33.0) / 32.0, 0.0); vRe = n < 21.5 ? vec3(e.z, e.y, -e.x) : vec3(e.x, e.y, n < 22.5 ? e.z : -e.z); }',
+    '    bool re = abs(n - 24.0) < 0.5;',
+    '    vRd = vec4(floor(m / 33.0) / 32.0, n < 21.5 ? 3.0 : re ? 6.0 : n < 23.5 ? 4.0 : 5.0, mod(m, 33.0) / 32.0, 0.0); vRe = n < 21.5 ? vec3(e.z, e.y, -e.x) : re ? vec3(e.z, e.y, e.x) : vec3(e.x, e.y, position.z < 0.0 ? e.z : -e.z); }',
     '}', '#include <beginnormal_vertex>'].join('\n');
   const RD_CRUSH_Z = ['#include <project_vertex>', 'if (rdTop && rdK > 0.0 && mvPosition.z < -1.0) { vec4 rq = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + (aPart > 13.5 && aPart < 19.5 ? 0.3 : 0.35) * rdK, 1.0); gl_Position.z = rq.z / rq.w * gl_Position.w; }'].join('\n');
-  // (a pane broken out, vRd.y 3 the windscreen, 4 a front side window; vRd.xz where in it, 0..1; vRe the look into it: along it, up, inwards): an
+  // (a pane broken out, vRd.y 3 the windscreen, 4 a front side window, 5 a bus's side window, 6 its rear one; vRd.xz where in it, 0..1; vRe the look into it: along it, up, inwards): an
   // opening: slivers left in its frame, behind it the dashboard and the wheel, the seats' backs, the cab's dark back, each at its own depth)
-  const RD_CRUSH_C = ['if (vRd.y > 2.5) {', '  bool fr = vRd.y < 3.5; vec2 S = fr ? vec2(2.2, 1.3) : vec2(1.0, 1.1), p = vRd.xz * S, m = min(p, S - p), r = vRe.xy / max(vRe.z, 0.05 * length(vRe));',
+  const RD_CRUSH_C = ['if (vRd.y > 2.5) {', '  bool fr = vRd.y < 3.5; vec2 S = fr ? vec2(2.2, 1.3) : vRd.y < 4.5 ? vec2(1.0, 1.1) : vRd.y < 5.5 ? vec2(1.5, 1.1) : vec2(2.2, 0.9), p = vRd.xz * S, m = min(p, S - p), r = vRe.xy / max(vRe.z, 0.05 * length(vRe));',
     '  float s = (m.x < m.y ? p.y + 3.0 : p.x) * 5.5, i = floor(s), h = fract(sin(i * 12.99 + 1.3) * 43.76), f = s - i, e = 0.2 + 0.6 * fract(h * 7.3), j = f < e ? f / e : (1.0 - f) / (1.0 - e);',
     '  if (min(m.x, m.y) < 0.012 + 0.15 * j * h * h) diffuseColor.rgb = mix(vec3(0.2, 0.25, 0.28), vec3(0.46, 0.54, 0.58), fract(h * 3.7) * 0.6 + 0.4 * j);',
     '  else { vec2 a = p + r * 0.5, b = p + r * 1.1, c = p + r * 1.9; vec3 k = c.y > S.y + 0.15 ? vec3(0.1, 0.1, 0.105) : vec3(0.035, 0.036, 0.04);',
-    '    vec2 q = fr ? vec2(abs(b.x - 0.5 * S.x) - 0.55, b.y) : vec2(b.x - 0.35, b.y);',
+    '    vec2 q = fr || vRd.y > 5.5 ? vec2(abs(b.x - 0.5 * S.x) - 0.55, b.y) : vRd.y > 4.5 ? vec2(mod(b.x, 0.75) - 0.375, b.y) : vec2(b.x - 0.35, b.y);',
     '    if (abs(q.x) < 0.27 && q.y < 0.5 || abs(q.x) < 0.14 && q.y < 0.72) k = vec3(0.17, 0.18, 0.21) * (abs(q.x) < 0.2 ? 1.0 : 0.75);',
     '    if (fr && a.y < 0.0) k = vec3(0.13, 0.13, 0.135); if (fr && abs(length(p + r * 0.42 - vec2(0.55, 0.05)) - 0.22) < 0.022) k = vec3(0.015);',
     '    diffuseColor.rgb = k; }', '} else if (vRd.y > 1.5) {', '  float k = smoothstep(0.05, 0.3, vRd.x); vec2 p = vRd.wz;',
@@ -7090,9 +7118,15 @@ const Render = (function () {
     return q((k[0] - k[1]) / Math.max(k[0], k[1], 0.01)) + 32 * q((k[2] - k[3]) / Math.max(k[2], k[3], 0.01)) + 1024 * q(x); };
   // (a bus or a truck struck in its face by a car: the Core's dent to the eye, v.ud, where its damage is too small to show; without a Car its
   // side from there)
-  const rdSeen = (v) => v.ud && v.ud[0] > 0 ? v.ud : null, rdSkewU = (U) => Math.round(15 - U[1] * 15) + 32 * 15 + 1024 * 15, RD_EYE = 4096, RD_GONE = 0.2;   // (RD_GONE: so deep (m), ~40 km/h, the glass falls out)
+  const rdSeen = (v) => v.ud && v.ud[0] > 0 ? v.ud : null, rdSkewU = (U) => Math.round(15 - U[1] * 15) + 32 * 15 + 1024 * 15, RD_EYE = 4096, RD_GONE = Core.PM.UDG;   // (RD_GONE: so deep (m), ~40 km/h, the glass falls out)
   const rdGone = (U) => U[2] > 0 && U[0] >= RD_GONE;
-  const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20, RD_WS = 21, RD_WL = 22;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
+  const RD_PART = { bumperF: 1, bumperR: 2, headL: 3, headR: 4, tailL: 5, tailR: 6, grille: 7, hood: 8, wheelFL: 9, wheelFR: 10, wheelRL: 11, wheelRR: 12 }, RD_WH = 13, RD_TR = 14, RD_GL = 20, RD_WS = 21, RD_WL = 22, RD_WR = 24, RD_WB = 25;   // (aPart: the Core's names, core.js PM_GEN; a wheel that never comes off; a trim: seams, frames, handles, plates, bent with the paint, never lost; a pane)
+  // (a bus's and a truck's panes, the Core's list (PM_GEN's panes) by their names, each its own part of the shell: RD_WS the windscreen, RD_WL and
+  // RD_WL + 1 the front windows, RD_WR a coach's rear window, RD_WB + 0..5 its left ones from the back, + 6..11 its right ones. aPane: which are out
+  // (the Core's v.pn, by its list), bit k - RD_WS part k's: rdPaneMask)
+  const rdPaneK = (id) => id === 'W' ? RD_WS : id === 'R' ? RD_WR : id === 'VL' ? RD_WL : id === 'VD' ? RD_WL + 1 : RD_WB + (id[0] === 'L' ? 0 : 6) + (+id.slice(1) - 1);
+  const rdPanes = {}, rdPaneL = (v) => rdPanes[v.p] || (rdPanes[v.p] = Core.PM.GEN[v.p].panes.map(q => Object.assign({ part: rdPaneK(q.id) }, q)));
+  const rdPaneMask = (v, m) => { let o = 0; if (m) rdPaneL(v).forEach((q, i) => { if (m >> i & 1) o += 2 ** (q.part - RD_WS); }); return o; };
   const rdPt = (g, k, f) => { const a = g.P.length / 3; f(); (g.rdA || (g.rdA = [])).push([a, g.P.length / 3, k]); };   // (what f adds to g: part k)
   // a shell with its parts marked and points enough to be crushed: every edge longer than its limit halved (finest at the front, 0.6 m, then
   // the tail; coarse along the middle), by the edge alone, so its two triangles agree; the wheels as they are. hl: its half length
@@ -7105,7 +7139,7 @@ const Render = (function () {
       const h = m[0].map((v, i) => (v + m[1][i]) / 2); put(m[0], h, m[2], k); put(h, m[1], m[2], k); };
     // (the panes that break out: each one's box, x0, x1, y0, y1, z0, z1, and on its points where in it they are, in 32nds: RD_CRUSH_C)
     const W = {}; for (const [a, b, k] of A) if (k >= RD_WS) { const w = W[k] || (W[k] = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]); for (let i = a; i < b; i++) for (let j = 0; j < 3; j++) { w[j * 2] = Math.min(w[j * 2], P[i * 3 + j]); w[j * 2 + 1] = Math.max(w[j * 2 + 1], P[i * 3 + j]); } }
-    const uv = (k, p) => { const w = W[k]; if (!w) return k; const f = (j) => Math.round(clamp((p[j] - w[j * 2]) / (w[j * 2 + 1] - w[j * 2]), 0, 1) * 32); return k + (f(k === RD_WS ? 2 : 0) * 33 + f(1)) / 2400; };
+    const uv = (k, p) => { const w = W[k]; if (!w) return k; const f = (j) => Math.round(clamp((p[j] - w[j * 2]) / (w[j * 2 + 1] - w[j * 2]), 0, 1) * 32); return k + (f(k === RD_WS || k === RD_WR ? 2 : 0) * 33 + f(1)) / 2400; };
     for (let i = 0, n = P.length / 3; i < n; i += 3) { const q = A.find(r => i >= r[0] && i < r[1]); put(V(i), V(i + 1), V(i + 2), q ? q[2] : 0); }
     const o = G.geometry(); o.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 1)); o.userData.panes = W; return o;
   }
@@ -7373,7 +7407,7 @@ const Render = (function () {
     else rdPt(g, RD_TR, () => {
       if (ri.length) { const x0 = S[ri[0]].x + 0.06, x1 = S[ri[ri.length - 1] + 1].x - 0.06, xm = (x0 + x1) / 2, cut = o.win || (x1 - x0 > 1.5 ? [[x0, xm - 0.06], [xm + 0.06, x1]] : [[x0, x1]]);
         const band = (rng, t0, t1, col, d) => { for (const i of ri) { const a = S[i].x, b = S[i + 1].x;
-          for (const [c0, c1] of rng) { const u0 = Math.max(0, (c0 - a) / (b - a)), u1 = Math.min(1, (c1 - a) / (b - a)); if (u1 > u0) for (const sd of [-1, 1]) { pg = o.fw ? RD_WL + (sd > 0 ? 1 : 0) : RD_GL; SD(i, sd, 2, u0, u1, t0, t1, col, d); pg = RD_GL; } } } };
+          for (const [c0, c1] of rng) { const u0 = Math.max(0, (c0 - a) / (b - a)), u1 = Math.min(1, (c1 - a) / (b - a)); if (u1 > u0) for (const sd of [-1, 1]) { pg = o.fw ? RD_WL + (sd > 0 ? 1 : 0) : o.panes && rng === cut ? RD_WB + (sd > 0 ? 6 : 0) + cut.findIndex(c => c[0] === c0) : RD_GL; SD(i, sd, 2, u0, u1, t0, t1, col, d); pg = RD_GL; } } } };
         band(o.frame || cut.map(c => [c[0] - 0.035, c[1] + 0.035]), Math.max(0, wy[0] - 0.06), Math.min(1, wy[1] + 0.06), K, 0.005); band(cut, wy[0], wy[1], GL, 0.011); }
       if (o.quarter) for (let i = 0; i < n - 1; i++) { if (!isG(i) || S[i + 1].x - S[i].x < 0.4) continue; const f = S[i].k === 'gf';   // (the door's glass on under a raked screen)
         for (const sd of [-1, 1]) { SD(i, sd, 2, f ? 0 : 0.36, f ? 0.7 : 1, Math.max(0, wy[0] - 0.06), Math.min(1, wy[1] + 0.06), K, 0.005); SD(i, sd, 2, f ? 0 : 0.42, f ? 0.64 : 1, wy[0], wy[1], GL, 0.011); } }
@@ -7403,7 +7437,7 @@ const Render = (function () {
         else { Q(yb, yb + 0.05, -w * 0.8, w * 0.8, K, bd + 0.006); for (const sd of [-1, 1]) Q(yb + 0.08, yb + 0.12, sd * w * 0.7, sd * w * 0.92, RED, bd + 0.006); } });
       if (f < 0 && o.rear !== false) { const [r0, r1] = o.rear || [s.yl + 0.06, s.yt - 0.05], wr = s.wt * 0.82;
         if (r1 - r0 > 0.19) { Q(r0 - 0.035, r1 + 0.035, -wr - 0.035, wr + 0.035, K, 0.006);
-          if (o.split) for (const sd of [-1, 1]) Q(r0, r1, sd * 0.035, sd * wr, GL, 0.012); else { Q(r0, r1, -wr, wr, GL, 0.012); Q(r1 - 0.06, r1 - 0.025, -0.14, 0.14, RED, 0.018); }
+          if (o.split) for (const sd of [-1, 1]) Q(r0, r1, sd * 0.035, sd * wr, GL, 0.012); else { if (o.panes) pg = RD_WR; Q(r0, r1, -wr, wr, GL, 0.012); pg = RD_GL; Q(r1 - 0.06, r1 - 0.025, -0.14, 0.14, RED, 0.018); }
           if (o.wiper) Q(r0 + 0.02, r0 + 0.045, -0.04, wr * 0.55, K, 0.018); } }
       const ly = (f > 0 ? o.lf : o.lr) || Math.max(yb + bh + 0.02, s.yl - (f > 0 ? 0.17 : 0.2)), lh = f > 0 ? 0.12 : 0.14;
       if (f > 0) { for (const sd of [-1, 1]) { Q(ly - 0.015, ly + lh + 0.015, sd * w * 0.44, sd * w * 0.95, K); lamp(sd, () => { Q(ly, ly + lh, sd * w * 0.48, sd * w * 0.8, WHT, 0.014); Q(ly, ly + lh, sd * w * 0.8, sd * w * 0.92, AMB, 0.014); }); }
@@ -7456,7 +7490,7 @@ const Render = (function () {
   function rdBusGeo(hit) {
     const g = new GB(), B = RD_MG, S = RD_BUS_S, K = [0.1, 0.1, 0.11], DK = [0.05, 0.05, 0.06], GL = GLASS, hw = 1.256, LG = [0.8, 0.81, 0.83];
     const win = []; for (let i = 0; i < 6; i++) win.push([-5.4 + i * 1.6 + 0.05, -5.4 + (i + 1) * 1.6 - 0.05]);
-    rdShell(g, S, { B, win, frame: [[-5.43, 4.23]], wy: [0.2, 0.9], rear: [2.05, 2.95], lf: 0.72, lr: 0.82, tall: true, seams: [-1.9, -0.6, 0.7, 2.0] });
+    rdShell(g, S, { B, win, frame: [[-5.43, 4.23]], wy: [0.2, 0.9], rear: [2.05, 2.95], panes: true, lf: 0.72, lr: 0.82, tall: true, seams: [-1.9, -0.6, 0.7, 2.0] });
     rdPt(g, RD_TR, () => { for (const sd of [-1, 1]) { const z = sd * hw;
       g.quadO([-2.38, 0.99, z], [2.9, 0.99, z], [2.9, 1.015, z], [-2.38, 1.015, z], K, [0, 1, 0]);   // (the luggage bays' top edge)
       if (sd < 0) rdPt(g, RD_WL, () => g.quadO([4.35, 1.44, z], [5.4, 1.44, z], [5.4, 2.94, z], [4.35, 2.94, z], GL, [4.8, 2, 0]));   // (the driver's window)
@@ -7718,7 +7752,8 @@ const Render = (function () {
       if (mt === matP) {   // (the paint's crush, rdMaterial: each mesh its own; a twin: the first's points with its own)
         if (geo.attributes.aCrush) { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'aPart']) if (geo.attributes[k]) g.setAttribute(k, geo.attributes[k]); if (geo.index) g.setIndex(geo.index); geo = g; }
         const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4).map((_, i) => [1, 1, 0, 15855][i % 4]), 4);
-        a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aCrush', a); geo.setAttribute('aDim', b); }
+        a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aCrush', a); geo.setAttribute('aDim', b);
+        if (geo.userData.panes) { const p = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); p.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aPane', p); } }
       const im = new THREE.InstancedMesh(geo, mt, n); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = !!cast; im.receiveShadow = true;
       for (let i = 0; i < n; i++) { im.setMatrixAt(i, _zero); im.setColorAt(i, _pc.setRGB(1, 1, 1)); } im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.count = 0; grp.add(im); meshes.push(im); return im; };   // (the colours before the count goes to 0: three sizes them by it)
     // (the endless drive: in each mesh as many places as the window's pool has vehicles for it, never fewer than a race has; at x4 the
@@ -7894,9 +7929,10 @@ const Render = (function () {
         for (let k = 0; k < 4; k++) a[i * 4 + k] = D ? (k < 2 ? kx : kz) * Math.min(1, D[k] * big) : 0;
         let lost = 0; if (O) for (const k in O) if (RD_PART[k]) lost += 2 ** (RD_PART[k] - 1);
         if (U) lost += RD_EYE * (1 + Math.round(U[1] * 15 + 15) + 31 * (2 * Math.min(63, Math.round((v.p > 4 ? Math.min(U[0], 0.9 - 0.65 * Math.abs(U[1])) : U[0]) / _rs.x * 50)) + (rdGone(U) ? 1 : 0)));   // (a truck's wheel close behind its corner: no deeper there)
-        b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = (c || !U ? rdSkew(c) : rdSkewU(U)) + (U ? 32768 * (U[3] >> 1) : 0); if (D || U) ncr++; }
+        b[i * 4] = hl / _rs.x; b[i * 4 + 1] = hw / _rs.z; b[i * 4 + 2] = lost; b[i * 4 + 3] = (c || !U ? rdSkew(c) : rdSkewU(U)) + (U ? 32768 * (U[3] >> 1) : 0); if (D || U) ncr++;
+        const p = im.geometry.attributes.aPane; if (p) p.array[i] = v.pn && !v.pm ? rdPaneMask(v, v.pn[0]) : 0; }
       return true; };
-    const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
+    const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; if (g.aPane) g.aPane.needsUpdate = true; } };
     // (the endless drive: a vehicle outside the sun's shadow box, as the last shadow pass had it, in its mesh's twin without the shadow; the
     // margin: half its length, its shadow and a frame's way)
     const TW = Q.tw, FR = Q.far, sc = sun.shadow.camera, shOn = TW.size > 0 && renderer.shadowMap.enabled && sun.castShadow;
@@ -7906,7 +7942,7 @@ const Render = (function () {
       _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
     for (const v of tf.veh) {
       if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
-      if (v.ud && rdGone(v.ud)) rdGlassOut(T, v, Q.VH.get(v.p === 5 ? V.truck : v.p === 6 ? V.box : V.bus));
+      if (v.ud && rdGone(v.ud) || v.pn && v.pn[0] & ~v.pn[1]) rdGlassOut(T, v, Q.VH.get(v.p === 5 ? V.truck : v.p === 6 ? V.box : V.bus));
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
       if (pq && v.car && Q.pmV.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, rdPmViews; the others crushed on their shells)
       if (kt && Q.hit.has(v)) { nv++; continue; }   // (knocked: a full car of its type, rdHits)
@@ -8162,17 +8198,21 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  // the glass knocked out of a bus or a truck (rdGone), once a pane (v.ud[3]: bit 0 the windscreen, 1 and 2 the left and the right front window; put back with the vehicle, Core's _whole):
-  // spray and shards on the road as the race cars' (xGlassFall), before the face and beside the cab
+  // the glass knocked out of a bus or a truck, once a pane: by the dent in its face (rdGone, v.ud[3]: bit 0 the windscreen, 1 and 2 the left and
+  // the right front window) and by the Core's panes (v.pn: which are out, which have fallen), both put back with the vehicle (Core's _whole): the race
+  // cars' own spray and shards (xGlassFall), before the face, behind the tail and beside the panes
   function rdGlassOut(T, v, m) {
-    const W = m && m.geometry.userData.panes, ch = Math.cos(v.h), sh = Math.sin(v.h), t = v.ud[1], s = v.st > 0 ? 0 : v.v || 0, vx = v.st > 0 ? v.vx || 0 : ch * s, vz = v.st > 0 ? v.vz || 0 : sh * s; if (!W) return;
-    for (const [k, b, on] of [[RD_WS, 1, true], [RD_WL, 2, t < -0.3], [RD_WL + 1, 4, t > 0.3]]) { const w = W[k]; if (!w || !on || v.ud[3] & b) continue; v.ud[3] |= b;
-      const sd = k === RD_WS ? 0 : k === RD_WL ? -1 : 1, x = sd ? (w[0] + w[1]) / 2 : v.len / 2, out = sd ? [-sh * sd, ch * sd] : [ch, sh];
-      for (const z of sd ? [sd * v.wid / 2] : [w[4] * 0.6, 0, w[5] * 0.6]) { const wx = v.x + ch * x - sh * z, wz = v.z + sh * x + ch * z;
+    const W = m && m.geometry.userData.panes, ch = Math.cos(v.h), sh = Math.sin(v.h), s = v.st > 0 ? 0 : v.v || 0, vx = v.st > 0 ? v.vx || 0 : ch * s, vz = v.st > 0 ? v.vz || 0 : sh * s, U = v.ud, N = v.pn; if (!W) return;
+    const fall = (k, w) => { const e = k === RD_WS ? 1 : k === RD_WR ? -1 : 0, sd = e ? 0 : w[4] < 0 ? -1 : 1, x = e ? e * v.len / 2 : (w[0] + w[1]) / 2, out = e ? [ch * e, sh * e] : [-sh * sd, ch * sd];
+      for (const z of e ? [w[4] * 0.6, 0, w[5] * 0.6] : [sd * v.wid / 2]) { const wx = v.x + ch * x - sh * z, wz = v.z + sh * x + ch * z;
         const i = v.i, E = v.alt ? null : T.elevAt(v.s + (wx - v.x) * T.tx[i] + (wz - v.z) * T.tz[i]);   // (the road under the pane, metres on from the vehicle's middle, and its slope; on a lane of its own round, the vehicle's height)
-        xGlassFall(sd ? 30 : 15, wx, E ? E.y : v.y, wz, (w[2] + w[3]) / 2, out, vx, vz, rRnd, E && [E.grade * T.tx[i], E.grade * T.tz[i]]); } }
+        xGlassFall(e ? 15 : k < RD_WR ? 30 : 20, wx, E ? E.y : v.y, wz, (w[2] + w[3]) / 2, out, vx, vz, rRnd, E && [E.grade * T.tx[i], E.grade * T.tz[i]]); } };
+    const L = rdPaneL(v), did = [];
+    if (U && rdGone(U)) for (const [k, b, on] of [[RD_WS, 1, true], [RD_WL, 2, U[1] < -0.3], [RD_WL + 1, 4, U[1] > 0.3]]) { if (!W[k] || !on || U[3] & b) continue; U[3] |= b;
+      if (!N || !L.some((q, i) => q.part === k && N[1] >> i & 1)) { fall(k, W[k]); did.push(k); } }
+    if (N) L.forEach((q, i) => { if (!(N[0] >> i & 1) || N[1] >> i & 1) return; N[1] |= 1 << i; if (W[q.part] && did.indexOf(q.part) < 0) fall(q.part, W[q.part]); });
   }
-  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0, eye: [0, 0], gone: 0 }; for (let i = 0; i < m.count; i++) { const z = a[i * 4 + 2]; o.lost.push(z % RD_EYE); const e = Math.floor(z / RD_EYE) - 1, q = Math.floor(e / 31), u = (q - q % 2) / 100; if (e >= 0 && u > o.eye[0]) { o.eye = [u, (e % 31) / 15 - 1]; o.gone = q % 2; } for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
+  function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0, eye: [0, 0], gone: 0, panes: [], box: m.geometry.userData.panes }; for (let i = 0; i < m.count; i++) { if (A.aPane) o.panes.push(A.aPane.array[i]); const z = a[i * 4 + 2]; o.lost.push(z % RD_EYE); const e = Math.floor(z / RD_EYE) - 1, q = Math.floor(e / 31), u = (q - q % 2) / 100; if (e >= 0 && u > o.eye[0]) { o.eye = [u, (e % 31) / 15 - 1]; o.gone = q % 2; } for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
     return road ? { sh: { van: sh(road.V.van), bus: sh(road.V.bus), truck: sh(road.V.truck), box: sh(road.V.box) }, veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count + road.VH.get(road.V.box).count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,
@@ -8391,7 +8431,7 @@ const Render = (function () {
         if (x1 - x0 > 0.5) v.oDoor = { x0, x1, y0: m[2] + 0.06, y1: Math.min(a[3], b[3], m[3]) - 0.02, z: Math.max(a[1], b[1], m[1]) * sz }; }
     }
     v.parts = parts; v.under = under;
-    v.glassTris = findGlass(v); v.winBroken = [0, 0, 0, 0]; v.roofStep = 0;
+    v.glassTris = findGlass(v); v.winBroken = [0, 0, 0, 0]; v.paneB = []; v.xpK = null; v.roofStep = 0;
     // head lamp lenses (they go dark when smashed); tail lamps get a dark cover when smashed
     v.lens = []; v.lightBroken = [0, 0, 0, 0];
     const lz = dB.lens || [0.11, 0.28];   // (the new bodies: their own lens, or a round one)
@@ -8400,6 +8440,32 @@ const Render = (function () {
     // take its panels one by one then); det
     // itself never drawn, its matrices never updated (remerge reads its pieces' own)
     if (v.det && !c.isPlayer) { v.mrg = true; v.det.updateMatrixWorld = () => {}; ownRnd(() => remerge(v)); }
+  }
+  // THE ORKAN'S PANES (#2098 K209; Core.PANE, the model's panes ML and MR): an open cockpit under a halo has no windscreen, the car's only
+  // glass is its two mirrors'. Each mirror's glass is a piece of its own on the housing's rear face (the side the camera behind the car
+  // sees): eight triangles round the point it cracks from (nearer the car's middle, the two sides mirrored), the last 24 points of the
+  // mirror's geometry (userData.mg: the first of them). Its pane out (fMirStep, a frame's look at the car's panes: a big knock's nearest
+  // one, the damage's, a side's old group): five of the eight fall out (the dark housing behind them), three stay, frosted; glass shards
+  // fly from the mirror while it is on the car (the renderer's own random numbers: the race in the browser as it was). The crew's repair
+  // (the core's panes whole again): the glass as built. A rival's parts in one mesh (remerge): built again with it (detDirty)
+  const F_MIR = { hole: [0.03, 0.03, 0.035], frost: [0.8, 0.84, 0.88], out: [1, 1, 0, 1, 1, 0, 1, 0] };
+  function fMirGlass(g, sd) {
+    const n0 = g.P.length / 3, x = -0.0468, y0 = -0.06, y1 = -0.005, z0 = -0.078, z1 = 0.078, c = [x, -0.036, -sd * 0.022];
+    const R = [[y0, z0], [y0, 0.01 * sd], [y0, z1], [-0.028, z1], [y1, z1], [y1, -0.015 * sd], [y1, z0], [-0.04, z0]].map(([y, z]) => [x, y, z]);
+    for (let k = 0; k < 8; k++) g.triO(c, R[k], R[(k + 1) % 8], KIT_MIRROR, [0, -0.0325, 0]);
+    return n0;
+  }
+  function fMirStep(v, c, x, y, z, h) {
+    const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, B = v.fMirB || (v.fMirB = {});
+    for (let i = 0; i < PL.length; i++) { const id = PL[i].id, name = id === 'ML' ? 'mirrorL' : id === 'MR' ? 'mirrorR' : null, m = name && v.parts[name], n0 = m && m.geometry.userData.mg;
+      if (n0 == null) continue; const out = !!((po && po[i]) || c.winOut[PL[i].g]); if (out === !!B[id]) continue; B[id] = out;
+      const col = m.geometry.attributes.color;
+      for (let t = 0; t < 8; t++) { const q = !out ? KIT_MIRROR : F_MIR.out[t] ? F_MIR.hole : F_MIR.frost; for (let j = 0; j < 3; j++) col.setXYZ(n0 + t * 3 + j, q[0], q[1], q[2]); }
+      col.needsUpdate = true; v.detDirty = true;
+      if (!out || !m.visible || c.lost[name]) continue;   // (a mirror already off: its glass went with it)
+      const sx = m.position.x - 0.05, sz = m.position.z, ch = Math.cos(h), sh = Math.sin(h), wx = x + sx * ch - sz * sh, wz = z + sx * sh + sz * ch;
+      for (let n = 0; n < 10; n++) particles.emit(wx, y + m.position.y - 0.03, wz, c.vx * 0.5 + (rRnd() - 0.5) * 4, 0.8 + rRnd() * 2.2, c.vz * 0.5 + (rRnd() - 0.5) * 4, 0.7 + rRnd() * 0.5, 0.14, 0.09, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
+    }
   }
   // the formula's parts, built with the car's mesh (the garage and the ghost show them too): front wing (bumperF), nose (hood), rear wing with the
   // DRS flap (bumperR), engine cover (trunk), mirrors, bargeboards (fenderL/R). Each is centred on its own origin (a loose one tumbles about
@@ -8415,7 +8481,8 @@ const Render = (function () {
     add('trunk', fCoverGeo(P, S), matCar, -1.45, 0.5, 0);
     for (const [name, sd] of [['mirrorL', -1], ['mirrorR', 1]]) {   // the housing on its stalk (one mesh: small parts are cheap draws, and cast no shadow)
       const g = new GB(); World.box(g, 0, -0.0325, 0, 0.09, 0.065, 0.17, 0, P); World.box(g, 0.02, -0.185, -sd * 0.04, 0.025, 0.17, 0.025, 0, FK);
-      add(name, fPartGeo(g, 0, 0, 0.09, 0.065, 0.17), matCar, 0.34, 0.74, sd * 0.56, true);
+      const mg = fMirGlass(g, sd);   // (its glass: the car's pane ML / MR, Core.PANE)
+      add(name, fPartGeo(g, 0, 0, 0.09, 0.065, 0.17), matCar, 0.34, 0.74, sd * 0.56, true).geometry.userData.mg = mg;
     }
     for (const [name, sd] of [['fenderL', -1], ['fenderR', 1]]) add(name, new THREE.BoxGeometry(0.42, 0.22, 0.02), paint, 0.86, 0.3, sd * 0.63, true);
     return { parts, flap };
@@ -8522,8 +8589,15 @@ const Render = (function () {
     }
     xLampCrack(v, c);
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); } else if (c.wreck) oldWheels(v, c, x, y, z, h);   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
-    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp) { v.winBroken[k] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; } else { v.winBroken[k] = 1; breakWindow(v, k, c, x, y, z, h); } }   // (a kit car's: its panes' pictures, below; a body with no cabin: the frosted pane)
-    if (v.xp) { for (let k = 0; k < 4; k++) if (v.winBroken[k]) { const f = xpShare(c, k); for (const key of XP_KEYS[k]) xtGlass(v, c, key, f, x, y, z, h, null); } xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
+    // the panes (Core.PANE: one whole pane a big knock, c.pane.out; a group broken the old way, c.winOut: all its panes; a car object with no
+    // pane, the garage's: by its winOut alone). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
+    // frosted glass: its group's with the first of its panes; with Razbijanje · nov način too: the core's panes are the only way glass breaks
+    { const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, pb = v.paneB || (v.paneB = []);
+      for (let i = 0; i < PL.length; i++) { const g = PL[i].g; if (pb[i] || !((po && po[i]) || c.winOut[g])) continue; pb[i] = 1;
+        if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
+        else if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } } }   // (a body with no cabin: the frosted pane)
+    if (v.fp) fMirStep(v, c, x, y, z, h);   // (the ORKAN: its two mirrors' glass, K209)
+    if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: the roofDmg rise into the roof field, every car's as the Kolibri's (the user's 1. 12.): a share of what is left, kind 3)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
     else { while (v.roofStep < 1 / ROOF_RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * ROOF_RS - 1e-9) { if (!rk) udRed(v, c, UD_STREHA); v.roofStep++; crumpleRoof(v, ROOF_RS); } }   // (in 20 steps, every car's as the Kolibri's (the user's 1. 12.): the roof a little more caved in with every 5 %)
@@ -8745,6 +8819,7 @@ const Render = (function () {
     for (let k = 0; k < 4; k++) { const G = v.glassTris[k]; if (!G || !G.some(inR)) continue;
       if (!moved) v.glassTris[k] = G.filter(t => !inR(t));
       if (v.winBroken[k]) ownRnd(() => crackDecal(v, k)); }
+    if (!moved && v.xtP) { const L = new Set(v.glassTris.flat()); for (const key in v.xtP) { const P = v.xtP[key]; if (!P.tris.some(t => L.has(t))) { P.gone = 1; P.dirty = 0; } } }   // (a pane gone with its part, a lost rear door's: no picture of it any more, it held up the queue for the other panes' (xtFlush); a car built again has none of it either)
   }
   // a tail lamp out (smashed, or gone with the part it sits on): its side (L / R) of the car's own tail mesh collapsed
   function kitTailOut(v, s) {
@@ -9138,6 +9213,7 @@ const Render = (function () {
     if (k >= 1) { v.roofStep = 0; if (v.xtR) v.xtR = undefined; }   // (the Kolibri's default roof field: afresh, xtRoof)
   }
   function repGlass(v, R) {
+    v.paneB = []; v.xpK = null;   // (its panes whole again: Core.PANE)
     const C = v.body.geometry.attributes.color, P = R.P && R.P.c;
     for (let k = 0; k < 4; k++) { const q = v.crack[k]; if (q) { v.bodyG.remove(q); q.geometry.dispose(); v.crack[k] = null; }   // (its material: the shared matCrack)
       if (!v.winBroken[k]) continue; v.winBroken[k] = 0;
@@ -10466,7 +10542,20 @@ const Render = (function () {
      drawn one pane a frame (a rival's: one over all of them), the player's car never waiting on a rival's */
   const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']);   // (the cars being reworked: the table theirs first, the others later)
   const xTab = (c) => !!XC.body && !!c && !!c.m && XT_CARS.has(c.m.id) && !!c.m.kit;
-  const XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR'];
+  const XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR', 'EL', 'ER', 'S', 'RL', 'RR'];   // (EL, ER: a rear door's own glass, a vehicle whose list of panes names it, Core.PANE: the Predsednik's eight; S: a glass roof, the ELEKTRICNI's; RL, RR: the two windows of twin rear doors, the NOSOROG MT's, #2098 K227)
+  // a glass roof's triangles (a vehicle whose list of panes names one, k 'S'): of the windscreen's and the rear window's groups (findGlass
+  // deals a roof's glass between the two), the joined pieces that face up (the mean normal of the piece: a sliver of a raked windscreen
+  // may face up too, its piece does not)
+  function xtRoofGlass(G, p) {
+    const par = new Map(), find = (a) => { while (par.get(a) !== a) { par.set(a, par.get(par.get(a))); a = par.get(a); } return a; }, key = (i) => Math.round(p[i] * 500) + ',' + Math.round(p[i + 1] * 500) + ',' + Math.round(p[i + 2] * 500);
+    const L = G[0].concat(G[1]), K = L.map(t => [0, 1, 2].map(q => key(t * 9 + q * 3)));
+    for (const ks of K) { for (const a of ks) if (!par.has(a)) par.set(a, a); par.set(find(ks[1]), find(ks[0])); par.set(find(ks[2]), find(ks[0])); }
+    const C = new Map(), out = new Set();
+    L.forEach((t, j) => { const r = find(K[j][0]), c = C.get(r) || C.set(r, { n: [0, 0, 0], t: [] }).get(r), o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+      c.n[0] += ay * bz - az * by; c.n[1] += az * bx - ax * bz; c.n[2] += ax * by - ay * bx; c.t.push(t); });
+    for (const c of C.values()) if (c.n[1] / (Math.hypot(c.n[0], c.n[1], c.n[2]) || 1) > 0.95) for (const t of c.t) out.add(t);
+    return out;
+  }
   const XT_ROWS = {
     FC: [{}, { hang: ['bumperF'], lamp: [0, 1], rg: 0.5 }, { hang: ['hood'], off: ['bumperF', 'headL', 'headR'], lamp: [0, 1], rg: 1 }],
     FL: [{}, { hang: ['bumperF'], lamp: [0], rg: 0.4 }, { hang: ['hood'], off: ['bumperF', 'headL'], lamp: [0], rg: 0.8 }],
@@ -10504,9 +10593,10 @@ const Render = (function () {
     if (v.xtP) return v.xtP;
     const geo = v.body.geometry, U = geo.userData, p = (v.xc && v.xc.rest) || geo.attributes.position.array, col = geo.attributes.color.array, T = {};
     const inR = (nm, t) => { const R = U.ranges && U.ranges[nm]; return !!R && t * 3 >= R.o[0] && t * 3 < R.o[1]; };
-    v.glassTris.forEach((G, k) => { for (const t of G) { const key = k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
-    const S = xtSize(v), cw = S / 2, chh = S / 3, glass = new Set(v.glassTris.flat());
-    XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return;
+    const E2 = Core.panesOf(v.car.m).some(q => q.k === 'EL' || q.k === 'ER'), RF = Core.panesOf(v.car.m).some(q => q.k === 'S') ? xtRoofGlass(v.glassTris, p) : null, R2 = Core.panesOf(v.car.m).some(q => q.k === 'RL' || q.k === 'RR');   // (R2: twin rear doors, a window each: the rear glass left of the middle and right of it)
+    v.glassTris.forEach((G, k) => { for (const t of G) { const key = RF && RF.has(t) ? 'S' : k === 0 ? 'W' : k === 1 ? (R2 ? (p[t * 9 + 2] + p[t * 9 + 5] + p[t * 9 + 8] < 0 ? 'RL' : 'RR') : 'R') : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : E2 && inR(k === 2 ? 'door2L' : 'door2R', t) ? 'E' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
+    const S = xtSize(v), cw = S / 2, E4 = T.EL || T.ER ? 1 : 0, s2 = !T.RR ? -1 : !T.QL ? 4 : !T.QR ? 5 : 6 + 2 * E4 + (T.S ? 2 : 0), chh = S / (3 + E4 + (T.S ? 1 : 0) + (s2 >= 6 ? 1 : 0)), glass = new Set(v.glassTris.flat());   // (the picture: two panes a row; a row more for the rear doors' glass, one more for a glass roof; twin rear doors' windows: the left one in the rear window's place, the right one in a free place of the rear side glass (a panel van's) or a row more)
+    XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return; if (key === 'S' && !E4) slot = 6; if (key === 'RL') slot = 1; if (key === 'RR') slot = s2;
       let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0;
       for (const t of P.tris) { const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
         nx += ay * bz - az * by; ny += az * bx - ax * bz; nz += ax * by - ay * bx; for (let q = 0; q < 3; q++) { cx += p[o + q * 3]; cy += p[o + q * 3 + 1]; cz += p[o + q * 3 + 2]; } }
@@ -10526,7 +10616,7 @@ const Render = (function () {
         if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true; } return false; };
       // its frame panels (the windscreen's, the rear window's): paint under it, in its box and 9 cm round it
       let fc = [0, 0, 0], nf = 0, under = 0, paneA = 0;
-      const Rg = (key === 'W' || key === 'R') && U.ranges ? Object.values(U.ranges).find(R => P.tris[0] * 3 >= R.o[0] && P.tris[0] * 3 < R.o[1]) : null;   // (its own part's: the body's, a boot lid's, a tailgate's)
+      const Rg = (key === 'W' || key === 'R' || key === 'RL' || key === 'RR') && U.ranges ? Object.values(U.ranges).find(R => P.tris[0] * 3 >= R.o[0] && P.tris[0] * 3 < R.o[1]) : null;   // (its own part's: the body's, a boot lid's, a tailgate's)
       const areaUV = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
       for (let j = 0; j < tu.length; j += 6) paneA += areaUV([tu[j], tu[j + 1]], [tu[j + 2], tu[j + 3]], [tu[j + 4], tu[j + 5]]);
       if (Rg) for (let t = Rg.o[0] / 3; t < Rg.o[1] / 3; t++) { if (glass.has(t)) continue; let ok = true;   // (a pane over its frame: paint a few mm under it, under 40 % of it at least (not a dashboard's edge))
@@ -10568,8 +10658,8 @@ const Render = (function () {
     if (!v.xp || !(f > 0) || !v.glassTris) return;
     if (key === 'ML' || key === 'MR') return xtMirGlass(v, c, key[1], f, x, y, z, h); const P = xtPanes(v)[key]; if (!P || P.st >= f) return;
     if (d && !P.ci) { const w = P.pl(d.lx, P.cy, d.lz); P.ci = [clamp(w[0], P.u0 + 0.2 * (P.u1 - P.u0), P.u1 - 0.2 * (P.u1 - P.u0)), clamp(w[1], P.v0 + 0.2 * (P.v1 - P.v0), P.v1 - 0.2 * (P.v1 - P.v0))]; }
-    const df = f - P.st; P.st = f; P.dirty = 1;
-    const ch = Math.cos(h), sh = Math.sin(h), wx = x + P.cx * ch - P.cz * sh, wz = z + P.cx * sh + P.cz * ch, side = key.length > 1 ? (key[1] === 'L' ? -1 : 1) : 0;
+    const df = f - P.st; P.st = f; P.dirty = P.gone ? 0 : 1;
+    const ch = Math.cos(h), sh = Math.sin(h), wx = x + P.cx * ch - P.cz * sh, wz = z + P.cx * sh + P.cz * ch, side = key.length > 1 && key[0] !== 'R' ? (key[1] === 'L' ? -1 : 1) : 0;
     for (let n = 0, m = Math.round(6 + 20 * df); n < m; n++) particles.emit(wx, y + P.cy, wz, c.vx * 0.5 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.5 + (rRnd() - 0.5) * 5, 0.8 + rRnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
     const out = side ? [-sh * side, ch * side] : [ch * Math.sign(P.cx || 1), sh * Math.sign(P.cx || 1)];   // (outwards from the pane's side)
     xShards(Math.round(6 + 30 * df), wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null);
@@ -12715,7 +12805,7 @@ const Render = (function () {
       const g = o.geometry; if (g && !geos.has(g) && g.attributes && g.attributes.position) { const a = {}; for (const n of ['position', 'color', 'normal']) if (g.attributes[n]) a[n] = g.attributes[n].array.slice(); geos.set(g, { a, dr: g.drawRange.count }); } });
     return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null,
       lights: (v.lights || []).map(L => L.clone()), dec: v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null,
-      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc, lCr: v.lCr ? v.lCr.slice() : null } };
+      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), paneB: (v.paneB || []).slice(), xpK: v.xpK ? Object.assign({}, v.xpK) : null, roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc, lCr: v.lCr ? v.lCr.slice() : null } };
   }
   function garageUndo(v) {
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;

@@ -16,6 +16,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.18, pwr: 0.08, out: 1.2, turn: 1.15, w: 1.02 },   // (the MR layer: quick turn-in, lift rotation)
     stats: { power: 10, grip: 8, weight: 5, drift: 7 },
     price: 85000, pk: 'ppo', field: ['perun'],
+    // (its panes, core.js PANE, #2098 K133: the low windscreen, the rear window over the engine and each door's glass; it has no quarter windows; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.04, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.53, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.05, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.05, lz: 1, k: 'DR' }],
     snd: { kind: 'v12', hz: 1.05, loud: 1.2 },
     expect: { t100: [2.97, 3.49], vmax: [248, 264], latG: [2.3, 2.4], d100: [21.8, 24.1] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps', plate: 'number plate', wiperFront: 'windscreen wiper' },

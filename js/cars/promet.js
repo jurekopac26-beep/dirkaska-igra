@@ -21,6 +21,20 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     pelektricni: [3, 3, 1, 8, 4.13, 5.13, 164, 184],
     plimuzina: [1, 3, 5, 8, 4.43, 5.43, 159, 179],
   };
+  // each vehicle's panes (šipe, #2098 K136; the core's PANE, js/core.js: a big knock breaks one more pane, the one nearest to the blow): the
+  // middle along the car (a fraction of its half length, measured on the built body, with the vehicle's own -x.js file) of its windscreen,
+  // rear window, front door windows and rear side windows. Six panes a vehicle, one for each pane picture the renderer has (W, R, DL, DR,
+  // QL, QR); the small fixed glass ahead of the front doors and a third side window have no picture of their own (they break with QL / QR:
+  // docs/promet-avti.md, »Šipe«). The ELEKTRICNI's glass roof is one fixed pane of its own, the seventh (#2098 K220: S, the renderer's 'S';
+  // its middle measured on the built body; h: above every blow, so it goes after the windows nearer to it)
+  const SIPE = {
+    pmestni: [0.35, -0.96, 0.1, -0.56], pobli: [0.28, -0.86, 0.11, -0.45], pkompaktnix: [0.27, -0.91, 0.12, -0.49], pdruzinski: [0.45, -0.95, 0.15, -0.5],
+    pkompaktni: [0.35, -0.96, 0.12, -0.53], pmalix: [0.24, -0.91, 0.13, -0.49], postri: [0.11, -0.87, 0, -0.53], pkupex: [0.28, -0.72, 0.11, -0.36],
+    pterenec: [0.43, -0.97, 0.11, -0.54], pokrogli: [0.29, -0.93, 0.11, -0.53], pelektricni: [0.41, -0.79, 0.16, -0.38], plimuzina: [0.29, -0.59, 0.15, -0.29],
+  };
+  const STREHA = { pelektricni: -0.21 };
+  const sipeOf = (id) => { const q = SIPE[id]; return !q ? null : [{ id: 'W', g: 0, lx: q[0], lz: 0, k: 'W' }, { id: 'R', g: 1, lx: q[1], lz: 0, k: 'R' },
+    { id: 'DL', g: 2, lx: q[2], lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: q[2], lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: q[3], lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: q[3], lz: 1, k: 'QR' }].concat(STREHA[id] != null ? [{ id: 'S', g: 1, lx: STREHA[id], lz: 0, k: 'S', h: 1.4 }] : []); };
   const rgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const r3 = (v) => Math.round(v * 1000) / 1000;
   function mk(id, name, desc, o) {
@@ -56,6 +70,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     const yHatch = sedan ? s.tailH + 0.02 : (s.tailH + H) / 2;
     const def = {
       id, name, cat: 'mali', traffic: true, drive: 'FF', desc,
+      ...(SIPE[id] ? { sipe: sipeOf(id) } : {}),
       phys: { mass: s.mass || 1300, a, b, kI: 1.15, kw: s.kw || 90, redline: s.snd === 'diesel' ? 4800 : 6300, idle: 800, gears: [3.4, 2.0, 1.4, 1.05, 0.85, 0.72], final: 3.9,
         rw: s.rw, cDrag: s.cd || 0.33, len: L, wid: W, steerMax: 0.62 },
       arc: { amax: 1.58, kv: 2.0, rmin: 4.4 },

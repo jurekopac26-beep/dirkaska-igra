@@ -16,6 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.04, thr: 0.01, liftP: 0.2, pwr: 0.07, out: 1.3, turn: 1.08, w: 1, tv: 1.12 },   // (the RR layer: the engine behind the rear axle, a pendulum on a lift; its own out, tv)
     stats: { power: 2, grip: 4, weight: 10, drift: 9 },
     price: 16000, pk: 'ta1', field: ['hrosc'],
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.53, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.06, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.06, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.19, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.19, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'flat4', hz: 1.05, loud: 1 },
     expect: { t100: [3.36, 3.94], vmax: [174, 185], latG: [1.98, 2.08], d100: [24.8, 27.4] },
     partNames: { cover: 'engine lid', lightbar: 'light bar', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },

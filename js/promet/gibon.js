@@ -19,6 +19,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.15, pwr: 0.1, out: 1.4, turn: 0.95, w: 1, tv: 1.15 },   // (the FR layer)
     stats: { power: 2, grip: 3, weight: 2, drift: 3 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.45, lz: 0, k: 'W' }],   // (šipe, core.js PANE, predloga P1: samo vetrobran; drugega stekla karoserija nima)
     snd: { kind: 'diesel', hz: 0.85, turbo: 0, loud: 1.0 },
     partNames: { hood: 'bonnet', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',
       wiperFront: 'windscreen wiper' },

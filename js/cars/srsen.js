@@ -58,6 +58,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 10, grip: 10, weight: 10, drift: 4 },
     expect: { t100: [2.58, 2.92], vmax: [241, 255], latG: [2.59, 2.71], d100: [18.9, 20.6] },   // (measured 2.73 / 248 / 2.65 / 19.7)
     price: 360000, pk: 'unl', field: ['srsen'],
+    sipe: [],   // (the car has no glass at all, no screen either: no pane, none counted, no glass on the garage's list; core.js PANE)
     snd: { kind: 'i6', hz: 1.5, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod', cover: 'engine cover' },
     parts: { set: 'none', ht: 1.0, y0: 0.05,
