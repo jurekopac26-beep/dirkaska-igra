@@ -623,10 +623,10 @@
   "jsMs": 1.12
  },
  "zurich": {
-  "calls": 140,
-  "maxCalls": 175,
-  "kverts": 522,
-  "maxKverts": 642,
-  "jsMs": 0.52
+  "calls": 135,
+  "maxCalls": 163,
+  "kverts": 486,
+  "maxKverts": 628,
+  "jsMs": 0.82
  }
 }
