@@ -369,7 +369,7 @@
      after the satellite's own mean over the water here (tools/montreal/montreal.json, cover: 393e3e), without the shared picture of blue water with
      light lines on it. ---- */
   function mtWater(C) {
-    const G = MG, O = { color: 0x35504c, len: 1.6, amp: 0.55, refl: 0.35, land: 0.45, shal: 0.25, lap: 0.25, plain: true };
+    const G = MG, O = { color: 0x2a403c, len: 1.6, amp: 0.55, refl: 0.28, land: 0.45, shal: 0.25, lap: 0.25, plain: true };
     const wm = K.waterMat(C.tex, O), S = 7000, g = new THREE.PlaneGeometry(2 * S, 2 * S, 1, 1); g.rotateX(-Math.PI / 2);
     const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) - 0.5) * 2 * S / 9, (uv.getY(k) - 0.5) * 2 * S / 9);
     const m = new THREE.Mesh(g, wm); m.position.set((G.x0 + G.x1) / 2, WL, (G.z0 + G.z1) / 2); m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; C.root.add(m);
