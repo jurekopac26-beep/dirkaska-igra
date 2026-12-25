@@ -12743,6 +12743,9 @@ const Render = (function () {
       o.geometry = q;
     });
     for (const p of v.lights || []) if (p && p.multiplyScalar) p.multiplyScalar(k);
+    // (the body's shader measures on the mesh as it is: the side scrapes' band and stretches, the knocks' places, the soot's seat and reach go with it)
+    if (v.scrS) { v.scrS.value.z *= k; v.scrS.value.w *= k; } if (v.scrX) v.scrX.value.multiplyScalar(k); if (v.scrL) v.scrL.value *= k;
+    for (const h of v.hitU && v.hitU.value || []) { h.x *= k; h.y *= k; h.z *= k; } if (v.charU) v.charU.value.multiplyScalar(k);
   }
   function garageK(model) { return model && model.len > GARAGE_LEN ? GARAGE_MODEL / model.len : 1; }   // (the coach: 1 : 2, its mirrors ahead of its nose inside the chamber's glass too)
   // garageState outside a race (a menu's car): its bits, sparks and shards muted, as garageWreck

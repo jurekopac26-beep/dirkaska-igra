@@ -16,7 +16,7 @@ import deliLib from '../lib/fleet-deli.js';
 
 // the car as drawn (a race's view, the turntable's or the garage's): the lamps, the glass, the wheels, the parts hidden, the dirt, the scratches, the soot
 const VI = `(v) => ({ luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || [], x => x ? 1 : 0), roof: v.roofStep | 0,
-  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0,
+  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +(v.charU.value.w / (v.gk || 1)).toFixed(3) : 0,
   wvis: [...(v.wf || []), ...(v.wr || [])].map(w => w.visible ? 1 : 0) })`;
 const POS = `(v) => { const k = v.gk || 1; return Array.from(v.body.geometry.attributes.position.array, x => x / k); }`;   // (v.gk: a long coach is a smaller model in the garage, Render.garageK; compared in its own size)
 // what the damage moved: b - a, the vertices it moved by a millimetre or more only ([index, d] pairs)

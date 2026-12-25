@@ -240,7 +240,9 @@ window.MenuCar = (function () {
     // (on its side, under the neighbour's card: in the middle of the button, css/menu.css --car-mid)
     const mid = !!bt && getComputedStyle(bt).getPropertyValue('--car-mid').trim() === '1';
     const sc = Math.min((tx1 - tx0) / Math.max(1e-3, bx1 - bx0), (ty1 - ty0) / Math.max(1e-3, by1 - by0));
-    const ox = mid ? (tx0 + tx1) / 2 - sc * (bx0 + bx1) / 2 : tx0 - sc * bx0, oy = mid ? (ty0 + ty1) / 2 - sc * (by0 + by1) / 2 : ty0 - sc * by0;
+    let ox = mid ? (tx0 + tx1) / 2 - sc * (bx0 + bx1) / 2 : tx0 - sc * bx0;
+    ox -= Math.max(0, bx1 * sc + ox - 0.98);   // (the button reaches a little past the canvas's right edge: a long rig's nose is not cut there)
+    const oy = mid ? (ty0 + ty1) / 2 - sc * (by0 + by1) / 2 : ty0 - sc * by0;
     cam.projectionMatrix.premultiply(new THREE.Matrix4().set(sc, 0, 0, ox, 0, sc, 0, oy, 0, 0, 1, 0, 0, 0, 0, 1));
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     car.fit = { sc, box: [bx0 * sc + ox, by0 * sc + oy, bx1 * sc + ox, by1 * sc + oy] };
