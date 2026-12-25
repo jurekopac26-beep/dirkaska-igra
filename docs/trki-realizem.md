@@ -2894,3 +2894,12 @@ Zadek udari 0,17–0,19 s (beton) oziroma 0,23–0,28 s (jeklo) za nosom, škoda
 ### 6. Rahel bočni dotik v fiziki Nova (`K.nvP` v `js/core.js`)
 
 Zasuk 21° iz popisa zgoraj ni bil posledica trka: orodje drži volan 1,5 s v drugi avto, isti ukazi brez drugega avta dajo 25,5°. Brez volana je bila napaka samo v fiziki Nova, kjer je skok smeri po sunku spet veljal za ovinek. Rahel dotik (bok ob bok, zapiranje 3°): pri 60 km/h zasuk 4,1 → 1,5°, pri 120 km/h 4,9 → 2,2°, pri 200 km/h 2,9 → 3,0°. Klasična je nespremenjena (0,7°, 1,9°, 2,7°). V celotni razpredelnici trkov avto–avto je Klasična enaka v 66 od 66 prizorov, Nova se spremeni v 50 od 66 (zasuk večinoma manjši, odboj in škoda enaka).
+
+### 7. Viseči in zviti deli, delci in sledi (`kitHang`, `kitBend`, `knockFx`, `rubWall` v `js/render.js`)
+
+Prej so se deli ob 60 % praga (vrata ob 35 %) odprli pod stalnim kotom in tako ostali; premikalo se je samo rezervno kolo, odbijač pa je visel 4–30 cm nad cesto. Zvil se je samo nos. Ob udarcu so bili iskre, blisk in bež oblak enaki pri vsaki ograji, na ograji ni ostalo nič.
+
+- **Deli, ki visijo, nihajo.** Pokrov, prtljažnik, vrata, ogledalo, krilo in odbijač nihajo okrog svojega tečaja s pospeškom avta, na robniku in zunaj asfalta se tresejo, zrak jih odpira s kvadratom hitrosti. Odbijač visi na manj poškodovani strani, drugi konec drsi po cesti: prah, luske barve in tanek curek isker. Nihajo samo pri igralčevem avtu in petih najbližjih do 90 m, na grafično kartico gredo samo njihove točke.
+- **Preden del odpade, se zvije.** Pokrov, prtljažnik, odbijač in krilo se od 66 do 95 % praga krivijo v osmih stopnjah, pri polni škodi je sredina pokrova dvignjena za okrog 20 cm. Vrata, ogledala in bočne plošče se ne krivijo posebej, tam delajo gube udrtine. Kos na cesti obdrži obliko, ki jo je imel na avtu.
+- **Delci so po snovi in hitrosti.** Jeklo, beton, gume, bale, les in drug avto imajo vsak svoj prah in drobce, količina raste s hitrostjo pravokotno na oviro. Svetlega bliska ni več, gume, bale in les ne iskrijo. Koščki betona, jekla, lesa in bal ostanejo na cesti.
+- **Na ograji ostane sled v barvi avta**, dolga toliko, kolikor je avto drsel. Je v istem polju kot sledi gum, zato ni novega klica risanja; v mraku in ponoči potemni.
