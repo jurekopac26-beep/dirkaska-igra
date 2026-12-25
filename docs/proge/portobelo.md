@@ -133,7 +133,7 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
 - **Pločniki stranskih ulic** pri 1908, 1947 in 2041 m, samo na straneh, ki jih označuje OSM (w338713122, w624771829, w557131801); širina 1,2 m je ocena. Pri 1803 m (w624771832) je pločnik v OSM, a hiše stojijo tik ob robu narisane ulice, zato zanj ni prostora. Glavna cesta v mestu pločnika nima (w745697233, w338713127: `sidewalk:both=no`), zato ga ni.
 - **Ostaja**: tlakovane ulice starega mesta (OSM `surface=unhewn_cobblestone`; igra jih riše asfaltne, vrsta podlage je v `js/tracks/portobelo.js` in skupni kodi), telovadno orodje na prostem (w668867044, naprave niso označene), klopi in tabla tik ob ograji, strehe in dimniki (odločitev uporabnika), skale (`d15-skale`).
 - Viri: © OpenStreetMap contributors (ODbL 1.0); vsebuje spremenjene podatke Copernicus Sentinel (2023–2026), uporabljene samo za izbiro barv.
-- MERITVE_TU
+- **Meritve** (844 × 390, NIZKA, sence): klici risanja 123 (največ 138), kot prej; oglišča 428 → 431 tisoč (največ 580 tisoč, kot prej); meja 300 klicev in 900 tisoč oglišč. Potek, širine in fizika so nespremenjeni. Golden (`world`, `perf`) osveži Združevanje.
 
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
