@@ -458,26 +458,62 @@
     return o;
   }
   function krGCol(x, z) { return tla3(tlaG(x, z)); }
-  function krTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by krCol
-    const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), tl = new Float32Array(n * n * 2), i0 = ti * VRT, j0 = tj * VRT;
+  /* ---- the terrain's 100 m tiles, coloured by krCol: 5 m cells by the road (10 m in the outer ring, st 2); from 45 m off it the cells whose ground,
+     colour and rock are nearly those of one flat square are joined to squares of 10 m and 20 m (the ground was the largest part of every frame):
+     tlaPlosca one tile's vertices, tlaKvadrati its squares into LV (every cell's square's side, in cells), tlaGeo its mesh, each larger square a fan
+     through the corners of its smaller neighbours (no cracks) ---- */
+  function tlaPlosca(ti, tj, st) {
+    const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), tl = new Float32Array(n * n * 2), dd = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
       let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
-      const c = tlaT(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
+      dd[k] = G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)];
+      const c = tlaT(x, z, h, ny, dd[k]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; tl[k * 2] = c[4]; tl[k * 2 + 1] = c[3];
     }
-    if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
+    if (st === 1) {   // (no cracks against the outer ring's 10 m cells)
       const nb = (a, b) => (a >= 0 && b >= 0 && a < G.ntx && b < G.ntz ? caTileOn(a, b) : 0);
       const fix = (k0, dk) => { for (let q = 1; q < m; q += 2) { const a = k0 + (q - 1) * dk, b = k0 + (q + 1) * dk; pos[(k0 + q * dk) * 3 + 1] = (pos[a * 3 + 1] + pos[b * 3 + 1]) / 2; } };
       if (nb(ti, tj - 1) === 2) fix(0, 1); if (nb(ti, tj + 1) === 2) fix(m * n, 1); if (nb(ti - 1, tj) === 2) fix(0, n); if (nb(ti + 1, tj) === 2) fix(m, n);
     }
-    const idx = new Uint16Array(m * m * 6); k = 0;
-    for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = b * n + a, q = p + 1, c = p + n, d = c + 1; idx[k++] = p; idx[k++] = c; idx[k++] = q; idx[k++] = q; idx[k++] = c; idx[k++] = d; }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aTla', new THREE.BufferAttribute(tl, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    return { st, m, n, i0, j0, pos, nor, col, uv, tl, dd };
+  }
+  function tlaKvadrati(t, LV, keep) {
+    const { st, n, i0, j0, pos, col, tl, dd } = t, NX = API.VR.G.nx;
+    const flat = (x, y, w) => {   // is the ground of the square of w cells at (x, y) nearly its two triangles'?
+      const e = w / st, p = (y / st) * n + x / st, q = p + e, c = p + e * n, d = c + e; let near = 1e9;
+      for (let v = 0; v <= e; v++) for (let u = 0; u <= e; u++) near = Math.min(near, dd[p + v * n + u]);
+      if (near < 45) return false;
+      for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) if (keep[(j0 + y + v) * NX + i0 + x + u]) return false;
+      const eH = 0.003 * near, eC = near < 100 ? 0.04 : 0.07, eK = near < 100 ? 0.2 : 0.35;
+      for (let v = 0; v <= e; v++) for (let u = 0; u <= e; u++) {
+        const a = u / e, b = v / e, k = p + v * n + u, W = a + b <= 1 ? [1 - a - b, a, b, 0] : [0, 1 - b, 1 - a, a + b - 1], off = (A, s, r) => Math.abs(A[k * s + r] - W[0] * A[p * s + r] - W[1] * A[q * s + r] - W[2] * A[c * s + r] - W[3] * A[d * s + r]);
+        if (off(pos, 3, 1) > eH || off(col, 3, 0) > eC || off(col, 3, 1) > eC || off(col, 3, 2) > eC || off(tl, 2, 0) > eK || off(tl, 2, 1) > eK) return false; }
+      return true; };
+    const put = (x, y, w) => { for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) LV[(j0 + y + v) * NX + i0 + x + u] = w; };
+    for (let y = 0; y < VRT; y += 4) for (let x = 0; x < VRT; x += 4) {
+      if (flat(x, y, 4)) { put(x, y, 4); continue; }
+      for (const [u, v] of [[0, 0], [2, 0], [0, 2], [2, 2]]) put(x + u, y + v, 2);
+      if (st === 1) for (const [u, v] of [[0, 0], [2, 0], [0, 2], [2, 2]]) if (!flat(x + u, y + v, 2)) for (let q = 0; q < 4; q++) put(x + u + (q & 1), y + v + (q >> 1), 1); }
+  }
+  function tlaGeo(t, LV) {
+    const { st, n, i0, j0 } = t, G = API.VR.G, J = [], at = (x, y) => (y / st) * n + x / st;
+    const cor = (i, j, r) => { if (i < 0 || j < 0 || i >= G.nx || j >= G.nz) return false; const w = LV[j * G.nx + i]; return w > 0 && r % w === 0; };   // (is the edge's node r a corner of the square with the cell (i, j)?)
+    for (let y = 0; y < VRT; y += st) for (let x = 0; x < VRT; x += st) {
+      const w = LV[(j0 + y) * G.nx + i0 + x], i = i0 + x, j = j0 + y; if (x % w || y % w) continue;
+      const p = at(x, y), q = at(x + w, y), c = at(x, y + w), d = at(x + w, y + w), r = [p];
+      const side = (hor, o, f, fw) => { for (let k = st; k < w; k += st) { const e = fw ? k : w - k, a = hor ? i + e : j + e; if (hor ? cor(a - 1, o, a) || cor(a, o, a) : cor(o, a - 1, a) || cor(o, a, a)) r.push(f(e)); } };
+      if (w > st) side(false, i - 1, (e) => at(x, y + e), true); r.push(c);
+      if (w > st) side(true, j + w, (e) => at(x + e, y + w), true); r.push(d);
+      if (w > st) side(false, i + w, (e) => at(x + w, y + e), false); r.push(q);
+      if (w > st) side(true, j - 1, (e) => at(x + e, y), false);
+      if (r.length === 4) { J.push(p, c, q, q, c, d); continue; }
+      const o = at(x + w / 2, y + w / 2); for (let k = 0; k < r.length; k++) J.push(o, r[k], r[(k + 1) % r.length]); }
+    const mp = new Int32Array(n * n).fill(-1), old = []; for (let k = 0; k < J.length; k++) { const v = J[k]; if (mp[v] < 0) { mp[v] = old.length; old.push(v); } J[k] = mp[v]; }   // (only the vertices in use)
+    const g = new THREE.BufferGeometry(), put = (nm, A, sz) => { const B = new Float32Array(old.length * sz); old.forEach((v, k) => { for (let r = 0; r < sz; r++) B[k * sz + r] = A[v * sz + r]; }); g.setAttribute(nm, new THREE.BufferAttribute(B, sz)); };
+    put('position', t.pos, 3); put('normal', t.nor, 3); put('color', t.col, 3); put('uv', t.uv, 2); put('aTla', t.tl, 2); g.setIndex(new THREE.BufferAttribute(new Uint16Array(J), 1));
     g.computeBoundingSphere(); return g;
   }
   let kATex = null, kAKey = '', kA2Tex = null, kA2Key = '';   // (the board atlases, made once and reused while the same road is built again)
@@ -800,10 +836,16 @@
     const tMat = tlaMat();
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const LV = new Uint8Array(G.nx * G.nz), keep = new Uint8Array(G.nx * G.nz), tiles = [];
+      const line = (p) => { for (let k = 0; k + 3 < p.length; k += 2) { const l = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]), q = Math.max(1, Math.ceil(l / 4));   // (under the side roads and lanes the 5 m cells they are laid on)
+        for (let e = 0; e <= q; e++) { const i = Math.floor((p[k] + (p[k + 2] - p[k]) * e / q - G.x0) / VRC), j = Math.floor((p[k + 1] + (p[k + 3] - p[k + 1]) * e / q - G.z0) / VRC);
+          for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (i + u >= 0 && j + v >= 0 && i + u < G.nx && j + v < G.nz) keep[(j + v) * G.nx + i + u] = 1; } } };
+      for (const r of [...(def.stranske || []), ...(def.lanes || [])]) for (const p of [r, ...r]) if (Array.isArray(p) && p.length > 3 && p.every(Number.isFinite) && p !== r) line(p);
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = caTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(krTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        const t = tlaPlosca(ti, tj, on); tlaKvadrati(t, LV, keep); tiles.push(t);
       }
+      for (const t of tiles) { const m = new THREE.Mesh(tlaGeo(t, LV), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); }
     }
 
     /* ---- the road: asphalt (tex.asphalt) with the look's lines (LK.lines: a dashed or solid centre line, double or single, the edge lines), a
@@ -1357,7 +1399,7 @@
         for (let j = tj * VRT; j < Math.min(G.nz - 1, (tj + 1) * VRT); j++) for (let i = ti * VRT; i < Math.min(NX - 1, (ti + 1) * VRT); i++) {
           const k = j * NX + i; if (TG[k] + TG[k + 1] + TG[k + NX] + TG[k + NX + 1] <= 0) continue;
           const g = terr.get(G.x0 + (i + 0.5) * VRC, G.z0 + (j + 0.5) * VRC), a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
-          piece(g, [a, c, b]); piece(g, [b, c, d]);   // (the mesh's two triangles: split on the cell's anti-diagonal, as krTileGeo)
+          piece(g, [a, c, b]); piece(g, [b, c, d]);   // (the mesh's two triangles: split on the cell's anti-diagonal, as tlaGeo's)
         }
       }
       const tMt = pkGroundMat(); Object.assign(tMt, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (the ground's own material: its grit, the walls' projected sideways)
