@@ -130,8 +130,8 @@ Posel »Koda« razvrsti spremenjene datoteke (`node tests/run.js --krog [--base 
 proti `main`, potisk na `main` proti zadnjemu uspešnemu krogu na `main`): samo dokumenti (`.md`, `docs/`) → samo posel »Dokumenti«; samo
 proge (lastne datoteke pravih prog in njihovi vnosi v skupnih datotekah: vrstice skript v `index.html`, novi prevodi, vnosi v referencah,
 `js/routes.js`, seznamih testov …) → kratek krog; vse ostalo (koda igre, skupna koda prog, testi, orodja, testna proga) → vsi testi.
-Kratek krog (posla »Kratek krog (Node)« in »Kratek krog (brskalnik 1/3)« do »(3/3)«; `node tests/run.js --kratek <id,id> --files
-<datoteke> node|browser [--shard k/3] [--list]`) požene povezane teste spremenjenih datotek, varovalo testnih prog in teste čez vse proge
+Kratek krog (posla »Kratek krog (Node)« in »Kratek krog (brskalnik 1/4)« do »(4/4)«; `node tests/run.js --kratek <id,id> --files
+<datoteke> node|browser [--shard k/4] [--list]`) požene povezane teste spremenjenih datotek, varovalo testnih prog in teste čez vse proge
 (`PO_PROGAH`: golden, races, serpentine, lestvica, smoke, world, perf, gfx, memory) samo na teh progah: spremenljivka `PROGE=balea,spa`
 omeji `trackIds` (`tests/lib/sim.js`, `tests/browser/lib.mjs`) na te prave proge; neznana ali testna proga je napaka, prav tako
 `--update` s `PROGE` (reference bi obdržale samo te proge). Lokalno npr. `PROGE=balea node tests/browser/world.test.mjs`. Padel nočni krog
