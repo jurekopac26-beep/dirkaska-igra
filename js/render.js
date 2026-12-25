@@ -11987,6 +11987,7 @@ const Render = (function () {
     U.uCL.value.setRGB(1, 1, 1).lerp(sun.color, 0.22).lerp(_c1.setRGB(1.0, 0.7, 0.56).lerp(sun.color, 0.35), kD).lerp(_c1.setRGB(0.19, 0.21, 0.27), kN);
     U.uCD.value.copy(U.uTop.value).lerp(_c2.setRGB(0.66, 0.68, 0.72), 0.7).lerp(_c1.setRGB(0.44, 0.37, 0.5), kD).lerp(_c1.setRGB(0.05, 0.06, 0.09), kN);
     if (r > 0) { U.uCL.value.lerp(_c2.setRGB(0.7, 0.72, 0.75).multiplyScalar(nk), r); U.uCD.value.lerp(_c2.setRGB(0.42, 0.44, 0.47).multiplyScalar(nk), r); }
+    if (EXT.nebo) EXT.nebo.kupola(sky.mesh.material, curTrack && curTrack.def, { todK, r, low: settings.quality === 'retro' });   // (a live track's sky and clouds: js/render-nebo.js)
     sky.mesh.position.copy(camera.position); sky.mesh.scale.setScalar(camera.far * 0.8);
   }
 
