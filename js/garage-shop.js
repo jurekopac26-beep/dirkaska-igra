@@ -7,7 +7,7 @@
    gives; the tyres none, their tab says it), 1 if it stands in the garage (the regal). An option's number in the list (docs/deli.md:
    1 .. 16) is its tab × 4 + its place + 1. Read by js/garage.js.
    The prices of the game's four upgrade levels too (B488, the user's choice 23. 12. 2026: the garage's prices everywhere; B665, 24. 12.:
-   the parts of the four upgrades dearer on a dear car, carK; B718, 24. 12.: the looks too, by the same carK; a level bought in the game fits parts worth no more than was paid,
+   the parts of the four upgrades dearer on a dear car, carK; B718, 24. 12.: the looks too, by the same carK; B859, 25. 12.: the small parts too; a level bought in the game fits parts worth no more than was paid,
    levelSet): price, levelPrice, upgPrice below, read by js/garage.js and by the game's upgrade screen (js/game.js).
    ========================================================================= */
 (function () {
@@ -50,9 +50,10 @@
   const forCar = (p, id) => { const f = carK(id); return f > 1 ? Math.max(p, round(p * f)) : p; };
   // an option's price in the shop (el: the element, t: its tab, j: its place) for the car id; full: without the offer. Every part grows with
   // the car: the parts of the four upgrades (B665) and the looks (rims, lights, decals ...: B718, the user's choice 24. 12. 2026, »Deli samo
-  // za videz: dražji pri dražjih avtih«), by the same carK. FLAT: the four that are neither (no look on the car, no upgrade's level: the
-  // battery's kilograms, the suspension's grip) keep the shop's price on every car, as before
-  const FLAT = { akumulator: 1, vzmeti: 1, amortizerji: 1, stabilizatorji: 1 };
+  // za videz: dražji pri dražjih avtih«) and the four small ones that are neither (the battery, the springs, the dampers, the anti-roll
+  // bars: B859, the user's choice 25. 12. 2026), all by the same carK. FLAT: the elements that keep the shop's price on every
+  // car: none
+  const FLAT = {};
   const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1]; return FLAT[el] ? p : forCar(p, id); };
   const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
   // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:

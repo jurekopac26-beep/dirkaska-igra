@@ -1,4 +1,4 @@
-// The upgrades' prices and parts (js/garage-shop.js, B665) and the looks' prices (B718: dearer on a dear car too), without a browser: the price grows with the car's (x1 up to 50.000 coins, x3 the
+// The upgrades' prices and parts (js/garage-shop.js, B665) and the prices of the looks (B718) and of the four small parts (B859: battery, springs, dampers, anti-roll bars), dearer on a dear car too, without a browser: the price grows with the car's (x1 up to 50.000 coins, x3 the
 // dearest), never faster than the prizes won in it (Core.careerCarK); the levels dearer one by one; the parts a level bought in the game
 // fits are worth no more than was paid, whatever the car had (every pair of levels from every kind of set, bought in the garage or not),
 // and give exactly that level; the tyres always the level's cheapest; a car with a level's parts drives as with the old ones.
@@ -24,11 +24,16 @@ check('the cars up to 50.000: the shop\'s prices (580/1.320/3.070, 400/850/1.300
   check('every car: x1 .. x3, no more than its prizes grow; each level dearer than the one below, no car cheaper than a cheaper car', ok, why); }
 check('the ŠKORPIJON H (1.400.000): x3', G.carK('skorpijon') === 3 && G.levelPrice('motor', 3, 'skorpijon') === 9210, JSON.stringify(lp('skorpijon')));
 // (B718: the looks grow with the car by the same carK as the upgrades' parts; the shop's own prices up to 50.000 coins)
-{ const looks = Object.keys(G.EL).filter(el => !G.EL[el].k && !G.FLAT[el]), flat = Object.keys(G.EL).filter(el => G.FLAT[el]), all = (f) => looks.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => f(el, t, j, o[1]))));
+{ const SMALL = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'], looks = Object.keys(G.EL).filter(el => !G.EL[el].k && !SMALL.includes(el)), all = (f) => looks.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => f(el, t, j, o[1]))));
   check('the looks (' + looks.length + ' elements) of the cars up to 50.000: the shop\'s own prices', looks.length > 20 && cars.filter(id => Core.CAREER.car[id] <= 50000).every(id => all((el, t, j, p) => G.price(el, t, j, id) === p)));
   check('the looks of every car: the shop\'s price grown by the car\'s carK, rounded as the garage rounds (to 10 under 1.000, to 50 over it), never under it', cars.every(id => { const f = G.carK(id); return all((el, t, j, p) => { const q = G.price(el, t, j, id); return q === G.full(el, t, j, id) && q === G.forCar(p, id) && q === (f > 1 ? Math.max(p, G.round(p * f)) : p) && q >= p && q <= G.round(p * 3); }); }));
   check('the looks: no car cheaper than a cheaper car; the ŠKORPIJON H x3 (rims 900 → 2.700)', cars.every((id, i) => !i || all((el, t, j) => G.price(el, t, j, id) >= G.price(el, t, j, cars[i - 1]))) && all((el, t, j, p) => G.price(el, t, j, 'skorpijon') === G.round(p * 3)), 'skorpijon');
-  check('the four with a small effect and no level (battery, springs, dampers, anti-roll bars): the shop\'s price on every car, as before', flat.length === 4 && flat.every(el => !G.EL[el].k) && cars.every(id => flat.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => G.price(el, t, j, id) === o[1])))));
+  // (B859, the user's choice 25. 12. 2026: the four small parts by the very same rule)
+  const small = (f) => SMALL.every(el => G.EL[el].c.length === 4 && G.EL[el].c.every((c, t) => c[1].length === 4 && c[1].every((o, j) => f(el, t, j, o[1]))));
+  check('the four small parts (battery, springs, dampers, anti-roll bars; no level), all 64, on every car: the shop\'s price up to 50.000 coins, over it grown by the car\'s carK and rounded as the looks, no car cheaper than a cheaper car',
+    SMALL.every(el => !G.EL[el].k) && cars.every((id, i) => { const f = G.carK(id); return small((el, t, j, p) => { const q = G.price(el, t, j, id); return q === G.full(el, t, j, id) && q === (Core.CAREER.car[id] <= 50000 ? p : Math.max(p, G.round(p * f))) && (!i || q >= G.price(el, t, j, cars[i - 1])); }); }));
+  const four = (id) => [G.price('akumulator', 1, 0, id), G.price('vzmeti', 0, 1, id), G.price('amortizerji', 1, 0, id), G.price('stabilizatorji', 1, 0, id)].join();
+  check('the small parts of the LEV S, the TITAN, the ŠKORPIJON H: 320/130/700/300, 670/270/1.450/620, 960/390/2.100/900', four('levs') === '320,130,700,300' && four('titan') === '670,270,1450,620' && four('skorpijon') === '960,390,2100,900', ['levs', 'titan', 'skorpijon'].map(four).join(' | '));
   check('the upgrades\' parts as before B718 (the same factor, the levels\' prices of the ŠKORPIJON H)', JSON.stringify(lp('skorpijon')) === '[[1740,3960,9210],[1200,2550,3850],[600,4500,27000],[750,1800,3300]]', JSON.stringify(lp('skorpijon'))); }
 
 // 2. the parts
