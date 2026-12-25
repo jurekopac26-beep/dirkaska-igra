@@ -480,11 +480,12 @@
         for (let r = 0; r < nR && e < SKALE.reach; r++) {
           const [x, z] = at(f, e), q = API.vrNear(x, z); if (q.i < 0 || Math.abs(q.i - i) > 14 || q.dd < 0.5 || q.lat * s < 0) break;
           const gx = (cg(x + 1.4, z) - cg(x - 1.4, z)) / 2.8, gz = (cg(x, z + 1.4) - cg(x, z - 1.4)) / 2.8, g = Math.hypot(gx, gz), y = top(x, z), l = Math.hypot(g, 1), lc = API.vrLC(x, z), up = (gx * T.nx[i] + gz * T.nz[i]) * s;
-          const c = sstep(0.78, 1.65, g); let k = c * 1.3 - 0.57 + 0.75 * (soft(u / 11, y / 7, 11) - 0.5) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); if (g < 0.72 || lc === 3 || lc === 5 || excluded(x, z) || inLake && inLake(x, z)) k = -1;
+          const c = sstep(0.78, 1.65, g), fall = up < -0.4;   // fall: the ground drops away from the road, a brow there stands in separate outcrops, not in one long strip
+          let k = c * 1.3 + (fall ? 1.7 * (soft(u / 13, 0.5, 13) - 0.5) - 1.33 : 0.75 * (soft(u / 11, y / 7, 11) - 0.5) - 0.57) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); if (g < 0.72 || lc === 3 || lc === 5 || excluded(x, z) || inLake && inLake(x, z)) k = -1;
           let h = -0.35, sh = 0.7, rd = 0;
           if (k > 0) { const b = blok(u / 1.9 + 0.3 * soft(u / 2, y / 2, 5), y / 2.9), b2 = blok(u / 0.95 + 40, y / 1.3), j = sstep(0, 0.22, b[1]); h = Math.min(1, k / 0.3) * (0.1 + (0.35 + 0.75 * c) * (1.15 * b[0] + 0.3 * b[2] * (hs(b[0] * 99, 1, 4) - 0.5) * 2 + 0.28 * b2[0]) * (0.55 + 0.45 * j)); sh = (0.8 + 0.34 * hs(b[0] * 97, 2, 4)) * (0.74 + 0.26 * j); rd = sstep(0.56, 0.74, soft(u / 19, y / 9, 13)) * (0.5 + 0.5 * hs(b[0] * 89, 3, 4)); }
           const jx = (hs(u, r, 6) - 0.5) * 0.5 * D, jy = k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0;
-          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx, jy, g }); if (up < -0.4 && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
+          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx, jy, g }); if (fall && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
           e += D / Math.hypot(1, up);
         }
         return L;
