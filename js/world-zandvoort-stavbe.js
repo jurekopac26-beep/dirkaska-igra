@@ -54,6 +54,9 @@
   }
 
   // the small building and the portals: boxes turned with the road, their foot under the lowest ground they stand on
+  // the portals' places: [m from the finish line, side, the road's point, metres right of the axis] (3.2 m past the barrier or the pit lane)
+  const portals = () => PORTALS.map(([s, sd]) => { const T = A.T, i = T.idx(T.startS + s), p = sd > 0 && T.pitAt ? T.pitAt(T.s ? T.s[i] : T.startS + s) : null; return [s, sd, i, sd * (Math.max((sd < 0 ? T.bl : T.br)[i], p ? p.lout : 0) + 3.2)]; });
+  lay.portals = () => A.T.px && A.T.idx ? portals().map(([, sd, i, d]) => { const T = A.T; return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.nx[i] * sd, T.nz[i] * sd]; }) : [];   // (x, z, away from the road: js/world-zandvoort-obcestje.js ends its ways there)
   function small(scen, exclPush, CR, st) {
     const { nrGround, box, T } = A; if (!T.px || !T.idx) return;
     const at = (s, d, turn) => {   // (turn: its front turned from the road towards the cars coming, rad; put: a box of size w across, h up, l along, its centre u across and v along from the place, its foot y over the ground)
@@ -63,8 +66,8 @@
         put: (w, h, l, u, y, v, c) => { const [X, Z] = pos(u, v), n0 = g.P.length; box(g, X, y0 + y, Z, w, h, l, Math.atan2(nz, nx), c, c, true); st.tris += (g.P.length - n0) / 9; } };
     };
     { const [s, d, a, h] = HUT, H = at(s, d, 0), y = H.low(a, a); H.put(a, h - y, a, 0, y, 0, HUT_C); H.put(a + 0.5, 0.25, a + 0.5, 0, h, 0, HUT_R); exclPush(H.x, H.z, 4.5); CR.avoid(H.x, H.z, 4); }
-    for (const [s, sd] of PORTALS) {
-      const i = T.idx(T.startS + s), p = sd > 0 && T.pitAt ? T.pitAt(T.s ? T.s[i] : T.startS + s) : null, H = at(s, sd * (Math.max((sd < 0 ? T.bl : T.br)[i], p ? p.lout : 0) + 3.2), -0.6 * sd), y = H.low(1, 5.6);
+    for (const [s, sd, i, d] of portals()) {
+      const H = at(s, d, -0.6 * sd), y = H.low(1, 5.6);
       for (const v of [-2.3, 2.3]) H.put(1, 2.6 - y, 1, 0, y, v, CONC);
       H.put(1, 0.6, 5.6, 0, 2.6, 0, BEAM); H.put(0.5, 2.6 - y, 3.6, 0, y, 0, DARK);
       exclPush(H.x, H.z, 4); CR.avoid(H.x, H.z, 3.5);

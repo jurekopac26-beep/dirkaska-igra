@@ -398,9 +398,22 @@
       if (!h) continue;   // (a house the data leaves out: height 0; after the colours: the other houses keep theirs)
       if ((API.T.def.stavbe || []).some(B => World.ext.zandvoortStavbe && World.ext.zandvoortStavbe.inside(B, x, z))) continue;   // (on its real outline: js/world-zandvoort-stavbe.js; after the colours: the other houses keep theirs)
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      if (L * W < 40) zvHut(scen.get(x, z), x, y, z, L, W, h, c, s, rot, rc);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     return st;
+  }
+
+  // the front of a marshals' hut (OSM gives its outline only; what is on it is an estimate): on the side to the road a door and a window with its frame, a
+  // flat roof standing out over the walls
+  function zvHut(g, x, y, z, L, W, h, c, s, rot, rc) {
+    const { box, T, nrNear } = API, i = nrNear(x, z).i, DOOR = [0.3, 0.33, 0.34], PANE = [0.2, 0.25, 0.29], RIM = [0.9, 0.9, 0.87]; if (i < 0) return;
+    const rx = T.px[i] - x, rz = T.pz[i] - z, u = rx * c + rz * s, v = rz * c - rx * s, onZ = L >= W, sg = (onZ ? v : u) < 0 ? -1 : 1, len = onZ ? L : W, dep = (onZ ? W : L) / 2;
+    const put = (a, y0, w, hh, d, col) => { const lx = onZ ? a : sg * dep, lz = onZ ? sg * dep : a; box(g, x + lx * c - lz * s, y + y0, z + lx * s + lz * c, onZ ? w : d, hh, onZ ? d : w, rot, col, col, true); };
+    const top = Math.min(h - 0.25, 2.05); if (len < 1.8 || top < 1.5) return;
+    put(-len * 0.27, 0, Math.min(0.9, len * 0.36), top, 0.08, DOOR);
+    put(len * 0.2, top * 0.47, Math.min(1.5, len * 0.46), top * 0.5, 0.06, RIM); put(len * 0.2, top * 0.47 + 0.07, Math.min(1.5, len * 0.46) - 0.14, top * 0.5 - 0.14, 0.1, PANE);
+    box(g, x, y + h, z, L + 0.4, 0.14, W + 0.4, rot, rc, rc);
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)

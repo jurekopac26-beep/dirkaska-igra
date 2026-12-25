@@ -13,6 +13,21 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
 
+## Ograje, servisne ceste in peščene poti (25. 12. 2026)
+
+Tretji krog videza. Spremenjene so `js/world-zandvoort.js`, `-dan.js`, `-obcestje.js` in `-stavbe.js`; cesta, ograje ob progi, širine, vožnja in rakitovec so isti.
+
+- **Gradbiščne ograje** ([600 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/600m-suho-pred-po.webp), [1.000 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/1000m-suho-pred-po.webp), [2.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/2400m-suho-pred-po.webp)): prej polne sive stene, zdaj prosojna mreža med stebrički. Lega je ista.
+- **Servisne ceste** ([1.200 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/1200m-suho-pred-po.webp), [3.200 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/3200m-suho-pred-po.webp)): prej ravni odseki z lomi in koničasta razcepišča, zdaj gladki zavoji in zaobljena križišča. Asfalt je siv (OSM `surface=asphalt`).
+- **Peščene poti** ([600 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/600m-suho-pred-po.webp)): prej oranžni trakovi z ostrim robom, zdaj bledejši pesek, ki se na robu izgubi v travo.
+- **Podvoz pri 223 m** ([200 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/200m-suho-pred-po.webp)): pot se je končala pred portalom; zdaj sega vanj. V OSM gre pot naprej pod progo (`tunnel=yes`, `layer=-1`).
+- **Lope** ([1.000 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/1000m-suho-pred-po.webp), [2.000 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/2000m-suho-pred-po.webp)): prej gole škatle, zdaj z vrati, oknom in ravno streho. Lega in tloris po OSM.
+- **Dež in noč:** [1.200 m dež](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/1200m-dez-pred-po.webp), [1.200 m noč](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/zandvoort-videz3-2512/slike/zandvoort-videz3-2512/1200m-noc-pred-po.webp).
+- **Viri:** OpenStreetMap (ODbL, izsek 25. 12. 2026): potek, podlaga in predori poti, tlorisi lop. Videz mreže, vrat in oken, barva peska in polmeri zavojev so ocena.
+- **Ostaja:** stopnica do pol metra v razcepišču pri 1.200 m (poti različnih širin), konca servisnih cest ob ograji pri 3.400 m (v resnici tečeta tam, kjer ima igra širši pas), kratek kos ceste pri 4.021 m, pravokotna asfaltna ploščad pri 200 m (izvor ni preverjen), vogali prodnatih con (1.600, 2.000 m), zelo zelene trate (ni vira), portali so z odprtino vidni tudi s strani proge (postavitev iz prejšnjega kroga).
+- **Meritev** (`perf.test.mjs`): 167 klicev risanja (največ 198), 393 tisoč oglišč (največ 507); prej 166 (199) in 391 (502). Meja reference 233 in 518 tisoč.
+- **Potreben golden:** `world` za `zandvoort`; osveži ga Združevanje.
+
 ## Voda, trstičje, parkirišča in četrti portal (25. 12. 2026)
 
 Drugi krog videza. Spremenjene so `js/world-zandvoort.js`, `-obcestje.js` in `-stavbe.js`; cesta, ograje, širine, vožnja in gostota rakitovca so iste.
