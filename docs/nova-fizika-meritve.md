@@ -400,4 +400,15 @@ Opazno na okrog 12 progah (najbolj tapini, killar, bikernieki, harju, koror). Pr
 
 **3. Svoji časi medalj za Novo.** Odločitev O-23-4 jih predvideva, zdaj pa Nova uporablja čase Klasične. Isti avtopilot potrebuje v Novi od 0,43 % manj do 1,92 % več časa (mediana 0,75 % več). Na 42 progah z medaljami dobi v Klasični 1 zlato in 41 srebrnih, v Novi 1 zlato, 34 srebrnih in 7 bronastih (katu, tianmen, rastro, izoard, ngorongoro, killar, tatev). A: kot zdaj. B: enoten dodatek 0,75 %. C: svoji časi po progah (koda `medals.nova` že bere, manjkajo samo številke v datotekah prog). Priporočilo: **C**.
 
-**4. Nihanje avta na makadamu in kockah** (samo videz). Zdaj avto zaniha samo na robnikih in travi. A: kot zdaj. B: rahlo tudi na makadamu in kockah. C: močneje, težka vozila počasneje. Ni izmerjeno; pred odločitvijo je treba pripraviti slike.
+**4. Nihanje avta na makadamu in kockah** (samo videz). Zdaj avto zaniha samo na robnikih in travi. A: kot zdaj. B: rahlo tudi na makadamu in kockah. C: močneje, težka vozila počasneje.
+
+| Največji premik | A | B | C |
+|---|---|---|---|
+| Nad kolesom, osebni avto (1680 kg), makadam (killar), cel krog, cm | 0 | 2,1 | 4,6 |
+| Nad kolesom, isti avto na mestu slike (975 m), cm | 0 | 1,8 | 4,0 |
+| Nad kolesom, tovornjak (5300 kg), makadam (killar, 2544 m), cm | 0 | 0,5 | 2,9 |
+| Nad kolesom, osebni avto, kocke (santoantao, 2357 m), cm | 0 | 1,0 | 2,0 |
+| Na zaslonu, širokem 1600 točk: zadek osebnega avta, točke | 0 | 0,6 | 1,2 |
+| Na zaslonu, širokem 1600 točk: kabina tovornjaka, točke | 0 | 0,5 | 0,8 |
+
+Iz kamere za avtom se tudi C komaj vidi. Hitrost današnjih vzmeti za robnike in travo zniža oprijem (`NVK.kerbG`), zato B in C ne smeta uporabiti istih: potrebujeta svoje vzmeti v `js/render.js`, da vožnja in časi ostanejo enaki. Poskusna koda za slike ni v nobeni veji. Priporočilo: **A**; C samo, če je uporabniku na animaciji všeč.
