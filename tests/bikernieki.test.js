@@ -218,7 +218,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-bikernieki.js'), 'utf8').replace(/\/\/.*$/gm, '');
   const f = src.slice(src.indexOf('function bkFloor('), src.indexOf('const LOT_NEAR'));
   check('the woods\' floor: plants in the woods only, past the barriers, clear of the built, no shadow, after the buildings; the lakes and their shore plain dark water',
-    /near\.dd < 1\.8/.test(f) && /nrLC\(px, pz\) !== 1/.test(f) && /ex\(px, pz\)/.test(f) && !/castShadow/.test(f) && src.indexOf('bkFloor(o, st)') > src.indexOf('st.buildings++') && (src.match(/color: BK_LAKE, plain: true/g) || []).length === 2 && !/addShore/.test(src));
+    /near\.dd < 1\.8/.test(f) && /nrLC\(px, pz\) !== 1/.test(f) && /ex\(px, pz\)/.test(f) && !/castShadow/.test(f) && src.indexOf('bkFloor(o, st)') > src.indexOf('st.buildings++') && (src.match(/color: BK_LAKE, plain: true/g) || []).length === 2 && /asWater\(wm\.material\)/.test(src) && /asWater\(sm\.material\)/.test(src) && !/addShore/.test(src));
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {

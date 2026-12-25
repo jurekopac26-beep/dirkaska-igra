@@ -91,10 +91,13 @@
       st.lakes++;
     }
     const WO = { len: 0.9, amp: 0.6, refl: 0.5, land: 0.8, shal: 0.5, lap: 0.5, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: BK_LAKE, plain: true }, WO)));
+    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true;
+    const asWater = (m) => { m.map = white; m.userData.noCloud = true; };   // (the animals (js/world-zivali.js) know a water by its having a picture: a white dot; the cloud shadows by the game's own one: kept out here)
+    asWater(wm.material);
     wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm); out.dyn.water = tex.water;
     const sg = mergeBands(bands); if (!sg) return;   // (as API.addShore, which takes the water's picture for its clock: there is none here)
     const sm = new THREE.Mesh(sg, waterMat(tex, Object.assign({ color: BK_LAKE, plain: true, band: true, vc: !!sg.attributes.color }, WO)));
-    sm.receiveShadow = true; sm.matrixAutoUpdate = false; sm.updateMatrix(); root.add(sm);
+    asWater(sm.material); sm.receiveShadow = true; sm.matrixAutoUpdate = false; sm.updateMatrix(); root.add(sm);
   }
 
   // the reeds: tufts of stems (green, the tips paler) on a 3 m grid in the reedbeds (def.sk.reeds: OSM), and along the named lake's shore
