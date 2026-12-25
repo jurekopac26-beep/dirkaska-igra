@@ -291,7 +291,7 @@
       gable(g, x, y + 2.15, z, 1.1, 1.1, 0.55, rot, [0.36, 0.36, 0.38], [0.88, 0.87, 0.83]);       // the little roof
       exclPush(x, z, 3); CR.avoid(x, z, 3); st.shrine = 1;
       const [tx, tz] = TREE, ty = nrGround(tx, tz), R = seeded(2407);
-      cyl(g, tx, ty - 0.2, tz, 0.32, 4.6, 7, [0.38, 0.31, 0.24]);
+      cyl(g, tx, ty - 0.2, tz, 0.32, 6.4, 7, [0.38, 0.31, 0.24]);
       // (K424: its crown of leaves, the beeches' (krosnja below), in place of two balls of twenty flat faces)
       if (A.AB && A.ICO1) { const b = new A.AB(); krosnja(b, R, [0.24, 0.38, 0.16]); const H = 11, W = 11.5, q = (k) => [tx + b.P[3 * k] * W, ty + b.P[3 * k + 1] * H, tz + b.P[3 * k + 2] * W], n = (k) => [b.N[3 * k], b.N[3 * k + 1], b.N[3 * k + 2]], c = (k) => [b.C[3 * k], b.C[3 * k + 1], b.C[3 * k + 2]];
         for (let k = 0; k < b.I.length; k += 3) { const [i, j, l] = [b.I[k], b.I[k + 1], b.I[k + 2]], P = q(i), Q = q(j), S = q(l), ux = Q[0] - P[0], uy = Q[1] - P[1], uz = Q[2] - P[2], vx = S[0] - P[0], vy = S[1] - P[1], vz = S[2] - P[2];
