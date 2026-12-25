@@ -48,9 +48,9 @@
       vej(0.02, 0.5, 0, 0.93, 0.05, 0.9);
     },
     bor(P, r) {   // šopi iglic na kratkih vejicah: vejice spodaj, šopi po vrsti od temnih k svetlim, vmes zrak
-      const T = []; for (let k = 0; k < 58; k++) { const d = 0.41 * Math.sqrt((k + 0.4) / 58) * (0.88 + 0.24 * r()), a = k * 2.4 + 0.3 * r(); T.push([0.5 + d * Math.cos(a), 0.5 + d * Math.sin(a), 0.052 + 0.03 * r(), ((k * 23) % 58) / 57]); }
+      const N = 118, T = []; for (let k = 0; k < N; k++) { const d = 0.425 * Math.sqrt((k + 0.4) / N) * (0.88 + 0.24 * r()), a = k * 2.4 + 0.3 * r(); T.push([0.5 + d * Math.cos(a), 0.5 + d * Math.sin(a), 0.034 + 0.024 * r(), ((k * 47) % N) / (N - 1)]); }
       for (const t of T) P.vejica(0.5, 0.46, Math.atan2(t[1] - 0.46, t[0] - 0.5), Math.hypot(t[0] - 0.5, t[1] - 0.46), 0.012, 0.34);
-      T.sort((p, q) => p[3] - q[3]); for (const [x, y, l, q] of T) for (let m = 0; m < 26; m++) { const b = m / 26 * TAU * 2.0 + r() * 0.4, g = m < 13 ? 0.74 : 1; P.list(x, y, b, l * (m < 13 ? 1 : 0.68) * (0.75 + 0.5 * r()), 0.0095, (0.5 + 0.46 * q) * g * (0.92 + 0.2 * Math.sin(b)), r, IGLA); }
+      T.sort((p, q) => p[3] - q[3]); for (const [x, y, l, q] of T) for (let m = 0; m < 22; m++) { const b = r() * TAU, g = m < 11 ? 0.8 : 1; P.list(x, y, b, l * (m < 11 ? 1 : 0.7) * (0.6 + 0.7 * r()), 0.0088, (0.54 + 0.38 * q) * g * (0.92 + 0.2 * Math.sin(b)), r, IGLA); }
     },
     list(P, r) {   // gruča listov listavca
       const B = [[0.5, 0.5, 0.26], [0.3, 0.36, 0.17], [0.7, 0.34, 0.17], [0.25, 0.62, 0.17], [0.75, 0.62, 0.17], [0.5, 0.76, 0.17], [0.5, 0.24, 0.16]];
