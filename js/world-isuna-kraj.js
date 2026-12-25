@@ -7,11 +7,14 @@
    Drawn:
      the footbridge beside the chain bridge (OSM w452848827, bridge=yes; about 44 m): a cable suspension footbridge, its form assumed (steel
      portals, sagging main cables, a plank deck 1.2 m wide, handrails), lungta along its cables;
-     the houses (def.bld, OpenStreetMap): the Paro valley's farmhouse (research in docs/proge/isuna.md): a stone plinth, the ground floor
-     of whitewashed rammed earth or stone with small windows, the upper floor wider, with a timber bay of windows (rabsel) on the side
-     facing the road, a painted cornice (red-brown), the open loft under a low gable roof of corrugated metal (grey, green, red, blue-
-     grey) standing on posts, a small white flag on the ridge of some; small ones (under 45 m²) one storey; two or three storeys by size
-     (OSM gives no levels here: assumed);
+     the houses (def.bld, OpenStreetMap; the outline, drawn from the air, is taken for the edge of the roof: the walls stand in by the
+     eaves): the Paro valley's farmhouse (research in docs/proge/isuna.md): a stone plinth, the ground floor of whitewashed rammed earth
+     with small windows, the upper floor a little wider, with a timber bay of windows (rabsel) on the side facing the road, a painted
+     cornice (red-brown) with its row of beam ends, the open loft under a low gable roof of corrugated metal (grey, green, red, blue-
+     grey) standing on posts, a small white flag on the ridge of some; small ones (under 45 m²) one storey; two or three storeys by size;
+     the storeys, the colour of each roof, the places of the door and the windows are assumed (OSM gives none of them here).
+     Houses, temple and chorten share one material of their own (buildingMat: whitewash, field stones, timber, corrugated sheets by the
+     kind in the uv; no picture is read), in one mesh for each 250 m;
      the chorten by the village (OSM w1117014047, building=chorten): stepped white base, a red band, the white dome, gilded spire;
      the village lhakhang (OSM w977067470, building=lhakhang) and Tamchog Lhakhang above the chain bridge (OSM node 4502255223,
      amenity=place_of_worship, buddhist; a node, no outline: 14 × 10 m and two storeys assumed): white walls, the red-ochre band (kemar)
@@ -27,7 +30,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function') return;
-  const API = World.api, { box, cyl, gable, clamp, vrGround, vrNear } = API;
+  const API = World.api, { box, cyl, clamp, vrGround, vrNear } = API;
 
   // ---- the data: x east, z south, metres from the start line ----
   const CHORTEN = [-3175.2, 258.6], LHAKHANG = [-3225.5, 314.7];   // (def.bld's own: OSM's building=chorten and building=lhakhang)
@@ -58,13 +61,98 @@
   // the face (0: +z, 1: -z, 2: +x, 3: -x in the house's own frame) that looks most towards (tx, tz)
   const faceTo = (x, z, ang, tx, tz) => { const c = Math.cos(ang), s = Math.sin(ang), dx = tx - x, dz = tz - z, pz = -s * dx + c * dz, px = c * dx + s * dz;
     return Math.abs(pz) >= Math.abs(px) ? (pz >= 0 ? 0 : 1) : (px >= 0 ? 2 : 3); };
-  // a flat panel on a face (a window, a bay's panes): u along the face, y up, out from the wall
-  function panel(g, x, z, ang, L, W, face, u, y, w, h, out, col) {
+  // ---- the buildings' own surfaces ----
+  // The buildings stand in meshes of their own (a piece every 250 m) under one material that paints what a wall is made of. A vertex's uv says what:
+  // uv.x = kind * 64 + u, uv.y = v. On a panel (a window, a rabsel) u and v are the place on it; on a box u is a seed and v the height its courses are
+  // counted from.
+  const K = { PLAIN: 0, PLASTER: 1, STONE: 2, WOOD: 3, METAL: 4, CORNICE: 5, WINDOW: 6, RABSEL: 7, LOFT: 8 }, PIECE = 250;
+  const kind = (g, k, base, seed) => { g.dUV = [k * 64 + 1 + 60 * (seed || 0), base || 0]; return g; };
+  const hiseOf = (ctx, x, z) => { const m = ctx.isunaHise || (ctx.isunaHise = new Map()), k = Math.floor(x / PIECE) + ',' + Math.floor(z / PIECE); let g = m.get(k); if (!g) { g = new API.GB(true); m.set(k, g); } return kind(g, K.PLAIN); };
+  const HISE_HEAD = `
+varying vec3 vHiP; varying vec3 vHiN; varying vec2 vHiK; varying float vHiD;
+float hiH( vec2 p ) { p = mod( p, 113.0 ); return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
+float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( hiH( i ), hiH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( hiH( i + vec2( 0.0, 1.0 ) ), hiH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+`;
+  const HISE_LOOK = `
+  vec3 hiL = vec3( 1.0 );
+  {
+    vec3 hiN = normalize( vHiN ), hiC = diffuseColor.rgb;
+    float hiK = floor( vHiK.x / 64.0 + 0.001 ), hiW = length( hiN.xz );                      // (hiW: 1 on an upright wall, 0 on a flat top)
+    vec2 hiU = vec2( vHiK.x - hiK * 64.0, vHiK.y ), hiT = hiW > 0.02 ? vec2( - hiN.z, hiN.x ) / hiW : vec2( 1.0, 0.0 );
+    float hiA = hiW > 0.02 ? dot( vHiP.xz, hiT ) : vHiP.x, hiY = hiW > 0.02 ? vHiP.y - vHiK.y : vHiP.z, hiS = hiU.x / 60.0;   // along the wall or the ridge; above the floor or the eaves; the seed
+    float hiF = 1.0 - smoothstep( 28.0, 80.0, vHiD );                                         // the small pattern fades out where a pixel is larger than it
+    if ( hiK > 0.5 && hiK < 1.5 ) {                                                           // whitewashed rammed earth: mottled, washed by the rain, earth splashed up its foot
+      float a = hiV( vec2( hiA * 0.8, vHiP.y * 0.9 ) + hiS * 31.0 ), b = hiV( vec2( hiA * 4.3, vHiP.y * 3.7 ) ), r = hiV( vec2( hiA * 3.9, vHiP.y * 0.3 ) );
+      hiC *= 0.84 + 0.15 * a + 0.08 * b;
+      hiC *= mix( vec3( 1.0 ), vec3( 0.86, 0.81, 0.72 ), smoothstep( 0.45, 0.95, r ) * 0.7 );
+      hiC *= 1.0 - 0.10 * hiF * smoothstep( 0.44, 0.5, abs( fract( vHiP.y / 0.72 ) - 0.5 ) );
+      hiC = mix( hiC, vec3( 0.47, 0.38, 0.28 ), ( 1.0 - smoothstep( 0.0, 0.8, hiY + 0.55 * a - 0.25 ) ) * 0.62 * step( 0.5, hiW ) );
+    } else if ( hiK > 1.5 && hiK < 2.5 ) {                                                    // field stones in mud, in rough courses
+      float y = hiY / 0.25 + 0.18 * hiV( vec2( hiA * 1.3, 2.0 ) ), i = floor( y ), f = fract( y ), w = 0.34 + 0.26 * hiH( vec2( i, 3.0 ) ), x = hiA / w + 9.0 * hiH( vec2( i, 7.0 ) ), k = floor( x ), e = fract( x );
+      float j = smoothstep( 0.0, 0.16, min( f, 1.0 - f ) ) * smoothstep( 0.0, 0.12, min( e, 1.0 - e ) ), q = hiH( vec2( k, i ) );
+      hiC *= mix( 0.92, ( 0.66 + 0.52 * q ) * ( 0.55 + 0.5 * j ), hiF ) * mix( vec3( 1.0 ), mix( vec3( 1.08, 1.0, 0.88 ), vec3( 0.94, 1.0, 1.06 ), hiH( vec2( k + 5.0, i ) ) ), hiF );
+      hiC *= 0.86 + 0.24 * hiV( vec2( hiA * 0.6, hiY * 0.5 ) );
+    } else if ( hiK > 2.5 && hiK < 3.5 ) {                                                    // planks and their grain
+      hiC *= 0.8 + 0.34 * hiV( vec2( hiA * 9.0, hiY * 0.9 ) );
+      hiC *= 1.0 - 0.3 * hiF * smoothstep( 0.43, 0.5, abs( fract( hiA / 0.24 ) - 0.5 ) );
+    } else if ( hiK > 3.5 && hiK < 4.5 ) {                                                    // sheets of corrugated metal, 0.82 m wide, 2.4 m down the slope, some newer than others, rust running down them
+      float x = hiA / 0.82, i = floor( x ), e = fract( x ), l = hiY / max( 0.12, sqrt( 1.0 - hiN.y * hiN.y ) ), y = l / 2.4, k = floor( y );
+      float q = hiH( vec2( i, k ) + hiS * 17.0 ), r = hiV( vec2( hiA * 2.1, l * 0.33 ) + hiS * 53.0 ), b = hiV( vec2( hiA * 0.35, l * 0.5 ) + hiS * 11.0 );
+      hiC *= 0.8 + 0.2 * q + 0.16 * b;
+      hiC = mix( hiC, vec3( 0.4, 0.27, 0.19 ), smoothstep( 0.55, 0.95, r ) * ( 0.22 + 0.4 * hiS ) );
+      hiC *= 1.0 - 0.3 * hiF * ( 1.0 - smoothstep( 0.03, 0.09, e ) );
+      hiC *= 1.0 - 0.24 * hiF * ( 1.0 - smoothstep( 0.01, 0.05, fract( y ) ) );
+      hiC *= 1.0 + 0.17 * sin( hiA * 41.3 ) * ( 1.0 - smoothstep( 12.0, 34.0, vHiD ) );
+    } else if ( hiK > 4.5 && hiK < 5.5 ) {                                                    // the painted cornice: a row of beam ends between two boards
+      float x = hiA / 0.44, o = abs( fract( x ) - 0.5 ), m = step( 0.11, hiY ) * step( hiY, 0.31 ) * step( o, 0.27 );
+      vec3 q = mix( vec3( 0.74, 0.6, 0.36 ), vec3( 0.8, 0.76, 0.68 ), step( 0.5, fract( floor( x ) * 0.5 ) ) );
+      hiC = mix( hiC, mix( mix( hiC, q, 0.3 ), mix( hiC * 0.7, q, m ), hiF ), step( 0.5, hiW ) );
+    } else if ( hiK > 5.5 && hiK < 6.5 ) {                                                    // a window set deep in the wall: sill, posts, lintel, a mullion
+      float g = step( 0.13, hiU.x ) * step( hiU.x, 0.87 ) * step( 0.1, hiU.y ) * step( hiU.y, 0.82 ) * step( 0.045, abs( hiU.x - 0.5 ) );
+      hiC = mix( hiC * ( 0.85 + 0.3 * step( 0.82, hiU.y ) ), mix( vec3( 0.15, 0.135, 0.12 ), vec3( 0.045, 0.04, 0.04 ), smoothstep( 0.1, 0.75, hiU.y ) ), g );
+    } else if ( hiK > 6.5 && hiK < 7.5 ) {                                                    // the rabsel: white panels below, a row of openings between carved posts, beam ends above
+      float e = abs( fract( hiU.x ) - 0.5 ), i = floor( hiU.x ), o = step( 0.32, hiU.y ) * step( hiU.y, 0.76 ) * step( e, 0.37 ), l = step( 0.07, hiU.y ) * step( hiU.y, 0.26 ) * step( e, 0.4 );
+      hiC *= 0.8 + 0.4 * hiH( vec2( i, floor( hiU.y * 9.0 ) ) );
+      hiC = mix( hiC, vec3( 0.78, 0.74, 0.66 ) * ( 0.85 + 0.2 * hiV( hiU * vec2( 3.0, 9.0 ) ) ), l );
+      hiC = mix( hiC, mix( vec3( 0.16, 0.14, 0.12 ), vec3( 0.045, 0.04, 0.04 ), smoothstep( 0.32, 0.72, hiU.y ) ), o );
+      float m = step( 0.84, hiU.y ) * step( hiU.y, 0.93 ) * step( abs( fract( hiU.x * 2.0 ) - 0.5 ), 0.27 );
+      hiC = mix( hiC, vec3( 0.76, 0.66, 0.46 ), m * ( 0.35 + 0.65 * hiF ) );
+    } else if ( hiK > 7.5 && hiK < 8.5 ) {                                                    // the open loft: posts before the dark
+      float o = abs( fract( hiA / 1.7 ) - 0.5 );
+      hiC = mix( hiC * ( 0.7 + 0.5 * hiV( vec2( hiA * 1.1, hiY * 1.7 ) ) ), vec3( 0.42, 0.3, 0.19 ), ( 1.0 - step( 0.07, o ) ) * step( 0.5, hiW ) );
+    }
+    diffuseColor.rgb = hiC;
+    // (the shared light gives an upright wall in the shade almost nothing; a white one stands in the light of the sunlit ground and of the walls about it)
+    hiL += hiW * vec3( 0.72, 0.64, 0.54 );
+  }
+`;
+  function buildingMat() {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHiP; varying vec3 vHiN; varying vec2 vHiK; varying float vHiD;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvHiP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vHiN = normal; vHiK = uv; vHiD = - mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HISE_HEAD)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + HISE_LOOK)
+        .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= hiL;');
+    };
+    m.customProgramCacheKey = () => 'isunaHise';
+    return m;
+  }
+  function buildings(ctx) {
+    if (!ctx.isunaHise) return;
+    const m = buildingMat();
+    for (const g of ctx.isunaHise.values()) { if (g.empty) continue;
+      const o = new THREE.Mesh(g.geometry(), m); o.name = 'hise'; o.castShadow = true; o.receiveShadow = true; o.matrixAutoUpdate = false; o.updateMatrix(); ctx.root.add(o); }
+  }
+
+  // a flat panel on a face (a window, a bay's panes, a door): u along the face, y up, out from the wall; its uv from 0 to n across, 0 to 1 up
+  function panel(g, x, z, ang, L, W, face, u, y, w, h, out, col, k, n) {
     const c = Math.cos(ang), s = Math.sin(ang), P = (lx, ly, lz) => [x + lx * c - lz * s, ly, z + lx * s + lz * c];
     const sd = face === 0 || face === 2 ? 1 : -1, d = (face < 2 ? W : L) / 2 + out;
     const at = face < 2 ? (a, b) => P(a, b, sd * d) : (a, b) => P(sd * d, b, a);
-    const inn = face < 2 ? P(u, y + h / 2, sd * (d - 1)) : P(sd * (d - 1), y + h / 2, u);
-    g.quadO(at(u - w / 2, y), at(u + w / 2, y), at(u + w / 2, y + h), at(u - w / 2, y + h), col, inn);
+    const inn = face < 2 ? P(u, y + h / 2, sd * (d - 1)) : P(sd * (d - 1), y + h / 2, u), o = (k || 0) * 64;
+    g.quadO(at(u - w / 2, y), at(u + w / 2, y), at(u + w / 2, y + h), at(u - w / 2, y + h), col, inn, k === K.WOOD ? null : [[o, 0], [o + (n || 1), 0], [o + (n || 1), 1], [o, 1]]);
   }
   // a box standing out of a face (the rabsel)
   function bay(g, x, z, ang, L, W, face, y, w, h, d, col, colTop) {
@@ -72,42 +160,56 @@
     if (face < 2) { const o = sd * (W / 2 + d / 2); box(g, x - o * s, y, z + o * c, w, h, d, ang, col, colTop); }
     else { const o = sd * (L / 2 + d / 2); box(g, x + o * c, y, z + o * s, d, h, w, ang, col, colTop); }
   }
+  // a low gable roof of sheet metal, L x D its eaves: two slopes, a ridge cap, the boards under it, the open gables set back by set
+  function roof(g, x, y, z, L, D, h, rot, col, seed, set) {
+    const c = Math.cos(rot), s = Math.sin(rot), P = (a, b, o) => [x + a * c - o * s, y + b, z + a * s + o * c], inn = [x, y + h * 0.3, z], up = [x, y + h + 40, z];
+    for (const sd of [-1, 1]) {
+      const e0 = P(-L / 2, 0, sd * D / 2), e1 = P(L / 2, 0, sd * D / 2), r0 = P(-L / 2, h, 0), r1 = P(L / 2, h, 0), f0 = P(-L / 2, -0.12, sd * D / 2), f1 = P(L / 2, -0.12, sd * D / 2);
+      kind(g, K.METAL, y, seed); g.quadO(e0, e1, r1, r0, tint(col, sd < 0 ? 1 : 0.96), inn);
+      kind(g, K.WOOD, y, seed); g.quadO(e0, e1, f1, f0, tint(TIMBER, 0.7), inn);
+      g.quadO(f0, f1, P(L / 2, h - 0.12, 0), P(-L / 2, h - 0.12, 0), tint(TIMBER, 0.45), up);
+    }
+    const b = L / 2 - set, d = D / 2 * (1 - 0.12 / h);
+    kind(g, K.LOFT, y, seed);
+    for (const sd of [-1, 1]) g.triO(P(sd * b, 0, -d), P(sd * b, 0, d), P(sd * b, h - 0.12, 0), LOFT, inn);
+    kind(g, K.PLAIN); box(g, x, y + h - 0.05, z, L, 0.08, 0.4, rot, tint(col, 0.86), null, true);
+  }
 
   // ---- the farmhouse ----
+  // (the outline in OSM is drawn from the air, so it is the roof's: the walls stand in from it by the eaves)
   function house(g, b, i, T) {
-    const { x, z, ang } = b, L = b.L, W = b.W, A = L * W, [lo, hi] = lowHigh(x, z, L, W, ang);
+    const { x, z, ang } = b, ev = clamp(0.1 * Math.min(b.L, b.W), 0.5, 1.3), L = b.L - 2 * ev, W = b.W - 2 * ev, A = b.L * b.W, [lo, hi] = lowHigh(x, z, L, W, ang);
     const r = (k) => hash(i * 7.3 + k, x * 0.01 + z * 0.013);
     const fl = b.hgt ? clamp(Math.round(b.hgt / 2.9), 1, 3) : A < 45 ? 1 : A < 110 ? 2 : r(1) < 0.35 ? 3 : 2;
-    const wall = tint(WHITE, 0.93 + 0.1 * r(2)), FH = 2.75, base = Math.min(hi + 0.45, Math.max(lo + 1.0, hi - 1.5)), foot = Math.min(base, lo + 1.0);   // (on a slope the house is dug in uphill; the stone foot at most ~1 m, a whitewashed lower storey above it: popis #2098, najdba 9)
-    box(g, x, lo - 0.3, z, L + 0.3, foot - lo + 0.3, W + 0.3, ang, tint(STONE, 0.9 + 0.2 * r(3)), null, true);
-    if (base > foot) box(g, x, foot, z, L, base - foot, W, ang, tint(wall, 0.97), null, true);
-    box(g, x, base, z, L, FH, W, ang, wall, null, true);
+    const wall = tint(WHITE, 0.95 + 0.1 * r(2)), wood = tint(TIMBER, 0.85 + 0.3 * r(5)), FH = 2.75, base = Math.min(hi + 0.45, Math.max(lo + 1.0, hi - 1.5)), foot = Math.min(base, lo + 1.0);   // (on a slope the house is dug in uphill; the stone foot at most ~1 m, a whitewashed lower storey above it)
+    kind(g, K.STONE, lo, r(3)); box(g, x, lo - 0.3, z, L + 0.3, foot - lo + 0.3, W + 0.3, ang, tint(STONE, 0.95 + 0.2 * r(3)), null, true);
+    kind(g, K.PLASTER, foot, r(2));
+    box(g, x, foot, z, L, base - foot + FH, W, ang, wall, null, true);
     let top = base + FH, Lu = L, Wu = W;
-    if (fl > 1) { Lu = L + 0.4; Wu = W + 0.4; box(g, x, top, z, Lu, FH * (fl - 1), Wu, ang, tint(wall, 0.98), null); top += FH * (fl - 1); }
-    box(g, x, top, z, Lu + 0.2, 0.4, Wu + 0.2, ang, tint(CORNICE, 0.9 + 0.2 * r(4)), null); top += 0.4;
-    // the open loft: posts at the corners and the gap's dark inside
-    box(g, x, top, z, Lu - 0.5, 1.0, Wu - 0.5, ang, LOFT, null, true);
-    const n = vrNear(x, z), tx = n.i >= 0 ? T.px[n.i] : x, tz = n.i >= 0 ? T.pz[n.i] : z + 1, f = faceTo(x, z, ang, tx, tz);
-    const fw = f < 2 ? L : W, bw = f < 2 ? W : L;
-    // the windows: small ones below, a row above; the rabsel on the face to the road
+    if (fl > 1) { Lu = L + 0.3; Wu = W + 0.3; kind(g, K.PLASTER, foot, r(12)); box(g, x, top, z, Lu, FH * (fl - 1), Wu, ang, wall, null); top += FH * (fl - 1); }
+    kind(g, K.CORNICE, top); box(g, x, top, z, Lu + 0.3, 0.42, Wu + 0.3, ang, tint(CORNICE, 0.9 + 0.2 * r(4)), null); top += 0.42;
+    // the open loft under the roof
+    const lf = fl > 1 ? 0.95 : 0.4;
+    kind(g, K.LOFT, top); box(g, x, top, z, Lu - 0.4, lf, Wu - 0.4, ang, LOFT, null, true);
+    const n = vrNear(x, z), tx = n.i >= 0 ? T.px[n.i] : x, tz = n.i >= 0 ? T.pz[n.i] : z + 1, f = faceTo(x, z, ang, tx, tz), fw = f < 2 ? Lu : Wu, rab = fl > 1 && fw > 4.4;
+    // the windows, framed in timber: small ones below, a row above; the door and the rabsel on the face to the road
     for (const ff of [0, 1, 2, 3]) {
-      const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 4));
+      const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 3.4)), door = ff === f ? Math.floor(nW / 2) : -1;
       for (let k = 0; k < nW; k++) { const u = (k + 0.5) * wl / nW - wl / 2;
-        panel(g, x, z, ang, L, W, ff, u, base + 0.9, 0.8, 1.0, 0.03, DARK);
-        if (base - foot > 1.9) panel(g, x, z, ang, L, W, ff, u, base - 1.4, 0.7, 0.8, 0.03, DARK);
-        if (fl > 1 && !(ff === f && fw > 5)) panel(g, x, z, ang, Lu, Wu, ff, u, top - 0.4 - 1.9, 1.2, 1.2, 0.03, DARK); }
+        if (k === door && base - foot < 1.0) { kind(g, K.WOOD, base); panel(g, x, z, ang, L, W, ff, u, base, 1.15, 2.0, 0.04, tint(wood, 0.62), K.WOOD); }
+        else panel(g, x, z, ang, L, W, ff, u, base + 0.95, 0.85, 1.0, 0.04, wood, K.WINDOW);
+        for (let q = 1; q < fl; q++) if (!(rab && ff === f && q === fl - 1)) panel(g, x, z, ang, Lu, Wu, ff, u, base + FH * q + 0.75, 1.2, 1.45, 0.04, wood, K.WINDOW); }
     }
-    if (fl > 1 && fw > 5) { const w = Math.min(fw * 0.6, 9), y = top - 0.4 - 2.3;
-      bay(g, x, z, ang, Lu, Wu, f, y, w, 2.1, 0.6, tint(TIMBER, 0.9 + 0.2 * r(5)), CORNICE);
-      panel(g, x, z, ang, Lu, Wu, f, 0, y + 0.55, w - 0.6, 1.2, 0.61, DARK); }
+    if (rab) { const w = Math.min(fw - 1.4, Math.max(3, fw * 0.7), 10), y = base + FH * (fl - 1) + 0.35;
+      kind(g, K.WOOD, y); bay(g, x, z, ang, Lu, Wu, f, y, w, 2.3, 0.55, tint(wood, 0.9), CORNICE);
+      panel(g, x, z, ang, Lu, Wu, f, 0, y, w, 2.3, 0.57, wood, K.RABSEL, Math.max(3, Math.round(w / 0.85))); }
     // the roof: low, wide eaves, the ridge along the longer side
-    const along = L >= W, rL = (along ? Lu : Wu) + 2.6, rD = (along ? Wu : Lu) + 2.6, rh = 0.22 * Math.min(Lu, Wu) + 0.4;
-    const roof = tint(ROOFS[Math.floor(r(6) * ROOFS.length)], 0.92 + 0.14 * r(7)), ra = along ? ang : ang + Math.PI / 2;
-    gable(g, x, top + 1.0, z, rL, rD, rh, ra, roof, LOFT);
-    if (r(8) < 0.5) { const c = Math.cos(ra), s = Math.sin(ra), o = rL * 0.3 * (r(9) < 0.5 ? 1 : -1), px = x + c * o, pz = z + s * o, py = top + 1.0 + rh;
+    const along = L >= W, rL = along ? b.L : b.W, rD = along ? b.W : b.L, rh = 0.2 * rD + 0.25, sh = tint(ROOFS[Math.floor(r(6) * ROOFS.length)], 0.92 + 0.14 * r(7)), ra = along ? ang : ang + Math.PI / 2;
+    roof(g, x, top + lf, z, rL, rD, rh, ra, sh, r(13), ev);
+    if (r(8) < 0.5) { const c = Math.cos(ra), s = Math.sin(ra), o = rL * 0.3 * (r(9) < 0.5 ? 1 : -1), px = x + c * o, pz = z + s * o, py = top + lf + rh; kind(g, K.PLAIN);
       cyl(g, px, py - 0.2, pz, 0.04, 2.6, 4, TIMBER);
       flag2(g, [px, py + 2.3, pz], [px + 0.55 * s, py + 2.3, pz - 0.55 * c], 0.4, r(10) < 0.6 ? LUNGTA[1] : LUNGTA[Math.floor(r(11) * 5)]); }
-    st.houses++; void bw;
+    st.houses++;
   }
 
   // a cloth seen from both sides: its top edge a → b, h down
@@ -135,24 +237,24 @@
 
   // ---- the temple: white walls, the kemar band, a raised lantern and the serto on top; on a stone terrace ----
   function lhakhang(g, x, z, L, W, ang, fl, terrace) {
-    const [lo, hi] = lowHigh(x, z, L + 2 * terrace, W + 2 * terrace, ang), base = hi + 0.5, FH = 3.2;
-    box(g, x, lo - 0.5, z, L + 2 * terrace, base - lo + 0.5, W + 2 * terrace, ang, STONE, tint(STONE, 1.15), true);
-    box(g, x, base, z, L, FH * fl - 1.0, W, ang, WHITE, null, true);
+    const [lo, hi] = lowHigh(x, z, L + 2 * terrace, W + 2 * terrace, ang), base = hi + 0.5, FH = 3.2, SHEET = [0.58, 0.6, 0.6];
+    kind(g, K.STONE, lo, 0.4); box(g, x, lo - 0.5, z, L + 2 * terrace, base - lo + 0.5, W + 2 * terrace, ang, STONE, tint(STONE, 1.15), true);
+    kind(g, K.PLASTER, base, 0.2); box(g, x, base, z, L, FH * fl - 1.0, W, ang, WHITE, null, true);
     let top = base + FH * fl - 1.0;
-    box(g, x, top, z, L + 0.1, 1.0, W + 0.1, ang, KEMAR, null, true); top += 1.0;
-    box(g, x, top, z, L + 0.3, 0.3, W + 0.3, ang, CORNICE, null, true); top += 0.3;
+    kind(g, K.PLAIN); box(g, x, top, z, L + 0.1, 1.0, W + 0.1, ang, KEMAR, null, true); top += 1.0;
+    kind(g, K.CORNICE, top); box(g, x, top, z, L + 0.4, 0.42, W + 0.4, ang, CORNICE, null, true); top += 0.42;
     for (const ff of [0, 1, 2, 3]) { const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 3.5));
       for (let k = 0; k < nW; k++) { const u = (k + 0.5) * wl / nW - wl / 2;
-        panel(g, x, z, ang, L, W, ff, u, base + 1.2, 0.7, 1.1, 0.03, DARK);
-        if (fl > 1) panel(g, x, z, ang, L, W, ff, u, base + FH + 0.6, 1.0, 1.3, 0.03, DARK); } }
-    box(g, x, top, z, L - 1.0, 0.8, W - 1.0, ang, LOFT, null, true);
+        panel(g, x, z, ang, L, W, ff, u, base + 1.2, 0.8, 1.15, 0.04, TIMBER, K.WINDOW);
+        if (fl > 1) panel(g, x, z, ang, L, W, ff, u, base + FH + 0.4, 1.2, 1.5, 0.04, TIMBER, K.WINDOW); } }
+    kind(g, K.LOFT, top); box(g, x, top, z, L - 1.0, 0.8, W - 1.0, ang, LOFT, null, true);
     const along = L >= W, rL = Math.max(L, W) + 2.4, rD = Math.min(L, W) + 2.4, ra = along ? ang : ang + Math.PI / 2, rh = 0.2 * Math.min(L, W) + 0.5;
-    gable(g, x, top + 0.8, z, rL, rD, rh, ra, [0.58, 0.6, 0.6], LOFT);
+    roof(g, x, top + 0.8, z, rL, rD, rh, ra, SHEET, 0.1, 1.2);
     // the lantern (jabju) astride the ridge, its own little roof, the serto
     const yl = top + 0.8 + rh - 0.3, Ll = Math.min(L, W) * 0.4;
-    box(g, x, yl, z, Ll, 1.3, Ll, ang, WHITE); box(g, x, yl + 1.0, z, Ll + 0.1, 0.35, Ll + 0.1, ang, KEMAR);
-    gable(g, x, yl + 1.35, z, Ll + 1.4, Ll + 1.4, 0.7, ra, [0.58, 0.6, 0.6], LOFT);
-    cyl(g, x, yl + 1.9, z, 0.32, 0.5, 8, GOLD); cyl(g, x, yl + 2.4, z, 0.26, 1.3, 8, GOLD, GOLD, 0.03);
+    kind(g, K.PLASTER, yl - 2, 0.6); box(g, x, yl, z, Ll, 1.3, Ll, ang, WHITE); kind(g, K.PLAIN); box(g, x, yl + 1.0, z, Ll + 0.1, 0.35, Ll + 0.1, ang, KEMAR);
+    roof(g, x, yl + 1.35, z, Ll + 1.4, Ll + 1.4, 0.7, ra, SHEET, 0.1, 0.6);
+    kind(g, K.PLAIN); cyl(g, x, yl + 1.9, z, 0.32, 0.5, 8, GOLD); cyl(g, x, yl + 2.4, z, 0.26, 1.3, 8, GOLD, GOLD, 0.03);
     st.temples++;
     return { lo, hi, top: yl + 3.6, base };
   }
@@ -160,12 +262,12 @@
   // ---- the chorten: three white steps, the red band, the dome, the gilded spire ----
   function chorten(g, x, z, S, ang) {
     const [lo, hi] = lowHigh(x, z, S, S, ang); let y = hi + 0.1;
-    box(g, x, lo - 0.3, z, S, y - lo + 0.3 + 0.9, S, ang, WHITE, null, true); y += 0.9;
-    box(g, x, y, z, S * 0.82, 0.8, S * 0.82, ang, tint(WHITE, 0.97)); y += 0.8;
-    box(g, x, y, z, S * 0.66, 0.45, S * 0.66, ang, KEMAR); y += 0.45;
-    box(g, x, y, z, S * 0.6, 0.5, S * 0.6, ang, WHITE); y += 0.5;
+    kind(g, K.PLASTER, y, 0.3); box(g, x, lo - 0.3, z, S, y - lo + 0.3 + 0.9, S, ang, WHITE, null, true); y += 0.9;
+    kind(g, K.PLASTER, y - 0.4, 0.5); box(g, x, y, z, S * 0.82, 0.8, S * 0.82, ang, tint(WHITE, 0.97)); y += 0.8;
+    kind(g, K.PLAIN); box(g, x, y, z, S * 0.66, 0.45, S * 0.66, ang, KEMAR); y += 0.45;
+    kind(g, K.PLASTER, y - 2, 0.7); box(g, x, y, z, S * 0.6, 0.5, S * 0.6, ang, WHITE); y += 0.5;
     cyl(g, x, y, z, S * 0.3, 1.2, 10, WHITE, WHITE, S * 0.2); y += 1.2;
-    box(g, x, y, z, S * 0.22, 0.4, S * 0.22, ang, KEMAR); y += 0.4;
+    kind(g, K.PLAIN); box(g, x, y, z, S * 0.22, 0.4, S * 0.22, ang, KEMAR); y += 0.4;
     cyl(g, x, y, z, S * 0.09, 1.9, 8, GOLD, GOLD, 0.03);
     st.temples++;
     return { lo, top: y + 1.9 };
@@ -322,14 +424,14 @@
     let ch = null, lh = null;
     blds.forEach((b, i) => {
       if (!b.own) return;
-      const g = ctx.scen.get(b.x, b.z);
+      const g = hiseOf(ctx, b.x, b.z);
       if (near(b, CHORTEN, 2)) { ch = chorten(g, b.x, b.z, Math.min(b.L, b.W), b.ang); ch.x = b.x; ch.z = b.z; return; }
       if (near(b, LHAKHANG, 2)) { lh = lhakhang(g, b.x, b.z, b.L, b.W, b.ang, 2, 0.6); lh.x = b.x; lh.z = b.z; lh.b = b; return; }
       house(g, b, i, T);
     });
     // Tamchog Lhakhang, facing down to the river and the road
     const n = vrNear(TAMCHOG.x, TAMCHOG.z), ang = n.i >= 0 ? Math.atan2(T.pz[n.i] - TAMCHOG.z, T.px[n.i] - TAMCHOG.x) - Math.PI / 2 : 0;
-    const tm = lhakhang(ctx.scen.get(TAMCHOG.x, TAMCHOG.z), TAMCHOG.x, TAMCHOG.z, TAMCHOG.L, TAMCHOG.W, ang, 2, 2.5);
+    const tm = lhakhang(hiseOf(ctx, TAMCHOG.x, TAMCHOG.z), TAMCHOG.x, TAMCHOG.z, TAMCHOG.L, TAMCHOG.W, ang, 2, 2.5);
     if (ctx.CR) ctx.CR.block(TAMCHOG.x, TAMCHOG.z, TAMCHOG.L + 6, TAMCHOG.W + 6, ang);
     // its flags: strings from the lantern down to poles around it, white manidar in an arc below it towards the river
     const c = Math.cos(ang), s = Math.sin(ang), P = (u, v) => [TAMCHOG.x + u * c - v * s, TAMCHOG.z + u * s + v * c];
@@ -363,6 +465,7 @@
     roadFlags(ctx);
     mouths(ctx);
     terraces(ctx, CELLS || fieldCells());
+    buildings(ctx);
     World.isunaKraj = { stats: Object.assign({}, st), tamchog: { x: TAMCHOG.x, z: TAMCHOG.z, ang, y: tm.base }, vas: lh ? { x: lh.x, z: lh.z, y: lh.base } : null };
   }
 
