@@ -24,6 +24,22 @@
   const hash = (a, b) => { let h = Math.imul((a * 73856093) ^ (b * 19349663), 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca77); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 
   // ---- a raster of polygons (even-odd, holes included) on a grid: fills M[k] = v where the cell centre lies inside ----
+  /* ---- single surfaces as OpenStreetMap has them (extract of 25. 12. 2026, ODbL): a ring is known by the mean of its corners, a path by its class and first point ---- */
+  // the loose car parks (surface gravel or unpaved: ways 433270360, 1193852235, 433270356, 439928582, 1208190872, 1555333561)
+  const MT_GRAVEL = [[-20.2, -4.3], [-327.4, -289.4], [-277.4, -1145.6], [-272.0, -894.8], [132.0, -1759.9], [-375.7, -2029.0]];
+  // the beach volleyball courts (surface sand: ways 440416969, 440416968, 440023379, 440416971, 440416970, 1208644097)
+  const MT_COURTS = [[15.2, 158.3], [8.9, 128.2], [-3.0, 77.4], [27.0, 219.7], [21.8, 189.1], [368.6, -444.8]];
+  const mtIs = (tab, ring) => { let x = 0, z = 0; for (const p of ring) { x += p[0] / ring.length; z += p[1] / ring.length; } return tab.some(q => Math.hypot(q[0] - x, q[1] - z) < 2); };
+  // the paths that are not plain asphalt or have a width of their own: [class, first point, surface ('' asphalt), half the width (0: the usual)]
+  const MT_PATHS = [['footway', -106.8, 396.1, 'concrete', 0], ['path', -114.3, 388.4, 'wood', 0], ['path', -444.3, -598.2, 'dirt', 0], ['footway', -525.1, -424.4, 'slabs', 0], ['footway', -343.7, -1222.5, 'slabs', 0],
+    ['footway', -467, -345.7, 'concrete', 0], ['steps', -460.8, -348.6, 'concrete', 0], ['pedestrian', -416.7, -669, '', 2], ['pedestrian', -452.8, -325.6, '', 2], ['pedestrian', -389.4, -323.2, '', 2],
+    ['pedestrian', -445.3, -488.8, '', 1.5], ['pedestrian', -443.9, -541.5, '', 1.5], ['cycleway', -220.1, 365.1, '', 1.5]];
+  const MT_PCOL = { '': [1.0, 0.98, 0.95], concrete: [0.72, 0.73, 0.74], slabs: [0.84, 0.82, 0.76], dirt: [0.85, 0.7, 0.5], wood: [1.22, 1.05, 0.82] };   // (times the road's asphalt picture, or the slabs' for concrete and slabs)
+  // the floating boardwalk between the two ponds (way 697836073: bridge=boardwalk, bridge:structure=floating); the path on it (440416973) is not drawn on the ground
+  const MT_DECK = [[-69.9, -407], [-74.5, -400.7], [-78.4, -394.5], [-82.9, -389.8], [-87.3, -385.4], [-92.1, -381.2], [-97.1, -378.1], [-104.6, -374.1], [-110.4, -371.9], [-115.3, -370.3], [-121.3, -369], [-125.9, -368.7], [-132, -369.4],
+    [-131.9, -372.7], [-134, -373], [-134.3, -369.6], [-162.1, -372.3], [-161.3, -381.5], [-163.6, -381.8], [-166.5, -358.8], [-165, -358.7], [-163.6, -358.6], [-163.4, -360.6], [-163, -364.2], [-162.7, -367.4], [-125.6, -363], [-117.7, -364],
+    [-111.7, -365.4], [-104.9, -367.9], [-99.6, -370.4], [-95.7, -367.4], [-92.8, -370.4], [-89.1, -374.5], [-84.2, -379.9], [-79.4, -385.2], [-75.5, -389.4], [-72.8, -392.7], [-68.2, -400.6]];
+  const mtOnDeck = (c0, pts) => { const a = pts[0], b = pts[pts.length - 1]; return c0 === 'footway' && Math.hypot(a[0] + 67.6, a[1] + 404.9) < 1 && Math.hypot(b[0] + 164.8, b[1] + 369.2) < 1; };
   function rasterPoly(M, G, rings, v) {
     let z0 = 1e9, z1 = -1e9; for (const r of rings) for (const p of r) { z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
     const j0 = Math.max(0, Math.floor((z0 - G.z0) / G.c)), j1 = Math.min(G.nz - 1, Math.ceil((z1 - G.z0) / G.c)), xs = [];
@@ -63,7 +79,8 @@
       const v = a >= 0 && b >= 0 && a < LC.nx && b < LC.nz ? lcA[b * LC.nx + a] : 0; kind[j * G.nx + i] = v === 3 ? 0 : v; }
     const LU = { sand: 4, beach: 4, parking: 5, pedestrian: 8, plaza: 8, garden: 6, flowerbed: 6, pitch: 7, grass: 0, park: 0, wood: 1, scrub: 1 };
     for (const [cl, ring] of D.lu) if (LU[cl] != null) rasterPoly(kind, G, [ring], LU[cl]);
-    const sdW = chamfer(G, (k) => wet[k] === 1), sdL = chamfer(G, (k) => wet[k] === 0);   // (to the water; to the land)
+    const pond = wet.slice(); rasterPoly(pond, G, [MT_DECK], 1);   // (under the floating boardwalk the two ponds are one water; G.wet stays as OpenStreetMap has the ponds: the plants' random numbers go by it)
+    const sdW = chamfer(G, (k) => wet[k] === 1), sdL = chamfer(G, (k) => pond[k] === 0);   // (to the water; to the land)
     // distance to the circuit's centre line: its samples seeded, then the chamfer
     const seedT = new Uint8Array(n); for (let i = 0; i < T.N; i++) { const a = Math.round((T.px[i] - G.x0) / c), b = Math.round((T.pz[i] - G.z0) / c); if (a >= 0 && b >= 0 && a < G.nx && b < G.nz) seedT[b * G.nx + a] = 1; }
     const dT = chamfer(G, (k) => seedT[k] === 1);
@@ -84,8 +101,8 @@
       return Math.sqrt(best); };
     const H = new Float32Array(n), SD = new Float32Array(n);
     for (let k = 0; k < n; k++) {
-      let sd = wet[k] ? -sdL[k] : sdW[k];
-      if (Math.abs(sd) < 14) { const e = edgeD(G.x0 + (k % G.nx) * c, G.z0 + Math.floor(k / G.nx) * c); if (e < 15) sd = wet[k] ? -e : e; }
+      let sd = pond[k] ? -sdL[k] : sdW[k];
+      if (Math.abs(sd) < 14) { const e = edgeD(G.x0 + (k % G.nx) * c, G.z0 + Math.floor(k / G.nx) * c); if (e < 15) sd = pond[k] ? -e : e; }
       SD[k] = sd;   // (+ on the land, metres to the waterline)
       // the height, from the distance to the water only near its edge (a smooth waterline): the bed under the water, the bank rising out of it,
       // steep (3 m) beside the circuit, where the verges stay level with the road, gentle (9 m) elsewhere
@@ -322,9 +339,9 @@
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
     }
     // the car parks (asphalt), the plazas (paving) and the beaches (sand): OSM outlines, a few cm over the ground
-    const OV = { parking: [C.tex.asphalt, [0.8, 0.8, 0.82], 8], pedestrian: [C.tex.paving, [0.95, 0.93, 0.88], 3], plaza: [C.tex.paving, [0.95, 0.93, 0.88], 3], sand: [C.tex.sand, [1.0, 0.95, 0.8], 6], beach: [C.tex.sand, [1.0, 0.95, 0.8], 6] };
+    const OV = { parking: [C.tex.asphalt, [0.8, 0.8, 0.82], 8], gravel: [C.tex.makadam, [0.82, 0.88, 1.03], 5], pedestrian: [C.tex.paving, [0.95, 0.93, 0.88], 3], plaza: [C.tex.paving, [0.95, 0.93, 0.88], 3], sand: [C.tex.sand, [1.0, 0.95, 0.8], 6], beach: [C.tex.sand, [1.0, 0.95, 0.8], 6] };
     const ov = {}, near = C.near;
-    for (const [cl, ring] of C.D.lu) { const o = OV[cl]; if (!o || ring.length < 3) continue;
+    for (const [lu, ring] of C.D.lu) { const cl = lu === 'parking' && mtIs(MT_GRAVEL, ring) ? 'gravel' : lu === 'pitch' && mtIs(MT_COURTS, ring) ? 'sand' : lu, o = OV[cl]; if (!o || ring.length < 3) continue;
       const pts = ring.map(p => new THREE.Vector2(p[0], p[1])); if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
       let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) { continue; }
       const key = cl === 'beach' ? 'sand' : cl === 'plaza' ? 'pedestrian' : cl, g = ov[key] || (ov[key] = new K.Chunks(256, true));
@@ -717,8 +734,9 @@
     C.roadMask = (x, z) => { const i = Math.round((x - G.x0) / G.c), j = Math.round((z - G.z0) / G.c); return i >= 0 && j >= 0 && i < G.nx && j < G.nz && rm[j * G.nx + i] === 1; };
     for (const [cls, hw, lv, pts] of D.roads) {
       if (lv || mtOnBrv(pts)) continue;   // (the two paths of the footbridge at 2437 m are drawn as the bridge: mtBrv)
-      const c0 = cls.split('.')[0], isPath = /^(footway|path|cycleway|steps|pedestrian|track)$/.test(c0), half = isPath ? Math.min(hw, 1.1) : hw, up = isPath ? 0.04 : 0.055;
-      const tgt = isPath ? path : road, col = isPath ? (c0 === 'cycleway' ? [0.62, 0.6, 0.58] : [0.84, 0.82, 0.76]) : [0.82, 0.82, 0.84];
+      const c0 = cls.split('.')[0], isPath = /^(footway|path|cycleway|steps|pedestrian|track)$/.test(c0), hm = isPath ? Math.min(hw, 1.1) : hw, up = isPath ? 0.04 : 0.055;
+      const own = isPath && MT_PATHS.find(q => q[0] === c0 && Math.hypot(q[1] - pts[0][0], q[2] - pts[0][1]) < 1), surf = own ? own[3] : '', half = own && own[4] || hm;   // (hm: what is kept free of trees goes by the usual width)
+      const tgt = surf === 'concrete' || surf === 'slabs' ? path : road, col = isPath ? MT_PCOL[surf] : [0.82, 0.82, 0.84], deck = mtOnDeck(c0, pts);
       // densify, drop the parts on the circuit's corridor or in a junction's leg
       const P = []; for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let q = 0; q < n; q++) P.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]); }
       P.push(pts[pts.length - 1]);
@@ -742,9 +760,11 @@
         }
         run = [];
       };
+      if (deck) mtDeck(scen);
       for (const p of P) {
+        if (deck) { mk(p[0], p[1], hm + 1); exclPush(p[0], p[1], 3.5, 1); continue; }
         const q = near(p[0], p[1]), atC = q.d < (isPath ? 1.5 : 1.0), bad = atC || p[0] < G.x0 || p[1] < G.z0 || p[0] > G.x1 || p[1] > G.z1 || inLeg(p[0], p[1]) || mtGround(p[0], p[1]) < WL + 0.2;
-        if (bad) { flush(atC); byC = atC; } else { run.push(p); mk(p[0], p[1], half + 1); }
+        if (bad) { flush(atC); byC = atC; } else { run.push(p); mk(p[0], p[1], hm + 1); }
       }
       flush();
     }
@@ -757,14 +777,14 @@
     const carG = mtCarGeo(), cars = new K.IChunks(carG, new THREE.MeshLambertMaterial({ vertexColors: true }), 192), R = rng(767);
     const CARC = [[0.9, 0.9, 0.9], [0.62, 0.64, 0.68], [0.5, 0.52, 0.55], [0.74, 0.14, 0.13], [0.24, 0.4, 0.7], [0.78, 0.78, 0.8], [0.72, 0.68, 0.58], [0.95, 0.95, 0.95]];
     let nCars = 0;
-    for (const [cl, ring] of D.lu) { if (cl !== 'parking') continue;
+    for (const [cl, ring] of D.lu) { if (cl !== 'parking') continue; const loose = mtIs(MT_GRAVEL, ring);
       let best = 0, ux = 1, uz = 0; for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; } }
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       const vx = -uz, vz = ux, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ext = Math.hypot(x1 - x0, z1 - z0) / 2;
       for (let a = -ext; a < ext; a += 2.6) for (let b = -ext; b < ext; b += 6.2) {
         const row = Math.round(b / 6.2), x = cx + ux * a + vx * b, z = cz + uz * a + vz * b;
         if (!K.inPoly(ring, x, z) || K.polyDist(ring, x, z) < 1.5 || near(x, z).d < 2) continue;
-        const now = !C.excluded(x, z), ins = ring.length > 2;   // (the bay lines by what stands now, the cars' random numbers by what stood: each car keeps its bay)
+        const now = !C.excluded(x, z), ins = ring.length > 2 && !loose;   // (the bay lines by what stands now, the cars' random numbers by what stood: each car keeps its bay)
         if (now && ins && Math.abs(row) % 2 === 0) { const g = mark.get(x, z), yb = Math.max(mtGround(x, z), WL + 0.05) + 0.06, p = (s, t) => [x + ux * s + vx * t, yb, z + uz * s + vz * t]; g.quadUp(p(-1.3, -2.6), p(-1.18, -2.6), p(-1.18, 2.6), p(-1.3, 2.6), [W1, W1, W1, W1]); }
         if (C.excluded(x, z, true)) continue;
         if (R() < 0.5 && C.near(x, z).d < 260) { const yaw = Math.atan2(vz, vx) + (R() < 0.5 ? Math.PI : 0) + (R() - 0.5) * 0.06, col = CARC[Math.floor(R() * CARC.length)], k = 0.85 + 0.25 * R();
@@ -773,11 +793,23 @@
     }
     cars.addTo(root, true); C.out.parkedCars = nCars;
   }
-  function mtCarGeo() {   // a parked car (4.4 m long along x, 1.8 m wide): the body in the instance colour, dark glass, black tyres
-    const g = new GB(), W1 = [1, 1, 1], gl = [0.12, 0.15, 0.18], tyre = [0.06, 0.06, 0.07];
-    box(g, 0, 0.3, 0, 4.4, 0.64, 1.78, 0, W1, W1, true); box(g, -0.2, 0.94, 0, 2.3, 0.56, 1.6, 0, gl, W1, true);
-    for (const z of [-0.8, 0.8]) box(g, 0, 0.0, z, 3.4, 0.6, 0.24, 0, tyre, tyre, true);   // (both wheels of a side in one dark block)
-    const geo = g.geometry(); return geo;
+  function mtDeck(scen) {   // the boardwalk: a flat deck a step over the water, its sides down into it
+    const g = scen.get(-115, -385), y = WL + 0.35, W = [0.56, 0.5, 0.42], S = [0.24, 0.21, 0.18], pts = MT_DECK.map(p => new THREE.Vector2(p[0], p[1])), v = (p, h) => [p.x, h, p.y];
+    if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
+    for (const f of THREE.ShapeUtils.triangulateShape(pts, [])) g.triUp(v(pts[f[0]], y), v(pts[f[1]], y), v(pts[f[2]], y), [W, W, W]);
+    for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length], ex = q.x - p.x, ez = q.y - p.y, L = Math.hypot(ex, ez) || 1;
+      g.quadO(v(p, y), v(q, y), v(q, WL - 0.1), v(p, WL - 0.1), S, [(p.x + q.x) / 2 - ez / L, y, (p.y + q.y) / 2 + ex / L]); }   // (counter-clockwise: the inside is on the left)
+  }
+  function mtCarGeo() {   // a parked car (4.5 m long along x, 1.8 m wide): the body in the instance colour with a sloped bonnet and tail, a tapered dark glasshouse, a roof, round dark wheels
+    const g = new GB(), W1 = [1, 1, 1], gl = [0.12, 0.15, 0.18], tyre = [0.06, 0.06, 0.07], M = [0, 0.6, 0];
+    const P = [[2.2, 0.25], [2.25, 0.62], [0.95, 0.92], [-2.1, 0.95], [-2.25, 0.6], [-2.2, 0.25]], hw = 0.89;
+    for (const z of [-hw, hw]) for (let k = 1; k + 1 < P.length; k++) g.triO([P[0][0], P[0][1], z], [P[k][0], P[k][1], z], [P[k + 1][0], P[k + 1][1], z], W1, M);
+    for (let k = 0; k + 1 < P.length; k++) { const [ax, ay] = P[k], [bx, by] = P[k + 1]; g.quadO([ax, ay, -hw], [bx, by, -hw], [bx, by, hw], [ax, ay, hw], W1, M); }
+    const lo = [[0.95, -0.8], [0.95, 0.8], [-1.45, 0.8], [-1.45, -0.8]], hi = [[0.2, -0.62], [0.2, 0.62], [-0.95, 0.62], [-0.95, -0.62]], at = (p, y) => [p[0], y, p[1]];
+    for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; g.quadO(at(lo[k], 0.92), at(lo[n], 0.92), at(hi[n], 1.42), at(hi[k], 1.42), gl, [-0.3, 0.9, 0]); }
+    g.quadO(at(hi[0], 1.42), at(hi[1], 1.42), at(hi[2], 1.42), at(hi[3], 1.42), W1, M);
+    for (const x of [-1.35, 1.35]) for (const z of [-0.9, 0.9]) { const w = (q) => [x + 0.32 * Math.cos(q * TAU / 6), 0.32 + 0.32 * Math.sin(q * TAU / 6), z]; for (let q = 1; q < 5; q++) g.triO(w(0), w(q), w(q + 1), tyre, [x, 0.32, 0]); }
+    return g.geometry();
   }
 
   /* ---- the buildings of the island and round it (OSM outlines and heights): walls in their kind's colours, a band of windows on every
