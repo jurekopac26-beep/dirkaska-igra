@@ -29,7 +29,7 @@
     if (B.m.size > 60) B.m.clear(); B.i.push(dod(a, ca, u), dod(b, cb, v), dod(c, cc, w));
   }
   /* kos mreže za drobnarije ob cesti (softScen in podobni; ne bere ga nihče drug): šopi v njem postanejo trava in grmi, zaplate dobijo mehak rob.
-     Prestreže se šele tri, ki ga kliče triO: tako velja tudi obarvanje prog, ki triO ovijejo same (Kanarski otoki, Hiva Oa) */
+     Prestreže se šele tri, ki ga kliče triO: tako velja tudi obarvanje prog, ki triO ovijejo same (Canaries, Hiva) */
   function kos(g) {
     if (g.mehko !== undefined) return g; const st = zacni(); g.mehko = !!st; if (!st) return g; const prej = g.triO, tri = g.tri; let Z = null;
     const pol = v => v === Z[0] || v === Z[1] || v === Z[2] ? 1.6 : 0;

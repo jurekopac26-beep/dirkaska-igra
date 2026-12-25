@@ -201,7 +201,7 @@ const World = (function () {
   }
   class Chunks {
     constructor(size, uv) { this.size = size; this.map = new Map(); this.uv = !!uv; }
-    get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); this.map.set(k, g); } return g; }
+    get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); g.tla = true; this.map.set(k, g); } return g; }
     addTo(group, mat, cast, recv) { for (const g of this.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); } }
   }
 
@@ -428,6 +428,7 @@ const World = (function () {
     }
   }
   function cone(g, cx, cy, cz, r, h, sides, col, colTip, rot) {
+    if (g.tla && sides > 4 && sides < 8 && World.vrste && World.vrste.stozec(cx, cy, cz, r, h, sides, col, rot)) return;   // (a low green or straw cone in the ground's chunks = a tuft of grass or a low shrub)
     const apex = [cx, cy + h, cz], inn = [cx, cy + h * 0.3, cz], L = Math.hypot(r, h) || 1, ny = r / L, nh = h / L;
     for (let i = 0; i < sides; i++) {
       const a0 = rot + i / sides * TAU, a1 = rot + (i + 1) / sides * TAU;
@@ -472,6 +473,7 @@ const World = (function () {
   const ICO_F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
   function ico(g, cx, cy, cz, r, sy, col, r_, jit) {
     const vs = ICO_V.map(v => { const k = 1 + (r_() - 0.5) * jit; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; });
+    if (g.tla && World.vrste && World.vrste.krogla(cx, cy, cz, r, sy, col)) return;   // (a green ball in the ground's chunks = a leafy shrub: js/world-vrste.js; the same draws)
     const inn = [cx, cy, cz];
     if (ROCK_SMOOTH) {   // soft, rounded shading (bushes and small stones on the forest circuit)
       const sc = (p) => { const k = 0.82 + 0.3 * ((p[1] - cy) / (r * sy) * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
@@ -493,6 +495,7 @@ const World = (function () {
   const ICO0 = { V: ICO_V, F: ICO_F };
   function puff(g, cx, cy, cz, r, sy, col, r_, jit, lo, hi, fine) {   // soft round clump of foliage (icosphere, smooth normals; fine: subdivided once): dark underneath, warm and sunlit on top
     const M = fine ? ICO1 : ICO0, V = M.V.map(v => { const k = 1 + (r_() - 0.5) * jit; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; }), inn = [cx, cy, cz];
+    if (g.tla && World.vrste && World.vrste.krogla(cx, cy, cz, r, sy, col)) return;   // (as in ico)
     const sc = (p, v) => { const t = v[1] * 0.5 + 0.5, k = lo + (hi - lo) * t * t; return [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)]; };
     const nn = (v) => { const x = v[0], y = v[1] / sy + 0.25, z = v[2], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };   // (normals tipped up a little: the sun reaches over the top)
     const C = M.V.map((v, k) => sc(V[k], v)), Nn = M.V.map(nn);

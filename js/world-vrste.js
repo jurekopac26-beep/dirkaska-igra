@@ -13,7 +13,7 @@
   const DOMET = [55, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
-  let S = null; API.sync.push(() => { S = null; });
+  let S = null, Z = [[], []]; API.sync.push(() => { S = null; Z = [[], []]; });
 
   /* ---------------- 1. snovi ---------------- */
   // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
@@ -92,7 +92,7 @@
   // IChunks.addTo vpraša ob vsaki skupini rastlin: null = stara oblika, sicer { geo, mat } za ploskve daljave in dodaj(mreža kosa, cx, cz)
   function za(ic) {
     const T = API.T, def = T && T.def; if (IZKLOP || !def || !World.rastje || !World.rastje.prava(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
-    const m = mere(ic), v = m && vrsta(def.id, m); if (!v) return null;
+    const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (!v) return null;
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
     return ownRnd(() => {
       const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
@@ -104,7 +104,26 @@
       S.ics.push(V); return V;
     });
   }
-  function* finish(o) { yield* drevesa(o); if (World.podrast) yield* World.podrast.finish(o); }
+  /* zelene krogle, ki jih graditelji zlagajo naravnost v mrežo tal (ico v Chunks): grm iz listja na istem mestu, iste velikosti in barve. Nizke blazine gredo
+     k podrasti (js/world-podrast.js), višje so rastline kot druge: blizu oblika, daleč slika. Rjavkasto zelene so suhe grmovnice (makija). */
+  function krogla(x, y, z, r, sy, c) {
+    const d = API.T && API.T.def; if (IZKLOP || !d || r < 0.25 || r > 4.5 || c[1] < c[0] * 1.04 || c[1] < c[2] * 1.15 || !World.rastje || !World.rastje.prava(d)) return false;
+    const h = 1.5 * r * sy; y -= 0.5 * r * sy; if (h < 0.85 && World.podrast && World.podrast.sop(1, x, y, z, r, h, c, API.crH(x, z, 5) * 6.283)) return true;
+    Z[c[0] > c[1] * 0.82 ? 1 : 0].push(x, y, z, r, h, c[0], c[1], c[2]); return true;
+  }
+  function stozec(x, y, z, r, h, n, c, a) {   // nizek zelen ali slamnat stožec: pet stranic = šop trave, šest ali sedem = blazina (drugo, npr. senčniki in špice streh, ostane)
+    if (IZKLOP || !World.podrast || r < 0.2 || r > 1.4 || h < 0.15 || h > 1.9 || c[1] < c[0] * 0.82 || c[1] > c[0] * 2.4 || c[1] < c[2] * 1.25) return false;
+    return World.podrast.sop(n > 5 ? 1 : 0, x, y, z, r, h, c, a || 0);
+  }
+  function grmi(o) {
+    Z.forEach((L, k) => {
+      if (!L.length) return; const c = [0, 0, 0], g = new API.GB(); for (let i = 0; i < L.length; i++) if (i % 8 > 4) c[i % 8 - 5] += L[i] * 8 / L.length;
+      API.ico(g, 0, 0.5, 0, 1, 0.5, c, () => 0.5, 0); const ic = new API.IChunks(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 256); ic.vrsta = k ? 'makija' : 'grm';
+      for (let i = 0; i < L.length; i += 8) ic.add(L[i], L[i + 1], L[i + 2], API.crH(L[i], L[i + 2], 5) * 6.283, L[i + 3], L[i + 4], c.map((q, e) => L[i + 5 + e] / q * 0.78), true);   // (nizek grm senči sam sebe manj kot krošnja: LUC je zanj premočen)
+      ic.addTo(o.root, true);
+    }); Z = [[], []];
+  }
+  function* finish(o) { ownRnd(() => grmi(o)); yield* drevesa(o); if (World.podrast) yield* World.podrast.finish(o); }
   function* drevesa(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
     const st = S; if (!st) return; const K = NAJVEC[st.tier], grp = ownRnd(() => new THREE.Group()); grp.name = 'vrste'; grp.matrixAutoUpdate = false;
     for (const V of st.ics) {
@@ -141,5 +160,5 @@
     st.bliz.value.set(p.x, p.y, p.z, st.R);
   }
 
-  World.vrste = { za, finish, atlas, geo, IZKLOP, DOMET, NAJVEC, stanje: () => S };
+  World.vrste = { za, krogla, stozec, finish, atlas, geo, IZKLOP, DOMET, NAJVEC, stanje: () => S };
 })();
