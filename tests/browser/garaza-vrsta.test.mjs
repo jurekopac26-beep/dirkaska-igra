@@ -35,7 +35,7 @@ try {
 
   // 2. and 3.
   const R = await page.evaluate(() => { const [A, K] = __garage.ROWS, M = (id) => Core.MODELS.find(m => m.id === id); return { a: A, k: K, all: A.length + K.length === __garage.ORDER.length && __garage.ORDER.every(id => A.includes(id) !== K.includes(id)), cat: __garage.ORDER.filter(id => M(id).cat === 'tovornjaki').every(id => K.includes(id)) }; });
-  T.check(`every vehicle in one half (${R.a.length} cars, ${R.k.length} large), the category tovornjaki among the large ones`, R.all && R.cat && R.k.length >= 7, JSON.stringify(R.k));
+  T.check(`every vehicle in one half (${R.a.length} cars, ${R.k.length} large), the category tovornjaki and all the monster trucks among the large ones`, R.all && R.cat && R.k.length >= 10 && ['goljat', 'mamut', 'nosorogmt', 'slonmt'].every(id => R.k.includes(id)), JSON.stringify(R.k));
   // (all round in one half: the cars it showed and the buttons' pictures at each tap, looked at in the tap's own task)
   const round = (n) => page.evaluate(async (n) => { const cars = [], bad = []; let ready = 0; for (let k = 0; k < n; k++) { document.getElementById('g-next').click(); cars.push(__garage.S.car); const p = pics(); ready += p.filter(x => x === 'ready').length; if (p.some(x => x !== 'own' && x !== 'ready')) bad.push(__garage.S.car + ' ' + p); if (k % 8 === 7) await new Promise(r => setTimeout(r, 0)); } return { cars, bad, ready }; }, n);
   const s0 = await st(), ca = await round(R.a.length), s1 = await st();
