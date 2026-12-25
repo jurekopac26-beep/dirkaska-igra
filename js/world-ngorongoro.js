@@ -58,7 +58,13 @@
     const fl = sstep(1880, 1830, A) * 0.7; R = lerp(R, 0.61, fl); G = lerp(G, 0.54, fl); B = lerp(B, 0.43, fl);   // (the floor's short grass)
     const gm = (s5 - 0.5) * 0.16 + (q - 0.5) * 0.12; R += gm; G += gm * 0.9; B += gm * 0.7;   // (the bunch grass: lighter where it stands thick, darker where it thins; two scales)
     const soil = sstep(0.6, 0.86, q * 0.72 + f * 0.28) * 0.55; R = lerp(R, 0.51, soil); G = lerp(G, 0.37, soil); B = lerp(B, 0.25, soil);   // (the red-brown soil, bare in soft patches)
-    const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.36, sh); G = lerp(G, 0.39, sh); B = lerp(B, 0.17, sh);
+    // under the bush no bare grey: last season's tall grass gone straw and olive, the red-brown volcanic soil open between the tufts and wherever the
+    // face is steep, a thin green undergrowth in the patches where the bush is thick (two scales, so it is not one tone from foot to rim);
+    // the straw and the undergrowth in the ratios of the dry season's Sentinel-2 scenes on the screen's scale (js/world-realizem5.js: G/R 0.87 and 0.92,
+    // B/R 0.78 and 0.82), the soil in the murram's (0.77)
+    const sh = vrLCf(x, z, 2) * 0.85;
+    if (sh > 0) { const u = P.c5(x * 0.55, z * 0.55), so = clamp(sstep(0.48, 0.72, s5 * 0.55 + u * 0.45) * 0.8 + sstep(0.86, 0.6, ny) * 0.3, 0, 0.9), gn = sstep(0.5, 0.75, P.c5(x * 0.9, z * 0.9)) * 0.55;
+      R = lerp(R, lerp(lerp(0.58, 0.45, gn), 0.5, so), sh); G = lerp(G, lerp(lerp(0.505, 0.425, gn), 0.395, so), sh); B = lerp(B, lerp(lerp(0.435, 0.355, gn), 0.315, so), sh); }
     const tr = vrLCf(x, z, 1) * 0.8; R = lerp(R, 0.22, tr); G = lerp(G, 0.3, tr); B = lerp(B, 0.15, tr);
     const wt = Math.max(vrLCf(x, z, 6), vrLCf(x, z, 5)) * 0.7; R = lerp(R, 0.3, wt); G = lerp(G, 0.43, wt); B = lerp(B, 0.21, wt);
     const bu = Math.max(vrLCf(x, z, 3), vrLCf(x, z, 4)) * 0.65; R = lerp(R, 0.58, bu); G = lerp(G, 0.49, bu); B = lerp(B, 0.38, bu);
@@ -70,7 +76,7 @@
       R = lerp(R, lerp(0.45 * k, R, ledge), st); G = lerp(G, lerp(0.4 * k, G, ledge), st); B = lerp(B, lerp(0.34 * k, B, ledge), st); }
     for (let k = 0; k < DU.length; k++) { const u = DU[k], e = Math.hypot(x - u[0], z - u[1]); if (e < u[2]) { const t = sstep(u[2], u[2] * 0.6, e) * 0.8; R = lerp(R, 0.62, t); G = lerp(G, 0.5, t); B = lerp(B, 0.38, t); } }
     const pd = segD(PA, x, z); if (pd < 1.4) { const t = sstep(1.4, 0.4, pd) * 0.75; R = lerp(R, 0.6, t); G = lerp(G, 0.47, t); B = lerp(B, 0.35, t); }
-    if (dd < 2.6) { const t = sstep(2.6, 0.2, dd) * 0.55; R = lerp(R, 0.56, t); G = lerp(G, 0.42, t); B = lerp(B, 0.31, t); }   // (the verge: trodden red dust)
+    if (dd < 2.6) { const t = sstep(2.6, 0.2, dd) * 0.55; R = lerp(R, 0.51, t); G = lerp(G, 0.405, t); B = lerp(B, 0.315, t); }   // (the verge: trodden red dust)
     SCOL[0] = R; SCOL[1] = G; SCOL[2] = B; return SCOL;
   }
   function ngGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by ngCol)
@@ -85,7 +91,10 @@
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
-      let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
+      let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st);
+      const wd = sstep(6, 14, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]) * 0.75, s3 = st * 3;   // (away from the road lit by the slope over a wider ground: no hard pleat at every cell down the steep wall)
+      if (wd > 0) { nx = lerp(nx, -(caGH(i + s3, j) - caGH(i - s3, j)) / (2 * VRC * s3), wd); nz = lerp(nz, -(caGH(i, j + s3) - caGH(i, j - s3)) / (2 * VRC * s3), wd); }
+      let l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const c = ngCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
@@ -322,9 +331,9 @@
     const S = 256, H = S / 2, R = rng(5317), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
     const leaf = (px, py, a, l, w, v) => { x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = `rgb(${Math.round(v * 255)},${Math.round(v * 253)},${Math.round(v * 240)})`; x.beginPath(); x.ellipse(l / 2, 0, l / 2, w / 2, 0, 0, TAU); x.fill(); x.restore(); };
     x.fillStyle = '#fff'; x.fillRect(H, H, H, H); x.fillStyle = 'rgb(112,112,102)'; x.fillRect(0, H, H, H);
-    x.save(); x.beginPath(); x.rect(0, H, H, H); x.clip(); for (let k = 0; k < 520; k++) leaf(R() * H, H + R() * H, R() * TAU, 9 + R() * 7, 4 + R() * 3, 0.5 + 0.45 * k / 520 + R() * 0.12 - 0.06); x.restore();
+    x.save(); x.beginPath(); x.rect(0, H, H, H); x.clip(); for (let k = 0; k < 1100; k++) leaf(R() * H, H + R() * H, R() * TAU, 6 + R() * 5, 2.8 + R() * 2, 0.5 + 0.45 * k / 1100 + R() * 0.12 - 0.06); x.restore();
     for (let t = 0; t < 2; t++) { x.save(); x.beginPath(); x.rect(t * H, 0, H, H); x.clip(); const m = t * H + H / 2;
-      for (let k = 0; k < 230; k++) { const a = R() * TAU, r = Math.pow(R(), 0.62) * (H / 2 - 13) * (0.72 + 0.28 * Math.sin(a * 5 + t * 2)), v = 0.52 + 0.42 * k / 230 + R() * 0.12 - 0.06; leaf(m + Math.cos(a) * r, H / 2 + Math.sin(a) * r, a + (R() - 0.5) * 1.6, 10 + R() * 7, 4.5 + R() * 3, v); }
+      for (let k = 0; k < 520; k++) { const a = R() * TAU, r = Math.pow(R(), 0.62) * (H / 2 - 13) * (0.72 + 0.28 * Math.sin(a * 5 + t * 2)), v = 0.52 + 0.42 * k / 520 + R() * 0.12 - 0.06; leaf(m + Math.cos(a) * r, H / 2 + Math.sin(a) * r, a + (R() - 0.5) * 1.6, 6.5 + R() * 5, 3 + R() * 2, v); }
       x.restore(); }
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ngLeafT = t);
   }
@@ -366,12 +375,12 @@
       for (let k = 0; k < 14; k++) { const out = k < 1 ? 0 : k < 5 ? 0.17 : 0.34, a = k * 2.39996 + R() * 0.3, r = out * (0.85 + R() * 0.3), x = Math.cos(a) * r, z = Math.sin(a) * r, y0 = 0.28 + R() * 0.08, top = 0.98 - r * r * 1.5 - R() * 0.07;
         tube([[x * 0.08, y0, z * 0.08], [x * 0.9, y0 + 0.14 + r * 0.28, z * 0.9], [x * 1.04, top, z * 1.04]], [0.026, 0.04, 0.022], sd, k % 3 ? sc : [0.4, 0.47, 0.28]); }
     } else if (kind === 3) {
-      API.ROCK_SMOOTH = true; clump(0, 0.42, 0, 0.5, 0.82, [0.46, 0.51, 0.31], 11); clump(0.3, 0.3, 0.17, 0.34, 0.85, [0.51, 0.555, 0.34], 6); clump(-0.27, 0.28, -0.2, 0.32, 0.8, [0.43, 0.475, 0.29], 6);
+      API.ROCK_SMOOTH = true; clump(0, 0.42, 0, 0.5, 0.82, [0.45, 0.475, 0.31], 11); clump(0.3, 0.3, 0.17, 0.34, 0.85, [0.5, 0.52, 0.34], 6); clump(-0.27, 0.28, -0.2, 0.32, 0.8, [0.42, 0.445, 0.29], 6);
     } else if (kind === 6) {   // (the forest tree away from the road, with fewer clumps and sprays)
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.4, 3, [0.36, 0.31, 0.26], null, 0.03);
       clump(0.05, 0.6, 0.03, 0.38, 0.85, [0.34, 0.45, 0.24], 9); clump(-0.17, 0.52, -0.1, 0.28, 0.85, [0.3, 0.41, 0.22], 5); clump(0.08, 0.8, 0.02, 0.22, 0.75, [0.38, 0.48, 0.27], 3);
     } else if (kind === 5) {   // (the same shrub away from the road, with fewer sprays)
-      API.ROCK_SMOOTH = true; clump(0, 0.4, 0, 0.6, 0.84, [0.46, 0.51, 0.31], 5);
+      API.ROCK_SMOOTH = true; clump(0, 0.4, 0, 0.6, 0.84, [0.45, 0.475, 0.31], 5);
     } else {
       const gc = [[0.52, 0.52, 0.28], [0.6, 0.57, 0.32]], gt = [0.76, 0.68, 0.44];
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5; frond(0, 0, 0, a, 0.28 + R() * 0.12, 0.62, -0.3, 0.035, gc[k % 2], gt); }
@@ -714,6 +723,21 @@
      streams (6), here and there between the shrubs (2), none under the trees' map (1), on bare rock (3) or in the ditches; denser near the road,
      out to 60 m. One triangle a blade, turned to the camera behind the car (the road runs one way); the normals mostly up, so a clump is lit as
      the ground it stands on. At the shoulder's outer edge they stand on the verge's own mesh. One mesh set of its own (256 m chunks, no shadow). */
+  // a weathered block of lava: an ellipsoid cut by a few random planes, its edges worn round, shaded smooth over the edges it has; darker and
+  // earthy at the foot, paler on top; m seats each point on the slope. The big ones by the road finer than those farther out and the pebbles
+  function ngStone(g, m, cx, cy, cz, rx, ry, rz, rot, col) {
+    const R = rng((Math.round(cx * 10) * 73856093 ^ Math.round(cz * 10) * 19349663) >>> 0), big = rx > 0.9, fine = big && vrNear(cx, cz).dd < 22, n = fine ? 9 : big ? 7 : 6, L = fine ? 4 : big ? 3 : 2, c = Math.cos(rot), s = Math.sin(rot), cut = [];
+    for (let k = 0; k < 7; k++) { const a = (k + R() * 0.7) / 7 * TAU * 2, y = -0.1 + R() * 0.95, q = Math.sqrt(1 - y * y); cut.push([Math.cos(a) * q, y, Math.sin(a) * q, 0.6 + R() * 0.28]); }
+    const pt = (k, j) => { const e = (-0.42 + (j + (j < L ? (R() - 0.5) * 0.3 : 0)) / L * 1.42) * Math.PI / 2, a = (k + j * 0.5 + (R() - 0.5) * 0.4) / n * TAU, d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)];
+      let r = 1; for (const t of cut) { const v = d[0] * t[0] + d[1] * t[1] + d[2] * t[2]; if (v > 0.1) r = Math.min(r, t[3] / v); } r *= 0.97 + R() * 0.06;
+      const lx = d[0] * r * rx, lz = d[2] * r * rz; return m([cx + lx * c - lz * s, cy + d[1] * r * ry * 0.95, cz + lx * s + lz * c]); };
+    const V = []; for (let j = 0; j < L; j++) { const W = []; for (let k = 0; k < n; k++) W.push(pt(k, j)); V.push(W); } const top = pt(0, L), inn = m([cx, cy, cz]);
+    const F = []; for (let j = 0; j < L; j++) for (let k = 0; k < n; k++) { const q = (k + 1) % n; if (j < L - 1) F.push([[j, k], [j, q], [j + 1, k]], [[j, q], [j + 1, q], [j + 1, k]]); else F.push([[j, k], [j, q], [L, 0]]); }
+    const at = (v) => (v[0] === L ? top : V[v[0]][v[1]]), S = {}, fn = F.map((f) => { const [A, B, C] = f.map(at), u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; let N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      if (N[0] * (A[0] - inn[0]) + N[1] * (A[1] - inn[1]) + N[2] * (A[2] - inn[2]) < 0) N = N.map(e => -e); const l = Math.hypot(...N) || 1; N = N.map(e => e / l); for (const v of f) { const o = (S[v] = S[v] || [0, 0, 0]); for (let e = 0; e < 3; e++) o[e] += N[e]; } return N; });
+    const T1 = {}; for (const v in S) { const j = +v.split(',')[0], k = (0.66 + 0.46 * j / L) * (0.94 + R() * 0.12), e = j === 0 ? 0.35 : 0; T1[v] = [lerp(col[0], 0.46, e) * k, lerp(col[1], 0.34, e) * k, lerp(col[2], 0.25, e) * k]; }
+    F.forEach((f, i) => { const ns = f.map((v) => { const a = S[v], l = Math.hypot(...a) || 1; return a.map((e, k) => e / l * 0.4 + fn[i][k] * 0.6); }), P = f.map(at), K = f.map(v => T1[v]); g.triON(P[0], P[1], P[2], ns[0], ns[1], ns[2], inn, K[0], K[1], K[2]); });
+  }
   function ngTrava(root, matV, dens, o) {
     const soft = API.chaseBt.softScen(root, matV), R = rng(84310), N = T.px.length, P = API.VR; let n = 0;
     const dry = [0.54, 0.6, 0.66].map(r => [r, r * 0.87, r * 0.58]), wet = [0.43, 0.5, 0.24];
@@ -724,10 +748,10 @@
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(), r4 = R(), i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i];
       const d = bar + (r0 < 0.16 ? 0.15 + r1 * 2.2 : 1 + Math.pow(r1, 1.45) * 58), u = (r2 - 0.5) * 3, x = T.px[i] + T.nx[i] * side * d + T.tx[i] * u, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * u;
       const c = o.lc(x, z); if (c === 1 || c === 3 || c === 5) continue;
-      const cl = P.c5(x * 2.1, z * 2.1), keep = (c === 2 ? 0.55 : 0.95) * (0.25 + 0.75 * sstep(0.38, 0.6, cl)); if (r3 > keep) continue;   // (clumps, bare ground between)
+      const cl = P.c5(x * 2.1, z * 2.1), keep = (c === 2 ? 0.5 : 0.95) * (0.25 + 0.75 * sstep(0.38, 0.6, cl)); if (r3 > keep) continue;   // (clumps, bare ground between)
       const q = vrNear(x, z); if (q.i < 0) continue; const lat = (x - T.px[q.i]) * T.nx[q.i] + (z - T.pz[q.i]) * T.nz[q.i], qb = lat > 0 ? T.br[q.i] : T.bl[q.i], ad = Math.abs(lat);
       const wall = o.wall(q.i, lat > 0 ? 1 : -1); if (q.dd < 0.1 || ad < qb + (wall ? 0.95 : 0.1) || o.bad(x, z) || o.excluded(x, z)) continue;
-      const sl = caSlope(x, z); if (sl > 1.1) continue;
+      const sl = caSlope(x, z); if (sl > (c === 2 ? 1.5 : 1.1)) continue;   // (the tall grass under the bush holds on the steep wall)
       const g = caGround(x, z), y = Math.max(g, ad < qb + 3.2 ? Math.min(T.hy[q.i] + verge(q.i, ad, qb), g + 0.5) : -1e9) - 0.04; if (y < T.hy[q.i] - 14) continue;
       const near = ad < qb + 12, k = near ? 8 : 5, H = (0.4 + r4 * 0.42) * (c === 6 ? 1.2 : 1) * (near ? 1 : 1.2), W = (0.4 + r4 * 0.36) * (near ? 1 : 1.35);
       const dc = dry[Math.floor(R() * 3)], gr = c === 6 ? 0.75 : sstep(0.55, 0.85, P.c3(x, z)) * 0.2, v = (c === 2 ? 0.8 : 0.93) + R() * 0.12, col = [lerp(dc[0], wet[0], gr) * v, lerp(dc[1], wet[1], gr) * v, lerp(dc[2], wet[2], gr) * v];
@@ -1051,12 +1075,12 @@
        (knockable where it fits: ngProps); chevrons on the outside of the hairpin; the boards ---- */
     let nRail = 0;
     {
-      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], hp = new Uint8Array(N);
-      for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) { need[sd][k] = 1; hp[k] = 1; } }
+      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
+      for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = [0.9, 0.89, 0.85], stone = [0.44, 0.4, 0.35], back = [0.36, 0.33, 0.3];
+      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), stone = [0.44, 0.4, 0.35], back = [0.36, 0.33, 0.3];
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1) nd[i] = 0;
@@ -1068,12 +1092,12 @@
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {
             const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
-            const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];
+            const tc = [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];
             const a = Q(i, -0.6), b = Q(i + 1, -0.6), c = Q(i + 1, 0.55), d = Q(i, 0.55);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.55, 0.5), d2 = Q(i, 0.55, 0.5), inn = Q(i, 0.2, 0.25);
             // the face in two courses of rough stones, each its own shade, a joint's shadow under the coping (the top as before)
             const m0 = Q(i, 0.14), m1 = Q(i + 1, 0.14), e0 = Q(i, 0.44), e1 = Q(i + 1, 0.44), sh = (k) => { const h = 0.8 + 0.42 * rpHash(i * 3 + k, 89 + si), w = (rpHash(i * 3 + k, 97) - 0.5) * 0.05; return [stone[0] * h + w, stone[1] * h, stone[2] * h - w]; };
-            g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, tc === white ? white : [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
+            g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
             g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
             if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0, 0.25)); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn);   // (the wall's ends closed)
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2) { const o1 = side * (bar[i] + 0.42), o2 = side * (w + 1.4);   // (none on a side road)
@@ -1160,18 +1184,19 @@
     /* ---- the stones and the rock: grey-brown volcanic stones on the grass by the road, blocks at the foot of the cuts, crags where the wall rises
        steep beside the road and along the map's cliffs (def.cliffs) ---- */
     {
-      const RW = rng(4851), dark = [[0.4, 0.37, 0.33], [0.44, 0.4, 0.35], [0.36, 0.34, 0.31], [0.48, 0.44, 0.38]], red = [[0.48, 0.37, 0.3], [0.44, 0.34, 0.28]];
+      const RW = rng(4851), dark = [[0.4, 0.37, 0.33], [0.44, 0.4, 0.35], [0.36, 0.34, 0.31], [0.48, 0.44, 0.38]], red = [[0.45, 0.38, 0.32], [0.42, 0.35, 0.3]];   // (a little of the soil's red on them)
       const rockC = () => (RW() < 0.85 ? dark[Math.floor(RW() * dark.length)] : red[Math.floor(RW() * 2)]);
       API.ROCK_SMOOTH = false;
-      // a rock seated on the slope: rock()'s own shape turned as a whole about the ground under its middle until it lies in the slope's plane
-      // (its size stays), then pushed in by what its foot would still stand clear of the uneven ground; the same random numbers and faces
+      // a rock seated on the slope: its shape (ngStone) turned as a whole about the ground under its middle until it lies in the slope's plane
+      // (its size stays), then pushed in by what its foot would still stand clear of the uneven ground
       const seat = (g, x, cy, z, rx, ry, rz, ...q) => {
         const y0 = caGround(x, z), e = Math.max(0.4, 0.86 * Math.max(rx, rz)), gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e);
         const l = Math.hypot(gx, gz, 1), nx = -gx / l, ny = 1 / l, nz = -gz / l, f = 1 / (1 + ny); let sink = 0;
         const m = (p) => { const X = p[0] - x, Y = p[1] - y0 - sink, Z = p[2] - z; return [x + X - (X * nx + Z * nz) * nx * f + Y * nx, y0 + Y * ny - (X * nx + Z * nz), z + Z - (X * nx + Z * nz) * nz * f + Y * nz]; };
         let gap = 0; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, p = m([x + Math.cos(a) * e, cy - 0.4 * ry, z + Math.sin(a) * e]); gap = Math.max(gap, (p[1] - caGround(p[0], p[2])) * ny); }
         sink = Math.min(gap + 0.12 * ry, 0.6 * ry);
-        rock({ quadO: (a, b, c, d, col, i) => g.quadO(m(a), m(b), m(c), m(d), col, m(i)), triO: (a, b, c, col, i) => g.triO(m(a), m(b), m(c), col, m(i)) }, x, cy, z, rx, ry, rz, ...q); };
+        for (let k = 0; k < 63; k++) RW();   // (as many as rock() drew: every stone stays where it was)
+        ngStone(g, m, x, cy, z, rx, ry, rz, q[0], q[1]); };
       for (let s = 6; s < T.len - 6; s += 4.6) for (const side of [-1, 1]) {
         if (RW() > 0.34) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 34, [x, z] = onSide(s, side, o), sz = 0.18 + RW() * 0.45;
         if (vrNear(x, z).dd < sz + 0.5 || excluded(x, z)) continue;

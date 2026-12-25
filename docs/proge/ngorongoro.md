@@ -67,3 +67,10 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
   - *Oblika*: krošnje in grmi imajo namesto gladkih teles sliko listja (`ngLeafTex`, narisana v igri) s prosojnim robom; svečasta mlečka (*Euphorbia candelabrum*) ima kratko deblo in veje, ki se ukrivijo navzgor v široko krono. Velikosti, delež suhih grmov in razmerje vrst so **ocena**, ne meritev.
   - *Risanje* (telefon, `perf.test.mjs`): 129 klicev na sličico (največ 146), 440 tisoč oglišč (največ 501 tisoč); `tests/golden/perf.json`: 123 (138), 397 (450) tisoč; v mejah. Dlje od 26 m od osi stojijo lažje oblike, pri NIZKI ravni je tam tretjina grmov manj.
   - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
+- **Tla, skale in venec zidu** (25. 12. 2026, veja `proge/ngorongoro-videz2-2512`; samo videz, samo `js/world-ngorongoro.js`; potek, širine, fizika, lega zidu in gostota grmovja nespremenjeni):
+  - *Tla pod grmovjem*: namesto gole sive površine slamnata trava, zeleno podrastje in odprta rdeče-rjava vulkanska prst ([raziskava](ngorongoro-raziskava.md): IUGS Geoheritage, GEO ExPro); razmerja barv trave in podrastja po Sentinel-2 za sušno dobo (`js/world-realizem5.js`). Šopi suhe trave v grmišču segajo na naklon do 1,5 (prej 1,1). Razpored krp in gostota trave sta **ocena**.
+  - *Skale*: namesto oglatih kosov zaobljeni bloki s porezanimi ploskvami (`ngStone`), sivo-rjavi kot bazaltne in trahitne lave stene; mesta in velikosti skal so ostali. Natančna oblika je **ocena**.
+  - *Venec suhozida*: v ovinkih nič več belih kamnov, ves venec je iz kamna zidu; za belo barvo ni najdenega vira. Bela različica je vprašanje A/B za uporabnika.
+  - *Listje grmov*: drobnejše in manj rumeno-zeleno. *Strma stena*: mehkejše senčenje dlje od ceste, brez ostrih gub v vsaki celici terena.
+  - *Risanje* (telefon, `perf.test.mjs`): 129 klicev na sličico (največ 146), 435 tisoč oglišč (največ 496 tisoč); meja proge 157 klicev in 515 tisoč.
+  - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
