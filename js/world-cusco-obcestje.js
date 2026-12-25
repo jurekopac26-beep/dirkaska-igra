@@ -188,6 +188,7 @@
       const o0 = (T.wAt ? T.wAt(i) : T.w) + 0.6, yOut = vergeY(T, i, side, o1) + dh, yEdge = hn - 0.02, vb = vergeY(T, i, side, o) + dh;
       return [Math.max(yEdge + (yOut - yEdge) * clamp((o - o0) / Math.max(0.5, o1 - o0), 0, 1), vb) + 0.05, vb];
     };
+    const nor = (p) => { if (p.n) return p.n; const e = 0.9, y = (dx, dz) => ground(p[0] + dx, p[2] + dz)[0], dx = y(e, 0) - y(-e, 0), dz = y(0, e) - y(0, -e), l = Math.hypot(dx, 2 * e, dz); return p.n = [-dx / l, 2 * e / l, -dz / l]; };   // the way's own slope over 1.8 m, kept with the point
     CO.tla = (x, z) => { const v = ground(x, z)[1]; return isNaN(v) ? vrGround(x, z) : v; };   // the ground as drawn, the verge's own height on the verge (js/world-cusco-realizem.js: the courts' lines)
     // a free end (not on another way) short of the asphalt but within 8 m of the road's middle (OSM's node is off the road's line):
     // carried on to the middle, so it is cut at the asphalt's edge like the others and does not fade out on the verge
@@ -261,13 +262,21 @@
         rows[k] = { p, cl, uv, vb, aL, x, z };
         if (U.CR && k % 2 === 0 && U.dd(x, z) < 60) U.CR.avoid(x, z, hw + 0.4);
       }
+      // past the verge the ground can bulge between a row's points (a slope that steepens): there the way is raised over it, or it would show through in teeth
+      for (let k = 1; k < n; k++) { const r0 = rows[k - 1], r1 = rows[k]; if (!r0 || !r1) continue;
+        for (let q = 0; q + 1 < OF.length; q++) { const C = [r0.p[q], r1.p[q], r1.p[q + 1], r0.p[q + 1]]; if (![r0.vb[q], r1.vb[q], r1.vb[q + 1], r0.vb[q + 1]].every(isNaN)) continue; let ex = 0;
+          for (const [u, v] of [[0.5, 0.5], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+            const w = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], P = [0, 1, 2].map((j) => C[0][j] * w[0] + C[1][j] * w[1] + C[2][j] * w[2] + C[3][j] * w[3]);
+            ex = Math.max(ex, vrGround(P[0], P[2]) + 0.05 - P[1]); }
+          if (ex > 0) { st.raised = (st.raised || 0) + 1; for (const c of C) c[1] += ex; } } }
       let drawn = false;
       for (let k = 1; k < n; k++) {
         const r0 = rows[k - 1], r1 = rows[k]; if (!r0 || !r1) continue;
         const xm = (r0.x + r1.x) / 2, zm = (r0.z + r1.z) / 2, full = r0.aL > 0.999 && r1.aL > 0.999;
         for (let q = 0; q + 1 < OF.length; q++) {
           const g = gbAt(xm, zm, asph, !(full && AX[q] === 1 && AX[q + 1] === 1));
-          g.quadUp(r0.p[q], r1.p[q], r1.p[q + 1], r0.p[q + 1], [r0.cl[q], r1.cl[q], r1.cl[q + 1], r0.cl[q + 1]], [r0.uv[q], r1.uv[q], r1.uv[q + 1], r0.uv[q + 1]]);
+          const a = r0.p[q], b = r1.p[q], c = r1.p[q + 1], d = r0.p[q + 1];   // lit with the ground's own normals: with each triangle's own a way across a slope showed teeth
+          g.quadON(a, b, c, d, nor(a), nor(b), nor(c), nor(d), [xm, Math.min(a[1], c[1]) - 50, zm], r0.cl[q], r1.cl[q], r1.cl[q + 1], r0.cl[q + 1], [r0.uv[q], r1.uv[q], r1.uv[q + 1], r0.uv[q + 1]]);
         }
         // over the verge: the fill's sides, down into the verge (the ditch under the way)
         for (const q of [0, OF.length - 1]) {

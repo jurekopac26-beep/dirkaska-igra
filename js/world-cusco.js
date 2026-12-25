@@ -197,9 +197,11 @@
     OPEKA = new THREE.CanvasTexture(c); OPEKA.wrapS = OPEKA.wrapT = THREE.RepeatWrapping; OPEKA.anisotropy = 4; return OPEKA;
   }
   function hise(ctx) {
-    const T = API.T, R = rng(7431), ch = new API.Chunks(128, true), B0 = [0.01, 0.01], BB = [B0, B0, B0, B0], sten = [[0.62, 0.5, 0.37], [0.56, 0.44, 0.32], [0.7, 0.59, 0.45], [0.66, 0.53, 0.38], [0.74, 0.65, 0.52]], stresa = [[0.74, 0.42, 0.29], [0.67, 0.37, 0.26], [0.78, 0.48, 0.34], [0.62, 0.37, 0.28]], les = [0.33, 0.21, 0.13], sipa = [0.15, 0.16, 0.17];
+    const T = API.T, R = rng(7431), ch = new API.Chunks(128, true), B0 = [0.01, 0.01], BB = [B0, B0, B0, B0], sten = [[0.93, 0.76, 0.58], [0.86, 0.69, 0.51], [1, 0.86, 0.67], [0.97, 0.79, 0.58], [1, 0.9, 0.74]], stresa = [[0.74, 0.42, 0.29], [0.67, 0.37, 0.26], [0.78, 0.48, 0.34], [0.62, 0.37, 0.28]], les = [0.33, 0.21, 0.13], sipa = [0.15, 0.16, 0.17];
     const sen = (c, k) => [c[0] * k, c[1] * k, c[2] * k]; let n = 0;
-    for (const b of ctx.blds) { if (!b.own) continue; n++;
+    // two outlines that are no houses in OSM but ruins: the round tower's foundation (w480267375: historic=castle, ruins=yes) and w480271298 (historic=yes)
+    const rusev = (b) => [[-58.3, -191.1], [1.7, -234.3]].some((q) => Math.hypot(b.x - q[0], b.z - q[1]) < 1);
+    for (const b of ctx.blds) { if (!b.own || rusev(b)) continue; n++;
       const obrni = b.W > b.L, L = obrni ? b.W : b.L, W = obrni ? b.L : b.W, A = b.ang + (obrni ? Math.PI / 2 : 0), c = Math.cos(A), s = Math.sin(A), g = ch.get(b.x, b.z);
       const P = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], D = (u, v, y) => [c * u - s * v, y, s * u + c * v]; let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2], [0, 0]]) { const q = P(u, v, 0), y = vrGround(q[0], q[2]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
