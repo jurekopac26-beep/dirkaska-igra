@@ -101,7 +101,7 @@
   };
   API.rbLook = Object.assign(API.rbLook || {}, {
     aguascalientes: { ban: AG_BAN, at: AG_AT, nums: 4, shirts: AG_SHIRTS, smoke: false, camps: 0, woods: AG_WOODS, seC: [1.2, 1.08, 0.82],
-      pitBox: [-195, 135, -1], pitFence: true, vg: [1.32, 0.96, 0.74], edge: [1.12, 1.0, 0.9], mow: 0.25, wear: [140, 200, 2],   // (the pits inside the front stretch: open boxes before a fence, no garages, as the real ones; the verge dry and dusty)
+      pitBox: [-195, 135, -1], pitFence: true, vg: [1.24, 1.0, 0.98], edge: [1.12, 1.0, 0.9], mow: 0.25, wear: [140, 200, 2],   // (the pits inside the front stretch: open boxes before a fence, no garages, as the real ones; the verge dry and dusty)
       flags: { stand: [{ mx: 0.7, tm: 0.3 }, { mx: 0.6, tm: 0.4 }], ga: { mx: 0.7, tm: 0.3 }, camp: { mx: 1 }, pole: 'mx', podium: 'mx' },
       vid: [], noVid: true, poles: [0, 0, -1],   // (no flag poles along the pits: no source for them, 23 December)
       runoff: ['AGUASCALIENTES', 'CALVILLO', 'MÉXICO'], straight: [-230, 170, 1],
@@ -112,20 +112,25 @@
       // (its loops off the oval, def.pads from OSM) newer and darker, as are the service roads
       // the walls as in the photographs: outside a 1.1 m concrete wall at the asphalt's edge, painted white in long sections with green and red ones
       // between, the brown chain-link catch fence on it (3 m over the wall, no advertising); inside a low wall, green below, white above
-      noAds: true, fence: { sides: [1], col: [0.66, 0.53, 0.4], post: [0.42, 0.34, 0.27], top: 4.1 },
+      noAds: true, fence: { sides: [1], col: [0.88, 0.74, 0.6], post: [0.5, 0.42, 0.34], top: 4.1 },
       wallLook: (s, side) => {
         const Wt = [0.93, 0.93, 0.9], Wd = [0.8, 0.8, 0.77], G = [0.08, 0.46, 0.36], R = [0.78, 0.13, 0.13];
         if (side < 0) return AG_VRATA.some(([a, b]) => s >= a && s <= b) ? { h: 0.8, c: [[0.4, 0.41, 0.42], [0.5, 0.51, 0.53], [0.56, 0.57, 0.59], [0.62, 0.63, 0.65], [0.5, 0.51, 0.53]] } : { h: 0.8, c: [G, G, Wt, [0.95, 0.95, 0.92], Wd] };   // (grey sheet metal at the gates)
         const k = Math.floor(((s % 1339.3) + 1339.3) % 1339.3 / 48) % 6, F = k === 2 ? G : k === 5 ? R : Wt, Fd = F.map((v) => v * 0.8);
-        return { h: 1.1, c: [Fd, F, F, [0.95, 0.95, 0.92], Wd] };
+        // (the corners' exits: the outer wall rubbed dark by the cars that ran wide, in long streaks below its top)
+        const x = ((s % 1339.3) + 1339.3) % 1339.3, z = Math.max(...AG_DRG.map(([a, b]) => sstep(a, a + 40, x) * (1 - sstep(b - 50, b, x)))), d = z * (0.2 + 0.36 * agSum(x / 9) * agSum(x / 31 + 7)), Q = (c, q) => c.map((v) => v * (1 - q) + 0.1 * q);
+        return { h: 1.1, c: [Q(Fd, d), Q(F, d), Q(F, d * 0.7), [0.95, 0.95, 0.92], Wd] };
       },
-      road: (i, o, k) => Math.min(1.04, k * 1.14 + 0.05),
+      // an oval's wear (25 December): one broad dark groove over the lower half, where the cars run wheel to wheel, and the pale
+      // grey-white surface with the rubber crumbs above it (only the colour: the grip is the same all over)
+      road: (i, o, k) => Math.min(1.22, k * 1.14 + 0.05 + 0.15 * sstep(-1, 5, o)) - 0.17 * Math.exp(-((o + 3.6) ** 2) / 7),
+      kerbMin: 1e9,   // (no red and white kerbs drawn: the oval has a flat apron inside, agPas; the edge drives as before)
       pads: (def) => (def.pads || []).map(([ov, p]) => ({ p, hw: ov ? 7 : 5, k: ov ? 1.0 : 0.74 })).concat(agCeste(def.sk || {})),   // (and the roads outside)
       colMod: (P) => (x, z, c) => {   // the plain in the dry season: golden grass, olive where it holds green, pale dust patches, greener along the ditches
         const n = P.n5(x * 0.55 + 410, z * 0.55), m = P.n3(x * 1.6 - 220, z * 1.6), k = 0.94 + (n - 0.5) * 0.2 + (m - 0.5) * 0.12, fm = nrLCf(x, z, 0);
         { const L = (c[0] + c[1] + c[2]) / 3, w = 0.85 + 0.15 * sstep(0.4, 0.7, P.n3(x * 0.7 + 60, z * 0.7 - 130));   // (most of it straw and tan: the green only a tint left in it)
-          c[0] = lerp(c[0], L * 1.42, w); c[1] = lerp(c[1], L * 0.96, w); c[2] = lerp(c[2], L * 0.82, w); }   // (the grass picture under it is green: the red up, the green down)
-        c[0] *= k * 1.06; c[1] *= k; c[2] *= k * 0.86;
+          c[0] = lerp(c[0], L * 1.42, w); c[1] = lerp(c[1], L * 0.95, w); c[2] = lerp(c[2], L * 1.12, w); }   // (the grass picture under it is green: the red up, the green down)
+        c[0] *= k * 1.08; c[1] *= k; c[2] *= k;
         const dry = sstep(0.42, 0.7, P.n3(x * 0.7 + 60, z * 0.7 - 130)) * 0.8 * fm, olive = sstep(0.6, 0.8, P.n1(x * 1.1 - 170, z * 1.1 + 45)) * 0.45 * fm;
         c[0] = lerp(c[0], c[0] * 1.22 + 0.05, dry); c[1] = lerp(c[1], c[1] * 1.1 + 0.03, dry); c[2] = lerp(c[2], c[2] * 1.02 + 0.02, dry);   // (golden and dusty, not orange)
         c[0] = lerp(c[0], c[0] * 0.84, olive); c[2] = lerp(c[2], c[2] * 0.9, olive);
@@ -140,6 +145,9 @@
   const AG_BLE = { side: 1, front: 22, s: [1215, 1250], fill: 0.55 };
   const AG_TOWERS = [['towerA', 975, -37], ['towerB', 1259, 11.5]];   // (s, the offset from the centre line: + outside)
   // where the infield's roads meet the inner wall (OSM w677361303, w677361308, w677361309 and w184905704 run on into the oval): closed gates (s in metres)
+  // the outer wall's rubbed stretches past the corners (s in metres), and a smooth random between 0 and 1 along them
+  const AG_DRG = [[440, 640], [1000, 1190], [0.1, 90]];
+  const agSum = (u) => { const h = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); }, i = Math.floor(u), f = u - i, t = f * f * (3 - 2 * f); return h(i) * (1 - t) + h(i + 1) * t; };
   const AG_VRATA = [[262, 280], [366, 390], [566, 584], [724, 736], [784, 800]];
   let agDecoded = null;
   function agDec() {
@@ -219,7 +227,7 @@
       }
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
-    agHalls(K); agRibnik(K); agCrte(K); agStik(K); agZaplate(K);
+    agHalls(K); agRibnik(K); agCrte(K); agStik(K); agPas(K); agZaplate(K);
     if (World.ext.aguascalientesDan) World.ext.aguascalientesDan(K);   // (the race day: js/world-aguascalientes-dan.js)
   }
   // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
@@ -257,7 +265,7 @@
   // Here the same asphalt on a 1 m grid as far as the wall, its edges fading into the grass over 1.3 m along the whole of the loops, and a
   // closed gate of grey tubes in the wall where they meet it (AG_VRATA). Only to be seen: the strip before the wall stays grass (one draw call)
   function agStik(K) {
-    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map);
+    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map && m.name !== 'agPas');
     for (const [ov, p] of K.def.pads || []) {
       const hw = ov ? 7 : 5, k = ov ? 1 : 0.74, pts = []; let v = 0;
       for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz))); for (let q = j ? 1 : 0; q <= n; q++) pts.push([p[j] + dx * q / n, p[j + 1] + dz * q / n]); }
@@ -297,6 +305,39 @@
         for (const o of [-0.03, 0.03]) g.quadO(Q(a, o, y - 0.03), Q(b, o, y - 0.03), Q(b, o, y + 0.03), Q(a, o, y + 0.03), Z, c); }
     }
   }
+  // the oval's edge (25 December): no grass between the asphalt and the walls. Inside a flat pale apron from the white line to the low wall,
+  // outside the last strip up to the concrete wall, dusty with rubber crumbs. It lies on the shared verge (rbVerge's rows, 3 cm over
+  // them), so the ground a car drives on stays as it was; left out where the pit lane leaves and joins (its own paving is there)
+  function agPas(K) {
+    const { root, nrGround, T, L } = K, w = T.w, N = T.N, map = K.out.asphaltMat && K.out.asphaltMat.map; if (!map) return;
+    const CHN = 112;
+    for (let c0 = 0; c0 < N; c0 += CHN) {
+      const pos = [], col = [], uv = [], idx = [];
+      for (const side of [-1, 1]) {
+        let pr = -1;
+        for (let ii = c0; ii <= Math.min(c0 + CHN, N); ii++) {
+          const i = ii % N, s = i * T.ds, bar = side > 0 ? T.br[i] : T.bl[i], pit = side < 0 && T.pitAt(s);
+          if (pit && pit.gap) { pr = -1; continue; }
+          const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], up = (o, h) => { const [x, z] = at(o); return Math.max(h, nrGround(x, z) + 0.06 - T.hy[i]); };
+          const o2 = Math.max(w + 1.8, bar - 0.4), V = [[w, 0], [w + 1.2, -0.04], [o2, up(o2, -0.1)], [bar + 0.8, up(bar + 0.8, -0.16)]];
+          const h = (o) => { let k = 1; while (k < 3 && o > V[k][0]) k++; const [a, ha] = V[k - 1], [b, hb] = V[k]; return b - a < 0.01 ? hb : ha + (hb - ha) * Math.min(1, Math.max(0, (o - a) / (b - a))); };
+          const O = side > 0 ? [w - 0.02, bar + 0.02] : [w - 0.02, w + 0.7, w + 1.4, bar - 0.5, bar + 0.02], row = pos.length / 3;
+          const spot = 0.96 + 0.05 * Math.sin(s * 0.061) + 0.03 * Math.sin(s * 0.23 + 1.3);   // (weathered in long patches)
+          O.forEach((o, q) => {
+            const [x, z] = at(o), k = (side > 0 ? 0.98 : [1.2, 1.3, 1.32, 1.22, 0.92][q]) * spot;   // (dirt gathers at the wall's foot)
+            pos.push(x, T.hy[i] + h(o) + 0.03, z); col.push(k * 1.04, k, k * 0.93); uv.push(o / 8, s / 8);
+          });
+          if (pr >= 0) for (let q = 0; q + 1 < O.length; q++) { const a = pr + q, b = row + q; if (side > 0) idx.push(a, a + 1, b, a + 1, b + 1, b); else idx.push(a, b, a + 1, a + 1, b, b + 1); }
+          pr = row;
+        }
+      }
+      if (!idx.length) continue;
+      const g = new THREE.BufferGeometry(), nr = new Float32Array(pos.length); for (let i = 1; i < nr.length; i += 3) nr[i] = 1;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      const m = new THREE.Mesh(g, K.agPasMat || (K.agPasMat = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })));
+      m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'agPas'; root.add(m);
+    }
+  }
   // the bare and olive patches of the plain (the user's choice, 23 December: soft, running into the grass): the shared roadside bands lay them
   // as hard-edged seven-sided leaves (js/world-chase-bt6.js, `soil`: a fan about a point, its inside 5 m under it). While this track's own LK.extra
   // runs they are collected instead and laid in one mesh, wider, their rims fading to nothing (one draw call in place of the merged leaves).
@@ -311,12 +352,30 @@
       const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))); return (u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r; });
     L.extra = function (ctx0) {
       const ctx = Object.assign({}, ctx0, { excluded: (x, z) => ctx0.excluded(x, z) || near(x, z, 1.8) });
-      const own = GB.prototype.triO, F = [];
+      const own = GB.prototype.triO, ownN = GB.prototype.triON, F = [], up = [0, 1, 0];
+      // the same bands' tufts and low bushes are smooth cones (`tuft`, five sides; `cushion`, six): from above, rows of little pyramids. Each side
+      // of a tuft becomes two leaning blades of dry grass, each side of a bush a part of a low dome (25 December); the places stay
+      const rob = (g, a, b, c, col, inn, tip) => {
+        if (!tip || !inn || b[0] !== inn[0] || b[2] !== inn[2] || b[1] <= inn[1]) return false;
+        const q = col[1] / tip[1], x = b[0], z = b[2], y = a[1], h = b[1] - y, w = Math.hypot(a[0] - x, a[2] - z), low = [x, y - 9, z];
+        if (Math.abs(q - 0.66) < 0.005) {
+          const a0 = Math.atan2(a[2] - z, a[0] - x), lo = [tip[0] * 0.74, tip[1] * 0.74, tip[2] * 0.72], t = 0.13 * w;
+          for (let i = 0; i < 2; i++) { const u = Math.sin((a0 * 3.1 + x * 5.3 + z * 7.7 + i * 2.3) * 12.9) * 0.5 + 0.5, d = a0 + (i + 0.7 * u) * TAU / 10, cs = Math.cos(d), sn = Math.sin(d), r = w * (0.45 + 0.5 * u), e = 0.04 * w;
+            ownN.call(g, [x + cs * e - sn * t, y + 0.1, z + sn * e + cs * t], [x + cs * e + sn * t, y + 0.1, z + sn * e - cs * t], [x + cs * r, y + 0.08 + h * (1 - 0.55 * u), z + sn * r], up, up, up, low, lo, lo, tip); }
+          return true; }
+        if (Math.abs(q - 0.614) < 0.005) {
+          const m = (p) => [x + (p[0] - x) * 0.72, y + h * 0.78, z + (p[2] - z) * 0.72], n = (p, k) => { const dx = (p[0] - x) / w * k, dz = (p[2] - z) / w * k, l = Math.hypot(dx, 1, dz); return [dx / l, 1 / l, dz / l]; };
+          const A = m(a), C = m(c), mid = [(col[0] + 2 * tip[0]) / 3, (col[1] + 2 * tip[1]) / 3, (col[2] + 2 * tip[2]) / 3], inA = [x, y - h, z];
+          ownN.call(g, a, c, C, n(a, 1.6), n(c, 1.6), n(c, 0.6), inA, col, col, mid); ownN.call(g, a, C, A, n(a, 1.6), n(c, 0.6), n(a, 0.6), inA, col, mid, mid); ownN.call(g, A, C, b, n(a, 0.6), n(c, 0.6), up, inA, mid, mid, tip);
+          return true; }
+        return false; };
+      GB.prototype.triON = function (a, b, c, na, nb, nc, inside, ca, cb, ...r) { if (rob(this, a, b, c, ca, inside, cb)) return; return ownN.call(this, a, b, c, na, nb, nc, inside, ca, cb, ...r); };
       GB.prototype.triO = function (a, b, c, col, inside, ...r) {
+        if (rob(this, a, b, c, col, inside, r[0])) return;
         if (inside && a[0] === inside[0] && a[2] === inside[2] && Math.abs(a[1] - inside[1] - 5) < 1e-6 && Math.abs(b[1] - a[1]) < 3) { F.push([a, b, c, col]); return; }
         return own.call(this, a, b, c, col, inside, ...r);
       };
-      let res; try { res = base.call(this, ctx); } finally { GB.prototype.triO = own; }
+      let res; try { res = base.call(this, ctx); } finally { GB.prototype.triO = own; GB.prototype.triON = ownN; }
       for (let i = F.length - 1; i >= 0; i--) { const [a, b, c] = F[i]; if (near(a[0], a[2], 3)) F.splice(i, 1); else if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) { F[i][1] = c; F[i][2] = b; } }   // (none on the asphalt; all facing up)
       if (!F.length) return res;
       const pos = new Float32Array(F.length * 9), nor = new Float32Array(F.length * 9), col = new Float32Array(F.length * 12), gH = API.nrGround;
