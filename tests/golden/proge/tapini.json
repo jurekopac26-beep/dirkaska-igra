@@ -153,16 +153,16 @@
  },
  "world": {
   "tapini": {
-   "meshes": 359,
-   "verts": 481863,
+   "meshes": 361,
+   "verts": 472989,
    "instances": 5998,
    "props": 0,
    "crowd": 67,
-   "world": "5663ba22",
+   "world": "c786eebb",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "183b101b",
+    "-:MeshLambertMaterial": "2bb13193",
     "-:MeshPhongMaterial": "7b8779fc",
     "-:MeshBasicMaterial": "fe38a663",
     "crowd:MeshLambertMaterial": "a7d02032",

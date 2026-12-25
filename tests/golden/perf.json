@@ -364,11 +364,11 @@
   "jsMs": 1.69
  },
  "hiva": {
-  "calls": 164,
+  "calls": 157,
   "maxCalls": 191,
-  "kverts": 515,
-  "maxKverts": 572,
-  "jsMs": 1.95
+  "kverts": 514,
+  "maxKverts": 584,
+  "jsMs": 1.86
  },
  "mapileng": {
   "calls": 117,
@@ -416,8 +416,8 @@
   "calls": 137,
   "maxCalls": 148,
   "kverts": 560,
-  "maxKverts": 600,
-  "jsMs": 0.6
+  "maxKverts": 596,
+  "jsMs": 0.54
  },
  "canaries": {
   "calls": 197,
@@ -457,9 +457,9 @@
  "trebevic": {
   "calls": 136,
   "maxCalls": 150,
-  "kverts": 362,
-  "maxKverts": 422,
-  "jsMs": 1.64
+  "kverts": 364,
+  "maxKverts": 425,
+  "jsMs": 1.71
  },
  "chamarel": {
   "calls": 160,
