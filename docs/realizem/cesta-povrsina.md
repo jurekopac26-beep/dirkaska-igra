@@ -10,6 +10,7 @@ Naloga z #2308 (razdelitev grafike): cesta kot v resnici na vseh nezamrznjenih p
 - **Razpoke**: mrežaste v kolesnicah, prečne in vzdolžne, z zalitimi stiki; na odprtih cestah močnejše (0,6), na dirkališčih komaj vidne (0,22).
 - **Sledi gum** niso več enakomerno črne: prekinjene so po zrnu asfalta.
 - **Makadam in tlak** (cele proge in odseki) dobita svoje zrno, makadam je manj oranžen; beton na Rastru se v dežju zmoči enako kot asfalt.
+- **Pozimi**, ko dež pada kot sneg, na cesti ni krogov kapljic, makadam pod steptanim snegom pa je tak kot prej (brez kamenčkov in luž); ko se letni čas zamenja, se vrneta.
 
 ## Kdo dela mokro cesto
 
@@ -42,7 +43,17 @@ Suhi lesk asfalta (`asphaltLook` v `js/render.js`) je računal z lego kamere, ki
 
 ## Meritve
 
-MERITVE
+Čas sličice pri 844×390 za avtom, prej (konica #2323, `72afa32c2`) in potem. Meri ga programski izris brez grafične kartice, zato je uporabna samo razlika, ne število. Nizke podrobnosti in dež so merjeni izmenično (prej in potem takoj zapored), suho pri visokih pa v dveh ločenih krogih.
+
+| Mesto | Klici, oglišča (nizke podrobnosti) | Suho, nizke | Suho, visoke | Dež, visoke |
+|---|---|---|---|---|
+| Izoard 1900 m | 113 → 114, 366 → 376 tisoč | 115,8 → 130,3 ms (+13 %) | 165,9 → 186,8 ms (+13 %) | 161,0 → 176,3 ms (+10 %) |
+| Seul 1500 m | 103, 627 → 629 tisoč | 138,3 → 154,5 ms (+12 %) | 178,5 → 196,6 ms (+10 %) | brez izmenične meritve |
+| Zandvoort 1700 m | 86, 197 tisoč | 99,3 → 109,9 ms (+11 %) | 126,7 → 143,0 ms (+13 %) | 125,9 → 134,6 ms (+7 %) |
+| Katu-Jaryk 400 m | 152, 700 tisoč | 187,8 → 210,5 ms (+12 %) | 239,2 → 262,7 ms (+10 %) | brez izmenične meritve |
+| Rio do Rastro 800 m | 149, 598 tisoč | 139,9 → 143,0 ms (+2 %) | 204,5 → 211,8 ms (+4 %) | brez izmenične meritve |
+
+Pri visokih podrobnostih so klici in oglišča enaki kot prej. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
 
 ## Kaj je ocena
 
