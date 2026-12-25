@@ -104,7 +104,8 @@
   // the ground's multiplier of Realizem G as the builder measures it on this track (Render.world.rastje.tla; World.rastje.tla on the grass
   // 8–60 m from the road). The builder puts it on the whole ground material, so the lava and the houses' pale ground, which are no plants,
   // are divided by it beforehand and come out as they were (tools/quezaltepeque/izvoz.mjs prints the builder's and warns if they part).
-  const QZ_TLA = [1.113, 0.967, 1.293];
+  // The dry season (winter) has its own: its tan ground is nearer the measured grass, so the builder's multiplier is weaker there.
+  const QZ_TLA = [1.113, 0.967, 1.293], QZ_TLA_ZIMA = [0.954, 1.018, 0.977];
   // is (x, z) on the pit lane or its outer line (7 m wide round Core.Track.pitAt's centre, and a bush's half width)? The builder keeps the
   // woods off the circuit's own barriers only
   const qzPit = (x, z) => {
@@ -256,7 +257,7 @@
       tvSkip: [2, 3, 6], recov: [0, 7, 10], photo: [0, 4, 7, 8, 10], jets: [SV[0], SV[1], SV[0]],   // (TV towers at the big corners, not at the second parts of the double corners)
       verge: (cols, pr, nb) => { if (qzDry) for (let k = 0; k <= nb; k++) cols[k] = qzDryOf(cols[k], QZ_DRYN.grass); },   // (the mown verge in the dry season: the grassland's tint, its stripes kept; new arrays: the builder shares its own)
       colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, the dry season's yellow in patches away from the track, the old lava black-brown and rough, the scrub darker, the houses' ground pale
-        const K = World.rastje && World.rastje.aktivna(API.T.def) ? QZ_TLA : [1, 1, 1];   // (Realizem G: what is no plant is divided by the ground's multiplier)
+        const K = World.rastje && World.rastje.aktivna(API.T.def) ? (qzDry ? QZ_TLA_ZIMA : QZ_TLA) : [1, 1, 1];   // (Realizem G: what is no plant is divided by the ground's multiplier)
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;

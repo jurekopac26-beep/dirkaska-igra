@@ -216,3 +216,5 @@ Veja `proge/tatev-posodobitev-2512` nad `main`. Trasa, širina, višine ceste, r
 **Slike**: veja `slike/tatev-2512`.
 
 **Vprašanje za uporabnika**: barva skale in moč proda ob asfaltu, slike `moznost-1` do `moznost-3` (izvedena je prva: topla skala, močan prod).
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 7,6 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
