@@ -173,6 +173,37 @@
       return lerp(lerp(bCel(k, b), bCel(k + 1, b), tu), lerp(bCel(k, b + 1), bCel(k + 1, b + 1), tu), tv) * sstep(2.6, 5, nn.dd) * sstep(64, 56, Math.abs(nn.lat));
     };
     { const f0 = P.colFn; P.colFn = (x, z, ny, dd, cov, o) => { f0(x, z, ny, dd, cov, o); const w = burnK(x, z); if (w > 0) for (let q = 0; q < 3; q++) o[q] *= lerp(1, BD[q], w); return o; }; }
+    // how bright the ground is, place by place, by the satellite (the sixth round: docs/proge/isalo.md): Copernicus Sentinel-2 L2A of 12 Jan, 28 Mar and
+    // 20 Aug 2025 (before the fire), the visible light of each 10 m cell against the median of the strip, as the game's colours are (^(1/2.2)), the mean of
+    // the three (which agree: r = 0.94-0.98); per 10 m of the race 14 hex digits, digit b = the band b across the road, from 70 m left to 70 m right, 0.70 +
+    // 0.05 * digit. The cells with crowns in them are 1, those of the road itself take their neighbour's. The brighter, the barer (r = -0.88 with NDVI)
+    const TON = '2445799889aa854446777889a9554455655999a6643567755aab96433566666aabb6544556755aacca54354486699ccea4434677799bde894448777aacdfed346a988bbddfff347a888dddeffe3567688ddddefe5667999bbdeeff66799aabbbdfff' +
+      '57aaa9999bdfff58a88bb77cefff7865aaa99bffff987b899aaddfff69bba77aacefffaba7444aabcfff7aa666688bbdfe6966666669bdff66666666669dde666666666669ec666666666677ca666666666669bb6666666666679866666666666665' +
+      '6666666666666666666666666676112333366666591212222666668b2211233666668b520112266666795610122666667883333226666665555562266666455556433666665559c99336666655cbca23399766657762200aab9999666212266aaefe' +
+      '666222244675df666022244545cb6660133444476b66622335566afc66623336668efe66623336679ac8666222244698896663344444668666666663344663666666633366746666688334586666666aa4446aa666666668858bc76666666889bba9' +
+      '6666666aabbdb96666666668dcc96666677999dccb666667788bbbc86666688aaabccb6666677aaacdcb666668899acdca666667788accdb666667799abdbc666668888abbb96666677669bb966666666889bb85666666688aab856666655999bba5' +
+      '346662299bbb7934667aa99bcb99247a8aa77ccc87248a966999db87566666666bdc96456663344acc743366633669c9443366644559a974556663355789746666633556885576554664488965765569944677857666777445776577767885577765' +
+      '67877885567764668878855578647668788666677486799887766875667a9996667874665aa886678884657ab776679964688997766999746989988779a9969bab9886669995abc9a886688885cb978886657775db777884456776b8557884445785' +
+      '9756999334557795567993344577745556633344575445677333346744466aa33333565547a8833323664567977332247745679773333368556768833334665454855333344554788886644557559bb99664575877ddbbb445775888ddecc5558777' +
+      '8deecaa556777cafedbbbaa77abcadfdbaabb9abcfcffcaaaaaaaacfdffddccbb97bffa9dffbbbb99bffaacdd88bbbdeffb89a977778addfabb9777889bcefbba989999abdffbb89a99bbcbdedca98988bbbbcde889a999ccbccb97889988aabcda8' +
+      '6888988bbbdcb96887988cccdbaa5898888bbddbbb47a977799bcbcc446aa88bbcabbb4467866bbcbbbb4457866aabbbba4457877bbdccba446887799ddcca4469a8877cdcb9446897755adcb9454566666adcba443467777accba333478888bddba' +
+      '334468888bddcb444467799bcdca544457799abdc9544357799acdc9554456688acdc9444456688acbb95444455999abba54444559989abb554445588889a84544455778898644444447778865444443377788654433422666787543334225567775' +
+      '44343337787774433443377886434334433777764344444337777643444443377777433345655887743244467558888433445675599885334556555bb985334565533aa8533345654449975333346553399754333456533998643365445448887333' +
+      '8a755558897433996543388984337854433999533378544337784333876543399853335666433aa843336886544777433358864447765344478754488654444577655775643355456558855644444466677556443334555776654444334336666644' +
+      '443333311665454433222116654434332224464644654365544655336876677666544389756666666688a9998bb77667874526b66778887652646778899a77a9a78778899a7688a9a999988845a899a8899888686787777889998d44757556699aab' +
+      '5778755779bb88566774466acca78767444557bba99766433889cccb876664477abc9a6556622779ccba6556633667abb76546622777885464466227798854544666699ba95434466aaccbba844447988ddcbaa54347999ccfbbb64559a88eedaba9' +
+      '567ab99ddaabb9788acbbffdabbb888bcbbffeabcb787adaaffbcdca777acaaeebcdb9776abbbdddbcb99577999ddbbcc96557977bbaacca8557777ddcbdcc7555755bbcbded4455966eebacea65577aadddbedc6445a88cccdddb5537888aabbdcc' +
+      '5444666aabcddd6646755cc9ccdc8536666999aceb7334655889aded4433333889acdb4344333778bdcb3555544889cddc4576655aaabcdd4556566bbacdde5555666bbbcdee5666566cccccde5886766ddbbddd5888777bbbbded78789aabbcbded' +
+      '6777b88aacbbde6766aaadddbdee6676988bbecdde6888a88ddddced6777977ffedefd7666766ffeeeff6656788bbddfbc7566788aacb9ba6567666bba999a4576766aa7879b4666655998599b977543399668acaa8433399968cc874433399b88bd' +
+      '8754333bbb689c8865444bbb97bb587644499b9abc3677566bbbbabc3578766aabbabb336777799bbbbb3459866aa8bacd35579557789acd3459a77778aacb4449a887789aa95556a55aa899998859755aa8999899b9655aaa9998bbb9655ccba999' +
+      'bcbb866bbb9999c99a777aa89aaa88767778879aa9a65557777889aa';
+    const tCel = (k, b) => { const v = k >= 0 && b >= 0 && b < 14 ? parseInt(TON[k * 14 + b], 16) : NaN; if (!(v >= 0)) return 1; const f = 0.7 + 0.05 * v; return f > 1 ? 1 + (f - 1) * 0.45 : 1 + (f - 1) * 0.75; };   // (damped, an estimate: at the full measure the bare places burn out to white in the game's sun)
+    const tonK = (x, z) => {   // (between the middles of the cells, none on the bank, going out softly from 36 to 64 m)
+      const nn = nrNear(x, z); if (nn.i < 0 || nn.dd <= 2.6) return 1;
+      const u = dS(nn.i * ds) / 10 - 0.5, v = nn.lat / 10 + 6.5, k = Math.floor(u), b = Math.floor(v), tu = u - k, tv = v - b, w = sstep(2.6, 7, nn.dd) * sstep(64, 36, Math.abs(nn.lat));
+      return lerp(1, lerp(lerp(tCel(k, b), tCel(k + 1, b), tu), lerp(tCel(k, b + 1), tCel(k + 1, b + 1), tu), tv), w);
+    };
+    { const f0 = P.colFn; P.colFn = (x, z, ny, dd, cov, o) => { f0(x, z, ny, dd, cov, o); const w = tonK(x, z); for (let q = 0; q < 3; q++) o[q] *= w; return o; }; }
     const tlaC = (x, z, t) => rdec(P.colFn(x, z, 1, 9, 0, [0, 0, 0]), t);   // (the open flat ground's colour at (x, z), tinted)
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(isGroundTex()), vertexColors: true });
     const tiles = [];
@@ -405,7 +436,7 @@
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
-    // the leaves: over the crowns' green a pattern of leaf clusters (0.3 and 0.1 m, fading out with the distance; in the camera's space, a Lambert material has no cameraPosition), and at a crown's outline the
+    // the leaves: over the crowns' green a pattern of leaf clusters (0.15 and 0.06 m, fading out with the distance; in the camera's space, a Lambert material has no cameraPosition), and at a crown's outline the
     // gaps between them, so a crown is leafy and not a smooth lump (no vertices of its own; the trunks and the dry leaves stay as they are)
     tMat.onBeforeCompile = (sh) => { windSh(sh);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying float vLfN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
@@ -416,7 +447,7 @@
         'float lfH( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\n' +
         'float lfQ( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( lfH( i ), lfH( i + vec3( 1, 0, 0 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 0 ) ), lfH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( lfH( i + vec3( 0, 0, 1 ) ), lfH( i + vec3( 1, 0, 1 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 1 ) ), lfH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }')
         .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vLf.w > 0.0 && vColor.g > vColor.r * 1.06 && vColor.g > vColor.b * 1.35 ) {\n' +
-          'float lq = lfQ( vLf.xyz * 3.4 ) * 0.55 + lfQ( vLf.xyz * 9.0 ) * 0.45;\nif ( vLfN < ( lq - 0.3 ) * 0.9 * vLf.w ) discard;\ndiffuseColor.rgb *= mix( 1.0, 0.5 + 0.8 * smoothstep( 0.2, 0.8, lq ), vLf.w );\n}');
+          'float lq = lfQ( vLf.xyz * 6.8 ) * 0.5 + lfQ( vLf.xyz * 17.0 ) * 0.5;\nif ( vLfN < ( lq - 0.3 ) * 0.9 * vLf.w ) discard;\ndiffuseColor.rgb *= mix( 1.0, 0.62 + 0.66 * smoothstep( 0.2, 0.8, lq ), vLf.w );\n}');
     };
     tMat.customProgramCacheKey = () => 'isTreeWind';
     const gsMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });   // (the grass: a blade is one triangle, both its faces lit as the front)
@@ -476,7 +507,7 @@
           const bu = burnt(x, z);
           if (bu && sp === 1 && kr < 0.12) continue;   // (the fire leaves the fan palms, it takes the small trees of the open grass; where the map shows crowns, they stand)
           let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? (3 + hq * 3.5) * (1 + 0.2 * thick) : 4 + hq * 3) : 0.7 + hq * 0.5;   // (the map's crowns stand highest in the thicket)
-          if (bu && sp === 2) { hgt *= 0.4; if (hs < 0.6) col[0] *= 0.5, col[1] *= 0.52, col[2] *= 0.62; else col[0] *= 0.75, col[1] *= 1.35, col[2] *= 0.95; }
+          if (bu && sp === 2) { hgt *= 0.4; if (hs < 0.94) col[0] *= 0.5, col[1] *= 0.52, col[2] *= 0.62; else col[0] *= 0.8, col[1] *= 1.02, col[2] *= 0.8; }
           const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) * (1 + 0.45 * thick) : hgt * 1.4;   // (the crowns of the thicket close)
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 2) continue;   // (no crown over the barriers)
           if (sp === 2) { const gc = ggC(x, z, 1); for (let q = 0; q < 3; q++) col[q] *= gc[q]; }
@@ -496,7 +527,7 @@
     /* ---- the savanna near the road (the chase camera's ground): the dry grass grows everywhere (ESA WorldCover: grass on 89 % of the land within
        500 m), from the bank itself outward, thinner with the distance from the road, in the ground's own colour; in it the scrub's low
        bushes by the land cover; on the burnt patches (the grass burnt off each dry season for the grazing, along the RN7) the black stubble
-       with the fresh green shoots; the Pachypodium by the rocks ---- */
+       with a rare dull green shoot (NDVI fell from 0.23 to 0.14 there in a fortnight: no fresh green yet); the Pachypodium by the rocks ---- */
     let nClump = 0, nBurn = 0, nPachy = 0, nBush = 0;
     {
       const OFF = [0.25, 1.2, 2.3, 3.4, 4.8, 6.4, 8.4, 10.8, 13.6, 17, 21, 26, 32], stp = Math.max(1, Math.round(2.2 / ds)), dns = Math.min(1, opts.density || 1) * stp * ds / 2.2;
@@ -504,17 +535,19 @@
         const bar = side > 0 ? T.br[i] : T.bl[i], hr = crH(i, b * 2 + (side > 0 ? 1 : 0), 81 + rep * 7), ha = crH(i, b * 2 + (side > 0 ? 1 : 0), 82 + rep * 7), gap = b + 1 < OFF.length ? OFF[b + 1] - OFF[b] : 6;
         const o = bar + OFF[b] + hr * gap * 0.9, al = (ha - 0.5) * stp * ds, x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al;
         const h1 = crH(x, z, 83), bu = burnt(x, z), pch = sstep(0.25, 0.7, P.n2(x, z)) * 0.5 + sstep(0.3, 0.7, P.n4(x, z)) * 0.5;   // (closer and thinner by turns)
-        if (h1 > (b < 3 ? 0.3 + 0.6 * pch : bu ? 0.6 : 0.3 + 0.7 * pch) * dns) continue;
+        const ton = tonK(x, z), bare = b < 3 ? 1 : 1 - 0.65 * sstep(1.02, 1.16, ton);   // (bright ground = thin grass, the earth showing)
+        const pg = (b < 3 ? 0.3 + 0.6 * pch : bu ? 0.6 : 0.3 + 0.7 * pch) * dns; if (h1 > pg) continue;
         if (excluded(x, z)) continue;
         const lc = nrLC(x, z); if (lc > 2) continue;
         const nn = nrNear(x, z), nd = nn.dd, ni = nn.i; if (ni < 0 || nd < (kindAt(ni) ? 4 : 0.2) || nd > 40) continue;
         const hq = crH(x, z, 84), hs = crH(x, z, 85), cv = 0.9 + crH(x, z, 86) * 0.24;
-        if (b > 3 && !bu && hs < (lc === 2 ? 0.07 : lc === 1 ? 0.045 : 0.01)) {   // (a bush of the scrub)
+        if (b > 3 && !bu && hs < (lc === 2 ? 0.07 : lc === 1 ? 0.045 : 0.01) * lerp(1, 0.4, sstep(0.95, 1.07, ton))) {   // (a bush of the scrub, fewer of them where the ground is bright: barer by the satellite)
           const hb = 0.6 + hq * 0.9; TK[4].add(x, nrGround(x, z) - 0.06 * hb, z, h1 * 40, hb * (1.2 + hs), hb, [cv, cv, cv]); nrShade(x, z, hb * 0.6, 1); nBush++; continue; }
         const near = sstep(0.5, 9, nd); let hgt = (0.42 + 0.26 * near) + hq * (0.25 + 0.3 * near), wid = hgt * (1.35 + hs * 0.5), col = ggC(x, z, cv);
         if (nd > 2.6) { const tall = 0.45 + 0.55 * pch; hgt *= 1 + 0.35 * tall; wid *= 1 + 0.6 * tall; col = [col[0], col[1] * 0.975, col[2] * 0.91]; }   // (behind the bank the tall tussocks of the savanna's grasses, closing into a cover where they grow thick, straw-gold)
         if (hs > 0.975) col = [col[0] * 0.88, col[1] * 1.04, col[2] * 0.8];   // (one still green at the root)
-        if (bu && nd > 3) { if (hs < 0.62) { col = [0.2, 0.18, 0.17]; hgt = 0.22 + hq * 0.2; } else { col = [0.52, 0.66, 0.3]; hgt = 0.28 + hq * 0.22; } wid = hgt * 2.2; nBurn++; }
+        if (bu && nd > 3) { if (hs < 0.94) { const a = 0.85 + hs * 0.45; col = [0.2 * a, 0.18 * a, 0.17 * a]; hgt = 0.22 + hq * 0.2; } else { col = [0.42, 0.45, 0.25]; hgt = 0.26 + hq * 0.2; } wid = hgt * 2.2; nBurn++; }
+        if (h1 > pg * bare) { hgt *= 0.4; wid *= 0.4; }   // (grazed to a stub, not left out: left out, the grass' pieces move their middles and one more of them is drawn, +25k vertices)
         const y = nd < 2.6 ? Math.max(T.hy[ni] + lerp(0.5, -0.25, sstep(1.1, 2.6, nd)), nrGround(x, z)) : nrGround(x, z);   // (on the bank its crest and outer face: wallRow)
         TK[2].add(x, y - 0.08 - 0.05 * hgt, z, h1 * 40, wid, hgt, col); nClump++;
       }
