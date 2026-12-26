@@ -16,6 +16,7 @@
   const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC), vn = new Int32Array(VC);
   let S = null; API.sync.push(() => { S = null; });
 
+  const lastna = () => { const d = API.T && API.T.def; return !!(d && typeof VRSTE_DATA !== 'undefined' && VRSTE_DATA.lastnaTla && VRSTE_DATA.lastnaTla[d.id]); };   // proga gola tla riše sama (js/data/vrste.js)
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
     if (IZKLOP) return null;
     if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: IME.map(() => []), T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
@@ -47,7 +48,7 @@
   /* kos mreže za drobnarije ob cesti (softScen in podobni; ne bere ga nihče drug): šopi v njem postanejo trava in grmi, zaplate dobijo mehak rob.
      Prestreže se šele tri, ki ga kliče triO: tako velja tudi obarvanje prog, ki triO ovijejo same (Canaries, Hiva) */
   function kos(g) {
-    if (g.mehko !== undefined) return g; const st = zacni(); g.mehko = !!st; if (!st) return g; const prej = g.triO, tri = g.tri; let Z = null;
+    if (g.mehko !== undefined || lastna()) return g; const st = zacni(); g.mehko = !!st; if (!st) return g; const prej = g.triO, tri = g.tri; let Z = null;
     const pol = v => v === Z[0] || v === Z[1] || v === Z[2] ? 1.6 : 0;
     g.tri = function (a, b, c, ca, cb, cc, ua, ub, uc) { if (Z) tla(st, a, b, c, ca, cb || ca, cc || ca, pol(a), pol(b), pol(c)); else tri.call(g, a, b, c, ca, cb, cc, ua, ub, uc); };
     g.triO = function (a, b, c, col, inside, cb, cc, ua, ub, uc) {

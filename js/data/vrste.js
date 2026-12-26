@@ -3,6 +3,7 @@
    loči [merilo, meja, pod njo, nad njo]: 'a' = polmer : višina, 'h' = višina v metrih (srednji primerek). Vrste so iz graditeljev samih (vsaka
    proga je svoje drevje izbrala po virih svojega dokumenta v docs/proge/); tu so samo imena, nič razporeda ali barv. */
 var VRSTE_DATA = {
+  lastnaTla: { bathurst: 1 },   // proge, ki zaplate golih tal rišejo same s sliko: js/world-podrast.js jih ne prevzame
   skupno: {
     f22v26: 'smreka', f28v33: 'smreka', f10v12: 'smreka', f15v19: 'smreka', f7v9: 'smreka', f38v29: 'bukev', f20v12: 'bukev', f62v59: 'bor', f16v48: 'bor', f64v80: 'breza', f16v19: 'breza',
     f66v48: 'listavec', f18v20: 'listavec', f54v36: 'grm', f18v12: 'grm', f64v192: 'smreka', f130v92: 'tropsko', f120v72: 'rusevje', f80v48: 'rusevje', f70v58: 'listavec', f110v82: 'alepski',
@@ -12,7 +13,7 @@ var VRSTE_DATA = {
   proge: {
     aguascalientes: { f634v1902: 'akacija', f88v264: 'akacija', f608v390: 'akacija', f68v52: 'akacija', f282v328: null, f80v100: null },
     batangas: { f20v12: 'grm' }, lombok: { f20v12: 'grm' }, quezaltepeque: { f20v12: 'grm' },
-    bathurst: { f160v152: 'evkalipt', f56v56: 'evkalipt', f34v24: 'grm', f20v12: 'grm' },
+    bathurst: { f160v152: 'evkalipt', f56v56: 'evkalipt', f34v24: 'grm', f20v12: 'grm', f142v228: null, f48v84: null, f44v76: null, f22v40: null },   // (null: lastni evkalipti proge, #2308, komentar 8084521969)
     buriram: { f136v408: 'pahljaca', f66v198: 'pahljaca', f20v12: 'grm' },
     canaries: { f85v78: 'tropsko', f80v72: 'palma', f46v46: 'banana', f120v72: 'grm', f80v48: 'grm' },
     caracoles: { f60v180: null, f60v36: null },
