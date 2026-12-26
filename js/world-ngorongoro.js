@@ -96,7 +96,7 @@
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
       let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st);
-      const wd = sstep(6, 14, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]) * 0.75, s3 = st * 3;   // (away from the road lit by the slope over a wider ground: no hard pleat at every cell down the steep wall)
+      const wd = sstep(6, 14, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]) * 0.88, s3 = st * 6;   // (away from the road lit by the slope over a wider ground: no hard pleat at every cell down the steep wall)
       if (wd > 0) { nx = lerp(nx, -(caGH(i + s3, j) - caGH(i - s3, j)) / (2 * VRC * s3), wd); nz = lerp(nz, -(caGH(i, j + s3) - caGH(i, j - s3)) / (2 * VRC * s3), wd); }
       let l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
@@ -288,6 +288,49 @@
         d[o] = clamp(R * 255, 0, 255); d[o + 1] = clamp(G * 255, 0, 255); d[o + 2] = clamp(B * 255, 0, 255); d[o + 3] = 255; } }
     x.putImageData(im, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (ngSetT = t);
+  }
+  /* the dry-stone walls' face (ngWallTex, 3.2 x 1.6 m): rough blocks of the crater wall's lava, 15-45 cm, in uneven courses, fitted without mortar (the
+     dark gaps between them); light grey, the colour is the wall's own. The stones' sizes are an estimate. */
+  let ngWalT = null, ngVerT = null;
+  function ngWallTex() {
+    if (ngWalT) return ngWalT;
+    const W = 512, H = 256, Rr = rng(6417), PX = 160, hs = [34, 46, 28, 42, 30, 44, 32], cells = [];   // (hs: the courses, px: 256 in all)
+    let y0 = 0;
+    for (const h of hs) { const ws = []; let t = 0; while (t < W - 30) { const v = 28 + Rr() * 44; ws.push(v); t += v; } let c = 0; const k = W / t;
+      for (const v of ws) { cells.push([c + v * k * 0.5, y0 + h * (0.4 + Rr() * 0.2), v * k * 0.5, h * 0.5, 0.74 + Rr() * 0.34, (Rr() - 0.5) * 0.09, (Rr() - 0.5) * 0.3]); c += v * k; } y0 += h; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
+    for (let py = 0; py < H; py++) { const near = cells.filter(e => { const v = Math.abs(((py - e[1]) % H + H * 1.5) % H - H / 2); return v < e[3] * 2.4; });
+      for (let px = 0; px < W; px++) { let a = 9, b = 9, m = null, mu = 0, mv = 0;
+        for (const e of near) { const u = (((px - e[0]) % W + W * 1.5) % W - W / 2) / e[2], v0 = (((py - e[1]) % H + H * 1.5) % H - H / 2) / e[3], v = v0 + u * e[6], q = Math.pow(u * u * u * u + v * v * v * v, 0.25);
+          if (q < a) { b = a; a = q; m = e; mu = u; mv = v; } else if (q < b) b = q; }
+        const gap = Math.min(sstep(1.06, 0.9, a), sstep(0.02, 0.16, b - a)), lit = 1 - 0.16 * mv - 0.06 * mu, n = (Rr() - 0.5) * 0.09, q = lerp(0.24, m[4] * lit * 0.86 + n, gap), o = (py * W + px) * 4;
+        d[o] = clamp(q * (1 + m[5]) * 255, 0, 255); d[o + 1] = clamp(q * 255, 0, 255); d[o + 2] = clamp(q * (1 - m[5]) * 255, 0, 255); d[o + 3] = 255; } }
+    x.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (ngWalT = t);
+  }
+  /* the verge (ngVergeTex; u along the road, 12 m; v from the edge stones, 0, to the ditch, 1): trodden dust and gravel by the stones, then the dry
+     season's grass in an uneven edge, thicker outwards, soil open between the tufts. Its mean is the grit map's (no seam to the ground past it). */
+  function ngVergeTex() {
+    if (ngVerT) return ngVerT;
+    const g0 = vrGritTex().image, S0 = g0.width, gd = g0.getContext('2d').getImageData(0, 0, S0, S0).data; let M = 0, cn = 0; for (let o = 0; o < gd.length; o += 64) { M += gd[o]; cn++; } M /= cn;
+    const W = 1024, H = 512, Rr = rng(7193), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const col = (r, g, b) => `rgb(${Math.round(clamp(M * r, 0, 255))},${Math.round(clamp(M * g, 0, 255))},${Math.round(clamp(M * b, 0, 255))})`;
+    const wave = [0, 1, 2, 3].map(k => [[1, 2, 5, 9][k], Rr() * TAU, [0.1, 0.09, 0.06, 0.04][k]]), edge = (px) => { let e = 0.44; for (const [f, a, m] of wave) e += m * Math.sin(px / W * TAU * f + a); return e; };
+    const im = x.createImageData(W, H), d = im.data;
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) { const o = (py * W + px) * 4, q = M * (1.03 + (Rr() - 0.5) * 0.12), so = sstep(-0.05, 0.25, py / H - edge(px)) * 0.1; d[o] = q; d[o + 1] = q * (1 - so * 0.3); d[o + 2] = q * (1 - so * 0.4); d[o + 3] = 255; }
+    x.putImageData(im, 0, 0);
+    const wrap = (px, r, f) => { f(px); if (px < r) f(px + W); if (px > W - r) f(px - W); };
+    for (let k = 0; k < 2600; k++) { const px = Rr() * W, py = Rr() * H, r = 0.8 + Rr() * Rr() * 3.2, t = Rr() < 0.5 ? 0.72 + Rr() * 0.14 : 1.1 + Rr() * 0.14; x.fillStyle = col(t, t * 0.99, t * 0.97); wrap(px, 5, (q) => { x.beginPath(); x.ellipse(q, py, r, r * 0.8, 0, 0, TAU); x.fill(); }); }   // (gravel)
+    x.lineCap = 'round';
+    for (let k = 0; k < 1900; k++) { const px = Rr() * W, v = Rr(), py = v * H, e = v - edge(px); if (Rr() > sstep(-0.12, 0.3, e) * 0.95) continue;
+      const r = 10 + Rr() * 15, gn = Rr() < 0.25, sh = 0.6 + Rr() * 0.12;
+      wrap(px, 32, (q) => { x.fillStyle = col(sh, sh * 0.95, sh * 0.86); x.globalAlpha = 0.6; x.beginPath(); x.ellipse(q + 1.5, py + 1.5, r * 0.8, r * 0.6, 0, 0, TAU); x.fill(); x.globalAlpha = 1; });   // (the tuft's shade, then its blades)
+      const a0 = Rr() * TAU, nb = 11 + Math.floor(Rr() * 8); for (let b = 0; b < nb; b++) { const a = a0 + b / nb * TAU + Rr() * 0.5, l = r * (0.6 + Rr() * 0.6), t = 0.78 + Rr() * 0.42; x.strokeStyle = gn ? col(t * 0.78, t * 0.94, t * 0.72) : col(t, t, t * 0.93); x.lineWidth = 1.4 + Rr() * 1.2;
+        wrap(px, 32, (q) => { x.beginPath(); x.moveTo(q, py); x.lineTo(q + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }); } }
+    const e1 = x.getImageData(0, 0, W, H), ed = e1.data; let me = 0; for (let py = Math.floor(H * 0.7); py < H; py++) for (let px = 0; px < W; px++) me += ed[(py * W + px) * 4 + 1]; me = M / (me / (W * (H - Math.floor(H * 0.7))));   // (the outer, grassed part to the grit map's mean)
+    for (let py = 0; py < H; py++) { const q = lerp(1, me, sstep(0.3, 0.75, py / H)); for (let px = 0; px < W; px++) for (let k = 0, o = (py * W + px) * 4; k < 3; k++) ed[o + k] = clamp(ed[o + k] * q, 0, 255); }
+    x.putImageData(e1, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; return (ngVerT = t);
   }
   const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' m';   // (the boards: 2,083 m)
   let nATex = null, nAKey = '', nA2Tex = null;   // (the board atlases, made once and reused by every build of the road)
@@ -850,6 +893,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const setT = ngSettTex(), aMat = new THREE.MeshLambertMaterial({ map: setT, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
+    const veMat = new THREE.MeshLambertMaterial({ map: ngVergeTex(), vertexColors: true }), waMat = new THREE.MeshLambertMaterial({ map: ngWallTex(), vertexColors: true }), WL = 180, waG = [], waOf = (i) => { const k = Math.floor(i / WL); return waG[k] || (waG[k] = new GB(true)); };   // (the walls' stone faces: one mesh every 360 m)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45, iSet = T.idx(sStart - 2);
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
@@ -879,7 +923,7 @@
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (k === 4) return ngGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return ngCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw - 0.4)).slice(); })); } return a; });   // (the dust by the edge stones; grass out to the barrier)
-      const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const wuv = (p) => [p[0] / 10, -p[2] / 10], VV = [0, 0.86, 0.98, 0.84, 0.7], vuv = (i, v, side) => [i * T.ds / 12 + (side > 0 ? 0.37 : 0), v];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gm = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -892,12 +936,12 @@
             if (set) gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the edge: the same stones, bigger)
             else { const a = Pt(i, side * w, 0.02), b = Pt(i, side * (w + sw), 0.0), cc = Pt(j, side * (w + sw), 0.0), d = Pt(j, side * w, 0.02), m0 = mur(i, side * w), m1 = mur(j, side * w); gm.quadUp(a, b, cc, d, [m0, ci[0], cj[0], m1], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
-              else if (k === 0) gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) waOf(i).quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [[i * T.ds / 3.2, 0], [i * T.ds / 3.2, qi[2][1] / 1.6], [j * T.ds / 3.2, qj[2][1] / 1.6], [j * T.ds / 3.2, 0]], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
+              else if (k === 0) gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[0], ci[1], cj[1], cj[0], [vuv(i, 0, side), vuv(i, 0.86, side), vuv(j, 0.86, side), vuv(j, 0, side)]);
+              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [vuv(i, VV[k], side), vuv(i, VV[k + 1], side), vuv(j, VV[k + 1], side), vuv(j, VV[k], side)]); }
           }
         }
-        addM(gr, aMat); addM(gm, mMat); addM(gv, gMat);
+        addM(gr, aMat); addM(gm, mMat); addM(gv, veMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -1109,13 +1153,15 @@
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.55, 0.5), d2 = Q(i, 0.55, 0.5), inn = Q(i, 0.2, 0.25);
             // the face in two courses of rough stones, each its own shade, a joint's shadow under the coping (the top as before)
             const m0 = Q(i, 0.14), m1 = Q(i + 1, 0.14), e0 = Q(i, 0.44), e1 = Q(i + 1, 0.44), sh = (k) => { const h = 0.8 + 0.42 * rpHash(i * 3 + k, 89 + si), w = (rpHash(i * 3 + k, 97) - 0.5) * 0.05; return [stone[0] * h + w, stone[1] * h, stone[2] * h - w]; };
-            g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, tc === white ? white : [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
-            g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
+            const gw = waOf(i), u0 = i * T.ds / 3.2, u1 = u0 + T.ds / 3.2, uv = (y0, y1) => [[u0, y0 / 1.6], [u1, y0 / 1.6], [u1, y1 / 1.6], [u0, y1 / 1.6]], tq = tc === white ? 0 : 1, sf = sh(0).map(e => e * 1.3);
+            gw.quadO(a, b, tq ? c : e1, tq ? d : e0, sf, inn, uv(-0.6, tq ? 0.55 : 0.44)); if (!tq) g.quadO(e0, e1, c, d, white, inn);   // (the stones: ngWallTex)
+            g.quadO(a2, b2, c2, d2, back, inn); if (tq) gw.quadO(d, c, c2, d2, tc.map(e => e * 1.25), inn, uv(0.55, 1.05)); else g.quadO(d, c, c2, d2, tc, inn);
             if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0, 0.25)); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn);   // (the wall's ends closed)
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2) { const o1 = side * (bar[i] + 0.42), o2 = side * (w + 1.4);   // (none on a side road)
             if (srGap(T.px[i] + T.nx[i] * o1, T.pz[i] + T.nz[i] * o1) > 1.2 && srGap(T.px[i] + T.nx[i] * o2, T.pz[i] + T.nz[i] * o2) > 1.2) mkPosts.push([i, side]); }
         }
       }
+      for (const g of waG) if (g) addM(g, waMat, true);
       out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the low dry-stone wall, -1 nothing)
       const kp = ngProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
