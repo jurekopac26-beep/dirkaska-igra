@@ -204,7 +204,7 @@
   // ---- where they go on a vehicle that had no kit (or whose kit had no sills). v: whose shapes (cars when missing); 0-2 the three places' own numbers ----
   const MESTA = {
     titan: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 } },
-    formula: { v: 'formula', 0: {}, 1: {}, 2: {} },
+    formula: { v: 'formula', krz: [-2.0, 0.42], fs: 0.35, 0: {}, 1: {}, 2: {} },
   };
   const RIS = { avto, teren, tovornjak, formula };
   DELI.mesta = (M) => {
@@ -219,6 +219,16 @@
     });
   };
   DELI.rest = (K, M) => { const f = K.fitted, m = M && M.def && M.def.mounts; if (f && m) for (const id of TRI.concat('krilo')) if (f[id] && m[id]) K.deli(id, () => {}); };
+  // (which of the four spoilers a point of the body's own paint belongs to (the garage's pick: js/garage3d.js), so that each opens its menu
+  // with the stock one on too: low ahead of the front wheels, low behind the rear ones, low between them, the deck's rear edge. K: the
+  // garage's measures of the car, q: the point in its frame; krz: [x, y] a rear wing of its own behind and above, fs: how high the side goes)
+  DELI.spoilerAt = (M, K, q) => {
+    const X = MESTA[M.id] || {}, f = (q.y - K.bottom) / (K.top - K.bottom), W = X.krz;
+    if (W ? q.x < W[0] && q.y > W[1] : Math.abs(q.x - K.deckX) < 0.16 && Math.abs(q.y - K.deckY) < 0.14) return 'krilo';
+    if (q.x > K.wfx + 0.8 * K.wr) return f < 0.42 ? 'spojler_spredaj' : null;
+    if (q.x < K.wrx - 0.8 * K.wr) return f < 0.42 ? 'spojler_zadaj' : null;
+    return f < (X.fs || 0.2) ? 'spojler_strani' : null;
+  };
   DELI.skirts = DELI.frontLip = (n) => !!n;   // (js/deli/zadaj.js: a fitted side or front spoiler takes the place of its own small lip)
   TRI.forEach((id, el) => DELI.add(id, (K, n, m, M) => { (RIS[m.v] || avto)(K, n, m, M, el); }));
 })();
