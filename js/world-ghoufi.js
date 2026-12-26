@@ -588,7 +588,7 @@
   diffuseColor.rgb *= mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05 + 2.4 * min( pkSt, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
   vec3 ghR = ghV * vec3( 1.05, 1.04, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );
+  diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
     pkE = mix( pkE, ( ghA.g - texture2D( ghT, ( ghP + pkO / max( pkOl, 1e-3 ) * 0.09 ) / 12.0 ).g ) * 1.35 * min( pkOl / max( pkL.y, 0.2 ), 2.0 ), ghK * ( 1.0 - pkSt ) );
   #endif
@@ -632,7 +632,8 @@
     const J = new Float32Array(4096), rj = A.rng(4190), jt = (i, j) => J[((j & 63) << 6) | (i & 63)]; for (let k = 0; k < 4096; k++) J[k] = rj() - 0.5;
     const jag = (x, z) => { const u = (x - G.x0) / CS * 2, v = (z - G.z0) / CS * 2, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (jt(i, j) * (1 - a) + jt(i + 1, j) * a) * (1 - b) + (jt(i, j + 1) * (1 - a) + jt(i + 1, j + 1) * a) * b; };
     const warp = (x, z) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(A.vrSlope(x, z) * 1.5, 0.38, 1);
-    const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * 0.88 * B[k].s;
+    const low = B.map((b) => 0.92 * (1 - ss(1.8, 3.4, b.h * (1 - b.r))));   // (a low bed is a broken row of outcrops, a thick one a cliff)
+    const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * 0.88 * B[k].s * (low[k] > 0 ? 1 - low[k] * ss(0.42, 0.62, vn(x / 5.2 + 11.1 * k, z / 5.2 + 5.7 * k)) : 1);
     const near = placed.filter(p => p), reach = (x, z) => {   // how much of the steps there is at (x, z)
       const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
       let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, A.vrSlope(x, z)) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
@@ -649,7 +650,8 @@
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
     const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
     const sunny = (nx, ny, nz) => -0.496 * nx + 0.744 * ny - 0.449 * nz;   // how squarely the afternoon sun meets a face
-    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = 1 - (s > 0.5 ? 0.46 : 0.34) * ss(0.55, 1, sunny(nx, ny, nz)); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
+    const lit = (s, k) => (1 - k * ss(0.55, 1, s)) * (1 + 0.34 * (1 - ss(0.02, 0.5, s)));   // full sun must not burn the pale rock out, and a face in shade gets the light of the sunlit ground before it
+    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
     const emit = (poly, k, base, part) => {
       const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
       const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
@@ -685,7 +687,7 @@
     // the terrain under the skin: no painted beds there (steep below zero, see rockMat)
     for (const m of ctx.out.ground.children) { const g = m.geometry, p = g.attributes.position, st = g.attributes.steep, cc = g.attributes.color, nn = g.attributes.normal; if (!st) continue;
       for (let q = 0; q < p.count; q++) { const nr = A.vrNear(p.getX(q), p.getZ(q)), dd = nr.i < 0 ? 99 : nr.dd, f = 1 - ss(44, 55, dd); if (f > 0) st.setX(q, -f);
-        const e = 1 - 0.34 * ss(1.5, 5, dd) * ss(0.55, 1, sunny(nn.getX(q), nn.getY(q), nn.getZ(q))); cc.setXYZ(q, cc.getX(q) * e, cc.getY(q) * e, cc.getZ(q) * e); }   // (the slopes between the beds in the skin's own tone, see vert)
+        const e = 1 + ss(1.5, 5, dd) * (lit(sunny(nn.getX(q), nn.getY(q), nn.getZ(q)), 0.34) - 1); cc.setXYZ(q, cc.getX(q) * e, cc.getY(q) * e, cc.getZ(q) * e); }   // (the slopes between the beds in the skin's own tone, see vert)
       st.needsUpdate = cc.needsUpdate = true; }
     return { CH, chunk, vert };
   }
