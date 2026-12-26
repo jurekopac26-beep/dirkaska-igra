@@ -67,9 +67,13 @@
   function aero(K, n, m, M) {
     const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
     // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
-    const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
+    const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma, M.id) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
     // (tips near the middle, |z| under 0.15: a centre exit, the diffuser's gap round them; JASTREB's twin pipes under the plate, stock or fitted there)
-    const cx = Math.max(ex && ma && !ma.mid && DELI.centreCut ? DELI.centreCut(ex) : 0, ...TP.filter(t => Math.abs(t[0]) < 0.15).map(t => Math.abs(t[0]) + t[1] + 0.01)), sideT = TP.filter(t => Math.abs(t[0]) >= 0.15);
+    // (of the fitted ones those a diffuser 32 cm wide would not fit in between, too: twin pipes close to the middle)
+    const mid = (t) => ex && ma ? Math.min(...TP.filter(u => u[0] * t[0] > 0).map(u => Math.abs(u[0]) - u[1])) < 0.19 : Math.abs(t[0]) < 0.15;
+    const cx = Math.max(ex && ma && !ma.mid && DELI.centreCut ? DELI.centreCut(ex) : 0, ...TP.filter(mid).map(t => Math.abs(t[0]) + t[1] + 0.01)), sideT = TP.filter(t => !mid(t));
+    // (a piece across the tail between the heights y0 and y1 leaves the fitted tips out: its stretches of z0…z1 beside them)
+    const clear = (z0, z1, y0, y1) => { let L = [[z0, z1]]; if (ex && ma) for (const [z, r, q = r] of TP) if (ma.y + q + 0.004 > y0 && ma.y - q - 0.004 < y1) L = L.flatMap(([a, b]) => z + r + 0.01 <= a || z - r - 0.01 >= b ? [[a, b]] : [[a, z - r - 0.01], [z + r + 0.01, b]]); return L.filter(([a, b]) => b - a >= 0.03); };
     const oF = { part: m.partF || 'bumperF' }, oR = { part: m.partR || 'bumperR' }, oS = { part: 'body' }, ez = m.exh && Math.abs(m.exh[0]) >= 0.15 ? Math.abs(m.exh[0]) - m.exh[1] - 0.03 : W;   // (ez: the rear's middle pieces end short of a side exhaust)
     const stock = (b, o) => K.box(b[0], b[1], 0, b[2], b[3], b[4], 0, BP, null, false, o);
     // the front lip under the bumper's face: d out in front of it, h under its foot (ends drawn back and thinner)
@@ -93,9 +97,9 @@
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
     const rearLips = (col) => { for (const sd of [-1, 1]) { let zb = W * 0.985;
-      for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
+      if (!(ex && ma)) for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
       const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028, yr - 0.02], [xr - 0.02, yr - 0.045], [xr + 0.12, yr - 0.04]].map(([x, y]) => [x, y, sd * z]);
-      if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], col, col, col, oR); } };
+      for (const [a, b] of zb - za >= 0.03 ? clear(Math.min(sd * za, sd * zb), Math.max(sd * za, sd * zb), yr - 0.045, yr + 0.03) : []) K.skin([ring(sd * a), ring(sd * b)], col, col, col, oR); } };
     // (round a centre exit a gap g in the valance, the plate and the fins: its tips and cut-out between them, fins along its edges)
     const diffuser = (col, k, fin) => { const D = Math.min(0.36, ez), y = yr - 0.05, g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075;
       const plate = (z0, z1) => K.plate([[xr + 0.2, y, z0], [xr + 0.2, y, z1], [xr - 0.02, y + 0.075, z1], [xr - 0.02, y + 0.075, z0]], 0.01, col, oR);
@@ -132,11 +136,13 @@
       if (line) { const z = Z(line.o + 0.0012); fc(K, [[s0 + 0.02, line.y, z], [s1 - 0.02, line.y, z], [s1 - 0.02, line.y + line.h, z], [s0 + 0.02, line.y + line.h, z]], line.col, [0, 0, sd], oS); }
       if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
     // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
-    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low) => { const D = Math.max(0.16, Math.min(D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
+    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low) => { const D = Math.max(0.16, Math.min(ex && ma ? Math.max(D0, cx + 0.18) : D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, can = ex && ma && DELI.canEnd ? DELI.canEnd(ex, ma, M.id) : null,
+      xa = can && can[1] > ya - 0.02 ? Math.max(xr + 0.06, Math.min(xr + 0.2, can[0] - 0.012)) : xr + 0.2,   // (it begins behind a fitted silencer as low as it)
+      at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
       const v0 = m.valY != null ? m.valY : yr - 0.015, val = Math.min(v0, at(xr) - 0.006), vh = v0 + 0.045 - val;   // (the valance reaches down to the plate)
-      if (g && m.valY == null) for (const sd of [-1, 1]) K.box(xr + 0.06, val, sd * (V + g) / 2, 0.13, vh, V - g, 0, BP, null, true, oR); else K.box(xr + 0.06, val, 0, 0.13, vh, 2 * V, 0, BP, null, true, oR);
+      for (const [a, b] of g && m.valY == null ? [[-V, -g], [g, V]] : [[-V, V]]) for (const [z0, z1] of clear(a, b, val, val + vh)) K.box(xr + 0.06, val, (z0 + z1) / 2, 0.13, vh, z1 - z0, 0, BP, null, true, oR);
       for (const [z0, z1] of g ? [[-D, -g], [g, D]] : [[-D, D]]) { fc(K, [[xa, ya, z0], [xa, ya, z1], [xb, yb, z1], [xb, yb, z0]], col, [0, 1, 0], oR); fc(K, [[xa, ya - 0.01, z0], [xa, ya - 0.01, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], K.shade(col, 0.8), [0, -1, 0], oR); fc(K, [[xb, yb, z0], [xb, yb, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], fin, [-1, 0, 0], oR); }
-      const strake = (z, y1) => { const t = 0.007, xf0 = xr + 0.16, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
+      const strake = (z, y1) => { const t = 0.007, xf0 = xa - 0.04, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
       const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } };
     // the arches' flares: a filler cap on the side (the fitted one) keeps its room beside them
     const BB = blinkBox(K, M), GB = grilleBox(K, M), RL = K.fitted.relijske_luci === 1 && M && M.def.mounts.relijske_luci ? bowl(K, M, M.def.mounts.relijske_luci) : null;   // (the blinkers, the grille and the bowls fitted beside the kit)
