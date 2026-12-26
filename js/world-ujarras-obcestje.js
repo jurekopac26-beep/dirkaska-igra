@@ -18,7 +18,7 @@
    Where a way meets the road it stops at the asphalt's edge; its free ends and where it is not drawn further fade into the ground.
    Not drawn: the track w1182074214 (over 330 m from the road).
    The park at the lookout, w705644685 (leisure=park, on the left 1.8-2.05 km from the start): inside its outline a lawn without the wild growth of the
-   open slopes (ESA WorldCover: no trees on 62 % of its 5 m squares; that it is mown is an assumption), CO.inPark (26. 12. 2026).
+   open slopes (ESA WorldCover: no trees on 62 % of its 5 m squares; mown, as on an openly licensed photograph of it: docs/proge/ujarras.md), CO.inPark (26. 12. 2026).
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026; moved to the track's new origin 2. 12. 2026 and 9. 12. 2026
    =================================================================================================================================== */
@@ -55,7 +55,13 @@
     let q = false; for (let a = 0, b = PARK.length - 2; a < PARK.length; b = a, a += 2) { const z0 = PARK[a + 1], z1 = PARK[b + 1]; if (z0 > z !== z1 > z && x < PARK[a] + (PARK[b] - PARK[a]) * (z - z0) / (z1 - z0)) q = !q; }
     return q;
   }
-  const CO = World.ujarrasObcestje = { chiral: 'a', keepOut, extra, inPark, stats: null };
+  // the mown lawn: the park and the strip between its outline and the road (that the strip is mown too is an assumption)
+  function inLawn(x, z) {
+    if (inPark(x, z)) return true; if (x < -1330 || x > -1056 || z < -210 || z > -78) return false;
+    const T = API.T, q = API.vrNear(x, z); if (q.i < 0 || q.lat > 0 || q.lat < -13) return false;
+    const dx = x - T.px[q.i], dz = z - T.pz[q.i], l = 5 / (Math.hypot(dx, dz) || 1); return inPark(x + dx * l, z + dz * l);
+  }
+  const CO = World.ujarrasObcestje = { chiral: 'a', keepOut, extra, inPark, inLawn, stats: null };
   const ways = () => CO.chiral === 'b' ? WAYS.filter((W) => W !== CHIRAL) : WAYS;
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
@@ -559,11 +565,18 @@
   let places = [];
   // plants set one by one (the lookout in js/world-ujarras.js): { kind: a tree's kind, 'palm' or 'boug', x, z, h[, y, r] }
   const own = R.own = [];
+  // the lookout's buildings and their way (js/world-ujarras.js, entrance): rectangles [x, z, the u axis, half lengths along u and v]; nothing grows there
+  const bare = R.bare = [];
+  R.inBare = (x, z, m) => { for (const r of bare) { const p = x - r[0], q = z - r[1]; if (Math.abs(p * r[2] + q * r[3]) < r[4] + m && Math.abs(q * r[2] - p * r[3]) < r[5] + m) return true; } return false; };
   R.take = (x, z) => { places.push(x, z); return true; };
-  R.begin = () => { places = []; own.length = 0; return R.take; };
+  R.begin = () => { places = []; own.length = 0; bare.length = 0; return R.take; };
   function planted(b, rn, o) {
     const y = o.y !== undefined ? o.y : API.vrGround(o.x, o.z) - 0.1;
-    if (o.kind === 'boug') { crown(b, rn, o.x, y + o.h * 0.5, o.z, o.r, o.h * 0.5, 7, 3, Math.min(0.75, o.r * 0.95), A.BOUG, [1, 1, 1], 0.55); return; }
+    if (o.kind === 'boug') { crown(b, rn, o.x, y + o.h * 0.5, o.z, o.r, o.h * 0.5, 7, 3, Math.min(0.75, o.r * 0.95), A.BOUG, o.col || [1, 1, 1], 0.55); return; }
+    if (o.kind === 'ginger') {   // red ginger: a clump of leafy canes (its red spikes: js/world-ujarras.js, entrance)
+      for (let k = 0; k < 5; k++) { const a = k * 2.4 + rn(), e = k ? 0.1 + rn() * 0.14 : 0, x = o.x + Math.cos(a) * e, z = o.z + Math.sin(a) * e, h = o.h * (0.7 + rn() * 0.4), c = vary(rn, [0.6, 0.76, 0.52], 0.22);
+        rosette(b, rn, A.BANANA, x, y, z, h * 1.05, 0.17, 3, 1.4, 0.75, c, 0.6, 1.02, 2); rosette(b, rn, A.BANANA, x, y + h * 0.4, z, h * 0.62, 0.17, 4, 1.05, 0.1, c, 0.7, 1.12, 2); }
+      return; }
     if (o.kind === 'banana') {   // a clump of stems of unlike height, long leaves split by the wind, a dry one or two hanging down the stem
       for (let k = 0; k < (o.n || 4); k++) { const a = k * 2.4 + rn(), e = k ? 0.5 + rn() * 0.5 : 0, x = o.x + Math.cos(a) * e, z = o.z + Math.sin(a) * e, h = o.h * (k ? 0.45 + rn() * 0.5 : 1), lx = Math.cos(a) * 0.16 * h * (k ? 0.6 : 0.2), lz = Math.sin(a) * 0.16 * h * (k ? 0.6 : 0.2), l = 1.35 + 0.42 * h, c = vary(rn, [1, 1.04, 0.9], 0.24);
         b.tube([[x, y - 0.3, z], [x + lx * 0.4, y + h * 0.5, z + lz * 0.4], [x + lx, y + h, z + lz]], [0.17, 0.13, 0.08], 6, [0.86, 0.92, 0.52], 0.6, 1);
@@ -582,6 +595,7 @@
     const { vrNear, vrGround, vrLCf } = API, low = API.LOD.tier === 0, C = new Map(), cut = low ? 16 : 30, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [], eye = World.ujarrasOgled;
     for (let q = 0; q < places.length; q += 2) {
       const x = places[q], z = places[q + 1], nr = vrNear(x, z), dd = nr.i < 0 ? 200 : nr.dd, axis = nr.i < 0 ? 200 : Math.abs(nr.lat), rn = rng(Math.floor(World.ujarrasObcestje.hash(Math.round(x * 8), Math.round(z * 8)) * 2147483000) + 1), near = dd < cut, r = rn(), wood = vrLCf(x, z, 1);
+      if (World.ujarrasRastje.inBare(x, z, 2.2)) continue;   // (the lookout's buildings)
       if (mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + 1.4) ** 2)) continue;
       if (eye && (x - eye[0]) ** 2 + (z - eye[1]) ** 2 < 17 * 17) continue;   // (the lookout: only its own plants)
       const kind = wood > 0.5 ? (r < 0.44 ? 0 : r < 0.68 ? 1 : r < 0.79 ? 2 : r < 0.95 && dd < 45 ? 3 : 0) : (r < 0.68 ? 0 : r < 0.8 ? 4 : r < 0.9 ? 2 : 1);
@@ -596,11 +610,11 @@
   // ---- undergrowth: ferns, broad leaves, bushes and tall grass in drifts from the barrier outwards; low grass on the verge ----
   const OFFS = [0.55, 1.2, 1.95, 2.8, 3.8, 5, 6.4, 8, 10, 12.4, 15.2, 18.5], WILD = [14, 17, 20.5, 24, 28, 32.5, 37.5, 43, 49, 56];
   function under(ctx, T, mat, stats) {
-    const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY, inPark } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
+    const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY, inLawn } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
     const buf = (x, z, k) => { const key = k + Math.floor(x / 64) + ',' + Math.floor(z / 64); let b = C.get(key); if (!b) C.set(key, b = new Buf()); return b; };
     // (where the spectators stand, each with the cells round it, as numbers: text keys for every look-up took a quarter of a second)
     const MM = 8192, full = new Set(); if (sp) for (const s of sp.keys()) { const q = s.indexOf(','), a = +s.slice(0, q), b = +s.slice(q + 1); for (let c = -1; c <= 1; c++) for (let d = -1; d <= 1; d++) full.add((a + c + MM) * 2 * MM + b + d + MM); }
-    const people = (x, z) => full.has((Math.floor(x / 0.8) + MM) * 2 * MM + Math.floor(z / 0.8) + MM);
+    const people = (x, z) => full.has((Math.floor(x / 0.8) + MM) * 2 * MM + Math.floor(z / 0.8) + MM) || World.ujarrasRastje.inBare(x, z, 0.1);   // (nor through the lookout's buildings and their way)
     let near = [];   // the day's own things near the stretch being planted
     const free = (x, z, r) => { if (people(x, z)) return false; for (let q = 0; q < near.length; q++) { const m = near[q], a = x - m[0], b = z - m[1], d = m[2] + r; if (a * a + b * b < d * d) return false; } return true; };
     const look = World.ujarrasOgled || null;   // the lookout: nothing tall in front of it
@@ -612,15 +626,15 @@
       const wide = bar - e - 0.4, nv = clamp(Math.round(wide * (low ? 1.2 : 4.6)), 2, low ? 8 : 34), dl = Math.hypot(T.px[i + 1] - T.px[i], T.pz[i + 1] - T.pz[i]) || 1, dx = (T.px[i + 1] - T.px[i]) / dl, dz = (T.pz[i + 1] - T.pz[i]) / dl;
       for (let j = 0; j < nv; j++) {
         const u = (j + hash(i * 37 + j, side * 71 + 5)) / nv, o = e + 0.34 + wide * u, al = (hash(i * 37 + j, side * 71 + 6) - 0.5) * 2.1, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 2.2, z * 2.2);
-        if (hash(i * 37 + j, side * 71 + 7) > f * 1.9 - 0.25 || ctx.excluded(x, z) || people(x, z)) continue;
+        const mown = inLawn(x, z); if (hash(i * 37 + j, side * 71 + 7) > (f * 1.9 - 0.25) * (mown ? 0.35 : 1) || ctx.excluded(x, z) || people(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd > 0.1 || Math.abs(nr.lat) < e + 0.2) continue;
-        const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.27 * t) * (0.65 + 0.7 * rn()) * (0.55 + 0.95 * f), weed = f > 0.55 && rn() < 0.16;
+        const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.27 * t) * (0.65 + 0.7 * rn()) * (0.55 + 0.95 * f) * (mown ? 0.45 : 1), weed = f > 0.55 && rn() < 0.16 && !mown;
         band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), like(weed ? A.WEED : A.SOD, rn, x, z, weed ? 1.2 : 1.06, 0.3), 0.92, 1.18, 3); stats.tufts++;
       }
       // the ditch at the barrier line: taller, uneven grass that closes it
       for (let j = 0; j < (low ? 2 : 9); j++) {
         const o = bar - 0.45 + 1.75 * hash(i * 31 + j, side * 7 + 21), al = (hash(i * 31 + j, side * 7 + 22) - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 1.4 - 80, z * 1.4 + 33);
-        if (hash(i * 31 + j, side * 7 + 23) > 0.42 + f || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5 || !free(x, z, 0.3)) continue;
+        if (hash(i * 31 + j, side * 7 + 23) > 0.42 + f || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5 || !free(x, z, 0.3) || inLawn(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < -0.6 || nr.dd > 1.5) continue;
         const rn = rng(Math.floor(hash(i * 43 + j, side * 7 + 24) * 2147483000) + 1), h = (0.34 + 0.42 * f) * (0.7 + 0.6 * rn()), c = rn() < 0.6 ? A.SOD : A.TALL;
         band(buf(x, z, 'g'), rn, c, x, vergeY(T, i, side, o) - 0.04, z, dx, dz, h * (c === A.SOD ? 1.9 : 1.2), h * (c === A.SOD ? 1 : 1.25), 0.15 + 0.45 * rn(), like(c, rn, x, z, 1.1, 0.4), 0.74, 1.24, 2.4); stats.jarek = (stats.jarek || 0) + 1;
@@ -632,7 +646,7 @@
           const o = bar + OFFS[j] + (h1 - 0.5) * st, al = (h2 - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
           // (the cheap tests first, the nearest point of the road last)
           const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g; if (h3 > p * (low ? 0.5 : 1) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
-          const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 0.32 || (nr.dd > 1.2 && inPark(x, z)) || ctx.excluded(x, z)) continue;
+          const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 0.32 || inLawn(x, z) || ctx.excluded(x, z) || World.ujarrasRastje.inBare(x, z, 0.1)) continue;
           const g2 = patch(x * 0.45 + 40, z * 0.45 - 17);
           const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
@@ -657,7 +671,7 @@
         const h3 = hash(i * 19 + j, side * 23 + 7), o = bar + WILD[j] + (hash(i * 19 + j, side * 23 + 5) - 0.5) * 4.6, al = (hash(i * 19 + j, side * 23 + 6) - 0.5) * T.ds * 1.5, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
         if (vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3) continue;
         const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 1)) continue;
-        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < WILD[j] - 5 || ctx.excluded(x, z) || inPark(x, z) || !free(x, z, 1.4)) continue;
+        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < WILD[j] - 5 || ctx.excluded(x, z) || inLawn(x, z) || !free(x, z, 1.4)) continue;
         const rn = rng(Math.floor(hash(i * 19 + j, side * 23 + 8) * 2147483000) + 1), r = rn(), y = vrGround(x, z) - 0.08, b = buf(x, z, low ? 'q' : 'm');
         if (r < (core ? 0.66 : 0.1)) { const R0 = (core ? 0.95 : 0.7) + rn() * 1.05; crown(b, rn, x, y + R0 * 0.7, z, R0 * 1.1, R0 * 0.85, 5, 1, R0 * 1.4, rn() < 0.6 ? A.LEAF : A.FINE, vary(rn, [0.94, 1, 0.9], 0.4), 0.46); }
         else if (core && r < 0.76) tuft(b, rn, A.BIG, x, y, z, 1.7, 1.5 + rn() * 0.6, 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12);
@@ -669,7 +683,7 @@
       for (let j = 0; j < (low ? 7 : 25); j++) {
         const far = j > 14, o = bar + (far ? 18.2 + (j - 15) * 2.3 : 0.8 + j * 1.15) + (hash(i * 23 + j, side * 13 + 5) - 0.5) * (far ? 2 : 0.9), al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al;
         const wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p0 = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g, h9 = hash(i * 23 + j, side * 13 + 7), kp = far ? 0.75 : 1; if (h9 > (p0 + 0.5) * kp || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;   // (p0 + 0.5: as if on the steepest bank)
-        const nr = vrNear(x, z), dd = nr.dd; if (nr.i < 0 || dd < 0.5 || ctx.excluded(x, z) || inPark(x, z)) continue;
+        const nr = vrNear(x, z), dd = nr.dd; if (nr.i < 0 || dd < 0.5 || ctx.excluded(x, z) || inLawn(x, z)) continue;
         const so = clamp((vrGround(x + ox * 0.7, z + oz * 0.7) - vrGround(x - ox * 0.7, z - oz * 0.7)) / 1.4, -3, 3);
         if (h9 > (p0 + 0.5 * Math.min(1, Math.abs(so) * 0.9)) * kp || !free(x, z, 0.8)) continue;
         const y0 = dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z);
@@ -786,7 +800,7 @@
         // (and low green plants over about two thirds of them: a moist wood's floor is not bare)
         'vec4 ujV = texture2D( map, ujP * 0.09 + 0.31 ); float ujQ = smoothstep( 0.36, 0.54, ujV.a + 0.45 * ( ujA.g - 0.5 ) );',
         'vec3 ujO = mix( texture2D( ujLeaf, ujP * 0.3 ).rgb * vec3( 1.12, 1.12, 1.08 ) * ( 0.78 + 0.5 * ujG ), vec3( 0.29, 0.38, 0.15 ) * ( 0.3 + 0.9 * ujA.g + 0.6 * ujV.g ) * ( 0.6 + 0.7 * ujG ), 0.88 * ujQ ) * ( 1.0 + 0.3 * ujS );',   // (steep banks face away from the sky: lighter, or they are black holes in the shade)
-        'ujC = mix( ujC, ujO, ujF * 0.92 );',
+        'ujC = mix( ujC, ujO, ujF * 0.92 ); float ujY = vUjL.w * step( vUjL.y, 0.004 ); ujC = mix( ujC, dot( ujC, vec3( 0.299, 0.587, 0.114 ) ) * vec3( 0.92, 1.19, 0.26 ), 0.9 * ujY );',
         'ujC = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );',
         // (an unpaved side road: the verge's packed earth, two paler wheel tracks, grass between them and in tongues over the edges)
         'float ujU = abs( vUjL.z - 0.5 ) * 8.0, ujT = 1.0 - smoothstep( 0.22, 0.6, abs( ujU - 0.85 + 0.5 * ( ujH - 0.5 ) ) );',
@@ -806,7 +820,7 @@
     c[o] = r * k; c[o + 1] = g2 * k; c[o + 2] = h2 * k;
   }
   function ground(ctx, T, stats, gcAt) {
-    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { patch, inPark } = World.ujarrasObcestje; let vm = null, sm = null;
+    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { patch, inLawn } = World.ujarrasObcestje; let vm = null, sm = null;
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
     // (a coarse map of the strip beside the road: farther out the nearest point of the road need not be looked up)
     const CL = 8, near = new Set(), cell = (x, z) => (Math.floor(x / CL) + 4096) * 8192 + Math.floor(z / CL) + 4096;
@@ -819,9 +833,9 @@
     // ujWood: leaves under the trees (not on the verge; fewer in the park), the unpaved road, the metres from its middle, its wheel tracks (off it the park's lawn).
     // The verge takes the terrain's grass, worn to earth beside the asphalt.
     const paint = (m, verge) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count * 4), D = verge ? new Float64Array(p.count) : null; if (D) away.set(g, D);
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z), park = inPark(x, z), w1 = API.vrLCf(x, z, 1); let at = -1, dd = 0, lat = 0;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z), park = inLawn(x, z), w1 = API.vrLCf(x, z, 1); let at = -1, dd = 0, lat = 0;
         if (verge || (w1 > 0.35 && near.has(cell(x, z)))) { const nr = vrNear(x, z); at = nr.i; dd = nr.dd; lat = nr.lat; } if (D) D[i] = at < 0 ? NaN : dd;
-        w[i * 4] = Math.round(255 * (clamp((w1 - 0.35) * 2.2, 0, 1) * (at < 0 ? 1 : clamp((dd - 0.6) / 2.4, 0, 1)) * (park ? 0.35 : 1)));
+        w[i * 4] = Math.round(255 * (clamp((w1 - 0.35) * 2.2, 0, 1) * (at < 0 ? 1 : clamp((dd - 0.6) / 2.4, 0, 1)) * (park ? 0.1 : 1)));
         w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = d[0] > 0 ? Math.round(255 * d[2]) : park ? 255 : 0;
         c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i);
         if (!verge) tone(x, z, c3, 0, w1);
@@ -973,7 +987,7 @@
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
     const gcAt = ctx.gColAt ? gridCol(ctx) : null;
-    soil = gcAt ? (x, z) => { const c = gcAt(x, z); tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; sX = NaN;
+    soil = gcAt ? (x, z) => { const c = gcAt(x, z); tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; if (World.ujarrasObcestje.inLawn(x, z)) { const l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; for (let k = 0; k < 3; k++) c[k] = c[k] * 0.1 + l * [0.92, 1.19, 0.26][k] * 0.9; } return c; } : null; sX = NaN;   // (the park's lawn: as in the ground's own shader)
     ground(ctx, T, stats, gcAt);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats), ...valley(ctx, T, stats)];
     soil = null; sC = null;   // (only for the build: it would keep the whole of it in memory)

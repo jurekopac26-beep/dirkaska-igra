@@ -1,9 +1,11 @@
 /* =========================================================================
    WORLD — Ujarrás, Kostarika (theme 'ujarras'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style; its own
    things in S.extra: the lookout over the Orosi valley on the inside of the big left-hander, about halfway up (OpenStreetMap's viewpoint, a
-   park round it): a terrace of terracotta tiles on a stone retaining wall, a white balustrade along its valley side and its ends, an open
+   park round it): a terrace of terracotta tiles on a stone retaining wall, a white board fence along its valley side and its ends, an open
    shelter of timber posts under a hipped roof of clay tiles with picnic tables in its shade, benches facing the valley, a small kiosk (no sign),
-   a coin telescope, bougainvillea in planters by the entrance, two flowering trees and a palm. Generic: no names, signs, plaques or art.
+   a coin telescope, bougainvillea in planters by the entrance, two flowering trees and a palm; ~110 m on (entrance) the real
+   lookout's entrance building, white with a blue roof band and the place's name, a second white building and the white fence along the park's edge, after
+   openly licensed photographs. No logos, plaques or art.
    And the far view (farView, World.irFar): the Orosi valley beyond the corridor out to 7.5 km (Copernicus GLO-30 on a 150 m grid, coloured by
    ESA WorldCover; OSM's orchards, the coffee by the reservoir, darker), the reservoir at its level and the ruins of the old church of Ujarrás by
    it (OSM's footprint; the heights and openings a likeness from a Commons photo, OSM has no height). And the ruins near (ruins): the same
@@ -18,6 +20,134 @@
 
   const MIRADOR = [-1113.1, -192.8];   // (track frame: OpenStreetMap's viewpoint, 17 m off the road's left edge on the inside of the bend at s 2045, 1855 m into the race)
   World.ujarrasOgled = MIRADOR;   // (for the plants, js/world-ujarras-obcestje.js: nothing tall in front of the view)
+  // ---- the real lookout's white buildings and its fence, after the openly licensed photographs (docs/proge/ujarras.md, Viri): rough white plaster, flat
+  // roofs with a deep blue band round the edge, a white fence of square posts with caps and three flat boards ----
+  // The measured footprints: VHOD the entrance building (10.1 x 6.6 m, its short side to the road), DRUGA the second white building (10.3 x 3.3 m). The
+  // game's barrier line runs through the measured place of the first, so here it stands ~10 m farther from the road and covers ZADAJ (7.3 x 2.5 m).
+  const VHOD = [-1205.8, -131.5], DRUGA = [-1184.9, -123.6], ZADAJ = [-1204.2, -120.7];
+  const BELA = [0.9, 0.9, 0.87], BELAT = [0.96, 0.96, 0.93], MODRA = [0.1, 0.2, 0.47], MODRAT = [0.17, 0.28, 0.55], mul3 = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+  // the fence along the points [x, z], on the ground or at the fixed height y0; skip(x, z): no bay there
+  function wFence(scen, pts, y0, skip) {
+    const low = API.LOD.tier === 0, fix = y0 !== undefined, Y = (x, z) => fix ? y0 : vrGround(x, z); let open = true, n = 0;
+    const post = (x, z, rot) => { const g = scen.get(x, z), y = Y(x, z), f = fix ? 0 : 0.3; box(g, x, y - f, z, 0.14, 1.1 + f, 0.14, rot, BELA, BELAT, true); if (!low) box(g, x, y + 1.1, z, 0.21, 0.06, 0.21, rot, BELAT, BELAT, true); };
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, az] = pts[k - 1], [bx, bz] = pts[k], L = Math.hypot(bx - ax, bz - az) || 1, m = Math.max(1, Math.round(L / 2.4)), rot = Math.atan2(bz - az, bx - ax), nx = -(bz - az) / L * 0.03, nz = (bx - ax) / L * 0.03;
+      for (let q = 0; q < m; q++) {
+        const x0 = ax + (bx - ax) * q / m, z0 = az + (bz - az) * q / m, x1 = ax + (bx - ax) * (q + 1) / m, z1 = az + (bz - az) * (q + 1) / m, xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
+        if (skip && skip(xm, zm)) { open = true; continue; }
+        if (open) { post(x0, z0, rot); open = false; }
+        post(x1, z1, rot); n++;
+        const g = scen.get(xm, zm), ya = Y(x0, z0), yb = Y(x1, z1), mid = [xm, (ya + yb) / 2 + 0.6, zm], dno = [xm, Math.min(ya, yb) - 9, zm];
+        for (const h of [0.27, 0.59, 0.91]) {
+          for (const s of [-1, 1]) g.quadO([x0 + nx * s, ya + h, z0 + nz * s], [x1 + nx * s, yb + h, z1 + nz * s], [x1 + nx * s, yb + h + 0.14, z1 + nz * s], [x0 + nx * s, ya + h + 0.14, z0 + nz * s], BELA, mid);
+          g.quadO([x0 - nx, ya + h + 0.14, z0 - nz], [x1 - nx, yb + h + 0.14, z1 - nz], [x1 + nx, yb + h + 0.14, z1 + nz], [x0 + nx, ya + h + 0.14, z0 + nz], BELAT, dno);
+        }
+      }
+    }
+    return n;
+  }
+  // a flat roof over u0..u1, v0..v1 of a frame (X, Z, its u axis at yaw), its underside at y, the blue band h high; inside the band a pale corrugated sheet (an
+  // assumption: 97 % of the country's houses have a metal roof)
+  function wRoof(g, X, Z, yaw, u0, v0, u1, v1, y, h, R) {
+    const P = (u, yy, v) => [X(u, v), yy, Z(u, v)], um = (u0 + u1) / 2, vm = (v0 + v1) / 2, t = 0.18, B = (u, v, w, d) => box(g, X(u, v), y, Z(u, v), w, h, d, yaw, MODRA, MODRAT);
+    B(um, v0 + t / 2, u1 - u0, t); B(um, v1 - t / 2, u1 - u0, t); B(u0 + t / 2, vm, t, v1 - v0 - 2 * t); B(u1 - t / 2, vm, t, v1 - v0 - 2 * t);
+    const a0 = u0 + t, a1 = u1 - t, b0 = v0 + t, b1 = v1 - t, n = Math.max(2, Math.round((b1 - b0) / 0.85)), yr = y + h - 0.22;
+    g.quadO(P(a0, y + 0.02, b0), P(a1, y + 0.02, b0), P(a1, y + 0.02, b1), P(a0, y + 0.02, b1), [0.66, 0.65, 0.62], P(um, y + 9, vm));
+    for (let k = 0; k < n; k++) { const p = b0 + (b1 - b0) * k / n, q = b0 + (b1 - b0) * (k + 1) / n; const f = 0.9 + R() * 0.16, c = R() < 0.25 ? [0.64, 0.58, 0.51] : [0.64, 0.66, 0.66], e = mul3(c, f), w = mul3([c[0], c[1] * 0.97, c[2] * 0.93], f * (0.8 + R() * 0.12)), m = a0 + (a1 - a0) * (0.45 + R() * 0.3);
+      g.quadO(P(a0, yr, p), P(m, yr, p), P(m, yr, q), P(a0, yr, q), c, P(um, yr - 9, vm), null, [w, e, e, w]); g.quadO(P(m, yr, p), P(a1, yr, p), P(a1, yr, q), P(m, yr, q), c, P(um, yr - 9, vm), null, [e, e, mul3(e, 0.96), mul3(e, 0.96)]); }
+  }
+  // a wall of rough plaster from a to b ([u, v] of the frame P): the foundation from ya, the plaster from y0 to y1, in panels of slightly different tone, splashed at the foot,
+  // in the shade at the top
+  function wPlaster(g, P, a, b, ya, y0, y1, inn, R) {   // (y0, y1: a height, or a function of the share of the way from a to b)
+    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.7)), fn = (y) => typeof y === 'function', up = (y, d) => fn(y) ? (t) => y(t) + d : y + d, W0 = (t, y) => P(a[0] + (b[0] - a[0]) * t, fn(y) ? y(t) : y, a[1] + (b[1] - a[1]) * t), F = (f) => mul3(BELA, f); let k0 = 0.97 + R() * 0.05;
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n, k1 = 0.94 + R() * 0.09, q = (yl, yh, f0, f1) => g.quadO(W0(t0, yl), W0(t1, yl), W0(t1, yh), W0(t0, yh), BELA, inn, null, [F(k0 * f0), F(k1 * f0), F(k1 * f1), F(k0 * f1)]);
+      g.quadO(W0(t0, ya), W0(t1, ya), W0(t1, y0), W0(t0, y0), [0.46, 0.45, 0.42], inn); q(y0, up(y0, 0.4), 0.74, 0.97); q(up(y0, 0.4), up(y1, -0.35), 0.97, 1); q(up(y1, -0.35), y1, 1, 0.76); k0 = k1;
+    }
+  }
+  // the place's name on the band (a geographic name, OpenStreetMap's too; no sign of any institution): flat strokes, each letter in a unit box
+  const CRKE = { M: [[0, 0, 0, 1, 0.5, 0.4, 1, 1, 1, 0]], I: [[0.5, 0, 0.5, 1]], R: [[0, 0, 0, 1, 0.75, 1, 1, 0.75, 0.75, 0.48, 0, 0.48], [0.5, 0.48, 1, 0]], A: [[0, 0, 0.5, 1, 1, 0], [0.2, 0.36, 0.8, 0.36]], D: [[0, 0, 0, 1, 0.6, 1, 1, 0.65, 1, 0.35, 0.6, 0, 0, 0]],
+    O: [[0.3, 0, 0, 0.3, 0, 0.7, 0.3, 1, 0.7, 1, 1, 0.7, 1, 0.3, 0.7, 0, 0.3, 0]], U: [[0, 1, 0, 0.28, 0.3, 0, 0.7, 0, 1, 0.28, 1, 1]], J: [[1, 1, 1, 0.28, 0.7, 0, 0.3, 0, 0, 0.28]], S: [[1, 0.82, 0.7, 1, 0.3, 1, 0, 0.78, 0.25, 0.54, 0.75, 0.46, 1, 0.22, 0.7, 0, 0.3, 0, 0, 0.18]] };
+  function wName(g, P, text, u, y, v, h, inn) {
+    const w = h * 0.62, t = h * 0.11;
+    for (const ch of text) {
+      for (const s of CRKE[ch] || []) for (let k = 2; k < s.length; k += 2) {
+        const a = u + s[k - 2] * w, b = y + s[k - 1] * h, c = u + s[k] * w, d = y + s[k + 1] * h, l = Math.hypot(c - a, d - b) || 1, ex = (c - a) / l * t, ey = (d - b) / l * t;
+        g.quadO(P(a - ex - ey, b - ey + ex, v), P(c + ex - ey, d + ey + ex, v), P(c + ex + ey, d + ey - ex, v), P(a - ex + ey, b - ey - ex, v), [0.93, 0.93, 0.91], inn);
+      }
+      u += w * 1.42;
+    }
+  }
+  // the entrance building, the garden wall and the planter beside it, the way from the road, the second white building, the fence along the park's edge
+  function entrance(ctx) {
+    const { scen } = ctx, T = API.T, R = rng(4410), low = API.LOD.tier === 0, n = vrNear(VHOD[0], VHOD[1]), RR = World.ujarrasRastje || {}, own = RR.own || [], bare = RR.bare || [];
+    if (n.i < 4 || n.i > T.N - 5) return null;
+    let dx = T.px[n.i + 4] - T.px[n.i - 4], dz = T.pz[n.i + 4] - T.pz[n.i - 4]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    // u along the driving direction, v to its left, towards the valley; line(u): the barrier line
+    const ox = T.px[n.i], oz = T.pz[n.i], yaw = Math.atan2(dz, dx), X = (u, v) => ox + dx * u + dz * v, Z = (u, v) => oz + dz * u - dx * v, P = (u, y, v) => [X(u, v), y, Z(u, v)], Y = (u, v) => vrGround(X(u, v), Z(u, v));
+    const line = (u) => { for (let v = 7; v < 26; v += 0.1) { const q = vrNear(X(u, v), Z(u, v)); if (q.i < 0 || q.dd > 0) return v; } return 26; };
+    const g = scen.get(X(0, 20), Z(0, 20)), BOX = (u, y, v, w, h, d, col, top) => box(g, X(u, v), y, Z(u, v), w, h, d, yaw, col, top, true);
+    const keep = (u0, v0, u1, v1, m) => bare.push([X((u0 + u1) / 2, (v0 + v1) / 2), Z((u0 + u1) / 2, (v0 + v1) / 2), dx, dz, (u1 - u0) / 2 + m, (v1 - v0) / 2 + m]);
+    // the roof's front and back edges, the walls' front and back, the foot of the steps (heights estimated from the photograph)
+    const vf = Math.max(line(-3.3), line(0), line(3.3)) + 0.5, vb = vf + 10.1, vw = vf + 0.7, ve = vb - 0.3, vm = (vw + ve) / 2, vs = vw - 1.2;
+    let lo = 1e9, hi = -1e9; for (const u of [-2.7, 0.2, 3.1]) for (const v of [vs, vw, vm, ve]) { const y = Y(u, v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const yV = Y(0.9, vs), yF = Math.max(yV + 0.56, hi + 0.05), yS = yF + 2.26, nst = Math.max(4, Math.round((yF - yV) / 0.15)), y0 = hi + 0.02;
+    BOX(0.9, lo - 0.4, vm, 2.8, yF - lo + 0.4, ve - vw, [0.5, 0.49, 0.46], [0.72, 0.7, 0.65]);
+    for (let k = 0; k < nst; k++) { const a = vs + 1.2 * k / nst, t = yF - (yF - yV) / nst * (nst - 1 - k); BOX(0.9, lo - 0.4, (a + vw) / 2, 2.8, t - lo + 0.4, vw - a, [0.36, 0.29, 0.24], [0.5, 0.41, 0.34]); }
+    const block = (u0, v0, u1, v1) => { const C = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], inn = P((u0 + u1) / 2, yF + 1, (v0 + v1) / 2); for (let k = 0; k < 4; k++) wPlaster(g, P, C[k], C[(k + 1) & 3], lo - 0.4, y0, yS, inn, R); };
+    block(-2.7, vw, -0.5, ve); block(2.3, vw, 3.1, vw + 0.9); block(2.9, vw + 0.9, 3.1, ve);
+    for (const [a, b] of [[-0.5, 0.5], [2.3, 1.3]]) g.triO(P(a, yS - 0.4, vw), P(a, yS, vw), P(b, yS, vw), mul3(BELA, 0.86), P(0.9, yS - 0.2, vw + 4));   // (the shallow arch over the passage)
+    BOX(-0.42, yF, vw + 0.6, 0.07, 2.05, 0.95, [0.17, 0.17, 0.18], [0.2, 0.2, 0.21]);   // (the folded gate)
+    wRoof(g, X, Z, yaw, -3.3, vf, 3.3, vb, yS, 0.72, R);
+    if (!low) for (const [w, u] of [['MIRADOR', -3.04], ['UJARRAS', 0.72]]) wName(g, P, w, u, yS + 0.17, vf - 0.04, 0.38, P(0, yS + 0.3, vf + 3));
+    cyl(g, X(-2.2, vb - 1.6), yS + 0.3, Z(-2.2, vb - 1.6), 0.035, 3.4, 5, [0.62, 0.63, 0.64], [0.62, 0.63, 0.64]);
+    keep(-4.1, vs, 3.3, vb, 0.15);
+    // the garden wall beside it, straight and with a straight top, just outside the edge of the drivable ground, with a grey coping
+    { const U0 = 3.1, U1 = 10.3, K = 6, W = [U0, U1].map((u) => line(u) + 1.95), at = (e, t) => e[0] + (e[1] - e[0]) * t; let d = 0, e = 0, yl = Infinity;
+      for (let k = 0; k <= K; k++) d = Math.max(d, line(at([U0, U1], k / K)) + 1.95 - at(W, k / K)); W[0] += d; W[1] += d;
+      const G = (t) => Y(at([U0, U1], t), at(W, t)), H = [G(0) + 2.3, G(1) + 2.3]; for (let k = 0; k <= K; k++) { const y = G(k / K); e = Math.max(e, y + 2.15 - at(H, k / K)); yl = Math.min(yl, y - 0.6); } H[0] += e; H[1] += e;
+      const um = (U0 + U1) / 2, wm = (W[0] + W[1]) / 2, ym = (H[0] + H[1]) / 2, inn = P(um, ym + 0.045, wm + 0.1), C = [0.48, 0.48, 0.46], foot = (t) => G(t) + 0.04, top = (t) => at(H, t);
+      wPlaster(g, P, [U0, W[0]], [U1, W[1]], yl, foot, top, P(um, ym - 1, wm + 2), R); wPlaster(g, P, [U0, W[0] + 0.2], [U1, W[1] + 0.2], yl, foot, top, P(um, ym - 1, wm - 2), R);
+      const cap = (v0, y0, v1, y1, col) => g.quadO(P(U0 - 0.03, H[0] + y0, W[0] + v0), P(U1 + 0.03, H[1] + y0, W[1] + v0), P(U1 + 0.03, H[1] + y1, W[1] + v1), P(U0 - 0.03, H[0] + y1, W[0] + v1), col, inn);
+      cap(-0.08, 0.09, 0.28, 0.09, [0.6, 0.6, 0.57]); cap(-0.08, 0, -0.08, 0.09, C); cap(0.28, 0, 0.28, 0.09, C);
+      g.quadO(P(U1 + 0.03, H[1], W[1] - 0.08), P(U1 + 0.03, H[1], W[1] + 0.28), P(U1 + 0.03, H[1] + 0.09, W[1] + 0.28), P(U1 + 0.03, H[1] + 0.09, W[1] - 0.08), C, inn);
+      BOX(U1 - 0.06, yl, W[1] + 0.1, 0.14, H[1] - yl, 0.2, BELA, BELAT); keep(U0, Math.min(W[0], W[1]) - 1.7, U1, Math.max(W[0], W[1]) + 0.4, 0.1); }
+    // the planter before it: red ginger, blue and white hydrangeas
+    { const a = 3.4, b = 6.2, v = Math.max(line(a), line(b)) + 0.95, ya = Math.min(Y(a, v), Y(b, v)), yt = Math.max(Y(a, v), Y(b, v)) + 0.92;
+      BOX((a + b) / 2, ya - 0.3, v, b - a, yt - ya + 0.3, 1.1, mul3(BELA, 0.96), BELAT); BOX((a + b) / 2, yt - 0.02, v, b - a - 0.26, 0.05, 0.84, [0.2, 0.15, 0.11], [0.2, 0.15, 0.11]);
+      for (let k = 0; k < 4; k++) { const u = a + 0.35 + k * 0.34, w = v + (R() - 0.5) * 0.4; own.push({ kind: 'ginger', x: X(u, w), z: Z(u, w), y: yt, h: 0.72 + R() * 0.25 });
+        for (let q = 0; q < 3; q++) { const e = u + (R() - 0.5) * 0.35, f = w + (R() - 0.5) * 0.5; box(g, X(e, f), yt + 0.72 + R() * 0.3, Z(e, f), 0.09, 0.32, 0.09, R() * 3, [0.72, 0.05, 0.09], [0.86, 0.12, 0.12]); } }
+      for (let k = 0; k < 4; k++) { const u = a + 1.75 + k * 0.28, w = v + (k & 1 ? 0.2 : -0.2); rock(g, X(u, w), yt + 0.15, Z(u, w), 0.3, 0.28, 0.3, R() * TAU, [0.14, 0.27, 0.1], R, 0.25); }
+      for (let k = 0; k < (low ? 5 : 11); k++) { const u = a + 1.6 + R() * 1.05, w = v + (R() - 0.5) * 0.75; rock(g, X(u, w), yt + 0.4 + R() * 0.18, Z(u, w), 0.13, 0.11, 0.13, R() * TAU, k % 3 ? [0.4, 0.47, 0.76] : [0.86, 0.87, 0.9], R, 0.12); } }
+    // the paved way to the steps (photo: paving before them; its course to the road is an assumption) and the one beside the long wall
+    const vY = World.ujarrasObcestje && World.ujarrasObcestje.vergeY, H = (u, v) => { const x = X(u, v), z = Z(u, v), q = vrNear(x, z); return vY && q.i >= 0 && q.dd <= 0 ? vY(T, q.i, -1, Math.abs(q.lat)) : vrGround(x, z); };
+    const slab = (u0, u1, a, b) => { const h = []; for (const p of [0, 0.5, 1]) for (const q of [0, 0.5, 1]) h.push(H(u0 + (u1 - u0) * p, a + (b - a) * q)); const yh = Math.max(...h) + 0.05, yl = Math.min(...h), k = 0.92 + R() * 0.13; BOX((u0 + u1) / 2, yl - 0.12, (a + b) / 2, u1 - u0 - 0.03, yh - yl + 0.16, b - a - 0.03, mul3([0.4, 0.39, 0.37], k), mul3([0.58, 0.57, 0.54], k)); };
+    const vr = (T.wAt ? T.wAt(n.i) : T.w) + 0.25, nS = Math.max(1, Math.round((vs - vr) / 1.15)), dS = (vs - vr) / nS, nB = Math.max(1, Math.round((ve - vs) / 1.15)), dB = (ve - vs) / nB;
+    for (let k = 0; k < nS; k++) for (const u of [-0.5, 0.9]) slab(u, u + 1.4, vr + k * dS, vr + (k + 1) * dS);
+    for (let k = 0; k < nB; k++) slab(-4, -2.8, vs + k * dB, vs + (k + 1) * dB);
+    keep(-0.5, vr, 2.3, vs, 0.1);
+    // the second white building with the same roof (photo: behind at the left; its footprint, doors and use are inferred)
+    const b = ctx.blds.find((q) => (q.x - DRUGA[0]) ** 2 + (q.z - DRUGA[1]) ** 2 < 1);
+    if (b) {
+      const c = Math.cos(b.ang), s = Math.sin(b.ang), X2 = (u, v) => b.x + c * u - s * v, Z2 = (u, v) => b.z + s * u + c * v, P2 = (u, y, v) => [X2(u, v), y, Z2(u, v)], a = b.L / 2, d = b.W / 2, g2 = scen.get(b.x, b.z);
+      let l2 = 1e9, h2 = -1e9; for (const u of [-a, 0, a]) for (const v of [-d, d]) { const y = vrGround(X2(u, v), Z2(u, v)); l2 = Math.min(l2, y); h2 = Math.max(h2, y); }
+      const f0 = h2 + 0.08, f1 = f0 + 2.5, K = [[-a + 0.35, -d + 0.3], [a - 0.35, -d + 0.3], [a - 0.35, d - 0.3], [-a + 0.35, d - 0.3]], in2 = P2(0, f0 + 1, 0), q = vrNear(b.x, b.z), w = (q.i >= 0 && (T.pz[q.i] - b.z) * c - (T.px[q.i] - b.x) * s < 0 ? -1 : 1) * (d - 0.27);
+      for (let k = 0; k < 4; k++) wPlaster(g2, P2, K[k], K[(k + 1) & 3], l2 - 0.4, f0, f1, in2, R);
+      const pane = (u, wd, yl, yh, col) => g2.quadO(P2(u - wd / 2, yl, w), P2(u + wd / 2, yl, w), P2(u + wd / 2, yh, w), P2(u - wd / 2, yh, w), col, in2);
+      for (const u of [-a * 0.62, a * 0.3]) { pane(u, 0.95, f0, f0 + 2.05, [0.12, 0.2, 0.36]); pane(u + a * 0.3, 1.1, f0 + 1.7, f0 + 2.1, [0.15, 0.18, 0.2]); }
+      wRoof(g2, X2, Z2, b.ang, -a, -d, a, d, f1, 0.55, R); bare.push([b.x, b.z, c, s, a + 0.2, d + 0.2]);
+    }
+    // the fence along the park's edge above the valley (its line: the park's outline in OpenStreetMap), in a mild zigzag, stopping at the buildings; behind it low red flowers and papayas
+    const E = [[-1313.9, -95.3], [-1175.1, -122.9], [-1148.8, -129.3], [-1105.7, -113.5], [-1076.5, -121.4]], pts = [E[0]];
+    for (let k = 1; k < E.length; k++) { const [ax, az] = E[k - 1], [bx, bz] = E[k], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 9.6)); for (let q = 1; q <= m; q++) { const f = q / m, o = q < m ? (q & 1 ? 0.75 : -0.75) : 0; pts.push([ax + (bx - ax) * f - (bz - az) / l * o, az + (bz - az) * f + (bx - ax) / l * o]); } }
+    const skip = (x, z) => (RR.inBare && RR.inBare(x, z, 0.3)) || ctx.blds.some((q) => q.own && (x - q.x) ** 2 + (z - q.z) ** 2 < (q.L * q.L + q.W * q.W) / 4), bays = wFence(scen, pts, undefined, skip);
+    for (let k = 1; k < pts.length - 1; k++) {
+      const [x, z] = pts[k], ex = pts[k + 1][0] - pts[k - 1][0], ez = pts[k + 1][1] - pts[k - 1][1], l = Math.hypot(ex, ez) || 1, nx = -ez / l, nz = ex / l; if (skip(x, z)) continue;   // (nx, nz: outwards, to the valley)
+      own.push({ kind: 'boug', x: x + nx * 0.8, z: z + nz * 0.8, h: 0.55 + R() * 0.25, r: 0.4 + R() * 0.15, col: [1, 0.28, 0.3] });
+      if (k % 3 === 1) own.push({ kind: 2, x: x + nx * 2.1, z: z + nz * 2.1, h: 2.8 + R() * 1.2, r: 1.5 });
+    }
+    return { yF, yS, vf, bays };
+  }
   const W = 15, D = 9;   // (the terrace: along the road, out towards the valley, m)
 
   // the lookout, in its own frame: u along the road, v out towards the valley (from the nearest point of the road to the viewpoint)
@@ -52,17 +182,9 @@
       }
     };
     wall(-W / 2, -D / 2, W / 2, -D / 2); wall(W / 2, -D / 2, W / 2, D / 2); wall(W / 2, D / 2, -W / 2, D / 2); wall(-W / 2, D / 2, -W / 2, -D / 2);
-    // the balustrade: along the valley side and both ends (open towards the road), a plinth, white balusters, a rail, pillars every 3 m
-    const BAL = [0.9, 0.89, 0.84], BALT = [0.95, 0.94, 0.9];
-    const rail = (u0, v0, u1, v1) => {
-      const L = Math.hypot(u1 - u0, v1 - v0), rot = Math.atan2(v1 - v0, u1 - u0), um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
-      BOX(um, top, vm, L, 0.16, 0.3, BAL, BALT, rot); BOX(um, top + 0.82, vm, L + 0.1, 0.12, 0.28, BAL, BALT, rot);
-      const nb = Math.round(L / 0.36);
-      for (let k = 1; k < nb; k++) { const f = k / nb, u = u0 + (u1 - u0) * f, v = v0 + (v1 - v0) * f; if (k % 8 === 0) continue; BOX(u, top + 0.16, v, 0.11, 0.66, 0.11, BAL, BAL, rot); }
-      for (let k = 0; k <= nb; k += 8) { const f = k / nb, u = u0 + (u1 - u0) * f, v = v0 + (v1 - v0) * f; BOX(u, top, v, 0.34, 1.02, 0.34, BAL, BALT, rot); }
-    };
+    // the fence along the valley side and both ends (open towards the road), as on the photograph of the real lookout
     const e = 0.2;
-    rail(-W / 2 + e, D / 2 - e, W / 2 - e, D / 2 - e); rail(W / 2 - e, D / 2 - e, W / 2 - e, -D / 2 + 1.2); rail(-W / 2 + e, -D / 2 + 1.2, -W / 2 + e, D / 2 - e);
+    wFence(scen, [[-W / 2 + e, -D / 2 + 1.2], [-W / 2 + e, D / 2 - e], [W / 2 - e, D / 2 - e], [W / 2 - e, -D / 2 + 1.2]].map(([u, v]) => [X(u, v), Z(u, v)]), top);
     // the shelter (a »rancho«) at the west end: six timber posts, beams, a hipped roof of clay tiles in rows, a timber ceiling under it
     { const u0 = -W / 2 + 1.0, u1 = -1.2, v0 = -2.4, v1 = 3.0, um = (u0 + u1) / 2, vm = (v0 + v1) / 2, hP = 2.5, y1 = top + hP, wood = [0.42, 0.29, 0.18];
       for (const u of [u0, um, u1]) for (const v of [v0, v1]) { const q = P(u, 0, v); cyl(g, q[0], top, q[2], 0.12, hP, 6, wood, wood); }
@@ -96,10 +218,10 @@
     for (const u of [1.0, 4.4]) { const v = D / 2 - 1.3; BOX(u - 0.65, top, v, 0.14, 0.42, 0.42, [0.7, 0.69, 0.66]); BOX(u + 0.65, top, v, 0.14, 0.42, 0.42, [0.7, 0.69, 0.66]); BOX(u, top + 0.42, v, 1.7, 0.06, 0.44, [0.48, 0.33, 0.2]); BOX(u, top + 0.5, v - 0.22, 1.7, 0.4, 0.05, [0.46, 0.31, 0.19]); }
     // the coin telescope by the rail
     { const u = 2.7, v = D / 2 - 0.8; BOX(u, top, v, 0.22, 1.05, 0.22, [0.3, 0.42, 0.36]); BOX(u, top + 1.05, v, 0.3, 0.26, 0.56, [0.28, 0.4, 0.34], null, 0.15); }
-    // the kiosk at the east end (pastel plaster, a dark serving hatch towards the terrace, a lean-to tin roof): no sign
-    { const u = W / 2 - 1.9, v = -D / 2 + 2.4, w = 2.6, d = 2.2, h = 2.4, pl = [0.94, 0.84, 0.52];
-      BOX(u, top, v, w, h, d, pl, pl); BOX(u - w / 2 - 0.01, top + 1.0, v, 0.02, 0.8, 1.4, [0.16, 0.14, 0.12]); BOX(u - w / 2 - 0.25, top + 0.95, v, 0.5, 0.06, 1.6, [0.62, 0.6, 0.56]);
-      for (let k = 0; k < 6; k++) BOX(u - w / 2 - 0.3 + (k + 0.5) * (w + 0.6) / 6, top + h + 0.04 + 0.1 * (1 - (k + 0.5) / 6), v, (w + 0.6) / 6 + 0.02, 0.06, d + 0.6, k & 1 ? [0.62, 0.64, 0.66] : [0.7, 0.72, 0.74]); }
+    // the kiosk at the east end (white plaster and the blue roof band of the real buildings, a dark serving hatch towards the terrace): no sign
+    { const u = W / 2 - 1.9, v = -D / 2 + 2.4, w = 2.6, d = 2.2, h = 2.4;
+      BOX(u, top, v, w, h, d, BELA, BELA); BOX(u - w / 2 - 0.01, top + 1.0, v, 0.02, 0.8, 1.4, [0.16, 0.14, 0.12]); BOX(u - w / 2 - 0.25, top + 0.95, v, 0.5, 0.06, 1.6, [0.62, 0.6, 0.56]);
+      wRoof(g, X, Z, yaw, u - w / 2 - 0.4, v - d / 2 - 0.35, u + w / 2 + 0.35, v + d / 2 + 0.35, top + h, 0.4, rng(4411)); }
     // the bougainvillea in planters either side of the entrance (towards the road); two flowering trees and two palms on the lawn round the
     // terrace (the plants themselves are drawn with the track's trees, js/world-ujarras-obcestje.js)
     const own = (World.ujarrasRastje && World.ujarrasRastje.own) || [], set = (kind, u, v, h, r) => own.push({ kind, x: X(u, v), z: Z(u, v), h, r });
@@ -220,13 +342,13 @@
   }
 
   const WALLS = [[0.9, 0.87, 0.78], [0.9, 0.9, 0.86], [0.88, 0.74, 0.58], [0.86, 0.76, 0.5], [0.64, 0.79, 0.72], [0.68, 0.77, 0.83], [0.82, 0.6, 0.48], [0.72, 0.79, 0.6], [0.88, 0.85, 0.8]];
-  const ROOFS = [[0.43, 0.2, 0.15], [0.7, 0.72, 0.73], [0.46, 0.25, 0.18], [0.64, 0.66, 0.66], [0.55, 0.46, 0.38], [0.3, 0.41, 0.34], [0.39, 0.19, 0.16], [0.73, 0.74, 0.73]];
+  const ROOFS = [[0.43, 0.2, 0.15], [0.59, 0.61, 0.62], [0.46, 0.25, 0.18], [0.55, 0.57, 0.57], [0.52, 0.45, 0.38], [0.3, 0.41, 0.34], [0.39, 0.19, 0.16], [0.61, 0.62, 0.61]];   // (the bare sheets no paler: a slope facing the sun burnt out to white)
   function houses(ctx) {
     const { scen, out, root } = ctx, T = API.T, low = API.LOD.tier === 0, vault = World.ujarrasPrehod && World.ujarrasPrehod.vault, inPark = World.ujarrasObcestje && World.ujarrasObcestje.inPark, st = { n: 0, porch: 0, sheds: 0, ranchos: 0 };
     const mulc = (c, f) => [c[0] * f, c[1] * f, c[2] * f], pieces = new Map();
     const roofBuf = (x, z) => { const k = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = pieces.get(k); if (!b) pieces.set(k, b = { p: [], n: [], u: [], c: [], i: [] }); return b; };
     for (const b of ctx.blds) {
-      if (!b.own || (vault && vault(b.x, b.z))) continue;
+      if (!b.own || (vault && vault(b.x, b.z)) || [DRUGA, ZADAJ].some((q) => (b.x - q[0]) ** 2 + (b.z - q[1]) ** 2 < 1)) continue;   // (the last two: entrance())
       const RH = rng(Math.abs(Math.round(b.x * 13 + b.z * 7)) + 5), c = Math.cos(b.ang), s = Math.sin(b.ang), g = scen.get(b.x, b.z), rb = roofBuf(b.x, b.z);
       const L = b.L, D = b.W, area = L * D, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], P = (u, v, y) => { const q = at(u, v); return [q[0], y, q[1]]; };
       let lo = 1e9, hi = -1e9; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(u * L / 2, v * D / 2), y = vrGround(q[0], q[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
@@ -236,7 +358,7 @@
       const rancho = !!inPark && fl === 1 && area < 80 && inPark(b.x, b.z);
       // the side of the road: +1 or -1 along v (the long walls), the porch and the door stand there
       const rx = nr.i >= 0 ? T.px[nr.i] - b.x : c, rz = nr.i >= 0 ? T.pz[nr.i] - b.z : s, F = -s * rx + c * rz >= 0 ? 1 : -1, dist = Math.hypot(rx, rz);
-      const wall = shed ? (RH() < 0.5 ? [0.5, 0.42, 0.33] : [0.6, 0.61, 0.6]) : WALLS[Math.floor(RH() * WALLS.length)].map(v => v * (0.94 + RH() * 0.1)), roof = ROOFS[Math.floor(RH() * ROOFS.length)].map(v => v * (0.92 + RH() * 0.16));
+      const wall = shed ? (RH() < 0.5 ? [0.5, 0.42, 0.33] : [0.6, 0.61, 0.6]) : WALLS[Math.floor(RH() * WALLS.length)].map(v => v * (0.94 + RH() * 0.1)), roof = ROOFS[Math.floor(RH() * ROOFS.length)].map(v => v * (0.92 + RH() * 0.16) * (shed ? 0.78 : 1));   // (a shed's one slope faces the sun: a weathered, darker sheet)
       const y0 = hi + 0.12, H = shed ? 2.3 : hall ? Math.max(4.2, fl * FLOOR) : fl * FLOOR, yT = y0 + H, mid = P(0, 0, y0 + H / 2), trim = RH() < 0.6 ? [0.92, 0.92, 0.89] : mulc(roof, 0.85), base = [0.52, 0.5, 0.46];
       // the walls: the concrete base down the slope, the splashed foot, the plaster in bays of slightly different age, the shade under the eaves
       const face = (a, d, len) => {
@@ -334,7 +456,7 @@
       st.n++;
     }
     // the roofs: one mesh to a piece of 160 m
-    const map = sheet(), mat = new THREE.MeshPhongMaterial({ vertexColors: true, map, shininess: 26, specular: 0x2a2a2a });
+    const map = sheet(), mat = new THREE.MeshPhongMaterial({ vertexColors: true, map, shininess: 26, specular: 0x121212 });
     st.roofs = 0; for (const q of pieces.values()) {
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); ge.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 3)); ge.setIndex(q.i);
       const m = new THREE.Mesh(ge, mat); m.name = 'ujStrehe'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.roofs++;
@@ -452,6 +574,7 @@
       out.noSnow = true;
       out.ujarras.edge = whiteEdges(ctx);
       out.ujarras.houses = houses(ctx);
+      out.ujarras.entrance = entrance(ctx);   // (after the houses: its plants come last in the list, the others keep their shapes)
       if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
       // the ground, the plants and the asphalt's edge (js/world-ujarras-obcestje.js), after the race day: the plants keep clear of it
       if (World.ujarrasRastje) out.ujarras.plants = World.ujarrasRastje.extra(ctx);
