@@ -305,11 +305,11 @@
     '  vec2 a = abs(R * f), b = abs(R * (f + vec2(0.09, 0.02))); a.y *= 1.45; b.y *= 1.45;',
     '  float d = max(max(a.x, a.y), (a.x + a.y) * 0.74) / r, e = max(max(b.x, b.y), (b.x + b.y) * 0.74) / r, s = (1.0 - smoothstep(0.72, 1.08, d)) * on;',
     '  return vec4(s, clamp(f.x / r, -1.0, 1.0), (1.0 - smoothstep(0.7, 1.2, e)) * on * (1.0 - s), k); }'].join('\n');
-  function ktGrassLook(m) {
+  function ktGrassLook(m, wt) {   // (wt: how much the rain darkens it, shared by all the open ground, see dyn.wet below; the verge's own colour does it itself)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
-    m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
+    m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) }; sh.uniforms.uWt = wt || { value: 1 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd; varying float vGu;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z; vGu = normal.y;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGu;\n' + GRASS_GLSL + '\n' + KTKAM).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGu; uniform float uWt;\n' + GRASS_GLSL + '\n' + KTKAM).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
         '{ float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.05) * 8.0, 0.0, 1.0);',   // (grass: yellow to green)
         '  if (gg > 0.0) { vec3 gc = diffuseColor.rgb; float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3), nr = 1.0 - smoothstep(60.0, 140.0, vGd);',
         '    gc *= mix(1.0, 0.85 + 0.2 * n1, gg); gc = mix(gc, gc * vec3(1.08, 1.03, 0.82), gg * smoothstep(0.62, 0.95, n2) * 0.5);',
@@ -320,7 +320,7 @@
         '  float bg = (1.0 - gg) * smoothstep(0.8, 0.95, vGu) * (1.0 - smoothstep(60.0, 130.0, vGd));',   // (flat bare ground up close: small dry tufts and broken stones between the grit, both lit from the same side as the tussocks)
         '  if (bg > 0.0) { vec3 bc = diffuseColor.rgb; float L = dot(bc, vec3(0.3, 0.59, 0.11)), pa = gNoise(vGw * 0.11 + 5.0); vec4 a = ktKam(vGw * 1.25 + 40.0, 0.3 + 0.75 * pa), s = ktKam(vGw * 1.5, 0.95 - 0.65 * pa);',
         '    bc = mix(bc, vec3(1.04, 0.99, 0.79) * L * (0.8 + 0.24 * a.y), a.x * 0.75); bc *= 1.0 - 0.3 * a.z;',
-        '    bc *= 1.0 - 0.34 * s.z; bc = mix(bc, vec3(1.05, 1.03, 1.0) * L * (0.92 + 0.34 * s.w + 0.16 * s.y), s.x * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, bc, bg); } }'].join('\n')); };
+        '    bc *= 1.0 - 0.34 * s.z; bc = mix(bc, vec3(1.05, 1.03, 1.0) * L * (0.92 + 0.34 * s.w + 0.16 * s.y), s.x * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, bc, bg); } }', 'diffuseColor.rgb *= uWt;'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktGrass';
     return m;
   }
@@ -810,7 +810,7 @@
     /* ---- terrain tiles, the strips along the road, the river ---- */
     let nFar = 0;
     const WIND = out.dyn.wind = { value: 0 };   // (World.update: the crowns and the clumps sway)
-    const tMat = ktGrassLook(pkGroundMat()), gMat = ktGrassLook(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));   // terrain tiles (the grit fades on steep faces) / verge ribbons
+    const wt = { value: 1 }, tMat = ktGrassLook(pkGroundMat(), wt), gMat = ktGrassLook(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));   // terrain tiles (the grit fades on steep faces) / verge ribbons
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -818,8 +818,8 @@
         const m = new THREE.Mesh(ktTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       // the strips along the road (both sides, 80 samples a mesh), drawn from both sides (past the edge of a leg of the ladder: the face under it)
-      const sMat = ktGrassLook(pkGroundMat()); sMat.side = THREE.DoubleSide;
-      const sMatU = ktFaceLook(ktGrassLook(pkGroundMat())); sMatU.side = THREE.DoubleSide; sMatU.polygonOffset = true; sMatU.polygonOffsetFactor = 1; sMatU.polygonOffsetUnits = 4;   // (the upper leg's strip, where it overlaps the lower one's: behind it)
+      const sMat = ktGrassLook(pkGroundMat(), wt); sMat.side = THREE.DoubleSide;
+      const sMatU = ktFaceLook(ktGrassLook(pkGroundMat(), wt)); sMatU.side = THREE.DoubleSide; sMatU.polygonOffset = true; sMatU.polygonOffsetFactor = 1; sMatU.polygonOffsetUnits = 4;   // (the upper leg's strip, where it overlaps the lower one's: behind it)
       // (odločitev 24. 12.: how much of a rock face a strip's point is, 0 at the road's edge, at the strip's far end and on gentle ground; the
       //  triangles with a corner of 0.15 or more are drawn as rock below, ktSkala, and left out of the strip's own mesh: no more triangles than before)
       const ktW = (si, i, k) => { const X = sX[si][i]; return k === 0 || k >= (X.meet ? X.length - 1 : X.in) || !sX[si][i - 1] || !sX[si][i + 1] ? 0 : sstep(0.84, 0.62, X[k][5]); };
@@ -873,7 +873,7 @@
             pos.push(q[0], q[1], q[2]); nor.push(mx / ml, my / ml, mz / ml); col.push(p[7], p[8], p[9]); uvs.push(q[0] / 10, -q[2] / 10); stp.push(sstep(0.78, 0.5, p[5]));
             skl.push(rk[0] * v * gl[0], rk[1] * v * gl[1], rk[2] * v * gl[2], t); }
           nSk++; };
-        const kMat = ktFaceLook(ktGrassLook(pkGroundMat())); kMat.side = THREE.DoubleSide;
+        const kMat = ktFaceLook(ktGrassLook(pkGroundMat(), wt)); kMat.side = THREE.DoubleSide;
         const flush = () => { if (!pos.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
           g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
           g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(stp, 1)); g.setAttribute('skal', new THREE.Float32BufferAttribute(skl, 4)); g.computeBoundingSphere();
@@ -1042,6 +1042,9 @@
       addM(gl, new THREE.MeshLambertMaterial({ vertexColors: true }));
       // the gravel in the rain and the winter (Render: setWet darkens it and makes it glisten, the verges darker; seasonWorld packs it with snow), as
       // Ouninpohja's; no puddles on a road this steep (the water runs off): an empty group in their place
+      // (Render darkens the verges by a fifth, gMat.color.setScalar(1 - 0.2 w): the open ground beyond them darkens with them, or a straight line shows where
+      // they meet; the rock stays, dense stone takes up little water)
+      gMat.color.setScalar = function (v) { wt.value = v; return THREE.Color.prototype.setScalar.call(this, v); };
       out.dyn.wet = { puddles: new THREE.Group(), road: rMat, ground: gMat, base: { sh: rMat.shininess, sp: rMat.specular.getHex() } };
     }
 

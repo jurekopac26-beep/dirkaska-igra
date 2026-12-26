@@ -60,6 +60,11 @@ check('every corner a number', [...gravel, ...ways, ...stones].every(p => p.ever
   check('the road\'s shader: every shared line kept, in its order', kos(sh.fragmentShader) === kos(P.fragmentShader) && kos(sh.vertexShader) === kos(P.vertexShader) && /ktRoad/.test(m.customProgramCacheKey()) && sh.fragmentShader.length > P.fragmentShader.length + 500);
   const c = (src.match(/class (\w+) extends IChunks \{\}/) || [])[1];   // (the shared vegetation, js/world-vrste.js, swaps the shape of every plain IChunks; these crowns are cut by an attribute that its shapes lack)
   check('the trees: planted through a class of their own, so that they keep their crowns', !!c && src.includes(`new ${c}(ktTreeGeo(`) && !src.includes('new IChunks(ktTreeGeo('));
+  // the rain: Render darkens the verges through their colour (dyn.wet.ground.color.setScalar); the open ground beyond them takes the same value in its shader, or a straight line shows where the two meet
+  const g = src.indexOf('function ktGrassLook(m'), grass = new Function('THREE', 'GRASS_GLSL', 'KTKAM', src.slice(g, src.indexOf('\n  }\n', g) + 4) + '\nreturn ktGrassLook;')(THREE, '', '');
+  const wt = { value: 1 }, Q = THREE.ShaderLib.lambert, sw = { uniforms: {}, vertexShader: Q.vertexShader, fragmentShader: Q.fragmentShader }, tla = src.match(/ktGrassLook\(pkGroundMat\(\)(, wt)?\)/g) || [];
+  grass(new THREE.MeshLambertMaterial({ vertexColors: true }), wt).onBeforeCompile(sw);
+  check('the rain: the open ground darkens with the verge beside it', sw.uniforms.uWt === wt && sw.fragmentShader.includes('diffuseColor.rgb *= uWt;') && tla.length === 4 && tla.every(t => t.includes(', wt')) && src.includes('gMat.color.setScalar = function (v) { wt.value = v;'), `${tla.length} materials`);
 }
 check('the shared roadside layers are not laid', !rob.called);
 check('the hook: the builder\'s result returned, World.ext.goreRob as it was', ret === 'katu' && World.ext.goreRob === rob);

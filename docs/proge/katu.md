@@ -48,6 +48,7 @@ Okolica:
   - **Dolina**: zelena meglica s svetlimi lisami → relief GLO-30 (prek Mapterhorna), gozd, grmovje, melišče in bregovi iz OSM (na drugi strani reke gozd 19 %, grmovje 67 %, melišče 11 %, voda 3 %) → s ceste se vidijo nasprotno pobočje, struga s prodom in cesta v dnu.
   - **Dno doline**: enakomerna trava → WorldCover ima ob cesti od 4240 do 4600 m razred redkega rastja → kamnita tla z redkimi suhimi šopi.
   - **Ustja štirih stranskih cest** (222, 509, 4331 in 4424 m): raztegnjena slika in temen obris → križišča so v OSM, videza ne pove → ena makadamska ploskev.
+  - **Dež**: potemnila je samo bankina, med njo in terenom je bila ravna črta → teren in pasovi ob cesti potemnijo enako (za petino), skala ostane.
   - **Brez razlike**: stavbe (61 tlorisov OSM, ujemanje 1–5 m). **Ni narisano**: spomenik graditeljem (ni v OSM).
   - **Razlaga, ne podatek**: globina in odtenek kolesnic, videz robov in ustij, mesta kamnov in posamičnih dreves, barva reke. Parapet, smerniki in znaki so brez vira kot prej.
   - **Odgovora 24. 12.** ostaneta po namenu: strme ploskve imajo pregibe in police (stena B), zdaj v eni mirnejši barvi; manjše temnejše krpe (krpe B) so nadomestila mehka gola mesta brez obrisa. Izbrane skale nad 2180 in 4180 m so na istih mestih in enako velike, le temnejše.
