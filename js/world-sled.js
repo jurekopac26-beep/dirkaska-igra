@@ -10,7 +10,8 @@
                          2 cm over the terrain, so what stands or lies on the terrain does so here too. The offsets and the number of the points stay
      tla(gv, vp, a, b)   before the ribbon's chunk gv (a GB with uv) becomes a mesh: from the verge's edge outwards its vertices at the samples a..b
                          take the terrain's colour, slope and grain, by a border that wanders (nothing runs parallel to the road)
-     mat()               the ribbon's material: the grit map as before, the terrain's look (pkGroundMat) by the attribute 'sled'
+     mat(suh)            the ribbon's material: the grit map as before, the terrain's look (pkGroundMat) by the attribute 'sled'; suh: the rain darkens
+                         only this material and not the terrain (js/world-katu.js), so there its darkening fades out towards the terrain too
      zap(x, z, r)        a flat patch on the terrain (bare soil, radius r: js/world-chase-bt6.js) whose near rim would slip under the verge there and be
                          cut off along the old line: [x, z, r] a little further out and down to 0.55 of its radius, whole; null: it lies free
    API.sledProf(T, i, side, p) is prof for the roadsides that keep a copy of the profile (p itself where nothing changes).
@@ -27,7 +28,7 @@
   const PREHOD = 2;   // samples (about 2 m each) from the last one with a barrier to open ground
   const OD = new WeakMap();   // the last one made for a track (sledOd(T): the roadside's own copies of the profile)
 
-  function mat() {
+  function mat(suh) {
     const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mean = pkMean().toFixed(3);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.slM = { value: pkTex() };
@@ -35,14 +36,14 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSled;\nuniform sampler2D slM;').replace('#include <map_fragment>', [   // (as pkGroundMat on level ground)
         'float slE = 0.0, slW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',
         'float slR = texture2D( map, vUv ).r, slG = slR * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean + ', 0.55 );',
-        'diffuseColor.rgb *= mix( slR, mix( slG, ' + mean + ' * 1.04, slW * 0.75 ), vSled );',
+        (suh ? 'diffuseColor.rgb = mix( diffuse, vec3( 1.0 ), vSled );\n' : '') + 'diffuseColor.rgb *= mix( slR, mix( slG, ' + mean + ' * 1.04, slW * 0.75 ), vSled );',
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 slL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 slO = vec2( slL.x, -slL.z ); float slOl = length( slO );',
         '  slE = ( texture2D( slM, vUv ).g - texture2D( slM, vUv + slO / max( slOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( slOl / max( slL.y, 0.2 ), 2.5 ) * ( 1.0 - 0.85 * slW ) * vSled;',
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + slE, 0.4, 1.7 );');
     };
-    m.customProgramCacheKey = () => 'sled1';
+    m.customProgramCacheKey = () => (suh ? 'sled1s' : 'sled1');
     return m;
   }
 
@@ -71,8 +72,8 @@
           const wob = 0.5 * Math.sin(x * 0.31 + z * 0.17) * Math.sin(z * 0.37 - x * 0.13) + 0.5 * (rpHash(i * 4 + k, 411 + si) - 0.5);
           const f = k === n - 1 ? 1 : sstep(p[n - 4][0] - 0.6, p[n - 1][0], o + wob);
           const sx = lerp(g * sd * T.nx[i] + T.grade[i] * T.tx[i], (ground(x + VRC, z) - ground(x - VRC, z)) / c, f), sz = lerp(g * sd * T.nz[i] + T.grade[i] * T.tz[i], (ground(x, z + VRC) - ground(x, z - VRC)) / c, f), l = Math.hypot(sx, 1, sz);
-          const e = k === n - 1 && rob ? rob(i, sd) : null;   // (rob: the normal and the colour of what the builder joins on there, if not the terrain's own)
-          R.set(key(x, z), { s, f: s * f, n: e ? e.slice(0, 3) : [-sx / l, 1 / l, -sz / l], c: e ? e.slice(3) : gCol(x, z).slice() });
+          const e = rob ? rob(i, sd) : null;   // (rob: the normal and the colour of what the builder joins on at the end, if not the terrain's own)
+          R.set(key(x, z), { s, f: s * f, n: e && k === n - 1 ? e.slice(0, 3) : [-sx / l, 1 / l, -sz / l], c: e ? e.slice(3) : gCol(x, z).slice() });
         } }
       if (R.size) for (let q = 0; q < m; q++) { const o = q * 3, r = R.get(key(P[o], P[o + 2])); if (!r) continue;
         A[q] = r.f; for (let h = 0; h < 3; h++) { C[o + h] = lerp(C[o + h], r.c[h], r.f); V[o + h] = lerp(V[o + h], r.n[h], r.s); }

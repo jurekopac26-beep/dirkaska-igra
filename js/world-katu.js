@@ -208,15 +208,15 @@
     m.customProgramCacheKey = () => 'ktFoam';
     return m;
   }
-  function ktGrassLook(m) {
+  function ktGrassLook(m, w) {   // (w: how much of it, a name in the shader: the verge's 'vSled', js/world-sled.js)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-        '{ float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.08) * 6.0, 0.0, 1.0);',   // (grass: yellow to green)
+        '{ float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.08) * 6.0, 0.0, 1.0)' + (w ? ' * ' + w : '') + ';',   // (grass: yellow to green)
         '  if (gg > 0.0) { vec3 gc = diffuseColor.rgb; float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3);',
         '    gc *= mix(1.0, 0.84 + 0.3 * n1, gg); gc = mix(gc, gc * vec3(1.12, 1.04, 0.7), gg * smoothstep(0.62, 0.95, n2) * 0.6); diffuseColor.rgb = gc; } }'].join('\n')); };
-    m.customProgramCacheKey = () => key + 'ktGrass';
+    m.customProgramCacheKey = () => key + 'ktGrass' + (w || '');
     return m;
   }
   function ktVergeEnd(i, side) {   // the height of the verge's outer edge above the road (1.9 m past the barrier): the ground there, but never far off the road's own level
@@ -577,7 +577,7 @@
     let nFar = 0;
     const WIND = out.dyn.wind = { value: 0 };   // (World.update: the crowns and the clumps sway)
     const tMat = ktGrassLook(pkGroundMat()), SL = API.sled(T, { ground: ktHx, gCol: ktGCol, rob: (i, side) => { const X = sX[side > 0 ? 1 : 0][i]; return X ? X[0].slice(4, 10) : null; } });   // (js/world-sled.js: no ditch and no edge on the barrier's line where no barrier stands; the strip along the road joins on)
-    const gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });   // terrain tiles (the grit fades on steep faces) / verge ribbons
+    const gMat = SL ? ktGrassLook(SL.mat(true), 'vSled') : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });   // terrain tiles (the grit fades on steep faces) / verge ribbons (true: out.dyn.wet below darkens them alone)
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
