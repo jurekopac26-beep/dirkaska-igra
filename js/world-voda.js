@@ -163,6 +163,16 @@
     out.setIndex(idx); out.computeBoundingSphere(); g.dispose(); x.geometry = out;
   }
 
+  // the streams of the live tracks (js/world.js's brookMat and the ones made from it): MeshLambertMaterial, for which three.js r128 does not set cameraPosition (0, so the water
+  // was the pale mirror of a flat view from everywhere, damped by hand). The camera from the view matrix: from above the stream's own colour, far along it the sky, its
+  // share by the angle alone.
+  const KAM = 'normalize(cameraPosition - vBw)', ODSEV = /\* fr \* 0\.\d+ \* \(1\.0 - foam\)/;
+  function potok(m) {
+    const on = m.onBeforeCompile, key = m.customProgramCacheKey; m.userData.potok = true;
+    m.onBeforeCompile = function (sh, r) { on.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace(KAM, 'normalize((vec4(-viewMatrix[3].xyz, 0.0) * viewMatrix).xyz - vBw)').replace(ODSEV, '* fr * (1.0 - foam)'); };
+    m.customProgramCacheKey = function () { return key.call(this) + '|voda'; };   // (a program of its own: a test track's stream keeps the old one)
+  }
+
   // the older plain waters of the live tracks (tex.water under the vertices' colours, which hold the depth: Koror's lagoon, mountain lakes, rivers): the same
   // waves and sky on them. Not the ones with a shader of their own, nor the see-through films. Once a world is built (World.build, as js/render-megla.js).
   const STARA = [0.64, 0.76, 0.72], MORJE = [0.45, 0.50, 0.52];   // (their colours were lighter, for the blue picture they lay under)
@@ -178,7 +188,7 @@
     };
     o.root.traverse((x) => { const m = x.material; if (!m || Array.isArray(m)) return;
       if (m.userData.voda) razdeli(x, T);
-      if (!done.has(m)) { done.add(m); stara(m); }
+      if (!done.has(m)) { done.add(m); stara(m); if (m.isMeshLambertMaterial && !m.userData.potok && /(^|\|)brook/.test(m.customProgramCacheKey())) potok(m); }
       const q = m.userData.voda; if (q && !m.transparent) x.renderOrder = q.band ? 1 : 2; });   // (after the ground that hides most of it, the water under the shallows last: nothing shaded in vain)
   }
 
