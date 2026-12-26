@@ -131,17 +131,25 @@ V igri se to ne zgodi: med nalaganjem se sličica ne riše (`if (ldBusy)` v `js/
 
 ## Meritve
 
-Čas sličice pri 844×390 za avtom, prej (konica #2323, `72afa32c2`) in potem. Meri ga programski izris brez grafične kartice, zato je uporabna samo razlika, ne število. Nizke podrobnosti (telefon) so merjene na končni kodi, prej in potem takoj zapored. Visoke so še iz časa pred popravkom rezanja odsekov: dež takoj zapored, suho v dveh ločenih krogih. Starejša serija je pri nizkih na istih mestih dala od +2 do +13 %, posamezna številka torej niha do 9 odstotnih točk.
+Čas sličice pri 844×390 za avtom: `main`, prvi krog (`c3ac40746`) in končna koda na istem mestu. Vsako mesto ima 13 izmeničnih krogov (v vsakem krogu vse tri različice, vrstni red se menja). V tabeli je, za koliko je sličica daljša kot na `main` (mediana razmerij iz istega kroga): prvi krog → **zdaj**. Meri programski izris brez grafične kartice, zato velja razmerje, ne čas v milisekundah; na telefonu ni merjeno. Posamezna številka med ponovitvami niha za približno 2 odstotni točki.
 
-| Mesto | Klici, oglišča (nizke podrobnosti) | Suho, nizke | Suho, visoke | Dež, visoke |
+| Mesto | Klici, oglišča (nizke; visoke) | Nizke, suho | Visoke, suho | Visoke, dež |
 |---|---|---|---|---|
-| Izoard 1900 m | 113, 366 tisoč | 120,5 → 130,9 ms (+9 %) | 165,9 → 186,8 ms (+13 %) | 161,0 → 176,3 ms (+10 %) |
-| Seul 1500 m | 103, 627 tisoč | 138,7 → 148,1 ms (+7 %) | 178,5 → 196,6 ms (+10 %) | brez izmenične meritve |
-| Zandvoort 1700 m | 86, 197 tisoč | 106,8 → 111,9 ms (+5 %) | 126,7 → 143,0 ms (+13 %) | 125,9 → 134,6 ms (+7 %) |
-| Katu-Jaryk 400 m | 152, 700 tisoč | 201,3 → 206,5 ms (+3 %) | 239,2 → 262,7 ms (+10 %) | brez izmenične meritve |
-| Rio do Rastro 800 m | 149, 598 tisoč | 144,6 → 158,1 ms (+9 %) | 204,5 → 211,8 ms (+4 %) | brez izmenične meritve |
+| Seul 1500 m (mesto) | 103, 627 tisoč; 145, 1245 tisoč | +7,5 % → **+5,3 %** | +5,2 % → **+5,2 %** | +7,1 % → **+5,3 %** |
+| Izoard 1900 m (stara gorska cesta) | 113, 366 tisoč; 167, 1011 tisoč | +8,2 % → **+8,4 %** | +1,7 % → **+9,4 %** | +8,1 % → **+9,7 %** |
+| Katu-Jaryk 400 m (makadam) | 152, 700 tisoč; 210, 1023 tisoč | +4,4 % → **−1,7 %** | +3,2 % → **+1,8 %** | +2,0 % → **+2,2 %** |
+| Zandvoort 1700 m (dirkališče) | 86, 197 tisoč; 117, 292 tisoč | +8,3 % → **+8,6 %** | +8,3 % → **+6,5 %** | +9,4 % → **+10,2 %** |
+| Kildare 700 m (makadamski odsek) | 106, 439 tisoč; 113, 458 tisoč | +12,3 % → **+4,9 %** | +10,4 % → **+8,7 %** | +10,1 % → **+9,0 %** |
+| Rio do Rastro 800 m (beton) | 141, 579 tisoč; 201, 1081 tisoč | +2,3 % → **+2,9 %** | +2,7 % → **+2,9 %** | +4,1 % → **+6,6 %** |
+| Los Caracoles 10300 m (gorska, suho podnebje) | 116, 252 tisoč; 144, 277 tisoč | +5,3 % → **+2,3 %** | +5,3 % → **+7,2 %** | – |
+| Kanaba 1000 m (največ klicev) | 162, 601 tisoč; 251, 3211 tisoč | +5,4 % → **+2,1 %** | +2,7 % → **+2,0 %** | – |
+| Porto Moniz 1000 m (največ oglišč) | –; 317, 2343 tisoč | – | +5,1 % → **+6,1 %** | – |
+| Santo Antão 1205 m (tlak) | –; 179, 837 tisoč | – | +3,0 % → **+6,8 %** | – |
+| **Povprečje** |  | +6,7 % → **+4,1 %** | +4,8 % → **+5,7 %** | +6,8 % → **+7,2 %** |
 
-Klici in oglišča so na teh mestih enaki kot prej, pri nizkih in pri visokih podrobnostih. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
+Krajši čas od prvega kroga prinesejo: teksture te plasti brez anizotropnega filtra, na cesti eno branje šuma in eno branje profila manj, pri nizkih podrobnostih samo najbližja stopnja zmanjšane teksture (na `main` in v prvem krogu se mešata dve), v senčilniku pa brez `exp` in `sin`.
+
+Klici in oglišča so pri visokih podrobnostih na vseh teh mestih enaki kot na `main`. Pri nizkih so enaki ali za malenkost manjši (Rastro 2 klica in 12 tisoč oglišč manj, Los Caracoles in Kanaba nekaj oglišč manj), le Kanaba ima en klic več. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
 
 Proračun za telefon (`tests/browser/perf.test.mjs`: nizke podrobnosti, sence, šest mest na krog) drži na vseh 28 izmerjenih progah, prej in potem. V povprečju je največ en klic in 3 tisoč oglišč več; na `caracoles`, `balea` in `rbring` je oglišč 12 do 14 tisoč manj, ker je spet narisan samo vidni odsek. Najvišji vrednosti sta enaki kot prej: 271 klicev (`kanaba`) in 885 tisoč oglišč (`portomoniz`).
 
