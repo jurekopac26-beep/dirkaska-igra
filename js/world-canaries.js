@@ -315,9 +315,9 @@
   const vrsta = (v, x, y, z, r, h, c) => !!(World.vrste && World.vrste.posadi && World.vrste.posadi(v, x, y, z, r, h, c));
   const nizko = (vr, x, y, z, w, h, c, a) => !!(World.podrast && World.podrast.sop(vr, x, y, z, w, h, c, a));
   function treeFern(g, x, y, z, h, q) { if (vrsta('praprot', x, y - 0.1, z, 1.7 + 0.7 * q, h + 0.4, FERN)) { st.fern++; return; } box(g, x, y - 0.2, z, 0.2, h + 0.2, 0.2, q * 3, TRUNKF); crown(g, x, y + h, z, 7, 1.7 + 0.7 * q, 0.35, 0.75, 0.32, FERN, FERN2, q * 9); st.fern++; }
-  function wildBanana(g, x, y, z, h, q) { if (vrsta('banana', x, y - 0.1, z, 1.7 + 0.4 * q, h + 0.6, WILD)) { st.wild++; return; } box(g, x, y - 0.2, z, 0.24, h + 0.2, 0.24, q * 3, WILDS); crown(g, x, y + h, z, 6, 1.9, 0.6, 0.9, 0.42, WILD, vary(WILD, rng(q * 1e4 | 0), 0.08), q * 7); st.wild++; }
+  function wildBanana(g, x, y, z, h, q) { if (vrsta('banana', x, y - 0.1, z, 1.7 + 0.4 * q, h + 0.6, [0.25, 0.42, 0.14])) { st.wild++; return; } box(g, x, y - 0.2, z, 0.24, h + 0.2, 0.24, q * 3, WILDS); crown(g, x, y + h, z, 6, 1.9, 0.6, 0.9, 0.42, WILD, vary(WILD, rng(q * 1e4 | 0), 0.08), q * 7); st.wild++; }
   function heliconia(g, x, y, z, q) {   // a clump of upright paddle leaves from the ground, two hanging red bracts tipped yellow
-    if (!vrsta('banana', x, y - 0.3, z, 0.8 + 0.2 * q, 2.1 + 0.3 * q, HELI)) for (let k = 0; k < 5; k++) { const a = q * 11 + k * 1.26, ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.24, pz = ux * 0.24, hb = 0.7 + 0.25 * k % 0.6, r0 = 0.1, r1 = 0.75;
+    if (!vrsta('banana', x, y - 0.3, z, 0.8 + 0.2 * q, 2.1 + 0.3 * q, [0.18, 0.35, 0.12])) for (let k = 0; k < 5; k++) { const a = q * 11 + k * 1.26, ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.24, pz = ux * 0.24, hb = 0.7 + 0.25 * k % 0.6, r0 = 0.1, r1 = 0.75;
       leaf(g, [x + ux * r0, y - 0.12, z + uz * r0], [x + ux * 0.45 + px, y + hb + 0.6, z + uz * 0.45 + pz], [x + ux * r1, y + hb + 1.3, z + uz * r1], [x + ux * 0.45 - px, y + hb + 0.6, z + uz * 0.45 - pz], k % 2 ? HELI : FERN2); }
     for (let k = 0; k < 2; k++) { const a = q * 5 + k * 3.1, bx = x + Math.cos(a) * 0.3, bz = z + Math.sin(a) * 0.3, px = -Math.sin(a) * 0.12, pz = Math.cos(a) * 0.12;
       leaf(g, [bx - px, y + 1.75, bz - pz], [bx + px, y + 1.75, bz + pz], [bx + px * 0.4, y + 1.2, bz + pz * 0.4], [bx - px * 0.4, y + 1.2, bz - pz * 0.4], BRACT);

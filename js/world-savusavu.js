@@ -67,7 +67,7 @@
   // (the plant itself: js/world-vrste.js; the old shape then goes into a mesh nobody keeps, so that the draws from r_ stay in their order)
   const vrsta = (v, x, y, z, r, h, c) => !!(World.vrste && World.vrste.posadi && World.vrste.posadi(v, x, y, z, r, h, c));
   function palm(g, x, y, z, h, a, lean, q, r_) {
-    if (vrsta('palma', x, y - 0.1, z, 4.2 + q, h + 1.1, PALM)) g = new API.GB();
+    if (vrsta('palma', x, y - 0.1, z, 4.2 + q, h + 1.1, [0.23, 0.43, 0.13])) g = new API.GB();
     const ca = Math.cos(a), sa = Math.sin(a), ring = [];
     for (let k = 0; k <= 4; k++) {   // (the trunk's axis: out along a, most of the lean low down, the top coming back up; tapering)
       const f = k / 4, off = lean * (1 - (1 - f) * (1 - f));
@@ -93,7 +93,7 @@
     for (let k = 0; k < 7; k++) frond(g, x, y + h, z, (k + q) / 7 * 6.283, r * (0.85 + 0.3 * rpHash(k, q * 97)), 0.38, 0.25, r * 0.45, FERN, FERN2);
   }
   function banana(g, x, y, z, h, q, wild) {   // a banana plant: the green pseudostem, six long paddle leaves, one of them dry and torn
-    if (vrsta('banana', x, y - 0.1, z, 1.8 + 0.3 * rpHash(5, q * 31), h + 0.7, BAN)) return;
+    if (vrsta('banana', x, y - 0.1, z, 1.8 + 0.3 * rpHash(5, q * 31), h + 0.7, [0.23, 0.39, 0.14])) return;
     cyl(g, x, y - 0.2, z, 0.13, h + 0.2, 4, STEM, null, 0.1);
     for (let k = 0; k < 6; k++) frond(g, x, y + h, z, (k + q) / 6 * 6.283 + q, 1.7 + 0.5 * rpHash(k, q * 31), 0.34, 0.45, 0.7,
       k === 5 && wild ? BANDRY : BAN, k === 5 && wild ? BANDRY : BAN2);

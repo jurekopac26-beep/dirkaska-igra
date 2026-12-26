@@ -73,21 +73,27 @@
     const l = [m[0] + px * wid, m[1], m[2] + pz * wid], r = [m[0] - px * wid, m[1], m[2] - pz * wid], b = [x, y, z];
     leafTri(g, b, l, m, cb, cb); leafTri(g, b, m, r, cb, cb); leafTri(g, l, t, m, cb, ct); leafTri(g, m, t, r, cb, ct);
   }
+  // the plant of its true species (js/world-vrste.js: leaves near the camera, its picture far off); false where that is switched off: the shape below
+  const vrsta = (v, x, y, z, r, h, c) => !!(World.vrste && World.vrste.posadi && World.vrste.posadi(v, x, y, z, r, h, c));
   function treeFern(g, x, y, z, h, r, q) {   // a tree fern: a thin dark trunk, a crown of nine fronds
+    if (vrsta('praprot', x, y - 0.1, z, r, h + 0.5, [0.21, 0.39, 0.13])) return;
     cyl(g, x, y - 0.2, z, 0.11, h + 0.2, 4, TRUNK, null, 0.09);
     for (let k = 0; k < 9; k++) frond(g, x, y + h, z, (k + q) / 9 * 6.283, r * (0.85 + 0.3 * rpHash(k, q * 97)), 0.32, 0.25, r * 0.45, FERN, FERN2);
   }
   function banana(g, x, y, z, h, q, wild) {   // a banana plant: the green pseudostem, six long paddle leaves, one of them dry and torn
+    if (vrsta('banana', x, y - 0.1, z, 1.8 + 0.3 * rpHash(5, q * 31), h + 0.7, [0.23, 0.39, 0.14])) return;
     cyl(g, x, y - 0.2, z, 0.13, h + 0.2, 4, STEM, null, 0.1);
     for (let k = 0; k < 6; k++) frond(g, x, y + h, z, (k + q) / 6 * 6.283 + q, 1.7 + 0.5 * rpHash(k, q * 31), 0.34, 0.45, 0.7,
       k === 5 && wild ? BANDRY : BAN, k === 5 && wild ? BANDRY : BAN2);
   }
   function breadfruit(g, x, y, z, q, r_) {   // a breadfruit tree: a short trunk, a broad dark crown
+    if (vrsta('tropsko', x, y - 0.1, z, 3.1 + q, 7.4 + 0.7 * q, BREAD)) g = new World.GB();   // (the old shape still draws its numbers, into nothing)
     cyl(g, x, y - 0.2, z, 0.22, 3.6, 4, TRUNK, null, 0.17);
     ico(g, x, y + 5.2, z, 3.1 + q, 0.72, BREAD, r_, 0.25);
   }
   const BARK = [0.62, 0.6, 0.52], CANOPY = [0.16, 0.34, 0.11], CANOPY2 = [0.22, 0.4, 0.13];
   function pioneer(g, x, y, z, h, q, r_) {   // a pioneer tree of the secondary forest: a tall thin pale trunk, a flat umbrella crown
+    if (vrsta('akacija', x, y - 0.1, z, 2.8 + 1.6 * q, h + 1.6 + 0.5 * q, mix(CANOPY, CANOPY2, q))) g = new World.GB();
     cyl(g, x, y - 0.2, z, 0.16, h + 0.2, 4, BARK, null, 0.11);
     ico(g, x, y + h + 0.6, z, 2.8 + 1.6 * q, 0.34, mix(CANOPY, CANOPY2, q), r_, 0.25);
   }
