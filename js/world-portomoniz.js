@@ -496,6 +496,8 @@
   }
   // the walls' light is the banks' (the lit ground and the sky before them), longer runs of theirs are paler or darker, plants hang over some of them
   // (the wall's own colours tell how far below its top a point lies)
+  // the sun's colour for the light thrown back from the ground (pmLc), paler than the sun's own: an evening sun turned the walls to brick; pmLs: how strong it is
+  const SUNC = 'pmLs = dot( directionalLights[ 0 ].color, vec3( 0.3, 0.5, 0.2 ) ); pmLc = mix( vec3( pmLs ), directionalLights[ 0 ].color, 0.35 );';
   function walls(m, out) {
     m.map = wallTex(out);
     m.onBeforeCompile = (sh) => {
@@ -507,10 +509,10 @@
         'diffuseColor.rgb *= ( 0.62 + 0.9 * texture2D( map, vUv * 0.23 + vec2( 0.4, 0.2 ), 4.0 ).g ) * mix( vec3( 0.84, 0.84, 0.85 ), vec3( 1.16, 1.12, 1.05 ), 0.5 + 0.28 * sin( pmA * 0.21 + 1.3 ) + 0.22 * sin( pmA * 0.57 + vUv.y * 3.0 ) );',
         'vec3 pmF = texture2D( pmRk, vUv * 0.4375 + vec2( 0.0, 0.31 ) ).rgb; float pmC = smoothstep( 0.34, 0.6, pmF.b * smoothstep( -0.35, 0.75, sin( pmA * 0.173 ) + 0.7 * sin( pmA * 0.41 + 2.0 ) ) * ( 0.25 + 1.2 * pmH ) );',
         'diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.225, 0.305, 0.155 ), vec3( 0.345, 0.4, 0.205 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), pmC );',
-        '#if NUM_DIR_LIGHTS > 0', '  pmBo = directionalLights[ 0 ].color * vec3( 1.5, 1.52, 1.66 ); pmSu = clamp( dot( normalize( vPmN ), ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz ) * 1.6, 0.0, 1.0 );', '#endif'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
+        '#if NUM_DIR_LIGHTS > 0', '  vec3 pmLc; float pmLs; ' + SUNC, '  pmBo = pmLc * vec3( 1.5, 1.52, 1.66 ); pmSu = clamp( dot( normalize( vPmN ), ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz ) * 1.6, 0.0, 1.0 );', '#endif'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F) || !/pmRk, vUv/.test(F)) throw new Error('portomoniz: wall shader');
     };
-    m.customProgramCacheKey = () => 'pmWall1'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pmWall2'; m.needsUpdate = true;
   }
 
   /* ---- roofs. Most houses of the island have a roof with four slopes (vortexmag.net/?p=87085, the Santana ebook on issuu.com/ebookadrama), the
@@ -624,9 +626,10 @@
   const BANK = (n, y, t, w) => [
     '    vec3 pmNw = ' + n + '; float pmSl = 1.0 - pmNw.y;',
     '    float pmK = ( pmSl - 0.3 ) * 4.0 + ( texture2D( map, vUv * 0.16 + vec2( 0.57, 0.23 ), 3.5 ).b - 0.3 ) * 1.6 + ( 0.42 - ' + t + '.g ) * 0.9;',
-    '    pmAm = mix( vec3( 1.2, 1.1, 0.8 ), vec3( 1.85, 1.75, 1.6 ), smoothstep( 0.08, 0.4, pmSl ) );',
-    '    #if NUM_DIR_LIGHTS > 0', '    vec3 pmLw = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;',
-    '    pmBo = directionalLights[ 0 ].color * mix( vec3( 0.46, 0.38, 0.12 ), vec3( 2.75, 2.62, 2.2 ), smoothstep( 0.03, 0.36, pmSl ) ); pmSu = clamp( dot( pmNw, pmLw ) * 1.6, 0.0, 1.0 );', '    #endif',
+    '    vec3 pmLc = vec3( 0.0 ); float pmLs = 0.0;',
+    '    #if NUM_DIR_LIGHTS > 0', '    ' + SUNC, '    vec3 pmLw = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;',
+    '    pmBo = pmLc * mix( vec3( 0.46, 0.38, 0.12 ), vec3( 2.75, 2.62, 2.2 ), smoothstep( 0.03, 0.36, pmSl ) ); pmSu = clamp( dot( pmNw, pmLw ) * 1.6, 0.0, 1.0 );', '    #endif',
+    '    pmAm = mix( mix( vec3( 1.08, 1.07, 1.02 ), vec3( 1.2, 1.1, 0.8 ), smoothstep( 0.2, 0.9, pmLs ) ), vec3( 1.85, 1.75, 1.6 ), smoothstep( 0.08, 0.4, pmSl ) );',
     '    float pmG = smoothstep( 0.14, 0.32, pmSl );', '    if ( pmG > 0.0 ) {',
     '      vec3 pmV = mix( texture2D( map, vec2( vUv.x, ' + y + ' * 0.1 ) ).rgb, texture2D( map, vec2( vUv.y, ' + y + ' * 0.1 ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.235, 0.335, 0.135 ), vec3( 0.39, 0.415, 0.2 ), smoothstep( 0.12, 0.42, pmQ + ( pmV.g - 0.5 ) * 0.2 ) ) * ( 0.2 + 1.25 * pmV.r ), pmG * ' + w + ' );', '    }',
@@ -657,7 +660,7 @@
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm7-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm8-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -683,7 +686,7 @@
           '  diffuseColor.rgb *= mix( vec3( 1.0 ), ' + vec(LOOK.grass) + ' * 1.1 / max( vColor.rgb, vec3( 0.05 ) ), pmS * pmC ); }'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm6-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm8-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
@@ -858,9 +861,10 @@
     for (const g of root.children.slice()) if (g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.userData.rob && m.userData.lj)) { root.remove(g); for (const m of g.children) m.geometry.dispose(); }
   };
   /* ---- the asphalt's edge. The passes end the road on a ruled line; an old mountain road has none: the edge crumbles, sand and small stones gather by it, the
-     grass comes over it (no open source shows this road's own edge: assumed). One strip on either side, from half a metre on the asphalt to 1.4 m beyond, painted with its own
-     colours and cover (alpha), 8 m a tile: the upper half grass up to the asphalt, the lower half sand and gravel. It lies under the painted lines' height ---- */
-  const EW = 0.5, EO = 1.4;
+     grass comes over it (no open source shows this road's own edge: assumed). One strip on either side, from 0.6 m on the asphalt to 1.4 m beyond, painted with its own
+     colours and cover (alpha), 8 m a tile: the upper half grass up to the asphalt, the lower half sand and gravel. It lies just over the
+     painted edge line, so dust and grass hide the line here and there ---- */
+  const EW = 0.62, EO = 1.4;
   let ET = null, EM = null;
   function edgeTex(out) {
     if (!ET) {
@@ -873,23 +877,25 @@
       const SAND = [146, 131, 107], SOIL = [104, 91, 72], GR = [[78, 104, 48], [92, 116, 56], [66, 90, 42], [108, 118, 66], [126, 123, 80]], ST = [[150, 142, 130], [122, 118, 114], [96, 94, 96], [140, 118, 94], [172, 160, 140]];
       for (const v of [0, 1]) {
         const y0 = v * h, Y = (m) => y0 + (EW + m) * k, n = v ? 1 : 0; for (const x of [C, A]) { x.save(); x.beginPath(); x.rect(0, y0, W, h); x.clip(); }
+        // where along the tile the edge is worn bare (1) and where the grass grows up to it and over it (0), in stretches of half a metre to three metres
+        const f = [R() * TAU, R() * TAU, R() * TAU], bare = (u) => clamp(0.5 + 0.5 * Math.sin(u / W * TAU + f[0]) + 0.36 * Math.sin(u / W * TAU * 3 + f[1]) + 0.24 * Math.sin(u / W * TAU * 7 + f[2]), 0, 1), at = (b) => { let u = 0; for (let t = 0; t < 9; t++) { u = R() * W; if (R() < (b ? bare(u) : 1 - bare(u)) + 0.05) break; } return u; };
         C.fillStyle = rgb(SAND, 1); C.fillRect(0, y0, W, (EW + 0.04) * k); C.fillStyle = rgb(SOIL, n ? 1.2 : 0.95); C.fillRect(0, Y(0.04), W, h);
         for (let i = 0; i < 1500; i++) { const y = y0 + R() * h, u = R() * W, m = 0.8 + R() * 0.42; C.globalAlpha = 0.3; both(u, 14, rgb(y < Y(0) ? SAND : n ? [138, 122, 98] : SOIL, m), 0, (x) => { if (x === C) blob(x, y, 3 + R() * 11, 1.5 + R() * 4, 6, [1]); }); C.globalAlpha = 1; }
-        // cover: the dust thins out over the asphalt in long drifts, the soil and the gravel end in the grass in patches
-        for (let i = 0; i < (n ? 150 : 96); i++) soft(R() * W, Y(-0.02 - 0.34 * R() * R()), 40 + R() * 120, 8 + R() * 22, 0.24 + R() * 0.28);
-        for (let i = 0; i < (n ? 170 : 120); i++) soft(R() * W, Y(0.03 + (n ? 0.62 : 0.3) * Math.pow(R(), 1.3)), 26 + R() * 46, 13 + R() * (n ? 26 : 16), 0.62);
+        // cover: the dust thins out over the asphalt in drifts, the soil and the gravel end in the grass in patches
+        for (let i = 0; i < (n ? 150 : 110); i++) soft(at(1), Y(-0.02 - 0.46 * R() * R()), 34 + R() * 90, 8 + R() * 22, 0.2 + R() * 0.28);
+        for (let i = 0; i < (n ? 190 : 140); i++) { const u = at(1); soft(u, Y(0.03 + (n ? 0.85 : 0.62) * (0.2 + 0.8 * bare(u)) * Math.pow(R(), 1.2)), 22 + R() * 42, 12 + R() * (n ? 26 : 18), 0.66); }
         // the broken edge: bites out of the asphalt, their chips beside them, cracks along it
-        for (let i = 0; i < 44; i++) { const u = R() * W, rx = 7 + R() * R() * 42, ry = 3 + R() * 11, p = Array.from({ length: 9 }, () => 0.6 + R() * 0.6), y = Y(0.02 - R() * 0.03); both(u, rx * 1.4, rgb(n ? SAND : SOIL, 0.82 + R() * 0.3), 0.96, (x) => blob(x, y, rx, ry, 9, p)); }
-        for (let i = 0; i < 15; i++) { const u = R() * W, rx = 24 + R() * 66, ry = 9 + R() * 19, p = Array.from({ length: 13 }, () => 0.55 + R() * 0.6), y = Y(0.03); both(u, rx * 1.4, rgb(n ? SAND : SOIL, 0.68 + R() * 0.3), 0.97, (x) => blob(x, y, rx, ry, 13, p)); }   // (the edge broken away)
-        for (let i = 0; i < 30; i++) { const u = R() * W, y = Y(-0.06 - R() * 0.3), P = [[0, 0]]; for (let k = 0; k < 7; k++) { const q = P[k]; P.push([q[0] + 9 + R() * 26, q[1] + (R() - 0.5) * 13]); } both(u, 260, [44, 44, 48], 0.5 + R() * 0.3, (x) => { x.lineWidth = 1.4 + R() * 1.2; x.beginPath(); P.forEach((q, k) => (k ? x.lineTo(q[0], y + q[1]) : x.moveTo(q[0], y + q[1]))); x.stroke(); }); }   // (its cracks)
+        for (let i = 0; i < 44; i++) { const u = at(1), rx = 8 + R() * R() * 46, ry = 4 + R() * 13, p = Array.from({ length: 9 }, () => 0.6 + R() * 0.6), y = Y(0.02 - R() * 0.06); both(u, rx * 1.4, rgb(n ? SAND : SOIL, 0.82 + R() * 0.3), 0.96, (x) => blob(x, y, rx, ry, 9, p)); }
+        for (let i = 0; i < 17; i++) { const u = at(1), rx = 26 + R() * 84, ry = 12 + R() * 24, p = Array.from({ length: 13 }, () => 0.55 + R() * 0.6), y = Y(0.04); both(u, rx * 1.4, rgb(n ? SAND : SOIL, 0.7 + R() * 0.32), 0.97, (x) => blob(x, y, rx, ry, 13, p)); }   // (the edge broken away)
+        for (let i = 0; i < 30; i++) { const u = R() * W, y = Y(-0.08 - R() * 0.36), P = [[0, 0]]; for (let k = 0; k < 7; k++) { const q = P[k]; P.push([q[0] + 9 + R() * 26, q[1] + (R() - 0.5) * 13]); } both(u, 260, [44, 44, 48], 0.5 + R() * 0.3, (x) => { x.lineWidth = 1.4 + R() * 1.2; x.beginPath(); P.forEach((q, k) => (k ? x.lineTo(q[0], y + q[1]) : x.moveTo(q[0], y + q[1]))); x.stroke(); }); }   // (its cracks)
         for (let i = 0; i < 9; i++) { let y = Y(-0.1 - R() * 0.24), L = 50 + R() * 130, P = [[0, y]]; for (let q = 1; q < 9; q++) P.push([L * q / 8, y += (R() - 0.5) * 7]); both(R() * W, L, 'rgb(34,34,38)', 0.5, (x) => { x.lineWidth = 1.5; x.beginPath(); P.forEach(([a, b], q) => x[q ? 'lineTo' : 'moveTo'](a, b)); x.stroke(); }); }
-        for (let i = 0; i < (n ? 1250 : 620); i++) { const chip = R() < 0.16, y = Y(chip ? (R() - 0.4) * 0.3 : R() < 0.24 ? -0.3 * R() * R() : (n ? 1.05 : 0.6) * Math.pow(R(), 1.25)), q = (chip ? 2.4 : 1.2) + R() * R() * (n ? 5 : 3.6), p = Array.from({ length: 6 }, () => 0.7 + R() * 0.5), c = chip ? [66, 66, 72] : Q(ST), l = 0.78 + R() * 0.4, u = R() * W;
+        for (let i = 0; i < (n ? 1250 : 700); i++) { const u = at(1), chip = R() < 0.16, y = Y(chip ? (R() - 0.5) * 0.4 : R() < 0.24 ? -0.42 * R() * R() : (n ? 1.05 : 0.85) * (0.25 + 0.75 * bare(u)) * Math.pow(R(), 1.2)), q = (chip ? 2.4 : 1.2) + R() * R() * (n ? 5 : 4), p = Array.from({ length: 6 }, () => 0.7 + R() * 0.5), c = chip ? [66, 66, 72] : Q(ST), l = 0.78 + R() * 0.4;
           both(u, 9, rgb(c, l * 0.5), 0.75, (x) => blob(x, y + q * 0.45, q * 1.15, q * 0.85, 6, p)); both(u, 9, rgb(c, l), 1, (x) => blob(x, y, q * 1.15, q * 0.8, 6, p)); }
-        // the grass: tufts over the edge (seldom where the earth is bare), blades every way, darker at the foot
-        for (let i = 0; i < (n ? 130 : 560); i++) { const m = n ? 0.42 + 0.85 * R() : -0.05 + 1.15 * Math.pow(R(), 1.15), y = Y(m), u = R() * W, c = Q(GR), z = (0.75 + R() * 0.7) * (m < 0.1 ? 0.75 : 1), a0 = R() * TAU; soft(u, y, 13 * z, 9 * z, 0.7); both(u, 14, rgb(c, 0.5), 0.8, (x) => blob(x, y, 9 * z, 6 * z, 7, [1, 0.7, 1.1, 0.8]));
-          for (let b = 0; b < 15; b++) { const a = a0 + b * 2.39996, L = (7 + R() * 15) * z, q = 0.72 + R() * 0.62, bx = Math.cos(a) * L, by = y + Math.sin(a) * L * 0.8 - L * 0.12; both(u, 26, rgb(c, q), 1, (x) => { x.lineWidth = 1.5 + 0.5 * z; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(bx * 0.5, (y + by) / 2 - 2, bx, by); x.stroke(); }); } }
-        for (let g = 0; g < (n ? 5 : 11); g++) { const u0 = R() * W, l = 40 + R() * 110, d = 0.1 + R() * 0.24; for (let i = 0; i < l / 4.5; i++) { const e = (R() + R() - 1), y = Y(0.1 - (0.1 + d) * (1 - e * e) * Math.sqrt(R())), u = u0 + e * l, c = Q(GR), z = 0.62 + R() * 0.5, a0 = R() * TAU; soft(u, y + 2, 10 * z, 7 * z, 0.75); both(u, 12, rgb(c, 0.45), 0.85, (x) => blob(x, y + 1, 8 * z, 5.5 * z, 7, [1, 0.7, 1.1, 0.8]));
-          for (let b = 0; b < 13; b++) { const a = a0 + b * 2.39996, L = (6 + R() * 11) * z, q = 0.7 + R() * 0.6, bx = Math.cos(a) * L, by = y + Math.sin(a) * L * 0.8 - L * 0.12; both(u, 20, rgb(c, q), 1, (x) => { x.lineWidth = 1.7; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(bx * 0.5, (y + by) / 2 - 2, bx, by); x.stroke(); }); } } }   // (tongues of grass creeping over the asphalt)
+        // the grass: tufts up to the edge and over it (where the earth is bare only further out), blades every way, darker at the foot
+        const tuft = (u, y, z, l, s) => { const c = Q(GR), a0 = R() * TAU; soft(u, y + 1, 13 * z, 9 * z, 0.72); both(u, 14, rgb(c, 0.5), 0.8, (x) => blob(x, y, 9 * z, 6 * z, 7, [1, 0.7, 1.1, 0.8]));
+          for (let b = 0; b < 15; b++) { const a = a0 + b * 2.39996, L = (s + R() * l) * z, q = 0.72 + R() * 0.62, bx = Math.cos(a) * L, by = y + Math.sin(a) * L * 0.8 - L * 0.12; both(u, 26, rgb(c, q), 1, (x) => { x.lineWidth = 1.5 + 0.5 * z; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(bx * 0.5, (y + by) / 2 - 2, bx, by); x.stroke(); }); } };
+        for (let i = 0; i < (n ? 170 : 600); i++) { const u = at(0), g = 1 - bare(u), m0 = n ? 0.6 - 0.5 * g : 0.42 - 0.6 * g, m = m0 + (1.32 - m0) * Math.pow(R(), 1.15); tuft(u, Y(m), (0.75 + R() * 0.7) * (m < 0.1 ? 0.8 : 1), 15, 7); }
+        for (let g = 0; g < (n ? 6 : 13); g++) { const u0 = at(0), l = 36 + R() * 100, d = 0.16 + R() * 0.34; for (let i = 0; i < l / 3.6; i++) { const e = R() + R() - 1; tuft(u0 + e * l, Y(0.1 - (0.1 + d) * (1 - e * e) * Math.sqrt(R())), 0.62 + R() * 0.45, 11, 6); } }   // (tongues of it creeping over the asphalt)
         for (let i = 0; i < 90; i++) { const y = Y(-0.3 + R() * 1.1), a = R() * TAU, L = 3 + R() * 7; both(R() * W, 12, rgb(Q([[142, 104, 62], [168, 134, 80], [104, 74, 50]]), 0.9 + R() * 0.3), 0.95, (x) => { x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(Math.cos(a) * L, y + Math.sin(a) * L); x.stroke(); }); }   // (leaves blown from the gums)
         for (const x of [C, A]) x.restore();
       }
@@ -902,15 +908,16 @@
   function edges(root, out, st) {
     const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(150 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
     const mouth = (i, side) => (T.stubs || []).some(S => (S.side > 0) === (side > 0) && Math.abs(i - S.i0) * T.ds < S.hw + 2.6);   // (a side road runs into the road there)
-    const run = (s, side, v) => clamp(0.8 + 0.32 * Math.sin(s * 0.113 + side * 2.3) + 0.26 * Math.sin(s * 0.293 + side * 1.1 + v), 0.3, 1), col = (i, side, sh, k, v) => { const a = (v ? sh : 1 - 0.85 * sh) * run(i * T.ds, side, v); if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
-    const pt = (i, side, k) => { const o = side * (w + off[k]), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return [x, k < 2 ? T.hy[i] + 0.029 : k === 2 ? T.hy[i] - 0.004 : Math.max(API.vergeTop(x, z), T.hy[i] - 0.4) + 0.02, z]; };
+    const run = (s, side, v) => clamp(0.82 + 0.28 * Math.sin(s * 0.113 + side * 2.3) + 0.22 * Math.sin(s * 0.293 + side * 1.1 + v) + 0.18 * Math.sin(s * 0.83 + side * 0.7 + v * 2), 0.3, 1), col = (i, side, sh, k, v) => { const a = (v ? sh : 1 - 0.85 * sh) * run(i * T.ds, side, v); if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
+    const pt = (i, side, k) => { const o = side * (w + off[k]), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return [x, k < 2 ? T.hy[i] + 0.041 : k === 2 ? T.hy[i] - 0.004 : Math.max(API.vergeTop(x, z), T.hy[i] - 0.4) + 0.02, z]; };
     for (let c0 = 0; c0 < N; c0 += RC) {
       const p = [], u = [], c = [], q = [], nr = [];
       for (const side of [-1, 1]) for (const v of [0, 1]) for (let i = c0; i < Math.min(c0 + RC, N); i++) {
         const j = i + 1, si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03 || mouth(i, side)) continue;
         for (let k = 0; k < 3; k++) {
           const a = pt(i, side, k), b = pt(i, side, k + 1), d = pt(j, side, k), e = pt(j, side, k + 1); if ((e[0] - b[0]) * T.tx[i] + (e[2] - b[2]) * T.tz[i] < 0.25 * T.ds) break;   // (a hairpin's inner side: the sections would cross)
-          const o = p.length / 3, V = (n) => (v + (EW + off[n]) / (EW + EO)) / 2, ph = side > 0 ? 0 : 0.37, U = (n) => n * T.ds / 8 * 1 + ph;
+          const o = p.length / 3, V = (n) => (v + (EW + off[n]) / (EW + EO)) / 2, ph = side > 0 ? 0 : 0.37, U = (n) => { const s = n * T.ds; return (s + 1.5 * Math.sin(s * 0.137 + side) + 0.8 * Math.sin(s * 0.31 + 2 * side + v)) / 8 + ph; };   // (stretched unevenly along the road: no rhythm of tiles)
+         
           p.push(...a, ...b, ...d, ...e); u.push(U(i), V(k), U(i), V(k + 1), U(j), V(k), U(j), V(k + 1)); c.push(...col(i, side, si, k, v), ...col(i, side, si, k + 1, v), ...col(j, side, sj, k, v), ...col(j, side, sj, k + 1, v)); nr.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
           if ((side > 0) === FL) q.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); else q.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
         }
