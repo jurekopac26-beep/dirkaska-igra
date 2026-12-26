@@ -352,7 +352,7 @@
       const one = (cx, cy, r, z0, H) => { const P = (s, j) => { const q = poly(cx, cy, r * s[1], 6, Math.PI / 6)[j % 6]; return [q[0], q[1], z0 + s[0] * H]; }, L = N3.S[N3.S.length - 1];
         for (let i = 0; i + 1 < N3.S.length; i++) { const a = N3.S[i], b = N3.S[i + 1]; for (let j = 0; j < 6; j++) G.quadO(P(a, j), P(a, j + 1), P(b, j + 1), P(b, j), a[2], [cx, cy, z0 + a[0] * H - 0.01], null, [a[2], a[2], b[2], b[2]]); }
         for (let j = 0; j < 6; j++) G.triO([cx, cy, z0 + N3.tip[0] * H], P(L, j), P(L, j + 1), N3.tip[1], [cx, cy, z0 - 1]); };
-      if (lockR) { one(0, 0, rr * N3.R * 2.6, h.zd + 0.05, N3.H); return; }   // (a centre lock: one big nut over the rim's own)
+      if (lockR) { one(0, 0, rr * N3.R * 2.6, PL.nutZ != null ? h.zo + PL.nutZ : h.zd + 0.05, N3.H); return; }   // (a centre lock: one big nut over the rim's own)
       const f = Math.min(1, pr * Math.sin(Math.PI / k) / (0.092 * 1.06 * rr));   // (eight or ten of them: thinner, clear of each other)
       for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + Math.PI / 4; one(Math.cos(a) * pr, Math.sin(a) * pr, rr * N3.R * f, h.zd + seat, N3.H); }
       return; }

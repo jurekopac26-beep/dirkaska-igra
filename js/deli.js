@@ -185,6 +185,9 @@ var DELI = (function () {
     const hole = (h, a, r, r0, col, z, k) => { const cx = Math.cos(a) * h.rr * r, cy = Math.sin(a) * h.rr * r, R = h.rr * r0, q = k || 10;
       for (let j = 0; j < q; j++) { const b0 = j / q * Math.PI * 2, b1 = (j + 1) / q * Math.PI * 2; h.g.triO([cx, cy, z], [cx + Math.cos(b0) * R, cy + Math.sin(b0) * R, z], [cx + Math.cos(b1) * R, cy + Math.sin(b1) * R, z], col, h.out); } };
     const slot = (h, a, r0, r1, w, col, z) => h.spokeQ(a, h.rr * w, h.rr * r0, h.rr * r1, col, z, z);
+    // strips turned round the axle (the player's wheels): pts [radius in rim radii, height over the tyre's face], from the outside in; cols: a strip's colour, or two (its segments in turn)
+    const turn = (h, k, pts, cols) => { if (!h.full) return; for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2, b = (i + 1) / k * Math.PI * 2, P = (t, q) => h.p(t, h.zo + q[1], h.rr * q[0]);
+      for (let j = 0; j + 1 < pts.length; j++) h.g.quadO(P(a, pts[j]), P(b, pts[j]), P(b, pts[j + 1]), P(a, pts[j + 1]), Array.isArray(cols[j][0]) ? cols[j][i % 2] : cols[j], h.out); } };
     const mesh = (h, k, col, w, rot) => { for (let i = 0; i < k; i++) for (const s of [-0.34, 0.34]) { const a = i / k * Math.PI * 2 + (rot || 0), c = Math.cos(a), sn = Math.sin(a);   // (crossing spokes)
       const r0 = h.rr * 0.26, r1 = h.r1, a1 = a + s, W = h.rr * w, z0 = h.zd + 0.014, z1 = h.top - 0.002;
       const A = [c * r0, sn * r0], B = [Math.cos(a1) * r1, Math.sin(a1) * r1], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy), ox = -dy / l * W, oy = dx / l * W;
@@ -204,8 +207,9 @@ var DELI = (function () {
       { deep: true, rim: [0.36, 0.37, 0.4], dish: 'rim', lip: [0.9, 0.91, 0.94], face: (h) => { ring(h, 0.88, 0.96, 24, [0.82, 0.83, 0.87], h.zd + 0.004);
         for (let i = 0; i < 5; i++) spoke(h, i / 5 * Math.PI * 2 + 0.3, 0.07, 0.11, 0.44, 0.66, HOLE, { zA: h.zd + 0.004, zB: h.zd + 0.004, ridge: 0 });
         disc(h, 0.36, 12, [0.44, 0.45, 0.48], h.zd + 0.01, 0.006); lugs(h, 4, 0.22, CHR); disc(h, 0.1, 10, CHR, h.zd + 0.03, 0.01); } },
-      // 5 kromirana, 3 kraki: three broad chrome blades
-      { rim: CHR, dishC: [0.1, 0.1, 0.11], seat: 0.03, face: (h) => { for (let i = 0; i < 3; i++) spoke(h, i / 3 * Math.PI * 2 + 0.5, 0.26, 0.36, 0.2, 0.9, CHR, { c2: [0.7, 0.71, 0.74] }); disc(h, 0.3, 12, CHR, h.zd + 0.026, 0.02); } },
+      // 5 kromirana, 3 kraki: three broad chrome blades, a chrome lip 1.2 cm proud of the tyre
+      { rimK: 0.75, rim: CHR, dishC: [0.1, 0.1, 0.11], seat: 0.03, face: (h) => { for (let i = 0; i < 3; i++) spoke(h, i / 3 * Math.PI * 2 + 0.5, 0.26, 0.36, 0.2, 0.9, CHR, { c2: [0.7, 0.71, 0.74] }); disc(h, 0.3, 12, CHR, h.zd + 0.026, 0.02);
+        turn(h, 24, [[1.06, 0.004], [1, 0.016], [0.9, -0.002]], [[0.72, 0.73, 0.77], [0.96, 0.97, 1]]); } },
       // 6 lita, 5 krakov: silver, tapered spokes
       { rim: [0.76, 0.77, 0.8], dishC: [0.12, 0.12, 0.13], face: (h) => { for (let i = 0; i < 5; i++) spoke(h, i / 5 * Math.PI * 2 + 0.3, 0.17, 0.1, 0.22, 0.91, [0.78, 0.79, 0.82], { c2: [0.6, 0.61, 0.64] });
         disc(h, 0.26, 10, [0.7, 0.71, 0.74], h.zd + 0.02, 0.01); lugs(h, 4, 0.2, [0.86, 0.87, 0.9], 0.04); disc(h, 0.1, 8, [0.2, 0.2, 0.22], h.zd + 0.034, 0.006); } },
@@ -223,9 +227,10 @@ var DELI = (function () {
       // 10 zlata, 5 krakov: broad gold spokes
       { rim: [0.86, 0.68, 0.22], dishC: [0.07, 0.07, 0.08], face: (h) => { for (let i = 0; i < 5; i++) spoke(h, i / 5 * Math.PI * 2 + 0.3, 0.2, 0.17, 0.22, 0.92, [0.9, 0.72, 0.25], { c2: [0.7, 0.53, 0.15] });
         disc(h, 0.27, 12, [0.86, 0.68, 0.22], h.zd + 0.022, 0.012); disc(h, 0.12, 8, [0.12, 0.12, 0.13], h.zd + 0.036, 0.006); } },
-      // 11 kovana, mreža: a silver mesh, a polished lip with its bolts
-      { rim: [0.68, 0.69, 0.72], lip: [0.93, 0.94, 0.97], dishC: [0.08, 0.08, 0.09], face: (h) => { mesh(h, 12, [0.74, 0.75, 0.78], 0.028, 0.13); ring(h, 0.86, 0.94, 24, [0.6, 0.61, 0.64], h.zd + 0.019);
-        for (let i = 0; i < 18; i++) hole(h, i / 18 * Math.PI * 2, 0.9, 0.022, [0.95, 0.95, 0.98], h.zd + 0.023, 6); disc(h, 0.28, 12, [0.7, 0.71, 0.74], h.zd + 0.024, 0.012); disc(h, 0.12, 8, [0.15, 0.15, 0.17], h.zd + 0.038, 0.006); } },
+      // 11 kovana, mreža: a silver mesh in a stepped, polished lip 2.4 cm proud of the tyre, its bolts on the step
+      { rimK: 0.8, rim: [0.68, 0.69, 0.72], lip: [0.93, 0.94, 0.97], dishC: [0.08, 0.08, 0.09], face: (h) => { mesh(h, 11, [0.74, 0.75, 0.78], 0.032, 0.13);
+        turn(h, 20, [[1.06, 0.004], [1.03, 0.028], [0.93, 0.026], [0.86, -0.004]], [[0.7, 0.71, 0.75], [0.95, 0.96, 0.99], [0.62, 0.63, 0.67]]);
+        for (let i = 0; i < 10; i++) hole(h, i / 10 * Math.PI * 2 + 0.16, 0.975, 0.026, [0.3, 0.3, 0.33], h.zo + 0.0285, 5); disc(h, 0.28, 11, [0.7, 0.71, 0.74], h.zd + 0.024, 0.012); disc(h, 0.12, 7, [0.15, 0.15, 0.17], h.zd + 0.038, 0.006); } },
       // 12 kovana, centralna matica: six spokes, a big centre-lock nut with its red safety clip
       { rim: [0.5, 0.51, 0.55], dishC: [0.07, 0.07, 0.08], face: (h) => { for (let i = 0; i < 6; i++) spoke(h, i / 6 * Math.PI * 2, 0.12, 0.08, 0.22, 0.92, [0.52, 0.53, 0.57], { c2: [0.38, 0.39, 0.42] });
         disc(h, 0.27, 6, [0.8, 0.81, 0.85], h.zd + 0.03, 0.016); disc(h, 0.12, 12, [0.3, 0.3, 0.32], h.zd + 0.05, 0.006); slot(h, 0.4, 0.05, 0.24, 0.035, RED, h.zd + 0.058); } },
@@ -238,12 +243,15 @@ var DELI = (function () {
       // 15 karbonska: carbon twin spokes, a polished lip
       { rim: [0.07, 0.07, 0.08], lip: [0.78, 0.79, 0.83], dishC: [0.03, 0.03, 0.035], seat: 0.016, face: (h) => { for (let i = 0; i < 5; i++) for (const s of [-0.11, 0.11]) spoke(h, i / 5 * Math.PI * 2 + 0.3 + s, 0.065, 0.052, 0.24, 0.92, [0.2, 0.205, 0.22], { c2: [0.1, 0.1, 0.11], side: [0.05, 0.05, 0.055] });
         disc(h, 0.27, 12, CF, h.zd + 0.022, 0.012); ring(h, 0.2, 0.25, 12, [0.62, 0.63, 0.67], h.zd + 0.034); disc(h, 0.1, 8, [0.6, 0.61, 0.65], h.zd + 0.04, 0.006); } },
-      // 16 karbonska, aero: a flat carbon aero cover, curved slots, an orange ring, a centre lock
-      { rim: [0.07, 0.07, 0.08], lip: [0.2, 0.2, 0.22], dishC: [0.03, 0.03, 0.035], face: (h) => { disc(h, 0.93, 24, CF2, h.zd + 0.03, 0.004);
-        for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) slot(h, i / 6 * Math.PI * 2 + j * 0.13, 0.48 + j * 0.12, 0.6 + j * 0.12, 0.05, HOLE, h.zd + 0.036);
-        ring(h, 0.86, 0.9, 24, [0.98, 0.45, 0.06], h.zd + 0.036); disc(h, 0.22, 6, [0.84, 0.85, 0.89], h.zd + 0.04, 0.014); disc(h, 0.09, 10, [0.98, 0.45, 0.06], h.zd + 0.06, 0.004); } },
+      // 16 karbonska, aero: a closed carbon disc domed 4.6 cm out of the tyre, air slots round it, an orange edge, a centre lock
+      { rimK: 0.85, rim: [0.07, 0.07, 0.08], lip: [0.2, 0.2, 0.22], dishC: [0.03, 0.03, 0.035], nutZ: 0.044, face: (h) => { const C = [CF2, [0.115, 0.118, 0.13]];
+        turn(h, 20, [[1.06, 0.004], [1.02, 0.03], [0.95, 0.034], [0.62, 0.043], [0.2, 0.046]], [[0.12, 0.12, 0.13], [0.98, 0.45, 0.06], C, C]);
+        for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, q = (r, b) => h.p(a + b, h.zo + 0.0365 + (0.95 - r) * 0.026, h.rr * r); h.g.quadO(q(0.88, 0.02), q(0.88, 0.3), q(0.72, 0.4), q(0.72, 0.16), HOLE, h.out); }
+        disc(h, 0.22, 6, [0.84, 0.85, 0.89], h.zo + 0.044, 0.016); disc(h, 0.09, 8, [0.98, 0.45, 0.06], h.zo + 0.058, 0.004); } },
     ];
-    // (seat: the nuts' foot over the dish, matice (default 0.01: a raised hub, a cap's edge or a ring round them: higher); cover: a hubcap over them)
+    // (rimK: the rim's share of the wheel's radius, the three the garage sells: 0.75, 0.8, 0.85, a lower tyre and a lip further out each time, on
+    // every vehicle; none: the vehicle's own. seat: the nuts' foot over the dish, matice (default 0.01: a raised hub, a cap's edge or a ring round
+    // them: higher); nutZ: a centre lock's nut's, over the tyre's face; cover: a hubcap over them)
     return T[n - 1] ? Object.assign({}, T[n - 1]) : null;   // (the tyre stays the vehicle's: its style (knobbly, a truck's, white walls) is not the rim's)
   }
 
