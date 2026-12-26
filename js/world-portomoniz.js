@@ -281,11 +281,11 @@
     } }
     return b.geometry();
   }
-  function laurelGeo() {   // the laurel and the til of the old woods, the fruit trees by the houses: a short trunk that forks under a dense crown of several domes (~140 faces)
+  function laurelGeo() {   // the laurel and the til of the old woods, the fruit trees by the houses: a short trunk that forks under a dense crown of several domes (~240 faces, on NIZKA ~170)
     const b = new Cards(9.4, 10), R = rng(5319), col = [0.178, 0.25, 0.136], bark = [0.33, 0.305, 0.27];
     b.tube([[0, -0.4, 0, 0.32, 0.7], [0.12, 2.6, 0.08, 0.22, 0.9], [0.5, 5, 0.3, 0.1, 0.7]], 5, bark); b.tube([[0.1, 2.2, 0.06, 0.15, 0.85], [-1.3, 4.6, -0.7, 0.07, 0.7]], 3, bark);
     b.core(0, 5.4, 0, 2.35, 2.3, 6, col, 1.75);
-    crown(b, [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]], 122, 0.72, CE.laur, col, R, 2.7, 9);
+    crown(b, [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]], LOD.tier > 0 ? 122 : 86, LOD.tier > 0 ? 0.72 : 0.85, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
     return b.geometry();
   }
   // the scrub of the banks between the legs, for the shared builder's places and sizes (one unit wide): three or four bushes of their own height grown together, not
@@ -413,14 +413,14 @@
     }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function agaGeo() {   // an agapanthus: a tuft of narrow leaves arching out and down, five stalks with their round heads of blue flowers (~95 faces)
-    const g = new GB(), R = rng(5323), lf = [0.18, 0.29, 0.125], fl = [0.42, 0.46, 0.84], st = [0.3, 0.42, 0.2];
-    for (let k = 0; k < 11; k++) {
-      const a = (k + (R() - 0.5) * 0.6) / 11 * TAU, ca = Math.cos(a), sa = Math.sin(a), l = 0.34 + R() * 0.16, h = 0.3 + R() * 0.14, w = 0.028, p = (r, y, s) => [ca * r - sa * w * s, y, sa * r + ca * w * s], c = vary(lf, R, 0.14), d = [c[0] * 0.62, c[1] * 0.62, c[2] * 0.62];
+  function agaGeo() {   // an agapanthus: a tuft of narrow leaves arching out and down, five stalks with their round heads of blue flowers (~105 faces, on NIZKA ~80)
+    const g = new GB(), R = rng(5323), lf = [0.18, 0.29, 0.125], fl = [0.42, 0.46, 0.84], st = [0.3, 0.42, 0.2], N = LOD.tier > 0 ? 11 : 8;
+    for (let k = 0; k < N; k++) {
+      const a = (k + (R() - 0.5) * 0.6) / N * TAU, ca = Math.cos(a), sa = Math.sin(a), l = 0.34 + R() * 0.16, h = 0.3 + R() * 0.14, w = 0.028, p = (r, y, s) => [ca * r - sa * w * s, y, sa * r + ca * w * s], c = vary(lf, R, 0.14), d = [c[0] * 0.62, c[1] * 0.62, c[2] * 0.62];
       const A = p(0.03, 0, -1), B = p(0.03, 0, 1), C = p(l * 0.55, h, 1), D = p(l * 0.55, h, -1), E = [ca * l * 1.25, h * 0.5, sa * l * 1.25];
       g.quadO(A, B, C, D, null, [ca, -1, sa], null, [d, d, c, c]); g.quadO(A, B, C, D, null, [0, 9, 0], null, [d, d, d, d]); g.triO(C, D, E, c, [0, -9, 0]);
     }
-    for (const [x, z, h] of [[0.05, 0.02, 0.95], [-0.1, 0.07, 0.8], [0.04, -0.12, 0.86], [0.16, 0.09, 0.74], [-0.13, -0.1, 0.9]]) {
+    for (const [x, z, h] of [[0.05, 0.02, 0.95], [-0.1, 0.07, 0.8], [0.04, -0.12, 0.86], [0.16, 0.09, 0.74], [-0.13, -0.1, 0.9]].slice(0, LOD.tier > 0 ? 5 : 4)) {
       g.triO([x - 0.014, 0, z], [x + 0.014, 0, z], [x, h, z], st, [x, h / 2, z - 1]); g.triO([x, 0, z - 0.014], [x, 0, z + 0.014], [x, h, z], st, [x - 1, h / 2, z]);
       const c = vary(fl, R, 0.1), m = [x, h + 0.04, z], hi = [c[0] * 1.12, c[1] * 1.12, Math.min(1, c[2] * 1.08)], lo = [c[0] * 0.72, c[1] * 0.72, c[2] * 0.82], ring = [0, 1, 2, 3].map(q => { const a = q / 4 * TAU + x * 9; return [x + Math.cos(a) * 0.085, m[1], z + Math.sin(a) * 0.085]; });
       for (let q = 0; q < 4; q++) { const a = ring[q], b = ring[(q + 1) % 4]; g.triO(a, b, [x, m[1] + 0.075, z], hi, m); g.triO(a, b, [x, m[1] - 0.06, z], lo, m); }
@@ -1139,11 +1139,11 @@
     // steep faces, on the rock ledges what hangs over the edge. Inside the barriers nothing over 35 cm. On their own numbers
     {
       edges(root, out, st);
-      const K = [0, 1, 2, 3, 4].map(k => new IChunks(tuftGeo(k), matT, 128)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
+      const K = [0, 1, 2, 3, 4].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 128 : 176)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
       for (let s = Math.max(4, T.startS - 110); s < Math.min(T.len - 5, sFin + 190); s += DS) {
         const i = T.idx(s);
         for (const side of [-1, 1]) {
-          if (RF() < 0.4) {   // further up the open slopes ferns and low scrub in clear patches (a pasture let go; which plants grow there is assumed)
+          if (LOD.tier > 0 && RF() < 0.4) {   // further up the open slopes ferns and low scrub in clear patches (a pasture let go; which plants grow there is assumed)
             const f1 = RF(), f2 = RF(), f3 = RF(), f4 = RF(), o = (side > 0 ? T.br[i] : T.bl[i]) + 13 + 30 * f1, t = (f2 - 0.5) * 3, x = T.px[i] + T.nx[i] * side * o + T.tx[i] * t, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * t, n = vrNear(x, z);
             if (!(n.i >= 0 && n.dd < 9) && patchAt(x, z, 17, 53) * 0.62 + patchAt(x, z, 4.5, 29) * 0.38 > 0.6 && !excluded(x, z) && !inWood(x, z) && !views.some(m => Math.hypot(m[1] - x, m[2] - z) < 16)) {
               const sl = caSlope(x, z); if (sl < 1.6) { const k = f4 < 0.42 ? 1 : f4 < 0.8 ? 4 : 0, b = 1.05 + f3 * 0.8; K[k].add(x, G(x, z) - 0.06 - Math.min(0.2, sl * 0.12), z, f2 * TAU, b, b * (0.8 + f3 * 0.3), tone(f4), true); st.far = (st.far || 0) + 1; }
