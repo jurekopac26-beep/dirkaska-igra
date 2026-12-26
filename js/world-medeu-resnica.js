@@ -102,11 +102,78 @@
   const inPoly = (Q, x, z) => { let c = false; for (let j = 0, k = Q.length - 2; j < Q.length; k = j, j += 2) if ((Q[j + 1] > z) !== (Q[k + 1] > z) && x < (Q[k] - Q[j]) * (z - Q[j + 1]) / (Q[k + 1] - Q[j + 1]) + Q[j]) c = !c; return c; };
 
   /* ---- after the terrain: the drawing ---- */
+  /* ---- the ground (25. 12.): mountain grass and grit instead of one grey grit over everything ---- */
+  // One own picture, 10 m of ground: r = tussocks of grass seen from above, g = gravel and stones, b = soft blotches (all with the mean 0.5). The terrain and the verges
+  // take it in the same way, so that they meet without a seam: how much grass there is comes from the vertex colour (grit and rock are nearly grey, grass is not) and
+  // is broken up by the blotches, so that the grass ends in tufts and tongues; the sun lights the tussocks' and the stones' near side. Rock faces and snow stay as they were.
+  function tlaTex() {
+    const S = 512, R = API.rng(8841), cv = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; }, grey = (v, a) => 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')';
+    const wrap = (c, x, y, r, f) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const X = x + i * S, Y = y + j * S; if (X < -r || Y < -r || X > S + r || Y > S + r) continue; c.save(); c.translate(X, Y); f(c); c.restore(); } };
+    const a = cv().getContext('2d'), b = cv().getContext('2d'); a.fillStyle = b.fillStyle = grey(118, 1); a.fillRect(0, 0, S, S); b.fillRect(0, 0, S, S); a.lineCap = 'round';
+    const blade = (c, ang, l, bend, v, w) => { const x = Math.cos(ang) * l, y = Math.sin(ang) * l; c.strokeStyle = grey(v, 0.8); c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(x * 0.5 - y * bend, y * 0.5 + x * bend, x, y); c.stroke(); };
+    for (let k = 0; k < 5200; k++) { const an = R() * 6.283, l = 5 + R() * 9, v = 70 + R() * 105 | 0; wrap(a, R() * S, R() * S, 16, (c) => blade(c, an, l, 0.2, v, 1.6)); }   // the turf between them
+    for (let k = 0; k < 620; k++) { const q = R(), r = 7 + 14 * q * q, x = R() * S, y = R() * S, lum = 150 + R() * 75, n = 12 + r * 0.7 | 0, B = []; for (let j = 0; j < n; j++) B.push([R() * 6.283, r * (0.55 + 0.5 * R()), (R() - 0.5) * 0.7, lum * (0.72 + 0.42 * R()) | 0, 1.4 + R() * 1.4]);
+      wrap(a, x, y, r * 1.7, (c) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.35); g.addColorStop(0, grey(28, 0.75)); g.addColorStop(0.7, grey(34, 0.42)); g.addColorStop(1, grey(40, 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.35, 0, 6.283); c.fill();
+        for (const [an, l, bd, v, w] of B) blade(c, an, l, bd, Math.min(250, v), w); }); }
+    for (let k = 0; k < 15000; k++) { const q = R(), r = 0.7 + 1.5 * q * q, x = R() * S, y = R() * S, v = 88 + R() * 82 | 0; b.fillStyle = grey(52, 0.4); b.fillRect(x - r * 0.7, y - r * 0.7, r * 2.2, r * 2.2); b.fillStyle = grey(v, 0.95); b.fillRect(x - r, y - r, r * 2, r * 1.7); }   // the grit
+    for (let k = 0; k < 420; k++) { const q = R(), r = 2 + 6.5 * q ** 4, x = R() * S, y = R() * S, v = 112 + R() * 62 | 0, el = 0.62 + 0.38 * R(), rot = R() * 3.14, V = []; for (let j = 0; j < 8; j++) { const an = j / 8 * 6.283, d = r * (0.82 + 0.22 * R()); V.push([Math.cos(an) * d, Math.sin(an) * d * el]); }   // the stones in it
+      const poly = (c) => { c.beginPath(); V.forEach((p, j) => j ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
+      wrap(b, x, y, r * 1.6, (c) => { c.rotate(rot); c.save(); c.scale(1.22, 1.22); c.fillStyle = grey(45, 0.4); poly(c); c.fill(); c.restore(); c.fillStyle = grey(v, 1); poly(c); c.fill(); c.scale(0.6, 0.6); c.fillStyle = grey(v + 16, 0.6); poly(c); c.fill(); }); }
+    const da = a.getImageData(0, 0, S, S).data, db = b.getImageData(0, 0, S, S).data, G = 64, N = new Float32Array(G * G), lat = (n) => { const L = new Float32Array(n * n); for (let i = 0; i < n * n; i++) L[i] = R(); return (u, v) => { const x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const q = (p, r) => L[((r % n + n) % n) * n + (p % n + n) % n]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }; };
+    const n1 = lat(3), n2 = lat(7), n3 = lat(16); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) N[j * G + i] = n1(i / G, j / G) * 0.45 + n2(i / G, j / G) * 0.35 + n3(i / G, j / G) * 0.2;
+    const stat = (at, n) => { let m = 0, q = 0; for (let k = 0; k < n; k++) m += at(k); m /= n; for (let k = 0; k < n; k++) q += (at(k) - m) ** 2; return [m, Math.sqrt(q / n) || 1]; }, sa = stat((k) => da[k * 4], S * S), sb = stat((k) => db[k * 4], S * S), sn = stat((k) => N[k], G * G);
+    const out = cv(), x = out.getContext('2d'), im = x.createImageData(S, S), d = im.data, u8 = (v) => Math.max(0, Math.min(255, v * 255)), bil = (px, py) => { const u = px / S * G, v = py / S * G, i = u | 0, j = v | 0, f = u - i, g = v - j, i1 = (i + 1) % G, j1 = (j + 1) % G; return (N[j * G + i] * (1 - f) + N[j * G + i1] * f) * (1 - g) + (N[j1 * G + i] * (1 - f) + N[j1 * G + i1] * f) * g; };
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4; d[k] = u8(0.5 + (da[k] - sa[0]) / sa[1] * 0.17); d[k + 1] = u8(0.5 + (db[k] - sb[0]) / sb[1] * 0.13); d[k + 2] = u8(0.5 + (bil(i, j) - sn[0]) / sn[1] * 0.2); d[k + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(out); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  const meanR = (t) => { try { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(t.image, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; return m / 1024 / 255; } catch (e) { return 0.75; } };
+  const TLA_GLSL = (mean) => ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
+    'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = ( 1.0 - smoothstep( 0.3, 0.8, pkSt ) ) * ( 1.0 - pkSc ) * ( 1.0 - pkW );',
+    'if ( mdK > 0.01 ) {',
+    '  vec4 mdA = texture2D( mdTla, vUv ), mdB = texture2D( mdTla, mat2( 0.79, 0.61, -0.61, 0.79 ) * vUv * 0.31 + vec2( 0.17, 0.63 ) );',
+    '  float mdC = texture2D( mdTla, mat2( 0.34, -0.94, 0.94, 0.34 ) * vUv * 0.083 + vec2( 0.4, 0.1 ) ).b, mdN = mdA.b * 0.3 + mdB.b * 0.4 + mdC * 0.3;',
+    '  float mdG = smoothstep( 0.1, 0.4, 1.0 - 2.0 * vColor.b / mdL ), mdH = smoothstep( -0.12, 0.12, mdG - 0.12 - 0.72 * mdN + ( mdA.r - 0.5 ) * 0.5 );',   // the share of grass, and the same as patches with a ragged edge
+    '  vec3 mdV = max( vColor + ( mdH - mdG ) * vec3( -0.11, -0.05, -0.4 ) * mdL * 0.5, vec3( 0.03 ) );',
+    '  float mdQ = mix( 1.0 + ( mdA.g - 0.5 ) * 0.95 + ( mdB.g - 0.5 ) * 0.5, 1.0 + ( mdA.r - 0.5 ) * 1.05 + ( mdB.r - 0.5 ) * 0.6, mdH );',
+    '  mdV *= mix( vec3( 1.0 + ( mdB.b - 0.5 ) * 0.25 ), vec3( 1.0 ) + ( mdB.b * 0.5 + mdC * 0.5 - 0.5 ) * vec3( 0.62, 0.34, 0.2 ) + ( mdA.b - 0.5 ) * 0.22, mdH ) * mdQ;',   // straw and green by turns
+    '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * ' + mean + ' * mdV, mdK );',
+    '  #if NUM_DIR_LIGHTS > 0',
+    '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - texture2D( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008 ).rg;',
+    '    pkE = mix( pkE, mix( mdE.y, mdE.x, mdH ) * 0.9 * min( mdM / max( mdS.y, 0.2 ), 2.5 ), mdK );',
+    '  #endif',
+    '} }', '#endif'].join('\n');
+  const DIR = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';
+  function tla({ root, tMat, out }) {
+    const t = tlaTex(), mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t);
+    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla;').replace('#include <color_fragment>', G); };
+    tMat.customProgramCacheKey = () => 'medeuTla1'; tMat.needsUpdate = true;
+    const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
+      q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla;')
+        .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
+      q.customProgramCacheKey = () => 'medeuTla1R'; q.needsUpdate = true; });
+    return done.size;
+  }
+
+  // The ground's own colours by the road (LOOK.gcol, over the shared ones): the satellite's 10 m pixels are half asphalt there, so its share gives way to late-summer grass
+  // (green, straw and lush by turns), the forest's floor under trees and bare earth on the steep. On the verge grit lies along the asphalt and gives way to the grass
+  // before the barrier, somewhere sooner and somewhere (where cars stop) later; behind the barrier the slope goes on in the same colour. Rock, scree and snow stay.
+  const GC = { grass: [0.44, 0.465, 0.245], straw: [0.59, 0.515, 0.34], lush: [0.335, 0.425, 0.205], floor: [0.37, 0.36, 0.22], litter: [0.45, 0.355, 0.25], soil: [0.51, 0.435, 0.345], grit: [0.57, 0.535, 0.435] };
+  const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, to = (C, q, k) => { C[0] += (q[0] - C[0]) * k; C[1] += (q[1] - C[1]) * k; C[2] += (q[2] - C[2]) * k; }, GQ = [0, 0, 0];
+  LK.verge = [0.56, 0.55, 0.5, 0];
+  LK.gcol = (x, z, A, C, dd) => {
+    const P = API.VR, lc = API.vrLC(x, z); if (Math.min(C[0], C[1], C[2]) > 0.7) return;
+    const n2 = P.n2(x, z), n4 = P.n4(x, z), n6 = P.n6(x, z), own = lc === 4 || lc === 5 || lc === 7 ? 0.25 : lc === 3 ? 0.45 : 0.78 - 0.4 * ss(20, 160, dd);
+    if (lc === 1) { GQ[0] = GC.floor[0]; GQ[1] = GC.floor[1]; GQ[2] = GC.floor[2]; to(GQ, GC.litter, 0.6 * ss(0.5, 0.8, n4)); to(GQ, GC.lush, 0.5 * ss(0.5, 0.75, n2)); }
+    else { GQ[0] = GC.grass[0]; GQ[1] = GC.grass[1]; GQ[2] = GC.grass[2]; to(GQ, GC.straw, 0.85 * ss(0.42, 0.75, n2 * 0.6 + n4 * 0.4)); to(GQ, GC.lush, 0.8 * ss(0.5, 0.78, P.c5(x, z) * 0.6 + P.c2(x, z) * 0.4)); }
+    to(GQ, GC.soil, 0.55 * ss(0.62, 0.85, n6 * 0.6 + n4 * 0.4)); to(C, GQ, own);
+    if (dd < 4) { const q = API.vrNear(x, z), e = q.i < 0 ? 9 : q.d - T.w; to(C, GC.grit, dd > 0 ? 0.35 * (1 - dd / 4) * ss(0.4, 0.8, n2) : e < 1 ? 1 : 0.12 + 0.6 * ss(0.5, 0.85, n2 * 0.65 + n4 * 0.35)); }
+  };
+
   const baseX = LK.extra;
   const onLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));
   LK.medeuOnLane = () => true;   // (out here, not in the hook below: asked by js/world-chase-bt35.js, whose loose roadside patches stay off this road; kept free of the built world)
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuResnica = lay(o);
-    o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
+    o.out.medeuResnica.tla = tla(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
 
   function lay({ scen, out, P, excl, CR }) {
     const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
