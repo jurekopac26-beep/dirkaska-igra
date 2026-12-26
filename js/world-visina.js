@@ -1,0 +1,269 @@
+/* =========================================================================
+   WORLD: clouds and snow high up, for the tracks that climb a mountain (`visina` in js/tracks/<id>.js; how to write it, the sources and
+   the values: docs/realizem.md, »Oblaki in sneg v višinah«). A few thin scraps of cloud drift over the slopes, the hollows and the road's
+   highest part; the ground above the season's real snow line, or the old patches a source shows, lies under snow. The looks only: no
+   physics, no fog, nothing on the road but a thin wisp (at most `cesta`, never more than ROADA of its colour hidden). A track without the
+   entry, a test and a pending one: World.build's own result, nothing added, nothing read.
+
+   The clouds are ONE mesh (one draw): a sheet over the ground (8 m cells, `dvig` over it, 190 m each side of the road, inside the
+   clouds' heights), only its cells near the car in the index buffer. Its fragments look up along the line of sight through a layer
+   `debelina` m thick: at a few heights the noise says whether there is cloud, its slope against the sun how light it is; so a scrap has a
+   thickness, a sunny and a shady side and thin, torn edges, all in one layer (a phone fills each pixel once). The light is the scene's
+   own (the sun, the sky, the fog: found by drawing), so the dusk, the night and the rain come by themselves; rain brings more of them, lower
+   and greyer. The noise is each track's own texture (out.ownTex: gone with the track).
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.build || typeof THREE === 'undefined') return;
+  const CELL = 8, REACH = 190, SHOW = 175, STEP = 20;   // (m: a cell; the sheet's reach from the road; how far from the car it is drawn; the car's way between two fills)
+  const ROADA = 0.22;                                   // (over the road at most this share of the road's colour hidden)
+  const D1 = 97, D2 = 311, D3 = 23;                     // (m: a period of the scraps, of where they gather, of their torn edges)
+  const MIX = 0.6;                                      // (the scraps' share against where they gather)
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, fr = (v) => v - Math.floor(v);
+  const sst = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const SEASON = { summer: 'poleti', autumn: 'jeseni', winter: 'pozimi' };
+  const pick = (v, s) => v == null ? null : typeof v === 'object' && !Array.isArray(v) && ('poleti' in v || 'jeseni' in v || 'pozimi' in v) ? (v[SEASON[s]] == null ? null : v[SEASON[s]]) : v;
+  const seasonNow = (out) => out.ownSeason && out.season ? out.season : typeof Render !== 'undefined' && Render.atmos ? Render.atmos.season : 'summer';
+
+  /* ---- the noise: 256 x 256, repeating; r the scraps (every value as often as any other, so 1 - r > share is that share of the ground),
+     g and b its slope along x and z, a where they gather (another, coarser noise, spread the same way) ---- */
+  let BYTES = null;
+  function bytes() {
+    if (BYTES) return BYTES;
+    const S = 256, N = S * S; let sd = 7411;
+    const rnd = () => { sd = (Math.imul(sd, 1664525) + 1013904223) | 0; return ((sd >>> 9) & 0x7fff) / 32767; };
+    const lat = (P) => { const g = new Float32Array(P * P); for (let k = 0; k < g.length; k++) g[k] = rnd(); return { P, g }; };
+    const at = (L, u, v) => {   // (u, v in periods of the texture)
+      const P = L.P, g = L.g, x = u * P, y = v * P, xf = Math.floor(x), yf = Math.floor(y), fx = x - xf, fy = y - yf, i = ((xf % P) + P) % P, j = ((yf % P) + P) % P, i1 = i + 1 === P ? 0 : i + 1, j1 = (j + 1 === P ? 0 : j + 1) * P;
+      const sx = fx * fx * fx * (fx * (fx * 6 - 15) + 10), sy = fy * fy * fy * (fy * (fy * 6 - 15) + 10), a = g[j * P + i], b = g[j * P + i1], c = g[j1 + i], d = g[j1 + i1];
+      return a + (b - a) * sx + (c - a + (a - b - c + d) * sx) * sy;
+    };
+    const even = (f) => {   // every value as often as any other
+      let lo = 1e9, hi = -1e9; for (let k = 0; k < N; k++) { if (f[k] < lo) lo = f[k]; if (f[k] > hi) hi = f[k]; }
+      const B = 4096, h = new Uint32Array(B + 1), q = (B - 1) / (hi - lo || 1); for (let k = 0; k < N; k++) h[((f[k] - lo) * q | 0) + 1]++;
+      for (let k = 1; k <= B; k++) h[k] += h[k - 1];
+      for (let k = 0; k < N; k++) { const b = (f[k] - lo) * q, i = b | 0; f[k] = (h[i] + (h[i + 1] - h[i]) * (b - i)) / N; }
+      return f;
+    };
+    const W = [lat(3), lat(3), lat(7), lat(7)], F = [lat(4), lat(8), lat(16), lat(32), lat(64)], M = [lat(4), lat(8), lat(16)], bil = (v) => 1 - Math.abs(2 * v - 1);
+    const r = new Float32Array(N), m = new Float32Array(N);
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) {
+      const u = i / S, v = j / S, wu = (at(W[0], u, v) - 0.5) * 0.17 + (at(W[2], u, v) - 0.5) * 0.06, wv = (at(W[1], u, v) - 0.5) * 0.17 + (at(W[3], u, v) - 0.5) * 0.06, x = u + wu, y = v + wv;
+      r[k] = at(F[0], x, y) * 0.5 + at(F[1], x, y) * 0.27 + bil(at(F[2], x, y)) * 0.13 + bil(at(F[3], x, y)) * 0.065 + at(F[4], u, v) * 0.03;
+      m[k] = at(M[0], x, y) * 0.6 + at(M[1], u, v) * 0.28 + at(M[2], u, v) * 0.12;
+    }
+    even(r); even(m);
+    const s = new Float32Array(N), I = (i, j) => ((j + S) % S) * S + (i + S) % S;   // (the slope from a softened copy: no speckle in the light)
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { let a = 0; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) a += r[I(i + x, j + y)]; s[I(i, j)] = a / 25; }
+    const o = new Uint8Array(N * 4);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const k = I(i, j); o[k * 4] = Math.round(r[k] * 255); o[k * 4 + 3] = Math.round(m[k] * 255);
+      o[k * 4 + 1] = Math.round(clamp(0.5 + (s[I(i + 2, j)] - s[I(i - 2, j)]) * 2.5, 0, 1) * 255);
+      o[k * 4 + 2] = Math.round(clamp(0.5 + (s[I(i, j + 2)] - s[I(i, j - 2)]) * 2.5, 0, 1) * 255);
+    }
+    return (BYTES = o);
+  }
+  function noiseTex(out) {
+    const t = new THREE.DataTexture(bytes(), 256, 256, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true;
+    out.ownTex.push(t); return t;
+  }
+  // the threshold for a share of the ground under cloud: MIX * r + (1 - MIX) * a, both evenly spread (a trapezoid)
+  const thr = (p) => { const a = Math.max(MIX, 1 - MIX), b = 1 - a, q = b / (2 * a); p = clamp(p, 0, 1); return p <= q ? 1 - Math.sqrt(2 * a * b * p) : p <= 1 - q ? a - a * (p - q) : Math.sqrt(2 * a * b * (1 - p)); };
+
+  // a box mean of 2 r + 1 cells each way, over the cells the ground is known in
+  function mean(F, G, nx, nz, r) {
+    const N = nx * nz, a = new Float64Array(N), w = new Float64Array(N), b = new Float64Array(N), v = new Float64Array(N), o = new Float32Array(N).fill(NaN);
+    for (let k = 0; k < N; k++) if (G[k] === G[k]) { a[k] = F[k]; w[k] = 1; }
+    const run = (s, d, n, m, st, sm) => { for (let j = 0; j < m; j++) { const p = j * sm; let t = 0; for (let i = 0; i < r && i < n; i++) t += s[p + i * st]; for (let i = 0; i < n; i++) { if (i + r < n) t += s[p + (i + r) * st]; if (i > r) t -= s[p + (i - r - 1) * st]; d[p + i * st] = t; } } };
+    run(a, b, nx, nz, 1, nx); run(b, a, nz, nx, nx, 1); run(w, v, nx, nz, 1, nx); run(v, w, nz, nx, nx, 1);
+    for (let k = 0; k < N; k++) if (G[k] === G[k]) o[k] = a[k] / w[k];
+    return o;
+  }
+
+  /* ---- the sheet ---- */
+  function sheet(T, out, V, base) {
+    const n = T.N, i0 = Math.round((T.startS || 0) / T.ds), i1 = Math.round((T.open ? T.finishS || T.len : T.len) / T.ds), gH = out.groundH;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, hi = -1e9, lo = 1e9;
+    for (let i = 0; i < n; i++) { const x = T.px[i], z = T.pz[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    for (let i = i0; i <= i1 && i < n; i++) { const y = T.hy[i]; if (y > hi) hi = y; if (y < lo) lo = y; }
+    x0 = Math.floor((x0 - REACH) / CELL) * CELL; z0 = Math.floor((z0 - REACH) / CELL) * CELL;
+    const nx = Math.ceil((x1 + REACH - x0) / CELL) + 1, nz = Math.ceil((z1 + REACH - z0) / CELL) + 1, NN = nx * nz, B = out.bounds;
+    // how far the road is and how high there
+    const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), rc = Math.ceil(REACH / CELL), every = Math.max(1, Math.round(6 / T.ds));
+    for (let i = 0; i < n; i += every) {
+      const x = T.px[i], z = T.pz[i], ci = Math.round((x - x0) / CELL), cj = Math.round((z - z0) / CELL), y = T.hy[i];
+      for (let j = Math.max(0, cj - rc), je = Math.min(nz - 1, cj + rc); j <= je; j++) for (let c = Math.max(0, ci - rc), ce = Math.min(nx - 1, ci + rc), k = j * nx + c, dz = z0 + j * CELL - z, dz2 = dz * dz; c <= ce; c++, k++) {
+        const dx = x0 + c * CELL - x, d = dx * dx + dz2; if (d < D[k]) { D[k] = d; RY[k] = y; }
+      }
+    }
+    const R2 = REACH * REACH, G = new Float32Array(NN).fill(NaN);
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
+      if (D[k] > R2) continue; const x = x0 + i * CELL, z = z0 + j * CELL;
+      if (B && (x < B.minX || x > B.maxX || z < B.minZ || z > B.maxZ)) continue;
+      const y = gH(x, z); if (isFinite(y)) G[k] = y;
+    }
+    // the surface the clouds lie on: the ground without its folds (three box means of 72 m, about a Gauss of 36 m), never under the ground
+    const O = V.oblaki, from = O.od == null ? -1e9 : O.od - base, to = O.do == null ? 1e9 : O.do - base, soft = O.mehko || 45, rA = clamp(O.cesta == null ? 0.18 : O.cesta, 0, ROADA), topY = lo + (hi - lo) * (O.vrh == null ? 0.72 : O.vrh);
+    const lift = O.dvig || 3.5, g = (i, j, d) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : G[j * nx + i]; return v === v ? v : d; };
+    let F = G.slice(); for (let q = 0; q < 3; q++) F = mean(F, G, nx, nz, 4);
+    const H = new Float32Array(NN), H2 = new Float32Array(NN).fill(NaN);
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const h = G[k]; if (h !== h) continue; let m = h; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const v = (h + g(i + a, j + b, h)) / 2; if (v > m) m = v; } H[k] = Math.max(F[k] + lift, m + 2); }
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (G[k] !== G[k]) continue; let a = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { if (g(i + x, j + y, NaN) !== g(i + x, j + y, NaN)) continue; a += H[k + y * nx + x]; w++; } H2[k] = Math.max(H[k] - 0.8, a / w); }
+    // what stands before the road for the camera behind the car (30 m and 36 m off, 36 and 39 degrees down), 150 m of it: there only the thin wisp
+    const M = new Float32Array(NN).fill(1e9), mark = (k) => { M[k] = M[k + 1] = M[k + nx] = M[k + nx + 1] = 0; }, CAM = [[15.8, 18.6], [15, 23.7]], st = Math.max(1, Math.round(8 / T.ds)), ah = Math.round(150 / T.ds);
+    for (let k = 0; k < NN; k++) if (D[k] < 49) M[k] = 0;
+    for (let i = i0; i <= i1; i += st) for (const c of CAM) {
+      const e = ((i % n) + n) % n, cx = T.px[e] - T.tx[e] * c[0], cz = T.pz[e] - T.tz[e] * c[0], cy = T.hy[e] + c[1];
+      for (let f = st; f <= ah; f += st) {
+        let p = i + f; if (T.open) { if (p >= n) break; } else p %= n;
+        const hw = (T.wa ? T.wa[p] : T.w) + 1;
+        for (let s = -1; s <= 1; s++) {
+          const px = T.px[p] + T.nx[p] * hw * s, pz = T.pz[p] + T.nz[p] * hw * s, py = T.hy[p], dx = cx - px, dy = cy - py, dz = cz - pz, m = Math.ceil(Math.hypot(dx, dz) / 6);
+          let was = false, pk = -1;
+          for (let q = 0; q <= m; q++) {
+            const w = q / m, a = Math.floor((px + dx * w - x0) / CELL), b = Math.floor((pz + dz * w - z0) / CELL); if (a < 0 || b < 0 || a >= nx - 1 || b >= nz - 1) { pk = -1; was = false; continue; }
+            const k = b * nx + a, y = py + dy * w, under = y < Math.max(H2[k], H2[k + 1], H2[k + nx], H2[k + nx + 1]) + 1;
+            if (under || was) { mark(k); if (pk >= 0) mark(pk); }
+            was = under; pk = k;
+          }
+        }
+      }
+    }
+    const R1 = CELL, R3 = CELL * Math.SQRT2;   // (the way to the nearest such cell, two sweeps)
+    for (let j = 1; j < nz - 1; j++) for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) M[k] = Math.min(M[k], M[k - 1] + R1, M[k - nx] + R1, M[k - nx - 1] + R3, M[k - nx + 1] + R3);
+    for (let j = nz - 2; j > 0; j--) for (let i = nx - 2, k = j * nx + i; i > 0; i--, k--) M[k] = Math.min(M[k], M[k + 1] + R1, M[k + nx] + R1, M[k + nx + 1] + R3, M[k + nx - 1] + R3);
+    const E = new Float32Array(NN), A = new Float32Array(NN), u = (i, j, d) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : H2[j * nx + i]; return v === v ? v : d; };
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
+      const h = G[k]; if (h !== h) continue;
+      const y = H2[k], band = sst(from - soft, from + soft, y) * (1 - sst(to - soft, to + soft, y)); if (band <= 0) continue;
+      const sl = Math.hypot(u(i + 1, j, y) - u(i - 1, j, y), u(i, j + 1, y) - u(i, j - 1, y)) / (2 * CELL), over = sst(topY - 14, topY + 8, RY[k]);
+      E[k] = band * (0.55 + 0.45 * sst(3, 9, y - h)) * (1 - sst(0.7, 1.5, sl)) * (1 - sst(REACH - 45, REACH - 8, Math.sqrt(D[k])));   // (the hollows first; none on a steep face)
+      A[k] = rA * over + (1 - rA * over) * sst(1, 17, M[k]);
+    }
+    const vi = new Int32Array(NN).fill(-1), P = [], Nn = [], EA = [], Q = [], QC = [], ox = Math.round(x0 + nx * CELL / 2), oz = Math.round(z0 + nz * CELL / 2);
+    const vtx = (k) => {
+      if (vi[k] >= 0) return vi[k];
+      const i = k % nx, j = (k - i) / nx, h = (a, b) => { const q = (j + b) * nx + i + a; return i + a < 0 || i + a >= nx || j + b < 0 || j + b >= nz || G[q] !== G[q] ? H2[k] : H2[q]; };
+      const a = h(-1, 0) - h(1, 0), b = h(0, -1) - h(0, 1), l = 1 / Math.hypot(a, 2 * CELL, b);
+      P.push(x0 + i * CELL - ox, H2[k], z0 + j * CELL - oz); Nn.push(a * l, 2 * CELL * l, b * l); EA.push(E[k], A[k]);
+      return (vi[k] = P.length / 3 - 1);
+    };
+    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const p = j * nx + i, q = p + 1, r = p + nx, s = r + 1;
+      if (G[p] !== G[p] || G[q] !== G[q] || G[r] !== G[r] || G[s] !== G[s] || Math.max(E[p] * A[p], E[q] * A[q], E[r] * A[r], E[s] * A[s]) < 0.015) continue;
+      const a = vtx(p), b = vtx(q), c = vtx(r), d = vtx(s); Q.push(a, c, d, a, d, b); QC.push(x0 + (i + 0.5) * CELL, z0 + (j + 0.5) * CELL);
+    }
+    if (!Q.length) return null;
+    const geo = new THREE.BufferGeometry(), most = Math.min(Q.length, Math.ceil(Math.PI * (SHOW + CELL) * (SHOW + CELL) / (CELL * CELL)) * 6), ix = new THREE.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(most) : new Uint16Array(most), 1);
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Nn), 3)); geo.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(EA), 2));
+    ix.setUsage(THREE.DynamicDrawUsage); geo.setIndex(ix); geo.setDrawRange(0, 0);
+    return { geo, Q: new Uint32Array(Q), QC: new Float32Array(QC), ox, oz };
+  }
+
+  const VS = [
+    'uniform vec4 uF;', 'attribute vec2 aE;', 'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec2 vE;', '#include <fog_pars_vertex>',
+    'void main() {',
+    '  vec4 w = modelMatrix * vec4( position, 1.0 ); vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;',
+    '  vP = position; vN = normal; vV = cameraPosition - w.xyz;',
+    '  float c = length( vV );',
+    '  vE = vec2( aE.x, aE.y * smoothstep( uF.w * 0.35, uF.w, c ) * ( 1.0 - smoothstep( uF.z - 42.0, uF.z - 6.0, distance( position.xz, uF.xy ) ) ) );',   // (nothing just before the lens; the far edge fades out)
+    '  #include <fog_vertex>', '}'].join('\n');
+  const FS = [
+    'uniform sampler2D uT;', 'uniform vec4 uO;', 'uniform vec4 uK;', 'uniform vec4 uC;', 'uniform vec3 uL;', 'uniform vec3 uS;', 'uniform vec3 uN;', 'uniform vec2 uR;',
+    'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec2 vE;', '#include <fog_pars_fragment>',
+    'vec2 turn( vec2 p ) { return vec2( p.x * uR.x + p.y * uR.y, p.y * uR.x - p.x * uR.y ); }',
+    'void main() {',
+    '  if ( vE.y < 0.004 ) discard;',
+    '  vec3 V = normalize( vV ), N = normalize( vN ); float s = max( dot( V, N ), 0.24 );',
+    '  vec2 go = V.xz / s * uK.z;',                                             // (the way over the ground through the whole layer, m)
+    '  vec2 mid = vP.xz + go * 0.35;',
+    '  float ga = texture2D( uT, mid * ' + (1 / D2).toFixed(6) + ' + uO.zw ).a, fi = texture2D( uT, turn( mid ) * ' + (1 / D3).toFixed(6) + ' + uO.xy * 3.0 ).r;',
+    '  float bias = ga * ' + (1 - MIX).toFixed(2) + ' - ( 1.0 - vE.x ) * 0.42 - uK.x - ( fi - 0.5 ) * 0.085;',
+    '  float thin = 1.0, lit = 0.0, sum = 0.0, dl = uK.w * uK.z / ( s * float( STEPS ) );',
+    '  for ( int i = 0; i < STEPS; i ++ ) {',
+    '    float h = 1.0 - ( float( i ) + 0.5 ) / float( STEPS );',
+    '    vec4 n = texture2D( uT, turn( vP.xz + go * h ) * ' + (1 / D1).toFixed(6) + ' + uO.xy );',
+    '    float up = clamp( ( n.r * ' + MIX.toFixed(2) + ' + bias ) / uK.y, 0.0, 1.0 );',                        // (how high the cloud stands here, 0..1)
+    '    float d = smoothstep( h - 0.34, h + 0.3, up ) * smoothstep( 0.0, 0.22, up );',
+    '    float a = 1.0 - exp( - d * dl );',
+    '    vec2 sl = ( n.gb - 0.5 );',
+    '    float l = 0.42 + 0.42 * h - dot( turn( uN.xz ), sl ) * uC.x;',
+    '    lit += thin * a * clamp( l, 0.0, 1.0 ); sum += thin * a; thin *= 1.0 - a;',
+    '  }',
+    '  float al = ( 1.0 - thin ); lit = al > 0.001 ? lit / sum : 0.5;',
+    '  al = min( al, uC.y ) * vE.y;',
+    '  gl_FragColor = vec4( mix( uS, uL, lit ), al );',
+    '  #include <fog_fragment>',
+    '  float sh = 0.0;',
+    '  #ifdef SHADE',
+    '    float us = texture2D( uT, turn( vP.xz + uN.xz / uN.y * uC.w ) * ' + (1 / D1).toFixed(6) + ' + uO.xy ).r;',
+    '    sh = smoothstep( 0.0, 1.0, ( us * ' + MIX.toFixed(2) + ' + bias ) / uK.y ) * uC.z * vE.y;',
+    '    #ifdef USE_FOG', '      sh *= 1.0 - fogFactor;', '    #endif',
+    '  #endif',
+    '  gl_FragColor = vec4( gl_FragColor.rgb * al, al + ( 1.0 - al ) * sh );', '}'].join('\n');
+
+  function clouds(T, out, V, base, tier) {
+    const O = V.oblaki, S = sheet(T, out, V, base); if (!S) return null;
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), ang = 0.6;
+    Object.assign(U, {
+      uT: { value: noiseTex(out) }, uO: { value: new THREE.Vector4() }, uF: { value: new THREE.Vector4(0, 0, SHOW, 24) }, uR: { value: new THREE.Vector2(Math.cos(ang), Math.sin(ang)) },
+      uK: { value: new THREE.Vector4(1, 0.34, O.debelina || 9, 0.13) }, uC: { value: new THREE.Vector4(1.2, 0.72, 0.2, 5) },
+      uL: { value: new THREE.Color(1, 1, 1) }, uS: { value: new THREE.Color(0.7, 0.75, 0.82) }, uN: { value: new THREE.Vector3(0, 1, 0) }
+    });
+    const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, defines: { STEPS: tier === 0 ? 2 : tier === 1 ? 3 : 4 } });
+    if (tier !== 0) mat.defines.SHADE = 1;
+    const m = new THREE.Mesh(S.geo, mat); m.name = 'visina-oblaki'; m.position.set(S.ox, 0, S.oz); m.updateMatrix(); m.updateMatrixWorld(true); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 5; m.visible = false;
+    const C = { m, U, S, at: null, n: 0, dry: 0, rain: 0, last: 0 };
+    m.onBeforeRender = (r, scene, cam) => light(C, scene, cam);
+    out.root.add(m); return C;
+  }
+
+  // the clouds' colours from the scene's own light (the sun's or the moon's, the sky's, the fog's)
+  const c1 = new THREE.Color(), c2 = new THREE.Color();
+  function light(C, scene, cam) {
+    if (C.scene !== scene || !C.sun) { C.scene = scene; C.sun = C.sky = null; for (const o of scene.children) { if (o.isDirectionalLight && !C.sun) C.sun = o; else if (o.isHemisphereLight && !C.sky) C.sky = o; } }
+    const U = C.U, sun = C.sun, sky = C.sky, L = U.uL.value, S = U.uS.value, N = U.uN.value;
+    if (sun) { N.copy(sun.position); if (sun.target) N.sub(sun.target.position); if (N.lengthSq() < 1e-6) N.set(0, 1, 0); N.normalize(); N.y = Math.max(N.y, 0.25); }
+    c1.setRGB(0, 0, 0); if (sun) c1.copy(sun.color).multiplyScalar(0.55 * sun.intensity); c2.setRGB(0.5, 0.55, 0.6); if (sky) c2.copy(sky.color).multiplyScalar(0.6 * sky.intensity);
+    L.copy(c1).add(c2); const mx = Math.max(L.r, L.g, L.b, 1e-3); if (mx > 1) { L.multiplyScalar(1 / mx); c2.multiplyScalar(1 / mx); }
+    L.r = Math.max(L.r, 0.16); L.g = Math.max(L.g, 0.19); L.b = Math.max(L.b, 0.27);
+    S.copy(L).multiplyScalar(0.6); S.r = Math.max(S.r, c2.r * 1.15); S.g = Math.max(S.g, c2.g * 1.15); S.b = Math.max(S.b, c2.b * 1.2);
+    if (scene.fog && scene.fog.color) { S.lerp(scene.fog.color, 0.3); L.lerp(scene.fog.color, 0.1 + 0.55 * C.rain); }
+  }
+
+  const DAY = { day: 1, dusk: 0.9, dawn: 0.8, night: 0.7 };
+  function step(C, V, out, t, car, cam, race) {
+    const O = V.oblaki, m = C.m, U = C.U, S = C.S;
+    if (!cam || !car) { m.visible = false; S.geo.setDrawRange(0, 0); C.at = null; C.n = 0; return; }   // (no camera: the world test's pose, nothing drawn)
+    const at = typeof Render !== 'undefined' && Render.atmos || {}, sh = pick(O.gostota == null ? 0.35 : O.gostota, seasonNow(out)), dt = clamp(t - C.last, 0, 0.1); C.last = t;
+    const rain = clamp(race ? +race.rain || 0 : 0, 0, 1); C.rain = !C.at ? rain : C.rain + clamp(rain - C.rain, -dt * 0.25, dt * 0.25);
+    if (!(sh > 0)) { m.visible = false; return; }
+    const share = Math.min(0.9, sh * (DAY[at.tod] || 1) * (1 + 0.6 * C.rain) + 0.08 * C.rain), w = O.veter || [3.2, -2.5], k = U.uK.value, o = U.uO.value, f = U.uF.value, r = U.uR.value;
+    const wx = -(w[0] * r.x + w[1] * r.y) / D1, wz = -(w[1] * r.x - w[0] * r.y) / D1;
+    o.set(fr(t * wx), fr(t * wz), fr(-t * w[0] * 0.62 / D2 + t * 0.0011), fr(-t * w[1] * 0.62 / D2 - t * 0.0008));
+    k.x = thr(share); f.x = car.x - S.ox; f.y = car.z - S.oz; U.uC.value.z = 0.24 * (1 - C.rain) * (at.tod === 'night' ? 0.25 : 1);
+    const a = C.at; if (!a || (car.x - a[0]) * (car.x - a[0]) + (car.z - a[1]) * (car.z - a[1]) > STEP * STEP) {
+      C.at = [car.x, car.z]; const ix = S.geo.index, b = ix.array, R = SHOW * SHOW, q = S.QC, Q = S.Q; let n = 0;
+      for (let i = 0, e = q.length; i < e; i += 2) { const dx = q[i] - car.x, dz = q[i + 1] - car.z; if (dx * dx + dz * dz > R || n + 6 > b.length) continue; const p = i * 3; b[n] = Q[p]; b[n + 1] = Q[p + 1]; b[n + 2] = Q[p + 2]; b[n + 3] = Q[p + 3]; b[n + 4] = Q[p + 4]; b[n + 5] = Q[p + 5]; n += 6; }
+      ix.updateRange.offset = 0; ix.updateRange.count = n; ix.needsUpdate = true; S.geo.setDrawRange(0, n); C.n = n;
+    }
+    m.visible = C.n > 0;
+  }
+
+  function add(out, T, opts) {
+    const V = T.def.visina, D = T.def.dem, tier = opts && opts.tier; if (!out.ownTex) out.ownTex = [];
+    const base = V.base != null ? V.base : D && D.base != null ? D.base : T.def.alt ? T.def.alt[0] - T.hy[Math.round((T.startS || 0) / T.ds)] : 0;
+    const X = { base, oblaki: V.oblaki && out.groundH ? clouds(T, out, V, base, tier == null ? 2 : tier) : null };
+    out.dyn.visina = X;
+    const prev = out.dyn.ext;
+    out.dyn.ext = function (t, car, cam, race) { if (prev) prev.apply(this, arguments); if (X.oblaki) step(X.oblaki, V, out, t, car, cam, race); };
+  }
+
+  const build = World.build;
+  World.build = function (scene, track, tex, opts) {
+    const o = build.apply(this, arguments), d = track && track.def;
+    if (d && d.visina && !d.test && !d.pending && o && o.root && o.dyn) { try { add(o, track, opts); } catch (e) { if (typeof console !== 'undefined') console.warn('visina', e); } }
+    return o;
+  };
+})();
