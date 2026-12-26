@@ -684,7 +684,7 @@
       const u0 = Math.min(...U) - 0.4, v0 = Math.min(...Y) - 0.4, lu = Math.max(...U) + 0.4 - u0, lv = Math.max(...Y) + 0.4 - v0, nu = Math.ceil(lu / 1.7), nv = Math.ceil(lv / 1.7), W = wayAt(mx, mz), rows = [];
       for (let j = 0; j <= nv; j++) { const R = []; for (let i = 0; i <= nu; i++) { const u = u0 + lu * i / nu, v = v0 + lv * j / nv, x = u * c - v * s, z = u * s + v * c; let d = dPoly(Q, x, z);
         if (d > -2.6) { const e = near(x, z); if (e) d = Math.min(d, Math.abs(e.lat) - bar(e.i, e.sd) - 1.95); for (const pa of PATHS) d = Math.min(d, dWay(pa, x, z) - pa.W / 2); for (const p of own) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r + 0.5); }
-        const h = d > -2.6 ? hAt(x, z, 0.05) : { y: 0, b: 0, hid: true }; R.push([x, h.y, z, h.b, h.hid, false, d, u - u0, v - v0]); } rows.push(R); }
+        const h = hAt(x, z, 0.05); if (d <= -2.6) h.hid = true; R.push([x, h.y, z, h.b, h.hid, false, d, u - u0, v - v0]); } rows.push(R); }
       st.lifted += drape(rows, 4); const ix = rows.map((R) => R.map(() => -1));
       const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd === 1 ? 2 : kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const C = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], x = (C[0][0] + C[2][0]) / 2, z = (C[0][2] + C[2][2]) / 2;
