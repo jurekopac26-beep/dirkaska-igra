@@ -305,7 +305,7 @@
   }
   function roadEdge(k, tex, st, free, ways) {
     const { excluded, root, P } = k, R = rng(90217), keep = LOD ? LOD.count(1000) / 1000 : 1, far = LOD && LOD.tier === 0 ? 70 : EFAR;
-    const low = new Map(), high = new Map(), gc = new Map(), G = L.grass;
+    const low = new Map(), high = new Map(), gc = new Map(), G = L.grass, thin = 0.4 + 0.6 * keep;   // (thin: the wet places' and the paths' plants on the lower levels of detail)
     const tint = (x, z) => { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let c = gc.get(key); if (!c) gc.set(key, c = API.plGCol ? API.plGCol(x, z) : G); return c; };
     // grass takes the ground's own colour at its foot (GM: the mean of its picture), a little lighter; the broad leaves keep their own, a little lighter and darker with it
     const GM = [0.392, 0.47, 0.252], WM = [0.95, 0.95, 1.1], own = (c, kind, q) => (kind === 0 || kind === 1 || kind === 3 ? Math.max(0.55, Math.min(1.25, c[q] / GM[q] * 1.08)) : WM[q] * (0.86 + 0.14 * Math.min(1.3, c[1] / 0.36)));
@@ -354,7 +354,7 @@
     }
     // sedge in the grown-over pond at 420 m, and long grass left standing round the pitch
     for (const Lk of k.P.lakes) if (meadow(Lk)) for (let x = Lk.x0 - 1; x < Lk.x1 + 1; x += 1.15) for (let z = Lk.z0 - 1; z < Lk.z1 + 1; z += 1.15) {
-      const px = x + R(), pz = z + R(), e = vrWater(px, pz).e, r = R(), r2 = R(); if (e < -1.2 || r > 0.35 + 0.45 * clumps(px * 0.6, pz * 0.6)) continue;
+      const px = x + R(), pz = z + R(), e = vrWater(px, pz).e, r = R(), r2 = R(); if (e < -1.2 || r > (0.35 + 0.45 * clumps(px * 0.6, pz * 0.6)) * thin) continue;
       const w = 0.7 + 0.6 * r2; put(low, px, Math.max(Lk.h, caGround(px, pz)), pz, w, w * (0.8 + 0.5 * R()), 0.68 + 0.26 * R(), r2 < 0.62 ? 9 : 1); st.sas = (st.sas || 0) + 1;
     }
     for (let j = 0; j < 4; j++) { const [ax, az] = FIELD[j], [bx, bz] = FIELD[(j + 1) % 4], l = Math.hypot(bx - ax, bz - az), ox = (bz - az) / l * -FIELD_IN, oz = (bx - ax) / l * FIELD_IN;
@@ -362,13 +362,13 @@
     // the streams' banks: sedge, long grass, ferns and some taro leaning over the water, a bush here and there; short grass along both edges of the paths
     st.breg = 0;
     for (const L of ways.brooks) L.forEach((q, i) => { for (const sd of [-1, 1]) for (let j = 0; j < 2; j++) {
-      const r = R(), r2 = R(), u = sd * (0.5 + 1.9 * R() * R() + 0.1 * j), t = R() - 0.5, x = q.x + q.nx * u - q.nz * t * 0.5, z = q.z + q.nz * u + q.nx * t * 0.5, o = ways.off(x, z), c = clumps(x, z); if (r > 0.5 + 0.45 * c || o < 0.5) continue;
+      const r = R(), r2 = R(), u = sd * (0.5 + 1.9 * R() * R() + 0.1 * j), t = R() - 0.5, x = q.x + q.nx * u - q.nz * t * 0.5, z = q.z + q.nz * u + q.nx * t * 0.5, o = ways.off(x, z), c = clumps(x, z); if (r > (0.5 + 0.45 * c) * thin || o < 0.5) continue;
       const y = Math.abs(u) < 1.2 ? Math.max(q.y + 0.08, caGround(x, z)) : caGround(x, z), kind = pick(r2, [0.42, 9, 0.24, 1, 0.22, 7, 0.12, 8]), w = (kind === 8 ? 1.05 : kind === 7 ? 0.95 : 0.7) + 0.45 * R();
       put(low, x, y, z, w, w * (0.72 + 0.4 * R()), 0.7 + 0.24 * R(), kind); st.breg++;
       if (j === 0 && i % 5 === 0 && r2 < 0.5 && o > 2.2) { const b = sd * (1.7 + 0.9 * r2), bx = q.x + q.nx * b, bz = q.z + q.nz * b, bw = 1 + 0.9 * R(); if (free(bx, bz)) put(high, bx, caGround(bx, bz), bz, bw, bw * (0.7 + 0.3 * R()), 0.78 + 0.24 * R(), pick(R(), [0.4, 4, 0.36, 6, 0.24, 10])); }
     } });
     for (const L of ways.paths) L.forEach((q) => { for (const sd of [-1, 1]) for (let j = 0; j < 2; j++) {
-      const u = sd * (0.52 + 0.75 * R() * (0.5 + R())), t = (R() - 0.5) * 0.5, x = q.x + q.nx * u - q.nz * t, z = q.z + q.nz * u + q.nx * t, w = 0.4 + 0.35 * R(), r = R(); if (r > 0.45 + 0.5 * clumps(x, z) || ways.off(x, z) < 0.5) continue;
+      const u = sd * (0.52 + 0.75 * R() * (0.5 + R())), t = (R() - 0.5) * 0.5, x = q.x + q.nx * u - q.nz * t, z = q.z + q.nz * u + q.nx * t, w = 0.4 + 0.35 * R(), r = R(); if (r > (0.45 + 0.5 * clumps(x, z)) * thin || ways.off(x, z) < 0.5) continue;
       put(low, x, caGround(x, z), z, w, w * (0.45 + 0.45 * Math.min(1, Math.abs(u) - 0.3) + 0.2 * R()), 0.88 + 0.24 * R(), r < 0.62 ? 0 : r < 0.8 ? 1 : 3); st.breg++;
     } });
     edgeMeshes(root, tex, [[tuftGeo(), low, 'svTrava'], [bushGeo(), high, 'svGrm']], far, st);
@@ -911,8 +911,8 @@
       for (let x = Lk.x0 + 2; x < Lk.x1; x += 7.5) for (let z = Lk.z0 + 2; z < Lk.z1; z += 7.5) { const h = rpHash(Math.round(x), Math.round(z)), px = x + (h - 0.5) * 4.5, pz = z + (rpHash(Math.round(z), Math.round(x)) - 0.5) * 4.5;
         if (vrWater(px, pz).e < -1 || excluded(px, pz) || !clearOf(px, pz, 5) || nearHouse(px, pz, 4) || (top < 5 && h > 0.72) || (top > 9 && vrWater(px, pz).e > 8)) continue;
         swamp.push([px, Math.max(caGround(px, pz), Lk.h), pz, top * (1.15 + 0.4 * h), top > 9 ? 0.95 : 1.4, h]); st.mlaka = (st.mlaka || 0) + 1; } });
-    if (leaves) {   // the trees: at the shared pass's spots (L.tree, at the end) and the gardens' own
-      const ic = new API.IChunks(crownGeo(CROWN, 9), treeMat(leaves.tex, k.out && k.out.dyn.ouCut), 96), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.tex, alphaTest: 0.34 });
+    if (leaves) {   // the trees: at the shared pass's spots (L.tree, at the end) and the gardens' own; on NIZKA six leaf cards on a ball instead of nine
+      const ic = new API.IChunks(crownGeo(CROWN, LOD && LOD.tier === 0 ? 6 : 9), treeMat(leaves.tex, k.out && k.out.dyn.ouCut), 96), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.tex, alphaTest: 0.34 });
       for (const [x, z, h, w, c, q] of wood) if (!excluded(x, z)) ic.add(x, caGround(x, z) - 0.15, z, q * 70, w, h, [c[0] * 1.2, c[1] * 1.08, c[2] * 1.36], true);   // (towards the measured forest, as the ground above)
       // the mangroves: the same crowns, wide and sunk by a third, so that the leaves begin at the water; darker (the composite: 0.8 of the forest)
       for (const [x, y, z, h, w, q] of swamp) ic.add(x, y - 0.31 * h, z, q * 70, w * h, h, [0.93 + 0.12 * q, 0.83 + 0.1 * q, 0.9], true);
