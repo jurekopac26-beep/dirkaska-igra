@@ -7,7 +7,8 @@
    barriers are not known sample by sample (the ribbon is then built exactly as before); else
      w(i, side)          the share of open ground at sample i: 0 at a barrier, 1 from two samples past its end
      prof(i, side, p)    the profile p ([offset, height over the road], outwards; its last four points are the trough) with the trough filled there:
-                         straight from the verge's edge to the terrain, never under it. The offsets and the number of the points stay
+                         5 to 10 cm over the terrain, as the rest of the ribbon, so what stands on the terrain stands on it too. The offsets and
+                         the number of the points stay
      tla(gv, vp, a, b)   before the ribbon's chunk gv (a GB with uv) becomes a mesh: from the verge's edge outwards its vertices at the samples a..b
                          take the terrain's colour, slope and grain, by a border that wanders (nothing runs parallel to the road)
      mat()               the ribbon's material: the grit map as before, the terrain's look (pkGroundMat) by the attribute 'sled'
@@ -19,6 +20,8 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { VRC, clamp, lerp, pkMean, pkTex, rpHash, sstep, vrGritTex } = API;
   const PREHOD = 2;   // samples (about 2 m each) from the last one with a barrier to open ground
+  const GLOBOKO = -2.35;   // m: a trough lower than this lies under a steep slope (nothing of it shows), and the builders read it as a retaining wall
+  const OD = new WeakMap();   // the last one made for a track (sledOd(T): the roadside's own copies of the profile)
 
   function mat() {
     const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mean = pkMean().toFixed(3);
@@ -43,22 +46,23 @@
     const d = T.def, og = [T.ogl, T.ogr], N = T.N; if (d.test || d.pending || !og[0] || !og[1]) return null;
     const at = (i) => (T.open ? clamp(i, 0, N - 1) : ((i % N) + N) % N);
     const W = og.map((k) => { const w = new Float32Array(N); for (let i = 0; i < N; i++) { let q = 0; while (q < PREHOD && k[at(i - q)] === -1 && k[at(i + q)] === -1) q++; w[i] = sstep(0, PREHOD, q); } return w; });
-    const Z = [new Uint8Array(N), new Uint8Array(N)];   // the samples whose trough was filled
+    const F = new Set();   // the profiles whose trough was filled (a builder may put a wall's or a bank's section in their place later: that one is left alone)
     const xz = (i, o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o];
     const w = (i, side) => W[side < 0 ? 0 : 1][i];
     const prof = (i, side, p) => {
-      const s = w(i, side), n = p.length; if (!s || n < 4) return p;
-      const a = p[n - 4], e = p[n - 1]; Z[side < 0 ? 0 : 1][i] = 1;
-      for (let k = n - 3; k < n - 1; k++) { const [x, z] = xz(i, side * p[k][0]), h = Math.max(lerp(a[1], e[1], (p[k][0] - a[0]) / (e[0] - a[0])), ground(x, z) - T.hy[i] + 0.05); p[k] = [p[k][0], lerp(p[k][1], h, s)]; }
+      const s = w(i, side), n = p.length; if (!s || n < 4 || p[n - 3][1] < GLOBOKO) return p;
+      const a = p[n - 4], e = p[n - 1], tal = (k) => { const [x, z] = xz(i, side * p[k][0]); return ground(x, z) - T.hy[i]; }; F.add(p);
+      if (p[n - 3][1] > tal(n - 3) - 0.1) return p;   // (a level verge, nothing dug: its heights stay)
+      for (let k = n - 3; k < n - 1; k++) { const g = tal(k), h = clamp(lerp(a[1], e[1], (p[k][0] - a[0]) / (e[0] - a[0])), g + 0.05, g + 0.1); p[k] = [p[k][0], lerp(p[k][1], h, s)]; }
       return p;
     };
     const key = (x, z) => Math.round(x * 64) * 4194304 + Math.round(z * 64);
     const tla = (gv, vp, a, b) => {
       const R = new Map(), P = gv.P, C = gv.C, V = gv.N, m = P.length / 3, A = new Float32Array(m), geo = gv.geometry;
-      for (let q = a; q <= b; q++) for (let si = 0; si < 2; si++) { const i = at(q); if (!Z[si][i]) continue;
-        const p = vp[si][i], n = p.length, sd = si ? 1 : -1, s = W[si][i], m1 = (k) => (k > 0 && k < n && p[k][0] > p[k - 1][0] ? (p[k][1] - p[k - 1][1]) / (p[k][0] - p[k - 1][0]) : null);   // (the slope of the profile's piece k - 1 to k)
+      for (let q = a; q <= b; q++) for (let si = 0; si < 2; si++) { const i = at(q), p = vp[si][i]; if (!F.has(p)) continue;
+        const n = p.length, sd = si ? 1 : -1, s = W[si][i], nag = (k, m) => (p[m][1] - p[k][1]) / Math.max(0.05, p[m][0] - p[k][0]), ven = nag(n - 4, n - 1), pred = n > 4 ? nag(n - 5, n - 4) : ven;   // (lit by the slope from the verge's edge to the terrain, not by each of its small pieces)
         for (let k = n - 4; k < n; k++) {
-          const o = p[k][0], [x, z] = xz(i, sd * o), c = 2 * VRC, u = m1(k), v = m1(k + 1), g = u === null ? v || 0 : v === null ? u : (u + v) / 2;
+          const o = p[k][0], [x, z] = xz(i, sd * o), c = 2 * VRC, g = k === n - 4 ? (pred + ven) / 2 : ven;
           const wob = 0.5 * Math.sin(x * 0.31 + z * 0.17) * Math.sin(z * 0.37 - x * 0.13) + 0.5 * (rpHash(i * 4 + k, 411 + si) - 0.5);
           const f = k === n - 1 ? 1 : sstep(p[n - 4][0] - 0.6, p[n - 1][0], o + wob);
           const sx = lerp(g * sd * T.nx[i] + T.grade[i] * T.tx[i], (ground(x + VRC, z) - ground(x - VRC, z)) / c, f), sz = lerp(g * sd * T.nz[i] + T.grade[i] * T.tz[i], (ground(x, z + VRC) - ground(x, z - VRC)) / c, f), l = Math.hypot(sx, 1, sz);
@@ -69,8 +73,8 @@
         const l = Math.hypot(V[o], V[o + 1], V[o + 2]) || 1; V[o] /= l; V[o + 1] /= l; V[o + 2] /= l; }
       gv.geometry = function () { const g = geo.call(this); g.setAttribute('sled', new THREE.BufferAttribute(A, 1)); return g; };   // (on every chunk, also one without open ground: js/perf-gore.js joins only meshes with the same attributes)
     };
-    return { w, prof, tla, mat };
+    const r = { w, prof, tla, mat }; OD.set(T, r); return r;
   }
 
-  Object.assign(API, { sled });
+  Object.assign(API, { sled, sledOd: (T) => OD.get(T) || null });
 })();
