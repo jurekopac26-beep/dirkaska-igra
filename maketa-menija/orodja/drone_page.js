@@ -78,6 +78,18 @@ window.DR = (function () {
     let val = 1; const wl = [];   // (val 2: the world's water, its meshes drawn with the world's water texture)
     const WY = new Float32Array(nx * nz); let wy = 0;   // (the water's level in each water cell)
     const SY = new Float32Array(nx * nz).fill(NaN), gH = W.groundH ? (x, z) => W.groundH(x, z) : () => NaN;   // (the lowest point of the world's buildings in each cell)
+    // (where the world's ground is really drawn, at five points a side in every cell: a shade laid over the ground or a house's floor marks
+    // its cell too, and a lone cell is closed, but the world may have no ground of its own there: it leaves out what the driver cannot see)
+    const CV = new Int32Array(nx * nz), FULL = 0x1ffffff, sub = c / 5;
+    const cover = (ax, az, bx, bz, cx, cz) => {
+      const den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(den) < 1e-6) return;
+      const u0 = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - x0) / sub - 0.5)), u1 = Math.min(nx * 5 - 1, Math.floor((Math.max(ax, bx, cx) - x0) / sub - 0.5));
+      const v0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - z0) / sub - 0.5)), v1 = Math.min(nz * 5 - 1, Math.floor((Math.max(az, bz, cz) - z0) / sub - 0.5));
+      for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) {
+        const px = x0 + (u + 0.5) * sub, pz = z0 + (v + 0.5) * sub, l1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / den, l2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / den;
+        if (l1 >= -1e-3 && l2 >= -1e-3 && l1 + l2 <= 1.001) CV[((v / 5) | 0) * nx + ((u / 5) | 0)] |= 1 << ((v % 5) * 5 + u % 5);
+      }
+    };
     // (the world's ground wins over its water: a sea plane runs on under the town; water only where there is no ground over it)
     const GY = new Float32Array(nx * nz).fill(NaN);   // (how high the world's ground is DRAWN in each cell, the highest of its meshes there)
     const put = (k, y) => { if (val === 1) { M[k] = 1; if (!(GY[k] >= y)) GY[k] = y; } else if (!M[k]) { M[k] = 2; WY[k] = wy; } };
@@ -91,7 +103,7 @@ window.DR = (function () {
       const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, m = o.matrixWorld.elements, X = new Float32Array(P.count), Z = new Float32Array(P.count);
       for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); X[k] = m[0] * x + m[4] * y + m[8] * z + m[12]; Z[k] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
       const Y = new Float32Array(P.count); for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); Y[k] = m[1] * x + m[5] * y + m[9] * z + m[13]; }
-      let nG = 0, nT = 0, up = 0, all = 0;
+      let nG = 0, nT = 0, up = 0, all = 0; const mt = Array.isArray(o.material) ? o.material[0] : o.material, solid = !!mt && !mt.transparent && !(mt.alphaTest > 0);   // (solid: hides what is under it)
       const nyOf = (a, b, cc) => { const ux = X[b] - X[a], uy = Y[b] - Y[a], uz = Z[b] - Z[a], vx = X[cc] - X[a], vy = Y[cc] - Y[a], vz = Z[cc] - Z[a]; return Math.abs(uz * vx - ux * vz) / (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) + 1e-9); };
       if (pass === 1) for (let t = 0; t + 2 < n; t += 3) { const a = I ? I.getX(t) : t, b = I ? I.getX(t + 1) : t + 1, cc = I ? I.getX(t + 2) : t + 2; all++; if (nyOf(a, b, cc) > 0.35) up++; }
       const terrain = pass === 1 && all > 0 && up / all > 0.85;   // (a terrain tile: nearly all of it faces up; a building has its walls)
@@ -104,7 +116,7 @@ window.DR = (function () {
         if (pass === 1) {   // (the ground: at the world's ground height, facing up; anything else is a building, a wall, a bridge)
           const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3, my = (Y[a] + Y[b] + Y[cc]) / 3, gy = gH(mx, mz), nyy = nyOf(a, b, cc);
           if (!terrain && !(Number.isFinite(gy) && Math.abs(my - gy) < 3 && nyy > 0.35)) { const i = Math.floor((mx - x0) / c), j = Math.floor((mz - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) { const k = j * nx + i, lo = Math.min(Y[a], Y[b], Y[cc]); if (!(SY[k] <= lo)) SY[k] = lo; } continue; }
-          nG++;
+          nG++; if (solid) cover(ax, az, bx, bz, cx, cz);
         }
         const lx = Math.min(ax, bx, cx), hx = Math.max(ax, bx, cx), lz = Math.min(az, bz, cz), hz = Math.max(az, bz, cz);
         if (hx - lx < c * 2 && hz - lz < c * 2) { mark((ax + bx + cx) / 3, (az + bz + cz) / 3, (Y[a] + Y[b] + Y[cc]) / 3); mark(ax, az, Y[a]); mark(bx, bz, Y[b]); mark(cx, cz, Y[cc]); continue; }
@@ -141,11 +153,24 @@ window.DR = (function () {
       const y = (GY[k] * (1 - fu) + GY[k + 1] * fu) * (1 - fv) + (GY[k + nx] * (1 - fu) + GY[k + nx + 1] * fu) * fv;
       return y === y ? y : GY[j * nx + i] === GY[j * nx + i] ? GY[j * nx + i] : (lo + hi) / 2;
     };
-    // the mask our land is not drawn under: the world's ground, one cell in from its edge (a thin band of both at the edge, no gap)
-    const MK = new Uint8Array(nx * nz);
-    for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (N2[k] && N2[k - 1] && N2[k + 1] && N2[k - nx] && N2[k + nx] && N2[k - nx - 1] && N2[k - nx + 1] && N2[k + nx - 1] && N2[k + nx + 1]) MK[k] = 255; }
-    const maskTex = new THREE.DataTexture(MK, nx, nz, THREE.LuminanceFormat, THREE.UnsignedByteType); maskTex.magFilter = maskTex.minFilter = THREE.NearestFilter; maskTex.generateMipmaps = false; maskTex.flipY = false; maskTex.needsUpdate = true;
-    return { at, water, level, base, real, share: cnt / N2.length, waters: wl, box: cnt ? [bx0, bz0, bx1, bz1] : null, maskTex, maskBox: [x0, z0, nx * c, nz * c] };
+    // the mask our land is not drawn under: the world's ground, one cell in from its edge (a thin band of both at the edge, no gap), and of
+    // that only where it is really drawn (CV, one of its points in): through a hole in it our land shows, not the sky behind
+    let i0 = nx, j0 = nz, i1 = -1, j1 = -1, holes = 0; for (let k = 0; k < N2.length; k++) if (N2[k]) { const i = k % nx, j = (k / nx) | 0; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
+    if (i1 < 0) i0 = j0 = i1 = j1 = 0;
+    const mw = i1 - i0 + 1, mh = j1 - j0 + 1, q = Math.max(mw, mh) * 5 <= 8192 ? 5 : 1, MK = new Uint8Array(mw * q * mh * q);   // (the box of the world's ground, a point each 4 m)
+    const cv = (u, v) => (CV[((v / 5) | 0) * nx + ((u / 5) | 0)] >> ((v % 5) * 5 + u % 5)) & 1;
+    for (let j = Math.max(1, j0); j <= Math.min(nz - 2, j1); j++) for (let i = Math.max(1, i0); i <= Math.min(nx - 2, i1); i++) {
+      const k = j * nx + i; let ok = true, full = true; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const kk = k + b * nx + a; if (!N2[kk]) ok = false; if (CV[kk] !== FULL) full = false; }
+      if (!ok) continue;
+      if (!full && CV[k] !== FULL) for (let n = 0; n < 25; n++) if (!((CV[k] >> n) & 1)) holes++;
+      if (q === 1) { if (full) MK[(j - j0) * mw + i - i0] = 255; continue; }
+      for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) {
+        let y = full; if (!y) { y = true; const u = i * 5 + a, v = j * 5 + b; for (let e = -1; y && e <= 1; e++) for (let d = -1; y && d <= 1; d++) if (!cv(u + d, v + e)) y = false; }
+        if (y) MK[((j - j0) * 5 + b) * mw * 5 + (i - i0) * 5 + a] = 255;
+      }
+    }
+    const maskTex = new THREE.DataTexture(MK, mw * q, mh * q, THREE.LuminanceFormat, THREE.UnsignedByteType); maskTex.magFilter = maskTex.minFilter = THREE.NearestFilter; maskTex.generateMipmaps = false; maskTex.flipY = false; maskTex.needsUpdate = true;
+    return { at, water, level, base, real, share: cnt / N2.length, waters: wl, box: cnt ? [bx0, bz0, bx1, bz1] : null, maskTex, maskBox: [x0 + i0 * c, z0 + j0 * c, mw * c, mh * c], holes: Math.round(holes * sub * sub / 1000) / 10 };
   }
   function farLand(F, theme) {
     if (land) return { n: land.n };
@@ -186,7 +211,7 @@ window.DR = (function () {
       else { const w = e / 400, s = w * w * (3 - 2 * w); H[k] = (gy - 1.5) * (1 - s) + H[k] * s; }
     }
     for (let k = 0; k < N; k++) { const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell; if (WC.at(x, z) < 0) continue; const yl = WC.level(x, z); if (Number.isFinite(yl)) H[k] = Math.min(H[k], yl - 6); }   // (under the world's water where no ground of its own is over it)
-    F.cover = +WC.share.toFixed(3); window.__WC = WC; wcov = WC; if (farOut) F.farOut = farOutN;
+    F.cover = +WC.share.toFixed(3); F.holes = WC.holes; window.__WC = WC; wcov = WC; if (farOut) F.farOut = farOutN;
     // the sea round a coastal world (F.sea): the world's own sea goes on to the horizon (seaExtend); our land under it wherever the real
     // land cover has water, a little above it wherever it has land (outside the world's own ground)
     if (F.sea && WC.waters.length) {
@@ -245,7 +270,7 @@ window.DR = (function () {
       (Render.scene || W.root).add(mesh);
       const at = (x, z) => { const fi = (x - x0) / cell, fj = (z - z0) / cell; if (fi < 0 || fj < 0 || fi >= nx || fj >= nz) return NaN; const i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j, k = j * W1 + i; return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + W1] * (1 - u) + H[k + W1 + 1] * u) * v; };
       land = { mesh, n: N, h: at, grid: { x0, z0, cell, nx, nz, H } };
-      return { n: N, cell, real: true, tex: true, cover: F.cover, seaCells: F.seaCells, farOut: F.farOut };
+      return { n: N, cell, real: true, tex: true, cover: F.cover, holes: F.holes, seaCells: F.seaCells, farOut: F.farOut };
     }
     // the colours: the land cover (a real track) or the height (the drawn hills); rock where it is steep, snow up high, a little variety
     const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color(), rock = new THREE.Color(0x8a857c), snow = new THREE.Color(0xeef1f4);
@@ -704,7 +729,25 @@ window.DR = (function () {
     const houseMat = new THREE.MeshLambertMaterial({ color: 0xffffff }), roofMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
     const WALL = o.walls || [0xf1ede4, 0xe9e1cf, 0xdcd0b8, 0xf4f1ea, 0xd8d2c8], ROOF = o.roofs || [0x5b3c2c, 0x4b4a4f, 0x7d3a2a, 0x6a4a36, 0x3d3c40];
     // the tiles: a jittered grid in each (11 m in the woods), the land cover at each point decides what grows or stands there
-    let seed = o.seed || 7; const hash = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + seed) * 43758.5453; return v - Math.floor(v); };
+    let filled = 0, seed = o.seed || 7; const hash = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + seed) * 43758.5453; return v - Math.floor(v); };
+    // the game's own woods inside `keep`: it may draw them thinner away from the road (not seen from the car, but plainly from above, as a bare belt before our
+    // woods). Its trees are counted in rings of 40 m against our woods (0.9 tree on 11 x 11 m); where a ring has under 60 % of them although a nearer one has its
+    // full woods (proof that the woods of this world are these trees and not a merged mesh), ours fill in what is missing, beside the game's own trees only, so
+    // that its clearings, houses and lanes stay clear (in a ring where it has next to none, anywhere the real land cover has woods)
+    const RW = 40, gap = [], ownAt = new Set(), CW = 12, thin = [];
+    { const own = [], area = [], m5 = new THREE.Matrix4(), th = new Set(trees.filter(K => !K.borrowed).map(K => K.v)), lim = keep + 60;
+      if (th.size) W.root.traverse(ob => { if (!ob.isInstancedMesh || !ob.count || !th.has(ob.geometry.attributes.position.count)) return;
+        for (let i = 0; i < ob.count; i++) { ob.getMatrixAt(i, m5); m5.premultiply(ob.matrixWorld); const x = m5.elements[12], z = m5.elements[14]; if (lcAt(x, z) !== 10) continue;
+          const d = distRoad(x, z); if (d > lim) continue; const k = Math.floor(d / RW); own[k] = (own[k] || 0) + 1; ownAt.add(Math.floor(x / CW) + ',' + Math.floor(z / CW)); } });
+      if (ownAt.size) {
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const r of rp) { x0 = Math.min(x0, r[0]); x1 = Math.max(x1, r[0]); z0 = Math.min(z0, r[1]); z1 = Math.max(z1, r[1]); }
+        const st = Math.max(16, Math.sqrt((x1 - x0 + 2 * lim) * (z1 - z0 + 2 * lim) / 60000));
+        for (let x = x0 - lim; x <= x1 + lim; x += st) for (let z = z0 - lim; z <= z1 + lim; z += st) { if (lcAt(x, z) !== 10) continue; const d = distRoad(x, z); if (d <= lim) { const k = Math.floor(d / RW); area[k] = (area[k] || 0) + st * st; } }
+        let full = false;
+        for (let k = 0; k * RW < keep; k++) { if (!(area[k] > 1.5e4)) continue; const s = (own[k] || 0) / area[k] / (0.9 / 121); if (s < 0.6 && full) { gap[k] = 1 - s; thin.push([k * RW, Math.round(s * 100)]); } if (s >= 0.6) full = true; }
+      } }
+    const beside = (x, z) => { const a = Math.floor(x / CW), b = Math.floor(z / CW); for (let q = a - 1; q <= a + 1; q++) for (let w = b - 1; w <= b + 1; w++) if (ownAt.has(q + ',' + w)) return true; return false; };
+    const missing = (d, x, z) => { const g = gap[Math.floor(d / RW)] || 0; return g && (g > 0.75 || beside(x, z)) ? g : 0; }, gapEnd = gap[Math.floor((keep - 1) / RW)] || 0;
     const rnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, sm = (t) => t * t * (3 - 2 * t), u = sm(fx), v = sm(fz), h2 = (a, b) => hash(a, b, 21); return (h2(xi, zi) * (1 - u) + h2(xi + 1, zi) * u) * (1 - v) + (h2(xi, zi + 1) * (1 - u) + h2(xi + 1, zi + 1) * u) * v; };
     const pickK = (L, r) => { let tot = 0; for (const K of L) tot += K.n; let a = r * tot; for (const K of L) { a -= K.n; if (a <= 0) return K; } return L[L.length - 1]; };
     const out = { tiles: 0, trees: 0, bushes: 0, houses: 0, keep: Math.round(keep), kinds: [...kinds.values()].map(K => [K.v, K.n, +K.sy.toFixed(1), Math.round(K.dr), +K.bbH.toFixed(2)]), treeKinds: trees.map(K => K.v), bushKinds: bushes.map(K => K.v) };
@@ -731,7 +774,9 @@ window.DR = (function () {
         else if (cl === 60) what = r < 0.04 ? 'bush' : null;
         else if (cl === 90 || cl === 95) what = r < 0.25 ? 'bush' : r < 0.32 ? 'tree' : null;
         if (!what) continue;
-        const dr = distRoad(x, z); if (dr < keep || (dr < keep + 60 && hash(i, j, 4) > (dr - keep) / 60)) continue;
+        const dr = distRoad(x, z), wood = cl === 10 && what === 'tree';
+        if (dr < keep + 60 && hash(i, j, 4) >= (dr < keep ? (wood ? missing(dr, x, z) : 0) : Math.max((dr - keep) / 60, wood ? gapEnd : 0))) continue;
+        if (dr < keep) filled++;
         const y = drawn(x, z, NaN); if (!Number.isFinite(y)) continue;
         const dy = Math.abs(ground(x, z, y) - y); if (dy > 15) { out.low = (out.low || 0) + 1; out.lowBy = Math.max(out.lowBy || 0, Math.round(dy)); }   // (what would have hovered, or stood under the ground)
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
@@ -765,7 +810,7 @@ window.DR = (function () {
       tiles.push({ cx: X0 + TILE / 2, cz: Z0 + TILE / 2, meshes }); out.tiles++;
     }
     const forest = (x, z) => { const cl = lcAt(x, z); return cl === 10 && distRoad(x, z) > keep && !(wcov && o.inWorld === false && wcov.at(x, z) < 20) ? 16 : 0; };
-    plant = { tiles, top: forest, lcAt, keep }; if (wet) out.wet = wet; if (boxes) out.boxes = boxes;
+    plant = { tiles, top: forest, lcAt, keep }; if (wet) out.wet = wet; if (thin.length) { out.thin = thin; out.filled = filled; } if (boxes) out.boxes = boxes;
     return out;
   }
   // the tiles to plant: those round where the helicopter looks over the shot (within `R` m of it, inside its view and a margin)

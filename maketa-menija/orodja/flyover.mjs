@@ -81,6 +81,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   if (Hc.sea) { far.sea = true; if (Hc.seaHouses === false) far.seaHouses = false; if (Hc.seaReal) far.seaReal = true; }
   if (Hc.ownFar === false) far.ownFar = false;
   const lcF = 'raw/geo/' + track + '-far-lc.png', lc = fs.existsSync(path.join(HERE, lcF)) ? lcF : null;
+  if (process.env.CFG) await page.evaluate((c) => { window.DR_CFG = c; }, JSON.parse(process.env.CFG));   // (a trial of the land's settings, as in heli.mjs)
   const land = await page.evaluate((o) => window.DR.setup(Object.assign(o, { theme: window.__game.demo.track.def.theme })), { mode: 'demo', fps, extra: 0, far, lc,
     edgeTint: Hc.edgeTint ? Object.assign({ margin: 300 }, Hc.edgeTint === true ? {} : Hc.edgeTint) : null, feather: Hc.feather || 0 });
   const info = await page.evaluate((o) => window.DR.flyInit(o), Object.assign({ W, H, fps }, opt));
@@ -89,7 +90,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
     const tiles = await page.evaluate((r) => window.DR.flyTiles(r), opt.plantR);
     planted = await page.evaluate((o) => window.DR.plantLand(o), Object.assign({ lc, far: Object.assign({}, far, { h: undefined, lc: undefined }), tiles, houses: true }, Hc.plantO || {}));
   }
-  console.log(track, 'part', w, 'ready', JSON.stringify({ land: land.land, info, planted: planted && { tiles: planted.tiles, trees: planted.trees, bushes: planted.bushes, houses: planted.houses, keep: planted.keep, wet: planted.wet, boxes: planted.boxes, low: planted.low, lowBy: planted.lowBy } }), ((Date.now() - t0) / 1000).toFixed(0) + ' s');
+  console.log(track, 'part', w, 'ready', JSON.stringify({ land: land.land, info, planted: planted && { tiles: planted.tiles, trees: planted.trees, bushes: planted.bushes, houses: planted.houses, keep: planted.keep, wet: planted.wet, boxes: planted.boxes, low: planted.low, lowBy: planted.lowBy, thin: planted.thin, filled: planted.filled } }), ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   if (info.cw !== W || info.ch !== H) console.log(track, 'the game draws', info.cw, 'x', info.ch, 'not', W, 'x', H);
   // the game picks some of what it draws by the camera of the picture before (the clouds near it, the lamps, what is hidden far away), so a picture that does not follow
   // the one before is drawn once for nothing first: without it every part of a video began with a flash of the wrong things
