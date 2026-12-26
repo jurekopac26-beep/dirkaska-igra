@@ -30,7 +30,7 @@ var VRSTE_DATA = {
     kanaba: { f105v66: 'evkalipt', f122v82: 'tropsko', f276v180: 'bambus' },
     katu: { f29v35: 'macesen', f168v112: 'cemprin', f52v52: 'breza', f100v60: 'grm' },
     killar: { f44v132: 'smreka', f27v81: 'smreka', f26v26: 'breza', f50v150: null },
-    koli: { f72v216: null, f230v690: null, f130v94: null },
+    koli: { f72v216: null, f230v690: 'zasnezena', f130v94: 'zasnezenbor' },
     kotor: { f80v48: 'makija' }, sacalobra: { f80v48: 'makija' },
     krasnahorka: { f70v58: 'bukev' },
     livorno: { f42v40: 'pinija', f28v28: 'hrast', f15v45: ['h', 3, null, 'cipresa'] },

@@ -605,7 +605,9 @@
     let slabs = 0;
     for (const [x, z, size] of P.rock) slabs += outcrop(scen.get(x, z), x, z, size, R, A);
     const rs = A.ROCK_SMOOTH; A.ROCK_SMOOTH = true;   // (the snow round and soft)
-    for (const [x, z, h] of P.tyk) tykky(scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
+    // (smreke pasu in stolpi iz snega so rastline iz listnih ploskev: js/world-vrste.js; stara oblika stolpa se zloži v prazno, ker je tok R skupen)
+    const NOV = World.vrste && World.vrste.posadi, siv = (x, z) => { const q = 0.93 + A.crH(x, z, 3) * 0.14; return [0.5 * q, 0.56 * q, 0.55 * q]; };
+    for (const [x, z, h] of P.tyk) tykky(NOV && NOV('tykky', x, gH(x, z) - 0.3, z, h * (0.15 + A.crH(x, z, 4) * 0.05), h, siv(x, z)) ? new A.GB() : scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
     A.ROCK_SMOOTH = rs;
     // (what stands under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
     const NONE = new Proxy({}, { get: () => () => {} }), under = P.wireOff || (() => false); let cut = 0;
@@ -621,7 +623,9 @@
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
     let cutB = 0;
-    for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
+    for (const [x, z, h, off] of P.belt || []) {
+      if (!off && NOV && NOV('zasnezena', x, gH(x, z) - 0.2, z, h * (0.18 + A.crH(x, z, 4) * 0.06), h, siv(x, z))) continue;
+      beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
     World.ext.koli.plan = P;   // (for the checks: tests/browser)

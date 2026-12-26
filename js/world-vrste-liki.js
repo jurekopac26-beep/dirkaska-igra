@@ -150,6 +150,11 @@
     const mip = stopnje(F, N, 4, 4, pok, sred, SV);
     return (ATLASI[n] = { n, N, mip, sred });
   }
+  const SIVI = {};
+  function siv(n) {   // ista slika brez odtenka, za zasnežena drevesa (rjave vejice bi bile na snegu rožnate)
+    if (SIVI[n]) return SIVI[n]; const A = atlas(n), L = (q, k) => 0.3 * q[k] + 0.59 * q[k + 1] + 0.11 * q[k + 2];
+    return (SIVI[n] = { n, N: A.N, sred: A.sred.map(q => { const l = L(q, 0); return [l, l, l]; }), mip: A.mip.map(q => { const U = q.data.slice(); for (let k = 0; k < U.length; k += 4) U[k] = U[k + 1] = U[k + 2] = Math.round(L(U, k)); return { data: U, width: q.width, height: q.height }; }) });
+  }
 
   /* ---------------- 2. geometrija ---------------- */
   const CI = {}; IMENA.forEach((k, i) => { CI[k] = i; }); CI.gosto = CI.plasc;
@@ -221,7 +226,7 @@
       for (let j = 0; j < n; j++) {
         const a = f0 + (j + (r() - 0.5) * 0.35) / n * TAU, l = (R * P.obl(t) + 0.03 * H) * (0.86 + 0.26 * r()), C = Math.cos(a), S = Math.sin(a), y0 = y + (r() - 0.5) * 0.02 * H, pv = P.povesi * (1 - 0.45 * t);
         const T = [[0, y0 + P.dvig * l * 0.4, 0], [C * l * 0.5, y0 + P.dvig * l, S * l * 0.5], [C * l, y0 - pv * l, S * l]], w = P.sir * l + 0.012 * H, s = P.s + 0.12 * t;
-        if (t > 0.72) T.splice(1, 1);
+        if (t > (P.pregib === undefined ? 0.72 : P.pregib)) T.splice(1, 1);
         L.trak(P.cel, T, T.map(() => w), P.zv, s * 0.52, s, 0.62);
       }
     }
@@ -247,6 +252,14 @@
       grozd(L, r, P.cel || 'bor', x, y, z, g, g * P.h, P.p, 0.92, (P.s0 || 0.5) + 0.12 * t, 0.9 + 0.14 * t, 0.9, P.dno === undefined ? 0.1 : P.dno);
     }
     if (P.jedro) L.jedro(0, mes(f, H, 0.5), 0, R * P.jedro, (H - f) * 0.34, 5, 0.72);
+  };
+  // sneg na drevesu: leži na osvetljenih delih vej (svetlost ploskve od od do do), v vrzelih med njimi ostanejo temne iglice; lubje ostane
+  const zasnezi = (L, r, m, od, dod, meh) => {
+    const I = [0.2, 0.29, 0.21], W = [0.94, 0.97, 1];
+    for (let i = 0; i < L.c.length; i += 3) {
+      if (L.c[i + 1] <= L.c[i]) continue; const s = L.c[i + 1] / m.list[1], b = Math.min(1, Math.max(0, (s - od) / (dod - od))) * (1 - 0.45 * r() * r());
+      for (let f = 0; f < 3; f++) L.c[i + f] = mes(I[f], W[f], b) * mes(s, 1, meh + b * (0.8 - meh));
+    }
   };
   // listavec: deblo, nekaj debelih vej, krošnja iz režnjev; P.f začetek krošnje, P.rez režnjev v spodnjem in zgornjem vencu, P.p ploskev na reženj
   const listavec = (L, r, m, P) => {
@@ -363,7 +376,11 @@
     // praprot iz tal (js/world-podrast.js): rozeta pernatih listov
     praprotka: (L, r, m) => listi(L, r, m, { n: 8, l: 1.2, gor: 1.15, dol: 0.45, lok: 1.3, sir: 0.17, cel: 'palma', zv: 0.5, sek: 3, kr: 0.8 }, [0, 0, 0]),
     // mlada smreka ob cesti (Koli): malo vencev, sneg pobarva js/world-podrast.js
-    smrecica: (L, r, m) => iglavec(L, r, m, { K: 5, b: 6, manj: 2, vrh: 0.86, cez: 1.9, pas: 0.42, obl: t => Math.pow(1 - t, 0.9), povesi: 0.2, cel: 'smreka', s: 1, jedro: 0.34, barva: [1, 1, 1] }),
+    // drevesa pod snegom (Koli): smreka s povešenimi vejami, bor in »tykky«, stolp iz snega in ivja, pod katerim se drevo komaj vidi
+    zasnezena: (L, r, m) => { iglavec(L, r, m, { K: 11, b: 10, manj: 5, vrh: 0.9, cez: 1.9, pas: 0.42, obl: t => Math.pow(1 - t, 0.85), povesi: 0.34, cel: 'smreka', s: 1, jedro: 0.34 }); zasnezi(L, r, m, 0.76, 1.02, 0.1); },
+    zasnezenbor: (L, r, m) => { borovec(L, r, m, { f: 0.44, vrh: 0.92, n: 10, g: 0.44, h: 0.62, p: 4, obl: zvon(0.26, 0.9), d: 0.017 }); zasnezi(L, r, m, 0.5, 0.86, 0.4); },
+    tykky: (L, r, m) => { iglavec(L, r, m, { K: 8, b: 6, manj: 2, vrh: 0.93, cez: 2.2, pas: 0.5, obl: t => Math.pow(1 - t, 0.5) * (0.82 + 0.18 * Math.cos(t * 19)), povesi: 0.5, cel: 'smreka', s: 1, jedro: 0.62 }); zasnezi(L, r, m, 0.34, 0.8, 0.3); },
+    smrecica: (L, r, m) => iglavec(L, r, m, { K: 9, b: 6, manj: 2, vrh: 0.94, obl: t => Math.pow(1 - t, 0.8), povesi: 0.62, dvig: 0.04, pregib: -1, sir: 0.8, zv: 0.36, cel: 'smreka', s: 1, d: 0.006, jedro: 0.05, barva: [1, 1, 1] }),
   };
 
   // lik vrste v merah starega lika (enota je pri inštancah raztegnjena za sxz vodoravno in sy navpično; asp = sxz / sy)
@@ -384,7 +401,7 @@
   // pravi stopnji), zato je slika na vsaki napravi enaka in je v igri samo ena ploskev na drevo. Barva je razmerje do barve lista; list da ploskev sama.
   const EL = [0.05, 0.34, 0.68, 1.15], AZ = [0.35, 0.35 + PI * 0.62], SVD = 110;   // (SVD: barva lista = 110 od 255, da je svetlo deblo lahko do 2,3-krat svetlejše)
   function slike(g, n, at) {
-    const A = atlas(at || 128), N = n * 4, F = new Float32Array(N * N * 4), pok = [], sred = [], m = g.m, a0 = m.asp, V = g.p.length / 3, X = new Float32Array(V), Y = new Float32Array(V), Z = new Float32Array(V), S = new Float32Array(V), GR = 1 / (SV * SREDNJA);
+    const A = (g.siv ? siv : atlas)(at || 128), N = n * 4, F = new Float32Array(N * N * 4), pok = [], sred = [], m = g.m, a0 = m.asp, V = g.p.length / 3, X = new Float32Array(V), Y = new Float32Array(V), Z = new Float32Array(V), S = new Float32Array(V), GR = 1 / (SV * SREDNJA);
     let R = 0, H0 = 0, H1 = 0; for (let k = 0; k < V; k++) { const o = Math.hypot(g.o[k * 3], g.o[k * 3 + 1]) * 0.8; R = Math.max(R, Math.hypot(g.p[k * 3], g.p[k * 3 + 2]) * a0 + o); H1 = Math.max(H1, g.p[k * 3 + 1] + o); } R *= 1.01; H1 *= 1.005;
     for (let c = 0; c < 8; c++) {
       const e = EL[c % 4], az = AZ[(c / 4) | 0], ce = Math.cos(e), se = Math.sin(e), hx = Math.sin(az), hz = Math.cos(az), W = n, H = n * 2, v0 = -R * se, v1 = H1 * ce + R * se, D = new Float32Array(W * H).fill(-1e9), C = new Float32Array(W * H * 3), ox = (c % 4) * W, oy = ((c / 4) | 0) * H;
@@ -408,5 +425,5 @@
   }
   const SREDNJA = 0.84;   // (povprečna svetlost listja v sliki; skupaj s SV da ojačenje 255 / 200 / 0,84 v snovi)
 
-  World.vrsteLiki = { atlas, lik, slike, VRSTE, AT, EL, AZ, OJACENJE: 255 / SV / SREDNJA, OJACENJE_DALEC: 255 / SVD };
+  World.vrsteLiki = { atlas, siv, lik, slike, VRSTE, AT, EL, AZ, OJACENJE: 255 / SV / SREDNJA, OJACENJE_DALEC: 255 / SVD };
 })();
