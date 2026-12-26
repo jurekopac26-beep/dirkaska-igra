@@ -212,7 +212,7 @@
     m.customProgramCacheKey = () => 'ktFoam';
     return m;
   }
-  let ktRdT = null, ktVp = null;   // (the gravel's pictures; the verge's cross-sections, only while the world is built)
+  let ktRdT = null, ktVp = null, ktEdge = null;   // (the gravel's pictures; the verge's cross-sections and the colours of the road's edge, only while the world is built)
   function ktRoadTex() {   // the pass's own gravel (7 m a tile, periodic): crushed grey stone trodden into dust, nearly grey as the bare ground by the road on the satellite
     // (Sentinel-2: 100 : 96 : 90; OpenStreetMap: surface=unpaved / gravel, smoothness=bad): pale dusty patches, darker worn ones, angular stones of
     // three sizes (mostly grey, some slate-dark, a few brown) with their shadows; the bump map of the same stones
@@ -246,11 +246,12 @@
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', [
-        '{ float nr = 1.0 - smoothstep(50.0, 120.0, vGd), a = gNoise(vec2(vUv.x * 5.6, vUv.y * 0.85)), a2 = gNoise(vec2(vUv.x * 19.0 + 3.0, vUv.y * 1.3)), d0 = gNoise(vec2(vUv.x * 2.4 + 9.0, vUv.y * 0.4 + 3.0)), b = gNoise(vGw * 1.1 + 7.3), c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr), L = max(vColor.g, 0.01);',
-        '  float q = (vColor.g - vColor.b) / L * 8.0 - 0.2, e = clamp(q, 0.0, 1.0), t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)), sh = smoothstep(0.05, 0.5, e), vk = smoothstep(0.3, 1.0, e) * 0.6; a = mix(a, 0.5, sh); a2 = mix(a2, 0.5, sh); d0 = mix(d0, 0.5, sh);',   // (no streaks on the shoulder: its picture lies another way round)
-        '  sh = clamp(-q / 1.4, 0.0, 1.0); a = mix(a, b, sh); a2 = mix(a2, 0.5, sh); d0 = mix(d0, 0.3 + b * 0.4, sh);',   // (nor in a side road\'s mouth, ustje below: there the two roads\' ways cross and the gravel is spread evenly)
-        '  e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q)));',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
-        '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = mix(vec3(1.16, 1.12, 0.96) * L, vColor.rgb, vk) * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26));',   // (a: streaks along the road, as the wheels and the water leave them)
+        '{ float nr = 1.0 - smoothstep(50.0, 120.0, vGd), a = 0.5, a2 = 0.5, d0 = 0.5, b = 0.5, L = max(vColor.g, 0.01);',
+        '  float q = (vColor.g - vColor.b) / L * 8.0 - 0.2, e = clamp(q, 0.0, 1.0), sh = smoothstep(0.05, 0.5, e), us = clamp(-q / 1.4, 0.0, 1.0), vk = smoothstep(0.3, 1.0, e) * 0.6; if (e > 0.0 || us > 0.0) b = gNoise(vGw * 1.1 + 7.3);',
+        '  if (e > 0.0) { float c = 0.5; if (nr > 0.0) c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr); e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q))); }',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
+        '  if (e < 1.0 && sh < 1.0 && us < 1.0) { a = mix(gNoise(vec2(vUv.x * 5.6, vUv.y * 0.85)), 0.5, sh); d0 = mix(gNoise(vec2(vUv.x * 2.4 + 9.0, vUv.y * 0.4 + 3.0)), 0.5, sh); if (nr > 0.0) a2 = mix(gNoise(vec2(vUv.x * 19.0 + 3.0, vUv.y * 1.3)), 0.5, sh); }',   // (a: streaks along the road, as the wheels and the water leave them; none on the shoulder: its picture lies another way round)
+        '  a = mix(a, b, us); a2 = mix(a2, 0.5, us); d0 = mix(d0, 0.3 + b * 0.4, us);',   // (nor in a side road's mouth, ustje below: there the two roads' ways cross and the gravel is spread evenly)
+        '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = gv; if (e > 0.0) { float t = 0.5, t2 = 0.5; if (nr > 0.0) { t = gNoise(vGw * 1.9 + 3.7); t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); } ve = mix(vec3(1.16, 1.12, 0.96) * L, vColor.rgb, vk) * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26)); }',
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
         '  gv *= 1.0 - max(L - 1.13, 0.0) * 0.7 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
         '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
@@ -268,14 +269,19 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEd; varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;').replace('#include <project_vertex>', ['#include <project_vertex>', 'vLp = position; vFr = aEd.yzw;', '#ifdef USE_INSTANCING',
         'vLp = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)) + vec3(instanceMatrix[3].x * 0.37, 0.0, instanceMatrix[3].z * 0.53); vFr.z *= length(instanceMatrix[0].xyz);', '#endif',
         'vLk = vec3(max(smoothstep(0.035, 0.06, length(position.xz)), smoothstep(0.5, 0.6, position.y)), aEd.x, -mvPosition.z);'].join('\n'));   // (crown or trunk, how far from the clump's rim, the distance)
-      const cut = '  float tw = 0.0, fi = lN(vLp * vec3(15.0, 11.0, 15.0)); if (vLk.y < mix(0.27, 0.3 * lN(vLp * vec3(6.0, 4.5, 6.0) + 3.0) + 0.3 * fi, nr)) discard;\n  if (vFr.x > -0.5) { float a = abs(vFr.y), l = abs(vFr.z), wv = lN(vLp * 1.9), e = (0.8 * (1.0 - vFr.x) + 0.02) * (0.6 + 0.6 * wv), sh = abs(fract((vFr.x - a * 0.85) * l / 0.24 + wv * 1.5) - 0.5) * 2.0;\n' +
-        '    tw = step(a * l, 0.03 * (1.0 - vFr.x) + 0.005); if (vFr.z < 0.0) { tw = 0.0; if (a > e * 1.15 || mix(0.5, fi, nr) < 0.36 + 0.3 * a / e) discard; } else if (tw < 0.5 && (a > e || mix(0.5, sh, nr) > 0.95 - 0.55 * a / e + (fi - 0.5) * 0.9)) discard; }';
+      const cut = ['bool ktCut(float nr, out float tw, out float fi) { tw = 0.0; fi = 0.5; bool br = vFr.x > -0.5, lf = vFr.z < 0.0; float a = abs(vFr.y), l = abs(vFr.z), wv = 0.0, e = 1.0;',   // (is this point between the needles or the leaves; the cheap questions first)
+        '  if (br) { wv = lN(vLp * 1.9); e = (0.8 * (1.0 - vFr.x) + 0.02) * (0.6 + 0.6 * wv); if (!lf) tw = step(a * l, 0.03 * (1.0 - vFr.x) + 0.005); if (tw < 0.5 && a > e * (lf ? 1.15 : 1.0)) return true; }',
+        '  if (nr > 0.0 || (br && !lf)) fi = lN(vLp * vec3(15.0, 11.0, 15.0));',
+        '  if (vLk.y < 0.6) { float lo = 0.27; if (nr > 0.0) lo = mix(0.27, 0.3 * lN(vLp * vec3(6.0, 4.5, 6.0) + 3.0) + 0.3 * fi, nr); if (vLk.y < lo) return true; }',
+        '  if (!br || tw > 0.5) return false; if (lf) return mix(0.5, fi, nr) < 0.36 + 0.3 * a / e;',
+        '  return mix(0.5, abs(fract((vFr.x - a * 0.85) * l / 0.24 + wv * 1.5) - 0.5) * 2.0, nr) > 0.95 - 0.55 * a / e + (fi - 0.5) * 0.9; }'].join('\n');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;',
         'float lH(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
-        'float lN(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(lH(i), lH(i + e.xyy), f.x), mix(lH(i + e.yxy), lH(i + e.xxy), f.x), f.y), mix(mix(lH(i + e.yyx), lH(i + e.xyx), f.x), mix(lH(i + e.yxx), lH(i + e.xxx), f.x), f.y), f.z); }'].join('\n'));
-      if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float nr = 1.0;\n' + cut + ' }'); return; }
-      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - smoothstep(45.0, 120.0, vLk.z), n = lN(vLp * 1.6) * 0.5 + mix(0.5, lN(vLp * 6.0 + 7.0), nr) * 0.5;', cut,
-        '  n += (fi - 0.5) * 0.4 * nr; diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * n) * (0.82 + 0.26 * vLk.y), vLk.x); if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2); }'].join('\n'))
+        sh0 ? 'float lN(vec3 p) { return dot(abs(fract(p * 0.37 + p.yzx * 0.21) - 0.5), vec3(0.667)); }' :   // (in the shadow a plain folded pattern is enough: as ragged, at a tenth of the work)
+        'float lN(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(lH(i), lH(i + e.xyy), f.x), mix(lH(i + e.yxy), lH(i + e.xxy), f.x), f.y), mix(mix(lH(i + e.yyx), lH(i + e.xyx), f.x), mix(lH(i + e.yxx), lH(i + e.xxx), f.x), f.y), f.z); }', cut].join('\n'));
+      if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - smoothstep(45.0, 120.0, vLk.z), tw, fi; if (ktCut(nr, tw, fi)) discard; else if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2);',
+        '  else if (vLk.x > 0.0) { float n6 = 0.5; if (nr > 0.0) n6 = mix(0.5, lN(vLp * 6.0 + 7.0), nr); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * (lN(vLp * 1.6) * 0.5 + n6 * 0.5 + (fi - 0.5) * 0.4 * nr)) * (0.82 + 0.26 * vLk.y), vLk.x); } }'].join('\n'))
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.6, 1.62, 1.25), vLk.x);'); };   // (the last: light scattered through the crown, warmer than the sky's: its shaded side was nearly black)
     m.customProgramCacheKey = () => key + (sh0 ? 'ktLeafS' : 'ktLeaf');
     return m;
@@ -283,14 +289,17 @@
   const ktRockGl = (fine, c) => [   // (ktRockLook's and ktFaceLook's pattern, laid on the colour c)
     '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd), nm = 1.0 - smoothstep(70.0, 160.0, vGd), nb = 1.0 - smoothstep(130.0, 260.0, vGd), rl = 0.0; vec3 an = abs(vKn); bool tp = an.y > 1.6 * max(an.x, an.z), sx = an.x > an.z; vec2 lq = vec2(0.0), q = tp ? vKp.xz : sx ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);' + (fine ? ' q *= ' + fine.toFixed(2) + ';' : ''),
     '  #if NUM_DIR_LIGHTS > 0', '  { vec3 l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; lq = tp ? l.xz : sx ? vec2(l.z - l.x * 0.3, l.y + l.x * 0.15) : vec2(l.x + l.z * 0.35, l.y + l.z * 0.2); }', '  #endif',
-    '  float big = gNoise(q * 0.16), w1 = gNoise(q * 0.7 + 4.0), gr = gNoise(q * 5.3 + 2.0); vec2 p = vec2(q.x * 0.88 + q.y * 0.47, q.y * 0.88 - q.x * 0.47) * vec2(1.1, 0.42) + (w1 - 0.5) * 0.16, ip = floor(p), fp = p - ip, id = ip, d0 = vec2(0.0);',
-    '  float f1 = 9.0, f2 = 9.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = g + vec2(gHash(ip + g), gHash(ip + g + 37.0)) * 0.9 - fp; float d = dot(o, o); if (d < f1) { f2 = f1; f1 = d; id = ip + g; d0 = o; } else if (d < f2) f2 = d; }',   // (the nearest block and the next one)
-    '  float e = sqrt(f2) - sqrt(f1), h = gHash(id + 11.0), h2 = gHash(id + 71.0), ck = (1.0 - smoothstep(0.0, 0.07, e)) * smoothstep(0.56, 0.78, gNoise(q * 0.4 + 31.0));',
-    '  rl = (gNoise(q * 1.9 + 8.0) - gNoise((q + lq * 0.2) * 1.9 + 8.0)) * 0.9 * nm + (gr - gNoise((q + lq * 0.07) * 5.3 + 2.0)) * 0.7 * nr;',
+    '  float big = gNoise(q * 0.16), w1 = 0.5, gr = 0.5, bl = 1.0;',
+    '  if (nb > 0.0) { w1 = gNoise(q * 0.7 + 4.0); vec2 p = vec2(q.x * 0.88 + q.y * 0.47, q.y * 0.88 - q.x * 0.47) * vec2(1.1, 0.42) + (w1 - 0.5) * 0.16, ip = floor(p), fp = p - ip, id = ip, d0 = vec2(0.0);',
+    '    float f1 = 9.0, f2 = 9.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = g + vec2(gHash(ip + g), gHash(ip + g + 37.0)) * 0.9 - fp; float d = dot(o, o); if (d < f1) { f2 = f1; f1 = d; id = ip + g; d0 = o; } else if (d < f2) f2 = d; }',   // (the nearest block and the next one)
+    '    float e = sqrt(f2) - sqrt(f1), h = gHash(id + 11.0), h2 = gHash(id + 71.0), ck = 0.0; if (e < 0.07) ck = (1.0 - smoothstep(0.0, 0.07, e)) * smoothstep(0.56, 0.78, gNoise(q * 0.4 + 31.0));',
+    '    bl = mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck), nb); }',
+    '  if (nm > 0.0) rl = (gNoise(q * 1.9 + 8.0) - gNoise((q + lq * 0.2) * 1.9 + 8.0)) * 0.9 * nm;',
+    '  if (nr > 0.0) { gr = gNoise(q * 5.3 + 2.0); rl += (gr - gNoise((q + lq * 0.07) * 5.3 + 2.0)) * 0.7 * nr; }',
     '  float ne = 1.0 - smoothstep(18.0, 50.0, vGd);',
     '  if (ne > 0.0) { vec2 g = vec2(q.x * 0.93 + q.y * 0.36, q.y * 0.93 - q.x * 0.36) * vec2(2.7, 1.8) + (vec2(w1, gr) - 0.5) * 1.3, gi = floor(g), gf = g - gi; float t3 = step(1.0, gf.x + gf.y), nf = 1.0 - smoothstep(10.0, 28.0, vGd);',   // (closer still: chips with sharp edges, and a finer grain lit from the same side)
     '    rl += (gHash(gi + t3 * 17.0 + 5.0) - 0.5) * 0.22 * ne + (gNoise(q * 12.7 + 9.0) - gNoise((q + lq * 0.035) * 12.7 + 9.0)) * 0.8 * ne + (gNoise(q * 27.0) - gNoise((q + lq * 0.016) * 27.0)) * 0.6 * nf; }',
-    '  ' + c + ' *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck), nb) * mix(1.0, 0.9 + 0.2 * gr, nr) * (1.0 + rl); }'].join('\n');
+    '  ' + c + ' *= (0.9 + 0.2 * big) * bl * mix(1.0, 0.9 + 0.2 * gr, nr) * (1.0 + rl); }'].join('\n');
   function ktRockLook(m, fine) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them, small humps lit from the sun's side and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is. fine: the loose stones', all of it that many times smaller, and the sunlit ground's light on their shaded sides
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
@@ -316,7 +325,7 @@
         '    gc *= mix(1.0, 0.85 + 0.2 * n1, gg); gc = mix(gc, gc * vec3(1.08, 1.03, 0.82), gg * smoothstep(0.62, 0.95, n2) * 0.5);',
         '    float ba = smoothstep(0.56, 0.74, gNoise(vGw * 0.17 + 21.0) * 0.6 + gNoise(vGw * 0.6 + 5.0) * 0.4);',   // (bare gritty places between the grass, without an outline)
         '    gc = mix(gc, vec3(1.07, 0.99, 0.87) * dot(gc, vec3(0.3, 0.59, 0.11)) * 1.06, gg * ba * 0.65);',
-        '    if (nr > 0.0) { float t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); gc *= 1.0 + gg * (1.0 - ba) * nr * ((t - 0.5) * 0.3 + (t - t2) * 0.5); }',   // (the tussocks of the steppe grass, lit from one side)
+        '    if (nr > 0.0 && ba < 1.0) { float t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); gc *= 1.0 + gg * (1.0 - ba) * nr * ((t - 0.5) * 0.3 + (t - t2) * 0.5); }',   // (the tussocks of the steppe grass, lit from one side)
         '    diffuseColor.rgb = gc; }',
         '  float bg = (1.0 - gg) * smoothstep(0.8, 0.95, vGu) * (1.0 - smoothstep(60.0, 130.0, vGd));',   // (flat bare ground up close: small dry tufts and broken stones between the grit, both lit from the same side as the tussocks)
         '  if (bg > 0.0) { vec3 bc = diffuseColor.rgb; float L = dot(bc, vec3(0.3, 0.59, 0.11)), pa = gNoise(vGw * 0.11 + 5.0); vec4 a = ktKam(vGw * 1.25 + 40.0, 0.3 + 0.75 * pa), s = ktKam(vGw * 1.5, 0.95 - 0.65 * pa);',
@@ -329,9 +338,8 @@
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { base(sh, r);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skal; varying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = normal; vSk = skal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('#include <alphamap_fragment>', [
-        '{ float wr = smoothstep(0.3, 0.5, vSk.a + (gNoise(vKp.xz * 0.8 + vKp.y * vec2(0.5, 0.9)) - 0.5) * 0.4 + (gNoise(vKp.xz * 2.9 + vKp.y * vec2(2.1, 1.3)) - 0.5) * 0.22);',
-        '  float es = (1.0 - wr) * (1.0 - smoothstep(0.62, 0.86, vKn.y)) * (1.0 - smoothstep(40.0, 120.0, vGd));',   // (the ground on a steep face, where its picture, laid on from above, is drawn out: clods and small stones, lit from above)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('{ float gg = clamp(', 'float wr = smoothstep(0.3, 0.5, vSk.a + (gNoise(vKp.xz * 0.8 + vKp.y * vec2(0.5, 0.9)) - 0.5) * 0.4 + (gNoise(vKp.xz * 2.9 + vKp.y * vec2(2.1, 1.3)) - 0.5) * 0.22);\nif (wr < 1.0) { float gg = clamp(').replace('#include <alphamap_fragment>', [
+        '{ float es = (1.0 - wr) * (1.0 - smoothstep(0.62, 0.86, vKn.y)) * (1.0 - smoothstep(40.0, 120.0, vGd));',   // (the ground on a steep face, where its picture, laid on from above, is drawn out: clods and small stones, lit from above)
         '  if (es > 0.0) { vec2 eq = vec2(vKp.x - vKp.z, vKp.y * 1.4); diffuseColor.rgb *= 1.0 + es * ((gNoise(eq * 1.7 + 3.0) - gNoise(eq * 1.7 + vec2(3.0, 3.4))) * 0.55 + (gNoise(eq * 5.7) - gNoise(eq * 5.7 + vec2(0.0, 0.5))) * 0.5 + (gNoise(eq * 0.6 + 9.0) - 0.5) * 0.24); }',
         '  if (wr > 0.0) { vec3 rk = vSk.rgb;', ktRockGl(0, 'rk'), '  diffuseColor.rgb = mix(diffuseColor.rgb, rk, wr) * (1.0 - 0.5 * wr * (1.0 - wr)); } }', '#include <alphamap_fragment>'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktFace';
@@ -650,17 +658,17 @@
     '  vec2 lh = l.xz / max(length(l.xz), 0.2); vec4 m0 = texture2D(uVm, (p - uVb.xy) * uVb.zw), m1 = texture2D(uVm, (p + w1 * 24.0 + w2 * 9.0 - uVb.xy) * uVb.zw);',
     '  float wd = smoothstep(0.64, 0.84, m1.r), sc = 1.0 - smoothstep(0.14, 0.36, m1.r), fa = smoothstep(420.0, 1150.0, vVz.x), u = dot(p, vec2(0.821, 0.571)), big = gNoise(p * 0.021 + 3.0), mid = w2.x + 0.5;',
     // the grain of the ground, as fine as the distance still shows it
-    '  float f1 = 1.0 - smoothstep(420.0, 950.0, vVz.x), f2 = 1.0 - smoothstep(260.0, 560.0, vVz.x), g1 = (gNoise(p * 0.47 + 21.0) - 0.5) * f1, g2 = (gNoise(p * 1.35 + 9.0) - 0.5) * f2;',
+    '  float f1 = 1.0 - smoothstep(420.0, 950.0, vVz.x), f2 = 1.0 - smoothstep(260.0, 560.0, vVz.x), g1 = 0.0, g2 = 0.0; if (f1 > 0.0) g1 = (gNoise(p * 0.47 + 21.0) - 0.5) * f1; if (f2 > 0.0) g2 = (gNoise(p * 1.35 + 9.0) - 0.5) * f2;',
     // the open slopes: lighter and darker ground, small humps lit from the sun's side, shrubs; upright cracks in the rock; the scree in streaks down the slope, stones and a few shrubs in it
     '  c *= vec3(1.05, 0.985, 0.985) * (0.84 + 0.2 * big + 0.16 * mid) * (1.0 + (gNoise(p * 0.11 + 5.0) - gNoise((p + lh * 3.0) * 0.11 + 5.0)) * mix(0.55, 0.32, fa) + g1 * 0.42 + g2 * 0.4);',
-    '  c = mix(c, vec3(0.33, 0.35, 0.21) * (0.8 + 0.4 * mid), 0.62 * smoothstep(0.62, 0.74, gNoise(p * 0.27 + 11.0) + g1 * 0.2) * (1.0 - fa) * (1.0 - 0.75 * sc));',
-    '  float ro = smoothstep(0.25, 0.65, vVz.y + w1.y * 0.6); c *= 1.0 - ro * (0.34 * smoothstep(0.5, 0.72, gNoise(vec2(u * 0.2 + w2.y * 0.9, vVp.y * 0.05 + p.x * 0.01))) + 0.3 * f1 * smoothstep(0.5, 0.7, gNoise(vec2(u * 0.62 + w2.x, vVp.y * 0.13))));',
+    '  if (fa < 1.0) c = mix(c, vec3(0.33, 0.35, 0.21) * (0.8 + 0.4 * mid), 0.62 * smoothstep(0.62, 0.74, gNoise(p * 0.27 + 11.0) + g1 * 0.2) * (1.0 - fa) * (1.0 - 0.75 * sc));',
+    '  float ro = smoothstep(0.25, 0.65, vVz.y + w1.y * 0.6); if (ro > 0.0) { float r2 = 0.0; if (f1 > 0.0) r2 = 0.3 * f1 * smoothstep(0.5, 0.7, gNoise(vec2(u * 0.62 + w2.x, vVp.y * 0.13))); c *= 1.0 - ro * (0.34 * smoothstep(0.5, 0.72, gNoise(vec2(u * 0.2 + w2.y * 0.9, vVp.y * 0.05 + p.x * 0.01))) + r2); }',
     // (where the bare ground is flat (the valley floor): no streaks, soft patches of dry plants between the stones, as ktCol colours the near ground)
     '  float fl = smoothstep(0.92, 0.98, n.y), sg = 1.0 - 0.6 * fl;',
-    '  c = mix(c, vec3(0.6, 0.575, 0.53) * mix(0.84 + 0.3 * gNoise(vec2(u * 0.13 + w2.y * 0.5, vVp.y * 0.022 + 4.0)), 0.87 + 0.18 * gNoise(p * 0.09 + 14.0), fl) * (1.0 + (g1 * 0.4 + g2 * 0.62) * sg), sc * mix(0.9 - 0.45 * smoothstep(0.66, 0.8, gNoise(p * 0.06 + 31.0) + g1 * 0.3), 0.82 - 0.42 * smoothstep(0.35, 0.65, gNoise(p * 0.05 + 31.0) * 0.6 + gNoise(p * 0.19 + 3.0) * 0.4), fl));',
+    '  if (sc > 0.0) c = mix(c, vec3(0.6, 0.575, 0.53) * mix(0.84 + 0.3 * gNoise(vec2(u * 0.13 + w2.y * 0.5, vVp.y * 0.022 + 4.0)), 0.87 + 0.18 * gNoise(p * 0.09 + 14.0), fl) * (1.0 + (g1 * 0.4 + g2 * 0.62) * sg), sc * mix(0.9 - 0.45 * smoothstep(0.66, 0.8, gNoise(p * 0.06 + 31.0) + g1 * 0.3), 0.82 - 0.42 * smoothstep(0.35, 0.65, gNoise(p * 0.05 + 31.0) * 0.6 + gNoise(p * 0.19 + 3.0) * 0.4), fl));',
     // the trees: along the look, from their tops down to the slope, at seven heights the crown of the cell there (7 m, bent rows; 15 m on the open slopes, where a single tree must not be cut at its cell's edge; none on the bare ground): each stands upright and hides what is behind it, and has its own light; far away only their mean
     '  float gd = dot(n, l), tl = clamp((sI * 0.55 * smoothstep(-0.12, 0.2, gd) + hI) / (sI * max(gd, 0.0) + hI), 0.6, 2.0);',
-    '  vec3 tc = vec3(0.0), tb = mix(c, vec3(0.36, 0.36, 0.21), 0.55 * wd) * mix(1.0, 0.5, wd), mc = tl * vec3(0.235, 0.27, 0.145) * (0.8 + 0.4 * big) * (1.0 + (gNoise(p * 0.13 + 2.0) - gNoise((p + lh * 3.5) * 0.13 + 2.0)) * 1.5 + 0.5 * w2.y);',
+    '  vec3 tc = vec3(0.0), tb = mix(c, vec3(0.36, 0.36, 0.21), 0.55 * wd) * mix(1.0, 0.5, wd), mc = c; if (fa > 0.0 && wd > 0.0) mc = tl * vec3(0.235, 0.27, 0.145) * (0.8 + 0.4 * big) * (1.0 + (gNoise(p * 0.13 + 2.0) - gNoise((p + lh * 3.5) * 0.13 + 2.0)) * 1.5 + 0.5 * w2.y);',
     '  if (fa < 1.0) { float s1 = n.y / max(-dot(rd, n), 0.1), pr = mix(0.03, 0.97, wd) * mix(1.0, smoothstep(0.2, 0.45, big + 0.25 * mid), wd * 0.6), ac = 0.0, st = 2.1 * s1 * length(rd.xz), pw = 0.0012 * vVz.x, cs = 7.2, lo = 0.0; vec2 rh = normalize(rd.xz), rg = vec2(0.0); if (wd < 0.35) { lo = 1.0; cs = 15.0; pr = 0.1 * (1.0 - sc); rg = vec2(rh.x * 0.857 - rh.y * 0.515, rh.x * 0.515 + rh.y * 0.857) * st * 0.5; } vec2 w0 = (vec2(gNoise(p * 0.012 + 50.0), gNoise(p * 0.012 + 80.0)) - 0.5) * 16.0;',
     '    for (int k = 0; k < 7; k++) { float hh = 14.2 - 2.1 * float(k); vec3 q = vVp - rd * (hh * s1); vec2 g = vec2(q.x * 0.857 - q.z * 0.515, q.x * 0.515 + q.z * 0.857) + w0; float ry = floor((g.y + rg.y) / cs); g.x += cs * gHash(vec2(ry, 5.0)); vec2 id = vec2(floor((g.x + rg.x) / cs), ry); if (gHash(id + 71.0) > pr) continue;',
     '      float a = gHash(id + 3.0), b = gHash(id + 17.0), e = gHash(id + 41.0), H = 6.0 + 10.0 * a * (0.4 + 0.6 * b); vec2 f = g - (id + 0.5) * cs - (vec2(b, e) - 0.5) * 3.0; f = vec2(f.x * 0.857 + f.y * 0.515, f.y * 0.857 - f.x * 0.515);',
@@ -670,9 +678,9 @@
     '  c = mix(tc, mix(c, mc, wd), fa);',
     // the road (level: lit as flat ground, not as the slope it is cut into) and the river's pale margin (with a little green in the picture); the water: darker in the deep, paler where it runs over the shallows, the sky in it at a low look
     '  c = mix(c, mix(vec3(0.577, 0.547, 0.495) * (sI * max(l.y, 0.0) + hI) / (sI * max(gd, 0.0) + hI), vec3(0.68, 0.66, 0.61), smoothstep(0.04, 0.12, m0.g)) * (1.0 + g1 * 0.3 + g2 * 0.4), smoothstep(0.16, 0.4, m0.b));',
-    '  float ru = gNoise(vec2(u * 0.05, dot(p, vec2(-0.571, 0.821)) * 0.22) + w1 * 2.0), wa = smoothstep(0.35, 0.62, m0.g);',
+    '  float wa = smoothstep(0.35, 0.62, m0.g); if (wa > 0.0) { float ru = gNoise(vec2(u * 0.05, dot(p, vec2(-0.571, 0.821)) * 0.22) + w1 * 2.0);',
     '  vec3 wc = mix(mix(vec3(0.19, 0.38, 0.365), vec3(0.4, 0.55, 0.5), smoothstep(0.35, 0.95, ru + g1 * 0.5) + 0.35 * (1.0 - smoothstep(0.62, 0.95, m0.g))), vec3(0.74, 0.79, 0.76), (0.2 + 0.4 * smoothstep(0.45, 0.7, big)) * smoothstep(0.7, 0.86, ru + g1 * 0.35 + g2 * 0.3));',
-    '  c = mix(c, mix(wc, uVh, pow(1.0 - max(-rd.y, 0.0), 5.0)), wa); diffuseColor.rgb = c; }'].join('\n');
+    '  c = mix(c, mix(wc, uVh, pow(1.0 - max(-rd.y, 0.0), 5.0)), wa); } diffuseColor.rgb = c; }'].join('\n');
   function ktDolina(out, Q) {
     let V = null;
     Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => V, set: (v) => { V = v; if (!v || !v.hz) return; v.bel = [0.4, -90, 40];
@@ -712,7 +720,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying vec2 vVz; uniform vec2 uVr; uniform vec2 uVk; uniform vec3 uVh; uniform vec3 uVc; uniform vec4 uVb; uniform sampler2D uVm;\n' + GRASS_GLSL)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + KTV_GLSL).replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh, uVk.x + (1.0 - uVk.x) * uVk.y * (1.0 - exp(-max(vVz.x - uVr.x, 0.0) / 1500.0)));'); };
     m.customProgramCacheKey = () => 'ktDalj';
-    const M = v.mesh; M.geometry.dispose(); M.material.dispose(); M.geometry = geo; M.material = m; M.renderOrder = 40; M.onBeforeRender = () => {};   // (last of the solid things: only where nothing near covers it)
+    const M = v.mesh; M.geometry.dispose(); M.material.dispose(); M.geometry = geo; M.material = m; M.renderOrder = 40; M.userData.rob = true; M.onBeforeRender = () => {};   // (last of the solid things: only where nothing near covers it; rob: its coarse slopes under and over the near ground are no roof for the search for the animals' places)
     // the haze of the near world: set before anything of it is drawn (a mesh of nothing, first in the order), put back when the picture is done
     const S = new THREE.Mesh(new THREE.BufferGeometry(), m); S.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); S.geometry.setDrawRange(0, 0); S.frustumCulled = false; S.renderOrder = -49; S.name = 'dolina-meglica'; M.add(S);
     S.onBeforeRender = (r, sc, cam) => { const f = sc && sc.fog; if (!f || !cam || !cam.isPerspectiveCamera) return;
@@ -811,12 +819,14 @@
     /* ---- terrain tiles, the strips along the road, the river ---- */
     let nFar = 0;
     const WIND = out.dyn.wind = { value: 0 };   // (World.update: the crowns and the clumps sway)
+    // The big sheets of ground are drawn after everything that stands on them or lies nearer (renderOrder 28 the rock faces, 29 the banks above the road,
+    // 30 the verges, 31 the banks below it, 32 the terrain, 40 the valley): what is covered is then not shaded first. The picture stays the same but for single pixels along the edges.
     const wt = { value: 1 }, tMat = ktGrassLook(pkGroundMat(), wt), gMat = ktGrassLook(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));   // terrain tiles (the grit fades on steep faces) / verge ribbons
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = ktTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;   // (G.on: the full tiles, which get the forest)
-        const m = new THREE.Mesh(ktTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        const m = new THREE.Mesh(ktTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 32; grp.add(m);
       }
       // the strips along the road (both sides, 80 samples a mesh), drawn from both sides (past the edge of a leg of the ladder: the face under it)
       const sMat = ktGrassLook(pkGroundMat(), wt); sMat.side = THREE.DoubleSide;
@@ -850,7 +860,7 @@
         if (!idx.length) continue;
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
         g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(stp, 1)); if (up) g.setAttribute('skal', new THREE.Float32BufferAttribute(skl, 4)); g.setIndex(idx); g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, up ? sMatU : sMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'roadStrip'; grp.add(m);
+        const m = new THREE.Mesh(g, up ? sMatU : sMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = up ? 29 : 31; m.name = 'roadStrip'; grp.add(m);
       }
       /* (odločitev 24. 12., samo videz) the steep faces along the road and between the legs of the ladder as creased brown-grey rock with
          edges and ledges: the lower strips' steep triangles (ktRk above) drawn here instead of in the strip's mesh, each a flat facet of its
@@ -878,7 +888,7 @@
         const flush = () => { if (!pos.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
           g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
           g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(stp, 1)); g.setAttribute('skal', new THREE.Float32BufferAttribute(skl, 4)); g.computeBoundingSphere();
-          const m = new THREE.Mesh(g, kMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'ktSkala'; grp.add(m); pos = []; nor = []; col = []; uvs = []; stp = []; skl = []; };
+          const m = new THREE.Mesh(g, kMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 28; m.name = 'ktSkala'; grp.add(m); pos = []; nor = []; col = []; uvs = []; stp = []; skl = []; };
         for (let c0 = 0; c0 < N - 1; c0 += 160) {
           for (let si = 0; si < 2; si++) for (let i = c0; i < Math.min(c0 + 160, N - 1); i++) {
             const A = sX[si][i], B = sX[si][i + 1]; if (!A || !B || A.up) continue;
@@ -925,7 +935,7 @@
        gravel, greyer), then the verge: a grassy shoulder with a ragged gravel edge, a ditch just past the barrier line, up or down onto the ground (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const rTex = ktRoadTex(), rMat = new THREE.MeshPhongMaterial({ map: rTex.map, bumpMap: rTex.bump, bumpScale: 0.05, shininess: 4, specular: 0x16130f, vertexColors: true }); ktRoadLook(rMat); out.asphaltMat = rMat;
-    const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
+    const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; if (mat === gMat) m.renderOrder = 30; root.add(m); return m; };
     const altAt = (i) => T.hy[i] + base;
     // the verge's cross-section per sample and side (5 points: [offset, height above the road]): the stony shoulder, the ditch past the barrier line, onto the
     // ground: the strip along the road (exact: ktHx) begins at its outer edge
@@ -976,10 +986,12 @@
         const nova = World.ext && World.ext.katuNova; if (nova) for (let i = 0; i < N; i++) { const bar = si ? T.br[i] : T.bl[i], s = si ? 1 : -1; for (const o of [w, (w + bar) / 2, bar]) a[i] = Math.max(a[i], nova(T.px[i] + T.nx[i] * s * o, T.pz[i] + T.nz[i] * s * o)); }   // (and where the new road under construction leaves it, js/world-katu-obcestje.js)
         return a; });
       const ustje = (c, f) => f > 0 ? [c[0], c[1], lerp(c[2], c[1] * 1.15, f)] : c;
-      const edge = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], e = at(w), n = sstep(0.28, 0.72, P.n6(e[0], e[1]) * 0.6 + P.n4(e[0] + 31, e[1]) * 0.4), f = mth[si][i], m = 1 - f;
+      // beside a passing place the road's edge is gravel too, as a mouth's, and runs on into it with no streak along the road between the two (the shoulder past it thins out as everywhere)
+      const izog = World.ext && World.ext.katuIzog, lay = [-1, 1].map(side => { const a = new Float32Array(N); if (izog) for (let i = 0; i < N; i++) a[i] = izog(i, side); return a; });   // (js/world-katu-obcestje.js)
+      const edge = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], e = at(w), n = sstep(0.28, 0.72, P.n6(e[0], e[1]) * 0.6 + P.n4(e[0] + 31, e[1]) * 0.4), f = mth[si][i], m = 1 - f, f0 = Math.max(f, lay[si][i]);
         const R = road(i, side * w), V0 = toR(vc[si][i][0]), V1 = toR(vc[si][i][1]), V = V0.map(c => c * R[1] / V0[1]);   // (V: the verge's hue as light as the gravel, so that no change of light runs along the road's edge)
-        a.push([mix3(R, V, (0.15 + 0.4 * n) * m), mix3(R, mix3(V, V0, 0.5), (0.5 + 0.45 * n) * m), mix3(R, V1, m)].map(c => ustje(c, f))); } return a; });
-      const shade = (i, o) => { const c = road(i, o), ao = Math.abs(o), si = o > 0 ? 1 : 0; return ao < w - 0.6 ? ustje(c, mth[si][i] * (1 - sstep(0, 2.4, w - ao))) : mix3(c, edge[si][i][0], ao > w - 0.1 ? 1 : 0.6); };
+        a.push([mix3(R, V, (0.15 + 0.4 * n) * (1 - f0)), mix3(R, mix3(V, V0, 0.5), (0.5 + 0.45 * n) * m), mix3(R, V1, m)].map((c, k) => ustje(c, k ? f : f0))); } return a; }); ktEdge = edge;
+      const shade = (i, o) => { const c = road(i, o), ao = Math.abs(o), si = o > 0 ? 1 : 0; return ao < w - 0.6 ? ustje(c, Math.max(mth[si][i], lay[si][i]) * (1 - sstep(0, 2.4, w - ao))) : mix3(c, edge[si][i][0], ao > w - 0.1 ? 1 : 0.6); };
       // the verge's normals, smooth across it: [side][i][k] at the road's edge and the 5 points of the cross-section, each from the two faces it joins (the last one also from the strip beyond)
       const vn = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const m = Math.max(0, i - 1), n = Math.min(N - 1, i + 1), t = [T.px[n] - T.px[m], T.hy[n] - T.hy[m], T.pz[n] - T.pz[m]], tl = Math.hypot(t[0], t[1], t[2]);
         const A = [[w, 0.01]].concat(vp[si][i]), X = sX[si][i], face = (o, h) => { const x = T.nx[i] * side * o, z = T.nz[i] * side * o, v = [(t[1] * z - t[2] * h) / tl, (t[2] * x - t[0] * z) / tl, (t[0] * h - t[1] * x) / tl]; return v[1] < 0 ? v.map(c => -c) : v; };
@@ -1452,8 +1464,8 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ktAtlas(cpAlt), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, vp: ktVp, gr: (x, z) => ktToR(ktGCol(x, z)), bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers; slope and lc are for those layers, where this file is loaded last and its hook is gone: tests/lib/svet.js)
-    ktVp = null;
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, vp: ktVp, edge: ktEdge, gr: (x, z) => ktToR(ktGCol(x, z)), bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers; slope and lc are for those layers, where this file is loaded last and its hook is gone: tests/lib/svet.js)
+    ktVp = ktEdge = null;
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
     if (KTR) out.rastje = { moc: World.rastje.MOC, tla: KTR.tla, golo: KTR.golo, drevesa: lt };   // (Realizem G: the hue multipliers of this build)
     return out;

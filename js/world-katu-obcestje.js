@@ -15,7 +15,7 @@
   // the passing places: [m from the start, side: 1 right, -1 left] (their nodes lie 5.6-8 m from the road's axis)
   const LAYBYS = [[1118, 1], [1455, -1], [1879, 1], [2099, -1], [2297, 1], [2678, -1], [2804, 1]];
   const LAY = { w: 4.2, flat: 8, taper: 8 };   // width past the road's edge, half the length at full width, the taper at each end (m)
-  const LAYC = [[1.02, 1, 0.975], [1.02, 1, 0.975], [1, 0.98, 0.955], [1, 0.98, 0.955], [0.98, 0.96, 0.93], [0.97, 0.95, 0.925]];   // its colours across, from the road's edge out
+  const LAYC = [[1.02, 1, 0.975], [1.02, 1, 0.975], [1, 0.98, 0.955], [1, 0.98, 0.955], [0.98, 0.96, 0.93], [0.97, 0.95, 0.925]], LAYR = [1, 0.5, 0, 0.3, 0.75, 1];   // its colours across, from the road's edge out; how far each is the road's own colour there (its edge's, then its shoulder's)
   // the lines: k t = track, p = footpath, c = the road under construction
   const WAYS = [
     { k: 't', p: [559.8, -48.7, 555.3, -77.4, 535.5, -129.2, 525.7, -160.9, 524.9, -171.5, 526.1, -186.9, 526.1, -196.5, 526.4, -205.6] },   // w232839370
@@ -76,14 +76,23 @@
     return r && r.off < barAt(r.i, r.side) + 1.9 ? r.hy + vergeH(o, r.i, r.side, r.off, true) : o.gH(x, z);
   }
 
+  // the width of a passing place beside sample i on that side (0: none there), and how far the road's edge is one gravel with it (0 ... 1; js/world-katu.js marks it so)
+  const layW = (i, side) => { const len = LAY.flat + LAY.taper;
+    for (const [s, sd] of LAYBYS) { const d = sd === side ? Math.abs(i - Math.round((T.startS + s) / T.ds)) * T.ds : len; if (d < len) return Math.max(0, Math.min(LAY.w * sstep(len, LAY.flat, d), barAt(i, side) - 1.2 - T.w)); }
+    return 0; };
+  const layF = (i, side) => sstep(0, 0.6, layW(i, side) / LAY.w);
+
   function laybys(o, g) {
     const w = T.w, len = LAY.flat + LAY.taper, tile = 7; let n = 0;
+    // the shoulder's own colour there (js/world-katu.js: at the road's edge and the verge's first two points): the gravel's picture breaks the lay-by's outer side into the
+    // same tongues as the shoulder it lies on, no cut edge
+    const rob = (i, side, off) => { const si = side > 0 ? 1 : 0, c = o.edge[si][i], q = o.vp[si][i], O = [w, q[0][0], q[1][0]], k = off > O[1] ? 1 : 0, f = clamp((off - O[k]) / (O[k + 1] - O[k]), 0, 1); return c[k].map((v, j) => lerp(v, c[k + 1][j], f)); };
     for (const [s, side] of LAYBYS) {
       const m = Math.round((T.startS + s) / T.ds), h = Math.ceil(len / T.ds); let a = null;
       for (let i = Math.max(0, m - h); i <= Math.min(T.N - 1, m + h); i++) {
-        const d = Math.abs(i - m) * T.ds, W = Math.min(LAY.w * sstep(len, LAY.flat, d), barAt(i, side) - 1.2 - w);
+        const W = layW(i, side), F = layF(i, side);
         const row = [0, 0.14, 0.4, 0.7, 0.9, 1].map((f, k) => { const off = w - 0.05 + W * f, q = side * off;
-          const v = 0.98 + 0.03 * Math.sin(i * 0.8 + k * 2.3), c = LAYC[k].map(x => x * v);   // (the road's gravel at its edge, the verge's tone at the outer one)
+          const v = 0.98 + 0.03 * Math.sin(i * 0.8 + k * 2.3), R = rob(i, side, off), c = LAYC[k].map((x, j) => lerp((j < 2 ? x : lerp(x, LAYC[k][1] * 1.15, F)) * v, R[j], 1 - F * (1 - LAYR[k])));   // (blue over green: no streaks along the road, ktRoadLook; at its two ends, still narrow, it is all the shoulder's)
           return { p: [T.px[i] + T.nx[i] * q, T.hy[i] + vergeH(o, i, side, off, false) + (k === 5 ? 0.022 : 0.03), T.pz[i] + T.nz[i] * q], c, u: [(q + w) / tile, i * T.ds / tile] }; });
         if (a) for (let k = 0; k + 1 < row.length; k++) g.quadUp(a[k].p, a[k + 1].p, row[k + 1].p, row[k].p, [a[k].c, a[k + 1].c, row[k + 1].c, row[k].c], [a[k].u, a[k + 1].u, row[k + 1].u, row[k].u]);
         a = row;
@@ -126,7 +135,7 @@
 
   function build(ctx, o) {
     const { root, out } = ctx, wet = out.dyn && out.dyn.wet; if (!wet || !wet.road || !wet.ground) return;
-    const O = { gH: o.gH, near: o.near, vp: o.vp, gr: o.gr, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
+    const O = { gH: o.gH, near: o.near, vp: o.vp, edge: o.edge, gr: o.gr, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
     for (const W of WAYS) if (line(O, KIND[W.k].road ? gr : gv, W)) st.ways++;
     for (const [g, mat, name] of [[gr, wet.road, 'katuLaybys'], [gv, wet.ground, 'katuWays']]) { const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
     st.cleared = clearWays(root); out.katuWays = st;   // (read by tests/katu-obcestje.test.js)
@@ -165,6 +174,7 @@
 
   // ---- the hook: the world's last step, its call of the shared roadside plants (goreRob, js/world-chase-bt11.js): the lines and the stones instead ----
   const ext = World.ext, base = ext.katu;
+  ext.katuIzog = layF;
   ext.katuNova = (x, z) => WAYS.reduce((m, W, n) => { const b = BOX[n]; return W.k === 'c' && x > b[0] - 3 && x < b[1] + 3 && z > b[2] - 3 && z < b[3] + 3 ? Math.max(m, 1 - sstep(4, 7.5, segDist(W.p, x, z))) : m; }, 0);   // 1 on the new road under construction, 0 from 3.5 m beside it on (the road's shoulder is gravel where it leaves: js/world-katu.js, mth)
   ext.katu = function () {
     const rob = ext.goreRob; if (!rob) return base.apply(this, arguments);

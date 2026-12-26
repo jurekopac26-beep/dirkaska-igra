@@ -12,9 +12,10 @@ const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'katu'));
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
-// the stand-ins: a builder that keeps its corners, the ground 0.5 m under the road (flat across), a wood of three trees
-const quads = [];
-class GB { constructor() { this.q = []; this.N = []; quads.push(this.q); } quadUp(a, b, c, d) { this.q.push(a, b, c, d); } triO(a, b, c) { this.q.push(a, b, c); } geometry() { return new THREE.BufferGeometry(); } }
+// the stand-ins: a builder that keeps its corners and their colours, the ground 0.5 m under the road (flat across), the verge's cross-sections and its colours
+// (at the road's edge and at its first two points), a wood of three trees
+const quads = [], cols = [];
+class GB { constructor() { this.q = []; this.c = []; this.N = []; quads.push(this.q); cols.push(this.c); } quadUp(a, b, c, d, k) { this.q.push(a, b, c, d); this.c.push(...k); } triO(a, b, c) { this.q.push(a, b, c); } geometry() { return new THREE.BufferGeometry(); } }
 const near = (x, z) => { let i = 0, m = 1e18; for (let k = 0; k < T.N; k += 4) { const d = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (d < m) { m = d; i = k; } } return { i, dd: Math.sqrt(m) }; };
 const root = new THREE.Group(), out = { barKind: () => 0, matV: new THREE.MeshLambertMaterial(), dyn: { wet: { road: new THREE.MeshBasicMaterial(), ground: new THREE.MeshBasicMaterial() } } };
 const trees = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 3);
@@ -22,8 +23,10 @@ const trees = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.Mesh
 root.add(trees);
 const rob = () => { rob.called = true; }; rob.mark = 1;   // (the shared roadside layers: this track does without them)
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const EDGE = [0.5, 0.44, 0.38], SHOULDER = [0.4, 0.38, 0.25], vp = [-1, 1].map(side => Array.from({ length: T.N }, (_, i) => { const bar = side > 0 ? T.br[i] : T.bl[i];
+  return [[T.w + 0.6, -0.03], [Math.max(T.w + 1.2, bar - 0.7), -0.1], [bar + 0.45, -0.2], [bar + 1.15, -0.4], [bar + 1.9, -0.5]]; })), edge = vp.map(a => a.map(() => [EDGE, SHOULDER, SHOULDER]));
 const World = { api: { GB, clamp, lerp, sstep: (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, sync: [], rng: (a) => () => (a = a * 16807 % 2147483647) / 2147483647 },
-  ext: { goreRob: rob, katu() { World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, bad: (x, z) => x > 700 }); return 'katu'; } } };
+  ext: { goreRob: rob, katu() { World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, vp, edge, bad: (x, z) => x > 700 }); return 'katu'; } } };
 new Function('World', 'THREE', fs.readFileSync(path.join(ROOT, 'js/world-katu-obcestje.js'), 'utf8'))(World, THREE);
 World.api.T = T; for (const f of World.api.sync) f();
 const ret = World.ext.katu(), st = out.katuWays || {}, [gravel = [], ways = [], ...cells] = quads, stones = cells.flat();
@@ -41,6 +44,15 @@ check('every corner a number', [...gravel, ...ways, ...stones].every(p => p.ever
   const E = ends.map(p => near(p[0], p[2]).i * T.ds), at = [...Array(T.N).keys()].filter(i => [-1, 1].some(s => nova(T.px[i] + T.nx[i] * s * T.w, T.pz[i] + T.nz[i] * s * T.w) > 0.5)).map(i => i * T.ds - 130);
   check('the new road: two ends, and the road\'s shoulder is gravel only where they leave it', E.some(s => s < 1000) && E.some(s => s > 4000) && at.length > 4 && at.every(m => (m > 470 && m < 540) || (m > 4430 && m < 4510)), `${ends.length} corners, the shoulder at ${at.length} samples, ${Math.min(...at).toFixed(0)}-${Math.max(...at).toFixed(0)} m`);
   check('lines: nothing drawn over the road', !over.length, over.length ? `${over.length} corners, the highest ${Math.max(...over.map(r => r.up)).toFixed(2)} m` : '');
+}
+{ // the passing places' colours, six corners across: the outer side is the shoulder it lies on (the gravel's picture breaks both into the same tongues, no cut edge), the
+  // middle its own gravel with the blue over the green (no streaks along the road), and the road's edge is marked beside these seven places only
+  const rows = []; for (let k = 0; k < lay.length; k += 20) rows.push([0, 4, 8, 12, 16, 17].map(j => ({ p: lay[k + j], c: cols[0][k + j] })));
+  const wide = (r) => Math.hypot(r[5].p[0] - r[0].p[0], r[5].p[2] - r[0].p[2]), far = (a, b) => Math.max(...a.map((v, j) => Math.abs(v - b[j])));
+  const full = rows.filter(r => wide(r) > 0.7), izog = World.ext.katuIzog, runs = [-1, 1].map(side => [...Array(T.N).keys()].filter(i => izog(i, side) > 0 && !(izog(i - 1, side) > 0)).length);
+  check('passing places: the outer side in the shoulder\'s colour, the middle gravel without streaks', full.length > 7 * 10 && full.every(r => far(r[5].c, SHOULDER) < 1e-9 && far(r[2].c, SHOULDER) > 0.05 && r[2].c[2] > r[2].c[1]),
+    `${full.length} of ${rows.length} rows wider than 0.7 m, the outer corner off by ${Math.max(...full.map(r => far(r[5].c, SHOULDER))).toFixed(3)}`);
+  check('passing places: the road\'s edge is marked at the seven places, three on the left, four on the right', runs[0] === 3 && runs[1] === 4 && full.every(r => { const i = near(r[0].p[0], r[0].p[2]).i; return [-4, 0, 4].some(d => izog(i + d, -1) > 0 || izog(i + d, 1) > 0); }), `${runs}`);
 }
 { // the loose stones: every corner's true distance from the road's middle line (its pieces between the samples round the nearest one)
   const dist = (p) => { const c = near(p[0], p[2]).i; let m = 1e9; for (let k = Math.max(0, c - 8); k < Math.min(T.N - 1, c + 8); k++) { const ax = T.px[k], az = T.pz[k], ux = T.px[k + 1] - ax, uz = T.pz[k + 1] - az, t = clamp(((p[0] - ax) * ux + (p[2] - az) * uz) / (ux * ux + uz * uz), 0, 1);
