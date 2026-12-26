@@ -255,7 +255,7 @@
       const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.map) return;
       const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o.geometry); if (seen.has(m)) return;
       const rows = !!m.userData.njive; if (!steep && !rows && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
-      seen.add(m); if (!T.value) T.value = detail();
+      seen.add(m); if (!T.value) ctx.out.ownTex.push(T.value = detail());   // (freed with the track: js/render.js)
       const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
       m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
@@ -481,7 +481,7 @@
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
   function extra(ctx, tier) {
     const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, pines: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
-    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); if (VI.plants) plants(ctx, st, tier, mat); if (VI.pines) pines(ctx, st, tier, mat.map); }); st.ms = Date.now() - t0;
+    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); if (VI.pines) pines(ctx, st, tier, mat.map); }); st.ms = Date.now() - t0;
   }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
