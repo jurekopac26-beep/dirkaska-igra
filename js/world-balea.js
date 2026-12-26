@@ -722,13 +722,13 @@
 		vec4 lo = texture2D( bgT, P.xz * 0.0137 + 0.31 ), md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * 0.8, sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
 		vec4 a = texture2D( bgT, q ), b = texture2D( bgT, q + sl );
-		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.8, 0.86, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
+		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
 		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
 		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
 		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb ), S2 = texture2D( bgT, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013 );
 		float wi = bgW * smoothstep( 0.52, 0.74, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.42, 0.385, 0.29 ), 0.8 * bgW * g );
 		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp );
-		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) );
+		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''};
 ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = step( 0.5, bgS.z ) * smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
 		c = mix( c, mix( vec3( 0.42, 0.46, 0.29 ), vec3( 0.42, 0.385, 0.29 ), bgW ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * vW ); g = mix( g, ( 1.0 - gr ) * ( 1.0 - 0.75 * smoothstep( 2.5, 5.0, dE ) * smoothstep( 0.5, 0.74, lo.a + ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.4 ) ), by * vW );
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
@@ -774,6 +774,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
      the uphill side under the turf (the foliation of the crystalline schist; js/world-prelaz.js's flat slabs are off here, LOOK.cragFar -1).
      By the road where the slope is steep (as the shared ones), on the terrain's tiles over OpenStreetMap's rock and scree, in rows along
      its walls. In the scenery's batches: no draw calls of their own ---- */
+  const CAP = [0.37, 0.44, 0.27];
   function crag(g, x, z, len, wid, hgt, ang, col, R) {
     const G = caGround, c = Math.cos(ang), s = Math.sin(ang), vx = -s, vz = c, y0 = G(x, z), near = vrDist(x, z) < 45;
     const gu = (G(x + c * 2, z + s * 2) - G(x - c * 2, z - s * 2)) / 4, gv = (G(x + vx * 2, z + vz * 2) - G(x - vx * 2, z - vz * 2)) / 4, up = gv > 0 ? 1 : -1;
@@ -784,9 +785,10 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
     for (let i = 0; i < nL; i++) {
       const top = hgt * ((i + 0.75 + R() * 0.35) / nL - 0.12), sc = 1 - i * (0.42 / nL) - R() * 0.06, ou = (R() - 0.5) * len * 0.22, ov = up * wid * i * (0.5 / nL), A = [], B = [];
       for (const [a, f] of F) { const q = f * sc * (0.9 + R() * 0.2), u = Math.cos(a) * len * q + ou, v = Math.sin(a) * wid * q + ov, j = (R() - 0.5) * 0.1; A.push(at(u * 1.03, v * 1.03, prev - 0.15)); B.push(at(u, v, top + j)); }
-      const m0 = at(ou, ov, top + 0.05), cen = at(ou, ov, (prev + top) / 2 - 0.3), t0 = 0.9 + R() * 0.2, last = i === nL - 1, gr = last && R() < 0.7 ? LOOK.grass : null;
-      for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = t0 * (0.8 + R() * 0.26), d = [col[0] * f, col[1] * f, col[2] * f], e = gr || [col[0] * t0 * 1.1, col[1] * t0 * 1.1, col[2] * t0 * 1.07];
-        g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [d, d, d, d]); g.triO(m0, B[k], B[m], e, cen, e, e); }
+      const m0 = at(ou, ov, top + 0.05), cen = at(ou, ov, (prev + top) / 2 - 0.3), t0 = 0.9 + R() * 0.2, last = i === nL - 1, gr = last && R() < 0.7, top1 = [col[0] * t0 * 1.1, col[1] * t0 * 1.1, col[2] * t0 * 1.07];
+      const turf = (q) => top1.map((v, i) => v + (CAP[i] - v) * q), e0 = gr ? turf(0.5) : top1, E = F.map(([a]) => gr ? turf(Math.max(0, Math.min(1, 0.45 + 0.9 * up * Math.sin(a)))) : top1);   // (the slope's turf comes over it from uphill, its edge ragged by the picture's own noise; the downhill rim bare)
+      for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = t0 * (0.8 + R() * 0.26), d = [col[0] * f, col[1] * f, col[2] * f];
+        g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [d, d, d, d]); g.triO(m0, B[k], B[m], e0, cen, E[k], E[m]); }
       prev = top;
     }
     // what broke off it: a few slabs lying on the turf below
