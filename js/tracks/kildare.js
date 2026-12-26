@@ -37,6 +37,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the road's surfaces (Core: def.surf, m after the start line): gravel (makadam) where OSM's raceways are gravel, the rallycross's own: the
     // double right after the start and the gravel straight up the west side; asphalt elsewhere
     surf: [[57.5, 129.5, "makadam"], [579.6, 814.4, "makadam"]],
+    // the relief across the two gravel stretches (js/makadam-relief.js, the user 24. 12. 2026: every gravel road as Killar's); the asphalt between
+    // them stays smooth, the relief withdraws 15 m before the surfaces meet; its own records since (recId)
+    recId: 'kildare2', cross: (t) => typeof MakadamRelief !== 'undefined' ? MakadamRelief.cross({ K: 1.0, seed: 4501 })(t) : null,
     // the commentator's own lines (Comm, game.js ownLine): a race of one lap; the longer races use the common welcome and start
     comm: {
       introOne: ["Welcome to {track}, a short rallycross track west of Dublin! One lap of tarmac and gravel, and you start {grid}.", "Here we are in County Kildare. Just over a kilometre, two hairpins and two stretches of gravel. One lap, and you line up {grid}.", "Welcome to {track}! Flat and tight, {cars} cars on one short lap. You start {grid}, so make every corner count!"],

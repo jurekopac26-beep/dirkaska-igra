@@ -4,7 +4,8 @@
 // circuit) and Tianmen (an open road) take it, every road mesh and the lines; the same world built without it has as many meshes and
 // vertices (no draw call and no vertex more), and the picture from the chase camera changes only with the wear's strengths (the same frame
 // twice is the same picture); Livorno's centre line by the country's rules (World.cesta.crte: Italy, white, dashes and solid before the
-// bends); every track of PROGE is in the game and its country in the table of markings; a track not in PROGE is built as before (Jezero);
+// bends); every track of PROGE is in the game and its country in the table of markings; a frozen track is built as before (Jezero; the other
+// tracks not in PROGE take a default wear: cesta-povrsina.test.mjs);
 // on NIZKA the programs compile too; no errors.
 // The second piece (docs/realizem.md »E0, drugi kos«): an open road's asphalt ends in a broken edge in the road's shader, the shoulder's
 // gravel in the bites (Tianmen: the profile 4096 x 2, most of the two edges broken, every line mesh with its place on the road, ceSO, and
@@ -84,12 +85,12 @@ try {
   T.check('Spa: the wear shows from the chase camera (the picture changes with its strengths, and only with them: the same frame twice the same picture)',
     pic.plain > pic.px * 0.02 && pic.same <= pic.px * 0.002 && pic.back <= pic.px * 0.002, JSON.stringify(pic));
 
-  // a track not in the table is built as before; and Spa without the look (taken out of the table for one build): as many meshes and
+  // a frozen track, not in the table, is built as before; and Spa without the look (taken out of the table for one build): as many meshes and
   // vertices (no draw call and no vertex more), the builder's material on the road
-  const off = await page.evaluate(() => { const C = World.cesta, keep = C.PROGE.spa; delete C.PROGE.spa; return !!keep && (window.__cestaSpa = keep, true); });
+  const off = await page.evaluate(() => { const C = World.cesta, keep = C.PROGE.spa; C.PROGE.spa = null; return !!keep && (window.__cestaSpa = keep, true); });
   await startTrack(page, 'jezero');
   const jez = await look(page);
-  T.check('a track not in the table (Jezero) is built as before: nothing takes the look', jez.cesta === null && jez.road === 0 && jez.paint === 0 && jez.plain > 0, JSON.stringify(jez));
+  T.check('a frozen track, not in the table (Jezero), is built as before: nothing takes the look', jez.cesta === null && jez.road === 0 && jez.paint === 0 && jez.plain > 0, JSON.stringify(jez));
   await startTrack(page, 'spa');
   const spa0 = await look(page);
   await page.evaluate(() => { World.cesta.PROGE.spa = window.__cestaSpa; });
