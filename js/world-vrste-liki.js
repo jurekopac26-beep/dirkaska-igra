@@ -282,7 +282,14 @@
     smreka: (L, r, m) => iglavec(L, r, m, { K: 11, b: 10, manj: 5, vrh: 0.9, cez: 2, pas: 0.42, obl: t => Math.pow(1 - t, 0.9), povesi: 0.2, cel: 'smreka', s: 1, jedro: 0.34, barva: [1.32, 1.02, 0.74] }),
     jelka: (L, r, m) => iglavec(L, r, m, { K: 11, b: 10, manj: 3, vrh: 0.92, cez: 1.7, pas: 0.3, obl: t => Math.pow(1 - t, 0.62), povesi: 0.05, cel: 'smreka', s: 0.96, jedro: 0.4, barva: [1.2, 1.02, 0.8] }),
     macesen: (L, r, m) => iglavec(L, r, m, { K: 11, b: 6, manj: 1.2, vrh: 0.92, obl: t => Math.pow(1 - t, 0.78), dvig: 0.03, povesi: 0.2, sir: 0.25, cel: 'smreka', zv: 0.42, s: 0.98, jedro: 0 }),
-    cedra: (L, r, m) => iglavec(L, r, m, { K: 10, b: 5, manj: 1, vrh: 0.92, obl: t => 0.96 * Math.pow(1 - t * t, 0.72), dvig: 0.24, povesi: -0.16, sir: 0.42, cel: 'smreka', zv: 0.18, s: 0.86, jedro: 0.56, d: 0.017 }),
+    cedra: (L, r, m) => {   // japonska cedra: ravno deblo, ozka stožčasta krošnja iz zaobljenih šopov, zloženih drug čez drugega
+      const { H, R } = m, f = Math.min(m.foot, 0.34 * H), n = 58, g0 = R * 0.46 + (H - f) * 0.062; deblo(L, m, 0.014, H * 0.95, 5, r, 0);
+      L.cev([[0, f + 0.05 * H, 0], [0, mes(f, H, 0.4), 0], [0, H * 0.9, 0]], [R * 0.5, R * 0.42, R * 0.05], 6, m.list, 0.7, 0.9, 'gosto');
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n, a = k * ZK + r() * 0.5, C = Math.cos(a), S = Math.sin(a), g = g0 * (1 - 0.55 * t) * (0.85 + 0.3 * r()), q = Math.max(0, R * Math.pow(1 - t * t, 0.62) - g * 0.45) * (0.86 + 0.24 * r());
+        L.kar('cipresa', C * q, mes(f, H * 0.965, Math.pow(t, 0.88)), S * q, g, (r() - 0.5) * 0.9, (r() - 0.5) * 0.5, (r() - 0.5) * 0.4, nor(C * 0.85, 0.55, S * 0.85), 0.58 + 0.14 * t, 1.02 + 0.06 * t);
+      }
+    },
     bor: (L, r, m) => borovec(L, r, m, { f: 0.44, vrh: 0.92, n: 10, g: 0.44, h: 0.62, p: 4, obl: zvon(0.26, 0.9), d: 0.017 }),
     cemprin: (L, r, m) => borovec(L, r, m, { f: 0.16, vrh: 0.93, n: 14, g: 0.44, h: 0.8, p: 4, obl: zvon(0.3, 0.95), d: 0.02, jedro: 0.5, s0: 0.46 }),
     alepski: (L, r, m) => borovec(L, r, m, { f: 0.34, vrh: 0.9, n: 11, g: 0.48, h: 0.66, p: 4, obl: zvon(0.34, 0.86), d: 0.02, jedro: 0.42 }),
@@ -331,10 +338,11 @@
       for (let k = 0; k < 5; k++) { const a = (k + r() * 0.4) / 5 * TAU; veja(L, d(H * (0.36 + 0.03 * k)), [Math.cos(a) * R * 0.62, H * 0.86, Math.sin(a) * R * 0.62], 0.016 * H, 0.006 * H, 0.55); }
       for (let k = 0; k < 17; k++) { const g = k > 10, n = g ? 6 : 11, j = g ? k - 11 : k, q = Math.sqrt((j + 0.35) / n) * R * 0.66, a = k * ZK + 1, x = Math.cos(a) * q, z = Math.sin(a) * q, v = R * (0.4 + 0.08 * r()), y = H * ((g ? 0.86 : 0.955) - 0.085 * (q / R) * (q / R)) - (j % 3) * 0.018 * H, b = r() * TAU, c = Math.cos(b) * v, s = Math.sin(b) * v, k1 = -x / R * 0.22, k2 = -z / R * 0.22, w = g ? 0.6 : 1;
         L.pl('akacija', x, y, z, [c, c * k1 + s * k2, s], [-s, -s * k1 + c * k2, c], [x / R * 0.7, 0.75, z / R * 0.7], w, w); } },
-    bambus: (L, r, m) => { const { H, R } = m; for (let k = 0; k < 12; k++) { const a = k * ZK, q = R * 0.24 * Math.sqrt((k + 0.3) / 12), C = Math.cos(a), S = Math.sin(a), h = H * (0.78 + 0.2 * r()), o = R * (0.35 + 0.3 * r()), T = [[C * q, 0, S * q], [C * (q + o * 0.3), h * 0.6, S * (q + o * 0.3)], [C * (q + o), h, S * (q + o)]];
+    bambus: (L, r, m) => { const { H, R } = m, sv = (m.list[0] + m.list[1] + m.list[2]) / 3; m.list = m.list.map((x, i) => mes(x, sv, 0.16) * [0.62, 0.7, 0.74][i]); m.lub = m.list.map((x, i) => mes(x, sv, 0.2) * [1.12, 1.08, 1][i]);   // stebla zelena, listje umirjeno
+      for (let k = 0; k < 12; k++) { const a = k * ZK, q = R * 0.24 * Math.sqrt((k + 0.3) / 12), C = Math.cos(a), S = Math.sin(a), h = H * (0.78 + 0.2 * r()), o = R * (0.35 + 0.3 * r()), T = [[C * q, 0, S * q], [C * (q + o * 0.3), h * 0.6, S * (q + o * 0.3)], [C * (q + o), h, S * (q + o)]];
         L.cev(T, [0.0085 * H, 0.007 * H, 0.002 * H], 3, null, 0.8, 1.1);
-        for (let j = 0; j < 3; j++) { const t = 0.42 + 0.25 * j, e = [C * mes(q, q + o, t * t) + (r() - 0.5) * R * 0.25, h * (t + 0.04), S * mes(q, q + o, t * t) + (r() - 0.5) * R * 0.25], b = a + (r() - 0.5) * 2.4, w = R * (0.44 - 0.05 * j), n = 0.4 + 0.3 * r();
-          L.pl('bambus', e[0], e[1], e[2], [-Math.sin(b) * w, 0, Math.cos(b) * w], [Math.cos(b) * w * n, w * 0.95, Math.sin(b) * w * n], [C * 0.8, 0.5, S * 0.8], 0.6 + 0.13 * j, 0.82 + 0.13 * j); } } },
+        for (let j = 0; j < 3; j++) { const t = 0.42 + 0.25 * j, e = [C * mes(q, q + o, t * t) + (r() - 0.5) * R * 0.25, h * (t + 0.04), S * mes(q, q + o, t * t) + (r() - 0.5) * R * 0.25], w = R * (0.5 - 0.05 * j), n = 0.4 + 0.3 * r();
+          L.kar('bambus', e[0], e[1], e[2], w * (0.95 + 0.3 * r()), (r() - 0.5) * 0.7, (r() - 0.5) * 0.6, n - 0.55, nor(C * 0.8, 0.55, S * 0.8), 0.62 + 0.12 * j, 0.86 + 0.1 * j); } } },
     grm: (L, r, m) => { const { H, R } = m; for (let k = 0; k < 4; k++) { const a = (k + r() * 0.3) / 4 * PI, C = Math.cos(a), S = Math.sin(a), q = (k % 2 ? 1 : -1) * R * 0.16; L.pl('grm', -S * q, H * 0.47, C * q, [C * R * 0.98, 0, S * R * 0.98], [-S * q * 0.6, H * 0.5, C * q * 0.6], [-S * q * 2 / R, 0.7, C * q * 2 / R], 0.6, 1.02); }
       grozd(L, r, 'list', 0, H * 0.36, 0, R * 0.95, H * 0.62, 7, 0.5, 0.56, 1.02, 0.6, 0.15); L.jedro(0, H * 0.34, 0, R * 0.62, H * 0.42, 5, 0.8); },
     makija: (L, r, m) => { const { H, R } = m; grozd(L, r, 'list', 0, H * 0.36, 0, R, H * 0.72, 15, 0.42, 0.5, 1.02, 0.7, 0.35); L.jedro(0, H * 0.36, 0, R * 0.72, H * 0.44, 6, 0.74); },
