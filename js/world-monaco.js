@@ -41,9 +41,12 @@
     return i < 0 || j < 0 || i >= l.nx || j >= l.nz ? 0 : P.lc[j * l.nx + i];
   }
   const tunK = (s) => sstep(P.ts0 - 30, P.ts0, s) * sstep(P.ts1 + 30, P.ts1, s);   // 1 v predoru, 0 zunaj
+  // brežina med zgornjo in pristaniško cesto pri 2200–2350 m: tla ob spodnji cesti (v 8-metrski mreži bi sicer obveljala zgornja cesta), nad njimi stojijo stavbe (DOD)
+  const POD = [[274, 37.2], [300, 39.2], [331, 38], [331, 42], [322, 46], [300, 46], [274, 42]];
   function H(x, z) {
     if (!P) prep();
     if (inSea(x, z)) return -12;
+    if (x > 274 && x < 332 && z > 36 && z < 47 && inPoly(POD, x, z)) return 2.4;
     const d0 = Math.max(1.4, demAt(x, z)), n = nearest(x, z);
     if (n.i < 0) return d0;
     const dist = Math.max(0, Math.abs(n.lat) - n.bar), hy = T.hy[n.i], tk = tunK(n.i * T.ds);
@@ -326,9 +329,12 @@
 
     /* ---- stavbe: obrisi po OSM, višine po oznakah (ali ocena po vrsti) ---- */
     const polys = [], bGrid = new Map(), BC = 48, bKey = (i, j) => i * 4096 + j;
-    for (const b of D.bld) { const pts = []; let cx = 0, cz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    // stavbe, ki jih podatki izpuščajo, ker po OpenStreetMap segajo v pas ceste ali so narisane v kosih (© sodelavci OSM, ODbL): tu odrezane 1,5 m za ograjo. Zadnje število je višina strehe v dm:
+    // tri na brežini med zgornjo in pristaniško cesto imajo streho v ravnini zgornje ceste (po OSM čez njo teče pešpot; natančna višina je ocena, prav tako višine brez oznake nadstropij), stavba pri 720 m ima po OSM tri nadstropja nad cesto
+    const DOD = [[2584, 280, 250, 0, [0, 0, 181, 53, 269, 74, 256, 161, -11, 142], 274], [2879, 359, 280, 0, [0, 0, 131, 19, 220, 19, 307, 10, 343, 29, 330, 144, -13, 92], 308], [3224, 387, 300, 0, [0, 0, -10, -21, 91, -47, 216, 4, 256, 15, 245, 31, 216, 31, 154, 46, 104, 71, 61, 111, 27, 109, 31, -2], 329], [-471, 1403, 130, 0, [0, 0, -20, 117, -39, 147, -62, 152, -157, 127, -142, 37, -113, 43, -100, -16, -16, -2], 0], [3815, -355, 105, 0, [0, 0, 27, 42, 53, 60, 53, 75, 43, 85, -17, 87, -3, 287, -17, 300, -140, 325, -213, 237, -225, 187, -215, 177, -117, 160], 455], [375, 5091, 65, 0, [0, 0, 45, 0, 88, 38, 88, 70, 73, 83, -174, 90, -184, 80, -187, 15, -177, 5], 0]];
+    for (const b of D.bld.concat(DOD)) { const pts = []; let cx = 0, cz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       for (let k = 0; k < b[4].length; k += 2) { const x = (b[0] + b[4][k]) / 10, z = (b[1] + b[4][k + 1]) / 10; pts.push([x, z]); cx += x; cz += z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-      const p = { pts, cx: cx / pts.length, cz: cz / pts.length, h: b[2] / 10, kind: b[3], x0, x1, z0, z1 }; polys.push(p);
+      const p = { pts, cx: cx / pts.length, cz: cz / pts.length, h: b[2] / 10, kind: b[3], x0, x1, z0, z1, nov: b.length > 5, vrh: (b[5] || 0) / 10 }; polys.push(p);
       for (let i = Math.floor(x0 / BC); i <= Math.floor(x1 / BC); i++) for (let j = Math.floor(z0 / BC); j <= Math.floor(z1 / BC); j++) { const k = bKey(i, j); let a = bGrid.get(k); if (!a) bGrid.set(k, a = []); a.push(p); } }
     const inBld = (x, z, m) => { const a = bGrid.get(bKey(Math.floor(x / BC), Math.floor(z / BC))); if (!a) return false; for (const p of a) if (x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m && (inPoly(p.pts, x, z) || (m > 0 && (inPoly(p.pts, x + m, z) || inPoly(p.pts, x - m, z) || inPoly(p.pts, x, z + m) || inPoly(p.pts, x, z - m))))) return true; return false; };
     // strehe treh stavb nad predorom: vrt s potmi in klopmi, travni pasovi in bazen po OpenStreetMap (© sodelavci OSM, ODbL; decimetri); lega gredic, grmov in dreves je ocena.
@@ -360,11 +366,13 @@
     // ali zunanja stran stene gleda na katero od točk proge (rezerva 25 m za kamero ob cesti); druge se ne rišejo in ne mečejo sence
     const TS = []; for (let s = 0; s < T.len; s += 20) { const i = T.idx(s); TS.push(T.px[i], T.pz[i]); }
     const seen = (x, z, ox, oz) => { for (let k = 0; k < TS.length; k += 2) if ((TS[k] - x) * ox + (TS[k + 1] - z) * oz > -25) return true; return false; };
-    for (const p of polys) { const n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3 || p.cx < d.x0 + 30 || p.cz < d.z0 + 30 || p.cx > d.x0 + (d.nx - 1) * d.cell - 30 || p.cz > d.z0 + (d.nz - 1) * d.cell - 30) continue;   // zunaj višinskega modela ni tal
+    const R1 = R, RB1 = RB, RN = rng(8123);   // dodane stavbe imajo svoje zaporedje naključnih števil, da druge ostanejo enake
+    for (const p of polys) { const R = p.nov ? RN : R1, RB = p.nov ? RN : RB1, n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3 || p.cx < d.x0 + 30 || p.cz < d.z0 + 30 || p.cx > d.x0 + (d.nx - 1) * d.cell - 30 || p.cz > d.z0 + (d.nz - 1) * d.cell - 30) continue;   // zunaj višinskega modela ni tal
       const k = p.kind & 7, inT = !!(p.kind & 8), near = dd < 120 && inB(p.cx, p.cz, 0);
       if (k === 4) { dive.push(p); continue; }   // skakalni stolp ob bazenu (man_made=tower, tower:type=diving): riše se pri bazenih
       let g0 = 1e9, g1 = -1e9; for (const [x, z] of p.pts) { const y = gy(x, z); g0 = Math.min(g0, y); g1 = Math.max(g1, y); }
       let bot = g0 - (near ? 0.8 : 4), top = Math.max(gy(p.cx, p.cz), (g0 + g1) / 2, g1 - 1) + p.h;
+      if (p.vrh) { top = p.vrh; g1 = top - 3.1; }
       if (inT) { const nn = nearest(p.cx, p.cz); bot = (nn.i >= 0 ? HYi(nn.i) : g0) + 7.0; top = bot + p.h; }
       let col = k === 2 ? vary([0.93, 0.92, 0.89], R, 0.06) : k === 1 ? [0.92, 0.87, 0.76] : k === 3 ? [0.74, 0.74, 0.74] : vary(WALLC[Math.floor(R() * WALLC.length)], R, 0.05);
       const st = k === 0 && !inT ? RB() : 0, si = k !== 0 || inT ? -1 : (p.x1 - p.x0) * (p.z1 - p.z0) > 2600 ? (st < 0.6 ? 1 : 2) : p.h >= 30 ? (st < 0.72 ? 2 : 3) : p.h >= 20 ? (st < 0.32 ? 0 : st < 0.58 ? 1 : st < 0.82 ? 2 : 3) : st < 0.42 ? 0 : st < 0.84 ? 1 : 3,   // vrsta pročelja po višini (OSM): stolpnice z ložami, nižje hiše z okni in polkni (ocena)
