@@ -319,7 +319,7 @@
       flags: { stand: [{ se: 0.65, sc: 0.2, tm: 0.15 }, { se: 0.5, sc: 0.2, tm: 0.15, rb: 0.15 }], ga: { se: 0.55, sc: 0.2, tm: 0.15, rb: 0.1 }, camp: { se: 0.7, sc: 0.3 }, pole: 'se', podium: 'se' },
       vid: [], poles: [-100, 100, -1], runoff: ['KÅGERÖD', 'SKÅNE', 'SVERIGE'], straight: [-150, 120, -1],
       farms: 0, farm: { wall: [0.94, 0.93, 0.88], roof: [0.55, 0.22, 0.15], end: [0.93, 0.92, 0.87], barn: [0.62, 0.3, 0.22], barnRoof: [0.52, 0.22, 0.15], barnEnd: [0.6, 0.29, 0.21] },   // a Skåne farm: the white limewashed house and a red-brick barn, both under red tiles (docs/proge/kagerod-raziskava.md)
-      tvSkip: [1, 3, 4, 6, 8, 9, 10], tvAt: { 7: [42, 70] }, recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
+      tvSkip: [1, 3, 4, 6, 8, 9, 10], tvAt: { 7: [42, 70], 11: [-60, -80] }, recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
       colMod: (P) => (x, z, c) => {   // Skåne in summer: the meadows lush, in lighter and darker patches, buttercups and cow parsley; the farmland's crops
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.92 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
         c[0] *= k * 0.98; c[1] *= k * 1.01; c[2] *= k * 0.95;
@@ -436,6 +436,11 @@
     // (the ground's own materials take it for render.js's seasonWorld, which lays its own picture only where none is set)
     { const gm = out.ground && out.ground.children[0] && out.ground.children[0].material, S = new Map(); if (gm && gm.map) out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [])
       if (m.map === gm.map && !m.userData.snowMap) { if (!S.has(m.map)) S.set(m.map, snowAs(m.map)); m.userData.snowMap = S.get(m.map); } }); }
+    // the verges' green tint under the snow off (render.js leaves an eighth of it: the strip by the asphalt lay pale green beside the white
+    // meadow and run-offs); their mown stripes only just to be seen
+    { const gm = out.ground && out.ground.children[0] && out.ground.children[0].material; if (gm) out.root.traverse(o => { const ca = o.isMesh && o.parent !== out.ground && o.material === gm && o.geometry && o.geometry.attributes.color; if (!ca || ca.noSeason) return;
+      for (let v = 0; v < ca.count; v++) { const f = 0.93 + 0.05 * clamp((ca.getX(v) + ca.getY(v) + ca.getZ(v)) / 3, 0, 1.4); ca.setXYZ(v, 0.93 * f, 0.95 * f, 0.98 * f); }
+      ca.noSeason = true; ca.needsUpdate = true; }); }
     const done = new Set();
     out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
       if (done.has(m) || !m.map || m.map !== tex.sand) continue; done.add(m);
