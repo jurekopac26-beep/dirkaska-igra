@@ -970,12 +970,13 @@
       const RV = rng(8161), grassC = [[0.3, 0.37, 0.14], [0.36, 0.4, 0.16], [0.43, 0.43, 0.2], [0.5, 0.47, 0.25]], tipC = [0.62, 0.6, 0.36];
       const tri = (g, a, b, c, ca, cb, cc) => g.triN(a, b, c, UPN, UPN, UPN, ca, cb || ca, cc || ca);
       const blade = (g, x, y, z, h, a, lean, bw, c0, c1) => { const ca = Math.cos(a), sa = Math.sin(a); tri(g, [x - sa * bw, y, z + ca * bw], [x + sa * bw, y, z - ca * bw], [x + ca * h * lean, y + h, z + sa * h * lean], c0, c0, c1); };
-      const tuft = (g, x, y, z, h) => { const c0 = grassC[Math.floor(RV() * grassC.length)]; for (let k = 0; k < 3; k++) blade(g, x, y, z, h * (0.7 + RV() * 0.5), RV() * TAU, 0.2 + RV() * 0.3, 0.05 + RV() * 0.04, c0, tipC); };
+      const tuft = (g, x, y, z, h) => { const c0 = grassC[Math.floor(RV() * grassC.length)], bl = World.podrast && World.podrast.sop(0, x, y, z, 0.34, h * 0.9, c0, x) ? () => {} : blade; for (let k = 0; k < 3; k++) bl(g, x, y, z, h * (0.7 + RV() * 0.5), RV() * TAU, 0.2 + RV() * 0.3, 0.05 + RV() * 0.04, c0, tipC); };
       const spike = (g, x, y, z, h, wd, col, top) => { const a = RV() * Math.PI, ca = Math.cos(a) * wd, sa = Math.sin(a) * wd, mL = [x - ca, y + h * 0.5, z - sa], mR = [x + ca, y + h * 0.5, z + sa];   // fireweed: a flat spindle
         tri(g, [x, y, z], mR, mL, [0.24, 0.36, 0.13], col, col); tri(g, mL, mR, [x, y + h, z], col, col, top); };
       const umbel = (g, x, y, z, h, col) => { blade(g, x, y, z, h, RV() * TAU, 0.05, 0.04, [0.24, 0.36, 0.13], [0.3, 0.42, 0.16]);   // a stem with a flat head of small flowers
-        const r = 0.1 + RV() * 0.06, a0 = RV() * TAU, cy = y + h; for (let k = 0; k < 3; k++) { const a = a0 + k / 3 * TAU, b = a0 + (k + 1) / 3 * TAU; tri(g, [x, cy + 0.03, z], [x + Math.cos(a) * r, cy, z + Math.sin(a) * r], [x + Math.cos(b) * r, cy, z + Math.sin(b) * r], col); } };
-      const dome = (g, x, y, z, r, h, c, n) => { const a0 = RV() * TAU, top = [x, y + h, z], cT = [c[0] * 1.25, c[1] * 1.2, c[2] * 1.2];   // a low dome of dwarf shrubs
+        const r = 0.1 + RV() * 0.06, a0 = RV() * TAU, cy = y + h; for (let k = 0; k < 3; k++) { const a = a0 + k / 3 * TAU, b = a0 + (k + 1) / 3 * TAU; const m = World.podrast && World.podrast.cvetje(true) ? 0.7 : 0, u = x + Math.cos(a) * r * m, v = z + Math.sin(a) * r * m, e = m ? r * 0.45 : r; tri(g, [u, cy + 0.03, v], [u + Math.cos(a) * e, cy, v + Math.sin(a) * e], [u + Math.cos(b) * e, cy, v + Math.sin(b) * e], col); } };
+      const dome = (g, x, y, z, r, h, c, n) => { const a0 = RV() * TAU, top = [x, y + h, z], cT = [c[0] * 1.25, c[1] * 1.2, c[2] * 1.2];   // a low dome of dwarf shrubs (js/world-podrast.js: small bushes instead)
+        if (World.podrast && World.podrast.sop(1, x, y, z, r, h * 1.4, c, a0)) return;
         for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, b = a0 + (k + 1) / n * TAU; tri(g, [x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], top, c, c, cT); } };
       const FIRE = [0.82, 0.3, 0.58], FIRET = [0.92, 0.5, 0.7], YARROW = [0.9, 0.88, 0.8], BELL = [0.45, 0.5, 0.86];
       const BIL = [[0.13, 0.26, 0.1], [0.16, 0.3, 0.11], [0.19, 0.31, 0.12]], LING = [0.12, 0.22, 0.09], HEATH = [0.36, 0.26, 0.3], FERN = [0.24, 0.42, 0.14], FERNT = [0.34, 0.5, 0.2];
