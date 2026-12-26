@@ -329,7 +329,7 @@
     const R = rng(seed), p = [], nn = [], cc = [];
     for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, t = k * 2.39996 + R() * 0.6, c = Math.cos(t), s = Math.sin(t), r = 0.03 + 0.09 * R(), l = 0.14 + 0.32 * Math.sqrt(f), h = (1 - 0.7 * f) * (0.8 + 0.3 * R()), w = 0.1 + 0.05 * R(), q = 0.86 + 0.28 * R(), dry = R() < 0.42;
       p.push(c * r - s * w, -0.14, s * r + c * w, c * r + s * w, -0.14, s * r - c * w, c * (r + l), h, s * (r + l));
-      const a = unit([c * 0.4, 1, s * 0.4]), b = unit([c * 0.7, 1, s * 0.7]), F = dry ? [0.25, 0.23, 0.15] : [0.15, 0.19, 0.11], E = (dry ? [0.68, 0.65, 0.48] : [0.48, 0.55, 0.35]).map(v => v * q); nn.push(...a, ...a, ...b); cc.push(...F, ...F, ...E); }
+      const a = unit([c * 0.4, 1, s * 0.4]), b = unit([c * 0.7, 1, s * 0.7]), F = dry ? [0.25, 0.23, 0.15] : [0.15, 0.19, 0.11], E = (dry ? [0.62, 0.63, 0.45] : [0.46, 0.54, 0.34]).map(v => v * q); nn.push(...a, ...a, ...b); cc.push(...F, ...F, ...E); }
     return geoOf(p, nn, cc);
   }
   // the shared tufts and flower cushions in these shapes, and more tussocks in clumps along both sides of the road, where the camera sees the ground from near
@@ -344,7 +344,7 @@
     const one = (x, z, w, h, d, e, on) => { const lc = API.vrLC(x, z), v = vrNear(x, z), off = v.d - T.w, dd = on && v.i >= 0 ? v.d - (v.lat > 0 ? T.br[v.i] : T.bl[v.i]) : v.dd;
       if (on ? off < 0.55 || dd > -0.1 : dd < 0.15) return; if (((lc === 4 || lc === 7) && d < 0.7) || inLake(x, z) || pathNear(x, z) < 0.6 || excluded(x, z, 0) || pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 0.6)) return;
       const sl = Math.hypot(caGround(x + 1.5, z) - caGround(x - 1.5, z), caGround(x, z + 1.5) - caGround(x, z - 1.5)) / 3; if (sl > 0.95) return;
-      const y = top(x, z); ic.add(x, y - 0.02, z, d * 97, w, h, [0.84 + 0.3 * d, 0.9 + 0.14 * e, 0.84 + 0.12 * e]); st.tussocks++; if (on) st.verge++; };
+      const y = top(x, z); ic.add(x, y - 0.02, z, d * 97, w, h, [0.88 + 0.1 * d, 0.92 + 0.12 * e, 0.86 + 0.1 * e]); st.tussocks++; if (on) st.verge++; };
     for (let s = 1; s < T.len - 1; s += 1.2) for (const side of [-1, 1]) {
       const i = T.idx(s), wv = (side > 0 ? T.br[i] : T.bl[i]) - T.w, r1 = R(), r2 = R(), r3 = R(), r4 = R(), n = 3 + Math.floor(R() * 5), m = Math.min(5, 1 + Math.floor(R() * wv * 0.55));
       if (r1 < (few ? 0.3 : 0.62)) { const [cx, cz] = onSide(s + r4 - 0.5, side, 0.2 + 8.6 * Math.pow(r2, 1.3));
@@ -685,7 +685,7 @@
 		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
 		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
 		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb ), S2 = texture2D( bgT, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013 );
-		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = max( 1.0 - smoothstep( 0.5, 0.74, N.y ), tp );
+		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp );
 		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp );
 ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
 		c = mix( c, vec3( 0.42, 0.46, 0.29 ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * ( 1.0 - smoothstep( 2.0, 4.0, dE ) ) ); g = mix( g, 1.0 - gr, by * ( 1.0 - smoothstep( 2.0, 4.0, dE ) ) );
@@ -696,7 +696,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
 		float wet = smoothstep( 0.56, 0.7, texture2D( bgT, rk * vec2( 0.11, 0.012 ) + vec2( 0.0, 0.2 ) ).a ) * ( 1.0 - tp );
 		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb ) * ( 1.0 - 0.35 * wet );
-		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.4, 0.52, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + st * 0.14 - 0.03 ), g );
+		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR );
 		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * kb - S2.g * kg ) * 2.1, bgR ) * ( 1.0 - sn ); bgR *= 1.0 - sn;
 		${own ? 'diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
@@ -817,7 +817,9 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
       const wall = (i, w) => { const c = Pt(i, (T.br[i] - T.bl[i]) / 2, 0), W = T.bl[i] + T.br[i] + 2 * E - 0.2, ang = Math.atan2(T.tz[i], T.tx[i]);
         let yg = 1e9; for (const o of [-T.bl[i], 0, T.br[i]]) { const q = Pt(i, o, 0); yg = Math.min(yg, caGround(q[0], q[2])); }
         const top = T.hy[i] + Y1 - 0.02; if (top - yg < 0.4) return false;
-        box(scen.get(c[0], c[2]), c[0], yg - 0.6, c[2], w, top - yg + 0.6, W * (w > 1.1 ? 1 : 0.8), ang, AB, null, true); return true; };
+        const gb = scen.get(c[0], c[2]), Wp = W * (w > 1.1 ? 1 : 0.62), nl = Math.max(1, Math.round((top - yg) / 1.6)), hl = (top - 0.45 - yg + 0.6) / nl;   // (cast in lifts ~1.6 m high, each a little narrower than the one under it, darker towards the damp foot)
+        for (let k = 0; k < nl; k++) { const u = nl > 1 ? k / (nl - 1) : 1, q = 0.7 + 0.2 * u + 0.06 * (k % 2), e = 0.05 * (nl - k); box(gb, c[0], yg - 0.6 + hl * k, c[2], w + e, hl, Wp + e, ang, [AB[0] * q * (0.94 + 0.06 * u), AB[1] * q, AB[2] * q * (0.9 + 0.1 * u)], null, true); }
+        box(gb, c[0], top - 0.45, c[2], w + 0.3, 0.45, Wp + 0.4, ang, AB, null); return true; };
       wall(lo, 1.2); wall(hi, 1.2);
       const len = Math.abs(b - a), np = Math.floor(len / 22);
       for (let k = 1; k <= np; k++) if (wall(Math.round(lo + (hi - lo) * k / (np + 1)), 1.0)) st.piers++;
@@ -1022,13 +1024,37 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
       sheet(q, null); }
   }
 
+  // the paths' and gravel sheets' ground: schist grit from this file's texture; a trodden path and the two ruts of a cart track with a ragged
+  // edge, the real turf standing between and beside them (pu: metres across, half width, kind, share of a mouth's pale gravel)
+  function pathMat(m) {
+    const key = m.customProgramCacheKey(), t = tlaMap();
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.bgT = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pu;\nvarying vec4 vPu;\nvarying vec2 vPx;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvPu = pu; vPx = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec4 vPu;\nvarying vec2 vPx;').replace('#include <color_fragment>', `#include <color_fragment>
+	{	vec4 md = texture2D( bgT, vec2( vPx.y, - vPx.x ) * 0.071 ), a = texture2D( bgT, vPx * 0.25 ), h = texture2D( bgT, vPx.yx * 0.61 + 0.37 );
+		vec3 c = vColor * vec3( 0.57, 0.48, 0.38 ); float e = 1.0;
+		if ( vPu.z > 0.5 ) {
+			float n = ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.3 + ( 0.36 - a.r ) * 0.55, u = abs( vPu.x );
+			e = vPu.z > 1.5 ? 0.36 * vPu.y - abs( u - 0.8 * vPu.y ) + n * 0.8 : vPu.y - u + n;
+			e = max( e, ( vPu.w - 0.25 ) * 1.6 + 1.5 * vPu.y - u + n );
+			if ( e < 0.0 ) discard;
+			c = mix( vec3( 0.3, 0.32, 0.2 ), c, smoothstep( 0.0, 0.2, e ) );
+		}
+		c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.75 );
+		diffuseColor.rgb = diffuse * c * ( 0.5 + 0.75 * a.g + 0.95 * h.g ) * ( 0.86 + 0.28 * md.a );
+	}`);
+    };
+    m.customProgramCacheKey = () => key + 'baleaPot'; m.needsUpdate = true;
+  }
   function paths(root, P, inLake, top, vergeAt) {
     if (!TEX || !TEX.makadam || !PATHS.length) return;
     const STEP = 3, TAPER = 12, DIRT = tint(0.42, 0.385, 0.33), FAINT = tint(0.39, 0.38, 0.29), RUT = tint(0.45, 0.42, 0.365), MID = tint(0.33, 0.36, 0.21), PAVE = tint(0.5, 0.48, 0.44), LANE = [0.78, 0.78, 0.78], WORN = [0.62, 0.61, 0.58], GRIT = tint(0.49, 0.465, 0.42), PALE = tint(0.6, 0.56, 0.49);
     const PROF = [   // (the cross-sections: few vertices, the phone's budget; a: on the asphalt's own mesh; y: the lift, the lanes over the paths that cross them)
-      { o: [-0.45, 0.45], c: [DIRT, DIRT] },
-      { o: [-0.3, 0.3], c: [FAINT, FAINT] },
-      { o: [-1.4, -0.3, 0.3, 1.4], c: [RUT, MID, MID, RUT] },
+      { o: [-0.85, 0.85], c: [DIRT, DIRT], k: 1, w: 0.42 },   // (k: 1 a trodden path, 2 a cart track's two ruts, drawn in the shader with the turf between and beside them; w: its half width, the ribbon wider for the ragged edge)
+      { o: [-0.7, 0.7], c: [FAINT, FAINT], k: 1, w: 0.26 },
+      { o: [-1.75, -0.6, 0.6, 1.75], c: [RUT, RUT, RUT, RUT], k: 2, w: 1 },
       { o: [-0.8, 0.8], c: [PAVE, PAVE] },
       { o: [-2, -1.7, 0, 1.7, 2], c: [WORN, LANE, LANE, LANE, WORN], a: 1, y: 0.12 },
       { o: [-1.3, 0, 1.3], c: [GRIT, GRIT, GRIT], y: 0.1 }];
@@ -1050,7 +1076,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
     const solid = (x, z) => Math.hypot(x - METEO[0], z - METEO[1]) < 5.5 || Math.hypot(x - KIOSK[0], z - KIOSK[1]) < 4.5 ||
       own.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang);
         return Math.abs(c * dx + s * dz) < b.L / 2 + 0.6 && Math.abs(-s * dx + c * dz) < b.W / 2 + 0.6; });
-    const G = [{ pos: [], col: [], uv: [], idx: [], nor: [] }, { pos: [], col: [], uv: [], idx: [], nor: [] }];
+    const G = [{ pos: [], col: [], uv: [], idx: [], nor: [], pu: [] }, { pos: [], col: [], uv: [], idx: [], nor: [], pu: [] }];
     for (const q of PATHS) {
       const pr = PROF[q[0]], n = pr.o.length, pts = [], B = G[pr.a && TEX.asphalt ? 1 : 0];
       for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
@@ -1075,7 +1101,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
             const mo = Math.max(w0 ? 1 - (D[i] - D[i0]) / (pr.a ? 12 : 24) : 0, w1 ? 1 - (D[i1] - D[i]) / (pr.a ? 12 : 24) : 0, 0), pale = pr.a ? 0 : mo;
             const fa = o0 ? Math.min(1, (D[i] - D[i0]) / Math.min(TAPER, len / 2)) : 1, fb = o1 ? Math.min(1, (D[i1] - D[i]) / Math.min(TAPER, len / 2)) : 1, f = (0.2 + 0.8 * Math.min(fa, fb)) * (1 + (pr.a ? 0.2 : 0.35) * mo);   // (a lane widens to the junction's asphalt, a track to its mouth, whose pale gravel wears off along it)
             const v0 = B.pos.length / 3;
-            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, top(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j].map((v, q) => v + (PALE[q] - v) * pale)); B.uv.push(ex / 4, -ez / 4); }
+            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, top(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j].map((v, q) => v + (PALE[q] - v) * pale)); B.uv.push(ex / 4, -ez / 4); if (pr.k) B.pu[v0 + j] = [pr.o[j] * f, pr.w * f, pr.k, pale]; }
             if (prev >= 0) { for (let j = 0; j + 1 < n; j++) B.idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += D[i] - D[i - 1]; }
             prev = v0;
             if (pr.a) {   // (the lane's gravel shoulders, under it)
@@ -1094,7 +1120,9 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
       geo.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2)); geo.setIndex(B.idx); geo.computeVertexNormals();
       for (const [i, x, y, z] of B.nor) { const l = Math.hypot(x, y, z); geo.attributes.normal.setXYZ(i, x / l, y / l, z / l); }   // (the gravel sheets' light from the ground's slope, not from their cells)
+      const pu = new Float32Array(B.pos.length / 3 * 4); B.pu.forEach((q, i) => pu.set(q, i * 4)); geo.setAttribute('pu', new THREE.BufferAttribute(pu, 4));
       const mat = new THREE.MeshPhongMaterial({ map: a ? TEX.asphalt : TEX.makadam, vertexColors: true, shininess: 4, specular: 0x0d0c0a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+      if (!a) pathMat(mat);
       const m = new THREE.Mesh(geo, mat); m.name = a ? 'lanes' : 'paths'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
     });
   }
