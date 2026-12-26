@@ -248,6 +248,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', [
         '{ float nr = 1.0 - smoothstep(50.0, 120.0, vGd), a = gNoise(vec2(vUv.x * 5.6, vUv.y * 0.85)), a2 = gNoise(vec2(vUv.x * 19.0 + 3.0, vUv.y * 1.3)), d0 = gNoise(vec2(vUv.x * 2.4 + 9.0, vUv.y * 0.4 + 3.0)), b = gNoise(vGw * 1.1 + 7.3), c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr), L = max(vColor.g, 0.01);',
         '  float q = (vColor.g - vColor.b) / L * 8.0 - 0.2, e = clamp(q, 0.0, 1.0), t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)), sh = smoothstep(0.05, 0.5, e), vk = smoothstep(0.3, 1.0, e) * 0.6; a = mix(a, 0.5, sh); a2 = mix(a2, 0.5, sh); d0 = mix(d0, 0.5, sh);',   // (no streaks on the shoulder: its picture lies another way round)
+        '  sh = clamp(-q / 1.4, 0.0, 1.0); a = mix(a, b, sh); a2 = mix(a2, 0.5, sh); d0 = mix(d0, 0.3 + b * 0.4, sh);',   // (nor in a side road\'s mouth, ustje below: there the two roads\' ways cross and the gravel is spread evenly)
         '  e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q)));',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
         '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = mix(vec3(1.16, 1.12, 0.96) * L, vColor.rgb, vk) * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26));',   // (a: streaks along the road, as the wheels and the water leave them)
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
@@ -963,10 +964,13 @@
       // the road's edge: the gravel runs on over the shoulder as far as the ditch and thins out into the verge there, here sooner, there later (edge[side][i]: the colours at the road's
       // edge, the shoulder and the ditch, in the units of the gravel's picture: VT brings the ground's there); a side road's mouth stays gravel
       const VT = [1.547, 1.611, 1.744], toR = (c) => [c[0] * VT[0], c[1] * VT[1], c[2] * VT[2]];
-      const edge = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], e = at(w), n = sstep(0.28, 0.72, P.n6(e[0], e[1]) * 0.6 + P.n4(e[0] + 31, e[1]) * 0.4), m = SB.mouthV[si][i] ? 0.15 : 1;
+      // a side road's mouth: [side][i] 1 in it, thinning out over 8 m to both sides (the gravel spread round the corner); ustje(c, f): the same gravel marked by its blue channel as a mouth's (ktRoadLook)
+      const mth = [0, 1].map(si => { const a = new Float32Array(N); for (let i = 0; i < N; i++) if (SB.mouthV[si][i]) for (let d = -4; d <= 4; d++) if (i + d >= 0 && i + d < N) a[i + d] = Math.max(a[i + d], 1 - Math.abs(d) / 5); return a; });
+      const ustje = (c, f) => f > 0 ? [c[0], c[1], lerp(c[2], c[1] * 1.15, f)] : c;
+      const edge = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], e = at(w), n = sstep(0.28, 0.72, P.n6(e[0], e[1]) * 0.6 + P.n4(e[0] + 31, e[1]) * 0.4), f = mth[si][i], m = 1 - f;
         const R = road(i, side * w), V0 = toR(vc[si][i][0]), V1 = toR(vc[si][i][1]), V = V0.map(c => c * R[1] / V0[1]);   // (V: the verge's hue as light as the gravel, so that no change of light runs along the road's edge)
-        a.push([mix3(R, V, (0.15 + 0.4 * n) * m), mix3(R, mix3(V, V0, 0.5), (0.5 + 0.45 * n) * m), mix3(R, V1, m)]); } return a; });
-      const shade = (i, o) => { const c = road(i, o), ao = Math.abs(o); return ao < w - 0.6 ? c : mix3(c, edge[o > 0 ? 1 : 0][i][0], ao > w - 0.1 ? 1 : 0.6); };
+        a.push([mix3(R, V, (0.15 + 0.4 * n) * m), mix3(R, mix3(V, V0, 0.5), (0.5 + 0.45 * n) * m), mix3(R, V1, m)].map(c => ustje(c, f))); } return a; });
+      const shade = (i, o) => { const c = road(i, o), ao = Math.abs(o), si = o > 0 ? 1 : 0; return ao < w - 0.6 ? ustje(c, mth[si][i] * (1 - sstep(0, 2.4, w - ao))) : mix3(c, edge[si][i][0], ao > w - 0.1 ? 1 : 0.6); };
       // the verge's normals, smooth across it: [side][i][k] at the road's edge and the 5 points of the cross-section, each from the two faces it joins (the last one also from the strip beyond)
       const vn = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const m = Math.max(0, i - 1), n = Math.min(N - 1, i + 1), t = [T.px[n] - T.px[m], T.hy[n] - T.hy[m], T.pz[n] - T.pz[m]], tl = Math.hypot(t[0], t[1], t[2]);
         const A = [[w, 0.01]].concat(vp[si][i]), X = sX[si][i], face = (o, h) => { const x = T.nx[i] * side * o, z = T.nz[i] * side * o, v = [(t[1] * z - t[2] * h) / tl, (t[2] * x - t[0] * z) / tl, (t[0] * h - t[1] * x) / tl]; return v[1] < 0 ? v.map(c => -c) : v; };
@@ -995,6 +999,17 @@
         const at = (i, q, c, n) => { const f = n / MM, h = mG[si][i]; return { p: Pt(i, side * lerp(q[0][0], q[1][0], f), h ? h[n] : lerp(q[0][1], q[1][1], f)), c: mix3(c[1], c[2], f) }; };
         for (let n = 0; n < MM; n++) { const a = at(i, qi, ci, n), b = at(i, qi, ci, n + 1), c = at(j, qj, cj, n + 1), d = at(j, qj, cj, n);
           g.quadUp(a.p, b.p, c.p, d.p, [a.c, b.c, c.c, d.c], [ruv(a.p), ruv(b.p), ruv(c.p), ruv(d.p)]); } };
+      // a side road's surface (g's points from n0 on) where it runs out into ours: over the mouth's gravel its colour, light and picture (in world metres) are the mouth's, so that the two are one
+      // apron of gravel, not a strip with a dark hem laid over a strip; its own streaks begin a few metres farther up
+      const zlij = (g, n0) => { const n = g.P.length / 3, U = new Float32Array(n - n0).fill(99);
+        for (let v = n0; v < n; v++) { const x = g.P[v * 3], z = g.P[v * 3 + 2]; let i = -1, m = 45 * 45;
+          for (const S of T.stubs || []) for (let k = Math.max(1, S.i0 - 22); k <= Math.min(N - 2, S.i0 + 22); k++) { const e = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (e < m) { m = e; i = k; } }
+          if (i < 0) continue;
+          const o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], si = o > 0 ? 1 : 0, u = U[v - n0] = Math.abs(o) - vp[si][i][1][0], f = 1 - sstep(-2, 2, u), R = road(i, o > 0 ? w : -w), c = v * 3;
+          for (let k = 0; k < 3; k++) g.C[c + k] = lerp(g.C[c + k], R[k], f);
+          g.C[c + 2] = lerp(g.C[c + 2], g.C[c + 1] * 1.15, (1 - sstep(3, 9, u)) * (1 - sstep(0.04, 0.09, 1 - g.C[c + 2] / Math.max(g.C[c + 1], 0.01))));
+          const dy = (T.hy[i + 1] - T.hy[i - 1]) / (2 * T.ds), N3 = [-dy * T.tx[i], 1, -dy * T.tz[i]].map((q, k) => lerp(g.N[c + k], q, f * 0.7)), l = Math.hypot(N3[0], N3[1], N3[2]) || 1; for (let k = 0; k < 3; k++) g.N[c + k] = N3[k] / l; }
+        for (let v = n0; v < n; v += 3) if (Math.max(U[v - n0], U[v - n0 + 1], U[v - n0 + 2]) < 3) for (let k = v; k < v + 3; k++) { g.U[k * 2] = g.P[k * 3] / tileL; g.U[k * 2 + 1] = -g.P[k * 3 + 2] / tileL; } };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -1009,7 +1024,7 @@
               (on ? gr : gv).quadON(a, b, c, d, ni[k], ni[k + 1], nj[k + 1], nj[k], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], C[e], C[e + 1], D[e + 1], D[e], [uv(a), uv(b), uv(c), uv(d)]); }
           }
         }
-        SB.emit(c0, c0 + 60, gr, gr, new GB());   // (the side roads whose junctions are in this chunk: gravel, as the road)
+        const n0 = gr.P.length / 3; SB.emit(c0, c0 + 60, gr, gr, new GB()); zlij(gr, n0);   // (the side roads whose junctions are in this chunk: gravel, as the road)
         addM(gr, rMat); addM(gv, gMat);
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
