@@ -159,6 +159,23 @@ Spremenjena sta samo `js/world-portobelo.js` in `tests/portobelo-obzidje.test.js
 - **Meritve** (844 × 390, NIZKA): `tools/obremenitev.mjs`, najvišji vzorec: klici 148 → 148, oglišča 467,9 → 474,6 tisoč; `perf`: 125 klicev (meja 138), 377 tisoč oglišč (meja 460 tisoč). Meje niso spremenjene.
 - **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
 
+## Videz, šesti krog (26. 12., K703, veja `proge/portobelo-videz6-2612` iz `proge/portobelo-videz5-2612`)
+
+Spremenjena sta `js/world-portobelo.js` in `tests/portobelo-obzidje.test.js`. Vir vseh ulic: © OpenStreetMap contributors (ODbL 1.0), izvoz 26. 12. 2026. Hiše starega mesta so prej stale na sami travi; zdaj so med njimi ulice z zemljevida, do 62 m od ceste (`ULICE`).
+
+- **Ulice ob cerkvi in trgu** (1850–2085 m, L): asfalt (w744927422, w624771823, w338542032, w30741516, w624771824, w624771825, w744632081, w744632082, w604025448), tlakovci (w604025449).
+- **Tlakovane ulice starega mesta** (1810–1885 m, L; `unhewn_cobblestone`): w624771832, w624771831, w338713003, w624771830, pešpot w670927185.
+- **Betonska ulica za hišami** (1610–1800 m, L; `concrete`): w338713127, w338713002, w1437021093 in dovoza w744632084, w744632086.
+- **Dovozi**: zemeljska pot ob cerkvi (w744632080, `dirt`), dovozi pri 2405, 2435 in 2460 m (w604025441–w604025443; podlaga ni označena, risani so kot drugi taki dovozi).
+- **Štirje stebri z lučmi** ob igrišču (w668708896, `lit=yes`; 1880 m, D). Število, mesta in višina (9 m) so ocena.
+- **Pločniki** ob novih ulicah samo na straneh iz OSM in kjer je prostor (217 m; širina 1,2 m je ocena).
+- **Približki**: širine v OSM niso označene (ulice 4,8 m, dovozi in poti 2,4–3 m; ob hiši ožje), odtenki so ocena. Ulice stojijo vsaj 0,8 m za ograjo in nimajo trkov. Nekaj grmov ob ograji stoji drugje, ker se je premaknil njihov naključni niz.
+- **Ni narisano**: odseki pod 10 m (w744927421, w338713001, w604025445), mostiča w670927184 in w1258861071, pot w668843826 pri 135–155 m, ploščad w744632087 (podlaga ni označena).
+- **Meritve** (844 × 390, NIZKA, sence): `tools/obremenitev.mjs`, najvišji vzorec, prej → potem: klici 148 → 150, oglišča 474,6 → 482,9 tisoč. `perf`: 125 klicev (meja 140), 379 tisoč oglišč (meja 458 tisoč). Meje niso spremenjene.
+- **Preizkus** `tests/portobelo-obzidje.test.js`: trije preizkusi (stopnice, pločniki, tlak) so že prej padali, ker `tests/lib/svet.js` naloži datoteko proge za `js/world-realizem15-portobelo.js`, ki jo ovije. Test jo zdaj naloži sam; dodana sta dva preizkusa novih ulic (9 od 9).
+- **Odprto za uporabnika**: OSM ima na glavni cesti do ~1945 m `lane_markings=no` (w238396991), igra pa po odločitvi 4. 12. dvojno rumeno črto po vsej progi. Nespremenjeno.
+- **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).
