@@ -156,7 +156,7 @@
   function* drevesa(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
     const st = S; if (!st) return; const K = NAJVEC[st.tier], grp = ownRnd(() => new THREE.Group()); grp.name = 'vrste'; grp.matrixAutoUpdate = false;
     for (const V of st.ics) {
-      if (!V.kosi.length) continue; const q = LK.slike(V.g, 128, 128); nastavi(V.tex, q); V.mere.value.x = q.R; V.mere.value.y = q.H;
+      if (!V.kosi.length) continue; const q = LK.slike(V.g, 128, 128); nastavi(V.tex, q); (o.ownTex = o.ownTex || []).push(V.tex); V.mere.value.x = q.R; V.mere.value.y = q.H;   // (ownTex: js/render.js jo sprosti ob menjavi proge)
       const im = V.im = ownRnd(() => new THREE.InstancedMesh(V.near, V.matN, K)); im.name = 'vrsta-' + V.v; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; grp.add(im); yield;
     }
