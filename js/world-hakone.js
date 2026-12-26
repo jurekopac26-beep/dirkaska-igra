@@ -518,7 +518,7 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0, nTiles = 0;
-    const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const tMat = pkGroundMat(), SL = World.api.sled(T, { ground: vrGround, gCol: hkGCol }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });   // (SL: the verge where no barrier stands, js/world-sled.js)
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -563,7 +563,8 @@
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      const p = [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]];
+      return SL ? SL.prof(i, side, p) : p; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     yield;
     // the side roads for the look only (package Realizem E, docs/realizem/paket-e.md; OpenStreetMap's within ~60 m, def.stranske): an open road's
@@ -605,6 +606,7 @@
           }
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
+        if (SL) SL.tla(gv, vp, c0, cE);
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
       }
       // the side roads' verges (each blends into the ground) and their asphalt, ~512 m to a mesh
