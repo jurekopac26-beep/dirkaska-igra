@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f5e415274147638b77c1b3fc"
+   "digest": "6044bdba2f478d126fbfb615"
   },
   "krasnahorka/cs/rain": {
    "finished": 13,
@@ -118,63 +118,63 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3a90ab52d7c9a1b5b28029e8"
+   "digest": "6673dc07f9028e67979066dd"
   },
   "krasnahorka/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 84.18,
+   "winner": 84.17,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "11381c92aa07833a4117b7e6"
+   "digest": "6a025090daa39d0d6da2a963"
   },
   "krasnahorka/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 85.55,
+   "winner": 85.54,
    "spins": 1,
    "walls": 2,
    "rescues": 1,
    "nan": false,
-   "digest": "440402cbcd7c62ff5275f142"
+   "digest": "fa60268a3fee9f52ec11b062"
   },
   "krasnahorka/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 96.1,
+   "winner": 96.11,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "ba2d21b52e6c93d80bf45833"
+   "digest": "1266ead65e561304e40763cb"
   }
  },
  "world": {
   "krasnahorka": {
-   "meshes": 530,
-   "verts": 734287,
+   "meshes": 528,
+   "verts": 733322,
    "instances": 23853,
    "props": 172,
    "crowd": 100,
-   "world": "6d979fef",
+   "world": "c658ce73",
    "propsHash": "a63b0690",
-   "floor": "d7b60d62/7364",
+   "floor": "50d1bf41/7364",
    "groups": {
-    "-:MeshLambertMaterial": "4ebb20f4",
-    "-:MeshPhongMaterial": "4311bc57",
+    "-:MeshLambertMaterial": "c6ac2402",
+    "-:MeshPhongMaterial": "b52bfc76",
     "-:MeshBasicMaterial": "568817e3",
-    "poti:MeshLambertMaterial": "f4599473",
+    "poti:MeshLambertMaterial": "558383eb",
     "crte:MeshLambertMaterial": "f24b5393",
-    "crowd:MeshLambertMaterial": "5b101f39",
-    "flags:MeshLambertMaterial": "9766c0af",
-    "ao:MeshBasicMaterial": "f7b19bf6",
-    "tyremarks:MeshBasicMaterial": "b12bd364",
-    "roadwear:MeshLambertMaterial": "9777bf8b",
-    "life:MeshLambertMaterial": "10da1a16",
+    "crowd:MeshLambertMaterial": "78fa1c01",
+    "flags:MeshLambertMaterial": "97a0b42b",
+    "ao:MeshBasicMaterial": "32ed8ca",
+    "tyremarks:MeshBasicMaterial": "cb3618fa",
+    "roadwear:MeshLambertMaterial": "3f85a914",
+    "life:MeshLambertMaterial": "921a5c8",
     "lifeShadow:MeshBasicMaterial": "d0eda77c",
-    "life:MeshBasicMaterial": "50733580"
+    "life:MeshBasicMaterial": "d1c6cbd2"
    }
   }
  }

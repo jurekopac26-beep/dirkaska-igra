@@ -9,12 +9,12 @@
   const API = World.api, { clamp, crAt, cyl, lerp, rng, rpHash, sstep, vary, vrDist, vrGround, vrLC, vrLCf, vrNear, vrSlope, vrWater } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const TAU = Math.PI * 2;
-  const EDGE = 2.7;           // no leaf of the roadside plants nearer to the centre line than this (the road's earth edge ends at 2.6 m)
+  const EDGE = 0.7;           // no leaf of the roadside plants nearer to the road's edge (Track.wAt) than this (the road's earth edge ends 0.6 m past it)
   const SLOPE = [472, 560];   // the half-overgrown slope left of the road, metres after the start (docs/proge/tapini.md, "Rob ceste in pobočje")
 
   /* The road's edge and the slope (the Odločitve cards of 22. 12. 2026: "rob gozda" 1, "pobočje" 3). Static scenery, no
      new material, no collision; the plants in chunks of their own (65 m), which cast no shadow on the lowest quality (the phone's budget:
-     in the builder's chunks they were drawn whole a second time for the shadow); the earth patches in the builder's chunks; nothing on the road or on its earth edge, which ends 2.6 m from the centre line (no leaf nearer than EDGE).
+     in the builder's chunks they were drawn whole a second time for the shadow); the earth patches in the builder's chunks; nothing on the road or on its earth edge, which ends 0.6 m past the road's edge (no leaf nearer than EDGE).
      - the forest's edge: thick undergrowth and ferns right up to the road on both sides where the land cover has forest or scrub (thinner on the
        grass), low by the road and taller further in; nothing over the road (the crowns stay where the builder's nearK keeps them);
      - the slope at 472-560 m on the left: bare brown earth in patches between the grass (draped on the terrain's own triangles, 7 cm above
@@ -85,15 +85,15 @@
     /* ---- the plants along the road: a jittered grid in (s, offset) on both sides ---- */
     const sA = s0 + SLOPE[0] - 9, sB = s0 + SLOPE[1] + 9;
     for (let s = 3; s <= sMax; s += 1.5) for (const side of [-1, 1]) {
-      const rows = (Math.round(s / 1.5) % 2) ? [3.1, 4.1, 5.2, 6.4, 8, 10.6] : [3.1, 4.1, 5.2, 6.4];   // (the two outer rows half as dense along the road)
+      const rows = (Math.round(s / 1.5) % 2) ? [1.1, 2.1, 3.2, 4.4, 6, 8.6] : [1.1, 2.1, 3.2, 4.4], w = T.wS(s);   // (metres past the road's edge, w: its half width here; the two outer rows half as dense along the road)
       for (const o0 of rows) {
-        const q = crAt(clamp(s + (R() - 0.5) * 1.3, 2, sMax)), far = o0 > 7, o = o0 + R() * (far ? 2.6 : 1.1), x = q.px + q.nx * side * o, z = q.pz + q.nz * side * o, r1 = R(), r2 = R(), r3 = R();
+        const q = crAt(clamp(s + (R() - 0.5) * 1.3, 2, sMax)), far = o0 > 5, o = w + o0 + R() * (far ? 2.6 : 1.1), x = q.px + q.nx * side * o, z = q.pz + q.nz * side * o, r1 = R(), r2 = R(), r3 = R();
         if (side < 0 && s > sA && s < sB && onSlope(x, z) > 0.2) continue;   // (the slope has its own, below)
         const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
         if (r1 > (far ? 0.62 : 0.72) * cover || vrNear(x, z).d < o - 0.5 || busy(x, z, 0.6)) continue;   // (not where another stretch of the road is nearer: the inside of a bend)
         // (the plant's size as before, then its place: out along the road's normal until its longest frond or widest leaf, 1.2 times the size, stays
         //  behind the earth edge; where that cannot be had, on the inside of a tight bend or in front of something that stands there, no plant)
-        const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - 2.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - 2.3)), need = EDGE + 1.2 * size;
+        const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - w - 0.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - w - 0.3)), need = w + EDGE + 1.2 * size;
         let px = x, pz = z, d = vrNear(x, z).d;
         for (let k = 0; k < 4 && d < need; k++) { px += q.nx * side * (need - d + 0.02); pz += q.nz * side * (need - d + 0.02); d = vrNear(px, pz).d; }
         const g = d >= need && (px === x || !busy(px, pz, 0.6)) ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06;

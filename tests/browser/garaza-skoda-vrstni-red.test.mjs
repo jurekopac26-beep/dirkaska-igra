@@ -13,6 +13,7 @@
 //     tests/browser/garaza-skoda-vozila*.test.mjs, some runs only)
 //  4. a broken save's `lost` (a number, not a list), straight into garageState: no error, the car as with no part lost
 //     and an old body (KAZE, its panels and lenses v.det shown only with damage) with every list of a wrong type: as without damage
+//  5. a part loose right at the limit of its way out: it turns in the garage the way it turned in the race (bits 4, 8 of its entry)
 //   node tests/browser/garaza-skoda-vrstni-red.test.mjs
 // @run 120 s
 // @run with ^js\/garaza-detajl\/|^js\/(game|render)\.js$
@@ -81,6 +82,23 @@ try {
     }, id);
     T.check('4. ' + id + ': just under the limit no part hangs open, in the race nor in the garage; body within 2 cm', !!q.pod && q.pod.dirka === '' && q.pod.garaza === '' && q.pod.velik > 0.01 && q.pod.mx >= 0 && q.pod.mx < 0.02, s(q.err || q.pod));
     T.check('4. ' + id + ': at the limit the same parts hang open in both; body within 2 cm', !!q.na && q.na.dirka !== '' && q.na.garaza === q.na.dirka && q.na.mx >= 0 && q.na.mx < 0.02, s(q.err || q.na));
+  }
+  // 5. PERUN's right headlight comes loose where its way out is a hair's breadth from the limit of kitLoosen's choice (0.2 of its path): the
+  // record's knocks, rounded to 1 mm, turned it the other way in the garage, 11 cm off (garaza-skoda-vozila, some runs only). The way is kept
+  // (red, bits 4 and 8). An older save, without them: it still opens
+  const TRKI = [[6, [[-0.8627249766548628, -0.98, 0.008833862436003983], [1.7761191268467809, 0.98, 0.03145358203910291], [2.0286, 0.9679989116312936, 0.06966783775249497], [2.0286, 0.5529919180599973, 0.015999470551032572], [1.8929906519916837, 0.98, 0.08158622162882238], [2.0286, 0.7623078443622217, 0.013675084710121153], [2.0286, 0.8345691991318017, 0.09370518916286528]]],
+    [5, [[-0.36864932080381546, 0.98, 0.0777194715803489], [2.0286, 0.9194586477894335, 0.020301484721712768], [2.0286, 0.791354662454687, 0.02837181503418833], [2.0286, 0.5074369080318137, 0.02926180947339162], [2.0286, 0.6910202577197924, 0.03627729066181928], [2.0286, 0.7764032760821282, 0.016676594950258732]]]];
+  for (const [k, [kdaj, trki]] of TRKI.entries()) {
+    const q = await page.evaluate(async ([kdaj, trki]) => {
+      const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === 'perun'), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array), SC = Render.setShowCar, n = 'headR';
+      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); await raf(); const P = g.race.player; if (P.m.id !== 'perun') return { err: P.m.id };
+      const v = Render.viewOf(P), a0 = pos(v), H = Core.partsOf(M)[n], R = v.body.geometry.userData.ranges[n];
+      for (let i = 0; i < trki.length; i++) { const [lx, lz, amt] = trki[i]; if (i === kdaj - 1) P.dz[H.z] = Math.max(0.7, H.th); P.dents.push({ lx, lz, amt }); await raf(); await raf(); }
+      const a1 = pos(v), d = JSON.parse(JSON.stringify(g.skodaOf(P, null, Render.stanjeOf(P)).dirka)), e = (d.red || []).find(q => q[1] === n);
+      const razl = (d) => { SC(M, 0, 1, null); const w0 = pos(SC.car); SC(M, 0, 1, null, d); const w1 = pos(SC.car); let mx = 0, del = 0; for (let i = 0; i < a0.length; i++) { const x = Math.abs((w1[i] - w0[i]) - (a1[i] - a0[i])); mx = Math.max(mx, x); if (i >= R.o[0] * 3 && i < R.o[1] * 3) del = Math.max(del, Math.abs(w1[i] - w0[i])); } return { mx, del, visi: !!SC.car.kit.ajar[n] }; };
+      return { visi: !!v.kit.ajar[n], e, zdaj: razl(d), prej: razl(Object.assign({}, d, { red: d.red.map(q => [q[0], q[1], q[2] & 3]) })) };
+    }, [kdaj, trki]);
+    T.check('5. PERUN ' + (k + 1) + ': the headlight right at the limit of its way out turns in the garage as in the race (within 2 cm); an older save opens it too', !!q.e && q.visi && (q.e[2] & 4) === 4 && q.zdaj.visi && q.zdaj.mx < 0.02 && q.prej.visi && q.prej.del > 0.02, s(q));
   }
   T.check('4. a broken `lost` (7) laid on: no error, the car as with no part lost', typeof r.pokv === 'number' && r.pokv >= 0 && r.pokv < 1e-4, s(r.pokv));
   T.check('4. an old body, every list of a wrong type: no error, the car as without damage, its panels and lenses hidden', typeof r.pokvK === 'number' && r.pokvK >= 0 && r.pokvK < 1e-4, s(r.pokvK));

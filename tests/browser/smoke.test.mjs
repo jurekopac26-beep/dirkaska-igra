@@ -22,8 +22,8 @@ const srv = await serve();
 const browser = await launch();
 try {
   // 1. settings: the row Fizika vožnje (Klasična, Nova; tests/browser/nova.test.mjs) and the migration of old saves (the 'rally' and 'arcade'
-  // physics were removed: Klasična; Nova kept)
-  if (ENA) for (const [seed, want] of [[null, 'cs'], ['{"phys":"rally"}', 'cs'], ['{"phys":"arcade"}', 'cs'], ['{"sound":0}', 'cs'], ['{"phys":"nova"}', 'nova']]) {
+  // physics were removed: Klasična; Nova kept; no physics stored: Nova, the default since 25. 12. 2026)
+  if (ENA) for (const [seed, want] of [[null, 'nova'], ['{"phys":"rally"}', 'cs'], ['{"phys":"arcade"}', 'cs'], ['{"sound":0}', 'nova'], ['{"phys":"nova"}', 'nova']]) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', seed);
     const got = await page.evaluate(() => window.__game.S.phys);
     T.check(`saved settings ${seed || '(none)'} -> physics '${want}'`, got === want && !errors.length, `got '${got}'${errors.length ? ', errors: ' + errors.join(' | ') : ''}`);
@@ -208,7 +208,7 @@ try {
   }
 
   // 6b. the Ouninpohja rally stage to the flying finish: the distance to go under the clock (no altitude), the record under
-  //     'ouninpohja2@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
+  //     'ouninpohja3@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
   if (DVA) {
     await startTrack(page, 'ouninpohja');
@@ -219,7 +219,7 @@ try {
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
       await new Promise(r => setTimeout(r, 800));
       const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), head = [...document.querySelectorAll('#res-tt th')].map(e => e.textContent);
-      return { phase: g.phase, t: g.race.player.finishTime, left, calls, again: document.getElementById('res-restart').textContent, head: head.join('|'), sub: document.getElementById('res-sub').textContent, rec: rec.tracks && rec.tracks['ouninpohja2@cs'] };
+      return { phase: g.phase, t: g.race.player.finishTime, left, calls, again: document.getElementById('res-restart').textContent, head: head.join('|'), sub: document.getElementById('res-sub').textContent, rec: rec.tracks && rec.tracks['ouninpohja3@cs'] };
     });
     T.check('Ouninpohja stage finishes, record saved for cs, the distance to go on the HUD, the stage\'s words on the results',
       r.phase === 'done' && r.rec && r.rec.bestTime > 0 && /^še \d+,\d km$/.test(r.left) && r.again === 'Ponovi preizkušnjo' && r.head.startsWith('Točka|Razdalja|'),
@@ -230,7 +230,7 @@ try {
   }
 
   // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs, no birds,
-  //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja2-wet@cs'); then back to dry, the puddles gone
+  //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja3-wet@cs'); then back to dry, the puddles gone
   if (DVA) {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -244,7 +244,7 @@ try {
       g.sim(2, true); const onRoad = g.race.track.inRain === true;
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await wait(0); }
       await wait(800);
-      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, birdsWet, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja2-wet@cs'], sub: document.getElementById('res-sub').textContent };
+      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, birdsWet, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja3-wet@cs'], sub: document.getElementById('res-sub').textContent };
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); document.querySelector('[data-set="weather"] button[data-v="dry"]').click(); await wait(600); await frame();
       out.dry = g.S.weather === 'dry' && !Render.raining && !W.puddles.visible; out.birdsDry = Render.birds.mesh.visible;
       return out;

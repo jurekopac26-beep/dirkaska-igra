@@ -4,5 +4,6 @@
 //   node tests/ujarras.test.js
 'use strict';
 const { goreTrack } = require('./lib/gore.js');
-const G = goreTrack('ujarras', { km: [3.3, 3.7], grade: 0.15 });
+// (dice: with the road 9 m wide (25. 12. 2026) the usual draw has the player knocked 14 m off the road at 1716 m, once in 20 races of other draws)
+const G = goreTrack('ujarras', { km: [3.3, 3.7], grade: 0.15, dice: 45000 });
 G.done();

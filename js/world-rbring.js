@@ -898,9 +898,10 @@
     const pitKonec = (gr, i, side, k, dir) => {   // where the pit lane's opening (pitOpen) cuts a rail (0) or a wall (1) off: its end slopes into the ground over 3.5 m, turned 0.5 m away from the road (dir: 1 on along the track, -1 back; drawn only, the barrier of the track's model as it was; the frozen tracks as they were)
       if (k > 1 || side !== PSD || !PD || def.test || def.pending) return;
       const bar = barF(i, side), wl = k === 1 && LK.wallLook ? LK.wallLook(i * ds, side) : null, top = k ? (wl ? wl.h : 1.1) : 0.95, low = k ? -0.4 : 0.32, th = k ? 0.33 : 0.3, C = k ? (wl ? wl.c : [concD, conc, conc, [0.88, 0.88, 0.86], [0.82, 0.82, 0.8]]) : [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]];
+      const nos = THEME === 'rbring' || THEME === 'bathurst' ? dir * ((dir > 0 ? T.pitJ().gb : T.pitJ().ga) - dS(i * ds)) : 0, dol = nos > 0 && nos < 3.5 ? nos : 3.5;   // (the pit wall's nose there: the slope ends where the junction's asphalt begins, not on it: tests/browser/pitjoin.test.mjs)
       let pr = -1;
       for (const u of [0, 0.5, 1]) {
-        const f = i + dir * u * 3.5 / ds, o = side * (bar + 0.12 + 0.5 * u * u), o2 = o + side * th, y1 = lerp(top, -0.35, u), y0 = Math.min(low, y1 - 0.05);
+        const f = i + dir * u * dol / ds, o = side * (bar + 0.12 + 0.5 * u * u * dol / 3.5), o2 = o + side * th, y1 = lerp(top, -0.35, u), y0 = Math.min(low, y1 - 0.05);
         let p = [PtF(f, o, y0), PtF(f, o, y1), PtF(f, o, y1), PtF(f, o2, y1), PtF(f, o2, y1), PtF(f, o2, y0)], c = [C[1], C[2], C[3], C[4], C[1], C[0]];
         if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
         const r = gr.row(p, c); if (pr >= 0) for (const j of [0, 2, 4]) { if (dir > 0) gr.link(pr, r, j, j + 1); else gr.link(r, pr, j, j + 1); } pr = r;
@@ -1778,7 +1779,7 @@
       for (const [a, b, sd] of def.ga || []) run(a, b, sd, { rows: 9, dens: 0.55, gap: 1.35, clump: 0.7, label: 'RBR ga' });
       run(LK.straight[0], LK.straight[1], LK.straight[2], { rows: 2, dens: 0.12, clump: 0.9, strip: false, label: 'RBR straight' });   // (Styria: the other side is the pit lane)
       for (const sd of [-1, 1]) run(300, L - 470, sd, { rows: 2, dens: 0.05, clump: 0.95, strip: false, label: 'RBR groups' });
-      if (LK.trees === 'rio') rioPre(CR, run, exclPush, sStart);   // Rio: the kart track's ground, the samba group, the people on the banks
+      if (LK.trees === 'rio') rioPre(CR, run, exclPush, sStart);   // Rio: the samba group, the people on the banks
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
 

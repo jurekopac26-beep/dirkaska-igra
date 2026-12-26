@@ -67,14 +67,26 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
 
 // ---- 2. the world (built here, tests/lib/svet.js): the flat roofs there, nothing upright in front of the race's barriers ----
 {
+  // (every polygon cut into triangles, as its caller reads the answer: the indices name the corners as they were handed over. THREE's r128 drops a
+  // ring's last point when it equals the first, so a doubled corner shifts every index after it: 248 roof faces lay wrong on 24. 12. 2026)
+  const SU = require('../js/vendor/three.r128.min.js').ShapeUtils, cut0 = SU.triangulateShape, cuts = { n: 0, dbl: 0, off: [] };
+  const areaR = (r) => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+  SU.triangulateShape = function (con, holes) {
+    const R = [con, ...holes].map(r => r.slice()), P = [].concat(...R), ix = cut0.call(SU, con, holes), want = R.reduce((a, r, k) => k ? a - areaR(r) : areaR(r), 0); let got = 0;
+    for (const t of ix) got += areaR(t.map(i => P[i]));
+    cuts.n++; if (R.some(r => r.length > 1 && r[0].x === r[r.length - 1].x && r[0].y === r[r.length - 1].y)) cuts.dbl++;
+    if (Math.abs(got - want) > Math.max(0.5, want * 0.02)) cuts.off.push([got - want, want]);
+    return ix; };
   const { T: W, scene, out, ctx } = buildWorld(C, 'zurich'), ZD = require('vm').runInContext('ZH_DATA', ctx), CELL = 20;
+  SU.triangulateShape = cut0;
   const key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), line = new Map(), flat = new Map();
   for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
   const near = (x, z) => { let q = 1e9, j = -1; const a = Math.floor(x / CELL), b = Math.floor(z / CELL);
     for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const i of line.get((a + u) + ',' + (b + v)) || []) { const e = (x - W.px[i]) ** 2 + (z - W.pz[i]) ** 2; if (e < q) { q = e; j = i; } }
     return j; };
   // the houses tagged with a flat roof in OSM, by the cell of their centre (the world leaves out outlines under 20 m²)
-  const houses = ZD.bld.filter((b, k) => ZD.roof[k] === '4' && b[2] * b[3] >= 20).map(b => ({ x: b[0], z: b[1], lo: 1e9, up: [] }));
+  // (one with its measured roof, swissBUILDINGS3D: looked for where it stands, up to 6 m back from the road, and as measured, level or pitched)
+  const houses = []; ZD.bld.forEach((b, k) => { if (ZD.roof[k] !== '4' || b[2] * b[3] < 20) return; const m = out.roofAt.get(k) || null; houses.push({ n: k, x: b[0] + (m ? m[0] : 0), z: b[1] + (m ? m[1] : 0), rf: !!m, lo: 1e9, up: [] }); });
   for (const h of houses) { const k = key(h.x, h.z); (flat.get(k) || flat.set(k, []).get(k)).push(h); }
   // the yards: the points in the box of a house with its own outline (ZD.out) that stand 2.5 m or more off every house's outline; no roof belongs over them
   const outOf = new Map(ZD.out.map(([n, f]) => [n, Array.from({ length: f.length / 2 }, (_, k) => [f[2 * k], f[2 * k + 1]])])), yard = new Map(), yards = [], byCell = new Map();
@@ -116,7 +128,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
         for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) for (const h of flat.get(a + ',' + b) || []) {
           const s = (P, Q) => (Q[0] - P[0]) * (h.z - P[2]) - (Q[2] - P[2]) * (h.x - P[0]), u = s(A, B), v = s(B, D), w = s(D, A);
           if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0)) continue;
-          h.lo = Math.min(h.lo, A[1], B[1], D[1]); if (Math.abs(ny) / l > 0.999) h.up.push(A[1]);
+          h.lo = Math.min(h.lo, A[1], B[1], D[1]); if (h.rf || Math.abs(ny) / l > 0.999) h.up.push(Math.min(A[1], B[1], D[1]));
         }
         continue;
       }
@@ -129,11 +141,27 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     }
   });
   const roofed = houses.filter(h => h.up.some(y => y > h.lo + 2.5)).length;
-  check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9, `${roofed} of ${houses.length}`);
+  check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9,
+    `${roofed} of ${houses.length}; none over ${houses.filter(h => !h.up.some(y => y > h.lo + 2.5)).map(h => h.n).join(', ') || '-'}`);
   // (the halls with their own outline whose roof the yard's points fall under count too: 10 on 24. 12. 2026, 108 houses while a pitched roof stood on the outline's box)
   const hung = new Set(yards.filter(h => h.hi > h.lo + 5).map(h => h.n));
+  cuts.off.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]));
+  check('the world: the triangles of every roof and square cover its outline, no ring with a doubled corner (THREE would shift the indices after it), at most 25 off',
+    cuts.n > 9000 && !cuts.dbl && cuts.off.length <= 25,   // (16 on 24. 12. 2026: 12 of them outlines in pieces, which js/world-zurich.js sees itself and cuts again piece by piece)
+    `${cuts.n} polygons, ${cuts.dbl} with a doubled corner, ${cuts.off.length} off: ${cuts.off.slice(0, 6).map(([d, w]) => d.toFixed(1) + ' of ' + w.toFixed(0) + ' m²').join(', ') || '-'}`);
   check('the world: a pitched roof stands over its house\'s own outline, not over the yard in the outline\'s box (at most 20 houses with a face 5 m over a yard\'s ground)',
-    yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit >= 350, `${hung.size} houses over ${yards.length} yard points, ${out.stats.roofsFit} roofs cut to the outline`);
+    yards.length > 3000 && hung.size <= 20 && out.stats.roofsFit + out.stats.realRoofs >= 1300,
+    `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
+  check('the world: the dormers of the measured roofs have windows in their fronts and cheeks clad as the roof (at least 500 of each)', out.stats.dormerFronts >= 500 && out.stats.dormerCheeks >= 500,
+    `${out.stats.dormerFronts} fronts, ${out.stats.dormerCheeks} cheeks`);
+  // (the user's choice, 25. 12. 2026: no sedum, no foil; the covering's texture is the one some mesh wears with the gravel's hue on every corner)
+  const cov = new Map();
+  scene.traverse(o => { const c = o.isMesh && o.material && o.material.map && o.geometry.attributes.color; if (!c) return;
+    let g = 0; for (let i = 0; i < c.count; i++) if (Math.abs(c.getX(i) / c.getY(i) - 0.61 / 0.6) < 0.004 && Math.abs(c.getZ(i) / c.getY(i) - 0.56 / 0.6) < 0.004) g++;
+    const e = cov.get(o.material.map) || { g: 0, n: 0, all: 0 }; e.g += g; e.n += c.count; if (g === c.count) e.all++; cov.set(o.material.map, e); });
+  const grv = [...cov.values()].sort((a, b) => b.all - a.all)[0];
+  check('the world: the flat roofs without a colour in OSM are gravel everywhere (at least 97 % of their covering\'s corners in its hue, the rest OSM\'s own colours)', grv && grv.all >= 20 && grv.g / grv.n >= 0.97,
+    grv ? `${grv.g} of ${grv.n} corners, ${grv.all} chunks` : 'none');
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
   check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));

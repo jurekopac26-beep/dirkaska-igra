@@ -30,10 +30,12 @@ try {
     window.__toasts = []; window.__raceT = []; window.__slow = { build: 0, race: 0, past: 0 }; let t0 = 0;
     new MutationObserver(() => window.__toasts.push(document.getElementById('toast').textContent)).observe(document.getElementById('toast'), { childList: true, characterData: true, subtree: true });
     const busy = (till) => { while (performance.now() < till); };
-    const bw = Render.buildWorld, ar = Render.attachRace, pc = Render.precompile;
-    // (the track is built with precompile() at the end: silent till then, whatever the real work takes)
-    Render.buildWorld = function () { t0 = performance.now(); return bw.apply(this, arguments); };
-    Render.precompile = function (race) { const v = pc.apply(this, arguments); if (!race) busy(t0 + window.__slow.build); return v; };
+    const bs = Render.buildWorldSteps, ar = Render.attachRace, pc = Render.precompile;
+    // (the game builds a track in steps, Render.buildWorldSteps, with precompile() at the end (js/game.js ensureTrack): silent from there till the
+    // freeze is over, whatever the real work takes; __built: how long after the build's start the track was there, the check that the freeze took hold)
+    window.__built = [];
+    Render.buildWorldSteps = function () { t0 = performance.now(); return bs.apply(this, arguments); };
+    Render.precompile = function (race) { const v = pc.apply(this, arguments); if (!race) { busy(t0 + window.__slow.build); window.__built.push(t0 ? Math.round((performance.now() - t0) / 100) / 10 : null); } return v; };
     // (attachRace also comes with the way back to the room: a race counts once, by its start time)
     Render.attachRace = function () { const n = window.__game.net; if (n && n.race && n.race.at !== window.__at) { window.__at = n.race.at; window.__raceT.push(performance.now()); busy(Math.max(performance.now() + window.__slow.race, t0 + window.__slow.past)); } return ar.apply(this, arguments); };
     window.__game.autoDrive = true;
@@ -64,6 +66,9 @@ try {
   const c1 = await until(C, () => { const g = window.__game, n = g.net; return !n || !n.open || (g.race && g.race.remotes.every(c => c.dist > 5)) ? { open: !!(n && n.open), others: g.race ? g.race.remotes.map(c => Math.round(c.dist)) : null } : null; }, null, 60000);
   const cuts = await Promise.all([A, B, C].map(cut));
   T.check('the slow phone keeps its line to the host and sees both others drive; nobody is told of a lost connection', c1.open && c1.others.length === 2 && cuts.every(c => !c.length), JSON.stringify({ c1, cuts }));
+
+  const built = await C.evaluate(() => window.__built);
+  T.check('(the simulation itself: the slow phone really had its track only 33 s after it began to build it)', built.length === 1 && built[0] >= BUILD / 1000, JSON.stringify(built));
 
   // 2. the race again in the same room; this time the third phone is silent for far too long (its line does not close: only silence)
   for (const p of [A, B, C]) await p.evaluate(() => window.__game.onAction('net-room'));

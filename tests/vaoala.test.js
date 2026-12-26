@@ -18,8 +18,8 @@ const def = C.TRACKS.find(d => d.id === 'vaoala'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 1.9 km; left-hand traffic; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, left-hand traffic, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4 && def.leftHand === true && def.name === 'Vaoala, Samoa' && def.en.name === 'Vaoala, Samoa',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, left-hand traffic, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand === true && def.name === 'Vaoala, Samoa' && def.en.name === 'Vaoala, Samoa',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~306 m in Letava up to Tiapapata (~480 m), 1.8-2.0 km', Math.abs(def.alt[0] - 306) < 5 && Math.abs(def.alt[1] - 480) < 5 && T.raceLen > 1800 && T.raceLen <= 2000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
