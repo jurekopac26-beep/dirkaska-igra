@@ -298,7 +298,7 @@
       const w = hw + 0.5, M = E.map((e, j) => [-1, 0, 1].map(s => { const x = e[0] + e[2] * s * w, z = e[1] + e[3] * s * w; return [x, z, (s + 1) / 2, e[4], (j ? ok[j - 1] : krog) && (j < ok.length ? ok[j] : krog) ? (kind === 2 ? 1 : moc(x, z)) : 0]; }));
       ok.forEach((o, j) => { if (o !== 1) return;
         for (const s of [0, 1]) st.dovozi += trak(cut([M[j][s], M[j + 1][s], M[j + 1][s + 1], M[j][s + 1]], (p) => free(p[0], p[1], kind === 2 ? 0.12 : 0.35), true), kind) ? 0.5 : 0;
-        const x = (E[j][0] + E[j + 1][0]) / 2, z = (E[j][1] + E[j + 1][1]) / 2; if (free(x, z, 0.5) > 0) off.push([x, z, hw + 0.6]);
+        const x = (E[j][0] + E[j + 1][0]) / 2, z = (E[j][1] + E[j + 1][1]) / 2; if (free(x, z, 0.5) > 0) off.push([x, z, hw + 1.1]);
       });
     }
     for (const S of (T.def.prehodi && T.stubs) || []) {   // the driveways through the walls (Core's stubs)
@@ -404,6 +404,7 @@
   LK.barKind = (f, s) => (inR(ZID, f * (API.T ? API.T.len : 6194.1), s) ? 1 : kind0 ? kind0(f, s) : undefined);
   LK.wallLook = () => ({ c: [[0.4, 0.37, 0.31], [0.55, 0.54, 0.51], [0.6, 0.59, 0.56], [0.63, 0.62, 0.59], [0.58, 0.57, 0.54]], h: 1.1 });   // (the builder's wall under the texture: its ends and its back)
   LK.noAds = true;
+  LK.postMv = { 5600: [78, 2.4] };   // (the marshals' post after the chicane: clear of the gravel, past the footbridge)
   LK.fence = { sides: [], col: [0.46, 0.47, 0.46], top: 2.5, post: [0.46, 0.47, 0.46] };
 
   /* 12 m of wall in three panels, four rows: the face with few tyre marks, its top, the face with many, its top */

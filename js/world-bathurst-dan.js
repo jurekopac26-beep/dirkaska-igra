@@ -40,8 +40,8 @@
     {
       const roomSide = (s) => { let l = 0, r = 0; for (let d = -30; d <= 30; d += 6) { const i = T.idx(s + d); l += T.bl[i]; r += T.br[i]; } return r > l ? 1 : -1; };   // (as the builder picks the hut's side)
       for (let d = 200, k = 0; d < L - 480; d += 360, k++) {
-        const s = sAt(d), side = k % 2 ? roomSide(s) : -roomSide(s); if (pitSide(s, side)) continue;
-        const h = pt(s, side, 2.4); if (!excluded(h.x, h.z)) continue;   // (no hut was built here: the builder keeps 5 m round each one clear)
+        const s0 = sAt(d), side = k % 2 ? roomSide(s0) : -roomSide(s0), mv = (((API.rbLook || {}).bathurst || {}).postMv || {})[d], s = mv ? sAt(d + mv[0]) : s0; if (pitSide(s, side)) continue;   // (postMv: the hut the builder moved)
+        const h = pt(s, side, mv ? mv[1] : 2.4); if (!excluded(h.x, h.z)) continue;   // (no hut was built here: the builder keeps 5 m round each one clear)
         for (const a of [-3.2, -4.4]) { const p = pt(s + a, side, 0.85); man(p.x, p.z, -p.ox, -p.oz); }
         const c = pt(s - 1.9, side, 1.0); man(c.x - h.tx * 0.6, c.z - h.tz * 0.6, h.tx, h.tz);
       }
