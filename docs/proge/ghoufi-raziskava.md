@@ -128,7 +128,7 @@ Sprememba je samo v `js/world-ghoufi.js`; potek, širina ceste, relief vozišča
 
 **Ni potrjeno, zato ni uporabljeno**: žgana opeka ali ilovnati zidaki za Ghoufi; »dolina v eocenskem apnencu«.
 
-**Štetje**: v igri je 108 hiš, 11 vklesanih bivališč in 5387 kamnov. Toliko jih je bilo že pred to spremembo (cesta je od 25. 12. širša); 125 in 15 v starejših vnosih sta zastareli.
+**Štetje**: v igri je 108 hiš in 11 vklesanih bivališč, toliko jih je bilo že pred to spremembo (cesta je od 25. 12. širša); 125 in 15 v starejših vnosih sta zastareli. Na novo so dodani 5387 kamnov, 44 ruševin, 19 zgornjih sob in ena skupna stavba.
 
 **Skupni prehod obcestja** (`World.ext.goreRob`) se za to progo ne kliče več, ker je risal oglate zaplate in stožce; nadomešča ga lastno rastje in kamenje. Izboljšav tega prehoda proga zato ne dobi več sama.
 

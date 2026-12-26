@@ -277,7 +277,7 @@
     const g = (k, s) => { const q = Math.max(0, Math.min(S, s)), i = q | 0; return F[k][i] + (F[k][i + 1] - F[k][i]) * (q - i); };
     const at = (s, o) => [g('x', s) + g('nx', s) * o, g('z', s) + g('nz', s) * o];
     // the metre along the stream and the distance across it of a place
-    const so = (x, z) => { let e = 1e9, B = [0, 1e9]; for (let k = 0; k + 1 < n; k++) { const a = RL[k], dx = RL[k + 1].x - a.x, dz = RL[k + 1].z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))), px = x - a.x - dx * u, pz = z - a.z - dz * u, d = px * px + pz * pz; if (d < e) { e = d; B = [5 * (k + u), Math.sign(pz * dx - px * dz) * Math.sqrt(d)]; } } return B; };
+    const so = (x, z) => { let e = 1e9, K = 0, U = 0, V = 1; for (let k = 0; k + 1 < n; k++) { const a = RL[k], b = RL[k + 1], dx = b.x - a.x, dz = b.z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))), px = x - a.x - dx * u, pz = z - a.z - dz * u, d = px * px + pz * pz; if (d < e) { e = d; K = k; U = u; V = pz * dx - px * dz; } } return [5 * (K + U), e < 1e9 ? Math.sign(V) * Math.sqrt(e) : 1e9]; };
     // a garden's plot: rows of them beside the gravel, 6.4 m deep and about 11 m long; m = metres inside its border
     const plots = new Map(), PD = 6.4, PL = 11;
     const plot = (s, side, f) => { const t = Math.floor(f / PD), sh = 7 * hsh(t, side, 1), J = (i) => i + 0.4 * (hsh(i, t, side) - 0.5), u = s / PL + sh; let i = Math.floor(u); if (u < J(i)) i--; else if (u > J(i + 1)) i++;
@@ -372,13 +372,15 @@
   }
   // the terrain's triangles under the painted floor, in pieces of 260 m along the stream
   function floorMeshes(ctx, tex) {
-    const P = FLOOR.plan, mat = floorMat(tex), D = FLOOR.t.image.data, N = FLOOR.N, [x0, z0, W] = FLOOR.B, C = new Map(), cov = (x, z) => { const i = Math.floor((x - x0) / W * N), j = Math.floor((z - z0) / W * N); return i < 0 || j < 0 || i >= N || j >= N ? 0 : D[(j * N + i) * 4 + 2]; };
-    for (const m of ctx.out.ground.children) { const g = m.geometry, p = g.attributes.position.array, nn = g.attributes.normal.array, cc = g.attributes.color.array, I = g.index.array, b = g.boundingSphere, memo = new Map();
+    const P = FLOOR.plan, mat = floorMat(tex), D = FLOOR.t.image.data, N = FLOOR.N, [x0, z0, W] = FLOOR.B, C = new Map(), M = N >> 4, BL = new Uint8Array(M * M), tx = (v) => Math.min(N - 1, Math.max(0, Math.floor(v / W * N))) >> 4, cov = (x, z) => { const i = Math.floor((x - x0) / W * N), j = Math.floor((z - z0) / W * N); return i < 0 || j < 0 || i >= N || j >= N ? 0 : D[(j * N + i) * 4 + 2]; };
+    for (let j = 0, q = 2; j < N; j++) for (let i = 0; i < N; i++, q += 4) if (D[q] > 126) BL[(j >> 4) * M + (i >> 4)] = 1;   // (blocks of the map that hold any of the floor)
+    for (const m of ctx.out.ground.children) { const g = m.geometry, p = g.attributes.position.array, nn = g.attributes.normal.array, cc = g.attributes.color.array, I = g.index.array, b = g.boundingSphere, memo = [];
       if (b.center.x + b.radius < x0 || b.center.x - b.radius > x0 + W || b.center.z + b.radius < z0 || b.center.z - b.radius > z0 + W) continue;
-      const uv = (i) => { let v = memo.get(i); if (!v) memo.set(i, v = P.so(p[i * 3], p[i * 3 + 2])); return v; };
-      for (let k = 0; k < I.length; k += 3) { const T = [I[k], I[k + 1], I[k + 2]], xs = T.map(i => p[i * 3]), zs = T.map(i => p[i * 3 + 2]), a0 = Math.min(...xs), a1 = Math.max(...xs), b0 = Math.min(...zs), b1 = Math.max(...zs);
-        if (a1 < x0 || a0 > x0 + W || b1 < z0 || b0 > z0 + W) continue; let on = false; for (let z = b0; z <= b1 && !on; z += 1) for (let x = a0; x <= a1; x += 1) if (cov(x, z) > 126) { on = true; break; }
-        if (!on) continue; const u = T.map(uv), key = Math.floor(u[0][0] / 260); let c = C.get(key); if (!c) C.set(key, c = { p: [], n: [], c: [], u: [] });
+      const uv = (i) => memo[i] || (memo[i] = P.so(p[i * 3], p[i * 3 + 2]));
+      for (let k = 0; k < I.length; k += 3) { const ia = I[k] * 3, ib = I[k + 1] * 3, ic = I[k + 2] * 3, a0 = Math.min(p[ia], p[ib], p[ic]), a1 = Math.max(p[ia], p[ib], p[ic]), b0 = Math.min(p[ia + 2], p[ib + 2], p[ic + 2]), b1 = Math.max(p[ia + 2], p[ib + 2], p[ic + 2]);
+        if (a1 < x0 || a0 > x0 + W || b1 < z0 || b0 > z0 + W) continue; let on = false; for (let j = tx(b0 - z0), j1 = tx(b1 - z0), i0 = tx(a0 - x0), i1 = tx(a1 - x0); j <= j1 && !on; j++) for (let i = i0; i <= i1; i++) if (BL[j * M + i]) { on = true; break; }
+        if (!on) continue; on = false; for (let z = b0; z <= b1 && !on; z += 1) for (let x = a0; x <= a1; x += 1) if (cov(x, z) > 126) { on = true; break; }
+        if (!on) continue; const T = [I[k], I[k + 1], I[k + 2]], u = T.map(uv), key = Math.floor(u[0][0] / 260); let c = C.get(key); if (!c) C.set(key, c = { p: [], n: [], c: [], u: [] });
         T.forEach((i, j) => { for (let q = 0; q < 3; q++) { c.p.push(p[i * 3 + q]); c.n.push(nn[i * 3 + q]); c.c.push(cc[i * 3 + q]); } c.u.push(u[j][0], u[j][1]); }); } }
     let nm = 0; for (const c of C.values()) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', c.p, 3], ['normal', c.n, 3], ['color', c.c, 3], ['uv', c.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
       g.addEventListener('dispose', () => FLOOR.t.dispose()); const m = new THREE.Mesh(g, mat); m.name = 'struga'; m.receiveShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial(); m.userData.noAO = m.userData.lj = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m); nm++; }
@@ -539,11 +541,14 @@
   // two patterns that repeat over a square tile (u, v = 0..1): soft noise on an m x m grid, and jittered cells under a square measure turned by `turn`
   // -> [distance, distance to the joint in metres (L: the tile), the cell's number 0..1, the way to its middle x, y in metres]
   const tileNoise = (R, m, n = m) => { const t = new Float32Array(m * n); for (let k = 0; k < m * n; k++) t[k] = R();
-    return (u, v) => { const x = u * m, y = v * n, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), w = (k, l) => ((k % l) + l) % l, i0 = w(i, m), i1 = w(i + 1, m), j0 = w(j, n) * m, j1 = w(j + 1, n) * m;
-      return (t[j0 + i0] * (1 - p) + t[j0 + i1] * p) * (1 - q) + (t[j1 + i0] * (1 - p) + t[j1 + i1] * p) * q; }; };
-  const tileCells = (R, m, turn, L) => { const px = [], pz = [], id = [], c = Math.cos(turn), s = Math.sin(turn), o = [0, 0, 0, 0, 0]; for (let k = 0; k < m * m; k++) { px.push(R()); pz.push(R()); id.push(R()); }
-    return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9, w = 0, wx = 0, wy = 0;
-      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const k = ((j + q + m) % m) * m + ((i + p + m) % m), dx = i + p + 0.12 + 0.76 * px[k] - x, dy = j + q + 0.12 + 0.76 * pz[k] - y, e = Math.abs(dx * c + dy * s), f = Math.abs(dy * c - dx * s), h = Math.max(e, f) * 0.72 + Math.hypot(e, f) * 0.28;
+    return (u, v) => { const x = u * m, y = v * n, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b); let i0 = i % m, j0 = j % n; if (i0 < 0) i0 += m; if (j0 < 0) j0 += n;
+      const i1 = i0 + 1 === m ? 0 : i0 + 1, j1 = j0 + 1 === n ? 0 : (j0 + 1) * m; j0 *= m; return (t[j0 + i0] * (1 - p) + t[j0 + i1] * p) * (1 - q) + (t[j1 + i0] * (1 - p) + t[j1 + i1] * p) * q; }; };
+  const tileCells = (R, m, turn, L) => { const px = [], pz = [], id = [], c = Math.cos(turn), s = Math.sin(turn), o = [0, 0, 0, 0, 0], O = [[0, -1, 1], [0, 1, -1]]; for (let k = 0; k < m * m; k++) { px.push(0.76 * R()); pz.push(0.76 * R()); id.push(R()); }
+    const least = (p, f) => p < 0 ? f + 0.12 : p > 0 ? 1.12 - f : f < 0.12 ? 0.12 - f : f > 0.88 ? f - 0.88 : 0;   // (a cell's middle lies 0.12 to 0.88 along it)
+    return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, P = O[fx < 0.5 ? 0 : 1], Q = O[fy < 0.5 ? 0 : 1]; let i0 = i % m, j0 = j % m, a = 9, b = 9, w = 0, wx = 0, wy = 0; if (i0 < 0) i0 += m; if (j0 < 0) j0 += m;
+      for (let n = 0; n < 9; n++) { const p = P[n % 3], q = Q[(n / 3) | 0], lx = least(p, fx), ly = least(q, fy); if ((lx * lx + ly * ly) * 0.62 > b * b) continue;   // (the square measure is at least 0.789 of the distance)
+        let k = i0 + p, l = j0 + q; if (k < 0) k += m; else if (k >= m) k -= m; if (l < 0) l += m; else if (l >= m) l -= m; k += l * m;
+        const dx = i + p + 0.12 + px[k] - x, dy = j + q + 0.12 + pz[k] - y, e = Math.abs(dx * c + dy * s), f = Math.abs(dy * c - dx * s), M = Math.max(e, f), r = M > 0 ? Math.min(e, f) / M : 0, h = M * 0.72 + Math.sqrt(1 + r * r) * M * 0.28;
         if (h < a) { b = a; a = h; w = k; wx = dx; wy = dy; } else if (h < b) b = h; }
       o[0] = a; o[1] = (b - a) / m * L; o[2] = id[w]; o[3] = wx / m * L; o[4] = wy / m * L; return o; }; };
   function rockTex() {
@@ -558,12 +563,12 @@
     const row = [], crack = [], gone = []; for (let y = 0; y < L - 0.04;) { const h = Math.min(L - y, R() < 0.5 ? 0.07 + R() * 0.12 : 0.28 + R() * 0.75), js = []; for (let x = R() * 1.6; x < L - 0.5; x += 0.5 + h * 0.6 + R() * R() * 5) js.push([x, R(), R() < 0.34 ? 1 : 0.12]); row.push({ y, h, t: R(), js }); y += h; }
     for (let k = 0; k < 13; k++) crack.push([R() * L, R() * L, 0.5 + R() * 1.5, 0.02 + R() * 0.05]);
     for (let k = 0; k < 15; k++) gone.push([R() * L, R() * L, 0.3 + R() * 0.65, 0.14 + R() * 0.26]);
-    const strk = tileNoise(R, 30, 3), wav = tileNoise(R, 6, 3), wob = tileNoise(R, 9, 20), per = (a) => { a = Math.abs(a) % L; return a > L / 2 ? L - a : a; };
+    const strk = tileNoise(R, 30, 3), wav = tileNoise(R, 6, 3), wob = tileNoise(R, 9, 20), per = (a) => { a = Math.abs(a); if (a >= L) a %= L; return a > L / 2 ? L - a : a; };
     const rowOf = (y) => { let k = 0; while (k < row.length - 1 && y >= row[k].y + row[k].h) k++; return row[k]; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const u = (i + 0.5) / n, v = (j + 0.5) / n, k = (j * n + i) * 4, f0 = o16(u, v), f1 = o32(u, v), f2 = o64(u, v), f3 = o128(u, v), so = o4(u, v) * 0.4 + o8(u, v) * 0.3 + f0 * 0.18 + f1 * 0.12;
+      const u = (i + 0.5) / n, v = (j + 0.5) / n, k = (j * n + i) * 4, f0 = o16(u, v), f1 = o32(u, v), f2 = o64(u, v), f3 = o128(u, v), f8 = o8(u, v), so = o4(u, v) * 0.4 + f8 * 0.3 + f0 * 0.18 + f1 * 0.12;
       // from above: big slabs, some of them broken again; a joint is open here, closed there
-      const wu = u + (f0 - 0.5) * 0.022 + (f1 - 0.5) * 0.012, wv = v + (o16(v, u) - 0.5) * 0.022 + (f2 - 0.5) * 0.006, op = ss(0.3, 0.72, o8(u, v)), g = big(wu, wv), e1 = g[1], id = g[2], til = g[3] * (id - 0.5) * 0.3 + g[4] * (((id * 7.3) % 1) - 0.5) * 0.3;
+      const wu = u + (f0 - 0.5) * 0.022 + (f1 - 0.5) * 0.012, wv = v + (o16(v, u) - 0.5) * 0.022 + (f2 - 0.5) * 0.006, op = ss(0.3, 0.72, f8), g = big(wu, wv), e1 = g[1], id = g[2], til = g[3] * (id - 0.5) * 0.3 + g[4] * (((id * 7.3) % 1) - 0.5) * 0.3;
       const q = mid(wu, wv), e2 = q[1], qi = q[2], br = id > 0.3 ? 1 : 0.2, s3 = small(wu, wv);
       const j1 = (1 - ss(0.015, 0.05 + 0.09 * op, e1)) * (0.1 + 0.9 * op), j2 = (1 - ss(0.01, 0.03 + 0.07 * (1 - op), e2)) * br * (0.08 + 0.55 * qi) * (0.3 + 0.7 * op), j3 = s3[2] > 0.62 ? (1 - ss(0.005, 0.03, s3[1])) * 0.35 : 0, jo = 1 - Math.max(j1, j2), pit = ss(0.66, 0.85, f2 * 0.6 + f3 * 0.4);
       const al = 0.5 + (id - 0.5) * 0.12 + (qi - 0.5) * 0.17 * br + (f0 - 0.5) * 0.14 + (f1 - 0.5) * 0.16 + (f2 - 0.5) * 0.16 + (f3 - 0.5) * 0.16 - pit * 0.1;
@@ -575,7 +580,7 @@
       for (const c of crack) { const w = per(Y - c[1]) / c[2]; if (w < 1) ck = Math.max(ck, 1 - ss(0.5, 1.6, per(X - c[0]) / (c[3] * (1.15 - w)))); }
       for (const c of gone) { const w = per(X - c[0]) / c[2]; let h = Y - c[1]; h = (h > L / 2 ? h - L : h < -L / 2 ? h + L : h) / c[3]; const q = w * w + h * h; if (q < 1) ho = Math.max(ho, (1 - q * q) * (0.35 + 0.65 * ss(-0.8, 0.7, h))); }
       const seam = 1 - (1 - ss(0, 0.025 + r.h * 0.1, y)) * (0.2 + 0.55 * ss(0.3, 0.62, o8(v, u))), jt = 1 - (1 - ss(0.004, 0.035 + 0.03 * op, e)) * (0.12 + 0.3 * op) * js;
-      d[k + 3] = 255 * A.clamp((0.54 + (r.t - 0.5) * 0.2 + (bt - 0.5) * 0.12 + (f0 - 0.5) * 0.16 + (f1 - 0.5) * 0.2 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.16 + (strk(u, v) - 0.5) * 0.14 * ss(0.4, 0.7, o8(u, v)) + 0.1 * (y / r.h - 0.5)) * seam * jt * (1 - 0.6 * ck) * (1 - 0.5 * ho), 0, 1);
+      d[k + 3] = 255 * A.clamp((0.54 + (r.t - 0.5) * 0.2 + (bt - 0.5) * 0.12 + (f0 - 0.5) * 0.16 + (f1 - 0.5) * 0.2 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.16 + (strk(u, v) - 0.5) * 0.14 * ss(0.4, 0.7, f8) + 0.1 * (y / r.h - 0.5)) * seam * jt * (1 - 0.6 * ck) * (1 - 0.5 * ho), 0, 1);
     }
     const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
     const B = beds(), e = new Uint8Array(512 * 4);
