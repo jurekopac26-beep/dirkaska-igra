@@ -28,6 +28,7 @@
   let SAND = () => 0;   // (the sand's mask of the build under way: colMod makes it, the verges use it)
   API.skSand = (x, z) => SAND(x, z);   // (the sand's mask for the roadside tufts of js/world-chase-bt47.js: nothing grows on the sand)
   const SK_SANDC = [2.1, 1.46, 2.3];   // (the sand's colour over the grass picture: pale, not green, so the grass shader leaves it)
+  const SOIL = [1.85, 1.3, 1.6];   // (dry, thin grass with the sandy soil showing: the run-offs past OSM's sand; an estimate)
   const NJIVE = [[1.75, 1.36, 1.5], [0.95, 1.05, 0.85], [1.6, 1.28, 1.35]];   // (OSM's fields, landuse=farmland, at the end of the summer: stubble after the harvest, a green crop, stubble; OSM has no crops: estimates)
   const SK_PADK = [0.9, 0.74];   // (the asphalt off the lap: the circuit's own a little paler than the lap, the service roads worn grey)
   // is (x, z) on one of the lines ([[kind, half width, [x, z, ...]], ...]), m metres wider: the lines' own boxes first
@@ -257,6 +258,57 @@
     }
   }
 
+  /* the sand traps on OpenStreetMap's outlines (def.sk.sand, natural=sand): the shared builder fills every run-off with sand from the asphalt to the
+     barrier; here its sheet gives way to the map's own strips, 6-15 m wide with grass before and behind them, also where the run-off is narrow.
+     The drawing only: the grip stays the run-off's flags' (Core), so the ground of a run-off past the sand is thin grass on sandy soil, not a
+     lawn (verge, below; an estimate). Raked along the track, a churned lip at the edges: estimates too */
+  const inPoly = (p, x, z) => { let c = false; for (let k = 0, n = p.length; k < n; k += 2) { const ax = p[k], az = p[k + 1], bx = p[(k + 2) % n], bz = p[(k + 3) % n]; if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) c = !c; } return c; };
+  function sandStrips(T, side) {   // per sample [inner, outer] offset of the sand inside the barrier, null without: its widest unbroken run across, eased along the track
+    const N = T.N, polys = (T.def.sk && T.def.sk.sand) || [], bar = side > 0 ? T.br : T.bl, kb = T.curbS ? T.curbS[side > 0 ? 1 : 0] : T.curb0 || T.curb, D = 0.5, raw = [];
+    for (let i = 0; i < N; i++) {
+      const o0 = T.w + (kb && kb[i] ? T.curbW : 0) + 0.15, o1 = bar[i] - 0.6; let best = null, a = -1;
+      if (!T.pitAt(i * T.ds) || side !== Math.sign(T.def.pit[0])) for (let o = o0; o <= o1 + D; o += D) {
+        const x = T.px[i] + side * T.nx[i] * o, z = T.pz[i] + side * T.nz[i] * o, on = o <= o1 && polys.some(p => inPoly(p, x, z));
+        if (on && a < 0) a = o;
+        if (!on && a >= 0) { const b = Math.min(o1, o - D / 2); if (!best || b - a > best[1] - best[0]) best = [a, b]; a = -1; }
+      }
+      raw.push(best && best[1] - best[0] > 0.8 ? best : null);
+    }
+    const end = raw.map((q, i) => { let k = 0; while (q && k < 9 && raw[(i - k + N) % N] && raw[(i + k) % N]) k++; return k * T.ds; });   // (metres to the strip's end: its ends are round, not cut across)
+    return raw.map((q, i) => {
+      if (!q) return null;
+      let a = 0, b = 0, n = 0; for (let k = -5; k <= 5; k++) { const r = raw[(i + k + N) % N], w = 6 - Math.abs(k); if (r) { a += r[0] * w; b += r[1] * w; n += w; } }
+      a = Math.max(a / n, T.w + (kb && kb[i] ? T.curbW : 0) + 0.15); b = Math.max(a + 0.1, Math.min(b / n, bar[i] - 0.6));
+      const m = (a + b) / 2, h = (b - a) / 2, R = Math.min(12, Math.max(4, h * 1.3)), t = 1 - Math.min(1, end[i] / R), f = Math.max(0.12, Math.sqrt(1 - t * t)); return [m - h * f, m + h * f];
+    });
+  }
+  function sandTraps(ctx, st) {
+    const { root, tex, vergeAt } = ctx, T = API.T, N = T.N, P = API.NR, old = root.children.filter(m => m.isMesh && m.material.map === tex.sand);
+    if (!old.length) return;   // (the winter: the run-offs under snow as the builder has them)
+    const mat = old[0].material, S = 384, ch = new Map(), LIP = [0.6, 0.66, 0.4]; st.pesek = 0;
+    for (const m of old) { root.remove(m); m.geometry.dispose(); }
+    for (const side of [-1, 1]) {
+      const E = sandStrips(T, side), flag = side > 0 ? T.gravR : T.gravL;
+      for (let i0 = 0; i0 < N; i0 += 2) {   // (a row every second sample, about 4 m)
+        const i1 = Math.min(N, i0 + 2), j0 = i1 % N, A = E[i0], B = E[j0]; if (!A && !B) continue;
+        const key = Math.floor(T.px[i0] / S) + ',' + Math.floor(T.pz[i0] / S); let g = ch.get(key); if (!g) ch.set(key, g = { b: new API.RB(true), last: {} });
+        const row = (i, e, at) => {
+          if (g.last[side] && g.last[side][0] === at) return g.last[side][1];
+          const q = e || (() => { const r = i === i0 ? B : A, m = (r[0] + r[1]) / 2; return [m - 0.05, m + 0.05]; })(), W = q[1] - q[0], lip = Math.min(0.7, W * 0.2), O = [q[0], q[0] + lip, q[1] - lip, q[1]], near = sstep(T.w + T.curbW + 0.9, T.w + T.curbW + 0.3, q[0]);
+          const p = [], c = [], u = [];
+          O.forEach((o, k) => { const x = T.px[i] + side * T.nx[i] * o, z = T.pz[i] + side * T.nz[i] * o, y = Math.max(vergeAt(i, side, o) + 0.03, flag[i] ? 0.028 : -9);
+            const v = (0.9 + 0.2 * P.n3(x * 1.4 + 20, z * 1.4)) * (0.96 + 0.1 * P.n5(x * 0.7, z * 0.7 + 60)), f = k === 0 ? 1 - near : k === 3 ? 1 : 0, C = [0.9, 0.87, 0.78];   // (paler than the builder's: washed inland dune sand)
+            p.push([x, T.hy[i] + y, z]); c.push(C.map((w, a) => lerp(w, LIP[a], f * 0.75) * v)); u.push([at * T.ds / 34, o / 3.2]); });   // (the picture drawn out along the track: the rake's lines)
+          if (side < 0) { p.reverse(); c.reverse(); u.reverse(); }
+          const r = g.b.row(p, c, u); g.last[side] = [at, r]; return r;
+        };
+        const a = row(i0, A, i0), b = row(j0, B, i1); g.b.link(a, b, 0, 3); if (A && B) st.pesek += (A[1] - A[0]) * (i1 - i0) * T.ds;
+      }
+    }
+    for (const g of ch.values()) { const m = new THREE.Mesh(g.b.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'pesek'; root.add(m); }
+    st.pesek = Math.round(st.pesek);
+  }
+
   // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines, house), its fences (chain link
   // on posts; not where they would stand in the circuit's barriers or run-offs or run through a grandstand, open where a side road, the asphalt or a path goes through), the dirt
   // tracks and paths (one mesh) and the open gate; before
@@ -300,7 +352,7 @@
     const tar = onLines(sk.pads), dirt = onLines(sk.poti), cesta = onLines(sk.ceste);
     for (const [kind, hw, p] of sk.poti || []) for (const o of kind === 1 ? [-0.75, 0.75] : [0]) path(p, hw, DIRT[kind], o);
     { const m = st.poti; for (const [kind, hw, p] of sk.ceste || []) path(p, hw, ROADS[kind], 0, true); st.ceste = Math.round(st.poti - m); st.poti = m; }
-    carParks(ctx, pg, st);
+    carParks(ctx, pg, st); sandTraps(ctx, st);
     if (!pg.empty) { const m = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'poti'; root.add(m); }
     st.poti = Math.round(st.poti);
     for (const [x, z, deg, hw] of sk.vrata || []) {   // the gate on the side road: a galvanised tube leaf swung open along the road's edge, on its post; the shutting post on the other side
@@ -395,8 +447,9 @@
         };
       },
       verge: (cols, pr, nb, i, side) => {   // the verges inside the barriers sandy where OSM has sand there (the run-offs without a sand trap of the game's)
-        const T = API.T;
-        for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, sa = SAND(x, z);
+        const T = API.T, flag = side > 0 ? T.gravR : T.gravL, P = API.NR, n = 7; let f = 0; for (let q = -n; q <= n; q++) f += flag[(i + q + T.N) % T.N] ? 1 / (2 * n + 1) : 0;   // (f: a run-off, eased over 28 m)
+        for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, sa = SAND(x, z) * 0.7;
+          if (f > 0 && Math.abs(o) < (side > 0 ? T.br : T.bl)[i] + 0.9) { const c = cols[k], t = f * (0.45 + 0.5 * sstep(0.3, 0.65, P.n3(x * 1.7 - 40, z * 1.7 + 8))); cols[k] = c.map((v, a) => lerp(v, SOIL[a], t)); }   // (a run-off past the sand: thin grass on sandy soil, patchy)
           if (!(sa > 0)) continue;
           const c = cols[k]; cols[k] = [lerp(c[0], SK_SANDC[0], sa), lerp(c[1], SK_SANDC[1], sa), lerp(c[2], SK_SANDC[2], sa)]; }
       } },

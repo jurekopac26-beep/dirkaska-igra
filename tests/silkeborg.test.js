@@ -122,6 +122,22 @@ const pts2 = (p) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push
     R.length === 3 && Math.min(...off) > 10 && Math.min(...off) < 40 && /function heather\(/.test(src) && /winter \? 0 : resaCvet/.test(src) && /IGLICE/.test(src) && ['9137', '4421'].every(s => seeds.filter(q => q === s).length === 1),
     `${off.map(o => o.toFixed(0)).join(', ')} m off, seeds ${seeds.join(', ')}`);
 }
+// 5e. the sand traps are drawn on OSM's outlines (sandStrips of js/world-silkeborg.js): clear of the asphalt and the barrier, grass before or behind them, no sand on a good part of
+// the run-offs (OSM has none there); the grip stays the run-off's flags' (no def.traps: that would change the physics)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-silkeborg.js'), 'utf8'), a = src.indexOf('  const inPoly ='), b = src.indexOf('  function sandTraps(');
+  const strips = new Function(src.slice(a, b) + '; return sandStrips;')(); let bad = 0, sandW = 0, roW = 0, m = 0, roS = 0, bare = 0, step = 0;
+  for (const side of [-1, 1]) {
+    const E = strips(T, side), bar = side > 0 ? T.br : T.bl, flag = side > 0 ? T.gravR : T.gravL;
+    E.forEach((q, i) => {
+      if (q) { if (!(q[0] > T.w && q[1] > q[0] && q[1] < bar[i])) bad++; m += T.ds; const n = E[(i + 1) % T.N]; if (n) step = Math.max(step, Math.abs((n[0] + n[1] - q[0] - q[1]) / 2)); }
+      if (flag[i]) { roS++; roW += bar[i] - T.w; if (q) sandW += q[1] - q[0]; else bare++; }
+    });
+  }
+  check('the sand traps: on OSM\'s outlines, clear of the asphalt and the barrier, 15-60 % of the run-offs\' ground, their middle moving under 2.5 m from sample to sample; a part of the run-offs without sand; the flags of the grip as they were',
+    !bad && m > 700 && sandW / roW > 0.15 && sandW / roW < 0.6 && bare > 0 && step < 2.5 && !def.traps,
+    `${Math.round(m)} m of traps, ${(sandW / roW * 100).toFixed(0)} % of the run-offs' ground, ${(bare / roS * 100).toFixed(0)} % of their length without sand, step ${step.toFixed(2)} m, ds ${T.ds.toFixed(2)}, bad ${bad}`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
