@@ -1,0 +1,169 @@
+/* world-prehod.js: the way from the road into the land beside it, as it is out there: no straight line and no band of another colour, but
+   layers of uneven width: the asphalt's broken rim, dust and stones, thin grass with bare earth, the full grass; here a tongue of grass
+   lies over the stones and the asphalt's rim, there the earth is bare. docs/realizem/cesta-povrsina.md, »Prehod ceste v tla«.
+
+   Nothing is built: the ground's and the shoulder's own meshes get one small attribute (metres beyond the asphalt's edge, the bare verge's
+   width there) and their materials a few lines of shader; no draw call and no vertex more. The colours all come from the land beside the
+   road at that very place (its vertex colour and picture): dust, earth and grass are made of it by the same three formulas on the ground,
+   on the shoulder and on the asphalt's rim, so no layer has a colour of its own.
+   How wide: by the land (dry brown earth: wide and bare; green: narrow, the grass comes to the road), a town narrow, a circuit narrow and
+   tidy; nothing on the bridges, in the galleries and at the side roads' mouths (World.cesta.cisto). The widths are assumptions (domneva).
+
+   Only the look: where the road ends for the car (its width, the grip, the surfaces) stays as it is; the frozen tracks as they were.
+   ?prehod=0|1|2 off, moderate, strong. World.prehod = { finish, stopnja, barve, ... }. */
+(function () {
+  'use strict';
+  if (!World || !World.cesta) return;
+  const STOPNJE = [0, 0.6, 1], PRIVZETO = 2;   // (the strengths; the one without a parameter)
+  const stopnja = () => { try { const m = /[?&]prehod=([0-2])/.exec(location.search); return m ? +m[1] : PRIVZETO; } catch (e) { return PRIVZETO; } };
+  const DOSEG = 64, SIR = 4;   // (the attribute's scales, metres: Int16 normalised)
+  const MESTO = { seoul: 0.3, livorno: 0.3, luanda: 0.45, mombasa: 0.5, kotor: 0.4, portobelo: 0.6, zurich: 0, tuzla: 0.2 };   // (towns: the verge's width by hand, metres; domneva)
+  const LIN = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  // the noise: r 4, g 16, b 32, a 64 waves a tile, each spread evenly over 0..1; no mipmaps (it is read inside a branch: WebGL1)
+  let sum = null;
+  function sumTex() {
+    if (sum) return sum;
+    const S = 128, D = new Uint8Array(S * S * 4); let r = 9137;
+    const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    [4, 16, 32, 64].forEach((n, c) => {
+      const V = new Float32Array(S * S), oct = n < 64 ? [[n, 1], [n * 2, 0.45]] : [[n, 1]];
+      for (const [m, w] of oct) { const G = new Float32Array(m * m); for (let i = 0; i < G.length; i++) G[i] = rnd();
+        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const fx = x * m / S, fy = y * m / S, x0 = fx | 0, y0 = fy | 0, x1 = (x0 + 1) % m, y1 = (y0 + 1) % m; let u = fx - x0, v = fy - y0; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+          V[y * S + x] += w * ((G[y0 * m + x0] * (1 - u) + G[y0 * m + x1] * u) * (1 - v) + (G[y1 * m + x0] * (1 - u) + G[y1 * m + x1] * u) * v); } }
+      const I = Array.from(V.keys()).sort((a, b) => V[a] - V[b]); I.forEach((k, j) => { D[k * 4 + c] = Math.round(j / (S * S - 1) * 255); });
+    });
+    sum = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); sum.wrapS = sum.wrapT = THREE.RepeatWrapping; sum.minFilter = sum.magFilter = THREE.LinearFilter; sum.generateMipmaps = false; sum.needsUpdate = true;
+    return sum;
+  }
+
+  /* the layers, the same on the ground, the shoulder and the road's rim. prSloj(e, w, p): e metres beyond the asphalt's edge, w the bare
+     verge's width there, p the place in the world. prT 0 bare .. 1 grass, prS earth in the thin grass, prZ the grain, prC tufts in the bare */
+  const KNJ = (L) => `uniform sampler2D uPrN; uniform vec4 uPrV;
+  float prT, prS, prZ, prC, prF;
+  vec3 prPrah(vec3 c) { float l = dot(c, vec3(.3, .59, .11)); return mix(c, l * vec3(1.07, 1., .88), .6) * mix(1.16, .84, smoothstep(.5, .85, l)); }
+  vec3 prZem(vec3 c) { return mix(prPrah(c), c, .4) * .8; }
+  void prSloj(float e, float w, vec2 p) {
+    float z = 1. / gl_FragCoord.w; prF = 1. - smoothstep(26., 70., z);
+    vec4 a = texture2D(uPrN, p / 23.), b = texture2D(uPrN, vec2(p.x * .78 + p.y * .625, p.y * .78 - p.x * .625) / 6.7);
+    ${L ? '' : 'w *= .4 + 1.2 * texture2D(uPrN, vec2(p.y * .8 - p.x * .6, p.x * .8 + p.y * .6) / 87.).g;'}
+    float am = .12 + .75 * w, g = w * (1.7 * a.r - .3) + am * (a.g * .65 + b.r * .65 - .65) + prF * min(1., .3 + 1.6 * w) * (.36 * (b.g - .5) + .18 * (b.b - .5));
+    float s = .04 + .0025 * z; prT = smoothstep(g - s, g + s, e);
+    float r = 1. - smoothstep(g, g + .35 + 2. * w, e), q = .22 + .5 * b.g + .28 * mix(.5, b.b, prF); prS = smoothstep(q - .1, q + .1, r);
+    prC = smoothstep(.66, .74, .5 * b.r + .5 * b.g) * smoothstep(-.15, .3, e) * prF;
+    prZ = 1. + prF * (.2 * (b.a - .5) + .22 * (b.b - .5) + .16 * (a.a - .5));
+    ${L ? '' : 'float k = 1. - smoothstep(12., 34., z); if (k > 0.) { vec4 d = texture2D(uPrN, p.yx / 2.3); prZ += k * (.34 * smoothstep(.8, .92, d.b) - .3 * smoothstep(.84, .94, d.g)); }'}
+  }
+`;
+  // the bare part and the thin grass over a colour c0 of the full grass; C the land's colour, w0 the bare part's own colour (a shoulder's stones) or the dust
+  const BARVA = `vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
+    float mo = 1. - .3 * uPrV.x; vec3 t = mix(c0, prZem(C) * prZ * mo, prS * .85); t *= 1. - .2 * prF * prT * (1. - prT) * 4.;
+    return mix(mix(go * prZ * mo, C * (.62 + .3 * prZ), prC * .8), t, prT);
+  }
+`;
+  const VS = (dodaj, vrste) => (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + dodaj).replace('#include <project_vertex>', '#include <project_vertex>\n' + vrste); };
+  const SVET = '(modelMatrix * vec4(transformed, 1.)).xz';
+
+  function zavij(m, oznaka, uredi) {   // (a material's shader on top of what it has; its key's end stays as it was: others read it)
+    const prev = m.onBeforeCompile, lastna = m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey, kf = m.customProgramCacheKey, k0 = lastna ? null : prev === THREE.Material.prototype.onBeforeCompile ? '' : prev.toString();
+    m.onBeforeCompile = function (s, r) { prev.call(this, s, r); uredi(s); };
+    m.customProgramCacheKey = function () { return oznaka + '|' + (lastna ? kf.call(this) : k0); };
+    m.userData.prehod = true; m.needsUpdate = true;
+  }
+  const mokro = () => (Render.ext && Render.ext.cesta && Render.ext.cesta.U ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });
+
+  // a picture's mean colour (vertex colours are multiplied by it); a ground that packs its layers into the picture (pkGround ...) has none
+  const SRED = new WeakMap();
+  function sredina(m) {
+    const t = m.map; if (!t) return [1, 1, 1];
+    if (/(pk|lb|lu)Ground/.test(m.customProgramCacheKey())) return [0.95, 0.95, 0.95];
+    if (t.avgCol) return t.avgCol;
+    if (!SRED.has(t)) { let c = [0.9, 0.9, 0.9];
+      try { const im = t.image, k = document.createElement('canvas'); k.width = k.height = 8; const x = k.getContext('2d'); x.drawImage(im, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; c = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) c[j] += d[i + j] / 255 / 64; } catch (e) { /* no picture yet: nearly white */ }
+      SRED.set(t, c); }
+    return SRED.get(t);
+  }
+
+  /* the survey, before the road's own finish (js/world-cesta.js takes the land's colour for the asphalt's rim from it): which meshes are the
+     ground and the shoulder, where each vertex lies, the land's colour and the verge's width along the road */
+  function popis(o, T, tex) {
+    const k = STOPNJE[stopnja()], d = T.def; o.prehod = null; if (!k || World.cesta.staro(d) || !o.root) return null;
+    const N = T.N, ds = T.ds, near = World.cesta.bliznji(T), clean = World.cesta.cisto(T, o), KW = T.curbW || 0, open = !!T.open;
+    const niTla = new Set(Object.keys(tex).filter((n) => n !== 'grass' && n !== 'grassPic').map((n) => tex[n])), kosi = [], poMat = new Map(), v = new THREE.Vector3();
+    o.root.traverse((m) => {
+      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.transparent || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
+      const rama = !!tex.makadam && mt.map === tex.makadam, A = g.attributes; if (!A.position || !A.color || !A.normal || !mt.map || (!rama && (niTla.has(mt.map) || !mt.isMeshLambertMaterial))) return;
+      m.updateWorldMatrix(true, false); const E = m.matrixWorld.elements, enota = Math.abs(E[0] - 1) + Math.abs(E[5] - 1) + Math.abs(E[10] - 1) + Math.abs(E[12]) + Math.abs(E[13]) + Math.abs(E[14]) < 1e-6;
+      const P = A.position, n = P.count, I = new Int32Array(n), Ev = new Float32Array(n), Fv = new Float32Array(n); let blizu = 0, ravno = 0;
+      for (let q = 0; q < n; q++) {
+        let x = P.getX(q), y = P.getY(q), z = P.getZ(q); if (!enota) { v.set(x, y, z).applyMatrix4(m.matrixWorld); x = v.x; y = v.y; z = v.z; }
+        const i = near(x, y, z); if (i < 0) { I[q] = -1; Ev[q] = 30; continue; }
+        const dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], e = Math.abs(oo) - T.wAt(i) - (T.curb && T.curb[i] ? KW : 0), dy = y - (T.hasElev ? T.hy[i] : 0), ny = A.normal.getY(q);
+        I[q] = i * 2 + (oo < 0 ? 0 : 1); Ev[q] = e; if (e > 14 || Math.abs(al) > ds * 2 + e) continue;
+        const pod = Math.abs(dy) - 0.35 * Math.max(0, e); Fv[q] = LIN(0.5, 0.8, ny) * (1 - LIN(0.35, 1.1, pod));
+        if (e > -0.3 && e < 3) { blizu++; if (Fv[q] > 0.7) ravno++; }
+      }
+      const kos = { m, mt, rama, I, Ev, Fv }; kosi.push(kos); let M = poMat.get(mt); if (!M) poMat.set(mt, M = { blizu: 0, ravno: 0 }); M.blizu += blizu; M.ravno += ravno;
+    });
+    const raba = kosi.filter((c) => { const M = poMat.get(c.mt); return M.ravno >= 12 && M.ravno > 0.25 * M.blizu; }); if (!raba.some((c) => !c.rama)) return null;
+    // the land's colour in bins of ~10 m on each side
+    const B = Math.max(1, Math.round(10 / ds)), nb = Math.ceil(N / B), viri = [];
+    for (const c of raba) { if (c.rama) continue; for (let q = 0; q < c.I.length; q++) if (c.I[q] >= 0 && c.Fv[q] > 0.6 && c.Ev[q] > 0.3 && c.Ev[q] < 7) viri.push(c, q); }
+    const R = { k, B, nb, open, sea: null, G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
+    R.barve = () => {
+      const S = new Float32Array(nb * 2), G = R.G; G.fill(0); const vs = [0, 0, 0]; let nv = 0;
+      for (let j = 0; j < viri.length; j += 2) { const c = viri[j], q = viri[j + 1], C = c.m.geometry.attributes.color, a = c.sr || (c.sr = sredina(c.mt)), mc = c.mt.color, b = Math.floor((c.I[q] >> 1) / B) * 2 + (c.I[q] & 1), r = C.getX(q) * a[0] * mc.r, g = C.getY(q) * a[1] * mc.g, u = C.getZ(q) * a[2] * mc.b;
+        S[b]++; G[b * 3] += r; G[b * 3 + 1] += g; G[b * 3 + 2] += u; vs[0] += r; vs[1] += g; vs[2] += u; nv++; }
+      const sr = nv ? vs.map((x) => x / nv) : [0.45, 0.42, 0.33];
+      for (let si = 0; si < 2; si++) { const F = new Float32Array(nb * 3), ok = new Uint8Array(nb);
+        for (let b = 0; b < nb; b++) { let s = 0, r = 0, g = 0, u = 0; for (let h = -2; h <= 2; h++) { const c = open ? b + h : (b + h + nb) % nb; if (c < 0 || c >= nb) continue; const w = (3 - Math.abs(h)) * S[c * 2 + si] ? (3 - Math.abs(h)) / S[c * 2 + si] : 0, t = (c * 2 + si) * 3; s += w * S[c * 2 + si]; r += w * G[t]; g += w * G[t + 1]; u += w * G[t + 2]; } if (s) { ok[b] = 1; F[b * 3] = r / s; F[b * 3 + 1] = g / s; F[b * 3 + 2] = u / s; } }
+        for (let b = 0; b < nb; b++) { const t = (b * 2 + si) * 3; for (let c = 0; c < 3; c++) R.zg ? (R.zg[t + c] = ok[b] ? F[b * 3 + c] : sr[c]) : 0; } }
+      G.set(R.zg);
+    };
+    R.zg = new Float32Array(nb * 6); R.barve();
+    // the verge's width: dry land wide, green narrow
+    const krog = !open, mesto = MESTO[d.id];
+    for (let si = 0; si < 2; si++) { const W0 = new Float32Array(N), W = R.W[si];
+      for (let i = 0; i < N; i++) { const t = (Math.min(nb - 1, Math.floor(i / B)) * 2 + si) * 3, g = R.G[t + 1], zel = (g - Math.max(R.G[t], R.G[t + 2])) / Math.max(0.05, g), suho = 1 - LIN(-0.02, 0.15, zel);
+        W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? 0.2 : 0.5 + 0.55 * suho); }
+      for (let i = 0; i < N; i++) { let s = 0, n = 0, nic = clean[si][i]; for (let h = -3; h <= 3; h++) { const j = open ? i + h : (i + h + N) % N; if (j < 0 || j >= N) continue; s += W0[j]; n++; } W[i] = nic ? 0 : s / n; } }
+    return o.prehod = R;
+  }
+
+  // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
+  function sence(o, T, tex) {
+    const R = o.prehod; if (!R) return; const lite = !!(World.api && World.api.LOD && World.api.LOD.tier === 0), mats = new Map(), U = mokro();
+    for (const c of R.raba) {
+      const { m, I, Ev, Fv } = c, g = m.geometry, n = I.length; if (g.attributes.aPr || g.attributes.position.count !== n) continue;
+      const A = new Int16Array(n * 2); let kaj = 0;
+      for (let q = 0; q < n; q++) { A[q * 2] = Math.round(Math.max(-1, Math.min(1, Ev[q] / DOSEG)) * 32767); if (I[q] < 0) continue; const w = R.W[I[q] & 1][I[q] >> 1] * Fv[q]; if (w > 0) { A[q * 2 + 1] = Math.round(Math.min(1, w / SIR) * 32767); if (Ev[q] < 6) kaj++; } }
+      if (!kaj) continue;
+      g.setAttribute('aPr', new THREE.BufferAttribute(A, 2, true)); R.info.mrez++; mats.set(m.material, c.rama);
+      if (c.rama) { c.aC = new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true); g.setAttribute('aPc', c.aC); }
+    }
+    R.rame = () => { for (const c of R.raba) if (c.aC) { const D = c.aC.array; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; const t = (Math.min(R.nb - 1, Math.floor((c.I[q] >> 1) / R.B)) * 2 + (c.I[q] & 1)) * 3; for (let j = 0; j < 3; j++) D[q * 4 + j] = Math.round(Math.min(1, R.G[t + j]) * 255); } c.aC.needsUpdate = true; } };
+    R.rame();
+    const N0 = sumTex();
+    mats.forEach((rama, mt) => {
+      if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++;
+      zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), (s) => {
+        s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
+        VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? ' attribute vec4 aPc; varying vec3 vPc;' : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? ' varying vec3 vPc;' : '') + '\n' + KNJ(lite) + BARVA)
+          .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < 1.2 + 4.5 * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor * uPrT'};
+          diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prPrah(prK), .7)' : 'prPrah(prK)'}); }
+          #include <alphamap_fragment>`);
+      });
+    });
+  }
+
+  // the season repaints the ground after the build: the shoulder's copy of the land's colour follows (js/render-cesta.js calls it when it changes)
+  const barve = (w) => { const R = w && w.prehod; if (!R || !R.rame || R.sea === w.seasonKey) return; R.sea = w.seasonKey; R.barve(); R.rame(); };
+
+  const F0 = World.cesta.finish; let TX = null;
+  World.cesta.finish = function (o, tex, T) { TX = tex; if (T && T.def) popis(o, T, tex); return F0.apply(this, arguments); };
+  const R0 = World.rob;
+  World.rob = (o, T) => { const r = R0 ? R0(o, T) : null; if (TX) sence(o, T, TX); TX = null; return r; };
+  Object.assign(World.rob, R0 || {});
+  World.prehod = { stopnja, barve, sumTex, KNJ, BARVA, DOSEG, SIR, PRIVZETO };
+})();

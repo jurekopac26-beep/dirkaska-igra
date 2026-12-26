@@ -457,6 +457,18 @@ ${V.raz ? '  ceNz = ceN1;' + OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - st
 
   // the track's samples in a grid of 12 m cells: the nearest one to a point (the height counts fourfold: where the road crosses itself, the
   // sample of the vertex's own level), or -1
+  // clean spans, [left, right] by sample: the bridges, the galleries, the side roads' mouths, the builder's own spans (no broken edge there, and
+  // the ground beside it as built: js/world-prehod.js)
+  function cisto(T, o) {
+    const N = T.N, ds = T.ds, len = T.len, open = !!T.open, clean = [new Uint8Array(N), new Uint8Array(N)], d = T.def, S0 = T.startS || 0;
+    const span = (s0, s1, sd) => { for (let s = s0; s <= s1 + ds / 2; s += ds / 2) { if (open && (s < 0 || s > len)) continue; const i = T.idx(((s % len) + len) % len); if (!(sd > 0)) clean[0][i] = 1; if (!(sd < 0)) clean[1][i] = 1; } };
+    for (const [a, b] of d.bridges || []) span(S0 + a - 3, S0 + b + 3, 0);
+    if (d.loopBridge) span(S0 + d.loopBridge[0] - 1, S0 + d.loopBridge[1] + 1, 0);
+    for (const [a, b] of d.galleries || []) span(S0 + a - 2, S0 + b + 2, 0);
+    for (const [a, b, sd] of (o.cestaRob || []).concat(o.cestaCelo || [])) span(a, b, sd || 0);   // (cestaCelo: spans that are no mouth, a passing place beside the lane)
+    if (T.stubs && T.stubs.length && World.api && World.api.stubGeo) { const M = World.api.stubGeo({}).mouthE; for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (M[si][i]) { clean[si][i] = 1; if (i > 0) clean[si][i - 1] = 1; if (i < N - 1) clean[si][i + 1] = 1; } }
+    return clean;
+  }
   function bliznji(T) {
     const N = T.N, CELL = 12, grid = new Map(), key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
     for (let i = 0; i < N; i++) { const k = key(Math.floor(T.px[i] / CELL), Math.floor(T.pz[i] / CELL)); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(i); }
@@ -666,14 +678,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
       const B = cfg.bankina || (n ? [C3[0] / n, C3[1] / n, C3[2] / n] : cfg.lomi ? ZEMLJA : [0.62, 0.6, 0.55]);   // (lomi: a road whose broken edge lies on bare earth, no shoulder of stones: the earth's colour)
       if (!found) { has[0].fill(1); has[1].fill(1); }
       for (let i = 0, last = -1; i < N; i++) { if (cnt[i]) { last = i; continue; } const j = last >= 0 && i - last <= 6 ? last : -1; for (let c = 0; c < 3; c++) tint[i * 3 + c] = j >= 0 ? tint[j * 3 + c] : B[c]; }
-      // clean: the bridges, the galleries, the side roads' mouths, the builder's own spans
-      const clean = [new Uint8Array(N), new Uint8Array(N)], d = T.def, S0 = T.startS || 0;
-      const span = (s0, s1, sd) => { for (let s = s0; s <= s1 + ds / 2; s += ds / 2) { if (open && (s < 0 || s > len)) continue; const i = T.idx(((s % len) + len) % len); if (!(sd > 0)) clean[0][i] = 1; if (!(sd < 0)) clean[1][i] = 1; } };
-      for (const [a, b] of d.bridges || []) span(S0 + a - 3, S0 + b + 3, 0);
-      if (d.loopBridge) span(S0 + d.loopBridge[0] - 1, S0 + d.loopBridge[1] + 1, 0);
-      for (const [a, b] of d.galleries || []) span(S0 + a - 2, S0 + b + 2, 0);
-      for (const [a, b, sd] of (o.cestaRob || []).concat(o.cestaCelo || [])) span(a, b, sd || 0);   // (cestaCelo: spans that are no mouth, a passing place beside the lane)
-      if (T.stubs && T.stubs.length && World.api && World.api.stubGeo) { const M = World.api.stubGeo({}).mouthE; for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (M[si][i]) { clean[si][i] = 1; if (i > 0) clean[si][i - 1] = 1; if (i < N - 1) clean[si][i + 1] = 1; } }
+      const clean = cisto(T, o);
       const on = [new Uint8Array(N), new Uint8Array(N)]; let n1 = 0;   // (per side and sample: the edge broken there; profil() eases it in and out)
       for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (has[si][i] && !clean[si][i]) { on[si][i] = 1; n1++; }
       info.rob = Math.round(n1 / (2 * N) * 100);   // (for the tests: the share of the road's two edges that is broken, %)
@@ -1088,5 +1093,5 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
     for (const u of [-W / 2 + 0.08, 0, W / 2 - 0.08]) { const [px, pz] = at(u); box(g, px, y + 0.2, pz, 0.06, 1.05, 0.06, a, SIVA, null, true); }
   }
 
-  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, vrata, CRTE, PROGE, BELA, RUMENA };
+  World.cesta = { finish, bliznji, cisto, staro, crte, precne, stranske, svetilka, postaja, vrata, CRTE, PROGE, BELA, RUMENA };
 })();
