@@ -8,7 +8,7 @@ Naloga z #2308 (razdelitev grafike, partyslo): sonce in nebo, barvno preslikavan
 - **Osvetlitev:** opoldne povsod približno enako svetla ravna tla, zvečer se oko napol privadi. Svetla tla (pesek, sneg) dobijo manj, da ostane zrnatost.
 - **Svetli toni** se nad 0,8 mehko umirijo pod belo in obdržijo barvni ton; pred meglico, za senco oblakov.
 - **Dež:** svetloba sonca gre v oblačno nebo, sence skoraj izginejo.
-- **Sence** (`js/render-senca.js`): zvezen mehak rob, mirna mreža, svetlobne pege skozi krošnje, senca tudi za drevesa ob cesti, ki jih proga postavi brez nje, in za oddaljena drevesa, narisana kot slika.
+- **Sence** (`js/render-senca.js`): zvezen mehak rob, mirna mreža, svetlobne pege skozi krošnje, senca tudi za drevesa ob cesti, ki jih proga postavi brez nje, in za oddaljena drevesa, narisana kot slika. Senčilniki vseh vrst senc (krošnje, črede) nastanejo že za nalagalnim zaslonom, ne ob prvem srečanju na cesti.
 - **Avto na tleh** (`js/render-stik.js`): mehka senca neba po obrisu avta in priklopnika.
 
 ## Kje se nastavi

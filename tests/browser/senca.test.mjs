@@ -39,6 +39,19 @@ const frame = (page, rob, soft = null, leaf = null) => page.evaluate(([rob, soft
 const leaves = (page) => page.evaluate(() => { const own = (m) => !!m && !!m.customProgramCacheKey && m.customProgramCacheKey() === 'senca-leaf'; let n = 0, cast = 0;
   Render.world.root.traverse((o) => { if (!o.isInstancedMesh) return; if (o.castShadow) cast++; if (own(o.customDepthMaterial)) n++; });
   return { n, cast, progs: Render.info().programs.filter((p) => p.cacheKey.includes('senca-leaf')).length }; });
+// the shadow programs ready behind the loading screen: the casters' own shadow materials without a program by now (miss); the kinds of casters
+// (material, instanced, colours, side) and the stand-ins put for them (put), their size, those left after a frame, on a frozen track, the
+// programs more for them and the picture's pixels that differ
+const ready = (page) => page.evaluate(() => {
+  const S = Render.ext.senca, W = Render.world, P = window.__game.race.player, C = Render.scene.children, L = () => (W.shadowLo || []).length, I = Render.info(), kinds = new Set(), miss = [];
+  const side = (m) => (m.shadowSide != null ? m.shadowSide : m.side), have = (d) => I.programs.some((p) => p.name === 'MeshDepthMaterial' && p.cacheKey.includes(d.customProgramCacheKey()));
+  W.root.traverse((o) => { if (!o.isMesh || !o.castShadow) return; const d = o.customDepthMaterial; kinds.add([d ? d.uuid : '', o.isInstancedMesh ? (o.instanceColor ? 2 : 1) : 0, [].concat(o.material).map(side)].join()); if (d && !have(d)) miss.push(d.customProgramCacheKey().slice(0, 20)); });
+  const cv = document.createElement('canvas').getContext('2d'), shot = () => { Render.frame(0, 1, P, 'chase', {}); const g = document.querySelector('canvas'); cv.canvas.width = g.width; cv.canvas.height = g.height; cv.drawImage(g, 0, 0); return cv.getImageData(0, 0, g.width, g.height).data; };
+  shot(); const x = shot(), n = C.length, l = L(), p = Render.info().programs.length; S.plants(W, { id: 'killar' }, 0);
+  const st = C.slice(n), put = L() - l, e = new THREE.Matrix4(); let size = 0; for (const m of st) { if (m.isInstancedMesh) { m.getMatrixAt(0, e); size += e.getMaxScaleOnAxis(); } else size += m.matrixWorld.getMaxScaleOnAxis(); if (m.visible) size++; }
+  const y = shot(); let px = 0; for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) px++; const left = C.length - n + L() - l, progs = Render.info().programs.length - p;
+  S.plants(W, { id: 'killar', test: true }, 0); return { kinds: kinds.size, miss, put: st.length === put ? put : -1, size, left, frozen: C.length - n + L() - l, progs, px };
+});
 // the car carried on, 14 steps of 0.42 m (25 m/s), the sun's box as every frame sets it (fit: 1 fitted, 0 the 160 m square): how far a point
 // of the road wanders inside its texel of the shadow map (0 .. 1: 0 the shadows' edges stand still), and the box's sizes
 const grid = (page, fit, soft) => page.evaluate(([fit, soft]) => {
@@ -91,6 +104,9 @@ try {
     for (const a of [[def, 1, false], [def, 1, true], [{ id: 'killar', pending: true }, 1, false]]) { S.box(sc, ...a); r.push([S.holes.value.y, S.holes.value.z]); } S.off();
     return { r, L: S.LEAF, none: [S.plants(Render.world, def, 0), S.plants(Render.world, { id: 'killar', test: true }, 2)] }; });
   T.check('Killar on NIZKA: the plants\' shadows whole (no holes there, nor on a frozen track; none with the plain shadows)', lk.cast > 0 && lk.n === 0 && lk.progs === 0 && lb.none.every((v) => v === 0) && lb.r[0][0] === lb.L.inside && lb.r[0][1] === lb.L.rim && [...lb.r[1], ...lb.r[2]].every((v) => v === 0), JSON.stringify([lk, lb]));
+
+  const rd = await ready(page);
+  T.check('Killar on NIZKA: every shadow material of its own has its program at the start; a stand-in of no size for every kind of caster, none left after a frame, none on a frozen track, the picture the same', rd.miss.length === 0 && rd.kinds > 0 && rd.put === rd.kinds && rd.size === 0 && rd.left === 0 && rd.frozen === 0 && rd.progs === 0 && rd.px === 0, JSON.stringify(rd));
 
   const n0 = await cast(page, true), n1 = await cast(page, false);
   T.check('Killar on NIZKA: castCut changes nothing (the same picture, triangles and draw calls)', anyPx(n0.px, n1.px) === 0 && n0.tris === n1.tris && n0.calls === n1.calls, JSON.stringify([n0.tris, n1.tris, n0.calls, n1.calls]));

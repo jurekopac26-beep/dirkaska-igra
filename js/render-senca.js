@@ -102,7 +102,7 @@
   // H7: is the box fitted on this tier (1 SREDNJA, 2 VISOKA) and track
   function fit(tier, def) { return debug.fit != null ? !!debug.fit : tier > 0 && real(def) && FIT.has(def.id); }
   // the crowns' holes: one picture and one depth material for every plant of every track, made with the first world that needs them
-  const leaf = { value: null }; let leafMat = null, copyMat = null, first = null;
+  const leaf = { value: null }; let leafMat = null, copyMat = null, from = null; const first = [];
   // 128 x 128 numbers, repeating: broad and middling patches (value noise, 5 and 13 to a side) and 1100 round specks 5 to 20 cm in radius, then
   // each number replaced by its rank, so that »above 1 - k« is a share k of the picture whatever k is
   function leafTex() {
@@ -153,21 +153,38 @@
     const m = new THREE.InstancedMesh(g, copyMat || (copyMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), o.count); m.instanceMatrix = o.instanceMatrix;
     m.position.copy(o.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.frustumCulled = m.castShadow = true; m.visible = false; o.parent.add(m); return m;
   }
-  // a new world, before the season paints it: its trees near the road all cast, and its green instanced plants cast their shadows through that
-  // material. A stand-in, one plant of no size, is drawn with the first frame, so the program is ready behind the loading screen and not when
-  // the first tree comes near
+  // a new world, before the season paints it: from SREDNJA up its trees near the road all cast, and its green instanced plants cast their
+  // shadows through that material. How many
   function plants(world, def, tier) {
-    gone(); if (!world || !world.root || tier < 1 || !calm(def)) return 0;
-    const own = World.api.ownRnd, list = world.shadowLo || (world.shadowLo = []), lo = new Map(list.map(([m, of]) => [of, m])), H = new Map(), all = []; let n = 0, one = null;
+    gone(); if (!world || !world.root || !calm(def)) return 0;
+    const n = tier < 1 ? 0 : crowns(world); World.api.ownRnd(() => ready(world)); return n;
+  }
+  function crowns(world) {
+    const own = World.api.ownRnd, list = world.shadowLo || (world.shadowLo = []), lo = new Map(list.map(([m, of]) => [of, m])), H = new Map(), all = []; let n = 0;
     world.root.traverse((o) => { if (o.isInstancedMesh && o.userData.th) all.push(o); });
     for (const o of all) { let m = lo.get(o) || o; const b = o.userData.tb;
       if (m === o && !o.castShadow && tree(o, H)) { if (!b || b.attributes.position === o.geometry.attributes.position) o.castShadow = true; else list.push([m = own(() => copy(o)), o]); }
       if (!m.castShadow || m.customDepthMaterial) continue;
-      m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; one = one || o; }
-    if (one) own(() => { first = new THREE.InstancedMesh(one.geometry, one.material, 1); first.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); if (one.instanceColor) first.setColorAt(0, new THREE.Color(1, 1, 1)); first.frustumCulled = false; first.castShadow = true; first.customDepthMaterial = leafMat; Render.scene.add(first); });
+      m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; }
     return n;
   }
-  function gone() { if (!first) return; if (first.parent) first.parent.remove(first); first.dispose(); first = null; }
+  // the shadow pass makes its shader programs only when a caster first comes into the sun's box: a herd or a tree met on the road, so a hitch
+  // in the race. A stand-in of no size for every kind of caster this world has goes into the shadow map of the first frame alone (as the
+  // copies: world.shadowLo), and all are ready behind the loading screen
+  function ready(world) {
+    const seen = new Set(), side = (m) => (m.shadowSide != null ? m.shadowSide : m.side), no = new THREE.Matrix4().makeScale(0, 0, 0), of = { visible: true, userData: {} };
+    from = world.shadowLo || (world.shadowLo = []);
+    world.root.traverse((o) => {
+      if (!o.isMesh || o.isSkinnedMesh || !o.castShadow) return;
+      const d = o.customDepthMaterial, k = [d ? d.uuid : '', o.isInstancedMesh ? (o.instanceColor ? 2 : 1) : 0, [].concat(o.material).map(side)].join(); if (seen.has(k)) return; seen.add(k);
+      const m = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, o.material, 1) : new THREE.Mesh(o.geometry, o.material);
+      if (o.isInstancedMesh) { m.setMatrixAt(0, no); if (o.instanceColor) m.setColorAt(0, new THREE.Color(1, 1, 1)); }
+      m.matrixAutoUpdate = m.frustumCulled = m.visible = false; m.matrix.copy(no); m.matrixWorld.copy(no); m.castShadow = true; if (d) m.customDepthMaterial = d;
+      Render.scene.add(m); first.push([m, of]);
+    });
+    from.push(...first);
+  }
+  function gone() { for (const e of first) { const m = e[0]; from.splice(from.indexOf(e), 1); if (m.parent) m.parent.remove(m); if (m.dispose) m.dispose(); } first.length = 0; from = null; }
 
   // every frame, once the box is set (sc: the sun's shadow camera, tier 0 NIZKA, 1 SREDNJA, 2 VISOKA; lite: the plain shadows of a weak
   // phone): the filter, the crowns' holes, and the fade's width on SREDNJA and VISOKA, else 0
@@ -178,7 +195,7 @@
     else uniform.value.set(0, 0);
   }
   // the race's scene is drawn: the garage, the showroom and the cars' pictures get their shadows as before
-  function off() { soft.value = 0; uniform.value.set(0, 0); if (first) gone(); }
+  function off() { soft.value = 0; uniform.value.set(0, 0); gone(); }
 
   Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, TREE, NEAR, LEAF, uniform, soft, holes, on, fit, calm, plants, box, off, debug };
 })();
