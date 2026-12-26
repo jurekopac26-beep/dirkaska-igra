@@ -366,13 +366,13 @@
     slonmt: { v: 'teren', 0: { xf: 2.54, w: 1.0, yf: 1.305, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.15, ys: 1.31 }, 2: { xr: -2.56, w: 1.0, yr: 1.36, k: 1.4, lb: 0 } },
     // off the road (their roof spoiler: krilo.x, y the roof's rear edge)
     truck: { v: 'teren', 0: { xf: 2.63, w: 0.98, yf: 0.62, k: 1.5, fd: 0.06 }, 1: { sill: [-0.92, 1.02], ws: 1.0, ys: 0.62, k: 1.2 }, 2: { xr: -2.6, w: 0.98, yr: 0.64, k: 1.5 },   // (its wing on the cage's hoop over the bed)
-      krilo: { x: -2.2, w: 0.84, s: 1.15, front: -2.0, part: 'body', top: [[-2.4, 1.655], [-2, 1.655]] } },
-    gozdar: { v: 'teren', 0: { xf: 2.45, w: 0.82, yf: 0.58, k: 1.4, fd: 0.06, partF: 'bumperF' }, 1: { ys: 0.64, ws: 1.02, bi: 0.1, k: 1.15 }, 2: { xr: -2.42, w: 0.86, yr: 0.6, k: 1.4, fd: 0.05 }, krilo: { v: 'keson', x: -2.04, y: 1.16, yd: 1.7, z: 0.96, w: 0.98, part: 'wing' } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren' },
+      krilo: { v: 'keson', x: -2.2, y: 1.6, yd: 1.86, z: 0.84, w: 0.98, part: 'body' } },
+    gozdar: { v: 'teren', 0: { xf: 2.45, w: 0.82, yf: 0.58, k: 1.4, fd: 0.06, partF: 'bumperF' }, 1: { ys: 0.64, ws: 1.02, bi: 0.1, k: 1.15 }, 2: { xr: -2.42, w: 0.86, yr: 0.6, k: 1.4, fd: 0.05 }, krilo: { v: 'keson', x: -2.04, y: 1.16, yd: 1.7, z: 0.96, w: 0.98, part: 'wing' } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren', krilo: { v: 'keson', x: -1.94, y: 1.1, yd: 1.42, z: 0.22, w: 0.76, part: 'cover' } },
     medved: { v: 'teren', 1: { ys: 0.41 }, krilo: { v: 'teren', x: -2.1, y: 1.82, w: 0.74, part: 'body' } },
     los4x4: { v: 'teren', 1: { ys: 0.54, ws: 1.04, bi: 0.06 }, krilo: { v: 'teren', x: -2.54, y: 1.91, w: 0.8, part: 'body' } },
     pterenec: { v: 'teren', krilo: { v: 'teren', x: -2.04, y: 1.755, w: 0.62, part: 'body' } },
-    tur: { v: 'teren', 1: { sill: [-0.36, 1.41] }, krilo: { v: 'teren', x: -0.64, y: 2.12, w: 0.82, part: 'body' } },   // (its sills end ahead of the middle axle)
-    hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.35, lb: -0.02, so: 0.08, partR: 'body' } },
+    tur: { v: 'teren', 1: { sill: [-0.36, 1.41] }, krilo: { v: 'keson', x: -2.5, y: 1.42, yd: 1.96, z: 0.98, w: 1.0, part: 'body' } },   // (its sills end ahead of the middle axle)
+    hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.35, lb: -0.02, so: 0.08, partR: 'body' }, krilo: { v: 'keson', x: -1.34, y: 1.0, yd: 1.36, z: 0.2, w: 0.66, part: 'cover' } },
   };
   const RIS = { avto, teren, tovornjak, formula, lm, odprt };
   DELI.mesta = (M) => {
