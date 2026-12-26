@@ -19,6 +19,7 @@
   /* ---- the look: the Balkan range in summer: the deep green beech forest on the north slopes, the meadows of the ridge going pale in the
      dry weeks, grey sandstone and schist in the cuttings; Bulgaria's road markings (white, the centre line dashed 3 m / 6 m on the main road)
      and its signs (the warning triangles, the red and white chevrons), a steel barrier on the drop ---- */
+  const SMREKE = new Set(), size = (g) => g.attributes.position.count + '/' + (g.index ? g.index.count : 0);   // the spruce's shape (one a tier of detail): the builder copies it, its size stays
   const LOOK = API.PL_LOOK.sipka = {
     seed: 6600, eaves: 1, board: 'SHIPKA', sub: 'STARA PLANINA', banner: ['SHIPKA PASS', '4 HAIRPINS · SHIPKA PEAK'],
     grass: [0.4, 0.5, 0.25], grassDry: [0.56, 0.55, 0.34], grassLush: [0.32, 0.47, 0.2], shrub: [0.17, 0.27, 0.13],
@@ -268,7 +269,7 @@
         for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.76 + 0.06 * R()), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.8 : 0.6, s), v = v0 * (0.9 + 0.2 * R()); id.push(lf(b, b.v(c * rr, y - (lo ? 0.032 : -0.006) * (1.2 - u), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map((w, m) => (lo ? w : lerp(w, TIP[m], 0.35)) * v)), [0, 1, 0], -2.6)); }
         for (let k = 0; k < 2 * n; k++) b.t(id[k], id[(k + 1) % (2 * n)], tip, inn);
       }
-      return done(b);
+      const G = done(b); SMREKE.add(size(G)); return G;   // (evergreen: World.ext.sipka)
     }
     /* the crowns' leaves: the picture of the leaves laid over the clumps, as sprays of leaves some 40 cm across and once more finer, light ones over dark gaps; towards a clump's
        outline, and towards the tips of the spruce's twigs, the gaps are open (discard), so that no ball and no cone shows its edge. Leaves let light through: more of the sky's
@@ -799,7 +800,11 @@
 
   World.ext.sipka = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LOOK), F = out.dyn.irFar, G = trava; trava = null;
-    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); }; }   // (the only call a frame makes into a road's own part: the far view's)
+    // spruces stay green in autumn: render.js's season turns every green leaf yellow and red, here the colours as built come back (its snow stays on them in winter)
+    const green = new Map(); let sea = 'summer';
+    out.root.traverse(o => { if (o.isInstancedMesh && o.geometry.attributes.aLf && SMREKE.has(size(o.geometry))) for (const a of [o.geometry.attributes.color, o.instanceColor]) if (a && !green.has(a)) green.set(a, a.array.slice()); });
+    const evergreen = () => { if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'autumn') for (const [a, v] of green) { a.array.set(v); a.needsUpdate = true; } };
+    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); evergreen(); }; }   // (the only call a frame makes into a road's own part: the far view's)
     return out;
   };
 })();
