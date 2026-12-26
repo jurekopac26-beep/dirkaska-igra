@@ -44,7 +44,80 @@
   // ================================================================ zadnje_luci: both tail lamps of option n
   // The lit parts are the tail mesh's (K.tailLamp: dark red, bright when braking); the glass round them, the rings and the details the body's,
   // in the lamps' parts (hosts): a lamp knocked out takes them with it. The band across the tail (bar) in its own part
-  function zadnjeLuci(K, n, m) {
+  // The four levels' 5, 8 and 13 (docs/deli-stirje.md) are housings of their own over the stock lamp's place, each bigger and deeper than the one before (tail):
+  // 5 a chrome ring round a bright red lens with an outline of light, 8 a dark glossy one with a C of light and a strip from lamp to lamp, 13 a deep
+  // silver frame round slanted tiles of light and a band of them across the tail.
+  // TROOM: how far the tail stays flat round the stock lamp (cm [in, out, up, down]; none: 9 each); TBAND: the strip's room above and under its middle
+  // (cm; none: 9 each), then the tail's own x and the middle's y there on the cars whose mount has no place for it
+  const TROOM = { miska: [9, 2, 0, 2], kolibri: [9, 0.5, -2, 0], raketa: [9, 0, 9, 9], jezek: [0, 8, 9, 9], sokol: [9, 4.5, -0.5, 9], panter: [0, 6, 1, 8.5], jelen: [9, 2.5, 6.5, 9], lisica: [9, 4.5, 3.5, 9], perun: [4, 9, 9, 9],
+    modras: [9, 1.5, 2, 9], jastreb: [9, 6.5, 1, 2], lev: [0, 0, 0, 1.5], zmaj: [2, 2, 2.5, 2.5], hrosc: [0, -0.5, 0, 0], gozdar: [9, 4, 1, 9], bizon: [8.5, 9, 4.5, 9], titan: [5, 6, 0.5, 4], cisterna: [5, 6, 0.5, 4],
+    kamen: [9, 9, 0, 0], superkombi: [9, 3, 4, 9], levs: [8, 0, 0, 0.5], levk: [9, 3, 3, 1.5], osa: [9, 2.5, 2.5, -0.5], tur: [4, 5.5, 9, 9], los4x4: [5, 7.5, 9, 9], nosorogmt: [2.5, 9, 9, 5.5], sakal: [9, 3.5, 3, 9], gams: [9, 2.5, 2.5, 9], orel: [9, 2.5, 5.5, 9], merjasec: [9, 0, 1.5, 9], kuna: [9, 4, 5, 9],
+    ris: [9, 3, 1, 9], vidra: [9, 0, 0, 9], zrcalni: [0, 0, 5, 0], kondor: [9, 0, 1, 9], mrmot: [9, 3, 3.5, 9], mrozdirka: [4, 5, 3.5, 9], sovadirka: [9, 2.5, 3, 9], hudournik: [0, 1, 2.5, 2.5], srsen: [0, 1, 2.5, 2.5], pdruzinski: [9, 9, 0, 9],
+    pterenec: [9, 5, 5, 9], pokrogli: [1.5, 5, 6.5, 2] };
+  const TBAND = { kolibri: [3.5, 9], jezek: [3.5, 9], panter: [9, 2.5], lev: [9, 2.5], medved: [2, 2], hrosc: [4.5, 0.5], vran: [3.5, 2], los4x4: [2.5, 9], pokrogli: [9, 0.5], slonmt: [9, 9, -2.48],
+    skorpijon: [9, 9, -2.358, 0.745], pescenjak: [9, 9, -2.314, 0.83], kozorog: [9, 9, -2.17, 0.86], tiger: [9, 9, -2.35, 0.86], tornado: [9, 9, -2.53, 0.8], bizon: [7, 9, -2.107, 0.53], titan: [5, 8, -2.92, 1], cisterna: [5, 8, -2.92, 1],
+    kamen: [9, 9, -3.105, 1.7], sakal: [9, 9, -2.26, 0.78], orel: [9, 9, -2.132, 0.78], zrcalni: [8, 6, -3.052, 1.1] };
+  const STRIP = { levk: 0.05, skorpijon: 0.09, osa: 0.09, merjasec: 0.06, kondor: 0.06 };   // (their stock lamps have a strip across, too: 5 keeps one as tall, 8's and 13's taller)
+  const TBACK = { lev: 0.024, levs: 0.02 };   // (their tails lie so much farther in behind the lamp's face)
+  // a quadrilateral [inner foot, outer foot, outer top, inner top] with its foot, outer, top and inner edges moved out by d (minus: in)
+  const grow = (Q, d) => { const E = Q.map((p, i) => { const q = Q[(i + 1) % 4], a = q[0] - p[0], b = q[1] - p[1], l = Math.hypot(a, b) || 1; return [p[0] + b / l * d[i], p[1] - a / l * d[i], a, b]; });
+    return E.map((e, i) => { const f = E[(i + 3) % 4], t = ((e[0] - f[0]) * e[3] - (e[1] - f[1]) * e[2]) / (f[2] * e[3] - f[3] * e[2]); return [f[0] + f[2] * t, f[1] + f[3] * t]; }); };
+  const all4 = (Q, d) => grow(Q, [d, d, d, d]);
+  // where they stand: Q the housing's outline round (zc, yc), band the strip's { x (the tail's face), y0, y1, w (half its width) } or null
+  function tailPlan(K, L, m, M) {
+    const id = M.id, s = m.s || 1, hw = m.w * s / 2, hh = m.h * s / 2, P = (m.shape || [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]]).slice().sort((a, b) => a[0] - b[0]);
+    const I = [P[0], P[1]].sort((a, b) => a[1] - b[1]), O = [P[2], P[3]].sort((a, b) => a[1] - b[1]), Q = [I[0], O[0], O[1], I[1]];
+    const zi = m.zc + Math.min(I[0][0], I[1][0]), zo = m.zc + Math.max(O[0][0], O[1][0]), y0 = m.yc + Math.min(I[0][1], O[0][1]), y1 = m.yc + Math.max(I[1][1], O[1][1]);
+    const g = Math.min(1.6, Math.max(0.7, Math.sqrt((zo - zi) * (y1 - y0)) / 0.2)), want = [[0.9, 0.9, 0.9, 0.9], [3, 1.6, 2, 2], [6.5, 3, 4, 4]][L].map(v => v * g / 100);
+    const room = (TROOM[id] || [9, 9, 9, 9]).map(v => (v + 1) / 100); room[0] = zi < 0.03 ? 0 : Math.min(room[0], zi - 0.02);
+    // the rear blinkers beside them (fitted: DELI.blinkBox)
+    const Z = M.def.mounts.zmigavci, R = Z && Z.rear, q = R ? (DELI.blinkBox(K, M) || {}).r || { z0: R.z - 0.035, z1: R.z + 0.035, y0: R.y - 0.013, y1: R.y + 0.013 } : null;
+    if (q) { const d = [zi - q.z1, q.z0 - zo, q.y0 - y1, y0 - q.y1], i = d.indexOf(Math.max(...d)); room[i] = Math.max(-0.03, Math.min(room[i], d[i] - 0.004)); }
+    const T = TBAND[id] || [9, 9], B = m.bar; let band = null, meet = false;
+    if ((L || STRIP[id]) && (B || T.length > 3)) {
+      const x = T[2] != null ? T[2] : B.x + 0.006, y = T[3] != null ? T[3] : B.y, H = Math.max([0, 0.055, 0.1][L], (STRIP[id] || 0) + [0, 0.015, 0.04][L]), beside = B && B.w <= zi - want[0]; let [up, dn] = [T[0] / 100, T[1] / 100], w = B ? B.w : 0;
+      if (!beside && y < y0) up = Math.min(up, y0 - y - 0.004); else if (!beside && y > y1) dn = Math.min(dn, y - y1 - 0.004); else meet = y > y0 && y < y1 && (!B || zi - want[0] - B.w < 0.1);
+      const a = Math.min(H / 2, dn), c = Math.min(H - a, up); band = { x, y0: y - Math.min(H - c, dn), y1: y + c, w };
+      if (!beside && band.y1 < y0) room[3] = Math.min(room[3], y0 - band.y1 - 0.003); else if (!beside && band.y0 > y1) room[2] = Math.min(room[2], band.y0 - y1 - 0.003);
+    }
+    const G = want.map((v, i) => Math.min(v, room[i])), J = G.map((v, i) => Math.min(room[i], v + want[i ^ 1] - G[i ^ 1])), A = grow(Q, [J[3], J[1], J[2], J[0]]);   // (what one side lacks its opposite takes)
+    if (meet) { const at = (y) => { const k = Math.min(1, Math.max(0, (y - m.yc - A[0][1]) / (A[3][1] - A[0][1]))); return m.zc + A[0][0] + (A[3][0] - A[0][0]) * k; }; band.w = Math.max(at(band.y0), at(band.y1)) + 0.004; }
+    if (band && q && band.y0 < q.y1 + 0.004 && band.y1 > q.y0 - 0.004) band.w = Math.min(band.w, q.z0 - 0.005);
+    if (band && band.w < 0.05) band = null;
+    return { Q: A, band, g };
+  }
+  function tail(K, L, m, M) {
+    const { Q, band, g } = tailPlan(K, L, m, M), X = m.x - 0.018 - [0.012, 0.024, 0.038][L], XG = X + [0.005, 0.006, 0.012][L], XB = m.x + 0.004 + (TBACK[M.id] || 0);
+    const LEN = [0.5, 0.04, 0.045], PAN = [0.055, 0.05, 0.055], LIT = [0.86, 0.06, 0.05], rim = [CHR, [0.1, 0.1, 0.11], AL][L], w = Math.hypot(Q[1][0] - Q[0][0], Q[1][1] - Q[0][1]), h = Math.hypot(Q[3][0] - Q[0][0], Q[3][1] - Q[0][1]), t = Math.min([0.009, 0.011, 0.009][L] * Math.max(1, g), Math.min(w, h) * 0.12);
+    const Q1 = all4(Q, -t), Q2 = all4(Q1, -[0.001, 0.003, 0.011][L]), th = Math.min(0.022, Math.max(0.008, Math.min(w, h) * 0.12));
+    for (const sd of [-1, 1]) {
+      const o = { host: m.hosts ? m.hosts[sd < 0 ? 0 : 1] : undefined }, p = (x, q) => [x, m.yc + q[1], sd * (m.zc + q[0])], at = (q, a, b) => [0, 1].map(i => (q[0][i] * (1 - a) + q[1][i] * a) * (1 - b) + (q[3][i] * (1 - a) + q[2][i] * a) * b);
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, a = Q[j][0] - Q[i][0], b = Q[j][1] - Q[i][1], out = [0, -a, sd * b];
+        faceOut(K, [p(X, Q[i]), p(X, Q[j]), p(X, Q1[j]), p(X, Q1[i])], rim, [-1, 0, 0], o);
+        faceOut(K, [p(X, Q[i]), p(X, Q[j]), p(XB, Q[j]), p(XB, Q[i])], L === 2 ? AL2 : L ? PAN : rim, out, o);
+        faceOut(K, [p(X, Q1[i]), p(X, Q1[j]), p(XG, Q2[j]), p(XG, Q2[i])], L === 2 ? AL2 : rim, [-0.2, a, -sd * b], o); }
+      const cell = (a0, a1, b0, b1, k = 0) => [at(Q2, a0, b0), at(Q2, a1, b0), at(Q2, a1 + k, b1), at(Q2, a0 + k, b1)], flat = (q, x, col) => faceOut(K, q.map(v => p(x, v)), col, [-1, 0, 0], o);
+      const lit = (q, x, d = 0.008) => K.tailLamp(x + 0.008 + d / 2, m.yc, sd * m.zc, 0.1, 0.1, { host: o.host, d, pts: q.map(v => [sd * v[0], v[1]]) });
+      const line = (e, k, x, sides) => { const a = all4(Q2, -e), b = all4(a, -k); for (const i of sides) { const j = (i + 1) % 4; lit([a[i], a[j], b[j], b[i]], x); } };   // (light along the sides 0 foot, 1 outer, 2 top, 3 inner)
+      flat(Q2, XG, L ? PAN : LEN);
+      if (L === 0) { flat(cell(0.8, 1, 0, 1), XG - 0.001, [0.95, 0.5, 0.07]); flat(cell(0, 0.16, 0, 1), XG - 0.001, [0.84, 0.85, 0.88]); line(0.004, th, XG - 0.004, [0, 1, 2, 3]); lit(cell(0.2, 0.76, 0.42, 0.58), XG - 0.004); }
+      else if (L === 1) { const v = band ? ((band.y0 + band.y1) / 2 - m.yc - Q2[0][1]) / (Q2[3][1] - Q2[0][1]) : 0.5, b = v > 0.3 && v < 0.7 ? v : 0.5, k = th / 2 / h; line(0.006, th, XG - 0.004, [0, 1, 2]); lit(cell(0, 0.72, b - k * 1.3, b + k * 1.3), XG - 0.004); }
+      else { const ar = w / h, [nx, ny] = ar > 3 ? [7, 1] : ar > 1.5 ? [4, 2] : ar > 0.7 ? [3, 3] : [2, 4], sk = 0.3 / nx, u = (1 - 0.06 - sk) / nx;
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const up = ny > 1 && j < ny / 2, a = 0.03 + u * i + (up ? sk : 0), b = 0.04 + j * 0.92 / ny; lit(cell(a + u * 0.09, a + u * 0.91, b + 0.04 / ny, b + 0.88 / ny, up ? -sk : sk), XG - 0.005); } }
+      if (!band) continue;
+      // its half of the strip: on the mount's own part (its lid), else on the lamp's
+      const c = m.bar ? { part: m.bar.part } : o, XS = band.x - [0.008, 0.014, 0.024][L], z = (v) => sd * v, bx = (x, ya, yb, za, zb, col, k = 0) => faceOut(K, [[x, ya, z(za)], [x, ya, z(zb)], [x, yb, z(zb + k)], [x, yb, z(za + k)]], col, [-1, 0, 0], c), H = band.y1 - band.y0, e = L === 2 ? 0.009 : 0;
+      const side = [CHR, PAN, AL2][L]; bx(XS, band.y0, band.y1, 0, band.w, L ? PAN : LEN);
+      for (const [y, d] of [[band.y0, -1], [band.y1, 1]]) faceOut(K, [[XS, y, 0], [XS, y, z(band.w)], [band.x + 0.02, y, z(band.w)], [band.x + 0.02, y, 0]], side, [0, d, 0], c);
+      faceOut(K, [[XS, band.y0, z(band.w)], [XS, band.y1, z(band.w)], [band.x + 0.02, band.y1, z(band.w)], [band.x + 0.02, band.y0, z(band.w)]], side, [0, 0, sd], c);
+      if (!L) for (const y of [band.y0, band.y1 - 0.009]) bx(XS - 0.001, y, y + 0.009, 0, band.w, CHR);
+      else if (L === 1) { const y = (band.y0 + band.y1) / 2; bx(XS - 0.001, y - H * 0.24, y + H * 0.24, 0, band.w - 0.004, LIT); bx(XS - 0.002, y - H * 0.07, y + H * 0.07, 0, band.w - 0.004, [1, 0.42, 0.34]); }
+      else { bx(XS - 0.001, band.y0, band.y0 + e, 0, band.w, AL); bx(XS - 0.001, band.y1 - e, band.y1, 0, band.w, AL);
+        const k = Math.min(6, Math.max(2, Math.round(band.w / Math.max(0.05, H * 0.9)))), u = (band.w - 0.01) / k, sl = Math.min(u * 0.35, H * 0.4); for (let i = 0; i < k; i++) bx(XS - 0.001, band.y0 + e + 0.006, band.y1 - e - 0.006, u * i + u * 0.05, u * (i + 1) - sl - u * 0.05, LIT, sl); }
+    }
+  }
+  function zadnjeLuci(K, n, m, M) {
+    const lv = [5, 8, 13].indexOf(n); if (lv >= 0 && M) return tail(K, lv, m, M);
     const s = m.s || 1, W = m.w, H = m.h, F = m.x - 0.023, SP = F + 0.003, DP = F - 0.002;   // (F: the lit face; SP: the glass round it; DP: details in front)
     const SMK = [0.1, 0.085, 0.09], LENS = [0.17, 0.025, 0.03], CLR = [0.84, 0.85, 0.88], AMB = [1, 0.58, 0.08], AMBD = [0.36, 0.2, 0.06], HOUS = [0.05, 0.05, 0.055];
     for (const sd of [-1, 1]) {

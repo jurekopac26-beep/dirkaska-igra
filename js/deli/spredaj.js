@@ -71,7 +71,7 @@
     // (tips near the middle, |z| under 0.15: a centre exit, the diffuser's gap round them; JASTREB's twin pipes under the plate, stock or fitted there)
     // (of the fitted ones those a diffuser 32 cm wide would not fit in between, too: twin pipes close to the middle)
     const mid = (t) => ex && ma ? Math.min(...TP.filter(u => u[0] * t[0] >= 0).map(u => Math.abs(u[0]) - u[1])) < 0.19 : Math.abs(t[0]) < 0.15;
-    const cx = Math.max(ex && ma && !ma.mid && DELI.centreCut ? DELI.centreCut(ex) : 0, ...TP.filter(mid).map(t => Math.abs(t[0]) + t[1] + 0.01)), sideT = TP.filter(t => !mid(t));
+    const cx = Math.max({ srsen: 0.125, hudournik: 0.13 }[M && M.id] || 0, ex && ma && !ma.mid && DELI.centreCut ? DELI.centreCut(ex) : 0, ...TP.filter(mid).map(t => Math.abs(t[0]) + t[1] + 0.01)), sideT = TP.filter(t => !mid(t));
     // (a piece across the tail between the heights y0 and y1 leaves the fitted tips out: its stretches of z0…z1 beside them)
     const clear = (z0, z1, y0, y1) => { let L = [[z0, z1]]; if (ex && ma) for (const [z, r, q = r] of TP) if (ma.y + q + 0.004 > y0 && ma.y - q - 0.004 < y1) L = L.flatMap(([a, b]) => z + r + 0.01 <= a || z - r - 0.01 >= b ? [[a, b]] : [[a, z - r - 0.01], [z + r + 0.01, b]]); return L.filter(([a, b]) => b - a >= 0.03); };
     const oF = { part: m.partF || 'bumperF' }, oR = { part: m.partR || 'bumperR' }, oS = { part: 'body' }, ez = m.exh && Math.abs(m.exh[0]) >= 0.15 ? Math.abs(m.exh[0]) - m.exh[1] - 0.03 : W;   // (ez: the rear's middle pieces end short of a side exhaust)
@@ -467,10 +467,11 @@
     if (H) { const d = [F.z - F.w / 2 - H[1], H[0] - F.z - F.w / 2, F.y - F.h / 2 - H[3], H[2] - F.y - F.h / 2], i = d.indexOf(Math.max(...d)); f[i] = Math.max(0, Math.min(f[i], (d[i] - 0.012) * 100)); }
     const t = kitTop(K, M), yb = F.y - F.h / 2; if (yb > t) f[2] = Math.max(0, Math.min(f[2], (yb - t - 0.003) * 100));   // (nor into the aero kit under it)
     return [f, BLR.s[id] || [9, 9, 3, 3], id === 'jastreb' && K.fitted.aero >= 7 ? [9, 9, 0, 0] : BLR.r[id] || [9, 9, 3, 3]]; };
-  // the fitted ones' places for the parts beside them (null: the stock lenses): f the front's box, s the repeater's [x, y, half width, half height]
+  // the fitted ones' places for the parts beside them (null: the stock lenses): f the front's box, s the repeater's [x, y, half width, half height], r the rear's box
+  const rearBox = (R, r, t) => { const [a0, a1, b0, b1] = reach(0.07, 0.026, 0.3, 0.056, [r[0] + 4, r[1] + 4, r[2], r[3]], t); return { z0: R.z + a0, z1: R.z + a1, y0: R.y + b0, y1: R.y + b1 }; };
   const blinkBox = (K, M) => { const m = M && M.def.mounts.zmigavci, L = [2, 5, 9].indexOf(K.fitted.zmigavci); if (!m || L < 0) return null;
-    const F = m.front, S = m.side, t = [0.24, 0.6, 1][L], [f, s] = rooms(K, m, M), [a0, a1, b0, b1] = reach(F.w, F.h, F.w * 1.55 + 0.1, F.h * 1.4 + 0.018, f, t), [c0, c1, d0, d1] = reach(0.065, 0.026, 0.17, 0.05, s, t);
-    return { f: { z0: F.z + a0, z1: F.z + a1, y0: F.y + b0, y1: F.y + b1 }, s: [S.x + (c0 + c1) / 2, S.y + (d0 + d1) / 2, (c1 - c0) / 2, (d1 - d0) / 2] }; };
+    const F = m.front, S = m.side, t = [0.24, 0.6, 1][L], room = rooms(K, m, M), [f, s] = room, [a0, a1, b0, b1] = reach(F.w, F.h, F.w * 1.55 + 0.1, F.h * 1.4 + 0.018, f, t), [c0, c1, d0, d1] = reach(0.065, 0.026, 0.17, 0.05, s, t);
+    return { f: { z0: F.z + a0, z1: F.z + a1, y0: F.y + b0, y1: F.y + b1 }, s: [S.x + (c0 + c1) / 2, S.y + (d0 + d1) / 2, (c1 - c0) / 2, (d1 - d0) / 2], r: m.rear && rearBox(m.rear, room[2], t) }; };
   Object.assign(DELI, { grilleBox, blinkBox, kitTop });   // (js/deli.js: the head lamps beside them)
   // the three that are sold (2, 5, 9; L 0, 1, 2), each a block of its own, growing from the stock lens's size: a clear glass in a chrome ring with
   // the amber bulb in it; a long dark block, a white line over a row of LEDs; the longest, a wedge that widens to a point outward, with
