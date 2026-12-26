@@ -44,7 +44,7 @@
     return m;
   }
 
-  function sled(T, { ground, gCol }) {
+  function sled(T, { ground, gCol, rob }) {
     const d = T.def, og = [T.ogl, T.ogr], N = T.N; if (d.test || d.pending || d.id === 'koli' || !og[0] || !og[1]) return null;   // (Koli is not on the lists of the tracks being worked on: CLAUDE.md)
     const at = (i) => (T.open ? clamp(i, 0, N - 1) : ((i % N) + N) % N);
     const W = og.map((k) => { const w = new Float32Array(N); for (let i = 0; i < N; i++) { let q = 0; while (q < PREHOD && k[at(i - q)] === -1 && k[at(i + q)] === -1) q++; w[i] = sstep(0, PREHOD, q); } return w; });
@@ -62,13 +62,14 @@
     const tla = (gv, vp, a, b) => {
       const R = new Map(), P = gv.P, C = gv.C, V = gv.N, m = P.length / 3, A = new Float32Array(m), geo = gv.geometry;
       for (let q = a; q <= b; q++) for (let si = 0; si < 2; si++) { const i = at(q), p = vp[si][i]; if (!F.has(p)) continue;
-        const n = p.length, sd = si ? 1 : -1, s = W[si][i], nag = (k, m) => (p[m][1] - p[k][1]) / Math.max(0.05, p[m][0] - p[k][0]), ven = nag(n - 4, n - 1), pred = n > 4 ? nag(n - 5, n - 4) : ven;   // (lit by the slope from the verge's edge to the terrain, not by each of its small pieces)
+        const n = p.length, sd = si ? 1 : -1, s = W[si][i], nag = (k, m) => (p[m][1] - p[k][1]) / Math.max(0.5, p[m][0] - p[k][0]), ven = nag(n - 4, n - 1), pred = n > 4 ? nag(n - 5, n - 4) : ven;   // (lit by the slope from the verge's edge to the terrain, not by each of its small pieces)
         for (let k = n - 4; k < n; k++) {
           const o = p[k][0], [x, z] = xz(i, sd * o), c = 2 * VRC, g = k === n - 4 ? (pred + ven) / 2 : ven;
           const wob = 0.5 * Math.sin(x * 0.31 + z * 0.17) * Math.sin(z * 0.37 - x * 0.13) + 0.5 * (rpHash(i * 4 + k, 411 + si) - 0.5);
           const f = k === n - 1 ? 1 : sstep(p[n - 4][0] - 0.6, p[n - 1][0], o + wob);
           const sx = lerp(g * sd * T.nx[i] + T.grade[i] * T.tx[i], (ground(x + VRC, z) - ground(x - VRC, z)) / c, f), sz = lerp(g * sd * T.nz[i] + T.grade[i] * T.tz[i], (ground(x, z + VRC) - ground(x, z - VRC)) / c, f), l = Math.hypot(sx, 1, sz);
-          R.set(key(x, z), { s, f: s * f, n: [-sx / l, 1 / l, -sz / l], c: gCol(x, z).slice() });
+          const e = k === n - 1 && rob ? rob(i, sd) : null;   // (rob: the normal and the colour of what the builder joins on there, if not the terrain's own)
+          R.set(key(x, z), { s, f: s * f, n: e ? e.slice(0, 3) : [-sx / l, 1 / l, -sz / l], c: e ? e.slice(3) : gCol(x, z).slice() });
         } }
       if (R.size) for (let q = 0; q < m; q++) { const o = q * 3, r = R.get(key(P[o], P[o + 2])); if (!r) continue;
         A[q] = r.f; for (let h = 0; h < 3; h++) { C[o + h] = lerp(C[o + h], r.c[h], r.f); V[o + h] = lerp(V[o + h], r.n[h], r.s); }
