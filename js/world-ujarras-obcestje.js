@@ -525,8 +525,8 @@
     if (o.kind === 'banana') {   // a clump of stems of unlike height, long leaves split by the wind, a dry one or two hanging down the stem
       for (let k = 0; k < (o.n || 4); k++) { const a = k * 2.4 + rn(), e = k ? 0.5 + rn() * 0.5 : 0, x = o.x + Math.cos(a) * e, z = o.z + Math.sin(a) * e, h = o.h * (k ? 0.45 + rn() * 0.5 : 1), lx = Math.cos(a) * 0.16 * h * (k ? 0.6 : 0.2), lz = Math.sin(a) * 0.16 * h * (k ? 0.6 : 0.2), l = 1.35 + 0.42 * h, c = vary(rn, [1, 1.04, 0.9], 0.24);
         b.tube([[x, y - 0.3, z], [x + lx * 0.4, y + h * 0.5, z + lz * 0.4], [x + lx, y + h, z + lz]], [0.17, 0.13, 0.08], 6, [0.86, 0.92, 0.52], 0.6, 1);
-        rosette(b, rn, A.BANANA, x + lx, y + h - 0.1, z + lz, l, l * 0.3, 4, 1.35, 0.35, c, 0.72, 1.14, 3); rosette(b, rn, A.BANANA, x + lx, y + h - 0.2, z + lz, l * 0.95, l * 0.3, 4, 0.8, -0.5, vary(rn, [0.96, 1, 0.86], 0.2), 0.62, 1.06, 3);
-        if (h > 1.8) rosette(b, rn, A.BANANA, x + lx, y + h - 0.3, z + lz, l * 0.7, l * 0.2, 2, -0.8, -1.5, [1.3, 0.96, 0.6], 0.55, 0.8, 2); }
+        rosette(b, rn, A.BANANA, x + lx, y + h - 0.1, z + lz, l, l * 0.78, 4, 1.35, 0.35, c, 0.72, 1.14, 3); rosette(b, rn, A.BANANA, x + lx, y + h - 0.2, z + lz, l * 0.95, l * 0.74, 4, 0.8, -0.5, vary(rn, [0.96, 1, 0.86], 0.2), 0.62, 1.06, 3);
+        if (h > 1.8) rosette(b, rn, A.BANANA, x + lx, y + h - 0.3, z + lz, l * 0.7, l * 0.4, 2, -0.8, -1.5, [1.3, 0.96, 0.6], 0.55, 0.8, 2); }
       return; }
     if (o.kind !== 'palm') { tree(b, rn, o.kind, o.x, y, o.z, o.h, o.r || 9, true); return; }
     // a palm: a slender ringed stem, slightly bent, a head of arching fronds and a few dry ones hanging under it
