@@ -124,22 +124,22 @@
   /* the puddles of the second round (26. 12. 2026; the roads of js/world-cesta.js, with their ceVoda: how much water this place holds, by the
      road's own slopes, its wheel tracks and its hollows). cqD the ground's height of water against cqT; the outline as soft as a pixel is
      wide there; round it a dark wet rim, 10-20 cm; in it the bottom dark and smooth, over it the sky as a mirror: more of it the flatter
-     one looks (Fresnel), never under 0.08-0.13 on asphalt, 0.02-0.07 on gravel (a puddle close by reads as water from the driver's height too: a little more than a real one's,
-     0.03-0.06, »domneva«), with the clouds' lighter and darker parts, by the reflected ray, so that they stay put in the sky while the road
+     one looks (Fresnel), and on asphalt the deeper the water: a thin film by the shore stays dark, over the middle never under 0.15; on gravel never under 0.02-0.07 (a puddle
+     close by reads as water from the driver's height too: more than a real one's, 0.03-0.06, »domneva«), with the clouds' lighter and darker parts, by the reflected ray, so that they stay put in the sky while the road
      runs under them. film: the road between is this file's as well (else js/world-dez.js's, with its rings) */
   const LUZE = (film, bla) => 'if ( uCqP.x > 0.01 ) {\n' +
     '  vec3 cqV = cqEye() - vAsW; float cqL = length( cqV ); cqV /= cqL;\n' +
-    '  float cqD = ceVoda * ( 0.75 + ' + (bla ? '0.3' : '0.8') + ' * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + ' + (bla ? '0.1' : '0.26') + ' * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );\n' +
-    '  float cqT = 0.375 - 0.14 * uCqP.x, cqS = 0.012 + 0.0011 * cqL, cqU = uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );\n' +
-    '  float cqP = smoothstep( cqT, cqT + cqS, cqD ) * cqU, cqE = smoothstep( cqT - 0.09 - cqS, cqT - 0.02, cqD ) * cqU * ( 1.0 - cqP ), cqZ = smoothstep( 0.0, 0.16, cqD - cqT );\n' +
+    '  float cqD = ceVoda * ( 0.75 + ' + (bla ? '0.3' : '0.6') + ' * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + ' + (bla ? '0.1' : '0.18') + ' * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );\n' +
+    '  float cqT = ' + (bla ? '0.375' : '0.345') + ' - 0.14 * uCqP.x, cqS = 0.012 + 0.0011 * cqL, cqU = uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );\n' +
+    '  float cqP = smoothstep( cqT, cqT + cqS, cqD ) * cqU, cqE = smoothstep( cqT - 0.09 - cqS, cqT - 0.02, cqD ) * cqU * ( 1.0 - cqP ), cqZ = smoothstep( 0.0, ' + (bla ? '0.16' : '0.25') + ', cqD - cqT );\n' +
     '  vec3 cqM = dot( vCqN, vCqN ) < 0.1 ? vec3( 0.0, 1.0, 0.0 ) : normalize( vCqN ); if ( cqM.y < 0.0 ) cqM = - cqM;\n' +
     (film ? '  float cqR = uCqP.y > 0.02 && cqL < 34.0 ? ( cqRing( mat2( 0.8, 0.6, -0.6, 0.8 ) * vAsW.xz / 0.42, uCqP.z ) + cqRing( mat2( 0.28, 0.96, -0.96, 0.28 ) * vAsW.xz / 0.36 + 11.7, uCqP.z * 1.13 ) ) * uCqP.y * ( 1.0 - smoothstep( 14.0, 34.0, cqL ) ) : 0.0;\n' +
       '  cqM = normalize( cqM + vec3( cqA.g - 0.5, 0.0, cqA.b - 0.5 ) * uCqW.z * ( 1.0 - cqP ) );\n' : '') +
     '  float cqC = clamp( dot( cqM, cqV ), 0.0, 1.0 ), cqF = 1.0 - cqC; cqF = 0.02 + 0.98 * cqF * cqF * cqF * cqF * cqF;\n' +
     '  vec3 cqO = reflect( - cqV, cqM ), cqY = mix( uCqH, uCqZ, smoothstep( 0.0, 0.6, cqO.y ) ) * ( 1.0 + 0.9 * cqP * ( texture2D( uCqD, cqO.xz / max( cqO.y, 0.2 ) * 0.17 ).a - 0.5 ) );\n' +
-    '  float cqG = clamp( mix( cqF * ' + (film ? 'uCqK.w' : '0.0') + ', ( ' + (bla ? '( 0.02 + 0.055 * ceNeb ) + 0.92' : '0.13 + 0.87') + ' * cqF ) * ( 0.6 + 0.4 * cqZ ), cqP )' + (film ? ' + cqR * uCqW.y * ( 0.11 + 0.12 * cqP )' : '') + ', 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x )' + (film ? '' : ' * 0.8') + ';\n' +
+    '  float cqG = clamp( mix( cqF * ' + (film ? 'uCqK.w' : '0.0') + ', ' + (bla ? '( ( 0.02 + 0.055 * ceNeb ) + 0.92 * cqF ) * ( 0.6 + 0.4 * cqZ )' : '0.02 + 0.13 * cqZ + 0.85 * cqF * ( 0.4 + 0.6 * cqZ )') + ', cqP )' + (film ? ' + cqR * uCqW.y * ( 0.11 + 0.12 * cqP )' : '') + ', 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x )' + (film ? '' : ' * 0.8') + ';\n' +
     (bla ? '  outgoingLight = mix( outgoingLight, outgoingLight / max( diffuseColor.rgb, vec3( 0.04 ) ) * ceBla, 0.8 * cqP );\n' : '') +   // (gravel's water is muddy: the stones under it do not show, and less of the sky in it than on the dark asphalt)
-    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP' + (bla ? ' * 0.5' : '') + ' + ' + (bla ? '0.45' : '0.3') + ' * cqE ) * uCqP.x;\n' +
+    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP' + (bla ? ' * 0.5' : '') + ' + ' + (bla ? '0.45' : '0.42') + ' * cqE ) * uCqP.x;\n' +
     '  outgoingLight = sqrt( mix( outgoingLight * outgoingLight, cqY * cqY * uCqW.x * uCqW.x, cqG ) );\n' +
     '}\n';
 

@@ -245,17 +245,22 @@
         zaplata(5.6, 5.0, 3.6, 2.45, 0.7); zaplata(11.3, 1.0, 1.7, 1.5, 0.6); zaplata(18.8, 4.35, 1.3, 1.5, 0.9); zaplata(22.6, 1.6, 2.7, 2.6, 0.8); krpa(9.5, 4.0, 0.46, 1.4); krpa(1.5, 1.2, 0.38, 1.5); krpa(16.2, 5.6, 0.36, 1.1); krpa(15.3, 0.85, 0.55, 1.5);
         zalivka(10.2, 4.4, 0, 7, 0.4); zalivka(3, 2.9, 0, 4.6, 0.45); zalivka(13.3, -0.05, Math.PI / 2, 6.6, 0.4); zalivka(20.0, 6.45, -Math.PI / 2, 3.2, 0.45); zalivka(14.2, 3.25, -0.02, 10.2, 0.3); zalivka(7.8, 6.45, -Math.PI / 2, 3.1, 0.5); zalivka(17.2, 1.1, 0.03, 4.6, 0.5);
       }
-      // shallow dips under the wheels and by the edge: [x, y, half length, half width, depth]
-      const J = []; for (let k = 0; k < 9; k++) J.push([2 + k * 2.6 + u(-0.7, 0.7), k % 3 === 2 ? (R() < 0.5 ? 0.35 : OB_W - 0.35) : K[Math.floor(R() * 4)] + u(-0.15, 0.15), u(0.8, 2.4), u(0.28, 0.55), u(0.55, 1)]);
+      // where the rain stands: shallow dips under the wheels and by the edge, each of four bowls run together, so that no puddle is an oval or a repair's rectangle
+      const H = new Float32Array(X * Y);
+      for (let k = 0; k < 9; k++) {
+        const cx = 2 + k * 2.6 + u(-0.7, 0.7), cy = k % 3 === 2 ? (R() < 0.5 ? 0.35 : OB_W - 0.35) : K[Math.floor(R() * 4)] + u(-0.15, 0.15), L = u(1.1, 3), W = u(0.5, 0.95), g = u(0.5, 0.85);
+        for (let m = 0; m < 4; m++) { const rx = L * u(0.35, 0.7), ry = W * u(0.5, 0.95), x0 = cx + (m - 1.5) * L * 0.42 + u(-0.2, 0.2), y0 = cy + u(-0.4, 0.4) * W;
+          for (let b = Math.max(0, Math.ceil((y0 - ry) / q - 0.5)); b < Y && (b + 0.5) * q < y0 + ry; b++) for (let a = Math.ceil((x0 - rx) / q - 0.5); (a + 0.5) * q < x0 + rx; a++) {
+            const dx = ((a + 0.5) * q - x0) / rx, dy = ((b + 0.5) * q - y0) / ry, d = 1 - dx * dx - dy * dy; if (d > 0) { const i = b * X + ((a % X) + X) % X; H[i] = 1 - (1 - H[i]) * (1 - g * d); } } }
+      }
       // whose ground: the nearest repair (every 0.1 m; a seal by every fourth of its points), and the depth inside it (every texel near it)
       const nf = F.length, zone = (px, py) => { let b = 0, bd = -1e9; for (let f = 0; f < nf; f++) { const e = F[f]; let d; if (e.P) { d = 1e9; for (let k = 0; k < e.P.length; k += 8) d = Math.min(d, Math.hypot(e.P[k] - px, e.P[k + 1] - py)); d = 0.05 - d; } else d = e.d(px, py); if (d > bd) { bd = d; b = f; } } return b; };
       const G = new Float32Array(X * Y).fill(-0.25), Zq = Math.round(0.1 / q), ZX = X / Zq, ZY = Y / Zq, Z = new Uint8Array(ZX * ZY);
       for (let b = 0; b < ZY; b++) for (let a = 0; a < ZX; a++) Z[b * ZX + a] = zone((a + 0.5) * 0.1, (b + 0.5) * 0.1);
       for (const e of F) if (e.P) { const r = Math.ceil(0.3 / q); for (let k = 0; k < e.P.length; k += 2) { const ca = Math.floor(e.P[k] / q), cb = Math.floor(e.P[k + 1] / q);
         for (let b = Math.max(0, cb - r); b <= Math.min(Y - 1, cb + r); b++) for (let a = Math.max(0, ca - r); a <= Math.min(X - 1, ca + r); a++) { const d = 0.05 - Math.hypot((a + 0.5) * q - e.P[k], (b + 0.5) * q - e.P[k + 1]), i = b * X + a; if (d > G[i]) G[i] = d; } } }
-      for (let b = 0; b < Y; b++) for (let a = 0; a < X; a++) { const i = b * X + a, f = F[Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)]], x = (a + 0.5) * q, y = (b + 0.5) * q; let h = 0;
-        if (!f.P) { const d = f.d(x, y); if (d > G[i]) G[i] = d; h = f.seda * sstep(0.02, 0.4, d); }
-        for (const e of J) { const dx = (x - e[0]) / e[2], dy = (y - e[1]) / e[3], d = dx * dx + dy * dy; if (d < 1) h = Math.max(h, e[4] * (1 - d)); }
+      for (let b = 0; b < Y; b++) for (let a = 0; a < X; a++) { const i = b * X + a, f = F[Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)]], x = (a + 0.5) * q, y = (b + 0.5) * q; let h = H[i] * sstep(0, 0.4, y) * sstep(0, 0.4, Y * q - y);
+        if (!f.P) { const d = f.d(x, y); if (d > G[i]) G[i] = d; h = 1 - (1 - h) * (1 - 0.2 * f.seda * sstep(0.1, 0.9, d)); }
         A[i] = h;
         const o = ((v * Y + b) * X + a) * 4; D[o] = Math.round(clamp(C[i] * 2, 0, 1) * 255); D[o + 1] = Math.round(clamp(0.5 + G[i] * 2, 0, 1) * 255); D[o + 2] = Math.round((Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)] + 0.5) / nf * 255); D[o + 3] = Math.round(clamp(h, 0, 1) * 255); }
     }
@@ -372,7 +377,7 @@
   if ( uCeV.x > 0.01 ) {
     vec4 ceVd = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, V.rob ? 2 : 1)} ) );
     float ceVr = ceW - 0.25 - ceAo;
-    ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceN2.a ), ceVd.b * max( ceC.a * ( 0.4 + 0.6 * ceIz ), 0.75 * ceKol * smoothstep( 0.3, 0.7, ceN2.r ) ) );
+    ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceN2.a ), ceVd.b * max( ceC.a * ( 0.72 + 0.4 * uCeX.x ), 0.75 * ceKol * smoothstep( 0.3, 0.7, ceN2.r ) ) );
   }
 `;
   const roadFrag = (V) => `

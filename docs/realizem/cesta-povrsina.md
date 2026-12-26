@@ -21,7 +21,7 @@ Ugotovljeno na slikah prvega kroga (`slike/cesta-2512`: Izoard, Seul, Zandvoort,
 - **Rob** odprtih cest je okrušen v kosih, umazan s peskom barve domače zemlje; na zemeljskih bankinah (Chamarel, El Jem, Isalo, Luanda, Mombasa, Portobelo) je odlomljen globlje. Talne črte ostanejo cele.
 - Koliko tega ima proga, pove tabela `STANJE` (spodaj).
 
-**Luže** (`js/render-cesta.js`, `LUZE`): stojijo v kolesnicah, v vdolbinah zaplat in mreže ter ob nižjem robu ceste, tam, kjer bi voda tekla in zastala; na strmini jih je manj. Vsaka ima oster obris, temno dno, odsev neba v barvi trenutnega vremena s svetlejšimi in temnejšimi deli oblakov ter temen moker rob; v daljavi se obris omehča, da ne migota. Delujejo tudi na progah z izbiro B: tam je dodana samo luža, film ostane tak, kot je bil izbran 5. 12.
+**Luže** (`js/render-cesta.js`, `LUZE`): stojijo v kolesnicah, v vdolbinah zaplat in mreže ter ob nižjem robu ceste, tam, kjer bi voda tekla in zastala; na strmini jih je manj. Vdolbina je sestavljena iz štirih prekritih skled, zato obris ni oval in ne sledi pravokotniku popravila; vode je več na obrabljeni cesti in v kotanji potega, na novi cesti in dirkališču malo. Vsaka ima oster obris, temno dno, odsev neba v barvi trenutnega vremena s svetlejšimi in temnejšimi deli oblakov ter temen moker rob; v daljavi se obris omehča, da ne migota. Delujejo tudi na progah z izbiro B: tam je dodana samo luža, film ostane tak, kot je bil izbran 5. 12.
 
 **Makadam** (`PROD` v `js/world-cesta.js`): zbiti in svetlejši kolesnici, raztreseno kamenje med njima in ob robu, udarne jame, v dežju rjava kalna voda v jamah in odsev neba v kolesnicah. Pod steptanim snegom je plast izklopljena.
 
@@ -145,7 +145,7 @@ Proračun za telefon (`tests/browser/perf.test.mjs`: nizke podrobnosti, sence, �
 
 ## Kaj je ocena
 
-Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po pogledu s kamere za avtom in po vrsti ceste, ne po meritvah iz virov (glej »Domneva« zgoraj). Luža od blizu odseva malo več neba kot prava (najmanj 8 do 13 odstotkov namesto 3 do 6), da jo voznik z višine kamere sploh prepozna. Slik od drugod ni; vsi vzorci so narejeni v kodi z istim semenom, zato je cesta vsakič enaka.
+Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po pogledu s kamere za avtom in po vrsti ceste, ne po meritvah iz virov (glej »Domneva« zgoraj). Luža na asfaltu od blizu odseva več neba kot prava (ob bregu 2, v globini 15 odstotkov namesto 3 do 6), da jo voznik z višine kamere sploh prepozna. Slik od drugod ni; vsi vzorci so narejeni v kodi z istim semenom, zato je cesta vsakič enaka.
 
 ## Preverjanje
 
