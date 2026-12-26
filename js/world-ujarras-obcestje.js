@@ -404,18 +404,25 @@
     return m;
   }
 
-  // ---- merged cards: 4 vertices each, one mesh per piece of land ----
-  function Buf() { this.p = []; this.n = []; this.c = []; this.u = []; this.x = []; }
+  // ---- merged cards: 4 vertices each, one mesh per piece of land (typed arrays that double when full: as lists of numbers the plants took a second more to build) ----
+  function Buf() { this.n = 0; this.m = 0; this.P = new Float32Array(1536); this.N = new Int8Array(1536); this.C = new Uint8ClampedArray(1536); this.U = new Uint16Array(1024); this.X = new Uint32Array(1536); }
+  const twice = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; };
   // in the shadow map only the first `half` indices, in the picture all of them (a function of its own: closures made inside mesh() would keep the lists of the whole build, some 100 MB, for as long as the track stands)
   function shadowPart(m, g, half) { g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; }
   Buf.prototype = {
-    v(px, py, pz, nx, ny, nz, c, k, u, v) { const l = Math.hypot(nx, ny, nz) || 1; this.p.push(px, py, pz); this.n.push(nx / l * 127, ny / l * 127, nz / l * 127); this.c.push(c[0] * k * 255 / LIT, c[1] * k * 255 / LIT, c[2] * k * 255 / LIT); this.u.push(u, v); return this.p.length / 3 - 1; },
-    q(a, b, c, d) { this.x.push(a, b, c, a, c, d); },
+    v(px, py, pz, nx, ny, nz, c, k, u, v) {
+      const i = this.n++, a = i * 3, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (a + 3 > this.P.length) { this.P = twice(this.P); this.N = twice(this.N); this.C = twice(this.C); this.U = twice(this.U); }
+      const P = this.P, N = this.N, C = this.C, U = this.U; P[a] = px; P[a + 1] = py; P[a + 2] = pz; N[a] = nx / l * 127; N[a + 1] = ny / l * 127; N[a + 2] = nz / l * 127;
+      C[a] = c[0] * k * 255 / LIT; C[a + 1] = c[1] * k * 255 / LIT; C[a + 2] = c[2] * k * 255 / LIT; U[i * 2] = Math.round(u * 65535); U[i * 2 + 1] = Math.round(v * 65535); return i;   // (u, v: all within 0 to 1)
+    },
+    q(a, b, c, d) { const i = this.m; if (i + 6 > this.X.length) this.X = twice(this.X); const X = this.X; X[i] = a; X[i + 1] = b; X[i + 2] = c; X[i + 3] = a; X[i + 4] = c; X[i + 5] = d; this.m = i + 6; },
     // a card of the cell k: its middle (x, y, z), half its width (ax, ay, az), half its height (bx, by, bz), normals away from (ox, oy, oz), k0 and k1: how light its foot and its top are
     card(k, x, y, z, ax, ay, az, bx, by, bz, ox, oy, oz, col, k0, k1, fl) {
-      const e = 0.012, U = (u) => (k % 4 + (fl ? 1 - u : u)) / 4, V = (v) => (Math.floor(k / 4) + v) / 4;
-      const P = (s, t, u, v, l) => { const X = x + ax * s + bx * t, Y = y + ay * s + by * t, Z = z + az * s + bz * t; return this.v(X, Y, Z, X - ox, Y - oy, Z - oz, col, l, U(u), V(v)); };
-      this.q(P(-1, -1, e, 1 - e, k0), P(1, -1, 1 - e, 1 - e, k0), P(1, 1, 1 - e, e, k1), P(-1, 1, e, e, k1));
+      const c = k % 4, r = Math.floor(k / 4), u0 = (c + (fl ? 0.988 : 0.012)) / 4, u1 = (c + (fl ? 0.012 : 0.988)) / 4, v0 = (r + 0.988) / 4, v1 = (r + 0.012) / 4;
+      let X = x - ax - bx, Y = y - ay - by, Z = z - az - bz; const a = this.v(X, Y, Z, X - ox, Y - oy, Z - oz, col, k0, u0, v0);
+      X = x + ax - bx; Y = y + ay - by; Z = z + az - bz; this.v(X, Y, Z, X - ox, Y - oy, Z - oz, col, k0, u1, v0);
+      X = x + ax + bx; Y = y + ay + by; Z = z + az + bz; this.v(X, Y, Z, X - ox, Y - oy, Z - oz, col, k1, u1, v1);
+      X = x - ax + bx; Y = y - ay + by; Z = z - az + bz; this.v(X, Y, Z, X - ox, Y - oy, Z - oz, col, k1, u0, v1); this.q(a, a + 1, a + 2, a + 3);
     },
     // a leaf or a frond along the points Q, w wide; normals up and a little outwards
     strip(k, Q, sx, sz, w, col, k0, k1) {
@@ -428,18 +435,19 @@
       for (let j = 0; j <= m; j++) {
         const a = Q[Math.max(0, j - 1)], b = Q[Math.min(m, j + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
         let ux = dy * 0.95 - dz * 0.1, uy = dz * 0.3 - dx * 0.95, uz = dx * 0.1 - dy * 0.3; const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
-        const wx = dy * uz - dz * uy, wy = dz * ux - dx * uz, wz = dx * uy - dy * ux, st = this.p.length / 3;
+        const wx = dy * uz - dz * uy, wy = dz * ux - dx * uz, wz = dx * uy - dy * ux, st = this.n;
         for (let q = 0; q <= n; q++) { const an = q / n * TAU, c = Math.cos(an), s = Math.sin(an), X = ux * c + wx * s, Y = uy * c + wy * s, Z = uz * c + wz * s; this.v(Q[j][0] + X * r[j], Q[j][1] + Y * r[j], Q[j][2] + Z * r[j], X, Y, Z, col, k0 + (k1 - k0) * j / m, (A.BARK % 4 + 0.08 + 0.84 * q / n) / 4, (Math.floor(A.BARK / 4) + (j % 2 ? 0.08 : 0.92)) / 4); }
         if (j) for (let q = 0; q < n; q++) this.q(pr + q, pr + q + 1, st + q + 1, st + q); pr = st;
       }
     },
     mesh(mat, name, cast) {
       return API.ownRnd(() => {
-        const g = new THREE.BufferGeometry(), n = this.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.n), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(new Uint8ClampedArray(this.c).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(Uint16Array.from(this.u, (v) => Math.round(v * 65535)), 2, true));   // (all within 0 to 1; 4 bytes a vertex instead of 8)
+        const g = new THREE.BufferGeometry(), n = this.n, M = this.m, S = this.X; g.setAttribute('position', new THREE.BufferAttribute(this.P.slice(0, n * 3), 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(this.N.slice(0, n * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(this.C.buffer.slice(0, n * 3)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(this.U.slice(0, n * 2), 2, true));
         // into the shadow map go the stems and every second card only (every `cast`-th; first in the index): the shadow hardly changes, its pass costs half
-        let x = this.x, half = 0; if (cast) { const u = this.u, a = [], b = []; for (let j = 0; j < x.length; j += 6) { const p = x[j] * 2, to = j / 6 % cast === 0 || (u[p] < 0.25 && u[p + 1] > 0.75) ? a : b; for (let q = 0; q < 6; q++) to.push(x[j + q]); } x = a.concat(b); half = a.length; }
-        g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(x) : new Uint16Array(x), 1)); g.computeBoundingSphere();
+        let half = 0; const x = new (n > 65535 ? Uint32Array : Uint16Array)(M);
+        if (cast) { const U = this.U, on = (j) => j / 6 % cast === 0 || (U[S[j] * 2] < 16384 && U[S[j] * 2 + 1] > 49151); let o = 0; for (let w = 0; w < 2; w++) { for (let j = 0; j < M; j += 6) if (on(j) === !w) for (let q = 0; q < 6; q++) x[o++] = S[j + q]; if (!w) half = o; } } else x.set(S.subarray(0, M));
+        g.setIndex(new THREE.BufferAttribute(x, 1)); g.computeBoundingSphere();
         const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) { m.customDepthMaterial = mat.userData.depth; shadowPart(m, g, half); } m.matrixAutoUpdate = false; m.updateMatrix(); return m;
       });
     },
@@ -478,9 +486,9 @@
     const g2 = g + (Math.min(g, (w0 * 1.1 + w1 * 1.15) / W * r) - g) * veg, b2 = b + (Math.max(b, (w0 * 0.8 + w1 * 0.84) / W * r) - b) * veg, k = (0.3 * r + 0.59 * g + 0.11 * b) / (0.3 * r + 0.59 * g2 + 0.11 * b2);
     c[0] = r * k; c[1] = g2 * k; c[2] = b2 * k; return c;
   }
-  let soil = null;
+  let soil = null, sX = NaN, sZ = 0, sC = null;   // (sX, sZ, sC: the ground's colour at the last place; the blades of a tuft share it)
   const fresh = (c) => { c[1] = Math.min(1, c[1] * 1.05); c[2] *= 0.82; return c; };
-  function like(cell, rn, x, z, k, d) { const g = soil ? soil(x, z) : [0.36, 0.44, 0.22], m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
+  function like(cell, rn, x, z, k, d) { if (x !== sX || z !== sZ) { sX = x; sZ = z; sC = soil ? soil(x, z) : [0.36, 0.44, 0.22]; } const g = sC, m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
   // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
   function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1) {
     const q = (rn() - 0.5) * 1.1, c = Math.cos(q), s = Math.sin(q), X = dx * c - dz * s, Z = dx * s + dz * c, sl = Math.sin(lean) * h / 2, cl = Math.cos(lean) * h / 2, W = w / 2;
@@ -568,12 +576,16 @@
   function under(ctx, T, mat, stats) {
     const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY, inPark } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
     const buf = (x, z, k) => { const key = k + Math.floor(x / 64) + ',' + Math.floor(z / 64); let b = C.get(key); if (!b) C.set(key, b = new Buf()); return b; };
-    const people = (x, z) => { if (!sp || !sp.size) return false; const a0 = Math.floor(x / 0.8), b0 = Math.floor(z / 0.8); for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) if (sp.has(a + ',' + b)) return true; return false; };
-    const free = (x, z, r) => !people(x, z) && !mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + r) ** 2);
+    // (where the spectators stand, each with the cells round it, as numbers: text keys for every look-up took a quarter of a second)
+    const MM = 8192, full = new Set(); if (sp) for (const s of sp.keys()) { const q = s.indexOf(','), a = +s.slice(0, q), b = +s.slice(q + 1); for (let c = -1; c <= 1; c++) for (let d = -1; d <= 1; d++) full.add((a + c + MM) * 2 * MM + b + d + MM); }
+    const people = (x, z) => full.has((Math.floor(x / 0.8) + MM) * 2 * MM + Math.floor(z / 0.8) + MM);
+    let near = [];   // the day's own things near the stretch being planted
+    const free = (x, z, r) => { if (people(x, z)) return false; for (let q = 0; q < near.length; q++) { const m = near[q], a = x - m[0], b = z - m[1], d = m[2] + r; if (a * a + b * b < d * d) return false; } return true; };
     const look = World.ujarrasOgled || null;   // the lookout: nothing tall in front of it
     for (const side of [-1, 1]) for (let i = 1; i < T.N - 1; i++) {
       const bar = side > 0 ? T.br[i] : T.bl[i], e = T.wAt ? T.wAt(i) : T.w, tx = T.nz[i], tz = -T.nx[i];
       if (!(bar > e)) continue;
+      near = mine.filter((m) => Math.hypot(T.px[i] - m[0], T.pz[i] - m[1]) < bar + 64 + m[2]);
       // the verge: tufts of grass between the asphalt and the barrier, taller towards the barrier
       const wide = bar - e - 0.4, nv = clamp(Math.round(wide * (low ? 1.2 : 4.6)), 2, low ? 8 : 34), dl = Math.hypot(T.px[i + 1] - T.px[i], T.pz[i + 1] - T.pz[i]) || 1, dx = (T.px[i + 1] - T.px[i]) / dl, dz = (T.pz[i + 1] - T.pz[i]) / dl;
       for (let j = 0; j < nv; j++) {
@@ -595,10 +607,11 @@
         const st = j ? OFFS[j] - OFFS[j - 1] : 0.7, per = T.ds / st, n = Math.floor(per + hash(i * 17 + j, side * 3 + 1));
         for (let k = 0; k < n; k++) {
           const a = i * 41 + j * 7 + k, h1 = hash(a, side * 19 + 2), h2 = hash(a, side * 19 + 3), h3 = hash(a, side * 19 + 4);
-          const o = bar + OFFS[j] + (h1 - 0.5) * st, al = (h2 - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, nr = vrNear(x, z);
-          if (nr.i < 0 || nr.dd < 0.32 || ctx.excluded(x, z) || (inPark(x, z) && nr.dd > 1.2) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
-          const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), g2 = patch(x * 0.45 + 40, z * 0.45 - 17), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g;
-          if (h3 > p * (low ? 0.5 : 1)) continue;
+          const o = bar + OFFS[j] + (h1 - 0.5) * st, al = (h2 - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
+          // (the cheap tests first, the nearest point of the road last)
+          const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g; if (h3 > p * (low ? 0.5 : 1) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
+          const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 0.32 || (nr.dd > 1.2 && inPark(x, z)) || ctx.excluded(x, z)) continue;
+          const g2 = patch(x * 0.45 + 40, z * 0.45 - 17);
           const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
@@ -619,9 +632,10 @@
       }
       // the open slopes farther out: thickets with tall grass round them, single tufts in the pasture between
       for (let j = 0; j < WILD.length; j++) {
-        const h3 = hash(i * 19 + j, side * 23 + 7), o = bar + WILD[j] + (hash(i * 19 + j, side * 23 + 5) - 0.5) * 4.6, al = (hash(i * 19 + j, side * 23 + 6) - 0.5) * T.ds * 1.5, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, nr = vrNear(x, z);
-        if (nr.i < 0 || nr.dd < WILD[j] - 5 || vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3 || ctx.excluded(x, z) || inPark(x, z)) continue;
-        const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 1) || !free(x, z, 1.4)) continue;
+        const h3 = hash(i * 19 + j, side * 23 + 7), o = bar + WILD[j] + (hash(i * 19 + j, side * 23 + 5) - 0.5) * 4.6, al = (hash(i * 19 + j, side * 23 + 6) - 0.5) * T.ds * 1.5, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
+        if (vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3) continue;
+        const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 1)) continue;
+        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < WILD[j] - 5 || ctx.excluded(x, z) || inPark(x, z) || !free(x, z, 1.4)) continue;
         const rn = rng(Math.floor(hash(i * 19 + j, side * 23 + 8) * 2147483000) + 1), r = rn(), y = vrGround(x, z) - 0.08, b = buf(x, z, low ? 'q' : 'm');
         if (r < (core ? 0.66 : 0.1)) { const R0 = (core ? 0.95 : 0.7) + rn() * 1.05; crown(b, rn, x, y + R0 * 0.7, z, R0 * 1.1, R0 * 0.85, 5, 1, R0 * 1.4, rn() < 0.6 ? A.LEAF : A.FINE, vary(rn, [0.94, 1, 0.9], 0.4), 0.46); }
         else if (core && r < 0.76) tuft(b, rn, A.BIG, x, y, z, 1.7, 1.5 + rn() * 0.6, 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12);
@@ -631,10 +645,12 @@
       // the floor under the trees and the overgrown banks: leaves, ferns and creepers that lie on the slope
       const nl = (T.hy[i + 1] - T.hy[i]) / dl, ox = T.nx[i] * side, oz = T.nz[i] * side;
       for (let j = 0; j < (low ? 7 : 25); j++) {
-        const far = j > 14, o = bar + (far ? 18.2 + (j - 15) * 2.3 : 0.8 + j * 1.15) + (hash(i * 23 + j, side * 13 + 5) - 0.5) * (far ? 2 : 0.9), al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al, nr = vrNear(x, z);
-        if (nr.i < 0 || nr.dd < 0.5 || ctx.excluded(x, z) || inPark(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
-        const y0 = nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z), so = clamp((vrGround(x + ox * 0.7, z + oz * 0.7) - vrGround(x - ox * 0.7, z - oz * 0.7)) / 1.4, -3, 3), wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g + 0.5 * Math.min(1, Math.abs(so) * 0.9);
-        if (hash(i * 23 + j, side * 13 + 7) > p * (far ? 0.75 : 1) || !free(x, z, 0.8)) continue;
+        const far = j > 14, o = bar + (far ? 18.2 + (j - 15) * 2.3 : 0.8 + j * 1.15) + (hash(i * 23 + j, side * 13 + 5) - 0.5) * (far ? 2 : 0.9), al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al;
+        const wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p0 = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g, h9 = hash(i * 23 + j, side * 13 + 7), kp = far ? 0.75 : 1; if (h9 > (p0 + 0.5) * kp || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;   // (p0 + 0.5: as if on the steepest bank)
+        const nr = vrNear(x, z), dd = nr.dd; if (nr.i < 0 || dd < 0.5 || ctx.excluded(x, z) || inPark(x, z)) continue;
+        const so = clamp((vrGround(x + ox * 0.7, z + oz * 0.7) - vrGround(x - ox * 0.7, z - oz * 0.7)) / 1.4, -3, 3);
+        if (h9 > (p0 + 0.5 * Math.min(1, Math.abs(so) * 0.9)) * kp || !free(x, z, 0.8)) continue;
+        const y0 = dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z);
         const rn = rng(Math.floor(hash(i * 29 + j, side * 13 + 8) * 2147483000) + 1), nx0 = -so * ox - nl * dx, nz0 = -so * oz - nl * dz, ln = Math.hypot(nx0, 1, nz0), nx = nx0 / ln, ny = 1 / ln, nz = nz0 / ln, b = buf(x, z, 'g'), steep = Math.abs(so) > 0.7, kd = g < 0.4 ? 0 : g < 0.62 ? 1 : 2;
         for (let q = 0; q < (low || far ? 1 : 3); q++) {
           const X = x + (rn() - 0.5) * 1.7, Z = z + (rn() - 0.5) * 1.7, Y = y0 - ((X - x) * nx + (Z - z) * nz) / ny - 0.05, r = rn(), w = (1 + rn() * 0.9) * (far ? 1.9 : 1);
@@ -663,7 +679,7 @@
         }
         pa = ok ? P : null;
       }
-      if (b.x.length) { const m = b.mesh(mat, 'ujRobCeste', false); ctx.root.add(m); L.push([m, 110]); stats.edge++; }
+      if (b.m) { const m = b.mesh(mat, 'ujRobCeste', false); ctx.root.add(m); L.push([m, 110]); stats.edge++; }
     }
     return L;
   }
@@ -880,14 +896,14 @@
       for (let n = 0; n < 5; n++) { const x = G.x0 + (ti + rn()) * L, z = G.z0 + (tj + rn()) * L, a = 0.35 + (rn() - 0.5) * 0.3 + (rn() < 0.5 ? 0 : Math.PI / 2), lx = 16 + rn() * 20, wz = 11 + rn() * 12, k = 0.88 + rn() * 0.26, ca = Math.cos(a), sa = Math.sin(a), at = (s, t) => [x + ca * s - sa * t, z + sa * s + ca * t];
         const E = [[0, 0], [lx, wz], [-lx, wz], [lx, -wz], [-lx, -wz], [lx, 0], [-lx, 0], [0, wz], [0, -wz]].map(([s, t]) => at(s, t)), hs = E.map((p) => H(p[0], p[1])), lo = Math.min(...hs); if (Math.max(...hs) - lo > 5 || lo > 70 || E.some((p) => !has(p[0], p[1]) || LC(p[0], p[1], 0) < 0.55 || onLine(p[0], p[1], 3))) continue;
         const R1 = Math.hypot(lx, wz); if (flat.some((f) => Math.hypot(f[0] - x, f[1] - z) < Math.max(R1, Math.hypot(f[4], f[5])) + Math.min(wz, f[5]) + 2) || houses.some((h) => Math.hypot(h[0] - x, h[1] - z) < R1 + 7)) continue;
-        flat.push([x, z, ca, sa, lx, wz]); st.fields++; const b = buf(x, z), nx = Math.max(2, Math.round(lx / 5)), nz = Math.max(2, Math.round(wz / 5)), i0 = b.p.length / 3, T0 = 3 * DB, c = [k, k, k];
+        flat.push([x, z, ca, sa, lx, wz]); st.fields++; const b = buf(x, z), nx = Math.max(2, Math.round(lx / 5)), nz = Math.max(2, Math.round(wz / 5)), i0 = b.n, T0 = 3 * DB, c = [k, k, k];
         for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const p = at((i / nx * 2 - 1) * lx, (j / nz * 2 - 1) * wz), uv = U(T0 + (i % 2 ? DB - 3 : 3), T0 + 64 + (j % 2 ? 61 : 3)); b.v(p[0], mesh(p[0], p[1]) + 1.9 + (hash(i * 7 + ti, j * 5 + tj) - 0.5) * 0.5, p[1], 0, 1, 0, c, 1, uv[0], uv[1]); }
         for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const q = i0 + j * (nx + 1) + i; b.q(q, q + nx + 1, q + nx + 2, q + 1); }
         for (const [s0, t0, s1, t1] of [[-1, 1, 1, 1], [1, -1, -1, -1], [1, 1, 1, -1], [-1, -1, -1, 1]]) { const p = at(s0 * lx, t0 * wz), q = at(s1 * lx, t1 * wz), hp = mesh(p[0], p[1]), hq = mesh(q[0], q[1]); quad(b, [[p[0], hp - 0.4, p[1]], [q[0], hq - 0.4, q[1]], [q[0], hq + 1.9, q[1]], [p[0], hp + 1.9, p[1]]], [0, 1, 0], [0.09, 0.11, 0.06], 1); } } }
     for (const [ti, tj, d, vx, vz] of tiles) {
       const x0 = G.x0 + ti * L, z0 = G.z0 + tj * L, b = buf(x0 + 50, z0 + 50), rn = rng(7000 + ti * 131 + tj * 17), a0 = Math.atan2(vx, vz);
       if (d >= 290) {   // the ground where the shared one has ended, on the same 10 m nodes
-        const at = b.p.length / 3; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 10; i++) { const x = x0 + i * 10, z = z0 + j * 10, y = H(x, z), uv = U(2 * DB + (i % 2 ? DB - 4 : 4), 3 * DB + (j % 2 ? DB - 4 : 4)); b.v(x, y, z, H(x - 6, z) - H(x + 6, z), 12, H(x, z - 6) - H(x, z + 6), land(x, z), 1, uv[0], uv[1]); }
+        const at = b.n; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 10; i++) { const x = x0 + i * 10, z = z0 + j * 10, y = H(x, z), uv = U(2 * DB + (i % 2 ? DB - 4 : 4), 3 * DB + (j % 2 ? DB - 4 : 4)); b.v(x, y, z, H(x - 6, z) - H(x + 6, z), 12, H(x, z - 6) - H(x, z + 6), land(x, z), 1, uv[0], uv[1]); }
         for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) { const q = at + j * 11 + i; b.q(q, q + 11, q + 12, q + 1); }
       }
       // the woods: clumps of crowns, one card to about 200 m2, turned to the viewer
@@ -899,7 +915,7 @@
         b.q(b.v(x - sx, y, z - sz, nx, 0.9, nz, c, k * 0.72, u0, v1), b.v(x + sx, y, z + sz, nx, 0.9, nz, c, k * 0.72, u1, v1), b.v(x + sx, y + hh, z + sz, nx, 0.9, nz, c, k, u1, v0), b.v(x - sx, y + hh, z - sz, nx, 0.9, nz, c, k, u0, v0)); st[lone ? 'lone' : 'cards']++;
       }
     }
-    const out = [], mat = valleyMat(D.t); for (const b of P.values()) if (b.p.length) { const m = b.mesh(mat, 'ujDolina', false); ctx.root.add(m); out.push([m, SEE]); }
+    const out = [], mat = valleyMat(D.t); for (const b of P.values()) if (b.n) { const m = b.mesh(mat, 'ujDolina', false); ctx.root.add(m); out.push([m, SEE]); }
     return out;
   }
   function valleyMat(map) { const m = API.ownRnd(() => new THREE.MeshLambertMaterial({ map, color: new THREE.Color(LIT, LIT, LIT), vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide })); m.onBeforeCompile = oneSided; m.customProgramCacheKey = () => 'ujDolina'; return m; }
@@ -908,7 +924,7 @@
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
-    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; R.soil = soil;
+    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; R.soil = soil; sX = NaN;
     ground(ctx, T, stats);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats), ...valley(ctx, T, stats)];
     // far pieces are not drawn: distance from the camera to the piece's edge (the low grass also not from high above, on the flight over the course)
