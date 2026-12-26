@@ -106,10 +106,12 @@
   function kdLeafMat(map, W, key) {
     const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = W;
+      sh.uniforms.uWind = W; sh.uniforms.uKdZ = kdZima;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.21 + instanceMatrix[3].z * 0.17, wK = position.y * position.y * 0.011;\ntransformed.x += wK * sin(uWind * 1.1 + wPh + position.z * 5.0);\ntransformed.z += wK * 0.8 * sin(uWind * 0.87 + wPh * 1.3 + position.x * 5.0);\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront')
+        .replace('#include <common>', '#include <common>\nuniform float uKdZ;')   // (winter: snow on the leaves, not on the bark)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 q = diffuseColor.rgb; diffuseColor.rgb = mix(q, vec3(0.80, 0.85, 0.90) * clamp(0.42 + dot(q, vec3(0.5, 1.3, 0.3)), 0.0, 1.0), uKdZ * 0.8 * clamp((q.g - max(q.r, q.b)) * 14.0, 0.0, 1.0)); }');
     };
     mat.customProgramCacheKey = () => key || 'kdLeaf';
     return mat;
@@ -715,19 +717,34 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   c *= mix(1.0, 0.84 + 0.3*n1, pat); c = mix(c, c*vec3(1.12,1.04,0.7), smoothstep(0.62,0.95,n2)*0.6*pat);
   if (nat > 0.0) { float g = clamp((c.g - max(c.r, c.b)) * 8.0, 0.0, 1.0), L = dot(c, vec3(0.3,0.59,0.11)); c = mix(c, mix(vec3(L),c,0.72)*vec3(1.04,0.96,0.86), nat*g); }
   return c; }`;
-  const KD_GLSL = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT; uniform float uKdNat, uPat;\n` + KD_NOISE, kdPat = { value: 1 };   // (kdPat: the patches' strength, one for both)
+  const KD_GLSL = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT; uniform float uKdNat, uPat, uKdZ;\n` + KD_NOISE, kdPat = { value: 1 };   // (kdPat: the patches' strength, one for both)
+  // Winter: the season switch (js/render.js, shared) lays its picture of snow on the grass material; that is how this file's own
+  // shaders know that there is snow (read at every draw, so it follows the season chosen in the menu)
+  let kdTla = null;
+  const kdZima = { get value() { const U = kdTla && kdTla.userData; return U && U.snowMap && kdTla.map === U.snowMap ? 1 : 0; } };
+  function kdSneg(m) {   // snow on what faces up: the roofs, the sills, the chimneys' tops (summer and autumn: as built)
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uKdZ = kdZima;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vKdU;')
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvKdU = normalize(mat3(modelMatrix) * objectNormal).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uKdZ; varying float vKdU;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.83, 0.87, 0.92) + diffuseColor.rgb * 0.12, uKdZ * smoothstep(0.3, 0.55, vKdU));');
+    };
+    m.customProgramCacheKey = () => 'kdSneg';
+    return m;
+  }
   function kdGround(m, ownTex) {   // (LK.ground: the shared builder's one ground material, the terrain, the verges and the mown bands; no draw call and no vertex more)
-    m.userData.uPat = kdPat; kdPat.value = 1;
+    m.userData.uPat = kdPat; kdPat.value = 1; kdTla = m;
     const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], t = ownTex(kdGrassTex()), M = kdGMean.toFixed(4), nat = (API.T && API.T.def && API.T.def.grassNat) || 0;
     m.userData.grassLook = true;   // (the shared look leaves the material alone: its tones are repeated here)
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat;
+      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKdW; varying float vKdD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvKdW = (modelMatrix * vec4(transformed, 1.0)).xz; vKdD = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + KD_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         float kdE = 0.0;
         { vec3 gc = diffuse * vColor * uKdAvg;   // the colour the vertex colours mean
-          float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);   // only where it is grass
+          float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0) * (1.0 - uKdZ);   // only where it is grass, not under the winter's snow
           gc = kdTone(gc, vKdW, uPat, uKdNat);
           float n3 = kdN(vKdW*0.31+3.7);
           vec4 tN = texture2D(uKdT, vKdW*${KD_GM.toFixed(3)}), tM = texture2D(uKdT, vec2(0.81*vKdW.x-0.59*vKdW.y, 0.59*vKdW.x+0.81*vKdW.y)*0.047+0.37, 1.0);
@@ -1012,7 +1029,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
     API.ownRnd(() => {   // (grass, leaves, houses; the grass itself is sown when the ways are known: World.ext.kildareLise)
       o.out.kdAtlas = kdAtlasTex(o); o.out.winMaps = (o.out.winMaps || []).concat(o.out.kdAtlas);   // (the houses' windows are lit in the evening: Render's litWindows)
-      const mt = new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true });
+      const mt = kdSneg(new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true }));
       for (const q of gs) { const m = new THREE.Mesh(q.geometry(), mt); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m); }
     });
     KD_DR = { o, map: o.out.kdAtlas, L: [], key: new Map(), t: null };
