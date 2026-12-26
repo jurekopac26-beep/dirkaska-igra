@@ -75,17 +75,21 @@
     const tla = (p, col) => ton(p, col).map((v, k) => v * [1.05, 0.9, 0.9][k]);   // (the grit by the asphalt: a shade browner than ton leaves it)
     const robCeste = () => {
       const w1 = T.curbW || 1, K = Math.round(8 / T.ds), P = (i, o) => { const w = T.wAt(i), a = Math.abs(o); return [T.px[i] + T.nx[i] * o, T.hy[i] + nrBankY(i, o) + (a <= w ? 0 : -0.04 * Math.min(2, (a - w) / 1.2)) + 0.022, T.pz[i] + T.nz[i] * o]; };
-      for (const si of [0, 1]) { const sg = si ? 1 : -1, M = rob[si], kr = kerb[si]; let pg = null, pr = -1, pi = -9, pk = 0;
+      // (kr[i]: a kerb is drawn from station i to the next one; the group's own stations are every second one, a kerb may start or end between two of them: the strip is cut there too)
+      for (const si of [0, 1]) { const sg = si ? 1 : -1, M = rob[si], kr = kerb[si].map((v, i, a) => v & a[(i + 1) % N]); let pg = null, pr = -1, pi = -9, pk = 0;
         const stik = (i) => { for (let d = -K - 1; d <= K + 1; d++) if (kr[(i + d + N) % N] !== kr[i]) return true; return false; };
-        const vrsta = (g, i, k) => { const [wd, cA, cB] = M.get(i), w = T.wAt(i); let f = k; for (let d = 1; d <= K && !k; d++) if (kr[(i + d) % N] || kr[(i - d + N) % N]) { f = 1 - d / K; break; }   // (k: on a kerb; past its end the worn ground narrows over 8 m)
+        const mera = (i) => { if (M.has(i)) return M.get(i); const a = M.get(i - 1), b = M.get(i + 1), s = (p, q) => p.map((v, z) => (v + q[z]) / 2); return [(a[0] + b[0]) / 2, s(a[1], b[1]), s(a[2], b[2])]; };   // (between two of the group's stations)
+        const vrsta = (g, i, k) => { const [wd, cA, cB] = mera(i), w = T.wAt(i); let f = k; for (let d = 0; d <= K && !k; d++) if (kr[(i + d) % N] || kr[(i - 1 - d + N) % N]) { f = 1 - d / K; break; }   // (k: on a kerb; past its end the worn ground narrows over 8 m)
           const Q = [w + (k ? w1 : 0) + 0.02, w + f * w1 + 0.02 + wd * 0.55, w + f * w1 + 0.1 + wd * 1.35].map(o => P(i, sg * o));
           return g.row(Q, [[...tla(Q[0], cA), 0.95], [...ton(Q[1], cB), 0.7], [...ton(Q[2], cB), 0]], Q.map(uv)); };
         for (const i of [...M.keys()].sort((a, b) => a - b)) {
           const k = kr[i], ka = Math.abs(T.k[i]), naj = ka < 1 / 400 ? 8 : ka < 1 / 100 ? 4 : 2; if (i - pi < naj && M.has(i + 2) && M.has(i - 2) && !stik(i)) continue;   // (away from a kerb's end the straighter parts need fewer rows: every 8 or 16 m)
           const g = cell(P(i, sg * T.wAt(i)));
-          if (pi >= 0 && M.has(i - 2)) { const q = pg === g ? pr : vrsta(g, pi, pk), h = vrsta(g, i, pk);   // (a kerb's quad runs from its station to the next one)
-            for (let z = 0; z < 2; z++) if (sg > 0) g.I.push(q + z, q + z + 1, h + z, q + z + 1, h + z + 1, h + z); else g.I.push(q + z, h + z, q + z + 1, q + z + 1, h + z, h + z + 1);
-            pr = k === pk ? h : vrsta(g, i, k); } else pr = vrsta(g, i, k);
+          if (pi >= 0 && M.has(i - 2)) { let q = pg === g ? pr : vrsta(g, pi, pk);
+            for (const [j, kj] of kr[i - 1] !== pk ? [[i - 1, kr[i - 1]], [i, k]] : [[i, k]]) { const h = vrsta(g, j, pk);
+              for (let z = 0; z < 2; z++) if (sg > 0) g.I.push(q + z, q + z + 1, h + z, q + z + 1, h + z + 1, h + z); else g.I.push(q + z, h + z, q + z + 1, q + z + 1, h + z, h + z + 1);
+              q = kj === pk ? h : vrsta(g, j, kj); pk = kj; }
+            pr = q; } else pr = vrsta(g, i, k);
           pg = g; pi = i; pk = k;
         } }
     };
