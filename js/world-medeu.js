@@ -21,6 +21,7 @@
   const LOOK = API.PL_LOOK.medeu = {
     seed: 4730, bkSmooth: 1, cragSit: 1, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
     grass: [0.42, 0.5, 0.25], grassDry: [0.62, 0.57, 0.33], grassLush: [0.32, 0.47, 0.2], shrub: [0.2, 0.3, 0.15],
+    flowers: 0.1,   // (a late, dry summer: hardly a cushion of flowers left in the grass)
     rock: [0.55, 0.52, 0.5], rockWarm: [0.62, 0.54, 0.49], lichen: [0.38, 0.38, 0.33], scree: [0.64, 0.61, 0.58],
     noCrag: () => true, noRockLC: [0, 1, 2, 3, 4, 5, 6], shoulderAt: () => 0, vergeN: 1,
     sat: 0.5, satV: 1.3, snowLine: 3550, snowC: [1.0, 1.02, 1.06],
@@ -83,7 +84,7 @@
   };
 
   /* ---- the green areas of the square and the junctions (OpenStreetMap: landuse=grass, natural=grassland): their outlines x,z,x,z... (game metres).
-     Only what lies outside the road's room is drawn (LOOK.extra): nothing on the asphalt ---- */
+     The ground itself is greener there (LK.gcol in world-medeu-resnica.js) ---- */
   const GREEN = [
     [86.8,77, 86.7,89.4, 85.6,99.8, 82.7,107, 79.6,111, 87.6,110.5, 96,113.4, 102.2,118.5, 100.2,111.3, 97.4,101.5, 95.6,94.5, 91.8,85.5],
     [20.3,150.8, 61.9,108.5, 63.4,109.5, 22.1,152.2],
@@ -96,6 +97,8 @@
     [123.7,-7.8, 142.5,-14.2, 147.4,-18.7, 147.5,-25, 137.6,-38, 129.3,-43.7, 130.1,-30.6],
     [458.8,1986.9, 430.3,1973, 444.2,1985.4],
   ];
+
+  LOOK.medeuGreen = GREEN;
 
   /* the running water by the road: [the line in def.streams (OpenStreetMap), half its width]: the Kishi Almaty by the square 8.5 m (its weirs there are mapped 17-23 m
      wide); above the dam, and the side streams, no width is mapped: 4 m and 2 m are estimates. Left out: the culverts and tunnels (3, 8, 9, 19, 22), the intermittent stream (21, 24) */
@@ -548,14 +551,6 @@
     st.plaster = 0; for (const b of houses) { if (b.kind === 1) continue; const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), PV = g.P, CV = g.C;
       for (let k = 0; k < PV.length; k += 3) { const dx = PV[k] - b.x, dz = PV[k + 2] - b.z; if (Math.abs(c * dx + s * dz) > b.L / 2 + 0.01 || Math.abs(c * dz - s * dx) > b.W / 2 + 0.01) continue;
         const q = CV[k + 2] / CV[k]; if (!(q > 0.42 && q < 0.8)) continue; const v = (0.3 * CV[k] + 0.6 * CV[k + 1] + 0.1 * CV[k + 2]) * (q < 0.58 ? 1.95 : 1.18); CV[k] = v * 1.02; CV[k + 1] = v; CV[k + 2] = v * 0.93; st.plaster++; } }
-    // the green areas: each outline in triangles, split until their sides are under 3 m, on the ground; a triangle within the road's room left out
-    { st.green = 0; const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); }, M = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], Y = (p) => [p[0], caGround(p[0], p[1]) + 0.045, p[1]];
-      const split = (a, b, c) => { const ab = Math.hypot(a[0] - b[0], a[1] - b[1]), bc = Math.hypot(b[0] - c[0], b[1] - c[1]), ca = Math.hypot(c[0] - a[0], c[1] - a[1]), m = Math.max(ab, bc, ca);
-        if (m > 3) { if (m === ab) { const p = M(a, b); split(a, p, c); split(p, b, c); } else if (m === bc) { const p = M(b, c); split(a, b, p); split(a, p, c); } else { const p = M(c, a); split(a, b, p); split(p, b, c); } return; }
-        if ([a, b, c].some((p) => past(p[0], p[1]) < 1.95)) return; const C = [a, b, c].map((p) => { const w = 0.9 + 0.2 * rpHash(Math.round(p[0] * 2), Math.round(p[1] * 2)); return [0.31 * w, 0.41 * w, 0.2 * w]; });
-        G3((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3).triUp(Y(a), Y(b), Y(c), C); st.green++; };
-      const G3 = (x, z) => scen.get(x, z);
-      for (const Q of GREEN) { const V = []; for (let j = 0; j < Q.length; j += 2) V.push(new THREE.Vector2(Q[j], Q[j + 1])); for (const f of THREE.ShapeUtils.triangulateShape(V, [])) split(...f.map((k) => [V[k].x, V[k].y])); } }
     deck(scen, st);
     // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room (or under the bridge, the bed dug
     // there: BED) and within 260 m of it; elsewhere the ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn

@@ -113,6 +113,12 @@
   ];
   // the sidewalks (footway=sidewalk, their lines within the road's room on the game's wider road): [OSM way, x, z of one end's place on the
   // road and of the other's, x, z of a point of the map's line (its side)]; drawn as a strip of paving 1.5 m wide just past the asphalt
+  // the parking areas by the road (amenity=parking: [OSM way, outline x, z, ...]; the map gives no surface: old asphalt is an assumption)
+  const AREAS = [
+    [1317807550, 64, 108, 48, 90, 52, 78, 51, 69, 39, 56, 15, 37, 0, 30, 3, 20, 30, 34, 48, 49, 54, 49, 63, 59, 69, 80, 64, 98],   // s 16-160
+    [1326226216, 139, 1061, 132, 1061, 130, 1043, 148, 1043],   // s 2960
+    [1239565123, 749, 2039, 727, 2030, 729, 2024, 726, 2021, 724, 2019, 724, 2011, 726, 2010, 734, 2019],   // s 4520
+  ];
   // the benches (amenity=bench: [x, z, backrest: 0 where the map has backrest=no]; their direction not on the map: facing the road, a group of
   // four or more facing its middle), the litter bins (amenity=waste_basket), the guideposts (information=guidepost) and the boards
   // (information=board), all blank, the lift gates (barrier=lift_gate, each on the drive nearest it) and the bicycle stand
@@ -125,7 +131,7 @@
   const LIFT = [[-135.8, -70.8], [65.9, 49.2]];
   const BIKE = [[16.1, -11.9]];
 
-  const SURF = [[0.4, 0.395, 0.385], [0.6, 0.595, 0.58], [0.55, 0.53, 0.5], [0.57, 0.535, 0.46], [0.545, 0.47, 0.37], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
+  const SURF = [[0.4, 0.395, 0.385], [0.6, 0.595, 0.58], [0.55, 0.53, 0.5], [0.57, 0.535, 0.46], [0.53, 0.47, 0.385], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
   const SKIRT = [0.45, 0.41, 0.35], GRIT = 0.85, WOOD = [0.5, 0.36, 0.22], WOOD_D = [0.4, 0.29, 0.18], CONC = [0.64, 0.63, 0.6], CONC_T = [0.71, 0.7, 0.67], STEEL = [0.6, 0.61, 0.6];
   const PALE = [0.86, 0.82, 0.64], RED = [0.78, 0.16, 0.13], WHITE = [0.93, 0.92, 0.9], METAL = [0.55, 0.57, 0.58], BINC = [0.55, 0.58, 0.55], POST = [0.62, 0.6, 0.56];
   const SIGN_LINE = 1.6;   // (no exclusion of trees reaches within bar + this: the corner signs at bar + 0.9 and 1.2, the pennants at 1.3, the finish's at 1.4)
@@ -235,6 +241,13 @@
   const inBld = (b, x, z) => { const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
     return Math.abs(u) < (b.L || 0) / 2 && Math.abs(v) < (b.W || 0) / 2; };
 
+  // the signed distance of a point to an outline [x, z, ...] (inside it above 0)
+  const dPoly = (Q, x, z) => { let m = 1e9, ins = false; const n = Q.length;
+    for (let a = 0, b = n - 2; a < n; b = a, a += 2) { const ax = Q[a], az = Q[a + 1], dx = Q[b] - ax, dz = Q[b + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); if ((az > z) !== (Q[b + 1] > z) && x < dx * (z - az) / dz + ax) ins = !ins; }
+    return ins ? m : -m; };
+  const LOTS = AREAS.map((q) => q.slice(1));
+
   /* ---- before the terrain: the shared builder's trees, plants and rocks kept off the ways and the furniture's places ---- */
   const basePre = LK.pre;
   // a small house the builder moved back from the road onto a mapped way (L.hotels; on the map it stands beside the way): slid on along the road, up
@@ -261,6 +274,8 @@
         if (rr < pa.W / 2 + 0.5) { const a = Q[j - 1], L = Math.hypot(x - a[0], z - a[1]) || 1, cx = -(z - a[1]) / L, cz = (x - a[0]) / L;
           for (const sg of [-1, 1]) keep(exclPush, x + cx * sg * pa.W / 2, z + cz * sg * pa.W / 2, 1.1); } }
       if (pa.P.some((p) => BLDS.some((b) => inBld(b, p[0], p[1])))) BLD.push(pa.id); }
+    for (const Q of LOTS) { const X = Q.filter((_, k) => k % 2 === 0), Z = Q.filter((_, k) => k % 2 === 1);
+      for (let x = Math.min(...X); x <= Math.max(...X); x += 2.6) for (let z = Math.min(...Z); z <= Math.max(...Z); z += 2.6) if (dPoly(Q, x, z) > 0.3) keep(exclPush, x, z, 2); }
     const R = { bench: 1.3, bin: 0.6, guide: 1, board: 1.2, gate: 3.5, bike: 2 };
     for (const k in R) for (const q of SPOT[k]) keep(exclPush, q.x, q.z, R[k]);
     return r;
@@ -451,7 +466,7 @@
     const G = E.map((e, j) => { const [x, z] = at(j, q[j] * MB); return sink([x, e[1] - Math.max(0.02, MB * dep[j] - up[j]), z]); });
     // (lit mostly as the ground about it, a little by its own slope: a bank as bright as the grass it stands in)
     const Nm = E.map((e, j) => { const k = 0.35 * Math.min(1, H[j]), l = Math.hypot(k, 1); return [n[j][0] * k / l, 1 / l, n[j][1] * k / l]; }), cE = [], cF = [];
-    const cols = (j) => { if (!cE[j]) { cF[j] = groundCol(F[j][0], F[j][2]); cE[j] = cF[j].map((c, i) => c * 0.75 + SKIRT[i] * 0.25); } };
+    const cols = (j) => { if (!cE[j]) { cF[j] = groundCol(F[j][0], F[j][2]); cE[j] = cF[j].map((c, i) => c * 0.5 + SKIRT[i] * 0.5); } };
     const show = (j) => { const a = E[j], d = E[j + 1]; if (a[4] || d[4] || Math.max(H[j], H[j + 1]) <= 0.085) return false; if (off((a[0] + d[0]) / 2, (a[2] + d[2]) / 2)) return false; return !(on(a) && on(d) && on(F[j]) && on(F[j + 1])); };
     const cap = (j, s) => { if (H[j] <= 0.085) return; cols(j); const e = E[j], i = rows[Math.max(0, Math.min(N - 1, j + s))][m], u = [e[0], F[j][1], e[2]], c = [i[0], e[1], i[2]]; scen.get(e[0], e[2]).triON(e, F[j], u, Nm[j], Nm[j], Nm[j], c, cE[j], cF[j], cF[j]); if (up[j] > 0.01) scen.get(e[0], e[2]).triON(e, G[j], F[j], Nm[j], Nm[j], Nm[j], c, cE[j], cF[j], cF[j]); st.caps++; };
     let open = false;
@@ -485,8 +500,8 @@
     const crack = (c, w, v, a, step, n, turn, an) => { let x = R() * S, y = R() * S; const V = [[x, y]]; for (let k = 0; k < n; k++) { const q = an + (R() - 0.5) * turn; x += Math.cos(q) * step; y += Math.sin(q) * step; V.push([x, y]); }
       c.strokeStyle = grey(v, a); c.lineWidth = w; c.lineJoin = 'round'; all((i, j) => { c.beginPath(); V.forEach((q, k) => (k ? c.lineTo(q[0] + i, q[1] + j) : c.moveTo(q[0] + i, q[1] + j))); c.stroke(); }); };
     // old asphalt: patches, then cracks (some of them sealed with tar)
-    const a = cv(); for (let k = 0; k < 5; k++) { const w = 60 + R() * 110, h = 45 + R() * 90, x = R() * S, y = R() * S, v = R() < 0.6 ? 98 + R() * 14 : 146 + R() * 8; all((i, j) => { a.fillStyle = grey(v, 0.85); a.fillRect(x + i, y + j, w, h); a.strokeStyle = grey(84, 0.7); a.lineWidth = 3.5; a.strokeRect(x + i, y + j, w, h); }); }
-    for (let k = 0; k < 4; k++) crack(a, 6, 88, 0.8, 26, 8, 1.5, R() * 6.28); for (let k = 0; k < 5; k++) crack(a, 3, 66, 0.85, 13, 14, 2.4, R() * 6.28); for (let k = 0; k < 14; k++) crack(a, 2.2, 76, 0.7, 9, 7, 3, R() * 6.28);
+    const a = cv(); for (let k = 0; k < 3; k++) { const w = 60 + R() * 110, h = 45 + R() * 90, x = R() * S, y = R() * S, v = R() < 0.6 ? 104 + R() * 12 : 142 + R() * 8; all((i, j) => { a.fillStyle = grey(v, 0.85); a.fillRect(x + i, y + j, w, h); a.strokeStyle = grey(102, 0.5); a.lineWidth = 3; a.strokeRect(x + i, y + j, w, h); }); }
+    for (let k = 0; k < 2; k++) crack(a, 5, 96, 0.7, 26, 8, 1.5, R() * 6.28); for (let k = 0; k < 4; k++) crack(a, 2.6, 78, 0.75, 13, 14, 2.4, R() * 6.28); for (let k = 0; k < 8; k++) crack(a, 2, 88, 0.6, 9, 7, 3, R() * 6.28);
     // grit and stones in trodden earth
     const g = cv(); for (let k = 0; k < 9000; k++) { const r = 0.8 + 1.6 * R() * R(), x = R() * S, y = R() * S; g.fillStyle = grey(70, 0.4); g.fillRect(x - r * 0.6, y - r * 0.6, r * 2.3, r * 2.3); g.fillStyle = grey(92 + R() * 90, 0.9); g.fillRect(x - r, y - r, r * 2, r * 1.8); }
     for (let k = 0; k < 620; k++) { const q = R(), r = 2.4 + 6 * q ** 4, x = R() * S, y = R() * S, v = 128 + R() * 74, e = 0.6 + 0.4 * R(), t = R() * 3.14; all((i, j) => { if (x + i < -20 || y + j < -20 || x + i > S + 20 || y + j > S + 20) return; g.fillStyle = grey(52, 0.55); g.beginPath(); g.ellipse(x + i + r * 0.35, y + j + r * 0.35, r * 1.1, r * e * 1.1, t, 0, 6.29); g.fill(); g.fillStyle = grey(v, 1); g.beginPath(); g.ellipse(x + i, y + j, r, r * e, t, 0, 6.29); g.fill(); }); }
@@ -557,6 +572,10 @@
     const RD = RW.map((rows, k) => (rows && PATHS[k].kind <= 1 ? rows : null)), top = surfaces(RD); st.welded = weld(RD, top, 4);
     const overAt = (k, x, z) => { let y = null; if (PATHS[k].kind <= 1) for (let i = 0; i < RD.length; i++) { const v = RD[i] && i !== k ? top(i, x, z) : null; if (v != null && (y == null || v < y)) y = v; } return y; };   // (another road's surface there: no bank on it)
     const WC = new Map(), wayAt = (x, z) => { const q = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = WC.get(q); if (!b) WC.set(q, b = new WB()); return b; };
+    // (the ways' banks go into the same mesh: the grain of trodden earth, plain colours look like plastic beside the ground)
+    const bank = { get: (x, z) => { const W = wayAt(x, z), q = (p, n, c) => W.w(p, n, c, [p[0] + 4000, p[2] + 4000, p[0] + 4050, 4]);
+      const triON = (a, b, c, na, nb, nc, ins, ca, cb, cc) => W.t(q(a, na, ca), q(b, nb, cb), q(c, nc, cc), ins);
+      return { triON, quadON: (a, b, c, d, na, nb, nc, nd, ins, ca, cb, cc, cd) => { const i = q(a, na, ca), j = q(b, nb, cb), k = q(c, nc, cc), l = q(d, nd, cd); W.t(i, j, k, ins); W.t(i, k, l, ins); } }; } };
     PATHS.forEach((pa, k) => { const rows = RW[k]; if (!rows) return;
       const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), over = (x, z) => overAt(k, x, z), on = (v) => over(v[0], v[2]) != null;
       if (pa.walk) st.walks++; else st.ways++;
@@ -571,7 +590,7 @@
           if (inB((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.bldCells++; continue; }
           const B0 = wayAt((A[0][0] + B[M][0]) / 2, (A[0][2] + B[M][2]) / 2); if (wb !== B0 || wj !== j) { wi = [wb === B0 && wj === j - 1 && wi ? wi[1] : put(B0, j), put(B0, j + 1)]; wb = B0; wj = j; }
           const dn = [a[0], a[1] - 9, a[2]], [p, q] = wi; B0.t(p[m], p[m + 1], q[m + 1], dn); B0.t(p[m], q[m + 1], q[m], dn); st.cells++; } }
-      for (const m of [0, M]) skirts(scen, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st, over);
+      for (const m of [0, M]) skirts(bank, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st, over);
     });
     st.ribbon = Math.round(st.ribbon);
 
@@ -657,6 +676,22 @@
         box(g, hx, y + 0.75, hz, 0.05, 0.05, 0.85, hd, STEEL); }
       st.bikes++; }
 
+    // the mapped areas (the pedestrian square by the start, the parking places): a grid along the outline's longest side on the ground, cut at the
+    // outline, at the road's room and at the ways across it
+    const PL = LOTS.map((Q) => [Q, 0]); if (LK.medeuSquare) PL.push([LK.medeuSquare, 1]); st.areas = 0;
+    const area = (Q, kd) => { let L = 0, A = 0; for (let a = 0, b = Q.length - 2; a < Q.length; b = a, a += 2) { const d = Math.hypot(Q[a] - Q[b], Q[a + 1] - Q[b + 1]); if (d > L) { L = d; A = Math.atan2(Q[a + 1] - Q[b + 1], Q[a] - Q[b]); } }
+      const c = Math.cos(A), s = Math.sin(A), U = [], Y = []; let mx = 0, mz = 0; for (let a = 0; a < Q.length; a += 2) { U.push(Q[a] * c + Q[a + 1] * s); Y.push(Q[a + 1] * c - Q[a] * s); mx += Q[a] * 2 / Q.length; mz += Q[a + 1] * 2 / Q.length; }
+      const u0 = Math.min(...U) - 0.4, v0 = Math.min(...Y) - 0.4, lu = Math.max(...U) + 0.4 - u0, lv = Math.max(...Y) + 0.4 - v0, nu = Math.ceil(lu / 1.7), nv = Math.ceil(lv / 1.7), W = wayAt(mx, mz), rows = [];
+      for (let j = 0; j <= nv; j++) { const R = []; for (let i = 0; i <= nu; i++) { const u = u0 + lu * i / nu, v = v0 + lv * j / nv, x = u * c - v * s, z = u * s + v * c; let d = dPoly(Q, x, z);
+        if (d > -2.6) { const e = near(x, z); if (e) d = Math.min(d, Math.abs(e.lat) - bar(e.i, e.sd) - 1.95); for (const pa of PATHS) d = Math.min(d, dWay(pa, x, z) - pa.W / 2); for (const p of own) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r + 0.5); }
+        const h = d > -2.6 ? hAt(x, z, 0.05) : { y: 0, b: 0, hid: true }; R.push([x, h.y, z, h.b, h.hid, false, d, u - u0, v - v0]); } rows.push(R); }
+      st.lifted += drape(rows, 4); const ix = rows.map((R) => R.map(() => -1));
+      const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd === 1 ? 2 : kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const C = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], x = (C[0][0] + C[2][0]) / 2, z = (C[0][2] + C[2][2]) / 2;
+        if (C.some((r) => r[4]) || C.every((r) => r[6] <= 0) || inB(x, z)) continue;
+        const dn = [x, C[0][1] - 9, z], a = V(j, i), b = V(j, i + 1), d = V(j + 1, i + 1), g = V(j + 1, i); W.t(a, b, d, dn); W.t(a, d, g, dn); st.areas++; } };
+    for (const q of PL) area(q[0], q[1]);
+
     // about each house along the road: paving a stride wide (trodden earth about the sheds) on the ground, the flat roofs' and the bath's own surface
     const yard = (b) => { const p = b.pl; if (!p) return; const e = p.shed ? 1.3 : p.big ? 2.4 : 1.6, kd = p.wood && !b.bath ? 4 : 1, W = wayAt(b.x, b.z);
       const tick = (l) => { const a = [-l - e - 0.5, -l - e * 0.55, -l], n = Math.max(1, Math.ceil((2 * l - 1.2) / 1.6)); for (let i = 0; i <= n; i++) a.push(-l + 0.6 + (2 * l - 1.2) * i / n); a.push(l, l + e * 0.55, l + e + 0.5); return a; }, A = tick(p.l), Z = tick(p.w);
@@ -665,7 +700,7 @@
       const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
       for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i + 1 < A.length; i++) { const C = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], x = (C[0][0] + C[2][0]) / 2, z = (C[0][2] + C[2][2]) / 2;
         if (C.every((r) => r[6] <= 0) || C.every((r) => Math.abs(r[7]) < p.l - 0.3 && Math.abs(r[8]) < p.w - 0.3)) continue;
-        if (C.some((r) => r[4]) || inPad(x, z) || inRoom(x, z) || !clearOfWays(x, z, 0.05) || BLDS.some((h) => h !== b && inBld(h, x, z))) continue;
+        if (C.some((r) => r[4]) || inPad(x, z) || inRoom(x, z) || !clearOfWays(x, z, 0.05) || PL.some((q) => dPoly(q[0], x, z) > 0) || BLDS.some((h) => h !== b && inBld(h, x, z))) continue;
         const dn = [x, C[0][1] - 9, z], a = V(j, i), c = V(j, i + 1), d = V(j + 1, i + 1), g = V(j + 1, i); W.t(a, c, d, dn); W.t(a, d, g, dn); }
       const slab = (u0, u1, v0, v1, y, k, col) => { const q = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => W.w(p.pt(u, v, y), [0, 1, 0], col, [u + 96, v + 96, u + 105, k])), dn = [b.x, y - 9, b.z]; W.t(q[0], q[1], q[2], dn); W.t(q[0], q[2], q[3], dn); };
       if (p.flat) slab(0.25 - p.l, p.l - 0.25, 0.25 - p.w, p.w - 0.25, p.yT + 0.07, 0, [0.37, 0.36, 0.345]); for (const q of p.cells || []) slab(q[0], q[1], q[2], q[3], q[4] + 0.02, 1, SURF[1]); };

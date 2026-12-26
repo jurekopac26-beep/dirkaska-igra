@@ -36,6 +36,7 @@
   // back within its ring of paving: just past the road's room)
   const FOUNTAIN = [83.7, 129.6, 3.4];
   const SQUARE = [15.6, -10.4, 17.2, -14.9, 24.9, -34.2, 18.0, -43.8, 12.9, -42.5, 15.6, -37.1, -2.7, -21.8, -2.6, -19.0, 2.2, -16.8, 6.5, -14.7];   // 1504085563
+  LK.medeuSquare = SQUARE;   // (its paving: world-medeu-obcestje.js, area)
   // the escape lanes (highway=escape, asphalt) 1379300575 and 1379300578, from the road out: [width, the line]
   const ESCAPE = [[4.5, [1089.3, 2345.7, 1079.8, 2324.8, 1059.8, 2290.1]], [4.5, [1187.2, 2459.2, 1198.8, 2495.9, 1207.8, 2521.0, 1209.5, 2530.6]]];
   // the rows of trees 1279246590-92, 1317810303 (no species mapped) and two single trees
@@ -188,6 +189,7 @@
     if (lc === 1) { GQ[0] = GC.floor[0]; GQ[1] = GC.floor[1]; GQ[2] = GC.floor[2]; to(GQ, GC.litter, 0.6 * ss(0.5, 0.8, n4)); to(GQ, GC.lush, 0.5 * ss(0.5, 0.75, n2)); }
     else { GQ[0] = GC.grass[0]; GQ[1] = GC.grass[1]; GQ[2] = GC.grass[2]; to(GQ, GC.straw, 0.85 * ss(0.42, 0.75, n2 * 0.6 + n4 * 0.4)); to(GQ, GC.lush, 0.8 * ss(0.5, 0.78, P.c5(x, z) * 0.6 + P.c2(x, z) * 0.4)); }
     to(GQ, GC.soil, 0.55 * ss(0.62, 0.85, n6 * 0.6 + n4 * 0.4)); to(C, GQ, own); if (dd < 90 && BARE.some((Q) => inPoly(Q, x, z))) to(C, GC.rock, 0.3 + 0.65 * ss(0.36, 0.62, n4 * 0.5 + n6 * 0.5));   // (OpenStreetMap: bare rock, grass in its hollows)
+    if (dd > 1 && dd < 60 && lc !== 1 && (LK.medeuGreen || []).some((Q) => inPoly(Q, x, z))) to(C, GC.lush, 0.4 + 0.35 * n4);   // (OpenStreetMap: landuse=grass, natural=grassland)
     if (dd < 4) { const q = API.vrNear(x, z), e = q.i < 0 ? 9 : q.d - T.w; to(C, GC.grit, dd > 0 ? 0.35 * (1 - dd / 4) * ss(0.4, 0.8, n2) : e < 1 ? 1 : 0.12 + 0.6 * ss(0.5, 0.85, n2 * 0.65 + n4 * 0.35)); }
   };
 
@@ -341,8 +343,8 @@
       const q = j * 6 + t * 2 + (sd > 0 ? 1 : 0), a = H(q, 71), b = H(q, 72), k = H(q, 73) > (H((j >> 3) * 2 + (sd > 0 ? 1 : 0), 70) > 0.5 ? 0.66 : 0.94) ? 1 : 0, h = k ? 0.55 + 0.8 * a : 0.32 + 0.45 * H(q, 74), w = h * (k ? 1.3 + 0.7 * H(q, 75) : 1.7 + 1.2 * H(q, 75)), r = w * (k ? 0.55 : 0.5), [x, z] = byBar(s + a * 1.25, sd, (k ? 2.3 : 0.35) + r + Math.pow(b, 1.6) * 14);
       if (V.n4(x, z) * 0.55 + V.n6(x, z) * 0.45 + (H(q, 76) - 0.5) * 0.4 < 0.5 || past(x, z) < r + 0.3 || onLane(x, z, r + 0.4) || ex(x, z) || o.inLake(x, z)) continue;
       const lc = API.vrLC(x, z), bare = lc === 4 || lc === 7; if (lc === 3 || lc === 5 || lc === 6 || API.caSlope(x, z) > 0.95 || (bare && a > (k ? 0.4 : 0.62))) continue;
-      const f = V.n2(x, z) * 0.6 + H(q, 77) * 0.4, g = 1.42 + 0.5 * H(q, 78), G = API.plGCol(x, z); for (let i = 0; i < 3; i++) Q[i] = G[i];
-      if (bare) to(Q, GC.grass, 0.65); if (f < 0.34) to(Q, GC.straw, 0.6); else if (f > 0.56) to(Q, [0.24, 0.32, 0.15], 0.7);
+      const f = V.n2(x, z) * 0.6 + H(q, 77) * 0.4, g = 1.24 + 0.34 * H(q, 78), G = API.plGCol(x, z); for (let i = 0; i < 3; i++) Q[i] = G[i];
+      if (bare) to(Q, GC.grass, 0.65); if (f < 0.34) to(Q, GC.straw, 0.22); else if (f > 0.56) to(Q, [0.24, 0.32, 0.15], 0.7);
       (k ? bush : herb).add(x, caGround(x, z) - 0.06, z, b * TAU, w, h, k ? [0.86 + 0.3 * b, 0.9 + 0.2 * H(q, 79), 0.86 + 0.2 * a] : tn(Q, g)); n[k]++;
     }
     herb.addTo(o.root, false); bush.addTo(o.root, false); return n;
@@ -391,13 +393,6 @@
       for (let k = 0; k < n; k++) { const mid = P0(R - 0.2, k + 0.5, y1 - 0.4); g.quadO(P0(R, k, lo - 0.4), P0(R, k + 1, lo - 0.4), P0(R, k + 1, y1), P0(R, k, y1), CONC, mid); g.quadO(P0(R - 0.4, k, yw), P0(R - 0.4, k + 1, yw), P0(R - 0.4, k + 1, y1), P0(R - 0.4, k, y1), CONC, mid);
         g.quadUp(P0(R - 0.4, k, y1), P0(R, k, y1), P0(R, k + 1, y1), P0(R - 0.4, k + 1, y1), [CONC_T, CONC_T, CONC_T, CONC_T]); g.triUp([fx, yw, fz], P0(R - 0.4, k, yw), P0(R - 0.4, k + 1, yw), [WATER, WATER, WATER]); }
       cyl(g, fx, hi - 0.2, fz, 0.55, 0.95, 10, CONC, CONC_T); CR.avoid(fx, fz, R + 0.5); st.fountain = 1; }
-
-    // the square's paving: its outline in triangles, each split three times, on the ground
-    { const V = []; for (let j = 0; j < SQUARE.length; j += 2) V.push(new THREE.Vector2(SQUARE[j], SQUARE[j + 1])); const F = THREE.ShapeUtils.triangulateShape(V, []);
-      const M = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], split = (a, b, c, d) => { if (d) { const p = M(a, b), q = M(b, c), r = M(c, a); split(a, p, r, d - 1); split(p, b, q, d - 1); split(r, q, c, d - 1); split(p, q, r, d - 1); return; }
-        const m = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3]; if ([a, b, c].every((p) => past(p[0], p[1]) < OUT) || HOUSES.some((q) => inBld(q, m[0], m[1], 0.1))) return; const w = 0.95 + 0.08 * rpHash(Math.floor(m[0]), Math.floor(m[1])), col = PAVE.map((v) => v * w), Y = (p) => { const n = near(p[0], p[1]), d = n ? OUT - past(p[0], p[1]) : 0, q = d > 0 ? [p[0] + T.nx[n.i] * n.sd * d, p[1] + T.nz[n.i] * n.sd * d] : p; return [q[0], caGround(q[0], q[1]) + 0.05, q[1]]; };   // (a corner within the road's room set back to its edge)
-        G(m[0], m[1]).triUp(Y(a), Y(b), Y(c), [col, col, col]); st.square++; };
-      for (const f of F) split([V[f[0]].x, V[f[0]].y], [V[f[1]].x, V[f[1]].y], [V[f[2]].x, V[f[2]].y], 3); }
 
     // the escape lanes: a ribbon of asphalt six cells wide, over the verge at its own height and in under the road's edge (world-medeu-obcestje.js's
     // rule, without the culvert); its rows 0.5 m apart within the road's room (the verge's ditch has folds that narrow), 1.5 m past it
