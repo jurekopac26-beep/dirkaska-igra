@@ -121,10 +121,10 @@
   /* the puddles of the second round (26. 12. 2026; the roads of js/world-cesta.js, with their ceVoda: how much water this place holds, by the
      road's own slopes, its wheel tracks and its hollows). cqD the ground's height of water against cqT; the outline as soft as a pixel is
      wide there; round it a dark wet rim, 10-20 cm; in it the bottom dark and smooth, over it the sky as a mirror: more of it the flatter
-     one looks (Fresnel), never under 0.16 (a puddle close by reads as water from the driver's height too: a little more than a real one's,
+     one looks (Fresnel), never under 0.08-0.13 (a puddle close by reads as water from the driver's height too: a little more than a real one's,
      0.03-0.06, »domneva«), with the clouds' lighter and darker parts, by the reflected ray, so that they stay put in the sky while the road
      runs under them. film: the road between is this file's as well (else js/world-dez.js's, with its rings) */
-  const LUZE = (film) => 'if ( uCqP.x > 0.01 ) {\n' +
+  const LUZE = (film, bla) => 'if ( uCqP.x > 0.01 ) {\n' +
     '  vec3 cqV = cqEye() - vAsW; float cqL = length( cqV ); cqV /= cqL;\n' +
     '  float cqD = ceVoda * ( 0.75 + 0.8 * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + 0.26 * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );\n' +
     '  float cqT = 0.375 - 0.14 * uCqP.x, cqS = 0.012 + 0.0011 * cqL, cqU = uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );\n' +
@@ -135,7 +135,8 @@
     '  float cqC = clamp( dot( cqM, cqV ), 0.0, 1.0 ), cqF = 1.0 - cqC; cqF = 0.02 + 0.98 * cqF * cqF * cqF * cqF * cqF;\n' +
     '  vec3 cqO = reflect( - cqV, cqM ), cqY = mix( uCqH, uCqZ, smoothstep( 0.0, 0.6, cqO.y ) ) * ( 1.0 + 0.9 * cqP * ( texture2D( uCqD, cqO.xz / max( cqO.y, 0.2 ) * 0.17 ).a - 0.5 ) );\n' +
     '  float cqG = clamp( mix( cqF * ' + (film ? 'uCqK.w' : '0.0') + ', ( 0.13 + 0.87 * cqF ) * ( 0.6 + 0.4 * cqZ ), cqP )' + (film ? ' + cqR * uCqW.y * ( 0.11 + 0.12 * cqP )' : '') + ', 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x )' + (film ? '' : ' * 0.8') + ';\n' +
-    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP + 0.3 * cqE ) * uCqP.x;\n' +
+    (bla ? '  outgoingLight = mix( outgoingLight, outgoingLight / max( diffuseColor.rgb, vec3( 0.04 ) ) * ceBla, 0.7 * cqP );\n' : '') +   // (gravel's water is muddy: the stones under it do not show)
+    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP' + (bla ? ' * 0.6' : '') + ' + 0.3 * cqE ) * uCqP.x;\n' +
     '  outgoingLight = sqrt( mix( outgoingLight * outgoingLight, cqY * cqY * uCqW.x * uCqW.x, cqG ) );\n' +
     '}\n';
 
@@ -151,7 +152,7 @@
       .replace('#include <alphamap_fragment>', DRY(E ? 'ceKol' : '0.0', svoj, Z) + '#include <alphamap_fragment>')
       .replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm * ' + SUN + ';')
       .replace('vec3 asV = normalize( cameraPosition - vAsW );', 'vec3 asV = normalize( cqEye() - vAsW );');
-    if (Z && (!dry || luze)) f = f.replace('#include <envmap_fragment>', LUZE(!dry) + '#include <envmap_fragment>');
+    if (Z && (!dry || luze)) f = f.replace('#include <envmap_fragment>', LUZE(!dry, f.indexOf('vec3 ceBla') >= 0) + '#include <envmap_fragment>');
     else if (!dry) f = f.replace('#include <envmap_fragment>', WET(svoj ? '0.4 * ( cqF0 - 1.0 )' : E ? '0.16 * cqW' : '0.0') + '#include <envmap_fragment>');
     // (a Lambert material's light is one a vertex: the slope of the stones as a factor on the sun; a Phong one's is a pixel's: on its normal)
     if (svoj) f = f.replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * ' + SUN + ';')
@@ -169,7 +170,7 @@
     m.onBeforeCompile = function (sh, r) { prev.call(m, sh, r); kraj(sh); fn(sh); };
     m.customProgramCacheKey = () => k; m.needsUpdate = true;
   }
-  const sloj = (m, k) => { const d = !!m.userData.dez; veriga(m, d ? 'cqsd' : 'cqs', (sh) => patch(sh, k, d, true)); };   // (gravel, paving; dez: as look() below)
+  const sloj = (m, k) => { const d = !!m.userData.dez, z = d && !!m.userData.ceProd; veriga(m, z ? 'cqsp' : d ? 'cqsd' : 'cqs', (sh) => patch(sh, k, d, true, z)); };   // (gravel, paving; dez: as look() below)
   // the tyre marks (js/world.js tyreMarks): broken by the stones and by the wear; on an open road half as strong and gone in long stretches
   function marks(m, open) {
     const g = open ? 0.5 : 0.85, c = open ? 0.8 : 0.35;

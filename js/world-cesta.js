@@ -450,19 +450,126 @@ ${V.raz ? '  ceNz = ceN1;' + OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - st
 
   const TONE = [0.40, 0.41, 0.43];   // (the asphalt texture's average tone, Tex's asphalt(): what shows where the paint is worn through)
 
+  // the track's samples in a grid of 12 m cells: the nearest one to a point (the height counts fourfold: where the road crosses itself, the
+  // sample of the vertex's own level), or -1
+  function bliznji(T) {
+    const N = T.N, CELL = 12, grid = new Map(), key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
+    for (let i = 0; i < N; i++) { const k = key(Math.floor(T.px[i] / CELL), Math.floor(T.pz[i] / CELL)); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(i); }
+    return (x, y, z) => { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL); let best = -1, bd = 1e9;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = grid.get(key(cx + a, cz + b)); if (!c) continue; for (const i of c) { const dx = x - T.px[i], dz = z - T.pz[i], dy = y - T.hy[i], d = dx * dx + dz * dz + 4 * dy * dy; if (d < bd) { bd = d; best = i; } } }
+      return best; };
+  }
+
+  /* ---- gravel (the live tracks; second round, 26. 12. 2026): what the traffic makes of it, on the builder's own meshes: the road's place at
+     every vertex (metres along, metres from the driven line and from the edge: by geometry, the meshes' UVs do not hold everywhere) and a
+     few lines in the material's shader. The wheels' two tracks packed smooth and paler, a second fainter pair where the road is wide
+     enough for the others' line; loose stones where nobody drives (the edges, the ridge between the wheels); potholes, most of them in the
+     tracks. Stones and holes are one tile (PR_L x PR_W, seeded, once per detail level): R a stone's rank (which ones lie there as the
+     density grows), G a hole's depth, B the hole's rank, A the stone's own tone. It is laid at a slant to the road (0.185 m aside a metre:
+     back at the same place across only after hundreds of metres) and what of it shows goes by the noise, so nothing comes back in step.
+     A second look a little towards the sun gives the lit and the shaded side (not at low detail). In the rain the water stands in holes,
+     tracks and the relief's hollows (ceVoda: js/render-cesta.js draws it, muddy), less of it on a grade. Off under winter's snow, by
+     js/render-cesta.js's own switch (K.prod.uT.w). How bad a road is (PROD): »domneva«, by the kind of road in
+     docs/cesta-razpoke-barva.md; the wheel track (2 x 0.78 m) is a car's ---- */
+  const PROD = { killar: 1.15, tapini: 1.05, krasnahorka: 0.8, katu: 0.75, kildare: 0.6, harju: 0.6, pikesg: 0.5 };
+  const PR_L = 12.8, PR_W = 6.4, PRT = [];
+  function prodTex(lite) {
+    const kk = lite ? 1 : 0; if (PRT[kk]) return PRT[kk];
+    const q = lite ? 0.025 : 0.0125, X = Math.round(PR_L / q), Y = Math.round(PR_W / q), D = new Uint8Array(X * Y * 4), R = Core.rng(71226), u = (a, b) => a + (b - a) * R();
+    for (let k = 0; k < X * Y; k++) { D[k * 4 + 2] = 255; D[k * 4 + 3] = 128; }
+    // f(texel, dx, dy) round (x, y), over the tile's borders
+    const okoli = (x, y, r, f) => { const x0 = Math.floor((x - r) / q), x1 = Math.ceil((x + r) / q), y0 = Math.floor((y - r) / q), y1 = Math.ceil((y + r) / q);
+      for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) f((((b % Y) + Y) % Y * X + ((a % X) + X) % X) * 4, (a + 0.5) * q - x, (b + 0.5) * q - y); };
+    const J = [], wrap = (d, l) => { d = Math.abs(d); return Math.min(d, l - d); };
+    for (let t = 0; t < 2000 && J.length < 30; t++) { const c = R(), h = { x: u(0, PR_L), y: u(0, PR_W), r: 0.16 + 0.3 * c * c, a: u(0, 6), b: u(0, 6) }; if (J.every((g) => Math.hypot(wrap(g.x - h.x, PR_L), wrap(g.y - h.y, PR_W)) > (g.r + h.r) * 1.3 + 0.2)) J.push(h); }
+    J.forEach((h, n) => okoli(h.x, h.y, h.r * 1.4 + 0.08, (k, dx, dy) => {
+      const l = Math.hypot(dx, dy), w = Math.atan2(dy, dx), d = 1 - l / (h.r * (1 + 0.17 * Math.sin(2 * w + h.a) + 0.11 * Math.sin(3 * w + h.b) + 0.05 * Math.sin(7 * w + 2 * h.a)));
+      if (l < h.r * 1.4 + 0.08) D[k + 2] = Math.round(255 * (n + 0.5) / J.length); if (d > 0) { const e = Math.min(1, d * 2.2); D[k + 1] = Math.round(255 * e * e * (3 - 2 * e)); } }));
+    for (let n = lite ? 4500 : 9000; n > 0; n--) { const g = R(), r = (lite ? 0.022 : 0.014) + 0.052 * g * g * g, x = u(0, PR_L), y = u(0, PR_W), rk = Math.round(r > 0.04 ? u(90, 150) : u(100, 255)), tn = Math.round(u(40, 255)), e = u(1, 1.6), c = Math.cos(g * 40), s = Math.sin(g * 40);
+      okoli(x, y, r * e, (k, dx, dy) => { const a = (dx * c + dy * s) / e, b = dy * c - dx * s; if (a * a + b * b < r * r) { D[k] = rk; D[k + 3] = tn; } }); }
+    const t = new THREE.DataTexture(D, X, Y, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = lite ? 1 : 4; t.needsUpdate = true;
+    return (PRT[kk] = t);
+  }
+  const PROD_FRAG = (lite) => `
+float ceKol = 0.0, ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); vec4 ceNz = texture2D( uCeN, vec2( vCgO.x * 16.0, vCgS ) / 9.7 );
+{
+  float cgOn = smoothstep( 0.0, 0.03, vCgE.z ) * uCgT.w, cgO = vCgO.x * 16.0, cgR = vCgO.y * 16.0, cgB = vCgE.z * 8.0 - 0.45;
+  vec4 cgN = texture2D( uCeN, vec2( cgO / 7.3 + 0.31, vCgS / 47.0 ) );
+  float cgL = cgO + 0.55 * ( cgN.r - 0.5 ) + 0.18 * ( ceNz.g - 0.5 ), cgA = abs( cgL ) - 0.78, cgC = abs( cgL + 1.9 * cgR ) - 0.78;
+  float cgZ = ( 0.7 + 0.6 * cgN.a ) * smoothstep( 0.0, 0.5, cgB ), cgY = 0.7 * smoothstep( 0.4, 2.0, abs( cgR ) ) * ( 0.4 + 1.2 * cgN.g ) * smoothstep( 0.0, 0.5, cgB );
+  vec2 cgT = vCgE.xy * 2.0 - 1.0, cgX = vec2( dot( uCgS.xz, cgT ), dot( uCgS.xz, vec2( - cgT.y, cgT.x ) ) ) / max( uCgS.y, 0.35 );
+  ceKol = cgOn * min( 1.0, max( cgZ * ( 1.0 - smoothstep( 0.16, 0.48, abs( cgA ) ) ), cgY * ( 1.0 - smoothstep( 0.14, 0.5, abs( cgC ) ) ) ) );
+  float cgQ = cgZ * sign( cgA * cgL ) * max( 0.0, 1.0 - abs( abs( cgA ) - 0.32 ) / 0.2 ) + cgY * sign( cgC * ( cgL + 1.9 * cgR ) ) * max( 0.0, 1.0 - abs( abs( cgC ) - 0.32 ) / 0.22 );
+  float cgG0 = clamp( ( 0.22 + 0.6 * ( 1.0 - smoothstep( 0.1, 1.6, cgB ) ) + 0.4 * exp( - cgL * cgL / 0.13 ) ) * ( 0.3 + 1.4 * ceNz.r ) * ( 1.0 - 0.88 * ceKol ), 0.0, 1.0 ), cgD = 1.0 - 0.7 * cgOn * cgG0;
+  vec2 cgU = vec2( vCgS / ${PR_L.toFixed(1)}, ( cgO + 0.185 * vCgS ) / ${PR_W.toFixed(1)} );
+  vec4 cgM = texture2D( uCgM, cgU );
+  float cgJ = cgOn * smoothstep( -0.05, 0.05, uCgK.x * clamp( 2.2 * cgN.r - 0.6, 0.0, 1.0 ) * ( 0.22 + 0.78 * ceKol ) - cgM.b ), cgH = cgM.g * cgJ;
+  float cgS = smoothstep( 0.0, 0.16, cgM.r - cgD );
+  vec3 cgG = diffuse * vColor.rgb * uCgA;
+  diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 + 0.2 * cgOn * ( ceNz.r - 0.5 ) ), cgG * ( 1.2 + 0.2 * ( ceNz.g - 0.5 ) ), 0.8 * ceKol );
+  diffuseColor.rgb *= 1.0 - cgOn * ( 0.12 * cgG0 + 0.13 * cgQ * clamp( cgX.y, -1.6, 1.6 ) * ( 1.0 - 0.6 * uCeV.x ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, cgG * 0.8, 0.75 * cgH );
+  diffuseColor.rgb = mix( diffuseColor.rgb, mix( cgG, vec3( dot( cgG, vec3( 0.333 ) ) ), 0.5 ) * ( 0.62 + 0.85 * cgM.a ), 0.85 * cgS );${lite ? '' : `
+  cgX *= 0.035 / max( length( cgX ), 0.2 );
+  vec4 cgW = texture2D( uCgM, cgU + vec2( cgX.x / ${PR_L.toFixed(1)}, ( cgX.y + 0.185 * cgX.x ) / ${PR_W.toFixed(1)} ) );
+  diffuseColor.rgb *= 1.0 + ( 1.0 - 0.6 * uCeV.x ) * clamp( 0.5 * ( cgS - smoothstep( 0.0, 0.16, cgW.r - cgD ) ) + 2.0 * cgJ * ( cgW.g - cgM.g ), -0.6, 0.5 );`}
+  ceBla = cgG * 0.72;
+  ceVoda = cgOn * max( max( 1.2 * cgH, 0.95 * ceKol * smoothstep( 0.3, 0.75, cgN.r ) ) * min( 1.0, 2.0 * vCgE.w ), 1.1 * smoothstep( 0.55, 0.95, vCgE.w ) );
+}`;
+  // the mean of the gravel's picture (js/tex.js tints it per track): the tone of what has no grain
+  function ton(t) {
+    let c = [0.6, 0.5, 0.395]; const im = t && t.image;
+    try { const D = im && (im.data || (im.getContext && im.getContext('2d').getImageData(0, 0, im.width, im.height).data)); if (D && D.length >= 1024) { let r = 0, g = 0, b = 0, n = 0; for (let k = 0; k < D.length; k += 52) { r += D[k]; g += D[k + 1]; b += D[k + 2]; n++; } c = [r / n / 255, g / n / 255, b / n / 255]; } } catch (e) { /* (a picture that cannot be read: the shared one's mean) */ }
+    return new THREE.Vector3(c[0], c[1], c[2]);
+  }
+  function prod(o, tex, T) {
+    if (!o || !o.root || !tex || !tex.makadam || !T.N || !T.hy) return;
+    const M = [], all = T.def.roadSurface === 'makadam'; o.root.traverse((m) => { const a = m.isMesh && !m.isInstancedMesh && m.material; if (a && a.isMeshPhongMaterial && a.map && (a.map === tex.makadam || a.userData.wear || (all && a === o.asphaltMat)) && a.vertexColors && m.geometry && m.geometry.attributes.position && m.geometry.attributes.color) M.push(m); });
+    if (!M.length) return;
+    const ds = T.ds, N = T.N, near = bliznji(T), rl = T.gl || T.rl, lite = !!(World.api && World.api.LOD && World.api.LOD.tier === 0), LOW = [], q = { dy: 0, sl: 0 }, relief = T.bankAt && T.bankAt.draw;
+    const at = (i) => (T.open ? clamp(i, 0, N - 1) : (i + N) % N), low = (i, oo, w) => {   // (the relief's own hollows: how far under its neighbours a metre aside, over 4 cm)
+      if (!relief) return 0; const L = LOW[i] || (LOW[i] = Array.from({ length: 13 }, (_, j) => { q.dy = 0; T.bankAt(i * ds, (j / 6 - 1) * w, q); return q.dy; })), f = clamp((oo / w + 1) * 6, 0, 11.999), a = Math.floor(f), h = (j) => L[clamp(j, 0, 12)], st = Math.max(1, Math.round(6 / w)), d = (j) => (h(j - st) + h(j + st)) / 2 - h(j);
+      return clamp((d(a) + (d(a + 1) - d(a)) * (f - a)) / 0.04, 0, 1); };
+    const mats = new Set();
+    for (const m of M) {
+      m.updateMatrix(); const e = m.matrix.elements; if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1 || e[12] || e[13] || e[14] || m.geometry.attributes.aCgS) continue;
+      const P = m.geometry.attributes.position, n = P.count, S = new Float32Array(n), O = new Int16Array(n * 2), E = new Uint8Array(n * 4); let on = 0, lo = 1e9, hi = -1e9;
+      for (let k = 0; k < n; k++) {
+        const x = P.getX(k), y = P.getY(k), z = P.getZ(k), i = near(x, y, z); if (i < 0) continue;
+        const w = T.wAt(i), dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], r = rl ? rl[i] : 0, s = i * ds + clamp(al, -ds, ds);
+        S[k] = s; O[k * 2] = Math.round(clamp((oo - r) / 16, -1, 1) * 32767); O[k * 2 + 1] = Math.round(clamp(r / 16, -1, 1) * 32767);
+        E[k * 4] = Math.round(127.5 * (1 + T.tx[i])); E[k * 4 + 1] = Math.round(127.5 * (1 + T.tz[i])); if (s < lo) lo = s; if (s > hi) hi = s;
+        if (Math.abs(oo) > w + 0.5 || Math.abs(al) > ds * 1.6 || Math.abs(y - T.hy[i]) > 1.2 || !(all || (T.sf && T.sf[i] === 5))) continue;
+        const g = Math.abs(T.hy[at(i + 2)] - T.hy[at(i - 2)]) / (4 * ds); on++;
+        E[k * 4 + 2] = Math.round(255 * clamp((w + 0.45 - Math.abs(oo)) / 8, 0.004, 1)); E[k * 4 + 3] = Math.round(255 * (1 - 0.58 * sstep(0.025, 0.08, g)) * (0.5 + 0.5 * low(i, oo, w)));
+      }
+      if (on < 4) continue;
+      if (!T.open && hi - lo > T.len / 2) for (let k = 0; k < n; k++) if (S[k] < T.len / 2) S[k] += T.len;   // (a chunk across the lap's seam)
+      const B = THREE.BufferAttribute; m.geometry.setAttribute('aCgS', new B(S, 1)); m.geometry.setAttribute('aCgO', new B(O, 2, true)); m.geometry.setAttribute('aCgE', new B(E, 4, true)); mats.add(m.material);
+    }
+    if (!mats.size) return;
+    const rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex(lite) }, uCgK: { value: new THREE.Vector4(PROD[T.def.id] != null ? PROD[T.def.id] : 0.7, 0, 0, 0) }, 
+      uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) }, uCgS: rc ? rc.U.S : { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uCeV: mokro() }, frag = PROD_FRAG(lite);
+    for (const m of mats) {
+      const prev = m.onBeforeCompile, tn = { value: ton(m.map) }, key = 'cestaProd' + (lite ? 'L' : '') + '|' + m.customProgramCacheKey();
+      m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); Object.assign(sh.uniforms, U, { uCgA: tn });
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCgS; attribute vec2 aCgO; attribute vec4 aCgE; varying float vCgS; varying vec2 vCgO; varying vec4 vCgE;').replace('#include <project_vertex>', '#include <project_vertex>\nvCgS = aCgS; vCgO = aCgO; vCgE = aCgE;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCgM; uniform vec4 uCgK, uCgT, uCeV; uniform vec3 uCgS, uCgA; varying float vCgS; varying vec2 vCgO; varying vec4 vCgE;').replace('#include <color_fragment>', '#include <color_fragment>' + frag)
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, geometryNormal, 0.8 * ceKol ) );'); };
+      m.customProgramCacheKey = () => key; m.userData.ceProd = U; m.needsUpdate = true;
+    }
+  }
+
   /* ---- at the end of a world's build (World's finish): the track's road and paint take their worn materials ---- */
   function finish(o, tex, T) {
     let cfg = T && T.def && nastavitve(T.def, !!T.open); if (cfg && !staro(T.def)) cfg = poStanju(cfg, stanje(T.def, !!T.open)); o.cesta = null;
+    if (T && T.def && !staro(T.def)) prod(o, tex, T);
     if (!cfg || !o || !o.root || !o.asphaltMat || !o.asphaltMat.isMeshLambertMaterial || !tex || !tex.asphalt || o.asphaltMat.map !== tex.asphalt) return;
     if (cfg.samo && Object.prototype.hasOwnProperty.call(o.asphaltMat, 'onBeforeCompile')) return;   // (a builder with a street's shader of its own)
     const N = T.N, ds = T.ds, open = T.open, HY = (i) => T.hy[i];
     let seed = 0; for (const ch of String(T.def.id)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-    // the track's samples in a grid of 12 m cells: the nearest one to a point
-    const CELL = 12, grid = new Map(), key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
-    for (let i = 0; i < N; i++) { const k = key(Math.floor(T.px[i] / CELL), Math.floor(T.pz[i] / CELL)); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(i); }
-    const near = (x, y, z) => { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL); let best = -1, bd = 1e9;   // (the height counts fourfold: where the road crosses itself, the sample of the vertex's own level)
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = grid.get(key(cx + a, cz + b)); if (!c) continue; for (const i of c) { const dx = x - T.px[i], dz = z - T.pz[i], dy = y - HY(i), d = dx * dx + dz * dz + 4 * dy * dy; if (d < bd) { bd = d; best = i; } } }
-      return best; };
+    const near = bliznji(T);
     const rows = new Array(N);   // (the road's surface as the builder laid it, per sample: [offset, height, offset, height ...]; a banked bend's too)
     // the builder's road UVs: nearly every vertex where its UV says, between the samples too (Pikes Peak's mesh holds its patches, crack
     // seals and paint, draped between the rows; a chunk that holds a side road's mouth has that street's own UVs on it: Chapman's, Los Caracoles')
