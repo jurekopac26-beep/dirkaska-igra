@@ -10,6 +10,9 @@ from PIL import Image
 from geo_lib import RAW, DEM, Geo, track, landcover
 from geo_paint import paint, CITY, DETAIL, SEASON
 
+# a world that is white by itself (its own file: the snow by default): the land beyond it lies under the snow too, its lakes frozen
+WHITE = {'koli': {'snow': (-2000.0, -1000.0), 'ice': True}}
+
 P = json.load(open(os.path.join(RAW, 'places.json')))['tracks']
 ids = sys.argv[1].split(',') if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else list(P)
 for tid in ids:
@@ -21,7 +24,7 @@ for tid in ids:
         n = int(math.ceil(2 * half / cell)); x0, z0 = cx - half, cz - half
         X, Z = np.meshgrid(x0 + np.arange(n + 1) * cell, z0 + np.arange(n + 1) * cell); la, lo = G.to_ll(X, Z)
         box = (float(la.min()), float(lo.min()), float(la.max()), float(lo.max()))
-        img, _, _ = paint(box, 4096, PAL, 13, zfac=1.0, detail=1.0, lc_res=2600, seed=5, season=SEASON.get(tid), relief=0.0)   # (no shading: the hills are not the real ones)
+        img, _, _ = paint(box, 4096, PAL, 13, zfac=1.0, detail=1.0, lc_res=2600, seed=5, season=WHITE.get(tid, SEASON.get(tid)), relief=0.0)   # (no shading: the hills are not the real ones)
         Image.fromarray(img).save(os.path.join(RAW, tid + '-far.webp'), 'WEBP', quality=86, method=4)
         json.dump(dict(x0=round(x0, 1), z0=round(z0, 1), cell=cell, nx=n, nz=n, tex='raw/geo/%s-far.webp' % tid, ll=[round(v, 6) for v in box], geo=[t['lat0'], t['lon0'], t['rot']], synth=True),
                   open(os.path.join(RAW, tid + '-far.json'), 'w'), separators=(',', ':'))
@@ -50,7 +53,7 @@ for tid in ids:
     # shading in it (the game lights it again); the page lays it on by each point's latitude and longitude (geo: the world's placing)
     if '--notex' not in sys.argv:
         box = (float(la.min()), float(lo.min()), float(la.max()), float(lo.max()))
-        img, _, _ = paint(box, 4096, PAL, 13, zfac=1.1, detail=1.0, lc_res=2600, seed=5, season=SEASON.get(tid), relief=0.5)
+        img, _, _ = paint(box, 4096, PAL, 13, zfac=1.1, detail=1.0, lc_res=2600, seed=5, season=WHITE.get(tid, SEASON.get(tid)), relief=0.5)
         Image.fromarray(img).save(os.path.join(RAW, tid + '-far.webp'), 'WEBP', quality=86, method=4)
         out.update(tex='raw/geo/%s-far.webp' % tid, ll=[round(v, 6) for v in box], geo=[t['lat0'], t['lon0'], t['rot']])
     json.dump(out, open(os.path.join(RAW, tid + '-far.json'), 'w'), separators=(',', ':'))
