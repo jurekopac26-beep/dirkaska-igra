@@ -304,10 +304,16 @@
           st.porch++;
         }
       }
-      // a clump or two of bananas in the garden of a dwelling, beside it or behind it (assumption: common in the gardens of these heights, no source for a single house)
-      if (!shed && !hall && dist < 95 && RH() < 0.5) for (let k = 0, m = 1 + (RH() < 0.4 ? 1 : 0), sd = RH() < 0.5 ? 1 : -1; k < m; k++) {
-        const q = k ? at(-sd * (L / 2 + 2 + RH() * 1.5), -F * D * 0.3) : at(sd * (L / 2 + 1.9 + RH() * 1.6), F * (RH() - 0.3) * D * 0.6), n = vrNear(q[0], q[1]);
-        if ((n.i < 0 || n.dd > 2.6) && !ctx.excluded(q[0], q[1])) { World.ujarrasRastje.own.push({ kind: 'banana', x: q[0], z: q[1], h: 2 + RH() * 1.7, n: 3 + Math.floor(RH() * 3) }); st.bananas = (st.bananas || 0) + 1; }
+      // the garden of a dwelling: a clump or two of bananas beside it or behind it, now and then a bougainvillea by the wall (assumption: both are
+      // common in the gardens of these heights, there is no source for a single house); clear of the other houses, of the road and of the ways
+      if (!shed && !hall && dist < 110) {
+        const own = World.ujarrasRastje.own, free = (q, m) => { const n = vrNear(q[0], q[1]); return (n.i < 0 || n.dd > 2.4) && !(API.vrStubAt && API.vrStubAt(q[0], q[1], 1)) && ctx.blds.every(o => { const dx = q[0] - o.x, dz = q[1] - o.z, co = Math.cos(o.ang), si = Math.sin(o.ang); return Math.abs(dx * co + dz * si) > o.L / 2 + m || Math.abs(dz * co - dx * si) > o.W / 2 + m; }); };
+        const sd = RH() < 0.5 ? 1 : -1, m = RH() < 0.72 ? 1 + (RH() < 0.45 ? 1 : 0) : 0;
+        for (let k = 0; k < m; k++) {
+          const q = k ? at(-sd * (L / 2 + 2 + RH() * 1.5), -F * D * 0.3) : at(sd * (L / 2 + 1.9 + RH() * 1.6), F * (RH() - 0.2) * D * 0.7), h = 2 + RH() * 1.7, n = 3 + Math.floor(RH() * 3);
+          if (free(q, 1.1)) { own.push({ kind: 'banana', x: q[0], z: q[1], h, n }); st.bananas = (st.bananas || 0) + 1; }
+        }
+        if (RH() < 0.34) { const q = at((RH() < 0.5 ? 1 : -1) * L * (0.2 + RH() * 0.28), F * (D / 2 + 0.95)), r0 = 0.6 + RH() * 0.5; if (free(q, 0.5)) { own.push({ kind: 'boug', x: q[0], z: q[1], r: r0, h: r0 * (1.6 + RH() * 0.8) }); st.boug = (st.boug || 0) + 1; } }
       }
       st.n++;
     }
@@ -403,6 +409,8 @@
     road: { line: 'yellow' },
     trees: { kinds: ['broad'], forest: 0.42, open: 0.05, h: [10, 18], steep: 2.6, omit: World.ujarrasRastje ? World.ujarrasRastje.begin() : undefined },   // the places only: the trees are drawn in js/world-ujarras-obcestje.js   // (the coffee country's shade trees and the forest on the valley's slopes)
     skiers: 0, nets: false, snowbanks: false, lifts: false, poles: null,
+    // the few boulders of the steep slopes: weathered grey-brown stone grown over with moss, set into the ground, not pale and lying on it (the colour: assumption)
+    rocks: { cols: [[0.34, 0.34, 0.29], [0.3, 0.29, 0.24], [0.38, 0.36, 0.3], [0.27, 0.27, 0.23]], moss: [0.24, 0.32, 0.12] }, rocksIn: true,
     boards: { start: 'START', finish: 'FINISH', banner: 'HILL CLIMB', cp: '#1d5c3a', closed: 'ROAD CLOSED', gate: 'CLOSED' },
     animals: [{ kind: 'parrot', n: 6 }],
     // (the colours of the shared builder's houses; here every house is drawn by houses() above, so these stay unused)

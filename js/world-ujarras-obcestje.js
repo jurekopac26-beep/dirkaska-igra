@@ -546,7 +546,7 @@
       const h = kind === 3 ? 2.2 + rn() * 3.2 : kind === 1 ? 14 + rn() * 7 : kind === 2 ? 8 + rn() * 5 : kind === 4 ? 7 + rn() * 4 : 8 + rn() * 7.5, key = (near ? 'n' : 'f') + Math.floor(x / 96) + ',' + Math.floor(z / 96);
       let b = C.get(key); if (!b) C.set(key, b = new Buf()); tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); stats.trees++; if (near) stats.near++;
     }
-    { const rn = rng(77); for (const o of own) { const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
+    { const rn = rng(77); for (const o of own) { if (o.kind === 'banana' && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
     const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n'); ctx.root.add(m); L.push([m, 430]); }
     places = []; return L;
   }
@@ -712,6 +712,10 @@
   function tone(x, z, c, o) {
     const { patch } = World.ujarrasObcestje, a = patch(x * 0.62 + 300, z * 0.62 - 120), b = patch(x * 0.21 - 55, z * 0.21 + 410), f = 0.78 + 0.44 * a, y = clamp((b - 0.52) * 2.6, 0, 1);
     c[o] *= f * (0.85 + 0.2 * y); c[o + 1] *= f * (1.05 + 0.02 * y); c[o + 2] *= f * (0.76 - 0.04 * y);
+    // among the houses (land cover "built") the shared tint does nothing: there the lawns get the grass's grey green here, a trace greener (assumption)
+    const n = typeof API.vrLCf === 'function' ? 1 - Math.min(1, API.vrLCf(x, z, 0) + API.vrLCf(x, z, 1)) : 0; if (n <= 0.01 || c[o] <= 0) return;
+    const r = c[o], g = c[o + 1], h = c[o + 2], g2 = g + (Math.min(g, 1.13 * r) - g) * n, h2 = h + (Math.max(h, 0.76 * r) - h) * n, k = (0.3 * r + 0.59 * g + 0.11 * h) / (0.3 * r + 0.59 * g2 + 0.11 * h2);
+    c[o] = r * k; c[o + 1] = g2 * k; c[o + 2] = h2 * k;
   }
   function ground(ctx, T, stats) {
     const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch } = World.ujarrasObcestje; let vm = null, sm = null;
