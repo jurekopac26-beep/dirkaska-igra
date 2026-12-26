@@ -65,7 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (sklop 2 · bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (their glass for the
       // window net and the light glass, inside its black frame; the frame itself stays the stock one), the brakes, the nuts
       ogledala: { x: 2.54, y: 2.2, z: 1.29, w: 0.07, h: 0.12, d: 0.18, z0: 1.215 },
-      vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: [[1.62, 0.06], [2.43, 0.06], [2.43, 0.92], [1.62, 0.92]], rub: 1.36, crease: [1.36, 1.4], rubSide: true },
+      vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: [[1.62, 0.06], [2.43, 0.06], [2.43, 0.92], [1.62, 0.92]], netIn: 0.006, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       // (sklop 3 · barve) the stripes on the deflector's top (below; the roof is under it, no bonnet); the decals on the doors only
       // (between the handle and the start number, over the livery's band; the bonnet's options on the doors' lower panels under the band:
