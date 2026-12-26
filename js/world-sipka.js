@@ -220,19 +220,20 @@
       for (const [a, c, d] of F) { const p = mid(a, c), q = mid(c, d), r = mid(d, a); F2.push([a, p, r], [p, c, q], [r, q, d], [p, q, r]); }
       return [{ V, F }, { V: V2, F: F2 }];
     })();
-    // the vertices that are leaves or needles, for crownShader below: attribute aLf = [the direction out of the clump, how fine its leaves are]; needles [0, how near the
+    // the vertices that are leaves or needles, for crownShader below: attribute aLf = [the way from the clump's middle; how fine its leaves are + 8 x (its height to its width in 16ths + 32 x its number)]; needles [0, how near the
     // twig's tip, 0, below 0]; wood all 0
     const lf = (b, i, v, w) => { (b.lf || (b.lf = []))[i] = [v[0], v[1], v[2], w]; return i; };
     const done = (b) => { const g = b.geometry(), n = g.attributes.position.count, a = new Float32Array(n * 4), L = b.lf || []; for (let i = 0; i < n; i++) if (L[i]) a.set(L[i], i * 4); g.setAttribute('aLf', new THREE.BufferAttribute(a, 4)); return g; };
     // the clumps [x, y, z, r, sy] of a crown round (0, cy, 0): dark inside and underneath, warm and light on the outside and on top; g: the grain of the leaves, from vertex to vertex
     function crown(b, L, col, R, fine, cy, jit, g, cut, lv) {
       for (const [x, y, z, r0, sy, fi] of L) {   // (fi: a clump of its own fineness)
+        const no = 8 * (Math.round(16 * sy) + 32 * (b.no = (b.no || 0) + 1));
         const r = r0 * 1.09, { V, F } = ICO[fi == null ? fine : fi], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
         for (const v of V) {
           const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k, o = nrm(px, (py - cy) * 0.9 + 0.1, pz);
           const n = nrm(v[0] * 0.6 + o[0] * 0.5, v[1] / sy * 0.6 + o[1] * 0.5 + 0.22, v[2] * 0.6 + o[2] * 0.5), up = v[1] * 0.5 + 0.5, ou = clamp((v[0] * o[0] + v[1] * o[1] + v[2] * o[2]) * 0.5 + 0.5, 0, 1);
           const s = (0.6 + 0.56 * (0.5 * up * up + 0.5 * ou * ou)) * tone * (1 + (R() - 0.5) * g), t = up * ou;
-          id.push(lf(b, b.v(px, py, pz, n[0], n[1], n[2], [col[0] * s * (0.94 + 0.2 * t) * warm, col[1] * s, col[2] * s * (1.04 - 0.22 * t)]), [v[0], v[1] / sy, v[2]], lv || 1));
+          id.push(lf(b, b.v(px, py, pz, n[0], n[1], n[2], [col[0] * s * (0.94 + 0.2 * t) * warm, col[1] * s, col[2] * s * (1.04 - 0.22 * t)]), [v[0] * r, v[1] * r * sy, v[2] * r], (lv || 1) + no));
         }
         for (const f of F) if (cut == null || (V[f[0]][1] + V[f[1]][1] + V[f[2]][1]) / 3 >= cut) b.t(id[f[0]], id[f[1]], id[f[2]], [x, y, z]);
       }
@@ -275,17 +276,24 @@
        outline, and towards the tips of the spruce's twigs, the gaps are open (discard), so that no ball and no cone shows its edge. Leaves let light through: more of the sky's
        light. The eye's side from the view space, as Lambert's cameraPosition stays at 0 in three r128; not on the lowest tier. Only where aLf is set: other shapes with the same
        material stay as they are */
+    /* (the picture of the leaves lies on the round clump, from its middle outwards: laid on the few flat faces it is drawn out into long streaks and breaks at their edges. Needles:
+       from the side the face looks to) */
+    const lfV = ['#include <project_vertex>', 'vec3 lfS = vec3( 1.0 ), lfT = vec3( 0.0 ), lfD = aLf.xyz; float lfK = floor( aLf.w / 8.0 ), lfY = max( mod( lfK, 32.0 ), 1.0 ) / 16.0; lfD.y /= lfY * lfY;', '#ifdef USE_INSTANCING',
+      '  lfS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ); lfT.xz = mod( instanceMatrix[ 3 ].xz * vec2( 0.37, 0.61 ), 19.0 );',
+      '  lfD = mat3( instanceMatrix ) * ( lfD / ( lfS * lfS ) );', '#endif', 'vLf = aLf; vLfN = normal; vLfP = position * lfS + lfT;',
+      'if ( aLf.w > 0.0 ) { vLf = vec4( normalMatrix * lfD, mod( aLf.w, 8.0 ) ); vLfN = aLf.xyz * lfS; vLfP = lfT + floor( lfK / 32.0 ) * vec3( 3.7, 0.0, 6.1 ); }'].join('\n');
+    const lfF = ['  vec2 lu; if ( vLf.w > 0.0 ) {', '    float lr = length( vLfN ); vec3 ld = vLfN / lr, lw = abs( ld ) + 0.1 * sin( vLfN.yzx * 9.0 + vLfN.zxy * 5.0 );',
+      '    lu = lw.y > max( lw.x, lw.z ) ? ld.xz * sqrt( 2.0 / ( 1.0 + abs( ld.y ) ) ) : lw.x > lw.z ? ld.zy * sqrt( 2.0 / ( 1.0 + abs( ld.x ) ) ) : ld.xy * sqrt( 2.0 / ( 1.0 + abs( ld.z ) ) ); lu = lu * lr + vLfP.xz;',
+      '  } else { vec3 lw = abs( vLfN ); lu = lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy; }', '  lu *= abs( vLf.w );'].join('\n');
     function crownShader(mat, P) {
       const prev = mat.onBeforeCompile, mean = P.mean[0].toFixed(3);
       mat.onBeforeCompile = (sh, r) => {
         if (prev) prev.call(mat, sh, r); sh.uniforms.skC = { value: P.t };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
-          .replace('#include <project_vertex>', ['#include <project_vertex>', 'vLf = aLf; vLfN = normal; vLfE = - mvPosition.xyz; vLfP = position;', '#ifdef USE_INSTANCING',
-            '  vec3 lfS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );',
-            '  vLfP = position * lfS + instanceMatrix[ 3 ].xyz * vec3( 0.37, 0.0, 0.61 ); if ( aLf.w > 0.0 ) vLf.xyz = normalMatrix * ( mat3( instanceMatrix ) * ( aLf.xyz / ( lfS * lfS ) ) ) * lfS.x;', '#endif'].join('\n'));
+          .replace('#include <project_vertex>', lfV + '\nvLfE = - mvPosition.xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
-          .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLf.w ) > 0.5 ) {', '  vec3 lw = abs( vLfN ); vec2 lu = ( lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy ) * abs( vLf.w );',
-            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg, l2 = texture2D( skC, lu.yx * 0.27 + 0.37 ).rg; float lt = ( 0.6 * l1.r + 0.4 * l2.r ) / ' + mean + ', lb = texture2D( skC, lu * 0.021 + 0.13, 1.0 ).r / ' + mean + ';',
+          .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLf.w ) > 0.5 ) {', lfF,
+            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg, l2 = texture2D( skC, lu.yx * 0.27 + 0.37 ).rg; float ln = texture2D( skC, lu * 0.74 + 0.19 ).r, nr = 1.0 - smoothstep( 8.0, 26.0, length( vLfE ) ), lt = mix( 0.6 * l1.r + 0.4 * l2.r, 0.2 * l1.r + 0.34 * l2.r + 0.46 * ln, nr ) / ' + mean + ', lb = texture2D( skC, lu * 0.021 + 0.13, 1.0 ).r / ' + mean + ';',
             '  float rim = vLf.w > 0.0 ? 1.0 - abs( dot( normalize( vLf.xyz ), normalize( vLfE ) ) ) : vLf.y * vLf.y;',
             '  if ( lt < 1.12 * smoothstep( 0.14, 0.68, rim ) ) discard;',
             '  diffuseColor.rgb *= ( 0.28 + 0.74 * lt ) * ( 0.62 + 0.38 * lb ) * mix( vec3( 1.0 ), vec3( 1.1, 1.02, 0.85 ), ( l1.g - 0.35 ) * 0.8 );', '}'].join('\n'))
@@ -301,11 +309,9 @@
       m.onBeforeCompile = (sh) => {
         sh.uniforms.skC = { value: P.t };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN;')
-          .replace('#include <project_vertex>', ['#include <project_vertex>', 'vLf = aLf; vLfN = normal; vLfP = position;', '#ifdef USE_INSTANCING',
-            '  vec3 lfS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );',
-            '  vLfP = position * lfS + instanceMatrix[ 3 ].xyz * vec3( 0.37, 0.0, 0.61 ); if ( aLf.w > 0.0 ) vLf.xyz = normalMatrix * ( mat3( instanceMatrix ) * ( aLf.xyz / ( lfS * lfS ) ) ) * lfS.x;', '#endif'].join('\n'));
+          .replace('#include <project_vertex>', lfV);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN;')
-          .replace('#include <map_fragment>', ['if ( abs( vLf.w ) > 0.5 ) {', '  vec3 lw = abs( vLfN ); vec2 lu = ( lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy ) * abs( vLf.w );',
+          .replace('#include <map_fragment>', ['if ( abs( vLf.w ) > 0.5 ) {', lfF,
             '  float lt = ( 0.72 * texture2D( skC, lu * 0.075, 1.0 ).r + 0.28 * texture2D( skC, lu.yx * 0.19 + 0.37, 1.0 ).r ) / ' + mean + ', rim = vLf.w > 0.0 ? 1.0 - abs( normalize( vLf.xyz ).z ) : vLf.y * vLf.y;',
             '  if ( lt < 0.66 + 0.62 * smoothstep( 0.1, 0.62, rim ) ) discard;', '}'].join('\n'));
       };
