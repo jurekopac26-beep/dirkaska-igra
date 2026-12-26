@@ -114,10 +114,13 @@
       dst[i] = q.r; dst[i + 1] = q.g; dst[i + 2] = q.b;
     }
   };
+  // zelo temne krošnje (bori, veliki grmi): list iz ploskev senči sam sebe bolj kot nekdanja gladka krogla, zato bi bile skoraj črne; svetle ostanejo, kot so
+  function osvetli(C, l) { for (let i = 0; i < C.length; i += 3) { const f = Math.min(2.4, Math.pow(Math.max(1, 0.27 / Math.max(0.01, C[i] * l[0], C[i + 1] * l[1], C[i + 2] * l[2])), 0.85)); C[i] *= f; C[i + 1] *= f; C[i + 2] *= f; } }
+  const sivina = c => (c[0] + c[1] + c[2]) / 3;
   function za(ic) {
     const T = API.T, def = T && T.def; if (IZKLOP || !def || !World.rastje || !World.rastje.prava(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
     const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (!v) return null;
-    if (v === 'macesen') m.R = Math.max(m.R, 0.17 * m.H / m.asp);   // (stari macesni so vitki koli: krošnja vsaj tretjina višine)
+    if (v === 'macesen') { m.R = Math.max(m.R, 0.17 * m.H / m.asp); const e = sivina(m.list); m.list = m.list.map(q => (q + (e - q) * 0.3) * 0.8); }   // (stari macesni so vitki koli: krošnja vsaj tretjina višine; polna krošnja v njihovi barvi bi bila kričeča)
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
     return ownRnd(() => {
       const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
@@ -125,7 +128,7 @@
       V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
       V.near.attributes.color.jesen = jesen(v, 0); V.geo.attributes.color.jesen = jesen(v, 1); V.tex = prazna();
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier), LK.OJACENJE * LUC, THREE.DoubleSide);
-      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) im.instanceColor.jesen = jesen(v, 2); V.kosi.push({ im, cx, cz, r }); };
+      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { osvetli(im.instanceColor.array, l); im.instanceColor.jesen = jesen(v, 2); } V.kosi.push({ im, cx, cz, r }); };
       S.ics.push(V); return V;
     });
   }
