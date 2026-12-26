@@ -1,8 +1,8 @@
 /* =========================================================================
    WORLD — the water of the live tracks: sea, lakes and rivers (the user's order of 25. 12. 2026: »veliko boljša grafika, čim bolj kot v
    resnici«). It stands behind World.api.waterMat: the same options, the same clock (tex.water's drift, one turn
-   in 83 s, every movement a whole number of times in it), no draw call and no vertex more. The frozen tracks (test, pending) keep the
-   water of js/world.js as it was.
+   in 83 s, every movement a whole number of times in it), no draw call more. The frozen tracks (test, pending) keep the water of
+   js/world.js as it was.
    1. THE WAVES: no sines and no drawn picture (tex.water's bright lines) but one picture of a random sea, made once from a spectrum of
       3 to 60 waves across its side (a heavier share along the wind): its slopes in red and green, its height in blue, the slopes' square
       in alpha. Three layers of it, about 6, 17 and 53 m on a side, turned and drifting as fast as waves that long run; a fourth far
@@ -15,6 +15,7 @@
       mirror it into the eye, none in a shadow.
    3. THE SHORE (the band, World.api.shoreBand): the bottom shows through by depth, red lost first, to about 16 m out; a wet lace of foam
       at the waterline and, with `surf`, broken lines of it rolling in.
+   4. THE END OF THE BUILD (finish): the older waters of a live track get this one too, and a sea of one great square is cut into cells.
    ========================================================================= */
 (() => {
   'use strict';
@@ -141,12 +142,33 @@
     m.customProgramCacheKey = () => 'voda-pena';
   }
 
+  // One square of 40 km is too coarse a sea for the depth buffer: at the shore its rounding was more than the 1.5 cm by which the shallows (the band) lie over it, and at some
+  // picture sizes they were gone. The same plane in cells: 500 m along the track, outwards each next one twice as wide as the one before (some hundred vertices, one draw).
+  function razdeli(x, T) {
+    const g = x.geometry, p = g.attributes.position; if (g.type !== 'PlaneGeometry' || p.count !== 4) return;
+    x.updateWorldMatrix(true, false);
+    const [A, B, C] = [0, 1, 2].map((i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld)), O = [B.sub(A), C.sub(A)]; if (Math.max(B.length(), C.length()) < 3000) return;
+    const [U, V] = O.map((e) => { const c = 500 / e.length(), L = []; let a = 1, b = 0;   // (the shares of a side at which the lines run)
+      for (let i = 0; i < T.px.length; i += 4) { const t = ((T.px[i] - A.x) * e.x + (T.pz[i] - A.z) * e.z) / e.lengthSq(); a = Math.min(a, t); b = Math.max(b, t); }
+      a = Math.max(0, a - c); b = Math.min(1, Math.max(a, b) + c); const n = Math.max(1, Math.ceil((b - a) / c));
+      for (let i = 0; i <= n; i++) L.push(a + (b - a) * i / n);
+      for (let d = c * 2, v = a - d; v > 0; d *= 2, v -= d) L.unshift(v);
+      for (let d = c * 2, v = b + d; v < 1; d *= 2, v += d) L.push(v);
+      if (L[0] > 0) L.unshift(0); if (L[L.length - 1] < 1) L.push(1); return L; });
+    const w = U.length, idx = [], out = new THREE.BufferGeometry();
+    for (const k in g.attributes) { const s = g.attributes[k].itemSize, q = g.attributes[k].array, r = new Float32Array(w * V.length * s); let o = 0;
+      for (const v of V) for (const u of U) for (let j = 0; j < s; j++) r[o++] = (q[j] * (1 - u) + q[s + j] * u) * (1 - v) + (q[2 * s + j] * (1 - u) + q[3 * s + j] * u) * v;
+      out.setAttribute(k, new THREE.BufferAttribute(r, s)); }
+    for (let j = 0; j < V.length - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; idx.push(a, a + w, a + 1, a + w, a + w + 1, a + 1); }
+    out.setIndex(idx); out.computeBoundingSphere(); g.dispose(); x.geometry = out;
+  }
+
   // the older plain waters of the live tracks (tex.water under the vertices' colours, which hold the depth: Koror's lagoon, mountain lakes, rivers): the same
   // waves and sky on them. Not the ones with a shader of their own, nor the see-through films. Once a world is built (World.build, as js/render-megla.js).
   const STARA = [0.64, 0.76, 0.72], MORJE = [0.45, 0.50, 0.52];   // (their colours were lighter, for the blue picture they lay under)
   function finish(o, tex, T) {
     const d = T && T.def, done = new Set(), sea = o.sea != null; if (!d || d.test || d.pending || !o.root) return;
-    o.root.traverse((x) => { const m = x.material; if (!m || Array.isArray(m) || done.has(m)) return; done.add(m);
+    o.root.traverse((x) => { const m = x.material; if (!m || Array.isArray(m)) return; if (m.userData.voda) razdeli(x, T); if (done.has(m)) return; done.add(m);
       if (m.map !== tex.water || m.userData.voda || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) return;
       if (m.isMeshBasicMaterial && m.transparent && m.vertexColors) pena(m, tex);
       if (!m.isMeshPhongMaterial) return;
