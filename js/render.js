@@ -5752,7 +5752,7 @@ const Render = (function () {
     if (atmos.tod !== 'day') beams(v);
     carGlow(v);
     if (curTrack && curTrack.def.theme === 'pikes') pkCarDress(v);   // Pikes Peak: dust + morning glint on the paint
-    if (EXT.vzmetenje) EXT.vzmetenje.fit(v);   // (rear wheels drawn in the body: they move with the ground too)
+    if (EXT.vzmetenje) EXT.vzmetenje.fit(v, c.m.id);   // (rear wheels, axles and springs drawn in the body: they move with the ground too)
     if (c.chr && c.chr.rival) nameTag(v, c.name, '#ff8a7a');   // the player's standing rival (the career): its name over the car
     if (tierNow === 0 && !c.isPlayer) ownRnd(() => farBuild(v));   // (NIZKA: far from the camera, one coarse mesh; its uuids without Math.random: ownRnd)
     if (c.tl && c.m.trailer && c.m.trailer.look) tlView(v, c);   // (its semi-trailer: a group of its own on the kingpin, tlDraw)

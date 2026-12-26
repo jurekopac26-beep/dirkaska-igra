@@ -203,21 +203,45 @@ const Vzmetenje = (function () {
     const soft = clamp((M.sway || 1) - 1, 0, 1.5), D = deli || {}, am = clamp((D.amortizerji || 0) / 16, 0, 1), vz = clamp((D.vzmeti || 0) / 16, 0, 1), B = KINDS_V[M.cat] || ROAD;
     return { w: TAU * B[0] * (1 - 0.12 * soft) * (1 + 0.15 * vz), z: B[1] + 0.35 * am, up: B[2] * (1 + 0.5 * soft) * (1 - 0.15 * vz), dn: B[3] * (1 + 0.5 * soft) };
   }
-  // a simple car's rear wheels are part of its body's mesh (render.js rearWheel): each of their vertices knows its wheel (aVw: 1 left, 2 right) and
-  // the car's own paint material lifts it by uVw, how far the wheel lies from its place in the body: no mesh and no draw more
-  function mark(v) {
-    const g = v.body.geometry, a = new Uint8Array(g.attributes.position.count); for (const e of g.userData.wr || []) a.fill(e.z < 0 ? 1 : 2, e.a, e.b);
-    g.setAttribute('aVw', new THREE.BufferAttribute(a, 1)); v.vzw.g = g;
+  // what goes with the wheels inside a body's mesh: a simple car's rear wheels (render.js rearWheel), and where they show the axles, springs, links and
+  // wishbones. Each vertex knows how far it goes with each wheel (aVw: front left, front right, rear left, rear right) and the car's own paint material
+  // lifts it by uVw, how far each wheel lies from its place in the body: no mesh and no draw more
+  const ARMS = { srsen: 1, hudournik: 1, strelica: 1, formula: 1, gozdar: 2, goljat: 3, mamut: 3, nosorogmt: 3, slonmt: 3 };   // (1: open wheels, 2: the timber buggy, 3: the high trucks on solid axles)
+  // a vertex dx (m, forward), y, z off the middle of an axle L m from the car's: how far it goes with it (0 .. 1); solid: with both its wheels, not only its side's
+  let solid = false;
+  function arm(id, front, L, dx, y, z) {
+    const kind = ARMS[id], r = Math.abs(dx), s = Math.abs(z), to = front ? -dx : dx; solid = kind === 3 || (kind === 2 && !front);
+    if (kind === 1) return r < 0.15 && y > 0.12 && y < 0.9 && s > 0.4 ? clamp((s - 0.17) / 0.38, 0, 1) : 0;   // (their ends at the wheel; the springs stand part way out on the wishbone)
+    if (kind === 2) {
+      if (front) return r < 0.05 && y > 0.3 && y < 0.38 && s > 0.7 ? 1 : 0;
+      if (r < 0.17 && y > 0.27 && y < 0.55 && s < 0.8) return 1;   // (the axle, its differential, the feet of the coil-overs and of the trailing arms)
+      return Math.abs(s - 0.56) > 0.08 ? 0 : y > 0.58 && y < 0.66 && dx > 0 && dx < 0.18 ? 0.81 : y > 0.98 && y < 1.06 && dx > 0.14 && dx < 0.32 ? 0.33 : 0;   // (the coils, the lower and the upper end)
+    }
+    if (r < 0.36 && s < 0.76 && y > 0.6 && y < (s < 0.42 ? 1.06 : 0.95)) return 1;   // (the axle and all that sits on it: the links' and the coil-overs' feet)
+    if (to > 0 && to < L && Math.abs(z - 0.12) < 0.085 && y > 0.76 && y < 0.99) return clamp(1 - (to - 0.2) / (L - 0.2), 0, 1);   // (the shaft to the transfer case)
+    return id === 'goljat' && !front && y > 1.87 && y < 2 && Math.abs(Math.hypot(r - 0.283, s - 0.488) - 0.14) < 0.012 ? 1 : 0;   // (its high coils: the lower seat)
   }
-  function fit(v) {   // (once, as the car's view is made: its material is not drawn yet)
-    const g = v.body && v.body.geometry, m = v.body && v.body.material; if (!g || !m || !m.userData || v.vzw || v.wr.length || v.wm.length || !(g.userData.wr || []).length) return;
-    const u = { value: new THREE.Vector2(0, 0) }, ob = m.onBeforeCompile, key = m.customProgramCacheKey;
+  function mark(v) {
+    const W = v.vzw, g = v.body.geometry, p = g.attributes.position, n = p.count, a = new Uint8Array(n * 4); let moved = 0;
+    if (ARMS[W.id]) for (let i = 0; i < n; i++) {
+      const x = p.getX(i), front = x > (W.x[0] + W.x[2]) / 2, X = W.x[front ? 0 : 2], z = p.getZ(i), w = arm(W.id, front, Math.abs(X), x - X, p.getY(i), z); if (!w) continue;
+      const k = front ? 0 : 2, r = solid ? clamp(0.5 + z / (2 * W.z[k + 1]), 0, 1) : z > 0 ? 1 : 0; a[i * 4 + k] = Math.round(255 * w * (1 - r)); a[i * 4 + k + 1] = Math.round(255 * w * r); moved++;
+    }
+    for (const e of g.userData.wr || []) { const k = e.z < 0 ? 2 : 3; for (let i = e.a; i < e.b; i++) { a.fill(0, i * 4, i * 4 + 4); a[i * 4 + k] = 255; } moved += e.b - e.a; }
+    g.setAttribute('aVw', new THREE.BufferAttribute(a, 4, true)); W.g = g; W.n = moved;
+  }
+  function fit(v, id) {   // (once, as the car's view is made: its material is not drawn yet)
+    const g = v.body && v.body.geometry, m = v.body && v.body.material; if (!g || !m || !m.userData || v.vzw) return;
+    const own = v.wr.length || v.wm.length ? [] : g.userData.wr || []; if (!own.length && !(ARMS[id] && v.wf.length && v.wr.length)) return;
+    const u = { value: new THREE.Vector4(0, 0, 0, 0) }, ob = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) {
       ob.call(this, sh, r); sh.uniforms.uVw = u;
-      sh.vertexShader = 'attribute float aVw;\nuniform vec2 uVw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += aVw > 1.5 ? uVw.y : aVw > 0.5 ? uVw.x : 0.0;');
+      sh.vertexShader = 'attribute vec4 aVw;\nuniform vec4 uVw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += dot(aVw, uVw);');
     };
     m.customProgramCacheKey = function () { return 'vzw|' + key.call(this); };
-    v.vzw = { u: u.value, g: null, x: [0, 0], z: [0, 0] }; for (const e of g.userData.wr) { const i = e.z < 0 ? 0 : 1; v.vzw.x[i] = e.x; v.vzw.z[i] = e.z; }
+    const W = v.vzw = { id, u: u.value, g: null, n: 0, x: [0, 0, 0, 0], z: [0, 0, 0, 0] };
+    for (const w of v.wf) { const k = w.position.z < 0 ? 0 : 1; W.x[k] = w.position.x; W.z[k] = w.position.z; }
+    for (const e of own.length ? own : v.wr) { const q = own.length ? e : e.position, k = q.z < 0 ? 2 : 3; W.x[k] = q.x; W.z[k] = q.z; }
     mark(v);
   }
   // one frame of the four springs: b the body's height over each wheel, s its speed, g the ground under the wheel (all m, from the plane driven on); g1 the ground now
@@ -250,7 +274,7 @@ const Vzmetenje = (function () {
   function spot(T, c, k, x, z) { const u = U[k]; if (u.c !== c || u.x !== x || u.z !== z) under(T, c, k, x, z); return u; }
   function state(v, c) { const P = params(c.m, c.deli), E = v.kit && v.kit.E, gap = E && E.W && E.W.gap; if (gap > 0) P.up = Math.min(P.up, Math.max(0.015, gap)); return { P, g: [0, 0, 0, 0], b: [0, 0, 0, 0], s: [0, 0, 0, 0], x: 1e9, z: 0, y: 0, vy: 0, air: false, on: false, mean: 0 }; }
   const base = (w) => w.userData.vy0 === undefined ? w.userData.vy0 = w.position.y : w.userData.vy0;
-  function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); if (v.vzw) v.vzw.u.set(0, 0); }
+  function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); if (v.vzw) v.vzw.u.set(0, 0, 0, 0); }
   function car(v, c, T, x, y, z, h, dt, off) {
     if (off || !T) return still(v);
     const S = v.vz || (v.vz = state(v, c)), P = S.P, M = c.m;
@@ -276,15 +300,15 @@ const Vzmetenje = (function () {
     v.bodyG.position.y += mid - nY; v.bodyG.rotation.z += pitch - nP; v.bodyG.rotation.x += roll - nR;
     if (rw) {
       if (rw.g !== v.body.geometry) mark(v);   // (a crash gave it another body)
-      const b = v.bodyG, y0 = b.position.y, rz = Math.sin(b.rotation.z), rx = Math.sin(b.rotation.x), d = (i) => at(2 + i, rw.x[i], rw.z[i]) - (y0 + rz * rw.x[i] - rx * rw.z[i]);
-      rw.u.set(d(0), d(1));
+      const b = v.bodyG, y0 = b.position.y, rz = Math.sin(b.rotation.z), rx = Math.sin(b.rotation.x), d = (k) => v.wheelOff && v.wheelOff[k] ? 0 : at(k, rw.x[k], rw.z[k]) - (y0 + rz * rw.x[k] - rx * rw.z[k]);
+      rw.u.set(d(0), d(1), d(2), d(3));
     }
     S.mean = (S.g[0] + S.g[1] + S.g[2] + S.g[3]) / 4;
   }
   // how much lower or higher than the plane driven on the ground under a car lies (its soft shadow goes with it)
   const mean = (v) => v.vz && v.vz.on ? v.vz.mean : 0;
 
-  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, car, still, mean, under, spot, plane, uni, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
+  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, arm, car, still, mean, under, spot, plane, uni, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
   if (typeof Render !== 'undefined' && Render.ext) Render.ext.vzmetenje = api;
   return api;
 })();
