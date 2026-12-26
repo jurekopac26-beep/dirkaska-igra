@@ -88,6 +88,7 @@
       for (let k = 0; k < 5; k++) { const a = a0 + k / 5 * tau, rr = r * (0.8 + R() * 0.35); ps.push([x + Math.cos(a) * rr, y + (R() - 0.5) * r * 0.3, z + Math.sin(a) * rr]); }
       for (let k = 0; k < 5; k++) { const p = ps[k], q = ps[(k + 1) % 5]; g.triO(p, top, q, col, inn, ct, col); g.triO(p, q, bot, col, inn, col, cb); }
     };
+    const NIC = { triO() {} };
     const pstep = Math.max(1, Math.round(8 / T.ds));
     for (let i = Math.round(180 / T.ds); i < N && T.hy[i] < y0 + 34; i += pstep) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], r1 = R(), r2 = R(), r3 = R();
@@ -95,9 +96,10 @@
       if (!mine(x, z, i, sd, bar) || lc(x, z) !== 1 || slope(x, z) > 0.9) continue;
       const y = gH(x, z), dx = gH(x + 2, z) - gH(x - 2, z), dz = gH(x, z + 2) - gH(x, z - 2), dry = -dz + 0.7 * dx;   // (x east, z south: falling to the south or the west)
       const p = sst(y0 + 27, y0 + 12, y) * (dry > 0.4 ? 0.8 : dry > -0.2 ? 0.35 : 0); if (r3 > p) continue;
-      const g = soft.get(x, z), h = 11 + R() * 6, rb = 0.24 + h * 0.012, a0 = R() * tau;
-      cone(g, x, y - 0.3, z, rb, h, 5, vary(bark[0], R, 0.08), vary(bark[1], R, 0.08), a0);
-      const col = vary(ponC[Math.floor(R() * 3)], R, 0.1);
+      const gm = soft.get(x, z), h = 11 + R() * 6, rb = 0.24 + h * 0.012, a0 = R() * tau;
+      const b0 = vary(bark[0], R, 0.08), b1 = vary(bark[1], R, 0.08), col = vary(ponC[Math.floor(R() * 3)], R, 0.1);
+      const nov = World.vrste && World.vrste.posadi('bor', x, y - 0.1, z, h * 0.24, h, col), g = nov ? NIC : gm;   // (prava vrsta namesto oglatih krošenj; naključna števila tečejo naprej, da ostanejo mesta ista)
+      if (!nov) cone(g, x, y - 0.3, z, rb, h, 5, b0, b1, a0);
       blob(g, x + (R() - 0.5) * 0.6, y + h * 0.84, z + (R() - 0.5) * 0.6, h * 0.17, 1.0, 0.8, col);   // the rounded top
       const nc = 3 + (R() < 0.5 ? 1 : 0);
       for (let k = 0; k < nc; k++) { const a = a0 + (k + R() * 0.6) / nc * tau, o = h * (0.14 + R() * 0.08);   // open clumps on the upper branches

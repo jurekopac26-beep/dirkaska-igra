@@ -299,6 +299,10 @@
       for (let i = 0; i < sides; i++) { const a0 = rot + i / sides * TAU, a1 = rot + (i + 1) / sides * TAU, am = (a0 + a1) / 2, cx1 = Math.cos(am) * nh, cz1 = Math.sin(am) * nh, l = Math.hypot(cx1 * 0.45, 0.9, cz1 * 0.45), fn = [cx1, ny, cz1];
         g.triON([cx + Math.cos(a0) * r, cy, cz + Math.sin(a0) * r], apex, [cx + Math.cos(a1) * r, cy, cz + Math.sin(a1) * r], fn, [cx1 * 0.45 / l, 0.9 / l, cz1 * 0.45 / l], fn, inn, cb, ct, cb); }
     };
+    if (World.vrste && !(sp > 3)) {   // prave vrste z vejami in iglicami (js/world-vrste.js) na istem mestu, iste višine in barve; suhi štrclji in zastavasta drevesa ob gozdni meji ostanejo
+      const k = sp === 1 ? [0.7, 0.84, 0.95, 1.16] : sp === 2 ? [1.08, 0.88, 1, 0.86] : sp === 3 ? [1, 1.35, 1.2, 1.1] : [0.9, 1, 1, 1];
+      if (World.vrste.posadi(sp === 2 ? 'jelka' : sp === 3 ? 'bor' : 'smreka', x, y - 0.1, z, h * (0.24 + 0.05 * hq) * k[0], h, snw([col[0] * k[1], col[1] * k[2], col[2] * k[3]], 0.4))) { R(); R(); R(); R(); return; }   // (isti štirje žrebi)
+    }
     if (sp) {
       const rot = R() * TAU, r0 = h * (0.24 + R() * 0.05), v1 = vary([1, 1, 1], R, 0.08), v2 = vary([1, 1, 1], R, 0.08), H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 4099);
       const tn = (c, a, b, d) => [c[0] * a, c[1] * b, c[2] * d], lit = (c) => [c[0] * 1.3, c[1] * 1.28, c[2] * 1.2], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], bark = [0.3, 0.21, 0.14];
@@ -392,8 +396,10 @@
       for (let k = 0; k < 4; k++) { const k1 = (k + 1) % 4;
         g.triO(u[k], top, u[k1], ct, inn, ct, ct); g.triO(u[k], u[k1], d[k], col, inn, col, col); g.triO(u[k1], d[k1], d[k], col, inn, col, col); g.triO(d[k], d[k1], bot, col, inn, col, cb); }
     };
+    const NIC = { triO() {}, triON() {}, quadO() {} };
     const aspen = (g, x, y, z, h, far) => {   // quaking aspen: one slender whitish trunk (dark at the foot, a dark band where it enters the crown), a rounded crown, some golden, some with a second lobe
       const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : aspC[Math.floor(A() * 3)], A, 0.12);
+      if (World.vrste && World.vrste.posadi('breza', x, y - 0.1, z, h * 0.21, h, col)) g = NIC;   // (prava vrsta namesto krogle; žrebi iz A ostanejo isti)
       if (!far) spike(g, [x, y - 0.3, z], rb, [x, y + h * 0.8, z], a0, knotA, barkA);
       ball(g, x, y + h * 0.72, z, h * 0.16, 1.7, col);
       if (A() < 0.4) { const a = A() * TAU, o = h * 0.12; blob(g, x + Math.cos(a) * o, y + h * (0.52 + A() * 0.12), z + Math.sin(a) * o, h * 0.11, 1.3, 1.1, 4, vary(col, A, 0.1)); }
@@ -2617,7 +2623,7 @@
     base.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); base.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); base.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     base.setAttribute('aQ', new THREE.Float32BufferAttribute(aQ, 4)); base.setAttribute('aB', new THREE.Float32BufferAttribute(aB, 4)); base.setAttribute('aN', new THREE.Float32BufferAttribute(aN, 3));
     // where they grow: along the road, 1.8-42 m beyond the barriers, not in the snow zone, not on the crags; meadows (thin forest; grass and tundra patches above the trees) denser
-    const L = [], tl0 = (x, z) => pkTreeline(x, z), add = (x, y, z, rot, sp, h, w, kind, c, a) => { let k = kind + R() * 0.98; const B = World.podrast;   // (js/world-podrast.js: the grass and the dwarf shrubs as small clumps, a cushion as small flowers in one)
+    const L = [], tl0 = (x, z) => pkTreeline(x, z), add = (x, y, z, rot, sp, h, w, kind, c, a) => { let k = kind + R() * 0.98; const B = World.podrast; if (kind === 3 && World.vrste && World.vrste.posadi('grm', x, y, z, sp * 0.85, h * 0.8, c)) return;   // (js/world-podrast.js: the grass and the dwarf shrubs as small clumps, a cushion as small flowers in one)
       if (B && (kind < 2 ? B.sop(kind, x, y, z, kind ? sp : 0.42 * sp, kind ? h : 0.8 * h, c, rot) : kind === 4 && B.sop(0, x, y, z, 1.2 * sp, 1.4 * h, c, rot))) { if (kind < 2) return; k -= 2; sp *= 1.6; w = 0.03; }
       L.push(x, y, z, rot, sp, h, w, k, c[0], c[1], c[2], a[0], a[1], a[2]); };
     const pkVG = (c) => PKVG ? [c[0] * PKVG[0], c[1] * PKVG[1], c[2] * PKVG[2]] : c;   // (Realizem G: the grass in its measured hue, the shrubs in the leaves')
@@ -4607,12 +4613,14 @@
           const rr = 0.8 + U() * 1.3; if (!clearRing(x, z, rr, 5)) continue; const pts = [];
           for (let k = 0; k < 8; k++) { const a = a0 + k / 8 * TAU, d = rr * (0.5 + U() * 0.6); pts.push([x + Math.cos(a) * d, z + Math.sin(a) * d]); }
           nat.kin++; const g = noShadow(x, z), c = vary(kinC[Math.floor(U() * 3)], U, 0.15), rc = pts.map(([a, b]) => { const q = U() < 0.2 ? vary(bronze, U, 0.2) : sh(c, 0.85), gc = pkGCol(a, b); return [lerp(q[0], gc[0], 0.3), lerp(q[1], gc[1], 0.3), lerp(q[2], gc[2], 0.3)]; });
-          for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; drapeG(g, [[pts[k][0], pts[k][1], 0.03, ...rc[k]], [pts[j][0], pts[j][1], 0.03, ...rc[j]], [x, z, 0.08, ...c]]); }
+          let zel = 0; if (World.podrast) for (let k = 0; k < 8; k += 2) { const [a, b] = pts[k], qx = x + (a - x) * 0.55, qz = z + (b - z) * 0.55; if (World.podrast.sop(1, qx, pkGround(qx, qz), qz, rr * 0.5, 0.14 + rr * 0.05, rc[k][0] > rc[k][1] ? rc[k] : c, a0 + k)) zel++; }   // (low leafy cushions instead of the flat eight-sided patch; the same draws)
+          if (!zel) for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; drapeG(g, [[pts[k][0], pts[k][1], 0.03, ...rc[k]], [pts[j][0], pts[j][1], 0.03, ...rc[j]], [x, z, 0.08, ...c]]); }
         } else if (u < 0.5) {   // common juniper: a low, spreading blue-green mound
           const rr = 1 + U() * 1.3, hh = 0.25 + U() * 0.25, ex = 1 + U() * 0.5; if (!clearRing(x, z, rr * ex, 6)) continue;
           nat.jun++; const g = noShadow(x, z), c = vary(junC[Math.floor(U() * 3)], U, 0.14), top = [x, y + hh, z], B = [], M = [], n = 6, inn = [x, y + hh * 0.3, z];
           for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, d = rr * (0.75 + U() * 0.4), ca = Math.cos(a) * d * ex, sa = Math.sin(a) * d, px = x + ca * Math.cos(a0) - sa * Math.sin(a0), pz = z + ca * Math.sin(a0) + sa * Math.cos(a0);
             B.push([px, pkGround(px, pz) + 0.02, pz]); M.push([x + (px - x) * 0.6, y + hh * (0.6 + U() * 0.25), z + (pz - z) * 0.6]); }
+          if (World.vrste && World.vrste.posadi('rusevje', x, y - 0.05, z, rr * ex * 0.95, hh * 2, c)) continue;   // (a spreading shrub with needles instead of the six-sided mound; the same draws)
           const cB = sh(c, 0.62), cM = c, cT = sh(c, 1.12);
           for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.quadO(B[k], B[j], M[j], M[k], null, inn, null, [cB, cB, cM, cM]); g.triO(M[k], M[j], top, cM, inn, cM, cT); }
         } else if (u < 0.58) {   // a fallen, weathered log (its root plate on some), across the slope
