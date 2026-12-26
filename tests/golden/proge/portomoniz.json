@@ -1,21 +1,21 @@
 {
  "sim": {
   "portomoniz/race/cs": {
-   "digest": "e15f48c8c05b4e2e0e527b22",
-   "lead": 1717.6,
+   "digest": "52b88c8e81c09cd439d3291f",
+   "lead": 1727.5,
    "car0": [
-    571.12,
-    -300.95
+    548.21,
+    -345.43
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "portomoniz/demo/cs": {
-   "digest": "fd8e646f4b6cefe5ffd241b4",
+   "digest": "2906d08cbe15ad21fad6a739",
    "lead": 1865.9,
    "car0": [
     342.81,
@@ -43,53 +43,53 @@
    }
   },
   "portomoniz/crash/cs": {
-   "digest": "d56b4f2339c305accd1ea2de",
-   "lead": 1723,
+   "digest": "98b6536799a0f53c7130e820",
+   "lead": 1720.6,
    "car0": [
-    564.39,
-    -317.83
+    559.42,
+    -329.99
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "portomoniz/formula/cs": {
-   "digest": "53e0dbc8a30d16f185e72f13",
-   "lead": 1873.8,
+   "digest": "3d5faf1df0c84804bdc97acb",
+   "lead": 1879.6,
    "car0": [
-    489.67,
-    -415.32
+    460.5,
+    -419.07
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 3,
+    "dmg": 0.95,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "portomoniz/lm/cs": {
-   "digest": "9f3d2f04931b0d6bbbf7195d",
-   "lead": 1887.1,
+   "digest": "10dd2e18c43c89d79cb0a449",
+   "lead": 1854.3,
    "car0": [
-    418.03,
-    -402.07
+    493.58,
+    -406.1
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 8,
     "rescues": 0,
     "repairs": 0
    }
   },
   "portomoniz/car/cs": {
-   "digest": "fbc546d2fd67efc9d68e0e83",
-   "lead": 1710.3,
+   "digest": "7882bd43321d0bcd88ea84e8",
+   "lead": 1711.3,
    "car0": [
-    589.37,
-    -274.42
+    581.34,
+    -284.74
    ],
    "cover": {
     "dmg": 1,
@@ -103,42 +103,42 @@
   "portomoniz/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 132.61,
+   "winner": 132.28,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "13483d2a88831c5c8b4db71f"
+   "digest": "fcf6885caf9de3c59efce791"
   },
   "portomoniz/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 155.25,
+   "winner": 155.04,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "51538111912f48e1c568fb55"
+   "digest": "3a6c441668d086d935f91d76"
   },
   "portomoniz/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 121.3,
+   "winner": 121.64,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7a514fbbfba4815354175e3f"
+   "digest": "d80ab1b6c3adbea661f68647"
   },
   "portomoniz/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 123.3,
+   "winner": 122.92,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "f99b4ed21396e5fe5af9d162"
+   "digest": "d0d979128a1bb39d7a94fbde"
   },
   "portomoniz/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9946c92c978904f4b283eec9"
+   "digest": "d1300bd5f51b11c665f11d81"
   }
  },
  "world": {

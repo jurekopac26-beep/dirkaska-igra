@@ -1,14 +1,14 @@
 {
  "sim": {
   "krasnahorka/race/cs": {
-   "digest": "f1437f3385fd1d38d5e19677",
-   "lead": 2044.2,
+   "digest": "270a89467f4836df7ad8a12a",
+   "lead": 2045.2,
    "car0": [
-    -655.86,
-    326.77
+    -665.12,
+    330.95
    ],
    "cover": {
-    "dmg": 0.04,
+    "dmg": 0.03,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
@@ -43,56 +43,56 @@
    }
   },
   "krasnahorka/crash/cs": {
-   "digest": "5341fb72b6b7aca37151a66a",
-   "lead": 2044.5,
+   "digest": "8164885cc67a0a49ce484bf8",
+   "lead": 2039.5,
    "car0": [
-    -675.04,
-    331.03
+    -600.6,
+    333.94
    ],
    "cover": {
-    "dmg": 0.5,
+    "dmg": 0.51,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "krasnahorka/formula/cs": {
-   "digest": "68de13534da9d5e7ea3718ed",
-   "lead": 2488.5,
+   "digest": "7e24352150bfd01621158b4a",
+   "lead": 2489,
    "car0": [
-    -737.47,
-    553.2
+    -742.95,
+    573.59
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "krasnahorka/lm/cs": {
-   "digest": "b49cdf8647054857d40584ee",
-   "lead": 2454.4,
+   "digest": "dac7c56294a554b5d6eb6d7a",
+   "lead": 2451.8,
    "car0": [
-    -763.01,
-    649.49
+    -752.74,
+    610.87
    ],
    "cover": {
-    "dmg": 0.46,
+    "dmg": 0.51,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "krasnahorka/car/cs": {
-   "digest": "87615ed57227a961d864d3bc",
-   "lead": 2038.5,
+   "digest": "1b33d83a3e98a463a0d11e60",
+   "lead": 2040.4,
    "car0": [
-    -599.5,
-    334.2
+    -614.97,
+    331.18
    ],
    "cover": {
-    "dmg": 0.81,
+    "dmg": 0.84,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "krasnahorka/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 95.85,
+   "winner": 95.78,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a231791dd2b1c8971d5c9639"
+   "digest": "8e5b30d99626a2ec3d2851eb"
   },
   "krasnahorka/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 112.24,
+   "winner": 112.34,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9335a50bcd1eb88271f4d00e"
+   "digest": "e75cf24c2ea4e230e262d128"
   },
   "krasnahorka/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 84.17,
+   "winner": 84.27,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "76e7ba5fb58a1424724b0001"
+   "digest": "a3ae9a42d1c634ca655ef020"
   },
   "krasnahorka/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 85.54,
-   "spins": 1,
-   "walls": 2,
-   "rescues": 1,
+   "winner": 85.15,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
    "nan": false,
-   "digest": "d3aa27f8664379a63091e6af"
+   "digest": "9633a0114903a6e42d2e3cc1"
   },
   "krasnahorka/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 96.11,
+   "winner": 96.1,
    "spins": 0,
-   "walls": 2,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "6d7e025c4f9c239551797648"
+   "digest": "9aa01f95d4aaeb7f39874dc1"
   }
  },
  "world": {

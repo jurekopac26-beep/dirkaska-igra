@@ -15,11 +15,11 @@
    }
   },
   "harju/demo/cs": {
-   "digest": "b97b2a48575059829f2fd819",
+   "digest": "c8fa4c61e019af3755e2db70",
    "lead": 1502.1,
    "car0": [
-    -307.69,
-    -474.9
+    -307.68,
+    -474.92
    ],
    "cover": {
     "dmg": 0,
@@ -43,39 +43,39 @@
    }
   },
   "harju/crash/cs": {
-   "digest": "5afe56894e24f9feb6ca04e1",
-   "lead": 1484.4,
+   "digest": "5f0a964f9f16737fbb17a0b9",
+   "lead": 1484.5,
    "car0": [
-    -302.82,
-    -490.84
+    -302.85,
+    -490.75
    ],
    "cover": {
-    "dmg": 0.4,
+    "dmg": 0.39,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "harju/formula/cs": {
-   "digest": "7e0c76682f96bfe51843d7eb",
-   "lead": 1426.8,
+   "digest": "85e0168590b9806953269926",
+   "lead": 1427,
    "car0": [
-    -281.43,
-    -519.72
+    -281.52,
+    -519.74
    ],
    "cover": {
-    "dmg": 0.98,
+    "dmg": 0.81,
     "loose": 4,
     "rescues": 1,
     "repairs": 0
    }
   },
   "harju/lm/cs": {
-   "digest": "38435e691ac83b4c5b1bd29e",
-   "lead": 1505.6,
+   "digest": "aa998661e9923de22488b595",
+   "lead": 1506,
    "car0": [
-    -308.8,
-    -470.89
+    -308.91,
+    -470.51
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "harju/car/cs": {
-   "digest": "93ec3cba0e0afff35096c00d",
-   "lead": 1451.2,
+   "digest": "882cc9f94feb6a28f466028c",
+   "lead": 1444.9,
    "car0": [
-    -296.12,
-    -523.5
+    -290.78,
+    -526.81
    ],
    "cover": {
     "dmg": 0.68,
@@ -113,22 +113,22 @@
   "harju/cs/rain": {
    "finished": 1,
    "cars": 1,
-   "winner": 107.19,
+   "winner": 107.2,
    "spins": 0,
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "e6894dfd09dc852803ade2f3"
+   "digest": "85f9546b55d833d0d70d3a11"
   },
   "harju/cs/formula": {
    "finished": 1,
    "cars": 1,
-   "winner": 85.63,
+   "winner": 85.64,
    "spins": 0,
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "b0b3ce5d6fbca6e9497b1f2a"
+   "digest": "a96d3b99660424b460ad4e1e"
   },
   "harju/cs/lm": {
    "finished": 1,
@@ -138,17 +138,17 @@
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "614b5411a965508e3ddc7f92"
+   "digest": "d4634876a11c6bb00fc6fc21"
   },
   "harju/cs/car": {
    "finished": 1,
    "cars": 1,
-   "winner": 92.57,
+   "winner": 92.44,
    "spins": 0,
-   "walls": 3,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "1e2b805fafe106fc07dedbb9"
+   "digest": "8c9624553981c0cbd7007262"
   }
  },
  "world": {

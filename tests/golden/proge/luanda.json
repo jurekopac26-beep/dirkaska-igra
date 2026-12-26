@@ -1,11 +1,11 @@
 {
  "sim": {
   "luanda/race/cs": {
-   "digest": "bbaf3d92b8292021c60ace38",
-   "lead": 2731.3,
+   "digest": "97e162cabe4196cf17196b3c",
+   "lead": 2729.6,
    "car0": [
-    1013.61,
-    -2171.74
+    1018.2,
+    -2162.84
    ],
    "cover": {
     "dmg": 0,
@@ -43,11 +43,11 @@
    }
   },
   "luanda/crash/cs": {
-   "digest": "c4c1ef055e68b78d64b47ba1",
-   "lead": 2713.9,
+   "digest": "ce938c43dc9d669dfd3312c1",
+   "lead": 2715.4,
    "car0": [
-    955.34,
-    -2258.66
+    949.81,
+    -2255.38
    ],
    "cover": {
     "dmg": 0.48,
@@ -57,25 +57,25 @@
    }
   },
   "luanda/formula/cs": {
-   "digest": "3c3be6c0a444c81a446be350",
-   "lead": 3381.3,
+   "digest": "17a4a259ffd0ffcce8ef3c02",
+   "lead": 3382,
    "car0": [
-    1271.64,
-    -1848.11
+    1347.05,
+    -1795.79
    ],
    "cover": {
-    "dmg": 0.72,
-    "loose": 6,
+    "dmg": 0.56,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "luanda/lm/cs": {
-   "digest": "c9d02433fac721bc1d86349d",
+   "digest": "d1ab49ab281d9ce7e4d62562",
    "lead": 3336.3,
    "car0": [
-    1236.3,
-    -1871.45
+    1213.35,
+    -1891.65
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "luanda/car/cs": {
-   "digest": "af7980052949418521fddeff",
-   "lead": 2730.9,
+   "digest": "50f801bec8cee7185396ab7d",
+   "lead": 2724.9,
    "car0": [
-    998.53,
-    -2192.87
+    985.71,
+    -2208.79
    ],
    "cover": {
-    "dmg": 0.49,
-    "loose": 1,
+    "dmg": 0.46,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,22 +103,22 @@
   "luanda/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 89.22,
+   "winner": 89.18,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2d767c5a15db9baf96749f65"
+   "digest": "594ade17736539084e24dd20"
   },
   "luanda/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 101.24,
+   "winner": 102.28,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6c99fbee13abe632f36bc22d"
+   "digest": "ececc733122279ca9ae997fe"
   },
   "luanda/cs/formula": {
    "finished": 13,
@@ -128,27 +128,27 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "16afc6d4404fed2f2cc62312"
+   "digest": "b77e5a0ad229b62249ecf648"
   },
   "luanda/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 72.7,
+   "winner": 72.67,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "259f3a2f20492c98f7e07298"
+   "digest": "33c6c1a78cb1a976fae5533a"
   },
   "luanda/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 88.22,
+   "winner": 88.26,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "671a962fbfd13b8a69abcd5b"
+   "digest": "a7348441a2004b066effe493"
   }
  },
  "world": {

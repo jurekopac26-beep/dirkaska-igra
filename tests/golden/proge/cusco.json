@@ -1,7 +1,7 @@
 {
  "sim": {
   "cusco/race/cs": {
-   "digest": "088981679ab352fea10eab80",
+   "digest": "d09fd014a026b83734aa454d",
    "lead": 1952.8,
    "car0": [
     307.66,
@@ -15,7 +15,7 @@
    }
   },
   "cusco/demo/cs": {
-   "digest": "18aac2d8a51aaab23279f956",
+   "digest": "25f98b7b3348f0c4c81f90bf",
    "lead": 2112,
    "car0": [
     531.73,
@@ -43,39 +43,39 @@
    }
   },
   "cusco/crash/cs": {
-   "digest": "9d9f394543bc1ffe1f11b89d",
-   "lead": 1938.1,
+   "digest": "fb57f2373c5deb2188d045f6",
+   "lead": 1937.6,
    "car0": [
-    281.88,
-    -1041.57
+    275.3,
+    -1045.59
    ],
    "cover": {
-    "dmg": 0.52,
+    "dmg": 0.54,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "cusco/formula/cs": {
-   "digest": "6515ec31c647dd2b3d1dbcc3",
-   "lead": 2250.1,
+   "digest": "0c5caa9a7fe11811b1b61057",
+   "lead": 2248.2,
    "car0": [
-    537.83,
-    -1003.37
+    527.74,
+    -994.44
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "cusco/lm/cs": {
-   "digest": "715aa3eb4ed17b07390023fc",
-   "lead": 2210.1,
+   "digest": "2a7f4b981a6ad0a2ed6be4bb",
+   "lead": 2217.2,
    "car0": [
-    498.24,
-    -974.06
+    517.26,
+    -983.05
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "cusco/car/cs": {
-   "digest": "e79fe89b07f3382b2a94be5f",
-   "lead": 1943.7,
+   "digest": "5465dfb539c6c28ff173b3e6",
+   "lead": 1947.4,
    "car0": [
-    287.75,
-    -1026.15
+    291.69,
+    -1030.39
    ],
    "cover": {
     "dmg": 1,
@@ -103,22 +103,22 @@
   "cusco/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 88.76,
+   "winner": 89.61,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "bef67b107c23c0c074a0e86e"
+   "digest": "bb617caa1be2579ebbb89a76"
   },
   "cusco/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 107.13,
+   "winner": 107.61,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b8a44cf79dca60e0f7d5a76c"
+   "digest": "3d44144f681e584a36fdeb8b"
   },
   "cusco/cs/formula": {
    "finished": 13,
@@ -128,27 +128,27 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4435eabb632ac1c9cb183c05"
+   "digest": "94e9dcc9117e26f1779bb4e7"
   },
   "cusco/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 79.81,
+   "winner": 79.24,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8078a2e7be3e0836133074b7"
+   "digest": "686fc18a30cdf3cd4980515a"
   },
   "cusco/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 89.52,
+   "winner": 90.1,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "3a05f995313bd0a37bbeb0b6"
+   "digest": "43536609dc19ab062a1d356b"
   }
  },
  "world": {

@@ -15,7 +15,7 @@
    }
   },
   "envalira/demo/cs": {
-   "digest": "e9c8525b812f429ce88cc812",
+   "digest": "8849905ba346d0dc6949188e",
    "lead": 715.9,
    "car0": [
     -6.8,
@@ -43,39 +43,39 @@
    }
   },
   "envalira/crash/cs": {
-   "digest": "042b21f72ab9dd7ab5735979",
-   "lead": 692.4,
+   "digest": "37076bf4767b7a1f4164d02d",
+   "lead": 691.4,
    "car0": [
-    -121.7,
-    107.35
+    -113.64,
+    126.1
    ],
    "cover": {
-    "dmg": 0.28,
+    "dmg": 0.26,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "envalira/formula/cs": {
-   "digest": "538fa752b166e1de003072c2",
-   "lead": 754.5,
+   "digest": "70a9c0a55b1b6131b1b20945",
+   "lead": 743.9,
    "car0": [
-    -126.34,
-    90.1
+    -117.35,
+    77.03
    ],
    "cover": {
-    "dmg": 0.3,
+    "dmg": 0.25,
     "loose": 1,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "envalira/lm/cs": {
-   "digest": "7647f291ae8d07b8956345fb",
-   "lead": 732.4,
+   "digest": "7e22076d2ad5b6a4bc91ba34",
+   "lead": 732.3,
    "car0": [
-    -123.67,
-    96.6
+    -126.26,
+    102.21
    ],
    "cover": {
     "dmg": 0.23,
@@ -85,14 +85,14 @@
    }
   },
   "envalira/car/cs": {
-   "digest": "ffc4918d0cecd9ee25797257",
+   "digest": "52025a10b09873fefd2d3d98",
    "lead": 676.1,
    "car0": [
-    -80.94,
-    134.44
+    -80.69,
+    142.51
    ],
    "cover": {
-    "dmg": 0.36,
+    "dmg": 0.46,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,22 +103,22 @@
   "envalira/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 116.15,
+   "winner": 116.73,
    "spins": 0,
-   "walls": 4,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "1de62b7cf4128f5390f866ef"
+   "digest": "a36fea9e1703e74b5cf7e477"
   },
   "envalira/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 116.15,
+   "winner": 116.73,
    "spins": 0,
-   "walls": 4,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "c136a957d066db7488fdf580"
+   "digest": "a04ffbc53d13f1ecaecc6e40"
   },
   "envalira/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "72d8c919b353da30a4f3c52e"
+   "digest": "e96ba1b59336e3acc2ece05f"
   },
   "envalira/cs/lm": {
    "finished": 13,
@@ -143,12 +143,12 @@
   "envalira/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 116.87,
+   "winner": 117.04,
    "spins": 0,
-   "walls": 3,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "20140ce7a2ba415c94f27070"
+   "digest": "2dd1195aa61d47543fa89070"
   }
  },
  "world": {

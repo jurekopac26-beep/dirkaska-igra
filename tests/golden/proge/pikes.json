@@ -15,7 +15,7 @@
    }
   },
   "pikes/demo/cs": {
-   "digest": "a48c97babb5cd60020f1c791",
+   "digest": "1d32c6ca50f020cd30e9382e",
    "lead": 2079.7,
    "car0": [
     -269.77,
@@ -43,11 +43,11 @@
    }
   },
   "pikes/crash/cs": {
-   "digest": "e45b12ff3d5d6f57d0ba10a6",
-   "lead": 1867,
+   "digest": "565894bd8ea12980f6b25516",
+   "lead": 1868.2,
    "car0": [
-    -295.29,
-    -1361.05
+    -296.5,
+    -1361.2
    ],
    "cover": {
     "dmg": 0.88,
@@ -57,11 +57,11 @@
    }
   },
   "pikes/formula/cs": {
-   "digest": "2db637cec008a9ba79f0f7fd",
+   "digest": "c19bb73ca218b7fc0e0d9ed6",
    "lead": 1968.6,
    "car0": [
-    -371.25,
-    -1391.49
+    -371.52,
+    -1391.61
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "pikes/lm/cs": {
-   "digest": "e49a8654a4d07ff3ab73e3a9",
-   "lead": 1947.3,
+   "digest": "e90d0fb6a05bc8a9ee230505",
+   "lead": 1947,
    "car0": [
-    -369.72,
-    -1379.08
+    -369.62,
+    -1378.86
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "pikes/car/cs": {
-   "digest": "0553d713ee96786aaba0e8b9",
-   "lead": 1834.2,
+   "digest": "2d43c82abfae1eae7d49837c",
+   "lead": 1845.7,
    "car0": [
-    -263.38,
-    -1354.13
+    -274.46,
+    -1356.41
    ],
    "cover": {
     "dmg": 1,
-    "loose": 5,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
