@@ -251,6 +251,7 @@
     st.viewpoint = 1;
   }
   LOOK.pre = ({ P, exclPush, blds }) => { PP = P; plots = blds || []; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
+  LOOK.flowers = 0; LOOK.noRockLC = [0, 1, 2];   // (the shared builder's alpine flower cushions, boulders and crag blocks: not on these deep-soiled hills, docs/proge/kanaba.md, »Videz«)
   LOOK.treeGeo = () => [eucGeo(), broadGeo(), bambooGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
 
   /* ---- each tree the shared builder plants (its place by the land cover, its random numbers r2..r4: none of our own): in the reserve the
