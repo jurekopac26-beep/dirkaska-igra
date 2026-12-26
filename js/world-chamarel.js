@@ -392,13 +392,20 @@
       'caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );'].join('\n');
     const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;')); }; m.customProgramCacheKey = () => name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
-    root.traverse((o) => {   // where the verge breaks off steeply it is bare earth, not grass
-      const g = o.geometry; if (!o.isMesh || !o.material || o.material.map !== grit || !g.attributes.color) return; const P = g.attributes.position, C = g.attributes.color, ix = g.index, n = ix ? ix.count : P.count; let hit = 0;
+    const cliff = new Map();   // where the verge breaks off steeply it is the cut's own rock, not grass: those triangles are drawn with the ground's material, a mesh for every 150 m
+    root.traverse((o) => {
+      const g = o.geometry; if (!o.isMesh || !o.material || o.material.map !== grit || !g.attributes.color) return; const P = g.attributes.position, C = g.attributes.color, ix = g.index, n = ix ? ix.count : P.count; let hit = 0, off = 0;
       for (let t = 0; t < n; t += 3) {
         const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2, x = P.getX(a), y = P.getY(a), z = P.getZ(a), x1 = P.getX(b) - x, y1 = P.getY(b) - y, z1 = P.getZ(b) - z, x2 = P.getX(c) - x, y2 = P.getY(c) - y, z2 = P.getZ(c) - z, nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2;
-        if (Math.abs(ny) > 0.55 * Math.hypot(nx, ny, nz)) continue; const top = y + Math.max(0, y1, y2) - 0.4; for (const q of [a, b, c]) if (P.getY(q) < top) { C.setXYZ(q, 0.3, 0.2, 0.13); hit++; }
+        const l = Math.hypot(nx, ny, nz); if (!l || Math.abs(ny) > 0.55 * l) continue; const top = y + Math.max(0, y1, y2) - 0.4; for (const q of [a, b, c]) if (P.getY(q) < top) { C.setXYZ(q, 0.3, 0.2, 0.13); hit++; }
+        if (Math.max(0, y1, y2) - Math.min(0, y1, y2) < 0.9) continue; const k = Math.floor(Math.max(0, vrNear(x, z).i) * T.ds / 150); if (!cliff.has(k)) cliff.set(k, []);
+        for (const [e, w] of [[[a, b, c], 1], [[a, c, b], -1]]) for (const q of e) cliff.get(k).push([P.getX(q), P.getY(q), P.getZ(q), nx * w / l, ny * w / l, nz * w / l]); if (ix) { ix.setX(t + 1, a); ix.setX(t + 2, a); } else { P.setXYZ(b, x, y, z); P.setXYZ(c, x, y, z); } off++;
       }
-      if (hit) C.needsUpdate = true;
+      if (hit) C.needsUpdate = true; if (off) (ix || P).needsUpdate = true;
+    });
+    for (const L of cliff.values()) API.ownRnd(() => {
+      const b = new THREE.BufferGeometry(), put = (k, n, f) => b.setAttribute(k, new THREE.Float32BufferAttribute(L.flatMap(f), n)); put('position', 3, v => v.slice(0, 3)); put('normal', 3, v => v.slice(3)); put('color', 3, () => [0.45, 0.4, 0.33]); put('uv', 2, v => [v[0] / 10, -v[2] / 10]); put('steep', 1, () => 0.99);
+      const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.cliff = (st.cliff || 0) + L.length;
     });
     seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= mix( texture2D( map, vUv ).rgb, caG, caW );')));
     lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( 1.0 ), caG / max( pkG, 0.25 ), caW ); pkE *= 1.0 - caW;'));
