@@ -193,3 +193,28 @@ Izmerjeno v igri (kamera za avtom, visoka kakovost): lege vseh skal, trave, cvet
 - **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.kanaba`, `js/world-prelaz.js`): svetel pas v senci hiš pri 2531 in 2615 m izgine.
 - Hiš s to streho: 143; +858 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
 - [Prej/zdaj, 2615 m](../slike/realizem/strehe-kanaba-2615-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `kanaba` je treba osvežiti (`golden.yml`).
+
+## Videz (25. in 26. 12. 2026, veja `proge/kanaba-videz-2512`)
+
+Naročilo 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. Najprej popis razlik z viri, potem popravki od najbolj vidnega s kamere za avtom. Potek, širina ceste, fizika, podlage in kamere so isti.
+
+### Popis: v resnici in v igri prej
+
+»Prej« je `main` 9b109cb92. **Viri v oklepajih so odlomki iz iskalnika, nobeden ni prebran v celoti**; »domneva« pomeni, da odprtega vira ni.
+
+| Kaj | V resnici | V igri prej |
+|---|---|---|
+| Cestno telo | asfalt, vozišče 6,0 m in 1,5 m bankine na vsaki strani (V1); skupaj 9,0 m, torej toliko, kot je asfalt v igri | širina 9 m je prava; bela robna črta je na robu asfalta, po V1 bi bila ~3,0 m od osi (sklep; črte so skupna datoteka) |
+| Vkopi in nasipi | ob širjenju vkopi in nasipi, novi jarki in prepusti, zidovi iz gabionov, ponekod vkop v skalo (V2); plazovi zemlje na cesti med deževjem (V3) | pobočje se je dvignilo šele 6–9 m za ograjo, vmes gladek zelen pas |
+| Barva zemlje | terase na jugozahodu Ugande so večinoma na feralsolih, zgornji del vsake terase je revnejši (V4); feralsol je rdečkasto do rumeno rjav (splošno znanje) | zemlje skoraj ni bilo videti, brežine zelene ali sive |
+| Skala | WorldCover: gole skale ali gole zemlje praktično ni (3 celice od 13 244) | rjave kraške plošče in skalni bloki iz skupnih prehodov po vsej progi |
+| Raba tal ob cesti | WorldCover: do ~2400 m na obeh straneh samo gozd in grmičevje, 2600–3700 m trava 75–100 %, pri 2400–2500, 3800, 4000, 4200 in 4800 m deloma pozidano | po vsej progi enaka svetla trata, tudi v gozdu |
+| Gozd Echuya | ~80 % *Macaranga kilimandscharica* in *Hagenia abyssinica*, ~20 % bambus (V5); pred prelazom bambus tako gost, da je cesta kot predor (V6) | krošnje kot gladke krogle, pod drevjem trata |
+| Terase in posevki | sirek, krompir, sladki krompir, koruza, fižol, grah, proso, zelenjava, na gričih evkaliptus (V7); robovi teras najpogosteje utrjeni s slonovo travo (59,3 % kmetov, V8); višina brežine terase največ ~2 m (splošno navodilo, V9) | gladki svetli pasovi brez posevkov in brez trave na robu |
+| Hiše | starejše iz blata in protja s slamo se umikajo novim, mnoge s streho iz pločevine in ometanimi stenami (V10); 99,0 % gospodinjstev v okrožju Kisoro ima trajno streho (V11, isti vir v besedilu navaja 70 %, neusklajeno) | alpske hiše iz lesa in kamna, na 3–7 m visokih temnih podstavkih |
+| Ograje | jeklene ograje so v okolici Kabaleja (V12); za Kanabo vira ni | isto; mesta so uporabnikova izbira in ostanejo |
+| Vulkani Virunga | z območja Kanabe se vidi Muhavura (V13) | gore v daljavi segajo ~9 km, vulkani so 18 km in dlje; kamera za avtom gleda navzdol in obzorja sploh ne pokaže |
+
+Brez vira ostanejo (domneve, tako tudi v kodi): odtenek zemlje prav na Kanabi, višine in mesta posameznih vkopov, ali so jarki obloženi, višina in širina teras, kaj je levo pri 4380–4600 m (zid ali brežina), pometena dvorišča, barve ometa. Fotografij ni bilo mogoče dobiti: Wikimedia Commons je trikrat zavrnila zahtevo (HTTP 429), zato nobena stvar ni preverjena po sliki.
+
+Viri: V1 AfDB, Road Sector Support Project, Appraisal Report (www.afdb.org) · V2 constructionreviewonline.com, »Kabale–Kisoro road« · V3 allafrica.com, 7. 10. 2025, in coufamilytv.co.ug (kraj ni imenovan) · V4 Siriri in drugi 2005, terase v jugozahodni Ugandi (researchgate.net), in sciencedirect.com S0167880902000464 · V5 »The status of Biodiversity in Echuya Central Forest Reserve« (researchgate.net 283490334) · V6 wol.jw.org 101976125 (potopis) · V7 scirp.org 62719 · V8 Miiro, ISCO 99 (topsoil.nserl.purdue.edu) · V9 FAO AD083E · V10 newvision.co.ug 1411448 · V11 ubos.org, popis 2014, Kisoro in Kabale · V12 ugandaradionetwork.net (kraje ograj) · V13 monitor.co.ug 7367250 in automag.ug, 18. 8. 2026. Raba tal: ESA WorldCover (`tools/kanaba/`).

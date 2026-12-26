@@ -376,12 +376,12 @@
       const o0 = w + 1.1, o1 = bar + 1.95, nv = Math.max(0, o1 - o0) * 2 * (lo ? 0.3 : 0.62);
       for (let k = 0; k < nv; k++) { if (nv - k < 1 && R() > nv - k) break;
         const u = Math.pow(R(), 0.7), [x, z] = at(o0 + u * (o1 - o0), (R() - 0.5) * 2), kind = R(), p = n2(x * 1.7 + 11, z * 1.7 - 37); if (R() > 0.2 + 0.45 * u + p * 0.6 || excluded(x, z)) continue;
-        const y = top(x, z), c = API.vrLC(x, z), m = 0.7 + p * 0.65; if (Math.abs(y - T.hy[i]) > 1.7 || (c === 3 && kind > 0.4)) continue;
+        const y = top(x, z), c = (LOOK.lcAt || API.vrLC)(x, z), m = 0.7 + p * 0.65; if (Math.abs(y - T.hy[i]) > 1.7 || (c === 3 && kind > 0.4)) continue;
         if ((c === 1 || c === 2) && kind < 0.12 + 0.45 * u) put(1, x, z, 0.65 + R() * 0.5, (0.2 + 0.2 * u) * m, y); else put(0, x, z, 0.75 + R() * 0.6, (0.13 + 0.24 * u) * m, y); }
       for (let k = 0; k < (lo ? 4 : 8); k++) {   // past the barrier line: by the land cover
         const d = 1.8 + Math.pow(R(), 1.4) * 18, [x, z] = at(bar + d, (R() - 0.5) * 2), kind = R(), q = vrNear(x, z);
         if (q.i < 0 || q.dd < 1.7 || Math.abs(q.i - i) > 12 || crop(x, z) || excluded(x, z) || (inLake && inLake(x, z))) continue;
-        const c = API.vrLC(x, z);
+        const c = (LOOK.lcAt || API.vrLC)(x, z);
         if (c === 1 || c === 2) { if (kind < 0.15 && d > 2.6) { const h = 1.1 + R() * 1.7; put(2, x, z, h * (1 + R() * 0.4), h); } else if (kind < 0.72) put(1, x, z, 1 + R() * 0.7, 0.45 + R() * 0.5); else put(0, x, z, 0.8 + R() * 0.5, 0.35 + R() * 0.35); }
         else if (c === 3) { if (kind < 0.35) put(0, x, z, 0.55 + R() * 0.4, 0.14 + R() * 0.14); }
         else if (c === 0 || c === 7) { const n = n2(x * 0.8 + 40, z * 0.8 - 90);

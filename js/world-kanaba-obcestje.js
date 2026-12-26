@@ -199,8 +199,27 @@
       const w = ss(i0, i1, bi) * ss(i3, i2, bi) * ss(1, 4, bo); if (w <= 0) return h;
       const tg = bh - 0.3 - fillRamp(bo); return tg > h ? h + (tg - h) * w : h; };
   }
+  // Level plots of the houses: the ground itself is laid level under a house (whole cells of the height grid), so its walls stand on the ground
+  // all round and no box of earth is needed under them. A house beside the road (under 12 m past the barrier line) stands at about the road's
+  // level, dug into the slope behind it (an assumption: no open source gives the plots' heights). Up to 2.2 m past the barrier line nothing changes.
+  function plotFix(P, blds) {
+    const G = P.G, cell = API.VRC, M = new Map(); if (!G || !G.h) return;
+    for (const b of blds || []) { if (b.kind === 1) continue;
+      const nat = API.caGround(b.x, b.z), n = API.vrNear(b.x, b.z), r = n && n.i >= 0 ? T.hy[n.i] : 0; let y = nat;
+      if (n && n.i >= 0 && n.dd < 12) y = r + Math.max(-2.5, Math.min(1.2, nat - r));
+      const c = Math.cos(b.ang), s = Math.sin(b.ang), hl = b.L / 2 + 0.6, hw = b.W / 2 + 0.6, nu = Math.ceil(hl), nv = Math.ceil(hw);
+      for (let a = -nu; a <= nu; a++) for (let d = -nv; d <= nv; d++) { const u = hl * a / nu, v = hw * d / nv, x = b.x + c * u - s * v, z = b.z + s * u + c * v, i = Math.floor((x - G.x0) / cell), j = Math.floor((z - G.z0) / cell);
+        for (const [p, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) { if (p < 0 || q < 0 || p >= G.nx || q >= G.nz || API.vrStubAt(G.x0 + p * cell, G.z0 + q * cell, 6)) continue; const k = q * G.nx + p; if (!M.has(k)) M.set(k, new Map()); M.get(k).set(b, y); } } }
+    const Y = new Map(); for (const [k, e] of M) { let t = 0; for (const v of e.values()) t += v; Y.set(k, t / e.size); }
+    const was = P.hfix; P.hfix = (x, z, h, dd) => { if (was) h = was(x, z, h, dd); if (dd <= 2.2) return h;
+      const gx = (x - G.x0) / cell, gz = (z - G.z0) / cell, i = Math.floor(gx + 1e-6), j = Math.floor(gz + 1e-6), u = gx - i, v = gz - j; let d = 0;
+      for (const [p, q, w] of [[i, j, (1 - u) * (1 - v)], [i + 1, j, u * (1 - v)], [i, j + 1, (1 - u) * v], [i + 1, j + 1, u * v]]) { if (w < 1e-4) continue; const y = Y.get(q * G.nx + p); if (y !== undefined) d += w * (y - h); }
+      return h + d * sst(2.2, 4.5, dd); };
+    for (const k of Y.keys()) G.h[k] = NaN;   // (computed again, with the plots)
+    LK.plots = Y.size;
+  }
   const basePreF = LK.pre;
-  LK.pre = function (o) { const r = basePreF ? basePreF.call(this, o) : undefined; if (T && o && o.P) fillFix(o.P); return r; };
+  LK.pre = function (o) { const r = basePreF ? basePreF.call(this, o) : undefined; if (T && o && o.P) { fillFix(o.P); BL = o.blds || []; plotFix(o.P, BL); } return r; };
 
   /* ---- the ways: laid after the road's own landmarks (out.kanabaRoadside: what was built, the tests) ---- */
   const baseX = LK.extra;
@@ -300,7 +319,11 @@
      The attribute kv says what lies where: metres from the asphalt edge, metres past the barrier line, share of bare earth (2 = a cut face). ---- */
   LK.satNear = 0.22; LK.satL = 0.42; LK.verge = [0.3, 0.39, 0.17, 0.4]; LK.bank = [0.36, 0.35, 0.17];
   LK.rock = [0.33, 0.33, 0.18]; LK.rockWarm = [0.42, 0.34, 0.2]; LK.lichen = [0.27, 0.32, 0.15];   // (the steep faces: WorldCover shows no bare rock beside the road, they are overgrown; the bare earth of the cuttings comes from tla)
-  const baseC = LK.gcol; LK.gcol = (x, z, A, C, dd) => { if (baseC) baseC(x, z, A, C, dd); const k = API.vrLCf(x, z, 3) * 0.7; if (k > 0) { C[0] += (0.36 - C[0]) * k; C[1] += (0.35 - C[1]) * k; C[2] += (0.2 - C[2]) * k; } };   // (the settlements' ground: trodden earth and grass, no grey paving)
+  // WorldCover's built-up class also covers the bare road itself (inside the hairpin there is no house at all): it counts only near a house.
+  let BL = [];
+  const lived = (x, z) => { let k = 0; for (const b of BL) { const d = Math.abs(b.x - x) + Math.abs(b.z - z); if (d < 56) k = Math.max(k, sst(34, 20, Math.hypot(b.x - x, b.z - z))); } return k; };
+  LK.lcAt = (x, z) => { const c = API.vrLC(x, z); return c === 3 && lived(x, z) < 0.5 ? 0 : c; };
+  const baseC = LK.gcol; LK.gcol = (x, z, A, C, dd) => { if (baseC) baseC(x, z, A, C, dd); let k = API.vrLCf(x, z, 3) * 0.7; if (k > 0) k *= lived(x, z); if (k > 0) { C[0] += (0.36 - C[0]) * k; C[1] += (0.35 - C[1]) * k; C[2] += (0.2 - C[2]) * k; } };   // (the settlements' ground: trodden earth and grass, no grey paving)
   const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const h1 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const vn = (x, c, k) => { const f = x / c + k * 91.3, i = Math.floor(f), u = f - i, w = u * u * (3 - 2 * u); return h1(i) * (1 - w) + h1(i + 1) * w; };   // (smooth noise along the road, 0..1)
@@ -334,7 +357,7 @@
   const TLA_F = 'varying vec3 vKv;\n' +
     'vec3 kSoil( vec4 a, vec4 b ) { return mix( vec3( 0.32, 0.205, 0.14 ), vec3( 0.47, 0.325, 0.23 ), b.b ) * ( 0.5 + a.g ); }\n' +
     'vec3 kGrass( vec3 c, vec4 a, vec4 b ) { vec3 g = c * ( 0.42 + 1.2 * a.r ) * ( 0.8 + 0.4 * b.b ); return mix( g, g.g * vec3( 1.15, 1.0, 0.56 ), smoothstep( 0.55, 0.75, b.b ) * 0.4 ); }\n' +
-    'vec3 kClump( vec3 g, float c, float far ) { float t = smoothstep( 0.44, 0.62, c ); return mix( g * vec3( 1.16, 1.08, 0.98 ), g * vec3( 0.6, 0.7, 0.62 ), t * far ); }\n';   // (short trodden grass, paler; taller dark clumps in it)
+    'vec3 kClump( vec3 g, float c, float far ) { float t = smoothstep( 0.3, 0.8, c ); return g * mix( vec3( 1.06, 1.03, 0.98 ), vec3( 0.78, 0.85, 0.79 ), t * far ); }\n';   // (short trodden grass, paler; taller dark clumps in it)
   const TLA_V = (v) => v.replace('#include <common>', '#include <common>\nattribute vec3 kv;\nvarying vec3 vKv;').replace('void main() {', 'void main() {\n\tvKv = kv;');
   function vergeMat(m, t) {
     m.map = t; m.customProgramCacheKey = () => 'kanabaVerge';
@@ -347,7 +370,7 @@
           'ke = max( ke, ( 1.0 - smoothstep( -0.25, 0.25, abs( vKv.y - 0.5 ) - 0.45 - kn * 0.9 ) ) * smoothstep( 0.0, 0.25, kb.b - 0.5 + vKv.z * 0.35 ) );',   // the earth drain behind the barrier line, overgrown in places
           'ke = max( ke, smoothstep( -0.12, 0.12, vKv.z - 1.5 + kn * 0.8 ) );',                             // the face of a cut
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
-          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b, smoothstep( 0.6, 2.4, vKv.x ) ), kSoil( ka, kb ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
+          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b * 0.55 + kb.b * 0.45, smoothstep( 0.6, 2.4, vKv.x ) ), kSoil( ka, kb ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
   function groundMat(m, t) {
@@ -357,7 +380,7 @@
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + [
           'vec4 ka = texture2D( kTex, vUv * 2.0 ), kb = texture2D( kTex, vUv * 0.262 + vec2( 0.37, 0.11 ) ), kc = texture2D( kTex, vUv * 0.77 + vec2( 0.13, 0.59 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
           'if ( vSteep < 1.5 ) { float ke = smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 );',
-          'diffuseColor.rgb = mix( diffuse * mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b, 1.0 ), kSoil( ka, kb ), ke ), diffuseColor.rgb, pkW ); pkE *= pkW; }'].join('\n')); };
+          'diffuseColor.rgb = mix( diffuse * mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b * 0.55 + kb.b * 0.45, 1.0 ), kSoil( ka, kb ), ke ), diffuseColor.rgb, pkW ); pkE *= pkW; }'].join('\n')); };
     m.needsUpdate = true;
   }
   const bare = (s, sd) => { const a = vn(s, 34, sd > 0 ? 1 : 2); return 0.1 + 0.42 * a * a; };
