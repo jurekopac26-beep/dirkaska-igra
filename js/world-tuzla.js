@@ -689,8 +689,23 @@
     '  float dd = abs(abs(di - (amp * 4.0 * t * (1.0 - t) - 0.5)) - 0.8);   // (the two wheels 1.6 m apart)',
     '  return step(tzHash(hs), 0.62) * step(0.0, t) * step(t, 1.0) * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.7, 1.0, t)) * tzLine(dd, 0.11, aw) * (0.5 + 0.5 * tzNoise(vec2(u * 0.9, b * 13.0 + fk * 5.0)));',
     '}'].join('\n');
+  /* the painted strips: Sentinel-2 L2A (5. and 13. 9. 2024, 11. and 14. 8. 2025, 6. 8. 2026; 10 m pixels) shows blue along the outside of
+     these run-offs in all five pictures (blue over red 1.1-1.5, on bare asphalt 0.8) and no green on any (1.3 m of green paint would show:
+     green over the mean of red and blue is 0.94-1.0). So the builder's green band goes and the blue strips come: TZ_BLUE [side, from, to]
+     in m along the track (two more, left at 785-960 and 4240-4420 m, lie where the game has no run-off: left out); ~3 m wide and (0.05, 0.2, 0.26) in reflectance, from the excess over the asphalt on both sides */
+  const TZ_BLUE = [[-1, 240, 340], [-1, 3850, 4100], [1, 185, 275], [1, 2480, 2900], [1, 3240, 3315]];
+  function tzNoGreen(root) {   // (the band's meshes: nothing but its one colour in them)
+    const g = [0.22, 0.55, 0.32]; let n = 0;
+    for (const m of root.children.slice()) {
+      const C = m.isMesh && m.geometry.attributes.color, U = m.geometry && m.geometry.attributes.uv; if (!C || U || !C.count) continue;
+      let ok = true; for (let i = 0; ok && i < C.count; i++) ok = Math.abs(C.getX(i) - g[0]) < 0.004 && Math.abs(C.getY(i) - g[1]) < 0.004 && Math.abs(C.getZ(i) - g[2]) < 0.004;
+      if (ok) { root.remove(m); m.geometry.dispose(); n++; }
+    }
+    return n;
+  }
   function tzRunoff({ root, tex, out }, st) {
     const T = API.T, N = T.N, w = T.w, eps = 0.004;
+    st.greenOff = tzNoGreen(root);
     let mat = null;   // the run-offs' material: the asphalt's picture, neither the road's own nor a layer laid over it; told by its first vertex (the builder's colour, its 8 m picture)
     for (const m of root.children) {
       const mm = m.material; if (!m.isMesh || !mm || !mm.isMeshLambertMaterial || mm.map !== tex.asphalt || mm === out.asphaltMat || mm.polygonOffset) continue;
@@ -746,7 +761,13 @@
           rC *= 1.0 - 0.3 * max(tzMark(rS, rSd, vTzRo.w, rAi, 0.0), tzMark(rS, rSd, vTzRo.w, rAi, 1.0));
           float rDu = (1.0 - smoothstep(0.5, 9.0, vTzRo.z)) * (0.2 + 0.8 * rN) * (0.45 + 0.55 * rN2) + (1.0 - smoothstep(0.0, 1.4, vTzRo.z)) * 0.5;
           rDu = max(rDu, (1.0 - smoothstep(0.0, 5.5, vTzRe + (rN - 0.5) * 5.0)) * (0.45 + 0.55 * rN2));   // (and over a sheet's two ends, where nobody drives: no clean cut of new grey across the lawn)   // dust and grit toward the outer edge, a strip of it along the edge itself
-          diffuseColor.rgb *= rC * mix(vec3(1.0), vec3(1.3, 1.2, 1.0), clamp(rDu, 0.0, 1.0) * 0.55);
+          diffuseColor.rgb *= rC * vec3(1.29, 1.27, 1.2) * mix(vec3(1.0), vec3(1.18, 1.12, 1.0), clamp(rDu, 0.0, 1.0) * 0.55);   // (1.3: paler than the track, ~1.5 times its reflectance in Sentinel-2)
+          float rBl = 0.0;   // the blue strips (TZ_BLUE)
+          ${TZ_BLUE.map(([sd, a, b]) => `rBl = max(rBl, ${sd > 0 ? 'rSd' : '(1.0 - rSd)'} * smoothstep(${(a - 1).toFixed(1)}, ${(a + 1).toFixed(1)}, rS) * (1.0 - smoothstep(${(b - 1).toFixed(1)}, ${(b + 1).toFixed(1)}, rS)));`).join('\n          ')}
+          rBl *= clamp((1.5 - abs(rL - ${(w + 2.8).toFixed(2)})) / max(rAl, 0.02) + 0.5, 0.0, 1.0);   // (by the distance from the track, not from the sheet's edge: straight past a kerb's end)
+          float rWr = clamp(0.25 * rN + 0.3 * tzNoise(vTzRw * 1.9) + 0.25 * tzNoise(vTzRw * vec2(7.0)) * clamp(0.1 / max(rAi, 1e-4), 0.0, 1.0), 0.0, 0.7);   // (worn: the asphalt through the paint)
+          float rLu = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.47, 0.6) * (0.55 + 1.1 * rLu), rBl * (1.0 - 0.6 * rWr));
         }`);
     };
     mat.customProgramCacheKey = () => 'tzRunoff';
@@ -875,7 +896,7 @@
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
         if (dry > 0) { const q = sstep(0.2, 0.85, P.n1(x * 1.5 - 210, z * 1.5 + 75));   // (straw, paler and browner in patches: over the olive grass picture)
-          c[0] = lerp(c[0], lerp(1.95, 2.3, q) * v, dry); c[1] = lerp(c[1], lerp(1.16, 1.42, q) * v, dry); c[2] = lerp(c[2], lerp(1.45, 2.1, q) * v, dry); }
+          c[0] = lerp(c[0], lerp(1.34, 1.66, q) * v, dry); c[1] = lerp(c[1], lerp(0.86, 1.08, q) * v, dry); c[2] = lerp(c[2], lerp(1.42, 1.9, q) * v, dry); }
         if (sc > 0) { const t = sc * 0.5; c[0] = lerp(c[0], 1.3 * v, t); c[1] = lerp(c[1], 1.0 * v, t); c[2] = lerp(c[2], 0.95 * v, t); }   // (the maquis' ground darker, olive brown)
         if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.8 * v, t); c[1] = lerp(c[1], 1.24 * v, t); c[2] = lerp(c[2], 2.4 * v, t); }   // (the big car parks round the circuit: paved, dusty grey)
       } },
