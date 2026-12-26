@@ -51,3 +51,52 @@ Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py sip
 - **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.sipka`, `js/world-sipka.js`): svetel pas v senci hiš pri 2775 m izgine.
 - Hiš s to streho: 19; +114 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
 - [Prej/zdaj, 2775 m](../slike/realizem/strehe-sipka-2775-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `sipka` je treba osvežiti (`golden.yml`).
+
+## Videz kot v resnici (25. 12. 2026, #2308)
+
+Veja `proge/sipka-videz-2512` (izhodišče `main` 9b109cb92), slike prej in potem `slike/sipka-videz-2512`. Samo grafika v eni datoteki, `js/world-sipka.js`; potek, širina, relief in višine ceste, podlage, trki, ograje in kamere so enaki. Metri od starta, L levo, D desno.
+
+**Viri.** OSM (API, 26. 12. 2026, ODbL): lastnosti cest, tlaka, travnikov, grmovja, zidov in stavb. Pet fotografij z Wikimedia Commons, **samo za zgled videza** (nobena slika ali njen del ni ne v igri ne v repozitoriju; licence v `docs/zasluge/sipka.md`): [F1](https://commons.wikimedia.org/wiki/File:Shipka_Pass_Contemporary.jpg) sedlo poleti 2009, [F2](https://commons.wikimedia.org/wiki/File:Shipka_pass.jpg) sedlo z vrha avgusta 2008, [F3](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D1%81_%D0%BF%D0%B5%D1%80%D0%B5%D0%B2%D0%B0%D0%BB%D0%B0_%D0%A8%D0%B8%D0%BF%D0%BA%D0%B0_-_panoramio.jpg) ovinek pri belem spomeniku (Serpentina 2) avgusta 2013, [F4](https://commons.wikimedia.org/wiki/File:%D0%9F%D1%8A%D1%82%D1%8F%D1%82_%D0%BA%D1%8A%D0%BC_%D0%A8%D0%B8%D0%BF%D0%BA%D0%B0.JPG) zadnji kilometer z vrha spomenika, september, [F5](https://commons.wikimedia.org/wiki/File:Shipka_National_Monument_-_panoramio_(4).jpg) cesta na vrh junija 2008. Besedila: [Park Balgarka](https://en.wikipedia.org/wiki/Bulgarka_Nature_Park) (bukve ~65 % gozda), [spomenik](https://en.wikipedia.org/wiki/Shipka_Monument) (31,5 m, 890 stopnic).
+
+| Kaj | V resnici (vir) | V igri prej | Zdaj |
+|---|---|---|---|
+| Cestišče | do sedla OSM w794426267, w164333623: `surface=asphalt`, `smoothness=good` in `excellent`, svetlo siv asfalt (F1, F2); od sedla OSM w844356103 kocka in w844356104 asfalt, oba **`smoothness=bad`**, brez sredinske črte (F4) | po vsej progi enako gladek asfalt | **nespremenjeno** (cestno površino dela druga naloga); potreba je zapisana spodaj |
+| Rob stare ceste (3646–cilj) | vzdolž obeh robov **nizek svetel kamnit robnik** skozi vse ovinke (F4) | brez robnika | robnik ob obeh robovih, širok 26 cm, nekaj cm nad asfaltom (**višina je ocena**), prekinjen ob parkiriščih in priključkih, tu in tam manjka kamen; skupaj 2164 m; v fiziki ga ni |
+| Tla ob cesti | trava do asfalta, brez rjavega pasu (F1, F4, F5); v gozdu listje | enobarven peščen pas s temnimi pikami, rjava črta ob asfaltu | trava do roba, prašen rob; pod bukvami listje z zelenimi zaplatami |
+| Travniki na grebenu | OSM w227882763 `natural=grassland` čez ves greben; zlato rumeni in olivni, vmes gola zemlja (F1, F2, F4) | gladka nasičeno zelena ploskev | od zelene pri sedlu do slamnate na grebenu, s teksturo trave in golimi zaplatami |
+| Trava in zelišča | visoka poletna trava z belimi kobulnicami in vijoličnimi cvetovi (F1), visoko vijolično ciprje (F3), zelo visoka zlata trava do roba (F5) | redki enaki šopi | osem vrst: nizka suha, nizka zelena, trava v klasju, bele kobulnice, zelišča z vijoličnimi in rumenimi cvetovi, praprot, mlade bukve, visoka suha |
+| Grmi | OSM w458854440 `natural=scrub` zahodno od vrha; na travnikih raztreseni temni grmi in mlade smreke (F2, F3, F4) | temne ploščate zvezde, na grebenu nič | zaobljeni grmi; na grebenu od ~1195 m 613 temnih grmov (0,45–1,4 m) in mladih smrek (1,1–3,3 m) v skupinah |
+| Gozd | gost temno zelen listnat gozd z zaobljenimi krošnjami, vmes plastovite modrozelene smreke (F1, F2); bukve ~65 % (Park Balgarka) | krošnje iz nekaj ravnih ploskev, iglavci tanki nagnjeni stožci | bukve z golim sivim deblom in krošnjo iz listnatih kep, ob cesti podrobnejše; smreke v devetih povešenih etažah; odtenek se menja po zaplatah; sence z listi namesto mnogokotnikov |
+| Skale | na travnikih ob cesti na vrh jih ni videti (F4) | oglate skale po travnikih | na grebenu jih ni več; ostalo je nekaj blokov ob vznožju vkopov, ker nosijo mehko mejo vožnje (skupna koda) |
+| Oporni in kamniti zidovi | OSM w228197120, w228197122, w228197124 `barrier=wall`; svetli, skoraj beli zidovi ob stopnicah in ploščadih (F1, F2) | temno rjav opečni vzorec | svetel lomljenec z malto; **gradivo opornih zidov ob cesti je domneva** (viri kažejo samo zidove ob sedlu in vrhu) |
+| Parkirišča | OSM: 82651381 `surface=sett`, drugim štirim podlage nihče ni zapisal; velike svetlo sive tlakovane površine ob sedlu (F1, F2) | ravna siva ploskev | kocka oziroma obrabljen asfalt z razpokami in krpami (**asfalt je še vedno ocena**) |
+| Hiše ob sedlu | nizke in široke stavbe s svetlo sivimi in zbledelo rdečimi strehami, svetle stene (F1, F2); etaže iz OSM (1–3) | nasičeno oranžne strehe, rjave stene, dve okenci | svetle stene, siva pločevina ali zbledeli rdeči strešniki, okna v vrstah, vrata, napušči, dimniki (`World.stavbe`) |
+| Spomenik in topovi | svetel kamen, obris trdnjave (F1, F3; besedilo), šest topov in spominski kamni iz OSM | majhni in temni kamni | svetlejši kamen; oblika stolpa ostaja splošna, brez napisov in kipov (prejšnja odločitev) |
+
+### Zima in jesen
+
+Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
+
+### Česar viri ne potrdijo
+
+- Delež iglavcev ob cesti, višina robnika, gradivo opornih zidov ob cesti, asfalt štirih parkirišč, smer topov: ocena.
+- Odbojne ograje: OSM ob cesti nima nobene (`barrier=guard_rail`); ostale so, kjer so bile (del trkov).
+- Oblaki pod prelazom in sneg v višinah: vir zanju ni najden, zato vnosa ni; poleti snega na tej višini (1063–1307 m) ni.
+- Klopi, pokopališče, znamenje, kratki dovozi: ostajajo zunaj igre (odločitev 24. 12.).
+
+### Meritve
+
+Telefon 844×390, NIZKA, `perf.test.mjs` samo za to progo: klicev risanja povprečno 149 → 148 (največ 159 → 157, meja 180), oglišč povprečno 477 → 564 tisoč (največ 595 → 673 tisoč, meja 675). Lastnih tekstur je 9 in se ob menjavi proge sprostijo (trije zaporedni obiski: 9, 9, 9; vseh tekstur na grafični kartici 27, 27, 27). Odtis sveta je enak na štirih mestih proge (0, 1500, 3550, 4460 m), torej neodvisen od kamere.
+
+### Testi
+
+`sipka.test.js`, `sipka.test.mjs`, `stavbe.test.mjs`, `ograje.test.mjs`, `perf.test.mjs`: uspešni. `world.test.mjs`: vse razen primerjave s starim odtisom sveta; ta se spremeni namenoma, **golden za `sipka` je treba osvežiti** (`golden.yml`, samo Združevanje).
+
+### Za skupne datoteke (tu niso spremenjene)
+
+- `js/data/vrste.js` (veja `grafika/rastje-2512`): ključa te proge sta še za stari obliki dreves. Nove oblike: `f136v118` in `f702v514` bukev, `f178v150` samotno drevo (bukev ali hrast), `f154v163` smreka, `f140v120` grm.
+- `js/render.js`, `seasonCol`: jeseni pordečijo tudi iglavci, na vseh progah; tu je rešeno samo za Šipko.
+- `js/world-prelaz.js`: temna tekstura opornih zidov (`plWallTex`) je skupna, tu zamenjana z lastno; globoka senca pod drevesi je zelo temna.
+- Pogled v daljavo: bela megla na bližnjih drevesih se pri 4750 m ostro stika z ravno zeleno oddaljeno strmino; enako kot prej.
+- Cestna površina: stara cesta na vrh (3600 m–cilj) je v OSM `smoothness=bad`, na fotografijah siva in obrabljena; skupni videz ceste je po vsej progi enako gladek.
+- Robnik se lahko prekrije s skupno nalogo »rob ceste«; če ta doda svojega, je treba odstraniti samo klic `VIDEZ.robnik` v `parks()`.
