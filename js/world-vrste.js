@@ -117,6 +117,7 @@
   function za(ic) {
     const T = API.T, def = T && T.def; if (IZKLOP || !def || !World.rastje || !World.rastje.prava(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
     const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (!v) return null;
+    if (v === 'macesen') m.R = Math.max(m.R, 0.17 * m.H / m.asp);   // (stari macesni so vitki koli: krošnja vsaj tretjina višine)
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
     return ownRnd(() => {
       const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });

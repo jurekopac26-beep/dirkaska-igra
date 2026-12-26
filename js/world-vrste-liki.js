@@ -281,7 +281,7 @@
   const VRSTE = {
     smreka: (L, r, m) => iglavec(L, r, m, { K: 11, b: 10, manj: 5, vrh: 0.9, cez: 2, pas: 0.42, obl: t => Math.pow(1 - t, 0.9), povesi: 0.2, cel: 'smreka', s: 1, jedro: 0.34, barva: [1.32, 1.02, 0.74] }),
     jelka: (L, r, m) => iglavec(L, r, m, { K: 11, b: 10, manj: 3, vrh: 0.92, cez: 1.7, pas: 0.3, obl: t => Math.pow(1 - t, 0.62), povesi: 0.05, cel: 'smreka', s: 0.96, jedro: 0.4, barva: [1.2, 1.02, 0.8] }),
-    macesen: (L, r, m) => iglavec(L, r, m, { K: 11, b: 6, manj: 1.2, vrh: 0.92, obl: t => Math.pow(1 - t, 0.78), dvig: 0.03, povesi: 0.2, sir: 0.25, cel: 'smreka', zv: 0.42, s: 0.98, jedro: 0 }),
+    macesen: (L, r, m) => iglavec(L, r, m, { K: 12, b: 9, manj: 4.4, vrh: 0.92, cez: 1.45, pas: 0.36, obl: t => Math.pow(1 - t, 0.8), povesi: 0.14, cel: 'smreka', s: 0.98, jedro: 0, barva: [0.8, 0.92, 0.98] }),   // (svetel in zračen: med venci se vidi deblo)
     cedra: (L, r, m) => {   // japonska cedra: ravno deblo, ozka stožčasta krošnja iz zaobljenih šopov, zloženih drug čez drugega
       const { H, R } = m, f = Math.min(m.foot, 0.34 * H), n = 58, g0 = R * 0.46 + (H - f) * 0.062; deblo(L, m, 0.014, H * 0.95, 5, r, 0);
       L.cev([[0, f + 0.05 * H, 0], [0, mes(f, H, 0.4), 0], [0, H * 0.9, 0]], [R * 0.5, R * 0.42, R * 0.05], 6, m.list, 0.7, 0.9, 'gosto');
