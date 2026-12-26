@@ -645,7 +645,7 @@
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil; soSoil = null; if (!S) return;
-    ownRnd(() => { S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); });
+    ownRnd(() => { S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
   }
 
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster
