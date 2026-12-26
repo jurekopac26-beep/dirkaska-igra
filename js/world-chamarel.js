@@ -1384,6 +1384,10 @@
     }
     st.farLod = L.length;
     if (!L.length) return;
+    for (const c of L) {   // (when the track changes, Render frees only the shape in use: its pair goes with it)
+      let busy = false; const pair = o => () => { if (!busy) { busy = true; o.dispose(); busy = false; } };
+      c.full.addEventListener('dispose', pair(c.lo)); c.lo.addEventListener('dispose', pair(c.full));
+    }
     const prev = out.dyn.afterCam;
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
