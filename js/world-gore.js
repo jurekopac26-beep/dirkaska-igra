@@ -370,7 +370,8 @@
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
-    const gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const SL = API.sled(T, { ground: vrGround, gCol: gColAt });   // (the verge where no barrier stands: js/world-sled.js; null on the frozen tracks)
+    const gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
     const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92], edgeC = RD.edgeC === 'white' ? wht : lineC;   // (edgeC: the edge lines white beside a yellow middle line, Cusco)
     const grv = new Uint8Array(N); if (T.sf) for (let i = 0; i < N; i++) grv[i] = T.sf[i] === 5 ? 1 : 0;
@@ -412,7 +413,8 @@
       const be = bankEnd ? bankEnd[side > 0 ? 1 : 0][i] : 1;
       if (bk > 0 && be < 1) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 0.8 + 0.5 * be, bk * 0.94), lift(f + 1.2 + 1.1 * be, bk * 0.45), [f + 1.6 + 1.7 * be, gAt(f + 1.6 + 1.7 * be) + 0.03]];   // (the rounded end: its back comes in towards the road)
       if (bk > 0) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 1.3, bk * 0.94), lift(f + 2.3, bk * 0.45), [f + 3.3, gAt(f + 3.3) + 0.03]];
-      return pad([[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]); };
+      const dn = [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]];
+      return pad(SL ? SL.prof(i, side, dn) : dn); };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     const vergeY = (i, side, o) => { const Q = vp[side > 0 ? 1 : 0][i]; let k = 0; while (k < NP - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1]; return T.hy[i] + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };   // (the verge's height at offset o)
     // the map's roads that meet this one, for the look only (package Realizem E: World.cesta.stranske, def.stranske from OpenStreetMap through
@@ -471,6 +473,7 @@
         }
         if (SR) { const gq = new API.RB(true); SR.robovi(gq, c0, Math.min(c0 + 60, N), gColAt); addM(gq, SN ? bMat : gMat); }   // (the side roads' verges in this chunk: snow in a snowy world)
         SB.emit(c0, c0 + 60, gr, SN ? gv : gs, gl);   // (in a snowy world the side roads' gravel and shoulders packed snow on the grit)
+        if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1));
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); if (gb !== gv) addM(gb, bMat);
       }
       if (SR) {   // the side roads' strips: in a snowy world packed snow on the grit (as the stubs' gravel), grey slush at their mouths; else asphalt
