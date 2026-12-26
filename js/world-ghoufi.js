@@ -641,7 +641,7 @@
     const warp = (x, z) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(A.vrSlope(x, z) * 1.5, 0.38, 1);
     const low = B.map((b) => 0.92 * (1 - ss(1.8, 3.4, b.h * (1 - b.r))));   // (a low bed is a broken row of outcrops, a thick one a cliff)
     const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * 0.88 * B[k].s * (low[k] > 0 ? 1 - low[k] * ss(0.42, 0.62, vn(x / 5.2 + 11.1 * k, z / 5.2 + 5.7 * k)) : 1);
-    const near = placed.filter(p => p), reach = (x, z) => {   // how much of the steps there is at (x, z)
+    const near = placed.filter(p => p).concat([[-178.5, 726, 5]]), reach = (x, z) => {   // how much of the steps there is at (x, z); (the last place: right of the road at 1185 m one broad face turned from the sun lay on the slope like a grey sheet)
       const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
       let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, A.vrSlope(x, z)) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
       if (ctx.excluded(x, z) || padAt(x, z) > 0) return 0; if (RL) a *= ss(2, 7, bedOut(x, z));
