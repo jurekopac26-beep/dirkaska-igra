@@ -1,7 +1,7 @@
 # Sakhir, Bahrajn: the game's track file from the track data (tools/sakhir/sakhir.json and its PNG grids, made by tools/proga-podatki.py).
 #   python3 -I tools/sakhir/build.py   -> js/tracks/sakhir.js (centre line, heights, names, pits, terrain, land cover, scenery data, horizon)
 # Edit the names, the pits, the stands and the text here, not in the generated file. Plan: docs/nove-proge-1-0.md (Del 3, A16), the track: docs/proge/sakhir.md.
-import base64, json, math, os
+import base64, json, math, os, re
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -70,15 +70,15 @@ NAMES = [
     ('Levi za lasnico', 655, ['The left of Turn 2, out of the hairpin!', 'Left, and back on the throttle!', 'Through Turn 2!', 'Turn 2, the big grandstand of the first corner on the left!', 'Out of Turn 2, past the lawns and the rows of palms!']),
     ('Hitri desni pregib', 750, ['Flat through the right kink of Turn 3!', 'The fast kink, foot down!', 'Turn 3, and the straight up the hill!', 'Turn 3, the grandstand of the first corner just behind!', 'Through the kink, and the climb into the sand begins!']),
     ('Desni na vrhu', 1340, ['Hard on the brakes for Turn 4!', 'The right at the top of the hill!', 'Round Turn 4, the highest point of the lap!', 'Past the grandstands on the climb, brakes for Turn 4!', 'Turn 4, fifteen metres above the line, the open desert beyond!']),
-    ('Hitri levi', 1615, ['The fast left of Turn 5!', 'Into the esses, left first!', 'Through Turn 5, flat out!', 'Turn 5, a pond out on the right, of all things in the desert!', 'The fast left of Turn 5, back down off the hill!']),
+    ('Hitri levi', 1615, ['The fast left of Turn 5!', 'Into the esses, left first!', 'Through Turn 5, flat out!', 'The fast left of Turn 5, the pond of the climb behind you now!', 'The fast left of Turn 5, back down off the hill!']),
     ('Desni v esih', 1710, ['The right of Turn 6!', 'Right, through the middle of the esses!', 'Turn 6, change direction!', 'Turn 6, the stones of the gravel right by the kerb!', 'The esses, sand and grit either side!']),
     ('Levi v dolino', 1830, ['The left of Turn 7, down into the valley!', 'Left, and the road falls away!', 'Through Turn 7, the hairpin ahead!']),
     ('Lasnica v dolini', 2085, ['Hard on the brakes for the hairpin of Turn 8!', 'The tight right at the bottom of the valley!', 'Round the hairpin!', 'The hairpin of Turn 8, the lowest point out in the valley!', 'Turn 8, a dip in the sand, then back up again!']),
     ('Dolgi levi', 2445, ['The long left of Turn 9!', 'Left, and the brakes for Turn 10 at the end of it!', 'Through the long left, downhill!']),
     ('Ostri levi', 2545, ['Hard on the brakes for the tight left of Turn 10!', 'The tight left, braking in the turn!', 'Round Turn 10, the back straight ahead!', 'Turn 10, and the long straight back through the sand!']),
-    ('Dolgi levi pod klancem', 3275, ['The long left of Turn 11!', 'Left, and up the hill!', 'Round the long left, the load builds!', 'Turn 11, a grandstand out on the right, and up the hill!']),
-    ('Hitri desni', 3570, ['Flat through the fast right of Turn 12!', 'The fast sweep up the hill!', 'Turn 12, foot down!', 'Turn 12, the pond and the helicopter pads on the right!', 'The fast right of Turn 12, the water flashing by!']),
-    ('Desni na vrhu klanca', 3945, ['The right of Turn 13, onto the long straight!', 'Right at the top of the climb!', 'Through Turn 13!', 'Turn 13, another pond in the infield, then the long straight!', 'Over the top at Turn 13, the masts of the floodlights down the straight!']),
+    ('Dolgi levi pod klancem', 3275, ['The long left of Turn 11!', 'Left, and up the hill!', 'Round the long left, the load builds!', 'Turn 11, the pond on the left, the helicopter pads on the right!']),
+    ('Hitri desni', 3570, ['Flat through the fast right of Turn 12!', 'The fast sweep up the hill!', 'Turn 12, foot down!', 'Turn 12, a pond on the right, of all things in the desert!', 'The fast right of Turn 12, the water flashing by!']),
+    ('Desni na vrhu klanca', 3945, ['The right of Turn 13, onto the long straight!', 'Right at the top of the climb!', 'Through Turn 13!', 'Turn 13, the pond behind in the infield, then the long straight!', 'Over the top at Turn 13, the masts of the floodlights down the straight!']),
     ('Desni na koncu ravnine', 4730, ['Hard on the brakes for Turn 14!', 'The right at the end of the long straight!', 'Down the gears for Turn 14!', 'Down the long straight between the floodlight masts, brakes for Turn 14!']),
     ('Zadnji desni', 4825, ['The last right, onto the main straight!', 'Turn 15, and the run to the line!', 'Through the final corner!', 'The last corner, the grandstands of the final turns full!', 'Turn 15, past the grandstands, and onto the main straight!']),
     ('Ciljna ravnina', 5150, ['Down the main straight past the big grandstand!', 'Flat out along the main straight, the pits on the right!', 'The main straight, the lap is nearly done!', 'Under the white tent roofs of the main grandstand!', 'The main straight, almost level, past the pit wall!']),
@@ -131,6 +131,34 @@ REAL_KM = 5.412
 # the road; [x, z, ...] in the data's frame, 0.5 m) and the asphalt of the circuit's other layouts by the road (highway=raceway: the inner,
 # the outer and the endurance circuits' links, the paddock and the oval layouts, the drag strip; [x, z, ...] per way, its nodes within 110 m
 # of the road) ----
+# LAMPS: the street lamps along the service roads (highway=street_lamp, the 280 within 60 m of the road; the same frame and rounding); OSM has
+# no heights (js/world-sakhir.js, LAMP_H)
+LAMPS = [278, -930, 257, -930.5, 237, -930, 221.5, -928.5, 193.5, -920, 173, -920.5, 152.5, -924, 157, -261, 158, -299, 153, -213, 181, -692.5, 177.5,
+         -648, 51.5, -610.5, 45.5, -143.5, 293, -390, 391, -528.5, 674.5, -779.5, 664.5, -785.5, 656.5, -788.5, 647, -790.5, 637.5, -792.5, 629.5,
+         -794, 618.5, -796, 609.5, -797.5, 600.5, -799.5, 591.5, -801.5, 581.5, -803.5, 572, -804.5, 562.5, -806.5, 553.5, -808.5, 544.5, -809.5,
+         534.5, -811.5, 525, -813, 516, -815, 506.5, -816.5, 498, -818.5, 479, -821.5, 469, -823.5, 450.5, -827, 441, -828.5, 431.5, -829, 422.5,
+         -830.5, 413, -832.5, 403.5, -834, 393, -836.5, 384.5, -839, 376.5, -840.5, 367, -839.5, 357, -847, 348, -845, 338.5, -843.5, 329.5, -841, 321,
+         -840, 313, -837.5, 685, -785, 694.5, -783.5, 704, -782, 713, -780, 722.5, -778, 732, -776, 741, -774.5, 750, -771, 755, -763.5, 750, -757,
+         742, -748.5, 739, -745.5, 736, -741.5, 731.5, -735.5, 719.5, -722.5, 713.5, -715, 708, -710, 701.5, -702.5, 696, -696.5, 691, -691, 685.5,
+         -685, 679.5, -677, 675.5, -663.5, 666.5, -665.5, 658.5, -661, 650.5, -654, 645.5, -649.5, 640, -644.5, 635.5, -639.5, 630, -634, 624, -629,
+         620, -624, 615.5, -619.5, 611, -614.5, 604.5, -608.5, 596, -603, 590, -592, 584.5, -590, 575, -585.5, 564, -580.5, 555.5, -576.5, 532, -565,
+         528, -564, 520, -560.5, 514.5, -558, 508.5, -555, 493.5, -554, 485, -552, 475, -549, 464, -545.5, 453.5, -542.5, 443, -540, 433.5, -537, 424,
+         -534, 416, -532, 400.5, -532.5, 379, -521, 355, -500.5, 347.5, -492.5, 341, -485.5, 334.5, -476.5, 328.5, -467, 323, -457, 2.5, -631.5, 2,
+         -610.5, -17, -117, -16, -137.5, -15, -157, -14, -177, -14, -197, 97, 203, 106, 196.5, 113.5, 192, 123.5, 189, 89, 207.5, 82.5, 213, 75.5,
+         216.5, 66, 218, 56.5, 218, 46.5, 216.5, 42.5, 214, 34.5, 223, 143, 230.5, 110.5, 248, 93.5, 257.5, 76, 268.5, 60.5, 281.5, 42.5, 290.5, 189,
+         204.5, 206, 196, 223.5, 185.5, 240.5, 176, 259, 167.5, 191, 173, 196.5, 170.5, 182, 136.5, 393.5, -27.5, 396.5, -36, 402.5, -50, 407, -63.5,
+         409.5, -72.5, 412, -80.5, 414, -88.5, 414.5, -97, 424, -105, 426, -113.5, 427.5, -124.5, 431, -137, 433.5, -143.5, 435.5, -150.5, 439, -161,
+         441.5, -167.5, 445, -172.5, 448.5, -178.5, 452, -184.5, 456, -189, 460, -194.5, 465, -199, 469, -203, 475, -207, 481, -210.5, 487, -213.5,
+         493, -216, 499, -218, 505.5, -219.5, 511.5, -221.5, 517.5, -222.5, 524.5, -224, 530.5, -224.5, 537, -224.5, 543.5, -223, 550, -221.5, 556.5,
+         -219, 562, -214.5, 567, -213, 573, -210.5, 578.5, -207.5, 584, -205.5, 589.5, -203, 595, -201, 600, -199, 607, -195.5, 613.5, -193, 621,
+         -189.5, 627, -187, 634.5, -184, 640.5, -181.5, 646, -177, 652, -172.5, 658, -168, 663.5, -164.5, 667, -161.5, 670, -159, 672.5, -156.5, 674.5,
+         -155, 676.5, -152.5, 679, -148.5, 681, -144, 682.5, -138.5, 683, -131.5, 682.5, -127.5, 681.5, -123, 679, -117.5, 676, -113, 672.5, -109.5,
+         668.5, -106, 663.5, -103.5, 655, -98.5, 649, -95, 642.5, -91.5, 636, -88, 628.5, -84, 621.5, -79, 614.5, -75, 607, -70.5, 598, -67.5, 578.5,
+         -65.5, 588.5, -67, 570.5, -62.5, 561.5, -58, 555, -53, 545, -48, 528.5, -40, 537.5, -43, 520.5, -35.5, 512.5, -30, 504, -25, 496, -20, 488,
+         -16, 479.5, -11, 471, -7.5, 462.5, -1.5, 454, 4, 446, 8, 438.5, 13, 430, 18, 420.5, 22.5, 412.5, 27.5, 404.5, 31.5, 395.5, 36, 388, 41, 380,
+         46, 372, 50.5, 363, 54.5, 355.5, 59.5, 346.5, 64.5, 338.5, 69, 329, 73.5, 322, 78, 314, 82.5, 306, 87.5, 297, 92, 289, 96, 280.5, 101, 272.5,
+         105.5, 264, 110.5, 256, 115.5, 247.5, 119.5, 230.5, 129, 222.5, 133.5, 198.5, 146, 206, 142.5, 181, 156.5, 673, -670.5, 725.5, -729.5, 306.5,
+         -435.5]
 MASTS = [-10.5, -594, 56.5, -610, -2, -670, 59.5, -708, 7.5, -730.5, 60, -752, 5, -774, 63, -793, 4.5, -821, 7, -867, 9, -912.5, 22.5, -992, 100, -975.5,
          131.5, -932, 91, -826.5, 153, -828.5, 199.5, -850, 183.5, -926, 234, -867, 247, -930, 261.5, -853, 301, -927.5, 312, -822.5, 346, -924.5, 389.5,
          -907.5, 436, -893.5, 481, -884, 527, -873.5, 573, -863.5, 619.5, -853, 667.5, -847.5, 711.5, -838, 757.5, -827.5, 801, -820.5, 876.5, -808.5, 870.5,
@@ -197,6 +225,15 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
+def prod():   # the gravel beds in the run-offs (OSM natural=shingle by the route): [x, z, ...] in our frame, 0.5 m; for the look only (js/world-sakhir.js: skProd)
+    out = []
+    for way, kind, closed, pts in J.get('prod', []):
+        q = np.array(mv(pts)).reshape(-1, 2)
+        if not closed or len(q) < 4: continue
+        if np.hypot(*(q[0] - q[-1])) < 0.5: q = q[:-1]
+        out.append([round(v * 2) / 2 for v in q.ravel()])
+    return out
+
 def lakes():   # the ponds in the infield (OSM natural=water: inside Turns 9-11, by Turn 12 and inside Turns 2-4): ['', x, z, ...] in our frame, 0.5 m
     out = []
     for kind, name, closed, pts in J['lakes']:
@@ -262,6 +299,12 @@ def scenery():
         x, z, l, w, ang, hgt, kind, s, d = b; x -= OX; z -= OZ
         hh = hgt if hgt > 0 else 12.0 if l * w > 4000 else 7.5 if l * w > 500 else 5.0 if l * w > 100 else 3.0
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+    # the rest within 135 m (bld2, OSM outlines, 23. 12. 2026: the small buildings along the paddock and the infield, those past 60 m; one not
+    # a rectangle in four strips): kept apart from bld, so that the ground model (dem_fixed) stays as it is; the open roofs and carports
+    # (kind 1): their height negative
+    for x, z, l, w, ang, hgt, kind in J['bld2']:
+        x -= OX; z -= OZ; hh = hgt if hgt > 0 else 4.0 if kind else 7.5 if l * w > 500 else 5.0 if l * w > 100 else 3.0
+        bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), -hh if kind else hh]
     # the grandstands: [x, z, length, width, angle (deg), rows, front (+1: the side of +the angle's normal faces the road, -1 the other),
     # roof (per cent of the depth)]
     stands = []
@@ -281,7 +324,7 @@ def scenery():
         q = mv(r[-1]); svc += [len(q) // 2] + q
     alt = []
     for k, r in enumerate(ALT): q = mv(r); alt += [len(q) // 2 * (-1 if k in DRAG else 1)] + q   # (negative: the drag strip, wider)
-    mast = [round(v * 2) / 2 for v in mv(MASTS)]
+    mast = [round(v * 2) / 2 for v in mv(MASTS)]; lamp = [round(v * 2) / 2 for v in mv(LAMPS)]
     tower = [round(TOWER[0] - OX, 1), round(TOWER[1] - OZ, 1), TOWER[2], TOWER[3]]
     # the trees by the circuit (OSM natural=tree, all within 80 m of the road, and the rows of natural=tree_row every 8 m): the date palms
     # along the roads, the car parks and the buildings, [x, z, ...] in our frame, 0.5 m
@@ -291,7 +334,7 @@ def scenery():
             ax, az, bx, bz = q[k:k + 4]; n = max(1, round(math.hypot(bx - ax, bz - az) / 8))
             for i in range(n + (1 if k + 4 >= len(q) else 0)): tr += [ax + (bx - ax) * i / n, az + (bz - az) * i / n]
     trees = [round(v * 2) / 2 for v in mv(tr)]
-    return D, LC, dict(bld=bld, stands=stands, pitb=pitb, tower=tower, svc=svc, alt=alt, mast=mast, lakes=lakes(), trees=trees)
+    return D, LC, dict(bld=bld, stands=stands, pitb=pitb, tower=tower, svc=svc, alt=alt, mast=mast, lamp=lamp, lakes=lakes(), prod=prod(), trees=trees)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the desert's low ridges and the hill
 # in the south, the towns to the north) ----
@@ -351,11 +394,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-sakhir.js on js/world-rbring.js): terrain (dem: the same model, the big buildings' pits in
   // it filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the circuit's sand, 1 the lawns and the gardens,
   // 2 the open desert, 3 the car parks, the paddock and the buildings: ESA WorldCover, the canopy height and OSM), and sk: the buildings by
-  // the circuit (bld: [x, z, length, width, angle (deg), height]: OSM), the grandstands (stands: [x, z, length, width, angle (deg), rows,
+  // the circuit (bld: [x, z, length, width, angle (deg), height (negative: an open roof on posts)]: OSM), the grandstands (stands: [x, z, length, width, angle (deg), rows,
   // front, roof (%%), name]: OSM outlines), the pit building behind the garages (pitb: a box) and the round tower in the paddock (tower:
   // [x, z, radius, height]: OSM), the service roads round the circuit (svc: [points, x, z, ...]: OSM), the circuit's other layouts by the
-  // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the ponds in
-  // the infield (lakes: [name, x, z, ...]: OSM); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
+  // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the street
+  // lamps along the service roads (lamp: the same: OSM), the ponds in
+  // the infield (lakes: [name, x, z, ...]: OSM), the gravel bed in the run-off on the outside of Turn 4 (prod: [[x, z, ...]]: OSM natural=shingle,
+  // way 881756724; drawn only, the run-off drives as asphalt as before: js/world-sakhir.js skProd); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
   // Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -400,7 +445,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
            desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), drs=json.dumps(DRS),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
-    path = os.path.join(ROOT, 'js', 'tracks', 'sakhir.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'sakhir.js')
+    if os.path.exists(path):   # the side roads tools/cesta/izvoz.py wrote into the file (stranske and its comment, before the points): kept
+        m = re.search(r'\n    // roads for the look only [^\n]*\n(?:    //[^\n]*\n)*    stranske: [^\n]*(?=\n    points: \[)', open(path).read())
+        if m: src = src.replace('\n    points: [', m.group(0) + '\n    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights (%.1f .. %.1f m above the finish line, %.1f m a.s.l.);' % (hk.min() - H0, hk.max() - H0, H0),
           'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6,
           '; stands', len(SK['stands']), '; service roads', sum(1 for _ in svc_iter(SK['svc'])), '; other layouts', sum(1 for _ in svc_iter(SK['alt'])), '; masts', len(SK['mast']) // 2,

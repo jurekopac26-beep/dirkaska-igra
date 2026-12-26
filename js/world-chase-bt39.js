@@ -97,7 +97,7 @@
       }
       // the uncut coastal grass at the fence's foot, on its road side
       if (!trap && R() < 0.14) { const o = bar - 0.35 - R() * 0.35, [x, z] = at(i, sd, o, (R() - 0.5) * 2.6);
-        if (own(x, z)) { const h = R(); tuft(soft.get(x, z), x, g(x, z), z, 0.22 + h * 0.16, 0.28 + h * 0.26, T_(R, PB.coast[0], PB.coast[1]), R, 5); st.sopi++; } }
+        if (own(x, z)) { const h = R(); (API.peSop || tuft)(soft.get(x, z), x, g(x, z), z, 0.22 + h * 0.16, 0.28 + h * 0.26, T_(R, PB.coast[0], PB.coast[1]), R, 5); st.sopi++; } }
     }
     soft.done();
     const skipLC = (c) => c === 3;
@@ -109,7 +109,7 @@
             : R() < 0.35 ? P(R, PB.dry[0], PB.dry[1], 0.9, 1.2) : R() < 0.5 ? P(R, PB.grassD[0], PB.grassD[1], 0.9, 1.2) : P(R, PB.sand[0], PB.sand[1], 0.6, 0.9);
           soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.05); return 'breg'; }
         const h = R(), rs = c !== 1 && R() < 0.3;
-        tuft(soft.get(x, z), x, y, z, 0.26 + h * 0.18, rs ? 0.45 + h * 0.3 : 0.3 + h * 0.26, rs ? T_(R, PB.rush[0], PB.rush[1]) : T_(R, PB.coast[0], PB.coast[1]), R, 5); return rs ? 'locje' : 'bregSopi'; } }, {});
+        (API.peSop || tuft)(soft.get(x, z), x, y, z, 0.26 + h * 0.18, rs ? 0.45 + h * 0.3 : 0.3 + h * 0.26, rs ? T_(R, PB.rush[0], PB.rush[1]) : T_(R, PB.coast[0], PB.coast[1]), R, 5); return rs ? 'locje' : 'bregSopi'; } }, {});
     // out to ~55 m: a sparse band of wide low patches of the same, so the airfield's grass reads as ground, not one colour
     const pas = outer(root, matV, nrGround, nrNear, nrLC, badP, 39103, { loop: true, step: 6, n: 1, share: 0.5, from: 10, to: 55, drop: 4, maxSl: 1.1, skipLC,
       put: (soft, gT, x, y, z, o, R, c) => { const u = R(), k = 1 + 0.5 * Math.min(1, (o - 10) / 45);

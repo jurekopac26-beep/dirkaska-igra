@@ -243,6 +243,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(0.2, 0.46, 0, 1.36, 0.075, 0.15, 0, [0.12, 0.12, 0.13], [0.14, 0.14, 0.15], true, IN);
             face([[-0.47, 0.46, -0.6], [-0.47, 0.46, 0.6], [-0.47, 0.6, 0.6], [-0.47, 0.6, -0.6]], [0.12, 0.12, 0.13], [1, 0, 0], IN);
             face([[-0.47, 0.6, -0.6], [-0.47, 0.6, 0.6], [-1.12, 0.71, 0.55], [-1.12, 0.71, -0.55]], [0.15, 0.15, 0.16], UP, IN); }
+          // the toe board up to the dashboard's lower edge and the hinge posts beside it (the doors open: no painted outer skin at the
+          // feet, no gap past the dashboard's ends)
+          face([[0.9, 0.514, -0.6], [0.9, 0.514, 0.6], [0.8, 0.77, 0.6], [0.8, 0.77, -0.6]], MAT, BK, IN);
+          for (const sd of [-1, 1]) face([[0.8, 0.468, sd * 0.56], [0.8, 0.468, sd * 0.7], [0.8, 0.935, sd * 0.625], [0.8, 0.935, sd * 0.56]], VN, BK, IN);
           // the dashboard: flat painted metal under a padded top, across the cabin under the windscreen
           { const prof = (z) => [[0.8, 0.935], [0.62, 0.925], [0.585, 0.905], [0.575, 0.775], [0.6, 0.745], [0.8, 0.77]].map(([x, y]) => [x, y, z]);
             K.skin([-0.64, -0.12, 0.12, 0.64].map(prof), (k, e) => e === 1 || e === 2 || e === 3 ? P : VN, VN, VN, IN);

@@ -75,7 +75,7 @@
   late.push(['sakhir', (L, ctx, st) => {
     const { nrLC, NR: P } = API; if (!T || !P || !API.nrGround) return;
     const grit = (x, z) => { const c = nrLC(x, z); return c === 1 || c >= 3 ? 0 : sstep(0.42, 0.7, P.n1(x * 0.35 + 510, z * 0.35 + 90)); };
-    st.kamni = stones(ctx, rng(9439), 7, 29, grit, [[0.5, 0.44, 0.37], [0.58, 0.5, 0.41], [0.44, 0.4, 0.36], [0.63, 0.55, 0.45]], 0.18, 0.95, 4, 8);
+    st.kamni = stones(ctx, rng(9439), 7, 29, grit, [[0.5, 0.44, 0.37], [0.58, 0.5, 0.41], [0.44, 0.4, 0.36], [0.63, 0.55, 0.45]], 0.12, 0.5, 4, 8);   // (up to half a metre: the metre-wide ones read as slabs)
   }]);
 
   /* Aguascalientes: docs/proge/aguascalientes.md: »suha trava planote (zlata z olivnimi krpami, ob jarkih bolj zelena)«. Behind the

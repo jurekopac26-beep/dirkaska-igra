@@ -37,8 +37,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {   // the real side roads (def.stranske: tools/cesta/izvoz.py from OSM) are only looks: the same track with and without them
   const L = def.stranske || [], T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   const len = L.map(c => { let l = 0; for (let k = 2; k < c[6].length; k += 2) l += Math.hypot(c[6][k] - c[6][k - 2], c[6][k + 1] - c[6][k - 1]); return l; });
-  check('road: the 30 side roads of OpenStreetMap on both sides, 5-70 m of each, and the track model does not know them', L.length === 30 && [1, -1].every(k => L.some(c => c[1] === k)) && len.every(l => l > 5 && l < 70) && same,
-    `${L.length} side roads, ${Math.round(len.reduce((a, b) => a + b, 0))} m, the same track ${same}`);
+  // one of them runs to its end on the map (the user's choice, docs/proge/mombasa.md): the golf path at 2501 m left, OSM way 458295170
+  const dolge = L.filter((c, i) => len[i] >= 70), pot = dolge[0], potL = pot ? len[L.indexOf(pot)] : 0;
+  check('road: the 30 side roads of OpenStreetMap on both sides, 5-70 m of each (only the golf path at 2501 m left goes its whole ~202 m), and the track model does not know them',
+    L.length === 30 && [1, -1].every(k => L.some(c => c[1] === k)) && len.every(l => l > 5) && dolge.length === 1 && Math.abs(pot[0] - 2501) < 3 && pot[1] === -1 && potL > 190 && potL < 215 && same,
+    `${L.length} side roads, ${Math.round(len.reduce((a, b) => a + b, 0))} m, the long one ${pot ? pot[0] : '-'} m ${Math.round(potL)} m, the same track ${same}`);
 }
 
 // 2. the ways to drive it

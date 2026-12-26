@@ -1798,7 +1798,7 @@ Polno telo ima vsak avto: najslabši primer (vseh 22 razbitih) je 290 klicev, po
 - **Stari ključi:** `xBody` … `xDust` niso izbrisani, njihove vrstice so samo skrite. Tako testi `crash`, `kolibri` in `repair` ostanejo nespremenjeni. Na to se nanaša točka P1.13 zasnove.
 - **Privzeta vrednost:** `DEF.dmgDet` je 0, migracija v7 pa jo nastavi na 1. Za igralca je učinek enak kot v točki P1.1.
 - **Brez `X_NEAR`:** namesto omejitve na 5 najbližjih se tekmec razdruži ob prvem udarcu. Izmerjeno 290 < 300.
-- **Velikost drobcev:** drobci 1–3 cm (točka P1.11) gredo v P4 skupaj s pravimi delci. Zaradi 10-krat manjših kosov je treba spremeniti tudi njihovo število in prag v testih drobcev.
+- **Velikost drobcev:** drobci 1–3 cm (točka P1.11) gredo v P4 skupaj s pravimi delci. Zaradi 10-krat manjših kosov je treba spremeniti tudi njihovo število in prag v testih drobcev. **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): kosi ostanejo 10–25 cm.
 
 Korak K (odpadlo kolo) v tem P1 ni narejen.
 
@@ -1806,8 +1806,8 @@ Korak K (odpadlo kolo) v tem P1 ni narejen.
 
 Samo videz (`js/render.js`), samo s Podrobnimi (`v.xOn`); vožnja, jedro in `rand()` niso spremenjeni. Kaj je narejeno:
 - **Barva drugega:** udarna točka dobi barvo tega, v kar je avto udaril. V ograjo ali zid je to sivina kovine/betona (`XSRC_WALL`), v avto pa barva tistega tekmeca, ki ima isto točko dotika (`contactX/Z` sta pri obeh avtih enaka). Barva se po vozliščih tehta z globino udarca (`xc.tw`, `xc.tc`), prikaže se v `xPaint` in je močnejša, kjer je odrgnjen lak (`pn`). Star udarec (`d.old`) barve ne prenese.
-- **Drobci 1–3 cm:** kos je 10-krat manjši (prej 10–25 cm), zato je kosov stekla 3-krat več. Lak: `min(40, 6 + 80·amt)` luskic (prej `4 + 40·amt`, 10–25 cm).
-- **Črna plastika:** ob udarcu v vogal ali odbijač (`|lx| > 0,38·dolžine`) pade še `min(16, 2 + 30·amt)` kosov črne plastike velikosti 3–8 cm.
+- **Drobci 1–3 cm:** kos je 10-krat manjši (prej 10–25 cm), zato je kosov stekla 3-krat več. Lak: `min(40, 6 + 80·amt)` luskic (prej `4 + 40·amt`, 10–25 cm). **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): velikost, število in videz so spet kot na `main` (luč 12, šipa `6 + 30·df`, ogledalo `3 + 8·df`, lak `4 + 40·amt`), ker se tako dobro vidijo. Praske na boku (`praske-barve-1595-2312` = 1) ostanejo nove.
+- **Črna plastika:** ob udarcu v vogal ali odbijač (`|lx| > 0,38·dolžine`) pade še `min(16, 2 + 30·amt)` kosov črne plastike velikosti 3–8 cm. **Preklicano 23. 12.** (`steklo-drobci-1595-2312` = 2): črne plastike ni, ker je na `main` ni.
 - **Žleb v asfaltu:** gola pesta nad 15 m/s zareže tanko svetlo sled (`skids.add`, 5 cm). Iskre ob pesti in vlečenem odbijaču so že bile.
 - **Obremenitev:** nova je le sled v obstoječih skidih, drobci ostanejo v istem primerku (`xSh`, 6000), zato ni novih klicev risanja.
 
@@ -1831,7 +1831,7 @@ Za vse velja:
 
 ## Poškodbe P5: steklo in luči (13. 11. 2026)
 
-- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več.
+- **Vetrobransko steklo je lepljeno (laminirano):** poči (zvezda, dolge razpoke, mreža; `XGL` v `js/render.js`) in ostane v okvirju; ob udarcu se dvigne le malo steklenega prahu, na cesto ne pade nič. Luknje ni več. **Zamenjano z odločitvijo 14. 12.:** celo steklo poči naenkrat, zgornja polovica izpade (#1932).
 - **Zadnje in stranska stekla so kaljena:** razletijo se na drobne kocke in izpadejo, v okvirju ostane rob; drobci (`xShards`) ostanejo na cesti.
 - **Steklo na cesti** (`_glassStep`, `XR.glass`) se pri lokalni dirki položi vedno. Oprijem vzame samo pri Vklop, in to 5 % (`GLASS.mu` 0,05). Pri Samo videz je `glassK` 1, zato avto vozi kot prej. Na spletu (`net`) stekla ni.
 - **Luči:** od `cd` 0,08 do 0,16 je steklo luči počeno (`v.lCr`, `xLampCrack`). Sij pade na 0,6, snop počenega žarometa se zasuče navzven (do 12°) in skrajša (do 30 %). Pri `cd` 0,16 luč ugasne kot prej (`lightOut`).
@@ -2282,7 +2282,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 
 **Odgovori uporabnika 24. 11. (stran Odločitve) in kaj je narejeno.**
 - `trki-krog-24-11` = 1 (»Ok, vse gre naprej«): vse našteto ostane v veji, tudi `poseFit`.
-- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); `tests/golden/perf.json`, ključ `_wreck`, z razlogom; glej »Razbitina `ev`, klici risanja«.
+- `trki-ev-klici` = 1: razbitina `ev` z odprtimi vrati sme 3 klice risanja več (37 → 40, izmerjeno 38); zapisano v `tests/browser/fleet-telo.mjs` (`WRK`; ključ `_wreck` v `tests/golden/perf.json` se je ob spajanju izgubil), z razlogom; glej »Razbitina `ev`, klici risanja«.
 - `trki-f3-zavora` = 1: močnejša zavora uničenega izločenega avta in zaviranje za avtom na poti (`retireControl`, `retireBlocked`); meritev in obseg pri najdbi F3.
 - `trki-jezek-vrata` = 1: JEŽEK E ostane trivratni; kode ni treba.
 
@@ -2606,3 +2606,81 @@ Ista statistika na treh jedrih (`tests/lib/core.js` z `GAME_ROOT`): `main` 7642d
 - **Pripravljeno, ni uveljavljeno** (čaka Matejevo odločitev, `docs/vprasanja.md`; `medvode` je zamrznjena): `tests/medvode.test.js` vrstica 192 `opts({})` → `opts({ seed: 13 })` (44/44; 0,2 s sam, 0,6 s skupaj; seme 12: 0,5 s; 0,9 s) in `tests/slip.test.js` semena `1–4` → `7–10` (34 → 50, 1,47×). Meje ostanejo.
 - **`browser/memory`, prilagojen scenarij (trditev nespremenjena):** do 16 naletov (prej 4), pravilo o kolesu izklopljeno samo za to dirko (»Odpadlo kolo: Dirka teče naprej«). Z merilom 1/3,5 obraz avta (`MASK`, `MASK_DMG` 0,7; enako na `main`) drži do 70 % škode, torej do 8. ali 9. naleta (meritvi: 0,08, 0,18, 0,20, 0,20, 0,25, 0,42, 0,66, **0,72** → 3 deli; 0,09, 0,16, 0,19, 0,19, 0,23, 0,39, 0,62, 0,68, **0,91** → 4 deli). S pravilom o kolesu (`WRULE`: nalet od 70 % ali škoda nad 80 % = kolo odpade, konec dirke) bi test uspel samo, če nalet pristane med 70 in 80 %; test meri spomin ob popravilu z deli na progi, ne pravila o kolesu.
 - `browser/redflag` je na veji lokalno zelen.
+
+## Krog 24. 12. 2026: dolgo potiskanje omiljeno (izbor na kartici `trki-potiskanje-2312`)
+
+»Naj se zavrti manj.« (odstopanje 10). Samo »Realistična« (cv 6), trk avto–avto, `js/trki/potisk.js`: v istem potiskanju (sunki istega avta z razmikom do 0,35 s) po 0,12–0,20 s vrtenje dobi 0,4 zasuka, hitrost (odriv) ostane cela; precej trši sunek je nov udarec. En sam udarec, cv 1–5, splet in vožnja brez dotika so enaki do zadnje števke. Vrednosti so ocena. Meritev: `node tools/trki/potiskanje.js`; največji zasuk v 3 s, zdaj → potem (sam udarec):
+
+| Zadnji bok, bočno | klasična fizika vožnje | nova fizika vožnje |
+|---|---|---|
+| 60 km/h, 6 m/s | 65 → 36° (19°) | 90 → 46° (30°) |
+| 60 km/h, 8 m/s | 76 → 44° (33°) | 98 → 76° (40°) |
+| 100 km/h, 8 m/s | 58 → 48° (29°) | 38 → 25° (26°) |
+| 160 km/h, 8 m/s | 21 → 13° (9°) | 12 → 10° (10°) |
+
+Kjer odloči prvi udarec (počez v stoječ avto), se skoraj nič ne spremeni.
+
+Delež 0,25 bi avto zavrtel še manj (30/39/42/11°), a potem PIT brez plina (60 km/h, 8 m/s) zavrti samo 50°; `tests/trki.test.js` zahteva nad 60° (zdaj 62°, prej 97°), zato 0,4. Med 125 preizkušenimi kombinacijami nobena ne da hkrati te meje in vsaj četrtine manj v vsaki vrstici.
+
+**Referenca `tests/golden/trki.json`:** 12 od 150 vnosov, vsi `knock/…/real`, ima nov odtis; ni zapisana, osveži jo `golden.yml` (vhod `trki`). Vsem se odtis spremeni že zaradi novega polja `potN` na avtu; brez njega so `stand`, `tbone-rear-60`, `head-off-120` in `rear-off-120` enaki do zadnje števke, drugi se razidejo šele 0,15 s ali več po prvem dotiku.
+
+## Trki C (23. 12. 2026): novi trki (PR #2268)
+
+Koda tega razdelka je na `main` (PR #2268, združen kot `cc142f96`). Moduli so v `js/trki/`, naloženi pred `js/core.js`. **Brez dotika** ostane vožnja ista: `tests/brez-dotika.test.js` primerja sha256 stanj vseh avtov po vsakem koraku z zapisanimi v `tests/brez-dotika.odtisi.json` (Jezero in Toskana; obe fiziki, suho in dež, Simulacija in Realistična, boksi, vlačilec, dirka z 12 tekmeci do prvega dotika). Širše prizore primerja `tools/trki/brez-dotika.mjs --proti <ref>`.
+
+Vse spodaj velja samo z **Realistična** (`krOn`); »Stara« in Simulacija ostaneta. Stikala so v `js/core.js`: `KR_CK` (pregon), `KR_TL` (prikolica), `KR_PIT` (boksi), vsa tri `true`; `KR_PITB = false`. Splet ima `NET_KV = 1` v `js/game.js`. Števila z oznako OCENA v kodi so izbrana, ne izmerjena.
+
+### Ograje po snoveh (`js/trki/snovi.js`, `js/data/ograje.js`)
+
+Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski cesti, v boksih ali na `unf` progi); drugje je vse kot beton.
+
+| snov | odboj pri hitrem udarcu (`e1`) | trenje `mu` | vdajanje: `face` (m na m/s), največ `cr1` | množitelj škode |
+|---|---|---|---|---|
+| beton, kamen (`KC.wall`) | 0,05 | 0,35 | 0,06, 0,5 m | 1 |
+| jeklo, les | 0,12 | 0,6 | 0,10, 1,0 m | 0,8 |
+| gume, bale | 0,15 | 0,9 | 0,15, 2,0 m | 0,55 |
+
+- Snov po odsekih in straneh je v `js/data/ograje.js`, ki ga zapiše `node tools/trki/barkind.mjs --zapisi`. Brez podatka (tudi zamrznjene proge) je beton.
+- Odprto: izhodni kot od jeklene ograje ostane okoli 1°.
+- Testi: `tests/snovi.test.js`, `tests/ograje.test.js` (podatki), `tests/browser/ograje.test.mjs` (datoteka = `world.barKind`). Orodje `tools/trki/snovi.js`.
+
+### Čelno v začetek zidu (`js/trki/celo.js`)
+
+Ne velja v izletni coni, ob stranski cesti in na `unf` progi.
+
+- **Nos zidu boksov**: dokler je središče avta še pred nosom, je dotik čelni udarec (prej je avto do 1 m odrinilo vstran brez udarca). Na progah z boksi, za igralca in avte, ki so v boksih ali vanje namenjeni.
+- **Strm začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,35 (v celoti pri 0,7; OCENA) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej.
+- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova).
+
+### Drsenje ob ograji (`js/trki/drsenje.js`)
+
+Velja za naslanjanje na ograjo (pod pragom udarca), ne za udarec.
+
+- Trenje je bilo pri vseh ograjah 0,25; zdaj raste proti jeklo 0,45, beton 0,60, gume 0,80 (vse OCENA). Prvi dotik ostane 0,25; polno po 0,25 s drsenja (`c.ogrT`, v sekundah, neodvisno od koraka); po 0,10 s brez dotika je stanje spet prazno.
+- Pod 4 m/s je kot prej, v celoti od 12 m/s (speljevanje ob ograji ostane skoraj kot prej).
+- Avto, ki že drsi, se do dvakratnika praga še naslanja in ne dobi novega udarca.
+- Odprto: skozi ovinek R30 je jahanje ob ograji še hitrejše od ceste (jeklo 7 %, beton 10 %, gume 2 %), skozi R60 samo ob jeklu (3 %).
+- Test: `tests/drsenje.test.js`. Orodje `tools/trki/drsenje.js`.
+
+### Zasledovanje, prikolica, boksi
+
+- **Beg pred policijo** (`KR_CK`): tudi novi trki veljajo v begu (odločitev 23. 12.). Trk avtov ostane `crashCollide`, z zaobljenimi vogali in odbojem Realistične po hitrosti zapiranja; oprijem, ki ga vzamejo zidovi in predmeti, gre v `ck.gl`. Testi `tests/police-cv6.test.js`, `police-cv6-2.test.js`, `police-cv6-3.test.js`.
+- **Vlačilec s prikolico** (`KR_TL`): sunek, zidovi in lahki predmeti po Realistični za vlečno vozilo in trup prikolice; zdrs šele po dotiku (`krSl`, `c.tlK`). Testi `tests/net-core.test.js`, `tests/oblika-avta.test.js` (6b).
+- **Boksi** (`KR_PIT`): kjer se avta v boksni stezi sploh kaj dotakne, veljajo pravila Realistične (zidovi, lahki predmeti, zdrs, sunek med avtoma); zidovi boksne ceste avtu delajo škodo (`pitDm`); ob dotiku nastanejo stranske praske. S `KR_PITB = false` je avto na boksni cesti za druge še vedno duh. Testi `tests/boks-praske.test.js`, `tests/celo-zidu.test.js`.
+
+### Vrtenje po trku v fiziki »Nova« (`kTakeN`, `NVK.hitT`)
+
+- Sunek je isti kot prej, novo je, da avto izgubi del oprijema (`Car.xgl`), ki se vrne v 0,3 s (dlje pri močneje potisnjeni osi); pomoč pri drsenju in stabilnosti za toliko popustita. Velja tudi za trk z vozilom prometa. V Simulaciji trk oprijema ne vzame.
+- Test `tests/trki.test.js` (C8): trd udarec v zadek pri 100 km/h (8 m/s počez) zasuka avto za 30–40°, lahek (2 in 4 m/s) pod 8°.
+
+### Splet (`js/trki/splet.js`)
+
+Velja za en par avtov dveh telefonov, oba z Realistično; trup prikolice ni zajet. Gostiteljeva Realistična velja na vseh telefonih (`NET_KV = 1`; 0 = vedno Simulacija), različica protokola `NET_V = 3`.
+
+- Prej je vsak telefon računal svoj trk in rezultata se nista ujemala. Zdaj o dotiku odloča telefon avta z nižjo startno številko: sunek izračuna enkrat, vzame svoj delež, drugemu pošlje njegovega (`hit`, potrdilo `hok`); gostitelj ju posreduje prijatelju. Oba telefona avta razmakneta po deležih mas.
+- Zapora 0,5 s proti ponovitvam, prijateljev avto se ekstrapolira 0,25 s, prejete vrednosti so preverjene in omejene (vse OCENA).
+- Testi `tests/net-core.test.js`, `tests/splet-sporocilo.test.js` (zakasnitev, izguba, ponarejena sporočila), `tests/browser/online-trk.test.mjs`.
+
+### Pristanek v »Novi«: še ni narejen
+
+`js/trki/pristanek-nova.js` je prazno ogrodje (`TRKI_PRISTANEK = {}`), jedro ga ne kliče: pristanek je tak kot prej.

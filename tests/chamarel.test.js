@@ -24,7 +24,7 @@ const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 5.0 km; its name as the rules want it; no sea
 // along the road; left-hand traffic; no fall off the edge (the rule: only Killar), the drop side held by the rails
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, two narrow lanes, named "Kraj, Država", no sea, left-hand traffic',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 3.6 && def.name === 'Chamarel, Mavricij' && def.en.name === 'Chamarel, Mauritius' && !def.sea && def.leftHand === true,
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Chamarel, Mavricij' && def.en.name === 'Chamarel, Mauritius' && !def.sea && def.leftHand === true,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from above the coast (~34 m) up the hairpins, through Chamarel, to the line toward Plaine Champagne (~373 m), 4.9-5.1 km', Math.abs(def.alt[0] - 34) < 3 && Math.abs(def.alt[1] - 372.6) < 3 && T.raceLen > 4900 && T.raceLen <= 5100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

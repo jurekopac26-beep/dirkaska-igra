@@ -302,7 +302,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
             K.face(n[0] * d[0] + n[1] * d[1] + n[2] * d[2] < 0 ? pts.slice().reverse() : pts, col); }, BK = [-1, 0, 0];
           // the floor: a rubber mat, a chequer plate under the driver's and the navigator's feet, the gearbox's tunnel up the middle
-          K.rect(0.43, 1.318, 0, 1.56, 2.1, MAT, { dir: 'y' });
+          K.rect(0.43, 1.318, 0, 1.56, 2.2, MAT, { dir: 'y' });
           for (const z of [-0.6, 0.6]) K.rect(0.98, 1.322, z, 0.36, 0.56, ALU, { dir: 'y' });
           K.box(0.72, 1.3, 0, 0.86, 0.16, 0.4, 0, PL, PL2, true);
           // the seats: a base under each; the cushion's and the back's bolsters, the head rest, a cloth insert in the stripe colour, a

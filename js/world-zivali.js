@@ -288,7 +288,8 @@
   /* ---------------- which life where: the species and the things of each track's country and region ----------------
      a: the animals (each in the company its kind keeps: SOC), t: the things in the woods, open: animals also out on open ground
      (deserts, pastures above the tree line: away from the road and from anything built), city: only the woods of a park, fewer of them,
-     nizka: false: none at NIZKA (a track already at the phone budget's edge), gost: the glades' density (default 1; less where the vertex budget is tight) */
+     nizka: false: none at NIZKA (a track already at the phone budget's edge), gost: the glades' density (default 1; less where the vertex budget is tight),
+     stvari: the share of the glades with a thing of the place instead of animals (default 0.34) */
   /* how each species keeps company (the user: »živali niso vse vedno v skupini, lahko sta po 2 moški in ženska, 3-10 odvisno katere živali«):
      one: the share alone, pair: the share of a male and a female (M, F: their kinds where they look apart), herd: [min, max] the size of a herd
      (the rest of the time), led by lead (default the male), the others rest (one kind or a choice); yp of them young: y (a kind of its own,
@@ -680,11 +681,14 @@
   /* ---------------- what stands on the ground (the occupancy grid, 4 m cells): the merged scenery's buildings, cars, stands, fences ..., so
      no herd grazes in a car park nor a scene stands in a paddock. A mesh whose vertices lie on the ground (the terrain, the road) is left
      out, and so is the road's edge (its barriers, posts and signs: within 2 m beyond the barrier) ---------------- */
-  function occGrid(o, gH, T) {
+  function occGrid(o, gH, T, wide) {   // (wide: G.roof too, the cells under a wide triangle 1.5-20 m up: a stand's deck, a hall's roof, whose corners alone leave the cells between them empty)
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (let i = 0; i < T.N; i++) { const x = T.px[i], z = T.pz[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     x0 -= 160; z0 -= 160; x1 += 160; z1 += 160;
-    const C = 4, nx = Math.ceil((x1 - x0) / C), nz = Math.ceil((z1 - z0) / C), top = new Float32Array(nx * nz).fill(-1e9), v = new THREE.Vector3();
+    const C = 4, nx = Math.ceil((x1 - x0) / C), nz = Math.ceil((z1 - z0) / C), top = new Float32Array(nx * nz).fill(-1e9), roof = wide ? new Uint8Array(nx * nz) : null, v = new THREE.Vector3();
+    const by = wide ? new Uint8Array(nx * nz) : null;   // (the cells within reach of the glades, up to 40 m beyond the barrier: only there is the roof worked out)
+    if (by) for (let i = 0; i < T.N; i++) { const q = Math.ceil((Math.max(T.br[i], T.bl[i]) + 40) / C), a = Math.floor((T.px[i] - x0) / C), b = Math.floor((T.pz[i] - z0) / C);
+      for (let j = Math.max(0, b - q); j <= Math.min(nz - 1, b + q); j++) by.fill(1, j * nx + Math.max(0, a - q), j * nx + Math.min(nx - 1, a + q) + 1); }
     o.root.updateMatrixWorld(true);
     const m4 = new THREE.Matrix4(), w4 = new THREE.Matrix4();
     o.root.traverse(m => {   // (the spectators too: no herd among them)
@@ -717,8 +721,21 @@
         const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Zw = e[2] * x + e[6] * y + e[10] * z + e[14];
         const cx = Math.floor((X - x0) / C), cz = Math.floor((Zw - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue;
         const id = cz * nx + cx; if (Y > top[id]) top[id] = Y; }
+      if (!roof) return;
+      const I = m.geometry.index ? m.geometry.index.array : null, nt = I ? I.length : n, X = (q) => (e[0] * A[q] + e[4] * A[q + 1] + e[8] * A[q + 2] + e[12] - x0) / C, Z = (q) => (e[2] * A[q] + e[6] * A[q + 1] + e[10] * A[q + 2] + e[14] - z0) / C, Y = (q) => e[1] * A[q] + e[5] * A[q + 1] + e[9] * A[q + 2] + e[13];
+      for (let t = 0; t + 2 < nt; t += 3) {
+        const a = (I ? I[t] : t) * 3, b = (I ? I[t + 1] : t + 1) * 3, c = (I ? I[t + 2] : t + 2) * 3, ax = X(a), bx = X(b), cx = X(c), az = Z(a), bz = Z(b), cz = Z(c);
+        const u0 = Math.min(ax, bx, cx), u1 = Math.max(ax, bx, cx), w0 = Math.min(az, bz, cz), w1 = Math.max(az, bz, cz); if ((u1 - u0 < 1 && w1 - w0 < 1) || u1 - u0 > 100 || w1 - w0 > 100) continue;
+        const ar = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(ar) < 1e-6) continue;
+        for (let j = Math.max(0, Math.floor(w0)); j <= Math.min(nz - 1, w1); j++) for (let i = Math.max(0, Math.floor(u0)); i <= Math.min(nx - 1, u1); i++) { const px = i + 0.5, pz = j + 0.5; if (!by[j * nx + i] || roof[j * nx + i]) continue;
+          const f = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / ar, g = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / ar; if (f < 0 || g < 0 || f + g > 1) continue;
+          const up = f * Y(a) + g * Y(b) + (1 - f - g) * Y(c) - gH(x0 + px * C, z0 + pz * C); if (up > 1.5 && up < 20) roof[j * nx + i] = 1; }
+      }
     });
-    return { x0, z0, C, nx, nz, top };
+    const bs = o.root.userData.brezSkal; if (bs) {   // (the rocks a pass leaves out, L.noRockLC in js/world-prelaz.js: their cells as if they stood)
+      for (let q = 0; q < bs.P.length; q += 3) { const cx = Math.floor((bs.P[q] - x0) / C), cz = Math.floor((bs.P[q + 2] - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue; const id = cz * nx + cx; if (bs.P[q + 1] > top[id]) top[id] = bs.P[q + 1]; }
+      delete o.root.userData.brezSkal; }
+    return { x0, z0, C, nx, nz, top, roof };
   }
   function occupied(G, gH, cl, x, z, r) {   // the cells within r with something standing over the ground (0.5 m), not the road's edge
     let n = 0; const C = G.C;
@@ -727,6 +744,12 @@
       const cx = G.x0 + (a + 0.5) * C, cz = G.z0 + (b + 0.5) * C; if ((cx - x) ** 2 + (cz - z) ** 2 > (r + C * 0.6) ** 2) continue;
       const h = gH(cx, cz); if (Number.isFinite(h) && t > h + 0.5 && cl(cx, cz) > 2) n++; }
     return n;
+  }
+
+  function under(G, x, z, r) {   // is something wide overhead within r (G.roof)
+    const C = G.C; if (!G.roof) return false;
+    for (let a = Math.max(0, Math.floor((x - r - G.x0) / C)); a <= Math.min(G.nx - 1, Math.floor((x + r - G.x0) / C)); a++) for (let b = Math.max(0, Math.floor((z - r - G.z0) / C)); b <= Math.min(G.nz - 1, Math.floor((z + r - G.z0) / C)); b++) if (G.roof[b * G.nx + a]) return true;
+    return false;
   }
 
   /* ---------------- the seventeen scenes (the user: »12 prizorov različnih živali na različnih progah«, later six more, less the bear at Uncompahgre): on each of these tracks one larger
@@ -763,6 +786,7 @@
     cpalace: { kind: 'duck', n: 7, m: 1990, side: 1, b: 8, float: 10.66, with: ['swan', 'pair'], withAt: [1.6, 1.2], things: [{ t: 'duckHouse', a: -1.8, b: 1.6, ry: 0.5 }], tight: 0.45 },   // (ducks and two swans on the park's lake by the road, their duck house: the user, »race postavi v že narejeno vodo«; float: the water's level, they float on it; js/world-cpalace.js cpPrep lowers it under the road, the water from ~4.5 m past the barrier)
     greatalpine: { kind: 'koala', n: 1, at: [-1.2, -0.6], things: [{ t: 'eucalyptus', a: 0.5, b: 1.6, on: [['koala', 0, 2.56, 0.07, 1.4, 0]] }, { t: 'eucalyptus', a: 4.6, b: 3.6, ry: 2.2, on: [['koala', 0, 2.56, 0.07, 1.3, 2.4]] }, { t: 'waterTank', a: -7.0, b: 5.0 }], with: ['emu', 'pair'], withAt: [-4.5, 1.5] },   // (koalas: two in the gum trees' forks, one come down to the ground; two emus)
   };
+  for (const d of TRACK_DEFS) if (d.zivali && d.zivali.prizori && d.id != null && SCENE[d.id] == null) SCENE[d.id] = d.zivali.prizori;   // (a track's own scenes in its data)
   function pond(g, gH, x, z, r, R, mud) {   // a pool on the ground (it follows it: the scene's spot is near flat), a muddy rim round it; mud: a wallow
     const n = 14, rim = mud ? [0.42, 0.35, 0.25] : [0.36, 0.3, 0.22], wat = mud ? [0.3, 0.23, 0.15] : [0.16, 0.27, 0.3], pts = [];
     for (let k = 0; k < n; k++) { const a = k / n * TAU, rr = r * (0.82 + 0.3 * R()); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
@@ -774,13 +798,29 @@
   }
 
   /* ---------------- the build: World.life(o) at the end of every world's build ---------------- */
+  const ONE_RUN = { trebevic: 1 };   // (one run of draws for all the steps, as it was: the user chose its 78 animals where they stand; so do the frozen tracks, pending: true)
+  // which run of draws a track's glades take (absent: 0): chosen so that its number of animals stays within ten of what it was before each step had its own
+  const GLADE_RUN = {
+    aguascalientes: 22, balea: 7, bathurst: 23, bikernieki: 4, buriram: 21, canaries: 7, caracoles: 18, chamarel: 10, ella: 16, hakone: 23, isalo: 17, izoard: 19, kagerod: 11,
+    kanaba: 7, kildare: 7, killar: 10, koror: 4, krasnahorka: 18, llogara: 20, lombok: 3, mapileng: 17, nring: 3, pembrey: 21, portomoniz: 18, quezaltepeque: 10, rastro: 1, rbring: 20, riohondo: 4,
+    sakhir: 18, sacalobra: 12, santoantao: 10, savusavu: 16, seoul: 21, sosnova: 19, spa: 16, tianmen: 10, tuzla: 11, ujarras: 17, vaoala: 23, zandvoort: 3,
+  };
   const LIVE_R = 150;   // (a live one farther than this from the camera is hidden: one draw call less)
+  // the menu's group 'circuit' (js/menu.js, gr): not a test track, a rally, a descent against the clock or an open road
+  const circuit = (d) => !!d && !d.test && !d.pending && !(d.rally || d.descent && d.timeTrial) && !d.open;
+  // a circuit without animals: one that says so itself (def.noAnimals, js/tracks/<id>.js) or, where World.noAnimals.all is given, one it takes
+  World.noAnimals = (d) => circuit(d) && (!!d.noAnimals || !!(World.noAnimals.all && World.noAnimals.all(d)));
   World.life = function (o) {
     const A = World.api, T = A.T, def = T && T.def; if (!def || def.test || !o || !o.root) return null;
     const Z = ZIV[def.id]; if (!Z || (Z.nizka === false && World.api.LOD.tier === 0)) return null;
-    const LOD = A.LOD, R = A.rng(1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000), gH = o.groundH;
+    // a circuit has no animals (the user's choice of 24. 11. 2026: »dirkališča brez živali«): the scenes' and the animals' glades are cut
+    // and their draws taken as ever (the crowns stay off the road, the rest where it was), but only the things stand in the others; the road and
+    // rally tracks keep their animals. A frozen track (pending) stays as it was
+    const noAnim = World.noAnimals(def);
+    const LOD = A.LOD, SEED = 1777 + [...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) % 100000, gH = o.groundH;
+    let Q = A.rng(SEED); const R = () => Q();   // (the scenes' draws; each step of the glades below then takes its own: a new building moves only the animals round it, not all the way on)
     if (typeof gH !== 'function') return null;
-    const W = World.woods(o), G = occGrid(o, gH, T), chunks = new A.Chunks(256), placed = [], live = [], liveOK = LOD.draw('animals'); let softLive = null;
+    const W = World.woods(o), one = def.pending || ONE_RUN[def.id] || Z.tok, G = occGrid(o, gH, T, !one), chunks = new A.Chunks(256), placed = [], live = [], liveOK = LOD.draw('animals'); let softLive = null;
     const stats = { trees: W.n, things: 0, groups: 0, animals: 0, live: 0, fly: 0, kinds: {}, sizes: { one: 0, pair: 0, herd: 0 }, at: [], scene: null, scenes: [] }, fly = [];   // (fly: the bird that flies off, apart from the live ones: no soft shadow of its own)
     const grp = new THREE.Group(); grp.name = 'life'; o.root.add(grp);
     const slope = (x, z, r) => { const h0 = gH(x, z), d = Math.max(Math.abs(gH(x + r, z) - h0), Math.abs(gH(x - r, z) - h0), Math.abs(gH(x, z + r) - h0), Math.abs(gH(x, z - r) - h0)); return Number.isFinite(d) ? d / r : 9; };
@@ -803,6 +843,7 @@
         }
       }
       if (!a) a = { mode: 'graze', x0: x, z0: z, rad: 0.35 + R() * 0.4, ang0: R() * TAU, per: 9 + R() * 7, ph: R() * 60, stride: Math.max(0.45, len * 0.7) };
+      if (noAnim) return true;   // (its way cut from the trees, its draws taken; no animal)
       a.gz = t.graze; a.rig = t.rig; a.hop = t.hop;
       const m = new THREE.Mesh(t.geo, liveMat(t)); m.scale.setScalar(k); m.castShadow = false; m.receiveShadow = true; m.name = 'life';   // (no hard shadow: its soft one)
       const sm = A.ownRnd(() => { if (!softLive) { softLive = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); softLive.userData.soft = true; }
@@ -829,15 +870,15 @@
       return sp * Math.sqrt(crew.length);
     }
     function stand(g, kk, sc, x, h, z, yaw, graze, hf) {   // one of a herd or alone: baked into its chunk upright, the chunk's shader moves it (graze: as it was, the random draw kept)
-      const r = tplRig(kk), t = r && r.herd; if (!t) return null; const k = sc * 1.15;
+      const r = tplRig(kk), t = r && r.herd; if (!t) return null; const k = sc * 1.15; if (noAnim) { R(); return null; }
       const e = herdPut(g, hf || gH, kk, t, x, h - 0.02, z, yaw, k, 0.9 + R() * 0.16); count(kk); return e;
     }
-    const tally = (crew) => { stats.sizes[crew.length === 1 ? 'one' : crew.length === 2 ? 'pair' : 'herd']++; };
+    const tally = (crew) => { if (noAnim) return; stats.groups++; stats.sizes[crew.length === 1 ? 'one' : crew.length === 2 ? 'pair' : 'herd']++; };
 
     // 1) the track's scenes (sixteen tracks, two on two of them), first: the glades keep away from them. A scene with its place (m, side, b: where
     // it really is) there; the others where the search finds a flat open spot, 200 m or more from the scene before
     const done = [];
-    for (const Sc of [].concat(SCENE[def.id] || [])) {
+    for (const Sc of noAnim ? [] : [].concat(SCENE[def.id] || [])) {
       let c = null;
       if (Sc.m != null) { const s = (T.startS || 0) + Sc.m, i = T.idx(((s % T.len) + T.len) % T.len), bar = Sc.side > 0 ? T.br[i] : T.bl[i], off = Sc.side * (bar + Sc.b);
         c = [0, i, Sc.side, T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, Sc.b]; }
@@ -864,7 +905,7 @@
         if (Sc.pond) { const po = Sc.pond === true ? { a: -2.5, b: 1.5, r: 2.6 } : Sc.pond, [px, pz] = P(po.a, po.b), pg = new A.GB(); pond(pg, gH, px, pz, po.r, R, po.mud);   // (its own mesh, drawn over the ground: NIZKA's ground covered it in places)
           A.ownRnd(() => { const pm = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
             pm.receiveShadow = true; pm.matrixAutoUpdate = false; pm.updateMatrix(); pm.name = 'life'; grp.add(pm); }); }
-        if (Sc.thing) { const t = tpl(Sc.thing), [px, pz] = P(2.5, 3.5), ph = gH(px, pz); if (t && Number.isFinite(ph)) { put(g, t, px, ph - 0.05, pz, toRoad + (R() - 0.5) * 0.4, 1); stats.things++; } }
+        if (Sc.thing) { const t = tpl(Sc.thing), [px, pz] = P(2.5, 3.5), ph = gH(px, pz); if (t && Number.isFinite(ph)) { const yw = toRoad + (R() - 0.5) * 0.4; if (!noAnim) { put(g, t, px, ph - 0.05, pz, yw, 1); stats.things++; } } }
         let up = 0;   // (how high the perched ones sit above the thing's foot: the tests)
         for (const th of Sc.things || []) { const t = tpl(th.t), [px, pz] = P(th.a, th.b), ph = hf(px, pz), yw = toRoad + (th.ry || 0); if (!t || !Number.isFinite(ph)) continue;
           put(g, t, px, ph - 0.05, pz, yw, 1); stats.things++;
@@ -880,21 +921,24 @@
           }
         }
         if (Sc.n) { const crew = company(Sc.kind, R, 'herd', Sc.n), [hx, hz] = Sc.at ? P(Sc.at[0], Sc.at[1]) : [x, z]; tally(crew);
-          herdAt(g, crew, hx, hz, along + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 0.6, Sc.live || 0, Sc.tight || 0.6, hf); stats.groups++; }   // (the scene's herd keeps together)
-        if (Sc.with) { const w = company(Sc.with[0], R, Sc.with[1], Sc.with[2]), [wx, wz] = P(...(Sc.withAt || [-7.5, 3])); tally(w); herdAt(g, w, wx, wz, toRoad + (R() - 0.5) * 1.2, 0, Sc.withAt ? Sc.tight || 0.6 : 0.6, hf); stats.groups++; }
-        placed.push([x, z, 13]); const sc = { kind: Sc.kind, m: Math.round(i * T.ds - (T.startS || 0)), side, x, z, y: +hf(x, z).toFixed(2), g: +gH(x, z).toFixed(2), up }; if (!stats.scene) stats.scene = sc; stats.scenes.push(sc); done.push(sc.m);   // (y: its herd's foot, g: the ground there, up: its perched ones)
+          herdAt(g, crew, hx, hz, along + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 0.6, Sc.live || 0, Sc.tight || 0.6, hf); }   // (the scene's herd keeps together)
+        if (Sc.with) { const w = company(Sc.with[0], R, Sc.with[1], Sc.with[2]), [wx, wz] = P(...(Sc.withAt || [-7.5, 3])); tally(w); herdAt(g, w, wx, wz, toRoad + (R() - 0.5) * 1.2, 0, Sc.withAt ? Sc.tight || 0.6 : 0.6, hf); }
+        placed.push([x, z, 13]); done.push(Math.round(i * T.ds - (T.startS || 0))); if (noAnim) continue;
+        const sc = { kind: Sc.kind, m: Math.round(i * T.ds - (T.startS || 0)), side, x, z, y: +hf(x, z).toFixed(2), g: +gH(x, z).toFixed(2), up }; if (!stats.scene) stats.scene = sc; stats.scenes.push(sc);   // (y: its herd's foot, g: the ground there, up: its perched ones)
         stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, b, Sc.kind]);
       }
     }
 
     // 2) the glades along the road: a thing of the place, or animals as their kind keeps company (alone ones walk or graze)
     const step = (Z.city ? 100 : 36) / LOD.dens / (Z.gost || 1);   // (a try every ~36 m of road: a spot every ~50-80 m, most of them one animal or two; the lower tiers fewer)
-    let nStep = 0;
-    for (let s = L0 + R() * step; s < L1; s += step * (0.7 + R() * 0.6), nStep++) for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
+    // Z.tok (def.zivali.tok, Tatev): the same idea with its own seeds, the glades where they were chosen
+    const SG = SEED + 1000003 * (GLADE_RUN[def.id] || 0), RS = Z.tok ? A.rng(SEED + 7919) : one ? R : A.rng(SG + 1); let nStep = 0;   // (RS: where the steps are, the same whatever stands along the road)
+    for (let s = L0 + RS() * step; s < L1; s += step * (0.7 + RS() * 0.6), nStep++) for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
+      if (!tr && Z.tok) Q = A.rng(SEED + 104729 + nStep * 31); else if (!tr && !one) Q = A.rng(SG + 7919 * (nStep + 1));
       const deep = false;   // (the user: »samo na vidnih mestih«: none deep in the woods any more, all near the road where the chase camera sees them)
       const i = T.idx(((s + (tr ? (R() - 0.5) * step * 0.6 : 0)) % T.len + T.len) % T.len), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i];
       const b = deep ? 30 + R() * 40 : 3.5 + Math.pow(R(), 1.3) * 16, off = side * (bar + b), x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off;   // (near the road: the chase camera looks steeply down, a glade deep in the woods hides under the crowns)
-      const wantThing = Z.t.length && R() < 0.34, kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
+      const wantThing = Z.t.length && R() < (Z.stvari != null ? Z.stvari : 0.34), kind = wantThing ? Z.t[Math.floor(R() * Z.t.length)] : Z.a[Math.floor(R() * Z.a.length)];
       if (!kind) continue;   // (a null in the track's list: that share of the spots stays empty; Buriram, without its buffalo)
       const crew = wantThing ? null : company(kind, R), hr = crew ? HERD_SP((tpl(crew[0][0]) || { size: 1 }).size) * Math.sqrt(crew.length) : 0;
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);
@@ -902,7 +946,7 @@
       if (o.lifeAvoid && o.lifeAvoid(x, z, rr)) continue;   // (a world's own flat ways, which the cells' heights do not show: Buriram's service roads)
       const h = gH(x, z); if (!Number.isFinite(h) || slope(x, z, rr * 0.7) > (wantThing ? 0.32 : 0.55) || !free(x, z, rr)) continue;
       if (Z.dry && def.sea && h < (def.sea.y || 0) + 0.4) continue;   // (Z.dry: none in the sea, def.sea; Koror's lagoon: the hens and the tanks on land)
-      if (occupied(G, gH, cl, x, z, rr) > 1) continue;   // (nothing built there)
+      if (occupied(G, gH, cl, x, z, rr) > 1 || under(G, x, z, rr)) continue;   // (nothing built there)
       const N = near(W, x, z, 9);
       const forest = N.cnt >= 2 && N.dmin < 5.5, open = N.cnt === 0 && near(W, x, z, 22).cnt === 0;
       if (!forest && !(open && Z.open && !wantThing && cl(x, z) > 14)) continue;   // (in the woods; out in the open only where the track's country has open land)
@@ -917,9 +961,8 @@
         tally(crew);
         const walkYaw = Math.atan2(T.tx[i], T.tz[i]) + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 1.0;   // (one alone walks more or less along the road: the chase camera sees it go)
         if (!(alone && R() < 0.6 && goLive(crew[0][0], crew[0][1], x, z, walkYaw))) herdAt(g, crew, x, z, yaw, 0);   // (three in five of those alone walk or graze; the others stand)
-        stats.groups++;
       }
-      placed.push([x, z, rr]); stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, Math.round(b), kind]);   // (where: metres after the start, side, metres beyond the barrier, what)
+      placed.push([x, z, rr]); if (wantThing || !noAnim) stats.at.push([Math.round(i * T.ds - (T.startS || 0)), side, Math.round(b), kind]);   // (where: metres after the start, side, metres beyond the barrier, what)
       break;
     }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), U = { value: 0 }, HM = A.ownRnd(() => herdMats(U)); let herds = 0;   // (ownRnd: the herds' materials do not take the race's random draws)
@@ -936,4 +979,7 @@
   World.woods = (o) => o.woods || (o.woods = woods(o));   // (the woods once per world: World.life's glades cut from it, and the forest of the ambient sounds, js/sfx-okolje.js)
   World.woodsGen = function* (o, late) { if (!o.woods) { const W = yield* woodsGen(o, late); if (!o.woods) o.woods = W; } return o.woods; };   // (the same, in slices)
   World.lifeSoc = SOC; World.lifeScenes = SCENE;
+  // every circuit (the user's choice of 24. 11. 2026: »dirkališča brez živali«); Hiva and Spa say it themselves, in their own change (PR #2077);
+  // but a mountain road that only closes into a loop keeps its animals (def.withAnimals: Hakone, the user's choice of 23. 12. 2026)
+  World.noAnimals.all = (d) => !d.withAnimals && d.id !== 'hiva' && d.id !== 'spa';
 })();

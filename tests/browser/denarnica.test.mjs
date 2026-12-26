@@ -5,7 +5,7 @@
 // Veteran: its own test money (for any car: vetMoney, 9. 11. 2026), the career untouched; a veteran saved before that (248.500) opened
 // again has the new money, one saved since keeps what it has left; Kariera again: 27.500, the KAZE there, the turbo still on the LEV S. The
 // game (index.html): the career's 27.500 and both cars, the LEV S's engine at level 1 on its upgrade screen; the KAZE's aero level 2
-// bought there (its price taken). In the garage again: the career's coins, the KAZE with the parts of that level (the SPORT kit). An
+// bought there (its price taken). In the garage again: the career's coins, the KAZE with the parts of that level (the cheapest: a wing, B665). An
 // owned car the garage has not saved yet: the game's colour (tdgp-settings) in the garage and in the career.
 //   node tests/browser/denarnica.test.mjs
 import { serve, launch, checker } from './lib.mjs';
@@ -60,13 +60,13 @@ try {
     v.mode === 'vet' && v.money === v.vm && v.vm >= 2000000 && c3.money === 27500 && c3.cars.join() === 'levs,kaze' && g.money === 27500 && g.kaze && JSON.stringify(g.turbo) === JSON.stringify(g.want) && g.sel.join() === 'game', JSON.stringify({ v, c3, g }));
 
   // 4b. a veteran saved before 9. 11. 2026 (248.500, no vm) opened again: the new test money (the user need not clear the browser's
-  // data); a veteran saved since (vm 2) keeps what it has left; the career untouched both times; then back to Kariera
+  // data); a veteran saved since (vm 3: B718) keeps what it has left; the career untouched both times; then back to Kariera
   const vet = (money, vm) => page.evaluate(([money, vm]) => { const s = JSON.parse(localStorage.getItem('apex-garage')); s.mode = 'vet'; s.money = money; if (vm) s.vm = vm; else delete s.vm;
     localStorage.setItem('apex-garage', JSON.stringify(s)); }, [money, vm]);
   await page.evaluate(() => document.querySelector('#g-modes [data-mode="vet"]').click()); await run();
   await vet(248500, 0); await garage();
   const o1 = await S(), vm1 = await page.evaluate(() => __garage.vetMoney());
-  await vet(5000, 2); await garage();
+  await vet(5000, 3); await garage();
   const o2 = await S(), c3b = await career();
   await page.evaluate(() => document.querySelector('#g-modes [data-mode="game"]').click()); await run();
   T.check('a veteran saved before (248.500) opened again: the new test money; one saved since keeps its 5.000; the career untouched (27.500)',
@@ -86,11 +86,11 @@ try {
   T.check('the game: the career\'s 27.500 (Kariera · 27.500), the LEV S\'s engine at level 1 on its upgrade screen; the KAZE\'s aero level 2 bought there (its price taken)',
     /27\.500/.test(m0.career) && pm === 1 && c4.upg.kaze.aero === 2 && c4.money < 27500 && c4.money > 0 && c4.cars.join() === 'levs,kaze', JSON.stringify({ m0, pm, c4 }));
 
-  // 6. the garage again: the career's coins, the KAZE with the parts of aero level 2 (the SPORT kit)
+  // 6. the garage again: the career's coins, the KAZE with the parts of aero level 2: a wing worth no more than was paid (B665)
   await garage();
   await page.evaluate(() => __garage.pickCar('kaze')); await run();
-  const k = await page.evaluate(() => { const c = __garage.S.cars.kaze; return { money: __garage.S.money, aero: c.parts.aero, want: __garage.findOpt('aero', 'Sport'), lv: __garage.levels(c.parts), info: Garage3D.info.upg }; });
-  T.check('the garage again: the career\'s coins, the KAZE with the parts of the level the game bought (aero 2: the SPORT kit), drawn so', k.money === c4.money && JSON.stringify(k.aero) === JSON.stringify(k.want) && k.lv.aero === 2 && k.lv.motor === 0 && k.info.aero === 2, JSON.stringify(k));
+  const k = await page.evaluate(() => { const c = __garage.S.cars.kaze; return { money: __garage.S.money, aero: c.parts.aero || null, krilo: c.parts.krilo, worth: c.parts.krilo && __garage.price('krilo', c.parts.krilo[0], c.parts.krilo[1], 'kaze'), lv: __garage.levels(c.parts), info: Garage3D.info.upg }; });
+  T.check('the garage again: the career\'s coins, the KAZE with the parts of the level the game bought (aero 2: a wing, worth what was paid), drawn so', k.money === c4.money && !k.aero && !!k.krilo && k.worth === 27500 - c4.money && k.lv.aero === 2 && k.lv.motor === 0 && k.info.aero === 2, JSON.stringify(k));
 
   // 7. an owned car the garage has not saved yet (the LEV S, no garage entry): in the game's colour (tdgp-settings, green 5) in the
   // garage and so kept in the career, not the garage's first colour for it; the KAZE's as it was (the review of 4. 11. 2026)

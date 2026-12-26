@@ -125,7 +125,7 @@ window.MenuCar = (function () {
     const M = Core.heirOf ? Core.heirOf(M0) : M0;
     drop();
     const v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe === undefined ? true : spec.stripe, spec.deli);   // (the garage's parts and stripes on it)
-    if (spec.deli && Render.oldMountFit) Render.oldMountFit(v, M, spec.deli, spec.color);   // (an old loft body's parts are a layer over it: KAZE RS, BURJA R7, VIHAR V8, STRELA EV)
+    if (spec.skoda && Render.garageQuiet) Render.garageQuiet(v, spec.skoda, { m: M, color: spec.color, num: spec.num || 0, stripe: spec.stripe !== false });   // (as its last race left it, till the garage repairs or washes it)
     if (!spec.num && v.dec) v.dec.visible = false;
     if (v.blob) v.blob.visible = false;   // (the race's blob: the menu's own shadow instead, shade)
     const rig = Render.garageTrailer ? Render.garageTrailer(v, M) : null;   // (a semi-trailer straight behind it, the TITAN CISTERNA's tank: the rig in the button, docs/titan-cisterna.md)
@@ -433,7 +433,7 @@ window.MenuCar = (function () {
   }
 
   /* ---------------- the menu's side ---------------- */
-  const keyOf = (spec) => spec.id + '|' + spec.color + '|' + (spec.num || 0) + '|' + (spec.stripe === undefined ? '' : spec.stripe) + '|' + (spec.deli ? JSON.stringify(spec.deli) : '');   // (the car again when the garage changed it)
+  const keyOf = (spec) => spec.id + '|' + spec.color + '|' + (spec.num || 0) + '|' + (spec.stripe === undefined ? '' : spec.stripe) + '|' + (spec.deli ? JSON.stringify(spec.deli) : '') + '|' + (spec.skoda ? JSON.stringify(spec.skoda) : '');   // (the car again when the garage changed it or a race damaged it)
   function attach(el, spec, cb) {
     if (cb) onFail = cb;
     if (!supported() || !init()) return false;
@@ -559,5 +559,9 @@ window.MenuCar = (function () {
     return { right: +(right / Math.max(1, nR)).toFixed(4), car: +(inCar / Math.max(1, nC)).toFixed(4), col: right ? [r, gg, b].map(v => +(v / right / 255).toFixed(3)) : null, rows: Math.round(rows / 255), px: [o.width, o.height], shade };
   }
   const cover = () => cov, watch = (fn) => { watcher = fn || null; };
-  return { supported, attach, detach, rest, live, placed, info, sample, snap, cover, watch, alpha };
+  // (tests) the car as drawn: its body's triangles (the garage's parts are in them), a sum of its points (a dent moves them), its dust and
+  // its broken lamps
+  function look() { if (!car) return null; const g = car.v.body.geometry, a = g.attributes.position.array; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i]);
+    return { id: car.M.id, key, tris: (g.index ? g.index.count : a.length / 3) / 3, sum: +s.toFixed(3), dirt: car.v.dirtU ? +car.v.dirtU.value.toFixed(3) : 0, luc: Array.from(car.v.lightBroken || []).filter(Boolean).length }; }
+  return { supported, attach, detach, rest, live, placed, info, look, sample, snap, cover, watch, alpha };
 })();

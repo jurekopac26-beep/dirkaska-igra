@@ -30,6 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Quezaltepeque', rainP: 0.28,
     grassNat: 0.25, lawn: [0.96, 1.04, 0.9],
     zivali: { a: ['cow', 'egret'], t: ['palmHut'], open: true },
+    ptice: 'jastreb',   // (the birds over it: the black vulture, circling; BIRD_KIND in js/render.js, the sources in docs/ptice.md)
     // the rain by the game's season (js/game.js RAIN_S; rainP above: the year's): the days with rain (1 mm or more) in the normals 1991-2020
     // of the valley's station (Ilopango, ~25 km east; NOAA / MARN): 101 a year; May-August 60 of 123 (the game's summer), September-October
     // 31 of 61 (autumn), November-April 10 of 181 (winter: the dry season)

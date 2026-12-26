@@ -113,10 +113,16 @@
     // cycleway=lane: a cycle lane's line 1.3 m in from each edge, a full line between the directions where one of them has two lanes, dashes
     // between the lanes of one direction; the widths are not in OSM). The lines lie on the road's own two triangles (0.03 m over them), not on
     // the ground under them. soft (m): a way under snow, cut to steps and strips this wide, 0.9 m skirts down into the snow at its edges, so
-    // its light band is not broken by the ground.
-    function ribbon(pts, w, col, lift, bank, lines, mk, soft) {
-      const Q = [], stp = soft || 5, hw = w / 2;   // (the line cut to steps)
-      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / stp)); for (let j = 0; j < n; j++) Q.push([lerp(ax, bx, j / n), lerp(az, bz, j / n)]); }
+    // its light band is not broken by the ground. Where a bank passes the opening of a car park's bank (sk.berm) it is left out over the
+    // opening's width and rises to its height over the next 1.2 m; a road's only on the car park's side.
+    // heap: the two banks along a line as one heap of snow, flat on top (no trough between them).
+    const OPEN = (sk.berm || []).map((b) => [b[2], b[3], b[4] / 20]), along = (o, ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; return [(o[0] - ax) * ux + (o[1] - az) * uz, (o[1] - az) * ux - (o[0] - ax) * uz, L]; };   // ([m along a line to the opening's middle, m to its side, the line's length])
+    function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap) {
+      const Q = [], BK = [], stp = soft || 5, hw = w / 2;   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
+      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / stp)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
+        const o = bank ? OPEN.find((q) => { const [u, v, L] = along(q, ax, az, bx, bz); return u > 0 && u < L && Math.abs(v) < 6; }) : null, [u, v, L] = o ? along(o, ax, az, bx, bz) : [0, 0, 1];
+        if (o) { for (const e of [-o[2] - 1.2, -o[2], o[2], o[2] + 1.2]) if (u + e > 0 && u + e < L) ts.push((u + e) / L); ts.sort((a, b) => a - b); }
+        for (const t of ts) { if (o) BK[Q.length] = [w < 1 ? 0 : Math.sign(v), Math.max(0, Math.min(1, (Math.abs(t * L - u) - o[2]) / 1.2))]; Q.push([lerp(ax, bx, t), lerp(az, bz, t)]); } }
       Q.push(pts[pts.length - 1]); let n = 0;
       const xz = (j, o) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [Q[j][0] - (b[1] - a[1]) / L * o, Q[j][1] + (b[0] - a[0]) / L * o]; };
       const at = (j, o, l) => { const [x, z] = xz(j, o); return [x, gy(x, z) + l, z]; };
@@ -129,7 +135,8 @@
           up(at(j, -hw - 0.9, -0.15), at(j + 1, -hw - 0.9, -0.15), L1, L0, col); up(R0, R1, at(j + 1, hw + 0.9, -0.15), at(j, hw + 0.9, -0.15), col);
         } else up(L0, L1, R1, R0, col);   // (quadUp: the triangles L0 L1 R1 and L0 R1 R0)
         if (bank) for (const sd of [-1, 1]) {   // (the bank: up from the edge to its top 1 m out, down to the snow 2.4 m out)
-          const t = sd * (hw + 1.0), f = sd * (hw + 2.4), A = sd > 0 ? R0 : L0, B = sd > 0 ? R1 : L1, Ct = at(j, t, bank), Dt = at(j + 1, t, bank), Ef = at(j, f, 0), Ff = at(j + 1, f, 0);
+          const hk = (i) => { const b = BK[i]; return b && (!b[0] || b[0] === sd) ? b[1] * bank : bank; }, h0 = hk(j), h1 = hk(j + 1); if (h0 + h1 < 0.01) continue;   // (the opening)
+          const t = sd * (hw + 1.0), f = sd * (hw + 2.4), A = heap ? at(j, 0, h0) : sd > 0 ? R0 : L0, B = heap ? at(j + 1, 0, h1) : sd > 0 ? R1 : L1, Ct = at(j, t, h0), Dt = at(j + 1, t, h1), Ef = at(j, f, 0), Ff = at(j + 1, f, 0);
           if (sd > 0) { up(A, B, Dt, Ct, C.bank); up(Ct, Dt, Ff, Ef, C.bank); } else { up(Ct, Dt, B, A, C.bank); up(Ef, Ff, Dt, Ct, C.bank); }
         }
         if (lines) {
@@ -150,13 +157,14 @@
       st.road += kind === 0 ? ribbon(P, w, C.road, 0.08, 1.1, 2, MK.get(i)) : ribbon(P, w, C.packed, 0.1, kind === 1 ? 0.7 : 0, 0, null, kind === 2 ? 2.5 : 0);
     });
     for (const sd of sk.side || []) st.side += ribbon(pairs(sd), 10, C.side, 0.22, 0, 0, null, 2.5);   // the ring's other ways: under snow, its banks across them
-    for (const pk of sk.park || []) {   // the car parks: packed snow on 4 m cells, banks of ploughed snow at their edges
+    const BERM = new Map((sk.berm || []).map((b) => [b[0], b[1] / 10]));
+    for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 4 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
       const poly = pairs(pk); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
       for (let x = x0; x < x1; x += 4) for (let z = z0; z < z1; z += 4) {
         if (!API.inPoly(poly, x + 2, z + 2) || !free(x + 2, z + 2)) continue;
         up([x, gy(x, z) + 0.05, z], [x, gy(x, z + 4) + 0.05, z + 4], [x + 4, gy(x + 4, z + 4) + 0.05, z + 4], [x + 4, gy(x + 4, z) + 0.05, z], C.packed); st.park++;
       }
-      st.park += ribbon(poly.concat([poly[0]]), 0.01, C.packed, 0.04, 0.9, 0);
+      st.park += ribbon(poly.concat([poly[0]]), 0.01, C.packed, 0.04, BERM.get(i) || 0.9, 0, null, 0, BERM.has(i));
     }
 
     // the pistes: marker poles (1.8 m, the piste's colour by its difficulty: green, blue, red, black) along an area's edge every 22 m, along
@@ -306,12 +314,11 @@
       } },
   });
   World.keep('NR', 'envalira');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.envalira = (scene, tex, opts) => {
-    const out = World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.envalira = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
       if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.setRGB(ICE[0], ICE[1], ICE[2]);
     }
     return out;
-  };
+  });
 })();

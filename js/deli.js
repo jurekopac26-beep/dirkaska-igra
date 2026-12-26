@@ -40,7 +40,8 @@ var DELI = (function () {
   // m: { x: the roof's rear edge, w: the roof's half width there, part: the spoiler's part id, s: its size (1: KOLIBRI's; chords,
   // heights, thicknesses), top: [[x, y] ...] the top it stands on along x, flat across (a truck's roof deflector; default: the roof, K.topY),
   // or [[x, wt, yt, cr] ...] crowned across as a loft's sections (a lid that is a skin of its own, SKAKAČ's),
-  // front: as far forward as the prototype's fin (16) may reach (the roof ahead of it the sunroof's, the scoop's, the aerials': MIŠKA's) }
+  // front: as far forward as the prototype's fin (16) may reach (the roof ahead of it the sunroof's, the scoop's, the aerials': MIŠKA's),
+  // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it) }
   function krilo(K, n, m) {
     const P = K.paint, X0 = m.x, W = m.w, k = m.s || 1, kz = W / 0.565, X = (a) => X0 + a * k, Yo = (b) => Y0 + b * k;   // (k: sizes along and up, kz: across)
     const TOP = m.top, at = (q, z) => q.length > 2 ? q[2] + q[3] * Math.min(1, Math.max(0, (q[1] - Math.abs(z || 0)) / (q[1] * 0.62))) : q[1];   // ([x, wt, yt, cr]: crowned across as a loft's section)
@@ -77,7 +78,7 @@ var DELI = (function () {
         if (big) K.rect(xt - 0.007 * k, RY(X0, 0.3 * kz) + kick - 0.012 * k, 0, 0.32 * kz, 0.014 * k, K.rgb(0xb0100c), { dir: '-x' });
         break; }
       case 3: case 4: {   // lok: a bow-shaped blade over the roof's edge on two swept legs (karbonski: in carbon, a red line on its legs)
-        const col = n === 4 ? CF : P, zl = W - 0.03 * kz, yb = Yo(0.07), f = foil(X(0.03), yb, 0.2 * k, 7, 0.026 * k);
+        const col = n === 4 ? CF : P, zl = Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(0.07), f = foil(X(0.03), yb, 0.2 * k, 7, 0.026 * k);
         wing(f, zl, col, { arch: 0.035 * k });
         for (const sd of [-1, 1]) { const z = sd * zl;
           plate([[X(0.26), RY(X(0.24), z) - 0.004], [X(0.02), RY(X(0.02), z) - 0.004], [X(-0.17), yb - 0.035 * k], [X(-0.19), yb + 0.03 * k], [X(0.02), yb + 0.03 * k]], z, col, 0.02 * k);

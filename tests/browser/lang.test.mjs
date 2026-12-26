@@ -17,7 +17,7 @@ try {
   // the Slovenian left on what is shown (the screen on show, the HUD in a race, the toast): words with č, š, ž but the names of the
   // drivers, the tracks and the places; and Slovenian words
   const slovene = (extra) => page.evaluate((extra) => {
-    const names = new Set(['Vršič', 'Kovač', 'Slovenščina']);   // (the language switch names Slovenian in Slovenian)
+    const names = new Set(['Vršič', 'Slovenščina']);   // (the language switch names Slovenian in Slovenian)
     for (let k = 0; k < 20; k++) for (const w of Core.aiDriver(k).name.split(/\s+/)) names.add(w);
     for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);   // (the names of the vehicles stay as they are: MIŠKA, JEŽEK E ...)
     const parts = [...document.querySelectorAll('.screen.show')].map(e => e.innerText);
@@ -26,7 +26,7 @@ try {
     const words = text.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
     const sl = new Set(['je', 'za', 'se', 'pri', 'od', 'ki', 'ni', 'ga', 'tvoj', 'tvoja', 'tvoje', 'proga', 'progo', 'dirka', 'dirko', 'krog', 'kroga', 'krogi', 'krogov', 'mesto', 'nazaj', 'naprej', 'vklop', 'izklop', 'nastavitve',
       'prvenstvo', 'kariera', 'lestvica', 'avto', 'voznik', 'gume', 'dež', 'suho', 'zavora', 'plin', 'kamera', 'začni', 'izberi', 'ponovi', 'glavni', 'meni', 'naj', 'čas', 'rekord', 'točke', 'zmaga', 'cilj']);
-    return [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))];
+    return [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))];
   }, extra || null);
 
   // 1. the title
@@ -116,9 +116,9 @@ try {
 
   // 6b. a vehicle of the fleet: the MIŠKA (Small cars, its engine at the back) on the car screen; then the KAZE RS in a race destroyed
   //     (wreckCar): VEHICLE DESTROYED with Retire on the HUD, the pause with View the car and Retire, the first tap asks (Really retire?
-  //     and the toast), the second retires: the results with Retired; nowhere a Slovenian word. (The KAZE RS: no parts that come off, so
-  //     no wheel rule; a vehicle with them, the MIŠKA too, is under it since 1. 11. 2026, game.js WHEEL_RULE: its wreck loses its wheels
-  //     and the game is over, GAME OVER, wheels.test.mjs)
+  //     and the toast), the second retires: the results with Retired; nowhere a Slovenian word. (The wheel rule, since 24. 12. 2026
+  //     on the KAZE RS too, taken off here, as in cars-ui.test.mjs: the screen of a race without it, a time trial's; under it the wreck
+  //     loses its wheels and the game is over, GAME OVER, wheels.test.mjs)
   await act('to-title'); await page.waitForTimeout(200);
   await page.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'miska'); g.onAction('to-car'); }); await page.waitForTimeout(300);
   const f6 = await page.evaluate(() => ({ cat: document.getElementById('car-cat').textContent, desc: document.getElementById('car-desc').textContent, strip: [...document.querySelectorAll('#car-strip .car-chip b')].map(b => b.textContent).join('/') }));
@@ -127,7 +127,7 @@ try {
   await page.evaluate(() => { window.__game.S.car = 0; });   // (the KAZE RS, as the title below expects too)
   await startTrack(page, 'jezero');
   const w6 = await page.evaluate(async () => { const g = window.__game, P = g.race.player, raf = () => new Promise(q => requestAnimationFrame(q));
-    g.pause(); g.sim(5, true); Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await raf();
+    g.pause(); g.sim(5, true); if (P.wreck) P.wreck.rule = null; Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await raf();
     for (let i = 0; i < 150 && !document.getElementById('h-wreck').classList.contains('show'); i++) { P.vx = P.vz = 0; await raf(); }   // (a slow machine: the banner comes with the first HUD frame after the wreck, not always within six; the car held still: with damage »Samo videz« the banner comes only once it stands)
     return { car: P.m.id, title: document.getElementById('h-wreck-t').textContent, btn: document.getElementById('btn-retire').textContent, show: document.getElementById('h-wreck').classList.contains('show') }; });
   const sW = await slovene(['hud']);
@@ -172,14 +172,14 @@ try {
     await gp.waitForFunction(() => { const l = document.getElementById('g-load'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => {});
     await gp.waitForTimeout(1500);
     const g9 = await gp.evaluate(() => {
-      const names = new Set(['Vršič', 'Kovač', 'Slovenščina']);
+      const names = new Set(['Vršič', 'Slovenščina']);
       if (typeof Core !== 'undefined') for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);   // (a const, never on window)
       const sl = new Set(['je', 'za', 'se', 'pri', 'ki', 'ni', 'izberi', 'nazaj', 'naprej', 'avto', 'kariera', 'brezplačno', 'najemi', 'proga', 'progo', 'kovanci', 'zvok', 'prej', 'potem', 'preskoči']);
       const words = document.body.innerText.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
       const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => { const t = a.split(/\s+/).filter(w => !names.has(w)).join(' '); return /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(t); });   // (a car's own name, MIŠKA, is no Slovenian word)
       return { lang: document.documentElement.lang, modes: document.getElementById('g-modes').textContent, track: document.getElementById('g-track').textContent,
         go: document.getElementById('g-go').textContent, prev: document.getElementById('g-prev').getAttribute('aria-label'),
-        sl: [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
+        sl: [...new Set(words.filter(w => !names.has(w) && (/[čšžČŠŽ]/.test(w) || sl.has(w.toLowerCase()))))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
     });
     await gctx.close();
     T.check('the garage in English: Career / Free, Choose a track, "Previous car", no Slovenian word or label on the page, no Slovenian through tr()', g9.lang === 'en' && /Career/.test(g9.modes) && /Free/.test(g9.modes) &&

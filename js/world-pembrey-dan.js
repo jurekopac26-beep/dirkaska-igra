@@ -139,7 +139,8 @@
     {
       const pit = T.def.pit, PSD = pit && pit[0] < 0 ? -1 : 1, se = pit ? pit[2] + 30 : 180;
       for (const [d, col, band] of [[0, RED, WHITE], [7, WHITE, [0.95, 0.75, 0.1]]]) {
-        for (const ex of [6, 9, 12]) { const p = pt(se + d, PSD, ex); if (ok(p.x, p.z, 2.6, 3) && !(LK.link && LK.link(p.x, p.z, 2.4))) { rescue(p.x, p.z, p.rot, col, band); break; } }
+        for (const ex of [6, 9, 12, 15, 18, 21, 24]) { const p = pt(se + d, PSD, ex); if (ok(p.x, p.z, 2.6, 3) && !(LK.link && LK.link(p.x, p.z, 2.4)) && !(LK.sand && LK.sand(p.x, p.z, 2.8))) {   // (nor on the sand between the links)
+          rescue(p.x, p.z, p.rot, col, band); break; } }
       }
       const s5 = 1372, sd = outside(s5); for (let s = s5 - 30; s > s5 - 90; s -= 6) { const p = pt(s, sd, 8); if (ok(p.x, p.z, 2.6, 4)) { rescue(p.x, p.z, p.rot + PI, RED, WHITE); break; } }
     }

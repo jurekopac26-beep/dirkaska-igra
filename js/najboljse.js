@@ -61,7 +61,7 @@ const Najboljse = (function () {
       T.query(x, z, hint, q); hint = q.i;
       S.t[j] = f[0]; S.s[j] = q.s - T.startS; S.v[j] = f[o + 4]; S.b[j] = f[o + 6] & 7;
       const h = f[o + 3], dot = Math.cos(h) * q.tx + Math.sin(h) * q.tz, cr = Math.cos(h) * q.tz - Math.sin(h) * q.tx;
-      const i = q.a, edge = T.wAt(i) + (T.curb && T.curb[i] ? T.curbW || 1.5 : 0);
+      const i = q.a, edge = T.wAt(i) + ((T.kerbLR ? T.kerbLR[q.d > 0 ? 1 : 0] : T.curb || [])[i] ? T.curbW || 1.5 : 0);
       if (Math.abs(q.d) > edge + RULES.offM) S.off[j] = 1;
       if (j > 0) {
         const dt = S.t[j] - S.t[j - 1], g = F[j - 1], dx = x - g[o], dz = z - g[o + 2];

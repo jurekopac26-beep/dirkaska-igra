@@ -128,7 +128,10 @@
   function popravljeno(s) { const d = dirkaOf(s); if (!d || !(d.k >= 0.005)) return null;
     return { dmg: 0, cona: {}, lost: [], kolesa: NIC4(), praske: 0, dirka: { k: d.k, blato: d.blato || 0, scr: 0, udarci: [], lost: [], luc: NIC4(), okna: NIC4(), wl: 0, roof: 0, dmg: 0, dz: NIC4(), cd: NIC4() } }; }
   function oprano(s) { const d = dirkaOf(s); if (!d) return s || null; if (prazen(s)) return null; return Object.assign({}, s, { dirka: Object.assign({}, d, { k: 0, blato: 0 }) }); }
-  const prazen = (s) => !s || !(s.dmg > 0.005 || CONE.some(k => s.cona && s.cona[k] > 0.005) || (s.lost && s.lost.length) || (s.kolesa && s.kolesa.some(Boolean)) || s.praske > 0.005);
+  // (tudi najrahlejši udarec ali praska z dirke je škoda: Matej 24. 12. 2026, »vidijo tudi manjše praske, udrtine«)
+  const prazen = (s) => !s || !(s.dmg > 0.005 || CONE.some(k => s.cona && s.cona[k] > 0.005) || (s.lost && s.lost.length) || (s.kolesa && s.kolesa.some(Boolean)) || s.praske > 0.005 ||
+    (dirkaOf(s) && ((Array.isArray(s.dirka.udarci) && s.dirka.udarci.length > 0) || s.dirka.scr > 0.005 ||
+      (Array.isArray(s.dirka.sledi) && s.dirka.sledi.length > 0) || (Array.isArray(s.dirka.strgi) && Math.max(s.dirka.strgi[0], s.dirka.strgi[1]) >= 0.005))));   // (sledi, strgi: sledi udarcev in praske ob boku)
   // posnetek škode na avtu garaže (cv.spec.skoda; brez njega je avto cel)
   function uporabi(THREE, cv) {
     const gd = cv.gd; if (!gd) return; const v = cv.v, K = cv.kit, s = prazen(cv.spec.skoda) ? null : cv.spec.skoda, c = s && s.cona || null;

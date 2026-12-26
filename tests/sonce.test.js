@@ -12,7 +12,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 
 const FV = '#ifdef USE_FOG\n\tfogDepth = - mvPosition.z;\n#endif';
 const lib = { basic: { uniforms: { fogColor: { value: 0 } } }, depth: { uniforms: {} } };
-const ctx = vm.createContext({ Render: { ext: {}, buildWorld() {} }, Math, Float32Array, WeakMap, isFinite,
+const ctx = vm.createContext({ Render: { ext: {}, buildWorld() {} }, World: { build: () => ({}) }, Math, Float32Array, WeakMap, isFinite,
   THREE: { ShaderChunk: { fog_vertex: FV, fog_pars_vertex: '', fog_pars_fragment: '', fog_fragment: '#ifdef USE_FOG\n\tx;\n#endif' }, ShaderLib: lib, UniformsLib: { fog: { fogColor: { value: 0 } } } } });
 for (const f of ['render-sonce.js', 'render-megla.js', 'render-nebo.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f), 'utf8'), ctx);
 const S = ctx.Render.ext.sonce, M = ctx.Render.ext.megla, NB = ctx.Render.ext.nebo;
@@ -82,6 +82,17 @@ for (const d of defs) {
 }
 // the shader chunk: the haze added to the fog's chunks once, the uniforms shared
 check('the fog chunks carry the haze, its uniforms one shared value', /hzV/.test(ctx.THREE.ShaderChunk.fog_vertex) && /hzV\.a/.test(ctx.THREE.ShaderChunk.fog_fragment) && lib.basic.uniforms.hzP.value === M.U.hzP && ctx.THREE.UniformsLib.fog.hzP.value === M.U.hzP && !lib.depth.uniforms.hzP);
+
+// the rubber's highlight (N8) follows the world last built, however it is built: the real js/render.js takes the world by World.build, both in
+// one piece (Render.buildWorld) and in steps (Render.buildWorldSteps, the game's way since #2309), so here a build is one call of World.build
+{
+  const src = fs.readFileSync(path.join(REPO, 'js', 'render.js'), 'utf8'), at = src.indexOf('function* buildWorldSteps('), nx = src.indexOf('\n  function ', at);
+  check('js/render.js builds in steps through World.build', at > 0 && /\bWorld\.build\(scene, track,/.test(src.slice(at, nx)));
+  const scene = { add() { } }, W = ctx.World, sun = { def: defs[0] }, plain = { def: { id: 'x' } }, test = { def: { ...defs[0], test: true } };
+  const spec = () => { const c = { setRGB(r) { this.r = r; } }; const o = { name: 'rubberline', userData: { m: { specular: c } } }; scene.add(o); scene.add(o); c.setRGB(1, 1, 1); return c.r; };   // (added twice: the factor once)
+  const got = [plain, sun, sun, plain, test, sun].map(t => { W.build(scene, t); return spec(); });
+  check('the rubber\'s highlight: SPEC_K once on a real-sun track, whole on any other, whichever came before', got.join() === [1, S.SPEC_K, S.SPEC_K, 1, 1, S.SPEC_K].join(), got.join(', '));
+}
 
 console.log(`\n${bad ? 'FAILED' : 'PASSED'}: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);

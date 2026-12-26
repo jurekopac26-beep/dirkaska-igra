@@ -38,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       over: { doorL: { lx: 0.25 }, doorR: { lx: 0.25 }, mirrorL: { lx: 0.44 }, mirrorR: { lx: 0.44 } } },   // (the cab's doors and mirrors ahead of the middle)
     // where the garage's parts go (js/deli.js, look units): the head lamps where the round lamps are, in the lamps' parts; the rims on its
     // six wheels (no wing: the bed is open, the cab's roof carries the rack; no roof scoop: its mouth would stand right behind the light bar,
-    // the snorkel breathes for the engine; no boot lid: the bed is open)
+    // the snorkel breathes for the engine; the bed's tailgate is the lid, K115)
     mounts: {
       zarometi: { x: 2.955, y0: 1.12, lean: 0, zc: 0.74, yc: 1.12, s: 0.45, hosts: ['headL', 'headR'], depth: 0.04, shape: ROUND, bulge: 0, ringW: 0.01, socket: 'host' },
       platisca: {},
@@ -64,6 +64,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       streha: { x0: -0.5, x1: 0.45, xf: 0.42, xr: -0.52, back: -0.5, wr: 0.7 },
       antena: { x: -0.45, z: 0.6, fin: [-0.5, -0.44], side: true, front: [0.42, 0.5], whip: 0.3, part: 'body' },
       zaluzije: { x0: -0.725, y0: 1.5, x1: -0.683, y1: 2.04, w: 0.7, part: 'body' },
+      // (K115) the bed's tailgate as the lid (face: its upright panel between the lamps); no wing: the bed is open, the tailgate's
+      // top edge is 4 cm thin (a wing's feet would hang over the bed), the roof carries the rack
+      prtljaznik: { x: [-3.05, -3.05], face: [-3.048, 0.82, 1.34], w: 0.78, part: 'tailgate' },
       // (js/deli/bok.js) the mirrors on the doors' front corners; the doors from the B-pillar to the fender
       ogledala: { x: 1.32, y: 1.64, z: 1.14, w: 0.18, h: 0.24, d: 0.15, z0: 1.015 },
       vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.84, crease: [0.98, 1.25] },
@@ -165,6 +168,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.flare = (x, r0, r1, z0, z1, col, o) => flare(x, r0, r1, z0, z1, col, Object.assign({}, o, { n: 4 }));
           try { K.deli(id, () => {}); } finally { K.cyl = cyl; K.flare = flare; } };
         K.part('body', () => { six('aero'); for (const id of ['streha', 'antena', 'zaluzije', 'auspuh', 'zmigavci', 'vlecne_kljuke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {}); });
+        K.part('tailgate', () => K.deli('prtljaznik', () => {}));   // (K115: none stock)
         for (const id of ['crte', 'nalepke']) K.deli(id, () => {});   // (outside the body part: each on the panel under it, the bonnet's lift with it)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin (the driver's place left); the
         //      V8 in the bay. Nothing stands higher than the old plain seats' backs did (front 1.60, the bench 1.52) and nothing hangs
@@ -186,6 +190,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.face([[-0.66, 0.757, 0.98], [1.5, 0.757, 0.98], [1.5, 0.757, -0.98], [-0.66, 0.757, -0.98]], CARP, IN);
           for (const sd of [-1, 1]) K.face([[0.66, 0.762, sd * 0.45 + 0.24], [1.3, 0.762, sd * 0.45 + 0.24], [1.3, 0.762, sd * 0.45 - 0.24], [0.66, 0.762, sd * 0.45 - 0.24]], PL2, IN);
           sides(0.42, 0.755, 0, 1.96, 0.12, 0.34, CARP, CARP, 'rlt', IN);
+          face([[1.5, 0.757, -0.98], [1.5, 0.757, 0.98], [1.5, 1.06, 0.98], [1.5, 1.06, -0.98]], CARP, [-1, 0, 0], IN);   // the toe board up to the dashboard's lower edge (the doors open: no gap at the feet)
           // the dashboard: one skin across, its face upright over the knees, its top under the cowl's; the binnacle over the two big
           // dials on the driver's side (their rims, the scales' ticks, the needles), the centre stack (the vents, the radio with its lit
           // display and knobs, the heater's three knobs, the row of switches for the locks), the round vents at the ends, the glovebox's
@@ -217,7 +222,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
             const rings = []; for (let i = 0; i <= 9; i++) { const a = i / 9 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
-            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.05, 0), at(a, R - rr, 0), 0.013, PL2, inn());
+            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.05, 0), at(a, R - rr, 0), 0.013, PL2, inn({ n: 3 }));
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.025), 0.055, PL, inn({ n: 6, capB: null }));
             K.cyl(at(0, 0, 0.025), at(0, 0, 0.35), 0.032, PL, inn({ n: 5, capA: null, capB: null }));
             K.bar(at(0, 0, 0.1), at(0, 0.21, 0.07), 0.009, PL3, inn({ n: 3 })); }

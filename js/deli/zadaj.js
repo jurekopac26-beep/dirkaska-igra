@@ -18,6 +18,7 @@
                   w its half width; part: the lid's; face: [x, y0, y1], the lid on the tail's upright panel instead of the loft's top (its x, from
                   y0 up to y1; x0 then unused, x1 the window's foot: RAKETA's, whose loft ends in an upright cap); cells: a curved lid's pieces
                   along it, per unit of t (none: one; JASTREB's deck, 6: no chord under its crown)
+                  under: an element that lies over the lid ('zaluzije': MODRAS's louvres on its engine cover): with it fitted, the lid's ducktail off
      vlecne_kljuke: { f: [x, y, z], r: [x, y, z] }   the tow points on the bumpers' faces (front: bumperF, rear: bumperR); underLamps: true, the front
        arrow's place under the rally lamps in front of the nose (MIŠKA's, its tow point on an overrider): with them fitted, no front arrow;
        underPod: true, the front point behind a lamp pod over the bumper's face (relijske_luci 13-16, RAKETA's): with one fitted, none in front;
@@ -67,10 +68,16 @@
           glass(0, 0, W, H, CHR, 0.0005); lit(0, 0, W - 0.012, H - 0.012);
           for (const v of [-0.07, 0, 0.07]) det(0, v, W - 0.014, 0.007, [0.3, 0.03, 0.03]); break;
         case 2:   // dimljene: smoked glass over all of it, the red lamp and the indicator dim behind it
-          glass(0, 0, W, H, SMK); lit(0, -0.03, W - 0.04, H * 0.55); det(0, 0.105, W - 0.04, 0.04, AMBD); break;
+          // (a room lower than KOLIBRI's 30 cm: the indicator and the lamp inside it, not over the body above the glass)
+          glass(0, 0, W, H, SMK); lit(0, Math.max(-0.03, H * 0.275 + 0.004 - H / 2), W - 0.04, H * 0.55); det(0, Math.min(0.105, H / 2 - 0.024), W - 0.04, 0.04, AMBD); break;
         case 3:   // prozorne: clear glass, chrome bowls, two round red lamps, the indicator's bulb
-          glass(0, 0, W, H, CLR); for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
-          disc(0, 0.115, 0.022, AMB, DP); break;
+          glass(0, 0, W, H, CLR);
+          if (W > H && H < 0.274) {   // (a low wide room: the lamps side by side, the indicator at the outer end, all inside the glass)
+            const q = Math.min(1, (H / 2 - 0.006) / 0.052, (W - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, u0 = -0.138 * q;
+            for (const u of [u0 + r, u0 + 3 * r + g]) { disc(u, 0, r, CHR, SP - 0.001); litR(u, 0, 0.08 * q); }
+            disc(u0 + 4 * r + 2 * g + 0.022 * q, 0, 0.022 * q, AMB, DP); break; }
+          for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
+          disc(0, Math.min(0.115, H / 2 - 0.025), 0.022, AMB, DP); break;   // (the indicator inside a room lower than KOLIBRI's)
         case 4:   // okrogle: four round lamps (two a side) in a black panel, chrome rings
           glass(0, 0, W, H, HOUS); for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
@@ -231,7 +238,7 @@
     // a patch of the top (t0..t1, z0..z1), in pieces across where the crown bends; out: the side it faces (up the normal)
     const patch = (t0, t1, z0, z1, col, lift) => { const nc = m.cells ? Math.max(1, Math.round((t1 - t0) * m.cells)) : 1;   // (cells: a curved lid in pieces along it)
       if (nc > 1) { for (let j = 0; j < nc; j++) patch1(t0 + (t1 - t0) * j / nc, t0 + (t1 - t0) * (j + 1) / nc, z0, z1, col, lift); return; } patch1(t0, t1, z0, z1, col, lift); };
-    const patch1 = (t0, t1, z0, z1, col, lift) => { const zs = [z0]; for (const z of [-0.38 * W, 0.38 * W]) if (z > z0 + 0.01 && z < z1 - 0.01) zs.push(z); zs.push(z1);
+    const patch1 = (t0, t1, z0, z1, col, lift) => { const zs = [z0], zb = m.crease || 0.38 * W; for (const z of [-zb, zb]) if (z > z0 + 0.01 && z < z1 - 0.01) zs.push(z); zs.push(z1);
       for (let i = 0; i < zs.length - 1; i++) { const a = pt(t0, zs[i], lift), b = pt(t0, zs[i + 1], lift), c = pt(t1, zs[i + 1], lift), d = pt(t1, zs[i], lift), nn = nrm((t0 + t1) / 2);
         const q = [a, b, c, d], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], cx = u[1] * v[2] - u[2] * v[1], cy = u[2] * v[0] - u[0] * v[2];
         K.face(cx * nn[0] + cy * nn[1] < 0 ? q.reverse() : q, typeof col === 'function' ? col(i) : col); } };
@@ -248,7 +255,8 @@
     const frame = (col, k) => { if (!XG) return; patch(1.02, 1.98, -W + 0.004, -W + 0.004 + k, col, 0.005); patch(1.02, 1.98, W - 0.004 - k, W - 0.004, col, 0.005); patch(1.9, 1.98, -W + 0.004, W - 0.004, col, 0.005); };
     const rivets = (col) => { if (!XG) return; for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) { const p = pt(1.12 + i * 0.24, sd * (W - 0.03), 0.007); K.rect(p[0], p[1], p[2], 0.012, 0.012, col, { dir: '-x' }); } };
     // its lip spoiler at the lid's front edge (a hatch: the window's foot), across, its ends tapered
-    const lip = (col, big) => { const k = big ? 1.6 : 1.2, rings = [-W + 0.01, -W + 0.06, W - 0.06, W - 0.01].map((z, i) => { const e = i % 3 ? 1 : 0.5, b = pt(0.97, z, 0.002), nn = nrm(0.97), up = [-nn[1], nn[0]];
+    const lip = (col, big) => { if (m.wing && K.fitted && K.fitted.krilo) return;   // (wing: the garage's wing stands over the lid's edge: with one fitted, no lip)
+      const k = big ? 1.6 : 1.2, rings = [-W + 0.01, -W + 0.06, W - 0.06, W - 0.01].map((z, i) => { const e = i % 3 ? 1 : 0.5, b = pt(0.97, z, 0.002), nn = nrm(0.97), up = [-nn[1], nn[0]];
       return [[b[0] + up[0] * 0.02, b[1] + up[1] * 0.02], [b[0] + nn[0] * 0.05 * k * e, b[1] + nn[1] * 0.05 * k * e + 0.012 * k], [b[0] + nn[0] * 0.044 * k * e + up[0] * 0.03 * k, b[1] + nn[1] * 0.044 * k * e + up[1] * 0.03 * k], [b[0] + up[0] * 0.045, b[1] + up[1] * 0.045]].map(([x, y]) => [x, y, z]); });
       K.skin(rings, col, col, col); };
     // the quick-release pins: a disc and its clip at the lid's lower corners (and the window's upper ones)
@@ -263,7 +271,9 @@
     const blank = (col, slot) => { if (!XG) return; patch(1.0, 2.0, -W + 0.004, W - 0.004, col, 0.0045); if (slot) patch(1.55, 1.85, -W * 0.55, W * 0.55, [0.3, 0.36, 0.44], 0.0055); };
     const stripe = (col) => { patch(0.04, 0.07, -W + 0.02, W - 0.02, col, 0.0055); patch(0.93, 0.96, -W + 0.02, W - 0.02, col, 0.0055); patch(0.07, 0.93, -W + 0.02, -W + 0.045, col, 0.0055); patch(0.07, 0.93, W - 0.045, W - 0.02, col, 0.0055); };
     const woodie = () => { const A = [0.6, 0.4, 0.21], B = [0.5, 0.32, 0.16]; grid(1, 8, (i, j) => j % 2 ? A : B); frame((i) => i % 2 ? A : B, 0.06); };
-    const big = (col) => { lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+    const big = (col) => { if (m.under && K.fitted[m.under]) return;   // (under: the element fitted over the lid, MODRAS's louvres on its engine cover: no ducktail up through it)
+      if (m.wing && K.fitted && K.fitted.krilo) return;
+      lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
     K.part(m.part || 'trunk', () => {
       switch (n) {
         case 1: iron([0.45, 0.46, 0.48]); garnish(DK); break;                                                       // jekleni: bare iron, welded

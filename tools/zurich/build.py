@@ -276,7 +276,8 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width], lamps: [x, z] (within 150 m), trees: [x, z,
    kind: l lime, p plane, m maple, k horse chestnut, c conifer, b broadleaved, '' untagged, crown: diameter_crown m, 0 untagged], woods: [kind b, c or x mixed
    (leaf_type), [x, z, ...] ring]}; trams:
-   the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py); rf: the real roofs within 75 m, a string a bld row ('' none), packed as
+   tools/zurich/stavbe.py says (source: swisstopo, swissBUILDINGS3D 3.0). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -322,6 +323,8 @@ def build_world():
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
+    bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
+    if len(RF) != len(J['bld']): RF = []
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
@@ -344,6 +347,7 @@ def build_world():
         'street': STREET,
         'roof': ROOF,
         'fac': FAC,
+        'rf': RF,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'zurich.js'); open(path, 'w').write(src)

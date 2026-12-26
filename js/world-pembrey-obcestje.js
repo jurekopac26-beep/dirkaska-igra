@@ -66,6 +66,10 @@
     [2,1.75,57.2,130.8,49.6,135.3,8.4,201.2,1.3,205.4,-9.3,204.1,-14.8,201.2,-15.9,195.2,-11.4,186.5,8.1,149.5,21.1,133,34.5,129.6,57.2,130.8]
   ];
   // GENERATED: end
+  // SANDS: the run-off of sand between the link to the shorter loop and the lawn beside it, on the right at 170-185 m, about 15 x 23 m
+  // (OpenStreetMap way 1546857179, raceway=run-off; x0, z0, ...). It lies past the
+  // cars' reach (13.2 m from the centre line beside the acceleration lane), but for a tip of 0.7 m at 184-186 m: only for the look
+  const SANDS = [[100.8,-155.3,100.8,-152.3,102,-146,104.9,-139.5,108.7,-135.2,114.6,-132.6,116.2,-132.3]];
   // the colour over the asphalt's picture: the circuit's other tarmac, the service roads and the aisles (a shade darker), the pads (asphalt
   // faded lighter than the circuit's, or concrete: the asphalt's picture lit up to a pale grey), the sand and dust blown over the edges
   const LINK = [0.92, 0.92, 0.94], ROAD = [0.88, 0.88, 0.9], PD_ASP = [1.02, 1.02, 1.04], PD_CON = [1.75, 1.72, 1.64], SAND = [1.3, 1.22, 0.98];
@@ -83,19 +87,30 @@
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const segD = (S, x, z) => { let d = 1e9; for (const [ax, az, vx, vz, l2] of S) { const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / l2)); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
   // the builder's camps (up to 8 m each way from their middle) keep off the paddock's two lawns, and off the service roads outside the pads, so
-  // none ends at a tent (LK.lotOk). LK.lawn, LK.link: within m of a lawn, of the circuit's other tarmac (for js/world-pembrey-dan.js)
+  // none ends at a tent (LK.lotOk). LK.lawn, LK.link, LK.sand: within m of a lawn, of the circuit's other tarmac, of the sand (for js/world-pembrey-dan.js)
   const WSEG = WAYS.map(W => { const S = []; for (let k = 2; k + 3 < W.length; k += 2) { const vx = W[k + 2] - W[k], vz = W[k + 3] - W[k + 1]; S.push([W[k], W[k + 1], vx, vz, vx * vx + vz * vz || 1]); } return S; });
   const GPOLY = LAWNS.map(Q => pairs(Q, 0)), within = (PS) => (x, z, m) => PS.some(P => A.inPoly(P, x, z) || A.polyDist(P, x, z) < m);
-  LK.lawn = within(GPOLY); LK.link = within(LPOLY);
+  LK.lawn = within(GPOLY); LK.link = within(LPOLY); LK.sand = within(SANDS.map(Q => pairs(Q, 0)));
   const lotOk0 = LK.lotOk;
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
   const base = LK.extra;
-  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
+  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; footShade(o.out); return st; };
+
+  // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
+  // the dark edge lies out on the ground and the foot is clear. Turned round on this track's own strips, once, before the first frame (as
+  // js/world-kagerod.js; nothing to do once the shared picture is put right)
+  function footShade(out) {
+    const d = out.dyn, e0 = d.ext; let done = false;
+    d.ext = (t, car, cam, race) => {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) e0(t, car, cam, race);
+    };
+  }
 
   function lay(o) {
     const { root, exclPush, excluded, CR, tex } = o, { RB, nrGround, nrNear, rbVerge } = A, T = A.T;
-    const st = { ways: 0, wayM: 0, padCells: 0, linkCells: 0, joins: 0, cut: 0, meshes: 0 };
+    const st = { ways: 0, wayM: 0, padCells: 0, linkCells: 0, sandCells: 0, joins: 0, cut: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // the builder's own ground (its garages, stands, screens and camps, kept clear of the trees before this): the ways keep off it, the links
@@ -103,8 +118,8 @@
     // it is laid (so `excluded` while laying is the builder's alone)
     const later = [], keep = (x, z, r) => later.push(x, z, r), free = (x, z) => !(excluded && excluded(x, z));
     // what is laid on the ground goes into a mesh per 120 m square, so three.js leaves out of the frame what is out of view
-    const TILE = 120, tiles = new Map();
-    const rbAt = (x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true)); return rb; };
+    const TILE = 120, tiles = new Map(), sandRb = new RB(true); let toSand = false;
+    const rbAt = (x, z) => { if (toSand) return sandRb; const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true)); return rb; };
     // the verge's height above the road at the distance d from the centre line (the builder's rows: the lap's edge ... the barrier + 3.2 m)
     const vergeH = (pr, d) => { for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) { const a = pr[k - 1], b = pr[k], t = Math.max(0, (d - a[0]) / (b[0] - a[0] || 1)); return a[1] + (b[1] - a[1]) * t; } return -9; };
     // the ground's height, by the barrier never below the verge's sheet
@@ -211,10 +226,12 @@
     const linkAt = (me) => (x, z) => { const f = 0.93 + 0.14 * patch(x, z), d = segD(LSEG[me], x, z), e = Math.max(0, 1 - d / 1.4); return mix(LINK.map(c => c * f), SAND, e * (0.25 + 0.5 * patch(x * 2.3 + 90, z * 2.3))); };
     LINKS.forEach((Q, me) => drape(Q, 2, linkAt(me), 0.12, 3, 2, (x, z) => { keep(x, z, 1.6); st.linkCells++; if (hash(Math.floor(x), Math.floor(z)) < 0.25 && near(x, z, 45)) CR.avoid(x, z, 1.8); }));
     for (const Q of PADS) drape(Q.slice(1), 4, padAt, 0.07, 3, 1.5, (x, z) => { keep(x, z, 3); st.padCells++; });
+    // the sand, as the gravel traps' (js/world-rbring.js: the same picture, scale and colour), a little lower than the links, so their edge lies on it
+    toSand = true; for (const Q of SANDS) drape(Q, 2, (x, z) => { const f = 0.95 + 0.1 * patch(x * 1.7 + 40, z * 1.7); return [0.84 * f, 0.8 * f, 0.7 * f]; }, 0.1, 8, 2, (x, z) => { keep(x, z, 1.8); st.sandCells++; if (near(x, z, 45)) CR.avoid(x, z, 1.8); }); toSand = false;
 
     // where a link meets the lap: its outline cut to the verge's own triangles (rbVerge: from the lap's edge, or its kerb, to 3.2 m past the
     // barrier), so the tarmac lies on the verge from the lap on, under the barrier, which stays (closed for the race: the driving is as it
-    // was); not over the pit lane, nor a gravel trap, except beside the lane into and out of the pits (T.pitLead: tarmac, no trap there)
+    // was); not over the pit lane, nor a gravel trap (there only from the barrier out, so the tarmac does not end in teeth before it), except beside the lane into and out of the pits (T.pitLead: tarmac, no trap there)
     const N = T.N, box = LPOLY.map(P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]);
     const rowOf = (i, side) => {
       const pr = rbVerge(i, side), kerb = T.curbS ? T.curbS[side > 0 ? 1 : 0][i] : T.curb[i], o0 = T.w + (kerb ? T.curbW : -0.05), bar = pr[2][0], o1 = Math.max(o0 + 0.05, T.w + 1.2);
@@ -223,12 +240,12 @@
     };
     const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
     for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
-      const j = (i + 1) % N, gr = side > 0 ? T.gravR : T.gravL, lead = side === PSD && !!T.pitLead && T.pitLead(i * T.ds) >= 0; if (!lead && (gr[i] || gr[j])) continue;
+      const j = (i + 1) % N, gr = side > 0 ? T.gravR : T.gravL, lead = side === PSD && !!T.pitLead && T.pitLead(i * T.ds) >= 0, trap = !lead && (gr[i] || gr[j]);
       const pit = T.pitAt && T.pitAt(i * T.ds); if (pit && side === (pit.sd || 1)) continue;
       const x = T.px[i] + T.nx[i] * side * 12, z = T.pz[i] + T.nz[i] * side * 12;
       const hit = LINKS.map((_, k) => k).filter(k => x > box[k][0] - 20 && x < box[k][2] + 20 && z > box[k][1] - 20 && z < box[k][3] + 20); if (!hit.length) continue;
       const ra = rowOf(i, side), rb2 = rowOf(j, side), rn = Math.sign(T.nx[i] * T.tz[i] - T.nz[i] * T.tx[i]);
-      for (let q = 0; q + 1 < ra.length; q++) for (const t of [[ra[q], ra[q + 1], rb2[q + 1]], [ra[q], rb2[q + 1], rb2[q]]]) {
+      for (let q = trap ? 4 : 0; q + 1 < ra.length; q++) for (const t of [[ra[q], ra[q + 1], rb2[q + 1]], [ra[q], rb2[q + 1], rb2[q]]]) {
         const [a, b, c] = t, det = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]); if (det * side * rn < 1e-3) continue;   // (folded over inside a tight bend)
         const hAt = (px, pz) => { const u = ((px - a[0]) * (c[2] - a[2]) - (pz - a[2]) * (c[0] - a[0])) / det, v = ((b[0] - a[0]) * (pz - a[2]) - (b[2] - a[2]) * (px - a[0])) / det; return a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v; };
         for (const k of hit) {
@@ -247,6 +264,7 @@
       if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-asphalt'; root.add(m); st.meshes++;
     }
+    if (!sandRb.empty) { const m = new THREE.Mesh(sandRb.geometry(), new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-sand'; root.add(m); st.meshes++; }
     st.wayM = Math.round(st.wayM);
     return st;
   }

@@ -20,11 +20,12 @@
 
   // the mouths: d the tunnel's place along the lap (m after the start line), p the mouth, n the tunnel's axis out of it, r the service road
   // from the mouth on (OSM), up its rise, over the service road that passes over the cut behind the wall (metres from the start line, x east, z south)
+  // (edge: how near the barrier js/world-tuzla.js draws the road that passes over, tzRoads' cut: 4 m, the inner road of OSM's w498098082 1.5 m)
   const MOUTHS = [
     { d: 862, p: [611.1, -433.5], q: [607, -359.4], up: 0, r: [612.7, -441.6, 610.8, -449.7, 605.9, -458.4, 599.9, -465.2, 594.9, -469.2, 581.9, -476.8], over: [498.2, -438.9, 581, -430.1, 661, -419.2, 670.9, -418.7] },
     { d: 862, p: [607, -359.4], q: [611.1, -433.5], up: 0.11, r: [597.2, -234.3], over: [551, -363.5, 571.8, -364.9, 593, -365.1, 613.7, -363.3, 749.7, -346.3] },
     { d: 4466, p: [-407.1, -190.4], q: [-378, -139.2], up: 0, r: [-412.4, -201.5, -429.6, -232.1], over: [-332.3, -226.2, -385.4, -196.8, -461.5, -156.7] },
-    { d: 4466, p: [-378, -139.2], q: [-407.1, -190.4], up: 0.11, r: [-356.9, -97.2, -342.9, -52.2, -337.9, -28.3], over: [-350.2, -166.8, -360.6, -161.4, -372.7, -152.6, -508.7, -81.6] }
+    { d: 4466, p: [-378, -139.2], q: [-407.1, -190.4], up: 0.11, r: [-356.9, -97.2, -342.9, -52.2, -337.9, -28.3], over: [-350.2, -166.8, -360.6, -161.4, -372.7, -152.6, -508.7, -81.6], edge: 1.5 }
   ];
   const CLEAR = 5.2, FLAT = 8, BACK = 11.5, SIDE = 1, REACH = 70;   // (m: under the track; half the floor's width, what the 8 m ground mesh needs under a 5 m road; how far the cut goes on behind the wall, a cell's diagonal; the sides' run for 1 m of height; the longest cut)
   const OPEN = [3, 4.2];   // (half the opening's width, its height)
@@ -148,7 +149,7 @@
       }
     }
     // the service road over it, as js/world-tuzla.js draws it (5 m of asphalt, 8 cm over the ground), only where the ground under it is cut and 6 m on;
-    // a piece none of whose rows js/world-tuzla.js draws (tzRoads: no road within 4 m past the barriers plus half its width) is left out: it
+    // a piece none of whose rows js/world-tuzla.js draws (tzRoads: no road within M.edge, 4 m, past the barriers plus half its width) is left out: it
     // would begin and end in the grass, the land over the cut is enough there
     const R = M.over, W = []; let al = 0;
     for (let k = 2; k < R.length; k += 2) {
@@ -156,7 +157,7 @@
       for (let q = k === 2 ? 0 : 1; q <= n; q++) {
         const x = R[k - 2] + dx * q / n, z = R[k - 1] + dz * q / n; if (q) al += l / n;
         if (Math.hypot(x - M.p[0], z - M.p[1]) > 34) { W.push(null); continue; }
-        const nn = nrNear(x, z), base = !(nn.i >= 0 && nn.dd < 6.5);
+        const nn = nrNear(x, z), base = !(nn.i >= 0 && nn.dd < (M.edge || 4) + 2.5);
         const row = [-2.5, 0, 2.5].map((e) => { const px = x + ux * e, pz = z + uz * e; return [px, natH(px, pz) + 0.1, pz]; });
         W.push({ row, al, base, cut: row.some((p) => p[1] - nrGround(p[0], p[2]) > 0.12) });
       }

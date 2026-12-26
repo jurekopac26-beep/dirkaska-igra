@@ -17,7 +17,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const def = C.TRACKS.find(d => d.id === 'hakone'), T = new C.Track(def);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const at = (d) => (((T.startS + d) % T.len) + T.len) % T.len;   // (metres after the start line -> s)
-const BASE = 97.3;   // (the start line's height above the sea: tools/menu-lens.js BASE, the terrain's dem.base)
+const BASE = 94.17;   // (the start line's height above the sea: tools/menu-lens.js BASE, the terrain's dem.base)
 const alt = (d) => T.hy[T.idx(at(d))] + BASE;
 
 // 1. the track: a closed lap of 26.8 km, one lap, the start line at the origin, 100 cars from a flying start, its names
@@ -29,13 +29,13 @@ check('track: the lap 26.5-26.9 km (the real road 26.8 km), the start line at th
 check('field: the Circuit race 99 rivals from a flying start (100 cars), a full field of 20 rivals at least in every other race',
   def.raceRivals === 99 && def.flyStart === true && def.rivals === 20, `raceRivals ${def.raceRivals}, flyStart ${def.flyStart}, rivals ${def.rivals}`);
 
-// 2. the heights: from 97 m at the start to the road's top (~874 m: the surface model ~880) at ~13.4 km, down to Moto-Hakone (~790 m) and the
+// 2. the heights: from 94 m at the start to the road's top (~874 m: the surface model ~880) at ~13.4 km, down to Moto-Hakone (~790 m) and the
 // old road back to Yumoto; grades within the caps, the hairpins flatter than the legs
 {
   let iT = 0; for (let i = 0; i < T.N; i++) if (T.hy[i] > T.hy[iT]) iT = i;
   const dTop = ((iT * T.ds - T.startS) % T.len + T.len) % T.len, top = T.hy[iT] + BASE;
   const nmT = T.names.find(q => q.n === 'Vrh · 874 m'), nmM = T.names.find(q => q.n === 'Moto-Hakone');
-  check('heights: the start at 97 m, the top of the road 870-885 m at 13.2-13.5 km (the HUD\'s "Vrh · 874 m" within 150 m of it), Moto-Hakone 770-810 m, the lowest point near Sanmaibashi (85-95 m)',
+  check('heights: the start at 94 m, the top of the road 870-885 m at 13.2-13.5 km (the HUD\'s "Vrh · 874 m" within 150 m of it), Moto-Hakone 770-810 m, the lowest point near Sanmaibashi (85-95 m)',
     Math.abs(alt(0) - BASE) < 0.5 && top > 870 && top < 885 && dTop > 13200 && dTop < 13500 && nmT && Math.abs(nmT.d - dTop) < 150 && nmM && alt(nmM.d) > 770 && alt(nmM.d) < 810 &&
     Math.min(...T.hy) + BASE > 84 && Math.min(...T.hy) + BASE < 96,
     `start ${alt(0).toFixed(1)} m, top ${top.toFixed(1)} m at ${Math.round(dTop)} m, Moto-Hakone ${nmM ? alt(nmM.d).toFixed(0) : '-'} m, lowest ${(Math.min(...T.hy) + BASE).toFixed(1)} m`);
@@ -99,13 +99,13 @@ const HP = def.hairpins || [];
 }
 
 // 7. the scenery's data: the terrain round the road (dem: its zero the start line's height) and the land cover (lc)
-check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 97.3 m) and the land cover (lc, 16 m cells) cover the whole lap',
+check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 94.17 m) and the land cover (lc, 16 m cells) cover the whole lap',
   def.dem && def.dem.cell === 32 && Math.abs(def.dem.base - BASE) < 0.05 && def.lc && def.lc.cell === 16 &&
   T.px.every((x, i) => x > def.dem.x0 && x < def.dem.x0 + def.dem.nx * 32 && T.pz[i] > def.dem.z0 && T.pz[i] < def.dem.z0 + def.dem.nz * 32), `dem ${def.dem.nx} x ${def.dem.nz}, lc ${def.lc.nx} x ${def.lc.nz}`);
 { // the altitudes the HUD, the splits and the flyover show (def.alt on a closed lap: the start line's and the height above it, 1:1)
   const a0 = T.altAt(T.hy[T.startIdx]), aTop = T.altAt(T.hy[T.idx(at(13372))]), aBot = T.altAt(Math.min(...T.hy));
-  check('altitudes: the start line 97 m, the top of road 1 (13.4 km) 874 m +-10, the lowest point 85 m (def.altBot), the menu\'s climb 777 m', def.alt[0] === 97 && def.alt[1] === 97 && def.altTop === 874 &&
-    Math.abs(a0 - 97) < 0.5 && Math.abs(aTop - 874) < 10 && def.altBot === 85 && Math.abs(aBot - 85) < 2, `start ${a0.toFixed(1)} m, top ${aTop.toFixed(1)} m, lowest ${aBot.toFixed(1)} m`);
+  check('altitudes: the start line 94 m, the top of road 1 (13.4 km) 874 m +-10, the lowest point 85 m (def.altBot), the menu\'s climb 780 m', def.alt[0] === 94 && def.alt[1] === 94 && def.altTop === 874 &&
+    Math.abs(a0 - 94) < 0.5 && Math.abs(aTop - 874) < 10 && def.altBot === 85 && Math.abs(aBot - 85) < 2, `start ${a0.toFixed(1)} m, top ${aTop.toFixed(1)} m, lowest ${aBot.toFixed(1)} m`);
 }
 
 // 8. the game's Circuit race: 100 cars from the flying start's column (FLY_T 3 s), the player at its back on the autopilot (rescued when stuck, as

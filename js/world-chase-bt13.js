@@ -32,7 +32,7 @@
      zelene blazine (llareta), balvani«. At the barrier's foot the coirón's yellow tufts, sparse on the bare scree; behind them the tufts,
      low shrubs and here and there a llareta's olive cushion, the fine pale gravel between; further out the tufts in loose groups. Nothing
      in Portillo, on the snow or on the steep faces. */
-  LOOK.caracoles = { seed: 13201, st: ['coiron', 'grm', 'llareta', 'kamenje'],
+  LOOK.caracoles = { fade: true, seed: 13201, st: ['coiron', 'grm', 'llareta', 'kamenje'],
     edge: { ok: (c, sl) => c === 1 && sl < 0.9 ? 0.6 : (c === 0 || c === 2) && sl < 0.8 ? 0.3 : 0, n: [1, 3],
       put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.26 + h * 0.2, 0.36 + h * 0.3, vary(mix3(S.c.coiron, S.c.dry, R() * 0.6), R, 0.03), R, 5); S.st.coiron++; } },
     mid: { ok: (c, sl) => (c === 1 || c === 2) && sl < 1.0 ? 0.6 : c === 0 && sl < 0.9 ? 0.25 : 0, n: [1, 3], litter: 0.45, lit: 'grav', lr: [0.8, 1.6], ln: 'kamenje',

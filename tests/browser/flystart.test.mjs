@@ -51,12 +51,12 @@ try {
   // online) and the flying start's (only the countdown: flyThree, flyTwo, flyOne, flyGo; no lights in them): every line of the pools, the game's
   // own and every road's, with a field of 22 and of 100: filled in, no gaps, a capital after a full stop
   const lines = await page.evaluate(() => {
-    Comm.setEnabled(true); Comm.setSpeech(true); const out = [], flyOut = [], r0 = Math.random, own = ['introPass', 'goPass'];
+    Comm.setEnabled(true); Comm.setSpeech(true); const out = [], flyOut = [], r0 = Math.random, own = ['introPass', 'goPass', 'intro', 'introOne', 'go'];   // (a circuit's own: intro, introOne, go)
     for (const d of Core.TRACKS) if (d.comm) for (const k of own) if (d.comm[k]) Comm.addLines(k + '@' + d.id, d.comm[k]);
     const fly = ['flyThree', 'flyTwo', 'flyOne', 'flyGo'], keys = ['intro', 'introOne', 'introPass', 'goPass'].concat(fly, Core.TRACKS.filter(d => d.comm).flatMap(d => own.filter(k => d.comm[k]).map(k => k + '@' + d.id)));
     for (const n of [22, 100]) for (const key of keys) {
       const len = (key.includes('@') ? Core.TRACKS.find(d => d.id === key.split('@')[1]).comm[key.split('@')[0]] : null), L = len ? len.length : 8;
-      for (let i = 0; i < L; i++) { Math.random = () => (i + 0.5) / L; const it = Comm.say(key, { track: 'Vršič', laps: 2, grid: Comm.ordinal(n), cars: Comm.words(n), rivals: Comm.words(n - 1) }, 9); if (it) out.push(it.text), fly.includes(key) && flyOut.push(it.text); }
+      for (let i = 0; i < L; i++) { Math.random = () => (i + 0.5) / L; const it = Comm.say(key, { track: 'Vršič', laps: 2, run: 'two laps', grid: Comm.ordinal(n), cars: Comm.words(n), rivals: Comm.words(n - 1) }, 9); if (it) out.push(it.text), fly.includes(key) && flyOut.push(it.text); }
     }
     Math.random = r0; Comm.stop(); Comm.setEnabled(false);
     return { avail: Comm.available(), n: out.length, bad: [...new Set(out)].filter(t => /[{}]|\s[,.!?]|\s\s|^\s|[.!?] [a-z]|[Tt]hirteen cars|[Tt]welve rivals/.test(t)), fly: [...new Set(flyOut)], flyBad: flyOut.filter(t => /[Ll]ights|[Gg]reen/.test(t)),

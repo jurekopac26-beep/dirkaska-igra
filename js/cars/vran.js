@@ -40,8 +40,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         hood: { lx: 0.63, y: 1.25 }, bumperF: { lx: 0.98, y: 0.5 }, bumperR: { lx: -0.9, y: 0.42 },
         fenderL: { h: 0.13 }, fenderR: { h: 0.13 }, quarterL: { h: 0.14 }, quarterR: { h: 0.14 } } },
     // where the garage's parts go (js/deli.js, look units): the head lamps in the place of the slim lamps in the nose (every option in
-    // their outline, SLIM), in the lamps' parts; the rims. No wing (krilo: a box of a hardtop that lifts off, no lid under a wing's feet) and no
-    // boot lid (prtljaznik: the tailgate opens sideways with the spare wheel on it); no skirts in the aero kit (the rock sliders are there)
+    // their outline, SLIM), in the lamps' parts; the rims. The wing (krilo) over the hardtop's rear edge and the
+    // boot lid (prtljaznik) a panel on the tailgate's face under its window (it opens sideways with the spare wheel on it); no skirts in the aero kit (the rock sliders are there)
     mounts: {
       zarometi: { x: 2.262, y0: 0.99, lean: 0, zc: 0.64, yc: 0.99, s: 0.42, hosts: ['headL', 'headR'], shape: SLIM, bulge: 0, ringW: 0.008 },
       platisca: {},
@@ -55,6 +55,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.414, 0.58, 0.78], nose: [2.288, 0.92], intake: [2.42, 0.52, 0.84, 0.05], roof: [0.42, 0.86], pod: [2.258, 0.78, 1.02, 0.34], foot: 0.69, feet: 0.3 },
       // the tail: the slim lamps in their black surrounds (the light strip over the rear window), the exhaust under the bumper's left end,
       // the tow points in the shackles' places, the flaps behind the wheels, the slats over the tailgate's window
+      krilo: { x: -2.02, w: 0.8, part: 'body', s: 1.3 },   // (over the hardtop's rear edge, above the tailgate's window)
+      prtljaznik: { x: [-2.1, -2.08], w: 0.78, part: 'tailgate', face: [-2.104, 0.74, 1.42] },   // (the tailgate's face under its window, behind the spare wheel)
       zadnje_luci: { x: -2.084, zc: 0.76, yc: 0.95, w: 0.08, h: 0.24, hosts: ['tailL', 'tailR'], bar: { x: -2.103, y: 1.87, w: 0.6, h: 0.03, part: 'tailgate' } },
       auspuh: { x: -2.2, y: 0.34, z: 0.55, r: 0.045, len: 0.16, part: 'body', drum: 0.567, pipe: 0.5, valve: true, hang: 0.622 },
       vlecne_kljuke: { f: [2.42, 0.6, 0.56], r: [-2.22, 0.52, 0.62] },
@@ -63,7 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the flat roof behind the light bar: the sunroof, the scoop, the aerials (the hardtop's)
       streha: { x0: -2.0, x1: 0.36, xf: 0.32, xr: -1.4, part: 'body' },
       stresna_zajemalka: { x: 0.22, z: 0, part: 'body' },
-      antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], front: [0.24, 0.62], whip: -0.6, part: 'body' },
+      antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], finW: -1.8, front: [0.24, 0.62], whip: -0.6, part: 'body' },   // (finW: with the garage's wing over the hardtop's rear edge the rear aerials ahead of its blade, between its feet)
       // the sides: the mirrors, the doors (both of a side one part; the front one's window frame), the filler's cap on the right quarter
       ogledala: { x: 0.72, y: 1.33, z: 0.98, w: 0.07, h: 0.14, d: 0.1, z0: 0.918 },
       vrata: { x: [-0.95, 0.75], y: [0.66, 1.2], handle: [0.5, 1.1, 0.937, 0.12, 0.03], win: [[-0.07, 0.01], [0.49, 0.01], [0.49, 0.99], [-0.07, 0.99]], frame: [-0.08, -0.04, 0.95, 1.0], rub: 0.84, crease: [0.74, 0.98], rubSide: true },
@@ -186,7 +188,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('tailgate', () => {
           K.rect(-2.103, 1.64, 0, 1.2, 0.4, G, { dir: '-x' });
           K.rect(-2.102, 1.1, 0.62, 0.12, 0.04, B, { dir: '-x' });
+          K.deli('prtljaznik', () => {});   // (stock: none; the garage's panel on the tailgate's face: mounts.prtljaznik)
         }, { hinge: [[-2.1, 0.72, -0.86], [-2.1, 1.85, -0.86]] });
+        K.part('body', () => K.deli('krilo', () => {}));   // (stock: none; the garage's wing over the hardtop's rear edge: mounts.krilo)
         K.part('tailgate', () => {
           K.tyre(-2.245, 0.98, 0, { axis: 'x', face: -1, w: 0.28 });
         }, { sub: 'spare' });
@@ -232,6 +236,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the carpet over the floor (the load bay's too); the bulkhead between the cabin and the engine bay (plastic towards the seats, the
           // body's steel towards the V8)
           face([[-2.03, 0.635, 0.82], [0.75, 0.635, 0.82], [0.75, 0.635, -0.82], [-2.03, 0.635, -0.82]], CARP, [0, 1, 0], IN);
+          // the rear wheels' housings in the load bay (the rear doors open: no way through to the wheels beside the bench): the wall to the
+          // door, the wall to the load, the shelf over the wheel
+          for (const sd of [-1, 1]) { const z0 = sd * 0.66, z1 = sd * 0.9;
+            face([[-1.0, 0.635, z0], [-1.0, 0.635, z1], [-1.0, 1.0, z1], [-1.0, 1.0, z0]], PL, [1, 0, 0], IN);
+            face([[-2.03, 0.635, z0], [-1.0, 0.635, z0], [-1.0, 1.0, z0], [-2.03, 1.0, z0]], PL, [0, 0, -sd], IN);
+            face([[-2.03, 1.0, z0], [-1.0, 1.0, z0], [-1.0, 1.0, z1], [-2.03, 1.0, z1]], CARP, [0, 1, 0], IN); }
           { const fw = (x) => [[x, 0.635, -0.82], [x, 0.635, 0.82], [x, 0.76, 0.87], [x, 1.24, 0.87], [x, 1.24, -0.87], [x, 0.76, -0.87]];
             face(fw(0.757), PL, BK, IN); face(fw(0.772), K.shade(P, 0.55), [1, 0, 0], IN); }
           // the dashboard: one upright skin across, its top under the cowl's; the dials' pod on it in front of the driver (left: two dials
@@ -316,7 +326,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const s of sides) face(q[s], col, N[s], IN); };
           // the crankcase, the bell housing back to the bulkhead
           face([[0.72, -0.14], [0.72, 0.14], [0.78, 0.19], [0.88, 0.14], [0.88, -0.14], [0.78, -0.19]].map(([y, z]) => [1.9, y, z]), IRN, [1, 0, 0], IN);
-          K.cyl([1.2, 0.79, 0], [0.8, 0.77, 0], 0.13, ALD, inn(hi ? 8 : 6, { r2: 0.1 }));
+          K.cyl([1.2, 0.79, 0], [0.8, 0.77, 0], 0.13, ALD, inn(hi ? 7 : 5, { r2: 0.1 }));
           for (const sd of [-1, 1]) {
             face([[1.2, 0.88, sd * 0.14], [1.9, 0.88, sd * 0.14], [1.9, 0.78, sd * 0.19], [1.2, 0.78, sd * 0.19]], IRN, [0, 0.4, sd], IN);
             slab(sd, 1.2, 1.9, 0.08, 0.08, 0.26, 0.08, IRN, 'oif');                     // the bank, its head and the bronze valve cover (Visoki: a rib along it)
@@ -341,8 +351,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(1.38, 1.2, 0, 0.34, 0.22, [0.03, 0.03, 0.03], rd('y'));
           // the front of the engine: the timing cover, the crank's, the water pump's and the alternator's pulleys, the belt round them
           box6(1.895, 1.935, 0.74, 1.0, -0.1, 0.1, ALD, 'uflr', IN);
-          K.cyl([1.71, 0.985, 0.4], [1.86, 0.985, 0.4], 0.055, AL, inn(hi ? 8 : 6, { capB: ALD }));
-          for (const [xa, y, z, r, n] of [[1.935, 0.79, 0, 0.07, 6], [1.935, 0.95, 0, 0.052, 6], [1.86, 0.985, 0.4, 0.034, 5]]) K.cyl([xa, y, z], [1.965, y, z], r, IRN, inn(hi ? 8 : n, { capB: ALD }));
+          K.cyl([1.71, 0.985, 0.4], [1.86, 0.985, 0.4], 0.055, AL, inn(hi ? 7 : 5, { capB: ALD }));
+          for (const [xa, y, z, r, n] of [[1.935, 0.79, 0, 0.07, 5], [1.935, 0.95, 0, 0.052, 5], [1.86, 0.985, 0.4, 0.034, 4]]) K.cyl([xa, y, z], [1.965, y, z], r, IRN, inn(hi ? 7 : n, { capB: ALD }));
           for (const [a, b] of [[[0.79, -0.068], [0.95, -0.05]], [[1.0, 0.015], [1.018, 0.395]], [[0.735, 0.045], [0.955, 0.416]]]) K.bar([1.955, a[0], a[1]], [1.955, b[0], b[1]], 0.009, RUB, inn(3));
           // the radiator behind the grille, its side tanks, the electric fan in its shroud (right of the battery), the cross member over it
           box6(2.18, 2.22, 0.7, 1.08, -0.36, 0.36, [0.4, 0.42, 0.45], 'ufb', IN);
@@ -369,7 +379,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([1.43, 0.96, -0.47], [1.4, 1.1, -0.36], 0.05, PLA, inn(hi ? 6 : 4));
             K.bar([1.4, 1.1, -0.36], [1.38, 1.155, -0.14], 0.045, PLA, inn(hi ? 6 : 4)); });
           // the brake servo on the bulkhead before the driver, its master cylinder and the fluid's tank
-          K.cyl([0.775, 0.99, -0.45], [0.87, 0.99, -0.45], 0.115, PLA, inn(hi ? 9 : 7, { r2: 0.095, capB: IRN }));
+          K.cyl([0.775, 0.99, -0.45], [0.87, 0.99, -0.45], 0.115, PLA, inn(hi ? 8 : 6, { r2: 0.095, capB: IRN }));
           box6(0.87, 0.99, 0.965, 1.01, -0.4725, -0.4275, ALD, 'flr', IN);
           box6(0.88, 0.98, 1.01, 1.065, -0.48, -0.42, TNK, 'ufblr', IN);
           // the coolant's tank on the bulkhead's right, the washers' tank ahead of the right wheel, their caps, the fuse box ahead of the left one

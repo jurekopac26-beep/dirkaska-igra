@@ -26,7 +26,7 @@
   const band = (root, matV, excluded, o, seed, C) => {
     const T = API.T, st = { zaplate: 0, grmi: 0, sopi: 0 }, gT = o.gH;
     if (!T || !T.br || !o.near || !gT || !root || !matV) return st;
-    const near = latOf(T, o.near), R = rng(seed), soft = softScen(root, matV), N = T.px.length;
+    const near = latOf(T, o.near), R = rng(seed), soft = softScen(root, matV, o.hide), N = T.px.length;   // (o.hide: js/world-chase-bt6.js hid)
     const bad = (x, z) => (excluded && excluded(x, z)) || (o.bad && o.bad(x, z)) || (C.skip && C.skip(x, z));
     const slope = (x, z) => { const d = 1.2, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
@@ -77,7 +77,7 @@
   const LK = API.PL_LOOK;
   if (LK && LK.gudauri) chain(LK.gudauri, (ctx) => {
     const gT = API.caGround || API.vrGround, near = API.vrNear;
-    if (ctx.out) ctx.out.robBt58 = band(ctx.root, ctx.matV || (ctx.out && ctx.out.matV), ctx.excluded, { gH: gT, near }, 58201, GD);
+    const h = BT.hid(ctx); if (ctx.out) ctx.out.robBt58 = band(ctx.root, ctx.matV || (ctx.out && ctx.out.matV), h.excluded, { gH: gT, near, hide: h.hide }, 58201, GD);   // (the late path and lamps, js/world-gudauri-obcestje.js: hidden there, the rest as it stood)
   });
 
   if (World.ext && World.ext.goreRob) {

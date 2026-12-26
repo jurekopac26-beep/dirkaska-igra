@@ -27,15 +27,15 @@ Dirkališče v gričih med Quezaltepequejem in San Juan Opicom severozahodno od 
 
 ## Realizem G: rastje po meritvah
 
-Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md` na zbirni `zbirna/realizem-g`, moč 0,35 iz `World.rastje.MOC`); nobeno drevo, oglišče ali klic risanja več. Prevzeto iz #1582 (9. 12.). `js/world-rastje.js` pride z zbirno #763: dokler ga na `main` ni, je odtenek izključen (`K` = 1) in proga je do številke enaka kot brez njega.
+Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md`, moč 0,35 iz `World.rastje.MOC`); nobeno drevo, oglišče ali klic risanja več. Prevzeto iz #1582 (9. 12.). **Vklopljen je od 25. 12. 2026** (uporabnik: »Da, vklopi izmerjeni odtenek«, kartica `realizem-g-quezaltepeque-ok`).
 
 - **Meritev** pasu 8–60 m od ceste (`tools/proga-podatki.py`, korak `cover`, ESA WorldCover 2021 in letni mozaik Sentinel-2 2021; 65 odsekov po 50 m, ključ `cover` v `tools/quezaltepeque/quezaltepeque.json`): trava 50,6 % (`4d4d40`), drevesa 42,4 % (`364435`), pozidano 4,5 % (`65615b`), grmovje 2,2 % (`42483a`). Vpisana je v `World.rastje.MERITVE.quezaltepeque` na vrhu `js/world-quezaltepeque.js`.
 - **Okvir** je okvir podatkov proge: trava v `def.lc` se s travo WorldCover po odsekih in straneh ujema s korelacijo **0,95**, pozidano 0,94, brez zamika (`tools/quezaltepeque/meritev.py`). Drevesa se ne ujemajo (0,36): v igri jih je v pasu 7,4 %, grmičevja 39,5 %, ker OSM-ovo grmičevje in lava v `build.py` prekrijeta drevesa WorldCover.
 - **Tla:** množilnik ×1,113 / 0,967 / 1,293 je na celem materialu tal (skupni graditelj `js/world-rbring.js`), zato sta stara lava in bleda tla ob hišah, ki nista rastje, v `colMod` vnaprej deljena z njim (`QZ_TLA`) in ostaneta, kot sta bila; `tools/quezaltepeque/izvoz.mjs` opozori, če se konstanta razide z graditeljevo. **Listje:** ×1,045 / 0,979 / 1,355 na zelenih ogliščih palme, listavca in grma; debla in kokosi ostanejo.
-- **Izbira A** (Odločitve, kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): izmerjeni odtenek je privzet, brez stikala. Možnost B (drevesa po izmerjeni višini krošenj v grmičevju, 56 % ob progi, 24 % dlje; `meritev.py -k`) je 9. 12. odstranjena iz igre; meritev ostane v orodju.
-- **Česar ni:** kave ob progi (proga je na ~500 m; po izsekih virov so nasadi na pobočjih od ~800 m), pasov rastja na obzorju (suha in deževna doba: »Letni časi« zgoraj; odtenek suhe dobe je deljen z `K` kot lava, da Realizem G ne zamakne barve iz Sentinel-2). Opisi pasov (do ~800 m suhi listopadni gozd, 800–1800 m senčna kava ter hrast in bor, nad ~1800 m megleni gozd) so iz izsekov iskalnika, nepreverjeni, zato po njih ni nastavljeno nič. Podnebni razred `Aw` je sklep, ne odčitek rastra (glej »Zasluge«).
+- **Izbira A** (Odločitve, kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): izmerjeni odtenek, brez stikala (vklop potrjen 25. 12. s kartico `realizem-g-quezaltepeque-ok`). Možnost B (drevesa po izmerjeni višini krošenj v grmičevju, 56 % ob progi, 24 % dlje; `meritev.py -k`) je 9. 12. odstranjena iz igre; meritev ostane v orodju.
+- **Česar ni:** kave ob progi (proga je na ~500 m; po izsekih virov so nasadi na pobočjih od ~800 m), pasov rastja na obzorju (suha in deževna doba: »Letni časi« zgoraj; odtenek suhe dobe je deljen z množilnikom suhe dobe, ×0,954 / 1,018 / 0,977, zato Realizem G ne zamakne barve iz Sentinel-2; `tools/quezaltepeque/mnozilnik.mjs` obe vrednosti primerja z graditeljem). Opisi pasov (do ~800 m suhi listopadni gozd, 800–1800 m senčna kava ter hrast in bor, nad ~1800 m megleni gozd) so iz izsekov iskalnika, nepreverjeni, zato po njih ni nastavljeno nič. Podnebni razred `Aw` je sklep, ne odčitek rastra (glej »Zasluge«).
 - **Obremenitev** (`PERF_ONLY=quezaltepeque node tests/browser/perf.test.mjs`, 6. 12. 2026): prej in z odtenkom 235 klicev, 424 tisoč oglišč (meja 300 / 900 tisoč). Fizika vožnje nespremenjena.
-- **Slike zdaj in potem:** `docs/realizem/g-quezaltepeque.jpg` (9. 12., 400 m in 1500 m, prej | izbira A; trava iz 98/151/59 v 108/148/75). Ukaz: `node tools/shot.mjs quezaltepeque --m 100,400,700,1500,2800 --lezece --velika --pred origin/zbirna/realizem-g --out <mapa>`. Merilo razlike v orodju odtenka skoraj ne zazna (0,04–0,1 %): poglej sliko `…-primerjava.png`.
+- **Slike zdaj in potem:** `docs/realizem/g-quezaltepeque.jpg` (9. 12., 400 m in 1500 m, prej | izbira A; trava iz 98/151/59 v 108/148/75). Ukaz tistega dne je primerjal z zbirno vejo `origin/zbirna/realizem-g`. Merilo razlike v orodju odtenka skoraj ne zazna (0,04–0,1 %): poglej sliko `…-primerjava.png`.
 
 ## Dan dirke
 
@@ -55,3 +55,23 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md` na zbirni `zbirna/
 - **Fizika, trasa, ograje nespremenjene;** spremeni se samo višina tal pokrajine (golden sveta osveži `golden.yml`). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč).
 - **Stranski učinek:** svet ima 423 kosov namesto 432 (571 tisoč oglišč namesto 575 tisoč): nekaj živali in drobne opreme, ki je stala na nasipu ali se razporeja po tleh, odpade ali se premakne; tribune, hišica redarjev in stavba boksov ostanejo. Preverjeno: brskalniški testi sveta (razen pričakovane razlike golden), grafike, ceste, realizma in obremenitve ter povezani testi.
 - **Slike** (levo prej, desno zdaj, 1015 m in 1030 m): `docs/slike/quezaltepeque/krak-boksi-pred-po.webp`.
+
+## Popravki iz popisa (23. 12. 2026)
+
+Popis na #1627; samo videz (`js/world-quezaltepeque.js`).
+
+- **Grma na boksih** (2996 in 3006 m): na uvozu v bokse in njegovi zunanji črti ni več rastja (`qzPit`); vse drugo rastje ostane, kjer je bilo. Slika (levo prej, desno zdaj, 2980 m): `docs/slike/quezaltepeque/grma-boksi-pred-po.webp`.
+- **Ni dodano, ker podatek ne zadošča**: parkirišča so v OSM samo točke brez obsega (n1543738870, n1543738889, n1543738954, n1700981325); vrata v OSM so ob progi pri 58, 188 in ~2410 m, 27–33 m od osi, ne pri metrih iz popisa; portala podvoza (w141016353) s kamere za avtom pri 2640 in 2680 m nista prepoznavna.
+- **V skupni kodi** (`js/world-rbring.js`, `js/world-realizem13.js`; druga seja): lebdeče in potopljene ograje, stebri mreže, zelena črta izletne cone, nazobčana mrežna ograja 1636–1730 m.
+
+## Tabla razdalje ob asfaltni coni (23. 12. 2026)
+
+Tabla 200 m (1.194 m) stoji tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17); avto jo lahko zbije.
+
+## Asfaltna izletna cona brez zaplat trave (23. 12. 2026)
+
+- **Napaka v risanju (tudi na `main`):** kjer teče ob izletni coni višji sosednji krak (do ~10 m višje), so trikotniki terena (mreža 8 m) in travnata bankina segli čez asfalt cone in del ograje, do 4,3 m nad asfaltom: 7 mest (1194–1222, 1892–1898 in 1930–1944 m levo; 1618–1620, 1638–1646, 1670–1686 in 1730–1744 m desno), skupaj ~1370 m².
+- **Zdaj** (`qzRunoffCap` v `pad`, `js/world-quezaltepeque.js`; skupni graditelj nespremenjen): teren pod cono in tik za njeno ograjo ne sega nad cesto; 0 zaplat (izmerjeno na 1225 točkah). Ograje in napis na coni pri 1200 m so spet vidni v celoti; zelena črta in napisi niso spremenjeni.
+- **Fizika, trasa, ograje nespremenjene** (test proge: isti časi). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč). Golden sveta osveži `golden.yml`: nekaj drobne opreme in gledalcev ob brežini odpade ali se premakne.
+- **Primerjava z OSM do 60 m od osi** (23. 12. 2026): vseh 8 dreves in vse hiše so v podatkih proge (odmik središč do 2,1 m); nič novega za dodati.
+- **Slika** (levo prej, desno zdaj, 1200 m in 1650 m): `docs/slike/quezaltepeque/zaplate-pred-po.webp`.

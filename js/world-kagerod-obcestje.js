@@ -16,6 +16,9 @@
    Kept open (docs/realizem.md: only from sources): the fence stops where a road crosses it with no gate in OSM.
    The upper paddock: OSM w401177325 (highway=service, area=yes, surface=asphalt), 1.7 ha north of the track between ~490 and ~800 m, 22 m
      and more past the barrier: the service roads w401177309, 320, 322, 326 and 333 run into it. No markings or parked cars: OSM has none.
+   The lower paddock: OSM relation 6020283 (outer w401177291; highway=service, surface=asphalt), 2.3 ha on the right behind the pits, between
+     the start straight and the far side (~590-860 m); the halls that are its holes in OSM stand on it (js/world-kagerod.js). It stops at the
+     barriers, the pit lane, and the game's apron and garages.
    Not drawn: the circuit's raceways, the secondary road 109
      (113 m and more, behind the forest), the river (js/world-kagerod.js).
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-23; metres, origin = the start line, x east, z south
@@ -57,15 +60,18 @@
     [0,1.75,195.4,269.2,221.2,221.2]   // w603741628
   ];
   const PADDOCK = [-204.6,-402.4,-213.7,-405.0,-233.3,-351.5,-237.1,-341.2,-231.7,-339.6,-223.1,-337.1,-218.2,-335.6,-198.5,-324.4,-192.8,-321.0,-185.8,-320.9,-178.6,-318.9,-66.7,-247.2,-25.9,-209.5,83.7,-140.2,91.6,-138.3,95.2,-143.8,102.1,-154.4,27.1,-203.2,24.5,-199.2,-18.3,-227.6,-23.3,-228.9,-19.7,-234.2,-27.4,-238.7,-17.0,-255.4,-14.6,-259.2,-14.9,-262.1,-14.6,-264.7,-13.3,-267.5,-15.6,-269.0,-132.4,-343.4,-199.0,-386.5,-186.4,-399.1,-198.8,-406.2,-204.8,-406.2];   // w401177325 (closed)
-  // how far inside the paddock's outline a point lies (m; below 0: outside)
-  const inPad = (x, z) => {
-    if (x < -240 || x > 106 || z < -410 || z > -134) return -99;
-    let d = 1e9, c = false; const P = PADDOCK, n = P.length;
+  const LOWER = [-221.5,-208.7,-241.6,-179.9,-243.5,-177.2,-194.2,-145.8,-183.1,-140.1,-180.3,-144.1,-29.7,-44.2,-27.9,-47.2,17.4,-16.4,25.3,-26.7,20.1,-31.2,31.5,-44.7,28.3,-47.4,32.9,-52.5,40.1,-45.8,36.6,-56.5,32.8,-72.6,20.0,-80.7,19.7,-92.2,17.9,-101.1,13.7,-111.3,7.5,-119.5,-0.7,-127.3,-13.2,-133.8,-21.9,-137.5,-56.6,-149.1,-57.1,-152.3,-127.1,-178.8,-134.9,-199.9,-141.9,-206.3,-163.2,-225.9,-174.0,-232.2,-179.3,-224.4,-197.9,-236.7,-194.5,-241.7,-216.5,-246.8,-222.0,-246.8,-226.0,-246.2,-229.5,-243.9,-233.4,-246.5,-243.4,-232.6,-222.9,-217.5];   // w401177291 (closed)
+  const PADS = [PADDOCK, LOWER].map((P, k) => { const X = P.filter((v, q) => !(q & 1)), Z = P.filter((v, q) => q & 1); return { P, low: k > 0, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
+  // how far inside a paddock's outline a point lies (m; below 0: outside)
+  const inOne = (D, x, z) => {
+    if (x < D.x0 - 3 || x > D.x1 + 3 || z < D.z0 - 3 || z > D.z1 + 3) return -99;
+    let d = 1e9, c = false; const P = D.P, n = P.length;
     for (let q = 0, p = n - 2; q < n; p = q, q += 2) { const ax = P[p], az = P[p + 1], bx = P[q], bz = P[q + 1]; d = Math.min(d, segD(x, z, ax, az, bx, bz)); if ((az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az)) c = !c; }
     return c ? d : -d;
   };
-  const padSpots = (f) => { for (let x = -236; x < 106; x += 7) for (let z = -406; z < -134; z += 7) if (inPad(x, z) > -2) f(x, z); };
-  const GALV = [0.66, 0.68, 0.7], WIRE = [0.5, 0.51, 0.52], WC = [[0.9, 0.86, 0.78], [0.92, 0.92, 0.94]];
+  const inPad = (x, z) => Math.max(...PADS.map(D => inOne(D, x, z)));
+  const padSpots = (f) => { for (const D of PADS) for (let x = D.x0; x < D.x1; x += 7) for (let z = D.z0; z < D.z1; z += 7) if (inOne(D, x, z) > (D.low ? 1 : -2)) f(x, z, D); };
+  const GALV = [0.66, 0.68, 0.7], WIRE = [0.5, 0.51, 0.52], WC = [[0.74, 0.79, 0.82], [0.92, 0.92, 0.94]];
   const hash = (i, j) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
   const onWay = (x, z, m) => WAYS.some(W => { for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < W[1] + m) return true; return false; });
@@ -109,11 +115,16 @@
     const stop = blocks();
     for (const [ax, az, bx, bz] of TUN) for (let t = 0; t <= 1; t += 0.25) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; b.exclPush(x, z, 4); b.CR.avoid(x, z, 3.2); }
     for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) { const x = p[k], z = p[k + 1], n = A.nrNear(x, z); if (n.i < 0 || n.dd < 2.9 || n.dd > 60 || stop(x, z)) continue; b.exclPush(x, z, W[1] + 1.5); b.CR.avoid(x, z, W[1] + 0.8); } }
-    padSpots((x, z) => { const n = A.nrNear(x, z); if (n.i >= 0 && n.dd < 60) { b.exclPush(x, z, 5.5); b.CR.avoid(x, z, 5); } });
+    padSpots((x, z, D) => { const n = A.nrNear(x, z); if (!D.low && n.i >= 0 && n.dd < 60) { b.exclPush(x, z, 5.5); b.CR.avoid(x, z, 5); } });
   };
 
   const base = LK.extra;
-  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
+  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {};
+    // the animals of js/world-zivali.js keep off the paddocks, the service roads, the pit lane and the garages (flat on the ground: its cells do not show them)
+    const stop = blocks(), inPits = (x, z, r) => { const T = A.T, n = A.nrNear(x, z); if (n.i < 0) return false; const p = T.pitAt(n.i * T.ds); return stop(x, z) || (!!p && Math.sign(p.o) === Math.sign(n.lat) && Math.abs(n.lat) < Math.abs(p.o) + 5 + r); };
+    const way = []; for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) way.push(p[k], p[k + 1], W[1]); }
+    o.out.lifeAvoid = (x, z, r) => { if (inPad(x, z) > -r - 1 || inPits(x, z, r)) return true; for (let k = 0; k < way.length; k += 3) { const d = r + way[k + 2]; if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d * d) return true; } return false; };
+    st.roadside = mine; return st; };
 
   function lay(o) {
     const { root, scen, exclPush, CR, tex } = o, { box, nrGround, nrNear } = A;
@@ -169,36 +180,82 @@
       }
     }
 
-    // the upper paddock: the outline cut into 5 m squares on the ground, its edge running out over 0.5 m; the asphalt in larger lighter and
+    // the paddocks: the outline cut into 4 m squares that lie on the terrain mesh's own triangles (so nothing sinks on the bank below the
+    // road), 1 m ones where the lower one meets the barriers and the pits; its edge runs out over 0.5 m; the asphalt in larger lighter and
     // darker fields, paler and greyer than the race track's; in winter snow lies in patches on it (cleared where it is driven)
-    {
-      const P = PADDOCK, C = 5, winter = !!LK.winter, pcol = (x, z) => { const f = 1.12 + 0.2 * (patch(x * 0.45, z * 0.45) - 0.5) + 0.1 * (patch(x * 1.7 + 90, z * 1.7) - 0.5); return [f * 0.97, f * 0.96, f * 0.93]; };
-      const alp = (x, z) => winter ? 0.35 + 0.65 * ease(patch(x * 0.8 + 50, z * 0.8) - 0.2, 0.45) * ease(inPad(x, z) + 0.5, 5) : 1, up = (x, z) => [x, nrGround(x, z) + 0.085, z];
-      const cut = (poly, a, c, sg) => { const o2 = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], dp = sg * (p[a] - c), dq = sg * (q[a] - c); if (dp >= 0) o2.push(p); if ((dp >= 0) !== (dq >= 0)) { const t = dp / (dp - dq); o2.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o2; };
+    const T = A.T, winter = !!LK.winter, pb = LK.pitBox || [0, 0, 1];
+    const pcol = (x, z) => { const f = 1.12 + 0.2 * (patch(x * 0.45, z * 0.45) - 0.5) + 0.1 * (patch(x * 1.7 + 90, z * 1.7) - 0.5); return [f * 0.97, f * 0.96, f * 0.93]; };
+    const up = (x, z) => [x, nrGround(x, z) + 0.085, z];
+    const free = (x, z) => {   // (the lower paddock: 0 inside the barriers, on the pit lane, under the apron and the garages, 1 clear of them)
+      const n = nrNear(x, z); if (n.i < 0) return 1;
+      let m = ease(n.dd - 0.25, 0.7); if (n.lat < 0 || !m) return m;
+      const s = n.i * T.ds, p = T.pitAt(s); let q = ((s - T.startS) % T.len + T.len) % T.len; if (q > T.len / 2) q -= T.len;
+      if (p) m *= ease(n.lat - p.o - 3.45, 0.4);
+      if (q > pb[0] - 20 && q < pb[1] + 20) m *= ease(n.dd - (q > pb[0] && q < pb[1] ? 26.8 : 17.5), 0.4);   // (the apron 18 m deep, the garages 9 m: js/world-rbring.js)
+      return m;
+    };
+    const cut = (poly, a, c, sg) => { const o2 = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], dp = sg * (p[a] - c), dq = sg * (q[a] - c); if (dp >= 0) o2.push(p); if ((dp >= 0) !== (dq >= 0)) { const t = dp / (dp - dq); o2.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o2; };
+    const gx0 = A.NR ? A.NR.x0 : 0, gz0 = A.NR ? A.NR.z0 : 0;
+    // the asphalt between the lower paddock's outline (OSM) and the pit lane, from the end of the apron on: the user's choice (23 Dec 2026),
+    // not in the data (a 2.5-3 m strip of grass by the outline). Quads from the lane's edge to 0.4 m inside the outline, at least 1 m
+    // (in winter just to it, without the outline's soft edge: the thin snow lets two layers show through each other);
+    // only drawn: the outline that the teams, the crowds and the trees go by stays
+    const laneAt = (s) => { const p = T.pitAt(s); return p && p.t > 0.999 ? p.o + 3.5 : 0; };
+    const toLane = (x, z) => { const n = nrNear(x, z), e = n.i >= 0 && n.lat > 0 ? laneAt(n.i * T.ds) : 0; return e ? e + 9 - n.lat : -99; };   // (over 5 within 4 m of the lane: no snow lies along the old edge there)
+    const soft = (x, z) => !(winter && toLane(x, z) > 5 && nrNear(x, z).i * T.ds > pb[1] + 21);
+    const apronStrip = (D) => {
+      const at = (i, o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o], Q = [];
+      for (let i = Math.floor((pb[1] + 20) / T.ds); i * T.ds < T.def.pit[2]; i++) {
+        const s = T.startS + i * T.ds, p = T.pitAt(s), out = !laneAt(s); if (!p || (out && winter)) break;   // (out: where the lane narrows into the circuit; it runs inside the outline there, and the snow hides the squares' edge)
+        const e = p.o + 3.5; let w = 0; const st1 = winter ? 0.02 : 0.2, lap = winter ? 0 : 0.4; while (w < 6 && inOne(D, ...at(i, e + w)) < lap) w += st1;
+        if (w >= 6) { if (Q.length) break; continue; }
+        Q.push([i, e, Math.max(winter ? 0 : out ? 2 : 1, w)]);   // (2 m there: the metre squares' see-through corners reach that far from a slanting edge)
+      }
+      const snow = (x, z) => (winter ? 0.35 + 0.65 * ease(patch(x * 0.8 + 50, z * 0.8) - 0.2, 0.45) : 1);
+      const row = (rb, [i, e, w]) => { const p = [0, 0.33, 0.67, 1].map(t => at(i, e + w * t)); return rb.row(p.map(q => up(q[0], q[1])), p.map(q => [...pcol(q[0], q[1]), snow(q[0], q[1])]), p.map(q => [q[0] / 4, q[1] / 4])); };
+      for (let k = 0; k + 1 < Q.length; k++) { const c = at(Q[k][0], Q[k][1]), rb = rbAt(1, c[0], c[1]), r = row(rb, Q[k]); rb.link(r, row(rb, Q[k + 1]), 0, 3); }
+      st.strip = Q.length;
+    };
+    for (const D of PADS) {
+      const P = D.P, C = 4, clear = D.low ? free : () => 1;
+      const alp = (x, z) => clear(x, z) * (winter ? 0.35 + 0.65 * ease(patch(x * 0.8 + 50, z * 0.8) - 0.2, 0.45) * ease(Math.max(inOne(D, x, z), D.low ? toLane(x, z) : -99) + 0.5, 5) : 1);
       const all = []; for (let q = 0; q < P.length; q += 2) all.push([P[q], P[q + 1]]);
-      for (let x = -240; x < 106; x += C) {
+      const lay1 = (poly, x, z, c) => {   // one square's share of the outline; a whole square split along the mesh's diagonal
+        const cell = cut(cut(cut(cut(poly, 0, x, 1), 0, x + c, -1), 1, z, 1), 1, z + c, -1).filter((p, i, a) => { const q = a[(i + 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01; }); if (cell.length < 3) return;
+        const al = cell.map(p => alp(p[0], p[1])); if (!al.some(a => a > 0.01)) return;
+        const rb = rbAt(1, x, z), i0 = rb.row(cell.map(p => up(p[0], p[1])), cell.map((p, i) => [...pcol(p[0], p[1]), al[i]]), cell.map(p => [p[0] / 4, p[1] / 4]));
+        let ar = 0; cell.forEach((p, i) => { const q = cell[(i + 1) % cell.length]; ar += p[0] * q[1] - q[0] * p[1]; });
+        const w = cell.length === 4 && Math.abs(Math.abs(ar) / 2 - c * c) < 0.01 ? cell.findIndex(p => p[0] < x + 0.01 && p[1] < z + 0.01) : -1;
+        const F = w >= 0 ? [[w, (w + 1) % 4, (w + 3) % 4], [(w + 1) % 4, (w + 2) % 4, (w + 3) % 4]] : THREE.ShapeUtils.triangulateShape(cell.map(p => new THREE.Vector2(p[0], p[1])), []);
+        for (const f of F) { const [a, b, c] = f.map(q => cell[q]), e = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; rb.I.push(i0 + f[0], i0 + f[e ? 1 : 2], i0 + f[e ? 2 : 1]); }
+        st.pad = (st.pad || 0) + 1;
+      };
+      for (let x = gx0 + Math.floor((D.x0 - gx0) / C) * C; x < D.x1; x += C) {
         const col = cut(cut(all, 0, x, 1), 0, x + C, -1); if (col.length < 3) continue;
-        for (let z = -410; z < -134; z += C) {
-          const cell = cut(cut(col, 1, z, 1), 1, z + C, -1).filter((p, i, a) => { const q = a[(i + 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01; }); if (cell.length < 3) continue;
-          const rb = rbAt(1, x, z), i0 = rb.row(cell.map(p => up(p[0], p[1])), cell.map(p => [...pcol(p[0], p[1]), alp(p[0], p[1])]), cell.map(p => [p[0] / 4, p[1] / 4]));
-          for (const f of THREE.ShapeUtils.triangulateShape(cell.map(p => new THREE.Vector2(p[0], p[1])), [])) { const [a, b, c] = f.map(q => cell[q]), e = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; rb.I.push(i0 + f[0], i0 + f[e ? 1 : 2], i0 + f[e ? 2 : 1]); }
-          st.pad = (st.pad || 0) + 1;
+        for (let z = gz0 + Math.floor((D.z0 - gz0) / C) * C; z < D.z1; z += C) {
+          let lo = 1, hi = 0; if (D.low) for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4; b++) { const v = free(x + a, z + b); lo = Math.min(lo, v); hi = Math.max(hi, v); } else hi = 1;
+          if (hi < 0.01) continue;
+          if (lo > 0.99) lay1(col, x, z, C); else for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) lay1(col, x + a, z + b, 1);
         }
       }
       const m = all.length, O = all.map((p, i) => {   // (the outline 0.5 m further out, mitred)
         const a = all[(i + m - 1) % m], b = all[(i + 1) % m], n1 = [b[1] - p[1], p[0] - b[0]], n0 = [p[1] - a[1], a[0] - p[0]], l0 = Math.hypot(...n0), l1 = Math.hypot(...n1), nx = n0[0] / l0 + n1[0] / l1, nz = n0[1] / l0 + n1[1] / l1, l = Math.hypot(nx, nz) || 1;
-        const s = inPad(p[0] + nx / l * 0.1, p[1] + nz / l * 0.1) > 0 ? -0.5 : 0.5; return [p[0] + nx / l * s, p[1] + nz / l * s];
+        const s = inOne(D, p[0] + nx / l * 0.1, p[1] + nz / l * 0.1) > 0 ? -0.5 : 0.5; return [p[0] + nx / l * s, p[1] + nz / l * s];
       });
       for (let i = 0; i < m; i++) {
-        const a = all[i], b = all[(i + 1) % m], c = O[i], d = O[(i + 1) % m], q = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5)), rb = rbAt(1, a[0], a[1]), e = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; let pr = -1;
+        const a = all[i], b = all[(i + 1) % m], c = O[i], d = O[(i + 1) % m], q = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (D.low ? 2 : 4))), rb = rbAt(1, a[0], a[1]), e = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; let pr = -1;
         for (let k = 0; k <= q; k++) {
           const t = k / q, I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], E = [c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t], u = e ? [E, I] : [I, E], k1 = pcol(I[0], I[1]);
-          const r = rb.row(u.map(p => up(p[0], p[1])), u.map(p => [...k1, p === E ? 0 : alp(I[0], I[1])]), u.map(p => [p[0] / 4, p[1] / 4]));
+          const r = rb.row(u.map(p => up(p[0], p[1])), u.map(p => [...k1, p === E || (D.low && !soft(I[0], I[1])) ? 0 : alp(I[0], I[1])]), u.map(p => [p[0] / 4, p[1] / 4]));
           if (pr >= 0) rb.link(pr, r, 0, 1); pr = r;
         }
       }
-      padSpots((x, z) => { keep(x, z, 5.5); if (!past(x, z, 45)) CR.avoid(x, z, 5); });
+      if (D.low) apronStrip(D);
     }
+    padSpots((x, z, D) => { if (D.low) return; keep(x, z, 5.5); if (!past(x, z, 45)) CR.avoid(x, z, 5); });
+    // the lower one is the race day's: the teams stand on it (js/world-kagerod-dan.js), only then it is kept clear of the crowds and the trees
+    LK.onPad = (x, z) => inOne(PADS[1], x, z);
+    LK.padKeep = () => padSpots((x, z, D) => { if (!D.low) return; exclPush(x, z, 5.5); if (!past(x, z, 45)) CR.avoid(x, z, 5); });
 
     runoffs(o, patch, ease, st);
 

@@ -4,7 +4,7 @@
 // two (in a field of 22 a badly damaged car slowing for the way in is passed by every car close behind it, 3 to 6 places, and would no longer
 // be near the player: here only the player is behind them, and it is ~10 s back). On the first lap these two badly damaged (~450 m before the
 // way in, before the run-up to it): they come in at its end and are repaired; a big message as the first comes in, by the driver's name as the
-// team radio gives it (J. NOVAK V BOKSIH, the pit icon), none for the second (one every 5 s at most). On the next lap, in English, the first of the
+// team radio gives it (ŠVIGAR V BOKSIH, the pit icon), none for the second (one every 5 s at most). On the next lap, in English, the first of the
 // first three and a car five places from the player: only the former's (… IN THE PITS); messages only for the first three and the cars up
 // to three places from the player. The longest of them in both languages fits the column under the map upright and on its side, three
 // lines at most.
@@ -74,7 +74,7 @@ try {
   T.check('the two cars just ahead of the player badly damaged on the first lap: in at its end (still damaged), repaired, out again',
     !!a.ok && a.hit.length === 2 && a.hit.every(h => h.inn > 0.4 && h.out < 0.05) && a.log.filter(e => a.hit.some(h => h.n === e.n)).length === 2, JSON.stringify(a.hit));
   const pair = aShown.find(s => a.log.some(e => e !== s && near(e) && e.t >= s.shown - 1e-6 && e.t - s.shown < 3 && e.shown == null));
-  T.check('a big message as such a rival comes in, at once: J. NOVAK V BOKSIH (the driver\'s name in capitals, the pit icon); for the second of the two (coming in less than 5 s after it): none',
+  T.check('a big message as such a rival comes in, at once: ŠVIGAR V BOKSIH (the driver\'s name in capitals, the pit icon); for the second of the two (coming in less than 5 s after it): none',
     aShown.length >= 1 && !aBad.length && !!pair, JSON.stringify({ bad: aBad, log: a.log, seen: a.seen.filter(t => / V BOKSIH$/.test(t)) }));
 
   // 2. the next lap, in English: the first of the first three (not the player) and a car five places from the player (more than three as
@@ -82,7 +82,7 @@ try {
   const b = await wave(page, [{ at: (g, P, dE, o) => { const c = g.race.order.slice(0, 3).find(x => !x.isPlayer); return c.lap > o.lap0 && dE(c) < 480; }, who: ['top'] },
     { at: (g, P, dE, o) => P.lap > o.lap0 && dE(P) < 480, who: ['far'] }], true, 1600);
   const top = b.hit[0] && b.log.find(e => e.n === b.hit[0].n && e.t > a.t), far = b.hit[1] && b.log.find(e => e.n === b.hit[1].n && e.t > a.t), bBad = b.ok ? wrongNotes(b, ' IN THE PITS', a.t) : ['not through'];
-  T.check('in English: the first of the first three J. NOVAK IN THE PITS; the one five places from the player: no message',
+  T.check('in English: the first of the first three ŠVIGAR IN THE PITS; the one five places from the player: no message',
     !!b.ok && !!top && !!far && near(top) && top.shown != null && !near(far) && far.shown == null && !bBad.length && !b.seen.some(t => / IN THE PITS$/.test(t) && t.includes(far.n.toUpperCase())),   // (a pit notice for it: the duel's and mistake's messages name rivals too)
     JSON.stringify({ bad: bBad, hit: b.hit, top, far, seen: b.seen.filter(t => / IN THE PITS$/.test(t)) }));
   const all = a.log.concat(b.log.filter(e => e.t > a.t)).filter(e => e.shown != null);

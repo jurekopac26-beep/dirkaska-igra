@@ -262,7 +262,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'batangas', name: 'Batangas, Filipini', theme: 'batangas', laps: 3, halfWidth: 6,
     desc: %(desc)s,
     en: { name: 'Batangas, Philippines', desc: %(desc_en)s },
-    start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true,
+    start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true, runoffEarth: true,
     elev: BT_H.map((h, i) => [i / BT_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [

@@ -33,15 +33,15 @@
   };
   /* Podatki na vozilo (samo kjer skupno pravilo ne zadošča; metri, x naprej):
        zadnja: [x0, x1]   zadnja stranska vrata, ki so na modelu šiv na lupini (četrt ali lupina): steklo v tem območju se spusti kot v
-                          vratih; vrata se odprejo kot navidezna (virt), če se rob da čisto izrezati, sicer ostanejo zaprta z razlogom
-       drsna: true        ta vrata so v resnici drsna (ostanejo zaprta, razlog)
+                          vratih; vrata se odprejo kot navidezna (virt): kjer rob seka trikotnike lupine, se ti v garaži razrežejo (izrez, cut*)
+       drsna: true        ta vrata so v resnici drsna: 11 cm ven in nazaj vzdolž vozila
        siv: x             sprednja in zadnja vrata sta en razpon door*: šiv med njimi; vsaka se odprejo posebej (virt)
        ne: { kaj: razlog } kar vozilo ima, a se ne odpre */
   const VOZ = {
-    kozorog: { zadnja: [-0.868, -0.25] }, mrmot: { zadnja: [-0.82, -0.2] }, zlatica: { zadnja: [-0.97, -0.22] }, merjasec: { zadnja: [-1.06, -0.12] },
-    superkombi: { zadnja: [-0.99, -0.06], drsna: true }, mrozdirka: { zadnja: [-0.74, -0.04] }, tur: { zadnja: [-0.68, 0.02] },
+    mrmot: { zadnja: [-0.82, -0.2] }, zlatica: { zadnja: [-0.97, -0.22] }, merjasec: { zadnja: [-1.185, -0.16] },
+    superkombi: { zadnja: [-0.99, -0.06], drsna: true }, mrozdirka: { zadnja: [-0.74, 0.0] }, tur: { zadnja: [-0.68, 0.08] },
     nosorogmt: { zadnja: [-1.0, 0.2], drsna: true },
-    los4x4: { siv: -0.16 }, medved: { siv: 0.01 }, vran: { siv: -0.12 },
+    los4x4: { siv: -0.16 }, vran: { siv: -0.12 },
     kamen: { ne: { 'vrata zaboja': 'vrata zaboja so na modelu samo narisana' } },
     // (vozila iz prometa: v garaži jih ni, popis in test jih pokrijeta)
     pmestni: { zadnja: [-1.153, -0.333] }, pobli: { zadnja: [-1.211, -0.311] }, pkompaktnix: { zadnja: [-1.174, -0.274] }, pdruzinski: { zadnja: [-1.061, -0.161], drsna: true },
@@ -50,8 +50,8 @@
   };
   const E_VR = 0.045, POP_CM = 0.06;   // (rob navideznih vrat sme čez šiv toliko; zadnji rob odklopljene šipe gre toliko navzven)
   const sideOf = (k) => /L\d*$/.test(k) ? -1 : 1;
-  const glassIx = (k) => sideOf(k) < 0 ? 2 : 3;   // (v.glassTris in car.winOut: 0 vetrobransko, 1 zadnje, 2 leva stran, 3 desna)
-  const sipaId = (k) => k === 'doorL' ? 'DL' : k === 'doorR' ? 'DR' : /^door2/.test(k) ? 'D2' + k.slice(-1) : k;
+  const glassIx = (k) => LID.test(k) ? 1 : sideOf(k) < 0 ? 2 : 3;   // (v.glassTris in car.winOut: 0 vetrobransko, 1 zadnje, 2 leva stran, 3 desna)
+  const sipaId = (k) => LID.test(k) ? 'R' : k === 'doorL' ? 'DL' : k === 'doorR' ? 'DR' : /^door2/.test(k) ? 'D2' + k.slice(-1) : k;
   function rangeList(R) { const L = []; if (R) for (const n in R) { const r = R[n]; if (r.o && r.o[1] > r.o[0]) L.push([r.o[0], r.o[1], n]); if (r.i && r.i[1] > r.i[0]) L.push([r.i[0], r.i[1], n]); } return L; }
   const rangeAt = (L, i) => { for (const r of L) if (i >= r[0] && i < r[1]) return r[2]; return L.length ? null : 'body'; };
   const inX = (p, o, x0, x1) => { for (let q = 0; q < 9; q += 3) if (p[o + q] < x0 || p[o + q] > x1) return false; return true; };
@@ -66,21 +66,22 @@
   /* Šipe zunaj vrat v W (garage3d.js winOf: tri, s, gl): bočne v gruče po x, vsaka svoja šipa z odklopom (S.pop: tečaj na sprednjem
      robu) ali, v območju zadnjih vrat (VOZ.zadnja, VOZ.siv), s spustom; W.fix: šipe, ki ostanejo zaprte, s številom trikotnikov.
      p, c: položaji in barve neindeksirane mreže; R: razponi kita (null: stara karoserija); id: vozilo */
-  function panes(W, p, c, R, id) {
-    const L = rangeList(R), V = VOZ[id] || {}, fix = { W: 0, R: 0, RV: 0, S: 0, T: 0, D: 0 }, side = { '-1': [], '1': [] }, rear = { '-1': [], '1': [] };
+  function panes(W, p, c, R, id, U) {
+    const L = rangeList(R), V = VOZ[id] || {}, vd = U && U.__vd || {}, X = U && U.__cut || null, fix = { W: 0, R: 0, RV: 0, S: 0, T: 0, D: 0 }, side = { '-1': [], '1': [] }, rear = { '-1': [], '1': [] };
     let xa = 1e9, xb = -1e9, da = 1e9, db = -1e9; for (let i = 0; i < p.length; i += 3) { if (p[i] < xa) xa = p[i]; if (p[i] > xb) xb = p[i]; }
     for (const r of L) if (/^door[LR]$/.test(r[2])) for (let i = r[0]; i < r[1]; i++) { const x = p[i * 3]; if (x < da) da = x; if (x > db) db = x; }
     if (!(db > da)) { da = xa + 0.25 * (xb - xa); db = xa + 0.72 * (xb - xa); }
     const mid = (da + db) / 2, dg = !!(W.s.doorL || W.s.doorR);
-    if (V.siv != null && R) for (const ch of ['L', 'R']) { const a = [], b = [], vr = virt(id, 'door2' + ch, p, R); if (!vr || !vr.ok) continue;   // (vrata se odprejo skupaj: tudi steklo ostane eno)
-       for (const [t, k] of W.tri) if (k === 'door' + ch) ((p[t * 9] + p[t * 9 + 3] + p[t * 9 + 6]) / 3 < V.siv ? b : a).push(t);
-      if (a.length && b.length) { mk(W, 'door' + ch, a, p); mk(W, 'door2' + ch, b, p); } }
+    if (V.siv != null && R) for (const ch of ['L', 'R']) { const a = [], b = [], k1 = 'door' + ch, k2 = 'door2' + ch; if (!vd[k2] || !W.s[k1]) continue;   // (steklo sprednjih in zadnjih vrat: po šivu, kot vrata)
+      const nk = (k) => { let n = 0; if (X) for (const g of X.gk) if (g === k) n++; return n; }; if (!nk(k2) && ![...W.tri].some(([t, k]) => k === k1 && Math.max(p[t * 9], p[t * 9 + 3], p[t * 9 + 6]) <= V.siv + E_C)) continue;
+      for (const [t, k] of W.tri) if (k === k1) { if (X && X.ix.has(t)) { W.tri.delete(t); continue; } (Math.min(p[t * 9], p[t * 9 + 3], p[t * 9 + 6]) - V.siv >= -E_C ? a : b).push(t); }
+      cutBox(mk(W, k1, a, p), X, k1, p); cutBox(mk(W, k2, b, p), X, k2, p); }
     for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (W.tri.has(t) || !isGl(c, o) || !isGl(c, o + 3) || !isGl(c, o + 6)) continue;
       const rn = rangeAt(L, t * 3); if (!rn || !GLASS_IN.test(rn)) continue;
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
       const ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(ay * bz - az * by, ny, nz) || 1;
       const cx = (p[o] + p[o + 3] + p[o + 6]) / 3, cz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
-      if (LID.test(rn)) { fix.RV++; continue; }
+      if (LID.test(rn)) { fix.RV++; continue; }   // (zadnje steklo gre z vrati, tudi pri bočno obešenih: na modelih je vdelano vanje)
       if (Math.abs(ny / l) > 0.93 && cx > da && cx < db) { fix.S++; continue; }
       if (Math.abs(nz / l) < 0.45 || /^door/.test(rn)) { if (cx > mid) fix.W++; else fix.R++; continue; }
       const s = cz < 0 ? -1 : 1;
@@ -96,45 +97,109 @@
         mk(W, key, g2.t, p, s); } }
     W.fix = fix; return W;
   }
+  // (kosi šipe iz izreza: v okvir šipe; S.cut: šipo ob spustu riše tudi prekrivna mreža, S.nc: število kosov)
+  function cutBox(S, X, key, p) { let n = 0; if (X) for (let i = 0; i < X.T.length; i++) if (X.gk[i] === key) { n++; const o = X.src[X.T[i]] * 9, B = S.box;
+      for (let q = 0; q < 3; q++) { const a = X.W[i * 9 + q * 3], b = X.W[i * 9 + q * 3 + 1], c = X.W[i * 9 + q * 3 + 2]; for (let d = 0; d < 3; d++) { const v = a * p[o + d] + b * p[o + 3 + d] + c * p[o + 6 + d]; B[d * 2] = Math.min(B[d * 2], v); B[d * 2 + 1] = Math.max(B[d * 2 + 1], v); } } }
+    if (n) { S.cut = X; S.nc = n; } return S; }
   // (odklopljena šipa pri a (0 zaprta .. 1 odprta): okrog pokončnega tečaja na sprednjem robu, zadnji rob ~6 cm navzven)
   function pop(S, p, a) { const th = a * (S.th || POP), cs = Math.cos(th), sn = Math.sin(th), hx = S.box[1];
     for (let j = 0; j < S.v.length; j++) { const i = S.v[j] * 3, dx = S.x[j] - hx; p[i] = hx + dx * cs; p[i + 2] = S.z[j] - S.pop * dx * sn; } }
+  /* IZREZ (samo garaža): vrata, ki jih rob seka čez trikotnike lupine. Izvorni trikotniki ostanejo v mreži avta (zaprto: nič se ne
+     spremeni); ko je kaj od tega odprto, se sesedejo v točko, njihove kose (vrata posebej, ostanek posebej) pa riše prekrivna mreža
+     (garage3d.js odpMesh). Oglišče kosa = [x, y, z, w0, w1, w2] (uteži oglišč izvornega trikotnika). */
+  const EPS = 1e-4, E_C = 0.004;
+  function split(P, g) { const d = P.map(g); let pos = false, neg = false; for (const q of d) { if (q > EPS) pos = true; else if (q < -EPS) neg = true; }
+    if (!neg) return [P, null]; if (!pos) return [null, P]; const A = [], B = [];
+    for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length, u = P[i], v = P[j], du = d[i], dv = d[j];
+      if (du >= -EPS) A.push(u); if (du <= EPS) B.push(u);
+      if ((du > EPS && dv < -EPS) || (du < -EPS && dv > EPS)) { const t = du / (du - dv), m = u.map((x, k) => x + (v[k] - x) * t); A.push(m); B.push(m); } }
+    return [A.length > 2 ? A : null, B.length > 2 ? B : null]; }
+  const polyOf = (p, t) => { const o = t * 9; return [[p[o], p[o + 1], p[o + 2], 1, 0, 0], [p[o + 3], p[o + 4], p[o + 5], 0, 1, 0], [p[o + 6], p[o + 7], p[o + 8], 0, 0, 1]]; };
+  function cutNew(p, o) { return { p, c: o && o.c || null, tubs: o && o.tubs || [], src: [], ix: new Map(), T: [], W: [], own: [], gk: [], mov: {}, on: false }; }
+  function cutAdd(X, t, P, own, gk) { if (!P) return; let j = X.ix.get(t); if (j == null) { j = X.src.length; X.ix.set(t, j); X.src.push(t); }
+    for (let k = 1; k + 1 < P.length; k++) { X.T.push(j); X.own.push(own || null); X.gk.push(gk || null); for (const v of [P[0], P[k], P[k + 1]]) X.W.push(v[3], v[4], v[5]); } }
+  function cutEnd(X) { const n = X.T.length; X.P0 = new Float32Array(X.src.length * 9); X.N0 = new Float32Array(X.src.length * 9);
+    X.pos = new Float32Array(n * 9); X.nor = new Float32Array(n * 9); X.col = new Float32Array(n * 9); X.ain = new Uint8Array(n * 3);
+    X.gks = Array.from(new Set(X.gk.filter(Boolean))); X.by = X.src.map(() => []); for (let i = 0; i < n; i++) X.by[X.T[i]].push(i); return X; }
+  /* Kosi po stanju: X.mov[ime vrat] = (polje, odmik, jeNormala) premakne oglišče odprtih vrat (garage3d.js hinged), W.s[ključ].a spust
+     šipe. pa, na, ca, ia: položaji, normale, barve, aIn mreže avta. Vrne true, ko je izrez dejaven (prekrivna mreža se riše). */
+  function cutApply(X, pa, na, ca, ia, W, lim) {
+    let on = false; for (const k in X.mov) if (X.mov[k]) on = true; const gs = {};
+    for (const k of X.gks) { const S = W && W.s[k]; if (S && S.a > 0) { on = true; gs[k] = S.a * 0.97 * (S.box[3] - S.box[2]); } }
+    if (on !== X.on) { X.on = on;
+      for (let j = 0; j < X.src.length; j++) { const o = X.src[j] * 9;
+        if (on) { for (let q = 0; q < 9; q++) { X.P0[j * 9 + q] = pa[o + q]; X.N0[j * 9 + q] = na[o + q]; } for (let q = 3; q < 9; q++) pa[o + q] = pa[o + q % 3]; }
+        else for (let q = 0; q < 9; q++) { pa[o + q] = X.P0[j * 9 + q]; na[o + q] = X.N0[j * 9 + q]; } } }
+    if (!on) return false;
+    for (let i = 0, w = 0; i < X.T.length; i++) { const j = X.T[i] * 9, s = X.src[X.T[i]], mv = X.own[i] && X.mov[X.own[i]], dy = X.gk[i] && gs[X.gk[i]] || 0;
+      if (lim != null && s * 3 >= lim) { for (let q = 0; q < 9; q++) X.pos[i * 9 + q] = 0; w += 9; continue; }   // (notranja stran: samo, ko jo riše tudi karoserija)
+      for (let q = 0; q < 3; q++, w += 3) { const o = i * 9 + q * 3, a = X.W[w], b = X.W[w + 1], c = X.W[w + 2];
+        for (let d = 0; d < 3; d++) { X.pos[o + d] = a * X.P0[j + d] + b * X.P0[j + 3 + d] + c * X.P0[j + 6 + d]; X.nor[o + d] = a * X.N0[j + d] + b * X.N0[j + 3 + d] + c * X.N0[j + 6 + d];
+          if (ca) X.col[o + d] = a * ca[s * 9 + d] + b * ca[s * 9 + 3 + d] + c * ca[s * 9 + 6 + d]; }
+        if (ia) X.ain[i * 3 + q] = Math.round(a * ia[s * 3] + b * ia[s * 3 + 1] + c * ia[s * 3 + 2]);
+        X.pos[o + 1] -= dy; if (mv) { mv(X.pos, o, false); mv(X.nor, o, true); } } }
+    return true;
+  }
+  // (kos izvornega trikotnika t, v katerem je točka (zaprto stanje): -1, če t ni rezan)
+  function cutAt(X, t, x, y, z) { const j = X.ix.get(t); if (j == null) return -1; const p = X.p, o = t * 9; let best = -1, bd = 1e9;
+    for (const i of X.by[j]) { const V = []; let gx = 0, gy = 0, gz = 0;
+      for (let q = 0; q < 3; q++) { const a = X.W[i * 9 + q * 3], b = X.W[i * 9 + q * 3 + 1], c = X.W[i * 9 + q * 3 + 2], v = [0, 1, 2].map(d => a * p[o + d] + b * p[o + 3 + d] + c * p[o + 6 + d]); V.push(v); gx += v[0] / 3; gy += v[1] / 3; gz += v[2] / 3; }
+      const e1 = [0, 1, 2].map(d => V[1][d] - V[0][d]), e2 = [0, 1, 2].map(d => V[2][d] - V[0][d]), r = [x - V[0][0], y - V[0][1], z - V[0][2]];
+      const d11 = e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2], d12 = e1[0] * e2[0] + e1[1] * e2[1] + e1[2] * e2[2], d22 = e2[0] * e2[0] + e2[1] * e2[1] + e2[2] * e2[2], r1 = r[0] * e1[0] + r[1] * e1[1] + r[2] * e1[2], r2 = r[0] * e2[0] + r[1] * e2[1] + r[2] * e2[2], den = d11 * d22 - d12 * d12 || 1e-12;
+      const u = (d22 * r1 - d12 * r2) / den, w = (d11 * r2 - d12 * r1) / den; if (u >= -0.02 && w >= -0.02 && u + w <= 1.02) return i;
+      const dd = (gx - x) * (gx - x) + (gy - y) * (gy - y) + (gz - z) * (gz - z); if (dd < bd) { bd = dd; best = i; } }
+    return best; }
   /* NAVIDEZNA VRATA: vrata, ki na modelu niso svoj razpon (zadnja stranska kot šiv na četrti ali lupini; sprednja in zadnja v enem
      razponu), izbrana po trikotnikih, kot render.js xRearDoor za trke. Vrne razpon za garage3d.js hinged: { o (največji niz oglišč),
      x (ostali nizi), hinge (pokončen sprednji rob), src (del, ki jih nosi), keep (kateri pritrjeni deli gredo zraven), n, rez } ali
      null (takih vrat ni ali se rob ne da čisto izrezati: rez > 0). p: položaji; R: razponi kita */
-  function virt(id, name, p, R) {
-    const V = VOZ[id], m = /^door(2?)([LR])$/.exec(name || ''); if (!V || !m || !R || V.drsna) return null;
+  function virt(id, name, p, R, X) {
+    const V = VOZ[id], m = /^door(2?)([LR])$/.exec(name || ''); if (!V || !m || !R) return null;
     const ch = m[2], s = ch === 'L' ? -1 : 1, D = R['door' + ch]; if (!D || !(D.o[1] > D.o[0])) return null;
     const B = [1e9, -1e9, 1e9, -1e9, 1e9]; for (let i = D.o[0]; i < D.o[1]; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = Math.abs(p[i * 3 + 2]); if (x < B[0]) B[0] = x; if (x > B[1]) B[1] = x; if (y < B[2]) B[2] = y; if (y > B[3]) B[3] = y; if (z < B[4]) B[4] = z; }
-    const T = []; let rez = 0, src, x1, keep = null;
-    if (V.siv != null) { src = 'door' + ch; x1 = m[1] ? V.siv : B[1]; keep = (Q) => (p[Q.o[0] * 3] < V.siv) === !!m[1];
-      for (const r of [D.o, D.i]) if (r && r[1] > r[0]) for (let t = r[0] / 3; t < r[1] / 3; t++) { const o = t * 9, cx = (p[o] + p[o + 3] + p[o + 6]) / 3;
-        if ((cx < V.siv) !== !!m[1]) continue; T.push(t); if (r === D.o && !inX(p, o, m[1] ? -1e9 : V.siv - E_VR, m[1] ? V.siv + E_VR : 1e9)) rez++; } }
-    else if (V.zadnja && m[1] && !R[name]) { const [a, b] = V.zadnja; x1 = b; src = 'quarter' + ch;
-      const onSide = (o) => { for (let q = 0; q < 9; q += 3) if (p[o + q + 2] * s < B[4] - 0.08 || p[o + q + 1] < B[2] - 0.02 || p[o + q + 1] > B[3] + 0.03) return false; return true; };
-      for (const n of ['body', 'quarter' + ch]) { const Q = R[n]; if (Q) for (const r of [Q.o, Q.i]) if (r && r[1] > r[0]) for (let t = r[0] / 3; t < r[1] / 3; t++) { const o = t * 9; if (!onSide(o)) continue;
-        if (inX(p, o, a - E_VR, b + E_VR)) { T.push(t); if (n === 'body') src = 'body'; }
-        else if (r === Q.o) { const cx = (p[o] + p[o + 3] + p[o + 6]) / 3; if (cx > a && cx < b) rez++; } } } }
+    X = X || cutNew(p); const T = [], K = [], n0 = X.T.length, gl = (o) => !!X.c && isGl(X.c, o) && isGl(X.c, o + 3) && isGl(X.c, o + 6); let src, x1, keep = null;
+    if (V.siv != null) { src = 'door' + ch; x1 = m[1] ? V.siv : B[1]; keep = (Q) => (p[Q.o[0] * 3] < V.siv) === !!m[1];   // (sprednja in zadnja v enem razponu: šiv jih loči, trikotnike čez šiv razreže)
+      for (const r of [D.o, D.i]) if (r && r[1] > r[0]) for (let t = r[0] / 3; t < r[1] / 3; t++) { const o = t * 9, lo = Math.min(p[o], p[o + 3], p[o + 6]) - V.siv, hi = Math.max(p[o], p[o + 3], p[o + 6]) - V.siv;
+        const whole = lo >= -E_C ? 0 : hi <= E_C ? 1 : -1; if (whole >= 0) { if (whole === (m[1] ? 1 : 0)) T.push(t); continue; }
+        const P = split(polyOf(p, t), v => (m[1] ? -1 : 1) * (v[0] - V.siv))[0]; if (P) { cutAdd(X, t, P, name, gl(o) ? name : null); K.push(P); } } }
+    else if (V.zadnja && m[1] && !R[name]) { const [a, b] = V.zadnja, zm = B[4] - 0.08, ya = B[2] - 0.02, yb = B[3] + 0.03, C = []; let rez = 0; x1 = b; src = 'quarter' + ch;
+      const onSide = (o) => { for (let q = 0; q < 9; q += 3) if (p[o + q + 2] * s < zm || p[o + q + 1] < ya || p[o + q + 1] > yb) return false; return true; };
+      for (const n of ['body', 'quarter' + ch]) { const Q = R[n]; if (Q) for (const r of [Q.o, Q.i]) if (r && r[1] > r[0]) for (let t = r[0] / 3; t < r[1] / 3; t++) { const o = t * 9, on = onSide(o), all = on && inX(p, o, a - E_VR, b + E_VR);
+        C.push([t, r === Q.i, n, all]); if (!all && on && r === Q.o) { const cx = (p[o] + p[o + 3] + p[o + 6]) / 3; if (cx > a && cx < b) rez++; } } }
+      if (!rez) { for (const q of C) if (q[3]) { T.push(q[0]); if (q[2] === 'body') src = 'body'; } }   // (rob gre po robovih trikotnikov: brez izreza)
+      else { const G = [v => v[0] - a, v => b - v[0], v => v[1] - ya, v => yb - v[1]];   // (rob seka trikotnike: pravokotnik vrat, brez kroga kolesnega korita)
+        const tubs = X.tubs.map(q => [q.x, q.y, q.r + 0.05]).filter(q => q[0] + q[2] > a && q[0] - q[2] < b && q[1] + q[2] > ya);
+        for (const [t, inner, n, all] of C) { const o = t * 9; if (gl(o)) { if (all) T.push(t); continue; }   // (steklo: celo z vrati ali ostane)
+          let P = polyOf(p, t); if (G.some(g => P.every(v => g(v) <= E_C)) || !P.every(v => v[2] * s >= zm - E_C)) continue;   // (samo bok: tla in streha ostanejo)
+          const rest = []; for (const g of G) { if (P.every(v => g(v) >= -E_C)) continue; const h = split(P, g); if (h[1]) rest.push(h[1]); P = h[0]; if (!P) break; }
+          let door = P ? [P] : [];
+          for (const tb of tubs) { const nd = []; for (let cur of door) { for (let k = 0; k < 16 && cur; k++) { const f = k * Math.PI / 8, cs = Math.cos(f), sn = Math.sin(f), h = split(cur, v => (v[0] - tb[0]) * cs + (v[1] - tb[1]) * sn - tb[2]); if (h[0]) nd.push(h[0]); cur = h[1]; }
+            if (cur) rest.push(cur); } door = nd; }
+          if (!door.length) continue; if (n === 'body') src = 'body';
+          if (!rest.length) { T.push(t); continue; }
+          for (const q of door) { cutAdd(X, t, q, name, null); K.push(q); } for (const q of rest) cutAdd(X, t, q, null, null); } } }
     else return null;
-    if (!T.length || rez) return { n: T.length, rez: rez || 1, ok: false };
-    T.sort((u, w) => u - w); const runs = []; let zo = 0, y0 = 1e9, y1 = -1e9;
+    if (!T.length && !K.length) return { n: 0, rez: 1, ok: false };
+    T.sort((u, w) => u - w); const runs = []; let zo = 0, y0 = 1e9, y1 = -1e9; const see = (x, y, z) => { if (y < y0) y0 = y; if (y > y1) y1 = y; if (x > x1 - 0.1 && z > zo) zo = z; };
     for (const t of T) { const q = runs[runs.length - 1]; if (q && q[1] === t * 3) q[1] += 3; else runs.push([t * 3, t * 3 + 3]);
-      for (let k = 0; k < 9; k += 3) { const x = p[t * 9 + k], y = p[t * 9 + k + 1], z = p[t * 9 + k + 2] * s; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x > x1 - 0.1 && z > zo) zo = z; } }
+      for (let k = 0; k < 9; k += 3) see(p[t * 9 + k], p[t * 9 + k + 1], p[t * 9 + k + 2] * s); }
+    for (const P of K) for (const v of P) see(v[0], v[1], v[2] * s);
     runs.sort((u, w) => (w[1] - w[0]) - (u[1] - u[0]));
-    const hinge = V.siv != null && !m[1] && D.hinge ? D.hinge : [[x1, y0, s * zo], [x1, y1, s * zo]];
-    return { o: runs[0], x: runs.slice(1), hinge, src, keep, on: V.siv != null ? 'door' + ch : name, n: T.length, rez: 0, ok: true };
+    const real = V.siv != null && !m[1] && D.hinge, hinge = real ? D.hinge : [[x1, y0, s * zo], [x1, y1, s * zo]], cut = X.T.length > n0 ? X : null, slide = V.drsna && m[1] ? 0.85 * (x1 - (V.zadnja ? V.zadnja[0] : B[0])) : 0;
+    return { o: runs[0] || [0, 0], x: runs.slice(1), hinge, src, keep, on: V.siv != null ? 'door' + ch : name, n: T.length, nk: K.length, rez: 0, ok: true, cut, sg: !real && (cut || slide) ? s : 0, slide };
   }
-  // (navidezna vrata vozila, enkrat na geometrijo (U: userData): { ime: razpon }; vi: oglišče -> ime vrat ali null)
-  function virtAll(id, U, p) {
-    if (U.__vd) return U.__vd; const o = U.__vd = {}, V = VOZ[id]; if (!V || !U.ranges) return o;
-    for (const n of V.siv != null ? ['doorL', 'doorR', 'door2L', 'door2R'] : ['door2L', 'door2R']) { const r = virt(id, n, p, U.ranges); if (r && r.ok) o[n] = r; }
-    return o;
+  /* navidezna vrata vozila, enkrat na geometrijo (U: userData): { ime: razpon }; izrez (U.__cut), če rob seka trikotnike.
+     o: { c: barve (steklo se ne reže), tubs: kolesna korita [{ x, y, r }] (metri; rob vrat gre okrog loka) } */
+  function virtAll(id, U, p, o) {
+    if (U.__vd) return U.__vd; const out = U.__vd = {}, V = VOZ[id]; if (!V || !U.ranges) return out; const X = cutNew(p, o);
+    for (const n of V.siv != null ? ['doorL', 'doorR', 'door2L', 'door2R'] : ['door2L', 'door2R']) { const r = virt(id, n, p, U.ranges, X); if (r && r.ok) out[n] = r; }
+    if (X.src.length) U.__cut = cutEnd(X);
+    return out;
   }
   function virtAt(id, U, p, vi) { const A = virtAll(id, U, p);
     for (const n in A) { const r = A[n]; if (vi >= r.o[0] && vi < r.o[1]) return n; for (const q of r.x) if (vi >= q[0] && vi < q[1]) return n; } return null; }
   // (šipe mreže brez garaže: kot garage3d.js winOf, za test in tabelo)
-  function sipeOf(p, c, R, id) {
+  function sipeOf(p, c, R, id, tubs) {
     const W = { tri: new Map(), s: {}, gl: [] }, L = rangeList(R); let xa = 1e9, xb = -1e9; for (let i = 0; i < p.length; i += 3) { if (p[i] < xa) xa = p[i]; if (p[i] > xb) xb = p[i]; }
     for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (!isGl(c, o) || !isGl(c, o + 3) || !isGl(c, o + 6)) continue;
       const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
@@ -144,21 +209,21 @@
       if (!sd) continue; W.tri.set(t, sd);
       const S = W.s[sd] || (W.s[sd] = { v: [], y: [], box: [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], a: 0 });
       for (let q = 0; q < 3; q++) { const i = t * 3 + q, B = S.box; S.v.push(i); S.y.push(p[i * 3 + 1]); for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
-    return panes(W, p, c, R, id);
+    const U = { ranges: R }; if (R) virtAll(id, U, p, { c, tubs }); panes(W, p, c, R, id, U); W.vd = U.__vd || {}; W.cut = U.__cut || null; return W;
   }
   /* Popis vozila: { vrata: [{ ime, odpre, virt?, razlog? }], sipe: [{ id, kljuc?, nacin: 'spust' | 'odklop' | 'z vrati' | null, razlog?, n }] }.
      p, c, R kot zgoraj (p null: stara karoserija brez mreže v testu); M: model (id) */
-  function popis(p, c, R, M) {
-    const id = M && M.id, V = VOZ[id] || {}, out = { vrata: [], sipe: [] }, has = (n) => !!R && !!R[n] && R[n].o && R[n].o[1] > R[n].o[0];
-    for (const n of ['doorL', 'doorR', 'door2L', 'door2R', 'trunk', 'tailgate']) {
-      if (has(n)) out.vrata.push({ ime: n, odpre: true });
-      else if (/^door2/.test(n) && R && p && (V.zadnja || V.siv != null)) { const r = V.drsna ? null : virt(id, n, p, R);
-        out.vrata.push(r && r.ok ? { ime: n, odpre: true, virt: true } : { ime: n, odpre: false, razlog: V.drsna ? RAZLOG.drsna : V.siv != null ? RAZLOG.skupaj : RAZLOG.lupina, skupaj: V.siv != null && !V.drsna }); } }
+  function popis(p, c, R, M, tubs) {
+    const id = M && M.id, V = VOZ[id] || {}, out = { vrata: [], sipe: [] }, has = (n) => !!R && !!R[n] && R[n].o && R[n].o[1] > R[n].o[0], W = p ? sipeOf(p, c, R, id, tubs) : null, vd = W ? W.vd : {};
+    for (const n of ['doorL', 'doorR', 'door2L', 'door2R', 'trunk', 'tailgate']) { const r = vd[n];
+      if (r && (V.siv == null || /^door2/.test(n))) out.vrata.push({ ime: n, odpre: true, virt: true, izrez: !!r.cut, drsna: !!r.slide });
+      else if (has(n)) out.vrata.push({ ime: n, odpre: true });
+      else if (/^door2/.test(n) && R && p && (V.zadnja || V.siv != null)) out.vrata.push({ ime: n, odpre: false, razlog: V.siv != null ? RAZLOG.skupaj : RAZLOG.lupina, skupaj: V.siv != null }); }
     if (!R) out.vrata.push({ ime: 'vsa', odpre: false, razlog: RAZLOG.stara });
     for (const k in V.ne || {}) out.vrata.push({ ime: k, odpre: false, razlog: V.ne[k] });
     if (R && !out.vrata.some(q => /^door/.test(q.ime))) out.vrata.push({ ime: 'stranska', odpre: false, razlog: RAZLOG.odprt });
-    if (p) { const W = sipeOf(p, c, R, id), F = W.fix;
-      for (const k in W.s) out.sipe.push({ id: sipaId(k), kljuc: k, nacin: W.s[k].pop ? 'odklop' : 'spust', n: W.s[k].v.length / 3 });
+    if (p) { const F = W.fix;
+      for (const k in W.s) out.sipe.push({ id: sipaId(k), kljuc: k, nacin: W.s[k].pop ? 'odklop' : 'spust', n: W.s[k].v.length / 3 + (W.s[k].nc || 0) });
       if (F.W) out.sipe.push({ id: 'W', nacin: null, razlog: RAZLOG.W, n: F.W });
       if (F.RV) out.sipe.push({ id: 'R', nacin: 'z vrati', razlog: RAZLOG.RV, n: F.RV });
       if (F.R) out.sipe.push({ id: F.RV ? 'R2' : 'R', nacin: null, razlog: RAZLOG.R, n: F.R });
@@ -168,7 +233,96 @@
       if (!Object.keys(W.s).length && !F.D) out.sipe.push({ id: 'bočne', nacin: null, razlog: RAZLOG.brezSip, n: 0 }); }
     return out;
   }
-  const api = { VOZ, RAZLOG, POP, isGl, panes, pop, virt, virtAll, virtAt, sipeOf, popis, sideOf, glassIx, sipaId };
+  /* (24. 12., the cabin for the garage only: five cars (the three monster trucks, the Los 4x4, the Mrož dirka) have a bare shell behind their
+     doors in the race model, which stays as it is. notr(id) builds what an opened door shows, as flat arrays for one more mesh: the floor and
+     its mats, the dashboard's binnacle, switches and vents, the steering wheel on its column, the seats' bolsters, head restraints and stands,
+     the doors' trim (own: the door that carries a vertex, the garage turns it with that door). Shapes likely for the kind of car: no marks,
+     no logos. Lengths in metres, x forward, y up, the left side at -z; a seat as K.seat has it (x, y, z, w, l, back, tilt))
+     tla: the floor's panels [x0, x1, half width]; pred: the mats [x0, x1, z0, z1] (mirrored); arm: the dashboard [x0, x1, y0, y1, half width]
+     (nova: the car has none, built whole); vol: the wheel [x, y, z, rake in degrees]; sed: the seats (dirk: a race seat, wings by the helmet);
+     vr: the doors' panels below the glass [x0, x1, y0, y1] of the left side (the right mirrored), zi: the inner skin's |z|) */
+  const NOTR = {
+    nosorogmt: { fl: 1.335, tla: [[-0.86, 0.9, 1.08], [0.9, 1.5, 0.62], [-2.44, -0.86, 0.62]], pred: [[0.72, 1.2, -0.3, 0.3]], arm: [1.26, 1.54, 2.0, 2.29, 0.95], sred: true,
+      vol: [0.97, 2.36, 0, 20], sed: [[0.45, 2.14, 0, 0.56, 0.48, 0.8, 0.16]], dirk: true, zi: 1.12, d: 0.05,
+      vr: { doorL: [[0.26, 1.0, 1.42, 2.26], [1.0, 1.56, 1.75, 2.26]], door2L: [[-0.94, 0.14, 1.42, 2.26]] } },
+    slonmt: { fl: 1.335, tla: [[-0.72, 0.78, 1.075], [0.78, 1.04, 0.62]], pred: [[0.16, 0.7, -0.3, 0.3]], arm: [0.76, 1.04, 1.9, 2.16, 0.95], sred: true,
+      vol: [0.4, 2.22, 0, 20], sed: [[-0.12, 2.0, 0, 0.56, 0.48, 0.8, 0.16]], dirk: true, zi: 1.12, d: 0.05, vr: { doorL: [[-0.64, 0.99, 1.42, 2.16]] } },
+    mamut: { fl: 1.33, tla: [], pred: [[0.27, 0.63, -0.3, 0.3]], arm: [0.66, 0.94, 1.95, 2.24, 0.95], sred: true,
+      vol: [0.52, 2.36, 0, 35], sed: [[0.0, 2.14, 0, 0.56, 0.48, 0.8, 0.16]], dirk: true, zi: 1.12, d: 0.05, vr: { doorL: [[-0.24, 0.9, 1.42, 2.26]] } },
+    los4x4: { fl: 0.63, tla: [], pred: [[0.28, 0.54, 0.2, 0.66], [-0.7, -0.3, 0.2, 0.66]], arm: [0.56, 0.84, 0.86, 1.17, 0.84], nova: true, kon: [-0.3, 0.56, 0.88, 0.1],
+      vol: [0.36, 1.13, -0.42, 25], sed: [[0.0, 0.98, 0.42, 0.5, 0.5, 0.74, 0.2], [-1.0, 0.98, 0, 1.3, 0.5, 0.7, 0.2]], st: true, zi: 0.89, d: 0.04,
+      vr: { doorL: [[-0.12, 0.76, 0.76, 1.15]], door2L: [[-1.06, -0.2, 0.76, 1.15]] } },
+    mrozdirka: { fl: 0.63, tla: [], pred: [[0.6, 1.2, 0.2, 0.72]], arm: [1.25, 1.55, 1.0, 1.22, 0.9], kon: [0.05, 1.25, 0.86, 0.12], zaslon: true,
+      vol: [0.9, 1.1, -0.45, 14], sed: [[0.3, 0.76, 0.45, 0.55, 0.5, 0.72, 0.22], [-0.4, 0.76, 0, 1.6, 0.5, 0.66, 0.22]], st: true, zi: 1.0, d: 0.045,
+      vr: { doorL: [[0.06, 1.44, 0.74, 1.19]], door2L: [[-0.68, -0.06, 0.74, 1.19]] } },
+  };
+  const NB = { tla: [0.34, 0.34, 0.35], pred: [0.25, 0.25, 0.26], obl: [0.31, 0.31, 0.33], vlo: [0.42, 0.42, 0.44], nasl: [0.36, 0.35, 0.35], kov: [0.58, 0.59, 0.61], ura: [0.76, 0.77, 0.74], sed: [0.28, 0.28, 0.3], vol: [0.24, 0.24, 0.25], zasl: [0.26, 0.36, 0.48] };   // (dark greys, none of them black)
+  function notr(id) {
+    const D = NOTR[id]; if (!D) return null;
+    const P = [], N = [], C = [], O = [];
+    const tri = (a, b, c, col, own) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      for (const p of [a, b, c]) { P.push(p[0], p[1], p[2]); N.push(nx, ny, nz); C.push(col[0], col[1], col[2]); O.push(own || null); } };
+    const quad = (a, b, c, d, col, own) => { tri(a, b, c, col, own); tri(a, c, d, col, own); };
+    // (a box in its own frame: the middle o, the half axes e1, e2, e3; skip: the faces left out ('x' the -e1 one, 'X' the +e1 one, y, Y, z, Z))
+    const fbox = (o, e1, e2, e3, col, own, skip) => { skip = skip || '';
+      const det = e1[0] * (e2[1] * e3[2] - e2[2] * e3[1]) - e1[1] * (e2[0] * e3[2] - e2[2] * e3[0]) + e1[2] * (e2[0] * e3[1] - e2[1] * e3[0]); if (det < 0) { e3 = [-e3[0], -e3[1], -e3[2]]; skip = skip.replace(/[zZ]/g, m => m === 'z' ? 'Z' : 'z'); }
+      const p = (a, b, c) => [o[0] + a * e1[0] + b * e2[0] + c * e3[0], o[1] + a * e1[1] + b * e2[1] + c * e3[1], o[2] + a * e1[2] + b * e2[2] + c * e3[2]];
+      if (!skip.includes('X')) quad(p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), p(1, -1, 1), col, own); if (!skip.includes('x')) quad(p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1), col, own);
+      if (!skip.includes('Y')) quad(p(-1, 1, -1), p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), col, own); if (!skip.includes('y')) quad(p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1), col, own);
+      if (!skip.includes('Z')) quad(p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1), col, own); if (!skip.includes('z')) quad(p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1), p(1, -1, -1), col, own); };
+    const box = (x0, x1, y0, y1, z0, z1, col, own, skip) => fbox([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [Math.abs(x1 - x0) / 2, 0, 0], [0, Math.abs(y1 - y0) / 2, 0], [0, 0, Math.abs(z1 - z0) / 2], col, own, skip);
+    // (a box leaning in the car's long plane: l along the lean t (0: forward), h across it, w across the car)
+    const obox = (cx, cy, cz, l, h, w, t, col, own, skip) => { const c = Math.cos(t), s = Math.sin(t); fbox([cx, cy, cz], [c * l / 2, s * l / 2, 0], [-s * h / 2, c * h / 2, 0], [0, 0, w / 2], col, own, skip); };
+    const fl = D.fl, A = D.arm, [ax0, ax1, ay0, ay1, aw] = A;
+    // the floor (its top only: under it the shell's own) and the mats
+    for (const [x0, x1, w] of D.tla) quad([x0, fl, -w], [x0, fl, w], [x1, fl, w], [x1, fl, -w], NB.tla);
+    for (const [x0, x1, z0, z1] of D.pred) for (const sd of z0 < 0 ? [1] : [-1, 1]) { const a = Math.min(sd * z0, sd * z1), b = Math.max(sd * z0, sd * z1), y = fl + 0.008;
+      quad([x0, y, a], [x0, y, b], [x1, y, b], [x1, y, a], NB.pred); for (let k = 1; k < 4; k++) { const x = x0 + (x1 - x0) * k / 4; quad([x - 0.015, y + 0.004, a + 0.04], [x - 0.015, y + 0.004, b - 0.04], [x + 0.015, y + 0.004, b - 0.04], [x + 0.015, y + 0.004, a + 0.04], NB.obl); } }
+    // the dashboard: the binnacle with its two dials before the wheel, the switches, the vents, the glovebox; the car without one: the whole of it
+    const vz = D.vol[2];
+    if (D.nova) { box(ax0, ax1, ay0, ay1, -aw, aw, NB.obl, null, 'X'); box(ax0 + 0.06, ax1, fl, ay0, -aw, aw, NB.pred, null, 'XyY'); }
+    box(ax0 - 0.05, ax0 + 0.15, ay1 - 0.01, ay1 + 0.085, vz - 0.2, vz + 0.2, NB.obl, null, 'y');
+    for (const s of [-1, 1]) box(ax0 - 0.056, ax0 - 0.05, ay1 + 0.002, ay1 + 0.074, vz + s * 0.1 - 0.075, vz + s * 0.1 + 0.075, NB.ura, null, 'X');
+    for (const zc of D.sred ? [-0.56, 0.56] : [0]) { box(ax0 - 0.035, ax0, ay0 + 0.03, ay1 - 0.03, zc - 0.15, zc + 0.15, NB.pred, null, 'X');
+      for (let k = -1; k <= 1; k++) box(ax0 - 0.047, ax0 - 0.035, ay0 + 0.06, ay0 + 0.1, zc + k * 0.09 - 0.03, zc + k * 0.09 + 0.03, NB.kov, null, 'X');
+      box(ax0 - 0.041, ax0 - 0.035, ay0 + 0.13, ay1 - 0.05, zc - 0.11, zc + 0.11, NB.vlo, null, 'X'); }
+    for (const s of [-1, 1]) box(ax0 - 0.012, ax0, ay1 - 0.1, ay1 - 0.035, s * (aw - 0.2) - 0.07, s * (aw - 0.2) + 0.07, NB.vlo, null, 'X');
+    if (!D.sred) { const s = vz < 0 ? 1 : -1; box(ax0 - 0.012, ax0, ay0 + 0.03, ay1 - 0.13, s * 0.48 - 0.2, s * 0.48 + 0.2, NB.vlo, null, 'X'); box(ax0 - 0.022, ax0 - 0.012, ay1 - 0.17, ay1 - 0.15, s * 0.48 - 0.05, s * 0.48 + 0.05, NB.kov, null, 'X'); }
+    if (D.zaslon) { box(ax0 - 0.05, ax0 - 0.02, ay1 - 0.03, ay1 + 0.15, -0.17, 0.17, NB.pred); box(ax0 - 0.054, ax0 - 0.05, ay1 - 0.015, ay1 + 0.135, -0.155, 0.155, NB.zasl, null, 'X'); }
+    // the console between the seats and its lever
+    if (D.kon) { const [x0, x1, y1, w] = D.kon; box(x0, x1, fl, y1, -w, w, NB.obl, null, 'y'); box(x0 + 0.06, x0 + 0.36, y1, y1 + 0.03, -w + 0.02, w - 0.02, NB.nasl, null, 'y');
+      const lx = x1 - 0.3; obox(lx, y1 + 0.08, 0, 0.022, 0.16, 0.022, -0.2, NB.kov, null, 'y'); box(lx - 0.012, lx + 0.048, y1 + 0.15, y1 + 0.2, -0.03, 0.03, NB.vol); }
+    // the steering wheel (a ring of 14, three spokes, the hub) on its column into the dashboard
+    { const [cx, cy, cz, rk] = D.vol, e = rk * Math.PI / 180, a = [-Math.cos(e), Math.sin(e), 0], u = [0, 0, 1], v = [Math.sin(e), Math.cos(e), 0], R = 0.2, t = 0.02, n = 14;
+      const at = (f, r, d) => [cx + (Math.cos(f) * u[0] + Math.sin(f) * v[0]) * r + a[0] * d, cy + (Math.cos(f) * u[1] + Math.sin(f) * v[1]) * r + a[1] * d, cz + (Math.cos(f) * u[2] + Math.sin(f) * v[2]) * r + a[2] * d];
+      for (let k = 0; k < n; k++) { const f0 = k / n * 2 * Math.PI, f1 = (k + 1) / n * 2 * Math.PI, o0 = R + t, i0 = R - t;
+        quad(at(f0, o0, t), at(f1, o0, t), at(f1, o0, -t), at(f0, o0, -t), NB.vol); quad(at(f0, i0, t), at(f0, i0, -t), at(f1, i0, -t), at(f1, i0, t), NB.vol);
+        quad(at(f0, i0, t), at(f1, i0, t), at(f1, o0, t), at(f0, o0, t), NB.vol); quad(at(f0, i0, -t), at(f0, o0, -t), at(f1, o0, -t), at(f1, i0, -t), NB.vol); }
+      for (const f of [0, Math.PI, -Math.PI / 2]) { const d = [Math.cos(f) * u[0] + Math.sin(f) * v[0], Math.cos(f) * u[1] + Math.sin(f) * v[1], Math.cos(f) * u[2] + Math.sin(f) * v[2]], q = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]], m = (R - t) / 2;
+        fbox([cx + d[0] * m, cy + d[1] * m, cz + d[2] * m], [d[0] * m, d[1] * m, d[2] * m], [q[0] * 0.022, q[1] * 0.022, q[2] * 0.022], [a[0] * 0.012, a[1] * 0.012, a[2] * 0.012], NB.obl); }
+      fbox([cx, cy, cz], [u[0] * 0.055, u[1] * 0.055, u[2] * 0.055], [v[0] * 0.045, v[1] * 0.045, v[2] * 0.045], [a[0] * 0.026, a[1] * 0.026, a[2] * 0.026], NB.vlo);
+      const L = (ax0 + 0.08 - cx) / Math.cos(e) / 2; fbox([cx - a[0] * L, cy - a[1] * L, cz], [a[0] * L, a[1] * L, 0], [0, 0, 0.035], [v[0] * 0.035, v[1] * 0.035, 0], NB.pred); }
+    // the seats: the bolsters by the cushion and the back, the head restraints (a race seat: the wings by the helmet), the stand under the cushion
+    for (const [x, y, z, w, l, bh, tl] of D.sed) for (const sd of z ? [-1, 1] : [1]) { const zc = sd * z, bx = x - l / 2 + 0.05, by = y - 0.02, sn = Math.sin(tl), cs = Math.cos(tl), kl = Math.PI / 2 + tl;
+      for (const s of [-1, 1]) { const zb = zc + s * (w / 2 + 0.03);
+        box(x - l / 2 + 0.02, x + l / 2, y - 0.1, y + 0.04, zb - 0.03, zb + 0.03, NB.sed, null, s < 0 ? 'Z' : 'z');
+        obox(bx - sn * bh * 0.45 + cs * 0.03, by + cs * bh * 0.45 + sn * 0.03, zb, bh * 0.74, 0.17, 0.06, kl, NB.sed, null, s < 0 ? 'Z' : 'z');
+        if (D.dirk) obox(bx - sn * (bh - 0.14) + cs * 0.12, by + cs * (bh - 0.14) + sn * 0.12, zc + s * (w / 2 - 0.07), 0.24, 0.2, 0.05, kl, NB.sed); }
+      if (!D.dirk) for (const hz of w > 1 ? [-w / 4 - 0.04, w / 4 + 0.04] : [0]) { obox(bx - sn * (bh + 0.13), by + cs * (bh + 0.13), zc + hz, 0.2, 0.09, 0.26, kl, NB.sed);
+        for (const s of [-1, 1]) obox(bx - sn * (bh + 0.01), by + cs * (bh + 0.01), zc + hz + s * 0.07, 0.08, 0.02, 0.02, kl, NB.kov, null, 'xX'); }
+      if (D.st) box(x - 0.2, x + 0.2, fl, y - 0.12, zc - w / 2 + 0.05, zc + w / 2 - 0.05, NB.pred, null, 'yY'); }
+    // the doors' trim below the glass: the panel, its cloth, the armrest, the pocket, the pull; each vertex its door's
+    for (const nm in D.vr) for (const sd of [-1, 1]) { const own = sd < 0 ? nm : nm.replace(/L$/, 'R'), zi = sd * D.zi, zd = sd * (D.zi - D.d), far = sd < 0 ? 'z' : 'Z', Q = D.vr[nm], z = (k) => sd * (D.zi - D.d - k);
+      for (const [x0, x1, y0, y1] of Q) box(x0, x1, y0, y1, zi, zd, NB.obl, own, far);
+      const [x0, x1, y0, y1] = Q[0], w = x1 - x0, h = y1 - y0, ya = y0 + h * 0.58;
+      box(x0 + 0.07, x1 - 0.07, ya + 0.09, y1 - 0.04, zd, z(0.006), NB.vlo, own, far);
+      box(x0 + w * 0.12, x0 + w * 0.8, ya, ya + 0.055, zd, z(0.055), NB.nasl, own, far);
+      box(x0 + w * 0.1, x0 + w * 0.78, y0 + 0.04, y0 + 0.04 + h * 0.24, zd, z(0.03), NB.pred, own, far);
+      box(x1 - 0.2, x1 - 0.09, ya + 0.13, ya + 0.16, zd, z(0.022), NB.kov, own, far); }
+    const n = P.length / 3; return { n, tri: n / 3, pos: new Float32Array(P), nor: new Float32Array(N), col: new Float32Array(C), own: O };
+  }
+  const api = { VOZ, RAZLOG, POP, isGl, panes, pop, virt, virtAll, virtAt, split, cutApply, cutAt, sipeOf, popis, sideOf, glassIx, sipaId, NOTR, notr };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GarOdp = api;
 })(typeof window !== 'undefined' ? window : globalThis);

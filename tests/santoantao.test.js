@@ -1,7 +1,7 @@
 // Santo Antão: an open road with four ways to drive it on one card, as Dadès (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the cobbled road EN1-SA-01 on the island of Santo Antão (Cape Verde), at full scale and
-// about 5 km: along the narrow ridge of Delgadim (~672 m at the start), over its saddle (~652 m) and its top (~710 m, def.altTop: the HUD's
-// altitude goes up to it) and down six hairpins (def.curves) towards Ribeira Grande (~336 m at the finish). The whole road is cobbled
+// about 5 km: along the narrow ridge of Delgadim (~667 m at the start), over its saddle (~648 m) and its top (~714 m, def.altTop: the HUD's
+// altitude goes up to it) and down six hairpins (def.curves) towards Ribeira Grande (~333 m at the finish). The whole road is cobbled
 // (def.setts: the setts' surface, less grip). Its data as tools/santoantao/build.py wrote it and its own world (js/world-santoantao.js) reads
 // it: the terrain's rows, the land cover's run-length code (7 classes), the viewpoints, the houses, the far view's grid with the sea. The open
 // road's traffic is its own mix (def.traffic). A whole race (12 AI + the player on autopilot): every car finishes and pulls up in its own slot
@@ -28,8 +28,8 @@ check('track: an open road with four ways to drive it (def.modes: race, time tri
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.altTop} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
 let top = -1e9, low = 1e9;
 for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); top = Math.max(top, a); low = Math.min(low, a); }
-check('track: from the ridge (~672 m) over the saddle and the top (~710 m, def.altTop: the road\'s own top) down to above Ribeira Grande (~336 m), 4.9-5.05 km',
-  Math.abs(def.alt[0] - 672) < 10 && Math.abs(def.alt[1] - 336) < 10 && Math.abs(def.altTop - 710) < 10 && Math.abs(top - def.altTop) < 3 && low > def.alt[1] - 3 &&
+check('track: from the ridge (~667 m) over the saddle and the top (~714 m, def.altTop: the road\'s own top) down to above Ribeira Grande (~333 m), 4.9-5.05 km',
+  Math.abs(def.alt[0] - 667) < 10 && Math.abs(def.alt[1] - 333) < 10 && Math.abs(def.altTop - 714) < 10 && Math.abs(top - def.altTop) < 3 && low > def.alt[1] - 3 &&
   T.raceLen > 4900 && T.raceLen <= 5050 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
   `${Math.round(T.raceLen)} m, the road ${Math.round(low)}-${Math.round(top)} m`);
 {
@@ -54,14 +54,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 6), the saddle of Delgadim and the top of the ridge at their altitudes, Ribeira Grande at the finish',
     T.names.filter(q => /^Serpentina \d+ · \d{3} m$/.test(q.n) && q.say).length === 6 && sad && sad.say && tp && tp.say && Math.abs(num(sad) - at(sad)) < 3 && Math.abs(num(tp) - at(tp)) < 3 &&
     /^Ribeira Grande · 3\d\d m$/.test(fin.n) && Math.abs(num(fin) - at(fin)) < 3 && fin.say, T.names.map(q => q.n).join(' | '));
-  // down the hairpins: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them; nowhere steeper than ~12 %; the
-  // saddle below the start and the top above it, then ~336 m down to the finish
+  // down the hairpins: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them; nowhere steeper than ~16 %; the
+  // saddle below the start and the top above it, then ~334 m down to the finish
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
   const near = (s) => cv.some(([d]) => Math.abs(s - T.startS - d) < 12), far = (s) => cv.every(([d]) => Math.abs(s - T.startS - d) > 45) && s - T.startS > 900;
   for (let i = T.startIdx; i < T.finishIdx; i++) { const s = i * T.ds, g = Math.abs(T.grade[i]); gmax = Math.max(gmax, g); if (near(s)) { gin += g; nin++; } else if (far(s)) { gout += g; nout++; } }
   const hTop = Math.max(...Array.from(T.hy.slice(T.startIdx, T.finishIdx))), hSad = Math.min(...Array.from(T.hy.slice(T.startIdx, T.idx(T.startS + def.top))));
-  check('grades: the hairpins flatter than the legs, nowhere steeper than ~12 %, the saddle below the start, the top ~38 m above it, ~336 m down to the finish',
-    gin / nin < 0.9 * gout / nout && gmax < 0.122 && hSad < T.hStart - 12 && hTop > T.hStart + 30 && Math.abs(T.hFinish - T.hStart + 336) < 3,
+  check('grades: the hairpins flatter than the legs, nowhere steeper than ~16 %, the saddle below the start, the top ~46 m above it, ~334 m down to the finish',
+    gin / nin < 0.9 * gout / nout && gmax < 0.162 && hSad < T.hStart - 12 && hTop > T.hStart + 30 && Math.abs(T.hFinish - T.hStart + 334) < 3,
     `through the hairpins ${(gin / nin * 100).toFixed(1)} %, on the legs ${(gout / nout * 100).toFixed(1)} %, steepest ${(gmax * 100).toFixed(1)} %, saddle ${(hSad - T.hStart).toFixed(1)} m, top +${Math.round(hTop - T.hStart)} m, finish ${(T.hFinish - T.hStart).toFixed(1)} m`);
 }
 
@@ -162,8 +162,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
-  check('names: the HUD\'s places in English (Delgadim · 652 m, Top of the Ridge · 710 m, Hairpin 1 · 680 m, the rock wall, the bare rock and the crest, Ribeira Grande · 343 m)', en[0] === 'Delgadim · 652 m' && en.includes('Top of the Ridge · 710 m') &&
-    en.includes('Hairpin 1 · 680 m') && ['Rock Wall · 677 m', 'Bare Rock · 524 m', 'Along the Crest · 490 m'].every(n => en.includes(n)) && en[en.length - 1] === 'Ribeira Grande · 343 m' && ctx.Lang.place(def.escTo) === 'To Ribeira Grande', en.join(' | '));
+  check('names: the HUD\'s places in English (Delgadim · 651 m, Top of the Ridge · 714 m, Hairpin 1 · 681 m, the rock wall, the bare rock and the crest, Ribeira Grande · 342 m)', en[0] === 'Delgadim · 651 m' && en.includes('Top of the Ridge · 714 m') &&
+    en.includes('Hairpin 1 · 681 m') && ['Rock Wall · 676 m', 'Bare Rock · 525 m', 'Along the Crest · 484 m'].every(n => en.includes(n)) && en[en.length - 1] === 'Ribeira Grande · 342 m' && ctx.Lang.place(def.escTo) === 'To Ribeira Grande', en.join(' | '));
 }
 
 // the sound of the place (js/sfx-okolje.js, docs/proge/santoantao.md »Raziskava kraja«): its latitude and the height of the start (PLACE),

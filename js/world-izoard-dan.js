@@ -61,9 +61,9 @@
     }
     if (HAS('C')) {
       // the motorhomes in the laybys days ahead, and a few more people at the hairpins
-      for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0 || Math.abs(n.i * T.ds - SF) < 160) continue;
+      for (const [x, z, r] of def.pulls || []) { const n = vrNear(x, z); if (n.i < 0 || r < 8 || Math.abs(n.i * T.ds - SF) < 160) continue;   // (no room for them in the small one)
         for (let k = 0; k < 3; k++) { const a = Math.atan2(T.tz[n.i], T.tx[n.i]), u = (k - 1) * Math.min(7, r * 0.5); p.homes.push({ x: x + Math.cos(a) * u, z: z + Math.sin(a) * u, a, col: MOTORHOMES[k] }); } }
-      for (const [s] of curves) { const sd = -outside(s); for (let k = 0; k < 8; k++) p.fans.push(fr(s + 6 + k * 1.4, sd, 3 + (k & 1) * 0.9)); }
+      for (const [s] of curves) { const sd = -outside(s); for (let k = 0; k < 4; k++) p.fans.push(fr(s + 6 + k * 2.1, sd, 3 + (k & 1) * 0.9)); }
     }
     return p;
   }

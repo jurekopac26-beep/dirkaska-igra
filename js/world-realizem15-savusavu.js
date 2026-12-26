@@ -1,6 +1,6 @@
 // WORLD — realizem 15: Savusavu, Fiji (docs/realizem.md, »Postopek za vse proge«)
 // What OpenStreetMap maps within 60 m of the road that the world does not draw yet: the bus stop's shelter 0.74 km after the start line, the
-// football pitch at 1.39 km and two footpaths (at 0.39 and 2.62 km). Hooked by wrapping PL_LOOK.savusavu.pre (their room: no palm, tree or rock on them)
+// football pitch at 1.39 km, two footpaths (at 0.39 and 2.62 km) and the stream that goes under the road at 3.12 km. Hooked by wrapping PL_LOOK.savusavu.pre (their room: no palm, tree or rock on them)
 // and .extra (the drawing), loaded after js/world-prelaz.js.
 // Drawn (OSM):
 //   the bus stop 13908734237 (highway=bus_stop, shelter=yes; left, 9.5 m from the centre line): its shelter, 0.4 m further back (the game's
@@ -8,15 +8,19 @@
 //   the pitch 1232624466 (leisure=pitch, sport=soccer; left, 9–40 m): its ground from 2 m beyond the road's barrier line on (the game's road
 //   and its verge cover the near third: the barrier line is 15.7 m out there) and the goal on its far short side (the near one is in the verge);
 //   the path 401660090 (highway=path; left, from the road back along it) and the footway 1434987933 (highway=footway; left: its dead end at 44 m, then
-//   away from the road), each as far as the band reaches.
+//   away from the road), each as far as the band reaches;
+//   the stream 401620127 (right) and 1087123980 (left; waterway=stream, the track's own data, def.streams), in a culvert under the road
+//   (1087123981: tunnel=culvert): its two open stretches, each from the road's barrier line to the end of the band.
 // Not drawn again (the game has them): the pond 401702121 (def.lakes), the place of worship 9521194202 and the airport's terminal (houses of def.bld).
 // Not drawn at all, said in the pull request: the fuel station 13916593878 (a business; the game has its house); the aprons 239496775 and
 //   239496776 (slivers at 47–60 m); the aerodrome's area 223937115 and its names; a bench at the stop (not mapped); the names.
 // Assumed and said so in the pull request (OSM maps no form, size, surface or material): the shelter a slab with a back wall away from the
 //   road, two posts in front and a flat roof of corrugated iron (L.roofs), 3.6 × 1.8 m; the pitch mown grass (no lines: none mapped) and its
-//   goal 5 × 2 m white tubes without a net; the paths trodden red-brown earth 1 m wide (no width, no surface mapped).
+//   goal 5 × 2 m white tubes without a net; the paths trodden red-brown earth 1 m wide (no width, no surface mapped); the stream's water
+//   1.1–1.5 m wide between two low earth banks (no width mapped), on the ground as it is: no bed is cut into it; the culvert's ends are not drawn.
 // Room (exclPush): the shelter's footprint and the pitch with 1.5 m round them, every path's line and 1.4 m beside it; the shelter's front
 //   0.5 m beyond the road's barrier line, nothing else within 2 m of it.
+// And the soft shade at the foot of the walls turned the right way round (at the end of this file).
 // Drawn into the scenery chunks (scen.get): no new draw calls, only vertices. The terrain, the road and the driving are untouched.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
@@ -41,6 +45,8 @@
   const near = (x, z) => { const v = vrNear(x, z); return v.i >= 0 ? v.dd : 99; };   // (metres beyond the road's barrier line)
   const dry = (x, z, P, r) => !(P.sea !== null && caH(x, z) < P.sea + 0.4) && vrWater(x, z).e <= -r;   // (not in the sea, a pond or a stream; before the
   // terrain, so on caH, which keeps nothing: caGround would fill the terrain's grid before the walls' banks are known)
+  const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], WET = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, the wet earth at its edge)
+  const BED = [-1.75, -1.1, -0.75, 0, 0.75, 1.1, 1.75], ROOM = 2.2;   // (across a stream: the banks' feet, their crests, the water's edges and its middle; its room)
   const pq = (a, b) => { const [c0, c1, c2, c3] = PITCH, u = [lerp(c0[0], c1[0], a), lerp(c0[1], c1[1], a)], w = [lerp(c3[0], c2[0], a), lerp(c3[1], c2[1], a)];
     return [lerp(u[0], w[0], b), lerp(u[1], w[1], b)]; };   // (a point of the pitch: a across its short sides, b along its long sides, both 0–1)
 
@@ -59,7 +65,7 @@
 
   // before the terrain: what can stand where OSM puts it (beyond the road's verge, on dry ground) and its room
   function place({ P, exclPush }) {
-    const own = [], N = T.N, out = { stop: null, pitch: false, paths: [], own };
+    const own = [], N = T.N, out = { stop: null, pitch: false, paths: [], brooks: [], own };
     const v = vrNear(STOP[0], STOP[1]);
     if (v.i >= 0 && v.dd > 0 && v.dd < 4) {   // (the shelter stands by the road: its front 0.5 m beyond the barrier line; where the game's road,
       // wider than the real one, comes nearer, the shelter steps back that much across the road, 0.4 m here)
@@ -77,6 +83,15 @@
       for (const q of all) { if (near(q.x, q.z) < CLEAR) { if (pts.length) break; continue; } if (!inBand(q.x, q.z)) break; pts.push(q); }
       for (let k = 0; k < pts.length; k += 3) own.push(exclPush(pts[k].x, pts[k].z, hw + 1.4));
       if (pts.length) out.paths.push({ pts, hw, free: free && pts[0] === all[0], whole: pts[pts.length - 1] === all[all.length - 1] });
+    }
+    for (const st of T.def.streams || []) {   // (a stream's stretches: the whole bed beyond the barrier line, in the band, on dry ground)
+      const all = line(st.p); let run = [];
+      const end = () => { if (run.length * STEP >= MIN) { out.brooks.push(run); for (let k = 0; k < run.length; k += 3) own.push(exclPush(run[k].x, run[k].z, ROOM)); } run = []; };
+      all.forEach((q, k) => {
+        const a = all[Math.max(0, k - 1)], b = all[Math.min(all.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
+        if (BED.every(u => near(q.x + nx * u, q.z + nz * u) >= 0.4) && inBand(q.x, q.z) && dry(q.x, q.z, P, 1)) run.push({ x: q.x, z: q.z, nx, nz }); else end();
+      });
+      end();
     }
     return out;
   }
@@ -160,12 +175,37 @@
     }
   }
 
+  // a stream's stretch: a row of seven points across every metre, draped on the ground: the water level across, 5 cm over the highest ground
+  // under it, wet earth up to the banks' crests, the banks' feet in the ground; the edges wander, each stretch begins and ends in the ground
+  function brooks(scen, runs, R) {
+    const bank = mix(EARTH, L.grass, 0.6);
+    for (const Q of runs) {
+      const S = [], V = [], m1 = Math.floor((Q.length - 1) / 2);
+      for (let k = 0; k <= m1 / 2 + 1; k++) V.push(BED.map((u, j) => (j === 3 ? 0 : u * (0.72 + R() * 0.28))));   // (each edge wanders within its widest line: a new value every 2 m)
+      for (let k = 0; k < Q.length; k += 2) {
+        const h = k / 4, i = Math.floor(h), t = Math.min(1, 0.45 + 0.55 * Math.min(k / 2, m1 - k / 2) / 3);   // (narrowing over its last 3 m)
+        const q = Q[k], p = BED.map((_, j) => { const u = lerp(V[i][j], V[i + 1][j], h - i) * t, x = q.x + q.nx * u, z = q.z + q.nz * u; return [x, caGround(x, z), z]; }), w = Math.max(p[2][1], p[3][1], p[4][1]) + 0.05;
+        p[0][1] -= 0.1; p[6][1] -= 0.1; for (const j of [1, 5]) p[j][1] = Math.max(p[j][1] + 0.1, w + 0.1); for (const j of [2, 3, 4]) p[j][1] = w;
+        const b = [0, 1].map(() => sh(bank, 0.9 + R() * 0.2)), m = mix(WATER, GLINT, R() < 0.3 ? 0.5 + R() * 0.5 : R() * 0.2);
+        S.push({ p, c: [b[0], b[0], WET, m, WET, b[1], b[1]], e: [WATER, m, WATER] });
+      }
+      for (const s of [S[0], S[S.length - 1]]) for (const v of s.p) v[1] = caGround(v[0], v[2]) - 0.1;
+      for (let k = 0; k + 1 < S.length; k++) {
+        const a = S[k], b = S[k + 1], g = scen.get(a.p[3][0], a.p[3][2]);
+        for (let j = 0; j < 6; j++) {
+          const wet = j === 2 || j === 3, ca = wet ? a.e : a.c, cb = wet ? b.e : b.c, i = wet ? j - 2 : j;
+          g.quadUp(a.p[j], a.p[j + 1], b.p[j + 1], b.p[j], [ca[i], ca[i + 1], cb[i + 1], cb[i]]);
+        }
+      }
+    }
+  }
+
   const pre0 = L.pre, extra0 = L.extra; let cur = null;
   L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!cur) return;
-    const { stop, pitch: hasPitch, paths: ways, own } = cur, runs = [], r0 = own.map(e => e.r); cur = null;
+    const { stop, pitch: hasPitch, paths: ways, brooks: beds, own } = cur, runs = [], r0 = own.map(e => e.r); cur = null;
     for (const e of own) e.r = 0;   // (what else holds the ground, a house, a crowd or a plot: asked without these things' own room)
     const R = rng(L.seed + 1503);
     if (stop && !k.excluded(stop.x, stop.z)) shelter(k.scen.get(stop.x, stop.z), stop, R);
@@ -176,7 +216,26 @@
       for (const q of pts) { if (k.excluded(q.x, q.z)) { if (run.length) end(false); cut = true; } else run.push(q); }
       end(true);
     }
+    const wet = [];   // (the streams' stretches, cut where another thing holds the ground)
+    for (const Q of beds) { let run = []; const end = () => { if (run.length * STEP >= MIN) wet.push(run); run = []; }; for (const q of Q) { if (k.excluded(q.x, q.z)) end(); else run.push(q); } end(); }
     own.forEach((e, i) => { e.r = r0[i]; });
     paths(k.scen, runs, R);
+    brooks(k.scen, wet, rng(L.seed + 1504));
+    if (k.out) k.out.svBrooks = wet.map(Q => Math.round(Q.length * STEP));
+  };
+
+  // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so the
+  // dark edge lies up to 1.8 m out on the grass and the foot is clear. Turned round here on this track's own strips, once, before the first
+  // frame, as js/world-kagerod.js (kgFoot) does; the shared picture is not touched, and nothing is done once that is put right
+  const ext0 = World.ext.savusavu;
+  World.ext.savusavu = function (...a) {
+    const out = ext0.apply(this, a); if (!out || !out.dyn || !out.root) return out;
+    const d = out.dyn, e0 = d.ext; let done = false;
+    d.ext = function (...b) {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return;
+        const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) return e0.apply(this, b);
+    };
+    return out;
   };
 })();

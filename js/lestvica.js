@@ -28,7 +28,9 @@ const Lestvica = (function () {
   const DAY = 864e5, DAY0 = Date.UTC(2026, 0, 1);
   // the bound: in a bend no car turns harder than G3 (m/s²) nor goes faster than VK times the top speed of the fastest car
   // on ice (a track's def.ice: Envalira) the bends' bound times the ice's grip of dry tarmac (js/core.js COLD.ice)
-  const G3 = 3 * 9.81, VK = 1.15, ICE = 0.2;
+  // on makadam (the whole road, def.roadSurface, but for its paved stretches; or a track's samples of it, T.sf 5) the bends' bound times its side
+  // grip of dry tarmac's (js/core.js CSSURF[5].lat)
+  const G3 = 3 * 9.81, VK = 1.15, ICE = 0.2, MAK = 0.8;
   const KEY_RE = /^[a-z0-9][a-z0-9-]{0,47}@[a-z]{1,8}$/, CAR_RE = /^[a-z0-9][a-z0-9-]{0,23}$/, PUB_RE = /^[\w-]{87}$/, SIG_RE = /^[\w-]{80,100}$/, ID_RE = /^[\w-]{12}$/;
   const EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' };
   let store = null, hooks = {}, meK = null;
@@ -265,21 +267,26 @@ const Lestvica = (function () {
   // the fastest a run of a key could be (s), T the track built (Core.Track), I its keyTable entry: along the racing line no faster than
   // √(G3 · radius) in a bend nor than VK times the fastest car's top speed, braking and speeding up taken as nothing. A circuit's lap;
   // an open road from the start to the finish (the run from the police to the building at the top, def.hideout). The fastest rivals of
-  // the reference races (tests/golden/races.json: the formula, the prototype) are 1.5 to 2.7 times slower (tests/lestvica.test.js)
+  // the reference races (tests/golden/races.json: the formula, the prototype) are 1.5 to 2.8 times slower (tests/lestvica.test.js)
   function bound(T, I, models) {
     if (!T || !T.rk || !T.rds || !I) return 0;
     const vc = VK * (topSpeed(models) || 92), N = T.N, ds = T.ds, d = T.def || {};
     let i0 = 0, i1 = N;
     if (T.open) { const end = I.kind === 'police' && d.hideout ? T.startS + d.hideout.s : T.finishS; i0 = Math.round(T.startS / ds); i1 = Math.round(end / ds); }
-    let t = 0; const g = d.ice ? G3 * ICE : G3;
-    for (let i = i0; i < i1; i++) { const j = ((i % N) + N) % N, k = Math.abs(T.rk[j]), v = k > 1e-6 ? Math.min(vc, Math.sqrt(g / k)) : vc; t += T.rds[j] / v; }
+    let t = 0;
+    for (let i = i0; i < i1; i++) { const j = ((i % N) + N) % N, k = Math.abs(T.rk[j]), v = k > 1e-6 ? Math.min(vc, Math.sqrt(bendG(T, j) / k)) : vc; t += T.rds[j] / v; }
     return t;
+  }
+  // the bends' bound at the sample j (m/s²): G3, on ice or makadam its share (tools/lestvica-meje.mjs too: the parts between checkpoints)
+  function bendG(T, j) {
+    const d = T.def || {}; if (d.ice) return G3 * ICE;
+    return (T.sf ? T.sf[j] === 5 : d.roadSurface === 'makadam' && !(T.pavedAt && T.pavedAt[j])) ? G3 * MAK : G3;
   }
 
   function use(s) { store = s || null; meK = null; }   // (tests: a store of their own)
   function set(o) { hooks = Object.assign({}, hooks, o || {}); }   // keep(key, value): the game's save (Shramba.keep)
 
   return { KEY, ME, MAX_FRIENDS, MAX_TIMES, MAX_HIDDEN, MAX_LINK, can, use, set, load, save, me, idOf, packet, readPacket, link, readLink, merge, nothingNew,
-    hide, remove, names, rows, place, forward, keyTable, ownTimes, topSpeed, bound, dayOf, dateOf, cleanName, timeOf, pack, unpack };
+    hide, remove, names, rows, place, forward, keyTable, ownTimes, topSpeed, bound, bendG, dayOf, dateOf, cleanName, timeOf, pack, unpack };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Lestvica;

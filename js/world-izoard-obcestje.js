@@ -3,7 +3,9 @@
    the passes (js/world-prelaz.js, PL_LOOK.izoard; its hooks pre and extra wrapped). Places from OpenStreetMap (ODbL 1.0, read 22. 11. 2026);
    all generic: no names, letters or signs on the plates and the board. At the col: the rack the bicycles hang on
    by the saddle, the walkers' guideposts and the board, the wooden benches and the picnic tables in the larch wood, the small mast on the slope, and the
-   asphalt paths with their two flights of steps up to the col's obelisk (read 21. 12. 2026).
+   asphalt paths with their two flights of steps up to the col's obelisk (read 21. 12. 2026); the second, small stone memorial (no inscription),
+   the motorcycles' bay and the e-bikes' charging post by the refuge (no brand; read 23. 12. 2026).
+   The forest and the woody heath along the road (VEG): IGN BD TOPO, zone_de_vegetation (Licence Ouverte / Etalab 2.0, read 23. 12. 2026).
    Graphics only, into the scenery's chunks (no new draw calls); the driving, physics and def.hills untouched. The game's road and its barriers
    are wider than the real road: what OpenStreetMap puts inside them is moved out past the barrier (docs/proge/izoard.md, Približki).
    ========================================================================= */
@@ -29,9 +31,12 @@
     ['post', 996.4, 1926.7],    // n11212859690 information=guidepost
     ['board', 994.7, 1926.7],   // n12326896488 information=board
     ['bench', 990.3, 1958.7],   // n13898731598 amenity=bench, backrest=no, material=wood
+    ['stone', 981.6, 1910.8],   // n13118832737 historic=memorial, memorial=obelisk (its size is not mapped: drawn ~2 m high; no inscription)
+    ['moto', 1004.2, 1905.7],   // n13898768932 amenity=motorcycle_parking (a node: the bay's size is not mapped, drawn 5 x 2.2 m)
+    ['charge', 854.9, 1534.0],  // n7118933862 amenity=charging_station, bicycle=yes, motorcar=no
   ];
-  const CLEAR = { table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2 };   // past the barrier (m)
-  const ROOM = { table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6 };    // the trees and the houses kept off (m)
+  const CLEAR = { table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2, stone: 1.6, moto: 3.0, charge: 1.0 };   // past the barrier (m)
+  const ROOM = { table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6, stone: 1.8, moto: 3.0, charge: 1.2 };    // the trees and the houses kept off (m)
 
   // the paths to the obelisk (surface=asphalt) and the two flights of steps (step_count=8, handrail=no, up towards the obelisk; paving stones);
   // the widths are not in the map: 1.5 m. The game's ground (Copernicus DEM, ~30 m) rises only ~0.2 m over a flight: the treads follow it, low
@@ -46,7 +51,24 @@
 
   const WOOD = [0.56, 0.43, 0.29], WOOD_T = [0.63, 0.5, 0.34], WOOD_D = [0.42, 0.32, 0.22], PLATE = [0.74, 0.63, 0.45], PANEL = [0.8, 0.77, 0.68];
   const STEEL = [0.62, 0.64, 0.67], MAST = [0.7, 0.71, 0.72], ANT = [0.86, 0.86, 0.84], TYRE = [0.17, 0.17, 0.18], SADDLE = [0.22, 0.22, 0.23];
+  const ROCK = [[0.68, 0.65, 0.6], [0.6, 0.57, 0.52]], LINE = [0.93, 0.93, 0.9];
   const FRAMES = [[0.82, 0.2, 0.16], [0.9, 0.9, 0.88], [0.22, 0.46, 0.8]];
+
+  // the forest: IGN BD TOPO, zone_de_vegetation (Licence Ouverte / Etalab 2.0, read 23. 12. 2026), on 8 m cells within 256 m of the road (row by row
+  // from the northwest, x0/z0 the first cell's middle; run-length coded as def.lc: a symbol = class * 8 + run - 1): 1 closed conifer forest
+  // (forêt fermée de conifères), 2 open forest (forêt ouverte), 3 woody heath (lande ligneuse). Only for the trees and shrubs (PL_LOOK's vegLC): the
+  // ground, its colours and the grip stay def.lc's (satellite, 16 m); where the map has no wood, def.lc's own trees stay
+  const VEG = { nx: 190, nz: 326, x0: -312, z0: -344, C: 8, rle: 'HfNH__tPIH__lPLCIH__ePOCKH__aPQCMH__XPRCOH__TPTCPBH__QPUCPCH__OPWAPEH__LPYAPFH__JPZAPGH__IPZAPHH__GPaAPIH__EPbAPJH__CPcAPJH__BPdBPJH__APdBPKH_9PfAPKH_9PfAPLH_7PfCPKH_7PfCPLH_5PgCPLH_5PhAPMH_5PhAPNH_3PhBPNH_3PhAPOH_3PgBPPH_2PgAPQH_1PgBPQH_1PgBPQH_1PgAPSH_0PgAPSH_0PYCMAPSH_0PXBIAMAPSH_0PXBIAMAPSH_zPYBIAMAPSH_zPZAIALBPSH_zPZAIALBPSH_yPaAIALAPTH_yPZBIALAPTH_xPaAJAKBPTH_xPaAJAKAPUH_xPZBJAJBPUH_wPaAKAJBPUH_wPZBKAJAPUH_xPZBKAJAPUH_wPaALAJAPUH_wPZBLAIBPUH_wPZAMDPUH_wPZANBPWH_vPYBPfH_uPYAPgH_uPXBPhH_tPXBPhH_sPYAPjH_rPYAPjH_qPZAPkH_pPZAPkH_pPZAPkH_oPaBPkH_nPbAPkH_nPbBPjH_nPcAPjH_mPdBPjH_lPfBPhH_lPgCPfH_lPiEPbH_lPYBPEDPYH_lPXEPFBPYH_kPXBJHIPYH_kPYDPEBPaH_jPbCPmH_jPdFPhH_jPgFPeH_jPlCPdH_jPmBPcH_jPnBPbH_jPoBPaH_jPhAOBPZH_kPfEMBPZH_jPfAKBMBPYH_jPfBKCLAPYH_kPfCKCJAPYH_kPhBLDPYH_lPhBPfH_lPiAPeH_nPYCNBPdH_nPYDNAPdH_nPYDNBPcH_nPYENAPdH_mPYFMBPcH_nPZELBPdH_mPZCIBLAPeH_lQPBSPOAJALBPdH_lXHPLCIBLBPdH_kXHPMBJBLBPcH_kXHPMCJBLBPcH_jXHPMCKGPcH_jXIJRPHDMCPdH_kXDJVPIBPmH_kXCLQPMBPnH_jXEPPCPmH_jXGPOBPmH_kXGPOAPmH_kXFPPBPlH_lXHPNAPmH_kXCBSPNAPCCPZH_lQBVBSPNBMHAPYH_qTCPPBLBNAPYH_wPQCJBJFPYH_xPQEJGPZH_xIBPSHAPZH_zPSHBPZH_vIDPRDLBPYH_wIBPTBNAPYH_xPdBPXH_xKBPYBPXH_yICPZAPXH_yICPZAPXH_2PYBPXH_3PXBPXH_3PXAPYH_0PZBPYH_xPcAPZH_yPbAPZH_yPaBPaH_wPbBPaH_vPcBPgH_pRIRPYAPkH_lUPPAPAAPmH_kTPOBIDKBPoH_hSPPEQCJBPoH_gSPPCUBJAPqH_cTPQBWBIBPrH_aUPPBXAAJBPrH_YXAPNBXABIBPsH_XXCPLBXBCRPsH_WXCPMAXHPsH_TXEPMBXHPsH_SXEPNBXGPtH_SXCPPAXHPtH_RXCPPBXGPtH_RXDPPAXGPuH_QXCPQBXFPvH_PXDPQAXFPvH_QXCPPCXEPwH_PXBPQDXCPxH_PXAPSCXDPxH_PWPSDXDPwH_PWPTCXEPxH_OVPTDXDPzH_MVPTDXDP0H_MRIRPSFXCP1H_LPXGXBP2H_LPXFXCP2H_KPVHBXBP3H_KPUHBXBP4H_JPWHAXAP5H_JPVHAXBPIGPiH_JPUHBXAPHBLCPiH_IPVHBWPGBOAPiH_JPUHBWPFBOBPjH_IPVHBVPDCOBPlH_IPWGWPBBPABPmH_IPWHAVPABPABPFBPZH_IPWHAUPAAPBBPFDPYH_IPUHBUPAAPBAPICPXH_IPTHDTPAAPBAPKBPXH_IPSHDTPAAPBAPKCPWH_IPSHETNBPABPKBPYH_IPSHDTNBPABPKBPZH_HPRHFTMAPBAPLCPYH_IPQHFTMAPBAPLCPZH_IPQHEULAPBAODIBMCPaH_HPPHFVJBPBAOHDIDPZH_IPNGICICUJAPCAMHLPZH_HPNHAMCTJAPCAMHLPaH_HPMHANCSBPDBIHHRGPYH_HPLHBNGPEBKHETFPZH_HPGHCPFDPEAMHBUEPbH_HPGHAPHCPEBNFWCPcH_HPHGPICPEAODXBEPaH_HPKBPJDPDBLEXCFPRaLYH_HPdEPDBKDXEFPPfBH_HPdFPDCIDXFEPOfCH_IPeFPCFXGFPOfAH_JPfFPCEXHEPQaH_MPgFPBEXIEPOaH_OPgFPBDXIEPPZH_OPfHAPADXJEPOaH_OPfHAPACIXJEPNaH_OPgHAPAAKXICPPaH_PPgHAPEXIBPQZAYH_OPfHAJAPEXGBPPZAYH_OPgHDPEXFCPPYAYH_PPhHCPFXEDPNbH_PPhHDPGXCEPMaH_QPkHCPFXAFPLZH_RPlHDPEXADPJH_XPlHDPFWBPKH_YPlHDPFVBPKH_aMRPdAIHBPFVAPJH_cJUMWIRPTFPFUBPGH_fITMXEMTPKGPEUAOH_nSNXFKUPLGPDUBKH_sQNXFLUPLGPDTBJH_vNXENSPLGPDUHFSH_kMTIVOTPJHAPDUHAXCAQH_hLSKUOTPLFPCUGXGH_kOTPASPHSIGPCVDXFH_rJTPATPFUHAPDSDXHH_sTPAUPEWBQDPDFXJH_rTOWPCXDEPAHAXTH_hSOVJSJXHGMHBXVH_gROXVHNXDCXABUH_gQOXVHOXCDWCSH_jOXVHNXDCVH_rOXUHNUAQGVH_tMXVHMSHDUH_vLXWHMRHDUH_xJXXHLRHETH_0XXHKRHESH_5XTHYRH__EXMH__kXNH__iXOH__iXPH__gXQH__gXPH__gXNH__jXNH__jXNH__iXOH__iXPH__hXPH__gXRH__fWCXHH__fVEXHH__eVDXJH__dUFXHH__eQAQHAXIH__pXHH__qXFH__rXEH__tWH__yUH__zTH__1RH______________________________________________________________________________________________eIAIH__3IH__LIH______________-IHcRH__1SH__PQHWSDRH__QSHUXAH__USHRQDRH__VTHNSH__1RH________2QH__2QH__2RH__2QH__3QH__3QH__QRHdSH__OSHdRH__SSH__3RH__4SHJIH______AIH______SQH__3QH__3QH__3QH__2QH_____STHEQH__mVCJERH__mWHASH__mWHASH__mVGUH__mQHDTDRHCQH__kSDRH__nUCRDSH__rRCRCQH__tRCSBTARH__iSGSBTH__uTHQ' };
+  const OPEN = 0.42;   // (an open forest's crowns cover 10 to 40 % of the ground: this share of a closed forest's trees)
+  let vegG = null;
+  const vegAt = (x, z) => {
+    if (!vegG) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', s = VEG.rle, n = VEG.nx * VEG.nz; vegG = new Uint8Array(n);
+      for (let p = 0, k = 0; k < n && p < s.length;) { const v = A.indexOf(s[p++]); let m = (v & 7) + 1; if ((v & 7) === 7) { let e; do { e = A.indexOf(s[p++]); m += e; } while (e === 63); } vegG.fill(v >> 3, k, k + m); k += m; } }
+    const i = Math.round((x - VEG.x0) / VEG.C), j = Math.round((z - VEG.z0) / VEG.C); return i < 0 || j < 0 || i >= VEG.nx || j >= VEG.nz ? 0 : vegG[j * VEG.nx + i];
+  };
+  LK.vegLC = (x, z, c) => { if (c !== 0 && c !== 2 && c !== 7) return c;   // (grass, shrubs, scree; the built-up ground and the bare rock stay)
+    const v = vegAt(x, z); if (v === 1) return 1; if (v === 3) return c === 7 ? 7 : 2; if (v !== 2) return c;
+    const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h) < OPEN ? 1 : c; };
 
   const near = (x, z) => { const n = vrNear(x, z); if (n.i < 0) return null; return { i: n.i, lat: n.lat, sd: n.lat >= 0 ? 1 : -1 }; };
   const bar = (i, sd) => (sd > 0 ? T.br[i] : T.bl[i]);
@@ -60,7 +82,7 @@
       const n = near(x0, z0); if (!n) continue;
       const i = n.i, lim = bar(i, n.sd) + CLEAR[k]; let x = x0, z = z0;
       if (Math.abs(n.lat) < lim) { const d = n.sd * lim - n.lat; x += T.nx[i] * d; z += T.nz[i] * d; }
-      const a = Math.atan2(T.tz[i], T.tx[i]), foot = k === 'rack' ? [-2.6, 0, 2.6] : [0];
+      const a = Math.atan2(T.tz[i], T.tx[i]), foot = k === 'rack' || k === 'moto' ? [-2.6, 0, 2.6] : [0];
       const hit = (px, pz) => foot.some((u) => hitB(blds, px + Math.cos(a) * u, pz + Math.sin(a) * u, 0.5));
       if (hit(x, z)) {   // (clear of a house: along the road first, up to 12 m, else farther out)
         let ok = false;
@@ -108,7 +130,7 @@
   }
 
   function lay({ scen }, list) {
-    const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, bikes: 0 };
+    const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, stone: 0, moto: 0, charge: 0, bikes: 0 };
     for (const p of list) {
       const { k, x, z, a, sd } = p, c = Math.cos(a), s = Math.sin(a), g = scen.get(x, z), y = caGround(x, z) - 0.04;
       const at = (u, v) => [x + c * u - s * v, z + s * u + c * v];   // (u along the road, v across it: +v the side of OpenStreetMap's +lat)
@@ -138,6 +160,19 @@
         for (const u of [-2.4, 0, 2.4]) { const [px, pz] = at(u, 0); box(g, px, caGround(px, pz) - 0.04, pz, 0.06, yb - caGround(px, pz) + 0.04, 0.06, a, STEEL, STEEL); }
         const [ax, az] = at(-2.55, 0), [bx, bz] = at(2.55, 0); ouRod(g, [ax, yb, az], [bx, yb, bz], 0.03, STEEL, 4);
         if (BIKES_B) [-1.6, -0.25, 1.25].forEach((u, j) => { bike(g, at, u, sd, y, FRAMES[j]); st.bikes++; });
+      } else if (k === 'stone') {   // a step, a pedestal and a short tapering shaft of pale stone, no inscription
+        box(g, x, y - 0.3, z, 1.3, 0.48, 1.3, a, ROCK[1], ROCK[0]);
+        box(g, x, y + 0.18, z, 0.72, 0.5, 0.72, a, ROCK[0], ROCK[0]);
+        cyl(g, x, y + 0.68, z, 0.36, 1.35, 4, ROCK[0], ROCK[0], 0.2);
+      } else if (k === 'moto') {   // a strip of asphalt on the ground, five short lines across it
+        const q = (u, v, h) => { const [px, pz] = at(u, v); return [px, caGround(px, pz) + h, pz]; };
+        for (let j = 0; j < 5; j++) g.quadUp(q(j - 2.5, -1.1, 0.05), q(j - 2.5, 1.1, 0.05), q(j - 1.5, 1.1, 0.05), q(j - 1.5, -1.1, 0.05), [ASPH, ASPH, ASPH, ASPH]);
+        for (let j = 0; j < 6; j++) { const u = j - 2.5 + (j ? j > 4 ? -0.05 : 0 : 0.05); g.quadUp(q(u - 0.05, -1.1, 0.065), q(u - 0.05, 1.1, 0.065), q(u + 0.05, 1.1, 0.065), q(u + 0.05, -1.1, 0.065), [LINE, LINE, LINE, LINE]); }
+      } else if (k === 'charge') {   // a grey post with a small box of sockets and a little roof, no brand
+        box(g, x, y, z, 0.16, 1.5, 0.16, a, STEEL, STEEL);
+        box(g, x, y + 0.75, z, 0.62, 0.62, 0.3, a, ANT, STEEL);
+        for (const u of [-0.16, 0.16]) for (const v of [-0.155, 0.155]) { const [lx, lz] = at(u, v); box(g, lx, y + 0.95, lz, 0.16, 0.2, 0.02, a, SADDLE, SADDLE); }
+        box(g, x, y + 1.5, z, 0.9, 0.05, 0.6, a, STEEL, STEEL);
       }
     }
     return st;

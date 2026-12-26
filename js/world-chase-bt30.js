@@ -46,7 +46,9 @@
   if (LK && LK.savusavu && chain) chain(LK.savusavu, (ctx) => {
     if (!ctx.out) return;
     const gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false);
-    ctx.out.robBt30 = verge(ctx.root, ctx.matV, gT, 30101, muted(SVV));
+    // (the mouths of the side roads: no patch or tuft in their circles nor within a patch's radius of them, their asphalt lies only ~5 cm higher)
+    const mouth = (x, z) => { for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, r = k ? 1.7 : 0; if (ex(x + Math.cos(a) * r, z + Math.sin(a) * r, 2)) return true; } return false; };
+    ctx.out.robBt30 = verge(ctx.root, ctx.matV, gT, 30101, muted(SVV), mouth);
     ctx.out.bregBt30 = bank(ctx.root, ctx.matV, gT, ex, 30102, muted(SVB));
   });
 

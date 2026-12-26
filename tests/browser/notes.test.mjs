@@ -114,7 +114,7 @@ try {
       await Promise.all(['italic 800 32px ApexMenu', '700 9px ApexMenu'].map(f => document.fonts.load(f, 'AZaz09ČŠŽ')));   // (the rows' face, as a phone draws it)
       const R = $('h-react'); R.firstElementChild.textContent = 'REAKCIJA'; R.lastElementChild.textContent = '0,23 s'; R.className = 'show good';
       g.msg('START!', 'gold', 60); g.toast('Sedaj lahko spustiš plin, vse bo naredil sam.', 60000);
-      const r = $('h-teamradio'); r.lastElementChild.textContent = 'Dober postanek. Si 5., G. Moretti je 12,3 s pred tabo.'; r.classList.add('on');
+      const r = $('h-teamradio'); r.lastElementChild.textContent = 'Dober postanek. Si 5., Utrinek je 12,3 s pred tabo.'; r.classList.add('on');
       const T = g.race.track; g.noteAt((((T.startS + 300) % T.len) + T.len) % T.len, 20);
       for (const id of ['h-note', 'h-react', 'h-msg', 'h-teamradio', 'toast']) $(id).style.transition = $(id).style.animation = 'none';
       for (let k = 0; k < 4; k++) await raf();

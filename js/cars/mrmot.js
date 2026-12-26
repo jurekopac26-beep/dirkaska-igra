@@ -377,8 +377,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const side = (x0, x1, y0, y1, z, col, d) => F([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, [0, 0, d], IN);                 // (its side, facing d)
           // (only the faces seen from the seats and through the open doors: the boxes' tops and sides, the dials flat discs)
           // the floor (narrower between the rear tubs), the toe board, the tunnel
-          top(-0.85, 0.62, 0.25, -0.78, 0.78, SH); top(-1.3, -0.85, 0.25, -0.6, 0.6, SH);
-          F([[0.62, 0.25, -0.78], [0.62, 0.25, 0.78], [0.82, 0.62, 0.78], [0.82, 0.62, -0.78]], SH, [-1, 0.5, 0], IN);
+          top(-0.85, 0.62, 0.25, -0.815, 0.815, SH); top(-1.3, -0.85, 0.25, -0.6, 0.6, SH);
+          F([[0.62, 0.25, -0.815], [0.62, 0.25, 0.815], [0.82, 0.62, 0.8], [0.82, 0.62, -0.8]], SH, [-1, 0.5, 0], IN);
           top(-0.85, 0.75, 0.38, -0.11, 0.11, SH); for (const s of [-1, 1]) side(-0.85, 0.75, 0.25, 0.38, s * 0.11, SH, s);
           // the dashboard under its top: a flocked shell across the car, a little higher in the middle
           { const prof = (z, h) => [[0.82, 0.885], [0.36, 0.775 + h], [0.335, 0.72], [0.4, 0.62]].map(([x, y]) => [x, y, z]), R = [prof(-0.79, 0), prof(-0.2, 0.04), prof(0.2, 0.04), prof(0.79, 0)];

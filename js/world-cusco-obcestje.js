@@ -12,13 +12,20 @@
      the side road w29093554 (highway=unclassified, lanes=1, surface=paved, smoothness=bad: patched asphalt), the concrete paths
      w709383930, w709383931, w709383932, the compacted footway w1032037824, the earth footways w68247887 and w1492010506, the service
      way w172247912 (surface=ground);
+     from 21. 12. 2026 (OSM of that day) also w309669615 (tertiary, asphalt, 2 lanes), the track w91906085 (tracktype=grade5) and the main
+     road PE-28G northwards from the junction (w82315404), and the speed bump n10252467931 (paint across the road only);
+     from 23. 12. 2026 the hedges w1039912188, w1039912197 and the earth paths w691120617, w691120616, w1184905365, w1039912211, w1039912210,
+     w1185064183 (both sides of the road), w1039906929 (highway=path / footway, no surface or width in OSM: earth, 1 m, assumed);
      the fortress wall's ruins w480271264, w480271265 (barrier=wall, ruins=yes): low courses of stone with gaps.
    Assumed (not in OSM): the hedges a) clipped, 1.3 m high and 1 m wide, or b) grown free, 2.2 m and 1.5 m (World.cuscoObcestje.hedge);
-     the ruins up to 1.2 m; the widths: side road 3.4 m, concrete paths 1.6 m, footways 1-1.2 m, service way 3 m.
+     the ruins up to 1.2 m; the widths: side road 3.4 m, concrete paths 1.6 m, footways 1-1.2 m, service way 3 m, w309669615 6 m, w91906085 2.6 m, PE-28G 7 m;
+     the bump's paint.
+   The two roads that leave the road at 16-30 degrees (w309669615, w82315404): their mouths run along the asphalt's edge, with rounded
+   corners (8 m, assumed) and by the road the road's tone; the service way's corners are cut round (4 m, assumed).
    Where a way meets the road it stops at the asphalt's edge (and at the car park's), laid over the verge on a low fill of earth (the
    ditch under it); its other ends and where it is not drawn further fade into the ground.
-   Not drawn: the locked gate w1120930471 and the gate n6668272936 on the concrete path (both on the game's verge, as the hedges there),
-   the track w83070427, the speed bump, the ticket booth, the toilets, the bins, the board, the parking by the street (w709383928).
+   Not drawn: the locked gate w1120930471 (on the game's verge, as the hedges there), the track w83070427, the ticket booth, the toilets, the bins, the parking by the street (w709383928).
+   The map board, the gate n6668272936, the bus stop, the retaining walls, tree rows, woods and further buildings: js/world-cusco-realizem.js.
    No def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
    =================================================================================================================================== */
@@ -34,7 +41,9 @@
       -143.9, -564.5, -70.3, -577.5, -44.2, -578.2],   // w1039912186
     [-10.8, -583.0, -34.6, -587.2, -62.0, -589.0, -86.6, -585.7, -108.3, -582.2, -134.2, -578.8, -148.6, -585.0, -157.3, -592.8],   // w1039912187
     [-193.6, -620.9, -216.9, -607.1, -218.5, -608.3, -250.8, -632.5, -264.5, -640.9],   // w1039906924
-    [-218.5, -608.3, -222.1, -649.5, -246.5, -662.5] ];   // w1039906925
+    [-218.5, -608.3, -222.1, -649.5, -246.5, -662.5],   // w1039906925
+    [29.2, -629.7, 27.8, -674.3, 76.4, -675.0],   // w1039912197
+    [21.8, -584.9, 37.1, -585.8, 41.3, -597.2, 46.8, -613.9, 55.6, -621.1, 69.1, -634.1, 69.9, -648.8, 69.9, -660.2, 74.5, -668.0, 80.6, -675.2, 87.7, -684.7] ];   // w1039912188
   const WAYS = [   // [kind, x, z, ...], each from its end at the road or at another way
     [0, -346.9, -375.0, -352.0, -408.8, -348.6, -439.4, -331.5, -463.3, -309.2, -516.5, -311.2, -528.0, -320.0, -539.6, -330.7, -550.2],   // w29093554
     [1, -271.1, -316.0, -273.0, -314.0, -273.7, -313.2, -274.9, -311.9, -285.1, -299.9],   // w709383930 (from the road)
@@ -45,17 +54,33 @@
     [3, -311.3, -264.3, -323.0, -276.4, -336.7, -288.7, -363.4, -334.8, -387.8, -377.5, -408.7, -413.3, -450.6, -438.7],   // w68247887
     [3, -174.1, -607.0, -175.8, -635.1, -176.1, -686.1],   // w1492010506 (from the road)
     [4, -192.3, -604.6, -197.8, -607.5, -205.5, -602.6, -212.0, -583.6, -216.1, -573.4, -227.6, -528.8, -225.5, -523.4, -216.3, -515.6, -206.6, -502.0, -205.0, -494.6,
-      -207.2, -488.3, -226.1, -467.2, -235.9, -441.9, -242.9, -419.9] ];   // w172247912 (from the road)
+      -207.2, -488.3, -226.1, -467.2, -235.9, -441.9, -242.9, -419.9],   // w172247912 (from the road)
+    [5, 267.6, -1058.3, 277.8, -1032.0, 310.0, -936.3, 318.5, -921.3, 323.1, -916.8, 329.9, -910.1, 352.3, -896.6, 381.1, -881.8, 393.9, -864.8, 399.6, -845.3,
+      404.7, -821.8, 412.2, -811.9],   // w309669615 (from the road, s 1776)
+    [6, 591.4, -1255.6, 578.4, -1256.6, 573.7, -1259.2, 570.0, -1261.2, 563.6, -1268.8, 559.4, -1281.9, 550.0, -1302.7, 535.9, -1322.5, 513.9, -1336.7, 494.0, -1357.5,
+      476.2, -1375.9],   // w91906085 (from the road, s 2384)
+    [7, 1035.2, -1364.9, 1037.6, -1345.1, 1051.7, -1206.0, 1061.3, -1095.5],   // w82315404 (PE-28G northwards, from the junction, s 2926)
+    [3, 99.7, -750.2, 99.8, -747.0, 99.9, -695.3, 93.0, -676.7, 88.8, -668.8, 82.7, -665.6, 80.9, -661.6, 81.4, -653.3, 86.5, -637.4, 96.3, -622.2, 100.4, -616.0],   // w691120617 (from the road, s 1357)
+    [3, 116.2, -769.9, 132.7, -764.1, 135.9, -756.3, 140.9, -759.3, 150.2, -753.8, 159.0, -759.1, 178.8, -750.6, 178.5, -755.5, 196.0, -766.9, 206.2, -765.1, 234.1, -774.6,
+      262.1, -783.9, 264.8, -784.2],   // w691120616 (from the road, s 1382)
+    [3, 241.7, -1081.6, 245.1, -1093.0, 249.0, -1105.4, 249.6, -1115.5, 249.1, -1124.2],   // w1184905365 (from the road, s 1739)
+    [3, 413.8, -960.5, 362.6, -979.0, 346.4, -994.0, 349.9, -1017.7, 365.8, -1081.4, 381.5, -1099.6],   // w1039912211 (from the road, s 1975)
+    [3, 573.5, -1258.5, 578.1, -1239.1, 576.3, -1205.1, 563.3, -1195.3, 552.8, -1170.2, 533.5, -1150.5],   // w1039912210 (from w91906085)
+    [3, 983.3, -1333.1, 990.1, -1324.0, 1060.9, -948.0],   // w1185064183 (from the road, s 2859, uphill)
+    [3, 983.3, -1333.1, 985.7, -1355.6, 997.9, -1362.2, 1000.7, -1370.1],   // w1185064183 (from the road, down)
+    [3, 983.3, -1333.1, 966.4, -1268.7, 935.9, -1269.6, 767.7, -1146.7] ];   // w1039906929 (from the road, s 2859)
+  const BUMP = 656;   // n10252467931 (traffic_calming=bump): metres after the start
   const RUINS = [[-150.7, -539.2, -143.3, -539.3, -143.1, -517.5, -137.5, -517.6], [-136.2, -565.5, -136.6, -545.6, -128.9, -545.4]];   // w480271264, w480271265
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
   const WK = [[1.7, 0.45, [0.74, 0.73, 0.7], 1, 150], [0.8, 0.15, [0.56, 0.555, 0.52], 0, 200], [0.6, 0.3, [0.5, 0.44, 0.34], 0, 200],
-    [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.53, 0.44, 0.32], 0, 130]];
+    [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.47, 0.43, 0.34], 0, 130],
+    [3, 0.45, [0.62, 0.61, 0.59], 1, 190], [1.3, 0.5, [0.52, 0.43, 0.31], 0, 140], [3.5, 0.45, [0.6, 0.6, 0.6], 1, 190]];
   // the hedges: their cross-section (across -1..1, up 0..1), height, width, how much the size wanders
   const HP = {
-    a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.05 },
+    a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.12, top: 0.16 },
     b: { P: [[-0.8, 0], [-1, 0.3], [-0.95, 0.7], [-0.6, 0.95], [0, 1], [0.6, 0.95], [0.95, 0.7], [1, 0.3], [0.8, 0]], H: 2.2, W: 1.5, j: 0.2 } };
-  const HB = [0.17, 0.24, 0.12], HT = [0.3, 0.42, 0.2], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
-  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, stats: null };
+  const HB = [0.13, 0.18, 0.09], HT = [0.235, 0.325, 0.15], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
+  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null };
   const hk = () => HP[CO.hedge === 'b' ? 'b' : 'a'];
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
@@ -72,6 +97,14 @@
       for (let t = 1; t <= m; t++) out.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
     }
     return out;
+  };
+  const rounded = (L, cut) => {   // the corners cut round (a quadratic curve from `cut` m before the corner to `cut` m after it): a car does not turn on the spot
+    const out = [L[0], L[1]];
+    for (let q = 2; q + 3 < L.length; q += 2) {
+      const x = L[q], z = L[q + 1], ax = L[q - 2] - x, az = L[q - 1] - z, bx = L[q + 2] - x, bz = L[q + 3] - z, la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1, a = Math.min(cut, la * 0.48) / la, b = Math.min(cut, lb * 0.48) / lb;
+      for (let j = 0; j <= 4; j++) { const t = j / 4, u = (1 - t) * (1 - t) * a, v = t * t * b; out.push(x + ax * u + bx * v, z + az * u + bz * v); }
+    }
+    out.push(L[L.length - 2], L[L.length - 1]); return out;
   };
   const frame = (Q) => {   // per point: the unit normal (to the way's right), the tangent and the mitre (how much wider a corner must be)
     const n = Q.length / 2, F = [];
@@ -101,6 +134,13 @@
     for (const L of HEDGES) along(L, 3, 1e9, (x, z) => { if (hedgeOut(x, z, K)) push(x, z, K.W / 2 + 1.5); });
     for (const W of WAYS) { const [hw, , , , maxL] = WK[W[0]]; along(W.slice(1), 3, maxL + 4, (x, z) => push(x, z, hw + 1.2)); }
     for (const L of RUINS) along(L, 2, 1e9, (x, z) => push(x, z, 1.8));
+  }
+
+  // a rock of size sz (js/world-gore.js: up to 1.25 x 1.28 sz to a side) that would reach onto a way: keepOut looks at its middle only
+  function rockOff(x, z, sz) {
+    for (const W of WAYS) { const [hw, , , , maxL] = WK[W[0]], r = hw + sz * 1.6; let s = 0;
+      for (let q = 1; q + 3 < W.length && s <= maxL; q += 2) { if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < r) { CO.rocksOut = (CO.rocksOut || 0) + 1; return true; } s += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); } }
+    return false;
   }
 
   // ---- the meshes: gore.build calls this (ctx: its scenery chunks, root, car parks, buildings, crowd) after its own extra ----
@@ -144,16 +184,44 @@
       const o0 = (T.wAt ? T.wAt(i) : T.w) + 0.6, yOut = vergeY(T, i, side, o1) + dh, yEdge = hn - 0.02, vb = vergeY(T, i, side, o) + dh;
       return [Math.max(yEdge + (yOut - yEdge) * clamp((o - o0) / Math.max(0.5, o1 - o0), 0, 1), vb) + 0.05, vb];
     };
+    CO.tla = (x, z) => { const v = ground(x, z)[1]; return isNaN(v) ? vrGround(x, z) : v; };   // the ground as drawn, the verge's own height on the verge (js/world-cusco-realizem.js: the courts' lines)
     // a free end (not on another way) short of the asphalt but within 8 m of the road's middle (OSM's node is off the road's line):
     // carried on to the middle, so it is cut at the asphalt's edge like the others and does not fade out on the verge
     const toRoad = (W, x, z) => { if (joined(W, x, z)) return null; const nr = vrNear(x, z); return nr.i >= 0 && nr.d >= R0 && nr.d < 8 ? [x - T.nx[nr.i] * nr.lat, z - T.nz[nr.i] * nr.lat] : null; };
+    // the mouth's rounded corner on the way's side sg: E, where the way's edge leaves the asphalt's, A 8 m on along the way, B 8 m along the
+    // road, the curve A-B bent towards E; a fan with a soft rim, over the verge with the fill's side under it
+    const mouth = (W, Q, F, s, n, sg) => {
+      const [hw, e, col] = WK[W[0]], at = (k) => [Q[2 * k] + F[k].nx * hw * sg, Q[2 * k + 1] + F[k].nz * hw * sg];
+      let k = 0; while (k < n && !hard(...at(k))) k++; while (k < n && hard(...at(k))) k++; if (k >= n || k < 1) return;
+      const [x0, z0] = at(k - 1), [x1, z1] = at(k); let t = 0; while (t < 1 && hard(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) t += 0.05;
+      const E = [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t], nr = vrNear(E[0], E[1]); if (nr.i < 0) return;
+      let ka = k; while (ka < n - 1 && s[ka] < s[k] + 8) ka++;
+      const A = at(ka), side = nr.lat > 0 ? 1 : -1, d = (T.tx[nr.i] * F[k].nx + T.tz[nr.i] * F[k].nz) * sg > 0 ? 1 : -1;
+      const ib = clamp(nr.i + d * Math.round(8 / T.ds), 0, T.px.length - 1), rw = side * (R0 - 0.05), B = [T.px[ib] + T.nx[ib] * rw, T.pz[ib] + T.nz[ib] * rw];
+      const m = 8, C = [], S1 = [], cM = (x, z) => { const q = vrNear(x, z), u = q.i < 0 ? 1 : sm((q.d - R0) / 12), c = tone(col, x, z); return [0, 1, 2].map((j) => ROAD[j] + (c[j] - ROAD[j]) * u); };
+      for (let j = 0; j <= m; j++) { const u = j / m, a = (1 - u) * (1 - u), b = u * u, c = 2 * u * (1 - u); C.push([A[0] * a + E[0] * c + B[0] * b, A[1] * a + E[1] * c + B[1] * b]); }
+      const V = (x, z, al) => { const h = ground(x, z), c = cM(x, z); return { p: [x, h[0], z], vb: h[1], c: [c[0], c[1], c[2], al], uv: [x / 3, z / 3] }; };
+      for (let j = 0; j <= m; j++) { const a = C[Math.max(0, j - 1)], b = C[Math.min(m, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+        if (nx * (C[j][0] - E[0]) + nz * (C[j][1] - E[1]) < 0) { nx = -nx; nz = -nz; } const r = j === m ? 0 : e; S1.push(V(C[j][0] + nx * r, C[j][1] + nz * r, 0)); }
+      const c0 = V(E[0], E[1], 1), g = gbAt(E[0], E[1], 1, 0), gf = gbAt(E[0], E[1], 1, 1), half = (q) => V((q[0] + E[0]) / 2, (q[1] + E[1]) / 2, 1), P1 = C.map((q) => V(q[0], q[1], 1)), H1 = C.map(half);
+      for (let j = 0; j < m; j++) { const a = P1[j], b = P1[j + 1], ha = H1[j], hb = H1[j + 1], ra = S1[j], rb = S1[j + 1];
+        g.triUp(c0.p, ha.p, hb.p, [c0.c, ha.c, hb.c], [c0.uv, ha.uv, hb.uv]);
+        g.quadUp(ha.p, hb.p, b.p, a.p, [ha.c, hb.c, b.c, a.c], [ha.uv, hb.uv, b.uv, a.uv]);
+        gf.quadUp(a.p, b.p, rb.p, ra.p, [a.c, b.c, rb.c, ra.c], [a.uv, b.uv, rb.uv, ra.uv]);
+        if (isNaN(ra.vb) || isNaN(rb.vb) || (ra.p[1] - ra.vb < 0.08 && rb.p[1] - rb.vb < 0.08)) continue;
+        ctx.scen.get(E[0], E[1]).quadO(ra.p, rb.p, [rb.p[0], rb.vb - 0.06, rb.p[2]], [ra.p[0], ra.vb - 0.06, ra.p[2]], FILL_T, [E[0], c0.p[1] - 0.3, E[1]], null, [FILL_T, FILL_T, FILL_B, FILL_B]); st.fills++; }
+      st.mouths = (st.mouths || 0) + 1;
+    };
+    const RE = World.cuscoRealizem;   // (naTerasi: the earth behind the retaining walls covers the ground; a way fades out before it)
     for (const W of WAYS) {
-      let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b);
+      let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b); if (W[0] === 4) L = rounded(L, 4);
+      const obl = W[0] === 5 || W[0] === 7;   // the two roads that leave the road at 16-30 degrees: their mouths follow the asphalt's edge
+      if (obl) { const l = Math.hypot(L[2] - L[0], L[3] - L[1]) || 1; L = [L[0] - (L[2] - L[0]) / l * 8, L[1] - (L[3] - L[1]) / l * 8].concat(L); }   // begun 8 m further back on the asphalt: its outer corner is not cut square
       const [hw, e, col, asph, maxL] = WK[W[0]], Q = resample(L, 1.25), n = Q.length / 2, F = frame(Q);
       const OF = hw > 1 ? [-hw - e, -hw, 0, hw, hw + e] : [-hw - e, -hw, hw, hw + e], AX = hw > 1 ? [0, 1, 1, 1, 0] : [0, 1, 1, 0];
       const s = [0], H = [], Sf = [], fd = new Float64Array(n);
       for (let k = 1; k < n; k++) s.push(s[k - 1] + Math.hypot(Q[2 * k] - Q[2 * k - 2], Q[2 * k + 1] - Q[2 * k - 1]));
-      for (let k = 0; k < n; k++) { const x = Q[2 * k], z = Q[2 * k + 1]; H.push(hard(x, z)); Sf.push(!H[k] && (s[k] > maxL || U.inBld(x, z, 0.3))); }
+      for (let k = 0; k < n; k++) { const x = Q[2 * k], z = Q[2 * k + 1]; H.push(hard(x, z)); Sf.push(!H[k] && (s[k] > maxL || U.inBld(x, z, 0.3) || (RE && RE.naTerasi(x, z, hw)))); }
       // how far to the nearest soft cut (a free end, a building, the end of what is drawn): one pass forwards, one back; a hard cut resets it
       let c = !H[0] && !joined(W, Q[0], Q[1]) ? 0 : -1e9;
       for (let k = 0; k < n; k++) { if (H[k]) c = -1e9; else if (Sf[k]) c = s[k]; fd[k] = s[k] - c; }
@@ -161,23 +229,30 @@
       for (let k = n - 1; k >= 0; k--) { if (H[k]) c = 1e9; else if (Sf[k]) c = s[k]; fd[k] = Math.min(fd[k], c - s[k]); }
       const rows = new Array(n).fill(null);
       for (let k = 0; k < n; k++) {
-        if (H[k] || Sf[k]) continue;
+        if (Sf[k] || (H[k] && !obl)) continue;
         const f = F[k], x = Q[2 * k], z = Q[2 * k + 1], aL = sm(fd[k] / FADE);
+        // an oblique mouth: the part of the row that is off the asphalt, from the asphalt's edge out (on the asphalt entirely: no row)
+        let oa = -1e9, ob = 1e9;
+        if (obl) { const at = (o) => hard(x + f.nx * o, z + f.nz * o), lo = OF[0] * f.mi, hi = OF[OF.length - 1] * f.mi, ha = at(lo), hb = at(hi);
+          if (ha && hb) continue; if (H[k] && !ha && !hb) continue;
+          if (ha) { let o = lo; while (o < hi && at(o)) o += 0.05; oa = o; } if (hb) { let o = hi; while (o > lo && at(o)) o -= 0.05; ob = o; } }
         // near a hard cut each vertex slides along the way to its edge, so the end follows the asphalt's (or the car park's) edge
         let dir = 0, pull = false;
-        for (let j = 1; j <= 6 && !dir; j++) { if (k - j >= 0 && H[k - j]) { dir = 1; pull = j === 1; } else if (k + j < n && H[k + j]) { dir = -1; pull = j === 1; } }
+        for (let j = 1; j <= 6 && !dir && !obl; j++) { if (k - j >= 0 && H[k - j]) { dir = 1; pull = j === 1; } else if (k + j < n && H[k + j]) { dir = -1; pull = j === 1; } }
         let c3 = tone(col, x, z);
         if (W[0] === 0) { const pf = patch(x * 2.3 + 71, z * 2.3) > 0.7 ? 0.84 : 1; c3 = [c3[0] * pf, c3[1] * pf, c3[2] * pf]; }   // the patches on the worn asphalt
+        if (obl) { const nr = vrNear(x, z), t = nr.i < 0 ? 1 : sm((nr.d - R0) / 12); c3 = [0, 1, 2].map((q) => ROAD[q] + (c3[q] - ROAD[q]) * t); }   // by the road as worn as the road
         const p = [], cl = [], uv = [], vb = [];
         for (let q = 0; q < OF.length; q++) {
-          const o = OF[q] * f.mi; let vx = x + f.nx * o, vz = z + f.nz * o;
+          const wv = obl ? (patch(x * 4 + q * 37, z * 4) - 0.5) * 0.5 * (OF[q] < 0 ? -1 : OF[q] > 0 ? 1 : 0) : 0;   // (the edge of the asphalt worn uneven)
+          const o = clamp(OF[q] * f.mi + wv, oa, ob), ed = o === oa || o === ob; let vx = x + f.nx * o, vz = z + f.nz * o;
           if (dir) {
             const ux = f.tx * dir * 0.1, uz = f.tz * dir * 0.1;
             if (hard(vx, vz)) { for (let m = 0; m < 60 && hard(vx, vz); m++) { vx += ux; vz += uz; } }
             else if (pull) { for (let m = 0; m < 15 && !hard(vx - ux, vz - uz); m++) { vx -= ux; vz -= uz; } }
           }
           const gr = ground(vx, vz);
-          p.push([vx, gr[0], vz]); vb.push(gr[1]); cl.push([c3[0], c3[1], c3[2], AX[q] * aL]); uv.push([OF[q] / 3, s[k] / 3]);
+          p.push([vx, gr[0], vz]); vb.push(gr[1]); cl.push([c3[0], c3[1], c3[2], (ed ? 1 : AX[q]) * aL]); uv.push([(obl ? o : OF[q]) / 3, s[k] / 3]);
         }
         rows[k] = { p, cl, uv, vb, aL, x, z };
         if (U.CR && k % 2 === 0 && U.dd(x, z) < 60) U.CR.avoid(x, z, hw + 0.4);
@@ -201,7 +276,13 @@
         st.wayM += Math.hypot(r1.x - r0.x, r1.z - r0.z); drawn = true;
       }
       if (drawn) st.ways++;
+      if (obl) for (const sg of [-1, 1]) mouth(W, Q, F, s, n, sg);
     }
+    // the speed bump: a painted strip across the asphalt, yellow and dark bars (the paint is assumed); the road under it stays flat
+    { const s0 = T.startS + BUMP, i = T.idx(s0), e = (T.wAt ? T.wAt(i) : T.w) - 0.25, n = 12, g = gbAt(T.px[i], T.pz[i], 0, 0);
+      const at = (k, o) => { const f = (s0 + k) / T.ds, a = Math.floor(f), t = f - a, m = (A) => A[a] + (A[a + 1] - A[a]) * t; return [m(T.px) + m(T.nx) * o, m(T.hy) + 0.035, m(T.pz) + m(T.nz) * o]; };
+      for (let q = 0; q < n; q++) { const o0 = -e + 2 * e * q / n, o1 = -e + 2 * e * (q + 1) / n, c = q % 2 ? [0.2, 0.2, 0.2] : [0.86, 0.68, 0.14];
+        g.quadUp(at(-0.6, o0), at(0.6, o0), at(0.6, o1), at(-0.6, o1), [c, c, c, c], [[o0 / 3, 0], [o0 / 3, 0.4], [o1 / 3, 0.4], [o1 / 3, 0]]); } st.bump = 1; }
     const mats = {};
     const mat = (asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o');
       return mats[key] || (mats[key] = new THREE.MeshLambertMaterial(Object.assign({ map: asph ? asphT : grit, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
@@ -227,7 +308,7 @@
         const ring = [], cols = [], tn = 0.9 + 0.2 * patch(x * 0.5 + 200, z * 0.5);
         for (let j = 0; j < np; j++) {
           const px = PR[j][0], py = PR[j][1], jj = 1 + K.j * 0.6 * (hash(h * 7919 + k, j) - 0.5), o = px * Wk * jj, vx = x + f.nx * o, vz = z + f.nz * o;
-          ring.push([vx, (1 - py) * U.base(vx, vz) + py * (gc + Hk * jj), vz]);
+          ring.push([vx, (1 - py) * U.base(vx, vz) + py * (gc + Hk * jj + (K.top || 0) * (hash(h * 15485863 + k, j + 53) - 0.5) * (py > 0.8 ? 2 : 0)), vz]);
           const v = tn * (0.96 + 0.08 * hash(h * 104729 + k, j + 31));
           cols.push([(HB[0] + (HT[0] - HB[0]) * py) * v, (HB[1] + (HT[1] - HB[1]) * py) * v, (HB[2] + (HT[2] - HB[2]) * py) * v]);
         }
@@ -285,6 +366,7 @@
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
       const S2 = Object.assign({}, S, {
+        rockOff,
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
         extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, tx); return r; },
       });

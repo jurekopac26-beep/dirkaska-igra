@@ -6,6 +6,7 @@
 // after the places round it, the buildings, the service roads; no names of the circuit); a whole AI race in the dry and in the rain.
 //   node tests/tuzla.test.js
 'use strict';
+const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
@@ -88,6 +89,18 @@ const kAt = (d) => -T.k[T.idx(T.startS + d)];   // (Track.k > 0: a right-hander;
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; }
   check('scenery: 10 or more service roads (OSM), each of 2 points or more, their points outside the barriers (at most 2 % where they meet the run-offs)', nr >= 10 && !short && inb / np <= 0.02, `${nr} roads, ${np} points, ${inb} inside the barriers`);
+  // the big road round the north side (js/world-tuzla.js, TZ_WAYS of kind 3: OSM, highway=primary and its roundabout): every way past the
+  // barriers by 60 m and more, the nearest 80-110 m from the track; one of them a closed ring, four or more of the others' ends on it
+  const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), big = [...src('world-tuzla.js').matchAll(/^ {4}\[3, ([-\d.,\s]+)\]/gm)].map(m => m[1].split(',').map(Number)).map(a => a.reduce((o, v, k) => (k % 2 ? o[o.length - 1].push(v) : o.push([v]), o), []));
+  const along = (P) => { const o = []; for (let k = 1; k < P.length; k++) { const [a, b] = [P[k - 1], P[k]], m = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let q = 0; q <= m; q++) o.push([a[0] + (b[0] - a[0]) * q / m, a[1] + (b[1] - a[1]) * q / m]); } return o; };
+  let gap = 1e9, close = 1e9; for (const P of big) for (const [x, z] of along(P)) { const q = near(x, z); close = Math.min(close, q.off); gap = Math.min(gap, q.off - (q.lat > 0 ? T.br[q.i] : T.bl[q.i])); }
+  const rings = big.filter(P => P[0].join() === P[P.length - 1].join()), rp = rings.length ? along(rings[0]) : [], ends = big.filter(P => P !== rings[0]).flatMap(P => [P[0], P[P.length - 1]]).filter(([x, z]) => rp.some(p => Math.hypot(p[0] - x, p[1] - z) < 4)).length;
+  check('scenery: the big road round the north side (OSM): 8 ways, 60 m and more past the barriers, 80-110 m from the track at the nearest; its roundabout closed, 4 or more ends on it',
+    big.length === 8 && big.every(P => P.every(p => p.length === 2 && p.every(Number.isFinite))) && gap > 60 && close > 80 && close < 110 && rings.length === 1 && ends >= 4, `${big.length} ways, nearest ${close.toFixed(0)} m (${gap.toFixed(0)} m past the barriers), ${rings.length} ring, ${ends} ends on it`);
+  // the eight bleachers of OSM (js/world-realizem6.js, TZ6.stand: outlines of 4 corners): outside the barriers all along their edges
+  const st = JSON.parse('[' + (src('world-realizem6.js').match(/const TZ6 = \{[\s\S]*?stand: \[([\s\S]*?)\],\s*heli:/) || [, ''])[1] + ']');
+  let sg = 1e9; for (const o of st) { const P = [0, 1, 2, 3, 0].map(k => [o[k * 2], o[k * 2 + 1]]); for (const [x, z] of along(P)) { const q = near(x, z); sg = Math.min(sg, q.off - (q.lat > 0 ? T.br[q.i] : T.bl[q.i])); } }
+  check('scenery: the 8 bleachers at their OSM places, outside the barriers', st.length === 8 && st.every(o => o.length === 8) && sg > 0, `${st.length}, nearest ${sg.toFixed(1)} m past the barriers`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/park|otodrom|formula|grand prix|\bgp\b|intercity/i.test(words));
   const cm = def.comm || {}, cmOk = ['introOne', 'introTT', 'goTT'].every(k => Array.isArray(cm[k]) && cm[k].length >= 2 && cm[k].every(l => typeof l === 'string' && l.length > 20));

@@ -29,7 +29,7 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }  // Bathurst's kangaroos (theme 'bathurst', out.dyn.roos): eastern greys in mobs on the pastures, grazing; when the followed car comes
   // within 45 m a kangaroo bounds away from it for a few seconds (big hops, the body pitched forward), then settles again. One instanced
-  // mesh for all of them (a draw call), their poses set here every frame
+  // mesh for all of them (a draw call), their poses set here every frame; only those within 300 m of the car are drawn (farther off a few pixels)
   function auRooGeo() {   // a kangaroo facing +x, ~1.5 m tall: body, pale chest, head and snout, ears, haunches and long feet, forearms, the thick tail
     const g = new GB(), R = rng(661), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const fur = [0.6, 0.47, 0.37], furD = [0.47, 0.36, 0.28], pale = [0.8, 0.72, 0.62];
@@ -43,6 +43,7 @@
   const _rM = new THREE.Matrix4(), _rQ = new THREE.Quaternion(), _rE = new THREE.Euler(0, 0, 0, 'YXZ'), _rP = new THREE.Vector3(), _rS = new THREE.Vector3();
   function auRoos(D, t, car) {
     const dt = D.t == null ? 0 : clamp(t - D.t, 0, 0.1); D.t = t;
+    let n = 0;
     for (let k = 0; k < D.L.length; k++) {
       const r = D.L[k];
       if (car && !(r.run > 0)) { const dx = r.x - car.x, dz = r.z - car.z, d = Math.hypot(dx, dz); if (d < 45) { r.run = 2.4 + (k % 3) * 0.5; r.fx = dx / (d || 1); r.fz = dz / (d || 1); r.ph = (k % 5) * 0.2; } }
@@ -52,10 +53,11 @@
         if (D.ok(nx, nz)) { r.x = nx; r.z = nz; } else { const c = Math.cos(1.2), sn = Math.sin(1.2), fx = r.fx * c - r.fz * sn; r.fz = r.fx * sn + r.fz * c; r.fx = fx; }   // (not onto the road or into the woods: veer off)
         r.yaw = Math.atan2(r.fz, r.fx); const ph = r.ph % 1; hop = Math.sin(ph * Math.PI) * 0.85; pitch = 0.55;
       }
+      if (car && Math.hypot(r.x - car.x, r.z - car.z) > 300) continue;
       _rE.set(0, -r.yaw, -pitch); _rQ.setFromEuler(_rE); _rP.set(r.x, D.gH(r.x, r.z) + hop - 0.05, r.z); _rS.setScalar(r.sc);
-      D.mesh.setMatrixAt(k, _rM.compose(_rP, _rQ, _rS));
+      D.mesh.setMatrixAt(n++, _rM.compose(_rP, _rQ, _rS));
     }
-    D.mesh.instanceMatrix.needsUpdate = true;
+    D.mesh.count = n; D.mesh.instanceMatrix.needsUpdate = true;
   }
   function btGrassTex(aniso) {   // Bathurst's pasture under the vertex colours (256 px = 14 m, tileable): short spring grass mottled in patches of a metre or two,
     // tussocks dark at the heart and dry at the tips, straw blades, specks of the red-brown soil (made for the high camera: half a metre and more)

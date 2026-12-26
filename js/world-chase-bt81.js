@@ -101,7 +101,7 @@
     const T = API.T, st = { rob: 0, kamni: 0, melisca: 0, pas: 0, sopi: 0 };
     const gH = o.gH || API.vrGround, slope = o.slope || API.vrSlope, near = o.near || API.vrNear, lc = o.lc || API.vrLC;
     if (!T || !T.br || !T.wAt || !gH || !slope || !near || !lc || !ctx.root || !ctx.out || !ctx.out.matV) return st;
-    const ex = ctx.excluded || (() => false), R = rng(81201), N = T.px.length, soft = softScen(ctx.root, ctx.out.matV);
+    const ex = ctx.excluded || (() => false), R = rng(81201), N = T.px.length, soft = softScen(ctx.root, ctx.out.matV), bare = o.tla ? (g, ...a) => o.tla.add(...a) : soil;
     const bad = (x, z) => { if (ex(x, z) || (o.bad && o.bad(x, z))) return true; const c = lc(x, z); return c === 3 || c === 5 || c === 6; };
     // (the verge's own height, as js/world-chase-bt50.js's prof: the road mesh's shoulder a little above the ground)
     const prof = (i, o2, side) => { const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i];
@@ -117,7 +117,7 @@
       if (R() < 0.55) {   // the worn edge: the gravel's grit and the dust spread just past it
         const o2 = w + 0.05 + R() * Math.min(0.7, Math.max(0.2, bar - w - 0.4)), [x, z] = at(T, i, sd, o2, (R() - 0.5) * 2), y = gV(x, z);
         if (own(x, z, i, 8) && !bad(x, z) && y > hy - 0.6 && y < hy + 0.6) {
-          const r = R(); soil(soft, gV, x, z, 0.3 + R() * 0.45, r < 0.6 ? C3(R, KL.grit, KL.grit2) : C3(R, KL.dust, KL.grit2), R, 0.02); st.rob++; }
+          const r = R(); bare(soft, gV, x, z, 0.3 + R() * 0.45, r < 0.6 ? C3(R, KL.grit, KL.grit2) : C3(R, KL.dust, KL.grit2), R, 0.02); st.rob++; }
       }
       const [ux, uz] = at(T, i, sd, Math.max(bar, w + 3) + 6, 0); if (!(gH(ux, uz) > hy + 0.3)) continue;   // the rest on the uphill side only
       if (R() < 0.45) for (let k = 0, n = 1 + Math.floor(R() * 3); k < n; k++) {   // the slate's fallen stones at the foot of the cut
@@ -127,7 +127,8 @@
       }
       if (R() < 0.08) {   // a scree tongue down the slope to the road
         const o2 = Math.max(bar, w + 1) + 2 + R() * 5, [x, z] = at(T, i, sd, o2, (R() - 0.5) * 2);
-        if (own(x, z, i, 10) && !bad(x, z) && slope(x, z) < 1.6) { streak(soft, gV, x, z, T.nx[i] * sd, T.nz[i] * sd, 3 + R() * 4, 0.9 + R() * 1, C3(R, KL.scree, KL.slate2, 0.95), R, 0.05); st.melisca++; }
+        if (own(x, z, i, 10) && !bad(x, z) && slope(x, z) < 1.6) { const len = 3 + R() * 4, wid = 0.9 + R() * 1, c = C3(R, KL.scree, KL.slate2, 0.95);
+          if (o.tla) { o.tla.add(gV, x, z, 1, c, R, 0.05, T.nx[i] * sd, T.nz[i] * sd, len, wid); R(); R(); } else streak(soft, gV, x, z, T.nx[i] * sd, T.nz[i] * sd, len, wid, c, R, 0.05); st.melisca++; }
       }
     }
     // out to ~60 m where the ground is not below the road: a sparse band of straw and slate patches with straw tufts, thinning with distance
@@ -139,7 +140,7 @@
       if (q.i < 0 || Math.abs(q.i - i) * T.ds > o2 + 10 || bad(x, z)) continue;
       const y = gH(x, z); if (!(y > T.hy[i] - 1) || slope(x, z) > 0.95) continue;
       const k = 1 + 0.5 * (o2 - bar - 12) / 48, r = R();
-      soil(soft, gH, x, z, (1.3 + R() * 1.4) * k, r < 0.45 ? C3(R, KL.straw, KL.olive, 0.85) : r < 0.75 ? C3(R, KL.olive, KL.straw, 0.85) : C3(R, KL.slate, KL.scree, 0.88), R, 0.06); st.pas++;
+      bare(soft, gH, x, z, (1.3 + R() * 1.4) * k, r < 0.45 ? C3(R, KL.straw, KL.olive, 0.85) : r < 0.75 ? C3(R, KL.olive, KL.straw, 0.85) : C3(R, KL.slate, KL.scree, 0.88), R, 0.06); st.pas++;
       if (R() < 0.5) for (let j = 0, n = 1 + Math.floor(R() * 2); j < n; j++) {
         const tx = x + (R() - 0.5) * 4, tz = z + (R() - 0.5) * 4, h = R(); if (bad(tx, tz)) continue;
         tuft(soft.get(tx, tz), tx, gH(tx, tz), tz, 0.26 + h * 0.2, 0.3 + h * 0.3, vary(mix3(KL.straw, KL.olive, R() * 0.6), R, 0.03), R, 5); st.sopi++;

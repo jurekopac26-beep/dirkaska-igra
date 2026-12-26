@@ -31,6 +31,7 @@ try {
       const FREE = new Set(free);
       const g = window.__game; g.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none';
       const race = g.race, P = race.player, Tk = race.track, L = Tk.len, W = Render.world, B = W.pitBoxes || [], c = Render.crew, out = { id: Tk.def.id, bad: [] };
+      out.padBar = W.padBar || 0;   // (LK.padBar: low movable barriers on the asphalt across the barrier line)
       if (!c || !c.roles) return Object.assign(out, { bad: ['no player\'s crew'] });
       const rod = c.M.rod, mine = c.roles.bx, hex = (col) => col.getHex(), m4 = new THREE.Matrix4(), cl = new THREE.Color();
       // 1. the colours
@@ -46,7 +47,8 @@ try {
       // the rods: the player's 13 (hoses, jack handles, the lollipop pole), a band per box, then the player's back wall (or door) and pillars
       const rb = 13, nB = B.length, inst = (i) => { rod.getMatrixAt(i, m4); const e = m4.elements; if (Math.hypot(e[8], e[9], e[10]) < 1e-6) return null;
         const ax = new THREE.Vector3(e[0], e[1], e[2]).normalize(); rod.getColorAt(i, cl); return { i, c: new THREE.Vector3(0, 0, 0.5).applyMatrix4(m4), z: new THREE.Vector3(e[8], e[9], e[10]), y: new THREE.Vector3(e[4], e[5], e[6]), x: ax, col: cl.getHex() }; };
-      const bands = B.map((bx, j) => ({ bx, p: inst(rb + j), kind: 'band' })), extra = [0, 1, 2].map(k => inst(rb + nB + k));
+      const all = B.map((bx, j) => ({ bx, p: inst(rb + j), kind: 'band' })), bands = all.filter(b => !b.bx.gap || (!b.bx.noBand && b.p)), extra = [0, 1, 2].map(k => inst(rb + nB + k));
+      out.gaps = all.filter(b => b.bx.gap).map(b => b.bx.k); out.gapOk = !mine.gap && all.every(b => !b.bx.gap || !b.p === !!b.bx.noBand);   // (a box before the open space between two pit buildings, never the player's: no garage; LK.pitGap: no band either, LK.pitGaps: the band on the low wall behind the box)
       out.bandsCol = bands.every(b => b.p && b.p.col === hex(b.bx.col));
       const G = mine.gar || {}, want = (G.wall ? 1 : 0) + (G.jamb ? 2 : 0);
       const fence = !G.wall && !G.jamb && !!G.band;   // (Aguascalientes' boxes before a chain-link fence, no garages (world-rbring.js LK.pitFence): the player's banner on the mesh, in the player's paint (bandsCol), is all there is)
@@ -95,6 +97,9 @@ try {
   T.check('the player\'s crew (every man of it) in the player\'s paint, overalls and all', res.every(r => r.ownCrew), fail('ownCrew'));
   T.check('every AI car stops at a box with a crew (where the world has a garage for it: all of them where it has 13), the crew (every man of it) in the colour of one of the cars stopping there (a field of 22 shares the 12 boxes)', res.every(r => r.aiCrews), fail('aiCrews') || res.map(r => r.id + ' ' + r.aiN).join(', '));
   T.check('a band over each garage\'s door in its crew\'s colour', res.every(r => r.bandsCol), fail('bandsCol'));
+  const GAPS = { silkeborg: 1, batangas: 4 };   // (Batangas: four buildings by OSM's outlines, LK.pitGaps in js/world-batangas.js)
+  T.check('the open space between two pit buildings (Silkeborg one box, without a band; Batangas four, the band on the low wall), and nowhere else such a space', res.every(r => r.gapOk && r.gaps.length === (GAPS[r.id] || 0)), res.filter(r => !r.gapOk || r.gaps.length).map(r => `${r.id}: box ${r.gaps.join(', ')}`).join('; '));
+  T.check('low movable barriers on the other layouts\' asphalt: a row of them at Silkeborg (its four crossings on the left), none elsewhere', res.every(r => (r.id === 'silkeborg' ? r.padBar >= 20 && r.padBar <= 60 : !r.padBar)), res.filter(r => r.padBar).map(r => `${r.id}: ${r.padBar} blocks`).join(', '));
   T.check('the player\'s garage in the player\'s paint: its back wall (or door) and, where it has them, the door\'s pillars; no other garage', res.every(r => r.minePanels), fail('minePanels'));
   T.check('an AI car in the player\'s colour somewhere (the colour alone would not find the box)', res.some(r => r.twin), res.filter(r => r.twin).map(r => r.id).join(', '));
   T.check('each band and panel in sight from the lane, on the face it covers (bands and pillars within 5 cm of it, not buried, not floating); overlapping garages only on a bend, at most 3 bands', res.every(r => !r.bad.length && r.over <= 3),

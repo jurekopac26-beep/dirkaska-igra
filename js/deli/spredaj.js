@@ -18,7 +18,8 @@
        through the bonnet's middle, GOLJAT's blower: the scoops and bulges a pair at +-z, k times as wide; vz: the louvres' middle across
        in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint) }: in the bonnet's part
      maska: { x, y0, lean: the face between the lamps (x at y0, leaning back lean per metre up), yc: the grille's middle, w, h: its room,
-       comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts) }
+       comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts),
+       hs: the slim options' (1, 14) opening's height (0.075; less in a slot lower than that, PANTER's over its plate) }
      zmigavci: { front: { x, y, z, w, h, part, parts: [left, right] }, side: { x, y, z, host, hosts: [left, right] }, rear: { x, y, z, part, hosts: [left, right] }, mirror: { x, y, z, w, parts } }: the
              indicators on the front bumper, the repeaters on the fenders (z out from the middle; hosts: each on its own fender), the rear's on the rear bumper (hosts: each
              on its own lamp's plate, leaving with it, KAMEN's), the
@@ -248,9 +249,12 @@
           return [pt(xm + N[3] * c, N[3] * s, 0.005), pt(xm + ((N[1] - N[0]) / 2 + 0.008) * c / e, (N[2] + 0.008) * s / e, 0.0042)]; };   // (its outer edge just under the panel's: no gap at the joint)
         for (let i = 0; i < k; i++) { const [a, d] = q(i), [b, e] = q(i + 1); if (c2) { fc(K, [a, b, e], i % 2 ? c1 : c2, up); fc(K, [a, e, d], i % 2 ? c2 : c1, up); } else fc(K, [a, b, e, d], c1, up); } } };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat, sc) => { xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => { const NC0 = NC; xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
       if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
       for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
+      // (a top bowed along the panel, its middle over 3 mm above the panel's chord: the panel and its frame in as many cells along it
+      // (up to 4) as keep it on the paint, the slats over its middle on it instead of in the air over a panel sunk under the paint)
+      const sag = Math.max(...[z - wid / 2, z + wid / 2].map(q => T(xc, q) - (T(xc - len / 2, q) + T(xc + len / 2, q)) / 2)), NC = Math.max(NC0, Math.min(4, Math.ceil(Math.sqrt(Math.max(0, sag) / 0.003))));
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
         fc(K, [pt(x + d, z - wid / 2 + 0.008, 0.009), pt(x - d, z - wid / 2 + 0.008, 0.02), pt(x - d, z + wid / 2 - 0.008, 0.02), pt(x + d, z + wid / 2 - 0.008, 0.009)], slat || col, up); }
@@ -320,7 +324,7 @@
     const comb = (r, col) => { const dz = r * 1.75, dy = r * 1.52;   // (hexagons, their flat sides up; rows staggered)
       for (let y = G.y0 + r; y <= G.y1 - r * 0.85; y += dy) { const odd = Math.round((y - G.y0 - r) / dy) % 2;
         for (let z = G.z0 + r + (odd ? dz / 2 : 0); z <= G.z1 - r; z += dz) f(Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2 + Math.PI / 6; return [z + Math.cos(a) * r, y + Math.sin(a) * r]; }), col, 0.005); } };
-    const W0 = m.w, H0 = m.h, Hs = 0.075, HOLE = [0.03, 0.03, 0.035], CFD = [0.12, 0.125, 0.135], CR = (K.hi ? 0.017 : 0.022) * (m.comb || 1);   // (the full room; a slim grille as the stock one; CR: the honeycomb's cells)
+    const W0 = m.w, H0 = m.h, Hs = m.hs || 0.075, HOLE = [0.03, 0.03, 0.035], CFD = [0.12, 0.125, 0.135], CR = (K.hi ? 0.017 : 0.022) * (m.comb || 1);   // (the full room; a slim grille as the stock one; CR: the honeycomb's cells)
     switch (n) {
       case 1: open(W0 * 0.98, Hs, null, BP, 0.01); diamond(0.05, 0.006, [0.13, 0.13, 0.14]); break;                       // črna mreža (slim)
       case 2: open(W0 * 0.96, H0 * 0.8, [0.14, 0.14, 0.15], BP, 0.012); comb(CR, HOLE); break;         // satasta

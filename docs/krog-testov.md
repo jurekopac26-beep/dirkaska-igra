@@ -63,8 +63,8 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
     pred drugimi, drug vnos v skupni datoteki, dodana ali izbrisana skupna datoteka, napaka pri razvrstitvi.
 - **Osnova**: pull request se primerja z `main` (prvi starš združitvenega commita), potisk na `main` z zadnjim uspešnim krogom na `main`
   (tudi nočnim): tako ne uide koda, katere krog je odpadel (vmesni krogi na `main`) ali padel. Nočni in ročni zagon: vse.
-- **Kratek krog** (posla »Kratek krog (Node)« in »Kratek krog (brskalnik k/3)«; `node tests/run.js --kratek <id,id> --files <datoteke>
-  node|browser [--shard k/3]`): povezani testi spremenjenih datotek (kot `--related`), testi čez vse proge (`PO_PROGAH`: golden, races,
+- **Kratek krog** (posla »Kratek krog (Node)« in »Kratek krog (brskalnik k/4)«; `node tests/run.js --kratek <id,id> --files <datoteke>
+  node|browser [--shard k/4]`): povezani testi spremenjenih datotek (kot `--related`), testi čez vse proge (`PO_PROGAH`: golden, races,
   serpentine, lestvica, smoke, world, perf, gfx, memory) samo na teh progah (`PROGE`, `tests/lib/sim.js`: neznana ali testna proga je
   napaka, `--update` s `PROGE` tudi) in varovalo testnih prog. Deli po časih s temi progami (`PROGA_SECS`: stalni del in ena proga v s).
   »Igra v brskalniku« je zelen, ko so zeleni vsi deli kroga, ki je tekel. Uspel kratek krog shrani artefakt `kratek-<odtis>`: krog iste

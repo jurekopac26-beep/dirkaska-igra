@@ -53,7 +53,8 @@
           const c = lc ? lc(x, z) : 0; if (C.skip && C.skip(c)) continue;
           const dE = Math.abs(q.lat) - T.wAt(q.i);
           const P = C.pick(R, oo - bar, s, c, dE), h = R(); if (!P) continue;
-          if (P.k === 'p') soil(soft, gT, x, z, P.r, P.col, R, 0.05);
+          if (P.k === 'p') (C.soil || soil)(soft, gT, x, z, P.r, P.col, R, 0.05);
+          else if (C.flat) { R(); continue; }   // (Tuzla's »zaplate 1«: no tufts, cushions or stones; their one draw still taken)
           else if (P.k === 'g' || P.k === 's') cushion(soft.get(x, z), x, y - (P.k === 's' ? 0.05 : 0), z, P.w * (0.75 + h * 0.55), P.h * (0.75 + h * 0.55), P.col, R);
           else tuft(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.4), P.h * (0.8 + h * 0.5), P.col, R, P.n || 5);
           st[P.c] = (st[P.c] || 0) + 1;
@@ -68,7 +69,7 @@
     gold: [[0.7, 0.58, 0.33], [0.78, 0.65, 0.38]], pale: [[0.78, 0.71, 0.49], [0.84, 0.76, 0.54]], brown: [[0.56, 0.45, 0.29], [0.62, 0.49, 0.32]],
     thistle: [[0.48, 0.52, 0.4], [0.55, 0.57, 0.45]], maq: [[0.28, 0.32, 0.19], [0.33, 0.36, 0.22]], stone: [[0.74, 0.71, 0.64], [0.8, 0.77, 0.69]],
   };
-  const TZF = { step: 4.2, n: 2, grp: 3, spread: 3.5, from: 3.5, reach: 60, pw: 1.25, drop: 9, rise: 25, maxSl: 0.9,
+  const TZF = { step: 5.4, n: 2, grp: 3, spread: 3.5, from: 3.5, reach: 60, pw: 1.25, drop: 9, rise: 25, maxSl: 0.9,
     keep: (d, dE) => dE < 20 ? 0 : dE < 26 ? 0.45 : d < 35 ? 0.8 : 0.6,   // (nothing on the watered lawn: green to ~14 m, straw from ~24 m past the edge)
     skip: (c) => c === 3,
     pick: (R, d, s, c) => { const r = R(), w = d < 30 ? 1.5 : 1.9;
@@ -89,9 +90,11 @@
     const bad = (x, z) => { if (excluded(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
     const slope = (x, z) => { const d = 1.0, a = nrGround(x + d, z) - nrGround(x - d, z), b = nrGround(x, z + d) - nrGround(x, z - d); return Math.hypot(a, b) / (2 * d); };
     const near = (x, z) => nrNear(x, z);
+    // the look's zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): only the paler and browner spots stay, seven tenths the size and with the sixth group's soft edge (fadeSoil: the same random draws as soil)
+    const tla = (API.rbLook || {}).tuzla && API.rbLook.tuzla.zaplate === 1 && BT.fadeSoil ? BT.fadeSoil(root) : null;
     const R = rng(85100), soft = softScen(root, matV), st = {};
-    band(soft, near, nrGround, slope, nrLC, bad, R, TZF, st);
-    soft.done(); return st;
+    band(soft, near, nrGround, slope, nrLC, bad, R, tla ? Object.assign({}, TZF, { flat: true, soil: (s, gH, gx, gz, rr, col, R2, lift) => { const LT = API.rbLook.tuzla; if (LT.tlak && LT.tlak(gx, gz)) for (let q = 0; q < 8; q++) R2(); else tla.add(gH, gx, gz, rr * 0.7, col, R2, lift); } }) : TZF, st);
+    soft.done(); if (tla) tla.done(); return st;
   };
   const L = API.rbLook || {};
   if (L.tuzla) chain(L.tuzla, (ctx) => { try { if (ctx.out) ctx.out.pasBt85 = tuzla(ctx); } catch (e) { console.error('chase-bt85 (tuzla):', e); } });

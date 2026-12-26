@@ -1,7 +1,7 @@
 {
  "sim": {
   "medvode/race/cs": {
-   "digest": "102a02da91a457e2a6379db5",
+   "digest": "f71e3c3546204fdbd386d901",
    "lead": 2129.2,
    "car0": [
     174.87,
@@ -15,7 +15,7 @@
    }
   },
   "medvode/demo/cs": {
-   "digest": "8b69800f247cf763dfce77d2",
+   "digest": "49ecdf2837caf5523be73b0d",
    "lead": 2232.5,
    "car0": [
     217.48,
@@ -29,7 +29,7 @@
    }
   },
   "medvode/upg/cs": {
-   "digest": "a52a65e6851023b9d1f3537e",
+   "digest": "79215a8c504cde9e969937d7",
    "lead": 2224.3,
    "car0": [
     221.35,
@@ -43,7 +43,7 @@
    }
   },
   "medvode/crash/cs": {
-   "digest": "1f73140fd95d58167be37cd5",
+   "digest": "646fe4f827cadbf7a4cddf0c",
    "lead": 2107.9,
    "car0": [
     138.36,
@@ -57,11 +57,11 @@
    }
   },
   "medvode/formula/cs": {
-   "digest": "9b35f7cf08947c8389959a47",
+   "digest": "9cbb66d48ec075a3628facb6",
    "lead": 2309.5,
    "car0": [
-    200.67,
-    -1700.73
+    200.21,
+    -1700.26
    ],
    "cover": {
     "dmg": 1,
@@ -71,7 +71,7 @@
    }
   },
   "medvode/lm/cs": {
-   "digest": "e6a5bd3b0617e90d4918ae8f",
+   "digest": "d5ea82d11231746228ea720e",
    "lead": 2291.4,
    "car0": [
     184.51,
@@ -85,7 +85,7 @@
    }
   },
   "medvode/car/cs": {
-   "digest": "7b1d0e38e788be3c31236f17",
+   "digest": "538372b0750105421194158d",
    "lead": 2103,
    "car0": [
     146.42,
@@ -108,7 +108,7 @@
    "walls": 2,
    "rescues": 1,
    "nan": false,
-   "digest": "b1a48d0641ca991caeaa9e40"
+   "digest": "c41e296eecf72be63f270d18"
   },
   "medvode/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fe5d6bd665c942b55f6d12b6"
+   "digest": "6b29b1e362095139d2baa1ca"
   },
   "medvode/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "de7578b42f3691c2c2825e7b"
+   "digest": "317ad3e4ec1e6c95b18dde21"
   },
   "medvode/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "24d1773bab6c454e8c6f3789"
+   "digest": "00a34ac73fc46f5065ffc702"
   },
   "medvode/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 1,
    "rescues": 1,
    "nan": false,
-   "digest": "7ca38cc70a4044bf2ec2114a"
+   "digest": "cc3575bf7523cf9154a203d3"
   }
  },
  "world": {

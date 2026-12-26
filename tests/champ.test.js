@@ -25,6 +25,11 @@ const ai = race.cars.filter(c => !c.isPlayer);
 check('drivers: the player and 19 AI drivers, all different; an older championship\'s 12 the first of them', keys.length === 20 && new Set(keys).size === 20 && keys[0] === C.PLAYER_KEY && C.champKeys(12).every((k, i) => keys[i] === k), keys.join(', '));
 check("drivers: the race's AI drivers are the championship's (same names, cars and colours)", ai.every((c, k) => c.name === keys[k + 1] && c.m === C.aiDriver(k).model && c.color === C.aiDriver(k).color),
   ai.map(c => c.name + ' (' + c.m.id + ')').join(', '));
+// a championship kept with the drivers' names from before the nicknames: every old name the same driver's now (by its place in the list), a name
+// of now, the player and anything else left as they are (js/game.js maps a kept round's order and dnf with it before it checks them)
+check('drivers: the names before the nicknames (DRIVER_OLD, 100, all different) map to the same drivers now; the names now, the player and an unknown one stay',
+  C.DRIVER_OLD.length === C.DRIVER_NAMES.length && new Set(C.DRIVER_OLD).size === 100 && C.DRIVER_OLD.every((n, k) => C.nameNow(n) === C.DRIVER_NAMES[k] && !C.DRIVER_NAMES.includes(n)) &&
+  C.DRIVER_NAMES.every(n => C.nameNow(n) === n) && C.nameNow('M. Kovač') === keys[1] && C.nameNow('I. Kowalski') === keys[19] && C.nameNow(C.PLAYER_KEY) === C.PLAYER_KEY && C.nameNow('x') === 'x');
 // a track with a bigger field of its own (the Nordschleife: the game's Circuit race 99 rivals, def.raceRivals; Core's def.rivals 20 at least)
 // keeps the championship's drivers in a championship round (opts.champ: its 19)
 {

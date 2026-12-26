@@ -68,6 +68,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [-14, -120, 240, 10],   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: [-55, 65],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.bikernieki.pitBox)
     walls: [[-120, 240, -1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
+    // the four posts of the open roof in the right run-off 2,860-2,868 m after the start line (OSM building=roof; js/world-bikernieki-ograje.js ROOFS[1],
+    // each corner 5 % towards the middle): [x, z, radius]; solid for the cars (the radius is assumed)
+    pillars: [[-258.24, -637.59, 0.07], [-263.75, -635.03, 0.07], [-259.76, -625.91, 0.07], [-254.44, -628.38, 0.07]],
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: by the right before the straight, the main stands before the start line, the bleachers on the way to the hairpin
     stands: [[-395, -385, -1, 5, 0, 1, 0, "", 15], [-380, -360, -1, 5, 0, 1, 0, "", 15], [-360, -310, -1, 5, 0, 1, 0, "MEŽCIEMS", 15], [-295, -265, -1, 8, 1, 1, 0, "", 22], [-255, -200, -1, 8, 1, 1, 0, "BIĶERNIEKI", 23.5], [-195, -110, -1, 8, 1, 1, 0, "", 22.5], [262, 370, -1, 5, 0, 2, 0, "RĪGA"], [380, 460, -1, 5, 0, 1, 0, "LATVIJA"], [472, 540, -1, 5, 0, 1, 0, "VIDZEME"], [545, 555, -1, 5, 0, 1, 0, "", 18.5]],
     zaslon: { d: 186, side: 1, off: 16 },   // the big screen (js/world-zaslon.js) on the right by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs bikernieki)

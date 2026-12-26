@@ -48,7 +48,8 @@
       const hr = n.h - 0.3, f = vrFar(x, z); h = dd <= 1 ? hr : lerp(hr, f, sstep(1, 42, dd));
       if (UNW) { const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], w = UNW[lat > 0 ? 1 : 0][i];
         if (w > 0 && dd > 0) { const fk = UNK ? f - 14 * sstep(1, 16, dd) * (1 - sstep(24, 56, dd)) : f;   // (Killar: the shelf cut deeper into the mountainside, the cliff below it higher)
-          h = lerp(h, Math.min(h, Math.max(fk, T.hy[i] - 0.35 - 2.75 * Math.max(0, dd - 0.15))), w); } }
+          const q = UNC && fk < f ? unCreekAt(x, z) : null, lo = q && q.d < q.hw + 24 ? Math.max(fk, lerp(Math.min(f, q.y), fk, sstep(q.hw + 9, q.hw + 24, q.d))) : fk;   // (but never below a creek there: it runs along the gorge's lowest line)
+          h = lerp(h, Math.min(h, Math.max(lo, T.hy[i] - 0.35 - 2.75 * Math.max(0, dd - 0.15))), w); } }
     }
     if (UNC && (i < 0 || dd > 7)) { const q = unCreekAt(x, z); if (q.d < q.hw + 7) {   // a creek's bed: a shallow bowl under the water, the banks rising to the slope over 7 m
       const dep = 0.3 + 0.05 * q.hw * 2, t = q.d < q.hw ? q.y - dep * (1 - (q.d / q.hw) * (q.d / q.hw)) : lerp(q.y + 0.04, h, sstep(q.hw, q.hw + 7, q.d)); h = Math.min(h, lerp(h, t, i >= 0 ? sstep(7, 12, dd) : 1)); } }   // (none right by the road: the culverts)
@@ -81,13 +82,13 @@
     // snow of the autumn from ~3250 m (lower on the north faces), off the steepest faces; and what WorldCover maps as snow (lc 6)
     const P = API.VR, au = UNS !== 'summer', line = (au ? 3330 : 3620) + 260 * clamp(sz * 2.2, -1, 1) + (P.c4(x, z) - 0.5) * 200;
     const k = sstep(line, line + 140, A) * sstep(0.45, 0.72, ny) * sstep(0.4, 0.66, P.c5(x, z) + 0.3 * sstep(line, line + 400, A));
-    return Math.max(k, vrLCf(x, z, 6) * sstep(0.32, 0.6, ny));
+    return Math.max(k, UNK ? 0 : vrLCf(x, z, 6) * sstep(0.32, 0.6, ny));   // (Killar: WorldCover's three lone snow cells at ~2400 m, among grass and scree, are its mistakes: scree in unCol)
   }
   function unCol(x, z, h, ny, sz, dd, sx) {   // ground colour (times the grey grit map): the forest floor under the spruce (lc 1: dark, needles and moss), mountain
     // meadows (lc 0: green in summer, straw and russet in autumn), willow scrub (lc 2), the rock and scree (lc 4) and the cliffs: grey quartzite and slate
     // streaked with rust, iron-red and ochre (the iron oxides of the San Juans), banded on the steep faces; the snow; a gravel verge by the road
     const P = API.VR, A = h + P.D.base, m = P.c1(x, z), q = P.c2(x, z), r = P.c3(x, z), f = P.n4(x, z), au = UNS !== 'summer';
-    const fo = vrLCf(x, z, 1), gr = vrLCf(x, z, 0), sh = vrLCf(x, z, 2), ro = vrLCf(x, z, 4), se = vrLCf(x, z, 3);
+    const fo = vrLCf(x, z, 1), gr = vrLCf(x, z, 0), sh = vrLCf(x, z, 2), ro = vrLCf(x, z, 4) + (UNK ? vrLCf(x, z, 6) : 0), se = vrLCf(x, z, 3);
     let R = 0.41, G = 0.4, B = 0.4;   // grey quartzite and slate
     const kr = UNK ? 0.25 : 1, rust = sstep(0.58, 0.86, m) * kr, red = sstep(0.64, 0.88, q) * (1 - 0.5 * rust) * kr, dark = sstep(0.52, 0.8, r);
     R = lerp(R, 0.5, rust * 0.75); G = lerp(G, 0.38, rust * 0.75); B = lerp(B, 0.29, rust * 0.75);   // (rust and iron-red, not too pink under the warm grit)
@@ -97,7 +98,8 @@
     R += (f - 0.5) * 0.1; G += (f - 0.5) * 0.095; B += (f - 0.5) * 0.09;
     const st = sstep(0.8, 0.5, ny);   // the steep faces: rock in bands along the height, streaked with rust down the fall line
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 5.5 + P.c2(x * 0.4, z * 0.4) * 7), k = 0.78 + 0.24 * band, sk = sstep(0.55, 0.85, P.n3(x * 2.4 + z * 0.3, A * 0.05)) * 0.5;
-      R = lerp(R, 0.38 * k + rust * 0.12 + red * 0.08 + sk * 0.14, st); G = lerp(G, 0.37 * k + rust * 0.03 + sk * 0.05, st); B = lerp(B, 0.37 * k, st); }
+      if (UNK) { R = lerp(R, 0.47 * k + rust * 0.1 + red * 0.06 + sk * 0.09, st); G = lerp(G, 0.41 * k + rust * 0.03 + sk * 0.045, st); B = lerp(B, 0.375 * k + rust * 0.01 + sk * 0.03, st); }   // (Killar: the grey-brown of the rocks by the road; the user's decision of 23. 12. 2026)
+      else { R = lerp(R, 0.38 * k + rust * 0.12 + red * 0.08 + sk * 0.14, st); G = lerp(G, 0.37 * k + rust * 0.03 + sk * 0.05, st); B = lerp(B, 0.37 * k, st); } }
     const veg = 1 - st * 0.8;
     const mg = Math.min(1, gr + ro * 0.5 * sstep(24, 4, dd)) * veg * (0.75 + 0.25 * P.n2(x * 1.7, z * 1.7));   // meadows (and the grassy verges in WorldCover's bare strip along the road itself)
     if (au) { R = lerp(R, 0.6 + (m - 0.5) * 0.12, mg); G = lerp(G, 0.52 + (q - 0.5) * 0.08, mg); B = lerp(B, 0.33, mg); }
@@ -118,19 +120,59 @@
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
   }
+  /* Killar (the user's decision of 23. 12. 2026): on the steep faces the ground's grit was projected at 22 x 6 m, a quarter faded and without its
+     relief, so it read as a smear beside the sharp ground: here the same 10 m grit, its second copy and its relief as on the flat ground, from the side */
+  function unSharp(m) {
+    const f0 = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      f0(sh, r); const s = sh.fragmentShader, mean = +/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(s)[1];
+      sh.fragmentShader = s.replace(/    float pkR = [^\n]*\n    pkG = [^\n]*/, [
+        '    pkWx = smoothstep( 0.35, 0.65, pkWx ); vec2 pkSa = vec2( vUv.x, vPkY * 0.1 ), pkSb = vec2( vUv.y + 0.5, vPkY * 0.1 );',
+        '    float pkR = mix( texture2D( map, pkSa ).r * mix( 1.0, texture2D( map, pkSa * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean.toFixed(3) + ', 0.55 ), texture2D( map, pkSb ).r * mix( 1.0, texture2D( map, pkSb * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean.toFixed(3) + ', 0.55 ), pkWx );',
+        '    pkG = mix( pkG, pkR, pkSt );'].join('\n'))
+        .replace(/(    pkE = [^\n]*)/, ['$1',
+        '    if ( pkSt > 0.01 ) {',
+        '      vec3 pkM = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz; float pkWy = smoothstep( 0.35, 0.65, abs( pkM.x ) / ( abs( pkM.x ) + abs( pkM.z ) + 1e-4 ) );',
+        '      vec2 pkA = vec2( vUv.x, vPkY * 0.1 ), pkB = vec2( vUv.y + 0.5, vPkY * 0.1 ), pkDa = normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.008, pkDb = normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.008;',
+        '      pkE += mix( texture2D( map, pkA ).g - texture2D( map, pkA + pkDa ).g, texture2D( map, pkB ).g - texture2D( map, pkB + pkDb ).g, pkWy ) * 1.6 * pkSt * ( 1.0 - pkSc ) * ( 1.0 - 0.85 * pkW );',
+        '    }'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'pkGround2-killar';
+    return m;
+  }
   function unTileOn(ti, tj) {   // 0: none, 1: full tile (5 m cells), 2: coarse outer ring (10 m cells, in the haze)
     const G = API.VR.G, L = VRC * VRT, d = vrDist(G.x0 + (ti + 0.5) * L, G.z0 + (tj + 0.5) * L);
     return d < 300 ? 1 : d < 440 ? 2 : 0;
   }
-  function unTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by unCol
+  /* Killar: the road's surface is drawn with its hollows and its tilt (def.cross: up to ~0.35 m under its profile), the ground under it lies 0.3 m
+     under the profile: in the deepest hollows the ground's 5 m triangles came up through the gravel. Where the drawn ground is less than 5 cm
+     under the drawn road, the tiles' vertices under the road (only those) go down by what is missing. Only the picture: unGround, def.floor and
+     def.rock keep their heights. Returns Map(grid vertex -> metres down) */
+  function unSink(T, w) {
+    const G = API.VR.G, M = new Map(), o2 = { dy: 0, sl: 0 }, LAT = 21, A = new Float32Array(LAT), B = new Float32Array(LAT), oAt = (c) => w * (c / 10 - 1);
+    const row = (i, a) => { for (let c = 0; c < LAT; c++) { T.bankAt(i * T.ds, oAt(c), o2); a[c] = T.hy[i] + 0.02 + o2.dy; } };
+    row(0, B);
+    for (let i = 0; i < T.N - 1; i++) { A.set(B); row(i + 1, B);
+      for (const u of [0, 0.5]) for (let c = 0; c < LAT; c++) {
+        const o = oAt(c), x = lerp(T.px[i] + T.nx[i] * o, T.px[i + 1] + T.nx[i + 1] * o, u), z = lerp(T.pz[i] + T.nz[i] * o, T.pz[i + 1] + T.nz[i + 1] * o, u);
+        const gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), a = Math.floor(gx), b = Math.floor(gz), p = gx - a, q = gz - b;
+        const V = p + q <= 1 ? [[a, b, 1 - p - q], [a + 1, b, p], [a, b + 1, q]] : [[a + 1, b + 1, p + q - 1], [a, b + 1, 1 - p], [a + 1, b, 1 - q]];   // (unGround's two triangles)
+        let g = 0; for (const [k, l, t] of V) g += t * (unGH(k, l) - (M.get(l * G.nx + k) || 0));
+        const d = g + 0.05 - lerp(A[c], B[c], u); if (d <= 0) continue;
+        const under = V.filter(([k, l]) => Math.abs((G.x0 + k * VRC - T.px[i]) * T.nx[i] + (G.z0 + l * VRC - T.pz[i]) * T.nz[i]) < w + 0.3), W = under.reduce((e, v) => e + v[2], 0);
+        if (W > 0.15) for (const [k, l] of under) { const n = l * G.nx + k; M.set(n, (M.get(n) || 0) + d / W); }
+      } }
+    return M;
+  }
+  function unTileGeo(ti, tj, st, sink) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by unCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = unGH(i, j);
       let nx = -(unGH(i + st, j) - unGH(i - st, j)) / (2 * VRC * st), nz = -(unGH(i, j + st) - unGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
-      pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
+      pos[k * 3] = x; pos[k * 3 + 1] = h - ((sink && sink.get(j * G.nx + i)) || 0); pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const gk = clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1), c = unCol(x, z, h, ny, nz, G.dd[gk], nx), dk = 1 - 0.4 * sstep(3, 45, unDeep(gk));   // (down in the gorge, below the road: in its shade, a bluer haze)
-      col[k * 3] = c[0] * dk; col[k * 3 + 1] = c[1] * dk; col[k * 3 + 2] = c[2] * (0.08 + 0.92 * dk) + 0.04 * (1 - dk);
+      col[k * 3] = c[0] * dk; col[k * 3 + 1] = c[1] * dk; col[k * 3 + 2] = UNK ? c[2] * dk : c[2] * (0.08 + 0.92 * dk) + 0.04 * (1 - dk);
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
@@ -373,7 +415,7 @@
         for (let it = 0; it < 3; it++) { for (let k = 1; k < y.length; k++) y[k] = Math.min(y[k], y[k - 1]); const o = y.slice(); for (let k = 1; k < y.length - 1; k++) y[k] = (o[k - 1] + 2 * o[k] + o[k + 1]) / 4; }
         for (let k = 1; k < y.length; k++) y[k] = Math.min(y[k], y[k - 1]);
         const C = { hw: W / 2, x: xs, z: zs, y: y.map(v => v - 0.4) }, ci = L.length; L.push(C);
-        for (let k = 0; k < xs.length - 1; k++) { const m = C.hw + 7.5, x0 = Math.floor((Math.min(xs[k], xs[k + 1]) - m) / 16), x1 = Math.floor((Math.max(xs[k], xs[k + 1]) + m) / 16), z0 = Math.floor((Math.min(zs[k], zs[k + 1]) - m) / 16), z1 = Math.floor((Math.max(zs[k], zs[k + 1]) + m) / 16);
+        for (let k = 0; k < xs.length - 1; k++) { const m = C.hw + 24, x0 = Math.floor((Math.min(xs[k], xs[k + 1]) - m) / 16), x1 = Math.floor((Math.max(xs[k], xs[k + 1]) + m) / 16), z0 = Math.floor((Math.min(zs[k], zs[k + 1]) - m) / 16), z1 = Math.floor((Math.max(zs[k], zs[k + 1]) + m) / 16);
           for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) { const key = a + ',' + b; let A = cells.get(key); if (!A) cells.set(key, A = []); A.push(ci, k); } }
       }
       UNC = { L, cells };
@@ -425,12 +467,12 @@
 
     /* ---- terrain tiles, the reservoir below the start ---- */
     let nFar = 0;
-    const tMat = pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
+    const tMat = UNK ? unSharp(pkGroundMat()) : pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
     {
-      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const G = P.G, grp = new THREE.Group(), sink = UNK && T.bankAt ? unSink(T, T.w) : null; root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = unTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(unTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        const m = new THREE.Mesh(unTileGeo(ti, tj, on, sink), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
         if (FL && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
           farLo(FL, m, { attributes: m.geometry.attributes, index: FL.tIdx || (FL.tIdx = unTileLoIdx(VRT)) }, FAR.tile, [x0, z0, x0 + L, z0 + L]); }
       }
@@ -688,6 +730,7 @@
             if (k) {   // the span from the previous post: the ropes along the heads (sagging a little) and the feet, the net behind them on the slope's side
               const o = posts[k - 1], hA = [o.top[0], o.top[1] - 0.12, o.top[2]], hB = [Tp[0], Tp[1] - 0.12, Tp[2]];
               sag(g, hA, hB, 0.1, 0.016, rope); sag(g, [o.x, o.y + 0.3, o.z], [p.x, p.y + 0.3, p.z], -0.02, 0.016, rope);
+              for (let m = 0; m <= 4; m++) { const t = m / 4, ox = o.ox + (p.ox - o.ox) * t, oz = o.oz + (p.oz - o.oz) * t, x = o.x + (p.x - o.x) * t, z = o.z + (p.z - o.z) * t; exclPush(x + ox * 0.5, z + oz * 0.5, 3.2); }   // (no tree or boulder through the net between the posts)
               const M = 4, ru = vary([1, 1, 1], RF2, 0.1), rc = RF2() < 0.3 ? [ru[0] * 1.02, ru[1] * 0.93, ru[2] * 0.84, 1] : [ru[0], ru[1], ru[2], 1];   // (a span a little rustier than the next)
               let pb = null, pt = null, ub = 0;
               for (let m = 0; m <= M; m++) { const t = m / M, x = o.x + (p.x - o.x) * t, z = o.z + (p.z - o.z) * t, ox = o.ox + (p.ox - o.ox) * t, oz = o.oz + (p.oz - o.oz) * t;
@@ -740,6 +783,8 @@
         for (const run of runs) {
           const sd = run[0].sd, A = T.rock[sd > 0 ? 1 : 0], W = run.map(p => (A[p.i] > 0 ? A[p.i] + 0.3 : reach));
           for (let pass = 0; pass < 2; pass++) { for (let j = 1; j < W.length; j++) W[j] = Math.max(W[j], W[j - 1] - step / 2); for (let j = W.length - 2; j >= 0; j--) W[j] = Math.max(W[j], W[j + 1] - step / 2); }
+          { const at = (A, j) => A[clamp(j, 0, A.length - 1)], M = W.map((v, j) => { let m = v; for (let o = -4; o <= 4; o++) m = Math.max(m, at(W, j + o)); return m; });   // (then its bends drawn out over ±20 m, outward only still: the mean of the widest near by; no zigzag from post to post)
+            for (let j = 0; j < W.length; j++) { let m = 0; for (let o = -4; o <= 4; o++) m += at(M, j + o); W[j] = m / 9; } }
           let cur = []; const put = () => { if (cur.length >= 5) barrier(cur, cur.some(p => p.r === rTop)); cur = []; };
           run.forEach((p, j) => { const o = sd * W[j], x = T.px[p.i] + T.nx[p.i] * o, z = T.pz[p.i] + T.nz[p.i] * o, n = vrNear(x, z);
             if ((n.i >= 0 && n.dd < 2.2 && Math.abs(n.i - p.i) * T.ds > 30) || pulls.some(q => Math.hypot(x - q.x, z - q.z) < q.r + 6)) { put(); return; }   // (clear of another stretch of the road and of the turnouts' cars)
@@ -920,7 +965,8 @@
       for (let i = 0; i < N; i += 8) for (const side of [-1, 1]) {   // the tall snow poles the ploughs steer by, right at the edge of every drop: from above a row of strokes (and their shadows) that marks the brink
         if (!dropAt(i, side) || galAt[i] || onBr[i]) continue;
         const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.12), px = T.px[i] + T.nx[i] * o, pz = T.pz[i] + T.nz[i] * o, g = scen.get(px, pz), hp = 2.4 + 0.3 * rpHash(i, 91);
-        box(g, px, T.hy[i] - 0.25, pz, 0.14, hp, 0.14, T.hd[i], [0.3, 0.26, 0.22], null, true); box(g, px, T.hy[i] - 0.25 + hp, pz, 0.16, 0.55, 0.16, T.hd[i], [1.0, 0.55, 0.06], [1.0, 0.75, 0.3], true); nPost++; }
+        const pr = vp[side > 0 ? 1 : 0][i], ao = Math.abs(o) + 0.1, k = clamp(pr.findIndex((q) => q[0] >= ao), 1, pr.length - 1), q0 = pr[k - 1], q1 = pr[k], fy = Math.min(-0.25, lerp(q0[1], q1[1], clamp((ao - q0[0]) / Math.max(0.01, q1[0] - q0[0]), 0, 1)) - 0.25);   // (its foot in the lip as drawn, which falls away under the edge: the tops stay where they were)
+        box(g, px, T.hy[i] + fy, pz, 0.14, hp - 0.25 - fy, 0.14, T.hd[i], [0.3, 0.26, 0.22], null, true); box(g, px, T.hy[i] - 0.25 + hp, pz, 0.16, 0.55, 0.16, T.hd[i], [1.0, 0.55, 0.06], [1.0, 0.75, 0.3], true); nPost++; }
       out.propR = 150; out.propFloor = propFloorTable(null, (i, side) => vp[side > 0 ? 1 : 0][i]);
       const sA = sStart + 30, sB = sFin - 30;
       out.propStats = roadsideProps(out.props, { spots: mkPosts, postEdge: [1.0, 1.4], postCol: () => 0, exits: 0, apexes: 0, wallEdge: [1.2, 1.6], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
@@ -954,23 +1000,46 @@
     /* ---- the streams (def.creeks): the Uncompahgre River at the bottom of the gorge, Bear Creek, the brooks: flowing water (Spa's brook shader: white
        where it runs steep) on the ground, grey cobbles along it; Bear Creek Falls (def.falls): the creek drops off under the bridge, a sheet of white water
        down the cliff into the gorge, a pool of foam at its foot ---- */
+    // the creek as drawn: its course moved (up to 4.5 m) into the lowest line of the ground there (the ground is a 5 m mesh and falls away under the road's
+    // shelf: along the mapped line it lies across the slope and tears), the shortest smooth way of all (steps of 0.5 m across, a sharp sideways step costs);
+    // every point's own normal (shared by the pieces on either side), the water just over the ground's lowest point across it
+    const ukCourse = (C, SUB) => {
+      const n = C.x.length, R = 9, S = 0.5, W = 2 * R + 1, nx = [], nz = [], cost = [], from = [];
+      const nrm = (X, Z, j) => { const a = Math.max(0, j - 1), b = Math.min(X.length - 1, j + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; };
+      for (let k = 0; k < n; k++) {
+        const [ax, az] = nrm(C.x, C.z, k); nx.push(ax); nz.push(az); const G = [], F = [];
+        for (let q = 0; q < W; q++) { const o = (q - R) * S, h = unGround(C.x[k] + ax * o, C.z[k] + az * o); let b = 0, bq = q;
+          if (k) { b = 1e9; for (let p = 0; p < W; p++) { const d = (p - q) * S, c = cost[k - 1][p] + d * d * 0.8; if (c < b) { b = c; bq = p; } } }
+          G.push(b + h + 0.03 * Math.abs(o)); F.push(bq); }
+        cost.push(G); from.push(F);
+      }
+      const off = new Array(n); { let q = 0; for (let p = 1; p < W; p++) if (cost[n - 1][p] < cost[n - 1][q]) q = p; for (let k = n - 1; k >= 0; k--) { off[k] = (q - R) * S; q = from[k][q]; } }
+      const so = off.map((o, k) => (off[Math.max(0, k - 1)] + 2 * o + off[Math.min(n - 1, k + 1)]) / 4), px = C.x.map((x, k) => x + nx[k] * so[k]), pz = C.z.map((z, k) => z + nz[k] * so[k]), D = { x: [], z: [], y: [], nx: [], nz: [] };
+      for (let k = 0; k < n; k++) for (let u = 0; u < (k < n - 1 ? SUB : 1); u++) { const t = u / SUB; D.x.push(k < n - 1 ? px[k] + (px[k + 1] - px[k]) * t : px[k]); D.z.push(k < n - 1 ? pz[k] + (pz[k + 1] - pz[k]) * t : pz[k]); }
+      for (let j = 0; j < D.x.length; j++) { const [a, b] = nrm(D.x, D.z, j); D.nx.push(a); D.nz.push(b);
+        const h = (o) => unGround(D.x[j] + a * o, D.z[j] + b * o), hc = h(0), hw = C.hw; D.y.push(clamp((h(-hw) + h(hw)) / 2, hc, hc + 0.3) + 0.12); }
+      return D;
+    };
     let nCreek = 0;
     {
       const wg = new Chunks(200, true), wcr = new Chunks(320, true), shal = [0.5, 0.22, 0.15], deep = [0.28, 0.13, 0.09], white = [2.2, 1.1, 0.85], wet = [0.12, 0.12, 0.11], dry = [0.22, 0.21, 0.19], RC = rng(5581);   // (wcr: the creeks' water, times the blue water map: a dark grey-green, white riffles; wg: the falls' white water)
       const cob = [[0.5, 0.48, 0.45], [0.44, 0.42, 0.4], [0.56, 0.5, 0.44], [0.38, 0.37, 0.36]];
       for (const C of UNC ? UNC.L : []) {
-        let dist = 0; const hw = C.hw, W = hw * 2, bw = 0.6 + W * 0.18, n = C.x.length;   // (bw: the wet gravel bank either side)
+        let dist = 0; const hw = C.hw, W = hw * 2, bw = 0.6 + W * 0.18, SUB = 2, n = C.x.length, D = ukCourse(C, SUB), m = D.x.length;   // (bw: the wet gravel bank either side)
+        const dry1 = D.x.map((x, j) => { const v = vrNear(x, D.z[j]); return v.i >= 0 && v.dd < 7 + hw; });   // (under the road: a culvert)
         for (let k = 0; k < n - 1; k++) {
-          const ax = C.x[k], az = C.z[k], bx = C.x[k + 1], bz = C.z[k + 1], l = Math.hypot(bx - ax, bz - az) || 1, d0 = dist; dist += l;
-          if (vrDist(ax, az) > 330) continue; const na = vrNear(ax, az), nb = vrNear(bx, bz); if ((na.i >= 0 && na.dd < 7 + hw) || (nb.i >= 0 && nb.dd < 7 + hw)) continue;   // (under the road: a culvert)
-          const nx = -(bz - az) / l, nz = (bx - ax) / l, Pb = (x, z, o, dy) => { const X = x + nx * o, Z = z + nz * o; return [X, unGround(X, Z) + dy, Z]; }, Pw = (x, z, o, yw) => { const X = x + nx * o, Z = z + nz * o; return [X, Math.min(yw, unGround(X, Z) + 0.3), Z]; };
-          const st = clamp((C.y[Math.max(0, k - 2)] - C.y[Math.min(n - 1, k + 3)]) / 15 / 0.14, 0, W >= 6 ? 0.45 : 0.9), g = wcr.get(ax, az), ya = C.y[k], yb2 = C.y[k + 1];
-          const rip = (j) => { const q = st * (0.45 + 0.55 * rpHash(k + j * 7, 77 + n)); return [lerp(shal[0], white[0], q), lerp(shal[1], white[1], q), lerp(shal[2], white[2], q)]; }, mid = [lerp(deep[0], white[0], st * 0.6), lerp(deep[1], white[1], st * 0.6), lerp(deep[2], white[2], st * 0.6)];   // (riffles of white where it runs steep)
-          const uvw = (p) => [p[0] / 9, -p[2] / 9], A0 = Pw(ax, az, -hw, ya), A1 = Pw(ax, az, 0, ya), A2 = Pw(ax, az, hw, ya), B0 = Pw(bx, bz, -hw, yb2), B1 = Pw(bx, bz, 0, yb2), B2 = Pw(bx, bz, hw, yb2);
-          g.quadUp(A0, A1, B1, B0, [rip(0), mid, mid, rip(1)], [uvw(A0), uvw(A1), uvw(B1), uvw(B0)]);
-          g.quadUp(A1, A2, B2, B1, [mid, rip(2), rip(3), mid], [uvw(A1), uvw(A2), uvw(B2), uvw(B1)]);
-          const gd = det.get(ax, az);
-          for (const sd of [-1, 1]) gd.quadUp(Pb(ax, az, sd * (hw - 0.1), 0.05), Pb(ax, az, sd * (hw + bw), 0.06), Pb(bx, bz, sd * (hw + bw), 0.06), Pb(bx, bz, sd * (hw - 0.1), 0.05), [wet, dry, dry, wet]);   // (the wet gravel along it)
+          const j0 = k * SUB, ax = D.x[j0], az = D.z[j0], bx = D.x[j0 + SUB], bz = D.z[j0 + SUB], l = Math.hypot(bx - ax, bz - az) || 1; dist += l;
+          if (vrDist(ax, az) > 330) continue; if (dry1[j0] || dry1[j0 + SUB]) continue;
+          const nx = D.nx[j0], nz = D.nz[j0], st = clamp((D.y[Math.max(0, j0 - 4)] - D.y[Math.min(m - 1, j0 + 6)]) / 15 / 0.14, 0, W >= 6 ? 0.45 : 0.9), g = wcr.get(ax, az), gd = det.get(ax, az);
+          const rip = (j) => { const q = st * (0.45 + 0.55 * rpHash(j * 5 + (j & 1), 77 + n)); return [lerp(shal[0], white[0], q), lerp(shal[1], white[1], q), lerp(shal[2], white[2], q)]; }, mid = [lerp(deep[0], white[0], st * 0.6), lerp(deep[1], white[1], st * 0.6), lerp(deep[2], white[2], st * 0.6)];   // (riffles of white where it runs steep)
+          const Pw = (j, o) => [D.x[j] + D.nx[j] * o, D.y[j], D.z[j] + D.nz[j] * o], uvw = (p) => [p[0] / 9, -p[2] / 9];   // the water: level across
+          const Pb = (j, o, lo, hi) => { const X = D.x[j] + D.nx[j] * o, Z = D.z[j] + D.nz[j] * o; return [X, clamp(unGround(X, Z) + 0.06, D.y[j] + lo, D.y[j] + hi), Z]; };   // the bank: on the ground, but never a wall (where the slope beside it rises, it runs under it)
+          for (let j = j0; j < j0 + SUB; j++) {
+            const A0 = Pw(j, -hw), A1 = Pw(j, 0), A2 = Pw(j, hw), B0 = Pw(j + 1, -hw), B1 = Pw(j + 1, 0), B2 = Pw(j + 1, hw);
+            g.quadUp(A0, A1, B1, B0, [rip(j * 2), mid, mid, rip(j * 2 + 2)], [uvw(A0), uvw(A1), uvw(B1), uvw(B0)]);
+            g.quadUp(A1, A2, B2, B1, [mid, rip(j * 2 + 1), rip(j * 2 + 3), mid], [uvw(A1), uvw(A2), uvw(B2), uvw(B1)]);
+            for (const sd of [-1, 1]) gd.quadUp(Pb(j, sd * (hw - 0.1), -0.06, 0.04), Pb(j, sd * (hw + bw), -0.5, 0.35), Pb(j + 1, sd * (hw + bw), -0.5, 0.35), Pb(j + 1, sd * (hw - 0.1), -0.06, 0.04), [wet, dry, dry, wet]);   // (the wet gravel along it)
+          }
           if (RC() < 0.35 + 0.3 * st) { const sd = RC() < 0.5 ? -1 : 1, o = sd * (hw * (0.4 + RC() * 0.7) + RC() * bw), f = RC(), cx = ax + (bx - ax) * f + nx * o, cz = az + (bz - az) * f + nz * o, r0 = 0.25 + RC() * 0.45 * (W > 3 ? 1.6 : 1);   // (cobbles and boulders in and beside it)
             rock(gd, cx, unGround(cx, cz) + r0 * 0.15, cz, r0 * 1.2, r0 * 0.8, r0, RC() * TAU, vary(cob[Math.floor(RC() * cob.length)], RC, 0.12), RC, 0.3); }
           if (k % 2 === 0) { exclPush(ax, az, hw + bw + 0.8); CR.block(ax, az, l + 0.4, W + 2 * bw + 1, Math.atan2(bz - az, bx - ax)); }
@@ -1127,7 +1196,7 @@
         const i = T.idx(s), dr = dropAt(i, side), [x, z] = onSide(s, side, (dr ? 3 : 7) + RV() * 60); if (excluded(x, z) || vrNear(x, z).dd < (dr ? 2.5 : 5)) continue;
         const sl = unSlope(x, z); if (sl < 0.75) continue;
         const y = unGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.08);
-        for (let q = 0; q < n; q++) { const r0 = 1.4 + RV() * 2.6, qx = x + (RV() - 0.5) * 7, qz = z + (RV() - 0.5) * 7, qy = unGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 0.8) continue;
+        for (let q = 0; q < n; q++) { const r0 = 1.4 + RV() * 2.6, qx = x + (RV() - 0.5) * 7, qz = z + (RV() - 0.5) * 7, qy = unGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 0.8 || (UNK && (excluded(qx, qz) || excluded(qx + r0, qz) || excluded(qx - r0, qz) || excluded(qx, qz + r0) || excluded(qx, qz - r0)))) continue;
           rock(g, qx, qy + r0 * 0.12, qz, r0, r0 * (0.8 + RV() * 0.8), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.4); }   // (sunk into the slope: outcrops rather than loose blocks)
       }
       const pk = new IChunks(unStoneGeo(), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 96), RS = rng(5577), maxS = Math.round(13000 * dens); let nS = 0;   // the loose stones
@@ -1152,8 +1221,8 @@
       for (let s = sStart + 40; s < sFin - 40; s += 9) for (const side of [-1, 1]) {   // a few rocks fallen from the cut onto the mountain side's shoulder (beyond the edge line, clear of the lane)
         const i = T.idx(s); if (dropAt(i, side) || galAt[i] || onBr[i] || RV() > 0.08) continue;
         const bar = side > 0 ? T.br[i] : T.bl[i]; if (bar < w + 1.6) continue;
-        const [x, z] = onSide(s, side, -(0.4 + RV() * (bar - w - 1.2))), r0 = 0.18 + RV() * 0.28; if (excluded(x, z)) continue;
-        rock(scen.get(x, z), x, T.hy[i] + r0 * 0.2, z, r0 * 1.2, r0 * 0.8, r0, RV() * TAU, vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.1), RV, 0.35); }
+        const [x, z] = onSide(s, side, UNK ? 0.7 + RV() * 0.9 : -(0.4 + RV() * (bar - w - 1.2))), r0 = 0.18 + RV() * 0.28; if (excluded(x, z)) continue;   // (Killar: past the road's edge, at the foot of the cut: the whole width of the gravel is driven on)
+        rock(scen.get(x, z), x, (UNK ? unGround(x, z) : T.hy[i]) + r0 * 0.2, z, r0 * 1.2, r0 * 0.8, r0, RV() * TAU, vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.1), RV, 0.35); }
     }
 
     /* ---- wildlife: bands of bighorn sheep on the rocky slopes above and below the road, mountain goats on the cliffs, mule deer at the forest's edge, elk
@@ -1278,7 +1347,12 @@
     if (UNK && World.killarObcestje) World.killarObcestje.extra({ root, T, ground: unGround, blds, pads: P.pads }, tex);   // (their meshes)
     crowdFinish(CR, root, out);
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    const onDeck = (x, z) => { const n = vrNear(x, z), i = n.i; if (i < 0 || !(onBr[Math.max(0, i - 1)] || onBr[Math.min(N - 1, i + 1)])) return false;   // (the bridge's bare concrete deck and 2 m past its edges: no grit, stones or grass on it)
+      const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
+    const tla = UNK && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { mix: 0.9, tone: unGCol,   // (the patches by the road: a soft edge, a colour near the ground's and its grain; the user's decision of 23. 12. 2026)
+      mat: Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) }) : null;
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     return out;

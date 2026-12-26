@@ -58,8 +58,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.4, 0.715, 0.6], nose: [2.37, 0.9], intake: [2.3, 0.735, 1.0, 0.05], roof: [0.345, 0.6], pod: [2.302, 0.66, 0.86, 0.9], foot: 0.64, feet: 0.5, part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room in the black surrounds on the bed's corners, the band across the tailgate between them;
       // the exhaust's tip on the left under the tail (the silencer up under the bed, its pipe under the cab's floor, each tip on a
-      // rubber hanger up to the bed's floor; the flaps on the tips: they stand far out); no lid (the bed is open); the tow points where
+      // rubber hanger up to the bed's floor; the flaps on the tips: they stand far out); the lid (prtljaznik) on the tailgate's face (the bed is open); the tow points where
       // the red hooks are on the tube bumpers, the arrows on the body behind them; the flaps behind the wheels, the guards on the cab's sills
+      prtljaznik: { x: [-2.4, -2.38], w: 0.72, part: 'tailgate', face: [-2.404, 0.7, 0.99] },   // (the bed is open: the lid is the tailgate's face under its band, between the indicators)
       zadnje_luci: { x: -2.386, zc: 0.97, yc: 0.98, w: 0.14, h: 0.28, hosts: ['tailL', 'tailR'], bar: { x: -2.404, y: 1.05, w: 0.8, h: 0.03, part: 'tailgate' } },
       auspuh: { x: -2.36, y: 0.5, z: 0.55, r: 0.045, len: 0.16, part: 'body', drum: 0.556, pipe: 0.586, valve: true, hang: 0.61 },
       vlecne_kljuke: { f: [2.47, 0.6, 0.22], r: [-2.475, 0.64, 0.62], tube: [2.302, -2.402] },
@@ -196,6 +197,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) K.rect(-2.404, 0.98, sd * 0.97, 0.16, 0.3, B, { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' });
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-2.406, 0.98, sd * 0.97, 0.12, 0.26, { host: sd < 0 ? 'tailL' : 'tailR' }); });   // (the garage's in the surrounds: mounts.zadnje_luci)
         K.rect(-2.404, 1.05, 0, 1.6, 0.1, S, { dir: '-x', host: 'tailgate' });
+        K.part('tailgate', () => K.deli('prtljaznik', () => {}));   // (stock: none; the garage's panel on the tailgate's face: mounts.prtljaznik)
         K.hinge('tailgate', [-2.4, 0.68, -0.9], [-2.4, 0.68, 0.9]);
         // ---- the rear tube bumper under the tailgate ----
         K.part('bumperR', () => {
@@ -294,7 +296,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
           const DZ = -0.4, fx = (y) => 0.366 + (y - 0.94) * 0.05;   // (DZ: the driver's middle; fx: just proud of the dash's face at a height)
           // the bare floor, the tunnel up the middle, the driver's heel plate, the co-driver's foot rest, the cab's back panel
-          K.face([[-0.62, 0.6, 0.8], [0.72, 0.6, 0.8], [0.72, 0.6, -0.8], [-0.62, 0.6, -0.8]], MT, IN);
+          K.face([[-0.62, 0.6, 0.87], [0.72, 0.6, 0.87], [0.72, 0.6, -0.87], [-0.62, 0.6, -0.87]], MT, IN);
           K.box(0.06, 0.6, 0, 1.3, 0.14, 0.26, 0, PL3, MT, true, IN);
           K.face([[0.22, 0.604, DZ + 0.22], [0.66, 0.604, DZ + 0.22], [0.66, 0.604, DZ - 0.22], [0.22, 0.604, DZ - 0.22]], AL, IN);
           face([[0.44, 0.61, 0.2], [0.44, 0.61, 0.62], [0.68, 0.76, 0.62], [0.68, 0.76, 0.2]], AL, [-0.5, 1, 0], IN);

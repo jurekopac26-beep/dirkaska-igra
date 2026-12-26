@@ -1,6 +1,6 @@
 # Kildare, Irska: the roads by the circuit's grounds for js/world-kildare-obcestje.js (its WAYS line), from OpenStreetMap
 # (© OpenStreetMap contributors, ODbL 1.0; the API's map call https://api.openstreetmap.org/api/0.6/map?bbox=-6.7560,53.2520,-6.7360,53.2625,
-# downloaded 2026-11-22).   python3 -I tools/kildare/obcestje.py <map.osm>   -> rewrites the WAYS line in js/world-kildare-obcestje.js
+# downloaded 2026-11-22, again 2026-12-23: three service roads now surface=asphalt).   python3 -I tools/kildare/obcestje.py <map.osm>   -> rewrites the WAYS line in js/world-kildare-obcestje.js
 # Each way: [OSM way, width in m, surface (0 asphalt, 1 pale gravel, 2 earth), centre line (1 broken white), start, end, x0, z0, x1, z1, ...]
 #   (metres, the game's frame: x east and z south of the middle of the start line, as tools/kildare/kildare.json's; lat0 53.2570015,
 #   lon0 -6.7450997 on WGS84); start, end: 0 a true end of the way (or a node it shares with another one drawn), 1 cut 250 m from the lap

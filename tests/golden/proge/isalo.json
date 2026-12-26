@@ -1,7 +1,7 @@
 {
  "sim": {
   "isalo/race/cs": {
-   "digest": "1bfdd1f04cdd5f13dd9f7f62",
+   "digest": "ec098eb7dc937a552f1816d5",
    "lead": 2626.5,
    "car0": [
     -2203.28,
@@ -15,7 +15,7 @@
    }
   },
   "isalo/demo/cs": {
-   "digest": "df4d58646210e785c933654b",
+   "digest": "0390545bdcac744d97b475d3",
    "lead": 415,
    "car0": [
     -398.98,
@@ -29,7 +29,7 @@
    }
   },
   "isalo/upg/cs": {
-   "digest": "e8bb8ce3342aa2c27a6ec521",
+   "digest": "ce45bc557ad75c767376b75b",
    "lead": 2648,
    "car0": [
     -2199.64,
@@ -43,7 +43,7 @@
    }
   },
   "isalo/crash/cs": {
-   "digest": "7c0f212cb62c9d6a7d8aaede",
+   "digest": "f00a860135958d8592cdf19b",
    "lead": 2615.1,
    "car0": [
     -2207.28,
@@ -57,7 +57,7 @@
    }
   },
   "isalo/formula/cs": {
-   "digest": "58eb244e71d3dc1b85710e87",
+   "digest": "820b94bf2bead90f7ff82900",
    "lead": 2679.6,
    "car0": [
     -2241.98,
@@ -71,7 +71,7 @@
    }
   },
   "isalo/lm/cs": {
-   "digest": "1fd06fc0b0a7351b69c5a018",
+   "digest": "ab8766a451785926c11375f7",
    "lead": 2671.1,
    "car0": [
     -2262.09,
@@ -85,7 +85,7 @@
    }
   },
   "isalo/car/cs": {
-   "digest": "c7995377e839a097a0a09b2e",
+   "digest": "b279d565d668818458ed4e0e",
    "lead": 2603.2,
    "car0": [
     -2140.26,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4e53b04d19531d730c9a7366"
+   "digest": "38aa27d4d347e6cdb76e12c0"
   },
   "isalo/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "21b47417b9f9499d4359eeeb"
+   "digest": "8fb11312db70a83227514902"
   },
   "isalo/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8df944e5443ce56a28e7c5bd"
+   "digest": "c8fc1d092a9869222ce35660"
   },
   "isalo/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5593317d089dae43dc2490a2"
+   "digest": "af4008e44c8ee151177ddfb1"
   },
   "isalo/cs/car": {
    "finished": 13,
@@ -148,30 +148,30 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "db43e39ef9b9d016dda4308f"
+   "digest": "b8bcc6eec420cdb947e8b2fb"
   }
  },
  "world": {
   "isalo": {
-   "meshes": 471,
-   "verts": 785982,
-   "instances": 6263,
+   "meshes": 481,
+   "verts": 796600,
+   "instances": 6264,
    "props": 0,
    "crowd": 85,
-   "world": "5140add0",
+   "world": "d3c1e006",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "d625105c",
+    "-:MeshLambertMaterial": "1deaa49b",
     "crowd:MeshLambertMaterial": "6e03b00d",
     "rob:MeshLambertMaterial": "1817b912",
     "flags:MeshLambertMaterial": "c3d43254",
     "ao:MeshBasicMaterial": "a63406a8",
     "tyremarks:MeshBasicMaterial": "356f0607",
     "roadwear:MeshLambertMaterial": "9d76c6be",
-    "life:MeshLambertMaterial": "e2649168",
-    "lifeShadow:MeshBasicMaterial": "d6b78b38",
-    "life:MeshBasicMaterial": "e99293f6"
+    "life:MeshLambertMaterial": "a139600e",
+    "lifeShadow:MeshBasicMaterial": "90a687bb",
+    "life:MeshBasicMaterial": "41ccb17d"
    }
   }
  }

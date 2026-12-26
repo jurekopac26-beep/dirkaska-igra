@@ -31,6 +31,12 @@ const GarageAnimDeli = (function () {
   const roofX = (K) => (K.wfx + K.wrx) / 2 - 0.12 * (K.wfx - K.wrx);   // (the roof's middle: a little behind the middle between the axles)
   const has = (el) => !!HARD[el], film = (el) => !!FILM[el], list = () => Object.keys(HARD).concat(Object.keys(FILM));
   const spot = (el, K, hh) => HARD[el] ? HARD[el].at(K, hh) : null;
+  // (K154, 24. 12.: a tap on the car's roof, js/garage3d.js carHit: q the place in the car's frame, ny how far up its face looks, mt the
+  // car's mounts (js/deli.js): the roof's front the scoop's, the rest the sunroof's; a car that draws only one of the two: that one on
+  // the whole roof; neither (or not the roof): null, the tap the paint's as before)
+  const roofEl = (K, q, ny, mt) => { if (!K || !mt || !(mt.streha || mt.stresna_zajemalka) || !(q.y > K.top - 0.2 * (K.top - K.bottom)) || !(ny > 0.6 || q.y > K.top - 0.02)) return null;
+    if (!mt.streha || !mt.stresna_zajemalka) return mt.streha ? 'streha' : 'stresna_zajemalka';
+    return q.x > roofX(K) + 0.15 ? 'stresna_zajemalka' : 'streha'; };
 
   // snapped on (the new car in the old one's place): a click, a few sparks from the seam, the car takes the weight
   function snap(X, el, P) {
@@ -70,7 +76,7 @@ const GarageAnimDeli = (function () {
     X.chamberColor(0xdfeaff);
     X.fitLog('film.chamber', { el });
     yield* X.par(X.chamberTo(1, 1.2), X.armsPark(1.2), X.camTo(V0, 1.2));
-    const nw = X.makeCar(spec); X.bodyOver(cv, nw);
+    const nw = yield* X.built(spec); X.bodyOver(cv, nw);
     const h0 = K.top + 0.05, hA = Math.min(h0, hh(F.band[0]) + 0.05), hB = F.band[1] <= 0 ? -0.15 : hh(F.band[1]);
     const mist = (h, n) => { for (let j = 0; j < n; j++) { const sd = Math.random() < 0.5 ? -1 : 1, top = h > K.top - 0.2, p = X.carPt(cv, X.rnd(x1 + 0.3, x0 - 0.3), h + 0.03, top ? X.rnd(-0.8, 0.8) * K.hw : sd * K.hw * 1.02);
       X.puff(p.x, p.y, p.z, X.rnd(-0.1, 0.1), X.rnd(-0.35, -0.1), X.rnd(-0.1, 0.1), X.rnd(0.3, 0.6), 0.04, 0.22, F.col, 0.22, 0.3, 1.2, 0.02); } };
@@ -91,5 +97,5 @@ const GarageAnimDeli = (function () {
     yield* X.par(X.home(1.0), X.dryerTo(0, 1.0));
   }
 
-  return { has, film, list, spot, snap, look, show, HARD, FILM };
+  return { has, film, list, spot, roofEl, snap, look, show, HARD, FILM };
 })();
