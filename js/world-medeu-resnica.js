@@ -241,10 +241,94 @@
     const t = out.medeuGranit, gm = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); gm.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(AMB, AMW); }; gm.customProgramCacheKey = () => 'medeuGranit'; for (const g of ch.map.values()) st.granite += g.P.length / 3; ch.addTo(root, gm, true, true);
   }
 
+  /* ---- the trees and shrubs (25. 12.): own shapes instead of the builder's (a thin dark spruce, two dark flat shrubs): Schrenk's spruce in whorls of boughs down to the ground, birch, wild apple and
+     hawthorn, soft shrubs in groups, mats of juniper. Which kind stands where follows the map (js/world-medeu.js woodAt); birch or apple is ours: the map says only broadleaved ---- */
+  // every vertex carries aMd: x 0 bark, 1 a clump of leaves (yzw its own normal, for the ragged rim), 2 … 3 a whorl from its stem to its rim (y its turn)
+  const TA = Math.PI * 2, tn = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+  class MB extends API.AB {
+    constructor() { super(); this.M = []; this.k = 0; this.e = [0, 0, 0]; }
+    v(x, y, z, nx, ny, nz, c) { this.M.push(this.k, ...this.e); return super.v(x, y, z, nx, ny, nz, c); }
+    fit(r) { let q = 0; const P = this.P; for (let k = 0; k < P.length; k += 3) q = Math.max(q, Math.hypot(P[k], P[k + 2])); q = r / q; for (let k = 0; k < P.length; k += 3) { P[k] *= q; P[k + 2] *= q; } return this; }   // (the crown's reach, of the tree's width)
+    geometry() { const g = super.geometry(); g.setAttribute('aMd', new THREE.Float32BufferAttribute(this.M, 4)); return g; }
+  }
+  function whorl(b, y0, r, h, n, rim, stem, R) {   // boughs round the stem: a low cone, its rim hanging unevenly
+    const l0 = Math.hypot(r, h), nh = h / l0, ny = r / l0 + 0.35, l = Math.hypot(nh, ny), rot = R() * TA, id = [], inn = [0, y0 + h * 0.3, 0];
+    b.e = [R(), 0, 0]; b.k = 2; const tip = b.v(0, y0 + h, 0, 0, 1, 0, stem); b.k = 3;
+    for (let k = 0; k < n; k++) { const a = rot + k / n * TA, q = r * (0.9 + R() * 0.16), c = Math.cos(a), s = Math.sin(a); id.push(b.v(c * q, y0 + (R() - 0.5) * h * 0.25, s * q, c * nh / l, ny / l, s * nh / l, rim)); }
+    for (let k = 0; k < n; k++) b.t(id[k], id[(k + 1) % n], tip, inn);
+    b.k = 0;
+  }
+  function spruceGeo(lo) {
+    const b = new MB(), R = API.rng(5101), m = lo ? 7 : 10, n = lo ? 6 : 8, rim = [0.26, 0.34, 0.215], stem = [0.105, 0.15, 0.1];
+    API.aTrunk(b, 0, -0.03, 0, 0.055, 0.3, 5, [0.34, 0.285, 0.235]);
+    for (let j = 0; j < m; j++) { const u = j / (m - 1); whorl(b, 0.055 + 0.815 * u, 0.035 + 0.465 * Math.pow(1 - u, 0.8), 0.13 + 0.06 * (1 - u), n, tn(rim, (0.86 + 0.2 * u) * (0.94 + R() * 0.12)), tn(stem, 0.9 + u * 0.9), R); }
+    return b.geometry();
+  }
+  const IV = [], IF = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
+  for (const [x, y, z] of [[-1, 2, 0], [1, 2, 0], [-1, -2, 0], [1, -2, 0], [0, -1, 2], [0, 1, 2], [0, -1, -2], [0, 1, -2], [2, 0, -1], [2, 0, 1], [-2, 0, -1], [-2, 0, 1]]) { const f = (v) => Math.sign(v) * (Math.abs(v) === 2 ? 0.850651 : 0.525731); IV.push([f(x), f(y), f(z)]); }
+  // a crown of soft clumps in rings [height, ring's radius, clumps, clump's radius], shaded as one crown (its light side and its dark foot), the faces turned into it left out
+  function crown(b, G, sy, col, lo, hi, jit, R, cut) {
+    const L = []; for (const [y, d, n, r] of G) { const a0 = R() * TA; for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TA, q = d * (0.85 + R() * 0.3); L.push([Math.cos(a) * q, y + (R() - 0.5) * 0.07, Math.sin(a) * q, r * (0.88 + R() * 0.24)]); } }
+    let y0 = 9, y1 = -9, rx = 0; for (const q of L) { y0 = Math.min(y0, q[1] - q[3] * sy); y1 = Math.max(y1, q[1] + q[3] * sy); rx = Math.max(rx, Math.hypot(q[0], q[2]) + q[3]); }
+    const cy = (y0 + y1) / 2, ry = (y1 - y0) / 2; b.k = 1;
+    for (const [x, y, z, r] of L) { const id = [], tint = 0.9 + R() * 0.2, inn = [x, y, z], ox = x / rx, oy = (y - cy) / ry, oz = z / rx;
+      for (const v of IV) { const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k;
+        let nx = v[0] * 0.5 + px / rx * 0.75, ny = v[1] * 0.5 + (py - cy) / ry * 0.75 + 0.2, nz = v[2] * 0.5 + pz / rx * 0.75; const l = Math.hypot(nx, ny, nz) || 1, u = clamp((py - y0) / (y1 - y0), 0, 1), s = tint * (lo + (hi - lo) * (0.6 * u + 0.4 * Math.pow(v[1] * 0.5 + 0.5, 2)));
+        b.e = [v[0], v[1] / sy, v[2]]; id.push(b.v(px, py, pz, nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.08 * u), col[1] * s, col[2] * s * (1 - 0.12 * u)])); }
+      for (let f = 0; f < 60; f += 3) { const p = IV[IF[f]], q = IV[IF[f + 1]], w = IV[IF[f + 2]], my = (p[1] + q[1] + w[1]) / 3; if ((cut != null && my < cut) || ((p[0] + q[0] + w[0]) * ox + my * 3 * oy + (p[2] + q[2] + w[2]) * oz) / 3 < -0.3) continue; b.t(id[IF[f]], id[IF[f + 1]], id[IF[f + 2]], inn); } }
+    b.k = 0; return b;
+  }
+  function birchGeo() { const b = new MB(), R = API.rng(5102); API.aTrunk(b, 0, -0.03, 0, 0.028, 0.6, 5, [0.76, 0.74, 0.7]);
+    return crown(b, [[0.89, 0, 1, 0.13], [0.75, 0.1, 3, 0.15], [0.57, 0.16, 4, 0.165], [0.4, 0.13, 3, 0.15]], 0.85, [0.33, 0.385, 0.2], 0.5, 1.15, 0.45, R).fit(0.4).geometry(); }
+  function appleGeo() { const b = new MB(), R = API.rng(5103); API.aTrunk(b, 0, -0.03, 0, 0.035, 0.42, 5, [0.42, 0.36, 0.3]);
+    return crown(b, [[0.8, 0, 1, 0.18], [0.66, 0.16, 4, 0.18], [0.44, 0.2, 5, 0.17]], 0.95, [0.275, 0.33, 0.185], 0.45, 1.15, 0.45, R).fit(0.4).geometry(); }
+  function shrubGeo() { return crown(new MB(), [[0.52, 0, 1, 0.27], [0.32, 0.24, 4, 0.2]], 1.6, [0.29, 0.335, 0.195], 0.5, 1.15, 0.5, API.rng(5104), -0.45).fit(0.55).geometry(); }
+  function juniperGeo() { return crown(new MB(), [[0.45, 0, 1, 0.3], [0.32, 0.25, 4, 0.22]], 1.6, [0.24, 0.29, 0.21], 0.6, 1.1, 0.5, API.rng(5105), -0.45).fit(0.55).geometry(); }
+  const geo0 = LK.treeGeo, tree0 = LK.tree;
+  LK.treeGeo = () => [...geo0(), spruceGeo(API.LOD.tier === 0), birchGeo(), appleGeo(), shrubGeo(), juniperGeo()];
+  LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    const q = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!q) return q;
+    const [k, h, w, t] = q, V = API.VR, j = r2 - 0.5;
+    if (k === 0) { const e = API.vrNear(x, z), hs = h * 1.12, ws = hs * (0.31 + r2 * 0.07); return [own + 1, hs, e.i >= 0 ? Math.min(ws, Math.max(1.2, (e.dd - 0.6) / 0.53)) : ws, [0.88 + r4 * 0.22, 0.92 + r2 * 0.14, 0.9 + r4 * 0.12]]; }
+    if (k === own) return h >= 4 && V.n3(x + 37, z - 11) + j * 0.5 > 0.5 ? [own + 2, h * 1.08, Math.min(w, h * 0.7), t] : [own + 3, h, w, t];
+    if (k !== 1 && k !== 2) return q;
+    if (c !== 1 && V.n2(x, z) + j * 0.3 < 0.42) return null;   // (in groups, the meadow open between them)
+    if (k === 2) return [own + 5, 0.4 + r4 * 0.45, Math.min(w, 1.5 + r2 * 1.7), [0.92 + r3 * 0.14, 0.94 + r4 * 0.1, 0.94]];
+    const hs = 0.7 + 1.5 * r4 * r4 + 0.3 * r2; return [own + 4, hs, Math.min(w, hs * (1.3 + r2 * 0.6)), [0.86 + r3 * 0.24, 0.9 + r4 * 0.16, 0.86 + r2 * 0.14]];
+  };
+  function listTex() {   // the leaves (256 px = 8 m of the crown): tufts over one another, the later the farther out; r their light (dark gaps between), g how far out they reach (the crown's ragged rim), b each tuft's own hue
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), im = q.createImageData(S, S), D = im.data, H = new Float32Array(S * S), L = new Float32Array(S * S), C = new Float32Array(S * S), R = API.rng(5107), N = 390;
+    for (let j = 0; j < N; j++) { const cx = R() * S, cy = R() * S, h0 = 0.1 + 0.76 * j / N, big = 4 + R() * 6, own = 0.72 + R() * 0.5, hue = R(), n = 4 + Math.floor(R() * 4);
+      for (let k = 0; k < n; k++) { const a0 = R() * 6.283, d = big * Math.sqrt(R()), lx = Math.round(cx + Math.cos(a0) * d), ly = Math.round(cy + Math.sin(a0) * d), la = a0 + (R() - 0.5) * 2, rl = 5 + R() * 4.5, rw = rl * (0.5 + R() * 0.2), hh = h0 + R() * 0.14, ca = Math.cos(la), sa = Math.sin(la), br = own * (0.78 + R() * 0.44), e = Math.ceil(rl);
+        for (let v = -e; v <= e; v++) for (let u = -e; u <= e; u++) { const p = (u * ca + v * sa) / rl, w = (v * ca - u * sa) / rw, m = p * p + w * w; if (m >= 1) continue;
+          const i = ((ly + v) & 255) * S + ((lx + u) & 255); if (hh > H[i]) { H[i] = hh; L[i] = br * (1.1 - 0.4 * m) * (1 + 0.16 * w) * (1 - 0.18 * (ly + v - cy) / big); C[i] = hue; } } } }
+    for (let i = 0; i < S * S; i++) { const h = H[i]; D[i * 4] = 255 * clamp(h ? (0.2 + 0.72 * h) * L[i] : 0.03, 0, 1); D[i * 4 + 1] = 255 * clamp(h, 0, 1); D[i * 4 + 2] = 255 * C[i]; D[i * 4 + 3] = 255; }
+    q.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  const LIST_V = '#include <project_vertex>\nfloat mdQ = aMd.y * 6.2831853; vec2 mdO = transformed.xz; vMdN = objectNormal; vec3 mdE = aMd.yzw;\n#ifdef USE_INSTANCING\nmat3 mdI = mat3( instanceMatrix ); vec3 mdS = vec3( dot( mdI[ 0 ], mdI[ 0 ] ), dot( mdI[ 1 ], mdI[ 1 ] ), dot( mdI[ 2 ], mdI[ 2 ] ) ); vMdN = mdI * ( objectNormal / mdS ); mdE = mdI * ( mdE / mdS ); mdO = ( mdI * transformed ).xz;\n#endif\n' +
+    'vMdN = normalize( vMdN ); vMdA = vec4( aMd.x, dot( normalize( normalMatrix * mdE + vec3( 1e-6 ) ), normalize( - mvPosition.xyz ) ), cos( mdQ ) * mdO.x - sin( mdQ ) * mdO.y, sin( mdQ ) * mdO.x + cos( mdQ ) * mdO.y );';
+  const LIST = ['#include <color_fragment>',   // (one look-up along the face's main direction, outside any branch: the tufts keep their contrast, and it is cheap)
+    'vec3 mdW = abs( vMdN ), mdP = vOuW * 0.125, mdT = texture2D( mdLst, mdW.y > max( mdW.x, mdW.z ) ? mdP.xz : mdW.x > mdW.z ? mdP.zy : mdP.xy, - 0.6 ).rgb;',
+    'if ( vMdA.x > 1.5 ) {   // a whorl: nine boughs, dark between them and by the stem, light at their tips',
+    '  float mdR = vMdA.x - 2.0, mdB = abs( fract( atan( vMdA.w, vMdA.z ) * 1.4323945 ) - 0.5 ) * 2.0; mdB *= mdB;',
+    '  if ( mdR > 1.02 - 0.3 * mdB - 0.28 * ( 1.0 - mdT.g ) ) discard;',
+    '  diffuseColor.rgb *= ( 0.75 + 0.4 * smoothstep( 0.35, 0.95, mdR ) ) * ( 1.14 - 0.5 * mdB ) * ( 0.62 + 0.55 * mdT.r );',
+    '} else if ( vMdA.x > 0.5 ) {   // a clump of leaves: ragged towards its own rim, its tufts light, the gaps between them dark',
+    '  if ( mdT.g < ( 0.76 - vMdA.y ) * 1.05 ) discard;',
+    '  diffuseColor.rgb *= ( 0.2 + 1.75 * mdT.r ) * mix( vec3( 0.93, 1.0, 1.05 ), vec3( 1.12, 1.03, 0.85 ), mdT.b );', '}'].join('\n');
+  function listje({ root, out }) {   // the trees' material of this world gets the leaves (a geometry without aMd stays as it is: the missing attribute reads 0)
+    let m = null; root.traverse((q) => { if (!m && q.isInstancedMesh && q.geometry.attributes.aMd) m = q.material; }); if (!m) return null;
+    const t = listTex(), had = m.onBeforeCompile; (out.ownTex = out.ownTex || []).push(t);
+    m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdLst = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMd; varying vec4 vMdA; varying vec3 vMdN;').replace('#include <project_vertex>', LIST_V);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdLst; varying vec4 vMdA; varying vec3 vMdN;').replace('#include <color_fragment>', LIST).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * vec3( 1.12, 1.05, 0.92 )')); };
+    m.customProgramCacheKey = () => 'medeuList'; m.needsUpdate = true; return m;
+  }
+
   const baseX = LK.extra;
   const onLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));
   LK.medeuOnLane = () => true;   // (out here, not in the hook below: asked by js/world-chase-bt35.js, whose loose roadside patches stay off this road; kept free of the built world)
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; const gr = o.out.medeuGranit = graTex(); (o.out.ownTex = o.out.ownTex || []).push(gr); o.out.medeuResnica = lay(o);
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; const gr = o.out.medeuGranit = graTex(); (o.out.ownTex = o.out.ownTex || []).push(gr); o.tMatT = listje(o); o.out.medeuResnica = lay(o);
     o.out.medeuResnica.tla = tla(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
 
   function lay({ scen, root, out, P, excl, CR }) {
