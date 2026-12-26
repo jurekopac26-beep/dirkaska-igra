@@ -27,7 +27,8 @@
   const ZV_SANDC = [2.3, 1.56, 2.7];   // (the dunes' sand over the grass picture: pale, not green, so the grass shader leaves it)
   const ZV_GRAVEL = [0.88, 0.9, 0.91];   // (over the shared sand picture, tan: a pale greyish gravel)
   const ZV_DEPTH = 1.8;   // (a pond's bed: this much under the ground round it)
-  let SAND = () => 0, POND = null;   // (the sand's mask and the ponds' of the build under way: colMod makes them, the pad, the verges and LK.extra use them)
+  let SAND = () => 0, POND = null, SCRUB = null;   // (the sand's mask and the ponds' of the build under way: colMod makes them, the pad, the verges and LK.extra use them)
+  const ZV_BASIN = [158, -283.5, 20.5, 13.5];   // (the infiltration basin inside the hairpin, its OSM outline as an ellipse: centre, half axes)
 
   // the sand in the dunes (def.sk.sand: OSM outlines) as a soft mask, 4 m cells: 0 outside .. 1 inside, a cell's blur at the edges
   function zvSand(def) {
@@ -51,8 +52,8 @@
 
   // the ponds (def.sk.pond: 0 / 1 on 5 m cells, run-length coded as the land cover is, two classes of 32 runs): the mask M, and f(x, z), its
   // soft version (blurred twice over 3 x 3 cells: 0 from 10 m out of a pond .. 1 inside it), the pad's and the ground's colours
-  function zvPond(def) {
-    const P = def.sk && def.sk.pond; if (!P) return null;
+  function zvPond(def, key) {   // (key: another mask of def.sk's of the same kind, the scrub's)
+    const P = def.sk && def.sk[key || 'pond']; if (!P) return null;
     const { x0, z0, nx, nz, cell: C } = P, n = nx * nz, M = new Uint8Array(n);
     for (let p = 0, k = 0; k < n && p < P.rle.length;) { const v = NR_A64.indexOf(P.rle[p++]); let r = (v & 31) + 1; if ((v & 31) === 31) { let e; do { e = NR_A64.indexOf(P.rle[p++]); r += e; } while (e === 63); } M.fill(v >> 5, k, Math.min(n, k + r)); k += r; }
     let B = Float32Array.from(M);
@@ -250,9 +251,12 @@
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
     const dune = (x, z) => nrLC(x, z) === 2 && !(PO && PO.f(x, z) > 0.05) && SAND(x, z) < 0.5;
+    // the bushes stand where OSM has scrub (SCRUB, 5 m cells; the 16 m land cover only keeps them out of the woods), none on the open sand and
+    // grass between; in thickets (the noise), looser between them
+    const scrub = (x, z) => SCRUB ? SCRUB.f(x, z) > 0.55 && nrLC(x, z) !== 1 && !(PO && PO.f(x, z) > 0.05) && SAND(x, z) < 0.5 : dune(x, z);
     for (let z = z0 - 150; z < z1 + 150; z += 7) for (let x = x0 - 150; x < x1 + 150; x += 7) {   // the bushes
       const bx = x + (R() - 0.5) * 6, bz = z + (R() - 0.5) * 6, rr = R(), th = P.n1(bx * 0.9 + 330, bz * 0.9 - 120);
-      if (th < 0.52 || rr > sstep(0.52, 0.72, th) * 0.8 || !dune(bx, bz)) continue;
+      if (rr > Math.max(sstep(0.5, 0.72, th) * 0.66, 0.08) || !scrub(bx, bz)) continue;
       const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 12 || nrDist(bx, bz) > 140 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
       const h = (1.8 + R() * 1.6) * 0.72, w = h * (1.15 + R() * 0.45), cv = 0.9 + R() * 0.2, y = nrGround(bx, bz);
       bush.add(bx, y - h * 0.06, bz, R() * TAU, w, h, [cv, cv, cv * 1.04]);
@@ -261,9 +265,9 @@
     {   // the thickets closed up: the same patches filled between their bushes with lower ones, and single low shrubs (creeping willow) in the open dune; an own random stream, nothing planted later moves
       const R2 = rng(5669);
       for (let z = z0 - 90; z < z1 + 90; z += 4.5) for (let x = x0 - 90; x < x1 + 90; x += 4.5) {
-        const bx = x + (R2() - 0.5) * 4, bz = z + (R2() - 0.5) * 4, rr = R2(), a = R2(), c = R2(), th = P.n1(bx * 0.9 + 330, bz * 0.9 - 120), k = Math.max(sstep(0.5, 0.62, th) * 0.75, 0.06);
-        if (rr > k || !dune(bx, bz)) continue;
-        const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 8 || nrDist(bx, bz) > 85 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
+        const bx = x + (R2() - 0.5) * 4, bz = z + (R2() - 0.5) * 4, rr = R2(), a = R2(), c = R2(), th = P.n1(bx * 0.9 + 330, bz * 0.9 - 120), k = Math.max(sstep(0.5, 0.62, th) * 0.55, 0.32);
+        if (rr > k || !scrub(bx, bz)) continue;
+        const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 8 || (q.dd > 40 && rr > k * 0.45) || nrDist(bx, bz) > 85 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
         const h = 0.6 + a * 0.75, w = h * (1.25 + c * 0.6), cv = 0.88 + c * 0.24;
         low.add(bx, nrGround(bx, bz) - h * 0.08, bz, a * TAU * 7, w, h, [cv * 1.02, cv, cv * 0.95]); st.low++;
       }
@@ -448,15 +452,15 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, tyresMap: true, noVid: true,
       gantryPit: true, postMv: { 2720: [0, 4], 3080: [-12, 4], 3440: [-56, 4] },   // (the finish gantry's leg on the pit wall; three marshals' huts clear behind the barrier, off its bend at 3080 m, out of the pond and off the service road at 3440 m)
-      pitBox: [0, 186, 1], mow: 0.7,   // (the pit building on the right of the straight; fainter mowing stripes)
+      pitBox: [0, 186, 1], mow: 0.7, mowStep: 1e9,   // (the pit building on the right of the straight; fainter mowing stripes; mowStep: none out past the barriers, where they came out in cut-off dark rectangles on the dunes' edge)
       woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: from the dunes much of the circuit is in view)
       flags: { stand: [{ nl: 0.45, or: 0.45, tm: 0.1 }, { nl: 0.5, or: 0.3, tm: 0.1, rb: 0.1 }], ga: { nl: 0.4, or: 0.5, tm: 0.1 }, camp: { nl: 0.5, or: 0.5 }, pole: 'nl', podium: 'nl' },   // (FL.nl, FL.or: the builder's own)
       vid: [], poles: [-100, 100, -1], runoff: ['ZANDVOORT', 'NOORD-HOLLAND', 'NEDERLAND'], straight: [-150, 120, -1],
       farm: { wall: [0.56, 0.28, 0.2], roof: [0.2, 0.2, 0.22], end: [0.54, 0.27, 0.19], barn: [0.3, 0.3, 0.3], barnRoof: [0.62, 0.3, 0.16], barnEnd: [0.29, 0.29, 0.29] },   // a brick house under dark tiles, a dark barn under orange pantiles
       tvSkip: [1, 3, 4, 6, 7, 8, 10, 11], recov: [0, 9], tvAt: { 9: [30, 20] }, photo: [0, 2, 5, 12], jets: [[0.8, 0.1, 0.15], [0.97, 0.97, 0.97], [0.1, 0.25, 0.6]],   // (tvAt: the hairpin's recovery truck 20 m past its middle; at 70 m the barrier bends round and the medical car stood across it) (TV towers at the hairpin, the banked left, the right into the valley, the chicane, the last corner)
       colMod: (P) => {   // the dunes at the end of the summer: marram grass grey-green and straw, the scrub darker, sand blown out of them; the circuit's lawns
-        const sand = SAND = zvSand(API.T.def); POND = zvPond(API.T.def);
-        const PO = POND;
+        const sand = SAND = zvSand(API.T.def); POND = zvPond(API.T.def); SCRUB = zvPond(API.T.def, 'scrub');
+        const PO = POND, SC = SCRUB, BA = ZV_BASIN;
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           c[0] *= k; c[1] *= k; c[2] *= k * 0.97;
@@ -464,9 +468,9 @@
             if (g0 > 0) { c[0] = lerp(c[0], 0.98 * k, g0); c[1] = lerp(c[1], 1.03 * k, g0); c[2] = lerp(c[2], 0.9 * k, g0); }
             const t0 = Math.min(1, nrLCf(x, z, 0) + nrLCf(x, z, 3)) * sstep(170, 70, dd == null ? 999 : dd);   // (the open and the built-up land by the circuit: the same dry grass on sand)
             if (t0 > 0) { const q = zvTurf(x, z, c, t0, 0); c[0] = q[0]; c[1] = q[1]; c[2] = q[2]; } }
-          const hf = nrLCf(x, z, 2); let bo = 0;
+          const sm = SC ? SC.f(x, z) : 0, hf = Math.max(nrLCf(x, z, 2), sm * (1 - nrLCf(x, z, 1))); let bo = 0;
           if (hf > 0) {   // the dunes: marram grass grey-green, straw where it is dry, the scrub of sea buckthorn and creeping willow darker; blow-outs of sand
-            const dry = sstep(0.38, 0.7, P.n1(x * 0.7 + 40, z * 0.7 - 60)), sc = sstep(0.55, 0.78, P.n2(x * 0.9 - 130, z * 0.9 + 70)), v = 0.94 + 0.12 * m;
+            const dry = sstep(0.38, 0.7, P.n1(x * 0.7 + 40, z * 0.7 - 60)), sc = SC ? sm * (0.3 + 0.7 * sstep(0.46, 0.7, P.n2(x * 0.9 - 130, z * 0.9 + 70))) : 0, v = 0.94 + 0.12 * m;
             let r = lerp(1.6, 1.98, dry), g = lerp(1.05, 1.18, dry), b = lerp(1.75, 1.95, dry);   // (over the olive grass picture: grey-green, straw)
             r = lerp(r, 0.9, sc * 0.75); g = lerp(g, 0.72, sc * 0.75); b = lerp(b, 1.06, sc * 0.75);
             c[0] = lerp(c[0], r * v, hf * 0.85); c[1] = lerp(c[1], g * v, hf * 0.85); c[2] = lerp(c[2], b * v, hf * 0.85);
@@ -474,6 +478,9 @@
           }
           const sa = Math.max(sand(x, z), bo);
           if (sa > 0) { const v = 0.95 + 0.1 * n; c[0] = lerp(c[0], ZV_SANDC[0] * v, sa); c[1] = lerp(c[1], ZV_SANDC[1] * v, sa); c[2] = lerp(c[2], ZV_SANDC[2] * v, sa); }   // the sand
+          {   // the infiltration basin inside the hairpin (OSM landuse=basin, intermittent): dry most of the time, its floor greener and darker than the dune round it
+            const e = sstep(1.05, 0.55, Math.hypot((x - BA[0]) / BA[2], (z - BA[1]) / BA[3]) + (n - 0.5) * 0.2) * 0.8;
+            if (e > 0) { const v = 0.94 + 0.12 * m; c[0] = lerp(c[0], 0.7 * v, e); c[1] = lerp(c[1], 0.82 * v, e); c[2] = lerp(c[2], 0.62 * v, e); } }
           if (PO) { const f = PO.f(x, z); if (f > 0.02) { const e = sstep(0.02, 0.3, f) * 0.75; c[0] = lerp(c[0], 0.62, e); c[1] = lerp(c[1], 0.76, e); c[2] = lerp(c[2], 0.44, e); } }   // (the wet ground round a pond, its reeds' green)
         };
       },
