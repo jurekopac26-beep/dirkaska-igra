@@ -53,6 +53,8 @@
     B(um, v0 + t / 2, u1 - u0, t); B(um, v1 - t / 2, u1 - u0, t); B(u0 + t / 2, vm, t, v1 - v0 - 2 * t); B(u1 - t / 2, vm, t, v1 - v0 - 2 * t);
     const a0 = u0 + t, a1 = u1 - t, b0 = v0 + t, b1 = v1 - t, n = Math.max(2, Math.round((b1 - b0) / 0.85)), yr = y + h - 0.22;
     g.quadO(P(a0, y + 0.02, b0), P(a1, y + 0.02, b0), P(a1, y + 0.02, b1), P(a0, y + 0.02, b1), [0.66, 0.65, 0.62], P(um, y + 9, vm));
+    // (one sheet just below them all: the sheets' joints do not meet corner to corner, and hairline gaps between them showed the dark inside)
+    g.quadO(P(a0, yr - 0.03, b0), P(a1, yr - 0.03, b0), P(a1, yr - 0.03, b1), P(a0, yr - 0.03, b1), [0.58, 0.59, 0.58], P(um, yr - 9, vm));
     for (let k = 0; k < n; k++) { const p = b0 + (b1 - b0) * k / n, q = b0 + (b1 - b0) * (k + 1) / n; const f = 0.9 + R() * 0.16, c = R() < 0.25 ? [0.64, 0.58, 0.51] : [0.64, 0.66, 0.66], e = mul3(c, f), w = mul3([c[0], c[1] * 0.97, c[2] * 0.93], f * (0.8 + R() * 0.12)), m = a0 + (a1 - a0) * (0.45 + R() * 0.3);
       g.quadO(P(a0, yr, p), P(m, yr, p), P(m, yr, q), P(a0, yr, q), c, P(um, yr - 9, vm), null, [w, e, e, w]); g.quadO(P(m, yr, p), P(a1, yr, p), P(a1, yr, q), P(m, yr, q), c, P(um, yr - 9, vm), null, [e, e, mul3(e, 0.96), mul3(e, 0.96)]); }
   }
