@@ -23,7 +23,6 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { VRC, clamp, lerp, pkMean, pkTex, rpHash, sstep, vrGritTex } = API;
   const PREHOD = 2;   // samples (about 2 m each) from the last one with a barrier to open ground
-  const GLOBOKO = -2.35;   // m: a trough lower than this lies under a steep slope (nothing of it shows), and the builders read it as a retaining wall
   const OD = new WeakMap();   // the last one made for a track (sledOd(T): the roadside's own copies of the profile)
 
   function mat() {
@@ -53,7 +52,7 @@
     const xz = (i, o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o];
     const w = (i, side) => W[side < 0 ? 0 : 1][i];
     const prof = (i, side, p) => {
-      const s = w(i, side), n = p.length; if (!s || n < 4 || p[n - 3][1] < GLOBOKO) return p;
+      const s = w(i, side), n = p.length; if (!s || n < 4 || (p[n - 4][1] - p[n - 3][1] > 1.5 && p[n - 3][0] - p[n - 4][0] < 0.3)) return p;   // (the last: the face of a builder's retaining wall)
       const tal = (k) => { const [x, z] = xz(i, side * p[k][0]); return ground(x, z) - T.hy[i]; }; F.add(p);
       if (p[n - 3][1] > tal(n - 3) - 0.1) return p;   // (a level verge, nothing dug: its heights stay)
       for (let k = n - 3; k < n - 1; k++) p[k] = [p[k][0], lerp(p[k][1], tal(k) + 0.02, s)];
