@@ -59,6 +59,14 @@ const past = (x, z) => { let q = 1e9; for (let i = 0; i < T.px.length; i++) { co
     for (let i = 0; i < a.count; i++) { all++; const w = a.getX(i); if (w > 0.6) rock++; if (w < 0.4) green++; if (c.getY(i) > 0.45 && c.getY(i) > 1.5 * c.getX(i)) loud++; } }
   check('the steep faces by the road: limestone and forest, no map of round crowns, no loud green', L.faces > 0 && face.length === L.faces && old.length === 0 && rock > 0.05 * all && green > 0.05 * all && loud === 0, `${face.length} meshes, ${all} vertices: rock ${rock}, green ${green}, loud ${loud}; ${old.length} with the old map`);
   check('the far mountains, the valley and the terrain\'s tiles: their own pattern, one picture for all', L.far > 0 && L.valley === 1 && L.ground > 0 && out.ownTex.filter(t => t === out.licaTex).length === 1, `far ${L.far}, valley ${L.valley}, terrain ${L.ground}`);
+  // (26. 12. 2026) the verge's forest floor, the outcrops' limestone, the gentler ground and the far crowns: each material's shader really gets its part
+  // (a replace that finds nothing says nothing), the picture as a uniform; the outcrops' mark on their vertices only and every normal of length 1
+  const sh = (m) => { const q = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader }; m.onBeforeCompile(q, {}); return q; };
+  const vb = sh(out.bankinaMat), vp = sh(out.matV), pic = (q) => q.uniforms.uLica && q.uniforms.uLica.value === out.licaTex; let verge = 0, kam = 0, ost = 0, dolge = 0;
+  out.root.traverse(o => { if (!o.isMesh) return; if (o.material === out.bankinaMat) verge++; const N = o.geometry.attributes.normal; if (o.material !== out.matV || !N) return; const k = o.geometry.attributes.kamen;
+    for (let i = 0; i < N.count; i++) { if (Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) > 1.01) dolge++; if (k && k.getX(i) === 1) kam++; else ost++; } });
+  check('the verge: the forest floor drawn on it, in its own material', verge > 0 && L.bankina === 1 && pic(vb) && /vec3 tmTla\(/.test(vb.fragmentShader) && /gF \)/.test(vb.fragmentShader) && /vUp = /.test(vb.vertexShader), `${verge} meshes`);
+  check('the limestone outcrops: marked vertices, the rest of the scenery as it was', kam > 1000 && kam === L.pec && ost > 0 && dolge === 0 && pic(vp) && /vKam > 0\.5/.test(vp.fragmentShader) && /vKam = kamen/.test(vp.vertexShader), `${kam} vertices of rock, ${ost} others, ${dolge} normals too long`);
   const uv = brook.length === 1 && brook[0].geometry.attributes.uv; let wide = 0; if (uv) for (let i = 0; i < uv.count; i++) if (Math.abs(Math.abs(uv.getX(i)) - 0.8) > 1e-3) wide++;
   check('the streams: their picture runs along the bed', !!uv && wide === 0, uv ? `${uv.count} vertices` : 'no brook mesh');
 }
