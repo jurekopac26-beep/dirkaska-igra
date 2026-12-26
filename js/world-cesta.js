@@ -323,6 +323,9 @@
      or so (vCeZ: the distance) ---- */
   // (the profile picture's rows: the asphalt; the edge's, with one; on a live track the water's; a picture is 1, 2 or 4 rows high: WebGL1)
   const vrsta = (V, k) => String((k + 0.5) / (V.pr ? (V.rob ? 8 : 4) : V.raz ? (V.rob ? 4 : 2) : V.rob ? 2 : 1));
+  // (the broad fields without a fetch of their own, V.hitro: a circuit, whose road fills the picture and wears little, and the lowest tier:
+  //  the tile's other channels, over them slow waves whose lengths share no measure, so that the 9.7 m tile does not show along the lap)
+  const HITRO = 'mix( ceN1.arbg, 0.5 + 0.5 * sin( vec4( 0.133, -0.091, 0.117, 0.071 ) * ceS + vec4( 0.4, 0.31, 0.55, 0.23 ) * ceO + vec4( 0.0, 2.0, 4.0, 1.0 ) ), 0.45 )';
   const HEAD = (V) => `
   float ceS = vCe.x;
   vec4 ceP = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 0)} ) );
@@ -330,7 +333,7 @@
   float ceT = floor( ceP.b * 255.0 + 0.5 ), ceTl = floor( ceT / 16.0 );
   ceT = ( ( ceO < 0.0 ? ceTl : ceT - ceTl * 16.0 ) - 7.5 ) / 7.5;
   vec4 ceN1 = texture2D( uCeN, vec2( ceO, ceS ) / 9.7 );
-  vec4 ceN2 = texture2D( uCeN, vec2( ceO / 7.3 + 0.31, ceS / 47.0 ) );
+  vec4 ceN2 = ${V.hitro ? HITRO : 'texture2D( uCeN, vec2( ceO / 7.3 + 0.31, ceS / 47.0 ) )'};
   vec4 ceN3 = ${V.raz || V.lite ? 'ceN1.gbra' : 'texture2D( uCeN, vec2( ceO / 2.3 + 0.5, ceS / 6.1 ) )'};`;
   const EDGE = (V) => `${V.pr ? '' : `
   vec4 ceQ = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 1)} ) );`}
@@ -417,7 +420,7 @@ ${V.pr ? RIM(V) : `  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, 
   }`;
   const mokro = () => (typeof Render !== 'undefined' && Render.ext && Render.ext.cesta ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });   // (js/render-cesta.js: the frame's wetness, rain, clock)
   function roadMat(base, T, cfg, P, V) {
-    const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
+    const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') + (V.hitro ? 'H' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
     const U = { uCeN: { value: noiseTex() }, uCeP: { value: P.tex }, uCeA: { value: new THREE.Vector4(1 / T.len, dirka, cfg.kPrah, cfg.kOlje) },
       uCeB: { value: new THREE.Vector4(cfg.kMadez, cfg.kOdsek, cfg.kLise, cfg.kProge || 0) }, uCeC: { value: new THREE.Vector4(cfg.sPrah, dirka ? 0 : 0.35, dirka ? 0 : 0.2, cfg.kKol || 0) }, uCeD: { value: new THREE.Vector4(cfg.prah[0], cfg.prah[1], cfg.prah[2], 1 / Math.max(0.01, base.color.r + base.color.g + base.color.b)) } };
     if (V.pr) { U.uPrN = { value: World.prehod.sumTex() }; U.uPrV = mokro(); }
@@ -459,7 +462,7 @@ ${V.pr ? RIM(V) : `  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, 
 }`;
   function paintMat(base, cfg, under, R, V) {
     const m = base.clone(), U = { uCeN: { value: noiseTex() }, uCeU: { value: new THREE.Vector3(under[0], under[1], under[2]) }, uCeL: { value: cfg.barva } };
-    const prev = base.onBeforeCompile, key = 'cestaBarva' + (R ? 'R' + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') : '') + '|' + base.customProgramCacheKey();
+    const prev = base.onBeforeCompile, key = 'cestaBarva' + (R ? 'R' + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') + (V.hitro ? 'H' : '') : '') + '|' + base.customProgramCacheKey();
     if (R) for (const k of V.raz ? ['uCeP', 'uCeA', 'uCeE', 'uCeF', 'uCeD'] : ['uCeP', 'uCeA', 'uCeE', 'uCeF']) U[k] = R[k];
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
@@ -745,7 +748,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
     const golo = T.def.roadWear === 0 || (!!o.wearBare && [0.1, 0.3, 0.5, 0.7, 0.9].filter((f) => o.wearBare(f * T.len)).length > 2);
     const ozka = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2] < 2.5;   // (one lane: the wheels run either side of the road's middle)
     const live = !staro(T.def), sir = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => 2 * T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2];   // (sir: the road's usual width; the atlas's tile across it: one, or two on a wide circuit)
-    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, lite: live && !!(World.api && World.api.LOD && World.api.LOD.tier === 0),
+    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, lite: live && !!(World.api && World.api.LOD && World.api.LOD.tier === 0), hitro: live && (cfg.vrsta === 'dirka' || !!(World.api && World.api.LOD && World.api.LOD.tier === 0)),
       raz: live ? { k: golo ? 0 : cfg.kRaz, pas: cfg.samo && ozka ? 1 : 0, stik: golo || ozka || !cfg.kRaz ? 0 : 0.32, zap: golo || !cfg.kRaz ? 0 : cfg.vrsta === 'dirka' ? 0.4 * cfg.kRaz : 0.1 + 0.42 * cfg.kRaz, pol: ozka ? 0 : sir > 9 ? sir / 2 : sir } : null };
     /* where the rain stays, sample by sample: from the surface as built (a banked bend's or a crowned road's lower side) and the road's fall
        along; where the model is flat across, a road's usual shape: straight on a crown (both edges low), in a bend its inside low (a guess,

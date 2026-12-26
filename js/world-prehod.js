@@ -155,7 +155,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
 
   // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
   function sence(o, T, tex) {
-    const R = o.prehod; if (!R) return; const lite = !!(World.api && World.api.LOD && World.api.LOD.tier === 0), mats = new Map(), U = mokro();
+    const R = o.prehod; if (!R) return; const lite = !T.open || !!(World.api && World.api.LOD && World.api.LOD.tier === 0), mats = new Map(), U = mokro();
     for (const c of R.raba) {
       const { m, I, Ev, Fv } = c, g = m.geometry, n = I.length; if (g.attributes.aPr || g.attributes.aCgS || g.attributes.position.count !== n) continue;   // (a gravel road wears its own rim: js/world-cesta.js's prod)
       const A = new Int16Array(n * 2); let kaj = 0;
