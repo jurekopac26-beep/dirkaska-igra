@@ -433,7 +433,12 @@
     const B = beds(), e = new Uint8Array(512 * 4);
     for (let q = 0; q < 512; q++) { const y = (q + 0.5) / 512 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, ri = f < b.r + 0.12 ? b.s : 0, sd = f < b.r + 0.12 ? A.lerp(0.4, 1, f / (b.r + 0.12)) : A.lerp(1, 0.7, ss(0.6, 1, f));
       e[q * 4] = 255 * A.clamp((b.l - 0.7) / 0.6, 0, 1); e[q * 4 + 1] = 255 * ri; e[q * 4 + 2] = 255 * b.u; e[q * 4 + 3] = 255 * (1 - (1 - sd) * (0.2 + 0.8 * b.s)); }
-    return (GT = { t: mk(d, n, n), s: mk(e, 512, 1) });
+    // the walls beyond the skin are painted: seen from across, a stepped wall is nearly all faces, with a dark undercut where the soft bed starts below
+    const w = new Uint8Array(1024 * 4);
+    for (let q = 0; q < 1024; q++) { const y = (q + 0.5) / 1024 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, up = b.h - (y - b.b), face = 0.7 + 0.18 * b.u;
+      w[q * 4] = 255 * A.clamp((b.l - 0.7) / 0.6, 0, 1); w[q * 4 + 1] = 255 * b.s * (f < face ? 1 : 0); w[q * 4 + 2] = 255 * b.u;
+      w[q * 4 + 3] = 255 * (b.s ? A.lerp(1, 0.88, ss(face, 1, f)) : b.h < 1.2 ? 0.5 : A.lerp(1, 0.5, 1 - ss(0.12, 0.75, up))); }
+    return (GT = { t: mk(d, n, n), s: mk(e, 512, 1), w: mk(w, 1024, 1) });
   }
   /* The shared ground material (js/world-pikes.js pkGroundMat, untouched) with this track's rock on top; sk: the skin's own variant (its beds are in its
      vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
@@ -442,8 +447,8 @@
     m.onBeforeCompile = (sh, r) => {
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
-      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghS;')
+      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; if (!sk) sh.uniforms.ghZ = { value: X.w };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;'))
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
         .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
@@ -465,26 +470,26 @@
     float ghX = abs( ghN.x ) / ( abs( ghN.x ) + abs( ghN.z ) + 1e-4 ); ghX = smoothstep( 0.35, 0.65, ghX );
     float ghF = mix( texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a, texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a, ghX );
     // marl between the beds: rills down the slope, thin red and pale layers, its own small rubble
-    float ghI = mix( texture2D( ghT, vec2( ghP.x / 9.0, vPkY / 64.0 ) ).b, texture2D( ghT, vec2( ghP.y / 9.0 + 0.3, vPkY / 64.0 ) ).b, ghX );
-    vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), texture2D( ghS, vec2( ( vPkY + ( ghC.b - 0.5 ) * 1.6 + ( ghA.b - 0.5 ) * 0.3 ) / 13.0, 0.5 ) ).b ) * ( 0.56 + 0.4 * ghI + 0.48 * texture2D( ghT, ghP / 5.3 ).r );
+    float ghI = mix( texture2D( ghT, vec2( ghP.x / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b, texture2D( ghT, vec2( ghP.y / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b, ghX );
+    vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), texture2D( ghS, vec2( ( vPkY + ( ghC.b - 0.5 ) * 1.6 + ( ghA.b - 0.5 ) * 0.3 ) / 13.0, 0.5 ) ).b ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * texture2D( ghT, ghP / 5.3 ).r );
     ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.05, 0.96 ) * ( 0.5 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
     #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
-    vec4 ghD = texture2D( ghS, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
-    ghD.g *= ( 0.35 + 0.65 * smoothstep( 0.3, 0.55, ghC.b * 0.6 + ghA.b * 0.4 ) ) * ( 1.0 - ghM );   // (a bed comes and goes along the slope)
-    vec3 ghU = mix( mix( vec3( 1.13, 0.96, 0.82 ), vec3( 1.07, 1.05, 0.99 ), ghD.b ) * ( 0.7 + 0.6 * ghD.r ), vec3( 1.0 ), ghM );
-    diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghSl * ( 0.7 + 0.15 * ghM ) ) * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.42 + 1.18 * ghF ), ghSl * ghD.g ) * mix( 1.0, ghD.a, ghSl * ( 0.15 + 0.7 * ghA.b ) * ( 1.0 - ghM ) );
+    vec4 ghD = texture2D( ghZ, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
+    ghD.g *= ( 0.35 + 0.65 * smoothstep( 0.3, 0.55, ghC.b * 0.6 + ghA.b * 0.4 ) ) * ( 1.0 - ghM ) * ( 1.0 - smoothstep( 0.7, 0.88, ghN.y ) );   // (a bed comes and goes along the slope)
+    vec3 ghU = mix( mix( vec3( 1.1, 0.98, 0.86 ), vec3( 1.07, 1.05, 1.0 ), ghD.b ) * ( 0.76 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
+    diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghSl * ( 0.7 + 0.15 * ghM ) ) * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.42 + 1.1 * ghF ), ghSl * ghD.g ) * mix( 1.0, ghD.a, ghSl * ( 0.35 + 0.6 * ghA.b ) * ( 1.0 - ghM ) );
     #if NUM_DIR_LIGHTS > 0
       vec2 ghG = normalize( ghN.xz + vec2( 1e-4 ) ); float ghQ = max( dot( ghN, pkL ), 0.12 );
       float ghE = mix( max( pkL.y, 0.0 ), max( dot( normalize( vec3( ghG.x, 0.35, ghG.y ) ), pkL ), 0.0 ), ghD.g ) / ghQ - 1.0;
-      pkE = mix( pkE, clamp( ghE, -0.45, 0.6 ) + ( ghF - 0.5 ) * 0.6 * ghD.g, ghSl * 0.85 * ( 1.0 - ghM ) );
+      pkE = mix( pkE, clamp( ghE, -0.45, 0.36 ) + ( ghF - 0.5 ) * 0.6 * ghD.g, ghSl * 0.85 * ( 1.0 - ghM ) );
     #endif`}
   }
 #endif`)
         .replace('#include <lightmap_fragment>', `#include <lightmap_fragment>
 #ifdef USE_MAP
-  reflectedLight.indirectDiffuse *= 1.0 + ${sk ? '0.75 * pkSt' : '0.35 * ghSl'};   // (the sunlit wall across lights the faces in the shade)
+  reflectedLight.indirectDiffuse *= 1.0 + ${sk ? 'max( 0.75 * pkSt, 0.35 * ( 1.0 - smoothstep( 0.8, 0.95, ghN.y ) ) )' : '0.35 * ghSl'};   // (the sunlit wall across lights the faces in the shade)
 #endif`);
     };
     m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi');
@@ -501,7 +506,7 @@
     const J = new Float32Array(4096), rj = A.rng(4190), jt = (i, j) => J[((j & 63) << 6) | (i & 63)]; for (let k = 0; k < 4096; k++) J[k] = rj() - 0.5;
     const jag = (x, z) => { const u = (x - G.x0) / CS * 2, v = (z - G.z0) / CS * 2, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (jt(i, j) * (1 - a) + jt(i + 1, j) * a) * (1 - b) + (jt(i, j + 1) * (1 - a) + jt(i + 1, j + 1) * a) * b; };
     const warp = (x, z) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(A.vrSlope(x, z) * 1.5, 0.15, 1);
-    const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * B[k].s;
+    const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * 0.88 * B[k].s;
     const near = placed.filter(p => p), reach = (x, z) => {   // how much of the steps there is at (x, z)
       const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
       let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, A.vrSlope(x, z)) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
@@ -517,14 +522,14 @@
       V.set(key, v); return v; };
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
     const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
-    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
+    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = 1 - 0.34 * ss(0.55, 1, -0.496 * nx + 0.744 * ny - 0.449 * nz); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
     const emit = (poly, k, base, part) => {
       const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
       const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
       for (const v of poly) {
-        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, m = e * (part ? -1 : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), t = on;
-        const sh = part ? A.lerp(1.06, 0.84, ss(0.62, 1, f) * e) : A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), l = (1 + (bd.l - 1) * t) * sh;
-        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1)]);
+        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), t = part ? on * 0.4 * (1 - far) : on;
+        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), l = (1 + (bd.l - 1) * t) * sh;
+        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1)]);
       }
       for (let q = 1; q + 1 < N; q++) {
         const a = Q[0], b = Q[q], c = Q[q + 1]; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) continue; nx /= l; ny /= l; nz /= l;
