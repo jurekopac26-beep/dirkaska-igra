@@ -431,8 +431,8 @@
       const W = 512, H = 1024, c = document.createElement('canvas'), R = rng(5399); c.width = W; c.height = H;
       const x = c.getContext('2d'), { tone, poly, line, band, block } = brush(x, W, R);
       band(0, 256, tone(0.16), () => {   // (no mortar: dark joints; uneven courses, some big stones across two of them)
-        for (let y = 4; y < 262;) { const h = 24 + R() * 20; let u = -R() * 50; const end = u + W; while (u < end - 14) { let w = 24 + R() * R() * 70; if (end - u - w < 22) w = end - u; block(u + w / 2, y + h / 2, w - 2, h - 1, 0.5 + R() * 0.42, (R() - 0.35) * 0.13); u += w; } y += h; }
-        for (let k = 0; k < 20; k++) block(R() * W, 16 + R() * 224, 46 + R() * 44, 38 + R() * 24, 0.5 + R() * 0.4, (R() - 0.35) * 0.13);
+        for (let y = 4; y < 262;) { const h = 24 + R() * 20; let u = -R() * 50; const end = u + W; while (u < end - 14) { let w = 24 + R() * R() * 70; if (end - u - w < 22) w = end - u; block(u + w / 2, y + h / 2, w - 2, h - 1, 0.36 + R() * 0.56, (R() - 0.4) * 0.24); u += w; } y += h; }
+        for (let k = 0; k < 20; k++) block(R() * W, 16 + R() * 224, 46 + R() * 44, 38 + R() * 24, 0.38 + R() * 0.52, (R() - 0.4) * 0.24);
       });
       const wave = (y, A, f) => { const P = []; for (let k = 0; k <= 32; k++) P.push([k / 32 * W, y + A * Math.sin(TAU * k / 32 + f) + A * 0.5 * Math.sin(TAU * 3 * k / 32 + f * 2.7) + A * 0.3 * Math.sin(TAU * 7 * k / 32 + f * 5)]); P[32][1] = P[0][1]; return P; };
       band(256, 512, tone(0.62), () => {   // (a flow of dense basalt broken by its joints, its rubbly foot, the seam of tuff, the next flow)
@@ -465,16 +465,52 @@
   // the retaining walls by the road: the same basalt as the terraces, rough stones in uneven courses, in place of the passes' regular schist
   // masonry (the shared picture's scale, 3.5 m both ways; its walls' vertex colours are over 1, so the stones are drawn darker)
   let WT = null;
-  function wallTex(out) {
+  function wallTex(out) {   // (7 m a tile, two of the shared masonry's: rough basalt, every stone its own grey, brown or rust, dark joints with moss in them, lichen, the water's stains)
     if (!WT) {
-      const S = 512, c = document.createElement('canvas'), R = rng(5413); c.width = c.height = S; const x = c.getContext('2d'), { tone, block } = brush(x, S, R), hs = []; let tot = 0;
-      const put = (u, y, w, h, v, t) => { block(u, y, w, h, v, t); if (y + h / 2 > S - 2) block(u, y - S, w, h, v, t); if (y - h / 2 < 2) block(u, y + S, w, h, v, t); };
-      x.fillStyle = tone(0.26); x.fillRect(0, 0, S, S); while (tot < S - 30) { const h = 44 + R() * 40; hs.push(h); tot += h; }
-      let y = 0; for (const h0 of hs) { const h = h0 / tot * S; let u = -R() * 60; const end = u + S; while (u < end - 24) { let w = 46 + R() * R() * 120; if (end - u - w < 40) w = end - u; put(u + w / 2, y + h / 2, w - 3, h - 2, 0.42 + R() * 0.24, (R() - 0.35) * 0.12); u += w; } y += h; }
-      for (let k = 0; k < 14; k++) put(R() * S, R() * S, 80 + R() * 60, 60 + R() * 36, 0.42 + R() * 0.24, (R() - 0.35) * 0.12);
-      WT = new THREE.CanvasTexture(c); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.anisotropy = 4;
+      const S = 1024, c = document.createElement('canvas'), R = rng(5413), ST = []; c.width = c.height = S; const x = c.getContext('2d'), rgb = (q, m, a) => 'rgba(' + q.map(v => Math.round(clamp(v * m, 0, 255))).join(',') + ',' + (a == null ? 1 : a) + ')';
+      const tile = (u, y, r, f) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) if (u + dx > -r && u + dx < S + r && y + dy > -r && y + dy < S + r) { x.save(); x.translate(u + dx, y + dy); f(); x.restore(); } };
+      const HUE = [[0.95, 1, 1.05], [0.97, 1, 1.03], [0.98, 1, 1.01], [1, 1, 0.99], [1.02, 1, 0.97], [1.05, 1, 0.94], [1.09, 1, 0.9], [1.17, 1, 0.84]], poly = (P, f, dy) => { x.beginPath(); P.forEach((p, k) => (k ? x.lineTo(p[0] * f, p[1] * f + dy) : x.moveTo(p[0] * f, p[1] * f + dy))); x.closePath(); x.fill(); };
+      const stone = (u, y, w, h, v) => {
+        const n = 14, P = [], C = HUE[Math.floor(R() * (R() < 0.45 ? 5 : 8))].map(q => q * 255 * v), sk = (R() - 0.5) * 0.24, ro = (R() - 0.5) * 0.12, k0 = Math.floor(R() * n), br = R() < 0.5 ? 0.78 : 1.2, D = Array.from({ length: 16 }, () => [(R() - 0.5) * w * 0.8, (R() - 0.5) * h * 0.7, 1.5 + R() * 4, 1 + R() * 3, R() < 0.62 ? 0.58 : 1.4]), li = R() < 0.28 ? Array.from({ length: 2 + Math.floor(R() * 4) }, () => [(R() - 0.5) * w * 0.7, (R() - 0.5) * h * 0.6, 3 + R() * R() * 15, 0.2 + R() * 0.26]) : [];
+        for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.6) / n * TAU, r = Math.pow(Math.pow(Math.abs(Math.cos(a)), 4.5) + Math.pow(Math.abs(Math.sin(a)), 4.5), -1 / 4.5) * (0.86 + R() * 0.16), py = Math.sin(a) * r * h / 2; P.push([Math.cos(a) * r * w / 2 + py * sk, py]); }
+        ST.push([u, y, P]);
+        tile(u, y, w, () => {
+          x.rotate(ro); x.fillStyle = 'rgba(18,18,18,0.75)'; x.save(); x.translate(2, 4); poly(P, 1, 0); x.restore(); x.fillStyle = rgb(C, 1); poly(P, 1, 0);
+          x.fillStyle = rgb(C, br, 0.42); poly([0, 1, 2, 3, 4, 5, 6].map(k => P[(k0 + k) % n]), 0.95, 0);   // (a broken face)
+          x.fillStyle = rgb(C, 1.2, 0.5); poly(P, 0.8, -h * 0.07);
+          const g = x.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, 'rgba(255,252,240,0.24)'); g.addColorStop(0.3, 'rgba(255,252,240,0)'); g.addColorStop(0.62, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.42)'); x.fillStyle = g; poly(P, 1, 0);
+          for (const [a, b, q, r, t] of D) { x.fillStyle = rgb(C, t, 0.5); x.fillRect(a, b, q, r); }
+          for (const [a, b, r, t] of li) { x.fillStyle = 'rgba(196,198,172,' + t + ')'; x.beginPath(); x.ellipse(a, b, r, r * 0.8, 0, 0, TAU); x.fill(); }
+        });
+      };
+      x.fillStyle = 'rgb(40,39,36)'; x.fillRect(0, 0, S, S);
+      const hs = []; let tot = 0, y = 0; while (tot < S - 40) { const h = 34 + R() * 58; hs.push(h); tot += h; }
+      for (const h0 of hs) { const h = h0 / tot * S, u0 = R() * S; let u = 0; while (u < S - 14) { let w = h * (0.8 + R() * R() * 1.9); if (S - u - w < h * 0.7) w = S - u; stone(u0 + u + w / 2, y + h / 2 + (R() - 0.5) * 7, w - 3, h * (0.93 + R() * 0.14) - 2, 0.33 + R() * R() * 0.27); u += w; } y += h; }
+      for (let k = 0; k < 44; k++) stone(R() * S, R() * S, 88 + R() * 90, 66 + R() * 66, 0.33 + R() * R() * 0.27);
+      for (let k = 0; k < 90; k++) { const [u, v, P] = ST[Math.floor(R() * ST.length)], q = P[Math.floor(R() * 14)]; stone(u + q[0], v + q[1], 13 + R() * 17, 10 + R() * 12, 0.3 + R() * 0.2); }
+      for (let k = 0; k < 1500; k++) { const [u, v, P] = ST[Math.floor(R() * ST.length)], q = P[Math.floor(R() * 14)], a = u + q[0], b = v + q[1], r = 2.5 + R() * R() * 11, t = 0.35 + R() * 0.5, C = [58 + R() * 34, 76 + R() * 30, 34 + R() * 16]; if (Math.sin(a / S * TAU * 2 + 1) + Math.sin(b / S * TAU + 2.2) + R() * 1.5 < 0.75) continue; tile(a, b, r * 2, () => { x.fillStyle = rgb(C, 1, t); x.beginPath(); x.ellipse(0, 0, r * 1.5, r, 0, 0, TAU); x.fill(); }); }
+      for (let k = 0; k < 30; k++) { const u = R() * S, v = R() * S, w = 10 + R() * 40, L = 160 + R() * 460, q = R() < 0.24 ? [204, 198, 182] : [18, 20, 17], a = 0.05 + R() * 0.05, j = Array.from({ length: 6 }, R); tile(u, v, L, () => { x.fillStyle = rgb(q, 1, a); j.forEach((e, m) => x.fillRect(-w * (1 - m * 0.15) / 2 + (e - 0.5) * 8, 0, w * (1 - m * 0.15), L * (1 - m * 0.13 * (0.6 + e)))); }); }
+      WT = new THREE.CanvasTexture(c); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.repeat.set(0.5, 0.5); WT.anisotropy = 8;
     }
     out.ownTex.push(WT); return WT;
+  }
+  // the walls' light is the banks' (the lit ground and the sky before them), longer runs of theirs are paler or darker, plants hang over some of them
+  // (the wall's own colours tell how far below its top a point lies)
+  function walls(m, out) {
+    m.map = wallTex(out);
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.pmRk = { value: RT };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmN = objectNormal;');
+      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        'float pmSu = 0.0, pmA = vUv.x * 7.0, pmH = clamp( ( vColor.r - 1.0 ) * 2.7, 0.0, 1.0 ); vec3 pmAm = vec3( 1.4, 1.3, 1.24 ), pmBo = vec3( 0.0 );',
+        'diffuseColor.rgb *= ( 0.62 + 0.9 * texture2D( map, vUv * 0.23 + vec2( 0.4, 0.2 ), 4.0 ).g ) * mix( vec3( 0.84, 0.84, 0.85 ), vec3( 1.16, 1.12, 1.05 ), 0.5 + 0.28 * sin( pmA * 0.21 + 1.3 ) + 0.22 * sin( pmA * 0.57 + vUv.y * 3.0 ) );',
+        'vec3 pmF = texture2D( pmRk, vUv * 0.4375 + vec2( 0.0, 0.31 ) ).rgb; float pmC = smoothstep( 0.34, 0.6, pmF.b * smoothstep( -0.35, 0.75, sin( pmA * 0.173 ) + 0.7 * sin( pmA * 0.41 + 2.0 ) ) * ( 0.25 + 1.2 * pmH ) );',
+        'diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.225, 0.305, 0.155 ), vec3( 0.345, 0.4, 0.205 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), pmC );',
+        '#if NUM_DIR_LIGHTS > 0', '  pmBo = directionalLights[ 0 ].color * vec3( 1.5, 1.52, 1.66 ); pmSu = clamp( dot( normalize( vPmN ), ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz ) * 1.6, 0.0, 1.0 );', '#endif'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
+      if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F) || !/pmRk, vUv/.test(F)) throw new Error('portomoniz: wall shader');
+    };
+    m.customProgramCacheKey = () => 'pmWall1'; m.needsUpdate = true;
   }
 
   /* ---- roofs. Most houses of the island have a roof with four slopes (vortexmag.net/?p=87085, the Santana ebook on issuu.com/ebookadrama), the
@@ -799,7 +835,7 @@
   LOOK.farPost = () => {
     const root = ROOT, out = OUT, grit = API.vrGritTex(), done = new Set(), mas = MAS; ROOT = OUT = MAS = null; if (COVER) { COVER[0].set(COVER[1]); COVER = null; } if (!root) return;
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
-      if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); m.map = wallTex(out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
+      if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); walls(m, out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
     if (EM && out.dyn && out.dyn.wet && out.dyn.wet.ground) EM.color = out.dyn.wet.ground.color;   // (one colour for both: in the rain the strip darkens with the ground)
     if (CARD && LOD.tier > 0) { let B = null;   // (NIZKA's levels of detail set their own shapes every frame, so the shared bushes stay there)
       root.traverse((o) => { const g = o.geometry, m = o.material; if (!o.isInstancedMesh || !m || m === CARD || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'ouCut-pm' || !g.index || (g.index.count !== 360 && g.index.count !== 99)) return;
@@ -824,16 +860,18 @@
       const both = (u, ext, col, a, f) => { for (const o of [0, W, -W]) { if (u + o + ext < 0 || u + o - ext > W) continue; for (const [x, st] of [[C, col], [A, `rgba(255,255,255,${a})`]]) { if (!st) continue; x.save(); x.translate(u + o, 0); x.fillStyle = x.strokeStyle = st; f(x); x.restore(); } } };
       const rgb = (c, m) => `rgb(${c.map(v => Math.max(0, Math.min(255, v * m)) | 0).join()})`, blob = (x, y, rx, ry, n, p) => { x.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU, q = p[i % p.length]; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rx * q, y + Math.sin(a) * ry * q); } x.closePath(); x.fill(); };
       const soft = (u, y, rx, ry, a) => both(u, rx, null, 1, (x) => { x.scale(rx, ry); const g = x.createRadialGradient(0, y / ry, 0, 0, y / ry, 1); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-1, y / ry - 1, 2, 2); });
-      const SAND = [158, 138, 108], SOIL = [112, 94, 70], GR = [[86, 118, 48], [104, 134, 56], [70, 100, 42], [132, 140, 70], [152, 146, 86]], ST = [[150, 142, 130], [122, 118, 114], [96, 94, 96], [140, 118, 94], [172, 160, 140]];
+      const SAND = [146, 131, 107], SOIL = [104, 91, 72], GR = [[78, 104, 48], [92, 116, 56], [66, 90, 42], [108, 118, 66], [126, 123, 80]], ST = [[150, 142, 130], [122, 118, 114], [96, 94, 96], [140, 118, 94], [172, 160, 140]];
       for (const v of [0, 1]) {
         const y0 = v * h, Y = (m) => y0 + (EW + m) * k, n = v ? 1 : 0; for (const x of [C, A]) { x.save(); x.beginPath(); x.rect(0, y0, W, h); x.clip(); }
         C.fillStyle = rgb(SAND, 1); C.fillRect(0, y0, W, (EW + 0.04) * k); C.fillStyle = rgb(SOIL, n ? 1.2 : 0.95); C.fillRect(0, Y(0.04), W, h);
         for (let i = 0; i < 1500; i++) { const y = y0 + R() * h, u = R() * W, m = 0.8 + R() * 0.42; C.globalAlpha = 0.3; both(u, 14, rgb(y < Y(0) ? SAND : n ? [138, 122, 98] : SOIL, m), 0, (x) => { if (x === C) blob(x, y, 3 + R() * 11, 1.5 + R() * 4, 6, [1]); }); C.globalAlpha = 1; }
         // cover: the dust thins out over the asphalt in long drifts, the soil and the gravel end in the grass in patches
-        for (let i = 0; i < (n ? 150 : 96); i++) soft(R() * W, Y(-0.02 - 0.34 * R() * R()), 40 + R() * 120, 6 + R() * 15, 0.16 + R() * 0.2);
+        for (let i = 0; i < (n ? 150 : 96); i++) soft(R() * W, Y(-0.02 - 0.34 * R() * R()), 40 + R() * 120, 8 + R() * 22, 0.24 + R() * 0.28);
         for (let i = 0; i < (n ? 170 : 120); i++) soft(R() * W, Y(0.03 + (n ? 0.62 : 0.3) * Math.pow(R(), 1.3)), 26 + R() * 46, 13 + R() * (n ? 26 : 16), 0.62);
         // the broken edge: bites out of the asphalt, their chips beside them, cracks along it
         for (let i = 0; i < 44; i++) { const u = R() * W, rx = 7 + R() * R() * 42, ry = 3 + R() * 11, p = Array.from({ length: 9 }, () => 0.6 + R() * 0.6), y = Y(0.02 - R() * 0.03); both(u, rx * 1.4, rgb(n ? SAND : SOIL, 0.82 + R() * 0.3), 0.96, (x) => blob(x, y, rx, ry, 9, p)); }
+        for (let i = 0; i < 15; i++) { const u = R() * W, rx = 24 + R() * 66, ry = 9 + R() * 19, p = Array.from({ length: 13 }, () => 0.55 + R() * 0.6), y = Y(0.03); both(u, rx * 1.4, rgb(n ? SAND : SOIL, 0.68 + R() * 0.3), 0.97, (x) => blob(x, y, rx, ry, 13, p)); }   // (the edge broken away)
+        for (let i = 0; i < 30; i++) { const u = R() * W, y = Y(-0.06 - R() * 0.3), P = [[0, 0]]; for (let k = 0; k < 7; k++) { const q = P[k]; P.push([q[0] + 9 + R() * 26, q[1] + (R() - 0.5) * 13]); } both(u, 260, [44, 44, 48], 0.5 + R() * 0.3, (x) => { x.lineWidth = 1.4 + R() * 1.2; x.beginPath(); P.forEach((q, k) => (k ? x.lineTo(q[0], y + q[1]) : x.moveTo(q[0], y + q[1]))); x.stroke(); }); }   // (its cracks)
         for (let i = 0; i < 9; i++) { let y = Y(-0.1 - R() * 0.24), L = 50 + R() * 130, P = [[0, y]]; for (let q = 1; q < 9; q++) P.push([L * q / 8, y += (R() - 0.5) * 7]); both(R() * W, L, 'rgb(34,34,38)', 0.5, (x) => { x.lineWidth = 1.5; x.beginPath(); P.forEach(([a, b], q) => x[q ? 'lineTo' : 'moveTo'](a, b)); x.stroke(); }); }
         for (let i = 0; i < (n ? 1250 : 620); i++) { const chip = R() < 0.16, y = Y(chip ? (R() - 0.4) * 0.3 : R() < 0.24 ? -0.3 * R() * R() : (n ? 1.05 : 0.6) * Math.pow(R(), 1.25)), q = (chip ? 2.4 : 1.2) + R() * R() * (n ? 5 : 3.6), p = Array.from({ length: 6 }, () => 0.7 + R() * 0.5), c = chip ? [66, 66, 72] : Q(ST), l = 0.78 + R() * 0.4, u = R() * W;
           both(u, 9, rgb(c, l * 0.5), 0.75, (x) => blob(x, y + q * 0.45, q * 1.15, q * 0.85, 6, p)); both(u, 9, rgb(c, l), 1, (x) => blob(x, y, q * 1.15, q * 0.8, 6, p)); }
@@ -844,14 +882,14 @@
         for (const x of [C, A]) x.restore();
       }
       const c = C.getImageData(0, 0, W, H).data, a = A.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4);   // (as plain numbers: a canvas would lose the colour where the cover is nil, and the edges would turn dark)
-      for (let y = 0, q = 0; y < H; y++) { const m = (y % h + 0.5) / h, f = Math.min(1, m / 0.05, (1 - m) / 0.12); for (let u = 0; u < W; u++, q += 4) { D[q] = c[q]; D[q + 1] = c[q + 1]; D[q + 2] = c[q + 2]; D[q + 3] = a[q] * f; } }
+      for (let y = 0, q = 0; y < H; y++) { const m = (y % h + 0.5) / h, f = Math.min(1, m / 0.05, (1 - m) / 0.12); for (let u = 0; u < W; u++, q += 4) { const l = c[q] * 0.3 + c[q + 1] * 0.59 + c[q + 2] * 0.11; for (let j = 0; j < 3; j++) D[q + j] = clamp(l + (c[q + j] - l) * 0.8, 0, 255); D[q + 3] = a[q] * f; } }
       ET = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); ET.wrapS = THREE.RepeatWrapping; ET.magFilter = THREE.LinearFilter; ET.minFilter = THREE.LinearMipmapLinearFilter; ET.generateMipmaps = true; ET.anisotropy = 8; ET.needsUpdate = true;
     }
     out.ownTex.push(ET); return ET;
   }
   function edges(root, out, st) {
     const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(150 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
-    const col = (i, side, sh, k, v) => { const a = v ? sh : 1 - 0.85 * sh; if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
+    const run = (s, side, v) => clamp(0.8 + 0.32 * Math.sin(s * 0.113 + side * 2.3) + 0.26 * Math.sin(s * 0.293 + side * 1.1 + v), 0.3, 1), col = (i, side, sh, k, v) => { const a = (v ? sh : 1 - 0.85 * sh) * run(i * T.ds, side, v); if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
     const pt = (i, side, k) => { const o = side * (w + off[k]), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return [x, k < 2 ? T.hy[i] + 0.029 : k === 2 ? T.hy[i] - 0.004 : Math.max(API.vergeTop(x, z), T.hy[i] - 0.4) + 0.02, z]; };
     for (let c0 = 0; c0 < N; c0 += RC) {
       const p = [], u = [], c = [], q = [], nr = [];
