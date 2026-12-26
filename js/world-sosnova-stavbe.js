@@ -358,6 +358,8 @@
         const i = p.map((e) => g.v(e, [nx / l, ny / l, nz / l], X(c, f * (e[1] < y + 0.05 ? 0.55 : 1)), (e[0] + e[2]) / 16, vS('omet', 0.3 + 0.2 * hs(k, 12)))); g.t(0, i[0], i[1], i[2]); if (i.length > 3) g.t(0, i[0], i[2], i[3]); };
       for (let i = 0; i < n; i++) { const j = (i + 1) % n, f = 0.86 + 0.28 * hs(k * 5 + i, 13); lice([P[0][i], P[0][j], P[1][j], P[1][i]], f); lice([P[1][i], P[1][j], vr], f * 1.06); } };
     const KAM = (k) => mixc([0.5, 0.45, 0.38], hs(k, 21) < 0.4 ? [0.36, 0.36, 0.36] : [0.62, 0.57, 0.47], hs(k, 22));
+    for (const n of A.soJambori || []) { g = kje(n.x); const c = Math.cos(n.rot), s = Math.sin(n.rot);   // the lattice pylons' footings: a stepped block of concrete under each leg
+      A.soNoga(n, (P, x, z) => { const y = nrGround(x, z); zaboj(x, z, c, s, 0.4, 0.4, y - 0.3, y + 0.24, 'podz', BET); zaboj(x, z, c, s, 0.27, 0.27, y + 0.24, y + 0.46, 'podz', BET); }); }
     (A.soCela || []).forEach((h, k) => { g = kje(h.x);
       const c = Math.cos(h.hd), s = Math.sin(h.hd), W = (f, r, y) => [h.x + c * f - s * r, y, h.z + s * f + c * r], Nn = (f, r) => [c * f - s * r, 0, s * f + c * r], yb = h.y - 0.6, yt = h.y + 1.05, F = 0.15, sp = h.y + 0.32, R1 = 0.4, K2 = 0.47, vl = [0.36, 0.37, 0.27], su = X(BET, 1.02);
       const uv = (r, y) => [(r + 3 + k * 2.3) / 16, vS('omet', Math.min(1, Math.max(0, (y - yb) / 2.5)))], col = (r, y) => mixc(vl, su, (y - h.y - 0.12) / 0.5), st = (l, P, n) => Q(l, P.map(([f, r, y]) => W(f, r, y)), n, P.map(([f, r, y]) => uv(r + f, y)), P.map(([f, r, y]) => col(r, y)));

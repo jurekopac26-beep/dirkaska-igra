@@ -96,7 +96,7 @@
       vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.61 + nC.gb * 0.1);
       vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);
       float e = vColor.r, li = b1.r * 0.56 + b2.r * 0.44, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.4 + (nD.g - 0.5) * 0.24 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
-      vec3 zem = zz.rgb * vec3(1.5, 1.36, 1.1) * mix(vec3(0.56, 0.46, 0.33), vec3(0.27, 0.22, 0.15), mo) * (0.78 + 0.44 * nD.b); zem = mix(zem, vec3(0.5, 0.47, 0.4), smoothstep(0.7, 0.8, nD.r) * 0.5);
+      vec3 zem = zz.rgb * vec3(1.42, 1.35, 1.17) * mix(vec3(0.74, 0.67, 0.55), vec3(0.42, 0.38, 0.31), mo) * (0.78 + 0.44 * nD.b); zem = mix(zem, vec3(0.5, 0.47, 0.4), smoothstep(0.7, 0.8, nD.r) * 0.5);
       vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nB.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + li * 1.68);
       diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
       diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5) * step(0.004, vColor.a); }`);
@@ -239,6 +239,7 @@
         const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], rot = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
         let y = 1e9; for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + dx * Q.b0, z + dz * Q.b0));
         const T = soPylon(rd > 280 ? farW.get(x, z) : scen.get(x, z), x, y, z, rot, Q, kind === 2 && kv <= 35, rd > 200, pc);
+        if (API.soNoge && rd < 160 && !(kind === 2 && kv <= 35)) API.soNoge.push({ x, z, rot, b: Q.b0 });   // (Sosnova: its legs' footings, js/world-sosnova-stavbe.js)
         exclPush(x, z, Q.b0 * 1.5 + 2); CR.avoid(x, z, Q.b0 + 1); st.pylons++;
         return T;
       });
@@ -311,11 +312,20 @@
     return soPod(d, S);
   }
   let soNoise = null, soBilke = null, soZemlja = null;   // (this build's: made with the ground, used by the soil and the edges too)
+  /* the rain: 0 dry .. 1 wet, from Render's applyRoad through world.dyn.wet (its ground's colour: 1 - 0.2 w); soLuza: the sky's light off a wet face (soNe the sky, soFr how much of it, by the look's angle) */
+  const SO_MOK = { value: 0 }, soLuza = `vec3 soNe = vec3(0.6, 0.65, 0.7);
+      #ifdef USE_FOG
+      soNe = fogColor;
+      #endif
+      float soFr = 0.05 + 0.95 * pow(1.0 - clamp(normalize((vec4(vSoV, 0.0) * viewMatrix).xyz).y, 0.0, 1.0), 4.0);`;
+  const soMokro = (sh, k) => { sh.uniforms.uSoM = SO_MOK; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSoM;').replace('#include <alphatest_fragment>', 'diffuseColor.rgb *= 1.0 - ' + k + ' * uSoM;\n#include <alphatest_fragment>'); };
+  const soDez = (out) => { SO_MOK.value = 0; if (!out.dyn || out.dyn.wet) return; const nop = { setScalar() {}, setHex() {} };
+    out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { SO_MOK.value = clamp((1 - v) / 0.2, 0, 1); } } }, base: { sh: 0, sp: 0 } }; };
   const soWorld = (sh, frag) => {   // a material's shader with the place in the world, the noise, the sward and the soil at hand, frag run after its own colour
-    sh.uniforms.uSoN = { value: soNoise }; sh.uniforms.uSoB = { value: soBilke }; sh.uniforms.uSoZ = { value: soZemlja }; sh.uniforms.uSoG = { value: soGozdM };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW; varying float vSoD;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG;\nvarying vec2 vSoW; varying float vSoD;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
+    sh.uniforms.uSoN = { value: soNoise }; sh.uniforms.uSoB = { value: soBilke }; sh.uniforms.uSoZ = { value: soZemlja }; sh.uniforms.uSoG = { value: soGozdM }; sh.uniforms.uSoM = SO_MOK;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z; vSoV = -mvPosition.xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
   };
   function soGround(m, ownTex) {
     ownRnd(() => { soNoise = ownTex(soNoiseTex()); soBilke = ownTex(soBilkeTex()); soZemlja = ownTex(soZemljaTex()); soGozdM = ownTex(soGozdTla()); });
@@ -337,15 +347,22 @@
       float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, nB.r * 0.5 + nC.g * 0.5) * 0.7 * gg;   // the worn verge (soVerge); bare spots in the meadow
       float s = max(worn * 1.3, bare) + (nC.r - 0.5) * 0.9 * smoothstep(0.0, 0.3, worn + bare) - hi * 0.92 - 0.05 + (zz.a - 0.3) * 0.3;   // the soil lies between the blades, the high ones last above it
       float so = smoothstep(-0.08, 0.12, s);
-      cg = mix(cg, zz.rgb * vec3(1.5, 1.36, 1.1) * diffuse * (0.84 + 0.32 * nC.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
+      cg = mix(cg, zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * (0.84 + 0.32 * nC.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
       float gz = texture2D(uSoG, vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290)).r;   // the woods' floor: needles and old leaves, moss on it, grass left between, its edge broken
       gz = smoothstep(0.3, 0.52, gz + (nB.r - 0.5) * 0.46 + (nC.b - 0.5) * 0.34 - hi * 0.16) * gg;
       float mh = smoothstep(0.5, 0.66, nC.r * 0.62 + nB.b * 0.38 + (b2.r - 0.5) * 0.18);
       vec3 st = mix(vec3(0.2, 0.135, 0.08), vec3(0.47, 0.335, 0.195), clamp(b1.g * 0.55 + b2.b * 0.35 + (nC.g - 0.5) * 0.7 + (zz.a - 0.3) * 0.25, 0.0, 1.0));
       st = mix(st, mix(vec3(0.1, 0.14, 0.045), vec3(0.33, 0.4, 0.13), b1.r * 0.7 + b2.r * 0.3), mh * 0.85);
       diffuseColor.rgb = mix(cg, st * diffuse * (0.78 + 0.44 * nB.g), gz * 0.94);
+      if (uSoM > 0.002) {   // in the rain: the grass deeper, the soil dark, water standing in the bare hollows
+        ${soLuza}
+        float sg = so * (1.0 - gz), lu = smoothstep(0.61, 0.66, nC.b * 0.5 + nB.g * 0.42 + 0.1 * sg + (0.3 - zz.a) * 0.22) * smoothstep(0.55, 0.95, sg) * uSoM;
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.86, 0.84), vec3(0.54, 0.51, 0.48), max(sg, gz * 0.8)), uSoM);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.09, 0.07), lu * 0.75);
+        totalEmissiveRadiance += soNe * soFr * (lu * 1.4 + uSoM * (0.16 * sg + 0.3 * hi * hi * (1.0 - sg)));
+      }
     }`);
-    m.customProgramCacheKey = () => 'soGround3';
+    m.customProgramCacheKey = () => 'soGround4';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {
@@ -400,8 +417,8 @@
           float no = ((nC.r - 0.5) * 0.8 + (nB.b - 0.5) * 0.4) * smoothstep(0.04, 0.3, a);
           if (k < 0.5) {   // soil: it lies between the blades (q: how much grass there is), its stones and crumbs on past its edge
             float hi = (texture2D(uSoB, vSoW * 0.385).g * 0.6 + texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05).g * 0.4) * q;
-            float s = a * 1.2 + zz.a - 0.6 + no - hi * 0.42;
-            diffuseColor = vec4(zz.rgb * vec3(1.5, 1.36, 1.1) * diffuse * vColor.r * (0.9 + 0.32 * nC.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
+            float s = a * 1.16 + zz.a - 0.62 + no * 1.3 - hi * 0.62;
+            diffuseColor = vec4(zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * vColor.r * (0.9 + 0.32 * nC.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
           } else {   // gravel: rounded stones, raked along the road (q: metres from the asphalt), heaped here and there, soil and dust between them
             vec4 z2 = texture2D(uSoZ, mat2(0.6, 0.8, -0.8, 0.6) * vSoW * 0.83), z3 = texture2D(uSoZ, mat2(-0.28, 0.96, -0.96, -0.28) * vSoW * 0.23);
             float h = zz.a * 0.4 + z2.a * 0.36 + z3.a * 0.24, w = q * 11.0 + (nB.r - 0.5) * 5.0 + (nC.g - 0.5) * 1.6, r = sin(w) * smoothstep(0.62, 0.36, nB.b * 0.6 + nC.b * 0.4);
@@ -410,8 +427,14 @@
             g = mix(g, zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nC.r * 0.6 + nB.g * 0.4) * 0.65) + 0.16 * smoothstep(0.72, 0.86, max(zz.a, z2.a));
             diffuseColor = vec4(g * diffuse * vColor.r * (0.95 + 0.1 * r) * (0.82 + 0.36 * nC.b), smoothstep(-0.06, 0.1, s) * smoothstep(0.0, 0.05, a));
           }
+          if (uSoM > 0.002) {   // (in the rain: as the ground; the gravel's stones deeper and glistening)
+            ${soLuza}
+            float lu = k < 0.5 ? smoothstep(0.62, 0.67, nC.b * 0.5 + nB.g * 0.3 + a * 0.2 + (0.3 - zz.a) * 0.25) * smoothstep(0.45, 0.8, a) * uSoM : 0.0;
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(1.0), k < 0.5 ? vec3(0.56, 0.53, 0.5) : vec3(0.68, 0.66, 0.63), uSoM), vec3(0.1, 0.09, 0.07), lu * 0.75);
+            totalEmissiveRadiance += soNe * soFr * (lu * 1.4 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
+          }
         }`);
-        mat.customProgramCacheKey = () => 'soSoft2';
+        mat.customProgramCacheKey = () => 'soSoft3';
         for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
       },
     };
@@ -509,7 +532,7 @@
       },
       done(root, tex) {
         const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.38, side: THREE.DoubleSide });
-        m.onBeforeCompile = (sh) => {   // (the colour freed of the transparent texels round a blade, the blades kept at a distance, both faces lit from above)
+        m.onBeforeCompile = (sh) => { soMokro(sh, '0.2');   // (the colour freed of the transparent texels round a blade, the blades kept at a distance, both faces lit from above)
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoD = -mvPosition.z;');
           sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.03)));')
             .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
@@ -565,6 +588,13 @@
       }
     }
     const go = API.LOD ? API.LOD.dens : 1;   // the stream's banks: tussocks of sedge over the water's edge, reed in clumps on the lip, seeding and rank grass out into the meadow, mud showing between
+    for (const { x, z, rot, b } of API.soJambori || []) {   // under a lattice pylon, where the mower does not reach: tall seeding grass, docks, knapweed
+      const c = Math.cos(rot), s = Math.sin(rot), r = b + 0.5, m = Math.round(r * r * 4 * 2.4 * go);
+      for (let q = 0; q < m; q++) {
+        const h1 = H(x + q * 1.7, z, 81), h2 = H(x + q * 1.7, z, 82), h3 = H(x + q * 1.7, z, 83), h4 = H(x + q * 1.7, z, 84), u = (h1 * 2 - 1) * r, v = (h2 * 2 - 1) * r, X = x + c * u - s * v, Z = z + s * u + c * v, n = 0.8 + 0.36 * h3, w = h4 < 0.16;
+        if (nrDist(X, Z) < 90) tr.add(X, Z, h3 * 19, 0.65 + h1 * 0.4, (w ? 0.6 : 0.5) + h3 * 0.45, h4 < 0.09 ? 6 : w ? 7 : h4 < 0.62 ? 2 : 1, w ? [0.7 * n, 0.7 * n, 0.66 * n] : h4 < 0.62 ? [0.6 * n, 0.57 * n, 0.34 * n] : [0.36 * n, 0.44 * n, 0.18 * n]);
+      }
+    }
     for (const { pts, nrm, ok } of API.soTok || []) for (let k = 0; k < pts.length - 1; k++) {
       if (!ok[k] || !ok[k + 1]) continue; const [ax, az] = pts[k], [bx, bz] = pts[k + 1], m = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 0.34 * go));
       for (let q = 0; q < m; q++) for (const sd of [-1, 1]) for (let v = 0; v < 3; v++) {
@@ -572,9 +602,9 @@
         const e = v === 0 ? 0.92 * hw + 0.28 * h1 : v === 1 ? 1.12 * hw + 1.2 * h1 : 1.7 * hw + 3 * h1, x = cx + lerp(nrm[k][0], nrm[k + 1][0], t) * sd * e, z = cz + lerp(nrm[k][1], nrm[k + 1][1], t) * sd * e, nn = nrNear(x, z);
         if (nrDist(x, z) > 90 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue;   // (not `excluded` here: the stream excludes itself)
         const g = soGruce(x, z, 3, 71), c = soGruce(x, z, 5, 51), n = 0.78 + 0.4 * h3, a = h2 * 19, y = nrGround(x, z) + soBreg(e, hw) - 0.05;
-        if (v === 0) { if (g > 0.36) tr.add(x, z, a, 0.75 + h2 * 0.5, 0.45 + h3 * 0.4, 5, [0.47 * n, 0.6 * n, 0.24 * n], y); }
-        else if (v === 1) { if (c > 0.47) tr.add(x, z, a, 0.75 + h2 * 0.45, 1.05 + h1 * 0.8, 4, [0.7 * n, 0.78 * n, 0.6 * n], y); else if (h3 < 0.7) { const d = h2 < 0.08; tr.add(x, z, a, 0.7 + h2 * 0.5, 0.45 + h1 * 0.45, d ? 6 : h2 < 0.5 ? 2 : 1, d ? [0.8 * n, 0.8 * n, 0.8 * n] : h2 < 0.5 ? [0.68 * n, 0.68 * n, 0.38 * n] : [0.46 * n, 0.6 * n, 0.23 * n], y); } }
-        else if (h3 < 0.62 - 0.3 * h1) tr.add(x, z, a, 0.7 + h2 * 0.5, 0.32 + h2 * 0.3, h2 < 0.4 ? 2 : 1, h2 < 0.4 ? [0.7 * n, 0.7 * n, 0.4 * n] : [0.5 * n, 0.62 * n, 0.26 * n], y);
+        if (v === 0) { if (g > 0.36) tr.add(x, z, a, 0.75 + h2 * 0.5, 0.45 + h3 * 0.4, 5, [0.36 * n, 0.45 * n, 0.19 * n], y); }
+        else if (v === 1) { if (c > 0.47) tr.add(x, z, a, 0.75 + h2 * 0.45, 1.05 + h1 * 0.8, 4, [0.62 * n, 0.67 * n, 0.46 * n], y); else if (h3 < 0.7) { const d = h2 < 0.08; tr.add(x, z, a, 0.6 + h2 * 0.4, 0.5 + h1 * 0.5, d ? 6 : h2 < 0.5 ? 2 : 1, d ? [0.62 * n, 0.62 * n, 0.58 * n] : h2 < 0.5 ? [0.52 * n, 0.5 * n, 0.3 * n] : [0.31 * n, 0.39 * n, 0.16 * n], y); } }
+        else if (h3 < 0.62 - 0.3 * h1) tr.add(x, z, a, 0.7 + h2 * 0.5, 0.32 + h2 * 0.3, h2 < 0.4 ? 2 : 1, h2 < 0.4 ? [0.54 * n, 0.52 * n, 0.31 * n] : [0.34 * n, 0.42 * n, 0.18 * n], y);
       }
     }
     const as = API.soAsfalt;   // the grass creeps in over the edge of the asphalt beside the circuit
@@ -627,7 +657,7 @@
     for (const c of [0, 1]) for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { P.push(u - 0.5, v, c); U.push(u, v); NN.push(0, 1, 0); }
     g0.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g0.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g0.setAttribute('normal', new THREE.Float32BufferAttribute(NN, 3)); g0.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
     const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.38, side: THREE.DoubleSide }), dyn = o.out.dyn, wind = dyn.wind || (dyn.wind = { value: 0 }); m.color.copy(gMat.color);
-    m.onBeforeCompile = (sh) => {   // (iP the foot; iC colour and cell; iQ turn, width, height, rank: the last ranks go first with the distance)
+    m.onBeforeCompile = (sh) => { soMokro(sh, '0.2');   // (iP the foot; iC colour and cell; iQ turn, width, height, rank: the last ranks go first with the distance)
       sh.uniforms.uWind = wind;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iP; attribute vec4 iC, iQ; uniform float uWind; varying vec3 vSoC; varying float vSoD;')
         .replace('#include <uv_vertex>', 'float soK = floor(iC.w * 255.0 + 0.5); vUv = vec2((mod(soK, 4.0) + 0.016 + uv.x * 0.968) / 4.0, ((soK < 3.5 ? 1.0 : 0.0) + 0.008 + uv.y * 0.984) / 2.0);')
@@ -653,7 +683,7 @@
   }
   /* The woods, tree by tree. One picture sheet, 4 x 4 cells: 0, 1 Scots pine, 2, 3 birch, 4, 5 oak, 6, 7 shrubs, 8 a dead branch, 9 fern, 10 bilberry, 11 a cut end; the last row bark: old pine,
      young pine (orange), birch, oak. A crown: bunches of leaves on its boughs' ends, cards which turn to the camera (and to the sun in the shadow pass) and are lit by the crown's round shape */
-  API.soTeks = () => ({ noise: soNoise, zemlja: soZemlja }); API.soPn = soPn;   // (js/world-sosnova-obcestje.js: the asphalt beside the circuit)
+  API.soTeks = () => ({ noise: soNoise, zemlja: soZemlja, mok: SO_MOK, luza: soLuza }); API.soPn = soPn;   // (js/world-sosnova-obcestje.js: the asphalt beside the circuit)
   function soListTex() {
     const C = 256, q = API.LOD && API.LOD.tier === 0 ? 0.5 : 1, c = document.createElement('canvas'), r = rng(5893); c.width = c.height = 1024 * q; const x = c.getContext('2d');
     const col = (a, b, t) => { t = clamp(t, 0, 1); return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`; };
@@ -791,7 +821,7 @@
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSoD = -mvPosition.z;');
     };
     const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.4 }); mat.color.setScalar(255 / 180);
-    mat.onBeforeCompile = (sh) => {
+    mat.onBeforeCompile = (sh) => { soMokro(sh, '0.14');
       turn(sh); sh.vertexShader = sh.vertexShader.replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = normalize(transformedNormal + vec3(aK * 0.3, 0.0));');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.03)));')
         .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
@@ -897,16 +927,18 @@
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil, Gz = soGozd; soSoil = soGozd = null; if (!S) return;
-    ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
+    ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); for (const n of API.soJambori || []) soNoga(n, (P) => S.soft.obris(P)); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
   }
 
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster
   // in cream, ochre or light grey, red-tiled or dark grey roofs; the paddock's garages in rows, their doors to the straight, flat roofs; its
   // office and its hall); before the crowds and the trees, which keep clear of them
+  // a lattice pylon's four legs: f(the outline round its footing [[x, z], ...], x, z)
+  const soNoga = (API.soNoga = ({ x, z, rot, b }, f) => { const c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + c * u - s * v, z + s * u + c * v]; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => at(p * b + i * 0.4, q * b + j * 0.4)), ...at(p * b, q * b)); });
   function soExtra(o) {
     soGozd = null; const { scen, exclPush, CR } = o, T = API.T, sk = T.def.sk || {}, R = rng(5723), st = { brook: 0, culverts: 0, pipes: 0, pylons: 0, spans: 0, buildings: 0 };
     if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); soPesek(soft, o.vergeAt); API.chaseBt.mehka = h; soSoil = { T, soft, out: o.out, tr: soHooks(o, T), o }; }   // (the soft soil: the layers after this one lay their patches into it)
-    API.soTok = []; API.soCela = []; soBrooks(o, st); soPower(o, st);
+    soDez(o.out); API.soTok = []; API.soCela = []; API.soNoge = []; soBrooks(o, st); soPower(o, st); const noge = API.soNoge; API.soNoge = null; API.soJambori = noge;
     const b7 = sk.bld || [], WALL = [[0.9, 0.86, 0.76], [0.85, 0.74, 0.5], [0.8, 0.8, 0.78], [0.92, 0.91, 0.88]], ROOF = [[0.56, 0.25, 0.17], [0.3, 0.3, 0.32], [0.62, 0.32, 0.2]];
     for (let k = 0; k < b7.length; k += 7) {
       const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);
@@ -951,4 +983,37 @@
   });
   World.keep('NR', 'sosnova');   // (its grids kept between its builds; World.build frees the others')
   World.ext.sosnova = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  /* the concrete paths by the stands (World.peopleSteps's standSteps, the paved band of the stands' kit), plain strips from the chase camera:
+     slabs of cast concrete with their joints, each its own shade, stained, moss and soil in the joints and along the edges, the edge broken where the grass comes in */
+  const soPoti = (root) => {
+    const seen = new Set(), K = Tex.STAND_KIT, v0 = 1 - K.pave[1] / K.H, sv = K.H / (K.pave[1] - K.pave[0]);
+    root.traverse((o) => {
+      const m = o.name === 'standSteps' && o.material; if (!m || seen.has(m)) return; seen.add(m); const ob = m.onBeforeCompile, ok = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) {
+        ob.call(this, sh, r); sh.uniforms.uSoN = { value: soNoise }; sh.uniforms.uSoZ = { value: soZemlja }; sh.uniforms.uSoM = SO_MOK;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoZ; uniform float uSoM; varying vec2 vSoW;').replace('vec4 stK = texture2D( map, vUv );', `vec4 stK = texture2D( map, vUv ); vec3 soT = vec3(1.0);
+          float soQ = (vUv.y - ${v0.toFixed(5)}) * ${sv.toFixed(4)};
+          if (soQ > 0.0 && soQ < 1.0) {
+            vec4 nA = texture2D(uSoN, vSoW * 0.034), nB = texture2D(uSoN, vSoW * 0.15 + nA.rg * 0.2), nC = texture2D(uSoN, vSoW * 0.61 + nB.gb * 0.1), zz = texture2D(uSoZ, vSoW * 0.476);
+            float u = vUv.x * 2.0, id = floor(u), fu = min(fract(u), 1.0 - fract(u)) * 2.0, ed = min(soQ, 1.0 - soQ), h = fract(sin(id * 12.9898 + 4.1) * 43758.5453);   // (a slab: two metres; fu: metres from its joint)
+            if (ed < 0.015 + 0.16 * (nB.r * 0.55 + nC.g * 0.45 - 0.36)) discard;
+            soT = vec3(0.79, 0.77, 0.72) * (0.86 + 0.22 * h) * (0.8 + 0.4 * nB.g) * (0.9 + 0.2 * nC.b);   // its own shade, its stains
+            soT *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.52, 0.72, nA.g * 0.45 + nB.b * 0.55));
+            float mo = smoothstep(0.1, 0.0, fu - 0.05 * nC.r) * (0.5 + 0.5 * smoothstep(0.35, 0.6, nB.r)), so = smoothstep(0.2, 0.05, ed + (nB.b - 0.5) * 0.34 + (nC.r - 0.5) * 0.16);
+            soT = mix(soT, vec3(0.34, 0.37, 0.2) * (0.7 + 0.6 * nC.g), mo * 0.85); soT = mix(soT, zz.rgb * vec3(1.42, 1.35, 1.17), so * 0.85);
+            soT *= 1.0 - 0.34 * uSoM;
+          }`).replace('stK.b ) * stK.r;', 'stK.b ) * stK.r * soT;');
+      };
+      m.customProgramCacheKey = function () { return ok.call(this) + '-so'; }; m.needsUpdate = true;
+    });
+  };
+  if (World.peopleSteps) {
+    const base = World.peopleSteps;
+    World.peopleSteps = function* (o) {
+      const r = yield* base.call(this, o), T = World.api && World.api.T;
+      if (o && o.root && T && T.def && T.def.id === 'sosnova' && soNoise) soPoti(o.root);
+      return r;
+    };
+  }
 })();
