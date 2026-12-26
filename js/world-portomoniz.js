@@ -160,12 +160,16 @@
       x.fillStyle = col(t * 1.14, 1, h); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(mx - sa * w, my + ca * w, ex, ey); x.quadraticCurveTo(mx, my, px, py); x.fill();
     };
     const line = (P, w, t, h) => { x.strokeStyle = col(t, 1, h); x.lineWidth = w; x.beginPath(); x.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) x.lineTo(P[i], P[i + 1]); x.stroke(); };
-    // the blue gum: a domed bunch, thin twigs from the top and long sickle leaves hanging from them
-    const gum = (n) => { for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
-      const u = rr(-1, 1), sx = 128 + u * 92, sy = 24 + u * u * 74 + rr(0, 92) * (1 - u * u * 0.6), m = 6 + Math.floor(R() * 5), v = [0.34, 0.58, 0.88][t] * rr(0.9, 1.1); line([128, 12, (128 + sx) / 2, lerp(12, sy, 0.3), sx, sy], 1.3, 0.42, 0.42); for (let i = 0; i < 5; i++) { const k = (i + rr(0.1, 0.9)) / 5.5; leaf(lerp(128, sx, k) + rr(-8, 8), lerp(12, sy, k * (0.5 + 0.5 * k)) + rr(-5, 8), PI / 2 + u * 0.5 + rr(-0.9, 0.9), rr(26, 42), rr(5, 8), v * rr(0.9, 1.25), rr(0.42, 0.62), rr(-0.2, 0.2)); }
-      for (let i = 0; i < m; i++) leaf(sx + rr(-15, 15), sy + rr(-12, 26), PI / 2 + u * 0.22 + rr(-0.6, 0.6), rr(30, 52), rr(6, 8.6), v * rr(0.8, 1.2), rr(0.4, 0.62), rr(-0.2, 0.2));
-    } };
-    into(0, 0, () => gum(15)); into(1, 0, () => gum(20));
+    // the blue gum: an open spray, a few separate bunches at the ends of forked twigs with long sickle leaves hanging from them, the sky between
+    const gum = (B, n) => {
+      for (const b of B) line([128, 8, lerp(128, b[0], 0.6), lerp(8, b[1], 0.45), b[0], b[1] - b[2] * 0.5], 2.6, 0.42, 0.2);
+      for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
+        const b = B[k % B.length], u = rr(-1, 1), sx = b[0] + u * b[2], sy = b[1] - b[2] * 0.45 + u * u * b[2] * 0.6 + rr(0, b[2] * 0.8) * (1 - u * u * 0.6), m = 5 + Math.floor(R() * 4), v = [0.34, 0.6, 0.92][t] * rr(0.86, 1.14);
+        line([b[0], b[1] - b[2] * 0.5, sx, sy], 1.3, 0.42, 0.42);
+        for (let i = 0; i < m; i++) leaf(sx + rr(-12, 12), sy + rr(-10, 20), PI / 2 + u * 0.3 + rr(-0.6, 0.6), rr(28, 50), rr(5.6, 8.2), v * rr(0.8, 1.2), rr(0.4, 0.62), rr(-0.2, 0.2));
+      }
+    };
+    into(0, 0, () => gum([[64, 92, 48], [148, 50, 46], [200, 112, 42], [122, 146, 48]], 40)); into(1, 0, () => gum([[56, 72, 42], [120, 44, 44], [194, 64, 46], [88, 146, 44], [172, 150, 46]], 50));
     // a cushion of leaves seen from outside: whorls round a few hubs, so it is lumpy with a gap here and there, in three layers; tip: how yellow the young leaves on top
     const cushion = (n, l, w, tip) => { const hub = [[128, 128, 46]]; for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + rr(-0.3, 0.3), d = rr(48, 68); hub.push([128 + Math.cos(a) * d, 128 + Math.sin(a) * d, rr(24, 40)]); }
       for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
@@ -206,9 +210,14 @@
       x.fillStyle = col([0.42, 0.66, 0.92][t] * rr(0.84, 1.16), 1, d ? rr(0.85, 1) : rr(0.5, 0.66)); x.beginPath(); x.moveTo(px - b, 250); x.quadraticCurveTo(mx - b, my, ex, ey); x.quadraticCurveTo(mx + b, my, px + b, 250); x.fill();
     } };
     into(3, 2, () => tuft(34, 58, 80, 190, 0.18)); into(0, 3, () => tuft(26, 46, 130, 236, 0.62));
-    // a low shrub: a dome of small leaves standing on the ground
-    into(1, 3, () => { for (let t = 0; t < 3; t++) for (let k = 0; k < 34; k++) { const a = -PI * R(), d = Math.sqrt(R()) * (100 - t * 6), px = 128 + Math.cos(a) * d, py = 246 + Math.sin(a) * d * 1.7, m = 6, a0 = R() * TAU, v = [0.32, 0.56, 0.86][t] * rr(0.85, 1.15);
-      for (let i = 0; i < m; i++) leaf(px, Math.min(py, 244), a0 + i / m * TAU, rr(15, 25), 9, v * rr(0.8, 1.2), 0.5 + (t === 2 ? 0.25 * R() : 0)); } });
+    // a low shrub from outside: a few leafy clumps, each light on top and dark below, with gaps between them, so it still reads as leaves from afar
+    into(1, 3, () => {
+      const P = [[128, 130, 46]]; for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + rr(-0.25, 0.25), d = rr(66, 84); P.push([128 + Math.cos(a) * d, 130 + Math.sin(a) * d, rr(28, 42)]); }
+      for (let k = 0; k < 200; k++) { const h = P[k % 8], a = R() * TAU, d = Math.sqrt(R()) * h[2]; leaf(h[0] + Math.cos(a) * d, h[1] + Math.sin(a) * d, R() * TAU, rr(14, 24), 8, rr(0.14, 0.3), 0.45); }
+      P.sort((a, b) => a[1] - b[1]); for (const [hx, hy, r] of P) { const br = rr(0.82, 1.12); for (let k = 0; k < 54; k++) {
+        const f = k / 54, a = R() * TAU, d = Math.sqrt(R()) * r * (0.9 - f * 0.3), px = hx + Math.cos(a) * d, py = hy + Math.sin(a) * d * 0.9 - f * r * 0.26, u = (hy - py) / r;
+        leaf(px, py, a + rr(-0.8, 0.8), rr(12, 19), 7, clamp(0.5 + u * 0.42 + f * 0.16 + rr(-0.1, 0.1), 0.18, 1) * br, 0.5 + 0.22 * R() * Math.max(0, u + f - 0.5), rr(-0.12, 0.12)); } }
+    });
     // the houseleeks of the sea cliffs (Aeonium): flat rosettes of spoon leaves, ring in ring
     into(2, 3, () => { for (const [px, py, r] of [[84, 92, 66], [178, 104, 58], [122, 184, 62], [204, 196, 40], [48, 198, 38]]) for (let g = 0; g < 4; g++) { const n = 17 - g * 3, l = r * (1 - g * 0.22);
       for (let i = 0; i < n; i++) { const a = i / n * TAU + g * 0.3; leaf(px, py, a, l, l * 0.62, (0.5 + g * 0.15) * rr(0.9, 1.1), 0.6 + g * 0.08); } } });
@@ -284,10 +293,28 @@
     crown(b, [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]], 84, 0.86, CE.laur, col, R, 2.7, 9);
     return b.geometry();
   }
-  function bushGeo() {   // a bush of the banks between the legs, for the shared builder's places and sizes (one unit wide): leafy to the ground (~45 faces)
-    const b = new Cards(1.2, 0.66), R = rng(5347), col = [0.195, 0.28, 0.135];
-    b.core(0, 0.2, 0, 0.34, 0.24, 5, col, 0.9);
-    crown(b, [[0.06, 0.36, 0, 0.36, 0.25], [-0.3, 0.24, 0.16, 0.27, 0.2], [0.28, 0.23, -0.2, 0.27, 0.2]], 36, 0.19, CE.faya, col, R, 0.02, 0.64);
+  // the scrub of the banks between the legs, for the shared builder's places and sizes (one unit wide): three or four bushes of their own height grown together, not
+  // one dome; the tree heath's shoots stand out of it, the faya and the laurel close round it (kind 0 mostly heath, 1 mostly broad leaves; ~100 faces)
+  function bushGeo(kind) {
+    const b = new Cards(1.2, 0.66), R = rng(5347 + kind * 11), he = [0.2, 0.225, 0.13], fa = [0.142, 0.195, 0.108];
+    const L = kind ? [[-0.1, 0.06, 0.29, 0.5, 0], [0.32, -0.16, 0.22, 0.6, 1], [0.14, 0.38, 0.2, 0.3, 0], [-0.42, -0.24, 0.17, 0.34, 0]] : [[0.12, -0.04, 0.28, 0.64, 1], [-0.3, 0.2, 0.24, 0.42, 0], [-0.2, -0.32, 0.2, 0.5, 1], [0.4, 0.3, 0.16, 0.28, 0]];
+    L.forEach(([x, z, r, h, heath], k) => {
+      const c = heath ? he : fa, o = [x, h * 0.2, z], a0 = R() * TAU; if (k < 2) b.core(x, h * 0.4, z, r * 0.74, h * 0.42, k ? 3 : 4, c, 1.75);
+      b.card([x, h * 0.86, z], [Math.cos(a0) * 0.35, 0.94, Math.sin(a0) * 0.35], r * 0.95, r * 1.05, R() * TAU, CE.shrub, vary(c, R, 0.08), 0.98, 1.14, o, 0.6, R() < 0.5);   // (its top closed)
+      const n = heath ? 9 : 8; for (let i = 0; i < n; i++) {
+        const u = i % 2, a = a0 + i / n * TAU + (R() - 0.5) * 0.5, tl = heath ? 0.3 + R() * 0.45 : 0.5 + u * 0.35 + R() * 0.25, q = heath ? 0.42 + (1 - u) * 0.42 : 0.86 - u * 0.36, y = h * (heath ? 0.36 + u * 0.36 : 0.32 + u * 0.36) + (R() - 0.5) * 0.05, g = clamp(y / 0.6, 0, 1), m = (heath ? 0.68 : 0.62) * (0.85 + R() * 0.35);
+        b.card([x + Math.cos(a) * r * q, y, z + Math.sin(a) * r * q], [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], r * m, Math.min(0.26, h * (heath ? 0.46 : 0.42)) * (0.9 + R() * 0.3), (R() - 0.5) * 0.7, heath ? CE.heath[i % 3 ? 0 : 1] : CE.shrub, vary(c, R, 0.14), 0.44 + 0.28 * g, 0.96 + 0.26 * g, o, 0.35, R() < 0.5);
+      }
+    });
+    return b.geometry();
+  }
+  function matGeo() {   // the knee-high scrub in the pasture, where the shared builder sets four green balls: a low hummock of broad leaves and heath, a fern by it (30 faces); high in the middle, so on a slope it never shows as a ring
+    const b = new Cards(1.6, 0.57), R = rng(5399), he = [0.195, 0.225, 0.125], sh = [0.15, 0.2, 0.11], o = [0, -0.3, 0];
+    const at = (a, r, y, tl, w, h, e, c, s0) => b.card([Math.cos(a) * r, y, Math.sin(a) * r], [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], w, h, (R() - 0.5) * 0.5, e, vary(c, R, 0.14), s0, 1.1, o, 0.5, R() < 0.5);
+    b.card([0.02, 0.48, -0.02], [0.1, 0.99, 0.05], 0.44, 0.42, 0.7, CE.shrub, vary(sh, R, 0.08), 1, 1.12, o, 0.6);
+    for (let i = 0; i < 7; i++) at(i / 7 * TAU + R() * 0.4, 0.44 + R() * 0.1, 0.22 + R() * 0.07, 0.5 + R() * 0.3, 0.36 + R() * 0.08, 0.4, CE.shrub, sh, 0.5);
+    for (let i = 0; i < 5; i++) at(i * 2.39996 + 0.5, 0.2 + i * 0.09, 0.42 - i * 0.03, 0.3 + R() * 0.35, 0.32, 0.27 + R() * 0.06, CE.heath[i % 2], he, 0.62);
+    at(0.44, 0.72, 0.12, 0.76, 0.4, 0.24, CE.fern, [0.2, 0.28, 0.125], 0.8); at(3.7, 0.7, 0.12, 0.76, 0.38, 0.24, CE.fern, [0.2, 0.28, 0.125], 0.8);
     return b.geometry();
   }
   function lowGeo(kind) {   // the low forest's trees, leafy to the ground: 0 the faya and the laurel, 1 the tree heath on its thin twisted stems (~75 faces); 2 either far from the road (~35)
@@ -333,14 +360,14 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmAt;\nvarying vec2 vPmU;\nvarying vec3 vPmP;')
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = dFdx( vPmU ) * ' + AN.toFixed(1) + ', pmY = dFdy( vPmU ) * ' + AN.toFixed(1) + ';',
-          'float pmA = pmT.g * ( 1.0 + 0.28 * max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), dot( pmY, pmY ) ) ) ) );',
+          'float pmL = max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), dot( pmY, pmY ) ) ) ), pmA = pmT.g * ( 1.0 + 0.28 * pmL );',
           'vec3 pmN = normalize( cross( dFdx( vPmP ), dFdy( vPmP ) ) ); if ( pmT.g < 0.995 || pmA > 1.2 ) pmA *= smoothstep( 0.05, 0.3, abs( dot( pmN, normalize( vPmP ) ) ) );',   // (a card seen from its edge fades, so none stands out as a blade)
           'pmA = clamp( ( pmA - 0.5 ) / max( fwidth( pmA ), 0.001 ) + 0.5, 0.0, 1.0 ); if ( pmA < 0.2 ) discard; diffuseColor.a = pmA;',
-          'diffuseColor.rgb *= pmT.r / ' + AMEAN.toFixed(3) + ' * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );'].join('\n'))
+          'diffuseColor.rgb *= clamp( 1.0 + ( pmT.r / ' + AMEAN.toFixed(3) + ' - 1.0 ) * ( 1.0 + 0.24 * pmL ), 0.3, 1.5 ) * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );'].join('\n'))
         .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( 0.86, 0.84, 0.52 );\n#endif')
         .replace('reflectedLight.directDiffuse = ( gl_FrontFacing ) ? vLightFront : vLightBack;', 'reflectedLight.directDiffuse = vLightFront + vLightBack * 0.28;');
     };
-    m.extensions = { derivatives: true }; m.alphaToCoverage = true; m.customProgramCacheKey = () => 'ouCut-pmT2'; m.name = 'pmTree'; return m;
+    m.extensions = { derivatives: true }; m.alphaToCoverage = true; m.customProgramCacheKey = () => 'ouCut-pmT3'; m.name = 'pmTree'; return m;
   }
   /* the leaves on the crowns' soft clumps: sprays of leaves with dark gaps between them, 2.8 m a tile, laid on each clump from its own side; the
      clump's rim is ragged (what is gap in the picture is left out there). r = tone, b = how solid (this build's own materials only; a trunk or
@@ -850,9 +877,19 @@
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
       if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); walls(m, out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
     if (EM && out.dyn && out.dyn.wet && out.dyn.wet.ground) EM.color = out.dyn.wet.ground.color;   // (one colour for both: in the rain the strip darkens with the ground)
-    if (CARD && LOD.tier > 0) { let B = null;   // (NIZKA's levels of detail set their own shapes every frame, so the shared bushes stay there)
-      root.traverse((o) => { const g = o.geometry, m = o.material; if (!o.isInstancedMesh || !m || m === CARD || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'ouCut-pm' || !g.index || (g.index.count !== 360 && g.index.count !== 99)) return;
-        B = B || bushGeo(); const n = new THREE.BufferGeometry(); for (const k in B.attributes) n.setAttribute(k, B.attributes[k]); n.setIndex(B.index); n.boundingSphere = g.boundingSphere; o.geometry = n; o.material = CARD; g.dispose(); }); }
+    if (CARD && LOD.tier > 0) {   // (NIZKA's levels of detail set their own shapes every frame, so the shared bushes stay there)
+      const B = {}, seen = new Set(), HUE = [[0.86, 0.9, 0.96], [1.12, 1, 0.92], [1.12, 1.04, 0.93], [0.92, 1.06, 0.98], [1, 0.95, 0.9]]; let nm = 0;
+      root.traverse((o) => { const g = o.geometry, m = o.material; if (!o.isInstancedMesh || !m || m === CARD || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'ouCut-pm' || !g.index) return;
+        const C = g.attributes.color, k = g.index.count, green = C && C.getY(0) > C.getX(0) * 1.12;
+        if (!green && k === 297 && !seen.has(C)) { seen.add(C); for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * 0.79, C.getY(i) * 0.96, C.getZ(i) * 0.9); C.needsUpdate = true; }   // (the small stones: basalt, not mauve)
+        if (!green || (k !== 360 && k !== 240)) return;
+        const e = k === 240 ? 2 : nm++ % 2, G = B[e] = B[e] || (e === 2 ? matGeo() : bushGeo(e)), n = new THREE.BufferGeometry(); for (const q in G.attributes) n.setAttribute(q, G.attributes[q]); n.setIndex(G.index); n.boundingSphere = g.boundingSphere; o.geometry = n; o.material = CARD; g.dispose();
+        if (seen.has(o.instanceMatrix)) return; seen.add(o.instanceMatrix); const M = o.instanceMatrix.array, K = o.instanceColor && o.instanceColor.array;
+        for (let i = 0; i < o.count; i++) {   // each of its own size (never wider than the shared builder's place for it) and hue: dark, olive, dry, fresh
+          const p = i * 16, h = (v) => { const t = Math.sin(M[p + 12] * 12.9898 + M[p + 14] * 78.233 + v * 37.719) * 43758.5453; return t - Math.floor(t); }, w = 0.62 + 0.38 * h(1), y = (0.72 + 0.34 * h(2)) * (0.6 + 0.4 * w), H = HUE[Math.floor(h(3) * 4.999)], l = 0.86 + 0.3 * h(4);
+          for (let q = 0; q < 3; q++) { M[p + q] *= w; M[p + 4 + q] *= y; M[p + 8 + q] *= w; if (K) K[i * 3 + q] *= H[q] * l; }
+        }
+        o.instanceMatrix.needsUpdate = true; if (K) o.instanceColor.needsUpdate = true; }); }
     if (CARD) {   // the cards' shadow: the leaves cut out of it too; on the low details the shared shadow copy of a tree (a diamond) gets four crossed sprays instead
       const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: AT, alphaTest: 0.4, side: THREE.DoubleSide }), cards = new Map(), card = CARD; CARD = null;
       root.traverse((o) => { if (o.isInstancedMesh && o.material === card) { o.customDepthMaterial = dm; cards.set(o.instanceMatrix, o.geometry); } });
@@ -874,13 +911,13 @@
       const both = (u, ext, col, a, f) => { for (const o of [0, W, -W]) { if (u + o + ext < 0 || u + o - ext > W) continue; for (const [x, st] of [[C, col], [A, `rgba(255,255,255,${a})`]]) { if (!st) continue; x.save(); x.translate(u + o, 0); x.fillStyle = x.strokeStyle = st; f(x); x.restore(); } } };
       const rgb = (c, m) => `rgb(${c.map(v => Math.max(0, Math.min(255, v * m)) | 0).join()})`, blob = (x, y, rx, ry, n, p) => { x.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU, q = p[i % p.length]; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rx * q, y + Math.sin(a) * ry * q); } x.closePath(); x.fill(); };
       const soft = (u, y, rx, ry, a) => both(u, rx, null, 1, (x) => { x.scale(rx, ry); const g = x.createRadialGradient(0, y / ry, 0, 0, y / ry, 1); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-1, y / ry - 1, 2, 2); });
-      const SAND = [146, 131, 107], SOIL = [104, 91, 72], GR = [[78, 104, 48], [92, 116, 56], [66, 90, 42], [108, 118, 66], [126, 123, 80]], ST = [[150, 142, 130], [122, 118, 114], [96, 94, 96], [140, 118, 94], [172, 160, 140]];
+      const SAND = [139, 131, 106], SOIL = [97, 91, 69], GR = [[78, 104, 48], [92, 116, 56], [66, 90, 42], [108, 118, 66], [126, 123, 80]], ST = [[146, 142, 129], [119, 118, 112], [94, 94, 93], [131, 119, 94], [166, 160, 139]];
       for (const v of [0, 1]) {
         const y0 = v * h, Y = (m) => y0 + (EW + m) * k, n = v ? 1 : 0; for (const x of [C, A]) { x.save(); x.beginPath(); x.rect(0, y0, W, h); x.clip(); }
         // where along the tile the edge is worn bare (1) and where the grass grows up to it and over it (0), in stretches of half a metre to three metres
         const f = [R() * TAU, R() * TAU, R() * TAU], bare = (u) => clamp(0.5 + 0.5 * Math.sin(u / W * TAU + f[0]) + 0.36 * Math.sin(u / W * TAU * 3 + f[1]) + 0.24 * Math.sin(u / W * TAU * 7 + f[2]), 0, 1), at = (b) => { let u = 0; for (let t = 0; t < 9; t++) { u = R() * W; if (R() < (b ? bare(u) : 1 - bare(u)) + 0.05) break; } return u; };
         C.fillStyle = rgb(SAND, 1); C.fillRect(0, y0, W, (EW + 0.04) * k); C.fillStyle = rgb(SOIL, n ? 1.2 : 0.95); C.fillRect(0, Y(0.04), W, h);
-        for (let i = 0; i < 1500; i++) { const y = y0 + R() * h, u = R() * W, m = 0.8 + R() * 0.42; C.globalAlpha = 0.3; both(u, 14, rgb(y < Y(0) ? SAND : n ? [138, 122, 98] : SOIL, m), 0, (x) => { if (x === C) blob(x, y, 3 + R() * 11, 1.5 + R() * 4, 6, [1]); }); C.globalAlpha = 1; }
+        for (let i = 0; i < 1500; i++) { const y = y0 + R() * h, u = R() * W, m = 0.8 + R() * 0.42; C.globalAlpha = 0.3; both(u, 14, rgb(y < Y(0) ? SAND : n ? [129, 122, 97] : SOIL, m), 0, (x) => { if (x === C) blob(x, y, 3 + R() * 11, 1.5 + R() * 4, 6, [1]); }); C.globalAlpha = 1; }
         // cover: the dust thins out over the asphalt in drifts, the soil and the gravel end in the grass in patches
         for (let i = 0; i < (n ? 150 : 110); i++) soft(at(1), Y(-0.02 - 0.46 * R() * R()), 34 + R() * 90, 8 + R() * 22, 0.2 + R() * 0.28);
         for (let i = 0; i < (n ? 190 : 140); i++) { const u = at(1); soft(u, Y(0.03 + (n ? 0.85 : 0.62) * (0.2 + 0.8 * bare(u)) * Math.pow(R(), 1.2)), 22 + R() * 42, 12 + R() * (n ? 26 : 18), 0.66); }
