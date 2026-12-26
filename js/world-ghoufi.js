@@ -226,8 +226,13 @@
     rows.forEach((r, k) => { r.a = Math.min(Math.max(As[k], -h), -4); r.b = Math.max(Math.min(Bs[k], h), 4); });
     return rows;
   }
-  // how far (x, z) is out of the river's bed (negative: in it), from the nearest row
-  const bedOut = (x, z) => { let e = 1e9; for (const r of RL) { const m = (r.a + r.b) / 2, d = Math.hypot(x - r.x - r.nx * m, z - r.z - r.nz * m) - (r.b - r.a) / 2; if (d < e) e = d; } return e; };
+  // how far (x, z) is out of the river's bed (negative: in it), from the nearest row; the rows are kept in cells of 16 m, each with the rows that come within 24 m of it (none: 1e9)
+  let BQ = null, BQL = null;
+  const bedOut = (x, z) => {
+    if (BQL !== RL) { BQ = new Map(); BQL = RL; for (const r of RL) { const m = (r.a + r.b) / 2, X = r.x + r.nx * m, Z = r.z + r.nz * m, d = (r.b - r.a) / 2 + 24;
+      for (let i = Math.floor((X - d) / 16); i <= Math.floor((X + d) / 16); i++) for (let j = Math.floor((Z - d) / 16); j <= Math.floor((Z + d) / 16); j++) { const k = i * 4096 + j, c = BQ.get(k); if (c) c.push(r); else BQ.set(k, [r]); } } }
+    let e = 1e9; const c = BQ.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)); if (!c) return e;
+    for (const r of c) { const m = (r.a + r.b) / 2, d = Math.hypot(x - r.x - r.nx * m, z - r.z - r.nz * m) - (r.b - r.a) / 2; if (d < e) e = d; } return e; };
   function keepOut(push) {
     RL = riverLayout();
     for (let k = 0; k < RL.length; k += 2) { const r = RL[k], m = (r.a + r.b) / 2; push(r.x + r.nx * m, r.z + r.nz * m, (r.b - r.a) / 2 + 3); }
@@ -655,22 +660,22 @@
     // the beds wave, and break back unevenly from one block (a cell of the 2.5 m grid) to the next
     const J = new Float32Array(4096), rj = A.rng(4190), jt = (i, j) => J[((j & 63) << 6) | (i & 63)]; for (let k = 0; k < 4096; k++) J[k] = rj() - 0.5;
     const jag = (x, z) => { const u = (x - G.x0) / CS * 2, v = (z - G.z0) / CS * 2, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (jt(i, j) * (1 - a) + jt(i + 1, j) * a) * (1 - b) + (jt(i, j + 1) * (1 - a) + jt(i + 1, j + 1) * a) * b; };
-    const warp = (x, z) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(A.vrSlope(x, z) * 1.5, 0.38, 1);
+    const warp = (x, z, sl = A.vrSlope(x, z)) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(sl * 1.5, 0.38, 1);
     const low = B.map((b) => 0.92 * (1 - ss(1.8, 3.4, b.h * (1 - b.r))));   // (a low bed is a broken row of outcrops, a thick one a cliff)
     const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * 0.88 * B[k].s * (low[k] > 0 ? 1 - low[k] * ss(0.42, 0.62, vn(x / 5.2 + 11.1 * k, z / 5.2 + 5.7 * k)) : 1);
-    const near = placed.filter(p => p).concat([[-178.5, 726, 5]]), reach = (x, z) => {   // how much of the steps there is at (x, z); (the last place: right of the road at 1185 m one broad face turned from the sun lay on the slope like a grey sheet)
-      const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
-      let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, A.vrSlope(x, z)) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
-      if (ctx.excluded(x, z) || padAt(x, z) > 0) return 0; if (RL) a *= ss(2, 7, bedOut(x, z));
-      for (const p of near) { const q = Math.hypot(p[0] - x, p[1] - z) - p[2]; if (q < 5) a *= ss(1.2, 5, q); }
-      return a; };
-    SKIN.h = (x, z) => { const y = gH(x, z), a = reach(x, z); if (a <= 0) return y; const g = y + warp(x, z), k = bedIdx(g), b = B[k], f = (g - Math.floor(g / BEDP) * BEDP - b.b) / b.h; return y + a * amp(k, x, z) * b.h * (Math.min(1, f / b.r) - f); };
-    const corner = (i, j) => {
-      const key = j * nx2 + i; let v = V.get(key); if (v) return v;
-      const x = G.x0 + i * CS / 2, z = G.z0 + j * CS / 2, y = gH(x, z), a = reach(x, z), w = warp(x, z), gx = (gH(x + 1.25, z) - gH(x - 1.25, z)) / 2.5, gz = (gH(x, z + 1.25) - gH(x, z - 1.25)) / 2.5;
-      let r = 0, g = 0, b = 0; if (a > 0) { const c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20); r = c[0]; g = c[1]; b = c[2]; }
-      v = { x, z, y, g: y + w, a, gx, gz, hx: gx + (warp(x + 1, z) - w), hz: gz + (warp(x, z + 1) - w), r, gr: g, b }; if (a <= 0) { const c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20); v.r = c[0]; v.gr = c[1]; v.b = c[2]; }
-      V.set(key, v); return v; };
+    const near = placed.filter(p => p).concat([[-178.5, 726, 5]]), reach = (x, z, sl) => {   // how much of the steps there is at (x, z), sl: the slope there; (the last place: right of the road at 1185 m one broad face turned from the sun lay on the slope like a grey sheet)
+      if (sl <= 0.16) return 0; const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
+      let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, sl) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
+      if (RL) a *= ss(2, 7, bedOut(x, z));
+      for (const p of near) { const dx = p[0] - x, dz = p[1] - z, m = p[2] + 5; if (dx * dx + dz * dz < m * m) a *= ss(1.2, 5, Math.hypot(dx, dz) - p[2]); }
+      return a <= 0 || ctx.excluded(x, z) || padAt(x, z) > 0 ? 0 : a; };
+    SKIN.h = (x, z) => { const y = gH(x, z), sl = A.vrSlope(x, z), a = reach(x, z, sl); if (a <= 0) return y; const g = y + warp(x, z, sl), k = bedIdx(g), b = B[k], f = (g - Math.floor(g / BEDP) * BEDP - b.b) / b.h; return y + a * amp(k, x, z) * b.h * (Math.min(1, f / b.r) - f); };
+    const corner = (i, j) => {   // a corner of the skin's grid with its share of the steps; the rest (fill) only once a step is drawn there
+      const key = j * nx2 + i; let v = V.get(key); if (v) return v; const x = G.x0 + i * CS / 2, z = G.z0 + j * CS / 2, sl = A.vrSlope(x, z);
+      V.set(key, v = { x, z, y: 0, g: 0, a: reach(x, z, sl), gx: 0, gz: 0, hx: 0, hz: 0, r: 0, gr: 0, b: 0, sl, on: false }); return v; };
+    const fill = (v) => { if (v.on) return; v.on = true;
+      const x = v.x, z = v.z, y = gH(x, z), w = warp(x, z, v.sl), gx = (gH(x + 1.25, z) - gH(x - 1.25, z)) / 2.5, gz = (gH(x, z + 1.25) - gH(x, z - 1.25)) / 2.5, c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20);
+      v.y = y; v.g = y + w; v.gx = gx; v.gz = gz; v.hx = gx + (warp(x + 1, z) - w); v.hz = gz + (warp(x, z + 1) - w); v.r = c[0]; v.gr = c[1]; v.b = c[2]; };
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
     const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
     const sunny = (nx, ny, nz) => -0.496 * nx + 0.744 * ny - 0.449 * nz;   // how squarely the afternoon sun meets a face
@@ -691,7 +696,7 @@
     };
     const cut = (poly, L, lo, hi) => { for (let q = 0; q < poly.length; q++) { const u = poly[q], v = poly[(q + 1) % poly.length]; if (u.g <= L) lo.push(u); if (u.g >= L) hi.push(u); if ((u.g < L && v.g > L) || (u.g > L && v.g < L)) { const m = u.g < v.g ? mix(u, v, (L - u.g) / (v.g - u.g)) : mix(v, u, (L - v.g) / (u.g - v.g)); m.g = L; lo.push(m); hi.push(m); } } };
     const tri = (p, q, r) => {
-      if (p.a + q.a + r.a < 0.03) return;
+      if (p.a + q.a + r.a < 0.03) return; fill(p); fill(q); fill(r);
       let poly = [p, q, r]; const lo = Math.min(p.g, q.g, r.g), top = Math.max(p.g, q.g, r.g); let base = Math.floor(lo / BEDP) * BEDP, k = bedIdx(lo), part = B[k].s && lo - base < B[k].b + B[k].r * B[k].h ? 0 : 1;
       for (let guard = 0; guard < 40; guard++) {
         const L = base + B[k].b + (part ? B[k].h : B[k].r * B[k].h);
