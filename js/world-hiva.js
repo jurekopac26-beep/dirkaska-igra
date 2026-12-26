@@ -21,8 +21,8 @@
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng,
     sstep, valueNoise2, vary
   } = API;
-  let T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T } = API); });
+  let LOD, T;   // (World's, for the build under way)
+  API.sync.push(() => { ({ LOD, T } = API); });
   const HAS_GLB = true;   // (assets/landmarks/hiva.glb and hiva-far.glb are in the repository: World.znamenitost fetches them)
   // the two minarets inside the walls (OSM nodes, the track's frame: metres from the start line, x east, z south): [x, z, height, base radius]
   const MINARETS = [[153.6, -109.7, 29, 7.1, 'short'], [332.6, 84.3, 48.8, 4.75, 'tall']];   // (as tools/znamenitost/hiva.py: the tall one's shaft to the gallery, ~56 m to the tip)
@@ -92,6 +92,15 @@
       const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
     }
     geo.setAttribute('hvL', new THREE.BufferAttribute(A, 4)); return geo;
+  }
+  function hvGrid(C, dx, dz) {   // the plants of an IChunks in chunks on a grid moved by (dx, dz) metres: the same plants, other groups
+    const M = new Map();
+    for (const L of C.map.values()) for (let q = 0; q < L.length; q += 9) {
+      const key = Math.floor((L[q] + dx) / C.size) + ',' + Math.floor((L[q + 2] + dz) / C.size);
+      let t = M.get(key); if (!t) M.set(key, t = []);
+      for (let j = 0; j < 9; j++) t.push(L[q + j]);
+    }
+    C.map = M;
   }
   /* the leaves over the clumps (256 px = 3.2 m, tileable): R how light, G how warm each leaf is; the gaps between the twigs dark. hvMean: R's mean */
   function hvLeafTex() {
@@ -622,7 +631,7 @@
        yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     const tMat = hvTreeMat(ownTex(hvLeafTex()), WIND);
-    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k), tMat, 128));   // (by 128 m: the thick scrub at the foot of the wall is drawn only where it is in view)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k), tMat, k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
@@ -660,6 +669,7 @@
       for (let q = 0; q + 3 < fl.length; q += 2) { const dx = fl[q + 2] - fl[q], dz = fl[q + 3] - fl[q + 1], len = Math.hypot(dx, dz);
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
           plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
+    for (const k of [0, 1, 2, 4]) hvGrid(TK[k], 100, 120);   // (the start lies by the corner of four chunks, (0, 0): each kind of tree would be drawn four times there)
     for (let k = 0; k < 6; k++) TK[k].addTo(root, true);   // (the herbs, 6, with the roadside's plants below)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
@@ -772,7 +782,7 @@
       API.Chunks = class extends Ch { get(x, z) { return trdo(x, z) ? nikjer.get(x, z) : mehka(super.get(x, z)); } };
       try { rob = World.ext.hivaRob({ scen: { get: (x, z) => trdo(x, z) ? nikjer.get(x, z) : mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
     }
-    TK[6].addTo(sceneryGroup, true);
+    TK[6].addTo(sceneryGroup, LOD.tier > 0);   // (NIZKA: the herbs cast no shadow)
     G.col = G.cov = P.edge = null;   // (build only)
     {   // the houses and the low walls in clay and brick (hvWallMat reads the chunks' uv as hvA)
       const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
