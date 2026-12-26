@@ -1,4 +1,4 @@
-/* Vehicle 'zrcalni' — ZRCALNI VLAK: a road train (docs/zrcalni-vlak.md). A black bonneted off-road tractor (the KAMEN PUŠČAVA's cab and
+/* Vehicle 'zrcalni' — ZRCALNI VLAK: a road train (docs/zrcalni-vlak.md). A silver bonneted off-road tractor (the KAMEN PUŠČAVA's cab and
    running gear, its service body off: a fifth wheel over its rear axle, two chrome stacks behind the cab, the grille guard), a
    mirror-polished stainless tank semi-trailer on its fifth wheel, a dolly behind that one (a B-dolly:
    two drawbars hold it in line with the first tank; its own fifth wheel) and a second mirror tank on the dolly. Two joints: the tractor's
@@ -123,7 +123,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 
   VEHICLE_DEFS.push({
     id: 'zrcalni', name: 'ZRCALNI VLAK', cat: 'tovornjaki', ord: 4, drive: 'AWD',
-    desc: 'Cestni vlak: črna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.',
+    desc: 'Cestni vlak: srebrna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.',
     phys: { mass: 7000, a: 2, b: 2.2, kI: 1.75, kw: 1000, redline: 2600, idle: 600, gears: [6, 4.7, 3.7, 2.95, 2.4, 1.95, 1.6, 1.33, 1.13, 1], final: 4.31, rw: 0.65, cDrag: 1.0, len: 6.3, wid: 2.5, steerMax: 0.55,
       tracK: 0.55, brakeK: 0.7, spinK: 0.4, loose: 1.3, looseDrag: 0.4, landV: 13, dmgK: 0.55, vLim: 140, sway: 1.6 },
     arc: { amax: 1.0, kv: 1.8, rmin: 9 },   // (as the TITAN CISTERNA's: what its axles hold with the kingpin's push, tlHoldSet)
@@ -192,8 +192,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hi: true,                  // (Visoki: the wheels' and the inner block's finer parts: the underbody, the cabin, the engine bay; the shell as on Normalni)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block over a big vehicle's 1200: the cabin, the straight six with its turbo, pipes, radiator and batteries, and the underbody; drawn only once the bonnet opens or a part is off)
       build(K) {
-        const BLACK = K.rgb(0x0c0d0f);   // (the cab's black: always black, whatever the paint; the livery's stripe stays the player's)
-        const P = BLACK, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, D = [0.15, 0.15, 0.16], FRM = [0.19, 0.19, 0.2], STL = [0.34, 0.35, 0.37];
+        const SILVER = K.rgb(0xc9cdd2);   // (the cab and tractor silver, whatever the paint (17. 12.: no black cars); the livery's stripe stays the player's)
+        const P = SILVER, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, D = [0.15, 0.15, 0.16], FRM = [0.19, 0.19, 0.2], STL = [0.34, 0.35, 0.37];
         const AL = [0.62, 0.63, 0.62], RED = K.rgb(0xd8261c), PD = K.shade(P, 0.8);
         const side = (sd) => sd < 0 ? '-z' : 'z';
         // ---- the cab: the doors (side and window) in their parts, glass in the door and the windscreen; the roof's crown in the stripe ----
