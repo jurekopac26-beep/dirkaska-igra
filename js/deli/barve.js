@@ -131,7 +131,9 @@
 
   // ================================================================ crte: racing stripes over the top
   // each option: its bands across [z0, z1] (mirrored), the colour of each (S: the stripes' own), the sheen (DELI.dress: STRIPE_FIN)
-  function crte(K, n, m) {
+  const FINE = { kolibri: 1, raketa: 1, jastreb: 1, postri: 1, pokrogli: 1, pobli: 2, pmestni: 2 };   // (a finely cut body: the factory set's flash shorter, 2 without the chrome edge: under 300 triangles)
+  const NARROW = { gad: 0.056, jastreb: 0.056, hrosc: 0.05 };   // (the narrow pair wider on the cars with stripes of their own)
+  function crte(K, n, m, M) {
     // (16 patterns that tell apart at a glance: centre, outboard, offset, tapered, full-width, bonnet-only, chequered, along the sides,
     // diagonal; mounts.crte.z the outboard band beside the bonnet's scoop, the centre ones run over it)
     const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K, m.up ? { up: m.up } : undefined), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
@@ -155,13 +157,13 @@
     const SX = m.sx || [-1.48, 1.45], DY = m.dy || 0, side = (y0, y1, col, x0, x1) => ly.side(rect(x0 == null ? SX[0] : x0, y0 + DY, x1 == null ? SX[1] : x1, y1 + DY), col, 0.006);   // (sx: the bands along the sides only that far; dy: on a tall side)
     const zo = Z[0], zi = Z[1];
     switch (n) {
-      case 1: band(0.07, 0.11, S); break;                                                       // ozki črti: a narrow pair in the middle
+      case 1: band(0.07, 0.07 + (NARROW[M && M.id] || 0.04), S); break;                                                       // ozki črti: a narrow pair in the middle
       case 2: band(zo + 0.02, zi - 0.04, S); break;                                             // široki črti: a wide pair outboard
       case 3: band(0.035, 0.05, BLK); band(0.05, 0.15, S); band(0.15, 0.165, BLK); break;     // črte z robom: a centre pair, black edges
       case 4: band(-0.16, 0.16, S, { one: true }); band(0.16, 0.19, BLK); break;               // dvobarvne: one broad band, black beside it
       case 5: band(-zi + 0.02, -zo, S, { one: true }); break;                                   // folija: one stripe off-centre, on the left
       case 6: band(-0.025, 0.025, S, { one: true }); band(0.07, 0.1, S); band(0.14, 0.155, S); break;   // folija z robom: three in the middle, the outer thinner
-      case 7: side(0.6, 0.66, S); side(0.68, 0.7, S); break;                                    // kovinska folija: two bands along the sides
+      case 7: { const h = Math.min(0.14, zi * 0.5); band(-h, h, S, { one: 1 }); band(h + 0.03, h + 0.055, S); break; }   // kovinska folija: one broad stripe down the middle, a thin line each side
       case 8: { const y1 = m.slash || 0.84, dx = m.slash ? 0.35 * (y1 - 0.55) / 0.29 : 0.35;   // (slash: their top lower, as steep: under a door's glass that starts at the belt)
         for (const [x0, w] of [[0.55, 0.12], [0.3, 0.06]]) ly.side([[x0, 0.55 + DY], [x0 + w, 0.55 + DY], [x0 + w - dx, y1 + DY], [x0 - dx, y1 + DY]], S, 0.006); band(0.07, 0.15, S, { x: [0.82, 9] }); break; }   // odsevna: diagonal slashes on the doors
       case 9: taper(0.2, 0.2, 0.04, S); break;                                                  // lakirani črti: a pair narrowing from the nose to the tail
@@ -173,14 +175,16 @@
         for (let i = 0; i < k; i++) for (let j = 0; j < 2; j++) ly.top(rect(runR[0] + i * d, -0.1 + j * 0.1, runR[0] + (i + 1) * d, j * 0.1), (i + j) % 2 ? BLK : WHT, 0.007);
         band(0.1, 0.115, S, { x: [runR[0], runR[1]] }); band(0.04, 0.12, S, { x: [0.82, 9] }); break; }
       case 15: band(0.12, 0.3, S, { one: true }); band(0.33, 0.37, S, { one: true }); break;   // večplastne: a wide and a narrow stripe off-centre, on the right
-      case 16: band(zo + 0.005, zo + 0.012, CHR); band(zo + 0.012, zi - 0.02, S); side(0.6, 0.64, S, -0.33, 0.77); break;   // tovarniške: a wide pair, a chrome line along its outer edge, a flash along the doors
+      case 16: { const a = Math.max(0.01, zo - 0.13), b = zi - 0.02; band(a, b - 0.012, S); const f = FINE[M && M.id] || 0; if (f < 2) band(b - 0.012, b, CHR, { x: [0.6, 9] });   // tovarniške: a pair twice as broad, edged in chrome on the bonnet, a broad flash along the whole sides
+        side(0.58, 0.68, S, f ? Math.max(SX[0], -0.8) : null, f ? Math.min(SX[1], 0.8) : null); break; }
     }
   }
 
   // ================================================================ nalepke: decals
   // each in two layers (a dark outline a little bigger under it, or flames' yellow cores over their red), cut clean, laid flat on the paint
   const grow = (P, k, cu, cv) => { const n = P.length, c = cu != null ? [cu, cv] : [P.reduce((a, q) => a + q[0], 0) / n, P.reduce((a, q) => a + q[1], 0) / n]; return P.map(([u, v]) => [c[0] + (u - c[0]) * k, c[1] + (v - c[1]) * k]); };
-  function nalepke(K, n, m) {
+  const STARS = { miska: 2, jastreb: 3, blisk: 2 };   // (stars along the sides too: cars with decals of their own)
+  function nalepke(K, n, m, M) {
     const ly = layer(K, m), S = K.strp, sd = m.side || [[-0.33, 0.77]], Y = m.y || [0.55, 0.84], H = m.hood, RF = m.roof, y0 = Y[0], y1 = Y[1], ym = (y0 + y1) / 2, yh = y1 - y0;
     const door = sd[0], fen = sd[1] || sd[0], qua = sd[2] || sd[0];
     const RD = [0.86, 0.14, 0.05], OR = [1, 0.5, 0.06], YE = [1, 0.88, 0.2];
@@ -199,9 +203,12 @@
       case 2: outlined(sideP, [[door[0] + 0.12, y1 - 0.02], [door[0] + 0.42, y1 - 0.02], [door[0] + 0.33, ym + 0.03], [door[0] + 0.5, ym + 0.03], [door[0] + 0.18, y0 + 0.01], [door[0] + 0.27, ym - 0.03], [door[0] + 0.1, ym - 0.03]], YE, 1.1); break;   // strela: a lightning bolt on each door
       case 3: { const u0 = fen[0] + 0.08; sideP(rect(u0 - 0.02, ym - 0.13, u0 - 0.008, ym + 0.11), BLK, 0.008); chq(sideP, u0, u0 + 0.26, ym - 0.02, ym + 0.11, 6, 3, 0.25); break; }   // mala šahovnica: a chequered flag on its pole
       case 4: fire(sideP, fen[0] + 0.02, fen[1] - 0.05, y0 + yh * 0.12, y1 - yh * 0.12, 3, 1); break;   // majhni plameni: flames out of the front wheel arches
-      case 5: hoodSide((x0, x1, z0, z1) => starO(topP, (x0 + x1) / 2, (z0 + z1) / 2, Math.min(x1 - x0, z1 - z0) * 0.42, Math.PI / 2, S)); break;   // zvezda: a big star each side of the scoop
+      case 5: hoodSide((x0, x1, z0, z1) => starO(topP, (x0 + x1) / 2, (z0 + z1) / 2, Math.min(x1 - x0, z1 - z0) * 0.42, Math.PI / 2, S));
+        for (const [a, b] of [door, fen, qua].slice(0, STARS[M && M.id] || 0)) starO(sideP, (a + b) / 2, ym, yh * 0.43, Math.PI / 2, S); break;   // zvezda: a big star each side of the scoop
       case 6: hoodSide((x0, x1, z0, z1) => fire(topP, x1, x0 + 0.15, z0 + 0.02, z1 - 0.01, 2, 2)); break;   // plameni: flames back from the bonnet's nose
-      case 7: hoodSide((x0, x1, z0, z1) => chq(topP, x1 - 0.16, x1 - 0.02, z0, z1, 3, 8)); break;   // šahovnica: a chequered band across the bonnet's nose
+      case 7:   // šahovnica: a chequered band across the bonnet's nose and one across the roof
+        hoodSide((x0, x1, z0, z1) => { const w = Math.min(0.24, x1 - x0 - 0.04); chq(topP, x1 - 0.02 - w, x1 - 0.02, z0, z1, 4, Math.max(2, Math.round((z1 - z0) / 0.06))); });
+        if (RF) { const w = Math.min(0.3, (RF.x[1] - RF.x[0]) * 0.6), c = (RF.x[0] + RF.x[1]) / 2; chq(ly.top, c - w / 2, c + w / 2, -0.32, 0.32, 4, 8); } break;
       case 8: hoodSide((x0, x1, z0, z1) => outlined(topP, [[x1 - 0.03, z0 + 0.02], [x1 - 0.03, z0 + 0.12], [(x0 + x1) / 2 + 0.04, z0 + 0.1], [(x0 + x1) / 2 + 0.06, z1 - 0.02], [x0 + 0.04, z1 - 0.03], [(x0 + x1) / 2 - 0.04, (z0 + z1) / 2 + 0.03], [(x0 + x1) / 2 - 0.06, z0 + 0.04]], YE, 1.08)); break;   // velika strela
       case 9: fire(sideP, door[1] - 0.02, door[0] + 0.02, y0 + 0.02, y1 - 0.02, 5, 1); break;   // plameni po bokih: flames along each side from the front of the door
       case 10: { const b = m.band || [qua[0] + 0.05, fen[1] - 0.05]; sideP(rect(b[0], y1 - 0.15, b[1], y1 - 0.14), S, 0.008); chq(sideP, b[0], b[1], y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it (m.band: its ends)
