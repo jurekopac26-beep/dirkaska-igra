@@ -10,7 +10,7 @@
   const API = World.api, LK = World.vrsteLiki, ownRnd = API.ownRnd, D = typeof VRSTE_DATA === 'undefined' ? { skupno: {}, proge: {} } : VRSTE_DATA;
   const IZKLOP = typeof location !== 'undefined' && /[?&]vrste=0\b/.test(location.search);
   const LUC = 1.5;   // (listje prepušča svetlobo: krošnja iz ploskev je v povprečju enako svetla kot prejšnja gladka, izmerjeno na posnetkih)
-  const DOMET = [55, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
+  const DOMET = [40, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
   let S = null, Z = { grm: [], makija: [] }; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; });
@@ -63,12 +63,24 @@
       .replace('#include <shadowmap_vertex>', SENCA);
     pike(sh, 'vrT >= vVr');
   }
+  // senca drevesa: silhueta krošnje (K višin, poln lik brez slike), obrnjena proti soncu; štirje stolpci so štiri višine sonca, smer sonca je iz matrike kamere sence (kosi dreves niso zasukani)
+  function senca(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uMere; attribute vec4 vrx, vry;').replace('#include <begin_vertex>', ['vec3 vrS = normalize( vec3( modelViewMatrix[ 0 ].z, modelViewMatrix[ 1 ].z, modelViewMatrix[ 2 ].z ) );',
+      'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz ), vrD = max( length( vrS.xz ), 0.001 ); vec2 vrH = vrS.xz / vrD;',
+      'float vrE = clamp( atan( vrS.y, vrD ), 0.0, 1.5 ), vrL = vrE < 0.195 ? 0.05 : vrE < 0.51 ? 0.34 : vrE < 0.915 ? 0.68 : 1.15;',
+      'vec4 vrK = vrE < 0.195 ? vec4( 1.0, 0.0, 0.0, 0.0 ) : vrE < 0.51 ? vec4( 0.0, 1.0, 0.0, 0.0 ) : vrE < 0.915 ? vec4( 0.0, 0.0, 1.0, 0.0 ) : vec4( 0.0, 0.0, 0.0, 1.0 );',
+      'vec3 vrR = vec3( vrH.y, 0.0, - vrH.x ), vrU = vec3( - vrH.x * sin( vrE ), cos( vrE ), - vrH.y * sin( vrE ) );',
+      'float vrV = mix( - uMere.x * sin( vrL ), uMere.y * cos( vrL ) + uMere.x * sin( vrL ), dot( vry, vrK ) ) * clamp( cos( vrE ) / cos( vrL ), 0.7, 1.4 ) * vrY;',
+      'vec3 vrP = vrR * ( dot( vrx, vrK ) * 2.0 - 1.0 ) * ( instanceMatrix[ 0 ].z > 0.0 ? - 1.0 : 1.0 ) * uMere.x / uMere.z * vrX + vrU * vrV + vrS * 0.6 * uMere.y * vrY * sin( vrE );',   // (ravnina skozi sredino krošnje)
+      'vec3 transformed = vec3( dot( vrP, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrP.y / vrY, dot( vrP, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );'].join('\n'));
+  }
   function snov(ic, V, hook, ime, map, k, side) {   // (dodatek stare snovi ostane, npr. izrez krošenj pred avtom: ouCutMat)
     const st = S, stara = ic.mat, prev = stara.onBeforeCompile, kljuc = stara.customProgramCacheKey ? stara.customProgramCacheKey() : '', m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side });
     m.color.copy(stara.color).multiplyScalar(k); m.name = ime;
     m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uVrW = st.wind; hook(sh); if (prev) prev.call(stara, sh, r); };
     m.customProgramCacheKey = () => ime + '|' + kljuc; return m;
   }
+  const OBR = [0, 1 / 3, 2 / 3, 1];   // pasovi ploskve za daljavo: ko je slika znana, dobijo višine in širine obrisa krošnje (samo uv), da praznih vogalov ne riše
   const prazna = () => new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
   function nastavi(t, at) { t.image = { data: at.mip[0].data, width: at.N, height: at.N }; t.mipmaps = at.mip; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
   const atlas = (tier, s) => { const n = tier === 0 ? 128 : 256, k = s ? 's' + n : n; return TEX[k] || (TEX[k] = nastavi(prazna(), (s ? LK.siv : LK.atlas)(n))); };   // (ena slika listja za vse vrste in podrast; s: brez odtenka, za zasnežena drevesa)
@@ -135,13 +147,16 @@
     if (ZASNEZENE[v]) { m.list = [0.5, 0.56, 0.55]; m.lub = [0.31, 0.25, 0.2]; }
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
     return ownRnd(() => {
-      const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp }); g.siv = ZASNEZENE[v];
+      const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp, redko: S.tier === 0 }); g.siv = ZASNEZENE[v];
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
       // (ploskev slike ima pravo višino in širino: po meri mreže štejejo drevesa zvok gozda in živali, World.woods, ter sončni žarki, sunWood; riše jo senčilnik po uv; bližnja kopija se ne šteje še enkrat)
-      V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F([-m.R, 0, 0, m.R, 0, 0, m.R, m.H, 0, -m.R, m.H, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
+      V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F(OBR.flatMap(y => [-m.R, m.H * y, 0, m.R, m.H * y, 0])), new F(OBR.flatMap(() => [...no, ...no])), new F(OBR.flatMap(() => [...l, ...l])), new F(OBR.flatMap(y => [0, y, 1, y])), new Uint16Array([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 4, 5, 7, 4, 7, 6]));
       V.near.attributes.color.jesen = jesen(v, 0); V.geo.attributes.color.jesen = jesen(v, 1); V.tex = prazna();
-      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier, ZASNEZENE[v]), LK.OJACENJE * LUC, THREE.DoubleSide);
+      V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier, ZASNEZENE[v]), LK.OJACENJE * LUC, g.dvo ? THREE.DoubleSide : THREE.FrontSide);
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { const C = im.instanceColor.array; osvetli(C, l); if (!ZASNEZENE[v]) umiri(C, l); if (ZASNEZENE[v]) for (let i = 0; i < C.length; i += 3) { const e = (C[i] + C[i + 1] + C[i + 2]) / 3; for (let f = 0; f < 3; f++) C[i + f] = e + (C[i + f] - e) * 0.15; } im.instanceColor.jesen = jesen(v, 2); } V.kosi.push({ im, cx, cz, r }); };
+      V.matS = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); V.matS.onBeforeCompile = (sh) => { sh.uniforms.uMere = V.mere; senca(sh); }; V.matS.customProgramCacheKey = () => 'vrSenca';
+      const nS = LK.visin(g.m), iS = [], polje = (n) => new THREE.BufferAttribute(new F(nS * 2 * n), n); for (let q = 0; q + 1 < nS; q++) iS.push(q * 2, q * 2 + 1, q * 2 + 3, q * 2, q * 2 + 3, q * 2 + 2); V.sA = { position: polje(3), vrx: polje(4), vry: polje(4) }; const iA = new THREE.BufferAttribute(new Uint16Array(iS), 1);   // (rob silhuete napolni drevesa(), ko so slike narejene)
+      V.senca = (sm) => { const G = sm.geometry; if (!G.boundingBox) G.computeBoundingBox(); for (const n in V.sA) G.setAttribute(n, V.sA[n]); G.setIndex(iA); sm.customDepthMaterial = V.matS; };   // (js/world.js, IChunks.addTo: mreža, ki se riše samo v senco; mere za štetje dreves ostanejo stare)
       S.ics.push(V); return V;
     });
   }
@@ -173,7 +188,7 @@
   function* drevesa(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
     const st = S; if (!st) return; const K = NAJVEC[st.tier], grp = ownRnd(() => new THREE.Group()); grp.name = 'vrste'; grp.matrixAutoUpdate = false;
     for (const V of st.ics) {
-      if (!V.kosi.length) continue; const q = LK.slike(V.g, 128, 128); nastavi(V.tex, q); (o.ownTex = o.ownTex || []).push(V.tex); V.mere.value.x = q.R; V.mere.value.y = q.H;   // (ownTex: js/render.js jo sprosti ob menjavi proge)
+      if (!V.kosi.length) continue; const q = LK.slike(V.g, 128, 128); nastavi(V.tex, q); (o.ownTex = o.ownTex || []).push(V.tex); V.mere.value.x = q.R; V.mere.value.y = q.H; const u = V.geo.attributes.uv; q.obris.y.forEach((y, i) => { const w = q.obris.x[i] / 2; u.setXY(i * 2, 0.5 - w, y); u.setXY(i * 2 + 1, 0.5 + w, y); }); u.needsUpdate = true; q.sen.forEach((z, k) => { for (let i = 0; i < z.x.length; i++) { V.sA.vrx.array[i * 4 + k] = z.x[i]; V.sA.vry.array[i * 4 + k] = z.y[i >> 1]; } }); V.sA.vrx.needsUpdate = V.sA.vry.needsUpdate = true;   // (ownTex: js/render.js jo sprosti ob menjavi proge)
       const im = V.im = ownRnd(() => new THREE.InstancedMesh(V.near, V.matN, K)); im.name = 'vrsta-' + V.v; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; grp.add(im); yield;
     }

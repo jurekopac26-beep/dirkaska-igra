@@ -160,11 +160,11 @@
   const CI = {}; IMENA.forEach((k, i) => { CI[k] = i; }); CI.gosto = CI.plasc;
   const nor = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
   class Lik {
-    constructor(m) { this.m = m; this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; this.o = []; }
+    constructor(m) { this.m = m; this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; this.o = []; this.dvo = false; }   // dvo: listi se vidijo tudi od zadaj (deblo, jedro in šopi proti kameri se ne)
     v(x, y, z, nr, c, u, v, s, b) { if (c === 'gosto') v *= 0.42; const r = CI[c], P = 0.012, B = b || this.m.list; this.p.push(x, y, z); this.n.push(nr[0], nr[1], nr[2]); this.u.push(((r % 4) + P + (1 - 2 * P) * u) / 4, (((r / 4) | 0) + P + (1 - 2 * P) * v) / 4); this.c.push(B[0] * s, B[1] * s, B[2] * s); this.o.push(0, 0, 0); return this.p.length / 3 - 1; }
     q(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
     // listna ploskev: središče, pol-vektorja (a po u, b po v), smer osvetlitve n, svetlost spodaj/zgoraj
-    pl(c, x, y, z, a, b, n, s0, s1) {
+    pl(c, x, y, z, a, b, n, s0, s1) { this.dvo = true;
       const k = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(([i, j, u, v]) => { const dx = a[0] * i + b[0] * j, dy = a[1] * i + b[1] * j, dz = a[2] * i + b[2] * j, l = Math.hypot(dx, dy, dz) || 1; return this.v(x + dx, y + dy, z + dz, nor(n[0] + dx / l * 0.45, n[1] + dy / l * 0.45, n[2] + dz / l * 0.45), c, u, v, j < 0 ? s0 : s1); });
       this.q(k[0], k[1], k[2], k[3]);
     }
@@ -175,7 +175,7 @@
       this.q(k[0], k[1], k[2], k[3]);
     }
     // veja ali list v prerezih: točke osi T, širine S, robova nižje za zv × širina; vsak prerez ima levi rob, os in desni rob
-    trak(c, T, S, zv, s0, s1, gor) {
+    trak(c, T, S, zv, s0, s1, gor) { this.dvo = true;
       const K = T.length; let pr = null;
       for (let k = 0; k < K; k++) { const A = T[Math.max(0, k - 1)], B = T[Math.min(K - 1, k + 1)], dx = B[0] - A[0], dz = B[2] - A[2], h = Math.hypot(dx, dz) || 1, sx = -dz / h, sz = dx / h, w = S[k] / 2, u = k / (K - 1), s = s0 + (s1 - s0) * u, t = T[k], g = gor == null ? 0.62 : gor, ox = dx / h * 0.5, oz = dz / h * 0.5;
         const v = [this.v(t[0] - sx * w, t[1] - zv * w, t[2] - sz * w, nor(ox - sx * 0.55, g, oz - sz * 0.55), c, u, 0, s * 0.96), this.v(t[0], t[1], t[2], nor(ox, g + 0.1, oz), c, u, 0.5, s * 0.88), this.v(t[0] + sx * w, t[1] - zv * w, t[2] + sz * w, nor(ox + sx * 0.55, g, oz + sz * 0.55), c, u, 1, s * 0.96)];
@@ -200,7 +200,7 @@
   const ZK = PI * (3 - Math.sqrt(5)), mes = (a, b, t) => a + (b - a) * t;
   // grozd listja: n šopov po elipsoidu (R vodoravno, h navpično) od vrha do dno × h pod sredino; vel = pol šopa : R, nag = nagib iz ravnine zaslona, vis = listje visi
   function grozd(L, r, cel, x, y, z, R, h, n, vel, s0, s1, nag, dno, vis) {
-    const f = r() * TAU, d0 = dno === undefined ? 0.35 : dno;
+    const f = r() * TAU, d0 = dno === undefined ? 0.35 : dno; if (L.m.redko) { n = Math.max(4, Math.round(n * 0.66)); vel *= 1.13; }   // (redko: raven NIZKA, manj in malo večji šopi)
     for (let k = 0; k < n; k++) {
       const Y = 1 - (k + 0.5) / n * (1 + d0), c = Math.sqrt(Math.max(0, 1 - Y * Y)), a = f + k * ZK, dx = Math.cos(a) * c, dz = Math.sin(a) * c, s = mes(s0, s1, (Y + d0) / (1 + d0));
       L.kar(cel, x + dx * R * 0.66, y + Y * h * 0.66, z + dz * R * 0.66, vel * R * (0.85 + r() * 0.3), vis ? (r() - 0.5) * 0.5 : r() * TAU, (r() - 0.5) * nag * 1.5, (r() - 0.5) * nag * 1.5, nor(dx, Y * 0.7 + 0.15, dz), s * 0.88, s * 1.04);
@@ -208,7 +208,7 @@
   }
   // veje v vencih okoli debla (iglavci, breza): P.K vencev, P.b vej v spodnjem, P.obl(t) doseg, P.dvig in P.povesi v dolžinah veje, P.sir pol širine
   // plašči gostega iglavca: P.K plaščev povešenih vej drug čez drugega, vsak iz sodega števila polj (celica plasc, izmenoma zrcaljena, da se veje stikajo), rob neenak
-  function plasci(L, r, m, P) {
+  function plasci(L, r, m, P) { L.dvo = true;
     const { H, R } = m, f = P.f === undefined ? m.foot : P.f, Y = k => mes(f, H * P.vrh, Math.pow(k / (P.K - 1), 0.92));
     for (let k = 0; k < P.K; k++) {
       const t = k / (P.K - 1), y = Y(k), h = (Y(k + 1) - y) * P.cez, n = 2 * Math.max(2, Math.round((P.b - t * P.manj) / 2)), f0 = k * 1.9 + r(), ro = R * P.obl(t) + 0.03 * H * (1 - 0.4 * t), V = [], s = P.s + 0.12 * t;
@@ -239,7 +239,7 @@
 
   // iglavec v vencih: smreka in jelka, macesen, vitka cedra, zasnežena smreka
   const iglavec = (L, r, m, P) => {
-    const { H, R, foot } = m; if (P.barva) m.list = m.list.map((x, i) => x * P.barva[i]); deblo(L, m, P.d || 0.014, H * 0.97, 5, r, 0);
+    const { H, R, foot } = m; if (m.redko && P.cez) P = Object.assign({}, P, { K: Math.max(5, Math.round(P.K * 0.72)), b: Math.max(4, P.b - 2) }); if (P.barva) m.list = m.list.map((x, i) => x * P.barva[i]); deblo(L, m, P.d || 0.014, H * 0.97, 5, r, 0);
     if (P.jedro) L.cev([[0, foot + 0.02 * H, 0], [0, mes(foot, H, 0.5), 0], [0, H * 0.92, 0]], [R * P.jedro, R * P.jedro * 0.62, R * 0.03], 6, m.list, 0.46, 0.72, 'gosto');
     (P.cez ? plasci : venci)(L, r, m, P); const w = 0.035 * H; for (const a of [0.4, 0.4 + PI / 2]) L.pl(P.cel, 0, H * 0.945, 0, [0, H * 0.055, 0], [Math.cos(a) * w, 0, Math.sin(a) * w], [0.2, 0.7, 0.2], 1.05, 1.05);
   };
@@ -393,7 +393,7 @@
       const n = nor(x * A, y, z * A); L.n[k] = n[0]; L.n[k + 1] = n[1]; L.n[k + 2] = n[2]; L.p[k] /= A; L.p[k + 2] /= A;
       for (let e = 0; e < 3; e++) L.c[k + e] = Math.min(1, L.c[k + e]);
     }
-    return { p: new Float32Array(L.p), n: new Float32Array(L.n), c: new Float32Array(L.c), u: new Float32Array(L.u), o: new Float32Array(L.o), i: new Uint16Array(L.i), m: M };
+    return { p: new Float32Array(L.p), n: new Float32Array(L.n), c: new Float32Array(L.c), u: new Float32Array(L.u), o: new Float32Array(L.o), i: new Uint16Array(L.i), dvo: L.dvo, m: M };
   }
 
   /* ---------------- 4. slike za daljavo ---------------- */
@@ -402,7 +402,7 @@
   const EL = [0.05, 0.34, 0.68, 1.15], AZ = [0.35, 0.35 + PI * 0.62], SVD = 110;   // (SVD: barva lista = 110 od 255, da je svetlo deblo lahko do 2,3-krat svetlejše)
   function slike(g, n, at) {
     const A = (g.siv ? siv : atlas)(at || 128), N = n * 4, F = new Float32Array(N * N * 4), pok = [], sred = [], m = g.m, a0 = m.asp, V = g.p.length / 3, X = new Float32Array(V), Y = new Float32Array(V), Z = new Float32Array(V), S = new Float32Array(V), GR = 1 / (SV * SREDNJA);
-    let R = 0, H0 = 0, H1 = 0; for (let k = 0; k < V; k++) { const o = Math.hypot(g.o[k * 3], g.o[k * 3 + 1]) * 0.8; R = Math.max(R, Math.hypot(g.p[k * 3], g.p[k * 3 + 2]) * a0 + o); H1 = Math.max(H1, g.p[k * 3 + 1] + o); } R *= 1.01; H1 *= 1.005;
+    const rob = new Float32Array(n * 2), sen = []; let R = 0, H0 = 0, H1 = 0; for (let k = 0; k < V; k++) { const o = Math.hypot(g.o[k * 3], g.o[k * 3 + 1]) * 0.8; R = Math.max(R, Math.hypot(g.p[k * 3], g.p[k * 3 + 2]) * a0 + o); H1 = Math.max(H1, g.p[k * 3 + 1] + o); } R *= 1.01; H1 *= 1.005;
     for (let c = 0; c < 8; c++) {
       const e = EL[c % 4], az = AZ[(c / 4) | 0], ce = Math.cos(e), se = Math.sin(e), hx = Math.sin(az), hz = Math.cos(az), W = n, H = n * 2, v0 = -R * se, v1 = H1 * ce + R * se, D = new Float32Array(W * H).fill(-1e9), C = new Float32Array(W * H * 3), ox = (c % 4) * W, oy = ((c / 4) | 0) * H;
       for (let k = 0; k < V; k++) { const x = g.p[k * 3] * a0, y = g.p[k * 3 + 1], z = g.p[k * 3 + 2] * a0, h = x * hx + z * hz, u = g.o[k * 3], v = g.o[k * 3 + 1], q = g.o[k * 3 + 2]; X[k] = ((x * hz - z * hx + u) / (2 * R) + 0.5) * W; Y[k] = (y * ce - h * se + v - v0) / (v1 - v0) * H; Z[k] = h * ce + y * se + q; S[k] = 0.86 + 0.18 * (g.n[k * 3 + 1] + 0.45 * (v * ce + q * se) / Math.max(1e-5, Math.hypot(u, v, q))); }
@@ -418,12 +418,36 @@
           D[o] = z; const s = (wa * S[a] + wb * S[b] + wq * S[q]) * GR; for (let f = 0; f < 3; f++) C[o * 3 + f] = P[k + f] * s * (wa * g.c[a * 3 + f] + wb * g.c[b * 3 + f] + wq * g.c[q * 3 + f]) / Math.max(0.02, m.list[f]);
         }
       }
-      let p = 0; const M = [0, 0, 0]; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = j * W + i, k = ((oy + j) * N + ox + i) * 4; if (D[o] < -1e8) continue; p++; F[k + 3] = 1; for (let f = 0; f < 3; f++) { F[k + f] = Math.min(2.3, C[o * 3 + f]); M[f] += F[k + f]; } }
+      let p = 0; const M = [0, 0, 0]; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = j * W + i, k = ((oy + j) * N + ox + i) * 4; if (D[o] < -1e8) continue; p++; rob[j] = Math.max(rob[j], Math.abs(i + 0.5 - W / 2) + 0.5); F[k + 3] = 1; for (let f = 0; f < 3; f++) { F[k + f] = Math.min(2.3, C[o * 3 + f]); M[f] += F[k + f]; } }
+      if (c < 4) sen.push(silhueta(D, W, H, visin(m)));
       pok.push(p / (W * H)); sred.push(M.map(x => x / Math.max(1, p)));
     }
-    return { N, mip: stopnje(F, N, 4, 2, pok, sred, SVD), R, H: H1, el: EL, az: AZ, sred, pok };
+    return { N, mip: stopnje(F, N, 4, 2, pok, sred, SVD), R, H: H1, el: EL, az: AZ, sred, pok, sen, obris: obris(rob, n / 2) };
+  }
+  // silhueta ene slike za senco na tleh: K višin (najprej tam, kjer se rob najbolj lomi), na vsaki levi in desni rob; vse od 0 do 1. Senca je tako poln lik brez slike: zaobljena, a poceni
+  const visin = (m) => m.redko ? 7 : 11;
+  function silhueta(D, W, H, K) {
+    let A = [], j0 = -1, j1 = 0, s = W / 2;
+    for (let j = 0; j < H; j++) { let n = 0; for (let i = 0; i < W; i++) if (D[j * W + i] > -1e8) n++; let a = s, b = s; if (n) { const t = n * 0.03; let k = 0; a = -1; for (let i = 0; i < W; i++) if (D[j * W + i] > -1e8) { if (++k > t && a < 0) a = i; if (k <= n - t) b = i + 1; } if (b <= a) b = a + 1; s = (a + b) / 2; if (j0 < 0) j0 = j; j1 = j; } A.push([a, b]); }
+    if (j1 <= j0) return { x: new Array(K * 2).fill(0.5), y: new Array(K).fill(0) };
+    A = A.map((q, j) => j <= j0 || j >= j1 ? q : [0, 1].map(e => (A[j - 1][e] + 2 * q[e] + A[j + 1][e]) / 4));
+    const V = [j0, j1]; while (V.length < K) { let naj = -1, kam = 0, kje = 0; for (let v = 0; v + 1 < V.length; v++) for (let j = V[v] + 1; j < V[v + 1]; j++) { const t = (j - V[v]) / (V[v + 1] - V[v]), P = A[V[v]], Q = A[V[v + 1]], e = Math.abs(A[j][0] - P[0] - (Q[0] - P[0]) * t) + Math.abs(A[j][1] - P[1] - (Q[1] - P[1]) * t); if (e > naj) { naj = e; kam = v + 1; kje = j; } } V.splice(kam || V.length, 0, kam ? kje : j1); }
+    return { x: V.flatMap(j => [A[j][0] / W, A[j][1] / W]), y: V.map((j, i) => (i ? j + 1 : j) / H) };
+  }
+  // obris vseh osmih slik skupaj (zrcalno enak, ker se slika tudi zrcali): NIV višin od 0 do 1 in pol širine tam; ploskev v igri ne riše praznih vogalov
+  const NIV = 4;
+  function obris(rob, pol) {
+    const n = rob.length, w = Array.from(rob, (q, j) => { let m = q; for (let d = -2; d <= 2; d++) m = Math.max(m, rob[j + d] || 0); return m ? Math.min(1, (m + 2) / pol) : 0; }), j0 = w.findIndex(q => q > 0), j1 = n - w.slice().reverse().findIndex(q => q > 0), h = j1 - j0; let naj = null;
+    for (let a = 1; a < 12; a++) for (let b = a + 1; b < 12; b++) {
+      const L = [j0, Math.round(j0 + h * a / 12), Math.round(j0 + h * b / 12), j1], P = [1, 1, 1, 1]; if (L[1] <= L[0] || L[2] <= L[1] || L[3] <= L[2]) continue;
+      for (let g = 0; g < 3; g++) for (const i of [0, 3, 1, 2]) { let m = 0.02;
+        for (const e of [i - 1, i]) if (e >= 0 && e < NIV - 1) { const x = e === i ? i + 1 : i - 1, D = L[x] - L[i]; for (let j = L[e]; j <= L[e + 1]; j++) { const t = (j - L[i]) / D, q = Math.max(w[j] || 0, w[j - 1] || 0); if (t < 0.999) m = Math.max(m, (q - P[x] * t) / (1 - t)); else if (P[x] < q) m = Math.max(m, 1); } }
+        P[i] = Math.min(1, m); }
+      let S = 0; for (let i = 0; i < NIV - 1; i++) S += (P[i] + P[i + 1]) / 2 * (L[i + 1] - L[i]) / n; if (!naj || S < naj.S) naj = { S, y: L.map(q => q / n), x: P };
+    }
+    return naj || { S: 1, y: [0, 0.33, 0.67, 1], x: [1, 1, 1, 1] };
   }
   const SREDNJA = 0.84;   // (povprečna svetlost listja v sliki; skupaj s SV da ojačenje 255 / 200 / 0,84 v snovi)
 
-  World.vrsteLiki = { atlas, siv, lik, slike, VRSTE, AT, EL, AZ, OJACENJE: 255 / SV / SREDNJA, OJACENJE_DALEC: 255 / SVD };
+  World.vrsteLiki = { atlas, siv, lik, slike, visin, VRSTE, AT, EL, AZ, OJACENJE: 255 / SV / SREDNJA, OJACENJE_DALEC: 255 / SVD };
 })();
