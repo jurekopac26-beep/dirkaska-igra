@@ -475,6 +475,36 @@
       });
       for (const q of out) q.visible = false; g.dispose(); return n;
     }
+    /* ---- the blocks that stay (at the foot of the cuts; the car's soft limit goes round them, so not one is moved): the shared boulder is widest half-way up and hangs over the
+       lower side of a slope, a lens above the grass. Here its foot spreads and goes down into the ground on every side, the soil's colour creeping up it. The boulders are found in
+       the batches by the order of their 33 faces and the three shades of their one colour (lower faces 0.84, upper 0.98, top 1.1); not a vertex more ---- */
+    function bloki(scen) {
+      const cg = tla(), near = (a, b) => Math.abs(a - b) < 1e-5, SOIL = [0.35, 0.34, 0.22]; let n = 0;
+      for (const { P, N, C, A } of scen.map.values()) if (!A) for (let i = 0; i + 297 <= P.length; i += 9) {
+        let ok = true; for (let q = 0; q < 3 && ok; q++) { const b = C[i + q] / 0.84; ok = near(C[i + 18 + q], b * 0.98) && near(C[i + 36 + q], b * 0.84) && near(C[i + 252 + q], b * 1.1); } if (!ok) continue;
+        let x = 0, z = 0; for (let k = 0; k < 7; k++) for (let v = 0; v < 6; v++) { x += P[i + k * 36 + v * 3] / 42; z += P[i + k * 36 + v * 3 + 2] / 42; }
+        for (let k = 0; k < 7; k++) {
+          const a = i + k * 36, up = (j) => { for (let u = a + 18; u < a + 36; u += 3) if (P[u] === P[j] && P[u + 1] === P[j + 1] && P[u + 2] === P[j + 2]) return true; return false; }, foot = [];
+          for (let j = a; j < a + 18; j += 3) if (!up(j)) foot.push(j);
+          for (const j of foot) {
+            const dx = P[j] - x, dz = P[j + 2] - z, f = API.vrDist(x + dx * 1.4, z + dz * 1.4) < 0.5 ? 1.12 : 1.4; P[j] = x + dx * f; P[j + 2] = z + dz * f; P[j + 1] = Math.min(P[j + 1], cg(P[j], P[j + 2]) - 0.12);
+            for (let q = 0; q < 3; q++) C[j + q] = lerp(C[j + q], SOIL[q], 0.6);
+          }
+          for (let t = a; t < a + 18; t += 9) {
+            const ux = P[t + 3] - P[t], uy = P[t + 4] - P[t + 1], uz = P[t + 5] - P[t + 2], vx = P[t + 6] - P[t], vy = P[t + 7] - P[t + 1], vz = P[t + 8] - P[t + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+            for (let v = 0; v < 9; v += 3) { N[t + v] = nx / l; N[t + v + 1] = ny / l; N[t + v + 2] = nz / l; }
+          }
+        }
+        let lo = 1e9, hi = -1e9, w = 0; for (let j = i; j < i + 297; j += 3) { lo = Math.min(lo, P[j + 1]); hi = Math.max(hi, P[j + 1]); w = Math.max(w, Math.hypot(P[j] - x, P[j + 2] - z)); }
+        const ym = lerp(lo, hi, 0.35), hh = Math.max(0.2, hi - ym);
+        for (let j = i; j < i + 297; j += 3) {   // (worn, not cut: each corner's light half the face's, half a round stone's, a little towards the sky, so its shaded side is stone too, not a black hole; the stone's own blotches)
+          let a = (P[j] - x) / w, b = (P[j + 1] - ym) / hh, c = (P[j + 2] - z) / w; const r = Math.hypot(a, b, c) || 1; a = N[j] * 0.55 + a / r * 0.45; b = N[j + 1] * 0.55 + b / r * 0.45 + 0.42; c = N[j + 2] * 0.55 + c / r * 0.45;
+          const l = Math.hypot(a, b, c) || 1, m = 0.84 + 0.32 * vn(P[j] * 1.7 + P[j + 1], P[j + 2] * 1.7 - P[j + 1]); N[j] = a / l; N[j + 1] = b / l; N[j + 2] = c / l; for (let q = 0; q < 3; q++) C[j + q] *= m;
+        }
+        n++; i += 288;
+      }
+      return n;
+    }
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
   // asphalt worn by the weather, seamless. r: the stone in it (2 m to the tile), g: cracks, mended places and their tarred seams (read ~9 m to the tile), b: noise
@@ -568,7 +598,7 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, grmicje, balvani, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
+    return { gcol, ground, crowns, tufts, grmicje, balvani, bloki, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -741,7 +771,7 @@
   let trava = null;   // the standing grass, for the frame's update below
   // (the open ridge is grass on every photograph in docs/zasluge/sipka.md, not a boulder in it: the shared builder's crags only where the land cover has trees; no car ever met one)
   LOOK.noCrag = (x, z) => API.vrLCf(x, z, 1) < 0.35;
-  LOOK.extra = (X) => { const { scen, out } = X;
+  LOOK.extra = (X) => { const { scen, out } = X, blok = VIDEZ.bloki(scen);
     // (what is built of stone goes into batches of its own with the masonry's picture, one to a neighbourhood; the shared retaining walls, the only ones here whose picture runs with the height / 3.5, get it too)
     const zid = VIDEZ.zid(out), KAM = new Map(), kam = X.kam = (x, z) => { const k = Math.round(x / 400) + '|' + Math.round(z / 400); let b = KAM.get(k); if (!b) KAM.set(k, b = new World.GB(true)); return b; };
     for (const m of X.root.children) { const M = m.isMesh && m.material, u = M && M.map && M.map.image && M.map.image.width === 256 && out.ownTex.includes(M.map) && m.geometry.attributes.uv, p = m.isMesh && m.geometry.attributes.position; if (!u) continue; let ok = true; for (let q = 0; q < 40 && q < u.count; q++) if (Math.abs(u.getY(q) * 3.5 - p.getY(q)) > 0.02) ok = false; if (ok) { M.map = zid; VIDEZ.odboj(M); st.walled = (st.walled || 0) + 1; } }
@@ -805,7 +835,7 @@
     }
     parks(X); st.kerb = VIDEZ.robnik(X);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
-    const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
+    const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); st.blok = blok; VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
