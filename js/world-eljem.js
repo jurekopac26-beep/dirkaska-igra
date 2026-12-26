@@ -48,15 +48,118 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function ejGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a warm dusty tone with flecks
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(2896), img = x.createImageData(S, S), d = img.data;
-    const n1 = valueNoise2(2897, 40), n2 = valueNoise2(2898, 9), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.78 + wr(n1, i, j) * 0.16 + wr(n2, i, j) * 0.1 + (r() - 0.5) * 0.12;
-      d[o] = Math.min(255, 210 * k); d[o + 1] = Math.min(255, 190 * k); d[o + 2] = Math.min(255, 165 * k); d[o + 3] = 255; }
-    x.putImageData(img, 0, 0);
-    for (let k = 0; k < 500; k++) { const px = r() * S, py = r() * S, g = 80 + r() * 60; x.fillStyle = `rgba(${g + 14},${g},${g - 16},0.35)`; x.fillRect(px, py, 1 + r() * 2, 1 + r() * 2); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  // The ground close up (512 px = 8 m, tileable), four grey layers for the ground's shader: r the soil's dust and crumbs, g a stone's light (0 none), b the
+  // blades of dry grass, a the stone's order (the shader takes more or fewer of them by the place)
+  function ejTla() {
+    const S = 512, r = rng(771), d = new Uint8Array(S * S * 4), F = new Float32Array(S * S);
+    let amp = 1, sum = 0;
+    for (const p of [7, 19, 47, 113, 211]) {
+      const g = new Float32Array(p * p).map(() => r()), sm = t => t * t * (3 - 2 * t);
+      for (let j = 0; j < S; j++) {
+        const v = j / S * p, j0 = Math.floor(v), sv = sm(v - j0), a = (j0 % p) * p, b = ((j0 + 1) % p) * p;
+        for (let i = 0; i < S; i++) { const u = i / S * p, i0 = Math.floor(u), su = sm(u - i0), i1 = (i0 + 1) % p, k = i0 % p; F[j * S + i] += amp * lerp(lerp(g[a + k], g[a + i1], su), lerp(g[b + k], g[b + i1], su), sv); }
+      }
+      sum += amp; amp *= 0.9;
+    }
+    for (let k = 0; k < S * S; k++) d[k * 4] = clamp(((F[k] / sum - 0.5) * 1.9 + 0.5) * 255, 0, 255);
+    const at = (i, j) => (((j % S) + S) % S * S + ((i % S) + S) % S) * 4;
+    for (let n = 0; n < 1500; n++) {   // the stones (1.5 to 9 cm, a few up to 15): lit from one side, a dark rim on the other
+      const cx = r() * S, cy = r() * S, R0 = 0.55 + 2.4 * r() ** 3 + (n % 50 === 0 ? 2.2 : 0), sp = 0.6 + 0.4 * r(), ro = r() * 3.14, c = Math.cos(ro), q = Math.sin(ro), red = 0.06 + 0.94 * r(), sv = 0.62 + 0.38 * r();
+      for (let j = Math.floor(cy - R0 - 2); j <= cy + R0 + 2; j++) for (let i = Math.floor(cx - R0 - 2); i <= cx + R0 + 2; i++) {
+        const x = i - cx, y = j - cy, u = (x * c + y * q) / R0, v = (-x * q + y * c) / (R0 * sp), e = Math.hypot(u, v) + 0.12 * Math.sin(Math.atan2(v, u) * 5 + n), o = at(i, j);
+        if (e < 1) { d[o + 1] = clamp((sv + (x + y) / R0 * -0.2) * 255, 1, 255); d[o + 3] = red * 255; }
+        else if (x + y > 0 && e < 1.7) d[o] *= 0.72;   // (its shadow on the soil)
+      }
+    }
+    for (let n = 0; n < 150; n++) {   // the tufts of dry grass, lying flat: strokes out of one foot
+      const cx = r() * S, cy = r() * S, D = 7 + 13 * r();
+      for (let k = 26 + r() * 16; k > 0; k--) { const a = r() * 6.283, l = D * (0.45 + 0.55 * r()), b0 = 0.45 + 0.55 * r(), kr = (r() - 0.5) * 0.09;
+        for (let t = 1; t < l; t += 0.7) { const w = a + kr * t, o = at(Math.round(cx + Math.cos(w) * t), Math.round(cy + Math.sin(w) * t)); d[o + 2] = Math.max(d[o + 2], 255 * b0 * (0.55 + 0.45 * t / l)); } }
+    }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
+  // The ground's material: the vertex colours are the soil's own tone, the shader adds what is seen from close by: crumbs, stones, dry grass, the furrows and the
+  // balks of the parcels (P the parcels' table 32 x 32, uEjR their direction and size). aMix: field, dry grass, stones, the dust beside the asphalt
+  function ejTlaMat(tex, par, smer) {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    m.customProgramCacheKey = () => 'ejTla';
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uEjT = { value: tex }; sh.uniforms.uEjP = { value: par }; sh.uniforms.uEjR = { value: smer };
+      sh.vertexShader = 'attribute vec4 aMix; varying vec4 vMix; varying vec3 vEj;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vMix = aMix; vEj = vec3(position.xz, -mvPosition.z);');
+      sh.fragmentShader = 'uniform sampler2D uEjT, uEjP; uniform vec4 uEjR; varying vec4 vMix; varying vec3 vEj;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec2 eW = vEj.xy; vec4 eA = texture2D(uEjT, eW * 0.125), eB = texture2D(uEjT, eW.yx * 0.0213 + 0.37);
+    float eFar = smoothstep(30.0, 110.0, vEj.z);
+    vec2 eQ = vec2(dot(eW, uEjR.xy), dot(eW, vec2(-uEjR.y, uEjR.x)));
+    float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
+    vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0);
+    vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - smoothstep(0.7, 1.9, min(eE.x, eE.y) + (eA.r - 0.5) * 1.6);
+    float eFl = smoothstep(0.35, 0.65, vMix.x + (eB.r - 0.5) * 0.5), eTi = eFl * eP.r * (1.0 - eBd);
+    vec3 c = diffuseColor.rgb;
+    c = mix(c, c * mix(vec3(1.0), vec3(0.81, 0.76, 0.73), eP.r) * (0.88 + 0.24 * eP.b), eFl * (1.0 - eBd));
+    c *= (1.0 + (eA.r - 0.5) * 0.56 * (1.0 - 0.6 * eFar)) * (1.0 + (eB.r - 0.5) * 0.24);
+    float eV = mix(eF.y, eF.x, step(0.5, eP.g)) + (eB.r - 0.5) * 0.45 + (eA.r - 0.5) * 0.14;
+    c *= 1.0 + eTi * ((1.0 - smoothstep(25.0, 75.0, vEj.z)) * (cos(eV * 8.976) * 0.5 - 0.05) * 0.3 + cos(eV * 0.8976) * 0.05);
+    float eG = smoothstep(0.45, 0.75, vMix.y + eFl * eP.a * 0.35 + eBd * eFl * 0.6 + (eB.r - 0.5) * 1.1);
+    c = mix(c, vec3(0.56, 0.51, 0.38) * (0.5 + 0.8 * eA.b), eG * smoothstep(0.12, 0.35, eA.b) * 0.85);
+    float eS = smoothstep(0.96 - vMix.z, 1.04 - vMix.z, eA.a) * step(0.02, eA.a);
+    c = mix(c, vec3(0.64, 0.59, 0.56) * (0.42 + 0.88 * eA.g), eS * (1.0 - eFar));
+    c = mix(c, vec3(0.67, 0.595, 0.52) * (0.8 + 0.4 * eA.r), vMix.w * 0.5);
+    diffuseColor.rgb = c;
+  }`);
+    };
+    return m;
+  }
+
+  // The town's pictures, 8 x 4 cells of 3.2 x 3.1 m (one bay of one storey) or of one whole roof, greyish white, so that the vertex colours give the tone.
+  // 0-2 plaster (clean, patched, stained), 3 plain white (everything without a picture), 4 bare masonry, 5 half fallen plaster, 6, 7, 24, 25 roofs,
+  // 8-15 windows, 16-22 doors and shutters, 23 plaster with a downpipe, 26 a yard's floor, 27 blind arch
+  function ejAtlas(K) {
+    const c = document.createElement('canvas'); c.width = 8 * K; c.height = 4 * K;
+    const x = c.getContext('2d'), r = rng(772), S = 256;
+    const cel = (n, f) => { x.save(); x.translate((n % 8) * K, Math.floor(n / 8) * K); x.scale(K / S, K / S); x.beginPath(); x.rect(0, 0, S, S); x.clip(); f(); x.restore(); };
+    const pol = (b, a, w, h, q) => { x.fillStyle = b; x.fillRect(a, w, h, q); };
+    const lise = (n, a, temna = 0.5, R1 = 60) => { for (let k = 0; k < n; k++) { const R0 = 14 + r() * R1, px = 24 + r() * 208, py = 24 + r() * 208, t = r() < temna ? '140,116,88' : '255,252,244', g = x.createRadialGradient(px, py, 0, px, py, R0); g.addColorStop(0, `rgba(${t},${a * (0.3 + 0.7 * r())})`); g.addColorStop(1, `rgba(${t},0)`); x.fillStyle = g; x.fillRect(px - R0, py - R0, 2 * R0, 2 * R0); } };
+    const zrno = (n, a) => { for (let k = 0; k < n; k++) { const g = 110 + r() * 145, w = 1 + r() * 2.6; pol(`rgba(${g},${g * 0.96},${g * 0.88},${a})`, r() * S, r() * S, w, w); } };
+    const curek = (px, py, w, h, a) => { const g = x.createLinearGradient(0, py, 0, py + h); g.addColorStop(0, `rgba(96,78,58,${a})`); g.addColorStop(1, 'rgba(96,78,58,0)'); x.fillStyle = g; x.fillRect(px, py, w, h); };
+    const razpoka = (px, py, n, a) => { x.strokeStyle = `rgba(70,56,42,${a})`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < n; k++) x.lineTo(px += (r() - 0.45) * 22, py += 6 + r() * 14); x.stroke(); };
+    const omet = (st = 1) => { pol('#e9e6e0', 0, 0, S, S); lise(12, 0.2 * st); zrno(700, 0.16); for (let k = 0; k < 9; k++) curek(r() * S, 0, 2 + r() * 7, 30 + r() * 120, 0.16 * st * r()); };
+    const zid = (px, py, w, h) => { x.save(); x.beginPath(); x.rect(px, py, w, h); x.clip(); pol('#8d7a63', px, py, w, h); for (let y = py - 6; y < py + h; y += 15) for (let q = px - r() * 20; q < px + w;) { const l = 16 + r() * 26, g = 150 + r() * 70; pol(`rgb(${g},${g * 0.87},${g * 0.71})`, q + 1, y + 1, l - 2.4, 12.6 - r() * 2); pol('rgba(255,245,225,.25)', q + 1, y + 1, l - 2.4, 2); q += l; } x.restore(); };
+    const luknja = (px, py, R0) => { x.save(); x.beginPath(); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283, q = R0 * (0.6 + 0.6 * r()); x.lineTo(px + Math.cos(a) * q * 1.3, py + Math.sin(a) * q); } x.closePath(); x.clip(); zid(px - R0 * 2, py - R0 * 2, R0 * 4, R0 * 4); x.lineWidth = 5; x.strokeStyle = 'rgba(70,54,38,.45)'; x.stroke(); x.restore(); };
+    const senca = (px, py, w, h, t = 9) => { let g = x.createLinearGradient(0, py, 0, py + t * 1.8); g.addColorStop(0, 'rgba(20,16,14,.62)'); g.addColorStop(1, 'rgba(20,16,14,0)'); x.fillStyle = g; x.fillRect(px, py, w, t * 1.8); g = x.createLinearGradient(px, 0, px + t, 0); g.addColorStop(0, 'rgba(20,16,14,.5)'); g.addColorStop(1, 'rgba(20,16,14,0)'); x.fillStyle = g; x.fillRect(px, py, t, h); };
+    const rob = (px, py, w, h, b = 8) => { pol('#f6f4ef', px - b, py - b, w + 2 * b, h + 2 * b); x.strokeStyle = 'rgba(90,74,56,.45)'; x.lineWidth = 1.5; x.strokeRect(px - b, py - b, w + 2 * b, h + 2 * b); };
+    const polica = (px, py, w) => { pol('#f3f0ea', px - 12, py, w + 24, 9); pol('rgba(50,38,28,.5)', px - 12, py + 9, w + 24, 5); for (let k = 0; k < 4; k++) curek(px - 8 + r() * (w + 16), py + 12, 3 + r() * 6, 26 + r() * 50, 0.3); };
+    const steklo = (px, py, w, h) => { const g = x.createLinearGradient(px, py, px + w, py + h); g.addColorStop(0, '#2b3338'); g.addColorStop(0.55, '#46545c'); g.addColorStop(1, '#23292d'); x.fillStyle = g; x.fillRect(px, py, w, h); };
+    const naoknica = (px, py, w, h, b, t) => { pol(b, px, py, w, h); for (let y = py + 8; y < py + h - 7; y += 6) { pol('rgba(0,0,0,.34)', px + 6, y, w - 12, 2.4); pol('rgba(255,255,255,.2)', px + 6, y + 2.6, w - 12, 1.4); } x.strokeStyle = t; x.lineWidth = 2; x.strokeRect(px + 1, py + 1, w - 2, h - 2); };
+    const mreza = (px, py, w, h) => { x.strokeStyle = '#e8e6df'; x.lineWidth = 2.6; x.beginPath(); for (let q = px + 9; q < px + w - 3; q += 13) { x.moveTo(q, py); x.lineTo(q, py + h); } for (const t of [0.3, 0.7]) { x.moveTo(px, py + h * t); x.lineTo(px + w, py + h * t); } x.stroke(); };
+    const M = '#3f74a6', RJ = '#80603f', SI = '#a9aca6', ZE = '#5e8468', T = 'rgba(20,16,14,.55)';
+    cel(0, () => omet(0.6)); cel(1, () => { omet(1); luknja(70, 190, 26); pol('rgba(214,205,190,.8)', 140, 40, 70, 46); razpoka(180, 90, 9, 0.5); }); cel(2, () => { omet(1.6); razpoka(60, 10, 12, 0.55); for (let k = 0; k < 7; k++) curek(r() * S, 0, 5 + r() * 14, 90 + r() * 120, 0.3); });
+    cel(3, () => pol('#ffffff', 0, 0, S, S)); cel(4, () => { zid(0, 0, S, S); lise(6, 0.25); }); cel(5, () => { omet(1.2); luknja(60, 200, 48); luknja(150, 226, 40); luknja(212, 70, 26); razpoka(120, 20, 8, 0.5); });
+    const okna = [
+      () => { rob(84, 66, 88, 108); naoknica(84, 66, 43, 108, M, T); naoknica(129, 66, 43, 108, M, T); senca(84, 66, 88, 108, 5); polica(84, 174, 88); },
+      () => { rob(88, 66, 80, 108); steklo(88, 66, 80, 108); senca(88, 66, 80, 108); naoknica(42, 66, 42, 108, M, T); naoknica(172, 66, 42, 108, M, T); polica(88, 174, 80); },
+      () => { rob(84, 66, 88, 108); naoknica(84, 66, 43, 108, RJ, T); naoknica(129, 66, 43, 108, RJ, T); senca(84, 66, 88, 108, 5); polica(84, 174, 88); },
+      () => { rob(80, 70, 96, 104); steklo(80, 70, 96, 104); senca(80, 70, 96, 104); mreza(80, 70, 96, 104); polica(80, 174, 96); },
+      () => { rob(86, 64, 84, 110, 5); pol('#dedbd2', 86, 64, 84, 110); steklo(92, 70, 33, 98); steklo(131, 70, 33, 98); senca(86, 64, 84, 110, 7); polica(86, 174, 84); },
+      () => { rob(104, 58, 48, 56, 6); steklo(104, 58, 48, 56); senca(104, 58, 48, 56, 7); mreza(104, 58, 48, 56); polica(104, 114, 48); },
+      () => { rob(84, 66, 88, 108); naoknica(84, 66, 43, 108, ZE, T); naoknica(129, 66, 43, 108, ZE, T); senca(84, 66, 88, 108, 5); polica(84, 174, 88); },
+      () => { rob(84, 66, 88, 108); naoknica(84, 66, 43, 108, SI, T); steklo(129, 66, 43, 108); senca(84, 66, 88, 108, 7); polica(84, 174, 88); }];
+    okna.forEach((f, k) => cel(8 + k, () => { omet(1); if (k % 3 === 1) razpoka(30, 30, 7, 0.4); f(); }));
+    const krilo = (b, px, py, w, h, n) => { pol(b, px, py, w, h); for (let k = 0; k < n; k++) { const q = px + k * w / n; x.strokeStyle = T; x.lineWidth = 2; x.strokeRect(q + 1, py + 1, w / n - 2, h); for (let j = 0; j < 3; j++) { const y = py + 12 + j * h / 3.1; x.strokeStyle = 'rgba(0,0,0,.4)'; x.strokeRect(q + 9, y, w / n - 18, h / 3.1 - 12); x.strokeStyle = 'rgba(255,255,255,.24)'; x.strokeRect(q + 11, y + 2, w / n - 22, h / 3.1 - 16); } } pol('#d9c27a', px + w / n - 7, py + h * 0.52, 4, 11); };
+    const rolo = (b) => { rob(30, 46, 196, 210, 7); pol(b, 30, 46, 196, 210); for (let y = 50; y < S; y += 7) { pol('rgba(0,0,0,.26)', 30, y, 196, 2.4); pol('rgba(255,255,255,.22)', 30, y + 2.6, 196, 1.6); } senca(30, 46, 196, 210, 8); pol('rgba(120,96,66,.35)', 30, 226, 196, 30); };
+    const lok = (b) => { x.fillStyle = '#f4f1ea'; x.beginPath(); x.moveTo(58, S); x.lineTo(58, 118); x.arc(128, 118, 70, Math.PI, 0); x.lineTo(198, S); x.fill(); x.strokeStyle = 'rgba(90,74,56,.5)'; x.lineWidth = 2; x.stroke(); x.save(); x.beginPath(); x.moveTo(74, S); x.lineTo(74, 120); x.arc(128, 120, 54, Math.PI, 0); x.lineTo(182, S); x.clip(); krilo(b, 74, 66, 108, 190, 2); senca(74, 66, 108, 190, 8); x.restore(); };
+    cel(16, () => { omet(1); rob(76, 72, 104, 190); krilo(M, 76, 72, 104, 190, 2); senca(76, 72, 104, 190, 7); }); cel(17, () => { omet(1); lok(M); }); cel(18, () => { omet(1); rob(82, 74, 92, 190); krilo(RJ, 82, 74, 92, 190, 2); senca(82, 74, 92, 190, 7); }); cel(19, () => { omet(1.2); rob(34, 60, 188, 200, 6); krilo('#74807c', 34, 60, 188, 200, 4); senca(34, 60, 188, 200, 7); });
+    cel(20, () => { omet(1); rolo('#b3b3ab'); }); cel(21, () => { omet(1); rolo('#5b86ad'); }); cel(22, () => { omet(1); rob(88, 76, 80, 190); krilo('#d8d5cb', 88, 76, 80, 190, 1); senca(88, 76, 80, 190, 7); }); cel(23, () => { omet(1.4); pol('rgba(60,46,34,.4)', 47, 0, 5, S); pol('#c9c4b8', 38, 0, 9, S); pol('rgba(255,255,255,.4)', 40, 0, 2, S); });
+    const streha = (st, fug) => { pol('#dcd7cd', 0, 0, S, S); lise(26, 0.3 * st, 0.55, 70); zrno(1300, 0.2); for (let k = 0; k < fug; k++) { x.strokeStyle = 'rgba(110,94,74,.3)'; x.lineWidth = 1.6; x.beginPath(); const q = 256 * (k + 0.7 + r() * 0.6) / (fug + 1); if (k % 2) { x.moveTo(0, q); x.lineTo(S, q + (r() - 0.5) * 8); } else { x.moveTo(q, 0); x.lineTo(q + (r() - 0.5) * 8, S); } x.stroke(); }
+      for (let k = 0; k < 3 * st; k++) { const a = r() * 200, b = r() * 200; pol(r() < 0.5 ? 'rgba(244,240,231,.55)' : 'rgba(150,134,112,.4)', a, b, 24 + r() * 60, 16 + r() * 44); } for (let k = 0; k < 2; k++) razpoka(r() * S, r() * 120, 10, 0.4);
+      for (const [a, b, w, h] of [[0, 0, S, 16], [0, 0, 16, S], [0, S - 9, S, 9], [S - 9, 0, 9, S]]) { const g = w > h ? x.createLinearGradient(0, b < 9 ? 0 : S, 0, b < 9 ? h : S - h) : x.createLinearGradient(a < 9 ? 0 : S, 0, a < 9 ? w : S - w, 0); g.addColorStop(0, 'rgba(84,68,50,.55)'); g.addColorStop(1, 'rgba(84,68,50,0)'); x.fillStyle = g; x.fillRect(a, b, w, h); } };
+    cel(6, () => streha(0.8, 2)); cel(7, () => streha(1.5, 3)); cel(24, () => streha(1.2, 0)); cel(25, () => streha(2, 4));
+    cel(26, () => { pol('#cfc4b2', 0, 0, S, S); for (let a = 0; a < S; a += 21) for (let b = 0; b < S; b += 21) { const g = 178 + r() * 44; pol(`rgb(${g},${g * 0.93},${g * 0.83})`, a + 0.8, b + 0.8, 19.6, 19.6); } lise(14, 0.35, 0.7); });
+    cel(27, () => { omet(0.8); x.fillStyle = 'rgba(120,104,84,.4)'; x.beginPath(); x.moveTo(70, 214); x.lineTo(70, 110); x.arc(128, 110, 58, Math.PI, 0); x.lineTo(186, 214); x.fill(); x.fillStyle = '#dcd8cf'; x.beginPath(); x.moveTo(78, 214); x.lineTo(78, 114); x.arc(130, 114, 52, Math.PI, 0); x.lineTo(186, 214); x.fill(); });
+    for (let k = 28; k < 32; k++) cel(k, () => omet(1));
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  const ejUV = (n, a, b) => [(n % 8 + 0.014 + a * 0.972) / 8, 1 - (Math.floor(n / 8) + 0.986 - b * 0.972) / 4];   // a place in the cell n: a to the right, b upwards
 
   function buildElJem(scene, tex, opts) {
     const R = rng(2895), N = T.N, ds = T.ds, sStart = T.startS, sFin = T.finishS, iE = N - 1, def = T.def, L = T.len, LD = EJ_DATA;
@@ -97,23 +200,39 @@
     P.pad = (x, z, h) => {
       const fw = fortW(x, z); if (fw > 0) h = lerp(h, FY, fw);
       return h; };
-    // the ground's colours (the dry Sahel of Tunisia): the pale ochre dust and the tilled soil of the olive groves, dry grass in patches, the
-    // trees' canopy, the dust of the town, the bare banks
+    // the parcels of the plain (OSM has none here, so the pattern is assumed): 144 x 96 m along the road RR93, each row shifted; k: 0 an olive grove on tilled
+    // soil, 1 ploughed, 2 stubble, 3 fallow. The shader and the planting read the same table
+    const PAR = (() => {
+      const a = Math.round(sAt(2700) / ds), b = Math.min(N - 1, Math.round(sAt(4200) / ds)), w = Math.atan2(T.pz[b] - T.pz[a], T.px[b] - T.px[a]), c = Math.cos(w), q = Math.sin(w), A = 144, B = 96, S = 32, fr = t => t - Math.floor(t), mod = v => ((v % S) + S) % S;
+      const vrsta = (i, j) => { const h = crH(mod(i), mod(j), 61); return h < 0.3 ? 0 : h < 0.6 ? 1 : h < 0.82 ? 2 : 3; }, d = new Uint8Array(S * S * 4);
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = vrsta(i, j); d.set([k < 2 ? 255 : 0, crH(i, j, 62) > 0.65 ? 255 : 0, crH(i, j, 63) * 255, [20, 0, 170, 110][k]], (j * S + i) * 4); }
+      const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+      return { tex: ownTex(t), smer: new THREE.Vector4(c, q, A, B), A, B, c, q,
+        pri: (x, z) => { let u = x * c + z * q; const v = -x * q + z * c, j = Math.floor(v / B); u += A * fr(j * 0.382); const i = Math.floor(u / A); return { i, j, u: u - i * A, v: v - j * B, k: vrsta(i, j) }; },
+        nazaj: (i, j, u, v) => { const U = i * A + u - A * fr(j * 0.382), V = j * B + v; return [U * c - V * q, U * q + V * c]; } };
+    })();
+    // how much a place belongs to the town (0..1): near a house or on the settlement of the land cover; per grid vertex, read between them
+    const HIS = (() => { const f = new Float32Array(G.nx * G.nz); for (const b of LD.bld) { const a = (b[0] - G.x0) / NRC, c = (b[1] - G.z0) / NRC; for (let j = Math.max(0, Math.floor(c - 12)); j <= Math.min(G.nz - 1, c + 12); j++) for (let i = Math.max(0, Math.floor(a - 12)); i <= Math.min(G.nx - 1, a + 12); i++) { const h = sstep(12, 3, Math.hypot(i - a, j - c)), o = j * G.nx + i; if (h > f[o]) f[o] = h; } } return f; })();
+    const mesto = (x, z) => { const a = clamp((x - G.x0) / NRC, 0, G.nx - 1.001), c = clamp((z - G.z0) / NRC, 0, G.nz - 1.001), i = Math.floor(a), j = Math.floor(c), u = a - i, v = c - j, o = j * G.nx + i; return Math.max(nrLCf(x, z, 3) * 0.8, lerp(lerp(HIS[o], HIS[o + 1], u), lerp(HIS[o + G.nx], HIS[o + G.nx + 1], u), v)); };
+    // the ground's colours (the dry Sahel of Tunisia; the hues measured on the open photographs, docs/proge/eljem.md): the pale sandy soil, dry grass in
+    // patches, the shade under the trees, the trodden dust of the town, the bare banks
     P.colFn = (x, z, ny, dd, cov, o) => {
-      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), h = nrDem(x, z);
-      let r = 0.94 + (m - 0.5) * 0.14, g = 0.8 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.62 + (q - 0.5) * 0.08;
-      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.6; r = lerp(r, 0.72, gr); g = lerp(g, 0.7, gr); b = lerp(b, 0.45, gr);   // (dry grass)
-      r = lerp(r, 0.66, sc * 0.6); g = lerp(g, 0.62, sc * 0.6); b = lerp(b, 0.4, sc * 0.6);
+      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), me = mesto(x, z);
+      let r = 0.8 + (m - 0.5) * 0.1, g = 0.67 + (m - 0.5) * 0.09 + (q - 0.5) * 0.03, b = 0.515 + (m - 0.5) * 0.06 + (q - 0.5) * 0.05;
+      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.5 * (1 - me); r = lerp(r, 0.7, gr); g = lerp(g, 0.63, gr); b = lerp(b, 0.43, gr);   // (dry grass)
+      r = lerp(r, 0.62, sc * 0.5); g = lerp(g, 0.57, sc * 0.5); b = lerp(b, 0.4, sc * 0.5);
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
-      r = lerp(r, 0.36 + m * 0.06, can * 0.85); g = lerp(g, 0.42 + m * 0.05, can * 0.85); b = lerp(b, 0.24, can * 0.85);
-      r = lerp(r, 0.62, cv * 0.8); g = lerp(g, 0.5, cv * 0.8); b = lerp(b, 0.38, cv * 0.8);
-      const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.8 * k, se * 0.55); g = lerp(g, 0.66 * k, se * 0.55); b = lerp(b, 0.52 * k, se * 0.55);
+      r = lerp(r, 0.5, can * 0.6); g = lerp(g, 0.45, can * 0.6); b = lerp(b, 0.32, can * 0.6);
+      r = lerp(r, 0.5, cv * 0.8); g = lerp(g, 0.42, cv * 0.8); b = lerp(b, 0.31, cv * 0.8);
+      const k = 0.96 + (q - 0.5) * 0.14 + (m - 0.5) * 0.12; r = lerp(r, 0.77 * k, me * 0.85); g = lerp(g, 0.665 * k, me * 0.85); b = lerp(b, 0.545 * k, me * 0.85);
       const rk = sstep(0.9, 0.66, ny) * 0.95;
-      r = lerp(r, 0.86 + q * 0.06, rk); g = lerp(g, 0.74 + q * 0.05, rk); b = lerp(b, 0.56 + q * 0.04, rk);
-      void h;
-      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.8, t); b = lerp(b, 0.72, t); }
-      o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gMat = new THREE.MeshLambertMaterial({ map: ownTex(ejGroundTex()), vertexColors: true });
+      r = lerp(r, 0.76 + q * 0.06, rk); g = lerp(g, 0.65 + q * 0.05, rk); b = lerp(b, 0.5 + q * 0.04, rk);
+      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
+      o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
+    const gMat = ejTlaMat(ownTex(ejTla()), PAR.tex, PAR.smer);
+    // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
+    const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
+    const dodajMesaj = (geo, f) => { const p = geo.attributes.position, d = new Uint8Array(p.count * 4); for (let k = 0; k < p.count; k++) { const v = f(k, p.getX(k), p.getZ(k)); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255; } geo.setAttribute('aMix', new THREE.BufferAttribute(d, 4, true)); return geo; };
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -225,7 +344,8 @@
     }
     out.barKind = () => 1;   // (Render: what stands on the barrier line: a concrete wall all the way along on both sides, kindAt's 0 the low barrier and 1 the white wall)
     if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-    const scen = new Chunks(256);   // (256 m: half the scenery's draws, in the shadow pass too)
+    const scen = new Chunks(256, true), hMat = new THREE.MeshLambertMaterial({ map: ownTex(ejAtlas(API.LOD && API.LOD.tier === 0 ? 128 : 256)), vertexColors: true });   // (everything in it wears the town's atlas; a piece without a picture its white cell)
+    { const g0 = scen.get.bind(scen), belo = ejUV(3, 0.5, 0.5); scen.get = (x, z) => { const g = g0(x, z); if (!g.dUV) g.dUV = belo; return g; }; }   // (256 m: half the scenery's draws, in the shadow pass too)
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = eX + T.nx[i] * o, bz = eZ + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[i], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
@@ -277,32 +397,66 @@
 
     /* ---- the buildings (OSM footprints within 60 m): houses and blocks whitewashed or in sandstone, almost all with a
        flat roof and its parapet, the shutters blue or brown; the shops and the public buildings in three or four floors ---- */
-    const WALL = [[0.97, 0.96, 0.93], [0.95, 0.93, 0.88], [0.9, 0.82, 0.66], [0.93, 0.87, 0.74], [0.98, 0.97, 0.95], [0.86, 0.76, 0.6], [0.96, 0.94, 0.9]];
-    const ROOF = [[0.68, 0.36, 0.24], [0.62, 0.32, 0.22], [0.72, 0.42, 0.3]];
-    const WIN = [[0.22, 0.36, 0.58], [0.42, 0.36, 0.3], [0.3, 0.32, 0.34]];
-    // the single windows of each floor, a bay about 3.2 m, and one door in the wall that faces the road (OSM has no facades: the bays are an approximation)
-    const openings = (g, bx, bz, Lb, Wb, ang, y0, nf) => {
-      const ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + nf * 1.5, bz], wCol = WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], dCol = WIN[Math.floor(crH(bx, bz, 16) * 2)];
-      const near = nrNear(bx, bz).i, dx = near >= 0 ? T.px[near] - bx : 0, dz = near >= 0 ? T.pz[near] - bz : 1;
-      const FC4 = [[1, 0, Lb, Wb], [-1, 0, Lb, Wb], [0, 1, Wb, Lb], [0, -1, Wb, Lb]].map(([v, u, len, dep]) => ({ nx: ca * u - sa * v, nz: sa * u + ca * v, len, dep }));   // (the walls: outward normal, length, the depth across)
-      let fd = FC4[0], best = -1e9; for (const f of FC4) { const k = f.nx * dx + f.nz * dz - f.dep / 2; if (k > best) { best = k; fd = f; } }
-      for (const f of FC4) {
-        const n = Math.max(1, Math.floor((f.len - 0.6) / 3.2)), step = f.len / n, w = Math.min(1.1, f.len * 0.4), mid = n >> 1, off = f.dep / 2 + 0.05;
-        const pane = (t, ya, yb, ww, col) => { const cx = bx + f.nx * off - f.nz * t, cz = bz + f.nz * off + f.nx * t, ex = -f.nz * ww / 2, ez = f.nx * ww / 2; g.quadO([cx - ex, ya, cz - ez], [cx + ex, ya, cz + ez], [cx + ex, yb, cz + ez], [cx - ex, yb, cz - ez], col, inn); };
-        for (let k = 0; k < n; k++) { const t = (k + 0.5) * step - f.len / 2;
-          for (let q = 0; q < nf; q++) {
-            const gy = q ? -1e9 : nrGround(bx + f.nx * off - f.nz * t, bz + f.nz * off + f.nx * t);
-            // (the door's foot 0.6 m under the ground, as the walls' own: a face that ends at the ground gets a dark strip of contact shade before it, js/world.js aoWorld)
-            if (q === 0 && f === fd && k === mid) { const yd = Math.max(y0, Math.min(y0 + 0.9, gy)); pane(t, Math.min(yd, gy) - 0.6, yd + 2.1, Math.min(1.2, f.len * 0.5), dCol); }
-            else if (y0 + 1.1 - gy > 0.4) pane(t, y0 + q * 3.1 + 1.1, y0 + q * 3.1 + 2.3, w, wCol);
-          } }
+    const SV = [0.8, 0.79, 0.9], svet = (c) => c.map((v, k) => v * SV[k]);   // (the day's light is warm and above one: the tones as on the photograph, held back by it)
+    const WALL = [[0.95, 0.94, 0.91], [0.94, 0.9, 0.82], [0.87, 0.77, 0.63], [0.91, 0.84, 0.71], [0.96, 0.95, 0.93], [0.78, 0.68, 0.55], [0.85, 0.8, 0.72]].map(svet);
+    // One house on its footprint (OSM: the outline only). As on the aerial photograph of the town (docs/proge/eljem.md): one or two storeys, flat roofs at uneven heights
+    // behind parapets, a long footprint in several parts, a room or a stairhead on the roof, a yard inside the bigger ones. Bays of about 3.2 m, the windows and the
+    // doors are an approximation (no source for single facades)
+    const hisa = (g, bx, bz, Lb, Wb, ang, y0, nf, wc, rc) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang), H = (k) => crH(bx + k * 3.7, bz - k * 1.9, 210), M = (u, y, v) => [bx + ca * u - sa * v, y, bz + sa * u + ca * v], HS = 3.1;
+      const near = nrNear(bx, bz), dx = near.i >= 0 ? T.px[near.i] - bx : 0, dz = near.i >= 0 ? T.pz[near.i] - bz : 1, cu = dx * ca + dz * sa, cv = -dx * sa + dz * ca;
+      const st = [[0, -1, -cv - Wb / 2], [1, 0, cu - Lb / 2], [0, 1, cv - Wb / 2], [-1, 0, -cu - Lb / 2]]; let fk = 0; for (let k = 1; k < 4; k++) if (st[k][2] > st[fk][2]) fk = k;   // (the side towards the road)
+      const [fu, fv] = st[fk], fp = M(fu * (Lb / 2 + 0.3), 0, fv * (Wb / 2 + 0.3)), yb = clamp(nrGround(fp[0], fp[2]), y0, y0 + 0.9), blizu = near.i >= 0 && near.dd < 24;
+      const kvad = (p, c, uv, notr, c1) => g.quadO(p[0], p[1], p[2], p[3], c, notr, uv, c1);
+      const celica = (n, m) => m ? [ejUV(n, 1, 0), ejUV(n, 0, 0), ejUV(n, 0, 1), ejUV(n, 1, 1)] : [ejUV(n, 0, 0), ejUV(n, 1, 0), ejUV(n, 1, 1), ejUV(n, 0, 1)], B4 = celica(3).map(() => ejUV(3, 0.5, 0.5));
+      const tip = Math.floor(H(1) * 4), okA = 8 + [0, 3, 4, 2][tip] + (H(2) > 0.8 ? 1 : 0), okB = 8 + [1, 5, 7, 6][Math.floor(H(3) * 4)], vr = 16 + [0, 1, 2, 3, 0, 6][Math.floor(H(4) * 6)], lokal = blizu && H(5) < 0.34, gol = H(6) < 0.16;
+      // the wall from A to B (u, v), its outward normal, storeys n from yb, the picture of each bay by izb(bay, storey, bays)
+      const stena = (A, B, nu, nv, n, c, izb) => {
+        const len = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(len / 3.2)), notr = M((A[0] + B[0]) / 2 - nu * 2, yb + 1, (A[1] + B[1]) / 2 - nv * 2), P2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), dno = [c[0] * 0.8, c[1] * 0.765, c[2] * 0.72];
+        for (let k = 0; k < m; k++) for (let q = 0; q < n; q++) { const y = yb + q * HS, cc = q ? c : dno; kvad([P2(k / m, y), P2((k + 1) / m, y), P2((k + 1) / m, y + HS), P2(k / m, y + HS)], c, celica(len < 1.8 ? 0 : izb(k, q, m), crH(k + bx, q + bz, 211) > 0.5), notr, [cc, cc, c, c]); }
+        kvad([P2(0, y0 - 0.6), P2(1, y0 - 0.6), P2(1, yb), P2(0, yb)], dno, B4, notr);
+      };
+      const zunaj = (spredaj) => (k, q, m) => {
+        const h = crH(bx + k * 5.3, bz + q * 7.1 + (spredaj ? 3 : 0), 212);
+        if (spredaj && q === 0) { if (k === m >> 1) return vr; if (lokal && h < 0.6) return 20 + (H(7) > 0.6 ? 1 : 0); return h < 0.6 ? okA : h < 0.8 ? 0 : h < 0.9 ? 1 : 23; }
+        if (gol && !spredaj) return h < 0.18 ? 13 : h < 0.75 ? 4 : 5;
+        return h < (q ? 0.5 : 0.34) ? okA : h < (q ? 0.62 : 0.44) ? okB : h < 0.78 ? 0 : h < 0.88 ? 2 : h < 0.96 ? 1 : 23;
+      };
+      // a block of the house: the walls, the parapet, the sunken roof, a yard in the middle where it is wide enough
+      const RT = 0.22, SR4 = [6, 7, 24, 25];
+      const blok = (u0, u1, v0, v1, n, yz, c, zun, sm, hp) => {   // yz: the foot (yb, or the roof below), zun: which sides are outer walls (v0, u1, v1, u0)
+        const yr = yz + n * HS, yt = yr + hp, ci = (u0 + u1) / 2, cj = (v0 + v1) / 2, sr = M(ci, yz + 1, cj), K = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]], ct = c.map(v => v * 0.96), cr = c.map(v => Math.min(0.86, v * 1.06));
+        for (let k = 0; k < 4; k++) {
+          const A = K[k], B = K[(k + 1) % 4], [nu, nv] = N4[k];
+          if (zun[k] && yz === yb) stena(A, B, nu, nv, n, c, zunaj(k === fk));
+          else { const h = crH(bx + k, bz, sm), y = zun[k] ? yz : y0; kvad([M(A[0], y, A[1]), M(B[0], y, B[1]), M(B[0], yr, B[1]), M(A[0], yr, A[1])], c, celica(!zun[k] ? 2 : k === fk ? okA : h < 0.4 ? 0 : h < 0.7 ? okB : 18, h > 0.5), sr); }
+          kvad([M(A[0], yr, A[1]), M(B[0], yr, B[1]), M(B[0], yt, B[1]), M(A[0], yt, A[1])], ct, B4, sr);
+          const a = [A[0] - nu * RT + (nv ? (A[0] === u0 ? RT : -RT) : 0), A[1] - nv * RT + (nu ? (A[1] === v0 ? RT : -RT) : 0)], b = [B[0] - nu * RT + (nv ? (B[0] === u0 ? RT : -RT) : 0), B[1] - nv * RT + (nu ? (B[1] === v0 ? RT : -RT) : 0)];
+          g.quadUp(M(A[0], yt, A[1]), M(B[0], yt, B[1]), M(b[0], yt, b[1]), M(a[0], yt, a[1]), [cr, cr, cr, cr], B4);
+          const cn = c.map(v => v * 0.82); kvad([M(a[0], yr - 0.1, a[1]), M(b[0], yr - 0.1, b[1]), M(b[0], yt, b[1]), M(a[0], yt, a[1])], cn, B4, M(ci + nu * 200, yr, cj + nv * 200));
+        }
+        const cel = SR4[Math.floor(crH(bx, bz, sm + 1) * 4)], ob = crH(bx, bz, sm + 2), k = 0.92 + 0.16 * crH(bx, bz, sm + 3), belkast = crH(bx, bz, sm + 4) < 0.4 ? [0.72, 0.7, 0.76] : rc, cs = belkast.map(v => v * k), yp = yr + 0.04;
+        const ru = (u, v) => { const a = (u - u0) / (u1 - u0), b = (v - v0) / (v1 - v0); return ob < 0.25 ? ejUV(cel, a, b) : ob < 0.5 ? ejUV(cel, 1 - a, b) : ob < 0.75 ? ejUV(cel, b, a) : ejUV(cel, b, 1 - a); };
+        const ploskev = (a, b, p, q) => { if (b - a > 0.05 && q - p > 0.05) g.quadUp(M(a, yp, p), M(b, yp, p), M(b, yp, q), M(a, yp, q), [cs, cs, cs, cs], [ru(a, p), ru(b, p), ru(b, q), ru(a, q)]); };
+        const du = u1 - u0, dv = v1 - v0;
+        if (yz === yb && Math.min(du, dv) > 8.6 && crH(bx, bz, sm + 5) < 0.75) {   // the yard: open to the sky, its own walls and floor
+          const a = u0 + du * (0.3 + 0.1 * crH(bx, bz, sm + 6)), b = a + Math.min(du * 0.42, 9), p = v0 + dv * (0.3 + 0.1 * crH(bx, bz, sm + 7)), q = p + Math.min(dv * 0.42, 9), yf = yb + 0.06, cd = c.map(v => v * 0.9);
+          ploskev(u0, u1, v0, p); ploskev(u0, u1, q, v1); ploskev(u0, a, p, q); ploskev(b, u1, p, q);
+          const J = [[a, p], [b, p], [b, q], [a, q]]; for (let w = 0; w < 4; w++) { const A = J[w], B = J[(w + 1) % 4], [nu, nv] = N4[w], len = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(len / 3.2)); for (let f = 0; f < m; f++) for (let e = 0; e < n; e++) { const h = crH(bx + f * 3 + w, bz + e, sm + 8), P2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), y = yf + e * (yr - yf) / n, y2 = yf + (e + 1) * (yr - yf) / n + (e === n - 1 ? 0.25 : 0), c0 = cd.map(v => v * (e ? 0.9 : 0.7)); kvad([P2(f / m, y), P2((f + 1) / m, y), P2((f + 1) / m, y2), P2(f / m, y2)], cd, celica(h < 0.3 ? 17 : h < 0.6 ? okA : 0), M((A[0] + B[0]) / 2 + nu * 3, y, (A[1] + B[1]) / 2 + nv * 3), [c0, c0, cd, cd]); } }
+          const cf = [0.5, 0.45, 0.42]; g.quadUp(M(a, yf, p), M(b, yf, p), M(b, yf, q), M(a, yf, q), [cf, cf, cf, cf], celica(26));
+        } else ploskev(u0, u1, v0, v1);
+        return yp;
+      };
+      // the long footprint in parts of about 9 m, each with its own height; the taller ones stand out over their neighbours
+      const dolgi = Lb >= Wb, D = dolgi ? Lb : Wb, Q = dolgi ? Wb : Lb, nd = clamp(Math.round(D / (8.5 + 3.5 * H(8))), 1, 6), rez = [-D / 2]; for (let k = 1; k < nd; k++) rez.push(-D / 2 + D * (k + (crH(bx, bz + k, 213) - 0.5) * 0.4) / nd); rez.push(D / 2);
+      for (let k = 0; k < nd; k++) {
+        const h = crH(bx + k * 2.3, bz, 214), n = clamp(nf + (nd > 1 || nf > 1 ? (h < 0.3 ? -1 : h > 0.86 ? 1 : 0) : 0), 1, 3), a = rez[k], b = rez[k + 1], f = 0.93 + 0.13 * crH(bx, bz + k, 215), dr = crH(bx - k, bz, 216) < 0.22 ? WALL[Math.floor(crH(bx, bz - k, 217) * WALL.length)] : wc, c = dr.map(v => Math.min(0.84, v * f)), hp = 0.45 + 0.5 * crH(bx, bz + k, 218);
+        const [u0, u1, v0, v1] = dolgi ? [a, b, -Q / 2, Q / 2] : [-Q / 2, Q / 2, a, b], zun = dolgi ? [1, k === nd - 1, 1, k === 0] : [k === 0, 1, k === nd - 1, 1], sm = 220 + k * 10, yp = blok(u0, u1, v0, v1, n, yb, c, zun, sm, hp), s2 = crH(bx + k, bz + k, 219), du = u1 - u0, dv = v1 - v0;
+        if (n < 3 && Math.min(du, dv) > 5 && s2 < 0.62 && !(Math.min(du, dv) > 8.6 && s2 > 0.3)) {   // a room on the roof (or only the head of the stairs)
+          const velika = s2 < 0.34, w = velika ? Math.min(4.6, du * 0.45) : 2.4, e = velika ? Math.min(5.5, dv * 0.6) : 2.7, l = crH(bx, bz + k, 208) < 0.5, m = crH(bx + k, bz, 209) < 0.5, x0 = l ? u0 + 0.24 : u1 - 0.24 - w, z0 = m ? v0 + 0.24 : v1 - 0.24 - e;
+          blok(x0, x0 + w, z0, z0 + e, velika ? 0.9 : 0.75, yp - 0.04, c.map(v => Math.min(0.84, v * 1.03)), [1, 1, 1, 1], sm + 5, 0.22);
+        }
       }
-    };
-    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
-      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      openings(g, bx, bz, Lb, Wb, ang, y0, Math.round(hh / 3.1));
-      if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
-      else gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4)) continue;   // (nothing in the amphitheatre)
@@ -314,8 +468,8 @@
       for (let u = 0; u <= nu && !clash; u++) for (let v = 0; v <= nv; v++) { const a = (u / nu - 0.5) * Lb, b = (v / nv - 0.5) * Wb, n = nrNear(bx + ca * a - sa * b, bz + sa * a + ca * b); if (n.i >= 0 && n.dd < 1.2) { clash = true; break; } }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
-      const hh = Hb || (big ? (3 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 6.2 + hk * 1.4);
-      house(g, bx, bz, Lb, Wb, ang, y0, hh, big || crH(bx, bz, 15) < 0.96, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05));
+      const nf = Hb ? Math.max(1, Math.round(Hb / 3.1)) : area < 45 || k0 === 4 ? 1 : big ? (hk < 0.75 ? 2 : 1) : hk < 0.5 ? 1 : 2;   // (one or two storeys, as on the aerial photograph; OSM gives almost no heights)
+      { const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), rc = vary([0.62, 0.575, 0.58], R, 0.05); hisa(g, bx, bz, Lb, Wb, ang, y0, nf, wc, rc); }
       nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
     // (no houses where OpenStreetMap has no footprints: only what is in the map)
@@ -516,11 +670,11 @@
     let nTiles = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.92, 0.82, 0.68], dirt = [0.96, 0.78, 0.6];
+      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      const vg = [0.645, 0.56, 0.49], dirt = [0.59, 0.495, 0.41];
       const robZ = [-1, 1].map(side => [2, 3, 4].map(k => zanke(side, (i) => vergeRow(i, side)[k][0])));
       for (let c0 = 0; c0 < N - 1; c0 += RCR) {
-        const gv = new RB(true), pv = [-1, -1];
+        const gv = new RB(true), pv = [-1, -1], rob = [];   // (rob: metres from the asphalt and beyond the barrier, per vertex)
         for (let i = c0; i <= Math.min(c0 + RCR, N - 1); i++) {
           const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
@@ -528,10 +682,11 @@
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
+            { const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], os = vr.map(([o]) => [o - w, o - bar]); for (const e of side > 0 ? os : os.reverse()) rob.push(e); }
           }
         }
         if (SR) SR.robovi(gv, c0, Math.min(c0 + RCR, N), API.nrGCol);
-        addM(gv, gMat);
+        const mv = addM(gv, gMat); if (mv) dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); });
       }
       if (SR) {
         const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
@@ -541,8 +696,36 @@
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext.eljemRob ? World.ext.eljemRob({ scen, excluded: (x, z) => excluded(x, z) || naPl(x, z), root, matV, inFort: (x, z) => fortW(x, z) > 0 }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
-    scen.addTo(sceneryGroup, matV, true, true);
+// the roadside from the camera behind the car: tufts of dry grass along the barrier's foot and thinning out behind it, a dry shrub here and there, loose
+    // stones (all by the place's own hash; the shared layers of world-realizem-bt4.js stay unused here)
+    const rob = (() => {
+      const st = { travniki: 0, grmicki: 0, kamni: 0 }, GOST = API.LOD && API.LOD.tier === 0 ? 0.5 : 1;
+      const prost = (x, z) => !excluded(x, z) && !naPl(x, z) && !naSR(x, z) && fortW(x, z) <= 0;
+      const sop = (x, y, z, v, n, sir, c, sm) => {   // n blades out of one foot, one triangle each, leaning out
+        const g = scen.get(x, z), dno = [c[0] * 0.72, c[1] * 0.69, c[2] * 0.62], G1 = [0, 1, 0];
+        for (let k = 0; k < n; k++) { const a = (k + crH(x + k, z, sm)) / n * TAU, h = v * (0.6 + 0.65 * crH(x, z + k, sm + 1)), o = h * (0.3 + 0.55 * crH(x - k, z, sm + 2)), t = 0.8 + 0.4 * crH(x, z - k, sm + 3), ca = Math.cos(a), sa = Math.sin(a), r0 = v * 0.12;
+          g.triN([x + ca * r0 + sa * sir, y - 0.05, z + sa * r0 - ca * sir], [x + ca * r0 - sa * sir, y - 0.05, z + sa * r0 + ca * sir], [x + ca * (r0 + o), y + h, z + sa * (r0 + o)], G1, G1, G1, dno, dno, [c[0] * t, c[1] * t, c[2] * t]); }
+      };
+      const kamen = (x, y, z, r, sm) => {   // a loose stone: five sides, a flat broken top
+        const g = scen.get(x, z), A = [], B = [], h = r * (0.55 + 0.5 * crH(x, z, sm)), t = 0.86 + 0.22 * crH(z, x, sm), a0 = crH(x, z, sm + 1) * TAU, dx = (crH(x, z, sm + 2) - 0.5) * r * 0.4;
+        for (let k = 0; k < 5; k++) { const a = a0 + k / 5 * TAU, q = r * (0.8 + 0.45 * crH(x + k, z, sm + 3)); A.push([x + Math.cos(a) * q, y - 0.08, z + Math.sin(a) * q]); B.push([x + dx + Math.cos(a) * q * 0.62, y + h * (0.8 + 0.35 * crH(x, z + k, sm + 4)), z + Math.sin(a) * q * 0.62]); }
+        const c = [0.62 * t, 0.56 * t, 0.52 * t], sp = [0.42 * t, 0.37 * t, 0.33 * t], cc = [x, y, z];
+        for (let k = 0; k < 5; k++) { const l = (k + 1) % 5; g.quadO(A[k], A[l], B[l], B[k], c, cc, null, [sp, sp, c, c]); if (k > 0 && k < 4) g.triO(B[0], B[k], B[k + 1], [0.7 * t, 0.64 * t, 0.6 * t], cc); }
+      };
+      const slama = [0.68, 0.6, 0.43], siva = [0.47, 0.47, 0.35], rjava = [0.52, 0.43, 0.32], bar = (k) => k < 0.55 ? slama : k < 0.85 ? siva : rjava;
+      for (let i = 2; i < N - 2; i++) for (const side of [-1, 1]) {
+        const w = T.wAt(i), br = side > 0 ? T.br[i] : T.bl[i], me = mesto(T.px[i], T.pz[i]), go = GOST * (1 - 0.55 * me);
+        const nog = (o) => { const p = Pt(i, side * o, 0); if (!prost(p[0], p[2])) return null; p[1] = o > br + 1 ? nrGround(p[0], p[2]) : T.hy[i] + vergeAt(i, side, o); return p; };
+        const poskus = (n, p0, o) => { if (crH(i * 3 + n, side * 7, 81) > p0 * go) return; const p = nog(o); if (!p) return; const h = crH(i, side * 5 + n, 82); st.travniki++; sop(p[0], p[1], p[2], 0.3 + 0.42 * h * h, h > 0.5 ? 9 : 7, 0.045 + 0.03 * h, bar(crH(side * 3 + n, i, 83)), 84); };
+        poskus(0, 0.75, br - 0.22 - 0.35 * crH(i, side, 85)); poskus(1, 0.7, br + 0.75 + 0.7 * crH(i, side, 86));
+        { const o = lerp(w + 1.3, br - 0.7, crH(i, side, 87)), p = Pt(i, side * o, 0); if (P.n4(p[0], p[2]) > 0.56) poskus(2, 0.8, o); }
+        for (let n = 3; n < 6; n++) { const h = crH(i, side * 11 + n, 88); poskus(n, 0.5, br + 1.4 + h * h * 15); }
+        if (crH(i, side * 13, 89) < 0.07 * go) { const p = nog(br + 1.6 + 11 * crH(i, side, 90)); if (p) { st.grmicki++; sop(p[0], p[1], p[2], 0.6 + 0.45 * crH(i, side, 91), 17, 0.075, bar(0.3 + 0.7 * crH(i, side, 92)), 93); } }
+        if (crH(i, side * 17, 94) < 0.3 * GOST) { const h = crH(i, side, 95), p = nog(h < 0.3 ? lerp(w + 1.4, br - 0.4, crH(i, side, 96)) : br + 0.9 + 10 * crH(i, side, 96) ** 2); if (p) { st.kamni++; kamen(p[0], p[1], p[2], 0.1 + 0.22 * crH(i, side, 97) ** 2, 98); } }
+      }
+      return st;
+    })();
+    scen.addTo(sceneryGroup, hMat, true, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob, ploskve: nPlo };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
