@@ -40,8 +40,10 @@ try {
   // 3. the school's drive: the HUD with the task, the chips, the race bar and the map
   await act('to-school');
   const card = await page.evaluate(() => new Promise((res) => { const im = document.querySelector('#school-list .sola-card .sola-pic'); if (!im) return res({ none: true });
-    const out = () => res({ src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, shown: im.getBoundingClientRect().width });
-    if (im.complete) out(); else { im.onload = out; im.onerror = out; setTimeout(out, 5000); } }));
+    const t0 = performance.now(), out = (end) => res({ src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, shown: im.getBoundingClientRect().width, end, ms: Math.round(performance.now() - t0) });
+    // (the picture is loading="lazy" and under the screen's edge: the browser asks for it only after it has drawn a frame, on a loaded
+    // CI machine that can be over 5 s later. So wait for its real load; one that is missing or broken ends at once with its error and fails the check)
+    if (im.complete) out('complete'); else { im.onload = () => out('load'); im.onerror = () => out('error'); setTimeout(() => out('timeout'), 120000); } }));
   T.check('T13: the school card shows its thumbnail (assets/tracks/sola.webp, 820×690)', card.src === 'assets/tracks/sola.webp' && card.w === 820 && card.h === 690 && card.shown > 40, JSON.stringify(card));
   // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 32« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
   // it to its end. The full HUD of the 8 tasks is still there for a school with tasks: this test turns it on)
