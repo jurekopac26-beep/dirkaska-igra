@@ -129,6 +129,8 @@ S 13 avti različica 7 na nobenem izmerjenem mestu ni nad mejama (300 klicev, 90
 
 **Preverjeno**: senčilniki, neštevilske vrednosti in napake WebGL na 56 mestih kroga (suho, dež ponoči, nizka kakovost) brez napak; `gfx` in `ograje` v kopiji za Monako OK; `npm run test:related` 38 od 39 OK. Pade samo varovalka zamrznjenih prog (`testne-proge.test.js`), pričakovano: videz je namenoma drugačen, referenco osveži šele združitev na `main` po uporabnikovem »ok«.
 
+**Menjava vremena, ure in letnega časa v isti strani** (550, 950 in 2300 m): napak WebGL in sporočil strani ni, po vrnitvi na suh poletni dan je slika enaka kot na začetku (razlika so samo oblaki in valovi). Pri tem najdena napaka je popravljena: skupna koda letnih časov je sliko s podrobnostmi (listje, balkoni, ograja) po povprečni barvi štela za travo, zato je bila jeklena ograja jeseni oranžna, pozimi pa so palme in balkoni izgubili obris (slednje tudi v različici 6). Ostane: zelen parkiran kombi je jeseni lisast, ker skupna koda (`js/render.js`, `seasonCol`) zelena oglišča barva kot listje.
+
 **Ostane**: vrste zabojev in dostavnih vozil na nabrežju so si precej podobne; oprema na ploščadih je ocena (vprašanje 3).
 
 V vsaki vrstici levo različica 6, desno 7.
