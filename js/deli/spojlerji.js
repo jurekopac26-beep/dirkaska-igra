@@ -63,7 +63,7 @@
       for (const sd of [-1, 1]) K.endplate([[Math.min(xf - LB, xB), y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };   // (its foot back to the plank's back edge)
     // a skirt of the section pr [out past the side, up from the sill's foot], its foot at y0; a line along its edge; the fin on it ahead of the rear arch
     const skirt2 = (pr, y0, col, line, fin, shelf) => { if (!m.sill) return; for (const sd of [-1, 1]) { const Z = (o) => sd * (ws + o);
-      for (const q of [pr, shelf]) if (q) K.skin([s0, s1].map(x => q.concat([[-0.06, y0 + 0.004 - ys]]).map(([o, u]) => [x, ys + u, Z(o)])), (k, e) => e < q.length - 1 ? col : DK, col, col, oS);   // (its underside and inner wall dark: the far one's is seen under the car)
+      for (const q of [pr, shelf]) if (q) K.skin([s0, s1].map(x => q.concat([[-0.06, y0 + 0.004 - ys]]).map(([o, u]) => [x, ys + u, Z(o)])), (k, e) => e < q.length - 1 ? col : K.lining, col, col, oS);   // (its underside and inner wall dark: the far one's is seen under the car)
       if (line) { const z = Z(line.o + 0.0012); fc(K, [[s0 + 0.02, line.y, z], [s1 - 0.02, line.y, z], [s1 - 0.02, line.y + line.h, z], [s0 + 0.02, line.y + line.h, z]], line.col, [0, 0, sd], oS); }
       if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
     // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
@@ -115,7 +115,7 @@
         fences(CF2, d - 0.004, y0, 0.17, Wz - 0.007, 0.012);
         // (a signal on the corner: the blades start behind it and end before the arch's flare; a bigger head lamp there: they go under it, or over it)
         const y1 = m.canY != null ? m.canY : 0.3, lf = HL && LG > 0.02 && HL[1] + LG > W - 0.078 && HL[0] - LG < W + 0.093 ? [HL[2] - LG - 0.076, HL[3] + LG + 0.008] : null, hit = (y) => y > lf[0] && y < lf[1];
-        const cy = !lf || !hit(y1) && !hit(y1 + 0.08) ? [y1, y1 + 0.08] : lf[0] - 0.08 > y0 + 0.06 ? [lf[0] - 0.08, lf[0]] : lf[0] > y0 + 0.06 ? lf : [lf[1], lf[1] + 0.08], by = SF && SF.z1 > W - 0.075 && SF.y0 < cy[1] + 0.07 && SF.y1 > cy[0] - 0.004, bx = by ? Math.min(xf, SF.x - 0.062) : xf, cb = by ? Math.max(0.07, Math.min(0.17, bx - Math.max(...K.arches.map(A => A.x + (A.r + 0.085) / K.sx)) - 0.012)) : 0.17, zt = W * 0.62, yt = Math.min(yf + (m.sty != null ? m.sty : 0.12), over(zt, 0.012));
+        const cy = !lf || !hit(y1) && !hit(y1 + 0.08) ? [y1, y1 + 0.08] : lf[0] - 0.08 > y0 + 0.06 ? [lf[0] - 0.08, lf[0]] : lf[0] > y0 + 0.06 ? lf : [lf[1], lf[1] + 0.08], by = SF && SF.z1 > W - 0.075 && SF.y0 < cy[1] + 0.07 && SF.y1 > cy[0] - 0.004, bx = by ? Math.min(xf, SF.x - 0.062) : xf, cb = by ? Math.max(0.07, Math.min(0.17, bx - Math.max(...K.arches.map(A => A.x + (A.r + 0.085) / K.sx)) - 0.012)) : 0.17, TH = K.fitted && [9, 16].includes(K.fitted.vlecne_kljuke) && (M.def.mounts.vlecne_kljuke || {}).f, zt = W * ([0.62, 0.72, 0.8, 0.5, 0.9, 0.38].find(k => !TH || Math.abs(W * k - Math.abs(TH[2])) > 0.075) || 0.62), yt = Math.min(yf + (m.sty != null ? m.sty : 0.12), over(zt, 0.012));
         for (const sd of [-1, 1]) {
           const zs = sd * zt; if (yt > yf + 0.018) fc(K, [[xw, yt, zs - 0.008], [xw, yt, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);
           for (const y of cy) blade(K, bx, y, sd, W, oF, cb);
@@ -257,13 +257,16 @@
     const h = [0.26, 0.52, 0.8][s] * (m.h || 1), US = K.hi ? [0, 0.15, 0.32, 0.45, 0.55, 0.78, 1] : [0, 0.22, 0.45, 0.55, 1], cv = (u) => h * (1 - Math.pow(1 - u, 1.7));
     const t = (u) => { let i = 1; while (i < US.length - 1 && u > US[i]) i++; const a = US[i - 1], b = US[i]; return cv(a) + (cv(b) - cv(a)) * (u - a) / (b - a); };   // (the skin's own height: flat between its sections)
     const X = (u) => m.xb - L * u, Y = (u, d) => r(X(u)) + d, sec = (u) => { const w = W * (0.86 + 0.14 * u), y = 0.03 + t(u), q = Math.min(0.1, y * 0.5); return [[-w, -0.05], [-w, y - q], [-w + q * 1.3, y], [w - q * 1.3, y], [w, y - q], [w, -0.05]].map(([z, d]) => [X(u), Y(u, d), z]); };
-    K.skin(US.map(sec), c, c, DK, o);   // (the curved front that lifts the air over the box; hollow and dark behind)
+    const steep = L < h;   // (a short cab's: matt carbon and a line that stands off the face, or both would mirror the lit sky)
+    K.skin(US.map(sec), s === 2 && steep ? (k, e) => e > 0 && e < 4 ? K.lining : c : c, c, DK, o);   // (the curved front that lifts the air over the box; hollow and dark behind)
     const y0 = r(m.x), y1 = Y(1, 0.03 + h), back = (z0, z1, ya, yb, col) => fc(K, [[m.x - 0.003, ya, z0], [m.x - 0.003, ya, z1], [m.x - 0.003, yb, z1], [m.x - 0.003, yb, z0]], col, [-1, 0, 0], o);
     K.wingPlank(m.x + 0.1, y1 - 0.03, m.x - [0.03, 0.1, 0.14][s], y1 + [0.004, 0.02, 0.035][s], 0.022, -W * 0.93, W * 0.93, [AL, BP, CF2][s], o);
     back(-W * 0.88, W * 0.88, y1 - 0.1, y1 - 0.04, [AL, P, AL][s]);   // its frame seen from behind: a rail along the top, a post at each side
     if (!s) return;
     for (const sd of [-1, 1]) back(sd * W * 0.9 - 0.05, sd * W * 0.9 + 0.05, y0 + 0.02, y1 - 0.12, s === 1 ? P : CF2);
-    const q = (u) => Y(u, 0.032 + t(u)), w = W * 0.62; fc(K, [[X(0.45), q(0.45), -w], [X(0.45), q(0.45), w], [X(0.55), q(0.55), w], [X(0.55), q(0.55), -w]], s === 1 ? BP : RED, [0, 1, 0], o);   // (a line across it)
+    const q = (u) => Y(u, 0.032 + t(u)), w = W * 0.62;   // (a line across it)
+    if (steep) K.box(X(0.55) + 0.01, q(0.45), 0, X(0.45) - X(0.55) + 0.012, q(0.55) - q(0.45), 2 * w, 0, s === 1 ? BP : RED, null, true, o);
+    else fc(K, [[X(0.45), q(0.45), -w], [X(0.45), q(0.45), w], [X(0.55), q(0.55), w], [X(0.55), q(0.55), -w]], s === 1 ? BP : RED, [0, 1, 0], o);
     for (const sd of [-1, 1]) {   // the side fins behind the cab: they close the gap to the box
       const b = [0, 0.2, 0.3][s], z = sd * (W + 0.004), ya = y1 + [0, 0.02, 0.1][s], yb = y1 + [0, 0.01, 0.04][s];
       K.endplate([[X(0.78), Y(0.78, 0.02)], [m.x - b, y0 + 0.02], [m.x - b * 1.1, ya], [m.x + 0.06, yb], [X(0.78), Y(0.78, t(0.78) - 0.02)]], z, 0.024, s === 1 ? P : CF2, o);
@@ -395,7 +398,7 @@
     muscle: { 0: { xf: 2.36, w: 0.91, yf: 0.35 }, 1: { sill: [-0.87, 0.84], ws: 0.93, ys: 0.29 }, 2: { xr: -2.37, w: 0.91, yr: 0.36 }, krilo: { x: -2.2, w: 0.75, part: 'body', top: [[-2.2, 0.97], [-1.83, 1.02]] } },
     ev: { 0: { xf: 2.33, w: 0.9, yf: 0.21 }, 1: { sill: [-0.91, 0.95], ws: 0.97, ys: 0.25 }, 2: { xr: -2.34, w: 0.93, yr: 0.19 }, krilo: { x: -2.1, w: 0.72, part: 'body', top: [[-2.1, 0.88], [-1.76, 0.88]] } },
     // (what lies close by: turn signals, a tow hook, a rounder side)
-    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, sovadirka: { 2: { gap: 0.25 } }, srsen: { 2: { gap: 0.095, tail: 1 } }, hudournik: { 2: { tail: 1 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
+    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, sovadirka: { 2: { gap: 0.25 } }, srsen: { 2: { gap: 0.125, tail: 1 } }, hudournik: { 2: { gap: 0.13, tail: 1 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
     // the open racers and the kart
     strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
     blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose' }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
