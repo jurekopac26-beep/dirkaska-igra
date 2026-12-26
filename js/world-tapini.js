@@ -2,23 +2,23 @@
    WORLD — Tapini, Papua Nova Gvineja (theme 'tapini'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style;
    the tanker's road 5: the grey-brown earth road along the steep forested valley side, grass on the spurs; the hill rainforest above and below it, the Loloipa in the gorge (def.riverBeds); parrots. No drop at the road's edge (no def.drops): the ground falls into the gorge
    from ~10-20 m off the road; no guardrails, poles, posts or signs. Made by tools/nova-proga.mjs, the style by hand.
+   Its own, since 25. 12. 2026 (docs/proge/tapini.md, "Videz"): the drawn mud, ruts, puddles and logs of the road (cesta), the bank with its cut in the clay (breg, usek), the undergrowth
+   (podrast), trees with leaves (gozd), and on higher quality the forest to the far side of the gorge (dalec) and the river (reka), with a longer view (out.fogAt). All drawn: no collision, no physics.
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
-  const API = World.api, { clamp, crAt, cyl, lerp, rng, rpHash, sstep, vary, vrDist, vrGround, vrLC, vrLCf, vrNear, vrSlope, vrWater } = API;
+  const API = World.api, { clamp, crAt, lerp, rng, rpHash, sstep, vrDist, vrGround, vrLC, vrLCf, vrNear, vrSlope, vrWater } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const TAU = Math.PI * 2;
   const EDGE = 0.7;           // no leaf of the roadside plants nearer to the road's edge (Track.wAt) than this (the road's earth edge ends 0.6 m past it)
   const SLOPE = [472, 560];   // the half-overgrown slope left of the road, metres after the start (docs/proge/tapini.md, "Rob ceste in pobočje")
 
-  /* The road's edge and the slope (the Odločitve cards of 22. 12. 2026: "rob gozda" 1, "pobočje" 3). Static scenery, no
-     new material, no collision; the plants in chunks of their own (65 m), which cast no shadow on the lowest quality (the phone's budget:
-     in the builder's chunks they were drawn whole a second time for the shadow); the earth patches in the builder's chunks; nothing on the road or on its earth edge, which ends 0.6 m past the road's edge (no leaf nearer than EDGE).
-     - the forest's edge: thick undergrowth and ferns right up to the road on both sides where the land cover has forest or scrub (thinner on the
-       grass), low by the road and taller further in; nothing over the road (the crowns stay where the builder's nearK keeps them);
-     - the slope at 472-560 m on the left: bare brown earth in patches between the grass (draped on the terrain's own triangles, 7 cm above
-       them) and young growth (shrubs, ferns, saplings).
+  /* The road's edge and the slope (the Odločitve cards of 22. 12. 2026: "rob gozda" 1, "pobočje" 3). Static scenery, no collision; the plants in chunks of their own (65 m), which cast no
+     shadow on the lowest quality (the phone's budget); nothing on the road or on its earth edge, which ends 0.6 m past the road's edge (no leaf nearer than EDGE).
+     - the forest's edge: thick undergrowth and ferns right up to the road on both sides (podrast(), on the bank's strip of usek());
+     - the slope at 472-560 m on the left: bare brown earth in patches between the grass, here (draped on the terrain's own triangles, 7 cm above them; beside the road the strip shows
+       the same earth itself), and young growth on it (podrast()).
      Own random stream: the builder's is not drawn from. */
   function rob(ctx, LC) {
     if (!T || !T.def || T.def.id !== 'tapini') return;
@@ -65,7 +65,7 @@
     usek(ctx, onSlope, bareF); podrast(LC, R, busy, onSlope, bareF, vn, st);
   }
 
-  /* How deep a tree's foot goes (24. 12. 2026): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
+  /* How deep a tree's foot goes (24. 12. 2026; for the trees of gozd()): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
      bole (up to 1.8 m), and on a slope those on its lower side hung in the air, by over 0.3 m at 1600 of 4000 trees. The foot goes down to the lowest
      ground under its rim, so no root ends over the ground; on the flat 0.15 m, as the builder's. */
   const foot = (x, z, kind, wid) => {
@@ -210,9 +210,19 @@
      here by the same rules: tree cover from ESA WorldCover, the style's density, the distance from the road by the crown's width (no crown over the road), nothing in the water or in the exclusions. On ground over
      1.2 (50 degrees), where the builder plants nothing, they stand to 60 m from the road, a little thinner, the foot sunk deeper (since 23. 12. 2026: the steep left slope at 400-470 m).
      How tall: the canopy height map (docs/proge/tapini.md): median ~20 m by the start, ~21 m left of the road at 400-470 m, 10-16 m elsewhere; the crowns are narrow, as in the small-crowned hill forest of the region. */
+  // a chunk of whole trees that lies more than BLIZU m from the camera is drawn in the far trees' shape, at the same places and heights: two thirds of its triangles less (at the start two thirds of the trees in view are that far)
+  const BLIZU = 130;
+  function lazje(out, M, tk) {
+    const F = [], L = [0, 1].map((k) => { const b = tk[k + 2].base, p = b.attributes.position.clone(); p.applyMatrix4(new THREE.Matrix4().makeScale(1.12, 1, 1.12)); return { at: tk[k].base.attributes.position, b, p }; });
+    for (const m of M) { const l = m.isInstancedMesh && L.find((q) => q.at === m.geometry.attributes.position); if (!l) continue;
+      const g = new THREE.BufferGeometry(), b = m.geometry.boundingSphere; for (const a in l.b.attributes) g.setAttribute(a, a === 'position' ? l.p : l.b.attributes[a]); if (l.b.index) g.setIndex(l.b.index); g.boundingSphere = b;
+      F.push([m, m.position.x, m.position.z, (b.radius + BLIZU) ** 2, m.geometry, g]); }
+    const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].geometry = f[4 + (dx * dx + dz * dz > f[3])]; } };
+  }
+
   function gozd(ctx, TR, dens, LM, LC) {
     const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, low = API.LOD.tier === 0, REACH = low ? 190 : 120;   // (on higher quality dalec() draws the crowns further out)
-    const tk = [...DREVESA.map(d => d.geo), ...DALJNA].map(geo => { const t = API.ownRnd(() => new API.IChunks(geo(), LM, 96)); t.th = 0; return t; });
+    const tk = [...DREVESA.map(d => d.geo), ...DALJNA].map((geo, k) => { const t = API.ownRnd(() => new API.IChunks(geo(), LM, low || k < 2 ? 96 : 192)); t.th = 0; return t; });
     const iz = [], z0 = G.z0, zi = (z) => clamp(Math.round((z - z0) / 10), 0, iz.length - 1);   // the road sample across from a place far from the road
     for (let z = z0; z < z0 + G.ntz * Lt; z += 10) { let b = 0, bd = 1e9; for (let i = 0; i < T.N; i += 4) { const d = Math.abs(T.pz[i] - z); if (d < bd) { bd = d; b = i; } } iz.push(b); }
     const visina = (i, left) => { const s = i * T.ds - T.startS; return Math.max(lerp(20, 13, sstep(130, 210, s)), left ? lerp(13, 21, sstep(370, 400, s) * (1 - sstep(470, 500, s))) : 0); };
@@ -236,7 +246,7 @@
         tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, wid), 0.15 + 0.02 * hgt + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, wid)), z, r1 * 70, wid * far, hgt * far, [lit * (0.8 + warm * 0.5), lit * (0.92 + warm * 0.2), lit * (0.98 - warm * 0.2)]);
       }
     }
-    API.ownRnd(() => { for (const t of tk) t.addTo(root, true); });
+    const n0 = root.children.length; API.ownRnd(() => { for (const t of tk) t.addTo(root, true); lazje(out, root.children.slice(n0), tk); });
   }
 
   /* ---- The bank and the verges (26. 12. 2026) ----
@@ -374,8 +384,8 @@
   const praprot = (g, R, P, L, f, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), m = nrm(vs(G, 1, f, 0.2 + R() * 0.15)), a = R() * TAU, W = nrm(kri(m, f)), V = kri(m, W), X = vs(W, Math.cos(a), V, Math.sin(a)), Y = vs(V, Math.cos(a), W, -Math.sin(a));
     karta(g, R, P, 'prap', L, L * 0.95, f, 0.3, n, mul3(c, 0.92)); stirk(g, vs(vs(P, 1, G, 0.36 * L), 1, Y, -L), mul3(X, L), mul3(Y, 2 * L), 'roza', false, nrm(vs(n, 0.35, GOR, 0.85)), c, mul3(c, 1.06)); };
   const grmic = (g, R, P, h, f, n, c) => { const a = 0.55 + R() * 0.35; karta(g, R, P, 'list', h * 0.56, h, obrni(f, a), 0.22, n, c); karta(g, R, P, 'list', h * 0.5, h * 0.9, obrni(f, -a), 0.3, n, mul3(c, 0.9)); };
-  // on NIZKA the leaves' chunks more than 100 m from the camera are not drawn
-  function skrij(out, M) { const FAR = 100, F = M.map((m) => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
+  // the leaves' chunks more than FAR m from the camera (NIZKA 100, else 250: there a bush is 4 px high) are not drawn
+  function skrij(out, M, FAR) { const F = M.map((m) => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } }; }
   function podrast(LC, R, busy, onSlope, bareF, vn, st) {
     const D = API.LOD.tier === 0 ? 0.5 : 1, ds = T.ds, OUT = 72;
@@ -409,8 +419,8 @@
         else p < 0.8 ? vis(g, P, f, n, 1.1, 2) : p < 0.92 ? shr(g, P, f, n, 0.8, 1.8) : fern(g, P, f, n, 0.6, 1); } }
   }
 
-  /* The forest seen from above (26. 12. 2026): the roof of the forest as one surface over the real elevation model, from 62 m off the road to the far side of the gorge, single trees standing out of it to
-     190 m; and nearer, from where the bank's plants end, a low roof of undergrowth between the trees. Its crowns are a picture of their own, light on top, dark between them. Open where the land cover has no
+  /* The forest seen from above (26. 12. 2026): the roof of the forest as one surface over the real elevation model, from 62 m off the road to the far side of the gorge, the trees of gozd() standing out of it to
+     120 m, with a clearing where the river lies open (reka()); and nearer, from where the bank's plants end, a low roof of undergrowth between the trees. Its crowns are a picture of their own, light on top, dark between them. Open where the land cover has no
      trees, low along the river. No collision, no shadow; the longer view (out.fogAt) shows it. The lowest quality keeps the short view and has the undergrowth only. How the crowns look from afar is drawn, not measured. */
   let kroT = null;
   function krosnje() {   // rgb the crowns from above, alpha their height: where two projections meet on a steep slope, the higher crown covers the lower one
@@ -606,18 +616,17 @@
     seed: 505, snow: 'none',
     ground: { grass: [0.42, 0.52, 0.24], forest: [0.16, 0.3, 0.12], shrub: [0.3, 0.42, 0.18], built: [0.52, 0.46, 0.38], rock: [0.36, 0.38, 0.25], dry: [0.56, 0.41, 0.28] },   // (rock: the steep slopes over the road, too steep for the trees of the builder, are overgrown too: ferns and scrub, not bare grey rock)
     road: { line: 'none', gravel: [0.55, 0.6, 0.66], shoulder: [0.49, 0.525, 0.56] }, dust: [0.62, 0.56, 0.48],   // (the Odločitve card "barva ceste" 2: grey-brown. The earth texture is a warm brown itself (js/tex.js, makadam), so the tint over it is cool: on the screen ~(0.31, 0.28, 0.24). The road's edge the same earth, a little darker, not the builder's grey of a sealed road's shoulder)
-    relief: { rut: [0.39, 0.34, 0.28], mud: [0.31, 0.27, 0.22], log: [0.46, 0.35, 0.24], gap: [0.2, 0.14, 0.09], hole: [0.34, 0.3, 0.25], water: [0.32, 0.24, 0.16] },   // (the road's relief: the grey-brown earth, the deep ruts in it, the logs of the corduroy, the mud between them)
+    relief: { rut: [0.39, 0.34, 0.28], mud: [0.31, 0.27, 0.22], log: [0.46, 0.35, 0.24], gap: [0.2, 0.14, 0.09], hole: [0.34, 0.3, 0.25], water: [0.32, 0.24, 0.16] },   // (nothing reads it: the ruts, the mud and the logs are drawn by cesta(), above)
     // the hill rainforest of the Owen Stanley Range's southern side (docs/proge/tapini.md): a closed evergreen canopy 10-26 m high (kept 3 m off the road's edge for the camera) where ESA
     // WorldCover has tree cover, young trees and shrubs of the regrowth at the road's edges and on the old gardens of the spurs, few trees on the grass
-    trees: { kinds: ['rain', 'rain', 'broad'], forest: 0.55, open: 0.05, h: [10, 26], young: 0.16, near: 3.2, nearK: 0.46, omit: () => true, foot, youngKinds: [['fern', 2.2, 2.6], ['young', 1.1, 2.0]] },   // (the canopy's trees: tall pale boles
-    // on buttresses, the crowns only at the top and none over the road for the camera; tree ferns and the regrowth's shrubs along the road's cut and at the forest's edge)
+    trees: { kinds: ['rain', 'rain', 'broad'], forest: 0.55, open: 0.05, h: [10, 26], young: 0.16, near: 3.2, nearK: 0.46, omit: () => true, youngKinds: [['fern', 2.2, 2.6], ['young', 1.1, 2.0]] },   // (omit: the builder plants
+    // none; gozd() plants trees with leaves by the shares and distances here: tall pale boles on buttresses, no crown over the road for the camera, tree ferns and the regrowth's shrubs at the forest's edge)
     rocks: { cols: [[0.29, 0.3, 0.27], [0.27, 0.27, 0.24], [0.32, 0.32, 0.29], [0.25, 0.26, 0.24]], moss: [0.11, 0.19, 0.07] },   // (the Odločitve card "skale" 1: dark, wet, mossy boulders that do not stand out of the forest; the colours are an estimate)
     rails: false, poles: null, posts: false, signs: null, skiers: 0, nets: false, snowbanks: false, lifts: false,
     boards: { banner: 'TIME TRIAL' },
     pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
-    vergeCut: (i, side) => bregUp[side > 0 ? 1 : 0][i] > 0.1,
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); if (low) skrij(c.out, c.root.children.slice(n0)); brezPolic(c.root); cesta(c); dalec(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
