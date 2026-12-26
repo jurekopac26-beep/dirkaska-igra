@@ -339,13 +339,13 @@
   let PP = null;   // (the build under way: the shared builder's P, its noise)
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const h0 = canopy(x, z), sh = PP.n2(x * 0.045 - 7, z * 0.045 + 11), dry = PP.n2(x * 0.013 + 23, z * 0.013 - 5), n = vrNear(x, z), dd = n.i < 0 ? 99 : n.dd;   // (sh: the patches of the canopy, dry: the wider drier stretches)
-    const tint = (k) => { const v = k * (0.8 + sh * 0.36 + (r3 - 0.5) * 0.2), d = clamp((dry - 0.4) * 1.6, 0, 1) * (0.5 + r2 * 0.5); return [v * (1 + 0.34 * d), v * (1 + 0.06 * d), v * (0.94 - 0.08 * d)]; };
+    const tint = (k) => { const v = k * (0.8 + sh * 0.36 + (r3 - 0.5) * 0.34), d = clamp((dry - 0.4) * 1.6, 0, 1) * (0.5 + r2 * 0.5), g = (r2 * 7.31 + r3 * 3.7) % 1 - 0.5; return [v * (1 + 0.34 * d + 0.24 * g), v * (1 + 0.06 * d), v * (0.94 - 0.08 * d - 0.26 * g)]; };
     if (sp === 0) {
       const m = h0 || 5, alt = caGround(x, z) + T.def.dem.base, home = houses.length && houses.some(b => Math.abs(b.x - x) < 38 && Math.abs(b.z - z) < 38);
       if (r3 < (home ? 0.14 : alt < 200 ? 0.035 : 0.014)) return [own + 2, clamp(m * (0.9 + r4 * 0.5), 5, 12), 4.6 + r2 * 1.6, tint(1.05)];
       if (alt > 180 && r3 < 0.036) return [own + 3, clamp(m * (0.8 + r4 * 0.4), 5, 9.5), 6.5 + r2 * 2, tint(1.05)];   // (a traveller's tree among the brought-in species of the plateau; a tall tree's r3 lies between 0 and 0.7, so one in thirty)
       const h = clamp(m * (r4 > 0.93 ? 1.55 : 0.72 + r4 * 0.6), 3.2, 20), w = Math.min(clamp(h * (1.1 + r2 * 0.4), 6, 15), Math.max(3.6, 2 * dd + 0.6));   // (no crown over the road)
-      return [own, h, w, tint(1)];
+      return [own, Math.min(h, w * 1.5), w, tint(1)];   // (nor a tall thin one where the road leaves it no room)
     }
     // the undergrowth and the scrub: under the trees and at the forest's edge 1.4 to 3.4 m, in the open lower and wider apart in height
     const h = c === 1 ? 1.5 + r4 * 1.9 : 0.9 + r4 * r4 * 2.6, w = Math.min(h * (1.35 + r2 * 0.7) + 0.7, Math.max(2, 2 * dd));
@@ -827,11 +827,11 @@
     [1, 1, 3, 1855, 908.7, 11.2, 8.6, -0.03], [2, 0, 1, 1846.2, 962.3, 17.6, 10.4, -2.59], [1, 0, 0, 2072.3, 1054.7, 15.9, 9.8, 1.75],
     [1, 0, 4, 2321.2, 1007, 9, 5.7, -2.04], [2, 0, 2, 2434.4, 869.8, 12.3, 8.6, -1.02]
   ];
-  const TONES = [[1.38, 1.16, 1.05], [1.38, 1.1, 0.84], [0.94, 0.84, 0.79], [1.28, 0.94, 0.62], [1.25, 0.86, 0.72]], SLAB = [0.86, 0.79, 0.74], IRON = [[0.7, 0.66, 0.65], [0.52, 0.28, 0.22], [0.36, 0.44, 0.37], [0.44, 0.5, 0.56]], PANE = [0.2, 0.2, 0.21], FRAME = [1.1, 0.98, 0.9], WOOD = [0.36, 0.24, 0.16];
+  const TONES = [[1.38, 1.16, 1.05], [1.38, 1.1, 0.84], [0.94, 0.84, 0.79], [1.28, 0.94, 0.62], [1.25, 0.86, 0.72]], SLAB = [0.6, 0.57, 0.54], IRON = [[0.7, 0.66, 0.65], [0.52, 0.28, 0.22], [0.36, 0.44, 0.37], [0.44, 0.5, 0.56]], PANE = [0.2, 0.2, 0.21], FRAME = [1.1, 0.98, 0.9], WOOD = [0.36, 0.24, 0.16];
   // the walls' and the roofs' own picture (metres in uv; hk: what it is, the metres down from the top): plaster with the rain's streaks and red earth at its foot,
   // a slab dark with weather, ribbed iron with rust, a wall of basalt stones
   const homeMat = (out) => {
-    const A = [lattice(8101, 5, 5), lattice(8102, 11, 11), lattice(8103, 23, 23), lattice(8104, 51, 51)], B = stones(8105, 9, 14, 0.55), K = stones(8107, 5, 5, 0.9), tone = share(8106, 126), o = [0, 0, 0, 0];
+    const A = [lattice(8101, 5, 5), lattice(8102, 11, 11), lattice(8103, 23, 23), lattice(8104, 51, 51)], B = stones(8105, 8, 12, 0.92), K = stones(8107, 5, 5, 0.9), tone = share(8106, 96), o = [0, 0, 0, 0];
     const pic = picture(256, 256, (u, v, c) => {   // the weather's clouds, the stones' tone and joints (blue), a slab's cracks (alpha)
       B(u, v, o); c[0] = c[1] = A[0](u, v) * 0.36 + A[1](u, v) * 0.3 + A[2](u, v) * 0.2 + A[3](u, v) * 0.14; c[2] = (0.5 + 0.5 * tone[o[0]]) * (0.25 + 0.75 * ramp(0.02, 0.2, o[3])); K(u, v, o); c[3] = ramp(0.004, 0.03, o[3]);
     });
@@ -846,25 +846,32 @@
         'if ( vHk.x > 0.5 ) {',
         '  float caA = texture2D( map, vUv * 0.13 ).r, caB = texture2D( map, vUv * 0.61 + 0.3 ).r;',
         '  if ( vHk.x < 1.5 ) {',   // plaster
+        '    if ( vHk.x > 1.2 ) {',   // 1.4: left unplastered, hollow blocks 40 x 20 cm, half over half
+        '      vec2 caM = vUv / vec2( 0.4, 0.2 ); caM.x += 0.5 * mod( floor( caM.y ), 2.0 ); vec2 caG = min( fract( caM ), 1.0 - fract( caM ) ) * vec2( 0.4, 0.2 );',
+        '      diffuseColor.rgb *= ( 0.84 + 0.3 * fract( sin( dot( floor( caM ), vec2( 12.99, 78.23 ) ) ) * 437.58 ) ) * ( 1.0 - 0.34 * ( 1.0 - smoothstep( 0.004, 0.012 + caU * 0.6, min( caG.x, caG.y ) ) ) * clamp( 1.5 - caU * 9.0, 0.0, 1.0 ) );',
+        '    }',
         '    float caS = smoothstep( 1.7, 0.0, vHk.y ) * smoothstep( 0.42, 0.62, texture2D( map, vec2( vUv.x * 0.4, vUv.y * 0.03 + 0.7 ) ).r );',
         '    diffuseColor.rgb *= ( 0.88 + 0.17 * caA + 0.1 * caB ) * ( 1.0 - 0.27 * caS );',
         '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52, 0.35, 0.25 ), 0.42 * smoothstep( 0.8, 0.0, vUv.y + ( caB - 0.5 ) * 0.9 ) );',
-        '  } else if ( vHk.x < 2.8 ) {',   // a flat roof: raw concrete 2.0, strips of roofing felt 2.2, painted 2.4; dirt along the upstand, dried puddles, cracks
+        '  } else if ( vHk.x < 2.8 ) {',   // a flat roof: raw concrete 2.0, strips of roofing felt 2.2, painted 2.4, a small slab 2.7; dirt along the upstand, dried puddles, cracks
         '    float caK = vHk.x - 2.0, caE = 1.0 - smoothstep( 0.0, 0.7, vHk.y + ( caB - 0.5 ) * 0.9 );',
-        '    diffuseColor.rgb *= ( 0.88 + 0.24 * caB ) * mix( 1.0, 0.72, smoothstep( 0.4, 0.74, caA * 0.66 + caB * 0.34 ) ) * ( 0.85 + 0.15 * smoothstep( 0.0, 0.025, abs( caA - 0.5 ) ) );',
+        '    diffuseColor.rgb *= ( 0.88 + 0.24 * caB ) * mix( 1.0, 0.72, smoothstep( 0.4, 0.74, caA * 0.66 + caB * 0.34 ) ) * ( 0.93 + 0.07 * smoothstep( 0.0, 0.035, abs( caA - 0.5 ) ) );',
         '    if ( caK > 0.1 && caK < 0.3 ) diffuseColor.rgb *= ( 0.92 + 0.16 * fract( floor( vUv.y ) * 0.618 + 0.3 ) ) * ( 1.0 - 0.34 * ( 1.0 - smoothstep( 0.035, 0.035 + caU, fract( vUv.y ) ) ) * clamp( 1.3 - caU * 8.0, 0.0, 1.0 ) );',
-        '    else diffuseColor.rgb *= 1.0 - ( caK > 0.3 ? 0.14 : 0.3 ) * ( 1.0 - texture2D( map, vUv * 0.06 + 0.17 ).a ) * smoothstep( 0.46, 0.6, texture2D( map, vUv * 0.045 + 0.4 ).r );',
+        '    else diffuseColor.rgb *= 1.0 - ( caK > 0.6 ? 0.0 : caK > 0.3 ? 0.14 : 0.3 ) * ( 1.0 - texture2D( map, vUv * 0.06 + 0.17 ).a ) * smoothstep( 0.46, 0.6, texture2D( map, vUv * 0.045 + 0.4 ).r );',
         '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.23, 0.215, 0.17 ), 0.6 * caE );',
         '  } else if ( vHk.x < 3.8 ) {',   // sheet iron: a rib every 26 cm, sheets 78 cm wide, their laps, rust where they meet (3.0 sound to 3.6 old)
         '    float caT = fract( vUv.x / 0.26 ), caF = clamp( 1.4 - caU * 9.0, 0.0, 1.0 ), caJ0 = floor( vHk.y / 2.6 ), caY = vHk.y - 2.6 * caJ0, caX0 = floor( vUv.x / 0.78 );',
         '    float caH = fract( sin( caX0 * 12.99 + caJ0 * 78.23 ) * 437.58 ), caJ = step( 0.5, caJ0 ) * ( 1.0 - smoothstep( 0.03, 0.06 + caU, caY ) ), caX = 1.0 - smoothstep( 0.02, 0.05 + caU, vUv.x - 0.78 * caX0 );',
-        '    caD.x = caF * ( smoothstep( 0.0, 0.06, caT ) - smoothstep( 0.06, 0.12, caT ) - smoothstep( 0.2, 0.27, caT ) + smoothstep( 0.27, 0.34, caT ) );',
+        '    float caW = clamp( caU * 3.0, 0.06, 0.16 ), caI = 0.1 + 2.0 * caW; caD.x = caF * pow( 0.06 / caW, 0.6 ) * ( smoothstep( 0.0, caW, caT ) - smoothstep( caW, 2.0 * caW, caT ) - smoothstep( caI, caI + caW, caT ) + smoothstep( caI + caW, caI + 2.0 * caW, caT ) );',
         '    diffuseColor.rgb *= ( 0.86 + 0.24 * caB ) * ( 0.9 + 0.2 * caH ) * ( 1.0 - 0.38 * caJ ) * ( 1.0 - 0.25 * caX * caF );',
         '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.25, 0.17 ) * ( 0.8 + 0.4 * caB ), 0.7 * smoothstep( 0.5, 0.74, caA * 0.6 + caB * 0.32 + 0.13 * step( 0.5, caJ0 ) * ( 1.0 - smoothstep( 0.0, 0.5, caY ) ) + ( vHk.x - 3.3 ) * 0.45 ) );',
         '  } else if ( vHk.x < 4.5 ) {',   // basalt stones
-        '    vec2 caV = vUv * vec2( 0.3, 0.29 ), caE = vec2( 0.005, 0.0 );',
+        '    vec2 caV = vUv * vec2( 0.3, 0.29 ) + 0.17 * ( vec2( texture2D( map, vUv * 0.19 ).r, texture2D( map, vUv * 0.19 + 0.47 ).r ) - 0.5 ), caE = vec2( 0.005, 0.0 );',
         '    caD = 0.9 * vec2( texture2D( map, caV + caE.xy ).b - texture2D( map, caV - caE.xy ).b, texture2D( map, caV + caE.yx ).b - texture2D( map, caV - caE.yx ).b );',
         '    diffuseColor.rgb *= 0.3 + 1.15 * texture2D( map, caV ).b;',
+        '  } else if ( vHk.x < 4.9 ) {',   // 4.7: upright boards
+        '    float caT = vUv.x / 0.17, caG = min( fract( caT ), 1.0 - fract( caT ) ) * 0.17;',
+        '    diffuseColor.rgb *= ( 0.8 + 0.36 * fract( sin( floor( caT ) * 12.99 ) * 437.58 ) ) * ( 0.76 + 0.48 * texture2D( map, vec2( vUv.x * 1.7, vUv.y * 0.09 ) ).g ) * ( 1.0 - 0.42 * ( 1.0 - smoothstep( 0.003, 0.01 + caU * 0.6, caG ) ) );',
         '  } else if ( vHk.x < 5.5 ) {',   // a tank with its rings 5.0, trim and gutters 5.3
         '    diffuseColor.rgb *= ( 0.9 + 0.2 * caB ) * ( vHk.x < 5.2 ? 1.0 - 0.2 * smoothstep( 0.55, 0.95, sin( vHk.y * 25.0 ) ) : 1.0 );',
         '  } else if ( vHk.x < 6.2 ) {',   // louvred panes, dark under the lintel
@@ -877,7 +884,7 @@
         'caL = clamp( 1.0 - ( caD.x * dot( caSu, caSun ) / max( length( caSu ), 1e-7 ) + caD.y * dot( caSv, caSun ) / max( length( caSv ), 1e-7 ) ) / max( dot( caN, caSun ), 0.3 ), 0.35, 1.7 );',
         '#endif'].join('\n')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse *= caL; reflectedLight.indirectDiffuse *= mix( 1.0, caL, 0.25 );');
     };
-    mat.customProgramCacheKey = () => 'caHome2'; return mat;
+    mat.customProgramCacheKey = () => 'caHome3'; return mat;
   };
   function village(root, out, st, scen, church) {
     const lo = LOD.tier === 0, G = (x, z) => caGround(x, z), bins = new Map(), up = [0, 1, 0]; let b = null, sh = 0;
@@ -892,7 +899,7 @@
       put([at(F, u1, v1, y0), at(F, u0, v0, y0), at(F, u0, v0, y1), at(F, u1, v1, y1)], [nu * F.c - nv * F.s, 0, nu * F.s + nv * F.c], col, [[d, f, h + t], [0, f, h + t], [0, f + h, t], [d, f + h, t]], kind);
     };
     const round = (F, L, W, y0, y1, col, kind, foot) => { const a = L / 2, w = W / 2; edge(F, -a, -w, a, -w, y0, y1, col, kind, foot); edge(F, a, -w, a, w, y0, y1, col, kind, foot); edge(F, a, w, -a, w, y0, y1, col, kind, foot); edge(F, -a, w, -a, -w, y0, y1, col, kind, foot); };
-    const under = (F, L, W, y0, y1, col) => { const a = L / 2, w = W / 2; edge(F, -a, -w, a, -w, y0, y1, col, 1); edge(F, a, w, -a, w, y0, y1, col, 1); edge(F, a, -w, a, w, y0, y1, col, 1, 0, 9); edge(F, -a, w, -a, -w, y0, y1, col, 1, 0, 9); };   // (the walls under a gable roof)
+    const under = (F, L, W, y0, y1, col, kd = 1) => { const a = L / 2, w = W / 2; edge(F, -a, -w, a, -w, y0, y1, col, kd); edge(F, a, w, -a, w, y0, y1, col, kd); edge(F, a, -w, a, w, y0, y1, col, kd, 0, 9); edge(F, -a, w, -a, -w, y0, y1, col, kd, 0, 9); };   // (the walls under a gable roof)
     const flat = (F, L, W, y, col, kind) => { const a = L / 2, w = W / 2; put([at(F, -a, -w, y), at(F, -a, w, y), at(F, a, w, y), at(F, a, -w, y)], up, col, [[0, 0, 9], [0, W, 9], [L, W, 9], [L, 0, 9]], kind); };
     const block = (F, L, W, y0, y1, col, top, kind, kindT) => { round(F, L, W, y0, y1, col, kind, 1); flat(F, L, W, y1, top || col, kindT != null ? kindT : kind); };
     // a flat roof: the slab's painted edge, an upstand k high round it, the dirt along its foot (hk: metres off it)
@@ -908,12 +915,12 @@
       ring(A, B, A - r, B - r, y1, col, kind, 0, r); const c = A - r, d = B - r; lie([[-c, -d], [-c, d], [c, d], [c, -d]], y1, col, kind, [r, r, r, r]);
     };
     // a roof of sheet iron, its ridge along the length, the walls' ends up to it; the ridge cap, the gables' flashing, the gutters (R: their colour, the rust 0..0.6)
-    const gab = (F, L, W, y, h, ov, col, wall, R) => {
+    const gab = (F, L, W, y, h, ov, col, wall, R, kw = 1) => {
       const a = L / 2 + ov, w = W / 2 + ov, d = h * ov / (W / 2), l = Math.hypot(w, h + d), sl = (h + d) / w, [trim, rust, H0 = 3] = R || [col.map(c => c * 1.15), 0.25], Y = (t, o) => y + h - sl * t + o;
       for (const q of [1, -1]) {
         const nv = q * (h + d) / l, N = [-nv * F.s, w / l, nv * F.c], lay = (U, t1, ya, t0, yb, n, c, kd) => put([at(F, -q * U, q * t1, ya), at(F, q * U, q * t1, ya), at(F, q * U, q * t0, yb), at(F, -q * U, q * t0, yb)], n, c, [[0, 0, 0.2], [2 * U, 0, 0.2], [2 * U, t1 - t0, 0.2], [0, t1 - t0, 0.2]], kd);
         put([at(F, -q * a, q * w, y - d), at(F, q * a, q * w, y - d), at(F, q * a, 0, y + h), at(F, -q * a, 0, y + h)], N, col, [[0, 0, l], [2 * a, 0, l], [2 * a, l, 0], [0, l, 0]], 3 + rust);
-        const E = at(F, q * L / 2, 0, y + h); put([at(F, q * L / 2, q * W / 2, y), at(F, q * L / 2, -q * W / 2, y), E, E], [q * F.c, 0, q * F.s], wall, [[W, H0, 9], [0, H0, 9], [W / 2, H0 + h, 9], [W / 2, H0 + h, 9]], 1);
+        const E = at(F, q * L / 2, 0, y + h); put([at(F, q * L / 2, q * W / 2, y), at(F, q * L / 2, -q * W / 2, y), E, E], [q * F.c, 0, q * F.s], wall, [[W, H0, 9], [0, H0, 9], [W / 2, H0 + h, 9], [W / 2, H0 + h, 9]], kw);
         lay(a + 0.02, 0.26, Y(0.26, 0.04), 0, y + h + 0.06, N, trim, 5.3); if (lo) continue;
         for (const e of [1, -1]) {
           const u0 = e * (a - 0.13), u1 = e * (a + 0.03), A0 = at(F, u0, q * w, Y(w, 0.045)), A1 = at(F, u1, q * w, Y(w, 0.045)), B0 = at(F, u0, 0, Y(0, 0.045)), B1 = at(F, u1, 0, Y(0, 0.045)), C0 = at(F, u1, 0, Y(0, -0.14)), C1 = at(F, u1, q * w, Y(w, -0.14)), U = [[0, 0, 0.2], [0.16, 0, 0.2], [0.16, l, 0.2], [0, l, 0.2]];
@@ -928,7 +935,7 @@
     };
     const shelf = (F, u, v, nu, nv, w, y, o, h, col) => {   // a small slab out of a wall: a window's sill, the concrete hood over it
       const p = (d, m) => [u + nu * d - nv * m, v + nv * d + nu * m], q = [p(0, -w / 2), p(0, w / 2), p(o, w / 2), p(o, -w / 2)];
-      put(q.map(e => at(F, e[0], e[1], y)), up, col, [[0, 1, 0.2], [w, 1, 0.2], [w, 1 + o, 0.2], [0, 1 + o, 0.2]], 5.3); edge(F, q[3][0], q[3][1], q[2][0], q[2][1], y - h, y, col.map(c => c * 0.9), 5.3);
+      put(q.map(e => at(F, e[0], e[1], y)), up, col.map(c => c * 0.68), [[0, 1, 0.1], [w, 1, 0.1], [w, 1 + o, 0.6], [0, 1 + o, 0.6]], 2.7); edge(F, q[3][0], q[3][1], q[2][0], q[2][1], y - h, y, col.map(c => c * 0.9), 5.3);
     };
     const hole = (F, u, v, nu, nv, w, y0, y1, col, frm, hood) => {   // a window or a door on a wall: the frame, the dark pane before it; a window's sill, over some a hood
       const tu = -nv * w / 2, tv = nu * w / 2, p = (o, m) => [u + nu * o - tu * m, v + nv * o - tv * m, u + nu * o + tu * m, v + nv * o + tv * m], pane = col === PANE;
@@ -963,22 +970,23 @@
         if (p.off) return; const { F, L, W } = p, N = k && L * W < 26 ? 1 : H[0], y1 = y0 + S * N - (k ? 0.25 : 0), iron = H[1] && Math.min(L, W) > 2.6;
         round(F, L + 0.16, W + 0.16, y9 - 0.4, y0, y0 - y9 > 0.9 ? [0.4, 0.37, 0.35] : wall, y0 - y9 > 0.9 ? 4 : 1);
         const F2 = L >= W ? F : { x: F.x, z: F.z, c: -F.s, s: F.c }, a2 = Math.max(L, W), w2 = Math.min(L, W);
-        if (iron) under(F2, a2, w2, y0, y1, wall); else round(F, L, W, y0, y1, wall, 1);
-        if (iron) gab(F2, a2, w2, y1, w2 * 0.19, 0.4, IRON[hi % IRON.length], wall, [trim, q5 * 0.6, y1 - y0]);
+        const skin = k && L * W < 26 && q3 < 0.6 ? 1.4 : iron && L * W < 30 && q1 < 0.55 ? 3.15 : 1, face1 = skin < 1.1 ? wall : skin > 2 ? IRON[(hi + 1) % IRON.length] : [0.62, 0.595, 0.57].map(c => c * (0.92 + 0.16 * q5));   // (not every wall is plastered: small wings of bare hollow blocks, some of the smallest houses clad in sheet iron; assumed)
+        if (iron) under(F2, a2, w2, y0, y1, face1, skin); else round(F, L, W, y0, y1, face1, skin);
+        if (iron) gab(F2, a2, w2, y1, w2 * 0.19, 0.4, IRON[hi % IRON.length], face1, [trim, q5 * 0.6, y1 - y0], skin);
         else { slab(F, L + 0.7, W + 0.7, y1, [0.05, 0.14, 0.22][Math.floor(q2 * 3)], trim, top, kd); if (N > 1) round(F, L + 0.24, W + 0.24, y0 + S - 0.1, y0 + S + 0.12, FRAME, 1, 1); }
         for (const e of lo ? [] : [1, -1]) { const u = e * (a2 / 2 - 0.25), v = e * w2 / 2; if (!inside(at(F2, u, v + e * 0.3, 0))) pipe(F2, u, v, 0, e, y0 - 0.1, y1 + 0.02, trim); }
         if (!k && !iron && L > 5 && W > 4.5) {   // what stands on a flat roof (assumed): a water tank, a solar water heater, the stubs of the columns for a storey to come
           const y2 = y1 + 0.2, sd = q4 < 0.5 ? 1 : -1;
           if (q3 < 0.6) tub(F, sd * (L / 2 - 1.2), W / 2 - 1.3, y2, 0.56, 1.25, q1 < 0.35 ? [0.2, 0.2, 0.21] : q1 < 0.7 ? [0.3, 0.42, 0.54] : [0.82, 0.77, 0.7]);
           if (q5 > 0.62) { const p0 = at(F, -sd * (L / 2 - 2), 0, 0); sun(p0[0], p0[2], y2); }
-          if (q5 < 0.25 && !lo) for (const [e, f] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const p0 = at(F, e * (L / 2 - 0.1), f * (W / 2 - 0.1), 0); block({ x: p0[0], z: p0[2], c: F.c, s: F.s }, 0.25, 0.25, y2, y2 + 0.5, SLAB, SLAB, 1, 2); }
+          if (q5 < 0.25 && !lo) for (const [e, f] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const p0 = at(F, e * (L / 2 - 0.1), f * (W / 2 - 0.1), 0); block({ x: p0[0], z: p0[2], c: F.c, s: F.s }, 0.25, 0.25, y2, y2 + 0.5, SLAB, SLAB, 1, 2.7); }
         }
         // the windows of every wall that no other part covers; the door in the main part's wall towards the road
         const sides = [[0, -W / 2, 0, -1, L], [L / 2, 0, 1, 0, W], [0, W / 2, 0, 1, L], [-L / 2, 0, -1, 0, W]], face = sides.map(([, , nu, nv]) => (nu * F.c - nv * F.s) * rx + (nu * F.s + nv * F.c) * rz), front = face.indexOf(Math.max(...face));
         sides.forEach(([u, v, nu, nv, len], q) => { const c = Math.floor((len - 0.6) / 2.7); for (let f = 0; f < N; f++) for (let j = 0; j < c; j++) {
           const t = (j - (c - 1) / 2) * (len / c), au = u - nv * t, av = v + nu * t, yb = y0 + f * S; if (inside(at(F, au + nu * 0.4, av + nv * 0.4, 0))) continue;
           if (!k && !f && q === front && j === c >> 1) { hole(F, au, av, nu, nv, 1, yb, yb + 2.1, WOOD, FRAME);
-            const D = { x: at(F, au + nu * 0.6, 0, 0)[0], z: 0 }, w = at(F, au + nu * 0.6, av + nv * 0.6, 0); D.x = w[0]; D.z = w[2]; D.c = nu ? -F.s : F.c; D.s = nu ? F.c : F.s; block(D, 1.9, 1, yb + 2.35, yb + 2.45, wall, SLAB, 0, 2); block(D, 1.5, 1.1, y9 - 0.3, yb - 0.02, SLAB, SLAB, 2, 2); }   // (the door, the slab over it, the step)
+            const D = { x: at(F, au + nu * 0.6, 0, 0)[0], z: 0 }, w = at(F, au + nu * 0.6, av + nv * 0.6, 0); D.x = w[0]; D.z = w[2]; D.c = nu ? -F.s : F.c; D.s = nu ? F.c : F.s; block(D, 1.9, 1, yb + 2.35, yb + 2.45, wall, SLAB, 0, 2.7); block(D, 1.5, 1.1, y9 - 0.3, yb - 0.02, SLAB, SLAB, 2.7, 2.7); }   // (the door, the slab over it, the step)
           else hole(F, au, av, nu, nv, 1.25, yb + 0.95, yb + 2.1, PANE, FRAME, hi % 3 > 0); } });
       });
     });
@@ -993,11 +1001,11 @@
       for (const u of [-6.2, -3.2, -0.2, 9]) for (const q of [1, -1]) hole(F, u, q * 3.75, 0, q, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME);
       under(D, 3.2, 3.2, y1, y1 + 5.4, wall); gab(D, 3.2, 3.2, y1 + 5.4, 1.5, 0.3, roof, wall, [FRAME, 0.12, 5.4]);
       for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) hole(D, nu * 1.6, nv * 1.6, nu, nv, 0.9, y1 + 3.2, y1 + 4.8, PANE, FRAME);
-      hole(F, -10.65, 0, -1, 0, 1.7, y0, y0 + 2.9, WOOD, FRAME); { const p = at(F, -11.4, 0, 0); block(frame(p[0], p[2], hd), 1.5, 3, lo_ - 0.4, y0 - 0.02, SLAB, SLAB, 2, 2); }
+      hole(F, -10.65, 0, -1, 0, 1.7, y0, y0 + 2.9, WOOD, FRAME); { const p = at(F, -11.4, 0, 0); block(frame(p[0], p[2], hd), 1.5, 3, lo_ - 0.4, y0 - 0.02, SLAB, SLAB, 2.7, 2.7); }
     }
     for (const [what, x, z, hd, sd, i] of marks) if (what === 'view') {   // the viewpoint's parapet: laid of basalt stones, a coping on it
       const yy = T.hy[i] + 0.45, F = frame(x - Math.sin(hd) * sd * 4.4, z + Math.cos(hd) * sd * 4.4, hd); let y = yy; for (let u = -6; u <= 6; u += 2) for (const v of [-0.4, 0.4]) { const p = at(F, u, v, 0); y = Math.min(y, G(p[0], p[2])); }
-      bin('view'); sh = 0; round(F, 11.4, 0.5, y - 0.6, yy, [0.44, 0.41, 0.39], 4); block(F, 11.6, 0.66, yy, yy + 0.12, [0.5, 0.47, 0.44], [0.62, 0.58, 0.54], 2, 2);
+      bin('view'); sh = 0; round(F, 11.4, 0.5, y - 0.6, yy, [0.44, 0.41, 0.39], 4); block(F, 11.6, 0.66, yy, yy + 0.12, [0.5, 0.47, 0.44], [0.62, 0.58, 0.54], 2.7, 2.7);
     }
     // the map's small things by the road (OpenStreetMap), just past the barrier: the basket at the viewpoint, the container for plastic bottles, the snack stand and the
     // juice stand that is no longer open; how they look is in no source: plain ones, no name
@@ -1005,7 +1013,7 @@
     { const F = spot(2898, 1, 1), g = F && scen.get(F.x, F.z); if (F) { cyl(g, F.x, F.y + 0.12, F.z, 0.27, 0.72, 8, [0.42, 0.4, 0.39], [0.12, 0.11, 0.11], 0.31); cyl(g, F.x, F.y - 0.2, F.z, 0.05, 0.4, 5, [0.3, 0.29, 0.28]); } }
     { const F = spot(3600, -1, 1.4); if (F) { block(F, 1.6, 1.2, F.y - 0.2, F.y + 1.45, [0.66, 0.62, 0.6], [0.55, 0.52, 0.5], 1, 2); hole(F, 0, 0.6, 0, 1, 1.1, F.y + 0.95, F.y + 1.25, PANE); } }
     for (const [s, open] of [[3654, 1], [3662, 0]]) { const F = spot(s, 1, 1.9); if (!F) continue; const col = open ? TONES[1] : [0.74, 0.62, 0.53], q = -F.sd;
-      under(F, 2.8, 2.2, F.y - 0.3, F.y + 2.3, col); gab(F, 3, 2.4, F.y + 2.3, 0.35, 0.3, IRON[open ? 1 : 0], col); hole(F, 0, q * 1.1, 0, q, 2.1, F.y + 1.02, F.y + 2, open ? PANE : WOOD, FRAME);
+      under(F, 2.8, 2.2, F.y - 0.3, F.y + 2.3, col, 4.7); gab(F, 3, 2.4, F.y + 2.3, 0.35, 0.3, IRON[open ? 1 : 0], col, null, 4.7); hole(F, 0, q * 1.1, 0, q, 2.1, F.y + 1.02, F.y + 2, open ? PANE : WOOD, FRAME);
       const c = at(F, 0, q * 1.32, 0); if (open) block(frame(c[0], c[2], Math.atan2(F.s, F.c)), 2.4, 0.42, F.y + 0.94, F.y + 1, WOOD, [0.5, 0.36, 0.25], 0, 0); }
     if (!bins.size) return;
     const mat = homeMat(out);
