@@ -654,20 +654,47 @@
       o[3] = Math.sqrt(b) - Math.sqrt(a); };
   };
   const picture = (W, H, f) => {
-    const D = new Uint8Array(W * H * 4), c = [0, 0, 0]; for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k += 4) { f((i + 0.5) / W, (j + 0.5) / H, c); D[k] = clamp(c[0], 0, 1) * 255; D[k + 1] = clamp(Math.min(c[0], c[1]), 0, 1) * 255; D[k + 2] = clamp(c[2], 0, 1) * 255; D[k + 3] = 255; }
+    const D = new Uint8Array(W * H * 4), c = [0, 0, 0, 1]; for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k += 4) { f((i + 0.5) / W, (j + 0.5) / H, c); D[k] = clamp(c[0], 0, 1) * 255; D[k + 1] = clamp(Math.min(c[0], c[1]), 0, 1) * 255; D[k + 2] = clamp(c[2], 0, 1) * 255; D[k + 3] = clamp(c[3], 0, 1) * 255; }
     return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; });
   };
   const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, share = (seed, n) => { const r = rng(seed), L = []; for (let k = 0; k < n; k++) L.push(r()); return L; };
+  // a height over a seamless picture of S x S points lit once and for all from above and a little from the left: L = the light on each point (1 = a plane face), O = how deep it
+  // lies between its neighbours (0..1); deep: how many points one unit of the height is
+  function relief(h, S, deep) {
+    const L = new Float32Array(S * S), O = new Float32Array(S * S), M = S - 1, soft = (src, r) => {   // the mean over 2r + 1 points each way
+      const t = new Float32Array(S * S), d = new Float32Array(S * S), n = 2 * r + 1;
+      for (let j = 0; j < S; j++) { let a = 0; for (let i = -r; i <= r; i++) a += src[j * S + (i & M)]; for (let i = 0; i < S; i++) { t[j * S + i] = a / n; a += src[j * S + ((i + r + 1) & M)] - src[j * S + ((i - r) & M)]; } }
+      for (let i = 0; i < S; i++) { let a = 0; for (let j = -r; j <= r; j++) a += t[(j & M) * S + i]; for (let j = 0; j < S; j++) { d[j * S + i] = a / n; a += t[((j + r + 1) & M) * S + i] - t[((j - r) & M) * S + i]; } }
+      return d;
+    };
+    const near = soft(h, Math.max(2, S >> 7)), far = soft(h, S >> 5);
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) {
+      const x = (h[j * S + ((i + 1) & M)] - h[j * S + ((i - 1) & M)]) * deep / 2, y = (h[((j + 1) & M) * S + i] - h[((j - 1) & M) * S + i]) * deep / 2;
+      L[k] = Math.max(0, 0.62 + 0.27 * x - 0.74 * y) / Math.sqrt(1 + x * x + y * y) / 0.62; O[k] = clamp((near[k] - h[k]) * 1.5 + (far[k] - h[k]) * 0.7, 0, 1);
+    }
+    return { L, O };
+  }
   let rockT = null, gabionT = null;
-  function rockTex() {   // ROCK metres of a cut each way: blocks of 0.5 to 1 m, cracked, each with its own face to the light; the earth's lenses with small stones in them
+  function rockTex() {   // ROCK metres of a cut each way: basalt as it breaks. Blocks of 0.6 to 1.1 m with plane faces, each leaning its own way, split again by finer cracks; in the deep
+    // joints dark and the earth washed into them; lenses of red-brown earth with the round cores of weathered blocks left in it. The fourth channel is the height (for the relief towards the sun)
     const S = LOD.tier === 0 ? 256 : 512; if (rockT && rockT.image.width === S) return rockT;
-    const big = stones(7901, 8, 11, 0.9), small = stones(7902, 23, 31, 0.95), wide = lattice(7903, 3, 4), mid = lattice(7904, 13, 13), fine = lattice(7905, 101, 101), A = share(7906, 88), B = share(7907, 88), C = share(7908, 23 * 31), o = [0, 0, 0, 0], p = [0, 0, 0, 0];
+    const big = stones(7901, 8, 9, 0.95), chip = stones(7902, 19, 27, 0.95), wide = lattice(7903, 3, 4), mid = lattice(7904, 13, 13), fine = lattice(7905, 101, 101), grit = lattice(7909, 43, 43), A = share(7906, 288), B = share(7907, 19 * 27 * 4), o = [0, 0, 0, 0], p = [0, 0, 0, 0];
+    const h = new Float32Array(S * S), kind = new Float32Array(S * S * 4);
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) {
+      const u = (i + 0.5) / S, v = (j + 0.5) / S, m = mid(u, v), f = fine(u, v), g = grit(u, v), w = (m - 0.5) * 0.035; big(u + w, v + w * 0.7, o); chip(u - w * 0.5, v + w * 0.8, p);
+      const a = o[0] * 4, b = p[0] * 4, open = 0.35 + 0.65 * ramp(0.35, 0.6, grit(v, u) * 0.3 + mid(v, u) * 0.7);   // (a joint gapes here and is closed there)
+      const deep = (1 - ramp(0.01, 0.09, o[3])) * open, crack = (1 - ramp(0, 0.1, p[3])) * (B[b] < 0.6 ? 1 : 0.25) * open;
+      const rock = 0.55 + (A[a] - 0.5) * 0.4 - o[1] * (A[a + 1] - 0.5) * 1.3 - o[2] * (A[a + 2] - 0.62) * 1.1 + ((B[b + 1] - 0.5) * 0.3 - p[1] * (B[b + 2] - 0.5) * 0.6 - p[2] * (B[b + 3] - 0.6) * 0.6) * 0.42 + (f - 0.5) * 0.05 + (g - 0.5) * 0.07 - deep * 0.5 - crack * 0.13;
+      const earth = ramp(0.585, 0.66, wide(u, v) + (m - 0.5) * 0.34 + (A[a + 3] - 0.5) * 0.16), core = B[b] < 0.22 ? ramp(0.05, 0.42, p[3]) : 0, soil = 0.36 + (m - 0.5) * 0.25 + (g - 0.5) * 0.13 + (f - 0.5) * 0.1 + core * 0.3;
+      h[n] = rock + (soil - rock) * earth; kind[n * 4] = earth * (1 - ramp(0.1, 0.35, core)); kind[n * 4 + 1] = deep; kind[n * 4 + 2] = A[a + 3]; kind[n * 4 + 3] = earth > 0.5 ? 0.5 : crack;
+    }
+    const { L, O } = relief(h, S, S / 26); let n = 0;
     return (rockT = picture(S, S, (u, v, c) => {
-      const m = mid(u, v), f = fine(u, v), w = (m - 0.5) * 0.05; big(u + w, v + w * 0.7, o); small(u - w * 0.4, v + w * 0.4, p);
-      const a = A[o[0]], b = B[o[0]], q = C[p[0]], earth = ramp(0.5, 0.62, wide(u, v) + (m - 0.5) * 0.35 + (a - 0.5) * 0.2), rust = clamp(b * 1.5 - 0.75, 0, 1) * 0.6 + 0.4 * (1 - ramp(0.02, 0.16, o[3]));
-      const lit = (0.76 + a * 0.4) * (1 - o[2] * 0.42 - o[1] * (b - 0.5) * 0.7) * (0.42 + 0.58 * ramp(0, 0.1, o[3])) * (0.8 + 0.2 * ramp(0, 0.14, p[3])) * (0.93 + q * 0.14) * (0.84 + f * 0.32);
-      const st = q < 0.24 ? ramp(0.08, 0.2, p[3]) : 0, soil = (0.8 + m * 0.26) * (0.82 + f * 0.36), k = earth * (1 - st * 0.8);
-      c[0] = lit * (0.545 + rust * 0.13) * (1 - k) + soil * 0.6 * k; c[1] = lit * (0.52 - rust * 0.03) * (1 - k) + soil * 0.415 * k; c[2] = lit * (0.495 - rust * 0.14) * (1 - k) + soil * 0.29 * k;
+      const e = kind[n * 4], d = kind[n * 4 + 1], a = kind[n * 4 + 2], m = mid(v, u), f = fine(v, u), pale = 0.5 * ramp(0.6, 0.7, grit(u, v) * 0.55 + m * 0.45) * (1 - e);   // pale: lichen and the weathered skin
+      const l = (0.3 + 0.72 * Math.min(1.45, L[n])) * (1 - 0.72 * O[n]) * (0.88 + f * 0.24), rust = clamp(d * 0.9 + kind[n * 4 + 3] * 0.35 + Math.max(0, a - 0.62) * 1.1 + (m - 0.5) * 0.5, 0, 1) * (1 - e);
+      const r = 0.5 + a * 0.1 + pale * 0.22, q = [r + rust * 0.05, r * 0.965 - rust * 0.075, r * 0.925 - rust * 0.165];
+      for (let k = 0; k < 3; k++) c[k] = l * (q[k] + ([0.6, 0.4, 0.27][k] - q[k]) * e);
+      c[3] = h[n]; n++;
     }));
   }
   function gabionTex() {   // 4 x 2 m of baskets, each 2 x 1 m, set like bricks: broken basalt of 12 to 25 cm behind the wire, dark between the stones
@@ -700,8 +727,16 @@
         '  caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) );',
         '  caC = mix( caC, texture2D( caRock, vUv * ' + k + ' + 0.61, -0.6 ).rgb, smoothstep( 0.62, 0.86, caN.y ) );',
         '  caC *= 0.62 + 0.75 * texture2D( caRock, vec2( ( vUv.x + vUv.y ) * ' + k + ' * 0.21, caA.y * 0.21 + 0.2 ) ).g;',
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.78, caK );',
-        '}'].join('\n'));
+        '  float caV = texture2D( caRock, vUv * 0.37 ).a, caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 );',   // caZ: 1 at the foot of a flow, on the ledge of the one below (faces())
+        '  #if NUM_DIR_LIGHTS > 0',
+        '  vec3 caS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz * 0.009;',
+        '  float caE = mix( texture2D( caRock, caA, -0.6 ).a - texture2D( caRock, caA + caS.xy, -0.6 ).a, texture2D( caRock, caB, -0.6 ).a - texture2D( caRock, caB + vec2( -caS.z, caS.y ), -0.6 ).a, caX );',
+        '  caC *= clamp( 1.0 + 2.6 * caE * ( 1.0 - smoothstep( 0.62, 0.86, caN.y ) ), 0.62, 1.7 );',
+        '  #endif',
+        '  caC = mix( caC, vec3( 0.47, 0.26, 0.165 ) * ( 0.55 + 0.75 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.5 ) );',
+        '  caC = mix( caC, vec3( 0.36, 0.33, 0.19 ) * ( 0.5 + 0.9 * caV ), 0.8 * step( 1.0, vSteep ) * smoothstep( 0.55, 0.8, caN.y + ( caV - 0.5 ) * 0.4 ) );',
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.82, caK );',
+        '}'].join('\n')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 + 0.7 * caK;');   // (a face in the shade still has the sky and the sunlit ground before it)
     };
     tMat.customProgramCacheKey = () => 'pkGroundRock'; return n;
   }
@@ -889,12 +924,12 @@
       const nc = M.length, nr = M[0].length, N = M.map((C, c) => C.map((v, r) => { const n = unit(cross(sub(M[Math.min(nc - 1, c + 1)][r].p, M[Math.max(0, c - 1)][r].p), sub(C[Math.min(nr - 1, r + 1)].p, C[Math.max(0, r - 1)].p))); return dot(n, to(c, v.p)) < 0 ? n.map(q => -q) : n; }));
       for (let c = 0; c + 1 < nc; c++) for (let r = 0, g = bin(key(c)); r + 1 < nr; r++) for (let q of [[[c, r], [c + 1, r], [c + 1, r + 1]], [[c, r], [c + 1, r + 1], [c, r + 1]]]) {
         const [a, b, d] = q.map(([i, j]) => M[i][j].p); let n = unit(cross(sub(b, a), sub(d, a))); if (dot(n, to(c, a)) < 0) { q = [q[0], q[2], q[1]]; n = n.map(w => -w); }
-        for (const [i, j] of q) { const v = M[i][j], m = N[i][j]; g.position.push(v.p[0], v.p[1], v.p[2]); g.normal.push(...unit(m.map((e, q) => e + n[q] * (own ? 0.4 : 0.8)))); g.color.push(v.c[0], v.c[1], v.c[2]); g.steep.push(v.k);
+        for (const [i, j] of q) { const v = M[i][j], m = N[i][j]; g.position.push(v.p[0], v.p[1], v.p[2]); g.normal.push(...unit(m.map((e, q) => e + n[q] * (own ? 0.9 : 1.1)))); g.color.push(v.c[0], v.c[1], v.c[2]); g.steep.push(v.k);
           if (own) { const X = Math.abs(n[0]), Y = Math.abs(n[1]), Z = Math.abs(n[2]); g.uv.push((Y > X * 0.8 && Y > Z * 0.8 || Z > X ? v.p[0] : v.p[2]) / 2.7, (Y > X * 0.8 && Y > Z * 0.8 ? v.p[2] : v.p[1]) / 2.7); } else g.uv.push(v.p[0] / 10, -v.p[2] / 10); }
       }
     };
     const slide = (L, w, f) => L.map((_, c) => { const W = L.slice(Math.max(0, c - w), c + w + 1); return f ? f(...W) : W.reduce((a, b) => a + b, 0) / W.length; });
-    const V = lo ? [0, 0.3, 0.62, 1] : [0, 0.13, 0.27, 0.41, 0.55, 0.69, 0.84, 1], m = lo ? 1 : 2, fallen = [];
+    const V = lo ? 4 : 8, m = lo ? 1 : 2, fallen = [], J = share(7924, 1024), out = (b, s) => J[(Math.floor(s / (2.3 + b * 0.8) + J[b] * 9) + b * 311) & 1023];   // V: rows of points up a face; out(): how far a block of the flow b stands back, 0..1
     for (const [sd, s0, s1] of CUTS) {
       const i0 = T.idx(T.startS + s0), n = T.idx(T.startS + s1) - i0 + 1, bar = sd > 0 ? T.br : T.bl, I = Array.from({ length: n }, (_, c) => i0 + c), M = [], D = [], total = (n - 1) * m;
       const foot = slide(slide(I.map(i => Math.max(bar[i] + 2.2, 9.7)), 5, Math.max), 4);
@@ -906,13 +941,16 @@
         const px = of(T.px), pz = of(T.pz), nx = of(T.nx) * sd, nz = of(T.nz) * sd, hy = of(T.hy), f = on(foot), e = on(end), u = (s0 + c / m * ds) / 200, col = [], g = (o) => caGround(px + nx * o, pz + nz * o) - hy;
         const H = on(high) * (0.84 + 0.32 * A(u, 0.1)), lift = ramp(0, 14, Math.min(c, total - c) / m * ds), y0 = g(f) - 0.5, up = Math.max(0.3, H - y0), gE = g(e); let top = f - 0.9;
         const put = (o, y, k, cl) => { const q = g(o) - 0.4; col.push({ p: [px + nx * o, hy + q + (y - q) * lift, pz + nz * o], c: cl, k }); };   // (at a cut's ends it sinks under the ground)
-        for (const v of V) {
-          const y = y0 + up * v, w = (y + 4) / 20, o = f + 0.3 * Math.max(0, y) + (v ? ((A(u, w) - 0.5) * 1.5 + (B(u, w) - 0.5) * 0.8) * Math.min(1, H / 3) : 0) + (H > 3.5 && v > 0.58 ? 0.5 : 0);
-          top = Math.min(Math.max(o, f - 0.9, top - 0.12), e - 0.6); put(top, y, v === 1 ? 0.75 : 1, v === 1 ? half : EARTH);
+        // three flows of lava one on the other, the lower ones' tops weathered to red earth: that seam washes out and leaves a ledge, its height wandering along the cut
+        const s = s0 + c / m * ds, big = Math.min(1, H / 3), l1 = 0.37 + (A(u, 0.31) - 0.5) * 0.24, l2 = 0.7 + (A(u, 0.77) - 0.5) * 0.18, d1 = (0.35 + 0.9 * A(u * 3 % 1, 0.13)) * big, d2 = (0.3 + 0.8 * A(u * 3 % 1, 0.53)) * big;
+        const rows = lo ? [[0, 0, 0, 0], [l1, 0, 0, 0], [l1 + 0.03, d1, 1, 1], [1, d1 + d2, 1, 0]] : [[0, 0, 0, 0], [l1 * 0.52, 0, 0, 0], [l1 - 0.015, 0.05, 0, 0], [l1 + 0.02, d1 + 0.22 * big, 1, 1], [(l1 + l2) / 2, d1, 1, 0], [l2 - 0.015, d1 + 0.05, 1, 0], [l2 + 0.02, d1 + d2 + 0.2 * big, 2, 1], [1, d1 + d2, 2, 0]];
+        for (const [v, back, b, seam] of rows) {   // [how far up, how far back, which flow, the seam at its foot]
+          const y = y0 + up * v, w = (y + 4) / 20, o = f + 0.17 * Math.max(0, y) + (v ? (back + out(b, s) * 0.85 + (A(u, w) - 0.5) * 0.9 + (B(u, w) - 0.5) * 0.5) * big : 0);
+          top = Math.min(Math.max(o, f - 0.9, top - 0.12), e - 0.6); put(top, y, v === 1 ? 0.75 : 1 + seam * 0.47, v === 1 ? half : EARTH);
         }
         for (const q of [0.1, 0.34, 0.66, 1]) { const o = top + (e - top) * q; put(o, q === 1 ? gE - 0.4 : Math.max(g(o) + 0.12, H + (gE - 0.35 - H) * q + (A(u, 0.5 + q * 0.3) - 0.5) * 0.7 * (1 - q)), q < 0.2 ? 0.2 : 0, SOD); }
         M.push(col); D.push([-nx, 1, -nz]);
-        if (lift > 0.4 && H > 0.9) { const h = Math.atan2(nz * sd, -nx * sd), k = V.length; green.push([col[k - 1].p, h, 0], [col[lo ? 2 : 5].p, h, 1], [col[k].p, h, 0], [col[k + 1].p, h, 2], [col[k + 2].p, h, 2]); if (R() < 0.16) fallen.push([px + nx * (f - 0.2 - R() * 0.9), pz + nz * (f - 0.2 - R() * 0.9), 0.16 + R() * R() * 0.5]); }
+        if (lift > 0.4 && H > 0.9) { const h = Math.atan2(nz * sd, -nx * sd), k = V; green.push([col[k - 1].p, h, 0], [col[lo ? 2 : a % 2 ? 3 : 6].p, h, 1], [col[k].p, h, 0], [col[k + 1].p, h, 2], [col[k + 2].p, h, 2]); if (R() < 0.16) fallen.push([px + nx * (f - 0.2 - R() * 0.9), pz + nz * (f - 0.2 - R() * 0.9), 0.16 + R() * R() * 0.5]); }
       }
       net(M, (c) => D[c], (c) => 'c' + Math.floor((s0 + c / m * ds) / 80)); st.cuts++;
     }
