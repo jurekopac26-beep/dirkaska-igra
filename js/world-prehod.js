@@ -106,7 +106,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
         robnik = true; for (let h = -rk; h <= rk; h++) { const j = open ? i + h : (i + h + N) % N; if (j >= 0 && j < N) { const K = KR[oo < 0 ? 0 : 1]; if (e > K[j]) K[j] = e; } } } });
     if (!robnik && T.curb) for (let i = 0; i < N; i++) if (T.curb[i]) KR[0][i] = KR[1][i] = KW;
     o.root.traverse((m) => {
-      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.transparent || !mt.vertexColors || mt.alphaTest > 0 || mt.side === THREE.DoubleSide || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
+      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.userData.wear || mt.transparent || !mt.vertexColors || mt.alphaTest > 0 || mt.side === THREE.DoubleSide || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
       const rama = !!tex.makadam && mt.map === tex.makadam, A = g.attributes; if (!A.position || !A.color || !A.normal || !mt.map || (!rama && (niTla.has(mt.map) || !mt.isMeshLambertMaterial))) return;
       m.updateWorldMatrix(true, false); const E = m.matrixWorld.elements, enota = Math.abs(E[0] - 1) + Math.abs(E[5] - 1) + Math.abs(E[10] - 1) + Math.abs(E[12]) + Math.abs(E[13]) + Math.abs(E[14]) < 1e-6;
       const P = A.position, n = P.count, I = new Int32Array(n), Ev = new Float32Array(n), Fv = new Float32Array(n); let blizu = 0, ravno = 0;

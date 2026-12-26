@@ -32,7 +32,7 @@ const build = (id, brez) => page.evaluate(async ([id, brez]) => {
     if (U) { r.raz = U.uCeX ? U.uCeX.value.x : null; r.dirka = U.uCeA.value.y; r.olje = U.uCeA.value.w; r.atlas = U.uCeR ? U.uCeR.value.uuid : null; }
     W.root.traverse(o => { if (!o.isMesh) return;
       r.meshes++; const P = o.geometry && o.geometry.attributes.position; r.verts += P ? P.count : 0; const a = (o.geometry && o.geometry.attributes) || {}; if (a.aCgS) r.prodAt++;
-      if (a.aPr) { r.tla++; if (a.aCgS) r.tlaCesta++; } if (a.aPo) r.lastna++;   // (js/world-prehod.js: the ground and the shoulder; a paving of the track's own)
+      if (a.aPr) { r.tla++; if (a.aCgS || o.material.userData.wear) r.tlaCesta++; } if (a.aPo) r.lastna++;   // (js/world-prehod.js: the ground and the shoulder; a paving of the track's own)
       for (const m of [].concat(o.material)) { if (!m) continue;
         const k = m.customProgramCacheKey ? String(m.customProgramCacheKey()) : '';
         if (m.userData.cesta === 'asfalt') { r.road++; if (!seen.has(m)) { r.key = k; r.dez = !!m.userData.dez; } } else if (m.userData.cesta === 'barva') r.paint++;
@@ -159,6 +159,7 @@ try {
   T.check('its edge takes the land\'s colour, in the winter the snow\'s', ka.prehod > 0.4 && ka.tlaCesta === 0 && zimaKa.barva[0] > 1000 && zimaKa.barva[1] > letoKa.barva[1] + 0.08 && letoKa.barva[1] > 0.1, JSON.stringify([ka.prehod, ka.tlaCesta, zimaKa, letoKa]));
   T.check('Katu: the whole gravel road takes the gravel\'s grain, no asphalt wear', ka.phong && ka.mak && ka.cesta === null, JSON.stringify(ka).slice(0, 320));
   const ra = await build('rastro');
+  T.check('Rastro: the land stays off the concrete (the user\'s even grey of 23. 12.), it only comes over its edge', ra.tla > 5 && ra.tlaCesta === 0 && ra.prehod > 0.4 && ra.raz === 0, JSON.stringify([ra.tla, ra.tlaCesta, ra.prehod, ra.raz]));
   T.check('Rastro: the concrete is concrete and gets wet with the road', !!ra.beton && ra.beton.look && ra.beton.dez && /cq[dp]\|/.test(ra.beton.key), JSON.stringify(ra.beton));
 
   console.log('-- Santo Antao: a paving of its own, with a border built beside it');
