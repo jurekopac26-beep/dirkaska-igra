@@ -290,7 +290,7 @@
     for (const [s, sd] of LAYBYS) for (const u of [-8, -4, 0, 4, 8]) { const i = Math.round((T.startS + s + u) / T.ds); exclPush(T.px[i] + T.nx[i] * sd * (T.w + 2), T.pz[i] + T.nz[i] * sd * (T.w + 2), 3); }
     st = { culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
-      paths: 0, gravel: 0, tufts: 0, tussocks: 0, verge: 0, crags: 0, cragsRock: 0, cragsWall: 0, blocks: 0, bedRocks: 0, brookM: 0, lcRock: 0, lcScree: 0, farRock: 0 };
+      paths: 0, gravel: 0, tufts: 0, tussocks: 0, verge: 0, crags: 0, cragsRock: 0, cragsWall: 0, ribs: 0, blocks: 0, bedRocks: 0, brookM: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
     { const was = P.hfix; P.hfix = (x, z, h, dd) => bedFix(x, z, slopeFix(P, x, z, was ? was(x, z, h, dd) : h, dd), dd); }
     // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds and the slope are read again)
@@ -333,16 +333,18 @@
     return geoOf(p, nn, cc);
   }
   // the shared tufts and flower cushions in these shapes, and more tussocks in clumps along both sides of the road, where the camera sees the ground from near
+  // (a bridge's deck: the samples of the road on it)
+  let DK = {}; const decksOf = (T) => { DK = {}; for (const [a, b] of T.def.bridges || []) for (let s = T.startS + a; s <= T.startS + b; s += T.ds / 2) DK[T.idx(s)] = 1; }, onDeck = (q) => q.i >= 0 && !!DK[q.i] && q.dd < 0.6;
   function plants(root, T, excluded, inLake, onSide, top) {
     let wM = null; const bus = tuftGeo(10, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
     const put = (o, g) => { const G = o.geometry; for (const a in G.attributes) if (!g.attributes[a]) G.deleteAttribute(a); for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); G.setIndex(g.index); };
     const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.72; A[k + 1] = l * 0.75; A[k + 2] = l * 0.77; } };   // (the stones: schist, not limestone)
-    root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) grey(o.instanceColor.array); });
+    root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; const M = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = vrNear(M[k * 16 + 12], M[k * 16 + 14]); if (onDeck(q)) for (let j = 0; j < 11; j++) M[k * 16 + j] = 0; } } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) grey(o.instanceColor.array); });
     if (!wM) return; wM.side = THREE.DoubleSide;
     const R = rng(LOOK.seed + 433), few = API.LOD.tier === 0, ic = new API.IChunks(tuftGeo(9, 67), wM, 64), grp = new THREE.Group(), pads = (PP && PP.pads) || [];
     // (h: the height, w: the width; dv: how far beyond the asphalt's edge on the verge, 0: beyond the barrier)
     const one = (x, z, w, h, d, e, on) => { const lc = API.vrLC(x, z), v = vrNear(x, z), off = v.d - T.w, dd = on && v.i >= 0 ? v.d - (v.lat > 0 ? T.br[v.i] : T.bl[v.i]) : v.dd;
-      if (on ? off < 0.55 || dd > -0.1 : dd < 0.15) return; if (((lc === 4 || lc === 7) && d < 0.7) || inLake(x, z) || pathNear(x, z) < 0.6 || excluded(x, z, 0) || pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 0.6)) return;
+      if ((on ? off < 0.55 || dd > -0.1 : dd < 0.15) || onDeck(v)) return; if (((lc === 4 || lc === 7) && d < 0.7) || inLake(x, z) || pathNear(x, z) < 0.6 || excluded(x, z, 0) || pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 0.6)) return;
       const sl = Math.hypot(caGround(x + 1.5, z) - caGround(x - 1.5, z), caGround(x, z + 1.5) - caGround(x, z - 1.5)) / 3; if (sl > 0.95) return;
       const y = top(x, z); ic.add(x, y - 0.02, z, d * 97, w, h, [0.88 + 0.1 * d, 0.92 + 0.12 * e, 0.86 + 0.1 * e]); st.tussocks++; if (on) st.verge++; };
     for (let s = 1; s < T.len - 1; s += 1.2) for (const side of [-1, 1]) {
@@ -581,16 +583,17 @@
           if (vrDist(x, z) < 9 || near(x, z)) continue;
           rock(scen.get(x, z), x, G(x, z) + ry * 0.15, z, rx, ry, rz, rot, vary(col, RB, 0.04), RB, 0.25); st.boulders++; }
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
-    decks(scen);
+    decksOf(T); decks(scen);
     const rks = new API.Chunks(160); brook(root, out, scen, rks);
     ground(root, out, tMat);   // (before the paths: their gravel keeps its own picture)
     paths(root, P, inLake, topOf(T, vergeAt), vergeAt);
     const rockMat = tlaMat(new THREE.MeshLambertMaterial({ vertexColors: true }), 1); outcrops(rks, T, excluded, inLake, onSide);
     plants(root, T, excluded, inLake, onSide, topOf(T, vergeAt));
-    // the shared roadside (js/world-chase-bt8.js, js/world-chase-bt26.js) comes after this: its ribs of rock go into this file's rock (and its
-    // colour), its flat patches and faceted tufts are not shown: the ground's picture and the tussocks above draw both. It has random numbers of its own, so nothing else moves
-    const was = new Map([...rks.map].map(([k, g]) => [k, g.C.length])), add0 = scen.addTo; ctx.scen = rks; ctx.root = new THREE.Group();
-    scen.addTo = function (...a) { scen.addTo = add0; for (const [k, g] of rks.map) for (let i = was.get(k) || 0; i < g.C.length; i++) g.C[i] *= 0.74; rks.addTo(root, rockMat, true, true); return add0.apply(this, a); };
+    // the shared roadside (js/world-chase-bt8.js, js/world-chase-bt26.js) comes after this: at the places of its ribs of rock (each asks for
+    // its batch once) stand this file's low outcrops, its flat patches and faceted tufts are not shown: the ground's picture and the
+    // tussocks above draw both. It has random numbers of its own, so nothing else moves
+    const add0 = scen.addTo, reb = ribs(rks), sink = { triO() {}, quadO() {} }; ctx.scen = { get: (x, z) => { reb(x, z); return sink; } }; ctx.root = new THREE.Group();
+    scen.addTo = function (...a) { scen.addTo = add0; rks.addTo(root, rockMat, true, true); return add0.apply(this, a); };
     out.balea = st;   // (what was planted and built: the tests)
   };
 
@@ -677,7 +680,7 @@
 		bL = normalize( ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz );
 	#endif
 		vec3 P = ${own ? 'bgP' : 'vec3( vUv.x * 10.0, vPkY, -vUv.y * 10.0 )'}, N = normalize( ${own ? 'bgN' : '( vec4( vPkN, 0.0 ) * viewMatrix ).xyz'} ), c = vColor;
-		float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sn = smoothstep( 0.76, 0.9, mn ), g = smoothstep( 0.13, 0.33, ( mx - mn ) / max( mx, 0.001 ) );
+		float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sn = smoothstep( 0.76, 0.9, mn ), g = ${own ? 'smoothstep( 0.13, 0.33, ( mx - mn ) / max( mx, 0.001 ) )' : 'smoothstep( 0.1, 0.22, ( mx - mn ) / max( mx, 0.001 ) ) * smoothstep( - 0.05, 0.0, ( c.g - c.r ) / max( mx, 0.001 ) )'};
 		vec4 lo = texture2D( bgT, P.xz * 0.0137 + 0.31 ), md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * 0.8, sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
 		vec4 a = texture2D( bgT, q ), b = texture2D( bgT, q + sl );
@@ -687,8 +690,8 @@
 		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb ), S2 = texture2D( bgT, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013 );
 		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp );
 		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp );
-${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
-		c = mix( c, vec3( 0.42, 0.46, 0.29 ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * ( 1.0 - smoothstep( 2.0, 4.0, dE ) ) ); g = mix( g, 1.0 - gr, by * ( 1.0 - smoothstep( 2.0, 4.0, dE ) ) );
+${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = step( 0.5, bgS.z ) * smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
+		c = mix( c, vec3( 0.42, 0.46, 0.29 ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * vW ); g = mix( g, ( 1.0 - gr ) * ( 1.0 - 0.75 * smoothstep( 2.5, 5.0, dE ) * smoothstep( 0.54, 0.66, lo.a + ( md.a - 0.5 ) * 0.4 ) ), by * vW );
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
 		vec3 cm = mix( c, vec3( 0.41, 0.45, 0.28 ), led ); cm = mix( vec3( dot( cm, vec3( 0.3, 0.59, 0.11 ) ) ), cm, 0.56 );
 		vec3 cG = cm * mix( vec3( 0.7, 0.82, 0.7 ), vec3( 1.04, 0.96, 0.8 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.74 + 0.74 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
@@ -699,15 +702,15 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR );
 		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * kb - S2.g * kg ) * 2.1, bgR ) * ( 1.0 - sn ); bgR *= 1.0 - sn;
-		${own ? 'diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
+		${own ? 'float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.9 + 0.2 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.72 + 0.56 * md.a ) * ( 0.8 + 0.4 * a.a ) * ( 0.86 + 0.28 * a.r ) * ( 1.0 - 0.5 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
     const key = m.customProgramCacheKey(), prev = m.onBeforeCompile, t = tlaMap(), sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
     m.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(m, sh, r); sh.uniforms.bgT = { value: t };
-      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nvarying float bgD;\nvarying vec3 bgP;\nvarying vec3 bgN;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;' + (own ? '\nvarying float bgD;\nvarying vec3 bgP;\nvarying vec3 bgN;' : ''))
+      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own))
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= 1.0 + 0.4 * bgR;');
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
@@ -720,8 +723,10 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
     tlaMat(tMat, 0); done.add(tMat); out.ownTex.push(tlaMap());
     root.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material; if (m.map !== grit || !m.isMeshLambertMaterial || !m.vertexColors || done.has(m) || /pkGround/.test(m.customProgramCacheKey())) return;
       tlaMat(m, 1); done.add(m); if (!gM) gM = m; });
-    const HW = T.w, dist = (g) => { if (g.attributes.bgD0) return; const p = g.attributes.position.array, a = new Float32Array(p.length / 3);   // (a vertex's distance out from the asphalt's edge + 1; 0: not known, the crags)
-      for (let k = 0; k < a.length; k++) { const q = vrNear(p[k * 3], p[k * 3 + 2]); a[k] = q.i < 0 ? 0 : 1 + Math.max(0, q.d - HW); } g.setAttribute('bgD0', new THREE.BufferAttribute(a, 1)); };
+    const HW = T.w, dist = (g) => { if (g.attributes.bgD0) return; const p = g.attributes.position.array, a = new Float32Array(p.length / 3), b = new Float32Array(p.length); let dk = 0;   // (a vertex's distance out from the asphalt's edge + 1; 0: not known, the crags; bgS0: metres along the road, in from the barrier, 1 on a bridge's deck, concrete)
+      for (let k = 0; k < a.length; k++) { const q = vrNear(p[k * 3], p[k * 3 + 2]); if (q.i < 0) continue; a[k] = 1 + Math.max(0, q.d - HW);
+        const i = q.i; b[k * 3] = i * T.ds + (p[k * 3] - T.px[i]) * T.tx[i] + (p[k * 3 + 2] - T.pz[i]) * T.tz[i]; b[k * 3 + 1] = (q.lat > 0 ? T.br[i] : T.bl[i]) - q.d; if (onDeck(q) && Math.abs(p[k * 3 + 1] - T.hy[i]) < 0.9) { b[k * 3 + 2] = 1; dk++; } }
+      g.setAttribute('bgD0', new THREE.BufferAttribute(a, 1)); if (dk) g.setAttribute('bgS0', new THREE.BufferAttribute(b, 3)); };
     root.traverse(o => { if (!gM || !o.isMesh || Array.isArray(o.material)) return; if (o.material.map && o.material.map === TEX.makadam && o.material.vertexColors) { o.material = gM; n++; } if (done.has(o.material) && o.material !== tMat) dist(o.geometry); });
     st.ground = [done.size, n];
   }
@@ -757,13 +762,27 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
     for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.7 + R() * 0.24, d = [col[0] * f, col[1] * f, col[2] * f]; g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [d, d, d, d]); }
     const e = [col[0] * 1.06, col[1] * 1.06, col[2] * 1.04]; for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e, cen, e, e);
   }
+  // the schist's grey for the outcrops, and a low rib of it at a place of the shared roadside's: a low outcrop along the contour or a row of
+  // half sunk slabs, all tilted the same way (the foliation), every fourth left out
+  const schist = (R) => { const rc = LOOK.rockCols, c = vary(rc[Math.floor(R() * rc.length)], R, 0.05); return [c[0] * 0.74, c[1] * 0.755, c[2] * 0.75]; };
+  function ribs(scen) {
+    const R = rng(LOOK.seed + 977), G = caGround;
+    return (x, z) => {
+      const e = 2, gx = G(x + e, z) - G(x - e, z), gz = G(x, z + e) - G(x, z - e), ang = Math.atan2(gx, -gz) + (R() - 0.5) * 0.5, k = R(), col = schist(R), g = scen.get(x, z);
+      if (k < 0.25 || pathNear(x, z) < 2) return; st.ribs++;
+      if (k < 0.5) { const len = 1.8 + R() * 2.2; crag(g, x, z, len, len * (0.35 + R() * 0.2), 0.35 + R() * 0.45, ang, col, R); return; }
+      const c = Math.cos(ang), s = Math.sin(ang), n = 2 + Math.floor(R() * 2), tl = (R() < 0.5 ? -1 : 1) * (0.2 + R() * 0.3); let u = -n * 0.8;
+      for (let q = 0; q < n; q++) { const l = 0.45 + R() * R() * 1.1, v = (R() - 0.5) * 1.1, px = x + c * (u + l) - s * v, pz = z + s * (u + l) + c * v; u += l * 2 + 0.1 + R() * 0.7;
+        slab(g, px, G(px, pz) - 0.12, pz, l, 0.22 + l * (0.2 + R() * 0.3), l * (0.45 + R() * 0.3), ang + (R() - 0.5) * 0.5, tl, vary(col, R, 0.04), R); }
+    };
+  }
   function outcrops(scen, T, excluded, inLake, onSide) {
-    const R = rng(LOOK.seed + 131), G = caGround, rc = LOOK.rockCols, P = PP, LOD = API.LOD;
+    const R = rng(LOOK.seed + 131), G = caGround, P = PP, LOD = API.LOD;
     const grad = (x, z) => [G(x + 3, z) - G(x - 3, z), G(x, z + 3) - G(x, z - 3)];
     const ok = (x, z, r) => !(excluded(x, z, 1) || inLake(x, z) || vrNear(x, z).dd < r + 3 || pathNear(x, z) < r * 0.6 + 1);
     const put = (x, z, len, wid, hgt, ang) => {   // (no taller than half their length: the schist's outcrops low, layered)
       if (!ok(x, z, len)) return false; crag(scen.get(x, z), x, z, len, wid, Math.min(hgt, len * 0.5), ang, tone(), R); return true; };
-    const tone = () => { const c = vary(rc[Math.floor(R() * rc.length)], R, 0.05); return [c[0] * 0.74, c[1] * 0.755, c[2] * 0.75]; };
+    const tone = () => schist(R);
     const contour = (x, z) => { const [gx, gz] = grad(x, z); return Math.atan2(gx, -gz) + (R() - 0.5) * 0.6; };
     // by the road: where the slope is steep or the land cover rock (as the shared crags, 8-88 m off the road)
     for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
@@ -1034,15 +1053,15 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvPu = pu; vPx = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec4 vPu;\nvarying vec2 vPx;').replace('#include <color_fragment>', `#include <color_fragment>
 	{	vec4 md = texture2D( bgT, vec2( vPx.y, - vPx.x ) * 0.071 ), a = texture2D( bgT, vPx * 0.25 ), h = texture2D( bgT, vPx.yx * 0.61 + 0.37 );
-		vec3 c = vColor * vec3( 0.57, 0.48, 0.38 ); float e = 1.0;
+		vec3 c = vColor * vec3( 0.52, 0.475, 0.405 ); float e = 1.0;
 		if ( vPu.z > 0.5 ) {
 			float n = ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.3 + ( 0.36 - a.r ) * 0.55, u = abs( vPu.x );
 			e = vPu.z > 1.5 ? 0.36 * vPu.y - abs( u - 0.8 * vPu.y ) + n * 0.8 : vPu.y - u + n;
-			e = max( e, ( vPu.w - 0.25 ) * 1.6 + 1.5 * vPu.y - u + n );
+			e = max( e, 1.55 * vPu.y * smoothstep( 0.15, 0.7, vPu.w ) - u + n * 1.25 );
 			if ( e < 0.0 ) discard;
 			c = mix( vec3( 0.3, 0.32, 0.2 ), c, smoothstep( 0.0, 0.2, e ) );
 		}
-		c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.75 );
+		c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.5 );
 		diffuseColor.rgb = diffuse * c * ( 0.5 + 0.75 * a.g + 0.95 * h.g ) * ( 0.86 + 0.28 * md.a );
 	}`);
     };
