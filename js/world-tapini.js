@@ -20,42 +20,14 @@
      - the slope at 472-560 m on the left: bare brown earth in patches between the grass (draped on the terrain's own triangles, 7 cm above
        them) and young growth (shrubs, ferns, saplings).
      Own random stream: the builder's is not drawn from. */
-  function rob(ctx) {
+  function rob(ctx, LC) {
     if (!T || !T.def || T.def.id !== 'tapini') return;
-    const st = World.ext.tapini.stats = { ferns: 0, shrubs: 0, saplings: 0, patchTris: 0, slopePlants: 0, trees: 0, steepTrees: 0, young: 0 }, R = rng(50577), { scen, excluded, CR, out, root } = ctx, und = new API.Chunks(65);   // (und: the plants' own chunks, see the end)
+    const st = World.ext.tapini.stats = { ferns: 0, shrubs: 0, saplings: 0, patchTris: 0, slopePlants: 0, trees: 0, steepTrees: 0, young: 0 }, R = rng(50577), { scen, excluded, CR } = ctx;
     const s0 = T.startS, sMax = (T.N - 3) * T.ds, G = API.VR.G, VRC = API.VRC;
     const hsh = (i, j) => rpHash(i + 7919, j - 10473), vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
       return lerp(lerp(hsh(i, j), hsh(i + 1, j), a), lerp(hsh(i, j + 1), hsh(i + 1, j + 1), a), b); };
     const people = (x, z, r) => { for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) if (CR.sp.has(a + ',' + b)) return true; return false; };
     const busy = (x, z, r) => excluded(x, z) || people(x, z, r) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.4;
-    const FERN = [0.22, 0.44, 0.15], SHRUB = [0.2, 0.37, 0.14], YOUNG = [0.3, 0.46, 0.17], STEM = [0.27, 0.21, 0.15], up = [0, 1, 0];
-    // The plants lie on the ground they grow from (24. 12. 2026): every leaf goes up or down with the ground under it. 'lay' says how large a plant (r: its
-    // reach) may be at (x, z): so large that the ground under its lower edge is at most DROP below its foot, to half its size; 0: too steep, no plant.
-    const DROP = 0.85, lay = (x, z, r) => { const h = vrGround(x, z);
-      for (const k of [1, 0.8, 0.65, 0.5]) { let lo = h; for (let a = 0; a < 16; a++) { const c = Math.cos(a * TAU / 16) * r * k, e = Math.sin(a * TAU / 16) * r * k; lo = Math.min(lo, vrGround(x + c, z + e), vrGround(x + c / 2, z + e / 2)); } if (h - lo <= DROP) return k; }
-      return 0; };
-    // the ground at (x + dx, z + dz) over that at (x, z), the rise held to 35 degrees (the leaves do not climb a wall)
-    const dy = (x, z, dx, dz) => Math.min(vrGround(x + dx, z + dz) - vrGround(x, z), 0.7 * Math.hypot(dx, dz));
-    // a fern: a rosette of fronds arching out from the top of a stem h tall (0: a ground fern), each frond two triangles, length ~L
-    const fern = (g, x, y, z, h, L, col, k0) => {   // (k0: how much smaller, from 'lay')
-      const n = L < 0.95 ? 5 : 6, a0 = R() * TAU, c0 = [col[0] * 0.6, col[1] * 0.66, col[2] * 0.6], yt = y + h;
-      if (g && h > 0.3) cyl(g, x, y - 0.1, z, 0.045, h + 0.1, 4, STEM, null, 0.035);
-      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * k0 * (0.8 + R() * 0.4), w = l * 0.21, c1 = vary(col, R, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
-        const r0 = [x, yt + 0.02, z], m1 = [x + ca * l * 0.55 - sa * w, yt + l * (0.3 + R() * 0.12), z + sa * l * 0.55 + ca * w], m2 = [x + ca * l * 0.55 + sa * w, m1[1], z + sa * l * 0.55 - ca * w];
-        for (const m of [m1, m2]) m[1] += dy(x, z, m[0] - x, m[2] - z);
-        const tp = [x + ca * l, yt + l * 0.04 + dy(x, z, ca * l, sa * l), z + sa * l], inn = [x + ca * l * 0.4, yt - 0.6, z + sa * l * 0.4];
-        if (g) { inn[1] = Math.min(inn[1], tp[1] - 0.6); g.triON(r0, m1, m2, up, up, up, inn, c0, c1, c1); g.triON(m1, m2, tp, up, up, [ca * 0.5, 0.86, sa * 0.5], inn, c1, c1, c2); } }
-      if (g) st.ferns++;
-    };
-    // a shrub: one soft clump of leaves on the ground, r across and squat; a sapling: two clumps on a thin stem
-    const clump = (g, x, y, z, r, sy, col, low) => {   // (low: on the ground, the ring lies on it)
-        // (a five-sided clump, 10 triangles: half of an ico's, there are thousands of them; lighter on top, darker below)
-      const n = 5, a0 = R() * TAU, top = [x + (R() - 0.5) * r * 0.4, y + r * sy, z + (R() - 0.5) * r * 0.4], bot = [x, y - r * 0.5, z], cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
-      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + R() * 0.4); ring.push([x + Math.cos(a) * rr, y + r * sy * (0.25 + R() * 0.3), z + Math.sin(a) * rr]); if (low) ring[k][1] += dy(x, z, ring[k][0] - x, ring[k][2] - z); rn.push([Math.cos(a) * 0.85, 0.5, Math.sin(a) * 0.85]); }
-      if (g) for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = [x, y + r * sy * 0.3, z]; g.triON(top, ring[k], ring[j], up, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); } };
-    const shrub = (g, x, y, z, r, col) => { clump(g, x, y, z, r, 0.95 + R() * 0.35, vary(col, R, 0.16), true); if (g) st.shrubs++; };
-    const sapling = (g, x, y, z, h, col) => { if (g) cyl(g, x, y - 0.1, z, 0.04, h * 0.75, 4, STEM, null, 0.025); clump(g, x, y + h * 0.66, z, h * 0.27, 1.25, vary(col, R, 0.16));
-      clump(g, x + (R() - 0.5) * h * 0.3, y + h * 0.46, z + (R() - 0.5) * h * 0.3, h * 0.2, 1.1, vary(col, R, 0.16)); if (g) st.saplings++; };
 
     /* ---- the slope's bare earth: which sub-triangles of the terrain's cells are brown ---- */
     const cl = []; for (let s = s0 + SLOPE[0] - 16; s <= s0 + SLOPE[1] + 16; s += 2) { const q = crAt(clamp(s, 2, sMax)); cl.push([q.px, q.pz, q.nx, q.nz, s - s0, q.bl]); }
@@ -79,7 +51,7 @@
       const put = (A, B, C) => { const mx = (A.p[0] + B.p[0] + C.p[0]) / 3, mz = (A.p[2] + B.p[2] + C.p[2]) / 3; scen.get(mx, mz).triON(A.p, B.p, C.p, A.n, B.n, C.n, [mx, A.p[1] - 5, mz], A.c, B.c, C.c); st.patchTris++; };
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const cx = G.x0 + i * VRC, cz = G.z0 + j * VRC; if (onSlope(cx + VRC / 2, cz + VRC / 2) <= 0 && onSlope(cx, cz) <= 0 && onSlope(cx + VRC, cz + VRC) <= 0 && onSlope(cx + VRC, cz) <= 0 && onSlope(cx, cz + VRC) <= 0) continue;
-        if (excluded(cx + VRC / 2, cz + VRC / 2)) continue;
+        if (excluded(cx + VRC / 2, cz + VRC / 2)) continue; const nr = vrNear(cx + VRC / 2, cz + VRC / 2); if (nr.i >= 0 && nr.lat < 0 && nr.d < pasO[0][nr.i * PK + PK - 1] - 5) continue;   // (beside the road the strip shows the earth itself)
         let V = null; const at = (a, b) => { V = V || []; const k = b * (n + 1) + a; return V[k] || (V[k] = vtx(cx + a * d, cz + b * d)); };
         // each cell is two triangles of the terrain's mesh (the diagonal from (1,0) to (0,1), as tileGeo); the small triangles lie within them,
         // and the patch's outline cuts them where the noise crosses zero (a smooth edge, not the grid's teeth)
@@ -90,88 +62,7 @@
           if (k === 1) put(A, ab, ac); else { put(ab, B, C); put(ab, C, ac); } }
       }
     }
-
-    /* ---- the plants along the road: a jittered grid in (s, offset) on both sides ---- */
-    const sA = s0 + SLOPE[0] - 9, sB = s0 + SLOPE[1] + 9;
-    for (let s = 3; s <= sMax; s += 1.5) for (const side of [-1, 1]) {
-      const rows = (Math.round(s / 1.5) % 2) ? [1.1, 2.1, 3.2, 4.4, 6, 8.6] : [1.1, 2.1, 3.2, 4.4], w = T.wS(s);   // (metres past the road's edge, w: its half width here; the two outer rows half as dense along the road)
-      for (const o0 of rows) {
-        const q = crAt(clamp(s + (R() - 0.5) * 1.3, 2, sMax)), far = o0 > 5, o = w + o0 + R() * (far ? 2.6 : 1.1), x = q.px + q.nx * side * o, z = q.pz + q.nz * side * o, r1 = R(), r2 = R(), r3 = R();
-        if (side < 0 && s > sA && s < sB && onSlope(x, z) > 0.2) continue;   // (the slope has its own, below)
-        const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
-        if (r1 > (far ? 0.62 : 0.72) * cover || vrNear(x, z).d < o - 0.5 || busy(x, z, 0.6)) continue;   // (not where another stretch of the road is nearer: the inside of a bend)
-        // (the plant's size as before, then its place: out along the road's normal until its longest frond or widest leaf, 1.2 times the size, stays
-        //  behind the earth edge; where that cannot be had, on the inside of a tight bend or in front of something that stands there, no plant)
-        const isFern = r2 < 0.62, size = isFern ? (far ? 0.95 + r3 * 0.5 : Math.min(0.6 + r3 * 0.5, o - w - 0.25)) : (far ? 0.6 + r3 * 0.6 : Math.min(0.4 + r3 * 0.35, o - w - 0.3)), need = w + EDGE + 1.2 * size;
-        let px = x, pz = z, d = vrNear(x, z).d;
-        for (let k = 0; k < 4 && d < need; k++) { px += q.nx * side * (need - d + 0.02); pz += q.nz * side * (need - d + 0.02); d = vrNear(px, pz).d; }
-        const kl = lay(px, pz, 1.2 * size), g = kl && d >= need && (px === x || !busy(px, pz, 0.6)) ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06;
-        if (isFern) fern(g, px, y, pz, far && r3 > 0.45 ? 0.5 + r3 * 1.1 : r3 > 0.8 ? 0.3 : 0, size, FERN, kl);
-        else shrub(g, px, y, pz, size * kl, SHRUB);
-      }
-    }
-
-    /* ---- the slope's young growth: on the grass between the bare patches, a few on the earth ---- */
-    { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const c of cl) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); z0 = Math.min(z0, c[1]); z1 = Math.max(z1, c[1]); }
-      for (let z = z0 - 80; z <= z1 + 80; z += 3.2) for (let x = x0 - 80; x <= x1 + 80; x += 3.2) {
-        const px = x + R() * 3.2, pz = z + R() * 3.2, r1 = R(), r2 = R(), r3 = R(), f = onSlope(px, pz);
-        if (f <= 0.2 || busy(px, pz, 0.6)) continue;
-        if (r1 > (isBare(px, pz) ? 0.1 : 0.62)) continue;
-        const size = r2 < 0.4 ? 0.45 + r3 * 0.6 : r2 < 0.75 ? 0.7 + r3 * 0.4 : 1.6 + r3 * 1.8, kl = lay(px, pz, size * (r2 < 0.75 ? 1.2 : 0.35)), g = kl ? und.get(px, pz) : null, y = vrGround(px, pz) - 0.06; if (g) st.slopePlants++;
-        if (r2 < 0.4) shrub(g, px, y, pz, size * kl, YOUNG); else if (r2 < 0.75) fern(g, px, y, pz, r3 > 0.6 ? 0.3 + r3 * 0.5 : 0, size, FERN, kl); else sapling(g, px, y, pz, size * kl, YOUNG);
-      } }
-    const n0 = root.children.length;   // (from here on the undergrowth's own chunks: NIZKA hides the far ones, below)
-    /* ---- the steep banks under the forest (left -12-460 m, right 80-460 m): the undergrowth 'lay' leaves out there and the young growth the builder does not plant over
-       a slope of 1.2, so the banks stood bare between the plants at its foot and the trees (docs/proge/tapini.md, "Goli levi breg"). The same plants,
-       colours and sizes as on the bank beside it, the density counted per square metre of the ground itself, not of the map: undergrowth to 20 m past the
-       road's edge, young growth to 48 m. A plant here lies in the plane of the ground under it (its axis is the ground's normal), so no side of it hangs; the
-       tree ferns stand upright with the foot of the stem in the ground. Lit as the wall is (its normal turned half up), so they do not shine out of it; no
-       shadow: the wall itself casts none, and theirs fell on the road through it. Past 60 m nothing new within KEEP of the road's edge. The half-overgrown
-       slope (SLOPE) keeps its own plants. Chunks of their own; on NIZKA, where the undergrowth casts no shadow either, in its chunks (no more draw calls).
-       A random stream of its own ---- */
-    {
-      const zid = API.LOD.tier > 0 ? new API.Chunks(65) : und, W = rng(50689), WALL = [[-1, -12, 460], [1, 80, 460]], END = 14, KEEP = 4.4, SL = 1.2, D0 = 0.44, D1 = 0.32, D2 = 0.32 / 25, STEP = 1;   // (D0: rob's four inner rows; D1: between those and its two outer ones, by eye, an open face of the forest's edge; D2: the builder's young growth, 2 x 0.16 to every 5 x 5 m)
-      st.wall = 0;
-      const frame = (x, z) => { const a = (vrGround(x + 0.6, z) - vrGround(x - 0.6, z)) / 1.2, b = (vrGround(x, z + 0.6) - vrGround(x, z - 0.6)) / 1.2, sl = Math.hypot(a, b) || 1e-6, l = Math.hypot(1, sl);
-        const n = [-a / l, 1 / l, -b / l], k = Math.hypot(n[0] * 0.6, n[1] * 0.6 + 0.45, n[2] * 0.6);
-        return { sl, lit: [n[0] * 0.6 / k, (n[1] * 0.6 + 0.45) / k, n[2] * 0.6 / k], n, t: [-b / sl, 0, a / sl], u: [a / sl / l, sl / l, b / sl / l] }; };   // (n: the normal, t: level along the wall, u: up the wall)
-      // the point p + t a + u b + n h, brought to the ground first (a crease of the terrain's grid may run under the plant)
-      const on = (F, p, a, b, h) => { const q = [0, 1, 2].map((k) => p[k] + F.t[k] * a + F.u[k] * b); for (let k = 0; k < 3; k++) { const e = (vrGround(q[0], q[2]) - q[1]) * F.n[1]; for (let i = 0; i < 3; i++) q[i] += F.n[i] * e; } return q.map((v, i) => v + F.n[i] * h); };
-      const wFern = (g, F, p, L) => { const n = L < 0.95 ? 5 : 6, a0 = W() * TAU, c0 = [FERN[0] * 0.6, FERN[1] * 0.66, FERN[2] * 0.6], inn = on(F, p, 0, 0, -0.8), r0 = on(F, p, 0, 0, 0.02);
-        for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (W() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.8 + W() * 0.4), w = l * 0.21, h = l * (0.3 + W() * 0.12), c1 = vary(FERN, W, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
-          const m1 = on(F, p, ca * l * 0.55 - sa * w, sa * l * 0.55 + ca * w, h), m2 = on(F, p, ca * l * 0.55 + sa * w, sa * l * 0.55 - ca * w, h), tp = on(F, p, ca * l, sa * l, l * 0.04);
-          g.triON(r0, m1, m2, F.lit, F.lit, F.lit, inn, c0, c1, c1); g.triON(m1, m2, tp, F.lit, F.lit, F.lit, inn, c1, c1, c2); }
-        st.ferns++; };
-      const wShrub = (g, F, p, r, col0) => { const n = 5, a0 = W() * TAU, sy = 0.95 + W() * 0.35, col = vary(col0, W, 0.16), cT = [col[0] * 1.14, col[1] * 1.12, col[2] * 1.05], cB = [col[0] * 0.62, col[1] * 0.66, col[2] * 0.62], ring = [], rn = [];
-        const top = on(F, p, (W() - 0.5) * r * 0.4, (W() - 0.5) * r * 0.4, r * sy), bot = on(F, p, 0, 0, -r * 0.5), c = on(F, p, 0, 0, r * sy * 0.3);
-        for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + W() * 0.4), ca = Math.cos(a), sa = Math.sin(a), q = on(F, p, ca * rr, sa * rr, r * sy * (0.25 + W() * 0.3)); ring.push(q); const d = [F.lit[0] + (q[0] - c[0]) / r, F.lit[1], F.lit[2] + (q[2] - c[2]) / r], l = Math.hypot(d[0], d[1], d[2]); rn.push(d.map((v) => v / l)); }
-        for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.triON(top, ring[k], ring[j], F.lit, rn[k], rn[j], c, cT, col, col); g.triON(bot, ring[j], ring[k], [0, -1, 0], rn[j], rn[k], c, cB, col, col); }
-        st.shrubs++; };
-      // a tree fern h tall: the stem upright, the fronds arching out of its top in the open air
-      const wTree = (g, F, p, h) => { const L = h * 0.42, n = 7, a0 = W() * TAU, yt = p[1] + h, c0 = [FERN[0] * 0.6, FERN[1] * 0.66, FERN[2] * 0.6], inn = [p[0], yt - L, p[2]], r0 = [p[0], yt, p[2]]; cyl(g, p[0], p[1] - 0.25 - 0.09 * F.sl, p[2], 0.09, h + 0.25 + 0.09 * F.sl, 5, STEM, null, 0.06);
-        for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (W() - 0.5) * 0.4, ca = Math.cos(a), sa = Math.sin(a), l = L * (0.85 + W() * 0.3), w = l * 0.2, m = l * (0.22 + W() * 0.1), c1 = vary(FERN, W, 0.14), c2 = [c1[0] * 1.15, c1[1] * 1.12, c1[2]];
-          const m1 = [p[0] + ca * l * 0.55 - sa * w, yt + m, p[2] + sa * l * 0.55 + ca * w], m2 = [p[0] + ca * l * 0.55 + sa * w, yt + m, p[2] + sa * l * 0.55 - ca * w], tp = [p[0] + ca * l, yt - l * 0.12, p[2] + sa * l];
-          g.triON(r0, m1, m2, F.lit, F.lit, F.lit, inn, c0, c1, c1); g.triON(m1, m2, tp, F.lit, F.lit, F.lit, inn, c1, c1, c2); }
-        st.ferns++; };
-      for (const [side, from, to] of WALL) for (let s = Math.max(3, s0 + from); s <= s0 + to + END; s += STEP) for (let o = 1.6; o < 48; o += STEP) {
-        const w = T.wS(s), q = crAt(clamp(s + (W() - 0.5) * STEP, 2, sMax)), oe = o + (W() - 0.5) * STEP, oo = w + oe, x = q.px + q.nx * side * oo, z = q.pz + q.nz * side * oo, r1 = W(), r2 = W(), r3 = W(), F = frame(x, z);
-        if (F.sl <= SL || F.sl > 5 || onSlope(x, z) > 0.2) continue;
-        const v = s - s0 - to, fade = v > 0 ? 1 - v / END : 1, foot0 = side < 0 ? clamp(1 - (s - s0 - 60) / END, 0, 1) : 0, area = STEP * STEP * Math.hypot(1, F.sl), young = D2 * area * fade, low = (oe < KEEP ? D0 * foot0 : oe < 20 ? D1 * Math.min(1, (22 - oe) / 9) : 0) * area * fade;
-        const cover = clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1); if (r1 > (young + low) * cover) continue;
-        const nn = vrNear(x, z); if (nn.d < oo - 0.5 || busy(x, z, 0.6) || vrWater(x, z).e > -4) continue;
-        const isLow = r1 > young * cover, far = oe > 5, isFern = r2 < (isLow ? 0.74 : 0.5), h = 2.2 + r3 * 2.6;
-        const size = !isLow ? (isFern ? h * 0.42 : 0.45 + r3 * 0.45) : isFern ? (far ? 0.95 + r3 * 0.5 : 0.6 + r3 * 0.5) : far ? 0.4 + r3 * 0.4 : 0.35 + r3 * 0.3;
-        if (nn.d < w + lerp(KEEP, EDGE, foot0) + 1.2 * size || (isLow && lay(x, z, 1.2 * size))) continue;   // (where 'lay' lets a plant stand, the rows above have planted already)
-        const g = zid.get(x, z), p = [x, vrGround(x, z), z]; st.wall++;
-        if (!isLow && isFern) wTree(g, F, p, h); else if (isFern) wFern(g, F, p, size); else wShrub(g, F, p, size, isLow ? SHRUB : YOUNG);
-      }
-      if (zid !== und) API.ownRnd(() => zid.addTo(root, out.matV, false, true));
-    }
-    API.ownRnd(() => und.addTo(root, out.matV, API.LOD.tier > 0, true));   // (NIZKA: the undergrowth casts no shadow)
-    if (API.LOD.tier === 0) {   // NIZKA: and no chunk of it is drawn past FAR from the camera (a fern there is under two pixels on the phone)
-      const FAR = 100, far = root.children.slice(n0).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
-      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const cx = cam.position.x, cz = cam.position.z; for (const f of far) { const dx = f[1] - cx, dz = f[2] - cz; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } };
-    }
+    usek(ctx, onSlope, bareF); podrast(LC, R, busy, onSlope, bareF, vn, st);
   }
 
   /* How deep a tree's foot goes (24. 12. 2026): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
@@ -348,38 +239,172 @@
     API.ownRnd(() => { for (const t of tk) t.addTo(root, true); });
   }
 
-  /* The bank over the road (the user's choice B of 24. 12. 2026, docs/proge/tapini.md): the shared terrain (js/world-vrsic.js vrH) keeps a flat shelf
-     to 9 m past the barrier's line and then a nearly upright wall; here the ground on the uphill side rises evenly from FOOT m past the road's edge
-     to the real terrain TOP m past it. Only the heights of the terrain's 5 m grid are raised, before anything reads them; the road, its heights and its barrier's line
-     (js/core.js, which reads no terrain) stay. No triangle of the grid may come up through the road: at every metre of it, from barrier to barrier,
-     the raised vertices of the triangle there are held down until it is CLEAR m under the road (or as it was, where it was already higher). */
-  let bregUp = null;   // per side (0 left, 1 right) and sample: 0 no bank there .. 1 the whole bank
+  /* ---- The bank and the verges (26. 12. 2026) ----
+     Beside the road lies a strip of ground of its own, from the road's edge out to 16 m (a falling side) or 27 m (a rising one) from its middle: ten columns at every sample of the road.
+     The terrain's 5 m grid cannot follow the road there: it made folds and a flat green shelf. The strip carries a drawn surface: leaves and ferns where it is overgrown, clay with stones and
+     roots where the road was cut into the hill. The user's choice B of 24. 12. 2026 (docs/proge/tapini.md): an even bank from the road's edge up to the real terrain, here from 7.5 m to 22.5 m from the
+     road's middle; at its foot now a low cut in the clay, 0.5-1.6 m, overgrown on a third of the way (a bulldozer built the road; how high its cut is, no source says: an estimate).
+     The grid under the strip is moved just below it, before anything reads it; the road, its heights and its barrier's line (js/core.js, which reads no terrain) stay. No triangle of the grid may come
+     up through the road: at every metre of it, from barrier to barrier, the raised vertices of the triangle there are held down until it is CLEAR m under the road (or as it was, where it was already higher). */
+  const PK = 10, PV = [5, 5.7, 6.5, 7.3, 8.05, 10, 13, 17, 22, 27.5], PN = [5, 5.7, 6.5, 7.4, 8.5, 9.8, 11.2, 12.8, 14.4, 16.4];   // (the columns: m from the road's middle on a rising and on a falling side)
+  let bregUp = null, pasO = null, pasH = null, pasC = null;   // (per side, 0 left and 1 right: how much of a bank there is, 0..1; the columns' offsets and heights; the cut's height)
+  const zn = (x, k) => { const a = Math.floor(x), f = x - a; return lerp(rpHash(a, k), rpHash(a + 1, k), f * f * (3 - 2 * f)); };   // (value noise along the road, 0..1)
+  // the strip's height o m from the road's middle on the side e, at the sample a (a fraction lies between two)
+  const pasAt = (e, a, o) => { const i = clamp(Math.floor(a), 0, T.N - 2), O = pasO[e], H = pasH[e];
+    const one = (m) => { m *= PK; let k = 1; while (k < PK - 1 && O[m + k] < o) k++; return lerp(H[m + k - 1], H[m + k], clamp((o - O[m + k - 1]) / (O[m + k] - O[m + k - 1]), 0, 1)); };
+    return lerp(one(i), one(i + 1), clamp(a - i, 0, 1)); };
+  const vzdolz = (i, x, z) => i + ((x - T.px[i]) * T.nz[i] - (z - T.pz[i]) * T.nx[i]) / T.ds;   // (the sample across from the point, i the nearest whole one)
+  // the ground as it is drawn: the terrain, and beside the road the strip over it
+  const tla = (x, z) => { const g = vrGround(x, z), n = pasH ? vrNear(x, z) : { i: -1 }; if (n.i < 0) return g; const e = n.lat > 0 ? 1 : 0; return n.d < pasO[e][n.i * PK] || n.d > pasO[e][n.i * PK + PK - 1] ? g : Math.max(g, pasAt(e, vzdolz(n.i, x, z), n.d)); };
   function breg() {
-    const P = API.VR, G = P.G, VRC = API.VRC, FOOT = 3, TOP = 18, CLEAR = 0.1, N = T.N, st = World.ext.tapini.breg = { raised: 0, most: 0 };
+    const G = API.VR.G, VRC = API.VRC, CLEAR = 0.1, N = T.N, st = World.ext.tapini.breg = { raised: 0, most: 0, lowered: 0 };
     // how much each side of the road is an uphill one: the real terrain 23 m past its edge, its mean along ~20 m (no knoll on the valley's side)
     const up = [-1, 1].map((sd) => { const a = new Float32Array(N), b = new Float32Array(N);
       for (let i = 0; i < N; i++) { const o = sd * (T.wAt(i) + 23); a[i] = sstep(5, 12, API.vrDem(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]); }
       for (let i = 0; i < N; i++) { let m = 0, c = 0; for (let k = Math.max(0, i - 5); k <= Math.min(N - 1, i + 5); k++) { m += a[k]; c++; } b[i] = m / c; }
       return b; });
-    bregUp = up;
-    const add = new Map();
+    bregUp = up; pasO = []; pasH = []; pasC = [];
+    for (const e of [0, 1]) { const sd = e ? 1 : -1, O = new Float32Array(N * PK), Y = new Float32Array(N * PK), H = new Float32Array(N * PK), C = new Float32Array(N), lim = [];
+      const X = (i, o) => T.px[i] + T.nx[i] * o * sd, Z = (i, o) => T.pz[i] + T.nz[i] * o * sd;
+      for (let i = 0; i < N; i++) { let o = 8; for (; o < 28; o += 0.5) { const n = vrNear(X(i, o), Z(i, o)); if (n.i >= 0 && n.d < o - 0.4) break; } lim.push(o); }   // (inside a bend: only as far as this part of the road is the nearest)
+      for (let i = 0; i < N; i++) { const u = up[e][i], b = i * PK, last = Math.min(lerp(PN[PK - 1], PV[PK - 1], u), ...lim.slice(Math.max(0, i - 3), i + 4));
+        for (let k = 0; k < PK; k++) { let o = lerp(PN[k], PV[k], u); if (k > 3) o = Math.min(o, lerp(O[b + 3], last, (k - 3) / (PK - 4))); O[b + k] = o;
+          const x = X(i, o), z = Z(i, o); Y[b + k] = lerp(vrGround(x, z) - T.hy[i], Math.max(-0.3, lerp(-0.3, API.vrFar(x, z) - T.hy[i], clamp((o - 7.5) / 15, 0, 1))), u); } }
+      for (let i = 0; i < N; i++) { const s = i * T.ds, b = i * PK, c = C[i] = up[e][i] * (0.5 + 1.1 * zn(s / 9, 91 + e)) * (1 - sstep(0.52, 0.7, zn(s / 17, 95 + e)));
+        for (let k = 0; k < PK; k++) { let m = 0, q = 0; for (let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) { const w = 5 - Math.abs(i - j); m += Y[j * PK + k] * w; q += w; } m /= q;
+          if (k > 3) m = Math.max(m, c > 0.05 ? c - 0.3 + 0.2 * (O[b + k] - PV[4]) : -99) + (zn(s / 5.3 + k * 37, 97 + e) - 0.5) * (k < 5 ? 0.2 : 0.55);
+          H[b + k] = T.hy[i] + m; } }
+      pasO.push(O); pasH.push(H); pasC.push(C); }
+    // the grid's vertices beside the road go just under the strip, up or down
+    const add = new Map(), at = (i, j) => add.get(j * G.nx + i) || 0;
     for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) {
       const x = G.x0 + i * VRC, z = G.z0 + j * VRC; if (vrDist(x, z) > 40) continue;
-      const n = vrNear(x, z), d = n.i < 0 ? 0 : n.d - T.wAt(n.i); if (d <= FOOT || d > 28) continue;   // (d: past the road's edge)
-      const w = up[n.lat > 0 ? 1 : 0][n.i], y = n.hn - 0.3; if (w <= 0) continue;
-      const h = API.vrGH(i, j), a = (lerp(y, API.vrFar(x, z), clamp((d - FOOT) / (TOP - FOOT), 0, 1)) - h) * w;
-      if (a > 0.02) add.set(j * G.nx + i, a);
+      const n = vrNear(x, z); if (n.i < 0 || n.d < 7.3 || n.d > 28) continue;
+      const e = n.lat > 0 ? 1 : 0, u = up[e][n.i], a = (pasAt(e, vzdolz(n.i, x, z), n.d) - 0.12 - API.vrGH(i, j)) * (1 - sstep(lerp(11.5, 20.5, u), lerp(16, 28, u), n.d));
+      if (Math.abs(a) > 0.02) add.set(j * G.nx + i, a);
     }
-    const at = (i, j) => add.get(j * G.nx + i) || 0;
+    const tri = (x, z) => { const gx = (x - G.x0) / VRC, gz = (z - G.z0) / VRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;   // (the same two triangles of a cell as vrGround: vertices and their shares)
+      return u + v <= 1 ? [[i, j, 1 - u - v], [i + 1, j, u], [i, j + 1, v]] : [[i + 1, j + 1, u + v - 1], [i, j + 1, 1 - u], [i + 1, j, 1 - v]]; };
     for (let s = 0; s < (N - 1) * T.ds; s += 0.5) { const q = crAt(s), k = T.idx(s), y = T.hy[k] + T.grade[k] * (s - k * T.ds);
-      for (let o = -T.bl[k]; o <= T.br[k] + 0.01; o += 0.5) {
-        const gx = (q.px + q.nx * o - G.x0) / VRC, gz = (q.pz + q.nz * o - G.z0) / VRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
-        const V = u + v <= 1 ? [[i, j, 1 - u - v], [i + 1, j, u], [i, j + 1, v]] : [[i + 1, j + 1, u + v - 1], [i, j + 1, 1 - u], [i + 1, j, 1 - v]];   // (the same two triangles of a cell as vrGround)
-        let sum = 0, old = 0; for (const [a, b, c] of V) { sum += c * at(a, b); old += c * API.vrGH(a, b); }
-        const room = Math.max(0, y - CLEAR - old); if (sum <= room) continue;
-        for (const [a, b] of V) { const e = at(a, b); if (e) add.set(b * G.nx + a, e * room / sum); }
+      for (let o = -T.bl[k]; o <= T.br[k] + 0.01; o += 0.5) { const V = tri(q.px + q.nx * o, q.pz + q.nz * o);
+        let pos = 0, neg = 0, old = 0; for (const [a, b, c] of V) { const e = c * at(a, b); if (e > 0) pos += e; else neg += e; old += c * API.vrGH(a, b); }
+        const room = Math.max(0, y - CLEAR - old); if (pos <= 0 || pos + neg <= room) continue;
+        for (const [a, b] of V) { const e = at(a, b); if (e > 0) add.set(b * G.nx + a, e * clamp((room - neg) / pos, 0, 1)); }
       } }
-    for (const [k, a] of add) if (a > 0.02) { G.h[k] += a; st.raised++; st.most = Math.max(st.most, a); }
+    for (const [k, a] of add) { G.h[k] += a; if (a > 0) { st.raised++; st.most = Math.max(st.most, a); } }
+    for (let pass = 0; pass < 4; pass++) for (const e of [0, 1]) for (let i = 0; i < N; i++) for (let o = 7.5, sd = e ? 1 : -1, z = pasO[e][i * PK + PK - 2]; o <= z; o += 0.7) {   // (what still comes up through the strip goes down)
+      const px = T.px[i] + T.nx[i] * o * sd, pz = T.pz[i] + T.nz[i] * o * sd, d = vrGround(px, pz) - pasAt(e, i, o) + 0.05; if (d <= 0) continue;
+      const V = tri(px, pz), q = V.reduce((m, v) => m + v[2] * v[2], 0); for (const [a, b, c] of V) G.h[b * G.nx + a] -= d * c / q; st.lowered++; }
+  }
+
+  /* The strip's two pictures, 6 m wide and periodic: the overgrown ground (the plants' own picture from above, tuft over tuft on dark litter; its alpha says how high the leaves stand, so that the
+     clay shows between them first) and the bare clay with stones, roots and the rills of the rain. */
+  let tlaT = null;
+  function tlaSliki(low) {
+    if (tlaT) return tlaT;
+    const N = low ? 256 : 512, PX = N / 6, src = listje(low).image, SN = src.width / 4, S = new Float32Array(SN * SN * 4), R = rng(50641);
+    for (let j = 0; j < src.width; j++) for (let i = 0; i < src.width; i++) { const n = (j * src.width + i) * 4, m = ((j >> 2) * SN + (i >> 2)) * 4, a = src.data[n + 3] / 255 / 16; for (let k = 0; k < 3; k++) S[m + k] += src.data[n + k] / 255 * a; S[m + 3] += a; }   // (the leaves at a quarter of their size: colour times cover, and the cover)
+    const vn = (cu, cv, seed) => { const q = rng(seed), g = new Float32Array(cu * cv); for (let k = 0; k < g.length; k++) g[k] = q();
+      return (i, j) => { const a = i / N * cu, b = j / N * cv, m = a | 0, n = b | 0, fu = a - m, fv = b - n, u = fu * fu * (3 - 2 * fu), v = fv * fv * (3 - 2 * fv), m1 = (m + 1) % cu, n1 = (n + 1) % cv; return lerp(lerp(g[n * cu + m], g[n * cu + m1], u), lerp(g[n1 * cu + m], g[n1 * cu + m1], u), v); }; };
+    const F = new Float32Array(N * N * 4), E = new Float32Array(N * N * 4), n1 = vn(4, 4, 50642), n2 = vn(13, 13, 50643), n3 = vn(44, 44, 50644), n4 = vn(150, 150, 50645), ril = vn(24, 4, 50646), W = (v) => ((v % N) + N) % N;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, a = n1(i, j), b = n2(i, j), c = n3(i, j), d = n4(i, j), l = 0.6 + b * 0.4 + c * 0.5, r = sstep(0.62, 0.82, ril(i, j) + (c - 0.5) * 0.3), k = 0.72 + a * 0.2 + b * 0.18 + c * 0.2 + (d - 0.5) * 0.22 - 0.26 * r, w = b * 0.6 + a * 0.4;
+      F[o] = 0.1 * l; F[o + 1] = 0.085 * l; F[o + 2] = 0.045 * l; F[o + 3] = 0.12 + 0.2 * c;
+      E[o] = lerp(0.46, 0.39, w) * k; E[o + 1] = lerp(0.315, 0.3, w) * k; E[o + 2] = lerp(0.19, 0.215, w) * k; E[o + 3] = 1; }
+    const zig = (part, cx, cy, r, a, ton, h) => { const q = LP[part], ca = Math.cos(a) / (2 * r), sa = Math.sin(a) / (2 * r), K = SN / 1024;
+      for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = dx * ca + dy * sa + 0.5, v = dy * ca - dx * sa + 0.5; if (u < 0.01 || v < 0.01 || u > 0.99 || v > 0.99) continue;
+        const m = (Math.floor((q[1] + q[3] * v) * K) * SN + Math.floor((q[0] + q[2] * u) * K)) * 4, s = S[m + 3]; if (s < 0.3) continue;
+        const t = Math.min(1, (s - 0.3) * 2.4), o = (W(y) * N + W(x)) * 4; for (let k = 0; k < 3; k++) F[o + k] += (S[m + k] / s * ton * (k === 2 ? 0.92 : 1) - F[o + k]) * t; F[o + 3] += (h - F[o + 3]) * t; } };
+    for (let j = 0, n = 330; j < n; j++) { const t = j / n, p = R(); zig(p < 0.42 ? 'krA' : p < 0.68 ? 'krB' : 'roza', R() * N, R() * N, (0.3 + R() * 0.38) * PX, R() * TAU, (0.5 + 0.75 * t) * (0.85 + R() * 0.3), 0.3 + 0.65 * t); }
+    const dot = (cx, cy, r, c, a) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r) continue; const o = (W(y) * N + W(x)) * 4, t = a * Math.min(1, (r - d) * 1.6 + 0.35); for (let k = 0; k < 3; k++) E[o + k] = lerp(E[o + k], c[k], t); } };
+    for (let j = 0; j < 22; j++) { let x = R() * N, y = R() * N, a = Math.PI / 2 + (R() - 0.5) * 1.6; const l = (0.5 + R() * 1.3) * PX, w = (0.012 + R() * 0.018) * PX + 0.3; for (let k = 0; k < l; k++) { dot(x + 1, y - 1, w * 1.1, [0.15, 0.1, 0.065], 0.5); dot(x, y, w, [0.3, 0.22, 0.145], 0.8); x += Math.cos(a); y += Math.sin(a); a += (R() - 0.5) * 0.24; } }   // (roots)
+    for (let j = 0; j < 420; j++) { const x = R() * N, y = R() * N, r = (0.014 + 0.085 * Math.pow(R(), 3)) * PX + 0.3, t = 0.3 + R() * 0.2; dot(x + r * 0.3, y - r * 0.45, r * 1.2, [0.16, 0.11, 0.07], 0.6); dot(x, y, r, [t * 1.03, t, t * 0.93], 0.95); dot(x - r * 0.2, y + r * 0.3, r * 0.5, [t + 0.13, t + 0.12, t + 0.1], 0.65); }
+    const mean = [0, 0, 0], tex = (Q) => { const D = new Uint8Array(N * N * 4); for (let k = 0; k < D.length; k++) D[k] = clamp(Math.round(Q[k] * 255), 0, 255);
+      const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true; return t; };
+    for (let k = 0; k < F.length; k += 4) for (let q = 0; q < 3; q++) mean[q] += F[k + q] / (N * N);
+    return (tlaT = API.ownRnd(() => ({ F: tex(F), E: tex(E), mean })));
+  }
+
+  /* The strip's material: the overgrown picture over the bare one; the vertex colour's fourth number says how much is overgrown, the leaves' height in the picture where the clay shows first. */
+  function basMat(low) {
+    const q = tlaSliki(low), m = new THREE.MeshLambertMaterial({ map: q.F, vertexColors: true }); m.userData.wet = true;
+    m.onBeforeCompile = (sh) => { sh.uniforms.tG = { value: q.E };
+      sh.fragmentShader = 'uniform sampler2D tG;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vColor.a + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
+        .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); };
+    m.customProgramCacheKey = () => 'tapiniBreg'; return m;
+  }
+  // the strip itself: both sides in one mesh per ~120 m, over the shared builder's verge (its thin dark ditch line is under it)
+  function usek(ctx, onSlope, bareF) {
+    const { vergeY, gColAt, root } = ctx, low = API.LOD.tier === 0, M = tlaSliki(low).mean, mat = basMat(low), N = T.N, ROW = 60, STEP = low ? 2 : 1, st = World.ext.tapini.pas = { tris: 0, meshes: 0 };
+    const X = (e, i, k) => { const o = pasO[e][i * PK + k] * (e ? 1 : -1); return [T.px[i] + T.nx[i] * o, pasH[e][i * PK + k], T.pz[i] + T.nz[i] * o]; };
+    for (const e of [0, 1]) for (let i = 0; i < N; i++) { const sd = e ? 1 : -1, b = i * PK, O = pasO[e], H = pasH[e];
+      H[b] = vergeY(i, sd, O[b]) + 0.03; H[b + 1] = vergeY(i, sd, O[b + 1]) + 0.05; H[b + 2] = Math.max(vergeY(i, sd, 6.65) + 0.1, T.hy[i] - 0.26); H[b + 3] = Math.max(H[b + 3], vergeY(i, sd, 7.3) + 0.06);
+      const p = X(e, i, PK - 1); H[b + PK - 1] = vrGround(p[0], p[2]) - 0.4; }
+    for (let r0 = 0; r0 < N - 1; r0 += ROW) { const P = [], Q = [], U = [], C = [], I = [], rows = []; for (let i = r0; i <= Math.min(N - 1, r0 + ROW); i += STEP) rows.push(i);
+      for (const e of [0, 1]) { const sd = e ? 1 : -1, b0 = P.length / 3;
+        for (const i of rows) { const s = i * T.ds, cs = clamp(pasC[e][i] / 0.6, 0, 1); let arc = 0, pre = null;
+          for (let k = 0; k < PK; k++) { const p = X(e, i, k), a = X(e, Math.max(0, i - 1), k), b = X(e, Math.min(N - 1, i + 1), k), c = X(e, i, Math.max(0, k - 1)), d = X(e, i, Math.min(PK - 1, k + 1));
+            const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [(d[0] - c[0]) * sd, (d[1] - c[1]) * sd, (d[2] - c[2]) * sd]; let n = nrm([w[1] * t[2] - w[2] * t[1], w[2] * t[0] - w[0] * t[2], w[0] * t[1] - w[1] * t[0]]); if (n[1] < 0) n = mul3(n, -1);
+            if (k < PK - 2) n = nrm([n[0] * 0.6, n[1] * 0.6 + 0.45, n[2] * 0.6]);
+            if (pre) arc += Math.hypot(p[0] - pre[0], p[1] - pre[1], p[2] - pre[2]); pre = p;
+            const z1 = zn(s / 4.7 + k * 13, 61 + e), z2 = zn(s / 11 + k * 7, 63 + e), f = bareF && e === 0 && k > 3 ? onSlope(p[0], p[2]) : 0;
+            let al = k === 0 ? 0.3 + 0.35 * z1 : k === 1 ? 0.42 + 0.4 * z1 : k === 2 ? 0.5 + 0.35 * z1 - 0.2 * cs : k === 3 ? lerp(0.92, 0.12 + 0.2 * z1, cs) : k === 4 ? lerp(0.95, 0.3 + 0.3 * z1, cs) : 1 - 0.3 * z1; if (f > 0) al = lerp(al, clamp(0.5 - 2.5 * bareF(p[0], p[2]), 0, 1), f);
+            const l = 0.84 + 0.32 * z2, g = k > PK - 3 ? gColAt(p[0], p[2]) : null, h = k === PK - 1 ? 1 : 0.6;
+            P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? lerp(l, clamp(g[j] / M[j], 0.3, 3), h) : l); C.push(al); } }
+        for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + 1 < PK; k++) { const a = b0 + r * PK + k, c = a + PK; if (e) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } }
+      const g = new THREE.BufferGeometry(), at = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
+      at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 4); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'tapini-breg'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.tris += I.length / 3; st.meshes++; }
+  }
+
+  /* ---- The undergrowth (26. 12. 2026) ----
+     The user's choice 1 (dense undergrowth and ferns down to the road) and 3 (the half-overgrown slope), now of cards with drawn leaves (`listje`) in place of single-coloured facets: every card
+     turns to the car that comes and leans back, a fern is its crown seen from above and one frond card. Low tufts and herbs at the road's edge, ferns and shrubs from 6 m, larger ones and
+     tree ferns past 9 m; on open ground tall grass. Species: ferns are in the sources; tall grass (Imperata, Saccharum) and big-leaved shrubs (Piper) are only known from the region (an assumption). */
+  const kri = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], vs = (a, i, b, j) => [a[0] * i + b[0] * j, a[1] * i + b[1] * j, a[2] * i + b[2] * j], GOR = [0, 1, 0];
+  // a picture on a four-cornered card: the middle of its foot, half its width and its height as vectors
+  const stirk = (g, P, W, U, k, m, N, lo, hi) => { const l = m ? 1 : 0, r = 1 - l, a = vs(P, 1, W, -1), b = vs(P, 1, W, 1), c = vs(b, 1, U, 1), d = vs(a, 1, U, 1), A = luv(k, l, 0), C = luv(k, r, 1);
+    g.triN(a, b, c, N, N, N, lo, lo, hi, A, luv(k, r, 0), C); g.triN(a, c, d, N, N, N, lo, hi, hi, A, C, luv(k, l, 1)); };
+  // P the foot on a ground with the normal n, hw half the width, h the height, f the level direction it faces, lean how far it leans back
+  const karta = (g, R, P, k, hw, h, f, lean, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), W = nrm(kri(G, f)), q = kri(W, G);
+    stirk(g, P, mul3(W, hw), vs(G, Math.cos(lean) * h, q, -Math.sin(lean) * h), k, R() < 0.5, nrm([n[0] * 0.3 + f[0] * 0.15, n[1] * 0.3 + 0.8, n[2] * 0.3 + f[2] * 0.15]), mul3(c, 0.62), mul3(c, 1.1)); };
+  const obrni = (f, a) => [f[0] * Math.cos(a) - f[2] * Math.sin(a), 0, f[0] * Math.sin(a) + f[2] * Math.cos(a)];
+  const praprot = (g, R, P, L, f, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), m = nrm(vs(G, 1, f, 0.2 + R() * 0.15)), a = R() * TAU, W = nrm(kri(m, f)), V = kri(m, W), X = vs(W, Math.cos(a), V, Math.sin(a)), Y = vs(V, Math.cos(a), W, -Math.sin(a));
+    karta(g, R, P, 'prap', L, L * 0.95, f, 0.3, n, mul3(c, 0.92)); stirk(g, vs(vs(P, 1, G, 0.36 * L), 1, Y, -L), mul3(X, L), mul3(Y, 2 * L), 'roza', false, nrm(vs(n, 0.35, GOR, 0.85)), c, mul3(c, 1.06)); };
+  const grmic = (g, R, P, h, f, n, c) => { const a = 0.55 + R() * 0.35; karta(g, R, P, 'list', h * 0.56, h, obrni(f, a), 0.22, n, c); karta(g, R, P, 'list', h * 0.5, h * 0.9, obrni(f, -a), 0.3, n, mul3(c, 0.9)); };
+  // on NIZKA the leaves' chunks more than 100 m from the camera are not drawn
+  function skrij(out, M) { const FAR = 100, F = M.map((m) => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } }; }
+  function podrast(LC, R, busy, onSlope, bareF, vn, st) {
+    const D = API.LOD.tier === 0 ? 0.5 : 1, ds = T.ds, OUT = 72;
+    const ton = (a) => { const k = a * (0.8 + R() * 0.4), w = R() * 0.26; return [k * (0.9 + w), k, k * (1.04 - w)]; }, num = (n) => { const k = n * ds * D; return Math.floor(k) + (R() < k % 1 ? 1 : 0); };
+    const cov = (x, z) => clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
+    const fern = (g, P, f, n, a, b) => { praprot(g, R, P, lerp(a, b, Math.pow(R(), 1.4)), f, n, ton(1.32)); st.ferns++; }, shr = (g, P, f, n, a, b) => { grmic(g, R, P, lerp(a, b, Math.pow(R(), 1.3)), f, n, ton(1.22)); st.shrubs++; };
+    const zel = (g, P, f, n, a, b) => karta(g, R, P, 'zel', lerp(a, b, R()) * 0.75, lerp(a, b, R()), f, 0.4, n, ton(1.3)), tra = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'trava', h * (0.7 + R() * 0.4), h, f, 0.25, n, ton(1.12)); };
+    const vis = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'vis', h * (0.55 + R() * 0.35), h, f, 0.16, n, ton(1.12)); };
+    for (const e of [0, 1]) for (let i = 2; i < T.N - 3; i++) { const sd = e ? 1 : -1, last = pasO[e][i * PK + PK - 1] - 0.6, u = bregUp[e][i], cs = clamp(pasC[e][i] / 0.6, 0, 1);
+      const zone = (o0, o1, n, put) => { for (let j = num(n); j > 0; j--) { const a = i + R(), o = lerp(o0, o1, R()), th = 0.3 + (R() - 0.5) * 1.2; if (o > last) continue;
+        const q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; if (busy(x, z, 0.6) || (e === 0 && onSlope(x, z) > 0.2) || (e && vrWater(x, z).e > -4)) continue;
+        const gs = (pasAt(e, a + 0.5, o) - pasAt(e, a - 0.5, o)) / ds, go = (pasAt(e, a, o + 0.4) - pasAt(e, a, o - 0.4)) / 0.8 * sd, c = Math.cos(th), s = -Math.sin(th) * sd;
+        put(LC.get(x, z), [x, pasAt(e, a, o) - 0.06, z], [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], nrm([-(q.tx * gs + q.nx * go), 1, -(q.tz * gs + q.nz * go)]), o, cov(x, z), vn(x / 11.5 + 40, z / 11.5)); } };
+      zone(4.9, 5.95, 1.9, (g, P, f, n) => (R() < 0.62 ? tra(g, P, f, n, 0.2, 0.46) : zel(g, P, f, n, 0.2, 0.42)));
+      zone(5.95, 8.9, 3, (g, P, f, n, o, c, v) => { if (o > 7.2 && o < 8.1 && cs > 0.5 && R() < 0.75) return; const p = R();
+        if (o < 6.6) return p < 0.4 ? zel(g, P, f, n, 0.28, 0.55) : p < 0.7 ? tra(g, P, f, n, 0.3, 0.6) : fern(g, P, f, n, 0.32, 0.5);
+        if (R() > c + 0.35) return p < 0.7 ? vis(g, P, f, n, 0.8, 1.4) : shr(g, P, f, n, 0.6, 1.1);
+        return p < 0.34 + 0.4 * v ? fern(g, P, f, n, 0.45, 0.9) : p < 0.84 ? shr(g, P, f, n, 0.6, 1.3) : zel(g, P, f, n, 0.35, 0.7); });
+      if (cs > 0.4) zone(8.1, 8.8, 1.3 * cs, (g, P, f, n) => fern(g, P, f, n, 0.45, 0.85));   // (over the cut's upper edge)
+      const big = (g, P, f, n, o, c, v) => { const p = R(); if (R() > c + 0.3) return p < 0.78 ? vis(g, P, f, n, 1.1, 1.9) : shr(g, P, f, n, 0.8, 1.7);
+        if (p < 0.012) { drevPraprot(g, R, P[0], P[1], P[2], 1.6 + R() * 2.2, ton(1.25)); st.saplings++; return; } if (p < 0.05) { grm(g, R, P[0], P[1], P[2], 1.3 + R() * 1.3, ton(1.2)); st.shrubs++; return; }
+        return p < 0.3 + 0.4 * v ? fern(g, P, f, n, 0.6, 1.15) : p < 0.88 ? shr(g, P, f, n, 0.8, 2) : zel(g, P, f, n, 0.5, 0.9); };
+      zone(8.9, 17.5, 4, big); if (u > 0.5) zone(17.5, 27, 3, big);
+      // past the strip: the half-overgrown slope on the left and the open, grassy spurs
+      const inS = e === 0 && i * ds - T.startS > SLOPE[0] - 10 && i * ds - T.startS < SLOPE[1] + 10, o0 = inS ? 7.6 : last;
+      for (let j = num((OUT - o0) / 3); j > 0; j--) { const a = i + R(), o = lerp(o0, OUT, R()), th = 0.3 + (R() - 0.5) * 1.2, q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd, on = inS && onSlope(x, z) > 0.2;
+        if (on ? R() > (bareF(x, z) > 0 ? 0.1 : 0.92) : o < last || (vrLC(x, z) !== 0 && vrLC(x, z) !== 3)) continue; if (busy(x, z, 0.6) || (e && vrWater(x, z).e > -4)) continue;
+        const gx = (vrGround(x + 2.5, z) - vrGround(x - 2.5, z)) / 5, gz = (vrGround(x, z + 2.5) - vrGround(x, z - 2.5)) / 5; if (gx * gx + gz * gz > 25) continue;
+        const c = Math.cos(th), s = -Math.sin(th) * sd, f = [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], n = nrm([-gx, 1, -gz]), g = LC.get(x, z), P = [x, tla(x, z) - 0.06, z], p = R(); st.slopePlants++;
+        if (on) p < 0.42 ? vis(g, P, f, n, 0.8, 1.6) : p < 0.56 ? tra(g, P, f, n, 0.3, 0.7) : p < 0.78 ? fern(g, P, f, n, 0.45, 0.95) : p < 0.95 ? shr(g, P, f, n, 0.6, 1.5) : grm(g, R, x, P[1], z, 1.2 + R() * 1.2, ton(1.2));
+        else p < 0.8 ? vis(g, P, f, n, 1.1, 2) : p < 0.92 ? shr(g, P, f, n, 0.8, 1.8) : fern(g, P, f, n, 0.6, 1); } }
   }
 
   /* ---- The road's surface (25. 12. 2026). The road was cut by a bulldozer and never paved (docs/proge/tapini.md): the trucks' wheels have worn two
@@ -435,7 +460,6 @@
     t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
     return (glinaT = { t, wa, H });
   }
-  const zn = (x, k) => { const a = Math.floor(x), f = x - a; return lerp(rpHash(a, k), rpHash(a + 1, k), f * f * (3 - 2 * f)); };   // (value noise along the road, 0..1)
   const HLODI = [[493.5, 9], [638, 8], [746.5, 10]];   // the corduroy: metres after the start and its length, over the track's own dips there (def.bumps); its places are an assumption
   function cesta(ctx) {
     const { root, vergeY } = ctx; if (!T || !T.def || T.def.id !== 'tapini' || !vergeY) return;
@@ -449,8 +473,8 @@
     const PC = 60, KOS = []; for (let a = 1; a < N - 2; a += PC) KOS.push({ a, z: Math.min(N - 2, a + PC), p: [], n: [], t: [], c: [], i: [], v: [] });
     const vtx = (M, i, o, y, u, v, k, a) => { const g = T.grade[i] || 0, q = 1 / Math.hypot(1, g), d = crAt(i * T.ds); M.p.push(T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o); M.n.push(-d.tx * g * q, q, -d.tz * g * q); M.t.push(u, v); M.c.push(k, k, k, a); };
     const net = (M, b, rows, K) => { for (let r = 0; r < rows - 1; r++) for (let k = 0; k < K - 1; k++) { const a = b + r * K + k, c = a + K; M.i.push(a, a + 1, c, a + 1, c + 1, c); } };
-    const OR = [-WR, WR], OE = [3.4, 4.5, 5.1, 5.7, 5.95, 6.4];
-    const yE = (i, side, o) => (o <= 4.5 ? T.hy[i] + 0.034 : o < 5.1 ? T.hy[i] + 0.03 : vergeY(i, side, o) + 0.035);
+    const OR = [-WR, WR], OE = [3.4, 4.5, 5.1, 5.7, 6.4];
+    const yE = (i, side, o) => (o <= 4.5 ? T.hy[i] + 0.034 : o < 5.1 ? T.hy[i] + 0.03 : pasAt(side > 0 ? 1 : 0, i, o) + 0.03);
     // a second, older pair of ruts on the road's free side, wandering and crossing the first: the trucks go round the worst mud (an assumption)
     const lineB = (s) => { const w = T.wS(s), c = lineR(s); return clamp(c + clamp(-c * 0.9 + (zn(s / 37, 81) - 0.5) * 2.6, -1, 1) * 2.9, 1.9 - w, w - 1.9); };
     for (const M of KOS) { const { a, z } = M, rows = z - a + 1;
@@ -520,6 +544,6 @@
     vergeCut: (i, side) => bregUp[side > 0 ? 1 : 0][i] > 0.1,
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); gozd(c, c.S.trees, opts.density || 1, LM, LC); API.ownRnd(() => LC.addTo(c.root, LM, false, true)); brezPolic(c.root); cesta(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); if (low) skrij(c.out, c.root.children.slice(n0)); brezPolic(c.root); cesta(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
