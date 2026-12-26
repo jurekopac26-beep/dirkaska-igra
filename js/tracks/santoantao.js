@@ -50,6 +50,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     elev: SANTOANTAO_H.map((h, i) => [i / (SANTOANTAO_H.length - 1), h / 10]),
     // the whole road paved in basalt setts (metres after the start line, the run-up and the slots past the finish too): their grip and their sound
     setts: [[-300, 5400]],
+    prehod: 0,   // (the way from the setts into the grass is drawn by js/world-santoantao.js itself: the shared road edge, js/world-prehod.js, must not draw a second one over it)
     // the sea beyond the corridor (irFar: the far model's wet nodes, all flat at its level, 0 m)
     far: { lake: [0, 0, 0] },
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.055 (silver), x 1.13 (bronze); the rain measured anew on the wet road (docs/dez-sneg.md) (cs: arcade physics)
