@@ -61,7 +61,7 @@
     const LEAVES = [0.425, 0.328, 0.225], LEAVES2 = [0.335, 0.258, 0.177], HERB = [0.262, 0.335, 0.165], GREEN = [0.355, 0.405, 0.21], STRAW = [0.6, 0.54, 0.352], BUSH = [0.3, 0.355, 0.178];
     function gcol(x, z, A, C, dd) {
       const wf = vrLCf(x, z, 1), ws = vrLCf(x, z, 2), w3 = vrLCf(x, z, 3), n1 = vn(x / 31 + 7, z / 31 - 3), n2 = vn(x / 8.5 - 11, z / 8.5 + 5);
-      const hi = sstep(1180, 1290, A), bare = (1 - sstep(0.2, 0.34, (C[1] - C[2]) / Math.max(0.05, C[1]))) * (1 - 0.72 * sstep(1195, 1225, A) * (1 - sstep(0.25, 0.55, vrLCf(x, z, 4) + vrLCf(x, z, 7)))), dry = clamp(0.3 + 0.32 * hi + 0.95 * (n1 - 0.5) + 0.5 * (n2 - 0.5), 0, 1);
+      const hi = sstep(1180, 1290, A), bare = (1 - sstep(0.2, 0.34, (C[1] - C[2]) / Math.max(0.05, C[1]))) * (1 - 0.94 * sstep(1190, 1215, A) * (1 - sstep(0.25, 0.55, vrLCf(x, z, 4) + vrLCf(x, z, 7)))), dry = clamp(0.3 + 0.32 * hi + 0.95 * (n1 - 0.5) + 0.5 * (n2 - 0.5), 0, 1);
       const f = sstep(0.3, 0.7, wf + 0.25 * (n2 - 0.5)) * sstep(1.2, 4.2, dd + 2.6 * (n2 - 0.5)), h = sstep(0.55, 0.78, n1 * 0.6 + n2 * 0.4) * 0.8, k = 0.86 * (1 - bare * 0.85) * (1 - w3 * 0.6);
       for (let q = 0; q < 3; q++) {
         let m = lerp(lerp(GREEN[q], STRAW[q], dry), BUSH[q], clamp(ws * 0.7, 0, 1)); m = lerp(m, GREEN[q] * 0.94, sstep(0.3, 0.7, wf) * 0.6);
@@ -154,7 +154,7 @@
           '  float sn = smoothstep( -0.02, 0.03, gU.b - gU.r ) * smoothstep( 0.45, 0.6, gU.b );',   // (the winter's snow, as the season painter colours the ground)
           '  float gl = smoothstep( 1.14, 1.27, gU.r / gg + 0.22 * ( g2.b - 0.5 ) ) * smoothstep( 0.2, 0.3, ge );',   // (leaves)
           '  float gk = smoothstep( 0.24, 0.42, ge + 0.2 * ( g2.b - 0.5 ) + 0.08 * ( g1.b - 0.5 ) );',   // (grass, or bare ground)
-          '  gk *= 1.0 - 0.5 * smoothstep( 0.86, 0.66, gn.y ) * smoothstep( 0.46, 0.62, gN + 0.25 * ( g1.b - 0.5 ) );',   // (a steep bank: earth and grit through the turf)
+          '  gk *= 1.0 - mix( 0.5, 0.15, smoothstep( 120.0, 145.0, vSkP.y ) ) * smoothstep( 0.86, 0.66, gn.y ) * smoothstep( 0.46, 0.62, gN + 0.25 * ( g1.b - 0.5 ) );',   // (a steep bank: earth and grit through the turf)
           '  float gs = smoothstep( 0.62, 0.05, vSkO + 0.75 * ( g2.b - 0.5 ) + 0.5 * ( g1.b - 0.5 ) );',   // (grit swept off the asphalt: a ragged hand's breadth to half a metre, then grass)
           '  float gt = smoothstep( 2.6, 0.5, vSkO + 1.6 * ( g2.b - 0.5 ) );',   // (the strip by the road stands in the dust, dry and short)
           '  vec3 gG = gU * mix( vec3( 0.84, 0.95, 0.84 ), vec3( 1.16, 1.03, 1.0 ), smoothstep( 0.3, 0.72, gN ) ); gG = mix( gG, vec3( 0.6, 0.53, 0.33 ) * ( 0.8 + 0.4 * g2.b ), gt * 0.55 );',
@@ -439,15 +439,15 @@
     const R = rng(LOOK.seed + 211), k = S / 512, a = platno(S, 0.42), c = platno(S, 0.62);
     for (let q = 0; q < 6400; q++) { const r = (0.9 + 1.7 * R() * R()) * Math.max(0.7, k), v = R(); a.pega(R() * S, R() * S, r, r * (0.55 + 0.45 * R()), R() * 3.14, v < 0.3 ? 0.14 + 0.2 * R() : 0.5 + 0.45 * R()); }
     for (let q = 0; q < 5; q++) {   // (mended places, a tarred seam round each)
-      const x = R() * S, y = R() * S, w = (40 + 90 * R()) * k, h = (30 + 60 * R()) * k, v = 0.48 + 0.28 * R(), e = 0.3, t = Math.max(0.8, 2 * k);
+      const x = R() * S, y = R() * S, w = (40 + 90 * R()) * k, h = (30 + 60 * R()) * k, v = 0.55 + 0.13 * R(), e = 0.5, t = Math.max(0.7, 1.3 * k);
       for (let j = 0; j < h; j++) c.bilka(x, y + j, x + w / 2, y + j, x + w, y + j, 1.3, v);
       c.bilka(x, y, x + w / 2, y + 1, x + w, y, t, e); c.bilka(x, y + h, x + w / 2, y + h - 1, x + w, y + h, t, e); c.bilka(x, y, x + 1, y + h / 2, x, y + h, t, e); c.bilka(x + w, y, x + w - 1, y + h / 2, x + w, y + h, t, e);
     }
     const crack = (x, y, d, n, w) => { for (let q = 0; q < n; q++) {
-      const l = (14 + 22 * R()) * k, x1 = x + Math.cos(d) * l, y1 = y + Math.sin(d) * l, b = (R() - 0.5) * 9 * k; c.bilka(x, y, (x + x1) / 2 - Math.sin(d) * b, (y + y1) / 2 + Math.cos(d) * b, x1, y1, w, 0.12 + 0.1 * R()); x = x1; y = y1; d += (R() - 0.5) * 1.1;
+      const l = (14 + 22 * R()) * k, x1 = x + Math.cos(d) * l, y1 = y + Math.sin(d) * l, b = (R() - 0.5) * 9 * k; c.bilka(x, y, (x + x1) / 2 - Math.sin(d) * b, (y + y1) / 2 + Math.cos(d) * b, x1, y1, w, 0.32 + 0.12 * R()); x = x1; y = y1; d += (R() - 0.5) * 1.1;
       if (n > 5 && R() < 0.3) crack(x, y, d + (R() < 0.5 ? 1 : -1) * (0.7 + 0.6 * R()), 2 + Math.floor(R() * 4), w * 0.75);
     } };
-    for (let q = 0; q < 7; q++) crack(R() * S, R() * S, R() * TAU, 8 + Math.floor(R() * 8), Math.max(0.9, 1.7 * k));
+    for (let q = 0; q < 4; q++) crack(R() * S, R() * S, R() * TAU, 7 + Math.floor(R() * 7), Math.max(0.7, 1.1 * k));
     return tex3(S, a.o, c.o, noiseTile(S, R, [[4, 1], [9, 0.6], [24, 0.35], [70, 0.2]]));
   }
   // the car parks' material: that asphalt, its colour the vertices' own; towards the outer edge (attribute skE: metres from there) dust and grit lie on it and the ground comes in, in a ragged line
@@ -459,7 +459,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skP;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
         '  vec2 pp = vSkP.xz; vec3 p1 = texture2D( skP, pp * 0.5 ).rgb, p2 = texture2D( skP, vec2( pp.y, -pp.x ) * 0.113 + 0.31 ).rgb; float pw = texture2D( skP, pp * 0.019 + 0.17 ).b;',
         '  float pe = vSkE + 1.3 * ( p2.b - 0.5 ) + 0.5 * ( p1.b - 0.5 ); if ( pe < 0.06 ) discard;',
-        '  vec3 pA = vColor * ( 0.45 + 0.55 * p1.r / ' + f3(mA) + ' ) * clamp( p2.g / ' + f3(mC) + ', 0.3, 1.2 ) * ( 0.82 + 0.34 * pw ) * ( 0.88 + 0.24 * p2.b );',
+        '  vec3 pA = vColor * ( 0.45 + 0.55 * p1.r / ' + f3(mA) + ' ) * clamp( p2.g / ' + f3(mC) + ', 0.5, 1.15 ) * ( 0.82 + 0.34 * pw ) * ( 0.88 + 0.24 * p2.b );',
         '  vec3 pG = mix( vec3( 0.52, 0.47, 0.37 ), vColor, smoothstep( 0.48, 0.58, vColor.b ) ) * ( 0.3 + 0.7 * p1.r / ' + f3(mA) + ' );',   // (in winter the snow on it)
         '  diffuseColor.rgb = diffuse * mix( pA, pG, 0.85 * smoothstep( 1.6, 0.1, pe ) );',
         '}', '#endif'].join('\n'));
@@ -468,6 +468,11 @@
   }
   /* masonry of pale stone, 3.5 m to the tile (the shared walls' own UVs), seamless: on the photographs in docs/zasluge/sipka.md every wall at the pass and at the monument is white to
      pale grey (which stone it is no source says). Rough blocks in courses, joints a little darker, the upper edge lit, the foot in shade, a little lichen */
+  // (a pale wall in shade still takes the light the ground and the road throw back at it: the ambient part of the light, so it follows the time of day)
+  const odboj = (mat) => {
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n  reflectedLight.indirectDiffuse *= vec3( 2.3, 1.95, 2.15 );'); };
+    mat.customProgramCacheKey = () => 'sipkaZid'; return mat;
+  };
   const platnoC = (W, H, col) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, W, H); return [c, x]; };
   const tekstura = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
   function zidPic(S) {
@@ -520,7 +525,7 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, trees, byRoad, asfalt, zid, vzorec, robnik, vn };
+    return { gcol, ground, crowns, tufts, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -691,12 +696,12 @@
   }
 
   let trava = null;   // the standing grass, for the frame's update below
-  // (the open ridge is grass on every photograph in docs/zasluge/sipka.md, not a boulder in it: the shared builder's crags only where the land cover has trees, rock or scree; no car ever met one)
-  LOOK.noCrag = (x, z) => Math.max(API.vrLCf(x, z, 1), API.vrLCf(x, z, 4), API.vrLCf(x, z, 7)) < 0.35;
+  // (the open ridge is grass on every photograph in docs/zasluge/sipka.md, not a boulder in it: the shared builder's crags only where the land cover has trees; no car ever met one)
+  LOOK.noCrag = (x, z) => API.vrLCf(x, z, 1) < 0.35;
   LOOK.extra = (X) => { const { scen, out } = X;
     // (what is built of stone goes into batches of its own with the masonry's picture, one to a neighbourhood; the shared retaining walls, the only ones here whose picture runs with the height / 3.5, get it too)
     const zid = VIDEZ.zid(out), KAM = new Map(), kam = X.kam = (x, z) => { const k = Math.round(x / 400) + '|' + Math.round(z / 400); let b = KAM.get(k); if (!b) KAM.set(k, b = new World.GB(true)); return b; };
-    for (const m of X.root.children) { const M = m.isMesh && m.material, u = M && M.map && M.map.image && M.map.image.width === 256 && out.ownTex.includes(M.map) && m.geometry.attributes.uv, p = m.isMesh && m.geometry.attributes.position; if (!u) continue; let ok = true; for (let q = 0; q < 40 && q < u.count; q++) if (Math.abs(u.getY(q) * 3.5 - p.getY(q)) > 0.02) ok = false; if (ok) { M.map = zid; st.walled = (st.walled || 0) + 1; } }
+    for (const m of X.root.children) { const M = m.isMesh && m.material, u = M && M.map && M.map.image && M.map.image.width === 256 && out.ownTex.includes(M.map) && m.geometry.attributes.uv, p = m.isMesh && m.geometry.attributes.position; if (!u) continue; let ok = true; for (let q = 0; q < 40 && q < u.count; q++) if (Math.abs(u.getY(q) * 3.5 - p.getY(q)) > 0.02) ok = false; if (ok) { M.map = zid; VIDEZ.odboj(M); st.walled = (st.walled || 0) + 1; } }
     const RL = rng(LOOK.seed + 71), [x, z] = TOWER, g = scen.get(x, z), k0 = kam(x, z);
     let y = Infinity; for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, caGround(x + u * TW / 2, z + v * TW / 2));
     const stone = [1.12, 1.1, 1.05], stoneD = [0.98, 0.96, 0.91], slit = [0.16, 0.16, 0.15], hd = 0.26;   // (the footprint's turn from OpenStreetMap: its sides 0.26 rad off north)
@@ -756,7 +761,7 @@
       st.spring++;
     }
     parks(X); st.kerb = VIDEZ.robnik(X);
-    const zMat = new THREE.MeshLambertMaterial({ map: zid, vertexColors: true }); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
+    const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
     const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
