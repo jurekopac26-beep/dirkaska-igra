@@ -128,11 +128,11 @@ Samo narisano, v `js/world-tapini.js` in `js/world-tapini-dan.js`. Potek, širin
 | NIZKA, `PERF_ONLY=tapini node tests/browser/perf.test.mjs` | 137 (148) klicev, 560 (596) tisoč oglišč | 137 (147) klicev, 496 (558) tisoč oglišč | 300, 900 tisoč |
 | višja kakovost, 1280×720, 6 mest | 194 (215) klicev, 1586 (1910) tisoč oglišč | 190 (262) klicev, 811 (1055) tisoč oglišč | ni testa |
 
-**Preverjanje** proti izhodišču: vseh 91 polj proge (os, višine, širina, rob trka, grbine) je enakih, vožnja v `tests/tapini.test.js` ima enak izpis (cilj v 33 s, 0 reševanj). `ograje.test.mjs` je zelen. `world.test.mjs` je rdeč samo pri prstnem odtisu sveta, ker je svet namenoma drugačen (274 mrež namesto 361).
+**Preverjanje** proti izhodišču: vseh 91 polj proge (os, višine, širina, rob trka, grbine) je enakih, vožnja v `tests/tapini.test.js` ima enak izpis (cilj v 33 s, 0 reševanj). `ograje.test.mjs` je zelen. `world.test.mjs` je rdeč samo pri prstnem odtisu sveta, ker je svet namenoma drugačen (274 mrež namesto 361). `memory.test.mjs` (štirje krogi menjave prog): število oblik na grafični kartici po prvem krogu ne raste. V poskusnem spoju z `grafika/cesta-b-2512` (relief čez cesto, ni na `main`) gre sloj ceste skupaj z voziščem, nič ne lebdi.
 
 **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. **Slike**: veja `slike/tapini-videz-2512`, `docs/kanali/slike/partyslo/tapini-videz-2512-*.webp`.
 
-**Ostane** (skupna koda, samo opisano): plasti megle (`cloudMist` v `js/render.js`) imajo oster rob, kjer sekajo teren in krošnje (start desno); leva stran je v mraku in v senci skoraj črna (430 m); levi breg pri 800–965 m; voda za `riverBeds`; višinski profil v meniju. Polje `relief` rabi odločitev: izbris ali prenos v `cross` (sprememba fizike).
+**Ostane** (skupna koda, samo opisano): plasti megle (`cloudMist` v `js/render.js`) imajo oster rob, kjer sekajo teren in krošnje (start desno); leva stran je v mraku in v senci skoraj črna (430 m); levi breg pri 800–965 m; voda za `riverBeds`; višinski profil v meniju. Polji `relief` (v `js/tracks/tapini.js` in barve v `js/world-tapini.js`) ne bere nič; relief čez cesto prinaša veja `grafika/cesta-b-2512` s `cross`, zato se lahko izbrišeta, ko bo ta na `main`.
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
