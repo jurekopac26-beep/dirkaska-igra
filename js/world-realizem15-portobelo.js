@@ -11,8 +11,10 @@
 //     stretches from 0.8 m behind the barriers to 60 m from the road: a narrow ribbon of water between two low banks, on the ground as it is;
 //   - (21. 12.) the car park on the bay's side of the first bend (way 668843829: amenity=parking, parking=surface), of dirt as the service road
 //     through it (way 668843826: surface=dirt); the concrete steps to the view point as far as the fort's wall (way 113896860:
-//     surface=concrete, no handrail); the bus stop (node 5373764526, a pole with a blank plate: shelter, bench and bin
+//     surface=concrete, no handrail), from the asphalt's edge: flat over the verge, treads from where it ends (24. 12.); the bus stop (node 5373764526, a pole with a blank plate: shelter, bench and bin
 //     are mapped as absent) and the net of the volleyball pitch.
+//   - (25. 12.) the old town's cobbled streets (surface=unhewn_cobblestone; ways of the streets that meet the road at 1803, 1908 and 1947 m of the
+//     race): the strips drawn there get the stones' texture of the other cobbled roads (World.api.saCobble) instead of the asphalt's.
 // Kept open (a hook in js/world-portobelo.js, World.api.pbFree): the track's world plants trees by the land cover; none stands on the pitch, on
 //   the squares, on the volleyball pitch (way 668708899) or in a stream's bed. The buildings that OpenStreetMap maps are not touched.
 // Not drawn again (the world has them): the buildings, the fort, the coast and the sea, the trees by the land cover, the road's two bridges, the pier.
@@ -24,7 +26,7 @@
 // Assumed and said so in the pull request: the streams' width (1.6 m of water, less between houses that stand closer; no width is mapped), the
 //   first stream's last 4 m (OpenStreetMap's stream ends at its coastline, the game's shore lies 2 m farther), the goals (3 m by 2 m, from sport=soccer
 //   on a pitch of 32 m by 15 m; no goal is mapped), the squares' paving (no surface is mapped); the slabs follow the game's ground;
-//   the width of the steps (1.6 m), the size and the colour of the stop's plate, the height of the net.
+//   the width of the steps (1.6 m), the pavements' width (1.2 m; only their sides are mapped), the joints of the slabs, the size and the tone of the streets' stones, the size and the colour of the stop's plate, the height of the net.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
@@ -78,6 +80,15 @@
   };
   const LINES = STREAMS.map((L) => every(soften(L), 1.25));
 
+  // the side streets with a pavement mapped, by their metre in def.stranske: the sides seen from the main road (-1 left, 1 right): ways 338713122
+  // (sidewalk=left, drawn toward the main road: its right seen from here), 624771829 (both), 557131801 (left, drawn from the main road); 624771832 at 1803 m
+  // has one mapped too (left), but the mapped houses stand at the drawn street's very edge there: no room
+  const WALKS = { 1908: [1], 1947: [-1, 1], 2041: [-1] };
+
+  // the side streets paved with unhewn cobbles (surface=unhewn_cobblestone), by their metre in def.stranske; the stones' tone over the texture (an
+  // estimate: grey, a little warm; the map gives only the kind of the surface)
+  const COBBLED = [1803, 1908, 1947], STONE = [1.4, 1.35, 1.25];
+
   // the two hooks of the track's world: the circles nothing of its own is planted or built in (the areas a little past their edges, the
   // streams 2.6 m each side of their lines), and where no house of its own goes (its centre 8 m from an area: its far corner off it; 6.5 m
   // from a stream)
@@ -93,18 +104,22 @@
   A.pbFree = () => FREE;
 
   const CONCRETE = [0.66, 0.65, 0.62], CONCRETE_EDGE = [0.5, 0.49, 0.47], PAVING = [0.63, 0.59, 0.53], PAVING_EDGE = [0.48, 0.45, 0.4], GOAL = [0.92, 0.92, 0.88];
+  // the pitch's concrete, years in the tropical rain (25. 12.: nearly white before, brighter than any concrete under this sun), its joints
+  const PITCH_C = [0.44, 0.43, 0.39], PAVE_C = [0.45, 0.39, 0.32], JOINT = 0.62, WALK = [0.47, 0.46, 0.42], WALK_EDGE = [0.36, 0.35, 0.32];
   const DIRT = [0.52, 0.44, 0.33], STEEL = [0.62, 0.63, 0.63], PLATE = [0.82, 0.82, 0.78];
-  const WATER = [0.23, 0.33, 0.32], WET = [0.3, 0.29, 0.24], BANK = [0.45, 0.41, 0.33];
+  const WATER = [0.23, 0.33, 0.32], WET = [0.3, 0.29, 0.24], BANK = [0.45, 0.41, 0.33], MOUTH = [0.07, 0.07, 0.07];
 
   function add(out) {
     if (!out || !out.root || !out.matV) return;
-    const ch = new Chunks(512), R = rng(15507), bld = typeof PB_DATA !== 'undefined' && PB_DATA.bld || [];
+    const T = A.T, ch = new Chunks(512), R = rng(15507), lerp = (a, b, t) => a + (b - a) * t, bld = typeof PB_DATA !== 'undefined' && PB_DATA.bld || [];
+    const plocniki = [];
     const clear = (x, z) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= 0.8; };   // (nothing on the road: at least 0.8 m behind the barrier)
     const B = bld.map(([bx, bz, Lb, Wb, ang]) => [bx, bz, Lb / 2, Wb / 2, Math.cos(ang), Math.sin(ang)]);
     const bldD = (x, z) => { let d = 1e9; for (const [bx, bz, hl, hw, ca, sa] of B) { const dx = x - bx, dz = z - bz; d = Math.min(d, Math.hypot(Math.max(Math.abs(dx * ca + dz * sa) - hl, 0), Math.max(Math.abs(dz * ca - dx * sa) - hw, 0))); } return d; };   // (metres to the nearest mapped building)
 
     // a slab on the ground: cells of at most 1.5 m, 12 cm over the terrain, a kerb's height of side round what is drawn of it
-    const slab = (P, col, edge) => {
+    // (fuga: a joint's dark line on every such cell line, cells of the slab, along it and across)
+    const RF = rng(15509), slab = (P, col, edge, fuga) => {
       const nu = Math.ceil(len(P[0], P[1]) / 1.5), nv = Math.ceil(len(P[0], P[3]) / 1.5), V = [];
       for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [x, z] = bil(P, i / nu, j / nv), y = nrGround(x, z); V.push({ p: [x, y + 0.12, z], f: [x, y - 0.15, z], c: vary(col, R, 0.07), ok: clear(x, z) }); }
       const at = (i, j) => V[j * (nu + 1) + i];
@@ -118,11 +133,38 @@
         if (!cell(i + 1, j)) side(b, c);
         if (!cell(i, j + 1)) side(c, d);
         if (!cell(i - 1, j)) side(d, a);
+        const f = (u, v, w, t) => { const h = 0.035, q = (m, n, k) => [lerp(m.p[0], n.p[0], k), lerp(m.p[1], n.p[1], k) + 0.012, lerp(m.p[2], n.p[2], k)], c0 = col.map((k) => k * (JOINT + RF() * 0.12)); g.quadUp(q(u, w, 0), q(v, t, 0), q(v, t, h), q(u, w, h), [c0, c0, c0, c0]); };
+        if (i && i % fuga === 0) f(a, d, b, c);
+        if (j && j % fuga === 0) f(a, b, d, c);
       }
     };
-    slab(PITCH, CONCRETE, CONCRETE_EDGE);
-    slab(SQ1, PAVING, PAVING_EDGE);
-    slab(SQ2, PAVING, PAVING_EDGE);
+    slab(PITCH, PITCH_C, CONCRETE_EDGE, 3);
+    slab(SQ1, PAVE_C, PAVING_EDGE, 1);
+    slab(SQ2, PAVE_C, PAVING_EDGE, 1);
+
+    // the pavements of the town's side streets, where OpenStreetMap maps them (WALKS: the street by its metre in def.stranske, the sides of
+    // it seen from the main road); the main road itself has none mapped (way 745697233: sidewalk:both=no). A strip of concrete 1.2 m wide
+    // beside the street, a kerb's height over it, from behind the barrier to the street's end; none within 0.3 m of a mapped building
+    for (const c of T.def.stranske || []) {
+      const w = WALKS[c[0]]; if (!w) continue;
+      const xy = c[6], L = every(xy.reduce((o, v, k) => (k % 2 ? o : [...o, [v, xy[k + 1]]]), []), 1.5), hw = c[3] / 2;
+      const nm = L.map((p, k) => { const a = L[Math.max(0, k - 2)], b = L[Math.min(L.length - 1, k + 2)], l = len(a, b) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });   // (the right-hand side: x east, z south)
+      for (const sg of w) {
+        let pr = null;
+        for (let k = 0; k < L.length - 1; k++) {
+          const at = (o) => [L[k][0] + nm[k][0] * sg * o, L[k][1] + nm[k][1] * sg * o], a = at(hw + 0.15), b = at(hw + 1.35), m = at(hw + 0.75);
+          if (!clear(a[0], a[1]) || !clear(b[0], b[1]) || bldD(m[0], m[1]) < 0.9) { pr = null; continue; }
+          const y = Math.max(...[-hw, 0, hw, hw + 1.35].map((o) => { const q = at(o); return nrGround(q[0], q[1]); })) + 0.2, col = vary(WALK, RF, 0.09), r = [[a[0], y, a[1]], [b[0], y, b[1]]];
+          if (pr) { const g = ch.get(m[0], m[1]), dn = (p) => [p[0], p[1] - 0.45, p[2]], mid = [(pr[0][0] + r[1][0]) / 2, y - 0.2, (pr[0][2] + r[1][2]) / 2];
+            g.quadUp(pr[0], pr[1], r[1], r[0], [col, col, col, col]);
+            for (const e of [0, 1]) g.quadO(pr[e], r[e], dn(r[e]), dn(pr[e]), WALK_EDGE, mid);
+            if (pr.zac) g.quadO(pr[0], pr[1], dn(pr[1]), dn(pr[0]), WALK_EDGE, mid);
+            plocniki.push([c[0], m[0], m[1]]); } else r.zac = true;
+          pr = r;
+        }
+      }
+    }
+    out.plocniki = plocniki;   // (their pieces, [street, x, z]: read by the test)
 
     // the goals: two posts and a crossbar in the middle of each short side of the pitch, 3 m wide and 2 m high
     for (const [p, q, r] of [[PITCH[0], PITCH[3], PITCH[1]], [PITCH[1], PITCH[2], PITCH[0]]]) {
@@ -136,14 +178,16 @@
     // the streams: six points across each 1.25 m (the banks' feet in the ground, their crests 20 cm over it, the water level between them),
     // drawn where the stream is on land and within 60 m of the road and all six are behind the barriers, in stretches of at least 7.5 m;
     // narrower where a mapped building stands closer than a bank's foot (to 0.3 of the width; closer than that the stream is not drawn)
-    const OFF = [-FOOT, -CREST, -HW, HW, CREST, FOOT];
+    const OFF = [-FOOT, -CREST, -HW, HW, CREST, FOOT], HEADS = [];
     for (const L of LINES) {
-      const n = L.length, rows = [];
+      const n = L.length, rows = [], cut = [];   // cut[k]: point k is left out only because the road is there
       for (let k = 0; k < n; k++) {
         const [x, z] = L[k], a = L[Math.max(0, k - 1)], b = L[Math.min(n - 1, k + 1)], dl = len(a, b) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl, y0 = nrGround(x, z);
         const f = Math.min(1, (bldD(x, z) - 0.1) / FOOT);
         let ok = f >= 0.3 && nrDist(x, z) <= 60 && y0 > 0.05;
+        const land = ok;
         const row = OFF.map((o) => { const px = x + nx * o * f, pz = z + nz * o * f; if (!clear(px, pz)) ok = false; return [px, nrGround(px, pz), pz]; });
+        cut.push(land && !ok);
         if (!ok) { rows.push(null); continue; }
         const w = Math.max(row[2][1], y0, row[3][1]) + 0.06;
         row[0][1] -= 0.12; row[5][1] -= 0.12; row[1][1] = Math.max(row[1][1] + 0.2, w + 0.12); row[4][1] = Math.max(row[4][1] + 0.2, w + 0.12); row[2][1] = row[3][1] = w;
@@ -153,7 +197,12 @@
         if (!rows[k]) continue;
         let e = k; while (e + 1 < n && rows[e + 1]) e++;
         if (e - k >= 6) {
-          for (const q of [k, e]) for (const p of rows[q]) p[1] = nrGround(p[0], p[2]) - 0.12;   // (a stretch begins and ends in the ground)
+          // a stretch begins and ends in the ground; where only the road stops it, its water runs to a culvert's headwall instead
+          for (const [q, o, i] of [[k, k - 1, k + 1], [e, e + 1, e - 1]]) {
+            if (!cut[o]) { for (const p of rows[q]) p[1] = nrGround(p[0], p[2]) - 0.12; continue; }
+            for (const [j, up] of [[q, 0.14], [i, 0.14], [2 * i - q, 0.07]]) for (let m = 1; m < 5; m++) rows[j][m][1] += up;   // (over the verge's slope, which rises between the last rows)
+            HEADS.push([rows[q], rows[i]]);
+          }
           const cb = []; for (let q = k; q <= e; q++) cb.push([vary(BANK, R, 0.12), vary(BANK, R, 0.12)]);
           for (let q = k; q < e; q++) {
             const r0 = rows[q], r1 = rows[q + 1], g = ch.get(r0[2][0], r0[2][2]), c0 = cb[q - k], c1 = cb[q + 1 - k];
@@ -167,6 +216,16 @@
         k = e;
       }
     }
+    // the headwalls (OSM: culverts, ways 1348398317, 1348398321 and 1554289313, and the road's two bridges): a low concrete wall across the
+    // stream's last row, 30 cm thick and 25 cm over its crests, wholly on the stream's side of that row (so no nearer the road than the
+    // stream), the pipe's dark mouth on the water. The size is an estimate: the map gives only the place.
+    for (const [r0, r1] of HEADS) {
+      const wx = r0[5][0] - r0[0][0], wz = r0[5][2] - r0[0][2], w = Math.hypot(wx, wz), rot = Math.atan2(wz, wx), mx = (r0[0][0] + r0[5][0]) / 2, mz = (r0[0][2] + r0[5][2]) / 2;
+      let ax = -wz / w, az = wx / w; if (ax * (r1[2][0] - r0[2][0]) + az * (r1[2][2] - r0[2][2]) < 0) { ax = -ax; az = -az; }
+      const y0 = Math.min(...r0.map((p) => p[1])) - 0.4, top = Math.max(r0[1][1], r0[4][1]) + 0.25, water = r0[2][1], g = ch.get(mx, mz);
+      box(g, mx + ax * 0.15, y0, mz + az * 0.15, w, top - y0, 0.3, rot, CONCRETE_EDGE, CONCRETE, true);
+      box(g, mx + ax * 0.31, water - 0.05, mz + az * 0.31, Math.min(0.9, w * 0.4), top - water - 0.08, 0.04, rot, MOUTH, MOUTH, true);
+    }
     const R2 = rng(15508);   // (its own draws: the slabs and the streams above keep theirs)
 
     // the car park: cells of 2 m on the ground, the corners outside its outline drawn in to the nearest point of it, worn paler in the middle
@@ -179,9 +238,30 @@
     // the steps: a tread of concrete every 0.9 m along the line, each level across, its front down to the one below
     {
       const P = every(STEPS, 0.9), mk = typeof PB_DATA !== 'undefined' && (PB_DATA.marks || []).find(m => m[1] === 'castle' && m[4].length > 7), fort = mk ? mk[4].reduce((o, v, k, f) => (k % 2 || k + 1 >= f.length ? o : [...o, [v, f[k + 1]]]), []) : null;   // (the fort's outline: the steps end at its wall)
+      // the same line's first metres, from the asphalt's edge over the verge (OSM's steps begin at the road): flat concrete 8 cm over it, only
+      // drawn (the barrier's line stays as it is); where the verge ends above the ground, the first treads go down from it, 20 cm each
+      const verge = (x, z) => {   // the verge's height at a point right of the road, between the road's samples; null: none there, or the asphalt
+        let i = 0, d = 1e9; for (let k = 0; k < T.N; k++) { const e = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (e < d) { d = e; i = k; } }
+        const dx = x - T.px[i], dz = z - T.pz[i], tx = T.px[i + 1] - T.px[i], tz = T.pz[i + 1] - T.pz[i], dl = Math.hypot(tx, tz), al = (dx * tx + dz * tz) / dl, la = dx * T.nx[i] + dz * T.nz[i];
+        const y0 = out.robY(i, 1, la), y1 = out.robY(i + (al > 0 ? 1 : -1), 1, la), w = Math.min(1, Math.abs(al) / dl);
+        return la < T.wAt(i) + 0.05 || y0 < T.hy[i] - 5 || y1 < T.hy[i] - 5 ? null : y0 * (1 - w) + y1 * w; };
+      const top = CONCRETE.map((v) => v * 0.97); let pr = null, yv = null, kv = -1;   // (yv: the height the path ends at; kv: the line's point there)
+      for (let k = 0; out.robY && k + 1 < P.length && len(P[0], P[k]) < 25; k++) {
+        const a = P[k], b = P[k + 1], l = len(a, b), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+        for (const t of [0, 0.5]) {
+          const r = [-0.8, 0, 0.8].map((o) => { const x = a[0] + (b[0] - a[0]) * t - uz * o, z = a[1] + (b[1] - a[1]) * t + ux * o, v = verge(x, z); return v === null ? null : [x, v + 0.08, z]; });
+          if (t === 0 && r.every((p) => p) && (kv < 0 || kv === k - 1) && r[1][1] > nrGround(a[0], a[1])) { kv = k; yv = r[1][1]; }
+          if (r.some((p) => !p) || (kv >= 0 && (kv < k || (t > 0 && !verge(b[0] - uz * 0.8, b[1] + ux * 0.8)) || (t > 0 && !verge(b[0] + uz * 0.8, b[1] - ux * 0.8))))) continue;
+          if (pr) { const g = ch.get(a[0], a[1]);
+            for (const j of [0, 1]) g.quadUp(pr[j], pr[j + 1], r[j + 1], r[j], [top, top, top, top]);
+            for (const j of [0, 2]) g.quadO(pr[j], r[j], [r[j][0], r[j][1] - 0.3, r[j][2]], [pr[j][0], pr[j][1] - 0.3, pr[j][2]], CONCRETE_EDGE, [pr[1][0], pr[1][1] - 0.15, pr[1][2]]); }
+          pr = r;
+        }
+      }
       for (let k = 0; k + 1 < P.length; k++) {
         const a = P[k], b = P[k + 1], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (!clear(x, z) || nrDist(x, z) > 60 || bldD(x, z) < 1 || (fort && (inPoly(fort, x, z) || areaD(fort, x, z) < 1))) continue;
-        const y = Math.max(nrGround(a[0], a[1]), nrGround(b[0], b[1]), nrGround(x, z)); box(ch.get(x, z), x, y - 0.35, z, 0.92, 0.42, 1.6, Math.atan2(b[1] - a[1], b[0] - a[0]), CONCRETE_EDGE, vary(CONCRETE, R2, 0.06), true);
+        const col = vary(CONCRETE, R2, 0.06), y = Math.max(nrGround(a[0], a[1]), nrGround(b[0], b[1]), nrGround(x, z)); if (k < kv) continue;   // (under the path on the verge)
+        const yt = kv < 0 ? y + 0.07 : Math.max(y + 0.07, yv - 0.2 * (k - kv)); box(ch.get(x, z), x, y - 0.35, z, 0.92, yt - y + 0.35, 1.6, Math.atan2(b[1] - a[1], b[0] - a[0]), CONCRETE_EDGE, col, true);
       }
     }
 
@@ -196,6 +276,37 @@
         for (const h of [1.5, 1.83, 2.16, 2.4]) box(g, (p[0] + q[0]) / 2, y + h, (p[1] + q[1]) / 2, len(p, q), h > 2.3 ? 0.07 : 0.025, 0.03, rot, PLATE); }
     }
     ch.addTo(out.root, out.matV, false, true);
+    tlak(out, T);
+  }
+
+  // the old town's three cobbled streets (COBBLED, by their metre in def.stranske): the same strip as drawn (its points, heights and tones), but
+  // its triangles taken out of the asphalt's mesh into one of their own with the stones' texture, its tile 2.4 m across and along the street
+  function tlak(out, T) {
+    if (!A.saCobble || typeof THREE === 'undefined') return;
+    const L = (T.def.stranske || []).filter((c) => COBBLED.includes(c[0])).map((c) => c[6].reduce((o, v, k) => (k % 2 ? o : [...o, [v, c[6][k + 1]]]), []));
+    const on = (x, z) => L.some((p) => p.some((q, k) => k && segD(x, z, p[k - 1], q) < 0.8));
+    const ms = []; out.root.traverse((m) => { if (m.userData.stranska && m.geometry.index) ms.push(m); });
+    const P = [], N = [], C = [], U = [], I = []; let like = null;
+    for (const m of ms) {
+      const g = m.geometry, p = g.attributes.position, ix = g.index.array, n = p.count, keep = [], to = new Map(), is = [];
+      for (let v = 0; v < n; v++) { const q = v - v % 5 + 2; is.push(on(p.getX(q), p.getZ(q))); }   // (a strip's row is five points: the whole row goes with its middle one, so the stones begin straight across the mouth)
+      for (let k = 0; k < ix.length; k += 3) {
+        const t = [ix[k], ix[k + 1], ix[k + 2]]; if (!t.every((v) => is[v])) { keep.push(...t); continue; }
+        for (const v of t) {
+          if (!to.has(v)) { to.set(v, P.length / 3); const a = g.attributes;
+            P.push(p.getX(v), p.getY(v), p.getZ(v)); N.push(a.normal.getX(v), a.normal.getY(v), a.normal.getZ(v)); U.push(a.uv.getX(v) * 8 / 2.4, a.uv.getY(v) * 8 / 2.4);   // (the strip's own tile is 8 m)
+            for (const [q, w] of [a.color.getX(v), a.color.getY(v), a.color.getZ(v)].entries()) C.push(w * STONE[q]); }
+          I.push(to.get(v));
+        }
+      }
+      if (keep.length === ix.length) continue;
+      like = m; if (keep.length) g.setIndex(keep); else m.visible = false;
+    }
+    if (!like) return;
+    const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k);
+    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(N, 3)); g.setAttribute('color', f(C, 3)); g.setAttribute('uv', f(U, 2)); g.setIndex(I);
+    const mat = like.material.clone(); mat.map = A.saCobble(); mat.userData.wet = true;   // (wet: darker in the rain, as the asphalt)
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.stranska = 1; m.userData.tlak = 1; out.root.add(m); out.tlak = m;
   }
 
   const base = World.ext.portobelo;
