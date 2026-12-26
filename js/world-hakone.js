@@ -82,6 +82,7 @@
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9), so = st > 0 ? sstep(0.4, 0.68, P.n7(x * 1.7, z * 1.7)) : 0,   // (rock, in patches soil; in summer between them moss, ferns and sasa, less where it is steepest)
       ug = su && st > 0 ? sstep(0.36, 0.58, P.n5(x * 2.3, z * 2.3)) * (0.55 + 0.35 * fo) * sstep(0.4, 0.66, ny) : 0;
     r = lerp(r, lerp(lerp(0.47, 0.34, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.285, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.385, 0.205, so), 0.105, ug) + m * 0.04, st);
+    if (HKV && dd < 60) { const v = hkBed(x, z), k = v && h > v.y - 1 ? sstep(1.6, 0.7, v.e / Math.max(v.q, 1)) * 0.62 * (1 - 0.6 * st) : 0; if (k > 0) { const s = (su ? 1 : 1.5) * (0.84 + 0.36 * q); r = lerp(r, 0.205 * s, k); g = lerp(g, 0.235 * s, k); b = lerp(b, 0.12 * s, k); } }   // (the river's banks: shrubs and damp earth, darker than the meadows)
     let wr = wa; if (wr > 0 && HKV) { const v = hkBed(x, z); if (v && h > v.y + 0.2) wr = 0; }   // (beside the dug river bed the land cover's 16 m water cells reach up its banks: those are land)
     r = lerp(r, 0.2, wr); g = lerp(g, 0.29, wr); b = lerp(b, 0.33, wr);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - 0.9 * Math.min(1, fo + se)); r = lerp(r, su ? 0.35 : 0.5, t); g = lerp(g, su ? 0.4 : 0.47, t); b = lerp(b, su ? 0.19 : 0.3, t); }   // (mown only where the land is open)

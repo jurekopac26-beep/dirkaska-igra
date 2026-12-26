@@ -190,13 +190,15 @@
         for (let i = Math.round(at(w[0] + 2) / ds); i <= Math.round(at(w[1] - 2) / ds); i++) {
           const j = W(i), e = out.riverWalls.edge(w, j), P = (o, y) => [T.px[j] + sd * T.nx[j] * (e + o), y, T.pz[j] + sd * T.nz[j] * (e + o)]; let f = 0, y = 0;
           for (let o = 3.5; o < 14.5; o += 0.5) { const p = P(o, 0), v = out.riverBed(p[0], p[2]); if (v && v.e < 0.2) { f = Math.max(6.7, o + 0.8); y = v.y; break; } }
-          V.push(f ? { k: P(0, T.hy[j] + 0.01), a: P(1.5, T.hy[j] + 0.02), b: P(f, y - 0.8), i } : null);
+          V.push(f ? { n: P(w[3] ? Math.min(-0.2, (sd > 0 ? T.br : T.bl)[j] + 0.3 - e) : -0.35, T.hy[j] + 0.01), k: P(1.02, T.hy[j] + 0.02), a: P(1.5, T.hy[j] + 0.22), b: P(f, y - 0.8), i } : null);
           if (f && i % 2 === 0) { const p = P(3.5, 0); exclPush(p[0], p[2], 3.6); }
         }
         const q = (p, u) => [mx(p.a[0], p.b[0], u), mx(p.a[1], p.b[1], u), mx(p.a[2], p.b[2], u)];
         for (let k = 0; k + 1 < V.length; k++) {
           const a = V[k], b = V[k + 1]; if (!a || !b) continue; const g = scen.get(a.a[0], a.a[2]), ins = [a.a[0] * 2 - a.b[0], a.b[1] - 4, a.a[2] * 2 - a.b[2]];
-          g.quadUp(a.k, b.k, b.a, a.a, [CON, CON, CON, CON]);
+          const up = (p) => [p[0], p[1] + 0.2, p[2]], gc = (i, u) => sc(w[3] ? [0.34, 0.345, 0.355] : [0.255, 0.29, 0.145], u * (0.88 + 0.24 * hs(i, 19)));   // (behind the coping the car park's asphalt or grass)
+          g.quadUp(a.n, b.n, b.k, a.k, [gc(a.i, 1), gc(b.i, 1), gc(b.i, 0.8), gc(a.i, 0.8)]);
+          g.quadO(a.k, b.k, up(b.k), up(a.k), CON_D, a.a); g.quadUp(up(a.k), up(b.k), b.a, a.a, [CON, CON, CON, CON]);   // the coping, 0.5 m wide
           for (let r = 0; r < NR; r++) g.quadO(q(a, r / NR), q(b, r / NR), q(b, (r + 1) / NR), q(a, (r + 1) / NR), sc(RC, 0.82 + 0.3 * hs(a.i + r * 57, r)), ins);
         }
       }
