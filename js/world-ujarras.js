@@ -343,8 +343,8 @@
       for (let e = k + (m[2] ? +m[2] : 1); k < e && k < n; k++) { if (wet[k]) continue; const h = Math.sin(k * 12.9898) * 43758.5453, f = 0.9 + 0.2 * (h - Math.floor(h));
         col[3 * k] = c[0] * f; col[3 * k + 1] = c[1] * f; col[3 * k + 2] = c[2] * f; } }
     // the haze round the corridor's hole: a narrower band than irFar's (the valley floor a kilometre off is the lookout's view, not haze)
-    const dr = (x, z) => { let m = 1e18; for (let q = 0; q < T.N; q += 5) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) FAR.rim[j * nx + i] = API.sstep(640, 470, dr(F.x0 + i * F.cell, F.z0 + j * F.cell));
+    const dN = new Float32Array(n), dr = (x, z) => { let m = 1e18; for (let q = 0; q < T.N; q += 5) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) FAR.rim[j * nx + i] = API.sstep(640, 470, dN[j * nx + i] = dr(F.x0 + i * F.cell, F.z0 + j * F.cell));
     // the ruins stand ~520 m off the road, past the near world's last tiles (~500 m) but in irFar's hole (a node of their cell within 470 m):
     // the cells within ~260 m of them back in (behind the near world, which covers what of them it reaches) and clear of the rim's haze there
     const RC = FD.ruins ? [0, 1].map((o) => FD.ruins.filter((v, q) => q % 2 === o).reduce((a, b) => a + b, 0) / (FD.ruins.length / 2)) : null, addI = [];
@@ -382,6 +382,12 @@
       ng.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); ng.setIndex(Array.from(g.index.array).concat(addI, I.map((v) => v + nv0))); ng.computeVertexNormals();
       g.dispose(); FAR.mesh.geometry = ng; FAR.P0 = P0; FAR.rim = rim;
     } else g.attributes.color.needsUpdate = true;
+    // the chase camera looks down on the road and sees no ground past ~800 m: the cells within a kilometre of the road come first in the index, and
+    // only they are drawn while the horizon is above the picture (a tenth of the mesh); the opening flight sees them all
+    { const m = FAR.mesh.geometry, ix = m.index.array, a = [], b = []; for (let q = 0; q < ix.length; q += 3) (ix[q] >= n || dN[ix[q]] < 1000 ? a : b).push(ix[q], ix[q + 1], ix[q + 2]);
+      m.setIndex(a.concat(b)); const dyn = ctx.out.dyn, prev = dyn.afterCam;
+      dyn.afterCam = function (cam) { if (prev) prev.apply(this, arguments); const q = cam && cam.quaternion; if (!q) return;
+        const up = Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z)))) + (cam.fov || 50) * Math.PI / 360; m.setDrawRange(0, up < -0.1 ? a.length : Infinity); }; }
     FAR.th = 4; FAR.mesh.visible = false; ctx.root.add(FAR.mesh); ctx.out.dyn.irFar = FAR;   // (hidden until the first World.update; moved on once the camera is 4 m on)
     return { nodes: n, wet: wet.reduce((a, b) => a + b, 0), walls, filled: addI.length / 6, gh };
   }

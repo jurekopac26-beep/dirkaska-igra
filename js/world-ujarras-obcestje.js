@@ -427,8 +427,10 @@
       return API.ownRnd(() => {
         const g = new THREE.BufferGeometry(), n = this.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
         g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.n), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(new Uint8ClampedArray(this.c).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.u), 2));
-        g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(this.x) : new Uint16Array(this.x), 1)); g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) m.customDepthMaterial = mat.userData.depth; m.matrixAutoUpdate = false; m.updateMatrix(); return m;
+        // into the shadow map go the stems and every second card only (first in the index): the shadow hardly changes, its pass costs half
+        let x = this.x, half = 0; if (cast) { const u = this.u, a = [], b = []; for (let j = 0; j < x.length; j += 6) { const p = x[j] * 2, to = j / 6 % 2 === 0 || (u[p] < 0.25 && u[p + 1] > 0.75) ? a : b; for (let q = 0; q < 6; q++) to.push(x[j + q]); } x = a.concat(b); half = a.length; }
+        g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(x) : new Uint16Array(x), 1)); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) { m.customDepthMaterial = mat.userData.depth; g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; } m.matrixAutoUpdate = false; m.updateMatrix(); return m;
       });
     },
   };
@@ -587,13 +589,14 @@
           if (nr.i < 0 || nr.dd < 0.32 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
           const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), g2 = patch(x * 0.45 + 40, z * 0.45 - 17), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g;
           if (h3 > p * (low ? 0.5 : 1)) continue;
-          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, b = buf(x, z, nr.dd < 5 ? 'p' : 'q'), nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
+          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
           else kind = g2 < 0.4 ? (r < 0.62 ? 3 : r < 0.9 ? 4 : 2) : g2 < 0.62 ? (r < 0.45 ? 4 : r < 0.84 ? 3 : 2) : (r < 0.42 ? 2 : r < 0.6 ? 0 : r < 0.72 ? 1 : 3);
           // (the front of the shrubs wanders in and out: planted along the barrier line they stood in a row)
           if ((kind === 1 || kind === 2) && nr.dd < 0.4 + (wood > 0.4 ? 2.6 : 5) * patch(x * 0.55 + 11, z * 0.55 - 29)) kind = r * 7 % 1 < 0.55 ? 3 : 4;
           const big = kind === 2 || kind === 1; if (!free(x, z, big ? 0.9 : 0.5)) continue;
+          const b = buf(x, z, nr.dd < 5 && kind < 3 ? 'p' : 'q');   // (only the ferns and shrubs beside the road cast shadows: the weeds' are not seen, but would be drawn twice)
           if (look && big && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22) continue;
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
           else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); if (g2 > 0.7 && rn() < 0.4) tuft(b, rn, A.BLOOM, x, y + H * 0.45, z, H * 0.7, H * 0.55, 2, 0.4, [1, 1, 1], 0.8, 1.1); }
