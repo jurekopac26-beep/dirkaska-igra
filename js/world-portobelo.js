@@ -93,6 +93,92 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
+  /* ---- the town's streets away from the road (26. 12. 2026, OpenStreetMap, up to 62 m from the road): the houses stood in one lawn. Each: its surface
+     (t), half its width in m (w: not mapped; an estimate by the kind of the way), its line (x, z in turn), its pavements by the stretch of the line
+     (p: 1 right of it, -1 left, 2 both, 0 none; mapped), its layer over the ground where two cross (n). Ways: 744927422, 624771823, 338542032, 30741516,
+     624771824, 624771825 | 744632082, 744632081 | 604025448 | 604025449 | 338713127, 338713002, 1437021093 | 744632084 |
+     744632086 | 624771831, 624771832 | 338713003 | 624771830 | 670927185 | 744632080 | 604025441 | 604025442 | 604025443 ---- */
+  const ULICE = [
+    { t: 'asfalt', w: 2.4, n: 1, p: [0, 0, 2, -1, -1, -1, 0, 0, 0], xy: [1847.0, -689.4, 1851.7, -698.0, 1858.4, -703.0, 1876.6, -706.8, 1887.9, -707.9, 1909.3, -709.4, 1944.1, -711.0, 1986.2, -707.6, 2018.0, -705.6, 2084.9, -709.0] },
+    { t: 'asfalt', w: 2.4, n: 2, p: [2, 2, 2], xy: [1867.5, -760.1, 1869.6, -742.1, 1873.0, -737.9, 1876.6, -706.8] },
+    { t: 'asfalt', w: 2.4, n: 0, p: [0, 0, 0], xy: [1909.3, -709.4, 1908.1, -741.1, 1941.6, -743.2, 1944.1, -711.0] },
+    { t: 'plosce', w: 2.4, n: 1, p: [2, 2], xy: [1908.1, -741.1, 1904.2, -739.1, 1873.0, -737.9] },
+    { t: 'beton', w: 2.4, n: 1, p: [0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 1, 1], xy: [1466.4, -708.9, 1472.4, -721.5, 1476.9, -723.8, 1527.7, -727.8, 1564.6, -726.8, 1576.8, -726.7, 1589.0, -728.0, 1596.9, -730.6, 1611.0, -736.8, 1621.9, -740.2, 1653.6, -749.8, 1661.1, -752.4, 1676.3, -757.4, 1720.5, -770.0] },
+    { t: 'beton', w: 1.5, n: 0, xy: [1596.9, -730.6, 1596.1, -705.7] },
+    { t: 'beton', w: 1.5, n: 0, xy: [1661.1, -752.4, 1672.2, -709.1] },
+    { t: 'tlak', w: 2.4, n: 1, p: [2, 2, -1, -1], xy: [1751.7, -736.0, 1739.5, -732.6, 1731.6, -730.5, 1678.4, -712.5, 1675.6, -710.7] },
+    { t: 'tlak', w: 2.4, n: 0, p: [2], xy: [1720.5, -770.0, 1731.6, -730.5] },
+    { t: 'tlak', w: 2.4, n: 0, p: [2], xy: [1782.6, -775.7, 1788.1, -748.5] },
+    { t: 'tlak', w: 1.25, n: 1, xy: [1788.1, -748.5, 1828.5, -754.4] },
+    { t: 'zemlja', w: 1.5, n: 0, xy: [1847.7, -703.2, 1843.6, -739.1, 1869.6, -742.1] },
+    { t: 'dovoz', w: 1.5, n: 0, xy: [2235.0, -678.6, 2231.4, -700.7, 2230.1, -721.9, 2222.5, -796.0] },
+    { t: 'dovoz', w: 1.2, n: 0, xy: [2259.5, -728.7, 2250.2, -814.9] },
+    { t: 'dovoz', w: 2.4, n: 0, xy: [2289.3, -724.2, 2276.6, -841.4] },
+  ];
+  // their tones over the asphalt's (tlak: the stones') texture; the way's surface is mapped, its tone an estimate (as the side roads drawn already);
+  // dovoz: a service way with no surface mapped, as those of World.cesta.stranske
+  const TON_U = { asfalt: [0.78, 0.78, 0.8], beton: [1.34, 1.31, 1.22], plosce: [1.26, 1.14, 0.98], tlak: [1.4, 1.35, 1.25], zemlja: [1.3, 1.06, 0.76], dovoz: [1.5, 1.42, 1.26] };
+  // the masts of the lit pitch (way 668708896, lit=yes; their places at its corners, their number and height are estimates)
+  const STEBRI = [[1744.2, -682.5], [1766.5, -683.6], [1767.4, -666.5], [1745.0, -665.5]];
+  // a street's line: its corners cut round (up to 3 m each side), then a point about every `step` m: [x, z, the stretch of the line]
+  function ulicaTocke(P, step) {
+    const o = [], put = (a, b, s) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / step)); for (let k = 0; k < n; k++) o.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n), s]); };
+    let a = P[0];
+    for (let k = 1; k < P.length; k++) {
+      const p = P[k], l = Math.hypot(p[0] - P[k - 1][0], p[1] - P[k - 1][1]); if (k === P.length - 1) { put(a, p, k - 1); o.push([p[0], p[1], k - 1]); break; }
+      const q = P[k + 1], m = Math.hypot(q[0] - p[0], q[1] - p[1]), u = Math.min(3, l * 0.45) / l, v = Math.min(3, m * 0.45) / m;
+      const e = [lerp(p[0], P[k - 1][0], u), lerp(p[1], P[k - 1][1], u)], f = [lerp(p[0], q[0], v), lerp(p[1], q[1], v)]; put(a, e, k - 1);
+      for (let j = 0; j < 3; j++) { const t = j / 3, w = 1 - t; o.push([w * w * e[0] + 2 * w * t * p[0] + t * t * f[0], w * w * e[1] + 2 * w * t * p[1] + t * t * f[1], j < 2 ? k - 1 : k]); }
+      a = f;
+    }
+    return o;
+  }
+  // the streets' strips: one mesh with the asphalt's texture, one with the stones', the pavements' slabs with the scenery. On the ground, 0.8 m behind the
+  // barrier at least, narrower where that or a mapped house is nearer; none over a side road already drawn (inSR)
+  function risiUlice(ulice, { root, scen, aMat, inSR }) {
+    const B = PB_DATA.bld.map(([x, z, l, w, a]) => [x, z, l / 2, w / 2, Math.cos(a), Math.sin(a)]), st = { ulice: [], plocnik: 0, stebri: 0 };
+    const bldD = (x, z) => { let d = 1e9; for (const [bx, bz, hl, hw, ca, sa] of B) { const dx = x - bx, dz = z - bz; if (Math.abs(dx) + Math.abs(dz) > 90) continue; d = Math.min(d, Math.hypot(Math.max(Math.abs(dx * ca + dz * sa) - hl, 0), Math.max(Math.abs(dz * ca - dx * sa) - hw, 0))); } return d; };
+    const prost = (x, z) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= 0.8; };
+    const vUlici = (x, z, jaz, m) => ulice.some((u) => u !== jaz && u.L.some((p) => (p[0] - x) ** 2 + (p[1] - z) ** 2 < (u.w + m) ** 2));
+    const asf = new RB(true), tlak = new RB(true), WALK = [0.47, 0.46, 0.42], WALK_E = [0.36, 0.35, 0.32];
+    for (const u of ulice) {
+      const L = u.L, n = L.length, g = u.t === 'tlak' ? tlak : asf, tile = u.t === 'tlak' ? 2.4 : 8, c0 = TON_U[u.t]; let prev = -1, v = 0, m = 0;
+      const nm = L.map((p, k) => { const a = L[Math.max(0, k - 1)], b = L[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });   // (the right-hand side: x east, z south)
+      const pw = [-1, 1].map(() => null);
+      for (let k = 0; k < n; k++) {
+        const [x, z, s] = L[k], [nx, nz] = nm[k]; if (k) v += Math.hypot(x - L[k - 1][0], z - L[k - 1][1]);
+        const rob = (q) => { let o = u.w; while (o > 0.3 && (bldD(x + nx * q * o, z + nz * q * o) < 0.35 || !prost(x + nx * q * (o + 0.4), z + nz * q * (o + 0.4)))) o -= 0.3; return q * o; };
+        if (nrDist(x, z) > 62 || !prost(x, z) || bldD(x, z) < 0.6) { prev = -1; pw[0] = pw[1] = null; continue; }
+        const a = rob(-1), b = rob(1), O = [a - 0.4, a, 0, b, b + 0.4], P = O.map((o) => [x + nx * o, z + nz * o]);
+        if (!P.every((p) => prost(p[0], p[1]))) { prev = -1; pw[0] = pw[1] = null; continue; }
+        const h = 0.94 + crH(Math.floor(x / 3), Math.floor(z / 3), 61) * 0.12;
+        const row = g.row(P.map((p, j) => [p[0], nrGround(p[0], p[1]) + (j % 4 ? 0.07 + u.n * 0.014 : -0.05), p[1]]), O.map((o, j) => { const q = h * (j % 4 ? j === 2 ? 1 : 0.95 : 0.7); return c0.map((c) => c * q); }), O.map((o) => [(o + u.w) / tile, v / tile]));
+        if (prev >= 0) { g.link(prev, row, 0, 4); m += Math.hypot(x - L[k - 1][0], z - L[k - 1][1]); } prev = row;
+        const w = u.p ? u.p[s] : 0;
+        for (const q of [-1, 1]) {   // (a pavement 1.2 m wide, a kerb's height over the street, where the map has one and there is room)
+          const j = q > 0 ? 1 : 0, o = u.w + 0.1, A = [x + nx * q * o, z + nz * q * o], C = [x + nx * q * (o + 1.2), z + nz * q * (o + 1.2)], M = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
+          if (!(w === 2 || w === q) || !prost(A[0], A[1]) || !prost(C[0], C[1]) || bldD(M[0], M[1]) < 0.75 || inSR(M[0], M[1], 0) || vUlici(M[0], M[1], u, 0.7)) { pw[j] = null; continue; }
+          const y = Math.max(nrGround(A[0], A[1]), nrGround(C[0], C[1])) + 0.2, r = [[A[0], y, A[1]], [C[0], y, C[1]]], pr = pw[j], hc = 0.94 + crH(x, z, 62) * 0.12, col = WALK.map((c) => c * hc);
+          if (pr) { const G = scen.get(M[0], M[1]), dn = (p) => [p[0], p[1] - 0.4, p[2]], mid = [(pr[0][0] + C[0]) / 2, y - 0.2, (pr[0][2] + C[1]) / 2];
+            G.quadUp(pr[0], pr[1], r[1], r[0], [col, col, col, col]); for (const e of [0, 1]) G.quadO(pr[e], r[e], dn(r[e]), dn(pr[e]), WALK_E, mid); st.plocnik += Math.hypot(C[0] - pr[1][0], C[1] - pr[1][2]); }
+          pw[j] = r;
+        }
+      }
+      st.ulice.push(Math.round(m));
+    }
+    st.plocnik = Math.round(st.plocnik);
+    const mreza = (g, mat) => { if (g.empty) return; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.ulica = 1; root.add(m); };
+    mreza(asf, aMat.clone());
+    if (API.saCobble) { const mat = aMat.clone(); mat.map = API.saCobble(); mat.userData.wet = true; mreza(tlak, mat); } else mreza(tlak, aMat.clone());   // (wet: darker in the rain, as the asphalt)
+    for (const [x, z] of STEBRI) {   // a galvanized mast 9 m high, two lamps on a short arm, turned to the pitch
+      if (nrNear(x, z).i >= 0 && nrNear(x, z).dd < 1.5) continue; const g = scen.get(x, z), y = nrGround(x, z) - 0.1, S = [0.56, 0.58, 0.58], ez = z < -674 ? 1 : -1;
+      cyl(g, x, y, z, 0.11, 9.1, 6, S, S, 0.07); box(g, x, y + 8.95, z, 1.5, 0.1, 0.1, 0, S);
+      for (const q of [-0.5, 0.5]) box(g, x + q, y + 9.05, z + ez * 0.16, 0.5, 0.32, 0.3, 0, [0.3, 0.31, 0.32], [0.24, 0.25, 0.26]);
+      st.stebri++;
+    }
+    return st;
+  }
+
   function buildPortobelo(scene, tex, opts) {
     const R = rng(1675), N = T.N, ds = T.ds, sStart = T.startS, sFin = T.finishS, iE = N - 1, def = T.def, L = T.len, LD = PB_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
@@ -533,6 +619,10 @@
     }
     // the race day (js/world-portobelo-dan.js): closures, marshals, the service areas at the start and the finish; before the trees, so they keep off it
     const dan = World.ext.portobeloDan ? World.ext.portobeloDan({ scen, CR, excluded, exclPush, seaD, inFort, vHisi, ustja: SC ? SC.ustja : [], sStart, sFin }) : null;
+    // the town's streets and the pitch's masts (ULICE, STEBRI) keep the trees off: here, after the race day's things, so those stay where they were
+    const ulice = ULICE.map((u) => Object.assign({ L: ulicaTocke(u.xy.reduce((o, v, k) => (k % 2 ? o : [...o, [v, u.xy[k + 1]]]), []), 2.4) }, u));
+    for (const u of ulice) for (let k = 0; k < u.L.length; k++) exclPush(u.L[k][0], u.L[k][1], u.w + 1);
+    for (const [x, z] of STEBRI) exclPush(x, z, 1.5);
 
     /* ---- the trees, within 60 m of the road only: the dark crowns of the rainforest with its tall trees over them and palms at the edges,
        undergrowth in the clearings, palms and fruit trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
@@ -710,6 +800,8 @@
       const fm = addM(gf, matV); if (fm) fm.castShadow = false;
     }
 
+    const stU = risiUlice(ulice, { root, scen, aMat, inSR });
+
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the leaf litter under the trees ---- */
     let nTiles = 0;
     {
@@ -761,7 +853,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, krpe: nKrp, dan, grmi: nBush, ograjaStebri: nRail };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, krpe: nKrp, dan, grmi: nBush, ograjaStebri: nRail, mesto: stU };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

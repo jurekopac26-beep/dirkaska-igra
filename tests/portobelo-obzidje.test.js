@@ -4,10 +4,16 @@
 // from the asphalt's edge on, without a gap at the barrier.
 //   node tests/portobelo-obzidje.test.js
 'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadCore } = require('./lib/core.js');
 const { buildWorld } = require('./lib/svet.js');
 
-const { T, scene, out, ctx } = buildWorld(loadCore(), 'portobelo', null, true), A = ctx.World.api;
+// (js/world-realizem15-portobelo.js wraps the track's builder, so index.html loads it after js/world-portobelo.js; buildWorld runs the track's own file last,
+// and the pavements, the steps and the cobbles were missing here: it is run as soon as the builder is set)
+const pred = (ctx) => { const E = ctx.World.ext; Object.defineProperty(E, 'portobelo', { configurable: true, enumerable: true, set(f) {
+  Object.defineProperty(E, 'portobelo', { value: f, writable: true, configurable: true, enumerable: true });
+  const js = 'js/world-realizem15-portobelo.js'; vm.runInContext(fs.readFileSync(path.join(__dirname, '..', js), 'utf8'), ctx, { filename: js }); } }); };
+const { T, scene, out, ctx } = buildWorld(loadCore(), 'portobelo', { pred }), A = ctx.World.api;
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
@@ -76,5 +82,15 @@ check('the walls: two unbroken lines, no step over 2.6 m, all at least 1 m behin
   scene.traverse((o) => { if (o.userData.stranska && !o.userData.tlak && o.visible) cen(o.geometry, (x, z) => { if ([1803, 1908, 1947].includes(street(x, z))) tri.both++; }); });
   check('the cobbled streets: stones on the three the map paves so and on no other, no asphalt left in them', !!tl && Object.keys(ob).join() === '1803,1908,1947' && tri.both === 0 && tl.material.map === A.saCobble(),
     `${Object.entries(ob).map(([m, k]) => `${m} m: ${k} triangles`).join(', ')}; ${tri.both} of asphalt`);
+}
+// 5. the town's streets away from the road (26. 12. 2026): on the ground, behind the barrier, none through a mapped house, cobbles only where the map has them
+{
+  const M = [], st = out.stats.mesto, B = ctx.PB_DATA.bld; scene.traverse((o) => { if (o.userData.ulica) M.push(o); });
+  let front = 0, house = 0, buried = 0, all = 0, y1 = 0;
+  for (const m of M) { const p = m.geometry.attributes.position; for (let k = 0; k < p.count; k += 5) for (const j of [1, 2, 3]) {   // (rows of five: the outer two are the skirts)
+    const x = p.getX(k + j), z = p.getZ(k + j), q = A.nrNear(x, z), h = p.getY(k + j) - A.nrGround(x, z); all++; if (q.i >= 0 && q.dd < 0.75) front++; if (h < 0.05) buried++; y1 = Math.max(y1, h);
+    if (B.some((b) => { const c = Math.cos(b[4]), s = Math.sin(b[4]), u = x - b[0], v = z - b[1]; return Math.abs(u * c + v * s) < b[2] / 2 && Math.abs(-u * s + v * c) < b[3] / 2; })) house++; } }
+  check('the town\'s streets: two meshes, on the ground, behind the barrier, in no house', M.length === 2 && all > 900 && !front && !house && !buried && y1 < 0.2, `${all} points, ${front} in front, ${house} in a house, ${buried} buried, at most ${y1.toFixed(2)} m over the ground`);
+  check('the town\'s streets: each on the map is drawn, with pavements; four masts at the lit pitch', st.ulice.length === 15 && st.ulice.every((m) => m >= 10) && st.plocnik > 150 && st.stebri === 4, `${st.ulice.join(', ')} m, pavements ${st.plocnik} m, ${st.stebri} masts`);
 }
 console.log(`${n - bad}/${n} OK`); process.exit(bad ? 1 : 0);
