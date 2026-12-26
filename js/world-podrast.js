@@ -13,7 +13,7 @@
   const API = World.api, LK = World.vrsteLiki, VR = World.vrste; if (!API || !LK || !VR) return;
   const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[900, 260, 110, 110, 140, 60], [1500, 420, 190, 190, 240, 100], [2200, 620, 280, 280, 360, 150]], IME = ['trava', 'grmi', 'smrecice', 'kope', 'praproti', 'agave'], ZK = Math.PI * (3 - Math.sqrt(5));
   const IZKLOP = VR.IZKLOP || (() => { try { return new URLSearchParams(location.search).get('podrast') === '0'; } catch (e) { return false; } })();
-  const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC);
+  const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC), vn = new Int32Array(VC);
   let S = null; API.sync.push(() => { S = null; });
 
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
@@ -131,6 +131,12 @@
       M.push(x + dx, y + N[0] * dx + N[1] * dz, z + dz, pw, ph, b * 1.7, E[0], E[1], E[2]);
     }
   }
+  // v celici so najprej večji šopi, vmes naključno manjši: v gneči se dlje od kamere riše le prvi del celice (del)
+  function poVrsti(M, m0) {
+    const P = []; for (let q = m0; q < M.length; q += 9) P.push([M[q + 3] * M[q + 4] * (0.3 + crH(M[q], M[q + 2], 29)), M.slice(q, q + 9)]);
+    P.sort((a, b) => b[0] - a[0]); let q = m0; for (const p of P) for (const v of p[1]) M[q++] = v;
+  }
+  const GN = [58, 48, 40, 33, 27, 22, 18, 14, 11, 8, 5], del = (c, d, m) => d <= m ? c : Math.ceil(c * Math.max(1, Math.round(6 * m * m / (d * d))) / 6);   // (v šestinah, da se mreža ne polni vsako sličico)
   function* finish(o) {
     const st = S; if (!st || st.konec) return; st.konec = true; if (!st.ok || !(st.L.some(l => l.length) || st.T.size)) return;
     const grp = ownRnd(() => new THREE.Group()); grp.name = 'podrast'; grp.matrixAutoUpdate = false; let skupna = null;
@@ -138,7 +144,7 @@
       const L = st.L[vr], K = NAJVEC[st.tier][vr], cel = new Map(), M = [], ce = [], ze = [0];
       for (let i = 0; i < L.length / 9; i++) { const k = Math.floor(L[i * 9] / KV) * 65536 + Math.floor(L[i * 9 + 2] / KV); let c = cel.get(k); if (!c) cel.set(k, c = []); c.push(i); }
       for (const c of cel.values()) {
-        const m0 = M.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of c) razsej(M, L, c, i, vr); if (M.length === m0) continue;
+        const m0 = M.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of c) razsej(M, L, c, i, vr); if (M.length === m0) continue; if (M.length > m0 + 9) poVrsti(M, m0);
         for (let q = m0; q < M.length; q += 9) { const w = M[q + 3]; lo[0] = Math.min(lo[0], M[q] - w); lo[1] = Math.min(lo[1], M[q + 1]); lo[2] = Math.min(lo[2], M[q + 2] - w); hi[0] = Math.max(hi[0], M[q] + w); hi[1] = Math.max(hi[1], M[q + 1] + M[q + 4] * 1.3); hi[2] = Math.max(hi[2], M[q + 2] + w); }
         ce.push((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.3); ze.push(M.length / 9);
       }
@@ -149,7 +155,7 @@
         const G = vr === 3 ? kopa() : lik(vr); G.attributes.color.noSeason = true;
         const im = new THREE.InstancedMesh(G, vr === 3 ? snov(st, 0) : (skupna = skupna || snov(st, 1)), K); im.name = 'podrast-' + IME[vr]; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; im.userData.rob = im.userData.lj = true; grp.add(im);
-        st.P.push({ vr, im, A, E, C, Z, K, bar, ver: -1, zad: 0 });
+        st.P.push({ vr, im, A, E, C, Z, K, bar, ver: -1, zad: 0, a: 0 });
       }); yield;
     }
     if (st.T.size) {
@@ -183,10 +189,15 @@
         SF.center.set(C[e], C[e + 1], C[e + 2]); SF.radius = r; if (!FR.intersectsSphere(SF)) continue;
         let k = n++; while (k > 0 && vd[k - 1] > d) { vd[k] = vd[k - 1]; vc[k] = vc[k - 1]; k--; } vd[k] = d; vc[k] = u;
       }
-      for (let k = 0; k < n; k++) zg = (Math.imul(zg, 31) + vc[k]) | 0; if (zg === V.zad && n === V.n) continue; V.zad = zg; V.n = n;   // (iste celice kot prej: v mreži je že vse)
+      let T = 0; for (let k = 0; k < n; k++) T += vn[k] = Z[vc[k] + 1] - Z[vc[k]];
+      if (T > V.K) {   // gneča: ne ostri konec trave pred avtom, ampak dlje od kamere vse redkeje
+        let a = 0; for (; a < GN.length - 1; a++) { let t = 0; for (let k = 0; k < n; k++) t += del(vn[k], vd[k], GN[a]); if (t <= (a < V.a ? 0.88 : 1) * V.K) break; }
+        V.a = a; for (let k = 0; k < n; k++) vn[k] = del(vn[k], vd[k], GN[a]);
+      } else V.a = 0;
+      for (let k = 0; k < n; k++) zg = (Math.imul(zg, 31) + vc[k] * 64 + vn[k]) | 0; if (zg === V.zad && n === V.n) continue; V.zad = zg; V.n = n;   // (iste celice kot prej: v mreži je že vse)
       if (V.ver !== V.bar.version) { V.ver = V.bar.version; V.F = barve(V); }
       const B = V.im.instanceMatrix.array, D = V.im.instanceColor.array;
-      for (let k = 0; k < n && m < V.K; k++) { const s = Z[vc[k]], e = Math.min(Z[vc[k] + 1], s + V.K - m); B.set(V.A.subarray(s * 16, e * 16), m * 16); D.set(V.F.subarray(s * 3, e * 3), m * 3); m += e - s; }
+      for (let k = 0; k < n && m < V.K; k++) { const s = Z[vc[k]], e = s + Math.min(vn[k], V.K - m); B.set(V.A.subarray(s * 16, e * 16), m * 16); D.set(V.F.subarray(s * 3, e * 3), m * 3); m += e - s; }
       V.im.count = m; V.im.visible = m > 0; if (m) { V.im.instanceMatrix.updateRange.count = m * 16; V.im.instanceMatrix.needsUpdate = true; V.im.instanceColor.updateRange.count = m * 3; V.im.instanceColor.needsUpdate = true; }
     }
   }
