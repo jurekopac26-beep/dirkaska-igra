@@ -3137,7 +3137,7 @@ const World = (function () {
           else if (bales.some(b => (b[0] - x) ** 2 + (b[1] - z) ** 2 < 2.6 * 2.6)) continue;   // (room for the bales)
           else if (d < w + T.curbW + 2.2) prop('cone', x, z, yaw); else prop('tstack', x, z, yaw, KMP ? 3 : k < 0.5 ? (ITA ? 4 : 1) : ITA ? 2 : 0); } }
       // ---- little ferns and star-shaped plants dotted over the grass near the circuit ----
-      { const fern = (g, x, z, sz) => { const y = gH(x, z) + 0.02, n = 5, a0 = R() * TAU, col = vary([0.27, 0.47, 0.25], R, 0.1);
+      { const fern = (g, x, z, sz) => { const y = gH(x, z) + 0.02, n = 5, a0 = R() * TAU, col = vary([0.27, 0.47, 0.25], R, 0.1); if (World.podrast && World.podrast.sop(0, x, y, z, sz * 0.6, sz * 0.5, col, a0)) return;
           for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, ex = x + Math.cos(a) * sz, ez = z + Math.sin(a) * sz, px2 = -Math.sin(a) * sz * 0.28, pz2 = Math.cos(a) * sz * 0.28;
             g.triO([x + px2, y, z + pz2], [ex, y + sz * 0.45, ez], [x - px2, y, z - pz2], col, [x, y - 1, z]); } };
         for (let k = 0; k < 420; k++) { const i = Math.floor(R() * N), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 1.5 + R() * 16), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
@@ -4805,9 +4805,9 @@ const World = (function () {
     return (g.userData.treeH = gg > r * 1.08 && gg > b * 1.08 ? y1 - y0 : 0); };   // (its height if it is green: a tree's crown, a bush; else 0)
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
-      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.sop = base.sop; this.sopB = base.sopB; this.listi = base.listi; }
+      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.sop = base.sop; this.sopV = base.sopV || 0; this.sopB = base.sopB; this.listi = base.listi; }
     add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map)
-      if (this.sop && World.podrast && World.podrast.sop(0, x, y, z, this.sop * sxz, sy * 0.85, !col ? this.sopB || [0.5, 0.55, 0.3] : this.sopB ? col.map((c, i) => c * this.sopB[i]) : col, rot)) { (this.gone || (this.gone = new Set())).add(k); return; }   // (gone: the chunk's names are drawn all the same)
+      if (this.sop && World.podrast && World.podrast.sop(this.sopV, x, y, z, this.sop * sxz, sy * 0.85, !col ? this.sopB || [0.5, 0.55, 0.3] : this.sopB ? col.map((c, i) => c * this.sopB[i]) : col, rot)) { (this.gone || (this.gone = new Set())).add(k); return; }   // (gone: the chunk's names are drawn all the same)
       if (this.listi) World.podrast.sop(0, x, y + 0.03, z, 0.62 * sxz, sy, this.listi, rot);   // (the flowers stand in a clump of grass)
       const f = this.tf, tall = this.th && this.th * sy >= THIN.h;
       if (!keep && (tall || f)) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)

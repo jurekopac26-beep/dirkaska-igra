@@ -11,14 +11,14 @@
    Samo odprte proge (World.rastje.prava: zamrznjene in testne ostanejo, kot so); ?vrste=0 in ?podrast=0 pokažeta staro obliko. */
 (function () {
   const API = World.api, LK = World.vrsteLiki, VR = World.vrste; if (!API || !LK || !VR) return;
-  const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[900, 260, 110, 110], [1500, 420, 190, 190], [2200, 620, 280, 280]], IME = ['trava', 'grmi', 'smrecice', 'kope'], ZK = Math.PI * (3 - Math.sqrt(5));
+  const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[900, 260, 110, 110, 140], [1500, 420, 190, 190, 240], [2200, 620, 280, 280, 360]], IME = ['trava', 'grmi', 'smrecice', 'kope', 'praproti'], ZK = Math.PI * (3 - Math.sqrt(5));
   const IZKLOP = VR.IZKLOP || (() => { try { return new URLSearchParams(location.search).get('podrast') === '0'; } catch (e) { return false; } })();
   const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC);
   let S = null; API.sync.push(() => { S = null; });
 
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
     if (IZKLOP) return null;
-    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: [[], [], [], []], T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
+    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: [[], [], [], [], []], T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
     return S.ok && !S.konec ? S : null;
   };
   // graditelj postavlja šop (vr 0 trava, 1 grm, 2 mlada smreka pod snegom, 3 snežna kopa): true = prevzet, piramide ni treba
@@ -62,7 +62,7 @@
 
   /* ---------------- oblika in snov ---------------- */
   // ploskve iz slike listja vseh vrst (js/world-vrste-liki.js) v enotah (polmer 1, višina 1): travni šop, nizek grm, mlada smreka pod snegom
-  const LIKI = [{ v: 'sop', R: 1, asp: 1 }, { v: 'blazina', R: 1, asp: 1 }, { v: 'smrecica', R: 0.36, asp: 0.36 }], IGLICE = [0.2, 0.29, 0.21], SNEG = [0.94, 0.97, 1];
+  const LIKI = [{ v: 'sop', R: 1, asp: 1 }, { v: 'blazina', R: 1, asp: 1 }, { v: 'smrecica', R: 0.36, asp: 0.36 }, null, { v: 'praprotka', R: 1, asp: 1 }], IGLICE = [0.2, 0.29, 0.21], SNEG = [0.94, 0.97, 1];
   function lik(vr) {
     const W = [1, 1, 1], t = LIKI[vr], g = LK.lik(t.v, { H: 1, R: t.R, foot: 0, list: W, lub: W, seme: 4, asp: t.asp }), { p, n, c } = g;
     for (let k = 0; k < p.length; k += 3) {
@@ -144,7 +144,7 @@
       const n = M.length / 9; if (!n) continue; const A = new Float32Array(n * 16), E = new Float32Array(n * 3), C = new Float32Array(ce), Z = new Int32Array(ze);
       for (let j = 0; j < n; j++) { const q = j * 9, b = j * 16, ca = Math.cos(M[q + 5]) * M[q + 3], sa = Math.sin(M[q + 5]) * M[q + 3]; A[b] = ca; A[b + 2] = -sa; A[b + 5] = M[q + 4]; A[b + 8] = sa; A[b + 10] = ca; A[b + 12] = M[q]; A[b + 13] = M[q + 1] - 0.03; A[b + 14] = M[q + 2]; A[b + 15] = 1; for (let e = 0; e < 3; e++) E[j * 3 + e] = M[q + 6 + e]; }
       yield; ownRnd(() => {
-        const nos = new THREE.Object3D(), bar = new THREE.InstancedBufferAttribute(E, 3); if (vr < 2) bar.ground = true; else bar.noSeason = true; nos.isInstancedMesh = true; nos.dispose = () => {}; nos.instanceColor = bar; nos.name = 'podrast-barve'; nos.visible = false; nos.matrixAutoUpdate = false; grp.add(nos);   // (nosilec barv za letne čase; ne riše se)
+        const nos = new THREE.Object3D(), bar = new THREE.InstancedBufferAttribute(E, 3); if (vr < 2 || vr === 4) bar.ground = true; else bar.noSeason = true; nos.isInstancedMesh = true; nos.dispose = () => {}; nos.instanceColor = bar; nos.name = 'podrast-barve'; nos.visible = false; nos.matrixAutoUpdate = false; grp.add(nos);   // (nosilec barv za letne čase; ne riše se)
         const G = vr === 3 ? kopa() : lik(vr); G.attributes.color.noSeason = true;
         const im = new THREE.InstancedMesh(G, vr === 3 ? snov(st, 0) : (skupna = skupna || snov(st, 1)), K); im.name = 'podrast-' + IME[vr]; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; im.userData.rob = im.userData.lj = true; grp.add(im);

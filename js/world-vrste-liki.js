@@ -360,6 +360,8 @@
     blazina: (L, r) => { grozd(L, r, 'list', 0, 0.25, 0, 1, 0.82, 8, 0.52, 0.56, 1.06, 0.4, 0.1); },
     // travni šop: ploskve iz slike trave okoli sredine, notranji dve pokonci, druge nagnjene navzven (od zgoraj rozeta)
     sop: (L, r) => { for (let k = 0; k < 6; k++) { const a = k * ZK + (r() - 0.5) * 0.6, C = Math.cos(a), S = Math.sin(a), n = k < 2, q = n ? 0.04 : 0.2 + 0.26 * r(), h = n ? 1 - 0.14 * k : 0.46 + 0.36 * r(), d = n ? 0.1 : 0.28 + 0.26 * r(), w = 0.4 + 0.16 * r(), o = q + d / 2; L.pl('trava', C * o, h / 2, S * o, [-S * w, 0, C * w], [C * d / 2, h / 2, S * d / 2], [0, 1, 0], 0.72, 1.06); } },
+    // praprot iz tal (js/world-podrast.js): rozeta pernatih listov
+    praprotka: (L, r, m) => listi(L, r, m, { n: 8, l: 1.2, gor: 1.15, dol: 0.45, lok: 1.3, sir: 0.17, cel: 'palma', zv: 0.5, sek: 3, kr: 0.8 }, [0, 0, 0]),
     // mlada smreka ob cesti (Koli): malo vencev, sneg pobarva js/world-podrast.js
     smrecica: (L, r, m) => iglavec(L, r, m, { K: 5, b: 6, manj: 2, vrh: 0.86, cez: 1.9, pas: 0.42, obl: t => Math.pow(1 - t, 0.9), povesi: 0.2, cel: 'smreka', s: 1, jedro: 0.34, barva: [1, 1, 1] }),
   };
