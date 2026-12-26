@@ -23,7 +23,7 @@
   const QUEEN = [-1700.6, 851.4];   // the Queen of Isalo (the rock's OSM node, natural=rock), 30 m left of the road at 2.0 km
 
   // ---- the trees (unit height 1, instanced): 0 a fan palm (a stout grey trunk, a round head of stiff fan leaves), 1 a small round-crowned
-  //      tree of the plain, 2 a tuft of the tall dry grass (squat, sunk) ----
+  //      tree of the plain, 2 a tuft of the tall dry grass (squat, sunk), 3 the Pachypodium, 4 a low bush, 5 a termite mound ----
   function isTreeGeo(kind) {
     const g = new GB(), R = rng(2210 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
@@ -42,8 +42,8 @@
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.04, 0.45, 5, [0.36, 0.3, 0.26], null, 0.028);
       // (the crown: a dark core and five leafy lumps round and on it, each of its own green, so its outline is broken as a real crown's is)
-      ico(g, 0, 0.62, 0, 0.33, 0.62, [0.25, 0.32, 0.16], R, 0.2);
-      for (let k = 0; k < 5; k++) { const a = k * 1.257 + R() * 0.5, d = k === 4 ? 0.04 : 0.2 + R() * 0.05, u = 0.9 + R() * 0.25; nrLump(g, Math.cos(a) * d, k === 4 ? 0.82 : 0.66 + R() * 0.09, Math.sin(a) * d, 0.2 + R() * 0.05, 0.72, [0.33 * u, 0.4 * u, 0.2 * u], R, 0.34); }
+      ico(g, 0, 0.62, 0, 0.33, 0.62, [0.2, 0.25, 0.145], R, 0.2);
+      for (let k = 0; k < 5; k++) { const a = k * 1.257 + R() * 0.5, d = k === 4 ? 0.04 : 0.2 + R() * 0.05, u = 0.9 + R() * 0.25; nrLump(g, Math.cos(a) * d, k === 4 ? 0.82 : 0.66 + R() * 0.09, Math.sin(a) * d, 0.2 + R() * 0.05, 0.72, [0.255 * u, 0.305 * u, 0.185 * u], R, 0.34); }   // (dull, dark green: the leathery leaves of the tapia, Uapaca bojeri)
     } else if (kind === 2) {   // (a clump of the savanna's dry grass: thin blades fanning out from the root, darker at the foot, the tips paler; unit colours, the
       // instance brings the ground's colour at its place; lit from above as the ground, so the clumps run into one cover)
       const ft = [0.66, 0.64, 0.6], up = (x, z) => { const l = Math.hypot(x, 1, z); return [x / l, 1 / l, z / l]; };
@@ -53,7 +53,16 @@
         g.triON(b0, b1, t, n, n, n, [0, -9, 0], ft, ft, c);
       }
     } else if (kind === 4) {   // (a low bush of the scrub: three uneven leafy lumps on the ground)
-      for (let k = 0; k < 3; k++) { const a = k * 2.1 + R() * 0.5, d = k ? 0.24 : 0.05; nrLump(g, Math.cos(a) * d, 0.34 + R() * 0.12, Math.sin(a) * d, 0.36 - k * 0.05, 1.05, [0.42 + k * 0.03, 0.47 + k * 0.03, 0.25], R, 0.4); }
+      for (let k = 0; k < 3; k++) { const a = k * 2.1 + R() * 0.5, d = k ? 0.24 : 0.05; nrLump(g, Math.cos(a) * d, 0.34 + R() * 0.12, Math.sin(a) * d, 0.36 - k * 0.05, 1.05, [0.34 + k * 0.03, 0.375 + k * 0.03, 0.22], R, 0.4); }
+    } else if (kind === 5) {   // (a termite mound: a low blunt cone of hard bare earth, uneven, its foot spread on the ground; unit height and unit width at the foot, the instance brings the earth's colour)
+      const K = 6, RG = [[-0.12, 0.54], [0.5, 0.36], [0.88, 0.15]], lum = [0.72, 0.98, 1.1];
+      const ring = RG.map(([y, q]) => Array.from({ length: K }, (_, k) => { const a = k / K * TAU, u = q * (0.86 + R() * 0.28); return [Math.cos(a) * u + y * 0.05, y, Math.sin(a) * u]; }));
+      const nor = (p, ny) => { const l = Math.hypot(p[0], ny, p[2]) || 1; return [p[0] / l, ny / l, p[2] / l]; }, NY = [0.14, 0.24, 0.3], c = lum.map(v => [v, v, v]), I = [0.02, 0.3, 0];
+      for (let j = 0; j < 2; j++) for (let k = 0; k < K; k++) {
+        const m = (k + 1) % K, a = ring[j][k], b = ring[j][m], d = ring[j + 1][k], e = ring[j + 1][m], na = nor(a, NY[j]), nb = nor(b, NY[j]), nd = nor(d, NY[j + 1]), ne = nor(e, NY[j + 1]);
+        g.triON(a, b, e, na, nb, ne, I, c[j], c[j], c[j + 1]); g.triON(a, e, d, na, ne, nd, I, c[j], c[j + 1], c[j + 1]);
+      }
+      for (let k = 0; k < K; k++) { const a = ring[2][k], b = ring[2][(k + 1) % K]; g.triON(a, b, [0.05, 1, 0], nor(a, 0.3), nor(b, 0.3), [0, 1, 0], I, c[2], c[2], c[2]); }
     } else {   // (Pachypodium rosulatum on the sandstone: the swollen pale grey trunk, a few short thick arms, small leaf tufts and yellow flowers)
       const bk = [0.74, 0.72, 0.66], lf = [0.4, 0.5, 0.24], fl = [0.98, 0.84, 0.22];
       ico(g, 0, 0.26, 0, 0.3, 0.95, bk, R, 0.12);
@@ -414,7 +423,7 @@
     gsMat.onBeforeCompile = (sh) => { windSh(sh);
       sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront'); };
     gsMat.customProgramCacheKey = () => 'isGrassWind';
-    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, 256));
+    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, 256));
     const ggC = (x, z, k) => tlaC(x, z, 0).map((v, q) => v * TEXM[q] * k);   // (the ground's own colour as drawn at (x, z): the grass is what gives the ground its colour)
     let nTrees = 0;
     const NEAR = 60;
@@ -503,12 +512,26 @@
         if (b > 3 && !bu && hs < (lc === 2 ? 0.07 : lc === 1 ? 0.045 : 0.01)) {   // (a bush of the scrub)
           const hb = 0.6 + hq * 0.9; TK[4].add(x, nrGround(x, z) - 0.06 * hb, z, h1 * 40, hb * (1.2 + hs), hb, [cv, cv, cv]); nrShade(x, z, hb * 0.6, 1); nBush++; continue; }
         const near = sstep(0.5, 9, nd); let hgt = (0.42 + 0.26 * near) + hq * (0.25 + 0.3 * near), wid = hgt * (1.35 + hs * 0.5), col = ggC(x, z, cv);
-        if (hs > 0.93) col = [col[0] * 0.88, col[1] * 1.04, col[2] * 0.8];   // (one still green at the root)
+        if (nd > 2.6) { const tall = 0.45 + 0.55 * pch; hgt *= 1 + 0.35 * tall; wid *= 1 + 0.6 * tall; col = [col[0], col[1] * 0.975, col[2] * 0.91]; }   // (behind the bank the tall tussocks of the savanna's grasses, closing into a cover where they grow thick, straw-gold)
+        if (hs > 0.975) col = [col[0] * 0.88, col[1] * 1.04, col[2] * 0.8];   // (one still green at the root)
         if (bu && nd > 3) { if (hs < 0.62) { col = [0.2, 0.18, 0.17]; hgt = 0.22 + hq * 0.2; } else { col = [0.52, 0.66, 0.3]; hgt = 0.28 + hq * 0.22; } wid = hgt * 2.2; nBurn++; }
         const y = nd < 2.6 ? Math.max(T.hy[ni] + lerp(0.5, -0.25, sstep(1.1, 2.6, nd)), nrGround(x, z)) : nrGround(x, z);   // (on the bank its crest and outer face: wallRow)
         TK[2].add(x, y - 0.08 - 0.05 * hgt, z, h1 * 40, wid, hgt, col); nClump++;
       }
       for (const [x, z] of pachy) { if (nrDist(x, z) < 6) continue; const hq = crH(x, z, 87), hgt = 0.7 + hq * 0.8; plant(3, x, z, hgt, hgt * 0.9, [1, 1, 1]); nPachy++; }
+    }
+    /* ---- the termite mounds of the savanna (Coarctotermes clepsydra, the only mound builder of the south-west, on the Horombe plateau and at Isalo): blunt
+       cones of bare reddish earth, 10-80 cm high (0.34 m on average) and 15-145 cm wide (0.59 m), 30-107 lived-in ones to the hectare (here about 50); the fire leaves them
+       standing, so they show best on the burnt patches. Their places are an estimate (no map has them) ---- */
+    let nMound = 0;
+    for (let i = 0, st = Math.max(1, Math.round(10 / ds)); i < N; i += st) for (const side of [-1, 1]) for (let b = 0; b < 4; b++) {   // (a cell of 10 x 10 m, one mound at the most)
+      const bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 3.4 + (b + crH(i, b * 2 + (side > 0 ? 1 : 0), 141)) * 10, al = (crH(i, b * 2 + (side > 0 ? 1 : 0), 142) - 0.5) * st * ds;
+      const x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al;
+      if (crH(x, z, 143) > 0.55 || nrLC(x, z) > 2 || excluded(x, z)) continue;
+      const nn = nrNear(x, z); if (nn.i < 0 || nn.dd < 3 || nn.dd > 52 || kindAt(nn.i)) continue;
+      if (naSR(x, z)) continue;
+      const q = crH(x, z, 144), hgt = 0.18 + 0.62 * q * q * q + 0.06 * q, wid = Math.min(1.45, hgt * (1.45 + crH(x, z, 145) * 0.7)), k = 0.86 + crH(x, z, 146) * 0.2, gc = ggC(x, z, k);
+      TK[5].add(x, nrGround(x, z) - 0.02, z, crH(x, z, 147) * TAU, wid, hgt, [gc[0] * 0.92, gc[1] * 0.76, gc[2] * 0.7]); nMound++;
     }
     TK.forEach((t, k) => t.addTo(root, k !== 2));   // (the grass casts no shadow of its own: its foot is dark)
 
@@ -647,7 +670,7 @@
       for (const B of lise.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
     }
-    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, bush: nBush, ridges: out.ridges };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, bush: nBush, mounds: nMound, ridges: out.ridges };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
   }
