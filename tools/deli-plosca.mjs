@@ -27,7 +27,7 @@ const VIEWS = {
   zarometi: { p: [3.55, 1.08, 1.75], t: [1.66, 0.67, 0.06], fov: 17 },
   streha: { p: [-3.3, 3.3, 2.3], t: [-0.6, 1.3, 0], fov: 30 },   // (sklop 2 · streha: js/deli/streha.js)
   stresna_zajemalka: { p: [3.0, 2.0, 1.3], t: [-0.15, 1.42, 0], fov: 14 },
-  antena: { p: [-3.0, 2.4, 2.0], t: [-0.8, 1.42, 0.12], fov: 16 },
+  antena: { p: [-3.7, 2.5, 2.4], t: [-1.05, 1.74, 0.08], fov: 22 },
   zaluzije: { p: [-4.3, 1.75, 1.7], t: [-1.62, 1.1, 0], fov: 18 },
   ogledala: { p: [1.75, 1.02, 2.4], t: [0.76, 0.93, 0.76], fov: 15 },
   vrata: { p: [-1.6, 1.3, 3.0], t: [0.2, 0.85, 0.72], fov: 30 },
@@ -75,7 +75,7 @@ try {
   let M = await model(car); if (!M) throw new Error('no such vehicle: ' + car);
   const K = { len: 3.7, wid: 1.65, ht: 1.36 }, sc = (v) => [v[0] * M.len / K.len, v[1] * M.ht / K.ht, v[2] * M.wid / K.wid];   // (KOLIBRI's size: its cameras on another car)
   const cam = (el) => { const v = VIEWS[VIEW] || VIEWS[GHOST[el] || el] || VIEWS[REAR.includes(el) ? 'car34r' : 'car34f'], f = (v) => { const p = sc(v.p), t = sc(v.t);
-      if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.22, z], fov: 19 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
+      if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.5, z], fov: 29 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
       if (el === 'zamasek' && M.cap) { const c = M.cap, s = Math.sign(c.z) || 1; return c.top ? { p: [c.x - 0.9, c.y + 1.1, c.z + 0.9], t: [c.x, c.y, c.z], fov: 15 } : { p: [c.x + 0.4, c.y + 0.21, c.z + s * 1.67], t: [c.x - 0.02, c.y, c.z], fov: 15 }; }   // (aimed at the car's own cap, from its side)
       if (el === 'relijske_luci' && M.ht > 2.4) return { p: [p[0] * 1.06, p[1], p[2] * 1.06], t: [t[0], t[1] * 0.78, 0], fov: 37 };   // (a lorry: down to its bumper)
       if (el === 'zarometi' && M.lamp) { const d = [M.lamp[0] - t[0], M.lamp[1] - t[1], 0]; return { p: p.map((q, i) => q + d[i]), t: t.map((q, i) => q + d[i]), fov: v.fov, brake: v.brake }; }   // (aimed at the car's lamps: their face's x, their height)

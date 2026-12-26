@@ -37,11 +37,15 @@
   const GL = [0.12, 0.15, 0.19], GT = [0.05, 0.055, 0.065], GH = [0.28, 0.34, 0.42], RUB = [0.03, 0.03, 0.033], HOLE = [0.015, 0.015, 0.018];   // (glass, tinted, its sky glint; the seal; an open one's hole)
   // antena option n's front end on the roof (its fins, rods and pucks from the mount's fin: [x, z], as antena below draws them: keep in step;
   // null: none there, the rods elsewhere); with mounts' back (a short roof) the sunroof and the scoop end ahead of it
-  const FIN = { 3: 0.07, 5: 0.17, 6: 0.15, 7: 0.15, 8: 0.2, 9: 0.18, 10: 0.26, 11: 0.3, 12: 0.175, 13: 0.405, 14: 0.405, 15: 0.2, 16: 0.13 };
-  DELI.finFront = (n, m) => FIN[n] != null && m && m.fin ? m.fin[0] + FIN[n] : null;
+  const FIN = { 2: 0.15, 3: 0.07, 5: 0.26, 6: 0.15, 7: 0.15, 8: 0.2, 9: 0.18, 10: 0.26, 11: 0.3, 12: 0.175, 13: 0.405, 14: 0.405, 15: 0.2, 16: 0.37 };
+  // (on a short roof with a window and a scoop on it, mounts' back, the aerial's foot is the shorter: room for them all)
+  const FINS = { 2: 0.12, 5: 0.19, 16: 0.2 };
+  const finLen = (n, m, M) => { const s = M && M.def.mounts && (M.def.mounts.streha || M.def.mounts.stresna_zajemalka), r = M && M.def.mounts && M.def.mounts.relijske_luci;
+    return FINS[n] && (s && s.back != null && (s.x1 != null ? s.x1 : s.x) - m.fin[0] < 0.95 || r && r.roof && r.roof[0] - m.fin[0] < 0.5) ? FINS[n] : FIN[n]; };
+  DELI.finFront = (n, m, M) => FIN[n] != null && m && m.fin ? m.fin[0] + finLen(n, m, M) : null;
   // (lane: a fin beside the windows: the roof to it as a narrow one, wr; 7 cm: the widest fin's half width and a gap)
   const laneOf = (K, m, M) => { const am = M && M.def.mounts && M.def.mounts.antena; return am && am.lane && FIN[K.fitted.antena] != null ? Object.assign({}, m, { wr: Math.min(m.wr || 9, Math.abs(am.fin[1]) - 0.07) }) : m; };
-  const roofBack = (K, m, M) => { if (m.back == null) return -9; const am = M && M.def.mounts && M.def.mounts.antena, f = am && !am.lane && K.fitted.antena ? DELI.finFront(K.fitted.antena, am) : null;
+  const roofBack = (K, m, M) => { if (m.back == null) return -9; const am = M && M.def.mounts && M.def.mounts.antena, f = am && !am.lane && K.fitted.antena ? DELI.finFront(K.fitted.antena, am, M) : null;
     return f != null ? Math.max(m.back, f + 0.03) : m.back; };
   function streha(K, n, m, M) { m = laneOf(K, m, M);
     const k = (n - 1) % 4, cat = (n - 1) >> 2;   // (fixed glass, tilting, sliding, panoramic; four options each)
@@ -151,7 +155,9 @@
 
   // ================================================================ antena: rods, fins, a puck, a whip (the user's: sixteen that differ in
   // shape, length, place and colour)
-  function antena(K, n, m) {
+  // The three the garage sells beside the stock one stand on the same spot, each clearly bigger: 2 a stubby rubber whip on its teardrop
+  // foot, 5 a big shark fin, 16 the rally car's team radio (a carbon rail, the GPS puck on its nose, two tall whips on their springs).
+  function antena(K, n, m, M) {
     const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2, TY = (x, z) => m.y != null ? m.y : K.topY(x, z);   // (y: the roof's height instead of the main loft's top: an open car's roof panel)
     // a rod from its foot at (x, z), len long, raked back a degrees, r thick (r2 at its tip); base: its foot's colour; tip: a ball on it
     const rod = (x, z, len, a, r, r2, col, base, tip) => { const y = TY(x, z), ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
@@ -172,7 +178,17 @@
       K.cyl([x, y + h * 0.6, z], [x, y + h, z], r * 0.92, col, { n: q, r2: r * 0.55, capA: null, capB: col }); };
     // rods: a car with no roof for a fin (MEDVED's rack and tent over it; its aerial on the front wing by the cowl, at x, z): every option
     // a rod there, by its name: its length, its rake, its thickness, its colour, its tip (the fins: stubs)
-    if (m.rods) { const x = m.x, z = m.z, ST = [0.55, 0.56, 0.6], G = [0.2, 0.21, 0.23];
+    // a tall whip on its spring: its cup at (x, y, z), len tall, its tip dx back; a red ball on the tip (seen from the car behind)
+    const whip = (x, y, z, len, dx) => { const t = [x - dx, y + len, z];
+      K.cyl([x, y - 0.003, z], [x, y + 0.026, z], 0.022, DK, { n: DELI.seg(K, 8), r2: 0.017, capA: null, capB: DK });
+      K.cyl([x, y + 0.026, z], [x, y + 0.085, z], 0.0125, [0.6, 0.61, 0.65], { n: 6, capA: null, capB: BLK });
+      K.bar([x, y + 0.08, z], t, 0.0052, BLK, { n: 4, r2: 0.0034 });
+      K.cyl(t, [t[0] - dx * 0.03, t[1] + 0.024, z], 0.012, RED, { n: 6, r2: 0.009, capA: RED, capB: RED }); };
+    if (m.rods) { const x = m.x, z = m.z, ST = [0.55, 0.56, 0.6], G = [0.2, 0.21, 0.23], y = TY(x, z);
+      if (n === 2) { rod(x, z, 0.27, 14, 0.012, 0.0085, BLK, BLK, K.chrome); return; }
+      if (n === 5) { K.cyl([x, y - 0.004, z], [x, y + 0.03, z], 0.03, BLK, { n: 8, r2: 0.022, capA: null, capB: BLK });   // (the fin as a tall blade on its foot)
+        K.endplate([[x + 0.03, y + 0.025], [x - 0.045, y + 0.27], [x - 0.095, y + 0.25], [x - 0.04, y + 0.025]], z, 0.02, BLK); return; }
+      if (n === 16) { whip(x + 0.03, y, z, 1.0, 0.16); whip(x - 0.06, y, z, 0.78, 0.13); return; }
       switch (n) {
         case 1: rod(x, z, 0.4, 14, 0.0065, 0.0045, BLK, BLK); break;
         case 2: rod(x, z, 0.11, 14, 0.006, 0.005, BLK, K.chrome, K.chrome); break;
@@ -195,10 +211,12 @@
     const wg = K.fitted.krilo, FX = wg && m.finW != null ? m.finW : m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; finW: the rear ones' x with a wing fitted, ahead of its blade where it stands over them, VRAN's on the hardtop's rear edge; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)
     switch (n) {
       case 1: rod(m.x, m.z, 0.4, wg ? 25 : 72, 0.0065, 0.0045, BLK, BLK); break;                                        // (rubber: thick, black, raked back)
-      case 2: rod(F[0], F[1], 0.11, 20, 0.006, 0.005, BLK, K.chrome, K.chrome); break;                       // (short, at the roof's front right, a chrome tip)
+      case 2: { const l = finLen(2, m, M), x = FX + l * 0.36, y = TY(x, FZ) + 0.04, a = wg ? 0.2 : 0.42, L = 0.24;   // (stubby: a teardrop foot, a thick rubber whip, a chrome tip)
+        fin(FX, FZ, l, 0.05, 0.036, BLK); const b = [x - Math.sin(a) * L, y + Math.cos(a) * L, FZ];
+        K.cyl([x, y, FZ], b, 0.0125, MAT, { n: 6, r2: 0.0095, capA: null, capB: null }); K.cyl(b, [b[0] - Math.sin(a) * 0.022, b[1] + Math.cos(a) * 0.022, FZ], 0.0105, K.chrome, { n: 6, capA: null, capB: K.chrome }); break; }
       case 3: rod(FX + 0.05, FZ, 0.16, 50, 0.007, 0.006, CF2, CF); break;                                    // (short, carbon, on the roof's rear middle)
       case 4: rod(m.whip || -0.6, F[1], 0.62, 80, 0.0028, 0.002, [0.55, 0.56, 0.6], BLK, RED); break;                 // (racing: a thin steel whip mid-roof on the right, its red tip)
-      case 5: fin(FX, FZ, 0.17, 0.058, 0.032, BLK); break;                                                   // (the classic fin)
+      case 5: fin(FX, FZ, finLen(5, m, M), 0.108, 0.044, BLK, { base: DK }); break;                          // (the classic fin, a big one)
       case 6: fin(FX + 0.02, FZ, 0.13, 0.042, 0.03, P); break;                                               // (small, in the body's colour)
       case 7: fin(FX, FZ, 0.15, 0.075, 0.022, K.chrome, { sharp: true }); break;                             // (tall and slim, chrome)
       case 8: fin(FX, FZ, 0.2, 0.035, 0.06, W); break;                                                       // (low and wide, carbon look)
@@ -208,10 +226,13 @@
       case 12: puck(FX + 0.12, FZ, 0.055, 0.03, [0.13, 0.13, 0.14]); break;                                 // (GPS: a round puck)
       case 13: case 14: { const c = n === 13 ? DK : P; fin(FX, FZ, 0.24, 0.062, 0.03, c); puck(FX + 0.36, FZ, 0.045, 0.024, c); break; }   // (factory: a long fin, the phone's puck ahead of it)
       case 15: fin(FX, FZ, 0.2, 0.095, 0.028, W, { sharp: true, base: CF }); break;                          // (dry carbon: a tall blade)
-      case 16: { const x = FX + 0.1, z = FZ, y = TY(x, z);                                               // (team radio: a whip on a sprung base, raked back)
-        K.cyl([x, y - 0.004, z], [x, y + 0.012, z], 0.03, DK, { n: 8, capA: null, capB: DK });
-        K.cyl([x, y + 0.012, z], [x - 0.012, y + 0.07, z], 0.011, [0.3, 0.3, 0.32], { n: 6, capB: BLK });
-        K.bar([x - 0.012, y + 0.07, z], wg ? [x - 0.16, y + 0.52, z] : [x - 0.5, y + 0.14, z], 0.003, BLK, { n: 4, r2: 0.002 }); break; }
+      case 16: { const l = finLen(16, m, M), z = FZ, w = m.side ? 0.034 : 0.052, h = 0.055, T = l > 0.3 ? [0, 0.16, 0.9, 1] : [0, 0.24, 0.88, 1], H = [0.25, 1, 1, 0.5];
+        const X0 = FX + (m.side ? 0.02 : 0);
+        K.skin(T.map((t, i) => { const x = X0 + (1 - t) * l, y = TY(x, z) + h * H[i], q = i % 3 ? 1 : 0.7;   // (the rail: carbon, its ends sloped)
+          return [[x, TY(x, z - w * q) - 0.003, z - w * q], [x, y, z - w * 0.72 * q], [x, y, z + w * 0.72 * q], [x, TY(x, z + w * q) - 0.003, z + w * q]]; }), W, CF, CF);
+        const at = (t) => X0 + t * l, dk = (t) => TY(at(t), z) + h - 0.002;
+        if (l > 0.3) puck(at(0.74), z, 0.036, h + 0.032, [0.72, 0.73, 0.76]);
+        whip(at(l > 0.3 ? 0.46 : 0.68), dk(0.5), z, 0.62, wg ? 0.12 : 0.3); whip(at(l > 0.3 ? 0.16 : 0.24), dk(0.2), z, 0.82, wg ? 0.16 : 0.4); break; }
     }
   }
 
