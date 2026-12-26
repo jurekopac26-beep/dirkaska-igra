@@ -48,6 +48,43 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  // The amphitheatre's stone (512 px = 8 m, tileable; multiplied by the model's own colours): courses of half a metre, blocks 0.8 to 1.4 m
+  // long, each of its own tone, a light upper edge, worn joints, pits and dark runs (the courses read off the interior photo, their sizes assumed)
+  function ejKamen() {
+    const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const c = cv.getContext('2d'), R = rng(238); c.fillStyle = '#9d948a'; c.fillRect(0, 0, S, S);
+    for (let r = 0; r < 16; r++) {
+      const ws = []; let sum = 0; while (sum < S) { const w = 52 + 40 * R(); ws.push(w); sum += w; }
+      let x = R() * 70; const y = r * 32;
+      for (const w0 of ws) {
+        const w = w0 * S / sum, t = 204 + 40 * R(), k = R(), j = 0.8 + R() * 1.5, pit = []; for (let q = 0; q < 9; q++) pit.push([R(), R(), R(), R()]);
+        for (const o of [-S, 0]) {
+          if (x + o >= S || x + o + w <= 0) continue; const X = x + o;
+          const col = (f) => 'rgb(' + [t * f, t * f * (0.965 + 0.02 * k), t * f * (0.91 + 0.06 * k)].map(v => Math.min(255, Math.round(v))).join(',') + ')';
+          c.fillStyle = col(1); c.fillRect(X + j / 2, y + j / 2, w - j, 32 - j);
+          c.fillStyle = col(1.07); c.fillRect(X + j / 2, y + j / 2, w - j, 2.5); c.fillStyle = col(0.86); c.fillRect(X + j / 2, y + 30 - j / 2, w - j, 2);
+          for (const [a, b, e, f] of pit) { c.fillStyle = f < 0.6 ? 'rgba(70,58,48,' + (0.12 + 0.3 * e).toFixed(2) + ')' : 'rgba(255,250,240,0.22)'; c.beginPath(); c.ellipse(X + 4 + a * (w - 8), y + 4 + b * 24, 1 + 4 * e, 0.8 + 2.2 * e * f, 0, 0, TAU); c.fill(); }
+          if (k > 0.93) { c.fillStyle = 'rgba(52,42,34,0.5)'; c.fillRect(X + w * 0.3, y + 6, 7 + 8 * j, 9); }   // (a put-log hole or a lost corner)
+        }
+        x += w;
+      }
+    }
+    for (let q = 0; q < 26; q++) { const X = R() * S, w = 3 + R() * 12, h = 60 + R() * 200, y = R() * S, g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(60,48,40,0.2)'); g.addColorStop(1, 'rgba(60,48,40,0)'); c.fillStyle = g; c.fillRect(X, y, w, h); }
+    c.fillStyle = '#ddd6ca'; c.fillRect(252, 236, 8, 8);   // (the plain spot: every level face takes its colour here)
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  // its place on the model (the GLB carries no texture coordinates): the courses run level round the oval's centre (cx, cz), into the depth on the reveals and the radial walls
+  function ejKamenUV(geo, cx, cz) {
+    const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {
+      const X = p.getX(i) - cx, Z = p.getZ(i) - cz, r = Math.hypot(X, Z) || 1, nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
+      if (ny > 0.7) { uv[2 * i] = 256 / 512; uv[2 * i + 1] = 1 - 240 / 512; continue; }
+      const f = Math.atan2(Z, X) - 0.4, a = Math.atan2(Math.sin(f), Math.cos(f)) * 72.574, rad = Math.abs(nx * X + nz * Z) / r;   // (57 repeats round; the seam in the second gap)
+      uv[2 * i] = (rad < 0.37 ? r : a) / 8; uv[2 * i + 1] = (ny < -0.7 ? a : p.getY(i)) / 8;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  }
+
   // The ground close up (512 px = 8 m, tileable), four grey layers for the ground's shader: r the soil's dust and crumbs, g a stone's light (0 none), b the
   // blades of dry grass, a the stone's order (the shader takes more or fewer of them by the place)
   function ejTla() {
@@ -364,10 +401,10 @@
     let nBld = 0, nStone = 0;
 
     /* ---- the amphitheatre: the simple one (one mesh) until the model of assets/landmarks/eljem.glb has loaded (World.znamenitost): its oval
-       outer wall along the OSM outline in three storeys of arches (piers and the dark openings between them, a cornice over each storey), a
-       stretch of the wall on the west broken down to the first storey, and inside the tiers of seats falling to the arena ---- */
+       outer wall along the OSM outline in three storeys of arches (piers and the dark openings between them, a cornice over each storey), the
+       outer wall missing on the north-east and north (the same bays as in the model, tools/znamenitost/eljem.py), and inside the tiers falling to the arena ---- */
     if (fort) {
-      const gF = new GB(), u = fort.pts, st = [0.84, 0.7, 0.5], stT = [0.78, 0.66, 0.48], dk = [0.3, 0.24, 0.18], sand = [0.88, 0.78, 0.6];
+      const gF = new GB(), u = fort.pts, st = [0.61, 0.5, 0.43], stT = [0.66, 0.55, 0.48], dk = [0.17, 0.135, 0.115], sand = [0.72, 0.61, 0.52];
       const [cx, cz] = FC, y0 = nrDem(cx, cz) - 1.5, SH = [10.5, 10.5, 9.5];
       // the outline resampled to ~64 arch bays round the oval (each bay ~7 m)
       const per = []; let tot = 0; for (let k = 0; k + 1 < u.length; k++) { const l = Math.hypot(u[k + 1][0] - u[k][0], u[k + 1][1] - u[k][1]); per.push(l); tot += l; }
@@ -375,8 +412,8 @@
       const ring = []; for (let b = 0; b <= NB; b++) ring.push(at(b / NB));
       for (let b = 0; b < NB; b++) {
         const [ax, az] = ring[b], [bx, bz] = ring[b + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
-        const ang = Math.atan2(bz - az, bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, west = (mx - cx) < -0.55 * FR;   // (the broken stretch)
-        const ns = west ? 1 : 3; let y = y0;
+        const ang = Math.atan2(bz - az, bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, ph = Math.atan2(mz - cz - 0.6, mx - cx) * 180 / Math.PI, low = (ph > -113 && ph < -25) || ph < -148;   // (the missing stretches)
+        const ns = low ? 0 : 3; let y = y0; if (low) box(gF, ax, y, az, len * 0.4, 4.2, 2.7, ang, st, stT, true);   // (a pier's stump)
         for (let f = 0; f < ns; f++) {
           const h = SH[f] + (f === 0 ? 1.5 : 0);
           box(gF, mx, y, mz, len * 0.95, h, 2.0, ang, dk, null, true);   // (the arch's dark opening behind)
@@ -387,12 +424,15 @@
         }
         // the tiers of seats inward from the wall down to the arena (a sloped band of three steps)
         const ix = cx - mx, iz = cz - mz, il = Math.hypot(ix, iz) || 1;
-        for (let k = 0; k < 3; k++) { const f = 0.12 + k * 0.12, sx = mx + ix * f, sz = mz + iz * f; box(gF, sx, y0, sz, len * (1 - f) + 0.4, (west ? 9 : 24) - k * 7, il * 0.13, ang, stT, sand, true); }
+        for (let k = 0; k < 3; k++) { const f = 0.12 + k * 0.12, sx = mx + ix * f, sz = mz + iz * f; box(gF, sx, y0, sz, len * (1 - f) + 0.4, (low && ph < -58 ? 9 : 24) - k * 7, il * 0.13, ang, stT, sand, true); }
       }
       const fm = new THREE.Mesh(gF.geometry(), matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm);
       exclPush(FC[0], FC[1], FR + 6); nStone++;
       out.fort = fm; out.marks = { Amfiteater: FC.slice() };
-      if (World.znamenitost) World.znamenitost.add('eljem', root, { x: FC[0], z: FC[1], fallback: fm, out });
+      if (World.znamenitost) {
+        const kMat = new THREE.MeshLambertMaterial({ map: ownTex(ejKamen()), vertexColors: true }), p = World.znamenitost.add('eljem', root, { x: FC[0], z: FC[1], fallback: fm, out });
+        if (p && p.then) p.then((ok) => { if (ok && out.landmark) for (const l of out.landmark.levels) { ejKamenUV(l.object.geometry, 1.8, -5.6); l.object.material = kMat; } });   // (the oval's centre from the outline's mean point)
+      }
     }
 
     /* ---- the buildings (OSM footprints within 60 m): houses and blocks whitewashed or in sandstone, almost all with a
