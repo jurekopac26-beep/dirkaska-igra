@@ -2426,7 +2426,7 @@ const Core = (function () {
   // lv: the game's four upgrade levels given too (Car opts.upg; the career's are the garage's parts', js/garage.js levels): the parts that
   // count toward one of them (DELI_UPG, js/garage-shop.js: k) give the level's effect, not their own as well; of them only the tyres'
   // grip on each surface (tyre) stays theirs
-  const DELI_UPG = { gume: 1, auspuh: 1, filter_zraka: 1, cip: 1, turbo: 1, krilo: 1, aero: 1, zavore: 1 };
+  const DELI_UPG = { gume: 1, auspuh: 1, filter_zraka: 1, cip: 1, turbo: 1, krilo: 1, spojler_spredaj: 1, spojler_strani: 1, spojler_zadaj: 1, zavore: 1 };
   function applyDeli(car, deli, lv) {
     if (typeof DELI === 'undefined') return null;
     const D = DELI.clean(deli || car.deli, null), ids = Object.keys(D); if (!ids.length) return null;
@@ -2458,7 +2458,7 @@ const Core = (function () {
   function lookRead(o) {
     if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
     const d = {}, src = o.d && typeof o.d === 'object' && !Array.isArray(o.d) ? o.d : {}; let n = 0;
-    for (const k of Object.keys(src).slice(0, 64)) { const v = src[k]; if (LOOK_ID.test(k) && Number.isInteger(v) && v >= 1 && v <= 16 && n < 40) { d[k] = v; n++; } }
+    for (const k of Object.keys(src).slice(0, 64)) { const v = src[k]; if (LOOK_ID.test(k) && Number.isInteger(v) && v >= 1 && v <= 16 && n < 48) { d[k] = v; n++; } }
     const D = typeof DELI !== 'undefined' ? DELI.clean(d, null) : d, v = {};
     if (Object.keys(D).length) v.deli = D;
     if (o.s === 0) v.stripe = false;
@@ -10580,6 +10580,7 @@ const Core = (function () {
     }
   }
   registerVehicles();
+  if (typeof DELI !== 'undefined' && DELI.mesta) for (const M of MODELS) DELI.mesta(M);   // (the four spoilers' places on every vehicle: js/deli/spojlerji.js)
   /* ---------------------------------------------------------------------
      TRAFFIC-ONLY VEHICLES (docs/promet-juzna-amerika.md): js/promet/<id>.js, loaded before this file as the cars. Each pushes one def onto
      PROMET_DEFS: a vehicle def as a car's (the same checks, defBad: its physics, part table, look) with traffic: 'ja' (the set: 'ja' the

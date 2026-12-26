@@ -400,9 +400,22 @@ var DELI = (function () {
     if (K.deli) { const D = DRAWN.get(K) || new Set(); if (D.has(id)) return true; DRAWN.set(K, D.add(id)); }
     b(K, n, m, M); return true;
   }
+  // the aero kit is three elements since 26. 12. 2026 (the front, the side and the lower rear spoiler): who has the kit (an older save, peer or
+  // replay; a number: fitted, a list: bought) has all three at its step; what is there of the three already stays. Without the kit: o as it is
+  const AERO3 = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'];
+  function split(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o) || o.aero === undefined) return o;
+    const out = Object.assign({}, o), a = o.aero; delete out.aero;
+    for (const id of AERO3) {
+      if (Array.isArray(a)) out[id] = (Array.isArray(out[id]) ? out[id] : []).concat(a).filter((n, i, L) => L.indexOf(n) === i);
+      else if (!(out[id] >= 1)) out[id] = a;
+    }
+    return out;
+  }
   // a car's fitted parts as a vehicle can show them: an object of the elements DELI knows, options 1..16 (M: only those it has a mount for)
   function clean(deli, M) {
     const out = {}; if (!deli || typeof deli !== 'object') return out;
+    deli = split(deli);
     const mounts = M && M.def && M.def.mounts;
     for (const id of Object.keys(deli)) { const m = Math.round(+deli[id]), n = EL[id] && m >= 1 && m <= 16 ? near(id, m) : 0; if (n && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
     return out;
@@ -430,5 +443,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, split, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();

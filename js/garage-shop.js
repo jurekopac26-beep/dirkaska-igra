@@ -14,7 +14,7 @@
   'use strict';
   // (the elements: their short names in the menu, the upgrade each counts toward)
   const SHOWN = { gume: [['Gume', 'Tyres'], 'gume'], platisca: [['Platišča', 'Rims'], ''], auspuh: [['Auspuh', 'Exhaust'], 'motor'], krilo: [['Zadnje krilo', 'Rear wing'], 'aero'],
-    aero: [['Aero paket', 'Aero kit'], 'aero'], filter_zraka: [['Filter zraka', 'Air filter'], 'motor'], cip: [['Čip', 'ECU chip'], 'motor'], turbo: [['Turbo', 'Turbo'], 'motor'],
+    spojler_spredaj: [['Sprednji spojler', 'Front spoiler'], 'aero'], spojler_strani: [['Stranski spojler', 'Side spoiler'], 'aero'], spojler_zadaj: [['Zadnji spodnji spojler', 'Lower rear spoiler'], 'aero'], filter_zraka: [['Filter zraka', 'Air filter'], 'motor'], cip: [['Čip', 'ECU chip'], 'motor'], turbo: [['Turbo', 'Turbo'], 'motor'],
     akumulator: [['Lahek akumulator', 'Light battery'], ''], vzmeti: [['Vzmeti', 'Springs'], ''], amortizerji: [['Amortizerji', 'Dampers'], ''], stabilizatorji: [['Stabilizatorji', 'Anti-roll bars'], ''],
     zavore: [['Zavore', 'Brakes'], 'zavore'], zamasek: [['Zamašek', 'Fuel cap'], ''], dim_gum: [['Dim gum', 'Tyre smoke'], ''], barva: [['Barva', 'Paint'], ''],
     // (the cabinet's drawers, sklop 6d: looks only)
@@ -62,7 +62,11 @@
   // bars: B859, the user's choice 25. 12. 2026), all by the same carK. FLAT: the elements that keep the shop's price on every
   // car: none
   const FLAT = {};
-  const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1]; return FLAT[el] ? p : forCar(p, id); };
+  // (the front, the side and the lower rear spoiler of one step together cost on every car what the aero kit they were split from did, 26. 12.
+  // 2026: the lower rear one takes what the rounding of the three leaves)
+  const base = (el, t, j) => EL[el].c[t][1][j][1], REST = ['spojler_spredaj', 'spojler_strani'];
+  const full = (el, t, j, id) => { const p = base(el, t, j); if (FLAT[el]) return p; if (el !== 'spojler_zadaj') return forCar(p, id);
+    return forCar(REST.reduce((s, e) => s + base(e, t, j), p), id) - REST.reduce((s, e) => s + forCar(base(e, t, j), id), 0); };
   const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
   // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:
   // { element: [t, j] } }, or null (the tyres: the cheapest of that category; the rest: at most one option of each element that counts
@@ -137,7 +141,7 @@
     for (const [el, v] of out || []) { car.have[el] = (car.have[el] || []).filter(n => n !== num(el, v)); if (!car.have[el].length) delete car.have[el]; } };
   // the car as the garage would open it (js/garage.js fromCareer): g what the career keeps of it (or none), U its four levels
   function ownCar(g, U, id) {
-    const car = { parts: {}, have: {} }, D = isO(g) && isO(g.deli) ? g.deli : {}, H = isO(g) && isO(g.have) ? g.have : {};
+    const car = { parts: {}, have: {} }, D = split(isO(g) && isO(g.deli) ? g.deli : {}), H = split(isO(g) && isO(g.have) ? g.have : {});
     for (const el in D) if (known(el, D[el])) car.parts[el] = at(el, D[el]);
     for (const el in H) if (Array.isArray(H[el])) for (const n of H[el]) if (known(el, n)) add(car, { [el]: at(el, n) });
     add(car, car.parts);
@@ -159,8 +163,13 @@
   // once to the ones that stand for them (at: never worse), and its levels raised to what they now give, never lowered: nothing bought is
   // lost. garage.stirje: done (a second time changes nothing either way)
   const heir = (id) => { const M = Core.MODELS.find(m => m.id === id); return M ? Core.heirOf(M).id : id; };
+  // (the aero kit split in three 26. 12. 2026, the front, side and lower rear spoiler: who has it has all three at its step, DELI.split; a
+  // save already four a kind keeps its levels, only the kit's own entry goes over)
+  const split = (o) => typeof DELI !== 'undefined' && DELI.split ? DELI.split(o) : o;
   function four(c) {
-    const g = isO(c) && isO(c.garage) ? c.garage : null; if (!g || g.stirje || !isO(g.cars)) return c;
+    const g = isO(c) && isO(c.garage) ? c.garage : null; if (!g || !isO(g.cars)) return c;
+    for (const id of Object.keys(g.cars)) { const k = g.cars[id]; if (isO(k)) for (const s of ['deli', 'have']) if (isO(k[s])) k[s] = split(k[s]); }
+    if (g.stirje) return c;
     for (const id of Object.keys(g.cars)) { const k = g.cars[id]; if (!isO(k)) continue;
       const D = isO(k.deli) ? k.deli : {}, H = isO(k.have) ? k.have : {}, car = { parts: {}, have: {} };
       for (const el of Object.keys(H)) if (Array.isArray(H[el])) for (const n of H[el]) if (known(el, n)) add(car, { [el]: at(el, n) });
