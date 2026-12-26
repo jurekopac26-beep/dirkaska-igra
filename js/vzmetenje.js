@@ -53,22 +53,67 @@ const Vzmetenje = (function () {
     return w;
   }
   // the kerb's width at a place: where a kerb begins or ends it runs out over one sample of the track, so that the ground beside it has no step there
+  const at = (T, i) => T.open ? clamp(i, 0, T.N - 1) : (i + T.N) % T.N;
   function kerb(T, q, si) {
-    const K = T.curbS ? T.curbS[si] : T.curb0 || T.curb; if (!K || !T.curbW) return 0;
-    return T.curbW * lerp(K[q.a] ? 1 : 0, K[T.open ? Math.min(T.N - 1, q.a + 1) : (q.a + 1) % T.N] ? 1 : 0, q.t);
+    const K = T.kerbLR ? T.kerbLR[si] : T.curbS ? T.curbS[si] : T.curb0 || T.curb; if (!K || !T.curbW) return 0;
+    return T.curbW * (K[q.a] ? 1 : Math.max(K[at(T, q.a - 1)] ? 1 - q.t : 0, K[at(T, q.a + 1)] ? q.t : 0));
   }
-  function place(T, q, out) {
-    const code = T.surface(q, 'look'), si = q.d > 0 ? 1 : 0; out.code = code; out.p = -1; out.k = 0; out.e = 0;
-    if (code !== 2 && code !== 3 && code !== 5 && code !== 6 && code !== 9) return out;
-    const w = half(T, q), kb = kerb(T, q, si), e = Math.abs(q.d) - w; out.e = e - kb;
-    const mown = T.gmown && T.gmown[si][q.a], makadam = T.def.roadSurface === 'makadam';
-    if (code === 5 || code === 6) out.p = 2;
-    else if (code === 3) {
-      const trap = T.gravW ? T.gravW[si][q.a] : (q.d > 0 ? T.gravR : T.gravL || [])[q.a];
-      out.p = mown ? 0 : T.def.runoffEarth ? 2 : makadam ? 2 : T.def.offSurface === 'gravel' && !trap && !(T.sand) && !DUNES.has(T.def.id) ? 2 : 1;
-    } else out.p = 0;
-    if (e <= 0) { out.k = code === 5 || code === 6 ? 0.45 : 0; return out; }
-    const k = clamp((e - kb - 0.1) / 1.1, 0, 1); out.k = makadam ? 0.45 + 0.55 * k : k;
+  // the kind of ground a surface code stands for at a place: 0 grass, 1 sand, 2 earth and gravel; -1 asphalt, a kerb, paving, setts
+  function kind(T, q, code) {
+    if (code === 5 || code === 6) return 2;
+    if (code !== 3) return code === 2 || code === 9 ? 0 : -1;
+    if (q.k >= 0) {   // (beside a side road the 'cs' physics has gravel; drawn there is what lies beside the road itself)
+      const k = q.k; q.k = -1; code = T.surface(q, 'look'); q.k = k; if (code !== 3) return code === 2 || code === 9 ? 0 : 2;
+    }
+    const D = T.def, si = q.d > 0 ? 1 : 0; if (T.gmown && T.gmown[si][q.a]) return 0;
+    const trap = T.gravW ? T.gravW[si][q.a] : ((si ? T.gravR : T.gravL) || [])[q.a];
+    return D.runoffEarth || D.roadSurface === 'makadam' || (D.offSurface === 'gravel' && !trap && !T.sand && !DUNES.has(D.id)) ? 2 : 1;
+  }
+  // how far a place lies inside its kind of ground p, seen across the road at sample a, t of the way to the next: 0 at the border to asphalt or to another kind,
+  // 1 from WIDE m on. The road's own edge, its kerb's and a side road's are not looked at (place)
+  const WIDE = 1.1;
+  function inside(T, q, p, a, t) {
+    const oa = q.a, ot = q.t, o = q.d, sg = o < 0 ? -1 : 1; q.a = a; q.t = t;
+    const lb = half(T, q) + kerb(T, q, o > 0 ? 1 : 0) + 0.02, v = Math.max(Math.abs(o), lb), is = (w) => { q.d = sg * w; return kind(T, q, T.surface(q, 'look')) === p; };
+    let s = is(v) ? 1 : 0;
+    for (let sd = 1; s > 0 && sd > -2; sd -= 2) {
+      const end = sd > 0 ? WIDE : Math.min(WIDE, v - lb); let lo = 0, hi = 0;
+      for (let n = 1; n < 3 && !hi; n++) { const w = end * n / 2; if (is(v + sd * w)) lo = w; else hi = w; }
+      if (!hi) continue;
+      for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (is(v + sd * m)) lo = m; else hi = m; }
+      s = Math.min(s, lo / WIDE);
+    }
+    q.a = oa; q.t = ot; q.d = o; return s;
+  }
+  // how much of its relief the ground has at a place, so that it has no step where one kind ends and another begins: across the road over WIDE m, along it (there the
+  // track's surface changes at its samples) over the last sample before
+  function inner(T, q, p) {
+    const a = q.a, t = q.t, b = at(T, a - 1), f = at(T, a + 1); let s = inside(T, q, p, a, t);
+    if (s > 0 && b !== a) s *= lerp(inside(T, q, p, b, 1), 1, t);
+    if (s > 0 && f !== a) s *= lerp(1, inside(T, q, p, f, 0), t);
+    return s;
+  }
+  // beside or on a side road (Track.stubs): how far a place lies from the edge of its way (m, up to WIDE): straight past the corner, there as the way's half width goes (Track.stubHw:
+  // the corner's arc and the step where that begins)
+  function mouth(T, q) {
+    const S = T.stubs[q.k], c = q.u < 0 ? 0 : 1, lt = S.lt[c], u = Math.abs(q.u), a = q.st - S.tv[c], w = T.stubHw(S, q.st, q.u), off = u > w; let m = Math.abs(u - w);
+    if (a > lt + WIDE || m < 0.02) return m;
+    const see = (t) => { const g = T.stubHw(S, t, q.u) - u; m = Math.min(m, Math.hypot(t - q.st, Math.max(0, off ? -g : g))); };
+    for (let n = 1; n < 7; n++) { see(q.st + n * 0.2); see(q.st - n * 0.2); }
+    const b = S.tv[c] + (S.th[c] < Math.PI / 2 ? lt - S.cr : lt * Math.cos(S.th[c])); see(b - 1e-6); see(b + 1e-6);
+    return m;
+  }
+  // how much of the ground's relief the road itself has: none on asphalt, a little (LOOSE) on gravel; where a road changes from one to the other (def.surf, def.paved) it grows over
+  // the gravel's first sample, so that there is no step along the road, nor beside it, where the ground goes on from the road's own share
+  const LOOSE = 0.45, isLoose = (T, i) => (i = at(T, i), (T.sf ? T.sf[i] === 5 : T.def.roadSurface === 'makadam' && !(T.pavedAt && T.pavedAt[i])) && !(T.settAt && T.settAt[i]));
+  const road = (T, q) => (T.sf || T.def.roadSurface === 'makadam') && isLoose(T, q.a) ? LOOSE * lerp(isLoose(T, q.a - 1) ? 1 : 0, isLoose(T, q.a + 1) ? 1 : 0, q.t) : 0;
+  // (drawn: for the vertices of the drawn ground, several metres apart and often right on such a border: the relief there without inner)
+  function place(T, q, out, drawn) {
+    const code = T.surface(q, 'look'), p = kind(T, q, code); out.code = code; out.p = p; out.k = 0; out.r = 0; out.e = 0; if (p < 0) return out;
+    const e = Math.abs(q.d) - half(T, q), o = e - kerb(T, q, q.d > 0 ? 1 : 0), r = road(T, q), full = (m) => clamp((m - 0.1) / 1.1, 0, 1); let k = e <= 0 ? 0 : full(o);
+    if (k > 0 && q.k >= 0) { if (!drawn || code !== 5) k = Math.min(k, full(mouth(T, q))); if (code === 5) k *= LOOSE; }
+    const s = k > 0 && !drawn ? k * inner(T, q, p) : k;
+    out.e = o; if (p === 2) out.k = r + (1 - r) * s; else { out.k = s; out.r = r * (1 - s); }
     return out;
   }
 
@@ -155,9 +200,9 @@ const Vzmetenje = (function () {
         const q = T.query(x, z, hi, _q), r = y - plane(T, q); if (!(r > -3 && r < 2)) continue;
         rel[v] = r; any = true;
         if (look && !hard) {
-          const pl = place(T, q, _o); if (pl.p < 0) continue;
-          const k = pl.k * clamp((NEAR - Math.abs(q.d)) / 20, 0, 1) * (whole ? clamp((3 - Math.abs(r)) / 2, 0, 1) : clamp((0.35 - r) / 0.2, 0, 1) * clamp((1.5 + r) / 0.8, 0, 1)); if (k <= 0) continue;   // (a mesh of paths and things in one: only what lies on the ground)
-          w = w || new Uint8Array(n * 4); w[v * 4 + pl.p] = Math.round(k * 255);
+          const pl = place(T, q, _o, true); if (pl.p < 0) continue;
+          const f = clamp((NEAR - Math.abs(q.d)) / 20, 0, 1) * (whole ? clamp((3 - Math.abs(r)) / 2, 0, 1) : clamp((0.35 - r) / 0.2, 0, 1) * clamp((1.5 + r) / 0.8, 0, 1)); if (f <= 0 || !(pl.k > 0 || pl.r > 0)) continue;   // (a mesh of paths and things in one: only what lies on the ground)
+          w = w || new Uint8Array(n * 4); w[v * 4 + pl.p] = Math.round(pl.k * f * 255); if (pl.r > 0) w[v * 4 + 2] = Math.round(pl.r * f * 255);
         }
         if ((v & 255) === 255 && now() - t0 > 8) { yield; t0 = now(); }
       }
@@ -169,7 +214,7 @@ const Vzmetenje = (function () {
       if (gi > 65000) continue;
       for (let t = 0; t < m; t++) {
         const a = ia ? ia[t * 3] : t * 3, b = ia ? ia[t * 3 + 1] : t * 3 + 1, c = ia ? ia[t * 3 + 2] : t * 3 + 2;
-        if (rel[a] > 2 || rel[b] > 2 || rel[c] > 2 || Math.max(rel[a], rel[b], rel[c]) < -0.7 || Math.min(rel[a], rel[b], rel[c]) > 0.3) continue;
+        if (rel[a] > 2 || rel[b] > 2 || rel[c] > 2 || Math.max(rel[a], rel[b], rel[c]) < -0.9 || Math.min(rel[a], rel[b], rel[c]) > 0.55) continue;
         const ax = pa[a * ps], az = pa[a * ps + 2], bx = pa[b * ps], bz = pa[b * ps + 2], cx = pa[c * ps], cz = pa[c * ps + 2];
         const x0 = Math.floor(Math.min(ax, bx, cx) / CG), x1 = Math.floor(Math.max(ax, bx, cx) / CG), z0 = Math.floor(Math.min(az, bz, cz) / CG), z1 = Math.floor(Math.max(az, bz, cz) / CG);
         if ((x1 - x0 + 1) * (z1 - z0 + 1) > 400) continue;
@@ -185,7 +230,7 @@ const Vzmetenje = (function () {
     g.next = g.next.slice(0, g.n); g.tri = g.tri.slice(0, g.n); g.geo = g.geo.slice(0, g.n); st.tris = g.n; st.ms = now() - t1; G = g;
     if (typeof SlediTal !== 'undefined') SlediTal.ready();   // (the tracks' mesh, js/sledi-tal.js: empty, its program ready behind the loading screen)
   }
-  // the drawn ground's own height at a place, relative to y (the plane driven on there): the highest surface within -0.7 .. +0.2 m of it, null where none is drawn
+  // the drawn ground's own height at a place, relative to y (the plane driven on there): the highest surface within -0.9 .. +0.55 m of it, null where none is drawn
   let topHard = false, topDry = false, topGx = 0, topGz = 0;   // (top: the surface it found is asphalt; it is painted earth or dry grass, not green; its slope)
   function top(T, x, z, y) {
     topHard = topDry = false; topGx = topGz = 0; if (!G || G.T !== T) return null; let i = G.head.get(ck(Math.floor(x / CG), Math.floor(z / CG))), best = null; if (i === undefined) return null;
@@ -194,7 +239,7 @@ const Vzmetenje = (function () {
       const ax = p[a] - x, az = p[a + 2] - z, bx = p[b] - x, bz = p[b + 2] - z, cx = p[c] - x, cz = p[c + 2] - z;
       const wa = bx * cz - cx * bz, wb = cx * az - ax * cz, wc = ax * bz - bx * az, sum = wa + wb + wc; if (sum === 0) continue;
       const e = -1e-4 * Math.abs(sum); if (sum > 0 ? wa < e || wb < e || wc < e : wa > -e || wb > -e || wc > -e) continue;
-      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y; if (r > -0.7 && r < 0.2 && (best === null || r > best)) {
+      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y; if (r > -0.9 && r < 0.55 && (best === null || r > best)) {
         best = r; topHard = o.hard; if (o.ca) { const q = o.ca, i0 = a / s * o.cs, i1 = b / s * o.cs, i2 = c / s * o.cs; topDry = q[i0 + 1] + q[i1 + 1] + q[i2 + 1] < 1.04 * (q[i0] + q[i1] + q[i2]); }
         topGx = ((bz - cz) * p[a + 1] + (cz - az) * p[b + 1] + (az - bz) * p[c + 1]) / sum; topGz = ((cx - bx) * p[a + 1] + (ax - cx) * p[b + 1] + (bx - ax) * p[c + 1]) / sum;
       }
@@ -265,20 +310,19 @@ const Vzmetenje = (function () {
 
   // ---- a car's wheels and body in this frame (render.js updateCars, after its own pose: the body's lean and dive stay as they are, this comes on top)
   const _w = [{}, {}, {}, {}], _g1 = [0, 0, 0, 0], _pl = {}, U = [0, 1, 2, 3].map(() => ({ c: null, x: 0, z: 0, p: -1, e: 0, y: 0, gx: 0, gz: 0, hard: false, dry: false }));
-  function under(T, c, k, x, z) {   // the ground a wheel stands on at a place, from the plane driven on
+  function under(T, c, k, x, z, was) {   // the ground a wheel stands on at a place, from the plane driven on (was: the drawn ground it was on just before, for a gap in it)
     const q = T.query(x, z, c.wq && c.wq[k] && c.wq[k].a >= 0 ? c.wq[k].a : c.q ? c.q.a : -1, _w[k]), pl = place(T, q, _pl), code = pl.code, u = U[k];
-    u.c = c; u.x = x; u.z = z; u.p = -1;
+    u.c = c; u.x = x; u.z = z; u.p = -1; u.t = 0;
     if (code === 0 || code === 7 || code === 8) return 0;
-    const y = plane(T, q), t = top(T, x, z, y);
-    u.p = pl.p; u.e = pl.e; u.y = y + (t === null ? -0.05 * pl.k : t); u.gx = topGx; u.gz = topGz; u.hard = t !== null && topHard; u.dry = t !== null && topDry;
-    if (code === 4) return clamp(t === null ? 0 : t, 0, 0.05);
-    if (code === 1) return clamp(t === null ? 0.05 : t, 0, 0.1) + 0.006 * Math.sin((q.s || 0) * TAU / 0.9);   // (a kerb: its own height and its teeth, by the place)
-    const base = clamp(t === null ? (pl.p === 1 ? 0.03 : -0.05) * pl.k : t, -0.25, 0.12);
-    return pl.p < 0 || (t !== null && topHard) ? base : base + pl.k * (height(pl.p, x, z) - SINK[kindOf(pl.p)]);
+    const y = plane(T, q), found = top(T, x, z, y), t = found !== null ? found : was !== undefined ? was : code === 1 ? 0.05 : code === 4 ? 0 : (pl.p === 1 ? 0.03 : -0.05) * pl.k;
+    u.p = pl.p; u.e = pl.e; u.t = t; u.y = y + t; u.gx = topGx; u.gz = topGz; u.hard = found !== null && topHard; u.dry = found !== null && topDry;
+    if (code === 4) return clamp(t, -0.35, 0.2);   // (paving: up to the real height of a raised pavement)
+    if (code === 1) return clamp(t, -0.06, 0.12) + 0.006 * Math.sin((q.s || 0) * TAU / 0.9);   // (a kerb: its own height and its teeth, by the place)
+    return pl.p < 0 || u.hard ? t : t + pl.k * (height(pl.p, x, z) - SINK[kindOf(pl.p)]) + (pl.r > 0 ? pl.r * (height(2, x, z) - SINK.soil) : 0);
   }
   // the ground drawn under a wheel, for the tracks it leaves there (js/sledi-tal.js): what lies there (p), how far past the road's edge (e), its height (y) and slope (gx, gz)
   function spot(T, c, k, x, z) { const u = U[k]; if (u.c !== c || u.x !== x || u.z !== z) under(T, c, k, x, z); return u; }
-  function state(v, c) { const P = params(c.m, c.deli), E = v.kit && v.kit.E, gap = E && E.W && E.W.gap; if (gap > 0) P.up = Math.min(P.up, Math.max(0.015, gap)); return { P, g: [0, 0, 0, 0], b: [0, 0, 0, 0], s: [0, 0, 0, 0], x: 1e9, z: 0, y: 0, vy: 0, air: false, on: false, mean: 0 }; }
+  function state(v, c) { const P = params(c.m, c.deli), E = v.kit && v.kit.E, gap = E && E.W && E.W.gap; if (gap > 0) P.up = Math.min(P.up, Math.max(0.015, gap)); return { P, g: [0, 0, 0, 0], b: [0, 0, 0, 0], s: [0, 0, 0, 0], x: 1e9, z: 0, t: [0, 0, 0, 0], y: 0, vy: 0, air: false, on: false, mean: 0 }; }
   const base = (w) => w.userData.vy0 === undefined ? w.userData.vy0 = w.position.y : w.userData.vy0;
   function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); if (v.vzw) v.vzw.u.set(0, 0, 0, 0); }
   function car(v, c, T, x, y, z, h, dt, off) {
@@ -287,8 +331,8 @@ const Vzmetenje = (function () {
     const ch = Math.cos(h), sh = Math.sin(h), tw = M.wid * 0.43, go = Math.hypot(x - S.x, z - S.z), jump = go > 4, air = !!c.air, hang = air ? Math.min(0, (c.roadY == null ? c.y : c.roadY) - c.y) : 0;
     const f = jump ? 1 : 1 - Math.exp(-(go + 0.02) / 0.22);
     for (let k = 0; k < 4; k++) {
-      const lx = k < 2 ? M.a : -M.b, lz = k & 1 ? tw : -tw, g = under(T, c, k, x + lx * ch - lz * sh, z + lx * sh + lz * ch) + hang;
-      _g1[k] = S.g[k] + (g - S.g[k]) * (air ? 1 : f);
+      const lx = k < 2 ? M.a : -M.b, lz = k & 1 ? tw : -tw, g = under(T, c, k, x + lx * ch - lz * sh, z + lx * sh + lz * ch, jump ? undefined : S.t[k]) + hang;
+      _g1[k] = S.g[k] + (g - S.g[k]) * (air ? 1 : f); S.t[k] = U[k].t;
     }
     if (jump) for (let k = 0; k < 4; k++) { S.b[k] = S.g[k] = _g1[k]; S.s[k] = 0; }
     else {

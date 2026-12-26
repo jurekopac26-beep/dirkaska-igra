@@ -1,8 +1,8 @@
 // The uneven ground beside the road and the cars' springs (js/vzmetenje.js) and the tracks left there (js/sledi-tal.js), without a browser:
 // one height of the ground for the drawing and for the wheels, wheels that follow it, springs that settle, nothing moving on level asphalt, and
 // a race that never notices any of it (the same race drawn with and without it: tests/browser/vzmetenje.test.mjs).
-//   node tests/vzmetenje.test.js
-// @run 60 s
+//   node tests/vzmetenje.test.js        PROGE=harju:grass,tapini:makadam node tests/vzmetenje.test.js   (part 5 on other tracks: what lies beside the road there)
+// @run 90 s
 // @run with ^js/(vzmetenje|sledi-tal)\.js$
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -87,15 +87,19 @@ const one = alone(), two = alone(), V = one.V;
 
 // ---- 5. on real tracks: the drawn ground, and a car driven over it
 const C = loadCore();
-for (const [id, kinds] of [['spa', 'grass'], ['kagerod', 'sand'], ['katu', 'makadam']]) {
+for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(x => x.split(':')) : [['spa', 'grass'], ['kagerod', 'sand'], ['katu', 'grass'], ['pikesg', 'makadam'], ['kildare', 'grass'], ['koli', 'makadam']])) {
   const t0 = Date.now(), { T, scene, THREE, ctx } = buildWorld(C, id), G = vm.runInContext(src('vzmetenje.js') + '\n;Vzmetenje', ctx, { filename: 'vzmetenje.js' }), q = {}, b = {}, pl = {}, ds = T.len / T.N;
   scene.updateMatrixWorld && scene.updateMatrixWorld();
   for (const _ of G.ground({ root: scene }, T, false)) ;
   const half = (i, sd) => (T.wa ? T.wa[i] : T.w), plane = (Q) => T.yAt(Q) + (T.bank ? T.bankAt(Q.s, Q.d, b).dy : 0);
   const spot = (s, d) => { const f = ((s / ds) % T.N + T.N) % T.N, i = Math.floor(f), j = (i + 1) % T.N, t = f - i, dh = Math.atan2(Math.sin(T.hd[j] - T.hd[i]), Math.cos(T.hd[j] - T.hd[i])); const x = T.px[i] + (T.px[j] - T.px[i]) * t, z = T.pz[i] + (T.pz[j] - T.pz[i]) * t, nx = T.nx[i] + (T.nx[j] - T.nx[i]) * t, nz = T.nz[i] + (T.nz[j] - T.nz[i]) * t; return { i, x: x + nx * d, z: z + nz * d, h: T.hd[i] + dh * t }; };
 
-  // the drawn ground as the module knows it against every triangle of the world's meshes
-  const pts = []; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(40 / ds))) for (const sg of [1, -1]) for (const o of [0.7, 1.5, 3, 5]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + o)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if (P.p < 0 || Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - o) > 0.4) continue; const y = plane(q); pts.push({ x: p.x, z: p.z, y, o, mine: G.top(T, p.x, p.z, y), hard: G.hard, best: null, name: '' }); }
+  // by the physics: is the road gravel at a sample (def.surf: some roads change from asphalt to gravel and back); can a car get to a place (the barriers)
+  const loose = Array.from({ length: T.N }, (_, i) => { T.query(T.px[i], T.pz[i], i, q); const c = T.surface(q); return c === 5 || c === 6; }), gravel = loose.every(Boolean), changes = loose.map((v, i) => i).filter(i => i > 3 && i < T.N - 6 && loose[i] !== loose[i + 1]);
+  const inside = (Q) => Math.abs(Q.d) + 0.25 <= (Q.d > 0 ? Q.br : Q.bl), relief = (P, x, z) => (P.p < 0 ? 0 : P.k * (G.height(P.p, x, z) - (P.p === 1 ? G.SINK.sand : P.p === 2 ? G.SINK.soil : G.winter ? G.SINK.snow : G.SINK.grass)) + (P.r > 0 ? P.r * (G.height(2, x, z) - G.SINK.soil) : 0));
+
+  // the drawn ground as the module knows it against every triangle of the world's meshes, and a wheel standing on it, however deep or high beside the road that ground lies
+  const pts = []; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(40 / ds))) for (const sg of [1, -1]) for (const o of [0.7, 1.5, 3, 5]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + o)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if ((P.p < 0 && P.code !== 4) || !inside(q) || Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - o) > 0.4) continue; const y = plane(q); pts.push({ x: p.x, z: p.z, y, o, r: relief(P, p.x, p.z), mine: G.top(T, p.x, p.z, y), hard: G.hard, w: G.under(T, { q: { a: q.a } }, 0, p.x, p.z), best: null, name: '' }); }
   const CG = 6, cells = new Map(), key = (a, c) => (a + 32768) * 65536 + c + 32768; for (const p of pts) { const k = key(Math.floor(p.x / CG), Math.floor(p.z / CG)); (cells.get(k) || cells.set(k, []).get(k)).push(p); }
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry || !o.geometry.attributes.position) return; const e = o.matrixWorld.elements; if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1) return;
@@ -105,21 +109,29 @@ for (const [id, kinds] of [['spa', 'grass'], ['kagerod', 'sand'], ['katu', 'maka
       const x0 = Math.floor(Math.min(ax, bx, cx) / CG), x1 = Math.floor(Math.max(ax, bx, cx) / CG), z0 = Math.floor(Math.min(az, bz, cz) / CG), z1 = Math.floor(Math.max(az, bz, cz) / CG); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 2500) continue;
       for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) for (const p of cells.get(key(u, v)) || []) {
         const wa = (bx - p.x) * (cz - p.z) - (cx - p.x) * (bz - p.z), wb = (cx - p.x) * (az - p.z) - (ax - p.x) * (cz - p.z), wc = (ax - p.x) * (bz - p.z) - (bx - p.x) * (az - p.z), S = wa + wb + wc; if (!S || (S > 0 ? wa < 0 || wb < 0 || wc < 0 : wa > 0 || wb > 0 || wc > 0)) continue;
-        const y = (P[i0 + 1] * wa + P[i1 + 1] * wb + P[i2 + 1] * wc) / S + e[13] - p.y; if (y > -0.7 && y < 0.2 && (p.best === null || y > p.best)) { p.best = y; p.name = o.name; }
+        const y = (P[i0 + 1] * wa + P[i1 + 1] * wb + P[i2 + 1] * wc) / S + e[13] - p.y; if (y > -0.9 && y < 0.55 && (p.best === null || y > p.best)) { p.best = y; p.name = o.name; }
       }
     }
   });
   const known = pts.filter(p => p.mine !== null && p.best !== null), off = known.filter(p => Math.abs(p.mine - p.best) > 0.02);
   check(`${id}: the ground under a wheel is the drawn ground (${kinds})`, known.length > pts.length * 0.75 && off.length <= known.length * 0.08, `${known.length} of ${pts.length} places, ${off.length} more than 2 cm off, the rest ${cm(rms(known.filter(p => !off.includes(p)).map(p => p.mine - p.best)))}`);
 
-  // across the road's edge: the relief starts from nothing at the asphalt and grows without a step (a gravel road has a little of it on the road itself)
-  const asphalt = T.def.roadSurface !== 'makadam';
-  let jump = 0, edge = 0, rows = 0; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(25 / ds))) for (const sg of [1, -1]) { let last = null; rows++; for (let o = -0.4; o < 3; o += 0.02) { const p = spot(i * ds, sg * (half(i) + o)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl), r = P.p < 0 ? 0 : P.k * (G.height(P.p, p.x, p.z) - (P.p === 1 ? G.SINK.sand : P.p === 2 ? G.SINK.soil : G.SINK.grass)); if (P.p >= 0 && P.e < 0.02) edge = Math.max(edge, Math.abs(r)); if (last && last.p === P.p) jump = Math.max(jump, Math.abs(r - last.r)); last = { r, p: P.p }; } }
-  check(`${id}: from the ${asphalt ? 'asphalt' : 'gravel road'} into the relief without a step`, (edge < 0.012 || !asphalt) && jump < 0.012, `at the edge ${cm(edge)}, in 2 cm at most ${cm(jump)}, ${rows} places`);
+  const wrong = known.filter(p => Math.abs(p.w - (p.hard ? 0 : p.r) - p.best) > 0.02);
+  check(`${id}: a wheel stands on that ground wherever a car can get to`, wrong.length <= known.length * 0.08, `the ground lies ${cm(Math.min(...known.map(p => p.best)))} … ${cm(Math.max(...known.map(p => p.best)))} from the plane driven on, ${wrong.length} more than 2 cm off`);
+
+  // across the road's edge: the relief starts from nothing at the asphalt and grows without a step (a gravel road has a little of it on the road itself), also from one kind of ground into another and into paving
+  // (on a bend the game's own query can jump to another sample of the road: such neighbours are not compared)
+  let jump = 0, edge = 0, rows = 0; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(25 / ds))) for (const sg of [1, -1]) { let last = null; rows++; for (let o = -0.4; o < 3; o += 0.02) { const p = spot(i * ds, sg * (half(i) + o)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl), r = relief(P, p.x, p.z), at = q.a + q.t; if (P.p >= 0 && P.e < 0.02 && !loose[i]) edge = Math.max(edge, Math.abs(r)); if (last && Math.abs(at - last.at) * ds < 0.05) jump = Math.max(jump, Math.abs(r - last.r)); last = { r, at }; } }
+  check(`${id}: from the ${gravel ? 'gravel road' : 'asphalt'} into the relief without a step`, edge < 0.012 && jump < 0.012, `${gravel ? '' : `at the asphalt's edge ${cm(edge)}, `}in 2 cm at most ${cm(jump)}, ${rows} places`);
+  if (changes.length) {   // along the road, where it changes from asphalt to gravel or back: on it, at its edge and beside it
+    let step = 0; for (const i of changes) for (const sg of [1, -1]) for (const o of [-half(i), -0.3, 0.05, 0.3, 1.5]) { let last = null; for (let s = (i - 2) * ds; s < (i + 4) * ds; s += 0.02) { const p = spot(s, sg * (half(i) + o)); T.query(p.x, p.z, p.i, q); const P = G.place(T, q, pl), r = relief(P, p.x, p.z), at = q.a + q.t; if (last && Math.abs(at - last.at) * ds < 0.05) step = Math.max(step, Math.abs(r - last.r)); last = { r, at }; } }
+    check(`${id}: where the road changes from asphalt to gravel and back there is no step either`, step < 0.012, `in 2 cm at most ${cm(step)}, ${changes.length} changes`);
+  }
 
   // a car of three kinds driven beside the road at 14 m/s, then back on the asphalt. Nothing of it or of the track is written to
   const wheel = (x, y, z) => ({ position: { x, y, z }, userData: {} }), locked = (o) => new Proxy(o, { set(t, k) { throw new Error('written: ' + String(k)); } });
-  const best = (() => { let L = null; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(10 / ds))) for (const sg of [1, -1]) { let ok = 0; for (let m = 0; m <= 70; m += 5) { const j = (i + Math.round(m / ds)) % T.N, p = spot(j * ds, sg * (half(j) + (T.curbW || 0) + 2.6)); T.query(p.x, p.z, j, q); const P = G.place(T, q, pl), y = plane(q), t = G.top(T, p.x, p.z, y); if ((kinds === 'sand' ? P.p === 1 : kinds === 'grass' ? P.p === 0 : P.p === 2) && P.k > 0.9 && t !== null && !G.hard && Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - 2.6) < 0.4) ok++; } if (!L || ok > L.ok) L = { ok, i, sg }; } return L; })();
+  const best = (() => { let L = null; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(10 / ds))) for (const sg of [1, -1]) { let ok = 0; for (let m = 0; m <= 70; m += 5) { const j = (i + Math.round(m / ds)) % T.N, p = spot(j * ds, sg * (half(j) + (T.curbW || 0) + 2.6)); T.query(p.x, p.z, j, q); const P = G.place(T, q, pl), y = plane(q), t = G.top(T, p.x, p.z, y); if ((kinds === 'sand' ? P.p === 1 : kinds === 'grass' ? P.p === 0 : P.p === 2) && P.k > 0.9 && t !== null && !G.hard && inside(q) && Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - 2.6) < 0.4) ok++; } if (!gravel) for (let m = 105; m <= 152; m += 3) if (loose[(i + Math.round(m / ds)) % T.N]) ok = 0; if (!L || ok > L.ok) L = { ok, i, sg }; } return L; })();
+  let from = 0; while (loose.slice(from, from + Math.ceil(68 / ds)).some(Boolean)) from++;
   for (const cat of ['dirkalni', 'reli', 'teren']) {
     const M = { cat, sway: cat === 'teren' ? 1.4 : 1, a: 1.35, b: 1.35, wid: 1.85, rw: 0.33, id: 'x' }, tw = M.wid * 0.43, W = [wheel(M.a, M.rw, -tw), wheel(M.a, M.rw, tw), wheel(-M.b, M.rw, -tw), wheel(-M.b, M.rw, tw)];
     const v = { wf: [W[0], W[1]], wr: [W[2], W[3]], wm: [], bodyG: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }, body: null, vzw: null, kit: null, wheelOff: null, vz: null };
@@ -138,10 +150,10 @@ for (const [id, kinds] of [['spa', 'grass'], ['kagerod', 'sand'], ['katu', 'maka
     check(`${id}, ${cat}: nothing written to the car`, !wrote, wrote || undefined);
     check(`${id}, ${cat}: every wheel stays on the ground, neither over it nor through it`, gap.length > 400 && gap.every(g => g < 0.05 && g > -0.10) && rms(gap) < 0.05, `${gap.length} wheels, ${cm(Math.min(...gap))} … ${cm(Math.max(...gap))}`);
     check(`${id}, ${cat}: the wheels move in the body and the body leans`, rms(lift) > (cat === 'dirkalni' ? 0.004 : 0.012) && most(tilt) > 0.008 && most(tilt) < 0.16, `wheel ${cm(rms(lift))}, lean up to ${(most(tilt) * 57.3).toFixed(1)}°`);
-    if (!asphalt) { check(`${id}, ${cat}: on the gravel road the wheels work less than beside it`, most(calm) > 0.002 && most(calm) < 0.06, cm(most(calm))); continue; }
+    if (gravel) { check(`${id}, ${cat}: on the gravel road the wheels work less than beside it`, most(calm) > 0.002 && most(calm) < 0.06, cm(most(calm))); continue; }
     check(`${id}, ${cat}: back on the asphalt it comes to rest`, most(calm) < 0.001, cm(most(calm)));
     const v2 = { ...v, wf: [wheel(M.a, M.rw, -tw), wheel(M.a, M.rw, tw)], wr: [wheel(-M.b, M.rw, -tw), wheel(-M.b, M.rw, tw)], bodyG: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }, vz: null };
-    let moved = 0; for (let k = 0; k < 200; k++) { const p = spot(k * 0.3, 0); T.query(p.x, p.z, p.i, state.q); state.y = state.roadY = plane(state.q); v2.bodyG.position.y = 0; v2.bodyG.rotation.x = v2.bodyG.rotation.z = 0; G.car(v2, c, T, p.x, state.y, p.z, p.h, 1 / 60, false); for (const w of [...v2.wf, ...v2.wr]) moved = Math.max(moved, Math.abs(w.position.y - M.rw)); moved = Math.max(moved, Math.abs(v2.bodyG.position.y), Math.abs(v2.bodyG.rotation.x), Math.abs(v2.bodyG.rotation.z)); }
+    let moved = 0; for (let k = 0; k < 200; k++) { const p = spot(from * ds + 3 + k * 0.3, 0); T.query(p.x, p.z, p.i, state.q); state.y = state.roadY = plane(state.q); v2.bodyG.position.y = 0; v2.bodyG.rotation.x = v2.bodyG.rotation.z = 0; G.car(v2, c, T, p.x, state.y, p.z, p.h, 1 / 60, false); for (const w of [...v2.wf, ...v2.wr]) moved = Math.max(moved, Math.abs(w.position.y - M.rw)); moved = Math.max(moved, Math.abs(v2.bodyG.position.y), Math.abs(v2.bodyG.rotation.x), Math.abs(v2.bodyG.rotation.z)); }
     check(`${id}, ${cat}: on the asphalt from the start nothing moves, to the bit`, moved === 0, moved || undefined);
   }
   console.log(`     (${id}: ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
