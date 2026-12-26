@@ -114,6 +114,14 @@ const pts2 = (p) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push
     sk.zid.length === 1 && len(W) > 110 && len(W) < 130 && sum(sk.fence2) > 500 && sum(C) > 300 && F > 10 && Math.min(D[0], D[1], D[3]) > 40 && D[2] > 20,
     `wall ${Math.round(len(W))} m, fences ${Math.round(sum(sk.fence2))} m, roads ${Math.round(sum(C))} m, fields ${F.toFixed(1)} ha; the nearest ${D.map(d => d.toFixed(0)).join(', ')} m off`);
 }
+// 5d. the heath (OSM natural=heath) and what the world plants on it: three outlines, the nearest 10-40 m from the road's middle, none reaching the asphalt; the heather, the plantations' floor
+// and the young trees at their edge in js/world-silkeborg.js, each on random draws of its own (the trees that stood before stay where they are), no flowers in the winter
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-silkeborg.js'), 'utf8'), R = def.sk.resa, off = R.map(p => Math.min(...pts2(p).map(([x, z]) => near(x, z).off))), seeds = [...src.matchAll(/\brng\((\d+)\)/g)].map(m => m[1]);
+  check('the heath: 3 outlines, the nearest 10-40 m from the road\'s middle, none on the road; the heather, the forest floor and the young trees on their own random draws, no flowers in the winter',
+    R.length === 3 && Math.min(...off) > 10 && Math.min(...off) < 40 && /function heather\(/.test(src) && /winter \? 0 : resaCvet/.test(src) && /IGLICE/.test(src) && ['9137', '4421'].every(s => seeds.filter(q => q === s).length === 1),
+    `${off.map(o => o.toFixed(0)).join(', ')} m off, seeds ${seeds.join(', ')}`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);

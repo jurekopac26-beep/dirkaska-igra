@@ -74,6 +74,7 @@
   const nordic = (f, c, u0, u1, v0, v1) => ({ grid: [[0, u0, u1, 1], [0, v0, v1, 1], [[f, c, f], [c, c, c], [f, c, f]]] });   // (a Nordic cross: World.flagMesh's grid, the cross c from u0 to u1 along the flag (0 at the pole) and from v0 to v1 down it, the field f)
   const DK = nordic([0.78, 0.06, 0.16], [0.95, 0.95, 0.94], 12 / 37, 16 / 37, 12 / 28, 16 / 28);   // the Danish flag: a white Nordic cross on red
 
+  const IGLICE = [1.12, 0.68, 1.05], MAH = [0.8, 0.78, 0.7];   // (multiples of the grass picture's colour: the needle litter and the moss under the plantations; estimates)
   // the sand round the circuit (def.sk.sand: OSM outlines) as a soft mask, 4 m cells: 0 outside .. 1 inside, a cell's blur at the edges;
   // the heath by the lap (def.sk.resa: OSM's natural=heath) the same way: its own edge, finer than the land cover's 16 m cells
   const skSand = (def) => skMask((def.sk && def.sk.sand) || []), skHeath = (def) => skMask((def.sk && def.sk.resa) || []);
@@ -123,6 +124,16 @@
       for (const f of sk.drevored || []) for (let k = 2; k < f.length; k += 2) {   // the row of trees by the car parks (natural=tree_row; no species in OSM: birches, every 8 m, estimates)
         const dx = f[k] - f[k - 2], dz = f[k + 1] - f[k - 1], n = Math.max(1, Math.round(Math.hypot(dx, dz) / 8));
         for (let q = 0; q < n; q++) { const h = 8 + R() * 3; out.push([f[k - 2] + dx * (q + 0.5) / n, f[k - 1] + dz * (q + 0.5) / n, 2, h, h * 0.62]); }
+      }
+      // the edge of the plantations (the land cover's, as OSM's landuse=forest): young pines and birches seeded in it, 2-5 m high, in loose
+      // groups before the tall trunks (their places inside the edge, sizes and kinds are estimates)
+      const E = rng(4421), P = API.NR, heath = skHeath(API.T.def), tar = onLines(sk.pads), G = 3.6, seen = new Set(), T = API.T;
+      for (let i = 0; i < T.N; i += 2) for (const s of [-1, 1]) for (let o = 4; o < 60; o += 3) {
+        const d = s * ((s > 0 ? T.br : T.bl)[i] + o), u = Math.round((T.px[i] + T.nx[i] * d) / G), v = Math.round((T.pz[i] + T.nz[i] * d) / G), key = u + ',' + v; if (seen.has(key)) continue; seen.add(key);
+        const x = u * G + (E() - 0.5) * 3, z = v * G + (E() - 0.5) * 3, r = E(), r2 = E(), r3 = E(), f = nrLCf(x, z, 1);
+        if (f < 0.3 || f > 0.72 || r > 0.75 * sstep(0.36, 0.54, P.n3(x * 1.7 + 60, z * 1.7 + 25))) continue;
+        const nn = API.nrNear(x, z); if (nn.i < 0 || nn.dd < 3.5 || SAND(x, z) > 0.2 || heath(x, z) > 0.4 || tar(x, z, 1)) continue;
+        const h = 2 + r2 * 3; out.push([x, z, r3 < 0.55 ? 1 : 2, h, h * (0.6 + r3 * 0.2)]);
       }
       return out;
     },
@@ -213,6 +224,37 @@
       for (const [x, z] of V) exclPush(x, z, 4);   // (no trees on it)
     }
     st.park = Math.round(st.park);
+  }
+
+  // the heather on the heath by the lap (def.sk.resa: OSM's natural=heath) and on the burial mounds: low cushions 0.2-0.4 m high standing
+  // close together in patches, purple in bloom or brown where the plants are old (the same noise as the ground's colour, colMod below), thinner
+  // far from the road; not inside the barriers, on the asphalt, the paths or the roads. In the scenery's chunks: no draws of its own. The
+  // places are OSM's; the plants' size, colour and spacing are estimates (docs/proge/silkeborg.md)
+  const RESA = { old: [0.46, 0.33, 0.32], bloom: [0.54, 0.33, 0.5], green: [0.35, 0.39, 0.22] }, resaCvet = (P, x, z) => sstep(0.38, 0.66, P.n1(x * 0.9 + 40, z * 0.9 - 60));
+  function heather(ctx, bad, st) {
+    const T = API.T, P = API.NR, sk = T.def.sk || {}, heath = skHeath(T.def), R = rng(9137), mounds = sk.mounds || [], winter = (ctx.out || {}).season === 'rb-winter'; st.resa = 0;   // (in the winter no flowers: brown shoots through the snow)
+    const clump = (x, y, z, w, h, c) => {   // five sides, a skirt and a flat crown: 5 quads and 5 triangles
+      const g = ctx.scen.get(x, z), a0 = R() * TAU, I = [x, y - 1, z], dk = c.map(v => v * 0.66), top = [x + (R() - 0.5) * w * 0.3, y + h, z + (R() - 0.5) * w * 0.3];
+      const ring = (k, u) => [...Array(5)].map((_, q) => { const a = a0 + q / 5 * TAU; return [x + Math.cos(a) * w * k, y + u, z + Math.sin(a) * w * k]; }), A = ring(1, -0.06), B = ring(0.74, h * 0.72);
+      for (let q = 0; q < 5; q++) { const q1 = (q + 1) % 5; g.quadO(A[q], A[q1], B[q1], B[q], c, I, null, [dk, dk, c, c]); g.triO(B[q], B[q1], top, c, I); }
+      st.resa++;
+    };
+    const plant = (x, z, y, near) => { const bl = winter ? 0 : resaCvet(P, x, z), r = R(), h = R(), k = 0.88 + R() * 0.24, c = winter ? [0.4, 0.33, 0.27] : r < 0.16 ? RESA.green : RESA.old.map((v, i) => lerp(v, RESA.bloom[i], clamp(bl * 0.9 + (r - 0.5) * 0.35, 0, 1)));
+      clump(x, y, z, (0.5 + h * 0.4) * (near ? 1 : 1.3), 0.18 + h * 0.2, c.map(v => v * k)); };
+    for (const f of sk.resa || []) {
+      let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = 0; k < f.length; k += 2) { x0 = Math.min(x0, f[k]); x1 = Math.max(x1, f[k]); z0 = Math.min(z0, f[k + 1]); z1 = Math.max(z1, f[k + 1]); }
+      for (let zz = z0; zz < z1; zz += 1.5) for (let xx = x0; xx < x1; xx += 1.5) {
+        const x = xx + (R() - 0.5) * 1.4, z = zz + (R() - 0.5) * 1.4, r = R(), e = heath(x, z); if (e < 0.35) continue;
+        const nn = API.nrNear(x, z), rd = nn.i < 0 ? 999 : nn.d; if (rd > 90 || (nn.i >= 0 && nn.dd < 1.2)) continue;
+        if (r > e * lerp(0.8, 0.22, sstep(30, 90, rd)) * (0.35 + 0.65 * sstep(0.34, 0.52, P.n3(x * 2.1 + 17, z * 2.1 - 9)))) continue;
+        if (nrLCf(x, z, 1) > 0.6 || bad(x, z) || mounds.some(m => Math.hypot(x - m[0], z - m[1]) < m[2])) continue;
+        plant(x, z, nrGround(x, z), rd < 55);
+      }
+    }
+    for (const [mx, mz, mr, mh] of mounds) for (let q = 0, n = Math.round(mr * mr * 0.9); q < n; q++) {   // (on the domes: their top and sides, the foot stays turf)
+      const a = R() * TAU, t = Math.sqrt(R()) * 0.88, x = mx + Math.cos(a) * mr * t, z = mz + Math.sin(a) * mr * t;
+      plant(x, z, nrGround(mx, mz) - 0.29 + (mh + 0.25) * Math.sqrt(1 - t * t), true);
+    }
   }
 
   // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines, house), its fences (chain link
@@ -311,6 +353,7 @@
       st.zid = Math.round(st.zid);
     }
     for (const [x, z] of sk.jambor || []) { mast(scen.get(x, z), x, nrGround(x, z), z, 40); exclPush(x, z, 4); st.mast = 1; }   // (no height in OSM: 40 m is an estimate)
+    heather(ctx, (x, z) => open(x, z) || SAND(x, z) > 0.3, st);
     if (World.ext.silkeborgDan) st.dan = World.ext.silkeborgDan(ctx);   // the race day round the circuit (js/world-silkeborg-dan.js)
     return st;
   }
@@ -341,6 +384,9 @@
           if (rough > 0) { const v = 0.9 + 0.3 * P.n3(x * 2.3 + 11, z * 2.3 - 70); c[0] = lerp(c[0], c[0] * 1.2 * v + 0.02, rough); c[1] = lerp(c[1], c[1] * 1.0 * v + 0.02, rough); c[2] = lerp(c[2], c[2] * 1.3 * v + 0.04, rough); }
           let q = -1, fv = 0; for (let k = 0; k < field.length; k++) { const v = field[k](x, z); if (v > fv) { fv = v; q = k; } }
           if (fv > 0 && (fv *= nrLCf(x, z, 0)) > 0) { const s = NJIVE[q % 3], v = 0.94 + 0.12 * n; for (let a = 0; a < 3; a++) c[a] = lerp(c[a], s[a] * v, fv); }   // (the fields)
+          const wf = nrLCf(x, z, 1);   // (the floor of the plantations: needle litter, brown and shaded, moss and wavy grass in patches; no lawn under the trees)
+          if (wf > 0) { const mo = sstep(0.5, 0.72, P.n3(x * 1.3 - 210, z * 1.3 + 150)), v = 0.9 + 0.2 * m, t = sstep(0.15, 0.7, wf) * 0.85;
+            for (let a = 0; a < 3; a++) c[a] = lerp(c[a], lerp(IGLICE[a], MAH[a], mo) * v, t); }
           const hf = Math.max(nrLCf(x, z, 2), heath(x, z) * (1 - nrLCf(x, z, 1)));   // (the land cover's heath and scrub; the heath of OSM to its own edge, not under the plantations)
           if (hf > 0) { const bl = sstep(0.38, 0.66, P.n1(x * 0.9 + 40, z * 0.9 - 60)), dk = 0.92 + 0.16 * m;   // the heather: purple in bloom, brown where it is old
             c[0] = lerp(c[0], lerp(1.34, 1.52, bl) * dk, hf * 0.8); c[1] = lerp(c[1], lerp(0.84, 0.74, bl) * dk, hf * 0.8); c[2] = lerp(c[2], lerp(1.26, 1.96, bl) * dk, hf * 0.8); }
