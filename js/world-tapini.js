@@ -157,11 +157,11 @@
       for (let k = 0; k < 26; k++) { const x = q[0] + 8 + R() * 112, L = 80 + R() * 165, b = (R() - 0.5) * 0.5, y = q[1] + 252, br = R() < 0.4; let a = -Math.PI / 2 + (R() - 0.5) * 0.2, px = x, py = y; blade(x, y, a, L, br ? 4 : 2.6, 1.2, [0.24, 0.17, 0.1], br ? [0.36, 0.26, 0.16] : [0.2, 0.3, 0.1], b);
         if (!br) for (let j = 0; j < 14; j++) { px += Math.cos(a) * L / 14; py += Math.sin(a) * L / 14; a += b / 14; const l = 13 + R() * 13; leaf(px, py, a + (j % 2 ? 1 : -1) * (0.7 + R() * 0.7), l, l * 0.6, tone(0.35 + R() * 0.45)); } } }
     // the colour back from its cover; where nothing is drawn the part's mean colour, so that the smaller copies get no dark edge
-    const D = new Uint8Array(N * N * 4);
-    for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e];
+    const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
+    for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub') for (let e = 0; e < 4; e++) S[e] += m[e];
       for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) { const n = (j * N + i) * 4, a = F[n + 3]; for (let e = 0; e < 3; e++) D[n + e] = clamp(Math.round((a > 0.02 ? F[n + e] / a : m[e] / m[3]) * 255), 0, 255); D[n + 3] = Math.round(clamp(a, 0, 1) * 255); } }
     const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
-    return (listT = t);
+    t.avgCol = [S[0] / S[3], S[1] / S[3], S[2] / S[3]]; return (listT = t);   // (the leaves' mean colour, 0..1: a shared code that asks for the land's colour beside the road gets the right green)
   }
   /* The plants' material: the picture above on the faces, cut out where nothing is drawn (in the shader, so that the shared coarse shadow of a tree still works; the edge is kept
      in the smaller copies of the picture too, otherwise far crowns would thin out), both faces lit as the outer one: a leaf lets the light through. */
@@ -170,7 +170,7 @@
     m.onBeforeCompile = (sh, r) => { if (cut) cut.call(m, sh, r);
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 lsT = mapTexelToLinear(texture2D(map, vUv)); vec2 lsX = dFdx(vUv) * ' + N + ', lsY = dFdy(vUv) * ' + N + '; float lsL = 0.5 * log2(max(max(dot(lsX, lsX), dot(lsY, lsY)), 1.0));\n' +
         'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); };
-    m.customProgramCacheKey = () => 'tapiniList' + (low ? 1 : 0); m.extensions = { derivatives: true }; return m;
+    m.customProgramCacheKey = () => 'tapiniList' + (low ? 1 : 0); m.extensions = { derivatives: true }; m.userData.prehod = true; return m;   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   // a tuft of leaves: a cap of six faces, its middle at C and turned along A, the rim 'sag' of its radius r lower; the part k of the picture on it, turned at random; c its colour (light in the middle)
@@ -335,15 +335,16 @@
     const mean = [0, 0, 0], tex = (Q) => { const D = new Uint8Array(N * N * 4); for (let k = 0; k < D.length; k++) D[k] = clamp(Math.round(Q[k] * 255), 0, 255);
       const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true; return t; };
     for (let k = 0; k < F.length; k += 4) for (let q = 0; q < 3; q++) mean[q] += F[k + q] / (N * N);
-    return (tlaT = API.ownRnd(() => ({ F: tex(F), E: tex(E), mean })));
+    return (tlaT = API.ownRnd(() => { const t = { F: tex(F), E: tex(E), mean }; t.F.avgCol = mean; return t; }));
   }
 
-  /* The strip's material: the overgrown picture over the bare one; the vertex colour's fourth number says how much is overgrown, the leaves' height in the picture where the clay shows first. */
+  /* The strip's material: the overgrown picture over the bare one; the vertices' aGoz says how much is overgrown (a number of its own: the colour stays a plain rgb, as the shared shaders over the ground read it), the leaves' height in the picture where the clay shows first. */
   function basMat(low) {
     const q = tlaSliki(low), m = new THREE.MeshLambertMaterial({ map: q.F, vertexColors: true }); m.userData.wet = true;
     m.onBeforeCompile = (sh) => { sh.uniforms.tG = { value: q.E };
-      sh.fragmentShader = 'uniform sampler2D tG;\n' + sh.fragmentShader
-        .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vColor.a + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
+      sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGoz = aGoz;');   // (ahead of the lines that place the points: those stay three.js's own, so js/perf-mesta.js draws only the part in view)
+      sh.fragmentShader = 'uniform sampler2D tG;\nvarying float vGoz;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
         .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); };
     m.customProgramCacheKey = () => 'tapiniBreg'; return m;
   }
@@ -356,7 +357,7 @@
     for (const e of [0, 1]) for (let i = 0; i < N; i++) { const sd = e ? 1 : -1, b = i * PK, O = pasO[e], H = pasH[e];
       H[b] = vergeY(i, sd, O[b]) + 0.03; H[b + 1] = vergeY(i, sd, O[b + 1]) + 0.05; H[b + 2] = Math.max(vergeY(i, sd, 6.65) + 0.1, T.hy[i] - 0.26); H[b + 3] = Math.max(H[b + 3], vergeY(i, sd, 7.3) + 0.06);
       const p = X(e, i, PK - 1); H[b + PK - 1] = vrGround(p[0], p[2]) - 0.4; }
-    for (let r0 = 0; r0 < N - 1; r0 += ROW) { const P = [], Q = [], U = [], C = [], I = [], rows = []; for (let i = r0; i <= Math.min(N - 1, r0 + ROW); i += STEP) rows.push(i);
+    for (let r0 = 0; r0 < N - 1; r0 += ROW) { const P = [], Q = [], U = [], C = [], A = [], I = [], rows = []; for (let i = r0; i <= Math.min(N - 1, r0 + ROW); i += STEP) rows.push(i);
       for (const e of [0, 1]) { const sd = e ? 1 : -1, b0 = P.length / 3;
         for (const i of rows) { const s = i * T.ds, cs = clamp(pasC[e][i] / 0.6, 0, 1); let arc = 0, pre = null;
           for (let k = 0; k < PK; k++) { const p = X(e, i, k), a = X(e, Math.max(0, i - 1), k), b = X(e, Math.min(N - 1, i + 1), k), c = X(e, i, Math.max(0, k - 1)), d = X(e, i, Math.min(PK - 1, k + 1));
@@ -366,10 +367,10 @@
             const z1 = zn(s / 4.7 + k * 13, 61 + e), z2 = zn(s / 11 + k * 7, 63 + e), f = bareF && e === 0 && k > 3 ? onSlope(p[0], p[2]) : 0;
             let al = k === 0 ? 0.3 + 0.35 * z1 : k === 1 ? 0.42 + 0.4 * z1 : k === 2 ? 0.5 + 0.35 * z1 - 0.34 * cs : k === 3 ? lerp(0.92, 0.02 + 0.16 * z1, cs) : k === 4 ? lerp(0.95, 0.12 + 0.34 * z1, cs) : 1 - 0.3 * z1; if (f > 0) al = lerp(al, clamp(0.5 - 2.5 * bareF(p[0], p[2]), 0, 1), f);
             const l = 0.84 + 0.32 * z2, g = k > PK - 3 ? odten(p[0], p[2]) : null;
-            P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : l); C.push(al); } }
+            P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : l); A.push(al); } }
         for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + 1 < PK; k++) { const a = b0 + r * PK + k, c = a + PK; if (e) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } }
       const g = new THREE.BufferGeometry(), at = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
-      at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 4); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+      at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 3); at('aGoz', A, 1); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'tapini-breg'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.tris += I.length / 3; st.meshes++; }
   }
 
@@ -468,17 +469,17 @@
     const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 };
     const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
     // a net of K m, od(x, z, d) metres past its beginning and at most D1 m off the road, up(o, r, f, d, x, z) metres over the ground (o: od, r: chance, f: the forest's share); its material, whether it takes
-    // shadows, and bar(x, z, f, d, i, j): a vertex's uv and four colour numbers
+    // shadows, and bar(x, z, f, d, i, j): a vertex's uv, colour and aGoz
     const streha = (K, od, D1, up, mt, sen, bar) => { const x0 = G.x0 + 10, z0 = G.z0 + 10, nx = Math.floor(((G.nx - 1) * API.VRC - 20) / K), nz = Math.floor(((G.nz - 1) * API.VRC - 20) / K), PAS = Math.round(264 / K), W = nx + 1, H = new Float32Array(W * (nz + 1)), A = new Float32Array(W * (nz + 1)), DD = new Float32Array(W * (nz + 1)).fill(1e4), OD = new Float32Array(W * (nz + 1)).fill(-1);
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * K, z = z0 + j * K, k = j * W + i, d = DD[k] = vrDist(x, z), o = OD[k] = d > D1 + 3 * K ? -1 : od(x, z, d); if (o < -3 * K || d > D1 + 3 * K) continue;
         const f = A[k] = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1); H[k] = (d < 240 ? vrGround(x, z) : API.vrDem(x, z)) + up(o, hs(i, j), f, d, x, z); }
-      for (let r0 = 0; r0 < nz; r0 += PAS) { const P = [], Q = [], U = [], C = [], I = [], id = new Map();
+      for (let r0 = 0; r0 < nz; r0 += PAS) { const P = [], Q = [], U = [], C = [], D = [], I = [], id = new Map();
         const v = (i, j) => { const k = j * W + i; if (id.has(k)) return id.get(k); const f = A[k], h = H[k], hl = i > 0 && H[k - 1] ? H[k - 1] : h, hr = i < nx && H[k + 1] ? H[k + 1] : h, hu = j > 0 && H[k - W] ? H[k - W] : h, hd = j < nz && H[k + W] ? H[k + W] : h;
-          const x = x0 + i * K, z = z0 + j * K, b = bar(x, z, f, DD[k], i, j); P.push(x, h, z); Q.push(...nrm([hl - hr, 2 * K, hu - hd])); U.push(b[0], b[1]); C.push(b[2], b[3], b[4], b[5]); id.set(k, P.length / 3 - 1); return P.length / 3 - 1; };
+          const x = x0 + i * K, z = z0 + j * K, b = bar(x, z, f, DD[k], i, j); P.push(x, h, z); Q.push(...nrm([hl - hr, 2 * K, hu - hd])); U.push(b[0], b[1]); C.push(b[2], b[3], b[4]); D.push(b[5]); id.set(k, P.length / 3 - 1); return P.length / 3 - 1; };
         for (let j = r0; j < Math.min(nz, r0 + PAS); j++) for (let i = 0; i < nx; i++) { const k = j * W + i, o = Math.min(OD[k], OD[k + 1], OD[k + W], OD[k + W + 1]), dm = Math.max(DD[k], DD[k + 1], DD[k + W], DD[k + W + 1]); if (o < 0 || dm > D1) continue;
           const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), e = v(i + 1, j + 1); I.push(a, c, b, b, c, e); }
         if (!I.length) continue;
-        API.ownRnd(() => { const g = new THREE.BufferGeometry(), at = (n, a, c) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, c)); at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 4); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+        API.ownRnd(() => { const g = new THREE.BufferGeometry(), at = (n, a, c) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, c)); at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 3); at('aGoz', D, 1); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
           const q = new THREE.Mesh(g, mt); q.name = 'tapini-dalec'; q.receiveShadow = sen; q.matrixAutoUpdate = false; root.add(q); st.tris += I.length / 3; st.meshes++; }); } };
     // the undergrowth between the trees, from under the strip's outer edge on, with the strip's own picture (tall grass where no forest stands); at its end the terrain's colour
     const T0 = tlaSliki(low).mean;
@@ -489,8 +490,8 @@
     // (open land within the mist's reach lies as high as the crowns for the same reason; over the river's open pieces the roof goes under the ground)
     const odp = reka(root), { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true;
     m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness)
-      sh.vertexShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKP = position * uv.x; vKN = normal;');
-      sh.fragmentShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vColor.a);').replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;'); };
+      sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvKP = position * uv.x; vKN = normal; vGoz = aGoz;');
+      sh.fragmentShader = 'varying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vGoz);'); };
     m.customProgramCacheKey = () => 'tapiniDalec';
     streha(12, (x, z, d) => d - DALEC - 2, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(0, 24, o)), -6, odp(x, z)), m, false,
       (x, z, f, d, i, j) => { const q = 0.88 + 0.24 * hs(i * 12 >> 5, j * 12 >> 5); return [1 / M, 0, lerp(0.66, 1, f) * q, lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q, lerp(0.75, 1, f)]; });
