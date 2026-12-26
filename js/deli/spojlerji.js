@@ -45,6 +45,10 @@
     const LP = LIPS[M && M.id] || [], GY = 0.035, l0 = LP[0] || (m.lipF ? [m.lipF[0] - m.lipF[2] / 2, m.lipF[0] + m.lipF[2] / 2, m.lipF[1], m.lipF[4] / 2] : [xf, xf, yf, W]);
     const SG = signals(M), SF = SG.f, LF = [l0[1] - xf, l0[2], l0[3]], xB = Math.min(xf - LI, l0[0]); let WF = Math.max(W, LF[2] + 0.005);
     if (SF && SF.y0 - 0.005 - yf < 0.06 && SF.z0 < WF && SF.z1 > WF - 0.03 && SF.z1 < WF + 0.04) WF = SF.z1 + 0.016;   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
+    // the lowest edge of what stands over the front's foot at the width z (half t): the largest signal, the fitted head lamp (its box HL, LG how far
+    // the bigger ones reach over it), grille and rally bowls; the fences and stays end under it
+    const HL = M && DELI.lampBox ? DELI.lampBox(M) : null, LG = [0.05, 0.075, 0.1][K.fitted ? [9, 5, 6].indexOf(K.fitted.zarometi) : -1] || 0.013, GB = M && K.fitted && DELI.grilleBox ? DELI.grilleBox(K, M) : null, RL = M && K.fitted && DELI.spotBox ? DELI.spotBox(K, M) : null;
+    const over = (z, t) => Math.min(...[SF && [SF.z0, SF.z1, SF.y0 - 0.005], HL && [HL[0] - LG, HL[1] + LG, HL[2] - LG - 0.004], GB && [-1, GB.a + 0.013, GB.y0 - 0.006], RL && [RL[0] - 0.013, RL[1] + 0.013, RL[2] - 0.006]].filter(q => q && z + t > q[0] && z - t < q[1]).map(q => q[2]), 9);
     const HX = Math.min(0.15, Math.max(0, yf - 0.3) * 0.45), foot = (h) => Math.max(GY, Math.min(yf - h - HX, LF[1] - h * 0.3)), foot2 = (h) => Math.min(ys - 0.012, Math.max(GY, ys - h)), LB = LI * 0.75;
     // a chin under the bumper from its face down and out to the edge, the ends drawn back; a fence at each end of it, up past the bumper's foot
     const apron = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.004, yf + 0.018], [xf + d * k, y0 + (yf - y0) * 0.42], [xf + d * k + 0.006, y0], [xB, y0 + 0.008]].map(([x, y]) => [x, y, z]);
@@ -52,7 +56,7 @@
     // an air dam straight down from the bumper, a flat lip out in front along its foot
     const dam = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.006, yf + 0.018], [xf + 0.016, y0 + 0.016], [xf + d * k, y0 + 0.013], [xf + d * k, y0], [xB, y0 + 0.004]].map(([x, y]) => [x, y, z]);
       K.skin([[-WF, 0.62], [-WF * 0.84, 1], [WF * 0.84, 1], [WF, 0.62]].map(([z, k]) => ring(z, k)), col, col, col, oF); };
-    const fences = (col, d, y0, up, z, th) => { if (SF && z - th < SF.z1 && z + th > SF.z0 && yf + up > SF.y0 - 0.005) up = Math.max(0.03, SF.y0 - 0.005 - yf);   // (its top under the signal)
+    const fences = (col, d, y0, up, z, th) => { up = Math.max(0.012, Math.min(up, over(z, th) - yf));
       for (const sd of [-1, 1]) K.endplate([[xf - LB, y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };
     // a skirt of the section pr [out past the side, up from the sill's foot], its foot at y0; a line along its edge; the fin on it ahead of the rear arch
     const skirt2 = (pr, y0, col, line, fin) => { if (!m.sill) return; for (const sd of [-1, 1]) { const Z = (o) => sd * (ws + o), sec = pr.concat([[-0.06, y0 + 0.004 - ys]]);
@@ -90,11 +94,12 @@
         fc(K, [[xe, y0 - 0.0065, -Wz], [xe, y0 - 0.0065, Wz], [xe, y0 + 0.0065, Wz], [xe, y0 + 0.0065, -Wz]], RED, [1, 0, 0], oF);
         fc(K, [[xw, y0 + 0.006, -W + 0.02], [xw, y0 + 0.006, W - 0.02], [xw, yf + 0.006, W - 0.02], [xw, yf + 0.006, -W + 0.02]], BP, [1, 0, 0], oF);
         fences(CF2, d - 0.004, y0, 0.17, Wz - 0.007, 0.012);
-        // (a signal on the corner: the blades start behind it and end before the arch's flare, the stay's top is under it)
-        const y1 = m.canY != null ? m.canY : 0.3, by = SF && SF.z1 > W - 0.075 && SF.y0 < y1 + 0.15 && SF.y1 > y1 - 0.004, bx = by ? Math.min(xf, SF.x - 0.062) : xf, cb = by ? Math.max(0.07, Math.min(0.17, bx - Math.max(...K.arches.map(A => A.x + (A.r + 0.085) / K.sx)) - 0.012)) : 0.17, zt = W * 0.62, yt = SF && SF.y0 < yf + 0.126 && SF.z0 < zt + 0.012 && SF.z1 > zt - 0.012 ? Math.max(yf + 0.02, SF.y0 - 0.006) : yf + 0.12;
+        // (a signal on the corner: the blades start behind it and end before the arch's flare; a bigger head lamp there: they go under it, or over it)
+        const y1 = m.canY != null ? m.canY : 0.3, lf = HL && LG > 0.02 && HL[1] + LG > W - 0.078 && HL[0] - LG < W + 0.093 ? [HL[2] - LG - 0.076, HL[3] + LG + 0.008] : null, hit = (y) => y > lf[0] && y < lf[1];
+        const cy = !lf || !hit(y1) && !hit(y1 + 0.08) ? [y1, y1 + 0.08] : lf[0] - 0.08 > y0 + 0.06 ? [lf[0] - 0.08, lf[0]] : lf[0] > y0 + 0.06 ? lf : [lf[1], lf[1] + 0.08], by = SF && SF.z1 > W - 0.075 && SF.y0 < cy[1] + 0.07 && SF.y1 > cy[0] - 0.004, bx = by ? Math.min(xf, SF.x - 0.062) : xf, cb = by ? Math.max(0.07, Math.min(0.17, bx - Math.max(...K.arches.map(A => A.x + (A.r + 0.085) / K.sx)) - 0.012)) : 0.17, zt = W * 0.62, yt = Math.min(yf + 0.12, over(zt, 0.012));
         for (const sd of [-1, 1]) {
-          const zs = sd * zt; fc(K, [[xw, yt, zs - 0.008], [xw, yt, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);
-          for (let i = 0; i < 2; i++) blade(K, bx, y1 + i * 0.08, sd, W, oF, cb);
+          const zs = sd * zt; if (yt > yf + 0.018) fc(K, [[xw, yt, zs - 0.008], [xw, yt, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);
+          for (const y of cy) blade(K, bx, y, sd, W, oF, cb);
         }
       }
     } else if (el === 1) {
