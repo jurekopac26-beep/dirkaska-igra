@@ -251,25 +251,25 @@
   };
   const boksi = (ctx) => {
     const T = API.T, [Q0, Q1] = [L.pitGaps[0][1], L.pitGaps[1][0]], F = 27.5, B = 1.2, H = 8.47;   // (F: the garages' front from the centre line, 18 m past the pit wall; B: the balcony past that front; H: the roof's top over the road, just over the bays' own)
-    const t = strehaTex(), { uv, m: tm } = t.userData, UV = [uv, uv, uv, uv], g = new API.GB(true), one = [1, 1, 1], S = 5, n = Math.round((Q1 - Q0) / S), Ts = 2.4, Tv = 6;
+    const t = strehaTex(), { uv, m: tm } = t.userData, UV = [uv, uv, uv, uv], g = new API.GB(true), one = [1, 1, 1], S = 10, n = Math.round((Q1 - Q0) / S), Ts = 2.4, Tv = 6;
     const P = (q, o, y) => {   // the place o metres left of the centre line, q metres past the line
       const f = (((T.startS + q) % T.len + T.len) % T.len) / T.ds, i = Math.floor(f) % T.N, j = (i + 1) % T.N, u = f - Math.floor(f), m = (a) => a[i] + (a[j] - a[i]) * u;
       return [m(T.px) - m(T.nx) * o, m(T.hy) + y, m(T.pz) - m(T.nz) * o];
     };
-    // a closed bar along the building from q0 to q1, between o0 and o1, y0 and y1 over the road
-    const letev = (q0, q1, o0, o1, y0, y1, col) => {
+    // a bar along the building from q0 to q1, between o0 and o1, y0 and y1 over the road; pl: its long faces (0 under, 1 back, 2 top, 3 to the road), konca: its ends
+    const letev = (q0, q1, o0, o1, y0, y1, col, pl = [0, 1, 2, 3], konca = true) => {
       const a = [P(q0, o0, y0), P(q0, o1, y0), P(q0, o1, y1), P(q0, o0, y1)], b = [P(q1, o0, y0), P(q1, o1, y0), P(q1, o1, y1), P(q1, o0, y1)], c = P((q0 + q1) / 2, (o0 + o1) / 2, (y0 + y1) / 2), C = col.map((v, k) => v / tm[k]);
-      for (let k = 0; k < 4; k++) { const e = (k + 1) % 4; g.quadO(a[k], a[e], b[e], b[k], C, c, UV); }
-      g.quadO(a[0], a[1], a[2], a[3], C, c, UV); g.quadO(b[0], b[1], b[2], b[3], C, c, UV);
+      for (const k of pl) { const e = (k + 1) % 4; g.quadO(a[k], a[e], b[e], b[k], C, c, UV); }
+      if (konca) g.quadO(a[0], a[1], a[2], a[3], C, c, UV), g.quadO(b[0], b[1], b[2], b[3], C, c, UV);
     };
     const ploskev = (q0, q1, o0, o1) => g.quadUp(P(q0, o0, H), P(q1, o0, H), P(q1, o1, H), P(q0, o1, H), [one, one, one, one], [[q0 / Ts, o0 / Tv], [q1 / Ts, o0 / Tv], [q1 / Ts, o1 / Tv], [q0 / Ts, o1 / Tv]]);
-    for (let k = 0; k < n; k++) {
-      const a = Q0 + k * S - (k ? 0 : 0.4), b = Q0 + (k + 1) * S + (k === n - 1 ? 0.4 : 0);
+    for (let k = 0; k < n; k++) {   // (the faces that nobody sees, between the pieces and on the far side, are left out)
+      const a = Q0 + k * S - (k ? 0 : 0.4), b = Q0 + (k + 1) * S + (k === n - 1 ? 0.4 : 0), rob = !k || k === n - 1, V = [0, 1, 2, 3];
       ploskev(a, b, F - 1, F + 9.9);
-      letev(a, b, F - 1.06, F - 0.9, 7.55, H + 0.03, ROB); letev(a, b, F + 9.85, F + 9.98, 7.55, H + 0.03, ROB);   // the eaves
-      letev(a, b, F - B, F + 1.3, 4.25, 4.62, TLAK);                                                              // the balcony, its rails and the posts
-      letev(a, b, F - B, F - B + 0.09, 5.62, 5.71, OGRAJA); letev(a, b, F - B + 0.02, F - B + 0.07, 5.12, 5.18, OGRAJA);
-      for (const q of [a, (a + b) / 2]) letev(q, q + 0.08, F - B + 0.01, F - B + 0.09, 4.6, 5.65, OGRAJA);
+      letev(a, b, F - 1.06, F - 0.9, 7.55, H + 0.03, ROB, V, rob); letev(a, b, F + 9.85, F + 9.98, 7.55, H + 0.03, ROB, [1, 2], rob);   // the eaves
+      letev(a, b, F - B, F + 1.3, 4.25, 4.62, TLAK, V, rob);                                                                           // the balcony, its rails and the posts
+      letev(a, b, F - B, F - B + 0.09, 5.62, 5.71, OGRAJA, [2, 3], rob); letev(a, b, F - B + 0.02, F - B + 0.07, 5.12, 5.18, OGRAJA, [2, 3], rob);
+      for (let p = 0; p < 4; p++) { const q = Q0 + k * S + p * S / 4 - (k || p ? 0 : 0.4); letev(q, q + 0.08, F - B + 0.01, F - B + 0.09, 4.6, 5.65, OGRAJA, [3]); }
     }
     for (const q of [Q0 - 0.42, Q1 + 0.3]) letev(q, q + 0.12, F - 1.06, F + 9.98, 7.55, H + 0.03, ROB);
     for (const [y, h] of [[5.62, 0.09], [5.12, 0.06]]) for (const q of [Q0 - 0.4, Q1 + 0.31]) letev(q, q + 0.09, F - B, F + 1.3, y, y + h, OGRAJA);
