@@ -219,7 +219,7 @@ Samo `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje, goz
 
 **Ostane**: poti w1443462187 in w1443462186 (sta na bob stezi); w1105903015 in w1105903016 (vodita po koritu in čez že narisano brv); poti se končajo ob ograji, ker cestni pas ostane, kot je; zid w611264722 (~106 m od ceste) je predaleč; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
 
-Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Poti in mostič so med gradnjo v svojih mrežah (`userData.rob`), ki jih iskanje prostora za živali ne upošteva; ko živali in ljudje stojijo, gredo v obstoječe mreže okolice (`fold`): vseh 82 mest živali in stvari ter vseh 46.089 primerkov dreves in rastja je istih kot brez njih (prvo primerja test). Meji v testu ostaneta 2 mreži in 50 tisoč oglišč: predmeti ob cesti imajo 2 mreži in 49,2 tisoč oglišč več kot svet brez njih (K452; prej 16 in 71,6 tisoč). Enake točke okolice so shranjene enkrat (z indeksom), zato ima ves svet 944 tisoč oglišč namesto 1017 tisoč.
+Na poteh ne stoji nobeno drevo, zato gozda ni bilo treba spreminjati. Živali: 88 (vsaj 78, O-22-6). Poti in mostič so med gradnjo v svojih mrežah (`userData.rob`), ki jih iskanje prostora za živali ne upošteva; ko živali in ljudje stojijo, gredo v obstoječe mreže okolice (`fold`): vseh 82 mest živali in stvari ter vseh 46.089 primerkov dreves in rastja je istih kot brez njih (prvo primerja test). Test ima dve ločeni meji: za prejšnje predmete ob cesti (gozd, grafiti in poti izklopljeni) 1 mreža in 45.000 oglišč več kot svet brez njih (izmerjeno 1 in 30.209), za ruševine, grafite, poti in mostič pa še 1 mreža in 20.000 oglišč (izmerjeno 1 in 18.835; K525). Enake točke okolice so shranjene enkrat (z indeksom), zato ima ves svet 944 tisoč oglišč namesto 1017 tisoč.
 
 VISOKA, kamera za avtom, isti prizor brez poti → s potmi (izmerjeno pred K452, ko so bile poti še v svojih mrežah):
 
@@ -242,4 +242,4 @@ VISOKA, kamera za avtom, isti prizor brez poti → s potmi (izmerjeno pred K452,
 | 3700 | 213 → 217 | 1446 → 1448 |
 | 4100 | 199 → 203 | 1589 → 1596 |
 
-Nad 900 tisoč oglišč je VISOKA že od prej. Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+Nad 900 tisoč oglišč je VISOKA že od prej: na startu ima veja, pripravljena za `main`, ~1,1 milijona oglišč, `main` 1,5 milijona (K519, 26. 12.). Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
