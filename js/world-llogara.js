@@ -217,7 +217,8 @@
       const near = (c, px, pz) => { const q = Math.hypot(c.cx - px, c.cz - pz); if (q < c.d - c.rr) return true; if (q >= c.d + c.rr) return false; for (let k = 0; k < c.xz.length; k += 2) if ((c.xz[k] - px) ** 2 + (c.xz[k + 1] - pz) ** 2 < c.d * c.d) return true; return false; };
       const prev = out.dyn.afterCam, ext = out.dyn.ext; let done = false;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const px = cam.position.x, pz = cam.position.z; for (const c of L) { const g = near(c, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; } };
-      out.dyn.ext = (t, car, cam) => { if (ext) ext(t, car, cam); if (!done && out.shadowLo) { done = true; out.shadowLo.push(...SH); } };   // (the list is the world's own, handed out after the build)
+      out.dyn.ext = (t, car, cam) => { if (ext) ext(t, car, cam); if (!cam) for (const c of L) if (c.m.geometry !== c.full) c.m.geometry = c.full;   // (no camera, World.update(W, 0, null), the world test's pose: as built, every chunk in its full shape; the next picture's afterCam picks again)
+        if (!done && out.shadowLo) { done = true; out.shadowLo.push(...SH); } };   // (the list is the world's own, handed out after the build)
     });
   };
 
