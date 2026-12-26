@@ -6,7 +6,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the ski runs, the water, the car parks), Copernicus DEM GLO-30 (the heights) and ESA WorldCover 2021 (the land cover, CC BY 4.0); derived data
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
   // the traffic and a run from the police. The castle on the hill beside the finish (js/world-krasnahorka.js): its walls and wings from
-  // OpenStreetMap and the DEM, whole as before the fire of 2012 (roofs and towers), from outside only.
+  // OpenStreetMap and the DEM, whole (roofs and towers; the roofs as after the restoration), from outside only.
   TRACK_DEFS.push({
     id: 'krasnahorka', name: 'Krásna Hôrka, Slovaška', theme: 'krasnahorka', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     desc: 'Krásna Hôrka (Slovaška): 3,4 km ovinkov po cesti II/549 navzdol v dolino, nato v klanec do gradu na vrhu hriba. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
@@ -40,7 +40,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Parkovisko","d":2730,"say":["Past the coach park, the castle hill ahead!"]},
       {"n":"Rázcestník","d":3165,"say":["Past the hiking signpost, the castle is close now!", "The yellow and green trail marks, the footpaths meet here below the castle!"]},
       {"n":"Makadam","d":3330,"say":["Onto the gravel for the last climb to the castle!", "Gravel now, careful on the throttle!"]},
-      {"n":"Hradný vrch","d":3420,"say":["The castle walls right above, the finish in sight!", "White walls and dark roofs on the limestone hill, and here comes the line!"]},
+      {"n":"Hradný vrch","d":3420,"say":["The castle walls right above, the finish in sight!", "White walls and red roofs on the limestone hill, and here comes the line!"]},
     ],
     fly: [[0, 'START'], [731, 'Vyhliadka'], [1306, 'Serpentina 2'], [2010, 'Mostík'], [2543, 'Odbočka k hradu'], [3420, 'Hradný vrch'], [-1, 'CILJ']],
     comm: {

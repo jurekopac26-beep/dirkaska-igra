@@ -3,7 +3,7 @@
    things in S.extra. Made by tools/nova-proga.mjs (the style from tools/predogled/proge.json).
    The castle on the hill at the top (Matej, 15. 11. 2026: "grad naredi podrobno po resnični obliki ... kot cel grad (strehe, stolpi), samo od
    zunaj"): its walls after the castle's outline in OpenStreetMap (ways 112611305 and the buildings in it), its height after the hill's peak
-   (485 m), whole as before the fire of 2012, from outside only: white walls, dark shingle roofs, round bastions, the main tower, the chapel with
+   (485 m), whole, from outside only: white walls, roofs of red-orange fired clay tiles as after the restoration, round bastions, the main tower, the chapel with
    its apse, the gate tower at the end of the road. No inscriptions, statues, coats of arms or ornaments. The surface model (Copernicus DSM) has
    the castle's roofs in it: the hilltop is levelled under it first (S.pads), the castle's own buildings left out of the import's (S.bldOmit),
    no trees on the hill (S.excl).
@@ -22,8 +22,8 @@
     [-488.5, 360.6], [-488.1, 361.4], [-494.8, 371.8], [-528.7, 357.3], [-550.1, 341.3], [-556.1, 334.3], [-551.6, 331.7], [-560.3, 309.1], [-560.8, 309.3], [-561.8, 309.3],
     [-563.3, 309], [-564.6, 308.3], [-566.1, 306.9], [-566.6, 306.1], [-567.2, 304.1], [-567.1, 302.6], [-566.9, 301.4]];
   const T0 = 35;   // (the top of the castle's terrace: the hill's peak, 485 m, is about 32.7)
-  const WALL = [0.86, 0.84, 0.78], WALL2 = [0.8, 0.78, 0.72], STONE = [0.55, 0.52, 0.47], STONE2 = [0.44, 0.42, 0.38], ROOF = [0.3, 0.27, 0.25], ROOF2 = [0.26, 0.24, 0.23],
-    WIN = [0.15, 0.14, 0.13], GATE = [0.1, 0.09, 0.09];
+  const WALL = [0.86, 0.84, 0.78], WALL2 = [0.8, 0.78, 0.72], STONE = [0.55, 0.52, 0.47], STONE2 = [0.44, 0.42, 0.38], ROOF = [0.5, 0.25, 0.17], ROOF2 = [0.45, 0.22, 0.15],   // (the roofs: new fired clay tiles, red-orange, as after the restoration: the user's choice, 25. 12. 2026, krasnahorka-strehe-2512 = B; the shades are an estimate)
+    IRON = [0.26, 0.24, 0.23], WIN = [0.15, 0.14, 0.13], GATE = [0.1, 0.09, 0.09];
   // the wings (the spines of the buildings in OSM): the points, the width, the eave
   const WINGS = [
     [[[-556, 300.8], [-507, 300]], 6, 45],   // north
@@ -82,7 +82,7 @@
       g.quadO([px - vx, y, pz - vz], [px + vx, y, pz + vz], [px + vx, y + 1.4, pz + vz], [px - vx, y + 1.4, pz - vz], WIN, [-521, y, 319]);
     }
     cone(g, -521, 56, 319, 7.5 / Math.SQRT2 + 0.5, 10, 4, ROOF, ROOF2, Math.PI / 4);
-    box(g, -521, 66, 319, 0.25, 1.6, 0.25, 0, ROOF2);   // (the finial)
+    box(g, -521, 66, 319, 0.25, 1.6, 0.25, 0, IRON);   // (the finial)
 
     // the chapel: its nave across the south of the upper castle, the apse to the east, a turret on the ridge
     const cr = Math.atan2(6.5, 14.9), ccx = -504, ccz = 347.25;
@@ -603,7 +603,9 @@
     seed: 1717, snow: 'none',
     // the castle's limestone in the verges and on the unpaved roads (the texture is brown: the colours only turn it pale); no snow poles: the road is
     // closed from 1 November to 30 April and not ploughed (OSM access:conditional, snowplowing=no)
-    road: { line: 'none', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] }, poles: null,
+    // White edge lines and a white centre line (broken, double unbroken through the sharper bends) on the asphalt: the user's choice, 25. 12. 2026
+    // (krasnahorka-crte-2512 = B); OSM has no markings here. None on the gravel at the end.
+    road: { line: 'white', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] }, poles: null,
     // the broadleaf wood after ESA WorldCover's tree cover, low growth in it; no crown over the road between the camera and the car (nearK).
     // Dense and tall (the cards, 23. 12. 2026): 2.7 times the trees, their height after the canopy heights in the data (Meta and World Resources Institute, Canopy Height Map v2, CC BY 4.0: medians 6–16 m, the tall ones 18–21 m)
     trees: { kinds: ['broad'], forest: 0.935, h: [8, 19], young: 0.12, nearK: 0.45 },

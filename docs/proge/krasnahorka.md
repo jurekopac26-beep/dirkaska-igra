@@ -5,7 +5,7 @@
 Cesta II/549 s severa v dolino pod gradom Krásna Hôrka (Slovaška, Gemer), nato dovozna cesta na grajski hrib: ~3,4 km od starta do cilja, najprej ovinki navzdol (622 m → dolina), na koncu vzpon do gradu, odprta cesta. Proga z znamenitostjo (`docs/proge-po-drzavah.md`, »Kratke proge z znamenitostjo«; odločitev 15. 11. 2026; podaljšana na 3–4 km 22. 11. 2026).
 
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
-- **Grad** stoji tik ob cilju na vrhu hriba (485 m): obzidje po obrisu iz OpenStreetMap (pot 112611305), višine iz višinskega modela, krila s strehami, glavni stolp, kapela z apsido, trije okrogli bastioni in vhodni stolp z vrati proti cesti. Narejen je **cel, kot pred požarom 2012** (strehe, stolpi), samo od zunaj; brez napisov, kipov, grbov in okrasja. Teren pod gradom je zravnan v teraso (`pads`), obzidje stoji na kamnitem podstavku.
+- **Grad** stoji tik ob cilju na vrhu hriba (485 m): obzidje po obrisu iz OpenStreetMap (pot 112611305), višine iz višinskega modela, krila s strehami, glavni stolp, kapela z apsido, trije okrogli bastioni in vhodni stolp z vrati proti cesti. Narejen je **cel** (strehe, stolpi), samo od zunaj; strehe so od 25. 12. 2026 rdeče-oranžna žgana opeka po obnovi (odločitev uporabnika); brez napisov, kipov, grbov in okrasja. Teren pod gradom je zravnan v teraso (`pads`), obzidje stoji na kamnitem podstavku.
 - **Varnost**: nevidna ograja ob cesti (vidnih ni), gledalcev malo (`fans: 0.3`).
 - **Podatki**: sredinska črta (zadnjih ~90 m pred ciljem makadam, kot v OSM), stranske ceste, stavbe in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`).
 - **Približki**: drevesa, skale in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe in grad so poenostavljeni (krila in strehe po obrisih, okna v enakih razmikih), table generične, brez imen podjetij.
@@ -163,3 +163,8 @@ Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno
 - **Rob in sredina poti**: rob je mehak in rahlo neraven; kolovozi z `tracktype=grade5` ali brez oznake imajo dve kolesnici in travo na sredini, `grade3` (371790336, 1537275011) so utrjeni po vsej širini. Vir: `tracktype` in `surface=ground`/`unpaved` v OSM; širine in odtenki so ocena, ker jih OSM nima.
 - **Stavba pri 3150 m**: poti 1302914616 in 1306890335 ne tečeta več skoznjo (stavba stoji po odločitvi uporabnika dlje od ceste kot v resnici).
 - Poraba: en klic risanja manj, ~1700 oglišč več na celi progi. Vir vseh poti: © OpenStreetMap contributors (ODbL 1.0), API OSM 0.6, 25. 12. 2026.
+
+**Videz, četrti krog (26. 12. 2026, K486)**: po izbiri uporabnika na strani Odločitve; `js/world-krasnahorka.js` in stavek komentatorja v `js/tracks/krasnahorka.js`; potek, širine in fizika nespremenjeni.
+- **Bele črte na cesti** (krasnahorka-crte-2512 = B): robni črti in sredinska, prekinjena (4 m črta, 8 m presledka), skozi ostrejše ovinke dvojna polna. So na vsem asfaltu dirke, tudi na cesti h gradu, ne na makadamu od 3330 m; prekinjene so v ustjih stranskih cest. OSM črt nima, zato je to izbira uporabnika, ne podatek iz vira.
+- **Strehe gradu** (krasnahorka-strehe-2512 = B): nova žgana opeka, rdeče-oranžna, namesto temnih streh kot pred požarom 2012; obnova je omenjena zgoraj, odtenek je ocena. Kapelica pod gradom ostane s temno streho, konica stolpa je kovinska.
+- Gozdni rob ostane (krasnahorka-rob = A).
