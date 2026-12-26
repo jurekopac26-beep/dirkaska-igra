@@ -40,11 +40,11 @@
     const LI = m.lipIn != null ? m.lipIn : 0.12;
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
-    const rearLips = (col, q = 1) => { for (const sd of [-1, 1]) { let zb = W * 0.985, za = 0.36;
+    const rearLips = (col, q = 1, edge = col) => { for (const sd of [-1, 1]) { let zb = W * 0.985, za = 0.36;   // (edge: the strip along their lower edge)
       if (!(ex && ma)) for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
       if (sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb) za = ez + 0.02;
       const ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * q, yr - 0.02 * q], [xr - 0.02 * q, yr - 0.045 * q], [xr + 0.12, yr - 0.04 * q]].map(([x, y]) => [x, y, z]);
-      for (const [a, b] of zb - za >= 0.03 ? clear(Math.min(sd * za, sd * zb), Math.max(sd * za, sd * zb), yr - 0.045 * q, yr + 0.03) : []) K.skin([ring(a), ring(b)], col, col, col, oR); } };
+      for (const [a, b] of zb - za >= 0.03 ? clear(Math.min(sd * za, sd * zb), Math.max(sd * za, sd * zb), yr - 0.045 * q, yr + 0.03) : []) K.skin([ring(a), ring(b)], (k, e) => e === 2 ? edge : col, col, col, oR); } };
     const LP = LIPS[M && M.id] || [], GY = 0.035, l0 = LP[0] || (m.lipF ? [m.lipF[0] - m.lipF[2] / 2, m.lipF[0] + m.lipF[2] / 2, m.lipF[1], m.lipF[4] / 2] : [xf, xf, yf, W]);
     const SG = signals(M), SF = SG.f, LF = [l0[1] - xf, l0[2], l0[3]], xB = Math.min(xf - LI, l0[0]); let WF = Math.max(W, LF[2] + 0.005);
     if (SF && SF.y0 - 0.005 - yf < 0.06 && SF.z0 < WF && SF.z1 > WF - 0.03 && SF.z1 < WF + 0.04) WF = SF.z1 + 0.016;   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
@@ -67,7 +67,7 @@
       if (line) { const z = Z(line.o + 0.0012); fc(K, [[s0 + 0.02, line.y, z], [s1 - 0.02, line.y, z], [s1 - 0.02, line.y + line.h, z], [s0 + 0.02, line.y + line.h, z]], line.col, [0, 0, sd], oS); }
       if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
     // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
-    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(ex && ma ? Math.max(D0, cx + 0.18) : D0, ezT)), c = Math.max(cx, m.gap || 0), g = c && c + 0.006 < D - 0.05 ? c + 0.006 : 0, V = W - 0.075, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, can = ex && ma && DELI.canEnd ? DELI.canEnd(ex, ma, M.id) : null;
+    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), nb = Math.min(W - 0.02, ...(m.exh ? [Math.abs(m.exh[0]) - m.exh[1] - 0.03] : [])) < 0.43 ? 0.03 : 0, diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(ex && ma ? Math.max(D0, cx + 0.18) : D0, ezT)), c = Math.max(cx, m.gap || 0), g = c && c + 0.006 < D - 0.05 ? c + 0.006 : 0, V = W - 0.075, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, can = ex && ma && DELI.canEnd ? DELI.canEnd(ex, ma, M.id) : null;
       const xa = can && can[1] > ya - 0.02 ? Math.max(xr + 0.06, Math.min(xr + 0.2, can[0] - 0.012)) : xr + 0.2, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);   // (it begins behind a fitted silencer as low as it)
       const vx = m.valX || 0.06, v0 = m.valY != null ? m.valY : yr - 0.015, low1 = Math.min(v0, at(xr) - 0.006), cut = sideT.length && v0 - low1 > 0.015, val = cut ? v0 : low1, vh = v0 + 0.045 - val;   // (the valance reaches down to the plate, past the tips only over the plate itself)
       if (cut) for (const [z0, z1] of clear(-D, D, low1, v0)) K.box(xr + vx, low1, (z0 + z1) / 2, 0.13, v0 - low1 + 0.002, z1 - z0, 0, BP, null, true, oR);
@@ -124,9 +124,9 @@
       if (n < 7) { const y1 = foot2(0.03); skirt2([[-0.012, 0.1], [0.04, 0.07], [0.046, y1 - ys + 0.014], [0.036, y1 - ys]], y1, BP, { o: 0.046, y: y1 + 0.018, h: 0.012, col: AL }); }
       else if (n < 16) { const y1 = foot2(0.05), o = 0.08; skirt2([[-0.012, 0.12], [o * 0.7, 0.092], [o, 0.03], [o - 0.006, y1 - ys]], y1, P, { o: o - 0.003, y: y1 + 0.004, h: 0.022, col: BP }, { o: o * 0.7 - 0.012, y: ys + 0.088, l: 0.26, h: 0.11, col: BP }); }
       else { const y1 = foot2(0.06), o = 0.16; skirt2([[-0.024, 0.115], [0.01, y1 + 0.02 - ys]], y1, CF, { o, y: y1 + 0.001, h: 0.024, col: RED }, { o: o - 0.008, y: y1 + 0.02, l: 0.48, h: Math.max(0.27, ys + 0.21 - y1), col: CF2 }, [[0, y1 + 0.026 - ys], [o, y1 + 0.026 - ys], [o, y1 - ys]]); flares2(CF, 0.12, 0.085); }
-    } else if (n < 7) { rearLips(BP); diff2(BP, GR, 0.36, 0.02, 0.05, 2, 0.02, AL); }   // (two fins: with one a centre exit would divide by zero)
-    else if (n < 16) { rearLips(P, 1.6); diff2(BP, GR, 0.54, 0.1, 0.09, 3, 0.035); }
-    else corners(diff2(CF, CF2, W < 0.45 || m.tail || m.gap && W < 0.6 ? 0.72 : Math.min(0.72, W - 0.12), 0.2, 0.13, 3, 0.07, RED));
+    } else if (n < 7) { rearLips(BP, 1.35, AL); diff2(BP, GR, 0.42, 0.03 + nb, 0.06 + nb, 2, 0.025, AL); }   // (two fins: with one a centre exit would divide by zero)
+    else if (n < 16) { rearLips(P, 1.9); diff2(BP, GR, m.tail ? 0.6 : 0.54, 0.12 + nb, 0.1 + nb, 3, 0.04, P); }
+    else corners(diff2(CF, CF2, W < 0.45 || m.tail || m.gap && W < 0.6 ? 0.72 : Math.min(0.72, W - 0.12), 0.22 + nb, 0.14 + nb, 3, 0.07, RED));
   }
   // a blade on the front's corner (a carbon triangle, both faces and its outer edge)
   function blade(K, xf, y, sd, W, o, l = 0.17) {
@@ -348,7 +348,7 @@
     if (el === 0) {
       const x = m.xf, y = m.yf, w = m.w, W = m.wm, ny = m.ny || y + 0.06, nw = m.nw || w, zh = m.zh || nw * 0.5;   // (ny, nw: the winglets' height and the nose's half width there, sy: the stays' tops, zh: clear of a tow hook)
       both(e => e([[x, y - 0.03], [x - 0.08, y - 0.024], [x - 0.2, m.sy || ny], [x - 0.1, m.sy || ny]], nw * 0.5, 0.014, [BP, BP, AL][s]));   // (two stays up into the nose)
-      if (s === 0) { pl(x + 0.07, y - 0.032, x - 0.1, y - 0.014, 0.016, -w - 0.05, w + 0.05, BP); pl(x + 0.08, y - 0.034, x + 0.066, y - 0.034, 0.02, -w - 0.05, w + 0.05, AL); both(e => e([[x + 0.07, y - 0.034], [x - 0.1, y - 0.02], [x - 0.1, y + 0.05], [x - 0.04, y + 0.05]], w + 0.055, 0.014, BP)); }
+      if (s === 0) { pl(x + 0.07, y - 0.036, x - 0.1, y - 0.016, 0.018, -w - 0.06, w + 0.06, BP); pl(x + 0.082, y - 0.04, x + 0.066, y - 0.04, 0.028, -w - 0.06, w + 0.06, AL); both(e => e([[x + 0.07, y - 0.038], [x - 0.12, y - 0.022], [x - 0.12, y + 0.07], [x - 0.03, y + 0.07]], w + 0.065, 0.014, BP)); }
       else if (s === 1) {
         pl(x + 0.09, y - 0.036, x - 0.1, y - 0.014, 0.018, -w - 0.02, w + 0.02, BP);
         both((e, b, z) => { const we = w + (W - w) * 0.66; pl(x + 0.03, ny - 0.03, x - 0.15, ny + 0.03, 0.018, z(nw - 0.05), z(we), P); pl(x - 0.14, ny + 0.045, x - 0.16, ny + 0.085, 0.012, z(nw - 0.04), z(we), BP); e([[x + 0.07, ny - 0.06], [x - 0.16, ny - 0.04], [x - 0.18, ny + 0.11], [x - 0.05, ny + 0.09]], we + 0.006, 0.016, BP); });
@@ -359,7 +359,7 @@
     } else if (el === 1) {
       const [x0, x1] = m.sill, y = m.ys, ws = m.ws, zi = m.zi, q = m.wo || 0.2, xm = (x0 + x1) / 2, L = x1 - x0;
       both((e, b, z) => {
-        if (s === 0) { b(x0, x1, y - 0.014, 0.018, zi, ws + 0.17 * q, BP); e([[x0, y - 0.01], [x1, y - 0.01], [x1 - 0.05, y + 0.07], [x0 + 0.05, y + 0.07]], ws + 0.17 * q, 0.014, BP); b(x0 + 0.03, x1 - 0.03, y + 0.02, 0.012, ws + 0.17 * q + 0.004, ws + 0.17 * q + 0.011, AL); }
+        if (s === 0) { b(x0, x1, y - 0.014, 0.018, zi, ws + 0.17 * q, BP); e([[x0, y - 0.01], [x1, y - 0.01], [x1 - 0.05, y + 0.085], [x0 + 0.05, y + 0.085]], ws + 0.17 * q, 0.014, BP); b(x0 + 0.03, x1 - 0.03, y + 0.022, 0.018, ws + 0.17 * q + 0.004, ws + 0.17 * q + 0.011, AL); }
         else if (s === 1) { b(x0 - 0.02, x1 + 0.02, y - 0.02, 0.02, zi, ws + 0.56 * q, BP); e([[x0 - 0.02, y - 0.004], [x1 + 0.02, y - 0.004], [x1 - 0.12, y + 0.14], [x0 + 0.05, y + 0.14]], ws + 0.5 * q, 0.016, P); b(xm - L * 0.22, xm + L * 0.22, y + 0.045, 0.03, ws + 0.5 * q + 0.006, ws + 0.5 * q + 0.013, BP); }
         else {
           const zo = ws + q; b(x0 - 0.03, x1 + 0.03, y - 0.026, 0.018, zi, zo, CF); b(x0 - 0.03, x1 + 0.03, y - 0.03, 0.026, zo, zo + 0.012, RED);
@@ -411,7 +411,7 @@
     gozdar: { v: 'teren', 0: { xf: 2.45, w: 0.82, yf: 0.52, k: 1.4, fd: 0.06, partF: 'bumperF' }, 1: { ys: 0.64, ws: 1.02, bi: 0.1, k: 1.15 }, 2: { xr: -2.42, w: 0.86, yr: 0.6, k: 1.4, fd: 0.05 }, krilo: { v: 'keson', x: -2.04, y: 1.16, yd: 1.7, z: 0.96, w: 0.98, part: 'wing' } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren', 2: { lim: 0.255 }, krilo: { v: 'keson', x: -1.94, y: 1.1, yd: 1.42, z: 0.22, w: 0.76, part: 'cover' } },
     medved: { v: 'teren', 1: { ys: 0.41 }, krilo: { v: 'teren', x: -2.1, y: 1.82, w: 0.74, part: 'body' } },
     los4x4: { v: 'teren', 1: { ys: 0.54, ws: 1.04, bi: 0.06 }, krilo: { v: 'teren', x: -2.54, y: 1.91, w: 0.8, part: 'body' } },
-    pterenec: { v: 'teren', krilo: { v: 'teren', x: -2.04, y: 1.755, w: 0.62, part: 'body' } },
+    pterenec: { v: 'teren', 2: { k: 1.4 }, krilo: { v: 'teren', x: -2.04, y: 1.755, w: 0.62, part: 'body' } },
     tur: { v: 'teren', 1: { sill: [-0.36, 1.41] }, krilo: { v: 'keson', x: -2.5, y: 1.4, yd: 1.96, z: 1.012, w: 1.04, part: 'body' } },   // (its sills end ahead of the middle axle)
     hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.35, lb: -0.02, so: 0.08, partR: 'body' }, krilo: { v: 'keson', x: -1.34, y: 1.0, yd: 1.36, z: 0.2, w: 0.66, part: 'cover' } },
   };
