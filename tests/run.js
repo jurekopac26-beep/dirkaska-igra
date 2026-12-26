@@ -47,7 +47,7 @@ if (!SUITES.browser.includes('browser/seoul-okolica.test.mjs')) SUITES.browser.p
 const SECS = {
   'browser/memory.test.mjs': 1750, 'browser/memory4.test.mjs': 1370, 'browser/memory5.test.mjs': 1370, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/perf-2.test.mjs': 5, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 540,
   'browser/smoke.test.mjs': 510, 'browser/smoke3.test.mjs': 520, 'browser/smoke4.test.mjs': 520, 'browser/smoke5.test.mjs': 520, 'browser/smoke6.test.mjs': 520, 'browser/crash.test.mjs': 750, 'browser/crash-2.test.mjs': 750, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 560,
-  'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
+  'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-brez-dvigala.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
   'browser/pitcam.test.mjs': 490, 'browser/okolje.test.mjs': 481, 'browser/pitkit.test.mjs': 418, 'browser/hudcol.test.mjs': 358,
   'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 1000, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
@@ -220,7 +220,7 @@ const RELATED = [
   [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
-  [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
+  [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
   [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
@@ -236,13 +236,14 @@ const RELATED = [
   [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
   [/^js\/tracks\/|^js\/core\.js$/, ['kariera.test.js', 'kariera-pot.test.js']],   // (the career's path of 1.0 from the real tracks and the classes: its cups, their km, the rewards; docs/kariera-1-0.md)
   [/^js\/game\.js$/, ['browser/kariera-pot.test.mjs']],   // (the path in the game: the menu's bridge to it, an old or a damaged save loaded, a race's end paid; js/kariera.js: by its name)
+  [/^js\/kariera\.js$|^js\/tracks\//, ['kariera-krog.test.js']],   // (CIRCUIT, P862: its 22 circuits (the Nordschleife in OPEN ROADS), 5 cups, laps, pits, stars, buttons, an older save)
   [/^js\/kariera(-mesta(-[a-z]+)?)?\.js$|^css\/kariera-mesta\.css$|^js\/tracks\//, ['kariera-mesta.test.js']],   // (Kariera Atlas: the truck depot and the airfield, their windows and the map's hook, PR #1573)
-  [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
+  [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
   [/^js\/tracks\/|^js\/core\.js$/, ['rivals-n.test.js', 'grid.test.js']],   // (the menu's Opponents: the most rivals each track's start and finish take, def.maxRivals)   // (the menu's tables of the tracks' lengths and heights)
   [/^js\/tracks\/|^js\/geo\.js$|^tools\/menu-globe\.mjs$|^assets\/flags\/|^assets\/geo\/earth-s\.webp$/, ['menu-globe.test.js']],   // (the countries: the flags, the globe's outlines and places)
   [/^js\/tracks\/|^js\/menu-data\.js$|^tools\/menu-corner|^assets\/maps\/corner-/, ['menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (the corner camera: its corners, videos and posters, MENU.corners)
   [/^tools\/(stavbe-osm|osm-lega)\.mjs$|^js\/world-stavbe\.js$/, ['stavbe-osm.test.js']],   // (the buildings' data tool: its copy of the styles' roofs and finishes is the builder's, its options are ones put() reads)
-  [/^js\/cars\//, ['kit.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-4.test.js', 'deli-5.test.js', 'deli-6.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-spodaj.test.mjs', 'browser/cars-ui.test.mjs']],   // (a vehicle must fit the garage's lane, under its door and lamps at 3.3 m, and stand in its place in the car screen's strip by its career price)
+  [/^js\/cars\//, ['kit.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-4.test.js', 'deli-5.test.js', 'deli-6.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-brez-dvigala.test.mjs', 'browser/cars-ui.test.mjs']],   // (a vehicle must fit the garage's lane, under its door and lamps at 3.3 m, and stand in its place in the car screen's strip by its career price)
   [/^js\/core\.js$/, ['cisterna.test.js', 'zrcalni.test.js']],   // (the semi-trailer: its joint, its AI, its grid, in a race of six rigs)
   [/^js\/avti-realizem\.js$/, ['browser/fleet.test.mjs', 'browser/kit.test.mjs', 'browser/garage.test.mjs', 'browser/cars-ui.test.mjs', 'browser/perf.test.mjs']],   // (the race cars' details over their looks: the kit's budgets, the draw calls, the fields' cost, the garage and the car screen)
   [/^js\/core\.js$|^js\/cars\//, ['rezervna-kolesa.test.js']],   // (the spare wheels: off at 80 % of the damage, docs/deli.md »Rezervno kolo«)
@@ -286,16 +287,25 @@ const RELATED = [
   [/^tests\/lib\/police\.js$/, ['police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the whole runs from the police, one seed at a time)
   [/^tests\/lib\/drive\.js$|^tests\/browser\/misdrive\.mjs$/, ['m39.test.js', 'browser/m39.test.mjs', 'm50.test.js', 'browser/m50.test.mjs', 'm34.test.js', 'browser/m34.test.mjs', 'm55.test.js', 'browser/m55.test.mjs', 'm10.test.js', 'browser/m10.test.mjs', 'm02.test.js', 'browser/m02.test.mjs']],   // (the missions' drivers for the tests)
   [/^js\/zabava(\.js$|\/)|^css\/zabava\.css$/, ['zabava.test.js', 'browser/zabava.test.mjs', 'lang.test.js']],   // (Zabava: the novelties, docs/zabava.md)
+  [/^js\/sola(\.js$|\/)|^js\/world-sola\.js$|^js\/tracks\/sola\.js$|^css\/sola\.css$/, ['sola.test.js', 'sola-parkirisce.test.js', 'sola-mesto.test.js', 'browser/sola.test.mjs', 'browser/sola-hud.test.mjs', 'browser/school.test.mjs', 'lang.test.js']],   // (Šola vožnje's drive through the school: the hidden track and its frame)
+  [/^js\/sola\/vodenje\.js$|^tests\/(browser\/)?sola-vodenje\.test\.m?js$/, ['sola-vodenje.test.js', 'browser/sola-vodenje.test.mjs']],   // (Šola vožnje T6: the guidance, the rings, the arrows, the sequence of tasks)
+  [/^js\/sola\/naloge-parkirisce\.js$|^tests\/sola-naloge-parkirisce\.test\.js$/, ['sola-naloge-parkirisce.test.js']],   // (Šola vožnje T9: the parking lot's tasks)
+  [/^js\/sola(\.js$|\/telesa\.js$)|^js\/tracks\/sola\.js$/, ['sola-telesa.test.js']],   // (Šola vožnje: the solid bodies, T7)
+  [/^js\/sola\/svet-steza\.js$|^tests\/(browser\/)?sola-steza\.test\.m?js$/, ['sola-steza.test.js', 'browser/sola-steza.test.mjs']],   // (Šola vožnje T3: the race track's world)
+  [/^js\/sola\/tekmeci-steza\.js$|^tests\/sola-tekmeci-steza\.test\.js$/, ['sola-tekmeci-steza.test.js']],   // (Šola vožnje T10: the rivals on the track)
+  [/^js\/sola(\.js$|\/)|^js\/tracks\/sola\.js$/, ['sola-telesa-svet.test.js']],   // (Šola vožnje: the car against the real bodies of every part, T7b)
+  [/^js\/sola\/svet-okolje\.js$|^tests\/(browser\/)?sola-okolje\.test\.m?js$/, ['sola-okolje.test.js']],   // (Šola vožnje T5: the land round the zones)
+  [/^js\/sola(\.js$|\/(stebricki|telesa|svet-parkirisce|svet-steza|svet-mesto|svet-okolje)\.js$)|^js\/tracks\/sola\.js$|^tests\/sola-stebricki\.test\.js$/, ['sola-stebricki.test.js']],   // (Šola vožnje T8: the posts to knock over and their counter)
+  [/^js\/sola\/ulicna\.js$|^tests\/sola-ulicna\.test\.js$/, ['sola-ulicna.test.js']],   // (Šola vožnje T11: the street race and traffic)
   [/^js\/shramba\.js$/, ['browser/share.test.mjs', 'browser/profil.test.mjs']],   // (the saved game kept safe: the profile file and its import go through it)
   [/^js\/render\.js$/, ['browser/marks.test.mjs', 'browser/sledi.test.mjs']],
   [/^js\/render\.js$/, ['browser/ptice.test.mjs']],   // (no birds over a circuit; the kind of bird by the country: Birds, BIRD_KIND; a track's ptice)
   [/^js\/core\.js$|^js\/data\/voznja\.js$/, ['zgumirana-linija.test.js']],   // (the rubbered-in line by the player's driving: the line itself and the driving not changed, docs/zgumirana-linija.md)
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
-  [/^js\/garaza-dno\.js$/, ['browser/garage-spodaj.test.mjs']],   // (the garage's bottom under the vehicles without their own: the view from below)
   [/^js\/denar\.js$|^js\/garage\.js$|^(index|garaza)\.html$/, ['browser/denar.test.mjs']],   // (the test money in the address, ?denar: read before the career, the garage on Kariera)
   [/^js\/game\.js$|^js\/garage\.js$|^js\/missions\.js$/, ['browser/garaza-dirka.test.mjs']],   // (the garage's paint, parts and number on the car in the race, the career off: Matej 5. 12. 2026)
   [/^js\/(tester|game)\.js$|^(index|garaza)\.html$/, ['browser/tester.test.mjs']],   // (Test s prijatelji: sends only with ?tester=<code> and consent, never in a test's browser)
-  [/^js\/garage[\w-]*\.js$|^garaza\.html$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs']],   // (the garage's shared code and its page: the whole garage, every part; js/garage3d.js and the page named no garage test before 23. 12. 2026)
+  [/^js\/garage[\w-]*\.js$|^garaza\.html$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-brez-dvigala.test.mjs']],   // (the garage's shared code and its page: the whole garage, every part; js/garage3d.js and the page named no garage test before 23. 12. 2026)
   [/^js\/(garage|game)\.js$|^garaza\.html$/, ['browser/denarnica.test.mjs']],   // (the garage's real profile: the career's coins, cars and upgrades, shared with the game)   // (the tyre marks of the last runs and a friend's: Render.setOldMarks)
   [/^js\/nv(boat|water)\.js$/, ['browser/nvwater.test.mjs', 'browser/newver.test.mjs']],   // (the water course's bed, its jet skis at the pier, driving on the water)
   [/^js\/(core|game|lang)\.js$|^index\.html$/, ['zaviranje.test.js']],   // (Samodejno zaviranje: Core.autoBrake, the game's abStep on the player's pedals, its row in the settings)

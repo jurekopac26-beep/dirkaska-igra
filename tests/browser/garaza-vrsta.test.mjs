@@ -3,7 +3,7 @@
 //  2. « » step only through the chosen half, all round; the other half's car shown last comes back (the first time its first), kept
 //     over a reload; every vehicle in one of the two, the category tovornjaki among the large ones
 //  3. a neighbour's picture is there at the tap itself, never an empty button, also for a car in another colour (then its own drawn one)
-//  4. the view from below (the lift; no button of its own): the other half chosen: down, then the swap
+//  4. a menu open: the other half chosen: the menu shut, then the swap; no lift and no view from below in the garage (25. 12. 2026)
 //   node tests/browser/garaza-vrsta.test.mjs
 // @run 60 s
 // @run with ^js\/garage\.js$
@@ -16,7 +16,7 @@ const T = checker('garaza-vrsta');
 const srv = await serve(), browser = await launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), page = await ctx.newPage(), errors = [];
-  // (GitHub's machine draws in software: a tap may wait for a frame, above all from below; longer than the default 30 s)
+  // (GitHub's machine draws in software: a tap may wait for a frame; longer than the default 30 s)
   page.setDefaultTimeout(180000);
   page.on('pageerror', e => errors.push(e.message)); page.on('requestfailed', r => errors.push('request failed: ' + r.url())); page.on('response', r => { if (r.status() >= 400 && /avti/.test(r.url())) errors.push(r.status() + ' ' + r.url()); });
   await page.addInitScript(() => { if (!localStorage.getItem('apex-garage')) localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', guide: 1 })); });
@@ -60,9 +60,9 @@ try {
 
   // 4.
   await page.click('#g-vrsta [data-act=osebna]'); const run = () => page.evaluate(async () => { for (let i = 0; i < 1500 && (Garage3D.busy || Garage3D.swapping || i < 30); i++) { __garage.advance(1 / 30); await new Promise(r => setTimeout(r, 0)); } });
-  await run(); await page.evaluate(() => { Garage3D.below(true); }); await run(); const u = await page.evaluate(() => Garage3D.under);
-  await page.click('#g-vrsta [data-act=velika]'); await run(); const v = await page.evaluate(() => ({ under: Garage3D.under, car: Garage3D.cur.M.id, lift: Garage3D.info.lift }));
-  T.check('from below, the truck tapped: the car down, then the large one on the table', u && !v.under && v.car === big && v.lift < 0.001, JSON.stringify({ u, v }));
+  await run(); const u = await page.evaluate(() => Garage3D.cur.M.id);
+  await page.click('#g-vrsta [data-act=velika]'); await run(); const v = await page.evaluate(() => ({ car: Garage3D.cur.M.id, menu: !!__garage.menu }));
+  T.check('the truck tapped: the large one on the table in the car\'s place', u !== big && !v.menu && v.car === big, JSON.stringify({ u, v }));
 
   // 5. (a garage never leafed in yet: the car it opened with, not the half's first, comes back after the first look at the large ones)
   // (the first page is done: closed, so that its drawing does not hold up the second page's loading; a request cut off by the closing is no error)
