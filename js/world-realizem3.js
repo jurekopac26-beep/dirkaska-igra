@@ -52,7 +52,7 @@
       for (let k = 0; k < 900; k++) { const [x, y] = P(), R = 0.012 + r() * r() * 0.06; disc(x, y, R, 0.03 + R * 0.8, R * 0.9, [0.55, 0.52, 0.46], 0.7 + r() * 0.5, 0.1); }   // stones
       for (let k = 0; k < 1500; k++) { const [x, y] = P(); blade(x, y, r() * 6.3, 0.06 + r() * 0.2, 0.03, 0.05, 0.03, 0.012, [0.34, 0.27, 0.19], [0.5, 0.42, 0.3], 0.1); }   // litter
       // the shrubs: cushions of twig tips, [half width, its spread, height, tip, colour, how many]
-      const SH = [[0.55, 0.45, 0.62, 0.032, [0.25, 0.3, 0.155], 20], [0.5, 0.4, 0.5, 0.036, [0.37, 0.4, 0.2], 34], [0.4, 0.35, 0.42, 0.026, [0.47, 0.5, 0.38], 40], [0.3, 0.3, 0.3, 0.026, [0.3, 0.34, 0.17], 80], [0.2, 0.2, 0.2, 0.022, [0.4, 0.41, 0.24], 130], [0.26, 0.25, 0.24, 0.024, [0.42, 0.34, 0.23], 26], [0.16, 0.14, 0.14, 0.02, [0.5, 0.36, 0.36], 16]];
+      const SH = [[0.55, 0.45, 0.62, 0.032, [0.25, 0.3, 0.155], 20], [0.5, 0.4, 0.5, 0.036, [0.37, 0.4, 0.2], 34], [0.4, 0.35, 0.42, 0.026, [0.4, 0.43, 0.31], 40], [0.3, 0.3, 0.3, 0.026, [0.3, 0.34, 0.17], 80], [0.2, 0.2, 0.2, 0.022, [0.4, 0.41, 0.24], 130], [0.26, 0.25, 0.24, 0.024, [0.42, 0.34, 0.23], 26], [0.16, 0.14, 0.14, 0.02, [0.42, 0.32, 0.27], 16]];
       for (const [R0, dR, h0, tp, col, cnt] of SH) for (let k = 0; k < cnt; k++) {
         const [x, y] = P(), R = R0 + (r() - 0.4) * dR, h = h0 * (0.75 + r() * 0.5), a0 = r() * 6.3, l = 3 + Math.floor(r() * 3), c = jt(col, 0.3), w = 0.25 + 0.75 * r(), n = Math.ceil(2.4 * R * R / (tp * tp)), gap = r() * 0.5;
         for (let q = 0; q < n; q++) { const an = r() * 6.2832, e = Math.sqrt(r()), RR = R * (1 + 0.16 * Math.sin(an * l + a0) + 0.08 * Math.sin(an * (l * 2 + 1) - a0)), X = x + Math.cos(an) * e * RR, Y = y + Math.sin(an) * e * RR, u = Math.round(X / px), v = Math.round(Y / px), g = f4(u, v);
@@ -164,7 +164,8 @@
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, qa ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, qb ), fr );',
     '  float p = clamp( ( a.a - t ) / ( 0.1 + 0.9 * fr ) + 0.5, 0.0, 1.0 ); k3Al = a.a;',
     '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, qg ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
-    '  return mix( bare, plant * a.rgb * 2.0, p );',
+    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 );',   // (the palest plants are silvery, not white)
+    '  return mix( bare, pl, p );',
     '}',
     // the rock: p metres along the face and up it, warm 0 the granite .. 1 the sandstone; one: a face with its own joints (no second, larger picture over it)
     'vec3 k3Rock( vec2 p, float warm, bool one ) {',

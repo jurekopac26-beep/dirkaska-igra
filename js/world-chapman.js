@@ -1119,6 +1119,52 @@
     SK.y = (nn) => { if (nn.i < 0) return null; const si = nn.lat > 0 ? 1 : 0, L = SK.C[si], k = SK.of[si][nn.i], c = L[k]; if (!c || !c.q) return null; const q = Math.abs(nn.lat) - c.o; if (q < -0.15) return null; if (c.g) { let h = null; for (const r of c.g.values()) if (r.q <= q + 0.1 && r.T > 0.05 && (h === null || r.y > h)) h = r.y; if (h !== null) return h; }   // (behind the topmost ledge the ground is seen again)
       for (let e = c.q.length - 1; e >= 0; e--) { const x = c.q[e]; if (x === x && q >= x - 0.1) { const y = SK.Y(c, c.r0 + e + 1); return c.q[e + 1] === c.q[e + 1] || q < SK.lim(c, y) + 0.6 ? y : null; } } return null; };
 
+    let nCarpet = null, carpetAt = () => 0;
+    /* ---- the carpet of shrubs: the overgrown slopes by the road, the bank below it above all, are seen from behind the car almost along themselves, and the ground's flat picture of
+       the plants was drawn out into streaks there. So they get the relief of their bushes: low domes at uneven places, sunk into the ground at their feet, with the ground's own
+       material. None where a car can drive, on the rock, the side roads and round what stands there (their size and density are a guess; the colours are the ground's) ---- */
+    {
+      const t0 = performance.now(), hi = LOD.tier > 1, S = hi ? 0.98 : 1.15, SZ = S * 0.866, FAR = hi ? 42 : 32, DC = hi ? 2.2 : 2.7, G = P.G, LEN = 24;   // (the mesh's side, how far from the road, the size of the bushes' cells, a piece's length in track points)
+      const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+      const side = (x, z) => { for (const O of T.stubs || []) for (let j = 0; j < O.n; j++) if (Math.hypot(x - O.x[j], z - O.z[j]) < T.stubHw(O, j * O.Lend / Math.max(1, O.n - 1), 0) + O.lim + 3) return true; return false; };
+      const HUE = [[0.33, 0.37, 0.235], [0.225, 0.275, 0.165], [0.4, 0.385, 0.215], [0.385, 0.41, 0.34], [0.29, 0.33, 0.17]];
+      const nodes = new Map(), node = (a, b) => {   // the conditions at a point of the terrain's grid
+        const key = b * 8192 + a; let c = nodes.get(key); if (c !== undefined) return c; c = null;
+        const x = G.x0 + a * VRC, z = G.z0 + b * VRC, nn = vrNear(x, z);
+        if (nn.i >= 0 && nn.dd < FAR + VRC) {
+          const si = nn.lat > 0 ? 1 : 0, e = nn.dd - Math.max(0.9, hillOut(nn.i, si) + 0.5);
+          if (e > -2 * VRC) { const y = chGround(x, z), sl = chSlope(x, z), lc = vrLC(x, z), free = (lc === 1 || lc === 2) && y + base > 5 && !sea(x, z) && !side(x, z) && SK.y(nn) === null;
+            c = { e, i: nn.i, si, m: free ? sstep(0.18, 0.36, sl) * (si ? sstep(1.6, 1.15, sl) : sstep(1.3, 0.95, sl)) * sstep(FAR, FAR - 8, nn.dd) : 0, c: chCol(x, z, y, 1 / Math.hypot(1, sl), G.dd[clamp(b, 0, G.nz - 1) * G.nx + clamp(a, 0, G.nx - 1)]) }; }
+        }
+        nodes.set(key, c); return c; };
+      const bushes = new Map(), bush = (a, b) => { const key = b * 16384 + a; let u = bushes.get(key); if (u !== undefined) return u; u = null; const r = hs(a, b, 1);
+        if (r > 0.13) { const R = DC * (0.4 + 0.36 * hs(a, b, 4)); u = { x: (a + 0.12 + 0.76 * hs(a, b, 2)) * DC, z: (b + 0.12 + 0.76 * hs(a, b, 3)) * DC, r: R * R, h: R * (0.58 + 0.5 * hs(a, b, 5)), c: HUE[Math.floor(hs(a, b, 6) * 4.999)] }; }
+        bushes.set(key, u); return u; };
+      const pieces = new Map(), vert = (M, u, v) => {
+        const key = v * 16384 + u; let k = M.of.get(key); if (k !== undefined) return k;
+        const dx = (u + (v & 1) * 0.5 + (hs(u, v, 7) - 0.5) * 0.44) * S, dz = (v + (hs(u, v, 8) - 0.5) * 0.44) * SZ, x = G.x0 + dx, z = G.z0 + dz, fa = dx / VRC, fb = dz / VRC, a = Math.floor(fa), b = Math.floor(fb), q = fa - a, w = fb - b;
+        const A = node(a, b), B = node(a + 1, b), C = node(a, b + 1), D = node(a + 1, b + 1); let m = 0, h = 0, t = 0, hue = null, col = [0.3, 0.32, 0.2];
+        if (A && B && C && D) { const mix = (f) => (f(A) * (1 - q) + f(B) * q) * (1 - w) + (f(C) * (1 - q) + f(D) * q) * w; m = mix(o => o.m) * sstep(0.15, 1.5, mix(o => o.e)); if (m > 0.02 && excluded(x, z)) m = 0; col = [0, 1, 2].map(j => mix(o => o.c[j])); }
+        if (m > 0.02) { const i = Math.floor(dx / DC), j = Math.floor(dz / DC); for (let o = -1; o < 2; o++) for (let p = -1; p < 2; p++) { const U = bush(i + o, j + p); if (!U) continue; const d = ((dx - U.x) * (dx - U.x) + (dz - U.z) * (dz - U.z)) / U.r; if (d < 1) { const y = U.h * Math.sqrt(1 - d); if (y > h) { h = y; t = Math.sqrt(1 - d); hue = U.c; } } } }
+        h *= m; const sh = 0.58 + 0.5 * t; if (hue) col = col.map((c, j) => (c * 0.35 + hue[j] * 0.65) * sh);
+        const y = chGround(x, z) + h - 0.07 - 0.35 * (1 - sstep(0, 0.3, m)); k = M.p.length / 3; M.p.push(x, y, z); M.c.push(col[0], col[1], col[2]); M.t.push(x / 10, -z / 10); M.h.push(h); M.of.set(key, k); return k; };
+      const tri = (M, a, b, c) => { if (Math.max(M.h[a], M.h[b], M.h[c]) > 0.1) M.i.push(a, b, c); };
+      for (let b = 0; b < G.nz - 1; b++) for (let a = 0; a < G.nx - 1; a++) {
+        if (G.on && !G.on[Math.min(G.ntz - 1, Math.floor(b / VRT)) * G.ntx + Math.min(G.ntx - 1, Math.floor(a / VRT))]) { a += VRT - 1 - a % VRT; continue; }
+        const x = G.x0 + (a + 0.5) * VRC, z = G.z0 + (b + 0.5) * VRC; if (vrDist(x, z) > FAR + 30) continue;
+        const A = node(a, b), B = node(a + 1, b), C = node(a, b + 1), D = node(a + 1, b + 1); if (!A || !B || !C || !D || Math.max(A.m, B.m, C.m, D.m) < 0.03 || Math.max(A.e, B.e, C.e, D.e) < 0.15) continue;
+        const key = Math.floor(A.i / LEN) * 2 + A.si; let M = pieces.get(key); if (!M) pieces.set(key, M = { p: [], c: [], t: [], h: [], i: [], of: new Map() });
+        for (let v = Math.ceil(b * VRC / SZ); v * SZ < (b + 1) * VRC; v++) { const o = (v & 1) * 0.5; for (let u = Math.ceil(a * VRC / S - o); (u + o) * S < (a + 1) * VRC; u++) {
+          const p = vert(M, u, v), q = vert(M, u + 1, v), r = vert(M, u, v + 1), s = vert(M, u + 1, v + 1); if (v & 1) { tri(M, p, s, q); tri(M, p, r, s); } else { tri(M, p, r, q); tri(M, q, r, s); } } }
+      }
+      let n = 0; for (const M of pieces.values()) { if (!M.i.length) continue; const g = new THREE.BufferGeometry(), nv = M.p.length / 3;
+        for (const [k, a, z] of [['position', M.p, 3], ['color', M.c, 3], ['uv', M.t, 2], ['steep', new Float32Array(nv), 1]]) g.setAttribute(k, new THREE.BufferAttribute(a instanceof Float32Array ? a : new Float32Array(a), z));
+        g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeVertexNormals(); g.computeBoundingSphere(); n += M.i.length;
+        const m = new THREE.Mesh(g, tMat); m.name = 'chCarpet'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
+      nCarpet = { pieces: pieces.size, idx: n, ms: Math.round(performance.now() - t0) };
+      carpetAt = (x, z) => { const c = node(Math.round((x - G.x0) / VRC), Math.round((z - G.z0) / VRC)); return c ? c.m * sstep(0.15, 1.5, c.e) : 0; };
+    }
+
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
        pines and milkwoods where the trees grow (lc 2) and round the houses; none in the sea, on the beach or the cliffs ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); pMat.name = 'chPlant';   // (its leaves: js/world-realizem3.js)
@@ -1152,11 +1198,12 @@
           }
           if (excluded(x, z)) continue;
           const tint = [0.9 + r2 * 0.2, 0.92 + r3 * 0.14, 0.88 + r4 * 0.18];
-          if (kind === 0) pk[0].add(x, y0 - 0.05, z, r2 * TAU, 0.5 + r3 * 0.5, 0.5 + r4 * 0.5, tint);
-          else if (kind === 1) pk[1].add(x, y0 - (below ? 0.4 : 0.1), z, r2 * TAU, 0.8 + r3 * 1.1, 0.6 + r4 * 0.8, r2 < 0.3 ? [0.98 + r3 * 0.1, 1.04, 0.92] : r2 < 0.55 ? [0.82, 0.9, 0.8] : tint);   // (some greyer and silvery, some darker)
-          else if (kind === 6) pk[6].add(x, y0 - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
-          else if (kind === 7) pk[7].add(x, y0 - 0.08, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, tint);
-          else if (kind === 2) pk[2].add(x, y0 - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
+          const cp = kind !== 3 && kind !== 5 && carpetAt(x, z) > 0.5, cr = x * 7.31 + z * 3.17; if (cp && cr - Math.floor(cr) < 0.7) continue; const yb = y0 + (cp ? 0.22 : 0);   // (the carpet carries most of the bushes there; the single ones stand out of it)
+          if (kind === 0) pk[0].add(x, yb - 0.05, z, r2 * TAU, 0.5 + r3 * 0.5, 0.5 + r4 * 0.5, tint);
+          else if (kind === 1) pk[1].add(x, yb - (below ? 0.4 : 0.1), z, r2 * TAU, 0.8 + r3 * 1.1, 0.6 + r4 * 0.8, r2 < 0.3 ? [0.98 + r3 * 0.1, 1.04, 0.92] : r2 < 0.55 ? [0.82, 0.9, 0.8] : tint);   // (some greyer and silvery, some darker)
+          else if (kind === 6) pk[6].add(x, yb - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
+          else if (kind === 7) pk[7].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, tint);
+          else if (kind === 2) pk[2].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
           else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.2 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
           else if (nn.i < 0 || nn.dd > 4) pk[5].add(x, y0 - 0.1, z, r2 * TAU, 5 + r3 * 5, 5 + r4 * 4, tint);
           if (++nPlants >= maxT) break grid;
@@ -1221,7 +1268,7 @@
       // (VISOKA alone: a chunk of 120 m whose nearest edge is within D[0] drawn in quarters of 60 m, each with the shape of its own distance and none outside the picture; a chunk of pines so up to D[1]: beyond it a tree
       // is a fifth of the triangles, and most of the trees of a chunk whose nearest edge is at 60 m are beyond it)
       // only the bushes without flowers (1) and the pines (5): the light shapes of 2, 6 and 7 have the flowers' colour averaged, from 40 to 100 m they paled in plain sight
-      const CUT = LOD.tier > 1 ? [1, 5] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
+      const CUT = LOD.tier > 1 ? [1, 5, 6] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
         for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + e.m.position.x) / 60) + ',' + Math.floor((A[i * 16 + 14] + e.m.position.z) / 60); (c.get(q) || c.set(q, []).get(q)).push(i); }
         for (const L of c.values()) { const M = new Float32Array(L.length * 16), C = new Float32Array(L.length * 3), s = new THREE.Sphere(); L.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); C.set(K.subarray(i * 3, i * 3 + 3), o * 3); u.copy(bs).applyMatrix4(m4.fromArray(A, i * 16)); if (o) s.union(u); else s.copy(u); });
           const g = e.g.slice(0, e.k === 5 ? 3 : 2).map(b => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = s; return f; });
@@ -1473,7 +1520,7 @@
     // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
     root.traverse(m => { if (m.isMesh && m.name === 'chVerge') m.renderOrder = 1; }); for (const m of out.ground.children) if (m.isMesh) m.renderOrder = 2;
     SK.C = [[], []]; SK.of = [[], []];
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, faces: { len: Math.round(SK.len), idx: SK.idx }, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
+    out.stats = { carpet: nCarpet, plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, faces: { len: Math.round(SK.len), idx: SK.idx }, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }
 
