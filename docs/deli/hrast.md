@@ -2,4 +2,16 @@
 
 Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/cars/hrast.js`, polje `mounts`; zasnova: `docs/titan-cisterna.md`, »Novi tovornjaki« (13. 11. 2026).
 
-HRAST ima mesta in dele vlačilca ZRCALNEGA VLAKA (3: `krilo`, `zarometi`, `platisca`); kopijo drži enako `tests/novi-tovornjaki.test.js`.
+HRAST ima mesta in dele vlačilca ZRCALNEGA VLAKA (34) in tri svoja, skupaj **37 od 38** (26. 12. 2026, veja `avti/velika-vozila-b-2612`; odločitev uporabnika 24. 12., #2098: vsa vozila na ravni KOLIBRIJA). Kopijo in tri dodana mesta preverja `tests/novi-tovornjaki.test.js`; ZRCALNI VLAK ostane, kot je bil.
+
+| Mesto | Polje | Del |
+|---|---|---|
+| `aero` | `truck` | cepilnik pod jeklenim odbijačem, krilca ob njem (`fin`), letve in plošče pod pragom kabine |
+| `auspuh` | `stacks` | konci pokončnih dimnikov, od 9 naprej ščitniki čez serijske (`shield`); najvišji konec 3,42 m |
+| `prtljaznik` | `boxes` | zaboja za orodje za kabino nad rezervoarjema |
+
+Česa ne more imeti:
+
+| Mesto | Zakaj ne | Ustrezen del |
+|---|---|---|
+| `zaluzije` | zadnja stena kabine je zaprta, okna ni | zaboja za kabino (`prtljaznik`) |

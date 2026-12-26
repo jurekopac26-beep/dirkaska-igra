@@ -27,7 +27,7 @@
 
   // ================================================================ ogledala: both door mirrors of option n
   // m: { x, y, z: the stock mirror's middle (the right one; z out from the car's middle), w, h, d: its housing (along, up, out), z0: where its
-  // arm meets the body (out from the middle) }. Each option: K.mirror (its glass on the back, the arm; a thin box: the glass's backing, its
+  // arm meets the body (out from the middle), foot: false: hung on the vehicle's own arm (LASTOVKA's: no plate down to the door) }. Each option: K.mirror (its glass on the back, the arm; a thin box: the glass's backing, its
   // rim round the glass) and the housing round it: a skin of rings out along z (the profile's back just in front of the glass)
   function ogledala(K, n, m) {
     const P = K.paint, LD = K.decal(K.body.secs), weave = (a, b) => (k, e) => (e + k) % 2 ? a : b, CFm = [0.15, 0.155, 0.17], DCFm = [0.21, 0.215, 0.23];   // (the weave's light facets: stronger than the wing's, the mirrors small)
@@ -83,7 +83,7 @@
       // the paint, the door's; a plate from it up to the housing's underside (the race ones' in their colour, else the paint: one with the car)
       const W = (px, t, l) => [px, LD.prop(px, 'ybelt') + (LD.prop(px, 'yt') - LD.prop(px, 'ybelt')) * t, sd * (LD.prop(px, 'w') + (LD.prop(px, 'wt') - LD.prop(px, 'w')) * t + l)];
       if (m.sail) K.plate(m.sail.map(([px, t]) => W(px, t, 0.006)), 0.008, P, { host: sd < 0 ? 'doorL' : 'doorR' });
-      { const yb = y - h / 2 - g + 0.004, zh = sd * (zm - d * 0.2), f0 = W(x - w * 0.2, 0.06, 0.012), f1 = W(x + w * 0.25, 0.06, 0.012);
+      if (m.foot !== false) { const yb = y - h / 2 - g + 0.004, zh = sd * (zm - d * 0.2), f0 = W(x - w * 0.2, 0.06, 0.012), f1 = W(x + w * 0.25, 0.06, 0.012);
         K.plate([[x - w * 0.2, yb, zh], [x + w * 0.3, yb, zh], [f1[0], f1[1], f1[2]], [f0[0], f1[1], f0[2]]], 0.012, O.stalk || P, o); }
     }
   }

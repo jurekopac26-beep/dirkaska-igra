@@ -144,11 +144,12 @@
   }
 
   // ================================================================ crte: racing stripes over the top
+  const shifted = (ly, dx) => dx ? Object.assign({}, ly, { side: (poly, col, lift, sides) => ly.side(poly.map(([x, y]) => [x + dx, y]), col, lift, sides) }) : ly;   // (sdx: the side ones moved along to a cab far ahead)
   // each option: its bands across [z0, z1] (mirrored), the colour of each (S: the stripes' own), the sheen (DELI.dress: STRIPE_FIN)
   function crte(K, n, m) {
     // (16 patterns that tell apart at a glance: centre, outboard, offset, tapered, full-width, bonnet-only, chequered, along the sides,
     // diagonal; mounts.crte.z the outboard band beside the bonnet's scoop, the centre ones run over it)
-    const Z = m.z || [0.27, 0.47], S = K.strp, T = m.deck ? deckLayer(K, m) : null, ly = T || layer(K, m.up ? { up: m.up } : undefined), runs = T ? [m.x] : m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
+    const Z = m.z || [0.27, 0.47], S = K.strp, T = m.deck ? deckLayer(K, m) : null, ly = T || shifted(layer(K, m.up ? { up: m.up } : undefined), m.sdx), runs = T ? [m.x] : m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
     const W = m.w, cz = (z) => W == null ? z : Math.max(-W, Math.min(W, z));   // (w: the top's half width, the bands cut to it)
     // fit: a piece (x, z) cut to |z| <= the top's half width less 1.2 cm, in pieces between the loft's sections (the width straight between them)
     const half = (P, f) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a);

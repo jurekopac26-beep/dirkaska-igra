@@ -131,7 +131,7 @@
   // pipe under a bumper): a tip on each stack's end (straight, cut on a slant, with a rain flap, a bell, turned out, twin, a megaphone),
   // from the third category a heat shield round each stack over the stock one, the last in titanium with its heat colours
   function auspuhStacks(K, n, m) {
-    const S = m.stacks, r = S.r, y0 = S.top - 0.03;
+    const S = m.stacks, r = S.r, y0 = S.top - 0.03, [hy, hl, hr] = S.shield || [1.7, 0.75, 0.02];   // (the heat shield: from, long, out from the stack)
     const O = { 1: ['straight', CHR], 2: ['slant', CHR], 3: ['flap', CHR], 4: ['bell', CHR], 5: ['straight', BLK], 6: ['slant', STEEL], 7: ['turn', CHR], 8: ['twin', CHR],
       9: ['straight', CHR, CHR], 10: ['slant', STEEL, BLK], 11: ['bell', CHR, CHR], 12: ['turn', CHR, CF], 13: ['straight', TI], 14: ['mega', TI], 15: ['twin', TI, CF], 16: ['mega', TI, CF2] }[n];
     if (!O) return;
@@ -148,9 +148,9 @@
       if (type === 'turn') { tube(P(y0), P(y0 + 0.09), R, R); tube(P(y0 + 0.07), P(y0 + 0.18, -0.1, sd * 0.07), R, R + 0.006); }
       if (type === 'twin') { tube(P(y0), P(y0 + 0.06), R, R); for (const dx of [-0.045, 0.045]) K.cyl(P(y0 + 0.05, dx), P(y0 + 0.2, dx), 0.042, col, { n: 6, capA: null, capB: HOLE }); }
       if (ti) { K.cyl(P(y0 + 0.012), P(y0 + 0.03), R + 0.0015, TIB, { n: 6, capA: null, capB: null }); K.cyl(P(y0 + 0.03), P(y0 + 0.045), R + 0.0015, TIP, { n: 6, capA: null, capB: null }); K.cyl(P(y0 + 0.045), P(y0 + 0.058), R + 0.0015, TIG, { n: 6, capA: null, capB: null }); }
-      if (sh) { if (sh === CF || sh === CF2) for (let i = 0; i < 3; i++) K.cyl(P(1.7 + i * 0.25), P(1.95 + i * 0.25), r + 0.02, weave(i), { n: 6, capA: i ? null : sh, capB: i < 2 ? null : sh });
-        else K.cyl(P(1.7), P(2.45), r + 0.02, sh, { n: 8 });
-        if (sh === CHR || sh === BLK) for (let i = 0; i < 5; i++) K.box(x, 1.8 + i * 0.14, z + sd * (r + 0.012), 0.05, 0.018, 0.02, 0, HOLE); }
+      if (sh) { if (sh === CF || sh === CF2) for (let i = 0; i < 3; i++) K.cyl(P(hy + i * hl / 3), P(hy + (i + 1) * hl / 3), r + hr, weave(i), { n: 6, capA: i ? null : sh, capB: i < 2 ? null : sh });
+        else K.cyl(P(hy), P(hy + hl), r + hr, sh, { n: 8 });
+        if (sh === CHR || sh === BLK) for (let i = 0; i < 5; i++) K.box(x, hy + 0.1 + i * (hl - 0.19) / 4, z + sd * (r + hr - 0.008), 0.05, 0.018, 0.02, 0, HOLE); }
     } });
   }
   function auspuh(K, n, m) {

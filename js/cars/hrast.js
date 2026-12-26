@@ -11,6 +11,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   'use strict';
   const BASE = () => VEHICLE_DEFS.find(q => q && q.id === 'zrcalni'), base = () => BASE().look, OWN = {};   // (the train's def, read when asked: this file loads alone too)
   const copy = (k, more) => OWN[k] || (OWN[k] = Object.assign(JSON.parse(JSON.stringify(BASE()[k])), more));   // (the tractor's phys, parts and mounts: a copy of the train's, tests/novi-tovornjaki.test.js keeps them the same)
+  // the garage's places the train's tractor has not: the splitter under the bumper and the skirts under the doors, the stacks' tips and heat
+  // shields, the lockers behind the cab over the tanks. No louvres: the cab's rear wall is closed, there is no window for them
+  const MORE = () => ({
+    aero: { truck: { lip: [2.99, 0.865, 1.15], face: 3.11, side: 1.18, fin: 0.9, skirt: [0.4, 1.4, 1.285, 1.42, 1.14, 0.06] }, partF: 'bumperF' },
+    auspuh: { stacks: { x: -0.56, zs: 0.98, r: 0.075, top: 3.23, shield: [1.93, 0.94, 0.03] }, part: 'body' },
+    prtljaznik: { boxes: { x: [-1.4, -0.72], y: 1.19, z: [0.55, 1.1], rail: [0.45, 1.18] }, part: 'body' },
+  });
   const lcg = (s) => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 
   // ---- the load (m: x from the kingpin): two stacks between their bolsters, each four rows of logs (how many, how high over the bolster) ----
@@ -71,9 +78,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     expect: { t100: [8.84, 9.77], vmax: [138, 146], latG: [1.18, 1.3], d100: [40.0, 44.2] },   // (the rig: tests/fleet.test.js, its envelope 'prikolica')
     price: 88000, pk: 'open', field: ['hrast'], fieldN: 4,   // (4 of its own, no others: a long rig each, the phone's budget)
     snd: { kind: 'diesel', hz: 0.8, turbo: 0.75, loud: 1.4 },
-    get partNames() { return copy('partNames'); }, get parts() { return copy('parts'); }, get mounts() { return copy('mounts'); },
+    get partNames() { return copy('partNames'); }, get parts() { return copy('parts'); }, get mounts() { return copy('mounts', MORE()); },
     // the semi-trailer (Core: tlDefBad, tlStep): 14 t with its logs; its kingpin on the tractor's fifth wheel (x -2.0, 1.28 up)
     trailer: { mass: 14000, len: 13.0, wid: 2.5, ht: 3.5, f: 0.9, ax: AX, kp: [-2.0, 1.28], rw: 0.5, mu: 1.5, brk: 7.5, look: { build } },
-    look: { get body() { return base().body; }, get wheels() { return base().wheels; }, regions: 'none', build(K) { K.lookOf('zrcalni').build(painted(K)); } },
+    look: { get body() { return base().body; }, get wheels() { return base().wheels; }, regions: 'none', build(K) { K.lookOf('zrcalni').build(painted(K)); for (const id of ['aero', 'auspuh', 'prtljaznik']) K.deli(id, () => {}); } },
   });
 })();

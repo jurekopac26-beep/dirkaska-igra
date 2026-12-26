@@ -64,7 +64,7 @@
   // under it out past the bumper's face (stays up to the face, end plates), canards on the bumper's corners, strips under the side skirts
   // and panels on them (in the skirts' parts: mounts.aero.parts). Sixteen as a car's: add-ons, road kits, racing, carbon
   function aeroTruck(K, n, m) {
-    const T = m.truck, [lx, ly, lw] = T.lip, P = K.paint, cf = (i) => i % 2 ? CF : CF2;
+    const T = m.truck, [lx, ly, lw] = T.lip, dx = T.face - 2.95, P = K.paint, cf = (i) => i % 2 ? CF : CF2;
     //           chin: h, colour   splitter: out, colour   canards, colour   strips: h, colour   the skirts' panels, the splitter's edge
     const O = { 1: [0.05, DK], 2: [0.07, P], 3: [0, 0, 0, 0, 1, DK], 4: [0, 0, 0, 0, 0, 0, 0.06, DK],
       5: [0.06, P, 0, 0, 0, 0, 0.06, P], 6: [0.08, DK, 0, 0, 0, 0, 0.07, DK, 'line'], 7: [0.07, P, 0.03, AL, 0, 0, 0.06, P, 'edge'], 8: [0.09, P, 0, 0, 1, P, 0.08, P],
@@ -79,8 +79,8 @@
         if (edge) K.box(xe + 0.005, y, 0, 0.012, 0.018, lw * 2 + 0.06, 0, edge);
         if (so >= 0.12) for (const sd of [-1, 1]) { K.bar([xe - 0.03, y + 0.016, sd * 0.33], [T.face + 0.002, ly + 0.2, sd * 0.33], 0.008, AL, { n: 4 });   // (the stays)
           if (so >= 0.16) K.box(xe - len / 2, y + 0.018, sd * (lw + 0.024), len, 0.07, 0.012, 0, scol); } }   // (the end plates)
-      for (let i = 0; i < (cn || 0); i++) for (const sd of [-1, 1]) { const y = 0.6 + i * 0.24, z0 = sd * (T.side - 0.004), z1 = sd * (T.side + 0.07);
-        const Q = [[2.54, y, z0], [2.8, y + 0.06, z0], [2.8, y + 0.06, z1], [2.58, y, z1]];
+      for (let i = 0; i < (cn || 0); i++) for (const sd of [-1, 1]) { const y = (T.fin || 0.6) + i * (T.fin ? 0.13 : 0.24), z0 = sd * (T.side - 0.004), z1 = sd * (T.side + 0.07);
+        const Q = [[2.54 + dx, y, z0], [2.8 + dx, y + 0.06, z0], [2.8 + dx, y + 0.06, z1], [2.58 + dx, y, z1]];
         fc(K, Q, ccol, [0, 1, 0]); fc(K, Q.map(p => [p[0], p[1] - 0.008, p[2]]), K.shade(ccol, 0.7), [0, -1, 0]); }
     });
     if (sh || pan) for (const sd of [-1, 1]) K.part(m.parts ? m.parts[sd < 0 ? 0 : 1] : 'body', () => { const [sx, sl, y0, y1, sz, st] = T.skirt, zo = sd * (sz + st / 2 + 0.006), o = { dir: sd < 0 ? '-z' : 'z' };

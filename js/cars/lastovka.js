@@ -58,6 +58,34 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -6.012, zc: 1.05, yc: 1.3, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.07, -0.35], [0.07, -0.35], [0.07, 0.35], [-0.07, 0.35]], hosts: ['tailL', 'tailR'] },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       barva: {}, luc_pod_avtom: {}, gume: {},
+      // the rest of the garage's places (the user's: every vehicle with all of them). In front: the indicators in the bumper beside the
+      // lamps, the auxiliary lamps on the bumper and the roof's front edge, the truck's kit (the bumper's lip, the skirts between the
+      // axles), the flap's hatches under the windscreen (the engine is at the rear: no bonnet)
+      zmigavci: { front: { x: 6.032, y: 0.73, z: 0.92, w: 0.32, h: 0.1, part: 'bumperF' }, side: { x: 5.1, y: 1.3, z: 1.272, host: 'body' }, rear: { x: -6.012, y: 1.8, z: 1.05, part: 'body' } },
+      relijske_luci: { bumper: [6.032, 0.5, 0.25], nose: [6.0, 1.3], intake: [6.032, 0.62, 1.36, 0.18], roof: [5.24, 0.7], pod: [6.0, 1.7, 1.2, 0.6], foot: 1.1, part: 'bumperF' },
+      aero: { truck: { lip: [5.86, 0.42, 1.15], face: 6.03, side: 1.25, skirt: [0.1, 5.0, 0.24, 0.44, 1.2, 0.05] }, partF: 'bumperF', parts: ['body', 'body'] },
+      hauba: { hatch: { x: 6.003, y: [1.46, 1.53], low: [1.14, 1.23], w: 0.9 }, part: 'body' },
+      // the roof: the skylights along both edges beside the rack and one ahead of it, before the air conditioning; the aerials on the
+      // roof behind the rack; the raised air intake up the rear corner, to the engine; the louvres over the rear window
+      streha: { deck: true, x: [-3.4, 3.04], front: 2.6, z: [0.99, 1.15], num: [-3.4, 2.5, 0.96], part: 'body' },
+      antena: { x: -3.85, z: 0, fin: [-3.85, 0], front: [4.7, 0.99], whip: 1.9, part: 'body' },
+      stresna_zajemalka: { snorkel: { x: -6.06, z: 1.02, y: [2.1, 3.7], r: 0.06 }, part: 'body' },
+      zaluzije: { x0: -6.006, y0: 2.29, x1: -6.006, y1: 2.91, w: 0.96, part: 'body' },
+      // the rear: the exhaust under the bumper, the boot's trims over the engine's cover, the tow points; the flaps behind the front
+      // wheels and behind the tag axle
+      auspuh: { x: -6.03, y: 0.33, z: 0.7, r: 0.05, len: 0.2, part: 'body', drum: 0.5, drumX: -5.6, pipe: 0.5, valve: true, hang: 0.46 },
+      prtljaznik: { x: [-6.0, -5.98], w: 0.8, face: [-6.008, 1.45, 2.1], part: 'body' },
+      vlecne_kljuke: { f: [6.032, 0.5, 0], r: [-6.032, 0.6, 0.3], tube: [6.032, null] },
+      lovilci_blata: { x: [2.72, -5.2], z: [0.92, 1.24], y: [0.5, 0.2], parts: ['body', 'body', 'body', 'body'] },
+      // the sides: the mirrors hung on their arms (no door trims: the front door is a folding leaf of glass, with no skin and no handle), the fuel
+      // cap at the rear, the calipers; the stripes along the roof beside the rack, the side ones and the decals between the white sweep and the front wheel; the sun strip across the windscreen's top
+      ogledala: { x: 6.3, y: 2.7, z: 1.26, w: 0.13, h: 0.44, d: 0.22, z0: 1.24, foot: false },
+      soncni_pas: { x: [5.755, 5.86] }, zamasek: { x: -5.4, y: 1.1, z: 1.285, r: 0.06 }, celjusti: { r: [0.15, 0.27], a: [70, 125] },
+      crte: { x: [[-5.85, 3.05], [5.12, 5.3]], w: 1.15, z: [0.98, 1.14], fit: true, sx: [-0.9, 2.0], sdx: 2.2, dy: 0.65, slash: 0.8 },
+      nalepke: { side: [[2.13, 2.7]], y: [0.8, 1.42], hood: { x: [2.13, 2.7], z: [0.62, 0.82], side: true } },
+      // hidden: beside the engine at the rear, on the truck's axles
+      filter_zraka: { x: -4.75, y: 1.0, z: -0.3 }, akumulator: { x: -4.55, y: 1.0, z: 0.35 }, turbo: { x: -5.2, y: 1.2, z: 0.2, twin: [-0.12, 0.02] }, cip: { x: -5.4, y: 1.2, z: -0.25 },
+      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: 0.94 }, dim_gum: {}, zatemnitev: {},
     },
     look: {
       body: { len: 12.0, wid: 2.55, roofY: 3.52,
@@ -91,7 +119,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(-6.005, 2.6, 0, 1.9, 0.6, G, { dir: '-x' }); K.rect(-6.005, 1.0, 0, 1.5, 0.5, D, { dir: '-x' });   // the rear window, the engine's grille
           K.rect(5.5, 3.25, 0, 1.6, 0.18, [0.02, 0.02, 0.02], { dir: 'x' });   // the route display (dark, no lettering)
           K.box(4.1, 3.45, 0, 2.0, 0.18, 1.7, 0, WH);   // the air conditioning on the roof's front
-          K.deli('krilo', () => {});   // (the garage's wing on the roof's rear edge: mounts.krilo; none stock)
+          for (const id of ['krilo', 'streha', 'antena', 'stresna_zajemalka', 'zaluzije', 'zmigavci', 'relijske_luci', 'aero', 'hauba', 'auspuh', 'prtljaznik', 'vlecne_kljuke', 'lovilci_blata', 'soncni_pas', 'zamasek', 'celjusti', 'crte', 'nalepke']) K.deli(id, () => {});   // (the garage's in their places: mounts; none stock)
           // the rack: the slats across the roof, a rail round them on short posts
           for (let x = RACK.x0 + 0.25; x < RACK.x1; x += 1.1) K.box(x, RACK.y - 0.05, 0, 0.06, 0.05, RACK.hz * 2, 0, RK);
           for (const sd of [-1, 1]) {
@@ -117,8 +145,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(6.035, 0.9, sd * 0.88, 0.08, { shape: 'rect', w: 0.38, h: 0.14, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         // the mirrors on their arms from the roof's front corners
         for (const sd of [-1, 1]) K.part(sd < 0 ? 'mirrorL' : 'mirrorR', () => {
-          K.bar([5.85, 3.15, sd * 1.12], [6.3, 2.95, sd * 1.25], 0.03, D, { n: 4 }); K.box(6.3, 2.4, sd * 1.25, 0.08, 0.55, 0.2, 0, D);
+          K.bar([5.85, 3.15, sd * 1.12], [6.3, 2.95, sd * 1.25], 0.03, D, { n: 4 });
         });
+        K.deli('ogledala', () => { for (const sd of [-1, 1]) K.part(sd < 0 ? 'mirrorL' : 'mirrorR', () => K.box(6.3, 2.4, sd * 1.25, 0.08, 0.55, 0.2, 0, D)); });   // (the garage's housings on the same arms: mounts.ogledala)
         // the rear: the bumper, the tall tail lamps
         K.part('bumperR', () => K.box(-6.0, 0.44, 0, 0.06, 0.36, 2.3, 0, D));
         for (const sd of [-1, 1]) K.rect(-6.008, 1.3, sd * 1.05, 0.2, 0.78, [0.02, 0.02, 0.02], { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' });   // (each lamp's black panel a part of its own: tailL, tailR)
