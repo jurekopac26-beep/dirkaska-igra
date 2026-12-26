@@ -105,15 +105,86 @@
     }
     return pts;
   };
-  // the service road under the circuit (OSM w401177319, tunnel=yes, layer -1): its two ramps' last metres, out of the ways that meet it
-  // (w401177315, w401177309), to the barrier. In OSM the northern end lies ~12 m from the track's middle; here that is still the run-off,
-  // so the mouth stands at the barrier (the same line, 14 m further out); the ground is not dug: the walls rise to the headwall instead
-  const TUN = [[-225.0, -246.3, -225.1, -256.0], [-226.2, -302.0, -226.5, -293.0]];
+  // the service road under the circuit (OSM w401177319, tunnel=yes, layer -1): its two ramps, out of the ways that meet it (w401177315,
+  // w401177309), to the barrier. In OSM the northern end lies ~12 m from the track's middle; here that is still the run-off, so the mouth
+  // stands at the barrier (the same line, 14 m further out). Both lie in a cutting (Lantmäteriet's laser scan, tools/kagerod/lidar.png: its
+  // floor 2.6 m under the land beside it at the southern mouth, 3.2 m at the northern, 12 to 18 m wide with its banks): dug here into the
+  // drawn ground outside the barriers only (dig); at the northern one 2.4 m, or the ramp would be steeper than 1 : 4 (the run-off lies level there)
+  const TUN = [[-225.0, -246.3, -225.1, -256.0, 2.6], [-225.6, -315.0, -226.5, -293.0, 2.4]], RHW = 1.75, TOE = 2.0;   // x, z of the ramp's top and of its mouth, the mouth's depth; half the road's width, half the floor's
+  // a cutting's line: at(d, e) the point d m down the ramp, e m to its side; floor(d) its floor's height; half(d) half its width at the top
+  function cutting([ax, az, bx, bz, dep]) {
+    const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, G = A.nrGround, at = (d, e) => [ax + ux * d - uz * e, az + uz * d + ux * e];
+    const y0 = G(ax, az), y1 = G(bx, bz) - dep, floor = (d) => Math.min(y0 + (y1 - y0) * d / L, G(...at(d, 0)));
+    const half = (d, sd) => { const h = Math.max(0, G(...at(d, sd * 5)) - floor(d)); return TOE + Math.min(0.3 + h * 1.6, 0.6 + (L - d)); };   // (banks of 1 : 1.6, narrowing between the wing walls to the mouth)
+    return { L, ux, uz, at, floor, half, rot: Math.atan2(uz, ux) };
+  }
+  const inCut = (x, z, m) => TUN.some(([ax, az, bx, bz]) => segD(x, z, ax, az, bx, bz) < m);
+  // the cuttings dug into the ground's own mesh: its triangles clipped along their edge, the floor and the banks laid in, in the mesh's own
+  // colours and picture (no draw call more). Only what is drawn: nrGround, the road, the barriers and the run-offs stay
+  LK.dig = function (out) {
+    const cuts = TUN.map(cutting), ms = []; let n = 0; if (out.ground) out.ground.traverse(m => { if (m.isMesh && m.geometry.index) ms.push(m); });
+    const own0 = ms.length, gm = own0 && ms[0].material; if (gm) out.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.material === gm && m.geometry.index && !ms.includes(m)) ms.push(m); });   // (and the verge along the barrier, which lies over it)
+    const lerpV = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+    for (const C of cuts) {
+      const ST = Math.round(C.L / 2), D = Array.from({ length: ST + 1 }, (_, k) => C.L * k / ST), edge = D.map(d => [C.at(d, -C.half(d, -1)), C.at(d, C.half(d, 1))]);
+      const quads = D.slice(1).map((_, k) => { const q = [edge[k][0], edge[k][1], edge[k + 1][1], edge[k + 1][0]]; let ar = 0; q.forEach((p, i) => { const r = q[(i + 1) % 4]; ar += p[0] * r[1] - r[0] * p[1]; }); return ar < 0 ? q.reverse() : q; });
+      const all = edge.flat(), x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), z0 = Math.min(...all.map(p => p[1])), z1 = Math.max(...all.map(p => p[1]));
+      const old = [];   // (the ground's triangles under it: the banks take their colours from them)
+      const parts = [];
+      for (const [mi, m] of ms.entries()) {
+        const g = m.geometry, names = Object.keys(g.attributes), W = names.map(q => g.attributes[q].itemSize), I = g.index.array, P = g.attributes.position, keep = [], add = [];
+        const vec = (i) => { const v = []; for (const q of names) { const t = g.attributes[q]; for (let k = 0; k < t.itemSize; k++) v.push(t.array[i * t.itemSize + k]); } return v; }, ip = names.slice(0, names.indexOf('position')).reduce((t, q, k) => t + W[k], 0);
+        for (let k = 0; k < I.length; k += 3) {
+          const X = [0, 1, 2].map(q => P.getX(I[k + q])), Z = [0, 1, 2].map(q => P.getZ(I[k + q]));
+          if (Math.max(...X) < x0 || Math.min(...X) > x1 || Math.max(...Z) < z0 || Math.min(...Z) > z1) { keep.push(I[k], I[k + 1], I[k + 2]); continue; }
+          const tri = [0, 1, 2].map(q => vec(I[k + q])); if (mi < own0) old.push({ tri, ip }); let polys = [tri], hit = false;
+          for (const q of quads) {
+            const next = [];
+            for (const poly of polys) {
+              let rest = poly; const outs = [];
+              for (let e = 0; e < 4 && rest.length > 2; e++) {
+                const a = q[e], b = q[(e + 1) % 4], side = (v) => (b[0] - a[0]) * (v[ip + 2] - a[1]) - (b[1] - a[1]) * (v[ip] - a[0]), inn = [], ou = [];
+                rest.forEach((p, i) => { const r = rest[(i + 1) % rest.length], s0 = side(p), s1 = side(r); (s0 >= 0 ? inn : ou).push(p); if ((s0 >= 0) !== (s1 >= 0)) { const c = lerpV(p, r, s0 / (s0 - s1)); inn.push(c); ou.push(c); } });
+                if (ou.length > 2) outs.push(ou); rest = inn;
+              }
+              if (rest.length > 2) { hit = true; next.push(...outs); } else next.push(poly);
+            }
+            polys = next;
+          }
+          if (hit) add.push(...polys); else keep.push(I[k], I[k + 1], I[k + 2]);
+        }
+        parts.push({ g, names, W, ip, keep, add, own: mi < own0 });
+      }
+      const own = parts.reduce((a, b) => (b.own && b.add.length > (a ? a.add.length : 0) ? b : a), null); if (!own) continue;
+      const sample = (x, z) => {   // (the old ground at a point, all of its attributes)
+        let best = null, bw = -1e9;
+        for (const { tri: [a, b, c], ip: i } of old) { const d = (b[i + 2] - c[i + 2]) * (a[i] - c[i]) + (c[i] - b[i]) * (a[i + 2] - c[i + 2]); if (!d) continue;
+          const u = ((b[i + 2] - c[i + 2]) * (x - c[i]) + (c[i] - b[i]) * (z - c[i + 2])) / d, v = ((c[i + 2] - a[i + 2]) * (x - c[i]) + (a[i] - c[i]) * (z - c[i + 2])) / d, w = Math.min(u, v, 1 - u - v); if (w > bw) { bw = w; best = a.map((q, k) => q * u + b[k] * v + c[k] * (1 - u - v)); } }
+        return best; };
+      const { names, W, ip } = own, inr = names.slice(0, names.indexOf('normal')).reduce((t, q, k) => t + W[k], 0), ROW = [], F = [];
+      D.forEach((d, k) => { const y = C.floor(d), r = [];
+        for (const [e, h, sd] of [[-C.half(d, -1) - 0.08, null, -1], [-TOE, y, -1], [TOE, y, 1], [C.half(d, 1) + 0.08, null, 1]]) {
+          const [x, z] = C.at(k ? d : -0.12, e), v = sample(x, z); if (h !== null && k) v[ip + 1] = Math.min(h, v[ip + 1]); else v[ip + 1] += 0.01;   // (it starts on the ground as drawn, a hand's breadth over it: no gap)
+         
+          const w = Math.abs(C.half(d, sd) - TOE), t = h === null ? 0.5 : 0.35, sl = w > 0.3 ? t / 1.6 : 0, gn = h === null ? 1 / Math.max(0.2, v[inr + 1]) : 0, nx = C.uz * sd * sl + v[inr] * gn, nz = -C.ux * sd * sl + v[inr + 2] * gn, l = Math.hypot(nx, 1, nz);   // (its top edge lit half as the ground it runs out into)
+          v[inr] = nx / l; v[inr + 1] = 1 / l; v[inr + 2] = nz / l; r.push(v); }
+        ROW.push(r); });
+      for (let k = 0; k < ST; k++) for (let j = 0; j < 3; j++) F.push([ROW[k][j], ROW[k][j + 1], ROW[k + 1][j + 1]], [ROW[k][j], ROW[k + 1][j + 1], ROW[k + 1][j]]);
+      for (const f of F) own.add.push(f);
+      for (const { g, names: N, W: w, ip: i, keep, add } of parts) {
+        if (!add.length) continue; const base = g.attributes.position.count, V = [], ids = new Map(), J = keep.slice(), id = (v) => { if (!ids.has(v)) { ids.set(v, base + V.length); V.push(v); } return ids.get(v); };
+        for (const p of add) for (let k = 1; k + 1 < p.length; k++) { const [a, b, c] = [p[0], p[k], p[k + 1]], up = (b[i + 2] - a[i + 2]) * (c[i] - a[i]) - (b[i] - a[i]) * (c[i + 2] - a[i + 2]); if (Math.abs(up) < 1e-5) continue; J.push(id(a), id(up > 0 ? b : c), id(up > 0 ? c : b)); }
+        let o = 0; N.forEach((q, k) => { const t = g.attributes[q], arr = new t.array.constructor((base + V.length) * w[k]); arr.set(t.array.subarray(0, base * w[k])); V.forEach((v, j) => { for (let e = 0; e < w[k]; e++) arr[(base + j) * w[k] + e] = v[o + e]; }); const nt = new THREE.BufferAttribute(arr, w[k], t.normalized); if (t.noSeason) nt.noSeason = true; g.setAttribute(q, nt); o += w[k]; });
+        g.setIndex(J); g.computeBoundingBox(); g.computeBoundingSphere(); n += V.length;
+      }
+    }
+    if (out.stats) out.stats.kgDig = n;
+  };
   const built = LK.build;
   LK.build = function (b) {
     if (built) built(b);
     const stop = blocks();
-    for (const [ax, az, bx, bz] of TUN) for (let t = 0; t <= 1; t += 0.25) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; b.exclPush(x, z, 4); b.CR.avoid(x, z, 3.2); }
+    for (const [ax, az, bx, bz] of TUN) for (let t = 0; t <= 1; t += 0.25) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; b.exclPush(x, z, 6.5); b.CR.avoid(x, z, 6); }
     for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) { const x = p[k], z = p[k + 1], n = A.nrNear(x, z); if (n.i < 0 || n.dd < 2.9 || n.dd > 60 || stop(x, z)) continue; b.exclPush(x, z, W[1] + 1.5); b.CR.avoid(x, z, W[1] + 0.8); } }
     padSpots((x, z, D) => { const n = A.nrNear(x, z); if (!D.low && n.i >= 0 && n.dd < 60) { b.exclPush(x, z, 5.5); b.CR.avoid(x, z, 5); } });
   };
@@ -123,6 +194,7 @@
     // the animals of js/world-zivali.js keep off the paddocks, the service roads, the pit lane and the garages (flat on the ground: its cells do not show them)
     const stop = blocks(), inPits = (x, z, r) => { const T = A.T, n = A.nrNear(x, z); if (n.i < 0) return false; const p = T.pitAt(n.i * T.ds); return stop(x, z) || (!!p && Math.sign(p.o) === Math.sign(n.lat) && Math.abs(n.lat) < Math.abs(p.o) + 5 + r); };
     const way = []; for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) way.push(p[k], p[k + 1], W[1]); }
+    for (const [ax, az, bx, bz] of TUN) for (let t = 0; t <= 1; t += 0.125) way.push(ax + (bx - ax) * t, az + (bz - az) * t, 6.5);
     o.out.lifeAvoid = (x, z, r) => { if (inPad(x, z) > -r - 1 || inPits(x, z, r)) return true; for (let k = 0; k < way.length; k += 3) { const d = r + way[k + 2]; if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d * d) return true; } return false; };
     st.roadside = mine; return st; };
 
@@ -156,7 +228,7 @@
       const n = pts.length / 2, why = new Uint8Array(n), al = new Float64Array(n);   // why it is cut there: 1 the barrier, 2 a building, 3 the paddock's asphalt
       for (let k = 0; k < n; k++) {
         const x = pts[2 * k], z = pts[2 * k + 1]; if (k) S.push(S[k - 1] + Math.hypot(x - pts[2 * k - 2], z - pts[2 * k - 1]));
-        why[k] = !past(x, z, hw + 0.4) ? 1 : stop(x, z) ? 2 : inPad(x, z) > 3 ? 3 : 0;
+        why[k] = !past(x, z, hw + 0.4) ? 1 : stop(x, z) || inCut(x, z, 1.2) ? 2 : inPad(x, z) > 3 ? 3 : 0;
       }
       // the alpha along: from the nearest cut or free end, one pass forwards, one back
       const run = (k0, k1, dk, end) => { let c = end ? -1e9 : S[k0], F = FADE; for (let k = k0; k !== k1; k += dk) { if (why[k]) { c = S[k]; F = why[k] === 1 ? BAR : 3; } const a = ease(Math.abs(S[k] - c), F); al[k] = dk > 0 ? a : Math.min(al[k], a); } };
@@ -181,10 +253,10 @@
     }
 
     // the paddocks: the outline cut into 4 m squares that lie on the terrain mesh's own triangles (so nothing sinks on the bank below the
-    // road), 1 m ones where the lower one meets the barriers and the pits; its edge runs out over 0.5 m; the asphalt in larger lighter and
+    // road), 1 m ones where the lower one meets the barriers and the pits; its edge runs out over 0.3 to 1.5 m, ragged, where the grass grows in over it (raggedEdge), the upper one's brown with earth; the asphalt in larger lighter and
     // darker fields, paler and greyer than the race track's; in winter snow lies in patches on it (cleared where it is driven)
     const T = A.T, winter = !!LK.winter, pb = LK.pitBox || [0, 0, 1];
-    const pcol = (x, z) => { const f = 1.12 + 0.2 * (patch(x * 0.45, z * 0.45) - 0.5) + 0.1 * (patch(x * 1.7 + 90, z * 1.7) - 0.5); return [f * 0.97, f * 0.96, f * 0.93]; };
+    const pcol = (x, z) => { const f = 1.12 + 0.2 * (patch(x * 0.45, z * 0.45) - 0.5) + 0.06 * (patch(x * 0.8 + 90, z * 0.8) - 0.5); return [f * 0.97, f * 0.96, f * 0.93]; };
     const up = (x, z) => [x, nrGround(x, z) + 0.085, z];
     const free = (x, z) => {   // (the lower paddock: 0 inside the barriers, on the pit lane, under the apron and the garages, 1 clear of them)
       const n = nrNear(x, z); if (n.i < 0) return 1;
@@ -245,8 +317,8 @@
       for (let i = 0; i < m; i++) {
         const a = all[i], b = all[(i + 1) % m], c = O[i], d = O[(i + 1) % m], q = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (D.low ? 2 : 4))), rb = rbAt(1, a[0], a[1]), e = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0; let pr = -1;
         for (let k = 0; k <= q; k++) {
-          const t = k / q, I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], E = [c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t], u = e ? [E, I] : [I, E], k1 = pcol(I[0], I[1]);
-          const r = rb.row(u.map(p => up(p[0], p[1])), u.map(p => [...k1, p === E || (D.low && !soft(I[0], I[1])) ? 0 : alp(I[0], I[1])]), u.map(p => [p[0] / 4, p[1] / 4]));
+          const t = k / q, I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], v = (D.low ? 0.7 : 0.6) + (D.low ? 1 : 2.4) * ease(patch(I[0] * 1.9 + 31, I[1] * 1.9) - 0.25, 0.5), E = [I[0] + (c[0] + (d[0] - c[0]) * t - I[0]) * v, I[1] + (c[1] + (d[1] - c[1]) * t - I[1]) * v], u = e ? [E, I] : [I, E], k1 = pcol(I[0], I[1]);
+          const r = rb.row(u.map(p => up(p[0], p[1])), u.map(p => [...(p === E && !D.low && !winter ? [0.95, 0.76, 0.46] : k1), p === E || (D.low && !soft(I[0], I[1])) ? 0 : alp(I[0], I[1])]), u.map(p => [p[0] / 4, p[1] / 4]));
           if (pr >= 0) rb.link(pr, r, 0, 1); pr = r;
         }
       }
@@ -259,22 +331,24 @@
 
     runoffs(o, patch, ease, st);
 
-    // the underpass's two mouths: the ramp getting darker towards the tunnel, a wall on each side rising to the headwall by the barrier
-    for (const [ax, az, bx, bz] of TUN) {
-      const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, rot = Math.atan2(uz, ux), hw = 1.75, rb = rbAt(1, ax, az), n = 10, X = [-hw, 0, hw]; let pr = -1;
+    // the underpass's two mouths, down in their cuttings (LK.dig): the ramp, in the tunnel's shade at its foot, the headwall across by the
+    // barrier with the opening in it, and a wing wall on each side, its top falling with the bank
+    for (const Q of TUN) {
+      const C = cutting(Q), { L, ux, uz, at, floor, rot } = C, rb = rbAt(1, Q[0], Q[1]), n = 8, X = [-RHW, 0, RHW]; let pr = -1;
       for (let k = 0; k <= n; k++) {
-        const d = L * k / n, x = ax + ux * d, z = az + uz * d, f = 1 - 0.86 * ease(d, L), al = ease(d, 3);
-        const row = rb.row(X.map(e => [x - uz * e, nrGround(x - uz * e, z + ux * e) + 0.12, z + ux * e]), X.map(() => [WC[1][0] * f, WC[1][1] * f, WC[1][2] * f, al]), X.map(e => [e / 3, d / 3]));
+        const d = L * k / n, f = 1 - 0.7 * ease(d - L + 4, 4), al = ease(d, 3), y = floor(d) + 0.05;
+        const row = rb.row(X.map(e => { const [x, z] = at(d, e); return [x, Math.min(y, nrGround(x, z) + 0.12), z]; }), X.map(() => [WC[1][0] * f, WC[1][1] * f, WC[1][2] * f, al]), X.map(e => [e / 3, d / 3]));
         if (pr >= 0) rb.link(pr, row, 0, 2); pr = row;
       }
-      for (let k = 0; k < 5; k++) for (const sd of [-1, 1]) {
-        const d = L * (k + 0.5) / 5, x = ax + ux * d - uz * sd * (hw + 0.15), z = az + uz * d + ux * sd * (hw + 0.15), h = 0.25 + 0.95 * (k + 1) / 5;
-        box(scen.get(x, z), x, nrGround(x, z) - 0.4, z, L / 5 + 0.03, h + 0.4, 0.3, rot, CONC, CONC_T, true);
+      const [x, z] = at(L + 0.1, 0), g = scen.get(x, z), y = floor(L), top = nrGround(x, z) + 0.35, W0 = 4.2;   // (the wing walls' length)
+      box(g, x, y - 0.3, z, 0.3, top - y + 0.3, 2 * TOE + 1.6, rot, CONC, CONC_T, true);
+      box(g, x - ux * 0.17, y, z - uz * 0.17, 0.04, top - y - 0.75, 2 * RHW, rot, DARK, DARK, true);   // (the tunnel behind it)
+      for (const sd of [-1, 1]) {
+        const p = (d, e, h) => { const [a, b] = at(d, sd * e); return [a, h, b]; }, d0 = L - W0, h0 = floor(d0) + 0.3, b0 = floor(d0) - 0.3, h1 = top - 0.2, b1 = y - 0.3, i = TOE - 0.12, o2 = TOE + 0.16, mid = p(L - W0 / 2, TOE + 0.02, (h0 + b1) / 2);
+        g.quadO(p(d0, i, b0), p(L, i, b1), p(L, i, h1), p(d0, i, h0), CONC, mid); g.quadO(p(d0, i, h0), p(L, i, h1), p(L, o2, h1), p(d0, o2, h0), CONC_T, mid);
+        g.quadO(p(d0, o2, b0), p(L, o2, b1), p(L, o2, h1), p(d0, o2, h0), CONC, mid); g.quadO(p(d0, i, b0), p(d0, o2, b0), p(d0, o2, h0), p(d0, i, h0), CONC, mid);
       }
-      const x = bx + ux * 0.15, z = bz + uz * 0.15, g = scen.get(x, z), y = nrGround(x, z);
-      box(g, x, y - 0.4, z, 0.3, 1.9, 2 * hw + 0.9, rot, CONC, CONC_T, true);
-      box(g, x - ux * 0.17, y, z - uz * 0.17, 0.04, 1.15, 2 * hw - 0.1, rot, DARK, DARK, true);   // (the tunnel behind it)
-      st.mouths = (st.mouths || 0) + 1; keep(ax + ux * L / 2, az + uz * L / 2, L / 2 + 1);
+      st.mouths = (st.mouths || 0) + 1; for (const t of [0.15, 0.5, 0.85]) keep(...at(L * t, 0), 6.5);
     }
 
     // the fence: a post every 3 m, three wires to the next; open where a road crosses it
@@ -310,9 +384,33 @@
     for (let k = 0; k < later.length; k += 3) exclPush(later[k], later[k + 1], later[k + 2]);
     tiles.forEach((T, s) => {
       const mat = new THREE.MeshLambertMaterial({ map: s ? tex.asphalt : tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-      for (const rb of T.values()) { if (rb.empty) continue; const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; m.renderOrder = 1; root.add(m); st.meshes++; }
+      if (s) raggedEdge(mat, winter);
+      for (const rb of T.values()) { if (rb.empty) continue; const g = rb.geometry(); if (s) evenLight(g, nrGround); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; m.renderOrder = 1; root.add(m); st.meshes++; }
     });
     return st;
+  }
+
+  // the asphalt lies on the terrain mesh's triangles, each lit by its own slope: a rolled yard showed them as light and dark wedges. Lit by
+  // the ground's slope eased over 24 m instead (only its light: the surface stays)
+  function evenLight(g, nrGround) {
+    const P = g.attributes.position, N = g.attributes.normal, seen = new Map();
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), z = P.getZ(i), id = Math.round(x) + ',' + Math.round(z); let v = seen.get(id);
+      if (!v) { let a = 0, b = 0; for (const d of [4, 8, 12]) { a += (nrGround(x - d, z) - nrGround(x + d, z)) / (2 * d); b += (nrGround(x, z - d) - nrGround(x, z + d)) / (2 * d); } a /= 3; b /= 3; const l = Math.hypot(a, 1, b); seen.set(id, v = [a / l, 1 / l, b / l]); }
+      N.setXYZ(i, v[0], v[1], v[2]);
+    }
+  }
+
+  // the asphalt's see-through edges and, in winter, the thin snow on it: not a smooth fade between the 4 m squares' corners (it read as a
+  // smear) but broken up by noise in the world's metres: tufts and earth over the edge, the snow in wind-drawn patches with an edge of
+  // their own. Whole asphalt (alpha 1) and none (0) stay as they are
+  function raggedEdge(mat, winter) {
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }');
+    };
+    mat.customProgramCacheKey = () => (winter ? 'kgrobz' : 'kgrob');
   }
 
   // the run-offs' gravel (Core: T.gravL / gravR, where the cars dig in: the same ground, only drawn anew) in place of the shared builder's
