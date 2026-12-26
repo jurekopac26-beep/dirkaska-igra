@@ -216,7 +216,8 @@
     const F = [], L = [0, 1].map((k) => { const b = tk[k + 2].base, p = b.attributes.position.clone(); p.applyMatrix4(new THREE.Matrix4().makeScale(1.12, 1, 1.12)); return { at: tk[k].base.attributes.position, b, p }; });
     for (const m of M) { const l = m.isInstancedMesh && L.find((q) => q.at === m.geometry.attributes.position); if (!l) continue;
       const g = new THREE.BufferGeometry(), b = m.geometry.boundingSphere; for (const a in l.b.attributes) g.setAttribute(a, a === 'position' ? l.p : l.b.attributes[a]); if (l.b.index) g.setIndex(l.b.index); g.boundingSphere = b;
-      F.push([m, m.position.x, m.position.z, (b.radius + BLIZU) ** 2, m.geometry, g]); }
+      F.push([m, m.position.x, m.position.z, (b.radius + BLIZU) ** 2, m.geometry, g]);
+      let z = 0; for (const [q, r] of [[g, m.geometry], [m.geometry, g]]) q.addEventListener('dispose', () => { if (!z) { z = 1; r.dispose(); z = 0; } }); }   // (the world's teardown frees only the shape a mesh holds then: the other one goes with it)
     const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].geometry = f[4 + (dx * dx + dz * dz > f[3])]; } };
   }
 
