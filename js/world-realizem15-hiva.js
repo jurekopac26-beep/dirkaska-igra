@@ -116,7 +116,7 @@
     [783.6, -266.1, 785.8, -261.1, 803.7, -219.1, 821.4, -190.1, 835.8, -163.5],   // way 1092293996
     [523, 101.9, 522.2, 97.4, 530.3, 71.8, 515, 64.1, 522.7, 39.6],   // way 1494642100
   ]];
-  const WAY_COL = [[0.76, 0.73, 0.68], [0.68, 0.65, 0.6], [0.7, 0.61, 0.47]], WAY_W = [2.2, 2, 1.4], WAY_ROB = [1, 0.75, 0.4];   // (WAY_ROB: from what part of the half width the ground comes in)
+  const WAY_COL = [[0.76, 0.73, 0.68], [0.79, 0.73, 0.635], [0.765, 0.69, 0.565]], WAY_W = [2.2, 2, 1.4], WAY_ROB = [1, 0.75, 0.4];   // (WAY_ROB: from what part of the half width the ground comes in)
   const TLAK = [0.86, 0.845, 0.82];   // (the paving's tint on its texture, as the road's own stretch of it)
   // the scrub at the foot of the city wall (natural=scrub: 1038066655, 1038066656, 1038066657, 1038066659)
   const SCRUB = [

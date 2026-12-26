@@ -433,11 +433,13 @@ WEST, EAST = Frame((82.5, -147.2), (-0.934, -0.358)), Frame((502.7, 20.9), (0.92
 
 def facade(G, A, B, y0, y1, arches=(), mat='brick'):
     """an upright wall from A to B (its outside where onormal points) with pointed arches cut into it, each (a point by its middle, width,
-    height, the height of its foot, how deep it goes): the opening's own sides and its dark back"""
+    height, the height of its foot, how deep it goes): the opening's own sides and its dark back
+    (depth 0: only the hole, where a portal standing in front of the wall brings the opening through it)"""
     l = dist(A, B); ux, uz = (B[0] - A[0]) / l, (B[1] - A[1]) / l; nx, nz = onormal(A, B); P = lambda s, y, d=0.0: (A[0] + ux * s - nx * d, y, A[1] + uz * s - nz * d)
     L = [[(0, y0), (l, y0), (l, y1), (0, y1)]]
     for m, w, h, f, d in arches:
         s = (m[0] - A[0]) * ux + (m[1] - A[1]) * uz; c = [(s + a, f + b) for a, b in archline(w, h)]; L.append(c); n = len(c)
+        if not d: continue
         e = [(G.add(P(a, b)), G.add(P(a, b, d))) for a, b in c]
         for k in range(n - 1):
             v = s - (c[k][0] + c[k + 1][0]) / 2; G.face([e[k][0], e[k + 1][0], e[k + 1][1], e[k][1]], mat, (ux * v, f + h * 0.4 - (c[k][1] + c[k + 1][1]) / 2, uz * v), True)
@@ -525,9 +527,10 @@ def gates(G, detail):
     # east: the long hall (51.8 x 17.5 m in the source, 47 x 16 in OSM) with a portal at each end and six domes in a row over the passage
     F = EAST; y = gmin([F(a, b) for a, b in ((22, -7), (22, 4), (-10, 7), (-22, 0), (-22, -8), (0, 7), (0, -8))]); top = y + 10.0
     P = [(22.4, -8.4), (22.85, 3.9), (20.7, 7.2), (-10.7, 7.85), (-10.6, 2.4), (-23.1, 0.9), (-22.45, -8.45)]; ax = lambda a: -3.8 + (a + 23.1) / 46.3 * 1.7
-    body(G, F, P, y - 1.5, top, None, par=0.9)
-    portal(G, F, 22.55, ax(23) - 5.6, ax(23) + 5.6, y - 1.5, top + 0.9, (5.0, 7.4, floor(F, 24, -2) - 0.25, 2.2), 0.6, 1, 0.9, True)
-    portal(G, F, -22.85, ax(-23) - 4.1, ax(-23) + 4.1, y - 1.5, top + 0.6, (4.6, 7.0, floor(F, -24, -4) - 0.25, 2.0), 0.35, -1)
+    f, f2 = floor(F, 24, -2) - 0.25, floor(F, -24, -4) - 0.25
+    body(G, F, P, y - 1.5, top, {0: [((22.62, ax(23)), 5.2, 7.5, f, 0)], 5: [((-22.78, ax(-23)), 4.8, 7.1, f2, 0)]}, par=0.9)
+    portal(G, F, 22.55, ax(23) - 5.6, ax(23) + 5.6, y - 1.5, top + 0.9, (5.0, 7.4, f, 3.0), 0.6, 1, 0.9, True)
+    portal(G, F, -22.85, ax(-23) - 4.1, ax(-23) + 4.1, y - 1.5, top + 0.6, (4.6, 7.0, f2, 3.0), 0.35, -1)
     for k, r in enumerate((2.25, 2.6, 2.6, 2.6, 2.6, 2.25)): a = -18.6 + 7.35 * k; dome(G, F, a, ax(a), top - 0.9, r)
 
 

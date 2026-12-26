@@ -206,7 +206,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
         .replace('#include <map_fragment>', `{
 		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
-		vec3 hx = texture2D( hvT, hvP.zy ).rgb, hz = texture2D( hvT, hvP.xy ).rgb; float hy = texture2D( hvT, hvP.xz ).b;
+		vec3 hx = texture2D( hvT, hvP.zy ).rgb, hz = texture2D( hvT, hvP.xy ).rgb; float hy = 0.5 * ( texture2D( hvT, hvP.xz ).b + texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b );   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one)
 		vec2 hs = hx.rg * hw.x + hz.rg * hw.z + vec2( hy ) * hw.y;
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
 		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
