@@ -74,6 +74,19 @@ try {
     w.day1[1] < 0.07 && w.dusk1[1] < 0.07 && w.day0[1] > 0.15 && w.day1[0] >= w.day0[0] && w.dusk1[0] >= w.dusk0[0] && String(w.night1) === String(w.night0), JSON.stringify(w));
   T.check('Chapman, dry again: the sun as before the rain', near(y.h, d1.lev.h) && near(y.s, d1.lev.s), JSON.stringify([y, d1.lev]));
 
+  // sand and snow send back far more light than grass: a pale theme's exposure stops below 1, a winter's snow at 1, else both lie flat in the
+  // shoulder; what counts is the theme's own ground colour, not the rain's darker one (else the sand would get lighter in the rain)
+  const ex = await page.evaluate(() => {
+    const S = Render.ext.svet, R = window.__game.race, C = (h) => new THREE.Color(h), l0 = S.light, seen = [], sum = (s) => { const q = S.level(s); return q.h + q.s; };
+    const st = () => ({ hemiI: 0.6, sky: C(0xa0c0e0), sunI: 0.9, sunC: C(0xffeed0), gnd: C(0x404040), off: [-70, 70, 40], tint: [1, 1, 1], shT: [1, 1, 1] });
+    const e = (gnd, snow) => { const D = st(); l0(D, st(), false, { id: 'x' }, { r: 0, snow, gnd }); return +(sum(D) / sum(st())).toFixed(3); };
+    S.light = (...a) => { seen.push(a[4].gnd); return l0(...a); };
+    for (const rain of [1, 0]) { R.rain = R.water = rain; Render.frame(0, 1, R.player, 'chase', {}); }
+    S.light = l0; return { grass: e(0x5a6a3a, false), sand: e(0xb59c74, false), snow: e(0x5a6a3a, true), snowfield: e(0xd8dee6, true), seen, own: R.track.def.look.gnd, P: [S.P.EXP_MAX, S.P.EXP_PALE, S.P.EXP_SNOW] };
+  });
+  T.check('the exposure: grass lifted, sand and snow not, by the theme\'s own ground colour in the rain too', ex.grass === ex.P[0] && ex.sand === ex.P[1] && ex.sand < 1 && ex.snow === ex.P[2] && ex.snowfield === ex.P[1] &&
+    ex.seen.length === 2 && ex.seen.every((v) => v === ex.own), JSON.stringify(ex));
+
   // 3. Jezero (frozen): nothing changed, the picture the same to the bit; so too with the light asked for and taken away again
   await race(page, 'jezero', 600);
   const j1 = await frame(page, 'day', null), jx = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0);

@@ -18,7 +18,9 @@
       sun's last light on it is golden, not the whole picture brown (EVE_T, EVE_SH). What is brighter than KNEE is rolled off softly below
       white (a shoulder, as film's) instead of cut off, and on quality high the finished picture gets a film's gentle curve (CRV). The
       shoulder comes after the shade of the drifting clouds (js/world.js clouds()) and before the haze: a cloud dims the light, not the film,
-      else sunlit snow under it would be grey.
+      else sunlit snow under it would be grey. Sand and snow (a theme's gnd paler than PALE_G) send back three times as much: lifted like
+      grass and tar they lay in the shoulder whole, a flat pale sheet; the exposure stops at EXP_PALE there, on a winter's snow at EXP_SNOW,
+      and the grain, the ripples and the wheel tracks stay.
    4. NOTHING IS BLACK. The darkest things outdoors, a spruce, wet tar, send back some 4 % of the light (0.2 on the screen); the crowns'
       and rocks' colours go down to a tenth of that and stayed black holes in full sun. FLOOR lifts the darkest surfaces' colour to it and
       leaves the rest alone (at 0.3 it is 5 % more); see-through things (glass, water, smoke) are left out.
@@ -41,6 +43,7 @@
   const P = {
     BNC: 0.45, BNC_S: 0.8, LIT: 0.45, PALE: 0.4,   // the root of the ground's albedo (0.2; snow's 0.64), its share in the sun, how much paler than the theme's gnd
     DAY: 1.4, EXP_MAX: 1.22,                       // sunlit level ground at noon (the sky's light + the sun's), the most a track is lifted to it
+    PALE_G: [0.5, 0.6], EXP_PALE: 0.9, EXP_SNOW: 1,   // pale ground (the brightness of the theme's gnd: none .. sand, snow), the most on it, on a winter's snow
     EVE: 1.25, EVE_MAX: 2.1, EVE_S: 0.6,           // the evening's exposure: the level it goes half way to, the most, the sun's share of it
     EVE_T: [1.03, 0.985, 0.97], EVE_SH: [0.95, 0.97, 1.08], EVE_K: 0.8,   // the evening's tint, its shade's, how far towards them from the golden hour's brown
     LIN: 1, KNEE: 0.8,                             // how much of 2 (0 none .. 1), the shoulder's start (0 none)
@@ -96,11 +99,12 @@
   }
   const mix3 = (a, b) => a.map((v, k) => v + (b[k] - v) * P.EVE_K);   // (a new array: the theme's own stays)
   // the hour's states of a track, once the theme, the track's sun and its sky have set them (js/render.js applyTheme): D the day, K the dusk
-  // (dawn: the morning). o: { r the rain 0 .. 1, snow: a winter's day on snow }
+  // (dawn: the morning). o: { r the rain 0 .. 1, snow: a winter's day on snow, gnd: the theme's own ground colour, before the rain's }
   function light(D, K, dawn, def, o) {
     if (!on(def)) return;
     const dry = (S) => { const q = level(S); return q.h / (1 + 0.3 * o.r) + q.s / (1 - 0.62 * o.r) || 1; };   // (the exposure is the dry hour's: the rain stays as much darker as it was)
-    const e = clamp(P.DAY / dry(D), 1, P.EXP_MAX), x = clamp(Math.sqrt(P.EVE / (dry(K) * e)), 1, P.EVE_MAX);
+    const pale = o.gnd == null ? 0 : sstep(P.PALE_G[0], P.PALE_G[1], lum(_c.set(o.gnd))), m = Math.min(P.EXP_MAX + (P.EXP_PALE - P.EXP_MAX) * pale, o.snow ? P.EXP_SNOW : 9);
+    const e = clamp(P.DAY / dry(D), Math.min(1, m), m), x = clamp(Math.sqrt(P.EVE / (dry(K) * e)), 1, P.EVE_MAX);
     D.hemiI *= e; D.sunI *= e; K.hemiI *= e * x; K.sunI *= e * (1 + (x - 1) * P.EVE_S);
     if (!dawn) { K.tint = mix3(K.tint, P.EVE_T); K.shT = mix3(K.shT, P.EVE_SH); }
     cloud(D, o.r); cloud(K, o.r); bounce(D, o.snow); bounce(K, o.snow);
