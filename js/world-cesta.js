@@ -358,12 +358,13 @@
      wider than the crack; the asphalt under a patch is whole again, the patch darker (new) or paler (old) than the road, round it the
      bitumen's dark rim. ceVoda (rain only): where the water stays: by the low edge, in the wheels' tracks and in the dips, as much as the
      water's row says (profil: from the road's own slopes). uCeV is js/render-cesta.js's own (the wetness; the frame's, one for all) */
-  const OBRABA = (V) => `
+  const PLOSCICA = `
   vec2 ceU = vec2( ceS * uCeY.x, ceO * uCeY.y + uCeY.z ), ceI = floor( ceU );
   float ceH = fract( sin( dot( ceI, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
   vec3 ceFl = step( 0.5, fract( ceH * vec3( 7.13, 31.7, 113.3 ) ) );
   ceU = mix( ceU - ceI, 1.0 - ceU + ceI, ceFl.xy );
-  vec4 ceC = texture2D( uCeR, vec2( ceU.x, ( ceU.y + ceFl.z ) * 0.5 ) + ( ceN1.rg - 0.5 ) * vec2( 0.006, 0.01 ) );
+  vec4 ceC = texture2D( uCeR, vec2( ceU.x, ( ceU.y + ceFl.z ) * 0.5 ) + ( ceN1.rg - 0.5 ) * vec2( 0.006, 0.01 ) );`;   // (the atlas's tile at this place)
+  const OBRABA = (V) => `${PLOSCICA}
   float ceAg = uCeX.x * clamp( 0.95 + 0.35 * ceT + 1.6 * ( ceN2.g - 0.5 ), 0.4, 1.45 );
   float cePx = 0.005 + 0.0011 * vCeZ, ceTh = 0.112 * ceAg;
   float ceCr = ( 1.0 - smoothstep( ceTh - 2.5 * cePx, ceTh + 2.5 * cePx, ceC.r * 0.5 ) ) * min( 1.0, 0.045 / cePx ) * smoothstep( 0.0, 0.15, ceAg );
@@ -423,6 +424,28 @@ ${V.pr ? RIM(V) : `  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, 
       ceVoda *= 1.0 - prA;
     }
   }`;
+  /* a road's other surface, laid by the same UVs (userData.beton: Rio do Rastro's concrete; it stays even, no cracks and no patches on it, the
+     user's decision of 23. 12. 2026): only where the rain stays on it. A slab does not rut: the water stands by the low edge and in the
+     shallow dips where the slabs have settled (a guess, »domneva«), as much as the water's row says */
+  const VODA = (V) => `
+float ceVoda = 0.0;
+vec4 ceNz = texture2D( uCeN, vCe.yx / 9.7 );
+if ( uCeV.x > 0.01 ) {
+  float ceS = vCe.x;
+  vec4 ceP = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 0)} ) ), ceVd = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, V.rob ? 2 : 1)} ) ), ceN1 = ceNz;
+  float ceW = ceP.a * ${WMAX.toFixed(1)}, ceO = vCe.y - ceW, ceVr = ceW - 0.25 - abs( ceO );${PLOSCICA}
+  ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceNz.a ), ceVd.b * ceC.a );
+}`;
+  function vodaMat(m, R, V) {   // (on the builder's own material, in place; R: the road's uniforms)
+    if (m.userData.ceVoda) return; m.userData.ceVoda = true;
+    const prev = m.onBeforeCompile, key = 'cestaVoda' + (V.rob ? 'R' : '') + (V.pr ? 'T' : '') + '|' + m.customProgramCacheKey(), frag = VODA(V);
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r); for (const n of ['uCeN', 'uCeP', 'uCeA', 'uCeR', 'uCeY', 'uCeV']) sh.uniforms[n] = R[n];
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCe;').replace('#include <project_vertex>', `#include <project_vertex>\nvCe = vec2( uv.y, uv.x ) * ${TILE.toFixed(1)};`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP, uCeR; uniform vec4 uCeA, uCeY, uCeV; varying vec2 vCe;').replace('#include <color_fragment>', '#include <color_fragment>' + frag);
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+  }
   const mokro = () => (typeof Render !== 'undefined' && Render.ext && Render.ext.cesta ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });   // (js/render-cesta.js: the frame's wetness, rain, clock)
   function roadMat(base, T, cfg, P, V) {
     const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') + (V.hitro ? 'H' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
@@ -766,6 +789,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
     const P = profil(T, cfg, seed, V.rob, live ? prostorVode : null, V.pr ? o.prehod : null), rm = roadMat(o.asphaltMat, T, cfg, P, V); if (o.ownTex) o.ownTex.push(P.tex);
     const R = V.rob && (!cfg.samo || cfg.lomi);   // (the paint breaks off with the edge: only where the edge goes deeper than the line)
     for (const m of road) { m.material = rm; info.asfalt++; }
+    if (V.raz) o.root.traverse((m) => { if (m.isMesh && m.material.userData && m.material.userData.beton && m.geometry.attributes.uv) vodaMat(m.material, rm.userData.ceU, V); });
     for (const m of lines) {
       const mt = m.material; let c = pm.get(mt); if (!c) pm.set(mt, c = paintMat(mt, cfg, under, R ? rm.userData.ceU : null, V));
       if (R) soAttr(m.geometry);

@@ -42,7 +42,7 @@ const build = (id, brez) => page.evaluate(async ([id, brez]) => {
         if (m.userData.cqLook) r.cqLook++;
         if (m.userData.dez && /cqs?\|/.test(k)) r.both++;   // (two films of water on one road)
         if (o.name === 'tyremarks' && m.userData.cqLook) r.marks++;
-        if (m.userData.beton) r.beton = { look: !!m.userData.asLook, dez: !!m.userData.dez, key: k };
+        if (m.userData.beton) r.beton = { look: !!m.userData.asLook, dez: !!m.userData.dez, key: k, n: (r.beton ? r.beton.n : 0) + 1, voda: (r.beton ? r.beton.voda : 0) + (/cestaVoda/.test(k) ? 1 : 0), obraba: (r.beton ? r.beton.obraba : 0) + (m.userData.ceU ? 1 : 0) };
       } });
     r.phong = !!(A && A.isMeshPhongMaterial); r.mak = !!(A && A.userData.cqLook);
     return r;
@@ -161,6 +161,7 @@ try {
   const ra = await build('rastro');
   T.check('Rastro: the land stays off the concrete (the user\'s even grey of 23. 12.), it only comes over its edge', ra.tla > 5 && ra.tlaCesta === 0 && ra.prehod > 0.4 && ra.raz === 0, JSON.stringify([ra.tla, ra.tlaCesta, ra.prehod, ra.raz]));
   T.check('Rastro: the concrete is concrete and gets wet with the road', !!ra.beton && ra.beton.look && ra.beton.dez && /cq[dp]\|/.test(ra.beton.key), JSON.stringify(ra.beton));
+  T.check('Rastro: the rain stands on the concrete too (by its low edge, in its shallow dips), and brings no crack and no patch', !!ra.beton && ra.beton.n > 0 && ra.beton.voda === ra.beton.n && ra.beton.obraba === 0, JSON.stringify(ra.beton).slice(0, 200));
   // (a stretch of Hiva Oa's road is unpaved, drawn in the ground's own material: the land comes up to its edge, not over the road)
   const hi = await build('hiva'), hiTla = await page.evaluate(() => {
     const t = window.__t, near = World.cesta.bliznji(t), v = new THREE.Vector3(), r = { cesta: 0, pokrita: 0, rob: 0 };

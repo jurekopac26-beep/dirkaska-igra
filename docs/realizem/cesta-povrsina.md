@@ -25,7 +25,7 @@ Ugotovljeno na slikah prvega kroga (`slike/cesta-2512`: Izoard, Seul, Zandvoort,
 
 **Makadam** (`PROD` v `js/world-cesta.js`): zbiti in svetlejši kolesnici, raztreseno kamenje med njima in ob robu, udarne jame, v dežju rjava kalna voda v jamah in odsev neba v kolesnicah. Pod steptanim snegom je plast izklopljena.
 
-**Beton** na Rastru ostane enakomerno siv, brez razpok, stikov in sledi (izbira 23. 12.); v dežju potemni in se svetlika, luž nima.
+**Beton** na Rastru ostane enakomerno siv, brez razpok, stikov in sledi (izbira 23. 12.); v dežju potemni in se svetlika, voda pa stoji ob nižjem robu in v plitvih vdolbinah, kjer so se plošče posedle (domneva); cesta je strma, zato so luže majhne.
 
 **Nizke podrobnosti** (telefon): pol manjši ploščici in manj branj teksture, isti vzorec.
 
@@ -151,7 +151,7 @@ Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po 
 
 ## Preverjanje
 
-`tests/browser/cesta-povrsina.test.mjs` (42 preverjanj) in `tests/browser/cesta.test.mjs`. Prvi meri na živih progah (Izoard, Zandvoort, Katu, Rastro, Hiva Oa, Santo Antão, Buriram) in na zamrznjenih (Jezero, Toskana, Sogeri, London):
+`tests/browser/cesta-povrsina.test.mjs` (43 preverjanj) in `tests/browser/cesta.test.mjs`. Prvi meri na živih progah (Izoard, Zandvoort, Katu, Rastro, Hiva Oa, Santo Antão, Buriram) in na zamrznjenih (Jezero, Toskana, Sogeri, London):
 
 - vsaka plast (zrno, razpoke, zaplate, luže, kolesnice in luknje na makadamu, prehod v tla) je na sliki res vidna, ko je vklopljena, in izgine, ko je izklopljena; ista sličica je dvakrat enaka;
 - luže stojijo samo v dežju; pozimi na steptanem snegu jih ni, poleti se vrnejo;
