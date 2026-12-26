@@ -466,12 +466,14 @@
   function crown(b, rn, x, y, z, rx, ry, n, m, s, cell, col, lo) {
     b.nk = 64; const oy = y - ry * 0.55, jit = n < 8 ? 0.4 : 0.7;   // (a far crown has few clumps: they keep together, or one hangs in the air beside the tree)
     for (let j = 0; j < n; j++) {
-      const cy = 1 - 1.5 * (j + 0.5) / n, a = j * GOLD + rn() * 0.9, q = Math.sqrt(Math.max(0, 1 - cy * cy)), f = 0.58 + rn() * 0.26, dx = Math.cos(a) * q, dz = Math.sin(a) * q;
+      const cy = 1 - 1.5 * (j + 0.5) / n, a = j * GOLD + rn() * 0.9, q = Math.sqrt(Math.max(0, 1 - cy * cy)), f = 0.58 + rn() * 0.26, dx = Math.cos(a) * q, dz = Math.sin(a) * q, lie = clamp((0.35 - cy) / 0.6, 0, 1);   // lie: the lowest boughs spread flat
       for (let k = 0; k < m; k++) {
-        let nx = dx + (rn() - 0.5) * 1.2, ny = cy * 0.8 + 0.4 + (rn() - 0.5), nz = dz + (rn() - 0.5) * 1.2; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        let nx = (dx + (rn() - 0.5) * 1.2) * (1 - 0.55 * lie), ny = cy * 0.8 + 0.4 + (rn() - 0.5) + 0.5 * lie, nz = (dz + (rn() - 0.5) * 1.2) * (1 - 0.55 * lie); const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
         let ux = nz, uz = -nx; const ul = Math.hypot(ux, uz); if (ul < 0.05) { ux = 1; uz = 0; } else { ux /= ul; uz /= ul; }
         const vx = ny * uz, vy = nz * ux - nx * uz, vz = -ny * ux, r = rn() * TAU, c = Math.cos(r), e = Math.sin(r), h = s * (0.42 + rn() * 0.2);
-        const X = x + dx * rx * f + (rn() - 0.5) * s * jit, Y = y + cy * ry * f + (rn() - 0.5) * s * 0.45, Z = z + dz * rx * f + (rn() - 0.5) * s * jit, l = lo + (1.14 - lo) * clamp((Y - y + ry) / (2 * ry), 0, 1);
+        let X = dx * rx * f + (rn() - 0.5) * s * jit, Y = y + cy * ry * f + (rn() - 0.5) * s * 0.45, Z = dz * rx * f + (rn() - 0.5) * s * jit; const l = lo + (1.14 - lo) * clamp((Y - y + ry) / (2 * ry), 0, 1);
+        // an upright card would hang under the crown like a sheet, or stand beside it: it is lifted and drawn in
+        const low = y - ry * 1.05 + Math.abs(vy) * (Math.abs(c) + Math.abs(e)) * h * 0.85, out = Math.max(1, Math.hypot(X, Z) / (rx * 0.9)); Y = Math.max(Y, Math.min(low, y + ry * 0.35)); X = x + X / out; Z = z + Z / out;
         b.card(cell, X, Y, Z, (ux * c + vx * e) * h, vy * e * h, (uz * c + vz * e) * h, (vx * c - ux * e) * h, vy * c * h, (vz * c - uz * e) * h, x, oy, z, col, l, l, rn() < 0.5);
       }
     }
