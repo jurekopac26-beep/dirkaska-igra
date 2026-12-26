@@ -11,9 +11,13 @@
      double-span halls and the low aisle of the hall by the last bends are the measured ones; the rest were level: flat roofs (as OSM has them).
    Colours: the white roofs of the three long halls by the finish straight, the tyre walls' and the coloured fences' places and colours as on the
      state orthophoto (ČÚZK, CC BY 4.0; seen 2026-12-23).
-   Assumed (no open source): the other colours, the fences' heights, the windows (a row a storey, ~3.6 m each), the garages' doors, the halls' gates,
-     the parapets of the flat roofs (30 cm high, 25 cm wide), the wear and dirt on the roofs, the darker plaster and the bare soil at the walls' foot.
-   Only what is seen: nothing here collides, all in the builder's chunks (no new material, no new draw call). No lettering, no names.
+   Close up (second round, 26. 12.): the barriers, the fences and the buildings are drawn from three sheets painted here (soOgrTex, soMrezaTex,
+     soStavbeTex), each in a near form (sills, frames in their reveal, gutters, downpipes, flashings, stacks of single tyres) and a far one,
+     which is also all the shadow pass sees; the near ones only within 30-110 m by the detail tier.
+   Assumed (no open source): the other colours, the fences' heights and mesh, the plaster and the trapezoidal sheet of the walls, the windows (a row
+     a storey, ~3.6 m each), the doors and their canopies, the garages' doors, the halls' gates, the parapets of the flat roofs (30 cm high, 25 cm
+     wide) and their covering, vents and hatches, gutters, downpipes, plinths, the slabs at the walls' foot, all the wear and dirt.
+   Only what is seen: nothing here collides. No lettering, no names. Own textures go into out.ownTex (freed with the world).
    ===================================================================================================================================== */
 (function () {
   'use strict';
@@ -22,7 +26,7 @@
   if (!LK || typeof LK.extra !== 'function') return;
   const { nrGround, nrNear } = A;
 
-  const GREY = [0.8, 0.8, 0.78], CREAM = [0.9, 0.86, 0.76], RENDER = [0.78, 0.78, 0.75], WHITE = [0.93, 0.93, 0.9], SHEET = [0.72, 0.75, 0.76];
+  const GREY = [0.86, 0.83, 0.78], CREAM = [0.98, 0.91, 0.77], RENDER = [0.94, 0.89, 0.81], WHITE = [1.02, 0.98, 0.92], SHEET = [0.72, 0.75, 0.76];
   const DARK = [0.34, 0.35, 0.37], FLAT = [0.42, 0.42, 0.43], ROOF = [1.12, 1.12, 1.1], RUST = [0.5, 0.31, 0.25], GLASS = [0.26, 0.34, 0.42], DOOR = [0.48, 0.5, 0.52], BLUE = [0.2, 0.36, 0.6];
   /* at: the centre in sk.bld (matched to the nearest one, moved along with it); w, r: the walls, the roof; then either
      f: a flat roof's height over the outline p (x, z, ...), st: its storeys, d: garage doors to the circuit; or
@@ -45,75 +49,17 @@
     { at: [62.8, 31], w: GREY, r: FLAT, f: 3.2, st: 1, p: [53.5, 20.7, 68.4, 22.6, 66.9, 34.6, 72.9, 35.3, 72.1, 41.3, 51.3, 38.8] },
   ];
 
-  // a wall from a to b, n its outward normal; windows (a row a storey) or the garages' doors on it, 6 cm before it
-  function wall(g, a, b, n, y0, ya, yb, col, foot) {   // (foot: how much darker the plaster is down there)
-    const m = [(a[0] + b[0]) / 2 - n[0], (y0 + ya) / 2, (a[1] + b[1]) / 2 - n[1]];
-    g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], yb, b[1]], [a[0], ya, a[1]], col, m, undefined, foot && [0, 0, 1, 1].map(k => (k ? col : col.map(v => v * foot))));
-  }
-  function panel(g, a, b, n, u0, u1, y0, y1, col) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, P = (u) => [a[0] + ux * u + n[0] * 0.06, a[1] + uz * u + n[1] * 0.06];
-    wall(g, P(u0), P(u1), n, y0, y1, y1, col);
-  }
   const lenOf = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-
-  // a roof's worn surface: lighter and darker by patches, dirt by its edge `e` m away (assumed; its colour itself as in the list above)
-  const FOOT = 0.8, worn = (c, x, z, e) => { const n = A.NR.n3, f = (0.88 + 0.2 * n(x * 0.28 + 15, z * 0.28) + 0.1 * n(x * 1.2, z * 1.2 + 90)) * (0.84 + 0.16 * Math.min(1, e / 1.3)); return [c[0] * f, c[1] * f, c[2] * f * 0.985]; };
-  function flat(g, b, dx, dz, gy) {
-    const n = b.p.length / 2, P = Array.from({ length: n }, (_, k) => [b.p[2 * k] + dx, b.p[2 * k + 1] + dz]), y = gy(P), y1 = y.m + b.f, lip = [0.6, 0.6, 0.6];
-    let ar = 0, cx = 0, cz = 0; for (let k = 0; k < n; k++) { const q = P[(k + 1) % n]; ar += P[k][0] * q[1] - q[0] * P[k][1]; cx += P[k][0] / n; cz += P[k][1] / n; }
-    const sg = ar > 0 ? 1 : -1, yt = y1 + 0.3; let door = -1;
-    // the parapet (assumed: 30 cm high, 25 cm wide): Q its inner line
-    const nor = (k) => { const a = P[(k + n) % n], c = P[(k + 1) % n], L = lenOf(a, c); return [(c[1] - a[1]) / L * sg, -(c[0] - a[0]) / L * sg]; };
-    const Q = P.map((p, k) => { const u = nor(k - 1), v = nor(k), f = 0.25 / Math.max(0.3, 1 + u[0] * v[0] + u[1] * v[1]); return [p[0] - (u[0] + v[0]) * f, p[1] - (u[1] + v[1]) * f]; }), PL = P.flat();
-    if (b.d) { const q = nrNear(cx, cz); let best = 1e9;   // (the doors: on the long wall nearest to the road)
-      if (q.i >= 0) for (let k = 0; k < n; k++) { const c = P[(k + 1) % n], e = Math.hypot((P[k][0] + c[0]) / 2 - A.T.px[q.i], (P[k][1] + c[1]) / 2 - A.T.pz[q.i]); if (lenOf(P[k], c) > 15 && e < best) { best = e; door = k; } } }
-    for (let k = 0; k < n; k++) {
-      const a = P[k], c = P[(k + 1) % n], L = lenOf(a, c), nn = [(c[1] - a[1]) / L * sg, -(c[0] - a[0]) / L * sg], H = b.f / b.st;
-      wall(g, a, c, nn, y.lo, y1, y1, b.w, FOOT); panel(g, a, c, nn, 0, L, y1 - 0.12, yt, lip);
-      { const q = Q[k], r = Q[(k + 1) % n]; g.quadO([a[0], yt, a[1]], [c[0], yt, c[1]], [r[0], yt, r[1]], [q[0], yt, q[1]], lip, [(a[0] + r[0]) / 2, yt - 5, (a[1] + r[1]) / 2]); wall(g, q, r, [-nn[0], -nn[1]], y1, yt, yt, [0.5, 0.5, 0.5]); }
-      const m = Math.max(1, Math.round(L / 3.6)), w = L / m;
-      for (let s = 0; s < b.st; s++) for (let j = 0; j < m; j++) {
-        if (k === door && s === 0) panel(g, a, c, nn, j * w + 0.4, (j + 1) * w - 0.4, y.m, y.m + 2.7, j % 4 === 1 ? BLUE : DOOR);
-        else if (w > 1.8) panel(g, a, c, nn, j * w + w * 0.27, j * w + w * 0.73, y.m + s * H + H * 0.36, y.m + s * H + H * 0.36 + 1.15, GLASS);
-      }
-    }
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(P.map(q => new THREE.Vector2(q[0], q[1])), []))
-      split(P[i], P[j], P[k]);
-    function split(a, c, e) {   // (into pieces up to 2.4 m, for the patches)
-      const l = [lenOf(a, c), lenOf(c, e), lenOf(e, a)], m = Math.max(...l), h = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      if (m > 2.4) { const [p, q, r] = m === l[0] ? [a, c, e] : m === l[1] ? [c, e, a] : [e, a, c], s = h(p, q); split(p, s, r); split(s, q, r); return; }
-      const [ca, cc, ce] = [a, c, e].map(p => worn(b.r, p[0], p[1], toEdge(PL, p[0], p[1]))); g.triO([a[0], y1, a[1]], [c[0], y1, c[1]], [e[0], y1, e[1]], ca, [a[0], y1 - 5, a[1]], cc, ce);
-    }
-    if (A.soObris) A.soObris(P);
-  }
-
-  function hall(g, b, S, dx, dz, gy) {
-    const [ax, az, bx, bz, W, side, R, gate] = S, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, vx = -uz * side, vz = ux * side;
-    const at = (u, v) => [ax + dx + ux * u + vx * v, az + dz + uz * u + vz * v], y = gy([at(0, 0), at(L, 0), at(L, W), at(0, W)]), n = R.length / 2;
-    const eave = (v, h, out) => { const a = at(0, v), c = at(L, v), m = Math.max(1, Math.round(L / 6)), w = L / m; wall(g, a, c, out, y.lo, y.m + h, y.m + h, b.w, FOOT);
-      if (h > 4) for (let j = 0; j < m; j++) panel(g, a, c, out, j * w + 0.8, (j + 1) * w - 0.8, y.m + h - 1.7, y.m + h - 0.8, GLASS); };   // (a strip of windows under the eaves)
-    eave(0, R[1], [-vx, -vz]); eave(W, R[2 * n - 1], [vx, vz]);
-    for (let k = 0; k + 1 < n; k++) {
-      const v0 = R[2 * k], h0 = y.m + R[2 * k + 1], v1 = R[2 * k + 2], h1 = y.m + R[2 * k + 3], o = 0.3;
-      const p = at(-o, k ? v0 : -o), q = at(L + o, k ? v0 : -o), r = at(L + o, k + 2 < n ? v1 : W + o), t = at(-o, k + 2 < n ? v1 : W + o);
-      for (let m = Math.max(1, Math.round(L / 3.5)), j = 0; j < m; j++) {   // (in lengths of ~3.5 m, for the patches)
-        const X = (e, f, u) => [e[0] + (f[0] - e[0]) * u, e[1] + (f[1] - e[1]) * u], C = [X(p, q, j / m), X(p, q, (j + 1) / m), X(t, r, (j + 1) / m), X(t, r, j / m)], c = C.map(w => worn(b.r, w[0], w[1], 9));
-        g.quadO([C[0][0], h0 + 0.05, C[0][1]], [C[1][0], h0 + 0.05, C[1][1]], [C[2][0], h1 + 0.05, C[2][1]], [C[3][0], h1 + 0.05, C[3][1]], c[0], [(p[0] + r[0]) / 2, (h0 + h1) / 2 - 5, (p[1] + r[1]) / 2], undefined, c);
-      }
-      wall(g, at(0, v0), at(0, v1), [-ux, -uz], y.lo, h0, h1, b.w, FOOT); wall(g, at(L, v0), at(L, v1), [ux, uz], y.lo, h0, h1, b.w, FOOT);
-    }
-    for (const [bit, u, s] of [[1, 0, -1], [2, L, 1]]) if (gate & bit) { const m = W / 2; panel(g, at(u, 0), at(u, W), [ux * s, uz * s], m - 2, m + 2, y.m, y.m + 3.2, DOOR); }   // (a sheet gate, 4 × 3.2 m)
-    if (A.soObris) A.soObris([at(0, 0), at(L, 0), at(L, W), at(0, W)]);
-  }
-
-  function draw(g, b, dx, dz) {
-    const gy = (P) => { let lo = 1e9, m = 0; for (const q of P) { const h = nrGround(q[0], q[1]); lo = Math.min(lo, h); m += h / P.length; } return { lo: lo - 0.4, m }; };
-    if (b.s) for (const S of b.s) hall(g, b, S, dx, dz, gy); else flat(g, b, dx, dz, gy);
-  }
+  const gy = (P) => { let lo = 1e9, m = 0; for (const q of P) { const h = nrGround(q[0], q[1]); lo = Math.min(lo, h); m += h / P.length; } return { lo: lo - 0.4, m }; };
+  // the walls' corners on the ground: an outline, or one a hall
+  const tloris = (b, dx, dz) => (b.p ? [Array.from({ length: b.p.length / 2 }, (_, k) => [b.p[2 * k] + dx, b.p[2 * k + 1] + dz])]
+    : b.s.map(([ax, az, bx, bz, W, side]) => { const L = Math.hypot(bx - ax, bz - az), vx = -(bz - az) / L * side * W, vz = (bx - ax) / L * side * W; return [[ax + dx, az + dz], [bx + dx, bz + dz], [bx + vx + dx, bz + vz + dz], [ax + vx + dx, az + vz + dz]]; }));
+  let SB = [];   // (this world's buildings, [b, dx, dz]: drawn by A.soStavbe below, when the ground is known; the bare soil at their feet already now)
+  function draw(b, dx, dz) { SB.push([b, dx, dz]); if (A.soObris) for (const P of tloris(b, dx, dz)) A.soObris(P); }
 
   LK.bld = function (g, x, z) {
     let best = null, d = 8; for (const b of B) { if (b.own) continue; const e = Math.hypot(b.at[0] - x, b.at[1] - z); if (e < d) { d = e; best = b; } }
-    if (best) draw(g, best, x - best.at[0], z - best.at[1]);
+    if (best) draw(best, x - best.at[0], z - best.at[1]);
     return !!best;
   };
 
@@ -140,9 +86,9 @@
 
   const base = LK.extra;
   LK.extra = function (o) {
-    const st = base(o) || {}; st.halls = 0; st.blocks = fences();
+    SB = []; const st = base(o) || {}; st.halls = 0; st.blocks = fences();
     for (const b of B) if (b.own) {
-      const [x, z] = b.at; draw(o.scen.get(x, z), b, 0, 0); st.halls++;
+      draw(b, 0, 0); st.halls++;
       for (const [ax, az, bx, bz, W, side] of b.s) { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;   // (circles along the hall: the trees and the crowds keep clear)
         for (let u = W / 2; u < L; u += W / 2) { const px = ax + ux * u - uz * side * W / 2, pz = az + uz * u + ux * side * W / 2; o.exclPush(px, pz, W * 0.72 + 1); o.CR.avoid(px, pz, W * 0.72 + 3); } }
     }
@@ -160,15 +106,21 @@
   const VZ = [0, 0, 1, 1, 2, 0, 0, 0, 0, 0, 2, 1, 0];   // (13 stacks along the sheet: 0 bare rubber, 1 painted white, 2 red)
   const hs = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 
-  function soOgrTex() {
-    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = AH; const c = cv.getContext('2d'), r = rng(4711);
+  // the brushes for a picture sheet 1024 px wide that repeats along (table: its bands, [y, height]; k: 1, or 0.5 for the low detail)
+  function slikar(table, H, seed, k) {
+    const cv = document.createElement('canvas'); cv.width = 1024 * k; cv.height = H * k; const c = cv.getContext('2d'), r = rng(seed); if (k !== 1) c.scale(k, k);
     const F = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-    const band = (b, col, fn) => { const [y, h] = PAS[b]; F(col, 0, y - 4, 1024, h + 8); c.save(); c.beginPath(); c.rect(0, y - 4, 1024, h + 8); c.clip(); c.translate(0, y); fn(h); c.restore(); };
+    const band = (b, col, fn) => { const [y, h] = table[b]; F(col, 0, y - 4, 1024, h + 8); c.save(); c.beginPath(); c.rect(0, y - 4, 1024, h + 8); c.clip(); c.translate(0, y); fn(h); c.restore(); };
     const pege = (n, h, R, cols, al, y0, y1) => { for (let k = 0; k < n; k++) { const x = r() * 1024, y = lerp(y0 || 0, y1 == null ? h : y1, r()), q = R * (0.3 + r()); c.globalAlpha = al * (0.4 + r()); c.fillStyle = cols[k % cols.length]; for (const e of [-1024, 0, 1024]) { c.beginPath(); c.ellipse(x + e, y, q * (1 + r()), q, 0, 0, 7); c.fill(); } } c.globalAlpha = 1; };
     const zrno = (n, h, d) => { for (let k = 0; k < n; k++) { const v = r() < 0.5 ? 0 : 255; c.fillStyle = `rgba(${v},${v},${v},${d * r()})`; c.fillRect(r() * 1024 | 0, r() * h | 0, 1 + r() * 2, 1 + r() * 1.4); } };
     const curek = (x, y, w, l, col, al) => { const g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x, y, w, l); };
     const sled = (n, y0, y1, l0, l1, al) => { for (let k = 0; k < n; k++) { const x = r() * 1024, y = lerp(y0, y1, r()), l = lerp(l0, l1, r()); c.strokeStyle = `rgba(28,26,25,${al * (0.4 + r() * 0.8)})`; c.lineWidth = 1 + r() * 3.5; for (const e of [-1024, 0]) { c.beginPath(); c.moveTo(x + e, y); c.quadraticCurveTo(x + e + l / 2, y + (r() - 0.5) * 6, x + e + l, y + (r() - 0.5) * 9); c.stroke(); } } };
     const dno = (h, q, al, col) => { const g = c.createLinearGradient(0, h - q, 0, h); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${al})`); c.fillStyle = g; c.fillRect(0, h - q, 1024, q + 6); };
+    const razpoka = (n, h, korak, al) => { for (let k = 0; k < n; k++) { let x = r() * 1024, y = r() * h, a = r() * 6.3; c.strokeStyle = `rgba(48,44,40,${al * (0.5 + r() * 0.5)})`; c.lineWidth = 0.8 + r() * 0.8; c.beginPath(); c.moveTo(x, y); for (let q = 0; q < 9; q++) { a += (r() - 0.5) * 1.5; x += Math.cos(a) * korak; y += Math.sin(a) * korak; c.lineTo(x, y); } c.stroke(); } };
+    return { cv, c, r, F, band, pege, zrno, curek, sled, dno, razpoka };
+  }
+  function soOgrTex() {
+    const { cv, c, r, F, band, pege, zrno, curek, sled, dno } = slikar(PAS, AH, 4711, 1);
     // the tyre stacks from afar: their front (kup) and their tops (kupv)
     const W = 1024 / 13, BA = ['#3b3a39', '#d9d4ca', '#a5281f'];
     band('kup', '#171615', (h) => { for (let k = 0; k < 13; k++) for (let q = 0; q < 5; q++) { const y = h - (q + 1) * h / 5, b = VZ[k], g = c.createLinearGradient(k * W, 0, (k + 1) * W, 0), col = b && (q > 1 || k % 2) ? BA[b] : BA[0]; g.addColorStop(0, '#121110'); g.addColorStop(0.28, col); g.addColorStop(0.62, col); g.addColorStop(1, '#121110'); c.fillStyle = g; c.fillRect(k * W + 1, y + 3, W - 2, h / 5 - 5); } pege(90, h, 9, ['#8d7f68', '#5d5549'], 0.16); dno(h, 30, 0.5, '106,92,70'); });
@@ -227,6 +179,178 @@
       m.onAfterRender = () => set(false);   // (the shadow pass before the next frame draws the simple shapes)
       m.name = 'so-ograja'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
     }
+  }
+
+  // the buildings' picture sheet, 16 m along (64 px a metre), light: the colour comes from the vertices (windows: their own). Plaster in four
+  // fields of a bay by a storey (0, 1 upstairs, 2 the ground floor, streaks under the sill's ends; 3 without a window), trapezoidal sheet with
+  // a rib every 25 cm, roofing felt and the white roofs in metre strips (4 m a band), plinth, metal cappings, windows (8), doors (4)
+  const PST = { omet: [4, 160], ploc: [172, 92], lep: [272, 188], bela: [468, 188], podz: [664, 32], kapa: [704, 32], okna: [744, 128], vrata: [880, 140] };
+  const vS = (b, t) => 1 - (PST[b][0] + 1 + (PST[b][1] - 2) * (1 - t)) / 1024;
+  function soStavbeTex(k) {
+    const { cv, c, r, F, band, pege, zrno, curek, sled, dno, razpoka } = slikar(PST, 1024, 2611, k);
+    const krpa = (x, y, w, h, col) => { c.fillStyle = col; c.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * 6.2832, e = 0.84 + r() * 0.26, C = Math.cos(a), Z = Math.sin(a); c.lineTo(x + Math.sign(C) * Math.sqrt(Math.abs(C)) * w / 2 * e, y + Math.sign(Z) * Math.sqrt(Math.abs(Z)) * h / 2 * e); } c.closePath(); c.fill(); };
+    band('omet', '#e8e5de', (h) => {
+      pege(64, h, 46, ['#cfcabf', '#f6f4ef', '#d9d5cb'], 0.17); pege(190, h, 12, ['#c4bfb3', '#f8f6f1'], 0.11); zrno(5600, h, 0.11);
+      for (let f = 0; f < 4; f++) { const x0 = f * 256, sy = h * 0.642;
+        for (let q = 0; q < 20; q++) curek(x0 + r() * 250, 0, 1.5 + r() * 8, h * (0.1 + r() * (f < 2 ? 0.55 : 0.34)), r() < 0.8 ? '84,78,68' : '252,250,245', 0.1 + r() * 0.24);
+        if (f < 3) { for (const x of [68, 188]) { curek(x0 + x - 6, sy, 12, h * (0.2 + r() * 0.14), '92,84,72', 0.4); curek(x0 + x - 2, sy, 4, h * 0.35, '58,53,46', 0.5); } for (let q = 0; q < 7; q++) curek(x0 + 74 + r() * 104, sy, 2 + r() * 6, h * (0.06 + r() * 0.16), '96,88,76', 0.26); }
+        for (let q = 0; q < 2; q++) krpa(x0 + 20 + r() * 214, h * (0.1 + r() * 0.8), 16 + r() * 34, 12 + r() * 22, r() < 0.5 ? 'rgba(196,190,178,0.55)' : 'rgba(252,250,246,0.5)');
+      }
+      razpoka(15, h, 9, 0.42);
+      for (let q = 0; q < 22; q++) { const x = 516 + r() * 500, y = h - r() * r() * 40, w = 5 + r() * 24, e = 3 + r() * 9; krpa(x, y + 1.5, w + 3, e + 3, 'rgba(104,94,80,0.55)'); krpa(x, y, w, e, r() < 0.45 ? '#c1a28a' : '#c3bcae'); }   // (plaster fallen off by the foot)
+      const g = c.createLinearGradient(0, h - 56, 0, h); g.addColorStop(0, 'rgba(112,98,74,0)'); g.addColorStop(0.6, 'rgba(112,98,74,0.2)'); g.addColorStop(1, 'rgba(96,84,62,0.62)'); c.fillStyle = g; c.fillRect(512, h - 56, 512, 62);
+      for (let q = 0; q < 90; q++) { c.fillStyle = `rgba(${r() < 0.6 ? '88,86,56' : '104,90,66'},${0.12 + r() * 0.3})`; c.beginPath(); c.ellipse(516 + r() * 504, h - r() * r() * 34, 3 + r() * 12, 2 + r() * 6, 0, 0, 7); c.fill(); }
+    });
+    band('ploc', '#eceded', (h) => {
+      for (let x = 0; x < 1024; x += 64) { const v = r() < 0.5 ? 0 : 255; F(`rgba(${v},${v},${v},${0.02 + r() * 0.08})`, x, -4, 64, h + 8); }
+      for (let x = 0; x < 1024; x += 16) { F('rgba(34,36,38,0.46)', x, -4, 2, h + 8); F('rgba(34,36,38,0.22)', x + 2, -4, 5, h + 8); F('rgba(34,36,38,0.34)', x + 7, -4, 1.5, h + 8); F('rgba(255,255,255,0.75)', x + 9, -4, 1.5, h + 8); }
+      for (let x = 12; x < 1024; x += 64) F('rgba(20,20,20,0.5)', x, -4, 1.5, h + 8);
+      pege(70, h, 15, ['#8c8a80', '#a07a5c', '#c8c6bd'], 0.16); zrno(3000, h, 0.12);
+      for (let q = 0; q < 90; q++) curek((r() * 64 | 0) * 16 + 2, r() * h * 0.6, 3 + r() * 2, h * (0.15 + r() * 0.42), r() < 0.45 ? '122,70,36' : '64,60,54', 0.25 + r() * 0.35);
+      F('rgba(20,20,20,0.5)', 0, h - 3, 1024, 2); F('rgba(255,255,255,0.35)', 0, h - 6, 1024, 2); dno(h, 18, 0.28, '80,74,62');
+    });
+    // a flat roof's covering in metre strips: q how strong the dirt is
+    const streha = (h, q, mah) => {
+      const s = h / 4, luza = (x, y, a, e) => { for (const o of [-1024, 0, 1024]) { c.fillStyle = `rgba(82,74,58,${0.12 * q})`; c.beginPath(); c.ellipse(x + o, y, a, e, 0, 0, 7); c.fill(); c.fillStyle = `rgba(64,57,44,${0.13 * q})`; c.beginPath(); c.ellipse(x + o + a * 0.1, y, a * 0.68, e * 0.62, 0, 0, 7); c.fill(); c.strokeStyle = `rgba(96,86,66,${0.2 * q})`; c.lineWidth = 2.2; c.beginPath(); c.ellipse(x + o, y, a, e, 0, 0, 7); c.stroke(); } };
+      for (let k = 0; k < 4; k++) { const v = r() < 0.6 ? 0 : 255; F(`rgba(${v},${v},${v},${(0.03 + r() * 0.08) * q})`, 0, k * s, 1024, s); }
+      pege(54, h, 40, ['#a39d8e', '#ffffff', '#b8b2a4'], 0.17 * q); pege(200, h, 10, ['#8f897a', '#ffffff'], 0.13 * q); zrno(9000, h, 0.15 * q);
+      for (let k = 0; k < 6; k++) luza(r() * 1024, h * (0.08 + r() * 0.84), 22 + r() * 66, 10 + r() * 24);
+      for (let k = 0; k < 60; k++) { const x = r() * 1024, l = 20 + r() * 120; F(`rgba(70,64,52,${(0.05 + r() * 0.12) * q})`, x, r() * h, l, 1.5 + r() * 3); }
+      for (let k = 0; k < 4; k++) { const y = k * s; F(`rgba(30,28,26,${0.5 * q})`, 0, y - 1, 1024, 3); F('rgba(255,255,255,0.4)', 0, y + 3, 1024, 2);
+        for (let e = 0; e < 40; e++) { c.fillStyle = `rgba(26,24,22,${(0.2 + r() * 0.4) * q})`; c.beginPath(); c.ellipse(r() * 1024, y + r() * 4, 4 + r() * 20, 1.5 + r() * 3.4, 0, 0, 7); c.fill(); }
+        for (const o of [0, 512]) F(`rgba(30,28,26,${0.4 * q})`, (90 + k * 197 + o + r() * 60) % 1020, y, 3, s); }
+      for (let k = 0; k < 4; k++) { const x = r() * 930, y = (k % 4) * s + 5 + r() * 8, w = 24 + r() * 62, e = 18 + r() * 14; F(`rgba(28,26,24,${0.36 * q})`, x - 2, y - 2, w + 4, e + 4); F(k % 2 ? 'rgba(210,207,200,0.9)' : 'rgba(236,234,228,0.9)', x, y, w, e); zrno(60, h, 0.1); }
+      for (let k = 0; k < mah; k++) { const y = Math.floor(r() * 4) * s + (r() - 0.3) * 9; c.fillStyle = `rgba(${['98,104,58', '124,116,70', '74,80,46'][k % 3]},${0.25 + r() * 0.4})`; c.beginPath(); c.ellipse(r() * 1024, y, 2 + r() * 8, 1.5 + r() * 4, 0, 0, 7); c.fill(); }
+    };
+    band('lep', '#e2e0da', (h) => streha(h, 1, 260)); band('bela', '#f4f3ef', (h) => streha(h, 0.62, 90));
+    band('podz', '#d6d2c8', (h) => { pege(120, h, 10, ['#a8a294', '#eceae4', '#8f8b74'], 0.26); zrno(1600, h, 0.18); for (let q = 0; q < 60; q++) curek(r() * 1024, 0, 2 + r() * 6, h * (0.3 + r() * 0.6), '70,64,52', 0.14 + r() * 0.2); razpoka(10, h, 5, 0.5); dno(h, 18, 0.6, '84,74,54'); });
+    band('kapa', '#e2e4e5', (h) => { zrno(1500, h, 0.12); pege(70, h, 8, ['#8d8a80', '#ffffff', '#a59f8f'], 0.24); for (let q = 0; q < 40; q++) F(`rgba(66,62,54,${0.08 + r() * 0.16})`, r() * 1024, r() * h, 14 + r() * 90, 1.5 + r() * 2.5); for (let x = 0; x <= 1024; x += 128) { F('rgba(24,24,24,0.7)', x - 1.5, -4, 3, h + 8); F('rgba(255,255,255,0.5)', x + 2, -4, 2, h + 8); F('rgba(40,38,34,0.24)', x - 9, -4, 8, h + 8); } });
+    // windows: glass with the sky and the dark room in it, frames, blinds, curtains; 4, 5 a hall's strip of panes; 6 a door; 7 a louvre
+    const steklo = (x, y, w, h, t) => { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, t || '#8d9ca5'); g.addColorStop(0.45, '#56656f'); g.addColorStop(1, '#2b343a'); c.fillStyle = g; c.fillRect(x, y, w, h); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = 'rgba(20,26,30,0.4)'; c.beginPath(); c.moveTo(x, y + h); for (let q = 0; q <= 8; q++) c.lineTo(x + w * q / 8, y + h * (0.52 + r() * 0.2)); c.lineTo(x + w, y + h); c.fill(); c.fillStyle = 'rgba(226,236,240,0.17)'; const o = r() * w * 0.5; c.beginPath(); c.moveTo(x + o + w * 0.3, y); c.lineTo(x + o + w * 0.62, y); c.lineTo(x + o + w * 0.2, y + h); c.lineTo(x + o - w * 0.12, y + h); c.fill(); c.restore(); };
+    const okvir = (x, y, w, h, d, col) => { c.strokeStyle = 'rgba(20,20,20,0.5)'; c.lineWidth = d + 3; c.strokeRect(x + d / 2, y + d / 2, w - d, h - d); c.strokeStyle = col; c.lineWidth = d; c.strokeRect(x + d / 2, y + d / 2, w - d, h - d); };
+    band('okna', '#e9e8e3', (h) => { for (let q = 0; q < 8; q++) { c.save(); c.beginPath(); c.rect(q * 128, 0, 128, h); c.clip(); c.translate(q * 128, 0);
+      if (q < 4) { const x1 = q === 3 ? 84 : 64, kr = [[5, x1 - 5], [x1 + 3, 123 - x1 - 3]];
+        for (const [x, w] of kr) { steklo(x, 6, w, h - 12); if (q === 1) for (let y = 8; y < h * 0.62; y += 5) { F('rgba(232,230,222,0.92)', x, y, w, 3); F('rgba(40,40,40,0.35)', x, y + 3, w, 1.4); }
+          if (q === 2) { for (const s of [0, 1]) for (let e = 0; e < 7; e++) F(e % 2 ? 'rgba(236,232,220,0.85)' : 'rgba(196,190,176,0.85)', s ? x + w - 3 - e * 3 : x + e * 3, 6, 3, h - 12); }
+          if (q === 3 && x < 20) F('rgba(238,236,230,0.8)', x, 6, w, h * 0.3); okvir(x - 4, 2, w + 8, h - 4, 7, '#eceae4'); F('rgba(120,116,106,0.5)', x - 4, h - 6, w + 8, 4); }
+        F('rgba(40,40,40,0.55)', x1 - 0.5, 2, 1.6, h - 4); F('#8d8d8b', x1 + 4, h * 0.5, 2, 11);
+      } else if (q < 6) { F('#7d817f', 0, 0, 128, h); for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) { const m = r(); steklo(a * 32 + 2, b * h / 2 + 3, 28, h / 2 - 6, m < 0.2 ? '#c9cfd0' : m < 0.4 ? '#7b8a8c' : undefined); if (m > 0.86) F('rgba(206,203,192,0.9)', a * 32 + 2, b * h / 2 + 3, 28, h / 2 - 6); if (m < 0.5) F('rgba(120,112,92,0.3)', a * 32 + 2, b * h / 2 + 3 + (h / 2 - 6) * 0.6, 28, (h / 2 - 6) * 0.4); } F('rgba(255,255,255,0.22)', 0, 0, 128, 2); for (let a = 0; a < 5; a++) curek(a * 32 - 1, 0, 3, h, '104,64,38', 0.35);
+      } else if (q === 6) { F('#dcdad3', 0, 0, 128, h); okvir(0, 0, 128, h + 6, 9, '#b9b6ad'); steklo(26, 12, 76, h * 0.38); F('rgba(40,40,40,0.4)', 24, 10 + h * 0.4, 80, 1.5); F('rgba(60,56,48,0.2)', 20, h * 0.56, 88, h * 0.34); F('rgba(255,255,255,0.4)', 20, h * 0.56 + h * 0.34, 88, 2); F('#4c4c4b', 104, h * 0.5, 9, 4); F('rgba(90,78,58,0.4)', 0, h - 12, 128, 12);
+      } else { F('#b9bab7', 0, 0, 128, h); for (let y = 6; y < h - 6; y += 9) { F('#3b3d3d', 6, y, 116, 4); F('#e2e3e0', 6, y + 4, 116, 2); } okvir(0, 0, 128, h, 6, '#cfd0cc'); }
+      c.restore(); } });
+    // doors: 0 sectional, 1 roller shutter, 2 two wings of sheet, 3 sectional with a row of panes
+    band('vrata', '#e9eaea', (h) => { pege(60, h, 22, ['#c3c1b9', '#ffffff'], 0.14); zrno(2600, h, 0.1);
+      for (let q = 0; q < 4; q++) { const x = q * 256;
+        if (q === 0 || q === 3) for (let k = 0; k < 5; k++) { const y = k * h / 5; F('rgba(28,28,28,0.62)', x, y - 1, 256, 2.4); F('rgba(255,255,255,0.7)', x, y + 1.6, 256, 2); for (const e of [0.36, 0.68]) { F('rgba(40,40,40,0.22)', x, y + h / 5 * e, 256, 1.6); F('rgba(255,255,255,0.45)', x, y + h / 5 * e + 1.6, 256, 1.4); } if (q === 3 && k === 1) for (let e = 0; e < 4; e++) { F('#d9d9d5', x + 17 + e * 58, y + 3, 48, h / 5 - 6); steklo(x + 20 + e * 58, y + 6, 42, h / 5 - 12); } }
+        if (q === 1) for (let y = 0; y < h; y += 6) { F('rgba(30,30,30,0.4)', x, y, 256, 1.6); F('rgba(255,255,255,0.45)', x, y + 2, 256, 1.6); }
+        if (q === 2) { for (let e = 0; e < 256; e += 9) { F('rgba(30,30,30,0.3)', x + e, 0, 2, h); F('rgba(255,255,255,0.4)', x + e + 3, 0, 2, h); } for (const e of [0, 128]) { c.strokeStyle = 'rgba(40,42,44,0.55)'; c.lineWidth = 7; c.strokeRect(x + e + 5, 5, 118, h - 10); c.lineWidth = 5; c.beginPath(); c.moveTo(x + e + 8, h / 2); c.lineTo(x + e + 122, h / 2); c.stroke(); for (const y of [0.16, 0.8]) curek(x + e + (e ? 112 : 6), h * y, 9, 26, '118,66,34', 0.6); } F('rgba(12,12,12,0.85)', x + 126, 0, 4, h); F('#3c3c3a', x + 134, h * 0.52, 12, 5); }
+        F('rgba(20,20,20,0.7)', x - 1.5, -4, 3, h + 8); if (q < 2 || q === 3) F('#4a4a48', x + 120, h * 0.7, 16, 4);
+        for (let k = 0; k < 9; k++) curek(x + r() * 250, h * r() * 0.6, 2 + r() * 6, h * (0.12 + r() * 0.3), r() < 0.35 ? '122,72,40' : '74,68,58', 0.16 + r() * 0.24);
+      } sled(16, h * 0.55, h * 0.95, 14, 70, 0.4); F('rgba(24,22,20,0.75)', 0, h - 3, 1024, 7); dno(h, 40, 0.5, '94,80,58'); });
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+
+  // a roof's worn surface: lighter and darker by patches, dirt by its edge `e` m away (assumed; its colour itself as in the list above)
+  const worn = (c, x, z, e) => { const n = A.NR.n3, f = (0.86 + 0.22 * n(x * 0.28 + 15, z * 0.28) + 0.12 * n(x * 1.2, z * 1.2 + 90)) * (0.86 + 0.14 * Math.min(1, e / 1.3)); return [c[0] * f, c[1] * f, c[2] * f * 0.985]; };
+  // the buildings themselves: near (list 0) recessed windows and doors with sills, a plinth, cappings, gutters, downpipes, slabs at the foot; from
+  // afar and in the shadow pass (2) plain walls with the windows before them; roofs (1) in both. Assumed: all of it but outlines, heights, white roofs
+  function stavbe(root, out, tier) {
+    if (!SB.length) return;
+    const T = A.T, tex = soStavbeTex(tier ? 1 : 0.5), mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true }), G = [new Og(), new Og(), new Og()]; let g = G[0];
+    out.ownTex.push(tex); mat.color.setScalar(255 / 180); mat.shadowSide = THREE.DoubleSide;
+    const X = (c, f) => [c[0] * f, c[1] * f, c[2] * f], ZINK = [0.6, 0.62, 0.64], BET = [0.7, 0.68, 0.63], STEKLO = [0.97, 0.98, 0.98], UP = [0, 1, 0], DOL = [0, -1, 0];
+    const Q = (l, p, n, uv, c) => { const i = p.map((e, k) => g.v(e, n, c.length === 4 ? c[k] : c, uv[k][0], uv[k][1])); g.q(l, i[0], i[1], i[2], i[3]); };
+    const zid = (a, c, n) => { const L = lenOf(a, c), ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L; return { L, t: [ux, 0, uz], n: [n[0], 0, n[1]], p: (u, y, o) => [a[0] + ux * u + n[0] * o, y, a[1] + uz * u + n[1] * o] }; };
+    // a piece of the wall W, u0-u1 along, y0 to y1 ([left, right]) high, o before it, with the band b's picture s0-s1, t0-t1
+    const pl = (l, W, u0, u1, y0, y1, o, b, s0, s1, t0, t1, c0, c1) => { const h = Array.isArray(y1) ? y1 : [y1, y1], a = vS(b, t0), e = vS(b, t1); Q(l, [W.p(u0, y0, o), W.p(u1, y0, o), W.p(u1, h[1], o), W.p(u0, h[0], o)], W.n, [[s0, a], [s1, a], [s1, e], [s0, e]], [c0, c0, c1 || c0, c1 || c0]); };
+    // a box on it, from o0 to o1 before it (f: front, top, down, sides)
+    const kv = (l, W, u0, u1, y0, y1, o0, o1, b, c, f) => {
+      const s0 = u0 / 16, s1 = u1 / 16, a = vS(b, 0), e = vS(b, 1), m = vS(b, 0.4), w = (o1 - o0) / 16;
+      for (const k of f) if (k === 'f') pl(l, W, u0, u1, y0, y1, o1, b, s0, s1, 0, 1, c);
+        else if (k === 's') { for (const [u, q] of [[u0, -1], [u1, 1]]) Q(l, [W.p(u, y0, o0), W.p(u, y0, o1), W.p(u, y1, o1), W.p(u, y1, o0)], X(W.t, q), [[s0, a], [s0 + w, a], [s0 + w, e], [s0, e]], X(c, 0.86)); }
+        else { const y = k === 't' ? y1 : y0; Q(l, [W.p(u0, y, o0), W.p(u1, y, o0), W.p(u1, y, o1), W.p(u0, y, o1)], k === 't' ? UP : DOL, [[s0, e], [s1, e], [s1, m], [s0, m]], X(c, k === 't' ? 1.05 : 0.5)); }
+    };
+    const cev = (W, u, y0, y1) => { const s0 = u / 7, s1 = s0 + (y1 - y0) / 16, a = vS('kapa', 0.1), e = vS('kapa', 0.9), r = 0.055; for (const [p, q, n, f] of [[[u - r, 0.17], [u + r, 0.17], W.n, 1.05], [[u - r, 0.04], [u - r, 0.17], X(W.t, -1), 0.72], [[u + r, 0.17], [u + r, 0.04], W.t, 0.86]]) Q(0, [W.p(p[0], y0, p[1]), W.p(q[0], y0, q[1]), W.p(q[0], y1, q[1]), W.p(p[0], y1, p[1])], n, [[s0, a], [s0, e], [s1, e], [s1, a]], X(ZINK, f)); kv(0, W, u - 0.09, u + 0.09, y0 + 0.9, y0 + 0.95, 0.03, 0.19, 'kapa', X(ZINK, 0.7), 'f'); };
+    // concrete slabs along the wall's foot, half a metre wide, on the ground
+    const tlak = (W, u0, u1) => { const m = Math.max(1, Math.round((u1 - u0) / 2)); if (u1 - u0 < 0.4) return; for (let k = 0; k < m; k++) { const a = lerp(u0, u1, k / m), b = lerp(u0, u1, (k + 1) / m), c = X(BET, 0.8 + 0.3 * hs(k + (W.p(0, 0, 0)[0] | 0), 61)), h = (u, o) => { const p = W.p(u, 0, o); p[1] = nrGround(p[0], p[2]) + 0.075; return p; }, P = [h(a, 0), h(b, 0), h(b, 0.5), h(a, 0.5)], d = (p) => [p[0], p[1] - 0.16, p[2]], s = k * 0.125 + 0.004, e = s + 0.117;
+      Q(0, P, UP, [[s, vS('podz', 1)], [e, vS('podz', 1)], [e, vS('podz', 0.1)], [s, vS('podz', 0.1)]], c); Q(0, [d(P[3]), d(P[2]), P[2], P[3]], W.n, [[s, vS('podz', 0)], [e, vS('podz', 0)], [e, vS('podz', 0.3)], [s, vS('podz', 0.3)]], X(c, 0.7)); } };
+    const brez = (L, V, fn) => { let a = 0; for (const [b, c] of V.sort((p, q) => p[0] - q[0])) { if (b - a > 0.02) fn(a, b); a = c; } if (L - a > 0.02) fn(a, L); };   // (along the wall but its doors)
+    // a box on a roof
+    const zaboj = (x, z, ux, uz, a, b, y0, y1, d, c) => { const K = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => [x + ux * p - uz * q, z + uz * p + ux * q]); for (let k = 0; k < 4; k++) { const e = K[k], f = K[(k + 1) % 4], mx = (e[0] + f[0]) / 2 - x, mz = (e[1] + f[1]) / 2 - z, l = Math.hypot(mx, mz); pl(0, zid(e, f, [mx / l, mz / l]), 0, lenOf(e, f), y0, y1, 0, d, 0.01, 0.01 + lenOf(e, f) / 16, 0, 1, X(c, 0.72), c); } Q(0, K.map((p) => [p[0], y1, p[1]]), UP, [[0.01, vS(d, 0.05)], [0.01 + a / 8, vS(d, 0.05)], [0.01 + a / 8, vS(d, 0.95)], [0.01, vS(d, 0.95)]], X(c, 1.06)); };
+    const oddusnik = (x, z, y, r, h) => { const I = [], c = X(ZINK, 1.1), m = g.v([x, y + h + 0.05, z], UP, X(c, 1.1), 0.03, vS('kapa', 0.5)); for (let k = 0; k <= 7; k++) { const a = k / 7 * 6.2832, n = [Math.cos(a), 0, Math.sin(a)]; I.push([g.v([x + n[0] * r, y, z + n[2] * r], n, X(c, 0.6), k / 40, vS('kapa', 0)), g.v([x + n[0] * r, y + h, z + n[2] * r], n, c, k / 40, vS('kapa', 1)), g.v([x + n[0] * r * 1.5, y + h, z + n[2] * r * 1.5], UP, c, k / 40, vS('kapa', 0.8))]); } for (let k = 0; k < 7; k++) { g.q(0, I[k][0], I[k + 1][0], I[k + 1][1], I[k][1]); g.t(0, m, I[k][2], I[k + 1][2]); } };
+
+    // a field of a plastered wall, a bay by a storey; H: its opening [u0, u1, y0, y1, depth]
+    const polje = (W, u0, u1, y0, y1, f, H, c0, c1) => {
+      const s = (u) => (f + clamp((u - u0) / (u1 - u0), 0.004, 0.996)) / 4, t = (y) => (y - y0) / (y1 - y0), c = (y) => [0, 1, 2].map((k) => lerp(c0[k], c1[k], t(y)));
+      const S = (l, a, b, d, e) => { if (b - a > 0.01 && e - d > 0.01) pl(l, W, a, b, d, e, 0, 'omet', s(a), s(b), t(d), t(e), c(d), c(e)); };
+      S(H ? 2 : 1, u0, u1, y0, y1); if (!H) return;
+      const [a, b, d, e, r] = H, q = s(a), R = (p, n, k) => Q(0, p, n, [[q, vS('omet', 0.6)], [q + 0.01, vS('omet', 0.6)], [q + 0.01, vS('omet', 0.95)], [q, vS('omet', 0.95)]], X(c1, k));
+      S(0, u0, a, y0, y1); S(0, b, u1, y0, y1); S(0, a, b, y0, d); S(0, a, b, e, y1);
+      R([W.p(a, d, -r), W.p(a, d, 0), W.p(a, e, 0), W.p(a, e, -r)], W.t, 0.8); R([W.p(b, d, -r), W.p(b, d, 0), W.p(b, e, 0), W.p(b, e, -r)], X(W.t, -1), 0.8); R([W.p(a, e, -r), W.p(b, e, -r), W.p(b, e, 0), W.p(a, e, 0)], DOL, 0.55);
+    };
+    const v_ = (W, H, b, s0, s1, c) => { const [a, d, e, f, r] = H; pl(0, W, a, d, e, f, -r, b, s0, s1, 0, 1, c, X(c, 0.82)); pl(2, W, a, d, e, f, 0.05, b, s0, s1, 0, 1, c); };
+
+    const ravna = (b, P) => {
+      const n = P.length, y = gy(P), y1 = y.m + b.f, yt = y1 + 0.3, H = b.f / b.st, yp = y.m + 0.32; let sg = 0;
+      for (let k = 0; k < n; k++) { const a = P[k], c = P[(k + 1) % n]; sg += a[0] * c[1] - c[0] * a[1]; } sg = Math.sign(sg);
+      const nor = P.map((a, k) => { const c = P[(k + 1) % n], L = lenOf(a, c); return [(c[1] - a[1]) / L * sg, -(c[0] - a[0]) / L * sg]; });
+      const rob = (e) => P.map((p, k) => { const u = nor[(k + n - 1) % n], v = nor[k], f = e / Math.max(0.3, 1 + u[0] * v[0] + u[1] * v[1]); return [p[0] - (u[0] + v[0]) * f, p[1] - (u[1] + v[1]) * f]; });
+      let door = -1; if (b.d) { let cx = 0, cz = 0, d = 1e9; for (const p of P) { cx += p[0] / n; cz += p[1] / n; } const q = nrNear(cx, cz); for (let k = 0; k < n; k++) { const a = P[k], c = P[(k + 1) % n], e = Math.hypot((a[0] + c[0]) / 2 - T.px[q.i], (a[1] + c[1]) / 2 - T.pz[q.i]); if (lenOf(a, c) > 15 && e < d) { d = e; door = k; } } }
+      const beton = b.w === GREY ? 0.97 : 1;
+      for (let k = 0; k < n; k++) { const W = zid(P[k], P[(k + 1) % n], nor[k]), L = W.L, m = Math.max(1, Math.round(L / 3.6)), w = L / m, V = [], id = (P[k][0] * 3 | 0) + k * 17;
+        for (let j = 0; j < m; j++) for (let s = 0; s < b.st; s++) { const u0 = j * w, u1 = u0 + w, ya = s ? y.m + s * H : yp - 0.02, yb = s === b.st - 1 ? yt : y.m + (s + 1) * H, h = hs(id + j * 5 + s * 31, 71), c1 = X(b.w, beton * (0.95 + 0.06 * h)), c0 = X(c1, s ? 0.97 : 0.84);
+          if (k === door && !s) { const O = [u0 + 0.4, u1 - 0.4, y.m + 0.02, y.m + 2.7, 0.22], q = [0, 3, 1, 0, 3][(id + j) % 5]; polje(W, u0, u1, y.m - 0.02, yb, 3, O, c0, c1); v_(W, O, 'vrata', q / 4 + 0.002, q / 4 + 0.248, X(j % 4 === 1 ? BLUE : DOOR, 1.12)); V.push([O[0], O[1]]); kv(0, W, O[0], O[1], y.m - 0.2, y.m + 0.025, -0.22, 0.18, 'podz', X(BET, 0.8), 'tf'); kv(0, W, O[0] - 0.09, O[1] + 0.09, O[3], O[3] + 0.09, 0, 0.03, 'kapa', X(ZINK, 0.8), 'ft'); continue; }
+          if (w > 1.8 && !s && k !== door && h > 0.8 && m > 2) { const x = u0 + w * 0.5, O = [x - 0.52, x + 0.52, y.m + 0.05, y.m + 2.15, 0.16]; polje(W, u0, u1, ya, yb, 3, [O[0], O[1], ya, O[3], O[4]], c0, c1); v_(W, O, 'okna', 6 / 8 + 0.002, 7 / 8 - 0.002, h > 0.9 ? [0.74, 0.76, 0.78] : [0.5, 0.42, 0.34]); V.push([O[0], O[1]]); kv(0, W, O[0] - 0.2, O[1] + 0.2, y.m - 0.2, y.m + 0.06, -0.16, 0.55, 'podz', BET, 'fts'); kv(0, W, O[0] - 0.25, O[1] + 0.25, O[3] + 0.16, O[3] + 0.22, 0, 0.7, 'kapa', X(ZINK, 0.9), 'ftsd'); continue; }
+          if (w <= 1.8) { polje(W, u0, u1, ya, yb, 3, null, c0, c1); continue; }
+          const z = y.m + s * H + 0.36 * H, O = [u0 + 0.27 * w, u0 + 0.73 * w, z, z + 1.15, 0.15], q = h < 0.34 ? 0 : h < 0.56 ? 1 : h < 0.8 ? 2 : h < 0.95 || s ? 3 : 7; polje(W, u0, u1, ya, yb, s ? (j + k + s) % 2 : 2, O, c0, c1); v_(W, O, 'okna', q / 8 + 0.001, (q + 1) / 8 - 0.001, STEKLO); kv(0, W, O[0] - 0.05, O[1] + 0.05, z - 0.045, z, -0.15, 0.07, 'kapa', X(ZINK, 1.05), 'fts');
+        }
+        brez(L, V.slice(), (a, c) => { kv(1, W, a, c, y.lo, yp, 0, 0.035, 'podz', X(BET, 0.88), 'f'); kv(0, W, a, c, y.lo, yp, 0, 0.035, 'podz', BET, k === door ? 'ts' : 't'); if (k !== door) tlak(W, a, c); });
+        if (L > 5) for (let q = 0, e = Math.max(1, Math.round(L / 11)); q <= e; q++) { const u = clamp(Math.round(q / e * m) * w, 0.22, L - 0.22); cev(W, u, y.m - 0.2, y1 - 0.12); kv(0, W, u - 0.14, u + 0.14, y1 - 0.2, y1 + 0.05, 0, 0.24, 'kapa', X(ZINK, 0.95), 'fsd'); }
+      }
+      const O1 = rob(-0.06), I1 = rob(0.27), I0 = rob(0.25), I2 = rob(0.75), pas = (l, A1, B1, ya, yb, d, c, nn, t0, t1) => { let s = 0; for (let k = 0; k < n; k++) { const q = (k + 1) % n, L = lenOf(P[k], P[q]) / 16; Q(l, [[A1[k][0], ya, A1[k][1]], [A1[q][0], ya, A1[q][1]], [B1[q][0], yb, B1[q][1]], [B1[k][0], yb, B1[k][1]]], nn ? [nor[k][0] * nn, 0, nor[k][1] * nn] : UP, [[s, vS(d, t0)], [s + L, vS(d, t0)], [s + L, vS(d, t1)], [s, vS(d, t1)]], c); s += L; } };
+      const pokr = X(ZINK, b.r === ROOF ? 1.32 : 1.12);
+      pas(1, O1, I1, yt + 0.03, yt + 0.02, 'kapa', pokr, 0, 0, 1); pas(0, O1, O1, yt - 0.09, yt + 0.03, 'kapa', X(pokr, 0.86), 1, 0, 0.7); pas(1, I0, I0, y1, yt + 0.02, 'podz', X(b.r, 0.8), -1, 0, 1); pas(0, I2, I0, y1 + 0.03, y1 + 0.1, 'podz', X(b.r, 0.66), 0, 0, 1);
+      streha(I0, y1, b.r, b.r === ROOF ? 'bela' : 'lep');
+    };
+    // a flat roof over the outline PL in 4 m strips along its longest side, each with its own piece of the picture; vents and a hatch on it
+    const streha = (PL, y, col, band) => {
+      const n = PL.length, F0 = PL.flat(); let d = 0, L = 0; for (let k = 0; k < n; k++) { const l = lenOf(PL[k], PL[(k + 1) % n]); if (l > L) { L = l; d = k; } }
+      const a = PL[d], e = PL[(d + 1) % n], ux = (e[0] - a[0]) / L, uz = (e[1] - a[1]) / L, pq = PL.map(([x, z]) => [(x - a[0]) * ux + (z - a[1]) * uz, -(x - a[0]) * uz + (z - a[1]) * ux]), W = (p, q) => [a[0] + ux * p - uz * q, a[1] + uz * p + ux * q];
+      const rez = (F, k, m, s) => { const R = []; for (let i = 0; i < F.length; i++) { const p = F[i], q = F[(i + 1) % F.length], a0 = (p[k] - m) * s, b0 = (q[k] - m) * s; if (a0 >= 0) R.push(p); if ((a0 >= 0) !== (b0 >= 0)) { const f = a0 / (a0 - b0); R.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); } } return R; }, id = a[0] * 5 | 0;
+      const lo = (F, k) => Math.floor(Math.min(...F.map((p) => p[k])) / 4), hi = (F, k) => Math.ceil(Math.max(...F.map((p) => p[k])) / 4);
+      for (const t of THREE.ShapeUtils.triangulateShape(pq.map((p) => new THREE.Vector2(p[0], p[1])), [])) { const F = t.map((k) => pq[k]);
+        for (let j = lo(F, 1); j < hi(F, 1); j++) { const R = rez(rez(F, 1, j * 4, 1), 1, j * 4 + 4, -1); if (R.length < 3) continue; for (let i = lo(R, 0); i < hi(R, 0); i++) { const S = rez(rez(R, 0, i * 4, 1), 0, i * 4 + 4, -1); if (S.length < 3) continue;
+          const I = S.map(([p, q]) => { const [x, z] = W(p, q); return g.v([x, y, z], UP, worn(col, x, z, toEdge(F0, x, z)), p / 16 + hs(j + id, 41), vS(band, clamp(q / 4 - j, 0, 1))); }); for (let k = 2; k < I.length; k++) g.t(1, I[0], I[k - 1], I[k]); } } }
+      const noter = (p, q) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const A1 = pq[i], B1 = pq[j]; if ((A1[1] > q) !== (B1[1] > q) && p < (B1[0] - A1[0]) * (q - A1[1]) / (B1[1] - A1[1]) + A1[0]) c = !c; } return c; };
+      const qm = pq.reduce((s, p) => s + p[1], 0) / n, prost = (p, q, r) => { const [x, z] = W(p, q); return noter(p, q) && toEdge(F0, x, z) > r && [x, z]; };
+      for (let k = 0; k * 5.2 < L; k++) { const p = 2 + k * 5.2 + hs(k + id, 43) * 2, q = qm * (0.55 + 0.9 * hs(k + id, 47)), X1 = prost(p, q, 0.95); if (!X1) continue; if (k % 4 === 1) { zaboj(X1[0], X1[1], ux, uz, 0.5, 0.42, y - 0.02, y + 0.34, 'kapa', X(ZINK, 1.15)); } else oddusnik(X1[0], X1[1], y, 0.07 + 0.05 * hs(k + id, 53), 0.3 + 0.35 * hs(k + id, 59)); }
+    };
+
+    // a hall of trapezoidal sheet: walls in lengths of 3.2 m, ribs down the roof, gutters, flashings, strips of small panes under the eaves
+    const dvorana = (b, dx, dz) => { for (const [ax, az, bx, bz, B1, side, R, gate = 0] of b.s) {
+      const a = [ax + dx, az + dz], L = lenOf([ax, az], [bx, bz]), ux = (bx - ax) / L, uz = (bz - az) / L, vx = -uz * side, vz = ux * side, at = (u, v) => [a[0] + ux * u + vx * v, a[1] + uz * u + vz * v], y = gy([at(0, 0), at(L, 0), at(L, B1), at(0, B1)]), n = R.length / 2, yp = y.m + 0.42, dno = X(b.w, 0.82), OB = X(b.w, 0.86);
+      const stena = (W, u0, u1, ya, yb) => { let q = yp - 0.02, m = Math.min(ya, yb); for (; m - q > 4.4; q += 3.2) pl(1, W, u0, u1, q, q + 3.2, 0, 'ploc', u0 / 16, u1 / 16, 0, 1, q < yp ? dno : b.w, b.w); pl(1, W, u0, u1, q, [ya, yb], 0, 'ploc', u0 / 16, u1 / 16, 0, 1, q < yp ? dno : b.w, X(b.w, 0.94)); };
+      const okvir = (W, u0, u1, y0, y1, w, o, c) => { pl(0, W, u0 - w, u1 + w, y1, y1 + w, o, 'kapa', 0, (u1 - u0) / 16, 0, 1, c); pl(0, W, u0 - w, u1 + w, y0 - w, y0, o, 'kapa', 0, (u1 - u0) / 16, 0, 1, X(c, 0.9)); for (const u of [u0 - w, u1]) pl(0, W, u, u + w, y0, y1, o, 'kapa', 0.01, 0.018, 0, 1, X(c, 0.95)); kv(0, W, u0 - w, u1 + w, y1, y1 + w, 0, o, 'kapa', c, 't'); kv(0, W, u0 - w, u1 + w, y0 - w, y0, 0, o, 'kapa', c, 't'); };
+      const noga = (W, V) => { brez(W.L, V, (p, q) => { kv(1, W, p, q, y.lo, yp, 0, 0.04, 'podz', X(BET, 0.88), 'f'); kv(0, W, p, q, y.lo, yp, 0, 0.04, 'podz', BET, 't'); tlak(W, p, q); }); for (const u of [0, W.L - 0.16]) pl(0, W, u, u + 0.16, yp, u ? W.h1 - 0.05 : W.h0 - 0.05, 0.03, 'kapa', 0.01, 0.018, 0, 1, OB); };
+      for (const [v, s, h] of [[0, -1, R[1]], [B1, 1, R[2 * n - 1]]]) { const W = zid(at(0, v), at(L, v), [vx * s, vz * s]), m = Math.max(1, Math.round(L / 6)), w = L / m, k = s < 0 ? 0 : n - 2, sl = (R[2 * k + 3] - R[2 * k + 1]) / (R[2 * k + 2] - R[2 * k]) * (s < 0 ? 1 : -1), ye = y.m + h - 0.3 * sl; W.h0 = W.h1 = y.m + h; stena(W, 0, L, y.m + h, y.m + h); noga(W, []);
+        if (h > 4) for (let j = 0; j < m; j++) { const u0 = j * w + 0.8, u1 = u0 + w - 1.6, y0 = y.m + h - 1.7, y1 = y0 + 0.9; pl(1, W, u0, u1, y0, y1, 0.03, 'okna', 4 / 8 + (j % 2) / 32 + 0.001, 6 / 8 - (1 - j % 2) / 32 - 0.001, 0, 1, STEKLO, X(STEKLO, 0.85)); okvir(W, u0, u1, y0, y1, 0.08, 0.07, X(ZINK, 1.05)); }
+        kv(0, W, -0.3, L + 0.3, ye - 0.1, ye + 0.02, 0.3, 0.43, 'kapa', X(ZINK, 1.1), 'fsd'); kv(0, W, -0.3, L + 0.3, ye - 0.1, ye - 0.03, 0.28, 0.42, 'kapa', [0.24, 0.23, 0.2], 't');
+        for (let q = 0, e = Math.max(1, Math.round(L / 9)); q <= e; q++) { const u = clamp(Math.round(q / e * m) * w, 0.35, L - 0.35); cev(W, u, y.m - 0.2, ye - 0.3); kv(0, W, u - 0.055, u + 0.055, ye - 0.36, ye - 0.08, 0.04, 0.42, 'kapa', X(ZINK, 0.9), 'fsd'); } }
+      for (const [u, s, bit] of [[0, -1, 1], [L, 1, 2]]) { const W = zid(at(u, 0), at(u, B1), [ux * s, uz * s]), V = []; W.h0 = y.m + R[1]; W.h1 = y.m + R[2 * n - 1]; for (let k = 0; k < n - 1; k++) stena(W, R[2 * k], R[2 * k + 2], y.m + R[2 * k + 1], y.m + R[2 * k + 3]);
+        if (gate & bit) { const u0 = B1 / 2 - 2, u1 = B1 / 2 + 2; V.push([u0, u1]); pl(1, W, u0, u1, y.m - 0.1, y.m + 3.2, 0.05, 'vrata', 0.502, 0.748, 0, 1, X(DOOR, 1.25)); okvir(W, u0, u1, y.m - 0.1, y.m + 3.2, 0.14, 0.09, X(ZINK, 0.9)); kv(0, W, u0 - 0.6, u1 + 0.6, y.m + 3.34, y.m + 3.5, 0, 0.18, 'kapa', X(ZINK, 0.7), 'ftsd'); }
+        noga(W, V); }
+      const col = b.r, L0 = -0.3, L1 = L + 0.3, m = Math.round((L1 - L0) / 5);
+      for (let k = 0; k < n - 1; k++) { let v0 = R[2 * k], h0 = R[2 * k + 1], v1 = R[2 * k + 2], h1 = R[2 * k + 3]; const sl = (h1 - h0) / (v1 - v0), q = Math.hypot(1, sl), N = [-vx * sl / q, 1 / q, -vz * sl / q]; if (!k) { v0 -= 0.3; h0 -= 0.3 * sl; } if (k === n - 2) { v1 += 0.3; h1 += 0.3 * sl; }
+        const r = Math.max(1, Math.ceil((v1 - v0) * q / 3.6)), up = sl >= 0 ? 1 : 0, P3 = (u, v, e) => { const p = at(u, v); return [p[0], y.m + h0 + (v - v0) * sl + e, p[1]]; };
+        for (let i = 0; i < r; i++) for (let j = 0; j < m; j++) { const a0 = lerp(L0, L1, j / m), a1 = lerp(L0, L1, (j + 1) / m), b0 = lerp(v0, v1, i / r), b1 = lerp(v0, v1, (i + 1) / r), P = [P3(a0, b0, 0.05), P3(a1, b0, 0.05), P3(a1, b1, 0.05), P3(a0, b1, 0.05)], t0 = vS('ploc', 1 - up), t1 = vS('ploc', up), o = hs(i + k * 7, 67); Q(1, P, N, [[a0 / 16 + o, t0], [a1 / 16 + o, t0], [a1 / 16 + o, t1], [a0 / 16 + o, t1]], P.map((p) => worn(col, p[0], p[2], 2))); }
+        const trak = (u0, u1, a0, a1, e, c) => { const P = [P3(u0, a0, e), P3(u1, a0, e), P3(u1, a1, e), P3(u0, a1, e)], dolg = u1 - u0 > Math.abs(a1 - a0), l = Math.max(u1 - u0, Math.abs(a1 - a0)) / 16, A0 = vS('kapa', 0), E0 = vS('kapa', 1); Q(0, P, N, dolg ? [[0, A0], [l, A0], [l, E0], [0, E0]] : [[0, A0], [0, E0], [l, E0], [l, A0]], c); }, zc = X(ZINK, 0.95);
+        for (const [u, s] of [[L0, -1], [L1, 1]]) { trak(Math.min(u, u - s * 0.18), Math.max(u, u - s * 0.18), v0, v1, 0.09, zc); const p = P3(u + s * 0.01, v0, 0.09), e = P3(u + s * 0.01, v1, 0.09); Q(0, [[p[0], p[1] - 0.17, p[2]], [e[0], e[1] - 0.17, e[2]], e, p], [ux * s, 0, uz * s], [[0, vS('kapa', 0)], [(v1 - v0) / 16, vS('kapa', 0)], [(v1 - v0) / 16, vS('kapa', 1)], [0, vS('kapa', 1)]], X(zc, 0.85)); }
+        for (const [e, h, o, d] of [[v0, h0, k ? R[2 * k - 1] : 1e9, 1], [v1, h1, k < n - 2 ? R[2 * k + 5] : 1e9, -1]]) { if (o > 1e8) continue; const nas = d > 0 ? h1 : h0; if (o <= h && nas < h) trak(L0, L1, Math.min(e, e + d * 0.24), Math.max(e, e + d * 0.24), 0.1, zc); else if (o > h && nas > h) trak(L0, L1, Math.min(e, e + d * 0.4), Math.max(e, e + d * 0.4), 0.08, [0.3, 0.29, 0.26]);
+          if (d < 0 && o <= h && nas < h) for (let j = 0; j * 8 + 4 < L; j++) { const [x, z] = at(j * 8 + 4, e - 0.1); zaboj(x, z, ux, uz, 0.42, 0.3, y.m + h - 0.05, y.m + h + 0.42, 'okna', [0.8, 0.8, 0.79]); } }
+      }
+    } };
+    for (const [b, dx, dz] of SB) { g = G[b.at[1] > 60 ? 0 : b.at[1] < 0 ? 1 : 2]; if (b.p) ravna(b, tloris(b, dx, dz)[0]); else dvorana(b, dx, dz); }
+    for (const e of G) { const m = e.mesh(mat, [30, 70, 110][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
   }
 
   A.soOgraje = ({ root, out, vergeAt }) => {
@@ -315,6 +439,6 @@
       a.needsUpdate = true; q.material = mF; q.renderOrder = 1; q.userData.so = true;
     });
     if (!fence.empty) { const m = new THREE.Mesh(fence.geometry(), mF); m.name = 'so-mreza'; m.renderOrder = 1; m.matrixAutoUpdate = false; root.add(m); }
-    out.soOgr = { ven, stak };
+    stavbe(root, out, tier); out.soOgr = { ven, stak };
   };
 })();
