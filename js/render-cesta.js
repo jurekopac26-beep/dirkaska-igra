@@ -42,7 +42,8 @@
   const SIG = [1, 0.86, 0.64, 0.42, 0.28, 0.16, 0.07, 0, 0];
   let DT = null;
   function detail() {
-    if (DT) return DT;
+    const mf = World.api && World.api.LOD && World.api.LOD.tier === 0 ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter;
+    if (DT) { if (DT.minFilter !== mf) { DT.minFilter = mf; DT.needsUpdate = true; } return DT; }
     const R = Core.rng(25127), n = NP * NP, T0 = new Float32Array(n), H0 = new Float32Array(n), A0 = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       T0[i] = R() + R() - 1; H0[i] = R() + R() - 1;
@@ -79,7 +80,7 @@
     }
     DT = new THREE.DataTexture(mips[0].data, NP, NP, THREE.RGBAFormat);
     DT.mipmaps = mips; DT.generateMipmaps = false; DT.wrapS = DT.wrapT = THREE.RepeatWrapping;
-    DT.magFilter = THREE.LinearFilter; DT.minFilter = THREE.LinearMipmapLinearFilter; DT.needsUpdate = true;
+    DT.magFilter = THREE.LinearFilter; DT.minFilter = mf; DT.needsUpdate = true;
     return DT;
   }
 

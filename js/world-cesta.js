@@ -165,6 +165,13 @@
      device). R: broad blotches; G: a finer grain; B: blobs (thresholded in the shader: stains, the paint's worn patches); A: streaks, long
      along v and fine across u (the dust's band, the oil line) ---- */
   let NOISE = null;
+  let NOISEL = null;
+  function noiseLite() {
+    if (NOISEL) return NOISEL;
+    const a = noiseTex(), t = NOISEL = new THREE.DataTexture(a.image.data, a.image.width, a.image.height, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    return t;
+  }
   function noiseTex() {
     if (NOISE) return NOISE;
     const S = 128, D = new Uint8Array(S * S * 4), R = Core.rng(60611), F = new Float32Array(S * S), X0 = new Uint16Array(S), X1 = new Uint16Array(S), XU = new Float32Array(S);
@@ -265,7 +272,7 @@
         const o = ((v * Y + b) * X + a) * 4; D[o] = Math.round(clamp(C[i] * 2, 0, 1) * 255); D[o + 1] = Math.round(clamp(0.5 + G[i] * 2, 0, 1) * 255); D[o + 2] = Math.round((Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)] + 0.5) / nf * 255); D[o + 3] = Math.round(clamp(h, 0, 1) * 255); }
     }
     const t = new THREE.DataTexture(D, X, 2 * Y, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;   // (no anisotropy, here and on the other tiles of this layer: measured, 3 to 7 % of the picture's time, and from the chase camera not to be seen)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = lite ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;   // (no anisotropy, here and on the other tiles of this layer: measured, 3 to 7 % of the picture's time, and from the chase camera not to be seen)
     return (OBR[kk] = t);
   }
 
@@ -330,7 +337,7 @@
   const vrsta = (V, k) => String((k + 0.5) / (V.pr ? (V.rob ? 8 : 4) : V.raz ? (V.rob ? 4 : 2) : V.rob ? 2 : 1));
   // (the broad fields without a fetch of their own, V.hitro: a circuit, whose road fills the picture and wears little, and the lowest tier:
   //  the tile's other channels, over them slow waves whose lengths share no measure, so that the 9.7 m tile does not show along the lap)
-  const HITRO = 'mix( ceN1.arbg, 0.5 + 0.5 * sin( vec4( 0.133, -0.091, 0.117, 0.071 ) * ceS + vec4( 0.4, 0.31, 0.55, 0.23 ) * ceO + vec4( 0.0, 2.0, 4.0, 1.0 ) ), 0.45 )';
+  const HITRO = 'mix( ceN1.arbg, ceHt * ceHt * ( 3.0 - 2.0 * ceHt ), 0.45 )';
   const HEAD = (V) => `
   float ceS = vCe.x;
   vec4 ceP = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 0)} ) );
@@ -338,6 +345,7 @@
   float ceT = floor( ceP.b * 255.0 + 0.5 ), ceTl = floor( ceT / 16.0 );
   ceT = ( ( ceO < 0.0 ? ceTl : ceT - ceTl * 16.0 ) - 7.5 ) / 7.5;
   vec4 ceN1 = texture2D( uCeN, vec2( ceO, ceS ) / 9.7 );
+${V.hitro ? '\n  vec4 ceHt = 1.0 - abs( fract( vec4( 0.021168, -0.014483, 0.018621, 0.011300 ) * ceS + vec4( 0.063662, 0.049338, 0.087535, 0.036606 ) * ceO + vec4( 0.250000, 0.568310, 0.886620, 0.409155 ) ) * 2.0 - 1.0 );' : ''}
   vec4 ceN2 = ${V.hitro ? HITRO : 'texture2D( uCeN, vec2( ceO / 7.3 + 0.31, ceS / 47.0 ) )'};
   vec4 ceN3 = ${V.raz || V.lite ? 'ceN1.gbra' : 'texture2D( uCeN, vec2( ceO / 2.3 + 0.5, ceS / 6.1 ) )'};`;
   const EDGE = (V) => `${V.pr ? '' : `
@@ -370,7 +378,7 @@
   float ceCr = ( 1.0 - smoothstep( ceTh - 2.5 * cePx, ceTh + 2.5 * cePx, ceC.r * 0.5 ) ) * min( 1.0, 0.045 / cePx ) * smoothstep( 0.0, 0.15, ceAg );
   float ceSd = ( ceC.g - 0.5 ) * 0.5, ceIz = smoothstep( 0.0, 0.05, uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) );
   float ceIn = smoothstep( 0.06 - cePx, 0.06 + cePx, ceSd ) * ceIz, ceZa = smoothstep( - cePx, cePx, ceSd ) * ceIz - ceIn;
-  float ceTo = 0.5 + 0.5 * sin( 6.283 * ( ceC.b * 3.0 + ceH * 7.7 ) );
+  float ceTo = 1.0 - abs( fract( ceC.b * 3.0 + ceH * 7.7 + 0.25 ) * 2.0 - 1.0 );
   ceK = mix( ceK, mix( 0.56, 1.16, smoothstep( 0.4, 0.6, ceTo ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
   ceK *= ( 1.0 - 0.72 * ceCr * ( 1.0 - 0.85 * ceIn ) ) * ( 1.0 - 0.62 * ceZa );
   float ceSw = 0.014 + 0.0018 * vCeZ;
@@ -387,18 +395,20 @@ ${V.raz ? 'float ceVoda = 0.0;   // (how much of the rain stays here, 0-1: the s
   float ceK = 1.0 + uCeB.y * ceT + uCeB.z * ( ceN1.r - 0.5 ) * 2.0 + uCeB.w * ( ceN2.a - 0.5 ) * 2.0;
   float ceLane = ${V.raz ? 'mix( ceAo - ceW * 0.5, ceAo, uCeX.y )' : 'ceAo - ceW * 0.5'};
   float ceLat = mix( ceLane, ceO - ceRl, uCeA.y );
-  float ceG = max( ceP.g, uCeC.z );
-  float ceSt = smoothstep( 0.74 - 0.16 * ceG, 0.86 - 0.16 * ceG, ceN3.b ) * smoothstep( 0.3, 0.62, ceN1.b ) * ceG * exp( - ceLat * ceLat / mix( 0.45, 2.6, uCeA.y ) );
+${V.raz ? `  float ceWt = abs( ceLane ) - 0.8;
+  vec4 ceEx = max( 1.0 - 0.4 * vec4( ceLat * ceLat / mix( 0.45, 2.6, uCeA.y ), ceWt * ceWt * 10.0, ceLane * ceLane * 4.545, ceO * ceO * 3.333 ), 0.0 );
+  ceEx *= ceEx;
+` : ''}  float ceG = max( ceP.g, uCeC.z );
+  float ceSt = smoothstep( 0.74 - 0.16 * ceG, 0.86 - 0.16 * ceG, ceN3.b ) * smoothstep( 0.3, 0.62, ceN1.b ) * ceG * ${V.raz ? 'ceEx.x' : 'exp( - ceLat * ceLat / mix( 0.45, 2.6, uCeA.y ) )'};
   ceK *= 1.0 - uCeB.x * ceSt;
-  float ceWt = abs( ceLane ) - 0.8;
-  ceKol = ( 1.0 - uCeA.y ) * exp( - ceWt * ceWt / 0.1 );
-  ceK *= 1.0 - uCeA.w * ( 1.0 + 0.6 * ceP.g ) * exp( - ceLane * ceLane / 0.22 ) * ( 0.35 + 0.65 * ceN2.a );
-  ceK *= 1.0 + uCeC.w * exp( - ceWt * ceWt / 0.07 ) * ( 0.4 + 0.6 * ceN2.r );
+${V.raz ? '' : '  float ceWt = abs( ceLane ) - 0.8;\n'}  ceKol = ( 1.0 - uCeA.y ) * ${V.raz ? 'ceEx.y' : 'exp( - ceWt * ceWt / 0.1 )'};
+  ceK *= 1.0 - uCeA.w * ( 1.0 + 0.6 * ceP.g ) * ${V.raz ? 'ceEx.z' : 'exp( - ceLane * ceLane / 0.22 )'} * ( 0.35 + 0.65 * ceN2.a );
+  ceK *= 1.0 + uCeC.w * ${V.raz ? 'ceEx.y' : 'exp( - ceWt * ceWt / 0.07 )'} * ( 0.4 + 0.6 * ceN2.r );
 ${V.raz ? '  ceNz = ceN1;' + OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= mix( 1.0, ceK, ceA0 );' : '  diffuseColor.rgb *= ceK;'}
   float ceDw = uCeC.x * ( 0.4 + 1.1 * ceN2.a ) * mix( 1.0, clamp( ( ceW - sign( ceO ) * ceRl ) / ceW, 0.35, 2.2 ), uCeA.y );
   float ceDu = 1.0 - smoothstep( 0.0, ceDw, ceW - ceAo );
   ceDu *= 0.35 + 0.65 * ceDu;
-  ceDu = max( ceDu, uCeC.y * exp( - ceO * ceO / 0.3 ) * ceN2.a );
+  ceDu = max( ceDu, uCeC.y * ${V.raz ? 'ceEx.w' : 'exp( - ceO * ceO / 0.3 )'} * ceN2.a );
   ceDu *= 0.45 + 0.55 * ceN3.g;
   float ceWet = dot( diffuse, vec3( 1.0 ) ) * uCeD.w;
   diffuseColor.rgb = mix( diffuseColor.rgb, uCeD.rgb * ceWet * ceWet, uCeA.z * ceDu${V.paint ? ' * ceA0' : ''} );${V.rob ? EDGE(V) + `
@@ -449,7 +459,7 @@ if ( uCeV.x > 0.01 ) {
   const mokro = () => (typeof Render !== 'undefined' && Render.ext && Render.ext.cesta ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });   // (js/render-cesta.js: the frame's wetness, rain, clock)
   function roadMat(base, T, cfg, P, V) {
     const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') + (V.hitro ? 'H' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
-    const U = { uCeN: { value: noiseTex() }, uCeP: { value: P.tex }, uCeA: { value: new THREE.Vector4(1 / T.len, dirka, cfg.kPrah, cfg.kOlje) },
+    const U = { uCeN: { value: V.lite ? noiseLite() : noiseTex() }, uCeP: { value: P.tex }, uCeA: { value: new THREE.Vector4(1 / T.len, dirka, cfg.kPrah, cfg.kOlje) },
       uCeB: { value: new THREE.Vector4(cfg.kMadez, cfg.kOdsek, cfg.kLise, cfg.kProge || 0) }, uCeC: { value: new THREE.Vector4(cfg.sPrah, dirka ? 0 : 0.35, dirka ? 0 : 0.2, cfg.kKol || 0) }, uCeD: { value: new THREE.Vector4(cfg.prah[0], cfg.prah[1], cfg.prah[2], 1 / Math.max(0.01, base.color.r + base.color.g + base.color.b)) } };
     if (V.pr) { U.uPrN = { value: World.prehod.sumTex() }; U.uPrV = mokro(); }
     if (V.rob) { if (!V.pr) U.uCeM = { value: V.rob.tex }; U.uCeE = { value: new THREE.Vector4(cfg.rob, TMAX, V.rob.uv[0], V.rob.uv[1]) };
@@ -555,7 +565,7 @@ if ( uCeV.x > 0.01 ) {
     for (let n = lite ? 4500 : 9000; n > 0; n--) { const g = R(), r = (lite ? 0.022 : 0.014) + 0.052 * g * g * g, x = u(0, PR_L), y = u(0, PR_W), rk = Math.round(r > 0.04 ? u(90, 150) : u(100, 255)), tn = Math.round(u(40, 255)), e = u(1, 1.6), c = Math.cos(g * 40), s = Math.sin(g * 40);
       okoli(x, y, r * e, (k, dx, dy) => { const a = (dx * c + dy * s) / e, b = dy * c - dx * s; if (a * a + b * b < r * r) { D[k] = rk; D[k + 3] = tn; } }); }
     const t = new THREE.DataTexture(D, X, Y, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = lite ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return (PRT[kk] = t);
   }
   /* a gravel road has no edge at all: the land's own earth and grass reach over its rim, in the same layers as beside it
@@ -627,7 +637,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
       const B = THREE.BufferAttribute; m.geometry.setAttribute('aCgS', new B(S, 1)); m.geometry.setAttribute('aCgO', new B(O, ko, true)); if (PR) { const aC = new B(new Uint8Array(n * 4), 4, true); m.geometry.setAttribute('aPc', aC); PR.robovi.push({ m, mt: m.material, rama: true, I: Z, aC }); } m.geometry.setAttribute('aCgE', new B(E, 4, true)); mats.add(m.material);
     }
     if (!mats.size) return;
-    const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex(lite) }, uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, 0) }, 
+    const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: lite ? noiseLite() : noiseTex() }, uCgM: { value: prodTex(lite) }, uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, 0) }, 
       uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) }, uCgS: rc ? rc.U.S : { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uCeV: mokro() }, frag = PROD_FRAG(lite, PR), vk = PR ? 'vec4' : 'vec2';
     for (const m of mats) {
       const prev = m.onBeforeCompile, tn = { value: ton(m.map) }, key = 'cestaProd' + (lite ? 'L' : '') + (PR ? 'T' : '') + '|' + m.customProgramCacheKey();
