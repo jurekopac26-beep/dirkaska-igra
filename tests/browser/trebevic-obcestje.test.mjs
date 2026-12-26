@@ -46,6 +46,8 @@ try {
   T.check('the paths and the street read later (26. 12. 2026): all eight, over 250 m', s.pot2N === 8 && s.pot2M > 250, JSON.stringify([s.pot2N, s.pot2M, s.pot2Brez]));
   { const [on, off] = q.verge || [[0, 0], [0, 0]]; T.check('the verge in the woods: the litter reaches in to the barrier, the grass by the asphalt stays as it was', on[1] > off[1] + 5 && Math.abs(on[0] - off[0]) < 0.5, JSON.stringify(q.verge)); }
   T.check('the animals and the things by the road stand where they stood without the paths and the footbridge', q.life && b.life && q.life.at.length > 0 && JSON.stringify(q.life.at) === JSON.stringify(b.life.at) && !b.st.potN, `${q.life && q.life.at.length} / ${b.life && b.life.at.length}`);
+  // (the sixth round, K707: a path's end in the open runs out into the grass; the five side roads each have the surface the map gives, asphalt only at 1492 m)
+  T.check('the paths\' free ends run out into the grass (at least 5)', s.konci >= 5, String(s.konci));
   T.check('at least 78 animals by the road (O-22-6)', q.life && q.life.animals >= 78, JSON.stringify(q.life && q.life.animals));
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 } finally {

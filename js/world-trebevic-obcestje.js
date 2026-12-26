@@ -242,28 +242,36 @@
     }
   }
 
-  // a ruin without its roof: walls of blocks broken off at uneven heights (one line along their tops, no steps), the openings of its windows, rubble and young growth inside.
+  // a ruin without its roof: walls of blocks broken off at uneven heights (one line along their tops, no steps; half a metre thick, the plaster off them in places: ESTIMATES, the map has the outlines and building=ruins alone), the openings of its windows, rubble and young growth inside.
   // The game's verge is wider than the real one: what of an outline reaches over the barrier's line has fallen
   function ruin(scen, H, st, WALL = [0.58, 0.55, 0.49]) {
     const R = rng(LK.seed + 75 + Math.round(H[0])), X = bounds(H), c = [(X[0] + X[2]) / 2, (X[1] + X[3]) / 2], lin = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
     const DARK = [0.2, 0.2, 0.18];
+    const TH = 0.5, BARE = WALL.map(v => v * 0.6), foot = (v) => v.map(t => t * 0.6);
+    // (a wall's face is three rows of points, each with a tone of its own: damp and dark at the foot, washed out in the middle, mossy along the broken top.
+    // One exact normal a face, so its points are shared once welded)
     for (let k = 0; k + 3 < H.length; k += 2) {
-      const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(2, Math.round(l / 1.5)); let nx = -dz / l, nz = dx / l; if ((c[0] - H[k]) * nx + (c[1] - H[k + 1]) * nz < 0) { nx = -nx; nz = -nz; }   // (n: inwards)
-      const Q = []; let h = 1.6 + R() * 1.6;
-      for (let q = 0; q <= n; q++) { const x = H[k] + dx * q / n, z = H[k + 1] + dz * q / n; h = Math.max(0.5, Math.min(3.4, h + (R() - 0.5) * 1.5)); Q.push({ x, z, g: caGround(x, z), h: q % n ? h : Math.max(h, 2.2), c: vary(R() < 0.25 ? MOSS : WALL, R, 0.08), ok: API.clearance(x, z) > 1.2 }); if (Q[q].ok) st.places.push([x, z, 0.5]); }
-      for (let q = 0; q < n; q++) { const a = Q[q], b = Q[q + 1]; if (!a.ok || !b.ok) continue; const g = scen.get(a.x, a.z), P = (p, y, o) => [p.x + nx * o, p.g + y, p.z + nz * o], m = [(a.x + b.x) / 2 + nx * 0.17, a.g + 1, (a.z + b.z) / 2 + nz * 0.17], foot = (v) => v.map(t => t * 0.72);
-        for (const o of [0, 0.34]) g.quadO(P(a, -0.5, o), P(b, -0.5, o), P(b, b.h, o), P(a, a.h, o), a.c, m, null, [foot(a.c), foot(b.c), b.c, a.c]);
-        g.quadO(P(a, a.h, 0), P(b, b.h, 0), P(b, b.h, 0.34), P(a, a.h, 0.34), CONC_T, m);
-        for (const [e, w] of [[a, Q[q - 1]], [b, Q[q + 2]]]) if (w && !w.ok) g.quadO(P(e, -0.5, 0), P(e, -0.5, 0.34), P(e, e.h, 0.34), P(e, e.h, 0), foot(WALL), m);   // (the broken end)
-        if (q % 2 && Math.min(a.h, b.h) > 2.1) { const F = (t, y) => { const p = lin(P(a, y, -0.02), P(b, y, -0.02), t); return p; }; g.quadO(F(0.2, 0.9), F(0.8, 0.9), F(0.8, 1.9), F(0.2, 1.9), DARK, m); } }
+      const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(2, Math.round(l / 1.6)); let nx = -dz / l, nz = dx / l; if ((c[0] - H[k]) * nx + (c[1] - H[k + 1]) * nz < 0) { nx = -nx; nz = -nz; }   // (n: inwards)
+      const Q = []; let h = 1.8 + R() * 1.4;
+      for (let q = 0; q <= n; q++) { const x = H[k] + dx * q / n, z = H[k + 1] + dz * q / n; h = Math.max(0.7, Math.min(3.4, h + (R() - 0.48) * 1.5)); const gap = R() < 0.16 ? 0.4 : 1, m = R() < 0.3;   // (gap: where a piece of the wall has come down)
+        Q.push({ x, z, g: caGround(x, z), h: q % n ? h * gap : Math.max(h, 2.2), c: [foot(vary(WALL, R, 0.16)), vary(WALL, R, 0.16), vary(m ? MOSS : WALL, R, 0.12).map(v => v * 0.88)], ok: API.clearance(x, z) > 1.2 }); if (Q[q].ok) st.places.push([x, z, 0.5]); }
+      for (let q = 0; q < n; q++) { const a = Q[q], b = Q[q + 1]; if (!a.ok || !b.ok) continue; const g = scen.get(a.x, a.z), P = (p, y, o) => [p.x + nx * o, p.g + y, p.z + nz * o], m = [(a.x + b.x) / 2 + nx * TH / 2, a.g + 1, (a.z + b.z) / 2 + nz * TH / 2];
+        for (const [o, N] of [[0, [-nx, 0, -nz]], [TH, [nx, 0, nz]]]) { const Y = (p) => [-0.5, p.h * 0.55, p.h], A = Y(a).map(y => P(a, y, o)), B = Y(b).map(y => P(b, y, o));
+          for (let e = 0; e < 2; e++) { g.triON(A[e], B[e], B[e + 1], N, N, N, m, a.c[e], b.c[e], b.c[e + 1]); g.triON(A[e], B[e + 1], A[e + 1], N, N, N, m, a.c[e], b.c[e + 1], a.c[e + 1]); }
+          // (where the plaster has fallen: the bare wall, an uneven patch)
+          if (!o && R() < 0.24) { const u = 0.3 + R() * 0.4, y = 0.5 + R() * 0.45 * Math.min(a.h, b.h), t0 = R() * 6, col = vary(BARE, R, 0.14), V = [0, 1, 2, 3, 4].map(w => { const r = 0.6 + R() * 0.5, t = t0 + w * 1.257, p = lin(P(a, 0, 0), P(b, 0, 0), u + Math.cos(t) * r * 0.42), f = o ? TH + 0.015 : -0.015; return [p[0] + nx * f, p[1] + Math.max(0.1, y + Math.sin(t) * r * 0.55), p[2] + nz * f]; });
+            if (Math.max(...V.map(v => v[1])) < Math.min(P(a, a.h, 0)[1], P(b, b.h, 0)[1])) for (let w = 1; w < 4; w++) g.triON(V[0], V[w], V[w + 1], N, N, N, m, col, col, col); } }
+        flat(g, P(a, a.h, 0), P(b, b.h, 0), P(b, b.h, TH), P(a, a.h, TH), a.c[2].map(v => v * 1.1), m);
+        for (const [e, w] of [[a, Q[q - 1]], [b, Q[q + 2]]]) if (w && !w.ok) g.quadO(P(e, -0.5, 0), P(e, -0.5, TH), P(e, e.h, TH), P(e, e.h, 0), foot(WALL), m);   // (the broken end)
+        if (q % 2 && Math.min(a.h, b.h) > 2.1) { const F = (t, y) => lin(P(a, y, -0.02), P(b, y, -0.02), t); flat(g, F(0.12, 0.9), F(0.88, 0.9), F(0.88, 1.9), F(0.12, 1.9), DARK, m); } }
     }
     for (let t = 0, n = 0; t < 60 && n < 9; t++) { const x = X[0] + R() * (X[2] - X[0]), z = X[1] + R() * (X[3] - X[1]), r = 0.3 + R() * 0.6; if (!inside(H, x, z) || API.clearance(x, z) < 1.8) continue; n++;
       const leaf = n % 3 === 0; ico(scen.get(x, z), x, caGround(x, z) + r * (leaf ? 0.8 : 0.1), z, leaf ? r * 1.5 : r, leaf ? 1 : 0.5, vary(leaf ? [0.24, 0.36, 0.13] : WALL, R, 0.14), R, 0.4); }
     st.ruins++;
   }
 
-  // a car park: gravel laid on the ground inside its outline, up to the barrier's line
-  function lot(scen, L, col = GRAVEL) {
+  // stony ground laid inside an outline, up to the barrier's line (the second scree; the car parks: scree() below)
+  function lot(scen, L, col) {
     const [x0, z0, x1, z1] = bounds(L), P = []; let n = 0; for (let k = 0; k < L.length; k += 2) P.push([L[k], L[k + 1]]);
     const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); const h = caGround(x, z); let up = 0;
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) up = Math.max(up, caGround(x + a, z + b) - (h + caGround(x + a * 2, z + b * 2)) / 2);   // (a crease of the ground between two corners: over it, so no strip of grass shows through)
@@ -324,23 +332,34 @@
   // the scree: bare stone inside its outline, its edge uneven and fading into the ground's own colour over the last ~2 m (a mapped outline is not a sharp line)
   const wob = (x, z) => 0.9 * Math.sin(x * 0.55 + 1.3 * Math.sin(z * 0.37)) + 0.7 * Math.sin(z * 0.83 - x * 0.41) + 0.45 * Math.sin(x * 1.9 + z * 1.3);
   const edge = (L, x, z) => { let m = 1e9; for (let k = 0; k < L.length; k += 2) { const b = (k + 2) % L.length, dx = L[b] - L[k], dz = L[b + 1] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } return inside(L, x, z) ? m : -m; };   // (m inside the outline)
-  function scree(o, L) {   // (one mesh in the ground's own material: its grain and its light run on across the edge)
+  // (the car parks' gravel in the same mesh, in cells of 1.2 m: trodden and washed-out patches, damp hollows, grass coming in from the edge)
+  function scree(o, L, parks = []) {   // (one mesh in the ground's own material: its grain and its light run on across the edge)
     const pos = [], nor = [], C = [], uv = [], st = [], idx = [], up = (x, z) => { const a = caGround(x - 2, z) - caGround(x + 2, z), b = caGround(x, z - 2) - caGround(x, z + 2), l = Math.hypot(a, 4, b); return [a / l, 4 / l, b / l]; };
-    const [x0, z0, x1, z1] = bounds(L), S = 1.5, F = (x, z) => { const q = near(x, z); return Math.min(edge(L, x, z) + 0.6 + wob(x, z), q.d - q.bar - 1.6, roadGap(x, z) - 3.6); }; let n = 0;
-    const col = (x, z) => { const t = Math.max(0, Math.min(1, F(x, z) / 2.4)), a = t * t * (3 - 2 * t), g = API.plGCol(x, z), f = 0.95 + 0.06 * Math.sin(x * 0.31 + z * 0.17) + 0.09 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 2) * Math.sin(z * 2.1 - x * 0.6); return STONE.map((v, k) => g[k] + (v * f - g[k]) * a); };
-    for (let x = x0 - 3; x < x1 + 3; x += S) for (let z = z0 - 3; z < z1 + 3; z += S) {
-      const c = cutF([[x, z], [x + S, z], [x + S, z + S], [x, z + S]], F); if (c.length < 3) continue;
-      const b0 = pos.length / 3; for (const [a, b] of c) { const m = up(a, b); pos.push(a, caGround(a, b) + 0.05, b); nor.push(...m); C.push(...col(a, b)); uv.push(a / 10, -b / 10); st.push(Math.max(0, Math.min(1, (0.78 - m[1]) / 0.28))); }
-      for (let k = 1; k + 1 < c.length; k++) idx.push(b0, b0 + k + 1, b0 + k); n++;   // (the cell runs +x, then +z: this way round it faces up)
+    const N = [];
+    for (const [L0, park] of [[L, false], ...parks.map(p => [p, true])]) {
+      const [x0, z0, x1, z1] = bounds(L0), S = park ? 1.2 : 1.5, M = new Map(); let n = 0;
+      const F = park ? (x, z) => { const q = near(x, z); return Math.min(edge(L0, x, z) + 0.4 * wob(x, z), q.d - q.bar - 0.35); } : (x, z) => { const q = near(x, z); return Math.min(edge(L0, x, z) + 0.6 + wob(x, z), q.d - q.bar - 1.6, roadGap(x, z) - 3.6); };
+      const col = (x, z) => { const t = Math.max(0, Math.min(1, F(x, z) / 2.4)), a = t * t * (3 - 2 * t), g = API.plGCol(x, z);
+        if (!park) { const f = 0.95 + 0.06 * Math.sin(x * 0.31 + z * 0.17) + 0.09 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 2) * Math.sin(z * 2.1 - x * 0.6); return STONE.map((v, k) => g[k] + (v * f - g[k]) * a); }
+        const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453, r = h - Math.floor(h), w = wob(x * 0.6, z * 0.6), f = 0.86 + 0.2 * r + 0.07 * Math.sin(x * 0.31 + z * 0.17), wet = Math.max(0, Math.min(1, w - 0.7)) * 0.32, weed = Math.max(0, Math.min(1, -w - 0.9)) * 0.55;
+        return GRAVEL.map((v, k) => { const e = v * f * (1 - wet); return g[k] + (e + (g[k] - e) * weed - g[k]) * a; }); };
+      const lift = (x, z) => { const h = caGround(x, z); let m = 0; if (park) for (const [a, b] of [[1, 0], [0, 1], [1, 1], [1, -1]]) for (const q of [-1, 1]) m = Math.max(m, caGround(x + a * q, z + b * q) - (h + caGround(x + a * q * 2, z + b * q * 2)) / 2); return h + 0.05 + m; };   // (over a crease of the ground between two corners)
+      const put = (x, z) => { const k = x.toFixed(3) + ',' + z.toFixed(3); let i = M.get(k); if (i === undefined) { M.set(k, i = pos.length / 3); const m = up(x, z); pos.push(x, lift(x, z), z); nor.push(...m); C.push(...col(x, z)); uv.push(x / 10, -z / 10); st.push(Math.max(0, Math.min(1, (0.78 - m[1]) / 0.28))); } return i; };
+      for (let x = x0 - 3; x < x1 + 3; x += S) for (let z = z0 - 3; z < z1 + 3; z += S) {
+        const c = cutF([[x, z], [x + S, z], [x + S, z + S], [x, z + S]], F); if (c.length < 3) continue;
+        const I = c.map(([a, b]) => put(a, b)); for (let k = 1; k + 1 < c.length; k++) idx.push(I[0], I[k + 1], I[k]); n++;   // (the cell runs +x, then +z: this way round it faces up)
+      }
+      N.push(n);
     }
-    if (n) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', pos, 3], ['normal', nor, 3], ['color', C, 3], ['uv', uv, 2], ['steep', st, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(idx); g.computeBoundingSphere();
+    if (idx.length) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', pos, 3], ['normal', nor, 3], ['color', C, 3], ['uv', uv, 2], ['steep', st, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(idx); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, o.tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m); }
-    return n;
+    return N;
   }
 
   // (on or close by a side road of the map: no car parked there)
   const roadGap = (x, z) => { let m = 1e9; for (const r of T.def.stranske || []) { const L = r[6]; for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
     m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } } return m; };
+  const toLine = (L, x, z) => { let m = 1e9; for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } return m; };
   const onRoad = (x, z, r0 = 4.5) => roadGap(x, z) < r0;
 
   // a path: a strip on the ground that thins out into the grass at both edges, up to the barrier's line, not over the side roads, the car parks, the ruins or the
@@ -352,7 +371,7 @@
     for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / step)); for (let q = 0; q < n; q++) PT.push([L[k] + dx * q / n, L[k + 1] + dz * q / n]); }
     PT.push(L.slice(-2));
     const M = PT.length - 1, P = PT.map((p, k) => k && k < M ? [0, 1].map(j => (PT[k - 1][j] + 2 * p[j] + PT[k + 1][j]) / 4) : p);   // (its corners rounded)
-    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what], SEG = []; let prev = null, any = 0;
+    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what], SEG = [], RUN = [], ROWS = []; let prev = null, any = 0;
     P.forEach(([x, z], k) => {
       const a = P[Math.max(0, k - 1)], b = P[Math.min(M, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, t = 0.9 + R() * 0.2, j = (R() - 0.5) * 0.3 * (soft > 0.3 ? 1 : 0.3), q = near(x, z);
       if (q.d < q.bar + w + soft + 0.3 || q.d > FAR || roadGap(x, z) < 2.6 + w || BLOCK.some(H => inside(H, x, z)) || onBob(x, z, w + 0.5)) { prev = null; return; }
@@ -363,8 +382,13 @@
         if (what === 'S') box(g, x, caGround(x, z) - 0.2, z, 0.16, 0.34, w * 2, Math.atan2(-nx, nz), vary(CONC, R, 0.08), CONC_T, true);
         st.potM += Math.hypot(x - prev.x, z - prev.z); any = 1;
       }
-      st.places.push([x, z, w + soft]); prev = { row, C, x, z };
+      st.places.push([x, z, w + soft]); if (prev) RUN[RUN.length - 1].push(k); else RUN.push([k]); prev = { row, C, x, z }; ROWS[k] = prev;
     });
+    // a path that ends in the open (at the barrier's line, at a ruin, where the map's line stops) runs out into the grass over its last ~5 m: narrower and
+    // in the ground's colour, no square end. Not where another path or a side road goes on, nor steps
+    if (what !== 'S') for (const run of RUN) { const m = run.length; if (m < 4) continue;
+      for (const e of [0, m - 1]) { const at = ROWS[run[e]]; if (roadGap(at.x, at.z) < 6 + w || (run[e] === 0 || run[e] === M) && [...POTI, ...POTI2].some(p => p[0] !== id && toLine(p[3], at.x, at.z) < 1.5)) continue;
+        [[0, 0.35, 1], [1, 0.75, 0.5]].forEach(([d, f, g]) => { const r = ROWS[run[e ? e - d : d]]; r.row.forEach((v, q) => { const X = r.x + (v[0] - r.x) * f, Z = r.z + (v[2] - r.z) * f, G = API.plGCol(X, Z); v[0] = X; v[2] = Z; v[1] = caGround(X, Z) + (q % 3 && !d ? 0.03 : q % 3 ? 0.07 : 0.015); r.C[q] = r.C[q].map((h, i) => h + (G[i] - h) * g); }); }); st.konci = (st.konci || 0) + 1; } }
     // (one normal a point, of all the triangles that meet there: the points of a strip are shared, four a piece instead of eighteen once welded)
     const NN = new Map();
     for (const [, t] of SEG) { const [a, b, c] = t.map(([w3, , e]) => w3[e]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], m = uz * vx - ux * vz < 0 ? -1 : 1;
@@ -446,7 +470,6 @@
       ruin(scen, H, { places: [], ruins: 0 }, CONC); st.houses++; }
     if (LK.gozd !== false) for (const H of RUINS) ruin(scen, H, st);
     for (const [L, cars] of LOTS) {
-      if (lot(scen, L)) st.lots++;
       const [x0, z0, x1, z1] = bounds(L), put = [];
       for (let t = 0; t < 400 && put.length < cars; t++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0), q = near(x, z), hd = T.hd[q.i] + (q.d > 14 ? Math.PI / 2 : 0), c = Math.cos(hd), s = Math.sin(hd);
         const C = [[2.2, 0.9], [2.2, -0.9], [-2.2, 0.9], [-2.2, -0.9]].map(([a, b]) => [x + c * a - s * b, z + s * a + c * b]);
@@ -458,7 +481,7 @@
     // the scree: a bare stony patch with loose stones on it, the side road across it left clear
     const R2 = rng(LK.seed + 72);
     for (const L of SCREE) {
-      if (scree(o, L)) st.scree++;
+      const [n, p1, p2] = scree(o, L, [LOTS[0][0], ...(LK.lot2 !== false ? [LOT2] : [])]); if (n) st.scree++; if (p1) st.lots++; st.lot2 = p2 || 0;
       const [x0, z0, x1, z1] = bounds(L);
       for (let t = 0, n = 0; t < 900 && n < 110; t++) { const x = x0 + R2() * (x1 - x0), z = z0 + R2() * (z1 - z0), r = 0.12 + R2() * R2() * 0.55, q = near(x, z);
         if (!inside(L, x, z) || q.d < q.bar + 1.6 + r || onRoad(x, z, 3.2 + r)) continue;
@@ -468,8 +491,7 @@
       const [x, z, q, sd] = place(x0, z0, side);
       OBJ[what](scen.get(x, z), x, caGround(x, z), z, T.hd[q.i], R, -T.nx[q.i] * sd, -T.nz[q.i] * sd); st.items++; st.places.push([x, z, 0.3]);
     }
-    // the third phase (the user's choices of 23. 12. 2026), each with the tests' switch: the second car park, the footbridge, the rail on the left
-    if (LK.lot2 !== false) st.lot2 = lot(scen, LOT2);
+    // the third phase (the user's choices of 23. 12. 2026), each with the tests' switch: the second car park (drawn with the scree above), the footbridge, the rail on the left
     if (BRVP) brv(scen, BRVP, st);
     if (LK.fence !== false) fence(o, st);
     // the paths, the steps, the footbridge over the bobsleigh track and the second scree (the third round), with draws of chance of their own, in meshes of
@@ -478,8 +500,8 @@
     if (LK.poti !== false) { const sc = new API.Chunks(250), Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
       for (const p of POTI) path(sc, p, Q, P);
       most(sc, Q, st); lot(sc, SCREE2, STONE);
-      if (LK.poti2 !== false) { const Q2 = rng(LK.seed + 77), P2 = { potM: 0, potN: 0, brez: [], places: st.places }; for (const p of POTI2) path(sc, p, Q2, P2); st.pot2M = Math.round(P2.potM); st.pot2N = P2.potN; st.pot2Brez = P2.brez; }
-      st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
+      if (LK.poti2 !== false) { const Q2 = rng(LK.seed + 77), P2 = { potM: 0, potN: 0, brez: [], places: st.places }; for (const p of POTI2) path(sc, p, Q2, P2); st.pot2M = Math.round(P2.potM); st.pot2N = P2.potN; st.pot2Brez = P2.brez; P.konci = (P.konci || 0) + (P2.konci || 0); }
+      st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez; st.konci = P.konci || 0;
       const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(sc.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; }
       const grp = new THREE.Group(); sc.addTo(grp, o.matV, true, true); for (const m of grp.children) m.userData.rob = m.userData.lj = true; o.root.add(grp); POTG = grp; }
     out.trebevicOb = st;   // (what was built and where: the tests)

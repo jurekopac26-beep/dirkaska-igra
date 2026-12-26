@@ -283,3 +283,47 @@ VISOKA, kamera za avtom, 1280×720, prej → potem:
 | 4000 | 217 → 217 | 1685 → 1685 |
 
 Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, šesti krog (26. 12., K707)
+
+`js/tracks/trebevic.js` (samo barva petih stranskih cest), `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje in živali (88) so enaki.
+
+| Razlika od resničnega kraja | Popravek | Vir (OpenStreetMap, prebrano 26. 12. 2026) | Približek |
+|---|---|---|---|
+| Vseh pet stranskih cest je bilo enako svetel makadam | 525 m kolovoz z zemljo in travnato sredino; 1492 m asfalt; 2846 m zemlja; 3062 m siv droben makadam; 2612 m umirjen makadam | w460911303 (`highway=track`), w419650396 (`surface=asphalt`), w33883733 (`surface=ground`), w305847666 (`surface=fine_gravel`, `smoothness=bad`), w1090833567 (`service`, brez `surface`) | Odtenki; podlaga pri 525 in 2612 m |
+| Zidovi ruševin so bili tanki, gladki in enobarvni | Zid debel 0,5 m, neenak zlomljen vrh, podrti kosi, vlažno vznožje, mah in odpadel omet | Šest obrisov z `building=ruins` in dve startni hiši | Debelina, višine in barve; gradiva v zemljevidu ni |
+| Parkirišči sta bili zabrisana bež ploskev z ostrim robom | Zrnat makadam v gradivu tal, z zbitimi in vlažnimi mesti ter travo, ki sega z roba | Obrisa parkirišč, ki ju proga že ima (drugo je w419650395) | Lise in barve |
+| Poti so se na prostem končale z ravnim robom | Zadnji metri se zožijo in preidejo v barvo trave; ne ob cesti, drugi poti ali stopnicah | Konci poti v zemljevidu | Dolžina prehoda |
+
+**Ostane**: gozdna tla brez podrtih debel (odprtega vira zanje ni); hiše brez vrat in podzidka (skupni `js/world-stavbe.js`); posekani pas w1047816466 in sredinska črta čakata na uporabnika; oddaljeni predmeti s seznama petega kroga.
+
+Oglišča: poznejši predmeti ob cesti 19.885 (meja testa 20.000, prej 19.404); starejši predmeti s parkiriščema 27.875 (meja 45.000, prej 30.209). Telefon: 140 klicev (največ 159) in 376 tisoč oglišč (največ 440), v mejah `tests/golden/perf.json`; peti krog 139 (158) in 367 (436).
+
+VISOKA, kamera za avtom, 1280×720, prej → potem (obe različici izmerjeni z isto skripto; parkirišči sta v mreži melišča, zato se ta riše z več mest):
+
+| m | klici | tisoč oglišč |
+|---|---|---|
+| 20 | 207 → 207 | 1005 → 1005 |
+| 80 | 207 → 208 | 1193 → 1204 |
+| 200 | 189 → 190 | 1116 → 1127 |
+| 520 | 155 → 156 | 789 → 800 |
+| 600 | 151 → 152 | 741 → 752 |
+| 1000 | 166 → 167 | 950 → 963 |
+| 1230 | 180 → 181 | 1073 → 1084 |
+| 1350 | 246 → 247 | 1533 → 1544 |
+| 1480 | 184 → 185 | 1401 → 1410 |
+| 1650 | 202 → 203 | 1566 → 1577 |
+| 1850 | 225 → 226 | 1858 → 1870 |
+| 2130 | 160 → 161 | 1190 → 1201 |
+| 2300 | 207 → 208 | 1679 → 1691 |
+| 2540 | 192 → 192 | 1430 → 1439 |
+| 2620 | 197 → 197 | 1381 → 1388 |
+| 2800 | 207 → 208 | 1428 → 1436 |
+| 3060 | 222 → 222 | 1680 → 1680 |
+| 3160 | 220 → 220 | 1593 → 1593 |
+| 3300 | 213 → 213 | 1610 → 1610 |
+| 3600 | 225 → 225 | 1690 → 1690 |
+| 4000 | 219 → 219 | 1690 → 1690 |
+| 4140 | 207 → 207 | 1668 → 1668 |
+
+Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
