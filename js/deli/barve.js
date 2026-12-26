@@ -8,16 +8,18 @@
                    the top's own half width along the car, less 1.2 cm (JASTREB's nose narrowing to its mouth, the tail to its end), slash:
                    the doors' diagonal slashes' (8) top, as steep (none: 0.84, clipped at the belt; PANTER's door glass a pane from the belt),
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
-                   sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings) }
+                   sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings),
+                   up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
                    flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] },
                    band: [x0, x1] the ends of option 10's chequered band (none: from the rear stretch + 0.05 to the front one - 0.05; a
-                   band that would be cut by one section of the shell more than its triangles allow: MEDVED's, at its rear door) }
+                   band that would be cut by one section of the shell more than its triangles allow: MEDVED's, at its rear door),
+                    up: as the stripes' }
        soncni_pas  a band across the windscreen's top, edge to edge (texts in a 5 x 7 pixel font: generic or fictional);
                    mounts.soncni_pas { x: [top, foot], lift: more over a windscreen whose glass panels bulge over the top's line; pane:
                    [top inner, top corner, base inner, base corner], a windscreen that is a pane of its own (its right half), part: its part,
                    w: its half width (none: out to the top's crease, wt; a pane in a frame narrower than the loft's top, GAD's) }
-       zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r, top: true (the filler on the car's top: x, z its middle, y the top's height there; in part) }
+       zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r, tilt, top: true (the filler on the car's top: x, z its middle, y the top's height there; in part) }
        celjusti    the brake calipers behind the rims' spokes (in the body: they never spin; a steered wheel turns past them a little);
                    with a brake kit (zavore) none of their own: the kit's caliper in their colour (DELI.calColour(n), js/deli/bok.js);
                    mounts.celjusti { r: [r0, r1] (m from the hub), a: [a0, a1] (degrees from forward, up) }
@@ -73,7 +75,7 @@
   // o (a car whose own paint or start number lies where they go; without it all as is): lift: the side's pieces that much further off the
   // paint (over the stock livery's layers, which are as high); num: [x0, x1, y0, y1] the start number on the side, the pieces cut round it
   function layer(K, o) {
-    const LD = K.mainDecal();
+    const LD = K.mainDecal(), UP = o && o.up && K.fitted && K.fitted.hauba ? o.up : 0;   // (up: with a garage bonnet fitted, the top's pieces that much higher: its skin lies that much higher than a kit's, SAMUM's)
     const tris = (poly) => poly.length === 3 ? [poly] : poly.length === 4 && area(poly) !== 0 && convex(poly) ? [poly] : earcut(poly);
     // (on the top: a piece cut where the crown's edge starts across, |z| 0.38 of the top's half width (render.js kitDecal topY: flat in the
     // middle, a straight fall outside it): its corners on the bends, never a chord under the crown)
@@ -89,8 +91,8 @@
     return {
       LD,
       side: (poly, col, lift, sides) => { for (const t of tris(poly)) for (const p of o && o.num ? round(t, o.num) : [t]) LD.side(p, col, sides, (lift || 0.009) + (o && o.lift || 0)); },
-      top: (poly, col, lift) => { for (const t of fine(tris(poly))) LD.top(t, col, lift || 0.008); },
-      topZ: (poly, col, lift) => { for (const t of fine(tris(poly))) { LD.top(t, col, lift || 0.008); LD.top(t.map(([u, v]) => [u, -v]).reverse(), col, lift || 0.008); } },   // (mirrored across)
+      top: (poly, col, lift) => { for (const t of fine(tris(poly))) LD.top(t, col, (lift || 0.008) + UP); },
+      topZ: (poly, col, lift) => { for (const t of fine(tris(poly))) { LD.top(t, col, (lift || 0.008) + UP); LD.top(t.map(([u, v]) => [u, -v]).reverse(), col, (lift || 0.008) + UP); } },   // (mirrored across)
     };
   }
   // a windscreen that is a pane of its own, not the loft's band (LEV KABRIO's): pane [top inner, top corner, base inner, base corner] of its
@@ -132,7 +134,7 @@
   function crte(K, n, m) {
     // (16 patterns that tell apart at a glance: centre, outboard, offset, tapered, full-width, bonnet-only, chequered, along the sides,
     // diagonal; mounts.crte.z the outboard band beside the bonnet's scoop, the centre ones run over it)
-    const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
+    const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K, m.up ? { up: m.up } : undefined), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
     const W = m.w, cz = (z) => W == null ? z : Math.max(-W, Math.min(W, z));   // (w: the top's half width, the bands cut to it)
     // fit: a piece (x, z) cut to |z| <= the top's half width less 1.2 cm, in pieces between the loft's sections (the width straight between them)
     const half = (P, f) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a);
@@ -270,7 +272,7 @@
   }
 
   // ================================================================ zamasek: the fuel cap on the side (in place of the stock one)
-  // m { x, y, z: its middle on the side (z > 0 the right one), r: its radius }; each option: a flap or a cap, its ring, its details
+  // m { x, y, z: its middle on the side (z > 0 the right one), r: its radius, tilt: the side's dz/dx there (a quarter tapering in plan) }; each option: a flap or a cap, its ring, its details
   const ZAM = { 1: { flap: [0.1, 0.1, 0.11] }, 2: { flap: [0.1, 0.1, 0.11], lock: true }, 3: { flap: 'p' }, 4: { flap: CHR },
     5: { cap: [0.72, 0.73, 0.76], ring: [0.5, 0.51, 0.54], grip: 6 }, 6: { cap: [0.72, 0.73, 0.76], ring: [0.5, 0.51, 0.54], bolts: 6 }, 7: { cap: [0.82, 0.12, 0.12], ring: [0.55, 0.06, 0.06], grip: 6 }, 8: { cap: [0.15, 0.35, 0.85], ring: [0.08, 0.18, 0.5], grip: 6 },
     9: { cap: 's', ring: BLK, grip: 4 }, 10: { cap: [0.78, 0.79, 0.82], ring: BLK, bolts: 8, lever: [0.82, 0.12, 0.12] }, 11: { cap: [0.68, 0.69, 0.72], ring: [0.86, 0.87, 0.9], lever: [0.15, 0.15, 0.16], big: 1.2 },
@@ -278,7 +280,9 @@
     15: { cap: [0.55, 0.56, 0.6], ring: [0.36, 0.37, 0.4], bolts: 8 }, 16: { cap: [0.86, 0.6, 0.12], ring: BLK, bolts: 8, lever: BLK, big: 1.35, quick: true } };
   function zamasek(K, n, m) {
     const o = ZAM[n]; if (!o) return; const r = (m.r || 0.045) * (o.big || 1), sd = Math.sign(m.z) || 1, x = m.x, y = m.y, z0 = m.z, c = (q) => q === 'p' ? K.paint : q === 's' ? K.strp : q;
-    const P = m.top ? (u, v, l) => [x + u, y + l, z0 - v] : (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: m.top && m.part || 'body' };   // (top: true, a filler on a deck or a scuttle, the cap lying on it face up: BLISK's, STRELICA's)
+    // (tilt: the side's dz/dx where it tapers in plan (z > 0 side): the cap laid on that plane, its layers out along its normal)
+    const ta = m.tilt ? Math.atan(m.tilt) : 0, tc = Math.cos(ta), ts = Math.sin(ta);
+    const P = m.top ? (u, v, l) => [x + u, y + l, z0 - v] : m.tilt ? (u, v, l) => [x + u * tc - l * ts, y + v, z0 + sd * (u * ts + l * tc)] : (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: m.top && m.part || 'body' };   // (top: true, a filler on a deck or a scuttle, the cap lying on it face up: BLISK's, STRELICA's)
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
