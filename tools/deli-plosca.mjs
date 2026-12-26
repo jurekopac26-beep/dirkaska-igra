@@ -38,7 +38,7 @@ const VIEWS = {
   hauba: { p: [4.1, 2.75, 2.1], t: [1.2, 0.86, 0], fov: 27 },
   maska: { p: [3.8, 0.9, 0.75], t: [1.68, 0.68, 0], fov: 21 },
   zmigavci: { p: [3.5, 0.85, 1.75], t: [1.4, 0.56, 0.5], fov: 24 },   // (the front's indicator and the fender's repeater)
-  relijske_luci: { p: [4.4, 1.8, 2.6], t: [0.95, 0.85, 0], fov: 27 },   // (the bumper, the nose, the roof's front edge)
+  relijske_luci: { p: [4.5, 1.8, 2.7], t: [0.85, 0.97, 0], fov: 31 },   // (the bumper, the nose, the roof's front edge)
   zadnje_luci: [{ p: [-3.7, 0.95, 2.0], t: [-1.65, 0.7, 0.62], fov: 12 }, { p: [-3.7, 0.95, 2.0], t: [-1.65, 0.7, 0.62], fov: 12, brake: true }],   // (off, lit as when braking)
   auspuh: { p: [-3.4, 0.68, -1.0], t: [-1.62, 0.26, -0.06], fov: 24 },
   prtljaznik: { p: [-4.4, 1.5, 1.2], t: [-1.62, 0.92, 0], fov: 25 },
@@ -77,6 +77,7 @@ try {
   const cam = (el) => { const v = VIEWS[VIEW] || VIEWS[GHOST[el] || el] || VIEWS[REAR.includes(el) ? 'car34r' : 'car34f'], f = (v) => { const p = sc(v.p), t = sc(v.t);
       if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.22, z], fov: 19 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
       if (el === 'zamasek' && M.cap) { const c = M.cap, s = Math.sign(c.z) || 1; return c.top ? { p: [c.x - 0.9, c.y + 1.1, c.z + 0.9], t: [c.x, c.y, c.z], fov: 15 } : { p: [c.x + 0.4, c.y + 0.21, c.z + s * 1.67], t: [c.x - 0.02, c.y, c.z], fov: 15 }; }   // (aimed at the car's own cap, from its side)
+      if (el === 'relijske_luci' && M.ht > 2.4) return { p: [p[0] * 1.06, p[1], p[2] * 1.06], t: [t[0], t[1] * 0.78, 0], fov: 37 };   // (a lorry: down to its bumper)
       if (el === 'zarometi' && M.lamp) { const d = [M.lamp[0] - t[0], M.lamp[1] - t[1], 0]; return { p: p.map((q, i) => q + d[i]), t: t.map((q, i) => q + d[i]), fov: v.fov, brake: v.brake }; }   // (aimed at the car's lamps: their face's x, their height)
       return { p, t, fov: v.fov, brake: v.brake }; };
     return Array.isArray(v) ? v.map(f) : [f(v)]; };
