@@ -30,55 +30,69 @@
       for (let k = 0; k < n; k++) { const A = P(a, ra, k), B = P(a, ra, k + 1), C = P(b, rb, k + 1), D = P(b, rb, k), n0 = N(k), n1 = N(k + 1);
         g.triN(A, D, C, n0, n0, n1, ca, cb, cb, U(k, v0), U(k, v1), U(k + 1, v1)); g.triN(A, C, B, n0, n1, n1, ca, cb, ca, U(k, v0), U(k + 1, v1), U(k + 1, v0)); } };
     if (kind === 0) {
-      const n = fine ? 7 : 4, at = (f) => [0.07 * f * f, 0.95 * f - 0.02, 0.02 * Math.sin(f * 5)], c0 = [0.62, 0.52, 0.42], c1 = [0.8, 0.68, 0.55];
+      const n = fine ? 7 : 4, at = (f) => [0.07 * f * f, 0.95 * f - 0.02, 0.02 * Math.sin(f * 5)], c0 = [0.56, 0.52, 0.49], c1 = [0.72, 0.67, 0.64];
       for (let k = 0; k < n; k++) { const q = (f) => lerp(0.026, 0.018, f); limb(at(k / n), at((k + 1) / n), q(k / n), q((k + 1) / n), fine ? 7 : 5, c0, c1, k / n * 6, (k + 1) / n * 6); }
-      const nF = fine ? 26 : 13, nS = fine ? 5 : 3, top = at(1);
+      const nF = fine ? 38 : 15, nS = fine ? 6 : 3, top = at(1);
       for (let k = 0; k < nF; k++) {
         const q = (k + 0.5) / nF, az = k * 2.39996 + R() * 0.3, dry = q > 0.86, cx = Math.cos(az), cz = Math.sin(az), len = (dry ? 0.2 : 0.29 + 0.05 * R()) / nS, t = 0.85 + 0.35 * R();
-        const G0 = dry ? [0.66, 0.54, 0.34] : [0.4 * t, 0.5 * t, 0.27 * t], G1 = G0.map(v => Math.min(1, v * 1.35)), w0 = dry ? 0.04 : 0.075;
-        let el = lerp(1.2, -0.95, q) + (R() - 0.5) * 0.2, p = top, wp = 0.012;
+        const G0 = dry ? [0.6, 0.52, 0.4] : [0.37 * t, 0.44 * t, 0.3 * t], G1 = G0.map(v => Math.min(1, v * 1.3)), w0 = dry ? 0.035 : 0.062;
+        let el = lerp(1.2, -0.95, q) + (R() - 0.5) * 0.2, p = top;
         for (let j = 0; j < nS; j++) {
           const c = Math.cos(el), b = [p[0] + cx * c * len, p[1] + Math.sin(el) * len, p[2] + cz * c * len], w = j + 1 === nS ? 0.004 : w0 * Math.sin(Math.PI * (j + 1.35) / (nS + 0.6));
           for (const s of [-1, 1]) {   // (one half of the blade, hanging a little from its rib)
-            const e = (m, r) => [m[0] - cz * r * s, m[1] - r * 0.5, m[2] + cx * r * s], nn = [cx * 0.25 - cz * 0.4 * s, 0.88, cz * 0.25 + cx * 0.4 * s], a1 = e(p, wp), b1 = e(b, w), v = j / nS * 2, v1 = (j + 1) / nS * 2, T3 = (a, m, f, ca, cm, cf, ua, um, uf) => { if ((m[2] - a[2]) * (f[0] - a[0]) - (m[0] - a[0]) * (f[2] - a[2]) >= 0) g.triN(a, m, f, nn, nn, nn, ca, cm, cf, ua, um, uf); else g.triN(a, f, m, nn, nn, nn, ca, cf, cm, ua, uf, um); };
-            T3(p, b, b1, G0, G0, G1, [0.52, v], [0.52, v1], [0.98, v1]); if (j) T3(p, b1, a1, G0, G1, G1, [0.52, v], [0.98, v1], [0.98, v]); }
-          p = b; wp = w; el -= 0.95 / nS * (0.5 + j / nS);
+            const e = (m, r) => [m[0] - cz * r * s, m[1] - r * 0.5, m[2] + cx * r * s], nn = [cx * 0.25 - cz * 0.4 * s, 0.88, cz * 0.25 + cx * 0.4 * s], b1 = e(b, w), v = j / nS * 2, v1 = (j + 1) / nS * 2, T3 = (a, m, f, ca, cm, cf, ua, um, uf) => { if ((m[2] - a[2]) * (f[0] - a[0]) - (m[0] - a[0]) * (f[2] - a[2]) >= 0) g.triN(a, m, f, nn, nn, nn, ca, cm, cf, ua, um, uf); else g.triN(a, f, m, nn, nn, nn, ca, cf, cm, ua, uf, um); };
+            T3(p, b, [b1[0] + cx * c * len * 0.55, b1[1] - w * 0.1, b1[2] + cz * c * len * 0.55], G0, G0, G1, [0.52, v], [0.52, v1], [0.98, v1 + 0.5 / nS]); }
+          p = b; el -= 0.95 / nS * (0.5 + j / nS);
         }
       }
     } else {
-      const leaf = kind === 3 ? [0.52, 0.565, 0.39] : [0.5, 0.56, 0.42], m = fine ? 6 : 5, E = fine ? [0.95, 0.2, -0.6] : [0.75, -0.3];
-      const lobe = (x, y, z, r, sy, t, n) => {   // (one lobe: an uneven ball, its leaves in the picture, darker below; n sprays of leaves out of it)
-        const ph = R() * TAU, jit = () => 1 + (R() - 0.5) * 0.36, sh = (h) => { const k = t * (0.72 + 0.34 * h); return leaf.map(v => Math.min(1, v * k)); };
-        const pt = (a, e, q, u) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; return { p: [x + d[0] * r * q, y + d[1] * r * sy * q, z + d[2] * r * q], n: [d[0], d[1] / sy, d[2]], c: sh(d[1]), u: [u * 3 + x * 3, e * 0.75 + z * 3] }; };
+      // the crown: many small uneven lobes lit as one whole (their normals lean to the crown's own); close to the road sprays of narrow leaves, cut out of the picture, break every outline
+      const leaf = kind === 3 ? [0.6, 0.62, 0.48] : [0.6, 0.64, 0.54], m = 5, E = [0.7, -0.35], cy = kind === 3 ? 0 : 0.42, U = (k) => 0.01 + 0.48 * Math.abs((k * 0.5 + 1) % 2 - 1);
+      const eno = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, kr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const nrm = (p, d) => { const n = eno([p[0], p[1] - cy, p[2]]); return eno([n[0] * 0.65 + d[0] * 0.35, n[1] * 0.65 + d[1] * 0.35 + 0.1, n[2] * 0.65 + d[2] * 0.35]); };
+      const ton = (y, h, t) => { const k = t * (0.8 + 0.12 * h + 0.24 * (y - 0.55)); return leaf.map(v => Math.min(1, v * k)); };
+      const lobe = (x, y, z, r, sy, t, n) => {   // (n sprays out of it)
+        const ph = R() * TAU, u0 = R() * 2, v0 = R(), q = Array.from({ length: 2 * m + 1 }, () => 1 + (R() - 0.5) * 0.5);
+        const pt = (a, e, k, s) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], p = [x + d[0] * r * s, y + d[1] * r * s * sy, z + d[2] * r * s]; return { p, n: nrm(p, d), c: ton(p[1], d[1], t), u: [U(k + u0), v0 + e * 0.6] }; };
         const T = (a, b, c) => g.triON(a.p, b.p, c.p, a.n, b.n, c.n, [x, y, z], a.c, b.c, c.c, a.u, b.u, c.u);
-        const rows = E.map((e, j) => { const q = Array.from({ length: m }, jit); return Array.from({ length: m + 1 }, (_, k) => pt(ph + (k + (j & 1) * 0.5) / m * TAU, e, q[k % m], k / m)); }), tp = pt(0, Math.PI / 2, jit(), 0.5), bt = pt(0, -Math.PI / 2, 0.8, 0.5);
-        for (let k = 0; k < m; k++) { T(tp, rows[0][k], rows[0][k + 1]); for (let j = 0; j + 1 < E.length; j++) { const a = rows[j], b = rows[j + 1]; T(a[k], b[k], b[k + 1]); T(a[k], b[k + 1], a[k + 1]); } if (fine) T(rows[E.length - 1][k], rows[E.length - 1][k + 1], bt); }
-        for (; n > 0; n--) { const a = R() * TAU, e = -0.3 + 1.45 * R(), w = r * (0.16 + 0.12 * R()), l = r * (0.3 + 0.25 * R()), o = pt(a, e, 0.94, R()), tx = -Math.sin(a), tz = Math.cos(a), d = [Math.cos(a) * Math.cos(e), Math.sin(e) * 0.7 + 0.15, Math.sin(a) * Math.cos(e)], c = sh(0.9);
-          const A = [o.p[0] - tx * w, o.p[1] - w * 0.5, o.p[2] - tz * w], B = [o.p[0] + tx * w, o.p[1] - w * 0.3, o.p[2] + tz * w], C = [o.p[0] + d[0] * l + tx * w * 0.4, o.p[1] + d[1] * l, o.p[2] + d[2] * l + tz * w * 0.4];
-          g.triON(A, B, C, d, d, d, [x, y, z], o.c, o.c, c, o.u, [o.u[0] + 0.12, o.u[1]], [o.u[0] + 0.06, o.u[1] + 0.2]); }
+        const rows = E.map((e, j) => Array.from({ length: m + 1 }, (_, k) => pt(ph + (k + j * 0.5) / m * TAU, e, k, q[j * m + k % m]))), tp = pt(ph, Math.PI / 2, 0, q[2 * m]), bt = pt(ph, -Math.PI / 2, 0, 0.7);
+        for (let k = 0; k < m; k++) { T(tp, rows[0][k], rows[0][k + 1]); T(rows[0][k], rows[1][k], rows[1][k + 1]); T(rows[0][k], rows[1][k + 1], rows[0][k + 1]); if (fine) T(rows[1][k], rows[1][k + 1], bt); }
+        for (; n > 0; n--) {
+          const o = pt(R() * TAU, -0.25 + 1.4 * R(), R() * 4, 0.88), D = o.n, t1 = eno(kr(D, [R() - 0.5, R() - 0.5, R() - 0.5])), t2 = kr(D, t1), a = 0.3 + 0.65 * R(), W = [0, 1, 2].map(k => t2[k] * Math.cos(a) + D[k] * Math.sin(a)), hw = r * (0.5 + 0.22 * R()), hh = r * (1.05 + 0.45 * R());
+          const P = (i, f) => [0, 1, 2].map(k => o.p[k] + t1[k] * hw * i + W[k] * hh * f), ins = [0, 1, 2].map(k => o.p[k] - D[k]), c0 = o.c.map(v => v * 0.92), c1 = o.c.map(v => Math.min(1, v * 1.16));
+          if (fine) { const ce = Math.floor(R() * 4), ua = 0.504 + (ce & 1) * 0.25, va = (ce >> 1) * 0.5 + 0.004, a0 = P(-1, -0.3), b0 = P(1, -0.3), b1 = P(1, 0.7), a1 = P(-1, 0.7), A = [ua, va], B = [ua + 0.242, va], C = [ua + 0.242, va + 0.492], F = [ua, va + 0.492]; g.triON(a0, b0, b1, D, D, D, ins, c0, c0, c1, A, B, C); g.triON(a0, b1, a1, D, D, D, ins, c0, c1, c1, A, C, F); }
+          else g.triON(P(-0.6, -0.2), P(0.6, -0.2), P(0.1, 0.55), D, D, D, ins, c0, c0, c1, [0.1, v0], [0.3, v0], [0.2, v0 + 0.3]);
+        }
       };
-      if (kind === 3) { const n = fine ? 4 : 2; for (let k = 0; k < n; k++) { const a = k / n * TAU + R(); lobe(0.2 * Math.cos(a), 0.24 + 0.1 * R(), 0.2 * Math.sin(a), 0.25 + 0.07 * R(), 0.95, 0.9 + 0.25 * R(), fine ? 7 : 2); } }
+      if (kind === 3) { const n = fine ? 5 : 2; for (let k = 0; k < n; k++) { const a = k / n * TAU + R(); lobe(0.22 * Math.cos(a), 0.22 + 0.12 * R(), 0.22 * Math.sin(a), (fine ? 0.2 : 0.25) + 0.07 * R(), 0.95, 0.9 + 0.25 * R(), fine ? 5 : 2); } }
       else {
-        const old = kind === 2, y0 = old ? 0.2 : 0.28, r0 = old ? 0.085 : 0.045, k0 = [0.6, 0.54, 0.46], k1 = [0.74, 0.67, 0.58], nL = fine ? (old ? 6 : 5) : 3, fork = [0.02, y0, -0.015];
+        const old = kind === 2, y0 = old ? 0.2 : 0.28, r0 = old ? 0.085 : 0.045, k0 = [0.6, 0.54, 0.46], k1 = [0.74, 0.67, 0.58], nL = fine ? (old ? 8 : 7) : 3, fork = [0.02, y0, -0.015];
         limb([0, -0.03, 0], fork, r0 * 1.25, r0 * 0.8, fine ? 7 : 4, k0, k1, 0, 1);
         for (let k = 0; k < nL; k++) {
-          const a = (k + 0.35 * R()) / nL * TAU, ro = (old ? 0.3 : 0.23) * (0.8 + 0.35 * R()), ly = (old ? 0.52 : 0.58) + 0.12 * R(), x = Math.cos(a) * ro, z = Math.sin(a) * ro;
-          if (fine) limb(fork, [x * 0.75, ly - 0.06, z * 0.75], r0 * 0.5, r0 * 0.25, 4, k1, k0, 0, 1);
-          lobe(x, ly, z, (fine ? 0.2 : 0.235) * (0.88 + 0.3 * R()), 0.86, 0.88 + 0.26 * R(), fine ? 7 : 2);
+          const a = (k + 0.4 * R()) / nL * TAU, ro = (old ? 0.31 : fine ? 0.27 : 0.23) * (0.78 + 0.4 * R()), ly = (old ? 0.5 : 0.55) + 0.14 * R(), x = Math.cos(a) * ro, z = Math.sin(a) * ro;
+          if (fine && k & 1) limb(fork, [x * 0.75, ly - 0.06, z * 0.75], r0 * 0.5, r0 * 0.25, 4, k1, k0, 0, 1);
+          lobe(x, ly, z, (fine ? 0.165 : 0.235) * (0.85 + 0.35 * R()), 0.88, 0.92 + 0.18 * R(), fine ? 5 : 2);
         }
-        lobe(0.02, old ? 0.72 : 0.78, 0.02, fine ? 0.2 : 0.22, 0.85, 1.08, fine ? 8 : 2);
+        if (fine) for (let k = 0; k < 4; k++) { const a = (k + 0.5 * R()) / 4 * TAU; lobe(0.14 * Math.cos(a), (old ? 0.68 : 0.74) + 0.08 * R(), 0.14 * Math.sin(a), 0.17 * (0.85 + 0.3 * R()), 0.85, 0.98 + 0.14 * R(), 5); }
+        else lobe(0.02, old ? 0.72 : 0.78, 0.02, 0.22, 0.85, 1.05, 2);
       }
     }
     const geo = g.geometry(); geo.userData.treeH = 1; geo.computeBoundingSphere(); return geo;
   }
   const ejPlatno = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')]; };
   const ejSlika = (cv) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
-  // the olives' and the shrubs' leaves (256 px, tileable, multiplied by the crown's own colour): thousands of narrow leaves over a dark inside, some with their silver undersides up
+  // the olives' and the shrubs' leaves (512 x 256 px, multiplied by the crown's own colour): left half thousands of narrow leaves over a dark inside, some with their silver
+  // undersides up, right half four sprays on a clear ground (their stems at the bottom)
   function ejListje() {
-    const K = 256, [cv, c] = ejPlatno(K, K), R = rng(2931), n = 3400; c.fillStyle = 'rgb(78,80,68)'; c.fillRect(0, 0, K, K);
-    for (let k = 0; k < n; k++) {
-      const x = R() * K, y = R() * K, a = R() * TAU, l = 4 + R() * 6, w = 1.1 + R() * 1.2, v = 105 + 150 * k / n * (0.65 + 0.35 * R()), s = R() < 0.2; c.fillStyle = 'rgb(' + (s ? [v, v, v * 0.98] : [v * 0.93, v * 0.97, v * 0.8]).map(q => Math.min(255, Math.round(q * (s ? 1.12 : 1)))).join(',') + ')';
-      for (const ox of x < 12 ? [0, K] : x > K - 12 ? [0, -K] : [0]) for (const oy of y < 12 ? [0, K] : y > K - 12 ? [0, -K] : [0]) { c.beginPath(); c.ellipse(x + ox, y + oy, l, w, a, 0, TAU); c.fill(); }
+    const K = 256, [cv, c] = ejPlatno(2 * K, K), R = rng(2931), n = 3400, barva = (v) => { const s = R() < 0.2; return 'rgb(' + (s ? [v, v, v * 0.98] : [v * 0.96, v * 0.98, v * 0.88]).map(q => Math.min(255, Math.round(q * (s ? 1.12 : 1)))).join(',') + ')'; };
+    const list = (x, y, l, w, a) => { c.beginPath(); c.ellipse(x, y, l, w, a, 0, TAU); c.fill(); };
+    c.save(); c.beginPath(); c.rect(0, 0, K, K); c.clip(); c.fillStyle = 'rgb(112,114,104)'; c.fillRect(0, 0, K, K);
+    for (let k = 0; k < n; k++) { const x = R() * K, y = R() * K, a = R() * TAU, l = 4 + R() * 6, w = 1.1 + R() * 1.2; c.fillStyle = barva(132 + 123 * k / n * (0.6 + 0.4 * R())); for (const oy of y < 12 ? [0, K] : y > K - 12 ? [0, -K] : [0]) list(x, y + oy, l, w, a); }
+    c.restore(); c.fillStyle = 'rgba(170,172,152,0.03)'; c.fillRect(K, 0, K, K);
+    for (let q = 0; q < 4; q++) {
+      const X = K + (q & 1) * 128, Y = (q >> 1) * 128; c.save(); c.beginPath(); c.rect(X + 1, Y + 1, 126, 126); c.clip();
+      for (let k = 0; k < 330; k++) { const f = Math.sqrt(R()), s = R() < 0.5 ? -1 : 1, L = (54 * Math.sin(Math.PI * (0.12 + 0.8 * f)) + 6) * Math.sqrt(R()), a = -Math.PI / 2 + s * (0.55 + 0.4 * R()); c.fillStyle = barva(120 + 125 * k / 330 * (0.65 + 0.35 * R())); list(X + 64 + Math.cos(a) * L, Y + 118 - f * 92 + Math.sin(a) * L * 0.5, 5 + 4 * R(), 1.6 + R(), a + (R() - 0.5) * 1.1); }
+      c.restore();
     }
     return ejSlika(cv);
   }
@@ -95,10 +109,10 @@
     const W = 512, H = 128, [cv, c] = ejPlatno(W, H * 2), R = rng(2933);
     for (const bel of [0, 1]) {
       const Y = bel ? 0 : H, tal = Y + H * (1 - 0.5 / (bel ? 2.05 : 1.75)), rob = Y + H * 0.4 / (bel ? 2.05 : 1.75);   // (tal: the ground's line, rob: the top's outer edge)
-      for (let e = 0; e < 2; e++) { const t = (bel ? 236 : 194) + 14 * R(), x = e * 256; c.fillStyle = 'rgb(' + (bel ? [t, t * 0.985, t * 0.95] : [t, t * 0.965, t * 0.91]).map(Math.round).join(',') + ')'; c.fillRect(x, Y, 256, H); }
+      for (let e = 0; e < 2; e++) { const t = (bel ? 238 : 204) + 12 * R(), x = e * 256; c.fillStyle = 'rgb(' + (bel ? [t, t, t * 1.01] : [t, t, t * 1.02]).map(Math.round).join(',') + ')'; c.fillRect(x, Y, 256, H); }
       for (let k = 0; k < 420; k++) { const x = R() * W, y = Y + R() * H, a = 0.05 + 0.1 * R(); c.fillStyle = R() < 0.55 ? 'rgba(70,60,50,' + a + ')' : 'rgba(255,250,240,' + a + ')'; c.beginPath(); c.ellipse(x, Math.min(Y + H - 5, Math.max(Y + 5, y)), 1 + R() * 7, 1 + R() * 3, 0, 0, TAU); c.fill(); }
       for (let k = 0; k < (bel ? 26 : 44); k++) { const x = R() * W, l = 12 + R() * 58, g = c.createLinearGradient(0, rob, 0, rob + l), a = (bel ? 0.12 : 0.2) + 0.16 * R(); g.addColorStop(0, 'rgba(78,66,54,' + a + ')'); g.addColorStop(1, 'rgba(78,66,54,0)'); c.fillStyle = g; c.fillRect(x, rob, 2 + R() * 8, Math.min(l, Y + H - rob)); }
-      const p = c.createLinearGradient(0, tal - 26, 0, tal); p.addColorStop(0, 'rgba(178,140,100,0)'); p.addColorStop(1, 'rgba(178,140,100,0.75)'); c.fillStyle = p; c.fillRect(0, tal - 26, W, 26); c.fillStyle = 'rgba(178,140,100,0.75)'; c.fillRect(0, tal, W, Y + H - tal);
+      const p = c.createLinearGradient(0, tal - 18, 0, tal); p.addColorStop(0, 'rgba(182,158,134,0)'); p.addColorStop(1, 'rgba(182,158,134,0.55)'); c.fillStyle = p; c.fillRect(0, tal - 18, W, 18); c.fillStyle = 'rgba(182,158,134,0.55)'; c.fillRect(0, tal, W, Y + H - tal);
       if (!bel) for (const x of [0, 256]) { c.fillStyle = 'rgba(255,250,240,0.35)'; c.fillRect(x + 3, Y, 3, H); c.fillRect((x + W - 6) % W, Y, 3, H); c.fillStyle = 'rgb(66,58,50)'; c.fillRect(x, Y, 3, H); c.fillRect((x + W - 2) % W, Y, 2, H); }
     }
     return ejSlika(cv);
@@ -112,10 +126,37 @@
   }
   // the park's grass (256 px = 3 m, tileable): short blades in tufts over dry soil
   function ejTrava() {
-    const K = 256, [cv, c] = ejPlatno(K, K), R = rng(2935); c.fillStyle = 'rgb(196,170,132)'; c.fillRect(0, 0, K, K); c.lineCap = 'round';
-    for (let q = 0; q < 210; q++) { const X = R() * K, Y = R() * K, r = 5 + R() * 15; for (let k = 0; k < 34; k++) { const a = R() * TAU, d = r * Math.sqrt(R()), x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d, v = 130 + 115 * R(), s = R() < 0.24, l = 3 + 4 * R(), e = R() * TAU; c.strokeStyle = 'rgb(' + (s ? [v, v * 0.9, v * 0.62] : [v * 0.76, v * 0.86, v * 0.5]).map(Math.round).join(',') + ')'; c.lineWidth = 1 + R();
+    const K = 256, [cv, c] = ejPlatno(K, K), R = rng(2935); c.fillStyle = 'rgb(176,166,136)'; c.fillRect(0, 0, K, K); c.lineCap = 'round';
+    for (let q = 0; q < 210; q++) { const X = R() * K, Y = R() * K, r = 5 + R() * 15; for (let k = 0; k < 34; k++) { const a = R() * TAU, d = r * Math.sqrt(R()), x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d, v = 140 + 90 * R(), s = R() < 0.4, l = 3 + 4 * R(), e = R() * TAU; c.strokeStyle = 'rgb(' + (s ? [v, v * 0.93, v * 0.74] : [v * 0.88, v * 0.9, v * 0.72]).map(Math.round).join(',') + ')'; c.lineWidth = 1 + R();
       for (const ox of [0, K, -K]) for (const oy of [0, K, -K]) { const xx = x + ox, yy = y + oy; if (xx < -9 || yy < -9 || xx > K + 9 || yy > K + 9) continue; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + Math.cos(e) * l, yy + Math.sin(e) * l); c.stroke(); } } }
     return ejSlika(cv);
+  }
+  // The mosque's picture (1024 x 512 px): a bay of its wall (3.6 x 8.3 m), a side of the minaret (3.6 x 18.6 m), the roof in plan (28 x 55 m; rob: the parapet's corners); the openings are an approximation
+  function ejMoseja(rob) {
+    const [cv, c] = ejPlatno(1024, 512), R = rng(2936), lin = (x, y, w, h, a, b) => { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(x, y, w, h); }, kam = (t) => 'rgb(' + [t, t * 0.94, t * 0.86].map(Math.round).join(',') + ')';
+    const lok = (x, y, w, h) => { c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w * 0.7); c.quadraticCurveTo(x + w * 0.05, y + w * 0.22, x + w / 2, y); c.quadraticCurveTo(x + w * 0.95, y + w * 0.22, x + w, y + w * 0.7); c.lineTo(x + w, y + h); c.closePath(); };   // (a pointed arch)
+    const okno = (x, y, w, h, m) => {
+      c.fillStyle = 'rgb(214,198,174)'; lok(x - w * 0.26, y - w * 0.34, w * 1.52, h + w * 0.34); c.fill(); c.strokeStyle = 'rgba(92,74,54,0.5)'; c.lineWidth = 1.5; c.stroke();
+      c.save(); lok(x, y, w, h); c.clip(); c.fillStyle = 'rgb(44,50,52)'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgb(92,132,118)'; c.lineWidth = 2;
+      for (let q = 1; q < m; q++) { c.beginPath(); c.moveTo(x + w * q / m, y); c.lineTo(x + w * q / m, y + h); c.stroke(); } for (let q = y + 9; q < y + h; q += 13) { c.beginPath(); c.moveTo(x, q); c.lineTo(x + w, q); c.stroke(); }
+      lin(x, y, w, h * 0.45, 'rgba(12,12,14,0.7)', 'rgba(12,12,14,0)'); c.fillStyle = 'rgba(12,12,14,0.4)'; c.fillRect(x, y, w * 0.1, h); c.restore();
+      c.fillStyle = 'rgb(230,218,198)'; c.fillRect(x - w * 0.34, y + h, w * 1.68, 6); lin(x - w * 0.34, y + h + 6, w * 1.68, 8, 'rgba(60,48,36,0.5)', 'rgba(60,48,36,0)'); };
+    c.fillStyle = 'rgb(238,236,232)'; c.fillRect(0, 0, 512, 512);
+    for (let k = 0; k < 800; k++) { const r = 1 + R() * 10; c.fillStyle = (R() < 0.55 ? 'rgba(104,90,74,' : 'rgba(255,254,250,') + (0.03 + 0.08 * R()).toFixed(3) + ')'; c.beginPath(); c.ellipse(12 + (k & 1) * 256 + R() * 232, R() * 512, r, r * (0.4 + 0.6 * R()), 0, 0, TAU); c.fill(); }
+    c.save(); c.beginPath(); c.rect(0, 0, 256, 512); c.clip();   // (the bay: the ground at y 475, a stone plinth to 0.8 m, the window from 1.9 to 4.7 m, the cornice at the roof's level)
+    for (let y = 426; y < 512; y += 22) for (let x = -((y - 426) / 22 & 1) * 32; x < 256; x += 64) { c.fillStyle = kam(186 + 26 * R()); c.fillRect(x + 1, y + 1, 62, 20); }
+    okno(94, 186, 68, 172, 4); c.fillStyle = 'rgb(222,208,186)'; c.fillRect(0, 36, 256, 14); lin(0, 50, 256, 10, 'rgba(60,48,36,0.45)', 'rgba(60,48,36,0)');
+    for (let k = 0; k < 16; k++) lin(R() * 248, 52, 2 + R() * 7, 30 + R() * 110, 'rgba(96,80,62,' + (0.1 + 0.2 * R()).toFixed(2) + ')', 'rgba(96,80,62,0)');
+    lin(0, 396, 256, 80, 'rgba(186,160,134,0)', 'rgba(186,160,134,0.6)'); c.restore();
+    for (let y = 0; y < 512; y += 12) { const w = 22 - (y / 12 & 1) * 8; c.fillStyle = kam(200 + 20 * R()); c.fillRect(256, y + 0.5, w, 11); c.fillRect(512 - w, y + 0.5, w, 11); }   // (the minaret: corner stones, slits, a panel with two arches, a band of green tiles)
+    okno(372, 372, 24, 34, 2); okno(372, 268, 24, 34, 2); c.fillStyle = 'rgb(222,208,186)'; c.fillRect(302, 78, 164, 128); c.fillStyle = 'rgb(232,228,220)'; c.fillRect(310, 84, 148, 122); okno(330, 112, 40, 84, 2); okno(398, 112, 40, 84, 2);
+    for (let x = 278; x < 490; x += 8) for (let y = 46; y < 70; y += 8) { const t = 0.75 + 0.5 * R(); c.fillStyle = 'rgb(' + [66 * t, 112 * t, 92 * t].map(Math.round).join(',') + ')'; c.fillRect(x, y, 7, 7); }
+    c.save(); c.beginPath(); c.rect(512, 0, 512, 512); c.clip(); c.fillStyle = 'rgb(180,176,170)'; c.fillRect(512, 0, 512, 512);   // (the roof: screed in strips, dust, dirt along the parapet)
+    for (let y = 0; y < 512; y += 40) for (let x = 512; x < 1024; x += 86) { const t = 194 + 24 * R(); c.fillStyle = 'rgb(' + [t, t * 0.985, t * 0.955].map(Math.round).join(',') + ')'; c.fillRect(x + 1, y + 1, 85, 39); }
+    for (let k = 0; k < 500; k++) { const r = 2 + R() * 16; c.fillStyle = (R() < 0.6 ? 'rgba(150,122,92,' : 'rgba(255,252,246,') + (0.04 + 0.1 * R()).toFixed(3) + ')'; c.beginPath(); c.ellipse(512 + R() * 512, R() * 512, r, r * 0.5, 0, 0, TAU); c.fill(); }
+    for (const [w, a] of [[26, 0.16], [14, 0.2], [6, 0.3]]) { c.strokeStyle = 'rgba(92,74,56,' + a + ')'; c.lineWidth = w; c.beginPath(); rob.forEach((q, k) => c[k ? 'lineTo' : 'moveTo'](q[0] * 1024, (1 - q[1]) * 512)); c.closePath(); c.stroke(); }
+    c.restore(); c.fillStyle = '#fff'; c.fillRect(1006, 0, 18, 18);   // (white for the parts without a picture)
+    const t = ejSlika(cv); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
   }
   // The amphitheatre's stone (512 px = 8 m, tileable; multiplied by the model's own colours): courses of half a metre, blocks 0.8 to 1.4 m
   // long, each of its own tone, a light upper edge, worn joints, pits and dark runs (the courses read off the interior photo, their sizes assumed)
@@ -158,14 +199,14 @@
   // blades of dry grass, a the stone's order (the shader takes more or fewer of them by the place)
   function ejTla() {
     const S = 512, r = rng(771), d = new Uint8Array(S * S * 4), F = new Float32Array(S * S);
-    let amp = 1, sum = 0;
-    for (const p of [7, 19, 47, 113, 211]) {
+    let sum = 0;
+    for (const [p, amp] of [[7, 0.4], [19, 0.5], [47, 0.8], [113, 1], [211, 0.9]]) {
       const g = new Float32Array(p * p).map(() => r()), sm = t => t * t * (3 - 2 * t);
       for (let j = 0; j < S; j++) {
         const v = j / S * p, j0 = Math.floor(v), sv = sm(v - j0), a = (j0 % p) * p, b = ((j0 + 1) % p) * p;
         for (let i = 0; i < S; i++) { const u = i / S * p, i0 = Math.floor(u), su = sm(u - i0), i1 = (i0 + 1) % p, k = i0 % p; F[j * S + i] += amp * lerp(lerp(g[a + k], g[a + i1], su), lerp(g[b + k], g[b + i1], su), sv); }
       }
-      sum += amp; amp *= 0.9;
+      sum += amp;
     }
     for (let k = 0; k < S * S; k++) d[k * 4] = clamp(((F[k] / sum - 0.5) * 1.9 + 0.5) * 255, 0, 255);
     const at = (i, j) => (((j % S) + S) % S * S + ((i % S) + S) % S) * 4;
@@ -202,8 +243,8 @@
     vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - smoothstep(0.7, 1.9, min(eE.x, eE.y) + (eA.r - 0.5) * 1.6);
     float eFl = smoothstep(0.35, 0.65, vMix.x + (eB.r - 0.5) * 0.5), eTi = eFl * eP.r * (1.0 - eBd);
     vec3 c = diffuseColor.rgb;
-    c = mix(c, c * mix(vec3(1.0), vec3(0.81, 0.76, 0.73), eP.r) * (0.88 + 0.24 * eP.b), eFl * (1.0 - eBd));
-    c *= (1.0 + (eA.r - 0.5) * 0.56 * (1.0 - 0.6 * eFar)) * (1.0 + (eB.r - 0.5) * 0.24);
+    c = mix(c, c * mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eFl * (1.0 - eBd));
+    c *= (1.0 + (eA.r - 0.5) * 0.52 * (1.0 - 0.6 * eFar)) * (1.0 + (eB.r - 0.5) * 0.14);
     float eV = mix(eF.y, eF.x, step(0.5, eP.g)) + (eB.r - 0.5) * 0.45 + (eA.r - 0.5) * 0.14;
     c *= 1.0 + eTi * ((1.0 - smoothstep(25.0, 75.0, vEj.z)) * (cos(eV * 8.976) * 0.5 - 0.05) * 0.3 + cos(eV * 0.8976) * 0.05);
     float eG = smoothstep(0.45, 0.75, vMix.y + eFl * eP.a * 0.35 + eBd * eFl * 0.6 + (eB.r - 0.5) * 1.1);
@@ -421,7 +462,7 @@
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
     const rMat = new THREE.MeshLambertMaterial({ map: ownTex(ejBeton()), vertexColors: true, side: THREE.DoubleSide });
-    const conc = [0.96, 0.94, 0.9], concD = [0.86, 0.82, 0.76], concT = [0.74, 0.72, 0.69], wh = [0.96, 0.95, 0.92], whD = [0.84, 0.82, 0.78], whT = [0.7, 0.69, 0.67];
+    const conc = [0.95, 0.96, 1], concD = [0.84, 0.83, 0.84], concT = [0.7, 0.7, 0.75], wh = [1, 1, 1], whD = [0.86, 0.85, 0.85], whT = [0.66, 0.66, 0.71];
     // (does the barrier's line at i run backwards from where it was at j: its step against the road's)
     const back = (j, i, side) => { const oj = side * ((side > 0 ? T.br[j] : T.bl[j]) + 0.1), oi = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.1);
       const dx = T.px[i] + T.nx[i] * oi - T.px[j] - T.nx[j] * oj, dz = T.pz[i] + T.nz[i] * oi - T.pz[j] - T.nz[j] * oj;
@@ -591,22 +632,23 @@
       for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n]; y0 = Math.min(y0, nrGround(a[0], a[1]));
         for (let f = 0; f < 1; f += 0.1) { const q = nrNear(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); if (q.i >= 0 && q.dd < 1.2) clash = true; } }
       if (!clash) {
-        const WH = [0.96, 0.95, 0.91], SAND = [0.86, 0.76, 0.6], GRN = [0.2, 0.42, 0.34], TOP = [0.8, 0.76, 0.68], C = [637, -706], g = scen.get(C[0], C[1]), yR = y0 + 7, yP = yR + 0.7;
+        // (its own picture, ejMoseja: a bay of the wall 3.6 m wide, a side of the minaret, the roof in plan)
+        const WH = [0.97, 0.97, 0.97], SAND = [0.8, 0.73, 0.66], GRN = [0.3, 0.46, 0.4], TOP = [0.72, 0.72, 0.78], ROB = [0.6, 0.6, 0.64], C = [637, -706], yR = y0 + 7, yP = yR + 0.7, moC = new Chunks(256, true), g = moC.get(C[0], C[1]), fin = !(API.LOD && API.LOD.tier === 0);
+        const uS = (x, z) => [0.502 + 0.49 * (x - 625) / 28, 0.004 + 0.96 * (z + 733) / 55], cel = (u0, u1) => [[u0, 0.002], [u1, 0.002], [u1, 0.998], [u0, 0.998]]; g.dUV = [0.992, 0.984];
         for (let k = 0; k < n; k++) {
-          const a = P[k], b = P[(k + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, sg = uz * (a[0] - C[0]) - ux * (a[1] - C[1]) > 0 ? 1 : -1, nx = uz * sg, nz = -ux * sg;   // (outward)
-          const at = (t, o, y) => [a[0] + ux * t + nx * o, y, a[1] + uz * t + nz * o], face = (t0, t1, o, ya, yb, col, back) => g.quadO(at(t0, o, ya), at(t1, o, ya), at(t1, o, yb), at(t0, o, yb), col, at((t0 + t1) / 2, back ? o + 1 : o - 1, (ya + yb) / 2));
-          face(0, len, 0, y0 - 0.6, yP, WH); face(0, len, 0, yR, yP, WH, true); face(0, len, 0.06, yR - 0.35, yR, SAND);   // (the wall down under the ground, the parapet's inner side, a sandstone band)
-          g.triO([a[0], yR, a[1]], [b[0], yR, b[1]], [C[0], yR, C[1]], TOP, [C[0], y0, C[1]]);
-          const nw = Math.floor((len - 1) / 3.6);
-          for (let w = 0; w < nw; w++) { const t = (w + 0.5) * len / nw;   // (tall windows with a pointed head in a sandstone frame)
-            for (const [r, o, d, col] of [[0.75, 0.05, 0.2, SAND], [0.5, 0.09, 0, GRN]]) { face(t - r, t + r, o, y0 + 1.9 - d, y0 + 4.5, col); g.triO(at(t - r, o, y0 + 4.5), at(t + r, o, y0 + 4.5), at(t, o, y0 + 4.5 + r * 1.3), col, at(t, o - 1, y0 + 4.5)); } }
+          const a = P[k], b = P[(k + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, sg = uz * (a[0] - C[0]) - ux * (a[1] - C[1]) > 0 ? 1 : -1, nx = uz * sg, nz = -ux * sg, nb = Math.round(len / 3.6);   // (outward)
+          const at = (t, o, y) => [a[0] + ux * t + nx * o, y, a[1] + uz * t + nz * o], face = (t0, t1, o, ya, yb, col, back, uv) => g.quadO(at(t0, o, ya), at(t1, o, ya), at(t1, o, yb), at(t0, o, yb), col, at((t0 + t1) / 2, back ? o + 1 : o - 1, (ya + yb) / 2), uv);
+          if (nb < 1) face(0, len, 0, y0 - 0.6, yP, WH, false, cel(0.003, 0.063)); else for (let w = 0; w < nb; w++) face(w * len / nb, (w + 1) * len / nb, 0, y0 - 0.6, yP, WH, false, cel(0.002, 0.248));
+          face(0, len, -0.3, yR, yP, WH, true); g.quadO(at(0, 0, yP), at(len, 0, yP), at(len, -0.3, yP), at(0, -0.3, yP), ROB, at(len / 2, -0.15, yP - 1));   // (the parapet's inner side and its top)
+          g.triO([a[0], yR, a[1]], [b[0], yR, b[1]], [C[0], yR, C[1]], TOP, [C[0], y0, C[1]], TOP, TOP, uS(a[0], a[1]), uS(b[0], b[1]), uS(C[0], C[1]));
         }
-        const dome = (x, y, z, r, m, col) => { const rg = (q) => { const e = q / 3 * Math.PI / 2; return Array.from({ length: m }, (_, k) => [x + Math.cos(k / m * TAU) * Math.cos(e) * r, y + Math.sin(e) * r, z + Math.sin(k / m * TAU) * Math.cos(e) * r]); };
-          for (let q = 0; q < 3; q++) { const A = rg(q), B = rg(q + 1); for (let k = 0; k < m; k++) { const j = (k + 1) % m; if (q < 2) g.quadO(A[k], A[j], B[j], B[k], col, [x, y, z]); else g.triO(A[k], A[j], [x, y + r, z], col, [x, y, z]); } } };
-        box(g, 636.6, yR, -706.5, 9, 1.8, 9, 1.4, WH, SAND, true); dome(636.6, yR + 1.8, -706.5, 4, 12, WH);
-        const mx = 630.8, mz = -725.4, ma = 0.976;   // (the minaret: a square shaft, its gallery, the lantern with a small dome)
-        box(g, mx, y0 - 0.6, mz, 3.6, 18.6, 3.6, ma, WH, null, true); box(g, mx, y0 + 15.4, mz, 3.7, 0.9, 3.7, ma, GRN);
-        box(g, mx, y0 + 18, mz, 4.3, 0.9, 4.3, ma, SAND, TOP); box(g, mx, y0 + 18.9, mz, 1.9, 2.6, 1.9, ma, WH, null, true); dome(mx, y0 + 21.5, mz, 1.1, 8, GRN);
+        const kup = (x, y, z, r, m, q, col) => { const pt = (k, j) => { const e = j / q * Math.PI / 2, a = k / m * TAU, d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; return [[x + d[0] * r, y + d[1] * r, z + d[2] * r], d, col.map(v => v * (1 - 0.34 * d[1]))]; }, tr = (a, b, c) => g.triON(a[0], b[0], c[0], a[1], b[1], c[1], [x, y, z], a[2], b[2], c[2]);
+          for (let j = 0; j < q; j++) for (let k = 0; k < m; k++) { const A = pt(k, j), B = pt(k + 1, j), E = pt(k + 1, j + 1); tr(A, B, E); if (j < q - 1) tr(A, E, pt(k, j + 1)); } };
+        box(g, 636.6, yR, -706.5, 9, 1.8, 9, 1.4, WH, ROB, true); kup(636.6, yR + 1.8, -706.5, 4, fin ? 20 : 12, fin ? 6 : 3, WH);
+        const mx = 630.8, mz = -725.4, ma = 0.976, stolp = (hw, ya, yb, col, uv, vrh) => { const q = [0, 1, 2, 3].map(k => { const w = ma + (k + 0.5) * Math.PI / 2, r = hw * Math.SQRT2; return [mx + Math.cos(w) * r, mz + Math.sin(w) * r]; }), p = (k, y) => [q[k % 4][0], y, q[k % 4][1]];
+          for (let k = 0; k < 4; k++) g.quadO(p(k, ya), p(k + 1, ya), p(k + 1, yb), p(k, yb), col, [mx, (ya + yb) / 2, mz], uv); if (vrh) { g.quadO(p(0, yb), p(1, yb), p(2, yb), p(3, yb), vrh, [mx, ya, mz]); g.quadO(p(0, ya), p(1, ya), p(2, ya), p(3, ya), col, [mx, yb, mz]); } };   // (the minaret: a square shaft, its gallery, the lantern with a small dome)
+        stolp(1.8, y0 - 0.6, y0 + 18, WH, cel(0.252, 0.498)); stolp(2.15, y0 + 18, y0 + 18.9, SAND, undefined, ROB); stolp(0.95, y0 + 18.9, y0 + 21.5, WH); kup(mx, y0 + 21.5, mz, 1.1, 8, 3, GRN);
+        moC.addTo(root, new THREE.MeshLambertMaterial({ map: ownTex(ejMoseja(P.map(q => uS(q[0], q[1])))), vertexColors: true }), true, true);
         nBld++; for (const [x, z, r] of [[630.6, -726, 6.5], [634, -717, 8.5], [640, -706, 11], [634, -694, 8], [632.4, -684, 6]]) { CR.avoid(x, z, r); exclPush(x, z, r); }
       }
     }
@@ -661,7 +703,7 @@
         const L = pts.map(([x, z]) => [(x - cx) * ca + (z - cz) * sa, -(x - cx) * sa + (z - cz) * ca]), W = (u, v) => [cx + u * ca - v * sa, cz + u * sa + v * ca];
         const us = L.map(q => q[0]), vs = L.map(q => q[1]);
         const barva = (x, z, iu, iv) => {
-          if (kind) { const m = n1(x, z), q = n2(x, z), t = sstep(0.3, 0.72, m) * 0.85, w = 0.96 + (q - 0.5) * 0.26; return [lerp(0.56, 0.84, t) * w, lerp(0.62, 0.72, t) * w, lerp(0.36, 0.56, t) * w]; }   // (watered grass, dry in patches)
+          if (kind) { const m = n1(x, z), q = n2(x, z), t = sstep(0.2, 0.62, m) * 0.95, w = 0.96 + (q - 0.5) * 0.26; return [lerp(0.64, 0.84, t) * w, lerp(0.63, 0.77, t) * w, lerp(0.54, 0.74, t) * w]; }   // (watered grass, dry in patches)
           const k = 0.97 + crH(iu, iv, 31) * 0.04 + (n1(x, z) - 0.5) * 0.1; return [0.76 * k, 0.73 * k, 0.72 * k]; };   // (pale slabs: ejTlak)
         for (let iu = Math.floor(Math.min(...us) / cell); iu * cell < Math.max(...us); iu++) for (let iv = Math.floor(Math.min(...vs) / cell); iv * cell < Math.max(...vs); iv++) {
           const u0 = iu * cell, v0 = iv * cell;
@@ -684,7 +726,7 @@
 
     /* ---- the trees, within 60 m of the road only: the olive groves in their rows on the plain, palms, bushes on the scrub,
        palms and olives between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const tMat = new THREE.MeshLambertMaterial({ map: ownTex(ejListje()), vertexColors: true }), pMat = new THREE.MeshLambertMaterial({ map: ownTex(ejPalma()), vertexColors: true });
+    const tMat = new THREE.MeshLambertMaterial({ map: ownTex(ejListje()), vertexColors: true, alphaTest: API.LOD && API.LOD.tier === 0 ? 0 : 0.42 }), pMat = new THREE.MeshLambertMaterial({ map: ownTex(ejPalma()), vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
@@ -760,7 +802,7 @@
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if ((nn.i >= 0 && nn.dd < 0.8) || naSR(mx, mz) || naSR(ax, az) || naSR(bx, bz)) continue;
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.6, 1.1, ang, vary([0.28, 0.4, 0.2], R, 0.08), [0.32, 0.44, 0.22], true);
-        else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 1.8 : 1.5, 0.35, ang, vary([0.94, 0.92, 0.88], R, 0.04), [0.9, 0.88, 0.84], true);
+        else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 1.8 : 1.5, 0.35, ang, vary([0.94, 0.92, 0.9], R, 0.04), [0.7, 0.69, 0.7], true);
       }
     }
 
