@@ -1,6 +1,6 @@
 /* Vehicle 'hrast' — HRAST: a bonneted desert tractor with a timber trailer on its fifth wheel (docs/titan-cisterna.md, »Novi tovornjaki«).
    The tractor is the ZRCALNI VLAK's (js/cars/zrcalni.js: its look drawn by K.lookOf('zrcalni'), here in the player's paint instead of the
-   train's black; its phys, its breaking parts and the garage's mounts the train's tractor's: copied from its def when first asked for); the
+   train's silver; its phys, its breaking parts and the garage's mounts the train's tractor's: copied from its def when first asked for); the
    trailer is a body of its own on the kingpin (model.trailer, Core: tlStep), as the TITAN CISTERNA's. Its look (trailer.look, the
    renderer's trailer builder: js/render.js, tlBuild): two frame rails, a headboard behind the cab, four bolsters with their stakes, two
    stacks of fourteen logs each (bark, pale cut ends), chains down the sides, three axles. No spare tyre (docs/avti-kolibri.md), no names,
@@ -69,8 +69,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     if (!sh) for (const sd of [-1, 1]) { B.box(-11.7, 0.56, sd * 1.04, 0.02, 0.6, 0.4, BLK); B.lamp(END + 0.02, 0.6, sd * 0.98, 0.14, 0.26); }
   }
 
-  // the train's tractor in the player's paint: its one always-black colour (the cab's and the bonnet's) the paint instead
-  function painted(K) { const Q = Object.create(K); Q.lightIn = true; Q.rgb = (h) => h === 0x0c0d0f ? K.paint : K.rgb(h); return Q; }
+  // the train's tractor in the player's paint: its cab and bonnet, silver on the train, in the paint (K.cabPaint, js/cars/zrcalni.js)
+  function painted(K) { const Q = Object.create(K); Q.lightIn = true; Q.cabPaint = K.paint; return Q; }
 
   VEHICLE_DEFS.push({
     id: 'hrast', name: 'HRAST', cat: 'tovornjaki', ord: 7, drive: 'AWD',

@@ -145,5 +145,16 @@ for (const [id] of RIGS) for (const phys of ['cs', 'nova']) {
     ok && v0 > 80 && relT > 0.1 && relB >= relT - 0.01 && relB <= LIM + 0.01 && relS < 0.05, ok ? '' : 'not finite');
 }
 
+// the look: every one of the five in the player's paint (the HRAST draws the train's tractor, silver on the train whatever the paint)
+{ const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..');
+  const X = { THREE: require(path.join(ROOT, 'js/vendor/three.r128.min.js')), Core: C, atob: (b) => Buffer.from(b, 'base64').toString('binary'), performance: { now: () => 0 }, requestAnimationFrame() {},
+    window: { innerWidth: 800, innerHeight: 450, addEventListener() {} }, document: { createElement: () => ({ getContext: () => null, width: 0, height: 0 }) }, process: undefined, require: undefined, module: undefined };
+  const run = (f, name) => { const K = Object.keys(X), v = vm.runInThisContext(`(function (${K.join(', ')}) { ${fs.readFileSync(path.join(ROOT, f), 'utf8')}\n;return ${name}; })`, { filename: f })(...K.map(k => X[k])); X[name] = v; };
+  run('js/data/deli.js', 'DELI_DATA'); run('js/deli.js', 'DELI'); run('js/world.js', 'World'); run('js/render.js', 'Render');
+  const share = (id) => { const T = X.Render.kitTry(id, M(id).def.look), U = T.geo.userData; return U.paint.i.length / U.outerN; }, Z = share('zrcalni');   // (the paint's points to the outer shell's)
+  for (const id of ['avtovoz', 'vetrnica', 'hrast', 'lastovka', 'gasilec']) { const s = share(id);
+    check(`${id}: its body in the player's paint`, s > 0.03 && (id !== 'hrast' || s > Z + 0.05), `${(s * 100).toFixed(1)} % of its shell's points` + (id === 'hrast' ? `, the train's ${(Z * 100).toFixed(1)} %` : '')); }
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
