@@ -187,6 +187,9 @@ const race = (rain) => {
     `${(cm.intro || []).length}/${(cm.introOne || []).length}/${(cm.go || []).length} lines`);
   const w = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-lombok.js'), 'utf8');
   check('tropics: world-lombok.js sets noSnow (rain instead of snow in winter) and ownSeason (no autumn leaves)', /out\.noSnow\s*=\s*true/.test(w) && /out\.ownSeason\s*=\s*true/.test(w));
+  const pol = JSON.parse(w.match(/LB_POLJA = (\[\[.*?\]\])/)[1]), PT = new C.Track(def), roL = (s) => PT.gravL[PT.idx(PT.startS + s)];
+  check('painted run-offs (LB_POLJA, Sentinel-2): four fields, each on an asphalt run-off left of the track along 90 % or more of its length',
+    pol.length === 4 && pol.every(([a, b]) => { let on = 0, m = 0; for (let s = a; s < b; s += 2, m++) if (roL(s)) on++; return on >= 0.9 * m; }), JSON.stringify(pol));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

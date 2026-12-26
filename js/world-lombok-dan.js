@@ -20,12 +20,11 @@
     const WHITE = [0.94, 0.94, 0.92], HIO = [1, 0.5, 0.1], RED = [0.84, 0.1, 0.1], POLE = [0.52, 0.53, 0.55], STEEL = [0.66, 0.68, 0.7];
     const DARK = [0.22, 0.23, 0.25], WOOD = [0.56, 0.42, 0.28];
     const TENTS = [[0.93, 0.93, 0.9], [0.84, 0.12, 0.14], [0.94, 0.78, 0.18], [0.16, 0.46, 0.7], [0.22, 0.58, 0.4], [0.95, 0.55, 0.16]];   // one colour each
-    const CARS = [[0.92, 0.92, 0.9], [0.76, 0.78, 0.8], [0.84, 0.82, 0.74], [0.64, 0.76, 0.88], [0.88, 0.86, 0.82], [0.72, 0.82, 0.72]];   // light paint only
     const SCOOT = [[0.9, 0.9, 0.88], [0.84, 0.16, 0.16], [0.2, 0.42, 0.76], [0.72, 0.74, 0.78], [0.94, 0.76, 0.2], [0.86, 0.5, 0.6]];
     const SHIRTS = [[0.84, 0.08, 0.12], [0.95, 0.95, 0.93], [0.16, 0.2, 0.36], [0.42, 0.44, 0.48], [0.97, 0.8, 0.14], [0.12, 0.42, 0.62], [0.92, 0.92, 0.9], [0.18, 0.5, 0.3]];
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
-    const st = { v: VAR, marshals: 0, canopies: 0, vans: 0, scooters: 0, cars: 0, fans: 0, at: [] };
+    const st = { v: VAR, marshals: 0, canopies: 0, vans: 0, scooters: 0, fans: 0, at: [] };
 
     // a point 'ex' beyond the barrier on 'side' at s: position, ground, heading, the road's direction and the outward unit vector
     const pt = (s, side, ex) => { const i = T.idx(s), d = side * ((side > 0 ? T.br[i] : T.bl[i]) + ex), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;
@@ -103,10 +102,6 @@
       if (m) { const n = Math.max(1, Math.round(len / 10));   // small circles along the rows, so the exclusion stays on this side of the road
         for (let i = 0; i <= n; i++) { const p = pt(sa + len * i / n, side, ex + (rows - 1) * 1.2); exclPush(p.x, p.z, rows * 1.4 + 2); }
         st.at.push(['scoot', Math.round(sa - T.startS), m]); } return m; };
-    const carPark = (sa, len, side, ex, rows) => { let m = 0;
-      for (let r = 0; r < rows; r++) for (let s = sa; s <= sa + len; s += 2.7) { const p = pt(s, side, ex + r * 6); if (R() < 0.15 || !free(p, 1.4, ex - 2, 0.6)) continue; claim(p, 1.4, false); exclPush(p.x, p.z, 2.6); CR.avoid(p.x, p.z, 2.4);
-        parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, Math.atan2(-p.oz, -p.ox) + (r % 2 ? PI : 0), pick(CARS), R() < 0.3 ? 5 : R() < 0.5 ? 3 : 1); m++; st.cars++; }
-      if (m) st.at.push(['cars', Math.round(sa - T.startS), m]); return m; };
     // a grassy bank behind a crowd fence: groups standing and sitting
     const bank = (k, len, groups) => {
       const s0 = turnS(k); if (s0 == null) return; const side = outSide(k), sa = s0 - len / 2; let fences = 0;
@@ -125,7 +120,7 @@
       const S = T.startS;
       vendors(S + 1760, S + 1860, 1, 9, VAR === 'C' ? 10 : 6);   // the long run between the stands: food under canopies
       scooterPark(S + 1900, VAR === 'C' ? 70 : 46, 1, 10, VAR === 'C' ? 4 : 3);
-      carPark(S + 1990, 60, 1, 12, 2);
+      // (no cars on the grass at 1990 m: the nearest car park in OSM is 735 m away; the mapped car parks have the shared camp, campLot)
       for (const k of [1, 6, 15]) bank(k, 50, VAR === 'C' ? 7 : 4);
     }
     if (VAR === 'C') {

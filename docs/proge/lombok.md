@@ -39,7 +39,7 @@ Metri od ciljne črte v smeri vožnje, oddaljenosti od osi ceste; pregledano do 
 | 1400–1600 | trava 60 %, pozidano; tribune | tribuni 42 in 46 m (SENGKOL) | siv pas do ~60 m; potok s prepustom @1451 | siv pas, potok, glavi prepusta | – |
 | 1600–1800 | golo 85 %, delno sivo; tribune; servisna cesta @1796 | tribuni 47 in 55 m, beton, cesta | siv pas; podvoz @1601 | siv pas | podvoz namerno izpuščen (odločitev) |
 | 1800–2000 | trava, krošnje 44 %, breg +5 m; stavba 22 × 22 m na 94 m @1972 | siva lisa, breg, drevje, stavba na svojem mestu; stojnice dneva dirke | siv pas; tri hišice na 125–140 m (kartirane 2018) | siv pas, tri hišice | hišice so kartirane pred gradnjo proge (niso označene kot porušene), današnje stanje neznano |
-| 2000–2200 | trava, krošnje do 9 m; servisna cesta @2096 | drevje, parkirana vozila, cesta | siv pas, golo, pozidano; hišici na 132–134 m @2161, @2171 | siv pas, hišici | vozila po rabi tal, ne po OSM |
+| 2000–2200 | trava, krošnje do 9 m; servisna cesta @2096 | drevje, cesta | siv pas, golo, pozidano; hišici na 132–134 m @2161, @2171 | siv pas, hišici | – |
 | 2200–2400 | trava, breg +9 m, malo dreves | breg s suho travo | siv pas do ~80 m; zaliv od 2230 m | siv pas, blatne plitvine zaliva | – |
 | 2400–2600 | breg +13 m; stavbi na 71 in 68 m @2421, @2564; razgledišče na 109 m | breg, obe stavbi | siv pas; obala zaliva 91 m @2463; temna mokrišča | siv pas, zaliv z vodo in blatom | L: v kadru za avtom je zaliv komaj viden; razgledišča ni (nad 60 m, videz neznan) |
 | 2600–2800 | golo 78 %, siv pas od ~2700; servisna cesta @2596; potok @2611 | trava in drevje, naprej siv pas, tribune 55–98 m (GERUPUK), cesta, potok | trava in golo; servisna cesta @2631 | siva lisa in suha trava, cesta | – |
@@ -93,4 +93,82 @@ Odgovori uporabnika na vprašanja druge faze (#1627): 1 → c (brez živali ob p
 - **Meritev** (`perf.test.mjs`, telefon, prej → zdaj): klicev risanja na sliko 204 → 203, največ 230 → 227; oglišč 463 → 473 tisoč, največ 574 → 580 tisoč.
 - **Golden:** potreben je `tests/golden/proge/lombok.json` (svet: živali, rastje, mreža cest); `perf.json` ostane v mejah. V tej fazi ni pognan in ne osvežen.
 
-Slike pred/po (kamera za avtom): veja `slike/lombok-faza-3`, mapa `slike/lombok-faza-3/`. Suho dno potokov (`LB_STR`) čaka na izbiro uporabnika.
+Slike pred/po (kamera za avtom): veja `slike/lombok-faza-3`, mapa `slike/lombok-faza-3/`. Struge potokov (`LB_STR`): potoček z zelenimi bregovi (izbira uporabnika 24. 12. 2026, spodaj).
+
+### Tretja faza, dopolnitev (24. 12. 2026)
+
+Vsa proga pregledana s kamero za avtom (slika na 50 m, v obe smeri; dež in noč na 10 mestih).
+
+**Popravljeno (samo risba, `js/world-lombok.js`):**
+- **Ostanki robnikov:** trije robniki, dolgi 2–4 m (1022 in 1550 m levo, 2701 m desno), so lomili zeleno črto. Robnikov pod 8 m ne rišemo (`kerbMin: 8`).
+- **Klini trave** med belo črto in asfaltom izletne cone na koncih robnikov (npr. 750 in 850 m) so zaprti (zdaj z `roTaper`, spodaj).
+- **Temelj dolge stavbe za boksi** (221 × 14 m): tla so bila sredi stene do 0,87 m pod dnom stavbe. Dno se zdaj ravna po najnižjih tleh vzdolž sten (na ~4 m), enako velja za boksno stavbo. S proge se vrzel ni videla.
+
+**Preverjeno, brez napake:** stavbe na hribu (1,97–2,56 km) stojijo v tleh; na dirkalni cesti ni predmetov; stojnice in parkirana vozila pri ~800 m nimajo dreves v sebi.
+
+**Meritve:** odtisi `px, pz, nx, nz, bl, br, hy, k` (2145 točk) so pred spremembo in po njej enaki, dolžina 4290,92 m. Telefon (`perf.test.mjs`): povprečno 186 klicev risanja in 468 tisoč oglišč na sliko, največ 206 in 565 tisoč, enako kot pred spremembo. **Golden:** potreben je `tests/golden/proge/lombok.json`; ni pognan in ne osvežen.
+
+**Izbiri uporabnika (24. 12. 2026), narejeno;** slike: veja `slike/lombok-faza-3-2412`, mapa `slike/lombok-faza-3-2412/`
+1. **Struge potokov** (možnosti `2-struge-a-b-c.webp`, pred/po `4-struge-pred-po.webp`): c) potoček, zeleni bregovi in grmi (`LB_STR = 'c'`). Na dirkalni cesti ni grmov.
+2. **Konci izletnih con** (možnosti `3-konci-izletnih-con-a-b.webp`, pred/po `5-konci-izletnih-con-pred-po.webp`): b) klinasti kot na progi Buriram (`roTaper: [14, 10]`, nadomesti `roEnd`). Samo risba: oprijem ostane enak, zato na koncih con nekaj metrov narisane trave še drži kot asfalt.
+
+**Meritve po izbirah:** odtisi osi, širine, višin in roba trka enaki kot prej. Telefon: povprečno 187 klicev risanja in 465 tisoč oglišč na sliko, največ 206 in 571 tisoč. Golden: še vedno potreben `tests/golden/proge/lombok.json`.
+
+V skupni kodi (samo opis): ponoči ima snop žarometov na pobočju pri 2700 m oster zgornji rob.
+
+## Videz čim bolj kot v resnici (25. 12. 2026)
+Veja `proge/lombok-videz-2512`, slike: veja `slike/lombok-videz-2512`. Potek, širine in fizika nespremenjeni (enak odtis osi, višin in robov). Čaka na pregled in »ok«.
+
+**Vir:** Sentinel-2 (Copernicus, 10 m; mediana petih jasnih posnetkov sušne dobe 2025–2026), že naveden v »Zaslugah«; metri so od štartne črte.
+
+| Razlika | V resnici (Sentinel-2) | V igri zdaj |
+|---|---|---|
+| Pas ob cesti | skoraj povsod gol in prašen (NDVI 0,03–0,1), zelen samo v pasovih | `lbVerge`: prah, grušč in suha trava, zeleno po razredu 3; prej zalita trata (ocena) |
+| Rob ceste | rdeč barvan pas ob obeh straneh skoraj ves krog | `lbPaint`: 1 m rdečega roba namesto zelenega pasu; odprt ob izvozu iz boksov |
+| Izletne cone levo | 1740–2010 (od 1740 do 1800 šibkeje) in 2430–2570 rdeče; 2150–2230 in 3450–3870 rdeče-belo | `LB_POLJA`: rdeča polja, pri zadnjih dveh beli cikcaki; prvo samo 1738–1830, do konca asfalta izletne cone |
+| Ravnina | medlo bež slama, R:G:B 1,1 : 1 : 0,89 | `lbGround`, `colMod`: brez rumene in brez zelenega roba za ograjami; pesek ni več zelenkast |
+| Servisne ceste, kolovozi | svetlo bež, prašni | `lbDust`: topel siv asfalt, prah ob robovih |
+| Rastje | zamolklo olivno | `lbTreeGeo`, `lbVeg`; skupne krpe in šopi ob robu prebarvani (`lbSuho`) |
+
+**Ocena, ne vir:** oblika in korak belih cikcakov (10 m posnetek pokaže samo mešanico rdeče in bele) in širina roba 1 m (posnetek kaže 2–3 m, a je za robom v igri trava).
+
+**Meritve (telefon):** povprečno 191 klicev in 479 tisoč oglišč, največ 211 in 588 tisoč (prej 187 / 465, 206 / 571).
+
+**Ostane:** rdeče polje 1740–2010 m je v igri samo do 1830 m, ker je naprej trava (podaljšek bi spremenil podlago in s tem fiziko) (krošnje, dolga stavba in vozila pri 2000 m: glej drugi krog). V skupni kodi: asfalt ceste je premalo topel in izpran.
+
+## Videz, drugi krog (25. 12. 2026)
+Veja `proge/lombok-videz2-2512` (z vrha `proge/lombok-videz-2512`), slike: veja `slike/lombok-videz2-2512`. Potek, širine, višine in robovi nespremenjeni (enak odtis 2145 točk), suhi pas in cikcaki nedotaknjeni (odloča uporabnik). Čaka na pregled in »ok«.
+
+| Razlika | Vir | V igri zdaj |
+|---|---|---|
+| ~20 belih vozil na travi pri 1990–2050 m | OSM: najbližje parkirišče je 735 m stran | odstranjena; parkirišča po OSM polni skupni kamp |
+| Makadam živo rumen | OSM `surface=compacted` (poti 1427920023, 1557311283, 1557311284, most 1427920024) | zbita rjava zemlja |
+| Servisne ceste in makadam z ostrimi koti in presledki | OSM: pot je razrezana, kjer se spremeni oznaka; koti so posledica redkih točk | `lbRoads`: stikajoče se poti združene, koti 12–100° zaobljeni (do 9 m) |
+| Dolga stavba 221 × 14 m pri 200 m kot gladka škatla | OSM pot 1041715029 (samo obris) | polja, stebri, pasovi stekla, robovi etaž, vrata |
+| Palme in krošnje kot krogle | Meta in WRI: krošnje nizke, mediana 5 m, 90 % pod 9 m | pernati listi palm, nizke razvejane krošnje iz mehkih šopov; od 1427 dreves in grmov jih je 1351 na istem mestu, 76 izginilo, 53 novih (zdaj 1404; najbolj pri 770–850, 1430–1440, 2020–2060 in 2930–2940 m; izmerjeno v pregledu K403), ker spremenjena izločena območja zamaknejo naključno zaporedje |
+
+**Ocena, ne vir:** pročelje dolge stavbe, oblika krošenj, polmer zaobljenih kotov.
+
+**Meritve (telefon, `perf.test.mjs`):** povprečno 191 klicev in 490 tisoč oglišč, največ 212 in 587 tisoč (prej 191 / 479, 211 / 588). Golden: potreben `tests/golden/proge/lombok.json`; ni osvežen (`world.test.mjs` zato pade že na izhodiščni veji).
+
+**Ostane:** rdeče polje 1740–2010 m do 1830 m (fizika); druga stavba v padoku (OSM 1041715055) skoraj brez podrobnosti; helikopterska vzletišča, razgledni stolp in ograje iz OSM (1190562136–8, 1041715052, 1041715025–27) niso narisani; zlomi rdečega roba na začetkih izletnih con (480, 1280 m). V skupni kodi: asfalt premoder in pretemen, ponoči oster rob snopa pri 2700 m.
+
+## Videz, tretji krog (25. 12. 2026)
+Veja `proge/lombok-videz3-2512` (z vrha `proge/lombok-videz2-2512`), slike: veja `slike/lombok-videz3-2512`. Potek, širine, višine in robovi nespremenjeni (enak odtis 2145 točk), suhi pas in cikcaki nedotaknjeni (odloča uporabnik). Čaka na pregled in »ok«.
+
+| Razlika | Vir | V igri zdaj |
+|---|---|---|
+| Rdeči rob je na začetkih in koncih robnikov ob izletnih conah skočil za 1,5 m, med belo črto in rdečo pa je ostal pas asfalta (480, 1280, 2960 m) | napaka risanja: rob je sledil oznaki robnika, ne narisanemu robniku | rob sledi narisanim robnikom, se razširi in zoži na 12 m, pas asfalta je zapolnjen (tudi 1 m ob polju pri 3560 m; polje in cikcaki enaki) |
+| Oster kot makadama tik ob mostu (2900 m) | OSM poti 1427920023 in 1427920024: kot je posledica redkih točk | zaobljen do mostu, most na istem mestu |
+| Druga stavba v padoku kot gladka škatla | OSM pot 1041715055 (samo obris, 15 delov) | proti padoku stebri, rolo vrata, zasteklitev, okna v nadstropju, rob strehe; prizidki z okni na treh straneh |
+| Manjkajo helikopterska vzletišča | OSM `aeroway=helipad`, poti 1190562136–38 | tri plošče 28,9 × 28,9 m na mestu iz OSM, s krogom in črko H |
+| Manjka razgledni stolp pri 455 m | OSM `man_made=tower`, `tower:type=observation`, `tower:construction=observation_deck`, pot 1041715052 | ploščad v obliki polmeseca iz OSM, na stebrih, z ograjo |
+| Manjkajo ograje | OSM `barrier=fence`, poti 1041715025–27 | 196 stebričkov s prečkami po črti iz OSM, odprto na servisnih poteh |
+
+**Ocena, ne vir:** pročelja druge stavbe, videz in višina stolpa (6 m nad najvišjimi tlemi pod njim), oznake in barva vzletišč, vrsta in višina ograje (2 m), dolžina prehoda rdečega roba.
+
+**Kamera za avtom:** vidna sta predvsem rdeči rob in makadam. Stavba, vzletišča, stolp in ograje so 110–310 m od proge ali za boksi, zato jih na preverjenih mestih ni videti ali so komaj opazni.
+
+**Meritve (telefon, `perf.test.mjs`):** povprečno 191 klicev in 493 tisoč oglišč, največ 212 in 587 tisoč (prej 191 / 490, 212 / 587). Dreves 1187 in grmov 252 kot prej; na drugem mestu sta 2 drevesi ali grma in nekaj šopov trave. Golden ni osvežen.
+
+**Ostane:** rdeče polje 1740–2010 m do 1830 m (fizika). V skupni kodi: asfalt premoder in pretemen, ponoči oster rob snopa pri 2700 m.
