@@ -1312,15 +1312,19 @@
     /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in
        ledges where the slope is steep; in the ground's own mesh (bGrd), their feet stained by the red soil. The seed is one that leaves the
        animals' glades free (js/world-zivali.js: none where a rock stands), as many animals as before the rocks ---- */
-    let nRock = 0;
+    let nRock = 0, rockAir = -9;   // (rockAir: the most air under a rock's foot, m; tests/ella.test.js)
     {
       const RW = rng(5854), gns = [[0.5, 0.455, 0.38], [0.55, 0.5, 0.42], [0.43, 0.39, 0.33], [0.5, 0.44, 0.37]], soil = [0.38, 0.28, 0.2];
       const col0 = () => vary(gns[Math.floor(RW() * gns.length)], RW, 0.08);
       // a block round (x, z) on height y, half sizes rx, rz and height ry, turned by rot; prof: rings [height, width]; bed: how far it leans with its beds
       const eRock = (g, x, y, z, rx, ry, rz, rot, c, prof, n, bed) => {
         const cr = Math.cos(rot), sr = Math.sin(rot), jr = [], ph = RW() * TAU, V = []; for (let i = 0; i < n; i++) jr.push(0.9 + 0.22 * RW());
+        const at = (u, v) => bkGround(x + u * cr - v * sr, z + u * sr + v * cr), gu = (at(0.7 * rx, 0) - at(-0.7 * rx, 0)) / (1.4 * rx), gv = (at(0, 0.7 * rz) - at(0, -0.7 * rz)) / (1.4 * rz);
+        y -= 0.7 * Math.max(0, 0.7 * Math.hypot(gu * rx, gv * rz) - ry);   // (on a steep slope it sits deeper in it, a ledge and not a tower)
         prof.forEach(([h, w], j) => { const l = []; for (let i = 0; i < n; i++) { const a = ph + (i + 0.3 * (jr[i] - 1)) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), k = Math.pow(Math.abs(ca) ** 3 + Math.abs(sa) ** 3, -1 / 3) * jr[i] * w * (0.95 + 0.1 * RW());
-          const u = ca * k * rx + bed * h * ry, v = sa * k * rz, dy = j ? (0.14 * (jr[i] - 1) + 0.05 * (RW() - 0.5)) * ry + bed * 0.35 * u * (h > 0.05 ? 1 : 0) : 0; l.push([x + u * cr - v * sr, y + h * ry + dy, z + u * sr + v * cr]); } V.push(l); });
+          const u = ca * k * rx + bed * h * ry, v = sa * k * rz, dy = j ? (0.14 * (jr[i] - 1) + 0.05 * (RW() - 0.5)) * ry + bed * 0.35 * u * (h > 0.05 ? 1 : 0) : 0, px = x + u * cr - v * sr, pz = z + u * sr + v * cr, py = y + h * ry + dy + 0.3 * (gu * u + gv * v); l.push([px, j ? py : Math.min(py, bkGround(px, pz) - 0.15), pz]); } V.push(l); });
+        const mid = V[0].map((a, i) => { const b = V[0][(i + 1) % n], m = bkGround((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), d = (a[1] + b[1]) / 2 - m + 0.05; if (d > 0) { a[1] -= d; b[1] -= d; } return m; });   // its foot reaches into the ground all round, on the steep side too
+        mid.forEach((m, i) => { rockAir = Math.max(rockAir, (V[0][i][1] + V[0][(i + 1) % n][1]) / 2 - m); });
         const J = V.length, tp = [0, 1, 2].map(q => V[J - 1].reduce((s, p) => s + p[q], 0) / n); tp[1] += 0.07 * ry;
         const nr = (j, i) => { const l = V[j], a = l[(i + 1) % n], b = l[(i + n - 1) % n], u = V[Math.min(J - 1, j + 1)][i], d = V[Math.max(0, j - 1)][i], e = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], f = j < J - 1 ? [u[0] - d[0], u[1] - d[1], u[2] - d[2]] : [tp[0] - d[0], tp[1] - d[1], tp[2] - d[2]];
           let v = [f[1] * e[2] - f[2] * e[1], f[2] * e[0] - f[0] * e[2], f[0] * e[1] - f[1] * e[0]]; const L = Math.hypot(...v) || 1, o = (v[0] * (l[i][0] - x) + v[2] * (l[i][2] - z)) < 0 ? -1 : 1; return v.map(t => t / L * o); };
@@ -1361,7 +1365,7 @@
     if (!(LOD.tier > 0)) { const SQ = 200, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
       c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix); m.name += ' ' + Math.floor(c.x / SQ) + ',' + Math.floor(c.z / SQ); }); }
     out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
-      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, far: !!FAR };   // (read by the tests)
+      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, rockAir, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
     return out;
   }

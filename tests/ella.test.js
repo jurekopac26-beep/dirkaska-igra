@@ -220,6 +220,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   const { T: W, scene, out } = require('./lib/svet.js').buildWorld(C, 'ella'), st = out.stats, CELL = 24;
   check('world: cut banks along 2.5 km or more of the roadsides, grass, ferns and rocks on them, the trees and houses there', st.banks >= 2500 && st.tufts > 5000 && st.ferns > 3000 && st.rocks > 300 && st.trees > 25000 && st.buildings > 400,
     `banks ${st.banks} m, tufts ${st.tufts}, ferns ${st.ferns}, rocks ${st.rocks}, trees ${st.trees}, buildings ${st.buildings}`);
+  check('world: the rocks stand on the ground, no air under their feet all round, on the steep side too', st.rockAir <= 0, `most air ${(+st.rockAir).toFixed(2)} m`);
   const key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), line = new Map();
   for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
   let gap = 1e9, at = -1, nv = 0, nan = 0, over = 0;
