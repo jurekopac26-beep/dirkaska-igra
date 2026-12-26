@@ -40,8 +40,11 @@
     [289, 531.4, 318.4, 469.9, 321.9, 460.4, 321.7, 452.5, 319.2, 445.4, 316.1, 441.9, 310.8, 438.5, 304.2, 437.9, 298.3, 438.9, 283.6, 442.9, 269, 448, 228.7, 463.6],
     [104.8, 932.6, 115.9, 873.2, 120.9, 838.6, 137.7, 739.9, 170.1, 521.5, 171.2, 489.3, 195.2, 344.5], [182.7, 289.3, 185.9, 280.5, 187.1, 270.5, 186.3, 266.8, 185.9, 255.1, 191.9, 213.1],
     [189.1, 206.2, 201.8, 157.5, 210.9, 102.9, 210.3, 97.7, 209.1, 94.7, 204.6, 86.9, 200.1, 76.3, 198, 72.7, 180.2, 66.1, 177.7, 67.3]];
-  // [0 asphalt, 1 dirt or not tagged; half the width; the line]: 102 ways, highway=service and track
+  // [0 asphalt, 1 dirt or not tagged; half the width; the line]: 104 ways, highway=service and track
   const ROADS = [
+    // w37594848 (asphalt) and w791554960 (not tagged): from the inside of the last corner round the sand to the pit entry, with its loop
+    [0, 2.4, [222.4, 173.5, 225, 106.6, 224.9, 102.9, 224.4, 98.6, 223.3, 95.5, 221, 93.2, 210.9, 87.6, 208, 85, 205.9, 81.2, 202.7, 74.7, 199.5, 70.9, 194, 67.4, 175.2, 60.1, 171.8, 58.8, 167.1, 55.2, 163.5, 50.6]],
+    [1, 2, [175.2, 60.1, 171.2, 77.5, 165.5, 85.5, 158, 95.6, 150.6, 79.4, 148.2, 69.9, 149.9, 63, 153.4, 56.9]],
     [0, 2.2, [212.4, 282.9, 193.9, 290.3, 182, 298.4, 170.6, 304.9, 160.9, 307.5, 149.8, 308.1, 97.3, 299.9, 66.1, 294.3]],
     [0, 2.2, [114.9, 844, 108, 842.6, 98.9, 837.3, 90.7, 830.3, 87.6, 824.1, 85.3, 815.2, 84.2, 801.5, 85.6, 789.2, 93.5, 753.4, 95.3, 742.2, 95.2, 735.5, 91.3, 715.7, 86.5, 702.3, 76.2, 676.5, 68.9, 661.4, 61, 648.2, 55.9, 642.6, 50.1, 637.5, 45.5, 634.5, 27.6, 626.1, 6.1, 619.5, -3.5, 615.4, -13.8, 609.2, -29, 597.2, -39.5, 589.9, -49.5, 586.1, -75.7, 580.7, -87.8, 577.3, -92, 574.1, -95.6, 569.7, -98, 562.9, -98.8, 556.6, -98.4, 550.3]],
     [0, 2.2, [114.9, 844, 143, 849.8]],
@@ -201,6 +204,7 @@
     const T = API.T, free = (x, z, gap) => { const q = nrNear(x, z); return q.i < 0 ? MAXD - 64 : Math.min((q.dd > 0 ? q.dd : q.d - (q.lat > 0 ? T.br : T.bl)[q.i]) - gap, MAXD - q.d); };
     const ps = T.def.pit ? Math.sign(T.def.pit[0]) : 0, pits = (x, z) => { const q = nrNear(x, z), s = q.i * T.ds; return !!ps && q.i >= 0 && Math.sign(q.lat) === ps && (!!T.pitAt(s) || (!!T.pitLead && T.pitLead(s) >= 0)); };   // (the pits' side along the pits: the game's own ground)
     const clear = (x, z, gap) => free(x, z, gap) > 0 && !ctx.excluded(x, z) && !pits(x, z);
+    const uvoz = (x, z) => { const q = nrNear(x, z), m = q.i * T.ds - T.startS, r = m - Math.round(m / T.len) * T.len; return q.i >= 0 && r > -300 && r < -126 && q.dd > 0 && q.d > 26.5; };   // (before the pit building, past the apron: OSM's service roads)
     const cut = (P, f, bent) => {   // the polygon's part where f >= 0 (bent: f not linear along an edge, the crossing is halved down to)
       const out = [], F = P.map(f);
       for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], fa = F[k], fb = F[(k + 1) % P.length]; if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) {
@@ -275,7 +279,7 @@
       }
       if (!krog) prerez(P[n][0] + G[n][0], P[n][1] + G[n][1], G[n][0], G[n][1], v + 1);
       const ok = E.slice(1).map((b, k) => {   // 1 drawn, 2 left to the driveway through the wall (below), 0 nothing (the pits, a house, a marshals' post)
-        const a = E[k], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (nrNear(x, z).d > MAXD || ctx.excluded(x, z) || pits(x, z)) return 0;
+        const a = E[k], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if (nrNear(x, z).d > MAXD || ctx.excluded(x, z) || (pits(x, z) && !uvoz(x, z))) return 0;
         const c = cesta(T, x, z, 0, _c); return c.S && c.t < c.S.L - 0.5 ? 2 : 1;
       });
       const w = hw + 0.5, M = E.map((e, j) => [-1, 0, 1].map(s => { const x = e[0] + e[2] * s * w, z = e[1] + e[3] * s * w; return [x, z, (s + 1) / 2, e[4], (j ? ok[j - 1] : krog) && (j < ok.length ? ok[j] : krog) ? (kind === 2 ? 1 : moc(x, z)) : 0]; }));
