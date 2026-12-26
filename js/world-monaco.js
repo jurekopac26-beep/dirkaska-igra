@@ -839,7 +839,24 @@
             (Render: dyn.tunnel); neviden pokrov pod pobočjem meče senco, da cesta v cevi ni osončena ---- */
     const tunM = [];
     { const s0 = P.ts0, s1 = P.ts1, Lw = (k, o, yy) => [T.px[k] + T.nx[k] * o, yy, T.pz[k] + T.nz[k] * o], gc = [0.6, 0.62, 0.52], sc = [0.8, 0.76, 0.68];
-      const wal = new GB(), lit = new GB(), glo = new GB(), shd = new GB(), dn = (q) => [q[0], q[1] - 0.5, q[2]];
+      const wal = new GB(true), lit = new GB(), glo = new GB(true), shd = new GB(), dn = (q) => [q[0], q[1] - 0.5, q[2]];
+      // stena predora: 60 × 6,4 m slike, luči pri vsakih 15 m, vse drugo med njimi (obloga v ploščah, dilatacije, kabelska polica, vrata zasilnega izhoda, omarice, prezračevalne rešetke; razpored in videz sta ocena, brez napisov)
+      const sL0 = Math.ceil((s0 - 6) / 15) * 15 + 10, uv = (k, sg, h) => [(k * T.ds - sL0) / 60 + (sg > 0 ? 0.5 : 0), h / 6.4];
+      const walT = (() => { const K = LOW ? 0.5 : 1, c = document.createElement('canvas'); c.width = 2048 * K; c.height = 256 * K; const g = c.getContext('2d'), Q = rng(6151), X = 2048 / 60, Y = 40; g.scale(K, K);
+        const r = (x, h, w, d, f) => { g.fillStyle = f; g.fillRect(x * X, 256 - (h + d) * Y, w * X, d * Y); }, gy = (v, a) => 'rgba(' + v + ',' + v + ',' + (v - 5) + ',' + (a ?? 1) + ')';   // x, h: levi spodnji vogal v metrih
+        r(0, 0, 60, 6.4, gy(140)); r(0, 0, 60, 1.1, gy(112)); r(0, 1.1, 60, 3.9, gy(204));
+        for (let x = 0; x < 40; x++) for (let y = 0; y < 3; y++) { const v = Math.round(196 + Q() * 18 - (Q() < 0.07 ? 26 : 0)); r(x * 1.5, 1.1 + y * 1.3, 1.5, 1.3, gy(v)); r(x * 1.5, 1.1 + y * 1.3, 0.06, 1.3, gy(74)); r(x * 1.5 + 0.06, 1.1 + y * 1.3, 0.04, 1.3, gy(232, 0.6)); r(x * 1.5, 1.1 + y * 1.3, 1.5, 0.05, gy(84)); }
+        for (let q = 0; q < 240; q++) { const x = Q() * 60, h = 1.1 + Q() * 3.9, l = 0.4 + Q() * 1.8; r(x, Math.max(1.1, h - l), 0.05 + Q() * 0.16, Math.min(l, h - 1.1), 'rgba(58,52,44,' + (0.05 + Q() * 0.13) + ')'); }   // curki
+        { const k = g.createLinearGradient(0, 256 - 2.6 * Y, 0, 256 - 1.1 * Y); k.addColorStop(0, 'rgba(48,44,38,0)'); k.addColorStop(1, 'rgba(48,44,38,0.42)'); g.fillStyle = k; g.fillRect(0, 256 - 2.6 * Y, 2048, 1.5 * Y); }   // saje proti tlom
+        r(0, 0.94, 60, 0.13, gy(214)); for (let q = 0; q < 90; q++) r(Q() * 60, 0.15 + Q() * 0.7, 0.3 + Q() * 2.2, 0.04, Q() < 0.5 ? gy(60, 0.5) : gy(168, 0.4));   // odbojni pas in praske
+        r(0, 5.0, 60, 0.07, gy(60)); r(0, 5.78, 60, 0.2, gy(66)); r(0, 5.96, 60, 0.05, gy(196)); for (let x = 0; x < 60; x += 1.5) r(x + 0.7, 5.62, 0.09, 0.42, gy(88)); r(0, 6.2, 60, 0.2, gy(128));   // kabelska polica z nosilci, venec
+        for (let l = 0; l < 4; l++) { const x = l * 15; r(x + 3.7, 1.1, 0.16, 5.1, gy(46)); r(x + 3.86, 1.1, 0.05, 5.1, gy(226, 0.7)); r(x + 3.5, 1.1, 0.55, 2.2 + Q() * 1.4, 'rgba(70,62,50,0.22)'); r(x - 0.2, 5.0, 0.4, 0.8, gy(76)); if (!l) r(59.8, 5.0, 0.2, 0.8, gy(76)); }   // dilatacije, omarice pri lučeh
+        const rs = (x, h, w, d) => { r(x - 0.08, h - 0.08, w + 0.16, d + 0.16, gy(96)); r(x, h, w, d, gy(38)); for (let y = 0; y < d - 0.05; y += 0.14) r(x, h + y, w, 0.05, gy(128)); };   // rešetka
+        rs(6.3, 3.5, 2.5, 1.05); rs(36.3, 3.5, 2.5, 1.05); rs(51.2, 1.5, 1.2, 0.8);
+        r(21.3, 1.1, 2.4, 2.75, 'rgb(38,92,66)'); r(21.45, 1.1, 2.1, 2.6, 'rgb(52,116,84)'); r(21.85, 1.1, 1.3, 2.2, gy(54)); r(21.92, 1.1, 1.16, 2.13, 'rgb(152,158,156)'); r(22.02, 2.45, 0.96, 0.5, 'rgb(74,92,98)'); r(22.0, 2.0, 1.0, 0.08, gy(48)); r(21.92, 1.1, 1.16, 0.28, gy(116));   // vrata zasilnega izhoda
+        r(43.0, 1.35, 1.05, 1.5, gy(66)); r(43.07, 1.42, 0.91, 1.36, 'rgb(212,122,42)'); r(43.2, 2.2, 0.65, 0.42, 'rgb(232,228,216)'); r(43.2, 1.6, 0.65, 0.4, 'rgb(150,84,30)');   // omarica za klic v sili
+        r(53.4, 1.35, 1.0, 1.05, gy(60)); r(53.47, 1.42, 0.86, 0.91, 'rgb(168,42,34)'); r(53.58, 1.54, 0.64, 0.66, 'rgb(132,30,26)'); r(53.8, 0.4, 0.14, 1.0, 'rgb(140,36,30)');   // hidrant
+        const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = tex.facade.anisotropy; t.colorSpace = tex.facade.colorSpace; out.ownTex.push(t); return t; })();
       // pobočje nad cevjo: teren po javnem višinskem modelu na 6 m, nad cevjo vsaj 7,2 m nad cesto; na vsaki strani sega največ 34 m in se konča pred ograjo drugega dela proge
       const NT = 6, reach = (k, sg, o) => { let e = 34; for (let d = 6; d <= 36; d += 2) { const q = Lw(k, o + sg * d, 0), n = nearest(q[0], q[2]); if (n.i < 0) continue; const u = n.i * T.ds; if ((u < s0 - 25 || u > s1 + 25) && Math.abs(n.lat) < n.bar + 11) { e = d - 5; break; } } return Math.max(2, e); };
       const RL = new Map(), rch = (k, sg, o) => { const key = k * 2 + (sg > 0 ? 1 : 0); let v = RL.get(key); if (v === undefined) RL.set(key, v = reach(k, sg, o)); return v; };
@@ -857,10 +874,9 @@
       for (let s = s0; s < s1 + 0.01; s += 2) { const i = T.idx(s), j = T.idx(s + 2), y = HYi(i), yj = HYi(j), last = s + 2 > s1;
         const cu = prof(i); cu.col = cu.top.map(gcAt);
         if (!last) { const oL = -(T.bl[i] + 0.6), oR = T.br[i] + 0.6, oLj = -(T.bl[j] + 0.6), oRj = T.br[j] + 0.6, nj = prof(j);
-          for (const [o, oj, sg, q] of [[oL, oLj, -1, NT], [oR, oRj, 1, NT + 1]]) { const ins = Lw(i, o + sg * 3, y + 3), cp = [0.5, 0.5, 0.49];
-            wal.quadO(Lw(i, o, y), Lw(j, oj, yj), Lw(j, oj, yj + 1.1), Lw(i, o, y + 1.1), [0.44, 0.45, 0.46], ins);                 // temen spodnji pas
-            wal.quadO(Lw(i, o, y + 1.1), Lw(j, oj, yj + 1.1), Lw(j, oj, yj + 6.4), Lw(i, o, y + 6.4), [0.76, 0.76, 0.73], ins);     // svetla obloga
-            wal.quadUp(Lw(i, o, y + 6.4), Lw(j, oj, yj + 6.4), Lw(j, oj + sg, yj + 6.4), Lw(i, o + sg, y + 6.4), [cp, cp, cp, cp]);   // prerez stene (viden, ko pokrov zbledi)
+          for (const [o, oj, sg, q] of [[oL, oLj, -1, NT], [oR, oRj, 1, NT + 1]]) { const ins = Lw(i, o + sg * 3, y + 3), cp = [1, 1, 1];
+            wal.quadO(Lw(i, o, y), Lw(j, oj, yj), Lw(j, oj, yj + 6.4), Lw(i, o, y + 6.4), [1, 1, 1], ins, [uv(i, sg, 0), uv(j, sg, 0), uv(j, sg, 6.4), uv(i, sg, 6.4)]);   // stena s sliko
+            wal.quadUp(Lw(i, o, y + 6.4), Lw(j, oj, yj + 6.4), Lw(j, oj + sg, yj + 6.4), Lw(i, o + sg, y + 6.4), [cp, cp, cp, cp], [uv(i, sg, 6.3), uv(j, sg, 6.3), uv(j, sg, 6.33), uv(i, sg, 6.33)]);   // prerez stene (viden, ko pokrov zbledi)
             shd.quadO(Lw(i, o, y + 6.4), Lw(j, oj, yj + 6.4), dn(nj.top[q]), dn(cu.top[q]), gc, ins); }
           tun.quadO(Lw(i, oL, y + 6.4), Lw(j, oLj, yj + 6.4), Lw(j, oRj, yj + 6.4), Lw(i, oR, y + 6.4), [0.55, 0.55, 0.53], Lw(i, 0, y + 9)); }   // strop gleda navzdol
         if (pv) for (let q = 0; q <= 2 * NT; q++) { { const mc = [0.5, 0.5, 0.48], cs = q === NT ? [mc, mc, mc, mc] : [pv.col[q], cu.col[q], cu.col[q + 1], pv.col[q + 1]]; tun.quadO(pv.top[q], cu.top[q], cu.top[q + 1], pv.top[q + 1], mc, [T.px[i], y - 30, T.pz[i]], undefined, cs); }
@@ -870,19 +886,23 @@
             tun.quadO(a, b, [b[0], q === NT - 1 ? Math.min(yb, y - 0.5) : yb, b[2]], [a[0], q === NT + 1 ? Math.min(ya, y - 0.5) : ya, a[2]], sc, ins); } }
         pv = cu; }
       // luči: svetilna telesa na obeh stenah na 15 m (vsaka druga nad liso nočne razsvetljave, Render: floodlights na 30 m), sij po steni pod njimi
-      for (let s = Math.ceil((s0 - 6) / 15) * 15 + 10; s < s1 - 4; s += 15) { const L = [-3, -1, 1, 3].map((u) => T.idx(s + u)), W = [-7, -4, -1, 1, 4, 7].map((u) => T.idx(s + u)), wk = [0, 0.55, 1, 1, 0.55, 0];
+      for (let s = sL0; s < s1 - 4; s += 15) { const L = [-3, -1, 1, 3].map((u) => T.idx(s + u)), W = [-7, -4, -1, 1, 4, 7].map((u) => T.idx(s + u)), wk = [0, 0.55, 1, 1, 0.55, 0];
         for (const sg of [-1, 1]) { const O = (k, e) => sg * ((sg < 0 ? T.bl[k] : T.br[k]) + 0.6 - e), ins = Lw(L[1], O(L[1], -3), HYi(L[1]) + 3), lc = [1, 0.93, 0.72];
           for (let q = 0; q < 3; q++) { const a = L[q], b = L[q + 1];
             lit.quadO(Lw(a, O(a, 0.14), HYi(a) + 5.25), Lw(b, O(b, 0.14), HYi(b) + 5.25), Lw(b, O(b, 0.14), HYi(b) + 5.6), Lw(a, O(a, 0.14), HYi(a) + 5.6), lc, ins);
             lit.quadO(Lw(a, O(a, 0.14), HYi(a) + 5.25), Lw(b, O(b, 0.14), HYi(b) + 5.25), Lw(b, O(b, 0), HYi(b) + 5.25), Lw(a, O(a, 0), HYi(a) + 5.25), lc, Lw(a, O(a, 0.07), HYi(a) + 6)); }
           for (let q = 0; q < 5; q++) { const a = W[q], b = W[q + 1], ca = [0.5 * wk[q], 0.42 * wk[q], 0.24 * wk[q]], cb = [0.5 * wk[q + 1], 0.42 * wk[q + 1], 0.24 * wk[q + 1]], z0 = [0, 0, 0];
-            glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 0.6), Lw(b, O(b, 0.05), HYi(b) + 0.6), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(a, O(a, 0.05), HYi(a) + 5.2), z0, ins, null, [z0, z0, cb, ca]);
-            glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 6.4), Lw(a, O(a, 0.05), HYi(a) + 6.4), z0, ins, null, [ca, cb, z0, z0]); }
+            glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 0.6), Lw(b, O(b, 0.05), HYi(b) + 0.6), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(a, O(a, 0.05), HYi(a) + 5.2), z0, ins, [uv(a, sg, 0.6), uv(b, sg, 0.6), uv(b, sg, 5.2), uv(a, sg, 5.2)], [z0, z0, cb, ca]);
+            glo.quadO(Lw(a, O(a, 0.05), HYi(a) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 5.2), Lw(b, O(b, 0.05), HYi(b) + 6.4), Lw(a, O(a, 0.05), HYi(a) + 6.4), z0, ins, [uv(a, sg, 5.2), uv(b, sg, 5.2), uv(b, sg, 6.4), uv(a, sg, 6.4)], [ca, cb, z0, z0]); }
  } }
+      // svetleči zeleni znak nad vrati zasilnega izhoda (na 60 m, izmenično levo in desno), brez napisa
+      for (const [sg, e] of [[-1, 22.5], [1, 52.5]]) for (let s = sL0 + e - 60; s < s1 - 3; s += 60) if (s > s0 + 3) { const O = (k, w) => sg * ((sg < 0 ? T.bl[k] : T.br[k]) + 0.6 - w), k = T.idx(s), hx = Math.cos(T.hd[k]), hz = Math.sin(T.hd[k]), ins = Lw(k, 0, HYi(k) + 3.2);
+        const q = (u0, u1, h0, h1, w, c) => { const c0 = Lw(k, O(k, w), HYi(k)), f = (u, h) => [c0[0] + hx * u, c0[1] + h, c0[2] + hz * u]; lit.quadO(f(u0, h0), f(u1, h0), f(u1, h1), f(u0, h1), c, ins); };
+        q(-0.7, 0.7, 4.0, 4.6, 0.16, [0.12, 0.72, 0.4]); q(-0.45, 0.05, 4.1, 4.5, 0.18, [0.9, 1, 0.94]); q(0.2, 0.5, 4.22, 4.38, 0.18, [0.9, 1, 0.94]); }
       const add = (g, mat, cast, recv) => { const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
-      const tm = add(tun, new THREE.MeshLambertMaterial({ vertexColors: true }), false, true), tw = add(wal, new THREE.MeshLambertMaterial({ vertexColors: true }), true, true); tunM.push(tm.material, tw.material);
+      const tm = add(tun, new THREE.MeshLambertMaterial({ vertexColors: true }), false, true), tw = add(wal, new THREE.MeshLambertMaterial({ vertexColors: true, map: walT }), true, true); tunM.push(tm.material, tw.material);
       add(lit, new THREE.MeshBasicMaterial({ vertexColors: true }), false, false);
-      add(glo, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false, false);
+      add(glo, new THREE.MeshBasicMaterial({ vertexColors: true, map: walT, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false, false);
       // senco pokrova meče ta plast (tudi, ko pokrov zbledi), zato je pokrov sam ne; v barvnem prehodu je nevidna, zato se tam ne riše
       const sh = add(shd, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), true, false); sh.onBeforeRender = () => sh.geometry.setDrawRange(0, 0); sh.onAfterRender = () => sh.geometry.setDrawRange(0, Infinity);
       // pobočje sega ~10 m čez ustje, kamera je za avtom: pokrov ostane zbledel do 26 m za ustjem (Render), odmev (Sfx: test z rezervo m) neha ob ustju
