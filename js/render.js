@@ -8592,13 +8592,17 @@ const Render = (function () {
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); } else if (c.wreck) oldWheels(v, c, x, y, z, h);   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
     // the panes (Core.PANE: one whole pane a big knock, c.pane.out; a group broken the old way, c.winOut: all its panes; a car object with no
     // pane, the garage's: by its winOut alone). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
-    // frosted glass: its group's with the first of its panes; with Razbijanje · nov način too: the core's panes are the only way glass breaks
+    // frosted glass: its group's with the first of its panes; with Razbijanje · nov način too: the core's panes are the only way glass breaks.
+    // A car just put back on the road after a fall over the edge (c.falls): quietly, for what the fall cost it broke on the way down, so no
+    // shards on the road where it stands now (the numbers drawn all the same)
+    const bk = (c.falls || 0) > (v.falls0 || 0), pm0 = bk && particles.mute, xq0 = xQuiet; v.falls0 = c.falls || 0; if (bk) particles.mute = xQuiet = true;
     { const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, pb = v.paneB || (v.paneB = []);
       for (let i = 0; i < PL.length; i++) { const g = PL[i].g; if (pb[i] || !((po && po[i]) || c.winOut[g])) continue; pb[i] = 1;
         if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
         else if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } } }   // (a body with no cabin: the frosted pane)
     if (v.fp) fMirStep(v, c, x, y, z, h);   // (the ORKAN: its two mirrors' glass, K209)
     if (v.xp) { const K = v.xpK; if (K) for (const key in K) xtGlass(v, c, key, xpShare(c, K[key]), x, y, z, h, null); xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
+    if (bk) { particles.mute = pm0; xQuiet = xq0; }
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: the roofDmg rise into the roof field, every car's as the Kolibri's (the user's 1. 12.): a share of what is left, kind 3)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
     else { while (v.roofStep < 1 / ROOF_RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * ROOF_RS - 1e-9) { if (!rk) udRed(v, c, UD_STREHA); v.roofStep++; crumpleRoof(v, ROOF_RS); } }   // (in 20 steps, every car's as the Kolibri's (the user's 1. 12.): the roof a little more caved in with every 5 %)

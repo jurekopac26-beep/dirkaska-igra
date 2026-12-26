@@ -42,6 +42,8 @@ Popravek po pregledu (#2308, 8076688526). Večji trk (od 3 povprečnih naprej) r
 
 Preostalih devet (`lisica`, `gad`, `levk`, `gibon`, `pescenjak`, `formula`, `goljat`, `kamen`, `zrcalni`) do 25 povprečnih nikoli ne izgubi več šip naenkrat. Test gre po posameznem trku čez vseh 265 vozil s steklom (261 in 4 vozila prometa) z enakimi, mešanimi in naključnimi trki.
 
+Padec čez rob (Killarney): škodo padca avto dobi, ko ga igra vrne na cesto. Šipa, ki jo ta škoda razbije, je počila že med padanjem, zato ob vrnitvi na cesto ni drobcev ne v zraku ne na tleh (`updateParts`, `js/render.js`; test `padec`).
+
 ## Promet: avtobus in tovornjaki (#2098 K225b)
 
 Skupne lupine prometa (`rdBusGeo`, `rdTruckGeo`, `rdBoxTruckGeo`; seznami `PM_GEN[2/5/6].panes` v `js/core.js`): W vetrobran, R zadnja šipa, L1–L6 in D1–D6 stranske šipe od zadaj naprej, VL/VD šipi pri vozniku in vratih. Vsaka je svoj kos lupine (`aPart`), maska razbitih je `v.pn` (`aPane`), brez novega klica risanja. Udrtina spredaj (`v.ud`, #2297) in šipe imajo en seznam: šipa, ki jo v Realistični vzame udrtina, šteje za razbito. Slike: veja `slike/sipe/udrtina-vozila-b-2412`, orodje `tools/trki/sipe-promet-b.mjs`.
