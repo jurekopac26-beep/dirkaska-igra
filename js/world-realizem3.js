@@ -154,7 +154,7 @@
       '{ vec3 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; float l = dot( color, vec3( 0.3, 0.55, 0.15 ) ), c = 0.14 + 0.85 * ( 1.0 - smoothstep( 0.4, 0.62, l ) ) + 0.6 * smoothstep( 0.0, 0.06, color.g - color.r );',
       '  vK3n.w = 0.5 + 0.28 * sin( w.x * 0.13 + 2.1 * sin( w.z * 0.071 ) ) + 0.22 * sin( w.z * 0.21 + 1.7 * sin( w.x * 0.093 ) );',
       '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), smoothstep( 0.1, 0.22, ( color.r - color.b ) / max( color.r, 0.02 ) ) );',
-      '  vK3t = vec4( mix( color, vec3( 0.38, 0.4, 0.25 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), length( mvPosition.xyz ) ); }'].join('\n')); };
+      '  vK3t = vec4( mix( color, vec3( 0.34, 0.36, 0.255 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), length( mvPosition.xyz ) ); }'].join('\n')); };
   const K3_COMMON = [
     'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0;',
     // the ground: q metres on the plan, c how much of it is overgrown (the plants that show first are the tallest), d the distance; bare: the colour of the sand, plant: of the plants

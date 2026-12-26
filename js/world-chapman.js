@@ -294,23 +294,27 @@
     const g = new GB(), R = rng(760 + kind), rs = API.ROCK_SMOOTH;
     const dot = (x, y, z, r, col) => { const a = R() * TAU, c = Math.cos(a) * r, s = Math.sin(a) * r, A = [x + c, y, z + s], B = [x - s, y + r * 0.5, z + c], C = [x - c, y, z - s], D = [x + s, y + r * 0.5, z - c];   // (a flower head: a little tent of two faces, seen from above)
       g.triO(A, B, C, col, [x, y - 1, z]); g.triO(A, C, D, col, [x, y - 1, z]); };
-    if (kind === 0) {   // nine stems from a tight base, leaning out, olive with brown tips
-      const base = [0.36, 0.4, 0.2], tip = [0.6, 0.46, 0.26];
-      for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.6, lean = 0.12 + R() * 0.16, hh = 0.75 + R() * 0.25, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * 0.04, oz = Math.cos(a) * 0.04;
-        g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
-    } else if (kind === 1) {   // two soft grey-green lumps
-      API.ROCK_SMOOTH = true; const col = [0.47, 0.51, 0.35];
-      ico(g, 0, 0.42, 0, 0.47, 0.85, col, R, 0.3); ico(g, 0.3, 0.3, 0.12, 0.32, 0.8, [col[0] * 0.9, col[1] * 0.95, col[2] * 0.9], R, 0.35);
-    } else if (kind === 2) {   // a rounded bush, dark green, five pink-and-cream flower heads on top
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.48, 0.9, [0.33, 0.42, 0.26], R, 0.25);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R(), d = 0.16 + R() * 0.16; dot(Math.cos(a) * d, 0.8 + R() * 0.1, Math.sin(a) * d, 0.13, k % 2 ? [0.92, 0.5, 0.6] : [0.9, 0.66, 0.7]); }
+    // a narrow leaf or stem: one triangle from its foot (half width b) out by `out` and up to `up`, dark at the foot, light at the tip
+    const blade = (x, y, z, an, out, up, b, lo, hi) => { const c = Math.cos(an), s = Math.sin(an), u = [c * 0.5, 0.86, s * 0.5]; g.triON([x - s * b, y, z + c * b], [x + s * b, y, z - c * b], [x + c * out, up, z + s * out], u, u, u, [0, -3, 0], lo, lo, hi); };
+    // the leafy ends of a bush's twigs, n of them over the dome (its middle's height cy, half width r, half height ry)
+    const twigs = (n, cy, r, ry, len, b, lo, hi) => { for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, an = k * 2.4 + R() * 0.8, e = Math.sqrt(1 - t * t * 0.96), l = len * (0.7 + R() * 0.7), q = 0.8 + R() * 0.35; blade(Math.cos(an) * r * t * 0.9, cy + ry * e * 0.8, Math.sin(an) * r * t * 0.9, an, l * (0.35 + t * 0.75), cy + ry * e * 0.8 + l * (0.95 - t * 0.75), b * (0.8 + R() * 0.4), lo, hi.map(v => v * q)); } };
+    // a broken stone lying in the ground: five uneven sides, a smaller tilted top, every face its own shade
+    const stone = (x, z, r, h, wd, col) => { const lo = [], up = [], o = R() * TAU, tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5, sh = (k) => { const f = k * (0.9 + R() * 0.2); return col.map(v => v * f); };
+      for (let k = 0; k < 5; k++) { const a = o + (k + (R() - 0.5) * 0.6) / 5 * TAU, q = r * (0.82 + R() * 0.36), c = Math.cos(a) * q, d = Math.sin(a) * q * wd, f = 0.6 + R() * 0.24; lo.push([x + c, -0.07, z + d]); up.push([x + c * f, h * (0.85 + (c * tx + d * tz) / r + R() * 0.16), z + d * f]); }
+      for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; g.quadO(lo[k], up[k], up[j], lo[j], sh(0.8), [x, 0, z]); } for (let k = 1; k < 4; k++) g.triO(up[0], up[k], up[k + 1], sh(1.03), [x, -1, z]); };
+    if (kind === 0) {   // a clump of thin stems, the inner ones upright, the outer ones bent over, olive with straw-brown tips (nine broad ones read as an agave)
+      for (let k = 0; k < 28; k++) { const t = Math.sqrt((k + 0.4) / 28), an = k * 2.4 + R() * 0.7, q = R(); blade(Math.cos(an) * 0.1 * t, 0, Math.sin(an) * 0.1 * t, an, 0.06 + 0.42 * t * (0.7 + 0.6 * R()), 1.02 - 0.5 * t * t - 0.2 * R(), 0.024 + 0.014 * R(), [0.2, 0.225, 0.125], q < 0.5 ? [0.56, 0.47, 0.29] : [0.43, 0.45, 0.255]); }
+    } else if (kind === 1) {   // a twiggy grey-green shrub: a dark round heart, the leafy ends of its twigs standing out of it all over
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.36, 0, 0.42, 0.82, [0.33, 0.37, 0.245], R, 0.34);
+      twigs(24, 0.36, 0.44, 0.36, 0.24, 0.062, [0.25, 0.285, 0.185], [0.5, 0.535, 0.375]);
+    } else if (kind === 2) {   // a protea: a dark green bush of upright leathery leaves, four pink and cream flower heads among them
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.38, 0, 0.42, 0.88, [0.24, 0.31, 0.19], R, 0.28); twigs(20, 0.38, 0.43, 0.4, 0.25, 0.055, [0.2, 0.265, 0.155], [0.41, 0.49, 0.3]);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R(), d = 0.12 + R() * 0.2; dot(Math.cos(a) * d, 0.84 - d * 0.35 + R() * 0.08, Math.sin(a) * d, 0.07, k % 2 ? [0.78, 0.45, 0.5] : [0.8, 0.66, 0.6]); }
     } else if (kind === 3) { API.ROCK_SMOOTH = true; rock(g, 0, 0.3, 0, 0.6, 0.55, 0.5, 0, [0.62, 0.61, 0.58], R, 0.18); }
     else if (kind === 4) {   // three stones, sunk in the ground, each of another shape (three seven-sided lumps with a point on top read as the same
       // little pyramid everywhere): a rounded grey granite cobble, an angular block of ochre sandstone lying flat, a small round pebble
-      const C = [[0.56, 0.55, 0.52], [0.55, 0.48, 0.4], [0.48, 0.465, 0.445]], a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.05, 0, 0.2 + R() * 0.05, 0.62, C[0], R, 0.3);
-      box(g, Math.cos(a1) * 0.44, -0.06, Math.sin(a1) * 0.44, 0.3 + R() * 0.1, 0.2, 0.2 + R() * 0.06, R() * TAU, [C[1][0] * 0.82, C[1][1] * 0.82, C[1][2] * 0.82], C[1], true);
-      ico(g, Math.cos(a2) * 0.32, 0.02, Math.sin(a2) * 0.32, 0.1 + R() * 0.03, 0.65, C[2], R, 0.3);
+      const a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;   // (each five-sided and broken, in the ground: a box with sharp edges read as a plank)
+      stone(0, 0, 0.21, 0.15, 0.85, [0.53, 0.52, 0.49]); stone(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.1, 0.7, [0.5, 0.445, 0.375]); stone(Math.cos(a2) * 0.34, Math.sin(a2) * 0.34, 0.095, 0.07, 0.9, [0.47, 0.455, 0.435]);
     } else if (kind === 5) {   // a stone pine: a bent trunk that forks under the crown, a broad flat umbrella of five ragged lumps, each at its own height
       const limb = (a, b, ra, rb, n, c0, c1) => { const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d) || 1, u = [d[1], -d[0], 0], lu = Math.hypot(...u) || 1, U = u.map(v => v / lu), V = [(d[1] * U[2] - d[2] * U[1]) / l, (d[2] * U[0] - d[0] * U[2]) / l, (d[0] * U[1] - d[1] * U[0]) / l];
         const at = (o, r, k) => { const t = k / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r; return o.map((v, i) => v + U[i] * c + V[i] * s); }, m = a.map((v, i) => (v + b[i]) / 2); for (let k = 0; k < n; k++) g.quadO(at(a, ra, k), at(a, ra, k + 1), at(b, rb, k + 1), at(b, rb, k), null, m, null, [c0, c0, c1, c1]); };
@@ -318,13 +322,13 @@
       limb([0, -0.03, 0], K1, 0.036, 0.027, 5, B0, B0); limb(K1, K2, 0.027, 0.021, 4, B0, B1); for (const e of [[0.22, 0.71, 0.08], [-0.17, 0.7, 0.12], [-0.05, 0.69, -0.19]]) limb(K2, e, 0.016, 0.009, 3, B1, B1);
       API.ROCK_SMOOTH = true; for (const [x, y, z, r, f, c] of [[0.03, 0.8, 0.01, 0.25, 0.5, [0.33, 0.4, 0.215]], [0.25, 0.735, 0.09, 0.185, 0.52, [0.29, 0.36, 0.19]], [-0.19, 0.745, 0.15, 0.2, 0.46, [0.31, 0.375, 0.2]], [-0.1, 0.725, -0.2, 0.19, 0.5, [0.265, 0.34, 0.175]], [0.15, 0.765, -0.17, 0.155, 0.5, [0.3, 0.38, 0.2]]]) ico(g, x, y, z, r, f, c, R, 0.32);
     } else if (kind === 6) {   // a heath (erica) in flower: a low wide mat, dark green, its top sprinkled with small sprays of dusty pink (six broad magenta heads lay on it like a sticker)
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.22, 0, 0.5, 0.5, [0.37, 0.43, 0.27], R, 0.2);
-      const C = [[0.76, 0.42, 0.55], [0.62, 0.34, 0.47], [0.8, 0.54, 0.62], [0.68, 0.36, 0.55]];
-      for (let k = 0; k < 12; k++) { const a = k * 2.4 + R() * 0.5, d = 0.42 * Math.sqrt((k + 0.4) / 12), x = Math.cos(a) * d, z = Math.sin(a) * d, y = 0.47 - 0.75 * d * d, q = R() * TAU, r0 = 0.09 + 0.06 * R(), P = [0, 2.3, 4.1].map((u, i) => [x + Math.cos(q + u) * r0 * (i ? 1 : 1.5), y + (i ? 0 : 0.06), z + Math.sin(q + u) * r0 * (i ? 1 : 1.5)]);
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.2, 0, 0.46, 0.5, [0.29, 0.34, 0.2], R, 0.26); twigs(16, 0.2, 0.5, 0.2, 0.17, 0.05, [0.24, 0.285, 0.165], [0.42, 0.46, 0.29]);
+      const C = [[0.66, 0.42, 0.5], [0.55, 0.34, 0.43], [0.7, 0.53, 0.57], [0.6, 0.38, 0.5]];
+      for (let k = 0; k < 14; k++) { const a = k * 2.4 + R() * 0.5, d = 0.44 * Math.sqrt((k + 0.4) / 14), x = Math.cos(a) * d, z = Math.sin(a) * d, y = 0.46 - 0.75 * d * d, q = R() * TAU, r0 = 0.045 + 0.035 * R(), P = [0, 2.3, 4.1].map((u, i) => [x + Math.cos(q + u) * r0 * (i ? 1 : 1.5), y + (i ? 0 : 0.05), z + Math.sin(q + u) * r0 * (i ? 1 : 1.5)]);
         g.triO(P[0], P[1], P[2], C[k & 3], [x, y - 1, z]); }
     } else {   // a pincushion bush (leucospermum) in flower: a green dome, round orange and yellow heads on top
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.36, 0, 0.44, 0.8, [0.38, 0.46, 0.28], R, 0.22);
-      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, d = 0.14 + R() * 0.2; dot(Math.cos(a) * d, 0.66 + R() * 0.08, Math.sin(a) * d, 0.12, k % 3 ? [0.98, 0.56, 0.12] : [0.98, 0.82, 0.18]); }
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.34, 0, 0.4, 0.8, [0.3, 0.365, 0.21], R, 0.26); twigs(18, 0.34, 0.42, 0.32, 0.2, 0.05, [0.25, 0.31, 0.175], [0.45, 0.52, 0.32]);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.5, d = 0.12 + R() * 0.22; dot(Math.cos(a) * d, 0.7 - d * 0.3 + R() * 0.06, Math.sin(a) * d, 0.07, k % 3 ? [0.86, 0.5, 0.17] : [0.85, 0.7, 0.24]); }
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -351,8 +355,8 @@
     } else {
       if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);   // (very: a stone pine's trunk and one flat dome, beyond ~170 m on the highest detail only)
       // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
-      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.3, 0.375, 0.2], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.39, 0.44, 0.29], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.36, 0.2], [0.62, 0.46, 0.42]]
-        : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.24, 0.32, 0.18], [0.56, 0.37, 0.44]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.4, 0.22], [0.72, 0.52, 0.18]];
+      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.3, 0.375, 0.2], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.39, 0.44, 0.29], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.335, 0.2], [0.42, 0.4, 0.3]]
+        : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.27, 0.325, 0.19], [0.45, 0.37, 0.34]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.37, 0.21], [0.54, 0.47, 0.23]];
       const ring = (y, k0, ph) => { const L = []; for (let k = 0; k < 5; k++) { const a = (k + ph) / 5 * TAU + (R() - 0.5) * 0.3, q = rr * k0 * (0.88 + R() * 0.24); L.push([cx + Math.cos(a) * q, cy + y * ry, cz + Math.sin(a) * q]); } return L; };
       const lo = ring(-0.75, 0.78, 0), mi = ring(0.3, 0.98, 0.5), top = [cx, cy + ry * 1.02, cz], inn = [cx, cy, cz];
       const nn = (p) => { const x = (p[0] - cx) / rr, y = (p[1] - cy) / ry * (rr / ry), z = (p[2] - cz) / rr, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -599,7 +603,9 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
             const sv = (q, e) => onBr[i] ? sc : sc.map((v, k) => v * (0.8 + 0.34 * rpHash(q, 141 + si + e) + (e ? [0.3, 0.24, 0.14][k] : 0)));   // (the shoulder's gravel: patchy, paler and sandier towards the verge)
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sv(i, 0), sv(i, 2), sv(j, 2), sv(j, 0)], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            { const mix = (A, B) => A.map((v, k) => (v + B[k]) / 2), row = (q, c, id) => { const u = onBr[q] ? 0 : rpHash(id, 193 + si), e = 0.02 + 0.24 * u * u, m = 0.2 + 0.2 * rpHash(id, 195 + si), G = onBr[q] ? sc : [0.69, 0.625, 0.53].map(v => v * (0.93 + 0.17 * rpHash(id, 141 + si))), O = onBr[q] ? sc : c[0]; return [Pt(q, side * (w - e), 0.027), Pt(q, side * (w + m), -0.004), Pt(q, side * (w + sw), -0.02), G, G.map((v, k) => lerp(v, O[k], 0.35)), O]; };
+              const L = [row(i, ci, 2 * i), row(j, cj, 2 * j)]; if (LOD.tier > 1) L.splice(1, 0, row(i, ci, 2 * i + 1).map((v, k) => mix(v, row(j, cj, 2 * i + 1)[k])));
+              for (let t = 0; t + 1 < L.length; t++) for (let k = 0; k < 2; k++) { const A = L[t], B = L[t + 1]; gv.quadUp(A[k], A[k + 1], B[k + 1], B[k], [A[k + 3], A[k + 4], B[k + 4], B[k + 3]], [wuv(A[k]), wuv(A[k + 1]), wuv(B[k + 1]), wuv(B[k])]); } }
             const W0 = pk[si][i], W1 = pk[si][j];
             if (W0 > 0 || W1 > 0) { /* a pull-in: no gutter (its gravel: the verge's colour, vc) */ }
             else if (gut[si][i] && gut[si][j]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade; stained, sand lying in it, its rims broken, both its ends under the gravel)
@@ -1383,7 +1389,7 @@
     crowdFinish(CR, root, out);
     /* the fynbos shrubs of the roadside bands (js/world-chase-bt15.js, -bt25.js, -bt71.js) were six-sided cones: from the camera behind
        the car pointed pyramids, all of one shape. Here each is a low rounded bush: a dark twiggy heart
-       and round it sprays of narrow leaves in two rings and a few on top, that lean out and break its outline (a closed shell read as a mossy stone), in
+       and all over it the leafy ends of its twigs, that lean out and break its outline (a closed shell read as a mossy stone), in
        three builds (round, wide and flat, taller) and sizes by its place. The silvery and grey ones are held down to the dusty olive-grey
        of the real leaves: in the sun they went a pale mint. One R() as the cone. */
     const chLeaf = col => { const k = Math.min(1, 0.45 / ((col[0] + col[1] + col[2]) / 3)); return [col[0] * k * 1.02, col[1] * k, Math.min(col[2] * k * 0.9, col[1] * k * 0.68)]; };
@@ -1396,18 +1402,20 @@
       const nB = m + 1, sm = m > 3 ? 1 : 0.8, ax = [x, y + hh * 0.7, z], ca = sh(0.72, h1), B = [];   // (the dark twiggy heart, low and mostly hidden)
       for (let i = 0; i < nB; i++) { const q = rpHash(ix + i * 3, iz - i), a = rot + (i + (q - 0.5) * 0.5) / nB * TAU, f = 0.62 + 0.2 * q; B.push([x + Math.cos(a) * ww * f, y - 0.08, z + Math.sin(a) * ww * f]); }
       for (let i = 0; i < nB; i++) { const p = B[i], q = B[(i + 1) % nB]; g.triON(p, ax, q, nor(p, 0.35), [0, 1, 0], nor(q, 0.35), inn, sh(0.45, h0), ca, sh(0.45, h1)); }
-      // (the crown: sprays of leaves in two rings and a few on top, each a narrow blade that leans out, dark at its foot and light at its tip)
-      for (const [k, r0, r1, y0, y1, bw] of [[m * 2 - 1, 0.3, 1.02, 0.22, 0.42, 0.27], [m + 1, 0.12, 0.74, 0.5, 0.88, 0.26], [m - 2, 0.02, 0.36, 0.66, 1.12, 0.22]]) for (let i = 0; i < k; i++) {
-        const q = rpHash(ix + 13 * i + k, iz - 9 * i), p = rpHash(iz + 17 * i, ix + 3 * k), a = rot + (i + 0.7 * q) / k * TAU, c = Math.cos(a), s = Math.sin(a), a0 = ww * r0, a1 = ww * r1 * (0.8 + 0.4 * p), b = ww * bw * (0.8 + 0.5 * q) * sm, ya = y + hh * y0, yb = y + hh * y1 * (0.8 + 0.4 * q), u = nor([x + c * a1, yb, z + s * a1], 0.7), l0 = sh(0.62, q), l1 = sh(1.24, p);
-        g.triON([x + c * a0 - s * b, ya, z + s * a0 + c * b], [x + c * a0 + s * b, ya, z + s * a0 - c * b], [x + c * a1, yb, z + s * a1], u, u, u, [x, y - 3, z], l0, l0, l1); }
+      // (the crown: leafy ends of twigs all over the dome, each narrow at its stem and wide and uneven at its end; pointed blades in rings read as a star from above)
+      const n = m * (LOD.tier > 1 ? 7 : 4), bw = LOD.tier > 1 ? 0.17 : 0.23;
+      for (let i = 0; i < n; i++) {
+        const q = rpHash(ix + 13 * i + n, iz - 9 * i), p = rpHash(iz + 17 * i, ix + 3 * i), t = Math.sqrt((i + 0.6) / n), a = rot + i * 2.4 + (q - 0.5) * 0.8, c = Math.cos(a), s = Math.sin(a), a0 = ww * 0.5 * t, a1 = ww * (0.14 + 0.8 * t) * (0.84 + 0.32 * p), b = ww * bw * (0.8 + 0.6 * q) * sm;
+        const dm = hh * Math.sqrt(1 - 0.84 * t * t), yb = y + dm * (0.86 + 0.34 * q), A = [x + c * a1 - s * b, yb + hh * 0.12 * (p - 0.5), z + s * a1 + c * b], B1 = [x + c * a1 * 0.86 + s * b, yb - hh * 0.1 * p, z + s * a1 * 0.86 - c * b], F = [x + c * a0, y + dm * 0.5, z + s * a0];
+        g.triON(F, A, B1, nor(F, 0.7), nor(A, 0.7), nor(B1, 0.7), [x, y - 3, z], sh(0.42, q), sh(1.12, p), sh(0.86, q)); }
     };
     /* the restio tufts of the same bands were five-sided cones, brown pyramids from above: a clump of thin stems that lean out from one
        root, each of its own length, dark at the root and straw at the tip. One R() as the cone */
     const chSnop = (g, x, y, z, w, h, col, R) => {
-      const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), n = 5, under = [x, y - 3, z], c0 = chLeaf(col), lo = [c0[0] * 0.55, c0[1] * 0.58, c0[2] * 0.52];
+      const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), n = LOD.tier > 1 ? 17 : 8, under = [x, y - 3, z], c0 = chLeaf(col), lo = [c0[0] * 0.55, c0[1] * 0.58, c0[2] * 0.52];
       if (rpHash(ix + 3, iz + 8) < 0.3) return; w *= 1.18;   // (three in ten left out, the others fuller)
-      for (let i = 0; i < n; i++) { const q = rpHash(ix + 5 * i, iz - i), p = rpHash(iz - 3 * i, ix + i), a = rot + (i + (q - 0.5) * 0.7) / n * TAU, c = Math.cos(a), s = Math.sin(a), b = w * (0.2 + 0.1 * p), l = w * (0.75 + 0.75 * p), f = 0.95 + 0.35 * q, u = [c * 0.45, 0.87, s * 0.45], hi = [c0[0] * f, c0[1] * f, c0[2] * f * 0.95];
-        g.triON([x - s * b, y - 0.04, z + c * b], [x + s * b, y - 0.04, z - c * b], [x + c * l, y + h * (1.1 - 0.5 * p), z + s * l], u, u, u, under, lo, lo, hi); }
+      for (let i = 0; i < n; i++) { const q = rpHash(ix + 5 * i, iz - i), p = rpHash(iz - 3 * i, ix + i), a = rot + i * 2.4 + (q - 0.5) * 0.9, c = Math.cos(a), s = Math.sin(a), b = w * (n > 8 ? 0.055 : 0.09) * (0.8 + 0.5 * q), l = w * (0.12 + 0.72 * p * p + 0.1 * q), f = 0.95 + 0.35 * q, u = [c * 0.45, 0.87, s * 0.45], hi = i & 1 ? [0.56 * f, 0.47 * f, 0.3 * f] : [c0[0] * f * 1.2, c0[1] * f * 1.15, c0[2] * f * 1.1];
+        g.triON([x - s * b, y - 0.04, z + c * b], [x + s * b, y - 0.04, z - c * b], [x + c * l, y + h * (1.35 - 0.55 * p), z + s * l], u, u, u, under, lo, lo, hi); }
     };
     // the soft patches of sand and litter of the same bands: most of the way to the ground's own colour there (on the shaded slopes and at night each lay as a pale round sticker)
     const chTla = (col, x, z) => { const c = chGCol(x, z); return [lerp(col[0], c[0] * 0.92, 0.65), lerp(col[1], c[1] * 0.92, 0.65), lerp(col[2], c[2] * 0.92, 0.65)]; };
@@ -1454,6 +1462,7 @@
         for (const o of L) { const far = (o.x - v.x) ** 2 + (o.z - v.z) ** 2 > o.R; if (far) { if (o.m.visible) { o.m.visible = false; o.off = true; } } else if (o.off) { o.m.visible = true; o.off = false; } } };
     }
     if (opts.tier > 1) API.ownRnd(() => { 
+      root.traverse(m => { if (m.isMesh && m.userData.rob && m.material.vertexColors && !m.material.transparent) m.material = pMat; });   // (the bands' plants with the leaves of this track's own: theirs is the same material without them)
       chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
       chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
