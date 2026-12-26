@@ -363,7 +363,7 @@
       if (melt) sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n#ifdef USE_FOG\n  if ( fogDepth > uKlA.y && fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) < ( fogDepth - uKlA.y ) / ( uKlA.z - uKlA.y ) ) discard;\n#endif'); };
     m.customProgramCacheKey = () => key;
   }
-  function klValley(V, def, air) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth
+  function klValley(V, def, air, own) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth (own: out.ownTex)
     const P = API.VR, Q = P.D, L = P.L, lo = LOD.tier === 0, tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     // the slope at every node of the elevation model, and how hollow the ground is there (the gullies darker, the ribs paler)
     const nx = Q.nx, nz = Q.nz, h = klSoft(P), A = new Uint8Array(nx * nz * 4), at = (i, j) => h[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)];
@@ -375,6 +375,7 @@
     for (let j = 0; j < lz; j++) for (let i = 0; i < lx; i++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = CH[P.lc[clamp(j + b, 0, lz - 1) * lx + clamp(i + a, 0, lx - 1)]]; if (c != null) B[(j * lx + i) * 4 + c] += W[a + 1] * W[b + 1] * 15; }
     const U = { tN: { value: tex(A, nx, nz) }, tL: { value: tex(B, lx, lz) }, tP: { value: klPat() }, tC: { value: klCrowns(lo ? 256 : 512) }, uCam: { value: new THREE.Vector3() }, uKR: { value: new THREE.Vector2(196, 260) }, uHz: { value: new THREE.Color(0xc4d0de) }, uAir: air, uFg: { value: new THREE.Vector3(56, 231, 0) },
       uDem: { value: new THREE.Vector4(Q.x0 - Q.cell / 2, Q.z0 - Q.cell / 2, 1 / (nx * Q.cell), 1 / (nz * Q.cell)) }, uLc: { value: new THREE.Vector4(L.x0, L.z0, 1 / (lx * L.cell), 1 / (lz * L.cell)) } };
+    own.push(U.tN.value, U.tL.value, U.tC.value);   // (made for this build and only in the uniforms, where Render does not look: freed with the scenery)
     let far = 271; const vis = (def.megla && def.megla.vid) || 23, m = new THREE.MeshLambertMaterial({ fog: false, color: new THREE.Color(0.5, 0.4, 0.3) }), mesh = V.mesh, g = mesh.geometry, au = UNS !== 'summer';   // (the colour is not drawn: it is earth, which winter's season code snows over, and kWi reads the snow from it)
     m.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRim;\nuniform vec3 uCam;\nuniform vec2 uKR;\nvarying vec3 vKW;\nvarying float vKr;')
@@ -1733,7 +1734,8 @@
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     const AIR = UNK ? { value: new THREE.Vector3(0.17, 150, 192) } : null;   // (per km; the plants melt away between these two distances)
     if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, AIR, pl); } }); }
-    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
+    if (UNK) out.ownTex.push(klGround(), klCliff(), klPat(), klTurf(), klBlades());   // (kept between the builds, but in the uniforms, where Render does not look: off the GPU with the scenery, up again at the next build)
+    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
   }
 
