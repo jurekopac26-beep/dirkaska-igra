@@ -1,21 +1,21 @@
 {
  "sim": {
   "hakone/race/cs": {
-   "digest": "4ef87b7340a0a887ea85ce32",
-   "lead": 2015.2,
+   "digest": "729c586de7ad2059d84879ab",
+   "lead": 2008.7,
    "car0": [
-    -1645.2,
-    -9.56
+    -1334.1,
+    22.2
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.06,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/demo/cs": {
-   "digest": "5dd33880455587d8b4660b6f",
+   "digest": "75b1d5bbaf92fc947f853516",
    "lead": 2154.3,
    "car0": [
     -1750.27,
@@ -43,57 +43,57 @@
    }
   },
   "hakone/crash/cs": {
-   "digest": "5501128d6cdd16b1b402fc2d",
-   "lead": 1991.1,
+   "digest": "a07ff5f743a13281a85ea95c",
+   "lead": 1994.9,
    "car0": [
-    -1637.31,
-    46.73
+    -1636.68,
+    38.83
    ],
    "cover": {
-    "dmg": 0.63,
+    "dmg": 0.62,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/formula/cs": {
-   "digest": "98041cddc89e73ebdf463561",
+   "digest": "1f5a3808541be7e30b6dbc9d",
    "lead": 2256.4,
    "car0": [
-    -1655.8,
-    -104.82
+    -1641.08,
+    -73.15
    ],
    "cover": {
-    "dmg": 0.84,
-    "loose": 5,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/lm/cs": {
-   "digest": "cb10ecff29cd1d7eadc07de8",
-   "lead": 2214.8,
+   "digest": "767b8aceb12d2ff63f53fa76",
+   "lead": 2222.6,
    "car0": [
-    -1640.95,
-    -70.52
+    -1695.81,
+    -117.35
    ],
    "cover": {
     "dmg": 1,
-    "loose": 9,
+    "loose": 7,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/car/cs": {
-   "digest": "370441d4a8d8f97a8ff9ae46",
-   "lead": 1993.7,
+   "digest": "28f9cff13ce7774d6a50c800",
+   "lead": 1992.6,
    "car0": [
-    -1543.75,
-    82.62
+    -1622.17,
+    63.08
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 9,
+    "dmg": 0.77,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "hakone/cs": {
    "finished": 21,
    "cars": 21,
-   "winner": 791.15,
+   "winner": 789,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0776a420a2e9749f0af585c2"
+   "digest": "ea65bc57b882d8303b4a659c"
   },
   "hakone/cs/rain": {
    "finished": 21,
    "cars": 21,
-   "winner": 952.98,
+   "winner": 953.64,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "aa689c401eb43d284ebc5269"
+   "digest": "3586db3c396f23f0297fc7af"
   },
   "hakone/cs/formula": {
    "finished": 21,
    "cars": 21,
-   "winner": 721.28,
-   "spins": 0,
-   "walls": 2,
-   "rescues": 0,
-   "nan": false,
-   "digest": "1b6472f774cdbb0dbc698a4a"
-  },
-  "hakone/cs/lm": {
-   "finished": 21,
-   "cars": 21,
-   "winner": 730.05,
+   "winner": 721.17,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "520e3a828e0a522b122aca55"
+   "digest": "b16c730c7c7ce03233457ee8"
+  },
+  "hakone/cs/lm": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 730.25,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "4d2079c01c24d4355c9dc66f"
   },
   "hakone/cs/car": {
    "finished": 21,
    "cars": 21,
-   "winner": 822.68,
-   "spins": 2,
-   "walls": 2,
+   "winner": 822.91,
+   "spins": 0,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a18674f7d20c1307c8a0d757"
+   "digest": "d49ea978addbc5d166e81b50"
   }
  },
  "world": {

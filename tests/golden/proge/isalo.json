@@ -1,7 +1,7 @@
 {
  "sim": {
   "isalo/race/cs": {
-   "digest": "ec098eb7dc937a552f1816d5",
+   "digest": "cf28ea296144a5e9f0f3f157",
    "lead": 2626.5,
    "car0": [
     -2203.28,
@@ -43,11 +43,11 @@
    }
   },
   "isalo/crash/cs": {
-   "digest": "f00a860135958d8592cdf19b",
-   "lead": 2615.1,
+   "digest": "c7bf84f558292292aee0aa79",
+   "lead": 2618.9,
    "car0": [
-    -2207.28,
-    1307.34
+    -2224.58,
+    1316.56
    ],
    "cover": {
     "dmg": 0.61,
@@ -57,43 +57,43 @@
    }
   },
   "isalo/formula/cs": {
-   "digest": "820b94bf2bead90f7ff82900",
-   "lead": 2679.6,
+   "digest": "037e84f6c9bc7205d2622dfd",
+   "lead": 2680.1,
    "car0": [
-    -2241.98,
-    1333.4
+    -2243.48,
+    1344.82
    ],
    "cover": {
-    "dmg": 0.75,
+    "dmg": 0.71,
     "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isalo/lm/cs": {
-   "digest": "ab8766a451785926c11375f7",
-   "lead": 2671.1,
+   "digest": "90afa0389cec145ce2d07019",
+   "lead": 2672.4,
    "car0": [
-    -2262.09,
-    1352.9
+    -2262.9,
+    1353.98
    ],
    "cover": {
     "dmg": 1,
-    "loose": 9,
+    "loose": 7,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isalo/car/cs": {
-   "digest": "b279d565d668818458ed4e0e",
-   "lead": 2603.2,
+   "digest": "9579fad55e0a257e13643492",
+   "lead": 2611.8,
    "car0": [
-    -2140.26,
-    1233.38
+    -2206.54,
+    1302.55
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 12,
+    "dmg": 0.47,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "38aa27d4d347e6cdb76e12c0"
+   "digest": "974e86402325cd19846981ee"
   },
   "isalo/cs/rain": {
    "finished": 13,
@@ -128,17 +128,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c8fc1d092a9869222ce35660"
+   "digest": "c5fc7a885eb3c120aa27be54"
   },
   "isalo/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 42.45,
+   "winner": 42.44,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "af4008e44c8ee151177ddfb1"
+   "digest": "02b6f48ce1aebaa2f10c7cb4"
   },
   "isalo/cs/car": {
    "finished": 13,

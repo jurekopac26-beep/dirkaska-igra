@@ -1,7 +1,7 @@
 {
  "sim": {
   "killar/race/cs": {
-   "digest": "5c155f04385445e9f6cd509c",
+   "digest": "06f0c7a85df69a942dbbc7c1",
    "lead": 1899.4,
    "car0": [
     -1264.56,
@@ -15,7 +15,7 @@
    }
   },
   "killar/demo/cs": {
-   "digest": "5acb6832eda40820ea8e41ba",
+   "digest": "10d4b14adb831faa6c07cde6",
    "lead": 2055.9,
    "car0": [
     -1405.11,
@@ -43,53 +43,53 @@
    }
   },
   "killar/crash/cs": {
-   "digest": "7b8eddbff17eea9d6a572456",
+   "digest": "fb61162e0068fd1bd00de53f",
    "lead": 1899.2,
    "car0": [
-    -1133.03,
-    -1006.25
+    -1222.67,
+    -1055.24
    ],
    "cover": {
-    "dmg": 0.73,
+    "dmg": 0.69,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "killar/formula/cs": {
-   "digest": "68d1ab5651a7b7965de06933",
+   "digest": "edd43a87db415e5db004a9f8",
    "lead": 1876.5,
    "car0": [
-    -1170.28,
-    -1026.67
+    -1230.84,
+    -1055.84
    ],
    "cover": {
-    "dmg": 0.49,
+    "dmg": 0.44,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "killar/lm/cs": {
-   "digest": "cf12794e0bbc8aec60cffc42",
+   "digest": "49e3a36c9806ce9185984af1",
    "lead": 1851.7,
    "car0": [
-    -1144.72,
-    -1014.45
+    -1136.85,
+    -1012.32
    ],
    "cover": {
     "dmg": 0.39,
-    "loose": 4,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "killar/car/cs": {
-   "digest": "d3a08db7b053226d2c16b84a",
+   "digest": "2e7747eceae98cae7715ae4b",
    "lead": 1899.2,
    "car0": [
-    -1147.55,
-    -1015.5
+    -1148.04,
+    -1016.4
    ],
    "cover": {
     "dmg": 0.6,
@@ -103,12 +103,12 @@
   "killar/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 130.01,
+   "winner": 130.68,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fc9a181350e9bab6c7fc890a"
+   "digest": "0d9b8670815e9ffcbb718a88"
   },
   "killar/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "167dd88edf3beb325e4dc8c0"
+   "digest": "c149f7eb74a19c2194c20e50"
   },
   "killar/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e0e487bbdfd1e3f2f81755c1"
+   "digest": "b4dfcc21e433c16f40f888f0"
   },
   "killar/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "18d24b54336aacd327bcc097"
+   "digest": "0d944b7b54ded1eb6db40bd6"
   },
   "killar/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "daa06e745eb633e51292f482"
+   "digest": "e2b6c2f87b7c231e27fb1676"
   }
  },
  "world": {

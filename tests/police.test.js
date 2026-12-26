@@ -14,7 +14,9 @@ const { DT, seeded } = require('./lib/sim.js');
 const { policeOpts, finite, since, autoRun, sideRun } = require('./lib/police.js');
 
 const C = loadCore();
-const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
+const CV = +process.env.POLICE_CV || 1; C.setTest(CV !== 1 ? { cv: CV, pull: 0 } : { pull: 0 });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
+// (pull 0: »Samo moj avto«: the player here is the autopilot standing in for a driver who steers against a bent car; with the steering pull on it
+// too (the default since 17. 11. 2026) it is caught sooner: 2 of 3 whole runs busted, heat 2.8 in the first. The pull itself: poskodbe.test.js)
 // The push from behind in Realistična (cv 6): the bounce is by the closing speed (KV.real e0 0.3, e1 0.03, eV 10: at the 10 m/s here e = 0.134,
 // so the two part at up to 1.34 m/s, 1.27 measured a step later; the old contact has none, under 1 m/s): there the check asks for under 1.5 m/s
 // The whole runs on autopilot and the side road in Realistična (the user's decision of 23. 12. 2026, #1627: the new knocks in the run from the
@@ -364,7 +366,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
 if (CV === 1) {
   const WAS = { 'cv 1, 3504 m': '5ad959e470a46fda', 'cv 1, 3928 m': '5e0aca93e4b12acb', 'cv 5, 3504 m': '5ad959e470a46fda', 'cv 5, 3928 m': '5e0aca93e4b12acb' };
   const run = (cv, at) => {
-    C.setTest({ cv });
+    const xr = { ...C.XR }; C.setTest({ cv }); C.setCrash({ ...xr, net: 1 });   // (net 1: M3's shared blow into a wall off (in every version, the user's decision of 17. 11. 2026), here only Trki C's driving is compared)
     try {
       Math.random = seeded(3);
       const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
@@ -382,7 +384,7 @@ if (CV === 1) {
         inMax = Math.max(inMax, pol.cars.filter(c => c.q.k === K && c.pol.mode === 'chase').length);
       }
       return { odtis: h.digest('hex').slice(0, 16), inMax, blk, busted: pol.busted };
-    } finally { Math.random = orig; C.setTest(null); }
+    } finally { Math.random = orig; C.setTest(null); C.setCrash(xr); }
   };
   const got = {}; for (const key of Object.keys(WAS)) { const m = /^cv (\d), (\d+) m$/.exec(key); got[key] = run(+m[1], +m[2]); }
   if (process.env.POLICE_ODTIS) console.log(JSON.stringify(Object.fromEntries(Object.keys(got).map(k => [k, got[k].odtis]))));

@@ -1,11 +1,11 @@
 {
  "sim": {
   "zurich/race/cs": {
-   "digest": "60fc10d4009ba909e5db59d3",
-   "lead": 2421.9,
+   "digest": "d049fde4feb8d0c5e284e9d0",
+   "lead": 2430.4,
    "car0": [
-    1342.76,
-    -487.16
+    1371.68,
+    -522.67
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "zurich/demo/cs": {
-   "digest": "7db18bbf86be0300d60d6805",
+   "digest": "7ea8002e2352b3871cd6d248",
    "lead": 2520.7,
    "car0": [
     1308.61,
@@ -43,39 +43,39 @@
    }
   },
   "zurich/crash/cs": {
-   "digest": "38942af8a38e899ff6db7f61",
-   "lead": 2412.4,
+   "digest": "ac4f81164f8d06f68fef746b",
+   "lead": 2412.3,
    "car0": [
-    1299.46,
-    -437.44
+    1313.73,
+    -450.21
    ],
    "cover": {
-    "dmg": 0.54,
-    "loose": 2,
+    "dmg": 0.47,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "zurich/formula/cs": {
-   "digest": "4cb45c92d48664fabb278fe5",
-   "lead": 2702.9,
+   "digest": "c7e4cb56adac55adf59163d3",
+   "lead": 2707.6,
    "car0": [
-    1236.4,
-    -670.82
+    1232.71,
+    -666.32
    ],
    "cover": {
-    "dmg": 0.26,
+    "dmg": 0.3,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "zurich/lm/cs": {
-   "digest": "c0fe3f444ec6de648c27049b",
-   "lead": 2680.2,
+   "digest": "1fbee672ed5d8a8bfffab68d",
+   "lead": 2687.1,
    "car0": [
-    1266.35,
-    -679.84
+    1246.66,
+    -677.18
    ],
    "cover": {
     "dmg": 0.22,
@@ -85,14 +85,14 @@
    }
   },
   "zurich/car/cs": {
-   "digest": "52a91c6171ed0c77dff33e45",
-   "lead": 2418.1,
+   "digest": "304233905d00b16836e2a802",
+   "lead": 2417.7,
    "car0": [
-    1342.38,
-    -488.34
+    1338.82,
+    -482.99
    ],
    "cover": {
-    "dmg": 0.52,
+    "dmg": 0.46,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "zurich/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 359.72,
+   "winner": 359.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b5a5cef572a275789b68b578"
+   "digest": "3855739a66049508db566abb"
   },
   "zurich/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 423.89,
+   "winner": 423.19,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "425bb40c4a301eeb0f4447bc"
+   "digest": "4bf185242d4ea684242a41ad"
   },
   "zurich/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 320.47,
+   "winner": 319.78,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "be8cde0cf985bb9d7aea3849"
+   "digest": "61b101457fc4858b87bb19f5"
   },
   "zurich/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 320.97,
+   "winner": 322.49,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ec667ea91bd003fb84e415d4"
+   "digest": "9aab3d31da55e740ddc1bc1c"
   },
   "zurich/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 349.64,
+   "winner": 349.67,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d9f12205e50e03517662522c"
+   "digest": "37c8d3b8be1e94b6793f1265"
   }
  },
  "world": {

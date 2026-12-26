@@ -1,11 +1,11 @@
 {
  "sim": {
   "izoard/race/cs": {
-   "digest": "15aa6e44fcce01d6934c4ac1",
-   "lead": 1400.3,
+   "digest": "c510cb473a2b5b02bcc637a5",
+   "lead": 1400.6,
    "car0": [
-    29.28,
-    443.48
+    47.23,
+    485.94
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "izoard/demo/cs": {
-   "digest": "67cdfb6e092f19d435a691a6",
+   "digest": "4a5e0c9f446b1bead20ed7fb",
    "lead": 1456.6,
    "car0": [
     144.85,
@@ -43,57 +43,57 @@
    }
   },
   "izoard/crash/cs": {
-   "digest": "aabf8ccc1e49b202c8ac6c1d",
-   "lead": 1393,
+   "digest": "011848de6c46128d1d61bd60",
+   "lead": 1393.6,
    "car0": [
-    11.33,
-    396.51
+    1.62,
+    375.73
    ],
    "cover": {
-    "dmg": 0.63,
+    "dmg": 0.58,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "izoard/formula/cs": {
-   "digest": "af1fa324101ec080f5f15a18",
-   "lead": 1449.1,
+   "digest": "a2c83a0c1b783bddf0ec4bbb",
+   "lead": 1448.1,
    "car0": [
-    66.9,
-    536.5
+    51.31,
+    510.54
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "izoard/lm/cs": {
-   "digest": "7f0b110a213783f538b1cce4",
-   "lead": 1443.2,
+   "digest": "2a1da40c7a84a1578ff1e4f4",
+   "lead": 1443.1,
    "car0": [
-    93.94,
-    527.78
+    75.3,
+    535.86
    ],
    "cover": {
-    "dmg": 0.91,
-    "loose": 4,
+    "dmg": 0.89,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "izoard/car/cs": {
-   "digest": "8938819f6783f986198debc0",
+   "digest": "603aac3b4e1ddbdfeacf4dbb",
    "lead": 1388.5,
    "car0": [
-    -13.43,
-    346.9
+    -12.53,
+    341.71
    ],
    "cover": {
-    "dmg": 0.93,
-    "loose": 6,
+    "dmg": 0.95,
+    "loose": 4,
     "rescues": 1,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "izoard/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 191,
+   "winner": 190.77,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7290b3ca15cdccaa5937b7d0"
+   "digest": "96fa45a63ce658f8aee693eb"
   },
   "izoard/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 225.61,
+   "winner": 226.4,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a4da2dcbf61bacf69fa26406"
+   "digest": "a354c0e0d44c6121fc57bd38"
   },
   "izoard/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 176.85,
+   "winner": 176.81,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9baf86368a09d7d508a8778b"
+   "digest": "363b46fbb9ed58f688ac32f2"
   },
   "izoard/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.39,
-   "spins": 0,
-   "walls": 1,
-   "rescues": 0,
-   "nan": false,
-   "digest": "6f3a2b3e95707c8e8879f8ed"
-  },
-  "izoard/cs/car": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 191.93,
+   "winner": 179.5,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "01c4e15053d4f9e5b35f3704"
+   "digest": "f46abd79ebc872d28a597a7c"
+  },
+  "izoard/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 191.94,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "3b6ecde651860c2f44e6771a"
   }
  },
  "world": {

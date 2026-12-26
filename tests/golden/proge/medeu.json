@@ -1,11 +1,11 @@
 {
  "sim": {
   "medeu/race/cs": {
-   "digest": "29ef3e88d010593bd72ceb06",
-   "lead": 1996.4,
+   "digest": "a68f486586e74aef21575c35",
+   "lead": 1996.3,
    "car0": [
-    169.12,
-    795.27
+    168.29,
+    796.81
    ],
    "cover": {
     "dmg": 0,
@@ -43,25 +43,25 @@
    }
   },
   "medeu/crash/cs": {
-   "digest": "b92f4d70a442857cb595f926",
+   "digest": "a89646c30554f18337c63c87",
    "lead": 1965.9,
    "car0": [
-    76.27,
-    596
+    83.59,
+    616.38
    ],
    "cover": {
-    "dmg": 0.83,
+    "dmg": 0.81,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
   },
   "medeu/formula/cs": {
-   "digest": "ca5b84deb5000bd9140af88b",
+   "digest": "fb8e85ef5c8704257065e636",
    "lead": 2307.7,
    "car0": [
-    224.97,
-    894.57
+    218.72,
+    883.99
    ],
    "cover": {
     "dmg": 0.74,
@@ -71,28 +71,28 @@
    }
   },
   "medeu/lm/cs": {
-   "digest": "dd0361f0d3bfc32d2c6bae4f",
-   "lead": 2246.3,
+   "digest": "5c674611591d43e6e43565a4",
+   "lead": 2243.7,
    "car0": [
-    215,
-    879.71
+    217.15,
+    881.23
    ],
    "cover": {
-    "dmg": 0.75,
+    "dmg": 0.76,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
   },
   "medeu/car/cs": {
-   "digest": "f41c69828097469c2bb332b2",
+   "digest": "ece3c02972439b729db161c5",
    "lead": 1965.1,
    "car0": [
-    45.41,
-    544.74
+    53.64,
+    554.64
    ],
    "cover": {
-    "dmg": 0.78,
+    "dmg": 0.79,
     "loose": 4,
     "rescues": 1,
     "repairs": 0
@@ -103,12 +103,12 @@
   "medeu/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 146.28,
+   "winner": 145.65,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c3edba0b88165fdb97919ce8"
+   "digest": "d163fcae69138ce65045c7d3"
   },
   "medeu/cs/rain": {
    "finished": 13,
@@ -118,37 +118,37 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7fa6c85656494d2f606fff06"
+   "digest": "039b258ae8aadb886d8d70af"
   },
   "medeu/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 128.32,
+   "winner": 127.62,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "90ba369a5ae079a9ffdac1bb"
+   "digest": "69f53c8f5cf4e95776786cda"
   },
   "medeu/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 129.88,
+   "winner": 129.72,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7a72b3cbfd9e3a7af7c41b23"
+   "digest": "5d27e65df7a4828c3bf01b2b"
   },
   "medeu/cs/car": {
    "finished": 13,
    "cars": 13,
    "winner": 146.4,
-   "spins": 2,
-   "walls": 4,
+   "spins": 0,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "07967fc53b11fa047001b395"
+   "digest": "9c775e7309dd30de03e2aa17"
   }
  },
  "world": {
