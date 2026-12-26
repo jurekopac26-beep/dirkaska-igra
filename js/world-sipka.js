@@ -432,6 +432,27 @@
       return { sum, upd(cam) { const key = out.seasonKey, snow = key === 'winter'; TRAVA.uCvet.value = key === 'autumn' ? 0 : 1; for (const { m, r } of M) { const q = m.position, p = cam && cam.position; m.visible = !snow && (!p || Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < far + r); } } };
     }
 
+    /* ---- the ridge's meadows (above ~1195 m): on the photograph from the top of the monument (docs/zasluge/sipka.md, »Пътят към Шипка«) the grass along the
+       road to the summit is strewn with low dark shrubs, singly and in clumps, and a few young spruces. They stand past the line where a car is stopped
+       (T.bl, T.br) on every leg near them, so that none is driven through; their own random draws, the shared planting stays as it was ---- */
+    function grmicje(o) {
+      let mat = null; o.root.traverse((c) => { if (!mat && c.isInstancedMesh && c.geometry.attributes.aLf) mat = c.material; }); if (!mat) return 0;
+      const B = new API.IChunks(bush(0), mat, 96), S = new API.IChunks(spruce(), mat, 96), R = rng(5147), cg = tla(); let n = 0;
+      const sadi = (x, z, h, w, smreka, q1, q2, q3) => {
+        const g = cg(x, z), r = w * 0.5; if (g < 132 || vrLCf(x, z, 1) > 0.3 || vrLCf(x, z, 3) > 0.3 || o.excluded(x, z) || o.inLake(x, z)) return;
+        const L = blizu(x, z, 22); for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], l = a * T.nx[j] + b * T.nz[j]; if (Math.abs(a * T.tx[j] + b * T.tz[j]) < T.ds * 1.5 && Math.abs(l) < (l > 0 ? T.br[j] : T.bl[j]) + r) return; }
+        let y = g; if (L.length) { odRoba(L, x, z); y = vrh(o.vp, g, x, z); }
+        (smreka ? S : B).add(x, y - 0.08 * h, z, q3 * 70, w, h, smreka ? [1.05 + q1 * 0.3, 1.1 + q2 * 0.25, 1.0 + q3 * 0.25] : [0.62 + q1 * 0.24, 0.68 + q2 * 0.18, 0.62 + q3 * 0.22]); n++;
+      };
+      for (let i = 0; i < T.N; i += 3) for (let s = -1; s < 2; s += 2) for (let k = 0; k < 3; k++) {
+        const q = [R(), R(), R(), R(), R(), R()], lim = s > 0 ? T.br[i] : T.bl[i], d = lim + 0.5 + 34 * q[0] ** 1.6, x = T.px[i] + T.nx[i] * s * d + (q[1] - 0.5) * 5, z = T.pz[i] + T.nz[i] * s * d + (q[2] - 0.5) * 5;
+        if (T.hy[i] < 128 || vn(x / 17 + 5, z / 17 - 8) * 0.7 + q[3] * 0.3 < 0.48) continue;   // (in clumps, open grass between them)
+        const smreka = q[3] > 0.9 && d > lim + 3, h = smreka ? 1.1 + 2.2 * q[4] : 0.45 + 0.95 * q[4] * q[4];
+        sadi(x, z, h, h * (smreka ? 0.62 + 0.18 * q[5] : 1.3 + 0.9 * q[5]), smreka, q[1], q[2], q[5]);
+        if (!smreka && q[5] > 0.45) sadi(x + (q[4] - 0.5) * 3.4, z + (q[0] - 0.5) * 3.4, h * 0.72, h * 1.15, false, q[2], q[4], q[1]);   // (a smaller one beside it)
+      }
+      B.addTo(o.root, true); S.addTo(o.root, true); return n;
+    }
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
   // asphalt worn by the weather, seamless. r: the stone in it (2 m to the tile), g: cracks, mended places and their tarred seams (read ~9 m to the tile), b: noise
@@ -525,7 +546,7 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
+    return { gcol, ground, crowns, tufts, grmicje, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -762,7 +783,7 @@
     }
     parks(X); st.kerb = VIDEZ.robnik(X);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
-    const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
+    const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
