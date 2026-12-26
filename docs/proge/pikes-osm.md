@@ -61,6 +61,8 @@ Pregled obeh prog s kamero za avtom na vsakih 100 m (po 62 slik), primerjano z O
 
 **Vprašanja (stanje ob drugi fazi; na 1, 2 in 4 je uporabnik odgovoril 23. 12., izvedba: [pikes.md](pikes.md), »Tretja faza«).** Prejšnja odprta vprašanja (zbiralnik pri 205 m, enotno kartiranje, center na vrhu, obdobje okolice, rumeni bori) ostajajo.
 
+Dopolnilo 24. 12.: točke 1, 3 in 4 so na asfaltu (`pikes`) izvedene, za žičnico in potok iz točke 2 sta pripravljeni sliki A in B: [pikes.md](pikes.md), »Cela proga proti virom«.
+
 1. **Glen Cove (2600–2700 m)**: v OSM sta parkirišči na obeh straneh ceste, v igri samo levo; desno teren pade 4–14 m. Ga dodamo, ko bo teren urejen (#2102)? Predlog: da.
 2. **Heliport pri 2600 m, žičnica pri 1959 m, potok pri 3564 m**: v pregledanih podatkih OSM jih ob progi ni (heliporta v OSM sta ob isti cesti ~1,25 km pred startom). Ostanejo? Predlog: odstraniti žičnico, heliport pustiti kot del dneva dirke.
 3. **Melišča 2800–3530 m**: OSM jih ima od 28 m od ceste naprej, v igri je tam prst s posameznimi skalami. Predlog: dodati po urejenem terenu.

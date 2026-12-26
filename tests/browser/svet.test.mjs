@@ -84,7 +84,7 @@ try {
   for (let k = 0; k < n0; k++) { if (await pa.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pa, 'track:1'); }
   await click(pa, 'cam:4'); await pa.waitForTimeout(400);
 
-  // 1. no address: nothing of it
+  // 1. no address: nothing of it (the key is the track's recId: pikes2 since its height profile changed, js/tracks/pikes.js; lestvica.test.js and smoke.test.mjs expect it too)
   const d1 = await pa.evaluate(() => { const g = window.__game; return { on: g.svet.on, key: g.svet.key('pikes'), box: document.getElementById('set-svet').classList.contains('off'), board: !!document.getElementById('sv-box'), w: g.svet.world('pikes', 5) }; });
   const v1 = await view(pa);
   F.key = d1.key || '';

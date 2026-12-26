@@ -7,18 +7,18 @@
   "jsMs": 2.39
  },
  "pikes": {
-  "calls": 132,
-  "maxCalls": 169,
-  "kverts": 381,
-  "maxKverts": 472,
-  "jsMs": 1.35
+  "calls": 159,
+  "maxCalls": 196,
+  "kverts": 585,
+  "maxKverts": 788,
+  "jsMs": 3
  },
  "pikesg": {
-  "calls": 130,
-  "maxCalls": 146,
-  "kverts": 398,
-  "maxKverts": 471,
-  "jsMs": 2.54
+  "calls": 160,
+  "maxCalls": 181,
+  "kverts": 644,
+  "maxKverts": 826,
+  "jsMs": 1.91
  },
  "nring": {
   "calls": 169,
