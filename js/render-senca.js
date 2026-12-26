@@ -102,7 +102,7 @@
   // H7: is the box fitted on this tier (1 SREDNJA, 2 VISOKA) and track
   function fit(tier, def) { return debug.fit != null ? !!debug.fit : tier > 0 && real(def) && FIT.has(def.id); }
   // the crowns' holes: one picture and one depth material for every plant of every track, made with the first world that needs them
-  const leaf = { value: null }; let leafMat = null, first = null;
+  const leaf = { value: null }; let leafMat = null, copyMat = null, first = null;
   // 128 x 128 numbers, repeating: broad and middling patches (value noise, 5 and 13 to a side) and 1100 round specks 5 to 20 cm in radius, then
   // each number replaced by its rank, so that »above 1 - k« is a share k of the picture whatever k is
   function leafTex() {
@@ -141,19 +141,29 @@
   }
   // does a chunk of plants hold a tree near the road (H: the heights of the shapes seen so far, a shape's numbers to its height)
   function tree(o, H) {
-    const g = o.geometry.attributes, p = g.position, e = o.instanceMatrix.array, x = o.position.x, z = o.position.z; if (!o.userData.vb || g.aPart || g.aCrowd) return false;
+    const g = o.geometry.attributes, p = (o.userData.tb || o.geometry).attributes.position, e = o.instanceMatrix.array, x = o.position.x, z = o.position.z; if (!o.userData.vb || g.aPart || g.aCrowd) return false;
     let h = H.get(p.array); if (h == null) { let a = 1e9, b = -1e9; for (let i = 0; i < p.count; i++) { const y = p.getY(i); a = Math.min(a, y); b = Math.max(b, y); } H.set(p.array, h = b - a); }
     for (let n = 0; n < o.count * 16; n += 16) if (h * Math.hypot(e[n + 4], e[n + 5], e[n + 6]) >= TREE && World.api.clearance(x + e[n + 12], z + e[n + 14]) < NEAR) return true;
     return false;
+  }
+  // a plant drawn as a picture (a flat card that its shader sizes and turns to the camera) has no shape of its own to cast: the builder's shape
+  // does it, a copy that only the shadow pass draws, beside NIZKA's (world.shadowLo)
+  function copy(o) {
+    const b = o.userData.tb, g = new THREE.BufferGeometry(); g.setAttribute('position', b.attributes.position); if (b.index) g.setIndex(b.index); g.boundingSphere = o.geometry.boundingSphere;
+    const m = new THREE.InstancedMesh(g, copyMat || (copyMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), o.count); m.instanceMatrix = o.instanceMatrix;
+    m.position.copy(o.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.frustumCulled = m.castShadow = true; m.visible = false; o.parent.add(m); return m;
   }
   // a new world, before the season paints it: its trees near the road all cast, and its green instanced plants cast their shadows through that
   // material. A stand-in, one plant of no size, is drawn with the first frame, so the program is ready behind the loading screen and not when
   // the first tree comes near
   function plants(world, def, tier) {
     gone(); if (!world || !world.root || tier < 1 || !calm(def)) return 0;
-    const own = World.api.ownRnd, lo = new Map((world.shadowLo || []).map(([m, of]) => [of, m])), H = new Map(); let n = 0, one = null;
-    world.root.traverse((o) => { if (!o.isInstancedMesh || !o.userData.th) return; const m = lo.get(o) || o; if (m === o && !o.castShadow && tree(o, H)) o.castShadow = true; if (!m.castShadow || m.customDepthMaterial) return;
-      m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; one = one || o; });
+    const own = World.api.ownRnd, list = world.shadowLo || (world.shadowLo = []), lo = new Map(list.map(([m, of]) => [of, m])), H = new Map(), all = []; let n = 0, one = null;
+    world.root.traverse((o) => { if (o.isInstancedMesh && o.userData.th) all.push(o); });
+    for (const o of all) { let m = lo.get(o) || o; const b = o.userData.tb;
+      if (m === o && !o.castShadow && tree(o, H)) { if (!b || b.attributes.position === o.geometry.attributes.position) o.castShadow = true; else list.push([m = own(() => copy(o)), o]); }
+      if (!m.castShadow || m.customDepthMaterial) continue;
+      m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; one = one || o; }
     if (one) own(() => { first = new THREE.InstancedMesh(one.geometry, one.material, 1); first.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); if (one.instanceColor) first.setColorAt(0, new THREE.Color(1, 1, 1)); first.frustumCulled = false; first.castShadow = true; first.customDepthMaterial = leafMat; Render.scene.add(first); });
     return n;
   }
