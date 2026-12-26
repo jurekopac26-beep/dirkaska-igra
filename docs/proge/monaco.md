@@ -7,8 +7,8 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 - **Os in višine**: os je relacija dirkališča iz OpenStreetMap (148194), višine so iz javnega modela IGN RGE ALTI (mediana treh točk čez cesto na vsakih 5 m, v predoru ravna črta med ustjema, nato glajenje). Vrednosti izračuna `tools/monaco/os_igra.py`. Cesta teče od 1,1 do 43,0 m nad morjem, najstrmejši klanec je +10,2 %, spust −8,8 %. Zaradi nove osi so nove še medalje, `recId`, `monaco2`, lega predora, znakov, tabel pred zaviranjem in imen krajev.
 - **Kaj se ni spremenilo**: širina ceste, število krogov in fizika vožnje.
 - **Mesto ob progi** (`js/world-monaco.js`, podatki `js/data/monaco.js`, orodje `tools/monaco/`): po podatkih OpenStreetMap so postavljeni obala in pristanišče z vodo, 32 pomolov in 699 čolnov na privezih, 1045 stavb po pravih obrisih (višina iz števila nadstropij ali oznake višine pri 402 stavbah, pri 643 ocenjena iz vrste in velikosti), 456 ulic, 105 stopnic, 48 zidov, 20 bazenov, parki in 1265 dreves (278 kartiranih posamezno, 76 iz satelitske pokrovnosti tal ESA WorldCover na mestih, kjer jih OpenStreetMap nima, druga posejana v kartirane parke in vrtove), 20 kartiranih svetilk. Relief pobočij nad mestom in obzorje sta iz Copernicus DEM GLO-30.
-- **Upogib na os igre**: preslikava `tools/monaco/warp.py` ostaja v orodju, a je po novi osi skoraj ničelna, ker sta os igre in os iz OpenStreetMap isti; razdalje stran od proge so prave. Stavbe, ki bi segle v pas ceste (11), v drugo stavbo (14) ali v vodo (1), so izpuščene, 23 jih je malo odmaknjenih.
-- **Predor**: pobočje nad cevjo teče po javnem višinskem modelu, z barvo po rabi tal; stene imajo svetilna telesa in sij. Ko je avto v predoru, strop in pobočje povsem zbledita (kamera za avtom).
+- **Upogib na os igre**: preslikava `tools/monaco/warp.py` ostaja v orodju, a je po novi osi skoraj ničelna, ker sta os igre in os iz OpenStreetMap isti; razdalje stran od proge so prave. Stavbe, ki bi segle v pas ceste (11), v drugo stavbo (14) ali v vodo (1), so izpuščene, 23 jih je malo odmaknjenih. Od 26. 12. 2026 je šest izpuščenih narisanih, odrezanih 1,5 m za ograjo (»Posodobitev videza, različica 7«).
+- **Predor**: pobočje nad cevjo teče po javnem višinskem modelu, z barvo po rabi tal; stene imajo svetilna telesa in sij, od 26. 12. 2026 tudi obloge v ploščah, dilatacije, kabelsko polico, vrata zasilnih izhodov, omarice in prezračevalne rešetke (razpored in videz ocena, brez napisov). Ko je avto v predoru, strop in pobočje povsem zbledita (kamera za avtom).
 - **Tla ob cesti**: asfalt sega do pločnika ob ograji, pločnik ima robnik. Pločniki, trgi, asfaltne ploščadi, zelenice in vodnjaki so po obrisih iz OpenStreetMap (67 ploskev; dve sta gradbišči z golo zemljo).
 - **Boksi**: stavba in pas boksov sta po obrisu iz OpenStreetMap; **višina je približna** (7,4 m), ocena so tudi odprtine in širina pasu (5 m). V resnici stavba stoji samo ob dirki; ostane, ker je dan dirke A privzet (odločeno 24. 12. 2026).
 - **Noč in dež**: okna stavb in svetilke ponoči svetijo; v dežju veljajo skupne nastavitve igre.
@@ -61,7 +61,7 @@ Samo `js/world-monaco.js`. Os, širina, višine, oprijem, ograje in rob trka so 
 
 Odebeljeno je nad mejo: suho s 13 avti za 1 klic (400 m) in 2 tisoč oglišč (1180 m); v dežju ponoči in pri 22 avtih tik pred kamero je bila meja presežena že prej, zdaj je še nekoliko bolj. Hitrost na pravem telefonu ni izmerjena. Svet je v treh svežih nalaganjih enak (378 mrež, 4 715 909 oglišč, ista zgostitev).
 
-**Ostane**: prazni ploščadi desno pri 0–150 in 2500 m, ponoči pri 2200 m morje brez vidnih valov, krošnje precej enakomerno okrogle.
+**Ostane**: prazni ploščadi desno pri 0–150 in 2500 m, ponoči pri 2200 m morje brez vidnih valov, krošnje precej enakomerno okrogle (vse troje rešeno v različici 7, spodaj).
 
 V vsakem paru levo prej, desno zdaj; pari so po vrsticah, dva v vsaki.
 
@@ -73,11 +73,89 @@ V vsakem paru levo prej, desno zdaj; pari so po vrsticah, dva v vsaki.
 
 ![Noč: 150, 550, 850, 1450, 2200, 2600 m](../slike/monaco-demo-6/noc.webp)
 
+## Posodobitev videza, različica 7 (26. 12. 2026)
+
+Uporabnik je 25. 12. 2026 ob slikah različice 6 naročil: »Naredi se bolj detalno«. Spremenjen je samo `js/world-monaco.js`. Os, širina, višine, oprijem, lega ograj, rob trka in premični predmeti so do bita enaki kot v različici 6 (zgostitev 51 številskih polj proge in `T.query` na 3864 točkah). Novih gledalcev ni. Podrobnosti so narejene s teksturami namesto z oglišči, z globino oken v senčilniku in z združevanjem mrež po vidnosti, zato je oglišč v sliki v povprečju manj kot prej.
+
+»Ocena« pomeni, da za to ni vira; napisov, logotipov in imen ni nikjer.
+
+| Kaj | Različica 6 | Različica 7 | Vir |
+|---|---|---|---|
+| Pročelja | okna po istem vzorcu, pritličja večinoma prazna | štiri vrste nadstropij (visoka okna s polkni, balkonska vrata z venci, lože, široka okna z roletami) in osem vrst pritličij; polkna, zavese, cvetje in klimatske naprave se menjajo od okna do okna; okna so vdrta v zid, vrste sledijo klancu, vmes so balkoni in odtočne cevi | tlorisi in višine OpenStreetMap; vrsta (po višini stavbe) in razpored ocena |
+| Stavba boksov in velike stavbe | lisaste stene, črne odprtine | boksi z vrati in okni nad njimi, velike novejše stavbe s steklenimi pasovi in navpičnimi rebri, stena proti startni ravnini s stiki plošč, vrati in cevmi | tloris in smer OpenStreetMap; višina, okna in vrata približek |
+| Izpuščene stavbe | 26 stavb ni bilo | šest jih je narisanih, odrezanih 1,5 m za ograjo: tri desno na 2190–2350 m, levo na 200–225 in 700–730 m, desno v zadnjem ostrem ovinku na 3030–3090 m | OpenStreetMap: poti 447008627, 447008628, 447008629, 161775595, 112681614, relacija 11546879; višine brez oznake ocena |
+| Strehe | plošče in prod, malo naprav | izhodi, klimatske naprave s cevmi, svetlobniki, sončne plošče; nad predorom strešni vrt s potmi, klopmi in bazenom | vrt, poti in bazen OpenStreetMap; naprave, gredice in grmi ocena |
+| Ograja ob progi | ena groba mreža | trije jekleni pasovi s stiki in vijaki, nad njimi 3 m mreže z jeklenicami in stebri na 4 m | 21 km pasov in 20 000 m² mreže ([F1](https://www.formula1.com/en/latest/features/2014/5/Monte-Carlos-miracle---making-Monaco-race-ready.html)), kar je na dveh straneh proge približno tri vrste; tri vrste in zaščitna mreža v enem ovinku ([FIA 2017](https://www.fia.com/sites/default/files/formula_one_monaco_grand_prix_2017_document_-_doc_2.pdf)); višine in videz ocena |
+| Cesta | enakomeren asfalt | posebej položena pasova, stiki, zaplate, zaprti jarki, jaški, rešetke ob robu, zalite razpoke | ocena |
+| Tla in nabrežje | velike plošče, odrezani trakovi ulic | drobnejši tlak v zamiku s trakovi kock, ulice se končajo ob pločniku, strme brežine so zložen kamen | nabrežje iz tlakovanih plošč (`surface=paving_stones`) OpenStreetMap; vzorec ocena |
+| Predor | gole stene s svetilkami | obloge v ploščah, dilatacije, kabelska polica, vrata zasilnih izhodov, omarice, prezračevalne rešetke | ocena |
+| Rastje | okrogle krošnje, ena vrsta palme | krošnje iz grmad listja z vidnimi vejami, bori, dve vrsti palm v skupinah, 99 grmov na strmih tratah, gredice | lega dreves kot prej; vrsta, oblika, grmi in gredice ocena |
+| Svetilke | ena vrsta | upognjen drog proti cesti, na sprehajališčih kandelaber s tremi kroglami | `lamp_mount=bent_mast` OpenStreetMap; kandelaber ocena |
+| Oprema ob progi | prazne ploščadi | prehodi za pešce, vrtovi kavarn, stojala za motorje in kolesa, zbiralniki odpadkov, vrata; v pasovih po 44 m žive meje s klopmi, avtomobili, šotori, dostava; na robu obale priveznice, lestve, priključne omarice, obroči in vrvi | lega prehodov, vrtov, stojal, zbiralnikov, vrat in parkirnih mest OpenStreetMap; videz, pasovi in rob obale ocena (vprašanje 3) |
+| Noč | temno, morje skoraj črno | svetloba svetilk na stenah, drevju in tleh, svetloba iz pritličij, odsevi luči v morju, prižgana približno polovica oken | ocena |
+| Dež | mokra tla ob cesti, luže tudi na strmini | tudi cesta odseva nebo in svetilke, pročelja potemnijo, na strmih ploskvah ni več luž | ocena |
+
+**Stavbe, ki ostanejo izpuščene**: pot 161733281 (8 nadstropij v ostrem ovinku na 1440–1540 m, skrila bi cesto pred kamero za avtom), 161885377 (muzej, brez višine, tloris sega v pobočje), 508221117 in 507048725 (po odrezu skoraj nič ne ostane), 432751363, 778744700 in 1470365896 (na cesti ali čeznjo), 160004394 (nad izhodom iz predora).
+
+**Meritve po `tests/browser/perf.test.mjs`**: povprečje (največ) na sliko. Zamrznjene proge test izpusti, zato je merila njegova kopija zunaj repozitorija, obe različici enako.
+
+| Primer | Klici 6 | Klici 7 | Oglišča 6 (tisoč) | Oglišča 7 (tisoč) |
+|---|---|---|---|---|
+| Vožen krog, nizka | 169 (192) | 164 (192) | 641 (691) | 551 (708) |
+| Gneča s 13 avti, nizka | 177 (187) | 176 (186) | 694 (745) | 578 (661) |
+| Gneča s 13 avti, visoka | 216 (231) | **221 (228)** | 804 (880) | **701 (772)** |
+| Gneča z 22 avti, nizka | 210 (225) | 203 (231) | 756 (832) | 617 (761) |
+| Gneča z 22 avti, visoka | 261 (294) | 267 (317) | 874 (924) | 752 (892) |
+
+**13 avtov pred kamero na 10 mestih kroga** (kamera za avtom, 844 × 390, visoka; klici / tisoč oglišč):
+
+| Mesto | Suho podnevi 6 | Suho podnevi 7 | Dež ponoči 6 | Dež ponoči 7 |
+|---|---|---|---|---|
+| 0 m | 243 / 881 | 250 / 801 | 258 / 833 | 252 / 654 |
+| 400 m | 211 / 727 | 211 / 564 | 218 / 657 | 219 / 522 |
+| 800 m | 239 / 837 | 244 / 741 | 256 / 815 | 252 / 688 |
+| 1180 m | 233 / 657 | 219 / 622 | 248 / 688 | 234 / 652 |
+| 1450 m | 232 / 669 | 210 / 615 | 252 / 680 | 231 / 638 |
+| 1850 m | 230 / 781 | 233 / 601 | 245 / 770 | 240 / 568 |
+| 2100 m | 220 / 806 | 237 / 667 | 234 / 742 | 250 / 604 |
+| 2500 m | 224 / 713 | 201 / 532 | 243 / 727 | 227 / 566 |
+| 2900 m | 226 / 600 | 214 / 526 | 252 / 636 | 233 / 538 |
+| 3150 m | 255 / 804 | 233 / 654 | 272 / 803 | 236 / 569 |
+| Povprečje | 231 / 748 | 225 / 632 | 248 / 735 | 237 / 600 |
+
+S 13 avti različica 7 na nobenem izmerjenem mestu ni nad mejama (300 klicev, 900 tisoč oglišč): največ je 254 klicev (izhod iz predora, 1980 m) in 801 tisoč oglišč (0 m). Z 22 avti pri visoki kakovosti največ klicev preseže 300 (317, prej 294). Števila 301 klicev in 902 tisoč oglišč iz različice 6 ta način ne ponovi (približno 46 klicev manj, vzrok ni znan), zato sta obe različici zgoraj izmerjeni enako.
+
+**Cena**: svet se gradi dlje (v tem vsebniku 1,0 → 1,6–1,9 s), na sliko pa je pri 13 avtih približno 0,2 ms več dela v JavaScriptu, ker je mrež več in vsako sliko pregleda razdaljo do vsake (`cullByDistance`, skupna koda). Pravi telefon in WebGL 1 nista preverjena.
+
+**Preverjeno**: senčilniki, neštevilske vrednosti in napake WebGL na 56 mestih kroga (suho, dež ponoči, nizka kakovost) brez napak; `gfx` in `ograje` v kopiji za Monako OK; `npm run test:related` 38 od 39 OK. Pade samo varovalka zamrznjenih prog (`testne-proge.test.js`), pričakovano: videz je namenoma drugačen, referenco osveži šele združitev na `main` po uporabnikovem »ok«.
+
+**Ostane**: vrste zabojev in dostavnih vozil na nabrežju so si precej podobne; oprema na ploščadih je ocena (vprašanje 3).
+
+V vsaki vrstici levo različica 6, desno 7.
+
+![Dan: 0, 200, 400 m](../slike/monaco-demo-7/dan-1.webp)
+
+![Dan: 550, 700, 950 m](../slike/monaco-demo-7/dan-2.webp)
+
+![Dan: 1300, 1450, 2100 m](../slike/monaco-demo-7/dan-3.webp)
+
+![Dan: 2300, 2490, 3000 m](../slike/monaco-demo-7/dan-4.webp)
+
+![Predor: podnevi 1850, ponoči 1900, v dežju 1980 m](../slike/monaco-demo-7/predor.webp)
+
+![Dež: 850, 2100, 2600 m](../slike/monaco-demo-7/dez.webp)
+
+![Noč: 150, 550, 850 m](../slike/monaco-demo-7/noc-1.webp)
+
+![Noč: 1450, 2200, 2600 m](../slike/monaco-demo-7/noc-2.webp)
+
+Zbirni plošči: `../slike/monaco-demo-7/plosca-1-dan.webp` in `../slike/monaco-demo-7/plosca-2-dez-noc.webp`.
+
 ## Vprašanja
 
 1. **Os proge.** Odločeno 24. 12. 2026: **B**, os in višine po OpenStreetMap in višinskem modelu (narejeno).
 2. **Ime »Place du Casino«.** Je uradno ime trga v OpenStreetMap, vsebuje pa ime ustanove. **A** (zdaj): ostane. **B**: opisno ime »Trg na vrhu«.
-3. **Oprema ob nabrežju.** Desno od proge med šikano in zadnjim ovinkom je v resnici širok bulvar brez stavb tik ob progi, OpenStreetMap pa tam skoraj nima dreves, klopi in svetilk. **A** (zdaj): samo to, kar je kartirano. **B**: drevoredi in oprema nabrežja po oceni.
+3. **Oprema ob nabrežju.** Desno od proge med šikano in zadnjim ovinkom je v resnici širok bulvar brez stavb tik ob progi, OpenStreetMap pa tam skoraj nima dreves, klopi in svetilk. **A** (zdaj): samo to, kar je kartirano. **B**: drevoredi in oprema nabrežja po oceni. V različici 7 (26. 12. 2026) je na ploščadih in nabrežju oprema po oceni (B brez novih drevoredov), ker je uporabnik naročil več podrobnosti; odločitev ostane odprta.
 
 4. **Palme in svetilke tik ob ograji** niso iz OpenStreetMap (skupni del sveta). **A** (zdaj): ostanejo. **B**: samo kartirane (20 svetilk, 278 dreves); za ogled `?mcp=1`.
 
@@ -154,12 +232,12 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 
 **Še odprto** (in zakaj):
 
-1. Velike prazne ploščadi (od 25. 12. 2026 imajo plošče, madeže in razpoke, opreme pa ne): 0–150 in 2750–3250 m desno, 2950 m levo, 1450 m desno. V podatkih za opremo ni vira (vprašanje 3).
+1. Velike ploščadi (0–150 in 2750–3250 m desno, 2950 m levo, 1450 m desno) imajo od 26. 12. 2026 opremo, a po oceni: v podatkih zanjo ni vira (vprašanje 3).
 2. Rdeče-beli robniki so ob skoraj vseh ovinkih; v resnici naj bi bili krajši. Točnih leg v podatkih ni.
-3. Pročelja ob progi imajo od 25. 12. 2026 balkone, vence in markize; arkad ni, ker zanje ni podatkov.
-4. Pobočji na 250 in 2250 m desno (od 25. 12. 2026 po naklonu suha trava in nizko grmovje, ocena): ESA WorldCover tam ne kaže rastja, drugega vira ni.
+3. Pročelja imajo od 26. 12. 2026 štiri vrste oken in osem vrst pritličij, izbranih po višini stavbe (ocena); arkad ni, ker zanje ni podatkov.
+4. Pobočje na 250 m desno ima suho travo in grmovje po oceni (ESA WorldCover tam ne kaže rastja, drugega vira ni); na 2190–2350 m desno so od 26. 12. 2026 stavbe iz OpenStreetMap.
 5. Palme in svetilke ob ograji niso kartirane (vprašanje 4).
-6. Ograja je povsod enaka mreža; vira za druge vrste ni.
+6. Ograja je povsod enaka (od 26. 12. 2026 tri vrste jeklenih pasov in mreža nad njimi); kje so v resnici druge vrste, ni vira.
 7. Višine 643 od 1045 stavb in oblike streh so ocena; podatka o višini ni.
 8. Križišča, robniki in črte na stranskih ulicah niso izrisani posebej; vira za črte ni.
 
@@ -172,6 +250,7 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 - Stari svet ostane v `js/world.js` kot rezerva, kadar podatki `js/data/monaco.js` niso naloženi (testi brez brskalnika).
 - Razdelitev parkirišč na mesta je po običajni meri, ne kartirana. Drevesa iz ESA WorldCover stojijo na celicah 10 m, ne na izmerjenih legah.
 - Kapljice dežja se vidijo tudi v predoru, ker pokrov tam zbledi.
+- Različica 7 (26. 12. 2026), ocena brez vira: vrste oken in pritličij, razpored naprav na strehah, zaplate, jaški in razpoke v cesti, obloge in vrata v predoru, vrsta palm in oblika krošenj, grmi in gredice, pasovi opreme na ploščadih, zasedenost parkirnih mest (~70 %), oprema na robu obale, prižgana okna in odsevi; višine dorisanih stavb brez oznake v OpenStreetMap.
 - Referenca varovalke zamrznjenih prog (`tests/golden/testne-proge.json`) je osvežena samo za Monako, z orodjem in zapisanim razlogom (posodobitev je uporabnik izrecno odobril 24. 12. 2026).
 
 ## Posnetki na novi osi (prej / potem)
@@ -199,4 +278,5 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 - Relief: Copernicus DEM GLO-30.
 - Dan dirke (samo dejstva): Wikipedia, »Circuit de Monaco«, CC BY-SA 4.0.
 - Rastje, kjer ga OpenStreetMap nima, in okolica na menijskem zemljevidu: ESA WorldCover 2021 (CC BY 4.0), Terrain Tiles (javna domena).
+- Ograja ob progi (samo dejstva): [Formula 1](https://www.formula1.com/en/latest/features/2014/5/Monte-Carlos-miracle---making-Monaco-race-ready.html) (dolžina pasov, površina mreže), [FIA 2017](https://www.fia.com/sites/default/files/formula_one_monaco_grand_prix_2017_document_-_doc_2.pdf) (tri vrste pasov in zaščitna mreža v enem ovinku).
 - Zapis z licencami: `README.md`, »Zasluge« (`docs/zasluge/monaco.md`).
