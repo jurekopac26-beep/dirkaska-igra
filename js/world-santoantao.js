@@ -195,7 +195,7 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   float ri = mix( texture2D( saRockT, ( vec2( p.x, 0.0 ) + gw ) / 118.0 ).g, texture2D( saRockT, ( vec2( p.y, 37.0 ) + gw ) / 118.0 ).g, ax );
   float cr = ( 1.0 - smoothstep( 0.015, 0.09, abs( ri - 0.5 ) ) ) * sl * ( 0.35 + 0.65 * away );   // (gullies washed down the slope, ~10 m apart; between them the drier ribs)
   g *= mix( vec3( 1.0 ), mix( vec3( 0.84, 0.9, 0.84 ), vec3( 1.13, 1.07, 1.02 ), smoothstep( 0.36, 0.64, ri ) ), sl * ( 0.45 + 0.55 * away ) ) * ( 1.0 - 0.3 * cr );
-  float sh = smoothstep( 0.36, 0.6, cl.g * ( 0.16 + 0.66 * low + 0.42 * green + 0.5 * cr ) ) * away;   // (shrubs painted only from ~20 m on: nearer stand the real ones; most of them in the gullies)
+  float sh = smoothstep( 0.36, 0.6, cl.g * ( 0.33 + 0.5 * low + 0.34 * green + 0.45 * cr ) ) * away;   // (shrubs painted only from ~20 m on: nearer stand the real ones; most of them in the gullies)
   g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away );
   g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ) * mix( vec3( 1.0 ), t1, 0.35 ), sh * 0.85 );
   vec3 so = texture2D( saRockT, p / 2.9 ).rgb;   // (bare earth and stones between the grass, spots of a metre or two)
@@ -220,15 +220,17 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
     g = mix( g, mix( c, g * 0.9, pl ), rk );
   }
   g = base * pow( max( g / max( base, 0.02 ), 0.03 ), vec3( 1.0 + 0.5 * smoothstep( 35.0, 130.0, dist ) ) );   // (the haze takes the contrast of what lies farther: drawn stronger there)
-  return g * vec3( 0.985, 1.0, 1.06 );
+  return g * vec3( 1.04, 1.0, 1.02 );
 }
 `;
+  const SA_FILL = '  reflectedLight.indirectDiffuse *= 1.0 + 0.6 * ( 1.0 - smoothstep( 0.0, 1.1, dot( vLightFront, vec3( 0.333 ) ) ) );\n#include <aomap_fragment>';   // (a face turned from the sun gets light back from the sunlit slopes across the valley)
   function saGround(m) {   // the terrain's shared material (js/world-pikes.js pkGroundMat) with this track's look over its vertex colours
     const tx = saGroundTex(), base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { base(sh, r); const mean = +(/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [0, 0.8])[1];
       sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_GLSL)
-        .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`); };
+        .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`)
+        .replace('#include <aomap_fragment>', SA_FILL); };
     m.customProgramCacheKey = () => key + 'saGround'; return saHaze(m);
   }
   // the verge and the retaining walls: one material (its map stays the grit texture, by which the shared passes know a ground mesh). Seen from above (uv:
@@ -272,10 +274,11 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
   else { vec2 p = vSaP.xz; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb, cl = texture2D( saClumpT, p / 3.3 ).rgb;
     float wt = texture2D( saRockT, p / 43.0 ).b, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( cl.g - 0.5 ) * 0.5 + ( md.g - 0.5 ) * 0.7;   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
     vec3 g = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.07, 0.99, 0.79 ), 0.6 );
-    g *= mix( vec3( 1.0 ), texture2D( saTurfT, p / 4.3 ).rgb * 2.0, 0.9 ) * mix( vec3( 1.0 ), texture2D( saTurfT, vec2( p.y, - p.x ) / 15.7 ).rgb * 2.0, 0.6 );
+    vec3 tf = texture2D( saTurfT, p / 4.3 ).rgb * 2.0; tf = min( mix( vec3( dot( tf, vec3( 0.333 ) ) ), tf, 0.45 ), 1.45 );
+    g *= mix( vec3( 1.0 ), tf, 0.85 ) * mix( vec3( 1.0 ), texture2D( saTurfT, vec2( p.y, - p.x ) / 15.7 ).rgb * 2.0, 0.6 );
     float dn = clamp( 0.66 + 1.7 * ( wt - 0.5 ) - 1.5 * ( md.g - 0.5 ), 0.0, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) ), cv = smoothstep( 0.62 - 0.85 * dn, 0.9 - 0.8 * dn, cl.g );
-    g *= mix( vec3( 1.1, 1.03, 0.91 ), vec3( 0.8, 0.96, 0.76 ), smoothstep( 0.45, 0.62, wt ) ) * ( 0.6 + 0.8 * cl.r );   // (bleached on the dry rises, greener where the water stays)
-    g = mix( vec3( 0.44, 0.383, 0.312 ) * ( 0.42 + 1.1 * so.r ) * ( 0.84 + 0.32 * md.r ), g, cv );   // (tussocks, the earth and small stones between them)
+    g *= mix( vec3( 1.03, 1.01, 0.97 ), vec3( 0.9, 0.955, 0.9 ), smoothstep( 0.4, 0.68, wt + ( md.g - 0.5 ) * 0.35 + ( cl.g - 0.5 ) * 0.14 ) ) * ( 0.64 + 0.72 * cl.r );   // (bleached on the dry rises, greener where the water stays)
+    g = mix( vec3( 0.425, 0.386, 0.328 ) * ( 0.42 + 1.1 * so.r ) * ( 0.84 + 0.32 * md.r ), g, cv );   // (tussocks, the earth and small stones between them)
     if ( t > 1.5 ) { float s = - 8000.0 - vUv.x; vec3 bk = texture2D( saRockT, vec2( s / 2.3, t / 3.1 ) ).rgb;
       vec3 bc = mix( vec3( 0.4, 0.335, 0.265 ), vec3( 0.47, 0.41, 0.34 ), wt ) * ( 0.36 + 1.2 * bk.r ) * mix( 1.0, 0.7, smoothstep( 2.5, 2.85, t ) );   // (the cut bank: earth and stones, darker under the sod)
       g = mix( g, bc, smoothstep( 2.0, 2.3, t + rg * 0.5 ) * ( 1.0 - smoothstep( 2.7, 2.95, t + rg * 0.7 ) ) * 0.9 );
@@ -350,7 +353,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
   if ( vLfU.x > 0.5 && vLfU.x < 1.5 ) { vec3 lfN = normalize( vLfN ), lfW = pow( abs( lfN ), vec3( 5.0 ) ), lfP = vOuW / vLfU.y; lfW /= lfW.x + lfW.y + lfW.z;
     float lfT = texture2D( saLeafT, lfP.zy ).r * lfW.x + texture2D( saLeafT, lfP.xz ).r * lfW.y + texture2D( saLeafT, lfP.xy ).r * lfW.z;
     if ( lfT < 0.47 * ( 1.0 - smoothstep( 0.05, 0.6, abs( dot( lfN, normalize( ouCam - vOuW ) ) ) ) ) ) discard;
-    diffuseColor.rgb *= ( 0.3 + 1.4 * lfT ) * mix( 0.6, 1.08, smoothstep( -0.7, 0.6, lfN.y ) ); }`); };
+    diffuseColor.rgb *= ( 0.42 + 1.18 * lfT ) * mix( 0.7, 1.08, smoothstep( -0.6, 0.6, lfN.y ) ); }`); };
     m.customProgramCacheKey = () => 'ouCutsaLeaf'; return saHaze(m);
   }
   // a block of basalt: its foot half a metre in the ground (dark where it goes in, so World's contact strips are not needed round it), an outline of
@@ -526,7 +529,7 @@ vec3 saFarLook( vec3 c ) {
   float x0 = texture2D( saRockT, vec2( p.x + w - e, v ) * k ).g, x1 = texture2D( saRockT, vec2( p.x + w + e, v ) * k ).g, z0 = texture2D( saRockT, vec2( p.z + w - e, v + 90.0 ) * k ).g, z1 = texture2D( saRockT, vec2( p.z + w + e, v + 90.0 ) * k ).g;
   float rib = mix( x0 + x1, z0 + z1, ax ) * 0.5; vec3 M = normalize( N - vec3( ( x1 - x0 ) * ( 1.0 - ax ), 0.0, ( z1 - z0 ) * ax ) * 1.5 * st );
   float lit = ( 0.45 + max( 0.0, dot( M, L ) ) ) / ( 0.45 + max( 0.0, dot( n, L ) ) );
-  vec3 cl = texture2D( saClumpT, p.xz / ( 74.0 * saFS ) ).rgb;
+  vec3 cl = mix( texture2D( saClumpT, p.xz / ( 74.0 * saFS ) ).rgb, texture2D( saClumpT, vec2( mix( p.x, p.z, ax ), p.y ) / ( 52.0 * saFS ) ).rgb, smoothstep( 0.84, 0.68, N.y ) );   // (on the steep seen from the side, not stretched down it)
   vec2 wl = ( p.xz + ( mid.rg - 0.5 ) * 26.0 - saLcB.xy ) * saLcB.zw; vec3 lc = texture2D( saLcT, wl ).rgb * saInside( wl );   // (r woods, g shrubs, b bare or built)
   float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c = mix( c, l * vec3( 1.07, 0.99, 0.79 ), 0.65 ) * 0.9;   // (the near ground's hue)
   vec3 c0 = max( c, 0.01 ); float cr = ( 1.0 - smoothstep( 0.015, 0.085, abs( rib - 0.5 ) ) ) * st;   // (cr: the gullies between the ribs)
@@ -537,7 +540,7 @@ vec3 saFarLook( vec3 c ) {
   c = mix( c, c * mix( vec3( 0.6, 0.69, 0.56 ), vec3( 0.5, 0.61, 0.52 ), lc.r ) * ( 0.55 + 0.9 * cl.r ), sh );
   c = mix( c, vec3( 0.5, 0.45, 0.385 ) * ( 0.7 + 0.6 * mid.r ), lc.b * 0.55 * ( 1.0 - sh ) );
   float hy = p.y + ( big.b - 0.5 ) * 46.0 + ( rib - 0.5 ) * 9.0, fl = hy / ( 13.0 * saFS ), id = floor( fl ), h = fract( sin( id * 12.9898 ) * 43758.5453 ), f = fl - id;
-  float rk = smoothstep( 0.86, 0.66, N.y ) * smoothstep( 0.1, 0.22, f ) * smoothstep( 0.98, 0.72, f ) * smoothstep( 0.42, 0.62, h * 0.55 + mid.g * 0.35 + ( rib - 0.45 ) * 0.9 );
+  float rk = smoothstep( 0.92, 0.7, N.y ) * smoothstep( 0.1, 0.22, f ) * smoothstep( 0.98, 0.72, f ) * smoothstep( 0.42, 0.62, h * 0.55 + mid.g * 0.35 + ( rib - 0.45 ) * 0.9 );
   vec3 q = mix( texture2D( saRockT, vec2( p.x, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, texture2D( saRockT, vec2( p.z, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, ax );
   c = mix( c, mix( vec3( 0.33, 0.315, 0.295 ), vec3( 0.44, 0.405, 0.36 ), h ) * ( 0.36 + 1.28 * q.r ) * ( 0.6 + 0.4 * smoothstep( 0.12, 0.36, f ) ), rk * 0.9 * ( 1.0 - 0.6 * sh ) );   // (ledges of basalt, in shade at their foot)
   return c0 * pow( max( c / c0, 0.05 ), vec3( 1.45 ) ) * lit;   // (stronger than life, for the haze takes half of it)
@@ -616,8 +619,8 @@ vec3 saFarLook( vec3 c ) {
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (sA2Tex = t);
   }
   function saTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them), the trees' crowns soft balls: 0 a cypress (a slim cone), 1 a eucalyptus (a tall
-    // pale trunk, an open crown), 2 an acacia (a low spreading crown), 3 a bush of spurge (Euphorbia tuckeyana: a dome of leaf rosettes), 4 an agave or a
-    // furcraea (a rosette of sword leaves), 5 a grass tuft, 6 the verge's small one
+    // pale trunk, an open crown), 2 an acacia (a low spreading crown), 3 a bush of spurge (Euphorbia tuckeyana: a dome of uneven clumps), 4 an agave or a
+    // furcraea (a rosette of sword leaves), 5 a grass tuft, 6 the verge's small one, 7 the bush's young ones round it
     const g = new GB(true), R = rng(980 + kind), rs = API.ROCK_SMOOTH, dn = [0, -9, 0], mx = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
     const bark = () => { g.dUV = [0, 0]; }, leaf = (m) => { g.dUV = [1, m]; };
     const blade = (a, r0, L, h, wb, c0, c1, bent) => {   // (one or two triangles, seen from both sides; its light the ground's: the normal up and a little outwards)
@@ -629,6 +632,12 @@ vec3 saFarLook( vec3 c ) {
       const l = [ux * X * k + px * w, 0.05 + Y * k + w * 0.5, uz * X * k + pz * w], r = [ux * X * k - px * w, 0.05 + Y * k + w * 0.5, uz * X * k - pz * w];
       const nn = (q) => { const v = [-ux * se * 0.5 - px * q, ce + 0.35, -uz * se * 0.5 - pz * q], d = Math.hypot(v[0], v[1], v[2]); return [v[0] / d, v[1] / d, v[2] / d]; }, nl = nn(0.6), nr = nn(-0.6), cm = mx(c0, c1, 0.3);
       g.triON(b, l, t, nl, nl, nl, dn, c0, cm, c1); g.triON(b, r, t, nr, nr, nr, dn, c0, cm, c1); };
+    const lump = (x, y, z, r, sy, col, jit, all) => {   // (a clump of leaves: a ball lighter on top and darker at its foot; all: with its underside, else without it, as it stands on the ground)
+      const a0 = R() * TAU, V = [], pt = (el, az) => { const q = r * (1 + (R() - 0.5) * jit), ce = Math.cos(el), se = Math.sin(el), nx = ce * Math.cos(az), nz = ce * Math.sin(az), ny = se / sy, d = Math.hypot(nx, ny, nz), k = 0.88 + 0.24 * se;
+        V.push([[x + q * nx, y + q * sy * se, z + q * nz], [nx / d, ny / d, nz / d], [col[0] * k, col[1] * k, col[2] * (0.88 + 0.16 * se)]]); };
+      pt(1.571, 0); for (let k = 0; k < 5; k++) pt(0.464, a0 + k / 5 * TAU); for (let k = 0; k < 5; k++) pt(-0.464, a0 + (k + 0.5) / 5 * TAU); if (all) pt(-1.571, 0);
+      const t = (i, j, k) => { const a = V[i], b = V[j], c = V[k]; g.triON(a[0], b[0], c[0], a[1], b[1], c[1], [x, y, z], a[2], b[2], c[2]); };
+      for (let k = 0; k < 5; k++) { const n = (k + 1) % 5; t(0, 1 + k, 1 + n); t(1 + k, 1 + n, 6 + k); t(6 + k, 6 + n, 1 + n); if (all) t(11, 6 + k, 6 + n); } };
     API.ROCK_SMOOTH = true;
     if (kind === 0) {
       bark(); cyl(g, 0, -0.02, 0, 0.022, 0.16, 4, [0.4, 0.34, 0.27], null, 0.018); leaf(5);
@@ -639,9 +648,13 @@ vec3 saFarLook( vec3 c ) {
       ico(g, 0.0, 0.86, 0.02, 0.15, 0.95, cs[1], R, 0.45); ico(g, 0.15, 0.7, 0.07, 0.13, 0.8, cs[0], R, 0.45); ico(g, -0.14, 0.74, -0.08, 0.135, 0.85, cs[2], R, 0.45); ico(g, -0.05, 0.56, 0.12, 0.09, 0.8, cs[0], R, 0.45);
     } else if (kind === 2) {
       bark(); cyl(g, 0, -0.02, 0, 0.032, 0.6, 4, [0.35, 0.3, 0.25], null, 0.02); cyl(g, 0.09, 0.42, 0.03, 0.016, 0.3, 3, [0.35, 0.3, 0.25], null, 0.01); leaf(6);
-      ico(g, 0.02, 0.76, 0, 0.32, 0.6, [0.29, 0.345, 0.19], R, 0.3); ico(g, 0.27, 0.68, 0.14, 0.22, 0.62, [0.33, 0.385, 0.215], R, 0.3); ico(g, -0.25, 0.66, -0.12, 0.23, 0.6, [0.27, 0.325, 0.18], R, 0.3);
+      lump(0.04, 0.8, 0.02, 0.23, 0.62, [0.31, 0.36, 0.205], 0.4, true); lump(0.28, 0.7, 0.15, 0.19, 0.6, [0.34, 0.385, 0.225], 0.45, true); lump(-0.24, 0.72, -0.1, 0.2, 0.58, [0.28, 0.33, 0.19], 0.45, true); lump(0.1, 0.64, -0.29, 0.16, 0.62, [0.3, 0.345, 0.205], 0.45, true); lump(-0.13, 0.63, 0.28, 0.17, 0.56, [0.325, 0.37, 0.21], 0.45, true);   // (an open umbrella of uneven clumps)
     } else if (kind === 3) {
-      leaf(3.2); ico(g, 0, 0.36, 0, 0.5, 0.95, [0.31, 0.335, 0.235], R, 0.28); ico(g, 0.34, 0.24, 0.2, 0.3, 0.95, [0.34, 0.36, 0.255], R, 0.3); ico(g, -0.3, 0.22, -0.24, 0.28, 0.9, [0.285, 0.31, 0.22], R, 0.3);
+      leaf(2.4); const cs = [[0.33, 0.352, 0.25], [0.36, 0.378, 0.272], [0.295, 0.318, 0.23]], a0 = R() * TAU;
+      lump(0.02, 0.24, -0.01, 0.34, 1.75, cs[0], 0.4);   // (the middle one the highest, the rest lean out of it, each its own height)
+      for (let k = 0; k < 5; k++) { const a = a0 + (k + (R() - 0.5) * 0.7) / 5 * TAU, d = 0.25 + R() * 0.17, r = 0.16 + R() * 0.12; lump(Math.cos(a) * d, r * (0.45 + R() * 0.35), Math.sin(a) * d, r, 1.1 + R() * 0.8, cs[k % 3], 0.5); }
+    } else if (kind === 7) {
+      leaf(2.4); lump(0.03, 0.26, 0, 0.36, 1.5, [0.335, 0.352, 0.255], 0.55); lump(-0.27, 0.16, 0.16, 0.25, 1.2, [0.31, 0.326, 0.24], 0.55);
     } else if (kind === 4) {
       g.dUV = [2, 0]; const c0 = [0.47, 0.5, 0.36], cg = [[0.33, 0.4, 0.31], [0.38, 0.45, 0.34]], dry = [0.5, 0.42, 0.29], tp = [0.3, 0.29, 0.21];
       for (const [n, e0, e1, L, w] of [[9, 0.16, 0.42, 0.56, 0.05], [8, 0.62, 0.86, 0.55, 0.052], [5, 1.08, 1.32, 0.5, 0.045]]) { const a0 = R() * TAU; for (let k = 0; k < n; k++) { const c = e0 < 0.2 && k % 4 === 1 ? dry : cg[k % 2]; sword(a0 + (k + (R() - 0.5) * 0.5) / n * TAU, lerp(e0, e1, R()), L * (0.88 + R() * 0.2), w, mx(c0, c, e0 < 0.2 ? 0.7 : 0.35), mx(c, tp, 0.45)); } }
@@ -1062,11 +1075,12 @@ vec3 saFarLook( vec3 c ) {
        agaves and a few acacias; the trees (cypresses, eucalyptus, acacias) where the canopy height model has crowns (def.ch: saCrowns), at their
        heights; where it has none (by the road it covers all) the land cover's trees are shrubs; a few by the fields; none on the bare rock ---- */
     const tMatT = saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)), tMatB = saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut));   // (the second one the blades': single triangles)
-    const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(saTreeGeo(k), k > 3 ? tMatB : tMatT, 96));
+    const tk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(saTreeGeo(k), k > 3 && k < 7 ? tMatB : tMatT, 96));
+    const shrubCol = (q, t) => q < 0.52 ? [t, t * 1.03, t * 0.9] : q < 0.8 ? [t * 1.1, t * 1.06, t * 1.16] : [t * 1.24, t * 1.06, t * 0.88];   // (the spurge's green, a greyer shrub, a dry one)
     const KR = saCrowns(def);
     let nTrees = 0, nShrubs = 0, nCrowns = 0;
     {
-      const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(4841), SP = 4 / Math.sqrt(dens);
+      const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(4841), RS = rng(4843), SP = 4 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -1081,15 +1095,19 @@ vec3 saFarLook( vec3 c ) {
           let sp = c === 1 ? (r3 < 0.3 ? 0 : r3 < 0.58 ? 1 : r3 < 0.86 ? 2 : 3) : c === 2 ? (r3 < 0.5 ? 3 : r3 < 0.75 ? 4 : r3 < 0.88 ? 2 : 5)
             : c === 0 ? (r3 < 0.62 ? 5 : r3 < 0.8 ? 3 : r3 < 0.95 ? 4 : 2) : c === 6 ? (r3 < 0.5 ? 4 : r3 < 0.8 ? 2 : 1) : (r3 < 0.5 ? 3 : 2);
           if (KR && sp < 3 && KR.at(x, z) >= 0) sp = 3;   // (the trees from the crowns below; under 3 m the model's are shrubs)
-          if ((sp === 5 && hd > LOD.radius(70)) || (sp === 4 && hd > LOD.radius(140))) continue;
+          if ((sp === 5 && hd > LOD.radius(70)) || (sp === 4 && hd > LOD.radius(140)) || (sp === 3 && hd > LOD.radius(150))) continue;   // (farther shrubs are in the slopes' look: saLook, saFarLook)
           let hgt, wid, col;
           if (sp === 0) { hgt = 9 + r4 * 7; wid = hgt * 0.9; col = [0.95 + r2 * 0.1, 1, 0.95]; }
           else if (sp === 1) { hgt = 14 + r4 * 10; wid = hgt * 0.95; col = [0.95 + r2 * 0.1, 1, 0.96]; }
           else if (sp === 2) { hgt = 5 + r4 * 3; wid = hgt * 1.15; col = [0.94 + r2 * 0.12, 1, 0.94]; }
-          else if (sp === 3) { hgt = 1.0 + r4 * 1.2; wid = 1.0 + r2 * 1.2; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
+          else if (sp === 3) { hgt = 0.6 + r4 * r4 * 1.6; wid = hgt * (0.95 + r2 * 0.6); col = shrubCol(r3 * 13 % 1, 0.9 + r2 * 0.2); nShrubs++; }
           else if (sp === 4) { hgt = 0.9 + r4 * 0.7; wid = 1.3 + r2 * 0.8; col = [0.95 + r3 * 0.1, 1, 0.96]; nShrubs++; }
           else { hgt = 0.35 + r4 * 0.35; wid = 0.6 + r2 * 0.5; col = [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
           tk[sp].add(x, caGround(x, z) - 0.1, z, r1 * 70, wid, hgt, col);
+          if (sp === 3 && LOD.tier > 0 && hd < 80) for (let q = Math.floor(RS() * 3.6); q > 0; q--) {   // (its young ones round it)
+            const a = RS() * TAU, d = wid * 0.5 + 0.2 + RS() * 1.2, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h1 = 0.26 + RS() * 0.4, nq = vrNear(X, Z);
+            if ((nq.i >= 0 && nq.dd < 2.4) || excluded(X, Z) || pathD(X, Z) < 1.2) continue;
+            tk[7].add(X, caGround(X, Z) - 0.06, Z, RS() * 70, h1 * (1.1 + RS() * 0.7), h1, shrubCol(RS() < 0.6 ? r3 * 13 % 1 : RS(), 0.9 + RS() * 0.2)); }
           if (++nTrees >= maxT) break grid;
         }
       }
@@ -1126,14 +1144,14 @@ vec3 saFarLook( vec3 c ) {
     {
       const RW = rng(4851); let nB = 0;
       const free = (x, z, r) => !excluded(x, z) && !(vrNear(x, z).dd < r), far = (x, z, m) => { const d = vrDist(x, z); return d > m || d > LOD.cap(m); };   // (far: past m metres from the road, at every quality: the camera behind the car sees no stone there)
-      const block = (x, z, r) => { if (!free(x, z, r + 0.5) || vrLC(x, z) === 6 || caSlope(x, z) > 0.9) return; saBoulder(scen.get(x, z), x, z, r, r * (0.55 + RW() * 0.6), RW); nB++; };
-      const heap = (x, z, n, r0, r1, w) => { for (; n > 0; n--) block(x + (RW() - 0.5) * w, z + (RW() - 0.5) * w, r0 + Math.pow(RW(), 1.8) * (r1 - r0)); };
+      const block = (x, z, r) => { if (!free(x, z, r + 0.5) || vrLC(x, z) === 6 || caSlope(x, z) > 0.9) return; saBoulder(scen.get(x, z), x, z, r, r * (0.4 + RW() * 0.85), RW); nB++; };
+      const heap = (x, z, n, r0, r1, w) => { for (; n > 0; n--) block(x + (RW() - 0.5) * w, z + (RW() - 0.5) * w, r0 + Math.pow(RW(), 2.6) * (r1 - r0)); };
       for (let s = 6; s < T.len - 6; s += 5) for (const side of [-1, 1]) {   // stones beside the road, the most of them near it
         if (RW() > 0.34) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 30, [x, z] = onSide(s, side, o); block(x, z, 0.14 + Math.pow(RW(), 2) * 0.42); }
       for (let s = 10; s < T.len - 10; s += 9) for (const side of [-1, 1]) {   // blocks fallen from the steep faces: where the slope eases below them
         const o = 2 + Math.pow(RW(), 1.4) * 34, [x, z] = onSide(s, side, o); if (excluded(x, z) || far(x, z, 80)) continue; const e = 2, sl = caSlope(x, z); if (sl > 0.8) continue;
         const gx = caGround(x + e, z) - caGround(x - e, z), gz = caGround(x, z + e) - caGround(x, z - e), l = Math.hypot(gx, gz) || 1; if (caSlope(x + gx / l * 7, z + gz / l * 7) < 0.85) continue;
-        heap(x, z, 1 + Math.floor(RW() * 4), 0.25, 1.15, 5); }
+        heap(x, z, 2 + Math.floor(RW() * 5), 0.16, 1.25, 6); }
       for (const p of def.cliffs || []) for (let k = 0; k + 3 < p.length; k += 2) {   // the map's cliffs: blocks along them
         const ax = p[k], az = p[k + 1], bx = p[k + 2], bz = p[k + 3], L = Math.hypot(bx - ax, bz - az);
         for (let q = 4; q < L; q += 9) { const w = RW() < 0.5 ? -5 : 5, x = ax + (bx - ax) * q / L - (bz - az) / L * w, z = az + (bz - az) * q / L + (bx - ax) / L * w; if (far(x, z, 110) || vrNear(x, z).dd < 3) continue; heap(x, z, 1 + Math.floor(RW() * 3), 0.4, 1.3, 5); }
