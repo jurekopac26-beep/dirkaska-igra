@@ -460,6 +460,21 @@
       }
       B.addTo(o.root, true); S.addTo(o.root, true); return n;
     }
+    /* ---- no boulders on the meadows: the shared planting strews some over every grassland, but on the photographs of the saddle and of the ridge (docs/zasluge/sipka.md)
+       the grass bears shrubs and flowers, no blocks of stone. Taken out of their instances (only a look: nothing was ever stopped by them) ---- */
+    function balvani(o) {
+      const g = API.ownRnd(() => API.btPlantGeo(2)), P = g.attributes.position, same = (q) => { const p = q.attributes.position; if (p.count !== P.count) return false; for (let k = 0; k < 24; k++) if (p.array[k] !== P.array[k]) return false; return true; }, out = []; let n = 0;
+      o.root.traverse((q) => {
+        if (!q.isInstancedMesh || !same(q.geometry)) return;
+        const m = q.instanceMatrix.array, c = q.instanceColor && q.instanceColor.array; let k = 0;
+        for (let i = 0; i < q.count; i++) {
+          if (API.vrLC(m[i * 16 + 12] + q.position.x, m[i * 16 + 14] + q.position.z) === 0) { n++; continue; }
+          if (k !== i) { m.copyWithin(k * 16, i * 16, i * 16 + 16); if (c) c.copyWithin(k * 3, i * 3, i * 3 + 3); } k++;
+        }
+        q.count = k; if (!k) out.push(q);
+      });
+      for (const q of out) q.visible = false; g.dispose(); return n;
+    }
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
   // asphalt worn by the weather, seamless. r: the stone in it (2 m to the tile), g: cracks, mended places and their tarred seams (read ~9 m to the tile), b: noise
@@ -553,7 +568,7 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, grmicje, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
+    return { gcol, ground, crowns, tufts, grmicje, balvani, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -790,7 +805,7 @@
     }
     parks(X); st.kerb = VIDEZ.robnik(X);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
-    const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
+    const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
