@@ -23,7 +23,8 @@
     grass: [0.3, 0.5, 0.18], grassDry: [0.46, 0.5, 0.26], grassLush: [0.2, 0.45, 0.14], shrub: [0.12, 0.28, 0.1],
     rock: [0.3, 0.29, 0.28], rockWarm: [0.33, 0.275, 0.24], lichen: [0.32, 0.34, 0.27], scree: [0.38, 0.3, 0.24],
     sat: 0.55, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.4, 0.29, 0.2],   // (the banks: the red-brown earth of the weathered basalt)
-    rockCols: [[0.28, 0.28, 0.28], [0.34, 0.33, 0.32], [0.24, 0.24, 0.25], [0.29, 0.255, 0.235], [0.32, 0.31, 0.3], [0.27, 0.24, 0.22]],   // (basalt, reddened by the soil)
+    rockCols: [[0.27, 0.27, 0.255], [0.325, 0.32, 0.3], [0.235, 0.235, 0.225], [0.285, 0.255, 0.225], [0.31, 0.305, 0.28], [0.265, 0.24, 0.21]],   // (basalt, reddened by the soil)
+    flowers: 0,   // (no cushions of blue and white mountain flowers: no source has them here)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, World.cesta's default: the country's markings not in its table (no source))
     shoulder: [0.42, 0.36, 0.275],
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
@@ -69,9 +70,13 @@
   }
 
   /* ---- before the terrain: the viewpoint's level plot on the side the ground falls away ---- */
+  // the mountain's side of the road, where the height model's ground rises beside it: [side (+1 the right), from, to], m after the start line (faces below)
+  const CUTS = [[1, 730, 920], [1, 950, 1130], [1, 1165, 1345], [1, 1390, 1665], [-1, 1790, 1870], [-1, 1940, 2005], [1, 2215, 2392], [-1, 2516, 2752], [-1, 2816, 2965]];
+  const crags = [], green = [];   // the shared crags' places [x, z, r]; the plants' on the cuts [[x, y, z], heading, 0 on the edge, 1 on a ledge, 2 above]
   LOOK.pre = function ({ P, exclPush, blds }) {
     PP = P;
-    marks.length = 0;
+    marks.length = 0; crags.length = 0; green.length = 0;
+    for (const [sd, s0, s1] of CUTS) for (let s = s0 + 4; s < s1 - 2; s += 6) { const p = atS(s, sd, 4.6); exclPush(p[0], p[1], 4.1); }   // (no tree in the rock)
     {   // the village church (OpenStreetMap: the footprint ~25 m off the road by the junction for Plaine Champagne, s ~3667): out of the shared
       // houses, drawn here as a church (generic: white walls, a red iron roof, a small bell tower at the end; no name, no sign)
       const i = T.idx(T.startS + CHURCH_S); let k = -1, best = 45;
@@ -84,6 +89,7 @@
         WINGS.parts.forEach(([u, v, L, W, a], j) => { const q = { x: WINGS.x + c * u - s * v, z: WINGS.z + s * u + c * v, L, W, ang: WINGS.a + a, h: b.h, kind: b.kind };
           if (j) blds.push(q); else blds[k] = q; exclPush(q.x, q.z, Math.hypot(L, W) / 2 + 1.5); }); }
     }
+    for (const H of HOMES) for (let k = 3; k < H.length; k += 5) exclPush(H[k], H[k + 1], Math.hypot(H[k + 2], H[k + 3]) / 2 + 1.4);   // (no tree in the village's houses)
     houses = blds;
     for (let k = 0; k < FIELD.length; k += 2) exclPush(FIELD[k], FIELD[k + 1], 6.2);   // (no tree in the cane)
     { const [a, , m] = PARK_Q; for (const [u, v] of [a, m]) exclPush(u + (2392.8 - u) * 0.25, v + (955.1 - v) * 0.25, 9);
@@ -109,18 +115,17 @@
     }
     return litUp(g.geometry(), 36);   // (the leaves: after the body's six faces)
   }
-  function grassGeo(lo) {   // a clump of the verge's tall grass, ~1.5 m across (height 1; the instances scale and tint it): broad blades leaning out, darker at the foot
-    const g = new GB(), R = rng(7823), foot = [0.19, 0.3, 0.13], tip = [0.31, 0.42, 0.19];
-    for (let k = 0, n = lo ? 6 : 8; k < n; k++) {
-      const a = k / n * TAU * 2 + R(), d = 0.1 + Math.sqrt(R()) * 0.65, x = Math.cos(a) * d, z = Math.sin(a) * d, an = a + (R() - 0.5) * 1.6, r = 0.15 + R() * 0.3, w = lo ? 0.26 : 0.23, ox = -Math.sin(an + 0.7) * w, oz = Math.cos(an + 0.7) * w;
-      leaf(g, [x - ox, 0, z - oz], [x + ox, 0, z + oz], [x + Math.cos(an) * r, 0.6 + R() * 0.4, z + Math.sin(an) * r], foot, tip);
+  function grassGeo(lo) {   // a clump of the verge's tall grass, ~1.3 m across (height 1; the instances scale and tint it): strips of blades one behind the other, turned across the road (local z along it: the camera always looks from behind the car), leaning a little, darker at the foot
+    const g = new GB(true), R = rng(7823), foot = [0.36, 0.44, 0.22], tip = [0.55, 0.62, 0.32], c = CELL.G;
+    for (let k = 0, n = lo ? 3 : 4; k < n; k++) {
+      const a = (R() - 0.5) * 0.8, x = (R() - 0.5) * 0.3, z = (k / (n - 1) - 0.5) * 0.62, w = 0.56 + R() * 0.12, h = 0.78 + R() * 0.22, ox = Math.cos(a) * w, oz = Math.sin(a) * w, lz = 0.25 + R() * 0.3;
+      const A = [x - ox, 0, z - oz], B = [x + ox, 0, z + oz], C = [x + ox, h, z + oz + lz], E = [x - ox, h, z - oz + lz], u0 = k & 1 ? c[2] : c[0], u1 = k & 1 ? c[0] : c[2];
+      g.tri(A, B, C, foot, foot, tip, [u0, c[1]], [u1, c[1]], [u1, c[3]]); g.tri(A, C, E, foot, tip, tip, [u0, c[1]], [u1, c[3]], [u0, c[3]]);
     }
     return litUp(g.geometry());
   }
-  function bushGeo() {   // a low bush of the forest's edge (height ~1): three rounded lumps of leaves
-    const g = new GB(), R = rng(7829), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    for (const [x, y, z, r] of [[0, 0.42, 0, 0.62], [0.55, 0.3, 0.2, 0.45], [-0.4, 0.3, -0.35, 0.48]]) ico(g, x, y, z, r, 0.85, vary([0.17, 0.33, 0.12], R, 0.1), R, 0.22);
-    API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  function bushGeo() {   // a low bush of the forest's edge (height ~1, ~1.5 m across): leaves on small twigs down to the ground
+    const g = new GB(true), R = rng(7829); g.dUV = WHITE; crown(g, R, [[0.06, 0.44, 0, 0.56, 0.9], [-0.42, 0.28, -0.2, 0.4, 0.9]], [0.4, 0.57, 0.24], LOD.tier === 0 ? 20 : 30, LOD.tier === 0 ? 0.36 : 0.32, 'B', 100); return done(g);
   }
 
   /* ---- the forest (js/world-prelaz.js L.treeGeo, L.tree): the country's own shapes in place of the shared broadleaf and the dwarf shrubs. The height
@@ -137,51 +142,181 @@
       const p = i + di, q = j + dj; if (p < 0 || q < 0 || p >= CHM.nx || q >= CHM.nz) continue; const h = CHM.v[q * CHM.nx + p]; if (h) { a += h * w; b += w; } }
     return b > 0.01 ? a / b : 0;
   }
-  // a crown: soft lumps [x, y, z, radius, flattening] and, over them, loose sprays of leaves that break their outline (lo: octahedra and fewer sprays)
-  function crown(g, R, L, col, tip, n, len, lo) {
-    const rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true; for (const [x, y, z, r, sy] of L) (lo ? oct : ico)(g, x, y, z, r, sy, vary(col, R, 0.16), R, 0.34); API.ROCK_SMOOTH = rs;
-    const from = g.P.length / 3;
-    for (let k = 0; k < (lo ? n * 0.45 : n); k++) {
-      const [x, y, z, r, sy] = L[k % L.length], a = R() * TAU, e = Math.asin(R() * 1.25 - 0.25), c = Math.cos(e), px = x + Math.cos(a) * c * r * 0.86, py = y + Math.sin(e) * r * sy * 0.86, pz = z + Math.sin(a) * c * r * 0.86;
-      const l = len * (0.7 + R() * 0.7) * (lo ? 1.3 : 1), w = l * 0.42, b = a + (R() - 0.5) * 1.4, ox = -Math.sin(b) * w, oz = Math.cos(b) * w, t = 0.72 + 0.5 * clamp((py - 0.3) / 0.6, 0, 1), v = 0.86 + R() * 0.28;
-      leaf(g, [px - ox, py - w * 0.3 * R(), pz - oz], [px + ox, py + w * 0.3 * R(), pz + oz], [px + Math.cos(b) * l * 0.8, py + l * (0.55 * Math.sin(e) - 0.1 + R() * 0.4), pz + Math.sin(b) * l * 0.8], col.map(q => q * t * v), tip.map(q => q * t * v));
+  /* ---- the leaves: one small picture for all the foliage, drawn here (no file). Its leaves are near white: the greens stay in the shapes and the instances;
+     alpha = a leaf's edge, with its own mip levels in which every cell keeps its cover (averaged alpha thins a far crown out). Cells [u0, v0, u1, v1]:
+     C leaves close together, opaque (the dark heart of a crown), F a palm's frond, V a blade of the traveller's tree on its stalk, G a tuft of grass,
+     A a spray of leaves of three to five leaflets (tecoma, Tabebuia pallida), B twigs of small leaves (guava, privet) ---- */
+  const cellOf = (x, y, X, Y) => [x / 512, y / 256, X / 512, Y / 256], CUT = 0.45;
+  const CELL = { A: cellOf(2, 2, 126, 126), B: cellOf(130, 2, 254, 126), C: cellOf(0, 128, 128, 256), G: cellOf(130, 128, 254, 254), F: cellOf(256, 2, 320, 126), V: cellOf(320, 2, 384, 126), E: cellOf(386, 2, 510, 126), S: cellOf(386, 128, 510, 254), H: cellOf(258, 130, 382, 254) };
+  let leafT = null;
+  function leafTex() {
+    const q = LOD.tier === 0 ? 1 : 2, W = 512 * q, H = 256 * q; if (leafT && leafT.image.width === W) return leafT;
+    const { PI, abs, ceil, cos, exp, floor, hypot, max, min, pow, round, sin, sqrt } = Math, D = new Uint8Array(W * H * 4), R = rng(7877), LT = []; for (let i = 0; i <= 64; i++) LT.push(sin(PI * pow(i / 64, 0.8))); const LANCE = (t) => LT[t * 64 | 0];
+    // one leaf (units: 1/512 of the picture's width): from its foot (x, y) along a, l long, at most w to each side, its tip bend aside; c its light, y its yellow; kept in the cell b
+    const put = (b, x, y, a, l, w, c, ye, bend, form) => {
+      const ca = cos(a), sa = sin(a), m = w + abs(bend || 0) + 1, X = x + ca * l, Y = y + sa * l, f = form || LANCE;
+      const i0 = max(b[0] * q, floor((min(x, X) - m) * q)), i1 = min(b[2] * q - 1, ceil((max(x, X) + m) * q)), j0 = max(b[1] * q, floor((min(y, Y) - m) * q)), j1 = min(b[3] * q - 1, ceil((max(y, Y) + m) * q));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const dx = (i + 0.5) / q - x, dy = (j + 0.5) / q - y, t = (dx * ca + dy * sa) / l; if (t < 0 || t > 1) continue;
+        const s = dy * ca - dx * sa - (bend || 0) * t * t, e0 = (w * f(t, s) - abs(s)) * q + 0.5; if (e0 <= 0) continue;
+        const e = e0 > 1 ? 1 : e0, v = 255 * c * (w > 1.8 && abs(s) * q < 0.7 ? 1.14 : s > 0 ? 1 : 0.84) * (0.82 + 0.2 * t), k = (j * W + i) * 4, A = D[k + 3] / 255, o = e + A * (1 - e), p = e / o;
+        D[k] = min(255, D[k] + (v * (1 + ye) - D[k]) * p); D[k + 1] = min(255, D[k + 1] + (v - D[k + 1]) * p); D[k + 2] = min(255, D[k + 2] + (v * (1 - ye * 1.1) - D[k + 2]) * p); D[k + 3] = round(o * 255);
+      }
+    };
+    // the shade a cluster of leaves throws on the leaves below it
+    const dim = (b, x, y, r, k) => {
+      for (let j = max(b[1] * q, floor((y - r) * q)), J = min(b[3] * q - 1, ceil((y + r) * q)); j <= J; j++) for (let i = max(b[0] * q, floor((x - r) * q)), I = min(b[2] * q - 1, ceil((x + r) * q)); i <= I; i++) {
+        const d = (((i + 0.5) / q - x) ** 2 + ((j + 0.5) / q - y) ** 2) / (r * r); if (d >= 1) continue; const f = 1 - k * (1 - d), p = (j * W + i) * 4; D[p] *= f; D[p + 1] *= f; D[p + 2] *= f; }
+    };
+    // a cluster: its leaves from the shaded lower to the lit upper ones, all pointing out from its middle; kind 0 leaves of three to five leaflets, 1 small leaves in pairs on a twig
+    const tuft = (b, x, y, r, c, kind, n, k) => {
+      dim(b, x + r * 0.12, y - r * 0.16, r * 1.3, 0.62);
+      for (let i = 0; i < n; i++) {
+        const u = i / n, an = R() * TAU, d = r * sqrt(R()) * (1 - 0.6 * u) - 2, X = x + cos(an) * d, Y = y + sin(an) * d, a = an + (R() - 0.5) * 2, lt = c * (0.56 + 0.44 * u) * (0.9 + R() * 0.2), ye = (R() - 0.35) * 0.15 + (R() < 0.05 ? 0.14 : 0);
+        if (kind === 0) { const m = R() < 0.6 ? 5 : 3, l = (8 + R() * 3) * k; for (let j = 0; j < m; j++) { const o = (j - (m - 1) / 2) * 0.66; put(b, X + cos(a + o), Y + sin(a + o), a + o, l * (1 - 0.13 * abs(o)), 1.75 * k, lt * (0.92 + R() * 0.16), ye); } }
+        else { const m = 3 + floor(R() * 3); for (let j = 0; j < m; j++) for (const sd of [-1, 1]) put(b, X + cos(a) * j * 2.9 * k, Y + sin(a) * j * 2.9 * k, a + sd * (0.8 + R() * 0.4), (5.2 + R() * 1.8) * k, 1.45 * k, lt * (0.9 + R() * 0.2), ye); }
+      }
+    };
+    const box = (x, y, X, Y) => [x, y, X, Y];
+    // A, B, E: branches' ends: the clusters round an uneven patch, gaps between them, the outer ones lower
+    const branch = (b, kind, K, rad, r, n, k) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, a0 = R() * TAU;
+      for (let i = 0; i < K; i++) { const u = i / (K - 1), an = a0 + i * 2.4, d = rad * sqrt(1 - u) * (0.86 + R() * 0.28), rr = r * (0.8 + R() * 0.4); tuft(b, cx + cos(an) * min(d, 61 - rr), cy + sin(an) * min(d, 61 - rr), rr, 0.74 + 0.26 * u, kind, n, k); } };
+    branch(box(0, 0, 128, 128), 0, 13, 48, 13, 15, 1); branch(box(128, 0, 256, 128), 1, 14, 49, 12.5, 15, 1); branch(box(384, 0, 512, 128), 0, 8, 47, 11, 12, 1.05);
+    // C: a close carpet over a dark ground; its first corner stays white and solid (the stems, whatever has no place in the picture)
+    let b = box(0, 128, 128, 256); for (let j = b[1] * q; j < b[3] * q; j++) for (let i = 0; i < b[2] * q; i++) { const k = (j * W + i) * 4; D[k] = D[k + 1] = D[k + 2] = 64; D[k + 3] = 255; }
+    { const G = []; for (let i = 0; i < 49; i++) G.push([(i % 7 + 0.5 + (R() - 0.5) * 0.9) * 18.3, 128 + (floor(i / 7) + 0.5 + (R() - 0.5) * 0.9) * 18.3, R()]); G.sort((x, y) => x[2] - y[2]); G.forEach(([x, y], i) => tuft(b, x, y, 11 + R() * 4, 0.66 + 0.34 * i / 48, i % 3 ? 0 : 1, 13, 1)); }
+    for (let j = 0; j < 5 * q; j++) for (let i = 0; i < 5 * q; i++) { const k = ((128 * q + j) * W + i) * 4; D[k] = D[k + 1] = D[k + 2] = 235; }
+    // F: the frond along v: the rib, the leaflets to both sides, longest in the middle, laid back toward the tip
+    b = box(256, 0, 320, 128); for (let k = 0; k < 74; k++) { const t = 0.1 + 0.9 * (k >> 1) / 37, sd = k & 1 ? 1 : -1, a = PI / 2 - sd * (1.02 - 0.62 * t + (R() - 0.5) * 0.16); put(b, 288, 3 + t * 112, a, (31 - 12 * t) * (0.55 + 0.45 * sin(PI * min(1, t * 1.25))) * (0.88 + R() * 0.2), 1.75, 0.66 + R() * 0.32, (R() - 0.35) * 0.16, sd * -2.4); }
+    put(b, 288, 1, PI / 2, 122, 1.5, 0.95, 0.12, 0, (t) => 1 - 0.6 * t);
+    // V: the stalk, the long paddle torn along its side veins
+    b = box(320, 0, 384, 128); const tear = []; for (let k = 0; k < 22; k++) tear.push([R(), 0.45 + R() * 0.55, R() < 0.5 ? 1 : -1, 0.006 + R() * 0.012]);
+    put(b, 352, 50, PI / 2, 76, 17.5, 0.9, 0.03, 0, (t, s) => { let w = min(1, pow(sin(PI * pow(clamp(t, 0, 1), 0.86)), 0.55)); const u = t - abs(s) * 0.004; for (const [p, d, sd, z] of tear) if (s * sd > 0 && abs(u - p) < z) w = min(w, 1 - d * (1 - abs(u - p) / z)); return w; });
+    put(b, 352, 0, PI / 2, 122, 1.9, 0.98, 0.1, 0, (t) => 1 - 0.55 * t);
+    // G: a strip of tall grass: narrow blades side by side from their own feet, arching over to either side, uneven at the top; here and there a dry one; darker at the foot
+    b = box(128, 128, 256, 256); for (let k = 0; k < 96; k++) { const u = R() * 2 - 1, sd = abs(u) > 0.75 ? -Math.sign(u) : R() < 0.5 ? 1 : -1, f = k / 96, l = (1 - 0.25 * u * u) * (k < 40 ? 40 + R() * 30 : 62 + R() * 60); put(b, 192 + u * 57, 127 + 15 * u * u + R() * 8, PI / 2 - sd * R() * 0.34, l, 1.2 + R() * 0.5, 0.34 + 0.42 * f + R() * 0.34 * (0.4 + f), R() < 0.24 ? 0.2 : (R() - 0.5) * 0.08, -sd * (4 + R() * 26), (t) => min(1, 1.15 * (1 - t) + 0.12)); }
+    for (let j = 128 * q; j < 170 * q; j++) { const f = 0.45 + 0.55 * (j / q - 128) / 42; for (let i = 128 * q; i < 256 * q; i++) { const k = (j * W + i) * 4; D[k] *= f; D[k + 1] *= f; D[k + 2] *= f; } }
+    // S: sugar cane: stalks close together, the long blades arch over from them, a pale rib along each
+    b = box(384, 128, 512, 256); for (let k = 0; k < 9; k++) put(b, 392 + k * 14 + R() * 5, 128, PI / 2 + (R() - 0.5) * 0.08, 92, 1.7, 0.62, 0.2, 0, () => 1);
+    for (let k = 0; k < 64; k++) { const sd = R() < 0.5 ? 1 : -1, x = 390 + R() * 116, y = 140 + 74 * k / 64 + R() * 14; put(b, x, y, PI / 2 - sd * (0.25 + R() * 0.5), 34 + R() * 22, 2.1, 0.52 + 0.42 * k / 64 + (R() - 0.5) * 0.14, (R() - 0.3) * 0.16, -sd * (8 + R() * 14)); }
+    // H: a curtain of lianas: strands that hang (v up), small leaves along them, their ends uneven
+    b = box(256, 128, 384, 256); for (let i = 0; i < 26; i++) { const x = 262 + 116 * ((i * 7) % 26 + 0.5) / 26 + (R() - 0.5) * 4, l = 70 + R() * 50, c = 0.6 + 0.4 * i / 26; for (let t = 0; t < l; t += 3.4) for (const sd of [-1, 1]) put(b, x + sin(t * 0.09 + i) * 2.4, 254 - t, -PI / 2 + sd * (0.7 + R() * 0.5), 6 + R() * 3, 1.9, c * (0.86 + R() * 0.24), (R() - 0.4) * 0.16); }
+    // the share of each cell that is drawn, kept in every smaller copy; the empty texels take the leaves' mean colour, a little darker (no pale hem)
+    const M = [{ data: D, width: W, height: H }], C = []; for (const [x, y, w] of [[0, 0, 2], [2, 0, 2], [0, 2, 2], [2, 2, 2], [4, 0, 1], [5, 0, 1], [6, 0, 2], [4, 2, 2], [6, 2, 2]]) C.push([x / 8, y / 4, (x + w) / 8, (y + 2) / 4]);
+    const lim = ceil(CUT * 255), hist = new Uint32Array(256), cover = C.map((c) => {
+      const x0 = c[0] * W, x1 = c[2] * W, y0 = c[1] * H, y1 = c[3] * H; let n = 0, a = 0, r = 0, g = 0, l = 0;
+      for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) { n++; if (D[k + 3] >= lim) { a++; r += D[k]; g += D[k + 1]; l += D[k + 2]; } }
+      r *= 0.8 / a; g *= 0.8 / a; l *= 0.8 / a; for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) if (!D[k + 3]) { D[k] = r; D[k + 1] = g; D[k + 2] = l; }
+      return a / n; });
+    for (let w = W / 2, h = H / 2; w >= 1; w >>= 1, h >>= 1) {
+      const P = M[M.length - 1], S = P.data, sw = P.width, hh = max(1, h), E = new Uint8Array(w * hh * 4), dn = P.height > 1 ? sw * 4 : 0;
+      for (let j = 0, o = 0; j < hh; j++) for (let i = 0; i < w; i++, o += 4) { const k = (j * 2 * sw + i * 2) * 4, p = [k, k + 4, k + dn, k + dn + 4]; let r = 0, g = 0, l = 0, a = 0, n = 0; for (let z = 0; z < 4; z++) { const e = p[z], A = S[e + 3] + 1; r += S[e] * A; g += S[e + 1] * A; l += S[e + 2] * A; a += S[e + 3]; n += A; } E[o] = r / n; E[o + 1] = g / n; E[o + 2] = l / n; E[o + 3] = a / 4; }
+      if (h >= 8) C.forEach((c, m) => { if (cover[m] > 0.99) return; const x0 = c[0] * w, x1 = c[2] * w, y0 = c[1] * h, y1 = c[3] * h; hist.fill(0); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) hist[E[(j * w + i) * 4 + 3]]++;
+        let left = cover[m] * (x1 - x0) * (y1 - y0), v = 255; while (v > 1 && (left -= hist[v]) > 0) v--; const f = min(4, lim / v); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * w + i) * 4 + 3; E[k] = min(255, E[k] * f); } });
+      M.push({ data: E, width: w, height: hh });
     }
-    return from;
+    return API.ownRnd(() => { const t = leafT = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; });
   }
-  const stems = (g, A, col) => { for (const [x, z, X, Y, Z, w] of A) { const d = Math.hypot(X - x, Z - z) || 1, ox = -(Z - z) / d * w, oz = (X - x) / d * w; leaf(g, [x - ox, 0, z - oz], [x + ox, 0, z + oz], [X, Y, Z], col, col); } };
-  function woodGeo(lo) {   // the slope's tree (height 1, the crown ~1 across): two or three thin pale stems, a loose broken crown from a third of its height up
-    const g = new GB(), R = rng(7841), bark = [0.36, 0.32, 0.26], few = LOD.tier === 0;   // (few: NIZKA, the phone's budget)
-    const L = few ? [[0.02, 0.7, 0, 0.27, 0.86], [0.24, 0.56, 0.1, 0.22, 0.78], [-0.2, 0.52, 0.17, 0.23, 0.8], [-0.06, 0.55, -0.25, 0.22, 0.78]]
-      : [[0.02, 0.74, 0.02, 0.22, 0.84], [0.25, 0.6, 0.08, 0.18, 0.8], [-0.2, 0.62, 0.15, 0.19, 0.8], [-0.05, 0.6, -0.24, 0.19, 0.78], [0.13, 0.52, 0.27, 0.17, 0.76], [-0.29, 0.5, -0.06, 0.16, 0.76], [0.21, 0.5, -0.2, 0.17, 0.74]];
-    const from = crown(g, R, L, [0.17, 0.28, 0.1], [0.27, 0.39, 0.15], few ? 22 : 63, few ? 0.13 : 0.085, lo);
-    stems(g, [[0.02, 0, 0.16, 0.6, 0.06, 0.028], [-0.03, 0.02, -0.18, 0.55, 0.1, 0.024], [0, -0.03, -0.04, 0.6, -0.18, 0.024]], bark);
-    return litUp(g.geometry(), from);
+
+  // a card with a cell of the picture: its middle p, facing n (unit), turned by t, hw and hh half its width and height; the light of its corners by shade(x, y, z)
+  function card(g, p, n, t, hw, hh, c, shade) {
+    let ux = n[2], uz = -n[0], l = Math.hypot(ux, uz); if (l < 1e-3) { ux = 1; uz = 0; l = 1; } ux /= l; uz /= l;
+    const vx = n[1] * uz, vy = n[2] * ux - n[0] * uz, vz = -n[1] * ux, ct = Math.cos(t), st = Math.sin(t);   // (v = n x u)
+    const at = (a, b) => { const s = (a * ct - b * st) * hw, k = (a * st + b * ct) * hh; return [p[0] + ux * s + vx * k, p[1] + vy * k, p[2] + uz * s + vz * k]; };
+    const A = at(-1, -1), B = at(1, -1), C = at(1, 1), E = at(-1, 1), a = shade(A), b = shade(B), d = shade(C), e = shade(E), uv = [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]];
+    g.tri(A, B, C, a, b, d, uv[0], uv[1], uv[2]); g.tri(A, C, E, a, d, e, uv[0], uv[2], uv[3]);
   }
-  function thicketGeo(lo) {   // the guava's and the lantana's thicket (height 1, ~1 across): leaves down to the ground, an uneven top
-    const g = new GB(), R = rng(7853), few = LOD.tier === 0;
-    const L = few ? [[0.08, 0.46, 0.03, 0.32, 1.15], [-0.24, 0.33, 0.14, 0.27, 1.05], [0.05, 0.28, -0.27, 0.26, 1]]
-      : [[0.08, 0.52, 0.03, 0.26, 1.15], [-0.24, 0.38, 0.14, 0.23, 1.1], [0.05, 0.32, -0.27, 0.22, 1.05], [0.28, 0.27, 0.16, 0.19, 1], [-0.2, 0.25, -0.2, 0.18, 1]];
-    const from = crown(g, R, L, [0.17, 0.29, 0.11], [0.3, 0.42, 0.16], few ? 16 : 45, few ? 0.18 : 0.11, lo);
-    return litUp(g.geometry(), from);
+  // the close carpet of leaves (the picture's cell C) laid on the faces from the k-th value of g.P on: flat, turned by chance, at most per units of it to one of the shape's
+  function carpet(g, from, R, per) {
+    const P = g.P, c = CELL.C, d3 = (a, b) => Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]);
+    for (let k = from; k < P.length; k += 9) {
+      const ab = d3(k, k + 3), ac = d3(k, k + 6), bc = d3(k + 3, k + 6), cu = (ab * ab + ac * ac - bc * bc) / (2 * ab), cv = Math.sqrt(Math.max(0, ac * ac - cu * cu)), q = Math.min(per, 112 / Math.max(ab, ac, bc)), t = R() * TAU, co = Math.cos(t) * q, si = Math.sin(t) * q;
+      const u = [0, ab * co, cu * co - cv * si], v = [0, ab * si, cu * si + cv * co], u0 = Math.min(...u), v0 = Math.min(...v), a = 6 + R() * (118 - Math.max(...u) + u0), b = 6 + R() * (118 - Math.max(...v) + v0);
+      for (let j = 0; j < 3; j++) { g.U[(k / 9 * 3 + j) * 2] = c[0] + (a + u[j] - u0) / 512; g.U[(k / 9 * 3 + j) * 2 + 1] = c[1] + (b + v[j] - v0) / 256; }
+    }
   }
-  function palmGeo(lo) {   // a palm or a screw pine, from behind the car the same: one thin grey stem, a head of long arching leaves
-    const g = new GB(), R = rng(7867), foot = [0.15, 0.26, 0.09], tip = [0.33, 0.44, 0.17], n = lo ? 9 : 15; cyl(g, 0, 0, 0, 0.022, 0.74, 5, [0.44, 0.41, 0.36]);
-    const from = g.P.length / 3;
+  // a crown: soft lumps [x, y, z, radius, flattening] under a close carpet of leaves, and over them n sprays of leaves on cards; the light rounds the whole
+  // crown (normals from its middle), its underside and its inside darker
+  function crown(g, R, L, tip, n, hw, cell, per) {
+    const v0 = g.P.length, rs = API.ROCK_SMOOTH; let lo = 9, hi = -9, wide = 0;
+    API.ROCK_SMOOTH = true; for (const [x, y, z, r, sy] of L) { oct(g, x, y, z, r * 0.9, sy, tip, R, 0.34); lo = Math.min(lo, y - r * sy); hi = Math.max(hi, y + r * sy); wide = Math.max(wide, Math.hypot(x, z) + r); } API.ROCK_SMOOTH = rs;
+    const my = lo + (hi - lo) * 0.42, sum = L.reduce((a, l) => a + l[3] * l[3], 0), v1 = g.P.length;
+    const light = (x, y, z) => { const k = clamp((y - lo) / (hi - lo), 0, 1), o = clamp(Math.hypot(x, z) / wide, 0, 1); return 0.62 + 0.3 * k + 0.12 * o * k; };
+    carpet(g, v0, R, per); for (let k = v0; k < v1; k += 3) { const s = light(g.P[k], g.P[k + 1], g.P[k + 2]) * 0.9; for (let j = 0; j < 3; j++) g.C[k + j] = tip[j] * s; }
+    let q = 0, run = 0;
     for (let k = 0; k < n; k++) {
-      const a = k / n * TAU * 2 + R() * 0.5, up = k % 3 === 0 ? 0.24 : k % 3 === 1 ? 0.13 : 0.02, r = 0.26 + R() * 0.06, w = lo ? 0.075 : 0.055, c = Math.cos(a), s = Math.sin(a), mx = c * r, mz = s * r, my = 0.74 + up;
-      leaf(g, [mx + s * w, my, mz - c * w], [mx - s * w, my, mz + c * w], [0, 0.73, 0], tip, foot);
-      leaf(g, [mx + s * w, my, mz - c * w], [mx - s * w, my, mz + c * w], [c * (r + 0.2), my - 0.14 - R() * 0.08, s * (r + 0.2)], tip, tip);
+      while (q < L.length - 1 && (k + 0.5) / n > (run + L[q][3] * L[q][3]) / sum) { run += L[q][3] * L[q][3]; q++; }
+      const [x, y, z, r, sy] = L[q], h = -0.35 + 1.35 * R(), an = R() * TAU, s = Math.sqrt(Math.max(0, 1 - h * h)), d = [Math.cos(an) * s, h, Math.sin(an) * s], o = r * (0.84 + R() * 0.24), b = 0.9 + R() * 0.2;
+      const m = [d[0] + (R() - 0.5) * 0.95, d[1] + (R() - 0.5) * 0.95 + 0.1, d[2] + (R() - 0.5) * 0.95], l = Math.hypot(m[0], m[1], m[2]) || 1, w = hw * (0.8 + R() * 0.45);
+      card(g, [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], [m[0] / l, m[1] / l, m[2] / l], R() * TAU, w, w, CELL[cell], ([X, Y, Z]) => { const f = light(X, Y, Z) * b; return [tip[0] * f, tip[1] * f, tip[2] * f]; });
     }
-    return litUp(g.geometry(), from);
+    for (let k = v0; k < g.P.length; k += 3) { const x = g.P[k], y = (g.P[k + 1] - my) * 1.5 + 0.12, z = g.P[k + 2], l = Math.hypot(x, y, z) || 1; g.N[k] = x / l; g.N[k + 1] = y / l; g.N[k + 2] = z / l; }
   }
-  LOOK.treeGeo = () => [woodGeo(), thicketGeo(), palmGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
+  const done = (g) => { const geo = g.geometry(); geo.computeBoundingSphere(); return geo; };
+  // thin leaning stems [x, z, X, Y, Z, half width], one face each, in the picture's white corner
+  const stems = (g, A, col) => { for (const [x, z, X, Y, Z, w] of A) { const d = Math.hypot(X - x, Z - z) || 1, ox = -(Z - z) / d * w, oz = (X - x) / d * w; g.tri([x - ox, 0, z - oz], [x + ox, 0, z + oz], [X, Y, Z], col); const n = g.N.length; for (let k = n - 9; k < n; k += 3) { g.N[k] = oz / w * 0.8; g.N[k + 1] = 0.6; g.N[k + 2] = -ox / w * 0.8; } } };
+  const WHITE = [2.5 / 512, 130.5 / 256];
+  function woodGeo(lo) {   // a tree of the dry forest and of the tecoma's stands (height 1, crown 1 wide): several thin pale stems, a rounded, broken crown
+    const g = new GB(true), R = rng(7841), few = LOD.tier === 0; g.dUV = WHITE;
+    const L = few || lo ? [[0.02, 0.72, 0, 0.27, 0.86], [0.25, 0.57, 0.1, 0.22, 0.78], [-0.21, 0.54, 0.17, 0.23, 0.8], [-0.06, 0.55, -0.25, 0.22, 0.78]]
+      : [[0.02, 0.75, 0.02, 0.23, 0.84], [0.25, 0.6, 0.08, 0.19, 0.8], [-0.2, 0.63, 0.15, 0.2, 0.8], [-0.05, 0.6, -0.24, 0.2, 0.78], [0.13, 0.52, 0.27, 0.18, 0.76], [-0.29, 0.5, -0.06, 0.17, 0.76], [0.21, 0.5, -0.2, 0.18, 0.74]];
+    crown(g, R, lo ? L.slice(0, 3) : L, [0.4, 0.56, 0.24], lo ? 15 : few ? 46 : 104, lo ? 0.23 : few ? 0.165 : 0.13, 'A', 355);
+    stems(g, [[0.02, 0, 0.16, 0.6, 0.06, 0.02], [-0.03, 0.02, -0.18, 0.55, 0.1, 0.018], [0, -0.03, -0.04, 0.6, -0.18, 0.018]], [0.46, 0.43, 0.37]); return done(g);
+  }
+  function thicketGeo(lo) {   // the undergrowth and the open slope's scrub, guava, privet and lantana: leaves down to the ground
+    const g = new GB(true), R = rng(7853), few = LOD.tier === 0; g.dUV = WHITE;
+    const L = few || lo ? [[0.08, 0.46, 0.03, 0.32, 1.15], [-0.24, 0.33, 0.14, 0.27, 1.05], [0.05, 0.28, -0.27, 0.26, 1]]
+      : [[0.08, 0.52, 0.03, 0.26, 1.15], [-0.24, 0.38, 0.14, 0.23, 1.1], [0.05, 0.32, -0.27, 0.22, 1.05], [0.28, 0.27, 0.16, 0.19, 1], [-0.2, 0.25, -0.2, 0.18, 1]];
+    crown(g, R, lo ? L.slice(0, 2) : L, [0.42, 0.58, 0.25], lo ? 12 : few ? 33 : 74, lo ? 0.27 : few ? 0.19 : 0.15, 'B', 260); return done(g);
+  }
+  function palmGeo(lo) {   // a palm: a thin stem, a crown of feathered fronds that rise, spread and hang
+    const g = new GB(true), R = rng(7867), foot = [0.24, 0.36, 0.14], tip = [0.42, 0.56, 0.22], n = lo ? 9 : 15, c = CELL.F; g.dUV = WHITE;
+    cyl(g, 0, 0, 0, 0.022, 0.74, 5, [0.44, 0.41, 0.36]);
+    for (let k = 0; k < n; k++) {
+      const a = (k + R() * 0.6) / n * TAU * 2, up = k % 3 === 0 ? 0.24 : k % 3 === 1 ? 0.13 : 0.02, r = 0.26 + R() * 0.06, w = 0.085, ox = -Math.sin(a) * w, oz = Math.cos(a) * w, my = 0.74 + up, tr = r + 0.2, ty = my - 0.14 - R() * 0.08;
+      const at = (d, y, s, k2) => [Math.cos(a) * d + ox * s * k2, y - 0.03 * k2, Math.sin(a) * d + oz * s * k2], m = c[1] + (c[3] - c[1]) * 0.56;   // (folded along its rib)
+      const A = at(0, 0.74, -1, 0.6), B = at(0, 0.74, 1, 0.6), C = at(r, my, 1, 1), D = at(r, my, -1, 1), E = at(tr, ty, 1, 0.9), F = at(tr, ty, -1, 0.9), uA = [c[0], c[1]], uB = [c[2], c[1]], uC = [c[2], m], uD = [c[0], m], uE = [c[2], c[3]], uF = [c[0], c[3]];
+      const v0 = g.N.length; g.tri(A, B, C, foot, foot, tip, uA, uB, uC); g.tri(A, C, D, foot, tip, tip, uA, uC, uD); g.tri(D, C, E, tip, tip, tip, uD, uC, uE); g.tri(D, E, F, tip, tip, tip, uD, uE, uF);
+      for (let j = v0; j < g.N.length; j += 3) { g.N[j] = Math.cos(a) * 0.45; g.N[j + 1] = 0.89; g.N[j + 2] = Math.sin(a) * 0.45; }
+    }
+    return done(g);
+  }
+  function fanGeo(lo) {   // a traveller's tree (Ravenala madagascariensis): a short stem and, all in one plane, a fan of long-stalked torn paddles
+    const g = new GB(true), R = rng(7883), n = lo ? 7 : 13, c = CELL.V, foot = [0.3, 0.38, 0.17], tip = [0.4, 0.54, 0.22], m = c[1] + (c[3] - c[1]) * 0.62; g.dUV = WHITE;
+    cyl(g, 0, 0, 0, 0.03, 0.34, 5, [0.42, 0.38, 0.32]);
+    for (let k = 0; k < n; k++) {
+      const a = (k / (n - 1) - 0.5) * 2.5 + (R() - 0.5) * 0.1, l = 0.7 * (0.86 + R() * 0.16) * (1 - 0.16 * Math.abs(a)), w = lo ? 0.15 : 0.105, sx = Math.sin(a), cy = Math.cos(a), z = (R() - 0.5) * 0.1, b = (R() - 0.5) * 0.14, y0 = 0.3;
+      const at = (t, s, dz) => [sx * l * t + cy * w * s, y0 + cy * l * t - sx * w * s - 0.05 * t * t * Math.abs(a), z * t + dz];
+      const A = at(0, -1, 0), B = at(0, 1, 0), C = at(0.62, 1, b * 0.4), D = at(0.62, -1, b * 0.4), E = at(1, 1, b + 0.05), F = at(1, -1, b - 0.05), v0 = g.N.length;
+      g.tri(A, B, C, foot, foot, tip, [c[0], c[1]], [c[2], c[1]], [c[2], m]); g.tri(A, C, D, foot, tip, tip, [c[0], c[1]], [c[2], m], [c[0], m]);
+      g.tri(D, C, E, tip, tip, tip, [c[0], m], [c[2], m], [c[2], c[3]]); g.tri(D, E, F, tip, tip, tip, [c[0], m], [c[2], c[3]], [c[0], c[3]]);
+      for (let j = v0; j < g.N.length; j += 3) { g.N[j] = sx * 0.6; g.N[j + 1] = 0.75; g.N[j + 2] = 0.28; }
+    }
+    return done(g);
+  }
+  LOOK.treeGeo = () => [woodGeo(), thicketGeo(), palmGeo(), API.ownRnd(() => fanGeo())];   // (the kinds own, own + 1, own + 2, own + 3 of LOOK.tree)
+
+  // the leaves' material on every tree of the track's own (the shared builder draws them in plain colour): the picture cut out at its edge, both faces lit
+  // as the crown's round, the shared builder's fade before the car kept; above the phone's detail the shadows cut out as well
+  function foliage(root, out, st) {
+    const tex = leafTex(), had = (m) => m.isInstancedMesh && m.instanceColor && m.geometry.attributes.uv && m.material.isMeshLambertMaterial && !m.material.map && m.material.vertexColors; out.ownTex.push(tex); st.leaves = 0;
+    API.ownRnd(() => {
+      const mat = API.ouCutMat(new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide }), out.dyn.ouCut), cut = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, r) => { cut.call(mat, sh, r); sh.fragmentShader = bothLit(sh.fragmentShader).replace('#include <map_fragment>', crisp); }; mat.customProgramCacheKey = () => 'ouCutLeaf';
+      const dep = LOD.tier ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: CUT }) : null;
+      root.traverse((m) => { if (had(m)) { m.material = mat; if (dep) m.customDepthMaterial = dep; st.leaves += m.count; } });
+    });
+  }
+  const crisp = 'vec4 texelColor = texture2D( map, vUv, -0.7 );\ndiffuseColor *= texelColor;';   // (the leaves read from a finer copy of the picture than the distance asks for: single leaves instead of a blur)
+  const bothLit = (s) => s.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
   let PP = null;   // (the build under way: the shared builder's P, its noise)
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const h0 = canopy(x, z), sh = PP.n2(x * 0.045 - 7, z * 0.045 + 11), dry = PP.n2(x * 0.013 + 23, z * 0.013 - 5), n = vrNear(x, z), dd = n.i < 0 ? 99 : n.dd;   // (sh: the patches of the canopy, dry: the wider drier stretches)
     const tint = (k) => { const v = k * (0.8 + sh * 0.36 + (r3 - 0.5) * 0.2), d = clamp((dry - 0.4) * 1.6, 0, 1) * (0.5 + r2 * 0.5); return [v * (1 + 0.34 * d), v * (1 + 0.06 * d), v * (0.94 - 0.08 * d)]; };
     if (sp === 0) {
-      const m = h0 || 5, alt = caGround(x, z) + PP.D.base, home = houses.length && houses.some(b => Math.abs(b.x - x) < 38 && Math.abs(b.z - z) < 38);
+      const m = h0 || 5, alt = caGround(x, z) + T.def.dem.base, home = houses.length && houses.some(b => Math.abs(b.x - x) < 38 && Math.abs(b.z - z) < 38);
       if (r3 < (home ? 0.14 : alt < 200 ? 0.035 : 0.014)) return [own + 2, clamp(m * (0.9 + r4 * 0.5), 5, 12), 4.6 + r2 * 1.6, tint(1.05)];
+      if (alt > 180 && r3 < 0.036) return [own + 3, clamp(m * (0.8 + r4 * 0.4), 5, 9.5), 6.5 + r2 * 2, tint(1.05)];   // (a traveller's tree among the brought-in species of the plateau; a tall tree's r3 lies between 0 and 0.7, so one in thirty)
       const h = clamp(m * (r4 > 0.93 ? 1.55 : 0.72 + r4 * 0.6), 3.2, 20), w = Math.min(clamp(h * (1.1 + r2 * 0.4), 6, 15), Math.max(3.6, 2 * dd + 0.6));   // (no crown over the road)
       return [own, h, w, tint(1)];
     }
@@ -202,31 +337,39 @@
      grass alone before the barrier (nothing there collides); none on the side roads, the car parks, the controls' ground; own random stream ---- */
   function verges(root, out, matV, excluded, st) {
     const dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), lo = LOD.tier === 0, R = rng(LOOK.seed + 1301), G = caGround, w = T.w;
-    const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 }));
-    const tg = new IChunks(grassGeo(lo), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 1.05 / Math.sqrt(dens);
-    const tint = () => { const a = R(), b = R(); return [0.86 + a * 0.34, 0.9 + b * 0.2, 0.8 + a * 0.2]; };
+    const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = leafTex(); mat.alphaTest = CUT;   // (the tufts cut out of the leaves' picture)
+    mat.onBeforeCompile = (sh) => { wind(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', crisp); }; mat.customProgramCacheKey = () => 'tuftWindLeaf';
+    const tg = new IChunks(grassGeo(lo), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 0.72 / Math.sqrt(dens);
+    const tint = () => { const a = R(), b = R(); return [0.82 + a * 0.24, 0.86 + b * 0.16, 0.82 + a * 0.16]; };
     for (let s = 14; s < T.len - 14; s += step) {
-      const i = T.idx(s);
+      const i = T.idx(s), hd = Math.atan2(T.nz[i], -T.nx[i]), on = (k) => s - i * T.ds + (k * 97.3 % 1 - 0.5) * step * 1.6;   // (hd: the road's direction, the clumps' strips stand across it; on: m from the road's sample, 2 m apart: a tuft stands between them)
       for (const sd of [-1, 1]) {
-        const r = [R(), R(), R(), R(), R(), R(), R(), R()], bar = sd > 0 ? T.br[i] : T.bl[i], pos = (o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o], clump = 0.5 + 0.5 * Math.sin(s * 0.11 + sd * 1.7) * Math.sin(s * 0.043 + sd);
+        const r = [R(), R(), R(), R(), R(), R(), R(), R()], bar = sd > 0 ? T.br[i] : T.bl[i], gr = (T.hy[Math.min(T.N - 1, i + 1)] - T.hy[i - 1]) / (2 * T.ds), cut = CUTS.some(c => c[0] === sd && s - T.startS > c[1] && s - T.startS < c[2]), clump = 0.5 + 0.5 * Math.sin(s * 0.11 + sd * 1.7) * Math.sin(s * 0.043 + sd);
+        const pos = (o, f = 0) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * f, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * f];
         if (mouths.some(u => u[2] === sd && s > u[0] - 5 && s < u[1] + 5)) continue;
         const o0 = Math.max(w + 1.9, w + 0.75 * (bar - w) + 0.3), o1 = bar - 0.45, yv = Math.max(-0.12, G(...pos(bar - 0.7)) + 0.05 - T.hy[i]);
         for (let q = 0, m = clamp(Math.round((o1 - o0) / 1.5), 1, 4); q < m; q++) {   // before the barrier (at the verge's drawn height: World's vProf), thicker towards it
           const o = o1 - Math.pow(r[q], 1.4) * (o1 - o0); if (o1 - o0 < 0.5 || r[4 + q] > 0.8 + 0.2 * clump) continue;
           if (sd > 0 && s > T.startS + PAVE.s0 - 1 && s < T.startS + PAVE.s1 + 1 && o < PAVE.max + PAVE.w / 2 + 0.25) continue;   // (the paved footway)
-          const [x, z] = pos(o), n = vrNear(x, z); if (excluded(x, z) || n.dd > 0 || (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30)) continue;
-          const y = T.hy[i] - 0.02 + (yv + 0.02) * clamp((o - w - 0.4) / Math.max(0.6, bar - 1.1 - w), 0, 1);
-          const k = 0.45 + 0.55 * (o - o0) / (o1 - o0); tg.add(x, y - 0.05, z, r[q] * 40, 1.25 + r[7 - q] * 0.45, (0.55 + r[7 - q] * 0.35) * k + 0.08, tint()); st.grass++;
+          const f = on(r[q]), [x, z] = pos(o, f), n = vrNear(x, z); if (excluded(x, z) || n.dd > 0 || (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30)) continue;
+          const y = T.hy[i] + gr * f - 0.02 + (yv + 0.02) * clamp((o - w - 0.4) / Math.max(0.6, bar - 1.1 - w), 0, 1);
+          const k = 0.45 + 0.55 * (o - o0) / (o1 - o0); tg.add(x, y - 0.05, z, hd + (r[q] * 40 % 1 - 0.5) * 1.8, 1.25 + r[7 - q] * 0.45, (0.62 + r[7 - q] * 0.4) * k + 0.1, tint()); st.grass++;
         }
         if (r[3] < 0.8) {   // past it, over the ditch and the foot of the slope
-          const [x, z] = pos(bar + 0.5 + r[0] * r[0] * 3), n = vrNear(x, z), y = G(x, z);
-          if (n.dd > 0.3 && !excluded(x, z) && caSlope(x, z) < 0.9 && y > T.hy[i] - 1.4) { tg.add(x, y - 0.08, z, r[1] * TAU, 0.95 + r[5] * 0.5, 0.45 + r[2] * 0.4, tint()); st.grass++; }
+          const [x, z] = pos(bar + 0.5 + r[0] * r[0] * (cut ? 1.5 : 3), on(r[1])), n = vrNear(x, z), y = G(x, z);
+          if (n.dd > 0.3 && (cut || !excluded(x, z)) && caSlope(x, z) < 0.9 && y > T.hy[i] - 1.4) { tg.add(x, y - 0.08, z, hd + (r[1] - 0.5) * 1.7, 0.95 + r[5] * 0.5, 0.45 + r[2] * 0.4, tint()); st.grass++; }
         }
         if (r[4] < 0.13) {   // the bushes
-          const [x, z] = pos(bar + 1.5 + r[1] * 3), n = vrNear(x, z), y = G(x, z);
-          if (n.dd > 1.2 && !excluded(x, z) && caSlope(x, z) < 0.8 && y > T.hy[i] - 1.6) { const k = 0.8 + r[5] * 0.45; tb.add(x, y - 0.1, z, r[0] * TAU, 0.8 + r[2] * 0.7, 0.6 + r[5] * 0.5, [k, k, k * 0.95]); st.bushes++; }
+          const [x, z] = pos(bar + (cut ? 1.1 + r[1] * 0.7 : 1.5 + r[1] * 3), on(r[2])), n = vrNear(x, z), y = G(x, z);
+          if (n.dd > 1 && (cut || !excluded(x, z)) && caSlope(x, z) < 0.8 && y > T.hy[i] - 1.6) { const k = 0.8 + r[5] * 0.45; tb.add(x, y - 0.1, z, r[0] * TAU, 0.8 + r[2] * 0.7, 0.6 + r[5] * 0.5, [k, k, k * 0.95]); st.bushes++; }
         }
       }
+    }
+    const Q = rng(LOOK.seed + 1303);   // what grows on the cuts' edges and ledges (faces below)
+    for (const [p, h, ledge] of green) {
+      const a = Q(), b = Q(), c = Q(), d = Q(); if (a > [0.8, 0.26, 0.42][ledge] * Math.sqrt(dens)) continue;
+      if (b < [0.2, 0.3, 0.62][ledge]) { const k = 0.8 + d * 0.4, g = ledge > 1 ? 1.6 : 1; tb.add(p[0], p[1] - 0.18, p[2], c * TAU, (0.6 + d * 0.9) * g, (0.5 + c * 0.6) * g, [k, k, k * 0.95]); st.bushes++; }
+      else { tg.add(p[0], p[1] - 0.1, p[2], h + (c - 0.5) * 1.6, 0.9 + d * 0.7, 0.5 + c * 0.5, tint()); st.grass++; }
     }
     tg.addTo(root, false); tb.addTo(root, false);
   }
@@ -389,27 +532,328 @@
   }
 
   /* ---- the viewpoint and the cane, after the rest of the road is built ---- */
-  LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR, pulls, vergeAt }) {
+  /* ---- the rock and the walls. The island is old basalt that weathers to red-brown clay and ferralitic soil: the cuts and the steep slopes show broken
+     dark rock with that earth in its joints and in whole lenses. The road authority's repair of this climb (2020-2022) held the slopes with baskets of
+     broken stone (gabions), nets and anchors; where exactly is in no source, so the hairpins' wall wears them. Both pictures are the track's own, seamless,
+     red never under green (the seasons' code recolours what is green) ---- */
+  const lattice = (seed, nx, ny) => {   // smooth noise 0..1 over a seamless picture, nx x ny waves
+    const r = rng(seed), L = []; for (let k = 0; k < nx * ny; k++) L.push(r());
+    return (u, v) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g), i0 = i % nx, i1 = (i + 1) % nx, j0 = j % ny * nx, j1 = (j + 1) % ny * nx;
+      return (L[j0 + i0] * (1 - a) + L[j0 + i1] * a) * (1 - b) + (L[j1 + i0] * (1 - a) + L[j1 + i1] * a) * b; };
+  };
+  const stones = (seed, nx, ny, jit) => {   // nx x ny stones over a seamless picture: at (u, v) o = [the stone, the way to its middle (2), how far off its joint]
+    const r = rng(seed), X = [], Y = []; for (let k = 0; k < nx * ny; k++) { X.push(0.5 + (r() - 0.5) * jit); Y.push(0.5 + (r() - 0.5) * jit); }
+    return (u, v, o) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9;
+      for (let m = -1; m < 2; m++) for (let n = -1; n < 2; n++) { const c = (j + m + ny) % ny * nx + (i + n + nx) % nx, p = i + n + X[c] - x, q = j + m + Y[c] - y, d = p * p + q * q; if (d < a) { b = a; a = d; o[0] = c; o[1] = p; o[2] = q; } else if (d < b) b = d; }
+      o[3] = Math.sqrt(b) - Math.sqrt(a); };
+  };
+  const picture = (W, H, f) => {
+    const D = new Uint8Array(W * H * 4), c = [0, 0, 0]; for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k += 4) { f((i + 0.5) / W, (j + 0.5) / H, c); D[k] = clamp(c[0], 0, 1) * 255; D[k + 1] = clamp(Math.min(c[0], c[1]), 0, 1) * 255; D[k + 2] = clamp(c[2], 0, 1) * 255; D[k + 3] = 255; }
+    return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; });
+  };
+  const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, share = (seed, n) => { const r = rng(seed), L = []; for (let k = 0; k < n; k++) L.push(r()); return L; };
+  let rockT = null, gabionT = null;
+  function rockTex() {   // ROCK metres of a cut each way: blocks of 0.5 to 1 m, cracked, each with its own face to the light; the earth's lenses with small stones in them
+    const S = LOD.tier === 0 ? 256 : 512; if (rockT && rockT.image.width === S) return rockT;
+    const big = stones(7901, 8, 11, 0.9), small = stones(7902, 23, 31, 0.95), wide = lattice(7903, 3, 4), mid = lattice(7904, 13, 13), fine = lattice(7905, 101, 101), A = share(7906, 88), B = share(7907, 88), C = share(7908, 23 * 31), o = [0, 0, 0, 0], p = [0, 0, 0, 0];
+    return (rockT = picture(S, S, (u, v, c) => {
+      const m = mid(u, v), f = fine(u, v), w = (m - 0.5) * 0.05; big(u + w, v + w * 0.7, o); small(u - w * 0.4, v + w * 0.4, p);
+      const a = A[o[0]], b = B[o[0]], q = C[p[0]], earth = ramp(0.5, 0.62, wide(u, v) + (m - 0.5) * 0.35 + (a - 0.5) * 0.2), rust = clamp(b * 1.5 - 0.75, 0, 1) * 0.6 + 0.4 * (1 - ramp(0.02, 0.16, o[3]));
+      const lit = (0.76 + a * 0.4) * (1 - o[2] * 0.42 - o[1] * (b - 0.5) * 0.7) * (0.42 + 0.58 * ramp(0, 0.1, o[3])) * (0.8 + 0.2 * ramp(0, 0.14, p[3])) * (0.93 + q * 0.14) * (0.84 + f * 0.32);
+      const st = q < 0.24 ? ramp(0.08, 0.2, p[3]) : 0, soil = (0.8 + m * 0.26) * (0.82 + f * 0.36), k = earth * (1 - st * 0.8);
+      c[0] = lit * (0.545 + rust * 0.13) * (1 - k) + soil * 0.6 * k; c[1] = lit * (0.52 - rust * 0.03) * (1 - k) + soil * 0.415 * k; c[2] = lit * (0.495 - rust * 0.14) * (1 - k) + soil * 0.29 * k;
+    }));
+  }
+  function gabionTex() {   // 4 x 2 m of baskets, each 2 x 1 m, set like bricks: broken basalt of 12 to 25 cm behind the wire, dark between the stones
+    const W = LOD.tier === 0 ? 256 : 512, H = W / 2; if (gabionT && gabionT.image.width === W) return gabionT;
+    const st = stones(7911, 18, 9, 0.92), wide = lattice(7912, 4, 2), fine = lattice(7913, 90, 45), A = share(7914, 162), B = share(7915, 162), o = [0, 0, 0, 0], seam = (t, n, w) => { const d = Math.abs(t * n - Math.round(t * n)) / n; return ramp(0, w, d); };
+    gabionT = picture(W, H, (u, v, c) => {
+      st(u, v, o); const a = A[o[0]], b = B[o[0]], row = v < 0.5 ? 0 : 0.25, s = Math.min(seam(v, 2, 0.03), seam((u + row) % 1, 2, 0.015));
+      const l = (0.66 + a * 0.5) * (1 - o[2] * 0.75 - o[1] * (b - 0.5) * 0.9) * (0.2 + 0.8 * ramp(0.02, 0.24, o[3])) * (0.86 + fine(u, v) * 0.28) * (0.9 + wide(u, v) * 0.2) * (0.35 + 0.65 * s), r = b > 0.82 ? 1 : 0;
+      c[0] = l * (0.6 + r * 0.07); c[1] = l * (0.575 - r * 0.02); c[2] = l * (0.54 - r * 0.1);
+    });
+    gabionT.repeat.set(3.5 / 4, 3.5 / 2); return gabionT;   // (the wall's own scale: one turn in 3.5 m)
+  }
+  const ROCK = 7;   // m
+  function rocks(root, out, tMat) {
+    const was = out.ownTex[0], gab = gabionTex(), U = { value: rockTex() }, base = tMat.onBeforeCompile, k = (10 / ROCK).toFixed(4), y = (1 / ROCK).toFixed(4); let n = 0; out.ownTex.push(gab, U.value);
+    root.traverse((m) => { if (m.isMesh && m.material.map && m.material.map === was) { m.material.map = gab; n++; } });
+    // the steep ground: the rock laid on from the side (from above where it lies flat; the shared material's own steepness), its edge ragged against the grass
+    tMat.onBeforeCompile = (sh, r) => {
+      base.call(tMat, sh, r); sh.uniforms.caRock = U;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caRock;').replace('#include <color_fragment>', ['#include <color_fragment>',
+        'float caK = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt );',
+        'if ( caK > 0.0 ) {',
+        '  vec3 caN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz;',
+        '  #if __VERSION__ >= 300',   // (the side it is laid on from is the triangle's own, not the smoothed light's: no streaks where a steep triangle has a flat neighbour)
+        '  vec3 caP = vec3( vUv.x * 10.0, vPkY, vUv.y * -10.0 ); caN = normalize( caN + 3.0 * normalize( cross( dFdx( caP ), dFdy( caP ) ) ) );',
+        '  #endif',
+        '  float caX = smoothstep( 0.35, 0.65, abs( caN.x ) / ( abs( caN.x ) + abs( caN.z ) + 1e-4 ) );',
+        '  vec2 caA = vec2( vUv.x * ' + k + ', vPkY * ' + y + ' ), caB = vec2( vUv.y * ' + k + ' + 0.37, vPkY * ' + y + ' );',
+        '  vec3 caC = mix( texture2D( caRock, caA, -0.6 ).rgb, texture2D( caRock, caB, -0.6 ).rgb, caX );',
+        '  caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) );',
+        '  caC = mix( caC, texture2D( caRock, vUv * ' + k + ' + 0.61, -0.6 ).rgb, smoothstep( 0.62, 0.86, caN.y ) );',
+        '  caC *= 0.62 + 0.75 * texture2D( caRock, vec2( ( vUv.x + vUv.y ) * ' + k + ' * 0.21, caA.y * 0.21 + 0.2 ) ).g;',
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.78, caK );',
+        '}'].join('\n'));
+    };
+    tMat.customProgramCacheKey = () => 'pkGroundRock'; return n;
+  }
+
+  function basaltPic(out) {   // basalt weathered in the open: grey-brown, pitted, pale lichen on it
+    const A = lattice(8201, 4, 4), B = lattice(8202, 13, 13), C = lattice(8203, 41, 41);
+    const pic = API.ownRnd(() => picture(128, 128, (u, v, c) => {
+      const n = A(u, v) * 0.3 + B(u, v) * 0.35 + C(u, v) * 0.35, l = 0.24 * ramp(0.56, 0.68, B(v, u) * 0.62 + C(u, v) * 0.38), q = (0.3 + 0.62 * n) * (1 - 0.4 * ramp(0.36, 0.22, C(v, u)));
+      c[0] = q + l; c[1] = q * 0.99 + l; c[2] = q * 0.93 + l * 0.7; }));
+    out.ownTex.push(pic); return pic;
+  }
+
+  /* ---- the loose boulders in the grass (the shared pass's, at their places): basalt weathered round, pitted, with pale lichen on it, a fifth smaller and sunk into the ground ---- */
+  function boulders(root, pic, st) {
+    const lo = LOD.tier === 0, ref = API.ownRnd(() => API.btPlantGeo(2)), was = root.children.filter(m => m.isInstancedMesh && m.count && same(m.geometry, ref)); st.boulders = 0;
+    if (!was.length) return;
+    const mat = API.ownRnd(() => new THREE.MeshLambertMaterial({ map: pic }));
+    // a ball of 20 (d + 1)^2 triangles, its corners shared, dented by a few waves; the picture laid on from above, slanting down the sides
+    const ball = API.ownRnd(() => new THREE.IcosahedronGeometry(1, lo ? 1 : 3)).attributes.position, key = new Map(), pos = [], uv = [], index = [];
+    for (let k = 0; k < ball.count; k++) {
+      const x = ball.getX(k), y = ball.getY(k), z = ball.getZ(k), id = [x, y, z].map(q => Math.round(q * 1e3)).join();
+      if (!key.has(id)) { const d = 1 + 0.13 * Math.sin(x * 3.1 + z * 1.7 + 0.6) + 0.1 * Math.sin(y * 4.3 - x * 2.2 + 1.9) + 0.07 * Math.sin(z * 6.1 + y * 3.7) + 0.05 * Math.sin(x * 9.3 - z * 7.1);
+        key.set(id, pos.length / 3); pos.push(x * d * 0.58, 0.14 + y * d * 0.42, z * d * 0.47); uv.push(x * 0.45 + y * 0.21, z * 0.45 - y * 0.17); }
+      index.push(key.get(id));
+    }
+    const unit = API.ownRnd(() => new THREE.BufferGeometry()); unit.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); unit.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); unit.setIndex(index); unit.computeVertexNormals();
+    for (const m of was) {
+      const g = API.ownRnd(() => new THREE.BufferGeometry()), a = m.instanceMatrix.array; for (const k in unit.attributes) g.setAttribute(k, unit.attributes[k]);
+      g.setIndex(unit.index); g.boundingSphere = m.geometry.boundingSphere.clone(); m.geometry = g; m.material = mat;
+      for (let k = 0; k < m.count; k++) for (const q of [0, 1, 2, 4, 5, 6, 8, 9, 10]) a[k * 16 + q] *= 0.8;
+      m.instanceMatrix.needsUpdate = true; st.boulders += m.count;
+    }
+  }
+
+  /* ---- the village. The houses' outlines are the open building data along the road (Overture Maps Foundation, buildings 2026-12-16.0, ODbL: OpenStreetMap and
+     Microsoft's footprints read from aerial pictures), split into right-angled parts; the game's road is wider than the real one, so those that would stand on it
+     are moved straight out, past the barrier. The data holds no heights, roofs or colours: the storeys, the flat concrete slabs, the few sheet-iron roofs and
+     the plaster's tones are an estimate (the island has built in concrete since the 1960 cyclones); no name, no sign ---- */
+  // [storeys, roof (0 a slab, 1 sheet iron), tone, then x, z, length, width, heading of every part]
+  const HOMES = [
+    [1, 0, 0, 1212.5, 429.2, 9.7, 8.4, 0.74], [1, 0, 1, 1226, 444.2, 24.4, 11, 2.3, 1224.8, 428, 9.3, 5.4, 2.3, 1226.9, 432.4, 5.6, 3.5, 2.3],
+    [2, 0, 2, 1208.1, 461, 13.9, 7.6, -0.82], [1, 1, 0, 1197.3, 475.1, 4.6, 3.7, 1.33], [1, 1, 3, 1343.6, 482.9, 11.2, 6.2, -1.31],
+    [1, 1, 1, 1399.4, 523, 6.3, 4.8, -0.18], [1, 0, 0, 1547.8, 499.2, 14, 4.8, -1.92, 1553.3, 501.4, 6.1, 4, -1.92, 1543.2, 497.7, 7.9, 3, -1.92],
+    [1, 0, 4, 1561.6, 496.7, 9.4, 7.6, 1.14], [1, 1, 2, 1556.2, 507.9, 7.1, 3.8, -1.85], [1, 0, 0, 1564.9, 507.5, 8.4, 7.7, 1.15],
+    [1, 1, 1, 1456.9, 640.6, 5.1, 4.4, -1.7], [1, 0, 2, 1582.2, 733.3, 7.9, 4.2, -1.35], [1, 0, 0, 1746.8, 658, 7.5, 4.9, 1.78],
+    [1, 0, 3, 1703.3, 753.2, 6.3, 7.2, 0.51, 1698.8, 748.6, 6, 3.6, 0.51], [1, 0, 1, 1758.8, 670.7, 21.1, 8.5, -2.65],
+    [1, 0, 0, 1712.2, 768.9, 18.6, 16.8, -2.45, 1701.4, 777, 8.7, 9.3, -2.45, 1695.5, 768, 8.4, 5.4, -2.45], [1, 1, 4, 1759.4, 699.3, 8, 6.3, -0.99],
+    [2, 0, 2, 1768.7, 683.6, 22.8, 8.6, -1.08], [1, 0, 0, 1715.5, 788.7, 9.4, 9.2, -2.42], [1, 0, 1, 1722.9, 780.5, 12.1, 10.6, 2.24],
+    [2, 0, 2, 1707.2, 801.3, 11.8, 9.3, 0.53], [1, 0, 0, 1714.4, 833.2, 9, 8.7, 2.31], [1, 1, 3, 1723.4, 832.3, 5.1, 4.4, 0.25],
+    [1, 0, 1, 1737, 819.1, 10.2, 4.1, 2.26], [1, 0, 0, 1786.6, 850.5, 11, 12.9, 2.15, 1784.4, 859, 5.6, 7.3, 2.15], [1, 1, 4, 1852.6, 782, 5.9, 4.9, 2.22],
+    [2, 0, 2, 1864.3, 792, 20.7, 9.6, 2.03, 1867.6, 800.2, 9, 3.5, 2.03, 1873.6, 789.5, 4.5, 5, 2.03], [1, 1, 0, 1840.6, 847.8, 4.9, 4.7, 1.69],
+    [1, 1, 1, 1916.7, 824.2, 4.5, 4.3, 1.86], [1, 0, 2, 1901.6, 841.4, 11.9, 5.6, -2.83, 1903.1, 846.7, 5.9, 3.7, -2.83], [1, 0, 0, 1866.1, 859.6, 9.6, 5, 1.58],
+    [1, 0, 3, 1840.7, 871.5, 7.3, 5.3, 0.03], [1, 0, 1, 1855.1, 864.5, 11.6, 7.6, -1.59], [1, 1, 0, 1856.3, 872.8, 6.4, 4.1, -3.12],
+    [1, 1, 4, 1867.2, 870.9, 10.6, 6.2, 1.6, 1872.2, 873.5, 5.6, 3.9, 1.6], [1, 0, 2, 1856.5, 883.8, 8.1, 7, -0.04], [1, 1, 0, 1845.5, 891.1, 7.2, 3.6, -1.55],
+    [1, 0, 1, 1870.3, 884.6, 11.9, 4.8, -1.68], [1, 0, 2, 1856.6, 891.4, 7.8, 7, -3.09], [1, 1, 0, 1873.5, 892.4, 4.8, 3.5, 2.84],
+    [1, 1, 3, 1855, 908.7, 11.2, 8.6, -0.03], [2, 0, 1, 1846.2, 962.3, 17.6, 10.4, -2.59], [1, 0, 0, 2072.3, 1054.7, 15.9, 9.8, 1.75],
+    [1, 0, 4, 2321.2, 1007, 9, 5.7, -2.04], [2, 0, 2, 2434.4, 869.8, 12.3, 8.6, -1.02]
+  ];
+  const TONES = [[1.38, 1.16, 1.05], [1.38, 1.1, 0.84], [0.94, 0.84, 0.79], [1.28, 0.94, 0.62], [1.25, 0.86, 0.72]], SLAB = [0.86, 0.79, 0.74], IRON = [[0.7, 0.66, 0.65], [0.52, 0.28, 0.22]], PANE = [0.2, 0.2, 0.21], FRAME = [1.1, 0.98, 0.9], WOOD = [0.36, 0.24, 0.16];
+  // the walls' and the roofs' own picture (metres in uv; hk: what it is, the metres down from the top): plaster with the rain's streaks and red earth at its foot,
+  // a slab dark with weather, ribbed iron with rust, a wall of basalt stones
+  const homeMat = (out) => {
+    const A = [lattice(8101, 5, 5), lattice(8102, 11, 11), lattice(8103, 23, 23), lattice(8104, 51, 51)], B = stones(8105, 9, 14, 0.55), tone = share(8106, 126), o = [0, 0, 0, 0];
+    const pic = picture(256, 256, (u, v, c) => { B(u, v, o); c[0] = c[1] = A[0](u, v) * 0.36 + A[1](u, v) * 0.3 + A[2](u, v) * 0.2 + A[3](u, v) * 0.14; c[2] = (0.5 + 0.5 * tone[o[0]]) * (0.25 + 0.75 * ramp(0.02, 0.2, o[3])); });
+    const mat = new THREE.MeshLambertMaterial({ map: pic, vertexColors: true }); out.ownTex.push(pic);
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hk;\nvarying vec2 vHk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHk = hk;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHk;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', ['#include <color_fragment>',
+        'if ( vHk.x > 0.5 ) {',
+        '  float caA = texture2D( map, vUv * 0.13 ).r, caB = texture2D( map, vUv * 0.61 + 0.3 ).r;',
+        '  if ( vHk.x < 1.5 ) {',
+        '    float caS = smoothstep( 1.7, 0.0, vHk.y ) * smoothstep( 0.42, 0.62, texture2D( map, vec2( vUv.x * 0.4, vUv.y * 0.03 + 0.7 ) ).r );',
+        '    diffuseColor.rgb *= ( 0.88 + 0.17 * caA + 0.1 * caB ) * ( 1.0 - 0.27 * caS );',
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52, 0.35, 0.25 ), 0.42 * smoothstep( 0.8, 0.0, vUv.y + ( caB - 0.5 ) * 0.9 ) );',
+        '  } else if ( vHk.x < 2.5 ) {',
+        '    diffuseColor.rgb *= ( 0.88 + 0.24 * caB ) * mix( 1.0, 0.66, smoothstep( 0.34, 0.76, caA * 0.62 + caB * 0.38 ) ) * mix( 1.0, 0.78, smoothstep( 0.45, 0.0, vHk.y ) );',
+        '  } else if ( vHk.x < 3.5 ) {',
+        '    float caR = sin( vUv.x * 20.94 ), caF = 1.0;',
+        '    #if __VERSION__ >= 300',
+        '    caF = clamp( 1.3 - fwidth( vUv.x ) * 6.0, 0.0, 1.0 );',
+        '    #endif',
+        '    diffuseColor.rgb *= ( 0.86 + 0.24 * caB ) * ( 1.0 + 0.16 * caR * caF ) * ( fract( vUv.x / 0.9 ) < 0.07 ? 0.8 : 1.0 );',
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.25, 0.17 ), 0.62 * smoothstep( 0.46, 0.74, caA * 0.66 + caB * 0.34 ) );',
+        '  } else diffuseColor.rgb *= 0.3 + 1.15 * texture2D( map, vUv * vec2( 0.3, 0.29 ) ).b;',
+        '}'].join('\n'));
+    };
+    mat.customProgramCacheKey = () => 'caHome'; return mat;
+  };
+  function village(root, out, st, scen, church) {
+    const lo = LOD.tier === 0, G = (x, z) => caGround(x, z), bins = new Map(), up = [0, 1, 0]; let b = null, sh = 0;
+    const bin = (k) => { if (!bins.has(k)) bins.set(k, { position: [], normal: [], color: [], uv: [], hk: [], index: [] }); b = bins.get(k); };
+    const put = (P, N, col, U, kind) => {   // four corners, counter-clockwise from outside
+      const n = b.position.length / 3; for (let q = 0; q < 4; q++) { b.position.push(P[q][0], P[q][1], P[q][2]); b.normal.push(N[0], N[1], N[2]); b.color.push(col[0], col[1], col[2]); b.uv.push(U[q][0] + sh, U[q][1]); b.hk.push(kind, U[q][2]); }
+      b.index.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    };
+    const at = (F, u, v, y) => [F.x + u * F.c - v * F.s, y, F.z + u * F.s + v * F.c], frame = (x, z, a) => ({ x, z, c: Math.cos(a), s: Math.sin(a) });
+    const edge = (F, u0, v0, u1, v1, y0, y1, col, kind, foot) => {   // an upright face over (u0, v0)-(u1, v1), its outside on the right of the way
+      const d = Math.hypot(u1 - u0, v1 - v0), nu = (v1 - v0) / d, nv = -(u1 - u0) / d, h = y1 - y0, f = foot || 0;
+      put([at(F, u1, v1, y0), at(F, u0, v0, y0), at(F, u0, v0, y1), at(F, u1, v1, y1)], [nu * F.c - nv * F.s, 0, nu * F.s + nv * F.c], col, [[d, f, h], [0, f, h], [0, f + h, 0], [d, f + h, 0]], kind);
+    };
+    const round = (F, L, W, y0, y1, col, kind, foot) => { const a = L / 2, w = W / 2; edge(F, -a, -w, a, -w, y0, y1, col, kind, foot); edge(F, a, -w, a, w, y0, y1, col, kind, foot); edge(F, a, w, -a, w, y0, y1, col, kind, foot); edge(F, -a, w, -a, -w, y0, y1, col, kind, foot); };
+    const flat = (F, L, W, y, col, kind) => { const a = L / 2, w = W / 2; put([at(F, -a, -w, y), at(F, -a, w, y), at(F, a, w, y), at(F, a, -w, y)], up, col, [[0, 0, 0], [0, W, 0], [L, W, 0], [L, 0, 0]], kind); };
+    const block = (F, L, W, y0, y1, col, top, kind, kindT) => { round(F, L, W, y0, y1, col, kind, 1); flat(F, L, W, y1, top || col, kindT != null ? kindT : kind); };
+    const gab = (F, L, W, y, h, ov, col, wall) => {   // a roof of sheet iron, its ridge along the length; the walls' ends up to it
+      const a = L / 2 + ov, w = W / 2 + ov, d = h * ov / (W / 2), l = Math.hypot(w, h + d), e = [];
+      for (const q of [1, -1]) { const nv = q * (h + d) / l, ny = w / l, P = [at(F, -q * a, q * w, y - d), at(F, q * a, q * w, y - d), at(F, q * a, 0, y + h), at(F, -q * a, 0, y + h)]; put(P, [-nv * F.s, ny, nv * F.c], col, [[0, 0, l], [2 * a, 0, l], [2 * a, l, 0], [0, l, 0]], 3);
+        const E = at(F, q * L / 2, 0, y + h); put([at(F, q * L / 2, q * W / 2, y), at(F, q * L / 2, -q * W / 2, y), E, E], [q * F.c, 0, q * F.s], wall, [[W, 3, h], [0, 3, h], [W / 2, 3 + h, 0], [W / 2, 3 + h, 0]], 1); }
+      return e;
+    };
+    const hole = (F, u, v, nu, nv, w, y0, y1, col, frm) => {   // a window or a door on a wall: the frame, the dark pane before it
+      const tu = -nv * w / 2, tv = nu * w / 2, p = (o, m) => [u + nu * o - tu * m, v + nv * o - tv * m, u + nu * o + tu * m, v + nv * o + tv * m];
+      if (frm && !lo) { const [a, c, d, e] = p(0.04, 1.16); edge(F, a, c, d, e, y0 - 0.09, y1 + 0.09, frm, 0); }
+      const [a, c, d, e] = p(0.07, 1); edge(F, a, c, d, e, y0, y1, col, 0);
+      if (frm && !lo) { const [f, g, h, k] = p(0.09, 0.07); edge(F, f, g, h, k, y0, y1, frm, 0); }
+    };
+    let n = 0;
+    HOMES.forEach((H, hi) => {
+      const parts = []; for (let k = 3; k < H.length; k += 5) parts.push({ F: frame(H[k], H[k + 1], H[k + 4]), L: H[k + 2], W: H[k + 3] });
+      const m = parts[0], wall = TONES[H[2]], S = 2.95; let y0 = -1e9, y9 = 1e9, ri = 0, rd = 1e18;
+      for (let i = 0; i < T.px.length; i++) { const e = (T.px[i] - m.F.x) ** 2 + (T.pz[i] - m.F.z) ** 2; if (e < rd) { rd = e; ri = i; } }   // the road's nearest point (vrNear reaches some 55 m; the farther houses stand too)
+      for (const p of parts) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(p.F, u * p.L / 2, v * p.W / 2, 0), r = vrNear(q[0], q[2]); if (r.i >= 0 && r.dd < 1) p.off = true; const y = G(q[0], q[2]); y0 = Math.max(y0, y); y9 = Math.min(y9, y); }
+      if (m.off) return;
+      y0 = Math.min(y0 + 0.25, y9 + 3); sh = hi * 3.7; bin(Math.floor(ri * T.ds / 260)); n++;
+      const rx = T.px[ri] - m.F.x, rz = T.pz[ri] - m.F.z, inside = (q) => parts.some(p => { if (p.off) return false; const x = q[0] - p.F.x, z = q[2] - p.F.z; return Math.abs(x * p.F.c + z * p.F.s) < p.L / 2 && Math.abs(z * p.F.c - x * p.F.s) < p.W / 2; });
+      parts.forEach((p, k) => {
+        if (p.off) return; const { F, L, W } = p, N = k && L * W < 26 ? 1 : H[0], y1 = y0 + S * N - (k ? 0.25 : 0), iron = H[1] && Math.min(L, W) > 2.6;
+        round(F, L + 0.16, W + 0.16, y9 - 0.4, y0, y0 - y9 > 0.9 ? [0.4, 0.37, 0.35] : wall, y0 - y9 > 0.9 ? 4 : 1);
+        round(F, L, W, y0, y1, wall, 1);
+        if (iron) { const F2 = L >= W ? F : { x: F.x, z: F.z, c: -F.s, s: F.c }; gab(F2, Math.max(L, W), Math.min(L, W), y1, Math.min(L, W) * 0.19, 0.4, IRON[hi % 3 ? 0 : 1], wall); }
+        else { block(F, L + 0.7, W + 0.7, y1, y1 + 0.2, wall, SLAB.map(c => c * (0.84 + 0.08 * (hi * 5 % 4))), 1, 2); if (N > 1) round(F, L + 0.24, W + 0.24, y0 + S - 0.1, y0 + S + 0.12, FRAME, 1, 1); }
+        // the windows of every wall that no other part covers; the door in the main part's wall towards the road
+        const sides = [[0, -W / 2, 0, -1, L], [L / 2, 0, 1, 0, W], [0, W / 2, 0, 1, L], [-L / 2, 0, -1, 0, W]], face = sides.map(([, , nu, nv]) => (nu * F.c - nv * F.s) * rx + (nu * F.s + nv * F.c) * rz), front = face.indexOf(Math.max(...face));
+        sides.forEach(([u, v, nu, nv, len], q) => { const c = Math.floor((len - 0.6) / 2.7); for (let f = 0; f < N; f++) for (let j = 0; j < c; j++) {
+          const t = (j - (c - 1) / 2) * (len / c), au = u - nv * t, av = v + nu * t, yb = y0 + f * S; if (inside(at(F, au + nu * 0.4, av + nv * 0.4, 0))) continue;
+          if (!k && !f && q === front && j === c >> 1) { hole(F, au, av, nu, nv, 1, yb, yb + 2.1, WOOD, FRAME);
+            const D = { x: at(F, au + nu * 0.6, 0, 0)[0], z: 0 }, w = at(F, au + nu * 0.6, av + nv * 0.6, 0); D.x = w[0]; D.z = w[2]; D.c = nu ? -F.s : F.c; D.s = nu ? F.c : F.s; block(D, 1.9, 1, yb + 2.35, yb + 2.45, wall, SLAB, 0, 2); block(D, 1.5, 1.1, y9 - 0.3, yb - 0.02, SLAB, SLAB, 2, 2); }   // (the door, the slab over it, the step)
+          else hole(F, au, av, nu, nv, 1.25, yb + 0.95, yb + 2.1, PANE, FRAME); } });
+      });
+    });
+    st.homes = n;
+    if (church) {   // the church by its outline (OpenStreetMap: a cross, the nave 21.3 x 7.5 m, two arms 5.7 m wide); white walls, a red iron roof and the small bell tower over the front as before, for want of a source
+      const [x, z, hd] = church, F = frame(x, z, hd), wall = [1.36, 1.13, 1.02], roof = [0.5, 0.26, 0.2], arms = [[4.5, -5.1, 6.8, 5.7], [4.5, 5.3, 6.6, 5.7]]; let lo_ = 1e9, hi_ = -1e9;
+      const base = [[F, 21.3, 7.5], ...arms.map(([u, v, L, W]) => { const p = at(F, u, v, 0); return [{ x: p[0], z: p[2], c: -F.s, s: F.c }, L, W]; })];
+      for (const [f, L, W] of base) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = at(f, u * L / 2, v * W / 2, 0), y = G(p[0], p[2]); lo_ = Math.min(lo_, y); hi_ = Math.max(hi_, y); }
+      const y0 = hi_ + 0.3, y1 = y0 + 5.2, D = frame(...((p) => [p[0], p[2]])(at(F, -10.65 + 1.7, 0, 0)), hd); bin('church'); sh = 0;
+      base.forEach(([f, L, W], k) => { round(f, L + 0.3, W + 0.3, lo_ - 0.4, y0, [0.4, 0.37, 0.35], 4); round(f, L, W, y0, y1, wall, 1); gab(f, L, W, y1, W * 0.42, 0.35, roof, wall);
+        if (k) { const q = k > 1 ? 1 : -1; hole(f, q * L / 2, 0, q, 0, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME); } });
+      for (const u of [-6.2, -3.2, -0.2, 9]) for (const q of [1, -1]) hole(F, u, q * 3.75, 0, q, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME);
+      round(D, 3.2, 3.2, y1, y1 + 5.4, wall, 1); gab(D, 3.2, 3.2, y1 + 5.4, 1.5, 0.3, roof, wall);
+      for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) hole(D, nu * 1.6, nv * 1.6, nu, nv, 0.9, y1 + 3.2, y1 + 4.8, PANE, FRAME);
+      hole(F, -10.65, 0, -1, 0, 1.7, y0, y0 + 2.9, WOOD, FRAME); { const p = at(F, -11.4, 0, 0); block(frame(p[0], p[2], hd), 1.5, 3, lo_ - 0.4, y0 - 0.02, SLAB, SLAB, 2, 2); }
+    }
+    for (const [what, x, z, hd, sd, i] of marks) if (what === 'view') {   // the viewpoint's parapet: laid of basalt stones, a coping on it
+      const yy = T.hy[i] + 0.45, F = frame(x - Math.sin(hd) * sd * 4.4, z + Math.cos(hd) * sd * 4.4, hd); let y = yy; for (let u = -6; u <= 6; u += 2) for (const v of [-0.4, 0.4]) { const p = at(F, u, v, 0); y = Math.min(y, G(p[0], p[2])); }
+      bin('view'); sh = 0; round(F, 11.4, 0.5, y - 0.6, yy, [0.44, 0.41, 0.39], 4); block(F, 11.6, 0.66, yy, yy + 0.12, [0.5, 0.47, 0.44], [0.62, 0.58, 0.54], 2, 2);
+    }
+    // the map's small things by the road (OpenStreetMap), just past the barrier: the basket at the viewpoint, the container for plastic bottles, the snack stand and the
+    // juice stand that is no longer open; how they look is in no source: plain ones, no name
+    const spot = (s, sd, o) => { const p = atS(s, sd, o), F = frame(p[0], p[1], p[2]), r = vrNear(p[0], p[1]); F.y = G(p[0], p[1]); F.sd = sd; bin(Math.floor(r.i * T.ds / 260)); sh = s; return r.i >= 0 && r.dd < 0.3 ? null : F; };
+    { const F = spot(2898, 1, 1), g = F && scen.get(F.x, F.z); if (F) { cyl(g, F.x, F.y + 0.12, F.z, 0.27, 0.72, 8, [0.42, 0.4, 0.39], [0.12, 0.11, 0.11], 0.31); cyl(g, F.x, F.y - 0.2, F.z, 0.05, 0.4, 5, [0.3, 0.29, 0.28]); } }
+    { const F = spot(3600, -1, 1.4); if (F) { block(F, 1.6, 1.2, F.y - 0.2, F.y + 1.45, [0.66, 0.62, 0.6], [0.55, 0.52, 0.5], 1, 2); hole(F, 0, 0.6, 0, 1, 1.1, F.y + 0.95, F.y + 1.25, PANE); } }
+    for (const [s, open] of [[3654, 1], [3662, 0]]) { const F = spot(s, 1, 1.9); if (!F) continue; const col = open ? TONES[1] : [0.74, 0.62, 0.53], q = -F.sd;
+      round(F, 2.8, 2.2, F.y - 0.3, F.y + 2.3, col, 1); gab(F, 3, 2.4, F.y + 2.3, 0.35, 0.3, IRON[open ? 1 : 0], col); hole(F, 0, q * 1.1, 0, q, 2.1, F.y + 1.02, F.y + 2, open ? PANE : WOOD, FRAME);
+      const c = at(F, 0, q * 1.32, 0); if (open) block(frame(c[0], c[2], Math.atan2(F.s, F.c)), 2.4, 0.42, F.y + 0.94, F.y + 1, WOOD, [0.5, 0.36, 0.25], 0, 0); }
+    if (!bins.size) return;
+    const mat = homeMat(out);
+    for (const q of bins.values()) if (q.index.length) {
+      const g = API.ownRnd(() => new THREE.BufferGeometry()); for (const [k, w] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2], ['hk', 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(q[k], w));
+      g.setIndex(q.index); g.computeBoundingSphere(); const o = new THREE.Mesh(g, mat); o.castShadow = !lo; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.home = (st.home || 0) + q.position.length / 3;
+    }
+  }
+
+  /* ---- the rock cuts: the road is blasted into the mountainside (the slope works' descriptions: steep rock on one side, the ravine on the other), the
+     open height model has only smooth banks there. A face of its own from 2.2 m past the barrier, 78 % of the rise high and at most 8.5 m (the camera
+     behind the car sees over it in the tightest bend), above it the slope back to the ground; the course, the width and the barriers stay as they are ---- */
+  LOOK.noCrag = (x, z, r) => { crags.push([x, z, r / 1.35]); return true; };   // (the shared crags' places: drawn here, of the same rock as the cuts)
+  LOOK.blockFar = 1e-6;   // (the shared angular blocks: the fallen stones below instead)
+  function faces(root, tMat, pic, st) {
+    const lo = LOD.tier === 0, ds = T.ds, bins = new Map(), A = lattice(7921, 29, 5), B = lattice(7922, 97, 11), R = rng(7923), EARTH = [0.36, 0.28, 0.2], BOULD = [0.55, 0.525, 0.475], MOSS = [0.47, 0.465, 0.32], SOD = [0.25, 0.275, 0.145];
+    const bin = (k) => { if (!bins.has(k)) bins.set(k, { position: [], normal: [], color: [], uv: [], steep: [] }); return bins.get(k); };
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, half = [0, 1, 2].map(q => (EARTH[q] + SOD[q]) / 2);
+    // a net of points M[column][row] = { p, c: colour, k: steep }, turned to the side to(c, p); its light half smooth, half each triangle's own
+    const net = (M, to, key, own) => {
+      const nc = M.length, nr = M[0].length, N = M.map((C, c) => C.map((v, r) => { const n = unit(cross(sub(M[Math.min(nc - 1, c + 1)][r].p, M[Math.max(0, c - 1)][r].p), sub(C[Math.min(nr - 1, r + 1)].p, C[Math.max(0, r - 1)].p))); return dot(n, to(c, v.p)) < 0 ? n.map(q => -q) : n; }));
+      for (let c = 0; c + 1 < nc; c++) for (let r = 0, g = bin(key(c)); r + 1 < nr; r++) for (let q of [[[c, r], [c + 1, r], [c + 1, r + 1]], [[c, r], [c + 1, r + 1], [c, r + 1]]]) {
+        const [a, b, d] = q.map(([i, j]) => M[i][j].p); let n = unit(cross(sub(b, a), sub(d, a))); if (dot(n, to(c, a)) < 0) { q = [q[0], q[2], q[1]]; n = n.map(w => -w); }
+        for (const [i, j] of q) { const v = M[i][j], m = N[i][j]; g.position.push(v.p[0], v.p[1], v.p[2]); g.normal.push(...unit(m.map((e, q) => e + n[q] * (own ? 0.4 : 0.8)))); g.color.push(v.c[0], v.c[1], v.c[2]); g.steep.push(v.k);
+          if (own) { const X = Math.abs(n[0]), Y = Math.abs(n[1]), Z = Math.abs(n[2]); g.uv.push((Y > X * 0.8 && Y > Z * 0.8 || Z > X ? v.p[0] : v.p[2]) / 2.7, (Y > X * 0.8 && Y > Z * 0.8 ? v.p[2] : v.p[1]) / 2.7); } else g.uv.push(v.p[0] / 10, -v.p[2] / 10); }
+      }
+    };
+    const slide = (L, w, f) => L.map((_, c) => { const W = L.slice(Math.max(0, c - w), c + w + 1); return f ? f(...W) : W.reduce((a, b) => a + b, 0) / W.length; });
+    const V = lo ? [0, 0.3, 0.62, 1] : [0, 0.13, 0.27, 0.41, 0.55, 0.69, 0.84, 1], m = lo ? 1 : 2, fallen = [];
+    for (const [sd, s0, s1] of CUTS) {
+      const i0 = T.idx(T.startS + s0), n = T.idx(T.startS + s1) - i0 + 1, bar = sd > 0 ? T.br : T.bl, I = Array.from({ length: n }, (_, c) => i0 + c), M = [], D = [], total = (n - 1) * m;
+      const foot = slide(slide(I.map(i => Math.max(bar[i] + 2.2, 9.7)), 5, Math.max), 4);
+      const bend = I.map(i => ((T.nx[i + 4] - T.nx[i - 4]) * T.tx[i] + (T.nz[i + 4] - T.nz[i - 4]) * T.tz[i]) / (8 * ds) * sd);   // (below 0 the inner side of a bend, where the lines across the road meet at -1 / bend)
+      const end = slide(slide(I.map((i, c) => Math.min(foot[c] + 14, bend[c] < -0.001 ? -0.75 / bend[c] : 1e9)), 4, Math.min), 3);
+      const high = slide(I.map((i, c) => { const room = end[c] - foot[c]; return room < 1.5 ? 0 : Math.min(clamp(0.35 + 0.78 * (caGround(T.px[i] + T.nx[i] * sd * end[c], T.pz[i] + T.nz[i] * sd * end[c]) - T.hy[i]), 0, 8.5), (room - 1) / 0.42); }), 5);
+      for (let c = 0; c <= total; c++) {
+        const a = Math.floor(c / m), t = c / m - a, a1 = Math.min(n - 1, a + 1), on = (L) => L[a] + (L[a1] - L[a]) * t, of = (L) => L[i0 + a] + (L[i0 + a1] - L[i0 + a]) * t;
+        const px = of(T.px), pz = of(T.pz), nx = of(T.nx) * sd, nz = of(T.nz) * sd, hy = of(T.hy), f = on(foot), e = on(end), u = (s0 + c / m * ds) / 200, col = [], g = (o) => caGround(px + nx * o, pz + nz * o) - hy;
+        const H = on(high) * (0.84 + 0.32 * A(u, 0.1)), lift = ramp(0, 14, Math.min(c, total - c) / m * ds), y0 = g(f) - 0.5, up = Math.max(0.3, H - y0), gE = g(e); let top = f - 0.9;
+        const put = (o, y, k, cl) => { const q = g(o) - 0.4; col.push({ p: [px + nx * o, hy + q + (y - q) * lift, pz + nz * o], c: cl, k }); };   // (at a cut's ends it sinks under the ground)
+        for (const v of V) {
+          const y = y0 + up * v, w = (y + 4) / 20, o = f + 0.3 * Math.max(0, y) + (v ? ((A(u, w) - 0.5) * 1.5 + (B(u, w) - 0.5) * 0.8) * Math.min(1, H / 3) : 0) + (H > 3.5 && v > 0.58 ? 0.5 : 0);
+          top = Math.min(Math.max(o, f - 0.9, top - 0.12), e - 0.6); put(top, y, v === 1 ? 0.75 : 1, v === 1 ? half : EARTH);
+        }
+        for (const q of [0.1, 0.34, 0.66, 1]) { const o = top + (e - top) * q; put(o, q === 1 ? gE - 0.4 : Math.max(g(o) + 0.12, H + (gE - 0.35 - H) * q + (A(u, 0.5 + q * 0.3) - 0.5) * 0.7 * (1 - q)), q < 0.2 ? 0.2 : 0, SOD); }
+        M.push(col); D.push([-nx, 1, -nz]);
+        if (lift > 0.4 && H > 0.9) { const h = Math.atan2(nz * sd, -nx * sd), k = V.length; green.push([col[k - 1].p, h, 0], [col[lo ? 2 : 5].p, h, 1], [col[k].p, h, 0], [col[k + 1].p, h, 2], [col[k + 2].p, h, 2]); if (R() < 0.16) fallen.push([px + nx * (f - 0.2 - R() * 0.9), pz + nz * (f - 0.2 - R() * 0.9), 0.16 + R() * R() * 0.5]); }
+      }
+      net(M, (c) => D[c], (c) => 'c' + Math.floor((s0 + c / m * ds) / 80)); st.cuts++;
+    }
+    // the crags on the steep slopes and the stones fallen from the cuts: rough lumps of the same rock, sat down to the ground all round
+    const inCut = (x, z) => { const n = vrNear(x, z); if (n.i < 0 || n.dd > 19) return false; const s = n.i * ds - T.startS, sd = (x - T.px[n.i]) * T.nx[n.i] + (z - T.pz[n.i]) * T.nz[n.i] > 0 ? 1 : -1; return CUTS.some(c => c[0] === sd && s > c[1] - 4 && s < c[2] + 4); };
+    const lump = (x, z, r, nc, up) => {
+      const y = caGround(x, z), deep = (r) => { let d = 0; for (let q = 0; q < 8; q++) d = Math.max(d, y - caGround(x + Math.cos(q * TAU / 8) * r * 1.2, z + Math.sin(q * TAU / 8) * r * 1.2)); return d > r * 1.15; };
+      if (deep(r)) { r *= 0.55; if (deep(r)) return; }   // (no pillar where the slope drops away)
+      const turn = R() * TAU, wide = 1 + R() * 0.5, h = r * (0.45 + R() * 0.4), first = [], M = [];
+      for (let c = 0; c <= nc; c++) M.push(c === nc ? M[0] : up.map((a, q) => {
+        const b = turn + c / nc * TAU, k = 0.85 + R() * 0.3, u = Math.cos(b) * Math.cos(a) * r * wide * k, v = Math.sin(b) * Math.cos(a) * r * k, cs = Math.cos(turn), sn = Math.sin(turn), X = x + u * cs - v * sn, Z = z + u * sn + v * cs, Y = y + Math.sin(a) * h * (0.9 + k * 0.15);
+        return { p: [X, q ? Y : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 && r > 1 ? MOSS : BOULD, k: 1 };
+      }));
+      net(M, (c, p) => [p[0] - x, p[1] - y + r, p[2] - z], () => 'r' + Math.floor(x / 120) + ',' + Math.floor(z / 120), true); st.crags++;
+    };
+    const view = atS(VIEW_S, 1, 4.4), clear = [[view[0], view[1], 8]]; for (const H of HOMES) for (let k = 3; k < H.length; k += 5) clear.push([H[k], H[k + 1], Math.hypot(H[k + 2], H[k + 3]) / 2]);
+    for (const [x, z, r] of crags) if (!inCut(x, z) && !clear.some(([X, Z, d]) => Math.hypot(x - X, z - Z) < d + r * 1.3) && (!lo || vrNear(x, z).dd < 60)) lump(x, z, r, lo ? 7 : 13, lo ? [-0.45, 0.2, 0.75, 1.5] : [-0.45, 0.05, 0.42, 0.8, 1.15, 1.5]);
+    for (const [x, z, r] of fallen) lump(x, z, r, 6, [-0.45, 0.35, 0.9, 1.5]);
+    const crag = API.ownRnd(() => new THREE.MeshLambertMaterial({ map: pic, vertexColors: true }));
+    for (const [key, g] of bins) API.ownRnd(() => {
+      const b = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) b.setAttribute(k, new THREE.Float32BufferAttribute(g[k], 3));
+      b.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); b.setAttribute('steep', new THREE.Float32BufferAttribute(g.steep, 1)); b.computeBoundingSphere();
+      const o = new THREE.Mesh(b, key[0] === 'r' ? crag : tMat); o.receiveShadow = true; o.castShadow = !lo; o.matrixAutoUpdate = false; root.add(o); st.rock += g.steep.length;
+    });
+  }
+
+  /* ---- the verge at the walls: the shared pass shades it from the grass by the asphalt to the coping's pale stone at the wall, and the wall stands ~8 m out
+     here: a light strip metres wide that ends as if cut off. Those points (the coping's colour, 0.62 : 0.6 : 0.56) take the grass's ---- */
+  function grassToWall(root, st) {
+    st.toWall = 0;
+    for (const m of root.children) {
+      const c = m.isMesh && !m.isInstancedMesh && m.material.map && m.geometry.attributes.color; if (!c) continue;
+      const s = c.normalized ? 255 : 1, a = c.array;
+      for (let k = 0; k < a.length; k += c.itemSize) { const r = a[k], q = r / s / 0.62; if (q > 0.88 && q < 1.06 && Math.abs(r / a[k + 1] - 0.62 / 0.6) < 0.008 && Math.abs(r / a[k + 2] - 0.62 / 0.56) < 0.012) { a[k] = 0.41 * q * s; a[k + 1] = 0.462 * q * s; a[k + 2] = 0.325 * q * s; st.toWall++; } }
+      c.needsUpdate = true;
+    }
+  }
+
+  LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR, pulls, vergeAt, tMat }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1);
-    const st = { views: 0, cane: 0, churches: 0, parks: 0, parkCars: 0, parkCells: 0, parkLines: 0, parkBays: 0, footway: 0, grass: 0, bushes: 0 }, basalt = [0.3, 0.29, 0.28], basaltT = [0.38, 0.36, 0.34];
-    for (const [what, x, z, hd, sd, i, bl, bw] of marks) {
-      const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
-      if (what === 'view') {   // the viewpoint: a paved lay-by beside the road, a low parapet of dark basalt blocks on its outer edge
-        const yy = T.hy[i] - 0.25;
-        for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4, gy = Math.min(yy, G(px, pz));
-          box(g, px, gy - 0.6, pz, 1.7, yy - gy + 1.3, 0.5, hd, basalt, basaltT); }
+    const st = { views: 0, cane: 0, churches: 0, parks: 0, parkCars: 0, parkCells: 0, parkLines: 0, parkBays: 0, footway: 0, grass: 0, bushes: 0, cuts: 0, crags: 0, rock: 0 }, basalt = [0.3, 0.29, 0.28], basaltT = [0.38, 0.36, 0.34];
+    let church = null;
+    for (const [what, x, z, hd] of marks) {
+      if (what === 'view') {   // (the viewpoint: its parapet in village())
         st.views++;
-      } else if (what === 'church') {   // the church: a plinth to the lowest corner, white walls, a gable roof of red iron, a bell tower at one end
-        const L = Math.min(bl, 24), W = Math.min(bw, 14), ca = Math.cos(hd), sa = Math.sin(hd); let lo = 1e9, hi = -1e9;
-        for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const y = G(x + ca * u - sa * v, z + sa * u + ca * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        const y0 = hi + 0.3, wall = [1.36, 1.13, 1.02], roof = [0.48, 0.25, 0.2], pane = [0.2, 0.24, 0.27], tx = x + ca * (L / 2 - 1.6), tz = z + sa * (L / 2 - 1.6);
-        box(g, x, lo - 0.4, z, L + 0.4, y0 - lo + 0.4, W + 0.4, hd, basalt, basaltT, true);   // (the plinth of basalt)
-        box(g, x, y0, z, L, 6, W, hd, wall, null, true);
-        gable(g, x, y0 + 6, z, L + 1, W + 1, 3.6, hd, roof, wall);
-        box(g, tx, y0 + 6, tz, 3.2, 6.5, 3.2, hd, wall, wall);   // (the bell tower over the front)
-        gable(g, tx, y0 + 12.5, tz, 3.6, 3.6, 1.6, hd, roof, wall);
-        for (let k = 0; k < 5; k++) { const u = -L / 2 + 2 + k * (L - 6.5) / 4; for (const v of [-1, 1]) box(g, x + ca * u - sa * v * (W / 2 + 0.02), y0 + 1.7, z + sa * u + ca * v * (W / 2 + 0.02), 1.1, 2.6, 0.08, hd, pane, null, true); }   // (the windows, their number and size an estimate)
-        box(g, x + ca * (L / 2 + 0.02), y0, z + sa * (L / 2 + 0.02), 0.08, 3, 1.8, hd, [0.36, 0.24, 0.16], null, true);   // (the door)
+      } else if (what === 'church') {
+        church = [x, z, hd];   // (drawn in village())
         st.churches++;
       }
       out.marks[what] = (out.marks[what] || 0) + 1;
@@ -429,12 +873,13 @@
       }
       tc.addTo(root, true);
     }
-    verges(root, out, matV, excluded, st);
+    village(root, out, st, scen, church);
+    const bare = basaltPic(out); faces(root, tMat, bare, st); verges(root, out, matV, excluded, st); boulders(root, bare, st); grassToWall(root, st);
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
-    farLod(root, out, st);
+    foliage(root, out, st); st.walls = rocks(root, out, tMat); farLod(root, out, st);
     out.chamarel = st;   // (what was built: the tests)
   };
 
@@ -576,7 +1021,7 @@
     const ref = new Map(), mk = (key, fn) => { if (!ref.has(key)) ref.set(key, API.ownRnd(fn)); return ref.get(key); };   // (World's own numbers: the seeded race as it was)
     const KINDS = [['t0', () => plant(0, false), () => plant(0, true), FAR.tree], ['t1', () => plant(1, false), () => plant(1, true), FAR.shrub],
       ['t2', () => plant(2, false), () => plant(2, true), FAR.shrub], ['p1', () => API.btPlantGeo(1), () => API.btPlantGeo(1, true), FAR.low], ['p3', () => API.btPlantGeo(3), () => API.btPlantGeo(3, true), FAR.low]];
-    KINDS.push(['own0', () => woodGeo(), () => woodGeo(true), FAR.tree], ['own1', () => thicketGeo(), () => thicketGeo(true), FAR.shrub], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree]);
+    KINDS.push(['own0', () => woodGeo(), () => woodGeo(true), FAR.tree], ['own1', () => thicketGeo(), () => thicketGeo(true), FAR.shrub], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree], ['own3', () => fanGeo(), () => fanGeo(true), FAR.tree]);
     const L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || !m.instanceColor || !m.count) continue;
