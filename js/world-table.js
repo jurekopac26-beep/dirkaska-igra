@@ -130,7 +130,7 @@
     round: (g, W, H, R, O, k) => { g.fillStyle = '#c2151d'; g.fillRect(0, 0, W, H); const s = W / 80; g.strokeStyle = '#f0efea'; g.lineWidth = 3 * s; g.beginPath(); g.arc(W / 2, H / 2, 36 * s, 0, TAU); g.stroke(); g.fillStyle = INK; g.fillRect(22 * s, 17 * s, 4 * s, 47 * s); g.fillRect(26 * s, 19 * s, 33 * s, 25 * s); if (k) chequer(g, 27.5 * s, 20.5 * s, 5, 4, 6 * s * 0.92, '#f4f4f2', INK); worn(g, W, H, R, 0.5, 0); },
     // look c: metal boards on stands, the band of cloth round the arch
     startC: (g, W, H, R, O) => { board(g, W, H, SRED); const t = O.words.start, s = t.length > 8 ? t.split(' ') : [t]; if (s.length > 1) { const j = Math.ceil(s.length / 2); text(g, s.slice(0, j).join(' '), W / 2, H * 0.31, H * 0.3, W - 50, '#fff'); text(g, s.slice(j).join(' '), W / 2, H * 0.69, H * 0.3, W - 50, '#fff'); } else text(g, t, W / 2, H / 2, H * 0.46, W - 50, '#fff'); sheet(g, W, H, R, 1, 113.4); },
-    cpC: (g, W, H, R, O, k) => { const t = (O.alts || [])[k]; board(g, W, H, BLUE); text(g, 'CP' + (k + 1), W / 2, H * (t ? 0.345 : 0.5), 114, W - 50, '#fff'); if (t) { g.fillStyle = '#fff'; g.fillRect(28, H * 0.655 - 3, W - 56, 5); text(g, t, W / 2, H * 0.805, 48, W - 50, '#fff'); } sheet(g, W, H, R, 1, 113.4); },
+    cpC: (g, W, H, R, O, k) => { const t = (O.alts || [])[k]; board(g, W, H, BLUE); text(g, 'CP' + (k + 1), W / 2, H * (t ? 0.33 : 0.5), t ? 104 : 124, W - 50, '#fff'); if (t) { g.fillStyle = '#fff'; g.fillRect(28, H * 0.6 - 3, W - 56, 5); text(g, t, W / 2, H * 0.785, 62, W - 44, '#fff'); } sheet(g, W, H, R, 1, 113.4); },
     arch: (g, W, H, R, O) => { g.fillStyle = '#c71820'; g.fillRect(0, 0, W, H); const s = H / 6; for (const x of [s * 0.5, W - 2.5 * s]) chequer(g, x, 0, 2, 6, s); text(g, O.words.finish, W / 2, 101, 112, W - 7 * s, '#fff'); worn(g, W, H, R, 0.7, 0); },
     name: (g, W, H, R, O) => { const [t, bg, fg, st] = O.name; g.fillStyle = bg; g.fillRect(0, 0, W, H); if (st) { g.fillStyle = st; g.fillRect(0, H * 0.88, W, H * 0.12); } text(g, t, W / 2, H * (st ? 0.45 : 0.5), H * 0.6, W - 120, fg); sheet(g, W, H, R, 1, 245); },
   };
@@ -187,14 +187,20 @@
     g.tube(p(l0, y0 + h, 0), p(l1, y1 + h, 0), 0.028, ALU2); g.tube(p(l0, y0, 0), p(l1, y1, 0), 0.028, ALU2); for (const [l, y] of [[l0, y0], [l1, y1]]) { g.tube(p(l, y - 0.14, 0), p(l, y + h, 0), 0.028, ALU2); g.tube(p(l, y - 0.06, 0.24), p(l, y - 0.06, -0.42), 0.028, ALU2); g.tube(p(l, y + h * 0.7, 0), p(l, y - 0.06, -0.42), 0.022, ALU2); }
   };
   // a board on a weighted stand behind the barrier, turned a little towards the driver, the same on its back
-  const stand = (g, E, sd, l, w, h, cell) => {
-    const bar = Math.abs(sd < 0 ? E.aL : E.aR) - 0.95, rho = 0.16, cs = Math.cos(rho), sn = Math.sin(rho), ca = sd * (bar + 0.35 + w / 2 * cs), P = (x, y, o) => [ca + cs * x - sd * sn * o, y, l - sd * sn * x - cs * o], n = [-sd * sn, 0, -cs], xs = [-w * 0.36, w * 0.36], g2 = (x, o) => { const p = P(x, 0, o); return E.gr(p[0], p[2]); };
+  const stand = (g, E, sd, l, w, h, cell, off = 0.35) => {   // (off: its near edge that far behind the barrier)
+    const bar = Math.abs(sd < 0 ? E.aL : E.aR) - 0.95, rho = 0.16, cs = Math.cos(rho), sn = Math.sin(rho), ca = sd * (bar + off + w / 2 * cs), P = (x, y, o) => [ca + cs * x - sd * sn * o, y, l - sd * sn * x - cs * o], n = [-sd * sn, 0, -cs], xs = [-w * 0.36, w * 0.36], g2 = (x, o) => { const p = P(x, 0, o); return E.gr(p[0], p[2]); };
     const gd = xs.map(x => [g2(x, -0.08), g2(x, -1.35)]), u = Math.max(1.15, g2(-w / 2, 0) + 0.45, g2(w / 2, 0) + 0.45), q = P(0, u, 0);
     g.box(q[0], u, q[2], w, h, 0.06, ALU2, { rot: sd * rho, bot: true, top: ALU }); pane(g, P(-w / 2, u, 0.036), P(w / 2, u, 0.036), P(w / 2, u + h, 0.036), P(-w / 2, u + h, 0.036), n, cell); pane(g, P(w / 2, u, -0.036), P(-w / 2, u, -0.036), P(-w / 2, u + h, -0.036), P(w / 2, u + h, -0.036), [sd * sn, 0, cs], cell);
     xs.forEach((x, j) => { const [b, c] = gd[j]; g.tube(P(x, b - 0.1, -0.08), P(x, u + h - 0.05, -0.08), 0.045, ALU); g.tube(P(x, u + h * 0.62, -0.1), P(x, c + 0.04, -1.35), 0.036, ALU2); g.tube(P(x, b + 0.05, 0.3), P(x, c + 0.05, -1.45), 0.04, ALU2);
       const k = P(x, c, -1.2), m = P(x, b, 0.16); g.box(k[0], c - 0.12, k[2], 0.62, 0.5, 0.42, CONC2, { rot: sd * rho, low: CONC }); if (!E.lo) g.box(m[0], b - 0.12, m[2], 0.5, 0.3, 0.3, CONC2, { rot: sd * rho + 0.08, low: CONC }); });
     if (!E.lo) g.tube(P(xs[0], Math.max(gd[0][0], gd[1][0]) + 0.45, -0.08), P(xs[1], Math.max(gd[0][0], gd[1][0]) + 0.45, -0.08), 0.03, ALU2);
     E.low = Math.min(E.low === undefined ? 1e9 : E.low, gd[0][0], gd[1][0]); const e0 = P(-w / 2, 0, 0), e1 = P(w / 2, 0, 0); E.sh.push(['pane', e0, e1, u, u + h]); for (const x of xs) { const p = P(x, 0, -0.08); E.sh.push(['box', p[0], p[2], 0.1, u + 0.1]); }
+  };
+  const hang = (g, E, sd, w, h, cell) => {   // no room beside the road: the same board on the arm of a mast, high above its edge
+    const am = sd < 0 ? E.aL : E.aR, u0 = 4.5, X = (d) => am - sd * d, b = foot(g, E, am, 1.0, 1.0); g.tube([am, b, 0], [am, u0 + h + 0.1, 0], 0.1, STEEL, E.lo ? 4 : 8);
+    for (const u of [u0 + 0.35, u0 + h - 0.35]) g.tube([am, u, 0], [X(0.35 + w), u, 0], 0.05, STEEL2); const c = X(0.35 + w / 2), a0 = c - w / 2, a1 = c + w / 2; g.box(c, u0, -0.09, w, h, 0.06, ALU2, { bot: true, top: ALU });
+    pane(g, [a0, u0, -0.126], [a1, u0, -0.126], [a1, u0 + h, -0.126], [a0, u0 + h, -0.126], [0, 0, -1], cell); pane(g, [a1, u0, -0.054], [a0, u0, -0.054], [a0, u0 + h, -0.054], [a1, u0 + h, -0.054], [0, 0, 1], cell);
+    E.sh.push(['box', am, 0, 0.2, u0 + h], ['pane', [a0, 0, 0], [a1, 0, 0], u0, u0 + h]);
   };
   // two lattice towers on weighted plates and the beam between them; c0: that far to each side of the middle a cloth hides the beam's front
   const portal = (g, E, W, y0, c0, c, c2) => {
@@ -236,7 +242,7 @@
           g.box(x, y - 0.12, w, 0.08, 0.34, 0.08, STEEL2); for (const [s0, s1, c] of [[0.8, 0.86, RED], [0.86, 0.92, WHITE]]) g.tube([a + d[0] * s0, hp - 0.15 + d[1] * s0, d[2] * s0], [a + d[0] * s1, hp - 0.15 + d[1] * s1, d[2] * s1], 0.04, c, 3); } }
       const up = (h0) => (t) => { const a = mix(E.aL, E.aR, t); return [a, h0 - dip(a), 0]; }, u1 = hc - 0.05, u0 = u1 - H, sag = (s) => dip(mix(-c0, c0, s));
       chain(g, up(hc), lo ? 4 : 12, 0.022, ROPE);
-      g.cloth(-c0, c0, u0, u1, 0, -1, E.cell, lo ? 6 : 28, lo ? 1 : 3, 0.12, E.i, sag); g.cloth(-c0, c0, u0, u1, 0.03, 1, E.cell, lo ? 6 : 14, 1, 0.12, E.i, sag);
+      g.cloth(-c0, c0, u0, u1, 0, -1, E.cell, lo ? 6 : 28, lo ? 1 : 3, 0.12, E.i, sag); g.cloth(-c0, c0, u0, u1, 0.04, 1, E.cell, lo ? 6 : 28, 1, 0.12, E.i, sag);   // (its back: the same waves, or it comes through the front)
       for (const sd of [-1, 1]) { const a = sd < 0 ? E.aL : E.aR, y = u0 - dip(sd * c0); if (Math.abs(a) > c0 + 0.3) { g.tube([sd * c0, y + 0.03, 0], [a, y + 0.3, 0], 0.02, ROPE, 3); if (!lo) g.tube([sd * c0, y + H - 0.04, 0], [sd * c0, y + 0.03, 0], 0.03, ALU2, 4); } }
       if (E.k === 0) { const p = hr - dip(0) - 0.14 - 0.94; chain(g, up(hr), lo ? 4 : 12, 0.022, ROPE); panel(g, E, p, -0.13, 5.4, 0.94);   // the lamps hang between two ropes
         for (const a of [-2.5, -0.9, 0.9, 2.5]) { g.tube([a, p + 0.9, 0], [a, hr - dip(a), 0], 0.022, STEEL2, 3); if (Math.abs(a) > 2) g.tube([a, p + 0.05, 0], [a, hc - dip(a), 0], 0.022, STEEL2, 3); } E.sh.push(['cloth', -2.7, 2.7, p, p + 0.94]); }
@@ -246,9 +252,9 @@
     // ------------------------------------------------ c: nothing overhead at a checkpoint (two boards beside the road), the start a bare truss with the lamps, the finish an inflatable arch
     c: (g, E) => {
       const lo = E.lo; if (!lo) for (const sd of [-1, 1]) tripod(g, E, sd < 0 ? E.aL + 0.5 : E.aR - 0.5, E.k === 1 ? -1.6 : E.k ? 0 : -1.35, sd);
-      if (E.k > 1) { for (const sd of [-1, 1]) stand(g, E, sd, 0.6, 3.4, 2.5, E.cell); return; }
+      if (E.k > 1) { const free = [-1, 1].filter(sd => !E.bank(sd)); for (const sd of free) stand(g, E, sd, 0.6, 3.4, 2.5, E.cell); if (!free.length) hang(g, E, 1, 3.4, 2.5, E.cell); return; }
       if (E.k === 0) { const W = 0.56; portal(g, E, W, 5.7, 0, STEEL, STEEL2); panel(g, E, 5.42, -W / 2 - 0.34, 5.6, 1.12); if (!lo) for (const a of [-2.4, -0.8, 0.8, 2.4]) for (const u of [5.73, 6.23]) g.tube([a, u, -W / 2 - 0.1], [a, u, -W / 2 + 0.05], 0.04, STEEL2);
-        for (const sd of [-1, 1]) stand(g, E, sd, -4.3, 3.4, 1.7, E.cell); E.sh.push(['cloth', -2.8, 2.8, 5.42, 6.54]); return; }
+        for (const sd of [-1, 1]) if (!E.bank(sd)) stand(g, E, sd, 0.1, 3.4, 1.7, E.cell, 1.9); E.sh.push(['cloth', -2.8, 2.8, 5.42, 6.54]); return; }
       // the arch: a tube blown up from below, sewn of short pieces (a seam draws it in), its feet weighted and tied down
       const { r, out, ch, u } = ARCH, aL = E.aL - out, aR = E.aR + out, q = E.cell, low1 = (a) => Math.min(E.gr(a, 0), E.gr(a, -0.8), E.gr(a, 0.8), E.gr(a - 0.8, 0), E.gr(a + 0.8, 0)) - 0.15, bL = low1(aL), bR = low1(aR), K = Math.SQRT1_2, SK = 1.0824, REDL = [0.78, 0.09, 0.11];
       const ring = [], put = (a, y, wa, wu, s, t, seam) => ring.push([a, y, wa, wu, s, t, seam]), leg = (a, b, sd, dn) => { const n = lo ? 1 : 4, y1 = u - ch; for (let j = 0; j <= 2 * n; j++) { if (lo && j === 1) continue; const f = dn ? 1 - j / (2 * n) : j / (2 * n); put(a, mix(b, y1, f), sd, 0, 1, undefined, !(j % 2)); } };
@@ -258,7 +264,7 @@
       const D = Math.PI / 180, FR = lo ? [-35, 27, 90] : [-35, -10, 15, 40, 65, 90], BK = FR.map(f => 180 - f).reverse(), LW = lo ? [215, 270, 325] : [215, 242, 270, 298, 325], tex = (ph, back) => mix(q.v0, q.v1, back ? (215 - ph) / 125 : (ph + 35) / 125);
       const at = (R, ph) => { const s = Math.sin(ph * D), c = -Math.cos(ph * D), rr = r * (R[6] && !lo ? 0.955 : 1); return [[R[0] + R[2] * s * rr * R[4], R[1] + R[3] * s * rr * R[4], c * rr], [R[2] * s, R[3] * s, c]]; };
       for (let j = 0; j + 1 < ring.length; j++) { const A = ring[j], B = ring[j + 1], beam = A[5] !== undefined && B[5] !== undefined;
-        for (const [P, side] of [[FR, 0], [BK, 1], [LW, 2]]) for (let k = 0; k + 1 < P.length; k++) { const id = []; for (const [R, ph] of [[A, P[k]], [B, P[k]], [B, P[k + 1]], [A, P[k + 1]]]) { const [p, m] = at(R, ph), sh = (R[6] && !lo ? 0.8 : 1) * (side === 2 ? 0.7 : 1), w = beam && side < 2; id.push(g.vert(p, m, w ? [sh, sh, sh] : [REDL[0] * sh, REDL[1] * sh, REDL[2] * sh], w ? mix(q.u0, q.u1, side ? 1 - R[5] : R[5]) : undefined, w ? tex(ph, side) : undefined, 0.7)); } g.tri(id[0], id[1], id[2]); g.tri(id[0], id[2], id[3]); } }
+        for (const [P, side] of [[FR, 0], [BK, 1], [LW, 2]]) for (let k = 0; k + 1 < P.length; k++) { const id = []; for (const [R, ph] of [[A, P[k]], [B, P[k]], [B, P[k + 1]], [A, P[k + 1]]]) { const [p, m] = at(R, ph), sh = (R[6] && !lo ? 0.8 : 1) * (side === 2 ? 0.7 : 1), w = beam && side < 2; id.push(g.vert(p, m, w ? [sh, sh, sh] : [REDL[0] * sh, REDL[1] * sh, REDL[2] * sh], w ? mix(q.u0, q.u1, side ? 1 - R[5] : R[5]) : undefined, w ? tex(ph, side) : undefined, w ? 0.95 : 0.7)); } g.tri(id[0], id[1], id[2]); g.tri(id[0], id[2], id[3]); } }
       for (const [a, b, sd] of [[aL, bL, -1], [aR, bR, 1]]) for (const z of [-1, 1]) { g.box(a, E.gr(a, z * 1.12) - 0.1, z * 1.12, 0.9, 0.46, 0.4, DARK2, { rot: 0.07 * z, top: [0.24, 0.24, 0.26] }); if (lo) continue;   // bags of ballast on the skirt, a rope to a peg
         const y = E.gr(a, z * 3.3); g.tube([a, 3.7, z * r * 0.97], [a, y, z * 3.3], 0.022, ROPE, 3); g.box(a, y - 0.12, z * 3.3, 0.08, 0.32, 0.08, STEEL2); g.box(a, 3.62, z * r * 0.98, 0.3, 0.2, 0.04, DARK2); }
       if (!lo) { const x = aR + 0.3, z = 1.95, y = E.gr(x, z); g.box(x, y, z, 0.62, 0.55, 0.5, [0.8, 0.62, 0.12], { top: DARK2 }); g.tube([x, y + 0.28, z - 0.2], [x - 0.15, y + 0.3, r * 0.9], 0.13, DARK2, 6); }   // the blower
@@ -324,6 +330,11 @@
   };
 
   // the world's builder asks once; null: this track keeps its old frames. O: { tier, words: { start, finish, cp }, alts, name, top(i, side, d): the drawn ground, absolute }
+  // a slope or the wall of another leg of the road right behind the barrier: no room for a board on that side
+  const bank = (E, T, i, sd) => { const bar = sd < 0 ? T.bl[i] : T.br[i]; if (E.gr(sd * (bar + 1.6), 0.6) > 1.1 || E.gr(sd * (bar + 3.6), 0.6) > 1.6) return true;
+    const o = sd * (bar + 2.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = T.hy[i] + 2;
+    for (let j = 0; j < T.N; j++) { if (T.hy[j] < y || Math.abs(j - i) * T.ds < 40) continue; const dx = x - T.px[j], dz = z - T.pz[j], r = (dx * T.nx[j] + dz * T.nz[j] < 0 ? T.bl[j] : T.br[j]) + 2.4; if (dx * dx + dz * dz < r * r) return true; } return false; };
+
   const on = (out, T, O) => {
     const d = T.def || {}, m = mode(); if (!m || !KIND[d.id] || d.test || d.pending) return null;
     const tb = { m, kind: KIND[d.id], O, fr: [], frame: (k, i, opt) => { tb.fr.push(Object.assign({ k, i }, opt)); } }; return (out.table = tb);
@@ -338,7 +349,7 @@
     const LP = [], FP = [], info = { mode: m, kind, frames: 0, tris: 0, shadow: 0 };
     for (const f of tb.fr) { const i = f.i, F = { x: T.px[i], y: T.hy[i], z: T.pz[i], nx: T.nx[i], nz: T.nz[i], tx: T.tx[i], tz: T.tz[i] };
       const at = (l) => { const j = i + Math.round(l / T.ds); return T.open ? clamp(j, 0, T.N - 1) : ((j % T.N) + T.N) % T.N; };
-      const E = { F, i, k: f.k, lo, ring, aL: f.aL === undefined ? -(T.bl[i] + 0.95) : f.aL, aR: f.aR === undefined ? T.br[i] + 0.95 : f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr: (a, l) => O.top(at(l), a < 0 ? -1 : 1, Math.abs(a)) - F.y, lamps: [], fl: [], sh: [] };
+      const E = { F, i, k: f.k, lo, ring, aL: f.aL === undefined ? -(T.bl[i] + 0.95) : f.aL, aR: f.aR === undefined ? T.br[i] + 0.95 : f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr: (a, l) => O.top(at(l), a < 0 ? -1 : 1, Math.abs(a)) - F.y, lamps: [], fl: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
       const g = kit(F, A.wu, A.wv); look(g, E); const mesh = new THREE.Mesh(g.geo(), mat); mesh.matrixAutoUpdate = false; mesh.castShadow = false; mesh.receiveShadow = true; o.root.add(mesh);
       const s = new THREE.Mesh(shade(E), sm); s.castShadow = true; s.receiveShadow = false; s.visible = false; s.matrixAutoUpdate = false; o.root.add(s); if (o.shadowLo) o.shadowLo.push([s, mesh]);
       const W = (p) => ({ x: F.x + F.nx * p[0] + F.tx * p[2], y: F.y + p[1], z: F.z + F.nz * p[0] + F.tz * p[2] });
