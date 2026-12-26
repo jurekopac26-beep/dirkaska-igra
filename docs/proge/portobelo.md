@@ -149,6 +149,16 @@ Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m 
 - **Meritve** (`perf.test.mjs`, 844 × 390, NIZKA, sence): oglišča povprečno 438 → 372 tisoč, največ 589 → 460 tisoč (meja testa 478 tisoč, referenca ostane); klici največ 138 → 138.
 - **Vidna razlika**: krošnje v daljavi so malo preprostejše, posamezno gozdno drevo dlje od ceste manjka (npr. ob modri hiši pri 93 % kroga). Potek, širine, višine in podlaga so enaki kot na `main`; v datoteki proge se razlikuje samo `stranske` (videz stranskih ulic).
 
+## Videz, peti krog (26. 12., K646, veja `proge/portobelo-videz5-2612`)
+
+Spremenjena sta samo `js/world-portobelo.js` in `tests/portobelo-obzidje.test.js`; novejše pred starejšim.
+
+- **Obala brez peska:** svetel peščen pas (do 22 m) je odstranjen; zelenje sega do vode, ob vodni črti je ozek temen moker rob (do 9 m). Vir: OSM ob progi nima `natural=beach`, `sand` ali `shingle`, samo `natural=coastline` (w862898929, w12413416; © OpenStreetMap contributors, ODbL 1.0); temna vulkanska kamnina polotoka po povzetku EGU General Assembly 2012, EGU2012-7968 (CC BY 3.0). Širina in odtenek roba sta oceni.
+- **Ruševine in zunanji zidovi trdnjave iz blokov:** namesto gladkih enobarvnih kvadrov zidani bloki koralnega kamna v različnih tonih, vrh neraven in razpadel (ruševine) oziroma obrabljen (zidova, 0,95–1,3 m; prej 1,1 m). Vir: OSM `building=ruins` (w995989104, w995991933, w995999566) in `city_wall` (w945302751, w945302752; ODbL 1.0); koralni kamen po javnem opisu UNESCO WHC 135 (samo dejstvo, brez prevzetega besedila ali slik). Višine, velikost blokov in toni so ocena.
+- **Mestni zid pri ~2300 m** (OSM w744925773, © OpenStreetMap contributors, ODbL 1.0): narisan je manjkajoči krak proti vzhodu (61 m, do n6973447948) in odprt vhod (n6973447934, prej zazidan). Širina vhoda (3 m), stebrička in višina (1,5 m) so ocena. Zid stoji za ograjo igre, zato je do 4,8 m od črte na zemljevidu. S tem ne veljata več zapisa zgoraj, da kraka ni v podatkih proge in da ostaja nenarisan (točke zidu so v `js/world-portobelo.js`).
+- **Meritve** (844 × 390, NIZKA): `tools/obremenitev.mjs`, najvišji vzorec: klici 148 → 148, oglišča 467,9 → 474,6 tisoč; `perf`: 125 klicev (meja 138), 377 tisoč oglišč (meja 460 tisoč). Meje niso spremenjene.
+- **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).
