@@ -238,4 +238,4 @@ Veja `proge/tatev-videz-2512`, združena v vejo PR #2362. Trasa, širina, višin
 
 **Zmogljivost** (na sliko, po vsej progi, povprečno in največ): telefon NIZKA 156 klicev (195) in 455 tisoč oglišč (578), prej 151 (194) in 512 (622); VISOKA 214 (294) in 586 tisoč (786). Pod mejo ~300 / ~900 tisoč.
 
-**Golden**: potreben (samo `golden.yml`), spremenjen je ves svet Tateva.
+**Golden**: osvežen 26. 12. 2026 (`golden.yml`); spremenjen je ves svet Tateva.
