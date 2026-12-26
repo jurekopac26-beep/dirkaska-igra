@@ -584,9 +584,12 @@
   // a new run: the point sets off at once by the clock, on the map and on the flyover alike (the flyover's video, once it plays, is set to the
   // run's moment: flyLabels; it was held at its start until the video played, a light late by the video's loading, Kamere 14. 12. 2026)
   function runFresh(id) { run.id = id; runSet(0, true); run.fresh = true; }   // (fresh: until a view of the same track takes it over; a flyover then plays from its first frame at once)
+  // does the flyover show the course of the map? (not so: the track was made anew and its flyover is not drawn again yet; the point then runs
+  // round the whole map by itself, at the flyovers' speed)
+  const flySame = (R) => !!R.fly && Math.abs(R.fly.frames[R.fly.frames.length - 1][0] - R.len) <= Math.max(60, R.len * 0.02);
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
-    const R = RT[id]; if (!R.fly) return paceAt(R.len, s);
+    const R = RT[id]; if (!flySame(R)) return paceAt(R.len, s);
     const Dr = runDur(id); s = ((s % Dr) + Dr) % Dr;
     // (a circuit's loop: after its last frame the point goes on to the start line, where its first frame has it)
     const F = R.fly.frames, ring = R.fly.loop && !R.open ? 1 : 0, x = Math.min(F.length - 1 + ring, s * R.fly.fps), k = Math.max(0, Math.min(F.length - 2 + ring, Math.floor(x)));

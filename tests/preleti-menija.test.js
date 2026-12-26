@@ -15,6 +15,7 @@ const WAITS = {
   map: ['rio', 'sogeri'],
   video: ['dades', 'hafit', 'kudowa', 'london', 'rio', 'sipka', 'sogeri', 'zurich'],
   camera: ['aguascalientes', 'caracoles', 'eljem', 'monaco', 'ouninpohja', 'sosnova', 'suzuka', 'ujarras', 'vrsic'],
+  course: ['eljem', 'mapileng', 'savusavu', 'ujarras'],   // (the track was made anew: its map is of the new course, its video still of the old one)
 };
 
 let bad = 0, n = 0;
@@ -50,8 +51,15 @@ every(`one camera for all the videos (${KEYS.map(k => k + ' ' + camera[k]).join(
   if (Math.abs(b.kb - fs.statSync(map(`fly-${id}.webm`)).size / 1024) > 1 || b.slik !== R[id].fly.frames.length) return 'another video than the one written down: node preleti.mjs ' + id;
   return [...KEYS.filter(k => b[k] !== camera[k]).map(k => `${k} ${b[k]}`), b.start && 'a start of its own', b.loop === 0 && 'not a loop'].filter(Boolean).join(', ');
 });
-// The same, measured on the video itself: at the one speed it runs the whole track of the map (the point on the map goes by its frames).
-every('the video runs the whole map at the one speed', [], shot.filter(id => !WAITS.camera.includes(id)), (id) => {
+// The point on the map goes by the video's frames, so the video must be of the map's course; where it is not, the point runs by itself.
+const menu = read('js', 'menu.js'), end = (r) => Math.round(r.fly.frames[r.fly.frames.length - 1][0]);
+every('the video shows the course of the map', WAITS.course, shot, (id) =>
+  Math.abs(end(R[id]) - R[id].len) > Math.max(60, R[id].len * 0.02) ? `the video ends at ${end(R[id])} m, the map at ${Math.round(R[id].len)} m` : '');
+const own = /const flySame = (.+);/.exec(menu), same = own && (0, eval)(own[1]);
+const lost = same ? shot.filter(id => same(R[id]) === WAITS.course.includes(id)) : [];
+check('the point on the map goes by the video only where it is of the same course (js/menu.js: flySame)', !!same && !lost.length, same ? lost.join(', ') : 'flySame not found');
+// The same, measured on the video itself: at the one speed it runs the whole track of the map.
+every('the video runs the whole map at the one speed', [], shot.filter(id => !WAITS.camera.includes(id) && !WAITS.course.includes(id)), (id) => {
   const f = R[id].fly, m = f.frames.length / f.fps * camera.speed, off = Math.abs(m - R[id].len);
   return off > Math.max(60, R[id].len * 0.02) ? `${Math.round(m)} m of video, ${Math.round(R[id].len)} m of map` : '';
 });
@@ -59,7 +67,7 @@ every('the video runs the whole map at the one speed', [], shot.filter(id => !WA
 const OWN = ['places', 'alt', 'kbps', 'season', 'keepWide'];   // (what a row may say: the places' names, their heights, the size of the file, the time of the year)
 const extra = [...rows].map(([id, r]) => [id, Object.keys(r || {}).filter(k => !OWN.includes(k))]).filter(([, k]) => k.length), none = ids.filter(id => !rows.has(id));
 check('flyovers.json: a row for every track of the menu, none with a camera of its own', !extra.length && !none.length, [extra.map(([id, k]) => `${id}: ${k.join(' ')}`).join('; '), none.length && 'no row: ' + none.join(', ')].filter(Boolean).join('; '));
-const run = /const RUN = \{ v: (\d+)/.exec(read('js', 'menu.js'));
+const run = /const RUN = \{ v: (\d+)/.exec(menu);
 check('the point on a map without a video runs at the speed of the videos (js/menu.js: RUN.v)', !!run && +run[1] === camera.speed, run ? run[1] + ' m/s' : 'RUN not found');
 
 console.log(`${n - bad}/${n} passed`);

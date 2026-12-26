@@ -6,6 +6,8 @@ kamera2 narejeni na vseh progah iz enake visine«. Drugo so preleti pred dirko (
 - **Kamera 1** je zemljevid od zgoraj, po katerem teče točka (`assets/maps/wide-<id>.webp`, `isle-<id>.webp`, vrstica v `js/routes.js`).
 - **Kamera 2** je video iz zraka, ki sledi točki (`assets/maps/fly-<id>.webm` in `.webp`, `fly` v `js/routes.js`).
 - Proga brez slike kamere pokaže svojo maketo.
+- Obe kameri sta ena vožnja: točka na zemljevidu je ob istem času na istem mestu kot v videu. Kadar je zemljevid že narejen po novi trasi, video pa
+  še kaže staro (v popisu »stara«), teče točka po zemljevidu sama, z isto hitrostjo 326 m/s (`flySame` v `js/menu.js`); ob novem videu se uskladita sami.
 
 ## Zakaj je bil »krog« nekje manjši in nekje večji
 
@@ -52,9 +54,9 @@ Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjk
 | Chapman's Peak, Južna Afrika | `chapman` | 4,7 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Cusco, Peru | `cusco` | 2,9 km | da | da | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Dadès, Maroko | `dades` | 3,2 km | da | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima videa |
-| El Jem, Tunizija | `eljem` | 4,5 km | stara (1,5 km) | stara (1,5 km) | 115/175/90 | 134 m | 241 m | 130 m/s | 121 px | 115/175/90, 130 m/s, 121 px, 1,5 km | video ima svojo kamero |
+| El Jem, Tunizija | `eljem` | 4,5 km | da | stara (1,5 km) | 115/175/90 | 134 m | 241 m | 130 m/s | 121 px | 115/175/90, 130 m/s, 121 px, 1,5 km | video ima svojo kamero |
 | Ella, Šrilanka | `ella` | 4,0 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
-| Envalira, Andora | `envalira` | 0,7 km | da | da | 263/411/206 | 504 m | 922 m | 326 m/s | 32 px | 263/411/206, 326 m/s, 32 px | kamera je skupna; rumen sij na belem snegu je komaj viden, zato sta izmerjena točka in višina nezanesljivi |
+| Envalira, Andora | `envalira` | 0,7 km | da | da | 263/411/206 | 263 m | 481 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px | kamera je skupna: iste sličice, narisane z njo, imajo enako merilo (1,00); rumeni sij se na snegu izgubi, zato ga je samodejna meritev sprva odrezala pri 32 px |
 | Ghoufi, Alžirija | `ghoufi` | 2,8 km | da | da | 263/411/206 | 286 m | 523 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px | daljša proga z obema kamerama čaka na veji `popravek/ghoufi-zemljevid` |
 | Gudauri, Gruzija | `gudauri` | 4,8 km | da | da | 263/411/206 | 284 m | 519 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px |  |
 | Džebel Hafit, Združeni arabski emirati | `hafit` | 4,8 km | da | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima videa |
@@ -79,7 +81,7 @@ Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjk
 | London, Anglija | `london` | 6,6 km | da | **ne** |  |  |  |  |  | brez obeh kamer | nima videa |
 | Luanda, Angola | `luanda` | 4,3 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
 | Lusail, Katar | `lusail` | 5,4 km | da | da | 263/411/206 | 289 m | 528 m | 326 m/s | 55 px | 263/411/206, 326 m/s, 55 px |  |
-| Mã Pí Lèng, Vietnam | `mapileng` | 3,0 km | stara (1,0 km) | stara (1,0 km) | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px, 1,0 km | video kaže staro progo (1,0 km) |
+| Mã Pí Lèng, Vietnam | `mapileng` | 3,0 km | da | stara (1,0 km) | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px, 1,0 km | video kaže staro progo (1,0 km) |
 | Medeu, Kazahstan | `medeu` | 5,0 km | da | da | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Mombasa, Kenija | `mombasa` | 3,4 km | da | da | 263/411/206 | 248 m | 454 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Monte Carlo, Monako | `monaco` | 3,3 km | da | da | 140/220/110 | 199 m | 365 m | 165 m/s | 80 px | 140/220/110, 165 m/s, 80 px | zamrznjena (`test`); video ima svojo kamero |
@@ -99,7 +101,7 @@ Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjk
 | Sa Calobra, Španija | `sacalobra` | 4,9 km | da | da | 263/411/206 | 233 m | 427 m | 326 m/s | 68 px | 263/411/206, 326 m/s, 68 px |  |
 | Sakhir, Bahrajn | `sakhir` | 5,4 km | da | da | 263/411/206 | 294 m | 538 m | 326 m/s | 54 px | 263/411/206, 326 m/s, 54 px |  |
 | Santo Antão, Zelenortski otoki | `santoantao` | 5,0 km | da | da | 263/411/206 | 267 m | 488 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px |  |
-| Savusavu, Fidži | `savusavu` | 3,3 km | stara (2,5 km) | stara (2,5 km) | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px, 2,5 km | video kaže staro progo (2,5 km) |
+| Savusavu, Fidži | `savusavu` | 3,3 km | da | stara (2,5 km) | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px, 2,5 km | video kaže staro progo (2,5 km) |
 | Seul, Južna Koreja | `seoul` | 3,0 km | da | da | 263/411/206 | 258 m | 472 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px |  |
 | Sepang, Malezija | `sepang` | 5,5 km | da | da | 263/411/206 | 284 m | 519 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px |  |
 | Silkeborg, Danska | `silkeborg` | 2,3 km | da | da | 263/411/206 | 267 m | 488 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px |  |
@@ -113,7 +115,7 @@ Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjk
 | Tianmen, Kitajska | `tianmen` | 4,2 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
 | Trebević, Bosna in Hercegovina | `trebevic` | 4,3 km | da | da | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Tuzla, Turčija | `tuzla` | 5,3 km | da | da | 263/411/206 | 318 m | 581 m | 326 m/s | 50 px | 263/411/206, 326 m/s, 50 px |  |
-| Ujarrás, Kostarika | `ujarras` | 3,5 km | stara (0,7 km) | stara (0,7 km) | 85/130/66 | 81 m | 146 m | 80 m/s | 199 px | 85/130/66, 80 m/s, 199 px, 0,7 km | video ima svojo kamero |
+| Ujarrás, Kostarika | `ujarras` | 3,5 km | da | stara (0,7 km) | 85/130/66 | 81 m | 146 m | 80 m/s | 199 px | 85/130/66, 80 m/s, 199 px, 0,7 km | video ima svojo kamero |
 | Vaoala, Samoa | `vaoala` | 1,9 km | da | da | 263/411/206 | 252 m | 461 m | 326 m/s | 63 px | 263/411/206, 326 m/s, 63 px | daljša proga (3,3 km) z obema kamerama čaka na veji `popravek/vaoala-zemljevid-zvok` |
 | Vršič, Slovenija | `vrsic` | 12,3 km | da | da | 330/520/260 | 339 m | 625 m | 400 m/s | 47 px | 330/520/260, 400 m/s, 47 px | zamrznjena (`test`); video ima svojo kamero |
 | Zandvoort, Nizozemska | `zandvoort` | 4,3 km | da | da | 263/411/206 | 279 m | 510 m | 326 m/s | 57 px | 263/411/206, 326 m/s, 57 px |  |

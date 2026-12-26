@@ -1,6 +1,6 @@
 # Mockup only: raw/maps (routemap.mjs, flyover.mjs) -> site/assets/maps/*.webp|webm and site/routes.js (window.ROUTES): for each track
 # the route over the top map, the heights along it, the places, and frame by frame where the flyover video shows the start, the finish
-# and the places. A track without its map from above yet is left out; one without its flyover yet goes without it. (The intro before
+# and the places. A track without its map from above yet is left out; one without its flyover yet goes without it (one in the game stays until it is drawn anew). (The intro before
 # the race, the helicopter's flight: heli.mjs, intro_data.py, intro_assets.py.)
 import hashlib, json, math, os, re, shutil, subprocess, sys
 from PIL import Image, ImageEnhance
@@ -148,10 +148,10 @@ for t in TRACKS:
     if not R['open']: H.append([round(L - 150), 'Start · finish'])
     R['hud'] = H
     fly(t, R, L)
-    if 'fly' not in R and (OLD.get(t) or {}).get('fly'):   # (no new flyover drawn: the one in the game stays, if it is of the same track; the point on both maps goes by its frames' metres)
-        a = OLD[t]['fly']['frames'][-1][0]
-        if abs(a - L) < 0.03 * L + 30: R['fly'] = OLD[t]['fly']
-        else: print(t, 'WARNING: its flyover is of the old track (%d m, now %d m), so it goes without one: draw it (preleti.mjs), then run this again' % (a, L))
+    if 'fly' not in R and (OLD.get(t) or {}).get('fly'):   # (no new flyover drawn: the one in the game stays; the point on the map goes by its frames' metres,
+        # or by itself if the flyover is of an older course: js/menu.js flySame)
+        R['fly'] = OLD[t]['fly']; a = R['fly']['frames'][-1][0]
+        if abs(a - L) > max(60, 0.02 * L): print(t, 'NOTE: its flyover is still of the old course (%d m, now %d m): draw it (preleti.mjs %s)' % (a, L, t))
     data[t] = R
     print(t, 'len', L, 'places', len(R['places']), 'hud', len(H), 'fly', 'fly' in R)
 

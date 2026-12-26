@@ -1,7 +1,7 @@
 {
  "krog": 0,
  "opombe": {
-  "envalira": "kamera je skupna; rumen sij na belem snegu je komaj viden, zato sta izmerjena točka in višina nezanesljivi",
+  "envalira": "kamera je skupna: iste sličice, narisane z njo, imajo enako merilo (1,00); rumeni sij se na snegu izgubi, zato ga je samodejna meritev sprva odrezala pri 32 px",
   "ghoufi": "daljša proga z obema kamerama čaka na veji `popravek/ghoufi-zemljevid`",
   "isalo": "daljša proga (4,8 km) z obema kamerama čaka na veji `popravek/isalo-meni`",
   "killar": "en ovinek je v igri drugje kot na zemljevidu (do 51 m)",
@@ -21,7 +21,7 @@
   "cusco": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":2934,"slik":270,"kb":1210,"tocka":61},
   "eljem": {"up":115,"back":175,"ahead":90,"speed":130,"loop":1,"m":1486,"slik":343,"kb":972,"tocka":120.5},
   "ella": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3950,"slik":364,"kb":1007,"tocka":59},
-  "envalira": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":721,"slik":66,"kb":193,"tocka":31.5},
+  "envalira": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":721,"slik":66,"kb":193,"tocka":60.4},
   "ghoufi": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":2783,"slik":257,"kb":425,"tocka":55.5},
   "gudauri": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4772,"slik":440,"kb":1216,"tocka":56},
   "hakone": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":26677,"slik":2455,"kb":6984,"tocka":65.5},
@@ -82,7 +82,11 @@
  "karte": {
   "balea": {"krog":0,"m":3528,"kb":135,"s":48},
   "dades": {"krog":0,"m":3206,"kb":164,"s":45},
-  "kudowa": {"krog":0,"m":7514,"kb":373,"s":53}
+  "eljem": {"krog":0,"m":4518,"kb":192,"s":55},
+  "kudowa": {"krog":0,"m":7514,"kb":373,"s":53},
+  "mapileng": {"krog":0,"m":2974,"kb":336,"s":53},
+  "savusavu": {"krog":0,"m":3331,"kb":373,"s":52},
+  "ujarras": {"krog":0,"m":3472,"kb":716,"s":57}
  },
  "proge": {
   "aguascalientes": {"krog":0,"up":115,"back":175,"ahead":90,"speed":130,"loop":1,"m":1339,"slik":309,"kb":866,"tocka":138},
@@ -98,7 +102,7 @@
   "cusco": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":2934,"slik":270,"kb":1210,"tocka":61},
   "eljem": {"krog":0,"up":115,"back":175,"ahead":90,"speed":130,"loop":1,"m":1486,"slik":343,"kb":972,"tocka":120.5},
   "ella": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3950,"slik":364,"kb":1007,"tocka":59},
-  "envalira": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":721,"slik":66,"kb":193,"tocka":31.5},
+  "envalira": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":721,"slik":66,"kb":193,"tocka":60.4},
   "ghoufi": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":2783,"slik":257,"kb":425,"tocka":55.5},
   "gudauri": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4772,"slik":440,"kb":1216,"tocka":56},
   "hakone": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":26677,"slik":2455,"kb":6984,"tocka":65.5},
