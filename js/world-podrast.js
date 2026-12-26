@@ -67,6 +67,7 @@
     const W = [1, 1, 1], t = LIKI[vr], g = LK.lik(t.v, { H: 1, R: t.R, foot: 0, list: W, lub: W, seme: 4, asp: t.asp }), { p, n, c } = g;
     for (let k = 0; k < p.length; k += 3) {
       if (!vr) { n[k] = p[k] * 0.2; n[k + 1] = 0.96; n[k + 2] = p[k + 2] * 0.2; }   // (trava je osvetljena kot tla pod njo)
+      if (vr === 1) { n[k] *= 0.22; n[k + 1] = 0.96; n[k + 2] *= 0.22; for (let e = 0; e < 3; e++) c[k + e] *= 1.25; }   // (nizek grmiček prav tako: ob nizkem soncu je bila njegova senčna stran skoraj črna)
       if (vr === 2) { const b = Math.min(1, Math.max(0, p[k + 1] * 0.8 + n[k + 1] * 0.5 - 0.05)); for (let e = 0; e < 3; e++) c[k + e] *= IGLICE[e] + (SNEG[e] - IGLICE[e]) * b; }   // (sneg na vejah, proti vrhu ga je več)
     }
     return VR.geo(p, n, c, g.u, g.i, g.o);
@@ -117,9 +118,10 @@
     const D = a * d - b * b; return [(d * e - b * f) / D, (a * f - b * e) / D];
   }
   // en graditeljev šop → skupinica manjših v njegovem krogu (tam je graditelj preveril tla): v sredini skupine do štirje, na robu eden, v praznini nobeden; trstje in stebla ostanejo
-  const SLAMA = [0.84, 1, 1.1];
+  const SLAMA = [0.84, 1, 1.1], VRESJE = [0.34, 0.42, 0.08];
   function razsej(M, L, c, i, vr) {
     const q = i * 9, x = L[q], y = L[q + 1], z = L[q + 2], w = L[q + 3], h = L[q + 4], a = L[q + 5], K = [L[q + 6], L[q + 7], L[q + 8]], u = crH(x, z, 3), t = crH(z, x, 7);
+    if (vr === 1 && K[2] > K[1] * 0.98) for (let e = 0; e < 3; e++) K[e] += (VRESJE[e] - K[e]) * 0.7;   // (vresje je zunaj cvetenja rjavo zeleno, vijolična je le sled)
     if (vr > 1 || h > w * 2.2) { const f = vr > 1 ? 1 : 0.88 + 0.24 * t; M.push(x, y, z, w * (0.9 + 0.25 * u), h * (0.82 + 0.3 * t), a, K[0] * f, K[1] * f, K[2] * f); return; }
     const g = skupina(x, z); if (g < (vr ? 0.06 : 0.1 + 0.16 * u)) return;
     const m = vr ? (g > 0.5 && u > 0.45 ? 2 : 1) : 1 + Math.floor(g * 2.7 + u * 0.8), N = m > 1 ? naklon(L, c, i) : [0, 0], l = 0.3 * K[0] + 0.56 * K[1] + 0.14 * K[2], k = 0.72 + 0.4 * g, sl = K[0] > K[1];   // (sl: že slama; vrhovi bilk so rumeni sami, zato SLAMA)
