@@ -156,6 +156,10 @@ for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(
     let moved = 0; for (let k = 0; k < 200; k++) { const p = spot(from * ds + 3 + k * 0.3, 0); T.query(p.x, p.z, p.i, state.q); state.y = state.roadY = plane(state.q); v2.bodyG.position.y = 0; v2.bodyG.rotation.x = v2.bodyG.rotation.z = 0; G.car(v2, c, T, p.x, state.y, p.z, p.h, 1 / 60, false); for (const w of [...v2.wf, ...v2.wr]) moved = Math.max(moved, Math.abs(w.position.y - M.rw)); moved = Math.max(moved, Math.abs(v2.bodyG.position.y), Math.abs(v2.bodyG.rotation.x), Math.abs(v2.bodyG.rotation.z)); }
     check(`${id}, ${cat}: on the asphalt from the start nothing moves, to the bit`, moved === 0, moved || undefined);
   }
+  // a world with ground of its own (the driving school, the new map: Track.free) is left as it is
+  { const free = Object.create(T, { free: { value: [0, 1, 0, 1] } }), p = spot(best.i * ds, best.sg * (half(best.i) + (T.curbW || 0) + 2.6)), W = [0, 1, 2, 3].map(k => wheel(k < 2 ? 1.35 : -1.35, 0.33, k & 1 ? 0.8 : -0.8)), v = { wf: [W[0], W[1]], wr: [W[2], W[3]], wm: [], bodyG: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }, vz: null };
+    G.car(v, { m: { cat: 'reli', a: 1.35, b: 1.35, wid: 1.85, rw: 0.33 }, q: {} }, free, p.x, 0, p.z, p.h, 1 / 60, false); for (const _ of G.ground({ root: scene }, free, false)) ;
+    check(`${id}: a free world keeps its own ground`, G.G === null && v.vz === null && W.every(w => w.position.y === 0.33) && v.bodyG.position.y === 0); }
   console.log(`     (${id}: ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
 

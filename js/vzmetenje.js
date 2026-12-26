@@ -168,6 +168,8 @@ const Vzmetenje = (function () {
   const _q = {}, _b = {}, _o = {};
   const plane = (T, q) => T.yAt(q) + (T.bank ? T.bankAt(q.s, q.d, _b).dy : 0);
   const real = (def) => !!def && !def.test && !def.pending;
+  // a world with ground of its own (the driving school, the new map: Track.free, set once it is built): track.surf2 and ground2 say there what lies where, so nothing here touches it
+  const apart = (T) => !!T.free || T.def.theme === 'sola';
   const groundMat = (m, sheet) => !!m && !Array.isArray(m) && (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && (!m.transparent || sheet) && !(m.alphaTest > 0) && !(m.userData && m.userData.noVz);
   // what stands beside the road is not ground (people, steps, boards, buildings); a surface of asphalt outside the track is, but flat and hard
   const PROP = new Set(['people', 'standSteps', 'sceneThings', 'life', 'brakeBoards', 'zaslon-okvir']);
@@ -176,9 +178,9 @@ const Vzmetenje = (function () {
   const soft = (o) => !!(o.material.userData.grassLook || o.userData.rob || o.userData.zameti || o.name === 'zameti' || o.name === 'rob' || o.name === 'runoff-gravel');
   const paved = (m, T) => !!m.userData.asLook || (m.isMeshPhongMaterial && T.def.roadSurface !== 'makadam');
   function* ground(world, T, winterOn) {
-    winter = !!winterOn; G = null;
+    winter = !!winterOn; G = null; if (apart(T)) return;
     const g = { T, head: new Map(), next: new Int32Array(4096), tri: new Uint32Array(4096), geo: new Uint16Array(4096), n: 0, geos: [] };
-    const cells = new Map(), look = real(T.def) && !T.free, st = g.st = { meshes: 0, verts: 0, tris: 0, ms: 0 };
+    const cells = new Map(), look = real(T.def), st = g.st = { meshes: 0, verts: 0, tris: 0, ms: 0 };
     for (let i = 0; i < T.N; i++) { const k = ck(Math.floor(T.px[i] / GC), Math.floor(T.pz[i] / GC)), L = cells.get(k); if (L) L.push(i); else cells.set(k, [i]); }
     const close = (x, z) => {   // the road's nearest sample, -1 past 45 m
       const a = Math.floor(x / GC), b = Math.floor(z / GC); let bi = -1, bd = NEAR * NEAR;
@@ -326,7 +328,7 @@ const Vzmetenje = (function () {
   const base = (w) => w.userData.vy0 === undefined ? w.userData.vy0 = w.position.y : w.userData.vy0;
   function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); if (v.vzw) v.vzw.u.set(0, 0, 0, 0); }
   function car(v, c, T, x, y, z, h, dt, off) {
-    if (off || !T) return still(v);
+    if (off || !T || apart(T)) return still(v);
     const S = v.vz || (v.vz = state(v, c)), P = S.P, M = c.m;
     const ch = Math.cos(h), sh = Math.sin(h), tw = M.wid * 0.43, go = Math.hypot(x - S.x, z - S.z), jump = go > 4, air = !!c.air, hang = air ? Math.min(0, (c.roadY == null ? c.y : c.roadY) - c.y) : 0;
     const f = jump ? 1 : 1 - Math.exp(-(go + 0.02) / 0.22);
@@ -358,7 +360,7 @@ const Vzmetenje = (function () {
   // how much lower or higher than the plane driven on the ground under a car lies (its soft shadow goes with it)
   const mean = (v) => v.vz && v.vz.on ? v.vz.mean : 0;
 
-  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, arm, car, still, mean, under, spot, plane, uni, free() { G = null; }, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
+  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, arm, car, still, mean, under, spot, plane, uni, apart, free() { G = null; }, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
   if (typeof Render !== 'undefined' && Render.ext) Render.ext.vzmetenje = api;
   return api;
 })();

@@ -5,7 +5,8 @@
 //  - on the asphalt no wheel moves and no track is laid; beside it every wheel moves by itself, the body heaves, leans and dives, and
 //    a track lies under the wheels; back on the asphalt all of it is still again; a rival beside the road does the same;
 //  - a wheel torn off: the other three go on, it leaves no track; a new race starts without the old tracks;
-//  - the picture from the camera behind the car: the ground beside the road changes with the relief, the asphalt does not.
+//  - the picture from the camera behind the car: the ground beside the road changes with the relief, the asphalt does not;
+//  - the driving school (a free world with ground of its own) is left as it is.
 //   node tests/browser/vzmetenje.test.mjs
 // @run 90 s
 // @run with ^js/(vzmetenje|sledi-tal)\.js$
@@ -68,8 +69,8 @@ try {
         const R = g.race, P = R.player, S = R.cars.find(c => c !== P), t = R.track, G = X.vzmetenje, q = {}, pl = {}; let k = 0; while (R.state !== 'racing' && k++ < 6000) g.sim(1 / 120, true); const had = X.sledi.laid; Render.frame(1 / 60, 1, P, 'chase', {}); const laidNew = X.sledi.laid;
         // 60 m where the ground beside the road is open: the widest free verge
         let best = null; for (let i = 0; i < t.N; i += 8) for (const sg of [1, -1]) { let ok = 0; for (let m = 0; m < 60; m += 4) { const j = (i + Math.round(m / t.len * t.N)) % t.N, d = sg * ((t.wa ? t.wa[j] : t.w) + (t.curbW || 0) + 2.5), x = t.px[j] + t.nx[j] * d, z = t.pz[j] + t.nz[j] * d; t.query(x, z, j, q); const p = G.place(t, q, pl); if (p.p >= 0 && p.k > 0.9 && G.top(t, x, z, G.plane(t, q)) !== null) ok++; } if (!best || ok > best.ok) best = { ok, i, sg }; }
-        const put = (c, m) => { const j = (best.i + Math.round(m / t.len * t.N)) % t.N, d = best.sg * ((t.wa ? t.wa[j] : t.w) + (t.curbW || 0) + 2.5); c.place(t.px[j] + t.nx[j] * d, t.pz[j] + t.nz[j] * d, t.hd[j]); if (t.hasElev) c.y = c.py = t.hy[j]; c.q = t.query(c.x, c.z, j, c.q); c.sPrev = c.q.s; c.vx = Math.cos(t.hd[j]) * 9; c.vz = Math.sin(t.hd[j]) * 9; };
-        put(P, 0); put(S, 14); Render.scene.visible = false; Core.detachPart(P, 'wheelFL');
+        const put = (c, m, v) => { const j = (best.i + Math.round(m / t.len * t.N)) % t.N, d = best.sg * ((t.wa ? t.wa[j] : t.w) + (t.curbW || 0) + 2.5); c.place(t.px[j] + t.nx[j] * d, t.pz[j] + t.nz[j] * d, t.hd[j]); if (t.hasElev) c.y = c.py = t.hy[j]; c.q = t.query(c.x, c.z, j, c.q); c.sPrev = c.q.s; c.vx = Math.cos(t.hd[j]) * v; c.vz = Math.sin(t.hd[j]) * v; };
+        put(P, 0, 22); put(S, 26, 9); Render.scene.visible = false; Core.detachPart(P, 'wheelFL');   // (a car without a wheel has no drive and soon stops: it needs a run-up)
         const laid0 = X.sledi.laid, move = (c) => { const V = Render.viewOf(c), L = [...V.wf, ...V.wr, ...V.wm].map(w => w.position.y - c.m.rw); return L.length > 2 ? L : [...L, V.vz.g[2], V.vz.g[3]]; }, a = [], b = []; let on0 = 0, on3 = 0, onS = 0; const way = [0, 0];
         for (k = 0; k < 150; k++) { g.sim(1 / 60, false, 0, 0.3, 0); way[0] += Math.hypot(P.vx, P.vz) / 60; way[1] += Math.hypot(S.vx, S.vz) / 60; onS += [0, 1, 2, 3].filter(i => X.sledi.on(Render.viewOf(S), i)).length; Render.frame(1 / 60, 1, P, 'chase', {}); const V = Render.viewOf(P); if (k > 5) { a.push(move(P)); b.push(move(S)); on0 += X.sledi.on(V, 0) ? 1 : 0; on3 += X.sledi.on(V, 3) ? 1 : 0; } }
         Render.scene.visible = true; const r = { best, had, laidNew, laid0, laid: X.sledi.laid, off: !!(Render.viewOf(P).wheelOff || [])[0], on0, on3, onS, way, a, b, ok: [P, S].every(c => Number.isFinite(c.x)) };
@@ -77,7 +78,7 @@ try {
       });
       const span = (rows, i) => Math.max(...rows.map(x => x[i])) - Math.min(...rows.map(x => x[i]));
       T.check('a new race starts without the old tracks', r.laidNew === 0, `${r.had} before, ${r.laidNew} quads`);
-      T.check('a wheel torn off: the others go on over the ground, it leaves no track', r.off && r.on0 === 0 && r.on3 > 40 && [1, 2, 3].every(i => span(r.a, i) > 0.01) && r.ok, `the others go ${[1, 2, 3].map(i => cm(span(r.a, i))).join(', ')}, track frames ${r.on0} and ${r.on3}`);
+      T.check('a wheel torn off: the others go on over the ground, it leaves no track', r.off && r.on0 === 0 && r.on3 > 40 && [1, 2, 3].every(i => span(r.a, i) > 0.01) && r.ok, `the others go ${[1, 2, 3].map(i => cm(span(r.a, i))).join(', ')}, track frames ${r.on0} and ${r.on3} on ${r.way[0].toFixed(0)} m`);
       T.check('a rival beside the road has its wheels on the ground too', [0, 1, 2, 3].every(i => span(r.b, i) > 0.01) && r.onS > 60 && r.laid > r.laid0 + 20, `${[0, 1, 2, 3].map(i => cm(span(r.b, i))).join(', ')}, tracks in ${r.onS} of its wheels' frames, ${r.laid - r.laid0} quads (${r.way.map(x => x.toFixed(0) + ' m').join(' and ')})`);
 
       // the picture: the relief switched off and on in the same frame (its strength, uVzK), the asphalt and the ground beside it compared
@@ -97,6 +98,21 @@ try {
       T.check('the picture: the ground beside the road is seen uneven, the asphalt as before', px.ground.length > 30 && px.road.length > 30 && mean(px.ground) > 1.5 && most(px.road) < 1.01, `the ground changes by ${mean(px.ground).toFixed(1)} of 255 (${px.ground.length} places), the asphalt by at most ${most(px.road).toFixed(1)} (${px.road.length}), drawn again ${px.again.toFixed(1)}`);
       T.check('without errors to the end', !errors.length, errors.slice(0, 2).join(' | '));
     }
+    await ctx.close();
+  }
+  // the driving school: a free world with ground of its own (Track.free, surf2, ground2), nothing of this touches it
+  {
+    const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'kagerod' }, { width: 480, height: 270 });
+    await page.evaluate(() => window.__game.onAction('to-school')); await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
+    await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.free && g.phase === 'intro'; }, null, { timeout: 90000 });
+    const r = await page.evaluate(() => {
+      const g = window.__game, R = g.race, P = R.player, F = R.track.free, X = Render.ext, codes = new Set(); let moved = 0, laid = 0; g.sim(1, false, 0, 0, 0);
+      const V = Render.viewOf(P), wheels = [...V.wf, ...V.wr, ...V.wm], base = wheels.map(w => w.position.y);
+      for (let a = 1; a < 9; a++) for (let b = 1; b < 9; b++) { P.place(F[0] + (F[1] - F[0]) * a / 9, F[2] + (F[3] - F[2]) * b / 9, 0.7); for (let k = 0; k < 6; k++) g.sim(1 / 30, false, 1, 0, 0); for (const c of P.ws) codes.add(c); wheels.forEach((w, j) => { moved = Math.max(moved, Math.abs(w.position.y - base[j])); }); laid = Math.max(laid, X.sledi.laid); }
+      return { ground: !!X.vzmetenje.G, moved, laid, codes: [...codes].sort().join('') };
+    });
+    T.check('the driving school keeps its own ground: no relief drawn, no wheel moved, no track of ours', !r.ground && r.moved === 0 && r.laid === 0 && r.codes.includes('2') && r.codes.includes('0'), JSON.stringify(r));
+    T.check('the driving school without errors', !errors.length, errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
 } finally { await browser.close(); await srv.close(); }

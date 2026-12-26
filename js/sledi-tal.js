@@ -103,13 +103,14 @@ const SlediTal = (function () {
 
   // ---- a car, every frame (after js/vzmetenje.js has it on its springs): (x, z, h) where it is drawn, wet how wet the ground is
   function car(v, c, race, x, z, h, dt, wet) {
-    const T = race && race.track; if (!T || dt <= 0 || T.def.theme === 'pikes') return;   // (Pikes Peak has its own: render.js pkMarks)
+    const T = race && race.track; if (!T || dt <= 0) return;
+    if (T.def.theme === 'pikes' || Vzmetenje.apart(T)) { if (last) clear(); return; }   // (Pikes Peak has its own tracks, render.js pkMarks; a free world its own ground)
     if (race !== last) { clear(); last = race; } if (!mesh || mesh.parent !== Render.scene) { ready(); last = race; }
     if (c === race.player) { const f = Render.scene.fog, far = f ? (f.far || (f.density ? 1.6 / f.density : 200)) : 200; mesh.material.uniforms.uR.value.set(Math.min(70, 0.35 * far), Math.min(150, 0.75 * far)); }
     const R = v.sl || (v.sl = [null, null, null, null]), M = c.m, V = Vzmetenje, up = c.air || c.rl || c.inPit; let ch = 0, sh = 0, tw = 0, sl = 0, hw = 0;
     for (let k = 0; k < 4; k++) {
       const w = c.ws[k]; let r = R[k];
-      if (up || w < 2 || w === 4 || w === 7 || w === 8 || (w === 3 && T.free) || (v.wheelOff && v.wheelOff[k])) { if (r && r.on) cut(r); continue; }
+      if (up || w < 2 || w === 4 || w === 7 || w === 8 || (v.wheelOff && v.wheelOff[k])) { if (r && r.on) cut(r); continue; }
       if (!tw) { ch = Math.cos(h); sh = Math.sin(h); tw = M.wid * 0.43; hw = HALF * clamp((M.rw || 0.34) / 0.34, 0.9, 1.8); sl = clamp(((c.latR || 0) - 1) / 3.5, 0, 1); }   // (sl: how much it slides)
       const lx = k < 2 ? M.a : -M.b, lz = k & 1 ? tw : -tw, px = x + lx * ch - lz * sh, pz = z + lx * sh + lz * ch, u = V.spot(T, c, k, px, pz);
       const s = u.p < 0 || u.hard ? 0 : clamp((u.e - 0.08) / 0.4, 0, 1); if (s <= 0) { if (r && r.on) cut(r); continue; }   // (the gravel road itself is a road)
