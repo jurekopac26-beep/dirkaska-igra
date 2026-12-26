@@ -5893,6 +5893,7 @@ const Render = (function () {
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = !race.pol; if (D && D.vrHide) { D.vrHide.grp.visible = !!race.pol; hideDoor(D.vrHide, 0); D.vrHide.t = 0; } }   // (Vršič: the race's finish, or the building the run from the police ends in, its door up)
     particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudTones(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
+    if (!xSh) ownRnd(() => xShardsMake()); if (xSh.parent !== scene) scene.add(xSh);   // (the pieces that stay on the road: there from the start, none laid, so no draw call; made and its shader compiled here, not in a crash's frame)
   }
   // the run from the police over: the player has driven into the building at the top (pol.goal, the event 'hideout'): a TV camera outside, down
   // the road from its door and over to the road's side, looks at it as the car disappears inside and the roller door comes down (rdDoor); the
@@ -9425,7 +9426,7 @@ const Render = (function () {
         cl: xc ? xc.cl.map(K => ({ u: +K.u.toFixed(3), w: +K.w.toFixed(3), A: +K.A.toFixed(3), d: +K.d.toFixed(3), R: +K.R.toFixed(3), end: !!K.end })) : [], rf: xc && xc.rf ? xRoofInfo(v, xc) : null, rfD: v.xtR ? xRoofInfo(v, v.xtR) : null, roofed: !!(xc && xc.rf), roof: xc ? (() => { const a = g.attributes.position.array, R = xc.rest; let sd = 0, n = 0, mx = 0;   // (the roof's own top caved in: its mean and its deepest drop, what lies on it left out)
           const top = xRoofTop(v, xc); for (let i = 0; i < xc.on; i++) { if (!top[i]) continue; const d = R[i * 3 + 1] - a[i * 3 + 1]; sd += d; n++; if (d > mx) mx = d; }
           return { mean: n ? +(sd / n).toFixed(3) : 0, max: +mx.toFixed(3) }; })() : null, caps: xc ? { F: xc.B.capF, R: xc.B.capR, S: xc.B.capS } : null,
-        torn: !!(v.kit && v.kit.xTorn), engine: !!(v.xEng && v.xEng.visible), glass: v.xGl ? v.xGl.slice() : null, panes: v.xtP ? Object.fromEntries(Object.entries(v.xtP).map(([k, P]) => [k, P.st])) : null, rearDoors: v.kit && v.kit.xRD ? v.kit.xRD.slice() : null, xt: v.xt ? { panes: v.xtP ? Object.fromEntries(Object.entries(v.xtP).map(([k, P]) => [k, P.st])) : {}, drawn: v.xtP ? Object.keys(v.xtP).filter(k => v.xtP[k].on && !v.xtP[k].dirty) : [], frame: v.xtP ? Object.fromEntries(Object.entries(v.xtP).map(([k, P]) => [k, P.fr.length])) : {}, lamps: v.lightBroken ? v.lightBroken.slice() : null, ajar: Object.keys(v.kit.ajar), dead: Object.keys(v.kit.dead), rear: v.xtS ? v.xtS.rear : 0, scr: v.xtSc ? v.xtSc.a.map(q => +q.toFixed(3)) : [0, 0], scrN: v.xtSc ? v.xtSc.n.slice() : [0, 0], rg: xc ? Math.max(0, ...xc.cl.map(K => K.rg || 0)) : 0, mir: { glass: v.xtMG ? { L: v.xtMG.L, R: v.xtMG.R } : { L: 0, R: 0 }, fold: Object.assign({}, v.kit.fold || {}) }, bent: xc && xc.tab ? xtBent(v) : null, idx: v.xtO ? v.xtO.g.drawRange.count : 0, cut: !!(v.body.material.defines && 'XT_CUT' in v.body.material.defines) } : null, mirrors: [!!(v.kit ? v.kit.dead.mirrorL : v.parts && v.parts.mirrorL && !v.parts.mirrorL.visible), !!(v.kit ? v.kit.dead.mirrorR : v.parts && v.parts.mirrorR && !v.parts.mirrorR.visible)] }; }), shards: xSh ? xSh.count : 0, shardsOn: xShOn(), ground: xGround.length, kept: xGround.filter(m => m.userData.xDeb).length, shardAt: xSh && xSh.count ? (() => { const m = new THREE.Matrix4(), p = new THREE.Vector3(), k = (xSh.k + XSH_N - 1) % XSH_N; xSh.getMatrixAt(k, m); p.setFromMatrixPosition(m); return [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; })() : null, shardMat: xSh ? [xSh.material.type, !!xSh.instanceColor, xSh.parent === scene] : null };
+        torn: !!(v.kit && v.kit.xTorn), engine: !!(v.xEng && v.xEng.visible), glass: v.xGl ? v.xGl.slice() : null, panes: v.xtP ? Object.fromEntries(Object.entries(v.xtP).map(([k, P]) => [k, P.st])) : null, rearDoors: v.kit && v.kit.xRD ? v.kit.xRD.slice() : null, xt: v.xt ? { panes: v.xtP ? Object.fromEntries(Object.entries(v.xtP).map(([k, P]) => [k, P.st])) : {}, drawn: v.xtP ? Object.keys(v.xtP).filter(k => v.xtP[k].on && !v.xtP[k].dirty) : [], frame: v.xtP ? Object.fromEntries(Object.entries(v.xtP).map(([k, P]) => [k, P.fr.length])) : {}, lamps: v.lightBroken ? v.lightBroken.slice() : null, ajar: Object.keys(v.kit.ajar), dead: Object.keys(v.kit.dead), rear: v.xtS ? v.xtS.rear : 0, scr: v.xtSc ? v.xtSc.a.map(q => +q.toFixed(3)) : [0, 0], scrN: v.xtSc ? v.xtSc.n.slice() : [0, 0], rg: xc ? Math.max(0, ...xc.cl.map(K => K.rg || 0)) : 0, mir: { glass: v.xtMG ? { L: v.xtMG.L, R: v.xtMG.R } : { L: 0, R: 0 }, fold: Object.assign({}, v.kit.fold || {}) }, bent: xc && xc.tab ? xtBent(v) : null, idx: v.xtO ? v.xtO.g.drawRange.count : 0, cut: !!(v.body.material.defines && 'XT_CUT' in v.body.material.defines) } : null, mirrors: [!!(v.kit ? v.kit.dead.mirrorL : v.parts && v.parts.mirrorL && !v.parts.mirrorL.visible), !!(v.kit ? v.kit.dead.mirrorR : v.parts && v.parts.mirrorR && !v.parts.mirrorR.visible)] }; }), shards: xSh ? xSh.laid : 0, shardsOn: xShOn(), ground: xGround.length, kept: xGround.filter(m => m.userData.xDeb).length, shardAt: xSh && xSh.laid ? (() => { const m = new THREE.Matrix4(), p = new THREE.Vector3(), k = (xSh.k + XSH_N - 1) % XSH_N; xSh.getMatrixAt(k, m); p.setFromMatrixPosition(m); return [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; })() : null, shardMat: xSh ? [xSh.material.type, !!xSh.instanceColor, xSh.parent === scene] : null };
   }
   // a car's body density (metres; 0: as built): the player's the finest, the rivals' by the detail setting; never the formula's nor the lm's
   const xDensity = (c) => !XC.body || !c || !c.m || c.m.body === 'formula' || c.m.body === 'lm' ? 0 : c.isPlayer ? (XC.detail === 'full' ? 0.11 : 0.13) : XC.detail === 'full' ? 0.17 : 0;
@@ -10651,7 +10652,8 @@ const Render = (function () {
   }
   // the glass on the road: one instanced mesh of little flat pieces (the glass, the lamps' red and white, the paint's chips), a ring of
   // XSH_N, enough to keep every piece of a race on the road (only past that the oldest go first); a new race clears it
-  const XSH_N = 6000; let xSh = null; const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xe = new THREE.Euler(), _xv = new THREE.Vector3(), _xs = new THREE.Vector3();
+  // (laid: how many lie there; drawn in blocks of XSH_BLK, the rest of the last block of no size, so a knock's few more change no frame's vertices)
+  const XSH_N = 6000, XSH_BLK = 128; let xSh = null; const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xe = new THREE.Euler(), _xv = new THREE.Vector3(), _xs = new THREE.Vector3();
   const XSH_GLASS = new THREE.Color(0xe4f6ff), XSH_TAIL = new THREE.Color(0xff2a14), XSH_LENS = new THREE.Color(0xfff4d8);
   function xShards(n, wx, wy, wz, out, vx, vz, col, sl, lg) {   // (sl: the road's slope there along x and z, the pieces lie on it; lg: long thin ones, that much longer: knockFx's strips)
     if (!scene) return;
@@ -10666,27 +10668,31 @@ const Render = (function () {
       _xq.setFromEuler(_xe.set((rRnd() - 0.5) * 0.3, rRnd() * Math.PI * 2, (rRnd() - 0.5) * 0.3)); const k = 0.6 + rRnd() * 1.1; _xs.set(k, 1, k * (0.7 + rRnd() * 0.6)); if (lg) { _xs.x *= lg; _xs.z *= 0.32; }
       if (xQuiet) continue;   // (the numbers drawn all the same)
       xSh.setMatrixAt(xSh.k, _xm.compose(_xv, _xq, _xs)); xSh.setColorAt(xSh.k, col || XSH_GLASS); xShSpot(xSh.k, _xv.x, _xv.y, _xv.z, k);
-      xSh.k = (xSh.k + 1) % XSH_N; xSh.count = Math.min(XSH_N, xSh.count + 1);
+      xSh.k = (xSh.k + 1) % XSH_N; xSh.laid = Math.min(XSH_N, xSh.laid + 1);
     }
-    if (xQuiet) return;
-    // (only the slots written since the last frame go up to the GPU: their span, the whole buffer when the ring wrapped)
-    if (xSh.dT !== time) { xSh.dT = time; xSh.dLo = Infinity; xSh.dHi = -1; }
-    if (n >= XSH_N || k0 + n > XSH_N) xSh.dLo = -1; else if (xSh.dLo >= 0) { xSh.dLo = Math.min(xSh.dLo, k0); xSh.dHi = Math.max(xSh.dHi, k0 + n); }
-    for (const [A, w] of [[xSh.instanceMatrix, 16], [xSh.instanceColor, 3]]) { if (!A) continue; if (xSh.dLo < 0) { A.updateRange.offset = 0; A.updateRange.count = -1; } else { A.updateRange.offset = xSh.dLo * w; A.updateRange.count = (xSh.dHi - xSh.dLo) * w; } A.needsUpdate = true; }
+    if (xQuiet || !(n > 0)) return;
+    xSh.count = Math.min(XSH_N, Math.ceil(xSh.laid / XSH_BLK) * XSH_BLK); if (n >= XSH_N || k0 + n > XSH_N) xShUp(-1, 0); else xShUp(k0, k0 + n);
+  }
+  // only the slots written since the pieces were last drawn go up to the GPU: their span lo to hi, the whole buffer when the ring wrapped (lo < 0).
+  // Since they were drawn, not since the last frame: a frame that shows none of them (xShardsSee) uploads nothing, and a rival's glass laid
+  // out of sight was then never there on the next lap (25. 12. 2026)
+  function xShUp(lo, hi) {
+    const S = xSh; if (lo < 0 || S.dLo < 0) S.dLo = -1; else { S.dLo = Math.min(S.dLo, lo); S.dHi = Math.max(S.dHi, hi); }
+    for (const [A, w] of [[S.instanceMatrix, 16], [S.instanceColor, 3]]) { if (!A) continue; if (S.dLo < 0) { A.updateRange.offset = 0; A.updateRange.count = -1; } else { A.updateRange.offset = S.dLo * w; A.updateRange.count = (S.dHi - S.dLo) * w; } A.needsUpdate = true; }
   }
   function xShardsMake() {   // (a piece: a flat sliver of 10-25 cm (bigger than real, the user's of 23. 12. 2026: they show); its colour per piece: the glass's pale blue, the lamps', the paint's)
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.1, 0, -0.07, 0.11, 0, -0.02, -0.02, 0, 0.09], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
-      xSh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), XSH_N); xSh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(XSH_N * 3), 3); xSh.count = 0; xSh.k = 0; xSh.frustumCulled = false;
+      xSh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), XSH_N); xSh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(XSH_N * 3), 3); xSh.count = 0; xSh.laid = 0; xSh.k = 0; xSh.dLo = Infinity; xSh.dHi = -1; xSh.frustumCulled = false; xSh.onAfterRender = () => { xSh.dLo = Infinity; xSh.dHi = -1; };
       Object.assign(xSh, { px: new Float32Array(XSH_N), py: new Float32Array(XSH_N), pz: new Float32Array(XSH_N), sc: new Float32Array(XSH_N), hit: new Float32Array(XSH_N), cell: new Float64Array(XSH_N).fill(NaN), grid: new Map() });   // (driven over: xShardsRun)   // (lit by nothing: bright on the road in the sun and in the shade alike)
-      for (let i = 0; i < XSH_N; i++) xSh.setColorAt(i, XSH_GLASS);
+      _xm.makeScale(0, 0, 0); for (let i = 0; i < XSH_N; i++) { xSh.setMatrixAt(i, _xm); xSh.setColorAt(i, XSH_GLASS); }
   }
   // drawn only when a piece shows (one mesh for the whole race, never culled: a draw call for the rivals' glass far off or behind the
-  // camera as well): on the screen and over half a pixel. With none laid it stays on (nothing drawn; its shader made ahead, rdWarm)
+  // camera as well): on the screen and over half a pixel. With none laid it stays on (nothing drawn; its shader made ahead, attachRace)
   function xShardsSee() {
-    const S = xSh; if (!S || !S.count) { if (S) S.layers.mask = 1; return; }
+    const S = xSh; if (!S || !S.laid) { if (S) S.layers.mask = 1; return; }
     camera.updateMatrixWorld(); const E = _xm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, cv = renderer.domElement;
     const R = 0.22 * camera.projectionMatrix.elements[5] * cv.height * 0.5 / 0.5; let on = false;   // (m of distance per size, a piece of 22 cm at size 1)
-    for (let k = 0; k < S.count && !on; k++) {
+    for (let k = 0; k < S.laid && !on; k++) {
       const sc = S.sc[k]; if (!(sc > 0)) continue; const x = S.px[k], y = S.py[k], z = S.pz[k], w = E[3] * x + E[7] * y + E[11] * z + E[15];
       if (w < 0 || w > sc * R) continue; const m = w + 0.2;
       on = Math.abs(E[0] * x + E[4] * y + E[8] * z + E[12]) < m * 1.05 && Math.abs(E[1] * x + E[5] * y + E[9] * z + E[13]) < m * 1.05;
@@ -10700,7 +10706,7 @@ const Render = (function () {
     for (const v of views) { const L = v.dec && v.dec.sideNums; if (!L) continue;
       for (const o of L) { o.updateWorldMatrix(true, false); const E = o.matrixWorld.elements; o.layers.mask = E[8] * (cp.x - E[12]) + E[9] * (cp.y - E[13]) + E[10] * (cp.z - E[14]) > 0 ? 1 : 0; } }
   }
-  function xShardsReset() { if (xSh) { xSh.count = 0; xSh.k = 0; xSh.grid.clear(); xSh.cell.fill(NaN); } }
+  function xShardsReset() { const S = xSh; if (!S) return; if (S.laid) { _xm.makeScale(0, 0, 0); for (let k = 0; k < S.laid; k++) S.setMatrixAt(k, _xm); xShUp(0, S.laid); } S.count = S.laid = S.k = 0; S.grid.clear(); S.cell.fill(NaN); }
   // driven over (the user's): a car's footprint over pieces on the road scatters them, once a pass (XSH_RUN.again s): some fly off (gone, a
   // glint thrown up), the others pushed aside, smaller and faded towards the road, so the less of it is there the more it is driven over.
   // Each piece's spot on the CPU side (px, py, pz, its size sc, its cell in a 3 m grid) for the look-up; render only
@@ -10710,15 +10716,10 @@ const Render = (function () {
     const S = xSh, key = xShKey(x, z); S.px[k] = x; S.py[k] = y; S.pz[k] = z; S.sc[k] = sc; S.hit[k] = -1e9;
     if (S.cell[k] !== key) { S.cell[k] = key; let a = S.grid.get(key); if (!a) S.grid.set(key, a = []); a.push(k); }
   }
-  function xShDirty(k) {
-    const S = xSh; if (S.dT !== time) { S.dT = time; S.dLo = Infinity; S.dHi = -1; }
-    if (S.dLo >= 0) { S.dLo = Math.min(S.dLo, k); S.dHi = Math.max(S.dHi, k + 1); }
-    for (const [A, w] of [[S.instanceMatrix, 16], [S.instanceColor, 3]]) { if (!A) continue; if (S.dLo < 0) { A.updateRange.offset = 0; A.updateRange.count = -1; } else { A.updateRange.offset = S.dLo * w; A.updateRange.count = (S.dHi - S.dLo) * w; } A.needsUpdate = true; }
-  }
   // (for the tests: the pieces still on the road and the sum of their sizes, within r m of x, z or all of them)
-  function xShOn(x, z, r) { const S = xSh; if (!S) return { n: 0, sc: 0, cx: 0, cz: 0 }; let n = 0, sc = 0, cx = 0, cz = 0; for (let k = 0; k < S.count; k++) { if (!(S.sc[k] > 0)) continue; if (r != null && Math.hypot(S.px[k] - x, S.pz[k] - z) > r) continue; n++; sc += S.sc[k]; cx += S.px[k]; cz += S.pz[k]; } return { n, sc: +sc.toFixed(3), cx: n ? cx / n : 0, cz: n ? cz / n : 0 }; }   // (cx, cz: their middle)
+  function xShOn(x, z, r) { const S = xSh; if (!S) return { n: 0, sc: 0, cx: 0, cz: 0 }; let n = 0, sc = 0, cx = 0, cz = 0; for (let k = 0; k < S.laid; k++) { if (!(S.sc[k] > 0)) continue; if (r != null && Math.hypot(S.px[k] - x, S.pz[k] - z) > r) continue; n++; sc += S.sc[k]; cx += S.px[k]; cz += S.pz[k]; } return { n, sc: +sc.toFixed(3), cx: n ? cx / n : 0, cz: n ? cz / n : 0 }; }   // (cx, cz: their middle)
   function xShardsRun(now) {
-    const S = xSh; if (!S || !S.count || !S.grid.size) return;
+    const S = xSh; if (!S || !S.laid || !S.grid.size) return;
     for (const v of views) {
       const c = v.car; if (!(c.speed > XSH_RUN.v) || c.air || c.rl) continue;
       const M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5, ch = Math.cos(c.h), sh = Math.sin(c.h), rr = hl + 0.3;
@@ -10741,7 +10742,7 @@ const Render = (function () {
             const key2 = xShKey(x, z); S.px[k] = x; S.pz[k] = z; S.sc[k] = sc;
             if (key2 !== key) { a.splice(n, 1); S.cell[k] = key2; let b = S.grid.get(key2); if (!b) S.grid.set(key2, b = []); b.push(k); }
           }
-          xShDirty(k);
+          xShUp(k, k + 1);
         }
         if (!a.length) S.grid.delete(key);
       }

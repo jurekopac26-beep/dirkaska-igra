@@ -9,6 +9,8 @@
 // 8. P4.4, a bent wheel's sagged corner (P3; the Tornado, its body held 1 cm over the road): no sparks under it at any speed (as on main:
 //    the stream of 20. 11. taken out, trki-iskre-vogal = 2), no spark alive, no mesh more, the same draw calls as with the wheel straight
 // 9. P4, the grit of a concrete wall (cv 6): the knock's frame no draw call, vertex or mesh over the same at a steel rail; the pool of 2400 holds
+// 9b. the pieces left lying on the road: those of two rivals knocked out of the view in different frames are all on the graphics card when the
+//     player comes there, and drawn by whole blocks of 128
 // 10. a pile-up (cv 6, render.js xLtCut): 10 knocked rivals in a row ahead of the camera (more than 6): the 3 nearest keep their own panels,
 //     the 7 behind them are drawn light (one mesh again, v.xLt), fewer calls than with the rule off (Render.setDebug({ xLtK })) and no more
 //     vertices; a new knock on a light one: taken apart that very frame, the dent in its panels, none left waiting, and light again (that
@@ -128,6 +130,29 @@ try {
   T.check('9. a concrete wall found beside the road, cv 6 lays its grit: 86 particles over the knock at steel (which lays the same twice)', gd.dust === 1 && !!gd.grit && gS.em > 0 && gS.em === gS2.em && gG.em - gS.em === 86, JSON.stringify(gd));
   T.check('9. the grit costs no draw call, vertex or mesh: the knock\'s frame and the 30 after it as at steel', !!gd.grit && gG.c === gS.c && gG.c === gS2.c && gG.v === gS.v && gG.cMax === gS.cMax && gG.mesh === 0 && gS.mesh === 0 && gG.c <= 300, `calls ${gG.c} / ${gS.c} / ${gS2.c}, after ${gG.cMax} / ${gS.cMax}, vertices ${gG.v} / ${gS.v}, meshes +${gG.mesh}`);
   T.check('9. the pool of 2400 holds: one knock under 200 alive, four knocks in four frames under 600 (none written over)', gG.alive < 200 && gd.em4 === 4 * gG.em && gd.alive4 === gd.em4 && gd.alive4 < 600, `alive ${gG.alive}, four ${gd.alive4} of ${gd.em4} emitted`);
+  // 9b. the pieces that stay on the road (the pool 'xSh', render.js): two rivals knocked behind the player in different frames, their pieces
+  // out of the view, not drawn; then the player comes there: every piece that lies is in the graphics card's buffer (before 26. 12. the
+  // first rival's were not: each frame's span was thrown away, drawn or not), and drawn in whole blocks of 128, so that a knock more or
+  // fewer costs the same (the check above)
+  const ly = await page.evaluate(() => { const g = window.__game; g.onAction('restart'); g.pause(); const R = g.race, P = R.player, T = R.track, W = Render.world, bk = W.barKind, cv0 = Core.TX.cv, o = {};
+    Core.TX.cv = 6; W.barKind = () => 1;
+    for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; c.rpm = 0; }
+    const [a, b] = R.cars.filter(c => c !== P), i0 = Math.floor(T.N * 0.3), iB = i0 - 60;
+    const put = (c, i) => { c.place(T.px[i], T.pz[i], Math.atan2(T.pz[i + 1] - T.pz[i], T.px[i + 1] - T.px[i])); c.q = T.query(c.x, c.z, i, c.q); if (T.hasElev) { c.y = c.py = T.hy[c.q.i]; c.roadY = T.hy[c.q.i]; } };
+    const fr = (n) => { for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, P, 'chase', {}); }, laid = () => Render.crashInfo().shards;
+    const knock = (c) => { c.wallX = c.x + Math.cos(c.h) * 2; c.wallZ = c.z + Math.sin(c.h) * 2; c.fxWall = 30; c.fxCar = 0; fr(1); c.fxWall = 0; };
+    // (one knock in the view, the mesh made and drawn; then 400 m on, the two rivals behind)
+    put(P, i0); put(a, iB); put(b, iB); Render.resetCam(); fr(20); knock(P); fr(1); put(P, i0 + Math.round(400 / (T.len / T.N))); Render.resetCam(); fr(20);
+    let M = null; Render.scene.traverse(q => { if (q.isInstancedMesh && q.instanceMatrix.count >= 6000 && q.geometry.attributes.position.count === 3) M = q; });
+    if (!M) { W.barKind = bk; Core.TX.cv = cv0; return o; }
+    // the card's buffer of the pieces' matrices: found by the upload that carries them
+    const gl = document.querySelector('canvas').getContext('webgl2'), G = Object.getPrototypeOf(gl), f = G.bufferSubData, A = M.instanceMatrix.array; let buf = null;
+    G.bufferSubData = function (t, at, d, ...z) { if (d && d.buffer === A.buffer) buf = this.getParameter(this.ARRAY_BUFFER_BINDING); return f.call(this, t, at, d, ...z); };
+    o.n0 = laid(); knock(a); o.n1 = laid(); fr(5); knock(b); o.n2 = laid(); o.early = !!buf; put(P, i0); Render.resetCam(); fr(6); G.bufferSubData = f; o.draw = M.count; o.up = !!buf;
+    if (buf) { const was = gl.getParameter(gl.ARRAY_BUFFER_BINDING), got = new Float32Array(o.n2 * 16); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.getBufferSubData(gl.ARRAY_BUFFER, 0, got); gl.bindBuffer(gl.ARRAY_BUFFER, was);
+      o.miss = 0; for (let k = 0; k < o.n2; k++) { let d = 0; for (let j = 0; j < 16; j++) d = Math.max(d, Math.abs(got[k * 16 + j] - A[k * 16 + j])); if (d > 1e-6) o.miss++; } }
+    W.barKind = bk; Core.TX.cv = cv0; return o; });
+  T.check('9b. two rivals knocked out of the view in different frames, then the player there: all their pieces on the card, drawn by blocks of 128', ly.n1 > ly.n0 && ly.n2 > ly.n1 && ly.early === false && ly.up === true && ly.miss === 0 && ly.draw === Math.ceil(ly.n2 / 128) * 128, JSON.stringify(ly));
   // 10. a pile-up: more than 6 knocked rivals in the view: the nearest 3 with their own panels, the others one mesh again (xLtCut, xLight)
   // (a page of its own, the first one closed: the rally car's race, its rivals the older bodies, whose panels are meshes of their own; the
   // race built at cv 6 from its start)
