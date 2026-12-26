@@ -15,7 +15,8 @@
 //    triangles, Visoki <= 850; a stock car's 400 / 700, tests/browser/fleet.test.mjs), the parts in their
 //    stock part ids (the wing's range in 'spoiler', the lamps' in 'headL' / 'headR'); Render.deliMesh: the part alone where it sits, a
 //    vehicle without a mount: null and its body the stock one; a car's own lamp shape (mounts.zarometi.shape: PANTER's triangles,
-//    JASTREB's lamps the noses of their glass domes): every option within it, its lens bulging
+//    JASTREB's lamps the noses of their glass domes): every option within it (the three on sale, 9, 5 and 6, grow over it step by
+//    step, at most 3.5, 7.5 and 8.5 cm), its lens bulging
 //  - the vehicles in six parts (over every car and option it took more than 35 min on GitHub, in three parts more than 17 min each on
 //    24. 12. 2026: 65 vehicles, 36016 options): every sixth one here, the others in deli-2.test.js .. deli-6.test.js (DELI_KOS=2/6 .. 6/6;
 //    DELI_KOS=1/1: all of them in one)
@@ -174,10 +175,11 @@ const other = C.MODELS.find(m => m.kit && m.id !== 'kolibri' && !(m.def.mounts &
 check('a vehicle without the mount: no part drawn (deliMesh null, its body the stock one)', !!other && R.deliMesh(other, 'krilo', 10) === null && R.kitInfo(other.id, { krilo: 10 }).deli === '', other ? other.id : 'none');
 // a car's own lamp (mounts.zarometi.shape): every option within its outline (PANTER's triangles on the wings' noses, JASTREB's lamps
 // the noses of their glass domes), its lens bulging out (in front of the face by more than the flat lens' 4 mm)
-const shapeBad = [];
+// (docs/deli-stirje.md: the garage sells 9, 5 and 6, each larger than the one before it: they may reach over the outline by GROW)
+const shapeBad = [], GROW = { 9: 0.035, 5: 0.075, 6: 0.085 };
 for (const M of MOUNTED.filter(m => m.def.mounts.zarometi && m.def.mounts.zarometi.shape)) { const z = M.def.mounts.zarometi, S = z.shape;
-  const u0 = Math.min(...S.map(q => q[0])), u1 = Math.max(...S.map(q => q[0])), v0 = Math.min(...S.map(q => q[1])), v1 = Math.max(...S.map(q => q[1])), mg = (z.ringW || 0.008) + 0.012;
-  for (const k of NS('zarometi')) { const b = box(R.deliMesh(M, 'zarometi', k, null, true)), zr = [b[2], b[5]].map(Math.abs).sort((p, q) => p - q);   // (the right lamp: |z| of the box's far side)
+  const u0 = Math.min(...S.map(q => q[0])), u1 = Math.max(...S.map(q => q[0])), v0 = Math.min(...S.map(q => q[1])), v1 = Math.max(...S.map(q => q[1])), m0 = (z.ringW || 0.008) + 0.012;
+  for (const k of NS('zarometi')) { const mg = m0 + (GROW[k] || 0), b = box(R.deliMesh(M, 'zarometi', k, null, true)), zr = [b[2], b[5]].map(Math.abs).sort((p, q) => p - q);   // (the right lamp: |z| of the box's far side)
     if (b[4] > z.yc + v1 + mg || b[1] < z.yc + v0 - mg || zr[1] > z.zc + u1 + mg || b[3] < z.x + 0.006 + 0.004 + z.bulge * 0.8) shapeBad.push(`${M.id} ${k}: y ${b[1].toFixed(3)}..${b[4].toFixed(3)} z ${zr[1].toFixed(3)} x ${b[3].toFixed(3)}`); } }
 check('a car\'s own lamp shape: every option within it, its lens bulging (PANTER, JASTREB)', !shapeBad.length && C.MODELS.some(m => m.id === 'panter' && m.kit && m.def.mounts.zarometi.shape), shapeBad.slice(0, 3).join(', ') || 'all');
 console.warn = warn;

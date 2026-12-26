@@ -328,7 +328,7 @@
   // (the calipers grow with the level: 1 the car's own size, 3 a longer one with a window, 16 the largest, six pistons, three windows, polished; how far out: within the rim)
   const RIMK = { std: 0.64, deep: 0.68, wire: 0.72, retro: 0.6, knob: 0.5, truck: 0.62, monster: 0.46, slick: 0.68, kart: 0.56 }, rimK = (W) => W.rimK || RIMK[W.style] || 0.64;   // (the rim's share of the wheel's radius: render.js kitWheelGeo)
   const CALG = { 3: { r: [0.005, 0.02], a: 12, win: 1 }, 16: { r: [0.008, 0.035], a: 28, win: 3 } };
-  const calArc = (n, m, rr) => { const R = m.r || [0.075, 0.14], A = m.a || [70, 125], G = CALG[n]; return !G ? { R, A } : { R: [R[0] - G.r[0], Math.max(R[1], Math.min(R[1] + G.r[1], rr * 0.9 - 0.004))], A: [A[0] - G.a, A[1] + G.a] }; };
+  const calArc = (n, m, rr) => { const R = m.r || [0.075, 0.14], A = m.a || [70, 125], G = CALG[n]; return !G ? { R, A } : { R: [Math.min(R[0], Math.max(0.075, R[0] - G.r[0])), Math.max(R[1], Math.min(R[1] + G.r[1], rr * 0.9 - 0.004))], A: [A[0] - G.a, A[1] + G.a] }; };
   DELI.calArc = calArc;   // (tests/deli-pregled.test.js: every rim's spokes clear of them)
   function celjusti(K, n, m) {
     const col0 = CAL[n]; if (!col0) return; const col = col0 === 'p' ? K.paint : col0, W = K.wheels || {}, { R, A } = calArc(n, m, K.rw * rimK(W)), G = CALG[n];
