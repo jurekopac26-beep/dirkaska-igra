@@ -569,10 +569,50 @@
     [3075.2,5338.7,3088.6,5322.2]
   ];
   // ---- END DATA
+  /* OSM's rows of trees within 70 m of the road (api.openstreetmap.org, 26. 12. 2026, © OpenStreetMap, ODbL):
+     DREVOREDI [kind, x0, z0, x1, z1, ...]: 1 no species in OSM (a broad crown), 2 Cupressus sempervirens, 4 Chamaerops humilis (a dwarf palm:
+     a low bush), 5 olives. OSM has no spacing or heights: both are an estimate */
+  const DREVOREDI = [
+    [1, 96.2, 51.8, 100.7, 71.9],
+    [1, 99.6, 25.7, 96.5, 39.3, 95.9, 47.7],
+    [1, 111.9, 86.5, 117.7, 90.8, 125.6, 93, 138.7, 93.5],
+    [1, 258.4, 1293.9, 269.2, 1299],
+    [1, 386.4, -344.7, 392.5, -312.2, 388.9, -304, 375.5, -301.8],
+    [1, 503.6, -222.7, 505.2, -204.9],
+    [1, 525.3, -295.5, 519.3, -326.1, 481.1, -318.8, 485.6, -289.6],
+    [1, 552.5, 1973.9, 550, 1961.6],
+    [1, 571.2, -305.9, 603.6, -305.9, 611.4, -309.3, 618.1, -316.9, 660.7, -397.1],
+    [1, 575.5, -189, 558.6, -225, 551.8, -227.5, 545.3, -222, 545.5, -213.1, 568.8, -190.3],
+    [1, 612.1, 2080.6, 623.7, 2108],
+    [1, 617.7, 1792.3, 627.8, 1818.9, 619.9, 1820.8],
+    [1, 629.6, -87.5, 631.6, -73.9, 632.4, -64.6],
+    [1, 631.3, 2003.1, 636.8, 2017.9, 616.1, 2025.5],
+    [1, 645.8, -22.7, 662.9, -37.9],
+    [1, 650.2, 2049.4, 644, 2034.6],
+    [1, 655.1, 1982.4, 653.4, 1977.9],
+    [1, 665.4, -56.1, 651.3, -73.2, 645.7, -80.3, 637.3, -90.7],
+    [1, 693.1, 2044.1, 694.7, 2051.7],
+    [1, 739.3, 2438.3, 742.2, 2444.8, 749, 2450.2, 800.5, 2430.3],
+    [1, 773.5, 2359.9, 714.2, 2382.4, 719.8, 2394.9],
+    [1, 773.9, 2360.9, 794, 2413.7, 796.6, 2424.6],
+    [1, 961.7, 3008.1, 999.3, 2997.1],
+    [1, 964.1, 3000.9, 994.8, 2992.5],
+    [1, 1088.8, 234.8, 1108.5, 243.1, 1110.2, 237.3, 1163.8, 257.6, 1166.3, 256.8, 1167.5, 255.3, 1160.3, 201.9],
+    [1, 1154.7, 3541.6, 1119.4, 3556.1],
+    [1, 1345.2, 400.5, 1328.3, 377.7, 1316.3, 394.7],
+    [1, 1351.6, 412.7, 1325.4, 453.1],
+    [1, 2855.2, 1418.3, 2848.4, 1420, 2844.5, 1421.8, 2843, 1422.9, 2841.1, 1425.5, 2841.5, 1429.3, 2847, 1433.2, 2851.2, 1434.1, 2856.5, 1434.9, 2861, 1434.8, 2874, 1433.6],
+    [2, 2256.3, 1543.6, 2314.1, 1557.9, 2320.2, 1557.3, 2336.4, 1546.9, 2348.5, 1540.6, 2355.3, 1541.6, 2364.8, 1550.6, 2382.3, 1557.7],
+    [2, 2382.1, 1551.1, 2370.8, 1547.7, 2359.9, 1538.5, 2352.5, 1533.2, 2343.9, 1534.7, 2321.7, 1549.4, 2313.4, 1550.8, 2306, 1549.5, 2258.4, 1537],
+    [4, 89.7, 63.3, 90.5, 71, 92.9, 78.4, 96.3, 81.8],
+    [4, 93.9, 28.1, 86.2, 64.8, 87.8, 78.2, 92.7, 90],
+    [4, 111, -18, 99.6, 6.4, 96.8, 18.5],
+    [5, 1295.3, 435.8, 1310.5, 456, 1309.6, 464.2, 1258.1, 529.9]];
 
   const DIRT = [0.74, 0.65, 0.5], FINE = [0.84, 0.79, 0.68], ASF = [0.52, 0.51, 0.49], PAV = [0.78, 0.72, 0.64], STEP = [0.76, 0.71, 0.62];
   const COL = [DIRT, FINE, ASF, PAV, STEP];
   const GLASS = [0.2, 0.25, 0.29], FRAME = [0.9, 0.87, 0.8], DOOR = [[0.36, 0.23, 0.15], [0.22, 0.32, 0.24], [0.42, 0.31, 0.2]];
+  const TLA_STREHE = [[0.62, 0.6, 0.56], [0.66, 0.52, 0.43], [0.56, 0.55, 0.53], [0.7, 0.66, 0.58]];   // (a flat roof's floor: grey sheeting, terracotta tiles, older sheeting, light paving; an estimate, OSM has no roof:material on them)
   const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const pairs = (a, k) => { const o = []; for (; k + 1 < a.length; k += 2) o.push([a[k], a[k + 1]]); return o; };
   const area2 = (P) => { let s = 0; for (let i = 0, n = P.length; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; s += p[0] * q[1] - q[0] * p[1]; } return s; };
@@ -614,11 +654,55 @@
     return clean(Q);
   }
 
+  /* A roof whose sides all slope up from the outline E at one pitch until they meet in ridges: the outline moved in step by step, a side that has shrunk
+     to nothing left out, the outline cut in two where an inner corner reaches the side across. R: [outline, the outline moved in, distance from the
+     eaves of both]; V: [level piece, its distance] (the ridges and the slivers of the corners left out); D: the ridges' greatest distance */
+  function slemena(E) {
+    const R = [], W = [[E, 0, 0]], V = []; let Dm = 0;
+    // corners nearer than 0.35 m to the one before, on a straight line or in a spike (a wing shrunk to a line; inset() cannot go on from it) left out
+    const brez = (P, D) => {
+      const Q = P.slice();
+      for (let i = 0; i < Q.length && Q.length > 3;) {
+        const n = Q.length, a = Q[(i + n - 1) % n], b = Q[i], c = Q[(i + 1) % n], ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1], u = Math.hypot(ux, uz), v = Math.hypot(vx, vz);
+        if (u < 0.35 || Math.abs(ux * vz - uz * vx) < 0.05 * Math.hypot(ux + vx, uz + vz) || ux * vx + uz * vz < -0.84 * u * v) { if (area2([a, b, c]) > 1e-3) V.push([[a, b, c], D]); Q.splice(i, 1); i = 0; } else i++;
+      }
+      return Q;
+    };
+    while (W.length) {
+      let [Q, D, m] = W.pop();
+      for (; m < 40 && D < 14; m++) {
+        let lo = 0, N = null; for (let t = 4; t > 0.02; t /= 2) { const q = inset(Q, lo + t); if (q) { N = q; lo += t; } }   // (the farthest step no side turns round in)
+        if (!N) {   // (an inner corner has reached the side across)
+          const n = Q.length; let bi = -1, bj = 0, bd = 0.35;
+          for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const e = (j + 1) % n; if (i === j || i === e || (i + 1) % n === j || (e + 1) % n === i) continue;
+            const a = Q[j], ux = Q[e][0] - a[0], uz = Q[e][1] - a[1], t = Math.max(0, Math.min(1, ((Q[i][0] - a[0]) * ux + (Q[i][1] - a[1]) * uz) / (ux * ux + uz * uz || 1)));
+            const w = Math.hypot(a[0] + ux * t - Q[i][0], a[1] + uz * t - Q[i][1]); if (w < bd) { bd = w; bi = i; bj = j; }
+          }
+          if (bi >= 0) {
+            const from = (q, to) => { const o = []; for (; ; q = (q + 1) % n) { o.push(Q[q]); if (q === to) return o; } }, e = (bj + 1) % n;
+            V.push([[Q[bi], Q[bj], Q[e]], D]); W.push([brez(from(bi, bj), D), D, m + 1], [brez(from(e, bi), D), D, m + 1]); Q = null;
+          }
+          break;
+        }
+        R.push([Q, N, D, D + lo]); D += lo; Q = brez(N, D);
+        if (Math.abs(area2(Q)) < 1) break;
+      }
+      Dm = Math.max(Dm, D); if (Q) V.push([Q, D]);
+    }
+    return { R, V, D: Dm };
+  }
+  // which side of E the edge a-b of a moved-in outline belongs to: parallel to it and nearest
+  const stran = (E, a, b) => {
+    let k = 0, m = 1e9; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
+    for (let i = 0; i < E.length; i++) { const p = E[i], q = E[(i + 1) % E.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, w = Math.abs((a[0] - p[0]) * uz - (a[1] - p[1]) * ux) + 50 * (1 - ux * tx - uz * tz); if (w < m) { m = w; k = i; } }
+    return k;
+  };
   World.ext = World.ext || {};
   World.ext.livornoOkolica = function (o) {
     const { root, out, scen, matV, exclPush, CR, LD, T, BLD, krogi, vergeAt, sea, ROOF, WALL, SHUT } = o;
     const { RB, box, gable, crH, nrGround, nrNear, nrLump, rng } = A;
-    const st = { obris: 0, okna: 0, balkoni: 0, potiM: 0, stopnice: 0, potokiM: 0, kamni: 0, grobovi: 0, brv: 0 };
+    const st = { obris: 0, okna: 0, balkoni: 0, potiM: 0, stopnice: 0, potokiM: 0, kamni: 0, grobovi: 0, brv: 0, slemena: 0, dimniki: 0, stopnisca: 0, drevoredi: 0 };
     out.okolica = st;
     const OUT = new Map(OBRIS.map(r => [r[0], clean(pairs(r, 1))]));
 
@@ -647,19 +731,32 @@
         if (balc) { const bx = e[0] + tx * u + e[4] * 0.55, bz = e[1] + tz * u + e[5] * 0.55, an = Math.atan2(tz, tx); box(g, bx, yb - 0.12, bz, step * 0.86, 0.16, 1.1, an, mul(S.wall, 0.9)); quad(g, e, u - step * 0.43, u + step * 0.43, yb + 0.04, yb + 1.0, 1.08, S.rail); st.balkoni++; }
       }
     }
-    // the roof over an outline: sloping up from the eaves (0.35 m out) to a level top; flat with a parapet for the flats
+    const plosca = (g, C, y, c) => { for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(C.map(p => new THREE.Vector2(p[0], p[1])), [])) g.triUp([C[i][0], y, C[i][1]], [C[j][0], y, C[j][1]], [C[k][0], y, C[k][1]], [c, c, c]); };
+    // a tiled roof over any outline: slemena() at one pitch, as before (0.36), lower on a broad house, so no ridge stands over 2.8 m
+    function hip(g, E, y, rc, k) {
+      const { R, V, D } = slemena(E), f = Math.min(0.36, 2.8 / (D || 1)), C = E.map(p => mul(rc, 0.93 + 0.12 * crH(p[0], p[1], k)));
+      for (const [P, N, d0, d1] of R) for (let i = 0, n = P.length; i < n; i++) {
+        const j = (i + 1) % n, c = P === E ? C[i] : C[stran(E, P[i], P[j])], y0 = y + d0 * f, y1 = y + d1 * f;
+        g.quadUp([P[i][0], y0, P[i][1]], [P[j][0], y0, P[j][1]], [N[j][0], y1, N[j][1]], [N[i][0], y1, N[i][1]], [c, c, c, c]);
+      }
+      for (const [Q, d] of V) plosca(g, Q, y + d * f, mul(rc, 0.97));
+      st.slemena++;
+    }
+    // the roof over an outline: hip() for tiles; a terrace with its parapet for the flats
     function roof(g, P, y, flats, rc, wall, k) {
       if (!flats) P = smooth(P);
-      const eave = flats ? P : inset(P, -0.35) || P; let top = null, d = 0;
-      if (!flats) for (const t of [3, 2.2, 1.5, 1, 0.6]) if ((top = inset(eave, t))) { d = t; break; }
-      if (flats) top = inset(P, 0.3);
-      const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length, n = P.length, h = flats ? 0.55 : d * 0.36;
-      if (flats) for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], ex = b[1] - a[1], ez = a[0] - b[0], l = Math.hypot(ex, ez) || 1; g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], mul(wall, 0.92), [(a[0] + b[0]) / 2 - ex / l, y, (a[1] + b[1]) / 2 - ez / l]); }
-      if (!flats && top) for (let i = 0; i < n; i++) { const j = (i + 1) % n, c = mul(rc, 0.93 + 0.12 * A.crH(P[i][0], P[i][1], k)); g.quadUp([eave[i][0], y - 0.08, eave[i][1]], [eave[j][0], y - 0.08, eave[j][1]], [top[j][0], y + h, top[j][1]], [top[i][0], y + h, top[i][1]], [c, c, c, c]); }
-      const cap = !flats && top ? top : eave, yc = flats ? y + (top ? 0.12 : h) : top ? y + h : y + 0.05, cc = flats ? [0.7, 0.65, 0.58] : rc;
-      const C = cap.map(p => new THREE.Vector2(p[0], p[1]));
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(C, [])) g.triUp([cap[a][0], yc, cap[a][1]], [cap[b][0], yc, cap[b][1]], [cap[c][0], yc, cap[c][1]], [cc, cc, cc]);
-      return [cx, cz];
+      const eave = flats ? P : inset(P, -0.35) || P, top = flats ? inset(P, 0.3) : null;
+      if (!flats) { hip(g, eave, y - 0.08, rc, k); return; }
+      const n = P.length, h = 0.55, cp = mul(wall, 1.04), hk = A.crH(P[0][0], P[0][1], k), cc = TLA_STREHE[Math.floor(hk * TLA_STREHE.length)], ring = top || P;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, a = P[i], b = P[j], ex = b[1] - a[1], ez = a[0] - b[0], l = Math.hypot(ex, ez) || 1, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], mul(wall, 0.92), [mx - ex / l, y, mz - ez / l]);
+        if (top) {   // (the parapet's coping and its inner side down to the terrace)
+          const c = top[i], e = top[j]; g.quadUp([a[0], y + h, a[1]], [b[0], y + h, b[1]], [e[0], y + h, e[1]], [c[0], y + h, c[1]], [cp, cp, cp, cp]);
+          g.quadO([c[0], y + 0.12, c[1]], [e[0], y + 0.12, e[1]], [e[0], y + h, e[1]], [c[0], y + h, c[1]], mul(wall, 0.74), [mx + ex / l * 9, y, mz + ez / l * 9]);
+        }
+      }
+      plosca(g, ring, y + (top ? 0.12 : h), cc);
     }
     const obris = (k) => OUT.get(k) || null;   // (OSM's outline of building k, where it is not a rectangle)
     /* Houses that touch: a lean-to or an annex stays under the eaves of the bigger house it stands against, and two of one size differ by a step,
@@ -682,6 +779,41 @@
         if (e.area < 0.7 * a) e.hh = Math.min(e.hh, Math.max(2.3, top - e.rise - 0.1 - e.y0)); else if (Math.abs(own - top) < 0.35) e.hh = Math.max(2.3, top - 0.4 - e.y0);
       }
       EAVE.set(k, e); return e;
+    }
+    /* What stands on the roofs near the road: on a flat one the head of the staircase with its door side, two chimneys and an aerial, on a tiled one a
+       chimney or two through the slope. OSM has none of it (only roof:shape and roof:material): number, size and place are an estimate */
+    function naStrehi(g, P, y, flats, own, b, wc, rc, hk, h2) {
+      const [bx, bz, Lb, Wb, ang] = b, ca = Math.cos(ang), sa = Math.sin(ang), at = (u, v) => [bx + ca * u * Lb - sa * v * Wb, bz + sa * u * Lb + ca * v * Wb];
+      const fits = (x, z, r) => { if (!inside(P, x, z)) return false; for (let q = 0; q < 8; q++) if (!inside(P, x + r * Math.cos(q * 0.785), z + r * Math.sin(q * 0.785))) return false; return true; };
+      const brick = mul(wc, 0.86), cap = [0.6, 0.38, 0.28];
+      const dimnik = (u, v, yb, h) => { const [x, z] = at(u, v); if (!fits(x, z, 0.8)) return; box(g, x, yb, z, 0.62, h, 0.5, ang, brick, null, true); box(g, x, yb + h, z, 0.84, 0.16, 0.72, ang, cap); st.dimniki++; };
+      if (flats) {
+        if (Lb * Wb > 90) for (const [u, v] of [[(hk - 0.5) * 0.4, 0.12], [0, 0], [0.25, 0], [-0.25, 0], [0.1, -0.2]]) {
+          const [x, z] = at(u, v); if (!fits(x, z, 2.7)) continue;
+          box(g, x, y + 0.1, z, 3.6, 2.4, 2.6, ang, mul(wc, 0.97), null, true); box(g, x, y + 2.5, z, 4, 0.18, 3, ang, mul(wc, 0.8), [0.62, 0.5, 0.42]);
+          box(g, x + ca * 1.2, y + 2.6, z + sa * 1.2, 0.07, 2.6, 0.07, ang, [0.5, 0.5, 0.5]); box(g, x + ca * 1.2, y + 4.7, z + sa * 1.2, 1.3, 0.06, 0.06, ang + 0.6, [0.5, 0.5, 0.5]); st.stopnisca++; break;
+        }
+        dimnik(0.36, 0.3, y + 0.1, 1.5); dimnik(-0.34, -0.28, y + 0.1, 1.35);
+      } else {
+        const v = h2 < 0.5 ? 0.2 : -0.2, up = Math.max(0.2, (0.5 - Math.abs(v)) * Wb * 0.36);   // (its foot under the tiles, its head about 0.9 m over them)
+        dimnik(hk < 0.5 ? 0.24 : -0.24, v, y, up + 1.15); if (Lb * Wb > 130) dimnik(hk < 0.5 ? -0.28 : 0.28, -v, y, up + 1.15);
+      }
+    }
+    // OSM's rows of trees: plant(sp, x, z, height, width, colour) of js/world-livorno.js; free(x, z) = may a tree stand there
+    function drevje(plant, free) {
+      for (const r of DREVOREDI) {
+        const [k, ...f] = r, d = k === 2 ? 3.5 : k === 4 ? 2.5 : 7; let s = d / 2;
+        for (let i = 0; i + 3 < f.length; i += 2) {
+          const l = Math.hypot(f[i + 2] - f[i], f[i + 3] - f[i + 1]) || 1;
+          for (; s < l; s += d) {
+            const x = f[i] + (f[i + 2] - f[i]) * s / l, z = f[i + 1] + (f[i + 3] - f[i + 1]) * s / l, q = crH(x, z, 51); if (nrNear(x, z).i < 0 || !free(x, z, k === 2 ? 0.8 : k === 4 ? 1 : 2)) continue;
+            const h = k === 2 ? 9 + q * 4 : k === 4 ? 1.6 + q * 0.8 : k === 5 ? 4 + q * 1.5 : 6 + q * 2.5;
+            plant(k === 2 ? 2 : k === 4 ? 4 : 1, x, z, h, k === 2 ? h * 0.17 : k === 4 ? h * 1.1 : h * 0.85, k === 5 ? [1.02, 1.02, 1.1] : [0.95, 1, 0.95]); st.drevoredi++;
+          }
+          s -= l;
+        }
+      }
+      return st.drevoredi;
     }
     // house k of LD.bld; false: not mine (churches, towers, castles, ruins, greenhouses stay as they are)
     function hisa(g, k, b, kind, y0, area) {
@@ -714,6 +846,7 @@
         const a = Q(-L2, -W2, ye), c = Q(L2, -W2, ye), d = Q(L2, W2, ye), e = Q(-L2, W2, ye), r0 = Q(-r, 0, ye + h), r1 = Q(r, 0, ye + h), c1 = mul(rc, 0.95), c2 = mul(rc, 1.05), c3 = mul(rc, 0.9);
         g.quadUp(a, c, r1, r0, [c1, c1, c1, c1]); g.quadUp(d, e, r0, r1, [c2, c2, c2, c2]); g.triUp(c, d, r1, [c3, c3, c3]); g.triUp(e, a, r0, [c3, c3, c3]);
       } else roof(g, P, y0 + hh, flats, rc, wc, 16);
+      if (nrNear(bx, bz).dd < 80 && !(small && area < 30)) naStrehi(g, P, y0 + hh, flats, own, b, wc, rc, hk, h2);
       exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
       return true;
     }
@@ -824,6 +957,7 @@
       const l = grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)); if (!l) return;
       for (const k of l) if (inside(PO[k][1], x, z)) { const t = TLA[PO[k][0]], q = 0.92 + crH(x, z, 81) * 0.14; for (let j = 0; j < 3; j++) c[j] += (t[j] * q - c[j]) * 0.85; return; }
     }
-    return { obris, hisa, poti, tla };
+    return { obris, hisa, poti, tla, drevje };
   };
+  World.ext.livornoOkolica.strehe = () => OBRIS.map(r => { const P = smooth(clean(pairs(r, 1))), E = inset(P, -0.35) || P; return { hisa: r[0], area: Math.abs(area2(E)) / 2, E, ...slemena(E) }; });   // (tests/livorno.test.js)
 })();

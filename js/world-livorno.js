@@ -455,7 +455,7 @@
       const nn = nrNear(x, z); return !(nn.i >= 0 && nn.d < T.wAt(nn.i) + 0.15);   // (nothing on the asphalt: another stretch of the road passes here)
     };
     const plocnik = (gr, c0, cE) => {
-      const pv = [0.62, 0.61, 0.59], pvE = [0.7, 0.69, 0.67], pvF = [0.48, 0.47, 0.45], kol = [0.67, 0.3, 0.22], crta = [0.93, 0.93, 0.9];
+      const pv = [0.62, 0.61, 0.59], pvE = [0.7, 0.69, 0.67], pvF = [0.48, 0.47, 0.45], kol = [0.5, 0.31, 0.26], crta = [0.84, 0.84, 0.8];
       for (const side of [-1, 1]) {
         const offs = (i) => { const w = T.wAt(i); return [w + 0.22, Math.min(w + 2.02, (side > 0 ? T.br[i] : T.bl[i]) - 0.15)]; };
         const cap = (i) => { const [o0, o1] = offs(i); gr.link(gr.row([Pt(i, side * o0, -0.2), Pt(i, side * o1, -0.2)], [pvF, pvF]), gr.row([Pt(i, side * o0, 0.13), Pt(i, side * o1, 0.13)], [pvF, pvF]), 0, 1); };
@@ -849,6 +849,7 @@
         const hq = crH(x, z, 28), sp = k === 'c' ? 2 : k === 'p' ? 0 : 1, hgt = sp === 2 ? 10 + hq * 5 : sp === 0 ? 12 + hq * 5 : 6 + hq * 4, wid = sp === 2 ? hgt * 0.17 : sp === 0 ? hgt * 0.85 : hgt * 0.9;
         plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]);
       }
+      if (OK && OK.drevje) OK.drevje((sp, x, z, h, w, c) => { hold(x, z, 0.3); plant(sp, x, z, h, w, c); }, (x, z, m) => { const nn = nrNear(x, z); return nn.dd > 1.5 + m && !hillIn(nn) && !excluded(x, z) && seaD(x, z) < -2 && !(PK && PK.on(x, z, 1)) && !(BRC.length && deckH(x, z) != null); });   // (OSM's rows of trees)
     }
     const LT = World.rastje ? World.rastje.listje(def, TK) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
     for (const t of TK) t.addTo(root, true);

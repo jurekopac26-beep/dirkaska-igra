@@ -133,6 +133,16 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
     D.POTI.every(W => W.length % 2 === 0 && W.length >= 6 && W[0] >= 0 && W[0] <= 4 && W[1] >= 0.6 && W[1] <= 6) && D.POTOKI.length > 20 && D.OBALA.length > 40 &&
     D.GROB.length === 2 && D.BRV.length === 1 && closest(D.BRV[0], 0) < 12 && farP < 90 && farO < 120,
     `${D.OBRIS.length} outlines (nearest corner up to ${farO.toFixed(0)} m away), ${D.POTI.length} paths ${(len / 1000).toFixed(1)} km (up to ${farP.toFixed(0)} m), ${D.POTOKI.length} streams, ${D.OBALA.length} pieces of coast, ${D.GROB.length} graveyards, footbridge ${closest(D.BRV[0], 0).toFixed(1)} m from the centre line`);
+  // the tiled roofs over the outlines: the slopes seen from above cover the whole outline once and end in ridges, not in a level top
+  const W = { api: {} }; new Function('World', src)(W);
+  const ar = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; a += P[i][0] * q[1] - q[0] * P[i][1]; } return a / 2; };
+  let worst = 0, flat = 0, wH = 0;
+  for (const s of W.ext.livornoOkolica.strehe()) {
+    let sum = 0; for (const [P, N] of s.R) for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; sum += Math.abs(ar([P[i], P[j], N[j], N[i]])); }
+    for (const [Q] of s.V) { const a = Math.abs(ar(Q)); sum += a; if (a / s.area > flat) { flat = a / s.area; wH = s.hisa; } }
+    worst = Math.max(worst, Math.abs(sum - s.area) / s.area);
+  }
+  check('roofs: the slopes cover every outline (to 3 %) and meet in ridges (no level piece over an eighth of a roof)', worst < 0.03 && flat < 0.125, `off by up to ${(worst * 100).toFixed(1)} %, largest level piece ${(flat * 100).toFixed(1)} % (building ${wH})`);
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iW = html.indexOf('js/world-livorno.js'), iO = html.indexOf('js/world-livorno-okolica.js');
   check('surroundings: the script comes after js/world-livorno.js in index.html', iW > 0 && iO > iW, `${iW} < ${iO}`);
 }
