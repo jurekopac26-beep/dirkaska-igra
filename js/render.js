@@ -8273,7 +8273,7 @@ const Render = (function () {
       engineFx(v, c, dt, x, y, z, h, opt, now);   // the damaged engine's smoke, a burning one's fire, the char
       if (!vis || fxm) particles.mute = sparkP.mute = glows.mute = false;
     }
-    if (xAhV) { if (!unRb && !ltRb && !farRb && xAhead(xBase(xAhV), X_AH)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
+    if (xAhV) { if (!unRb && !ltRb && !farRb && xAhead(xBase(xAhV), X_AH, xAhV)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
     glows.end();
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
@@ -9438,9 +9438,10 @@ const Render = (function () {
      Its colours, its number, its shadow as makeView gives them, its earlier grazes again (v.dRe). A car with a part or a pane already gone
      stays as it is, so does a damage table's (v.xt: its own dents) */
   const X_RIV = 0.22, X_AH = 2, X_RIVN = 24; let xJob = null, xAhV = null, xAhD = 0;
-  function xAhead(base, ms) {   // (true: this model's is made. One in the making at a time; uuRng not a step further for it: the looks after it the same whichever frame it is done in)
+  function* xMake(base, w) { const g = yield* xDensify(base, X_RIV); yield; yield* xField(w, g); return g; }
+  function xAhead(base, ms, v) {   // (true: this model's is made. One in the making at a time; uuRng not a step further for it: the looks after it the same whichever frame it is done in)
     const key = base.uuid + '|' + X_RIV; if (xDenseCache.has(key)) return true;
-    const J = xJob && (xJob.key === key || ms < Infinity) ? xJob : { key, it: xDensify(base, X_RIV) }, s = uuRng.s, t0 = performance.now(); let r;
+    const J = xJob && (xJob.key === key || ms < Infinity) ? xJob : { key, it: xMake(base, { kit: v.kit && { E: v.kit.E }, car: { m: v.car.m } }) }, s = uuRng.s, t0 = performance.now(); let r;
     ownRnd(() => { do r = J.it.next(); while (!r.done && performance.now() - t0 < ms); }); uuRng.s = s;
     if (!r.done) { xJob = J; return false; } if (J === xJob) xJob = null;
     r.value.uuid = J.key; xDenseCache.set(J.key, r.value);
@@ -9453,7 +9454,7 @@ const Render = (function () {
   const xRival = (v, c) => v.xOn && !v.xdn && !c.isPlayer && !v.xt && !v.rep && XC.detail !== 'full';
   const xWants = (v, c) => xRival(v, c) && ((c.dents && c.dents.some(xBig)) || (v.dRe && v.dRe.some(xBig))) && xWhole(v);
   function xDenser(v) {
-    const c = v.car, K = v.kit, old = v.body.geometry; v.xdn = true; xAhead(xBase(v), Infinity);
+    const c = v.car, K = v.kit, old = v.body.geometry; v.xdn = true; xAhead(xBase(v), Infinity, v);
     ownRnd(() => {
       if (K) { v.body.geometry = kitBodyGeo(K.E, c, false, X_RIV); K.R = v.body.geometry.userData; if (!XT_CARS.has(c.m.id)) xBayGrey(v); kitRange(v); }
       else { v.src = xDense(v.src, X_RIV); v.body.geometry = v.src.clone();
@@ -9581,6 +9582,22 @@ const Render = (function () {
 
   // the view's damage state, made at its first blow: the intact body (its positions, normals, colours), its noise, its box and caps
   let xInitT = -1;
+  /* the damage field's dear parts are the model's, the same for every car on a body's geometry (its clones share its user data): the noise of
+     its folds and paint (xNoise) and its roof as built (xRoofBuild). A rival's dense body has them made ahead with it (xField, xAhead), so
+     that at its knock only the car's own part is left */
+  function* xNoise(p, N0) {   // (four values a point: the folds' two, the paint's, the rust's. N0: the model's, taken where the point is where the model has it: a start number's digits are the car's own)
+    const n = p.length / 3, P0 = N0 && N0.p.length === p.length ? N0.p : null, A = (k) => P0 ? N0[k].slice() : new Float32Array(n), r1 = A('r1'), r2 = A('r2'), pn = A('pn'), rn = A('rn');
+    for (let i = 0; i < n; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (P0 && P0[i * 3] === x && P0[i * 3 + 1] === y && P0[i * 3 + 2] === z) continue;
+      r1[i] = 1 - Math.abs(2 * jitN(x * 1.6, y * 1.6, z * 1.6, 11) - 1); r2[i] = 1 - Math.abs(2 * jitN(x * 3.6, y * 3.6, z * 3.6, 12) - 1);
+      pn[i] = jitN(x * 1.3, y * 1.3, z * 1.3, 31); rn[i] = jitN(x * 0.8, y * 0.8, z * 0.8, 41); if (i % 400 === 399) yield; }
+    return { p, r1, r2, pn, rn };
+  }
+  const xRig = (U, n) => { if (!U.kit || !U.noCrush) return null; const g = new Uint8Array(n); for (const [a, b] of U.noCrush) g.fill(1, a, Math.min(b, n)); return g; };   // (what never crumples)
+  const xAll = (it) => { let r; do r = it.next(); while (!r.done); return r.value; };
+  function* xField(w, g) {   // (w: the car's kit and model, all that the roof's making reads of a view)
+    const U = g.userData, p = g.attributes.position.array, n = p.length / 3; U._xN = yield* xNoise(p); yield;
+    U._xRoof = xRoofBuild({ kit: w.kit, car: w.car, body: { geometry: g } }, { rest: p, on: w.kit ? U.outerN : n, rig: xRig(U, n) });
+  }
   function xInit(v) {
     if (v.xc) return v.xc;
     const geo = v.body.geometry, U = geo.userData || {}, p = geo.attributes.position.array, n = p.length / 3, kit = !!v.kit, outerN = kit ? U.outerN : n;
@@ -9592,13 +9609,10 @@ const Render = (function () {
     const B = { x0, x1, y0, H, hw, hx: Math.max(-x0, x1), capF: Math.min(capF, 0.42 * (x1 - x0)), capR: Math.min(capR, 0.38 * (x1 - x0)), capS: Math.min(0.42, hw * 0.42) };
     { // the roof's own top (B.rt: what lies on it, never crumpling (a rack, a light bar, a fin: noCrush), left out; a few points over it
       // too, a snorkel's, an aerial's; only over the roof's footprint: never a wing or a spoiler behind it, one of the 11's)
-      const rig = kit && U.noCrush ? new Uint8Array(n) : null; if (rig) for (const [a, b] of U.noCrush) rig.fill(1, a, Math.min(b, n));
-      const ys = []; for (let i = 0; i < outerN; i++) if (!(rig && rig[i]) && Math.abs(p[i * 3 + 2]) < hw * 0.6 && (!C || (p[i * 3] >= C.x0 - 0.15 && p[i * 3] <= C.x1 + 0.15))) ys.push(p[i * 3 + 1]);
-      ys.sort((a, b) => a - b); B.rt = ys.length ? ys[Math.floor(ys.length * 0.985)] : y0 + H; B.rig = rig; }
-    const r1 = new Float32Array(n), r2 = new Float32Array(n), pn = new Float32Array(n), rn = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
-      r1[i] = 1 - Math.abs(2 * jitN(x * 1.6, y * 1.6, z * 1.6, 11) - 1); r2[i] = 1 - Math.abs(2 * jitN(x * 3.6, y * 3.6, z * 3.6, 12) - 1);
-      pn[i] = jitN(x * 1.3, y * 1.3, z * 1.3, 31); rn[i] = jitN(x * 0.8, y * 0.8, z * 0.8, 41); }
+      const rig = kit ? xRig(U, n) : null, ya = new Float32Array(outerN); let m = 0;
+      for (let i = 0; i < outerN; i++) if (!(rig && rig[i]) && Math.abs(p[i * 3 + 2]) < hw * 0.6 && (!C || (p[i * 3] >= C.x0 - 0.15 && p[i * 3] <= C.x1 + 0.15))) ya[m++] = p[i * 3 + 1];
+      const ys = ya.subarray(0, m).sort(); B.rt = m ? ys[Math.floor(m * 0.985)] : y0 + H; B.rig = rig; }
+    const { r1, r2, pn, rn } = xAll(xNoise(p, U._xN));
     // what the paint pass leaves alone: the glass, the lamps and the numbers and the driver (the sub-ranges), the inside
     const keep = new Uint8Array(n), col = geo.attributes.color ? geo.attributes.color.array : null;
     if (col) for (let i = 0; i < n; i++) { const o = i * 3; if ((Math.abs(col[o] - GLASS[0]) < 0.03 && Math.abs(col[o + 1] - GLASS[1]) < 0.03 && Math.abs(col[o + 2] - GLASS[2]) < 0.03) || (Math.abs(col[o] - KIT_GL2[0]) < 0.03 && Math.abs(col[o + 1] - KIT_GL2[1]) < 0.03 && Math.abs(col[o + 2] - KIT_GL2[2]) < 0.03)) keep[i] = 1; }

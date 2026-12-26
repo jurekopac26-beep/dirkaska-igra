@@ -151,7 +151,7 @@ try {
   const on = await run({ xBody: 1, xPaint: 1, carDet: 'normal' }, (hs) => {
     const hit = eval(hs), g = window.__game, P = g.race.player, info = () => Render.crashInfo().cars.find(q => q.player), out = {};
     const me = info(), v = Render.viewOf(P), geo = v.body.geometry, U = geo.userData;
-    out.dense = { xd: me.xd, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, rivals: Render.crashInfo().cars.filter(q => !q.player && q.xd).length };
+    out.dense = { xd: me.xd, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, rivals: Render.crashInfo().cars.filter(q => !q.player && q.xd && !(q.cl && q.cl.length)).length };   // (rivals: those dense without a dent; how many of them touched in the first seconds is up to the race)
     let okR = true; for (const n in U.ranges) { const R = U.ranges[n]; if (R.o[0] > R.o[1] || R.o[1] > U.outerN || R.o[0] % 3 || R.o[1] % 3) okR = false; if (R.i && (R.i[0] < U.outerN || R.i[1] > U.N)) okR = false; }
     out.ranges = okR && U.paint.i.length > 0 && Math.max(...U.paint.i) < U.N && geo.drawRange.count === U.outerN;
     // the nose, blow after blow
@@ -699,7 +699,12 @@ try {
       const knock = (sp) => { P.fxWall = sp; Core.applyDamage(P, 0.15, P.m.len / 2, 0.3 * P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {}); };
       let v = fresh(), parts = v.parts || {};
       const ext = (m) => { const a = m.geometry.attributes.position.array, c = Math.cos(m.rotation.z), s = Math.sin(m.rotation.z); let lo = Infinity, hi = -Infinity, top = -Infinity, sum = 0;
-        for (let j = 0; j < a.length; j += 3) { const x = m.position.x + a[j] * c - a[j + 1] * s, y = m.position.y + a[j] * s + a[j + 1] * c; lo = Math.min(lo, x); hi = Math.max(hi, x); top = Math.max(top, y); sum += Math.abs(a[j]) + Math.abs(a[j + 1]) + Math.abs(a[j + 2]); }
+        const ix = m.geometry.index && m.geometry.index.array, nt = (ix ? ix.length : a.length / 3) / 3, V = [0, 0, 0];
+        for (let t = 0; t < nt; t++) { for (let k = 0; k < 3; k++) { const j = V[k] = (ix ? ix[t * 3 + k] : t * 3 + k) * 3, x = m.position.x + a[j] * c - a[j + 1] * s, y = m.position.y + a[j] * s + a[j + 1] * c; lo = Math.min(lo, x); hi = Math.max(hi, x); top = Math.max(top, y); }
+          // (sum: the integral of 1 + x² + y² + z² over its faces: a panel's faces are split at its first dent, neither their number nor their points' is a measure of its shape)
+          const [i, j, k] = V, e = [0, 1, 2].map(o => a[j + o] - a[i + o]), f = [0, 1, 2].map(o => a[k + o] - a[i + o]); let q = 1;
+          for (let o = 0; o < 3; o++) { const p = a[i + o], r = a[j + o], u = a[k + o]; q += (p * p + r * r + u * u + p * r + r * u + u * p) / 6; }
+          sum += q * Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) / 2; }
         return { lo, hi, top, sum }; };
       const st = () => { const a = v.body.geometry.attributes.position.array; let nose = -Infinity; for (let i = 0, n = v.xc ? v.xc.on : a.length / 3; i < n; i++) nose = Math.max(nose, a[i * 3]);
         let front = -Infinity, sum = 0; for (const n in parts) { if (!parts[n].isMesh) continue; const e = ext(parts[n]); sum += e.sum; if (parts[n].visible) front = Math.max(front, e.hi); }
