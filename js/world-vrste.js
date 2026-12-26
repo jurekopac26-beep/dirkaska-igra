@@ -13,7 +13,7 @@
   const DOMET = [55, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
-  let S = null, Z = [[], []]; API.sync.push(() => { S = null; Z = [[], []]; });
+  let S = null, Z = { grm: [], makija: [] }; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; });
 
   /* ---------------- 1. snovi ---------------- */
   // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
@@ -133,19 +133,24 @@
   function krogla(x, y, z, r, sy, c) {
     const d = API.T && API.T.def; if (IZKLOP || !d || r < 0.25 || r > 4.5 || c[1] < c[0] * 1.04 || c[1] < c[2] * 1.15 || !World.rastje || !World.rastje.prava(d)) return false;
     const h = 1.5 * r * sy; y -= 0.5 * r * sy; if (h < 0.85 && World.podrast && World.podrast.sop(1, x, y, z, r, h, c, API.crH(x, z, 5) * 6.283)) return true;
-    Z[c[0] > c[1] * 0.82 ? 1 : 0].push(x, y, z, r, h, c[0], c[1], c[2]); return true;
+    Z[c[0] > c[1] * 0.82 ? 'makija' : 'grm'].push(x, y, z, r, h, c[0], c[1], c[2]); return true;
+  }
+  // posamezna rastlina vrste v, ki jo je graditelj doslej zložil naravnost v mrežo tal (mlada drevesa in drevesne praproti: js/world-gore.js); false = stara oblika
+  function posadi(v, x, y, z, r, h, c) {
+    const d = API.T && API.T.def; if (IZKLOP || !d || !World.rastje || !World.rastje.prava(d)) return false;
+    (Z[v] = Z[v] || []).push(x, y, z, r, h, c[0], c[1], c[2]); return true;
   }
   function stozec(x, y, z, r, h, n, c, a) {   // nizek zelen ali slamnat stožec: pet stranic = šop trave, šest ali sedem = blazina (drugo, npr. senčniki in špice streh, ostane)
     if (IZKLOP || !World.podrast || r < 0.2 || r > 1.4 || h < 0.15 || h > 1.9 || c[1] < c[0] * 0.82 || c[1] > c[0] * 2.4 || c[1] < c[2] * 1.25 || (n > 5 && h > r * 1.5)) return false;   // (vitek šesterokoten stožec je mlada smreka)
     return World.podrast.sop(n > 5 ? 1 : 0, x, y, z, r, h, c, a || 0);
   }
   function grmi(o) {
-    Z.forEach((L, k) => {
+    Object.keys(Z).forEach((v) => { const L = Z[v];
       if (!L.length) return; const c = [0, 0, 0], g = new API.GB(); for (let i = 0; i < L.length; i++) if (i % 8 > 4) c[i % 8 - 5] += L[i] * 8 / L.length;
-      API.ico(g, 0, 0.5, 0, 1, 0.5, c, () => 0.5, 0); const ic = new API.IChunks(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 256); ic.vrsta = k ? 'makija' : 'grm';
-      for (let i = 0; i < L.length; i += 8) ic.add(L[i], L[i + 1], L[i + 2], API.crH(L[i], L[i + 2], 5) * 6.283, L[i + 3], L[i + 4], c.map((q, e) => L[i + 5 + e] / q * 0.78), true);   // (nizek grm senči sam sebe manj kot krošnja: LUC je zanj premočen)
+      API.ico(g, 0, 0.5, 0, 1, 0.5, c, () => 0.5, 0); const ic = new API.IChunks(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 256); ic.vrsta = v;
+      for (let i = 0; i < L.length; i += 8) ic.add(L[i], L[i + 1], L[i + 2], API.crH(L[i], L[i + 2], 5) * 6.283, L[i + 3], L[i + 4], c.map((q, e) => L[i + 5 + e] / q * (v === 'praprot' ? 1 : 0.78)), true);   // (nizek grm senči sam sebe manj kot krošnja: LUC je zanj premočen)
       ic.addTo(o.root, true);
-    }); Z = [[], []];
+    }); Z = { grm: [], makija: [] };
   }
   function* finish(o) { ownRnd(() => grmi(o)); yield* drevesa(o); if (World.podrast) yield* World.podrast.finish(o); }
   function* drevesa(o) {   // slike za daljavo (ena vrsta na korak, da nalaganje ne zastane) in mreže za blizu
@@ -184,5 +189,5 @@
     st.bliz.value.set(p.x, p.y, p.z, st.R);
   }
 
-  World.vrste = { za, krogla, stozec, finish, atlas, geo, lahkaSenca, IZKLOP, DOMET, NAJVEC, stanje: () => S };
+  World.vrste = { za, krogla, posadi, stozec, finish, atlas, geo, lahkaSenca, IZKLOP, DOMET, NAJVEC, stanje: () => S };
 })();

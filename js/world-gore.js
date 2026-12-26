@@ -794,7 +794,7 @@
       // (S.trees.youngKinds: the kinds of those young ones, e.g. tree ferns, each [kind, lowest height, range]; S.trees.nearK: a tree stands at least
       // near + nearK x its crown's width off the road's middle, so that no crown hangs over the road between the camera and the car; a young one in its place)
       const stagG = TR.stags ? treeGeo('stag', snowy && SN > 0) : null, youngG = TR.young ? treeGeo('young', snowy && SN > 0) : null;
-      const YK = youngG && TR.youngKinds ? TR.youngKinds.map(([k, h0, dh]) => [k === 'young' ? youngG : treeGeo(k, snowy && SN > 0), h0, dh]) : null, widOf = (k, hgt, r2) => hgt * (k === 'fir' ? 0.42 + r2 * 0.1 : k === 'gum' ? 0.9 + r2 * 0.3 : k === 'rain' ? 0.5 + r2 * 0.2 : 0.75 + r2 * 0.25);
+      const YK = youngG && TR.youngKinds ? TR.youngKinds.map(([k, h0, dh]) => [k === 'young' ? youngG : treeGeo(k, snowy && SN > 0), h0, dh, k]) : null, widOf = (k, hgt, r2) => hgt * (k === 'fir' ? 0.42 + r2 * 0.1 : k === 'gum' ? 0.9 + r2 * 0.3 : k === 'rain' ? 0.5 + r2 * 0.2 : 0.75 + r2 * 0.25);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -810,7 +810,9 @@
           if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > (c === 1 && TR.steep || 1.2)) continue;   // (S.trees.steep: the steepest forest ground with trees)
           if (TR.omit && TR.omit(x, z)) continue;   // (the track's own strip without trees, e.g. under a power line: Koli; the others keep their places)
           const tint = [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14];
-          if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0; putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
+          if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0, fern = yk && yk[3] === 'fern', yc = fern ? [0.24, 0.45, 0.16] : TR.youngCol || [0.25, 0.38, 0.16];
+            // (js/world-vrste.js: a tree fern or a leafy bush of the same size at the same place; false: the old shape)
+            if (!(World.vrste && World.vrste.posadi(fern ? 'praprot' : 'grm', x, vrGround(x, z) - 0.1, z, h * (1 + r2 * 0.4) * (fern ? 0.5 : 0.46), h * (fern ? 0.95 : 0.88), yc.map((q, e) => q * tint[e])))) putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
           const sp = Math.floor(r3 * TK.length), far = hd > 90 ? 1.12 : 1, hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = widOf(TK[sp], hgt, r2);
           if (stagG && hd < 120 && rpHash(Math.round(x), Math.round(z)) < TR.stags) { putGeo(scen.get(x, z), stagG, x, vrGround(x, z) - 0.15, z, r1 * 70, hgt * 0.7, hgt * 0.95, [1, 1, 1]); nStag++; continue; }
           tk[sp].add(x, vrGround(x, z) - 0.15, z, r1 * 70, wid * far, hgt * far, tint);
