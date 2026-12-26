@@ -212,13 +212,13 @@
     // a flat roof's covering in metre strips: q how strong the dirt is
     const streha = (h, q, mah) => {
       const s = h / 4, luza = (x, y, a, e) => { for (const o of [-1024, 0, 1024]) { c.fillStyle = `rgba(82,74,58,${0.12 * q})`; c.beginPath(); c.ellipse(x + o, y, a, e, 0, 0, 7); c.fill(); c.fillStyle = `rgba(64,57,44,${0.13 * q})`; c.beginPath(); c.ellipse(x + o + a * 0.1, y, a * 0.68, e * 0.62, 0, 0, 7); c.fill(); c.strokeStyle = `rgba(96,86,66,${0.2 * q})`; c.lineWidth = 2.2; c.beginPath(); c.ellipse(x + o, y, a, e, 0, 0, 7); c.stroke(); } };
-      for (let k = 0; k < 4; k++) { const v = r() < 0.6 ? 0 : 255; F(`rgba(${v},${v},${v},${(0.03 + r() * 0.08) * q})`, 0, k * s, 1024, s); }
+      for (let k = 0; k < 4; k++) { const v = r() < 0.6 ? 0 : 255; F(`rgba(${v},${v},${v},${(0.02 + r() * 0.05) * q})`, 0, k * s, 1024, s); }
       pege(54, h, 40, ['#a39d8e', '#ffffff', '#b8b2a4'], 0.17 * q); pege(200, h, 10, ['#8f897a', '#ffffff'], 0.13 * q); zrno(9000, h, 0.15 * q);
       for (let k = 0; k < 6; k++) luza(r() * 1024, h * (0.08 + r() * 0.84), 22 + r() * 66, 10 + r() * 24);
       for (let k = 0; k < 60; k++) { const x = r() * 1024, l = 20 + r() * 120; F(`rgba(70,64,52,${(0.05 + r() * 0.12) * q})`, x, r() * h, l, 1.5 + r() * 3); }
-      for (let k = 0; k < 4; k++) { const y = k * s; F(`rgba(30,28,26,${0.5 * q})`, 0, y - 1, 1024, 3); F('rgba(255,255,255,0.4)', 0, y + 3, 1024, 2);
-        for (let e = 0; e < 40; e++) { c.fillStyle = `rgba(26,24,22,${(0.2 + r() * 0.4) * q})`; c.beginPath(); c.ellipse(r() * 1024, y + r() * 4, 4 + r() * 20, 1.5 + r() * 3.4, 0, 0, 7); c.fill(); }
-        for (const o of [0, 512]) F(`rgba(30,28,26,${0.4 * q})`, (90 + k * 197 + o + r() * 60) % 1020, y, 3, s); }
+      for (let k = 0; k < 4; k++) { const y = k * s; F(`rgba(30,28,26,${0.3 * q})`, 0, y - 1, 1024, 2); F('rgba(255,255,255,0.22)', 0, y + 2, 1024, 2);
+        for (let e = 0; e < 40; e++) { c.fillStyle = `rgba(26,24,22,${(0.06 + r() * 0.2) * q})`; c.beginPath(); c.ellipse(r() * 1024, y + r() * 4, 4 + r() * 20, 1.5 + r() * 3.4, 0, 0, 7); c.fill(); }
+        for (const o of [0, 512]) F(`rgba(30,28,26,${0.24 * q})`, (90 + k * 197 + o + r() * 60) % 1020, y, 3, s); }
       for (let k = 0; k < 4; k++) { const x = r() * 930, y = (k % 4) * s + 5 + r() * 8, w = 24 + r() * 62, e = 18 + r() * 14; F(`rgba(28,26,24,${0.36 * q})`, x - 2, y - 2, w + 4, e + 4); F(k % 2 ? 'rgba(210,207,200,0.9)' : 'rgba(236,234,228,0.9)', x, y, w, e); zrno(60, h, 0.1); }
       for (let k = 0; k < mah; k++) { const y = Math.floor(r() * 4) * s + (r() - 0.3) * 9; c.fillStyle = `rgba(${['98,104,58', '124,116,70', '74,80,46'][k % 3]},${0.25 + r() * 0.4})`; c.beginPath(); c.ellipse(r() * 1024, y, 2 + r() * 8, 1.5 + r() * 4, 0, 0, 7); c.fill(); }
     };

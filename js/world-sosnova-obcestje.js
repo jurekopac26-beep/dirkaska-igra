@@ -122,15 +122,15 @@
     const walk = (x, y, ax, ay, n, st, j) => { const P = [[x, y]]; let e = 0; for (let i = 0; i < n; i++) { e = e * 0.55 + (r() - 0.5) * j; x += ax * st - ay * e; y += ay * st + ax * e; P.push([x, y]); } return P; };
     const crack = (x0, P, w) => {
       line(x0, P, w * 5, 'rgb(0,34,0)'); line(x0, P, w * 2.3, 'rgb(0,60,0)'); line(x0, P, w, 'rgb(0,190,0)');
-      for (const [x, y] of P) if (r() < 0.12) { const s = r() < 0.5 ? -1 : 1, Q = walk(x, y, P[0][0] < 5 ? 0.4 : s, P[0][0] < 5 ? s : 0.4, 3 + r() * 5 | 0, 7, 9); line(x0, Q, w * 0.75, 'rgb(0,150,0)'); }
+      for (const [x, y] of P) if (r() < 0.08) { const s = r() < 0.5 ? -1 : 1, Q = walk(x, y, P[0][0] < 5 ? 0.4 : s, P[0][0] < 5 ? s : 0.4, 3 + r() * 5 | 0, 7, 9); line(x0, Q, w * 0.75, 'rgb(0,150,0)'); }
     };
     const along = (x, j) => { const P = walk(x, 0, 0, 1, 64, 16, j), dx = P[64][0] - x; return P.map(([a, b], i) => [a - dx * i / 64, b]); };   // (closes on itself every 15 m)
     const bit = (x0, P, w) => { line(x0, P, w, 'rgb(0,0,235)'); };
     for (let k = 0; k < 4; k++) {
       const x0 = k * 256;
       for (const x of [0, 256]) { const P = along(x, 1.6); line(x0, P, 9, 'rgb(0,46,0)'); line(x0, P, 3.4, 'rgb(0,170,0)'); }   // the joints of the lane
-      const T = [[150, 610], [60, 330, 800], [420], [40, 260, 480, 700, 900]][k];
-      T.forEach((y, q) => { const P = walk(-4, y + r() * 50, 1, (r() - 0.5) * 0.16, 38, 7, 8); crack(x0, P, 1.5 + r()); if ((k === 0 && q === 1) || (k === 1 && q === 2) || (k === 2 && q === 0)) bit(x0, P, 7.5); });
+      const T = [[150, 660], [60, 560], [420], [40, 300, 560, 820]][k];
+      T.forEach((y, q) => { const P = walk(-4, y + r() * 50, 1, (r() - 0.5) * 0.16, 38, 7, 8); crack(x0, P, 1.5 + r()); if ((k === 0 && q === 0) || (k === 1 && q === 1) || (k === 2 && q === 0)) bit(x0, P, 7.5); });
     }
     crack(256, walk(70, 130, 0.03, 1, 46, 9, 7), 1.8); crack(768, along(186, 5), 2); crack(768, walk(62, 500, 0, 1, 40, 9, 8), 1.6);
     { const P = along(92, 4); bit(512, P, 7); crack(512, P, 1.2); crack(0, walk(180, 640, -0.04, 1, 34, 9, 7), 1.5); }
@@ -178,7 +178,7 @@
     if (soE < 0.0) discard;
   #endif
     float li = floor(vSoQ.x / 3.75), fx = fract(vSoQ.x / 3.75), h1 = soH(li, 1.7), lb = vSoQ.y / 15.0 + soH(li, 5.3) * 7.0, lj = floor(lb), h3 = soH(li, lj + 0.5), h4 = soH(lj + 3.3, li), h5 = fract(h3 * 17.31 + h4 * 5.7);
-    float age = clamp(0.35 + 1.7 * (nA.r - 0.4) + 0.6 * (nB.b - 0.5), 0.2, 1.0) * (1.0 - 0.7 * soF), px = 0.004 + vSoD * 0.0022;
+    float age = clamp(0.4 + 2.0 * (nA.r - 0.46) + 0.8 * (nB.b - 0.5), 0.0, 1.0) * (1.0 - 0.7 * soF), px = 0.004 + vSoD * 0.0022;
     vec4 cr = SO_T(uSoA, vec2((floor(h1 * 3.999) + fx) * 0.25, lb), vSoQ / 15.0);
     float y15 = fract(lb) * 15.0, p0 = 0.8 + h4 * 7.0, wx = min(fx, 1.0 - fx) * 3.75, hw = h5 < 0.55 ? 1.87 : 0.55 + 0.45 * h4;   // a repair in this piece of the lane: all its width or a trench
     float ins = min(min(y15 - p0, p0 + 1.6 + h5 * 5.0 - y15), hw - abs((fx - 0.5) * 3.75 - (h5 < 0.55 ? 0.0 : (h4 - 0.5) * 1.5))), has = step(h3, 0.17 * (1.0 - 0.5 * soF));
@@ -187,9 +187,9 @@
     float du = smoothstep(0.40, 0.68, nB.r * 0.55 + nA.b * 0.45);   // bleached and dusty
     c *= mix(vec3(0.94, 0.94, 0.95), vec3(1.2, 1.16, 1.07), du);
     c = mix(c, c0 * vec3(0.72, 0.73, 0.76) * (0.86 + 0.42 * fract(h5 * 9.7)) * (1.0 + 0.8 * (cr.r - 0.5)) * mix(1.0, 1.1, du), pt);
-    c *= 1.0 - 0.82 * min(1.0, cr.g * (0.35 + 0.9 * age)) * (1.0 - pt);
+    c *= 1.0 - 0.66 * min(1.0, cr.g * (0.16 + 0.94 * age)) * (1.0 - pt);
     c = mix(c, c0 * vec3(0.27, 0.27, 0.30), 0.9 * max(cr.b * (1.0 - pt) * smoothstep(0.3, 0.5, age), 0.62 * se));
-    float wd = smoothstep(0.44, 0.60, nB.b * 0.5 + nC.g * 0.5) * (1.0 - pt) * (1.0 - soF);   // weeds and moss in the joints and the open cracks
+    float wd = smoothstep(0.46, 0.62, nB.b * 0.5 + nC.g * 0.5) * smoothstep(0.1, 0.5, age) * (1.0 - pt) * (1.0 - soF);   // weeds and moss in the joints and the open cracks
     float wm = wd * max(smoothstep(0.09 + px, 0.02, wx - 0.13 * nD.r * nD.r), 0.75 * smoothstep(0.45, 0.8, cr.g * age));
     c = mix(c, vec3(0.33, 0.37, 0.17) * (0.6 + 0.8 * nD.g), wm);
     vec4 zz = texture2D(uSoZ, vSoW * 0.476);   // soil blown and washed in along the edge

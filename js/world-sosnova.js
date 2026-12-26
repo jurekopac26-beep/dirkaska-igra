@@ -337,9 +337,9 @@
       float gr = vColor.r / max(vColor.g, 0.05);
       vec3 cg = diffuse * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);   // (the picture under it left out: a blur; gg: where it is green)
       float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85);   // the loud green toned down
-      cg *= mix(1.0, 0.84 + 0.32 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
+      cg *= mix(1.0, 0.78 + 0.44 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
       float li = b1.r * 0.56 + b2.r * 0.44, hi = b1.g * 0.6 + b2.g * 0.4, lum = dot(cg, vec3(0.299, 0.587, 0.114));
-      float dry = (nA.r * 0.5 + nB.g * 0.5 - 0.5) * 0.9 + (nC.g - 0.5) * 0.4 + (b1.b * 0.86 + b2.b * 0.14 - 0.5) * 0.95;   // which blades are dry: more of them in the drier patches
+      float dry = (nA.r * 0.5 + nB.g * 0.5 - 0.5) * 1.7 + (nC.g - 0.5) * 0.4 + (b1.b * 0.86 + b2.b * 0.14 - 0.5) * 0.95;   // which blades are dry: more of them in the drier patches
       cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);   // straw
       float cl = smoothstep(0.6, 0.8, nC.b * 0.7 + nB.b * 0.3) * gg;   // clover in patches
       li = mix(li, 0.3 + b1.a * 0.5, cl * 0.6); cg = mix(cg, vec3(lum) * vec3(0.84, 1.1, 0.6), cl * 0.45);
@@ -875,7 +875,7 @@
   function soRobnikTex() {
     const S = API.LOD && !API.LOD.tier ? 1 : 2, W = 128 * S, H = 512 * S, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d'), im = c.createImageData(W, H), D = im.data, r = rng(5150), n1 = soPn(16, 71), n2 = soPn(64, 72), n3 = soPn(200, 73), n4 = soPn(6, 74), q = 1.5 / 8;
-    const BET = [150, 146, 136], RD = [176, 44, 34], BE = [226, 222, 211];
+    const BET = [150, 146, 136], RD = [194, 46, 34], BE = [226, 222, 211];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const u = (x + 0.5) / W, v = 1 - (y + 0.5) / H, m = v * 8, k = Math.floor(m), f = m - k, a = u * q, A = n1(a, v), B = n2(a, v), G = n3(a, v), V = n4(a, v), e = Math.min(f, 1 - f), P = k % 2 ? RD : BE;   // (k odd: red, as on the shared sheet)
       const rob = Math.max(0, 1 - u / 0.13) * 0.17 + Math.max(0, 1 - e / 0.07) * 0.16 + Math.max(0, (u - 0.86) / 0.14) * 0.1, w = sstep(0.6, 0.68, A * 0.34 + B * 0.42 + G * 0.24 + rob + (V - 0.5) * 0.24);
@@ -901,12 +901,12 @@
         float soL = vUv.y * 8.0, soK = floor(soL), soU = vUv.x;
         vec4 nA = texture2D(uSoN, vSoW * 0.031), nB = texture2D(uSoN, vSoW * 0.21 + nA.rg * 0.15), nC = texture2D(uSoN, vSoW * 1.07), zz = texture2D(uSoZ, vSoW * 0.476);
         float h1 = fract(sin(soK * 12.9898) * 4375.85), h2 = fract(sin(soK * 78.233) * 1254.31), nS = texture2D(uSoN, vec2(soU * 0.42 + nA.b * 0.2, vUv.y * 0.31)).r, nT = texture2D(uSoN, vec2(soU * 1.3, vUv.y * 0.73)).g;
-        vec3 c = diffuseColor.rgb * (0.8 + 0.26 * h1);
-        c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.0, 0.92), 0.08 + 0.4 * h2 * nA.r);   // (faded, one block more than the next)
-        c *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.45, 0.8, nB.b * 0.7 + nC.g * 0.3) * 0.75);   // (dirt)
-        c = mix(c, vec3(0.105, 0.1, 0.098), 0.82 * smoothstep(0.95, 0.12, soU) * smoothstep(0.4, 0.66, nS * 0.56 + nT * 0.26 + (nA.g - 0.5) * 0.7 + 0.08));   // (rubber: along the road)
+        vec3 c = diffuseColor.rgb * (0.92 + 0.2 * h1);
+        c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.0, 0.92), 0.04 + 0.26 * h2 * nA.r);   // (faded, one block more than the next)
+        c *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.48, 0.82, nB.b * 0.7 + nC.g * 0.3) * 0.5);   // (dirt)
+        c = mix(c, vec3(0.105, 0.1, 0.098), 0.62 * smoothstep(0.85, 0.1, soU) * smoothstep(0.47, 0.74, nS * 0.56 + nT * 0.26 + (nA.g - 0.5) * 0.7 + 0.08));   // (rubber: along the road)
         c = mix(c, vec3(0.16, 0.145, 0.125), 0.7 * smoothstep(0.075, 0.0, soU));
-        float ze = smoothstep(0.66, 0.98, soU + (nB.r - 0.5) * 0.7 + (nC.r - 0.5) * 0.22);
+        float ze = smoothstep(0.74, 1.04, soU + (nB.r - 0.5) * 0.7 + (nC.r - 0.5) * 0.22);
         c = mix(c, zz.rgb * vec3(0.98, 0.86, 0.66), ze * 0.86);
         c = mix(c, vec3(0.2, 0.24, 0.1) * (0.7 + 0.6 * nC.b), smoothstep(0.62, 0.8, nB.g + (soU - 0.8) * 0.5) * smoothstep(0.35, 0.8, soU) * 0.62);
         diffuseColor.rgb = c;
