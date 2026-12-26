@@ -38,7 +38,7 @@
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
     cragSit: 1,   // (the shared builder's blocks at the foot of the cuts stand on the lowest ground under them, as Sa Calobra's)
     cragFar: -1, blockFar: -1,   // (the shared builder's flat slabs and its blocks at the foot of the cuts off: the schist's own outcrops and slabs here, outcrops())
-    verge: [0.5, 0.5, 0.46, 0],   // (no grey over the whole verge: turf up to the gravel along the asphalt, tlaFrag)
+    verge: [0.5, 0.5, 0.46, 0], flowers: 0.35,   // (no grey over the whole verge: turf up to the gravel along the asphalt, tlaFrag)
     mostovi: 1,   // (the road's bridges, def.bridges: their decks drawn here, js/world-prelaz.js leaves out its retaining walls there)
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
@@ -290,7 +290,7 @@
     for (const [s, sd] of LAYBYS) for (const u of [-8, -4, 0, 4, 8]) { const i = Math.round((T.startS + s + u) / T.ds); exclPush(T.px[i] + T.nx[i] * sd * (T.w + 2), T.pz[i] + T.nz[i] * sd * (T.w + 2), 3); }
     st = { culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
-      paths: 0, gravel: 0, crags: 0, cragsRock: 0, cragsWall: 0, blocks: 0, lcRock: 0, lcScree: 0, farRock: 0 };
+      paths: 0, gravel: 0, tufts: 0, tussocks: 0, crags: 0, cragsRock: 0, cragsWall: 0, blocks: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
     { const was = P.hfix; P.hfix = (x, z, h, dd) => bedFix(x, z, slopeFix(P, x, z, was ? was(x, z, h, dd) : h, dd), dd); }
     // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds and the slope are read again)
@@ -302,19 +302,65 @@
   // the cable's top station is drawn here: the shared builder leaves out its plain box there (js/world-prelaz.js, the cable car's ends)
   LOOK.ownSt = (x, z) => Math.hypot(x - STN.end[0], z - STN.end[1]) < 15;
 
-  /* ---- the trees: the shared kinds only (no draw calls of their own). Low in the valley, below ~1780-1820 m, the last spruces, stunted
+  /* ---- the plants' own shapes (js/world-prelaz.js places them: L.treeGeo's kinds and its tufts' mesh). shootGeo: a unit shrub, 1 high and 1
+     wide: a low dark dome with an uneven outline and a skirt into the ground, out of it n three-sided shoots in a spiral, dark at the foot and
+     light at the tip (the dwarf pine's upright shoots; lower and finer the juniper and the alpine rose). tuftGeo: a unit tussock of the
+     mat-grass and the fescue (Nardus stricta, Festuca airoides: the valley's meadows), n stiff thin blades from one foot, one triangle each and
+     seen from both sides, a third of them last year's straw ---- */
+  const geoOf = (p, n, c) => { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), 3)); return g; };
+  const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  function shootGeo(n, seed, dome, up, dark, mid, tip) {
+    const R = rng(seed), p = [], nn = [], cc = [], TA = Math.PI * 2, l = [0, 1, 2, 3].map(() => R() * TA);
+    const tri = (V, Q, C) => { const [a, b, c] = V, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = Q[0].map((q, i) => q + Q[1][i] + Q[2][i]);
+      const k = (u[1] * v[2] - u[2] * v[1]) * m[0] + (u[2] * v[0] - u[0] * v[2]) * m[1] + (u[0] * v[1] - u[1] * v[0]) * m[2] < 0 ? [0, 2, 1] : [0, 1, 2];   // (the face out, to the side of its normals)
+      for (const i of k) { p.push(...V[i]); nn.push(...Q[i]); cc.push(...C[i]); } };
+    const edge = t => 0.5 * (1 + 0.17 * Math.sin(2 * t + l[0]) + 0.11 * Math.sin(3 * t + l[1]) + 0.07 * Math.sin(5 * t + l[2])), hd = (r, t) => dome * Math.max(0, 1 - Math.pow(r / edge(t), 2.6)) * (0.88 + 0.12 * Math.sin(3 * t + l[3] + r * 8));
+    const M = 8, rg = (k, f, y) => { const t = k / M * TA, r = edge(t) * f; return [[Math.cos(t) * r, y == null ? hd(r, t) : y, Math.sin(t) * r], unit([Math.cos(t) * (f > 0.9 ? 1 : 0.5), f > 0.9 ? 0.35 : 1, Math.sin(t) * (f > 0.9 ? 1 : 0.5)])]; };
+    for (let k = 0; k < M; k++) { const a = rg(k, 0.7), b = rg(k + 1, 0.7), c = rg(k, 1, -0.5), d = rg(k + 1, 1, -0.5), o = [[0, hd(0, 0), 0], [0, 1, 0]];
+      tri([o[0], a[0], b[0]], [o[1], a[1], b[1]], [dark, mid, mid]); tri([a[0], c[0], b[0]], [a[1], c[1], b[1]], [mid, dark, mid]); tri([b[0], c[0], d[0]], [b[1], c[1], d[1]], [mid, dark, dark]); }
+    for (let k = 0; k < n; k++) { const t = k * 2.39996 + R() * 0.3, f = Math.sqrt((k + 0.4) / n) * 0.97, r = edge(t) * f, y = hd(r, t) - 0.07, c = Math.cos(t), s = Math.sin(t), rb = 0.6 / Math.sqrt(n) * (0.85 + 0.4 * R()), h = up * (0.65 + 0.5 * R()) * (1 - 0.3 * f), w = 0.05 + 0.2 * f, a0 = R() * TA;
+      const q = 0.8 + 0.4 * R(), tp = tip.map(v => v * q), top = [c * (r + w * 0.6), y + h, s * (r + w * 0.6)], B = [0, 1, 2].map(i => { const a = a0 + i * TA / 3; return [[c * r + Math.cos(a) * rb, y - f * 0.06, s * r + Math.sin(a) * rb], unit([Math.cos(a) * 0.8 + c * f * 0.6, 0.75, Math.sin(a) * 0.8 + s * f * 0.6])]; }), nt = unit([c * f * 0.5, 1, s * f * 0.5]);
+      for (let i = 0; i < 3; i++) { const u = B[i], v = B[(i + 1) % 3]; tri([u[0], v[0], top], [u[1], v[1], nt], [dark, dark, tp]); } }
+    return geoOf(p, nn, cc);
+  }
+  function tuftGeo(n, seed) {
+    const R = rng(seed), p = [], nn = [], cc = [];
+    for (let k = 0; k < n; k++) { const t = k * 2.39996 + R() * 0.7, c = Math.cos(t), s = Math.sin(t), r = 0.02 + 0.12 * R(), l = 0.05 + 0.33 * Math.sqrt(R()), h = (0.62 + 0.38 * R()) * (1 - 0.7 * l), w = 0.026 + 0.02 * R(), q = 0.84 + 0.3 * R(), dry = R() < 0.34;
+      p.push(c * r - s * w, -0.12, s * r + c * w, c * r + s * w, -0.12, s * r - c * w, c * (r + l), h, s * (r + l));
+      const a = unit([c * 0.4, 1, s * 0.4]), b = unit([c * 0.7, 1, s * 0.7]), F = dry ? [0.34, 0.33, 0.21] : [0.19, 0.24, 0.14], E = (dry ? [0.62, 0.58, 0.42] : [0.44, 0.51, 0.32]).map(v => v * q); nn.push(...a, ...a, ...b); cc.push(...F, ...F, ...E); }
+    return geoOf(p, nn, cc);
+  }
+  // the shared tufts and flower cushions in these shapes, and more tussocks in clumps along both sides of the road, where the camera sees the ground from near
+  function plants(root, T, excluded, inLake, onSide, top) {
+    let wM = null; const bus = tuftGeo(18, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
+    const put = (o, g) => { const G = o.geometry; for (const a in G.attributes) if (!g.attributes[a]) G.deleteAttribute(a); for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); G.setIndex(g.index); };
+    root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; } else if (o.geometry.attributes.position.count === 600) put(o, cus); });
+    if (!wM) return; wM.side = THREE.DoubleSide;
+    const R = rng(LOOK.seed + 433), few = API.LOD.tier === 0, ic = new API.IChunks(tuftGeo(10, 67), wM, 64), grp = new THREE.Group();
+    for (let s = 1; s < T.len - 1; s += 1.2) for (const side of [-1, 1]) {
+      const r1 = R(), r2 = R(), r3 = R(), r4 = R(), n = 3 + Math.floor(R() * 7); if (r1 > (few ? 0.4 : 0.8)) continue;
+      const [cx, cz] = onSide(s + r4 - 0.5, side, 0.25 + 8.6 * Math.pow(r2, 1.3));
+      for (let k = 0; k < n; k++) { const a = R() * 6.2832, q = (0.1 + 0.9 * R()) * (0.5 + 0.9 * r3), x = cx + Math.cos(a) * q, z = cz + Math.sin(a) * q, h = 0.2 + 0.24 * R(), w = 0.36 + 0.4 * R(), d = R();
+        const lc = API.vrLC(x, z); if (vrNear(x, z).dd < 0.2 || ((lc === 4 || lc === 7) && d < 0.7) || inLake(x, z) || pathNear(x, z) < 0.8 || excluded(x, z, 0.2)) continue;
+        const sl = Math.hypot(caGround(x + 1.5, z) - caGround(x - 1.5, z), caGround(x, z + 1.5) - caGround(x, z - 1.5)) / 3; if (sl > 0.95) continue;
+        ic.add(x, top(x, z) - 0.02, z, a * 40, w, h, [0.86 + 0.3 * d, 0.9 + 0.16 * r3, 0.86 + 0.14 * r4]); st.tussocks++; } }
+    ic.addTo(grp, false); for (const m of grp.children.slice()) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
+  }
+
+  /* ---- the trees: the shared kinds and, for the shrubs, the shapes above. Low in the valley, below ~1780-1820 m, the last spruces, stunted
      (the forest's edge is below the track's start); above them the dwarf pine (Pinus mugo) in wide low mats; the shrubs juniper and, a
      few, the alpine rose (Rhododendron myrtifolium) in a redder green. No random draws of its own: the shared draws (r2-r4) ---- */
-  LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4) => {
+  LOOK.treeGeo = () => [shootGeo(30, 41, 0.6, 0.5, [0.06, 0.1, 0.06], [0.14, 0.23, 0.12], [0.31, 0.42, 0.21]), shootGeo(22, 43, 0.52, 0.46, [0.1, 0.14, 0.09], [0.2, 0.28, 0.18], [0.37, 0.44, 0.3])];
+  LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const alt = caGround(x, z) + PP.D.base;
     if (sp === 0) {
       if (alt < 1780 + 40 * r2) { st.spruce++; const k = 0.5 + r4 * 0.25; return [0, hgt * k, wid * k, col]; }
-      st.mugo++; return [1, 1.1 + r4 * 1.3, 3.4 + r2 * 3.6, [0.84 + r3 * 0.12, 0.92 + r4 * 0.1, 0.82 + r2 * 0.08]];
+      st.mugo++; return [own, 1.1 + r4 * 1.3, 3.4 + r2 * 3.6, [0.84 + r3 * 0.12, 0.92 + r4 * 0.1, 0.82 + r2 * 0.08]];
     }
-    if (sp === 1) { st.mugo++; return [1, hgt * (alt > 2000 ? 0.7 : 1), wid * 1.15, col]; }
+    if (sp === 1) { st.mugo++; return [own, hgt * (alt > 2000 ? 0.7 : 1), wid * 1.15, col]; }
     if (sp === 2) {
-      if (r4 < 0.18) { st.rose++; return [2, hgt * 0.8, wid, [1.04, 0.88 + r2 * 0.06, 0.86]]; }
-      st.juniper++; return [2, hgt, wid, [0.86 + r3 * 0.1, 0.94, 0.9 + r2 * 0.1]];
+      if (r4 < 0.18) { st.rose++; return [own + 1, hgt * 0.8, wid, [1.04, 0.88 + r2 * 0.06, 0.86]]; }
+      st.juniper++; return [own + 1, hgt, wid, [0.86 + r3 * 0.1, 0.94, 0.9 + r2 * 0.1]];
     }
     return [sp, hgt, wid, col];
   };
@@ -397,7 +443,8 @@
     st.station++;
   }
 
-  LOOK.extra = ({ scen, root, out, P, excluded, inLake, onSide, vergeAt, tMat }) => {
+  LOOK.extra = (ctx) => {
+    const { scen, root, out, P, excluded, inLake, onSide, vergeAt, tMat } = ctx;
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), lake = lakeOf();
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
@@ -531,7 +578,12 @@
     brook(root, out, scen);
     ground(root, out, tMat);   // (before the paths: their gravel keeps its own picture)
     paths(root, P, inLake, topOf(T, vergeAt), vergeAt);
-    const rks = new API.Chunks(160); outcrops(rks, T, excluded, inLake, onSide); rks.addTo(root, tlaMat(new THREE.MeshLambertMaterial({ vertexColors: true }), 1), true, true);
+    const rks = new API.Chunks(160), rockMat = tlaMat(new THREE.MeshLambertMaterial({ vertexColors: true }), 1); outcrops(rks, T, excluded, inLake, onSide);
+    plants(root, T, excluded, inLake, onSide, topOf(T, vergeAt));
+    // the shared roadside (js/world-chase-bt8.js, js/world-chase-bt26.js) comes after this: its ribs of rock go into this file's rock (and its
+    // colour), its flat patches and faceted tufts are not shown: the ground's picture and the tussocks above draw both. It has random numbers of its own, so nothing else moves
+    const was = new Map([...rks.map].map(([k, g]) => [k, g.C.length])), add0 = scen.addTo; ctx.scen = rks; ctx.root = new THREE.Group();
+    scen.addTo = function (...a) { scen.addTo = add0; for (const [k, g] of rks.map) for (let i = was.get(k) || 0; i < g.C.length; i++) g.C[i] *= 0.74; rks.addTo(root, rockMat, true, true); return add0.apply(this, a); };
     out.balea = st;   // (what was planted and built: the tests)
   };
 
@@ -621,7 +673,7 @@
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * 0.8, sl = bL.xz / max( bL.y, 0.3 ) * 0.008;
 		vec4 a = texture2D( bgT, q ), b = texture2D( bgT, q + sl );
 		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.8, 0.86, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
-		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 3.0 + ( md.a - 0.5 ) * 0.9;
+		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
 		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
 		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb ), S2 = texture2D( bgT, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013 );
 		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = max( 1.0 - smoothstep( 0.5, 0.74, N.y ), tp );
@@ -637,7 +689,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
 		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb ) * ( 1.0 - 0.35 * wet );
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.4, 0.52, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + st * 0.14 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR );
-		bgE = ( mix( a.g, a.r, wG ) - mix( b.g, b.r, wG ) ) * 1.5 * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * 0.5 - S2.g * 0.8 ) * 2.6, bgR ) * ( 1.0 - sn ); bgR *= 1.0 - sn;
+		bgE = ( mix( a.g, a.r, wG ) - mix( b.g, b.r, wG ) ) * 1.5 * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * 0.5 - S2.g * 0.8 ) * 2.1, bgR ) * ( 1.0 - sn ); bgR *= 1.0 - sn;
 		${own ? 'diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
