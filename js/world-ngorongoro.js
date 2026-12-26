@@ -25,7 +25,7 @@
      The one-way cobbled road down the western wall of the Ngorongoro crater (Tanzania), from the rim at Windy Gap past the ranger post and
      its barrier, round the one hairpin and down the open grassy wall to the crater's floor, on a clear afternoon of the dry season. A look of
      its own: the ground's colours (ngCol: the walls' tawny grass, straw where it is dry and fresher in the hollows, the red-brown volcanic
-     soil, the darker shrubs, the rim's forest, the streams' green strips, the steep faces' grey-brown rock, the floor's paler short grass),
+     soil, the darker shrubs, the rim's forest, the stream's dry bed, the steep faces' grey-brown rock, the floor's paler short grass),
      the road of rough grey-brown setts with the red dust in the joints (ngSettTex), the murram of the rim road before the start, the plants
      (ngTreeGeo: the rim's round dark trees, umbrella acacias, candelabra euphorbias, shrubs, tufts of grass), the ranger post (def.gates,
      def.bld), the lay-by at Windy Gap with the safari vehicles (generic, no names on them), the side roads that meet the road by the start
@@ -50,6 +50,10 @@
       const t = clamp(((x - ax) * ux + (z - az) * uz) / ll, 0, 1), dx = x - ax - ux * t, dz = z - az - uz * t, d = dx * dx + dz * dz; if (d < best) best = d; }
     return Math.sqrt(best);
   }
+  // the murram of the rim road and the side roads (OpenStreetMap: surface=compacted), the lay-by, the paths and the verges' dust: three cloudless dry
+  // season Sentinel-2 scenes (13. 8. 2024, 30. 8. and 7. 9. 2025) along those lines, on the screen's scale: G/R 0.86-0.88, B/R 0.74-0.79,
+  // the same as the land beside them within 0.04 (here 0.855 and 0.71, a touch warmer: the game's ground beside them is, too)
+  const MUR = [0.585, 0.5, 0.415];
   function ngCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): see above
     const P = API.VR, A = h + P.D.base, f = P.n4(x, z), q = P.c2(x, z), m = P.c1(x, z), s5 = P.c5(x * 1.3, z * 1.3);
     let R = 0.56, G = 0.49, B = 0.4;   // (the dry season's grass over the soil: the Sentinel-2 ratios of js/world-realizem5.js, so the verges and the terrain meet in one colour)
@@ -58,18 +62,25 @@
     const fl = sstep(1880, 1830, A) * 0.7; R = lerp(R, 0.61, fl); G = lerp(G, 0.54, fl); B = lerp(B, 0.43, fl);   // (the floor's short grass)
     const gm = (s5 - 0.5) * 0.16 + (q - 0.5) * 0.12; R += gm; G += gm * 0.9; B += gm * 0.7;   // (the bunch grass: lighter where it stands thick, darker where it thins; two scales)
     const soil = sstep(0.6, 0.86, q * 0.72 + f * 0.28) * 0.55; R = lerp(R, 0.51, soil); G = lerp(G, 0.37, soil); B = lerp(B, 0.25, soil);   // (the red-brown soil, bare in soft patches)
-    const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.36, sh); G = lerp(G, 0.39, sh); B = lerp(B, 0.17, sh);
+    // under the bush no bare grey: last season's tall grass gone straw and olive, the red-brown volcanic soil open between the tufts and wherever the
+    // face is steep, a thin green undergrowth in the patches where the bush is thick (two scales, so it is not one tone from foot to rim);
+    // the straw and the undergrowth in the ratios of the dry season's Sentinel-2 scenes on the screen's scale (js/world-realizem5.js: G/R 0.87 and 0.92,
+    // B/R 0.78 and 0.82), the soil in red dust (0.79)
+    const sh = vrLCf(x, z, 2) * 0.85;
+    if (sh > 0) { const u = P.c5(x * 0.55, z * 0.55), so = clamp(sstep(0.48, 0.72, s5 * 0.55 + u * 0.45) * 0.8 + sstep(0.86, 0.6, ny) * 0.3, 0, 0.9), gn = sstep(0.5, 0.75, P.c5(x * 0.9, z * 0.9)) * 0.55;
+      R = lerp(R, lerp(lerp(0.58, 0.45, gn), 0.5, so), sh); G = lerp(G, lerp(lerp(0.505, 0.425, gn), 0.395, so), sh); B = lerp(B, lerp(lerp(0.435, 0.355, gn), 0.315, so), sh); }
     const tr = vrLCf(x, z, 1) * 0.8; R = lerp(R, 0.22, tr); G = lerp(G, 0.3, tr); B = lerp(B, 0.15, tr);
     const wt = Math.max(vrLCf(x, z, 6), vrLCf(x, z, 5)) * 0.7; R = lerp(R, 0.3, wt); G = lerp(G, 0.43, wt); B = lerp(B, 0.21, wt);
     const bu = Math.max(vrLCf(x, z, 3), vrLCf(x, z, 4)) * 0.65; R = lerp(R, 0.58, bu); G = lerp(G, 0.49, bu); B = lerp(B, 0.38, bu);
-    const sd = segD(ST, x, z); if (sd < 9) { const t = sstep(9, 2, sd) * 0.6; R = lerp(R, 0.3, t); G = lerp(G, 0.42, t); B = lerp(B, 0.2, t); }   // (the streams)
+    const sd = segD(ST, x, z); if (sd < 3) { const t = sstep(3, 0.8, sd) * 0.6; R = lerp(R, 0.5, t); G = lerp(G, 0.435, t); B = lerp(B, 0.385, t); }   // (the stream: OpenStreetMap has it intermittent; in the dry season's Sentinel-2 scenes no greener than the land beside it: a dry bed of dusty earth)
     R += (f - 0.5) * 0.08; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.05;
-    const st = sstep(0.72, 0.45, ny);
+    const st = sstep(0.72, 0.45, ny) * (1 - 0.8 * vrLCf(x, z, 2));   // (the steep wall is bush to its foot in the land cover, not bare rock)
+   
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 4.5 + P.c2(x * 0.4, z * 0.4) * 6), k = 0.86 + 0.16 * band, ledge = sstep(0.5, 0.75, s5) * 0.45 * sstep(0.3, 0.5, ny);
       R = lerp(R, lerp(0.45 * k, R, ledge), st); G = lerp(G, lerp(0.4 * k, G, ledge), st); B = lerp(B, lerp(0.34 * k, B, ledge), st); }
-    for (let k = 0; k < DU.length; k++) { const u = DU[k], e = Math.hypot(x - u[0], z - u[1]); if (e < u[2]) { const t = sstep(u[2], u[2] * 0.6, e) * 0.8; R = lerp(R, 0.62, t); G = lerp(G, 0.5, t); B = lerp(B, 0.38, t); } }
-    const pd = segD(PA, x, z); if (pd < 1.4) { const t = sstep(1.4, 0.4, pd) * 0.75; R = lerp(R, 0.6, t); G = lerp(G, 0.47, t); B = lerp(B, 0.35, t); }
-    if (dd < 2.6) { const t = sstep(2.6, 0.2, dd) * 0.55; R = lerp(R, 0.56, t); G = lerp(G, 0.42, t); B = lerp(B, 0.31, t); }   // (the verge: trodden red dust)
+    for (let k = 0; k < DU.length; k++) { const u = DU[k], e = Math.hypot(x - u[0], z - u[1]); if (e < u[2]) { const t = sstep(u[2], u[2] * 0.6, e) * 0.8; R = lerp(R, 0.6, t); G = lerp(G, 0.519, t); B = lerp(B, 0.45, t); } }
+    const pd = segD(PA, x, z); if (pd < 1.4) { const t = sstep(1.4, 0.4, pd) * 0.75; R = lerp(R, 0.6, t); G = lerp(G, 0.522, t); B = lerp(B, 0.46, t); }
+    if (dd < 2.6) { const t = sstep(2.6, 0.2, dd) * 0.55; R = lerp(R, 0.51, t); G = lerp(G, 0.444, t); B = lerp(B, 0.39, t); }   // (the verge: trodden dust)
     SCOL[0] = R; SCOL[1] = G; SCOL[2] = B; return SCOL;
   }
   function ngGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by ngCol)
@@ -84,7 +95,10 @@
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
-      let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
+      let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st);
+      const wd = sstep(6, 14, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]) * 0.75, s3 = st * 3;   // (away from the road lit by the slope over a wider ground: no hard pleat at every cell down the steep wall)
+      if (wd > 0) { nx = lerp(nx, -(caGH(i + s3, j) - caGH(i - s3, j)) / (2 * VRC * s3), wd); nz = lerp(nz, -(caGH(i, j + s3) - caGH(i, j - s3)) / (2 * VRC * s3), wd); }
+      let l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const c = ngCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
@@ -109,7 +123,7 @@
      line and the driving are as they were), all of it 16 m past it (it was 20 m), never above a bank that rises 1 in 1 from 6 m past the barrier and 1.6 in 1
      from 16 m past it (a cut bank: an estimate, the model's 30 m cells do not show the bank's own shape); fading out 130-220 m from the road (the game's terrain beyond) and
      over 40 m at both ends of the stretch ---- */
-  const NG_POB = { x0: 230, z0: 480, nx: 40, nz: 84, cell: 10, b64: 'iImKiouLjIyMjIyMjI2NjYyMjIyMjIyNjo6Pjo6NjY6Ojo6Ojo6NjYmLjIyMjI2NjY2NjIyNjY2NjY2NjI2Njo6Oj46NjIyMjIyMjI2Ni4uKjIyNjY2NjY2OjY2NjY2Njo6OjY2Njo+Ojo6NjIuLi4uKiouMjIqKiYuMjI2NjY2NjY2NjY2Ojo6Ojo6NjY6Ojo2NjIyLi4uLioqLjIyKiomLjI2Ojo6Ojo6NjY6Ojo6Ojo+OjI2Njo2MjIuMjIyMjIyMjI2Mi4uJi42Nj5CQkJCQj4+Pj4+Pjo6OjYyMjIyMi4uLjI2Ojo6Ojo6OjYyMioyNjpCRkZGQkI+Pj4+Pj46OjY2LjIyMi4uLjIyOjo+Pj4+Pjo2NjImMjo+QkZGRkJCPj4+Pj4+Pjo6Ni4yMi4uLjIyNj5CQkJCQkI+Pj4+KjI6PkZKSkZGRkI+Pj4+Pj4+OjYyMi4uLjI2NjpGSkpGSkpGQkJCQio2Pj5GSkpGRkpCPj4+Ojo6OjY2MjIuLi4yNjo+RkpKSkpKRkZCPj4uOj5CSkpKSkpKQj46Ojo6Ojo2NjY2MiouMjY2OkJGRkJCQj4+OjY2Nj5GSkpOTkpGRj42Njo6Ojo6Ojo6NjIuKioyMjI6OjYuLi4uLi4qKjY+RkZKSkpKRkI6NjY6Ojo6Ojo6NjIyLioqMjIyOjo2MjIyLi4uKio2PkJCRkZCPj46NjI2NjY2NjY6NjIyLi4uMjIyNjo6OjY2NjIyLiomNjo6Oj46OjYyMi4uMjY2NjY2NjYyMjIyMjY2NjY+Ojo+Ojo2Mi4mJjY6NjY6OjY2NjYyMjY6NjYyMjY2MjIyMjIyMjI2Ojo6Ojo6NjIuKiYyNjYyNjY2NjY2NjY6OjYyMjIyMjIyMjIuMjIyNjo6Oj4+Ojo2Mi4qMjIyMjY2NjY2NjY2OjYuLi4uLi4uLi4yMjY2Oj5GRkZKRkZCPjo2MjIyMjI2NjY2Ojo6Ojo6MjIyLi4uLi4yMjY2Ojo+RkZGRkJCPjo2MjIyMjIyNjY2Ojo6Ojo6NjIyLioqLi4uMjY2Njo6PkZGRkZCPjo2Mi4qMjIyMjo6Oj5CPj46OjYuLiomKi4yMjI2Njo+Pj5GRkZCPjoyLiomIi4yMjY6Oj4+Pj4+Ojo2MjIuKi4yMjI2Njo6Pj5CRkJCOjYyLioqIiIuMjI2Oj4+Pj4+Pjo6NjIyKiYqLi4uLjIyNjo6Pj46NjIuKiomJiIeKi4yMjo+Pj4+Pjo6NjIqJiIeGhoaHh4iJiYqKioqJiYiHh4eHh4eHi4uMjY6Pj4+Pjo2NjYyKiYiHhoeHh4iJioqKiouKiYmIiIeHh4eIiIuMjY6Oj4+Pjo2NjIyLiomIiIeIiYmKi4uLi4uLi4qJiYiIh4eHiYmLjY6Oj4+Pjo2NjIyMi4qJiYiJiYuLjI2NjYyMjIuLioqJiYmIiYqLi42Ojo+Pj46NjIyMi4uJiYiIiImLi4yNjY2NjYyLi4uKiYqKioqLi4uNjY2Ojo6OjYyMi4uKiYmIiImJi4yMjY2NjY2Ni4uLioqLi4yLi4uLi4yMjI2NjY2Mi4uLi4mJioqKi4yNjY6Ojo6OjoyMjIyNjo+Pj46OiouMi4yMjI2NjYyLjIuJiYqKiouNjY6Pj46Ojo6MjIyNjY6Pj4+PjoqLi4uLjIyMjIyMjIyLiYmKi4uMjY6Oj5CPj4+Pjo2Njo6PkJCQj46Ki4qKi4uLi4uLi4uMi4mKi4yLjI6Oj5CRkJCQkI+Ojo+QkJGSkY+OiYqKioqLi4yLi4uLi4qJiYqLi4yOj4+RkZGQkJCPj4+PkJCRkpGPj4mKioqLi4yMjIyMjIuKiYmKi4uMjo6PkJCQkJCPj4+Pjo+PkJCQjo6IiYqKi4yMjIyMjIyMi4mJiouLjI6NjY6Ojo+Pj46Pj42MjI2MjIuLiImJioyMjIyMjIyMjIuJioqLi4yNjY2OjY6PkI+Oj4+MjIyMi4uKioiJiYqMjIyLi4uLi4uLiYqKioqLjY2Njo6OkJCQkJCPjIuLi4uLioqJioqKjI2Mi4uLi4uLi4qKioqKioyMjI6Oj5CRkZCQj4uLi4uLioqKiImKioyMjIuLi4yMjIuKioqKioqLi4yOj4+RkZGQkI+Li4uLi4qKioiJiouMjIuLjIyMjIyLioqKioqLi4uNj4+QkpGRkJCPi4qLi4qKioqIiYqLjIyMjIyMjIyMi4qKioqKi42NjpCRkpKRkY+QjouLi4uKioqKiYmKi4yMjIyMjIyMjIuKi4qKiouOjo+RkZKSkZCPj46Li4uLioqKiomKiouLi4yMjY2MjIyLioqLi4qLjo+PkZGSkpCQj4+OjIyLi4qKioqIiYmKioqLjI2NjYyMi4qLi4uLjI+PkJGRkZGQj46OjYuKiomIiIiIh4eIiIqKi4yNjY2NjYyLi4yMjI2PkJGRkZCQj46NjYuIh4eFhYWFhYaHiIiKi4uLjIyNjYyMiouMjIyNkJCQkJCPjo6NjIyKh4aGhYWFhYWGh4eIioqJiYqLi4uLiomKi4yMjZCPj46OjYyLi4qKiIaFhIOEhISEhYaHh4mJiIiJioqKioqJiYqMjI2Pj42MjIyKiomJiIeFhIODg4OEhIWGhoaJiYiIiYqKi4uLioqLjIyNjo2MjIyLiYmIiIeGhYSDg4OEhIWFhYaGiYqJioqKiouLi4qKi4yMjI2Mi4qLioiIh4eGhYWFhYWFhYaHhYaHiIuLi4yMi4uKiomHiImKiYqKiomIiYiGh4eHhoaHh4eIiImJioWGh4iKi4uLjIuKiomIh4iJiYmKi4qJiYmJh4eIh4eGh4eHiImJiYmFhoeIioqLi4uKioqJiIiIiYmKiouLioqKiYiIiIeHh4iIiYqKioqKhYaHiImKiouLioqJiYmIiImJioqLi4uKioqJiYiIiIiJiYqLi4uLioWGiIiJiouLi4qJiYmIiIiIiYmKi4uKioqKiYmJiImJioqKi4uLi4uEhoiIiYqKi4uKiYmJiYiIiYmKi4uLiomKioqKioqKi4uMi4uLjIyMhIaHiImJioqKiomJiYmJioqLi4yMjIuKi4uLjIyMjY2Njo6Ojo6OjYSGh4iJioqLi4qKiYmKiYqLjIuLjIyLiouLi4yMjI2Ojo6Pj46OjY2EhoeIiYqKiouLioqKioqKi4yLi4yMi4qLjIyMjI2Ojo+PkI+Pj46OhIaHiImKioqLi4uLi4uLi4yNjIuMjIuLjIyMjY2Oj4+RkZGQkJCPj4SGh4iJiouLjIyLi4uMjIyMjIuLjIyMjIyNjY6Oj5CQkZGRkJCQj46EhoeIioqLi4yLioqLjIyMjIuLi42NjIyNjY2Ojo+PkJCQkI+Pjo2MhIaIiIqKioqKiomJioqLi4uLi4yOjo2NjIyNjo2OjY2NjYyLiomHh4SGh4iKioqKi4uKioqLi4yLi4uMjY2NjIyMjo6NjY2NjY2MioqJiIeEhoeIiouKiouLioqLi4yMjIyMjIyMjIyMjI6NjY2MjIyMi4mJiYeHhIaHiIuLi4uLi4uKi4yMjIyMjIuLjIyNjIyOjY2Mi4qKiomHh4eGhoSHiIiKioqKi4uLi4yMjI2NjIyMi4yMjIyMjYyMi4qJiYmIiIeGhoaEh4iJiYmJioyMjI2NjY2NjIyMjIuMjIyLi4yMjIyKiomJiYiHh4eHhYeJiYqKi42Ojo+Pj46NjIuKi4uLi4uLi4yNjY2NjYyMi4uKiYiIiYWHiImKiouMjo6PkI+OjYyLi4uLi4uLi4uMjY2NjY2Mi4uKiomJiYmEhoiIioqLjI2Oj4+Pjo6NjYyMi4uLi4uMjI2NjYyNjIuKioqKiomJhIeIiYqLi4yNjY6Pjo+Pj46NjIuLi4uMjI2Ojo2NjY2Li4uLjIyLi4WHiYmKioqLjY2Oj4+Pj46OjYyLiouMjY2Njo6Ojo6OjIyLi4yMjIuFh4iJioqKi4yNjo+Pj46Ojo2MjIuLjI2NjY2Ojo6OjYuLiouLi4uLhYeIiImKioyNjY6Pj46OjY2NjY2NjY2NjIyMjI2NjYyJiYqKioqKioWHh4iKiouMjY2Oj4+Ojo2NjY2OjY2NjYyMjIyMjIyLiYmKiomJiYmEhoeIioqKi42Njo+Pj46OjY2Njo2NjY2MjIyMjIyMi4mJiYmJiYmJhIaHiIqKiouNjo6Pj4+Pjo2NjY2MjI2NjIyMjIyLi4qIh4eHiIiJiISGh4iJioqMjY6Oj4+Qj4+OjY2NjIyMjIyMjIuKiYmIh4eHh4eIiIiEhoeIiYmKjI2Ojo6Pj4+Ojo2NjIuMjIyMi4uLiomIiIiIiIiIiYiIhIaHh4mJiouNjY2NjY2NjIuLi4qKi4uLi4uKioqJiImJiYmJiomIiISGh4eJiYqLjIyNjYyMjIyLioqKioqKi4uLioqJiIiIiYqJioqKiIiDhYaHiYqKi4yMjIyMi4yLioqKioqLi4yMjIuLioiIiImKiYmKiomJ' };
+  const NG_POB = { x0: 230, z0: 480, nx: 40, nz: 84, cell: 10, b64: 'gYGAgICAgIGBgYCAgICBgYGAgYGBgYGBgYGCgYCAgIGBgICBgYB/gIGCgYCBgYCBgYGBgICBgYGBgYGBgYGBgoGBgoGAf4CAgICAgICAf3+BgoKBgYGBgYGBgYGBgYGBgYGBgYGBgYKBgYKBgICAgIB/f4B/gH9+gIKBgYGBgYCAgYGBgYGAgICAgYGAgICBgYGCgoKCgoGBgYGBgIGBgICBgYGBgYGBgYGBgYGBgYCAgIGBgICAgYGBgYGBgoKBgYGBgICAgICAgYCAgYGBgYGBgYCAgYGBgIGBgYCAgIGBgYGBgYKBgYGBgYCAgICAgYGAgICBgYGBgYGAgIGBgYGBgYCAgICAgYGBgYGBgYGAgYGBgYCAgIGBgICAgYGBgYGBgICBgYGBgYCAf3+AgIGBgYGBgYGBgYGCgoGBgYGBgYCAgYGBgYGBgYCAgYGBgYGBgICAgICBgYKBgYKBgYGCgoKCgoKCgYGAgICBgICAgIB/gICBgIGBgYGAgICAgYGCgYGCgYGAgYGBgYCAgIGBgICAgYCAgICAgIGBgYCBgYGBgYGBgIGBgoGBgoCAgIGBgYGBgICBgYCAgIGAgICBgICBgYGBgYGBgYGBgYCBgYGBgYGAgH+AgYCAgIB/gYGAgIGBgICAgYCAgYGAgICAgIGBgYGBgYGBgYGBgICAgYGAgIB/f4CAgICBgICAgIGAgICAgICAgICBgYGBgYGBgYGBgYGBgoKBgYCAf3+AgH9/gIB/fn9/f35/f4CAgICAgYGBgYGBgoKBgYKCgoKCgoGAgH9/gYGBgYGBgYCBgYB/gICAgICAgYGBgYCAgIGBgYGCgYGBgYCAgIB/f4CBgYCBgYCAgYGBgICBgYCAgICBgYGAgICAgICAgYCAgICAgICAgICAgYGAgICAgIGBgYCAgICAf3+AgIGAgICAgICAgYKBgYGBgYGBgYCBgYGBgYGBgICBgYGBgYGAgICAgIGBgICAgICBgICCgYGBgICAgICAgIGBgYGBgYGBgYGBgYGBgICAgIGBgICAgIGBgYCAgoGBgYCAf4B/f3+BgYGBgYKBgoKBgYGBgH9/f3+AgICAgIGBgYGBgYGAgYGAf39/f39+gYGBgIGBgIGBgYGBgYGAgICAgICAgICBgICAgICAgIGBgYGBgYGBgYCBgYCBgYGBgYGBgYGBgIGBgICBgYGAgICAgICAgIGBgYCAgIGBgYGAgICAgYGBgYGBgYGBgYCBgH9/gH9/f39+f39+fn+AgH9/f3+AgYGBgIGAgIGBgYGBgYGBgYGBgIB/gICAf39/f4CAf3+AgICAf3+AgIGBgYCBgYGBgYGBgYGBgICBgYGAgIGAgYCAgYCBgYCAgIGBgYCAgICBgYGBgoGBgoGAgIGAgICAgYGBgYGCgoKCgYKCgoGBgIGCgoGBgYGBgYKCgYGBgYGBgIGBgICAgIGBgYGBgYGCgYGBgYGBgICAgYGBgYGBgYCAgYGBgYGBgYGBgYCAgICAgYGBgYCAgYCAgYGBgICAgIGBgYCBgYGBgICBgYCAgICAgYGAf3+AgYGBgYGAgIGAgIGBgYCBgYCBgYGBgoKCgoGBgYGAgICAgYGBgYCAgYGBgYGBgICBgYGBgYGAgIB/gYGAgYGCgoGBgIGBgYCAgYGBgYGBgYGBgYGBgYCAgYGBgoGBgICAf4CAf4CBgYGAgICBgYGAgICAgICAgICBgYGBgYKBgYGBgoOBgYGAgICBgICBgYKCgYGAgYKBgICAgICBgICBgYGBgYKCgYGBgoKCgYGBgICAgYCAgIGBgYGBgIGCgYGBgYCBgYGBgYGBgYGCgoGAgYGBgYGBgYCAf4CAf4CAgIGBgYCAgYGBgYGAgYGBgYKBgYCBgYGAgIGBgYCAgICAf39/f39+f39/gH9/gIGAgIGBgYGBgYGBgYGBgYGBgIGBgYGBgICAgIB/f4B/fn9/f4B/f4CAgICBgYGBgYGBgYGBgYGBgYCBgoGBgoGAgIGBgICBgH+AgYGBgICBgYGAgYKBgYCAgICAgICBgYGAgIGBgYKAgIGBgYCBgYCAgIGBgICAgYGBgIGCgYCAgICAgICAgYGBgICBgYGCgIGBgYGBgYGAgICAgICAgICBgICBgYGAgICAgICAgIGBgYCBgYCBgoGBgoGBgIGBgICAgICAgICAgICAgYGBgICAgYGBgICBgYGBgYKBgYKBgoKCgYCBgYB/gICAgICAgYGAgYGBgYGBgYGBgYGAgYGBgYGBgYKCgYKCgYCAgIF/f4CAgICAgIGBgIGBgYGBgYGAgYGAgIGBgYCAgIGBgYCBgoGAgIGBgICAgICAgICBgYGBgYGAgYGBgYGBgICBgYGBgICBgYGAgYKBgICAgH+AgICAgICAgYGBgYGBgICBgYGBgYCAgIGBgYCAgYGBgYGBgYCBgICAgIGAgICBgICBgYGBgYCAgIGBgYGBgIGBgoGAgYCAgYGBgIGBgYGBgICAgICBgYGAgYGAgYGAf3+AgICBgYCAgYKBgIGAgICAgH+AgYGAgYCAf3+AgICAgIGBgYGBgH9+f4CAgICAgICBgICAgIB/gIB/gICAgICAgH9/f4CAgICBgYGCgoGAgIGBgYGBgICAgYCAgYGBgIGBgICBgICBgYGBgIGBgYGAgYGAgYKBgYGBgYGBgYGBgYGBgYGBgICAgICAgICAgYGBgYGBgYGBgIGAgIGCgYGBgYCAgYGBgYGBgYGBgICAgIB/gICAgIGBgYGBgYGBgYCBgICBgYGBgYCAgICAgICBgYGBgYGBgICBgIGBgYGAgICBgYCBgYCAgYCAgIGBgYGAgICAgICAgIGBgYGBgYGBgYGBgYGBgYCAgIGAgYCAgYGAgICAgIGBgICAgICAgICBgYGCgoKBgoKCgYGBgYGBgYGBgYGBgIGBgICBgYGBgYCAgIGBgICBgYGBgoKBgYGBgYGBgIGBgICAgYGBgYCBgYCAgYGAgYGBgYCAgICAgYGAgYGBgYCBgYGBgYGBgYGBgYGAgICBgYGAgIGAgIGBgYGAgIGBgYGBgYGCgYGAgYGCgoKCgYKCgoKBgYGBgYGBgICBgYGBgoKBgICAgYGBgYGBgoGBgICBgYGBgYGBgYGBgYGAgICBgYCAgYGBgYGCgYCAgYGBgYKCgYGBgYCAgICBgYGBgYGBgICBgICAgYGAgICBgYGBgYGBgYGBgYGCgoGBgYGAgIGBgYGCgYGCgYGBgYGBgYGBgICBgYGAgIGAgIGAgICAgYGAgYGBgICBgYGBgYGAgYGBgIGBgYGBgoGAgYGBgYGBgICAgYGBgYGBgICBgYGBgYGBgYGBgYGBgYGBgYCAgYKBgYGBgICAgH9/f4CBgYCAgYCBgoKBgYGBgYGBgICAgIB/gH9+foGCgYGCgoGBgYGAgICAgICAgICAgIGBgYGBgYGBgYCAgICAgIB/f3+BgYCBgoKBgYGBgYGBgICAgICAgICBgYGAgIGBgYGAgICAgH+AgH9/gYKBgYKDgoKCgoGBgICAgICAgH9/gIGBgYGCgYCAgH9/f4B/f39/f4GBgICCgoKCgYKBgYCAgIGBgICAgICBgYGBgYGAgYGAgIGBgIGBgYGAgYGBgoKBgYGCgoGAgICAgICBgICBgYGBgIGAgIGBgICBgYGBgYGBgIKBgYKBgYKCgoKCgYGAgIB/gICAgIGBgYCBgYGCgoGBgYKCgoGBgYGCgYGBgYGBgYGCgoKBgYB/f4CAgICBgYGAgYGBgoKBgYGCgoKBgYGBgoGBgYGAgYGAgYKCgoGBgH+AgICAgYGBgYGBgYGBgYGBgYKCgYGBgYGAgIGBgIGBgYGCgoKCgYGAgYCAgIGBgYGBgYGBgYGBgYKCgoKCgoCBgICAgYCBgYGBgoGBgYGBgYGBgIGBgYCBgYGBgICBgICBgYGBgYGBgYCAgYCAgICBgYKBgYGBgYGBgYCAgICAgICBgYGBgYCAgYCAgYGBgYGAgICAgICAgYGCgYGBgICAgYGBgICAgICAgIGBgYGAgICAgICBgYCBgICAgYGBgYGBgoGBgYCAgIGBgYGAgYGAgICAgYGBgICAgICAgICAgYGAgYGBgYGBgYKBgYGBgICBgYGBgYGBgYCAgIGBgYCAgICAgICAgIGAgIGBgYGBgYKCgYGBgYB/gIGBgYGBgYGAgYGBgYGAf39/gICAgICBgIGCgYCAgIGBgYGBgYGAf4CBgYGBgYGBgIGBgYGBgYCAgICAgYGAgYCBgYGAgYGBgYGAgYGBgICBgYGBgYGBgYCBgYCBgYGBgYCAgICBgIGAgIGAgIGBgYGAgIGBgYCAgYGAgIGBgICAgICAgYGCgoKBgICAgIGBgYGBgYCAgICAgYCAgICAgICAgICBgICBgICAgIGBgoKCgYGBgICBgoGBgoGAgICAgIGBgICBgYCAgICBgYGBgYGAgH+AgIGBgYGBgYGA' };
   function ngPobocje() {   // -> VR.hfix (js/world-caracoles.js caH): (x, z, the ground's height, metres past the barrier) -> the height
     const B = NG_POB, tb = atob(B.b64), I = [], sOf = (i) => i * T.ds - T.startS;
     for (let i = 0; i < T.N; i++) { const q = sOf(i); if (q >= 1040 && q <= 1760) I.push(i); }
@@ -169,8 +183,13 @@
       }
       P0.push(F.x0 + i * F.cell, h, F.z0 + j * F.cell); C.push(c[0], c[1], c[2]); RIM.push(ngRim(dr[k]));   // (the ring round the corridor's hole in the haze, as the corridor's edge; ngRim)
     }
+    const hole = new Uint8Array(n);
     for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
-      if (Math.min(dr[a], dr[b2], dr[c], dr[d]) < 470) continue; I.push(a, c, b2, b2, c, d); }
+      if (Math.min(dr[a], dr[b2], dr[c], dr[d]) < 470) { hole[a] = hole[b2] = hole[c] = hole[d] = 1; continue; } I.push(a, c, b2, b2, c, d); }
+    // a cell left out can have corners up to 900 m from the road, where the ring's haze is thin: the hole's border all in the haze (it stood out
+    // as a pale quadrilateral with a hard edge above the hairpin), the nodes next to it at least half
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (hole[k]) { RIM[k] = 1; continue; }
+      for (let b2 = Math.max(0, j - 1); b2 <= Math.min(nz - 1, j + 1); b2++) for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) if (hole[b2 * nx + a]) RIM[k] = Math.max(RIM[k], 0.5); }
     const fh = (x, z) => { const gx = clamp((x - F.x0) / F.cell, 0, nx - 1.001), gz = clamp((z - F.z0) / F.cell, 0, nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * nx + i;
       return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + nx] * (1 - u) + H[k + nx + 1] * u) * v; };
     const RH = rng(7311), spots = [];
@@ -315,6 +334,20 @@
       txt(n, x0 + 256, y0 + 66, 52, warn ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (nA2Tex = t);
   }
+  let ngLeafT = null;
+  function ngLeafTex() {   // the plants' picture, drawn here: two sprays of small leaves on clear ground (top), a mass of leaves (bottom left), plain white (bottom right: stems, candles, grass)
+    if (ngLeafT) return ngLeafT;
+    const S = 256, H = S / 2, R = rng(5317), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+    const leaf = (px, py, a, l, w, v) => { x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = `rgb(${Math.round(v * 255)},${Math.round(v * 253)},${Math.round(v * 240)})`; x.beginPath(); x.ellipse(l / 2, 0, l / 2, w / 2, 0, 0, TAU); x.fill(); x.restore(); };
+    x.fillStyle = '#fff'; x.fillRect(H, H, H, H); x.fillStyle = 'rgb(112,112,102)'; x.fillRect(0, H, H, H);
+    x.save(); x.beginPath(); x.rect(0, H, H, H); x.clip(); for (let k = 0; k < 1100; k++) leaf(R() * H, H + R() * H, R() * TAU, 6 + R() * 5, 2.8 + R() * 2, 0.5 + 0.45 * k / 1100 + R() * 0.12 - 0.06); x.restore();
+    for (let t = 0; t < 2; t++) { x.save(); x.beginPath(); x.rect(t * H, 0, H, H); x.clip(); const m = t * H + H / 2;
+      for (let k = 0; k < 520; k++) { const a = R() * TAU, r = Math.pow(R(), 0.62) * (H / 2 - 13) * (0.72 + 0.28 * Math.sin(a * 5 + t * 2)), v = 0.52 + 0.42 * k / 520 + R() * 0.12 - 0.06; leaf(m + Math.cos(a) * r, H / 2 + Math.sin(a) * r, a + (R() - 0.5) * 1.6, 6.5 + R() * 5, 3 + R() * 2, v); }
+      x.restore(); }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ngLeafT = t);
+  }
+  const NG_NEAR = 16;   // (the shrubs' full shape this near the road, m; past it the light one, a fifth of its vertices)
+  const NG_BUSH = 0.95;   // (the second sowing of the bush: its spacing over the first's, 4 m; as close as the phone's budget lets it, tests/browser/perf.test.mjs)
   function ngTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a tree of the rim's forest (round dark crowns on a short trunk), 1 an
     // umbrella acacia (a wide flat crown on a leaning trunk), 2 a candelabra euphorbia (a thick stem branching into upright dull-green candles), 3 a
     // shrub (an olive mound), 4 a tuft of grass (blades with straw tips)
@@ -323,27 +356,49 @@
       const b = [cx, cy, cz], l1 = [m[0] + px, m[1], m[2] + pz], r1 = [m[0] - px, m[1], m[2] - pz], up = [cx, cy + 1, cz], dn = [cx, cy - 1, cz];
       g.triO(b, l1, m, col, dn, col, col); g.triO(b, m, l1, col, up, col, col); g.triO(b, m, r1, col, dn, col, col); g.triO(b, r1, m, col, up, col, col);
       g.triO(l1, e, m, col, dn, tip, col); g.triO(l1, m, e, col, up, col, tip); g.triO(m, e, r1, col, dn, tip, col); g.triO(m, r1, e, col, up, col, tip); };
+    // a leafy clump: a round body with the leaves' picture on it (ngLeafTex) and n sprays of leaves standing out of it, lit as one crown (darker
+    // below, paler on top), so the plant's outline is ragged; UV: the picture's coordinates, the rest of the plant on its white corner
+    const UV = [], white = () => { while (UV.length / 2 < g.P.length / 3) UV.push(0.75, 0.25); };
+    // (loose: only the sprays, larger and closer together, for the light shapes)
+    const clump = (cx, cy, cz, r, sy, col, n, loose) => { white(); const O = [cx, cy, cz], V = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]].map((_, k) => { const a = k * TAU / 4 + R(), q = r * (0.72 + R() * 0.16); return [cx + Math.cos(a) * q, cy + (R() - 0.5) * r * 0.2, cz + Math.sin(a) * q]; }), top = [cx, cy + r * sy * 0.8, cz], bot = [cx, cy - r * sy * 0.8, cz];
+      if (!loose) for (let k = 0; k < 4; k++) for (const e of [top, bot]) { const A = V[k], B = V[(k + 1) % 4], nz = (p) => [(p[0] - cx) / r, (p[1] - cy) / r + 0.2, (p[2] - cz) / r], sh = (p) => { const v = 0.86 + 0.18 * (p[1] - cy) / (r * sy); return col.map(c => c * v); }; g.triON(A, B, e, nz(A), nz(B), nz(e), O, sh(A), sh(B), sh(e)); }
+      while (UV.length / 2 < g.P.length / 3) { const a = R() * TAU, u = 0.25 + (R() - 0.5) * 0.18, v = 0.25 + (R() - 0.5) * 0.18; for (let q = 0; q < 3; q++) UV.push(u + Math.cos(a + q * TAU / 3) * 0.14, v + Math.sin(a + q * TAU / 3) * 0.14); }
+      for (let k = 0; k < n; k++) { const y = 0.96 - (k + 0.5) / n * (loose ? 1.1 : 1.4), s = loose ? 0.62 : 0.84, q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996 + R() * 0.6, d = [Math.cos(a) * q, y, Math.sin(a) * q], c = [cx + d[0] * r * s, cy + y * r * sy * s, cz + d[2] * r * s];
+        const t = [-Math.sin(a), 0, Math.cos(a)], u = [-Math.cos(a) * y, q, -Math.sin(a) * y], w = R() * TAU, L = r * (loose ? 0.98 + R() * 0.2 : 0.74 + R() * 0.24), tilt = r * (R() - 0.5) * 0.9, lc = (e) => { const v = 0.92 + 0.26 * ((y + e * 0.4) * 0.5 + 0.5); return [col[0] * v, col[1] * v, col[2] * v]; };
+        const pt = (b, o) => { const x = Math.cos(w + b) * L, z = Math.sin(w + b) * L; return [c[0] + t[0] * x + u[0] * z + d[0] * o, c[1] + (t[1] * x + u[1] * z) * sy + d[1] * o * sy, c[2] + t[2] * x + u[2] * z + d[2] * o]; };
+        const nn = [d[0] * 0.85, d[1] * 0.85 + 0.25, d[2] * 0.85], A = pt(0, tilt), B = pt(TAU / 4, tilt), C = pt(TAU / 2, -tilt), D = pt(TAU * 0.75, -tilt), inn = [cx, cy, cz], cA = lc(R() - 0.5), cC = lc(R() - 0.5), u0 = R() < 0.5 ? 0 : 0.5, n0 = g.P.length;
+        g.triON(A, B, C, nn, nn, nn, inn, cA, cA, cC); g.triON(A, C, D, nn, nn, nn, inn, cA, cC, cC);
+        for (let e = n0; e < g.P.length; e += 3) { const o = [A, B, C, D].findIndex(p => Math.hypot(p[0] - g.P[e], p[1] - g.P[e + 1], p[2] - g.P[e + 2]) < 1e-6); UV.push(u0 + (o === 1 || o === 2 ? 0.49 : 0.01), o > 1 ? 0.99 : 0.51); } } };
     if (kind === 0) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.4, 4, [0.36, 0.31, 0.26], null, 0.03);
-      const cs = [[0.2, 0.3, 0.15], [0.24, 0.33, 0.17], [0.18, 0.27, 0.14]];
-      ico(g, 0, 0.62, 0, 0.32, 0.85, cs[0], R, 0.35); ico(g, 0.22, 0.52, 0.12, 0.24, 0.8, cs[1], R, 0.35); ico(g, -0.2, 0.55, -0.14, 0.24, 0.85, cs[2], R, 0.35); ico(g, 0.02, 0.82, 0.04, 0.2, 0.75, cs[1], R, 0.3);
+      const cs = [[0.33, 0.44, 0.23], [0.39, 0.49, 0.27], [0.3, 0.41, 0.22]];
+      clump(0, 0.6, 0, 0.31, 0.85, cs[0], 12); clump(0.23, 0.5, 0.12, 0.23, 0.8, cs[1], 9); clump(-0.21, 0.53, -0.14, 0.23, 0.85, cs[2], 9); clump(0.03, 0.81, 0.04, 0.2, 0.75, cs[1], 9); clump(-0.06, 0.45, 0.22, 0.19, 0.75, cs[0], 7);
     } else if (kind === 1) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.03, 0.7, 4, [0.4, 0.33, 0.26], null, 0.022); cyl(g, 0.08, 0.5, 0.03, 0.018, 0.34, 3, [0.4, 0.33, 0.26], null, 0.01); cyl(g, -0.07, 0.48, -0.04, 0.016, 0.32, 3, [0.4, 0.33, 0.26], null, 0.01);
-      ico(g, 0, 0.84, 0, 0.5, 0.22, [0.33, 0.42, 0.19], R, 0.2); ico(g, 0.2, 0.9, 0.1, 0.32, 0.24, [0.38, 0.46, 0.22], R, 0.2); ico(g, -0.24, 0.8, -0.12, 0.3, 0.22, [0.3, 0.39, 0.18], R, 0.2);
+      clump(0, 0.84, 0, 0.46, 0.2, [0.4, 0.47, 0.26], 14); clump(0.24, 0.91, 0.1, 0.28, 0.24, [0.43, 0.49, 0.28], 9); clump(-0.26, 0.79, -0.12, 0.27, 0.22, [0.38, 0.45, 0.25], 9);
     } else if (kind === 2) {
       API.ROCK_SMOOTH = true; const sc = [0.34, 0.42, 0.27], sd = [0.3, 0.38, 0.24];
-      cyl(g, 0, -0.02, 0, 0.07, 0.38, 6, [0.42, 0.4, 0.33], null, 0.06);
-      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.4, r = k ? 0.12 + R() * 0.14 : 0, x = Math.cos(a) * r, z = Math.sin(a) * r, y0 = 0.32 + R() * 0.08, hh = (k ? 0.45 : 0.62) + R() * 0.15;
-        if (k) cyl(g, x * 0.5, y0 - 0.02, z * 0.5, 0.045, 0.06, 5, sd, null, 0.04);
-        cyl(g, x, y0, z, 0.05, hh, 5, k % 2 ? sc : sd, null, 0.032); }
+      // (Euphorbia candelabrum: one short stout trunk, from its top a crowd of branches that lean out and then turn straight up, their tips making
+      // one broad rounded crown; each branch a three-sided tube with one bend, as the plant's own three to five ribs, lighter to its tip)
+      cyl(g, 0, -0.02, 0, 0.055, 0.36, 6, [0.4, 0.37, 0.3], null, 0.045);
+      const tube = (P, rr, c0, c1) => { for (let k = 0; k + 1 < P.length; k++) { const A = P[k], B = P[k + 1], w0 = rr[k], w1 = rr[k + 1], m0 = lerp(0, 1, k / (P.length - 1)), m1 = lerp(0, 1, (k + 1) / (P.length - 1)), ca = c0.map((e, j) => lerp(e, c1[j], m0)), cb = c0.map((e, j) => lerp(e, c1[j], m1)), inn = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+        for (let q = 0; q < 3; q++) { const a0 = q * TAU / 3, a1 = a0 + TAU / 3, f = (O, w, a) => [O[0] + Math.cos(a) * w, O[1], O[2] + Math.sin(a) * w], n0 = [Math.cos(a0), 0.15, Math.sin(a0)], n1 = [Math.cos(a1), 0.15, Math.sin(a1)];
+          g.triON(f(A, w0, a0), f(A, w0, a1), f(B, w1, a1), n0, n1, n1, inn, ca, ca, cb); g.triON(f(A, w0, a0), f(B, w1, a1), f(B, w1, a0), n0, n1, n0, inn, ca, cb, cb); } } };
+      for (let k = 0; k < 14; k++) { const out = k < 1 ? 0 : k < 5 ? 0.17 : 0.34, a = k * 2.39996 + R() * 0.3, r = out * (0.85 + R() * 0.3), x = Math.cos(a) * r, z = Math.sin(a) * r, y0 = 0.28 + R() * 0.08, top = 0.98 - r * r * 1.5 - R() * 0.07;
+        tube([[x * 0.08, y0, z * 0.08], [x * 0.9, y0 + 0.14 + r * 0.28, z * 0.9], [x * 1.04, top, z * 1.04]], [0.026, 0.04, 0.022], sd, k % 3 ? sc : [0.4, 0.47, 0.28]); }
     } else if (kind === 3) {
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.52, 0.8, [0.33, 0.38, 0.2], R, 0.4); ico(g, 0.28, 0.32, 0.16, 0.32, 0.85, [0.37, 0.42, 0.22], R, 0.4); ico(g, -0.24, 0.3, -0.18, 0.3, 0.8, [0.3, 0.35, 0.19], R, 0.4);
+      API.ROCK_SMOOTH = true; clump(0, 0.42, 0, 0.5, 0.82, [0.45, 0.475, 0.31], 11); clump(0.3, 0.3, 0.17, 0.34, 0.85, [0.5, 0.52, 0.34], 6); clump(-0.27, 0.28, -0.2, 0.32, 0.8, [0.42, 0.445, 0.29], 6);
+    } else if (kind === 6) {   // (the forest tree away from the road, with fewer clumps and sprays)
+      API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.4, 3, [0.36, 0.31, 0.26], null, 0.03);
+      clump(0.05, 0.6, 0.03, 0.38, 0.85, [0.34, 0.45, 0.24], 9); clump(-0.17, 0.52, -0.1, 0.28, 0.85, [0.3, 0.41, 0.22], 5); clump(0.08, 0.8, 0.02, 0.22, 0.75, [0.38, 0.48, 0.27], 3);
+    } else if (kind === 5) {   // (the same shrub away from the road, seven larger sprays overlapping, without the round body inside)
+      API.ROCK_SMOOTH = true; clump(0, 0.4, 0, 0.6, 0.84, [0.45, 0.475, 0.31], 7, true);
     } else {
       const gc = [[0.52, 0.52, 0.28], [0.6, 0.57, 0.32]], gt = [0.76, 0.68, 0.44];
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5; frond(0, 0, 0, a, 0.28 + R() * 0.12, 0.62, -0.3, 0.035, gc[k % 2], gt); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    white(); const geo = g.geometry(); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.computeBoundingSphere(); return geo;
   }
   function ngSafari(g, x, y, z, rot, col) {   // a safari vehicle (generic: no make, no names on it): a long-wheelbase 4x4, its roof raised on posts for the game
     // viewing, a spare wheel at the back, a bull bar; its long side along rot
@@ -521,7 +576,7 @@
   function ngLife(K) {
     const { root, excluded, onSide, sStart } = K, R = rng(7411), w = T.w, gy = caGround, out = K.out;
     const roadOk = (x, z, m) => { const n = vrNear(x, z); return n.i < 0 || n.dd > m; };   // (beyond the barrier by m)
-    const A = [], groups = [], used = [], cnt = {};
+    const A = [], groups = [], used = K.keep.slice(), cnt = {};   // (used: the groups' places and the cars' park past the finish, 45 m apart)
     const okAt = (x, z, slMax, m) => roadOk(x, z, m) && !excluded(x, z) && caSlope(x, z) < slMax;
     for (const [sp, n0, n1, s0, e0, e1, kind] of NG_GROUPS) {
       const S = NG_SP[sp], sc0 = sStart + s0; if (sc0 > T.len - 30) continue;
@@ -676,10 +731,25 @@
   }
 
   /* The dry season's bunch grass beside the road (docs/proge/ngorongoro-raziskava.md: the land cover 8-60 m from the road): tussocks of splayed
-     blades, a darker foot and a straw tip, knee-high and in clumps with the bare soil between them. Thick on the grass (class 0), greener by the
-     streams (6), here and there between the shrubs (2), none under the trees' map (1), on bare rock (3) or in the ditches; denser near the road,
+     blades, a darker foot and a straw tip, knee-high and in clumps with the bare soil between them. Thick on the grass (class 0), greener on the
+     wetland (6; by the intermittent stream as dry as beside it), here and there between the shrubs (2), none under the trees' map (1), on bare rock (3) or in the ditches; denser near the road,
      out to 60 m. One triangle a blade, turned to the camera behind the car (the road runs one way); the normals mostly up, so a clump is lit as
      the ground it stands on. At the shoulder's outer edge they stand on the verge's own mesh. One mesh set of its own (256 m chunks, no shadow). */
+  // a weathered block of lava: an ellipsoid cut by a few random planes, its edges worn round, shaded smooth over the edges it has; darker and
+  // earthy at the foot, paler on top; m seats each point on the slope. The big ones by the road finer than those farther out and the pebbles
+  function ngStone(g, m, cx, cy, cz, rx, ry, rz, rot, col) {
+    const R = rng((Math.round(cx * 10) * 73856093 ^ Math.round(cz * 10) * 19349663) >>> 0), big = rx > 0.9, fine = big && vrNear(cx, cz).dd < 22, n = fine ? 9 : big ? 7 : 6, L = fine ? 4 : big ? 3 : 2, c = Math.cos(rot), s = Math.sin(rot), cut = [];
+    for (let k = 0; k < 7; k++) { const a = (k + R() * 0.7) / 7 * TAU * 2, y = -0.1 + R() * 0.95, q = Math.sqrt(1 - y * y); cut.push([Math.cos(a) * q, y, Math.sin(a) * q, 0.6 + R() * 0.28]); }
+    const pt = (k, j) => { const e = (-0.42 + (j + (j < L ? (R() - 0.5) * 0.3 : 0)) / L * 1.42) * Math.PI / 2, a = (k + j * 0.5 + (R() - 0.5) * 0.4) / n * TAU, d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)];
+      let r = 1; for (const t of cut) { const v = d[0] * t[0] + d[1] * t[1] + d[2] * t[2]; if (v > 0.1) r = Math.min(r, t[3] / v); } r *= 0.97 + R() * 0.06;
+      const lx = d[0] * r * rx, lz = d[2] * r * rz; return m([cx + lx * c - lz * s, cy + d[1] * r * ry * 0.95, cz + lx * s + lz * c]); };
+    const V = []; for (let j = 0; j < L; j++) { const W = []; for (let k = 0; k < n; k++) W.push(pt(k, j)); V.push(W); } const top = pt(0, L), inn = m([cx, cy, cz]);
+    const F = []; for (let j = 0; j < L; j++) for (let k = 0; k < n; k++) { const q = (k + 1) % n; if (j < L - 1) F.push([[j, k], [j, q], [j + 1, k]], [[j, q], [j + 1, q], [j + 1, k]]); else F.push([[j, k], [j, q], [L, 0]]); }
+    const at = (v) => (v[0] === L ? top : V[v[0]][v[1]]), S = {}, fn = F.map((f) => { const [A, B, C] = f.map(at), u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; let N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      if (N[0] * (A[0] - inn[0]) + N[1] * (A[1] - inn[1]) + N[2] * (A[2] - inn[2]) < 0) N = N.map(e => -e); const l = Math.hypot(...N) || 1; N = N.map(e => e / l); for (const v of f) { const o = (S[v] = S[v] || [0, 0, 0]); for (let e = 0; e < 3; e++) o[e] += N[e]; } return N; });
+    const T1 = {}; for (const v in S) { const j = +v.split(',')[0], k = (0.66 + 0.46 * j / L) * (0.94 + R() * 0.12), e = j === 0 ? 0.35 : 0; T1[v] = [lerp(col[0], 0.46, e) * k, lerp(col[1], 0.34, e) * k, lerp(col[2], 0.25, e) * k]; }
+    F.forEach((f, i) => { const ns = f.map((v) => { const a = S[v], l = Math.hypot(...a) || 1; return a.map((e, k) => e / l * 0.4 + fn[i][k] * 0.6); }), P = f.map(at), K = f.map(v => T1[v]); g.triON(P[0], P[1], P[2], ns[0], ns[1], ns[2], inn, K[0], K[1], K[2]); });
+  }
   function ngTrava(root, matV, dens, o) {
     const soft = API.chaseBt.softScen(root, matV), R = rng(84310), N = T.px.length, P = API.VR; let n = 0;
     const dry = [0.54, 0.6, 0.66].map(r => [r, r * 0.87, r * 0.58]), wet = [0.43, 0.5, 0.24];
@@ -693,10 +763,10 @@
       const cl = P.c5(x * 2.1, z * 2.1), keep = (c === 2 ? 0.5 : 0.95) * (0.25 + 0.75 * sstep(0.38, 0.6, cl)); if (r3 > keep) continue;   // (clumps, bare ground between)
       const q = vrNear(x, z); if (q.i < 0) continue; const lat = (x - T.px[q.i]) * T.nx[q.i] + (z - T.pz[q.i]) * T.nz[q.i], qb = lat > 0 ? T.br[q.i] : T.bl[q.i], ad = Math.abs(lat);
       const wall = o.wall(q.i, lat > 0 ? 1 : -1); if (q.dd < 0.1 || ad < qb + (wall ? 0.95 : 0.1) || o.bad(x, z) || o.excluded(x, z)) continue;
-      const sl = caSlope(x, z); if (sl > 1.1) continue;
+      const sl = caSlope(x, z); if (sl > (c === 2 ? 1.5 : 1.1)) continue;   // (the tall grass under the bush holds on the steep wall)
       const g = caGround(x, z), y = Math.max(g, ad < qb + 3.2 ? Math.min(T.hy[q.i] + verge(q.i, ad, qb), g + 0.5) : -1e9) - 0.04; if (y < T.hy[q.i] - 14) continue;
       const near = ad < qb + 12, k = near ? 8 : 5, H = (0.4 + r4 * 0.42) * (c === 6 ? 1.2 : 1) * (near ? 1 : 1.2), W = (0.4 + r4 * 0.36) * (near ? 1 : 1.35);
-      const dc = dry[Math.floor(R() * 3)], gr = c === 6 ? 0.75 : sstep(0.55, 0.85, P.c3(x, z)) * 0.2, v = (c === 2 ? 0.8 : 0.93) + R() * 0.12, col = [lerp(dc[0], wet[0], gr) * v, lerp(dc[1], wet[1], gr) * v, lerp(dc[2], wet[2], gr) * v];
+      const dc = dry[Math.floor(R() * 3)], gr = c === 6 && vrLC(x, z) === 6 ? 0.75 : sstep(0.55, 0.85, P.c3(x, z)) * 0.2, v = (c === 2 ? 0.8 : 0.93) + R() * 0.12, col = [lerp(dc[0], wet[0], gr) * v, lerp(dc[1], wet[1], gr) * v, lerp(dc[2], wet[2], gr) * v];
       const foot = [col[0] * 0.66, col[1] * 0.64, col[2] * 0.6], G = soft.get(x, z);
       let vx = -T.tx[q.i] - Math.sign(lat) * T.nx[q.i] * 0.5, vz = -T.tz[q.i] - Math.sign(lat) * T.nz[q.i] * 0.5; const vl = Math.hypot(vx, vz); vx /= vl; vz /= vl;   // (toward the camera)
       for (let b = 0; b < k; b++) {
@@ -776,7 +846,7 @@
 
     /* ---- the road: the setts (no lines on them), darker where the wheels polish them, a row of bigger stones along each edge, then the verge out
        to a ditch past the barrier line; where the ground falls far below, the dry-stone wall that holds the road (its face out over the drop); the
-       rim road before the start the red-brown murram, ruts in it (120 m chunks, culled) ---- */
+       rim road before the start the dusty murram (MUR), ruts in it (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const setT = ngSettTex(), aMat = new THREE.MeshLambertMaterial({ map: setT, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
@@ -802,7 +872,7 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 2.4, kerbL = 3.8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.94 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
         k *= 0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
-      const mur = (i, o) => { const rl = T.rl[i], k = (0.92 + 0.12 * P.n2(T.px[i] * 0.3 + o * 0.7, T.pz[i] * 0.3)) * (1 - 0.1 * Math.exp(-((o - rl - 0.9) ** 2) / 0.4) - 0.1 * Math.exp(-((o - rl + 0.9) ** 2) / 0.4)); return [0.62 * k, 0.47 * k, 0.35 * k]; };   // (the murram, the ruts darker)
+      const mur = (i, o) => { const rl = T.rl[i], k = (0.92 + 0.12 * P.n2(T.px[i] * 0.3 + o * 0.7, T.pz[i] * 0.3)) * (1 - 0.1 * Math.exp(-((o - rl - 0.9) ** 2) / 0.4) - 0.1 * Math.exp(-((o - rl + 0.9) ** 2) / 0.4)); return [MUR[0] * k, MUR[1] * k, MUR[2] * k]; };   // (the murram, the ruts darker)
       const kc = [1.1, 1.07, 1.03], wallC = [0.42, 0.39, 0.35], copeC = [0.55, 0.52, 0.47];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) {
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -820,7 +890,7 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vd[si][i], qj = vd[si][j];
             if (set) gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the edge: the same stones, bigger)
-            else { const a = Pt(i, side * w, 0.02), b = Pt(i, side * (w + sw), 0.0), cc = Pt(j, side * (w + sw), 0.0), d = Pt(j, side * w, 0.02), m0 = mur(i, side * w), m1 = mur(j, side * w); gm.quadUp(a, b, cc, d, [m0, m0, m1, m1], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
+            else { const a = Pt(i, side * w, 0.02), b = Pt(i, side * (w + sw), 0.0), cc = Pt(j, side * (w + sw), 0.0), d = Pt(j, side * w, 0.02), m0 = mur(i, side * w), m1 = mur(j, side * w); gm.quadUp(a, b, cc, d, [m0, ci[0], cj[0], m1], [wuv(a), wuv(b), wuv(cc), wuv(d)]); }
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);
@@ -851,7 +921,7 @@
           return { p: [x, inner ? Math.max(vis, rp) + 0.01 + 0.05 * sstep(E, E + 1.5, o) : vis + 0.03, z], cl };
         };
         for (const rd of SRD) {
-          const Q = rd.rows, sd = rd.sd, prim = rd.hw > 3, rr = rd.hw > 2 ? 0.85 : 0.8, base = rd.gravel ? [0.64, 0.57, 0.48] : [0.62, 0.47, 0.35];
+          const Q = rd.rows, sd = rd.sd, prim = rd.hw > 3, rr = rd.hw > 2 ? 0.85 : 0.8, base = rd.gravel ? [0.64, 0.57, 0.48] : MUR;
           const U = prim ? [-3.25, -2.8, -2.3, -1.8, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.8, 2.3, 2.8, 3.25] : [-rd.hw, -rr - 0.55, -rr, -rr + 0.55, rr - 0.55, rr, rr + 0.55, rd.hw];
           const ruts = prim ? [-2.3, -0.75, 0.75, 2.3] : [-rr, rr];   // (two lanes on the main road, one on the others)
           let prev = null;
@@ -1034,7 +1104,7 @@
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {
             const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
-            const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];
+            const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];   // (in the bends every other stretch of the coping painted white: the user's choice, no source for it)
             const a = Q(i, -0.6), b = Q(i + 1, -0.6), c = Q(i + 1, 0.55), d = Q(i, 0.55);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.55, 0.5), d2 = Q(i, 0.55, 0.5), inn = Q(i, 0.2, 0.25);
             // the face in two courses of rough stones, each its own shade, a joint's shadow under the coping (the top as before)
@@ -1081,9 +1151,9 @@
     /* ---- the plants (instanced per 96 m chunk): on the grassy walls tufts of grass near the road, a shrub now and then, euphorbias on the steep
        and rocky ground, an umbrella acacia low down; in the shrubland the shrubs and euphorbias; the rim's trees where the map has trees; tufts
        by the streams; none on the bare rock ---- */
-    const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 4].map(k => new IChunks(ngTreeGeo(k), tMatT, 96));
-    let nTrees = 0, nShrubs = 0, nRim = 0;
+    const leafT = ngLeafTex(), tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: leafT, alphaTest: 0.42 }), cut), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: 0.42 });   // (leafD: the leaves' own shadows)
+    const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(ngTreeGeo(k), tMatT, 96));
+    let nTrees = 0, nShrubs = 0, nRim = 0, nBush = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(50000 * dens), RT = rng(4841), SP = 4 / Math.sqrt(dens), base = P.D.base;
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1096,50 +1166,80 @@
           // road (Cassipourea, Nuxia, Albizia, crotons), denser and with a thicket under it and along its edges; above and below it the dry wall
           const c = vrLC(x, z), sd = segD(ST, x, z), y0 = caGround(x, z) + base, rim = y0 > 2060 && y0 < 2180 ? sstep(2060, 2085, y0) * (1 - sstep(2160, 2180, y0)) : 0;   // (soft edges at both ends)
           const edge = rim && c === 2 ? vrLCf(x, z, 1) : 0;
-          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? 0.34 + 0.1 * rim + 0.3 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
+          const sl = caSlope(x, z);   // (the bush as thick on a steep face as on the flat: more plants over the same ground plan)
+          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? (0.5 + 0.4 * sstep(0.36, 0.6, P.c5(x * 0.9, z * 0.9))) * Math.min(1.7, Math.hypot(1, sl)) + 0.1 * rim + 0.2 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
           if (r1 > p) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (excluded(x, z) || segD(PA, x, z) < 1.2) continue;
-          const sl = caSlope(x, z); if (sl > 1.25 || (sl > 0.7 && r2 < (sl - 0.7) / 0.55)) continue;
+          const sM = c === 1 || c === 2 ? 3.4 : 1.25; if (sl > sM || (sl > sM - 0.55 && r2 < (sl - sM + 0.55) / 0.55)) continue;   // (the bush holds on the steep wall too)
           const y = caGround(x, z), low = y + base < 1950;
-          const sp = c === 1 ? (rim ? (r3 < 0.66 ? 0 : 3) : r3 < 0.75 ? 0 : r3 < 0.9 ? 3 : 1)
-            : c === 2 ? (edge > 0.05 && r3 < 0.18 + 0.4 * edge ? 0 : rim && r3 < 0.75 ? 3 : r3 < 0.6 ? 3 : r3 < 0.75 ? 2 : r3 < 0.85 && low ? 1 : 4)
+          const sp = sl > 1.25 ? 3 : c === 1 ? (rim ? (r3 < 0.66 ? 0 : 3) : r3 < 0.75 ? 0 : r3 < 0.9 ? 3 : 1)
+            : c === 2 ? (edge > 0.05 && r3 < 0.18 + 0.4 * edge ? 0 : rim && r3 < 0.75 ? 3 : r3 < 0.86 ? 3 : r3 < 0.91 ? 2 : r3 < 0.935 && low ? 1 : 4)
             : c === 0 ? (r3 < 0.72 ? 4 : r3 < 0.86 ? 3 : sl > 0.45 ? 2 : low && r3 > 0.97 ? 1 : 4) : (r3 < 0.7 ? 4 : 3);
           if (sp === 4 && hd > LOD.radius(70)) continue;
+          const far = sp === 3 && hd > 55; if (sp === 3 && hd > 26 && r3 * 7.3 % 1 > (far ? 0.55 : 1) * (LOD.tier > 0 ? 1 : 0.68)) continue;   // (from the road only the top of the crowd shows out there: fewer and broader; NIZKA: a third fewer past the first 26 m)
           let hgt, wid, col;
           if (sp === 0) { hgt = (c === 2 ? 5 : 8) + r4 * 6; wid = hgt * 0.9; col = rim ? [0.97 + r2 * 0.08, 1, 0.97 + r2 * 0.06] : [0.95 + r2 * 0.1, 1, 0.95]; if (rim) nRim++; }   // (in the mist belt the crowns a touch greyer: the lichens on them)
           else if (sp === 1) { hgt = 5 + r4 * 4; wid = hgt * 1.35; col = [0.94 + r2 * 0.12, 1, 0.94]; }
-          else if (sp === 2) { hgt = 3.5 + r4 * 3; wid = hgt * 0.75; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
-          else if (sp === 3) { hgt = 1.0 + r4 * 1.3; wid = 1.0 + r2 * 1.3; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          else { hgt = 0.35 + r4 * 0.4; wid = 0.6 + r2 * 0.5; col = sd < 8 ? [0.8, 0.98, 0.8] : [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          tk[sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
+          else if (sp === 2) { hgt = 3.5 + r4 * 3.5; wid = hgt * 0.95; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
+          else if (sp === 3) { const big = c === 2 && r1 < 0.12 ? 1.5 : 1, dry = sstep(0.62, 0.95, r4); hgt = (0.9 + r4 * 1.4) * big; wid = (1.5 + r2 * 1.8) * big * (far ? 1.3 : 1);   // (most dull olive, one in a few half bare and brown at the end of the dry season; a tall thicket here and there)
+            col = [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]; nShrubs++; if (c === 2) nBush++; }
+          else { hgt = 0.35 + r4 * 0.4; wid = 0.6 + r2 * 0.5; col = [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
+          tk[sp === 3 && hd > NG_NEAR ? 5 : sp === 0 && hd > 26 ? 6 : sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
+        }
+      }
+      // the bush closed up (the land cover has the wall as bush nearly everywhere): more of the same shrubs in the shrubland only, sown by
+      // themselves so that every other plant stays where it was; past 10 m the light shape in the chunks already there (no more draw calls)
+      const RB2 = rng(4843), S2 = SP * NG_BUSH;
+      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+        if (!G.on[tj * G.ntx + ti]) continue;
+        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = za; zz < za + Lt - 0.01; zz += S2) for (let xx = xa; xx < xa + Lt - 0.01; xx += S2) {
+          const x = xx + (RB2() - 0.5) * S2 * 0.9, z = zz + (RB2() - 0.5) * S2 * 0.9, r2 = RB2(), r3 = RB2(), r4 = RB2();
+          if (vrLC(x, z) !== 2) continue; const hd = vrDist(x, z), far = hd > 55; if (hd > LOD.radius(240)) continue;
+          if (hd > 26 && r3 > (far ? 0.7 : 1) * (LOD.tier > 0 ? 1 : 0.68)) continue;
+          const sl = caSlope(x, z); if (sl > 3.4 || (sl > 2.85 && r2 < (sl - 2.85) / 0.55)) continue;
+          const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 3.2) continue; if (excluded(x, z) || segD(PA, x, z) < 1.2) continue;
+          const dry = sstep(0.62, 0.95, r4), hgt = 0.8 + r4 * 1.2;
+          tk[hd > 10 ? 5 : 3].add(x, caGround(x, z) - 0.1, z, r3 * 70, (1.5 + r2 * 1.7) * (far ? 1.3 : 1), hgt, [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]);
+          nTrees++; nShrubs++; nBush++;
         }
       }
       for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[1].add(x, caGround(x, z) - 0.1, z, 1.3, 9, 7, [1, 1, 0.95]); nTrees++; }   // (the map's lone tree: an old acacia)
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 ? k !== 4 : k < 2));   // (NIZKA: only the trees cast shadows)
+    const tk0 = root.children.length; tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 ? k < 4 || k === 6 : k < 2)); for (const m of root.children.slice(tk0)) if (m.isInstancedMesh && m.castShadow) m.customDepthMaterial = leafD;   // (NIZKA: only the trees by the road cast shadows)
 
     /* ---- the stones and the rock: grey-brown volcanic stones on the grass by the road, blocks at the foot of the cuts, crags where the wall rises
        steep beside the road and along the map's cliffs (def.cliffs) ---- */
     {
-      const RW = rng(4851), dark = [[0.4, 0.37, 0.33], [0.44, 0.4, 0.35], [0.36, 0.34, 0.31], [0.48, 0.44, 0.38]], red = [[0.48, 0.37, 0.3], [0.44, 0.34, 0.28]];
+      const RW = rng(4851), dark = [[0.4, 0.37, 0.33], [0.44, 0.4, 0.35], [0.36, 0.34, 0.31], [0.48, 0.44, 0.38]], red = [[0.45, 0.38, 0.32], [0.42, 0.35, 0.3]];   // (a little of the soil's red on them)
       const rockC = () => (RW() < 0.85 ? dark[Math.floor(RW() * dark.length)] : red[Math.floor(RW() * 2)]);
       API.ROCK_SMOOTH = false;
+      // a rock seated on the slope: its shape (ngStone) turned as a whole about the ground under its middle until it lies in the slope's plane
+      // (its size stays), then pushed in by what its foot would still stand clear of the uneven ground
+      const seat = (g, x, cy, z, rx, ry, rz, ...q) => {
+        const y0 = caGround(x, z), e = Math.max(0.4, 0.86 * Math.max(rx, rz)), gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e);
+        const l = Math.hypot(gx, gz, 1), nx = -gx / l, ny = 1 / l, nz = -gz / l, f = 1 / (1 + ny); let sink = 0;
+        const m = (p) => { const X = p[0] - x, Y = p[1] - y0 - sink, Z = p[2] - z; return [x + X - (X * nx + Z * nz) * nx * f + Y * nx, y0 + Y * ny - (X * nx + Z * nz), z + Z - (X * nx + Z * nz) * nz * f + Y * nz]; };
+        let gap = 0; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, p = m([x + Math.cos(a) * e, cy - 0.4 * ry, z + Math.sin(a) * e]); gap = Math.max(gap, (p[1] - caGround(p[0], p[2])) * ny); }
+        sink = Math.min(gap + 0.12 * ry, 0.6 * ry);
+        for (let k = 0; k < 63; k++) RW();   // (as many as rock() drew: every stone stays where it was)
+        ngStone(g, m, x, cy, z, rx, ry, rz, q[0], q[1]); };
       for (let s = 6; s < T.len - 6; s += 4.6) for (const side of [-1, 1]) {
         if (RW() > 0.34) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 34, [x, z] = onSide(s, side, o), sz = 0.18 + RW() * 0.45;
         if (vrNear(x, z).dd < sz + 0.5 || excluded(x, z)) continue;
-        rock(scen.get(x, z), x, caGround(x, z) + sz * 0.2, z, sz * 1.3, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.35);
+        seat(scen.get(x, z), x, caGround(x, z) + sz * 0.2, z, sz * 1.3, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.35);
       }
       for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {
         if (RW() > 0.3) continue;
         const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.3; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
         const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rock(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
+        seat(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
       }
       const crag = (x, z, n, rMax) => { const g = scen.get(x, z), b0 = vary(rockC(), RW, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 1.1 + RW() * rMax, qx = x + (RW() - 0.5) * 10, qz = z + (RW() - 0.5) * 10, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || excluded(qx, qz)) continue;
-          rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RW() * 0.9), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); } };
+          seat(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RW() * 0.9), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); } };
       for (let s = 16; s < T.len - 16; s += 12) for (const side of [-1, 1]) {
         if (RW() < 0.62) continue;
         const [x, z] = onSide(s, side, 12 + RW() * 120); if (excluded(x, z) || vrNear(x, z).dd < 10 || vrDist(x, z) > LOD.cap(110)) continue;
@@ -1153,9 +1253,9 @@
     }
 
     /* ---- the animals by the road (ngLife; out.dyn.ext poses them every frame) ---- */
-    const life = ngLife({ root, excluded, onSide, sStart, out });
+    const life = ngLife({ root, excluded, onSide, sStart, out, keep: [[padF.x, padF.z], onSide(sFin + 85, padF.sd, 6)] });   // (keep: the cars' park, the cabins and the water tank after it)
 
-    /* ---- the roadside grass for the chase camera (ngTrava): the streams' green margins as class 6, nothing in their beds
+    /* ---- the roadside grass for the chase camera (ngTrava): the streams' margins as class 6, as thick but dry, nothing in their beds
        nor on the animals' places (each group's ground with 8 m to spare and, for a crossing herd, the far side it walks to) ---- */
     if (World.ext && World.ext.goreRob) {
       const zA = [];
@@ -1175,7 +1275,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ngAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ngAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    out.stats = { trees: nTrees, shrubs: nShrubs, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
+    out.stats = { trees: nTrees, shrubs: nShrubs, bush: nBush, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
       dan, herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
     out.life = life.L;   // (the animals' state: the tests drive it)
     return out;
