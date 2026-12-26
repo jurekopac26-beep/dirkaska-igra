@@ -412,7 +412,7 @@
   }
 
   /* ---- the verge's grass, drawn blade by blade: two seamless rows of short grass from the side, a tuft from above, a spray of tall leaves from the side
-     and a standing sheaf with panicles (guinea grass, "fataque", the island's usual tall roadside grass); 512 x 512 units ---- */
+     and a standing sheaf with panicles (like guinea grass, "fataque": assumed, no source says which tall grass grows here); 512 x 512 units ---- */
   const FR = { row: (k) => k * 0.125, star: [0, 0.25, 0.25, 0.5, 4, 4], fan: [0, 0.5, 0.5, 1, 4, 8], sheaf: [0.5, 0.5, 1, 1, 4, 8] };
   let fringeT = null;
   function fringeTex() {
@@ -1062,7 +1062,7 @@
         const px = of(T.px), pz = of(T.pz), nx = of(T.nx) * sd, nz = of(T.nz) * sd, hy = of(T.hy), f = on(foot), e = on(end), u = (s0 + c / m * ds) / 200, col = [], g = (o) => caGround(px + nx * o, pz + nz * o) - hy;
         const H = on(high) * (0.84 + 0.32 * A(u, 0.1)), lift = ramp(0, 14, Math.min(c, total - c) / m * ds), y0 = g(f) - 0.5, up = Math.max(0.3, H - y0), gE = g(e); let top = f - 0.9;
         const put = (o, y, k, cl) => { const q = g(o) - 0.4; col.push({ p: [px + nx * o, hy + q + (y - q) * lift, pz + nz * o], c: cl, k }); };   // (at a cut's ends it sinks under the ground)
-        // three flows of lava one on the other, the lower ones' tops weathered to red earth: that seam washes out and leaves a ledge, its height wandering along the cut
+        // three flows of lava one on the other, the lower ones' tops weathered to red earth (assumed: the bedrock is old basalt, but no source describes these cuts): that seam washes out and leaves a ledge, its height wandering along the cut
         const s = s0 + c / m * ds, big = Math.min(1, H / 3), l1 = 0.37 + (A(u, 0.31) - 0.5) * 0.24, l2 = 0.7 + (A(u, 0.77) - 0.5) * 0.18, d1 = (0.07 + 1.7 * Math.max(0, A(u * 3 % 1, 0.13) - 0.34)) * big, d2 = (0.07 + 1.6 * Math.max(0, A(u * 3 % 1, 0.53) - 0.36)) * big;   // (0.07: here the ledge pinches out)
         const rows = lo ? [[0, 0, 0, 0], [l1, 0, 0, 0], [l1 + 0.03, d1, 1, 1], [1, d1 + d2, 1, 0]] : [[0, 0, 0, 0], [l1 * 0.52, 0, 0, 0], [l1 - 0.015, 0.05, 0, 0], [l1 + 0.02, d1 + 0.22 * big, 1, 1], [(l1 + l2) / 2, d1, 1, 0], [l2 - 0.015, d1 + 0.05, 1, 0], [l2 + 0.02, d1 + d2 + 0.2 * big, 2, 1], [1, d1 + d2, 2, 0]];
         for (const [v, back, b, seam] of rows) {   // [how far up, how far back, which flow, the seam at its foot]
