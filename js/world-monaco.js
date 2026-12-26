@@ -980,7 +980,7 @@
           .replace('0.07 * pow( wSd, 8.0 ) + 1.1 * pow( wSd, 160.0 )', '0.025 * pow( wSd, 8.0 ) + 0.35 * pow( wSd, 260.0 )');
         sh.fragmentShader = f; };
       m.customProgramCacheKey = () => pk.call(m) + '|mc'; m.needsUpdate = true; };
-    const pool = (m) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, mcU);
+    const pool = (m) => { m.userData.mcSoil = 'bazen'; m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, mcU);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D mcV; uniform sampler2D mcN; uniform float mcT; uniform float mcNi; uniform vec3 mcTop; uniform vec3 mcHor; vec2 mcG;\n' + FJ)
           .replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + MC + 'vec2 p = vMw.xz; float dst = length( vMw - mcC ), u = 1.0 - smoothstep( 40.0, 140.0, dst ); vec4 a = texture2D( mcV, p / 11.0 + vec2( mcT * 5.0, mcT * 3.0 ) ), b = texture2D( mcV, p.yx / 7.0 - vec2( mcT * 4.0, mcT * 7.0 ) ); mcG = a.rg + b.gr - 1.0;\n' +
