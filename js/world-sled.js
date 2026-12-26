@@ -1,0 +1,76 @@
+/* =========================================================================
+   WORLD — the ground where no barrier stands (the user's note of 26. 12. 2026: the fence was taken away, its path in the grass stayed). Shared by
+   the builders of the open roads whose verge ribbon ends under the barrier's line (T.bl / T.br). That ribbon is made for a standing barrier: a
+   trough 0.4 to 1.2 m deep along the posts, the verge's own colour up to 0.75 m before its end and the terrain's at the end, flat faces and a
+   plainer grit beside the terrain's smooth, mottled one. Where js/data/ograje.js has no barrier (T.ogl / T.ogr -1) all this lay open: a dark band
+   with a straight edge beside the road for kilometres. API.sled(T, { ground, gCol }) is null on the frozen tracks (test, pending) and where the
+   barriers are not known sample by sample (the ribbon is then built exactly as before); else
+     w(i, side)          the share of open ground at sample i: 0 at a barrier, 1 from two samples past its end
+     prof(i, side, p)    the profile p ([offset, height over the road], outwards; its last four points are the trough) with the trough filled there:
+                         straight from the verge's edge to the terrain, never under it. The offsets and the number of the points stay
+     tla(gv, vp, a, b)   before the ribbon's chunk gv (a GB with uv) becomes a mesh: from the verge's edge outwards its vertices at the samples a..b
+                         take the terrain's colour, slope and grain, by a border that wanders (nothing runs parallel to the road)
+     mat()               the ribbon's material: the grit map as before, the terrain's look (pkGroundMat) by the attribute 'sled'
+   ground(x, z) and gCol(x, z): the height and the vertex colour of the terrain's mesh. Only what is drawn changes: the invisible limit, the
+   terrain, the road and the physics never read the ribbon.
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api) return;
+  const API = World.api, { VRC, clamp, lerp, pkMean, pkTex, rpHash, sstep, vrGritTex } = API;
+  const PREHOD = 2;   // samples (about 2 m each) from the last one with a barrier to open ground
+
+  function mat() {
+    const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mean = pkMean().toFixed(3);
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.slM = { value: pkTex() };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled;\nvarying float vSled;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvSled = sled;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSled;\nuniform sampler2D slM;').replace('#include <map_fragment>', [   // (as pkGroundMat on level ground)
+        'float slE = 0.0, slW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',
+        'float slR = texture2D( map, vUv ).r, slG = slR * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean + ', 0.55 );',
+        'diffuseColor.rgb *= mix( slR, mix( slG, ' + mean + ' * 1.04, slW * 0.75 ), vSled );',
+        '#if NUM_DIR_LIGHTS > 0',
+        '  vec3 slL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 slO = vec2( slL.x, -slL.z ); float slOl = length( slO );',
+        '  slE = ( texture2D( slM, vUv ).g - texture2D( slM, vUv + slO / max( slOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( slOl / max( slL.y, 0.2 ), 2.5 ) * ( 1.0 - 0.85 * slW ) * vSled;',
+        '#endif'].join('\n'))
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + slE, 0.4, 1.7 );');
+    };
+    m.customProgramCacheKey = () => 'sled1';
+    return m;
+  }
+
+  function sled(T, { ground, gCol }) {
+    const d = T.def, og = [T.ogl, T.ogr], N = T.N; if (d.test || d.pending || !og[0] || !og[1]) return null;
+    const at = (i) => (T.open ? clamp(i, 0, N - 1) : ((i % N) + N) % N);
+    const W = og.map((k) => { const w = new Float32Array(N); for (let i = 0; i < N; i++) { let q = 0; while (q < PREHOD && k[at(i - q)] === -1 && k[at(i + q)] === -1) q++; w[i] = sstep(0, PREHOD, q); } return w; });
+    const Z = [new Uint8Array(N), new Uint8Array(N)];   // the samples whose trough was filled
+    const xz = (i, o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o];
+    const w = (i, side) => W[side < 0 ? 0 : 1][i];
+    const prof = (i, side, p) => {
+      const s = w(i, side), n = p.length; if (!s || n < 4) return p;
+      const a = p[n - 4], e = p[n - 1]; Z[side < 0 ? 0 : 1][i] = 1;
+      for (let k = n - 3; k < n - 1; k++) { const [x, z] = xz(i, side * p[k][0]), h = Math.max(lerp(a[1], e[1], (p[k][0] - a[0]) / (e[0] - a[0])), ground(x, z) - T.hy[i] + 0.05); p[k] = [p[k][0], lerp(p[k][1], h, s)]; }
+      return p;
+    };
+    const key = (x, z) => Math.round(x * 64) * 4194304 + Math.round(z * 64);
+    const tla = (gv, vp, a, b) => {
+      const R = new Map(), P = gv.P, C = gv.C, V = gv.N, m = P.length / 3, A = new Float32Array(m), geo = gv.geometry;
+      for (let q = a; q <= b; q++) for (let si = 0; si < 2; si++) { const i = at(q); if (!Z[si][i]) continue;
+        const p = vp[si][i], n = p.length, sd = si ? 1 : -1, s = W[si][i], m1 = (k) => (k > 0 && k < n && p[k][0] > p[k - 1][0] ? (p[k][1] - p[k - 1][1]) / (p[k][0] - p[k - 1][0]) : null);   // (the slope of the profile's piece k - 1 to k)
+        for (let k = n - 4; k < n; k++) {
+          const o = p[k][0], [x, z] = xz(i, sd * o), c = 2 * VRC, u = m1(k), v = m1(k + 1), g = u === null ? v || 0 : v === null ? u : (u + v) / 2;
+          const wob = 0.5 * Math.sin(x * 0.31 + z * 0.17) * Math.sin(z * 0.37 - x * 0.13) + 0.5 * (rpHash(i * 4 + k, 411 + si) - 0.5);
+          const f = k === n - 1 ? 1 : sstep(p[n - 4][0] - 0.6, p[n - 1][0], o + wob);
+          const sx = lerp(g * sd * T.nx[i] + T.grade[i] * T.tx[i], (ground(x + VRC, z) - ground(x - VRC, z)) / c, f), sz = lerp(g * sd * T.nz[i] + T.grade[i] * T.tz[i], (ground(x, z + VRC) - ground(x, z - VRC)) / c, f), l = Math.hypot(sx, 1, sz);
+          R.set(key(x, z), { s, f: s * f, n: [-sx / l, 1 / l, -sz / l], c: gCol(x, z).slice() });
+        } }
+      if (R.size) for (let q = 0; q < m; q++) { const o = q * 3, r = R.get(key(P[o], P[o + 2])); if (!r) continue;
+        A[q] = r.f; for (let h = 0; h < 3; h++) { C[o + h] = lerp(C[o + h], r.c[h], r.f); V[o + h] = lerp(V[o + h], r.n[h], r.s); }
+        const l = Math.hypot(V[o], V[o + 1], V[o + 2]) || 1; V[o] /= l; V[o + 1] /= l; V[o + 2] /= l; }
+      gv.geometry = function () { const g = geo.call(this); g.setAttribute('sled', new THREE.BufferAttribute(A, 1)); return g; };   // (on every chunk, also one without open ground: js/perf-gore.js joins only meshes with the same attributes)
+    };
+    return { w, prof, tla, mat };
+  }
+
+  Object.assign(API, { sled });
+})();
