@@ -308,7 +308,7 @@ const Vzmetenje = (function () {
   // how much lower or higher than the plane driven on the ground under a car lies (its soft shadow goes with it)
   const mean = (v) => v.vz && v.vz.on ? v.vz.mean : 0;
 
-  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, arm, car, still, mean, under, spot, plane, uni, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
+  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, arm, car, still, mean, under, spot, plane, uni, free() { G = null; }, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
   if (typeof Render !== 'undefined' && Render.ext) Render.ext.vzmetenje = api;
   return api;
 })();

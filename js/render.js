@@ -3658,7 +3658,7 @@ const Render = (function () {
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
       const sh = sharedTex(); pics.forEach(t => { if (!sh.has(t)) t.dispose(); });   // the track's pictures off the GPU too (a board atlas a builder keeps for its next build goes up again then)
       if (skids) skids.clear(); if (mud) mud.clear(); if (sandRuts) sandRuts.clear();
-      setOldMarks(null);
+      setOldMarks(null); if (EXT.vzmetenje) EXT.vzmetenje.free();   // (the old world's ground let go before the new one is built)
     }
     clearPropMeshes();
     tierNow = tier == null ? 2 : tier;
