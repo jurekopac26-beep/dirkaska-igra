@@ -4,13 +4,18 @@
   "maxCalls": 186,
   "kverts": 466,
   "maxKverts": 578,
+<<<<<<< origin/main
   "jsMs": 1.73
+=======
+  "jsMs": 1.52
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "pikes": {
   "calls": 132,
   "maxCalls": 169,
   "kverts": 381,
   "maxKverts": 472,
+<<<<<<< origin/main
   "jsMs": 1.13
  },
  "pikesg": {
@@ -19,33 +24,56 @@
   "kverts": 445,
   "maxKverts": 523,
   "jsMs": 1.48
+=======
+  "jsMs": 0.94
+ },
+ "pikesg": {
+  "calls": 130,
+  "maxCalls": 146,
+  "kverts": 398,
+  "maxKverts": 471,
+  "jsMs": 1.67
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "nring": {
   "calls": 169,
   "maxCalls": 188,
   "kverts": 390,
   "maxKverts": 411,
+<<<<<<< origin/main
   "jsMs": 6.79
+=======
+  "jsMs": 7.12
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "spa": {
   "calls": 156,
   "maxCalls": 193,
   "kverts": 382,
   "maxKverts": 513,
+<<<<<<< origin/main
   "jsMs": 1.81
+=======
+  "jsMs": 1.54
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "rbring": {
   "calls": 198,
   "maxCalls": 255,
   "kverts": 342,
   "maxKverts": 409,
+<<<<<<< origin/main
   "jsMs": 1.38
+=======
+  "jsMs": 1.09
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "caracoles": {
   "calls": 164,
   "maxCalls": 220,
   "kverts": 446,
   "maxKverts": 639,
+<<<<<<< origin/main
   "jsMs": 2.34
  },
  "katu": {
@@ -54,19 +82,34 @@
   "kverts": 637,
   "maxKverts": 817,
   "jsMs": 0.66
+=======
+  "jsMs": 2.22
+ },
+ "katu": {
+  "calls": 149,
+  "maxCalls": 180,
+  "kverts": 657,
+  "maxKverts": 868,
+  "jsMs": 0.94
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "harju": {
   "calls": 156,
   "maxCalls": 191,
   "kverts": 550,
   "maxKverts": 785,
+<<<<<<< origin/main
   "jsMs": 0.35
+=======
+  "jsMs": 0.28
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "bathurst": {
   "calls": 159,
   "maxCalls": 221,
   "kverts": 424,
   "maxKverts": 517,
+<<<<<<< origin/main
   "jsMs": 1.22
  },
  "chapman": {
@@ -75,20 +118,38 @@
   "kverts": 540,
   "maxKverts": 670,
   "jsMs": 1.45
+=======
+  "jsMs": 1.92
+ },
+ "chapman": {
+  "calls": 154,
+  "maxCalls": 188,
+  "kverts": 555,
+  "maxKverts": 634,
+  "jsMs": 1.05
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "tianmen": {
   "calls": 194,
   "maxCalls": 244,
   "kverts": 668,
   "maxKverts": 803,
+<<<<<<< origin/main
   "jsMs": 1.63
+=======
+  "jsMs": 1.21
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "rastro": {
   "calls": 184,
   "maxCalls": 223,
   "kverts": 584,
   "maxKverts": 736,
+<<<<<<< origin/main
   "jsMs": 1.13
+=======
+  "jsMs": 1.38
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "montreal": {
   "calls": 189,
@@ -102,48 +163,65 @@
   "maxCalls": 190,
   "kverts": 398,
   "maxKverts": 544,
+<<<<<<< origin/main
   "jsMs": 4.32
+=======
+  "jsMs": 4.56
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "balea": {
   "calls": 157,
   "maxCalls": 172,
   "kverts": 488,
   "maxKverts": 532,
-  "jsMs": 1.72
+  "jsMs": 2.04
  },
  "silkeborg": {
   "calls": 211,
   "maxCalls": 264,
   "kverts": 422,
   "maxKverts": 497,
+<<<<<<< origin/main
   "jsMs": 1.1
+=======
+  "jsMs": 1.41
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "kagerod": {
   "calls": 205,
   "maxCalls": 235,
   "kverts": 417,
   "maxKverts": 481,
+<<<<<<< origin/main
   "jsMs": 1.38
+=======
+  "jsMs": 1.5
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "sosnova": {
   "calls": 182,
   "maxCalls": 213,
   "kverts": 420,
   "maxKverts": 597,
+<<<<<<< origin/main
   "jsMs": 1.66
+=======
+  "jsMs": 1.75
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "izoard": {
   "calls": 161,
   "maxCalls": 189,
   "kverts": 476,
   "maxKverts": 560,
-  "jsMs": 1.56
+  "jsMs": 1.6
  },
  "pembrey": {
   "calls": 195,
   "maxCalls": 214,
   "kverts": 615,
   "maxKverts": 751,
+<<<<<<< origin/main
   "jsMs": 1.06
  },
  "kildare": {
@@ -152,202 +230,296 @@
   "kverts": 547,
   "maxKverts": 626,
   "jsMs": 0.86
+=======
+  "jsMs": 1.13
+ },
+ "kildare": {
+  "calls": 198,
+  "maxCalls": 222,
+  "kverts": 546,
+  "maxKverts": 644,
+  "jsMs": 0.93
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "sacalobra": {
   "calls": 212,
   "maxCalls": 234,
   "kverts": 759,
   "maxKverts": 880,
+<<<<<<< origin/main
   "jsMs": 1.98
+=======
+  "jsMs": 1.78
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "kotor": {
   "calls": 164,
   "maxCalls": 182,
   "kverts": 392,
   "maxKverts": 524,
+<<<<<<< origin/main
   "jsMs": 1.38
+=======
+  "jsMs": 1.4
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "bikernieki": {
   "calls": 182,
   "maxCalls": 219,
   "kverts": 389,
   "maxKverts": 497,
+<<<<<<< origin/main
   "jsMs": 0.96
+=======
+  "jsMs": 1.16
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "zandvoort": {
   "calls": 179,
   "maxCalls": 208,
   "kverts": 379,
   "maxKverts": 462,
+<<<<<<< origin/main
   "jsMs": 1.09
+=======
+  "jsMs": 1.38
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "santoantao": {
   "calls": 144,
   "maxCalls": 164,
   "kverts": 512,
   "maxKverts": 665,
+<<<<<<< origin/main
   "jsMs": 1.25
+=======
+  "jsMs": 1.48
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "gudauri": {
   "calls": 156,
   "maxCalls": 176,
   "kverts": 597,
   "maxKverts": 727,
+<<<<<<< origin/main
   "jsMs": 2.44
+=======
+  "jsMs": 2.52
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "ngorongoro": {
   "calls": 124,
   "maxCalls": 140,
   "kverts": 406,
   "maxKverts": 459,
+<<<<<<< origin/main
   "jsMs": 2.47
+=======
+  "jsMs": 2.57
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "medeu": {
   "calls": 159,
   "maxCalls": 204,
   "kverts": 559,
   "maxKverts": 656,
-  "jsMs": 1.52
+  "jsMs": 2.3
  },
  "ella": {
   "calls": 165,
   "maxCalls": 206,
   "kverts": 519,
   "maxKverts": 690,
+<<<<<<< origin/main
   "jsMs": 1.4
+=======
+  "jsMs": 1.82
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "llogara": {
   "calls": 166,
   "maxCalls": 189,
   "kverts": 514,
   "maxKverts": 555,
+<<<<<<< origin/main
   "jsMs": 2.72
+=======
+  "jsMs": 3.72
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "portomoniz": {
   "calls": 202,
   "maxCalls": 234,
   "kverts": 702,
   "maxKverts": 885,
-  "jsMs": 1.85
+  "jsMs": 1.87
  },
  "seoul": {
   "calls": 118,
   "maxCalls": 124,
   "kverts": 622,
   "maxKverts": 730,
-  "jsMs": 1.23
+  "jsMs": 0.95
  },
  "tuzla": {
   "calls": 162,
   "maxCalls": 211,
   "kverts": 509,
   "maxKverts": 620,
+<<<<<<< origin/main
   "jsMs": 2.72
+=======
+  "jsMs": 2.47
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "sepang": {
   "calls": 161,
   "maxCalls": 190,
   "kverts": 341,
   "maxKverts": 433,
+<<<<<<< origin/main
   "jsMs": 2.37
+=======
+  "jsMs": 2.23
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "lombok": {
   "calls": 186,
   "maxCalls": 205,
   "kverts": 476,
   "maxKverts": 571,
+<<<<<<< origin/main
   "jsMs": 1.04
+=======
+  "jsMs": 1.27
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "buriram": {
   "calls": 169,
   "maxCalls": 211,
   "kverts": 395,
   "maxKverts": 510,
+<<<<<<< origin/main
   "jsMs": 1.24
+=======
+  "jsMs": 1.15
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "sakhir": {
   "calls": 159,
   "maxCalls": 186,
   "kverts": 362,
   "maxKverts": 420,
+<<<<<<< origin/main
   "jsMs": 2.02
+=======
+  "jsMs": 2.59
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "lusail": {
   "calls": 144,
   "maxCalls": 176,
   "kverts": 249,
   "maxKverts": 335,
+<<<<<<< origin/main
   "jsMs": 2.41
+=======
+  "jsMs": 1.89
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "riohondo": {
   "calls": 174,
   "maxCalls": 226,
   "kverts": 350,
   "maxKverts": 435,
+<<<<<<< origin/main
   "jsMs": 2.04
+=======
+  "jsMs": 2.29
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "hakone": {
   "calls": 173,
   "maxCalls": 204,
   "kverts": 395,
   "maxKverts": 489,
+<<<<<<< origin/main
   "jsMs": 3.32
+=======
+  "jsMs": 4.02
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "killar": {
   "calls": 140,
   "maxCalls": 163,
   "kverts": 338,
   "maxKverts": 471,
+<<<<<<< origin/main
   "jsMs": 1.6
+=======
+  "jsMs": 2.11
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "luanda": {
   "calls": 106,
   "maxCalls": 124,
   "kverts": 224,
   "maxKverts": 295,
+<<<<<<< origin/main
   "jsMs": 0.88
+=======
+  "jsMs": 1.19
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "ujarras": {
   "calls": 140,
   "maxCalls": 166,
   "kverts": 436,
   "maxKverts": 541,
-  "jsMs": 2.5
+  "jsMs": 1.4
  },
  "ghoufi": {
   "calls": 132,
   "maxCalls": 161,
   "kverts": 457,
   "maxKverts": 587,
-  "jsMs": 1.85
+  "jsMs": 1.9
  },
  "cusco": {
   "calls": 133,
   "maxCalls": 149,
   "kverts": 444,
   "maxKverts": 526,
-  "jsMs": 2.67
+  "jsMs": 2.82
  },
  "mombasa": {
   "calls": 139,
   "maxCalls": 199,
   "kverts": 321,
   "maxKverts": 380,
-  "jsMs": 0.91
+  "jsMs": 1.37
  },
  "isalo": {
   "calls": 113,
   "maxCalls": 140,
   "kverts": 395,
   "maxKverts": 473,
+<<<<<<< origin/main
   "jsMs": 1.47
+=======
+  "jsMs": 1.49
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "portobelo": {
   "calls": 117,
   "maxCalls": 133,
   "kverts": 334,
   "maxKverts": 416,
+<<<<<<< origin/main
   "jsMs": 1.41
+=======
+  "jsMs": 1.85
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "eljem": {
   "calls": 120,
@@ -361,153 +533,214 @@
   "maxCalls": 142,
   "kverts": 271,
   "maxKverts": 363,
+<<<<<<< origin/main
   "jsMs": 1.23
+=======
+  "jsMs": 1.67
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "hiva": {
   "calls": 157,
   "maxCalls": 191,
   "kverts": 514,
   "maxKverts": 584,
-  "jsMs": 1.86
+  "jsMs": 1.25
  },
  "mapileng": {
   "calls": 116,
   "maxCalls": 137,
   "kverts": 455,
   "maxKverts": 510,
+<<<<<<< origin/main
   "jsMs": 2.06
+=======
+  "jsMs": 2.13
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "batangas": {
   "calls": 212,
   "maxCalls": 241,
   "kverts": 703,
   "maxKverts": 743,
+<<<<<<< origin/main
   "jsMs": 1.08
+=======
+  "jsMs": 1.24
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "quezaltepeque": {
   "calls": 207,
   "maxCalls": 231,
   "kverts": 433,
   "maxKverts": 550,
+<<<<<<< origin/main
   "jsMs": 1.73
+=======
+  "jsMs": 1.86
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "aguascalientes": {
   "calls": 172,
   "maxCalls": 197,
   "kverts": 466,
   "maxKverts": 605,
+<<<<<<< origin/main
   "jsMs": 1.32
+=======
+  "jsMs": 1.2
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "koli": {
   "calls": 139,
   "maxCalls": 246,
   "kverts": 627,
-  "maxKverts": 824,
-  "jsMs": 2.19
+  "maxKverts": 823,
+  "jsMs": 2.07
  },
  "kanaba": {
   "calls": 200,
   "maxCalls": 271,
   "kverts": 620,
   "maxKverts": 841,
+<<<<<<< origin/main
   "jsMs": 2.6
+=======
+  "jsMs": 2.55
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "tapini": {
-  "calls": 137,
-  "maxCalls": 148,
-  "kverts": 560,
-  "maxKverts": 596,
-  "jsMs": 0.54
+  "calls": 138,
+  "maxCalls": 149,
+  "kverts": 566,
+  "maxKverts": 601,
+  "jsMs": 0.51
  },
  "canaries": {
   "calls": 197,
   "maxCalls": 209,
   "kverts": 663,
   "maxKverts": 804,
+<<<<<<< origin/main
   "jsMs": 2.19
+=======
+  "jsMs": 2.97
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "savusavu": {
   "calls": 165,
   "maxCalls": 192,
   "kverts": 570,
   "maxKverts": 653,
+<<<<<<< origin/main
   "jsMs": 1.77
+=======
+  "jsMs": 1.44
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "koror": {
   "calls": 144,
   "maxCalls": 186,
   "kverts": 457,
   "maxKverts": 605,
+<<<<<<< origin/main
   "jsMs": 1.36
+=======
+  "jsMs": 1.05
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "vaoala": {
   "calls": 128,
   "maxCalls": 136,
   "kverts": 385,
   "maxKverts": 471,
-  "jsMs": 1.93
+  "jsMs": 1.17
  },
  "krasnahorka": {
   "calls": 113,
   "maxCalls": 121,
   "kverts": 502,
   "maxKverts": 580,
-  "jsMs": 1.82
+  "jsMs": 1.16
  },
  "trebevic": {
   "calls": 136,
   "maxCalls": 150,
   "kverts": 364,
   "maxKverts": 425,
-  "jsMs": 1.71
+  "jsMs": 1.44
  },
  "chamarel": {
+<<<<<<< origin/main
   "calls": 155,
   "maxCalls": 209,
   "kverts": 595,
   "maxKverts": 774,
   "jsMs": 2.5
+=======
+  "calls": 160,
+  "maxCalls": 214,
+  "kverts": 573,
+  "maxKverts": 740,
+  "jsMs": 1.4
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "tatev": {
   "calls": 147,
   "maxCalls": 186,
   "kverts": 447,
   "maxKverts": 508,
-  "jsMs": 2.02
+  "jsMs": 1.34
  },
  "giza": {
   "calls": 74,
   "maxCalls": 91,
   "kverts": 202,
   "maxKverts": 215,
+<<<<<<< origin/main
   "jsMs": 0.76
+=======
+  "jsMs": 1.01
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "envalira": {
   "calls": 121,
   "maxCalls": 130,
   "kverts": 441,
   "maxKverts": 482,
+<<<<<<< origin/main
   "jsMs": 1.23
+=======
+  "jsMs": 1.35
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "cpalace": {
   "calls": 186,
   "maxCalls": 214,
   "kverts": 526,
   "maxKverts": 625,
+<<<<<<< origin/main
   "jsMs": 2.13
+=======
+  "jsMs": 2.26
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "medvode": {
   "calls": 120,
   "maxCalls": 135,
   "kverts": 506,
   "maxKverts": 771,
+<<<<<<< origin/main
   "jsMs": 2.29
+=======
+  "jsMs": 2.54
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "marrakesh": {
   "calls": 161,
   "maxCalls": 204,
   "kverts": 660,
   "maxKverts": 772,
+<<<<<<< origin/main
   "jsMs": 0.89
  },
  "hafit": {
@@ -516,41 +749,71 @@
   "kverts": 529,
   "maxKverts": 749,
   "jsMs": 1.42
+=======
+  "jsMs": 0.97
+ },
+ "hafit": {
+  "calls": 108,
+  "maxCalls": 132,
+  "kverts": 480,
+  "maxKverts": 673,
+  "jsMs": 1.23
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "kudowa": {
   "calls": 135,
   "maxCalls": 145,
   "kverts": 474,
   "maxKverts": 572,
+<<<<<<< origin/main
   "jsMs": 1.54
+=======
+  "jsMs": 1.5
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "london": {
   "calls": 109,
   "maxCalls": 140,
   "kverts": 285,
   "maxKverts": 316,
+<<<<<<< origin/main
   "jsMs": 0.69
+=======
+  "jsMs": 0.75
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "dades": {
   "calls": 110,
   "maxCalls": 132,
   "kverts": 243,
   "maxKverts": 285,
+<<<<<<< origin/main
   "jsMs": 2.03
+=======
+  "jsMs": 1.97
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "furka": {
   "calls": 133,
   "maxCalls": 167,
   "kverts": 346,
   "maxKverts": 470,
+<<<<<<< origin/main
   "jsMs": 1.15
+=======
+  "jsMs": 1.5
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "irishtown": {
   "calls": 150,
   "maxCalls": 166,
   "kverts": 550,
   "maxKverts": 655,
+<<<<<<< origin/main
   "jsMs": 1.27
+=======
+  "jsMs": 0.81
+>>>>>>> origin/zbirna/lesk-makadam-2512
  },
  "gneca-nring": {
   "cars": 101,
@@ -560,7 +823,11 @@
   "maxKverts": 464,
   "seen": 0.05,
   "seenTop": 0.25,
+<<<<<<< origin/main
   "jsMs": 3.67,
+=======
+  "jsMs": 4.69,
+>>>>>>> origin/zbirna/lesk-makadam-2512
   "quiet": 89
  },
  "gneca-spa": {
@@ -571,7 +838,11 @@
   "maxKverts": 537,
   "seen": 0.07,
   "seenTop": 0.78,
+<<<<<<< origin/main
   "jsMs": 2.29,
+=======
+  "jsMs": 2.59,
+>>>>>>> origin/zbirna/lesk-makadam-2512
   "quiet": 89
  },
  "gneca-killar": {
@@ -582,7 +853,11 @@
   "maxKverts": 407,
   "seen": 1.3,
   "seenTop": 2.5,
+<<<<<<< origin/main
   "jsMs": 2.02,
+=======
+  "jsMs": 1.89,
+>>>>>>> origin/zbirna/lesk-makadam-2512
   "quiet": 49
  },
  "newmap": {
@@ -597,15 +872,26 @@
   "maxCalls": 228,
   "kverts": 414,
   "maxKverts": 513,
+<<<<<<< origin/main
   "jsMs": 3.82,
   "jsMs1": 0.71,
   "cars": 66,
   "x": 5.42,
+=======
+  "jsMs": 3.41,
+  "jsMs1": 0.51,
+  "cars": 66,
+  "x": 6.66,
+>>>>>>> origin/zbirna/lesk-makadam-2512
   "limits": {
    "maxCalls": 256,
    "maxKverts": 584,
    "cars": 70.3,
+<<<<<<< origin/main
    "x": 7.59
+=======
+   "x": 9.32
+>>>>>>> origin/zbirna/lesk-makadam-2512
   }
  },
  "izjema-gneca-spa-visoka": {
@@ -620,13 +906,13 @@
   "maxCalls": 159,
   "kverts": 477,
   "maxKverts": 595,
-  "jsMs": 1.98
+  "jsMs": 1.29
  },
  "zurich": {
   "calls": 135,
   "maxCalls": 163,
   "kverts": 486,
   "maxKverts": 628,
-  "jsMs": 0.82
+  "jsMs": 0.61
  }
 }
