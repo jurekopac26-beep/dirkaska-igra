@@ -281,3 +281,25 @@ Iz `tests/browser/koli.test.mjs` so zato izpuščena preverjanja teh dveh stvari
 | največ oglišč | 823 tisoč | 752 tisoč | 926 tisoč |
 
 Potek, širine in podlaga imajo enak prstni odtis kot `main`; vseh 7 voženj v `golden` je enakih. Rdeča je primerjava sveta z golden (`browser/world.test.mjs`): 874 mrež namesto 821, pričakovano zaradi novega videza; osveži jo Združevanje. `browser/cesta.test.mjs` pade pri stranskih cestah z enakimi vrednostmi kot na `main`.
+
+## Videz5: steptan sneg, marčevsko sonce, barja, grmičevje (26. 12. 2026, naloga K638)
+
+Samo videz: potek, širina in vožnja so nespremenjeni.
+
+| kaj | vir in licenca | zdaj v igri |
+|---|---|---|
+| cesta | Väylävirasto, »Maanteiden talvihoito« 35/2023 (tanek steptan sneg v nižjih zimskih razredih; samo sklic, licenca ni preverjena); `docs/odlocitve.md` (steptan sneg na nordijskih cestah) | steptan sneg s kolesnicami v materialu ceste, ob prehodih za pešce očiščeno; brez krp in razpok v asfaltu (`roadWear: 0`); lega in globina kolesnic sta **ocena** |
+| sonce | izračun lege sonca za 63° S marca okoli poldneva | 25° visoko, azimut 205° (prej 48° na severozahodu, kar tam ni mogoče); barve svetlobe in meglice so **ocena** |
+| barja ob cesti | OSM © OpenStreetMap contributors, ODbL: way 665921375, 665922790, 665922788, 665921365 (`natural=wetland`) | 225 zakrnelih borov; gostota, višina in mesta dreves so **ocena** |
+| grmičevje | OSM, ODbL: way 1193782378, 965431977 (`natural=scrub`) | 174 mladih brez; gostota, višina in mesta so **ocena** |
+
+| meritev (telefon, grafika NIZKA) | prejšnji krog | ta veja |
+|---|---|---|
+| največ klicev risanja | 262 | 261 |
+| največ oglišč | 752 tisoč | 749 tisoč |
+| povprečje klicev | | 144 |
+| povprečje oglišč | | 531 tisoč |
+
+**Slike** prej in potem: veja `slike/koli-videz5-2612`, mapa `koli-videz5/`; uporabnikov »ok« še ni potrjen.
+
+**Testi** (oddaja K638): `test:related` 25 od 25; `koli`, `cesta`, `sever`, `ograje`, `perf`, `world2`, `ljudje` zeleni; `golden --only=koli` 7 od 7 enakih. `world` je rdeč samo proti goldnu (861 mrež), pričakovano. `gfx` zahteva `koli` v `NO_WEAR` (`tests/browser/gfx.test.mjs`), ker na snegu ni obrabljenega asfalta.
