@@ -1164,9 +1164,13 @@
     const cell = (k) => { const u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8; return [v1 - 1 / 8, v1, u0, u0 + 1 / 8]; };   // a small sign of the second atlas
     const arch = (s, rowK, postCol, beamCol) => {   // gantry over the road: two posts at the barriers, a beam, a board both ways; returns [x, y, z, i]
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = T.bl[i] + 0.9, L2 = T.br[i] + 0.9, g = scen.get(x, z), hd = T.hd[i];
-      box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol); hold(x - nx * L1, z - nz * L1, 0.3); hold(x + nx * L2, z + nz * L2, 0.3);
-      const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
-      const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
+      hold(x - nx * L1, z - nz * L1, 0.3); hold(x + nx * L2, z + nz * L2, 0.3);
+      if (TB) TB.frame(rowK, i);
+      else {
+        box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol);
+        const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
+        const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
+      }
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || fans[Math.floor(R() * fans.length)] }, 1);
@@ -1183,6 +1187,8 @@
     const carCols = L.cars;
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
+    const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, words: { start: 'START', finish: 'FINISH' }, alts: cpAlt,   // (the frames over the road: js/world-table.js; null = the plain ones below)
+      top: (i, sd, d) => { const v = vergeAt(i, sd, d); return v > -8 ? T.hy[i] + v : caGround(T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d); } }) : null;
 
     // a hipped roof over the box L x D turned by rot, its eaves at y: the ridge along L (L - D long; a pyramid on a square), the far slopes a shade darker
     const hipRoof = (g, cx, y, cz, L, D, h, rot, col) => {
@@ -1306,10 +1312,12 @@
     /* ---- START: gantry with the start lights, the timing hut, pennants along the grid, the road closed behind it ---- */
     {
       const [x, y, z, i] = arch(sStart, 0, [0.2, 0.22, 0.26], [0.14, 0.15, 0.18]), nx = T.nx[i], nz = T.nz[i];
-      box(scen.get(x, z), x, y + 6.75, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);
-      const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.3, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
-      out.dyn.lights = lights;
+      if (!TB) {   // (TB: its panel with the five lamps, out.dyn.lights set by World.table.finish)
+        box(scen.get(x, z), x, y + 6.75, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);
+        const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+        for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.3, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
+        out.dyn.lights = lights;
+      }
       const [hx, hz] = onSide(sStart - 5, -1, 3.2), gh = scen.get(hx, hz); hold(hx, hz, 2.2);   // the timing hut
       let hlo = 1e9, hy = -1e9; { const c = Math.cos(T.hd[i]), s = Math.sin(T.hd[i]); for (const [u, v] of [[-2, -1.4], [2, -1.4], [2, 1.4], [-2, 1.4], [0, 0]]) { const y = caGround(hx + c * u - s * v, hz + s * u + c * v); hlo = Math.min(hlo, y); hy = Math.max(hy, y); } }
       if (FROZEN) hy = caGround(hx, hz); else hy += 0.15;   // (Hải Vân, Sogeri, Irishtown, frozen: as before; the others: its floor just over the highest corner, its walls down into the ground: it never floats over a slope, no tall base under it)

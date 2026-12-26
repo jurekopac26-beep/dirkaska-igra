@@ -8329,6 +8329,7 @@ const Render = (function () {
       if (!vis || fxm) particles.mute = sparkP.mute = glows.mute = false;
     }
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
+    if (world && world.table) world.table.glow(glows, streaks, wk, todK, cam);   // (the start lamps and the floodlights of the frames over the road: js/world-table.js)
     glows.end();
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
       const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl;

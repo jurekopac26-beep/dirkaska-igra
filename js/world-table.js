@@ -118,7 +118,7 @@
     start: (g, W, H, R, O) => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const s = H / 6; chequer(g, 0, 0, 3, 6, s); chequer(g, W - 3 * s, 0, 3, 6, s); text(g, O.words.start, W / 2, H / 2, H * 0.62, W - 6 * s - 50, SRED); worn(g, W, H, R, 1, 82); },
     finish: (g, W, H, R, O) => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const s = H / 6; chequer(g, 0, 0, 6, 6, s); chequer(g, W - 6 * s, 0, 6, 6, s); text(g, O.words.finish, W / 2, H / 2, H * 0.62, W - 12 * s - 40, INK); worn(g, W, H, R, 1, 82); },
     cp: (g, W, H, R, O, k) => { const b = W * 0.385; g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.fillStyle = BLUE; g.fillRect(0, 0, b, H); g.fillStyle = '#e8b21c'; g.fillRect(b, 0, 12, H);
-      text(g, O.words.cp ? O.words.cp(k) : 'CP' + (k + 1), b / 2, H / 2, H * 0.62, b - 50, '#fff'); text(g, O.alts[k], b + 12 + (W - b - 12) / 2, H / 2, H * 0.56, W - b - 72, INK); worn(g, W, H, R, 1, 82); },
+      text(g, 'CP' + (k + 1), b / 2, H / 2, H * 0.62, b - 50, '#fff'); text(g, O.alts[k], b + 12 + (W - b - 12) / 2, H / 2, H * 0.56, W - b - 72, INK); worn(g, W, H, R, 1, 82); },
     name: (g, W, H, R, O) => { const [t, bg, fg, st] = O.name; g.fillStyle = bg; g.fillRect(0, 0, W, H); if (st) { g.fillStyle = st; g.fillRect(0, H * 0.88, W, H * 0.12); } text(g, t, W / 2, H * (st ? 0.45 : 0.5), H * 0.6, W - 120, fg); sheet(g, W, H, R, 1, 245); },
   };
   const atlas = (cells, O, lo) => {   // shelves of cells; whatever does not fit is made a little smaller
