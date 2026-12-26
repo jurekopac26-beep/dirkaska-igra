@@ -297,7 +297,7 @@
   // the small plants of the banks and the verge: 0 grass with a fern, 1 a bush over ferns, 2 what hangs over the edge of a rock (its front to +z) with
   // grass on the edge and houseleeks below, 3 the low grass by the asphalt, 4 ferns on a steep face
   function tuftGeo(kind) {
-    const b = new Cards(1, 1), R = rng(5341 + kind), gr = [0.32, 0.43, 0.18], fe = [0.215, 0.335, 0.125], bu = [0.2, 0.29, 0.135];
+    const b = new Cards(1, 1), R = rng(5341 + kind), gr = [0.2, 0.325, 0.19], fe = [0.215, 0.335, 0.125], bu = [0.2, 0.29, 0.135];
     const put = (a, r, y, w, h, e, c, tl, s0 = 0.72, s1 = 1.12) => { const C = Math.cos(tl), X = Math.cos(a), Z = Math.sin(a); b.card([X * (r - h * Math.sin(tl)), y + h * C, Z * (r - h * Math.sin(tl))], [X * C, Math.sin(tl), Z * C], w, h, (R() - 0.5) * 0.16, e, vary(c, R, 0.1), s0, s1, [0, -0.8, 0], 0.5, R() < 0.5); };
     if (kind === 0) { for (let i = 0; i < 3; i++) put(i * 2.09 + R(), 0.06, -0.06, 0.42 + R() * 0.1, 0.3 + R() * 0.12, CE.grass[i % 2], gr, -0.12 - R() * 0.3); put(4, 0.12, -0.05, 0.46, 0.26, CE.fern, fe, -0.55); }
     if (kind === 1) { for (let i = 0; i < 5; i++) put(i * 1.257 + R() * 0.4, 0.3, 0.02 + (i % 2) * 0.3, 0.62, 0.5, CE.shrub, bu, 0.25, 0.6, 1.1); put(1, 0, 0.55, 0.55, 0.4, CE.shrub, bu, 0.5, 0.9, 1.2); put(0.6, 0.5, -0.05, 0.5, 0.26, CE.fern, fe, -0.6); put(3.4, 0.5, -0.05, 0.5, 0.26, CE.fern, fe, -0.6); }
@@ -331,7 +331,7 @@
           'vec3 pmN = normalize( cross( dFdx( vPmP ), dFdy( vPmP ) ) ); if ( pmT.g < 0.995 || pmA > 1.2 ) pmA *= smoothstep( 0.05, 0.3, abs( dot( pmN, normalize( vPmP ) ) ) );',   // (a card seen from its edge fades, so none stands out as a blade)
           'pmA = clamp( ( pmA - 0.5 ) / max( fwidth( pmA ), 0.001 ) + 0.5, 0.0, 1.0 ); if ( pmA < 0.2 ) discard; diffuseColor.a = pmA;',
           'diffuseColor.rgb *= pmT.r / ' + AMEAN.toFixed(3) + ' * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );'].join('\n'))
-        .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( 0.2, 0.19, 0.13 );\n#endif')
+        .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( 0.62, 0.6, 0.38 );\n#endif')
         .replace('reflectedLight.directDiffuse = ( gl_FrontFacing ) ? vLightFront : vLightBack;', 'reflectedLight.directDiffuse = vLightFront + vLightBack * 0.28;');
     };
     m.extensions = { derivatives: true }; m.alphaToCoverage = true; m.customProgramCacheKey = () => 'ouCut-pmT'; m.name = 'pmTree'; return m;
@@ -575,6 +575,24 @@
     }
     if (!out.ownTex.includes(RT)) out.ownTex.push(RT); return RT;
   }
+  // the banks, for the ground's shader and the one of the strips by the road alike (n: the world normal, y: the height, t: the picture's sample, w: how much is
+  // free of snow): past about 40 degrees the earth shows, then the basalt of the cut face, in patches some metres across with a ragged edge; seen from the
+  // side, the flows level across the whole slope. pmBo: what the sunny ground before a steep face throws back on it, most where the face is turned from the
+  // sun; it comes and goes with the sun's own colour, so in the rain there is none
+  const BANK = (n, y, t, w) => [
+    '    vec3 pmNw = ' + n + '; float pmSl = 1.0 - pmNw.y;',
+    '    float pmK = ( pmSl - 0.3 ) * 4.0 + ( texture2D( map, vUv * 0.16 + vec2( 0.57, 0.23 ), 3.5 ).b - 0.3 ) * 1.6 + ( 0.42 - ' + t + '.g ) * 0.9;',
+    '    pmAm = 1.1 + 0.7 * smoothstep( 0.1, 0.4, pmSl );',
+    '    #if NUM_DIR_LIGHTS > 0', '    vec3 pmLw = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;',
+    '    pmBo = directionalLights[ 0 ].color * vec3( 1.02, 0.93, 0.7 ) * smoothstep( 0.03, 0.36, pmSl ) * ( 1.0 - 0.8 * clamp( dot( pmNw, pmLw ) * 1.6, 0.0, 1.0 ) );', '    #endif',
+    '    if ( pmK > -0.4 ) {',
+    '      float pmY = ' + y + ' * 0.0625 + pmQ * 0.3; vec3 pmF = mix( texture2D( pmRk, vec2( vUv.x * 0.625, pmY ) ).rgb, texture2D( pmRk, vec2( vUv.y * 0.625 + 0.37, pmY ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
+    '      vec3 pmC = mix( mix( vec3( 0.36, 0.36, 0.37 ), vec3( 0.46, 0.4, 0.345 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.56, 0.37, 0.255 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.3 + 1.75 * pmF.r );',
+    '      pmC = mix( pmC, mix( vec3( 0.215, 0.315, 0.125 ), vec3( 0.37, 0.43, 0.17 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
+    '      diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.3 + ' + t + '.r ), 0.75 * smoothstep( -0.4, 0.0, pmK ) * ' + w + ' );',
+    '      diffuseColor.rgb = mix( diffuseColor.rgb, pmC, smoothstep( 0.0, 0.22, pmK + ( pmF.r - 0.5 ) * 0.5 ) * ' + w + ' );',
+    '    }'].join('\n');
+  const BLIT = ['reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', 'reflectedLight.indirectDiffuse = ( reflectedLight.indirectDiffuse * pmAm + pmBo ) * BRDF_Diffuse_Lambert( diffuseColor.rgb );'];
   function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
     const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
     m.map = groundTex(out); rockTex(out);
@@ -584,24 +602,11 @@
         '  float pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b, pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * smoothstep( 0.1, 0.24, pmQ );',   // (the bare patches come in groups: as PATCHY)
         '  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );',
         '  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );',
-        // the banks: past about 40 degrees the earth shows, then the basalt of the cut face, in patches some metres across with a ragged edge; seen from the
-        // side, the flows level across the whole slope; a bank in the shade still has the light of the open sky before it
-        '  if ( pkSc < 0.5 ) {',
-        '    vec3 pmNw = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float pmSl = 1.0 - pmNw.y;',
-        '    float pmK = ( pmSl - 0.3 ) * 4.0 + ( texture2D( map, vUv * 0.16 + vec2( 0.57, 0.23 ), 3.5 ).b - 0.3 ) * 1.6 + ( 0.42 - pkT.g ) * 0.9;',
-        '    pmAm = 1.1 + 0.9 * smoothstep( 0.1, 0.4, pmSl );',
-        '    #if NUM_DIR_LIGHTS > 0', '    pmBo = directionalLights[ 0 ].color * vec3( 0.4, 0.36, 0.26 ) * smoothstep( 0.04, 0.4, pmSl );', '    #endif',
-        '    if ( pmK > -0.4 ) {',
-        '      float pmY = vPkY * 0.0625 + pmQ * 0.3; vec3 pmF = mix( texture2D( pmRk, vec2( vUv.x * 0.625, pmY ) ).rgb, texture2D( pmRk, vec2( vUv.y * 0.625 + 0.37, pmY ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
-        '      vec3 pmC = mix( mix( vec3( 0.32, 0.325, 0.34 ), vec3( 0.42, 0.37, 0.32 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.52, 0.345, 0.24 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.3 + 1.75 * pmF.r );',
-        '      pmC = mix( pmC, mix( vec3( 0.21, 0.32, 0.115 ), vec3( 0.42, 0.48, 0.18 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
-        '      diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.3 + pkT.r ), 0.75 * smoothstep( -0.4, 0.0, pmK ) * ( 1.0 - pkW ) );',
-        '      diffuseColor.rgb = mix( diffuseColor.rgb, pmC, smoothstep( 0.0, 0.22, pmK + ( pmF.r - 0.5 ) * 0.5 ) * ( 1.0 - pkW ) );',
-        '    }',
-        '  }'].join('\n') + '\n' + at).replace('reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', 'reflectedLight.indirectDiffuse = ( reflectedLight.indirectDiffuse * pmAm + pmBo ) * BRDF_Diffuse_Lambert( diffuseColor.rgb );');
+        '  if ( pkSc < 0.5 ) {', BANK('normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz )', 'vPkY', 'pkT', '( 1.0 - pkW )'),
+        '  }'].join('\n') + '\n' + at).replace(...BLIT);
       if (!/pmAm \+ pmBo/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm2'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm3'; m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -609,17 +614,21 @@
     const g = GMEAN.toFixed(3);
     m.map = GT;
     m.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', [
-        'vec4 pmT = texture2D( map, vUv ); float pmE = 0.0;',
+      sh.uniforms.pmRk = { value: RT };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmN = objectNormal; vPmY = position.y;');
+      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <map_fragment>', [
+        'vec4 pmT = texture2D( map, vUv ); float pmE = 0.0, pmAm = 1.0, pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b; vec3 pmBo = vec3( 0.0 );',
         'diffuseColor.rgb *= pmT.r * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + g + ', 0.55 ) * ' + (GRIT / GMEAN).toFixed(3) + ';',
         'diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pmT.r ), pmT.b * 0.9' + PATCHY + ' );',
+        '{', BANK('normalize( vPmN )', 'vPmY', 'pmT', '1.0'), '}',
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 pmL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pmO = vec2( pmL.x, -pmL.z ); float pmOl = length( pmO );',
         '  pmE = ( pmT.g - texture2D( map, vUv + pmO / max( pmOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pmOl / max( pmL.y, 0.2 ), 2.5 );',
         '#endif'].join('\n'))
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );');
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );').replace(...BLIT);
+      if (!/pmAm \+ pmBo/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm2'; m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
@@ -967,7 +976,7 @@
     // the small plants: by the asphalt a low tuft here and there, beyond the barrier grass, ferns and bushes in patches, denser by the road, ferns on the
     // steep faces, on the rock ledges what hangs over the edge. Inside the barriers nothing over 35 cm. On their own numbers
     {
-      const K = [0, 1, 2, 3, 4].map(k => new IChunks(tuftGeo(k), matT, 128)), RG = rng(LOOK.seed + 113), views = marks.filter(m => m[0] === 'view'), DS = 0.45 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
+      const K = [0, 1, 2, 3, 4].map(k => new IChunks(tuftGeo(k), matT, 128)), RG = rng(LOOK.seed + 113), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
       for (let s = Math.max(4, T.startS - 110); s < Math.min(T.len - 5, sFin + 190); s += DS) {
         const i = T.idx(s);
         for (const side of [-1, 1]) {
