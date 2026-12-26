@@ -326,7 +326,52 @@
   }
 
   // ================================================================ maska: the grille between the head lamps, in place of the stock one
-  function maska(K, n, m) {
+  // The three on sale differ in size, depth and pattern: a flush racing mesh in a thin frame; a thick chrome frame with slats that stand
+  // out; the largest, deep carbon with upright blades and a lit edge. MASKR: the cars whose stock grille is larger than the mount's room
+  // [width, height, how much higher its middle, its corners' share].
+  const MASKR = { kuna: [1.28, 0.21], zmaj: [0.88, 0.225], blisk: [0.25, 0.37, 0, 1.6], lisica: [0.66, 0.125], goljat: [1.24, 0.4], plimuzina: [0.77, 0.12], skorpijon: [0.44, 0.115], panter: [0.67, 0.038] };
+  function grille(K, L, m, M) {
+    const [RW, RH, up, cs] = (M && MASKR[M.id]) || [m.w, m.h], big = Math.min(2, Math.max(1, RH / 0.3)), HOLE = [0.03, 0.03, 0.035], yc = m.yc + (up || 0);
+    const a = RW / 2 + [0.008, 0.015, 0.022][L] * big, b = RH / 2 + [0.007, 0.022, 0.037][L] * big, d = [0.012, 0.045, 0.076][L] * big, bk = [0.003, 0.018, 0.026][L];   // (bk: the dark back's place, over a stock badge)
+    const t = Math.min(b * 0.32, [0.012, 0.028, 0.042][L] * big);
+    const pt = ([z, y], off) => [m.x - (yc + y - m.y0) * m.lean + off, yc + y, z], fw = [1, 0, 0];
+    // the outline: a rectangle, its corners cut (top and bottom: how high; how far in)
+    const oct = (e) => { const A = a - e, B = b - e, [h0, w0, h1, w1] = [[0.3, 0.3, 0.3, 0.3], [0.45, 0.45, 0.9, 1.2], [0.6, 0.5, 0.95, 0.75]][L], c = (k) => Math.min(k * (cs || 1) * B, B * 1.2, A * 0.5);
+      return [[A, B - c(h0)], [A - c(w0), B], [c(w0) - A, B], [-A, B - c(h0)], [-A, c(h1) - B], [c(w1) - A, -B], [A - c(w1), -B], [A, c(h1) - B]]; };
+    const ring = (o, i, xo, xi, col) => { for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; fc(K, [pt(o[k], xo), pt(o[j], xo), pt(i[j], xi), pt(i[k], xi)], col, fw); } };
+    const wall = (o, x0, x1, col, s) => { for (let k = 0; k < 8; k++) { const j = (k + 1) % 8, dz = o[j][0] - o[k][0], dy = o[j][1] - o[k][1];
+      fc(K, [pt(o[k], x0), pt(o[j], x0), pt(o[j], x1), pt(o[k], x1)], col, [0, -dz * -s, -dy * s]); } };
+    // the opening's half width at a height, its top and foot at a width
+    const I = oct(t), zAt = (y) => { let z = 0; for (let k = 0; k < 8; k++) { const p = I[k], q = I[(k + 1) % 8], lo = Math.min(p[1], q[1]), hi = Math.max(p[1], q[1]); if (y < lo - 1e-9 || y > hi + 1e-9) continue;
+        z = Math.max(z, hi - lo < 1e-6 ? Math.max(p[0], q[0]) : p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])); } return z; };
+    const yAt = (z, s) => { const Z = Math.abs(z), p = I[s > 0 ? 0 : 7], q = I[s > 0 ? 1 : 6]; return Z <= q[0] ? q[1] : q[1] + (p[1] - q[1]) * (Z - q[0]) / Math.max(1e-6, p[0] - q[0]); };
+    fc(K, I.map((p) => pt(p, bk)), HOLE, fw);
+    if (L === 0) {   // mrežasta
+      wall(oct(0), -0.02, d, BP, 1); ring(oct(0), I, d, d, BP);
+      const H = I[1][1] - I[6][1], st = Math.max(0.042, H / 5, (I[0][0] * 2 + H) / 26), w = st * 0.17, col = [0.3, 0.305, 0.32];
+      for (const s of [1, -1]) for (let c = -Math.ceil((I[0][0] + H / 2) / st) * st; c <= I[0][0] + H / 2; c += st) {   // z = c + s * y, cut to the opening
+        let y0 = I[6][1], y1 = I[1][1]; const steps = 24; const inside = (y) => Math.abs(c + s * y) <= zAt(y);
+        let p = null, q = null; for (let i = 0; i <= steps; i++) { const y = y0 + (y1 - y0) * i / steps; if (inside(y)) { if (p === null) p = y; q = y; } }
+        if (p === null || q - p < H * 0.12) continue;
+        fc(K, [pt([c + s * p - w * 0.7, p], 0.006), pt([c + s * p + w * 0.7, p], 0.006), pt([c + s * q + w * 0.7, q], 0.006), pt([c + s * q - w * 0.7, q], 0.006)], col, fw); }
+    } else if (L === 1) {   // kromirana
+      const C = K.chrome, Cd = [C[0] * 0.72, C[1] * 0.72, C[2] * 0.75], mid = oct(t * 0.5);
+      wall(oct(0), -0.02, d * 0.55, Cd, 1); ring(oct(0), mid, d * 0.55, d, C); ring(mid, I, d, d * 0.6, Cd); wall(I, bk, d * 0.6, Cd, -1);
+      const H = I[1][1] - I[6][1], k = Math.max(1, Math.min(5, Math.round(H / (0.042 * big)))), th = Math.min(0.02 * big, H / k * 0.45);
+      for (let i = 0; i < k; i++) { const y = I[6][1] + H * (i + 0.5) / k, z = zAt(y), y0 = y - th / 2, y1 = y + th / 2, x = d * 0.8;
+        fc(K, [pt([-z, y0], x), pt([z, y0], x), pt([z, y1], x), pt([-z, y1], x)], C, fw);
+        fc(K, [pt([-z, y1], x), pt([z, y1], x), pt([z, y1], bk), pt([-z, y1], bk)], Cd, [0, 1, 0]); fc(K, [pt([-z, y0], x), pt([z, y0], x), pt([z, y0], bk), pt([-z, y0], bk)], Cd, [0, -1, 0]); }
+    } else {   // suhi karbon s svetlobo
+      const F = [0.2, 0.205, 0.22], Fd = [0.13, 0.135, 0.15], e = Math.min(0.012 * big, t * 0.4), J = oct(t - e);
+      wall(oct(0), -0.02, d * 0.8, Fd, 1); ring(oct(0), J, d * 0.8, d, F); ring(J, I, d + 0.0005, d - 0.002, ICE); wall(I, bk, d - 0.002, Fd, -1);
+      const Z = I[0][0], k = Math.max(3, Math.min(15, Math.round(Z * 2 / (0.066 * big)))), th = 0.012 * big, x = d * 0.82;
+      for (let i = 0; i < k; i++) { const z = Z * ((i + 0.5) / k * 2 - 1), y0 = yAt(z, -1), y1 = yAt(z, 1);
+        fc(K, [pt([z - th / 2, y0], x), pt([z + th / 2, y0], x), pt([z + th / 2, y1], x), pt([z - th / 2, y1], x)], F, fw);
+        for (const s of [-1, 1]) fc(K, [pt([z + s * th / 2, y0], x), pt([z + s * th / 2, y1], x), pt([z + s * th / 2, y1], bk), pt([z + s * th / 2, y0], bk)], Fd, [0, 0, s]); }
+    }
+  }
+  function maska(K, n, m, M) {
+    if (n === 3 || n === 6 || n === 16) return K.at(m.x - (m.yc - m.y0) * m.lean, m.yc, 0, () => grille(K, [3, 6, 16].indexOf(n), m, M));   // (one piece: all of it leaves with the part its middle sits on, as the stock one)
     const P = K.paint, xAt = (y) => m.x - (y - m.y0) * m.lean, YC = m.yc, fw = [1, 0, 0];
     // a polygon on the face [[z, y] ...], off in front of it
     const f = (pts, col, off) => fc(K, pts.map(([z, y]) => [xAt(y) + off, y, z]), col, fw);
@@ -357,10 +402,8 @@
     switch (n) {
       case 1: open(W0 * 0.98, Hs, null, BP, 0.01); diamond(0.05, 0.006, [0.13, 0.13, 0.14]); break;                       // črna mreža (slim)
       case 2: open(W0 * 0.96, H0 * 0.8, [0.14, 0.14, 0.15], BP, 0.012); comb(CR, HOLE); break;         // satasta
-      case 3: open(W0 * 0.96, H0 * 0.8, null, BP, 0.012); square(K.hi ? 12 : 8, K.hi ? 5 : 4, 0.005, [0.2, 0.2, 0.21]); break;   // mrežasta
       case 4: open(W0 * 0.98, H0 * 0.7, null, [0.02, 0.02, 0.022], 0.012); slats(3, 0.018, [0.035, 0.035, 0.04], [0.32, 0.33, 0.36]); break;   // sijajno črna
       case 5: open(W0 * 0.96, H0 * 0.8, null, AL, 0.012); diamond(0.045, 0.007, AL); break;                               // aluminijasta mreža
-      case 6: open(W0 * 0.98, H0 * 0.8, null, K.chrome, 0.014); slats(4, 0.016, K.chrome); break;                         // kromirana
       case 7: open(W0 * 0.96, H0 * 0.8, null, K.chrome, 0.01); square(K.hi ? 14 : 9, K.hi ? 6 : 4, 0.006, [0.86, 0.87, 0.9]); break;   // nerjaveča mreža
       case 8: open(W0 * 0.98, H0 * 0.8, null, P, 0.016); slats(3, 0.016, P); break;                                      // v barvi avta
       case 9: open(W0 * 0.96, H0 * 0.8, null, CF2, 0.02); diamond(0.045, 0.006, [0.13, 0.13, 0.14]); break;               // karbonski okvir
@@ -370,8 +413,6 @@
       case 13: open(W0 * 0.96, H0 * 0.8, CFD, CFD, 0.016); comb(CR, HOLE); break;   // suhi karbon
       case 14: open(W0 * 0.98, Hs, null, ICE, 0.006); diamond(0.05, 0.006, [0.13, 0.13, 0.14]); break;                    // s svetlečim robom (a slim one, its edge lit)
       case 15: open(W0, H0, null, CFD, 0.012); square(K.hi ? 8 : 6, 3, 0.008, CFD); break;   // suhi karbon, dirkalna (the widest opening)
-      case 16: open(W0 * 0.96, H0 * 0.8, CFD, CFD, 0.016); comb(CR, HOLE);   // suhi karbon s svetlobo
-        rect(G.z0, G.y0 - 0.004, G.z1, G.y0, ICE, 0.0095); break;
     }
   }
 
