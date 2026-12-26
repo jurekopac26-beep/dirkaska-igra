@@ -1,6 +1,7 @@
 // Katu-Jaryk: the ways that leave the road (js/world-katu-obcestje.js, docs/proge/katu.md »Poti ob cesti«): the seven passing places on the hairpins'
-// outside, the car tracks, footpaths and the road under construction. In Node, with the game's track and three.js and a stand-in for World.api
-// and for the world's builder: what is laid lies beside the road, never over it, and the trees on a line are taken out of the picture.
+// outside, the car tracks, footpaths and the two ends of the new road under construction, and the loose stones along the road. In Node, with the
+// game's track and three.js and a stand-in for World.api and for the world's builder: what is laid lies beside the road, never over it, the new
+// road's ends are in the road's own gravel, and the trees on a line are taken out of the picture.
 //   node tests/katu-obcestje.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -25,17 +26,20 @@ const World = { api: { GB, clamp, lerp, sstep: (a, b, x) => { const t = clamp((x
   ext: { goreRob: rob, katu() { World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, bad: (x, z) => x > 700 }); return 'katu'; } } };
 new Function('World', 'THREE', fs.readFileSync(path.join(ROOT, 'js/world-katu-obcestje.js'), 'utf8'))(World, THREE);
 World.api.T = T; for (const f of World.api.sync) f();
-const ret = World.ext.katu(), st = out.katuWays || {}, [lay = [], ways = [], ...cells] = quads, stones = cells.flat();
+const ret = World.ext.katu(), st = out.katuWays || {}, [gravel = [], ways = [], ...cells] = quads, stones = cells.flat();
+const nova = World.ext.katuNova, lay = gravel.filter(p => !nova(p[0], p[2])), ends = gravel.filter(p => nova(p[0], p[2]) > 0);   // (one piece, in the road's gravel: the passing places and the new road's ends)
 
 const page = pageScripts(path.join(ROOT, 'index.html')), at = (f) => page.indexOf(f);
 check('page: the file is loaded after the track\'s world', at('js/world-katu.js') >= 0 && at('js/world-katu-obcestje.js') > at('js/world-katu.js'));
 check('built: seven passing places and eleven lines, as OpenStreetMap maps them', st.laybys === 7 && st.ways === 11 && lay.length > 0 && ways.length > 0, JSON.stringify(st));
-check('every corner a number', [...lay, ...ways, ...stones].every(p => p.every(Number.isFinite)), `${lay.length + ways.length + stones.length} corners`);
+check('every corner a number', [...gravel, ...ways, ...stones].every(p => p.every(Number.isFinite)), `${gravel.length + ways.length + stones.length} corners`);
 { // the exact place against the road: the nearest sample, then the distance from the axis
   const rel = ([x, y, z]) => { let i = near(x, z).i; const d = (k) => (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; while (i + 1 < T.N && d(i + 1) < d(i)) i++; while (i > 0 && d(i - 1) < d(i)) i--;
     return { i, off: Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]), up: y - T.hy[i], bar: (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? T.br[i] : T.bl[i], end: i < 2 || i > T.N - 3 }; };
-  const L = lay.map(rel), W = ways.map(rel).filter(r => !r.end), out1 = L.filter(r => r.off < T.w - 0.1 || r.off > r.bar), over = W.filter(r => r.off < T.w - 0.1 && r.up > 0.02);
+  const L = lay.map(rel), W = [...ways, ...ends].map(rel).filter(r => !r.end), out1 = L.filter(r => r.off < T.w - 0.1 || r.off > r.bar), over = W.filter(r => r.off < T.w - 0.1 && r.up > 0.02);
   check('passing places: between the road\'s edge and the barrier, level with the road', !out1.length && L.every(r => Math.abs(r.up) < 0.6), `off the axis ${Math.min(...L.map(r => r.off)).toFixed(2)}-${Math.max(...L.map(r => r.off)).toFixed(2)} m (road's half ${T.w} m)`);
+  const E = ends.map(p => near(p[0], p[2]).i * T.ds), at = [...Array(T.N).keys()].filter(i => [-1, 1].some(s => nova(T.px[i] + T.nx[i] * s * T.w, T.pz[i] + T.nz[i] * s * T.w) > 0.5)).map(i => i * T.ds - 130);
+  check('the new road: two ends, and the road\'s shoulder is gravel only where they leave it', E.some(s => s < 1000) && E.some(s => s > 4000) && at.length > 4 && at.every(m => (m > 470 && m < 540) || (m > 4430 && m < 4510)), `${ends.length} corners, the shoulder at ${at.length} samples, ${Math.min(...at).toFixed(0)}-${Math.max(...at).toFixed(0)} m`);
   check('lines: nothing drawn over the road', !over.length, over.length ? `${over.length} corners, the highest ${Math.max(...over.map(r => r.up)).toFixed(2)} m` : '');
 }
 { // the loose stones: every corner's true distance from the road's middle line (its pieces between the samples round the nearest one)

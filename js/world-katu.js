@@ -10,7 +10,7 @@
   const {
     Chunks, GB, GRASS_GLSL, IChunks, NR_A64, TAU, addShore, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable,
     hex, ico, inPoly, lerp, mergeBands, nrChamfer, ouCutMat, pkGroundMat, polyDist, propFloorTable, rng, roadsideProps, rock,
-    shoreBand, sstep, starCone, stubExcl, stubGeo, stubProps, stubRails, stubVerge, tuftGeo, tuftWindMat, valueNoise2, vary, vrGritTex, vrStubH,
+    shoreBand, sstep, stubExcl, stubGeo, stubProps, stubRails, stubVerge, tuftGeo, tuftWindMat, valueNoise2, vary, vrGritTex, vrStubH,
     vrStubs, waterMat, waterline
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -256,6 +256,7 @@
     m.customProgramCacheKey = () => key + 'ktRoad';
     return m;
   }
+  const ktToR = (c) => [c[0] * 1.547, c[1] * 1.611, c[2] * 1.744];   // a colour of the ground's materials in the units of the road's (the mean of its picture is another)
   function ktSoft(g, n0, k) {   // turns the normals added to g since n0 towards the sky by k: a small thing gets light also from the sky and the bright ground, its shaded side does not go black
     const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + k, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; }
   }
@@ -285,6 +286,9 @@
     '  float f1 = 9.0, f2 = 9.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = g + vec2(gHash(ip + g), gHash(ip + g + 37.0)) * 0.9 - fp; float d = dot(o, o); if (d < f1) { f2 = f1; f1 = d; id = ip + g; d0 = o; } else if (d < f2) f2 = d; }',   // (the nearest block and the next one)
     '  float e = sqrt(f2) - sqrt(f1), h = gHash(id + 11.0), h2 = gHash(id + 71.0), ck = (1.0 - smoothstep(0.0, 0.07, e)) * smoothstep(0.56, 0.78, gNoise(q * 0.4 + 31.0));',
     '  rl = (gNoise(q * 1.9 + 8.0) - gNoise((q + lq * 0.2) * 1.9 + 8.0)) * 0.9 * nm + (gr - gNoise((q + lq * 0.07) * 5.3 + 2.0)) * 0.7 * nr;',
+    '  float ne = 1.0 - smoothstep(18.0, 50.0, vGd);',
+    '  if (ne > 0.0) { vec2 g = vec2(q.x * 0.93 + q.y * 0.36, q.y * 0.93 - q.x * 0.36) * vec2(2.7, 1.8) + (vec2(w1, gr) - 0.5) * 1.3, gi = floor(g), gf = g - gi; float t3 = step(1.0, gf.x + gf.y), nf = 1.0 - smoothstep(10.0, 28.0, vGd);',   // (closer still: chips with sharp edges, and a finer grain lit from the same side)
+    '    rl += (gHash(gi + t3 * 17.0 + 5.0) - 0.5) * 0.22 * ne + (gNoise(q * 12.7 + 9.0) - gNoise((q + lq * 0.035) * 12.7 + 9.0)) * 0.8 * ne + (gNoise(q * 27.0) - gNoise((q + lq * 0.016) * 27.0)) * 0.6 * nf; }',
     '  ' + c + ' *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck), nb) * mix(1.0, 0.9 + 0.2 * gr, nr) * (1.0 + rl); }'].join('\n');
   function ktRockLook(m, fine) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them, small humps lit from the sun's side and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is. fine: the loose stones', all of it that many times smaller, and the pale ground's light on their shaded sides
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
@@ -962,10 +966,12 @@
           const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(0, 3); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10], ruv = (p) => [p[0] / tileL, -p[2] / tileL];
       // the road's edge: the gravel runs on over the shoulder as far as the ditch and thins out into the verge there, here sooner, there later (edge[side][i]: the colours at the road's
-      // edge, the shoulder and the ditch, in the units of the gravel's picture: VT brings the ground's there); a side road's mouth stays gravel
-      const VT = [1.547, 1.611, 1.744], toR = (c) => [c[0] * VT[0], c[1] * VT[1], c[2] * VT[2]];
+      // edge, the shoulder and the ditch, in the units of the gravel's picture: ktToR brings the ground's there); a side road's mouth stays gravel
+      const toR = ktToR;
       // a side road's mouth: [side][i] 1 in it, thinning out over 8 m to both sides (the gravel spread round the corner); ustje(c, f): the same gravel marked by its blue channel as a mouth's (ktRoadLook)
-      const mth = [0, 1].map(si => { const a = new Float32Array(N); for (let i = 0; i < N; i++) if (SB.mouthV[si][i]) for (let d = -4; d <= 4; d++) if (i + d >= 0 && i + d < N) a[i + d] = Math.max(a[i + d], 1 - Math.abs(d) / 5); return a; });
+      const mth = [0, 1].map(si => { const a = new Float32Array(N); for (let i = 0; i < N; i++) if (SB.mouthV[si][i]) for (let d = -4; d <= 4; d++) if (i + d >= 0 && i + d < N) a[i + d] = Math.max(a[i + d], 1 - Math.abs(d) / 5);
+        const nova = World.ext && World.ext.katuNova; if (nova) for (let i = 0; i < N; i++) { const bar = si ? T.br[i] : T.bl[i], s = si ? 1 : -1; for (const o of [w, (w + bar) / 2, bar]) a[i] = Math.max(a[i], nova(T.px[i] + T.nx[i] * s * o, T.pz[i] + T.nz[i] * s * o)); }   // (and where the new road under construction leaves it, js/world-katu-obcestje.js)
+        return a; });
       const ustje = (c, f) => f > 0 ? [c[0], c[1], lerp(c[2], c[1] * 1.15, f)] : c;
       const edge = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], e = at(w), n = sstep(0.28, 0.72, P.n6(e[0], e[1]) * 0.6 + P.n4(e[0] + 31, e[1]) * 0.4), f = mth[si][i], m = 1 - f;
         const R = road(i, side * w), V0 = toR(vc[si][i][0]), V1 = toR(vc[si][i][1]), V = V0.map(c => c * R[1] / V0[1]);   // (V: the verge's hue as light as the gravel, so that no change of light runs along the road's edge)
@@ -1128,10 +1134,9 @@
         const [v0, v1] = row(6); bannerQ(sx, sy + 2.0, sz, T.tx[si], T.tz[si], W2, H2, v0, v1); exclPush(sx, sz, 4); out.marks.passSign = [sx, sz]; }
       // the ribbon larch and the cairn on the other side, a little on
       { const [lx, lz, li] = onSide(sTop - 30, -1, 7), ly = ktGround(lx, lz), gl = scen.get(lx, lz);
-        cyl(gl, lx, ly - 0.2, lz, 0.28, 12.2, 6, [0.42, 0.28, 0.2], null, 0.12);
-        API.ROCK_SMOOTH = true; for (let k = 0; k < 6; k++) { const yy = ly + 5 + k * 1.3, rr = 3.2 - k * 0.45; starCone(gl, lx, yy, lz, rr, 2.2, 6, vary([0.33, 0.5, 0.22], RT, 0.12), [0.48, 0.64, 0.3], k * 0.7, 0.4); } API.ROCK_SMOOTH = false;
+        for (let k = 0; k < 6; k++) RT();   // (the tree itself stands among the woods' larches below; what follows keeps its places)
         const rib = ['#f6f6f2', '#2d6fd0', '#f2c63a', '#3a9a4c'].map(h => hex(parseInt(h.slice(1), 16)));
-        for (let k = 0; k < 70; k++) { const a = RT() * TAU, r0 = 0.6 + RT() * 2.4, yy = ly + 1.6 + RT() * 4.2, x0 = lx + Math.cos(a) * r0, z0 = lz + Math.sin(a) * r0; box(gl, x0, yy - 0.9, z0, 0.12, 0.9 + RT() * 0.5, 0.03, a + PI / 2, rib[k % 4 === 0 ? 0 : Math.floor(RT() * 4)]); }   // the ribbons hanging off the low branches (white the most)
+        for (let k = 0; k < 70; k++) { const a = RT() * TAU, f = RT(), up = RT(), r0 = 0.5 + f * (2.2 - up * 0.8), yy = ly + 1.8 + up * 4, x0 = lx + Math.cos(a) * r0, z0 = lz + Math.sin(a) * r0; box(gl, x0, yy - 0.9, z0, 0.12, 0.9 + RT() * 0.5, 0.03, a + PI / 2, rib[k % 4 === 0 ? 0 : Math.floor(RT() * 4)]); }   // the ribbons hanging off the low branches (white the most)
         const [cx, cz] = onSide(sTop - 22, -1, 4.2), cy = ktGround(cx, cz), gc = scen.get(cx, cz);   // the cairn: a pile of stones, smaller to the top
         API.ROCK_SMOOTH = true; for (let k = 0; k < 12; k++) { const lv = Math.floor(k / 4), a = RT() * TAU, d = (1.4 - lv * 0.45) * RT(); rock(gc, cx + Math.cos(a) * d, cy + 0.2 + lv * 0.42, cz + Math.sin(a) * d, 0.45 - lv * 0.08, 0.38, 0.42 - lv * 0.08, RT() * TAU, vary([0.6, 0.57, 0.52], RT, 0.12), RT, 0.25); } API.ROCK_SMOOTH = false;
         exclPush(lx, lz, 5); exclPush(cx, cz, 2.5); CR.avoid(cx, cz, 2); out.marks.ribbons = [lx, lz]; }
@@ -1357,6 +1362,7 @@
         }
       }
     }
+    if (out.marks.ribbons) { const [x, z] = out.marks.ribbons; tk[0].add(x, ktGround(x, z) - 0.15, z, 1, 7.6, 13, [1, 1, 1], true); nTrees++; }   // (the larch with the ribbons at the top; true: kept whatever the thinning near the road)
     const lt = KTR ? World.rastje.listje(def, tk.slice(0, 4)) : null;   // (Realizem G: the trees' foliage in the measured hue; the caragana and the juniper keep theirs: WorldCover has no shrub cells here)
     const n0 = root.children.length; for (const t of tk) t.addTo(root, true);
     const dmT = ktLeafLook(ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), true); for (const m of root.children.slice(n0)) if (m.material === tMatT) m.customDepthMaterial = dmT;   // (their shadows with the same gaps)
@@ -1437,7 +1443,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ktAtlas(cpAlt), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, near: ktNear, vp: ktVp, bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, near: ktNear, vp: ktVp, gr: (x, z) => ktToR(ktGCol(x, z)), bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers)
     ktVp = null;
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
     if (KTR) out.rastje = { moc: World.rastje.MOC, tla: KTR.tla, golo: KTR.golo, drevesa: lt };   // (Realizem G: the hue multipliers of this build)

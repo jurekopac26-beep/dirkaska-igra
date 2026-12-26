@@ -1,9 +1,10 @@
 /* WORLD — Katu-Yaryk: the ways that leave the road (docs/proge/katu.md, »Poti ob cesti«), on top of js/world-katu.js: what OpenStreetMap maps within
    60 m of the road and the world did not draw. The seven passing places on the outside of the hairpins (highway=passing_place, widened shoulders of the
    same gravel), the car tracks (two wheel ruts, dry grass between them), the footpaths trodden to the viewpoints and the waterfall, and the two
-   ends of the new road under construction (highway=construction: a wide strip of fresh earth). Lines from OpenStreetMap (ODbL 1.0, read through its
+   ends of the new road under construction (highway=construction; OpenStreetMap gives no surface: drawn as the same gravel, spread evenly). And
+   the loose stones along the road (»dress« below). Lines from OpenStreetMap (ODbL 1.0, read through its
    API 21. 12. 2026), in the game's metres (x east, z south). OpenStreetMap gives no widths here: they are the usual ones of each kind (WAYS below).
-   Graphics only, in the materials of the road and of its verge (so the rain and the winter reach them; two draw calls); def.sideRoads, the barriers,
+   Graphics only, in the materials of the road and of its verge (so the rain and the winter reach them; two draw calls, and one per cell of stones); def.sideRoads, the barriers,
    the driving and the physics untouched. The game's road (11 m) is wider than the real one: a line begins at its edge, not at OpenStreetMap's axis. */
 (function () {
   'use strict';
@@ -32,12 +33,12 @@
     { k: 'p', p: [-388.1, -1544.4, -404.5, -1532, -414.3, -1527, -417.9, -1525.6, -425.4, -1523.4, -431.6, -1518.7, -437.1, -1513, -440.3, -1510.6, -447.3, -1506.5,
       -450.7, -1505, -462.7, -1502, -467, -1500.4] },   // w930118380
   ];
-  // cross-sections: [offset, colour (times the grit map), height over the ground]; free: kept clear of trees and shrubs, from the middle (m)
-  const EDGE = [0.64, 0.6, 0.47], RUT = [0.7, 0.65, 0.57], MID = [0.66, 0.61, 0.47], FOOT = [0.71, 0.66, 0.57], DIRT = [0.74, 0.69, 0.6], PACK = [0.68, 0.64, 0.56];
+  // cross-sections: [offset, colour (times the grit map; for the new road a number: how light the road's own gravel is there, 0: the ground's colour), height over the ground]; free: kept clear of trees and shrubs, from the middle (m)
+  const EDGE = [0.64, 0.6, 0.47], RUT = [0.7, 0.65, 0.57], MID = [0.66, 0.61, 0.47], FOOT = [0.71, 0.66, 0.57];
   const KIND = {
     t: { free: 1.9, sec: [[-1.5, EDGE, 0.03], [-1.15, RUT, 0.05], [-0.55, RUT, 0.05], [-0.3, MID, 0.08], [0.3, MID, 0.08], [0.55, RUT, 0.05], [1.15, RUT, 0.05], [1.5, EDGE, 0.03]] },
     p: { free: 1.0, sec: [[-0.6, EDGE, 0.03], [-0.3, FOOT, 0.05], [0.3, FOOT, 0.05], [0.6, EDGE, 0.03]] },
-    c: { free: 4.6, sec: [[-4, EDGE, 0.03], [-3.3, DIRT, 0.07], [-2, PACK, 0.07], [-0.8, DIRT, 0.09], [0.8, DIRT, 0.09], [2, PACK, 0.07], [3.3, DIRT, 0.07], [4, EDGE, 0.03]] },
+    c: { free: 4.6, road: true, sec: [[-4.5, 0, 0.02], [-3.5, 0.98, 0.07], [-2.1, 0.94, 0.07], [-0.8, 1, 0.09], [0.8, 1, 0.09], [2.1, 0.94, 0.07], [3.5, 0.98, 0.07], [4.5, 0, 0.02]] },
   };
   const STEP = 1.2;   // along a line (m): the ground under it is a 5 m grid
 
@@ -93,7 +94,7 @@
   }
 
   function line(o, g, W) {   // one way: a strip of cross-sections every STEP metres, from the road's edge (or from behind a parapet)
-    const { sec } = KIND[W.k], half = sec[sec.length - 1][0], p = W.p, pts = [];
+    const { sec, road: nova } = KIND[W.k], tile = nova ? 7 : 10, half = sec[sec.length - 1][0], p = W.p, pts = [];
     for (let k = 0; k + 3 < p.length; k += 2) { const L = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]), m = Math.max(1, Math.round(L / STEP));
       for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(p[k], p[k + 2], q / m), lerp(p[k + 1], p[k + 3], q / m)]); }
     let a = null, n = 0;
@@ -103,8 +104,8 @@
       const row = sec.map(([q, c, up]) => { const f = Math.abs(q) === half ? e : 1, X = x + nx * q * f, Z = z + nz * q * f, r = roadAt(o, X, Z);
         const road = r && r.off < barAt(r.i, r.side) - 0.5; if (road) on++;   // (a corner on the road or its shoulder goes under them: the strip ends where the shoulder's own gravel does)
         if (r && r.off < barAt(r.i, r.side) + 0.9 && o.kind && o.kind(r.i, r.side) === 1) cut = true;
-        const v = 0.95 + 0.1 * Math.abs(Math.sin(k * 0.37 + q));
-        return { p: [X, road ? r.hy + vergeH(o, r.i, r.side, r.off, false) - 0.06 : ground(o, X, Z, r) + up, Z], c: [c[0] * v, c[1] * v, c[2] * v], u: [X / 10, -Z / 10] }; });
+        const v = 0.95 + 0.1 * Math.abs(Math.sin(k * 0.37 + q)); if (nova) c = c ? [c, c, c * 1.15] : o.gr ? o.gr(X, Z) : LAYC[5];   // (blue over green: the gravel spread evenly, without the wheels' streaks, ktRoadLook in js/world-katu.js)
+        return { p: [X, road ? r.hy + vergeH(o, r.i, r.side, r.off, false) - 0.06 : ground(o, X, Z, r) + up, Z], c: [c[0] * v, c[1] * v, c[2] * v], u: [X / tile, -Z / tile] }; });
       if (cut || on === row.length) { a = null; continue; }
       if (a) { for (let q = 0; q + 1 < row.length; q++) g.quadUp(a[q].p, a[q + 1].p, row[q + 1].p, row[q].p, [a[q].c, a[q + 1].c, row[q + 1].c, row[q].c], [a[q].u, a[q + 1].u, row[q + 1].u, row[q].u]); n++; }
       a = row;
@@ -125,8 +126,8 @@
 
   function build(ctx, o) {
     const { root, out } = ctx, wet = out.dyn && out.dyn.wet; if (!wet || !wet.road || !wet.ground) return;
-    const O = { gH: o.gH, near: o.near, vp: o.vp, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
-    for (const W of WAYS) if (line(O, gv, W)) st.ways++;
+    const O = { gH: o.gH, near: o.near, vp: o.vp, gr: o.gr, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
+    for (const W of WAYS) if (line(O, KIND[W.k].road ? gr : gv, W)) st.ways++;
     for (const [g, mat, name] of [[gr, wet.road, 'katuLaybys'], [gv, wet.ground, 'katuWays']]) { const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
     st.cleared = clearWays(root); out.katuWays = st;   // (read by tests/katu-obcestje.test.js)
   }
@@ -164,6 +165,7 @@
 
   // ---- the hook: the world's last step, its call of the shared roadside plants (goreRob, js/world-chase-bt11.js): the lines and the stones instead ----
   const ext = World.ext, base = ext.katu;
+  ext.katuNova = (x, z) => WAYS.reduce((m, W, n) => { const b = BOX[n]; return W.k === 'c' && x > b[0] - 3 && x < b[1] + 3 && z > b[2] - 3 && z < b[3] + 3 ? Math.max(m, 1 - sstep(4, 7.5, segDist(W.p, x, z))) : m; }, 0);   // 1 on the new road under construction, 0 from 3.5 m beside it on (the road's shoulder is gravel where it leaves: js/world-katu.js, mth)
   ext.katu = function () {
     const rob = ext.goreRob; if (!rob) return base.apply(this, arguments);
     const own = function (ctx, id, o) { build(ctx, o); dress(ctx, o); };
