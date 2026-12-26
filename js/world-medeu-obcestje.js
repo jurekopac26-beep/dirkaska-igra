@@ -144,10 +144,17 @@
   // a point at the distance s along the road, o across it, y over the road's height
   const at = (s, o, y) => { const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i, j = i + 1, L = (a) => a[i] + (a[j] - a[i]) * f;
     return [L(T.px) + L(T.nx) * o, L(T.hy) + y, L(T.pz) + L(T.nz) * o]; };
-  // the distance from a point to a way's middle line
-  const dWay = (pa, x, z) => { let m = 1e9; const Q = pa.P; for (let j = 0; j + 1 < Q.length; j++) { const ax = Q[j][0], az = Q[j][1], dx = Q[j + 1][0] - ax, dz = Q[j + 1][1] - az, L2 = dx * dx + dz * dz || 1;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
-  const clearOfWays = (x, z, m) => { for (const pa of PATHS) if (dWay(pa, x, z) < pa.W / 2 + m) return false; return true; };
+  // the distance from a point to a way's middle line, far at the most: the line in pieces of 12 segments, each with its box, and a piece farther
+  // off than the nearest one so far is passed over (the ways are sampled every 0.3-1.2 m, and this is asked some hundred thousand times a build)
+  const PC = 12, pieces = (pa) => { const P = pa.P, n = P.length, F = new Float64Array(2 * n), B = []; for (let j = 0; j < n; j++) { F[2 * j] = P[j][0]; F[2 * j + 1] = P[j][1]; }
+    for (let a = 0; a + 1 < n; a += PC) { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let j = a; j <= Math.min(n - 1, a + PC); j++) { const x = F[2 * j], z = F[2 * j + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } B.push(x0, z0, x1, z1); }
+    pa.F = F; pa.B = Float64Array.from(B); };
+  const dWay = (pa, x, z, far = 1e9) => { if (!pa.F) pieces(pa); const F = pa.F, B = pa.B, e = F.length - 2; let m = far * far;
+    for (let b = 0, a = 0; b < B.length; b += 4, a += 2 * PC) { const u = x < B[b] ? B[b] - x : x > B[b + 2] ? x - B[b + 2] : 0, v = z < B[b + 1] ? B[b + 1] - z : z > B[b + 3] ? z - B[b + 3] : 0; if (u * u + v * v >= m) continue;
+      for (let j = a, k = Math.min(e, a + 2 * PC); j < k; j += 2) { const px = x - F[j], pz = z - F[j + 1], dx = F[j + 2] - F[j], dz = F[j + 3] - F[j + 1]; let t = (px * dx + pz * dz) / (dx * dx + dz * dz || 1); t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const gx = px - dx * t, gz = pz - dz * t, d = gx * gx + gz * gz; if (d < m) m = d; } }
+    return m < far * far ? Math.sqrt(m) : far; };
+  const clearOfWays = (x, z, m) => { for (const pa of PATHS) { const e = pa.W / 2 + m; if (e > 0 && dWay(pa, x, z, e) < e) return false; } return true; };
 
   let PATHS = [], SPOT = null, BLD = [], BLDS = [], MOVED = [], PF = null, PADS = [];
   // on one of the builder's level plots (the stadium's, the pull-offs': P.pads)
@@ -202,8 +209,7 @@
   const MOVE = 8;
   function spots() {
     const S = { bench: [], bin: [], guide: [], board: [], gate: [], bike: [], left: [] }, off = (x, z) => inPadPt(x, z) || inMapBld(x, z, 0.3);
-    const BB = PATHS.map((pa) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of pa.P) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a, b, c, d]; });
-    const clear = (x, z, m) => PATHS.every((pa, k) => { const e = pa.W / 2 + m, B = BB[k]; return x < B[0] - e || x > B[2] + e || z < B[1] - e || z > B[3] + e || dWay(pa, x, z) >= e; });
+    const clear = clearOfWays;
     const ok = (x, z, m, h) => { const n = near(x, z); return !(n && Math.abs(n.lat) < bar(n.i, n.sd) + 1.9) && !inPadPt(x, z) && !inHouse(x, z, h) && clear(x, z, m); };
     // the nearest good place: on rings 0.5 m apart, each searched from the side away from the road
     const place = (kind, x0, z0, m, h) => { if (ok(x0, z0, m, h)) return { x: x0, z: z0, n: near(x0, z0), moved: 0 };
@@ -220,7 +226,7 @@
       for (const k of M) { const p = place('bench', BENCH[k][0], BENCH[k][1], 0.2, 0.3); if (p) S.bench.push(Object.assign(p, { back: !!BENCH[k][2], mid })); } }
     const put = (kind, pts) => { for (const [x, z] of pts) { if (off(x, z)) continue; const p = place(kind, x, z, 0.3, 0.3); if (p) S[kind].push(p); } };
     put('bin', BIN); put('guide', GUIDE); put('board', BOARD); put('bike', BIKE);
-    for (const [x, z] of LIFT) { let pa = null, db = 8; for (const q of PATHS) { if (q.walk || q.kind > 1) continue; const d = dWay(q, x, z); if (d < db) { db = d; pa = q; } }
+    for (const [x, z] of LIFT) { let pa = null, db = 8; for (const q of PATHS) { if (q.walk || q.kind > 1) continue; const d = dWay(q, x, z, db); if (d < db) { db = d; pa = q; } }
       if (!pa) { S.left.push('gate'); continue; }
       let jb = 0, dj = 1e9; pa.P.forEach((q, j) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < dj) { dj = d; jb = j; } });
       const outOf = (j) => { const n = near(pa.P[j][0], pa.P[j][1]); return !n || Math.abs(n.lat) - pa.W / 2 - 0.3 >= bar(n.i, n.sd) + SIGN_LINE; };
@@ -255,7 +261,7 @@
   function offWay(b, exclPush) {
     const foot = (B, m) => { const o = [], c = Math.cos(B.ang || 0), s = Math.sin(B.ang || 0), n = Math.ceil(B.L), k = Math.ceil(B.W);
       for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const u = (B.L + 2 * m) * (i / n - 0.5), v = (B.W + 2 * m) * (j / k - 0.5); o.push([B.x + c * u - s * v, B.z + s * u + c * v]); } return o; };
-    const onAny = (B, m) => foot(B, m).some(([x, z]) => PATHS.some((pa) => dWay(pa, x, z) < pa.W / 2));
+    const onAny = (B, m) => foot(B, m).some(([x, z]) => PATHS.some((pa) => dWay(pa, x, z, pa.W / 2) < pa.W / 2));
     const cut = (B) => foot(B, 0.5).some(([x, z]) => { const e = near(x, z); return !!e && Math.abs(e.lat) < bar(e.i, e.sd) + 1.2; });
     if (b.L > 12 || !onAny(b, 0)) return;
     let q = null; for (const p of T.def.bld || []) if (p[4] === b.ang && p[6] === b.kind) { const d = Math.hypot(p[0] - b.x, p[1] - b.z); if (d < 11 && (!q || d < q.d)) q = { d, x: p[0], z: p[1], L: b.L, W: b.W, ang: b.ang }; }
@@ -309,7 +315,7 @@
     if (a > oE) return { y: g + lift, b: g, hid: false };
     const s = along(i, x, z), ry = at(s, 0, 0)[1];
     if (a <= w - 0.3) return { y: ry - 0.06, b: ry, hid: true };
-    if (a <= w) return { y: ry + 0.02, b: ry, hid: false };
+    if (a <= w) return { y: ry + 0.02, b: ry, hid: false, on: true };
     const top = Math.max(ry + verge(lat, s), g), E = at(s, sd * oE, 0), gE = Math.max(caGround(E[0], E[2]), ry + verge(sd * oE, s));
     const d = ry + (gE - ry) * (a - w) / (oE - w) - top, f = Math.max(0, d);
     return { y: top + f + lift, b: top, hid: false };
@@ -326,7 +332,7 @@
       const ku = Math.max(1, Math.ceil(Math.hypot(C[1][0] - C[0][0], C[1][2] - C[0][2]) / 0.35)), kv = Math.max(1, Math.ceil(Math.hypot(C[3][0] - C[0][0], C[3][2] - C[0][2]) / 0.35)), Z = [];
       for (let a = 0; a <= ku; a++) for (let b = 0; b <= kv; b++) { const u = a / ku, v = b / kv;   // (the cell's two triangles, 0-1-2 and 0-2-3)
         const W = u >= v ? [1 - u, u - v, v, 0] : [1 - v, 0, u, v - u]; let x = 0, z = 0; for (let k = 0; k < 4; k++) { x += W[k] * C[k][0]; z += W[k] * C[k][2]; }
-        const h = hAt(x, z, 0), e = near(x, z); if (!h.hid && !(e && Math.abs(e.lat) <= wAt(e.i))) Z.push([W, h.b + CLEAR]); }
+        const h = hAt(x, z, 0); if (!h.hid && !h.on) Z.push([W, h.b + CLEAR]); }
       for (let p = 0; p < 3; p++) for (const [W, y] of Z) { let q = 0, s = 0; for (let k = 0; k < 4; k++) { q += W[k] * C[k][1]; if (!C[k][hid]) s += W[k] * W[k]; }
         if (y - q > 1e-3 && s > 0.05) { for (let k = 0; k < 4; k++) if (!C[k][hid]) C[k][1] += (y - q) * W[k] / s; n++; } }
     }
@@ -348,10 +354,12 @@
     for (const R of all) for (const r of R) for (const c of r) { if (c[hid]) continue; const e = near(c[0], c[2]); if (!e) continue;
       const a = Math.abs(e.lat), w = wAt(e.i), b = bar(e.i, e.sd); if (a <= w || a > b + 14) continue;
       V.push([c, c[1], roomTop(c[0], c[2], e) + 0.05 + GRADE * Math.max(0, a - b), Math.min(1, (b + 12 - a) / 9)]); }
-    const cap = V.map((p) => { let y = p[2]; for (const q of V) { const dx = q[0][0] - p[0][0], dz = q[0][2] - p[0][2]; if (dx * dx + dz * dz < 50) y = Math.max(y, q[2] - 0.2 * Math.sqrt(dx * dx + dz * dz)); } return y; });
+    const CE = 15, cells = new Map(); for (const p of V) { const k = Math.floor(p[0][0] / CE) * 65536 + Math.floor(p[0][2] / CE); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
+    const about = (c, f) => { const a = Math.floor(c[0] / CE), b = Math.floor(c[2] / CE); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of cells.get((a + i) * 65536 + b + j) || []) f(q); };   // (every corner within 15 m)
+    const cap = V.map((p) => { let y = p[2]; about(p[0], (q) => { const dx = q[0][0] - p[0][0], dz = q[0][2] - p[0][2]; if (dx * dx + dz * dz < 50) y = Math.max(y, q[2] - 0.2 * Math.sqrt(dx * dx + dz * dz)); }); return y; });
     V.forEach((p, k) => { p[2] = cap[k]; });   // (no step in it either, where the nearest point of the road jumps across a bend)
     for (const p of V) { const c = p[0]; if (p[2] <= p[1] || p[3] <= 0) continue; let y = p[1];
-      for (const q of V) { const dx = q[0][0] - c[0], dz = q[0][2] - c[2]; if (dx * dx + dz * dz < 200) y = Math.max(y, q[1] - GRADE * Math.sqrt(dx * dx + dz * dz)); }
+      about(c, (q) => { const dx = q[0][0] - c[0], dz = q[0][2] - c[2]; if (dx * dx + dz * dz < 200) y = Math.max(y, q[1] - GRADE * Math.sqrt(dx * dx + dz * dz)); });
       y = p[1] + (Math.min(y, p[2]) - p[1]) * p[3]; if (y > p[1] + 1e-3) { c[1] = y; n++; } }
     return n;
   }
@@ -380,7 +388,7 @@
     return n;
   }
   // a mapped way (not the pavement along the road) runs within m metres of the point: no post or rail there (world-medeu-resnica.js)
-  const onWay = (x, z, m) => PATHS.some((pa) => { if (pa.walk || pa.kind > 3) return false; const Q = pa.P, r = pa.W / 2 + m;
+  const onWay = (x, z, m) => PATHS.some((pa) => { const Q = pa.P, r = pa.W / 2 + m; if (pa.walk || pa.kind > 3 || dWay(pa, x, z, r + 0.1) >= r + 0.1) return false;
     for (let j = 0; j < Q.length; j++) if (Math.abs(Q[j][0] - x) < r + 0.7 && Math.abs(Q[j][1] - z) < r + 0.7 && Math.hypot(Q[j][0] - x, Q[j][1] - z) < r + 0.1) return true; return false; });
   LK.medeuOffWays = clearOfWays;   // (no mapped way, of any kind, within m metres of the point: the wood's plants, js/world-medeu.js)
   LK.medeuDrape = drape; LK.medeuOnWay = onWay; LK.medeuRowN = (rows) => rowN(rows);
@@ -647,7 +655,7 @@
 
     // the guideposts: a post with two blank boards, one along the road, one along the way nearest it
     for (const p of SPOT.guide) { const g = scen.get(p.x, p.z), y = hAt(p.x, p.z, 0).b, n = p.n; let hs = n ? Math.atan2(T.tz[n.i], T.tx[n.i]) : 0, hw = hs + Math.PI / 2;
-      let bw = null, bd = 1e9; for (const pa of PATHS) { const d = dWay(pa, p.x, p.z); if (d < bd) { bd = d; bw = pa; } }
+      let bw = null, bd = 1e9; for (const pa of PATHS) { const d = dWay(pa, p.x, p.z, bd); if (d < bd) { bd = d; bw = pa; } }
       if (bw && bd < 30) { const a = bw.P[0], b = bw.P[Math.min(bw.P.length - 1, 40)]; hw = Math.atan2(b[1] - a[1], b[0] - a[0]); }
       box(g, p.x, y - 0.2, p.z, 0.11, 2.8, 0.11, hs, POST);
       box(g, p.x + Math.cos(hs) * 0.38, y + 2.2, p.z + Math.sin(hs) * 0.38, 0.85, 0.2, 0.03, hs, PALE);
@@ -683,7 +691,7 @@
       const c = Math.cos(A), s = Math.sin(A), U = [], Y = []; let mx = 0, mz = 0; for (let a = 0; a < Q.length; a += 2) { U.push(Q[a] * c + Q[a + 1] * s); Y.push(Q[a + 1] * c - Q[a] * s); mx += Q[a] * 2 / Q.length; mz += Q[a + 1] * 2 / Q.length; }
       const u0 = Math.min(...U) - 0.4, v0 = Math.min(...Y) - 0.4, lu = Math.max(...U) + 0.4 - u0, lv = Math.max(...Y) + 0.4 - v0, nu = Math.ceil(lu / 1.7), nv = Math.ceil(lv / 1.7), W = wayAt(mx, mz), rows = [];
       for (let j = 0; j <= nv; j++) { const R = []; for (let i = 0; i <= nu; i++) { const u = u0 + lu * i / nu, v = v0 + lv * j / nv, x = u * c - v * s, z = u * s + v * c; let d = dPoly(Q, x, z);
-        if (d > -2.6) { const e = near(x, z); if (e) d = Math.min(d, Math.abs(e.lat) - bar(e.i, e.sd) - 1.95); for (const pa of PATHS) d = Math.min(d, dWay(pa, x, z) - pa.W / 2); for (const p of own) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r + 0.5); }
+        if (d > -2.6) { const e = near(x, z); if (e) d = Math.min(d, Math.abs(e.lat) - bar(e.i, e.sd) - 1.95); for (const pa of PATHS) { const f = d + pa.W / 2; if (f > 0) d = Math.min(d, dWay(pa, x, z, f) - pa.W / 2); } for (const p of own) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r + 0.5); }
         const h = hAt(x, z, 0.05); if (d <= -2.6) h.hid = true; R.push([x, h.y, z, h.b, h.hid, false, d, u - u0, v - v0]); } rows.push(R); }
       st.lifted += drape(rows, 4); const ix = rows.map((R) => R.map(() => -1));
       const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd === 1 ? 2 : kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
