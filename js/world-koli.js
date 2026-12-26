@@ -229,6 +229,18 @@
     // the open fields beside the lower road (landuse=farmland w665923079, 9 m from the road at d 1280-1495; landuse=meadow w665922939 at d ~1280, 49 m out;
     // the map of 5. 12. 2026; on the lower road, 9. 12. 2026: landuse=farmland w665923083 7 m out at d ~155, landuse=meadow w665922940 44 m out at
     // d ~525): under the snow in winter, no trees on them
+    // the mires beside the road (natural=wetland, wetland=swamp: ways 665921375, 665922790, 665922788, 665921365) and the scrub (natural=scrub:
+    // 1193782378, 965431977), their outlines simplified to 2.5 m
+    bog: [
+      [[44.3, 199], [37.2, 202.3], [37.7, 208.3], [25.2, 235.1], [1.4, 276.7], [-30.6, 296.9], [-88.1, 314.5], [-99.8, 329.4], [-98.3, 346.7], [-92.5, 350.3], [-79.9, 342.4], [-72.3, 344.8], [-66.9, 353.2], [-59.7, 386.3], [-66.2, 398], [-82.5, 410.5], [-85.7, 418.8], [-87.1, 439.6], [-80.5, 459.5], [-82, 477], [-90.5, 491.9], [-97.2, 493.3], [-110.7, 476.5], [-131, 460.3], [-157.2, 420.2], [-148.6, 364], [-138, 338.5], [-138.9, 295.8], [-132.8, 270.7], [-144.8, 219.6], [-142.9, 200], [-132.6, 172.6], [-125.3, 121.7], [-121.7, 114.1], [-85, 95.6], [-74.6, 95.5], [-53.3, 107.6], [-35.2, 107.3], [-14.9, 116.1], [22.6, 121.8], [47.9, 113.8], [67.2, 113.7], [98.4, 133.6], [104.7, 141.2], [110.1, 164.9], [132.1, 177.8], [152.2, 183.5], [154, 187.2], [148.6, 193.5], [124.8, 191.7], [120.1, 207.6], [115.2, 210.8], [117.2, 232.6], [129.5, 237.4], [139, 250.8], [142.5, 268.5], [135.6, 285.4], [129.3, 287.2], [110.8, 253.5], [107.9, 227.5], [95.5, 216.7], [86.6, 229.1], [79.4, 232.2], [64.4, 213.2]],
+      [[-314.9, 492.1], [-312.9, 497.7], [-325.2, 569.7], [-340.6, 568.3], [-361.1, 552.6], [-382.6, 520.9], [-447.2, 473.4], [-459.4, 460.1], [-455.9, 444.5], [-430.1, 429.6], [-425.9, 411], [-440.4, 379.2], [-421.1, 349.6], [-399.7, 388.8], [-347.6, 433.5], [-350.3, 465.5], [-347.7, 475], [-341.7, 482.7]],
+      [[77, 1130.3], [65.9, 1157.5], [65.5, 1168.3], [71, 1227.3], [79.5, 1258.4], [75.9, 1273], [66.5, 1275.9], [58.7, 1272], [53.8, 1262.8], [26.3, 1167.7], [-50.3, 1085.1], [-60.1, 1080.2], [-72.2, 1089.4], [-76.6, 1100], [-80, 1136.4], [-74, 1184.3], [-64.1, 1208.7], [-71.8, 1228.3], [-76.5, 1231.9], [-86.5, 1230.5], [-88.8, 1225.8], [-85.2, 1199.5], [-95, 1151.4], [-95.7, 1111.6], [-85.1, 1067.6], [-89.1, 1048.4], [-112.6, 1018.3], [-140.6, 991.7], [-174.3, 945.4], [-179.8, 942.8], [-191.5, 946.2], [-202.6, 958.2], [-212.3, 959.6], [-217.1, 956.4], [-218.5, 949.4], [-210.8, 929.8], [-189.6, 892.9], [-176.8, 885.2], [-152.1, 880], [-121.1, 860.8], [-105.9, 860.3], [-96.3, 866.6], [-25.9, 950.3], [4.8, 1013.6], [32.3, 1041.2], [41.5, 1057.9], [28.2, 1067.1], [27.6, 1074.2], [-1.5, 1042], [-97.8, 910.9], [-111, 902.9], [-135.7, 903.5], [-141.4, 908.4], [-146.8, 931], [-138.2, 953.6], [-88.4, 1000.4], [-64.1, 1034.3], [18, 1119.5], [37.9, 1126.7], [55.6, 1118.2], [69.2, 1129.5]],
+      [[14.8, 1440], [15.3, 1472.5], [-33.2, 1485.4], [-38.4, 1490.5], [-58.5, 1462.8], [-94.1, 1442.4], [-121.8, 1433.3], [-133.5, 1418.7], [-132.7, 1373.2], [-123.9, 1363.8], [-104.9, 1361.5], [-58.3, 1368.7], [-50.8, 1365.9], [-31.8, 1336.8], [-19.9, 1331.8], [-4, 1356.6], [25.2, 1384], [22.4, 1440.4]],
+    ],
+    scrub: [
+      [[-241.5, 218.2], [-179.1, 186.2], [-132.3, 152.7], [-121.7, 114.1], [-85, 95.6], [-74.6, 95.5], [-69.6, 99.3], [8.7, 14.8], [1.5, 8.7], [-7.7, 11.8], [-133.8, 119.6], [-189.5, 157], [-262.6, 193.9]],
+      [[931.5, 2450.3], [935.5, 2448.2], [922.2, 2414.1], [918.4, 2420.6]],
+    ],
     field: [[[-2.1, 1694.1], [30, 1718.7], [52.4, 1738.8], [77.5, 1765.6], [115.7, 1820.5], [102.2, 1827.3], [74.6, 1842.9], [56.4, 1850.4], [46.4, 1842.7], [25.9, 1820.4], [15, 1811.9], [-0.7, 1793.4], [-11.1, 1766.9], [-12.4, 1765.5], [-15.9, 1757.1], [-26.8, 1735.2], [-26.2, 1716.2], [-16, 1711.7], [-9, 1706.5], [-2.1, 1694.1]],
       [[-128, 1830.1], [-135.8, 1813.9], [-130.5, 1801.3], [-107.1, 1785.9], [-122.7, 1752.4], [-136.2, 1757], [-146.4, 1746.8], [-166, 1753.4], [-218.2, 1725], [-216.4, 1606.3], [-187.9, 1616.8], [-181.5, 1633.8], [-131.6, 1667.5], [-105.6, 1681.9], [-77.6, 1708.7], [-69.9, 1708.1], [-57.2, 1702.4], [-41.4, 1718.3], [-44.2, 1738], [-44.6, 1770.5], [-49, 1795.9], [-80.1, 1809.8], [-94.7, 1814.2], [-106.7, 1821.2], [-128, 1830.1]],
       [[-205.8, 606], [-199, 617.4], [-202.5, 629], [-194.4, 638.2], [-184.5, 647.6], [-177.1, 680.8], [-214.9, 698], [-213.4, 704.7], [-169.1, 694.1], [-167.5, 707.3], [-204.8, 716.2], [-217.9, 713.6], [-260, 732.6], [-264.2, 741.7], [-276.8, 743.5], [-280.1, 733.6], [-285.5, 723.8], [-282.5, 713.1], [-286.2, 694.3], [-290.1, 674.9], [-297.4, 647.6], [-303.1, 649], [-303.8, 624.7], [-226.7, 586.9], [-218.3, 589.3], [-210.6, 598.4], [-266.1, 633.6], [-263.3, 642.5], [-205.8, 606]],
@@ -769,6 +781,57 @@
     }
   }
 
+  // a mire's stunted pine: a thin crooked trunk, two or three small loose tufts near its top, their upper side white (about 30 triangles)
+  function bogPine(g, x, y, z, h, R, A) {
+    const a = R() * A.TAU, k = h * 0.1 * R(), mx = x + Math.cos(a) * k, mz = z + Math.sin(a) * k, n = h > 2.4 ? 3 : 2;
+    A.ouRod(g, [x, y - DEEP, z], [mx, y + h * 0.55, mz], 0.035 + h * 0.009, TRUNK, 3); A.ouRod(g, [mx, y + h * 0.55, mz], [x, y + h * 0.95, z], 0.03 + h * 0.004, TRUNK, 3);
+    for (let i = 0; i < n; i++) {
+      const f = 0.5 + 0.38 * i / (n - 1) + R() * 0.06, b = R() * A.TAU, d = h * (0.1 - 0.07 * i / (n - 1)), r = h * (0.17 - 0.05 * i / (n - 1)) * (0.8 + R() * 0.4), cx = x + Math.cos(b) * d, cz = z + Math.sin(b) * d, cy = y + h * f, S = 5;
+      const dk = mix(NEEDLE, RIME, R() * 0.15), md = mix(NEEDLE2, RIME, 0.3 + R() * 0.4), top = [cx, cy + r * 0.62, cz], bot = [cx, cy - r * 0.4, cz], ri = [], c = [cx, cy, cz];
+      for (let q = 0; q < S; q++) { const t = b + q / S * A.TAU, rr = r * (0.75 + R() * 0.45); ri.push([cx + Math.cos(t) * rr, cy + (R() - 0.5) * r * 0.3, cz + Math.sin(t) * rr]); }
+      const nr = (p) => { const X = p[0] - cx, Y = (p[1] - cy) * 1.6 + r * 0.25, Z = p[2] - cz, l = Math.hypot(X, Y, Z) || 1; return [X / l, Y / l, Z / l]; };
+      for (let q = 0; q < S; q++) { const p = ri[q], w = ri[(q + 1) % S]; g.triON(p, top, w, nr(p), [0, 1, 0], nr(w), c, md, SNOWC, md); g.triON(p, w, bot, nr(p), nr(w), [0, -1, 0], c, md, md, dk); }
+    }
+  }
+  // the scrub: a young birch bush, five thin shoots from one foot, rime on their tips
+  function bush(g, x, y, z, h, R, A) {
+    const a = R() * A.TAU;
+    for (let k = 0; k < 5; k++) {
+      const b = a + k * 2.4 + R(), l = h * (0.7 + R() * 0.3), e = l * (0.12 + R() * 0.22), p = [x + Math.cos(b) * e * 0.35, y + l * 0.5, z + Math.sin(b) * e * 0.35];
+      A.ouRod(g, [x, y - 0.3, z], p, 0.03, TWIG, 3); A.ouRod(g, p, [x + Math.cos(b) * e, y + l, z + Math.sin(b) * e], 0.022, RIME, 3);
+    }
+  }
+
+  /* The road's surface: packed snow with the wheels' worn tracks, in the asphalt's own material (no geometry, no draw call; the shape, the width
+     and the grip are as they were). In Finland a road of the lower winter classes is driven on a thin layer of packed snow (the road
+     administration's guide to winter maintenance, 35/2023; docs/odlocitve.md: packed snow on the northern roads). The tracks' places and depth
+     are an estimate: two a lane, 1.5 m apart, the asphalt showing through in patches; about the zebra crossings the road is scraped clean, so their stripes show. The road's uv: x (m from the left edge) / 8, y (m along) / 8. */
+  const SNOW_ROAD = `
+  { vec2 kP = vec2( vKoliUv.x * 8.0 - KOLI_HW, vKoliUv.y * 8.0 );
+    float kN = koliN( kP * vec2( 1.1, 0.16 ) ), kF = koliN( kP * vec2( 5.0, 1.6 ) + 17.0 ), kL = koliN( kP * vec2( 0.35, 0.045 ) + 5.0 );
+    float kO = abs( abs( kP.x + ( kL - 0.5 ) * 0.5 ) - 2.15 ), kT = 1.0 - smoothstep( 0.16, 0.52, abs( kO - 0.76 ) + ( kF - 0.5 ) * 0.16 );
+    float kB = kT * smoothstep( 0.34, 0.74, kN * 0.72 + kL * 0.4 );
+    vec3 kS = mix( vec3( 0.74, 0.77, 0.82 ), vec3( 0.86, 0.88, 0.92 ), clamp( kF * 0.5 + kN * 0.6, 0.0, 1.0 ) ) * ( 1.0 - 0.13 * kT );
+    float kZ = 1e6; KOLI_ZEBRA
+    kB = max( kB, 1.0 - smoothstep( 5.0, 7.5, sqrt( kZ ) + ( kN - 0.5 ) * 2.5 ) );
+    diffuseColor.rgb = mix( kS * diffuse, diffuseColor.rgb * 1.1, kB * 0.72 ); }`.replace('KOLI_ZEBRA', [...OSM.zebra, ...OSM.zebraSide].map(p => `{ vec2 q = vKoliP - vec2( ${p[0].toFixed(1)}, ${p[1].toFixed(1)} ); kZ = min( kZ, dot( q, q ) ); }`).join(' '));
+  function snowRoad(m) {
+    if (!m || m.userData.koliSnow) return false;
+    m.userData.koliSnow = true;
+    const prev = m.onBeforeCompile, key = 'koliSneg|' + m.customProgramCacheKey(), hw = World.api.T.w;
+    m.onBeforeCompile = function (sh, r) {
+      prev.call(m, sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKoliUv; varying vec2 vKoliP;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvKoliUv = uv; vKoliP = position.xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define KOLI_HW ' + hw.toFixed(3) + `
+varying vec2 vKoliUv; varying vec2 vKoliP;
+float koliH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float koliN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( koliH( i ), koliH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( koliH( i + vec2( 0.0, 1.0 ) ), koliH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`)
+        .replace('#include <color_fragment>', '#include <color_fragment>' + SNOW_ROAD);
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+    return true;
+  }
+
   // the plan, made in keepOut (before the trees): where each thing stands, kept free of the buildings, the lifts, the runs, the water and the road
   function plan(push) {
     const A = World.api, T = A.T, def = T.def, gH = A.vrGround, R = A.rng(17171), S0 = T.startS || 0;
@@ -887,6 +950,15 @@
         P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h, P.wireOff(x, z)]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
       }
     }
+    // the mires' stunted pines and the scrub's young birches, up to 75 m behind the barrier; planned last, from their own seed and with no keep-out,
+    // so every tree the builder plants stays where it was. In clumps (a coarse noise), as thin as a mire's: an estimate, the map has only the outlines
+    P.bog = []; P.scrub = [];
+    const RM = A.rng(26121), clump = (x, z) => Math.sin(x * 0.071 + 1.3) * Math.sin(z * 0.063 + 0.4) + Math.sin(x * 0.031 - z * 0.043);
+    const low = (pls, st, p0, list, h0, h1) => { for (const pl of pls) grid(pl, st, (gx, gz) => {
+      const x = gx + (RM() - 0.5) * st, z = gz + (RM() - 0.5) * st, u = RM(), v = RM(); if (!inPoly(x, z, pl) || u > p0 + clump(x, z) * 0.3) return;
+      const o = roadOff(x, z); if (o < 3 || o > 75 || !free(x, z, 0.5) || !offSide(x, z, 2.5) || clash(x, z, 0.8) || onPark(x, z) || P.wireOff(x, z) || A.vrSlope(x, z) > 0.7) return;
+      list.push([x, z, h0 + v * v * (h1 - h0)]); taken.push([x, z, 0.8]); }); };
+    low(OSM.bog, 5.2, 0.5, P.bog, 1.3, 5.2); low(OSM.scrub, 3.2, 0.55, P.scrub, 1.2, 3.4);
     return P;
   }
 
@@ -976,6 +1048,10 @@
     let cutB = 0;
     for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
+    const RM = A.rng(26122);
+    for (const [x, z, h] of P.bog || []) bogPine(scen.get(x, z), x, gH(x, z), z, h, RM, A);
+    for (const [x, z, h] of P.scrub || []) bush(scen.get(x, z), x, gH(x, z), z, h, RM, A);
+    out.koli.barje = (P.bog || []).length; out.koli.grmovje = (P.scrub || []).length; out.koli.sneznaCesta = snowRoad(out.asphaltMat);
     A.ROCK_SMOOTH = rs;
     World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.hoja = WALK; World.ext.koli.osm = osm; World.ext.koli.houses = HOUSES.map(H => H.q); World.ext.koli.cars = PULL.map(p => [p[0], p[1], inHouse(p[0], p[1], 2.5)]);   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)

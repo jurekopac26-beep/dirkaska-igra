@@ -55,6 +55,17 @@ try {
     return { n, min: +min.toFixed(2), side, drawn: { stopnice: o.stopnice, hoja: o.hoja, kolintie: o.kolintie, smucine: o.smucine, zebra: o.zebra } }; });
   T.check(`the ways of the map are drawn (${JSON.stringify(k3.drawn)})`, Object.values(k3.drawn).every(v => v > 0));
   T.check(`${k3.n} points of the foot ways, the nearest edge ${k3.min} m off the asphalt, ${k3.side} on a side road`, k3.n > 100 && k3.min > 0.5 && !k3.side);
+  // the fourth round: packed snow on the asphalt (in its own material), the March sun, the mires' pines and the scrub inside the map's outlines
+  const k4 = await page.evaluate(() => {
+    const A = World.api, T = A.T, K = World.ext.koli, P = K.plan, L = T.def.look, s = L.sunOff; let near = 1e9, side = 0, road = 0; const mats = new Set();
+    for (const [x, z] of [...P.bog, ...P.scrub]) { const q = A.vrNear(x, z); if (q.i >= 0) near = Math.min(near, q.dd); if (A.vrStubAt(x, z, 0)) side++; }
+    Render.scene.traverse(o => { if (o.isMesh && o.visible && o.material && o.material.userData && o.material.userData.koliSnow) { road++; mats.add(o.material.customProgramCacheKey()); } });
+    return { bog: P.bog.length, scrub: P.scrub.length, near: +near.toFixed(2), side, road, keys: [...mats].map(k => k.includes('koliSneg|')), wear: T.def.roadWear,
+      up: Math.atan2(s[1], Math.hypot(s[0], s[2])) * 180 / Math.PI, az: (Math.atan2(s[0], -s[2]) * 180 / Math.PI + 360) % 360 };
+  });
+  T.check(`packed snow on the road (${k4.road} meshes), no tar patches over it`, k4.road > 0 && k4.keys.every(Boolean) && k4.wear === 0);
+  T.check(`the sun as in March at 63 N: ${k4.up.toFixed(0)} degrees up, azimuth ${k4.az.toFixed(0)}`, k4.up > 15 && k4.up < 30 && k4.az > 150 && k4.az < 230);
+  T.check(`${k4.bog} pines on the mires, ${k4.scrub} bushes, the nearest ${k4.near} m behind the barrier, ${k4.side} on a side road`, k4.bog > 100 && k4.scrub > 50 && k4.near >= 2.5 && !k4.side);
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
