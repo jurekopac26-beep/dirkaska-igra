@@ -22,8 +22,8 @@ npm test             # vse (~90 min)
 npm run test:node    # samo fizika, AI, dirke in prvenstvo (~4 min)
 npm run test:browser # samo testi v brskalniku (~75 min s programskim WebGL)
 npm run test:fleet   # samo vozni park: izrisovalni komplet, register vozil, vožnja, uničenje, AI in izris vseh vozil (~8 min)
-node tests/run.js browser --shard 2/10        # en del brskalniških testov (kot na GitHubu)
-node tests/run.js browser --shard 2/10 --list # samo izpiše, kateri testi so v tem delu
+node tests/run.js browser --shard 2/15        # en del brskalniških testov (kot na GitHubu)
+node tests/run.js browser --shard 2/15 --list # samo izpiše, kateri testi so v tem delu
 npm run test:related # samo testi, povezani s spremembami proti main (tih izpis: samo napake in povzetek)
 node tests/run.js --related --files js/lang.js,docs/proge/spa.md --list  # kateri testi spadajo k tem datotekam
 node tests/run.js node --quiet                 # tih izpis: napake padlih testov in povzetek
@@ -145,8 +145,8 @@ stroj oblačne seje potrebuje 2- do 2,5-krat toliko časa kot GitHub (`world`, `
 ima tako `world` 45 min, `gfx` 49 min, `perf` 124 min, `memory` 177 min. V hitrem krogu CI `memory`, `memory2`, `memory4` in `memory5`
 prevozijo vsak po 8 enakomerno izbranih prog z istimi mejami (`MEM_PROG=8`), ponoči in v celotnem krogu vse.
 
-Brskalniški testi na GitHubu tečejo na desetih strojih hkrati (posli »Igra v brskalniku (1/10)« do »(10/10)«, vsak do 160 minut, več kot omejitev testa pomnilnika in ostalih testov v njegovem delu),
-posel »Igra v brskalniku« pa je zelen, ko so zeleni vsi deli. `tests/run.js --shard k/10` razdeli teste po tem, koliko časa traja
+Brskalniški testi na GitHubu tečejo na petnajstih strojih hkrati (posli »Igra v brskalniku (1/15)« do »(15/15)«, vsak do 160 minut, več kot omejitev testa pomnilnika in ostalih testov v njegovem delu),
+posel »Igra v brskalniku« pa je zelen, ko so zeleni vsi deli. `tests/run.js --shard k/15` razdeli teste po tem, koliko časa traja
 vsak na GitHubu (tabela `SECS` v `tests/run.js`; test, ki ga ni v tabeli, šteje 60 s; v delu en brskalniški test naenkrat, `TEST_BROWSER_JOBS` 1, od 12. 12. 2026
 spet (z dvema hkrati, `TEST_BROWSER_JOBS` 2, drugi štejejo `SECS`/1,6, `ALONE` tečejo sami); test node teče poleg, `TEST_JOBS` 2): najdaljši najprej, vsak v del, ki ima do tedaj
 najmanj časa. Po mediani treh krogov 22. in 23. 11. 2026 (`docs/krog-testov.md`, »Osvežitev `SECS`«) traja vsak del ~61 min, memory, memory2 in perf
