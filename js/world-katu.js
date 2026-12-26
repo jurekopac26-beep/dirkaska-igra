@@ -47,6 +47,11 @@
   const KTFL = 0.2, KTFAR = 0.34;              // the share of the scattered trees that stays: in the band where the measurement has no trees (WorldCover does not see single trees: ~7 a hectare stay), beyond the band (3.6 % trees there on def.lc's open ground)
   let KTR = null;                              // Realizem G of this build: { tla, golo: hue multipliers; n, sl: the sections and their length; D, K: [left, right] by section } (null: without it)
   const KTRN = { i: -1, d: 1e9, side: 0, D: 0, K: 1 };   // ktRNear, ktRq: the nearest sample, its distance, the side (1: right of travel), there the distance def.lc's forest starts at and the scattered trees' share
+  function ktRle(L) {   // a land cover, run-length coded as Vršič's
+    const lc = new Uint8Array(L.nx * L.nz), dg = new Int8Array(128); for (let k = 0; k < 64; k++) dg[NR_A64.charCodeAt(k)] = k;
+    for (let p = 0, k = 0; k < lc.length;) { const s = dg[L.rle.charCodeAt(p++)]; let n = (s & 7) + 1; if ((s & 7) === 7) { let e; do { e = dg[L.rle.charCodeAt(p++)]; n += e; } while (e === 63 && p < L.rle.length); } lc.fill(s >> 3, k, Math.min(lc.length, k + n)); k += n; }
+    return lc;
+  }
   function ktPrep() {
     const def = T.def, N = T.N, M = 460; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
@@ -72,8 +77,7 @@
         dem[j * D.nx + i] = h - D.base; } }
     P.dem = dem; P.D = D;
     // land cover (def.lc, run-length coded as Vršič's): 0 steppe and meadow, 1 larch and stone-pine forest, 2 shrubs, 3 camps, 4 rock, scree and cliffs, 5 water
-    const L = def.lc, lc = new Uint8Array(L.nx * L.nz), dg = new Int8Array(128); for (let k = 0; k < 64; k++) dg[NR_A64.charCodeAt(k)] = k;
-    for (let p = 0, k = 0; k < lc.length;) { const s = dg[L.rle.charCodeAt(p++)]; let n = (s & 7) + 1; if ((s & 7) === 7) { let e; do { e = dg[L.rle.charCodeAt(p++)]; n += e; } while (e === 63 && p < L.rle.length); } lc.fill(s >> 3, k, Math.min(lc.length, k + n)); k += n; }
+    const L = def.lc, lc = ktRle(L);
     P.lc = lc; P.L = L;
     // distance to the road centre line on a 16 m grid (chamfer transform seeded with the road samples)
     const dc = 16, dnx = Math.ceil((x1 - x0) / dc) + 1, dnz = Math.ceil((z1 - z0) / dc) + 1, dist = new Float32Array(dnx * dnz).fill(1e9);
@@ -604,15 +608,92 @@
     return out.propStats = roadsideProps(out.props, { spots, postEdge: [1.0, 1.4], exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
-  function ktDolina(out) {   // (the valley's mesh, js/world-dolina-bt.js, is laid on when this file is done: it comes through this door, and gets the haze of this place)
+  /* ---- the valley past the near world (270 m), as the camera sees it from the road: the terrain model on its own 32 m nodes, beyond it (x > 1728) def.dolV
+     (64 m); the woods, the scree, the river and the road in one picture (3.3 m a pixel: def.lc, def.dolV.lc, the banks and the road), the trees, the rock
+     and the ground drawn in the shader. It takes the place of the shared valley's mesh (js/world-dolina-bt.js), which is laid on when this file is done and
+     comes through out.dyn.irFar; while a picture is drawn, the near world's haze reaches farther, so that the two meet in the same haze ---- */
+  const KTV = { x0: -64, z0: -1760, w: 3360, h: 3200, n: 1024 };   // (the picture: its corner and its sides in metres, its side in pixels)
+  const KTV_GLSL = [
+    '{ vec2 p = vVp.xz, w1 = vec2(gNoise(p * 0.045), gNoise(p * 0.045 + 19.0)) - 0.5, w2 = vec2(gNoise(p * 0.16 + 7.0), gNoise(p * 0.16 + 33.0)) - 0.5; vec3 l = vec3(0.4, 0.8, 0.4), c = diffuseColor.rgb, n = normalize(vVn), rd = normalize(vVp - uVc); float sI = 1.0, hI = 0.5;',
+    '  #if NUM_DIR_LIGHTS > 0', '  l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; sI = dot(directionalLights[0].color, vec3(0.333));', '  #endif',
+    '  #if NUM_HEMI_LIGHTS > 0', '  hI = dot(mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.85), vec3(0.333));', '  #endif',
+    '  vec2 lh = l.xz / max(length(l.xz), 0.2); vec4 m0 = texture2D(uVm, (p - uVb.xy) * uVb.zw), m1 = texture2D(uVm, (p + w1 * 24.0 + w2 * 9.0 - uVb.xy) * uVb.zw);',
+    '  float wd = smoothstep(0.64, 0.84, m1.r), sc = 1.0 - smoothstep(0.14, 0.36, m1.r), fa = smoothstep(420.0, 1150.0, vVz.x), u = dot(p, vec2(0.821, 0.571)), big = gNoise(p * 0.021 + 3.0), mid = w2.x + 0.5;',
+    // the grain of the ground, as fine as the distance still shows it
+    '  float f1 = 1.0 - smoothstep(420.0, 950.0, vVz.x), f2 = 1.0 - smoothstep(260.0, 560.0, vVz.x), g1 = (gNoise(p * 0.47 + 21.0) - 0.5) * f1, g2 = (gNoise(p * 1.35 + 9.0) - 0.5) * f2;',
+    // the open slopes: lighter and darker ground, small humps lit from the sun's side, shrubs; upright cracks in the rock; the scree in streaks down the slope, stones and a few shrubs in it
+    '  c *= vec3(1.05, 0.985, 0.985) * (0.84 + 0.2 * big + 0.16 * mid) * (1.0 + (gNoise(p * 0.11 + 5.0) - gNoise((p + lh * 3.0) * 0.11 + 5.0)) * mix(0.55, 0.32, fa) + g1 * 0.42 + g2 * 0.4);',
+    '  c = mix(c, vec3(0.33, 0.35, 0.21) * (0.8 + 0.4 * mid), 0.62 * smoothstep(0.62, 0.74, gNoise(p * 0.27 + 11.0) + g1 * 0.2) * (1.0 - fa) * (1.0 - 0.75 * sc));',
+    '  float ro = smoothstep(0.25, 0.65, vVz.y + w1.y * 0.6); c *= 1.0 - ro * (0.34 * smoothstep(0.5, 0.72, gNoise(vec2(u * 0.2 + w2.y * 0.9, vVp.y * 0.05 + p.x * 0.01))) + 0.3 * f1 * smoothstep(0.5, 0.7, gNoise(vec2(u * 0.62 + w2.x, vVp.y * 0.13))));',
+    '  c = mix(c, vec3(0.6, 0.575, 0.53) * (0.84 + 0.3 * gNoise(vec2(u * 0.13 + w2.y * 0.5, vVp.y * 0.022 + 4.0))) * (1.0 + g1 * 0.4 + g2 * 0.62), sc * (0.9 - 0.45 * smoothstep(0.66, 0.8, gNoise(p * 0.06 + 31.0) + g1 * 0.3)));',
+    // the trees: along the look, from their tops down to the slope, at six heights the crown of the cell there (7 m, bent rows): each stands upright and hides what is behind it, and has its own light; far away only their mean
+    '  float gd = dot(n, l), tl = clamp((sI * 0.55 * smoothstep(-0.12, 0.2, gd) + hI) / (sI * max(gd, 0.0) + hI), 0.6, 2.0);',
+    '  vec3 tc = vec3(0.0), tb = mix(c, vec3(0.36, 0.36, 0.21), 0.55 * wd) * mix(1.0, 0.5, wd), mc = tl * vec3(0.235, 0.27, 0.145) * (0.8 + 0.4 * big) * (1.0 + (gNoise(p * 0.13 + 2.0) - gNoise((p + lh * 3.5) * 0.13 + 2.0)) * 1.5 + 0.5 * w2.y);',
+    '  if (fa < 1.0) { float s1 = n.y / max(-dot(rd, n), 0.1), pr = mix(0.03, 0.97, wd) * mix(1.0, smoothstep(0.2, 0.45, big + 0.25 * mid), wd * 0.6), ac = 0.0, st = 2.1 * s1 * length(rd.xz), pw = 0.0012 * vVz.x; vec2 rh = normalize(rd.xz), w0 = (vec2(gNoise(p * 0.012 + 50.0), gNoise(p * 0.012 + 80.0)) - 0.5) * 16.0;',
+    '    for (int k = 0; k < 7; k++) { float hh = 14.2 - 2.1 * float(k); vec3 q = vVp - rd * (hh * s1); vec2 g = vec2(q.x * 0.857 - q.z * 0.515, q.x * 0.515 + q.z * 0.857) + w0; g.x += 7.2 * gHash(vec2(floor(g.y / 7.2), 5.0)); vec2 id = floor(g / 7.2); if (gHash(id + 71.0) > pr) continue;',
+    '      float a = gHash(id + 3.0), b = gHash(id + 17.0), e = gHash(id + 41.0), H = 6.0 + 10.0 * a * (0.4 + 0.6 * b); vec2 f = g - (id + 0.5) * 7.2 - (vec2(b, e) - 0.5) * 3.0; f = vec2(f.x * 0.857 + f.y * 0.515, f.y * 0.857 - f.x * 0.515);',
+    '      float t = clamp(-dot(f, rh), 0.0, st), r; f += rh * t; hh -= 2.1 * t / st; r = (1.7 + 1.9 * e) * (1.0 - hh / H); float al = clamp((r - length(f)) / pw, 0.0, 1.0) * (1.0 - ac); if (al <= 0.0) continue;',
+    '      tc += al * tl * mix(vec3(0.12, 0.15, 0.085), vec3(0.42, 0.46, 0.225), clamp(0.18 + 0.42 * dot(f / r, lh) + 0.5 * hh / H, 0.0, 1.0)) * (0.78 + 0.44 * b); ac += al; if (ac > 0.96) break; } tb *= 1.0 - ac; }',
+    '  tc += tb;',
+    '  c = mix(tc, mix(c, mc, wd), fa);',
+    // the road and the river's pale margin; the water: darker in the deep, paler where it runs over the shallows, the sky in it at a low look
+    '  c = mix(c, mix(vec3(0.68, 0.66, 0.61), vec3(0.74, 0.71, 0.655), smoothstep(0.55, 0.9, m0.b)) * (1.0 + g1 * 0.3 + g2 * 0.4), smoothstep(0.16, 0.4, m0.b));',
+    '  float ru = gNoise(vec2(u * 0.05, dot(p, vec2(-0.571, 0.821)) * 0.22) + w1 * 2.0), wa = smoothstep(0.35, 0.62, m0.g);',
+    '  vec3 wc = mix(mix(vec3(0.19, 0.38, 0.365), vec3(0.4, 0.55, 0.5), smoothstep(0.35, 0.95, ru + g1 * 0.5) + 0.35 * (1.0 - smoothstep(0.62, 0.95, m0.g))), vec3(0.74, 0.79, 0.76), (0.2 + 0.4 * smoothstep(0.45, 0.7, big)) * smoothstep(0.7, 0.86, ru + g1 * 0.35 + g2 * 0.3));',
+    '  c = mix(c, mix(wc, uVh, pow(1.0 - max(-rd.y, 0.0), 5.0)), wa); diffuseColor.rgb = c; }'].join('\n');
+  function ktDolina(out, Q) {
     let V = null;
-    Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => V, set: (v) => { V = v; if (v && v.hz) v.bel = [0.4, -90, 40]; } });
+    Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => V, set: (v) => { V = v; if (!v || !v.hz) return; v.bel = [0.4, -90, 40];
+      if (typeof document !== 'undefined' && T.def.dolV) ktDaljava(out, v, Q); } });   // (without a canvas, in the tests, the shared one stays)
+  }
+  function ktDaljava(out, v, Q) {
+    const P = KT, D = P.D, V = T.def.dolV, xE = D.x0 + (D.nx - 1) * D.cell, zE = D.z0 + (D.nz - 1) * D.cell, tb = atob(V.b64), H = new Float32Array(V.nx * V.nz);
+    for (let k = 0; k < H.length; k++) H[k] = V.lo + (tb.charCodeAt(2 * k) * 256 + tb.charCodeAt(2 * k + 1)) * V.step;
+    const bil = (a, g, x, z) => { const fx = clamp((x - g.x0) / g.cell, 0, g.nx - 1.001), fz = clamp((z - g.z0) / g.cell, 0, g.nz - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, w = fz - j, k = j * g.nx + i;
+      return (a[k] * (1 - u) + a[k + 1] * u) * (1 - w) + (a[k + g.nx] * (1 - u) + a[k + g.nx + 1] * u) * w; };
+    const hy = (x, z) => ((x < xE && z <= zE) || z < V.z0 ? bil(P.dem, D, x, z) : bil(H, V, x, z));
+    const pos = [], nor = [], col = [], sto = [], idx = [], L0 = P.L, c0 = P.lc;
+    const grid = (xa, za, nx, nz, s) => { const o = pos.length / 3; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = xa + i * s, z = za + j * s, h = hy(x, z);
+      const a = (hy(x - s, z) - hy(x + s, z)) / (2 * s), b = (hy(x, z - s) - hy(x, z + s)) / (2 * s), l = 1 / Math.sqrt(a * a + 1 + b * b), c = ktCol(x, z, h, l * 0.96, 99);
+      pos.push(x, h, z); nor.push(a * l, l, b * l); col.push(c[0], c[1], c[2]); sto.push(c[4]); if (i && j) { const k = o + j * nx + i; idx.push(k - nx - 1, k - 1, k - nx, k - nx, k - 1, k); } } };
+    P.L = { x0: -1e5, z0: -1e5, nx: 4, nz: 4, cell: 1e5 }; P.lc = new Uint8Array(16).fill(2);   // (open slopes everywhere: the woods, the scree and the water come from the picture)
+    try { KTR = Q; grid(D.x0 + 28 * D.cell, D.z0 + 10 * D.cell, 61, 89, D.cell); grid(xE, V.z0, V.nx - 1, V.nz, V.cell); } finally { KTR = null; P.L = L0; P.lc = c0; }
+    const geo = new THREE.BufferGeometry(), at = (n, a, s) => geo.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), s));
+    at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('aSt', sto, 1); geo.setIndex(idx);
+    // the picture: red the land cover (wood 1, scree 0, between them everything else), green the water, blue its margin and the road
+    const n = KTV.n, w = KTV.w / 16, h = KTV.h / 16, lv = ktRle(V.lc), c1 = document.createElement('canvas'), c2 = document.createElement('canvas'); c1.width = w; c1.height = h; c2.width = c2.height = n;
+    let g = c1.getContext('2d'); const im = g.createImageData(w, h);
+    for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const x = KTV.x0 + i * 16 + 8, z = KTV.z0 + j * 16 + 8, a = Math.floor((x - V.lc.x0) / 16), b = Math.floor((z - V.lc.z0) / 16);
+      const q = a < 0 ? ktLC(x, z) : b >= 0 && a < V.lc.nx && b < V.lc.nz ? lv[b * V.lc.nx + a] : 2; im.data[k] = q === 1 ? 255 : q === 4 ? 0 : 128; im.data[k + 3] = 255; }
+    g.putImageData(im, 0, 0); g = c2.getContext('2d'); g.drawImage(c1, 0, 0, n, n); g.globalCompositeOperation = 'lighter'; g.setTransform(n / KTV.w, 0, 0, n / KTV.h, -KTV.x0 * n / KTV.w, -KTV.z0 * n / KTV.h);
+    g.fillStyle = '#0f0'; g.strokeStyle = '#007'; g.lineWidth = 9;
+    for (const a of T.def.river.polys.concat(V.voda)) { g.beginPath(); for (let k = 0; k < a.length; k += 2) g.lineTo(a[k], a[k + 1]); g.closePath(); g.fill(); g.stroke(); }
+    g.strokeStyle = '#00f'; g.beginPath(); for (let i = 0; i < T.N; i += 2) g.lineTo(T.px[i], T.pz[i]); g.stroke();
+    const tx = new THREE.CanvasTexture(c2); tx.flipY = false; tx.anisotropy = 4; out.ownTex.push(tx);
+    const U = { uVm: { value: tx }, uVb: { value: new THREE.Vector4(KTV.x0, KTV.z0, 1 / KTV.w, 1 / KTV.h) }, uVr: { value: new THREE.Vector2(230, 260) }, uVh: { value: new THREE.Color() }, uVk: { value: new THREE.Vector2(0.2, 0.2) }, uVc: { value: new THREE.Vector3() } };
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, { uStr: { value: 0 }, uSd: { value: new THREE.Vector2(1, 0) } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSt; varying vec3 vVp; varying vec3 vVn; varying vec2 vVz; uniform vec2 uVr;').replace('#include <project_vertex>', [
+        'vVp = transformed; vVn = normal; transformed.y -= 15.0 * (1.0 - smoothstep(110.0, 225.0, length((modelViewMatrix * vec4(transformed, 1.0)).xyz)));',   // (under the near ground, so that its coarse edges never look over it)
+        '#include <project_vertex>', 'vVz = vec2(-mvPosition.z, aSt);',   // (and its depth past the near world, inside the camera's far plane)
+        '{ float zv = uVr.x + (uVr.y - uVr.x) * (1.0 - exp(-max(length(mvPosition.xyz) - 150.0, 0.0) / 2500.0)); gl_Position.z = (mvPosition.z < -1.0 ? projectionMatrix[3][2] / zv - projectionMatrix[2][2] : 0.999) * gl_Position.w; }'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying vec2 vVz; uniform vec2 uVr; uniform vec2 uVk; uniform vec3 uVh; uniform vec3 uVc; uniform vec4 uVb; uniform sampler2D uVm;\n' + GRASS_GLSL)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + KTV_GLSL).replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh, uVk.x + (1.0 - uVk.x) * uVk.y * (1.0 - exp(-max(vVz.x - uVr.x, 0.0) / 1500.0)));'); };
+    m.customProgramCacheKey = () => 'ktDalj';
+    const M = v.mesh; M.geometry.dispose(); M.material.dispose(); M.geometry = geo; M.material = m; M.renderOrder = 40; M.onBeforeRender = () => {};   // (last of the solid things: only where nothing near covers it)
+    // the haze of the near world: set before anything of it is drawn (a mesh of nothing, first in the order), put back when the picture is done
+    const S = new THREE.Mesh(new THREE.BufferGeometry(), m); S.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); S.geometry.setDrawRange(0, 0); S.frustumCulled = false; S.renderOrder = -49; S.name = 'dolina-meglica'; M.add(S);
+    S.onBeforeRender = (r, sc, cam) => { const f = sc && sc.fog; if (!f || !cam || !cam.isPerspectiveCamera) return;
+      const W = out.dyn.wet && out.dyn.wet.ground, zt = cam.far - 28, n0 = f.near, f0 = f.far, F = f0 * (1 + 2 * clamp((f0 / (cam.far - 40) - 0.55) / 0.45, 0, 1)), t = clamp((zt - n0) / (F - n0), 0, 1);
+      U.uVr.value.set(zt, cam.far - 6); U.uVh.value.copy(f.color); U.uVk.value.set(t * t * (3 - 2 * t), W ? 0.22 + 1.5 * (1 - W.color.r) : 0.22); U.uVc.value.setFromMatrixPosition(cam.matrixWorld); if (W) m.color.copy(W.color);
+      const post = sc.onAfterRender; if (post.ktV) return; f.far = F;
+      const back = sc.onAfterRender = function () { f.near = n0; f.far = f0; sc.onAfterRender = post; return post.apply(this, arguments); }; back.ktV = true; };
+    v.upd = (V2, cam) => { M.visible = !!cam; };
   }
   function buildKatu(scene, tex, opts) {
     const R = rng(7811), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: ktGround, camFloor: ktGround, props: [], farClip: true, ownTex: [] };
-    ktDolina(out);
     ktPrep(); vrStubs();   // (the side roads: the ground levelled under them, ktHx)
     const P = KT, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base, sTop = sStart + (def.top || 0), sBot = sStart + (def.bottom || 0);
     // the buildings (def.bld [x, z, length, width, angle, kind]; kind 0 log cabin or house, 1 yurt, 2 kiosk or cafe, 3 shed or privy): the ones clear of
@@ -641,7 +722,7 @@
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const p of parks) exclPush(p.x, p.z, p.r + 3);
     out.marks = {};   // (where the landmarks stand: the tests look for them)
-    KTR = null; KTR = ktRastje(def);   // (Realizem G: before anything is coloured)
+    KTR = null; KTR = ktRastje(def); ktDolina(out, KTR);   // (Realizem G: before anything is coloured)
 
     /* ---- the strips of terrain along both sides of the road (KTSW; on the ladder across to the other leg): their cross-sections from the verge's edge
        out (exact: ktHx), each point's normal (from its neighbours across and along) and colour; the grid's vertices under them marked (G.sm: pushed
