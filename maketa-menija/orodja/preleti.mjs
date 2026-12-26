@@ -13,6 +13,7 @@
 //   node preleti.mjs --kaj                only says what it would draw, and how long it would take
 //   node preleti.mjs --popis              only writes the table of docs/preleti-menija.md
 //   node preleti.mjs --teren              only makes the real land the videos need (raw/geo), draws none
+//                                         (--vse --teren: that of every track; it starts no round)
 //   --samo 1                              only camera 1 (the maps), --samo 2 only camera 2 (the videos)
 //   --hkrati 2                            so many tracks at once (default 2), each video by PARALLEL browsers (default 3)
 //   --zamrznjene monaco,suzuka            puts these too into the game. The files of a frozen test track (tests/golden/testne-proge.json) change
@@ -252,11 +253,11 @@ if (flag('popis')) { writeTable(); process.exit(0); }
 // --vse: a new round, every track of the menu anew. BOOK.krog counts the rounds of each camera, BOOK.odprt holds the cameras whose round is not
 // done: while one is, --vse goes on with that round. Test tracks that wait for the user's word do not keep a round open.
 if (flag('vse') && ONLY.length) { console.log('--vse nariše vse proge; samo izbrane znova: node preleti.mjs', ONLY.join(' '), '--znova'); process.exit(1); }
-const CAMS = [1, 2].filter(DO), fresh = flag('vse') && !CAMS.some(c => BOOK.odprt.includes(c));
+const CAMS = [1, 2].filter(DO), dry = flag('kaj') || flag('teren'), fresh = flag('vse') && !CAMS.some(c => BOOK.odprt.includes(c));
 const finish = () => { BOOK.odprt = BOOK.odprt.filter(c => TRACKS.some(t => !WAITS(t) && ((BOOK[c === 1 ? 'karte' : 'proge'][t.id] || {}).krog || 0) < BOOK.krog[c])); save(); };
 if (flag('vse') && !fresh) console.log('zadnji krog še ni končan: --vse nadaljuje tega, nov se začne za njim');
-if (fresh && !flag('kaj')) { for (const c of CAMS) { BOOK.krog[c]++; BOOK.odprt.push(c); } save(); console.log('nov krog'); }
-const all = fresh && flag('kaj') ? 'krog' : flag('znova') || (flag('teren') && ONLY.length > 0) ? 'zahteva' : '';
+if (fresh && !dry) { for (const c of CAMS) { BOOK.krog[c]++; BOOK.odprt.push(c); } save(); console.log('nov krog'); }
+const all = fresh && dry ? 'krog' : flag('znova') || (flag('teren') && ONLY.length > 0) ? 'zahteva' : '';
 for (const t of TRACKS) { t.w1 = DO(1) && (why1(t) || all); t.w2 = DO(2) && (why(t) || all); }
 const todo = TRACKS.filter(t => (!ONLY.length || ONLY.includes(t.id)) && (t.w1 || t.w2)).sort((a, b) => a.m - b.m), maps = todo.filter(t => t.w1), flies = todo.filter(t => t.w2), at = Math.max(1, +value('hkrati') || 2);
 const frames = flies.reduce((a, t) => a + Math.round(t.m / CAMERA.speed * 30), 0), rest = (maps.length * mean(BOOK.karte, '', 70) + frames * mean(BOOK.proge, 'slik', 0.26 * at)) / at;
