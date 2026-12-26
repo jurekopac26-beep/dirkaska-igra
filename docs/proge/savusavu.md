@@ -135,6 +135,8 @@ Naročilo uporabnika 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. 
 - **Palme, drevesne praproti, banane**: pernati in deljeni listi z lastno senco namesto ploskih vesel.
 - **Hiše**: valovita pločevina, napušči, okvirjena okna v vsakem nadstropju, vrata; pri večini hiš ob cesti veranda proti cesti znotraj obrisa s karte (nad njo balkon).
 - **Ribniki**: v letni mediani v nobenem od štirih ni proste vode. Ribnik pri 420 m levo je zato vlažen travnik s šašem, trije ob obali (2800–2950 m levo) mangrove in drevje, visoko 1, 6,6 in 11 m.
+- **Potoka in stezi** (OpenStreetMap): potok je ozka temna voda med zaraščenima bregovoma, stezi pohojena sled, ki se izgubi v travo (prej svetel turkizen trak z ostrim robom in oranžen pas). V mediani nobena od 84 točk ob potokih ne kaže odprte vode; NDVI je 0,82 in 0,68.
 - **Igrišče**: pohojeno, napol golo (v mediani svetlejše in bolj rjavo od trave ob njem).
-- **Predpostavke** (vir jih ne potrdi): naklon streh, globina in delež verand, barve sten, rja, vrata, vrste in velikosti rastlin na bankini, kje je rob obrabljen. Odprtih fotografij kraja omrežje seje ni dovolilo (Wikimedia Commons, Mapillary).
-- **Ostane v skupnih datotekah**: barva vode v potoku in plitvem morju, napis STOP na priključku pri 1620 m, gledalci ob štartu in cilju, rjava pešpot pri 390 m.
+- **Predpostavke** (vir jih ne potrdi): naklon streh, globina in delež verand, barve sten, rja, vrata, vrste in velikosti rastlin na bankini in ob potoku, širina stez, kje je rob obrabljen. Odprtih fotografij kraja omrežje seje ni dovolilo (Wikimedia Commons, Mapillary).
+- **Obremenitev** (`tests/browser/perf.test.mjs`): prej 165 klicev (največ 192) in 570 tisoč oglišč (največ 653), zdaj 150 klicev (največ 167) in 605 tisoč oglišč (največ 702).
+- **Ostane v skupnih datotekah**: barva plitvega morja, napis STOP na priključku pri 1620 m, gledalci ob štartu in cilju, drobni kamni ob cesti.
