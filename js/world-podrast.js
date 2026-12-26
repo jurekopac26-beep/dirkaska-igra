@@ -67,7 +67,7 @@
         vr ? 'vec3 pdN = normalize( uKam.xyz - pdF ), pdR = normalize( vec3( pdN.z + 1e-4, 0.0, - pdN.x ) ), pdU = normalize( cross( pdN, pdR ) + vec3( 0.0, 0.7, 0.0 ) ), pdK = pdR * kot.x * pdX + pdU * kot.y * pdY; pdV += kot.y;' : 'vec3 pdK = vec3( 0.0 );',
         'pdK.xz += pdV * pdV * pdY * 0.08 * vec2( sin( uVrW * 2.1 + pdF.x * 0.31 + pdF.z * 0.23 ), 0.6 * sin( uVrW * 1.63 + pdF.x * 0.4 ) );',
         'transformed = ( transformed + vec3( dot( pdK, instanceMatrix[ 0 ].xyz ) / ( pdX * pdX ), pdK.y / pdY, dot( pdK, instanceMatrix[ 2 ].xyz ) / ( pdX * pdX ) ) ) * ( 1.0 - smoothstep( 0.72, 1.0, distance( pdF, uKam.xyz ) / uKam.w ) );'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+      VR.lahkaSenca(sh); sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
     };
     m.customProgramCacheKey = () => 'podrast' + vr; return m;
   }

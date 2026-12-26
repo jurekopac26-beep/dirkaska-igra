@@ -21,8 +21,20 @@
   const VRF = 'vec3 vrF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz;\nvVr = clamp( ( distance( vrF, uBliz.xyz ) - uBliz.w ) / 8.0 + 1.0, 0.0, 1.0 );';
   const SENCA = '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHTS > 0\nworldPosition.xyz += inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix ) * uMere.w * length( instanceMatrix[ 0 ].xyz );\n#endif\n#include <shadowmap_vertex>';
   const PIKE = 'float vrT = fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );\n';
+  /* senca na listju: eno rahlo razpršeno branje senčne slike na piko namesto sedemnajstih (mehki rob se med listi ne vidi, ta branja pa so bila največji strošek
+     krošenj in podrasti); proti robu senčne slike zbledi enako kot drugod (uShEdge, js/render-senca.js) */
+  function lahkaSenca(sh) {
+    const rob = THREE.ShaderChunk.shadowmap_pars_fragment.includes('uniform vec2 uShEdge;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmask_pars_fragment>', ['#include <shadowmask_pars_fragment>', 'float vrSenca() {', '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0',
+      'DirectionalLightShadow q = directionalLightShadows[ 0 ]; vec3 c = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w; vec2 e = min( c.xy, 1.0 - c.xy );',
+      'if ( ! receiveShadow || min( e.x, e.y ) < 0.0 || c.z + q.shadowBias > 1.0 ) return 1.0;',
+      'float t = fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );',
+      'float s = texture2DCompare( directionalShadowMap[ 0 ], c.xy + ( vec2( t, fract( t * 7.31 ) ) - 0.5 ) * 1.6 * q.shadowRadius / q.shadowMapSize, c.z + q.shadowBias );',
+      rob ? 'if ( uShEdge.x > 0.0 ) { e /= uShEdge; s = mix( 1.0, s, smoothstep( 0.0, 1.0, clamp( min( e.x, e.y ), 0.0, 1.0 ) ) ); }' : '', 'return s;', '#else', 'return 1.0;', '#endif', '}'].join('\n'))
+      .replace(/getShadowMask\(\)/g, 'vrSenca()');
+  }
   function pike(sh, pogoj) {   // (list je z obeh strani osvetljen enako: normala kaže iz krošnje, ne iz ploskve)
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vVr;').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n' + PIKE + 'if ( ' + pogoj + ' ) discard;')
+    lahkaSenca(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vVr;').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n' + PIKE + 'if ( ' + pogoj + ' ) discard;')
       .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
   }
   function blizu(sh) {
@@ -172,5 +184,5 @@
     st.bliz.value.set(p.x, p.y, p.z, st.R);
   }
 
-  World.vrste = { za, krogla, stozec, finish, atlas, geo, IZKLOP, DOMET, NAJVEC, stanje: () => S };
+  World.vrste = { za, krogla, stozec, finish, atlas, geo, lahkaSenca, IZKLOP, DOMET, NAJVEC, stanje: () => S };
 })();
