@@ -142,6 +142,25 @@ Od sedmih zunaj preglednice se vrnejo štiri (dve pred startom, dve za 4000 m).
 
 Uporabnik je izbral možnost C (polno). Ob progi so zdaj redarji, gume in bale na zunanji strani ovinkov, trak, šotor, servisni kombiji, reševalno in gasilski vozili, oder za kamero in ograje pred ciljem. Vse stoji za robom trka, vožnja je enaka, novih gledalcev ni. Največ 273 klicev in 860 tisoč oglišč. Koda `js/world-portomoniz-dan.js`, izklop za primerjavo `?dd=0`; viri, seznam opreme in meritve: `docs/proge/portomoniz-dan-dirke.md`.
 
+## Videz, drugi krog (26. 12. 2026): drevesa, brežine in rob ceste
+
+Uporabnik je 25. 12. po slikah prvega kroga odgovoril: »Še bolj podrobno: drevesa, brežine in rob ceste naj bodo bolj podobni resničnim.« Zato krošnje na tej progi niso več »mehke krogle« (`docs/realizem.md`, 5. 11. 2026; velja novejša odločitev). Spremeni se samo videz: potek in širina ceste, rob trka, fizika, podlage in kamere so enaki. Koda je v `js/world-portomoniz.js`, rob ob pločnikih v `js/world-portomoniz-obcestje.js`.
+
+- **Drevesa**: evkalipti s svetlim deblom, lubjem v dolgih trakovih in redkimi šopi visečih suličastih listov; lovori z gosto krošnjo iz vej z listi; v nizkem gozdu lovor, faja in drevesna resa s pokončnimi iglastimi vejicami, krošnja ob krošnji. Veje in listi so v eni naši narisani teksturi (brez fotografij). Krošnje segajo čez črto ograje največ 3,4 m (lovor pri 390 m, približno 6 m nad cesto; na `main` na istem mestu 3,7 m), nad asfalt nobena; trkov nimajo.
+- **Grmi**: trije ali štirje zraščeni kopi različnih višin, širin in odtenkov namesto ene gladke krogle, vmes nizke blazine; dlje na odprtem pobočju posamezni šopi in grmi (razen na nizkih podrobnostih).
+- **Brežine**: na naklonu nad približno 40° se pokaže zemlja, nato bazaltni tokovi s tanko plastjo rumenkastega tufa, na njih mah, trava, praproti, viseče rastje in rozete eonija. Senčne brežine dobijo svetlobo, ki se odbije od osončenih tal pred njimi, zato niso več črne; v dežju je ni.
+- **Rob ceste**: asfalt preide v travo prek peska, prsti in jezikov trave; bela robna črta je mestoma obrabljena, rob asfalta neenakomeren (samo risba, do ~0,3 m). Ob pločnikih in v ustjih stranskih cest tega pasu ni.
+- **Zidovi**: neenaki bazaltni kamni z vmesnimi zagozdami, mahom in sledmi vode, svetlejši in temnejši odseki, z vrha ponekod visijo rastline.
+- **Trava**: šopi, svetli na sončni strani in temni za njo, suhe in sočne zaplate; med asfaltom in ograjo nizki šopi trave v odtenku tal pod njimi (navadno 0,28 m, največ 0,36 m visoki; razen na nizkih podrobnostih), višje rastline šele za ograjo. Posamezne bilke približno 6 % teh šopov se nagnejo do 0,35 m čez rob asfalta, vrhovi šopov za ograjo do približno 0,8 m čez njeno črto.
+- **Nizke podrobnosti (telefon)**: krošnje imajo manj listnih ploskev, grmi skupnega graditelja obdržijo svojo obliko in dobijo odtenek in velikost okoliških, drevesna resa ne meče sence, rob ceste ima na ravnih odsekih manj točk.
+- **Daljava**: na srednjih in visokih podrobnostih imajo evkalipti in lovori od 130 m naprej in nizki gozd od 110 m naprej preprostejšo obliko, z njo rišejo tudi sence; majhnih rastlin od 190 m naprej ni.
+
+**Zmogljivost** (`PERF_ONLY=portomoniz node tests/browser/perf.test.mjs`, šest mest, povprečno / največ): `main` 202 / 234 klicev in 702 / 885 tisoč oglišč (referenca v `tests/golden/perf.json`), prvi krog 202 / 232 in 624 / 755, zdaj 218 / 255 in 743 / 891 (meja 300 in 900). Na visokih podrobnostih (največ): `main` 356 klicev in 2365 tisoč oglišč, prvi krog 345 in 2784, zdaj 373 in 2543.
+
+**Viri** (samo dejstva, prebrana v povzetkih iskalnika 26. 12. 2026): resavje z drevesno reso, 3–12 m (Evropski rdeči seznam habitatov, G2.7); *Morella faya*, *Laurus novocanariensis*, *Eucalyptus globulus*, *Aeonium glandulosum* (Wikipedija; eonij raste na skalah severne Madeire do 700 m, macaronesian.org, floraveg.eu); evkalipt pokriva 10.168 od 19.210 ha nasadov na Madeiri (3. gozdni popis, november 2025); bazaltni tokovi s tankimi vmesnimi plastmi tufa (geodiversidade.madeira.gov.pt).
+
+**Domneve** (vira ni): praproti ob cesti, katere rastline rastejo na skalah, zidovih in odprtih pobočjih, velikost in odtenki grmov; višina, fuge in velikost kamnov zidov; peščen in obrabljen rob ceste, trava čez robno črto; suhe in sočne zaplate trave; natančen odtenek tufa.
+
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).

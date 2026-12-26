@@ -21,3 +21,5 @@ Stari PR #1254 je imel `lineK` (črte in bankine v skupnih mrežah) in `roadChun
 | 4 / 30 | 203 (237) | 708 (897) | v meji, brez rezerve |
 
 Za naprej: ozko grlo so oglišča (rezerva ~9 tisoč), ne klici. Združevanje mrež jih samo doda, ker se dolge mreže slabše izločijo iz slike. Prihranek je treba iskati v rastju in hišah.
+
+Po drugem krogu videza (26. 12. 2026, `perf.test.mjs`): telefon 218 (255) klicev in 743 (891) tisoč oglišč, torej ostane rezerva ~9 tisoč oglišč. Visoke podrobnosti največ 373 klicev in 2543 tisoč oglišč (`main` 356 in 2365). Preprostejše oblike dreves za daljavo in sence so v `js/world-portomoniz.js` (`levels`).
