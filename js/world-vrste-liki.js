@@ -28,6 +28,7 @@
         D[k] = (q * tr * c + D[k] * a0) / a1; D[k + 1] = (q * tg * c + D[k + 1] * a0) / a1; D[k + 2] = (q * tb * c + D[k + 2] * a0) / a1; D[k + 3] = a1;
       }
     }
+    ton(r, g, b) { const D = this.d; for (let k = 0; k < D.length; k += 4) { D[k] *= r; D[k + 1] *= g; D[k + 2] *= b; } }   // odtenek cele celice
     list(x, y, a, len, w, sh, r, o) { const q = (r() - 0.5) * 0.16; this.l(x, y, a, len, w, sh, 1 + q, 1, 1 - q * 0.8, o); }
     vejica(x, y, a, len, w, sh) { this.l(x, y, a, len, w, sh, 1.25, 0.78, 0.95, VEJA); }
   }
@@ -102,9 +103,11 @@
       for (let k = 0; k < 30; k++) { const a0 = r() * TAU, d = Math.sqrt(r()) * 0.34, x = 0.5 + Math.cos(a0) * d, y = 0.58 + Math.sin(a0) * d * 0.9, q = 0.55 + 0.47 * k / 30; P.vejica(0.5, 0.5, Math.atan2(y - 0.5, x - 0.5), Math.hypot(x - 0.5, y - 0.5), 0.01, 0.7);
         for (let m = 0; m < 9; m++) P.list(x + (r() - 0.5) * 0.06, y + (r() - 0.5) * 0.05, -PI / 2 + (r() - 0.5) * 1.7, 0.12 + 0.06 * r(), 0.024, q * (0.82 + 0.3 * r()), r, SUL); }
     },
-    akacija(P, r) {   // plast drobnega pernatega listja, vejice od sredine
-      for (let k = 0; k < 30; k++) { const a = k * 2.4 + r() * 0.3, L = 0.46 * (0.7 + 0.3 * r()), q = 0.55 + 0.45 * k / 30; P.vejica(0.5, 0.5, a, L, 0.011, 0.55);
-        for (let t = 0.2; t < 1; t += 0.085) for (const z of [1, -1]) { const u = a + z * (0.75 + 0.4 * r()), x = 0.5 + Math.cos(a) * L * t, y = 0.5 + Math.sin(a) * L * t; for (let m = 0; m < 4; m++) for (const w of [1, -1]) P.list(x + Math.cos(u) * 0.02 * m, y + Math.sin(u) * 0.02 * m, u + w * 1.1, 0.026, 0.013, q * (0.84 + 0.3 * r()), r, LIST); } }
+    akacija(P, r) {   // plast drobnega pernatega listja (sivozelena, od zgoraj brez leska), vejice od sredine
+      for (let k = 0; k < 34; k++) { const a = k * 2.4 + r() * 0.5, L = 0.47 * (0.62 + 0.38 * r()), q = 0.5 + 0.5 * k / 34; P.vejica(0.5, 0.5, a, L, 0.008, 0.38);
+        for (let t = 0.16; t < 1; t += 0.05 + 0.06 * r()) for (const z of [1, -1]) { if (r() < 0.12) continue; const u = a + z * (0.5 + 0.9 * r()), x = 0.5 + Math.cos(a) * L * t, y = 0.5 + Math.sin(a) * L * t, e = 0.015 + 0.01 * r(), n = 3 + (r() * 3 | 0), s = q * (0.72 + 0.5 * r());
+          for (let m = 0; m < n; m++) for (const w of [1, -1]) P.list(x + Math.cos(u) * e * m, y + Math.sin(u) * e * m, u + w * (0.8 + 0.5 * r()), 0.024, 0.013, s * (0.9 + 0.2 * r()), r, LIST); } }
+      P.ton(0.88, 0.85, 0.92);
     },
     plasc(P, r) {   // plašč iglavca: prek celice povešene veje, zgoraj (pri deblu) polno in temno, spodaj ločene konice; zgornji del je hkrati neprosojna notranjost vseh krošenj (»gosto«)
       P.poln(0.36, 0.47); const vej = (x, y, a, L, l, sv) => { const n = Math.max(3, Math.round(L / 0.013)), C = Math.cos(a), S = Math.sin(a);
@@ -324,8 +327,8 @@
       L.cev([[0, v - l * 0.75, 0], [0, v, 0]], [l * 0.3, 0.02 * H], 6, null, 0.7, 0.95, 'skorja');
       for (let k = 0; k < 20; k++) { const t = (k + 0.5) / 20, a = k * ZK, e = mes(1.35, -0.7, t), C = Math.cos(a) * Math.cos(e), S = Math.sin(a) * Math.cos(e), Y = Math.sin(e), h = l * (0.9 + 0.2 * r()) / 2, w = h * 0.92;
         L.pl('pahljaca', C * h, v + Y * h, S * h, [-Math.sin(a) * w, 0, Math.cos(a) * w], [C * h, Y * h, S * h], [C * 0.7, 0.65, S * 0.7], mes(0.8, 0.5, t), mes(1.08, 0.74, t)); } },
-    akacija: (L, r, m) => { const { H, R } = m, d = deblo(L, m, 0.02, H * 0.52, 5, r, 0.12);
-      for (let k = 0; k < 5; k++) { const a = (k + r() * 0.4) / 5 * TAU; veja(L, d(H * (0.36 + 0.03 * k)), [Math.cos(a) * R * 0.62, H * 0.86, Math.sin(a) * R * 0.62], 0.0105 * H, 0.004 * H, 0.7); }
+    akacija: (L, r, m) => { const { H, R } = m, d = deblo(L, m, 0.03, H * 0.52, 5, r, 0.12);
+      for (let k = 0; k < 5; k++) { const a = (k + r() * 0.4) / 5 * TAU; veja(L, d(H * (0.36 + 0.03 * k)), [Math.cos(a) * R * 0.62, H * 0.86, Math.sin(a) * R * 0.62], 0.016 * H, 0.006 * H, 0.55); }
       for (let k = 0; k < 17; k++) { const g = k > 10, n = g ? 6 : 11, j = g ? k - 11 : k, q = Math.sqrt((j + 0.35) / n) * R * 0.66, a = k * ZK + 1, x = Math.cos(a) * q, z = Math.sin(a) * q, v = R * (0.4 + 0.08 * r()), y = H * ((g ? 0.86 : 0.955) - 0.085 * (q / R) * (q / R)) - (j % 3) * 0.018 * H, b = r() * TAU, c = Math.cos(b) * v, s = Math.sin(b) * v, k1 = -x / R * 0.22, k2 = -z / R * 0.22, w = g ? 0.6 : 1;
         L.pl('akacija', x, y, z, [c, c * k1 + s * k2, s], [-s, -s * k1 + c * k2, c], [x / R * 0.7, 0.75, z / R * 0.7], w, w); } },
     bambus: (L, r, m) => { const { H, R } = m; for (let k = 0; k < 12; k++) { const a = k * ZK, q = R * 0.24 * Math.sqrt((k + 0.3) / 12), C = Math.cos(a), S = Math.sin(a), h = H * (0.78 + 0.2 * r()), o = R * (0.35 + 0.3 * r()), T = [[C * q, 0, S * q], [C * (q + o * 0.3), h * 0.6, S * (q + o * 0.3)], [C * (q + o), h, S * (q + o)]];
