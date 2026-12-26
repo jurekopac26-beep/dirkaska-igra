@@ -33,8 +33,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
   - Slike pred in po: veja `slike/kotor-faza-3`, mapa `slike/kotor-faza-3/`.
 - **Popravki risanja (24. 12. 2026)**, ves krog pregledan na 50 m v obe smeri, izbrana mesta tudi v dežju in ponoči; os, širina, višine, pregrade in vsa druga polja proge so enaka kot prej:
   - 2500 m: skala ne stoji več čez reševalno in vlečno vozilo; skale tudi ne na parkirišče in razgledišči (`noCrag`), balvani stojijo na najnižjih tleh pod seboj (`cragSit`).
-  - 550, 1800, 2100, 2850, 3850 m: konci podpornih zidov se iztečejo v teren (`bkEnd`, `wlEnd`).
-  - Spremenila so se tla, na katera padejo podrti predmeti in odlomljeni deli (`propFloor`): ob koncih zidov sledijo narisani bankini, ki je tam zdaj bliže višini ceste (2 % točk do 12 m od ceste, razlika do 2,4 m navzgor). Avto teh tal ne uporablja. Trije smerniki (230, 2385, 3279 m) stojijo zato 3–5 cm višje; ob trku z njimi se avto odmakne do 7 cm drugače.
+  - Tla, na katera padejo podrti predmeti in odlomljeni deli (`propFloor`), so enaka kot prej.
   - Slike pred in po: veja `slike/kotor-faza-3-2412`.
 - **Napake iz pregleda P307 (24. 12. 2026)**, samo risba (`js/world-realizem15-kotor.js`); os, širina, višine, rob trka in tla za predmete so enaki kot prej:
   - 4120 m levo: na zelo strmem nasipu (celica mreže pade do 22 m) barva in svetloba prehajata zvezno, brez ravnega temnega roba (`brows`, samo na tem mestu, levo med 4085 in 4155 m: 81 oglišč; ob zidovih drugod je prej naredil svetel pas, pregled B822); teren nima več temnega pasu ob vznožju lastnih strmih celic (`noAO`).
@@ -58,6 +57,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
   - table s puščico v serpentinah so še za zidcem (`chevIn`, ista datoteka; odločitev uporabnika 24. 12. 2026: na bankini pred zidcem); opozorilne trikotnike rešuje #2236;
   - 2000 in 4900 m: steber portala ob zidu ne sega do tal, 4950 m: enako zastavice ob cilju (`archFoot`, ista datoteka);
   - 4250 m: temna plošča ob vznožju zidu (`footSteep`, ista datoteka);
+  - 550, 1800, 2100, 2850, 3850 m: konci podpornih zidov se ne iztečejo v teren. Stikalo `wlEnd` na `main` obstaja, a premakne tudi `propFloor` (1,8 % točk, do 2 m), zato je izpuščeno;
   - 1100, 1146, 1150, 3050, 4200, 4250 m: raztegnjena bleda rebra na robu strmega nasipa (`ribFlat` v `js/world-chase-bt6.js`).
 - **Znani približki druge faze**: cesta je v OpenStreetMap široka 3 m (`width=3`), v igri 9 m med robovoma (del fizike, se ne spreminja); parkirišče ob serpentini 6 ima `capacity=4`, skupna okolica postavi do tri avte; neuradna pešpot pri 550 m (22 m, `informal=yes`) leži na terasi razgledišča znotraj pregrade in ni narisana.
 - **Zanimivosti do 60 m** (preverjeno v OpenStreetMap 8. 12. 2026, prenos `api.openstreetmap.org` okoli koridorja): do 60 m od ceste sta samo neimenovani razgledišči (`tourism=viewpoint`, 6 m od serpentine 2 in 14 m od serpentine 6), ki ju proga že ima; imenovano razgledišče nad Trojico je 102 m od ceste, utrdbe in vrhovi so dlje. Zato ostane 14 zanimivosti (Serpentina 1–13 in cilj).

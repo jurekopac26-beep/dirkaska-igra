@@ -18,9 +18,9 @@
   // stands the wall on the lower leg's shelf, as on the other passes, and plants nothing between the legs. Kotor's alone: set here, not
   // in js/world-prelaz.js.
   LK.bkCap = 0;
-  LK.cragSit = 1; LK.bkEnd = 1; LK.wlEnd = 0.5;
-  // (cragSit: a stone stands on the lowest ground under it, none hangs over the slope; bkEnd, wlEnd: a wall between the legs runs out into the
-  // ground at its ends)
+  LK.cragSit = 1; LK.bkEnd = 1;
+  // (cragSit: a stone stands on the lowest ground under it, none hangs over the slope; bkEnd: the edge of a wall between the
+  // legs meets the ground at its ends; without wlEnd, whose longer run-out also moves the floor the knocked-off parts fall on)
   // The ground as the satellite sees it (Sentinel-2, 22. 7. 2025, the same colours the track carries): 8-90 m from the road it is 0.40 / 0.43 /
   // 0.33 on the flat, 0.43 / 0.46 / 0.37 on the slopes and 0.47 / 0.50 / 0.40 on the steep, one grey-green hue, the shared look's was a third darker (its scrub's dark mats, with the bushes themselves
   // standing on them again) and red-brown on the steep. shrub: the ground between the bushes; bank: the steep, grey stony earth; verge: the
